@@ -48,10 +48,15 @@ func init() {
 // parseMonsterDraw_44BB80 reads the indexed animation vectors in MonsterDraw.
 // GAME.EXE at PE32 file offset 0x04BB80 allocates 0x304 bytes and stores the
 // draw callback and record at object type offsets +0x58 and +0x5C.
-func parseMonsterDraw_44BB80(objectType *client.ObjectType, file *binfile.MemFile, _ string, _ []byte) error {
+func parseMonsterDraw_44BB80(objectType *client.ObjectType, file *binfile.MemFile, _ string, _ []byte) (err error) {
 	high := objectType.UsesHighNativeMemory()
 	drawData, _ := newDrawParserRecord(high, client.MonsterDrawData{})
 	drawData.Size = uint32(unsafe.Sizeof(client.MonsterDrawData{}))
+	defer func() {
+		if err != nil {
+			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(drawData), 7)
+		}
+	}()
 	for {
 		if sectionTag := file.ReadU32(); sectionTag == client.AnimationSectionEndTag {
 			break
@@ -63,10 +68,7 @@ func parseMonsterDraw_44BB80(objectType *client.ObjectType, file *binfile.MemFil
 		file.SkipString8()
 		file.SkipString8()
 		animation := &drawData.Anim[animationIndex]
-		if err := readAnimationVectorHeader_44B8B0(animation, file); err != nil {
-			return err
-		}
-		if err := loadAnimationVectorFrames_44BC50(animation, file, high); err != nil {
+		if err := loadAnimationVector_44BFA0(animation, file, high); err != nil {
 			return err
 		}
 	}

@@ -10,6 +10,8 @@ import (
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -193,5 +195,41 @@ func TestAnimationFrameDefaultAndZeroCountControlsR277(t *testing.T) {
 				t.Fatalf("default/count control got=%d, want=%d, or input state changed", got, spec.want)
 			}
 		})
+	}
+}
+
+func TestVectorDrawEmptyArchive_44BF60(t *testing.T) {
+	raw, _ := alloc.CloneSlice([]byte{0, 7, 4, 'L', 'o', 'o', 'p', 0x56})
+	file := binfile.NewMemFile(unsafe.Pointer(&raw[0]), len(raw))
+	defer file.Free()
+	thing := &client.ObjectType{}
+	if err := parseAnimationVectorDraw_44BF60(thing, file, "", nil); err != nil {
+		t.Fatal(err)
+	}
+	defer legacy.Nox_xxx_draw_44C650_free_kind(thing.DrawData, 5)
+
+	vector := (*client.AnimationVector)(thing.DrawData)
+	if vector.FrameCount != 0 || vector.FrameDelay != 7 || vector.Kind != client.AnimLoop ||
+		len(file.Data()) != 1 || file.Data()[0] != 0x56 {
+		t.Fatalf("unexpected vector %+v or unread bytes %x", vector, file.Data())
+	}
+	for facing, frames := range vector.Frames {
+		if (frames == nil) != (facing == 4) || len(vector.FramesSlice(facing)) != 0 {
+			t.Errorf("facing %d has the wrong empty frame array", facing)
+		}
+	}
+	c, drawable, _ := frameFixtureR277(t)
+	drawable.DrawData = thing.DrawData
+	if got := c.DrawAnimVector(nil, drawable); got != 0 {
+		t.Fatalf("empty loop drew an image, return %d", got)
+	}
+}
+
+func TestEmptyAnimationVectorStillRemovesExpiredOneShot_4BC6B0(t *testing.T) {
+	c, drawable, vector := frameRemoveFixtureR277(t)
+	c.Server.SetFrame(1)
+	vector.FrameCount = 0
+	if got := c.drawAnimationVector_4BC6B0(nil, drawable, vector); got != 0 || c.Objs.Count != 0 {
+		t.Fatalf("result=%d, drawable count=%d", got, c.Objs.Count)
 	}
 }

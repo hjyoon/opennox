@@ -2,6 +2,8 @@ package client
 
 import (
 	"encoding/binary"
+	"errors"
+	"io"
 	"testing"
 	"unsafe"
 
@@ -129,7 +131,7 @@ func TestParseAnimStateDrawDataLoadsSingleFrameSequence(t *testing.T) {
 	data = append(data, 2, 3, 4, 'L', 'o', 'o', 'p')
 	data = appendAnimationU32(data, 42)
 	data = appendAnimationU32(data, ^uint32(0))
-	data = append(data, 7, 3, 'f', 'o', 'o')
+	data = append(data, 7, 8, 'f', 'o', 'o', '\x00', 'n', 'o', 't', 'e')
 	data = appendAnimationU32(data, 0x454E4420)
 
 	f := newAnimationMemFile(t, data)
@@ -167,5 +169,63 @@ func TestParseAnimStateDrawDataLoadsSingleFrameSequence(t *testing.T) {
 		if requests[i] != want[i] {
 			t.Errorf("image request %d = %+v, want %+v", i, requests[i], want[i])
 		}
+	}
+}
+
+func TestReadFacingFrames_44BC50UsesEightDirectionSlots(t *testing.T) {
+	var wire []byte
+	for i := range 8 {
+		wire = appendAnimationU32(wire, uint32(100+i))
+	}
+	file := newAnimationMemFile(t, append(wire, 0x56))
+	var images [9]noxrender.ImageHandle
+	var ids []int
+	vector := AnimationVector{FrameCount: 1}
+	vector.Frames[4] = &images[8]
+	err := ReadFacingFrames_44BC50(file, &vector.Frames, int(vector.FrameCount), func(id int, kind byte, name string) noxrender.ImageHandle {
+		ids = append(ids, id)
+		if kind != 0 || name != "" {
+			t.Errorf("indexed frame %d got type %d and name %q", id, kind, name)
+		}
+		return nil
+	}, func(count int) ([]noxrender.ImageHandle, func()) {
+		return images[len(ids) : len(ids)+count], func() {}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ids) != 8 || len(file.Data()) != 1 || file.Data()[0] != 0x56 {
+		t.Fatalf("got %v and unread bytes %x", ids, file.Data())
+	}
+	for i, id := range ids {
+		facing := i
+		if facing >= 4 {
+			facing++
+		}
+		if id != 100+i || vector.Frames[facing] != &images[i] {
+			t.Errorf("frame %d was not loaded into slot %d", id, facing)
+		}
+	}
+	if vector.Frames[4] != &images[8] {
+		t.Fatal("center slot changed")
+	}
+}
+
+func TestReadFacingFrames_44BC50ReleasesPartialInput(t *testing.T) {
+	file := newAnimationMemFile(t, append(appendAnimationU32(nil, 42), 0x17))
+	vector := AnimationVector{FrameCount: 1}
+	var previous noxrender.ImageHandle
+	vector.Frames[0] = &previous
+	before := vector.Frames
+	allocated, released, resolved := 0, 0, 0
+	err := ReadFacingFrames_44BC50(file, &vector.Frames, int(vector.FrameCount), func(int, byte, string) noxrender.ImageHandle {
+		resolved++
+		return nil
+	}, func(count int) ([]noxrender.ImageHandle, func()) {
+		allocated++
+		return make([]noxrender.ImageHandle, count), func() { released++ }
+	})
+	if !errors.Is(err, io.ErrUnexpectedEOF) || allocated != 2 || released != 2 || resolved != 1 || vector.Frames != before {
+		t.Fatalf("err=%v allocations=%d releases=%d resolved=%d slots restored=%t", err, allocated, released, resolved, vector.Frames == before)
 	}
 }

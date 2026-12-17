@@ -2926,6 +2926,20 @@
       "purpose": "Reads the frame count and delay as bytes and stores them as WORDs. The counted playback name is NUL-terminated before lookup."
     },
     {
+      "name": "readPlayerEquipmentFacingFrames_44B940",
+      "address": "0x0044B940",
+      "size": 287,
+      "sha256": "09f4bbea8c0cbab7e9b9fb2bbd4a131ad5bc4c86b4ebe3d07a4df3c3a0dec13b",
+      "purpose": "Writes the equipment record size and loads eight facing frame arrays using the count from the owning player animation."
+    },
+    {
+      "name": "readAnimationVectorFacingFrames_44BC50",
+      "address": "0x0044BC50",
+      "size": 266,
+      "sha256": "93504915d56b97c6acf8813ecb2b72d0ef874dc45851dc8bad2dabddb6a35786",
+      "purpose": "Skips the center slot, allocates eight direction arrays and resolves each frame from a bag index or a NUL-terminated external filename."
+    },
+    {
       "name": "nox_things_animate_state_draw_parse_44BD90",
       "address": "0x0044BD90",
       "size": 243,

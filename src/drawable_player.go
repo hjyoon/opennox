@@ -31,10 +31,15 @@ func init() {
 	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), 6, parsePlayerDraw)
 }
 
-func parsePlayerDraw(obj *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
+func parsePlayerDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ []byte) (err error) {
 	high := obj.UsesHighNativeMemory()
 	dd, _ := newDrawParserRecord(high, client.PlayerDrawData{})
 	dd.Size = uint32(unsafe.Sizeof(client.PlayerDrawData{}))
+	defer func() {
+		if err != nil {
+			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(dd), 6)
+		}
+	}()
 	tok := f.ReadU32()
 	if tok == 0x454E4420 { // "END "
 		return fmt.Errorf("unexpected end of player anim")
@@ -47,7 +52,7 @@ loop:
 			return fmt.Errorf("unsupported player animation: %q", attr)
 		}
 		panim := &dd.Anim[aind]
-		if err := readAnimationVectorHeader_44B8B0(&panim.Base, f); err != nil {
+		if err := panim.Base.ReadHeader_44B8B0(f); err != nil {
 			return err
 		}
 		for {
@@ -64,19 +69,19 @@ loop:
 			if attr == "NAKED" {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Naked = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
+				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else if ind := slices.Index(server.PlayerArmorNames[:], attr); ind >= 0 {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Armor[ind] = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
+				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else if ind = slices.Index(server.PlayerWeaponNames[:], attr); ind >= 0 {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Weapon[ind] = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
+				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else {
@@ -86,33 +91,9 @@ loop:
 	}
 }
 
-func parsePlayerEquipAnim(ani *client.PlayerEquipAnimation, cnt int, f *binfile.MemFile) error {
-	return parsePlayerEquipAnimWithMemoryPolicy(ani, cnt, f, false)
-}
-
-func parsePlayerEquipAnimWithMemoryPolicy(ani *client.PlayerEquipAnimation, cnt int, f *binfile.MemFile, high bool) error {
-	ani.Size = uint32(unsafe.Sizeof(client.PlayerEquipAnimation{}))
-	for i := 0; i < 8; i++ {
-		k := i
-		if i >= 4 {
-			k = i + 1
-		}
-		arr, _ := makeDrawParserFrames(high, cnt)
-		ani.Frames[k] = &arr[0]
-		for j := 0; j < cnt; j++ {
-			ind := int(f.ReadI32())
-			var (
-				typ   byte
-				name2 string
-			)
-			if ind == -1 {
-				typ = f.ReadU8()
-				name2, _ = f.ReadString8()
-			}
-			arr[j] = noxClient.r.Bag.ImageRef(ind, typ, name2).C()
-		}
-	}
-	return nil
+func loadPlayerEquipmentFrames_44B940(animation *client.PlayerEquipAnimation, frameCount int, file *binfile.MemFile, high bool) error {
+	animation.Size = uint32(unsafe.Sizeof(*animation))
+	return loadFacingAnimationFrames_44BC50(file, &animation.Frames, frameCount, high)
 }
 
 func (c *Client) preloadLocalPlayerSprites(pl *server.Player) {

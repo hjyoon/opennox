@@ -61,6 +61,61 @@ func TestObjectUpdateParsersLoadNativeRecords(t *testing.T) {
 	}
 }
 
+func TestObjectProcedureSoundNames_40AF50(t *testing.T) {
+	srv := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	srv.FreeObjectTypes()
+	t.Cleanup(srv.FreeObjectTypes)
+	oldFPS := gameFPSHook
+	gameFPSHook = func() uint32 { return 30 }
+	t.Cleanup(func() { gameFPSHook = oldFPS })
+
+	for _, test := range []struct {
+		name string
+		cue  string
+		want sound.ID
+	}{
+		{"ascii", "LoCK\x00tail", sound.SoundLock},
+		{"kelvin", "LocK", sound.SoundNone},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			procedure := &things.Thing{
+				Name:     "SoundFixture_" + test.name,
+				OnUpdate: &things.ProcFunc{Name: "ToggleUpdate", Args: []string{"LoCK", test.cue}},
+				OnUse:    &things.ProcFunc{Name: "WandUse", Args: []string{"4", "Fireball", "1", "MULTI_SHOT", test.cue}},
+				OnDie:    &things.ProcFunc{Name: "CreateObjectDie", Args: []string{"RedPotion", test.cue}},
+			}
+			if err := srv.Types.ReadObjectType(procedure); err != nil {
+				t.Fatal(err)
+			}
+			typ := srv.Types.ByID(procedure.Name)
+			trigger := (*server.TriggerUpdateData)(typ.UpdateData)
+			wand := typ.UseData.AsWand()
+			death := (*server.CreateSpawnObjectDeathData54E010)(typ.DeathData)
+			got := [4]sound.ID{sound.ID(trigger.SoundActivate), sound.ID(trigger.SoundDeactivate), sound.ID(wand.Sound), sound.ID(death.Sound)}
+			want := [4]sound.ID{sound.SoundLock, test.want, test.want, test.want}
+			if got != want {
+				t.Errorf("activate/deactivate/wand/death IDs = %d, want %d", got, want)
+			}
+			collider := &things.Thing{Name: procedure.Name + "Collision", OnCollide: &things.ProcFunc{Name: "AudioEventCollide", Args: []string{test.cue}}}
+			err := srv.Types.ReadObjectType(collider)
+			if test.want == sound.SoundNone {
+				if err == nil || srv.Types.ByID(collider.Name) != nil {
+					t.Error("collision parser published an unrecognized sound")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			collision := (*server.AudioEventCollideData)(srv.Types.ByID(collider.Name).CollideData)
+			if got := sound.ID(collision.Sound); got != test.want {
+				t.Errorf("collision sound = %d, want %d", got, test.want)
+			}
+		})
+	}
+}
+
 func TestExportBackedObjectUpdatesDispatchDirectlyInGo(t *testing.T) {
 	type installFunc func(func(*server.Object)) func()
 	tests := []struct {

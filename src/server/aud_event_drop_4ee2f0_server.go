@@ -42,7 +42,7 @@ func (tab *audEventDropSoundTable536AC0) parse(objType *ObjectType, args []strin
 			return (*token)[0]
 		},
 		resolveSound: func(token *string) uint16 {
-			return uint16(sound.ByName(*token))
+			return uint16(sound.ByLegacyName_40AF50(*token))
 		},
 		loadTypeInd: func() uint16 {
 			return objType.ind

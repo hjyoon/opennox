@@ -58,9 +58,9 @@ func parseUpdateLoopDamage(args *byte, data *[3]int32) {
 func parseUpdateTrigger(args *byte, data *server.TriggerUpdateData) {
 	tokens := legacyByteTokens{next: args}
 	if name := tokens.take(" "); name != nil {
-		data.SoundActivate = uint32(sound.ByName(alloc.GoString(name)))
+		data.SoundActivate = uint32(sound.ByLegacyName_40AF50(alloc.GoString(name)))
 		if other := tokens.take(" "); other != nil {
-			data.SoundDeactivate = uint32(sound.ByName(alloc.GoString(other)))
+			data.SoundDeactivate = uint32(sound.ByLegacyName_40AF50(alloc.GoString(other)))
 		}
 	}
 }

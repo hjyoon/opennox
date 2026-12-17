@@ -55,7 +55,7 @@ func parseCollideDecimal(args *byte, data *int32) bool {
 
 func parseCollideAudioEvent(args *byte, data *server.AudioEventCollideData) bool {
 	name, _ := scanThingWord(alloc.GoString(args))
-	id := sound.ByName(name)
+	id := sound.ByLegacyName_40AF50(name)
 	data.Sound = uint32(id)
 	return id != 0
 }

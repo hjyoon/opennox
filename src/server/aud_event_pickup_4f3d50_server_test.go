@@ -112,6 +112,35 @@ func TestAudEventPickupSoundTable5367B0EmptyAndUnknownTokensStillInitialize(t *t
 	}
 }
 
+func TestObjectPickupAndDropSoundNames_40AF50(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want sound.ID
+	}{
+		{"LoCK\x00tail", sound.SoundLock},
+		{"LocK", sound.SoundNone},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var types serverObjTypes
+			const typeIndex = 71
+			obj := &ObjectType{s: &types, ind: typeIndex}
+			args := []string{test.name}
+			if err := pickupParseFuncs["AudEventPickup"](obj, args); err != nil {
+				t.Fatal(err)
+			}
+			if err := dropParseFuncs["AudEventDrop"](obj, args); err != nil {
+				t.Fatal(err)
+			}
+			if got, found := types.pickupSoundTable.first(typeIndex); got != uint16(test.want) || found != (test.want != 0) {
+				t.Errorf("pickup sound = %d/%t, want %d", got, found, test.want)
+			}
+			if got, found := types.dropSoundTable.first(typeIndex); got != uint16(test.want) || found != (test.want != 0) {
+				t.Errorf("drop sound = %d/%t, want %d", got, found, test.want)
+			}
+		})
+	}
+}
+
 func TestAudEventPickupNative4F3D50BindsPointersScalarsLiveTypeAndExactResult(t *testing.T) {
 	owner := &Object{}
 	item := &Object{TypeInd: 3}

@@ -81,7 +81,7 @@ func parseWandUse536260(next func() string, data *server.WandUseData) bool {
 		data.Flags |= 1
 	}
 	if name := next(); name != "" {
-		data.Sound = uint32(sound.ByName(name))
+		data.Sound = uint32(sound.ByLegacyName_40AF50(name))
 	}
 	return true
 }

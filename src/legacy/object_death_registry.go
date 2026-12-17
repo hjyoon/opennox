@@ -368,5 +368,5 @@ func parseObjectDeathText(text string, data *server.CreateSpawnObjectDeathData54
 		alloc.StrCopyZero(data.TypeID[:], name)
 	}
 	effect, _ := scanThingWord(rest)
-	data.Sound = uint32(sound.ByName(effect))
+	data.Sound = uint32(sound.ByLegacyName_40AF50(effect))
 }

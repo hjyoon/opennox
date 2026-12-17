@@ -2,12 +2,34 @@ map-profile: arena-stock
 screen-references:
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "host game after weapon lava damage": b3d8d5bacb40327f26d5e18fe558b32cac5bd3d80e51cc54170cae8f2773cb3a
+      "host game after weapon lava damage": 3c1f7c7fe6a5c54d2653e3ef60a6a71755b4cb00007248e4f2d6249f47fc219e
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: true
+    frames:
+      "host game after weapon lava damage": a610a3518fa05f90e31daaa18ea88f7312d1c7144f3f178412c45c58d6e9dd79
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "host game after weapon lava damage": b3d8d5bacb40327f26d5e18fe558b32cac5bd3d80e51cc54170cae8f2773cb3a
+      "host game after weapon lava damage": 3c1f7c7fe6a5c54d2653e3ef60a6a71755b4cb00007248e4f2d6249f47fc219e
 
 steps:
   - action: slow
@@ -84,10 +106,10 @@ steps:
     y: 0
     name: spawn a stock weapon beside the player
   - action: place-ground-item-on-lava
-    name: place the weapon on tile index 6
+    name: queue a lava hit for the weapon on tile index 6
   - action: wait
     dt: 1
-    name: process original weapon lava collision
+    name: advance one tick after the queued hit
   - action: assert-ground-item-lava-damage
     name: verify source-less weapon lava damage and restore position
   - action: screen

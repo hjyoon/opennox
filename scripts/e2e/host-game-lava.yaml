@@ -2,12 +2,34 @@ map-profile: arena-stock
 screen-references:
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "host game after lava damage": 088b316ce0739b750e2decdfd081827919cc362d747ab930af8a0dbd33da0715
+      "host game after lava damage": 803ee9710e1604fe57dc71fb68b00abd56a3ef3b1678c203dcdea03b8ec721c3
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: true
+    frames:
+      "host game after lava damage": d8199a53326a667b6218827bb6a3096198088762d07aff20b62d6190b3ad7b37
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: inferno
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "host game after lava damage": 088b316ce0739b750e2decdfd081827919cc362d747ab930af8a0dbd33da0715
+      "host game after lava damage": 803ee9710e1604fe57dc71fb68b00abd56a3ef3b1678c203dcdea03b8ec721c3
 
 steps:
   - action: slow

@@ -384,7 +384,7 @@ func parseThingMenuIcon_44C3B0(typ *ObjectType, file *binfile.MemFile, _ string,
 }
 
 func parseThingAmbientLoop_44C3F0(typ *ObjectType, _ *binfile.MemFile, soundName string, _ []byte) error {
-	typ.AmbientLoopSoundID = uint32(sound.ByName(soundName))
+	typ.AmbientLoopSoundID = uint32(sound.ByLegacyName_40AF50(soundName))
 	return nil
 }
 

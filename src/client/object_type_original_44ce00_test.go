@@ -93,3 +93,22 @@ func TestReadThingAttributeTokens_44CE00(t *testing.T) {
 		t.Errorf("circle kind %d, radius %#08x", typ.ShapeKind, math.Float32bits(typ.ShapeRadius))
 	}
 }
+
+func TestReadThingAudioLoop_44C3F0(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want sound.ID
+	}{
+		{"bIrDaMbIeNt1", sound.SoundBirdAmbient1},
+		{"LoCK\x00suffix", sound.SoundLock},
+		{"LocK", sound.SoundNone},
+		{"Forest01", sound.SoundNone},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			typ := readThingAttributeFixture(t, "AUDIOLOOP = bIrDaMbIeNt1", "AUDIOLOOP = "+test.name)
+			if got := sound.ID(typ.AmbientLoopSoundID); got != test.want {
+				t.Errorf("ambient sound ID = %d, want %d", got, test.want)
+			}
+		})
+	}
+}

@@ -5,7 +5,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 var clientQuestPacketSizes = [...]uint8{
@@ -61,9 +60,7 @@ func clientQuestPacket(data []byte) int {
 		if noxflags.HasGame(noxflags.GameHost) {
 			ClearQuickbarAndAbilityLevels_460380()
 			Nox_xxx_cliPrepareGameplay1_460E60()
-			path := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10984)))
-			SendServerPlayerSave_41CC00(path)
-			loadClientSaveHeader(path)
+			restoreQuestHostCharacter_493B50()
 		}
 		SetFloatingPlayerTubesVisible_470AA0(1)
 		resetClientQuestVoteChoice_48D4A0()
@@ -118,4 +115,11 @@ func clientQuestPacket(data []byte) int {
 		clientQuestKeyNotice(data)
 	}
 	return size
+}
+
+// GAME.EXE 00493B55 and 00493B5F pass the live path at 0085DEE4 separately
+// to the server send and the local restore.
+func restoreQuestHostCharacter_493B50() {
+	SendServerPlayerSave_41CC00(clientSaveFileInfo().Path())
+	loadClientSaveHeader(clientSaveFileInfo().Path())
 }

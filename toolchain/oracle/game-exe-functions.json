@@ -1358,6 +1358,13 @@
       "purpose": "Compares NUL-terminated names case-sensitively in the 00596FA8 table and returns zero for an unknown name. PE32 file offset 0x0243F0."
     },
     {
+      "name": "readSpellDefinition_424460",
+      "address": "0x00424460",
+      "size": 921,
+      "sha256": "ee07535b6afb8470bada66cc9c8434be0b783b4497bf634f582c146a1297fec6",
+      "purpose": "Reads the counted spell name, mana, price, phonemes, icons, flags, localization keys and sound references. PE32 file offset 0x024460."
+    },
+    {
       "name": "original_native_melee_532130_complete_424800",
       "address": "0x00424800",
       "size": 22,
@@ -34879,6 +34886,13 @@
       "size": 65,
       "sha256": "52d7a7132e3393fe44a56790be9981012d0cd25c2cce9176234e6c5193d90674",
       "purpose": "Calls the single-event decoder at 00452BD0 for each sound definition and stops at the first failed record. PE32 file offset 0x015660."
+    },
+    {
+      "name": "readSpellDefinitions_4156B0",
+      "address": "0x004156B0",
+      "size": 65,
+      "sha256": "eaf0526f9fa91e3028e551e8e46a3af0561ea68b8b9a36d90b517bf6813b3d60",
+      "purpose": "Reads the signed SPEL count and calls the spell definition reader until the count is reached or an entry fails. PE32 file offset 0x0156B0."
     },
     {
       "name": "readImageResourceSection_415700",

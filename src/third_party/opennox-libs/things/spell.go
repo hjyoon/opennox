@@ -364,9 +364,9 @@ func (f *Reader) ReadSpells() ([]Spell, error) {
 	return f.ReadSpellsSect()
 }
 
-// SkipSpellsSect skips one SPEL section. It assumes the reader is already positioned at the section start.
+// SkipSpellsSect skips one SPEL section at its signed count, as GAME.EXE 00415100 does.
 func (f *Reader) SkipSpellsSect() error {
-	n, err := f.readU32()
+	n, err := f.readI32()
 	if err != nil {
 		return err
 	} else if n <= 0 {
@@ -379,17 +379,8 @@ func (f *Reader) SkipSpellsSect() error {
 		if err = f.skip(1 + 2); err != nil {
 			return err
 		}
-		sz, err := f.readU8()
-		if err != nil {
+		if err := f.skipBytes8(); err != nil { // Phoneme sequence.
 			return err
-		}
-		for j := 0; j < int(sz); j++ {
-			v, err := f.readU8()
-			if err != nil {
-				return err
-			} else if v >= 9 {
-				return fmt.Errorf("invalid spell code: %d", v)
-			}
 		}
 		for k := 0; k < 2; k++ {
 			if err := f.skipImageRef(); err != nil {
@@ -418,15 +409,15 @@ func (f *Reader) SkipSpellsSect() error {
 	return nil // no END here
 }
 
-// ReadSpellsSect reads one SPEL section. It assumes the reader is already positioned at the section start.
+// ReadSpellsSect reads the signed count at GAME.EXE 004156B0 and records at 00424460.
 func (f *Reader) ReadSpellsSect() ([]Spell, error) {
-	n, err := f.readU32()
+	n, err := f.readI32()
 	if err != nil {
 		return nil, err
 	} else if n <= 0 {
 		return nil, nil
 	}
-	out := make([]Spell, 0, n)
+	out := make([]Spell, 0)
 	for i := 0; i < int(n); i++ {
 		id, err := f.readString8()
 		if err != nil {
@@ -474,26 +465,19 @@ func (f *Reader) ReadSpellsSect() ([]Spell, error) {
 		if err != nil {
 			return out, err
 		}
-		cast, err := f.readString8()
-		if err != nil {
-			return out, err
-		}
-		if cast == "NULL" {
-			cast = ""
-		}
-		on, err := f.readString8()
-		if err != nil {
-			return out, err
-		}
-		if on == "NULL" {
-			on = ""
-		}
-		off, err := f.readString8()
-		if err != nil {
-			return out, err
-		}
-		if off == "NULL" {
-			off = ""
+		id, _, _ = strings.Cut(id, "\x00")
+		title, _, _ = strings.Cut(title, "\x00")
+		desc, _, _ = strings.Cut(desc, "\x00")
+		var sounds [3]string
+		for i := range sounds {
+			name, err := f.readString8()
+			if err != nil {
+				return out, err
+			}
+			name, _, _ = strings.Cut(name, "\x00")
+			if name != "NULL" {
+				sounds[i] = name
+			}
 		}
 		out = append(out, Spell{
 			ID:          id,
@@ -505,9 +489,9 @@ func (f *Reader) ReadSpellsSect() ([]Spell, error) {
 			Title:       strman.ID(title),
 			Desc:        strman.ID(desc),
 			Phonemes:    phon,
-			CastSound:   cast,
-			OnSound:     on,
-			OffSound:    off,
+			CastSound:   sounds[0],
+			OnSound:     sounds[1],
+			OffSound:    sounds[2],
 		})
 	}
 	return out, nil // no END here

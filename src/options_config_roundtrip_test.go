@@ -636,16 +636,39 @@ TimeLimit = 17,257
 			t.Errorf("saved %s = %q, want %q", key, got, want)
 		}
 	}
-	for _, test := range []struct{ value, want string }{
-		{"55,bad,1,2,3", "55,50,25,30,35"},
-		{"60,61,62,63,64,65", "60,61,62,63,35"},
+	const nativeValues = `LessonLimit = ,55,,bad,+17suffix,4294967297win,-2,
+TimeLimit = ,55,,bad,+17suffix,4294967297win,-2,
+MapCycle = none
+DeathmatchMapCycleIndex = 4294967295map
+HighlanderMapCycleIndex = none
+CaptureMapCycleIndex =
+FlagballMapCycleIndex = -2147483649map
+KingOfTheRealmMapCylceIndex = +12map
+QuestMapCycleIndex = 4294967298map
+LessonLimit = ,,,
+TimeLimit =
+MapCycle =
+Gamma = 8
+`
+	if err := parseLegacyConfig(strings.NewReader(nativeValues), false); err != nil {
+		t.Fatal(err)
+	}
+	saved = nil
+	writeConfigLegacyMain(&saved)
+	for key, want := range map[string]string{
+		"LessonLimit": "55,0,17,1,999", "TimeLimit": "55,0,17,1,254", "MapCycle": "0", "Gamma": "8",
+		"DeathmatchMapCycleIndex": "-1", "HighlanderMapCycleIndex": "0", "CaptureMapCycleIndex": "3",
+		"FlagballMapCycleIndex": "2147483647", "KingOfTheRealmMapCylceIndex": "12", "QuestMapCycleIndex": "2",
 	} {
-		if err := parseLegacyConfig(strings.NewReader("LessonLimit = "+test.value+"\n"), false); err == nil {
-			t.Errorf("accepted invalid LessonLimit %q", test.value)
+		if got, _ := saved.Get(key); got != want {
+			t.Errorf("saved %s = %q, want %q", key, got, want)
 		}
-		if got := formatLegacyConfigScoreLimits_4337B0(); got != test.want {
-			t.Errorf("after %q: scores = %q, want %q", test.value, got, test.want)
-		}
+	}
+	if err := parseLegacyConfig(strings.NewReader("LessonLimit = 60,61,62,63,64,65\nGamma = 9\n"), false); err == nil || legacyGamma != 8 {
+		t.Errorf("mode table overflow did not stop the reader: error=%v gamma=%d", err, legacyGamma)
+	}
+	if got := formatLegacyConfigScoreLimits_4337B0(); got != "60,61,62,63,64" {
+		t.Errorf("scores after a sixth value = %q, want the first five values", got)
 	}
 }
 

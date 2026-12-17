@@ -78,10 +78,10 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 			legacy.SetServerConnectionType_5D53A0(int(connectionType))
 		}
 	case "MapCycle":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		if kv.Value == "" {
+			return nil
 		}
+		v, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
 		legacy.SetMapCycleEnabled_4D0D90(bool2int(v != 0))
 	case "LANFilters", "INETFilters":
 		filterSetIndex := int32(bool2int(kv.Key == "INETFilters"))
@@ -89,12 +89,12 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
 	case "LessonLimit":
-		return applyLegacyModeLimits_432D10(kv, "lessons", func(mode uint32, limit int) {
+		return applyLegacyModeLimits_432D10(kv, func(mode noxflags.GameFlag, limit int32) {
 			legacy.SetGameModeScoreLimit_409FB0(uint16(mode), uint16(limit))
 		})
 	case "TimeLimit":
-		return applyLegacyModeLimits_432D10(kv, "time limit", func(mode uint32, limit int) {
-			noxServer.SetGameModeTimeLimitMinutes_40A040(int(mode), limit)
+		return applyLegacyModeLimits_432D10(kv, func(mode noxflags.GameFlag, limit int32) {
+			noxServer.SetGameModeTimeLimitMinutes_40A040(int(mode), int(limit))
 		})
 	case "PlayerSkeletons":
 		v, err := strconv.Atoi(kv.Value)
@@ -238,72 +238,62 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		legacy.SetQuestKickVoteMinimum_5BF268(v)
 	default:
-		return applyLegacyMapCycleIndex_432C70(kv)
+		applyLegacyMapCycleIndex_432C70(kv)
 	}
 	return nil
 }
 
 // GAME.EXE 00432C70 (PE32 0x032C70) applies the mode's parsed index at 00432C9B.
-func applyLegacyMapCycleIndex_432C70(kv cfg.KeyValue) error {
+func applyLegacyMapCycleIndex_432C70(kv cfg.KeyValue) {
+	if kv.Value == "" {
+		return
+	}
 	for _, mode := range configMapCycleKeys {
 		if mode.Name != kv.Key {
 			continue
 		}
-		index, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.SetMapCycleIndex_4D0DC0(mode.Flags, index)
-		return nil
+		index, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+		legacy.SetMapCycleIndex_4D0DC0(uint32(mode.Flags), int(index))
+		return
 	}
-	return nil
 }
 
 // GAME.EXE 00432D10 and 00432D80 (PE32 0x032D10 and 0x032D80) apply
 // each supplied token in table order, leaving the remaining modes alone.
-func applyLegacyModeLimits_432D10(kv cfg.KeyValue, limitName string, apply func(uint32, int)) error {
-	// The first two strtok calls consume "=" and one whitespace-delimited
-	// token. Then the comma tokenizer ignores any trailing delimiters.
-	value := kv.Value
-	if end := strings.IndexAny(value, " \r\t\n"); end >= 0 {
-		value = value[:end]
-	}
-	value = strings.TrimRight(value, ",")
-	if value == "" {
-		return fmt.Errorf("invalid %s value: %q", limitName, kv.Value)
-	}
-	// Preserve the validated prefix on a bad field. Extra values stay in the
-	// final field and fail conversion without indexing beyond the mode table.
-	fields := strings.SplitN(value, ",", len(configLimitModeOrder_59AD48))
+func applyLegacyModeLimits_432D10(kv cfg.KeyValue, apply func(noxflags.GameFlag, int32)) error {
+	// The original uses the first whitespace-delimited token, then reads
+	// its comma-delimited fields, skipping empty fields at either stage.
+	token, _ := nextLegacyConfigToken(kv.Value)
+	fields := strings.FieldsFunc(token, func(r rune) bool { return r == ',' })
 	for modeIndex, field := range fields {
-		limit, err := strconv.Atoi(field)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		if modeIndex == len(configLimitModeOrder_59AD48) {
+			return fmt.Errorf("cannot parse %s: more than %d mode values", kv.Key, len(configLimitModeOrder_59AD48))
 		}
+		limit, _, _ := legacycrt.ScanDecimalInt32(field)
 		apply(configLimitModeOrder_59AD48[modeIndex], limit)
 	}
 	return nil
 }
 
-var configMapCycleKeys = []struct {
+var configMapCycleKeys = [...]struct {
 	Name  string
-	Flags uint32
+	Flags noxflags.GameFlag
 }{
-	{Name: "DeathmatchMapCycleIndex", Flags: 0x100},
-	{Name: "HighlanderMapCycleIndex", Flags: 0x400},
-	{Name: "CaptureMapCycleIndex", Flags: 0x20},
-	{Name: "FlagballMapCycleIndex", Flags: 0x40},
-	{Name: "KingOfTheRealmMapCylceIndex", Flags: 0x10},
-	{Name: "QuestMapCycleIndex", Flags: 0x1000},
+	{Name: "DeathmatchMapCycleIndex", Flags: noxflags.GameModeArena},
+	{Name: "HighlanderMapCycleIndex", Flags: noxflags.GameModeElimination},
+	{Name: "CaptureMapCycleIndex", Flags: noxflags.GameModeCTF},
+	{Name: "FlagballMapCycleIndex", Flags: noxflags.GameModeFlagBall},
+	{Name: "KingOfTheRealmMapCylceIndex", Flags: noxflags.GameModeKOTR},
+	{Name: "QuestMapCycleIndex", Flags: noxflags.GameModeQuest},
 }
 
 // GAME.EXE 004337B0 and 00433820 format the limits in this PE32 table order.
-var configLimitModeOrder_59AD48 = []uint32{
-	0x100,
-	0x400,
-	0x20,
-	0x40,
-	0x10,
+var configLimitModeOrder_59AD48 = [...]noxflags.GameFlag{
+	noxflags.GameModeArena,
+	noxflags.GameModeElimination,
+	noxflags.GameModeCTF,
+	noxflags.GameModeFlagBall,
+	noxflags.GameModeKOTR,
 }
 
 func nextLegacyConfigToken(text string) (token, rest string) {
@@ -390,7 +380,7 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 		))
 	}
 	for _, ci := range configMapCycleKeys {
-		sect.Set(ci.Name, strconv.Itoa(legacy.MapCycleIndex_4D0DE0(ci.Flags)))
+		sect.Set(ci.Name, strconv.Itoa(legacy.MapCycleIndex_4D0DE0(uint32(ci.Flags))))
 	}
 }
 
@@ -405,7 +395,7 @@ func formatLegacyConfigScoreLimits_4337B0() string {
 func formatLegacyConfigTimeLimits_433820() string {
 	var limits []string
 	for _, mode := range configLimitModeOrder_59AD48 {
-		limits = append(limits, strconv.Itoa(legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(mode))))
+		limits = append(limits, strconv.Itoa(legacy.GameModeTimeLimitMinutes_40A180(mode)))
 	}
 	return strings.Join(limits, ",")
 }

@@ -13,9 +13,17 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
+func drawParserScratchC(scratch *C.char) []byte {
+	if scratch == nil {
+		return make([]byte, drawParserScratchSize)
+	}
+	return unsafe.Slice((*byte)(unsafe.Pointer(scratch)), drawParserScratchSize)
+}
+
 //export nox_xxx_spriteLoadStaticRandomData_44C000
 func nox_xxx_spriteLoadStaticRandomData_44C000(scratch *C.char, file *C.nox_memfile) *C.nox_static_random_draw_data_t {
-	return (*C.nox_static_random_draw_data_t)(unsafe.Pointer(loadStaticRandomDrawData((*byte)(unsafe.Pointer(scratch)), asMemfile(file), false)))
+	data, _ := loadStaticRandomDrawData_44C000(asMemfile(file), drawParserScratchC(scratch), false)
+	return (*C.nox_static_random_draw_data_t)(unsafe.Pointer(data))
 }
 
 //export get_animation_kind_id_44B4C0
@@ -35,12 +43,12 @@ func nox_thing_static_random_draw(viewport *C.uint32_t, drawable *C.nox_drawable
 
 //export nox_things_static_draw_parse
 func nox_things_static_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseStaticDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseStaticDraw_44C160((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 //export nox_things_static_random_draw_parse
 func nox_things_static_random_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseStaticRandomDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseStaticRandomDraw_44BFD0((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 var (

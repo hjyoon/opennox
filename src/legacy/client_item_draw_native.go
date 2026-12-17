@@ -45,7 +45,7 @@ func nox_thing_slave_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int 
 
 //export nox_things_slave_draw_parse
 func nox_things_slave_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseSlaveDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseSlaveDraw_44C120((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 //export nox_thing_drain_mana_draw

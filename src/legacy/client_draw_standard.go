@@ -11,17 +11,17 @@ import (
 )
 
 func init() {
-	client.RegisterDraw("StaticDraw", clientDrawParserIDs.static, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("StaticDraw", clientDrawParserIDs.static, client.DrawDataStatic, wrapDrawParse(parseStaticDraw_44C160))
 	client.BindDrawGo(clientDrawParserIDs.static, drawStaticThing)
-	client.RegisterDraw("StaticRandomDraw", clientDrawParserIDs.staticRandom, client.DrawDataImageList, wrapDrawParse(parseStaticRandomDraw))
+	client.RegisterDraw("StaticRandomDraw", clientDrawParserIDs.staticRandom, client.DrawDataImageList, wrapDrawParse(parseStaticRandomDraw_44BFD0))
 	client.BindDrawGo(clientDrawParserIDs.staticRandom, drawStaticRandomThing)
-	client.RegisterDraw("AnimateDraw", clientDrawParserIDs.animate, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("AnimateDraw", clientDrawParserIDs.animate, client.DrawDataAnimated, wrapDrawParse(parseAnimatedDraw_44B390))
 	client.BindDrawGo(clientDrawParserIDs.animate, drawAnimatedSprite_4BBD60)
-	client.RegisterDraw("ConditionalAnimateDraw", clientDrawParserIDs.conditional, client.DrawDataConditional, wrapDrawParse(parseConditionalAnimateDraw))
+	client.RegisterDraw("ConditionalAnimateDraw", clientDrawParserIDs.conditional, client.DrawDataConditional, wrapDrawParse(parseConditionalDraw_44B560))
 	client.BindDrawGo(clientDrawParserIDs.conditional, drawConditionalAnimation_4BC930)
-	client.RegisterDraw("SlaveDraw", clientDrawParserIDs.slave, client.DrawDataImageList, wrapDrawParse(parseSlaveDraw))
+	client.RegisterDraw("SlaveDraw", clientDrawParserIDs.slave, client.DrawDataImageList, wrapDrawParse(parseSlaveDraw_44C120))
 	client.BindDrawGo(clientDrawParserIDs.slave, drawStaticRandomThing)
-	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, client.DrawDataImageList, wrapDrawParse(parseDoorDraw))
+	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, client.DrawDataImageList, wrapDrawParse(parseDoorDraw_44C0F0))
 	client.BindDrawGo(clientDrawParserIDs.door, drawDoor_4BC9E0)
 }
 

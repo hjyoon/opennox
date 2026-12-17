@@ -2975,6 +2975,41 @@
       "purpose": "the exact six-byte NOP padding after the AnimateStateDraw frame loader"
     },
     {
+      "name": "parseStaticRandomDraw_44BFD0",
+      "address": "0x0044BFD0",
+      "size": 44,
+      "sha256": "c61d822fbcbd72528137fbd4c64329bb38dd5bf33f92ed3b1be28ebefea9413e",
+      "purpose": "Installs the StaticRandomDraw callback and loads the counted image list."
+    },
+    {
+      "name": "loadStaticRandomDrawData_44C000",
+      "address": "0x0044C000",
+      "size": 227,
+      "sha256": "4b227f1d1471547d023c87188c0365c568ce7f585fc539b623341546d8380d65",
+      "purpose": "Reads the frame count and resolves the image references for the random, door and slave draw records."
+    },
+    {
+      "name": "parseDoorDraw_44C0F0",
+      "address": "0x0044C0F0",
+      "size": 44,
+      "sha256": "636e3c5ad545f8384f9ce93dde22fc42f422ed387594a2c4e9ff6869a286fe32",
+      "purpose": "Installs the DoorDraw callback and loads the door's facing images."
+    },
+    {
+      "name": "parseSlaveDraw_44C120",
+      "address": "0x0044C120",
+      "size": 51,
+      "sha256": "8263068f757b2c92fbe83d7634d8798f180f0fc4725c82a83632e2d672e1c744",
+      "purpose": "Installs the SlaveDraw callback, loads its image list and clears the initial animation frame."
+    },
+    {
+      "name": "parseStaticDraw_44C160",
+      "address": "0x0044C160",
+      "size": 155,
+      "sha256": "63333839befd6bfb89d904700a3d1b4dd5b112730580abc82f3acf5f23333e8c",
+      "purpose": "Reads one indexed or named image, resolves its handle and publishes the static draw data."
+    },
+    {
       "name": "parseThingDraw_44C200",
       "address": "0x0044C200",
       "size": 231,

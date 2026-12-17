@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"errors"
+	"io"
 	"testing"
 	"unsafe"
 
@@ -25,8 +27,8 @@ func TestConditionalDrawParserOriginalMetadata_44B560(t *testing.T) {
 	defer file.Free()
 	var scratch [256]byte
 	thing := client.ObjectType{InitialAnimationFrame: 5}
-	if !parseConditionalAnimateDraw(&thing, file, &scratch[0], false) {
-		t.Fatal("conditional animation parser failed")
+	if err := parseConditionalDraw_44B560(&thing, file, scratch[:], false); err != nil {
+		t.Fatalf("conditional animation parser: %v", err)
 	}
 	defer FreeDrawDataByKind_44C650(thing.DrawData, 4)
 
@@ -51,9 +53,62 @@ func TestConditionalDrawParserReportsRejectedRecord(t *testing.T) {
 	defer file.Free()
 
 	var thing client.ObjectType
-	err := wrapDrawParse(parseConditionalAnimateDraw)(&thing, file, "DRAW", make([]byte, 256))
+	err := wrapDrawParse(parseConditionalDraw_44B560)(&thing, file, "DRAW", make([]byte, 256))
 	if err == nil || thing.DrawData != nil || string(file.Data()) != "U" {
 		t.Fatalf("rejected conditional DRAW error = %v, data = %p, suffix = %x", err, thing.DrawData, file.Data())
+	}
+}
+
+func TestDrawParsersRejectTruncatedRecords(t *testing.T) {
+	for _, test := range []struct {
+		name  string
+		parse client.ThingFieldFunc
+		wire  []byte
+	}{
+		{"short bag index", wrapDrawParse(parseStaticDraw_44C160), []byte{47, 0}},
+		{"short external image name", wrapDrawParse(parseStaticDraw_44C160), []byte{0xff, 0xff, 0xff, 0xff, 3, 4, 'a'}},
+		{"missing random count", wrapDrawParse(parseStaticRandomDraw_44BFD0), nil},
+		{"missing animation delay", wrapDrawParse(parseAnimatedDraw_44B390), []byte{0}},
+		{"short playback name", wrapDrawParse(parseAnimatedDraw_44B390), []byte{0, 7, 4, 'L', 'o'}},
+		{"short second state", wrapDrawParse(parseConditionalDraw_44B560), []byte{2, 0, 7, 4, 'L', 'o', 'o', 'p', 0}},
+		{"short frame in second state", wrapDrawParse(parseConditionalDraw_44B560), []byte{2, 0, 7, 4, 'L', 'o', 'o', 'p', 1, 9, 4, 'L', 'o', 'o', 'p', 13, 0}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			raw, _ := alloc.CloneSlice(append([]byte{0x7f}, test.wire...))
+			file := binfile.NewMemFile(unsafe.Pointer(&raw[0]), len(raw))
+			defer file.Free()
+			file.Skip(1)
+
+			var thing client.ObjectType
+			err := test.parse(&thing, file, "DRAW", make([]byte, 256))
+			if !errors.Is(err, io.ErrUnexpectedEOF) || thing.DrawData != nil {
+				if thing.DrawData != nil {
+					FreeDrawDataByKind_44C650(thing.DrawData, client.DrawableDataKind(thing.DrawFunc))
+				}
+				t.Errorf("error = %v, draw data = %p, want a truncated record error", err, thing.DrawData)
+			}
+		})
+	}
+}
+
+func TestAnimatedDrawKeepsCountedPlaybackName_44B390(t *testing.T) {
+	const playbackName = "Loop\x00note"
+	wire := append([]byte{0, 7, byte(len(playbackName))}, playbackName...)
+	raw, _ := alloc.CloneSlice(append(wire, 0x55))
+	file := binfile.NewMemFile(unsafe.Pointer(&raw[0]), len(raw))
+	defer file.Free()
+	thing := &client.ObjectType{}
+	var scratch [drawParserScratchSize]byte
+	if err := wrapDrawParse(parseAnimatedDraw_44B390)(thing, file, "DRAW", scratch[:]); err != nil {
+		t.Fatal(err)
+	}
+	defer FreeDrawDataByKind_44C650(thing.DrawData, client.DrawDataAnimated)
+	data := (*animatedDrawRecord)(thing.DrawData)
+	if data.frameCount != 0 || data.frameDelay != 7 || data.animationKind != uint32(client.AnimLoop) || string(file.Data()) != "U" {
+		t.Errorf("record = %+v, suffix = %x", data, file.Data())
+	}
+	if got := string(scratch[:len(playbackName)+1]); got != playbackName+"\x00" {
+		t.Errorf("scratch = %q, want the counted name followed by NUL", got)
 	}
 }
 

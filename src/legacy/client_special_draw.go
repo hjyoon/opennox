@@ -17,7 +17,7 @@ type clientSpecialDrawIdentities struct {
 }
 
 func init() {
-	client.RegisterDraw("MonsterGeneratorDraw", clientSpecialDrawIDs.generator, client.DrawDataConditional, wrapDrawParse(parseConditionalAnimateDraw))
+	client.RegisterDraw("MonsterGeneratorDraw", clientSpecialDrawIDs.generator, client.DrawDataConditional, wrapDrawParse(parseConditionalDraw_44B560))
 	client.BindDrawGo(clientSpecialDrawIDs.generator, DrawMonsterGenerator4BC750)
 	client.RegisterDraw("TriggerDraw", clientSpecialDrawIDs.trigger, client.DrawDataNone, nil)
 	client.BindDrawGo(clientSpecialDrawIDs.trigger, drawTriggerOutline_4BB9D0)

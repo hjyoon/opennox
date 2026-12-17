@@ -21,7 +21,7 @@ func nox_thing_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.in
 
 //export nox_things_animate_draw_parse
 func nox_things_animate_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseAnimateDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseAnimatedDraw_44B390((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 //export nox_thing_cond_animate_draw
@@ -31,7 +31,7 @@ func nox_thing_cond_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable)
 
 //export nox_things_cond_animate_draw_parse
 func nox_things_cond_animate_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseConditionalAnimateDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseConditionalDraw_44B560((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 //export nox_things_animate_state_draw_parse
@@ -66,9 +66,9 @@ func nox_xxx_loadVectorAnimated_44B8B0(vectorData unsafe.Pointer, file *C.nox_me
 //export sub_44BE90
 func sub_44BE90(vectorData unsafe.Pointer, file *C.nox_memfile) C.int {
 	vector := (*client.AnimationVector)(vectorData)
-	var scratch [256]byte
-	images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.FrameCount), 830848, false)
-	if !ok {
+	var scratch [drawParserScratchSize]byte
+	images, err := readDrawImageList(asMemfile(file), scratch[:], int(vector.FrameCount), 830848, false)
+	if err != nil {
 		return 0
 	}
 	vector.Frames[0] = images

@@ -22,7 +22,7 @@ func nox_thing_door_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawable) 
 
 //export nox_things_door_draw_parse
 func nox_things_door_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scratch *C.char) C.bool {
-	return C.bool(parseDoorDraw((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), (*byte)(unsafe.Pointer(scratch)), false))
+	return C.bool(parseDoorDraw_44C0F0((*client.ObjectType)(unsafe.Pointer(thing)), asMemfile(file), drawParserScratchC(scratch), false) == nil)
 }
 
 //export nox_thing_maiden_draw

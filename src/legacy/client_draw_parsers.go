@@ -2,13 +2,14 @@ package legacy
 
 import (
 	"errors"
+	"fmt"
+	"io"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type staticDrawRecord struct {
@@ -49,156 +50,172 @@ type clientDrawParserIdentities struct {
 	static, staticRandom, animate, conditional, slave, door unsafe.Pointer
 }
 
-func readLegacyDrawByte(file *binfile.MemFile) byte {
-	if file == nil {
-		return 0
-	}
-	return file.ReadU8()
-}
+const drawParserScratchSize = 256
 
-func wrapDrawParse(parse func(*client.ObjectType, *binfile.MemFile, *byte, bool) bool) client.ThingFieldFunc {
-	return func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		StrNCopyBytes(buf, str)
-		if !parse(typ, f, &buf[0], typ.UsesHighNativeMemory()) {
-			return errors.New("cannot load draw record")
+var errDrawRecordAllocation = errors.New("cannot allocate draw record")
+
+func wrapDrawParse(parse func(*client.ObjectType, *binfile.MemFile, []byte, bool) error) client.ThingFieldFunc {
+	return func(typ *client.ObjectType, file *binfile.MemFile, value string, scratch []byte) error {
+		if len(scratch) < drawParserScratchSize {
+			scratch = make([]byte, drawParserScratchSize)
 		}
-		return nil
+		StrNCopyBytes(scratch, value)
+		return parse(typ, file, scratch, typ.UsesHighNativeMemory())
 	}
 }
 
-func readLegacyDrawImage(file *binfile.MemFile, scratch *byte, nameOffset uintptr) noxrender.ImageHandle {
-	var id int32
-	if file != nil && len(file.Data()) >= 4 {
-		id = file.ReadI32()
+func readDrawImage_42FAA0(file *binfile.MemFile, scratch []byte, nameOffset uintptr) (noxrender.ImageHandle, error) {
+	imageID, imageType, name, err := client.ReadDrawImageReference_44BCAC(file)
+	if err != nil {
+		return nil, err
 	}
-	*scratch = memmap.Uint8(0x5D4594, nameOffset)
-	var kind byte
-	if id == -1 {
-		kind = file.ReadU8()
-		readLegacyDrawReferenceName(file, scratch)
+	scratch[0] = memmap.Uint8(0x5D4594, nameOffset)
+	if imageID == -1 {
+		StrCopyBytes(scratch, name)
 	}
-	return GetClient().R2().GetBag().ImageRef(int(id), kind, alloc.GoString(scratch)).C()
+	return GetClient().R2().GetBag().ImageRef(imageID, imageType, name).C(), nil
 }
 
-func legacyDrawImageList(file *binfile.MemFile, scratch *byte, count int, nameOffset uintptr, high bool) (*noxrender.ImageHandle, bool) {
+func readDrawImageList(file *binfile.MemFile, scratch []byte, count int, nameOffset uintptr, high bool) (*noxrender.ImageHandle, error) {
 	if count == 0 {
-		return nil, true
+		return nil, nil
 	}
-	base := (*noxrender.ImageHandle)(allocateDrawMemory(count, unsafe.Sizeof(unsafe.Pointer(nil)), high))
+	base := (*noxrender.ImageHandle)(allocateDrawMemory(count, unsafe.Sizeof(noxrender.ImageHandle(nil)), high))
 	if base == nil {
-		return nil, false
+		return nil, errDrawRecordAllocation
 	}
 	images := unsafe.Slice(base, count)
 	for i := range images {
-		images[i] = readLegacyDrawImage(file, scratch, nameOffset)
+		image, err := readDrawImage_42FAA0(file, scratch, nameOffset)
+		if err != nil {
+			freeDrawMemory(unsafe.Pointer(base))
+			return nil, err
+		}
+		images[i] = image
 	}
-	return base, true
+	return base, nil
 }
 
-func loadStaticRandomDrawData(scratch *byte, file *binfile.MemFile, high bool) *randomDrawRecord {
+func loadStaticRandomDrawData_44C000(file *binfile.MemFile, scratch []byte, high bool) (_ *randomDrawRecord, err error) {
 	size := unsafe.Sizeof(randomDrawRecord{})
 	data := (*randomDrawRecord)(allocateDrawMemory(1, size, high))
 	if data == nil {
-		return nil
+		return nil, errDrawRecordAllocation
 	}
+	defer func() {
+		if err != nil {
+			freeDrawMemory(unsafe.Pointer(data))
+		}
+	}()
 	data.size = uint32(size)
-	data.count = readLegacyDrawByte(file)
-	images, ok := legacyDrawImageList(file, scratch, int(data.count), 830852, high)
-	if !ok {
-		freeDrawMemory(unsafe.Pointer(data))
-		return nil
+	if file == nil || len(file.Data()) == 0 {
+		return nil, io.ErrUnexpectedEOF
 	}
-	data.images = images
-	return data
+	data.count = file.ReadU8()
+	data.images, err = readDrawImageList(file, scratch, int(data.count), 830852, high)
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
 }
 
-func parseStaticDraw(thing *client.ObjectType, file *binfile.MemFile, scratch *byte, high bool) bool {
+func parseStaticDraw_44C160(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) error {
 	size := unsafe.Sizeof(staticDrawRecord{})
 	data := (*staticDrawRecord)(allocateDrawMemory(1, size, high))
 	if data == nil {
-		return false
+		return errDrawRecordAllocation
 	}
 	data.size = uint32(size)
-	data.image = readLegacyDrawImage(file, scratch, 830856)
+	image, err := readDrawImage_42FAA0(file, scratch, 830856)
+	if err != nil {
+		freeDrawMemory(unsafe.Pointer(data))
+		return err
+	}
+	data.image = image
 	thing.DrawFunc = clientDrawParserIDs.static
 	thing.DrawData = unsafe.Pointer(data)
-	return true
+	return nil
 }
 
-func parseStaticRandomDraw(thing *client.ObjectType, file *binfile.MemFile, scratch *byte, high bool) bool {
+func parseStaticRandomDraw_44BFD0(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) error {
 	thing.DrawFunc = clientDrawParserIDs.staticRandom
-	data := loadStaticRandomDrawData(scratch, file, high)
+	data, err := loadStaticRandomDrawData_44C000(file, scratch, high)
 	thing.DrawData = unsafe.Pointer(data)
-	return data != nil
+	return err
 }
 
-func readLegacyAnimationKind(file *binfile.MemFile, scratch *byte) uint32 {
-	readLegacyDrawReferenceName(file, scratch)
-	return uint32(client.ParseAnimKind(alloc.GoString(scratch)))
-}
-
-func readLegacyDrawReferenceName(file *binfile.MemFile, scratch *byte) {
-	var length byte
-	if file != nil {
-		length = file.ReadU8()
-		if length != 0 {
-			_, _ = file.Read(unsafe.Slice(scratch, int(length)))
-		}
+func readDrawAnimationHeader_44B3B1(file *binfile.MemFile, scratch []byte) (frameCount, frameDelay byte, playbackKind uint32, err error) {
+	if file == nil || len(file.Data()) < 3 {
+		return 0, 0, 0, io.ErrUnexpectedEOF
 	}
-	*(*byte)(unsafe.Add(unsafe.Pointer(scratch), uintptr(length))) = 0
+	frameCount = file.ReadU8()
+	frameDelay = file.ReadU8()
+	name, err := file.ReadString8()
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	StrCopyBytes(scratch, name)
+	return frameCount, frameDelay, uint32(client.ParseAnimKind(name)), nil
 }
 
-func parseAnimateDraw(thing *client.ObjectType, file *binfile.MemFile, scratch *byte, high bool) bool {
+func parseAnimatedDraw_44B390(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) (err error) {
 	size := unsafe.Sizeof(animatedDrawRecord{})
 	data := (*animatedDrawRecord)(allocateDrawMemory(1, size, high))
 	if data == nil {
-		return false
+		return errDrawRecordAllocation
 	}
+	defer func() {
+		if err != nil {
+			freeDrawMemory(unsafe.Pointer(data))
+		}
+	}()
 	data.size = uint32(size)
-	data.frameCount = readLegacyDrawByte(file)
-	data.frameDelay = readLegacyDrawByte(file)
-	data.animationKind = readLegacyAnimationKind(file, scratch)
-	images, ok := legacyDrawImageList(file, scratch, int(data.frameCount), 830832, high)
-	if !ok {
-		freeDrawMemory(unsafe.Pointer(data))
-		return false
+	data.frameCount, data.frameDelay, data.animationKind, err = readDrawAnimationHeader_44B3B1(file, scratch)
+	if err != nil {
+		return err
 	}
-	data.images = images
+	data.images, err = readDrawImageList(file, scratch, int(data.frameCount), 830832, high)
+	if err != nil {
+		return err
+	}
 	thing.DrawData = unsafe.Pointer(data)
 	thing.DrawFunc = clientDrawParserIDs.animate
-	return true
+	return nil
 }
 
-func parseConditionalAnimateDraw(thing *client.ObjectType, file *binfile.MemFile, scratch *byte, high bool) bool {
+func parseConditionalDraw_44B560(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) (err error) {
 	size := unsafe.Sizeof(conditionalDrawRecord{})
 	data := (*conditionalDrawRecord)(allocateDrawMemory(1, size, high))
 	if data == nil {
-		return false
+		return errDrawRecordAllocation
 	}
+	defer func() {
+		if err != nil {
+			FreeDrawDataByKind_44C650(unsafe.Pointer(data), client.DrawDataConditional)
+		}
+	}()
 	data.sizeMarker = 0x10
-	states := int(readLegacyDrawByte(file))
+	if file == nil || len(file.Data()) == 0 {
+		return io.ErrUnexpectedEOF
+	}
+	states := int(file.ReadU8())
 	if states > len(data.images) {
-		freeDrawMemory(unsafe.Pointer(data))
-		return false
+		return fmt.Errorf("invalid conditional draw state count: %d", states)
 	}
 	for state := range states {
-		data.frameCount[state] = readLegacyDrawByte(file)
-		data.frameDelay[state] = readLegacyDrawByte(file)
-		data.animationKind[state] = readLegacyAnimationKind(file, scratch)
-		images, ok := legacyDrawImageList(file, scratch, int(data.frameCount[state]), 830836, high)
-		if !ok {
-			for _, previous := range data.images[:state] {
-				freeDrawMemory(unsafe.Pointer(previous))
-			}
-			freeDrawMemory(unsafe.Pointer(data))
-			return false
+		data.frameCount[state], data.frameDelay[state], data.animationKind[state], err = readDrawAnimationHeader_44B3B1(file, scratch)
+		if err != nil {
+			return err
 		}
-		data.images[state] = images
+		data.images[state], err = readDrawImageList(file, scratch, int(data.frameCount[state]), 830836, high)
+		if err != nil {
+			return err
+		}
 	}
 	thing.DrawData = unsafe.Pointer(data)
 	thing.DrawFunc = clientDrawParserIDs.conditional
 	thing.InitialAnimationFrame = 0
-	return true
+	return nil
 }
 
 func legacyAllocateAnimationFrames(count int) ([]noxrender.ImageHandle, func()) {
@@ -209,17 +226,17 @@ func legacyAllocateAnimationFrames(count int) ([]noxrender.ImageHandle, func()) 
 	return unsafe.Slice((*noxrender.ImageHandle)(pointer), count), func() { freeDrawMemory(pointer) }
 }
 
-func parseSlaveDraw(thing *client.ObjectType, file *binfile.MemFile, attrs *byte, high bool) bool {
+func parseSlaveDraw_44C120(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) error {
 	thing.DrawFunc = clientDrawParserIDs.slave
-	data := loadStaticRandomDrawData(attrs, file, high)
+	data, err := loadStaticRandomDrawData_44C000(file, scratch, high)
 	thing.DrawData = unsafe.Pointer(data)
 	thing.InitialAnimationFrame = 0
-	return data != nil
+	return err
 }
 
-func parseDoorDraw(thing *client.ObjectType, file *binfile.MemFile, attrs *byte, high bool) bool {
+func parseDoorDraw_44C0F0(thing *client.ObjectType, file *binfile.MemFile, scratch []byte, high bool) error {
 	thing.DrawFunc = clientDrawParserIDs.door
-	data := loadStaticRandomDrawData(attrs, file, high)
+	data, err := loadStaticRandomDrawData_44C000(file, scratch, high)
 	thing.DrawData = unsafe.Pointer(data)
-	return data != nil
+	return err
 }

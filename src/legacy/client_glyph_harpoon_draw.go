@@ -18,9 +18,9 @@ type glyphHarpoonDrawIdentities struct {
 }
 
 func init() {
-	client.RegisterDraw("GlyphDraw", glyphHarpoonDrawIDs.glyph, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("GlyphDraw", glyphHarpoonDrawIDs.glyph, client.DrawDataAnimated, wrapDrawParse(parseAnimatedDraw_44B390))
 	client.BindDrawGo(glyphHarpoonDrawIDs.glyph, drawGlyphThing)
-	client.RegisterDraw("HarpoonDraw", glyphHarpoonDrawIDs.harpoon, client.DrawDataImageList, wrapDrawParse(parseSlaveDraw))
+	client.RegisterDraw("HarpoonDraw", glyphHarpoonDrawIDs.harpoon, client.DrawDataImageList, wrapDrawParse(parseSlaveDraw_44C120))
 	client.BindDrawGo(glyphHarpoonDrawIDs.harpoon, drawStaticRandomThing)
 	client.RegisterDraw("HarpoonRopeDraw", glyphHarpoonDrawIDs.rope, client.DrawDataNone, nil)
 	client.BindDrawGo(glyphHarpoonDrawIDs.rope, drawHarpoonRopeThing)

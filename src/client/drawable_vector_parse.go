@@ -73,28 +73,32 @@ func readAnimationImageSequence_44BCAC(
 	imageRef func(imageID int, imageType byte, imageName string) noxrender.ImageHandle,
 ) error {
 	for i := range frames {
-		if len(file.Data()) < 4 {
-			return io.ErrUnexpectedEOF
+		imageID, imageType, name, err := ReadDrawImageReference_44BCAC(file)
+		if err != nil {
+			return err
 		}
-		imageID := file.ReadI32()
-		var (
-			imageType byte
-			imageName string
-		)
-		if imageID == -1 {
-			if len(file.Data()) < 2 {
-				return io.ErrUnexpectedEOF
-			}
-			imageType = file.ReadU8()
-			name, err := file.ReadString8()
-			if err != nil {
-				return err
-			}
-			imageName, _, _ = strings.Cut(name, "\x00")
-		}
-		frames[i] = imageRef(int(imageID), imageType, imageName)
+		name, _, _ = strings.Cut(name, "\x00")
+		frames[i] = imageRef(imageID, imageType, name)
 	}
 	return nil
+}
+
+// ReadDrawImageReference_44BCAC reads a bag index or the type and counted
+// name of an external image. The full name is available for the PE32 scratch copy.
+func ReadDrawImageReference_44BCAC(file *binfile.MemFile) (imageID int, imageType byte, imageName string, err error) {
+	if file == nil || len(file.Data()) < 4 {
+		return 0, 0, "", io.ErrUnexpectedEOF
+	}
+	imageID = int(file.ReadI32())
+	if imageID != -1 {
+		return imageID, 0, "", nil
+	}
+	if len(file.Data()) < 2 {
+		return imageID, 0, "", io.ErrUnexpectedEOF
+	}
+	imageType = file.ReadU8()
+	imageName, err = file.ReadString8()
+	return imageID, imageType, imageName, err
 }
 
 // ParseAnimStateDrawData reads GAME.EXE's animation state format from 0044BD90.

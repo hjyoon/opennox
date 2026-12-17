@@ -17,17 +17,17 @@ type clientEquipmentDrawIdentities struct {
 }
 
 func init() {
-	client.RegisterDraw("WeaponDraw", clientEquipmentDrawIDs.weapon, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("WeaponDraw", clientEquipmentDrawIDs.weapon, client.DrawDataStatic, wrapDrawParse(parseStaticDraw_44C160))
 	client.BindDrawGo(clientEquipmentDrawIDs.weapon, drawWeaponThing)
-	client.RegisterDraw("ArmorDraw", clientEquipmentDrawIDs.armor, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("ArmorDraw", clientEquipmentDrawIDs.armor, client.DrawDataStatic, wrapDrawParse(parseStaticDraw_44C160))
 	client.BindDrawGo(clientEquipmentDrawIDs.armor, drawArmorThing)
-	client.RegisterDraw("WeaponAnimateDraw", clientEquipmentDrawIDs.weaponAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("WeaponAnimateDraw", clientEquipmentDrawIDs.weaponAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimatedDraw_44B390))
 	client.BindDrawGo(clientEquipmentDrawIDs.weaponAnimation, drawAnimatedWeaponThing)
-	client.RegisterDraw("ArmorAnimateDraw", clientEquipmentDrawIDs.armorAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("ArmorAnimateDraw", clientEquipmentDrawIDs.armorAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimatedDraw_44B390))
 	client.BindDrawGo(clientEquipmentDrawIDs.armorAnimation, drawAnimatedArmorThing)
-	client.RegisterDraw("FlagDraw", clientEquipmentDrawIDs.flag, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("FlagDraw", clientEquipmentDrawIDs.flag, client.DrawDataAnimated, wrapDrawParse(parseAnimatedDraw_44B390))
 	client.BindDrawGo(clientEquipmentDrawIDs.flag, drawTeamFlag_4B9500)
-	client.RegisterDraw("BaseDraw", clientEquipmentDrawIDs.base, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("BaseDraw", clientEquipmentDrawIDs.base, client.DrawDataStatic, wrapDrawParse(parseStaticDraw_44C160))
 	client.BindDrawGo(clientEquipmentDrawIDs.base, drawBaseThing)
 }
 

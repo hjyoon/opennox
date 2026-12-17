@@ -133,7 +133,7 @@ func (s *serverMapSend) SendMore(transfer *playerMapSend) {
 	}
 	peer := s.server.NetStr.ConnByPlayerInd(transfer.playerIndex)
 	if peer == nil {
-		s.Cancel(transfer.playerIndex)
+		s.ReleasePlayerTransfer(transfer.playerIndex)
 		return
 	}
 	if transfer.queuedBytes == 0 {
@@ -281,13 +281,21 @@ func (s *serverMapSend) Update() {
 	}
 }
 
-// Cancel drops the player's transfer. GAME.EXE PE32 file offset 0x119DE0.
-func (s *serverMapSend) Cancel(playerIndex ntype.PlayerInd) {
+// ReleasePlayerTransfer clears the map send state for a departing remote slot.
+func (s *serverMapSend) ReleasePlayerTransfer(playerIndex ntype.PlayerInd) {
+	if playerIndex < 0 || int(playerIndex) >= len(s.playerTransfers_81B260) {
+		return
+	}
 	transfer := &s.playerTransfers_81B260[playerIndex]
 	if transfer.active && s.activeTransfers_81B83C != 0 {
 		s.activeTransfers_81B83C--
 	}
 	transfer.clearPlayerMapSend_519830(playerIndex)
+}
+
+// Cancel drops the player's transfer. GAME.EXE PE32 file offset 0x119DE0.
+func (s *serverMapSend) Cancel(playerIndex ntype.PlayerInd) {
+	s.ReleasePlayerTransfer(playerIndex)
 	if player := s.server.Players.ByInd(playerIndex); player != nil {
 		format := s.server.Strings().GetStringInFile("downloadcancelled", "mapsend.c")
 		s.server.Print(console.ColorRed, fmt.Sprintf(format, player.Name()))

@@ -36797,6 +36797,13 @@
       "size": 114,
       "sha256": "7de84cdafa2b6831cd7f1bff05a3e4d1ddb2ca178a62f8c96d3378e07d1325cf",
       "purpose": "Aborts a receive when the game frame exceeds the last update by more than 900."
+    },
+    {
+      "name": "cancelPlayerMapTransfer_519DE0",
+      "address": "0x00519DE0",
+      "size": 148,
+      "sha256": "fd29b584f85030a8be9a0031f14950c7be8c00ba902843a414a99d44b2880067",
+      "purpose": "Cancels a player's map send, releases a private archive and decrements the shared active count even when the cancelled slot was idle."
     }
   ],
   "data": [

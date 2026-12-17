@@ -278,6 +278,15 @@ func TestNativeStockAudioBankPlaybackChild(t *testing.T) {
 		}
 	}
 	t.Logf("native driver=%#x voice=%#x renderer=%q", driver, voices[0], openal.GetString(0xB003 /* AL_RENDERER */))
+	Serve()
+	d := driver.get()
+	d.mu.Lock()
+	lead := d.mixer.used
+	d.mu.Unlock()
+	if stats := driver.PlaybackStats(); lead != milesMixQueueLength ||
+		stats.PlayingSources != 0 || stats.SampleBuffersQueued != 0 || stats.SampleBuffersProcessed != 0 {
+		t.Fatalf("idle mixer lead=%d, want %d silent fragments: %+v", lead, milesMixQueueLength, stats)
+	}
 	// Sorting only schedules this isolated test. No sample is shortened, no
 	// playback rate is accelerated, and no gameplay RNG or event is modified.
 	sort.Slice(entries, func(i, j int) bool {

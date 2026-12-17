@@ -51,7 +51,6 @@ type waveOutMixer struct {
 	head, used int
 	servicing  bool
 	generation uint64
-	audibleEnd bool
 	frames     [milesMixQueueLength][]mixedVoiceFrames
 	build      [2 * milesMixFrames_2100E145]int32
 	pcm        [2 * milesMixFrames_2100E145]int16
@@ -82,14 +81,17 @@ func (m *waveOutMixer) reap(d *audioDriver) {
 			m.flush()
 			return
 		}
-		for _, f := range m.frames[m.head] {
+		frames := m.frames[m.head]
+		for _, f := range frames {
 			f.playback.played += f.count
 		}
-		clear(m.frames[m.head])
-		m.frames[m.head] = m.frames[m.head][:0]
+		if len(frames) != 0 {
+			d.stats.SampleBuffersProcessed++
+		}
+		clear(frames)
+		m.frames[m.head] = frames[:0]
 		m.head = (m.head + 1) % len(m.output.hwbuf)
 		m.used--
-		d.stats.SampleBuffersProcessed++
 	}
 }
 
@@ -101,7 +103,6 @@ func (m *waveOutMixer) flush() {
 		m.frames[i] = f[:0]
 	}
 	m.head, m.used = 0, 0
-	m.audibleEnd = false
 	m.generation++
 }
 
@@ -130,6 +131,8 @@ func (d *audioDriver) serviceMixedSamples() {
 	m.servicing = true
 	defer func() { m.servicing = false }()
 	m.reap(d)
+	// Miles 2100EDF3 keeps the ring filled while the driver is active,
+	// including periods that contain no currently playing sample.
 	for m.used < len(m.output.hwbuf) {
 		slot := (m.head + m.used) % len(m.output.hwbuf)
 		generation := m.generation
@@ -138,9 +141,6 @@ func (d *audioDriver) serviceMixedSamples() {
 			return
 		}
 		m.frames[slot] = frames
-		if len(frames) == 0 && !m.audibleEnd {
-			break
-		}
 		copyMilesMix16_2101D7EC(m.pcm[:], m.build[:])
 		buffer := m.output.hwbuf[slot]
 		buffer.SetDataInt16(openal.FormatStereo16, m.pcm[:], milesPlaybackRate_431212)
@@ -156,9 +156,10 @@ func (d *audioDriver) serviceMixedSamples() {
 		for _, f := range frames {
 			f.playback.queued += f.count
 		}
-		m.audibleEnd = m.pcm[len(m.pcm)-2] != 0 || m.pcm[len(m.pcm)-1] != 0
+		if len(frames) != 0 {
+			d.stats.SampleBuffersQueued++
+		}
 		m.used++
-		d.stats.SampleBuffersQueued++
 	}
 	if m.used != 0 && m.output.source.State() != openal.Playing {
 		m.output.source.Play()

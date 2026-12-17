@@ -5,7 +5,8 @@ package ail
 import "github.com/timshannon/go-openal/openal"
 
 // PlaybackStats reports sample voices, streams and hardware buffers. A
-// shared mixer fragment counts as one hardware buffer, regardless of voices.
+// shared fragment with sample data counts as one buffer, regardless of voices.
+// Idle periods submitted to keep the device running do not count as playback.
 // Mock E2E handles never have a native driver and therefore return zero stats.
 type PlaybackStats struct {
 	Native                 bool

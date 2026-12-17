@@ -39,7 +39,7 @@ func TestMP3SynthesisScalarReference(t *testing.T) {
 				state[j] = sample(gain)
 			}
 		}
-		state.synthesize(&spectrum[0], &spectrum[1], channels, pcm[:], mp3PCM16)
+		state.synthesize(&spectrum[0], &spectrum[1], channels, pcm[:])
 		for _, v := range pcm {
 			data = binary.LittleEndian.AppendUint16(data, uint16(v))
 		}
@@ -76,32 +76,12 @@ func TestMP3SynthesisPairRounding(t *testing.T) {
 	}
 
 	var pcm [17]int16
-	mp3SynthesisPair(pcm[:], 1, line[:], mp3PCM16)
+	mp3SynthesisPair(pcm[:], 1, line[:])
 	want := int16(531)
 	if runtime.GOARCH == "arm64" && !mp3LinuxARM64Contract {
 		want = 530
 	}
 	if pcm[16] != want {
 		t.Fatalf("MP3 PCM midpoint = %d, want %d", pcm[16], want)
-	}
-}
-
-func TestMilesMP3PCM16_22007992(t *testing.T) {
-	for _, tc := range []struct {
-		sample float32
-		want   int16
-	}{
-		{-40000, -32768},
-		{-32768, -32767},
-		{-16384, -16384},
-		{-1, -1},
-		{1, 1},
-		{16384, 16384},
-		{32768, 32767},
-		{40000, 32767},
-	} {
-		if got := milesMP3PCM16_22007992(tc.sample); got != tc.want {
-			t.Errorf("PCM conversion of %g = %d, want %d", tc.sample, got, tc.want)
-		}
 	}
 }

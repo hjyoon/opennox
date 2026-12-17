@@ -41,14 +41,14 @@ type waveFormatMP3 struct {
 }
 
 type mp3Decoder struct {
-	input       io.Reader
-	synthesis   mp3SynthesisState
-	overlap     [2][mp3OverlapSamples]float32
-	sync        mp3FrameSync
-	reservoir   mp3BitReservoir
-	sampleRate  int
-	channel     int
-	milesDialog bool
+	input           io.Reader
+	synthesis       mp3SynthesisState
+	dialogSynthesis *milesMP3SynthesisState
+	overlap         [2][mp3OverlapSamples]float32
+	sync            mp3FrameSync
+	reservoir       mp3BitReservoir
+	sampleRate      int
+	channel         int
 
 	bufSz  int
 	bufOff int
@@ -90,6 +90,9 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 		skip, size, reset := d.sync.next(data)
 		if reset {
 			clear(d.synthesis[:])
+			if d.dialogSynthesis != nil {
+				clear(d.dialogSynthesis[:])
+			}
 			clear(d.overlap[:])
 			d.reservoir.used = 0
 		}
@@ -127,20 +130,22 @@ func (d *mp3Decoder) decodeLayer3(frame []byte, header mp3FrameHeader, info *mp3
 	var spectrum mp3SpectralWorkspace
 	var intensity [2][39]uint8
 	channels, count := header.channelCount(), header.granuleCount()
-	convert := mp3PCM16
-	if d.milesDialog {
-		convert = milesMP3PCM16_22007992
-	}
 	for g := range count {
 		side := info.granules[g*channels:]
 		activeSubbands := spectrum.unpack(header, side, &bits, &intensity)
-		if !d.milesDialog {
+		if d.dialogSynthesis == nil {
 			activeSubbands = mp3Subbands
 		}
 		for ch := range channels {
 			mp3Hybrid(spectrum.channel(ch), &d.overlap[ch], side[ch].blockType, side[ch].longSubbands(header), activeSubbands)
 		}
-		d.synthesis.synthesize(spectrum.channel(0), spectrum.channel(1), channels, out[g*channels*mp3SpectralSamples:], convert)
+		left, right := spectrum.channel(0), spectrum.channel(1)
+		pcm := out[g*channels*mp3SpectralSamples:]
+		if d.dialogSynthesis != nil {
+			d.dialogSynthesis.synthesize(left, right, channels, pcm)
+		} else {
+			d.synthesis.synthesize(left, right, channels, pcm)
+		}
 	}
 	d.reservoir.save(data, bits.pos)
 	return true

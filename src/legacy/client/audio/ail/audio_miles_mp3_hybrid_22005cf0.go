@@ -31,6 +31,7 @@ type milesMP3DialogState struct {
 	overlap   [2]milesMP3HybridOverlap
 	synthesis milesMP3SynthesisState
 	intensity [2]milesMP3IntensityPositions
+	seeking   bool
 }
 
 var milesMP3AliasRotations = func() [8]struct{ sin, cos float64 } {

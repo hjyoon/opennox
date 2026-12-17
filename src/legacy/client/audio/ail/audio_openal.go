@@ -717,7 +717,7 @@ func (h Stream) Pause(pause bool) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	wave := s.pcmWave()
+	wave := s.mixed
 	if pause {
 		if wave != nil {
 			wave.pauseRequested = true
@@ -739,7 +739,7 @@ func (h Stream) Pause(pause bool) {
 				return // 21020D1B leaves a completed sample at its current position.
 			}
 		} else {
-			wave.prepareWave_2101FB60()
+			wave.prepare_2101FB60()
 		}
 	}
 	s.status = SampleStatusPlaying
@@ -1001,8 +1001,8 @@ func (h Stream) SetPosition(offset int) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.mixed != nil {
-		if wave := s.pcmWave(); wave != nil && !wave.inMemory {
+	if wave := s.mixed; wave != nil {
+		if !wave.inMemory {
 			// 21020B8B preserves an active buffered stream's play request.
 			// A paused stream waits for another start or resume after the seek.
 			if wave.pauseRequested {
@@ -1012,7 +1012,7 @@ func (h Stream) SetPosition(offset int) {
 				s.status = SampleStatusPlaying
 			}
 		}
-		s.mixed.setPosition_21020A10(offset)
+		wave.setPosition_21020A10(offset)
 		return
 	}
 	s.unqueueBuffers(true)
@@ -1055,14 +1055,14 @@ func (h Stream) Start() {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if wave := s.pcmWave(); wave != nil {
+	if wave := s.mixed; wave != nil {
 		wave.pauseRequested = false
 		// 21020C70 restarts an addressed sample or a prepared buffered
 		// stream. An explicit buffered seek clears preparation first.
 		if wave.hasPlaybackBuffer() {
-			wave.setPosition_21020A10(0)
+			wave.restart_21020C70()
 		} else if !wave.inMemory && s.status == SampleStatusPlaying {
-			wave.prepareWave_2101FB60()
+			wave.prepare_2101FB60()
 		}
 	}
 	s.status = SampleStatusPlaying
@@ -1185,7 +1185,7 @@ func (h Stream) Status() int {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if wave := s.pcmWave(); wave != nil && s.status == SampleStatusPaused && !wave.hasPlaybackBuffer() {
+	if wave := s.mixed; wave != nil && s.status == SampleStatusPaused && !wave.hasPlaybackBuffer() {
 		// 21020650 reports the underlying sample as done before it has a buffer.
 		return SampleStatusDone
 	}

@@ -110,22 +110,15 @@ type milesWaveStream struct {
 	wave  milesWave
 	voice audioSample
 
-	bufferBytes        int
-	initialMP3Position int
-	inMemory           bool
-	prepared           bool
-	addressed          bool
-	pauseRequested     bool // Bit 3 of the stream flags at +0x9c.
-	readError          bool
-	nextByte           int64
-	input              [2][]byte
-}
-
-func (s *audioStream) pcmWave() *milesWaveStream {
-	if s.mixed == nil || s.mixed.mp3 != nil {
-		return nil
-	}
-	return s.mixed
+	bufferBytes     int
+	mp3PositionBias int
+	inMemory        bool
+	prepared        bool
+	addressed       bool
+	pauseRequested  bool // Bit 3 of the stream flags at +0x9c.
+	readError       bool
+	nextByte        int64
+	input           [2][]byte
 }
 
 func (m *milesWaveStream) hasPlaybackBuffer() bool {
@@ -163,7 +156,12 @@ func newMilesMP3WaveStream(d *audioDriver, wav *wavReader) (*milesWaveStream, er
 	if dataBytes < 0 {
 		return nil, fmt.Errorf("invalid WAV MP3 data length")
 	}
+	dataStart, err := wav.file.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return nil, err
+	}
 	wave := milesWave{
+		start:      dataStart,
 		length:     dataBytes,
 		rate:       uint32(rate),
 		blockBytes: 2 * channels,
@@ -177,12 +175,12 @@ func newMilesMP3WaveStream(d *audioDriver, wav *wavReader) (*milesWaveStream, er
 	// Miles 210202F3 feeds this ASI stream from the first data chunk.
 	m.mp3.input = wav.chunk
 	m.mp3.dialog = new(milesMP3DialogState)
-	m.initialMP3Position = m.previewMP3Position_21020BE0()
+	m.mp3PositionBias = m.mp3ProbeOffset_21020BE0()
 	return m, nil
 }
 
 // Miles installs a probe slot before handing the stream to the mixer.
-func (m *milesWaveStream) previewMP3Position_21020BE0() int {
+func (m *milesWaveStream) mp3ProbeOffset_21020BE0() int {
 	probe, _ := m.wav.chunk.Peek(min(m.wave.length, milesASIProbeBytes_21020354))
 	start, size, _ := findMP3Frame(probe)
 	if size == 0 {
@@ -201,9 +199,8 @@ func (m *milesWaveStream) previewMP3Position_21020BE0() int {
 	if m.inMemory {
 		return position
 	}
-	// The buffered stream subtracts the probe slot size before the first
-	// real read. 21020C5B divides the resulting unsigned 32-bit value.
-	return int(uint64(uint32(position-len(probe))) % (uint64(m.wave.length) + 1))
+	// The buffered stream subtracts the probe slot size before the first read.
+	return position - len(probe)
 }
 
 func newMilesWaveStream(d *audioDriver, wave milesWave, requested int) *milesWaveStream {
@@ -228,22 +225,20 @@ func (m *milesWaveStream) close() {
 }
 
 func (m *milesWaveStream) setPosition_21020A10(offset int) {
-	m.prepared, m.readError = false, false
-	blockBytes := int64(m.wave.blockBytes)
+	m.readError = false
 	if m.mp3 != nil {
-		m.initialMP3Position = 0
-		m.wav.Seek(0)
-		_, err := m.wav.ChunkSize()
-		if err == nil {
-			m.mp3.input = m.wav.chunk
-			skip := int64(min(m.wave.length, max(0, offset)))
-			m.mp3.encodedPosition, err = io.CopyN(io.Discard, m.mp3.input, skip)
+		// 2101278E and 21020B60 call ASI_stream_seek after an in-memory
+		// seek or a seek with a prepared buffered sample.
+		if m.inMemory || m.prepared {
+			m.mp3PositionBias = 0
+			m.mp3.seekMilesASI_22001A00()
 		}
-		m.readError = err != nil
+		m.seekMP3Input(offset)
 		m.voice.pendingPCM = m.voice.pendingPCM[:0]
 	} else {
 		// The buffered stream rounds compressed seeks to a block, with a
 		// half-block tie rounded down. The in-memory sample also aligns PCM.
+		blockBytes := int64(m.wave.blockBytes)
 		pos := min(math.MaxUint32, int64(max(0, offset)))
 		if m.wave.format&SampleFormatADPCM != 0 {
 			pos = (pos + (blockBytes-1)/2) / blockBytes * blockBytes
@@ -255,10 +250,37 @@ func (m *milesWaveStream) setPosition_21020A10(offset int) {
 		}
 		m.nextByte = pos
 	}
+	m.prepared = false
 	m.voice.buffers = [2]audioSampleBuf{}
 	m.voice.current = 0
 	m.voice.rateState = milesSampleRateState{}
 	m.voice.mixedADPCM = milesADPCMState{}
+}
+
+func (m *milesWaveStream) restart_21020C70() {
+	if m.inMemory && m.mp3 != nil {
+		// 21010500 resets the addressed sample's cursor. The ASI continues
+		// with its pending PCM and decoder history before consuming bytes.
+		m.seekMP3Input(0)
+		m.voice.pendingPCM = m.voice.pendingPCM[:0]
+		m.voice.rateState = milesSampleRateState{}
+		return
+	}
+	m.setPosition_21020A10(0)
+}
+
+func (m *milesWaveStream) seekMP3Input(offset int) {
+	offset = min(m.wave.length, max(0, offset))
+	_, err := m.wav.file.Seek(m.wave.start+int64(offset), io.SeekStart)
+	m.readError = err != nil
+	if m.readError {
+		return
+	}
+	m.wav.openChunk(m.wave.length - offset)
+	m.wav.chunkPos = 0
+	m.mp3.bufOff, m.mp3.bufSz = 0, 0
+	m.mp3.eof = false
+	m.mp3.encodedPosition = int64(offset)
 }
 
 func (m *milesWaveStream) position_21020BE0() int {
@@ -266,10 +288,12 @@ func (m *milesWaveStream) position_21020BE0() int {
 		return -1
 	}
 	if m.mp3 != nil {
-		if !m.prepared && m.initialMP3Position != 0 {
-			return m.initialMP3Position
+		pos := m.mp3.encodedPosition + int64(m.mp3PositionBias)
+		if !m.inMemory {
+			// 21020C5B divides the unsigned 32-bit buffered cursor.
+			return int(uint64(uint32(pos)) % (uint64(m.wave.length) + 1))
 		}
-		return int(m.mp3.encodedPosition)
+		return int(pos)
 	}
 	pos := m.nextByte
 	for _, slot := range m.voice.buffers {
@@ -302,26 +326,33 @@ func (m *milesWaveStream) readSlot(slot byte) {
 	*buf = audioSampleBuf{buf: m.input[slot][:n], end: n == 0}
 }
 
-func (m *milesWaveStream) prepareWave_2101FB60() {
+func (m *milesWaveStream) prepare_2101FB60() {
 	if m.prepared {
 		return
 	}
 	// 2101FB96 installs the first in-memory sample address and starts
 	// it from zero, replacing any seek made before it had an address.
-	if m.inMemory && !m.addressed {
-		m.nextByte = 0
+	if m.mp3 != nil {
+		if m.inMemory && !m.addressed && m.mp3.encodedPosition != 0 {
+			m.seekMP3Input(0)
+		}
+		m.mp3PositionBias = 0
+	} else {
+		if m.inMemory && !m.addressed {
+			m.nextByte = 0
+		}
+		m.voice.singleSlot = m.inMemory
+		m.readSlot(0)
+		m.voice.status.Store(SampleStatusPlaying)
 	}
-	m.voice.singleSlot = m.inMemory
-	m.readSlot(0)
 	m.prepared, m.addressed = true, true
-	m.voice.status.Store(SampleStatusPlaying)
 }
 
 func (m *milesWaveStream) mixFragment(build []int32, scratch []int16) (int, bool) {
+	m.prepare_2101FB60()
 	if m.mp3 != nil {
 		return m.mixMP3Fragment(build, scratch)
 	}
-	m.prepareWave_2101FB60()
 	if !m.inMemory {
 		m.readSlot(m.voice.current ^ 1)
 	}
@@ -330,7 +361,6 @@ func (m *milesWaveStream) mixFragment(build []int32, scratch []int16) (int, bool
 }
 
 func (m *milesWaveStream) mixMP3Fragment(build []int32, scratch []int16) (int, bool) {
-	m.prepared = true
 	// Miles 2100E760 stops on the next mixer call once the encoded slots
 	// are exhausted. The ASI may still have PCM from its last MP3 frame.
 	if m.readError || m.mp3.encodedPosition >= int64(m.wave.length) {

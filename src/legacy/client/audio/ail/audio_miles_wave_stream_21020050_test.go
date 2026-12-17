@@ -223,6 +223,43 @@ func TestMilesMP3StopsOnTheFragmentAfterTheEncodedEnd(t *testing.T) {
 	}
 }
 
+func TestMilesInMemoryMP3RestartKeepsDecodedPCM(t *testing.T) {
+	data := mp3FrameWAV(t, 0)
+	wav := openMP3FrameFixture(t, data)
+	stream, err := newMilesMP3WaveStream(&audioDriver{}, wav)
+	if err != nil || !stream.inMemory {
+		t.Fatalf("open in-memory MP3 stream: %v", err)
+	}
+	reference := openMP3FrameFixture(t, data)
+	reference.dec.(*mp3FrameDecoder).dialog = new(milesMP3DialogState)
+	want := readMP3FramePCM(t, reference)
+	const frames = milesMixFrames_2100E145
+	checkNextFragment := func(offset int) {
+		t.Helper()
+		var build [2 * frames]int32
+		var scratch, pcm [len(build)]int16
+		if n, done := stream.mixFragment(build[:], scratch[:]); done || n != frames {
+			t.Fatalf("mixed %d frames at offset %d, done=%t", n, offset, done)
+		}
+		copyMilesMix16_2101D7EC(pcm[:], build[:])
+		for i, expected := range want[offset : offset+frames] {
+			if pcm[2*i] != expected || pcm[2*i+1] != expected {
+				t.Fatalf("interleaved sample %d of fragment at offset %d differs", 2*i, offset)
+			}
+		}
+	}
+	stream.setPosition_21020A10(512)
+	if pos := stream.position_21020BE0(); pos != 512 {
+		t.Fatalf("position before the sample is addressed = %d, want 512", pos)
+	}
+	checkNextFragment(0)
+	stream.restart_21020C70()
+	checkNextFragment(frames)
+	if pos := stream.position_21020BE0(); pos != 0 {
+		t.Fatalf("pending PCM moved the restarted encoded cursor to %d", pos)
+	}
+}
+
 func TestMilesMP3InitialInputPosition_21020BE0(t *testing.T) {
 	const payloadStart = 58
 	asset := mp3FrameWAV(t, 0)

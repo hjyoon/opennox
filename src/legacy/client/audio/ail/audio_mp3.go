@@ -90,7 +90,7 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 		skip, size, reset := d.sync.next(data)
 		if reset {
 			clear(d.synthesis[:])
-			if d.dialog != nil {
+			if d.dialog != nil && !d.dialog.seeking {
 				*d.dialog = milesMP3DialogState{}
 			}
 			clear(d.overlap[:])
@@ -113,6 +113,9 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 			continue
 		}
 		if d.decodeLayer3(frame, header, &info, out) {
+			if d.dialog != nil {
+				d.dialog.seeking = false
+			}
 			return header.samples(), true
 		}
 	}

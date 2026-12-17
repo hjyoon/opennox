@@ -69,3 +69,14 @@ func (d *mp3FrameDecoder) Seek(position int) {
 		d.pending = d.pcm[skip*channels : frames*channels]
 	}
 }
+
+func (d *mp3FrameDecoder) seekMilesASI_22001A00() {
+	d.Seek(0)
+	d.reservoir.used = 0
+	clear(d.dialog.overlap[:])
+	for i := range d.dialog.synthesis {
+		d.dialog.synthesis[i].phase = 0
+	}
+	// 22001A00 resets the synthesis phase and leaves the filter history at +0x9908.
+	d.dialog.seeking = true
+}

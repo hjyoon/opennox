@@ -15,8 +15,8 @@ type BindEvent struct {
 }
 
 type Binding struct {
-	sm     *strman.StringManager
-	events struct {
+	keysByTitle map[string]Key
+	events      struct {
 		list    []BindEvent
 		byKey   map[Event]*BindEvent
 		byName  map[string]*BindEvent
@@ -25,21 +25,27 @@ type Binding struct {
 }
 
 func New(sm *strman.StringManager) *Binding {
-	kb := &Binding{sm: sm}
+	kb := &Binding{keysByTitle: make(map[string]Key, len(keys.list))}
+	for _, key := range keys.list {
+		title := bindingTitleKey(key.Code.Title(sm))
+		if _, exists := kb.keysByTitle[title]; !exists {
+			kb.keysByTitle[title] = key.Code
+		}
+	}
 	kb.events.list = make([]BindEvent, len(defBindEvents))
 	copy(kb.events.list, defBindEvents)
-	kb.loadStrings()
+	kb.loadStrings(sm)
 	kb.index()
 	return kb
 }
 
-func (kb *Binding) loadStrings() {
+func (kb *Binding) loadStrings(sm *strman.StringManager) {
 	for i := range kb.events.list {
 		b := &kb.events.list[i]
 		if i == 0 {
-			b.Title = kb.sm.GetString("bindevent:NullEvent")
+			b.Title = sm.GetString("bindevent:NullEvent")
 		} else if b.Title == "" {
-			b.Title = kb.sm.GetString(strman.ID("bindevent:" + b.Name))
+			b.Title = sm.GetString(strman.ID("bindevent:" + b.Name))
 		}
 	}
 }
@@ -56,8 +62,39 @@ func (kb *Binding) index() {
 		if b.Name != "" {
 			kb.events.byName[b.Name] = b
 		}
-		kb.events.byTitle[strings.ToLower(b.Title)] = b
+		if defBindEvents[i].Title == "" {
+			kb.indexEventTitle(b)
+		}
 	}
+	// Keep additional actions available without shadowing a GAME.EXE action.
+	for i := range kb.events.list {
+		if defBindEvents[i].Title != "" {
+			kb.indexEventTitle(&kb.events.list[i])
+		}
+	}
+}
+
+func (kb *Binding) indexEventTitle(event *BindEvent) {
+	title := bindingTitleKey(event.Title)
+	if _, exists := kb.events.byTitle[title]; !exists {
+		kb.events.byTitle[title] = event
+	}
+}
+
+// GAME.EXE 005684F0 compares NUL-terminated titles with ASCII case folding in the C locale.
+func bindingTitleKey(title string) string {
+	title, _, _ = strings.Cut(title, "\x00")
+	return strings.Map(func(c rune) rune {
+		if c >= 'A' && c <= 'Z' {
+			return c + 'a' - 'A'
+		}
+		return c
+	}, title)
+}
+
+// KeyByTitle returns the first registered key with the given localized title.
+func (kb *Binding) KeyByTitle(title string) Key {
+	return kb.keysByTitle[bindingTitleKey(title)]
 }
 
 func (kb *Binding) Events() []BindEvent {
@@ -73,5 +110,5 @@ func (kb *Binding) EventByName(name string) *BindEvent {
 }
 
 func (kb *Binding) EventByTitle(title string) *BindEvent {
-	return kb.events.byTitle[strings.ToLower(title)]
+	return kb.events.byTitle[bindingTitleKey(title)]
 }

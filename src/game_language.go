@@ -101,9 +101,6 @@ func (c *Client) setGameLanguage(language string) {
 	legacy.RefreshLocalizedEquipmentTitles()
 	legacy.RefreshLocalizedFieldGuides(sm.GetStringInFile)
 	keyBinding = keybind.New(sm)
-	keybindTitles.Lock()
-	keybindTitles.byTitle = nil
-	keybindTitles.Unlock()
 	c.GUI.RefreshLocalizedText()
 	legacy.RefreshRankWindowLayout()
 	legacy.RefreshLocalizedJournal()

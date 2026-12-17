@@ -3,7 +3,6 @@ package opennox
 import (
 	"image"
 	"slices"
-	"sync"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -78,22 +77,9 @@ func nox_client_setMousePos_430B10(x, y int) {
 	noxClient.ChangeMousePos(image.Pt(x, y), true)
 }
 
-var keybindTitles struct {
-	sync.Mutex
-	byTitle map[string]keybind.Key
-}
-
 // GAME.EXE VA 0x42E960, PE32 file offset 0x02E960.
 func keyByLocalizedTitle_42E960(title string) keybind.Key {
-	keybindTitles.Lock()
-	defer keybindTitles.Unlock()
-	if keybindTitles.byTitle == nil {
-		keybindTitles.byTitle = make(map[string]keybind.Key)
-		for _, k := range keybind.ListKeys() {
-			keybindTitles.byTitle[k.Title(noxClient.Strings())] = k
-		}
-	}
-	return keybindTitles.byTitle[title]
+	return keyBinding.KeyByTitle(title)
 }
 
 // GAME.EXE VA 0x42EA40, PE32 file offset 0x02EA40.

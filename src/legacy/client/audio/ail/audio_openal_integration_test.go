@@ -515,7 +515,7 @@ func TestOpenALSampleServiceUsesDriverSlotOrder(t *testing.T) {
 	}
 }
 
-func TestOpenALSampleReleaseNotifiesCurrentEndCallback(t *testing.T) {
+func TestOpenALSampleEndNotifiesCurrentCallbacks(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()
 	if voice == 0 {
@@ -531,7 +531,6 @@ func TestOpenALSampleReleaseNotifiesCurrentEndCallback(t *testing.T) {
 			t.Fatal("the paused sample must become done with its handle still registered")
 		}
 		callbacks = append(callbacks, "eob")
-		voice.Release()
 		voice.RegisterEOSCallback(func() {
 			if voice.UserData() != "owner" {
 				t.Fatal("EOS must also see the live sample handle")
@@ -540,14 +539,19 @@ func TestOpenALSampleReleaseNotifiesCurrentEndCallback(t *testing.T) {
 		})
 	})
 	voice.RegisterEOSCallback(func() { t.Fatal("the old EOS callback was replaced by EOB") })
+	voice.End()
+	voice.End()
+	if !slices.Equal(callbacks, []string{"eob", "replacement-eos"}) || voice.UserData() != "owner" {
+		t.Fatalf("explicit end lost its owner or delivered the wrong callbacks: %v", callbacks)
+	}
 	voice.Release()
 	voice.Release()
-	if !slices.Equal(callbacks, []string{"eob", "replacement-eos"}) || voice.get() != nil || driver.PlaybackStats().SampleSources != 0 {
-		t.Fatalf("release retained a sample or delivered the wrong callbacks: %v", callbacks)
+	if voice.get() != nil || driver.PlaybackStats().SampleSources != 0 {
+		t.Fatal("release retained the ended sample")
 	}
 }
 
-func TestOpenALDriverCloseFromSampleReleaseCallback(t *testing.T) {
+func TestOpenALDriverCloseFromSampleEndCallback(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	first, second := driver.AllocateSample(), driver.AllocateSample()
 	if first == 0 || second == 0 {
@@ -555,21 +559,22 @@ func TestOpenALDriverCloseFromSampleReleaseCallback(t *testing.T) {
 	}
 	loadSilentPlaybackSample(t, first, false, 1)
 	loadSilentPlaybackSample(t, second, false, 1)
-	secondEnded := false
+	firstEnded := false
 	second.RegisterEOSCallback(func() {
-		secondEnded = true
-		if driver.AllocateSample() != 0 {
-			t.Fatal("allocated another source during driver teardown")
-		}
+		t.Error("driver teardown invoked the second sample's EOS")
 	})
 	first.RegisterEOSCallback(func() {
+		firstEnded = true
 		if err := driver.Close(); err != nil {
-			t.Errorf("driver close during a sample callback: %v", err)
+			t.Errorf("driver close during an explicit end callback: %v", err)
+		}
+		if driver.AllocateSample() != 0 {
+			t.Fatal("allocated another source after driver teardown")
 		}
 	})
-	first.Release()
-	if !secondEnded || first.get() != nil || second.get() != nil {
-		t.Fatal("driver teardown did not end and release both samples")
+	first.End()
+	if !firstEnded || first.get() != nil || second.get() != nil {
+		t.Fatal("driver teardown did not release both samples")
 	}
 }
 

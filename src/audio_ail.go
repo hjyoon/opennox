@@ -102,7 +102,7 @@ func startAudioServices() int {
 			fx.Update()
 			enabled := legacy.EffectsAudioEnabled_453070() != 0
 			for _, voice := range nativeAudioFX.voices {
-				eventVolume, ok := voice.UserData().(uint32)
+				eventVolume, ok := voice.UserDataWord(0)
 				if !ok || voice.Status() == ail.SampleStatusDone {
 					continue
 				}

@@ -297,7 +297,7 @@ func (m *waveOutMixer) addStreams(d *audioDriver, slot int) {
 func (d *audioDriver) mixSamples_2100EEE0(dst []int32, scratch []int16, frames []mixedVoiceFrames) []mixedVoiceFrames {
 	clear(dst)
 	for slot := 0; slot < len(d.sampleSlots); slot++ {
-		sample := d.sampleSlots[slot]
+		sample := d.sampleSlots[slot].sample
 		if sample == nil || sample.mixedPlayback == nil || !sample.IsPlaying() {
 			continue
 		}

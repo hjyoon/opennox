@@ -68,6 +68,8 @@ func (h Sample) BufferReady() int { return -1 }
 
 func (h Sample) UserData() any { return nil }
 
+func (h Sample) UserDataWord(index uint32) (uint32, bool) { return 0, false }
+
 func Serve() {}
 
 func (h Sample) SetADPCMBlockSize(block uint32) {}
@@ -79,6 +81,8 @@ func (h Sample) SetPlaybackRate(rate int) {}
 func (h Sample) SetType(format int32, flags uint32) {}
 
 func (h Sample) SetUserData(value any) {}
+
+func (h Sample) SetUserDataWord(index, value uint32) {}
 
 func (h Sample) SetVolume(volume int) {}
 

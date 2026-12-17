@@ -112,9 +112,10 @@ type audioDriver struct {
 	dev            *openal.Device
 	ctx            *openal.Context
 	mu             sync.Mutex
+	closing        bool
 	outputPaused   bool
 	mixer          *waveOutMixer
-	sampleSlots    []*audioSample // Miles 2100EF31 visits these in ascending order.
+	sampleSlots    []audioSampleSlot // Miles 2100EF31 visits these in ascending order.
 	streamHead     *audioStream
 	t              *time.Ticker
 	stats          PlaybackStats
@@ -122,6 +123,12 @@ type audioDriver struct {
 	resampledPCM   []int16 // reused at the original WaveOut rate under mu
 	channelPCM     []int16 // left and right stereo buffers, reused under mu
 	directChannels int32
+}
+
+type audioSampleSlot struct {
+	sample       *audioSample
+	userWords    [8]uint32 // Miles 21010640 stores these in the driver slot at +0x7C.
+	writtenWords uint8     // Go callers can distinguish a stored zero from an unset word.
 }
 
 type audioSampleBuf struct {
@@ -143,7 +150,6 @@ type audioSample struct {
 	status atomic.Uint32
 
 	driverSlot int
-	releasing  bool
 	audioSampleOutput
 	right       audioSampleOutput
 	hwready     int
@@ -164,9 +170,9 @@ type audioSample struct {
 	mixedPlayback *SamplePlayback
 	mixedADPCM    milesADPCMState
 
-	eob  func()
-	eos  func()
-	user any
+	eob           func()
+	eos           func()
+	callbackOwner any // Scoped to the live handle.
 }
 
 // resetPlayback_21010140 applies Miles sample defaults before the handle is
@@ -383,6 +389,9 @@ func (dig Driver) allocateSample(mixed bool) Sample {
 
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.closing {
+		return 0
+	}
 	s := &audioSample{h: Sample(handles.New()), d: d}
 	s.resetPlayback_21010140()
 	if mixed {
@@ -399,12 +408,14 @@ func (dig Driver) allocateSample(mixed bool) Sample {
 	}
 
 	// Miles 21012333 allocates the lowest available driver slot.
-	slot := slices.Index(d.sampleSlots, nil)
+	slot := slices.IndexFunc(d.sampleSlots, func(slot audioSampleSlot) bool {
+		return slot.sample == nil
+	})
 	if slot < 0 {
 		slot = len(d.sampleSlots)
-		d.sampleSlots = append(d.sampleSlots, nil)
+		d.sampleSlots = append(d.sampleSlots, audioSampleSlot{})
 	}
-	s.driverSlot, d.sampleSlots[slot] = slot, s
+	s.driverSlot, d.sampleSlots[slot].sample = slot, s
 
 	audioSamples.Lock()
 	audioSamples.byHandle[s.h] = s
@@ -423,24 +434,27 @@ func (s Sample) Release() {
 
 	v.d.mu.Lock()
 	defer v.d.mu.Unlock()
-	if v.releasing {
+	v.release_21010120()
+}
+
+func (s *audioSample) release_21010120() {
+	slot := s.liveDriverSlot()
+	if slot == nil {
 		return
 	}
-	v.releasing = true
-	defer func() {
-		audioSamples.Lock()
-		delete(audioSamples.byHandle, s)
-		audioSamples.Unlock()
-		v.d.sampleSlots[v.driverSlot] = nil
-		v.status.Store(sampleStatusFree)
-		if v.d.ctx != nil && v.mixedPlayback == nil {
-			v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
-			v.audioSampleOutput.close()
-			v.right.close()
-		}
-	}()
-	// Miles 210123AA ends the sample while callbacks can still use its handle.
-	v.endInput_210105E0()
+	// GAME.EXE 0043EAF8 sets Miles preference 33. Release frees the slot
+	// on that path. Explicit End and natural playback deliver EOB and EOS.
+	audioSamples.Lock()
+	delete(audioSamples.byHandle, s.h)
+	audioSamples.Unlock()
+	slot.sample = nil
+	s.callbackOwner = nil
+	s.status.Store(sampleStatusFree)
+	if s.d.ctx != nil && s.mixedPlayback == nil {
+		s.d.stats.SampleBuffersProcessed += uint64(s.processedBuffers())
+		s.audioSampleOutput.close()
+		s.right.close()
+	}
 }
 
 func openAudio(path string) (*wavReader, error) {
@@ -527,6 +541,12 @@ func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 		audioLog.Printf("open stream %q: %v", name, err)
 		return 0
 	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.closing {
+		s.closeInput()
+		return 0
+	}
 	if s.mixed == nil {
 		s.audioSampleOutput = newAudioSampleOutput(2)
 		if s.source == 0 {
@@ -536,9 +556,7 @@ func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 		s.hwready = len(s.hwbuf)
 	}
 
-	d.mu.Lock()
 	if s.mixed != nil && !d.openMixedOutput() {
-		d.mu.Unlock()
 		s.closeInput()
 		return 0
 	}
@@ -552,8 +570,6 @@ func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 		s.dialog = true
 		d.stats.DialogStreamsOpened++
 	}
-	d.mu.Unlock()
-
 	audioStreams.Lock()
 	audioStreams.byHandle[s.h] = s
 	audioStreams.Unlock()
@@ -580,11 +596,21 @@ func (h Stream) Close() error {
 	if s == nil {
 		return nil
 	}
-	audioStreams.Lock()
-	delete(audioStreams.byHandle, h)
-	audioStreams.Unlock()
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	s.close()
+	return nil
+}
+
+// close releases the stream while holding its driver's lock.
+func (s *audioStream) close() {
+	audioStreams.Lock()
+	if audioStreams.byHandle[s.h] != s {
+		audioStreams.Unlock()
+		return
+	}
+	delete(audioStreams.byHandle, s.h)
+	audioStreams.Unlock()
 	for cur := &s.d.streamHead; *cur != nil; cur = &(*cur).next {
 		if *cur == s {
 			*cur = s.next
@@ -601,7 +627,6 @@ func (h Stream) Close() error {
 		s.audioSampleOutput.close()
 	}
 	s.closeInput()
-	return nil
 }
 
 func RegisterTimer(f func(u uint32)) Timer {
@@ -818,20 +843,6 @@ func (h Sample) BufferReady() int {
 	return int(s.current ^ 1)
 }
 
-func (h Sample) UserData() any {
-	if audioDebug {
-		audioLog.Println("AIL_sample_user_data")
-	}
-	if useE2EMockAudio() {
-		return nil
-	}
-	s := h.get()
-	if s == nil {
-		return nil
-	}
-	return s.user
-}
-
 func Serve() {
 	if audioDebug {
 		audioLog.Println("AIL_serve")
@@ -940,20 +951,6 @@ func (h Sample) SetType(format int32, flags uint32) {
 			s.applyOutputMix()
 		}
 	}
-}
-
-func (h Sample) SetUserData(value any) {
-	if audioDebug {
-		audioLog.Println("AIL_set_sample_user_data")
-	}
-	if useE2EMockAudio() {
-		return
-	}
-	s := h.get()
-	if s == nil {
-		return
-	}
-	s.user = value
 }
 
 func (h Sample) SetVolume(volume int) {
@@ -1277,8 +1274,8 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 		// cursors already reflect what the mixer submitted to that ring.
 		d.discardMixedOutput()
 	}
-	for _, s := range d.sampleSlots {
-		if s != nil {
+	for i := range d.sampleSlots {
+		if s := d.sampleSlots[i].sample; s != nil {
 			s.status.CompareAndSwap(from, to)
 		}
 	}
@@ -1303,18 +1300,18 @@ func (dig Driver) Close() error {
 	if d.t != nil {
 		d.t.Stop()
 	}
-	// All sources belong to this context. Release them before destroying it,
-	// including streams which callers did not explicitly close.
+	d.mu.Lock()
+	d.closing = true
+	// All sources belong to this context. Release them before destroying it.
 	d.ctx.Activate()
-	for _, s := range d.sampleSlots {
-		if s != nil {
-			s.h.Release()
+	for i := range d.sampleSlots {
+		if s := d.sampleSlots[i].sample; s != nil {
+			s.release_21010120()
 		}
 	}
 	for d.streamHead != nil {
-		_ = d.streamHead.h.Close()
+		d.streamHead.close()
 	}
-	d.mu.Lock()
 	if d.mixer != nil {
 		d.mixer.output.close()
 		d.mixer = nil
@@ -1613,7 +1610,7 @@ func (d *audioDriver) doWork() {
 	d.serviceMixedSamples()
 	// Callbacks may allocate or release later slots in this mixing pass.
 	for slot := 0; slot < len(d.sampleSlots); slot++ {
-		if s := d.sampleSlots[slot]; s != nil && s.mixedPlayback == nil {
+		if s := d.sampleSlots[slot].sample; s != nil && s.mixedPlayback == nil {
 			s.work()
 		}
 	}

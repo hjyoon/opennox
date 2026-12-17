@@ -10,10 +10,10 @@ import (
 )
 
 func newMixerTestSample(d *audioDriver) *audioSample {
-	s := &audioSample{d: d}
+	s := &audioSample{d: d, driverSlot: len(d.sampleSlots)}
 	s.resetPlayback_21010140()
 	s.mixedPlayback = &SamplePlayback{driver: d}
-	d.sampleSlots = append(d.sampleSlots, s)
+	d.sampleSlots = append(d.sampleSlots, audioSampleSlot{sample: s})
 	return s
 }
 

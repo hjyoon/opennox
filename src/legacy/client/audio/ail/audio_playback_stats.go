@@ -45,7 +45,8 @@ func (h Driver) PlaybackStats() PlaybackStats {
 			}
 		}
 	}
-	for _, s := range d.sampleSlots {
+	for i := range d.sampleSlots {
+		s := d.sampleSlots[i].sample
 		if s == nil {
 			continue
 		}

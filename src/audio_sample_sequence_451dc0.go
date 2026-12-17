@@ -201,7 +201,7 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 		case audioEventPlaying:
 			voice := event.voices[0]
 			if event.ambientMix != nil {
-				voice.SetUserData(event.volume)
+				voice.SetUserDataWord(0, event.volume)
 				s.setAudioVoicePanLocked(voice, event.pan)
 			}
 			s.setAudioVoiceGainLocked(voice, event.volume, fx.Timers[0].Current>>16)

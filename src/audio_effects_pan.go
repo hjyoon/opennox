@@ -77,7 +77,7 @@ func (s *nativeAudioEffectsState) applyAudioEventMixLocked(voice ail.Sample, gai
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	fx.Update()
 	s.setAudioVoicePanLocked(voice, pan)
-	voice.SetUserData(gain)
+	voice.SetUserDataWord(0, gain)
 	s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
 }
 

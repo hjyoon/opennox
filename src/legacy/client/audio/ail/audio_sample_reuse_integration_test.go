@@ -198,6 +198,100 @@ func TestOpenALSampleInitResetsPlaybackConfiguration(t *testing.T) {
 	}
 }
 
+func TestOpenALMilesSampleUserWordsSurviveSlotReuse(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	first, second, owned := driver.AllocateSample(), driver.AllocateMixedSample(), driver.AllocateSample()
+	if first == 0 || second == 0 || owned == 0 {
+		t.Fatal("cannot allocate three samples")
+	}
+
+	left := [8]uint32{0, 1, 0x80000000, 0x7fffffff, 0xffffffff, 13, 101, 0x987fedab}
+	right := [8]uint32{0x00c0ffee, 82, 0, 0x89abcdef, 72, 0x7fff0000, 88, 0xfffffffe}
+	checkWords := func(h Sample, values [8]uint32, written bool) {
+		t.Helper()
+		for i, want := range values {
+			got, ok := h.UserDataWord(uint32(i))
+			if got != want || ok != written {
+				t.Errorf("sample %v word %d = (%#x, %t), want (%#x, %t)", h, i, got, ok, want, written)
+			}
+		}
+	}
+	checkWords(first, [8]uint32{}, false)
+	checkWords(second, [8]uint32{}, false)
+	for i := range left {
+		first.SetUserDataWord(uint32(i), left[i])
+		second.SetUserDataWord(uint32(i), right[i])
+	}
+	first.SetUserData(uint32(0))
+	first.Init()
+	second.Init()
+	checkWords(first, left, true)
+	checkWords(second, right, true)
+	if first.UserData() != uint32(0) {
+		t.Fatal("explicitly stored zero did not round-trip")
+	}
+
+	owner := new(int)
+	owned.SetUserData(owner)
+	owned.SetUserDataWord(7, 0xfedcba98)
+	owned.Init()
+	if owned.UserData() != owner {
+		t.Fatal("initialization detached the live callback owner")
+	}
+
+	loadSilentPlaybackSample(t, first, false, 1)
+	loadSilentPlaybackSample(t, second, false, 1)
+	second.Stop()
+	for _, h := range []Sample{first, second} {
+		h.RegisterEOBCallback(func() { t.Error("release invoked EOB") })
+		h.RegisterEOSCallback(func() { t.Error("release invoked EOS") })
+	}
+	second.Release()
+	first.Release()
+	owned.Release()
+
+	reusedFirst, reusedSecond, reusedOwned := driver.AllocateMixedSample(), driver.AllocateSample(), driver.AllocateSample()
+	if reusedFirst == 0 || reusedSecond == 0 || reusedOwned == 0 {
+		t.Fatal("cannot reallocate the samples")
+	}
+	if reusedFirst == first || reusedSecond == second || reusedOwned == owned {
+		t.Fatal("allocation revived a released Go handle")
+	}
+	first.SetUserDataWord(0, 321)
+	first.Release()
+	checkWords(first, [8]uint32{}, false)
+	checkWords(reusedFirst, left, true)
+	checkWords(reusedSecond, right, true)
+	if reusedOwned.UserData() != nil {
+		t.Fatal("the new handle inherited a previous callback owner")
+	}
+	if word, ok := reusedOwned.UserDataWord(7); word != 0xfedcba98 || !ok {
+		t.Fatalf("last word of reused owner slot = (%#x, %t)", word, ok)
+	}
+	reusedOwned.SetUserDataWord(8, 123)
+	if value, ok := reusedOwned.UserDataWord(8); value != 0 || ok {
+		t.Fatalf("out-of-range word = (%#x, %t)", value, ok)
+	}
+
+	if err := driver.Close(); err != nil {
+		t.Fatal(err)
+	}
+	freshDriver := WaveOutOpen()
+	if freshDriver == 0 {
+		t.Fatal("cannot reopen the driver")
+	}
+	t.Cleanup(func() {
+		if err := freshDriver.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	fresh := freshDriver.AllocateSample()
+	if fresh == 0 {
+		t.Fatal("cannot allocate a sample on the reopened driver")
+	}
+	checkWords(fresh, [8]uint32{}, false)
+}
+
 func TestOpenALSampleWithInvalidADPCMHeader(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()

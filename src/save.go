@@ -802,6 +802,10 @@ func savePlayerClientData_41A230(path string) bool {
 }
 
 func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) bool {
+	s := noxServer
+	if playerIndex < 0 || int(playerIndex) >= len(s.characterSaveGeneration) {
+		return false
+	}
 	if characterSaveTransferPending_419EE0(playerIndex) {
 		return false
 	}
@@ -822,18 +826,30 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	buf := make([]byte, size)
 	f.Read(buf)
 	_ = f.Close() // GAME.EXE 0041D043 closes before setting the pending bit.
+	generation := s.characterSaveGeneration[playerIndex] + 1
+	s.characterSaveGeneration[playerIndex] = generation
 	setCharacterSaveTransferPending_419EB0(playerIndex, 1)
+	clearPending := func() {
+		// A late abort may belong to an earlier transfer on the same player slot.
+		if s == noxServer && s.characterSaveGeneration[playerIndex] == generation {
+			setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+		}
+	}
 	const act = server.NetXferSavedata
-	noxServer.NetXferSend(playerIndex, netxfer.Data{
+	started := s.NetXferSend(playerIndex, netxfer.Data{
 		Action: act,
 		Type:   server.NetXferSavedataType,
 		Data:   buf,
 	}, func() {
 		netXferSendDone(act)
 	}, func(_ netxfer.Error) {
+		clearPending()
 		netXferSendAborted(act)
 	})
-	return true
+	if !started {
+		clearPending()
+	}
+	return started
 }
 
 func finishQuestPlayerSaveTransfer_4DD0B0(playerUnit *server.Object) {

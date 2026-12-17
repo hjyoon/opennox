@@ -36720,6 +36720,20 @@
       "size": 250,
       "sha256": "6c5d8b8108f939c43b3f6ef110224eeb49962090dc46b7ce9be480ae3cdbffa1",
       "purpose": "Queues the Quest character save or disconnects directly, reloading the player slot at the save, submit and deferred-disconnect boundaries."
+    },
+    {
+      "name": "netXferSendAborted_40BBC0",
+      "address": "0x0040BBC0",
+      "size": 76,
+      "sha256": "a6da6cbabb7afdc6093059538b4130277a686ae9ede9bcad2d75cb6a24769626",
+      "purpose": "Handles the transfer abort action and ordinary quit acknowledgement. It does not clear the Quest character save wait flag."
+    },
+    {
+      "name": "beginNetXfer_40BC60",
+      "address": "0x0040BC60",
+      "size": 542,
+      "sha256": "585ccf2d956f5db98a68d20a3808099e0b23cc2225b3a3fae820b478c04beb95",
+      "purpose": "Enqueues a transfer or dispatches a local transfer and returns failure when it cannot reserve a send slot."
     }
   ],
   "data": [

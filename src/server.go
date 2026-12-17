@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unsafe"
 
+	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
@@ -109,6 +110,7 @@ type Server struct {
 
 	mapEntryWaypointName_74E68C string // GAME.EXE stores the name at 0074E68C and the pending flag at 0074E70C.
 	gameBallStartType_6552BC    uint32
+	characterSaveGeneration     [common.MaxPlayers]uint64
 
 	configUnbind []func()
 

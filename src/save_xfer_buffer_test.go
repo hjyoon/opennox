@@ -12,12 +12,14 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
+func characterSaveHandoffFixture(t *testing.T) (*server.Server, string) {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "character.plr")
 	file, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
 	if err != nil {
@@ -46,7 +48,11 @@ func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
 	*pending = 0
+	return core, path
+}
 
+func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
+	core, path := characterSaveHandoffFixture(t)
 	var sent []netxfer.Action
 	core.NetXferLocal = func(transfer netxfer.Data) {
 		sent = append(sent, transfer.Action)
@@ -68,6 +74,73 @@ func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
 	if len(sent) != 2 || sent[0] != server.NetXferSaveServer || sent[1] != server.NetXferSavedata {
 		t.Fatalf("save handoffs = %v", sent)
 	}
+}
+
+func TestCharacterSaveTransferFailureReleasesPendingSlot(t *testing.T) {
+	const playerIndex = 3
+	t.Run("no peer", func(t *testing.T) {
+		core, path := characterSaveHandoffFixture(t)
+		core.NetXfer.Reset(2)
+		started := sendPlayerSaveToClient_41CFA0(path, playerIndex)
+		if started || hasPendingCharacterSaveTransfers_419F00() {
+			t.Fatalf("save without a peer: started=%t pending=%t", started, hasPendingCharacterSaveTransfers_419F00())
+		}
+	})
+	t.Run("transfer table full", func(t *testing.T) {
+		core, path := characterSaveHandoffFixture(t)
+		noxflags.UnsetGame(noxflags.GameHost)
+		client, err := core.NetStr.NewClient(&netstr.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		core.ClientConn = func() *netstr.Client { return client }
+		core.NetXfer.Reset(0)
+		started := sendPlayerSaveToClient_41CFA0(path, playerIndex)
+		if started || hasPendingCharacterSaveTransfers_419F00() {
+			t.Fatalf("save with a full transfer table: started=%t pending=%t", started, hasPendingCharacterSaveTransfers_419F00())
+		}
+	})
+	t.Run("abort after a replacement has started", func(t *testing.T) {
+		core, path := characterSaveHandoffFixture(t)
+		noxflags.UnsetGame(noxflags.GameHost)
+		client, err := core.NetStr.NewClient(&netstr.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		core.ClientConn = func() *netstr.Client { return client }
+		core.NetXfer.Reset(2)
+		conn := server.XferConn{Conn: client.Conn}
+		start := func() {
+			t.Helper()
+			if !sendPlayerSaveToClient_41CFA0(path, playerIndex) || !characterSaveTransferPending_419EE0(playerIndex) {
+				t.Fatal("character save did not start")
+			}
+		}
+		start()
+		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 0, RecvID: 10})
+		// The game acknowledgement can be handled before the older transport closes.
+		setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+		start()
+		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 1, RecvID: 11})
+		const otherPlayer = 6
+		setCharacterSaveTransferPending_419EB0(otherPlayer, 1)
+
+		core.NetXfer.HandleAbort(conn, &netxfer.MsgAbort{RecvID: 10, Reason: netxfer.ErrClosed})
+		if !characterSaveTransferPending_419EE0(playerIndex) {
+			t.Fatal("an older abort cleared the replacement")
+		}
+		core.NetXfer.HandleAbort(conn, &netxfer.MsgAbort{RecvID: 11, Reason: netxfer.ErrClosed})
+		if characterSaveTransferPending_419EE0(playerIndex) || !characterSaveTransferPending_419EE0(otherPlayer) {
+			t.Fatal("the current abort did not release only its save slot")
+		}
+
+		start()
+		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 0, RecvID: 12})
+		core.NetXfer.HandleDone(conn, &netxfer.MsgDone{RecvID: 12})
+		if !characterSaveTransferPending_419EE0(playerIndex) {
+			t.Fatal("transport completion released the save before the game acknowledgement")
+		}
+	})
 }
 
 func TestXferBufferUsesNativePointer(t *testing.T) {

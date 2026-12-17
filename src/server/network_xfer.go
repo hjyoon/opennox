@@ -76,7 +76,11 @@ func (s *Server) netXferSend(pli ntype.PlayerInd, data netxfer.Data, remote bool
 	}
 	var conn *netstr.Conn
 	if !noxflags.HasGame(noxflags.GameHost) {
-		conn = s.ClientConn().Conn
+		if s.ClientConn != nil {
+			if client := s.ClientConn(); client != nil {
+				conn = client.Conn
+			}
+		}
 	} else {
 		if !noxflags.HasGame(noxflags.GameClient) {
 			return false
@@ -86,6 +90,9 @@ func (s *Server) netXferSend(pli ntype.PlayerInd, data netxfer.Data, remote bool
 			return true
 		}
 		conn = s.NetStr.ConnByPlayerInd(pli)
+	}
+	if conn == nil {
+		return false
 	}
 	_, ok := s.NetXfer.StartSend(XferConn{conn}, data, onDone, onAbort)
 	return ok

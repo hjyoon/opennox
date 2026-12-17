@@ -105,6 +105,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 			t.Fatal("long native FX sample was not admitted")
 		}
 	}
+	nativeAudioFX.serviceAudioEvents()
 	voices := nativeAudioFX.voices[:3]
 	sources := make([]openal.Source, len(voices))
 	events := make([]uint32, len(voices))
@@ -251,6 +252,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	if reused == 0 {
 		t.Fatal("re-enabled FX did not admit a future sound")
 	}
+	nativeAudioFX.serviceAudioEvents()
 	if reused.UserData() != uint32(163*33) {
 		t.Fatal("future sound did not replace the chosen voice's original event volume")
 	}

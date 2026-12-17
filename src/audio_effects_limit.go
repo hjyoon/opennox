@@ -8,6 +8,16 @@ import (
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
 
+type nativeAudioEventPhase uint8
+
+const (
+	audioEventAwaitingVoice nativeAudioEventPhase = iota
+	audioEventReady
+	audioEventWaiting
+	audioEventPlaying
+	audioEventFinished
+)
+
 // Retain event identity outside Sample.UserData, which the live FX mixer needs
 // as a uint32 gain.
 type nativeAudioEffectEvent struct {
@@ -17,6 +27,8 @@ type nativeAudioEffectEvent struct {
 	voices       []ail.Sample
 	sequence     *nativeAudioSequence
 	ambientOwner *client.Drawable
+	phase        nativeAudioEventPhase
+	nextRanked   *nativeAudioEffectEvent
 }
 
 func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string) bool {
@@ -37,10 +49,6 @@ func (s *nativeAudioEffectsState) playableAudioSampleLocked(name string) *native
 }
 
 func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
-	current := make(map[ail.Sample]bool, len(s.voices))
-	for _, voice := range s.voices {
-		current[voice] = true
-	}
 	active := s.events[:0]
 	for _, event := range s.events {
 		if event.bank != s.bank {
@@ -49,12 +57,12 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 		}
 		voices := event.voices[:0]
 		for _, voice := range event.voices {
-			if current[voice] && (event.sequence != nil || voice.Status() == 4) {
+			if slices.Contains(s.voices, voice) {
 				voices = append(voices, voice)
 			}
 		}
 		event.voices = voices
-		if len(voices) != 0 {
+		if event.phase != audioEventFinished && (len(voices) != 0 || event.phase == audioEventAwaitingVoice) {
 			active = append(active, event)
 		} else {
 			s.detachAmbientOwnerLocked(event)
@@ -64,48 +72,56 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 	s.events = active
 }
 
-func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *nativeSoundDef, volume uint32) bool {
-	if def.maxConcurrentEvents == 0 {
-		return true
-	}
-	// GAME.EXE 00451A5F ranks within each definition independently of the
-	// allocation list traversed by 00451B41. Rebuild this small rank list
-	// because moving emitters can change volume while retaining their event.
-	var indices [nativeAudioVoiceCount]int
-	ranked := indices[:0]
-	for i, event := range s.events {
-		if event.id != id {
+// GAME.EXE 00451A5F rebuilds the per-definition ranks in allocation order.
+// The tail is stopped as soon as each definition exceeds its limit.
+func (s *nativeAudioEffectsState) enforceAudioEventLimitsLocked() {
+	var heads [nativeSoundDefCount]*nativeAudioEffectEvent
+	var sizes [nativeSoundDefCount]uint8
+	for _, event := range s.events {
+		def := &s.defs[event.id]
+		if def.maxConcurrentEvents == 0 || event.phase == audioEventFinished {
 			continue
 		}
-		at := 0
-		for at < len(ranked) && !sound.EventRanksBefore_451BE0(event.volume, s.events[ranked[at]].volume,
-			def.volume, uint32(def.playbackFlags), false) {
-			at++
+		link := &heads[event.id]
+		for *link != nil && !sound.EventRanksBefore_451BE0(event.volume, (*link).volume,
+			def.volume, uint32(def.playbackFlags), (*link).phase == audioEventAwaitingVoice) {
+			link = &(*link).nextRanked
 		}
-		ranked = slices.Insert(ranked, at, i)
-	}
-	if len(ranked) < int(def.maxConcurrentEvents) {
-		return true
-	}
-	for _, i := range ranked {
-		if sound.EventRanksBefore_451BE0(volume, s.events[i].volume, def.volume, uint32(def.playbackFlags), false) {
-			s.removeAudioEventLocked(ranked[len(ranked)-1])
-			return true
+		event.nextRanked, *link = *link, event
+		if sizes[event.id] >= def.maxConcurrentEvents {
+			for (*link).nextRanked != nil {
+				link = &(*link).nextRanked
+			}
+			s.finishAudioEventLocked(*link, true)
+			*link = nil
+		} else {
+			sizes[event.id]++
 		}
 	}
-	return false // Original rank tail would be this new event itself.
+	for _, event := range s.events {
+		event.nextRanked = nil
+	}
 }
 
 func (s *nativeAudioEffectsState) removeAudioEventLocked(index int) {
-	event := s.events[index]
-	for _, voice := range event.voices {
-		voice.Init()
-		delete(s.voiceMix, voice)
-	}
-	s.detachAmbientOwnerLocked(event)
+	s.finishAudioEventLocked(s.events[index], true)
 	copy(s.events[index:], s.events[index+1:])
 	s.events[len(s.events)-1] = nil
 	s.events = s.events[:len(s.events)-1]
+}
+
+func (s *nativeAudioEffectsState) finishAudioEventLocked(event *nativeAudioEffectEvent, stop bool) {
+	for _, voice := range event.voices {
+		if stop {
+			e2eObserveShopAudioVoiceReuseLocked(s, voice)
+			e2eObserveDoorAudioVoiceReuseLocked(s, voice)
+			voice.Init()
+		}
+		delete(s.voiceMix, voice)
+	}
+	event.voices = event.voices[:0]
+	event.phase = audioEventFinished
+	s.detachAmbientOwnerLocked(event)
 }
 
 func (s *nativeAudioEffectsState) detachAmbientOwnerLocked(event *nativeAudioEffectEvent) {
@@ -129,9 +145,12 @@ func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioE
 		return kept
 	}
 	for _, old := range s.events {
+		if old == event || len(old.voices) == 0 {
+			continue
+		}
 		old.voices = remove(old.voices) // Global voice-pool stealing.
 		if len(old.voices) == 0 {
-			s.detachAmbientOwnerLocked(old)
+			s.finishAudioEventLocked(old, false)
 		}
 	}
 	event.voices = append(remove(event.voices), voice)

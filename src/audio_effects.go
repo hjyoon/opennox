@@ -240,7 +240,11 @@ func (s *nativeAudioEffectsState) resetDefs() {
 
 func (s *nativeAudioEffectsState) resetDefsLocked() {
 	for i := len(s.events) - 1; i >= 0; i-- {
-		if s.events[i].sequence != nil {
+		event := s.events[i]
+		def := &event.sequence.def
+		if event.ambientOwner != nil || event.phase != audioEventPlaying ||
+			def.playbackFlags&(sound.EventPlaySampleSequence|sound.EventRepeatSequence|sound.EventUseSampleDelay) != 0 ||
+			def.delayMax >= sound.EventBufferDelayBoundaryMillis {
 			s.removeAudioEventLocked(i)
 		}
 	}

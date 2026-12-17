@@ -80,6 +80,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	fx.Timers[0].SetRaw(1)
 	first := nativeAudioFX.playPanned(sound.SoundShellClick, 80, 0, 0)
 	second := nativeAudioFX.playPanned(sound.SoundShellClick, 10, 0, 0)
+	nativeAudioFX.serviceAudioEvents()
 	if first == 0 || second == 0 || first == second ||
 		nativeAudioFX.playPanned(sound.SoundShellSelect, 100, 0, 0) != first {
 		t.Fatal("equal post-mix gains did not retain the first native-list candidate")
@@ -96,7 +97,10 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		dr.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook2)
 		dr.ObjFlags = object.Flags(0x1000000)
 	}
-	update := func(dr *client.Drawable) { nativeAudioFX.updateDrawableLoop(dr, listener, 0, 0, 640) }
+	update := func(dr *client.Drawable) {
+		nativeAudioFX.updateDrawableLoop(dr, listener, 0, 0, 640)
+		nativeAudioFX.serviceAudioEvents()
+	}
 	first = nativeAudioFX.playPanned(sound.SoundShellClick, 30, 0, 2)
 	second = nativeAudioFX.playPanned(sound.SoundShellClick, 70, 0, 2)
 	update(a)
@@ -118,9 +122,14 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		t.Fatal("initial ambient owner")
 	}
 	stolen := owner.voices[0]
-	if !nativeAudioFX.play(sound.SoundShellClick, 100) || !nativeAudioFX.play(sound.SoundShellSelect, 100) {
+	if !nativeAudioFX.play(sound.SoundShellClick, 100) {
+		t.Fatal("gameplay voice reservation")
+	}
+	nativeAudioFX.serviceAudioEvents()
+	if !nativeAudioFX.play(sound.SoundShellSelect, 100) {
 		t.Fatal("gameplay voice stealing")
 	}
+	nativeAudioFX.serviceAudioEvents()
 	if nativeAudioFX.ambient[a] != nil || len(owner.voices) != 0 || stolen.Status() != 4 {
 		t.Fatal("stolen voice retains ambient ownership")
 	}
@@ -135,15 +144,17 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	old := nativeAudioFX.ambient[a]
 	update(b)
 	current := nativeAudioFX.ambient[b]
-	if current == nil || current == old {
+	if current == nil || current == old || len(current.voices) != 1 {
 		t.Fatal("louder ambient did not displace old same-sound event")
 	}
+	backgroundVoice := current.voices[0]
 	// Reuse the freed sample for a gameplay event before unlinking the stale
 	// old owner. It must never stop or retune that new sample generation.
 	afterReuse := nativeAudioFX.playPanned(sound.SoundShellClick, 100, 0, 0)
 	if afterReuse == 0 {
 		t.Fatal("replacement gameplay event")
 	}
+	nativeAudioFX.serviceAudioEvents()
 	nativeAudioFX.stopDrawableLoop(a)
 	for _, v := range nativeAudioFX.voices {
 		if v.Status() != 4 {
@@ -151,7 +162,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		}
 	}
 	nativeAudioFX.resetDefs()
-	if len(nativeAudioFX.ambient) != 0 || len(current.voices) != 1 || current.voices[0].Status() == 4 {
+	if len(nativeAudioFX.ambient) != 0 || backgroundVoice.Status() == 4 {
 		t.Fatal("definition reload retained positional playback")
 	}
 	if afterReuse.Status() != 4 {

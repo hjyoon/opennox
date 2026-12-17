@@ -115,6 +115,7 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 		if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 			t.Fatalf("%s: consumed %d bytes, want 4", op, got)
 		}
+		nativeAudioFX.serviceAudioEvents()
 		wantEvent := uint32(16300)
 		wantGain := float32(126) / 127
 		if event, ok := voice.UserData().(uint32); !ok || event != wantEvent {
@@ -157,6 +158,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	setConfiguredVolume_486670(0, VolumeFX)
 	// Begin the matrix with a free voice after the higher-priority A7 check.
 	voice.Init()
+	nativeAudioFX.serviceAudioEvents()
 	timestamps := clientDatagramTimestamps48EA70{0x12345678, 0x9876, true}
 	previousTimestamps := timestamps
 	count := 0
@@ -178,6 +180,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 					t.Fatalf("%s pan=%d: consumed %d bytes, want 4", op, pan, got)
 				}
+				nativeAudioFX.serviceAudioEvents()
 				clampedVolume := requested
 				if clampedVolume > 100 {
 					clampedVolume = 100
@@ -273,8 +276,10 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
 	voice.Init()
+	nativeAudioFX.serviceAudioEvents() // Retire the last A7 reservation before the local effect.
 	voice.SetPan(17)
 	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, 35)
+	nativeAudioFX.serviceAudioEvents()
 	x, y, z := source.Get3f(openal.AlPosition)
 	if x != 0 || y != 0 || z != -1 {
 		t.Fatalf("heartbeat source position=(%g,%g,%g), want (0,0,-1)", x, y, z)

@@ -9,15 +9,15 @@ import (
 )
 
 type nativeAudioSequence struct {
-	def                  nativeSoundDef
-	requestedVolume, pan int
-	priority, pitch      int
-	resumeAfter          uint64
-	shuffle              []string
-	batch, remaining     []*nativeAudioBankEntry
-	loops                uint32
-	format, pending      *nativeAudioBankEntry
-	noMoreBuffers        bool
+	def              nativeSoundDef
+	pan              int
+	priority, pitch  int
+	resumeAfter      uint64
+	shuffle          []string
+	batch, remaining []*nativeAudioBankEntry
+	loops            uint32
+	format, pending  *nativeAudioBankEntry
+	noMoreBuffers    bool
 }
 
 func (s *nativeAudioEffectsState) audioSequenceDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
@@ -133,30 +133,51 @@ func (s *nativeAudioEffectsState) nextAudioSequenceRefillLocked(seq *nativeAudio
 	return next, reload, delay
 }
 
-func (s *nativeAudioEffectsState) serviceAudioSequencesLocked() {
-	now := timer.PlatformTicks()
-	enabled := legacy.EffectsAudioEnabled_453070() != 0
-	for i := 0; i < len(s.events); {
-		event := s.events[i]
-		if event.sequence != nil && (!enabled || !s.serviceAudioSequenceLocked(event, now)) {
-			s.removeAudioEventLocked(i)
-			continue
-		}
-		i++
+func (s *nativeAudioEffectsState) serviceAudioEvents() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.voices) != 0 {
+		s.serviceAudioEventsLocked()
 	}
 }
 
-func (s *nativeAudioEffectsState) serviceAudioSequenceLocked(event *nativeAudioEffectEvent, now uint64) bool {
-	if event.bank != s.bank || len(event.voices) == 0 {
-		return false
-	}
-	seq, voice := event.sequence, event.voices[0]
-	if seq.format == nil {
-		if seq.resumeAfter != 0 && now <= seq.resumeAfter {
-			return true
+// GAME.EXE 004519C0 ranks events first, then prepares the surviving
+// reservations. Sample choice follows in a separate allocation-order pass.
+func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
+	s.pruneAudioEventsLocked()
+	if legacy.EffectsAudioEnabled_453070() == 0 {
+		for len(s.events) != 0 {
+			s.removeAudioEventLocked(len(s.events) - 1)
 		}
-		return s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(seq))
+		return
 	}
+	now := timer.PlatformTicks()
+	for _, event := range s.events {
+		if event.phase == audioEventPlaying && !s.refillPlayingAudioEventLocked(event, now) {
+			s.finishAudioEventLocked(event, event.voices[0].Status() == 4)
+		}
+	}
+	s.enforceAudioEventLimitsLocked()
+	for _, event := range s.events {
+		switch event.phase {
+		case audioEventAwaitingVoice:
+			s.prepareAudioEventVoiceLocked(event, now)
+		case audioEventWaiting:
+			if now > event.sequence.resumeAfter {
+				event.phase = audioEventReady
+			}
+		}
+	}
+	for _, event := range s.events {
+		if event.phase == audioEventReady && !s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(event.sequence)) {
+			s.finishAudioEventLocked(event, true)
+		}
+	}
+	s.pruneAudioEventsLocked()
+}
+
+func (s *nativeAudioEffectsState) refillPlayingAudioEventLocked(event *nativeAudioEffectEvent, now uint64) bool {
+	seq, voice := event.sequence, event.voices[0]
 	if voice.Status() == 4 {
 		if seq.pending == nil && !seq.noMoreBuffers && seq.def.delayMax < sound.EventBufferDelayBoundaryMillis {
 			if slot := voice.BufferReady(); slot >= 0 {
@@ -188,10 +209,11 @@ func (s *nativeAudioEffectsState) serviceAudioSequenceLocked(event *nativeAudioE
 		return s.submitAudioSequenceSampleLocked(event, next)
 	}
 	if delay == 0 {
-		return s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(seq))
+		event.phase = audioEventReady
+	} else {
+		event.phase = audioEventWaiting
+		seq.resumeAfter = now + delay
 	}
-	seq.format = nil
-	seq.resumeAfter = now + delay
 	return true
 }
 
@@ -200,13 +222,14 @@ func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeA
 		return false
 	}
 	seq, voice := event.sequence, event.voices[0]
-	if !s.submitAudioSampleLocked(voice, event.id, &seq.def, entry, seq.requestedVolume, seq.pan, seq.priority, seq.pitch) {
+	if seq.format != nil {
+		s.resetAudioVoiceLocked(voice, seq.priority, true)
+	}
+	if !s.submitPreparedAudioSampleLocked(voice, event.id, entry, event.volume, seq.pan, seq.pitch) {
 		return false
 	}
 	seq.format = entry
-	mix := s.voiceMix[voice]
-	mix.reserved = true
-	s.voiceMix[voice] = mix
+	event.phase = audioEventPlaying
 	return true
 }
 

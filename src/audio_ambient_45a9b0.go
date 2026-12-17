@@ -11,7 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 func init() {
@@ -125,7 +124,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		event = nil
 	}
 	if event == nil {
-		if event = s.playAudioSequenceLocked(id, def, int(volume), int(pan), 0); event != nil {
+		if event = s.allocateAudioEventLocked(id, def, int(volume), int(pan), 0); event != nil {
 			if s.ambient == nil {
 				s.ambient = make(map[*client.Drawable]*nativeAudioEffectEvent)
 			}
@@ -135,17 +134,10 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		return
 	}
 
-	seq := event.sequence
-	seq.requestedVolume, seq.pan = int(volume), int(pan)
+	event.sequence.pan = int(pan)
 	event.volume = nativeAudioEventGain_452F10(int(volume), def.volume)
-	if voice := event.voices[0]; voice.Status() == 4 {
-		fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
-		voice.SetUserData(event.volume)
-		voice.SetPan(nativeAudioSamplePan(int(pan)))
-		s.setAudioVoiceGainLocked(voice, event.volume, fx.Timers[0].Current>>16)
-	}
-	if !s.serviceAudioSequenceLocked(event, timer.PlatformTicks()) {
-		s.stopAmbientOwnerLocked(source)
+	if len(event.voices) != 0 {
+		s.applyAudioEventMixLocked(event.voices[0], event.volume, event.sequence.pan)
 	}
 }
 

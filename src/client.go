@@ -220,6 +220,7 @@ func (c *Client) Update() bool {
 		mark = now
 	}
 	legacy.UpdateAudioEventService_4519C0()
+	nativeAudioFX.serviceAudioEvents()
 	c.updateClientAudio_4312C0()
 	if timing != nil {
 		timing.audio = time.Since(mark)

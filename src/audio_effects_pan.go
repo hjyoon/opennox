@@ -44,9 +44,21 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 }
 
 func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id sound.ID, def *nativeSoundDef, entry *nativeAudioBankEntry, requestedVolume, pan, priority, pitch int) bool {
+	s.resetAudioVoiceLocked(voice, priority, false)
+	return s.submitPreparedAudioSampleLocked(voice, id, entry, nativeAudioEventGain_452F10(requestedVolume, def.volume), pan, pitch)
+}
+
+func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priority int, reserved bool) {
 	e2eObserveShopAudioVoiceReuseLocked(s, voice)
 	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
 	voice.Init()
+	if s.voiceMix == nil {
+		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
+	}
+	s.voiceMix[voice] = nativeAudioVoiceMix{priority: int32(priority), reserved: reserved}
+}
+
+func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain uint32, pan, pitch int) bool {
 	format := int32(ail.SampleFormatMonoADPCM)
 	if entry.formatFlags&sound.BankFormatStereo != 0 {
 		format = ail.SampleFormatStereoADPCM
@@ -55,30 +67,24 @@ func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id s
 	voice.SetADPCMBlockSize(entry.adpcmBlockSize)
 	rate := int(max(1, uint64(entry.sampleRate)*uint64(pitch)/100))
 	voice.SetPlaybackRate(rate)
-	voice.SetPan(nativeAudioSamplePan(pan))
-
-	// The original effect service updates the live FX group before mixing
-	// each event, then converts that mixed volume to the sample's 0..127 scale.
-	// The saved configuration scalar is only the group's startup value.
-	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
-	fx.Update()
-	eventVolume := nativeAudioEventGain_452F10(requestedVolume, def.volume)
-	if s.voiceMix == nil {
-		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
-	}
-	s.voiceMix[voice] = nativeAudioVoiceMix{priority: int32(priority)}
-	s.setAudioVoiceGainLocked(voice, eventVolume, fx.Timers[0].Current>>16)
+	s.applyAudioEventMixLocked(voice, gain, pan)
 	ready := voice.BufferReady()
 	if ready < 0 {
 		return false
 	}
-	// Retain the original event gain for live mixing, even after a zero gain.
-	voice.SetUserData(eventVolume)
 	voice.LoadBuffer(uint32(ready), entry.data)
 	if audioEffectsDebug {
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}
 	return true
+}
+
+func (s *nativeAudioEffectsState) applyAudioEventMixLocked(voice ail.Sample, gain uint32, pan int) {
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+	fx.Update()
+	voice.SetPan(nativeAudioSamplePan(pan))
+	voice.SetUserData(gain)
+	s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
 }
 
 func nativeAudioEventGain_452F10(requestedVolume int, definitionVolume uint32) uint32 {

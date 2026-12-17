@@ -96,8 +96,13 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	source.WorldPosition, listener.WorldPosition = image.Pt(320, 200), image.Pt(320, 200)
 	c.Objs.LinkAmbientLoopDrawable_459F40(source)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
+	pending := nativeAudioFX.ambient[source]
+	if pending == nil || pending.phase != audioEventAwaitingVoice || len(pending.voices) != 0 {
+		t.Fatal("ambient drawable must join the frame list before reserving a voice")
+	}
 	until := time.Now().Add(250 * time.Millisecond)
 	for time.Now().Before(until) {
+		nativeAudioFX.serviceAudioEvents()
 		ail.Serve()
 		if driver.PlaybackStats().SampleBuffersQueued != 0 {
 			break
@@ -131,6 +136,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	until = time.Now().Add(550 * time.Millisecond)
 	for time.Now().Before(until) {
 		legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
+		nativeAudioFX.serviceAudioEvents()
 		ail.Serve()
 		time.Sleep(2 * time.Millisecond)
 	}
@@ -153,6 +159,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	second.WorldPosition = image.Pt(360, 200)
 	c.Objs.LinkAmbientLoopDrawable_459F40(second)
 	c.updateAmbientLoopDrawables_45AB40()
+	nativeAudioFX.serviceAudioEvents()
 	firstEvent := nativeAudioFX.ambient[source]
 	secondEvent := nativeAudioFX.ambient[second]
 	if firstEvent == nil || secondEvent == nil {

@@ -34,10 +34,10 @@ func TestNativeAmbientRefillDelay_452770(t *testing.T) {
 		t.Run(fmt.Sprintf("%dms/flags=%#x", test.delay, test.flags), func(t *testing.T) {
 			var audio nativeAudioEffectsState
 			def := nativeSoundDef{playbackFlags: test.flags, delayMin: test.delay, delayMax: test.delay}
-			if got := audio.ambientDelayLocked(&def, false); got != test.start {
+			if got := audio.audioSequenceDelayLocked(&def, false); got != test.start {
 				t.Errorf("start delay = %d ms, want %d", got, test.start)
 			}
-			if got := audio.ambientDelayLocked(&def, true); got != test.next {
+			if got := audio.audioSequenceDelayLocked(&def, true); got != test.next {
 				t.Errorf("refill delay = %d ms, want %d", got, test.next)
 			}
 		})

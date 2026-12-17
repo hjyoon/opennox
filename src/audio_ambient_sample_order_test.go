@@ -50,10 +50,20 @@ func TestNativeAmbientSampleOrder_451CF0_451E80(t *testing.T) {
 					name: name, formatFlags: sound.BankFormatADPCM, adpcmBlockSize: 256, data: make([]byte, 256),
 				}
 			}
-			var loop nativeAmbientLoop
+			seq := &nativeAudioSequence{def: def}
+			if !tc.delayed {
+				state.loadAudioSequenceBatchLocked(seq)
+				seq.remaining = append(seq.remaining, seq.batch...)
+			}
 			got := make([]int, 0, len(tc.order))
 			for range tc.order {
-				entry := state.nextAmbientSampleLocked(&loop, &def)
+				var entry *nativeAudioBankEntry
+				if tc.delayed {
+					state.loadAudioSequenceBatchLocked(seq)
+					entry = seq.batch[0]
+				} else {
+					entry = state.nextAudioSequenceBufferLocked(seq)
+				}
 				if entry == nil {
 					t.Fatal("sample sequence stopped before its second cycle")
 				}

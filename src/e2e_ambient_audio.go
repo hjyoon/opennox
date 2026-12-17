@@ -29,11 +29,11 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 			nativeAudioFX.mu.Lock()
 			defer nativeAudioFX.mu.Unlock()
 			for _, dr := range e2eAmbientFixture.sources {
-				loop := nativeAudioFX.ambient[dr]
-				if loop == nil || loop.event == nil {
+				event := nativeAudioFX.ambient[dr]
+				if event == nil {
 					continue
 				}
-				for _, voice := range loop.event.voices {
+				for _, voice := range event.voices {
 					if voice.Status() == 4 && voice.GetSource() != nil && openal.Source(*voice.GetSource()).BuffersQueued() > 0 {
 						e2eAmbientFixture.seen[dr] = true
 					}

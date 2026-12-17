@@ -58,7 +58,7 @@ func TestNativeAudioSequenceOriginalEvent_451B4B(t *testing.T) {
 				bank.entries[name] = &nativeAudioBankEntry{name: name, formatFlags: sound.BankFormatADPCM, adpcmBlockSize: 256, data: make([]byte, 256)}
 			}
 			seq := &nativeAudioSequence{def: def, pitch: state.playbackPitchLocked(&def)}
-			if delay := state.ambientDelayLocked(&def, false); delay != test.startDelay || seq.pitch != 100 || world.Rand.Other.Index() != test.startIndex {
+			if delay := state.audioSequenceDelayLocked(&def, false); delay != test.startDelay || seq.pitch != 100 || world.Rand.Other.Index() != test.startIndex {
 				t.Fatalf("first delay=%d pitch=%d cursor=%d, want %d/100/%d", delay, seq.pitch, world.Rand.Other.Index(), test.startDelay, test.startIndex)
 			}
 			entry := state.startAudioSequenceBatchLocked(seq)

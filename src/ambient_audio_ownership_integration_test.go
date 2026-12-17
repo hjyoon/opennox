@@ -69,8 +69,11 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	nativeAudioFX.resetDefs()
 	def := defaultNativeSoundDef()
 	def.enabled, def.playbackFlags, def.sampleIDs = true, 7, []string{"owned"}
-	for _, id := range []sound.ID{sound.SoundLoopAmbBrook2, sound.SoundShellClick, sound.SoundShellSelect} {
-		nativeAudioFX.defs[id] = def
+	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
+	oneShot := def
+	oneShot.playbackFlags = sound.EventRandomSampleOrder
+	for _, id := range []sound.ID{sound.SoundShellClick, sound.SoundShellSelect} {
+		nativeAudioFX.defs[id] = oneShot
 	}
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
@@ -97,44 +100,41 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	first = nativeAudioFX.playPanned(sound.SoundShellClick, 30, 0, 2)
 	second = nativeAudioFX.playPanned(sound.SoundShellClick, 70, 0, 2)
 	update(a)
-	if first == 0 || second == 0 || nativeAudioFX.ambient[a].event != nil || nativeAudioFX.ambient[a].cycles != 0 {
+	if first == 0 || second == 0 || nativeAudioFX.ambient[a] != nil {
 		t.Fatal("the saturated pool admitted lower-priority ambient audio or advanced the sequence")
 	}
 	equalPriority := def
 	equalPriority.voicePriorityClass += 2
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = equalPriority
 	update(a)
-	if event := nativeAudioFX.ambient[a].event; event == nil || len(event.voices) != 1 || event.voices[0] != first {
+	if event := nativeAudioFX.ambient[a]; event == nil || len(event.voices) != 1 || event.voices[0] != first {
 		t.Fatal("the ambient event did not reuse the quietest equally ranked voice")
 	}
 	nativeAudioFX.stopPlayback()
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
 	update(a)
 	owner := nativeAudioFX.ambient[a]
-	if owner == nil || owner.event == nil {
+	if owner == nil {
 		t.Fatal("initial ambient owner")
 	}
-	stolen := owner.event.voices[0]
+	stolen := owner.voices[0]
 	if !nativeAudioFX.play(sound.SoundShellClick, 100) || !nativeAudioFX.play(sound.SoundShellSelect, 100) {
 		t.Fatal("gameplay voice stealing")
 	}
-	if len(owner.event.voices) != 0 || stolen.Status() != 4 {
+	if nativeAudioFX.ambient[a] != nil || len(owner.voices) != 0 || stolen.Status() != 4 {
 		t.Fatal("stolen voice retains ambient ownership")
 	}
 	nativeAudioFX.stopDrawableLoop(a)
 	if stolen.Status() != 4 {
 		t.Fatal("deleting old owner stopped the replacement gameplay effect")
 	}
-	for _, v := range nativeAudioFX.voices {
-		v.Init()
-	}
-	nativeAudioFX.events = nil
+	nativeAudioFX.stopPlayback()
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2].maxConcurrentEvents = 1
 	a.WorldPosition = image.Pt(400, 0)
 	update(a)
-	old := nativeAudioFX.ambient[a].event
+	old := nativeAudioFX.ambient[a]
 	update(b)
-	current := nativeAudioFX.ambient[b].event
+	current := nativeAudioFX.ambient[b]
 	if current == nil || current == old {
 		t.Fatal("louder ambient did not displace old same-sound event")
 	}
@@ -163,15 +163,21 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		t.Fatal("reloaded bank has no owner")
 	}
 	{
+		spare := driver.AllocateSample()
+		if spare == 0 {
+			t.Fatal("allocate spare FX voice for silent reservation")
+		}
+		nativeAudioFX.voices = append(nativeAudioFX.voices, spare)
 		delay := def
 		delay.playbackFlags |= sound.EventUseSampleDelay
-		delay.delayMin = 60000
+		delay.delayMin, delay.delayMax = 60000, 60000
 		a.WorldPosition = b.WorldPosition
 		a.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook3)
 		nativeAudioFX.defs[a.AmbientLoopSoundID] = delay
 		update(a)
-		if loop := nativeAudioFX.ambient[a]; loop == nil || loop.event != nil || loop.until <= timer.PlatformTicks() {
-			t.Fatal("background sound did not wait for its sample delay")
+		if event := nativeAudioFX.ambient[a]; event == nil || event.sequence.resumeAfter <= timer.PlatformTicks() ||
+			event.voices[0] != spare || spare.Status() == 4 || !nativeAudioFX.voiceMix[spare].reserved {
+			t.Fatal("background sound did not reserve the silent voice during its sample delay")
 		}
 
 		// Briefing narration uses a separate sample. The gameplay stop must
@@ -192,6 +198,9 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		narrationSource := openal.Source(*narration.GetSource())
 		playing := func() bool {
 			for _, voice := range nativeAudioFX.voices {
+				if voice == spare {
+					continue
+				}
 				if openal.Source(*voice.GetSource()).State() != openal.Playing {
 					return false
 				}
@@ -223,7 +232,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		}
 		narration.Release()
 		update(b)
-		if loop := nativeAudioFX.ambient[b]; loop == nil || loop.event == nil {
+		if nativeAudioFX.ambient[b] == nil {
 			t.Fatal("a fresh background event could not start after the stop")
 		}
 	}
@@ -243,24 +252,25 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		delay.sampleIDs = []string{"owned", "owned"}
 		nativeAudioFX.defs[a.AmbientLoopSoundID] = delay
 		update(a)
-		loop := nativeAudioFX.ambient[a]
-		if loop == nil || loop.event == nil || len(loop.remaining) != 1 {
+		event := nativeAudioFX.ambient[a]
+		if event == nil || len(event.sequence.shuffle) != 1 {
 			t.Fatal("first sample must start with its successor still waiting")
 		}
-		loop.event.voices[0].Init()
+		voice := event.voices[0]
+		voice.Init()
 		update(a)
-		if loop.event != nil || loop.until != now+33 {
-			t.Fatalf("refill at %d, want %d with no active event", loop.until, now+33)
+		if nativeAudioFX.ambient[a] != event || voice.Status() == 4 || event.sequence.resumeAfter != now+33 {
+			t.Fatalf("refill after %d, want %d on the reserved voice", event.sequence.resumeAfter, now+33)
 		}
-		now += 32
+		now += 33
 		update(a)
-		if loop.event != nil {
-			t.Fatal("second sample started before the refill deadline")
+		if voice.Status() == 4 {
+			t.Fatal("second sample started at the refill deadline")
 		}
 		now++
 		update(a)
-		if loop.event == nil || len(loop.remaining) != 0 {
-			t.Fatal("second sample did not start on the refill deadline")
+		if nativeAudioFX.ambient[a] != event || voice.Status() != 4 || len(event.sequence.shuffle) != 0 {
+			t.Fatal("second sample did not start on the original voice after the deadline")
 		}
 	})
 	update(b)

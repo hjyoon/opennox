@@ -62,7 +62,7 @@ func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id s
 	// The saved configuration scalar is only the group's startup value.
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	fx.Update()
-	eventVolume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
+	eventVolume := nativeAudioEventGain_452F10(requestedVolume, def.volume)
 	if s.voiceMix == nil {
 		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
 	}
@@ -79,6 +79,10 @@ func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id s
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}
 	return true
+}
+
+func nativeAudioEventGain_452F10(requestedVolume int, definitionVolume uint32) uint32 {
+	return uint32((uint64(163*requestedVolume) * uint64(definitionVolume)) >> 14)
 }
 
 func (s *nativeAudioEffectsState) setAudioVoiceGainLocked(voice ail.Sample, eventGain, effectsGain uint32) {

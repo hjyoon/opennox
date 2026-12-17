@@ -166,7 +166,7 @@ type nativeAudioEffectsState struct {
 	voices   []ail.Sample
 	voiceMix map[ail.Sample]nativeAudioVoiceMix
 	events   []*nativeAudioEffectEvent
-	ambient  map[*client.Drawable]*nativeAmbientLoop
+	ambient  map[*client.Drawable]*nativeAudioEffectEvent
 	sequence uint32
 }
 
@@ -239,9 +239,12 @@ func (s *nativeAudioEffectsState) resetDefs() {
 }
 
 func (s *nativeAudioEffectsState) resetDefsLocked() {
-	for source := range s.ambient {
-		s.stopAmbientOwnerLocked(source)
+	for i := len(s.events) - 1; i >= 0; i-- {
+		if s.events[i].sequence != nil {
+			s.removeAudioEventLocked(i)
+		}
 	}
+	clear(s.ambient)
 	for i := range s.defs {
 		s.defs[i] = defaultNativeSoundDef()
 	}

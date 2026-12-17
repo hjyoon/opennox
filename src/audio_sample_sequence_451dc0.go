@@ -20,6 +20,28 @@ type nativeAudioSequence struct {
 	noMoreBuffers        bool
 }
 
+func (s *nativeAudioEffectsState) audioSequenceDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
+	minimum := uint32(sound.EventBufferDelayBoundaryMillis)
+	if refilling {
+		if def.delayMax < minimum {
+			return 0
+		}
+	} else {
+		if def.playbackFlags&sound.EventUseSampleDelay == 0 {
+			return 0
+		}
+		minimum++
+	}
+	delay := def.delayMin
+	if def.delayMax >= delay {
+		delay += uint32(s.randomAudioIndexLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
+	}
+	if delay < minimum {
+		return 0
+	}
+	return uint64(delay)
+}
+
 // GAME.EXE 00451DC0 loads either a buffered batch or a single entry
 // selected from the delayed shuffle at 00451E80.
 func (s *nativeAudioEffectsState) loadAudioSequenceBatchLocked(seq *nativeAudioSequence) {
@@ -105,7 +127,7 @@ func (s *nativeAudioEffectsState) nextAudioSequenceBufferLocked(seq *nativeAudio
 func (s *nativeAudioEffectsState) nextAudioSequenceRefillLocked(seq *nativeAudioSequence) (next *nativeAudioBankEntry, reload bool, delay uint64) {
 	next = s.nextAudioSequenceBufferLocked(seq)
 	if next != nil || len(seq.shuffle) != 0 || seq.def.playbackFlags&sound.EventUseSampleDelay == 0 {
-		delay = s.ambientDelayLocked(&seq.def, true)
+		delay = s.audioSequenceDelayLocked(&seq.def, true)
 	}
 	reload = len(seq.shuffle) != 0 && next == nil || delay != 0 && next != nil
 	return next, reload, delay

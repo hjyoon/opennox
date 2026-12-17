@@ -32,6 +32,7 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	if !def.enabled || len(def.sampleIDs) == 0 || s.bank == nil || len(s.voices) == 0 {
 		return 0
 	}
+	s.pruneAudioEventsLocked()
 	if def.playbackFlags&(sound.EventPlaySampleSequence|sound.EventRepeatSequence|sound.EventUseSampleDelay) != 0 ||
 		def.delayMax >= sound.EventBufferDelayBoundaryMillis {
 		event := s.playAudioSequenceLocked(id, def, requestedVolume, pan, priorityBonus)
@@ -51,8 +52,7 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	if s.playableAudioSampleLocked(sample) == nil {
 		return 0
 	}
-	volume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
-	s.pruneAudioEventsLocked()
+	volume := nativeAudioEventGain_452F10(requestedVolume, def.volume)
 	if !s.admitAudioEventLocked(id, def, volume) {
 		return 0
 	}
@@ -70,8 +70,7 @@ func (s *nativeAudioEffectsState) playAudioSequenceLocked(id sound.ID, def *nati
 	if !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
 		return nil
 	}
-	volume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
-	s.pruneAudioEventsLocked()
+	volume := nativeAudioEventGain_452F10(requestedVolume, def.volume)
 	if !s.admitAudioEventLocked(id, def, volume) {
 		return nil
 	}
@@ -84,7 +83,7 @@ func (s *nativeAudioEffectsState) playAudioSequenceLocked(id sound.ID, def *nati
 		def: *def, requestedVolume: requestedVolume, pan: pan,
 		priority: priority, pitch: s.playbackPitchLocked(def),
 	}
-	delay := s.ambientDelayLocked(def, false)
+	delay := s.audioSequenceDelayLocked(def, false)
 	now := timer.PlatformTicks()
 	if delay != 0 {
 		seq.resumeAfter = now + delay

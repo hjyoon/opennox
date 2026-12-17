@@ -153,12 +153,11 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	second.WorldPosition = image.Pt(360, 200)
 	c.Objs.LinkAmbientLoopDrawable_459F40(second)
 	c.updateAmbientLoopDrawables_45AB40()
-	firstLoop := nativeAudioFX.ambient[source]
-	secondLoop := nativeAudioFX.ambient[second]
-	if firstLoop == nil || secondLoop == nil || firstLoop.event == nil || secondLoop.event == nil {
+	firstEvent := nativeAudioFX.ambient[source]
+	secondEvent := nativeAudioFX.ambient[second]
+	if firstEvent == nil || secondEvent == nil {
 		t.Fatal("the frame did not start both emitters")
 	}
-	firstEvent, secondEvent := firstLoop.event, secondLoop.event
 	if len(firstEvent.voices) != 1 || len(secondEvent.voices) != 1 || firstEvent.voices[0] == secondEvent.voices[0] {
 		t.Fatal("the frame did not keep a distinct playing voice for each emitter")
 	}
@@ -166,14 +165,14 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	secondGain := secondEvent.volume
 	second.WorldPosition = image.Pt(500, 200)
 	c.updateAmbientLoopDrawables_45AB40()
-	if nativeAudioFX.ambient[source].event != firstEvent || secondLoop.event != secondEvent ||
+	if nativeAudioFX.ambient[source] != firstEvent || nativeAudioFX.ambient[second] != secondEvent ||
 		secondVoice.Status() != 4 || secondEvent.volume == 0 || secondEvent.volume >= secondGain {
 		t.Fatal("updating nearby emitters did not attenuate the moved emitter in place")
 	}
 	second.WorldPosition = image.Pt(5000, 5000)
 	c.updateAmbientLoopDrawables_45AB40()
 	if nativeAudioFX.ambient[second] != nil || secondVoice.Status() == 4 ||
-		nativeAudioFX.ambient[source].event != firstEvent || firstEvent.voices[0].Status() != 4 {
+		nativeAudioFX.ambient[source] != firstEvent || firstEvent.voices[0].Status() != 4 {
 		t.Fatal("the frame did not stop only the out-of-range emitter")
 	}
 	c.unlinkAmbientLoopDrawable_459F70(second)

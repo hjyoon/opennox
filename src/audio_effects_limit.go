@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
@@ -8,11 +9,12 @@ import (
 // Retain event identity outside Sample.UserData, which the live FX mixer needs
 // as a uint32 gain.
 type nativeAudioEffectEvent struct {
-	id       sound.ID
-	bank     *nativeAudioBank
-	volume   uint32
-	voices   []ail.Sample
-	sequence *nativeAudioSequence
+	id           sound.ID
+	bank         *nativeAudioBank
+	volume       uint32
+	voices       []ail.Sample
+	sequence     *nativeAudioSequence
+	ambientOwner *client.Drawable
 }
 
 func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string) bool {
@@ -40,6 +42,7 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 	active := s.events[:0]
 	for _, event := range s.events {
 		if event.bank != s.bank {
+			s.detachAmbientOwnerLocked(event)
 			continue // A closed/reopened driver must not retain the old bank.
 		}
 		voices := event.voices[:0]
@@ -51,8 +54,11 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 		event.voices = voices
 		if len(voices) != 0 {
 			active = append(active, event)
+		} else {
+			s.detachAmbientOwnerLocked(event)
 		}
 	}
+	clear(s.events[len(active):])
 	s.events = active
 }
 
@@ -102,13 +108,21 @@ func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *native
 }
 
 func (s *nativeAudioEffectsState) removeAudioEventLocked(index int) {
-	for _, voice := range s.events[index].voices {
+	event := s.events[index]
+	for _, voice := range event.voices {
 		voice.Init()
 		delete(s.voiceMix, voice)
 	}
+	s.detachAmbientOwnerLocked(event)
 	copy(s.events[index:], s.events[index+1:])
 	s.events[len(s.events)-1] = nil
 	s.events = s.events[:len(s.events)-1]
+}
+
+func (s *nativeAudioEffectsState) detachAmbientOwnerLocked(event *nativeAudioEffectEvent) {
+	if event.ambientOwner != nil && s.ambient[event.ambientOwner] == event {
+		delete(s.ambient, event.ambientOwner)
+	}
 }
 
 func (s *nativeAudioEffectsState) insertAudioEventLocked(event *nativeAudioEffectEvent, def *nativeSoundDef) {
@@ -130,6 +144,9 @@ func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioE
 	}
 	for _, old := range s.events {
 		old.voices = remove(old.voices) // Global voice-pool stealing.
+		if len(old.voices) == 0 {
+			s.detachAmbientOwnerLocked(old)
+		}
 	}
 	event.voices = append(remove(event.voices), voice)
 }

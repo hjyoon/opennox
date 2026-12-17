@@ -64,98 +64,6 @@ func ambientParameters45A9B0(
 	return
 }
 
-// Each nativeAmbientLoop owns playback for one drawable in the Go mixer. The
-// original handle at drawable PE32 +0x1F0 cached the event, serial, and sound
-// definition. Playback uses the shared FX voice pool and is detached before
-// drawable memory reuse.
-type nativeAmbientLoop struct {
-	id          sound.ID
-	bank        *nativeAudioBank
-	event       *nativeAudioEffectEvent
-	remaining   []string
-	cycles      uint32
-	until       uint64
-	volume, pan int
-	exhausted   bool
-	format      *nativeAudioBankEntry
-}
-
-func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
-	minimum := uint32(sound.EventBufferDelayBoundaryMillis)
-	if refilling {
-		if def.delayMax < minimum {
-			return 0
-		}
-	} else {
-		if def.playbackFlags&sound.EventUseSampleDelay == 0 {
-			return 0
-		}
-		minimum++
-	}
-	delay := def.delayMin
-	if def.delayMax >= delay {
-		delay += uint32(s.randomAudioIndexLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
-	}
-	if delay < minimum {
-		return 0
-	}
-	return uint64(delay)
-}
-
-func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoop, def *nativeSoundDef) *nativeAudioBankEntry {
-	random := def.playbackFlags&sound.EventRandomSampleOrder != 0
-	if len(loop.remaining) == 0 {
-		if loop.cycles != 0 && (def.playbackFlags&sound.EventRepeatSequence == 0 || def.maxLoopCycles != 0 && loop.cycles >= uint32(def.maxLoopCycles)) {
-			loop.exhausted = true
-			return nil
-		}
-		loop.remaining = append(loop.remaining[:0], def.sampleIDs...)
-		if def.playbackFlags&sound.EventPlaySampleSequence == 0 && len(loop.remaining) > 1 {
-			pick := 0
-			if random {
-				pick = s.randomAudioIndexLocked(len(loop.remaining))
-			}
-			loop.remaining = []string{loop.remaining[pick]}
-		} else if random && def.delayMin >= sound.EventBufferDelayBoundaryMillis {
-			// GAME.EXE 00451E80 fills the delayed shuffle in descending
-			// index order. Buffered 00451CF0 selects from ascending indices.
-			slices.Reverse(loop.remaining)
-		}
-		loop.cycles++
-	}
-	for len(loop.remaining) != 0 {
-		pick := 0
-		if random {
-			pick = s.randomAudioIndexLocked(len(loop.remaining))
-		}
-		name := loop.remaining[pick]
-		loop.remaining = append(loop.remaining[:pick], loop.remaining[pick+1:]...)
-		entry := s.bank.lookupSample_486A10(name)
-		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
-			return entry
-		}
-	}
-	return nil
-}
-
-func (s *nativeAudioEffectsState) stopAmbientEventLocked(loop *nativeAmbientLoop) {
-	if loop.event == nil {
-		return
-	}
-	for i, e := range s.events {
-		if e == loop.event {
-			for _, voice := range e.voices {
-				voice.Init()
-			}
-			copy(s.events[i:], s.events[i+1:])
-			s.events[len(s.events)-1] = nil
-			s.events = s.events[:len(s.events)-1]
-			break
-		}
-	}
-	loop.event = nil
-}
-
 func (s *nativeAudioEffectsState) stopDrawableLoop(source *client.Drawable) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -200,116 +108,52 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		uint32(source.ObjFlags), source.XStatusFlags,
 		int32(viewportScreenLeft), int32(viewportWorldLeft), int32(displayWidth), int32(def.audibleRadius),
 	)
-	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.EffectsAudioEnabled_453070() == 0 || !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
+	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.EffectsAudioEnabled_453070() == 0 {
 		s.stopAmbientOwnerLocked(source)
 		return
 	}
-	loop := s.ambient[source]
-	if loop != nil && (loop.id != id || loop.bank != s.bank) {
-		s.stopAmbientOwnerLocked(source)
-		loop = nil
-	}
-	if loop == nil {
-		loop = &nativeAmbientLoop{id: id, bank: s.bank, until: timer.PlatformTicks() + s.ambientDelayLocked(def, false)}
-		if s.ambient == nil {
-			s.ambient = make(map[*client.Drawable]*nativeAmbientLoop)
-		}
-		s.ambient[source] = loop
-	}
-	loop.volume, loop.pan = int(volume), int(pan)
-	// Refresh playback once for the audible emitters in this update.
 	if !*pruned {
 		s.pruneAudioEventsLocked()
 		*pruned = true
 	}
-	s.serviceAmbientLoopLocked(loop, def)
+
+	// The original handle at drawable PE32 +0x1F0 cached the event, serial
+	// and definition. The map holds the actual owning event in Go.
+	event := s.ambient[source]
+	if event != nil && (event.id != id || event.bank != s.bank) {
+		s.stopAmbientOwnerLocked(source)
+		event = nil
+	}
+	if event == nil {
+		if event = s.playAudioSequenceLocked(id, def, int(volume), int(pan), 0); event != nil {
+			if s.ambient == nil {
+				s.ambient = make(map[*client.Drawable]*nativeAudioEffectEvent)
+			}
+			event.ambientOwner = source
+			s.ambient[source] = event
+		}
+		return
+	}
+
+	seq := event.sequence
+	seq.requestedVolume, seq.pan = int(volume), int(pan)
+	event.volume = nativeAudioEventGain_452F10(int(volume), def.volume)
+	if voice := event.voices[0]; voice.Status() == 4 {
+		fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+		voice.SetUserData(event.volume)
+		voice.SetPan(nativeAudioSamplePan(int(pan)))
+		s.setAudioVoiceGainLocked(voice, event.volume, fx.Timers[0].Current>>16)
+	}
+	if !s.serviceAudioSequenceLocked(event, timer.PlatformTicks()) {
+		s.stopAmbientOwnerLocked(source)
+	}
 }
 
 func (s *nativeAudioEffectsState) stopAmbientOwnerLocked(source *client.Drawable) {
-	if loop := s.ambient[source]; loop != nil {
-		s.stopAmbientEventLocked(loop)
+	if event := s.ambient[source]; event != nil {
+		if index := slices.Index(s.events, event); index >= 0 {
+			s.removeAudioEventLocked(index)
+		}
 		delete(s.ambient, source)
 	}
-}
-
-func (s *nativeAudioEffectsState) serviceAmbientLoopsLocked() {
-	s.pruneAudioEventsLocked()
-	for source, loop := range s.ambient {
-		if loop.bank != s.bank || legacy.EffectsAudioEnabled_453070() == 0 {
-			s.stopAmbientOwnerLocked(source)
-			continue
-		}
-		s.serviceAmbientLoopLocked(loop, &s.defs[loop.id])
-	}
-}
-
-func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLoop, def *nativeSoundDef) {
-	gain := uint32(uint64(163*loop.volume) * uint64(def.volume) >> 14)
-	if loop.event != nil {
-		event := loop.event
-		owned := false
-		for _, current := range s.events {
-			if current == event {
-				owned = true
-				break
-			}
-		}
-		if !owned {
-			event.voices = nil
-		}
-		if len(event.voices) != 0 {
-			event.volume = gain
-			fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
-			for _, voice := range event.voices {
-				voice.SetUserData(gain)
-				voice.SetPan(nativeAudioSamplePan(loop.pan))
-				s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
-				// Continuous sequences feed the second AIL buffer ahead of completion;
-				// a moving emitter changes gain/pan without restarting either buffer.
-				if def.delayMax < sound.EventBufferDelayBoundaryMillis && !loop.exhausted {
-					if ready := voice.BufferReady(); ready >= 0 && ready < 2 {
-						entry := s.nextAmbientSampleLocked(loop, def)
-						if entry != nil {
-							if entry.sampleRate == loop.format.sampleRate && entry.formatFlags&sound.BankFormatStereo == loop.format.formatFlags&sound.BankFormatStereo && entry.adpcmBlockSize == loop.format.adpcmBlockSize {
-								voice.LoadBuffer(uint32(ready), entry.data)
-							} else {
-								loop.remaining = append([]string{entry.name}, loop.remaining...)
-							}
-						}
-					}
-				}
-			}
-			return
-		}
-		// A completed or stolen voice is no longer owned by this emitter.
-		loop.event = nil
-		loop.until = timer.PlatformTicks() + s.ambientDelayLocked(def, true)
-	}
-	if loop.exhausted || timer.PlatformTicks() < loop.until {
-		return
-	}
-	// A louder instance can displace the previous event of the same sound.
-	if !s.admitAudioEventLocked(loop.id, def, gain) {
-		return
-	}
-	priority := int(def.voicePriorityClass)
-	voice := s.selectVoiceLocked(priority)
-	if voice == 0 {
-		return
-	}
-	entry := s.nextAmbientSampleLocked(loop, def)
-	if entry == nil {
-		return
-	}
-	event := &nativeAudioEffectEvent{id: loop.id, bank: s.bank, volume: gain}
-	if !s.submitAudioSampleLocked(voice, loop.id, def, entry, loop.volume, loop.pan, priority, s.playbackPitchLocked(def)) {
-		return
-	}
-	s.trackAudioEventVoiceLocked(event, voice)
-	index := s.audioEventInsertionLocked(loop.id, def, gain)
-	s.events = append(s.events, nil)
-	copy(s.events[index+1:], s.events[index:])
-	s.events[index] = event
-	loop.event, loop.format = event, entry
-	s.serviceAmbientLoopLocked(loop, def)
 }

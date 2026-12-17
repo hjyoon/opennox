@@ -14,8 +14,7 @@ func TestAIPathReconstruction50C320UsesExecutableInset(t *testing.T) {
 		t.Fatalf("AI path inset bits = %#x, want 0x40133333", got)
 	}
 
-	update := new(MonsterUpdateData)
-	obj := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
+	obj, update := monsterMoveSelectionFixture50D3B0(t)
 	paths := &serverAIPaths{workingPathPoints_81AE94: make([]types.Pointf, 4)}
 	end := &AIVisitNode{CellX: 10, CellY: 10}
 	end.Parent = &AIVisitNode{CellX: 9, CellY: 11}
@@ -25,7 +24,7 @@ func TestAIPathReconstruction50C320UsesExecutableInset(t *testing.T) {
 		t.Fatalf("reconstructed point count = %d, want 2", len(got))
 	} else {
 		wantBits := [][2]uint32{
-			{0x4363b333, 0x437f4ccd},
+			{0x4363b333, 0x437f4ccc},
 			{0x43718000, 0x43718000},
 		}
 		for i, point := range got {
@@ -34,6 +33,17 @@ func TestAIPathReconstruction50C320UsesExecutableInset(t *testing.T) {
 				t.Fatalf("reconstructed point %d bits = %#x, want %#x", i, bits, wantBits[i])
 			}
 		}
+	}
+
+	// From here the first path point is exactly eight units away in the
+	// original. Both points are visible, so movement follows the second one.
+	obj.WorldPosition = types.Ptf(math.Float32frombits(0x4363b333), math.Float32frombits(0x43774ccc))
+	update.DetailedPathCount = uint32(paths.CopyDetailedSearchPath(update.DetailedPathPoints[:]))
+	arrived := followMonsterDetailedPath_50D3B0(obj, func(types.Pointf, types.Pointf, MapTraceFlags) bool {
+		return true
+	})
+	if arrived || update.DetailedPathCount != 2 || update.DetailedPathIndex != 1 {
+		t.Fatalf("path follow arrived=%t count=%d selected=%d, want false, 2, 1", arrived, update.DetailedPathCount, update.DetailedPathIndex)
 	}
 }
 

@@ -9,6 +9,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -398,20 +399,20 @@ func (s *serverAIPaths) traversalObjectAtNode_50AEA0(node *AIVisitNode, outPos *
 	return true
 }
 
-func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, start *types.Pointf) {
+func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, endpoint *AIVisitNode, exactDestination *types.Pointf) {
 	ud := obj.UpdateDataMonster()
 	s.ResetWorkingPath()
-	if node == nil {
+	if endpoint == nil {
 		return
 	}
-	if start != nil {
-		s.appendPoint(*start)
+	if exactDestination != nil {
+		s.appendPoint(*exactDestination)
 	} else {
 		var (
 			netCode uint32
 			out     types.Pointf
 		)
-		if node.TraversalFlags&0x2 != 0 && s.traversalObjectAtNode_50AEA0(node, &out, &netCode) {
+		if endpoint.TraversalFlags&0x2 != 0 && s.traversalObjectAtNode_50AEA0(endpoint, &out, &netCode) {
 			s.appendPoint(out)
 			if int(ud.PathTraversalCount) < len(ud.PathTraversalNetCodes) {
 				ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
@@ -419,33 +420,30 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 			}
 		} else {
 			s.appendPoint(types.Pointf{
-				X: float32(float64(node.CellX)*23.0 + 11.5),
-				Y: float32(float64(node.CellY)*23.0 + 11.5),
+				X: float32(float64(endpoint.CellX)*23.0 + 11.5),
+				Y: float32(float64(endpoint.CellY)*23.0 + 11.5),
 			})
 		}
 	}
-	prev := node
-	for it := node.Parent; it != nil; it, prev = it.Parent, it {
-		dx := int32(it.CellX) - int32(prev.CellX)
-		dy := int32(it.CellY) - int32(prev.CellY)
-		if it.TraversalFlags&0x2 != 0 {
+	child := endpoint
+	for parent := endpoint.Parent; parent != nil; parent, child = parent.Parent, parent {
+		dx := int32(parent.CellX) - int32(child.CellX)
+		dy := int32(parent.CellY) - int32(child.CellY)
+		if parent.TraversalFlags&0x2 != 0 {
 			var (
 				netCode uint32
 				out     types.Pointf
 			)
-			if s.traversalObjectAtNode_50AEA0(it, &out, &netCode) {
+			if s.traversalObjectAtNode_50AEA0(parent, &out, &netCode) {
 				s.appendPoint(out)
-				if int32(ud.PathTraversalCount) < 8 {
+				if int(ud.PathTraversalCount) < len(ud.PathTraversalNetCodes) {
 					if dx*dx+dy*dy > 4761 {
 						ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
 						ud.PathTraversalCount++
 					} else {
-						var ppa, ppb types.Pointf
-						ppa.X = float32(int32(it.CellX)*23 + 11)
-						ppa.Y = float32(int32(it.CellY)*23 + 11)
-						ppb.X = float32(int32(prev.CellX)*23 + 11)
-						ppb.Y = float32(int32(prev.CellY)*23 + 11)
-						if !s.s.MapTraceRayAt(ppa, ppb, nil, nil, MapTraceIncludeDoors) {
+						from := types.Ptf(float32(int32(parent.CellX)*23+11), float32(int32(parent.CellY)*23+11))
+						to := types.Ptf(float32(int32(child.CellX)*23+11), float32(int32(child.CellY)*23+11))
+						if !s.s.MapTraceRayAt(from, to, nil, nil, MapTraceIncludeDoors) {
 							ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
 							ud.PathTraversalCount++
 						}
@@ -454,60 +452,35 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 				continue
 			}
 		}
-		if dx < 0 {
-			if dy > 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
-				})
-			} else if dy < 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-				})
-			} else {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + 11.5),
-				})
-			}
-		} else if dx == 0 {
-			if dy > 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + 11.5),
-					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
-				})
-			} else if dy < 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + 11.5),
-					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-				})
-			} else if s.workingPointCount_81AE98 < len(s.workingPathPoints_81AE94) {
-				// GAME.EXE increments the point index even when a special link
-				// resolves to the same grid cell. Preserve the existing slot so
-				// the final count and reversal match that degenerate path.
+		if dx == 0 && dy == 0 {
+			// 0050C756 and 0050C7A8 consume this slot without writing a point.
+			if s.workingPointCount_81AE98 < len(s.workingPathPoints_81AE94) {
 				s.workingPointCount_81AE98++
 			}
-		} else {
-			if dy < 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
-				})
-			} else if dy == 0 {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + 11.5),
-				})
-			} else {
-				s.appendPoint(types.Pointf{
-					X: float32(float64(it.CellX)*23.0 + float64(aiPathReconstructionInset50C320)),
-					Y: float32(float64(it.CellY)*23.0 + float64(aiPathReconstructionInset50C320)),
-				})
-			}
+			continue
 		}
+		s.appendPoint(types.Ptf(
+			reconstructPathCoordinate_50C320(parent.CellX, dx),
+			reconstructPathCoordinate_50C320(parent.CellY, dy),
+		))
 	}
 	s.swapPoints()
+}
+
+// reconstructPathCoordinate_50C320 keeps the grid arithmetic exact until the
+// point is stored. GAME.EXE 0050C5A1..0050C79F uses x87 round-toward-zero
+// for the binary32 stores.
+func reconstructPathCoordinate_50C320(cell uint16, delta int32) float32 {
+	origin := float64(cell) * 23.0
+	inset := float64(aiPathReconstructionInset50C320)
+	switch {
+	case delta < 0:
+		return legacycrt.Float32TowardZero(origin + 23.0 - inset)
+	case delta > 0:
+		return legacycrt.Float32TowardZero(origin + inset)
+	default:
+		return float32(origin + 11.5)
+	}
 }
 
 func (s *serverAIPaths) HasNoEnemiesAround(obj *Object, x, y int) bool {

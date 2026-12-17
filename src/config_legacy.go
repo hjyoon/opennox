@@ -156,11 +156,11 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 	case "MusicVolume":
 		return applyLegacyAudioVolume_432CB0(kv, VolumeMusic)
 	case "TrackData":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		setCampaignProgressFlags_578DE0(byte(v))
+		// GAME.EXE 00433190 initializes the progress byte to zero even when
+		// the line has no value. A present token contributes its low byte.
+		token, _ := nextLegacyConfigToken(kv.Value)
+		progress, _, _ := legacycrt.ScanDecimalInt32(token)
+		setCampaignProgressFlags_578DE0(byte(progress))
 	case "Fullscreen":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -204,6 +204,15 @@ func readRequiredLegacyConfigInt(kv cfg.KeyValue) (int32, error) {
 	}
 	value, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
 	return value, nil
+}
+
+func nextLegacyConfigToken(text string) (token, rest string) {
+	const delimiters = " \r\t\n"
+	text = strings.TrimLeft(text, delimiters)
+	if end := strings.IndexAny(text, delimiters); end >= 0 {
+		return text[:end], text[end:]
+	}
+	return text, ""
 }
 
 // The original rendering handlers normalize a present value to a boolean

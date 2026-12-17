@@ -214,15 +214,6 @@ var configLimitModeOrder_59AD48 = [...]noxflags.GameFlag{
 	noxflags.GameModeKOTR,
 }
 
-func nextLegacyConfigToken(text string) (token, rest string) {
-	const delimiters = " \r\t\n"
-	text = strings.TrimLeft(text, delimiters)
-	if end := strings.IndexAny(text, delimiters); end >= 0 {
-		return text[:end], text[end:]
-	}
-	return text, ""
-}
-
 func parseLegacyConfigServerFilter_432E50(value string, filterSetIndex int32) error {
 	token, _ := nextLegacyConfigToken(value)
 	if token == "" {

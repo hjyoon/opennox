@@ -595,6 +595,27 @@ RestrictedPing = 258 1027
 	if err := parseLegacyConfig(strings.NewReader(malformed), false); err == nil || legacyGamma != 41 {
 		t.Fatalf("parse did not stop at the invalid server entry: error=%v gamma=%d", err, legacyGamma)
 	}
+	for _, tc := range []struct {
+		entry string
+		flags byte
+	}{
+		{"TrackData = 4294967303flags\n", 7},
+		{"", 7},
+		{"TrackData =\n", 0},
+		{"TrackData = -1flag\n", 255},
+	} {
+		if err := parseLegacyConfig(strings.NewReader(tc.entry+"Gamma = 46\n"), false); err != nil {
+			t.Fatal(err)
+		}
+		if flags := getCampaignProgressFlags_578DF0(); flags != tc.flags || legacyGamma != 46 {
+			t.Errorf("after %q, campaign flags = %d, want %d, and Gamma = %d, want 46", tc.entry, flags, tc.flags, legacyGamma)
+		}
+		var savedCampaign cfg.Section
+		writeConfigLegacyMain(&savedCampaign)
+		if got, _ := savedCampaign.Get("TrackData"); got != strconv.Itoa(int(tc.flags)) {
+			t.Errorf("after %q, saved TrackData = %q, want %d", tc.entry, got, tc.flags)
+		}
+	}
 }
 
 func testLegacyConfigModeLimits(t *testing.T) {

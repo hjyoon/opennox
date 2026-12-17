@@ -203,7 +203,9 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				if x != wantX || y != 0 || z != wantZ {
 					t.Fatalf("%s flags=%d signed pan=%d: actual OpenAL position=(%g,%g,%g), want=(%g,0,%g)", op, flags, pan, x, y, z, wantX, wantZ)
 				}
-				if got, ok := voice.UserData().(uint32); !ok || got != event || voice.BufferReady() != 1 || voice.Status() != 4 {
+				// The original start fills both slots, with an empty
+				// second buffer marking the end of this one-shot.
+				if got, ok := voice.UserData().(uint32); !ok || got != event || voice.BufferReady() != -1 || voice.Status() != 4 {
 					t.Fatalf("%s flags=%d pan=%d: wrong event metadata or no submitted buffer: saved=%v want=%d stats=%+v", op, flags, pan, voice.UserData(), event, driver.PlaybackStats())
 				}
 				if timestamps != previousTimestamps || configuredVolume_4866A0(VolumeFX) != 0 {

@@ -44,6 +44,7 @@ func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id s
 func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priority int, reserved bool) {
 	e2eObserveShopAudioVoiceReuseLocked(s, voice)
 	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
+	voice.RegisterEOBCallback(nil)
 	voice.Init()
 	if s.voiceMix == nil {
 		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
@@ -56,15 +57,7 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 }
 
 func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain, pan uint32, pitch int) bool {
-	format := int32(ail.SampleFormatMonoADPCM)
-	if entry.formatFlags&sound.BankFormatStereo != 0 {
-		format = ail.SampleFormatStereoADPCM
-	}
-	voice.SetType(format, 0)
-	voice.SetADPCMBlockSize(entry.adpcmBlockSize)
-	rate := int(max(1, uint64(entry.sampleRate)*uint64(pitch)/100))
-	voice.SetPlaybackRate(rate)
-	s.applyAudioEventMixLocked(voice, gain, pan)
+	rate := s.configureAudioVoiceLocked(voice, entry, gain, pan, pitch)
 	ready := voice.BufferReady()
 	if ready < 0 {
 		return false
@@ -74,6 +67,19 @@ func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Samp
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}
 	return true
+}
+
+func (s *nativeAudioEffectsState) configureAudioVoiceLocked(voice ail.Sample, entry *nativeAudioBankEntry, gain, pan uint32, pitch int) int {
+	format := int32(ail.SampleFormatMonoADPCM)
+	if entry.formatFlags&sound.BankFormatStereo != 0 {
+		format = ail.SampleFormatStereoADPCM
+	}
+	voice.SetType(format, 0)
+	voice.SetADPCMBlockSize(entry.adpcmBlockSize)
+	rate := int(max(1, uint64(entry.sampleRate)*uint64(pitch)/100))
+	voice.SetPlaybackRate(rate)
+	s.applyAudioEventMixLocked(voice, gain, pan)
+	return rate
 }
 
 func (s *nativeAudioEffectsState) applyAudioEventMixLocked(voice ail.Sample, gain, pan uint32) {

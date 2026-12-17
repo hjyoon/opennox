@@ -184,10 +184,11 @@ func (s *audioSample) EOB() {
 	} else {
 		s.current = 0
 	}
+	callback := s.eob
 	s.bmu.Unlock()
-	if s.eob != nil {
+	if callback != nil {
 		s.d.mu.Unlock()
-		s.eob()
+		callback()
 		s.d.mu.Lock()
 	}
 }
@@ -611,6 +612,8 @@ func (h Sample) RegisterEOBCallback(f func()) {
 	if s == nil {
 		return
 	}
+	s.bmu.Lock()
+	defer s.bmu.Unlock()
 	s.eob = f
 }
 

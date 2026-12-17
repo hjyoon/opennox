@@ -227,6 +227,7 @@ func (s *nativeAudioEffectsState) stopPlayback() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, voice := range s.voices {
+		voice.RegisterEOBCallback(nil)
 		voice.Init()
 	}
 	clear(s.events)

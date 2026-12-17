@@ -185,6 +185,8 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		for _, name := range []string{"a", "b", "c", "d", "e", "f", "g"} {
 			entry := *s.bank.entries["long"]
 			entry.name = name
+			entry.data = make([]byte, len(entry.data))
+			entry.data[0] = name[0]
 			s.bank.entries[name] = &entry
 		}
 		s.defs[heavy].sampleIDs = []string{"a", "b", "c"}
@@ -201,14 +203,28 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			t.Fatalf("before frame cursor=%d, want 5 after three pitch draws", got)
 		}
 		s.serviceAudioEvents()
-		if got := world.Rand.Other.Index(); got != 12 {
-			t.Fatalf("after frame cursor=%d, want 12", got)
+		if got := world.Rand.Other.Index(); got != 16 {
+			t.Fatalf("after frame cursor=%d, want 16", got)
 		}
 		// GAME.EXE 00451B41 visits the quieter first event before the
-		// intervening click and then the louder event of the same sound.
-		for i, want := range []string{"a", "e", "a"} {
+		// intervening click. Its 0043EE00 refill also precedes the click.
+		for i, want := range []string{"a", "d", "a"} {
 			if got := s.events[i].sequence.format; got == nil || got.name != want {
 				t.Fatalf("first sample of event %d = %v, want %s", i, got, want)
+			}
+		}
+		for _, joined := range []struct {
+			event int
+			order string
+		}{{0, "acb"}, {2, "abc"}} {
+			data := s.events[joined.event].sequence.scratch[0]
+			if len(data) < len(joined.order)*256 {
+				t.Fatalf("event %d did not assemble its original buffer", joined.event)
+			}
+			for i := range len(joined.order) {
+				if data[i*256] != joined.order[i] {
+					t.Fatalf("event %d sample %d = %c, want %c", joined.event, i, data[i*256], joined.order[i])
+				}
 			}
 		}
 	})
@@ -262,15 +278,14 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		voice := s.playPanned(heavy, 100, 0, 0)
 		s.play(heavy, 100)
 		s.serviceAudioEvents()
-		if voice == 0 || queued()-before != 1 || len(s.events) != 1 {
-			t.Fatal("multi-sample sound must start with one buffer and occupy one event")
+		if voice == 0 || queued()-before != 2 || len(s.events) != 1 {
+			t.Fatal("the original buffer must include both samples and occupy one event")
 		}
 		event := s.events[0]
-		voice.Init()
 		s.play(heavy, 100)
 		s.serviceAudioEvents()
 		if len(event.voices) != 1 || event.voices[0] != voice || queued()-before != 2 || len(s.events) != 1 {
-			t.Fatal("second buffer must retain the same event and voice")
+			t.Fatal("the joined buffer must retain the same event and voice")
 		}
 		voice.Init()
 		s.serviceAudioEvents()
@@ -278,8 +293,8 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			t.Fatal("fully completed multi-sample event did not release its slot")
 		}
 		s.serviceAudioEvents()
-		if queued()-before != 3 {
-			t.Fatal("the next event did not submit its first buffer")
+		if queued()-before != 4 {
+			t.Fatal("the next event did not submit its joined buffer")
 		}
 	})
 	t.Run("sequence-delays-reserve-one-voice", func(t *testing.T) {

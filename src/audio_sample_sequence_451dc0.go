@@ -5,6 +5,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
@@ -16,7 +17,12 @@ type nativeAudioSequence struct {
 	batch, remaining []*nativeAudioBankEntry
 	loops            uint32
 	format, pending  *nativeAudioBankEntry
-	noMoreBuffers    bool
+	chunk            []byte
+	scratch          [2][]byte
+	generation       uint32
+	refillDelay      uint64
+	reload           bool
+	sourceEnded      bool
 }
 
 func (s *nativeAudioEffectsState) audioSequenceDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
@@ -154,8 +160,8 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 	now := timer.PlatformTicks()
 	for _, event := range s.events {
 		event.updateAmbientMix()
-		if event.phase == audioEventPlaying && !s.refillPlayingAudioEventLocked(event, now) {
-			s.finishAudioEventLocked(event, event.voices[0].Status() == 4)
+		if event.phase == audioEventPlaying && event.voices[0].Status() != 4 && !s.completeAudioSequenceBufferLocked(event, now) {
+			s.finishAudioEventLocked(event, false)
 		}
 	}
 	s.enforceAudioEventLimitsLocked()
@@ -190,45 +196,84 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 	s.pruneAudioEventsLocked()
 }
 
-func (s *nativeAudioEffectsState) refillPlayingAudioEventLocked(event *nativeAudioEffectEvent, now uint64) bool {
-	seq, voice := event.sequence, event.voices[0]
-	if voice.Status() == 4 {
-		if seq.pending == nil && !seq.noMoreBuffers && seq.def.delayMax < sound.EventBufferDelayBoundaryMillis {
-			if slot := voice.BufferReady(); slot >= 0 {
-				next := s.nextAudioSequenceBufferLocked(seq)
-				switch {
-				case next == nil:
-					seq.noMoreBuffers = true
-				case sameAudioSampleFormat(seq.format, next):
-					voice.LoadBuffer(uint32(slot), next.data)
-				default:
-					// AIL cannot change a source's format while its data is
-					// queued. Keep this exact selection for the next submission.
-					seq.pending = next
-				}
-			}
-		}
-		return true
-	}
+// GAME.EXE 004526F0 advances the event when the queued audio has drained.
+func (s *nativeAudioEffectsState) completeAudioSequenceBufferLocked(event *nativeAudioEffectEvent, now uint64) bool {
+	seq := event.sequence
 	if seq.pending != nil {
 		next := seq.pending
 		seq.pending = nil
 		return s.submitAudioSequenceSampleLocked(event, next)
 	}
-	if seq.noMoreBuffers {
+	if !seq.reload {
 		return false
 	}
-	next, reload, delay := s.nextAudioSequenceRefillLocked(seq)
-	if !reload {
-		return s.submitAudioSequenceSampleLocked(event, next)
-	}
-	if delay == 0 {
+	if seq.refillDelay == 0 {
 		event.phase = audioEventReady
 	} else {
 		event.phase = audioEventWaiting
-		seq.resumeAfter = now + delay
+		seq.resumeAfter = now + seq.refillDelay
 	}
 	return true
+}
+
+// GAME.EXE 00452770 chooses the next sample as soon as the buffer writer
+// consumes the current input. A delay or a format change waits for playback
+// to finish before starting another buffer on the same voice.
+func (s *nativeAudioEffectsState) nextAudioPlaybackSpanLocked(seq *nativeAudioSequence) ([]byte, bool) {
+	if seq.sourceEnded {
+		return nil, true
+	}
+	if len(seq.chunk) != 0 {
+		return seq.chunk, false
+	}
+	next, reload, delay := s.nextAudioSequenceRefillLocked(seq)
+	switch {
+	case reload:
+		seq.reload, seq.refillDelay = true, delay
+	case next == nil:
+	case !sameAudioSampleFormat(seq.format, next):
+		// OpenAL requires one buffer format until the voice has drained.
+		seq.pending = next
+	default:
+		seq.chunk = next.data
+		return seq.chunk, false
+	}
+	seq.sourceEnded = true
+	return nil, true
+}
+
+func (s *nativeAudioEffectsState) fillAudioSequenceBufferLocked(seq *nativeAudioSequence, slot int) []byte {
+	next := func() ([]byte, bool) { return s.nextAudioPlaybackSpanLocked(seq) }
+	if sound.SampleCopyBufferSize_43EE5A%seq.format.adpcmBlockSize != 0 {
+		// Keep nonstandard ADPCM blocks intact for the OpenAL decoder.
+		data, _ := next()
+		seq.chunk = nil
+		return data
+	}
+	return sound.FillSampleBuffer_43EE00(next, func(n int) {
+		seq.chunk = seq.chunk[n:]
+	}, func() []byte {
+		if seq.scratch[slot] == nil {
+			seq.scratch[slot] = make([]byte, sound.SampleCopyBufferSize_43EE5A)
+		}
+		return seq.scratch[slot]
+	})
+}
+
+func (s *nativeAudioEffectsState) fillAudioSequenceSlotsLocked(seq *nativeAudioSequence, voice ail.Sample) bool {
+	queued := false
+	for slot := voice.BufferReady(); slot >= 0; slot = voice.BufferReady() {
+		data := s.fillAudioSequenceBufferLocked(seq, slot)
+		voice.LoadBuffer(uint32(slot), data)
+		queued = queued || len(data) != 0
+	}
+	return queued
+}
+
+func (seq *nativeAudioSequence) beginPlayback(entry *nativeAudioBankEntry) {
+	seq.format, seq.chunk = entry, entry.data
+	seq.reload, seq.sourceEnded, seq.refillDelay = false, false, 0
+	seq.generation++
 }
 
 func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeAudioEffectEvent, entry *nativeAudioBankEntry) bool {
@@ -239,11 +284,24 @@ func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeA
 	if seq.format != nil {
 		s.resetAudioVoiceLocked(voice, seq.priority, true)
 	}
-	if !s.submitPreparedAudioSampleLocked(voice, event.id, entry, event.volume, event.pan, seq.pitch) {
+	seq.beginPlayback(entry)
+	event.phase = audioEventPlaying
+	rate := s.configureAudioVoiceLocked(voice, entry, event.volume, event.pan, seq.pitch)
+	if !s.fillAudioSequenceSlotsLocked(seq, voice) {
 		return false
 	}
-	seq.format = entry
-	event.phase = audioEventPlaying
+	if audioEffectsDebug {
+		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", event.id, entry.name, len(entry.data), rate)
+	}
+	generation := seq.generation
+	voice.RegisterEOBCallback(func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.bank == event.bank && event.phase == audioEventPlaying && seq.generation == generation &&
+			len(event.voices) != 0 && event.voices[0] == voice {
+			s.fillAudioSequenceSlotsLocked(seq, voice)
+		}
+	})
 	return true
 }
 

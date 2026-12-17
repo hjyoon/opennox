@@ -89,6 +89,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	}
 	def := defaultNativeSoundDef()
 	def.enabled, def.playbackFlags, def.sampleIDs = true, 7, []string{"ambient"}
+	def.maxLoopCycles = 100
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
@@ -149,16 +150,14 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("position interpolation restarted the playing buffer")
 	}
-	until = time.Now().Add(550 * time.Millisecond)
-	for time.Now().Before(until) {
-		ticks += 2
-		legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
-		nativeAudioFX.serviceAudioEvents()
+	loops := pending.sequence.loops
+	until = time.Now().Add(3 * time.Second)
+	for pending.sequence.loops == loops && time.Now().Before(until) {
 		ail.Serve()
 		time.Sleep(2 * time.Millisecond)
 	}
-	if driver.PlaybackStats().SampleBuffersQueued <= initial+8 {
-		t.Fatal("ambient sample did not repeat after natural completion")
+	if pending.sequence.loops == loops || driver.PlaybackStats().SampleBuffersQueued <= initial+8 {
+		t.Fatal("the OpenAL end-of-buffer callback did not refill the ambient loop")
 	}
 	source.WorldPosition = image.Pt(5000, 5000)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)

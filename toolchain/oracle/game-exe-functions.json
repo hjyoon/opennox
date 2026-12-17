@@ -27111,6 +27111,20 @@
       "purpose": "the sole decoded direct rel32 call from periodic unit processing to unit-buff updates at 004FF620"
     },
     {
+      "name": "integrateMissileMotion_51B810",
+      "address": "0x0051B810",
+      "size": 68,
+      "sha256": "c380c57728775d20ff639b92d1e829166afc7f8826bff9f7144f1341e94999db",
+      "purpose": "Integrates horizontal force and drag, advances X with the unspilled velocity and Y with the stored velocity, and refreshes collision bounds. PE32 file offset 0x11B810."
+    },
+    {
+      "name": "updateObjectFall_51B870",
+      "address": "0x0051B870",
+      "size": 579,
+      "sha256": "7a5512a6e49b7ae3dbc887f21cf1789dc2417af28621be7ab84086e7e7734388",
+      "purpose": "Handles holes, bounces, vertical acceleration and landing, including the reloaded speed and class before the thud. PE32 file offset 0x11B870."
+    },
+    {
       "name": "refresh_last_packet_frame_for_empty_input_51BAD0",
       "address": "0x0051BAD0",
       "size": 65,

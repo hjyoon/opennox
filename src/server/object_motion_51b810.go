@@ -64,20 +64,22 @@ func IntegrateObjectMotion51B810(obj *Object) {
 	if obj == nil {
 		return
 	}
-	add := pointOnLineAddChop53_57C8A0
-	mul := pointOnLineMulChop53_57C8A0
-	spill := pointOnLineSpill57C8A0
-
 	obj.WorldPosition = obj.NextPosition
-	drag := float64(obj.LinearDrag)
-	velocityX := mul(add(float64(obj.MovementForce.X), float64(obj.HorizontalVelocity.X)), drag)
-	velocityY := mul(add(float64(obj.MovementForce.Y), float64(obj.HorizontalVelocity.Y)), drag)
-	obj.HorizontalVelocity = types.Ptf(spill(velocityX), spill(velocityY))
+	drag := objectForceMemory32_52DF80(obj.LinearDrag)
+	velocityX := integrateVelocityWithDrag51B815(obj.MovementForce.X, obj.HorizontalVelocity.X, drag)
+	obj.HorizontalVelocity.X = experienceSpill32TowardZero(velocityX)
+	velocityY := integrateVelocityWithDrag51B815(obj.MovementForce.Y, obj.HorizontalVelocity.Y, drag)
+	obj.HorizontalVelocity.Y = experienceSpill32TowardZero(velocityY)
 	// 0051B83D still has the full X velocity in the FPU. Y reloads
 	// the binary32 velocity stored on the stack by 0051B836.
-	obj.NextPosition.X = spill(add(velocityX, float64(obj.NextPosition.X)))
-	obj.NextPosition.Y = spill(add(float64(obj.HorizontalVelocity.Y), float64(obj.NextPosition.Y)))
+	obj.NextPosition.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(velocityX, objectForceMemory32_52DF80(obj.NextPosition.X)))
+	obj.NextPosition.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.HorizontalVelocity.Y), objectForceMemory32_52DF80(obj.NextPosition.Y)))
 	obj.UpdateColliderAtCurrentPosition_4E7290()
+}
+
+func integrateVelocityWithDrag51B815(force, velocity float32, drag float64) float64 {
+	accelerated := objectForceAdd53_52DF80(float64(force), objectForceMemory32_52DF80(velocity))
+	return objectForceMul53_52DF80(accelerated, drag)
 }
 
 type ObjectFallRuntime51B870 struct {
@@ -94,73 +96,34 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 	if obj == nil {
 		return
 	}
-	add := pointOnLineAddChop53_57C8A0
-	mul := pointOnLineMulChop53_57C8A0
-	div := pointOnLineDivChop53_57C8A0
-	spill := pointOnLineSpill57C8A0
-
-	flags, z := obj.ObjFlags, obj.Elevation
+	flags, elevation, speed := obj.ObjFlags, obj.Elevation, obj.VerticalSpeed
 	if flags.Has(object.FlagInHole) {
-		rt.Raise(obj, spill(add(float64(z), float64(obj.VerticalSpeed))))
-		vel := spill(add(float64(obj.VerticalSpeed), -1))
-		obj.MovementForce = types.Pointf{}
-		obj.HorizontalVelocity = types.Pointf{}
-		obj.VerticalSpeed = vel
-
-		dx := add(float64(obj.WorldPosition.X), -float64(obj.ReferencePos.X))
-		dy := add(float64(obj.WorldPosition.Y), -float64(obj.ReferencePos.Y))
-		storedY := float64(spill(dy))
-		dist := monsterMoveForceSqrtChop53_50D50C(add(mul(dy, storedY), mul(dx, dx)))
-		if dist > 0 {
-			storedDist := float64(spill(dist))
-			obj.MovementForce.X = spill(div(mul(dx, -3), storedDist))
-			obj.MovementForce.Y = spill(div(mul(storedY, -3), storedDist))
-		}
-		// Tests of x87 C0 alone include unordered values.
-		if !(obj.Elevation >= -50) {
-			rt.Raise(obj, 90)
-			obj.ObjFlags &^= object.FlagInHole
-			rt.Move(obj, types.Ptf(math.Float32frombits(obj.WarpDestXBits), math.Float32frombits(obj.WarpDestYBits)))
-		}
+		updateFallThroughHole51B88B(obj, rt)
 		return
 	}
-
-	vz := obj.VerticalSpeed
 	// Tests of x87 C3 treat an unordered value like zero on this path.
-	if !(z < 0 || z > 0 || vz < 0 || vz > 0) {
+	if !(elevation < 0 || elevation > 0 || speed < 0 || speed > 0) {
 		return
 	}
 	if flags.Has(object.FlagBouncy) {
-		rt.Raise(obj, spill(add(float64(z), float64(vz))))
-		if obj.Elevation >= 0 {
-			obj.VerticalSpeed = spill(add(float64(obj.VerticalSpeed), -.5))
-			return
-		}
-		rt.Raise(obj, 0)
-		rebound := mul(mul(-float64(obj.VerticalSpeed), float64(math.Float32frombits(obj.BounceScaleBits))), float64(float32(.1)))
-		obj.VerticalSpeed = spill(rebound)
-		if !(rebound >= 2) {
-			rt.Raise(obj, 0)
-			obj.VerticalSpeed = 0
-		}
+		updateBouncyFall51B974(obj, rt)
 		return
 	}
 	if flags.Has(object.FlagOnObject) {
 		return
 	}
-	if z > 0 {
-		if !(vz > 0) {
+	if elevation > 0 {
+		if !(speed > 0) {
 			obj.ObjFlags = flags | object.FlagFalling
 		}
-		rt.Raise(obj, spill(add(float64(z), float64(vz))))
-		obj.VerticalSpeed = spill(add(float64(obj.VerticalSpeed), -1))
+		rt.Raise(obj, nextFallElevation51B88B(obj))
+		obj.VerticalSpeed = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(obj.VerticalSpeed), 1))
 	}
 	if obj.Elevation > 0 {
 		return
 	}
-	vz = obj.VerticalSpeed
 	obj.ObjFlags &^= object.FlagFalling
-	if !(vz >= 0) && !obj.ObjClass.Has(object.ClassMissile) {
+	if !(obj.VerticalSpeed >= 0) && !obj.ObjClass.Has(object.ClassMissile) {
 		rt.Enqueue(obj)
 		if !(obj.VerticalSpeed >= -10) && obj.ObjClass.Has(object.ClassPlayer) {
 			rt.LandingSound(obj)
@@ -168,4 +131,52 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 	}
 	rt.Raise(obj, 0)
 	obj.VerticalSpeed = 0
+}
+
+func nextFallElevation51B88B(obj *Object) float32 {
+	return experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.Elevation), objectForceMemory32_52DF80(obj.VerticalSpeed)))
+}
+
+func updateFallThroughHole51B88B(obj *Object, rt ObjectFallRuntime51B870) {
+	rt.Raise(obj, nextFallElevation51B88B(obj))
+	speed := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(obj.VerticalSpeed), 1))
+	obj.MovementForce = types.Pointf{}
+	obj.HorizontalVelocity = types.Pointf{}
+	obj.VerticalSpeed = speed
+
+	dx := objectForceSub53_52DF80(float64(obj.WorldPosition.X), objectForceMemory32_52DF80(obj.ReferencePos.X))
+	dy := objectForceSub53_52DF80(float64(obj.WorldPosition.Y), objectForceMemory32_52DF80(obj.ReferencePos.Y))
+	// The Y store at 0051B8C7 leaves the unrounded value for the product.
+	storedY := float64(experienceSpill32TowardZero(dy))
+	squaredY := objectForceMul53_52DF80(dy, storedY)
+	squaredX := objectForceMul53_52DF80(dx, dx)
+	distance := monsterMoveForceSqrtChop53_50D50C(objectForceAdd53_52DF80(squaredX, squaredY))
+	if distance > 0 {
+		storedDistance := float64(experienceSpill32TowardZero(distance))
+		obj.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dx, -3), storedDistance))
+		obj.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(storedY, -3), storedDistance))
+	}
+	// Tests of x87 C0 alone include unordered values.
+	if !(obj.Elevation >= -50) {
+		rt.Raise(obj, 90)
+		obj.ObjFlags &^= object.FlagInHole
+		rt.Move(obj, types.Ptf(math.Float32frombits(obj.WarpDestXBits), math.Float32frombits(obj.WarpDestYBits)))
+	}
+}
+
+func updateBouncyFall51B974(obj *Object, rt ObjectFallRuntime51B870) {
+	rt.Raise(obj, nextFallElevation51B88B(obj))
+	if obj.Elevation >= 0 {
+		obj.VerticalSpeed = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(obj.VerticalSpeed), .5))
+		return
+	}
+	rt.Raise(obj, 0)
+	scale := objectForceMemory32_52DF80(math.Float32frombits(obj.BounceScaleBits))
+	rebound := objectForceMul53_52DF80(-float64(obj.VerticalSpeed), scale)
+	rebound = objectForceMul53_52DF80(rebound, float64(float32(.1)))
+	obj.VerticalSpeed = experienceSpill32TowardZero(rebound)
+	if !(rebound >= 2) {
+		rt.Raise(obj, 0)
+		obj.VerticalSpeed = 0
+	}
 }

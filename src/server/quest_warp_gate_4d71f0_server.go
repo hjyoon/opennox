@@ -65,9 +65,9 @@ func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint
 	return uint32(s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0()))
 }
 
-// QuestLeaveWarpGate4D7480 preserves GAME.EXE 004D7480. The destination is
-// copied before observer callbacks run, matching the original collide-data
-// load, and the gate pointer is cleared before the unit is moved.
+// QuestLeaveWarpGate4D7480 preserves GAME.EXE 004D7480. It retains the gate's
+// original collide record and reads the live coordinates for movement and
+// sparks after the intervening callbacks.
 func (s *Server) QuestLeaveWarpGate4D7480(playerUnit *Object, runtime QuestWarpGateRuntime4D71F0) {
 	if playerUnit == nil || !playerUnit.ObjClass.Has(object.ClassPlayer) {
 		return
@@ -78,14 +78,13 @@ func (s *Server) QuestLeaveWarpGate4D7480(playerUnit *Object, runtime QuestWarpG
 		return
 	}
 	gateData := (*ExitCollideData)(gate.CollideData)
-	destination := types.Pointf{X: gateData.DestinationX, Y: gateData.DestinationY}
 
 	runtime.LeaveObserver(playerUpdate.Player)
 	runtime.CameraUnlock(playerUnit)
 	playerUpdate.QuestWarpGate = nil
-	runtime.Move(playerUnit, destination)
+	runtime.Move(playerUnit, types.Ptf(gateData.DestinationX, gateData.DestinationY))
 	runtime.Audio(sound.SoundPlayerEliminated, playerUnit, 2, playerUnit.NetCode)
-	runtime.PointFX(netmsg.MSG_FX_BLUE_SPARKS, destination)
+	runtime.PointFX(netmsg.MSG_FX_BLUE_SPARKS, types.Ptf(gateData.DestinationX, gateData.DestinationY))
 }
 
 // QuestSetWarpEnabled4D7520 preserves GAME.EXE 004D7520. The expensive
@@ -129,7 +128,8 @@ func (s *Server) QuestSetWarpEnabled4D7520(enabled int32, runtime QuestWarpGateR
 // original solo or multiplayer restriction message.
 func (s *Server) QuestCheckWarpGate4D7600(runtime QuestWarpGateRuntime4D71F0) {
 	expected := s.questPlayerCount4E3CE0()
-	if expected == 0 || s.Frame()-runtime.WarpFrame() < questWarpDelayFrames4D7600 {
+	entryFrame := runtime.WarpFrame()
+	if s.Frame()-entryFrame < questWarpDelayFrames4D7600 || expected == 0 {
 		return
 	}
 

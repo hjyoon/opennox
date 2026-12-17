@@ -36825,6 +36825,20 @@
       "size": 10,
       "sha256": "62ec35066fba075f96b34de914149a33058c574feb00dcc09ad3c8a06b078bf4",
       "purpose": "Stores the supplied warp entry frame at 00750420 and returns the full word."
+    },
+    {
+      "name": "leaveQuestWarpGate_4D7480",
+      "address": "0x004D7480",
+      "size": 112,
+      "sha256": "d44e1e136249c86df9607f8a8794eb81375f4c7cefb611339fa00b00840ea1a1",
+      "purpose": "Retains the exit collide record before observer callbacks and passes its live destination to movement and sparks separately."
+    },
+    {
+      "name": "checkQuestWarpGate_4D7600",
+      "address": "0x004D7600",
+      "size": 209,
+      "sha256": "f5fb3536fc4bbc01eb2766cb01b37cf11f0f8a4eab1a78f76cb342a2d75f2132",
+      "purpose": "Reads the stored entry frame before the game frame, checks the party's gate state and returns eligible players when the warp is denied."
     }
   ],
   "data": [

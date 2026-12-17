@@ -650,3 +650,8 @@
 - 원본 `GAME.EXE`에서 워프 복귀·프레임·활성 상태·은열쇠 공유 17건과 관전 복구 5건을 실행했다. 관전·이동·팀 배정 등의 호출 경계에서 인자와 상태를 비교했다. G181–G183의 변경을 Go 회귀와 대조했고, 은열쇠 공유의 C ABI 진입점에서 DWORD 전체가 왕복하는 것을 확인했다. [워프 회귀](../src/server/quest_warp_live_order_test.go) · [관전 복구 회귀](../src/legacy/quest_observer_live_test.go) · [공유 상태 ABI](../src/legacy/quest_state_packets_test.go)
 - 기능 리비전 `c95a8dc5d`에서 Go 1.27.5 `CGO_ENABLED=0` 단축 테스트 44개 패키지와 macOS·Linux·Windows의 7개 클라이언트 빌드를 검증했다. `GAME.EXE`의 코드 5,268개 범위와 데이터 1,232개 범위가 매니페스트에 일치했다. 생성기 테이블은 53개 원본 항목의 이름과 타입 ID, 종료 레코드 및 조회 순서를 호환 테스트에서 확인했다. [생성기 테이블 검증](../src/legacy/quest_generator_types_init_51a550_test.go)
 - macOS arm64에서 로컬 호스트의 Quest 6단계를 실행했다. 이전 기능 리비전 `c12d21934`과 맵 선택 6건, 출구 전환 5건, 생성기 검사 6건이 일치했다. 5단계 점수 화면과 5·6단계 플레이 화면은 같은 프레임에서 픽셀 해시가 일치했다. [Quest 6단계](../scripts/e2e/host-quest-six-stages.yaml)
+
+### 2026-12-17 Quest 종료 결과 창 검증
+
+- 기능 리비전 `50769bcce`에서 Go 1.27.5 `CGO_ENABLED=0` 단축 테스트 44개 패키지와 macOS·Linux·Windows의 7개 클라이언트 빌드를 검증했다. 원본의 코드 5,269개 범위와 데이터 1,232개 범위가 매니페스트와 일치했다. C ABI와 Go의 패킷 처리, 소리 재생과 항목 출력 중 창이 교체되는 조건, 최대 DWORD 프레임의 저장값과 반환값을 확인했다. [결과 창 회귀](../src/legacy/quest_game_over_packet_test.go)
+- macOS arm64의 로컬 호스트에서 세 차례 사망과 부활을 실행했다. 호스트 결과 창의 타이머와 Continue 입력을 확인했고, `c95a8dc5d`와 각 프레임 및 화면 9개의 픽셀 해시가 일치했다. 별도로 Quest 6단계에서 맵 선택 6건과 출구 전환 5건을 거쳤고, 화면 3개의 픽셀 해시가 `c12d21934`와 일치했다. [사망과 부활](../scripts/e2e/host-quest-player-death.yaml) · [Quest 6단계](../scripts/e2e/host-quest-six-stages.yaml)

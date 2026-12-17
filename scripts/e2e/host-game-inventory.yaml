@@ -12,7 +12,7 @@ screen-references:
       "host game inventory open": f13a2f33bdbcfc866c9d456213fef15a488602033972ad4f1ea5f1f16c140f91
       "host game inventory dragging": 4af10d80046443f423ca65e90e1e688e245f370bc446c9035f6dd55b90a570ff
       "host game inventory dropped": dfac652560485edf4cdcf070666c90b5004ec950d4b750cffb63e7a6a8ed501b
-  # OpenNox software-renderer reference captured in this environment.
+  # Match the map, text and font used for the 1024x768 software-renderer capture.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -22,9 +22,33 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game inventory open": c5c9680ba80e6fd6fdec1809a6bb0d4fba71c412bfad47ec135585d7fa3d0726
-      "host game inventory dragging": 28c83712fa25c7f61e75a46fe16ba0173da6747535ed6745437bc370a39f56ed
-      "host game inventory dropped": da8d14bd9ee6a00e02f0ce51bffe961daf785b44197adec315e2831bc7f9c93e
+      "host game inventory open": df1991e0dc557e6808f9bc7423d7290bd9784a4c346e676514b39aeac8ac1060
+      "host game inventory dragging": f02e224d173375bc9abb58d37650214995cf3125b4722eed2b6bf7ccf7f8dff7
+      "host game inventory dropped": a996a9064accd6617320d6e15a55db314c3d15ade235cb70b3ae96963817aaee
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: bludeath
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: true
+    frames:
+      "host game inventory open": 620c8fc44763b763ec8f7f6e239e6272c7d3af91ddc75644bd8944f15a154a44
+      "host game inventory dragging": f430f4148d57d24377a32befcfc11b866137170cdbf123e0b758bb9b7ced70a3
+      "host game inventory dropped": 8de194cdcc5dcd172b8cc39f8cd67956123c16eaa4313ca8747a16f67fdb6e41
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: bludeath
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "host game inventory open": fc9faf3df6cdf41db75c31d124543a1fada23db2f925f0c12db63c255f2c3c91
+      "host game inventory dragging": 00e1113ed8f908563a71de6265fd17fafa42f868e6cc75d353405190e7b5d108
+      "host game inventory dropped": 834f8d18f9ef937605e5e3b8da8119f7e2008a2e869d7cb553111ca7cbfb07e5
 
 steps:
   - action: slow

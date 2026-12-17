@@ -35,22 +35,22 @@ func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 	case 2:
 		filter := wolServerFilterRecord(0)
 		ping := uint32(record.PingMilliseconds)
-		if filter.checkLatency != 0 && ping > filter.maxLatency && ping != 9999 {
+		if filter.CheckLatency != 0 && ping > filter.MaxLatency && ping != 9999 {
 			return false
 		}
 		status := server.ServerFlags(record.AccessFlags)
-		if filter.excludeClosed != 0 && status.Has(server.ServerClosed) ||
-			filter.excludePrivate != 0 && status.Has(server.ServerPrivate) {
+		if filter.ExcludeClosed != 0 && status.Has(server.ServerClosed) ||
+			filter.ExcludePrivate != 0 && status.Has(server.ServerPrivate) {
 			return false
 		}
 		resolution := server.ServerFlags2(record.ResolutionAndFlags)
-		if resolution.Has(server.ServerLimitMaxRes) && filter.resolutionFilterSelection > uint32(resolution.DisplayMode()) {
+		if resolution.Has(server.ServerLimitMaxRes) && filter.ResolutionFilterSelection > uint32(resolution.DisplayMode()) {
 			return false
 		}
-		if filter.matchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {
+		if filter.MatchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {
 			return false
 		}
-		return filter.matchVersion == 0 || record.ProtocolVersion == legacyProtocolVersion
+		return filter.MatchVersion == 0 || record.ProtocolVersion == legacyProtocolVersion
 	default:
 		return true
 	}

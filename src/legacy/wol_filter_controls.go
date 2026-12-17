@@ -47,23 +47,23 @@ func HideWOLFilter() int32 {
 	if *wolServerFilterMode(0) == 2 {
 		filter := wolServerFilterRecord(0)
 		child := func(id int32) *gui.Window { return legacyWindowChildByID(win, id) }
-		filter.checkLatency = wolFilterSelected(child(10028))
+		filter.CheckLatency = wolFilterSelected(child(10028))
 		pingText := child(10031).DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
 		var text *uint16
 		if pingText != nil {
 			text = (*uint16)(alloc.PointerFromNativeWord(pingText.EventRespC()))
 		}
 		latency, _, _ := scanLegacyLongWidth(text, 10, legacyLongPrefixes{}, nativeLongBits)
-		filter.maxLatency = uint32(latency)
-		filter.excludeClosed = wolFilterSelected(child(10029))
-		filter.excludePrivate = wolFilterSelected(child(10030))
-		filter.resolutionFilterSelection = 0
+		filter.MaxLatency = uint32(latency)
+		filter.ExcludeClosed = wolFilterSelected(child(10029))
+		filter.ExcludePrivate = wolFilterSelected(child(10030))
+		filter.ResolutionFilterSelection = 0
 		if wolFilterSelected(child(wolFilterLimitResolutionID)) != 0 {
 			displayMode := 2 - wolFilterSelected(child(wolFilterBelow800x600ID))
-			filter.resolutionFilterSelection = uint32(server.ServerLimitMaxRes) | displayMode
+			filter.ResolutionFilterSelection = uint32(server.ServerLimitMaxRes) | displayMode
 		}
-		filter.matchRules = wolFilterSelected(child(10014))
-		filter.matchVersion = wolFilterSelected(child(10018))
+		filter.MatchRules = wolFilterSelected(child(10014))
+		filter.MatchVersion = wolFilterSelected(child(10018))
 	}
 	win.Hide()
 	return 0
@@ -91,26 +91,26 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 	} else {
 		options.SetMessageProc(wolFilterEvent)
 	}
-	if filter.checkLatency != 0 {
+	if filter.CheckLatency != 0 {
 		child(10028).DrawData().StateFlags |= 4
 	}
-	text, free := alloc.CString16(strconv.FormatInt(int64(int32(filter.maxLatency)), 10))
+	text, free := alloc.CString16(strconv.FormatInt(int64(int32(filter.MaxLatency)), 10))
 	child(10031).DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(text), ^uintptr(0)))
 	free()
 	for _, field := range []struct {
 		value uint32
 		id    int32
 	}{
-		{filter.excludeClosed, 10029},
-		{filter.excludePrivate, 10030},
-		{filter.resolutionFilterSelection, wolFilterLimitResolutionID},
+		{filter.ExcludeClosed, 10029},
+		{filter.ExcludePrivate, 10030},
+		{filter.ResolutionFilterSelection, wolFilterLimitResolutionID},
 	} {
 		if field.value != 0 {
 			child(field.id).DrawData().StateFlags |= 4
 		}
 	}
 	radio := int32(wolFilterBelow800x600ID)
-	if filter.resolutionFilterSelection&2 != 0 {
+	if filter.ResolutionFilterSelection&2 != 0 {
 		radio = wolFilterBelow1024x768ID
 	}
 	selected := child(radio)
@@ -119,8 +119,8 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 		value uint32
 		id    int32
 	}{
-		{filter.matchRules, 10014},
-		{filter.matchVersion, 10018},
+		{filter.MatchRules, 10014},
+		{filter.MatchVersion, 10018},
 	} {
 		if field.value != 0 {
 			selected = child(field.id)

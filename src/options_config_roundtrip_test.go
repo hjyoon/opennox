@@ -68,6 +68,10 @@ func TestOptionsConfigLegacyRendering(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-rendering", 0)
 }
 
+func TestOptionsConfigLegacyLobby(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-lobby", 0)
+}
+
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
 	if os.Getenv("NOX_TEST_OPTIONS_STOCK_DEFAULT") == "" {
 		t.Skip("opt-in read-only stock default.cfg; no original assets are bundled")
@@ -148,6 +152,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-rendering" {
 		testLegacyConfigRendering(t, c)
+		return
+	}
+	if phase == "legacy-lobby" {
+		testLegacyConfigLobby(t)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -575,7 +583,7 @@ RestrictedPing = 258 1027
 	if err := parseLegacyConfig(strings.NewReader(missingVolume), false); err == nil || legacyGamma != 42 {
 		t.Fatalf("parse did not stop at the missing audio value: error=%v gamma=%d", err, legacyGamma)
 	}
-	const malformed = "Gamma = 41\nRestrictedPing = broken\nGamma = 45\n"
+	const malformed = "Gamma = 41\nLANFilters = 1,0\nGamma = 45\n"
 	if err := parseLegacyConfig(strings.NewReader(malformed), false); err == nil || legacyGamma != 41 {
 		t.Fatalf("parse did not stop at the invalid server entry: error=%v gamma=%d", err, legacyGamma)
 	}
@@ -707,6 +715,93 @@ func testLegacyConfigRendering(t *testing.T, c *Client) {
 	// GAME.EXE 0043345F saves the active renderer during a map override.
 	texturedFloorPreference_5ACD50 = false
 	checkSaved("TexturedFloors", "1")
+}
+
+func testLegacyConfigLobby(t *testing.T) {
+	t.Helper()
+	parse := func(settings string) error {
+		return parseLegacyConfig(strings.NewReader(settings), false)
+	}
+	read := func(settings string) {
+		t.Helper()
+		if err := parse(settings); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkSaved := func(key, want string) {
+		t.Helper()
+		var settings cfg.Section
+		writeConfigLegacyMain(&settings)
+		if got, ok := settings.Get(key); !ok || got != want {
+			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
+		}
+	}
+
+	const filtered = "2,1,1,0,128,240,1,0,1,0,1,1"
+	for _, key := range []string{"LANFilters", "INETFilters"} {
+		read(key + " = 2,,4294967297on,10,2,128bits,240ms,1yes,2,10,+1,1,1prefix,0\n")
+		checkSaved(key, filtered)
+		read(key + " =\n")
+		checkSaved(key, filtered)
+		if err := parse(key + " = 0,0,0,0,0,250,0,0,0,0\n"); err == nil {
+			t.Errorf("incomplete %s record was accepted", key)
+		}
+		checkSaved(key, filtered)
+		read(key + " = -1,-2,1,1,-3,-4,1,1,1,1,1,1\n")
+		checkSaved(key, "-1,-2,1,1,-3,-4,1,1,1,1,1,1")
+		read(key + " = 2,1,0,2,0,200,0,0,0,0,0\n")
+		checkSaved(key, "2,1,0,0,0,200,0,0,0,0,0,0")
+	}
+	entry := legacy.Nox_gui_server_ent_t{AccessFlags: byte(server.ServerPrivate), PingMilliseconds: 200}
+	if !legacy.WOLServerPassesFilter(&entry, true) {
+		t.Error("a private server at the configured ping limit should pass")
+	}
+	entry.PingMilliseconds++
+	if legacy.WOLServerPassesFilter(&entry, true) {
+		t.Error("a server above the configured ping limit should be filtered")
+	}
+	read("LANFilters = 2,1,0,0,0,250,0,0,0,0,0\n")
+	checkSaved("INETFilters", "2,1,0,0,0,200,0,0,0,0,0,0")
+
+	read("LatencyCompensation = -1flag\t 4294967298ms 99\nRestrictedPing = 65537ms  -2ms 99\n")
+	checkSaved("LatencyCompensation", "-1 2")
+	checkSaved("RestrictedPing", "1 65534")
+	read("LatencyCompensation =\nRestrictedPing =\n")
+	checkSaved("LatencyCompensation", "-1 2")
+	checkSaved("RestrictedPing", "1 65534")
+	read("LatencyCompensation = -3flag\nRestrictedPing = 7ms\n")
+	checkSaved("LatencyCompensation", "-3 2")
+	checkSaved("RestrictedPing", "7 65534")
+
+	read("ConnectionType = 4294967297suffix\nInternetUpdateRate = 3frames\n")
+	checkSaved("ConnectionType", "1")
+	checkSaved("InternetUpdateRate", "3")
+	read("ConnectionType = 2\nInternetUpdateRate = 4\n")
+	read("ConnectionType =\nInternetUpdateRate =\nConnectionType = 5\n")
+	checkSaved("ConnectionType", "2")
+	checkSaved("InternetUpdateRate", "4")
+	read("InternetUpdateRate = -1\n")
+	checkSaved("InternetUpdateRate", "1")
+
+	for _, tc := range []struct {
+		value string
+		saved string
+		count int
+	}{
+		{"10", "10", 0},
+		{"250", "250", 24},
+		{"255", "255", 25},
+		{"2147483647suffix", "2147483647", 214748359},
+		{"2147483648", "-2147483648", -214748360},
+		{"", "-2147483648", -214748360},
+		{"4294967295", "-1", 0},
+	} {
+		read("MaxPacketLossPct = " + tc.value + "\n")
+		checkSaved("MaxPacketLossPct", tc.saved)
+		if got := noxServer.NetStr.MaxPacketLoss; got != tc.count {
+			t.Errorf("MaxPacketLossPct %q gave internal threshold %d, want %d", tc.value, got, tc.count)
+		}
+	}
 }
 
 func mustOptionsWorkdir(t *testing.T) string {

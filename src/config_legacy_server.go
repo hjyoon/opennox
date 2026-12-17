@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unsafe"
 
 	"github.com/opennox/libs/cfg"
 	"github.com/opennox/libs/common"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -42,12 +42,15 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		legacy.Set_nox_server_sanctuaryHelp_54276(bool2int(v != 0))
 	case "MaxPacketLossPct":
-		lossPercent, err := strconv.ParseUint(kv.Value, 10, 32)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		if kv.Value == "" {
+			return nil
 		}
-		*memmap.PtrUint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80) = uint32(lossPercent)
-		noxServer.NetStr.MaxPacketLoss = int(float64(lossPercent) * 0.0099999998 * 10.0)
+		lossPercent, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+		*memmap.PtrInt32(0x587000, legacyConfigMaxPacketLossOffset_59AD80) = lossPercent
+		// GAME.EXE 004325D0 loads a signed DWORD and multiplies by the
+		// binary32 constants 0.01 and 10 before truncating toward zero.
+		fraction := legacycrt.Mul53TowardZero(float64(lossPercent), float64(float32(0.01)))
+		noxServer.NetStr.MaxPacketLoss = int(legacycrt.Mul53TowardZero(fraction, 10))
 	case "SendMessageOfTheDay":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -55,31 +58,24 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		legacy.Set_nox_server_sendMotd_108752(bool2int(v != 0))
 	case "InternetUpdateRate":
-		updateRate, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		if kv.Value == "" {
+			return nil
 		}
-		legacy.SetServerUpdateRate_40A6D0(updateRate)
+		updateRate, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+		legacy.SetServerUpdateRate_40A6D0(int(updateRate))
+		// Persist the fourth setting offered by OpenNox's connection dialog.
 		if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
 			legacy.SetServerUpdateRate_40A6D0(1)
 		}
 	case "ConnectionType":
-		connectionType, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		if kv.Value == "" {
+			return nil
 		}
-		found := false
-		for _, knownType := range configConnTypes {
-			if knownType.Val == connectionType {
-				found = true
-				break
-			}
-		}
-		if found {
-			if connectionType < 0 || connectionType > 4 {
-				connectionType = 4
-			}
-			legacy.SetServerConnectionType_5D53A0(connectionType)
+		connectionType, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+		// GAME.EXE's 0059AD60 table accepts 0, 1, 3 and 4. OpenNox
+		// also persists the separate Cable choice in its connection dialog.
+		if connectionType >= 0 && connectionType <= 4 {
+			legacy.SetServerConnectionType_5D53A0(int(connectionType))
 		}
 	case "MapCycle":
 		v, err := strconv.Atoi(kv.Value)
@@ -87,14 +83,9 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
 		legacy.SetMapCycleEnabled_4D0D90(bool2int(v != 0))
-	case "LANFilters":
-		err := parseLegacyConfigServerFilter_432E50(kv.Value, 0)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-	case "INETFilters":
-		err := parseLegacyConfigServerFilter_432E50(kv.Value, 1)
-		if err != nil {
+	case "LANFilters", "INETFilters":
+		filterSetIndex := int32(bool2int(kv.Key == "INETFilters"))
+		if err := parseLegacyConfigServerFilter_432E50(kv.Value, filterSetIndex); err != nil {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
 	case "LessonLimit":
@@ -119,22 +110,28 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		settings := getServerSettings()
 		binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], uint32(bool2int(v > 0)))
-	case "LatencyCompensation":
-		latencyFields := strings.SplitN(kv.Value, " ", 2)
-		if len(latencyFields) != 2 {
-			return fmt.Errorf("invalid lattency compensation value: %q", kv.Value)
+	case "LatencyCompensation", "RestrictedPing":
+		first, rest := nextLegacyConfigToken(kv.Value)
+		if first == "" {
+			return nil
 		}
-		compensationMode, err := strconv.Atoi(latencyFields[0])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		compensationDelay, err := strconv.Atoi(latencyFields[1])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
+		second, _ := nextLegacyConfigToken(rest)
+		value1, _, _ := legacycrt.ScanDecimalInt32(first)
+		value2, _, _ := legacycrt.ScanDecimalInt32(second)
 		settings := getServerSettings()
-		binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], uint32(compensationMode))
-		binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], uint32(compensationDelay))
+		// Each original handler applies its first value before looking for a
+		// second. An omitted second value leaves that field untouched.
+		if kv.Key == "LatencyCompensation" {
+			binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], uint32(value1))
+			if second != "" {
+				binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], uint32(value2))
+			}
+		} else {
+			binary.LittleEndian.PutUint16(settings.RestrictedPingMin[:], uint16(value1))
+			if second != "" {
+				binary.LittleEndian.PutUint16(settings.RestrictedPingMax[:], uint16(value2))
+			}
+		}
 	case "Closed":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -191,22 +188,6 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		settings := getServerSettings()
 		settings.AccessFlags |= server.ServerFlags(v) & server.ServerRestrictClasses
-	case "RestrictedPing":
-		pingFields := strings.SplitN(kv.Value, " ", 2)
-		if len(pingFields) != 2 {
-			return fmt.Errorf("invalid ping limit value: %q", kv.Value)
-		}
-		minPing, err := strconv.Atoi(pingFields[0])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		maxPing, err := strconv.Atoi(pingFields[1])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		binary.LittleEndian.PutUint16(settings.RestrictedPingMin[:], uint16(minPing))
-		binary.LittleEndian.PutUint16(settings.RestrictedPingMax[:], uint16(maxPing))
 	case "LimitMaxRes":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -325,32 +306,46 @@ var configLimitModeOrder_59AD48 = []uint32{
 	0x10,
 }
 
-var configConnTypes = []struct {
-	Name string
-	Val  int
-}{
-	{Name: "Modem", Val: 0x4},
-	{Name: "ISDN", Val: 0x3},
-	{Name: "Cable", Val: 0x2},
-	{Name: "Cable/T1", Val: 0x1},
-	{Name: "Undefined", Val: 0x0},
+func nextLegacyConfigToken(text string) (token, rest string) {
+	const delimiters = " \r\t\n"
+	text = strings.TrimLeft(text, delimiters)
+	if end := strings.IndexAny(text, delimiters); end >= 0 {
+		return text[:end], text[end:]
+	}
+	return text, ""
 }
 
-func parseLegacyConfigServerFilter_432E50(value string, filterSetIndex int) error {
-	fields := strings.SplitN(value, ",", 12)
-	if len(fields) > 12 {
-		return fmt.Errorf("invalid filter values: %q", value)
+func parseLegacyConfigServerFilter_432E50(value string, filterSetIndex int32) error {
+	token, _ := nextLegacyConfigToken(value)
+	if token == "" {
+		return nil
 	}
-	filterWords, freeFilterWords := alloc.Make([]int32{}, 12)
-	defer freeFilterWords()
-	for index, field := range fields {
-		word, err := strconv.Atoi(field)
-		if err != nil {
-			return err
-		}
-		filterWords[index] = int32(word)
+	// The original comma tokenizer skips empty fields. The version flag is
+	// absent from the stock default.cfg; all preceding fields are required.
+	fields := strings.FieldsFunc(token, func(r rune) bool { return r == ',' })
+	if len(fields) < 11 {
+		return fmt.Errorf("incomplete filter record: %q", token)
 	}
-	legacy.StoreServerBrowserFilter_489FF0(filterSetIndex, int(filterWords[0]), unsafe.Pointer(&filterWords[1]))
+	word := func(index int) uint32 {
+		value, _, _ := legacycrt.ScanDecimalInt32(fields[index])
+		return uint32(value)
+	}
+	flag := func(index int) uint32 {
+		return uint32(bool2int(fields[index][0] == '1'))
+	}
+	filter := legacy.WOLServerFilter{
+		CheckLatency:              word(1),
+		ExcludeClosed:             flag(2),
+		ExcludePrivate:            flag(3),
+		ResolutionFilterSelection: word(4),
+		MaxLatency:                word(5),
+		MatchRules:                flag(6),
+		Reserved:                  [4]uint32{flag(7), flag(8), flag(9), flag(10)},
+	}
+	if len(fields) > 11 {
+		filter.MatchVersion = flag(11)
+	}
+	legacy.StoreServerBrowserFilter_489FF0(filterSetIndex, int32(word(0)), filter)
 	return nil
 }
 
@@ -359,7 +354,7 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("ServerPassword", alloc.GoString16S(settings.JoinPassword[:]))
 	sect.Set("Profiled", strconv.Itoa(bool2int(videoHardwareProfiled_699174)))
 	sect.Set("SanctuaryHelp", strconv.Itoa(int(legacy.Get_nox_server_sanctuaryHelp_54276())))
-	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80))))
+	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Int32(0x587000, legacyConfigMaxPacketLossOffset_59AD80))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))
 	sect.Set("MapCycle", strconv.Itoa(legacy.MapCycleEnabled_4D0D70()))
 	sect.Set("ConnectionType", strconv.Itoa(int(legacy.ServerConnectionType_5D53A0())))
@@ -368,7 +363,10 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("TimeLimit", formatLegacyConfigTimeLimits_433820())
 	sect.Set("PlayerSkeletons", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]))))
 	sect.Set("BroadcastGestures", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.BroadcastGestures[:]))))
-	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d", binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]), binary.LittleEndian.Uint32(settings.LatencyCompensationDelay[:])))
+	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d",
+		int32(binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:])),
+		int32(binary.LittleEndian.Uint32(settings.LatencyCompensationDelay[:])),
+	))
 	sect.Set("Closed", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerClosed))))
 	sect.Set("Private", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerPrivate))))
 	sect.Set("AudioThreshold", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.AudioThreshold[:]))))
@@ -382,14 +380,15 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(legacy.QuestResetVoteMinimum_5BF264())))
 	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(legacy.QuestKickVoteMinimum_5BF268())))
 
-	lanFilterMode, lanFilterValues := legacy.ServerBrowserFilter_48A020(0)
-	sect.Set("LANFilters", fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-		lanFilterMode, lanFilterValues[0], lanFilterValues[1], lanFilterValues[2], lanFilterValues[3], lanFilterValues[4], lanFilterValues[5], lanFilterValues[6], lanFilterValues[7], lanFilterValues[8], lanFilterValues[9], lanFilterValues[10],
-	))
-	internetFilterMode, internetFilterValues := legacy.ServerBrowserFilter_48A020(1)
-	sect.Set("INETFilters", fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-		internetFilterMode, internetFilterValues[0], internetFilterValues[1], internetFilterValues[2], internetFilterValues[3], internetFilterValues[4], internetFilterValues[5], internetFilterValues[6], internetFilterValues[7], internetFilterValues[8], internetFilterValues[9], internetFilterValues[10],
-	))
+	for filterSetIndex, key := range [...]string{"LANFilters", "INETFilters"} {
+		mode, filter := legacy.ServerBrowserFilter_48A020(int32(filterSetIndex))
+		sect.Set(key, fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
+			mode, int32(filter.CheckLatency), int32(filter.ExcludeClosed), int32(filter.ExcludePrivate),
+			int32(filter.ResolutionFilterSelection), int32(filter.MaxLatency), int32(filter.MatchRules),
+			int32(filter.Reserved[0]), int32(filter.Reserved[1]), int32(filter.Reserved[2]), int32(filter.Reserved[3]),
+			int32(filter.MatchVersion),
+		))
+	}
 	for _, ci := range configMapCycleKeys {
 		sect.Set(ci.Name, strconv.Itoa(legacy.MapCycleIndex_4D0DE0(ci.Flags)))
 	}

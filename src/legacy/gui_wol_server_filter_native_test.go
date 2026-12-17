@@ -11,7 +11,7 @@ func TestWOLServerFilterUnsignedPingAndResolution(t *testing.T) {
 	savedMode, saved := *mode, *filter
 	t.Cleanup(func() { *mode, *filter = savedMode, saved })
 	*mode = 2
-	*filter = wolServerFilter{checkLatency: 1, maxLatency: 100, excludePrivate: 1, resolutionFilterSelection: 20}
+	*filter = WOLServerFilter{CheckLatency: 1, MaxLatency: 100, ExcludePrivate: 1, ResolutionFilterSelection: 20}
 	for _, tc := range []struct {
 		name       string
 		ping       int32
@@ -57,7 +57,7 @@ func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
 		t.Fatal("default filter accepted a different protocol")
 	}
 	*mode = 2
-	*filter = wolServerFilter{matchRules: 1}
+	*filter = WOLServerFilter{MatchRules: 1}
 	if WOLServerPassesFilter(&entry, false) {
 		t.Fatal("a server with unavailable UDP rules cannot qualify as unmodified")
 	}

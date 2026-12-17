@@ -128,24 +128,22 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	}
 	al := openal.Source(*voice.GetSource())
 	initial := driver.PlaybackStats().SampleBuffersQueued
-	initialGain := al.Getf(openal.AlGain)
+	initialLeft, initialRight := voice.OutputGains()
 	source.WorldPosition = image.Pt(480, 200)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	nativeAudioFX.serviceAudioEvents()
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("moving an emitter restarted its buffer")
 	}
-	if x, _, _ := al.Get3f(openal.AlPosition); al.Getf(openal.AlGain) != initialGain || x != 0 {
-		t.Fatalf("moving an emitter jumped from gain %g and center pan to gain %g and x=%g", initialGain, al.Getf(openal.AlGain), x)
+	if left, right := voice.OutputGains(); left != initialLeft || right != initialRight {
+		t.Fatalf("moving an emitter jumped from speaker gains %g/%g to %g/%g", initialLeft, initialRight, left, right)
 	}
 	ticks += 34
 	nativeAudioFX.serviceAudioEvents()
 	// GAME.EXE's level and pan timers reach 15579 and 8749 after 34ms.
-	if got, want := al.Getf(openal.AlGain), float32(120)/127; got != want {
-		t.Fatalf("moving emitter gain after 34ms = %g, want %g", got, want)
-	}
-	if x, _, _ := al.Get3f(openal.AlPosition); x != float32(67-63)/64 {
-		t.Fatalf("moving emitter pan after 34ms: x=%g, want sample pan 67", x)
+	// Miles maps those timers to volume 120 and pan 67.
+	if left, right := voice.OutputGains(); left != float32(1800)/2048 || right != float32(1920)/2048 {
+		t.Fatalf("moving emitter gains after 34ms = %g/%g, want %g/%g", left, right, float32(1800)/2048, float32(1920)/2048)
 	}
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("position interpolation restarted the playing buffer")

@@ -124,8 +124,8 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		source := openal.Source(*voice.GetSource())
 		checkVolume := func(want int) {
 			t.Helper()
-			if got := source.Getf(openal.AlGain); got != float32(want)/127 {
-				t.Fatalf("tick %d: source gain=%g, want %d/127", now, got, want)
+			if got, expected := source.Getf(openal.AlGain), expectedCenteredMilesGain(want); got != expected {
+				t.Fatalf("tick %d: source gain=%g, want %g", now, got, expected)
 			}
 		}
 		checkVolume(126)

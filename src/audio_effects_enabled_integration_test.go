@@ -118,6 +118,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	}
 	checkGain := func(t *testing.T, volume, requested int) {
 		t.Helper()
+		nativeAudioFX.serviceAudioEvents()
 		if requested > 100 {
 			requested = 100
 		}
@@ -125,8 +126,8 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		mixed := event * uint64(volume) / VolumeMax
 		want := int(127 * mixed >> 14)
 		got := source.Getf(openal.AlGain)
-		if math.Abs(float64(got)-float64(float32(want)/127)) > 1e-6 {
-			t.Fatalf("submitted native gain=%g (%g/127), want %d/127", got, got*127, want)
+		if expected := expectedCenteredMilesGain(want); got != expected {
+			t.Fatalf("submitted native gain=%g, want %g", got, expected)
 		}
 		if err := openal.Err(); err != nil {
 			t.Fatalf("OpenAL error: %v", err)
@@ -155,8 +156,9 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		setConfiguredVolume_486670(0, VolumeFX)
 		setRaw(8126)
 		voice.SetVolume(17)
+		before := source.Getf(openal.AlGain)
 		toggle(t)
-		if source.Getf(openal.AlGain) != float32(17)/127 {
+		if source.Getf(openal.AlGain) != before {
 			t.Error("disabling FX submitted a new sample")
 		}
 		toggle(t)

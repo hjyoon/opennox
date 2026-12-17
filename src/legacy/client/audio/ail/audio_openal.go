@@ -107,16 +107,18 @@ func (h Timer) get() *audioTimer {
 }
 
 type audioDriver struct {
-	h            Driver
-	dev          *openal.Device
-	ctx          *openal.Context
-	mu           sync.Mutex
-	outputPaused bool
-	sampleHead   *audioSample
-	streamHead   *audioStream
-	t            *time.Ticker
-	stats        PlaybackStats
-	decodePCM    []int16 // reused by sample and stream decoding under mu
+	h              Driver
+	dev            *openal.Device
+	ctx            *openal.Context
+	mu             sync.Mutex
+	outputPaused   bool
+	sampleHead     *audioSample
+	streamHead     *audioStream
+	t              *time.Ticker
+	stats          PlaybackStats
+	decodePCM      []int16 // reused by sample and stream decoding under mu
+	channelPCM     []int16 // left and right stereo buffers, reused under mu
+	directChannels int32
 }
 
 type audioSampleBuf struct {
@@ -124,17 +126,23 @@ type audioSampleBuf struct {
 	pos int
 }
 
+type audioSampleOutput struct {
+	source openal.Source
+	hwbuf  openal.Buffers
+	// Keep allocated IDs separate from the mutable recycling free list.
+	ownedBuffers openal.Buffers
+}
+
 type audioSample struct {
 	h       Sample
 	d       *audioDriver
 	playing uint32 // atomic
 
-	next   *audioSample
-	source openal.Source
-	hwbuf  openal.Buffers
-	// Keep allocated IDs separate from the mutable recycling free list.
-	ownedBuffers openal.Buffers
-	hwready      int
+	next *audioSample
+	audioSampleOutput
+	right       audioSampleOutput
+	hwready     int
+	volume, pan int
 
 	bmu     sync.Mutex
 	buffers [2]audioSampleBuf
@@ -234,24 +242,72 @@ func audioCheckError() bool {
 func (s *audioSample) processedBuffers() int {
 	// Movie playback uses GetSource to queue its own buffers. Only report the
 	// effect buffers that this sample queued and still owns.
-	return max(0, min(int(s.source.BuffersProcessed()), len(s.hwbuf)-s.hwready))
+	processed := min(int(s.source.BuffersProcessed()), len(s.hwbuf)-s.hwready)
+	if s.right.source != 0 {
+		processed = min(processed, int(s.right.source.BuffersProcessed()))
+	}
+	return max(0, processed)
 }
 
 func (s *audioSample) unqueueBuffers(countPlayback bool) {
-	processed := int(s.source.Geti(openal.AlBuffersProcessed))
-	if !audioCheckError() {
+	processed := s.processedBuffers()
+	if processed == 0 || !audioCheckError() {
 		return
 	}
-	if processed != 0 {
-		s.source.UnqueueBuffers(s.hwbuf[s.hwready : s.hwready+processed])
-		if !audioCheckError() {
-			return
-		}
-		if countPlayback {
-			s.d.stats.SampleBuffersProcessed += uint64(processed)
-		}
+	end := s.hwready + processed
+	s.source.UnqueueBuffers(s.hwbuf[s.hwready:end])
+	if s.right.source != 0 {
+		s.right.source.UnqueueBuffers(s.right.hwbuf[s.hwready:end])
 	}
-	s.hwready += processed
+	if !audioCheckError() {
+		s.clearOutputQueue()
+		return
+	}
+	if countPlayback {
+		s.d.stats.SampleBuffersProcessed += uint64(processed)
+	}
+	s.hwready = end
+}
+
+func (s *audioSample) clearOutputQueue() {
+	if s.right.source != 0 {
+		openal.Sources{s.source, s.right.source}.Stop()
+		s.right.clearQueue()
+	} else {
+		s.source.Stop()
+	}
+	s.audioSampleOutput.clearQueue()
+	s.hwready = len(s.hwbuf)
+}
+
+func (o *audioSampleOutput) clearQueue() {
+	o.source.Seti(openal.AlBuffer, 0)
+	copy(o.hwbuf, o.ownedBuffers)
+}
+
+func (s *audioSample) outputPlaying() bool {
+	return s.source.State() == openal.Playing || (s.right.source != 0 && s.right.source.State() == openal.Playing)
+}
+
+func newAudioSampleOutput() audioSampleOutput {
+	source := openal.NewSource()
+	if !audioCheckError() {
+		return audioSampleOutput{}
+	}
+	buffers := openal.NewBuffers(4)
+	if !audioCheckError() {
+		source.Delete()
+		return audioSampleOutput{}
+	}
+	return audioSampleOutput{source: source, hwbuf: buffers, ownedBuffers: append(openal.Buffers(nil), buffers...)}
+}
+
+func (o *audioSampleOutput) close() {
+	if o.source != 0 {
+		o.source.Stop()
+		o.source.Delete()
+		o.ownedBuffers.Delete()
+	}
 }
 
 func (s *audioStream) unqueueBuffers(countPlayback bool) {
@@ -291,21 +347,16 @@ func (dig Driver) AllocateSample() Sample {
 	}
 
 	s := &audioSample{
-		h:      Sample(handles.New()),
-		d:      d,
-		source: openal.NewSource(),
+		h:                 Sample(handles.New()),
+		d:                 d,
+		audioSampleOutput: newAudioSampleOutput(),
+		volume:            127,
+		pan:               63,
 	}
-	if !audioCheckError() {
+	if s.source == 0 {
 		return 0
 	}
-
-	s.hwbuf = openal.NewBuffers(4)
-	s.ownedBuffers = append(openal.Buffers(nil), s.hwbuf...)
-	s.hwready = 4
-	if !audioCheckError() {
-		s.source.Delete()
-		return 0
-	}
+	s.hwready = len(s.hwbuf)
 
 	d.mu.Lock()
 	s.next = d.sampleHead
@@ -340,11 +391,8 @@ func (s Sample) Release() {
 	}
 	v.Stop()
 	v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
-	v.source.Stop()
-	v.source.Delete()
-	if len(v.ownedBuffers) > 0 {
-		v.ownedBuffers.Delete()
-	}
+	v.audioSampleOutput.close()
+	v.right.close()
 	v.d.mu.Unlock()
 }
 
@@ -544,14 +592,15 @@ func (h Sample) Init() {
 	s.ready = 2
 	s.bmu.Unlock()
 
-	s.source.Setf(openal.AlPitch, 1)
-	s.source.Setf(openal.AlGain, 1)
-	h.SetPan(63)
-
 	s.Stop()
-	s.unqueueBuffers(true)
-	s.source.Stop()
-	s.unqueueBuffers(false)
+	s.d.stats.SampleBuffersProcessed += uint64(s.processedBuffers())
+	s.clearOutputQueue()
+	s.source.Setf(openal.AlPitch, 1)
+	if s.right.source != 0 {
+		s.right.source.Setf(openal.AlPitch, 1)
+	}
+	s.volume, s.pan = 127, 63
+	s.applyOutputMix()
 }
 
 func LastError() string {
@@ -718,10 +767,10 @@ func (h Sample) SetPan(pan int) {
 	if s == nil {
 		return
 	}
-	pos := [3]float32{float32(pan-63) / 64.0, 0, 0}
-	// OpenAL's default listener faces negative Z. Place Nox's stereo pan in front.
-	pos[2] = -float32(math.Sqrt(float64(1 - pos[0]*pos[0])))
-	s.source.Setfv(openal.AlPosition, pos[:])
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	s.pan = min(127, max(0, pan))
+	s.applyOutputMix()
 }
 
 func (h Sample) SetPlaybackRate(rate int) {
@@ -752,8 +801,25 @@ func (h Sample) SetType(format int32, flags uint32) {
 	if flags != 0 {
 		panic("abort")
 	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
 	s.stereo = format&SampleFormatStereo != 0
 	s.adpcm = format&SampleFormatADPCM != 0
+	if s.adpcm && s.right.source == 0 {
+		s.right = newAudioSampleOutput()
+		if s.right.source != 0 {
+			// Movies keep the original single, directly accessible source.
+			// Typed samples use two stereo outputs with one speaker each.
+			for _, source := range [...]openal.Source{s.source, s.right.source} {
+				source.Set3f(openal.AlPosition, 0, 0, 0)
+				if s.d.directChannels != 0 {
+					const alDirectChannels = 0x1033
+					source.Seti(alDirectChannels, s.d.directChannels)
+				}
+			}
+			s.applyOutputMix()
+		}
+	}
 }
 
 func (h Sample) SetUserData(value any) {
@@ -781,7 +847,41 @@ func (h Sample) SetVolume(volume int) {
 	if s == nil {
 		return
 	}
-	s.source.Setf(openal.AlGain, float32(volume)/127.0)
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	s.volume = min(127, max(0, volume))
+	s.applyOutputMix()
+}
+
+func (s *audioSample) applyOutputMix() {
+	if s.right.source != 0 {
+		left, right := milesStereoGains_21010270(s.volume, s.pan)
+		s.source.Setf(openal.AlGain, left)
+		s.right.source.Setf(openal.AlGain, right)
+		return
+	}
+	x := float32(s.pan-63) / 64
+	s.source.Set3f(openal.AlPosition, x, 0, -float32(math.Sqrt(float64(1-x*x))))
+	s.source.Setf(openal.AlGain, float32(s.volume)/127)
+}
+
+// OutputGains exposes the gains applied to the sample's OpenAL outputs.
+// A single-source sample reports its source gain in the first result.
+func (h Sample) OutputGains() (left, right float32) {
+	if useE2EMockAudio() {
+		return 0, 0
+	}
+	s := h.get()
+	if s == nil {
+		return 0, 0
+	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	left = s.source.Getf(openal.AlGain)
+	if s.right.source != 0 {
+		right = s.right.source.Getf(openal.AlGain)
+	}
+	return left, right
 }
 
 func (h Stream) SetPosition(offset int) {
@@ -920,7 +1020,7 @@ func (h Sample) Status() int {
 	if s == nil {
 		return 2
 	}
-	if s.IsPlaying() || s.source.State() == openal.Playing {
+	if s.IsPlaying() || s.outputPlaying() {
 		return 4
 	}
 	return 2
@@ -1029,7 +1129,7 @@ func (dig Driver) Close() error {
 	return nil
 }
 
-func (s *audioSample) playADPCM(data []byte) {
+func (s *audioSample) queueADPCM(data []byte) bool {
 	if !s.adpcm {
 		panic("abort")
 	}
@@ -1042,24 +1142,51 @@ func (s *audioSample) playADPCM(data []byte) {
 	}
 	s.d.decodePCM = decoded
 
-	s.hwready--
-
 	format := openal.FormatMono16
 	if s.stereo {
 		format = openal.FormatStereo16
 	}
-
-	s.hwbuf[s.hwready].SetDataInt16(format, decoded, int32(s.playbackRate))
-	if !audioCheckError() {
-		s.hwready++
-		return
+	var right []int16
+	if s.right.source != 0 {
+		decoded, right = s.splitSpeakerPCM(decoded)
+		format = openal.FormatStereo16
 	}
-	s.source.QueueBuffer(s.hwbuf[s.hwready])
-	if !audioCheckError() {
-		s.hwready++
-		return
+	slot := s.hwready - 1
+	s.hwbuf[slot].SetDataInt16(format, decoded, int32(s.playbackRate))
+	if right != nil {
+		s.right.hwbuf[slot].SetDataInt16(format, right, int32(s.playbackRate))
 	}
+	if !audioCheckError() {
+		return false
+	}
+	s.source.QueueBuffer(s.hwbuf[slot])
+	if right != nil {
+		s.right.source.QueueBuffer(s.right.hwbuf[slot])
+	}
+	if !audioCheckError() {
+		s.clearOutputQueue()
+		return false
+	}
+	s.hwready = slot
 	s.d.stats.SampleBuffersQueued++
+	return true
+}
+
+func (s *audioSample) splitSpeakerPCM(decoded []int16) (left, right []int16) {
+	channels := 1
+	if s.stereo {
+		channels = 2
+	}
+	samples := 2 * len(decoded) / channels
+	if cap(s.d.channelPCM) < 2*samples {
+		s.d.channelPCM = make([]int16, 2*samples)
+	}
+	left, right = s.d.channelPCM[:samples], s.d.channelPCM[samples:2*samples]
+	for i, j := 0, 0; i < len(decoded); i, j = i+channels, j+2 {
+		left[j], left[j+1] = decoded[i], 0
+		right[j], right[j+1] = 0, decoded[i+channels-1]
+	}
+	return left, right
 }
 
 func (s *audioSample) work() {
@@ -1085,11 +1212,20 @@ func (s *audioSample) work() {
 	s.unqueueBuffers(true)
 
 	for s.hwready != 0 {
-		s.playADPCM(buf.buf[buf.pos : buf.pos+int(s.blockSize)])
+		if !s.queueADPCM(buf.buf[buf.pos : buf.pos+int(s.blockSize)]) {
+			s.bmu.Unlock()
+			s.EOS()
+			s.bmu.Lock()
+			return
+		}
 		buf.pos += int(s.blockSize)
 
-		if s.IsPlaying() && s.source.State() != openal.Playing {
-			s.source.Play()
+		if s.IsPlaying() && !s.outputPlaying() {
+			if s.right.source != 0 {
+				openal.Sources{s.source, s.right.source}.Play()
+			} else {
+				s.source.Play()
+			}
 		}
 
 		if buf.pos >= len(buf.buf) {
@@ -1226,6 +1362,11 @@ func WaveOutOpen() Driver {
 
 	openal.Listener{}.Setf(openal.AlGain, 1)
 	openal.Listener{}.Setfv(openal.AlPosition, []float32{0, 0, 0})
+	if openal.IsExtensionPresent("AL_SOFT_direct_channels_remix") {
+		d.directChannels = 2 // AL_REMIX_UNMATCHED_SOFT
+	} else if openal.IsExtensionPresent("AL_SOFT_direct_channels") {
+		d.directChannels = 1 // AL_DROP_UNMATCHED_SOFT
+	}
 	d.t = time.NewTicker(time.Second / 20)
 
 	audioDrivers.Lock()

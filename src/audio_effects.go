@@ -197,6 +197,10 @@ func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
 		}
 		voices = append(voices, h)
 	}
+	// Prepare the stereo outputs at startup, before the first effect frame.
+	for _, h := range voices {
+		h.SetType(ail.SampleFormatMonoADPCM, 0)
+	}
 
 	s.mu.Lock()
 	s.bank = bank

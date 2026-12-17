@@ -70,7 +70,8 @@ func e2eObserveDoorAudioPacket(op netmsg.Op, id sound.ID, volume int, submitted 
 				return
 			}
 			source := openal.Source(*ptr)
-			gain := source.Getf(openal.AlGain)
+			left, right := voice.OutputGains()
+			gain := max(left, right)
 			if !(gain > 0) {
 				probe.failure = fmt.Sprintf("stock door source gain=%g", gain)
 				return

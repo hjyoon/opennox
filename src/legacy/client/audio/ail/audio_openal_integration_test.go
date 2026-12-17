@@ -220,6 +220,49 @@ func TestOpenALSamplePansInFront(t *testing.T) {
 	}
 }
 
+func TestOpenALWaveStereoBalanceOnPlayingSample(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("cannot allocate a native playback sample")
+	}
+	loadSilentPlaybackSample(t, voice, true, 16)
+	voice.SetVolume(127)
+	driver.get().doWork()
+	sample := voice.get()
+	if sample.right.source == 0 || sample.source.State() != openal.Playing || sample.right.source.State() != openal.Playing {
+		t.Fatal("both speakers must start together")
+	}
+	queued := sample.source.BuffersQueued()
+	for _, tc := range []struct {
+		pan         int
+		left, right float32
+	}{
+		{31, 2047.0 / 2048, 984.0 / 2048},
+		{63, 1, 1},
+		{64, 1, 1},
+		{95, 1016.0 / 2048, 2047.0 / 2048},
+		{127, 0, 2047.0 / 2048},
+	} {
+		voice.SetPan(tc.pan)
+		if left, right := voice.OutputGains(); left != tc.left || right != tc.right {
+			t.Fatalf("pan %d: left/right gains %g/%g, want %g/%g", tc.pan, left, right, tc.left, tc.right)
+		}
+		if sample.source.BuffersQueued() != queued || sample.right.source.BuffersQueued() != queued {
+			t.Fatalf("pan %d replaced either playing buffer queue", tc.pan)
+		}
+	}
+	voice.SetVolume(120)
+	voice.SetPan(67)
+	if left, right := voice.OutputGains(); left != 1800.0/2048 || right != 1920.0/2048 {
+		t.Fatalf("live gain and pan = %g/%g, want the Miles scales 1800/1920", left, right)
+	}
+
+	buffers := append(append([]openal.Buffer(nil), sample.ownedBuffers...), sample.right.ownedBuffers...)
+	voice.Release()
+	assertNativeCloseBuffersDeleted(t, buffers)
+}
+
 func TestOpenALSamplePlaybackStats(t *testing.T) {
 	for _, stereo := range []bool{false, true} {
 		name := "mono"

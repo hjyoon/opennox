@@ -5,7 +5,6 @@ package opennox
 import (
 	"context"
 	"fmt"
-	"math"
 	"os"
 	"os/exec"
 	"runtime"
@@ -109,9 +108,10 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 		if !state.playSampleLocked(sound.SoundShellClick, &def, "SILENCE", requested) {
 			t.Fatalf("%s: valid silent ADPCM sample was not submitted", name)
 		}
-		got := source.Getf(openal.AlGain)
-		if math.Abs(float64(got)-float64(float32(want)/127)) > 1e-6 {
-			t.Fatalf("%s: submitted OpenAL gain=%g (%g/127), want %d/127", name, got, got*127, want)
+		left, right := voice.OutputGains()
+		expected := expectedCenteredMilesGain(want)
+		if left != expected || right != expected {
+			t.Fatalf("%s: submitted OpenAL gains=%g/%g, want %g in each speaker", name, left, right, expected)
 		}
 		if saved, ok := voice.UserData().(uint32); !ok || saved != event {
 			t.Fatalf("%s: original event volume=%v (%T), want DWORD %d before the live FX mix", name, voice.UserData(), voice.UserData(), event)
@@ -169,4 +169,12 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 		}
 	}
 	t.Logf("checked %d raw mono/stereo submissions plus interpolated current, original mix-before-127 quantization and per-submission event volume", count)
+}
+
+// The stock WaveOut mixer bypasses scaling at maximum centered volume.
+func expectedCenteredMilesGain(volume int) float32 {
+	if volume == 127 {
+		return 1
+	}
+	return float32(volume) / 128
 }

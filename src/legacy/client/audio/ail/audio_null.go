@@ -70,6 +70,8 @@ func (h Sample) SetUserData(value any) {}
 
 func (h Sample) SetVolume(volume int) {}
 
+func (h Sample) OutputGains() (left, right float32) { return 0, 0 }
+
 func (h Stream) SetPosition(offset int) {}
 
 func (h Stream) SetVolume(volume int) {}

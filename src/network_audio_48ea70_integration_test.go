@@ -117,13 +117,13 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 		}
 		nativeAudioFX.serviceAudioEvents()
 		wantEvent := uint32(16300)
-		wantGain := float32(126) / 127
+		wantGain := expectedCenteredMilesGain(126)
 		if event, ok := voice.UserData().(uint32); !ok || event != wantEvent {
 			t.Fatalf("%s: valid network FX did not reach native sample submission: saved volume=%v (%T), want %d; queued=%d -> %d",
 				op, voice.UserData(), voice.UserData(), wantEvent, before, driver.PlaybackStats().SampleBuffersQueued)
 		}
-		if got := source.Getf(openal.AlGain); math.Abs(float64(got-wantGain)) > 1e-6 {
-			t.Fatalf("%s: actual network source gain=%g, want %g", op, got, wantGain)
+		if left, right := voice.OutputGains(); left != wantGain || right != wantGain {
+			t.Fatalf("%s: actual network speaker gains=%g/%g, want %g each", op, left, right, wantGain)
 		}
 		waitNativeNetworkAudioBuffer48EA70(t, driver, before+1, processed+1)
 		if got := driver.PlaybackStats().SampleBuffersQueued; got != before+1 {
@@ -138,7 +138,6 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 
 func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driver, voice ail.Sample, entry *nativeAudioBankEntry, fx *timer.TimerGroup) {
 	t.Helper()
-	source := openal.Source(*voice.GetSource())
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
@@ -191,17 +190,22 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				if gain > 127 {
 					gain = 127
 				}
-				wantGain := float32(gain) / 127
-				if got := source.Getf(openal.AlGain); math.Abs(float64(got-wantGain)) > 1e-6 {
-					t.Fatalf("%s flags=%d pan=%d live=%d requested=%d def=%d: actual gain=%g, want %g", op, flags, pan, live, requested, defVolume, got, wantGain)
-				}
 				clampedPan := math.Max(-50, math.Min(50, float64(pan)))
 				samplePan := (127 * (int(math.Trunc(clampedPan*8192/50)) + 8192)) >> 14
-				wantX := float32(samplePan-63) / 64
-				wantZ := -float32(math.Sqrt(float64(1 - wantX*wantX)))
-				x, y, z := source.Get3f(openal.AlPosition)
-				if x != wantX || y != 0 || z != wantZ {
-					t.Fatalf("%s flags=%d signed pan=%d: actual OpenAL position=(%g,%g,%g), want=(%g,0,%g)", op, flags, pan, x, y, z, wantX, wantZ)
+				wantLeft, wantRight := expectedCenteredMilesGain(gain), expectedCenteredMilesGain(gain)
+				if samplePan < 63 {
+					if gain == 127 {
+						wantLeft = float32(2047) / 2048
+					}
+					wantRight = float32(gain*samplePan/4) / 2048
+				} else if samplePan > 64 {
+					if gain == 127 {
+						wantRight = float32(2047) / 2048
+					}
+					wantLeft = float32(gain*(127-samplePan)/4) / 2048
+				}
+				if left, right := voice.OutputGains(); left != wantLeft || right != wantRight {
+					t.Fatalf("%s flags=%d signed pan=%d live=%d requested=%d def=%d: speaker gains=%g/%g, want %g/%g", op, flags, pan, live, requested, defVolume, left, right, wantLeft, wantRight)
 				}
 				// The original start fills both slots, with an empty
 				// second buffer marking the end of this one-shot.
@@ -249,13 +253,13 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			binary.LittleEndian.PutUint16(packet[2:], uint16(id)|uint16(volume/2)<<10)
 			voice.SetVolume(17)
 			voice.SetPan(17)
+			wantLeft, wantRight := voice.OutputGains()
 			voice.SetUserData("sentinel")
 			before := driver.PlaybackStats().SampleBuffersQueued
 			if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 				t.Fatalf("%s %s: consumed=%d, want 4", op, mode, got)
 			}
-			x, _, _ := source.Get3f(openal.AlPosition)
-			if source.Getf(openal.AlGain) != float32(17)/127 || x != float32(17-63)/64 || voice.UserData() != "sentinel" || driver.PlaybackStats().SampleBuffersQueued != before {
+			if left, right := voice.OutputGains(); left != wantLeft || right != wantRight || voice.UserData() != "sentinel" || driver.PlaybackStats().SampleBuffersQueued != before {
 				t.Fatalf("%s %s changed the real native source or submitted a buffer", op, mode)
 			}
 		}
@@ -271,7 +275,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			}
 		}
 	}
-	// A reused voice plays the local heartbeat in front at its stock gain.
+	// A reused voice plays the local heartbeat at equal gain in both speakers.
 	heartbeat := nativeAudioFX.defs[sound.SoundRunOnStone]
 	heartbeat.volume = 163 * 70
 	nativeAudioFX.defs[sound.SoundHeartBeat] = heartbeat
@@ -282,12 +286,8 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	voice.SetPan(17)
 	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, 35)
 	nativeAudioFX.serviceAudioEvents()
-	x, y, z := source.Get3f(openal.AlPosition)
-	if x != 0 || y != 0 || z != -1 {
-		t.Fatalf("heartbeat source position=(%g,%g,%g), want (0,0,-1)", x, y, z)
-	}
-	if got := source.Getf(openal.AlGain); got != float32(30)/127 {
-		t.Fatalf("heartbeat source gain=%g, want %g", got, float32(30)/127)
+	if left, right := voice.OutputGains(); left != expectedCenteredMilesGain(30) || right != left {
+		t.Fatalf("heartbeat speaker gains=%g/%g, want %g each", left, right, expectedCenteredMilesGain(30))
 	}
 	before = driver.PlaybackStats()
 	waitNativeNetworkAudioBuffer48EA70(t, driver, before.SampleBuffersQueued+1, before.SampleBuffersProcessed+1)

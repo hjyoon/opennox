@@ -181,7 +181,9 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		for i := first; i < len(sources); i++ {
 			mixed := uint64(events[i]) * uint64(live) / VolumeMax
 			want := min(127, int(127*mixed>>14))
-			if math.Abs(float64(sources[i].Getf(openal.AlGain))-float64(float32(want)/127)) > 1e-6 || sources[i].State() != openal.Playing {
+			left, right := voices[i].OutputGains()
+			expected := expectedCenteredMilesGain(want)
+			if left != expected || right != expected || sources[i].State() != openal.Playing {
 				return false
 			}
 		}
@@ -212,7 +214,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	voices[0].SetVolume(17)
 	fx.Timers[0].SetRaw(4850)
 	drive("stopped voice is not revived", func() bool { return fx.Timers[0].Current == 4850<<16 && checkGains(4850, 1) })
-	if sources[0].State() == openal.Playing || sources[0].Getf(openal.AlGain) != float32(17)/127 {
+	if sources[0].State() == openal.Playing || sources[0].Getf(openal.AlGain) != expectedCenteredMilesGain(17) {
 		t.Fatal("live mix changed or restarted an explicitly stopped native sample")
 	}
 	toggle := func() {
@@ -245,7 +247,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		}
 	}
 	drive("hardware-consumed buffer", func() bool { return driver.PlaybackStats().SampleBuffersProcessed != 0 })
-	if foreignSource.State() != openal.Playing || foreignSource.Getf(openal.AlGain) != float32(23)/127 || foreign.UserData() != uint32(12345) || idle.Status() == 4 || openal.Source(*idle.GetSource()).Getf(openal.AlGain) != float32(19)/127 {
+	if foreignSource.State() != openal.Playing || foreignSource.Getf(openal.AlGain) != expectedCenteredMilesGain(23) || foreign.UserData() != uint32(12345) || idle.Status() == 4 || openal.Source(*idle.GetSource()).Getf(openal.AlGain) != float32(19)/127 {
 		t.Fatal("FX service modified a foreign or idle sample")
 	}
 	reused := nativeAudioFX.playPanned(sound.ID(1), 33, 0, 0)
@@ -266,7 +268,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 		ail.Serve()
 		time.Sleep(2 * time.Millisecond)
 	}
-	if after := driver.PlaybackStats(); after.SampleSources != 1 || foreign.Status() != 4 || foreignSource.Getf(openal.AlGain) != float32(23)/127 {
+	if after := driver.PlaybackStats(); after.SampleSources != 1 || foreign.Status() != 4 || foreignSource.Getf(openal.AlGain) != expectedCenteredMilesGain(23) {
 		t.Fatalf("servicing the closed FX pool touched the remaining foreign sample: %+v", after)
 	}
 	if err := openal.Err(); err != nil {

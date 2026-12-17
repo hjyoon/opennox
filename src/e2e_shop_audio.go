@@ -68,7 +68,8 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice
 			return
 		}
 		source := openal.Source(*ptr)
-		gain, queued := source.Getf(openal.AlGain), int(source.BuffersQueued())
+		left, right := voice.OutputGains()
+		gain, queued := max(left, right), int(source.BuffersQueued())
 		if !(gain > 0) {
 			probe.failure = fmt.Sprintf("trade coin source gain=%g queued=%d", gain, queued)
 			return
@@ -99,7 +100,8 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice
 		return
 	}
 	source := openal.Source(*ptr)
-	gain := source.Getf(openal.AlGain)
+	left, right := voice.OutputGains()
+	gain := max(left, right)
 	if !(gain > 0) {
 		probe.failure = fmt.Sprintf("shop click source gain=%g", gain)
 		return

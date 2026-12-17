@@ -26,7 +26,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -702,6 +701,8 @@ func beginQuestShutdownSaves_4DCD40() {
 	}
 }
 
+// GAME.EXE 004DD024, 004DD044 and 004DD071 read the player from the update
+// record again after resolving the save path, saving and removing the file.
 func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 	s := noxServer
 	unit := asObjectS(playerUnit)
@@ -715,17 +716,17 @@ func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 	}
 	if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
 		if characterSaveTransferPending_419EE0(player.PlayerIndex()) {
-			markQuestDisconnectAfterSave_4D7960(player.Index())
+			markQuestDisconnectAfterSave_4D7960(update.Player.Index())
 			return
 		}
 		tempPath := datapath.Save("_temp_.dat")
 		disconnectAfterSave := true
-		if savePlayerServerData_41A140(tempPath, player.PlayerIndex()) {
-			disconnectAfterSave = sendPlayerSaveToClient_41CFA0(tempPath, player.PlayerIndex())
+		if savePlayerServerData_41A140(tempPath, update.Player.PlayerIndex()) {
+			disconnectAfterSave = sendPlayerSaveToClient_41CFA0(tempPath, update.Player.PlayerIndex())
 		}
 		ifs.Remove(tempPath)
 		if disconnectAfterSave {
-			markQuestDisconnectAfterSave_4D7960(player.Index())
+			markQuestDisconnectAfterSave_4D7960(update.Player.Index())
 		}
 	} else {
 		s.PlayerDisconnect(s.Players.ByInd(player.PlayerIndex()), 4)
@@ -812,17 +813,15 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	if err != nil {
 		saveLog.Printf("SendPlayerSaveDataToClient: Can't open file %q: %v\n", path, err)
 		return false
-
 	}
-	defer f.Close()
 	if err := f.SetKey(crypt.SaveKey); err != nil {
+		_ = f.Close()
 		saveLog.Printf("SavePlayerOnClient: Unable to key file %q: %v\n", path, err)
 		return false
 	}
-	buf, free := alloc.Make([]byte{}, size)
-	defer free()
-
+	buf := make([]byte, size)
 	f.Read(buf)
+	_ = f.Close() // GAME.EXE 0041D043 closes before setting the pending bit.
 	setCharacterSaveTransferPending_419EB0(playerIndex, 1)
 	const act = server.NetXferSavedata
 	noxServer.NetXferSend(playerIndex, netxfer.Data{

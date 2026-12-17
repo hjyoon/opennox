@@ -37,7 +37,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/version"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -656,7 +655,7 @@ func initGameSession435CC0() error {
 
 func sendServerPlayerSave_41CC00(savePath string) {
 	wireSize := 4 + serverPlayerSaveBufferSize_41CC50(savePath)
-	data, _ := alloc.Make([]byte{}, wireSize)
+	data := make([]byte, wireSize)
 	legacy.CopyServerPlayerSaveWire_41CAC0(savePath, data)
 	const act = server.NetXferSaveServer
 	noxServer.NetXferSendHost(netxfer.Data{

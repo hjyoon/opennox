@@ -36699,6 +36699,27 @@
       "size": 186,
       "sha256": "b6169568c7140c9693b319420f5929dfca6f1694ff474469ff13ed641e804c88",
       "purpose": "Closes the session for new joins, saves eligible Quest players and advances through the live roster after each write, send and cleanup."
+    },
+    {
+      "name": "sendServerPlayerSave_41CC00",
+      "address": "0x0041CC00",
+      "size": 79,
+      "sha256": "b62b3c554143a0fca81f4d2a89b08e6e42b90ebafa448ddc02f887ccd041bf7b",
+      "purpose": "Measures and copies server save sections, adds four bytes to the wire length and transfers the character from client to host."
+    },
+    {
+      "name": "sendPlayerSaveToClient_41CFA0",
+      "address": "0x0041CFA0",
+      "size": 235,
+      "sha256": "57ed9d39bdc08dfe27393eb4d688384a40952574a8822cc97b654f05c933392b",
+      "purpose": "Reads and closes the save, sets the player transfer flag and submits the data with a 16-bit length."
+    },
+    {
+      "name": "saveAndDisconnectQuestPlayer_4DCFB0",
+      "address": "0x004DCFB0",
+      "size": 250,
+      "sha256": "6c5d8b8108f939c43b3f6ef110224eeb49962090dc46b7ce9be480ae3cdbffa1",
+      "purpose": "Queues the Quest character save or disconnects directly, reloading the player slot at the save, submit and deferred-disconnect boundaries."
     }
   ],
   "data": [

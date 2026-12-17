@@ -2,16 +2,73 @@ package opennox
 
 import (
 	"bytes"
+	"path/filepath"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netxfer"
+	crypt "github.com/opennox/noxcrypt"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestCharacterSaveHandoffUsesGoBuffers(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "character.plr")
+	file, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.WriteU32(0); err != nil {
+		_ = file.Close()
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	core := server.New(nil, nil, strMan)
+	previousServer, previousFlags := noxServer, noxflags.GetGame()
+	pending := memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8)
+	previousPending := *pending
+	t.Cleanup(func() {
+		noxServer = previousServer
+		noxflags.ResetGame()
+		noxflags.SetGame(previousFlags)
+		*pending = previousPending
+		core.Close()
+	})
+	noxServer = &Server{Server: core}
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
+	*pending = 0
+
+	var sent []netxfer.Action
+	core.NetXferLocal = func(transfer netxfer.Data) {
+		sent = append(sent, transfer.Action)
+		wantSize := 4
+		if transfer.Action == server.NetXferSaveServer {
+			wantSize += 4
+		}
+		if !bytes.Equal(transfer.Data, make([]byte, wantSize)) {
+			t.Fatalf("action %d sent %x, want %d zero bytes", transfer.Action, transfer.Data, wantSize)
+		}
+		if _, live := alloc.AllocationSize(unsafe.Pointer(&transfer.Data[0])); live {
+			t.Errorf("action %d used a manually managed transfer buffer", transfer.Action)
+		}
+	}
+	sendServerPlayerSave_41CC00(path)
+	if !sendPlayerSaveToClient_41CFA0(path, server.HostPlayerIndex) {
+		t.Fatal("local save delivery was rejected")
+	}
+	if len(sent) != 2 || sent[0] != server.NetXferSaveServer || sent[1] != server.NetXferSavedata {
+		t.Fatalf("save handoffs = %v", sent)
+	}
+}
 
 func TestXferBufferUsesNativePointer(t *testing.T) {
 	const ind = legacy.ClientMOTDTransferSlot

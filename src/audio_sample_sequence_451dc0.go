@@ -162,7 +162,7 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 	now := timer.PlatformTicks()
 	for _, event := range s.events {
 		event.updateAmbientMix()
-		if event.phase == audioEventPlaying && event.voices[0].Status() != 4 && !s.completeAudioSequenceBufferLocked(event, now) {
+		if event.phase == audioEventPlaying && event.voices[0].Status() == ail.SampleStatusDone && !s.completeAudioSequenceBufferLocked(event, now) {
 			s.finishAudioEventLocked(event, false)
 		}
 	}

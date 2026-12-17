@@ -135,9 +135,9 @@ type audioSampleOutput struct {
 }
 
 type audioSample struct {
-	h       Sample
-	d       *audioDriver
-	playing uint32 // atomic
+	h      Sample
+	d      *audioDriver
+	status atomic.Uint32
 
 	next *audioSample
 	audioSampleOutput
@@ -145,10 +145,11 @@ type audioSample struct {
 	hwready     int
 	volume, pan int
 
-	bmu       sync.Mutex
-	buffers   [2]audioSampleBuf
-	current   byte
-	lastReady int8 // Miles 2101083E. -2 and -1 precede the first two slots.
+	bmu        sync.Mutex
+	buffers    [2]audioSampleBuf
+	current    byte
+	lastReady  int8 // Miles 2101083E. -2 and -1 precede the first two slots.
+	singleSlot bool // Miles 210105A8 uses one input slot when resuming a done sample.
 
 	stereo bool
 	adpcm  bool
@@ -162,15 +163,7 @@ type audioSample struct {
 }
 
 func (s *audioSample) IsPlaying() bool {
-	return atomic.LoadUint32(&s.playing) != 0
-}
-
-func (s *audioSample) Play() {
-	atomic.StoreUint32(&s.playing, 1)
-}
-
-func (s *audioSample) Stop() {
-	atomic.StoreUint32(&s.playing, 0)
+	return s.status.Load() == SampleStatusPlaying
 }
 
 func (s *audioSample) notify(callback func()) {
@@ -337,6 +330,7 @@ func (dig Driver) AllocateSample() Sample {
 	if s.source == 0 {
 		return 0
 	}
+	s.status.Store(SampleStatusDone)
 	s.hwready = len(s.hwbuf)
 
 	d.mu.Lock()
@@ -370,7 +364,7 @@ func (s Sample) Release() {
 			break
 		}
 	}
-	v.Stop()
+	v.status.Store(SampleStatusDone)
 	v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
 	v.audioSampleOutput.close()
 	v.right.close()
@@ -544,14 +538,15 @@ func (h Sample) End() {
 
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.IsPlaying() {
-		s.Stop()
-		s.bmu.Lock()
-		eob, eos := s.eob, s.eos
-		s.bmu.Unlock()
-		s.notify(eob)
-		s.notify(eos)
+	if s.status.Load() == SampleStatusDone {
+		return
 	}
+	s.status.Store(SampleStatusDone)
+	s.bmu.Lock()
+	eob, eos := s.eob, s.eos
+	s.bmu.Unlock()
+	s.notify(eob)
+	s.notify(eos)
 }
 
 func (h Sample) Init() {
@@ -575,9 +570,10 @@ func (h Sample) Init() {
 	s.buffers = [2]audioSampleBuf{}
 	s.current = 0
 	s.lastReady = -2
+	s.singleSlot = false
 	s.bmu.Unlock()
 
-	s.Stop()
+	s.status.Store(SampleStatusDone)
 	s.d.stats.SampleBuffersProcessed += uint64(s.processedBuffers())
 	s.clearOutputQueue()
 	s.source.Setf(openal.AlPitch, 1)
@@ -606,11 +602,14 @@ func (h Sample) LoadBuffer(num uint32, buf []byte) {
 	if s == nil {
 		return
 	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
 	s.bmu.Lock()
 	defer s.bmu.Unlock()
 	s.buffers[num] = audioSampleBuf{buf: buf, end: len(buf) == 0}
-	if len(buf) != 0 {
-		s.Play()
+	if len(buf) != 0 && !s.IsPlaying() {
+		s.singleSlot = false
+		s.status.Store(s.d.activeSampleStatus())
 	}
 }
 
@@ -997,21 +996,53 @@ func (h Sample) Stop() {
 	if s == nil {
 		return
 	}
-	s.Stop() // TODO: anything else here?
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	// Miles 21010560 pauses input while already mixed sound plays out.
+	s.status.CompareAndSwap(SampleStatusPlaying, SampleStatusPaused)
+}
+
+func (h Sample) Resume() {
+	if audioDebug {
+		audioLog.Println("AIL_resume_sample")
+	}
+	if useE2EMockAudio() {
+		return
+	}
+	s := h.get()
+	if s == nil {
+		return
+	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	switch s.status.Load() {
+	case SampleStatusDone:
+		slot := &s.buffers[s.current]
+		if len(slot.buf) == 0 && slot.pos == 0 {
+			return
+		}
+		s.singleSlot = true
+	case SampleStatusPaused:
+	default:
+		return
+	}
+	s.status.Store(s.d.activeSampleStatus())
 }
 
 func (h Sample) Status() int {
 	if useE2EMockAudio() {
-		return 2
+		return SampleStatusDone
 	}
 	s := h.get()
 	if s == nil {
-		return 2
+		return SampleStatusDone
 	}
-	if s.IsPlaying() || s.outputPlaying() {
-		return 4
+	status := s.status.Load()
+	// Keep the voice reserved until OpenAL has rendered its queued tail.
+	if status == SampleStatusDone && s.outputPlaying() {
+		return SampleStatusPlaying
 	}
-	return 2
+	return int(status)
 }
 
 func (h Timer) Stop() {
@@ -1062,6 +1093,13 @@ func (h Stream) Status() int {
 	return 2
 }
 
+func (d *audioDriver) activeSampleStatus() uint32 {
+	if d.outputPaused {
+		return SampleStatusDeviceReleased
+	}
+	return SampleStatusPlaying
+}
+
 // SetPlaybackPaused freezes the device and its queue service together.
 func (dig Driver) SetPlaybackPaused(paused bool) bool {
 	// Closing removes the driver from this map before destroying its device.
@@ -1080,6 +1118,14 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 		return false
 	}
 	d.outputPaused = paused
+	// Miles 2100FF2C and 21010055 move only device-owned playing voices.
+	from, to := uint32(SampleStatusDeviceReleased), uint32(SampleStatusPlaying)
+	if paused {
+		from, to = to, from
+	}
+	for s := d.sampleHead; s != nil; s = s.next {
+		s.status.CompareAndSwap(from, to)
+	}
 	return true
 }
 
@@ -1194,11 +1240,12 @@ func (s *audioSample) work() {
 			// the current one. Missing input stalls without reporting EOS.
 			completed++
 			next := s.current ^ 1
-			if s.buffers[next].end {
+			alternate := &s.buffers[next]
+			if s.singleSlot || alternate.end {
 				ended = true
 				break
 			}
-			if len(s.buffers[next].buf) == 0 {
+			if len(alternate.buf) == 0 || alternate.pos != 0 {
 				break
 			}
 			s.current = next
@@ -1210,7 +1257,7 @@ func (s *audioSample) work() {
 		}
 		buf.pos += int(s.blockSize)
 
-		if s.IsPlaying() && !s.outputPlaying() {
+		if !s.outputPlaying() {
 			if s.right.source != 0 {
 				openal.Sources{s.source, s.right.source}.Play()
 			} else {
@@ -1219,11 +1266,13 @@ func (s *audioSample) work() {
 		}
 
 		if buf.pos >= len(buf.buf) {
-			*buf = audioSampleBuf{}
+			// The encoded bytes can be discarded. Miles resume still
+			// distinguishes a consumed slot from an unsubmitted one.
+			buf.buf = nil
 		}
 	}
 	if ended {
-		s.Stop()
+		s.status.Store(SampleStatusDone)
 	}
 	eob, eos := s.eob, s.eos
 	s.bmu.Unlock()

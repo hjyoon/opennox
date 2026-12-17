@@ -93,8 +93,14 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			}
 			voice.Mixed.Timers[0].Current = 0
 			legacy.AudioMethodsFixtureRefresh(voice)
-			if legacy.AudioMethodsFixturePause(voice) != 0 {
-				t.Fatal("default C pause callback") // AIL pause stops input consumption; queued OpenAL buffers may still report playing.
+			if legacy.AudioMethodsFixturePause(voice) != 0 || s.Handle.Status() != ail.SampleStatusPaused {
+				t.Fatal("default C pause callback")
+			}
+			if legacy.AudioMethodsFixtureResume(voice) != 0 || s.Handle.Status() != ail.SampleStatusPlaying || s.EndNotified != 0 {
+				t.Fatal("default C resume callback")
+			}
+			if legacy.AudioMethodsFixturePause(voice) != 0 || s.Handle.Status() != ail.SampleStatusPaused {
+				t.Fatal("default C pause before stop")
 			}
 			if legacy.AudioMethodsFixtureStop(voice) != 0 || s.EndNotified != 1 || voice.Flags&5 != 0 || voice.Buffer != nil || voice.RepeatsRemaining != 0 {
 				t.Fatal("default stop→EOS native callback state")
@@ -107,7 +113,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			if driver.PlaybackStats().SampleSources != 0 {
 				t.Fatal("default destructor retained a native sample")
 			}
-			t.Logf("C default create/play/refresh/pause/stop/destroy passed with native driver=%#x, format=%p", driver, expectedFormat)
+			t.Logf("C default create/play/refresh/pause/resume/stop/destroy passed with native driver=%#x, format=%p", driver, expectedFormat)
 		})
 	}
 }

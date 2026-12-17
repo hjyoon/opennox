@@ -59,7 +59,7 @@ int sub_43ECB0(void* a1);
 int sub_43ED00(void* a1);
 int sub_43EFD0(void* a1);
 int sub_43F010(void* a1);
-int sub_43F030(int a1);
+int sub_43F030(void* voice);
 int sub_43F050();
 int sub_43F060(void* a1);
 int sub_43F0D0();

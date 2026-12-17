@@ -498,7 +498,7 @@ func game2AudioDrainCompletions() {
 		if v.Owner == nil {
 			continue
 		}
-		if b.Handles[v].Status() == 4 {
+		if b.Handles[v].Status() != ail.SampleStatusDone {
 			draining = append(draining, p)
 			continue
 		}

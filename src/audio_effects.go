@@ -549,7 +549,7 @@ func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSound
 func (s *nativeAudioEffectsState) selectVoiceLocked(priority int) ail.Sample {
 	return legacy.AcquireAudioVoice_452810(func(visit func(ail.Sample, legacy.AudioVoiceCandidate) bool) {
 		for _, voice := range s.voices {
-			playing := voice.Status() == 4
+			playing := voice.Status() != ail.SampleStatusDone
 			mix := s.voiceMix[voice]
 			state := legacy.AudioVoiceCandidate{Priority: mix.priority, MixedGain: mix.mixedGain, Playing: playing, Occupied: playing || mix.reserved}
 			if !visit(voice, state) {

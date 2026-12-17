@@ -235,3 +235,106 @@ func TestOpenALSampleReadySlotAfterDrain(t *testing.T) {
 		t.Fatalf("an explicit end marker produced %d notifications, active=%t", endOfInput, voice.get().IsPlaying())
 	}
 }
+
+func TestOpenALSamplePauseResume(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("native sample")
+	}
+	defer voice.Release()
+	voice.Resume()
+	if status := voice.Status(); status != SampleStatusDone {
+		t.Fatalf("resume on a new sample status=%d", status)
+	}
+	voice.SetType(SampleFormatMonoADPCM, 0)
+	voice.SetADPCMBlockSize(1024)
+	voice.SetPlaybackRate(22050)
+	voice.SetVolume(0)
+	var ends int
+	voice.RegisterEOSCallback(func() { ends++ })
+	voice.RegisterEOBCallback(func() {
+		if slot := voice.BufferReady(); slot >= 0 {
+			voice.LoadBuffer(uint32(slot), nil)
+		}
+	})
+	voice.LoadBuffer(uint32(voice.BufferReady()), sampleReuseADPCM(t, false, 8))
+	voice.LoadBuffer(uint32(voice.BufferReady()), sampleReuseADPCM(t, false, 4))
+	driver.get().doWork()
+	sample := voice.get()
+	pos := sample.buffers[0].pos
+	queued := driver.PlaybackStats().SampleBuffersQueued
+	if pos == 0 || pos >= len(sample.buffers[0].buf) || queued != 4 {
+		t.Fatalf("pause fixture cursor=%d queued=%d", pos, queued)
+	}
+	voice.Stop()
+	if voice.Status() != SampleStatusPaused || !sample.outputPlaying() {
+		t.Fatal("pause should retain the already mixed output")
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for sample.outputPlaying() && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+		driver.get().doWork()
+	}
+	if sample.outputPlaying() || sample.buffers[0].pos != pos || ends != 0 || voice.Status() != SampleStatusPaused {
+		t.Fatalf("pause changed input: cursor=%d want=%d ends=%d status=%d", sample.buffers[0].pos, pos, ends, voice.Status())
+	}
+	if driver.SetPlaybackPaused(true) {
+		t.Cleanup(func() { driver.SetPlaybackPaused(false) })
+		if voice.Status() != SampleStatusPaused {
+			t.Fatal("releasing the device changed an independently paused sample")
+		}
+		voice.Resume()
+		voice.Stop()
+		driver.get().doWork()
+		if voice.Status() != SampleStatusDeviceReleased || sample.buffers[0].pos != pos {
+			t.Fatal("resume advanced input while the device was released")
+		}
+		if !driver.SetPlaybackPaused(false) {
+			t.Fatal("cannot reacquire OpenAL output")
+		}
+	} else {
+		voice.Resume()
+	}
+	if voice.Status() != SampleStatusPlaying {
+		t.Fatalf("resumed status=%d", voice.Status())
+	}
+	deadline = time.Now().Add(3 * time.Second)
+	for voice.Status() != SampleStatusDone && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+		driver.get().doWork()
+	}
+	stats := driver.PlaybackStats()
+	if voice.Status() != SampleStatusDone || ends != 1 || stats.SampleBuffersQueued != 12 || stats.SampleBuffersProcessed != 12 {
+		t.Fatalf("resume did not finish both slots once: status=%d ends=%d %+v", voice.Status(), ends, stats)
+	}
+}
+
+func TestOpenALSampleResumeFromEndedSlot(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("native sample")
+	}
+	defer voice.Release()
+	voice.SetType(SampleFormatMonoADPCM, 0)
+	voice.SetADPCMBlockSize(1024)
+	voice.SetPlaybackRate(22050)
+	voice.SetVolume(0)
+	var ends int
+	voice.RegisterEOSCallback(func() { ends++ })
+	voice.LoadBuffer(0, sampleReuseADPCM(t, false, 6))
+	voice.LoadBuffer(1, sampleReuseADPCM(t, false, 2))
+	driver.get().doWork()
+	voice.End()
+	voice.Resume()
+	deadline := time.Now().Add(3 * time.Second)
+	for voice.Status() != SampleStatusDone && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+		driver.get().doWork()
+	}
+	stats := driver.PlaybackStats()
+	if voice.Status() != SampleStatusDone || ends != 2 || stats.SampleBuffersQueued != 6 || stats.SampleBuffersProcessed != 6 {
+		t.Fatalf("resume from done should read only its current slot: status=%d ends=%d %+v", voice.Status(), ends, stats)
+	}
+}

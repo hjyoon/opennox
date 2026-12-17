@@ -88,7 +88,9 @@ func Startup() int32 { return -1 }
 
 func (h Sample) Stop() {}
 
-func (h Sample) Status() int { return 2 }
+func (h Sample) Resume() {}
+
+func (h Sample) Status() int { return SampleStatusDone }
 
 func (h Timer) Stop() {}
 

@@ -356,6 +356,16 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		s.serviceAudioEvents()
 		event := s.events[0]
 
+		if driver.SetPlaybackPaused(true) {
+			t.Cleanup(func() { driver.SetPlaybackPaused(false) })
+			s.serviceAudioEvents()
+			if event.phase != audioEventPlaying || event.voices[0] != voice || voice.Status() != ail.SampleStatusDeviceReleased {
+				t.Fatal("releasing the device completed or replaced the in-flight event")
+			}
+			if !driver.SetPlaybackPaused(false) || voice.Status() != ail.SampleStatusPlaying {
+				t.Fatal("device reacquisition did not resume the original voice")
+			}
+		}
 		deadline := time.Now().Add(2 * time.Second)
 		for !event.sequence.bufferEnded && time.Now().Before(deadline) {
 			time.Sleep(2 * time.Millisecond)

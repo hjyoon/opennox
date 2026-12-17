@@ -55,8 +55,8 @@ func sub_43F0D0() C.int {
 }
 
 //export sub_43F030
-func sub_43F030(_ C.int) C.int {
-	return C.int(abortAudioVoiceResume_43F030(nil))
+func sub_43F030(voice unsafe.Pointer) C.int {
+	return C.int(resumeAudioVoice_43F030(voice))
 }
 
 //export AIL_set_stream_volume

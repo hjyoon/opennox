@@ -44,8 +44,19 @@ func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string
 
 func (s *nativeAudioEffectsState) playableAudioSampleLocked(name string) *nativeAudioBankEntry {
 	entry := s.bank.lookupSample_486A10(name)
+	if entry != nil && (entry.playable() || s.bank.waveDirectory != "") {
+		return entry
+	}
+	return nil
+}
+
+func (s *nativeAudioEffectsState) acquireAudioEventSampleLocked(name string) *nativeAudioBankEntry {
+	entry := s.bank.acquireSample_4BD470(s.playableAudioSampleLocked(name))
 	if entry.playable() {
 		return entry
+	}
+	if entry != nil {
+		entry.releaseSample_4BD660()
 	}
 	return nil
 }
@@ -54,6 +65,7 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 	active := s.events[:0]
 	for _, event := range s.events {
 		if event.bank != s.bank {
+			event.sequence.releaseBatch_451F90()
 			s.detachAmbientOwnerLocked(event)
 			continue // A closed/reopened driver must not retain the old bank.
 		}
@@ -67,6 +79,7 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 		if event.phase != audioEventFinished && (len(voices) != 0 || event.phase == audioEventAwaitingVoice) {
 			active = append(active, event)
 		} else {
+			event.sequence.releaseBatch_451F90()
 			s.detachAmbientOwnerLocked(event)
 		}
 	}
@@ -125,6 +138,7 @@ func (s *nativeAudioEffectsState) finishAudioEventLocked(event *nativeAudioEffec
 	}
 	event.voices = event.voices[:0]
 	event.phase = audioEventFinished
+	event.sequence.releaseBatch_451F90()
 	s.detachAmbientOwnerLocked(event)
 }
 

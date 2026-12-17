@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 
@@ -39,6 +40,7 @@ type nativeAudioBankEntry struct {
 	formatFlags    uint32
 	adpcmBlockSize uint32
 	data           []byte
+	cached         *nativeAudioCachedSample
 }
 
 func (e *nativeAudioBankEntry) playable() bool {
@@ -46,8 +48,10 @@ func (e *nativeAudioBankEntry) playable() bool {
 }
 
 type nativeAudioBank struct {
-	entries map[string]*nativeAudioBankEntry
-	data    []byte
+	entries       map[string]*nativeAudioBankEntry
+	data          []byte
+	waveDirectory string
+	cache         nativeAudioSampleCache
 }
 
 func (bank *nativeAudioBank) lookupSample_486A10(name string) *nativeAudioBankEntry {
@@ -66,7 +70,16 @@ func loadNativeAudioBank(base string) (*nativeAudioBank, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parseNativeAudioBank(idx, bag)
+	bank, err := parseNativeAudioBank(idx, bag)
+	if err != nil {
+		return nil, err
+	}
+	// GAME.EXE 004310DD passes "audio" as the override directory.
+	dir := filepath.Join(filepath.Dir(base), "audio")
+	if info, err := ifs.Stat(dir); err == nil && info.IsDir() {
+		bank.waveDirectory = dir
+	}
+	return bank, nil
 }
 
 func readNativeAudioFile(path string) ([]byte, error) {
@@ -222,6 +235,9 @@ func (s *nativeAudioEffectsState) close() {
 	s.voices = nil
 	s.voiceMix = nil
 	s.bank = nil
+	for _, event := range s.events {
+		event.sequence.releaseBatch_451F90()
+	}
 	s.events = nil
 	s.ambient = nil
 	s.eventMasterVolume = timer.Timer{}
@@ -238,6 +254,9 @@ func (s *nativeAudioEffectsState) stopPlayback() {
 		voice.RegisterEOBCallback(nil)
 		voice.RegisterEOSCallback(nil)
 		voice.Init()
+	}
+	for _, event := range s.events {
+		event.sequence.releaseBatch_451F90()
 	}
 	clear(s.events)
 	s.events = s.events[:0]

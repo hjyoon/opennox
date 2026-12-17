@@ -27,6 +27,18 @@ type nativeAudioSequence struct {
 	sourceEnded      bool
 }
 
+func (seq *nativeAudioSequence) releaseBatch_451F90() {
+	if seq == nil {
+		return
+	}
+	for _, sample := range seq.batch {
+		sample.releaseSample_4BD660()
+	}
+	clear(seq.batch)
+	clear(seq.remaining)
+	seq.batch, seq.remaining = seq.batch[:0], seq.remaining[:0]
+}
+
 func (s *nativeAudioEffectsState) audioSequenceDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
 	minimum := uint32(sound.EventBufferDelayBoundaryMillis)
 	if refilling {
@@ -56,21 +68,21 @@ func (s *nativeAudioEffectsState) loadAudioSequenceBatchLocked(seq *nativeAudioS
 	if len(seq.batch) != 0 && def.delayMin < sound.EventBufferDelayBoundaryMillis {
 		return
 	}
-	seq.batch = seq.batch[:0]
+	seq.releaseBatch_451F90()
 	random := def.playbackFlags&sound.EventRandomSampleOrder != 0
 	if def.playbackFlags&sound.EventPlaySampleSequence == 0 {
 		i := 0
 		if random {
 			i = s.randomAudioIndexLocked(len(def.sampleIDs))
 		}
-		if entry := s.playableAudioSampleLocked(def.sampleIDs[i]); entry != nil {
+		if entry := s.acquireAudioEventSampleLocked(def.sampleIDs[i]); entry != nil {
 			seq.batch = append(seq.batch, entry)
 		}
 		return
 	}
 	if def.delayMin < sound.EventBufferDelayBoundaryMillis {
 		for _, name := range def.sampleIDs {
-			if entry := s.playableAudioSampleLocked(name); entry != nil {
+			if entry := s.acquireAudioEventSampleLocked(name); entry != nil {
 				seq.batch = append(seq.batch, entry)
 			}
 		}
@@ -88,7 +100,7 @@ func (s *nativeAudioEffectsState) loadAudioSequenceBatchLocked(seq *nativeAudioS
 	}
 	name := seq.shuffle[i]
 	seq.shuffle = slices.Delete(seq.shuffle, i, i+1)
-	if entry := s.playableAudioSampleLocked(name); entry != nil {
+	if entry := s.acquireAudioEventSampleLocked(name); entry != nil {
 		seq.batch = append(seq.batch, entry)
 	}
 }

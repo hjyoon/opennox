@@ -15,13 +15,14 @@ func nativeAudioSamplePan(pan uint32) int {
 // The caller receives the voice that accepted the buffer. GAME.EXE 00452580
 // likewise records the handle returned by 00452810 on the event.
 func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) ail.Sample {
-	entry := s.playableAudioSampleLocked(sample)
+	entry := s.acquireAudioEventSampleLocked(sample)
 	if entry == nil {
 		if audioEffectsDebug {
 			audioEffectsLog.Printf("sound %s references a missing or invalid sample %q", id, sample)
 		}
 		return 0
 	}
+	defer entry.releaseSample_4BD660()
 
 	voice := s.selectVoiceLocked(priority)
 	if voice == 0 || !s.submitAudioSampleLocked(voice, id, def, entry, requestedVolume, pan, priority, pitch) {

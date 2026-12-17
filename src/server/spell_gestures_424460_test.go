@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -33,7 +34,7 @@ func TestSpellGestureRegistration_424460(t *testing.T) {
 		{spell.SPELL_FIREBALL, []spell.Phoneme{}, spell.SPELL_FIREBALL},
 	} {
 		definition := things.Spell{ID: test.id.String(), Phonemes: test.gestures}
-		if err := s.Spells.createSpellFrom(&definition, nil); err != nil {
+		if err := s.Spells.createSpellFrom(&definition, nil, sound.ByLegacyName_40AF50); err != nil {
 			t.Fatal(err)
 		}
 		if got := spell.ID(root.SpellID); got != test.rootID {

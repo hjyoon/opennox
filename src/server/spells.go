@@ -313,8 +313,10 @@ type ImageLoaderFunc func(ref *things.ImageRef) unsafe.Pointer
 func (sp *serverSpells) Read(f *binfile.MemFile, loadImage ImageLoaderFunc, dump bool) error {
 	const yamlFile = "spells.yml"
 	spells, err := things.ReadSpellsYAML(datapath.Data(yamlFile))
+	resolveSound := sound.ByName
 	if os.IsNotExist(err) {
 		// no new file - read bag instead
+		resolveSound = sound.ByLegacyName_40AF50
 		rd := things.NewReader(f)
 		spells, err = rd.ReadSpellsSect()
 		if n := rd.Buffered(); n != 0 {
@@ -353,14 +355,14 @@ func (sp *serverSpells) Read(f *binfile.MemFile, loadImage ImageLoaderFunc, dump
 		}
 	}
 	for _, spl := range spells {
-		if err := sp.createSpellFrom(&spl, loadImage); err != nil {
+		if err := sp.createSpellFrom(&spl, loadImage, resolveSound); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoaderFunc) error {
+func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoaderFunc, resolveSound func(string) sound.ID) error {
 	ind := spell.ParseID(def.ID)
 	if ind <= 0 {
 		return fmt.Errorf("unsupported spell: %q", def.ID)
@@ -371,9 +373,9 @@ func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoader
 		Effect:    ind,
 		Enabled:   true,
 		Valid:     true,
-		CastSound: sound.ByName(def.CastSound),
-		OnSound:   sound.ByName(def.OnSound),
-		OffSound:  sound.ByName(def.OffSound),
+		CastSound: resolveSound(def.CastSound),
+		OnSound:   resolveSound(def.OnSound),
+		OffSound:  resolveSound(def.OffSound),
 	}
 	sp.localizeSpell(spl)
 	if def.Effect != "" {

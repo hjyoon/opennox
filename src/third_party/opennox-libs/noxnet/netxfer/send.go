@@ -230,7 +230,11 @@ func (x *Sender[C]) getR(conn C, rid RecvID) *sendStream[C] {
 }
 
 func (x *Sender[C]) HandleAccept(conn C, m *MsgAccept) {
-	x.getS(m.SendID).Accept(m.RecvID)
+	p := x.getS(m.SendID)
+	if p == nil || p.conn != conn || p.state != sendStarted {
+		return
+	}
+	p.Accept(m.RecvID)
 }
 
 func (x *Sender[C]) HandleAck(conn C, m *MsgAck) {
@@ -300,10 +304,13 @@ func (x *Sender[C]) Send(ctx context.Context, conn C, p Data) error {
 
 func (x *Sender[C]) CancelAll(conn C) {
 	for _, it := range x.arr {
-		if it == nil {
+		if it == nil || it.conn != conn {
 			continue
 		}
-		if it.conn == conn {
+		if it.state == sendStarted {
+			// Before acceptance there is no remote receive slot to cancel.
+			it.Abort()
+		} else {
 			it.Cancel(ErrClosed)
 		}
 	}

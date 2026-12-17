@@ -36734,6 +36734,20 @@
       "size": 542,
       "sha256": "585ccf2d956f5db98a68d20a3808099e0b23cc2225b3a3fae820b478c04beb95",
       "purpose": "Enqueues a transfer or dispatches a local transfer and returns failure when it cannot reserve a send slot."
+    },
+    {
+      "name": "acceptNetXfer_40BFF0",
+      "address": "0x0040BFF0",
+      "size": 51,
+      "sha256": "4c7b303930d6e57d14b4ed2e8809610731bff8d1b79768fa1d90ca353abead2c",
+      "purpose": "Stores the receive ID and accepted state at the supplied send slot without checking the connection."
+    },
+    {
+      "name": "cancelPlayerTransfers_40C0E0",
+      "address": "0x0040C0E0",
+      "size": 89,
+      "sha256": "fe3372cf4f0b992de9197346095c4bbfe220d817de77f38ba0d61cf4395b9bc7",
+      "purpose": "Cancels accepted transfers belonging to the departing player. Transfers still waiting for acceptance are skipped."
     }
   ],
   "data": [

@@ -247,7 +247,7 @@ func (s *nativeAudioEffectsState) readAUD(f *binfile.MemFile) error {
 	n, records, err := s.parseAUDLocked(input)
 	s.mu.Unlock()
 	if err == nil {
-		if mirrored, mirrorErr := legacy.Game2AudioReadAUDData(input); mirrorErr != nil {
+		if mirrored, mirrorErr := legacy.Game2AudioReadAUDData(input[:n]); mirrorErr != nil {
 			err = mirrorErr
 		} else if mirrored != 0 && mirrored != n {
 			err = fmt.Errorf("AUD event cursor %d != platform cursor %d", mirrored, n)
@@ -266,7 +266,7 @@ func (s *nativeAudioEffectsState) readAVNT(f *binfile.MemFile) error {
 	n, err := s.parseAVNTLocked(input)
 	s.mu.Unlock()
 	if err == nil {
-		if mirrored, mirrorErr := legacy.Game2AudioReadAVNTData(input); mirrorErr != nil {
+		if mirrored, mirrorErr := legacy.Game2AudioReadAVNTData(input[:n]); mirrorErr != nil {
 			err = mirrorErr
 		} else if mirrored != 0 && mirrored != n {
 			err = fmt.Errorf("AVNT event cursor %d != platform cursor %d", mirrored, n)

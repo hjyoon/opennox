@@ -7,6 +7,7 @@ type Timer uintptr
 
 // Sample states used by the original Miles WaveOut driver.
 const (
+	sampleStatusFree           = 1
 	SampleStatusDone           = 2
 	SampleStatusPlaying        = 4
 	SampleStatusPaused         = 8

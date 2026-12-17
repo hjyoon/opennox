@@ -141,6 +141,7 @@ type audioSample struct {
 	status atomic.Uint32
 
 	driverSlot int
+	releasing  bool
 	audioSampleOutput
 	right       audioSampleOutput
 	hwready     int
@@ -171,6 +172,34 @@ func (s *audioSample) notify(callback func()) {
 		defer s.d.mu.Lock()
 		callback()
 	}
+}
+
+func (s *audioSample) notifyEndCallbacks(completed int, ended bool) {
+	for range completed {
+		if s.status.Load() == sampleStatusFree {
+			return
+		}
+		s.bmu.Lock()
+		eob := s.eob
+		s.bmu.Unlock()
+		s.notify(eob)
+	}
+	if ended && s.status.Load() != sampleStatusFree {
+		// The Miles mixer and explicit end both read EOS after EOB.
+		s.bmu.Lock()
+		eos := s.eos
+		s.bmu.Unlock()
+		s.notify(eos)
+	}
+}
+
+func (s *audioSample) endInput_210105E0() {
+	status := s.status.Load()
+	if status == sampleStatusFree || status == SampleStatusDone {
+		return
+	}
+	s.status.Store(SampleStatusDone)
+	s.notifyEndCallbacks(1, true)
 }
 
 type audioStream struct {
@@ -352,22 +381,31 @@ func (s Sample) Release() {
 	if audioDebug {
 		audioLog.Println("AIL_release_sample_handle")
 	}
-	handles.AssertValid(uintptr(s))
-	audioSamples.Lock()
-	v := audioSamples.byHandle[s]
-	delete(audioSamples.byHandle, s)
-	audioSamples.Unlock()
+	v := s.get()
 	if v == nil {
 		return
 	}
 
 	v.d.mu.Lock()
-	v.d.sampleSlots[v.driverSlot] = nil
-	v.status.Store(SampleStatusDone)
-	v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
-	v.audioSampleOutput.close()
-	v.right.close()
-	v.d.mu.Unlock()
+	defer v.d.mu.Unlock()
+	if v.releasing {
+		return
+	}
+	v.releasing = true
+	defer func() {
+		audioSamples.Lock()
+		delete(audioSamples.byHandle, s)
+		audioSamples.Unlock()
+		v.d.sampleSlots[v.driverSlot] = nil
+		v.status.Store(sampleStatusFree)
+		if v.d.ctx != nil {
+			v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
+			v.audioSampleOutput.close()
+			v.right.close()
+		}
+	}()
+	// Miles 210123AA ends the sample while callbacks can still use its handle.
+	v.endInput_210105E0()
 }
 
 func openAudio(path string) (audioDecoder, error) {
@@ -537,15 +575,7 @@ func (h Sample) End() {
 
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.status.Load() == SampleStatusDone {
-		return
-	}
-	s.status.Store(SampleStatusDone)
-	s.bmu.Lock()
-	eob, eos := s.eob, s.eos
-	s.bmu.Unlock()
-	s.notify(eob)
-	s.notify(eos)
+	s.endInput_210105E0()
 }
 
 func (h Sample) Init() {
@@ -1133,10 +1163,14 @@ func (dig Driver) Close() error {
 	if audioDebug {
 		audioLog.Println("AIL_waveOutClose")
 	}
-	if useE2EMockAudio() {
+	if useE2EMockAudio() || dig == 0 {
 		return nil
 	}
-	d := dig.get()
+	handles.AssertValid(uintptr(dig))
+	audioDrivers.Lock()
+	d := audioDrivers.byHandle[dig]
+	delete(audioDrivers.byHandle, dig)
+	audioDrivers.Unlock()
 	if d == nil {
 		return nil
 	}
@@ -1154,11 +1188,12 @@ func (dig Driver) Close() error {
 	for d.streamHead != nil {
 		_ = d.streamHead.h.Close()
 	}
-	audioDrivers.Lock()
-	delete(audioDrivers.byHandle, dig)
-	audioDrivers.Unlock()
+	d.mu.Lock()
+	ctx := d.ctx
+	d.ctx = nil
+	d.mu.Unlock()
 	openal.NullContext.Activate()
-	d.ctx.Destroy()
+	ctx.Destroy()
 	if !d.dev.CloseDevice() {
 		return fmt.Errorf("cannot close OpenAL playback device")
 	}
@@ -1302,16 +1337,10 @@ func (s *audioSample) work() {
 	if ended {
 		s.status.Store(SampleStatusDone)
 	}
-	eob, eos := s.eob, s.eos
 	s.bmu.Unlock()
 
 	// Miles 2100E8CA and 2100E8F5 deliver callbacks after mixing the span.
-	for range completed {
-		s.notify(eob)
-	}
-	if ended {
-		s.notify(eos)
-	}
+	s.notifyEndCallbacks(completed, ended)
 }
 
 func (s *audioStream) work() {

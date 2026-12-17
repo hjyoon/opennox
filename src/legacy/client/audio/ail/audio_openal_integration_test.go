@@ -300,6 +300,64 @@ func TestOpenALSampleServiceUsesDriverSlotOrder(t *testing.T) {
 	}
 }
 
+func TestOpenALSampleReleaseNotifiesCurrentEndCallback(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("cannot allocate sample")
+	}
+	defer voice.Release()
+	loadSilentPlaybackSample(t, voice, false, 1)
+	voice.Stop()
+	voice.SetUserData("owner")
+	var callbacks []string
+	voice.RegisterEOBCallback(func() {
+		if voice.UserData() != "owner" || voice.get().status.Load() != SampleStatusDone {
+			t.Fatal("the paused sample must become done with its handle still registered")
+		}
+		callbacks = append(callbacks, "eob")
+		voice.Release()
+		voice.RegisterEOSCallback(func() {
+			if voice.UserData() != "owner" {
+				t.Fatal("EOS must also see the live sample handle")
+			}
+			callbacks = append(callbacks, "replacement-eos")
+		})
+	})
+	voice.RegisterEOSCallback(func() { t.Fatal("the old EOS callback was replaced by EOB") })
+	voice.Release()
+	voice.Release()
+	if !slices.Equal(callbacks, []string{"eob", "replacement-eos"}) || voice.get() != nil || driver.PlaybackStats().SampleSources != 0 {
+		t.Fatalf("release retained a sample or delivered the wrong callbacks: %v", callbacks)
+	}
+}
+
+func TestOpenALDriverCloseFromSampleReleaseCallback(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	first, second := driver.AllocateSample(), driver.AllocateSample()
+	if first == 0 || second == 0 {
+		t.Fatal("cannot allocate both samples")
+	}
+	loadSilentPlaybackSample(t, first, false, 1)
+	loadSilentPlaybackSample(t, second, false, 1)
+	secondEnded := false
+	second.RegisterEOSCallback(func() {
+		secondEnded = true
+		if driver.AllocateSample() != 0 {
+			t.Fatal("allocated another source during driver teardown")
+		}
+	})
+	first.RegisterEOSCallback(func() {
+		if err := driver.Close(); err != nil {
+			t.Errorf("driver close during a sample callback: %v", err)
+		}
+	})
+	first.Release()
+	if !secondEnded || first.get() != nil || second.get() != nil {
+		t.Fatal("driver teardown did not end and release both samples")
+	}
+}
+
 func TestOpenALWaveStereoBalanceOnPlayingSample(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()

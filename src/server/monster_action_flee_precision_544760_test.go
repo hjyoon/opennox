@@ -65,3 +65,40 @@ func TestMonsterActionFlee544760RangeUsesUnspilledCoordinates(t *testing.T) {
 		t.Fatalf("rounded range retained stale path = %d", update.DetailedPathCount)
 	}
 }
+
+func TestMonsterActionFlee544760RebuildsInsideOriginalRadius(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		x         float32
+		pathAge   uint32
+		wantBuild bool
+	}{
+		{"on radius", 0, 16, false},
+		{"inside radius for half a second", 0x1p-48, 15, false},
+		{"inside radius after half a second", 0x1p-48, 16, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			unit := fleeMonsterTestObject544760(t)
+			unit.WorldPosition = types.Ptf(tc.x, 300)
+			update := unit.UpdateDataMonster()
+			update.CurrentEnemy = &Object{WorldPosition: types.Ptf(120, 300)}
+			update.FleeRange = 120
+			update.DetailedPathCount = 3
+			update.DetailedPathFrame = 100 - tc.pathAge
+
+			built := false
+			monsterActionFlee544760(unit, monsterActionFleeHooks544760{
+				frame:    func() uint32 { return 100 },
+				tickRate: func() uint32 { return 30 },
+				pop:      func() int { return 0 },
+				generatePath: func(_ []types.Pointf, _ *Object, _ *types.Pointf) int {
+					built = true
+					return 2
+				},
+			})
+			if built != tc.wantBuild {
+				t.Fatalf("rebuilt path = %t, want %t", built, tc.wantBuild)
+			}
+		})
+	}
+}

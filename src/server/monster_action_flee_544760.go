@@ -66,10 +66,10 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 	}
 	if enemy := update.CurrentEnemy; enemy != nil {
 		head.SetArgs(enemy.WorldPosition)
-		dx := float64(enemy.WorldPosition.X) - float64(unit.WorldPosition.X)
-		dy := float64(enemy.WorldPosition.Y) - float64(unit.WorldPosition.Y)
-		radius := float64(update.FleeRange)
-		if radius*radius > dx*dx+dy*dy &&
+		// 005447BB–005447E8 compares the distance and radius at x87
+		// precision 53 with round-toward-zero and no binary32 stores.
+		radiusSquared := monsterMoveToRunSquareChop53_544434(float64(update.FleeRange))
+		if radiusSquared > pointDistanceSquared53(enemy.WorldPosition, unit.WorldPosition) &&
 			hooks.frame()-update.DetailedPathFrame > hooks.tickRate()/2 {
 			update.DetailedPathCount = 0
 		}

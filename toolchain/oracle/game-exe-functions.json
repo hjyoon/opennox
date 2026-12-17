@@ -36867,6 +36867,20 @@
       "size": 6,
       "sha256": "1419151b953ada3f887c32d93eb1172c69df81386a643b06d1c9e49c8c12c514",
       "purpose": "Loads the complete Quest silver-key sharing state. Door and session callers compare it with one."
+    },
+    {
+      "name": "setQuestObserverRecoveryFrame_4D7140",
+      "address": "0x004D7140",
+      "size": 10,
+      "sha256": "fe7722cfe2a39bd7ad5ddd6122e8dc2c3b63bb7d5ee9907f49932d00dee50e01",
+      "purpose": "Stores the observer recovery threshold at 00750444 and returns the supplied frame."
+    },
+    {
+      "name": "recoverQuestObservers_4D7150",
+      "address": "0x004D7150",
+      "size": 144,
+      "sha256": "44dcd94f3c3ef2de78c4b234b4eec5ddc3a183a762d35689190373e5914b1d54",
+      "purpose": "Samples the recovery threshold once and reloads the player from the entry update record after assigning a team."
     }
   ],
   "data": [

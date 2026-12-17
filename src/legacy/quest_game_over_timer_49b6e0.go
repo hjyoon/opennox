@@ -51,5 +51,5 @@ func questGameOverTimer49B6E0[W, P comparable, T any](h questGameOverTimerHooks4
 		text := h.loadText(questGameOverTimerKey49B6E0, questGameOverTimerSource49B6E0, 265)
 		h.format(text, int32(seconds))
 	}
-	return h.setText(h.child(h.root(), 10712))
+	return h.setText(h.child(h.root(), questGameOverCountdownID))
 }

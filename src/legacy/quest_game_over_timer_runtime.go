@@ -12,7 +12,7 @@ import (
 func questGameOverTimerRootSlot49B6E0() **gui.Window { return &questGameOverWindow_712930 }
 
 func questGameOverTimerBuffer49B6E0() *uint16 {
-	return memmap.PtrUint16(0x5D4594, questGameOverCountdownTextOffset_7122F0)
+	return memmap.PtrUint16(questStateBase_5D4594, questGameOverCountdownTextOffset_7122F0)
 }
 
 func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Window, *server.Player, unsafe.Pointer] {
@@ -21,11 +21,11 @@ func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Wi
 		hidden: func(win *gui.Window) int32 { return int32(bool2int(win.GetFlags().IsHidden())) },
 		fps:    gameFPS,
 		frame:  gameFrame,
-		start:  func() uint32 { return memmap.Uint32(0x5D4594, questGameOverShownFrameOffset_712934) },
+		start:  func() uint32 { return memmap.Uint32(questStateBase_5D4594, questGameOverShownFrameOffset_712934) },
 		player: LocalClientPlayer_853BB0,
 		index:  func(player *server.Player) uint8 { return player.PlayerInd },
 		copyEmpty: func() {
-			copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(0x5D4594, questGameOverEmptyCountdownOffset_71293C))
+			copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(questStateBase_5D4594, questGameOverEmptyCountdownOffset_71293C))
 		},
 		loadText: func(key, source string, _ int32) unsafe.Pointer {
 			return unsafe.Pointer(loadLocalizedString(key, source))
@@ -36,7 +36,7 @@ func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Wi
 		},
 		child: legacyWindowChildByID,
 		setText: func(win *gui.Window) int32 {
-			ownedServerWindowText(win, 16385, unsafe.Pointer(questGameOverTimerBuffer49B6E0()), 0)
+			ownedServerWindowText(win, gui.EventStaticTextSetText, unsafe.Pointer(questGameOverTimerBuffer49B6E0()), 0)
 			return 0
 		},
 	}

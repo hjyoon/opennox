@@ -7728,11 +7728,39 @@
       "purpose": "Visit the cells intersecting the search square and consider visible drawables only. Compare signed DWORD squared distances against both the radius and an initial limit of 999999999, keeping the first result on ties. PE32 file offset 0x09ABF0."
     },
     {
+      "name": "loadQuestGameOverWindow_49B3E0",
+      "address": "0x0049B3E0",
+      "size": 58,
+      "sha256": "0f1d07042148776273b55d4b61aa205adb88554b3440ffbd32aa0167427d075c",
+      "purpose": "Load GGOver.wnd with its original procedure, publish the root and hide and disable it."
+    },
+    {
+      "name": "handleQuestGameOverEvent_49B420",
+      "address": "0x0049B420",
+      "size": 103,
+      "sha256": "451a2ce304b35076b4d7ac65cdd3811d7d62d979de1f11f9dde69484b47d3bf1",
+      "purpose": "Handle control activation, play the button sound and dispatch Exit or the two-byte Continue packet."
+    },
+    {
+      "name": "destroyQuestGameOverWindow_49B490",
+      "address": "0x0049B490",
+      "size": 25,
+      "sha256": "11d8e07e8c1840fce66c67ddcbb22dfa5851148a64ea4bae84e067eaac8572b8",
+      "purpose": "Destroy the current result window, clear its root slot and retain the destroy return word."
+    },
+    {
       "name": "showQuestGameOverResults_49B4B0",
       "address": "0x0049B4B0",
       "size": 502,
       "sha256": "7b2d72341c7cace17e485bcbe51a9e44b7243037e3bbe713a879dc031dfe7f60",
       "purpose": "Show and populate the live Quest result window, then store and return the same game frame."
+    },
+    {
+      "name": "hideQuestGameOverWindow_49B6B0",
+      "address": "0x0049B6B0",
+      "size": 38,
+      "sha256": "30a253884f8c7664f36ee688e2f78faafd4b9253aa005aff09bd1f4354028f26",
+      "purpose": "Hide and disable the live result window and release GUI focus."
     },
     {
       "name": "sub_49B6E0",

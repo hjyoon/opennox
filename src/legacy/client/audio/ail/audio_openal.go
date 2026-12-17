@@ -237,22 +237,16 @@ type audioStream struct {
 	h Stream
 	d *audioDriver
 
-	next   *audioStream
-	source openal.Source
-	hwbuf  openal.Buffers
-	// Keep allocated IDs separate from the mutable recycling free list.
-	ownedBuffers openal.Buffers
-	hwready      int
+	next *audioStream
+	audioSampleOutput
+	hwready int
 
 	playing bool
 	eof     bool
 	dialog  bool
 
-	dec audioDecoder
-}
-
-func (s *audioStream) Channels() int {
-	return s.dec.Channels()
+	dec   audioDecoder
+	music *milesMusicStream
 }
 
 type audioTimer struct {
@@ -463,6 +457,15 @@ func openAudio(path string) (audioDecoder, error) {
 }
 
 func (dig Driver) OpenStream(name string) Stream {
+	return dig.openStream(name, false)
+}
+
+// OpenMusicStream uses the original Miles byte cursor for PCM and IMA WAV.
+func (dig Driver) OpenMusicStream(name string) Stream {
+	return dig.openStream(name, true)
+}
+
+func (dig Driver) openStream(name string, music bool) Stream {
 	if audioDebug {
 		audioLog.Println("AIL_open_stream")
 	}
@@ -481,29 +484,31 @@ func (dig Driver) OpenStream(name string) Stream {
 		return 0
 	}
 
-	dec, err := openAudio(name)
+	s := &audioStream{d: d, h: Stream(handles.New())}
+	var err error
+	if music && strings.EqualFold(filepath.Ext(name), ".wav") {
+		s.music, err = openMilesMusicStream_2101FD40(d, name)
+	}
+	if err == nil && s.music == nil {
+		s.dec, err = openAudio(name)
+	}
 	if err != nil {
-		audioLog.Println(err)
+		audioLog.Printf("open stream %q: %v", name, err)
 		return 0
 	}
-
-	s := &audioStream{
-		d:   d,
-		h:   Stream(handles.New()),
-		dec: dec,
+	bufferCount := 2
+	if s.music != nil {
+		bufferCount = milesMixQueueLength
 	}
-	s.source = openal.NewSource()
-	if !audioCheckError() {
-		dec.Close()
+	s.audioSampleOutput = newAudioSampleOutput(bufferCount)
+	if s.source == 0 {
+		s.closeInput()
 		return 0
 	}
-	s.hwbuf = openal.NewBuffers(2)
-	s.ownedBuffers = append(openal.Buffers(nil), s.hwbuf...)
-	s.hwready = 2
-	if !audioCheckError() {
-		s.source.Delete()
-		dec.Close()
-		return 0
+	s.hwready = len(s.hwbuf)
+	if s.music != nil && d.directChannels != 0 {
+		const alDirectChannels = 0x1033
+		s.source.Seti(alDirectChannels, d.directChannels)
 	}
 
 	d.mu.Lock()
@@ -511,7 +516,7 @@ func (dig Driver) OpenStream(name string) Stream {
 	d.streamHead = s
 	d.stats.StreamsOpened++
 	lowerName := strings.ToLower(filepath.ToSlash(name))
-	if strings.HasPrefix(lowerName, "music/") {
+	if music || strings.HasPrefix(lowerName, "music/") {
 		d.stats.MusicStreamsOpened++
 	} else if strings.HasPrefix(lowerName, "dialog/") && filepath.Base(lowerName) != "empty.wav" {
 		s.dialog = true
@@ -523,6 +528,14 @@ func (dig Driver) OpenStream(name string) Stream {
 	audioStreams.byHandle[s.h] = s
 	audioStreams.Unlock()
 	return s.h
+}
+
+func (s *audioStream) closeInput() {
+	if s.music != nil {
+		_ = s.music.file.Close()
+	} else {
+		s.dec.Close()
+	}
 }
 
 func (h Stream) Close() error {
@@ -554,10 +567,8 @@ func (h Stream) Close() error {
 	if s.dialog {
 		s.d.stats.DialogBuffersProcessed += processed
 	}
-	s.source.Stop()
-	s.source.Delete()
-	s.ownedBuffers.Delete()
-	s.dec.Close()
+	s.audioSampleOutput.close()
+	s.closeInput()
 	return nil
 }
 
@@ -791,6 +802,15 @@ func Serve() {
 		default:
 			d.mu.Lock()
 			d.serviceMixedSamples()
+			// The Miles music queue has the same short fragments as the
+			// effects ring. Service it on each frame, between 20 Hz ticks.
+			if !d.outputPaused {
+				for stream := d.streamHead; stream != nil; stream = stream.next {
+					if stream.music != nil {
+						stream.work()
+					}
+				}
+			}
 			d.mu.Unlock()
 		}
 	}
@@ -971,6 +991,12 @@ func (h Stream) SetPosition(offset int) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	if s.music != nil {
+		s.discardMusicOutput()
+		s.music.setPosition_21020A10(offset)
+		s.eof = false
+		return
+	}
 	s.unqueueBuffers(true)
 	s.source.Stop()
 	s.unqueueBuffers(false)
@@ -989,7 +1015,13 @@ func (h Stream) SetVolume(volume int) {
 	if s == nil {
 		return
 	}
-	s.source.Setf(openal.AlGain, float32(volume)/127.0)
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
+	if s.music != nil {
+		s.music.voice.volume = min(127, max(0, volume))
+	} else {
+		s.source.Setf(openal.AlGain, float32(volume)/127.0)
+	}
 }
 
 func (h Timer) SetFrequency(hertz uint) {
@@ -1148,6 +1180,8 @@ func (h Timer) Stop() {
 	}
 }
 
+// Position returns the Miles byte cursor for PCM and IMA WAV music. Other
+// streams retain the decoded frame cursor used by their existing callers.
 func (h Stream) Position() int {
 	if audioDebug {
 		audioLog.Println("AIL_stream_position")
@@ -1161,6 +1195,9 @@ func (h Stream) Position() int {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	if s.music != nil {
+		return s.music.position_21020BE0()
+	}
 	return s.dec.Position()
 }
 
@@ -1187,7 +1224,7 @@ func (d *audioDriver) activeSampleStatus() uint32 {
 	return SampleStatusPlaying
 }
 
-// SetPlaybackPaused suspends the device and releases the mixed effects ring.
+// SetPlaybackPaused suspends the device and releases the Miles output queues.
 func (dig Driver) SetPlaybackPaused(paused bool) bool {
 	// Closing removes the driver from this map before destroying its device.
 	audioDrivers.RLock()
@@ -1212,6 +1249,11 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 		// Miles 2100FEF8–2100FF8B releases the old output. The sample
 		// cursors already reflect what the mixer submitted to that ring.
 		d.discardMixedOutput()
+		for stream := d.streamHead; stream != nil; stream = stream.next {
+			if stream.music != nil {
+				stream.discardMusicOutput()
+			}
+		}
 	}
 	for _, s := range d.sampleSlots {
 		if s != nil {
@@ -1477,44 +1519,33 @@ func (s *audioStream) work() {
 	if !s.playing {
 		return
 	}
-	channels := s.Channels()
-	// We need to queue 100ms of audio data.
-	sampleRate := s.dec.SampleRate()
-	minSamples := sampleRate * channels / 10
+	format, sampleRate := openal.FormatStereo16, int32(milesPlaybackRate_431212)
+	var minSamples int
+	if s.music == nil {
+		channels := s.dec.Channels()
+		sampleRate = int32(s.dec.SampleRate())
+		minSamples = int(sampleRate) * channels / 10
+		if channels == 1 {
+			format = openal.FormatMono16
+		}
+	}
 
 	s.unqueueBuffers(true)
 
-	const scratchSamples = 16 * 1024 * 3
 	for s.hwready != 0 && !s.eof {
-		if cap(s.d.decodePCM) < scratchSamples {
-			s.d.decodePCM = make([]int16, scratchSamples)
+		var pcm []int16
+		if s.music != nil {
+			pcm, s.eof = s.music.mixFragment()
+		} else {
+			pcm = s.decodeBatch(minSamples)
 		}
-		buffer := s.d.decodePCM[:scratchSamples:scratchSamples]
-		offset := 0
-
-		for offset < minSamples {
-			samples, ok := s.dec.Decode(buffer[offset : minSamples*2])
-			if !ok {
-				s.eof = true
-			}
-			if samples == 0 {
-				break
-			}
-			offset += int(samples)
-		}
-
-		if offset == 0 {
+		if len(pcm) == 0 {
 			break
 		}
 
 		s.hwready--
 
-		format := openal.FormatMono16
-		if channels != 1 {
-			format = openal.FormatStereo16
-		}
-
-		s.hwbuf[s.hwready].SetDataInt16(format, buffer[:offset], int32(sampleRate))
+		s.hwbuf[s.hwready].SetDataInt16(format, pcm, sampleRate)
 		if !audioCheckError() {
 			s.hwready++
 			return
@@ -1536,6 +1567,34 @@ func (s *audioStream) work() {
 	} else if s.eof && s.hwready == len(s.hwbuf) {
 		s.playing = false
 	}
+}
+
+func (s *audioStream) decodeBatch(minSamples int) []int16 {
+	// Queue about 100 ms for streams using a decoded codec.
+	const scratchSamples = 16 * 1024 * 3
+	if cap(s.d.decodePCM) < scratchSamples {
+		s.d.decodePCM = make([]int16, scratchSamples)
+	}
+	buffer := s.d.decodePCM[:scratchSamples:scratchSamples]
+	offset := 0
+	for offset < minSamples {
+		samples, ok := s.dec.Decode(buffer[offset : minSamples*2])
+		if !ok {
+			s.eof = true
+		}
+		if samples == 0 {
+			break
+		}
+		offset += samples
+	}
+	return buffer[:offset]
+}
+
+func (s *audioStream) discardMusicOutput() {
+	s.unqueueBuffers(true)
+	s.source.Stop()
+	s.audioSampleOutput.clearQueue()
+	s.hwready = len(s.hwbuf)
 }
 
 func (d *audioDriver) doWork() {

@@ -18,7 +18,7 @@ const (
 	PlaybackPausing
 )
 
-// MusicState stores the track index, volume, and resume position at PE32 offsets 0, 4, and 8.
+// MusicState stores the track index, volume, and Miles resume byte position at PE32 offsets 0, 4, and 8.
 // The fourth DWORD at offset 12 travels with music requests and save data.
 type MusicState struct {
 	TrackIndex, Volume, Position, SavedWord12 uint32
@@ -199,7 +199,7 @@ func (m *Module) startTrack_43D6C0(request *MusicState) bool {
 	if !strings.Contains(trackFile, ".") {
 		path += ".wav"
 	}
-	stream := m.musicDriver_69BA8C.OpenStream(path)
+	stream := m.musicDriver_69BA8C.OpenMusicStream(path)
 	if stream == 0 {
 		if m.dialogBlocksCDFallback() {
 			return false
@@ -210,7 +210,7 @@ func (m *Module) startTrack_43D6C0(request *MusicState) bool {
 		}
 		*m.usingCDInstallPath_59DBE8 = 1
 		cdPath := filepath.Join(cdInstallDir, path)
-		stream = m.musicDriver_69BA8C.OpenStream(cdPath)
+		stream = m.musicDriver_69BA8C.OpenMusicStream(cdPath)
 		if stream == 0 {
 			return false
 		}

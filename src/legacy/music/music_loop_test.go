@@ -160,8 +160,12 @@ func TestMusicLoopChild(t *testing.T) {
 	}
 	const frames = 747519
 	const rate = 22050
+	const dataBytes = 753664
 	if binary.LittleEndian.Uint32(data[24:28]) != rate || string(data[40:44]) != "fact" || binary.LittleEndian.Uint32(data[48:52]) != frames {
 		t.Fatal("stock sample rate/fact duration mismatch")
+	}
+	if string(data[52:56]) != "data" || binary.LittleEndian.Uint32(data[56:60]) != dataBytes {
+		t.Fatal("stock compressed data chunk mismatch")
 	}
 	before := sha256.Sum256(data)
 	runtime.LockOSThread()
@@ -177,10 +181,15 @@ func TestMusicLoopChild(t *testing.T) {
 	})
 	var tick uint64
 	m := newMusicLoopModule(t, filepath.Dir(path), driver, &tick)
-	m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: 1, Volume: 50, Position: frames - rate})
+	const savedBytePosition = dataBytes - 22050
+	const resumedBlock = 731136
+	m.QueueMusicRequest_43D9E0(MusicState{TrackIndex: 1, Volume: 50, Position: savedBytePosition})
 	m.UpdatePlayback_43D440()
-	if m.playingTrack_69B970.Position != frames-rate || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Request.Position != 0 || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Started != 1 {
+	if m.playingTrack_69B970.Position != savedBytePosition || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Request.Position != 0 || m.trackSlots_69B980[m.trackSlotIndex_69BA74].Started != 1 {
 		t.Fatalf("native first resume did not consume its position: playing=%+v block=%+v", m.playingTrack_69B970, m.trackSlots_69B980[m.trackSlotIndex_69BA74])
+	}
+	if request := m.CurrentMusicRequest_43DD10(); request.Position != resumedBlock {
+		t.Fatalf("music snapshot after seek = %d bytes, want %d", request.Position, resumedBlock)
 	}
 	firstStream := m.playingStream_69BA80
 	var fullStream ail.Stream
@@ -200,14 +209,14 @@ func TestMusicLoopChild(t *testing.T) {
 				}
 			} else if m.playingStream_69BA80 != fullStream {
 				elapsed := time.Since(fullStarted)
-				if m.playingTrack_69B970.Position != 0 || maxPosition != frames || elapsed < 33*time.Second || driver.PlaybackStats().StreamBuffersProcessed == 0 {
-					t.Fatalf("shortened native loop: next=%+v frames=%d elapsed=%s stats=%+v", m.playingTrack_69B970, maxPosition, elapsed, driver.PlaybackStats())
+				if m.playingTrack_69B970.Position != 0 || maxPosition != dataBytes || elapsed < 33*time.Second || driver.PlaybackStats().StreamBuffersProcessed == 0 {
+					t.Fatalf("shortened native loop: next=%+v bytes=%d elapsed=%s stats=%+v", m.playingTrack_69B970, maxPosition, elapsed, driver.PlaybackStats())
 				}
 				after, err := os.ReadFile(path)
 				if err != nil || sha256.Sum256(after) != before {
 					t.Fatal("stock audio changed during playback")
 				}
-				t.Logf("actual OpenAL null ADPCM: resumed last second -> full %d frames at %d Hz (%.6f seconds, observed %s) -> next loop at zero; stats=%+v", frames, rate, float64(frames)/rate, elapsed, driver.PlaybackStats())
+				t.Logf("actual OpenAL null ADPCM: resumed byte %d -> full %d bytes (observed %s) -> next loop at zero; stats=%+v", resumedBlock, dataBytes, elapsed, driver.PlaybackStats())
 				return
 			}
 		}

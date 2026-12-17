@@ -24,6 +24,10 @@ func (dig Driver) OpenStream(name string) Stream {
 	return Stream(h)
 }
 
+func (dig Driver) OpenMusicStream(name string) Stream {
+	return dig.OpenStream(name)
+}
+
 func (h Stream) Close() error {
 	handles.AssertValid(uintptr(h))
 	return nil

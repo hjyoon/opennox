@@ -145,6 +145,37 @@ func TestOpenALDeviceFocusPause(t *testing.T) {
 	}
 }
 
+func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T) {
+	h := openPlaybackTestDriver(t)
+	// Drive only the frame service, with no 20 Hz driver tick to fall back to.
+	h.get().t.Stop()
+	s := h.OpenMusicStream(silentPlaybackWAV(t, 2*time.Second))
+	if s == 0 {
+		t.Fatal("cannot open Miles PCM music")
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	s.Start()
+	Serve()
+	pos := s.Position()
+	if pos == 0 || s.get().hwready != 0 {
+		t.Fatalf("frame service did not fill the music queue: position=%d, available buffers=%d", pos, s.get().hwready)
+	}
+	if !h.SetPlaybackPaused(true) {
+		t.Skip("OpenAL playback device does not support pausing output")
+	}
+	Serve()
+	if got := s.Position(); got != pos || s.get().hwready != milesMixQueueLength {
+		t.Fatalf("focus release: position=%d, want %d, available=%d", got, pos, s.get().hwready)
+	}
+	if !h.SetPlaybackPaused(false) {
+		t.Fatal("cannot resume OpenAL output")
+	}
+	Serve()
+	if got := s.Position(); got <= pos || s.get().hwready != 0 {
+		t.Fatalf("focus gain did not refill from %d: position=%d, available=%d", pos, got, s.get().hwready)
+	}
+}
+
 func TestOpenALMixedFocusReleaseDiscardsQueuedOutput(t *testing.T) {
 	h := openPlaybackTestDriver(t)
 	d := h.get()

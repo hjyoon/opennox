@@ -69,7 +69,9 @@ func (s *audioSample) mixSample_2100E760(dst []int32, scratch []int16) int {
 	}
 	if ended {
 		s.status.Store(SampleStatusDone)
-		s.mixedPlayback.finished = true
+		if s.mixedPlayback != nil {
+			s.mixedPlayback.finished = true
+		}
 	}
 	s.bmu.Unlock()
 	s.notifyEndCallbacks(completed, ended)

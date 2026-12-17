@@ -36692,6 +36692,13 @@
       "size": 82,
       "sha256": "9afa4d4e3ba5ad9c4f820f2a1c13fe538c12832a4558fb0b55713b4129e66dc4",
       "purpose": "Looks up the host slot and waits for map readiness, then restores and removes the pending character save."
+    },
+    {
+      "name": "beginQuestShutdownSaves_4DCD40",
+      "address": "0x004DCD40",
+      "size": 186,
+      "sha256": "b6169568c7140c9693b319420f5929dfca6f1694ff474469ff13ed641e804c88",
+      "purpose": "Closes the session for new joins, saves eligible Quest players and advances through the live roster after each write, send and cleanup."
     }
   ],
   "data": [

@@ -683,12 +683,14 @@ func setSoloSaveMapPath_4DB270(path string) {
 	soloMapRestore.path = path
 }
 
+// GAME.EXE 004DCDE2 advances through the live player list after each save.
 func beginQuestShutdownSaves_4DCD40() {
 	questHostWasClosedBeforeSaving_751F3C = gameIsClosed()
 	serverSetClosed()
 	questShutdownAfterSaveTransfers_751F38 = true
 	path := datapath.Save("_temp_.dat")
-	for _, unit := range noxServer.Players.ListUnits() {
+	s := noxServer
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
 		update := unit.UpdateDataPlayer()
 		player := update.Player
 		if player.QuestParticipation != 0 && update.QuestSavePending != 1 {

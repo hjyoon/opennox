@@ -64,7 +64,8 @@ func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 
 		r.SetWindowedSize(image.Point{}, true)
 		check(menu, true)
-		r.SetWindowMode(fullscreen)
+		r.RestoreInitialWindowMode(fullscreen)
+		r.RestoreInitialWindowMode(0)
 		if r.WindowMode() != fullscreen || !r.IsFullScreen() {
 			t.Fatalf("legacy window mode %d was not retained", fullscreen)
 		}

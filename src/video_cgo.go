@@ -110,10 +110,6 @@ func setVideoCanvasSize(sz image.Point) {
 	nox_win_height = sz.Y
 }
 
-func cfgUpdateFullScreen() {
-	g_fullscreen_cfg = noxClient.GetWindowMode()
-}
-
 func nox_video_setGammaSlider(v int) {
 	setGammaSliderOpts(v)
 }

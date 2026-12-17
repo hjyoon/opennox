@@ -47,9 +47,6 @@ var (
 	noxVideoGamma = float32(gammaDef)
 
 	nox_video_cutSize = 100
-
-	g_scaled_cfg     = 0
-	g_fullscreen_cfg = 0
 )
 
 func init() {
@@ -152,10 +149,6 @@ func setClampedVideoCanvasSize(mode image.Point) {
 		mode.Y = max.Y
 	}
 	setVideoCanvasSize(mode)
-}
-
-func changeWindowedOrFullscreen() {
-	cfgUpdateFullScreen()
 }
 
 func nox_video_setCutSize(v int) {

@@ -42,15 +42,15 @@ func testOptionsVideoApply(t *testing.T, c *Client, sc *headless.Seat, phase str
 			c.Win.SetWindowedSize(image.Point{}, true)
 			sc.ResizeScreen(menuWindow)
 			c.UpdateFullScreen(mode)
-			g_fullscreen_cfg = 99 // A deliberately different save checkpoint.
+			legacyConfigWindowMode = 99 // A deliberately different save checkpoint.
 			guiOptionsRes = res
 			legacy.Nox_video_applyOptions()
 			wantSize, wantCheckpoint := res, mode
 			if phase == "video-apply-e2e" {
 				wantSize, wantCheckpoint = initial, 99
 			}
-			if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != wantSize || g_fullscreen_cfg != wantCheckpoint || c.GetWindowMode() != mode {
-				t.Fatalf("%s resolution %d mode %d: seat=%v game=%v checkpoint=%d live=%d; want %v/%v/%d", phase, index, mode, sc.ScreenSize(), c.configuredGameResolution(), g_fullscreen_cfg, c.GetWindowMode(), menuWindow, wantSize, wantCheckpoint)
+			if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != wantSize || legacyConfigWindowMode != wantCheckpoint || c.GetWindowMode() != mode {
+				t.Fatalf("%s resolution %d mode %d: seat=%v game=%v checkpoint=%d live=%d; want %v/%v/%d", phase, index, mode, sc.ScreenSize(), c.configuredGameResolution(), legacyConfigWindowMode, c.GetWindowMode(), menuWindow, wantSize, wantCheckpoint)
 			}
 		}
 	}

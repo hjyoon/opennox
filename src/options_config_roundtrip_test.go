@@ -386,7 +386,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		// The live renderer mode is intentionally different from its save
 		// checkpoint. Only the real close/apply path should synchronize it.
 		c.UpdateFullScreen(windowMode)
-		if g_fullscreen_cfg != seedWindowMode {
+		if legacyConfigWindowMode != seedWindowMode {
 			t.Fatal("live window mode changed the save checkpoint too early")
 		}
 		for i, ptr := range []unsafe.Pointer{legacy.EffectsVolumeTimers_5A601C(), legacy.DialogVolumeTimers_5A4FE4(), legacy.MusicVolumeTimers_59DBEC()} {
@@ -449,7 +449,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
-		if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
+		if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != guiOptionsRes || c.GetWindowMode() != windowMode || legacyConfigWindowMode != windowMode {
 			t.Fatal("options close did not save the game resolution while retaining the menu window")
 		}
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {

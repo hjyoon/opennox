@@ -31,6 +31,8 @@ var (
 	legacyGamma2                 = 1.0
 	legacyGamma                  = 1     // GAME.EXE 0059ABD4 stores the legacy level. The OpenNox slider uses video.gamma.
 	videoHardwareProfiled_699174 = false // GAME.EXE 0044481E sets this PE32 flag after profiling.
+	legacyConfigWindowMode       int     // OpenNox window mode recorded when saving Options.
+	legacyConfigStretch          int     // OpenNox disk value used when video.stretch is unavailable in YAML.
 )
 
 func writeLegacyConfigOrLog(path string) {
@@ -162,22 +164,21 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 		progress, _, _ := legacycrt.ScanDecimalInt32(token)
 		setCampaignProgressFlags_578DE0(byte(progress))
 	case "Fullscreen":
-		v, err := strconv.Atoi(kv.Value)
+		mode, err := strconv.Atoi(kv.Value)
 		if err != nil {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
-		g_fullscreen_cfg = v
-		if noxClient.GetWindowMode() <= -4 {
-			noxClient.UpdateFullScreen(g_fullscreen_cfg)
+		if noxClient.Client != nil && noxClient.Win != nil {
+			noxClient.Win.RestoreInitialWindowMode(mode)
 		}
-		changeWindowedOrFullscreen()
+		syncLegacyConfigWindowMode()
 	case "Stretched":
-		v, err := strconv.Atoi(kv.Value)
+		stretch, err := strconv.Atoi(kv.Value)
 		if err != nil {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
-		g_scaled_cfg = v
-		noxClient.setStretchIfNotSet(v != 0)
+		legacyConfigStretch = stretch
+		noxClient.setStretchIfNotSet(stretch != 0)
 	case "InputSensitivity":
 		v, err := strconv.ParseFloat(kv.Value, 32)
 		if err != nil {
@@ -279,11 +280,15 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	writeLegacyServerConfig(sect, settings)
 }
 
+func syncLegacyConfigWindowMode() {
+	legacyConfigWindowMode = noxClient.GetWindowMode()
+}
+
 func writeLegacyDisplayConfig(sect *cfg.Section) {
 	mode := noxClient.configuredGameResolution()
 	sect.Set("VideoMode", fmt.Sprintf("%d %d 16", mode.X, mode.Y))
-	sect.Set("Stretched", strconv.Itoa(g_scaled_cfg))
-	sect.Set("Fullscreen", strconv.Itoa(g_fullscreen_cfg))
+	sect.Set("Stretched", strconv.Itoa(legacyConfigStretch))
+	sect.Set("Fullscreen", strconv.Itoa(legacyConfigWindowMode))
 	sect.Set("VideoSize", strconv.Itoa(nox_video_getCutSize()))
 	sect.Set("Gamma", strconv.Itoa(legacyGamma))
 	if legacyGamma2Set {

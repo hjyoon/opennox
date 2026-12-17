@@ -174,7 +174,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			label := fmt.Sprintf("mode %d size %v", windowMode, size)
 			before, beforeResize := noxPixBuffer.img, resizes
 			videoUpdateGameMode(size)
-			if c.configuredGameResolution() != size || sc.ScreenSize() != menuWindow || g_fullscreen_cfg != windowMode {
+			if c.configuredGameResolution() != size || sc.ScreenSize() != menuWindow || legacyConfigWindowMode != windowMode {
 				t.Fatalf("%s: staged option changed the menu window or failed to save the game mode", label)
 			}
 			// Shell options stage the game resolution; the menu canvas remains

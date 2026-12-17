@@ -327,6 +327,13 @@ func (r *Renderer) SetWindowMode(mode int) {
 	r.applyWindowedPolicy(wasFullscreen)
 }
 
+// RestoreInitialWindowMode applies the persisted preference before an explicit window mode has been selected.
+func (r *Renderer) RestoreInitialWindowMode(mode int) {
+	if r.windowMode <= legacyWindowModeUnset {
+		r.SetWindowMode(mode)
+	}
+}
+
 // ToggleWindowMode switches window/fullscreen mode for the renderer's screen.
 func (r *Renderer) ToggleWindowMode() {
 	switch screenModeForLegacyWindowMode(r.windowMode) {

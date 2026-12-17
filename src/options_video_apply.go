@@ -14,7 +14,7 @@ import (
 // applyOptionsVideoMode synchronizes the legacy save checkpoint on close.
 func applyOptionsVideoMode() {
 	if noxClient.canApplyGameResolution() {
-		cfgUpdateFullScreen()
+		syncLegacyConfigWindowMode()
 		return
 	}
 	if !env.IsE2E() {
@@ -72,7 +72,7 @@ func (c *Client) applyPendingGameResolution() error {
 	}
 	c.resizeGameVideoView(view, videoCanvasSize())
 	storeOptionsResolution(resolution)
-	cfgUpdateFullScreen()
+	syncLegacyConfigWindowMode()
 	if err := writeLegacyConfig_433290("nox.cfg"); err != nil {
 		configLog.Printf("cannot save game resolution: %v", err)
 	}

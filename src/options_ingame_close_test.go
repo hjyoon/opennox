@@ -191,14 +191,14 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		root.Show()
 		quit.Show()
 		c.UpdateFullScreen(-2)
-		g_fullscreen_cfg = -3
+		legacyConfigWindowMode = -3
 		writeSentinel()
 		close := root.ChildByID(371)
 		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
 			t.Fatalf("unchanged-resolution C Close returned %d", got)
 		}
-		if sc.ScreenSize() != openedSize || c.configuredGameResolution() != openedSize || g_fullscreen_cfg != -2 || !root.GetFlags().IsHidden() {
-			t.Fatalf("unchanged-resolution Close changed the size or missed its checkpoint: seat=%v game=%v checkpoint=%d", sc.ScreenSize(), c.configuredGameResolution(), g_fullscreen_cfg)
+		if sc.ScreenSize() != openedSize || c.configuredGameResolution() != openedSize || legacyConfigWindowMode != -2 || !root.GetFlags().IsHidden() {
+			t.Fatalf("unchanged-resolution Close changed the size or missed its checkpoint: seat=%v game=%v checkpoint=%d", sc.ScreenSize(), c.configuredGameResolution(), legacyConfigWindowMode)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {
@@ -225,7 +225,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		c.UpdateFullScreen(-3)
 		c.Win.SetWindowedSize(initial, true)
 		c.UpdateFullScreen(-2) // Live borderless, different from the save checkpoint.
-		g_fullscreen_cfg = -3
+		legacyConfigWindowMode = -3
 		writeSentinel()
 		control := root.ChildByID(uint(legacy.OptionsResolutionFirstID + index))
 		if control == nil {
@@ -237,7 +237,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if guiOptionsRes != res || viper.GetInt(configVideoWidth) != res.X || viper.GetInt(configVideoHeight) != res.Y {
 			t.Fatalf("C selection %d did not reach the real configuration handler", index)
 		}
-		if sc.ScreenSize() != initial || c.configuredGameResolution() != initial || g_fullscreen_cfg != -3 {
+		if sc.ScreenSize() != initial || c.configuredGameResolution() != initial || legacyConfigWindowMode != -3 {
 			t.Fatal("resolution selection applied before options close")
 		}
 		switch phase {
@@ -259,8 +259,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if phase == "ingame-save" {
 			wantMode, wantCheckpoint = res, -2
 		}
-		if got := sc.ScreenSize(); got != initial || c.configuredGameResolution() != wantMode || g_fullscreen_cfg != wantCheckpoint {
-			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%v/%d", phase, index, got, c.configuredGameResolution(), g_fullscreen_cfg, initial, wantMode, wantCheckpoint)
+		if got := sc.ScreenSize(); got != initial || c.configuredGameResolution() != wantMode || legacyConfigWindowMode != wantCheckpoint {
+			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%v/%d", phase, index, got, c.configuredGameResolution(), legacyConfigWindowMode, initial, wantMode, wantCheckpoint)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {

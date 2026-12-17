@@ -464,7 +464,7 @@ func queryGameVideoMode_43BEB0(width, height, depth *int) {
 
 func videoUpdateGameMode(mode image.Point) {
 	noxClient.setConfiguredGameResolution(mode)
-	changeWindowedOrFullscreen()
+	syncLegacyConfigWindowMode()
 }
 
 func startOptionsMenuSlideOut_4AA9C0() int {

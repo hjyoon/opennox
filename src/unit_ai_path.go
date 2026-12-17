@@ -36,10 +36,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	startCell := s.aiPathGridCell50BA00(origin)
 	s.adjustPathStartFromWall_50C8D0(creature, &startCell)
 	startCellBlocked := !s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(startCell.X), int(startCell.Y))
-	startCellRejected := false
-	if acceptCell != nil && !acceptCell(creature, int(startCell.X), int(startCell.Y)) {
-		startCellRejected = true
-	}
+	startCellRejected := acceptCell != nil && !acceptCell(creature, int(startCell.X), int(startCell.Y))
 	targetCell := s.aiPathGridCell50BA00(targetPosition)
 	targetX := targetCell.X
 	targetY := targetCell.Y
@@ -52,22 +49,14 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	startNode := s.AI.Paths.NewVisitNode()
 	startNode.CellX = uint16(int16(startCell.X))
 	startNode.CellY = uint16(int16(startCell.Y))
-	startX := startNode.CellX
-	startY := startNode.CellY
 	startNode.Parent = nil
 	startNode.Next = nil
-	frontier := startNode
 
-	s.AI.Paths.MapIndex(int(startX), int(startY)).VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
-	for depth := int32(0); ; {
-		currentNode := frontier
-		frontier = nil
+	s.AI.Paths.MapIndex(int(startNode.CellX), int(startNode.CellY)).VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
+	for depth, frontier := int32(0), startNode; frontier != nil; depth++ {
 		var nextFrontier *server.AIVisitNode
 		var foundPassableCell, foundAcceptedCell bool
-		if currentNode == nil {
-			goto trimFrontier
-		}
-		for {
+		for currentNode := frontier; currentNode != nil; currentNode = currentNode.Next {
 			currentX := int32(currentNode.CellX)
 			currentY := int32(currentNode.CellY)
 			distanceSquared := (currentX-targetX)*(currentX-targetX) + (currentY-targetY)*(currentY-targetY)
@@ -99,20 +88,15 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 				}
 				neighborCell.VisitedGeneration = s.AI.Paths.VisitGeneration_81AE84
 				if neighborX == targetX && neighborY == targetY {
-					var currentCellCenter, exactTarget types.Pointf
-					currentCellCenter.X = float32(int32(currentNode.CellX)*23 + 11)
-					currentCellCenter.Y = float32(int32(currentNode.CellY)*23 + 11)
-					exactTarget.X = targetPosition.X
-					exactTarget.Y = targetPosition.Y
+					currentCellCenter := types.Ptf(float32(currentX*23+11), float32(currentY*23+11))
+					exactTarget := *targetPosition
 					if s.MapTraceObstacles(creature, currentCellCenter, exactTarget) {
-						if creature.ObjFlags&0x4000 != 0 {
-							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
-								goto enqueueNeighbor
-							}
-						} else {
-							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors) {
-								goto enqueueNeighbor
-							}
+						traceFlags := server.MapTraceIncludeDoors
+						if creature.ObjFlags.Has(object.FlagAirborne) {
+							traceFlags |= server.MapTraceIgnoreWindows
+						}
+						if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, traceFlags) {
+							goto enqueueNeighbor
 						}
 					}
 				}
@@ -185,22 +169,15 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 				linkedNode.Next = nextFrontier
 				nextFrontier = linkedNode
 			}
-			currentNode = currentNode.Next
-			if currentNode == nil {
-				break
-			}
 		}
 		frontier = nextFrontier
-	trimFrontier:
 		if foundPassableCell {
 			frontier = filterAIPathFrontier_50BDFA(frontier, creature, s.AI.Paths.PathCellIsPassable_50B8A0)
 			startCellBlocked = false
-			foundPassableCell = false
 		}
 		if foundAcceptedCell {
 			frontier = filterAIPathFrontier_50BDFA(frontier, creature, acceptCell)
 			startCellRejected = false
-			foundAcceptedCell = false
 		}
 		if frontier == nil {
 			break
@@ -213,7 +190,6 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 			s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 			return
 		}
-		depth++
 	}
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search space\n", s.Frame(), creature, creature.NetCode)

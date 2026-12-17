@@ -171,6 +171,61 @@ func TestAIPathSearch50BA00BlockedStartAndDiagonalWall(t *testing.T) {
 	}
 }
 
+func TestAIPathSearch50BA00TraversesTwoHoles(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Close)
+	if s.Walls.Init() == 0 {
+		t.Fatal("cannot initialize the wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+	s.Map.Init()
+	t.Cleanup(s.Map.Free)
+	s.AI.Paths.Init(s.Server)
+	t.Cleanup(s.AI.Paths.Free)
+	s.Rand.Logic.Reset(93)
+
+	for _, link := range []struct {
+		cell        image.Point
+		destination image.Point
+		netCode     uint32
+	}{
+		{image.Pt(8, 8), image.Pt(80, 87), 777},
+		{image.Pt(80, 87), image.Pt(160, 160), 888},
+	} {
+		pos := types.Ptf(float32(link.cell.X*23)+2.5, float32(link.cell.Y*23)+2.5)
+		hole := &server.Object{
+			ObjClass: object.ClassHole, ObjFlags: object.FlagActive | object.FlagEnabled,
+			WorldPosition: pos, NextPosition: pos, NetCode: link.netCode,
+			CollideData: unsafe.Pointer(&server.HoleCollideData{
+				DestinationX: int32(link.destination.X*23 + 2),
+				DestinationY: int32(link.destination.Y*23 + 2),
+			}),
+		}
+		hole.Shape.Kind = server.ShapeKindCircle
+		hole.Shape.Circle.Radius = 1
+		hole.Shape.Circle.RadiusSquared = 1
+		s.Map.AddObjectToIndex(hole)
+		s.AI.Paths.MapIndex(link.cell.X, link.cell.Y).Flags = server.AIIndexHole
+	}
+
+	start, target := types.Ptf(195.5, 195.5), types.Ptf(3690.25, 3693.75)
+	update := new(server.MonsterUpdateData)
+	creature := &server.Object{ObjClass: object.ClassMonster, WorldPosition: start, UpdateData: unsafe.Pointer(update)}
+	s.searchCreaturePath_50BA00(false, creature, &start, &target, nil, 3)
+
+	// GAME.EXE reconstructs the path forward and records the link IDs from the destination.
+	wantPath := []types.Pointf{types.Ptf(186.5, 186.5), types.Ptf(1842.5, 2003.5), target}
+	if got := s.AI.Paths.WorkingPathPoints_50CB10(); !slices.Equal(got, wantPath) {
+		t.Fatalf("path = %v, want %v", got, wantPath)
+	}
+	if codes := update.PathTraversalNetCodes[:update.PathTraversalCount]; !slices.Equal(codes, []uint32{888, 777}) {
+		t.Fatalf("traversal codes = %v, want [888 777]", codes)
+	}
+	if result, index := s.AI.Paths.ReadDetailedSearchResult_50CAF0(), s.Rand.Logic.Index(); result != server.DetailedPathComplete || index != 119 {
+		t.Fatalf("result = %d, random index = %d, want complete at index 119", result, index)
+	}
+}
+
 func TestAIWaypointSearchGridCell50CB20UsesBinary32X87Conversion(t *testing.T) {
 	s := &Server{Server: new(server.Server)}
 	tests := []struct {

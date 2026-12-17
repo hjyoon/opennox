@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -28,7 +29,17 @@ const (
 const (
 	waypointRouteHistoryLimit_834218 = 256
 	monsterMoveDistanceBias50D3B0    = 0.009999999776482582
+	aiPathDebugBufferOffset_833C50   = 0x833C50 - 0x5D4594
 )
+
+// writeAIPathDebug_5341A0 stores the fixed path diagnostics as C strings.
+func writeAIPathDebug_5341A0(message string) {
+	if noxflags.HasEngine(noxflags.EngineShowAI) {
+		buffer := memmap.Slice(0x5D4594, aiPathDebugBufferOffset_833C50)
+		copy(buffer, message)
+		buffer[len(message)] = 0
+	}
+}
 
 // buildWaypointRoute_547F70 is the native-width counterpart of
 // GAME.EXE 00547F70. The parents map replaces the original visit generation
@@ -59,11 +70,15 @@ func buildWaypointRoute_547F70(start, end *Waypoint, out []*Waypoint, mask byte)
 					reversed[length] = current
 					length++
 				}
+				if length == len(reversed) {
+					writeAIPathDebug_5341A0("BuildWaypointPath: Node list exceeded internal buffer.\n")
+				}
 				count := min(length, len(out))
 				for i := range out[:count] {
 					out[i] = reversed[length-1-i]
 				}
 				if count != length {
+					writeAIPathDebug_5341A0("BuildWaypointPath: Node list too long.\n")
 					return count, monsterWaypointPathTooLong547F70
 				}
 				return count, monsterWaypointPathOK547F70
@@ -219,8 +234,11 @@ func moveMonsterTowardTarget_50D5A0(unit *Object, target types.Pointf, hooks mon
 				hooks.recordWaypointSearchResult(result)
 			}
 		}
-		if update.WaypointCount == 0 && hooks.setDetailedPath != nil {
-			hooks.setDetailedPath(unit, &target)
+		if update.WaypointCount == 0 {
+			writeAIPathDebug_5341A0(" ** Waypoint path failed, doing detailed path\n")
+			if hooks.setDetailedPath != nil {
+				hooks.setDetailedPath(unit, &target)
+			}
 		}
 	}
 

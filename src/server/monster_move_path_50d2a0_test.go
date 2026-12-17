@@ -1,11 +1,15 @@
 package server
 
 import (
+	"bytes"
 	"math"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func moveWaypoint50D2A0(pos types.Pointf) *Waypoint {
@@ -17,6 +21,20 @@ func connectMoveWaypoints50D2A0(from *Waypoint, to ...*Waypoint) {
 	for i, waypoint := range to {
 		from.Links[i].Waypoint = waypoint
 	}
+}
+
+func waypointPathDebugBuffer(t *testing.T) []byte {
+	t.Helper()
+	const flag = noxflags.EngineShowAI
+	oldFlag := noxflags.GetEngine() & flag
+	buffer := memmap.Slice(0x5D4594, 0x833C50-0x5D4594)[:64]
+	oldBuffer := bytes.Clone(buffer)
+	t.Cleanup(func() {
+		noxflags.UnsetEngine(flag)
+		noxflags.SetEngine(oldFlag)
+		copy(buffer, oldBuffer)
+	})
+	return buffer
 }
 
 func TestMonsterBuildWaypointPath547F70PreservesFrontierOrder(t *testing.T) {
@@ -76,6 +94,50 @@ func TestMonsterBuildWaypointPath547F70CapsOriginalOverflow(t *testing.T) {
 				if want := &waypoints[tc.firstPoint+i]; waypoint != want {
 					t.Fatalf("path[%d] = %p, want %p", i, waypoint, want)
 				}
+			}
+		})
+	}
+}
+
+func TestMonsterBuildWaypointPath547F70DebugBuffer(t *testing.T) {
+	const historyMessage = "BuildWaypointPath: Node list exceeded internal buffer.\n\x00"
+	const outputMessage = "BuildWaypointPath: Node list too long.\n\x00"
+	for _, tc := range []struct {
+		name       string
+		enabled    bool
+		nodes      int
+		outputSize int
+		messages   []string
+	}{
+		{"disabled", false, 257, 16, nil},
+		{"exact output", true, 16, 16, nil},
+		{"output limit", true, 17, 16, []string{outputMessage}},
+		{"exact history", true, 256, 256, []string{historyMessage}},
+		{"both limits", true, 256, 16, []string{historyMessage, outputMessage}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			buffer := waypointPathDebugBuffer(t)
+			want := bytes.Repeat([]byte{'_'}, len(buffer))
+			copy(want, "saved\x00")
+			copy(buffer, want)
+			for _, message := range tc.messages {
+				copy(want, message)
+			}
+			noxflags.UnsetEngine(noxflags.EngineShowAI)
+			if tc.enabled {
+				noxflags.SetEngine(noxflags.EngineShowAI)
+			}
+			nodes := make([]Waypoint, tc.nodes)
+			for i := range nodes {
+				nodes[i].Flags = 1
+				nodes[i].LinkFlags = 0x80
+				if i > 0 {
+					connectMoveWaypoints50D2A0(&nodes[i-1], &nodes[i])
+				}
+			}
+			buildWaypointRoute_547F70(&nodes[0], &nodes[len(nodes)-1], make([]*Waypoint, tc.outputSize), 0x80)
+			if !bytes.Equal(buffer, want) {
+				t.Fatalf("path debug buffer = %q, want %q", buffer, want)
 			}
 		})
 	}
@@ -313,6 +375,9 @@ func TestMonsterCreatureSetMovePath50D5A0WaypointFailureFallsBack(t *testing.T) 
 }
 
 func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
+	debugBuffer := waypointPathDebugBuffer(t)
+	noxflags.SetEngine(noxflags.EngineShowAI)
+	copy(debugBuffer, "saved\x00")
 	unit := moveToMonsterTestObject5443F0(t)
 	unit.WorldPosition = types.Ptf(0, 0)
 	target := types.Ptf(200, 0)
@@ -320,6 +385,7 @@ func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 	end := moveWaypoint50D2A0(target)
 	findCalls := 0
 	statusCalls := 0
+	detailedCalls := 0
 	status := monsterWaypointPathOK547F70
 	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 50 },
@@ -335,13 +401,19 @@ func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 			statusCalls++
 			status = got
 		},
-		setDetailedPath: func(*Object, *types.Pointf) {},
+		setDetailedPath: func(*Object, *types.Pointf) {
+			detailedCalls++
+			const want = " ** Waypoint path failed, doing detailed path\n\x00"
+			if got := string(debugBuffer[:len(want)]); got != want {
+				t.Fatalf("debug buffer before fallback = %q, want %q", got, want)
+			}
+		},
 	}
 	if moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("disconnected waypoint route reported completion")
 	}
-	if findCalls != 2 || statusCalls != 1 || status != monsterWaypointPathNotFound547F70 {
-		t.Fatalf("waypoint status = find:%d calls:%d value:%d", findCalls, statusCalls, status)
+	if findCalls != 2 || statusCalls != 1 || status != monsterWaypointPathNotFound547F70 || detailedCalls != 1 {
+		t.Fatalf("waypoint status = find:%d calls:%d value:%d fallback:%d", findCalls, statusCalls, status, detailedCalls)
 	}
 }
 

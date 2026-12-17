@@ -275,7 +275,7 @@ func (m *Module) UpdatePlayback_43D440() {
 			}
 		}
 	case PlaybackPlaying:
-		if *m.musicEnabled_59DBE4 != 0 && requestSlot.Request.TrackIndex == m.playingTrack_69B970.TrackIndex && m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
+		if *m.musicEnabled_59DBE4 != 0 && requestSlot.Request.TrackIndex == m.playingTrack_69B970.TrackIndex && m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != ail.SampleStatusDone {
 			if m.pauseDepth_69BA78 != 0 {
 				*m.playbackPhase_69BA70 = PlaybackPausing
 				m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
@@ -285,7 +285,7 @@ func (m *Module) UpdatePlayback_43D440() {
 			m.trackFadeTimers_69B9A8.Timers[0].SetInterp(0)
 		}
 	case PlaybackFadingOut:
-		if m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 || (m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000) == 0 {
+		if m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == ail.SampleStatusDone || (m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000) == 0 {
 			m.CloseMusicStream_43D650()
 			*m.playbackPhase_69BA70 = PlaybackIdle
 		}
@@ -293,7 +293,7 @@ func (m *Module) UpdatePlayback_43D440() {
 		if m.pauseDepth_69BA78 != 0 && *m.musicEnabled_59DBE4 != 0 {
 			break
 		}
-		if *m.musicEnabled_59DBE4 != 0 || requestSlot.Request.TrackIndex != m.playingTrack_69B970.TrackIndex || m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == 2 {
+		if *m.musicEnabled_59DBE4 == 0 || requestSlot.Request.TrackIndex != m.playingTrack_69B970.TrackIndex || m.playingStream_69BA80 == 0 || m.playingStream_69BA80.Status() == ail.SampleStatusDone {
 			m.CloseMusicStream_43D650()
 			*m.playbackPhase_69BA70 = PlaybackIdle
 		} else {
@@ -302,8 +302,8 @@ func (m *Module) UpdatePlayback_43D440() {
 			*m.playbackPhase_69BA70 = PlaybackPlaying
 		}
 	case PlaybackPausing:
-		if m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != 2 {
-			if m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000 != 0 {
+		if m.playingStream_69BA80 != 0 && m.playingStream_69BA80.Status() != ail.SampleStatusDone {
+			if m.trackFadeTimers_69B9A8.Timers[0].Current&0xFFFF0000 == 0 {
 				m.pauseStream_43D680()
 				*m.playbackPhase_69BA70 = PlaybackPaused
 			}

@@ -241,9 +241,9 @@ type audioStream struct {
 	audioSampleOutput
 	hwready int
 
-	playing bool
-	eof     bool
-	dialog  bool
+	status int
+	eof    bool
+	dialog bool
 
 	dec   audioDecoder
 	music *milesMusicStream
@@ -484,7 +484,7 @@ func (dig Driver) openStream(name string, music bool) Stream {
 		return 0
 	}
 
-	s := &audioStream{d: d, h: Stream(handles.New())}
+	s := &audioStream{d: d, h: Stream(handles.New()), status: SampleStatusDone}
 	var err error
 	if music && strings.EqualFold(filepath.Ext(name), ".wav") {
 		s.music, err = openMilesMusicStream_2101FD40(d, name)
@@ -561,7 +561,7 @@ func (h Stream) Close() error {
 			break
 		}
 	}
-	s.playing = false
+	s.status = SampleStatusDone
 	processed := uint64(s.source.BuffersProcessed())
 	s.d.stats.StreamBuffersProcessed += processed
 	if s.dialog {
@@ -707,10 +707,19 @@ func (h Stream) Pause(pause bool) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	s.playing = !pause
 	if pause {
-		s.source.Pause()
-	} else if s.source.State() == openal.Paused {
+		if s.status == SampleStatusPlaying {
+			s.status = SampleStatusPaused
+			// Miles 21020D00 stops filling this sample into the mix.
+			// The fragments already submitted to the device still play.
+			if s.music == nil {
+				s.source.Pause()
+			}
+		}
+		return
+	}
+	s.status = SampleStatusPlaying
+	if s.source.State() == openal.Paused {
 		s.source.Play()
 	}
 }
@@ -1051,7 +1060,7 @@ func (h Stream) Start() {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	s.playing = true
+	s.status = SampleStatusPlaying
 }
 
 func (h Timer) Start() {
@@ -1203,18 +1212,15 @@ func (h Stream) Position() int {
 
 func (h Stream) Status() int {
 	if useE2EMockAudio() {
-		return 2
+		return SampleStatusDone
 	}
 	s := h.get()
 	if s == nil {
-		return 2
+		return SampleStatusDone
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.playing {
-		return 4
-	}
-	return 2
+	return s.status
 }
 
 func (d *audioDriver) activeSampleStatus() uint32 {
@@ -1516,7 +1522,7 @@ func (s *audioSample) work() {
 }
 
 func (s *audioStream) work() {
-	if !s.playing {
+	if s.status != SampleStatusPlaying {
 		return
 	}
 	format, sampleRate := openal.FormatStereo16, int32(milesPlaybackRate_431212)
@@ -1565,7 +1571,7 @@ func (s *audioStream) work() {
 	if s.hwready != len(s.hwbuf) && s.source.State() != openal.Playing {
 		s.source.Play()
 	} else if s.eof && s.hwready == len(s.hwbuf) {
-		s.playing = false
+		s.status = SampleStatusDone
 	}
 }
 

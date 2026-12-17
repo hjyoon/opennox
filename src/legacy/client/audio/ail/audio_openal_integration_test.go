@@ -82,8 +82,8 @@ func TestOpenALStreamPause(t *testing.T) {
 		t.Fatalf("started source = %v, want Playing", got)
 	}
 	s.Pause(true)
-	if got := s.get().source.State(); got != openal.Paused {
-		t.Fatalf("paused source = %v, want Paused", got)
+	if got := s.get().source.State(); got != openal.Paused || s.Status() != SampleStatusPaused {
+		t.Fatalf("paused source = %v, stream status = %d, want Paused", got, s.Status())
 	}
 	pos := s.get().source.Geti(openal.AlSampleOffset)
 	time.Sleep(40 * time.Millisecond)
@@ -91,8 +91,8 @@ func TestOpenALStreamPause(t *testing.T) {
 		t.Fatalf("paused hardware position = %d, want unchanged %d", got, pos)
 	}
 	s.Pause(false)
-	if got := s.get().source.State(); got != openal.Playing {
-		t.Fatalf("resumed source = %v, want Playing", got)
+	if got := s.get().source.State(); got != openal.Playing || s.Status() != SampleStatusPlaying {
+		t.Fatalf("resumed source = %v, stream status = %d, want Playing", got, s.Status())
 	}
 }
 
@@ -160,6 +160,12 @@ func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T)
 	if pos == 0 || s.get().hwready != 0 {
 		t.Fatalf("frame service did not fill the music queue: position=%d, available buffers=%d", pos, s.get().hwready)
 	}
+	s.Pause(true)
+	Serve()
+	if s.Status() != SampleStatusPaused || s.Position() != pos || s.get().source.State() == openal.Paused {
+		t.Fatalf("Miles pause: status=%d position=%d source=%v", s.Status(), s.Position(), s.get().source.State())
+	}
+	s.Pause(false)
 	if !h.SetPlaybackPaused(true) {
 		t.Skip("OpenAL playback device does not support pausing output")
 	}

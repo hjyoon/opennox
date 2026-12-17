@@ -192,6 +192,26 @@ func TestMusicLoopChild(t *testing.T) {
 		t.Fatalf("music snapshot after seek = %d bytes, want %d", request.Position, resumedBlock)
 	}
 	firstStream := m.playingStream_69BA80
+	ail.Serve()
+	pausedPosition := firstStream.Position()
+	m.trackFadeTimers_69B9A8.Timers[0].Current = 0x40000000
+	m.PushMusicPause_43DBD0()
+	m.PushMusicPause_43DBD0()
+	if *m.playbackPhase_69BA70 != PlaybackPausing || firstStream.Status() != ail.SampleStatusPlaying {
+		t.Fatal("music paused before the fade reached zero")
+	}
+	m.trackFadeTimers_69B9A8.Timers[0].Current = 0xffff
+	m.UpdatePlayback_43D440()
+	ail.Serve()
+	m.PopMusicPause_43DBE0()
+	if *m.playbackPhase_69BA70 != PlaybackPaused || firstStream.Status() != ail.SampleStatusPaused || firstStream.Position() != pausedPosition {
+		t.Fatal("first pop failed to preserve the nested pause and mixer position")
+	}
+	m.PopMusicPause_43DBE0()
+	if *m.playbackPhase_69BA70 != PlaybackPlaying || m.playingStream_69BA80 != firstStream ||
+		firstStream.Status() != ail.SampleStatusPlaying || firstStream.Position() != pausedPosition {
+		t.Fatal("last pop failed to resume the same stream from the paused position")
+	}
 	var fullStream ail.Stream
 	var fullStarted time.Time
 	maxPosition := 0

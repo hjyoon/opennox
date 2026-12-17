@@ -149,11 +149,15 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 		return
 	}
 	definition := noxServer.Walls.DefByInd(int(f.wall.TileIndex))
-	if definition == nil || sound.ByName(definition.OpenSound()) == 0 {
+	if definition == nil {
 		e2eError(fmt.Errorf("stock secret wall lacks its tile open sound"))
 		return
 	}
-	wantSound := sound.ByName(definition.OpenSound())
+	wantSound := sound.ByLegacyName_40AF50(definition.OpenSound())
+	if wantSound == sound.SoundNone {
+		e2eError(fmt.Errorf("stock secret wall lacks its tile open sound"))
+		return
+	}
 	noxServer.Audio.OnSound(func(id sound.ID, kind int, owner *server.Object, pos types.Pointf) {
 		if f.active && id == wantSound && kind == 0 && owner == nil && pos == f.center {
 			f.outcome.sounds++

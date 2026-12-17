@@ -99,5 +99,5 @@ func (s *Server) PlaySecretWallMotionSound(tile *Wall, opening bool, position ty
 	} else {
 		name = definition.CloseSound()
 	}
-	s.Audio.EventPos(sound.ByName(name), position, 0, 0)
+	s.Audio.EventPos(sound.ByLegacyName_40AF50(name), position, 0, 0)
 }

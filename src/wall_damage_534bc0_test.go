@@ -2,6 +2,9 @@ package opennox
 
 import (
 	"image"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/object"
@@ -10,8 +13,92 @@ import (
 	"github.com/opennox/libs/wall"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWallAudioNames_40AF50(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Close)
+	if s.Walls.InitHigh() == 0 {
+		t.Fatal("cannot initialize the map wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+	t.Cleanup(s.Walls.ClearBreakable)
+	s.Walls.ResetDefs()
+	loadTestWallDefinition(t, s, "StoneWall")
+	s.Audio.Init(s.Server)
+	t.Cleanup(s.Audio.Free)
+	ids := []sound.ID{sound.SoundLock, sound.SoundSecretWallOpen, sound.SoundSecretWallClose, sound.SoundWallDestroyed}
+	wire := appendAudioU32(nil, uint32(len(ids)))
+	for _, id := range ids {
+		wire = appendAudioString8(wire, id.String())
+		wire = append(wire, make([]byte, 9)...)
+		wire = appendAudioString8(wire, "Fixture")
+		wire = append(wire, 0)
+	}
+	path := filepath.Join(t.TempDir(), "wall-audio")
+	if err := os.WriteFile(path, wire, 0600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := binfile.LoadMemFile(path, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Free()
+	if !s.Audio.ReadAUD(file) {
+		t.Fatal("cannot load the wall audio fixture")
+	}
+
+	type emission struct {
+		id  sound.ID
+		pos types.Pointf
+	}
+	var emitted []emission
+	s.Audio.OnSound(func(id sound.ID, kind int, obj *server.Object, pos types.Pointf) {
+		if kind != 0 || obj != nil {
+			t.Errorf("wall sound kind=%d source=%p", kind, obj)
+		}
+		emitted = append(emitted, emission{id, pos})
+	})
+	pos := types.Ptf(81.5, -36.25)
+	for i, test := range []struct {
+		name string
+		ids  []sound.ID
+	}{
+		{"lOcK\x00tail", []sound.ID{sound.SoundLock, sound.SoundLock, sound.SoundLock}},
+		{"LocK", nil},
+		{"", []sound.ID{sound.SoundSecretWallOpen, sound.SoundSecretWallClose, sound.SoundWallDestroyed}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			s.Audio.Reset()
+			emitted = nil
+			grid := image.Pt(50+2*i, 62)
+			tile := s.Walls.CreateAtGrid(grid)
+			tile.Health, tile.WallFlags, tile.ReplicationID = 1, wall.FlagBreakable, uint16(i+1)
+			s.Walls.AddBreakable(tile)
+			def := s.Walls.DefByInd(int(tile.TileIndex))
+			for _, name := range [][]byte{def.OpenSoundName[:], def.CloseSoundName[:], def.BreakSoundName[:]} {
+				clear(name)
+				copy(name, test.name)
+			}
+			s.PlaySecretWallMotionSound(tile, true, pos)
+			s.PlaySecretWallMotionSound(tile, false, pos)
+			if got := s.DamageWallAt_534BC0(grid.X, grid.Y, 1, 0, nil); got != 1 {
+				t.Fatalf("wall did not break: %d", got)
+			}
+			var want []emission
+			positions := [3]types.Pointf{pos, pos, server.WallDamageCellCenter_534C83(grid)}
+			for j, id := range test.ids {
+				want = append(want, emission{id, positions[j]})
+			}
+			if !slices.Equal(emitted, want) {
+				t.Errorf("wall sounds = %v, want %v", emitted, want)
+			}
+		})
+	}
+}
 
 func TestQuestWallDamage534BC0AndOcclusion534FC0(t *testing.T) {
 	s := &Server{Server: server.New(nil, nil, strman.New())}

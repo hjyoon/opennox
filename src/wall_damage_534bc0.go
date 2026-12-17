@@ -65,7 +65,7 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 
 	wallTile.Health = 0
 	wallCenter := server.WallDamageCellCenter_534C83(gridPosition)
-	breakSound := sound.ByName(s.Walls.DefByInd(int(wallTile.TileIndex)).BreakSound())
+	breakSound := sound.ByLegacyName_40AF50(s.Walls.DefByInd(int(wallTile.TileIndex)).BreakSound())
 	s.Audio.EventPos(breakSound, wallCenter, 0, 0)
 	s.SendPointFX_522FF0(netmsg.MSG_FX_SMOKE_BLAST, wallCenter)
 	if !noxflags.HasGame(noxflags.GameModeQuest) {

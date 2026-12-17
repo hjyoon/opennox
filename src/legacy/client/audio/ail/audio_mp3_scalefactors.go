@@ -32,7 +32,7 @@ func mp3ScaleByQuarterSteps(value float32, steps int) float32 {
 	}
 }
 
-func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3BitReader, intensity *[39]uint8, result *[40]float32) {
+func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3BitReader, intensity *[39]uint8, result *[40]float32, milesDialog bool) {
 	partition := 0
 	if g.shortBands != 0 {
 		partition = 1
@@ -117,6 +117,10 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 	gainSteps := int(g.globalGain) - 214
 	if header.midSideStereo() {
 		gainSteps -= 2
+	}
+	if milesDialog {
+		milesMP3BandGains_220025F0(gainSteps, raw[:longBands+shortBands], shift, result)
+		return
 	}
 	gain := mp3ScaleByQuarterSteps(1<<(maximumGain/4), maximumGain-gainSteps)
 	for i, factor := range raw[:longBands+shortBands] {

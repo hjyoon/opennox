@@ -33,8 +33,8 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 	for ch := range channels {
 		g := &granules[ch]
 		end := bits.pos + int(g.dataBits)
-		readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales)
-		count := decodeMP3Huffman(w.channel(ch), g, scales, bits, end)
+		readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales, milesDialog)
+		count := decodeMP3Huffman(w.channel(ch), g, scales, bits, end, milesDialog)
 		coefficientCount = max(coefficientCount, count)
 		shortBlock = shortBlock || g.shortBands != 0
 	}

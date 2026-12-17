@@ -29,7 +29,7 @@ func (b *mp3BitReader) takeHuffman(width int) int {
 	return int(value)
 }
 
-func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end int) int {
+func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end int, milesDialog bool) int {
 	remaining := int(g.bigValues)
 	band, offset := 0, 0
 	var factor float32
@@ -43,7 +43,7 @@ func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[
 			pairs := int(g.bandWidths[band]) / 2
 			factor = scales[band]
 			for i := 0; i < min(pairs, remaining); i++ {
-				decodeMP3HuffmanPair(dst[offset:offset+2], book, escapeBits, factor, bits)
+				decodeMP3HuffmanPair(dst[offset:offset+2], book, escapeBits, factor, bits, milesDialog)
 				offset += 2
 			}
 			remaining -= pairs
@@ -56,7 +56,7 @@ func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[
 	return count
 }
 
-func decodeMP3HuffmanPair(dst []float32, book []int16, escapeBits int, factor float32, bits *mp3BitReader) {
+func decodeMP3HuffmanPair(dst []float32, book []int16, escapeBits int, factor float32, bits *mp3BitReader, milesDialog bool) {
 	width := 5
 	leaf := book[bits.peekHuffman(width)]
 	for leaf < 0 {
@@ -74,7 +74,13 @@ func decodeMP3HuffmanPair(dst []float32, book []int16, escapeBits int, factor fl
 		if magnitude == 15 && escapeBits != 0 {
 			magnitude += bits.takeHuffman(escapeBits)
 		}
-		value := mp3InverseQuantize(magnitude) * factor
+		var power float32
+		if milesDialog {
+			power = milesMP3FourThirdsPowers[magnitude]
+		} else {
+			power = mp3InverseQuantize(magnitude)
+		}
+		value := power * factor
 		if bits.takeHuffman(1) != 0 {
 			value = -value
 		}

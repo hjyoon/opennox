@@ -17,15 +17,35 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	legacyConfigLastServerOffset_699240 = 0x699240 - 0x5D4594 // 00431FF2 writes the last server address.
+	legacyConfigLastServerSize          = 22                  // 00431FEF supplies the copy width.
+)
+
+func legacyConfigLastServer_699240() *[legacyConfigLastServerSize]byte {
+	return memmap.PtrT[[legacyConfigLastServerSize]byte](0x5D4594, legacyConfigLastServerOffset_699240)
+}
+
 // applyLegacyServerSetting_431890 handles server, lobby and map-cycle keys
 // from the same original settings dispatcher at 00431890.
 func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 	switch kv.Key {
 	case "LastServer":
-		alloc.StrCopy(memmap.PtrT[[legacyConfigLastServerSize]byte](0x5D4594, legacyConfigLastServerOffset_699240)[:], kv.Value)
+		address, _ := nextLegacyConfigToken(kv.Value)
+		stored := legacyConfigLastServer_699240()
+		if address == "" {
+			stored[0] = 0
+		} else {
+			copied := copy(stored[:], address)
+			clear(stored[copied:])
+		}
 	case "ServerName":
-		name := kv.Value
-		if memmap.Uint32(0x587000, legacyConfigVersionOffset_59AD84) == 0x10000 && name == "NoxWorld" {
+		name, _ := nextLegacyConfigToken(kv.Value)
+		if name == "" {
+			legacy.ClearServerName_40A440()
+			return nil
+		}
+		if memmap.Uint32(0x587000, legacyConfigVersionOffset_59AD84) == 0x10000 && legacycrt.ASCIINameKey_407B00(name) == "noxworld" {
 			name = "User_Game"
 		}
 		name = strings.ReplaceAll(name, "_", " ")

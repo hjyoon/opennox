@@ -31,6 +31,10 @@ func SetServerName_40A440(name string) {
 	setServerName_40A440(unsafe.Pointer(alloc.InternCString(name)))
 }
 
+func ClearServerName_40A440() {
+	setServerName_40A440(nil)
+}
+
 func ServerName_40A4C0() string {
 	return alloc.GoString((*byte)(serverNamePtr_40A4C0()))
 }

@@ -76,6 +76,10 @@ func TestOptionsConfigLegacyServerScalars(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-server-scalars", 0)
 }
 
+func TestOptionsConfigLegacyServerNames(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-server-names", 0)
+}
+
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
 	if os.Getenv("NOX_TEST_OPTIONS_STOCK_DEFAULT") == "" {
 		t.Skip("opt-in read-only stock default.cfg; no original assets are bundled")
@@ -164,6 +168,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-server-scalars" {
 		testLegacyConfigServerScalars(t)
+		return
+	}
+	if phase == "legacy-server-names" {
+		testLegacyConfigServerNames(t)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -919,6 +927,72 @@ Gamma = 8
 	checkSaved(map[string]string{"MaxPlayers": "32", "AudioThreshold": "0", "RestrictedClasses": "7"})
 	read("MaxPlayers = 256players\n")
 	checkSaved(map[string]string{"MaxPlayers": "1"})
+}
+
+func testLegacyConfigServerNames(t *testing.T) {
+	t.Helper()
+	read := func(settings string) {
+		t.Helper()
+		if err := parseLegacyConfig(strings.NewReader(settings), false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkSaved := func(key, want string) {
+		t.Helper()
+		var saved cfg.Section
+		writeConfigLegacyMain(&saved)
+		if got, ok := saved.Get(key); !ok || got != want {
+			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
+		}
+	}
+	lastServer := memmap.PtrT[[legacyConfigLastServerSize]byte](0x5D4594, legacyConfigLastServerOffset_699240)
+	for _, tc := range []struct{ input, address string }{
+		{"127.0.0.1 extra", "127.0.0.1"},
+		{"255.255.255.255:65535", "255.255.255.255:65535"},
+		{"", ""},
+	} {
+		var initial [legacyConfigLastServerSize]byte
+		copy(initial[:], "old\x00"+strings.Repeat("?", len(initial)-4))
+		*lastServer = initial
+		read("LastServer = " + tc.input + "\n")
+		var want [legacyConfigLastServerSize]byte
+		if tc.address == "" {
+			want = initial
+			want[0] = 0
+		} else {
+			copy(want[:], tc.address)
+		}
+		if *lastServer != want {
+			t.Fatalf("LastServer %q stored %v, want %v", tc.input, *lastServer, want)
+		}
+		checkSaved("LastServer", tc.address)
+	}
+	fullAddress := strings.Repeat("x", legacyConfigLastServerSize)
+	read("LastServer = " + fullAddress + "\n")
+	checkSaved("LastServer", fullAddress)
+
+	for _, tc := range []struct {
+		version       int
+		initial, name string
+		want          string
+		dirty         int
+	}{
+		{65536, "old", "nOxWoRlD", "User Game", 1},
+		{65540, "old", "nOxWoRlD", "nOxWoRlD", 1},
+		{65540, "old", "Arena room", "Arena", 1},
+		{65540, "old", "Arena_room", "Arena room", 1},
+		{65540, "old", "OLD", "old", 0},
+		{65540, "", "", "", 1},
+		{65540, "old", "12345_67890_abc12345", "12345 67890 abc", 1},
+	} {
+		legacy.SetServerName_40A440(tc.initial)
+		legacy.ClearServerSettingsDirty_40A690()
+		read(fmt.Sprintf("Version = %d\nServerName = %s\n", tc.version, tc.name))
+		if name, dirty := noxServer.getServerName(), legacy.ServerSettingsDirty_40A680(); name != tc.want || dirty != tc.dirty {
+			t.Errorf("ServerName %q stored %q with dirty=%d, want %q and dirty=%d", tc.name, name, dirty, tc.want, tc.dirty)
+		}
+		checkSaved("ServerName", strings.ReplaceAll(tc.want, " ", "_"))
+	}
 }
 
 func mustOptionsWorkdir(t *testing.T) string {

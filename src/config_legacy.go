@@ -21,8 +21,6 @@ import (
 const (
 	legacyConfigMaxPacketLossOffset_59AD80 = 0x59AD80 - 0x587000 // 004325F5 stores MaxPacketLossPct.
 	legacyConfigVersionOffset_59AD84       = 0x59AD84 - 0x587000 // 0043192A passes the legacy Version slot to the parser.
-	legacyConfigLastServerOffset_699240    = 0x699240 - 0x5D4594 // 00431FF2 writes the last server address.
-	legacyConfigLastServerSize             = 22
 )
 
 var (
@@ -209,6 +207,7 @@ func readRequiredLegacyConfigInt(kv cfg.KeyValue) (int32, error) {
 
 func nextLegacyConfigToken(text string) (token, rest string) {
 	const delimiters = " \r\t\n"
+	text, _, _ = strings.Cut(text, "\x00")
 	text = strings.TrimLeft(text, delimiters)
 	if end := strings.IndexAny(text, delimiters); end >= 0 {
 		return text[:end], text[end:]
@@ -273,7 +272,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	}
 	writeLegacyDisplayConfig(sect)
 	writeLegacyAudioConfig(sect)
-	sect.Set("LastServer", alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, legacyConfigLastServerOffset_699240))))
+	sect.Set("LastServer", alloc.GoStringS(legacyConfigLastServer_699240()[:]))
 	sect.Set("ServerName", encodeLegacyConfigServerName_433890())
 	writeLegacyRenderingConfig(sect)
 	sect.Set("TrackData", strconv.Itoa(int(getCampaignProgressFlags_578DF0())))

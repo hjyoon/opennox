@@ -46,21 +46,21 @@ func writeAIPathDebug_5341A0(message string) {
 // and the PE32 parent link. The frontier slices replace the PE32 next link.
 // The three corresponding fields in Waypoint preserve the original layout.
 //
-// Each breadth layer is processed in the original order: newly discovered
-// nodes are prepended to the next frontier. The PE32 routine also writes a
-// seventeenth pointer before noticing that its nominal 16-entry output is
-// full. This implementation intentionally preserves the returned prefix and
-// status, but never writes beyond out.
-func buildWaypointRoute_547F70(start, end *Waypoint, out []*Waypoint, mask byte) (int, monsterWaypointPathStatus547F70) {
-	if !monsterWaypointValid547EE0(start, mask) || !monsterWaypointValid547EE0(end, mask) {
+// Walk each frontier in reverse discovery order to match the original's
+// prepended links. The output slice limits writes to its capacity.
+// On overflow, PE32 writes one extra pointer at 005480B7.
+func buildWaypointRoute_547F70(start, end *Waypoint, out []*Waypoint) (int, monsterWaypointPathStatus547F70) {
+	const pathLinkMask = 0x80 // GAME.EXE 00547F78, 00547F92 and 0054800A.
+	if !monsterWaypointValid547EE0(start, pathLinkMask) || !monsterWaypointValid547EE0(end, pathLinkMask) {
 		return 0, monsterWaypointPathNotFound547F70
 	}
 
 	parents := map[*Waypoint]*Waypoint{start: nil}
 	frontier := []*Waypoint{start}
+	var nextFrontier []*Waypoint
 	for len(frontier) != 0 {
-		discovered := make([]*Waypoint, 0)
-		for _, waypoint := range frontier {
+		for index := len(frontier) - 1; index >= 0; index-- {
+			waypoint := frontier[index]
 			if waypoint == end {
 				// 00548078 collects at most 256 nodes starting at the
 				// destination, then 005480B3 copies them in reverse order.
@@ -90,17 +90,14 @@ func buildWaypointRoute_547F70(start, end *Waypoint, out []*Waypoint, mask byte)
 			}
 			for i := 0; i < count; i++ {
 				next := waypoint.Links[i].Waypoint
-				if _, visited := parents[next]; visited || !monsterWaypointValid547EE0(next, mask) {
+				if _, visited := parents[next]; visited || !monsterWaypointValid547EE0(next, pathLinkMask) {
 					continue
 				}
 				parents[next] = waypoint
-				discovered = append(discovered, next)
+				nextFrontier = append(nextFrontier, next)
 			}
 		}
-		frontier = frontier[:0]
-		for i := len(discovered) - 1; i >= 0; i-- {
-			frontier = append(frontier, discovered[i])
-		}
+		frontier, nextFrontier = nextFrontier, frontier[:0]
 	}
 	return 0, monsterWaypointPathNotFound547F70
 }
@@ -122,7 +119,7 @@ func buildMonsterWaypointRoute_50D2A0(unit *Object, target types.Pointf, findWay
 		start := findWaypoint(unit, &unit.WorldPosition)
 		end := findWaypoint(unit, &target)
 		if start != nil && end != nil && start != end {
-			count, status = buildWaypointRoute_547F70(start, end, update.Waypoints[:], 0x80)
+			count, status = buildWaypointRoute_547F70(start, end, update.Waypoints[:])
 			searchedWaypointGraph = true
 		}
 	}

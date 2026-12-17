@@ -47,7 +47,7 @@ func TestMonsterBuildWaypointPath547F70PreservesFrontierOrder(t *testing.T) {
 	connectMoveWaypoints50D2A0(right, end)
 
 	var out [16]*Waypoint
-	count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80)
+	count, status := buildWaypointRoute_547F70(start, end, out[:])
 	if status != monsterWaypointPathOK547F70 || count != 3 {
 		t.Fatalf("path result = %d/%d, want 3/success", count, status)
 	}
@@ -83,7 +83,7 @@ func TestMonsterBuildWaypointPath547F70CapsOriginalOverflow(t *testing.T) {
 			}
 			guard := moveWaypoint50D2A0(types.Ptf(-1, -1))
 			bounded := [17]*Waypoint{16: guard}
-			count, status := buildWaypointRoute_547F70(&waypoints[0], &waypoints[tc.nodes-1], bounded[:16:16], 0x80)
+			count, status := buildWaypointRoute_547F70(&waypoints[0], &waypoints[tc.nodes-1], bounded[:16:16])
 			if count != 16 || status != monsterWaypointPathTooLong547F70 {
 				t.Fatalf("long path result = %d/%d, want 16/too-long", count, status)
 			}
@@ -135,7 +135,7 @@ func TestMonsterBuildWaypointPath547F70DebugBuffer(t *testing.T) {
 					connectMoveWaypoints50D2A0(&nodes[i-1], &nodes[i])
 				}
 			}
-			buildWaypointRoute_547F70(&nodes[0], &nodes[len(nodes)-1], make([]*Waypoint, tc.outputSize), 0x80)
+			buildWaypointRoute_547F70(&nodes[0], &nodes[len(nodes)-1], make([]*Waypoint, tc.outputSize))
 			if !bytes.Equal(buffer, want) {
 				t.Fatalf("path debug buffer = %q, want %q", buffer, want)
 			}
@@ -147,12 +147,12 @@ func TestMonsterBuildWaypointPath547F70RejectsInvalidAndDisconnected(t *testing.
 	start := moveWaypoint50D2A0(types.Pointf{})
 	end := moveWaypoint50D2A0(types.Ptf(10, 0))
 	var out [16]*Waypoint
-	if count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
+	if count, status := buildWaypointRoute_547F70(start, end, out[:]); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("disconnected path = %d/%d", count, status)
 	}
 	end.LinkFlags = 0x40
 	connectMoveWaypoints50D2A0(start, end)
-	if count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
+	if count, status := buildWaypointRoute_547F70(start, end, out[:]); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("masked path = %d/%d", count, status)
 	}
 }

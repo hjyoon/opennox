@@ -132,7 +132,11 @@ func (d *mp3Decoder) decodeLayer3(frame []byte, header mp3FrameHeader, info *mp3
 	channels, count := header.channelCount(), header.granuleCount()
 	for g := range count {
 		side := info.granules[g*channels:]
-		activeSubbands := spectrum.unpack(header, side, &bits, &intensity, d.dialog != nil)
+		var nativePositions *milesMP3IntensityPositions
+		if d.dialog != nil {
+			nativePositions = &d.dialog.intensity[g]
+		}
+		activeSubbands := spectrum.unpack(header, side, &bits, &intensity, nativePositions)
 		left, right := spectrum.channel(0), spectrum.channel(1)
 		pcm := out[g*channels*mp3SpectralSamples:]
 		if d.dialog != nil {

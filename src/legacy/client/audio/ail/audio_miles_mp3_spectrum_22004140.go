@@ -18,12 +18,13 @@ func (g *mp3Granule) dequantizationBands(header mp3FrameHeader, milesDialog bool
 	return g.bandWidths
 }
 
+// ASI 22011218 holds the normalization factor in double precision.
+const milesMP3MidSideScale = 0.707106781
+
 func milesMP3MidSide_22004DF5(left, right *[mp3SpectralSamples]float32) {
-	// ASI 22011218 holds the normalization factor in double precision.
-	const midSideScale = 0.707106781
 	for i, mid := range left {
 		a, b := float64(mid), float64(right[i])
-		left[i] = float32((a + b) * midSideScale)
-		right[i] = float32((a - b) * midSideScale)
+		left[i] = float32((a + b) * milesMP3MidSideScale)
+		right[i] = float32((a - b) * milesMP3MidSideScale)
 	}
 }

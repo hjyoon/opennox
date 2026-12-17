@@ -22,7 +22,10 @@ func (g *mp3Granule) longSubbands(header mp3FrameHeader) int {
 	return 2
 }
 
-func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8, milesDialog bool) int {
+func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8, nativePositions *milesMP3IntensityPositions) int {
+	milesDialog := nativePositions != nil
+	nativeStereo := milesDialog && !header.mpeg25()
+	intensityStereo := header.intensityStereo(nativeStereo)
 	channels := header.channelCount()
 	scales := (*[40]float32)(w[2*mp3SpectralSamples:])
 	first, second := w.channel(0), w.channel(1)
@@ -34,7 +37,10 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 	for ch := range channels {
 		g := &granules[ch]
 		end := bits.pos + int(g.dataBits)
-		readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales, milesDialog)
+		factors := readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales, milesDialog)
+		if nativeStereo && ch == 1 {
+			nativePositions.set(g, &intensity[ch], factors)
+		}
 		clear(values[:])
 		count := decodeMP3Huffman(&values, g, bits, end)
 		mp3Dequantize(w.channel(ch), &values, g.dequantizationBands(header, milesDialog), scales, milesDialog)
@@ -42,9 +48,13 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 		shortBlock = shortBlock || g.shortBands != 0
 	}
 
-	if header.intensityStereo() {
+	switch {
+	case intensityStereo && nativeStereo:
+		// ASI 220041BE selects intensity attenuation from the left channel.
+		milesMP3IntensityStereo_22004140(first, second, header, &granules[0], nativePositions, granules[0].scalefacCompress&1)
+	case intensityStereo:
 		mp3IntensityStereo(first, second, header, &granules[0], &intensity[1], granules[1].scalefacCompress&1)
-	} else if header.midSideStereo() {
+	case header.midSideStereo():
 		if milesDialog {
 			milesMP3MidSide_22004DF5(first, second)
 		} else {

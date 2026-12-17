@@ -30,6 +30,7 @@ func (o *milesMP3HybridOverlap) transform(spectrum *[mp3SpectralSamples]float32,
 type milesMP3DialogState struct {
 	overlap   [2]milesMP3HybridOverlap
 	synthesis milesMP3SynthesisState
+	intensity [2]milesMP3IntensityPositions
 }
 
 var milesMP3AliasRotations = func() [8]struct{ sin, cos float64 } {

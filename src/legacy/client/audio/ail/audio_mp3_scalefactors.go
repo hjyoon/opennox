@@ -21,8 +21,12 @@ func (h mp3FrameHeader) midSideStereo() bool {
 	return h[3]&0xe0 == 0x60
 }
 
-func (h mp3FrameHeader) intensityStereo() bool {
-	return h[3]&0x10 != 0
+func (h mp3FrameHeader) mpeg25() bool {
+	return h[1]&0x10 == 0
+}
+
+func (h mp3FrameHeader) intensityStereo(native bool) bool {
+	return h[3]&0x10 != 0 && (!native || h[3]&0xc0 == 0x40)
 }
 
 func mp3ScaleByQuarterSteps(value float32, steps int) float32 {
@@ -36,7 +40,9 @@ func mp3ScaleByQuarterSteps(value float32, steps int) float32 {
 	}
 }
 
-func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3BitReader, intensity *[39]uint8, result *[40]float32, milesDialog bool) {
+func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3BitReader, intensity *[39]uint8, result *[40]float32, milesDialog bool) int {
+	nativeStereo := milesDialog && !header.mpeg25()
+	intensityStereo := header.intensityStereo(nativeStereo)
 	partition := 0
 	if g.shortBands != 0 {
 		partition = 1
@@ -54,7 +60,7 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 	} else {
 		group := 0
 		compress := int(g.scalefacCompress)
-		if ch == 1 && header.intensityStereo() {
+		if ch == 1 && intensityStereo {
 			group = 3
 			compress >>= 1
 		}
@@ -94,7 +100,7 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 			for i := range factors {
 				factor := uint8(bits.read(int(width)))
 				factors[i], positions[i] = factor, factor
-				if !mpeg1 && factor == maxFactor {
+				if !mpeg1 && factor == maxFactor && !nativeStereo {
 					positions[i] = 255
 				}
 			}
@@ -120,15 +126,16 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 	const maximumGain = 44
 	gainSteps := int(g.globalGain) - 214
 	// The ordinary Miles mid/side path normalizes after combining channels.
-	if header.midSideStereo() && (!milesDialog || header.intensityStereo()) {
+	if header.midSideStereo() && (!milesDialog || intensityStereo && !nativeStereo) {
 		gainSteps -= 2
 	}
 	if milesDialog {
 		milesMP3BandGains_220025F0(gainSteps, raw[:longBands+shortBands], shift, result)
-		return
+		return offset
 	}
 	gain := mp3ScaleByQuarterSteps(1<<(maximumGain/4), maximumGain-gainSteps)
 	for i, factor := range raw[:longBands+shortBands] {
 		result[i] = mp3ScaleByQuarterSteps(gain, int(factor)<<shift)
 	}
+	return offset
 }

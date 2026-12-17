@@ -40,7 +40,7 @@ func TestMP3EightKHzMixedSpectrum(t *testing.T) {
 	bits := mp3BitReader{data: payload[:]}
 	var coefficients mp3SpectralWorkspace
 	var intensity [2][39]uint8
-	coefficients.unpack(header, []mp3Granule{left, right}, &bits, &intensity, false)
+	coefficients.unpack(header, []mp3Granule{left, right}, &bits, &intensity, nil)
 	if bits.pos != int(left.dataBits)+int(right.dataBits) {
 		t.Fatalf("consumed %d bits", bits.pos)
 	}
@@ -76,7 +76,7 @@ func TestMilesMP3EmptyGranuleKeepsLeadingSubbands_22005E53(t *testing.T) {
 	bits := mp3BitReader{data: frame[side.mainDataOffset:]}
 	var coefficients mp3SpectralWorkspace
 	var intensity [2][39]uint8
-	if got := coefficients.unpack(header, side.granules[:], &bits, &intensity, false); got != 2 {
+	if got := coefficients.unpack(header, side.granules[:], &bits, &intensity, nil); got != 2 {
 		t.Fatalf("silent granule processes %d subbands, want two", got)
 	}
 }

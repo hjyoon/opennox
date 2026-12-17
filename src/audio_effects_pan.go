@@ -55,7 +55,10 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 	if s.voiceMix == nil {
 		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
 	}
-	s.voiceMix[voice] = nativeAudioVoiceMix{priority: int32(priority), reserved: reserved}
+	s.voiceMix[voice] = nativeAudioVoiceMix{
+		priority: int32(priority), reserved: reserved,
+		mixedGain: VolumeMax << 16, // Sample.Init restores unity gain.
+	}
 }
 
 func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain uint32, pan, pitch int) bool {
@@ -91,10 +94,45 @@ func nativeAudioEventGain_452F10(requestedVolume int, definitionVolume uint32) u
 	return uint32((uint64(163*requestedVolume) * uint64(definitionVolume)) >> 14)
 }
 
+// GAME.EXE 00451ADA–00451B26 adjusts the context gain using every
+// retained event's definition volume, including events waiting to play.
+func (s *nativeAudioEffectsState) updateAudioEventMasterVolumeLocked() {
+	var load uint32
+	for _, event := range s.events {
+		if event.phase != audioEventFinished {
+			load += 33 * s.defs[event.id].volume >> 14
+		}
+	}
+	target := uint32(VolumeMax)
+	if load > 100 {
+		target = 100 * VolumeMax / load
+	}
+	master := &s.eventMasterVolume
+	if master.MaxTickDelta == 0 {
+		master.Init(VolumeMax)
+	}
+	master.SetInterp(target)
+	master.Update()
+}
+
+func (s *nativeAudioEffectsState) mixedAudioEventGainLocked(eventGain, effectsGain uint32) uint32 {
+	// GAME.EXE 004BD840 composes the FX group and then the event master,
+	// truncating to the integer gain after each mix at 00486570.
+	mixed := eventGain * effectsGain / VolumeMax
+	if s.eventMasterVolume.MaxTickDelta != 0 {
+		mixed = mixed * (s.eventMasterVolume.Current >> 16) / VolumeMax
+	}
+	return mixed
+}
+
 func (s *nativeAudioEffectsState) setAudioVoiceGainLocked(voice ail.Sample, eventGain, effectsGain uint32) {
-	mixed := uint64(eventGain) * uint64(effectsGain) / VolumeMax
+	mixed := s.mixedAudioEventGainLocked(eventGain, effectsGain)
 	if mix, ok := s.voiceMix[voice]; ok {
-		mix.mixedGain = uint32(mixed) << 16
+		current := mixed << 16
+		if mix.mixedGain == current {
+			return
+		}
+		mix.mixedGain = current
 		s.voiceMix[voice] = mix
 	}
 	voice.SetVolume(int(min(127, 127*mixed>>14)))

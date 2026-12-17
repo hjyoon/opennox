@@ -22,6 +22,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/timer"
 	"github.com/opennox/opennox/v1/server"
+	"github.com/timshannon/go-openal/openal"
 )
 
 const nativeFXLimitChild = "NOX_TEST_NATIVE_FX_LIMIT_CHILD"
@@ -109,6 +110,51 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		return driver.PlaybackStats().SampleBuffersQueued
 	}
 	const heavy = sound.SoundHumanMaleExertionHeavy
+	t.Run("event-master-gain-on-playing-voice", func(t *testing.T) {
+		oldTicks, now := timer.PlatformTicks, uint64(1000)
+		timer.PlatformTicks = func() uint64 { return now }
+		t.Cleanup(func() { timer.PlatformTicks = oldTicks })
+		s := fixture(t, 0, 0, false)
+		s.defs[heavy].volume = VolumeMax
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 {
+			t.Fatal("first effect did not reserve a voice")
+		}
+		s.serviceAudioEvents()
+		source := openal.Source(*voice.GetSource())
+		checkVolume := func(want int) {
+			t.Helper()
+			if got := source.Getf(openal.AlGain); got != float32(want)/127 {
+				t.Fatalf("tick %d: source gain=%g, want %d/127", now, got, want)
+			}
+		}
+		checkVolume(126)
+		now = 1033
+		for i := 0; i < 3; i++ {
+			if !s.play(heavy, 100) {
+				t.Fatal("additional effect did not reserve a voice")
+			}
+		}
+		s.serviceAudioEvents()
+		checkVolume(126)
+		now = 1066
+		s.serviceAudioEvents()
+		checkVolume(122)
+		now = 1233
+		s.serviceAudioEvents()
+		checkVolume(101)
+		for len(s.events) > 1 {
+			s.removeAudioEventLocked(len(s.events) - 1)
+		}
+		s.serviceAudioEvents()
+		checkVolume(101)
+		now = 1433
+		s.serviceAudioEvents()
+		checkVolume(126)
+		if voice.Status() != 4 || s.events[0].voices[0] != voice {
+			t.Fatal("master gain correction replaced the playing voice")
+		}
+	})
 	t.Run("single-buffer-cosmetic-cursor", func(t *testing.T) {
 		oldServer := noxServer
 		world := &server.Server{}

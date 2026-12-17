@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 const (
@@ -168,6 +169,8 @@ type nativeAudioEffectsState struct {
 	events   []*nativeAudioEffectEvent
 	ambient  map[*client.Drawable]*nativeAudioEffectEvent
 	sequence uint32
+	// GAME.EXE 006D3880 supplies the event context's dynamic master gain.
+	eventMasterVolume timer.Timer
 }
 
 type nativeAudioVoiceMix struct {
@@ -212,6 +215,7 @@ func (s *nativeAudioEffectsState) close() {
 	s.bank = nil
 	s.events = nil
 	s.ambient = nil
+	s.eventMasterVolume = timer.Timer{}
 	s.mu.Unlock()
 	for _, h := range voices {
 		h.Release()

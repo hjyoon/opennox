@@ -149,6 +149,7 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 		for len(s.events) != 0 {
 			s.removeAudioEventLocked(len(s.events) - 1)
 		}
+		s.updateAudioEventMasterVolumeLocked()
 		return
 	}
 	now := timer.PlatformTicks()
@@ -168,9 +169,17 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 			}
 		}
 	}
+	s.updateAudioEventMasterVolumeLocked()
+	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
+	fx.Update()
 	for _, event := range s.events {
-		if event.phase == audioEventReady && !s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(event.sequence)) {
-			s.finishAudioEventLocked(event, true)
+		switch event.phase {
+		case audioEventReady:
+			if !s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(event.sequence)) {
+				s.finishAudioEventLocked(event, true)
+			}
+		case audioEventPlaying:
+			s.setAudioVoiceGainLocked(event.voices[0], event.volume, fx.Timers[0].Current>>16)
 		}
 	}
 	s.pruneAudioEventsLocked()

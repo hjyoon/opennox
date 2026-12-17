@@ -127,14 +127,14 @@ func (r *NoxRender) CheckFade(key FadeKey) bool {
 	return false
 }
 
-// FadeInCinema starts the bars from zero using the signed 16.16 height
-// and step at GAME.EXE 0044DC40. PE32 file offset 0x04DC40.
-func (r *NoxRender) FadeInCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
+// FadeInCinema starts the bars from zero using the canvas height percentage
+// and signed 16.16 step at GAME.EXE 0044DC40. PE32 file offset 0x04DC40.
+func (r *NoxRender) FadeInCinema(heightPercent int32, durationFrames int, barColor color.Color) bool {
 	slot := r.allocateFadeSlot_44DF50(FadeInCinemaKey, durationFrames, fadeKeep)
 	if slot == nil {
 		return false
 	}
-	targetHeight := int32(barFraction*float32(r.PixBuffer().Rect.Dy())) << 16
+	targetHeight := cinemaBarHeight_44DC57(r.PixBuffer().Rect.Dy(), heightPercent)
 	heightStep := fixedFadeStep_44DC76(targetHeight, durationFrames)
 	var barHeight int32
 	slot.drawFrame = func(slot *fadeSlot) {
@@ -148,12 +148,12 @@ func (r *NoxRender) FadeInCinema(barFraction float32, durationFrames int, barCol
 
 // FadeOutCinema applies the signed 16.16 step at GAME.EXE 0044DCA0
 // and stops the retained incoming bars on its first frame at 0044DEE0.
-func (r *NoxRender) FadeOutCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
+func (r *NoxRender) FadeOutCinema(heightPercent int32, durationFrames int, barColor color.Color) bool {
 	slot := r.allocateFadeSlot_44DF50(FadeOutCinemaKey, durationFrames, 0)
 	if slot == nil {
 		return false
 	}
-	initialBarHeight := int32(barFraction*float32(r.PixBuffer().Rect.Dy())) << 16
+	initialBarHeight := cinemaBarHeight_44DC57(r.PixBuffer().Rect.Dy(), heightPercent)
 	var (
 		barHeight     = initialBarHeight
 		heightStep    = fixedFadeStep_44DC76(initialBarHeight, durationFrames)
@@ -168,6 +168,12 @@ func (r *NoxRender) FadeOutCinema(barFraction float32, durationFrames int, barCo
 		r.drawCinemaBars(int(barHeight>>16), barColor)
 	}
 	return true
+}
+
+// cinemaBarHeight_44DC57 applies the signed PE32 percentage before converting
+// the result to 16.16. GAME.EXE 0044DCB7 uses the same calculation for fade-out.
+func cinemaBarHeight_44DC57(canvasHeight int, heightPercent int32) int32 {
+	return (int32(canvasHeight) * heightPercent / 100) << 16
 }
 
 // fixedFadeStep_44DC76 divides the maximum 16.16 value with truncation.

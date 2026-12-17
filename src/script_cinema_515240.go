@@ -61,9 +61,9 @@ func (s *Server) prepareCinemaHandType_515240() *cinemaObjectTypes {
 }
 
 func (s *Server) applyCinemaMode_515262(enabled bool, types *cinemaObjectTypes) {
-	const barFraction = 0.16
+	const barHeightPercent = 16
 	if !enabled {
-		if noxClient.r.FadeOutCinema(barFraction, 30, color.Black) {
+		if noxClient.r.FadeOutCinema(barHeightPercent, 30, color.Black) {
 			setInGameHUDHidden_477530(false)
 		}
 		for unit := s.Objs.First(); unit != nil; unit = unit.Next() {
@@ -75,7 +75,7 @@ func (s *Server) applyCinemaMode_515262(enabled bool, types *cinemaObjectTypes) 
 	}
 
 	alreadyFadingIn := noxClient.r.CheckFade(noxrender.FadeInCinemaKey)
-	if noxClient.r.FadeInCinema(barFraction, 10, color.Black) {
+	if noxClient.r.FadeInCinema(barHeightPercent, 10, color.Black) {
 		setInGameHUDHidden_477530(true)
 	}
 	if !alreadyFadingIn {

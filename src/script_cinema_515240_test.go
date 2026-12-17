@@ -31,7 +31,7 @@ func TestClassicWideScreenRequiresSelectorOne(t *testing.T) {
 	// Fill the renderer so the test exercises the world branch even when
 	// the fade allocator cannot schedule another transition.
 	for i := 0; i < 4; i++ {
-		renderer.FadeOutCinema(.16, 30, nil)
+		renderer.FadeOutCinema(16, 30, nil)
 	}
 
 	runClassicMapTargetBuiltin(t, world, "Cinema", "", asm.BuiltinWideScreen, 0, 2)

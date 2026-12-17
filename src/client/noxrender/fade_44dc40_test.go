@@ -22,7 +22,7 @@ func TestOriginalCinemaAndScreenFadeSteps(t *testing.T) {
 		}
 	}
 
-	renderer.FadeInCinema(.16, 10, color.Black)
+	renderer.FadeInCinema(16, 10, color.Black)
 	for i := 0; i < 12; i++ {
 		fill()
 		renderer.DrawFade(false)
@@ -40,5 +40,51 @@ func TestOriginalCinemaAndScreenFadeSteps(t *testing.T) {
 	want := uint16(noxcolor.RGB5551Color(247, 247, 247))
 	if got := pixels.Pix[0]; got != want {
 		t.Fatalf("last 25-frame fade-out pixel = %#x, want %#x", got, want)
+	}
+}
+
+func TestOriginalCinemaBarHeightPercent(t *testing.T) {
+	// Rectangle heights observed in GAME.EXE 0044DE80 and 0044DEE0.
+	tests := []struct {
+		name     string
+		height   int
+		percent  int32
+		duration int
+		incoming bool
+		bars     []int
+	}{
+		{name: "incoming", height: 600, percent: 21, duration: 1, incoming: true, bars: []int{126, 126}},
+		{name: "outgoing", height: 400, percent: 53, duration: 10, bars: []int{190, 169, 148}},
+		{name: "campaign", height: 768, percent: 16, duration: 30, bars: []int{117, 113, 109}},
+	}
+	const width, white = 4, uint16(0x7fff)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			pixels := noximage.NewImage16(image.Rect(0, 0, width, tc.height))
+			renderer := new(NoxRender)
+			renderer.SetData(newRenderData(width, tc.height))
+			renderer.SetPixBuffer(pixels)
+			if tc.incoming {
+				renderer.FadeInCinema(tc.percent, tc.duration, color.Black)
+			} else {
+				renderer.FadeOutCinema(tc.percent, tc.duration, color.Black)
+			}
+			for frame, want := range tc.bars {
+				for i := range pixels.Pix {
+					pixels.Pix[i] = white
+				}
+				renderer.DrawFade(false)
+				for _, row := range []int{want - 1, tc.height - want} {
+					if got := pixels.Pix[pixels.PixOffset(2, row)]; got != 0 {
+						t.Fatalf("frame %d row %d = %#x, want black", frame+1, row, got)
+					}
+				}
+				for _, row := range []int{want, tc.height - want - 1} {
+					if got := pixels.Pix[pixels.PixOffset(2, row)]; got != white {
+						t.Fatalf("frame %d row %d = %#x, want %#x", frame+1, row, got, white)
+					}
+				}
+			}
+		})
 	}
 }

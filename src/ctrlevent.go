@@ -22,6 +22,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/inputtrace"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -91,6 +92,7 @@ type CtrlEventHandler struct {
 // Reset clears the control queue indices and binding list from GAME.EXE 0042CD90.
 func (c *CtrlEventHandler) Reset() {
 	c.bindings = nil
+	c.mouseInputMode_68AEDC = 0
 	c.joystickBindingsBlocked_68BB00 = false
 	c.pendingWriteIndex = 0
 	c.pendingReadIndex = 0
@@ -742,25 +744,21 @@ func parseConfigHotkeysLine_42CF50(configText string) int {
 		if len(line) == 0 || line[0] == '-' || line[0] == '#' {
 			continue
 		}
-		equalsIndex := strings.IndexByte(line, '=')
-		if equalsIndex < 0 {
-			noxClient.Log.Error("invalid input config", "line", line)
-			continue
-		}
-		keySpec := strings.TrimSpace(line[:equalsIndex])
-		eventSpec := strings.TrimSpace(line[equalsIndex+1:])
-		return parseConfigHotkeyBinding(keySpec, eventSpec)
+		keySpec, eventSpec, _ := strings.Cut(line, "=")
+		return parseConfigHotkeyBinding(strings.TrimSpace(keySpec), eventSpec)
 	}
 	return 0
 }
 
 func parseConfigHotkeyBinding(keySpec, eventSpec string) int {
 	c := noxClient
+	c.ctrl.mouseInputMode_68AEDC = 0
 	switch keySpec {
 	case "MousePickup":
-		pickupButton := strings.ToLower(eventSpec)
+		token, _ := nextLegacyConfigToken(eventSpec)
+		pickupButton := legacycrt.ASCIINameKey_407B00(token)
 		for i, s := range noxMouseSelectOpt {
-			if pickupButton == strings.ToLower(s) {
+			if pickupButton == legacycrt.ASCIINameKey_407B00(s) {
 				legacy.SetPickupMouseButton_430AA0(i)
 				return 1
 			}
@@ -768,18 +766,36 @@ func parseConfigHotkeyBinding(keySpec, eventSpec string) int {
 		legacy.SetPickupMouseButton_430AA0(0)
 		return 1
 	}
-	binding := new(CtrlEventBinding)
-	for _, s := range strings.Split(keySpec, "+") {
-		s = strings.TrimSpace(s)
-		if k := keybind.KeyByName(s); k != 0 {
-			binding.keys = append(binding.keys, k)
+	// The PE32 record has eight entries for each side. OpenNox also accepts
+	// compact expressions with no spaces around the plus or equals signs.
+	const legacyBindingTermLimit = 8
+	separator := func(r rune) bool {
+		switch r {
+		case ' ', '\r', '\t', '\n', '+':
+			return true
 		}
+		return false
 	}
-	for _, s := range strings.Split(eventSpec, "+") {
-		s = strings.TrimSpace(s)
-		if b := keyBinding.EventByName(s); b != nil && b.Event != 0 {
-			binding.events = append(binding.events, b.Event)
+	eventSpec, _, _ = strings.Cut(eventSpec, "=")
+	keyNames := strings.FieldsFunc(keySpec, separator)
+	eventNames := strings.FieldsFunc(eventSpec, separator)
+	if len(keyNames) > legacyBindingTermLimit || len(eventNames) > legacyBindingTermLimit {
+		return 0
+	}
+	binding := new(CtrlEventBinding)
+	for _, name := range keyNames {
+		key := keybind.KeyByName(name)
+		if key == 0 {
+			return 0
 		}
+		binding.keys = append(binding.keys, key)
+	}
+	for _, name := range eventNames {
+		event := keyBinding.EventByName(name)
+		if event == nil || event.Event == 0 {
+			return 0
+		}
+		binding.events = append(binding.events, event.Event)
 	}
 	c.ctrl.addBinding(binding)
 	return 1
@@ -803,7 +819,7 @@ func writeConfigHotkeys(sect *cfg.Section) {
 				vals = append(vals, b.Name)
 			}
 		}
-		sect.Set(strings.Join(keys, " + "), strings.Join(vals, " + "))
+		*sect = append(*sect, cfg.KeyValue{Key: strings.Join(keys, " + "), Value: strings.Join(vals, " + ")})
 	}
 }
 

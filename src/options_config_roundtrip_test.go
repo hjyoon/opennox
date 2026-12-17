@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -83,6 +84,10 @@ func TestOptionsConfigLegacyServerNames(t *testing.T) {
 
 func TestOptionsConfigLegacyPasswords(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-passwords", 0)
+}
+
+func TestOptionsConfigLegacyHotkeys(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-hotkeys", 0)
 }
 
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
@@ -181,6 +186,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-passwords" {
 		testLegacyConfigPasswords(t)
+		return
+	}
+	if phase == "legacy-hotkeys" {
+		testLegacyConfigHotkeys(t, c)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -1066,6 +1075,77 @@ func testLegacyConfigPasswords(t *testing.T) {
 			t.Fatalf("invalid %s did not return a password-free error", tc.key)
 		}
 		check("한글 x ", "abcdefgh")
+	}
+}
+
+func testLegacyConfigHotkeys(t *testing.T, c *Client) {
+	t.Helper()
+	const config = `---
+MousePickup = RIGHT extra
+F9 F10 = Jump ToggleMap
+F9 = Jump
+F9 = ToggleMap
+F12 =
+---
+`
+	checkBindings := func() {
+		t.Helper()
+		if button := legacy.PickupMouseButton_430AF0(); button != 1 {
+			t.Errorf("MousePickup = %d, want right button", button)
+		}
+		bindings := c.ctrl.listBindings()
+		want := []struct {
+			keys   []keybind.Key
+			events []keybind.Event
+		}{
+			{[]keybind.Key{keybind.KeyF9, keybind.KeyF10}, []keybind.Event{keybind.EventJump, keybind.EventToggleMap}},
+			{[]keybind.Key{keybind.KeyF9}, []keybind.Event{keybind.EventJump}},
+			{[]keybind.Key{keybind.KeyF9}, []keybind.Event{keybind.EventToggleMap}},
+			{[]keybind.Key{keybind.KeyF12}, nil},
+		}
+		if len(bindings) != len(want) {
+			t.Fatalf("loaded %d bindings, want %d", len(bindings), len(want))
+		}
+		for i, binding := range bindings {
+			if !slices.Equal(binding.keys, want[i].keys) || !slices.Equal(binding.events, want[i].events) {
+				t.Errorf("binding %d = %v and %v, want %v and %v", i, binding.keys, binding.events, want[i].keys, want[i].events)
+			}
+		}
+	}
+	c.ctrl.mouseInputMode_68AEDC = 2
+	if err := parseLegacyConfig(strings.NewReader(config), false); err != nil {
+		t.Fatal(err)
+	}
+	if c.ctrl.mouseInputMode_68AEDC != 0 {
+		t.Error("binding reads did not reset the mouse input mode")
+	}
+	checkBindings()
+	if err := writeLegacyConfig_433290("bindings.cfg"); err != nil {
+		t.Fatal(err)
+	}
+	if err := readLegacyConfigFile("bindings.cfg", false); err != nil {
+		t.Fatal(err)
+	}
+	checkBindings()
+
+	for _, line := range []string{
+		"F9 + UnknownKey = Jump", "F9 = Jump + UnknownEvent", "f9 = Jump", "F9 = jump",
+		"F9 = Jump # trailing text", strings.Repeat("F9 + ", 8) + "F9 = Jump",
+		"F9 = " + strings.Repeat("Jump + ", 8) + "Jump",
+	} {
+		before := c.ctrl.bindings
+		if err := parseLegacyConfig(strings.NewReader("---\n"+line+"\nF12 = Jump\n---\n"), false); err == nil || c.ctrl.bindings != before {
+			t.Errorf("invalid binding %q was accepted or changed the existing bindings", line)
+		}
+	}
+	if result := parseConfigHotkeysLine_42CF50("F10+F11=Jump+ToggleMap"); result != 1 ||
+		!slices.Equal(c.ctrl.bindings.keys, []keybind.Key{keybind.KeyF10, keybind.KeyF11}) ||
+		!slices.Equal(c.ctrl.bindings.events, []keybind.Event{keybind.EventJump, keybind.EventToggleMap}) {
+		t.Fatal("compact OpenNox binding syntax changed")
+	}
+	if result := parseConfigHotkeyBinding(strings.Repeat("F9 + ", 7)+"F9", strings.Repeat("Jump + ", 7)+"Jump"); result != 1 ||
+		len(c.ctrl.bindings.keys) != 8 || len(c.ctrl.bindings.events) != 8 {
+		t.Fatal("a binding with eight keys and actions should load")
 	}
 }
 

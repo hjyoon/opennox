@@ -5,6 +5,9 @@ type Sample uintptr
 type Stream uintptr
 type Timer uintptr
 
+// InvalidTimer represents an exhausted Miles timer table.
+const InvalidTimer Timer = 0xffffffff
+
 // StereoSampleDefaultPan is the initial pan for Nox's stereo Miles driver.
 const StereoSampleDefaultPan = 64
 

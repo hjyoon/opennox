@@ -72,6 +72,8 @@ func (h Sample) UserDataWord(index uint32) (uint32, bool) { return 0, false }
 
 func Serve() {}
 
+func ServiceTimers() {}
+
 func (dig Driver) SetBlockingWorkMixLead(intervalMillis int) {}
 
 func (h Sample) SetADPCMBlockSize(block uint32) {}
@@ -95,6 +97,8 @@ func (h Stream) SetPosition(offset int) {}
 func (h Stream) SetVolume(volume int) {}
 
 func (h Timer) SetFrequency(hertz uint) {}
+
+func (h Timer) SetUserData(value uint32) uint32 { return 0 }
 
 func Shutdown() {}
 

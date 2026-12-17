@@ -3,7 +3,6 @@ package opennox
 import (
 	"encoding/binary"
 	"fmt"
-	"math"
 	"sort"
 	"strings"
 	"unsafe"
@@ -26,7 +25,7 @@ var (
 )
 
 var (
-	audioServiceTimer_59DEF8  ail.Timer = math.MaxUint32
+	audioServiceTimer_59DEF8  = ail.InvalidTimer
 	digitalAudioDriver_69BAC4 ail.Driver
 	audioMaster               *timer.TimerGroup
 )
@@ -87,7 +86,7 @@ func initializeAudioDevice_43E940(devicePtr unsafe.Pointer) int {
 }
 
 func startAudioServices() int {
-	if audioServiceTimer_59DEF8 != math.MaxUint32 {
+	if audioServiceTimer_59DEF8 != ail.InvalidTimer {
 		return 0
 	}
 	ail.Startup()
@@ -121,7 +120,7 @@ func startAudioServices() int {
 		legacy.MusicModule.UpdateMusicVolume_43D2D0()
 		(*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C()).ClearUpdated()
 	})
-	if audioServiceTimer_59DEF8 == math.MaxUint32 {
+	if audioServiceTimer_59DEF8 == ail.InvalidTimer {
 		return -2147221504 // 0x80040000
 	}
 	audioServiceTimer_59DEF8.SetFrequency(30)
@@ -132,10 +131,10 @@ func startAudioServices() int {
 }
 
 func shutdownAILServices_43E9F0() {
-	if audioServiceTimer_59DEF8 != math.MaxUint32 {
+	if audioServiceTimer_59DEF8 != ail.InvalidTimer {
 		audioServiceTimer_59DEF8.Stop()
 		audioServiceTimer_59DEF8.Release()
-		audioServiceTimer_59DEF8 = math.MaxUint32
+		audioServiceTimer_59DEF8 = ail.InvalidTimer
 	}
 	ail.Shutdown()
 }

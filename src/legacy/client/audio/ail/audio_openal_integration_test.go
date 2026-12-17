@@ -148,14 +148,18 @@ func TestOpenALDeviceFocusPause(t *testing.T) {
 func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T) {
 	h := openPlaybackTestDriver(t)
 	d := h.get()
-	// Drive only the frame service, with no 20 Hz driver tick to fall back to.
-	d.t.Stop()
+	// Drive only the explicit frame service.
+	d.serviceTimer.Stop()
 	s := h.OpenMusicStream(silentPlaybackWAV(t, 2*time.Second))
 	if s == 0 {
 		t.Fatal("cannot open Miles PCM music")
 	}
 	t.Cleanup(func() { _ = s.Close() })
 	s.Start()
+	ServiceTimers()
+	if d.mixer.used != 0 {
+		t.Fatal("timer service refilled the queue with the driver timer stopped")
+	}
 	Serve()
 	pos := s.Position()
 	if pos == 0 || d.mixer.used != DefaultMixLead {
@@ -186,7 +190,7 @@ func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T)
 func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
 	h := openPlaybackTestDriver(t)
 	d := h.get()
-	d.t.Stop()
+	d.serviceTimer.Stop()
 	music := h.OpenMusicStream(silentPlaybackWAV(t, 2*time.Second))
 	effect := h.AllocateMixedSample()
 	if music == 0 || effect == 0 {
@@ -222,7 +226,7 @@ func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
 
 func TestOpenALDialogMixesWithMusic(t *testing.T) {
 	h := openPlaybackTestDriver(t)
-	h.get().t.Stop()
+	h.get().serviceTimer.Stop()
 	music := h.OpenMusicStream(silentPlaybackWAV(t, time.Second))
 	if music == 0 {
 		t.Fatal("cannot open music fixture")
@@ -880,13 +884,23 @@ func TestOpenALDriverCloseReleasesHandles(t *testing.T) {
 
 func TestOpenALShutdownReleasesHandles(t *testing.T) {
 	h := openPlaybackTestDriver(t)
+	driverTimer := h.get().serviceTimer
+	audioTimers.Lock()
+	state := audioTimers.timer(driverTimer)
+	audioTimers.Unlock()
+	if state == nil || state.periodUS != 10_000 {
+		t.Fatalf("digital driver timer = %+v, want a 10000 μs period", state)
+	}
 	s := h.OpenStream(silentPlaybackWAV(t, time.Second))
 	sample := h.AllocateSample()
 	timer := RegisterTimer(func(uint32) {})
 	timer.SetFrequency(30)
 	timer.Start()
 	Shutdown()
-	if h.get() != nil || s.get() != nil || sample.get() != nil || timer.get() != nil {
+	audioTimers.Lock()
+	timerAlive := audioTimers.timer(timer) != nil || audioTimers.timer(driverTimer) != nil
+	audioTimers.Unlock()
+	if h.get() != nil || s.get() != nil || sample.get() != nil || timerAlive {
 		t.Fatal("shutdown retains native playback or timer handles")
 	}
 	Shutdown()

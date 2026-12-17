@@ -10,7 +10,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	"github.com/timshannon/go-openal/openal"
 
@@ -35,17 +34,12 @@ var (
 		sync.RWMutex
 		byHandle map[Driver]*audioDriver
 	}
-	audioTimers struct {
-		sync.RWMutex
-		byHandle map[Timer]*audioTimer
-	}
 )
 
 func init() {
 	audioSamples.byHandle = make(map[Sample]*audioSample)
 	audioStreams.byHandle = make(map[Stream]*audioStream)
 	audioDrivers.byHandle = make(map[Driver]*audioDriver)
-	audioTimers.byHandle = make(map[Timer]*audioTimer)
 }
 
 func useE2EAudioHandles() bool {
@@ -95,17 +89,6 @@ func (h Sample) get() *audioSample {
 	return s
 }
 
-func (h Timer) get() *audioTimer {
-	if h == 0 {
-		return nil
-	}
-	handles.AssertValid(uintptr(h))
-	audioTimers.RLock()
-	s := audioTimers.byHandle[h]
-	audioTimers.RUnlock()
-	return s
-}
-
 // Miles preference 1 defaults to 64. The driver allocates the pool at 2100F746.
 const milesSampleSlotCount = 64
 
@@ -119,7 +102,7 @@ type audioDriver struct {
 	mixer          *waveOutMixer
 	mixLead        int
 	sampleSlots    [milesSampleSlotCount]audioSampleSlot
-	t              *time.Ticker
+	serviceTimer   Timer
 	stats          PlaybackStats
 	decodePCM      []int16 // reused by sample and stream decoding under mu
 	resampledPCM   []int16 // reused at the original WaveOut rate under mu
@@ -256,14 +239,6 @@ type audioStream struct {
 
 	dec   audioDecoder
 	mixed *milesWaveStream
-}
-
-type audioTimer struct {
-	h    Timer
-	t    *time.Ticker
-	dt   time.Duration
-	f    func(u uint32)
-	user uint32
 }
 
 func audioCheckError() bool {
@@ -637,36 +612,6 @@ func (s *audioStream) close() {
 	s.closeInput()
 }
 
-func RegisterTimer(f func(u uint32)) Timer {
-	if audioDebug {
-		audioLog.Println("AIL_register_timer")
-	}
-	if useE2EMockAudio() {
-		h := handles.New()
-		return Timer(h)
-	}
-	h := Timer(handles.New())
-	t := &audioTimer{h: h, f: f}
-
-	audioTimers.Lock()
-	audioTimers.byHandle[h] = t
-	audioTimers.Unlock()
-	return h
-}
-
-func (h Timer) Release() {
-	if audioDebug {
-		audioLog.Println("AIL_release_timer_handle")
-	}
-	handles.AssertValid(uintptr(h))
-	if t := audioTimers.byHandle[h]; t != nil {
-		if t.t != nil {
-			t.t.Stop()
-		}
-		delete(audioTimers.byHandle, h)
-	}
-}
-
 func (h Sample) GetSource() *uint32 {
 	if useE2EMockAudio() {
 		return nil
@@ -855,23 +800,21 @@ func Serve() {
 	if audioDebug {
 		audioLog.Println("AIL_serve")
 	}
+	ServiceTimers()
+	// AIL_serve also services the device explicitly between timer callbacks.
+	var snapshot [milesTimerSlotCount]*audioDriver
+	drivers := snapshot[:0]
+	audioDrivers.RLock()
 	for _, d := range audioDrivers.byHandle {
-		select {
-		case <-d.t.C:
-			d.doWork()
-		default:
-			d.mu.Lock()
-			d.serviceMixedSamples()
-			d.mu.Unlock()
-		}
+		drivers = append(drivers, d)
 	}
-	for _, t := range audioTimers.byHandle {
-		select {
-		case <-t.t.C:
-			t.f(t.user)
-			t.t.Reset(t.dt)
-		default:
+	audioDrivers.RUnlock()
+	for _, d := range drivers {
+		d.mu.Lock()
+		if !d.closing {
+			d.serviceMixedSamples()
 		}
+		d.mu.Unlock()
 	}
 }
 
@@ -1075,20 +1018,6 @@ func (h Stream) SetVolume(volume int) {
 	}
 }
 
-func (h Timer) SetFrequency(hertz uint) {
-	if audioDebug {
-		audioLog.Println("AIL_set_timer_frequency")
-	}
-	if useE2EMockAudio() {
-		return
-	}
-	t := h.get()
-	if t == nil {
-		return
-	}
-	t.dt = time.Duration(1000.0/float32(hertz)) * time.Millisecond
-}
-
 func (h Stream) Start() {
 	if audioDebug {
 		audioLog.Println("AIL_start_stream")
@@ -1105,23 +1034,6 @@ func (h Stream) Start() {
 	s.status = SampleStatusPlaying
 }
 
-func (h Timer) Start() {
-	if audioDebug {
-		audioLog.Println("AIL_start_timer")
-	}
-	if useE2EMockAudio() {
-		return
-	}
-	t := h.get()
-	if t == nil {
-		return
-	}
-	if t.t != nil {
-		t.t.Stop()
-	}
-	t.t = time.NewTicker(t.dt)
-}
-
 func Startup() int {
 	if audioDebug {
 		audioLog.Println("AIL_startup")
@@ -1136,14 +1048,6 @@ func Shutdown() {
 	if useE2EMockAudio() {
 		return
 	}
-	audioTimers.Lock()
-	for h, t := range audioTimers.byHandle {
-		if t.t != nil {
-			t.t.Stop()
-		}
-		delete(audioTimers.byHandle, h)
-	}
-	audioTimers.Unlock()
 	audioDrivers.RLock()
 	drivers := make([]Driver, 0, len(audioDrivers.byHandle))
 	for h := range audioDrivers.byHandle {
@@ -1153,6 +1057,7 @@ func Shutdown() {
 	for _, h := range drivers {
 		_ = h.Close()
 	}
+	audioTimers.reset()
 }
 
 func (h Sample) Stop() {
@@ -1213,22 +1118,6 @@ func (h Sample) Status() int {
 		return SampleStatusPlaying
 	}
 	return int(status)
-}
-
-func (h Timer) Stop() {
-	if audioDebug {
-		audioLog.Println("AIL_stop_timer")
-	}
-	if useE2EMockAudio() {
-		return
-	}
-	t := h.get()
-	if t == nil {
-		return
-	}
-	if t.t != nil {
-		t.t.Stop()
-	}
 }
 
 // Position returns the Miles byte cursor for input on the shared mixer.
@@ -1321,9 +1210,7 @@ func (dig Driver) Close() error {
 	if d == nil {
 		return nil
 	}
-	if d.t != nil {
-		d.t.Stop()
-	}
+	d.serviceTimer.Release()
 	d.mu.Lock()
 	d.closing = true
 	// All sources belong to this context. Release them before destroying it.
@@ -1364,7 +1251,7 @@ func (s *audioSample) inputChunkSize(remaining int) int {
 		frameBytes *= 2
 	}
 	// Keep decoded PCM submissions bounded and allow several chunks to
-	// remain queued between calls to the 20 Hz AIL service.
+	// remain queued between AIL service calls.
 	frames := int(max(1, min(s.playbackRate/50, 4096)))
 	return min(remaining/frameBytes, frames) * frameBytes
 }
@@ -1629,7 +1516,7 @@ func (s *audioStream) decodeBatch(minSamples int) []int16 {
 func (d *audioDriver) doWork() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.outputPaused {
+	if d.closing || d.outputPaused {
 		return
 	}
 	d.serviceMixedSamples()
@@ -1659,6 +1546,17 @@ func WaveOutOpen() Driver {
 	h := Driver(handles.New())
 
 	d := &audioDriver{h: h, mixLead: DefaultMixLead}
+	d.serviceTimer = RegisterTimer(func(_ uint32) { d.doWork() })
+	if d.serviceTimer == InvalidTimer {
+		audioLog.Println("cannot allocate a digital driver timer")
+		return 0
+	}
+	opened := false
+	defer func() {
+		if !opened {
+			d.serviceTimer.Release()
+		}
+	}()
 	d.dev = openal.OpenDevice("")
 	if d.dev == nil {
 		if err := openal.Err(); err != nil {
@@ -1694,11 +1592,12 @@ func WaveOutOpen() Driver {
 	} else if openal.IsExtensionPresent("AL_SOFT_direct_channels") {
 		d.directChannels = 1 // AL_DROP_UNMATCHED_SOFT
 	}
-	d.t = time.NewTicker(time.Second / 20)
-
 	audioDrivers.Lock()
 	audioDrivers.byHandle[h] = d
 	audioDrivers.Unlock()
+	d.serviceTimer.SetFrequency(100) // Miles 2100FCBD.
+	d.serviceTimer.Start()
+	opened = true
 
 	return h
 }

@@ -237,7 +237,7 @@ func (c *Client) Update() bool {
 
 // updateClientAudio_4312C0 services dialog and music at the cadence selected by GAME.EXE.
 func (c *Client) updateClientAudio_4312C0() {
-	ail.Serve()
+	ail.ServiceTimers()
 	if c.audioUpdateInProgress_6991F8 {
 		return
 	}

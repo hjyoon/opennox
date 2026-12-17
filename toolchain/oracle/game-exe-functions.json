@@ -2898,6 +2898,20 @@
       "purpose": "Validates the penumbra in the half-open range from 0 through 180 degrees and writes the fixed-point angle. PE32 file offset 0x04B330."
     },
     {
+      "name": "parseAnimatedDraw_44B390",
+      "address": "0x0044B390",
+      "size": 294,
+      "sha256": "b623f0df0a93bd0cdc8e2d551871aa0841b5af71e964dead90350d26c3b547f2",
+      "purpose": "Loads the frame count, frame delay and playback kind into the 16-byte animated draw record before resolving the frame array."
+    },
+    {
+      "name": "parseConditionalDraw_44B560",
+      "address": "0x0044B560",
+      "size": 405,
+      "sha256": "b9fc35e49a2c8b7eb49d7de045d11dfb6fee0b7fbb8c8252ec6dffdee3ae4337",
+      "purpose": "Allocates 56 bytes, writes the size marker 16 and loads each state's frame count, frame delay, playback kind and frame array."
+    },
+    {
       "name": "nox_things_animate_state_draw_parse_44BD90",
       "address": "0x0044BD90",
       "size": 243,

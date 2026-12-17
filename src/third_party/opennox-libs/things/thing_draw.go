@@ -193,50 +193,52 @@ type UnknownDraw struct {
 func (UnknownDraw) isDraw() {}
 
 func (f *Reader) readAnimation() (*Animation, error) {
-	frames, err := f.readU8()
+	frameCount, err := f.readU8()
 	if err != nil {
 		return nil, err
 	}
-	ani := &Animation{Frames: make([]ImageRef, 0, frames)}
-	v2, err := f.readU8()
+	frameDelay, err := f.readU8()
 	if err != nil {
 		return nil, err
 	}
-	ani.Field = v2
-	loop, err := f.readBytes8()
+	playbackName, err := f.readBytes8()
 	if err != nil {
 		return nil, err
 	}
-	if err := ani.Kind.UnmarshalText(loop); err != nil {
+	animation := &Animation{
+		FrameDelay: frameDelay,
+		Frames:     make([]ImageRef, 0, frameCount),
+	}
+	if err := animation.Kind.UnmarshalText(playbackName); err != nil {
 		return nil, err
 	}
-	for i := 0; i < int(frames); i++ {
-		fr, err := f.readImageRef()
+	for range int(frameCount) {
+		frame, err := f.readImageRef()
 		if err != nil {
 			return nil, err
 		}
-		ani.Frames = append(ani.Frames, *fr)
+		animation.Frames = append(animation.Frames, *frame)
 	}
-	return ani, nil
+	return animation, nil
 }
 
 func (f *Reader) skipAnimation() error {
-	n, err := f.readU8()
+	frameCount, err := f.readU8()
 	if err != nil {
 		return err
 	}
-	if err := f.skip(1); err != nil {
+	if err := f.skip(1); err != nil { // Frame delay.
 		return err
 	}
 	if err := f.skipBytes8(); err != nil {
 		return err
 	}
-	for i := 0; i < int(n); i++ {
+	for range int(frameCount) {
 		if err := f.skipImageRef(); err != nil {
 			return err
 		}
 	}
-	return err
+	return nil
 }
 
 func (f *Reader) readAnimations8() ([]Animation, error) {

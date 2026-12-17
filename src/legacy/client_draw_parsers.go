@@ -29,17 +29,19 @@ func (data *randomDrawRecord) frameImage(index uint32) (noxrender.ImageHandle, b
 }
 
 type animatedDrawRecord struct {
-	size                   uint32
-	images                 *noxrender.ImageHandle
-	frameCount, frameDelay byte
-	animationKind          uint32
+	size          uint32                 // PE32 +0x00. 0044B3AB writes the 0x10-byte record size.
+	images        *noxrender.ImageHandle // PE32 +0x04. Frame image array.
+	frameCount    byte                   // PE32 +0x08. First archive byte, stored at 0044B3BA.
+	frameDelay    byte                   // PE32 +0x09. 004BBDE7 divides by the delay plus one.
+	animationKind uint32                 // PE32 +0x0C. Playback kind stored at 0044B3F5.
 }
 
 type conditionalDrawRecord struct {
-	size                   uint32
-	images                 [5]*noxrender.ImageHandle
-	frameCount, frameDelay [5]byte
-	animationKind          [5]uint32
+	sizeMarker    uint32                    // PE32 +0x00. 0044B574 writes 0x10 after allocating 0x38 bytes.
+	images        [5]*noxrender.ImageHandle // PE32 +0x04. Frame image arrays indexed by state.
+	frameCount    [5]byte                   // PE32 +0x18. Counts stored at 0044B5C5.
+	frameDelay    [5]byte                   // PE32 +0x1D. Delays stored at 0044B5D1.
+	animationKind [5]uint32                 // PE32 +0x24. Playback kinds read at 004BC957 and 004BC96B.
 }
 
 type clientDrawParserIdentities struct {
@@ -170,7 +172,7 @@ func parseConditionalAnimateDraw(thing *client.ObjectType, file *binfile.MemFile
 	if data == nil {
 		return false
 	}
-	data.size = uint32(size)
+	data.sizeMarker = 0x10
 	states := int(readLegacyDrawByte(file))
 	if states > len(data.images) {
 		freeDrawMemory(unsafe.Pointer(data))

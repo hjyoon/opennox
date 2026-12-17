@@ -72,9 +72,9 @@ const (
 )
 
 type Animation struct {
-	Field  byte          `json:"field"`
-	Kind   AnimationKind `json:"kind"`
-	Frames []ImageRef    `json:"frames"`
+	FrameDelay byte          `json:"field"` // GAME.EXE 0044B3C6 and 0042F83F store the second archive byte.
+	Kind       AnimationKind `json:"kind"`
+	Frames     []ImageRef    `json:"frames"`
 }
 
 var (

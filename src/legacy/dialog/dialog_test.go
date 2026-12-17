@@ -3,6 +3,8 @@
 package dialog
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -20,7 +22,9 @@ func platformTicks() uint64 {
 }
 
 func newTestDialog(t *testing.T) *Dialog {
+	oldClock := timer.PlatformTicks
 	timer.PlatformTicks = platformTicks
+	t.Cleanup(func() { timer.PlatformTicks = oldClock })
 
 	handles.InitHigh()
 	t.Cleanup(func() {
@@ -29,6 +33,7 @@ func newTestDialog(t *testing.T) *Dialog {
 	// Initialize audio.
 	ail.Startup()
 	dr := ail.WaveOutOpen()
+	t.Cleanup(ail.Shutdown)
 
 	pushMusicPause := func() {}
 	popMusicPause := func() {}
@@ -108,4 +113,65 @@ func TestDialogIntegration(t *testing.T) {
 
 	must.EqOp(t, 4, d.GetStream().Status())
 	must.EqOp(t, 0, d.GetStream().Position())
+}
+
+func TestMissingDialogFileReturnsDirectlyToIdle(t *testing.T) {
+	t.Setenv("ALSOFT_DRIVERS", "null")
+	for _, tc := range []struct {
+		name string
+		cd   func() string
+	}{
+		{"without_cd_lookup", nil},
+		{"without_cd_path", func() string { return "" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := newTestDialog(t)
+			d.cdInstallDir = tc.cd
+			d.InitDialogAudio_44D810()
+			d.QueueDialogFile_44D900("missing-dialog-fixture", 100)
+			d.UpdateDialogAudio_44D3A0()
+			if d.State() != dialogIdle || d.DialogAudioActive_44D930() {
+				t.Fatalf("missing file left phase %d and request %q", d.State(), d.RequestedFile())
+			}
+		})
+	}
+}
+
+func TestDialogReplacesEqualFilenamesFromDistinctReferences(t *testing.T) {
+	t.Setenv("ALSOFT_DRIVERS", "null")
+	d := newTestDialog(t)
+	d.dir = filepath.Join(t.TempDir(), "release.v1")
+	if err := os.Mkdir(d.dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile("testdata/empty.wav")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(d.dir, "empty.wav"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	first, next := []byte("empty\x00"), []byte("empty\x00")
+	d.InitDialogAudio_44D810()
+	d.QueueDialogFileRef_44D900(&first[0], 100)
+	d.UpdateDialogAudio_44D3A0()
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogPlaying {
+		t.Fatalf("first request phase = %d, want playing", d.State())
+	}
+	d.QueueDialogFileRef_44D900(&first[0], 100)
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogPlaying {
+		t.Fatalf("same reference changed playing phase to %d", d.State())
+	}
+	d.QueueDialogFileRef_44D900(&next[0], 100)
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogFadingOut {
+		t.Fatalf("different reference kept phase %d, want fading out", d.State())
+	}
+	d.fadeTimers_69F330.Timers[0].Current = 0
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogIdle || !d.DialogAudioActive_44D930() {
+		t.Fatalf("old dialogue closed in phase %d with request %q", d.State(), d.RequestedFile())
+	}
 }

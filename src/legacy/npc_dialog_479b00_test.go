@@ -220,7 +220,12 @@ func TestNPCDialogNative479B00EmptyAndDisabledRepeat(t *testing.T) {
 				defer free()
 				*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(file)
 			}
-			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.RequestedFile() != "previous-request" || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
+			wantFile := "previous-request"
+			if mode == "empty" {
+				// GAME.EXE 0044D900 accepts a non-null pointer to an empty filename.
+				wantFile = ""
+			}
+			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(button.C())})); got != 0 || Dialogs.RequestedFile() != wantFile || len(list.CopyPacketsA(31, netlist.Kind0)) != 0 {
 				t.Fatalf("return=%d file=%q", got, Dialogs.RequestedFile())
 			}
 		})

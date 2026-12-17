@@ -29,7 +29,7 @@ func nox_strman_loadString_40F1D0(name *C.nox_cgo_const_char, strOut **C.char, s
 	if strOut != nil {
 		*strOut = nil
 		v, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(GoString(name)), GoString(srcFile))
-		*strOut = internCStr(v.Str2)
+		*strOut = (*C.char)(unsafe.Pointer(DialogFileRef_40F2A9(v.Str2)))
 		return internWStr(v.Str)
 	}
 	return (*wchar2_t)(unsafe.Pointer(loadLocalizedString(GoString(name), GoString(srcFile))))

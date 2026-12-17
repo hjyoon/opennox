@@ -82,7 +82,7 @@ func loadBriefingTextVariant(key string, textOffset uintptr) *uint16 {
 	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(key), briefingStringsFile)
 	text := alloc.InternCString16(variant.Str)
 	*memmap.PtrPtr(0x5D4594, textOffset) = unsafe.Pointer(text)
-	*memmap.PtrPtr(0x5D4594, textOffset+briefingTextNarrationPathField) = unsafe.Pointer(alloc.InternCString(variant.Str2))
+	*memmap.PtrPtr(0x5D4594, textOffset+briefingTextNarrationPathField) = unsafe.Pointer(DialogFileRef_40F2A9(variant.Str2))
 	return text
 }
 
@@ -225,7 +225,7 @@ func startBriefingDialog() int32 {
 	result := int32(legacyWords.briefingNarrationEnabled_69F48C)
 	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 1
 	if result != 0 {
-		result = int32(Dialogs.QueueDialogFile_44D900(alloc.GoString(briefingStorage.dialogPath), 100))
+		result = int32(Dialogs.QueueDialogFileRef_44D900(briefingStorage.dialogPath, 100))
 		briefingStorage.readyForDialogEnd = 1
 	}
 	return result

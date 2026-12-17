@@ -123,7 +123,7 @@ func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 			// Use the same native pointer slot as showNPCDialog_479D30. The
 			// packed PE32 DWORD is neither this slot nor a host-width pointer.
 			file := (*byte)(*memmap.PtrPtr(0x5D4594, NPCDialogVoiceFileOffset_6E4A44))
-			Dialogs.QueueDialogFile_44D900(alloc.GoString(file), 100)
+			Dialogs.QueueDialogFileRef_44D900(file, 100)
 		},
 		Answer: npcDialogSendResponse,
 	}

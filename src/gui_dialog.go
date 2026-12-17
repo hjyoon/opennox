@@ -17,7 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -406,7 +405,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	legacy.Nox_xxx_wnd_46ABB0(root, 1)
 	root.ShowModal()
 	*memmap.PtrUint32(0x5D4594, npcDialogSoundIDOffset_6E6A5C) = uint32(voiceSound)
-	legacy.Dialogs.QueueDialogFile_44D900(alloc.GoString((*byte)(*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44))), 100)
+	legacy.Dialogs.QueueDialogFileRef_44D900((*byte)(*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44)), 100)
 	legacy.SetNPCDialogActive_6E6A54(1)
 }
 
@@ -423,7 +422,7 @@ func setNPCDialogTextID_47A020(str strman.ID) {
 	c := noxClient
 	variant, _ := c.Strings().GetVariantInFile(str, "GUIDlg.c")
 	text := variant.Str
-	*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(alloc.InternCString(variant.Str2))
+	*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant.Str2))
 	setNPCDialogText(text)
 }
 

@@ -8,8 +8,31 @@ import (
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
+
+// GAME.EXE 0044D3B1 dispatches the phase stored at 0069F324.
+const (
+	dialogIdle = iota
+	dialogWaitingForMusic
+	dialogReady
+	dialogPlaying
+	dialogFadingOut
+)
+
+type dialogFile struct {
+	name string
+	ref  *byte
+}
+
+func (f dialogFile) matches(other dialogFile) bool {
+	if f.ref != nil || other.ref != nil {
+		// GAME.EXE 0044D4C7 and 0044D547 compare the original request address.
+		return f.ref == other.ref
+	}
+	return f.name == other.name
+}
 
 func NewDialog(
 	dir string,
@@ -58,8 +81,8 @@ type Dialog struct {
 	dir                        string
 	enabled_5A4FE0             *uint32
 	requestedVolume_69F328     uint32
-	requestedFile_69F32C       string
-	playingFile_69F390         string
+	requestedFile_69F32C       dialogFile
+	playingFile_69F390         dialogFile
 	stream_69F404              ail.Stream
 	playbackPhase_69F324       *uint32
 	musicPauseHeld_69F400      *uint32
@@ -85,7 +108,7 @@ type Dialog struct {
 
 func (d *Dialog) GoString() string {
 	return fmt.Sprintf("Dialog{dir: %v, isEnabled: %v, volume: %v, fileToRead: %v, currentPlayingFile: %v, currentStream: %v, state: %v, someFlag: %v, isFallbackMode: %v, isInitialized: %v, audioDriver: %v}",
-		d.dir, *d.enabled_5A4FE0, d.requestedVolume_69F328, d.requestedFile_69F32C, d.playingFile_69F390, d.stream_69F404, *d.playbackPhase_69F324, *d.musicPauseHeld_69F400, *d.usingCDInstallPath_5A4FE8, *d.initialized_69F3F8, *d.audioDriver_69F408)
+		d.dir, *d.enabled_5A4FE0, d.requestedVolume_69F328, d.RequestedFile(), d.CurrentPlayingFile(), d.stream_69F404, *d.playbackPhase_69F324, *d.musicPauseHeld_69F400, *d.usingCDInstallPath_5A4FE8, *d.initialized_69F3F8, *d.audioDriver_69F408)
 }
 
 func (d *Dialog) IsInitialized() bool {
@@ -97,11 +120,11 @@ func (d *Dialog) State() int {
 }
 
 func (d *Dialog) RequestedFile() string {
-	return d.requestedFile_69F32C
+	return d.requestedFile_69F32C.name
 }
 
 func (d *Dialog) CurrentPlayingFile() string {
-	return d.playingFile_69F390
+	return d.playingFile_69F390.name
 }
 
 func (d *Dialog) GetStream() ail.Stream {
@@ -131,7 +154,7 @@ func (d *Dialog) DialogAudioActive_44D930() bool {
 	if *d.enabled_5A4FE0 == 0 {
 		return false
 	}
-	if d.requestedFile_69F32C != "" || d.GetStream() != 0 {
+	if d.requestedFile_69F32C != (dialogFile{}) || d.GetStream() != 0 {
 		return true
 	}
 	return false
@@ -149,9 +172,8 @@ func (d *Dialog) InitDialogAudio_44D810() int32 {
 	}
 	d.fadeTimers_69F330.Init()
 	d.fadeTimers_69F330.Timers[0].SetParams(uint32(0x1F4), uint32(0x4000))
-	*d.playbackPhase_69F324 = 0
-	d.playingFile_69F390 = ""
-	d.requestedFile_69F32C = ""
+	*d.playbackPhase_69F324 = dialogIdle
+	d.ClearDialogRequest_44D8F0()
 	d.setInitWord_69F3FC(0)
 	*d.musicPauseHeld_69F400 = 0
 	*d.initialized_69F3F8 = 1
@@ -164,8 +186,8 @@ func (d *Dialog) InitDialogAudio_44D810() int32 {
 }
 
 func (d *Dialog) ClearDialogRequest_44D8F0() {
-	d.requestedFile_69F32C = ""
-	d.playingFile_69F390 = ""
+	d.requestedFile_69F32C = dialogFile{}
+	d.playingFile_69F390 = dialogFile{}
 }
 
 func (d *Dialog) ApplyDialogVolume_44D5C0(stream ail.Stream, dialogVolume int) {
@@ -187,59 +209,59 @@ func (d *Dialog) UpdateDialogAudio_44D3A0() {
 	if *d.initialized_69F3F8 == 0 {
 		return
 	}
-	previousStream := d.GetStream()
 	switch *d.playbackPhase_69F324 {
-	case 0:
-		if d.requestedFile_69F32C != "" && *d.enabled_5A4FE0 != 0 {
-			if !d.openDialogStream_44D660(d.requestedFile_69F32C) {
-				d.requestedFile_69F32C = ""
+	case dialogIdle:
+		if d.requestedFile_69F32C != (dialogFile{}) && *d.enabled_5A4FE0 != 0 {
+			if !d.openDialogStream_44D660(d.requestedFile_69F32C.name) {
+				d.requestedFile_69F32C = dialogFile{}
 			} else if *d.usingCDInstallPath_5A4FE8 == 0 || d.musicUsingCDInstallPath() == 0 || *d.musicPauseHeld_69F400 != 0 {
-				*d.playbackPhase_69F324 = 2
+				*d.playbackPhase_69F324 = dialogReady
 			} else {
 				*d.musicPauseHeld_69F400 = 1
 				d.pushMusicPause()
-				*d.playbackPhase_69F324 = 1
+				*d.playbackPhase_69F324 = dialogWaitingForMusic
 			}
 		} else if *d.musicPauseHeld_69F400 != 0 {
 			d.popMusicPause()
 			*d.musicPauseHeld_69F400 = 0
 		}
-	case 1:
-		if d.musicStreamActive() == false {
-			*d.playbackPhase_69F324 = 2
+	case dialogWaitingForMusic:
+		if !d.musicStreamActive() {
+			*d.playbackPhase_69F324 = dialogReady
 		}
-	case 2:
+	case dialogReady:
 		d.fadeTimers_69F330.Timers[0].SetRaw(0x4000)
 		if d.startDialogStream_44D7E0(int(d.requestedVolume_69F328)) == 0 {
-			*d.playbackPhase_69F324 = 0
-			d.requestedFile_69F32C = ""
+			*d.playbackPhase_69F324 = dialogIdle
+			d.requestedFile_69F32C = dialogFile{}
 		} else {
-			*d.playbackPhase_69F324 = 3
+			*d.playbackPhase_69F324 = dialogPlaying
 			d.playingFile_69F390 = d.requestedFile_69F32C
 			*d.playingVolume_69F320 = d.requestedVolume_69F328
 		}
-	case 3:
-		if *d.enabled_5A4FE0 == 0 || d.playingFile_69F390 == "" || d.requestedFile_69F32C != d.playingFile_69F390 || d.GetStream() == 0 || d.GetStream().Status() == 2 {
-			*d.playbackPhase_69F324 = 4
+	case dialogPlaying:
+		if *d.enabled_5A4FE0 == 0 || d.playingFile_69F390 == (dialogFile{}) || !d.requestedFile_69F32C.matches(d.playingFile_69F390) || d.GetStream() == 0 || d.GetStream().Status() == ail.SampleStatusDone {
+			*d.playbackPhase_69F324 = dialogFadingOut
 			d.fadeTimers_69F330.Timers[0].SetInterp(uint32(0))
 		}
-	case 4:
-		if previousStream == 0 || previousStream.Status() == 2 || (d.fadeTimers_69F330.Timers[0].Current&0xFFFF0000) == 0 {
+	case dialogFadingOut:
+		if stream := d.GetStream(); stream == 0 || stream.Status() == ail.SampleStatusDone || (d.fadeTimers_69F330.Timers[0].Current&0xFFFF0000) == 0 {
 			d.closeDialogStream_44D640()
-			*d.playbackPhase_69F324 = 0
+			*d.playbackPhase_69F324 = dialogIdle
 			if *d.musicPauseHeld_69F400 != 0 {
 				d.popMusicPause()
 				*d.musicPauseHeld_69F400 = 0
 			}
-			if d.playingFile_69F390 == d.requestedFile_69F32C {
-				d.requestedFile_69F32C = ""
+			if d.playingFile_69F390.matches(d.requestedFile_69F32C) {
+				d.requestedFile_69F32C = dialogFile{}
 			}
 		}
 	}
 	d.volumeTimers_69F398.Update()
 	d.fadeTimers_69F330.Update()
-	if previousStream != 0 && ((*d.masterVolumeTimers_59ACE8).Timers[0].Flags&2 != 0 || d.fadeTimers_69F330.Timers[0].Flags&2 != 0 || d.volumeTimers_69F398.Timers[0].Flags&2 != 0) {
-		d.ApplyDialogVolume_44D5C0(previousStream, int(*d.playingVolume_69F320))
+	// 0044D565 reloads the handle after the phase transition.
+	if stream := d.GetStream(); stream != 0 && ((*d.masterVolumeTimers_59ACE8).Timers[0].Flags&2 != 0 || d.fadeTimers_69F330.Timers[0].Flags&2 != 0 || d.volumeTimers_69F398.Timers[0].Flags&2 != 0) {
+		d.ApplyDialogVolume_44D5C0(stream, int(*d.playingVolume_69F320))
 	}
 }
 
@@ -262,21 +284,21 @@ func (d *Dialog) closeDialogStream_44D640() {
 func (d *Dialog) openDialogStream_44D660(file string) bool {
 	d.closeDialogStream_44D640()
 	*d.usingCDInstallPath_5A4FE8 = 0
-	path := filepath.Join(d.dir, file)
-	if !strings.Contains(path, ".") {
-		path += ".wav"
+	if !strings.Contains(file, ".") {
+		file += ".wav"
 	}
+	path := filepath.Join(d.dir, file)
 	stream := d.getDriver().OpenStream(path)
 	d.SetStream(stream)
 	if stream != 0 {
 		return true
 	}
 	if d.cdInstallDir == nil {
-		return true
+		return false
 	}
 	cdInstallPath := d.cdInstallDir()
 	if cdInstallPath == "" {
-		return true
+		return false
 	}
 	*d.usingCDInstallPath_5A4FE8 = 1
 	cdPath := filepath.Join(cdInstallPath, path)
@@ -286,7 +308,21 @@ func (d *Dialog) openDialogStream_44D660(file string) bool {
 }
 
 func (d *Dialog) QueueDialogFile_44D900(file string, volume int) int {
-	if *d.enabled_5A4FE0 == 0 || file == "" {
+	file, _, _ = strings.Cut(file, "\x00")
+	return d.queueDialogFile_44D900(dialogFile{name: file}, volume)
+}
+
+// QueueDialogFileRef_44D900 keeps the original identity after copying its
+// filename. Legacy callers can supply distinct references to the same name.
+func (d *Dialog) QueueDialogFileRef_44D900(file *byte, volume int) int {
+	if *d.enabled_5A4FE0 == 0 || file == nil {
+		return 1
+	}
+	return d.queueDialogFile_44D900(dialogFile{name: alloc.GoString(file), ref: file}, volume)
+}
+
+func (d *Dialog) queueDialogFile_44D900(file dialogFile, volume int) int {
+	if *d.enabled_5A4FE0 == 0 || file == (dialogFile{}) {
 		return 1
 	}
 	if volume > 100 {

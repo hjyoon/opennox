@@ -61,6 +61,15 @@ func LegacyCDInstallPath_413890() string {
 	return alloc.GoString((*byte)(legacyCDInstallPath_413890()))
 }
 
+// DialogFileRef_40F2A9 maps an absent CSF voice field to the null reference
+// returned by GAME.EXE 0040F1D0.
+func DialogFileRef_40F2A9(filename string) *byte {
+	if filename == "" {
+		return nil
+	}
+	return alloc.InternCString(filename)
+}
+
 func DisableMusic_43DC00() { clientAudioStorage.musicEnabled_59DBE4 = 0 }
 
 func MusicEnabled_43DC30() int { return int(clientAudioStorage.musicEnabled_59DBE4) }

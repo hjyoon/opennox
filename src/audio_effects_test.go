@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"encoding/binary"
+	"slices"
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/sound"
@@ -153,6 +154,55 @@ func TestNativeAudioArchiveSoundLookup_40AF50(t *testing.T) {
 			}
 			if def := state.defs[sound.SoundLock]; def.enabled != test.want || test.want && def.volume != 72*163 {
 				t.Errorf("AVNT Lock definition = %+v, recognized = %t", def, test.want)
+			}
+		})
+	}
+}
+
+func TestNativeAudioSampleList_45290F(t *testing.T) {
+	for _, parser := range []struct {
+		name           string
+		sampleFileName string
+	}{
+		{"AUD", "srelease.wav"},
+		{"AVNT", "srelease"},
+	} {
+		t.Run(parser.name, func(t *testing.T) {
+			state := nativeAudioEffectsState{bank: &nativeAudioBank{
+				entries: map[string]*nativeAudioBankEntry{"srelease": {}, "sanchon": {}},
+			}}
+			state.resetDefsLocked()
+			list := appendAudioString8(nil, "\x00unused")
+			for range 36 {
+				list = appendAudioString8(list, "missing")
+			}
+			list = appendAudioString8(list, parser.sampleFileName+"\x00.ignored")
+			list = appendAudioString8(list, "sanchon")
+			list = append(list, 0)
+			var section []byte
+			var n int
+			var err error
+			if parser.name == "AUD" {
+				section = appendAudioString8([]byte{1, 0, 0, 0}, "Lock")
+				section = append(section, make([]byte, 9)...)
+				section = append(section, list...)
+				n, _, err = state.parseAUDLocked(section)
+			} else {
+				section = appendAudioString8(nil, "Lock")
+				section = append(section, sound.AVNTSampleList)
+				section = append(section, list...)
+				section = append(section, sound.AVNTVolumePercent, 64, sound.AVNTEnd)
+				n, err = state.parseAVNTLocked(section)
+			}
+			if n != len(section) || err != nil {
+				t.Fatalf("read %d of %d bytes, err = %v", n, len(section), err)
+			}
+			def := state.defs[sound.SoundLock]
+			if want := []string{"srelease", "sanchon"}; !slices.Equal(def.sampleIDs, want) {
+				t.Errorf("samples = %q, want %q", def.sampleIDs, want)
+			}
+			if parser.name == "AVNT" && def.volume != 64*163 {
+				t.Errorf("AVNT volume after sample list = %d", def.volume)
 			}
 		})
 	}

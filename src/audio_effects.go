@@ -19,9 +19,10 @@ import (
 )
 
 const (
-	nativeAudioVoiceCount = 16
-	nativeSoundDefCount   = 1024
-	audioDistanceScale    = 15 // GAME.EXE 00452A31 stores the scaled AVNT distance.
+	nativeAudioVoiceCount  = 16
+	nativeSoundDefCount    = 1024
+	nativeSoundSampleLimit = 32 // PE32 definition +0x80 holds 32 sample indices.
+	audioDistanceScale     = 15 // GAME.EXE 00452A31 stores the scaled AVNT distance.
 )
 
 var (
@@ -323,20 +324,9 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 		if voicePriorityClass >= 3 {
 			return r.off, i, fmt.Errorf("AUD record %q has unsupported mode %d", name, voicePriorityClass)
 		}
-		for {
-			sample, err := r.string8()
-			if err != nil {
-				return r.off, i, fmt.Errorf("AUD record %q sample: %w", name, err)
-			}
-			if sample == "" {
-				break
-			}
-			if ext := strings.LastIndexByte(sample, '.'); ext >= 0 {
-				sample = sample[:ext]
-			}
-			if len(def.sampleIDs) < 32 {
-				def.sampleIDs = append(def.sampleIDs, sample)
-			}
+		def.sampleIDs, err = s.readAudioSampleList_45290F(&r, nil, true)
+		if err != nil {
+			return r.off, i, fmt.Errorf("AUD record %q sample: %w", name, err)
 		}
 		def.enabled = true
 		if id, ok := resolveAudioEventName_40AF50(name); ok {
@@ -407,18 +397,8 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 				return r.off, err
 			}
 		case sound.AVNTSampleList:
-			def.sampleIDs = def.sampleIDs[:0]
-			for {
-				sample, err := r.string8()
-				if err != nil {
-					return r.off, err
-				}
-				if sample == "" {
-					break
-				}
-				if len(def.sampleIDs) < 32 {
-					def.sampleIDs = append(def.sampleIDs, sample)
-				}
+			if def.sampleIDs, err = s.readAudioSampleList_45290F(&r, def.sampleIDs[:0], false); err != nil {
+				return r.off, err
 			}
 		case sound.AVNTSampleDelayRange:
 			if def.delayMin, err = r.u32(); err != nil {
@@ -442,6 +422,30 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 		default:
 			return r.off, fmt.Errorf("AVNT %q has unknown property %d", name, property)
 		}
+	}
+}
+
+// A zero length ends the list. Each nonzero entry is consumed in full before
+// the bank receives its C-string name. AUD 00452CD5 also strips the extension.
+func (s *nativeAudioEffectsState) readAudioSampleList_45290F(r *nativeAudioDefDecoder, samples []string, stripExtension bool) ([]string, error) {
+	for {
+		name, err := r.string8()
+		if err != nil || name == "" {
+			return samples, err
+		}
+		if len(samples) >= nativeSoundSampleLimit {
+			continue
+		}
+		name, _, _ = strings.Cut(name, "\x00")
+		if stripExtension {
+			if ext := strings.LastIndexByte(name, '.'); ext >= 0 {
+				name = name[:ext]
+			}
+		}
+		if name == "" || s.bank != nil && s.bank.entries[strings.ToLower(name)] == nil {
+			continue
+		}
+		samples = append(samples, name)
 	}
 }
 

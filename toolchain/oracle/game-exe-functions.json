@@ -35707,11 +35707,25 @@
       "purpose": "Reads the counted AVNT event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052890."
     },
     {
+      "name": "readClientAVNTSampleList_45290F",
+      "address": "0x0045290F",
+      "size": 122,
+      "sha256": "03750ffa74350ee2efc69849374c9fb568ae515dceee572b2e8375be3bb0293f",
+      "purpose": "Reads counted sample names until a zero length, retaining up to 32 successful bank lookups. PE32 file offset 0x05290F."
+    },
+    {
       "name": "readClientAUDEventName_452BD0",
       "address": "0x00452BD0",
       "size": 43,
       "sha256": "bdfc3d0ecd99b36b92ebff0e872e9a50d5ed8fbf53bfd6ea04403db5ca10f698",
       "purpose": "Reads the counted AUD event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052BD0."
+    },
+    {
+      "name": "readClientAUDSampleList_452CD5",
+      "address": "0x00452CD5",
+      "size": 125,
+      "sha256": "50aecd2bf3188f7d797d795e2074ab6dba14c3df43eacd5bf43c7276a5f7e292",
+      "purpose": "Reads counted sample names, strips the last extension and advances the sample slot after a successful bank lookup. PE32 file offset 0x052CD5."
     },
     {
       "name": "original_ambient_handle_45a9b0",

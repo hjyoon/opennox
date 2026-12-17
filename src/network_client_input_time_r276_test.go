@@ -84,7 +84,7 @@ func inputClockCompensationR276(raw uint32) {
 // The owner still reads the real platform seam, applies configured compensation,
 // emits orientation through 42E670, and runs its unchanged history/local tails.
 // Reading fields through uint64 keeps this draft compilable against uint32 too.
-func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, want uint64) queuedControlEvent {
+func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, want uint64) [2]queuedControlEvent {
 	t.Helper()
 	*c.ctrl = CtrlEventHandler{}
 	clock.now = now
@@ -95,20 +95,21 @@ func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, wa
 	}
 	wantHistory := 0
 	if !noxflags.HasGame(noxflags.GameHost) {
-		wantHistory = 1 // The remote client keeps the current orientation in its history.
+		wantHistory = 2 // The remote client keeps both orientation records in its history.
 	}
-	if c.ctrl.pendingWriteIndex != 1 || c.ctrl.pendingReadIndex != 0 || c.ctrl.recentControlCount != wantHistory || c.ctrl.historyReadIndex != 0 || len(c.ctrl.preparedInputPackets) != 0 {
+	if c.ctrl.pendingWriteIndex != 2 || c.ctrl.pendingReadIndex != 0 || c.ctrl.recentControlCount != wantHistory || c.ctrl.historyReadIndex != 0 || len(c.ctrl.preparedInputPackets) != 0 {
 		t.Fatalf("orientation owner cursor/tail state: read=%d write=%d history=%d/%d net=%x", c.ctrl.pendingReadIndex, c.ctrl.pendingWriteIndex, c.ctrl.recentControlCount, c.ctrl.historyReadIndex, c.ctrl.preparedInputPackets)
 	}
-	event := c.ctrl.pendingControls[0]
-	if event.PlayerCtrl != (server.PlayerCtrl{Code: player.CCOrientation, Data: 0, Active: true}) {
-		t.Fatalf("actual owner orientation=%+v, want code=1 data=0 active=true", event.PlayerCtrl)
+	for _, event := range c.ctrl.pendingControls[:2] {
+		if event.PlayerCtrl != (server.PlayerCtrl{Code: player.CCOrientation, Data: 0, Active: true}) {
+			t.Fatalf("actual owner orientation=%+v, want code=1 data=0 active=true", event.PlayerCtrl)
+		}
+		if uint64(c.ctrl.frameInputTick) != want || uint64(event.inputTick) != want {
+			t.Fatalf("actual owner timestamp now=%#x compensation=%#x: handler=%#x event=%#x, want=%#x", now,
+				binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationDelay[:]), uint64(c.ctrl.frameInputTick), uint64(event.inputTick), want)
+		}
 	}
-	if uint64(c.ctrl.frameInputTick) != want || uint64(event.inputTick) != want {
-		t.Fatalf("actual owner timestamp now=%#x compensation=%#x: handler=%#x event=%#x, want=%#x", now,
-			binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationDelay[:]), uint64(c.ctrl.frameInputTick), uint64(event.inputTick), want)
-	}
-	return event
+	return [2]queuedControlEvent(c.ctrl.pendingControls[:2])
 }
 
 func inputClockPrepareR276(t *testing.T, c *Client, clock *inputClockR276, now uint64, wantCursor int, events []queuedControlEvent) {
@@ -246,8 +247,8 @@ func TestClientInputClockActualOwnerCrossRolloverR276(t *testing.T) {
 	// Both fields can represent this production-created event before rollover.
 	// Only the later consumer observes the higher word, so its RED is not merely
 	// a type/width assertion and does not need a high-valued event initializer.
-	event := inputClockOwnerR276(t, c, clock, 1<<32-100, 1<<32-100)
-	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.pendingWriteIndex, []queuedControlEvent{event})
+	events := inputClockOwnerR276(t, c, clock, 1<<32-100, 1<<32-100)
+	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.pendingWriteIndex, events[:])
 	inputClockPrepareR276(t, c, clock, 1<<32+10, c.ctrl.pendingWriteIndex, nil)
 }
 
@@ -270,20 +271,20 @@ func TestClientInputClockActualOwnerFutureGateR276(t *testing.T) {
 		t.Run(spec.name, func(t *testing.T) {
 			c, clock := inputClockFixtureR276(t, true, true)
 			inputClockCompensationR276(spec.raw)
-			head := inputClockOwnerR276(t, c, clock, now, now+uint64(spec.raw))
+			orientation := inputClockOwnerR276(t, c, clock, now, now+uint64(spec.raw))
 			// Preserve the actual owner's timestamp; only deactivate the local
 			// head when requested. The timestamp gate precedes this Active gate.
-			head.Active = spec.activeHead
+			orientation[0].Active = spec.activeHead
 			c.ctrl.pendingControls[0].Active = spec.activeHead
-			events := []queuedControlEvent{head}
+			events := orientation[:]
 			if spec.olderTail {
 				// A later-enqueued but older active record cannot bypass a future
-				// head. Both records use wire-only orientation, with no UI action.
+				// head. All records use wire-only orientation, with no UI action.
 				tail := queuedControlEvent{inputTick: 1000, PlayerCtrl: server.PlayerCtrl{
 					Code: player.CCOrientation, Data: 0xa7, Active: true,
 				}}
-				c.ctrl.pendingControls[1] = tail
-				c.ctrl.pendingWriteIndex = 2
+				c.ctrl.pendingControls[c.ctrl.pendingWriteIndex] = tail
+				c.ctrl.pendingWriteIndex++
 				events = append(events, tail)
 			}
 			end := c.ctrl.pendingWriteIndex

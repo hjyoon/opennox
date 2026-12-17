@@ -116,7 +116,7 @@ func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point,
 		c.pendingWriteIndex = 0
 	}
 	c.enqueueBoundControls_42D6B0(activeBindings)
-	c.enqueuePlayerOrientation_42D6B0(mousePosition)
+	c.enqueuePlayerOrientation_42DC30(mousePosition)
 	if clientPlayerInfo().PlayerClass() != player.Warrior {
 		legacy.Nox_xxx_guiSpellTargetClickCheckSend_45DBB0()
 	}
@@ -128,17 +128,16 @@ func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point,
 	c.dispatchLocalControls_42DE76()
 }
 
-func (c *CtrlEventHandler) enqueuePlayerOrientation_42D6B0(mousePosition image.Point) {
-	x := mousePosition.X
-	y := mousePosition.Y
-	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
-		y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)
+func (c *CtrlEventHandler) enqueuePlayerOrientation_42DC30(mousePosition image.Point) {
+	if c.mouseInputMode_68AEDC != mouseInputModeIgnorePointer {
+		if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
+			mousePosition.Y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)
+		}
+		relative := mousePosition.Sub(videoCanvasSize().Div(2))
+		c.playerOrientation = uint32(playerCursorDirection_42DC88(relative.X, relative.Y))
+		// GAME.EXE queues the calculated direction here before its common emit.
+		c.queueControl_42E670(player.CCOrientation, c.playerOrientation)
 	}
-	viewportSize := videoCanvasSize()
-	relativeX := x - viewportSize.X/2
-	relativeY := y - viewportSize.Y/2
-	// TODO: Support gamepad aiming again.
-	c.playerOrientation = uint32(playerCursorDirection_42DC88(relativeX, relativeY))
 	c.queueControl_42E670(player.CCOrientation, c.playerOrientation)
 }
 

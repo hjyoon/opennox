@@ -182,50 +182,6 @@ func setCoopPaused_413A00(paused int) {
 	}
 }
 
-const (
-	hudRestoreSpellbookOffset_6E0160     = 1096652
-	hudRestoreMinimapOffset_6E0164       = 1096656
-	hudRestoreServerOptionsOffset_6E0168 = 1096660
-	hudRestoreInventoryOffset_6E016C     = 1096664
-)
-
-func setInGameHUDHidden_477530(hidden bool) {
-	if hidden {
-		*memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
-		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.CloseInventoryTray_467C10())
-		*memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
-		renderGUIEnabled_59ABBC = false
-		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(minimapVisible_473670())
-		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) == 1 {
-			toggleMinimap_473610()
-		}
-		guiCon.Hide()
-		legacy.CloseMOTDWindow_446780()
-		legacy.CloseInGameOptions_4AD9B0(1)
-		legacy.CloseGameInputBindings_4C35B0(1)
-		hideCampaignSaveWindow_46D6F0()
-		legacy.CancelQuickbarDrag_460660()
-		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 1
-	} else {
-		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 0
-		if *memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) != 0 {
-			legacy.Nox_xxx_bookShowMB_45AD70(0)
-		}
-		if *memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) != 0 {
-			legacy.OpenInventoryTray_467BB0()
-		}
-		if *memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) != 0 {
-			legacy.Nox_xxx_guiServerOptsLoad_457500()
-		}
-		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) != 0 {
-			toggleMinimap_473610()
-		}
-		if renderGUIPreference_59ABC0 {
-			renderGUIEnabled_59ABBC = true
-		}
-	}
-}
-
 func dismissActiveDialog_44A400() {
 	c := noxClient
 	if dialog := activeModalDialog_69F0A4; dialog != nil {

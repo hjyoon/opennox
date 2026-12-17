@@ -26,15 +26,11 @@ func TestClassicEndGameRetainsCampaignWord_516E10(t *testing.T) {
 		legacy.SetWorldDrawSuppressed_85B7C4(originalSuppression)
 		legacy.SetTimedPauseDeadline_611CF4(originalDeadline)
 	})
-	for _, offset := range []uintptr{
-		legacy.InGameHUDHiddenOffset_6E0174, hudRestoreSpellbookOffset_6E0160, hudRestoreMinimapOffset_6E0164,
-		hudRestoreServerOptionsOffset_6E0168, hudRestoreInventoryOffset_6E016C,
-	} {
-		word := memmap.PtrUint32(0x5D4594, offset)
-		old := *word
-		*word = 0
-		t.Cleanup(func() { *word = old })
-	}
+	hudState := hudRestoreState_6E0160()
+	hudVisibility := memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174)
+	oldState, oldVisibility := *hudState, *hudVisibility
+	*hudState, *hudVisibility = inGameHUDRestoreState{}, 0
+	t.Cleanup(func() { *hudState, *hudVisibility = oldState, oldVisibility })
 
 	const campaign uint32 = 0x84000022
 	campaignProgressFlags_83AB90 = 0x80

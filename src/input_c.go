@@ -74,10 +74,6 @@ func markKeybindEventFrame(event keybind.Event) {
 	keybindEventFrames[event] = noxServer.Frame()
 }
 
-func inGameHUDHidden_477600() uint32 {
-	return memmap.Uint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174)
-}
-
 func nox_client_setMousePos_430B10(x, y int) {
 	noxClient.ChangeMousePos(image.Pt(x, y), true)
 }

@@ -5089,6 +5089,20 @@
       "purpose": "the exact three NOP bytes after status animation cache reset before the next routine at 00473970"
     },
     {
+      "name": "setInGameHUDHidden_477530",
+      "address": "0x00477530",
+      "size": 208,
+      "sha256": "7af15714880f2ab1aec016f948f1f9161e8e2db5ea8e7968ae6f9b3302967c47",
+      "purpose": "Captures the panel state before setting the HUD-hidden word and restores panels from live words after clearing it. PE32 file offset 0x077530."
+    },
+    {
+      "name": "inGameHUDHidden_477600",
+      "address": "0x00477600",
+      "size": 6,
+      "sha256": "6011b14c203b47bd1d65e032a75efbc4ad42ebd55255f7cf088414ab98ddad9c",
+      "purpose": "Returns the HUD visibility word at 006E0174. PE32 file offset 0x077600."
+    },
+    {
       "name": "copyCursorTooltip_4776B0",
       "address": "0x004776B0",
       "size": 82,

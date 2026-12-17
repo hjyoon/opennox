@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
@@ -258,6 +259,44 @@ func TestOpenALSamplePCMFormats(t *testing.T) {
 				t.Fatalf("PCM did not play all three chunks and end once: status=%d eos=%d before=%+v after=%+v", voice.Status(), ended, before, after)
 			}
 		})
+	}
+}
+
+func TestOpenALSampleServiceUsesDriverSlotOrder(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	allocate := func() Sample {
+		t.Helper()
+		voice := driver.AllocateSample()
+		if voice == 0 {
+			t.Fatal("cannot allocate sample")
+		}
+		t.Cleanup(voice.Release)
+		return voice
+	}
+	first, unused, later := allocate(), allocate(), allocate()
+	unused.Release()
+	second := allocate()
+	if second.get().driverSlot != 1 {
+		t.Fatalf("replacement used slot %d, want the lowest free slot 1", second.get().driverSlot)
+	}
+
+	var trace []int
+	start := func(voice Sample) {
+		loadSilentPlaybackSample(t, voice, false, 1)
+		voice.RegisterEOBCallback(func() {
+			trace = append(trace, voice.get().driverSlot)
+		})
+	}
+	start(first)
+	start(second)
+	first.RegisterEOBCallback(func() {
+		trace = append(trace, 0)
+		later.Release()
+		start(allocate())
+	})
+	driver.get().doWork()
+	if !slices.Equal(trace, []int{0, 1, 2}) {
+		t.Fatalf("callbacks visited %v, want ascending slots including the new sample", trace)
 	}
 }
 

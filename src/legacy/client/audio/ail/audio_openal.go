@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -112,7 +113,7 @@ type audioDriver struct {
 	ctx            *openal.Context
 	mu             sync.Mutex
 	outputPaused   bool
-	sampleHead     *audioSample
+	sampleSlots    []*audioSample // Miles 2100EF31 visits these in ascending order.
 	streamHead     *audioStream
 	t              *time.Ticker
 	stats          PlaybackStats
@@ -139,7 +140,7 @@ type audioSample struct {
 	d      *audioDriver
 	status atomic.Uint32
 
-	next *audioSample
+	driverSlot int
 	audioSampleOutput
 	right       audioSampleOutput
 	hwready     int
@@ -332,8 +333,13 @@ func (dig Driver) AllocateSample() Sample {
 	s.hwready = len(s.hwbuf)
 
 	d.mu.Lock()
-	s.next = d.sampleHead
-	d.sampleHead = s
+	// Miles 21012333 allocates the lowest available driver slot.
+	slot := slices.Index(d.sampleSlots, nil)
+	if slot < 0 {
+		slot = len(d.sampleSlots)
+		d.sampleSlots = append(d.sampleSlots, nil)
+	}
+	s.driverSlot, d.sampleSlots[slot] = slot, s
 	d.mu.Unlock()
 
 	audioSamples.Lock()
@@ -356,12 +362,7 @@ func (s Sample) Release() {
 	}
 
 	v.d.mu.Lock()
-	for cur := &v.d.sampleHead; *cur != nil; cur = &(*cur).next {
-		if *cur == v {
-			*cur = v.next
-			break
-		}
-	}
+	v.d.sampleSlots[v.driverSlot] = nil
 	v.status.Store(SampleStatusDone)
 	v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
 	v.audioSampleOutput.close()
@@ -1120,8 +1121,10 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 	if paused {
 		from, to = to, from
 	}
-	for s := d.sampleHead; s != nil; s = s.next {
-		s.status.CompareAndSwap(from, to)
+	for _, s := range d.sampleSlots {
+		if s != nil {
+			s.status.CompareAndSwap(from, to)
+		}
 	}
 	return true
 }
@@ -1143,8 +1146,10 @@ func (dig Driver) Close() error {
 	// All sources belong to this context. Release them before destroying it,
 	// including streams which callers did not explicitly close.
 	d.ctx.Activate()
-	for d.sampleHead != nil {
-		d.sampleHead.h.Release()
+	for _, s := range d.sampleSlots {
+		if s != nil {
+			s.h.Release()
+		}
 	}
 	for d.streamHead != nil {
 		_ = d.streamHead.h.Close()
@@ -1380,8 +1385,11 @@ func (d *audioDriver) doWork() {
 	if d.outputPaused {
 		return
 	}
-	for s := d.sampleHead; s != nil; s = s.next {
-		s.work()
+	// Callbacks may allocate or release later slots in this mixing pass.
+	for slot := 0; slot < len(d.sampleSlots); slot++ {
+		if s := d.sampleSlots[slot]; s != nil {
+			s.work()
+		}
 	}
 	for s := d.streamHead; s != nil; s = s.next {
 		s.work()

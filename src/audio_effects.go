@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	nativeAudioVoiceCount  = 16
+	nativeAudioVoiceCount  = 16 // GAME.EXE 0043124F allocates the effect voices.
 	nativeSoundDefCount    = 1024
 	nativeSoundSampleLimit = 32 // PE32 definition +0x80 holds 32 sample indices.
 	audioDistanceScale     = 15 // GAME.EXE 00452A31 stores the scaled AVNT distance.

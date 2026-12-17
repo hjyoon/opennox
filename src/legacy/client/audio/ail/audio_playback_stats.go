@@ -32,7 +32,10 @@ func (h Driver) PlaybackStats() PlaybackStats {
 	defer d.mu.Unlock()
 	stats := d.stats
 	stats.Native = true
-	for s := d.sampleHead; s != nil; s = s.next {
+	for _, s := range d.sampleSlots {
+		if s == nil {
+			continue
+		}
 		stats.SampleSources++
 		stats.SampleBuffersProcessed += uint64(s.processedBuffers())
 		if s.outputPlaying() {

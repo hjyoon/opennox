@@ -587,11 +587,24 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		sc.add(0, "", func() {
 			a.check(a.root() == nil && noxClient.GameGetStateCode() == client.StateMainMenu, "escape closes options", fmt.Sprintf("window=%p state=%d", a.root(), noxClient.GameGetStateCode()))
 		})
-		a.clickWindow(sc, "Back fallback", func() *gui.Window {
-			if a.root() == nil {
-				return nil
+		a.clickWindow(sc, "reopen main options after Escape", func() *gui.Window {
+			options := noxClient.GUI.ChildByID(151)
+			ready := noxClient.GameGetStateCode() == client.StateMainMenu && optionsAuditEnabled(options)
+			a.check(ready, "main menu Options available after Escape", fmt.Sprintf("window=%p state=%d", options, noxClient.GameGetStateCode()))
+			if ready {
+				return options
 			}
-			return noxClient.GUI.ChildByID(152)
+			return nil
+		})
+		sc.Wait(80, "")
+		a.clickWindow(sc, "close reopened options with Back", func() *gui.Window {
+			back := noxClient.GUI.ChildByID(152)
+			ready := noxClient.GameGetStateCode() == client.StateOptions && optionsAuditEnabled(a.root()) && optionsAuditEnabled(back)
+			a.check(ready, "Back available in reopened options", fmt.Sprintf("window=%p state=%d", back, noxClient.GameGetStateCode()))
+			if ready {
+				return back
+			}
+			return nil
 		})
 		sc.Wait(80, "")
 		sc.add(0, "", func() {

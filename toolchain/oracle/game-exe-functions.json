@@ -350,6 +350,13 @@
       "purpose": "the exact three NOP bytes separating item-enchantment tooltip lookup from the debug assertion stub at 004134C0"
     },
     {
+      "name": "setCoopPaused_413A00",
+      "address": "0x00413A00",
+      "size": 67,
+      "sha256": "72127cb1ae30df77a22215a835e00fa4ab3c26702448f32294047d7ffa1c1f55",
+      "purpose": "Checks cooperative mode and the timed pause before releasing the gameplay pause flag."
+    },
+    {
       "name": "writeReplayLogicIndex_415F30",
       "address": "0x00415F30",
       "size": 21,
@@ -1790,6 +1797,27 @@
       "size": 5,
       "sha256": "d78ec594cd1de8c867b2e6d7ed1a82dd3c14ed3888a45b24ced22657ac53d187",
       "purpose": "the sole decoded direct rel32 call instruction targeting the client collide-or-use packet sender at 0042E810"
+    },
+    {
+      "name": "dispatchCoopAutosaveControls_42E282",
+      "address": "0x0042E282",
+      "size": 235,
+      "sha256": "6b153f64e301f7a385d48520189a642e1204ff8713e8af14eb8a9c48dc5d1898",
+      "purpose": "Dispatches F2 and F4 through the save gate, plays the result sound, schedules a save or opens load confirmation, and clears the processed control slot."
+    },
+    {
+      "name": "confirmCoopAutosaveLoad_42E600",
+      "address": "0x0042E600",
+      "size": 21,
+      "sha256": "452321c05b79a66f4c1f0a241a8f06a10c29ab9dc23a58f9553416ef7de91092",
+      "purpose": "Resumes the current cooperative game before loading the autosave slot."
+    },
+    {
+      "name": "cancelCoopAutosaveLoad_42E620",
+      "address": "0x0042E620",
+      "size": 9,
+      "sha256": "25810d84fdc10af46938400bd4a241edc607a693a3b36a8ec778a1360a3d5ee9",
+      "purpose": "Resumes the current cooperative game when the autosave confirmation is declined."
     },
     {
       "name": "nox_xxx_clientCollideOrUse_42E810",
@@ -11970,6 +11998,13 @@
       "purpose": "Reads the full pending-restore word used by the map-change defaults call."
     },
     {
+      "name": "clientLoadCoopGame_4DB790",
+      "address": "0x004DB790",
+      "size": 74,
+      "sha256": "7f64858b8a5979a9c953550932cc17eabfe3136132753a0e4990d3c5e8a18e18",
+      "purpose": "Marks the load pending, services audio across map I/O and records the current game frame."
+    },
+    {
       "name": "sub_4DBA30",
       "address": "0x004DBA30",
       "size": 986,
@@ -11982,6 +12017,20 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating solo map-transfer restoration from the function at 004DBE10"
+    },
+    {
+      "name": "canSaveOrUseCoopExit_4DCC10",
+      "address": "0x004DCC10",
+      "size": 92,
+      "sha256": "cb814fe669277a3ac6a81fc1e288fc59ded65e57c369a05a5857662f4a449e32",
+      "purpose": "Reads the save delay, live dialogue and unit flags, then checks the book reward."
+    },
+    {
+      "name": "coopSaveBusy_4DCC90",
+      "address": "0x004DCC90",
+      "size": 29,
+      "sha256": "b61fa0d8c6fda39d7768cfbbe0e5af2a66c926ba3c5f3b5e7a551c028d5d5286",
+      "purpose": "Reports an active cooperative save request or a nonzero delay."
     },
     {
       "name": "nox_xxx_game_4DCCB0",
@@ -32926,6 +32975,34 @@
       "size": 5,
       "sha256": "493e5bea8a83a95e02e2bf5690e5bec5225c1b4fe6ff9fab298560bbd439d7e7",
       "purpose": "the exact decoded direct rel32 call from the spell-capacity predicate to controlled-creature counting"
+    },
+    {
+      "name": "pauseFXStart_57AF30",
+      "address": "0x0057AF30",
+      "size": 365,
+      "sha256": "2c177e14f7daf159028acbdfb267883776e3dcab189a103026fc0eb5d72dce86",
+      "purpose": "Reloads the pause effect unit after object, network, audio and text calls. Captures player update data before requesting recoil."
+    },
+    {
+      "name": "pauseFXFinish_57B0A0",
+      "address": "0x0057B0A0",
+      "size": 148,
+      "sha256": "499f37482883371ca5075f2246ccb27446ec004da1c938c43e2d2dbd9d6ec9a6",
+      "purpose": "Reloads the unit after point FX and delayed deletion, requests its idle state and releases the pause when no book reward is active."
+    },
+    {
+      "name": "pauseFXExpired_57B140",
+      "address": "0x0057B140",
+      "size": 62,
+      "sha256": "b708f8c517a3ad16ee7a819d62bce3f8f90ea1325c7259df174020a627fb65e4",
+      "purpose": "Skips clock reads for untimed effects and tests a strict five-second boundary with the unsigned tick pair."
+    },
+    {
+      "name": "pauseFXStartTicks_57B180",
+      "address": "0x0057B180",
+      "size": 12,
+      "sha256": "a7be9a432bc266e4c95fe91e3640964fd55bc584616ed76b9c016368dbffaa8e",
+      "purpose": "Returns both words of the original pause effect start tick."
     },
     {
       "name": "itemAllowedClassMask_57B370",

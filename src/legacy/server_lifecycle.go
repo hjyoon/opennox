@@ -94,7 +94,7 @@ func Nox_xxx_netReportAllLatency_4D3050() {
 }
 
 func PauseFXExpired_57B140() bool {
-	return pauseFXExpired57B140(&pauseFXStateNative57AF30, PlatformTicks())
+	return pauseFXExpired57B140(&pauseFXStateNative57AF30, PlatformTicks)
 }
 
 func FinishPauseFX_57B0A0() {

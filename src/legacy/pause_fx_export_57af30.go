@@ -37,10 +37,7 @@ func sub_57B0A0() {
 
 //export sub_57B140
 func sub_57B140() C.bool {
-	return C.bool(pauseFXExpired57B140(
-		&pauseFXStateNative57AF30,
-		PlatformTicks(),
-	))
+	return C.bool(PauseFXExpired_57B140())
 }
 
 //export nox_xxx___Getcvt_57B180

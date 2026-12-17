@@ -1,11 +1,7 @@
-//go:build cgo
-
 package legacy
 
 import (
-	"math"
 	"reflect"
-	"runtime"
 	"testing"
 	"unsafe"
 
@@ -19,25 +15,26 @@ import (
 
 func pauseFXTestRuntime57AF30() pauseFXRuntime57AF30 {
 	return pauseFXRuntime57AF30{
-		isPaused:        func() bool { return false },
-		newObject:       func(string) *server.Object { return nil },
-		createAt:        func(*server.Object, *server.Object, types.Pointf) {},
-		freeObject:      func(*server.Object) {},
-		pointFX:         func(netmsg.Op, types.Pointf) {},
-		audio:           func(sound.ID, *server.Object, int, uint32) {},
-		loadString:      func(strman.ID, string, int) string { return "" },
-		sendLine:        func(*server.Object, string) {},
-		setPlayerState:  func(*server.Object, server.PlayerState) bool { return false },
-		setAnimation:    func(*server.Object, uint8) {},
-		setPause:        func(bool) {},
-		ticks:           func() uint64 { return 0 },
-		delayedDelete:   func(*server.Object) {},
-		isSpellBookOpen: func() bool { return false },
+		isPaused:         func() bool { return false },
+		newObject:        func(string) *server.Object { return nil },
+		createAt:         func(*server.Object, *server.Object, types.Pointf) {},
+		freeObject:       func(*server.Object) {},
+		pointFX:          func(netmsg.Op, types.Pointf) {},
+		audio:            func(sound.ID, *server.Object, int, uint32) {},
+		loadString:       func(strman.ID, string, int) string { return "" },
+		sendLine:         func(*server.Object, string) {},
+		setPlayerState:   func(*server.Object, server.PlayerState) bool { return false },
+		setPause:         func(bool) {},
+		ticks:            func() uint64 { return 0 },
+		delayedDelete:    func(*server.Object) {},
+		bookRewardActive: func() bool { return false },
 	}
 }
 
 func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
 	unit := &server.Object{WorldPosition: types.Pointf{X: 12.5, Y: 34.5}, NetCode: 0xfedcba98}
+	var update server.PlayerUpdateData
+	unit.UpdateData = unsafe.Pointer(&update)
 	effect := new(server.Object)
 	state := pauseFXState57AF30{}
 	runtime := pauseFXTestRuntime57AF30()
@@ -91,16 +88,13 @@ func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
 		}
 		return true
 	}
-	runtime.setAnimation = func(got *server.Object, frame uint8) {
-		events = append(events, "animation")
-		if got != unit || frame != 4 {
-			t.Fatalf("animation = %p/%d", got, frame)
-		}
-	}
 	runtime.setPause = func(value bool) {
 		events = append(events, "pause")
 		if !value || !state.active {
 			t.Fatalf("pause = %t while active = %t", value, state.active)
+		}
+		if update.AnimationFrame != 4 {
+			t.Fatalf("animation frame at pause = %d, want 4", update.AnimationFrame)
 		}
 	}
 	runtime.ticks = func() uint64 {
@@ -110,12 +104,68 @@ func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
 
 	pauseFXStart57AF30(&state, unit, 0, runtime)
 
-	wantEvents := []string{"paused", "new", "create", "point", "audio", "string", "line", "state", "animation", "pause", "ticks"}
+	wantEvents := []string{"paused", "new", "create", "point", "audio", "string", "line", "state", "pause", "ticks"}
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %q, want %q", events, wantEvents)
 	}
 	if !state.active || !state.timed || state.mode != 0 || state.started != 0x123456789abcdef0 || state.unit != unit || state.effect != effect {
 		t.Fatalf("state = %+v, want active timed level-up state", state)
+	}
+}
+
+func TestPauseFXStart57AF30ReadsLiveUnitAndKeepsAnimationTarget(t *testing.T) {
+	var units [7]server.Object
+	var updates [8]server.PlayerUpdateData
+	for i := range units {
+		units[i].WorldPosition = types.Pointf{X: float32(10 + i), Y: float32(20 + i)}
+		units[i].NetCode = uint32(1000 + i)
+		units[i].UpdateData = unsafe.Pointer(&updates[i])
+	}
+	state := pauseFXState57AF30{}
+	effect := new(server.Object)
+	runtime := pauseFXTestRuntime57AF30()
+	runtime.newObject = func(id string) *server.Object {
+		state.unit = &units[1]
+		return effect
+	}
+	runtime.createAt = func(_ *server.Object, _ *server.Object, pos types.Pointf) {
+		if want := units[1].Pos(); pos != want {
+			t.Errorf("effect position = %v, want %v", pos, want)
+		}
+		state.unit = &units[2]
+	}
+	runtime.pointFX = func(_ netmsg.Op, pos types.Pointf) {
+		if want := units[2].Pos(); pos != want {
+			t.Errorf("point effect position = %v, want %v", pos, want)
+		}
+		state.unit = &units[3]
+	}
+	runtime.audio = func(_ sound.ID, unit *server.Object, _ int, netCode uint32) {
+		if unit != &units[3] || netCode != units[3].NetCode {
+			t.Errorf("audio unit and net code = %p/%d, want %p/%d", unit, netCode, &units[3], units[3].NetCode)
+		}
+		state.unit = &units[4]
+	}
+	runtime.loadString = func(_ strman.ID, _ string, _ int) string {
+		state.unit = &units[5]
+		return "level-up"
+	}
+	runtime.sendLine = func(unit *server.Object, _ string) {
+		if unit != &units[5] {
+			t.Errorf("message unit = %p, want %p", unit, &units[5])
+		}
+		state.unit = &units[6]
+	}
+	runtime.setPlayerState = func(unit *server.Object, state server.PlayerState) bool {
+		if unit != &units[6] || state != server.PlayerStateRecoil {
+			t.Errorf("recoil requested for unit and state %p/%d, want %p/%d", unit, state, &units[6], server.PlayerStateRecoil)
+		}
+		unit.UpdateData = unsafe.Pointer(&updates[7])
+		return true
+	}
+	pauseFXStart57AF30(&state, &units[0], 0, runtime)
+	if got, replacement := updates[6].AnimationFrame, updates[7].AnimationFrame; got != 4 || replacement != 0 {
+		t.Errorf("animation frames = %d and %d, want 4 on the original update record and 0 on the replacement", got, replacement)
 	}
 }
 
@@ -167,11 +217,14 @@ func TestPauseFXStart57AF30ModesAndMissingUnit(t *testing.T) {
 		}
 	})
 
-	t.Run("missing unit frees effect", func(t *testing.T) {
+	t.Run("allocation removes the unit", func(t *testing.T) {
 		effect := new(server.Object)
 		state := pauseFXState57AF30{}
 		runtime := pauseFXTestRuntime57AF30()
-		runtime.newObject = func(string) *server.Object { return effect }
+		runtime.newObject = func(string) *server.Object {
+			state.unit = nil
+			return effect
+		}
 		freeCalls := 0
 		runtime.freeObject = func(got *server.Object) {
 			freeCalls++
@@ -183,7 +236,7 @@ func TestPauseFXStart57AF30ModesAndMissingUnit(t *testing.T) {
 		runtime.pointFX = func(netmsg.Op, types.Pointf) { t.Fatal("point FX sent") }
 		runtime.audio = func(sound.ID, *server.Object, int, uint32) { t.Fatal("audio called") }
 		runtime.setPlayerState = func(*server.Object, server.PlayerState) bool { t.Fatal("player state set"); return false }
-		pauseFXStart57AF30(&state, nil, 0, runtime)
+		pauseFXStart57AF30(&state, new(server.Object), 0, runtime)
 		if freeCalls != 1 || !state.active || !state.timed || state.effect != nil || state.unit != nil {
 			t.Fatalf("missing-unit state = %+v, free calls = %d", state, freeCalls)
 		}
@@ -248,7 +301,7 @@ func TestPauseFXFinish57B0A0RestoresPlayerAndPause(t *testing.T) {
 		}
 		return false
 	}
-	runtime.isSpellBookOpen = func() bool {
+	runtime.bookRewardActive = func() bool {
 		events = append(events, "book")
 		return false
 	}
@@ -270,10 +323,27 @@ func TestPauseFXFinish57B0A0RestoresPlayerAndPause(t *testing.T) {
 	}
 }
 
-func TestPauseFXFinish57B0A0KeepsPauseWhileSpellBookOpen(t *testing.T) {
+func TestPauseFXFinish57B0A0RestoresLiveUnitAfterEffectCallbacks(t *testing.T) {
+	var first, second, third, effect server.Object
+	state := pauseFXState57AF30{active: true, mode: 0, unit: &first, effect: &effect}
+	runtime := pauseFXTestRuntime57AF30()
+	runtime.pointFX = func(netmsg.Op, types.Pointf) { state.unit = &second }
+	runtime.delayedDelete = func(*server.Object) { state.unit = &third }
+	var restored *server.Object
+	runtime.setPlayerState = func(unit *server.Object, _ server.PlayerState) bool {
+		restored = unit
+		return true
+	}
+	pauseFXFinish57B0A0(&state, runtime)
+	if restored != &third || state.unit != nil || state.effect != nil || state.active {
+		t.Fatalf("restored unit = %p, want %p, finished state = %+v", restored, &third, state)
+	}
+}
+
+func TestPauseFXFinish57B0A0KeepsPauseDuringBookReward(t *testing.T) {
 	state := pauseFXState57AF30{active: true, mode: 2}
 	runtime := pauseFXTestRuntime57AF30()
-	runtime.isSpellBookOpen = func() bool { return true }
+	runtime.bookRewardActive = func() bool { return true }
 	runtime.setPause = func(bool) { t.Fatal("pause changed") }
 	pauseFXFinish57B0A0(&state, runtime)
 	if state.active {
@@ -282,44 +352,27 @@ func TestPauseFXFinish57B0A0KeepsPauseWhileSpellBookOpen(t *testing.T) {
 }
 
 func TestPauseFXExpired57B140UsesStrictFiveSecondBoundary(t *testing.T) {
-	state := pauseFXState57AF30{timed: true, started: 100}
-	if pauseFXExpired57B140(&state, 5100) {
-		t.Fatal("expired at the exact boundary")
-	}
-	if !pauseFXExpired57B140(&state, 5101) {
-		t.Fatal("did not expire after the boundary")
-	}
-	state.timed = false
-	if pauseFXExpired57B140(&state, math.MaxUint64) {
-		t.Fatal("untimed effect expired")
+	for _, start := range []uint64{100, 0x12345678fffffff0} {
+		state := pauseFXState57AF30{timed: true, started: start}
+		if pauseFXExpired57B140(&state, func() uint64 { return start + 5000 }) {
+			t.Fatal("expired at the exact boundary")
+		}
+		if !pauseFXExpired57B140(&state, func() uint64 { return start + 5001 }) {
+			t.Fatal("did not expire after the boundary")
+		}
 	}
 }
 
-func TestPauseFXStartExport57AF30PreservesNativePointerAndMode(t *testing.T) {
-	unit := new(server.Object)
-	var (
-		gotUnit *server.Object
-		gotMode int32
-		calls   int
-	)
-	old := pauseFXStartCall57AF30
-	pauseFXStartCall57AF30 = func(unit *server.Object, mode int32) {
-		gotUnit = unit
-		gotMode = mode
-		calls++
+func TestPauseFXExpired57B140SkipsClockForUntimedReward(t *testing.T) {
+	oldState, oldClock := pauseFXStateNative57AF30, PlatformTicks
+	t.Cleanup(func() { pauseFXStateNative57AF30, PlatformTicks = oldState, oldClock })
+	pauseFXStateNative57AF30 = pauseFXState57AF30{active: true, mode: 2}
+	clockReads := 0
+	PlatformTicks = func() uint64 {
+		clockReads++
+		return 6500
 	}
-	t.Cleanup(func() { pauseFXStartCall57AF30 = old })
-
-	var pin runtime.Pinner
-	pin.Pin(unit)
-	defer pin.Unpin()
-	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
-		t.Fatalf("unit pointer = %p, want native address above 4 GiB", unit)
+	if expired := PauseFXExpired_57B140(); expired || clockReads != 0 {
+		t.Errorf("untimed reward expiration = %t, clock reads = %d, want false and zero reads", expired, clockReads)
 	}
-
-	pauseFXStartExportCall57AF30(unit, math.MinInt32)
-	if calls != 1 || gotUnit != unit || gotMode != math.MinInt32 {
-		t.Fatalf("C export = calls %d, unit %p, mode %d; want 1, %p, %d", calls, gotUnit, gotMode, unit, int32(math.MinInt32))
-	}
-	runtime.KeepAlive(unit)
 }

@@ -36650,6 +36650,48 @@
       "size": 52,
       "sha256": "c713890cd539976f8f3783a479d860b222e7adf8dc6e99563fcd238632831bc2",
       "purpose": "Scan 1024 records for the first zero active marker and initialize the selected record with 0049A380. PE32 file offset 0x1D6FC7."
+    },
+    {
+      "name": "handleReceivedTransfer_40AF90",
+      "address": "0x0040AF90",
+      "size": 472,
+      "sha256": "fefe43fb2442ac924477b7e53b6a5e0982896caf2edb188e1b2421ce8716b5a1",
+      "purpose": "Dispatches completed character transfers and shares the original scratch save path between the deferred Quest host and immediate guest restore."
+    },
+    {
+      "name": "writeReceivedPlayerSave_41CD70",
+      "address": "0x0041CD70",
+      "size": 144,
+      "sha256": "2aac024786af4be9ae8a8add9bce459d4bdbd8c49eee086b10d3c43d3d3162f3",
+      "purpose": "Keys, writes and closes a completed character transfer. The original does not branch on write or close status."
+    },
+    {
+      "name": "switchQuestIfRequested_4D6FD0",
+      "address": "0x004D6FD0",
+      "size": 170,
+      "sha256": "407a49cd45119b2ed0ca5b7f8a10e7bf6e2acbfd439a8ec20d2ee6a084172431",
+      "purpose": "Ticks down the startup delay, selects a requested or default map, clears the request and resets the live Quest stage."
+    },
+    {
+      "name": "resetQuestAndCoopSaveState_4DB0A0",
+      "address": "0x004DB0A0",
+      "size": 82,
+      "sha256": "ec77c14998a3d8c220a0ffd236bf7fe805429cf2a562e144f14c29444258c9fa",
+      "purpose": "Resets the pending Quest and Coop save state, including the previously selected Quest map and stage."
+    },
+    {
+      "name": "setPendingQuestHostSavePath_4DCEE0",
+      "address": "0x004DCEE0",
+      "size": 63,
+      "sha256": "9d2e22d68c1077195593ce81b2a0598721f40ec7557b4c747999034bbfb487c5",
+      "purpose": "Copies the staged Quest host save path and sets the pending flag. A null path clears the flag."
+    },
+    {
+      "name": "applyPendingQuestHostSave_4DCF20",
+      "address": "0x004DCF20",
+      "size": 82,
+      "sha256": "9afa4d4e3ba5ad9c4f820f2a1c13fe538c12832a4558fb0b55713b4129e66dc4",
+      "purpose": "Looks up the host slot and waits for map readiness, then restores and removes the pending character save."
     }
   ],
   "data": [

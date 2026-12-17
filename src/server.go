@@ -727,6 +727,7 @@ func (s *Server) closeServerSession_4D3200() {
 	}
 	legacy.ClearPlayerProtectionRecords_56F3B0()
 	s.NetList.ResetAll()
+	setPendingQuestHostSavePath_4DCEE0("")
 	// GAME.EXE 004D32E0 deletes the save named by the format at 005B72F4.
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }
@@ -1098,7 +1099,7 @@ func (s *Server) reindexObjectAfterMovement_517970(movedObject *server.Object) {
 }
 
 func resetQuestAndCoopSaveState_4DB0A0() {
-	pendingQuestHostSavePath_75172C = ""
+	setPendingQuestHostSavePath_4DCEE0("")
 	questShutdownAfterSaveTransfers_751F38 = false
 	questHostWasClosedBeforeSaving_751F3C = false
 	coopSave.requested = false
@@ -1109,7 +1110,6 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	setSoloQuestSavedStage_4DCE60(0)
 	noxServer.quest.mapName = ""
 	coopExitMigrationPending_751F4C = false
-	questHostSavePending_751F40 = false
 }
 
 // resetServerMapState_4D12E0 releases the old map while preserving objects

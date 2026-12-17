@@ -355,11 +355,11 @@ func (s *Server) getQuestMapName() string {
 }
 
 func setPendingQuestHostSavePath_4DCEE0(path string) {
-	if path != "" {
-		pendingQuestHostSavePath_75172C = path
-		questHostSavePending_751F40 = true
-	} else {
-		questHostSavePending_751F40 = false
+	previous := pendingQuestHostSavePath_75172C
+	pendingQuestHostSavePath_75172C = path
+	questHostSavePending_751F40 = path != ""
+	if previous != "" && previous != path {
+		_ = ifs.Remove(previous)
 	}
 }
 
@@ -373,8 +373,11 @@ func (s *Server) applyPendingQuestHostSave_4DCF20() {
 	}
 	path := pendingQuestHostSavePath_75172C
 	legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex)
-	questHostSavePending_751F40 = false
-	ifs.Remove(path)
+	if pendingQuestHostSavePath_75172C == path {
+		pendingQuestHostSavePath_75172C = ""
+		questHostSavePending_751F40 = false
+	}
+	_ = ifs.Remove(path)
 }
 
 func soloQuestSelectionWord_4D6F30() int {

@@ -503,6 +503,10 @@ func receiveCharacterSaveOnClient_40AFD3(data []byte) {
 // GAME.EXE 0040B052–0040B146 (PE32 0x00B052–0x00B146) stages the
 // save. A selected Quest host keeps the file until the ready check at 004DCF20.
 func (s *Server) receiveCharacterSaveOnServer_40B052(playerIndex ntype.PlayerInd, data []byte) {
+	if playerIndex == server.HostPlayerIndex && s.questModeSelected_4D6F50() {
+		stageReceivedQuestHostSave(data)
+		return
+	}
 	path := datapath.Save("_temp_.dat")
 	if !writeReceivedPlayerSave_41CD70(path, data) {
 		if noxflags.HasGame(noxflags.GameModeQuest) && playerIndex != server.HostPlayerIndex {
@@ -510,11 +514,6 @@ func (s *Server) receiveCharacterSaveOnServer_40B052(playerIndex ntype.PlayerInd
 		}
 		return
 	}
-	if s.questModeSelected_4D6F50() && playerIndex == server.HostPlayerIndex {
-		setPendingQuestHostSavePath_4DCEE0(path)
-		return
-	}
-
 	loaded := legacy.LoadServerPlayerSave_41A2E0(path, playerIndex)
 	// The original reads the live Quest flag after the restore call.
 	if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -528,19 +527,50 @@ func (s *Server) receiveCharacterSaveOnServer_40B052(playerIndex ntype.PlayerInd
 	ifs.Remove(path)
 }
 
-func writeReceivedPlayerSave_41CD70(path string, data []byte) bool {
+func stageReceivedQuestHostSave(data []byte) {
+	// Other transfers can reuse _temp_.dat before the host is ready.
+	f, err := os.CreateTemp(ifs.Normalize(datapath.Save()), ".quest-host-*.dat")
+	if err != nil {
+		saveLog.Printf("cannot reserve pending Quest host save: %v", err)
+		return
+	}
+	path := f.Name()
+	if err := f.Close(); err != nil {
+		_ = os.Remove(path)
+		saveLog.Printf("cannot close reserved Quest host save %q: %v", path, err)
+		return
+	}
+	if !writeReceivedPlayerSave_41CD70(path, data) {
+		_ = os.Remove(path)
+		return
+	}
+	setPendingQuestHostSavePath_4DCEE0(path)
+}
+
+func writeReceivedPlayerSave_41CD70(path string, data []byte) (written bool) {
 	f, err := binfile.BinfileOpen(path, binfile.WriteOnly)
 	if err != nil {
 		saveLog.Printf("SavePlayerDataFromClient: Can't open file %q: %v\n", path, err)
 		return false
 	}
-	defer f.Close()
+	defer func() {
+		if err := f.Close(); err != nil {
+			saveLog.Printf("SavePlayerDataFromClient: Can't close file %q: %v", path, err)
+			written = false
+		}
+		if !written {
+			_ = ifs.Remove(path)
+		}
+	}()
 	if err := f.SetKey(crypt.SaveKey); err != nil {
 		saveLog.Printf("SavePlayerDataFromClient: Can't key file %q: %v\n", path, err)
 		return false
 	}
 	if len(data) != 0 {
-		f.Write(data)
+		if _, err := f.Write(data); err != nil {
+			saveLog.Printf("SavePlayerDataFromClient: Can't write file %q: %v", path, err)
+			return false
+		}
 	}
 	return true
 }

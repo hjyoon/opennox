@@ -496,22 +496,21 @@ func (dig Driver) openStream(name string, music bool) Stream {
 		audioLog.Printf("open stream %q: %v", name, err)
 		return 0
 	}
-	bufferCount := 2
-	if s.music != nil {
-		bufferCount = milesMixQueueLength
-	}
-	s.audioSampleOutput = newAudioSampleOutput(bufferCount)
-	if s.source == 0 {
-		s.closeInput()
-		return 0
-	}
-	s.hwready = len(s.hwbuf)
-	if s.music != nil && d.directChannels != 0 {
-		const alDirectChannels = 0x1033
-		s.source.Seti(alDirectChannels, d.directChannels)
+	if s.music == nil {
+		s.audioSampleOutput = newAudioSampleOutput(2)
+		if s.source == 0 {
+			s.closeInput()
+			return 0
+		}
+		s.hwready = len(s.hwbuf)
 	}
 
 	d.mu.Lock()
+	if s.music != nil && !d.openMixedOutput() {
+		d.mu.Unlock()
+		s.closeInput()
+		return 0
+	}
 	s.next = d.streamHead
 	d.streamHead = s
 	d.stats.StreamsOpened++
@@ -562,12 +561,14 @@ func (h Stream) Close() error {
 		}
 	}
 	s.status = SampleStatusDone
-	processed := uint64(s.source.BuffersProcessed())
-	s.d.stats.StreamBuffersProcessed += processed
-	if s.dialog {
-		s.d.stats.DialogBuffersProcessed += processed
+	if s.music == nil {
+		processed := uint64(s.source.BuffersProcessed())
+		s.d.stats.StreamBuffersProcessed += processed
+		if s.dialog {
+			s.d.stats.DialogBuffersProcessed += processed
+		}
+		s.audioSampleOutput.close()
 	}
-	s.audioSampleOutput.close()
 	s.closeInput()
 	return nil
 }
@@ -719,7 +720,7 @@ func (h Stream) Pause(pause bool) {
 		return
 	}
 	s.status = SampleStatusPlaying
-	if s.source.State() == openal.Paused {
+	if s.music == nil && s.source.State() == openal.Paused {
 		s.source.Play()
 	}
 }
@@ -811,15 +812,6 @@ func Serve() {
 		default:
 			d.mu.Lock()
 			d.serviceMixedSamples()
-			// The Miles music queue has the same short fragments as the
-			// effects ring. Service it on each frame, between 20 Hz ticks.
-			if !d.outputPaused {
-				for stream := d.streamHead; stream != nil; stream = stream.next {
-					if stream.music != nil {
-						stream.work()
-					}
-				}
-			}
 			d.mu.Unlock()
 		}
 	}
@@ -1001,9 +993,7 @@ func (h Stream) SetPosition(offset int) {
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
 	if s.music != nil {
-		s.discardMusicOutput()
 		s.music.setPosition_21020A10(offset)
-		s.eof = false
 		return
 	}
 	s.unqueueBuffers(true)
@@ -1255,11 +1245,6 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 		// Miles 2100FEF8–2100FF8B releases the old output. The sample
 		// cursors already reflect what the mixer submitted to that ring.
 		d.discardMixedOutput()
-		for stream := d.streamHead; stream != nil; stream = stream.next {
-			if stream.music != nil {
-				stream.discardMusicOutput()
-			}
-		}
 	}
 	for _, s := range d.sampleSlots {
 		if s != nil {
@@ -1525,33 +1510,25 @@ func (s *audioStream) work() {
 	if s.status != SampleStatusPlaying {
 		return
 	}
-	format, sampleRate := openal.FormatStereo16, int32(milesPlaybackRate_431212)
-	var minSamples int
-	if s.music == nil {
-		channels := s.dec.Channels()
-		sampleRate = int32(s.dec.SampleRate())
-		minSamples = int(sampleRate) * channels / 10
-		if channels == 1 {
-			format = openal.FormatMono16
-		}
+	channels := s.dec.Channels()
+	sampleRate := s.dec.SampleRate()
+	minSamples := sampleRate * channels / 10
+	format := openal.FormatStereo16
+	if channels == 1 {
+		format = openal.FormatMono16
 	}
 
 	s.unqueueBuffers(true)
 
 	for s.hwready != 0 && !s.eof {
-		var pcm []int16
-		if s.music != nil {
-			pcm, s.eof = s.music.mixFragment()
-		} else {
-			pcm = s.decodeBatch(minSamples)
-		}
+		pcm := s.decodeBatch(minSamples)
 		if len(pcm) == 0 {
 			break
 		}
 
 		s.hwready--
 
-		s.hwbuf[s.hwready].SetDataInt16(format, pcm, sampleRate)
+		s.hwbuf[s.hwready].SetDataInt16(format, pcm, int32(sampleRate))
 		if !audioCheckError() {
 			s.hwready++
 			return
@@ -1596,13 +1573,6 @@ func (s *audioStream) decodeBatch(minSamples int) []int16 {
 	return buffer[:offset]
 }
 
-func (s *audioStream) discardMusicOutput() {
-	s.unqueueBuffers(true)
-	s.source.Stop()
-	s.audioSampleOutput.clearQueue()
-	s.hwready = len(s.hwbuf)
-}
-
 func (d *audioDriver) doWork() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -1617,7 +1587,9 @@ func (d *audioDriver) doWork() {
 		}
 	}
 	for s := d.streamHead; s != nil; s = s.next {
-		s.work()
+		if s.music == nil {
+			s.work()
+		}
 	}
 }
 

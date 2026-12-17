@@ -45,9 +45,12 @@ func TestMilesMusicInputPosition_21020BE0(t *testing.T) {
 			if pos := stream.position_21020BE0(); pos != blockBytes {
 				t.Fatalf("seek = %d, want %d", pos, blockBytes)
 			}
-			pcm, done := stream.mixFragment()
-			if done || len(pcm) != 2*milesMixFrames_2100E145 || !slices.Equal(pcm[:2], tc.predictors) {
-				t.Fatalf("first fragment = %v (%d samples), done=%v", pcm[:min(2, len(pcm))], len(pcm), done)
+			var build [2 * milesMixFrames_2100E145]int32
+			var scratch, pcm [len(build)]int16
+			frames, done := stream.mixFragment(build[:], scratch[:])
+			copyMilesMix16_2101D7EC(pcm[:], build[:])
+			if done || frames != milesMixFrames_2100E145 || !slices.Equal(pcm[:2], tc.predictors) {
+				t.Fatalf("first fragment = %v (%d frames), done=%v", pcm[:2], frames, done)
 			}
 			if pos := stream.position_21020BE0(); pos != tc.firstBytes || stream.nextByte <= pos {
 				t.Fatalf("after first fragment = %d, want %d with input staged through %d", pos, tc.firstBytes, stream.nextByte)

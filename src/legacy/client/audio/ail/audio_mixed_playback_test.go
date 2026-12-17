@@ -48,6 +48,32 @@ func TestMilesSharedMixRoundsAndClipsAfterAddingVoices(t *testing.T) {
 	}
 }
 
+func TestMilesMusicAndEffectsClipTogether(t *testing.T) {
+	d := &audioDriver{mixer: &waveOutMixer{}}
+	first, second := newMixerTestSample(d), newMixerTestSample(d)
+	loadMixerTestPCM(first, 30000, -30000)
+	loadMixerTestPCM(second, 30000, -30000)
+
+	music := &milesMusicStream{inMemory: true, prepared: true}
+	music.voice.d = d
+	music.voice.resetPlayback_21010140()
+	loadMixerTestPCM(&music.voice, -30000, 30000)
+	d.streamHead = &audioStream{music: music, status: SampleStatusPlaying}
+
+	m := d.mixer
+	d.mu.Lock()
+	d.mixSamples_2100EEE0(m.build[:], m.scratch[:], nil)
+	m.addMusic(d, 0)
+	d.mu.Unlock()
+	copyMilesMix16_2101D7EC(m.pcm[:], m.build[:])
+	if want := []int16{30000, 30000, -30000, -30000}; !slices.Equal(m.pcm[:4], want) {
+		t.Fatalf("combined music and effects = %v, want %v", m.pcm[:4], want)
+	}
+	if want := []int16{-30000, -30000, 30000, 30000}; !m.music[0].used || !slices.Equal(m.music[0].pcm[:4], want) {
+		t.Fatalf("retained music = %v, want %v", m.music[0].pcm[:4], want)
+	}
+}
+
 func TestMilesSharedMixRunsEndCallbacksBeforeLaterVoice(t *testing.T) {
 	d := &audioDriver{}
 	first, later := newMixerTestSample(d), newMixerTestSample(d)

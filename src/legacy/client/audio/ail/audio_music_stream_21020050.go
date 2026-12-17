@@ -107,9 +107,6 @@ type milesMusicStream struct {
 	readError bool
 	nextByte  int
 	input     [2][]byte
-	build     [2 * milesMixFrames_2100E145]int32
-	pcm       [2 * milesMixFrames_2100E145]int16
-	scratch   [2 * milesMixFrames_2100E145]int16
 }
 
 func openMilesMusicStream_2101FD40(d *audioDriver, name string) (*milesMusicStream, error) {
@@ -189,7 +186,7 @@ func (m *milesMusicStream) readSlot(slot byte) {
 	*buf = audioSampleBuf{buf: m.input[slot][:n], end: n == 0}
 }
 
-func (m *milesMusicStream) mixFragment() ([]int16, bool) {
+func (m *milesMusicStream) mixFragment(build []int32, scratch []int16) (int, bool) {
 	if !m.prepared {
 		// 2101FB96 installs the first in-memory sample address and starts
 		// it from zero, replacing any seek made before it had an address.
@@ -204,9 +201,6 @@ func (m *milesMusicStream) mixFragment() ([]int16, bool) {
 	if !m.inMemory {
 		m.readSlot(m.voice.current ^ 1)
 	}
-	clear(m.build[:])
-	frames := m.voice.mixSample_2100E760(m.build[:], m.scratch[:])
-	pcm := m.pcm[:2*frames]
-	copyMilesMix16_2101D7EC(pcm, m.build[:len(pcm)])
-	return pcm, m.voice.status.Load() == SampleStatusDone
+	frames := m.voice.mixSample_2100E760(build, scratch)
+	return frames, m.voice.status.Load() == SampleStatusDone
 }

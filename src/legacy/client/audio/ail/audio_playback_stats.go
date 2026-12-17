@@ -33,6 +33,14 @@ func (h Driver) PlaybackStats() PlaybackStats {
 	defer d.mu.Unlock()
 	stats := d.stats
 	stats.Native = true
+	if m := d.mixer; m != nil {
+		processed := min(int(m.output.source.BuffersProcessed()), m.used)
+		for i := range processed {
+			if m.music[(m.head+i)%len(m.output.hwbuf)].used {
+				stats.StreamBuffersProcessed++
+			}
+		}
+	}
 	for _, s := range d.sampleSlots {
 		if s == nil {
 			continue
@@ -51,6 +59,12 @@ func (h Driver) PlaybackStats() PlaybackStats {
 	}
 	for s := d.streamHead; s != nil; s = s.next {
 		stats.StreamSources++
+		if s.music != nil {
+			if s.status == SampleStatusPlaying && !d.outputPaused {
+				stats.PlayingSources++
+			}
+			continue
+		}
 		processed := uint64(s.source.BuffersProcessed())
 		stats.StreamBuffersProcessed += processed
 		if s.dialog {

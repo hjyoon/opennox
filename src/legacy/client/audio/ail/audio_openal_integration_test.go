@@ -147,8 +147,9 @@ func TestOpenALDeviceFocusPause(t *testing.T) {
 
 func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T) {
 	h := openPlaybackTestDriver(t)
+	d := h.get()
 	// Drive only the frame service, with no 20 Hz driver tick to fall back to.
-	h.get().t.Stop()
+	d.t.Stop()
 	s := h.OpenMusicStream(silentPlaybackWAV(t, 2*time.Second))
 	if s == 0 {
 		t.Fatal("cannot open Miles PCM music")
@@ -157,28 +158,65 @@ func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T)
 	s.Start()
 	Serve()
 	pos := s.Position()
-	if pos == 0 || s.get().hwready != 0 {
-		t.Fatalf("frame service did not fill the music queue: position=%d, available buffers=%d", pos, s.get().hwready)
+	if pos == 0 || d.mixer.used != milesMixQueueLength {
+		t.Fatalf("frame service did not fill the music queue: position=%d, queued=%d", pos, d.mixer.used)
 	}
 	s.Pause(true)
 	Serve()
-	if s.Status() != SampleStatusPaused || s.Position() != pos || s.get().source.State() == openal.Paused {
-		t.Fatalf("Miles pause: status=%d position=%d source=%v", s.Status(), s.Position(), s.get().source.State())
+	if s.Status() != SampleStatusPaused || s.Position() != pos || d.mixer.output.source.State() == openal.Paused {
+		t.Fatalf("Miles pause: status=%d position=%d source=%v", s.Status(), s.Position(), d.mixer.output.source.State())
 	}
 	s.Pause(false)
 	if !h.SetPlaybackPaused(true) {
 		t.Skip("OpenAL playback device does not support pausing output")
 	}
 	Serve()
-	if got := s.Position(); got != pos || s.get().hwready != milesMixQueueLength {
-		t.Fatalf("focus release: position=%d, want %d, available=%d", got, pos, s.get().hwready)
+	if got := s.Position(); got != pos || d.mixer.used != 0 {
+		t.Fatalf("focus release: position=%d, want %d, queued=%d", got, pos, d.mixer.used)
 	}
 	if !h.SetPlaybackPaused(false) {
 		t.Fatal("cannot resume OpenAL output")
 	}
 	Serve()
-	if got := s.Position(); got <= pos || s.get().hwready != 0 {
-		t.Fatalf("focus gain did not refill from %d: position=%d, available=%d", pos, got, s.get().hwready)
+	if got := s.Position(); got <= pos || d.mixer.used != milesMixQueueLength {
+		t.Fatalf("focus gain did not refill from %d: position=%d, queued=%d", pos, got, d.mixer.used)
+	}
+}
+
+func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
+	h := openPlaybackTestDriver(t)
+	d := h.get()
+	d.t.Stop()
+	music := h.OpenMusicStream(silentPlaybackWAV(t, 2*time.Second))
+	effect := h.AllocateMixedSample()
+	if music == 0 || effect == 0 {
+		t.Fatal("cannot open shared music and effects")
+	}
+	t.Cleanup(func() { _ = music.Close() })
+	t.Cleanup(effect.Release)
+	music.Start()
+	effect.SetType(SampleFormat16Bit, 0)
+	effect.SetPlaybackRate(milesPlaybackRate_431212)
+	effect.LoadBuffer(0, make([]byte, milesMixQueueLength*milesMixFrames_2100E145*2))
+	played := effect.MixedPlayback()
+	Serve()
+	m := d.mixer
+	const heardFrames = 45
+	m.output.source.Pause()
+	m.output.source.SetOffsetSamples(heardFrames)
+	pos := music.Position()
+
+	effect.Init()
+	h.FlushMixedOutput()
+
+	if got := music.Position(); got != pos || m.used != milesMixQueueLength || !m.music[m.head].used {
+		t.Fatalf("flush did not keep queued music: position=%d want=%d, queued=%d", got, pos, m.used)
+	}
+	if got := m.music[m.head].skipped; got != 2*heardFrames {
+		t.Fatalf("flush skipped %d interleaved samples, want %d", got, 2*heardFrames)
+	}
+	if got := played.discarded; got != milesMixQueueLength*milesMixFrames_2100E145 {
+		t.Fatalf("flushed effect frames = %d", got)
 	}
 }
 

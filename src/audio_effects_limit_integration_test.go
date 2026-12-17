@@ -14,6 +14,7 @@ import (
 
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/prand"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
@@ -108,6 +109,22 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		return driver.PlaybackStats().SampleBuffersQueued
 	}
 	const heavy = sound.SoundHumanMaleExertionHeavy
+	t.Run("single-buffer-cosmetic-cursor", func(t *testing.T) {
+		oldServer := noxServer
+		world := &server.Server{}
+		noxServer = &Server{Server: world}
+		t.Cleanup(func() { noxServer = oldServer })
+		world.Rand.Other = prand.New(4095)
+		s := fixture(t, 0, sound.EventRandomSampleOrder, false)
+		if !s.play(sound.SoundShellClick, 100) {
+			t.Fatal("single-buffer effect did not start")
+		}
+		// Original 004525D7 selects pitch, 00451E4D chooses the single
+		// sample, and the first-buffer path advances the cursor twice again.
+		if got := world.Rand.Other.Index(); got != 3 {
+			t.Fatalf("cosmetic cursor = %d, want 3 after starting one random buffer", got)
+		}
+	})
 	t.Run("overweight-repeated-movement", func(t *testing.T) {
 		s := fixture(t, 1, 2, false)
 		before := queued()

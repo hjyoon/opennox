@@ -60,6 +60,12 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	priority := int(def.voicePriorityClass) + priorityBonus
 	voice := s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch)
 	if voice != 0 {
+		if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
+			// GAME.EXE 00451B52 and 00451B8D both select from the one
+			// loaded sample, even though the result cannot change.
+			s.randomAudioIndexLocked(1)
+			s.randomAudioIndexLocked(1)
+		}
 		s.trackAudioEventVoiceLocked(event, voice)
 		s.insertAudioEventLocked(event, def)
 	}

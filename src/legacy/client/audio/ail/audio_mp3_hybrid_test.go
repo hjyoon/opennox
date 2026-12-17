@@ -32,7 +32,7 @@ func TestMP3HybridScalarReference(t *testing.T) {
 				overlap[j] = sample()
 			}
 		}
-		mp3Hybrid(&spectrum, &overlap, uint8(i%4), 2*(i%3))
+		mp3Hybrid(&spectrum, &overlap, uint8(i%4), 2*(i%3), mp3Subbands)
 		for _, v := range spectrum {
 			data = binary.LittleEndian.AppendUint32(data, math.Float32bits(v))
 		}
@@ -52,5 +52,20 @@ func TestMP3HybridScalarReference(t *testing.T) {
 	}
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != want {
 		t.Fatalf("MP3 spectrum and overlap hash = %s, want %s", got, want)
+	}
+}
+
+func TestMilesMP3HybridKeepsUninvertedTail_22005FC9(t *testing.T) {
+	var spectrum [mp3SpectralSamples]float32
+	var overlap [mp3OverlapSamples]float32
+	// Subband 1 is odd and outside the current granule's coded range.
+	spectrum[mp3SamplesPerSubband] = 3
+	overlap[mp3OverlapPerSubband] = 1
+	mp3Hybrid(&spectrum, &overlap, 0, 0, 1)
+	if got := spectrum[2*mp3SamplesPerSubband-1]; got != mp3LongWindow[9] {
+		t.Fatalf("inactive subband tail = %g, want %g", got, mp3LongWindow[9])
+	}
+	if got := overlap[mp3OverlapPerSubband]; got != 0 {
+		t.Fatalf("inactive subband retained overlap %g after draining", got)
 	}
 }

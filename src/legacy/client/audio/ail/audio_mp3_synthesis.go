@@ -2,6 +2,8 @@
 
 package ail
 
+import "math"
+
 // The scalar polyphase synthesis filter follows minimp3 by lieff, CC0-1.0.
 const (
 	mp3QMFTaps     = 15
@@ -12,7 +14,7 @@ const (
 
 type mp3SynthesisState [mp3QMFSaved]float32
 
-func (s *mp3SynthesisState) synthesize(left, right *[mp3SpectralSamples]float32, channels int, pcm []int16) {
+func (s *mp3SynthesisState) synthesize(left, right *[mp3SpectralSamples]float32, channels int, pcm []int16, convert func(float32) int16) {
 	mp3SynthesisDCT(left)
 	if channels == 2 {
 		mp3SynthesisDCT(right)
@@ -23,7 +25,7 @@ func (s *mp3SynthesisState) synthesize(left, right *[mp3SpectralSamples]float32,
 	var lines [mp3QMFWorkSize]float32
 	copy(lines[:], s[:])
 	for slot := 0; slot < mp3SamplesPerSubband; slot += 2 {
-		mp3SynthesizeSlots(left, right, slot, lines[slot*mp3QMFStride:], channels, pcm[slot*channels*mp3Subbands:])
+		mp3SynthesizeSlots(left, right, slot, lines[slot*mp3QMFStride:], channels, pcm[slot*channels*mp3Subbands:], convert)
 	}
 
 	history := lines[mp3SamplesPerSubband*mp3QMFStride:]
@@ -125,7 +127,7 @@ func mp3SynthesisDCT8(x *[8]float32) {
 	x[7] = (xt - x7) * 2.56291556
 }
 
-func mp3SynthesizeSlots(left, right *[mp3SpectralSamples]float32, slot int, lines []float32, channels int, pcm []int16) {
+func mp3SynthesizeSlots(left, right *[mp3SpectralSamples]float32, slot int, lines []float32, channels int, pcm []int16, convert func(float32) int16) {
 	for j := range 2 {
 		z := mp3QMFSaved + 4*(15+16*j)
 		lines[z] = left[slot+j+mp3SamplesPerSubband*16]
@@ -134,7 +136,7 @@ func mp3SynthesizeSlots(left, right *[mp3SpectralSamples]float32, slot int, line
 		lines[z+3] = right[slot+j]
 		for ch := range channels {
 			z := 4*15 + mp3QMFStride*j + ch
-			mp3SynthesisPair(pcm[j*mp3Subbands*channels+ch:], channels, lines[z:])
+			mp3SynthesisPair(pcm[j*mp3Subbands*channels+ch:], channels, lines[z:], convert)
 		}
 	}
 
@@ -169,10 +171,10 @@ func mp3SynthesizeSlots(left, right *[mp3SpectralSamples]float32, slot int, line
 			}
 		}
 		for ch := range channels {
-			pcm[(15-i)*channels+ch] = mp3PCM16(a[ch])
-			pcm[(17+i)*channels+ch] = mp3PCM16(b[ch])
-			pcm[(47-i)*channels+ch] = mp3PCM16(a[2+ch])
-			pcm[(49+i)*channels+ch] = mp3PCM16(b[2+ch])
+			pcm[(15-i)*channels+ch] = convert(a[ch])
+			pcm[(17+i)*channels+ch] = convert(b[ch])
+			pcm[(47-i)*channels+ch] = convert(a[2+ch])
+			pcm[(49+i)*channels+ch] = convert(b[2+ch])
 		}
 	}
 }
@@ -184,7 +186,7 @@ func mp3ProductDifference(a, wa, b, wb float32) float32 {
 	return a*wa - float32(b*wb)
 }
 
-func mp3SynthesisPair(pcm []int16, channels int, z []float32) {
+func mp3SynthesisPair(pcm []int16, channels int, z []float32, convert func(float32) int16) {
 	// Clang rounds the initial product before accumulating the later taps.
 	a := (z[14*64] - z[0]) * 29
 	if !mp3LinuxARM64Contract {
@@ -197,7 +199,7 @@ func mp3SynthesisPair(pcm []int16, channels int, z []float32) {
 	a += (z[5*64] + z[9*64]) * 6574
 	a += (z[8*64] - z[6*64]) * 37489
 	a += z[7*64] * 75038
-	pcm[0] = mp3PCM16(a)
+	pcm[0] = convert(a)
 
 	z = z[2:]
 	a = z[14*64] * 104
@@ -211,7 +213,14 @@ func mp3SynthesisPair(pcm []int16, channels int, z []float32) {
 	a += z[4*64] * -45
 	a += z[2*64] * 146
 	a += z[0] * -5
-	pcm[16*channels] = mp3PCM16(a)
+	pcm[16*channels] = convert(a)
+}
+
+// ASI 22002183 scales its window by 16383.5 for a spectrum with twice
+// our amplitude. Its scalar output rounds to nearest, ties to even.
+func milesMP3PCM16_22007992(sample float32) int16 {
+	scaled := math.RoundToEven(float64(sample) * (32767.0 / 32768.0))
+	return int16(min(32767, max(-32768, scaled)))
 }
 
 func mp3PCM16(sample float32) int16 {

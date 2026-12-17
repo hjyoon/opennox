@@ -64,3 +64,19 @@ func TestMP3EightKHzMixedSpectrum(t *testing.T) {
 		t.Fatalf("8 kHz MP3 spectrum hash = %s, want %s", got, want)
 	}
 }
+
+func TestMilesMP3EmptyGranuleKeepsLeadingSubbands_22005E53(t *testing.T) {
+	header := mp3FrameHeader{0xff, 0xf3, 0x40, 0xc4}
+	var frame [104]byte
+	copy(frame[:], header[:])
+	side, ok := readMP3SideInfo(frame[:], header)
+	if !ok {
+		t.Fatal("invalid silent granule fixture")
+	}
+	bits := mp3BitReader{data: frame[side.mainDataOffset:]}
+	var coefficients mp3SpectralWorkspace
+	var intensity [2][39]uint8
+	if got := coefficients.unpack(header, side.granules[:], &bits, &intensity); got != 2 {
+		t.Fatalf("silent granule processes %d subbands, want two", got)
+	}
+}

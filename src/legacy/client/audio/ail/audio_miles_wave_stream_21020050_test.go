@@ -66,7 +66,9 @@ func TestMilesMP3StopsOnTheFragmentAfterTheEncodedEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := referenceMP3FramePCM(t, data)
+	reference := openMP3FrameFixture(t, data)
+	reference.dec.(*mp3FrameDecoder).milesDialog = true
+	want := readMP3FramePCM(t, reference)
 	const mp3FrameSamples = 576 // The fixture is MPEG-2 Layer III, mono, 22,050 Hz.
 	playedFrames := ((len(want)-mp3FrameSamples)/milesMixFrames_2100E145 + 1) * milesMixFrames_2100E145
 	for offset := 0; offset < playedFrames; offset += milesMixFrames_2100E145 {

@@ -29,7 +29,7 @@ func (b *mp3BitReader) takeHuffman(width int) int {
 	return int(value)
 }
 
-func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end int) {
+func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end int) int {
 	remaining := int(g.bigValues)
 	band, offset := 0, 0
 	var factor float32
@@ -51,8 +51,9 @@ func decodeMP3Huffman(dst *[mp3SpectralSamples]float32, g *mp3Granule, scales *[
 		}
 	}
 
-	decodeMP3HuffmanQuads(dst[offset:], g, scales, bits, end, band, 1-remaining, factor)
+	count := offset + decodeMP3HuffmanQuads(dst[offset:], g, scales, bits, end, band, 1-remaining, factor)
 	bits.pos = end
+	return count
 }
 
 func decodeMP3HuffmanPair(dst []float32, book []int16, escapeBits int, factor float32, bits *mp3BitReader) {
@@ -81,12 +82,16 @@ func decodeMP3HuffmanPair(dst []float32, book []int16, escapeBits int, factor fl
 	}
 }
 
-func decodeMP3HuffmanQuads(dst []float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end, band, pairs int, factor float32) {
+func decodeMP3HuffmanQuads(dst []float32, g *mp3Granule, scales *[40]float32, bits *mp3BitReader, end, band, pairs int, factor float32) int {
 	book := mp3QuadCodebookA[:]
 	if g.countOneTable != 0 {
 		book = mp3QuadCodebookB[:]
 	}
 	for sample := 0; sample < len(dst); sample += 4 {
+		if bits.pos >= end {
+			return sample
+		}
+		count := min(4, len(dst)-sample)
 		leaf := book[bits.peekHuffman(4)]
 		if leaf&8 == 0 {
 			extra := int(leaf & 3)
@@ -95,15 +100,16 @@ func decodeMP3HuffmanQuads(dst []float32, g *mp3Granule, scales *[40]float32, bi
 		}
 		bits.pos += int(leaf & 7)
 		if bits.pos > end {
-			break
+			// ASI 220040AE counts the final quartet once it starts.
+			return sample + count
 		}
-		for i := 0; i < min(4, len(dst)-sample); i++ {
+		for i := range count {
 			if i&1 == 0 {
 				pairs--
 				if pairs == 0 {
 					pairs = int(g.bandWidths[band]) / 2
 					if pairs == 0 {
-						return
+						return sample + count
 					}
 					factor = scales[band]
 					band++
@@ -118,6 +124,7 @@ func decodeMP3HuffmanQuads(dst []float32, g *mp3Granule, scales *[40]float32, bi
 			}
 		}
 	}
+	return len(dst)
 }
 
 func mp3InverseQuantize(x int) float32 {

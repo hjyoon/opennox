@@ -35,7 +35,8 @@ var mp3LongTwiddle = [18]float32{
 
 var mp3ShortTwiddle = [6]float32{0.79335334, 0.92387953, 0.99144486, 0.60876143, 0.38268343, 0.13052619}
 
-func mp3Hybrid(samples *[mp3SpectralSamples]float32, overlap *[mp3OverlapSamples]float32, blockType uint8, longSubbands int) {
+func mp3Hybrid(samples *[mp3SpectralSamples]float32, overlap *[mp3OverlapSamples]float32, blockType uint8, longSubbands, activeSubbands int) {
+	clear(samples[activeSubbands*mp3SamplesPerSubband:])
 	for band := range mp3Subbands {
 		block := (*[18]float32)(samples[band*18:])
 		history := (*[9]float32)(overlap[band*9:])
@@ -49,8 +50,8 @@ func mp3Hybrid(samples *[mp3SpectralSamples]float32, overlap *[mp3OverlapSamples
 		default:
 			mp3InverseLong(block, history, &mp3LongWindow)
 		}
-		// Frequency inversion compensates for the alternating odd subbands.
-		if band&1 != 0 {
+		// ASI 22005FC9 copies the saved overlap in inactive subbands as is.
+		if band < activeSubbands && band&1 != 0 {
 			for i := 1; i < len(block); i += 2 {
 				block[i] = -block[i]
 			}

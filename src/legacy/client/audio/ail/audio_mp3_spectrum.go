@@ -22,17 +22,21 @@ func (g *mp3Granule) longSubbands(header mp3FrameHeader) int {
 	return 2
 }
 
-func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8) {
+func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8) int {
 	channels := header.channelCount()
 	scales := (*[40]float32)(w[2*mp3SpectralSamples:])
 	first, second := w.channel(0), w.channel(1)
 	clear(w[:2*mp3SpectralSamples])
 
+	coefficientCount := 0
+	shortBlock := false
 	for ch := range channels {
 		g := &granules[ch]
 		end := bits.pos + int(g.dataBits)
 		readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales)
-		decodeMP3Huffman(w.channel(ch), g, scales, bits, end)
+		count := decodeMP3Huffman(w.channel(ch), g, scales, bits, end)
+		coefficientCount = max(coefficientCount, count)
+		shortBlock = shortBlock || g.shortBands != 0
 	}
 
 	if header[3]&0x10 != 0 {
@@ -51,6 +55,12 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 		}
 		mp3Antialias(w.channel(ch), boundaries)
 	}
+	// ASI 22005C54 processes all subbands if either channel uses a short block.
+	if shortBlock {
+		return mp3Subbands
+	}
+	// The loop at 22005E53 always transforms the first two subbands.
+	return max(2, (coefficientCount+mp3SamplesPerSubband-1)/mp3SamplesPerSubband)
 }
 
 func mp3MidSide(left, right []float32) {

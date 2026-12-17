@@ -59,6 +59,15 @@ var pathCellSampleOffsets_5C0278 = [...]types.Pointf{
 	{X: math.Float32frombits(0x41a59999), Y: math.Float32frombits(0x41a59999)},
 }
 
+// pathCellSamplePoint_5C0278 uses the binary32 stores at 0050B1CA/0050B1D4
+// and 0050B438/0050B442. Both occupancy scans round the probes toward zero.
+func pathCellSamplePoint_5C0278(originX, originY float64, offset types.Pointf) types.Pointf {
+	return types.Ptf(
+		legacycrt.Float32TowardZero(originX+float64(offset.X)),
+		legacycrt.Float32TowardZero(originY+float64(offset.Y)),
+	)
+}
+
 type AIMapIndexNode struct {
 	VisitedGeneration  uint32          // PE32 offset 0x00.
 	ObstacleGeneration uint32          // PE32 offset 0x04.
@@ -321,13 +330,12 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 
 	minX, minY, maxX, maxY := aiPathGridBounds50AFA0(obj.CollisionBoundsMin, obj.CollisionBoundsMax)
 	for y := minY; y <= maxY; y++ {
+		originY := float64(y * 23)
 		for x := minX; x <= maxX; x++ {
+			originX := float64(x * 23)
 			cell := s.MapIndex(int(x), int(y))
 			for _, sample := range pathCellSampleOffsets_5C0278 {
-				point := types.Pointf{
-					X: float32(x)*23 + sample.X,
-					Y: float32(y)*23 + sample.Y,
-				}
+				point := pathCellSamplePoint_5C0278(originX, originY, sample)
 				if !obj.PointInShapeNative547DB0(&point) {
 					continue
 				}
@@ -552,13 +560,12 @@ func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 			}
 			minX, minY, maxX, maxY := aiPathGridBounds50AFA0(it.CollisionBoundsMin, it.CollisionBoundsMax)
 			for cy := minY; cy <= maxY; cy++ {
+				originY := float64(cy * 23)
 				for cx := minX; cx <= maxX; cx++ {
+					originX := float64(cx * 23)
 					cell := s.MapIndex(int(cx), int(cy))
 					for _, sample := range pathCellSampleOffsets_5C0278 {
-						point := types.Pointf{
-							X: float32(cx)*23 + sample.X,
-							Y: float32(cy)*23 + sample.Y,
-						}
+						point := pathCellSamplePoint_5C0278(originX, originY, sample)
 						if !it.PointInShapeNative547DB0(&point) {
 							continue
 						}

@@ -166,6 +166,51 @@ func TestAIPathIndexObject50B2C0NativeFlagsAndClasses(t *testing.T) {
 	}
 }
 
+func TestAIPathObstacleProbes50AFA0And50B2C0(t *testing.T) {
+	s := newElevatorStateServer(t)
+	paths := &serverAIPaths{s: s}
+	for _, tc := range []struct {
+		name       string
+		x, y       int32
+		centerBits [2]uint32
+		occupied   bool
+	}{
+		{"sample on circle perimeter", 20, 41, [2]uint32{0x43efd999, 0x4470eccc}, true},
+		{"sample outside circle perimeter", 21, 208, [2]uint32{0x43f6c000, 0x4596259a}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			obj := aiPathCircleObject50AFA0(object.ClassObstacle, 0, tc.x, tc.y)
+			center := types.Ptf(math.Float32frombits(tc.centerBits[0]), math.Float32frombits(tc.centerBits[1]))
+			obj.WorldPosition, obj.NextPosition = center, center
+			obj.UpdateColliderAtCurrentPosition_4E7290()
+
+			cell := paths.MapIndex(int(tc.x), int(tc.y))
+			paths.obstacleGeneration_81AE88 = 73
+			*cell = AIMapIndexNode{VisitedGeneration: 41, ObstacleGeneration: 61, Flags: AIIndexWaypoint}
+			want := *cell
+			if tc.occupied {
+				want.ObstacleGeneration = 73
+				want.Flags |= AIIndexObject | AIIndexObjectTall
+			}
+			paths.IndexObject(obj)
+			if *cell != want {
+				t.Fatalf("dynamic path cell = %+v, GAME.EXE %+v", *cell, want)
+			}
+
+			obj.ObjClass = object.ClassImmobile
+			s.Objs.List = obj
+			paths.RebuildPathMapIndex_50AFA0()
+			want = AIMapIndexNode{}
+			if tc.occupied {
+				want.Flags = AIIndexOccupied | AIIndexOccupiedTall
+			}
+			if *cell != want {
+				t.Fatalf("rebuilt path cell = %+v, GAME.EXE %+v", *cell, want)
+			}
+		})
+	}
+}
+
 func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 	paths := &serverAIPaths{obstacleGeneration_81AE88: 91}
 	obj := aiPathCircleObject50AFA0(object.ClassObstacle|object.ClassDangerous, 0, 40, 40)

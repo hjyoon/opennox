@@ -3,6 +3,7 @@
 package opennox
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -24,12 +25,9 @@ import (
 
 const nativeFXVolumeChild = "NOX_TEST_NATIVE_FX_VOLUME_CHILD"
 
-// This exercises the actual native sample submission and reads its OpenAL
-// source gain, not a predicted setting or a mock handle. The generated ADPCM
-// is silent; ALSOFT_DRIVERS=null can select OpenAL Soft's real headless backend
-// when a hardware device is unavailable. No stock assets or personal configuration
-// are used. Isolate
-// blob/timer initialization from the rest of the root package's fixtures.
+// Read the actual OpenAL gains from silent generated PCM and ADPCM. The
+// isolated child owns its own blob and timer state. ALSOFT_DRIVERS=null can
+// select OpenAL Soft's headless backend.
 func TestNativeAudioEffectsLiveVolume(t *testing.T) {
 	if os.Getenv("NOX_TEST_NATIVE_FX") != "true" {
 		t.Skip("set NOX_TEST_NATIVE_FX=true to test real native FX sample gain")
@@ -106,7 +104,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 			want = 127
 		}
 		if !state.playSampleLocked(sound.SoundShellClick, &def, "SILENCE", requested) {
-			t.Fatalf("%s: valid silent ADPCM sample was not submitted", name)
+			t.Fatalf("%s: valid silent sample was not submitted", name)
 		}
 		left, right := voice.OutputGains()
 		expected := expectedCenteredMilesGain(want)
@@ -120,9 +118,20 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 			t.Fatalf("%s: OpenAL error: %v", name, err)
 		}
 	}
+	zeroSilence := entry.data
+	unsignedSilence := bytes.Repeat([]byte{0x80}, len(zeroSilence))
+	formats := []uint32{
+		0, sound.BankFormatStereo,
+		sound.BankFormatPCM16, sound.BankFormatPCM16 | sound.BankFormatStereo,
+		sound.BankFormatADPCM, sound.BankFormatADPCM | sound.BankFormatStereo,
+	}
 	count := 0
-	for _, flags := range []uint32{8, 9} {
+	for _, flags := range formats {
 		entry.formatFlags = flags
+		entry.data = zeroSilence
+		if flags&(sound.BankFormatPCM16|sound.BankFormatADPCM) == 0 {
+			entry.data = unsignedSilence
+		}
 		for _, startup := range []int{VolumeMax, VolumeMax / 3, 1, 0} {
 			setConfiguredVolume_486670(startup, VolumeFX)
 			for _, live := range []int{0, 1, 100, 4850, 8126, 8192, 12000, VolumeMax} {
@@ -160,10 +169,9 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 	}
 	// Invalid entries must not replace a previously submitted event's metadata.
 	saved := voice.UserData()
-	for _, sample := range []string{"missing", "empty", "pcm", "no-block"} {
-		state.bank.entries["empty"] = &nativeAudioBankEntry{}
-		state.bank.entries["pcm"] = &nativeAudioBankEntry{data: []byte{0}, adpcmBlockSize: 256}
-		state.bank.entries["no-block"] = &nativeAudioBankEntry{data: []byte{0}, formatFlags: 8}
+	state.bank.entries["empty"] = &nativeAudioBankEntry{}
+	state.bank.entries["no-block"] = &nativeAudioBankEntry{data: []byte{0}, formatFlags: sound.BankFormatADPCM}
+	for _, sample := range []string{"missing", "empty", "no-block"} {
 		if state.playSampleLocked(sound.SoundShellClick, &def, sample, 33) || voice.UserData() != saved {
 			t.Fatalf("invalid %q entry admitted a sample or replaced its saved event volume", sample)
 		}

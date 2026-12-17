@@ -3,6 +3,7 @@ package opennox
 import (
 	"image"
 	"math"
+	"slices"
 
 	"github.com/opennox/libs/object"
 
@@ -102,6 +103,7 @@ func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef, refill
 }
 
 func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoop, def *nativeSoundDef) *nativeAudioBankEntry {
+	random := def.playbackFlags&sound.EventRandomSampleOrder != 0
 	if len(loop.remaining) == 0 {
 		if loop.cycles != 0 && (def.playbackFlags&sound.EventRepeatSequence == 0 || def.maxLoopCycles != 0 && loop.cycles >= uint32(def.maxLoopCycles)) {
 			loop.exhausted = true
@@ -110,16 +112,20 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 		loop.remaining = append(loop.remaining[:0], def.sampleIDs...)
 		if def.playbackFlags&sound.EventPlaySampleSequence == 0 && len(loop.remaining) > 1 {
 			pick := 0
-			if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
+			if random {
 				pick = s.randomAudioIndexLocked(len(loop.remaining))
 			}
 			loop.remaining = []string{loop.remaining[pick]}
+		} else if random && def.delayMin >= sound.EventBufferDelayBoundaryMillis {
+			// GAME.EXE 00451E80 fills the delayed shuffle in descending
+			// index order. Buffered 00451CF0 selects from ascending indices.
+			slices.Reverse(loop.remaining)
 		}
 		loop.cycles++
 	}
 	for len(loop.remaining) != 0 {
 		pick := 0
-		if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
+		if random {
 			pick = s.randomAudioIndexLocked(len(loop.remaining))
 		}
 		name := loop.remaining[pick]

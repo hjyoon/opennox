@@ -75,9 +75,10 @@ func (s *nativeAudioEffectsState) playbackPitchLocked(def *nativeSoundDef) int {
 }
 
 func (s *nativeAudioEffectsState) randomAudioIndexLocked(count int) int {
-	if count <= 1 {
+	if count <= 0 {
 		return 0
 	}
+	// GAME.EXE 00415FF0 advances the cosmetic table even for one choice.
 	if noxServer != nil && noxServer.Rand.Other != nil {
 		return noxServer.Rand.Other.Int(0, count-1)
 	}

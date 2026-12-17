@@ -18,35 +18,40 @@ import (
 )
 
 var (
-	legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
+	legacyInputSlotFrames_62EFD8 [legacyInputSlotCount]uint32
 	keybindEventFrames           = make(map[keybind.Event]uint32)
 )
 
-const legacyInputSlotCount = 24
+const legacyInputSlotCount = 24 // GAME.EXE 00416190 clears this many DWORDs at 0062EFD8.
+
+const (
+	inputSlotPlayerObjectCamera  = 8
+	inputSlotComplexObjectCamera = 9
+	inputSlotLaugh               = 20
+	inputSlotTaunt               = 21
+	inputSlotPoint               = 22
+)
 
 const joystickButtonMaskOffset_68AED8 = 0x68AED8 - 0x5D4594
 
 func legacyInputSlotFrameDiffers_416120(slot byte) bool {
-	return legacyInputSlotFrames_62EFD8[slot] != noxServer.Frame()
+	return slot < legacyInputSlotCount && legacyInputSlotFrames_62EFD8[slot] != noxServer.Frame()
 }
 
 func clearLegacyInputSlotFrame_416170(slot int) int {
-	delete(legacyInputSlotFrames_62EFD8, byte(slot))
-	return slot
+	return setLegacyInputSlotFrame_416150(slot, 0)
 }
 
 func setLegacyInputSlotFrame_416150(slot, frame int) int {
-	if frame == 0 {
-		delete(legacyInputSlotFrames_62EFD8, byte(slot))
-	} else {
-		legacyInputSlotFrames_62EFD8[byte(slot)] = uint32(frame)
+	if index := byte(slot); index < legacyInputSlotCount {
+		legacyInputSlotFrames_62EFD8[index] = uint32(frame)
 	}
 	return slot
 }
 
 func clearInputSlotFrames_416190() {
-	legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
-	keybindEventFrames = make(map[keybind.Event]uint32)
+	clear(legacyInputSlotFrames_62EFD8[:])
+	clear(keybindEventFrames)
 }
 
 // GAME.EXE VA 0x45D9C0, PE32 file offset 0x05D9C0.

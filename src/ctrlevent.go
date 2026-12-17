@@ -257,18 +257,18 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 			case keybind.EventToggleServerMenu:
 				c.queueControl_42E670(player.CCServerOptions, 0)
 			case keybind.EventTaunt:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(21, fps) {
-					markLegacyInputSlotFrame_4160D0(21)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(inputSlotTaunt, fps) {
+					markLegacyInputSlotFrame_4160D0(inputSlotTaunt)
 					c.queueControl_42E670(player.CCTaunt, 0)
 				}
 			case keybind.EventLaugh:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(20, 2*fps) {
-					markLegacyInputSlotFrame_4160D0(20)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(inputSlotLaugh, 2*fps) {
+					markLegacyInputSlotFrame_4160D0(inputSlotLaugh)
 					c.queueControl_42E670(player.CCLaugh, 0)
 				}
 			case keybind.EventPoint:
-				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(22, fps) {
-					markLegacyInputSlotFrame_4160D0(22)
+				if (allowEmotionsInSolo || noxflags.HasGame(noxflags.GameOnline)) && legacyInputSlotElapsed_4160F0(inputSlotPoint, fps) {
+					markLegacyInputSlotFrame_4160D0(inputSlotPoint)
 					c.queueControl_42E670(player.CCPoint, 0)
 				}
 			case keybind.EventInvertSpellTarget:

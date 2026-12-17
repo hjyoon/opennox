@@ -536,7 +536,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		})
 		noxServer = &Server{Server: new(server.Server)}
 		noxServer.SetTickRate(30)
-		legacyInputSlotFrames_62EFD8 = make(map[byte]uint32)
+		clear(legacyInputSlotFrames_62EFD8[:])
 		legacy.ClientSetPlayerNetCode(2)
 		*connected = 1
 		var beats []int

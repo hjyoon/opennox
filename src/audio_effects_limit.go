@@ -1,6 +1,8 @@
 package opennox
 
 import (
+	"slices"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -62,49 +64,36 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 	s.events = active
 }
 
-// GAME.EXE 00451BE0 orders each sound's events by relative volume. Within
-// one tenth of the definition volume, it keeps the already-active event;
-// behavior bit 0x10 instead prefers the new event. maxConcurrentEvents is def+56's
-// maximum event count; zero means no per-sound limit, not silence.
-func (s *nativeAudioEffectsState) audioEventInsertionLocked(id sound.ID, def *nativeSoundDef, volume uint32) int {
-	for i, event := range s.events {
-		if event.id != id {
-			continue
-		}
-		delta := int64(event.volume) - int64(volume)
-		if delta < 0 {
-			delta = -delta
-		}
-		if delta < int64(def.volume/10) {
-			if def.playbackFlags&sound.EventPreferNewAtSimilarVolume != 0 {
-				return i
-			}
-		} else if event.volume < volume {
-			return i
-		}
-	}
-	return len(s.events)
-}
-
 func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *nativeSoundDef, volume uint32) bool {
 	if def.maxConcurrentEvents == 0 {
 		return true
 	}
-	count, last := 0, -1
+	// GAME.EXE 00451A5F ranks within each definition independently of the
+	// allocation list traversed by 00451B41. Rebuild this small rank list
+	// because moving emitters can change volume while retaining their event.
+	var indices [nativeAudioVoiceCount]int
+	ranked := indices[:0]
 	for i, event := range s.events {
-		if event.id == id {
-			count++
-			last = i
+		if event.id != id {
+			continue
 		}
+		at := 0
+		for at < len(ranked) && !sound.EventRanksBefore_451BE0(event.volume, s.events[ranked[at]].volume,
+			def.volume, uint32(def.playbackFlags), false) {
+			at++
+		}
+		ranked = slices.Insert(ranked, at, i)
 	}
-	if count < int(def.maxConcurrentEvents) {
+	if len(ranked) < int(def.maxConcurrentEvents) {
 		return true
 	}
-	if s.audioEventInsertionLocked(id, def, volume) > last {
-		return false // Original list tail would be this new event itself.
+	for _, i := range ranked {
+		if sound.EventRanksBefore_451BE0(volume, s.events[i].volume, def.volume, uint32(def.playbackFlags), false) {
+			s.removeAudioEventLocked(ranked[len(ranked)-1])
+			return true
+		}
 	}
-	s.removeAudioEventLocked(last)
-	return true
+	return false // Original rank tail would be this new event itself.
 }
 
 func (s *nativeAudioEffectsState) removeAudioEventLocked(index int) {
@@ -125,11 +114,8 @@ func (s *nativeAudioEffectsState) detachAmbientOwnerLocked(event *nativeAudioEff
 	}
 }
 
-func (s *nativeAudioEffectsState) insertAudioEventLocked(event *nativeAudioEffectEvent, def *nativeSoundDef) {
-	index := s.audioEventInsertionLocked(event.id, def, event.volume)
-	s.events = append(s.events, nil)
-	copy(s.events[index+1:], s.events[index:])
-	s.events[index] = event
+func (s *nativeAudioEffectsState) appendAudioEventLocked(event *nativeAudioEffectEvent) {
+	s.events = append(s.events, event)
 }
 
 func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioEffectEvent, voice ail.Sample) {

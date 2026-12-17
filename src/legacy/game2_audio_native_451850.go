@@ -425,23 +425,9 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 	i := 0
 	for i < len(d.Ranked) {
 		other := d.Ranked[i]
-		ov := other.Group.Timers[0].Current >> 16
-		delta := int32(ov - level)
-		if delta < 0 {
-			delta = int32(level - ov)
-		}
-		if uint32(delta) >= (d.volume().Current>>16)/10 {
-			if ov < level {
-				break
-			}
-		} else {
-			if d.word(audioDefPlaybackFlagsWord)&sound.EventPreferNewAtSimilarVolume != 0 {
-				if other.PlaybackState != audioEventAwaitingVoice {
-					break
-				}
-			} else if other.PlaybackState == audioEventAwaitingVoice {
-				break
-			}
+		if sound.EventRanksBefore_451BE0(level, other.Group.Timers[0].Current>>16, d.volume().Current>>16,
+			d.word(audioDefPlaybackFlagsWord), other.PlaybackState == audioEventAwaitingVoice) {
+			break
 		}
 		i++
 	}

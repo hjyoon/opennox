@@ -67,7 +67,7 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 			s.randomAudioIndexLocked(1)
 		}
 		s.trackAudioEventVoiceLocked(event, voice)
-		s.insertAudioEventLocked(event, def)
+		s.appendAudioEventLocked(event)
 	}
 	return voice
 }
@@ -109,7 +109,7 @@ func (s *nativeAudioEffectsState) playAudioSequenceLocked(id sound.ID, def *nati
 		s.voiceMix[voice] = nativeAudioVoiceMix{priority: int32(priority), reserved: true}
 	}
 	s.trackAudioEventVoiceLocked(event, voice)
-	s.insertAudioEventLocked(event, def)
+	s.appendAudioEventLocked(event)
 	return event
 }
 

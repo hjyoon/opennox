@@ -13,6 +13,15 @@ const (
 // when starting an event and at 0045278B and 004527DD when refilling a voice.
 const EventBufferDelayBoundaryMillis = 33
 
+// EventRanksBefore_451BE0 is the insertion comparison for a sound's ranked
+// events. Near ties depend on the already-ranked event's playback state.
+func EventRanksBefore_451BE0(level, otherLevel, definitionVolume, flags uint32, otherAwaitingVoice bool) bool {
+	if max(level, otherLevel)-min(level, otherLevel) >= definitionVolume/10 {
+		return level > otherLevel
+	}
+	return otherAwaitingVoice != (flags&EventPreferNewAtSimilarVolume != 0)
+}
+
 // Hearing flags occupy PE32 server descriptor offset +0x04.
 const (
 	HearingFromFriendlySources   = 0x10 // GAME.EXE 0050CF7D accepts a friendly source.

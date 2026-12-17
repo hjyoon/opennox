@@ -106,8 +106,8 @@ func TestMonsterUpdateNPCAnim50A850GuardCompletesEmptyAnimation(t *testing.T) {
 
 func TestMonsterUpdateNPCAnim50A850UsesPlayerFrames(t *testing.T) {
 	s := &Server{}
-	s.Types.playerAnimFrames = make([][2]int, len(playerAnimTypes))
-	s.Types.playerAnimFrames[21] = [2]int{3, 1}
+	s.Types.playerAnimTimings_753430 = make([]playerAnimTiming, len(playerAnimTypes_5C8758))
+	s.Types.playerAnimTimings_753430[21] = playerAnimTiming{frameCount: 3, frameDelay: 1}
 	update := &MonsterUpdateData{AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
 	unit := &Object{

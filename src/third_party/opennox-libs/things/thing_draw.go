@@ -145,13 +145,13 @@ var monsterAnimNames = []string{
 }
 
 type MonsterAnimation struct {
-	Type         MonsterAnimationType `json:"type"`
-	Sound        string               `json:"sound,omitempty"`
-	Field8       string               `json:"field_8,omitempty"`
-	FramesPerDir byte                 `json:"frames_per_dir"`
-	Field10      byte                 `json:"field_10,omitempty"`
-	Kind         AnimationKind        `json:"kind"`
-	Frames       [8][]ImageRef        `json:"frames"`
+	Type          MonsterAnimationType `json:"type"`
+	Sound         string               `json:"sound,omitempty"`
+	AuxiliaryText string               `json:"field_8,omitempty"` // GAME.EXE 00535DEB copies these bytes to record +0x04.
+	FramesPerDir  byte                 `json:"frames_per_dir"`
+	FrameDelay    byte                 `json:"field_10,omitempty"` // GAME.EXE 00535E0D stores this at record +0x0A.
+	Kind          AnimationKind        `json:"kind"`
+	Frames        [8][]ImageRef        `json:"frames"`
 }
 
 type MonsterDraw struct {
@@ -174,8 +174,8 @@ func (MonsterGeneratorDraw) isDraw() {}
 
 type PlayerAnim struct {
 	FramesPerDir byte                              `json:"frames_per_dir"`
-	Field8       byte                              `json:"field_8,omitempty"`
-	Field12      string                            `json:"field_12,omitempty"`
+	FrameDelay   byte                              `json:"field_8,omitempty"` // GAME.EXE 004F9FC3 stores this at timing entry +0x04.
+	PlaybackKind string                            `json:"field_12,omitempty"`
 	Parts        map[player.AnimPart][8][]ImageRef `json:"parts"`
 }
 
@@ -290,18 +290,18 @@ func (f *Reader) readMonsterDraw(serverOnly bool) (MonsterDraw, error) {
 			if err != nil {
 				return d, err
 			}
-			fld8, err := f.readString8()
+			auxiliaryText, err := f.readString8()
 			if err != nil {
 				return d, err
 			}
 			if !serverOnly {
-				fld8 = strings.TrimRight(fld8, "\x00")
+				auxiliaryText = strings.TrimRight(auxiliaryText, "\x00")
 			}
 			framesN, err := f.readU8()
 			if err != nil {
 				return d, err
 			}
-			fld10, err := f.readU8()
+			frameDelay, err := f.readU8()
 			if err != nil {
 				return d, err
 			}
@@ -310,11 +310,11 @@ func (f *Reader) readMonsterDraw(serverOnly bool) (MonsterDraw, error) {
 				return d, err
 			}
 			ani := MonsterAnimation{
-				Type:         MonsterAnimationType(typ),
-				Sound:        snd,
-				Field8:       fld8,
-				FramesPerDir: framesN,
-				Field10:      fld10,
+				Type:          MonsterAnimationType(typ),
+				Sound:         snd,
+				AuxiliaryText: auxiliaryText,
+				FramesPerDir:  framesN,
+				FrameDelay:    frameDelay,
 			}
 			if err = ani.Kind.UnmarshalText(kind); err != nil && !serverOnly {
 				return d, err
@@ -370,18 +370,18 @@ func (f *Reader) readPlayerDraw() (PlayerDraw, error) {
 			if err != nil {
 				return d, err
 			}
-			fld8, err := f.readU8()
+			frameDelay, err := f.readU8()
 			if err != nil {
 				return d, err
 			}
-			fld12, err := f.readString8()
+			playbackKind, err := f.readString8()
 			if err != nil {
 				return d, err
 			}
 			ani := &PlayerAnim{
 				FramesPerDir: framesN,
-				Field8:       fld8,
-				Field12:      fld12,
+				FrameDelay:   frameDelay,
+				PlaybackKind: playbackKind,
 			}
 			lastAni = ani
 			d.Anims[player.AnimType(name)] = ani

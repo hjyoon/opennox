@@ -167,7 +167,7 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 					frames = []uint32{0xffffffff, 0x80000000, 0, 256}[i%4]
 					duration = []uint32{0x80000001, 0xffffffff, 511, 1}[i%4]
 				}
-				playerDraw.Anims[name] = &things.PlayerAnim{FramesPerDir: byte(frames), Field8: byte(duration)}
+				playerDraw.Anims[name] = &things.PlayerAnim{FramesPerDir: byte(frames), FrameDelay: byte(duration)}
 			}
 			if err := srv.Types.ReadObjectType(&things.Thing{Name: fmt.Sprintf("UpdatePlayerFrames%d", index), Draw: playerDraw}); err != nil {
 				t.Fatal(err)

@@ -76,7 +76,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 	// The normal outside-audio-loop path records every actual submitted event,
 	// including sound zero, before later descriptor/device filtering occurs.
 	var s Server
-	s.Types.playerAnimFrames = make([][2]int, 5)
+	s.Types.playerAnimTimings_753430 = make([]playerAnimTiming, 5)
 	for _, row := range fixture.Rows {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			c := row.Input
@@ -121,7 +121,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 			unit.WorldPosition, unit.MovementForce = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
 			unit.FacingDirection, unit.NextFacingDirection = 0xabcd, 0xbabe
 			s.SetFrame(c.Frame)
-			s.Types.playerAnimFrames[4] = [2]int{int(c.Frames), int(c.Delay)}
+			s.Types.playerAnimTimings_753430[4] = playerAnimTiming{frameCount: int(c.Frames), frameDelay: int(c.Delay)}
 			s.Audio.delayedObj = nil
 			s.Audio.inAudio = false
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -132,7 +132,8 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 				}
 			}
 			state := func() moveAudioOriginalState534030 {
-				v := moveAudioOriginalState534030{Cls: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Net: unit.NetCode, Update: -1, Frame: s.Frame(), Frames: uint32(s.Types.playerAnimFrames[4][0]), Delay: uint32(s.Types.playerAnimFrames[4][1])}
+				timing := s.Types.playerAnimTimings_753430[4]
+				v := moveAudioOriginalState534030{Cls: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Net: unit.NetCode, Update: -1, Frame: s.Frame(), Frames: uint32(timing.frameCount), Delay: uint32(timing.frameDelay)}
 				for i, u := range updates {
 					if unit.UpdateData == unsafe.Pointer(u) {
 						v.Update = i

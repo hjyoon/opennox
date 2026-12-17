@@ -67,7 +67,7 @@ func TestNPCAnimationOrdinaryBindings533D00(t *testing.T) {
 	indices := map[int]player.AnimType{0: player.AnimIdle, 1: player.AnimDie, 2: player.AnimDead, 17: player.AnimSit, 21: player.AnimCastSpell, 26: player.AnimMaceStrike, 30: player.AnimStaffBlock, 40: player.AnimRaiseShield, 47: player.AnimGreatSwordBlockLeft, 52: player.AnimRecoil}
 	playerDraw := things.PlayerDraw{Anims: make(map[player.AnimType]*things.PlayerAnim)}
 	for index, name := range indices {
-		playerDraw.Anims[name] = &things.PlayerAnim{FramesPerDir: byte(index*257 + 3), Field8: byte(index*259 + 5)}
+		playerDraw.Anims[name] = &things.PlayerAnim{FramesPerDir: byte(index*257 + 3), FrameDelay: byte(index*259 + 5)}
 	}
 	if err := srv.Types.ReadObjectType(&things.Thing{Name: "NPCAnimationPlayerFrames", Draw: playerDraw}); err != nil {
 		t.Fatal(err)

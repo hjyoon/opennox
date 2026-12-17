@@ -41,9 +41,9 @@ type serverObjTypes struct {
 	duplicateNames thingbin.DuplicateTypeNames[ObjectType]
 	crc            uint32
 
-	playerAnimFrames [][2]int // GAME.EXE 00753430. 004F9F90 reads the frame count and delay.
-	dropSoundTable   audEventDropSoundTable536AC0
-	pickupSoundTable audEventPickupSoundTable5367B0
+	playerAnimTimings_753430 []playerAnimTiming // GAME.EXE 004F9F90 reads the frame count and delay.
+	dropSoundTable           audEventDropSoundTable536AC0
+	pickupSoundTable         audEventPickupSoundTable5367B0
 
 	fast struct {
 		frogTypeIndex_833E7C           int // GAME.EXE 00534B90 reads the GreenFrog type index.
@@ -164,7 +164,7 @@ type serverObjTypes struct {
 
 func (s *serverObjTypes) init(log *slog.Logger) {
 	s.log = log
-	s.playerAnimFrames = make([][2]int, len(playerAnimTypes))
+	s.playerAnimTimings_753430 = make([]playerAnimTiming, len(playerAnimTypes_5C8758))
 }
 
 func (s *serverObjTypes) cacheObjectTypeID(vr *int, id string) int {
@@ -420,12 +420,12 @@ func (s *serverObjTypes) addObjectType(name string, decode func(*ObjectType) err
 	// The sound and player timing parsers write shared tables immediately.
 	// Restore the previous values if this definition cannot be published.
 	dropSounds, pickupSounds := s.dropSoundTable, s.pickupSoundTable
-	var playerTiming [len(playerAnimTypes)][2]int
-	copy(playerTiming[:], s.playerAnimFrames)
+	var playerTiming [len(playerAnimTypes_5C8758)]playerAnimTiming
+	copy(playerTiming[:], s.playerAnimTimings_753430)
 	defer func() {
 		if err != nil {
 			s.dropSoundTable, s.pickupSoundTable = dropSounds, pickupSounds
-			copy(s.playerAnimFrames, playerTiming[:])
+			copy(s.playerAnimTimings_753430, playerTiming[:])
 			typ.freeDefinitionData()
 		}
 	}()
@@ -1410,9 +1410,9 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 			record := MonsterAnim{
 				soundID:    uint32(sound.ByName(animation.Sound)),
 				frameCount: animation.FramesPerDir,
-				frameDelay: animation.Field10,
+				frameDelay: animation.FrameDelay,
 			}
-			record.auxiliaryTextLength = byte(copy(record.auxiliaryText[:], animation.Field8))
+			record.auxiliaryTextLength = byte(copy(record.auxiliaryText[:], animation.AuxiliaryText))
 			switch animation.Kind {
 			case things.AnimationLoop, things.AnimationLoopAndFade:
 				record.loopFlag = 1
@@ -1421,10 +1421,10 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 		}
 	case things.PlayerDraw:
 		for name, timing := range d.Anims {
-			if index := slices.Index(playerAnimTypes[:], name); index >= 0 {
-				t.s.playerAnimFrames[index] = [2]int{
-					int(timing.FramesPerDir),
-					int(timing.Field8),
+			if index := slices.Index(playerAnimTypes_5C8758[:], name); index >= 0 {
+				t.s.playerAnimTimings_753430[index] = playerAnimTiming{
+					frameCount: int(timing.FramesPerDir),
+					frameDelay: int(timing.FrameDelay),
 				}
 			}
 		}
@@ -1432,15 +1432,21 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 	return nil
 }
 
-func (s *Server) PlayerAnimFrames(animationIndex int) (frameCount, frameDelay int) {
-	if animationIndex < 0 || animationIndex >= len(s.Types.playerAnimFrames) {
-		return 0, 0
-	}
-	timing := s.Types.playerAnimFrames[animationIndex]
-	return timing[0], timing[1]
+type playerAnimTiming struct {
+	frameCount int // PE32 +0x00. GAME.EXE 004F9FBC stores the frame count.
+	frameDelay int // PE32 +0x04. GAME.EXE 004F9FC3 stores the delay.
 }
 
-var playerAnimTypes = [...]player.AnimType{
+func (s *Server) PlayerAnimFrames(animationIndex int) (frameCount, frameDelay int) {
+	if animationIndex < 0 || animationIndex >= len(s.Types.playerAnimTimings_753430) {
+		return 0, 0
+	}
+	timing := s.Types.playerAnimTimings_753430[animationIndex]
+	return timing.frameCount, timing.frameDelay
+}
+
+// playerAnimTypes_5C8758 follows the name order searched by GAME.EXE 00535F51.
+var playerAnimTypes_5C8758 = [...]player.AnimType{
 	player.AnimIdle,
 	player.AnimDie,
 	player.AnimDead,

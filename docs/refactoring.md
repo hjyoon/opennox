@@ -35,6 +35,9 @@ Use parameter and local names that describe their roles, such as `caster` and
 `remainingMana`. Check the reference binary and callers where a role is unclear.
 Keep existing `//export` and callback table entries bound to their original ABI
 symbols and addresses when their Go implementations are renamed.
+For an existing `//export sub_...` entry, Go requires the declaration to use
+the same name as the C symbol. Apply semantic names to its Go implementation,
+parameters, and state, and keep the original symbol on the ABI entry.
 
 Record confirmed behavior differences and their resolution in the
 [original Nox behavior record](original-differences.md).

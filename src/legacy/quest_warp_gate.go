@@ -3,13 +3,8 @@ package legacy
 import (
 	"github.com/opennox/libs/strman"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
-)
-
-const (
-	questWarpFrameOffset4D7600 = uintptr(1556108)
 )
 
 func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
@@ -22,13 +17,13 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 			SetQuestExitCountdownStart_4D71E0(int(value))
 		},
 		WarpEnabled: func() uint32 {
-			return uint32(questWarpEnabled4D75E0())
+			return uint32(questWarpEnabled_4D75E0())
 		},
 		StoreWarpEnabled: func(value uint32) {
-			*memmap.PtrUint32(questStateBase4D71F0, questWarpOnOffset4D7520) = value
+			*legacyQuestStateWord(questWarpEnabledOffset_75042C) = value
 		},
 		WarpFrame: func() uint32 {
-			return memmap.Uint32(questStateBase4D71F0, questWarpFrameOffset4D7600)
+			return *legacyQuestStateWord(questWarpEntryFrameOffset_750420)
 		},
 		LeaveObserver: LeaveObserverMode_4E6AA0,
 		CameraUnlock:  Nox_xxx_playerCameraUnlock_4E6040,
@@ -63,14 +58,14 @@ func LeaveQuestWarpGate_4D7480(obj *server.Object) {
 }
 
 func SetQuestWarpEnabled_4D7520(enabled int) {
-	questSetWarpEnabled4D7520(int32(enabled))
+	setQuestWarpEnabled_4D7520(int32(enabled))
 }
 
 func Nox_server_checkWarpGate_4D7600() {
 	GetServer().S().QuestCheckWarpGate4D7600(questWarpGateRuntime4D71F0())
 }
 
-func questSetWarpEnabled4D7520(enabled int32) uint8 {
+func setQuestWarpEnabled_4D7520(enabled int32) uint8 {
 	return GetServer().S().QuestSetWarpEnabled4D7520(enabled, questWarpGateRuntime4D71F0())
 }
 
@@ -78,11 +73,12 @@ func SetQuestExitCountdownStart_4D71E0(startFrame int) {
 	legacyWords.questExitCountdownStart_75043C = legacyUint32(startFrame)
 }
 
-const questStateBase4D71F0 = uintptr(0x5D4594)
-const questWarpOnOffset4D7520 = uintptr(1556120)
+func questWarpEnabled_4D75E0() int32 {
+	return int32(*legacyQuestStateWord(questWarpEnabledOffset_75042C))
+}
 
-func questWarpEnabled4D75E0() int32 {
-	return memmap.Int32(questStateBase4D71F0, questWarpOnOffset4D7520)
+func storeQuestWarpEntryFrame_4D75F0(frame uint32) {
+	*legacyQuestStateWord(questWarpEntryFrameOffset_750420) = frame
 }
 func ResetQuestPlayerStats_4D6000(unit *server.Object) {
 	GetServer().S().ResetQuestPlayerStats4D6000(unit, func() uint32 {

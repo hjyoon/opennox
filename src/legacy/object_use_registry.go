@@ -134,7 +134,7 @@ func useReadLegacy53F7C0(owner, readable *server.Object) int32 {
 
 func warpReadUseRuntime53F830() server.WarpReadUseRuntime53F830 {
 	return server.WarpReadUseRuntime53F830{
-		WarpEnabled:       questWarpEnabled4D75E0,
+		WarpEnabled:       questWarpEnabled_4D75E0,
 		CurrentQuestStage: questStageNative4E3CC0,
 		NextStageThreshold: func(stage int32) int32 {
 			return Nox_server_questNextStageThreshold_4D74F0(stage)

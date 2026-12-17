@@ -36,7 +36,7 @@ func TestMapTypeQueriesNativeCEntries(t *testing.T) {
 func TestMapBookAndQuestQueryNativeCEntries(t *testing.T) {
 	engine, game := noxflags.GetEngine(), noxflags.GetGame()
 	mode := memmap.PtrUint32(0x5D4594, 1548484)
-	warp := memmap.PtrUint32(questStateBase4D71F0, questWarpOnOffset4D7520)
+	warp := legacyQuestStateWord(questWarpEnabledOffset_75042C)
 	oldMode, oldWarp := *mode, *warp
 	t.Cleanup(func() {
 		noxflags.ResetEngine()

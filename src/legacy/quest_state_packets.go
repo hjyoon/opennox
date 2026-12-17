@@ -81,7 +81,8 @@ func sub_4D7450(recipient C.int, stage C.short) C.int {
 
 //export sub_4D75F0
 func sub_4D75F0(frame C.int) C.int {
-	return setLegacyQuestStateWord(1556108, frame)
+	storeQuestWarpEntryFrame_4D75F0(uint32(frame))
+	return frame
 }
 
 //export sub_4D76E0

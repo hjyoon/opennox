@@ -18,9 +18,9 @@ import (
 // registered by ExitCollide. GAME.EXE stores an 80-byte C-string map name
 // followed by the destination X and Y coordinates.
 type ExitCollideData struct {
-	MapName      [80]byte
-	DestinationX float32
-	DestinationY float32
+	MapName      [80]byte // PE32 +0x00.
+	DestinationX float32  // PE32 +0x50.
+	DestinationY float32  // PE32 +0x54.
 }
 
 type exitCollideNativeDeps4E9090 struct {

@@ -7,36 +7,25 @@ var (
 	SoloQuestSelectionWord_4D6F30             func() int
 )
 
-// SoloQuestMenuRequestOffset_75041C is read by GAME.EXE 004D6FA0.
-// The connection and server browser use requests 1 (start) and 2 (cancel).
-const SoloQuestMenuRequestOffset_75041C = 1556104
+const questStateBase_5D4594 = 0x5D4594
 
-// GAME.EXE 004D72D9 saves the previous region count for later comparison.
-const questPreviousRegionCountOffset_750438 = 1556132
-
-// GAME.EXE 004D7444 stores readiness for the next Quest map.
-const questMapTransitionReadyOffset_750428 = 1556116
-
-// GAME.EXE 004D76E4 stores the queued player restore state.
-const questRestoreQueuedOffset_750430 = 1556124
-
-// GAME.EXE 004D7096 saves server access before starting Solo Quest.
-const QuestServerWasClosedOffset_75044C = 1556152
-
-// GAME.EXE 004D6F64 stores the selected Quest mode.
-const QuestModeSelectionOffset_750454 = 1556160
-
-// GAME.EXE 004D6F84 stores the Quest join selection.
-const QuestJoinSelectionOffset_750458 = 1556164
-
-// GAME.EXE 0051A944 stores the minion encounter flag.
-const questMinionsEnabledOffset_81B844 = 2388656
-
-// GAME.EXE 0051A924 stores the selected creature generator group.
-const questGeneratorGroupOffset_81B848 = 2388660
+const (
+	// The connection and server browser use menu requests 1 (start) and 2 (cancel).
+	SoloQuestMenuRequestOffset_75041C     = 0x75041C - questStateBase_5D4594 // Read by GAME.EXE 004D6FA0.
+	questWarpEntryFrameOffset_750420      = 0x750420 - questStateBase_5D4594 // GAME.EXE 004D75F4 stores the frame on warp entry.
+	questMapTransitionReadyOffset_750428  = 0x750428 - questStateBase_5D4594 // GAME.EXE 004D7444 stores map readiness.
+	questWarpEnabledOffset_75042C         = 0x75042C - questStateBase_5D4594 // GAME.EXE 004D75CA stores the full DWORD.
+	questRestoreQueuedOffset_750430       = 0x750430 - questStateBase_5D4594 // GAME.EXE 004D76E4 stores the queued player restore state.
+	questPreviousRegionCountOffset_750438 = 0x750438 - questStateBase_5D4594 // GAME.EXE 004D72D9 saves the previous region count.
+	QuestServerWasClosedOffset_75044C     = 0x75044C - questStateBase_5D4594 // GAME.EXE 004D7096 saves server access before Solo Quest.
+	QuestModeSelectionOffset_750454       = 0x750454 - questStateBase_5D4594 // GAME.EXE 004D6F64 stores the selected Quest mode.
+	QuestJoinSelectionOffset_750458       = 0x750458 - questStateBase_5D4594 // GAME.EXE 004D6F84 stores the Quest join selection.
+	questMinionsEnabledOffset_81B844      = 0x81B844 - questStateBase_5D4594 // GAME.EXE 0051A944 stores the minion encounter flag.
+	questGeneratorGroupOffset_81B848      = 0x81B848 - questStateBase_5D4594 // GAME.EXE 0051A924 stores the creature generator group.
+)
 
 func legacyQuestStateWord(offset uintptr) *uint32 {
-	return memmap.PtrUint32(0x5D4594, offset)
+	return memmap.PtrUint32(questStateBase_5D4594, offset)
 }
 
 func setQuestPolygonCount4D72D0(regionCount int32) int32 {

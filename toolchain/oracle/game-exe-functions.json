@@ -36804,6 +36804,27 @@
       "size": 148,
       "sha256": "fd29b584f85030a8be9a0031f14950c7be8c00ba902843a414a99d44b2880067",
       "purpose": "Cancels a player's map send, releases a private archive and decrements the shared active count even when the cancelled slot was idle."
+    },
+    {
+      "name": "setQuestWarpEnabled_4D7520",
+      "address": "0x004D7520",
+      "size": 178,
+      "sha256": "f48fa4926e641e74594d4097fd369dad51181c4c9b8e574c6d27407ec245cc9f",
+      "purpose": "Stores the full warp state and disables Quest warp exits after returning players only on the one-to-zero transition."
+    },
+    {
+      "name": "questWarpEnabled_4D75E0",
+      "address": "0x004D75E0",
+      "size": 6,
+      "sha256": "ce1b6f68a2ea2e6bd59f213606070082caca2a374e66f7de529808b852acaed4",
+      "purpose": "Reads the Quest warp status DWORD at 0075042C."
+    },
+    {
+      "name": "storeQuestWarpEntryFrame_4D75F0",
+      "address": "0x004D75F0",
+      "size": 10,
+      "sha256": "62ec35066fba075f96b34de914149a33058c574feb00dcc09ad3c8a06b078bf4",
+      "purpose": "Stores the supplied warp entry frame at 00750420 and returns the full word."
     }
   ],
   "data": [

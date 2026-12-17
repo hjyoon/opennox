@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
@@ -11,9 +12,6 @@ import (
 const (
 	questExitTimeoutFrames4D71F0 = uint32(0x2328)
 	questWarpDelayFrames4D7600   = uint32(30)
-	questPlayerClassByte4D7480   = uint8(0x04)
-	questExitClassByte4D7520     = uint8(0x20)
-	questExitSubclassByte4D7520  = uint8(0x02)
 )
 
 // QuestWarpGateRuntime4D71F0 supplies the Quest state and integration calls
@@ -70,23 +68,23 @@ func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint
 // QuestLeaveWarpGate4D7480 preserves GAME.EXE 004D7480. The destination is
 // copied before observer callbacks run, matching the original collide-data
 // load, and the gate pointer is cleared before the unit is moved.
-func (s *Server) QuestLeaveWarpGate4D7480(unit *Object, runtime QuestWarpGateRuntime4D71F0) {
-	if unit == nil || uint8(unit.ObjClass)&questPlayerClassByte4D7480 == 0 {
+func (s *Server) QuestLeaveWarpGate4D7480(playerUnit *Object, runtime QuestWarpGateRuntime4D71F0) {
+	if playerUnit == nil || !playerUnit.ObjClass.Has(object.ClassPlayer) {
 		return
 	}
-	update := (*PlayerUpdateData)(unit.UpdateData)
-	gate := update.QuestWarpGate
+	playerUpdate := (*PlayerUpdateData)(playerUnit.UpdateData)
+	gate := playerUpdate.QuestWarpGate
 	if gate == nil {
 		return
 	}
-	data := (*ExitCollideData)(gate.CollideData)
-	destination := types.Pointf{X: data.DestinationX, Y: data.DestinationY}
+	gateData := (*ExitCollideData)(gate.CollideData)
+	destination := types.Pointf{X: gateData.DestinationX, Y: gateData.DestinationY}
 
-	runtime.LeaveObserver(update.Player)
-	runtime.CameraUnlock(unit)
-	update.QuestWarpGate = nil
-	runtime.Move(unit, destination)
-	runtime.Audio(sound.SoundPlayerEliminated, unit, 2, unit.NetCode)
+	runtime.LeaveObserver(playerUpdate.Player)
+	runtime.CameraUnlock(playerUnit)
+	playerUpdate.QuestWarpGate = nil
+	runtime.Move(playerUnit, destination)
+	runtime.Audio(sound.SoundPlayerEliminated, playerUnit, 2, playerUnit.NetCode)
 	runtime.PointFX(netmsg.MSG_FX_BLUE_SPARKS, destination)
 }
 
@@ -108,19 +106,19 @@ func (s *Server) QuestSetWarpEnabled4D7520(enabled int32, runtime QuestWarpGateR
 		}
 	}
 
-	obj := s.Objs.First()
-	if obj == nil {
+	worldObject := s.Objs.First()
+	if worldObject == nil {
 		runtime.StoreWarpEnabled(0)
 		return 0
 	}
-	for obj != nil {
-		next := obj.Next()
-		result = uint8(obj.ObjClass)
-		if result&questExitClassByte4D7520 != 0 &&
-			uint8(obj.ObjSubClass)&questExitSubclassByte4D7520 != 0 {
-			result = uint8(runtime.ObjectSetOff(obj))
+	for worldObject != nil {
+		next := worldObject.Next()
+		class := worldObject.ObjClass
+		result = uint8(class)
+		if class.Has(object.ClassExit) && worldObject.ObjSubClass.AsExit().Has(object.ExitQuestWarp) {
+			result = uint8(runtime.ObjectSetOff(worldObject))
 		}
-		obj = next
+		worldObject = next
 	}
 	runtime.StoreWarpEnabled(0)
 	return result

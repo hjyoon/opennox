@@ -139,7 +139,7 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 		unit,
 		collision,
 		server.ExitCollideRuntime4E9090{
-			WarpEnabled: questWarpEnabled4D75E0,
+			WarpEnabled: questWarpEnabled_4D75E0,
 			SaveBusy: func() int32 {
 				return int32(CoopSaveBusy_4DCC90())
 			},
@@ -174,10 +174,8 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 			EnterObserverMode: func(player *server.Player, showJumpPrompt, forceEntry int32) {
 				EnterObserverMode_4E6860(player, int(showJumpPrompt), int(forceEntry))
 			},
-			StoreWarpFrame: func(frame uint32) {
-				*legacyQuestStateWord(1556108) = frame
-			},
-			StoreNextMap: storeQuestNextMap4E9090,
+			StoreWarpFrame: storeQuestWarpEntryFrame_4D75F0,
+			StoreNextMap:   storeQuestNextMap4E9090,
 			SetCurrentQuestStage: func(stage uint32) {
 				setQuestStageNative4E3CD0(int32(stage))
 			},

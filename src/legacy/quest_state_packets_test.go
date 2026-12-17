@@ -5,7 +5,12 @@ package legacy
 import "testing"
 
 func TestLegacyQuestStateWordsRetainSignedValuesAndPreviousStage(t *testing.T) {
-	for _, offset := range []uintptr{1556104, 1556108, 1556116, 1556124, 1556132, 1556160, 1556164, 1556300} {
+	for _, offset := range []uintptr{
+		SoloQuestMenuRequestOffset_75041C, questWarpEntryFrameOffset_750420,
+		questMapTransitionReadyOffset_750428, questRestoreQueuedOffset_750430,
+		questPreviousRegionCountOffset_750438, QuestModeSelectionOffset_750454,
+		QuestJoinSelectionOffset_750458, QuestDisconnectAfterSaveOffset_7504E0,
+	} {
 		cell := legacyQuestStateWord(offset)
 		previous := *cell
 		t.Cleanup(func() { *cell = previous })
@@ -24,12 +29,12 @@ func TestLegacyQuestStateWordsRetainSignedValuesAndPreviousStage(t *testing.T) {
 			t.Errorf("%s setter=%#x getter=%#x, want %#x", result.name, result.set, result.get, result.want)
 		}
 	}
-	*legacyQuestStateWord(1556104) = 0xc3470001
+	*legacyQuestStateWord(SoloQuestMenuRequestOffset_75041C) = 0xc3470001
 	if got := uint32(sub_4D6FA0()); got != 0xc3470001 {
 		t.Errorf("quest startup word %#x, want %#x", got, uint32(0xc3470001))
 	}
-	if got := sub_4D75F0(-2); got != -2 || *legacyQuestStateWord(1556108) != 0xfffffffe {
-		t.Errorf("quest timer return %d, word %#x", got, *legacyQuestStateWord(1556108))
+	if got := sub_4D75F0(-2); got != -2 || *legacyQuestStateWord(questWarpEntryFrameOffset_750420) != 0xfffffffe {
+		t.Errorf("quest timer return %d, word %#x", got, *legacyQuestStateWord(questWarpEntryFrameOffset_750420))
 	}
 
 	initialStage := sub_4D72D0(-52763)
@@ -41,7 +46,7 @@ func TestLegacyQuestStateWordsRetainSignedValuesAndPreviousStage(t *testing.T) {
 		t.Fatalf("stage rotation return %d, previous word %d", got, sub_4D7300())
 	}
 
-	players := legacyQuestStateWord(1556300)
+	players := legacyQuestStateWord(QuestDisconnectAfterSaveOffset_7504E0)
 	*players = ^uint32(0)
 	if mask := uint32(sub_4D79A0(-1)); mask != 0x7fffffff || *players != 0x7fffffff {
 		t.Fatalf("client 31 mask %#x, stored %#x", mask, *players)

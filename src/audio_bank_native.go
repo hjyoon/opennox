@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"io"
 	"sort"
 	"unsafe"
@@ -94,60 +93,13 @@ func selectAudioBankEntry_486B60(bankPtr unsafe.Pointer, index int32) int32 {
 	}
 	wav := binfile.NewFile(f)
 	bank.overrideFile = legacy.NewFileHandle(wav)
-	var header [12]byte
-	if _, err := io.ReadFull(wav, header[:]); err != nil || string(header[:4]) != "RIFF" || string(header[8:]) != "WAVE" {
+	format, ok := sound.ReadWaveOverride_486C60(wav)
+	if !ok {
 		legacy.Nox_fs_close(bank.overrideFile)
 		bank.overrideFile = nil
 		return result
 	}
-	var chunk [8]byte
-	var format [16]byte
-	foundFormat := false
-	var length uint32
-	for {
-		if _, err := io.ReadFull(wav, chunk[:]); err != nil {
-			break
-		}
-		size := binary.LittleEndian.Uint32(chunk[4:])
-		switch string(chunk[:4]) {
-		case "fmt ":
-			if size < uint32(len(format)) {
-				break
-			}
-			if _, err := io.ReadFull(wav, format[:]); err != nil {
-				break
-			}
-			foundFormat = true
-			if _, err := wav.Seek(int64(size)-16, io.SeekCurrent); err != nil {
-				break
-			}
-			continue
-		case "data":
-			length = size
-		default:
-			if _, err := wav.Seek(int64(size), io.SeekCurrent); err == nil {
-				continue
-			}
-		}
-		break
-	}
-	channels := binary.LittleEndian.Uint16(format[2:])
-	if !foundFormat || channels == 0 {
-		// The old C path read an uninitialized fmt record here. Preserve the
-		// selected bag stream for malformed override files instead.
-		legacy.Nox_fs_close(bank.overrideFile)
-		bank.overrideFile = nil
-		return result
-	}
-	const waveOverrideFormatBit_486D14 = 0x02
-	record.FormatFlags = waveOverrideFormatBit_486D14
-	if binary.LittleEndian.Uint16(format[12:])/channels == 2 {
-		record.FormatFlags |= sound.BankFormatPCM16
-	}
-	if channels == 2 {
-		record.FormatFlags |= sound.BankFormatStereo
-	}
-	record.SampleRate = binary.LittleEndian.Uint32(format[4:])
-	bank.remainingBytes, bank.selectedFile = length, bank.overrideFile
+	record.FormatFlags, record.SampleRate = format.FormatFlags, format.SampleRate
+	bank.remainingBytes, bank.selectedFile = format.PayloadSize, bank.overrideFile
 	return 1
 }

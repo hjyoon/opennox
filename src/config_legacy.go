@@ -13,6 +13,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -28,8 +29,8 @@ var (
 	legacyUnlockSurface          = false
 	legacyGamma2Set              = false
 	legacyGamma2                 = 1.0
-	legacyGamma                  = 50
-	videoHardwareProfiled_699174 = 0 // GAME.EXE 0044481E sets this PE32 zero-initialized flag.
+	legacyGamma                  = 1     // GAME.EXE 0059ABD4 stores the legacy level. The OpenNox slider uses video.gamma.
+	videoHardwareProfiled_699174 = false // GAME.EXE 0044481E sets this PE32 flag after profiling.
 )
 
 func writeLegacyConfigOrLog(path string) {
@@ -119,38 +120,28 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 	switch kv.Key {
 	case "Version":
-		version, err := strconv.ParseUint(kv.Value, 10, 32)
+		version, err := readRequiredLegacyConfigInt(kv)
 		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+			return err
 		}
 		*memmap.PtrUint32(0x587000, legacyConfigVersionOffset_59AD84) = uint32(version)
 	case "VideoMode":
-		resolutionFields := strings.SplitN(kv.Value, " ", 3)
-		if len(resolutionFields) < 2 {
+		// runArgs applies the gameplay resolution configured in opennox.yml.
+		if len(strings.Fields(kv.Value)) < 2 {
 			return fmt.Errorf("cannot parse %s: %q", kv.Key, kv.Value)
 		}
-		width, err := strconv.Atoi(resolutionFields[0])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s width: %w", kv.Key, err)
-		}
-		height, err := strconv.Atoi(resolutionFields[1])
-		if err != nil {
-			return fmt.Errorf("cannot parse %s height: %w", kv.Key, err)
-		}
-		// runArgs applies the gameplay resolution configured in opennox.yml.
-		_, _ = width, height
 	case "VideoSize":
-		viewSize, err := strconv.Atoi(kv.Value)
+		viewSize, err := readRequiredLegacyConfigInt(kv)
 		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+			return err
 		}
-		nox_video_setCutSize(viewSize)
+		nox_video_setCutSize(int(viewSize))
 	case "Gamma":
-		gammaSlider, err := strconv.Atoi(kv.Value)
+		level, err := readRequiredLegacyConfigInt(kv)
 		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+			return err
 		}
-		legacyGamma = gammaSlider
+		legacyGamma = int(level)
 	case "Gamma2":
 		gammaGain, err := strconv.ParseFloat(kv.Value, 64)
 		if err != nil {
@@ -164,105 +155,12 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 		return applyLegacyAudioVolume_432CB0(kv, VolumeDialog)
 	case "MusicVolume":
 		return applyLegacyAudioVolume_432CB0(kv, VolumeMusic)
-	case "UnlockSurface":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacyUnlockSurface = v != 0
-	case "SoftShadowEdge":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		if v != 0 {
-			noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
-		} else {
-			noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
-		}
-	case "DrawFrontWalls":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		drawFrontWalls_59ABAC = v != 0
-	case "TranslucentFrontWalls":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_client_translucentFrontWalls_805844(bool2int(v != 0))
-	case "HighResFrontWalls":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_client_highResFrontWalls_80820(bool2int(v != 0))
-	case "HighResFloors":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_client_highResFloors_154952(bool2int(v != 0))
-	case "LockHighResFloors":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		lockHighResFloors_6F7A54 = v != 0
-	case "TexturedFloors":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		texturedFloors_5ACD4C = v != 0
-		selectFloorDrawFunctions_481420()
-		if v != 0 {
-			legacy.SetFloorTexturesRequired_6F7A58(0)
-		}
-		texturedFloorPreference_5ACD50 = texturedFloors_5ACD4C
-	case "TranslucentConsole":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		guiCon.translucent = v != 0
-	case "RenderGlow":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		noxClient.r.Part.RenderGlow = v != 0
-	case "RenderGUI":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		renderGUIEnabled_59ABBC = v != 0
-	case "FadeObjects":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.SetFadeObjects_59ABC4(bool2int(v != 0))
 	case "TrackData":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
 		setCampaignProgressFlags_578DE0(byte(v))
-	case "RenderBubbles":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_client_renderBubbles_80844(bool2int(v != 0))
-	case "Profiled":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		videoHardwareProfiled_699174 = v
 	case "Fullscreen":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -287,9 +185,50 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 		}
 		noxClient.SetSensitivity(float32(v))
 	default:
+		if set := legacyRenderingSettingSetters[kv.Key]; set != nil {
+			if kv.Value != "" {
+				value, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+				set(value != 0)
+			}
+			return nil
+		}
 		return applyLegacyServerSetting_431890(kv)
 	}
 	return nil
+}
+
+// The stock Version, VideoSize and Gamma readers call PE32 atoi at 004023C2.
+func readRequiredLegacyConfigInt(kv cfg.KeyValue) (int32, error) {
+	if kv.Value == "" {
+		return 0, fmt.Errorf("cannot parse %s: missing value", kv.Key)
+	}
+	value, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
+	return value, nil
+}
+
+// The original rendering handlers normalize a present value to a boolean
+// and keep the existing option when the line has no value.
+var legacyRenderingSettingSetters = map[string]func(bool){
+	"UnlockSurface": func(enabled bool) { legacyUnlockSurface = enabled },
+	"SoftShadowEdge": func(enabled bool) {
+		if enabled {
+			noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
+		} else {
+			noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
+		}
+	},
+	"DrawFrontWalls":        func(enabled bool) { drawFrontWalls_59ABAC = enabled },
+	"TranslucentFrontWalls": func(enabled bool) { legacy.Set_nox_client_translucentFrontWalls_805844(bool2int(enabled)) },
+	"HighResFrontWalls":     func(enabled bool) { legacy.Set_nox_client_highResFrontWalls_80820(bool2int(enabled)) },
+	"HighResFloors":         func(enabled bool) { legacy.Set_nox_client_highResFloors_154952(bool2int(enabled)) },
+	"LockHighResFloors":     func(enabled bool) { lockHighResFloors_6F7A54 = enabled },
+	"TexturedFloors":        setFloorTexturePreference_4CB722,
+	"TranslucentConsole":    func(enabled bool) { guiCon.translucent = enabled },
+	"RenderGlow":            func(enabled bool) { noxClient.r.Part.RenderGlow = enabled },
+	"RenderGUI":             func(enabled bool) { renderGUIEnabled_59ABBC = enabled },
+	"FadeObjects":           func(enabled bool) { legacy.SetFadeObjects_59ABC4(bool2int(enabled)) },
+	"RenderBubbles":         func(enabled bool) { legacy.Set_nox_client_renderBubbles_80844(bool2int(enabled)) },
+	"Profiled":              func(enabled bool) { videoHardwareProfiled_699174 = enabled },
 }
 
 func parseLegacyConfigHotkeys_4331E0(sect cfg.Section) error {

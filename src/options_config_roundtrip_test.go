@@ -64,6 +64,10 @@ func TestOptionsConfigLegacyModeLimits(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-mode-limits", 0)
 }
 
+func TestOptionsConfigLegacyRendering(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-rendering", 0)
+}
+
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
 	if os.Getenv("NOX_TEST_OPTIONS_STOCK_DEFAULT") == "" {
 		t.Skip("opt-in read-only stock default.cfg; no original assets are bundled")
@@ -140,6 +144,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-mode-limits" {
 		testLegacyConfigModeLimits(t)
+		return
+	}
+	if phase == "legacy-rendering" {
+		testLegacyConfigRendering(t, c)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -222,6 +230,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			t.Fatalf("cannot parse the two stock default.cfg sections: %v", err)
 		}
 		write("default.cfg", string(data))
+		read("default.cfg", false)
 		if parseConfigHotkeyBinding("F9", "Jump") != 1 {
 			t.Fatal("cannot seed a pending binding")
 		}
@@ -278,7 +287,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			write("default.cfg", seed)
 		}
 		if phase == "malformed" {
-			write("nox.cfg", "Gamma = not-a-number\n---\nF9 = Jump\n")
+			write("nox.cfg", "Gamma =\n---\nF9 = Jump\n")
 		}
 		err := readLegacyConfig_4317B0("nox.cfg", false)
 		if phase == "fallback" {
@@ -301,7 +310,7 @@ func TestOptionsConfigChild(t *testing.T) {
 				t.Fatalf("malformed config did not fail: %v", err)
 			}
 			got, err := os.ReadFile("nox.cfg")
-			if err != nil || !strings.Contains(string(got), "not-a-number") {
+			if err != nil || string(got) != "Gamma =\n---\nF9 = Jump\n" {
 				t.Fatal("malformed existing config was overwritten by fallback")
 			}
 		}
@@ -630,6 +639,74 @@ TimeLimit = 17,257
 			t.Errorf("after %q: scores = %q, want %q", test.value, got, test.want)
 		}
 	}
+}
+
+func testLegacyConfigRendering(t *testing.T, c *Client) {
+	t.Helper()
+	read := func(settings string) {
+		t.Helper()
+		if err := parseLegacyConfig(strings.NewReader(settings), false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkSaved := func(key, want string) {
+		t.Helper()
+		var settings cfg.Section
+		writeConfigLegacyMain(&settings)
+		if got, ok := settings.Get(key); !ok || got != want {
+			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
+		}
+	}
+
+	// These settings go through GAME.EXE 00431890 and its PE32 atoi.
+	checkSaved("Gamma", "1")
+	read("Version = 4295032832suffix\nVideoMode = 640\t 480px 16\nVideoSize = 4294967366px\nGamma = +7step\n")
+	if got := memmap.Uint32(0x587000, legacyConfigVersionOffset_59AD84); got != 65536 {
+		t.Errorf("legacy Version = %d, want 65536", got)
+	}
+	if got := nox_video_getCutSize(); got != 70 {
+		t.Errorf("legacy VideoSize = %d, want 70", got)
+	}
+	checkSaved("Gamma", "7")
+	if got := c.configuredGameResolution(); got != image.Pt(640, 480) {
+		t.Errorf("active resolution = %v, want YAML resolution 640x480", got)
+	}
+	read("Gamma = off\nVideoSize = 92\n")
+	checkSaved("Gamma", "0")
+	if got := nox_video_getCutSize(); got != 92 {
+		t.Errorf("VideoSize after Gamma = off: got %d, want 92", got)
+	}
+
+	for _, key := range []string{
+		"UnlockSurface", "SoftShadowEdge", "DrawFrontWalls", "TranslucentFrontWalls",
+		"HighResFrontWalls", "HighResFloors", "LockHighResFloors", "TexturedFloors",
+		"TranslucentConsole", "RenderGlow", "RenderGUI", "FadeObjects", "RenderBubbles", "Profiled",
+	} {
+		read(key + " = 4294967297on\n" + key + " =\n")
+		checkSaved(key, "1")
+		read(key + " = 4294967296off\n")
+		checkSaved(key, "0")
+	}
+
+	for _, value := range []string{"0", "1"} {
+		legacy.SetFloorTexturesRequired_6F7A58(1)
+		read("TexturedFloors = " + value + "\n")
+		got := [2]bool{texturedFloors_5ACD4C, texturedFloorPreference_5ACD50}
+		want := [2]bool{value == "1", value == "1"}
+		if got != want || legacy.FloorTexturesRequired_6F7A58() != 0 {
+			t.Errorf("TexturedFloors = %s: renderer/preference = %v, required = %d",
+				value, got, legacy.FloorTexturesRequired_6F7A58())
+		}
+	}
+	legacy.SetFloorTexturesRequired_6F7A58(1)
+	read("TexturedFloors =\nFlatShadedFloors = 1\n")
+	checkSaved("TexturedFloors", "1")
+	if got := legacy.FloorTexturesRequired_6F7A58(); got != 1 {
+		t.Errorf("TexturedFloors with no value changed the map flag to %d", got)
+	}
+	// GAME.EXE 0043345F saves the active renderer during a map override.
+	texturedFloorPreference_5ACD50 = false
+	checkSaved("TexturedFloors", "1")
 }
 
 func mustOptionsWorkdir(t *testing.T) string {

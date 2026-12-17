@@ -357,7 +357,7 @@ func parseLegacyConfigServerFilter_432E50(value string, filterSetIndex int) erro
 func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("SysopPassword", legacy.SysopPassword_40A630())
 	sect.Set("ServerPassword", alloc.GoString16S(settings.JoinPassword[:]))
-	sect.Set("Profiled", strconv.Itoa(bool2int(videoHardwareProfiled_699174 != 0)))
+	sect.Set("Profiled", strconv.Itoa(bool2int(videoHardwareProfiled_699174)))
 	sect.Set("SanctuaryHelp", strconv.Itoa(int(legacy.Get_nox_server_sanctuaryHelp_54276())))
 	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))

@@ -119,11 +119,7 @@ func (c *guiAdvOptions) handleAdvancedVideoOptions_4CB5D0(win *gui.Window, ev gu
 		id := ev.Control.ID()
 		switch id {
 		case texturedFloorsCheckboxID:
-			enableTextures := !texturedFloorPreference_5ACD50
-			texturedFloorPreference_5ACD50 = enableTextures
-			texturedFloors_5ACD4C = enableTextures
-			selectFloorDrawFunctions_481420()
-			legacy.SetFloorTexturesRequired_6F7A58(0)
+			setFloorTexturePreference_4CB722(!texturedFloorPreference_5ACD50)
 			return nil
 		case legacy.OptionsAutoConfigID:
 			applyBestVideoSettings_4445C0()

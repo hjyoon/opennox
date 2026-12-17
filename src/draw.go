@@ -223,7 +223,7 @@ func applyBestVideoSettings_4445C0() {
 	if noxflags.HasGame(noxflags.GameSessionLoopActive) {
 		noxClient.nox_draw_setCutSize(viewportSizePercent, 0)
 	}
-	videoHardwareProfiled_699174 = 1
+	videoHardwareProfiled_699174 = true
 }
 
 const (
@@ -494,6 +494,16 @@ func (c *Client) releaseFloorBuffer_430EC0() {
 		c.tiles.freeFloorPixels = nil
 	}
 	c.freeClientRenderResources_444C50()
+}
+
+// setFloorTexturePreference_4CB722 selects the preferred renderer and clears
+// the map's temporary texture requirement. GAME.EXE 00432308 applies the
+// same settings when reading nox.cfg.
+func setFloorTexturePreference_4CB722(enabled bool) {
+	texturedFloorPreference_5ACD50 = enabled
+	texturedFloors_5ACD4C = enabled
+	selectFloorDrawFunctions_481420()
+	legacy.SetFloorTexturesRequired_6F7A58(0)
 }
 
 // selectFloorDrawFunctions_481420 selects the tile and edge callbacks and

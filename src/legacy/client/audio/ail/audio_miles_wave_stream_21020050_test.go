@@ -92,3 +92,41 @@ func TestMilesMP3StopsOnTheFragmentAfterTheEncodedEnd(t *testing.T) {
 		t.Fatalf("encoded end mixed %d additional frames, done=%t", n, done)
 	}
 }
+
+func TestMilesMP3InitialInputPosition_21020BE0(t *testing.T) {
+	const payloadStart = 58
+	asset := mp3FrameWAV(t, 0)
+	payload := asset[payloadStart : payloadStart+int(binary.LittleEndian.Uint32(asset[payloadStart-4:]))]
+	for _, tc := range []struct {
+		name     string
+		length   int
+		position int
+	}{
+		{"in-memory", 73726, 13},
+		{"first buffered length", 73728, 27776},
+		{"buffered", 81920, 9025},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repeated := bytes.Repeat(payload, (tc.length+len(payload)-1)/len(payload))
+			data := slices.Concat(asset[:payloadStart], repeated[:tc.length])
+			binary.LittleEndian.PutUint32(data[4:], uint32(len(data)-8))
+			binary.LittleEndian.PutUint32(data[payloadStart-4:], uint32(tc.length))
+			wav := openMP3FrameFixture(t, data)
+			stream, err := newMilesMP3WaveStream(&audioDriver{}, wav)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := stream.position_21020BE0(); got != tc.position {
+				t.Fatalf("initial position %d, want %d", got, tc.position)
+			}
+			var build [2 * milesMixFrames_2100E145]int32
+			var scratch [len(build)]int16
+			stream.mixFragment(build[:], scratch[:])
+			header := mp3FrameHeader(payload)
+			want := header.frameBytes(0) + header.padding()
+			if got := stream.position_21020BE0(); got != want {
+				t.Fatalf("position after first mixer fragment %d, want %d", got, want)
+			}
+		})
+	}
+}

@@ -246,7 +246,7 @@ type audioStream struct {
 	dialog bool
 
 	dec   audioDecoder
-	music *milesMusicStream
+	mixed *milesWaveStream
 }
 
 type audioTimer struct {
@@ -443,7 +443,7 @@ func (s Sample) Release() {
 	v.endInput_210105E0()
 }
 
-func openAudio(path string) (audioDecoder, error) {
+func openAudio(path string) (*wavReader, error) {
 	switch strings.ToLower(filepath.Ext(path)) {
 	default:
 		return nil, fmt.Errorf("unsupported audio file format: %s", path)
@@ -457,15 +457,28 @@ func openAudio(path string) (audioDecoder, error) {
 }
 
 func (dig Driver) OpenStream(name string) Stream {
-	return dig.openStream(name, false)
+	return dig.openStream(name, streamGeneric)
 }
 
 // OpenMusicStream uses the original Miles byte cursor for PCM and IMA WAV.
 func (dig Driver) OpenMusicStream(name string) Stream {
-	return dig.openStream(name, true)
+	return dig.openStream(name, streamMusic)
 }
 
-func (dig Driver) openStream(name string, music bool) Stream {
+// OpenDialogStream mixes dialogue with the other voices at the device rate.
+func (dig Driver) OpenDialogStream(name string) Stream {
+	return dig.openStream(name, streamDialog)
+}
+
+type streamPurpose uint8
+
+const (
+	streamGeneric streamPurpose = iota
+	streamMusic
+	streamDialog
+)
+
+func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 	if audioDebug {
 		audioLog.Println("AIL_open_stream")
 	}
@@ -486,17 +499,35 @@ func (dig Driver) openStream(name string, music bool) Stream {
 
 	s := &audioStream{d: d, h: Stream(handles.New()), status: SampleStatusDone}
 	var err error
-	if music && strings.EqualFold(filepath.Ext(name), ".wav") {
-		s.music, err = openMilesMusicStream_2101FD40(d, name)
+	var requested int
+	switch purpose {
+	case streamMusic:
+		requested = milesMusicMemory_43D779
+	case streamDialog:
+		requested = milesDialogMemory_44D6F9
 	}
-	if err == nil && s.music == nil {
-		s.dec, err = openAudio(name)
+	if requested != 0 && strings.EqualFold(filepath.Ext(name), ".wav") {
+		s.mixed, err = openMilesWaveStream_2101FD40(d, name, requested)
+	}
+	if err == nil && s.mixed == nil {
+		var wav *wavReader
+		wav, err = openAudio(name)
+		if err == nil {
+			if purpose == streamDialog {
+				s.mixed, err = newMilesMP3WaveStream(d, wav)
+				if err != nil {
+					wav.Close()
+				}
+			} else {
+				s.dec = wav
+			}
+		}
 	}
 	if err != nil {
 		audioLog.Printf("open stream %q: %v", name, err)
 		return 0
 	}
-	if s.music == nil {
+	if s.mixed == nil {
 		s.audioSampleOutput = newAudioSampleOutput(2)
 		if s.source == 0 {
 			s.closeInput()
@@ -506,7 +537,7 @@ func (dig Driver) openStream(name string, music bool) Stream {
 	}
 
 	d.mu.Lock()
-	if s.music != nil && !d.openMixedOutput() {
+	if s.mixed != nil && !d.openMixedOutput() {
 		d.mu.Unlock()
 		s.closeInput()
 		return 0
@@ -515,9 +546,9 @@ func (dig Driver) openStream(name string, music bool) Stream {
 	d.streamHead = s
 	d.stats.StreamsOpened++
 	lowerName := strings.ToLower(filepath.ToSlash(name))
-	if music || strings.HasPrefix(lowerName, "music/") {
+	if purpose == streamMusic || strings.HasPrefix(lowerName, "music/") {
 		d.stats.MusicStreamsOpened++
-	} else if strings.HasPrefix(lowerName, "dialog/") && filepath.Base(lowerName) != "empty.wav" {
+	} else if (purpose == streamDialog || strings.HasPrefix(lowerName, "dialog/")) && filepath.Base(lowerName) != "empty.wav" {
 		s.dialog = true
 		d.stats.DialogStreamsOpened++
 	}
@@ -530,8 +561,8 @@ func (dig Driver) openStream(name string, music bool) Stream {
 }
 
 func (s *audioStream) closeInput() {
-	if s.music != nil {
-		_ = s.music.file.Close()
+	if s.mixed != nil {
+		s.mixed.close()
 	} else {
 		s.dec.Close()
 	}
@@ -561,7 +592,7 @@ func (h Stream) Close() error {
 		}
 	}
 	s.status = SampleStatusDone
-	if s.music == nil {
+	if s.mixed == nil {
 		processed := uint64(s.source.BuffersProcessed())
 		s.d.stats.StreamBuffersProcessed += processed
 		if s.dialog {
@@ -713,14 +744,14 @@ func (h Stream) Pause(pause bool) {
 			s.status = SampleStatusPaused
 			// Miles 21020D00 stops filling this sample into the mix.
 			// The fragments already submitted to the device still play.
-			if s.music == nil {
+			if s.mixed == nil {
 				s.source.Pause()
 			}
 		}
 		return
 	}
 	s.status = SampleStatusPlaying
-	if s.music == nil && s.source.State() == openal.Paused {
+	if s.mixed == nil && s.source.State() == openal.Paused {
 		s.source.Play()
 	}
 }
@@ -992,8 +1023,8 @@ func (h Stream) SetPosition(offset int) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.music != nil {
-		s.music.setPosition_21020A10(offset)
+	if s.mixed != nil {
+		s.mixed.setPosition_21020A10(offset)
 		return
 	}
 	s.unqueueBuffers(true)
@@ -1016,8 +1047,8 @@ func (h Stream) SetVolume(volume int) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.music != nil {
-		s.music.voice.volume = min(127, max(0, volume))
+	if s.mixed != nil {
+		s.mixed.voice.volume = min(127, max(0, volume))
 	} else {
 		s.source.Setf(openal.AlGain, float32(volume)/127.0)
 	}
@@ -1179,8 +1210,8 @@ func (h Timer) Stop() {
 	}
 }
 
-// Position returns the Miles byte cursor for PCM and IMA WAV music. Other
-// streams retain the decoded frame cursor used by their existing callers.
+// Position returns the Miles byte cursor for input on the shared mixer.
+// Streams with separate OpenAL sources report a decoded PCM frame position.
 func (h Stream) Position() int {
 	if audioDebug {
 		audioLog.Println("AIL_stream_position")
@@ -1194,8 +1225,8 @@ func (h Stream) Position() int {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	if s.music != nil {
-		return s.music.position_21020BE0()
+	if s.mixed != nil {
+		return s.mixed.position_21020BE0()
 	}
 	return s.dec.Position()
 }
@@ -1587,7 +1618,7 @@ func (d *audioDriver) doWork() {
 		}
 	}
 	for s := d.streamHead; s != nil; s = s.next {
-		if s.music == nil {
+		if s.mixed == nil {
 			s.work()
 		}
 	}

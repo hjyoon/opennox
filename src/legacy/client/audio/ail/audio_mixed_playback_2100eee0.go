@@ -47,23 +47,24 @@ type mixedVoiceFrames struct {
 	count    uint64
 }
 
-type mixedMusicFrames struct {
+type mixedStreamFrames struct {
 	pcm     [2 * milesMixFrames_2100E145]int16
 	used    bool
+	dialog  bool
 	skipped int // Interleaved samples removed when dropping effects mid-fragment.
 }
 
 type waveOutMixer struct {
-	output     audioSampleOutput
-	head, used int
-	servicing  bool
-	generation uint64
-	frames     [milesMixQueueLength][]mixedVoiceFrames
-	music      [milesMixQueueLength]mixedMusicFrames
-	build      [2 * milesMixFrames_2100E145]int32
-	musicBuild [2 * milesMixFrames_2100E145]int32
-	pcm        [2 * milesMixFrames_2100E145]int16
-	scratch    [2 * milesMixFrames_2100E145]int16
+	output      audioSampleOutput
+	head, used  int
+	servicing   bool
+	generation  uint64
+	frames      [milesMixQueueLength][]mixedVoiceFrames
+	streams     [milesMixQueueLength]mixedStreamFrames
+	build       [2 * milesMixFrames_2100E145]int32
+	streamBuild [2 * milesMixFrames_2100E145]int32
+	pcm         [2 * milesMixFrames_2100E145]int16
+	scratch     [2 * milesMixFrames_2100E145]int16
 }
 
 func (d *audioDriver) openMixedOutput() bool {
@@ -102,12 +103,15 @@ func (m *waveOutMixer) advancePlayedFragment(d *audioDriver) {
 	if len(frames) != 0 {
 		d.stats.SampleBuffersProcessed++
 	}
-	if m.music[m.head].used {
+	if m.streams[m.head].used {
 		d.stats.StreamBuffersProcessed++
+	}
+	if m.streams[m.head].dialog {
+		d.stats.DialogBuffersProcessed++
 	}
 	clear(frames)
 	m.frames[m.head] = frames[:0]
-	m.music[m.head].used = false
+	m.streams[m.head].used, m.streams[m.head].dialog = false, false
 	m.head = (m.head + 1) % len(m.output.hwbuf)
 	m.used--
 }
@@ -122,7 +126,7 @@ func (m *waveOutMixer) flush() {
 		clear(f)
 		m.frames[i] = f[:0]
 	}
-	clear(m.music[:])
+	clear(m.streams[:])
 	m.head, m.used = 0, 0
 	m.generation++
 }
@@ -141,13 +145,13 @@ func (h Driver) FlushMixedOutput() {
 		return
 	}
 	m.reap(d)
-	var effects, music bool
+	var effects, streams bool
 	for i := range m.used {
 		slot := (m.head + i) % len(m.output.hwbuf)
 		effects = effects || len(m.frames[slot]) != 0
-		music = music || m.music[slot].used
+		streams = streams || m.streams[slot].used
 	}
-	if !music {
+	if !streams {
 		if m.used != 0 || m.servicing {
 			m.flush()
 		}
@@ -159,7 +163,7 @@ func (h Driver) FlushMixedOutput() {
 }
 
 // The game also stops the effects context separately at briefing entry and
-// when disabling effects. Keep the remaining music at its device play cursor.
+// when disabling effects. Keep the remaining streams at the device play cursor.
 func (m *waveOutMixer) replaceEffectsWithSilence(d *audioDriver) {
 	m.output.source.Pause()
 	m.reap(d)
@@ -167,7 +171,7 @@ func (m *waveOutMixer) replaceEffectsWithSilence(d *audioDriver) {
 		m.flush()
 		return
 	}
-	head := &m.music[m.head]
+	head := &m.streams[m.head]
 	head.skipped += 2 * max(0, int(m.output.source.GetOffsetSamples()))
 	m.output.source.Stop()
 	m.output.clearQueue()
@@ -184,12 +188,12 @@ func (m *waveOutMixer) replaceEffectsWithSilence(d *audioDriver) {
 		}
 		clear(voices)
 		m.frames[slot] = voices[:0]
-		music := &m.music[slot]
+		streams := &m.streams[slot]
 		pcm := silence[:]
-		if music.used {
-			pcm = music.pcm[:]
+		if streams.used {
+			pcm = streams.pcm[:]
 		}
-		if !m.queuePCM(slot, pcm[music.skipped:]) {
+		if !m.queuePCM(slot, pcm[streams.skipped:]) {
 			m.flush()
 			return
 		}
@@ -227,7 +231,7 @@ func (d *audioDriver) serviceMixedSamples() {
 		if d.mixer != m || m.generation != generation {
 			return
 		}
-		m.addMusic(d, slot)
+		m.addStreams(d, slot)
 		copyMilesMix16_2101D7EC(m.pcm[:], m.build[:])
 		if !m.queuePCM(slot, m.pcm[:]) {
 			m.flush()
@@ -240,8 +244,11 @@ func (d *audioDriver) serviceMixedSamples() {
 		if len(frames) != 0 {
 			d.stats.SampleBuffersQueued++
 		}
-		if m.music[slot].used {
+		if m.streams[slot].used {
 			d.stats.StreamBuffersQueued++
+		}
+		if m.streams[slot].dialog {
+			d.stats.DialogBuffersQueued++
 		}
 		m.used++
 	}
@@ -260,23 +267,26 @@ func (m *waveOutMixer) queuePCM(slot int, pcm []int16) bool {
 	return audioCheckError()
 }
 
-func (m *waveOutMixer) addMusic(d *audioDriver, slot int) {
-	music := &m.music[slot]
-	music.used, music.skipped = false, 0
-	clear(m.musicBuild[:])
+func (m *waveOutMixer) addStreams(d *audioDriver, slot int) {
+	streams := &m.streams[slot]
+	streams.used, streams.dialog, streams.skipped = false, false, 0
+	clear(m.streamBuild[:])
 	for s := d.streamHead; s != nil; s = s.next {
-		if s.music == nil || s.status != SampleStatusPlaying {
+		if s.mixed == nil || s.status != SampleStatusPlaying {
 			continue
 		}
-		count, done := s.music.mixFragment(m.musicBuild[:], m.scratch[:])
-		music.used = music.used || count != 0
+		count, done := s.mixed.mixFragment(m.streamBuild[:], m.scratch[:])
+		if count != 0 {
+			streams.used = true
+			streams.dialog = streams.dialog || s.dialog
+		}
 		if done {
 			s.status = SampleStatusDone
 		}
 	}
-	if music.used {
-		copyMilesMix16_2101D7EC(music.pcm[:], m.musicBuild[:])
-		for i, value := range m.musicBuild {
+	if streams.used {
+		copyMilesMix16_2101D7EC(streams.pcm[:], m.streamBuild[:])
+		for i, value := range m.streamBuild {
 			m.build[i] += value
 		}
 	}

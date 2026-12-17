@@ -209,14 +209,45 @@ func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
 	effect.Init()
 	h.FlushMixedOutput()
 
-	if got := music.Position(); got != pos || m.used != milesMixQueueLength || !m.music[m.head].used {
+	if got := music.Position(); got != pos || m.used != milesMixQueueLength || !m.streams[m.head].used {
 		t.Fatalf("flush did not keep queued music: position=%d want=%d, queued=%d", got, pos, m.used)
 	}
-	if got := m.music[m.head].skipped; got != 2*heardFrames {
+	if got := m.streams[m.head].skipped; got != 2*heardFrames {
 		t.Fatalf("flush skipped %d interleaved samples, want %d", got, 2*heardFrames)
 	}
 	if got := played.discarded; got != milesMixQueueLength*milesMixFrames_2100E145 {
 		t.Fatalf("flushed effect frames = %d", got)
+	}
+}
+
+func TestOpenALDialogMixesWithMusic(t *testing.T) {
+	h := openPlaybackTestDriver(t)
+	h.get().t.Stop()
+	music := h.OpenMusicStream(silentPlaybackWAV(t, time.Second))
+	if music == 0 {
+		t.Fatal("cannot open music fixture")
+	}
+	t.Cleanup(func() { _ = music.Close() })
+	path := filepath.Join(t.TempDir(), "line.wav")
+	if err := os.WriteFile(path, mp3FrameWAV(t, 0), 0600); err != nil {
+		t.Fatal(err)
+	}
+	dialog := h.OpenDialogStream(path)
+	if dialog == 0 {
+		t.Fatal("cannot open MP3 dialog fixture")
+	}
+	t.Cleanup(func() { _ = dialog.Close() })
+	dialog.SetVolume(0)
+	dialog.Start()
+	music.Start()
+	Serve()
+
+	if dialog.get().source != 0 || dialog.Position() == 0 {
+		t.Fatal("dialog must use the shared mixer and advance its encoded cursor")
+	}
+	stats := h.PlaybackStats()
+	if stats.DialogStreamsOpened != 1 || stats.DialogBuffersQueued == 0 || stats.StreamBuffersQueued != milesMixQueueLength {
+		t.Fatalf("shared music and dialog output counters = %+v", stats)
 	}
 }
 

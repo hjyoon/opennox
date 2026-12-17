@@ -36,8 +36,12 @@ func (h Driver) PlaybackStats() PlaybackStats {
 	if m := d.mixer; m != nil {
 		processed := min(int(m.output.source.BuffersProcessed()), m.used)
 		for i := range processed {
-			if m.music[(m.head+i)%len(m.output.hwbuf)].used {
+			streams := &m.streams[(m.head+i)%len(m.output.hwbuf)]
+			if streams.used {
 				stats.StreamBuffersProcessed++
+			}
+			if streams.dialog {
+				stats.DialogBuffersProcessed++
 			}
 		}
 	}
@@ -59,7 +63,7 @@ func (h Driver) PlaybackStats() PlaybackStats {
 	}
 	for s := d.streamHead; s != nil; s = s.next {
 		stats.StreamSources++
-		if s.music != nil {
+		if s.mixed != nil {
 			if s.status == SampleStatusPlaying && !d.outputPaused {
 				stats.PlayingSources++
 			}

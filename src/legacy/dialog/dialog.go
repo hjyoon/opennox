@@ -288,7 +288,7 @@ func (d *Dialog) openDialogStream_44D660(file string) bool {
 		file += ".wav"
 	}
 	path := filepath.Join(d.dir, file)
-	stream := d.getDriver().OpenStream(path)
+	stream := d.getDriver().OpenDialogStream(path)
 	d.SetStream(stream)
 	if stream != 0 {
 		return true
@@ -302,7 +302,7 @@ func (d *Dialog) openDialogStream_44D660(file string) bool {
 	}
 	*d.usingCDInstallPath_5A4FE8 = 1
 	cdPath := filepath.Join(cdInstallPath, path)
-	stream = d.getDriver().OpenStream(cdPath)
+	stream = d.getDriver().OpenDialogStream(cdPath)
 	d.SetStream(stream)
 	return stream != 0
 }

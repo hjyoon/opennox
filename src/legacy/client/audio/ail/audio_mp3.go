@@ -21,7 +21,7 @@ func newMP3Decoder(r *wavReader, hr io.Reader, wf waveFormat, hdr []byte) (*mp3D
 	wf3.framesPerBlock = binary.LittleEndian.Uint16(hdr[26:28])
 	wf3.codecDelay = binary.LittleEndian.Uint16(hdr[28:30])
 	d := &mp3Decoder{
-		r:          r,
+		input:      r,
 		sampleRate: int(wf.samplesPerSec),
 		channel:    int(wf.channels),
 	}
@@ -41,7 +41,7 @@ type waveFormatMP3 struct {
 }
 
 type mp3Decoder struct {
-	r          *wavReader
+	input      io.Reader
 	synthesis  mp3SynthesisState
 	overlap    [2][mp3OverlapSamples]float32
 	sync       mp3FrameSync
@@ -52,6 +52,9 @@ type mp3Decoder struct {
 	bufSz  int
 	bufOff int
 	buf    [16 * 1024 * 3]byte
+
+	// Bytes consumed by the frame decoder, excluding buffered WAV read-ahead.
+	encodedPosition int64
 }
 
 func (*mp3Decoder) Format() string {
@@ -75,7 +78,7 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 	}
 	// Synchronization needs enough data to look ahead to the next frame.
 	if d.bufSz < len(d.buf) {
-		n, err := d.r.Read(d.buf[d.bufOff+d.bufSz:])
+		n, err := d.input.Read(d.buf[d.bufOff+d.bufSz:])
 		d.bufSz += n
 		if err != nil && d.bufSz == 0 {
 			return 0, false
@@ -94,6 +97,7 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 		}
 		d.bufOff += skip + size
 		d.bufSz -= skip + size
+		d.encodedPosition += int64(skip + size)
 		header := d.sync.header
 		if size == 0 || header.layer() != 3 {
 			continue
@@ -137,6 +141,7 @@ func (d *mp3Decoder) decodeLayer3(frame []byte, header mp3FrameHeader, info *mp3
 func (d *mp3Decoder) Seek(position int) {
 	d.bufOff = 0
 	d.bufSz = 0
+	d.encodedPosition = 0
 	d.sync = mp3FrameSync{}
 }
 

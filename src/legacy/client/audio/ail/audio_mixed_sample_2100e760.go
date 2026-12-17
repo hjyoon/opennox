@@ -61,11 +61,7 @@ func (s *audioSample) mixSample_2100E760(dst []int32, scratch []int16) int {
 			}
 			buf.pos += consumed / channels * bytesPerFrame
 		}
-		for i := 0; i < converted; i += channels {
-			dst[2*written] += int32(scratch[i]) * left
-			dst[2*written+1] += int32(scratch[i+channels-1]) * right
-			written++
-		}
+		written += addMilesPCM_2101D651(dst[2*written:], scratch[:converted], channels, left, right)
 	}
 	if ended {
 		s.status.Store(SampleStatusDone)
@@ -76,6 +72,15 @@ func (s *audioSample) mixSample_2100E760(dst []int32, scratch []int16) int {
 	s.bmu.Unlock()
 	s.notifyEndCallbacks(completed, ended)
 	return written
+}
+
+func addMilesPCM_2101D651(dst []int32, pcm []int16, channels int, left, right int32) int {
+	frames := len(pcm) / channels
+	for i := range frames {
+		dst[2*i] += int32(pcm[i*channels]) * left
+		dst[2*i+1] += int32(pcm[i*channels+channels-1]) * right
+	}
+	return frames
 }
 
 func (s *audioSample) stageADPCM_2100EA05(buf *audioSampleBuf, outputFrames, channels int) []int16 {

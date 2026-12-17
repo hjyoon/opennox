@@ -32,7 +32,7 @@ func TestMilesMusicInputPosition_21020BE0(t *testing.T) {
 			if err := os.WriteFile(path, data, 0600); err != nil {
 				t.Fatal(err)
 			}
-			stream, err := openMilesMusicStream_2101FD40(&audioDriver{}, path)
+			stream, err := openMilesWaveStream_2101FD40(&audioDriver{}, path, milesMusicMemory_43D779)
 			if err != nil || stream == nil {
 				t.Fatalf("open Miles WAV: %v", err)
 			}
@@ -52,9 +52,43 @@ func TestMilesMusicInputPosition_21020BE0(t *testing.T) {
 			if done || frames != milesMixFrames_2100E145 || !slices.Equal(pcm[:2], tc.predictors) {
 				t.Fatalf("first fragment = %v (%d frames), done=%v", pcm[:2], frames, done)
 			}
-			if pos := stream.position_21020BE0(); pos != tc.firstBytes || stream.nextByte <= pos {
+			if pos := stream.position_21020BE0(); pos != tc.firstBytes || stream.nextByte <= int64(pos) {
 				t.Fatalf("after first fragment = %d, want %d with input staged through %d", pos, tc.firstBytes, stream.nextByte)
 			}
 		})
+	}
+}
+
+func TestMilesMP3StopsOnTheFragmentAfterTheEncodedEnd(t *testing.T) {
+	data := mp3FrameWAV(t, 0)
+	wav := openMP3FrameFixture(t, data)
+	stream, err := newMilesMP3WaveStream(&audioDriver{}, wav)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := referenceMP3FramePCM(t, data)
+	const mp3FrameSamples = 576 // The fixture is MPEG-2 Layer III, mono, 22,050 Hz.
+	playedFrames := ((len(want)-mp3FrameSamples)/milesMixFrames_2100E145 + 1) * milesMixFrames_2100E145
+	for offset := 0; offset < playedFrames; offset += milesMixFrames_2100E145 {
+		var build [2 * milesMixFrames_2100E145]int32
+		var scratch, pcm [len(build)]int16
+		n, done := stream.mixFragment(build[:], scratch[:])
+		if n != milesMixFrames_2100E145 || done {
+			t.Fatalf("premature end at frame %d, mixed %d frames", offset, n)
+		}
+		copyMilesMix16_2101D7EC(pcm[:], build[:])
+		for i, expected := range want[offset : offset+n] {
+			if pcm[2*i] != expected || pcm[2*i+1] != expected {
+				t.Fatalf("fragment at %d did not deliver decoded PCM in order", offset)
+			}
+		}
+	}
+	if pos := stream.position_21020BE0(); pos != stream.wave.length || len(stream.mp3.pending) == 0 {
+		t.Fatalf("encoded position=%d of %d, pending PCM=%d", pos, stream.wave.length, len(stream.mp3.pending))
+	}
+	var build [2 * milesMixFrames_2100E145]int32
+	var scratch [len(build)]int16
+	if n, done := stream.mixFragment(build[:], scratch[:]); n != 0 || !done {
+		t.Fatalf("encoded end mixed %d additional frames, done=%t", n, done)
 	}
 }

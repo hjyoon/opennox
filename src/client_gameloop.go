@@ -4,18 +4,14 @@ package opennox
 
 import (
 	"image"
-	"math"
 	"time"
 
-	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/platform"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -218,66 +214,5 @@ func (c *Client) DrawSparks() {
 	} else {
 		vp := c.Viewport()
 		legacy.DrawScreenParticles_431720(vp)
-	}
-}
-
-// The menu spark state lives in the original 0x5D4594 region.
-const (
-	mouseSparkClickLatchOffset_69BAB4  = 816416
-	mouseSparkOriginXOffset_69BAB8     = 816420
-	mouseSparkOriginYOffset_69BABC     = 816424
-	mouseSparkTrailActiveOffset_69BAC0 = 816428
-)
-
-// The original main loop emits menu sparks at 0043E464.
-func (c *Client) emitMenuMouseSparks_43E464() {
-	if memmap.Uint32(0x5D4594, legacy.MouseSparksDisabledOffset_69BAAC) != 0 {
-		return
-	}
-
-	cursorPosition := c.Inp.GetMousePos()
-	// emit sparks when passing a certain distance
-	const sparksPerPixel = 0.25
-	dx := cursorPosition.X - int(memmap.Uint32(0x5D4594, mouseSparkOriginXOffset_69BAB8))
-	dy := cursorPosition.Y - int(memmap.Uint32(0x5D4594, mouseSparkOriginYOffset_69BABC))
-	distanceSquared := dx*dx + dy*dy
-	if memmap.Uint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) != 0 {
-		sparkCount := int(math.Sqrt(float64(distanceSquared)) * sparksPerPixel)
-		for i := sparkCount; i > 0; i-- {
-			segmentPercent := c.srv.Rand.Other.Int(0, 100)
-			sparkX := int(memmap.Uint32(0x5D4594, mouseSparkOriginXOffset_69BAB8)) + dx*segmentPercent/100
-			sparkY := int(memmap.Uint32(0x5D4594, mouseSparkOriginYOffset_69BABC)) + dy*segmentPercent/100
-			resizeInterval := c.srv.Rand.Other.Int(2, 5)
-			radius := c.srv.Rand.Other.Int(2, 5)
-			velocityY := c.srv.Rand.Other.Int(-7, 2)
-			velocityX := c.srv.Rand.Other.Int(-5, 5)
-			legacy.SpawnScreenParticle_431540(4, sparkX, sparkY, velocityX, velocityY, 1, radius, resizeInterval, 2, 1)
-		}
-		if distanceSquared < 10 {
-			*memmap.PtrUint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) = 0
-		}
-		*memmap.PtrUint32(0x5D4594, mouseSparkOriginXOffset_69BAB8) = uint32(cursorPosition.X)
-		*memmap.PtrUint32(0x5D4594, mouseSparkOriginYOffset_69BABC) = uint32(cursorPosition.Y)
-	} else if distanceSquared > 64 {
-		*memmap.PtrUint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) = 1
-	}
-	// explode with sparks when clicking
-	const clickSparkCount = 75
-	if c.Inp.IsMousePressed(seat.MouseButtonLeft) {
-		c.srv.Rand.Other.Int(0, 2)
-		if memmap.Uint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) == 0 {
-			*memmap.PtrUint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) = 1
-			clientPlaySoundSpecial(sound.SoundShellMouseBoom, 100)
-			for i := clickSparkCount; i > 0; i-- {
-				directionIndex := c.srv.Rand.Other.Int(0, 255)
-				speed := c.srv.Rand.Other.Int(6, 12)
-				burstVelocity := sincosTable16[directionIndex].Mul(speed).Div(16).Add(image.Point{Y: -6})
-				resizeInterval := c.srv.Rand.Other.Int(2, 5)
-				radius := c.srv.Rand.Other.Int(2, 5)
-				legacy.SpawnScreenParticle_431540(4, burstVelocity.X+cursorPosition.X, burstVelocity.Y+cursorPosition.Y, burstVelocity.X, burstVelocity.Y, 1, radius, resizeInterval, 2, 1)
-			}
-		}
-	} else {
-		*memmap.PtrUint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) = 0
 	}
 }

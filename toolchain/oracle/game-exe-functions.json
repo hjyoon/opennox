@@ -2492,6 +2492,13 @@
       "purpose": "the main-loop prefix setting the x87 rounding-control mask to round toward zero before simulation"
     },
     {
+      "name": "emitMenuMouseSparks_43E464",
+      "address": "0x0043E464",
+      "size": 660,
+      "sha256": "7e0b2909fdc905854d85cd4960ec6a544355d2f262c1f78729b8dc1f8af4d03a",
+      "purpose": "Emits the shell cursor trail and left-press burst with signed DWORD geometry and ordered cosmetic RNG draws. PE32 file offset 0x03E464."
+    },
+    {
       "name": "loadFontCatalog_43F1C0",
       "address": "0x0043F1C0",
       "size": 274,

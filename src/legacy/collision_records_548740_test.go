@@ -9,26 +9,58 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
 
+func initCollisionRecordsFixture(t *testing.T) {
+	t.Helper()
+	previous := game5Collisions
+	buckets := memmap.PtrT[[256]uint32](0x5D4594, collisionBucketsOffset_83462C)
+	previousBuckets, previousHead := *buckets, legacyWords.collisionRecordHeadPE32_834A2C
+	game5Collisions = collisionRecordPool{}
+	Nox_xxx_allocHitArray_5486D0()
+	t.Cleanup(func() {
+		game5Collisions = previous
+		*buckets, legacyWords.collisionRecordHeadPE32_834A2C = previousBuckets, previousHead
+	})
+}
+
+func TestCollisionRecordsReuseOriginalCapacity_5486D0(t *testing.T) {
+	initCollisionRecordsFixture(t)
+	const capacity = 1024
+	objects := make([]server.Object, capacity+1)
+	for i := range objects {
+		objects[i].NetCode = uint32(i + 1)
+		addWallCollision(&objects[i], types.Ptf(1, -1))
+	}
+	record := game5Collisions.head
+	for i := capacity - 1; i >= 0; i-- {
+		if record == nil || record.first != &objects[i] {
+			t.Fatalf("collision record after filling pool has wrong object at index %d", i)
+		}
+		record = record.allNext
+	}
+	if record != nil {
+		t.Fatal("collision pool allowed more than 1024 records")
+	}
+
+	Nox_xxx_allocHitArray_5486D0()
+	addWallCollision(&objects[capacity], types.Pointf{})
+	addWallCollision(&objects[0], types.Pointf{})
+	record = game5Collisions.head
+	if record == nil || record.first != &objects[0] || record.allNext == nil ||
+		record.allNext.first != &objects[capacity] || record.allNext.allNext != nil {
+		t.Fatal("reset collision pool did not accept both new records")
+	}
+}
+
 func TestCollisionRecordsReloadPairAndNormal_548740(t *testing.T) {
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
-	previous := game5Collisions
+	initCollisionRecordsFixture(t)
 	previousEnchant := Nox_xxx_collide_4FDF90
-	buckets := memmap.PtrT[[256]uint32](0x5D4594, collisionBucketsOffset_83462C)
-	previousBuckets, previousHead := *buckets, legacyWords.collisionRecordHeadPE32_834A2C
-	game5Collisions.allocator, game5Collisions.owners = nil, nil
-	Nox_xxx_allocHitArray_5486D0()
-	t.Cleanup(func() {
-		alloc.AsClass(game5Collisions.allocator).Free()
-		game5Collisions, Nox_xxx_collide_4FDF90 = previous, previousEnchant
-		*buckets, legacyWords.collisionRecordHeadPE32_834A2C = previousBuckets, previousHead
-	})
-
+	t.Cleanup(func() { Nox_xxx_collide_4FDF90 = previousEnchant })
 	first, second := &server.Object{NetCode: 255}, &server.Object{NetCode: 2}
 	replacement, newFirst := &server.Object{NetCode: 10}, &server.Object{NetCode: 11}
 	type dispatch struct {

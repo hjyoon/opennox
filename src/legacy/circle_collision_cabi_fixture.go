@@ -2,7 +2,6 @@ package legacy
 
 /*
 #include "GAME5.h"
-#include "common/alloc/classes/alloc_class.h"
 */
 import "C"
 
@@ -14,10 +13,9 @@ import (
 )
 
 func circleCollisionCABIReleaseFixturePool() {
-	if game5Collisions.allocator != nil {
+	if game5Collisions.records != nil {
 		C.nox_xxx_allocHitArray_5486D0()
-		C.nox_free_alloc_class((*C.nox_alloc_class)(game5Collisions.allocator))
-		game5Collisions.allocator = nil
+		game5Collisions = collisionRecordPool{}
 	}
 }
 

@@ -186,8 +186,9 @@ func Nox_xxx_collSysAddCollision_548630(first *server.Object, word uintptr, norm
 type collisionContactKind uint32
 
 const (
-	collisionWallContact collisionContactKind = 0 // GAME.EXE 0054875D allows a nil peer through the first callback.
-	collisionLavaContact collisionContactKind = 6 // GAME.EXE 0054878A dispatches the lava hit.
+	collisionWallContact collisionContactKind = 0    // GAME.EXE 0054875D allows a nil peer through the first callback.
+	collisionLavaContact collisionContactKind = 6    // GAME.EXE 0054878A dispatches the lava hit.
+	collisionRecordLimit                      = 1024 // GAME.EXE 005486DB passes the fixed Hit pool capacity.
 )
 
 func addCollisionFromABI_548630(first *server.Object, word uintptr, normal *types.Pointf) {
@@ -213,29 +214,26 @@ func addCollisionRecord_548630(first, peer *server.Object, kind collisionContact
 			return
 		}
 	}
-	hit := (*collisionRecord)(alloc.AsClass(game5Collisions.allocator).NewObject())
-	if hit == nil {
+	if game5Collisions.used == len(game5Collisions.records) {
 		return
 	}
+	hit := &game5Collisions.records[game5Collisions.used]
+	game5Collisions.used++
 	hit.first, hit.peer, hit.kind = first, peer, kind
 	hit.normal = *normal
 	hit.bucketNext, hit.allNext = game5Collisions.buckets[bucket], game5Collisions.head
-	if game5Collisions.owners == nil {
-		game5Collisions.owners = make(map[*collisionRecord][2]*server.Object)
-	}
-	game5Collisions.owners[hit] = [2]*server.Object{first, peer}
 	game5Collisions.buckets[bucket], game5Collisions.head = hit, hit
 }
 
 func Nox_xxx_allocHitArray_5486D0() {
-	if game5Collisions.allocator == nil {
-		game5Collisions.allocator = alloc.NewClass("Hit", unsafe.Sizeof(collisionRecord{}), 1024).UPtr()
+	if game5Collisions.records == nil {
+		game5Collisions.records = make([]collisionRecord, collisionRecordLimit)
 	}
-	game5Collisions.buckets = [256]*collisionRecord{}
+	clear(game5Collisions.buckets[:])
 	game5Collisions.head = nil
-	clear(game5Collisions.owners)
-	alloc.AsClass(game5Collisions.allocator).FreeAllObjects()
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, collisionBucketsOffset_83462C)), 0x400))
+	clear(game5Collisions.records[:game5Collisions.used])
+	game5Collisions.used = 0
+	clear(memmap.PtrT[[256]uint32](0x5D4594, collisionBucketsOffset_83462C)[:])
 	legacyWords.collisionRecordHeadPE32_834A2C = 0
 }
 
@@ -276,12 +274,14 @@ type collisionRecord struct {
 	kind                collisionContactKind // Contact kind when the peer is nil.
 }
 
-var game5Collisions struct {
-	allocator unsafe.Pointer
-	buckets   [256]*collisionRecord
-	head      *collisionRecord
-	owners    map[*collisionRecord][2]*server.Object // Keep the pair live while the records are in foreign memory.
+type collisionRecordPool struct {
+	buckets [256]*collisionRecord
+	head    *collisionRecord
+	records []collisionRecord // Fixed backing storage keeps both lists and their object references live.
+	used    int
 }
+
+var game5Collisions collisionRecordPool
 
 // RemoveMapCrowns_4CFC30 queues crown deletion in GAME.EXE (PE32 offset 0xCFC30).
 func RemoveMapCrowns_4CFC30() {

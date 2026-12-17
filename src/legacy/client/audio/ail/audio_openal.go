@@ -124,6 +124,7 @@ type audioDriver struct {
 type audioSampleBuf struct {
 	buf []byte
 	pos int
+	end bool // Miles 210107CA distinguishes a submitted zero-length buffer.
 }
 
 type audioSampleOutput struct {
@@ -144,10 +145,10 @@ type audioSample struct {
 	hwready     int
 	volume, pan int
 
-	bmu     sync.Mutex
-	buffers [2]audioSampleBuf
-	current byte
-	ready   byte
+	bmu       sync.Mutex
+	buffers   [2]audioSampleBuf
+	current   byte
+	lastReady int8 // Miles 2101083E. -2 and -1 precede the first two slots.
 
 	stereo bool
 	adpcm  bool
@@ -172,32 +173,11 @@ func (s *audioSample) Stop() {
 	atomic.StoreUint32(&s.playing, 0)
 }
 
-func (s *audioSample) EOS() {
-	s.Stop()
-	if s.eos != nil {
-		s.d.mu.Unlock()
-		s.eos()
-		s.d.mu.Lock()
-	}
-}
-
-func (s *audioSample) EOB() {
-	s.bmu.Lock()
-	// Release this input before announcing it as ready. Otherwise a later
-	// work iteration can decode it again after its cursor reached the end.
-	s.buffers[s.current] = audioSampleBuf{}
-	s.ready++
-	if s.current == 0 {
-		s.current = 1
-	} else {
-		s.current = 0
-	}
-	callback := s.eob
-	s.bmu.Unlock()
+func (s *audioSample) notify(callback func()) {
 	if callback != nil {
 		s.d.mu.Unlock()
+		defer s.d.mu.Lock()
 		callback()
-		s.d.mu.Lock()
 	}
 }
 
@@ -352,6 +332,7 @@ func (dig Driver) AllocateSample() Sample {
 		audioSampleOutput: newAudioSampleOutput(),
 		volume:            127,
 		pan:               63,
+		lastReady:         -2,
 	}
 	if s.source == 0 {
 		return 0
@@ -564,8 +545,12 @@ func (h Sample) End() {
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
 	if s.IsPlaying() {
-		s.EOB()
-		s.EOS()
+		s.Stop()
+		s.bmu.Lock()
+		eob, eos := s.eob, s.eos
+		s.bmu.Unlock()
+		s.notify(eob)
+		s.notify(eos)
 	}
 }
 
@@ -589,7 +574,7 @@ func (h Sample) Init() {
 	// input slot from the old sound belongs to this new playback generation.
 	s.buffers = [2]audioSampleBuf{}
 	s.current = 0
-	s.ready = 2
+	s.lastReady = -2
 	s.bmu.Unlock()
 
 	s.Stop()
@@ -623,10 +608,10 @@ func (h Sample) LoadBuffer(num uint32, buf []byte) {
 	}
 	s.bmu.Lock()
 	defer s.bmu.Unlock()
-	sb := &s.buffers[num]
-	sb.buf = buf
-	sb.pos = 0
-	s.Play()
+	s.buffers[num] = audioSampleBuf{buf: buf, end: len(buf) == 0}
+	if len(buf) != 0 {
+		s.Play()
+	}
 }
 
 func (h Stream) Pause(pause bool) {
@@ -677,6 +662,8 @@ func (h Sample) RegisterEOSCallback(f func()) {
 	if s == nil {
 		return
 	}
+	s.bmu.Lock()
+	defer s.bmu.Unlock()
 	s.eos = f
 }
 
@@ -693,18 +680,19 @@ func (h Sample) BufferReady() int {
 	}
 	s.bmu.Lock()
 	defer s.bmu.Unlock()
-	if s.ready == 0 {
-		return -1
-	}
-	if s.ready == 2 {
-		s.ready--
-		return int(s.current)
-	}
-	s.ready--
-	if s.current == 0 {
+	switch s.lastReady {
+	case -2:
+		s.lastReady = -1
+		return 0
+	case -1:
+		s.lastReady = int8(s.current)
 		return 1
 	}
-	return 0
+	if s.lastReady == int8(s.current) {
+		return -1
+	}
+	s.lastReady = int8(s.current)
+	return int(s.current ^ 1)
 }
 
 func (h Sample) UserData() any {
@@ -1195,28 +1183,30 @@ func (s *audioSample) work() {
 	}
 
 	s.bmu.Lock()
-	if s.ready == 2 {
-		s.bmu.Unlock()
-		s.EOS()
-		return
-	}
-
-	buf := &s.buffers[s.current]
-	if len(buf.buf) == 0 {
-		s.bmu.Unlock()
-		s.EOB()
-		s.EOS()
-		return
-	}
-	defer s.bmu.Unlock()
 	s.unqueueBuffers(true)
 
+	var completed int
+	ended := false
 	for s.hwready != 0 {
+		buf := &s.buffers[s.current]
+		if len(buf.buf) == 0 {
+			// Miles 2100E81D inspects the alternate slot after finishing
+			// the current one. Missing input stalls without reporting EOS.
+			completed++
+			next := s.current ^ 1
+			if s.buffers[next].end {
+				ended = true
+				break
+			}
+			if len(s.buffers[next].buf) == 0 {
+				break
+			}
+			s.current = next
+			continue
+		}
 		if !s.queueADPCM(buf.buf[buf.pos : buf.pos+int(s.blockSize)]) {
-			s.bmu.Unlock()
-			s.EOS()
-			s.bmu.Lock()
-			return
+			ended = true
+			break
 		}
 		buf.pos += int(s.blockSize)
 
@@ -1229,14 +1219,21 @@ func (s *audioSample) work() {
 		}
 
 		if buf.pos >= len(buf.buf) {
-			s.bmu.Unlock()
-			s.EOB()
-			s.bmu.Lock()
-			buf = &s.buffers[s.current]
-			if len(buf.buf) == 0 {
-				break
-			}
+			*buf = audioSampleBuf{}
 		}
+	}
+	if ended {
+		s.Stop()
+	}
+	eob, eos := s.eob, s.eos
+	s.bmu.Unlock()
+
+	// Miles 2100E8CA and 2100E8F5 deliver callbacks after mixing the span.
+	for range completed {
+		s.notify(eob)
+	}
+	if ended {
+		s.notify(eos)
 	}
 }
 

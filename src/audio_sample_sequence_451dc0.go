@@ -21,6 +21,8 @@ type nativeAudioSequence struct {
 	scratch          [2][]byte
 	generation       uint32
 	refillDelay      uint64
+	bufferEndTick    uint64
+	bufferEnded      bool
 	reload           bool
 	sourceEnded      bool
 }
@@ -196,7 +198,7 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 	s.pruneAudioEventsLocked()
 }
 
-// GAME.EXE 004526F0 advances the event when the queued audio has drained.
+// Advance the event from GAME.EXE 004526F0 after the OpenAL voice can be reused.
 func (s *nativeAudioEffectsState) completeAudioSequenceBufferLocked(event *nativeAudioEffectEvent, now uint64) bool {
 	seq := event.sequence
 	if seq.pending != nil {
@@ -211,6 +213,11 @@ func (s *nativeAudioEffectsState) completeAudioSequenceBufferLocked(event *nativ
 		event.phase = audioEventReady
 	} else {
 		event.phase = audioEventWaiting
+		// GAME.EXE 0045274A starts the delay in the EOS callback. The
+		// queued tail can still be audible when OpenAL reports that boundary.
+		if seq.bufferEnded {
+			now = seq.bufferEndTick
+		}
 		seq.resumeAfter = now + seq.refillDelay
 	}
 	return true
@@ -273,6 +280,7 @@ func (s *nativeAudioEffectsState) fillAudioSequenceSlotsLocked(seq *nativeAudioS
 func (seq *nativeAudioSequence) beginPlayback(entry *nativeAudioBankEntry) {
 	seq.format, seq.chunk = entry, entry.data
 	seq.reload, seq.sourceEnded, seq.refillDelay = false, false, 0
+	seq.bufferEnded = false
 	seq.generation++
 }
 
@@ -294,12 +302,23 @@ func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeA
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", event.id, entry.name, len(entry.data), rate)
 	}
 	generation := seq.generation
+	isCurrent := func() bool {
+		return s.bank == event.bank && event.phase == audioEventPlaying && seq.generation == generation &&
+			len(event.voices) != 0 && event.voices[0] == voice
+	}
 	voice.RegisterEOBCallback(func() {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if s.bank == event.bank && event.phase == audioEventPlaying && seq.generation == generation &&
-			len(event.voices) != 0 && event.voices[0] == voice {
+		if isCurrent() {
 			s.fillAudioSequenceSlotsLocked(seq, voice)
+		}
+	})
+	voice.RegisterEOSCallback(func() {
+		now := timer.PlatformTicks()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if isCurrent() {
+			seq.bufferEndTick, seq.bufferEnded = now, true
 		}
 	})
 	return true

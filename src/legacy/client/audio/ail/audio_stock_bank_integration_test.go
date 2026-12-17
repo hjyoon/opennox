@@ -178,6 +178,10 @@ func playStockPlaybackBatch(t *testing.T, driver Driver, voices []Sample, entrie
 			t.Fatalf("%s: initial ready buffer=%d, want 0", entry.name, ready)
 		}
 		voice.LoadBuffer(0, entry.data)
+		if ready := voice.BufferReady(); ready != 1 {
+			t.Fatalf("%s: end marker slot=%d, want 1", entry.name, ready)
+		}
+		voice.LoadBuffer(1, nil)
 		blocks += uint64(len(entry.data)) / uint64(entry.block)
 		duration := time.Duration((entry.frames*uint64(time.Second) + uint64(entry.rate) - 1) / uint64(entry.rate))
 		if duration > longest {

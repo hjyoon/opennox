@@ -188,12 +188,10 @@ func loadSilentPlaybackSample(t *testing.T, sample Sample, stereo bool, blocks i
 	sample.SetADPCMBlockSize(256)
 	sample.SetPlaybackRate(22050)
 	sample.SetVolume(0)
-	ready := sample.BufferReady()
-	if ready < 0 {
+	// Zero ADPCM predictors, indices and nibbles decode to silent PCM.
+	if !sample.LoadOneShot(make([]byte, 256*blocks)) {
 		t.Fatal("sample has no ready input buffer")
 	}
-	// Zero ADPCM predictors, indices and nibbles decode to silent PCM.
-	sample.LoadBuffer(uint32(ready), make([]byte, 256*blocks))
 }
 
 func TestOpenALSamplePansInFront(t *testing.T) {

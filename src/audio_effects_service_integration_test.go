@@ -124,11 +124,9 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	foreign.SetPlaybackRate(int(entry.sampleRate))
 	foreign.SetVolume(23)
 	foreign.SetUserData(uint32(12345))
-	ready := foreign.BufferReady()
-	if ready < 0 {
+	if !foreign.LoadOneShot(entry.data) {
 		t.Fatal("foreign sample has no ready buffer")
 	}
-	foreign.LoadBuffer(uint32(ready), entry.data)
 	foreignSource := openal.Source(*foreign.GetSource())
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)

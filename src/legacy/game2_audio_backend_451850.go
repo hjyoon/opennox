@@ -43,6 +43,7 @@ type game2AudioCompletion struct {
 	voice      *game2AudioVoice
 	bank       *game2AudioBank
 	generation uint64
+	tick       uint64
 }
 
 var game2AudioPending []game2AudioCompletion
@@ -339,8 +340,9 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 	b.Generations[v]++
 	generation := b.Generations[v]
 	h.RegisterEOSCallback(func() {
+		tick := PlatformTicks()
 		game2AudioPendingMu.Lock()
-		game2AudioPending = append(game2AudioPending, game2AudioCompletion{v, b, generation})
+		game2AudioPending = append(game2AudioPending, game2AudioCompletion{voice: v, bank: b, generation: generation, tick: tick})
 		game2AudioPendingMu.Unlock()
 	})
 	h.Init()
@@ -367,11 +369,9 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 	h.SetVolume(gain)
 	h.SetPan(pan)
 	h.SetPlaybackRate(rate)
-	ready := h.BufferReady()
-	if ready < 0 {
+	if !h.LoadOneShot(unsafe.Slice((*byte)(s.Data), s.Size)) {
 		return -2147221504
 	}
-	h.LoadBuffer(uint32(ready), unsafe.Slice((*byte)(s.Data), s.Size))
 	v.Flags |= audioVoicePlaying
 	return 0
 }
@@ -488,6 +488,7 @@ func game2AudioDrainCompletions() {
 	pending := game2AudioPending
 	game2AudioPending = nil
 	game2AudioPendingMu.Unlock()
+	draining := pending[:0]
 	for _, p := range pending {
 		b := game2Audio.Bank
 		if b != p.bank || b == nil || b.Generations[p.voice] != p.generation {
@@ -497,10 +498,19 @@ func game2AudioDrainCompletions() {
 		if v.Owner == nil {
 			continue
 		}
+		if b.Handles[v].Status() == 4 {
+			draining = append(draining, p)
+			continue
+		}
 		v.Flags &^= audioVoiceActiveMask
 		refillAudioEventVoice_452770(v)
 		if b.Generations[v] == p.generation {
-			completeAudioEventBuffer_4526F0(v)
+			completeAudioEventBufferAt(v, p.tick)
 		}
+	}
+	if len(draining) != 0 {
+		game2AudioPendingMu.Lock()
+		game2AudioPending = append(draining, game2AudioPending...)
+		game2AudioPendingMu.Unlock()
 	}
 }

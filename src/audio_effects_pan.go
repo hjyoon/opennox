@@ -45,6 +45,7 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 	e2eObserveShopAudioVoiceReuseLocked(s, voice)
 	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
 	voice.RegisterEOBCallback(nil)
+	voice.RegisterEOSCallback(nil)
 	voice.Init()
 	if s.voiceMix == nil {
 		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
@@ -58,11 +59,9 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 
 func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain, pan uint32, pitch int) bool {
 	rate := s.configureAudioVoiceLocked(voice, entry, gain, pan, pitch)
-	ready := voice.BufferReady()
-	if ready < 0 {
+	if !voice.LoadOneShot(entry.data) {
 		return false
 	}
-	voice.LoadBuffer(uint32(ready), entry.data)
 	if audioEffectsDebug {
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}

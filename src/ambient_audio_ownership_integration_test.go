@@ -212,11 +212,9 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		narration.SetType(5, 0)
 		narration.SetADPCMBlockSize(entry.adpcmBlockSize)
 		narration.SetPlaybackRate(int(entry.sampleRate))
-		ready := narration.BufferReady()
-		if ready < 0 {
+		if !narration.LoadOneShot(entry.data) {
 			t.Fatal("narration sample has no ready buffer")
 		}
-		narration.LoadBuffer(uint32(ready), entry.data)
 		narrationSource := openal.Source(*narration.GetSource())
 		playing := func() bool {
 			for _, voice := range nativeAudioFX.voices {

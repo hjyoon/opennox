@@ -343,6 +343,46 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			t.Fatal("last buffer completion did not release the reserved voice")
 		}
 	})
+	t.Run("refill-deadline-starts-at-input-end", func(t *testing.T) {
+		s := fixture(t, 1, sound.EventPlaySampleSequence, true)
+		s.defs[heavy].delayMin, s.defs[heavy].delayMax = 33, 33
+		oldTicks, now := timer.PlatformTicks, uint64(1000)
+		timer.PlatformTicks = func() uint64 { return now }
+		t.Cleanup(func() { timer.PlatformTicks = oldTicks })
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 {
+			t.Fatal("could not reserve the delayed event's voice")
+		}
+		s.serviceAudioEvents()
+		event := s.events[0]
+
+		deadline := time.Now().Add(2 * time.Second)
+		for !event.sequence.bufferEnded && time.Now().Before(deadline) {
+			time.Sleep(2 * time.Millisecond)
+			ail.Serve()
+		}
+		if !event.sequence.bufferEnded || event.sequence.bufferEndTick != now || voice.Status() != 4 {
+			t.Fatal("the input must reach EOS while the device is still draining audio")
+		}
+
+		now += 33
+		for voice.Status() == 4 && time.Now().Before(deadline) {
+			time.Sleep(2 * time.Millisecond)
+			ail.Serve()
+		}
+		if voice.Status() != 2 {
+			t.Fatal("the audio device did not drain the first buffer")
+		}
+		s.serviceAudioEvents()
+		if event.phase != audioEventWaiting || event.sequence.resumeAfter != now {
+			t.Fatalf("phase=%d deadline=%d, want a wait through %d", event.phase, event.sequence.resumeAfter, now)
+		}
+		now++
+		s.serviceAudioEvents()
+		if event.phase != audioEventPlaying || event.voices[0] != voice || voice.Status() != 4 {
+			t.Fatal("the next sample did not start on the reserved voice after the original deadline")
+		}
+	})
 	t.Run("sequence-keeps-selected-buffer-across-format-change", func(t *testing.T) {
 		s := fixture(t, 1, sound.EventPlaySampleSequence, true)
 		first := s.bank.entries["long"]

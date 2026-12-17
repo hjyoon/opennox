@@ -206,11 +206,17 @@ func TestOpenALSampleReadySlotAfterDrain(t *testing.T) {
 	voice.SetADPCMBlockSize(1024)
 	voice.SetPlaybackRate(22050)
 	voice.SetVolume(0)
+	var endOfInput int
+	voice.RegisterEOSCallback(func() { endOfInput++ })
 	if got := voice.BufferReady(); got != 0 {
 		t.Fatal("initial ready slot")
 	}
 	voice.LoadBuffer(0, sampleReuseADPCM(t, false, 1))
 	driver.get().doWork()
+	driver.get().doWork()
+	if endOfInput != 0 || !voice.get().IsPlaying() {
+		t.Fatal("an unsubmitted slot ended input")
+	}
 	if got := voice.BufferReady(); got != 1 {
 		t.Fatalf("after drain current ready slot=%d want1", got)
 	}
@@ -218,5 +224,14 @@ func TestOpenALSampleReadySlotAfterDrain(t *testing.T) {
 	driver.get().doWork()
 	if got := driver.PlaybackStats().SampleBuffersQueued; got != 2 {
 		t.Fatalf("refill submitted=%d want2", got)
+	}
+	if got := voice.BufferReady(); got != 0 {
+		t.Fatalf("end marker ready slot=%d, want 0", got)
+	}
+	voice.LoadBuffer(0, nil)
+	driver.get().doWork()
+	driver.get().doWork()
+	if endOfInput != 1 || voice.get().IsPlaying() {
+		t.Fatalf("an explicit end marker produced %d notifications, active=%t", endOfInput, voice.get().IsPlaying())
 	}
 }

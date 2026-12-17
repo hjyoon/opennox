@@ -492,8 +492,12 @@ func startAudioEventBuffer_452490(event *game2AudioEvent) int32 {
 	return 0
 }
 func scheduleAudioEventDelay_452690(event *game2AudioEvent, delayMillis int64, resumeState int32) int64 {
+	return scheduleAudioEventDelayAt(event, delayMillis, resumeState, PlatformTicks())
+}
+
+func scheduleAudioEventDelayAt(event *game2AudioEvent, delayMillis int64, resumeState int32, now uint64) int64 {
 	event.ResumeState = uint32(resumeState)
-	event.ResumeAtMillis = uint64(delayMillis) + PlatformTicks()
+	event.ResumeAtMillis = uint64(delayMillis) + now
 	event.PlaybackState = audioEventWaiting
 	return int64(event.ResumeAtMillis)
 }
@@ -528,6 +532,10 @@ func markAudioEventFinished_4526D0(voice *game2AudioVoice) int32 {
 	return 0
 }
 func completeAudioEventBuffer_4526F0(voice *game2AudioVoice) int32 {
+	return completeAudioEventBufferAt(voice, PlatformTicks())
+}
+
+func completeAudioEventBufferAt(voice *game2AudioVoice, now uint64) int32 {
 	if voice == nil || voice.Owner == nil {
 		return 0
 	}
@@ -541,7 +549,7 @@ func completeAudioEventBuffer_4526F0(voice *game2AudioVoice) int32 {
 			event.RefillDelayMillis = 0
 		}
 		if event.RefillDelayMillis != 0 {
-			scheduleAudioEventDelay_452690(event, int64(event.RefillDelayMillis), nextState)
+			scheduleAudioEventDelayAt(event, int64(event.RefillDelayMillis), nextState, now)
 			event.RefillDelayMillis = 0
 			return 0
 		}

@@ -93,7 +93,7 @@ func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef, refill
 		minimum++
 	}
 	delay := def.delayMin
-	if def.delayMax > delay {
+	if def.delayMax >= delay {
 		delay += uint32(s.randomAudioIndexLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
 	}
 	if delay < minimum {

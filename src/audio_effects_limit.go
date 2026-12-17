@@ -5,23 +5,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
 
-// One AUD event may submit several simultaneous samples. Retain its identity
-// outside Sample.UserData, which the live FX mixer needs as a uint32 gain.
+// Retain event identity outside Sample.UserData, which the live FX mixer needs
+// as a uint32 gain.
 type nativeAudioEffectEvent struct {
-	id     sound.ID
-	bank   *nativeAudioBank
-	volume uint32
-	voices []ail.Sample
+	id       sound.ID
+	bank     *nativeAudioBank
+	volume   uint32
+	voices   []ail.Sample
+	sequence *nativeAudioSequence
 }
 
 func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string) bool {
 	for _, name := range samples {
-		entry := s.bank.lookupSample_486A10(name)
-		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
+		if s.playableAudioSampleLocked(name) != nil {
 			return true
 		}
 	}
 	return false
+}
+
+func (s *nativeAudioEffectsState) playableAudioSampleLocked(name string) *nativeAudioBankEntry {
+	entry := s.bank.lookupSample_486A10(name)
+	if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
+		return entry
+	}
+	return nil
 }
 
 func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
@@ -36,7 +44,7 @@ func (s *nativeAudioEffectsState) pruneAudioEventsLocked() {
 		}
 		voices := event.voices[:0]
 		for _, voice := range event.voices {
-			if current[voice] && voice.Status() == 4 {
+			if current[voice] && (event.sequence != nil || voice.Status() == 4) {
 				voices = append(voices, voice)
 			}
 		}
@@ -89,13 +97,25 @@ func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *native
 	if s.audioEventInsertionLocked(id, def, volume) > last {
 		return false // Original list tail would be this new event itself.
 	}
-	for _, voice := range s.events[last].voices {
-		voice.Init() // Stop only the displaced event's owned voices/buffers.
+	s.removeAudioEventLocked(last)
+	return true
+}
+
+func (s *nativeAudioEffectsState) removeAudioEventLocked(index int) {
+	for _, voice := range s.events[index].voices {
+		voice.Init()
+		delete(s.voiceMix, voice)
 	}
-	copy(s.events[last:], s.events[last+1:])
+	copy(s.events[index:], s.events[index+1:])
 	s.events[len(s.events)-1] = nil
 	s.events = s.events[:len(s.events)-1]
-	return true
+}
+
+func (s *nativeAudioEffectsState) insertAudioEventLocked(event *nativeAudioEffectEvent, def *nativeSoundDef) {
+	index := s.audioEventInsertionLocked(event.id, def, event.volume)
+	s.events = append(s.events, nil)
+	copy(s.events[index+1:], s.events[index:])
+	s.events[index] = event
 }
 
 func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioEffectEvent, voice ail.Sample) {

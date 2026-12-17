@@ -145,16 +145,87 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 	t.Run("event-limit-not-sample-limit", func(t *testing.T) {
 		s := fixture(t, 1, 4, true)
 		before := queued()
-		if !s.play(heavy, 100) || queued()-before != 2 || s.play(heavy, 100) {
-			t.Fatal("multi-sample sound must count as one event")
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 || queued()-before != 1 || s.play(heavy, 100) {
+			t.Fatal("multi-sample sound must start with one buffer and occupy one event")
 		}
-		s.voices[0].Init()
-		if s.play(heavy, 100) {
-			t.Fatal("partially completed event was counted as finished")
+		event := s.events[0]
+		voice.Init()
+		s.serviceAudioSequencesLocked()
+		if len(event.voices) != 1 || event.voices[0] != voice || queued()-before != 2 || s.play(heavy, 100) {
+			t.Fatal("second buffer must retain the same event and voice")
 		}
-		s.voices[1].Init()
-		if !s.play(heavy, 100) || queued()-before != 4 {
+		voice.Init()
+		s.serviceAudioSequencesLocked()
+		if len(s.events) != 0 || !s.play(heavy, 100) || queued()-before != 3 {
 			t.Fatal("fully completed multi-sample event did not release its slot")
+		}
+	})
+	t.Run("sequence-delays-reserve-one-voice", func(t *testing.T) {
+		s := fixture(t, 1, sound.EventPlaySampleSequence|sound.EventUseSampleDelay, true)
+		s.defs[heavy].delayMin, s.defs[heavy].delayMax = 34, 34
+		var now uint64
+		oldTicks := timer.PlatformTicks
+		timer.PlatformTicks = func() uint64 { return now }
+		t.Cleanup(func() { timer.PlatformTicks = oldTicks })
+
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 || voice.Status() == 4 || !s.voiceMix[voice].reserved || s.play(heavy, 100) {
+			t.Fatal("initial delay must reserve one silent voice and count toward the event limit")
+		}
+		event := s.events[0]
+		now = 34
+		s.serviceAudioSequencesLocked()
+		if voice.Status() == 4 {
+			t.Fatal("voice started at the delay boundary")
+		}
+		now++
+		s.serviceAudioSequencesLocked()
+		if voice.Status() != 4 || len(event.sequence.shuffle) != 1 {
+			t.Fatal("first delayed sample did not start")
+		}
+		voice.Init()
+		s.serviceAudioSequencesLocked()
+		if voice.Status() == 4 || len(s.events) != 1 || !s.voiceMix[voice].reserved {
+			t.Fatal("voice ownership was lost during refill wait")
+		}
+		now += 34
+		s.serviceAudioSequencesLocked()
+		if voice.Status() == 4 {
+			t.Fatal("refill started at the delay boundary")
+		}
+		now++
+		s.serviceAudioSequencesLocked()
+		if voice.Status() != 4 || len(event.sequence.shuffle) != 0 || event.voices[0] != voice {
+			t.Fatal("second delayed sample did not use the original voice")
+		}
+		voice.Init()
+		s.serviceAudioSequencesLocked()
+		if len(s.events) != 0 || s.voiceMix[voice].reserved {
+			t.Fatal("last buffer completion did not release the reserved voice")
+		}
+	})
+	t.Run("sequence-keeps-selected-buffer-across-format-change", func(t *testing.T) {
+		s := fixture(t, 1, sound.EventPlaySampleSequence, true)
+		first := s.bank.entries["long"]
+		second := *first
+		second.name, second.sampleRate = "fast", 2000
+		s.bank.entries[second.name] = &second
+		s.defs[heavy].sampleIDs = []string{first.name, second.name}
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 {
+			t.Fatal("first mixed-format sample did not start")
+		}
+		event := s.events[0]
+		s.serviceAudioSequencesLocked()
+		s.serviceAudioSequencesLocked()
+		if event.sequence.pending != &second || event.sequence.format != first {
+			t.Fatal("selected buffer was replaced before the format could change")
+		}
+		voice.Init()
+		s.serviceAudioSequencesLocked()
+		if event.sequence.format != &second || event.voices[0] != voice || voice.Status() != 4 {
+			t.Fatal("format change did not start the selected buffer on the same voice")
 		}
 	})
 	t.Run("unlimited-and-stolen-voice", func(t *testing.T) {

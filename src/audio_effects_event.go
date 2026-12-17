@@ -4,6 +4,7 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 // UI and network sounds share the live FX gate, original per-event gain,
@@ -31,17 +32,23 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	if !def.enabled || len(def.sampleIDs) == 0 || s.bank == nil || len(s.voices) == 0 {
 		return 0
 	}
+	if def.playbackFlags&(sound.EventPlaySampleSequence|sound.EventRepeatSequence|sound.EventUseSampleDelay) != 0 ||
+		def.delayMax >= sound.EventBufferDelayBoundaryMillis {
+		event := s.playAudioSequenceLocked(id, def, requestedVolume, pan, priorityBonus)
+		if event == nil {
+			return 0
+		}
+		return event.voices[0]
+	}
 
 	pitch := s.playbackPitchLocked(def)
 	samples := def.sampleIDs
-	if def.playbackFlags&sound.EventPlaySampleSequence == 0 {
-		choice := 0
-		if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
-			choice = s.randomAudioIndexLocked(len(samples))
-		}
-		samples = samples[choice : choice+1]
+	choice := 0
+	if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
+		choice = s.randomAudioIndexLocked(len(samples))
 	}
-	if !s.hasPlayableEventSamplesLocked(samples) {
+	sample := samples[choice]
+	if s.playableAudioSampleLocked(sample) == nil {
 		return 0
 	}
 	volume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
@@ -51,20 +58,54 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	}
 	event := &nativeAudioEffectEvent{id: id, bank: s.bank, volume: volume}
 	priority := int(def.voicePriorityClass) + priorityBonus
-	var submitted ail.Sample
-	for _, sample := range samples {
-		if voice := s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch); voice != 0 {
-			s.trackAudioEventVoiceLocked(event, voice)
-			submitted = voice
+	voice := s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch)
+	if voice != 0 {
+		s.trackAudioEventVoiceLocked(event, voice)
+		s.insertAudioEventLocked(event, def)
+	}
+	return voice
+}
+
+func (s *nativeAudioEffectsState) playAudioSequenceLocked(id sound.ID, def *nativeSoundDef, requestedVolume, pan, priorityBonus int) *nativeAudioEffectEvent {
+	if !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
+		return nil
+	}
+	volume := uint32((uint64(163*requestedVolume) * uint64(def.volume)) >> 14)
+	s.pruneAudioEventsLocked()
+	if !s.admitAudioEventLocked(id, def, volume) {
+		return nil
+	}
+	priority := int(def.voicePriorityClass) + priorityBonus
+	voice := s.selectVoiceLocked(priority)
+	if voice == 0 {
+		return nil
+	}
+	seq := &nativeAudioSequence{
+		def: *def, requestedVolume: requestedVolume, pan: pan,
+		priority: priority, pitch: s.playbackPitchLocked(def),
+	}
+	delay := s.ambientDelayLocked(def, false)
+	now := timer.PlatformTicks()
+	if delay != 0 {
+		seq.resumeAfter = now + delay
+	}
+	event := &nativeAudioEffectEvent{id: id, bank: s.bank, volume: volume, sequence: seq, voices: []ail.Sample{voice}}
+	if delay == 0 {
+		if !s.submitAudioSequenceSampleLocked(event, s.startAudioSequenceBatchLocked(seq)) {
+			return nil
 		}
+	} else {
+		e2eObserveShopAudioVoiceReuseLocked(s, voice)
+		e2eObserveDoorAudioVoiceReuseLocked(s, voice)
+		voice.Init()
+		if s.voiceMix == nil {
+			s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
+		}
+		s.voiceMix[voice] = nativeAudioVoiceMix{priority: int32(priority), reserved: true}
 	}
-	if submitted != 0 {
-		index := s.audioEventInsertionLocked(id, def, volume)
-		s.events = append(s.events, nil)
-		copy(s.events[index+1:], s.events[index:])
-		s.events[index] = event
-	}
-	return submitted
+	s.trackAudioEventVoiceLocked(event, voice)
+	s.insertAudioEventLocked(event, def)
+	return event
 }
 
 func (s *nativeAudioEffectsState) playbackPitchLocked(def *nativeSoundDef) int {

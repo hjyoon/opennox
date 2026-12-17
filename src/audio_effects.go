@@ -173,6 +173,7 @@ type nativeAudioEffectsState struct {
 type nativeAudioVoiceMix struct {
 	priority  int32
 	mixedGain uint32 // Current 16.16 gain, corresponding to the PE32 voice at +0xB4.
+	reserved  bool
 }
 
 func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
@@ -530,11 +531,9 @@ func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSound
 func (s *nativeAudioEffectsState) selectVoiceLocked(priority int) ail.Sample {
 	return legacy.AcquireAudioVoice_452810(func(visit func(ail.Sample, legacy.AudioVoiceCandidate) bool) {
 		for _, voice := range s.voices {
-			// Submission holds s.mu through the first buffer. The OpenAL path
-			// therefore exposes playing and free voices at allocation time.
 			playing := voice.Status() == 4
 			mix := s.voiceMix[voice]
-			state := legacy.AudioVoiceCandidate{Priority: mix.priority, MixedGain: mix.mixedGain, Playing: playing, Occupied: playing}
+			state := legacy.AudioVoiceCandidate{Priority: mix.priority, MixedGain: mix.mixedGain, Playing: playing, Occupied: playing || mix.reserved}
 			if !visit(voice, state) {
 				return
 			}

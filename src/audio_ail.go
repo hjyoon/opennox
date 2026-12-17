@@ -100,6 +100,7 @@ func startAudioServices() int {
 		if len(nativeAudioFX.voices) != 0 {
 			fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 			fx.Update()
+			nativeAudioFX.serviceAudioSequencesLocked()
 			nativeAudioFX.serviceAmbientLoopsLocked()
 			enabled := legacy.EffectsAudioEnabled_453070() != 0
 			for _, voice := range nativeAudioFX.voices {

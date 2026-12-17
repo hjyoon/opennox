@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -310,14 +311,23 @@ func tileFreeNative410FC0() {
 func worldTileRow411160(head unsafe.Pointer, index int32) unsafe.Pointer {
 	return *(*unsafe.Pointer)(unsafe.Add(head, uintptr(index)*unsafe.Sizeof(unsafe.Pointer(nil))))
 }
+
+// worldTileAxis411160 reproduces the two stores for each coordinate in
+// GAME.EXE 0041116A–004111C3. Only the grid index uses the binary32 reciprocal
+// at 00582C58. Both results are stored toward zero before integer conversion.
+func worldTileAxis411160(value float32) (index, offset int32) {
+	const inverseTileWidth_582C58 = float64(float32(1.0 / 46.0))
+	shifted := legacycrt.Add53TowardZero(float64(value), 11.5)
+	scaled := legacycrt.Mul53TowardZero(shifted, inverseTileWidth_582C58)
+	index = server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(scaled))
+	offset = server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(shifted)) % 46
+	return index, offset
+}
+
 func tileFromPointNative411160(point *types.Pointf) int32 {
 	defer runtime.KeepAlive(point)
-	// Unsuffixed C literals promote to double before the named float stores.
-	x, y := point.X, point.Y
-	i := server.X87TruncateSignedDWORD419A70(float32((float64(x) + 11.5) * 0.021739131))
-	j := server.X87TruncateSignedDWORD419A70(float32((float64(y) + 11.5) * 0.021739131))
-	dx := server.X87TruncateSignedDWORD419A70(float32(float64(point.X)+11.5)) % 46
-	dy := server.X87TruncateSignedDWORD419A70(float32(float64(point.Y)+11.5)) % 46
+	i, dx := worldTileAxis411160(point.X)
+	j, dy := worldTileAxis411160(point.Y)
 	if int32(uint32(i)-1) <= 0 || i >= 127 || int32(uint32(j)-1) <= 0 || j >= 127 {
 		return -1
 	}

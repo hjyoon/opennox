@@ -117,6 +117,7 @@ type audioDriver struct {
 	closing        bool
 	outputPaused   bool
 	mixer          *waveOutMixer
+	mixLead        int
 	sampleSlots    [milesSampleSlotCount]audioSampleSlot
 	t              *time.Ticker
 	stats          PlaybackStats
@@ -872,6 +873,22 @@ func Serve() {
 		default:
 		}
 	}
+}
+
+// SetBlockingWorkMixLead applies GAME.EXE 0043F140 and Miles 2100EDF3.
+// Zero restores the normal lead while previously queued audio drains.
+func (dig Driver) SetBlockingWorkMixLead(intervalMillis int) {
+	d := dig.get()
+	if d == nil {
+		return
+	}
+	lead := intervalMillis / milesMixFragmentMillis
+	if lead <= 0 {
+		lead = DefaultMixLead
+	}
+	d.mu.Lock()
+	d.mixLead = min(lead, milesMixRingSize-1)
+	d.mu.Unlock()
 }
 
 func (h Sample) SetADPCMBlockSize(block uint32) {
@@ -1641,7 +1658,7 @@ func WaveOutOpen() Driver {
 	}
 	h := Driver(handles.New())
 
-	d := &audioDriver{h: h}
+	d := &audioDriver{h: h, mixLead: DefaultMixLead}
 	d.dev = openal.OpenDevice("")
 	if d.dev == nil {
 		if err := openal.Err(); err != nil {

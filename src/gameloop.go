@@ -627,6 +627,11 @@ func mainloopConnectOrHost() (again bool, _ error) {
 	legacy.QueueMusicStop_43D990()
 	scriptMusicScopePushed = true
 	serviceAudioDuringBlockingWork_43F140(800)
+	defer func() {
+		if !again {
+			serviceDigitalAudio_43F1A0()
+		}
+	}()
 	noxServer.Rand.Reset()
 	noxServer.SetInitialFrame()
 	if gameConnectionAccepted_4017F5 {
@@ -674,6 +679,7 @@ func mainloopReset() error {
 		noxClient.teardownClientSession_435EB0()
 	}
 	if err := gameUpdateVideoMode(true); err != nil {
+		serviceDigitalAudio_43F1A0()
 		if debugMainloop {
 			log.Printf("gameUpdateVideoMode: %v (%s)", err, caller(0))
 		}
@@ -784,6 +790,7 @@ func (c *Client) cmainLoop() {
 
 func (c *Client) prepareClientMenuLoop() bool {
 	serviceAudioDuringBlockingWork_43F140(300)
+	defer serviceDigitalAudio_43F1A0()
 	if !isDedicatedServer && !c.initializeClientPresentation_43C060() {
 		return false
 	}
@@ -794,7 +801,6 @@ func (c *Client) prepareClientMenuLoop() bool {
 		legacy.PopScriptMusicScope_43DBA0()
 		scriptMusicScopePushed = false
 	}
-	serviceDigitalAudio_43F1A0()
 	return true
 }
 

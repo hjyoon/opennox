@@ -72,6 +72,8 @@ func (h Sample) UserDataWord(index uint32) (uint32, bool) { return 0, false }
 
 func Serve() {}
 
+func (dig Driver) SetBlockingWorkMixLead(intervalMillis int) {}
+
 func (h Sample) SetADPCMBlockSize(block uint32) {}
 
 func (h Sample) SetPan(pan int) {}

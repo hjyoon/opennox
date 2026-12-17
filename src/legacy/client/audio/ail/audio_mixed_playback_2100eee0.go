@@ -5,10 +5,12 @@ package ail
 import "github.com/timshannon/go-openal/openal"
 
 const (
+	milesMixFragmentMillis = 8
+	milesMixRingSize       = 125 // GAME.EXE 0043EA3D sets Miles preference 35.
+
 	// 2100E145 sizes the default DirectSound fragment from the 8 ms
 	// preference and rounds device bytes up to a multiple of 16.
-	milesMixFrames_2100E145 = ((milesPlaybackRate_431212*4*8/1000 + 15) &^ 15) / 4
-	milesMixQueueLength     = 8 // Default lead from 210012D3 and 2100EDF3.
+	milesMixFrames_2100E145 = ((milesPlaybackRate_431212*4*milesMixFragmentMillis/1000 + 15) &^ 15) / 4
 )
 
 // SamplePlayback tracks a mixed voice generation through device consumption.
@@ -59,8 +61,8 @@ type waveOutMixer struct {
 	head, used     int
 	servicing      bool
 	generation     uint64
-	frames         [milesMixQueueLength][]mixedVoiceFrames
-	streams        [milesMixQueueLength]mixedStreamFrames
+	frames         [milesMixRingSize][]mixedVoiceFrames
+	streams        [milesMixRingSize]mixedStreamFrames
 	streamFragment mixedStreamFrames
 	build          [2 * milesMixFrames_2100E145]int32
 	streamBuild    [2 * milesMixFrames_2100E145]int32
@@ -72,7 +74,7 @@ func (d *audioDriver) openMixedOutput() bool {
 	if d.mixer != nil {
 		return true
 	}
-	output := newAudioSampleOutput(milesMixQueueLength)
+	output := newAudioSampleOutput(milesMixRingSize)
 	if output.source == 0 {
 		return false
 	}
@@ -225,7 +227,7 @@ func (d *audioDriver) serviceMixedSamples() {
 	m.reap(d)
 	// Miles 2100EDF3 keeps the ring filled while the driver is active,
 	// including periods that contain no currently playing sample.
-	for m.used < len(m.output.hwbuf) {
+	for m.used < d.mixLead {
 		slot := (m.head + m.used) % len(m.output.hwbuf)
 		generation := m.generation
 		frames := m.mixDriverSlots_2100EEE0(d, m.frames[slot][:0])

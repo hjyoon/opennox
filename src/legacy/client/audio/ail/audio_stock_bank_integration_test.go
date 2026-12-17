@@ -283,9 +283,9 @@ func TestNativeStockAudioBankPlaybackChild(t *testing.T) {
 	d.mu.Lock()
 	lead := d.mixer.used
 	d.mu.Unlock()
-	if stats := driver.PlaybackStats(); lead != milesMixQueueLength ||
+	if stats := driver.PlaybackStats(); lead != DefaultMixLead ||
 		stats.PlayingSources != 0 || stats.SampleBuffersQueued != 0 || stats.SampleBuffersProcessed != 0 {
-		t.Fatalf("idle mixer lead=%d, want %d silent fragments: %+v", lead, milesMixQueueLength, stats)
+		t.Fatalf("idle mixer lead=%d, want %d silent fragments: %+v", lead, DefaultMixLead, stats)
 	}
 	// Sorting only schedules this isolated test. No sample is shortened, no
 	// playback rate is accelerated, and no gameplay RNG or event is modified.

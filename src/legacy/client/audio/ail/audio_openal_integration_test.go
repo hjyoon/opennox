@@ -158,7 +158,7 @@ func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T)
 	s.Start()
 	Serve()
 	pos := s.Position()
-	if pos == 0 || d.mixer.used != milesMixQueueLength {
+	if pos == 0 || d.mixer.used != DefaultMixLead {
 		t.Fatalf("frame service did not fill the music queue: position=%d, queued=%d", pos, d.mixer.used)
 	}
 	s.Pause(true)
@@ -178,7 +178,7 @@ func TestOpenALMilesMusicRefillsBetweenTicksAndReleasesOnFocusLoss(t *testing.T)
 		t.Fatal("cannot resume OpenAL output")
 	}
 	Serve()
-	if got := s.Position(); got <= pos || d.mixer.used != milesMixQueueLength {
+	if got := s.Position(); got <= pos || d.mixer.used != DefaultMixLead {
 		t.Fatalf("focus gain did not refill from %d: position=%d, queued=%d", pos, got, d.mixer.used)
 	}
 }
@@ -197,7 +197,7 @@ func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
 	music.Start()
 	effect.SetType(SampleFormat16Bit, 0)
 	effect.SetPlaybackRate(milesPlaybackRate_431212)
-	effect.LoadBuffer(0, make([]byte, milesMixQueueLength*milesMixFrames_2100E145*2))
+	effect.LoadBuffer(0, make([]byte, DefaultMixLead*milesMixFrames_2100E145*2))
 	played := effect.MixedPlayback()
 	Serve()
 	m := d.mixer
@@ -209,13 +209,13 @@ func TestOpenALFlushEffectsKeepsPartiallyPlayedMusic(t *testing.T) {
 	effect.Init()
 	h.FlushMixedOutput()
 
-	if got := music.Position(); got != pos || m.used != milesMixQueueLength || !m.streams[m.head].used {
+	if got := music.Position(); got != pos || m.used != DefaultMixLead || !m.streams[m.head].used {
 		t.Fatalf("flush did not keep queued music: position=%d want=%d, queued=%d", got, pos, m.used)
 	}
 	if got := m.streams[m.head].skipped; got != 2*heardFrames {
 		t.Fatalf("flush skipped %d interleaved samples, want %d", got, 2*heardFrames)
 	}
-	if got := played.discarded; got != milesMixQueueLength*milesMixFrames_2100E145 {
+	if got := played.discarded; got != DefaultMixLead*milesMixFrames_2100E145 {
 		t.Fatalf("flushed effect frames = %d", got)
 	}
 }
@@ -246,7 +246,7 @@ func TestOpenALDialogMixesWithMusic(t *testing.T) {
 		t.Fatal("dialog must use the shared mixer and advance its encoded cursor")
 	}
 	stats := h.PlaybackStats()
-	if stats.DialogStreamsOpened != 1 || stats.DialogBuffersQueued == 0 || stats.StreamBuffersQueued != milesMixQueueLength {
+	if stats.DialogStreamsOpened != 1 || stats.DialogBuffersQueued == 0 || stats.StreamBuffersQueued != DefaultMixLead {
 		t.Fatalf("shared music and dialog output counters = %+v", stats)
 	}
 }
@@ -282,7 +282,7 @@ func TestOpenALMixedFocusReleaseDiscardsQueuedOutput(t *testing.T) {
 	activeQueued, _, _ := active.MixedPlayback().Progress()
 	endedPlayback := ended.MixedPlayback()
 	if queued, _, finished := endedPlayback.Progress(); queued != 61 || !finished ||
-		cursor == 0 || d.mixer.used != milesMixQueueLength || active.Status() != SampleStatusPlaying {
+		cursor == 0 || d.mixer.used != DefaultMixLead || active.Status() != SampleStatusPlaying {
 		t.Fatalf("focus release fixture needs both an active sample and a queued ending, got cursor=%d lead=%d ending=%d/%t",
 			cursor, d.mixer.used, queued, finished)
 	}
@@ -600,6 +600,48 @@ func TestOpenALMilesDriverSharesSampleSlotsWithStreams(t *testing.T) {
 	}
 	if stats := driver.PlaybackStats(); stats.SampleSources != 63 || stats.StreamSources != 1 {
 		t.Fatalf("unexpected slot ownership after reuse: %+v", stats)
+	}
+}
+
+func TestOpenALMilesOutputLeadDuringBlockingWork(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	d := driver.get()
+	for _, test := range []struct {
+		millis int
+		lead   int
+	}{
+		{-1, 8}, {0, 8}, {7, 8}, {8, 1}, {63, 7}, {64, 8},
+		{300, 37}, {500, 62}, {800, 100}, {992, 124}, {1000, 124},
+	} {
+		driver.SetBlockingWorkMixLead(test.millis)
+		if d.mixLead != test.lead {
+			t.Errorf("request %d ms queued lead %d, want %d", test.millis, d.mixLead, test.lead)
+		}
+	}
+
+	music := driver.OpenMusicStream(silentPlaybackWAV(t, 3*time.Second))
+	if music == 0 {
+		t.Fatal("cannot allocate music stream")
+	}
+	music.Start()
+	driver.SetBlockingWorkMixLead(500)
+	d.doWork()
+	if d.mixer.used != 62 || driver.PlaybackStats().StreamBuffersQueued != 62 {
+		t.Fatalf("a 500 ms request queued %d fragments: %+v", d.mixer.used, driver.PlaybackStats())
+	}
+
+	before := music.Position()
+	driver.SetBlockingWorkMixLead(0)
+	d.doWork()
+	if d.mixer.used <= DefaultMixLead || music.Position() != before {
+		t.Fatalf("normal service discarded or extended the existing lead: %d fragments, cursor %d to %d",
+			d.mixer.used, before, music.Position())
+	}
+
+	driver.SetBlockingWorkMixLead(1000)
+	d.doWork()
+	if d.mixer.used != 124 {
+		t.Fatalf("the full ring lead = %d, want 124", d.mixer.used)
 	}
 }
 

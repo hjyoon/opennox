@@ -141,13 +141,14 @@ func shutdownAILServices_43E9F0() {
 }
 
 func serviceAudioDuringBlockingWork_43F140(intervalMillis int) {
-	serviceDigitalAudio_43F1A0()
+	if driver := digitalAudioDriver_69BAC4; driver != 0 {
+		driver.SetBlockingWorkMixLead(intervalMillis)
+		ail.Serve()
+	}
 }
 
 func serviceDigitalAudio_43F1A0() {
-	if digitalAudioDriver_69BAC4 != 0 {
-		ail.Serve()
-	}
+	serviceAudioDuringBlockingWork_43F140(0)
 }
 
 func openAudioContextDriver_43EA20(contextPtr unsafe.Pointer) int {
@@ -157,7 +158,7 @@ func openAudioContextDriver_43EA20(contextPtr unsafe.Pointer) int {
 	if digitalAudioDriver_69BAC4 == 0 {
 		return -2147221504 // 0x80040000
 	}
-	*memmap.PtrInt32(0x587000, waveOutServicePreferenceOffset_59DEFC) = 0
+	*memmap.PtrInt32(0x587000, waveOutServicePreferenceOffset_59DEFC) = ail.DefaultMixLead
 	ctx.VoiceLimit = 24
 	return 0
 }
@@ -304,6 +305,7 @@ func initializeNativeAudioPlayback_4311F0() int {
 		shutdownAILServices_43E9F0()
 		return 0
 	}
+	*memmap.PtrInt32(0x587000, waveOutServicePreferenceOffset_59DEFC) = ail.DefaultMixLead
 	audioMaster, _ = alloc.New(timer.TimerGroup{})
 	audioMaster.Init()
 	legacy.SetPlaybackAudioContext_6991F4(nil)

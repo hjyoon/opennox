@@ -36776,6 +36776,27 @@
       "size": 181,
       "sha256": "2918d7597305e5bb1bdeddc6dadd0215895bfc8a919a6a875993795e6aee7e91",
       "purpose": "Reserves a receive slot, allocates the declared length and accepts a nonempty transfer."
+    },
+    {
+      "name": "cancelNetXferReceive_40B720",
+      "address": "0x0040B720",
+      "size": 22,
+      "sha256": "300e9950110f115bf2dc69d1b412da9a9ba750d22cfaa99c48f13be8a5616cae",
+      "purpose": "Frees queued blocks and resets the receive slot by number. The initial receive allocation and active count are not cleared by this path."
+    },
+    {
+      "name": "abortNetXferReceive_40B530",
+      "address": "0x0040B530",
+      "size": 93,
+      "sha256": "2c6746da92902a827717b51ca78438872672265551f57948d8fb9fd08f401c73",
+      "purpose": "Sends a receive failure, decrements the active count and resets the slot after freeing its queued blocks."
+    },
+    {
+      "name": "updateNetXferReceiveTimeouts_40B790",
+      "address": "0x0040B790",
+      "size": 114,
+      "sha256": "7de84cdafa2b6831cd7f1bff05a3e4d1ddb2ca178a62f8c96d3378e07d1325cf",
+      "purpose": "Aborts a receive when the game frame exceeds the last update by more than 900."
     }
   ],
   "data": [

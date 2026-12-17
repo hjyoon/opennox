@@ -43,6 +43,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		}
 		return true
 	case netmsg.MSG_CLIENT_CLOSE_ACK:
+		s.NetXfer.PeerClosed(server.XferConn{Conn: s.NetStr.ConnByPlayerInd(playerIndex)})
 		legacy.ReleaseDisconnectedPlayer_4DE7C0(playerIndex)
 		return true
 	case netmsg.MSG_CODE37: // 0051CE77 refreshes the receive frame without a unit.

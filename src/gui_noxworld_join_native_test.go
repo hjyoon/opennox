@@ -16,6 +16,7 @@ import (
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/noxnet/netxfer"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/lobby"
 	"github.com/opennox/opennox/v1/client"
@@ -62,6 +63,45 @@ func TestCloseClientConnectionBeforeStreamExists(t *testing.T) {
 	c.closeClientConnection_43CC80()
 	if *mask != 0 {
 		t.Fatalf("important recipient mask after closing failed join = %#x", *mask)
+	}
+}
+
+func TestCloseClientConnectionRetiresCharacterTransfers(t *testing.T) {
+	mask := legacy.ImportantRecipientMaskPtr_85B404()
+	previous := *mask
+	t.Cleanup(func() { *mask = previous })
+	core := server.New(nil, nil, strman.New())
+	t.Cleanup(core.Close)
+	core.NetXfer.Reset(1)
+	conn, err := core.NetStr.NewClient(&netstr.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := &Client{Client: &client.Client{Server: core, Conn: conn}}
+	peer := server.XferConn{Conn: conn.Conn}
+	aborts := 0
+	if _, ok := core.NetXfer.StartSend(peer, netxfer.Data{Action: server.NetXferSaveServer, Data: []byte("upload")}, nil, func(netxfer.Error) {
+		aborts++
+	}); !ok {
+		t.Fatal("could not start initial upload")
+	}
+	core.NetXfer.HandleStart(peer, time.Second, &netxfer.MsgStart{Act: server.NetXferSavedata, Size: 6})
+	c.closeClientConnection_43CC80()
+	if aborts != 1 {
+		t.Fatalf("close aborted %d uploads, want one", aborts)
+	}
+
+	next, err := core.NetStr.NewClient(&netstr.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	peer = server.XferConn{Conn: next.Conn}
+	var received string
+	core.NetXfer.OnReceive(func(_ server.XferConn, data netxfer.Data) { received = string(data.Data) })
+	core.NetXfer.HandleStart(peer, time.Second, &netxfer.MsgStart{Act: server.NetXferSavedata, Size: 3})
+	core.NetXfer.HandleData(peer, time.Second, &netxfer.MsgData{Chunk: 1, Data: []byte("new")})
+	if received != "new" {
+		t.Fatalf("next connection's download = %q, want new", received)
 	}
 }
 

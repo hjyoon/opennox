@@ -158,7 +158,19 @@ func (x *Receiver[C]) get(conn C, rid RecvID) *recvStream[C] {
 	if int(rid) >= len(x.arr) {
 		return nil
 	}
-	return x.arr[rid]
+	p := x.arr[rid]
+	if p == nil || p.conn != conn {
+		return nil
+	}
+	return p
+}
+
+func (x *Receiver[C]) closePeer(conn C) {
+	for _, p := range x.arr {
+		if p != nil && p.conn == conn {
+			p.Close()
+		}
+	}
 }
 
 func (x *Receiver[C]) Update(ts time.Duration) {

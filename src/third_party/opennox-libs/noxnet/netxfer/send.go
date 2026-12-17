@@ -303,15 +303,19 @@ func (x *Sender[C]) Send(ctx context.Context, conn C, p Data) error {
 }
 
 func (x *Sender[C]) CancelAll(conn C) {
+	x.cancelPeer(conn, true)
+}
+
+func (x *Sender[C]) cancelPeer(conn C, notify bool) {
 	for _, it := range x.arr {
 		if it == nil || it.conn != conn {
 			continue
 		}
-		if it.state == sendStarted {
-			// Before acceptance there is no remote receive slot to cancel.
-			it.Abort()
-		} else {
+		if notify && it.state == sendAccepted {
 			it.Cancel(ErrClosed)
+		} else {
+			// Only accepted transfers on usable connections can send a cancel.
+			it.Abort()
 		}
 	}
 }

@@ -400,7 +400,9 @@ func playerLatency_554240(playerIndex ntype.PlayerInd) int {
 // GAME.EXE VA 0x43CC80, PE32 file offset 0x03CC80.
 func (c *Client) closeClientConnection_43CC80() {
 	if c.Conn != nil {
+		peer := server.XferConn{Conn: c.Conn.Conn}
 		c.Conn.SendClientClose()
+		c.Server.NetXfer.PeerClosed(peer)
 	}
 	legacy.SetImportantRecipientMask_85B404(0)
 }

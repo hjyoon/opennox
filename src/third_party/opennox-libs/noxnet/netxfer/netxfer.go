@@ -45,6 +45,19 @@ func (x *State[C]) Update(ts time.Duration) {
 	x.Receiver.Update(ts)
 }
 
+// CancelAll releases transfers for a departing peer while its transport can
+// still send the cancellation for accepted outbound transfers.
+func (x *State[C]) CancelAll(conn C) {
+	x.Receiver.closePeer(conn)
+	x.Sender.cancelPeer(conn, true)
+}
+
+// PeerClosed releases all transfers for a connection that is no longer usable.
+func (x *State[C]) PeerClosed(conn C) {
+	x.Receiver.closePeer(conn)
+	x.Sender.cancelPeer(conn, false)
+}
+
 func (x *State[C]) Handle(conn C, ts time.Duration, m Msg) {
 	switch m := m.(type) {
 	case *MsgStart:

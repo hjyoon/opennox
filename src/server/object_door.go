@@ -44,7 +44,7 @@ func (obj *Object) UpdateDataDoor() *DoorUpdateData {
 }
 
 type serverDoors struct {
-	questSilverKeySharing bool // GAME.EXE global VA 00750440.
+	questSilverKeySharing_750440 uint32 // GAME.EXE 004D72B4 stores the full DWORD.
 
 	keyHolder    *Object
 	keyHolderSet bool
@@ -52,9 +52,21 @@ type serverDoors struct {
 
 // QuestSilverKeySharing_4D72C0 reports whether party members can use each other's silver keys.
 func (s *serverDoors) QuestSilverKeySharing_4D72C0() bool {
-	return s.questSilverKeySharing
+	return s.QuestSilverKeySharingWord_4D72C0() == 1
 }
 
 func (s *serverDoors) SetQuestSilverKeySharing_4D72B0(enabled bool) {
-	s.questSilverKeySharing = enabled
+	word := uint32(0)
+	if enabled {
+		word = 1
+	}
+	s.SetQuestSilverKeySharingWord_4D72B0(word)
+}
+
+func (s *serverDoors) QuestSilverKeySharingWord_4D72C0() uint32 {
+	return s.questSilverKeySharing_750440
+}
+
+func (s *serverDoors) SetQuestSilverKeySharingWord_4D72B0(word uint32) {
+	s.questSilverKeySharing_750440 = word
 }

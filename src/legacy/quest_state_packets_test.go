@@ -69,3 +69,26 @@ func TestQuestStageAndWarpPacketsRetainTheirQueueModes(t *testing.T) {
 	checkObjectStatusPacket(t, first, 6, []byte{0xf0, 29, 0xfc, 0xfe}, 0, 1)
 	checkObjectStatusPacket(t, importantPacketNextC(first), 6, []byte{0xf0, 24, 0xfb}, 1, 1)
 }
+
+func TestQuestSilverKeySharingCABIStoresFullWord(t *testing.T) {
+	srv := objectStatusTestServer(t, 1)
+	for _, tc := range []struct {
+		set     func()
+		word    uint32
+		enabled bool
+	}{
+		{func() { sub_4D72B0(0) }, 0, false},
+		{func() { sub_4D72B0(1) }, 1, true},
+		{func() { sub_4D72B0(2) }, 2, false},
+		{func() { sub_4D72B0(-2147483648) }, 0x80000000, false},
+		{func() { sub_4D72B0(-1) }, 0xffffffff, false},
+	} {
+		tc.set()
+		if got := uint32(sub_4D72C0()); got != tc.word {
+			t.Errorf("state word %#x, want %#x", got, tc.word)
+		}
+		if got := srv.Doors.QuestSilverKeySharing_4D72C0(); got != tc.enabled {
+			t.Errorf("for state %#x, enabled is %v, want %v", tc.word, got, tc.enabled)
+		}
+	}
+}

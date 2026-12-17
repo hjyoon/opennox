@@ -58,8 +58,8 @@ func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint
 		return uint32(players)
 	}
 	runtime.StoreExitCountdownStart(0)
-	if s.Doors.QuestSilverKeySharing_4D72C0() {
-		return 1
+	if sharingWord := s.Doors.QuestSilverKeySharingWord_4D72C0(); sharingWord != 0 {
+		return sharingWord
 	}
 	s.Doors.SetQuestSilverKeySharing_4D72B0(true)
 	return uint32(s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0()))

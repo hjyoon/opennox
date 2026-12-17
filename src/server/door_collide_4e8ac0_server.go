@@ -135,10 +135,7 @@ func (s *Server) DoorCollide4E8AC0(
 			})
 		},
 		questKeyState: func() int32 {
-			if s.Doors.QuestSilverKeySharing_4D72C0() {
-				return 1
-			}
-			return 0
+			return int32(s.Doors.QuestSilverKeySharingWord_4D72C0())
 		},
 		delayedDelete: runtime.DelayedDelete,
 	})

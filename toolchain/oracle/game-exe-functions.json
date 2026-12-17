@@ -36839,6 +36839,34 @@
       "size": 209,
       "sha256": "f5fb3536fc4bbc01eb2766cb01b37cf11f0f8a4eab1a78f76cb342a2d75f2132",
       "purpose": "Reads the stored entry frame before the game frame, checks the party's gate state and returns eligible players when the warp is denied."
+    },
+    {
+      "name": "questExitTimeout_4D71F0",
+      "address": "0x004D71F0",
+      "size": 132,
+      "sha256": "dcf4ba8165352eb45365e6dd4c805a378fb6cd624340a1e123b8eb8144a5d2c6",
+      "purpose": "Clears the expired exit countdown, returning an existing nonzero silver-key state verbatim or starting and broadcasting sharing."
+    },
+    {
+      "name": "sendQuestSilverKeySharing_4D7280",
+      "address": "0x004D7280",
+      "size": 44,
+      "sha256": "cc605e89c7469db2676ee76fccde74c3fca12b3499e2e55e59cbac1c4b93cde9",
+      "purpose": "Puts the low byte of the sharing argument into the three-byte sequenced Quest notification."
+    },
+    {
+      "name": "setQuestSilverKeySharingWord_4D72B0",
+      "address": "0x004D72B0",
+      "size": 10,
+      "sha256": "6f53de5f96ba8f5d8ee5ff0b7ffa4ba2d2946915e8ae85e647abceaa7b5cb8da",
+      "purpose": "Stores all 32 bits of the Quest silver-key sharing state at 00750440."
+    },
+    {
+      "name": "questSilverKeySharingWord_4D72C0",
+      "address": "0x004D72C0",
+      "size": 6,
+      "sha256": "1419151b953ada3f887c32d93eb1172c69df81386a643b06d1c9e49c8c12c514",
+      "purpose": "Loads the complete Quest silver-key sharing state. Door and session callers compare it with one."
     }
   ],
   "data": [

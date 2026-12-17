@@ -5,6 +5,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 func TestDoorCheckKey4E8910NativeUsesLowTypeWordAndNamedDoorFields(t *testing.T) {
@@ -45,6 +47,27 @@ func TestDoorCheckKey4E8910NativeEarlyGatesAndNilUnitFault(t *testing.T) {
 		}
 	}()
 	s.DoorCheckKey(nil, &Object{UpdateData: unsafe.Pointer(&DoorUpdateData{LockCode: 1})})
+}
+
+func TestDoorCheckKey4E8910NativeSharesKeysOnlyWithWordOne(t *testing.T) {
+	preserveQuestWarpGateFlags4D71F0(t)
+	noxflags.SetGame(noxflags.GameModeQuest)
+	f := newQuestWarpGateFixture4D71F0(2)
+	key := &Object{TypeInd: 7, ObjClass: object.ClassKey}
+	f.server.Types.fast.silverKey = 7
+	f.units[1].InvFirstItem = key
+	door := &Object{UpdateData: unsafe.Pointer(&DoorUpdateData{LockCode: 1})}
+
+	for _, word := range []uint32{0, 1, 2, 0x80000000, 0xffffffff} {
+		f.server.Doors.SetQuestSilverKeySharingWord_4D72B0(word)
+		var want *Object
+		if word == 1 {
+			want = key
+		}
+		if got := f.server.DoorCheckKey(&f.units[0], door); got != want {
+			t.Errorf("sharing state %#x produced key %p, want %p", word, got, want)
+		}
+	}
 }
 
 func TestPlayersHaveSilverKey4E8A10NativeSelectsLastActiveUnit(t *testing.T) {

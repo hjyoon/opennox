@@ -171,6 +171,29 @@ func TestQuestExitTimeout4D71F0UsesUnsignedFrameWrapAndBroadcasts(t *testing.T) 
 	runtime.KeepAlive(f)
 }
 
+func TestQuestExitTimeout4D71F0ReturnsExistingSharingWord(t *testing.T) {
+	preserveQuestWarpGateFlags4D71F0(t)
+	f := newQuestWarpGateFixture4D71F0(2)
+	f.updates[0].QuestExit = new(Object)
+	f.server.SetFrame(9100)
+	f.server.NetSendPacketXxx = func(int, []byte, *Object, int, int) int {
+		t.Error("sharing state was already set, want no broadcast")
+		return 0
+	}
+	for _, word := range []uint32{1, 2, 0x80000000, 0xffffffff} {
+		f.server.Doors.SetQuestSilverKeySharingWord_4D72B0(word)
+		start := uint32(100)
+		got := f.server.QuestExitTimeout4D71F0(QuestWarpGateRuntime4D71F0{
+			ExitCountdownStart:      func() uint32 { return start },
+			StoreExitCountdownStart: func(frame uint32) { start = frame },
+		})
+		if got != word || start != 0 || f.server.Doors.QuestSilverKeySharingWord_4D72C0() != word {
+			t.Errorf("sharing state %#x returned %#x with timeout frame %d", word, got, start)
+		}
+	}
+	runtime.KeepAlive(f)
+}
+
 func TestQuestSetWarpEnabled4D7520CapturesSuccessorBeforeSetOff(t *testing.T) {
 	f := newQuestWarpGateFixture4D71F0(1)
 	first := &Object{ObjClass: object.ClassExit, ObjSubClass: object.SubClass(2)}

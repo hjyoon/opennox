@@ -172,12 +172,12 @@ func sub_57B500(gridX32, gridY32 int32, flags C.char) C.char {
 
 //export sub_4D72C0
 func sub_4D72C0() C.int {
-	return C.int(bool2int(GetServer().S().Doors.QuestSilverKeySharing_4D72C0()))
+	return C.int(int32(GetServer().S().Doors.QuestSilverKeySharingWord_4D72C0()))
 }
 
 //export sub_4D72B0
-func sub_4D72B0(enabled C.int) {
-	GetServer().S().Doors.SetQuestSilverKeySharing_4D72B0(enabled != 0)
+func sub_4D72B0(sharingWord C.int) {
+	GetServer().S().Doors.SetQuestSilverKeySharingWord_4D72B0(uint32(sharingWord))
 }
 
 //export nox_xxx_wallFlags

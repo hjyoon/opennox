@@ -3,36 +3,24 @@ package client
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/things"
+
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
 type AnimKind uint32
 
 const (
-	AnimOneShot       = AnimKind(0)
-	AnimOneShotRemove = AnimKind(1)
-	AnimLoop          = AnimKind(2)
-	AnimLoopAndFade   = AnimKind(3)
-	AnimRandom        = AnimKind(4)
-	AnimSlave         = AnimKind(5)
+	AnimOneShot       = AnimKind(things.AnimationOneShot)
+	AnimOneShotRemove = AnimKind(things.AnimationOneShotRemove)
+	AnimLoop          = AnimKind(things.AnimationLoop)
+	AnimLoopAndFade   = AnimKind(things.AnimationLoopAndFade)
+	AnimRandom        = AnimKind(things.AnimationRandom)
+	AnimSlave         = AnimKind(things.AnimationSlave)
 )
 
-func ParseAnimKind(str string) AnimKind {
-	switch str {
-	case "OneShot":
-		return AnimOneShot
-	case "OneShotRemove":
-		return AnimOneShotRemove
-	case "Loop":
-		return AnimLoop
-	case "LoopAndFade":
-		return AnimLoopAndFade
-	case "Random":
-		return AnimRandom
-	case "Slave":
-		return AnimSlave
-	}
-	return AnimOneShot
+func ParseAnimKind(name string) AnimKind {
+	return AnimKind(things.ParseDrawAnimationKind_44B4C0(name))
 }
 
 type AnimationVector struct {

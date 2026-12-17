@@ -33,7 +33,7 @@ func TestImageResources_415700UsesNativeRowsAndPlayback(t *testing.T) {
 	data = append(appendTestImageName(data, ""), ImageRefStatic)
 	data = binary.LittleEndian.AppendUint32(data, 2)
 	data = append(appendTestImageName(data, "turn"), ImageRefAnimated, 3, 2)
-	data = appendTestImageName(data, "OneShot")
+	data = appendTestImageName(data, "OneShot\x00note")
 	data = binary.LittleEndian.AppendUint32(data, 3)
 	data = binary.LittleEndian.AppendUint32(data, 0xffffffff)
 	data = appendTestImageName(append(data, 3), "missing.pcx")

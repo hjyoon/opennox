@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 )
 
 type Image struct {
@@ -43,23 +44,48 @@ func (k AnimationKind) MarshalText() ([]byte, error) {
 }
 
 func (k *AnimationKind) UnmarshalText(text []byte) error {
-	switch s := string(text); s {
-	default:
-		return fmt.Errorf("unsupported anim type: %q", s)
-	case "OneShot":
-		*k = AnimationOneShot
-	case "OneShotRemove":
-		*k = AnimationOneShotRemove
-	case "Loop":
-		*k = AnimationLoop
-	case "LoopAndFade":
-		*k = AnimationLoopAndFade
-	case "Random":
-		*k = AnimationRandom
-	case "Slave":
-		*k = AnimationSlave
+	name := string(text)
+	kind, ok := animationKindByName(name)
+	if !ok {
+		return fmt.Errorf("unsupported anim type: %q", name)
 	}
+	*k = kind
 	return nil
+}
+
+func animationKindByName(name string) (AnimationKind, bool) {
+	switch name {
+	case "OneShot":
+		return AnimationOneShot, true
+	case "OneShotRemove":
+		return AnimationOneShotRemove, true
+	case "Loop":
+		return AnimationLoop, true
+	case "LoopAndFade":
+		return AnimationLoopAndFade, true
+	case "Random":
+		return AnimationRandom, true
+	case "Slave":
+		return AnimationSlave, true
+	default:
+		return AnimationOneShot, false
+	}
+}
+
+// ParseDrawAnimationKind_44B4C0 decodes a GAME.EXE DRAW playback name. The
+// original compares a NUL-terminated string and uses OneShot for unknown names.
+func ParseDrawAnimationKind_44B4C0(name string) AnimationKind {
+	name, _, _ = strings.Cut(name, "\x00")
+	kind, _ := animationKindByName(name)
+	return kind
+}
+
+// ParseNamedImageAnimationKind_42F865 decodes a GAME.EXE IMAG playback name.
+// Named images accept OneShot and Loop.
+func ParseNamedImageAnimationKind_42F865(name string) (AnimationKind, bool) {
+	name, _, _ = strings.Cut(name, "\x00")
+	kind, ok := animationKindByName(name)
+	return kind, ok && (kind == AnimationOneShot || kind == AnimationLoop)
 }
 
 const (
@@ -199,7 +225,7 @@ func (f *Reader) readImage() (*Image, error) {
 		img.Img = iind
 		return img, nil
 	case 2:
-		ani, err := f.readAnimation()
+		ani, err := f.readAnimation(true)
 		if err != nil {
 			return nil, err
 		}

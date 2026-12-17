@@ -2905,11 +2905,25 @@
       "purpose": "Loads the frame count, frame delay and playback kind into the 16-byte animated draw record before resolving the frame array."
     },
     {
+      "name": "parseDrawAnimationKind_44B4C0",
+      "address": "0x0044B4C0",
+      "size": 159,
+      "sha256": "033fb6488ea947fa8b14de616dffab40222302a43985fd3abe974dfeaeca892f",
+      "purpose": "Compares six NUL-terminated DRAW playback names and returns OneShot for an unrecognized name."
+    },
+    {
       "name": "parseConditionalDraw_44B560",
       "address": "0x0044B560",
       "size": 405,
       "sha256": "b9fc35e49a2c8b7eb49d7de045d11dfb6fee0b7fbb8c8252ec6dffdee3ae4337",
       "purpose": "Allocates 56 bytes, writes the size marker 16 and loads each state's frame count, frame delay, playback kind and frame array."
+    },
+    {
+      "name": "readAnimationVectorHeader_44B8B0",
+      "address": "0x0044B8B0",
+      "size": 129,
+      "sha256": "025a9ce94b1d7431f150720e845975cfe02edc86267eef5c63de5362fbece0b8",
+      "purpose": "Reads the frame count and delay as bytes and stores them as WORDs. The counted playback name is NUL-terminated before lookup."
     },
     {
       "name": "nox_things_animate_state_draw_parse_44BD90",

@@ -3,22 +3,64 @@ package things
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/opennox/libs/player"
 )
 
+func drawArchiveReaderForTest(kind string, payload []byte) *Reader {
+	sizeStart := (len(kind) + 1 + 7) &^ 7
+	data := make([]byte, sizeStart, sizeStart+8+len(payload))
+	data[0] = byte(len(kind))
+	copy(data[1:], kind)
+	data = binary.LittleEndian.AppendUint64(data, uint64(len(payload)))
+	data = append(data, payload...)
+	return NewReader(bytes.NewReader(data))
+}
+
+func TestClientDrawAndImagePlaybackNames(t *testing.T) {
+	payload := append([]byte{1, 7, 9}, "Loop\x00note"...)
+	payload = binary.LittleEndian.AppendUint32(payload, 31)
+	draw, err := drawArchiveReaderForTest("AnimateDraw", payload).readThingDraw(false)
+	if err != nil {
+		t.Errorf("DRAW loop token: %v", err)
+	} else if animation := draw.(AnimateDraw).Anim; animation.Kind != AnimationLoop || animation.FrameDelay != 7 ||
+		len(animation.Frames) != 1 || animation.Frames[0].Ind != 31 {
+		t.Errorf("DRAW loop animation = %+v", animation)
+	}
+	payload = append([]byte{0, 9, 5}, "Other"...)
+	draw, err = drawArchiveReaderForTest("AnimateDraw", payload).readThingDraw(false)
+	if err != nil {
+		t.Errorf("DRAW unknown token: %v", err)
+	} else if kind := draw.(AnimateDraw).Anim.Kind; kind != AnimationOneShot {
+		t.Errorf("DRAW unknown playback = %v, want OneShot", kind)
+	}
+
+	image, err := NewReader(strings.NewReader("\x03row\x02\x00\x07\x09Loop\x00note")).readImage()
+	if err != nil {
+		t.Errorf("IMAG loop token: %v", err)
+	} else if image.Ani.Kind != AnimationLoop || image.Ani.FrameDelay != 7 {
+		t.Errorf("IMAG loop animation = %+v", image.Ani)
+	}
+	for _, token := range []string{"Other", "Random"} {
+		wire := append([]byte("\x03row\x02\x00\x07"), byte(len(token)))
+		wire = append(wire, token...)
+		if _, err := NewReader(bytes.NewReader(wire)).readImage(); err == nil {
+			t.Errorf("IMAG accepted playback %q", token)
+		}
+	}
+	var kind AnimationKind
+	if err := json.Unmarshal([]byte(`"Loop\u0000note"`), &kind); err == nil {
+		t.Error("JSON accepted a playback name with embedded NUL")
+	}
+}
+
 func TestServerDrawUsesOriginalAnimationCStringTokens(t *testing.T) {
 	// The archive stores the STAT and END section tags in reverse byte order.
 	readDraw := func(kind, payload string) (Draw, error) {
-		sizeStart := (len(kind) + 1 + 7) &^ 7
-		data := make([]byte, sizeStart, sizeStart+8+len(payload))
-		data[0] = byte(len(kind))
-		copy(data[1:], kind)
-		data = binary.LittleEndian.AppendUint64(data, uint64(len(payload)))
-		data = append(data, payload...)
-		return NewReader(bytes.NewReader(data)).ReadServerThingDraw()
+		return drawArchiveReaderForTest(kind, []byte(payload)).ReadServerThingDraw()
 	}
 	t.Run("monster playback", func(t *testing.T) {
 		draw, err := readDraw("MonsterDraw", "TATS\x08\x12ButtonPress\x00unused\x01\x00\x00\xfe\x09Loop\x00note DNE")

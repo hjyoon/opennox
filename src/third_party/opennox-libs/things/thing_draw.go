@@ -192,7 +192,7 @@ type UnknownDraw struct {
 
 func (UnknownDraw) isDraw() {}
 
-func (f *Reader) readAnimation() (*Animation, error) {
+func (f *Reader) readAnimation(namedImage bool) (*Animation, error) {
 	frameCount, err := f.readU8()
 	if err != nil {
 		return nil, err
@@ -201,16 +201,24 @@ func (f *Reader) readAnimation() (*Animation, error) {
 	if err != nil {
 		return nil, err
 	}
-	playbackName, err := f.readBytes8()
+	playbackName, err := f.readString8()
 	if err != nil {
 		return nil, err
 	}
+	var kind AnimationKind
+	if namedImage {
+		var ok bool
+		kind, ok = ParseNamedImageAnimationKind_42F865(playbackName)
+		if !ok {
+			return nil, fmt.Errorf("unsupported anim type: %q", playbackName)
+		}
+	} else {
+		kind = ParseDrawAnimationKind_44B4C0(playbackName)
+	}
 	animation := &Animation{
 		FrameDelay: frameDelay,
+		Kind:       kind,
 		Frames:     make([]ImageRef, 0, frameCount),
-	}
-	if err := animation.Kind.UnmarshalText(playbackName); err != nil {
-		return nil, err
 	}
 	for range int(frameCount) {
 		frame, err := f.readImageRef()
@@ -248,7 +256,7 @@ func (f *Reader) readAnimations8() ([]Animation, error) {
 	}
 	out := make([]Animation, 0, n)
 	for i := 0; i < int(n); i++ {
-		ani, err := f.readAnimation()
+		ani, err := f.readAnimation(false)
 		if err != nil {
 			return nil, err
 		}
@@ -531,7 +539,7 @@ func (f *Reader) readThingDraw(serverOnly bool) (Draw, error) {
 		}
 	case "AnimateDraw", "GlyphDraw", "WeaponAnimateDraw", "ArmorAnimateDraw",
 		"FlagDraw", "SphericalShieldDraw", "SummonEffectDraw":
-		anim, err := f.readAnimation()
+		anim, err := f.readAnimation(false)
 		if err != nil {
 			return nil, err
 		}

@@ -6,6 +6,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/binenc"
+	"github.com/opennox/libs/things"
+
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -103,13 +105,8 @@ func readImageResourceAnimation_42F7DF(reader *binenc.Reader, ref *ImageRef, res
 	if !ok {
 		return io.ErrUnexpectedEOF
 	}
-	var playbackMode byte
-	switch playbackName {
-	case "OneShot":
-		playbackMode = ImageAnimationOneShot
-	case "Loop":
-		playbackMode = ImageAnimationLoop
-	default:
+	playbackKind, ok := things.ParseNamedImageAnimationKind_42F865(playbackName)
+	if !ok {
 		return fmt.Errorf("unexpected anim type: %q", playbackName)
 	}
 
@@ -128,7 +125,7 @@ func readImageResourceAnimation_42F7DF(reader *binenc.Reader, ref *ImageRef, res
 		FrameImages:  &frames[0],
 		FrameCount:   frameCount,
 		FrameDelay:   frameDelay,
-		PlaybackMode: playbackMode,
+		PlaybackMode: byte(playbackKind),
 	}
 	ref.IndexOrAnimation = animation.C()
 	return nil

@@ -34,7 +34,7 @@ func appendZeroFrameState(dst []byte, params uint32, delay byte, kind string) []
 
 func TestParseAnimStateDrawDataUsesNativeLayout(t *testing.T) {
 	var data []byte
-	data = appendZeroFrameState(data, 2, 7, "Loop")
+	data = appendZeroFrameState(data, 2, 7, "Loop\x00note")
 	data = appendZeroFrameState(data, 4, 8, "OneShot")
 	data = appendZeroFrameState(data, 8, 9, "Slave")
 	data = appendAnimationU32(data, 0x454E4420) // "END "

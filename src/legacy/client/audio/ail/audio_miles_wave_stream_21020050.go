@@ -115,9 +115,21 @@ type milesWaveStream struct {
 	inMemory           bool
 	prepared           bool
 	addressed          bool
+	pauseRequested     bool // Bit 3 of the stream flags at +0x9c.
 	readError          bool
 	nextByte           int64
 	input              [2][]byte
+}
+
+func (s *audioStream) pcmWave() *milesWaveStream {
+	if s.mixed == nil || s.mixed.mp3 != nil {
+		return nil
+	}
+	return s.mixed
+}
+
+func (m *milesWaveStream) hasPlaybackBuffer() bool {
+	return m.prepared || (m.inMemory && m.addressed)
 }
 
 func openMilesWaveStream_2101FD40(d *audioDriver, name string, requested int) (*milesWaveStream, error) {
@@ -290,21 +302,26 @@ func (m *milesWaveStream) readSlot(slot byte) {
 	*buf = audioSampleBuf{buf: m.input[slot][:n], end: n == 0}
 }
 
+func (m *milesWaveStream) prepareWave_2101FB60() {
+	if m.prepared {
+		return
+	}
+	// 2101FB96 installs the first in-memory sample address and starts
+	// it from zero, replacing any seek made before it had an address.
+	if m.inMemory && !m.addressed {
+		m.nextByte = 0
+	}
+	m.voice.singleSlot = m.inMemory
+	m.readSlot(0)
+	m.prepared, m.addressed = true, true
+	m.voice.status.Store(SampleStatusPlaying)
+}
+
 func (m *milesWaveStream) mixFragment(build []int32, scratch []int16) (int, bool) {
 	if m.mp3 != nil {
 		return m.mixMP3Fragment(build, scratch)
 	}
-	if !m.prepared {
-		// 2101FB96 installs the first in-memory sample address and starts
-		// it from zero, replacing any seek made before it had an address.
-		if m.inMemory && !m.addressed {
-			m.nextByte = 0
-		}
-		m.voice.singleSlot = m.inMemory
-		m.readSlot(0)
-		m.prepared, m.addressed = true, true
-		m.voice.status.Store(SampleStatusPlaying)
-	}
+	m.prepareWave_2101FB60()
 	if !m.inMemory {
 		m.readSlot(m.voice.current ^ 1)
 	}

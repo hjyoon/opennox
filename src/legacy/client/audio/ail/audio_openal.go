@@ -717,7 +717,11 @@ func (h Stream) Pause(pause bool) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	wave := s.pcmWave()
 	if pause {
+		if wave != nil {
+			wave.pauseRequested = true
+		}
 		if s.status == SampleStatusPlaying {
 			s.status = SampleStatusPaused
 			// Miles 21020D00 stops filling this sample into the mix.
@@ -727,6 +731,16 @@ func (h Stream) Pause(pause bool) {
 			}
 		}
 		return
+	}
+	if wave != nil {
+		wave.pauseRequested = false
+		if s.status == SampleStatusDone {
+			if wave.hasPlaybackBuffer() {
+				return // 21020D1B leaves a completed sample at its current position.
+			}
+		} else {
+			wave.prepareWave_2101FB60()
+		}
 	}
 	s.status = SampleStatusPlaying
 	if s.mixed == nil && s.source.State() == openal.Paused {
@@ -988,6 +1002,16 @@ func (h Stream) SetPosition(offset int) {
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
 	if s.mixed != nil {
+		if wave := s.pcmWave(); wave != nil && !wave.inMemory {
+			// 21020B8B preserves an active buffered stream's play request.
+			// A paused stream waits for another start or resume after the seek.
+			if wave.pauseRequested {
+				s.status = SampleStatusDone
+				wave.pauseRequested = false
+			} else if s.status == SampleStatusDone && wave.prepared {
+				s.status = SampleStatusPlaying
+			}
+		}
 		s.mixed.setPosition_21020A10(offset)
 		return
 	}
@@ -1031,6 +1055,16 @@ func (h Stream) Start() {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	if wave := s.pcmWave(); wave != nil {
+		wave.pauseRequested = false
+		// 21020C70 restarts an addressed sample or a prepared buffered
+		// stream. An explicit buffered seek clears preparation first.
+		if wave.hasPlaybackBuffer() {
+			wave.setPosition_21020A10(0)
+		} else if !wave.inMemory && s.status == SampleStatusPlaying {
+			wave.prepareWave_2101FB60()
+		}
+	}
 	s.status = SampleStatusPlaying
 }
 
@@ -1151,6 +1185,10 @@ func (h Stream) Status() int {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	if wave := s.pcmWave(); wave != nil && s.status == SampleStatusPaused && !wave.hasPlaybackBuffer() {
+		// 21020650 reports the underlying sample as done before it has a buffer.
+		return SampleStatusDone
+	}
 	return s.status
 }
 

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
 func TestMilesMusicInputPosition_21020BE0(t *testing.T) {
@@ -55,6 +57,132 @@ func TestMilesMusicInputPosition_21020BE0(t *testing.T) {
 			if pos := stream.position_21020BE0(); pos != tc.firstBytes || stream.nextByte <= int64(pos) {
 				t.Fatalf("after first fragment = %d, want %d with input staged through %d", pos, tc.firstBytes, stream.nextByte)
 			}
+		})
+	}
+}
+
+func TestMilesWaveStreamStartPauseAndSeek(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		frames   int
+		inMemory bool
+	}{
+		{"in-memory", 4000, true},
+		{"buffered", 130000, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Match the test signal used with Miles 21020C70 and 21020CE0.
+			const headerBytes = 44
+			header, _ := pcmSeekWAV(t, 1, 22050, false)
+			data := make([]byte, headerBytes+2*tc.frames)
+			copy(data, header[:headerBytes])
+			binary.LittleEndian.PutUint32(data[4:], uint32(len(data)-8))
+			binary.LittleEndian.PutUint32(data[40:], uint32(2*tc.frames))
+			for i := range tc.frames {
+				binary.LittleEndian.PutUint16(data[headerBytes+2*i:], uint16(100+i%16000))
+			}
+			path := filepath.Join(t.TempDir(), "music.wav")
+			if err := os.WriteFile(path, data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			handles.InitHigh()
+			t.Cleanup(handles.Release)
+			driver := Driver(handles.New())
+			mixer := &waveOutMixer{}
+			d := &audioDriver{h: driver, mixer: mixer}
+			audioDrivers.Lock()
+			audioDrivers.byHandle[driver] = d
+			audioDrivers.Unlock()
+			t.Cleanup(func() {
+				audioDrivers.Lock()
+				delete(audioDrivers.byHandle, driver)
+				audioDrivers.Unlock()
+			})
+			stream := driver.OpenMusicStream(path)
+			if stream == 0 {
+				t.Fatal("could not open music stream")
+			}
+			t.Cleanup(func() { _ = stream.Close() })
+			if stream.get().mixed.inMemory != tc.inMemory {
+				t.Fatal("fixture selected the wrong Miles buffering mode")
+			}
+			const done, playing, paused = SampleStatusDone, SampleStatusPlaying, SampleStatusPaused
+			check := func(stage string, status, position int) {
+				t.Helper()
+				if gotStatus, gotPos := stream.Status(), stream.Position(); gotStatus != status || gotPos != position {
+					t.Fatalf("%s: status=%d position=%d, want %d and %d", stage, gotStatus, gotPos, status, position)
+				}
+			}
+			mix := func() int16 {
+				d.mu.Lock()
+				defer d.mu.Unlock()
+				mixer.mixDriverSlots_2100EEE0(d, nil)
+				if !mixer.streamFragment.used {
+					return 0
+				}
+				return mixer.streamFragment.pcm[0]
+			}
+			checkPCM := func(stage string, want int16) {
+				t.Helper()
+				if got := mix(); got != want {
+					t.Fatalf("%s: first PCM = %d, want %d", stage, got, want)
+				}
+			}
+			stream.Start()
+			stream.Pause(true)
+			check("paused before first fragment", done, 0)
+			checkPCM("paused before first fragment", 0)
+			stream.Pause(false)
+			checkPCM("first fragment", 100)
+			mix()
+			mix()
+			stream.Pause(true)
+			check("paused active playback", paused, 1080)
+			checkPCM("paused active playback", 0)
+			stream.Pause(false)
+			checkPCM("resumed playback", 640)
+			stream.Start()
+			check("start while playing", playing, 0)
+			checkPCM("start while playing", 100)
+			stream.Pause(true)
+			stream.Start()
+			checkPCM("start while paused", 100)
+
+			stream.SetPosition(2048)
+			stream.Start()
+			if tc.inMemory {
+				checkPCM("in-memory start after seek", 100)
+			} else {
+				checkPCM("buffered start after seek", 1124)
+			}
+			stream.Pause(true)
+			stream.SetPosition(4096)
+			wantStatus := done
+			if tc.inMemory {
+				wantStatus = paused
+			}
+			check("seek while paused", wantStatus, 4096)
+			checkPCM("seek while paused", 0)
+			stream.Pause(false)
+			checkPCM("resume after seeking while paused", 2148)
+
+			stream.SetPosition(tc.frames*2 - 360)
+			mix()
+			mix()
+			check("natural end", done, tc.frames*2)
+			stream.Pause(false)
+			check("resume after natural end", done, tc.frames*2)
+			checkPCM("resume after natural end", 0)
+			stream.SetPosition(2048)
+			if tc.inMemory {
+				check("seek after natural end", done, 2048)
+				checkPCM("seek after natural end", 0)
+			} else {
+				check("buffered seek after natural end", playing, 2048)
+				checkPCM("buffered seek after natural end", 1124)
+			}
+			stream.Start()
+			checkPCM("explicit replay", 100)
 		})
 	}
 }

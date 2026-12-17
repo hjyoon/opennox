@@ -27076,6 +27076,13 @@
       "purpose": "Resolves nonzero trigger then caller script handles through 00511B60 and replaces each handle with the resulting object pointer. PE32 file offset 0x11B0C0."
     },
     {
+      "name": "collisionMotionChecks_51B1FD",
+      "address": "0x0051B1FD",
+      "size": 449,
+      "sha256": "60c87072fa40bd2bdc51b7cb025d4bc7d0ee8f5ddfaa3789e4ba1ec5eabf5637",
+      "purpose": "test force, velocity, displacement and elevation against the rest interval and either quiesce the object or enqueue its collisions"
+    },
+    {
       "name": "sub_537770_call_51B3F7",
       "address": "0x0051B3F7",
       "size": 5,

@@ -10,14 +10,23 @@ import (
 // HasCollisionMotion_51B1FD reports whether this pass should queue the object
 // for collision checks. GAME.EXE PE32 file offset 0x11B1FD.
 func (obj *Object) HasCollisionMotion_51B1FD() bool {
-	// 0051B20F and 0051B221 spill the displacement toward zero. The
-	// symmetric rest interval also covers the subsequent magnitude test.
-	displacementX := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(obj.NextPosition.X), -float64(obj.WorldPosition.X)))
-	displacementY := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(obj.NextPosition.Y), -float64(obj.WorldPosition.Y)))
 	return !(insideCollisionRestRange(obj.MovementForce.X) && insideCollisionRestRange(obj.MovementForce.Y) &&
 		insideCollisionRestRange(obj.HorizontalVelocity.X) && insideCollisionRestRange(obj.HorizontalVelocity.Y) &&
-		insideCollisionRestRange(displacementX) && insideCollisionRestRange(displacementY) &&
+		insideCollisionDisplacementRestRange(obj.NextPosition.X, obj.WorldPosition.X) &&
+		insideCollisionDisplacementRestRange(obj.NextPosition.Y, obj.WorldPosition.Y) &&
 		insideCollisionRestRange(obj.Elevation) && insideCollisionRestRange(obj.VerticalSpeed))
+}
+
+func insideCollisionDisplacementRestRange(next, previous float32) bool {
+	if next == previous {
+		// Equal finite coordinates have zero displacement. Equal infinities
+		// produce an unordered difference and take the collision branch.
+		return !math.IsInf(float64(next), 0)
+	}
+	// 0051B20F and 0051B221 store the displacement toward zero.
+	// The symmetric rest interval also covers the original absolute value.
+	displacement := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(next), -float64(previous)))
+	return insideCollisionRestRange(displacement)
 }
 
 func insideCollisionRestRange(value float32) bool {

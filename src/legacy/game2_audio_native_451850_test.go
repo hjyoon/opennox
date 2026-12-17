@@ -419,6 +419,39 @@ func TestGame2AudioNativeMalformedPolicy452890(t *testing.T) {
 	}
 }
 
+func TestGame2AudioNativeArchiveSoundLookup_40AF50(t *testing.T) {
+	game2AudioTestSetup(t)
+	def := &game2Audio.Definitions[sound.SoundLock]
+	for _, test := range []struct {
+		name string
+		want uint32
+	}{
+		{"lOcK\x00suffix", 1},
+		{"LocK", 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			Game2AudioResetDefinitions()
+			aud := append([]byte{1, 0, 0, 0}, game2AudioTestString(test.name)...)
+			aud = append(aud, 0, 0, 36, 1, 0, 1, 0, 0, 1, 0)
+			if n, err := Game2AudioReadAUDData(aud); n != len(aud) || err != nil {
+				t.Fatalf("AUD read = %d bytes, %v", n, err)
+			}
+			if enabled := def.word(audioDefEnabledWord); enabled != test.want {
+				t.Errorf("AUD Lock enabled = %d, want %d", enabled, test.want)
+			}
+
+			Game2AudioResetDefinitions()
+			avnt := append(game2AudioTestString(test.name), sound.AVNTVolumePercent, 72, sound.AVNTEnd)
+			if n, err := Game2AudioReadAVNTData(avnt); n != len(avnt) || err != nil {
+				t.Fatalf("AVNT read = %d bytes, %v", n, err)
+			}
+			if enabled := def.word(audioDefEnabledWord); enabled != test.want {
+				t.Errorf("AVNT Lock enabled = %d, want %d", enabled, test.want)
+			}
+		})
+	}
+}
+
 func TestGame2AudioNativeContextAndConditionalMirrors451850(t *testing.T) {
 	d := game2AudioTestSetup(t)
 	ctx := game2Audio.Context

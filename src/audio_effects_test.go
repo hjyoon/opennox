@@ -125,6 +125,39 @@ func TestParseNativeAUDAndAVNT(t *testing.T) {
 	}
 }
 
+func TestNativeAudioArchiveSoundLookup_40AF50(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want bool
+	}{
+		{"lOcK\x00suffix", true},
+		{"LocK", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var state nativeAudioEffectsState
+			state.resetDefsLocked()
+			aud := appendAudioString8([]byte{1, 0, 0, 0}, test.name)
+			aud = append(aud, 0, 0, 36, 1, 0, 1, 0, 0, 1, 0)
+			if n, count, err := state.parseAUDLocked(aud); n != len(aud) || count != 1 || err != nil {
+				t.Fatalf("AUD read = %d bytes, %d records, %v", n, count, err)
+			}
+			if def := state.defs[sound.SoundLock]; def.enabled != test.want || test.want && def.volume != 36*163 {
+				t.Errorf("AUD Lock definition = %+v, recognized = %t", def, test.want)
+			}
+
+			state.resetDefsLocked()
+			avnt := appendAudioString8(nil, test.name)
+			avnt = append(avnt, sound.AVNTVolumePercent, 72, sound.AVNTEnd)
+			if n, err := state.parseAVNTLocked(avnt); n != len(avnt) || err != nil {
+				t.Fatalf("AVNT read = %d bytes, %v", n, err)
+			}
+			if def := state.defs[sound.SoundLock]; def.enabled != test.want || test.want && def.volume != 72*163 {
+				t.Errorf("AVNT Lock definition = %+v, recognized = %t", def, test.want)
+			}
+		})
+	}
+}
+
 func TestParseNativeAVNTRejectsUnknownProperty(t *testing.T) {
 	var state nativeAudioEffectsState
 	state.resetDefsLocked()

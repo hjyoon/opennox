@@ -10,14 +10,12 @@ func (s *serverAudio) ReadAVNT(f File) bool {
 		loadInitialized: func() bool {
 			return s.inited
 		},
-		readName: f.ReadString8,
-		resolveSound: func(name string) sound.ID {
-			return sound.ByName(name)
-		},
-		zeroSound: sound.SoundNone,
-		readU8:    f.ReadU8,
-		readI16:   f.ReadI16,
-		skip:      f.Skip,
+		readName:     f.ReadString8,
+		resolveSound: sound.ByLegacyName_40AF50,
+		zeroSound:    sound.SoundNone,
+		readU8:       f.ReadU8,
+		readI16:      f.ReadI16,
+		skip:         f.Skip,
 		descriptor: func(id sound.ID) *serverSoundDescriptor {
 			return &s.bySound[id]
 		},

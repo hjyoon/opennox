@@ -18,11 +18,9 @@ func (s *serverAudio) ReadAUD(f File) bool {
 // the caller-owned input abstraction is Go-native.
 func (s *serverAudio) readAUDRec(f File) bool {
 	return readAudioEventAUDRecord502370(audioEventAUDRecordHooks502370[sound.ID, *serverSoundDescriptor]{
-		readName: f.ReadString8,
-		resolveSound: func(name string) sound.ID {
-			return sound.ByName(name)
-		},
-		zeroSound: sound.SoundNone,
+		readName:     f.ReadString8,
+		resolveSound: sound.ByLegacyName_40AF50,
+		zeroSound:    sound.SoundNone,
 		loadInitialized: func() bool {
 			return s.inited
 		},

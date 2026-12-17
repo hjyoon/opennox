@@ -35700,6 +35700,20 @@
       "purpose": "Executed original positional ambient root or handle helper under declared definition/viewport/channel services. 169 startup-PC53 contexts; position covers378/387bytes (nine defensive volume-clamp bytes unobserved), handle/store/conversion complete. No full Miles scheduler or transitive audio equivalence claim."
     },
     {
+      "name": "readClientAVNTEventName_452890",
+      "address": "0x00452890",
+      "size": 58,
+      "sha256": "280df690aabea18b0e89d9a2e4580bdcf80f1dc28d8faf9ee4c278759258540a",
+      "purpose": "Reads the counted AVNT event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052890."
+    },
+    {
+      "name": "readClientAUDEventName_452BD0",
+      "address": "0x00452BD0",
+      "size": 43,
+      "sha256": "bdfc3d0ecd99b36b92ebff0e872e9a50d5ed8fbf53bfd6ea04403db5ca10f698",
+      "purpose": "Reads the counted AUD event name and calls the ASCII sound lookup at 0040AF50. PE32 file offset 0x052BD0."
+    },
+    {
       "name": "original_ambient_handle_45a9b0",
       "address": "0x00452EB0",
       "size": 40,

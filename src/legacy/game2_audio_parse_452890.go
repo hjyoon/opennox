@@ -162,7 +162,7 @@ func game2AudioParseAVNT452890(f *binfile.MemFile, scratch unsafe.Pointer) int32
 	if r.bad {
 		return 0
 	}
-	id := int32(sound.ByName(name))
+	id := int32(sound.ByLegacyName_40AF50(name))
 	p := game2AudioLookup452270(id)
 	if id == 0 || p == nil {
 		game2AudioSkipInner(&r)
@@ -297,7 +297,7 @@ func game2AudioParseAUD452BD0(f *binfile.MemFile, scratch unsafe.Pointer) int32 
 	if r.bad {
 		return 0
 	}
-	id := int32(sound.ByName(name))
+	id := int32(sound.ByLegacyName_40AF50(name))
 	p := game2AudioLookup452270(id)
 	if id == 0 || p == nil {
 		r.take(9)

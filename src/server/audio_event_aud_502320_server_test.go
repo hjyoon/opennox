@@ -84,6 +84,37 @@ func audioEventAUDListWire502320(count int32, records ...[]byte) []byte {
 	return wire
 }
 
+func TestServerAudioArchiveSoundLookup_40AF50(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want bool
+	}{
+		{"lOcK\x00suffix", true},
+		{"LocK", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			record := audioEventAUDRecordWire502370(test.name, 0, 36, 1, 1)
+			aud := &audioEventAUDFile502320{data: audioEventAUDListWire502320(1, record)}
+			audio := &serverAudio{inited: true}
+			if !audio.ReadAUD(aud) || aud.offset != len(aud.data) {
+				t.Fatalf("AUD record ended at %d/%d", aud.offset, len(aud.data))
+			}
+			if got := audio.bySound[sound.SoundLock].BaseVolumePercent; test.want && got != 36 || !test.want && got != 0 {
+				t.Errorf("AUD Lock volume = %d, recognized = %t", got, test.want)
+			}
+
+			audio = &serverAudio{inited: true}
+			avnt := &audioEventAVNTFile502120{data: audioEventAVNTWire502120(test.name, sound.AVNTVolumePercent, 72, sound.AVNTEnd)}
+			if !audio.ReadAVNT(avnt) || avnt.offset != len(avnt.data) {
+				t.Fatalf("AVNT record ended at %d/%d", avnt.offset, len(avnt.data))
+			}
+			if got := audio.bySound[sound.SoundLock].BaseVolumePercent; test.want && got != 72 || !test.want && got != 0 {
+				t.Errorf("AVNT Lock volume = %d, recognized = %t", got, test.want)
+			}
+		})
+	}
+}
+
 func TestServerAudioReadAUD502320SignedNonpositiveCounts(t *testing.T) {
 	for _, count := range []int32{math.MinInt32, -1, 0} {
 		t.Run(fmt.Sprintf("count-%d", count), func(t *testing.T) {

@@ -339,7 +339,7 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 			}
 		}
 		def.enabled = true
-		if id, ok := nativeSoundID(name); ok {
+		if id, ok := resolveAudioEventName_40AF50(name); ok {
 			s.defs[id] = def
 		}
 	}
@@ -352,7 +352,7 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 	if err != nil {
 		return r.off, fmt.Errorf("AVNT name: %w", err)
 	}
-	id, update := nativeSoundID(name)
+	id, update := resolveAudioEventName_40AF50(name)
 	def := defaultNativeSoundDef()
 	if update {
 		def = s.defs[id]
@@ -445,8 +445,8 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 	}
 }
 
-func nativeSoundID(name string) (int, bool) {
-	id := int(sound.ByName(name))
+func resolveAudioEventName_40AF50(name string) (int, bool) {
+	id := int(sound.ByLegacyName_40AF50(name))
 	return id, id > 0 && id < nativeSoundDefCount
 }
 

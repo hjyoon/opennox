@@ -54,11 +54,11 @@ type generatorResult4BC720 struct {
 // This schema is independently checked against the real C parser, not a
 // packed PE32 fixture. Existing packed branch tests remain unchanged.
 type generatorParserData4BC720 struct {
-	Size   uint32
-	Images [5]*noxrender.ImageHandle
-	Count  [5]byte
-	Delay  [5]byte
-	Kind   [5]uint32
+	SizeMarker uint32
+	Images     [5]*noxrender.ImageHandle
+	Count      [5]byte
+	Delay      [5]byte
+	Kind       [5]uint32
 }
 
 var generatorColors4BC720 = [...]uint16{0x7c00, 0x03e0, 0x001f, 0x7fff, 0x7fe0, 0x7c1f, 0x4210}
@@ -133,8 +133,8 @@ func generatorType4BC720(t *testing.T, c *Client, p generatorInput4BC720) *clien
 	}
 	d := (*generatorParserData4BC720)(typ.DrawData)
 	t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 4) })
-	if d.Size != uint32(unsafe.Sizeof(*d)) {
-		t.Fatalf("actual parser size=%d native=%d", d.Size, unsafe.Sizeof(*d))
+	if d.SizeMarker != 0x10 { // GAME.EXE 0044B574.
+		t.Fatalf("conditional record size marker = %#x, want 0x10", d.SizeMarker)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(typ.C()) <= 0xffffffff || uintptr(typ.DrawData) <= 0xffffffff || unsafe.Offsetof(d.Count) != 48 || unsafe.Offsetof(d.Delay) != 53) {
 		t.Fatal("actual parser must be high-address native layout")

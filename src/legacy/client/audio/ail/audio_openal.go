@@ -118,6 +118,7 @@ type audioDriver struct {
 	t              *time.Ticker
 	stats          PlaybackStats
 	decodePCM      []int16 // reused by sample and stream decoding under mu
+	resampledPCM   []int16 // reused at the original WaveOut rate under mu
 	channelPCM     []int16 // left and right stereo buffers, reused under mu
 	directChannels int32
 }
@@ -156,6 +157,8 @@ type audioSample struct {
 	format       int32
 	playbackRate uint32
 	blockSize    uint32
+	rateState    milesSampleRateState
+	pendingPCM   []int16 // An unusually long decoded block can span output buffers.
 
 	eob  func()
 	eos  func()
@@ -176,6 +179,8 @@ func (s *audioSample) resetPlayback_21010140() {
 	s.format = SampleFormatMonoPCM8
 	s.playbackRate = 11025
 	s.blockSize = 256
+	s.rateState = milesSampleRateState{}
+	s.pendingPCM = nil
 	s.volume, s.pan = 127, StereoSampleDefaultPan
 	s.status.Store(SampleStatusDone)
 }
@@ -641,6 +646,9 @@ func (h Sample) LoadBuffer(num uint32, buf []byte) {
 	s.bmu.Lock()
 	defer s.bmu.Unlock()
 	s.buffers[num] = audioSampleBuf{buf: buf, end: len(buf) == 0}
+	if uint32(s.current) == num {
+		s.pendingPCM = nil
+	}
 	if len(buf) != 0 && !s.IsPlaying() {
 		s.singleSlot = false
 		s.status.Store(s.d.activeSampleStatus())
@@ -1228,7 +1236,7 @@ func (s *audioSample) inputChunkSize(remaining int) int {
 	return min(remaining/frameBytes, frames) * frameBytes
 }
 
-func (s *audioSample) queueSampleInput(data []byte) bool {
+func (s *audioSample) queueSampleInput(data []byte, terminal bool) bool {
 	decoded := s.d.decodePCM[:0]
 	stereo := s.format&SampleFormatStereo != 0
 	switch {
@@ -1240,10 +1248,59 @@ func (s *audioSample) queueSampleInput(data []byte) bool {
 		decoded = decodeADPCMMono(decoded, data)
 	}
 	s.d.decodePCM = decoded
+	consumed, ok := s.queueResampledPCM(decoded, terminal)
+	if !ok {
+		return false
+	}
+	if consumed < len(decoded) {
+		s.pendingPCM = append(s.pendingPCM[:0], decoded[consumed:]...)
+	}
+	return true
+}
 
+func (s *audioSample) queueResampledPCM(decoded []int16, terminal bool) (int, bool) {
+	pcm, consumed := decoded, len(decoded)
+	rateState := s.rateState
+	if s.playbackRate != milesPlaybackRate_431212 {
+		channels := 1
+		if s.format&SampleFormatStereo != 0 {
+			channels = 2
+		}
+		// Bound work and memory even for very low input rates. For normal bank
+		// samples each decoded block completes in one output buffer.
+		const maxOutputFrames = 16 * 1024
+		size := maxOutputFrames * channels
+		if cap(s.d.resampledPCM) < size {
+			s.d.resampledPCM = make([]int16, size)
+		}
+		dst := s.d.resampledPCM[:size]
+		stereoPCM8 := channels == 2 && s.format&(SampleFormatADPCM|SampleFormat16Bit) == 0
+		var written int
+		written, consumed = rateState.renderPCM_2101D651(dst, decoded, channels, s.playbackRate, stereoPCM8)
+		pcm = dst[:written]
+	}
+	if !s.queueSamplePCM(pcm, terminal && consumed == len(decoded)) {
+		return 0, false
+	}
+	s.rateState = rateState
+	return consumed, true
+}
+
+func (s *audioSample) queueSamplePCM(decoded []int16, terminal bool) bool {
+	if len(decoded) == 0 {
+		return false
+	}
 	format := openal.FormatMono16
-	if stereo {
+	channels := 1
+	if s.format&SampleFormatStereo != 0 {
 		format = openal.FormatStereo16
+		channels = 2
+	}
+	if terminal {
+		// OpenAL can extend the last frame through the end of a rendering
+		// block. Miles stops adding to the shared buffer when input ends.
+		var silence [2]int16
+		decoded = append(decoded, silence[:channels]...)
 	}
 	var right []int16
 	if s.right.source != 0 {
@@ -1251,9 +1308,10 @@ func (s *audioSample) queueSampleInput(data []byte) bool {
 		format = openal.FormatStereo16
 	}
 	slot := s.hwready - 1
-	s.hwbuf[slot].SetDataInt16(format, decoded, int32(s.playbackRate))
+	// OpenAL requires a single rate for every buffer queued on a source.
+	s.hwbuf[slot].SetDataInt16(format, decoded, milesPlaybackRate_431212)
 	if right != nil {
-		s.right.hwbuf[slot].SetDataInt16(format, right, int32(s.playbackRate))
+		s.right.hwbuf[slot].SetDataInt16(format, right, milesPlaybackRate_431212)
 	}
 	if !audioCheckError() {
 		return false
@@ -1268,6 +1326,13 @@ func (s *audioSample) queueSampleInput(data []byte) bool {
 	}
 	s.hwready = slot
 	s.d.stats.SampleBuffersQueued++
+	if !s.outputPlaying() {
+		if s.right.source != 0 {
+			openal.Sources{s.source, s.right.source}.Play()
+		} else {
+			s.source.Play()
+		}
+	}
 	return true
 }
 
@@ -1288,6 +1353,10 @@ func (s *audioSample) splitSpeakerPCM(decoded []int16) (left, right []int16) {
 	return left, right
 }
 
+func (s *audioSample) endsAfterCurrentBuffer() bool {
+	return s.singleSlot || s.buffers[s.current^1].end
+}
+
 func (s *audioSample) work() {
 	if !s.IsPlaying() {
 		return
@@ -1300,13 +1369,23 @@ func (s *audioSample) work() {
 	ended := false
 	for s.hwready != 0 {
 		buf := &s.buffers[s.current]
+		if len(s.pendingPCM) != 0 {
+			terminal := len(buf.buf) == 0 && s.endsAfterCurrentBuffer()
+			consumed, ok := s.queueResampledPCM(s.pendingPCM, terminal)
+			if !ok {
+				ended = true
+				break
+			}
+			s.pendingPCM = s.pendingPCM[consumed:]
+			continue
+		}
 		if len(buf.buf) == 0 {
 			// Miles 2100E81D inspects the alternate slot after finishing
 			// the current one. Missing input stalls without reporting EOS.
 			completed++
 			next := s.current ^ 1
 			alternate := &s.buffers[next]
-			if s.singleSlot || alternate.end {
+			if s.endsAfterCurrentBuffer() {
 				ended = true
 				break
 			}
@@ -1325,19 +1404,12 @@ func (s *audioSample) work() {
 			buf.buf = nil
 			continue
 		}
-		if !s.queueSampleInput(buf.buf[buf.pos : buf.pos+size]) {
+		terminal := size == remaining && s.endsAfterCurrentBuffer()
+		if !s.queueSampleInput(buf.buf[buf.pos:buf.pos+size], terminal) {
 			ended = true
 			break
 		}
 		buf.pos += size
-
-		if !s.outputPlaying() {
-			if s.right.source != 0 {
-				openal.Sources{s.source, s.right.source}.Play()
-			} else {
-				s.source.Play()
-			}
-		}
 
 		if buf.pos >= len(buf.buf) {
 			// The encoded bytes can be discarded. Miles resume still

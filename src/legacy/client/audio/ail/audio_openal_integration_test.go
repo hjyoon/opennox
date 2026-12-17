@@ -195,6 +195,47 @@ func loadSilentPlaybackSample(t *testing.T, sample Sample, stereo bool, blocks i
 	}
 }
 
+func TestOpenALSampleRateChangePreservesQueuedAudio(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("cannot allocate native sample")
+	}
+	defer voice.Release()
+	const blockSize = 1024
+	voice.SetType(SampleFormatStereoADPCM, 0)
+	voice.SetADPCMBlockSize(blockSize)
+	voice.SetPlaybackRate(22050)
+	voice.SetVolume(0)
+	if !voice.LoadOneShot(make([]byte, blockSize*16)) {
+		t.Fatal("cannot submit silent ADPCM")
+	}
+	driver.get().doWork()
+	sample := voice.get()
+	start := driver.PlaybackStats()
+	if start.SampleBuffersQueued != 4 {
+		t.Fatalf("need a full queue before changing rate: %+v", start)
+	}
+
+	for _, rate := range []int{11025, 44100} {
+		voice.SetPlaybackRate(rate)
+		deadline := time.Now().Add(2 * time.Second)
+		for sample.processedBuffers() == 0 && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		processed := sample.processedBuffers()
+		if processed == 0 || processed >= len(sample.hwbuf) {
+			t.Fatalf("need a partially drained queue, got %d processed", processed)
+		}
+		driver.get().doWork()
+		after := driver.PlaybackStats()
+		if after.SampleBuffersQueued <= start.SampleBuffersQueued || !sample.IsPlaying() {
+			t.Fatalf("at %d Hz the previous queue did not accept more output: before=%+v after=%+v", rate, start, after)
+		}
+		start = after
+	}
+}
+
 func TestOpenALSamplePansInFront(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()

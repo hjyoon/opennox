@@ -11,7 +11,7 @@ import (
 )
 
 func init() {
-	client.RegisterDraw("NPCDraw", legacy.Get_nox_thing_npc_draw(), 0, nil)
+	client.RegisterDraw("NPCDraw", legacy.Get_nox_thing_npc_draw(), client.DrawDataNone, nil)
 }
 
 // DrawNPC draws the material colors, body and equipment selected by GAME.EXE

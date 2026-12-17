@@ -26,7 +26,7 @@ func init() {
 		{"GreenBoltDraw", rayDrawIDs.green, drawGreenLightning},
 		{"PlasmaDraw", rayDrawIDs.plasma, drawPlasma},
 	} {
-		client.RegisterDraw(entry.name, entry.address, 0, nil)
+		client.RegisterDraw(entry.name, entry.address, client.DrawDataNone, nil)
 		client.BindDrawGo(entry.address, entry.draw)
 	}
 }

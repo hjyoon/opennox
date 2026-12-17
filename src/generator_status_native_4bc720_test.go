@@ -132,7 +132,7 @@ func generatorType4BC720(t *testing.T, c *Client, p generatorInput4BC720) *clien
 		t.Fatal("real conditional parser/registry did not install generator data/callback")
 	}
 	d := (*generatorParserData4BC720)(typ.DrawData)
-	t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 4) })
+	t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, 4) })
 	if d.SizeMarker != 0x10 { // GAME.EXE 0044B574.
 		t.Fatalf("conditional record size marker = %#x, want 0x10", d.SizeMarker)
 	}

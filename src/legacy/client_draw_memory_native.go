@@ -10,7 +10,7 @@ import "unsafe"
 
 //export nox_xxx_draw_44C650_free_kind
 func nox_xxx_draw_44C650_free_kind(pointer unsafe.Pointer, kind C.int) {
-	Nox_xxx_draw_44C650_free_kind(pointer, int(kind))
+	FreeDrawDataByKind_44C650(pointer, int(kind))
 }
 
 //export nox_free_tile_defs

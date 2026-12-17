@@ -133,7 +133,7 @@ func registeredArrowTypes4B7920(t *testing.T, c *Client) {
 				t.Fatal("actual parser lost native image-handle identity")
 			}
 		}
-		t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 2) })
+		t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, 2) })
 	}
 }
 

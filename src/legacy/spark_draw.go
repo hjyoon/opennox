@@ -16,21 +16,21 @@ type sparkDrawIdentities struct {
 var DrawLifetimeSparkle func(*client.Drawable, *noxrender.Viewport, noxcolor.RGBA5551, noxcolor.RGBA5551) int
 
 func init() {
-	client.RegisterDraw("YellowSparkDraw", sparkDrawIDs.yellow, 0, nil)
+	client.RegisterDraw("YellowSparkDraw", sparkDrawIDs.yellow, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.yellow, drawYellowSpark)
-	client.RegisterDraw("RedSparkDraw", sparkDrawIDs.red, 0, nil)
+	client.RegisterDraw("RedSparkDraw", sparkDrawIDs.red, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.red, drawRedSpark)
-	client.RegisterDraw("BlueSparkDraw", sparkDrawIDs.blue, 0, nil)
+	client.RegisterDraw("BlueSparkDraw", sparkDrawIDs.blue, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.blue, drawBlueSpark)
-	client.RegisterDraw("CyanSparkDraw", sparkDrawIDs.cyan, 0, nil)
+	client.RegisterDraw("CyanSparkDraw", sparkDrawIDs.cyan, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.cyan, drawCyanSpark)
-	client.RegisterDraw("GreenSparkDraw", sparkDrawIDs.green, 0, nil)
+	client.RegisterDraw("GreenSparkDraw", sparkDrawIDs.green, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.green, drawGreenSpark)
-	client.RegisterDraw("VioletSparkDraw", sparkDrawIDs.violet, 0, nil)
+	client.RegisterDraw("VioletSparkDraw", sparkDrawIDs.violet, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.violet, drawVioletSpark)
-	client.RegisterDraw("WhiteSparkDraw", sparkDrawIDs.white, 0, nil)
+	client.RegisterDraw("WhiteSparkDraw", sparkDrawIDs.white, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.white, drawWhiteSpark)
-	client.RegisterDraw("DeathBallSparkDraw", sparkDrawIDs.deathBall, 0, nil)
+	client.RegisterDraw("DeathBallSparkDraw", sparkDrawIDs.deathBall, client.DrawDataNone, nil)
 	client.BindDrawGo(sparkDrawIDs.deathBall, drawDeathBallSpark)
 }
 

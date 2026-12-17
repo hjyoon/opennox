@@ -28,7 +28,7 @@ func TestPlayerDrawOriginalStateAndEquipmentNames_44B700(t *testing.T) {
 	if err := parsePlayerDraw_44B700(thing, file, "", nil); err != nil {
 		t.Fatal(err)
 	}
-	defer legacy.Nox_xxx_draw_44C650_free_kind(thing.DrawData, 6)
+	defer legacy.FreeDrawDataByKind_44C650(thing.DrawData, 6)
 	animation := &(*client.PlayerDrawData)(thing.DrawData).Anim[0]
 	if animation.Base.FrameDelay != 7 || animation.Base.Kind != client.AnimLoop || len(file.Data()) != 0 {
 		t.Fatalf("animation %+v, unread bytes %x", animation.Base, file.Data())

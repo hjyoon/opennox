@@ -7,7 +7,7 @@ import (
 )
 
 func init() {
-	client.RegisterDraw("MaidenDraw", legacy.Get_nox_thing_maiden_draw(), 7, parseMaidenDraw_44BD60)
+	client.RegisterDraw("MaidenDraw", legacy.Get_nox_thing_maiden_draw(), client.DrawDataMonster, parseMaidenDraw_44BD60)
 }
 
 // parseMaidenDraw_44BD60 uses the MonsterDraw layout. GAME.EXE at PE32 file

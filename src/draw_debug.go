@@ -32,7 +32,7 @@ func init() {
 		return true
 	}})
 
-	client.RegisterDraw("DebugDraw", legacy.Get_nox_thing_debug_draw(), 0, nil)
+	client.RegisterDraw("DebugDraw", legacy.Get_nox_thing_debug_draw(), client.DrawDataNone, nil)
 }
 
 const drawableFacingVectorsOffset_5B2EA8 = 179880 // GAME.EXE 004BCDFF reads a signed XY pair.

@@ -30,8 +30,8 @@ func TestDrawableDrawCallableAcceptsRegistryAndDefault(t *testing.T) {
 	registeredMarker, defaultMarker := 0, 0
 	registered := unsafe.Pointer(&registeredMarker)
 	defaultDraw := unsafe.Pointer(&defaultMarker)
-	drawFuncPtrs[registered] = struct{}{}
-	t.Cleanup(func() { delete(drawFuncPtrs, registered) })
+	drawKindByCallback[registered] = DrawDataNone
+	t.Cleanup(func() { delete(drawKindByCallback, registered) })
 
 	oldDefault := ThingDrawDefault
 	ThingDrawDefault = defaultDraw
@@ -69,16 +69,32 @@ func TestDrawableCallDrawUsesRegisteredGoCallback(t *testing.T) {
 		t.Fatalf("unchecked draw result = %d, want %d", got, result)
 	}
 	const name = "TestDrawableCallDrawUsesRegisteredGoCallback"
-	RegisterDraw(name, addr, 7, nil)
+	RegisterDraw(name, addr, DrawDataMonster, nil)
 	t.Cleanup(func() {
-		delete(drawFuncs, name)
-		delete(drawFuncPtrs, addr)
+		delete(drawRegistrations, name)
+		delete(drawKindByCallback, addr)
 	})
 	if got := dr.CallDraw(vp); got != result {
 		t.Fatalf("registered draw result = %d, want %d", got, result)
 	}
-	if got := DrawableDataKind(addr); got != 7 {
+	if got := DrawableDataKind(addr); got != DrawDataMonster {
 		t.Fatalf("registered draw kind = %d, want 7", got)
+	}
+}
+
+func TestDrawableDataKindUsesFirstCallbackRegistration_44C669(t *testing.T) {
+	var marker byte
+	callback := unsafe.Pointer(&marker)
+	const first, alias = "FirstCleanupDraw", "AliasCleanupDraw"
+	RegisterDraw(first, callback, DrawDataStatic, nil)
+	RegisterDraw(alias, callback, DrawDataConditional, nil)
+	t.Cleanup(func() {
+		delete(drawRegistrations, first)
+		delete(drawRegistrations, alias)
+		delete(drawKindByCallback, callback)
+	})
+	if got := DrawableDataKind(callback); got != DrawDataStatic {
+		t.Fatalf("cleanup kind = %d, want %d from the first registration", got, DrawDataStatic)
 	}
 }
 
@@ -88,7 +104,7 @@ func TestThingDrawParserResult_44C200(t *testing.T) {
 	rejected := errors.New("fixture rejected its draw data")
 	parseResult := rejected
 	calls := 0
-	RegisterDraw(name, unsafe.Pointer(&registered), 7, func(typ *ObjectType, file *binfile.MemFile, _ string, _ []byte) error {
+	RegisterDraw(name, unsafe.Pointer(&registered), DrawDataMonster, func(typ *ObjectType, file *binfile.MemFile, _ string, _ []byte) error {
 		calls++
 		if typ.DrawFunc != unsafe.Pointer(&previous) {
 			t.Fatal("draw callback was published before its parser ran")
@@ -97,8 +113,8 @@ func TestThingDrawParserResult_44C200(t *testing.T) {
 		return parseResult
 	})
 	t.Cleanup(func() {
-		delete(drawFuncs, name)
-		delete(drawFuncPtrs, unsafe.Pointer(&registered))
+		delete(drawRegistrations, name)
+		delete(drawKindByCallback, unsafe.Pointer(&registered))
 	})
 	appendSelector := func(prefix []byte, token string) []byte {
 		wire := append(append(prefix, byte(len(token))), token...)

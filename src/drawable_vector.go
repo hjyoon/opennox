@@ -11,9 +11,9 @@ import (
 )
 
 func init() {
-	client.RegisterDraw("AnimateStateDraw", legacy.Get_nox_thing_animate_state_draw(), 8, parseAnimationStateDraw_44BD90)
-	client.RegisterDraw("VectorAnimateDraw", legacy.Get_nox_thing_vector_animate_draw(), 5, parseAnimationVectorDraw_44BF60)
-	client.RegisterDraw("ReleasedSoulDraw", legacy.Get_nox_thing_released_soul_draw(), 5, parseAnimationVectorDraw_44BF60)
+	client.RegisterDraw("AnimateStateDraw", legacy.Get_nox_thing_animate_state_draw(), client.DrawDataAnimationState, parseAnimationStateDraw_44BD90)
+	client.RegisterDraw("VectorAnimateDraw", legacy.Get_nox_thing_vector_animate_draw(), client.DrawDataVector, parseAnimationVectorDraw_44BF60)
+	client.RegisterDraw("ReleasedSoulDraw", legacy.Get_nox_thing_released_soul_draw(), client.DrawDataVector, parseAnimationVectorDraw_44BF60)
 }
 
 func loadAnimationVector_44BFA0(vector *client.AnimationVector, file *binfile.MemFile, high bool) error {

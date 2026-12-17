@@ -133,7 +133,7 @@ func destroyOnceType48EA70(t *testing.T, c *Client, kind uint32, delay byte) *cl
 			t.Fatal("actual parser lost native image-pointer array")
 		}
 	}
-	t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 3) })
+	t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, 3) })
 	return typ
 }
 

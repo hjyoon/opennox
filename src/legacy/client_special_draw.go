@@ -17,12 +17,12 @@ type clientSpecialDrawIdentities struct {
 }
 
 func init() {
-	client.RegisterDraw("MonsterGeneratorDraw", clientSpecialDrawIDs.generator, 4, wrapDrawParse(parseConditionalAnimateDraw))
+	client.RegisterDraw("MonsterGeneratorDraw", clientSpecialDrawIDs.generator, client.DrawDataConditional, wrapDrawParse(parseConditionalAnimateDraw))
 	client.BindDrawGo(clientSpecialDrawIDs.generator, DrawMonsterGenerator4BC750)
-	client.RegisterDraw("TriggerDraw", clientSpecialDrawIDs.trigger, 0, nil)
+	client.RegisterDraw("TriggerDraw", clientSpecialDrawIDs.trigger, client.DrawDataNone, nil)
 	client.BindDrawGo(clientSpecialDrawIDs.trigger, drawTriggerOutline_4BB9D0)
 	client.BindDrawGo(clientSpecialDrawIDs.maiden, drawMaidenThing)
-	client.RegisterDraw("DrainManaDraw", clientSpecialDrawIDs.drainMana, 0, nil)
+	client.RegisterDraw("DrainManaDraw", clientSpecialDrawIDs.drainMana, client.DrawDataNone, nil)
 	client.BindDrawGo(clientSpecialDrawIDs.drainMana, func(*noxrender.Viewport, *client.Drawable) int32 { return 1 })
 }
 

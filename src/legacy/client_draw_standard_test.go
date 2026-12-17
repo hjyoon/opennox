@@ -28,7 +28,7 @@ func TestConditionalDrawParserOriginalMetadata_44B560(t *testing.T) {
 	if !parseConditionalAnimateDraw(&thing, file, &scratch[0], false) {
 		t.Fatal("conditional animation parser failed")
 	}
-	defer Nox_xxx_draw_44C650_free_kind(thing.DrawData, 4)
+	defer FreeDrawDataByKind_44C650(thing.DrawData, 4)
 
 	data := (*conditionalDrawRecord)(thing.DrawData)
 	if marker := *(*uint32)(thing.DrawData); marker != 0x10 {

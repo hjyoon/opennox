@@ -206,7 +206,7 @@ func TestVectorDrawEmptyArchive_44BF60(t *testing.T) {
 	if err := parseAnimationVectorDraw_44BF60(thing, file, "", nil); err != nil {
 		t.Fatal(err)
 	}
-	defer legacy.Nox_xxx_draw_44C650_free_kind(thing.DrawData, 5)
+	defer legacy.FreeDrawDataByKind_44C650(thing.DrawData, 5)
 
 	vector := (*client.AnimationVector)(thing.DrawData)
 	if vector.FrameCount != 0 || vector.FrameDelay != 7 || vector.Kind != client.AnimLoop ||

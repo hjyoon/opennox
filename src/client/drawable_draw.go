@@ -12,30 +12,44 @@ import (
 func init() {
 	RegisterThingParse("DRAW", parseThingDraw_44C200)
 
-	RegisterDraw("NoDraw", nil, 0, nil)
+	RegisterDraw("NoDraw", nil, DrawDataNone, nil)
 }
 
-type thingsDraw struct {
-	Name  string
-	Draw  unsafe.Pointer
-	Kind  int
-	Parse ThingFieldFunc
+// These values are stored at PE32 +0x08 in the DRAW table at 005A3528.
+const (
+	DrawDataNone = iota
+	DrawDataStatic
+	DrawDataImageList
+	DrawDataAnimated
+	DrawDataConditional
+	DrawDataVector
+	DrawDataPlayer
+	DrawDataMonster
+	DrawDataAnimationState
+)
+
+type drawRegistration struct {
+	callback unsafe.Pointer
+	parse    ThingFieldFunc
 }
 
 var (
-	drawFuncs    = make(map[string]*thingsDraw)
-	drawFuncPtrs = make(map[unsafe.Pointer]struct{})
-	drawFuncsGo  = make(map[unsafe.Pointer]DrawableDrawFunc)
+	drawRegistrations  = make(map[string]drawRegistration)
+	drawKindByCallback = make(map[unsafe.Pointer]int)
+	drawFuncsGo        = make(map[unsafe.Pointer]DrawableDrawFunc)
 )
 
 type DrawableDrawFunc func(*noxrender.Viewport, *Drawable) int32
 
-func RegisterDraw(name string, draw unsafe.Pointer, kind int, parse ThingFieldFunc) {
-	if _, ok := drawFuncs[name]; ok {
+func RegisterDraw(name string, callback unsafe.Pointer, dataKind int, parse ThingFieldFunc) {
+	if _, exists := drawRegistrations[name]; exists {
 		panic("already registered")
 	}
-	drawFuncs[name] = &thingsDraw{Name: name, Draw: draw, Kind: kind, Parse: parse}
-	drawFuncPtrs[draw] = struct{}{}
+	drawRegistrations[name] = drawRegistration{callback: callback, parse: parse}
+	// GAME.EXE 0044C669 uses the first registration of a callback to free its data.
+	if _, exists := drawKindByCallback[callback]; !exists {
+		drawKindByCallback[callback] = dataKind
+	}
 }
 
 // BindDrawGo binds a Go implementation to a DRAW callback address. The
@@ -49,7 +63,7 @@ func BindDrawGo(draw unsafe.Pointer, fn DrawableDrawFunc) {
 // writes on native-width builds; callers must not invoke an arbitrary value
 // merely because it is non-nil.
 func IsRegisteredDrawFunc(fn unsafe.Pointer) bool {
-	_, ok := drawFuncPtrs[fn]
+	_, ok := drawKindByCallback[fn]
 	return ok
 }
 
@@ -60,16 +74,8 @@ func drawableDrawFuncCallable(fn unsafe.Pointer) bool {
 	return fn == ThingDrawDefault || IsRegisteredDrawFunc(fn)
 }
 
-func DrawableDataKind(fnc unsafe.Pointer) int {
-	if fnc == nil {
-		return 0
-	}
-	for _, v := range drawFuncs {
-		if v.Draw == fnc {
-			return v.Kind
-		}
-	}
-	return 0
+func DrawableDataKind(callback unsafe.Pointer) int {
+	return drawKindByCallback[callback]
 }
 
 // parseThingDraw_44C200 selects a draw callback by its archive name.
@@ -82,16 +88,16 @@ func parseThingDraw_44C200(typ *ObjectType, file *binfile.MemFile, value string,
 	}
 	name, _, _ = strings.Cut(name, "\x00")
 	_ = file.ReadU64Align()
-	registration := drawFuncs[name]
-	if registration == nil {
+	registration, found := drawRegistrations[name]
+	if !found {
 		thingsLog.Printf("unsupported draw function: %q", name)
 		return nil
 	}
 	var parseErr error
-	if registration.Parse != nil {
-		parseErr = registration.Parse(typ, file, value, scratch)
+	if registration.parse != nil {
+		parseErr = registration.parse(typ, file, value, scratch)
 	}
-	typ.DrawFunc = registration.Draw
+	typ.DrawFunc = registration.callback
 	if parseErr != nil {
 		return fmt.Errorf("draw %q: %w", name, parseErr)
 	}

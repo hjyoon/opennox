@@ -92,7 +92,7 @@ func registeredSummonType4B7D00(t *testing.T, c *Client, name, draw string) *cli
 		t.Fatal("actual registered draw callback missing")
 	}
 	if typ.DrawData != nil {
-		t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, client.DrawableDataKind(typ.DrawFunc)) })
+		t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, client.DrawableDataKind(typ.DrawFunc)) })
 	}
 	return typ
 }

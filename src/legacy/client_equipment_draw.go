@@ -17,17 +17,17 @@ type clientEquipmentDrawIdentities struct {
 }
 
 func init() {
-	client.RegisterDraw("WeaponDraw", clientEquipmentDrawIDs.weapon, 1, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("WeaponDraw", clientEquipmentDrawIDs.weapon, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.weapon, drawWeaponThing)
-	client.RegisterDraw("ArmorDraw", clientEquipmentDrawIDs.armor, 1, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("ArmorDraw", clientEquipmentDrawIDs.armor, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.armor, drawArmorThing)
-	client.RegisterDraw("WeaponAnimateDraw", clientEquipmentDrawIDs.weaponAnimation, 3, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("WeaponAnimateDraw", clientEquipmentDrawIDs.weaponAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.weaponAnimation, drawAnimatedWeaponThing)
-	client.RegisterDraw("ArmorAnimateDraw", clientEquipmentDrawIDs.armorAnimation, 3, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("ArmorAnimateDraw", clientEquipmentDrawIDs.armorAnimation, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.armorAnimation, drawAnimatedArmorThing)
-	client.RegisterDraw("FlagDraw", clientEquipmentDrawIDs.flag, 3, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("FlagDraw", clientEquipmentDrawIDs.flag, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.flag, drawTeamFlag_4B9500)
-	client.RegisterDraw("BaseDraw", clientEquipmentDrawIDs.base, 1, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("BaseDraw", clientEquipmentDrawIDs.base, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.base, drawBaseThing)
 }
 

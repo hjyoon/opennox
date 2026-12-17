@@ -29,7 +29,7 @@ const (
 )
 
 func init() {
-	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), 6, parsePlayerDraw_44B700)
+	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), client.DrawDataPlayer, parsePlayerDraw_44B700)
 }
 
 // parsePlayerDraw_44B700 reads the named animation states and equipment layers.
@@ -39,7 +39,7 @@ func parsePlayerDraw_44B700(objectType *client.ObjectType, file *binfile.MemFile
 	drawData.Size = uint32(unsafe.Sizeof(*drawData))
 	defer func() {
 		if err != nil {
-			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(drawData), 6)
+			legacy.FreeDrawDataByKind_44C650(unsafe.Pointer(drawData), client.DrawDataPlayer)
 		}
 	}()
 	if file.ReadU32() == client.AnimationSectionEndTag {

@@ -150,7 +150,7 @@ func registeredShieldTypes4B8020(t *testing.T, c *Client, ended bool) {
 				t.Fatal("actual image handle identity differs")
 			}
 		}
-		t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 3) })
+		t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, 3) })
 	}
 }
 

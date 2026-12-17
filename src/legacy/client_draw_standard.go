@@ -11,17 +11,17 @@ import (
 )
 
 func init() {
-	client.RegisterDraw("StaticDraw", clientDrawParserIDs.static, 1, wrapDrawParse(parseStaticDraw))
+	client.RegisterDraw("StaticDraw", clientDrawParserIDs.static, client.DrawDataStatic, wrapDrawParse(parseStaticDraw))
 	client.BindDrawGo(clientDrawParserIDs.static, drawStaticThing)
-	client.RegisterDraw("StaticRandomDraw", clientDrawParserIDs.staticRandom, 2, wrapDrawParse(parseStaticRandomDraw))
+	client.RegisterDraw("StaticRandomDraw", clientDrawParserIDs.staticRandom, client.DrawDataImageList, wrapDrawParse(parseStaticRandomDraw))
 	client.BindDrawGo(clientDrawParserIDs.staticRandom, drawStaticRandomThing)
-	client.RegisterDraw("AnimateDraw", clientDrawParserIDs.animate, 3, wrapDrawParse(parseAnimateDraw))
+	client.RegisterDraw("AnimateDraw", clientDrawParserIDs.animate, client.DrawDataAnimated, wrapDrawParse(parseAnimateDraw))
 	client.BindDrawGo(clientDrawParserIDs.animate, drawAnimatedSprite_4BBD60)
-	client.RegisterDraw("ConditionalAnimateDraw", clientDrawParserIDs.conditional, 4, wrapDrawParse(parseConditionalAnimateDraw))
+	client.RegisterDraw("ConditionalAnimateDraw", clientDrawParserIDs.conditional, client.DrawDataConditional, wrapDrawParse(parseConditionalAnimateDraw))
 	client.BindDrawGo(clientDrawParserIDs.conditional, drawConditionalAnimation_4BC930)
-	client.RegisterDraw("SlaveDraw", clientDrawParserIDs.slave, 2, wrapDrawParse(parseSlaveDraw))
+	client.RegisterDraw("SlaveDraw", clientDrawParserIDs.slave, client.DrawDataImageList, wrapDrawParse(parseSlaveDraw))
 	client.BindDrawGo(clientDrawParserIDs.slave, drawStaticRandomThing)
-	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, 2, wrapDrawParse(parseDoorDraw))
+	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, client.DrawDataImageList, wrapDrawParse(parseDoorDraw))
 	client.BindDrawGo(clientDrawParserIDs.door, drawDoor_4BC9E0)
 }
 

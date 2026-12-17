@@ -42,7 +42,7 @@ const (
 )
 
 func init() {
-	client.RegisterDraw("MonsterDraw", legacy.Get_nox_thing_monster_draw(), 7, parseMonsterDraw_44BB80)
+	client.RegisterDraw("MonsterDraw", legacy.Get_nox_thing_monster_draw(), client.DrawDataMonster, parseMonsterDraw_44BB80)
 }
 
 // parseMonsterDraw_44BB80 reads the indexed animation vectors in MonsterDraw.
@@ -54,7 +54,7 @@ func parseMonsterDraw_44BB80(objectType *client.ObjectType, file *binfile.MemFil
 	drawData.Size = uint32(unsafe.Sizeof(client.MonsterDrawData{}))
 	defer func() {
 		if err != nil {
-			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(drawData), 7)
+			legacy.FreeDrawDataByKind_44C650(unsafe.Pointer(drawData), client.DrawDataMonster)
 		}
 	}()
 	for {

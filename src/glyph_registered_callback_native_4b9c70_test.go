@@ -102,7 +102,7 @@ func registeredGlyphType4B9C70(t *testing.T, c *Client) *client.ObjectType {
 			t.Fatal("native C parser lost image handle identity")
 		}
 	}
-	t.Cleanup(func() { legacy.Nox_xxx_draw_44C650_free_kind(typ.DrawData, 3) })
+	t.Cleanup(func() { legacy.FreeDrawDataByKind_44C650(typ.DrawData, 3) })
 	return typ
 }
 

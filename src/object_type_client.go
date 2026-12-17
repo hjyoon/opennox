@@ -39,5 +39,5 @@ func (c *Client) Nox_things_free_44C580() {
 }
 
 func freeDrawableData(ptr unsafe.Pointer, fnc unsafe.Pointer) {
-	legacy.Nox_xxx_draw_44C650_free_kind(ptr, client.DrawableDataKind(fnc))
+	legacy.FreeDrawDataByKind_44C650(ptr, client.DrawableDataKind(fnc))
 }

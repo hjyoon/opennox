@@ -72,6 +72,10 @@ func TestOptionsConfigLegacyLobby(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-lobby", 0)
 }
 
+func TestOptionsConfigLegacyServerScalars(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-server-scalars", 0)
+}
+
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
 	if os.Getenv("NOX_TEST_OPTIONS_STOCK_DEFAULT") == "" {
 		t.Skip("opt-in read-only stock default.cfg; no original assets are bundled")
@@ -156,6 +160,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-lobby" {
 		testLegacyConfigLobby(t)
+		return
+	}
+	if phase == "legacy-server-scalars" {
+		testLegacyConfigServerScalars(t)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -825,6 +833,71 @@ func testLegacyConfigLobby(t *testing.T) {
 			t.Errorf("MaxPacketLossPct %q gave internal threshold %d, want %d", tc.value, got, tc.count)
 		}
 	}
+}
+
+func testLegacyConfigServerScalars(t *testing.T) {
+	t.Helper()
+	read := func(settings string) {
+		t.Helper()
+		if err := parseLegacyConfig(strings.NewReader(settings), false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkSaved := func(expected map[string]string) {
+		t.Helper()
+		var saved cfg.Section
+		writeConfigLegacyMain(&saved)
+		for key, want := range expected {
+			if got, ok := saved.Get(key); !ok || got != want {
+				t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
+			}
+		}
+	}
+
+	const upperBounds = `SanctuaryHelp = -1yes
+SendMessageOfTheDay = off
+PlayerSkeletons = -1yes
+BroadcastGestures = 4294967297yes
+Closed = -1yes
+Private = 1yes
+RestrictedClasses = 7warriors
+LimitMaxRes = -1yes
+ItemRespawn = off
+CamperAlarm = -1yes
+MinKickVotes = 4294967295votes
+ResetQuestMinVotes = 2147483648votes
+KickQuestPlayerMinVotes = 4294967299votes
+AudioThreshold = 101pct
+MaxPlayers = 268players
+Gamma = 8
+`
+	read(upperBounds)
+	expected := map[string]string{
+		"SanctuaryHelp": "1", "SendMessageOfTheDay": "0", "PlayerSkeletons": "0", "BroadcastGestures": "1",
+		"Closed": "0", "Private": "1", "RestrictedClasses": "7", "LimitMaxRes": "0", "ItemRespawn": "0", "CamperAlarm": "1",
+		"MinKickVotes": "-1", "ResetQuestMinVotes": "-2147483648", "KickQuestPlayerMinVotes": "3",
+		"AudioThreshold": "100", "MaxPlayers": "12", "Gamma": "8",
+	}
+	checkSaved(expected)
+	settings := getServerSettings()
+	if settings.MaxPlayerCount != 12 {
+		t.Errorf("server advertises %d player slots, want 12", settings.MaxPlayerCount)
+	}
+	var blankSettings strings.Builder
+	for key := range expected {
+		if key != "Gamma" {
+			blankSettings.WriteString(key + " =\n")
+		}
+	}
+	blankSettings.WriteString("Gamma = 9\n")
+	read(blankSettings.String())
+	expected["Gamma"] = "9"
+	checkSaved(expected)
+
+	read("MaxPlayers = -1\nAudioThreshold = 2147483648\nRestrictedClasses = 0\n")
+	checkSaved(map[string]string{"MaxPlayers": "32", "AudioThreshold": "0", "RestrictedClasses": "7"})
+	read("MaxPlayers = 256players\n")
+	checkSaved(map[string]string{"MaxPlayers": "1"})
 }
 
 func mustOptionsWorkdir(t *testing.T) string {

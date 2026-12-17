@@ -35,54 +35,6 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 	case "ServerPassword":
 		settings := getServerSettings()
 		alloc.StrCopyZero16(settings.JoinPassword[:], kv.Value)
-	case "SanctuaryHelp":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_server_sanctuaryHelp_54276(bool2int(v != 0))
-	case "MaxPacketLossPct":
-		if kv.Value == "" {
-			return nil
-		}
-		lossPercent, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
-		*memmap.PtrInt32(0x587000, legacyConfigMaxPacketLossOffset_59AD80) = lossPercent
-		// GAME.EXE 004325D0 loads a signed DWORD and multiplies by the
-		// binary32 constants 0.01 and 10 before truncating toward zero.
-		fraction := legacycrt.Mul53TowardZero(float64(lossPercent), float64(float32(0.01)))
-		noxServer.NetStr.MaxPacketLoss = int(legacycrt.Mul53TowardZero(fraction, 10))
-	case "SendMessageOfTheDay":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.Set_nox_server_sendMotd_108752(bool2int(v != 0))
-	case "InternetUpdateRate":
-		if kv.Value == "" {
-			return nil
-		}
-		updateRate, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
-		legacy.SetServerUpdateRate_40A6D0(int(updateRate))
-		// Persist the fourth setting offered by OpenNox's connection dialog.
-		if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
-			legacy.SetServerUpdateRate_40A6D0(1)
-		}
-	case "ConnectionType":
-		if kv.Value == "" {
-			return nil
-		}
-		connectionType, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
-		// GAME.EXE's 0059AD60 table accepts 0, 1, 3 and 4. OpenNox
-		// also persists the separate Cable choice in its connection dialog.
-		if connectionType >= 0 && connectionType <= 4 {
-			legacy.SetServerConnectionType_5D53A0(int(connectionType))
-		}
-	case "MapCycle":
-		if kv.Value == "" {
-			return nil
-		}
-		v, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
-		legacy.SetMapCycleEnabled_4D0D90(bool2int(v != 0))
 	case "LANFilters", "INETFilters":
 		filterSetIndex := int32(bool2int(kv.Key == "INETFilters"))
 		if err := parseLegacyConfigServerFilter_432E50(kv.Value, filterSetIndex); err != nil {
@@ -96,20 +48,6 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		return applyLegacyModeLimits_432D10(kv, func(mode noxflags.GameFlag, limit int32) {
 			noxServer.SetGameModeTimeLimitMinutes_40A040(int(mode), int(limit))
 		})
-	case "PlayerSkeletons":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		binary.LittleEndian.PutUint32(settings.PlayerSkeletons[:], uint32(bool2int(v > 0)))
-	case "BroadcastGestures":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], uint32(bool2int(v > 0)))
 	case "LatencyCompensation", "RestrictedPing":
 		first, rest := nextLegacyConfigToken(kv.Value)
 		if first == "" {
@@ -132,129 +70,109 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 				binary.LittleEndian.PutUint16(settings.RestrictedPingMax[:], uint16(value2))
 			}
 		}
-	case "Closed":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		if v > 0 {
-			settings.AccessFlags |= server.ServerClosed
-		} else {
-			settings.AccessFlags &^= server.ServerClosed
-		}
-	case "Private":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		if v > 0 {
-			settings.AccessFlags |= server.ServerPrivate
-		} else {
-			settings.AccessFlags &^= server.ServerPrivate
-		}
-	case "AudioThreshold":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		if v < 0 {
-			v = 0
-		}
-		if v > 100 {
-			v = 100
-		}
-		settings := getServerSettings()
-		binary.LittleEndian.PutUint32(settings.AudioThreshold[:], uint32(v))
-	case "MaxPlayers":
-		maxPlayers, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		if maxPlayers < 1 {
-			maxPlayers = 1
-		}
-		if maxPlayers > common.MaxPlayers {
-			maxPlayers = common.MaxPlayers
-		}
-		settings := getServerSettings()
-		settings.MaxPlayerCount = byte(maxPlayers)
-		legacy.SetServerPlayerLimit_409F80(maxPlayers)
-	case "RestrictedClasses":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		settings.AccessFlags |= server.ServerFlags(v) & server.ServerRestrictClasses
-	case "LimitMaxRes":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		settings := getServerSettings()
-		if v > 0 {
-			settings.DisplayModeAndFlags |= server.ServerLimitMaxRes
-		} else {
-			settings.DisplayModeAndFlags &^= server.ServerLimitMaxRes
-		}
-	case "ItemRespawn":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		if v != 0 {
-			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
-		} else {
-			legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleItemRespawn)
-		}
-	case "CamperAlarm":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		if v != 0 {
-			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleCamperAlarm)
-		} else {
-			legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleCamperAlarm)
-		}
-	case "MinKickVotes":
-		minimumVotes, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		*memmap.PtrUint32(0x587000, legacy.KickVoteMinimumOffset_5BF25C) = uint32(minimumVotes)
-	case "ResetQuestMinVotes":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.SetQuestResetVoteMinimum_5BF264(v)
-	case "KickQuestPlayerMinVotes":
-		v, err := strconv.Atoi(kv.Value)
-		if err != nil {
-			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-		}
-		legacy.SetQuestKickVoteMinimum_5BF268(v)
 	default:
-		applyLegacyMapCycleIndex_432C70(kv)
+		token, _ := nextLegacyConfigToken(kv.Value)
+		if token != "" {
+			value, _, _ := legacycrt.ScanDecimalInt32(token)
+			applyLegacyServerScalar(kv.Key, value)
+		}
 	}
 	return nil
 }
 
-// GAME.EXE 00432C70 (PE32 0x032C70) applies the mode's parsed index at 00432C9B.
-func applyLegacyMapCycleIndex_432C70(kv cfg.KeyValue) {
-	if kv.Value == "" {
-		return
-	}
-	for _, mode := range configMapCycleKeys {
-		if mode.Name != kv.Key {
-			continue
+// The scalar handlers read a single signed PE32 integer. Each option then
+// applies its own boolean condition, storage width, or range.
+func applyLegacyServerScalar(key string, value int32) {
+	switch key {
+	case "SanctuaryHelp":
+		legacy.Set_nox_server_sanctuaryHelp_54276(bool2int(value != 0))
+	case "MaxPacketLossPct":
+		*memmap.PtrInt32(0x587000, legacyConfigMaxPacketLossOffset_59AD80) = value
+		// GAME.EXE 004325D0 multiplies by the binary32 constants 0.01 and 10
+		// before truncating toward zero.
+		fraction := legacycrt.Mul53TowardZero(float64(value), float64(float32(0.01)))
+		noxServer.NetStr.MaxPacketLoss = int(legacycrt.Mul53TowardZero(fraction, 10))
+	case "SendMessageOfTheDay":
+		legacy.Set_nox_server_sendMotd_108752(bool2int(value != 0))
+	case "InternetUpdateRate":
+		legacy.SetServerUpdateRate_40A6D0(int(value))
+		// Persist the fourth setting offered by OpenNox's connection dialog.
+		if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
+			legacy.SetServerUpdateRate_40A6D0(1)
 		}
-		index, _, _ := legacycrt.ScanDecimalInt32(kv.Value)
-		legacy.SetMapCycleIndex_4D0DC0(uint32(mode.Flags), int(index))
-		return
+	case "ConnectionType":
+		// GAME.EXE's 0059AD60 table accepts 0, 1, 3 and 4. OpenNox
+		// also persists the separate Cable choice in its connection dialog.
+		if value >= 0 && value <= 4 {
+			legacy.SetServerConnectionType_5D53A0(int(value))
+		}
+	case "MapCycle":
+		legacy.SetMapCycleEnabled_4D0D90(bool2int(value != 0))
+	case "PlayerSkeletons":
+		settings := getServerSettings()
+		binary.LittleEndian.PutUint32(settings.PlayerSkeletons[:], uint32(bool2int(value > 0)))
+	case "BroadcastGestures":
+		settings := getServerSettings()
+		binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], uint32(bool2int(value > 0)))
+	case "Closed", "Private":
+		flag := server.ServerClosed
+		if key == "Private" {
+			flag = server.ServerPrivate
+		}
+		settings := getServerSettings()
+		if value > 0 {
+			settings.AccessFlags |= flag
+		} else {
+			settings.AccessFlags &^= flag
+		}
+	case "AudioThreshold":
+		settings := getServerSettings()
+		binary.LittleEndian.PutUint32(settings.AudioThreshold[:], uint32(max(0, min(100, value))))
+	case "MaxPlayers":
+		// GAME.EXE 004330F3 compares AL with the maximum, then 00433100
+		// compares it with one. Clamp the stored byte and publish its value.
+		maxPlayers := max(1, min(common.MaxPlayers, int(byte(value))))
+		settings := getServerSettings()
+		settings.MaxPlayerCount = byte(maxPlayers)
+		legacy.SetServerPlayerLimit_409F80(maxPlayers)
+	case "RestrictedClasses":
+		settings := getServerSettings()
+		settings.AccessFlags |= server.ServerFlags(value) & server.ServerRestrictClasses
+	case "LimitMaxRes":
+		settings := getServerSettings()
+		if value > 0 {
+			settings.DisplayModeAndFlags |= server.ServerLimitMaxRes
+		} else {
+			settings.DisplayModeAndFlags &^= server.ServerLimitMaxRes
+		}
+	case "ItemRespawn", "CamperAlarm":
+		rule := legacy.ServerRuleItemRespawn
+		if key == "CamperAlarm" {
+			rule = legacy.ServerRuleCamperAlarm
+		}
+		if value != 0 {
+			legacy.EnableServerRuleFlags_409E70(rule)
+		} else {
+			legacy.DisableServerRuleFlags_409EC0(rule)
+		}
+	case "MinKickVotes":
+		*memmap.PtrInt32(0x587000, legacy.KickVoteMinimumOffset_5BF25C) = value
+	case "ResetQuestMinVotes":
+		legacy.SetQuestResetVoteMinimum_5BF264(int(value))
+	case "KickQuestPlayerMinVotes":
+		legacy.SetQuestKickVoteMinimum_5BF268(int(value))
+	default:
+		applyLegacyMapCycleIndex_432C70(key, value)
+	}
+}
+
+// GAME.EXE 00432C70 (PE32 0x032C70) applies the mode's parsed index at 00432C9B.
+func applyLegacyMapCycleIndex_432C70(key string, index int32) {
+	for _, mode := range configMapCycleKeys {
+		if mode.Name == key {
+			legacy.SetMapCycleIndex_4D0DC0(uint32(mode.Flags), int(index))
+			return
+		}
 	}
 }
 
@@ -366,9 +284,9 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("LimitMaxRes", strconv.Itoa(bool2int(settings.DisplayModeAndFlags.Has(server.ServerLimitMaxRes))))
 	sect.Set("CamperAlarm", strconv.Itoa(bool2int(legacy.ServerRuleFlags_409E60()&legacy.ServerRuleCamperAlarm != 0)))
 	sect.Set("ItemRespawn", strconv.Itoa(int(legacy.ServerSettingFlagEnabled_409F40(legacy.ServerRuleItemRespawn))))
-	sect.Set("MinKickVotes", strconv.Itoa(int(memmap.Uint32(0x587000, legacy.KickVoteMinimumOffset_5BF25C))))
-	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(legacy.QuestResetVoteMinimum_5BF264())))
-	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(legacy.QuestKickVoteMinimum_5BF268())))
+	sect.Set("MinKickVotes", strconv.Itoa(int(memmap.Int32(0x587000, legacy.KickVoteMinimumOffset_5BF25C))))
+	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(int32(legacy.QuestResetVoteMinimum_5BF264()))))
+	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(int32(legacy.QuestKickVoteMinimum_5BF268()))))
 
 	for filterSetIndex, key := range [...]string{"LANFilters", "INETFilters"} {
 		mode, filter := legacy.ServerBrowserFilter_48A020(int32(filterSetIndex))

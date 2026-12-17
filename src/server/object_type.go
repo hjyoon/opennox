@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
-	"slices"
 	"unsafe"
 
 	"github.com/opennox/libs/log"
@@ -164,7 +163,7 @@ type serverObjTypes struct {
 
 func (s *serverObjTypes) init(log *slog.Logger) {
 	s.log = log
-	s.playerAnimTimings_753430 = make([]playerAnimTiming, len(playerAnimTypes_5C8758))
+	s.playerAnimTimings_753430 = make([]playerAnimTiming, player.AnimationTimingCount)
 }
 
 func (s *serverObjTypes) cacheObjectTypeID(vr *int, id string) int {
@@ -420,7 +419,7 @@ func (s *serverObjTypes) addObjectType(name string, decode func(*ObjectType) err
 	// The sound and player timing parsers write shared tables immediately.
 	// Restore the previous values if this definition cannot be published.
 	dropSounds, pickupSounds := s.dropSoundTable, s.pickupSoundTable
-	var playerTiming [len(playerAnimTypes_5C8758)]playerAnimTiming
+	var playerTiming [player.AnimationTimingCount]playerAnimTiming
 	copy(playerTiming[:], s.playerAnimTimings_753430)
 	defer func() {
 		if err != nil {
@@ -1408,7 +1407,7 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 				return errors.New("unexpected animation index")
 			}
 			record := MonsterAnim{
-				soundID:    uint32(sound.ByName(animation.Sound)),
+				soundID:    uint32(sound.ByLegacyName_40AF50(animation.Sound)),
 				frameCount: animation.FramesPerDir,
 				frameDelay: animation.FrameDelay,
 			}
@@ -1421,7 +1420,7 @@ func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 		}
 	case things.PlayerDraw:
 		for name, timing := range d.Anims {
-			if index := slices.Index(playerAnimTypes_5C8758[:], name); index >= 0 {
+			if index := name.TimingIndex_535F51(); index >= 0 {
 				t.s.playerAnimTimings_753430[index] = playerAnimTiming{
 					frameCount: int(timing.FramesPerDir),
 					frameDelay: int(timing.FrameDelay),
@@ -1443,65 +1442,6 @@ func (s *Server) PlayerAnimFrames(animationIndex int) (frameCount, frameDelay in
 	}
 	timing := s.Types.playerAnimTimings_753430[animationIndex]
 	return timing.frameCount, timing.frameDelay
-}
-
-// playerAnimTypes_5C8758 follows the name order searched by GAME.EXE 00535F51.
-var playerAnimTypes_5C8758 = [...]player.AnimType{
-	player.AnimIdle,
-	player.AnimDie,
-	player.AnimDead,
-	player.AnimJump,
-	player.AnimWalk,
-	player.AnimWalkAndDrag,
-	player.AnimRun,
-	player.AnimRunningJump,
-	player.AnimPickup,
-	player.AnimDodgeLeft,
-	player.AnimDodgeRight,
-	player.AnimElectrocuted,
-	player.AnimFall,
-	player.AnimTrip,
-	player.AnimGetUp,
-	player.AnimLaugh,
-	player.AnimPoint,
-	player.AnimSit,
-	player.AnimSleep,
-	player.AnimTalk,
-	player.AnimTaunt,
-	player.AnimCastSpell,
-	player.AnimConcentrate,
-	player.AnimPunchLeft,
-	player.AnimPunchRight,
-	player.AnimPunchRightHook,
-	player.AnimMaceStrike,
-	player.AnimSwordStrike,
-	player.AnimLongSwordStrike,
-	player.AnimStaffStrike,
-	player.AnimStaffBlock,
-	player.AnimStaffSpellBlast,
-	player.AnimStaffThrust,
-	player.AnimShootBow,
-	player.AnimShootCrossbow,
-	player.AnimAxeStrike,
-	player.AnimGreatSwordParry,
-	player.AnimGreatSwordStrike,
-	player.AnimGreatSwordIdle,
-	player.AnimHammerStrike,
-	player.AnimRaiseShield,
-	player.AnimRecoilForward,
-	player.AnimRecoilBackward,
-	player.AnimRecoilShield,
-	player.AnimChakramStrike,
-	player.AnimBerserkerCharge,
-	player.AnimWarcry,
-	player.AnimGreatSwordBlockLeft,
-	player.AnimGreatSwordBlockRight,
-	player.AnimGreatSwordBlockDown,
-	player.AnimElectricZap,
-	player.AnimDust,
-	player.AnimRecoil,
-	player.AnimSneak,
-	player.AnimHarpoonThrow,
 }
 
 type debugObjectType struct {

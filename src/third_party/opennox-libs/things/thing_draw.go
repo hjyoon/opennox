@@ -1,6 +1,7 @@
 package things
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"strconv"
@@ -309,6 +310,9 @@ func (f *Reader) readMonsterDraw(serverOnly bool) (MonsterDraw, error) {
 			if err != nil {
 				return d, err
 			}
+			if serverOnly {
+				kind, _, _ = bytes.Cut(kind, []byte{0})
+			}
 			ani := MonsterAnimation{
 				Type:          MonsterAnimationType(typ),
 				Sound:         snd,
@@ -344,7 +348,7 @@ func (f *Reader) readMonsterDraw(serverOnly bool) (MonsterDraw, error) {
 	}
 }
 
-func (f *Reader) readPlayerDraw() (PlayerDraw, error) {
+func (f *Reader) readPlayerDraw(serverOnly bool) (PlayerDraw, error) {
 	d := PlayerDraw{
 		Anims: make(map[player.AnimType]*PlayerAnim),
 	}
@@ -366,6 +370,13 @@ func (f *Reader) readPlayerDraw() (PlayerDraw, error) {
 			if err != nil {
 				return d, err
 			}
+			if serverOnly {
+				name, _, _ = strings.Cut(name, "\x00")
+			}
+			animation := player.AnimType(name)
+			if serverOnly && animation.TimingIndex_535F51() < 0 {
+				return d, fmt.Errorf("unknown player animation name: %q", name)
+			}
 			framesN, err := f.readU8()
 			if err != nil {
 				return d, err
@@ -384,7 +395,7 @@ func (f *Reader) readPlayerDraw() (PlayerDraw, error) {
 				PlaybackKind: playbackKind,
 			}
 			lastAni = ani
-			d.Anims[player.AnimType(name)] = ani
+			d.Anims[animation] = ani
 		case "SEQU":
 			name, err := f.readString8()
 			if err != nil {
@@ -571,7 +582,7 @@ func (f *Reader) readThingDraw(serverOnly bool) (Draw, error) {
 			return MaidenDraw(d), nil
 		}
 	case "PlayerDraw":
-		d, err := f.readPlayerDraw()
+		d, err := f.readPlayerDraw(serverOnly)
 		if err != nil {
 			return nil, err
 		}

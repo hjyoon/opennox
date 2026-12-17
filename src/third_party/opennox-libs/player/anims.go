@@ -1,5 +1,7 @@
 package player
 
+import "slices"
+
 type AnimType string
 
 func (v AnimType) String() string {
@@ -69,6 +71,73 @@ const (
 	AnimWalkAndDrag          = AnimType("WALK_AND_DRAG")
 	AnimWarcry               = AnimType("WARCRY")
 )
+
+// AnimationTimingCount is the number of entries in the original server timing table.
+const AnimationTimingCount = len(animationTimingNames_5C8758)
+
+// TimingIndex_535F51 searches the server timing names in their original order.
+// GAME.EXE 00535F51, PE32 file offset 0x135F51.
+func (v AnimType) TimingIndex_535F51() int {
+	return slices.Index(animationTimingNames_5C8758[:], v)
+}
+
+var animationTimingNames_5C8758 = [...]AnimType{
+	AnimIdle,
+	AnimDie,
+	AnimDead,
+	AnimJump,
+	AnimWalk,
+	AnimWalkAndDrag,
+	AnimRun,
+	AnimRunningJump,
+	AnimPickup,
+	AnimDodgeLeft,
+	AnimDodgeRight,
+	AnimElectrocuted,
+	AnimFall,
+	AnimTrip,
+	AnimGetUp,
+	AnimLaugh,
+	AnimPoint,
+	AnimSit,
+	AnimSleep,
+	AnimTalk,
+	AnimTaunt,
+	AnimCastSpell,
+	AnimConcentrate,
+	AnimPunchLeft,
+	AnimPunchRight,
+	AnimPunchRightHook,
+	AnimMaceStrike,
+	AnimSwordStrike,
+	AnimLongSwordStrike,
+	AnimStaffStrike,
+	AnimStaffBlock,
+	AnimStaffSpellBlast,
+	AnimStaffThrust,
+	AnimShootBow,
+	AnimShootCrossbow,
+	AnimAxeStrike,
+	AnimGreatSwordParry,
+	AnimGreatSwordStrike,
+	AnimGreatSwordIdle,
+	AnimHammerStrike,
+	AnimRaiseShield,
+	AnimRecoilForward,
+	AnimRecoilBackward,
+	AnimRecoilShield,
+	AnimChakramStrike,
+	AnimBerserkerCharge,
+	AnimWarcry,
+	AnimGreatSwordBlockLeft,
+	AnimGreatSwordBlockRight,
+	AnimGreatSwordBlockDown,
+	AnimElectricZap,
+	AnimDust,
+	AnimRecoil,
+	AnimSneak,
+	AnimHarpoonThrow,
+}
 
 const (
 	PartAxe                    = AnimPart("AXE")

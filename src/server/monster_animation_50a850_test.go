@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
@@ -106,7 +107,7 @@ func TestMonsterUpdateNPCAnim50A850GuardCompletesEmptyAnimation(t *testing.T) {
 
 func TestMonsterUpdateNPCAnim50A850UsesPlayerFrames(t *testing.T) {
 	s := &Server{}
-	s.Types.playerAnimTimings_753430 = make([]playerAnimTiming, len(playerAnimTypes_5C8758))
+	s.Types.playerAnimTimings_753430 = make([]playerAnimTiming, player.AnimationTimingCount)
 	s.Types.playerAnimTimings_753430[21] = playerAnimTiming{frameCount: 3, frameDelay: 1}
 	update := &MonsterUpdateData{AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)

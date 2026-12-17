@@ -2919,6 +2919,13 @@
       "purpose": "Allocates 56 bytes, writes the size marker 16 and loads each state's frame count, frame delay, playback kind and frame array."
     },
     {
+      "name": "parsePlayerDraw_44B700",
+      "address": "0x0044B700",
+      "size": 420,
+      "sha256": "ac4e455bc7eb24a6d997fab8583fde109649a3d500efd298374940a6b141f133",
+      "purpose": "Reads named player animation states and equipment layers as C strings, installs frame data in the selected slots and publishes the draw callback at the END tag."
+    },
+    {
       "name": "readAnimationVectorHeader_44B8B0",
       "address": "0x0044B8B0",
       "size": 129,

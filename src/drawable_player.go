@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"slices"
+	"strings"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -28,67 +29,73 @@ const (
 )
 
 func init() {
-	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), 6, parsePlayerDraw)
+	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), 6, parsePlayerDraw_44B700)
 }
 
-func parsePlayerDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ []byte) (err error) {
-	high := obj.UsesHighNativeMemory()
-	dd, _ := newDrawParserRecord(high, client.PlayerDrawData{})
-	dd.Size = uint32(unsafe.Sizeof(client.PlayerDrawData{}))
+// parsePlayerDraw_44B700 reads the named animation states and equipment layers.
+func parsePlayerDraw_44B700(objectType *client.ObjectType, file *binfile.MemFile, _ string, _ []byte) (err error) {
+	high := objectType.UsesHighNativeMemory()
+	drawData, _ := newDrawParserRecord(high, client.PlayerDrawData{})
+	drawData.Size = uint32(unsafe.Sizeof(*drawData))
 	defer func() {
 		if err != nil {
-			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(dd), 6)
+			legacy.Nox_xxx_draw_44C650_free_kind(unsafe.Pointer(drawData), 6)
 		}
 	}()
-	tok := f.ReadU32()
-	if tok == 0x454E4420 { // "END "
+	if file.ReadU32() == client.AnimationSectionEndTag {
 		return fmt.Errorf("unexpected end of player anim")
 	}
-loop:
+nextState:
 	for {
-		attr, _ := f.ReadString8()
-		aind := slices.Index(server.PlayerAnimNames[:], attr)
-		if aind < 0 {
-			return fmt.Errorf("unsupported player animation: %q", attr)
+		stateName, err := readPlayerDrawName_44B762(file)
+		if err != nil {
+			return err
 		}
-		panim := &dd.Anim[aind]
-		if err := panim.Base.ReadHeader_44B8B0(f); err != nil {
+		animationIndex := slices.Index(server.PlayerAnimNames[:], stateName)
+		if animationIndex < 0 {
+			return fmt.Errorf("unsupported player animation: %q", stateName)
+		}
+		animation := &drawData.Anim[animationIndex]
+		if err := animation.Base.ReadHeader_44B8B0(file); err != nil {
 			return err
 		}
 		for {
-			tok = f.ReadU32()
-			if tok == 0x454E4420 { // "END "
-				obj.DrawFunc = legacy.Get_nox_thing_player_draw()
-				obj.DrawData = unsafe.Pointer(dd)
+			switch file.ReadU32() {
+			case client.AnimationSectionEndTag:
+				objectType.DrawFunc = legacy.Get_nox_thing_player_draw()
+				objectType.DrawData = unsafe.Pointer(drawData)
 				return nil
+			case 0x53544154: // "STAT" at 0044B7A2.
+				continue nextState
 			}
-			if tok == 0x53544154 {
-				continue loop
+			partName, err := readPlayerDrawName_44B762(file)
+			if err != nil {
+				return err
 			}
-			attr, _ = f.ReadString8()
-			if attr == "NAKED" {
-				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
-				panim.Naked = p
-				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
-					return err
-				}
-			} else if ind := slices.Index(server.PlayerArmorNames[:], attr); ind >= 0 {
-				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
-				panim.Armor[ind] = p
-				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
-					return err
-				}
-			} else if ind = slices.Index(server.PlayerWeaponNames[:], attr); ind >= 0 {
-				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
-				panim.Weapon[ind] = p
-				if err := loadPlayerEquipmentFrames_44B940(p, int(panim.Base.FrameCount), f, high); err != nil {
-					return err
-				}
+			var layer **client.PlayerEquipAnimation
+			if partName == "NAKED" {
+				layer = &animation.Naked
+			} else if index := slices.Index(server.PlayerArmorNames[:], partName); index >= 0 {
+				layer = &animation.Armor[index]
+			} else if index := slices.Index(server.PlayerWeaponNames[:], partName); index >= 0 {
+				layer = &animation.Weapon[index]
 			} else {
-				return fmt.Errorf("unsupported player animation: %q", attr)
+				return fmt.Errorf("unsupported player animation: %q", partName)
+			}
+			part, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
+			*layer = part
+			if err := loadPlayerEquipmentFrames_44B940(part, int(animation.Base.FrameCount), file, high); err != nil {
+				return err
 			}
 		}
 	}
+}
+
+// GAME.EXE 0044B762 and 0044B7CC finish the counted names with a NUL.
+func readPlayerDrawName_44B762(file *binfile.MemFile) (string, error) {
+	name, err := file.ReadString8()
+	name, _, _ = strings.Cut(name, "\x00")
+	return name, err
 }
 
 func loadPlayerEquipmentFrames_44B940(animation *client.PlayerEquipAnimation, frameCount int, file *binfile.MemFile, high bool) error {

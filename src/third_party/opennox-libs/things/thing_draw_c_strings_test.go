@@ -89,3 +89,21 @@ func TestServerDrawUsesOriginalAnimationCStringTokens(t *testing.T) {
 		}
 	})
 }
+
+func TestClientPlayerDrawUsesOriginalNames(t *testing.T) {
+	wire := "TATS\x09IDLE\x00note\x00\x07\x04LoopUQES\x0aNAKED\x00note DNE"
+	draw, err := drawArchiveReaderForTest("PlayerDraw", []byte(wire)).readThingDraw(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	animation := draw.(PlayerDraw).Anims[player.AnimIdle]
+	if animation == nil || animation.FrameDelay != 7 {
+		t.Fatalf("missing original IDLE state: %+v", draw)
+	}
+	if _, ok := animation.Parts[player.AnimPart("NAKED")]; !ok {
+		t.Fatalf("missing original NAKED part: %+v", animation.Parts)
+	}
+	if _, err := drawArchiveReaderForTest("PlayerDraw", []byte("UQES\x05NAKED DNE")).readThingDraw(false); err == nil {
+		t.Fatal("player draw accepted an equipment part before its animation state")
+	}
+}

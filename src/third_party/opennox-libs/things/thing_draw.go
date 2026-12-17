@@ -380,9 +380,7 @@ func (f *Reader) readPlayerDraw(serverOnly bool) (PlayerDraw, error) {
 			if err != nil {
 				return d, err
 			}
-			if serverOnly {
-				name, _, _ = strings.Cut(name, "\x00")
-			}
+			name, _, _ = strings.Cut(name, "\x00")
 			animation := player.AnimType(name)
 			if serverOnly && animation.TimingIndex_535F51() < 0 {
 				return d, fmt.Errorf("unknown player animation name: %q", name)
@@ -411,6 +409,10 @@ func (f *Reader) readPlayerDraw(serverOnly bool) (PlayerDraw, error) {
 			if err != nil {
 				return d, err
 			}
+			if lastAni == nil {
+				return d, fmt.Errorf("player draw sequence without an animation state")
+			}
+			name, _, _ = strings.Cut(name, "\x00")
 			framesN := int(lastAni.FramesPerDir)
 			var dirs [8][]ImageRef
 			for i := 0; i < 8; i++ {

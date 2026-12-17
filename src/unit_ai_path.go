@@ -9,9 +9,7 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/client"
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -139,9 +137,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 			enqueueNeighbor:
 				neighbor := s.AI.Paths.NewVisitNode()
 				if neighbor == nil {
-					if noxflags.HasEngine(noxflags.EngineShowAI) {
-						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), creature, creature.NetCode)
-					}
+					s.AI.Paths.ReportDetailedSearchFailure_50BA00(creature, "Exhausted search storage")
 					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathRetry
 					s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 					return
@@ -156,9 +152,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 				currentNode.TraversalFlags |= 2
 				linkedNode := s.AI.Paths.NewVisitNode()
 				if linkedNode == nil {
-					if noxflags.HasEngine(noxflags.EngineShowAI) {
-						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), creature, creature.NetCode)
-					}
+					s.AI.Paths.ReportDetailedSearchFailure_50BA00(creature, "Exhausted search storage")
 					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathRetry
 					s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 					return
@@ -183,17 +177,13 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 			break
 		}
 		if maxDepth != 0 && depth >= maxDepth {
-			if noxflags.HasEngine(noxflags.EngineShowAI) {
-				ai.Log.Printf("%d: %s(#%d), buildPath: Reached search depth limit\n", s.Frame(), creature, creature.NetCode)
-			}
+			s.AI.Paths.ReportDetailedSearchFailure_50BA00(creature, "Reached search depth limit")
 			s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 			s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 			return
 		}
 	}
-	if noxflags.HasEngine(noxflags.EngineShowAI) {
-		ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search space\n", s.Frame(), creature, creature.NetCode)
-	}
+	s.AI.Paths.ReportDetailedSearchFailure_50BA00(creature, "Exhausted search space")
 	s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 	s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 }

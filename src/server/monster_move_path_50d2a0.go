@@ -32,7 +32,7 @@ const (
 	aiPathDebugBufferOffset_833C50   = 0x833C50 - 0x5D4594
 )
 
-// writeAIPathDebug_5341A0 stores the fixed path diagnostics as C strings.
+// writeAIPathDebug_5341A0 stores path diagnostics as C strings.
 func writeAIPathDebug_5341A0(message string) {
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		buffer := memmap.Slice(0x5D4594, aiPathDebugBufferOffset_833C50)

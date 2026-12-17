@@ -1,9 +1,12 @@
 package server
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/opennox/libs/types"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 func TestAIPathMaybeAppendWorkPath50B9A0PreservesStatusGate(t *testing.T) {
@@ -40,4 +43,40 @@ func TestAIPathMaybeAppendWorkPath50B9A0PreservesStatusGate(t *testing.T) {
 	if paths.DetailedSearchResult_75AE74 != 0 {
 		t.Fatalf("fitting path status = %d, want 0", paths.DetailedSearchResult_75AE74)
 	}
+}
+
+func TestDetailedPathDiagnosticsWriteOriginalBuffer(t *testing.T) {
+	buffer := waypointPathDebugBuffer(t)
+	sentinel := bytes.Repeat([]byte{'x'}, len(buffer))
+	copy(buffer, sentinel)
+
+	paths := new(serverAIPaths)
+	paths.workingPathPoints_81AE94 = []types.Pointf{{X: 1}, {X: 2}, {X: 3}}
+	paths.workingPointCount_81AE98 = len(paths.workingPathPoints_81AE94)
+	var output [3]types.Pointf
+
+	noxflags.UnsetEngine(noxflags.EngineShowAI)
+	paths.CopyDetailedSearchPath(output[:])
+	if !bytes.Equal(buffer, sentinel) {
+		t.Fatalf("disabled diagnostic buffer = %q, want unchanged bytes", buffer)
+	}
+
+	noxflags.SetEngine(noxflags.EngineShowAI)
+	assertMessage := func(message string) {
+		t.Helper()
+		want := bytes.Clone(sentinel)
+		copy(want, message)
+		want[len(message)] = 0
+		if !bytes.Equal(buffer, want) {
+			t.Fatalf("diagnostic buffer = %q, want %q", buffer, want)
+		}
+	}
+	paths.CopyDetailedSearchPath(output[:])
+	assertMessage("appendWorkPath: Path truncated.\n")
+
+	paths.s = new(Server)
+	paths.s.SetFrame(0xfffffff0)
+	paths.s.Types.byInd = []*ObjectType{nil, {id: "Wolf"}}
+	paths.ReportDetailedSearchFailure_50BA00(&Object{TypeInd: 1, NetCode: 0x80000023}, "Exhausted search space")
+	assertMessage("-16: Wolf(#-2147483613), buildPath: Exhausted search space\n")
 }

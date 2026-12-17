@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"math"
 	"unsafe"
 
@@ -175,28 +176,38 @@ func (s *serverAIPaths) CopyDetailedSearchPath(destination []types.Pointf) int {
 }
 
 func (s *serverAIPaths) copyDetailedSearchPath_50C990(destination []types.Pointf, startIndex int) int {
-	sourceIndex := 0
 	if s.workingPointCount_81AE98 <= 0 {
 		return startIndex
 	}
-	writeIndex := startIndex
-	remaining := destination[startIndex:]
-	for {
-		if writeIndex == len(destination)-1 {
-			if noxflags.HasEngine(noxflags.EngineShowAI) {
-				ai.Log.Printf("appendWorkPath: Path truncated.\n")
-			}
-			return writeIndex
-		}
-		writeIndex++
-		point := s.workingPathPoints_81AE94[sourceIndex]
-		sourceIndex++
-		remaining[0] = point
-		remaining = remaining[1:]
-		if sourceIndex >= s.workingPointCount_81AE98 {
-			return writeIndex
-		}
+	// 0050C9B0 leaves the last output slot untouched, even when the
+	// wrapper considers the working path small enough for the buffer.
+	count := min(s.workingPointCount_81AE98, len(destination)-1-startIndex)
+	copied := destination[startIndex : startIndex+count]
+	for i := range copied {
+		copied[i] = s.workingPathPoints_81AE94[i]
 	}
+	if count < s.workingPointCount_81AE98 && noxflags.HasEngine(noxflags.EngineShowAI) {
+		const message = "appendWorkPath: Path truncated.\n"
+		writeAIPathDebug_5341A0(message)
+		ai.Log.Print(message)
+	}
+	return startIndex + count
+}
+
+// ReportDetailedSearchFailure_50BA00 records the diagnostic written by
+// GAME.EXE 0050C283 or 0050C2EB. The formatter reads the type name and
+// treats the PE32 frame and network code as signed DWORDs.
+func (s *serverAIPaths) ReportDetailedSearchFailure_50BA00(creature *Object, reason string) {
+	if !noxflags.HasEngine(noxflags.EngineShowAI) {
+		return
+	}
+	var name string
+	if typ := s.s.Types.ByInd(int(creature.TypeInd)); typ != nil {
+		name = typ.ID()
+	}
+	message := fmt.Sprintf("%d: %s(#%d), buildPath: %s\n", int32(s.s.Frame()), name, int32(creature.NetCode), reason)
+	writeAIPathDebug_5341A0(message)
+	ai.Log.Print(message)
 }
 
 // Init implements the storage setup from GAME.EXE 0050AB90. Visit nodes use

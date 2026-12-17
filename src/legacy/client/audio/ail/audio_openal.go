@@ -151,9 +151,7 @@ type audioSample struct {
 	lastReady  int8 // Miles 2101083E. -2 and -1 precede the first two slots.
 	singleSlot bool // Miles 210105A8 uses one input slot when resuming a done sample.
 
-	stereo bool
-	adpcm  bool
-
+	format       int32
 	playbackRate uint32
 	blockSize    uint32
 
@@ -790,9 +788,8 @@ func (h Sample) SetType(format int32, flags uint32) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
-	s.stereo = format&SampleFormatStereo != 0
-	s.adpcm = format&SampleFormatADPCM != 0
-	if s.adpcm && s.right.source == 0 {
+	s.format = format
+	if s.right.source == 0 {
 		s.right = newAudioSampleOutput()
 		if s.right.source != 0 {
 			// Movies keep the original single, directly accessible source.
@@ -1163,21 +1160,38 @@ func (dig Driver) Close() error {
 	return nil
 }
 
-func (s *audioSample) queueADPCM(data []byte) bool {
-	if !s.adpcm {
-		panic("abort")
+func (s *audioSample) inputChunkSize(remaining int) int {
+	if s.format&SampleFormatADPCM != 0 {
+		return int(s.blockSize)
 	}
+	frameBytes := 1
+	if s.format&SampleFormatStereo != 0 {
+		frameBytes *= 2
+	}
+	if s.format&SampleFormat16Bit != 0 {
+		frameBytes *= 2
+	}
+	// Keep decoded PCM submissions bounded and allow several chunks to
+	// remain queued between calls to the 20 Hz AIL service.
+	frames := int(max(1, min(s.playbackRate/50, 4096)))
+	return min(remaining/frameBytes, frames) * frameBytes
+}
 
+func (s *audioSample) queueSampleInput(data []byte) bool {
 	decoded := s.d.decodePCM[:0]
-	if s.stereo {
+	stereo := s.format&SampleFormatStereo != 0
+	switch {
+	case s.format&SampleFormatADPCM == 0:
+		decoded = decodeSamplePCM_2101D651(decoded, data, s.format&SampleFormat16Bit != 0)
+	case stereo:
 		decoded = decodeADPCMStereo(decoded, data)
-	} else {
+	default:
 		decoded = decodeADPCMMono(decoded, data)
 	}
 	s.d.decodePCM = decoded
 
 	format := openal.FormatMono16
-	if s.stereo {
+	if stereo {
 		format = openal.FormatStereo16
 	}
 	var right []int16
@@ -1208,7 +1222,7 @@ func (s *audioSample) queueADPCM(data []byte) bool {
 
 func (s *audioSample) splitSpeakerPCM(decoded []int16) (left, right []int16) {
 	channels := 1
-	if s.stereo {
+	if s.format&SampleFormatStereo != 0 {
 		channels = 2
 	}
 	samples := 2 * len(decoded) / channels
@@ -1251,11 +1265,20 @@ func (s *audioSample) work() {
 			s.current = next
 			continue
 		}
-		if !s.queueADPCM(buf.buf[buf.pos : buf.pos+int(s.blockSize)]) {
+		remaining := len(buf.buf) - buf.pos
+		size := s.inputChunkSize(remaining)
+		if size <= 0 || size > remaining {
+			// A truncated frame or ADPCM block cannot produce a
+			// complete input unit for the mixer.
+			buf.pos = len(buf.buf)
+			buf.buf = nil
+			continue
+		}
+		if !s.queueSampleInput(buf.buf[buf.pos : buf.pos+size]) {
 			ended = true
 			break
 		}
-		buf.pos += int(s.blockSize)
+		buf.pos += size
 
 		if !s.outputPlaying() {
 			if s.right.source != 0 {

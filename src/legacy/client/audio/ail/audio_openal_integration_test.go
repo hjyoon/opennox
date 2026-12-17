@@ -218,6 +218,49 @@ func TestOpenALSamplePansInFront(t *testing.T) {
 	}
 }
 
+func TestOpenALSamplePCMFormats(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("cannot allocate native PCM sample")
+	}
+	defer voice.Release()
+	const frames = 1103 // Two full 20ms chunks and one partial chunk.
+	for _, tc := range []struct {
+		name       string
+		format     int32
+		frameBytes int
+	}{
+		{"mono-pcm8", 0, 1},
+		{"stereo-pcm8", SampleFormatStereo, 2},
+		{"mono-pcm16", SampleFormat16Bit, 2},
+		{"stereo-pcm16", SampleFormatStereo | SampleFormat16Bit, 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			voice.Init()
+			voice.SetType(tc.format, 0)
+			voice.SetPlaybackRate(22050)
+			voice.SetVolume(0)
+			before := driver.PlaybackStats()
+			var ended int
+			voice.RegisterEOSCallback(func() { ended++ })
+			if !voice.LoadOneShot(make([]byte, frames*tc.frameBytes)) {
+				t.Fatal("cannot start native PCM sample")
+			}
+			deadline := time.Now().Add(2 * time.Second)
+			for voice.Status() != SampleStatusDone && time.Now().Before(deadline) {
+				driver.get().doWork()
+				time.Sleep(5 * time.Millisecond)
+			}
+			after := driver.PlaybackStats()
+			if voice.Status() != SampleStatusDone || ended != 1 || after.SampleBuffersQueued-before.SampleBuffersQueued != 3 ||
+				after.SampleBuffersProcessed-before.SampleBuffersProcessed != 3 {
+				t.Fatalf("PCM did not play all three chunks and end once: status=%d eos=%d before=%+v after=%+v", voice.Status(), ended, before, after)
+			}
+		})
+	}
+}
+
 func TestOpenALWaveStereoBalanceOnPlayingSample(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()

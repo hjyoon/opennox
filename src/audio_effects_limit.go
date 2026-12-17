@@ -44,7 +44,7 @@ func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string
 
 func (s *nativeAudioEffectsState) playableAudioSampleLocked(name string) *nativeAudioBankEntry {
 	entry := s.bank.lookupSample_486A10(name)
-	if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
+	if entry.playable() {
 		return entry
 	}
 	return nil

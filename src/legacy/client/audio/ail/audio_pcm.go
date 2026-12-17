@@ -39,6 +39,20 @@ func (d *pcmDecoder) SampleRate() int {
 
 func (d *pcmDecoder) Close() {}
 
+// The Miles mixer at 2101D651 treats PCM bytes as unsigned and PCM words as signed.
+func decodeSamplePCM_2101D651(dst []int16, data []byte, sixteenBit bool) []int16 {
+	if sixteenBit {
+		for i := range len(data) / 2 {
+			dst = append(dst, int16(binary.LittleEndian.Uint16(data[2*i:])))
+		}
+		return dst
+	}
+	for _, b := range data {
+		dst = append(dst, (int16(b)-128)<<8)
+	}
+	return dst
+}
+
 func (d *pcmDecoder) Decode(out []int16) (int, bool) {
 	n := len(out) * 2
 	if cap(d.buf) < n {
@@ -48,14 +62,12 @@ func (d *pcmDecoder) Decode(out []int16) (int, bool) {
 	}
 	n, err := d.r.Read(d.buf)
 	d.buf = d.buf[:n]
-	for i := range out[:n/2] {
-		out[i] = int16(binary.LittleEndian.Uint16(d.buf[2*i:]))
-	}
+	decoded := decodeSamplePCM_2101D651(out[:0], d.buf, true)
 	d.position += n / 2 / d.channels
 	if n == 0 && err != nil {
 		return 0, false
 	}
-	return n / 2, true
+	return len(decoded), true
 }
 
 func (d *pcmDecoder) Seek(position int) {

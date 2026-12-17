@@ -41,6 +41,10 @@ type nativeAudioBankEntry struct {
 	data           []byte
 }
 
+func (e *nativeAudioBankEntry) playable() bool {
+	return e != nil && len(e.data) != 0 && (e.formatFlags&sound.BankFormatADPCM == 0 || e.adpcmBlockSize != 0)
+}
+
 type nativeAudioBank struct {
 	entries map[string]*nativeAudioBankEntry
 	data    []byte

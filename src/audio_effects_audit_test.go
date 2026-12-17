@@ -12,7 +12,7 @@ func TestNativeAudioDefinitionsAudit(t *testing.T) {
 	if _, err := auditNativeAudioDefinitions(&state); err == nil {
 		t.Fatal("unloaded bank passed the read-only audit")
 	}
-	entry := &nativeAudioBankEntry{name: "step", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
+	entry := &nativeAudioBankEntry{name: "step", sampleRate: 22050, formatFlags: sound.BankFormatADPCM, adpcmBlockSize: 256, data: make([]byte, 256)}
 	state.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"step": entry}}
 	state.defs[sound.SoundWalkOnStone] = nativeSoundDef{enabled: true, sampleIDs: []string{"STEP", "step"}, volume: 123}
 	state.defs[sound.SoundRunOnStone] = nativeSoundDef{enabled: true}
@@ -30,7 +30,12 @@ func TestNativeAudioDefinitionsAudit(t *testing.T) {
 	}
 	state.defs[sound.SoundRunOnStone].sampleIDs = nil
 	entry.formatFlags = 0
+	entry.adpcmBlockSize = 0
+	if _, err := auditNativeAudioDefinitions(&state); err != nil {
+		t.Fatalf("valid unsigned PCM was rejected: %v", err)
+	}
+	entry.formatFlags = sound.BankFormatADPCM
 	if _, err := auditNativeAudioDefinitions(&state); err == nil || !strings.Contains(err.Error(), "unplayable") {
-		t.Fatalf("unsupported bank entry was not reported: %v", err)
+		t.Fatalf("ADPCM entry without a block size was not reported: %v", err)
 	}
 }

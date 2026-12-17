@@ -27,7 +27,7 @@ func auditNativeAudioDefinitions(s *nativeAudioEffectsState) (nativeAudioDefinit
 	var failures []string
 	for name, entry := range s.bank.entries {
 		report.bankSamples++
-		if entry == nil || len(entry.data) == 0 || entry.formatFlags&sound.BankFormatADPCM == 0 || entry.adpcmBlockSize == 0 || entry.sampleRate == 0 {
+		if !entry.playable() || entry.sampleRate == 0 {
 			failures = append(failures, fmt.Sprintf("unplayable bank sample %q", name))
 		}
 	}

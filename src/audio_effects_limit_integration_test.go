@@ -416,6 +416,34 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			t.Fatal("format change did not start the selected buffer on the same voice")
 		}
 	})
+	t.Run("sequence-plays-both-pcm-widths-on-the-same-voice", func(t *testing.T) {
+		s := fixture(t, 1, sound.EventPlaySampleSequence, true)
+		first := &nativeAudioBankEntry{name: "pcm8", sampleRate: 1000, data: make([]byte, 20)}
+		second := &nativeAudioBankEntry{name: "pcm16", sampleRate: 1000, formatFlags: sound.BankFormatPCM16, data: make([]byte, 40)}
+		s.bank.entries[first.name], s.bank.entries[second.name] = first, second
+		s.defs[heavy].sampleIDs = []string{first.name, second.name}
+		before := driver.PlaybackStats()
+		voice := s.playPanned(heavy, 100, 0, 0)
+		if voice == 0 {
+			t.Fatal("PCM effect did not reserve a voice")
+		}
+		event := s.events[0]
+		s.serviceAudioEvents()
+		if event.sequence.format != first || event.sequence.pending != second {
+			t.Fatal("changing PCM width must preserve the selected sample until the preceding format drains")
+		}
+		deadline := time.Now().Add(2 * time.Second)
+		for len(s.events) != 0 && time.Now().Before(deadline) {
+			time.Sleep(5 * time.Millisecond)
+			ail.Serve()
+			s.serviceAudioEvents()
+		}
+		after := driver.PlaybackStats()
+		if len(s.events) != 0 || event.sequence.format != second || after.SampleBuffersQueued-before.SampleBuffersQueued != 2 ||
+			after.SampleBuffersProcessed-before.SampleBuffersProcessed != 2 {
+			t.Fatalf("both PCM samples must play and finish: events=%d before=%+v after=%+v", len(s.events), before, after)
+		}
+	})
 	t.Run("unlimited-and-stolen-voice", func(t *testing.T) {
 		s := fixture(t, 1, 2, false)
 		s.defs[sound.SoundShellClick].maxConcurrentEvents = 0

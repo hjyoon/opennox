@@ -251,7 +251,7 @@ func (s *nativeAudioEffectsState) nextAudioPlaybackSpanLocked(seq *nativeAudioSe
 
 func (s *nativeAudioEffectsState) fillAudioSequenceBufferLocked(seq *nativeAudioSequence, slot int) []byte {
 	next := func() ([]byte, bool) { return s.nextAudioPlaybackSpanLocked(seq) }
-	if sound.SampleCopyBufferSize_43EE5A%seq.format.adpcmBlockSize != 0 {
+	if seq.format.formatFlags&sound.BankFormatADPCM != 0 && sound.SampleCopyBufferSize_43EE5A%seq.format.adpcmBlockSize != 0 {
 		// Keep nonstandard ADPCM blocks intact for the OpenAL decoder.
 		data, _ := next()
 		seq.chunk = nil
@@ -325,6 +325,7 @@ func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeA
 }
 
 func sameAudioSampleFormat(a, b *nativeAudioBankEntry) bool {
-	return a.sampleRate == b.sampleRate && a.formatFlags&sound.BankFormatStereo == b.formatFlags&sound.BankFormatStereo &&
-		a.adpcmBlockSize == b.adpcmBlockSize
+	format := ail.BankSampleFormat_486AA0(a.formatFlags)
+	return a.sampleRate == b.sampleRate && format == ail.BankSampleFormat_486AA0(b.formatFlags) &&
+		(format&ail.SampleFormatADPCM == 0 || a.adpcmBlockSize == b.adpcmBlockSize)
 }

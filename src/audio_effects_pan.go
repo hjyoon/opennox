@@ -15,16 +15,10 @@ func nativeAudioSamplePan(pan uint32) int {
 // The caller receives the voice that accepted the buffer. GAME.EXE 00452580
 // likewise records the handle returned by 00452810 on the event.
 func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) ail.Sample {
-	entry := s.bank.lookupSample_486A10(sample)
-	if entry == nil || len(entry.data) == 0 {
+	entry := s.playableAudioSampleLocked(sample)
+	if entry == nil {
 		if audioEffectsDebug {
-			audioEffectsLog.Printf("sound %s references missing sample %q", id, sample)
-		}
-		return 0
-	}
-	if entry.formatFlags&sound.BankFormatADPCM == 0 || entry.adpcmBlockSize == 0 {
-		if audioEffectsDebug {
-			audioEffectsLog.Printf("sound %s sample %q is not supported ADPCM", id, sample)
+			audioEffectsLog.Printf("sound %s references a missing or invalid sample %q", id, sample)
 		}
 		return 0
 	}
@@ -69,12 +63,11 @@ func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Samp
 }
 
 func (s *nativeAudioEffectsState) configureAudioVoiceLocked(voice ail.Sample, entry *nativeAudioBankEntry, gain, pan uint32, pitch int) int {
-	format := int32(ail.SampleFormatMonoADPCM)
-	if entry.formatFlags&sound.BankFormatStereo != 0 {
-		format = ail.SampleFormatStereoADPCM
-	}
+	format := ail.BankSampleFormat_486AA0(entry.formatFlags)
 	voice.SetType(format, 0)
-	voice.SetADPCMBlockSize(entry.adpcmBlockSize)
+	if format&ail.SampleFormatADPCM != 0 {
+		voice.SetADPCMBlockSize(entry.adpcmBlockSize)
+	}
 	rate := int(max(1, uint64(entry.sampleRate)*uint64(pitch)/100))
 	voice.SetPlaybackRate(rate)
 	s.applyAudioEventMixLocked(voice, gain, pan)

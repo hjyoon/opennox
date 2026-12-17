@@ -346,21 +346,9 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 		game2AudioPendingMu.Unlock()
 	})
 	h.Init()
-	sampleFormat := int32(0)
-	if s.FormatFlags&sound.BankFormatStereo != 0 {
-		sampleFormat |= ail.SampleFormatStereo
-	}
-	if s.FormatFlags&sound.BankFormatPCM16 != 0 {
-		sampleFormat |= ail.SampleFormat16Bit
-	}
-	if s.FormatFlags&sound.BankFormatADPCM != 0 {
-		sampleFormat = ail.SampleFormatMonoADPCM
-		if s.FormatFlags&sound.BankFormatStereo != 0 {
-			sampleFormat = ail.SampleFormatStereoADPCM
-		}
-	}
+	sampleFormat := ail.BankSampleFormat_486AA0(s.FormatFlags)
 	h.SetType(sampleFormat, 0)
-	if s.FormatFlags&sound.BankFormatADPCM != 0 {
+	if sampleFormat&ail.SampleFormatADPCM != 0 {
 		h.SetADPCMBlockSize(s.ADPCMBlockSize)
 	}
 	game2AudioUpdateMixSources(v)

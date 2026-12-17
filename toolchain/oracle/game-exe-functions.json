@@ -31850,6 +31850,20 @@
       "purpose": "the exact fifteen NOP bytes separating secret-wall contact from unit collision dispatch at 005481C0"
     },
     {
+      "name": "prepareObjectCollision_5481C0",
+      "address": "0x005481C0",
+      "size": 83,
+      "sha256": "3065d18e6ad9bbc6f07113ff61ba5f6f6f72b01556792af253992e0c58760d1e",
+      "purpose": "clear external acceleration, enumerate the moving object's live collision bounds and select its wall collision routine"
+    },
+    {
+      "name": "dispatchObjectCollision_548220",
+      "address": "0x00548220",
+      "size": 306,
+      "sha256": "7f148123006061f2775150ef23127c226a371775fc3876ca161778539c11495a",
+      "purpose": "run the pair filter and select the elevator, shaft, door, circle or box contact routine in the original order"
+    },
+    {
       "name": "nox_xxx_collSysAddCollision_548630",
       "address": "0x00548630",
       "size": 160,

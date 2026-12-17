@@ -5,23 +5,32 @@ import "github.com/opennox/libs/types"
 // EachObjInRect visits intersecting objects once per query. Returning false
 // stops the Go iterator at the current object.
 func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(*Object) bool) {
-	s.eachObjInRect_517C10(&rect, visit)
+	s.eachObjInRect_517C10(&rect.Min, &rect.Max, visit)
 }
 
 // VisitObjectsInRect_517C10 runs the original rectangle query to completion.
 // GAME.EXE 00517C10 selects the cells at entry and reads the live rectangle
 // for each object's bounds test.
 func (s *serverMap) VisitObjectsInRect_517C10(rect *types.Rectf, visit func(*Object)) {
+	if visit == nil || s.rectQueryDepthIndex >= maxRectQueryDepth-1 {
+		return
+	}
+	s.VisitObjectsInBounds_517C10(&rect.Min, &rect.Max, visit)
+}
+
+// VisitObjectsInBounds_517C10 also accepts bounds stored in separate fields,
+// such as the collision bounds passed from GAME.EXE 005481D4.
+func (s *serverMap) VisitObjectsInBounds_517C10(minimum, maximum *types.Pointf, visit func(*Object)) {
 	if visit == nil {
 		return
 	}
-	s.eachObjInRect_517C10(rect, func(obj *Object) bool {
+	s.eachObjInRect_517C10(minimum, maximum, func(obj *Object) bool {
 		visit(obj)
 		return true
 	})
 }
 
-func (s *serverMap) eachObjInRect_517C10(rect *types.Rectf, visit func(*Object) bool) {
+func (s *serverMap) eachObjInRect_517C10(minimum, maximum *types.Pointf, visit func(*Object) bool) {
 	if s.rectQueryDepthIndex >= maxRectQueryDepth-1 {
 		return
 	}
@@ -33,10 +42,10 @@ func (s *serverMap) eachObjInRect_517C10(rect *types.Rectf, visit func(*Object) 
 	defer func() {
 		s.rectQueryDepthIndex--
 	}()
-	sx := RoundCoord(rect.Min.X)
-	sy := RoundCoord(rect.Min.Y)
-	ex := RoundCoord(rect.Max.X)
-	ey := RoundCoord(rect.Max.Y)
+	sx := RoundCoord(minimum.X)
+	sy := RoundCoord(minimum.Y)
+	ex := RoundCoord(maximum.X)
+	ey := RoundCoord(maximum.Y)
 	if sx < 0 {
 		sx = 0
 	}
@@ -62,8 +71,8 @@ func (s *serverMap) eachObjInRect_517C10(rect *types.Rectf, visit func(*Object) 
 				*objectGeneration = queryGeneration
 				// 00517D2D and 00517D4C accept unordered lower bounds.
 				// The upper bounds require an ordered, strict comparison.
-				if !(obj.CollisionBoundsMin.X >= rect.Max.X) && obj.CollisionBoundsMax.X > rect.Min.X &&
-					!(obj.CollisionBoundsMin.Y >= rect.Max.Y) && obj.CollisionBoundsMax.Y > rect.Min.Y {
+				if !(obj.CollisionBoundsMin.X >= maximum.X) && obj.CollisionBoundsMax.X > minimum.X &&
+					!(obj.CollisionBoundsMin.Y >= maximum.Y) && obj.CollisionBoundsMax.Y > minimum.Y {
 					if !visit(obj) {
 						return
 					}

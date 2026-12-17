@@ -53,6 +53,41 @@ func TestClientSpellGesture49BBFFUsesLiveSpellAfterAudio(t *testing.T) {
 	}
 }
 
+func TestClientSpellGesture49BBFFFinishesEmptyGesture(t *testing.T) {
+	progress := clientSpellGestureProgress_712964()
+	flashFrames := clientPhonemeFlashFrames_6E0128()
+	icon := memmap.PtrUint32(0x587000, phonemeIconIndices_5AEEF8+4*uintptr(spell.PhonEnd))
+	oldProgress, oldFrames, oldIcon, oldNode := *progress, *flashFrames, *icon, clientGestureNode_712968
+	oldClock, oldSound, oldVoice := gameFrameHook, ClientPlaySoundSpecial, phonemeSoundServices_4FE1C0
+	t.Cleanup(func() {
+		*progress, *flashFrames, *icon, clientGestureNode_712968 = oldProgress, oldFrames, oldIcon, oldNode
+		gameFrameHook, ClientPlaySoundSpecial, phonemeSoundServices_4FE1C0 = oldClock, oldSound, oldVoice
+	})
+	*progress = clientSpellGestureProgress{spellID: byte(spell.SPELL_ANCHOR), nextPhonemeFrame: 100}
+	*flashFrames = [8]uint32{}
+	*icon = 1 // Original table entry for the terminator at 005AEF08.
+	clientGestureNode_712968 = &server.PhonemeLeaf{SpellID: int32(spell.SPELL_ANCHOR)}
+	gameFrameHook = func() uint32 { return 100 }
+	phonemeSoundServices_4FE1C0 = func() phonemeSoundRuntime_4FE1C0 {
+		return phonemeSoundRuntime_4FE1C0{classByCode: func(uint32, bool) object.Class { return 0 }}
+	}
+	var sounds int
+	ClientPlaySoundSpecial = func(id sound.ID, volume int) {
+		if id != 0 || volume != 100 {
+			t.Fatalf("terminator audio = %v at %d", id, volume)
+		}
+		sounds++
+	}
+
+	advanceClientSpellPhoneme_49BBFF(progress, spell.PhonEnd)
+	if sounds != 1 || *flashFrames != [8]uint32{1: 100} {
+		t.Fatalf("empty gesture audio/flash = %d/%v", sounds, *flashFrames)
+	}
+	if progress.spellID != 0 || progress.phonemeIndex != 1 || progress.nextPhonemeFrame != 103 || clientGestureNode_712968 != nil {
+		t.Fatalf("empty gesture completion = %+v, node %p", progress, clientGestureNode_712968)
+	}
+}
+
 type clientGestureDrawFixture struct {
 	Render2
 	draw func(*noxrender.Image, image.Point)

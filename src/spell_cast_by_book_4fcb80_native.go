@@ -229,6 +229,9 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 			return update.CursorTarget
 		},
 		playerSpell: deps.playerSpell,
+		loadCasting: func(update *server.PlayerUpdateData) uint8 {
+			return update.BookCastInProgress
+		},
 		storeCastStart: func(update *server.PlayerUpdateData, value uint32) {
 			update.SpellCastStartFrame = value
 		},

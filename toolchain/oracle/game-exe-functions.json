@@ -7987,6 +7987,27 @@
       "purpose": "Save the next drawable and remove the current one when its +0x154 draw frame is strictly older than the scene draw stamp, comparing unsigned words. PE32 file offset 0x09BB40."
     },
     {
+      "name": "startClientSpellGesture_49BB80",
+      "address": "0x0049BB80",
+      "size": 39,
+      "sha256": "50ffbfad16b9784957a2a89924b6d5461c2df9130743e0c1c1b851aac0afdabb",
+      "purpose": "Stores the active spell, resets the phoneme index, and captures the current frame and gesture root. PE32 file offset 0x09BB80."
+    },
+    {
+      "name": "ClearClientSpellGesture_49BBB0",
+      "address": "0x0049BBB0",
+      "size": 8,
+      "sha256": "253b41e4c3c4f319c316dcc6bf8610ca0e889b4e1d44754da79ab5245a0f5efa",
+      "purpose": "Clears the active spell byte used by the client gesture player. PE32 file offset 0x09BBB0."
+    },
+    {
+      "name": "AdvanceClientSpellGesture_49BBC0",
+      "address": "0x0049BBC0",
+      "size": 190,
+      "sha256": "9e671ce5cc5ebdc56609b04a4970ef69400f676992276822432538b113c4e80b",
+      "purpose": "Reads the next phoneme, plays its sound, flashes its HUD icon, and compares the successor node's spell ID to the live active spell. PE32 file offset 0x09BBC0."
+    },
+    {
       "name": "linkUpdatingDrawable_49BC80",
       "address": "0x0049BC80",
       "size": 68,
@@ -34599,6 +34620,13 @@
       "size": 44,
       "sha256": "9bf7ae60a3310cd76570580c4f7c5bbe08a4f87512aa0e3555ac1e2b369b572d",
       "purpose": "Copies pairs of RGB555 pixels with DWORD stores and a final WORD when the copy ends with one pixel. PE32 file offset 0x076D70."
+    },
+    {
+      "name": "setClientPhonemeFlashFrame_476E00",
+      "address": "0x00476E00",
+      "size": 18,
+      "sha256": "200615ebcc2ca62b8f479055ff009f718627e3135a37d0228a21117adb4ca746",
+      "purpose": "Writes the current frame to the selected spell gesture HUD slot. PE32 file offset 0x076E00."
     },
     {
       "name": "original_cursor_y_bounds_fragment_477140",

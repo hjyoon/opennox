@@ -397,6 +397,137 @@ func TestSpellCastByBookNative4FCB80NonPlayerUsesNilCastArgument(t *testing.T) {
 	runtime.KeepAlive(leaf)
 }
 
+func TestSpellCastByBookNative4FCB80CancelsMissingGesture(t *testing.T) {
+	const firstFrame, delay = 100, 3
+	root := &server.PhonemeLeaf{SpellID: int32(spell.SPELL_FIREBALL)}
+	update := &server.PlayerUpdateData{
+		Player:              &server.Player{PlayerInd: 7},
+		State:               server.PlayerStateCastSpell,
+		SpellPhonemeLeaf:    root,
+		SpellCastStartFrame: firstFrame,
+		BookCastInProgress:  1,
+		PreparedSpellCount:  0xaabbcc02,
+		ManaCur:             37,
+	}
+	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+	next := &server.MagicEntityClass{Caster: new(server.Object), NextGestureFrame: firstFrame + 10}
+	node := &server.MagicEntityClass{
+		Caster:           unit,
+		SpellIDs:         [5]int32{int32(spell.SPELL_ANCHOR)},
+		PhonemeNode:      root,
+		NextGestureFrame: firstFrame,
+		GestureDelay:     delay,
+		Next:             next,
+	}
+	next.Prev = node
+	head, frame := node, uint32(firstFrame)
+	var notifications, broadcasts, messages, freed int
+
+	deps := spellBookUnexpectedNativeDeps4FCB80(t)
+	deps.loadHead = func() *server.MagicEntityClass { return head }
+	deps.storeHead = func(value *server.MagicEntityClass) { head = value }
+	deps.loadFrame = func() uint32 { return frame }
+	deps.reportStart = func(index ntype.PlayerInd, message, id uint8) {
+		if index != 7 || message != spellBookStartMessage4FCB80 || id != uint8(spell.SPELL_ANCHOR) {
+			t.Fatalf("start report = %d/%d/%d", index, message, id)
+		}
+		notifications++
+	}
+	deps.loadSettings = func() *server.Settings { return new(server.Settings) }
+	deps.loadSuppress = func() uint32 { return 0 }
+	deps.loadPhonemes = func(id spell.ID) []spell.Phoneme {
+		if id != spell.SPELL_ANCHOR {
+			t.Fatalf("loaded gestures for %v", id)
+		}
+		return []spell.Phoneme{spell.PhonEnd}
+	}
+	deps.broadcast = func(object *server.Object, phoneme int8) {
+		if object != unit || spell.Phoneme(phoneme) != spell.PhonEnd {
+			t.Fatalf("broadcast = caster %p, phoneme %d", object, phoneme)
+		}
+		broadcasts++
+	}
+	deps.advanceLeaf = (*server.PhonemeLeaf).Next
+	deps.playerSpell = func(object *server.Object) {
+		playerSpellNative4FB2A0(object, playerSpellNativeDeps4FB2A0{
+			phonemeRoot: root,
+			setState: func(got *server.Object, state server.PlayerState) {
+				if got != unit || state != server.PlayerStateIdle {
+					t.Fatalf("cancel state = caster %p, state %v", got, state)
+				}
+				update.State = state
+			},
+			unknownMessage: func() string { return "SpellUnknown" },
+			lineMessage: func(got *server.Object, message string) {
+				if got != unit || message != "SpellUnknown" {
+					t.Fatalf("cancel notice = caster %p, message %q", got, message)
+				}
+				messages++
+			},
+		})
+	}
+	deps.loadAllocator = func() alloc.ClassT[server.MagicEntityClass] { return alloc.ClassT[server.MagicEntityClass]{} }
+	deps.freeFirst = func(_ alloc.ClassT[server.MagicEntityClass], got *server.MagicEntityClass) {
+		if got != node || head != next || next.Prev != nil || update.BookCastInProgress != 0 {
+			t.Fatalf("free before cast and queue cleanup: node %p, head %p, prev %p, casting %d", got, head, next.Prev, update.BookCastInProgress)
+		}
+		freed++
+	}
+
+	spellCastByBookNative4FCB80(deps)
+	if notifications != 1 || broadcasts != 1 || node.PhonemeNode != nil || node.PhonemeIndex != 1 || node.NextGestureFrame != firstFrame+delay {
+		t.Fatalf("first frame = reports %d, broadcasts %d, node %+v", notifications, broadcasts, node)
+	}
+	frame += delay - 1
+	spellCastByBookNative4FCB80(deps)
+	if head != node || freed != 0 || messages != 0 {
+		t.Fatalf("cancel before the next frame: head %p, frees %d, messages %d", head, freed, messages)
+	}
+	frame++
+	spellCastByBookNative4FCB80(deps)
+	if notifications != 1 || broadcasts != 1 || messages != 1 || freed != 1 || head != next {
+		t.Fatalf("cancel = reports %d, broadcasts %d, messages %d, frees %d, head %p", notifications, broadcasts, messages, freed, head)
+	}
+	if update.SpellCastStartFrame != 0 || update.BookCastInProgress != 0 || update.PreparedSpellCount != 0xaabbcc00 ||
+		update.State != server.PlayerStateIdle || update.SpellPhonemeLeaf != nil || update.ManaCur != 37 {
+		t.Fatalf("cancelled player state: frame %d, casting %d, prepared %#x, state %v, leaf %p, mana %d",
+			update.SpellCastStartFrame, update.BookCastInProgress, update.PreparedSpellCount, update.State, update.SpellPhonemeLeaf, update.ManaCur)
+	}
+}
+
+func TestSpellCastByBookNative4FCB80KeepsManualGesture(t *testing.T) {
+	manual := &server.PhonemeLeaf{SpellID: int32(spell.SPELL_MAGIC_MISSILE)}
+	update := &server.PlayerUpdateData{
+		State:               server.PlayerStateCastSpell,
+		SpellPhonemeLeaf:    manual,
+		SpellCastStartFrame: 81,
+		PreparedSpellCount:  2,
+	}
+	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+	node := &server.MagicEntityClass{Caster: unit, PhonemeIndex: 1}
+	head, freed := node, false
+	deps := spellBookUnexpectedNativeDeps4FCB80(t)
+	deps.loadHead = func() *server.MagicEntityClass { return head }
+	deps.storeHead = func(value *server.MagicEntityClass) { head = value }
+	deps.loadFrame = func() uint32 { return 100 }
+	deps.loadAllocator = func() alloc.ClassT[server.MagicEntityClass] { return alloc.ClassT[server.MagicEntityClass]{} }
+	deps.freeFirst = func(_ alloc.ClassT[server.MagicEntityClass], got *server.MagicEntityClass) {
+		if got != node {
+			t.Fatalf("freed %p, want %p", got, node)
+		}
+		freed = true
+	}
+
+	spellCastByBookNative4FCB80(deps)
+	if head != nil || !freed {
+		t.Fatalf("stale book state = head %p, freed %t", head, freed)
+	}
+	if update.SpellPhonemeLeaf != manual || update.SpellCastStartFrame != 81 || update.State != server.PlayerStateCastSpell || update.PreparedSpellCount != 2 {
+		t.Fatalf("manual gesture state: leaf %p, frame %d, state %v, prepared %d",
+			update.SpellPhonemeLeaf, update.SpellCastStartFrame, update.State, update.PreparedSpellCount)
+	}
+}
+
 func assertSpellBookNativePointers4FCB80(t *testing.T, pointers map[string]unsafe.Pointer) {
 	t.Helper()
 	if unsafe.Sizeof(uintptr(0)) != 8 {

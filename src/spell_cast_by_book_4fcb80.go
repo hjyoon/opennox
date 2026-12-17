@@ -15,7 +15,9 @@ const (
 // width tokens; the PE32 spell IDs and counters retain their original widths.
 type spellCastByBookHooks4FCB80[
 	Node comparable,
-	Object, Update, Player, Leaf, Settings, Phonemes, Allocator any,
+	Object, Update, Player any,
+	Leaf comparable,
+	Settings, Phonemes, Allocator any,
 	SpellArg comparable,
 ] struct {
 	loadHead        func() Node
@@ -76,23 +78,25 @@ type spellCastByBookHooks4FCB80[
 	storePlayerTarget func(Player, Object)
 	loadCursorObject  func(Update) Object
 	playerSpell       func(Object)
+	loadCasting       func(Update) uint8
 	storeCastStart    func(Update, uint32)
 	storeCasting      func(Update, uint8)
 	castByUser        func(int32, Object, SpellArg)
 }
 
 // spellCastByBook4FCB80 preserves the original queue traversal's live reloads
-// and low-byte stores. It intentionally adds no nil, bounds, or capacity
-// guards: invalid PE32 state faults at the corresponding hook boundary and
-// suppresses every later observation.
+// and low-byte stores. A gesture with no matching tree node ends its book request.
 func spellCastByBook4FCB80[
 	Node comparable,
-	Object, Update, Player, Leaf, Settings, Phonemes, Allocator any,
+	Object, Update, Player any,
+	Leaf comparable,
+	Settings, Phonemes, Allocator any,
 	SpellArg comparable,
 ](h spellCastByBookHooks4FCB80[
 	Node, Object, Update, Player, Leaf, Settings, Phonemes, Allocator, SpellArg,
 ]) {
 	var nilNode Node
+	var nilLeaf Leaf
 
 	unlink := func(node Node) Node {
 		next := h.loadNext(node)
@@ -125,6 +129,11 @@ func spellCastByBook4FCB80[
 		h.storeSpellIndex(node, index+1)
 		return h.loadNext(node)
 	}
+	finishPlayerCast := func(update Update) {
+		h.storeCastStart(update, 0)
+		h.storeCasting(update, 0)
+		h.storePreparedSpellCountLow(update, 0)
+	}
 
 	for node := h.loadHead(); node != nilNode; {
 		object := h.loadObject(node)
@@ -141,7 +150,8 @@ func spellCastByBook4FCB80[
 		}
 
 		var update Update
-		if h.loadObjectClass(object)&spellBookPlayerClass4FCB80 != 0 {
+		playerCaster := h.loadObjectClass(object)&spellBookPlayerClass4FCB80 != 0
+		if playerCaster {
 			update = h.loadUpdate(object)
 		}
 
@@ -154,6 +164,15 @@ func spellCastByBook4FCB80[
 		}
 
 		leaf := h.loadLeaf(node)
+		if leaf == nilLeaf {
+			if playerCaster && h.loadCasting(update) != 0 {
+				h.storePlayerLeaf(update, nilLeaf)
+				h.playerSpell(object)
+				finishPlayerCast(update)
+			}
+			node = unlink(node)
+			continue
+		}
 		index := h.loadSpellIndex(node)
 		leafSpell := h.loadLeafSpell(leaf)
 		currentSpell := h.loadSpell(node, int(index))
@@ -251,9 +270,7 @@ func spellCastByBook4FCB80[
 			}
 			object = h.loadObject(node)
 			h.playerSpell(object)
-			h.storeCastStart(update, 0)
-			h.storeCasting(update, 0)
-			h.storePreparedSpellCountLow(update, 0)
+			finishPlayerCast(update)
 		} else {
 			var nilArg SpellArg
 			h.castByUser(currentSpell, object, nilArg)

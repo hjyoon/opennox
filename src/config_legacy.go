@@ -33,6 +33,10 @@ var (
 	legacyConfigStretch          int     // OpenNox disk value used when video.stretch is unavailable in YAML.
 )
 
+var legacyConfigFormat = cfg.Format{
+	PreserveValueWhitespace: []string{"LastServer", "ServerName", "SysopPassword", "ServerPassword"},
+}
+
 func writeLegacyConfigOrLog(path string) {
 	if err := writeLegacyConfig_433290(path); err != nil {
 		configLog.Printf("%s", err)
@@ -79,7 +83,7 @@ func readLegacyConfig_4317B0(path string, bindingsOnly bool) error {
 }
 
 func parseLegacyConfig(r io.Reader, bindingsOnly bool) error {
-	file, err := cfg.Parse(r)
+	file, err := legacyConfigFormat.Parse(r)
 	if err != nil {
 		return fmt.Errorf("config parsing failed: %w", err)
 	}
@@ -262,7 +266,7 @@ func writeLegacyConfig_433290(path string) error {
 		return err
 	}
 	defer f.Close()
-	return cfile.WriteTo(f)
+	return legacyConfigFormat.Write(f, cfile)
 }
 
 func writeConfigLegacyMain(sect *cfg.Section) {

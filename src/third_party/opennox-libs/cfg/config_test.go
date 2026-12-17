@@ -12,6 +12,25 @@ import (
 	"github.com/opennox/libs/noxtest"
 )
 
+func TestFormatPreservesSelectedValueWhitespace(t *testing.T) {
+	const input = "Literal =  token \r\nTrimmed =  token \r\n"
+	format := Format{PreserveValueWhitespace: []string{"Literal"}}
+	file, err := format.Parse(strings.NewReader(input))
+	must.NoError(t, err)
+	must.SliceLen(t, 1, file.Sections)
+	literal, _ := file.Sections[0].Get("Literal")
+	trimmed, _ := file.Sections[0].Get("Trimmed")
+	must.Eq(t, " token ", literal)
+	must.Eq(t, "token", trimmed)
+	var out bytes.Buffer
+	must.NoError(t, format.Write(&out, file))
+	must.Eq(t, "Literal =  token \nTrimmed = token\n---\n", out.String())
+	file, err = Parse(strings.NewReader(input))
+	must.NoError(t, err)
+	defaultValue, _ := file.Sections[0].Get("Literal")
+	must.Eq(t, "token", defaultValue)
+}
+
 func TestParseConfig(t *testing.T) {
 	path := noxtest.DataPath(t)
 	for _, name := range []string{

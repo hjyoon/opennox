@@ -3,6 +3,7 @@ package cfg
 import (
 	"bufio"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -37,7 +38,16 @@ type File struct {
 	Sections []Section
 }
 
+// Format controls which values retain leading and trailing whitespace.
+type Format struct {
+	PreserveValueWhitespace []string
+}
+
 func Parse(r io.Reader) (*File, error) {
+	return Format{}.Parse(r)
+}
+
+func (format Format) Parse(r io.Reader) (*File, error) {
 	sc := bufio.NewScanner(r)
 	f := &File{}
 	var cur Section
@@ -73,10 +83,18 @@ func Parse(r io.Reader) (*File, error) {
 			continue
 		}
 		comment = ""
-		sub := strings.SplitN(line, "=", 2)
-		kv.Key = strings.TrimSpace(sub[0])
-		if len(sub) == 2 {
-			kv.Value = strings.TrimSpace(sub[1])
+		key, value, present := strings.Cut(line, "=")
+		kv.Key = strings.TrimSpace(key)
+		if present {
+			if slices.Contains(format.PreserveValueWhitespace, kv.Key) {
+				// Consume the separator's padding once. Further whitespace belongs to the value.
+				if len(value) != 0 && (value[0] == ' ' || value[0] == '\t') {
+					value = value[1:]
+				}
+				kv.Value = value
+			} else {
+				kv.Value = strings.TrimSpace(value)
+			}
 		}
 		add(kv)
 	}
@@ -84,6 +102,10 @@ func Parse(r io.Reader) (*File, error) {
 }
 
 func (f *File) WriteTo(w io.Writer) error {
+	return Format{}.Write(w, f)
+}
+
+func (format Format) Write(w io.Writer, f *File) error {
 	bw := bufio.NewWriter(w)
 	for _, sect := range f.Sections {
 		for _, kv := range sect {
@@ -94,9 +116,13 @@ func (f *File) WriteTo(w io.Writer) error {
 					bw.WriteString("\n")
 				}
 			}
-			bw.WriteString(strings.TrimSpace(kv.Key))
+			key := strings.TrimSpace(kv.Key)
+			if !slices.Contains(format.PreserveValueWhitespace, key) {
+				kv.Value = strings.TrimSpace(kv.Value)
+			}
+			bw.WriteString(key)
 			bw.WriteString(" = ")
-			bw.WriteString(strings.TrimSpace(kv.Value))
+			bw.WriteString(kv.Value)
 			bw.WriteString("\n")
 		}
 		bw.WriteString("---\n")

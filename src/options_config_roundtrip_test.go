@@ -28,6 +28,7 @@ import (
 	"github.com/opennox/opennox/v1/client/seat/headless"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -78,6 +79,10 @@ func TestOptionsConfigLegacyServerScalars(t *testing.T) {
 
 func TestOptionsConfigLegacyServerNames(t *testing.T) {
 	runOptionsConfigChild(t, t.TempDir(), "legacy-server-names", 0)
+}
+
+func TestOptionsConfigLegacyPasswords(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-passwords", 0)
 }
 
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
@@ -172,6 +177,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	if phase == "legacy-server-names" {
 		testLegacyConfigServerNames(t)
+		return
+	}
+	if phase == "legacy-passwords" {
+		testLegacyConfigPasswords(t)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -992,6 +1001,71 @@ func testLegacyConfigServerNames(t *testing.T) {
 			t.Errorf("ServerName %q stored %q with dirty=%d, want %q and dirty=%d", tc.name, name, dirty, tc.want, tc.dirty)
 		}
 		checkSaved("ServerName", strings.ReplaceAll(tc.want, " ", "_"))
+	}
+}
+
+func testLegacyConfigPasswords(t *testing.T) {
+	t.Helper()
+	read := func(settings string) {
+		t.Helper()
+		if err := parseLegacyConfig(strings.NewReader(settings), false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(sysop, join string) {
+		t.Helper()
+		if legacy.SysopPassword_40A630() != sysop || alloc.GoString16S(getServerSettings().JoinPassword[:]) != join {
+			t.Fatal("configuration did not preserve the expected password values")
+		}
+	}
+	read("SysopPassword = initial\nServerPassword = abcdefgh\n")
+	read("SysopPassword =  a b \r\nServerPassword =  c d \r\n")
+	check(" a b ", " c d ")
+	if got := getServerSettings().JoinPassword; got != ([9]uint16{' ', 'c', ' ', 'd', ' '}) {
+		t.Fatal("server password record did not clear the unused UTF-16 units")
+	}
+	if err := writeLegacyConfig_433290("passwords.cfg"); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile("passwords.cfg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(data, []byte("SysopPassword =  a b \n")) || !bytes.Contains(data, []byte("ServerPassword =  c d \n")) {
+		t.Fatal("the config writer changed password whitespace")
+	}
+	legacy.SetSysopPassword_40A610("")
+	clear(getServerSettings().JoinPassword[:])
+	if err := readLegacyConfigFile("passwords.cfg", false); err != nil {
+		t.Fatal(err)
+	}
+	check(" a b ", " c d ")
+
+	read("SysopPassword =\nServerPassword =\nGamma = 8\n")
+	check(" a b ", " c d ")
+	if legacyGamma != 8 {
+		t.Fatal("empty password fields interrupted the remaining configuration read")
+	}
+	read("SysopPassword = one\ttwo\nServerPassword = \t\tleft\n")
+	check("one", "left")
+	read("SysopPassword = caf\xe9\nServerPassword = caf\xe9\n")
+	check("café", "café")
+	read("SysopPassword = 한글 x \nServerPassword = 한 글 \n")
+	check("한글 x ", "한 글 ")
+	read("ServerPassword = abcdefghi\n")
+	check("한글 x ", "abcdefgh")
+
+	for _, tc := range []struct{ key, value string }{
+		{"SysopPassword", strings.Repeat("x", 10)},
+		{"SysopPassword", strings.Repeat("🐺", 5)},
+		{"SysopPassword", "a\x00b"},
+		{"ServerPassword", "a\x00b"},
+	} {
+		err := parseLegacyConfig(strings.NewReader(tc.key+" = "+tc.value+"\n"), false)
+		if err == nil || !strings.Contains(err.Error(), tc.key) || strings.Contains(err.Error(), tc.value) {
+			t.Fatalf("invalid %s did not return a password-free error", tc.key)
+		}
+		check("한글 x ", "abcdefgh")
 	}
 }
 

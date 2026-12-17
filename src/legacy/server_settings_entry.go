@@ -1,6 +1,9 @@
 package legacy
 
 import (
+	"strings"
+	"unicode/utf16"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -39,12 +42,22 @@ func ServerName_40A4C0() string {
 	return alloc.GoString((*byte)(serverNamePtr_40A4C0()))
 }
 
-func SetSysopPassword_40A610(password string) {
-	setSysopPassword_40A610(unsafe.Pointer(alloc.InternCString16(password)))
+func SetSysopPassword_40A610(password string) bool {
+	if !utf8.ValidString(password) || strings.ContainsRune(password, 0) {
+		return false
+	}
+	encoded := utf16.Encode([]rune(password))
+	stored := sysopPasswordRecord_5D5368()
+	if len(encoded) >= len(stored) {
+		return false
+	}
+	length := copy(stored[:], encoded)
+	stored[length] = 0
+	return true
 }
 
 func SysopPassword_40A630() string {
-	return alloc.GoString16((*uint16)(sysopPasswordPtr_40A630()))
+	return alloc.GoString16S(sysopPasswordRecord_5D5368()[:])
 }
 
 func SetLastGameSettingsFrame_40A340(frame int) { setLastGameSettingsFrame_40A340(int32(frame)) }

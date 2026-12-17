@@ -15,14 +15,15 @@ const (
 	currentMapNameBufferBytes_85B420     = 0x85B470 - 0x85B420 // The next registered field starts at 0085B470.
 	mapFilenameExtensionBytes_409DBC     = 4                   // GAME.EXE 00409DBC drops four bytes from the basename.
 
-	serverPlayerLimitOffset_5D531C       = 0x5D531C - 0x5D4594 // GAME.EXE 00409F8E stores the player limit DWORD.
-	gameModeScoreLimitTableOffset_5D5334 = 0x5D5334 - 0x5D4594 // GAME.EXE 0040A02A indexes the WORD table.
-	lastGameSettingsFrameOffset_5D534C   = 0x5D534C - 0x5D4594 // GAME.EXE 0048F2AB rejects older or duplicate frames.
-	serverNameOffset_5D4AC0              = 0x5D4AC0 - 0x5D4594 // GAME.EXE 0040A4C0 returns the server name buffer.
-	serverNameBufferBytes_40A487         = 16                  // GAME.EXE 0040A487 terminates the name at byte 15.
-	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594 // GAME.EXE 0040A630 returns the UTF-16 password buffer.
-	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594 // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
-	serverUpdateRateOffset_588278        = 0x588278 - 0x587000 // GAME.EXE 0040A6FD stores the update rate DWORD.
+	serverPlayerLimitOffset_5D531C       = 0x5D531C - 0x5D4594       // GAME.EXE 00409F8E stores the player limit DWORD.
+	gameModeScoreLimitTableOffset_5D5334 = 0x5D5334 - 0x5D4594       // GAME.EXE 0040A02A indexes the WORD table.
+	lastGameSettingsFrameOffset_5D534C   = 0x5D534C - 0x5D4594       // GAME.EXE 0048F2AB rejects older or duplicate frames.
+	serverNameOffset_5D4AC0              = 0x5D4AC0 - 0x5D4594       // GAME.EXE 0040A4C0 returns the server name buffer.
+	serverNameBufferBytes_40A487         = 16                        // GAME.EXE 0040A487 terminates the name at byte 15.
+	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594       // GAME.EXE 0040A630 returns the UTF-16 password buffer.
+	sysopPasswordBufferUnits_5D5368      = (0x5D537C - 0x5D5368) / 2 // The next legacy password starts at 005D537C.
+	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594       // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
+	serverUpdateRateOffset_588278        = 0x588278 - 0x587000       // GAME.EXE 0040A6FD stores the update rate DWORD.
 )
 
 func setServerSettingsDirty_5D5360(dirty int32) {
@@ -41,7 +42,11 @@ func serverNamePtr_40A4C0() unsafe.Pointer {
 	return memmap.PtrOff(0x5D4594, serverNameOffset_5D4AC0)
 }
 func sysopPasswordPtr_40A630() unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, sysopPasswordOffset_5D5368)
+	return unsafe.Pointer(sysopPasswordRecord_5D5368())
+}
+
+func sysopPasswordRecord_5D5368() *[sysopPasswordBufferUnits_5D5368]uint16 {
+	return memmap.PtrT[[sysopPasswordBufferUnits_5D5368]uint16](0x5D4594, sysopPasswordOffset_5D5368)
 }
 
 // The caller supplies the token buffer. EOF leaves any partial token without

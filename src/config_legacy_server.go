@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/opennox/libs/cfg"
 	"github.com/opennox/libs/common"
@@ -50,11 +51,8 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		name = strings.ReplaceAll(name, "_", " ")
 		legacy.SetServerName_40A440(name)
-	case "SysopPassword":
-		legacy.SetSysopPassword_40A610(kv.Value)
-	case "ServerPassword":
-		settings := getServerSettings()
-		alloc.StrCopyZero16(settings.JoinPassword[:], kv.Value)
+	case "SysopPassword", "ServerPassword":
+		return applyLegacyConfigPassword(kv)
 	case "LANFilters", "INETFilters":
 		filterSetIndex := int32(bool2int(kv.Key == "INETFilters"))
 		if err := parseLegacyConfigServerFilter_432E50(kv.Value, filterSetIndex); err != nil {
@@ -97,6 +95,41 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 			applyLegacyServerScalar(kv.Key, value)
 		}
 	}
+	return nil
+}
+
+// GAME.EXE 004324D0 and 00432520 accept the remainder of the password line up to a tab or newline.
+func applyLegacyConfigPassword(kv cfg.KeyValue) error {
+	const delimiters = "\r\t\n"
+	password := strings.TrimLeft(kv.Value, delimiters)
+	if end := strings.IndexAny(password, delimiters); end >= 0 {
+		password = password[:end]
+	}
+	if password == "" {
+		return nil
+	}
+	if strings.ContainsRune(password, 0) {
+		return fmt.Errorf("cannot parse %s: password contains a NUL character", kv.Key)
+	}
+	if !utf8.ValidString(password) {
+		// The original C locale widens each byte in an 8-bit config. A
+		// valid UTF-8 value is the format written by OpenNox.
+		var decoded strings.Builder
+		decoded.Grow(len(password))
+		for i := range len(password) {
+			decoded.WriteRune(rune(password[i]))
+		}
+		password = decoded.String()
+	}
+	if kv.Key == "SysopPassword" {
+		if !legacy.SetSysopPassword_40A610(password) {
+			return fmt.Errorf("cannot parse %s: password must fit in 9 UTF-16 units", kv.Key)
+		}
+		return nil
+	}
+	stored := &getServerSettings().JoinPassword
+	length := alloc.StrCopyZero16(stored[:], password)
+	clear(stored[length+1:])
 	return nil
 }
 

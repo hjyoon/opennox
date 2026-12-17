@@ -22,7 +22,7 @@ func (g *mp3Granule) longSubbands(header mp3FrameHeader) int {
 	return 2
 }
 
-func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8) int {
+func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granule, bits *mp3BitReader, intensity *[2][39]uint8, milesDialog bool) int {
 	channels := header.channelCount()
 	scales := (*[40]float32)(w[2*mp3SpectralSamples:])
 	first, second := w.channel(0), w.channel(1)
@@ -53,7 +53,11 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 			boundaries = long - 1
 			mp3ReorderShortBands(w[ch*mp3SpectralSamples+long*mp3SamplesPerSubband:], g.bandWidths[g.longBands:])
 		}
-		mp3Antialias(w.channel(ch), boundaries)
+		if milesDialog {
+			milesMP3Antialias_22005110(w.channel(ch), g.blockType)
+		} else {
+			mp3Antialias(w.channel(ch), boundaries)
+		}
 	}
 	// ASI 22005C54 processes all subbands if either channel uses a short block.
 	if shortBlock {

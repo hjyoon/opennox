@@ -164,7 +164,7 @@ func newMilesMP3WaveStream(d *audioDriver, wav *wavReader) (*milesWaveStream, er
 	m.wav, m.mp3 = wav, decoder
 	// Miles 210202F3 feeds this ASI stream from the first data chunk.
 	m.mp3.input = wav.chunk
-	m.mp3.dialogSynthesis = new(milesMP3SynthesisState)
+	m.mp3.dialog = new(milesMP3DialogState)
 	m.initialMP3Position = m.previewMP3Position_21020BE0()
 	return m, nil
 }

@@ -41,14 +41,14 @@ type waveFormatMP3 struct {
 }
 
 type mp3Decoder struct {
-	input           io.Reader
-	synthesis       mp3SynthesisState
-	dialogSynthesis *milesMP3SynthesisState
-	overlap         [2][mp3OverlapSamples]float32
-	sync            mp3FrameSync
-	reservoir       mp3BitReservoir
-	sampleRate      int
-	channel         int
+	input      io.Reader
+	synthesis  mp3SynthesisState
+	dialog     *milesMP3DialogState
+	overlap    [2][mp3OverlapSamples]float32
+	sync       mp3FrameSync
+	reservoir  mp3BitReservoir
+	sampleRate int
+	channel    int
 
 	bufSz  int
 	bufOff int
@@ -90,8 +90,8 @@ func (d *mp3Decoder) Decode(out []int16) (int, bool) {
 		skip, size, reset := d.sync.next(data)
 		if reset {
 			clear(d.synthesis[:])
-			if d.dialogSynthesis != nil {
-				clear(d.dialogSynthesis[:])
+			if d.dialog != nil {
+				*d.dialog = milesMP3DialogState{}
 			}
 			clear(d.overlap[:])
 			d.reservoir.used = 0
@@ -132,18 +132,18 @@ func (d *mp3Decoder) decodeLayer3(frame []byte, header mp3FrameHeader, info *mp3
 	channels, count := header.channelCount(), header.granuleCount()
 	for g := range count {
 		side := info.granules[g*channels:]
-		activeSubbands := spectrum.unpack(header, side, &bits, &intensity)
-		if d.dialogSynthesis == nil {
-			activeSubbands = mp3Subbands
-		}
-		for ch := range channels {
-			mp3Hybrid(spectrum.channel(ch), &d.overlap[ch], side[ch].blockType, side[ch].longSubbands(header), activeSubbands)
-		}
+		activeSubbands := spectrum.unpack(header, side, &bits, &intensity, d.dialog != nil)
 		left, right := spectrum.channel(0), spectrum.channel(1)
 		pcm := out[g*channels*mp3SpectralSamples:]
-		if d.dialogSynthesis != nil {
-			d.dialogSynthesis.synthesize(left, right, channels, pcm)
+		if d.dialog != nil {
+			for ch := range channels {
+				d.dialog.overlap[ch].transform(spectrum.channel(ch), side[ch].blockType, side[ch].longSubbands(header), activeSubbands)
+			}
+			d.dialog.synthesis.synthesize(left, right, channels, pcm)
 		} else {
+			for ch := range channels {
+				mp3Hybrid(spectrum.channel(ch), &d.overlap[ch], side[ch].blockType, side[ch].longSubbands(header))
+			}
 			d.synthesis.synthesize(left, right, channels, pcm)
 		}
 	}

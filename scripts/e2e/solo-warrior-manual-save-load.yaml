@@ -8,7 +8,7 @@ screen-references:
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     frames:
       "campaign manual save restored in fresh process": 1c992a1cacd90170d49f7304708e2ce5ebafcb414430c3a7c8e83b3246c861f8
-  # OpenNox software-renderer reference captured in this environment.
+  # Match the map, text and font used for the 1024x768 software-renderer capture.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -18,7 +18,27 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "campaign manual save restored in fresh process": 9c87e8f793572b26c67b789dc7a5fcbf94a5370d2164c90ed8b470dd74f02eed
+      "campaign manual save restored in fresh process": d76cc74f9860118ee61e32abacbd987e2d70053d9184151444d0573825a180ea
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: war01a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: true
+    frames:
+      "campaign manual save restored in fresh process": f733d78cf352e02cea98999e080d0f82082036060f68786e594f74986c1f3b74
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: war01a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "campaign manual save restored in fresh process": d76cc74f9860118ee61e32abacbd987e2d70053d9184151444d0573825a180ea
 
 steps:
   - action: slow

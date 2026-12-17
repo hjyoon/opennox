@@ -266,15 +266,18 @@ func e2eInventoryDescription() (*gui.Window, *gui.ScrollListBoxData) {
 	return win, (*gui.ScrollListBoxData)(win.WidgetData)
 }
 
-// mode 0 checks the initial description; mode 1 requires actual scrolling.
+// Mode 0 checks the initial description. Mode 1 checks it after a down-arrow click.
 func (sc *e2eScenario) CheckItemDescriptionClipping(mode int, name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		win, d := e2eInventoryDescription()
 		return win != nil && d.Items != nil && d.ItemCount != 0
 	}, func() {
 		win, d := e2eInventoryDescription()
-		if (mode == 0 && d.ScrollOffset != 0) || (mode == 1 && d.ScrollOffset == 0) {
-			e2eError(fmt.Errorf("description did not scroll: total=%d viewport=%d", d.ContentHeight, d.ViewportHeight))
+		// The original list ignores down-arrow input when the viewport extends
+		// beyond the text. The same description can fit in a shorter font.
+		wantScroll := mode == 1 && d.ContentHeight >= uint32(d.ViewportHeight)
+		if scrolled := d.ScrollOffset != 0; scrolled != wantScroll {
+			e2eError(fmt.Errorf("unexpected description scroll: mode=%d total=%d viewport=%d offset=%d wantScroll=%t", mode, d.ContentHeight, d.ViewportHeight, d.ScrollOffset, wantScroll))
 			return
 		}
 		data := noxClient.r.Data()

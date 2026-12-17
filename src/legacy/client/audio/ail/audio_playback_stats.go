@@ -4,8 +4,8 @@ package ail
 
 import "github.com/timshannon/go-openal/openal"
 
-// PlaybackStats reports native sample voices, streams, and consumed buffers.
-// The two speaker outputs of a sample count as one voice and one buffer.
+// PlaybackStats reports sample voices, streams and hardware buffers. A
+// shared mixer fragment counts as one hardware buffer, regardless of voices.
 // Mock E2E handles never have a native driver and therefore return zero stats.
 type PlaybackStats struct {
 	Native                 bool
@@ -37,6 +37,12 @@ func (h Driver) PlaybackStats() PlaybackStats {
 			continue
 		}
 		stats.SampleSources++
+		if s.mixedPlayback != nil {
+			if s.IsPlaying() || s.mixedPlayback.queued > s.mixedPlayback.played {
+				stats.PlayingSources++
+			}
+			continue
+		}
 		stats.SampleBuffersProcessed += uint64(s.processedBuffers())
 		if s.outputPlaying() {
 			stats.PlayingSources++

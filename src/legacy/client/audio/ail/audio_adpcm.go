@@ -145,20 +145,34 @@ var (
 )
 
 func decodeADPCMMono(out []int16, data []byte) []int16 {
-	predictor := int16(data[0]) | (int16(data[1]) << 8)
-	index := satindex(int(data[2]))
-
-	out = append(out, predictor)
+	channel := readIMAADPCMHeader(data)
+	out = append(out, channel.predictor)
 	for i := 4; i < len(data); i++ {
-		predictor = decodeNibble(predictor, data[i], index)
-		index = satindex(index + imaIndexTable[data[i]&15])
-		out = append(out, predictor)
-
-		predictor = decodeNibble(predictor, data[i]>>4, index)
-		index = satindex(index + imaIndexTable[data[i]>>4])
-		out = append(out, predictor)
+		first, second := channel.decodeByte(data[i])
+		out = append(out, first, second)
 	}
 	return out
+}
+
+type imaADPCMChannel struct {
+	predictor int16
+	index     int
+}
+
+func readIMAADPCMHeader(data []byte) imaADPCMChannel {
+	return imaADPCMChannel{
+		predictor: int16(binary.LittleEndian.Uint16(data)),
+		index:     satindex(int(data[2])),
+	}
+}
+
+func (c *imaADPCMChannel) decodeByte(encoded byte) (first, second int16) {
+	first = decodeNibble(c.predictor, encoded, c.index)
+	c.index = satindex(c.index + imaIndexTable[encoded&15])
+	second = decodeNibble(first, encoded>>4, c.index)
+	c.index = satindex(c.index + imaIndexTable[encoded>>4])
+	c.predictor = second
+	return first, second
 }
 
 func sat16(x int) int16 {
@@ -202,29 +216,13 @@ func satindex(x int) int {
 }
 
 func decodeADPCMStereo(out []int16, data []byte) []int16 {
-	lpredictor := int16(data[0]) | (int16(data[1]) << 8)
-	lindex := satindex(int(data[2]))
-	rpredictor := int16(data[4]) | (int16(data[5]) << 8)
-	rindex := satindex(int(data[6]))
-
-	out = append(out, lpredictor, rpredictor)
+	left, right := readIMAADPCMHeader(data), readIMAADPCMHeader(data[4:])
+	out = append(out, left.predictor, right.predictor)
 	for i := 8; i < len(data); i += 8 {
 		for j := 0; j < 4; j++ {
-			lpredictor = decodeNibble(lpredictor, data[i+j], lindex)
-			lindex = satindex(lindex + imaIndexTable[data[i+j]&15])
-			out = append(out, lpredictor)
-
-			rpredictor = decodeNibble(rpredictor, data[i+j+4], rindex)
-			rindex = satindex(rindex + imaIndexTable[data[i+j+4]&15])
-			out = append(out, rpredictor)
-
-			lpredictor = decodeNibble(lpredictor, data[i+j]>>4, lindex)
-			lindex = satindex(lindex + imaIndexTable[data[i+j]>>4])
-			out = append(out, lpredictor)
-
-			rpredictor = decodeNibble(rpredictor, data[i+j+4]>>4, rindex)
-			rindex = satindex(rindex + imaIndexTable[data[i+j+4]>>4])
-			out = append(out, rpredictor)
+			l1, l2 := left.decodeByte(data[i+j])
+			r1, r2 := right.decodeByte(data[i+j+4])
+			out = append(out, l1, r1, l2, r2)
 		}
 	}
 	return out

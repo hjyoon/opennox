@@ -9,7 +9,6 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
-	"github.com/timshannon/go-openal/openal"
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -18,9 +17,10 @@ import (
 
 type e2eDoorAudioRecord struct {
 	voice             ail.Sample
-	source            openal.Source
+	playback          *ail.SamplePlayback
 	gain              float32
-	queued, processed int
+	queued, processed uint64
+	finished          bool
 	completed         bool
 }
 
@@ -64,20 +64,19 @@ func e2eObserveDoorAudioPacket(op netmsg.Op, id sound.ID, volume int, submitted 
 		}
 		events++
 		for _, voice := range event.voices {
-			ptr := voice.GetSource()
-			if ptr == nil {
-				probe.failure = "stock door event has no native OpenAL source"
+			playback := voice.MixedPlayback()
+			if playback == nil {
+				probe.failure = "stock door event has no mixer voice"
 				return
 			}
-			source := openal.Source(*ptr)
 			left, right := voice.OutputGains()
 			gain := max(left, right)
 			if !(gain > 0) {
 				probe.failure = fmt.Sprintf("stock door source gain=%g", gain)
 				return
 			}
-			probe.records = append(probe.records, &e2eDoorAudioRecord{voice: voice, source: source, gain: gain})
-			e2eLog.Printf("DOOR AUDIO SUBMITTED: sound=%s opcode=%s source=%d gain=%g wire-volume=%d", id, op, source, gain, volume)
+			probe.records = append(probe.records, &e2eDoorAudioRecord{voice: voice, playback: playback, gain: gain})
+			e2eLog.Printf("DOOR AUDIO SUBMITTED: sound=%s opcode=%s voice=%#x gain=%g wire-volume=%d", id, op, voice, gain, volume)
 		}
 	}
 	if events != 1 || len(probe.records) == 0 {
@@ -90,14 +89,10 @@ func e2eObserveDoorAudioRecord(record *e2eDoorAudioRecord) {
 	if record.completed {
 		return
 	}
-	record.queued = int(record.source.BuffersQueued())
-	record.processed = int(record.source.BuffersProcessed())
-	// Status stays playing until the encoded input reaches EOS and the source
-	// finishes. Earlier recycled buffers have already been hardware-processed;
-	// require every remaining submitted buffer too, before voice reinitialization.
-	if record.queued > 0 && record.queued == record.processed && record.voice.Status() != 4 && record.source.State() == openal.Stopped {
+	record.queued, record.processed, record.finished = record.playback.Progress()
+	if record.finished && record.queued > 0 && record.queued == record.processed {
 		record.completed = true
-		e2eLog.Printf("DOOR AUDIO DRAINED: source=%d final-queued=%d final-processed=%d gain=%g input-status=%d", record.source, record.queued, record.processed, record.gain, record.voice.Status())
+		e2eLog.Printf("DOOR AUDIO DRAINED: voice=%#x final-queued-frames=%d final-processed-frames=%d gain=%g", record.voice, record.queued, record.processed, record.gain)
 	}
 }
 
@@ -111,8 +106,8 @@ func e2eObserveDoorAudioVoiceReuseLocked(state *nativeAudioEffectsState, voice a
 			continue
 		}
 		e2eObserveDoorAudioRecord(record)
-		if !record.completed {
-			probe.failure = "stock door voice reused before input EOS and full hardware drain"
+		if !record.completed && !record.finished {
+			probe.failure = "stock door voice reused before input EOS"
 		}
 	}
 }
@@ -226,6 +221,6 @@ func (sc *e2eScenario) CheckDoorAudio(name string) {
 		}
 	}
 	sc.add(0, name+" complete", func() {
-		e2eLog.Printf("DOOR AUDIO COMPLETE: stock-types=5 selector-phases=10 real-source-gain-and-drain=true")
+		e2eLog.Printf("DOOR AUDIO COMPLETE: stock-types=5 selector-phases=10 real-mixer-gain-and-drain=true")
 	})
 }

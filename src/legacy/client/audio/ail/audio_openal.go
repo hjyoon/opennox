@@ -113,6 +113,7 @@ type audioDriver struct {
 	ctx            *openal.Context
 	mu             sync.Mutex
 	outputPaused   bool
+	mixer          *waveOutMixer
 	sampleSlots    []*audioSample // Miles 2100EF31 visits these in ascending order.
 	streamHead     *audioStream
 	t              *time.Ticker
@@ -160,6 +161,9 @@ type audioSample struct {
 	rateState    milesSampleRateState
 	pendingPCM   []int16 // An unusually long decoded block can span output buffers.
 
+	mixedPlayback *SamplePlayback
+	mixedADPCM    milesADPCMState
+
 	eob  func()
 	eos  func()
 	user any
@@ -181,6 +185,10 @@ func (s *audioSample) resetPlayback_21010140() {
 	s.blockSize = 256
 	s.rateState = milesSampleRateState{}
 	s.pendingPCM = nil
+	s.mixedADPCM = milesADPCMState{}
+	if s.mixedPlayback != nil {
+		s.mixedPlayback = &SamplePlayback{driver: s.d}
+	}
 	s.volume, s.pan = 127, StereoSampleDefaultPan
 	s.status.Store(SampleStatusDone)
 }
@@ -313,12 +321,12 @@ func (s *audioSample) outputPlaying() bool {
 	return s.source.State() == openal.Playing || (s.right.source != 0 && s.right.source.State() == openal.Playing)
 }
 
-func newAudioSampleOutput() audioSampleOutput {
+func newAudioSampleOutput(bufferCount int) audioSampleOutput {
 	source := openal.NewSource()
 	if !audioCheckError() {
 		return audioSampleOutput{}
 	}
-	buffers := openal.NewBuffers(4)
+	buffers := openal.NewBuffers(bufferCount)
 	if !audioCheckError() {
 		source.Delete()
 		return audioSampleOutput{}
@@ -355,6 +363,15 @@ func (s *audioStream) unqueueBuffers(countPlayback bool) {
 }
 
 func (dig Driver) AllocateSample() Sample {
+	return dig.allocateSample(false)
+}
+
+// AllocateMixedSample allocates a voice in the driver's shared Miles mixer.
+func (dig Driver) AllocateMixedSample() Sample {
+	return dig.allocateSample(true)
+}
+
+func (dig Driver) allocateSample(mixed bool) Sample {
 	if useE2EMockAudio() {
 		if useE2EAudioHandles() {
 			handles.AssertValid(uintptr(dig))
@@ -370,18 +387,23 @@ func (dig Driver) AllocateSample() Sample {
 		return 0
 	}
 
-	s := &audioSample{
-		h:                 Sample(handles.New()),
-		d:                 d,
-		audioSampleOutput: newAudioSampleOutput(),
-	}
-	if s.source == 0 {
-		return 0
-	}
-	s.resetPlayback_21010140()
-	s.hwready = len(s.hwbuf)
-
 	d.mu.Lock()
+	defer d.mu.Unlock()
+	s := &audioSample{h: Sample(handles.New()), d: d}
+	s.resetPlayback_21010140()
+	if mixed {
+		if !d.openMixedOutput() {
+			return 0
+		}
+		s.mixedPlayback = &SamplePlayback{driver: d}
+	} else {
+		s.audioSampleOutput = newAudioSampleOutput(4)
+		if s.source == 0 {
+			return 0
+		}
+		s.hwready = len(s.hwbuf)
+	}
+
 	// Miles 21012333 allocates the lowest available driver slot.
 	slot := slices.Index(d.sampleSlots, nil)
 	if slot < 0 {
@@ -389,7 +411,6 @@ func (dig Driver) AllocateSample() Sample {
 		d.sampleSlots = append(d.sampleSlots, nil)
 	}
 	s.driverSlot, d.sampleSlots[slot] = slot, s
-	d.mu.Unlock()
 
 	audioSamples.Lock()
 	audioSamples.byHandle[s.h] = s
@@ -418,7 +439,7 @@ func (s Sample) Release() {
 		audioSamples.Unlock()
 		v.d.sampleSlots[v.driverSlot] = nil
 		v.status.Store(sampleStatusFree)
-		if v.d.ctx != nil {
+		if v.d.ctx != nil && v.mixedPlayback == nil {
 			v.d.stats.SampleBuffersProcessed += uint64(v.processedBuffers())
 			v.audioSampleOutput.close()
 			v.right.close()
@@ -575,7 +596,7 @@ func (h Sample) GetSource() *uint32 {
 		return nil
 	}
 	s := h.get()
-	if s == nil {
+	if s == nil || s.source == 0 {
 		return nil
 	}
 	return (*uint32)(&s.source)
@@ -614,6 +635,9 @@ func (h Sample) Init() {
 	defer s.d.mu.Unlock()
 
 	s.resetPlayback_21010140()
+	if s.mixedPlayback != nil {
+		return
+	}
 	s.d.stats.SampleBuffersProcessed += uint64(s.processedBuffers())
 	s.clearOutputQueue()
 	s.source.Setf(openal.AlPitch, 1)
@@ -648,10 +672,14 @@ func (h Sample) LoadBuffer(num uint32, buf []byte) {
 	s.buffers[num] = audioSampleBuf{buf: buf, end: len(buf) == 0}
 	if uint32(s.current) == num {
 		s.pendingPCM = nil
+		s.mixedADPCM = milesADPCMState{}
 	}
 	if len(buf) != 0 && !s.IsPlaying() {
 		s.singleSlot = false
 		s.status.Store(s.d.activeSampleStatus())
+		if s.mixedPlayback != nil {
+			s.mixedPlayback.finished = false
+		}
 	}
 }
 
@@ -761,6 +789,9 @@ func Serve() {
 		case <-d.t.C:
 			d.doWork()
 		default:
+			d.mu.Lock()
+			d.serviceMixedSamples()
+			d.mu.Unlock()
 		}
 	}
 	for _, t := range audioTimers.byHandle {
@@ -839,8 +870,11 @@ func (h Sample) SetType(format int32, flags uint32) {
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
 	s.format = format
+	if s.mixedPlayback != nil {
+		return
+	}
 	if s.right.source == 0 {
-		s.right = newAudioSampleOutput()
+		s.right = newAudioSampleOutput(4)
 		if s.right.source != 0 {
 			// Movies keep the original single, directly accessible source.
 			// Typed samples use two stereo outputs with one speaker each.
@@ -888,6 +922,9 @@ func (h Sample) SetVolume(volume int) {
 }
 
 func (s *audioSample) applyOutputMix() {
+	if s.mixedPlayback != nil {
+		return
+	}
 	if s.right.source != 0 {
 		left, right := milesStereoGains_21010270(s.volume, s.pan)
 		s.source.Setf(openal.AlGain, left)
@@ -899,7 +936,7 @@ func (s *audioSample) applyOutputMix() {
 	s.source.Setf(openal.AlGain, float32(s.volume)/127)
 }
 
-// OutputGains exposes the gains applied to the sample's OpenAL outputs.
+// OutputGains exposes the channel gains used by the playback backend.
 // A single-source sample reports its source gain in the first result.
 func (h Sample) OutputGains() (left, right float32) {
 	if useE2EMockAudio() {
@@ -911,6 +948,9 @@ func (h Sample) OutputGains() (left, right float32) {
 	}
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
+	if s.mixedPlayback != nil {
+		return milesStereoGains_21010270(s.volume, s.pan)
+	}
 	left = s.source.Getf(openal.AlGain)
 	if s.right.source != 0 {
 		right = s.right.source.Getf(openal.AlGain)
@@ -1086,7 +1126,7 @@ func (h Sample) Status() int {
 	}
 	status := s.status.Load()
 	// Keep the voice reserved until OpenAL has rendered its queued tail.
-	if status == SampleStatusDone && s.outputPlaying() {
+	if status == SampleStatusDone && s.source != 0 && s.outputPlaying() {
 		return SampleStatusPlaying
 	}
 	return int(status)
@@ -1208,6 +1248,10 @@ func (dig Driver) Close() error {
 		_ = d.streamHead.h.Close()
 	}
 	d.mu.Lock()
+	if d.mixer != nil {
+		d.mixer.output.close()
+		d.mixer = nil
+	}
 	ctx := d.ctx
 	d.ctx = nil
 	d.mu.Unlock()
@@ -1497,9 +1541,10 @@ func (d *audioDriver) doWork() {
 	if d.outputPaused {
 		return
 	}
+	d.serviceMixedSamples()
 	// Callbacks may allocate or release later slots in this mixing pass.
 	for slot := 0; slot < len(d.sampleSlots); slot++ {
-		if s := d.sampleSlots[slot]; s != nil {
+		if s := d.sampleSlots[slot]; s != nil && s.mixedPlayback == nil {
 			s.work()
 		}
 	}

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/timshannon/go-openal/openal"
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -17,10 +16,10 @@ import (
 
 type e2eShopAudioRecord struct {
 	voice             ail.Sample
-	source            openal.Source
-	blocks            int
+	playback          *ail.SamplePlayback
 	gain              float32
-	queued, processed int
+	queued, processed uint64
+	finished          bool
 	completed         bool
 	awaitingBuffers   bool
 }
@@ -34,8 +33,7 @@ type e2eShopAudioProbeState struct {
 
 var e2eShopAudioProbe *e2eShopAudioProbeState
 
-// This probe reads the source and its hardware counters without replacing
-// audio, callbacks, clocks, sample data or RNG. It works on a remote client
+// This probe reads the voice's contribution to the hardware queue. It works on a remote client
 // without a local HostUnit or server trade session.
 func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice ail.Sample) {
 	probe := e2eShopAudioProbe
@@ -62,20 +60,19 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice
 			probe.failure = "trade coin audio requires the stock effect bank and native voices"
 			return
 		}
-		ptr := voice.GetSource()
-		if !owned || ptr == nil {
-			probe.failure = "trade coin effect has no owned native OpenAL source"
+		playback := voice.MixedPlayback()
+		if !owned || playback == nil {
+			probe.failure = "trade coin effect has no owned mixer voice"
 			return
 		}
-		source := openal.Source(*ptr)
 		left, right := voice.OutputGains()
-		gain, queued := max(left, right), int(source.BuffersQueued())
+		gain := max(left, right)
 		if !(gain > 0) {
-			probe.failure = fmt.Sprintf("trade coin source gain=%g queued=%d", gain, queued)
+			probe.failure = fmt.Sprintf("trade coin voice gain=%g", gain)
 			return
 		}
-		probe.records = append(probe.records, &e2eShopAudioRecord{voice: voice, source: source, gain: gain, queued: queued, awaitingBuffers: true})
-		e2eLog.Printf("SHOP COIN AUDIO SUBMITTED: event=%d original-id=%d opcode=%s samples=%q voice=%#x source=%d gain=%g queued=%d wire-volume=%d pan=%d", len(probe.records), id, op, def.sampleIDs, voice, source, gain, queued, volume, pan)
+		probe.records = append(probe.records, &e2eShopAudioRecord{voice: voice, playback: playback, gain: gain, awaitingBuffers: true})
+		e2eLog.Printf("SHOP COIN AUDIO SUBMITTED: event=%d original-id=%d opcode=%s samples=%q voice=%#x gain=%g wire-volume=%d pan=%d", len(probe.records), id, op, def.sampleIDs, voice, gain, volume, pan)
 		return
 	}
 	if nativeAudioFX.bank == nil || len(nativeAudioFX.voices) == 0 || len(def.sampleIDs) != 1 {
@@ -88,50 +85,46 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice
 		return
 	}
 	blocks := len(entry.data) / int(entry.adpcmBlockSize)
-	// The stock click fits in the four hardware buffers. No buffer has to
-	// be recycled before its complete, independently readable drain.
 	if blocks != 4 || entry.name != "otrapclk" {
 		probe.failure = fmt.Sprintf("unexpected stock InventoryPickup sample=%q blocks=%d", entry.name, blocks)
 		return
 	}
-	ptr := voice.GetSource()
-	if !owned || ptr == nil {
-		probe.failure = "submitted shop click has no owned OpenAL source"
+	playback := voice.MixedPlayback()
+	if !owned || playback == nil {
+		probe.failure = "submitted shop click has no owned mixer voice"
 		return
 	}
-	source := openal.Source(*ptr)
 	left, right := voice.OutputGains()
 	gain := max(left, right)
 	if !(gain > 0) {
 		probe.failure = fmt.Sprintf("shop click source gain=%g", gain)
 		return
 	}
-	record := &e2eShopAudioRecord{voice: voice, source: source, gain: gain, blocks: blocks}
+	record := &e2eShopAudioRecord{voice: voice, playback: playback, gain: gain}
 	probe.records = append(probe.records, record)
-	e2eLog.Printf("SHOP AUDIO SUBMITTED: event=%d opcode=%s sample=%s bytes=%d block=%d expected=%d voice=%#x source=%d gain=%g wire-volume=%d pan=%d", len(probe.records), op, entry.name, len(entry.data), entry.adpcmBlockSize, blocks, voice, source, gain, volume, pan)
+	e2eLog.Printf("SHOP AUDIO SUBMITTED: event=%d opcode=%s sample=%s bytes=%d block=%d expected=%d voice=%#x gain=%g wire-volume=%d pan=%d", len(probe.records), op, entry.name, len(entry.data), entry.adpcmBlockSize, blocks, voice, gain, volume, pan)
 }
 
 func e2eObserveShopAudioRecord(record *e2eShopAudioRecord) {
 	if record.completed {
 		return
 	}
-	record.queued = int(record.source.BuffersQueued())
-	record.processed = int(record.source.BuffersProcessed())
+	record.queued, record.processed, record.finished = record.playback.Progress()
 	if record.awaitingBuffers {
-		if record.queued > 0 || record.processed > 0 {
+		if record.queued > 0 {
 			record.completed = true
-			e2eLog.Printf("SHOP COIN AUDIO BUFFERS: voice=%#x source=%d queued=%d processed=%d gain=%g", record.voice, record.source, record.queued, record.processed, record.gain)
+			e2eLog.Printf("SHOP COIN AUDIO BUFFERS: voice=%#x queued-frames=%d processed-frames=%d gain=%g", record.voice, record.queued, record.processed, record.gain)
 		}
 		return
 	}
-	if record.queued == record.blocks && record.processed == record.blocks && record.source.State() == openal.Stopped {
+	if record.finished && record.queued > 0 && record.queued == record.processed {
 		record.completed = true
-		e2eLog.Printf("SHOP AUDIO DRAINED: voice=%#x source=%d queued=%d processed=%d gain=%g", record.voice, record.source, record.queued, record.processed, record.gain)
+		e2eLog.Printf("SHOP AUDIO DRAINED: voice=%#x queued-frames=%d processed-frames=%d gain=%g", record.voice, record.queued, record.processed, record.gain)
 	}
 }
 
 // Called with the FX mutex held, immediately before the chosen voice can be
-// reinitialized. Read its old counters before Init clears its hardware queue.
+// reinitialized. The previous generation can still be draining on the mixer.
 func e2eObserveShopAudioVoiceReuseLocked(state *nativeAudioEffectsState, voice ail.Sample) {
 	probe := e2eShopAudioProbe
 	if probe == nil || state != &nativeAudioFX {
@@ -142,8 +135,8 @@ func e2eObserveShopAudioVoiceReuseLocked(state *nativeAudioEffectsState, voice a
 			continue
 		}
 		e2eObserveShopAudioRecord(record)
-		if !record.completed {
-			probe.failure = fmt.Sprintf("shop sound source reused before verification: queued=%d processed=%d", record.queued, record.processed)
+		if !record.completed && !record.finished {
+			probe.failure = fmt.Sprintf("shop sound voice reused before input ended: queued=%d processed=%d", record.queued, record.processed)
 		}
 	}
 }
@@ -226,7 +219,7 @@ func (sc *e2eScenario) CheckShopAudio(mode, count int, effect, name string) {
 		if e2eShopAudioProbe.id == sound.SoundTreasurePickup {
 			e2eLog.Printf("SHOP COIN AUDIO VERIFIED: events=%d original-id=307 all-client-submitted=true all-positive-gain=true all-native-buffers-queued=true", count)
 		} else {
-			e2eLog.Printf("SHOP AUDIO VERIFIED: events=%d all-positive-gain=true all-four-buffers-hardware-consumed=true", count)
+			e2eLog.Printf("SHOP AUDIO VERIFIED: events=%d all-positive-gain=true all-mixed-frames-consumed=true", count)
 		}
 		if mode == 1 {
 			e2eShopAudioProbe = nil

@@ -1,0 +1,112 @@
+//go:build !server
+
+package ail
+
+import (
+	"bytes"
+	"encoding/binary"
+	"slices"
+	"testing"
+)
+
+func newMixerTestSample(d *audioDriver) *audioSample {
+	s := &audioSample{d: d}
+	s.resetPlayback_21010140()
+	s.mixedPlayback = &SamplePlayback{driver: d}
+	d.sampleSlots = append(d.sampleSlots, s)
+	return s
+}
+
+func loadMixerTestPCM(s *audioSample, samples ...int16) {
+	s.format = SampleFormat16Bit
+	s.playbackRate = milesPlaybackRate_431212
+	for _, sample := range samples {
+		s.buffers[0].buf = binary.LittleEndian.AppendUint16(s.buffers[0].buf, uint16(sample))
+	}
+	s.status.Store(SampleStatusPlaying)
+}
+
+func TestMilesSharedMixRoundsAndClipsAfterAddingVoices(t *testing.T) {
+	d := &audioDriver{}
+	first, second := newMixerTestSample(d), newMixerTestSample(d)
+	loadMixerTestPCM(first, 1, 30000, -30000)
+	loadMixerTestPCM(second, 1, 30000, -30000)
+	first.pan = 0
+	second.volume = 1
+	second.pan = 63
+	// A full-volume centered voice also contributes to both limits.
+	loadMixerTestPCM(newMixerTestSample(d), 0, 30000, -30000)
+
+	var build [6]int32
+	var scratch, pcm [6]int16
+	d.mu.Lock()
+	d.mixSamples_2100EEE0(build[:], scratch[:], nil)
+	d.mu.Unlock()
+	copyMilesMix16_2101D7EC(pcm[:], build[:])
+	if want := [6]int16{1, 0, 32767, 30234, -32768, -30235}; pcm != want {
+		t.Fatalf("mixed PCM = %v, want %v", pcm, want)
+	}
+}
+
+func TestMilesSharedMixRunsEndCallbacksBeforeLaterVoice(t *testing.T) {
+	d := &audioDriver{}
+	first, later := newMixerTestSample(d), newMixerTestSample(d)
+	loadMixerTestPCM(first, 100)
+	var calls []string
+	first.eob = func() {
+		if first.IsPlaying() {
+			t.Error("first voice is still playing in its EOB callback")
+		}
+		calls = append(calls, "EOB")
+	}
+	first.eos = func() {
+		calls = append(calls, "EOS")
+		loadMixerTestPCM(later, 200, 300)
+	}
+	later.eos = func() { calls = append(calls, "later EOS") }
+	var build [6]int32
+	var scratch, pcm [6]int16
+	d.mu.Lock()
+	voices := d.mixSamples_2100EEE0(build[:], scratch[:], nil)
+	d.mu.Unlock()
+	copyMilesMix16_2101D7EC(pcm[:], build[:])
+	if want := []string{"EOB", "EOS", "later EOS"}; !slices.Equal(calls, want) {
+		t.Fatalf("callbacks = %v, want %v", calls, want)
+	}
+	if want := [6]int16{300, 300, 300, 300, 0, 0}; pcm != want {
+		t.Fatalf("mixed PCM = %v, want %v", pcm, want)
+	}
+	if len(voices) != 2 || voices[0].playback != first.mixedPlayback || voices[0].count != 1 ||
+		voices[1].playback != later.mixedPlayback || voices[1].count != 2 {
+		t.Fatalf("fragment contributions = %+v", voices)
+	}
+}
+
+func TestMilesADPCMStagingAdvancesPastUnusedPCM(t *testing.T) {
+	d := &audioDriver{}
+	s := newMixerTestSample(d)
+	s.format = SampleFormatMonoADPCM
+	s.playbackRate = 16000
+	block := append(make([]byte, 4), bytes.Repeat([]byte{0x11}, 252)...)
+	s.buffers[0].buf = block
+	s.status.Store(SampleStatusPlaying)
+
+	var build [2 * milesMixFrames_2100E145]int32
+	var scratch, pcm [len(build)]int16
+	for i, want := range []struct {
+		encoded     int
+		first, last int16
+	}{
+		{72, 0, 128},
+		{136, 130, 261},
+	} {
+		d.mu.Lock()
+		d.mixSamples_2100EEE0(build[:], scratch[:], nil)
+		d.mu.Unlock()
+		copyMilesMix16_2101D7EC(pcm[:], build[:])
+		if s.buffers[0].pos != want.encoded || pcm[0] != want.first || pcm[len(pcm)-1] != want.last {
+			t.Fatalf("fragment %d: encoded cursor %d, first PCM %d, last PCM %d, want %+v",
+				i, s.buffers[0].pos, pcm[0], pcm[len(pcm)-1], want)
+		}
+	}
+}

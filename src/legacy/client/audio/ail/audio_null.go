@@ -11,6 +11,10 @@ func (dig Driver) AllocateSample() Sample {
 	return h
 }
 
+func (dig Driver) AllocateMixedSample() Sample { return dig.AllocateSample() }
+
+func (dig Driver) FlushMixedOutput() {}
+
 func (s Sample) Release() {
 	handles.AssertValid(uintptr(s))
 }

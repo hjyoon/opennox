@@ -107,12 +107,14 @@ func startAudioServices() int {
 					continue
 				}
 				if !enabled {
-					// Discard queued hardware buffers as well as the AIL state.
-					// Re-enabling admits future events, not these old sounds.
+					// Re-enabling admits future events after the effects stop.
 					voice.Init()
 					continue
 				}
 				nativeAudioFX.setAudioVoiceGainLocked(voice, eventVolume, fx.Timers[0].Current>>16)
+			}
+			if !enabled {
+				nativeAudioFX.driver.FlushMixedOutput()
 			}
 		}
 		nativeAudioFX.mu.Unlock()

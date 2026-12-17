@@ -182,6 +182,7 @@ type nativeAudioEffectsState struct {
 	bank     *nativeAudioBank
 	defs     [nativeSoundDefCount]nativeSoundDef
 	voices   []ail.Sample
+	driver   ail.Driver
 	voiceMix map[ail.Sample]nativeAudioVoiceMix
 	events   []*nativeAudioEffectEvent
 	ambient  map[*client.Drawable]*nativeAudioEffectEvent
@@ -205,7 +206,7 @@ func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
 	}
 	voices := make([]ail.Sample, 0, nativeAudioVoiceCount)
 	for len(voices) < nativeAudioVoiceCount {
-		h := driver.AllocateSample()
+		h := driver.AllocateMixedSample()
 		if h == 0 {
 			for _, allocated := range voices {
 				allocated.Release()
@@ -214,14 +215,10 @@ func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
 		}
 		voices = append(voices, h)
 	}
-	// Prepare the stereo outputs at startup, before the first effect frame.
-	for _, h := range voices {
-		h.SetType(ail.SampleFormatMonoADPCM, 0)
-	}
-
 	s.mu.Lock()
 	s.bank = bank
 	s.voices = voices
+	s.driver = driver
 	s.sequence = 0
 	s.resetDefsLocked()
 	s.mu.Unlock()
@@ -231,7 +228,9 @@ func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
 
 func (s *nativeAudioEffectsState) close() {
 	s.mu.Lock()
+	driver := s.driver
 	voices := s.voices
+	s.driver = 0
 	s.voices = nil
 	s.voiceMix = nil
 	s.bank = nil
@@ -245,6 +244,7 @@ func (s *nativeAudioEffectsState) close() {
 	for _, h := range voices {
 		h.Release()
 	}
+	driver.FlushMixedOutput()
 }
 
 func (s *nativeAudioEffectsState) stopPlayback() {
@@ -253,6 +253,7 @@ func (s *nativeAudioEffectsState) stopPlayback() {
 	for _, voice := range s.voices {
 		voice.Init()
 	}
+	s.driver.FlushMixedOutput()
 	for _, event := range s.events {
 		event.sequence.releaseBatch_451F90()
 	}

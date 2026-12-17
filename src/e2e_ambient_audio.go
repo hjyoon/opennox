@@ -4,7 +4,6 @@ package opennox
 
 import (
 	"fmt"
-	"github.com/opennox/opennox/v1/common/sound"
 	"image"
 	"os"
 	"strings"
@@ -12,7 +11,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/client"
-	"github.com/timshannon/go-openal/openal"
+	"github.com/opennox/opennox/v1/common/sound"
 )
 
 var e2eAmbientFixture struct {
@@ -34,8 +33,11 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 					continue
 				}
 				for _, voice := range event.voices {
-					if voice.Status() == 4 && voice.GetSource() != nil && openal.Source(*voice.GetSource()).BuffersQueued() > 0 {
-						e2eAmbientFixture.seen[dr] = true
+					if playback := voice.MixedPlayback(); playback != nil {
+						_, played, _ := playback.Progress()
+						if played != 0 {
+							e2eAmbientFixture.seen[dr] = true
+						}
 					}
 				}
 			}

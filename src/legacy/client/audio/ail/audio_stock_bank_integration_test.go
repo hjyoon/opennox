@@ -26,8 +26,8 @@ import (
 const stockAudioBankChild = "NOX_TEST_STOCK_FX_CHILD"
 
 // This opt-in test reads the bank without modifying assets or personal settings.
-// It plays every complete sample at its stock rate through the real OpenAL null
-// driver, not mock audio. This does not verify speakers or gameplay event gates.
+// It plays every complete sample at its stock rate through the shared mixer
+// and the real OpenAL null driver.
 func TestNativeStockAudioBankPlayback(t *testing.T) {
 	base := os.Getenv("NOX_TEST_STOCK_FX_DIR")
 	if base == "" {
@@ -105,7 +105,7 @@ func readStockPlaybackEntries(t *testing.T, idx, bag []byte) []stockPlaybackEntr
 	return entries
 }
 
-func decodeStockPlaybackEntries(t *testing.T, entries []stockPlaybackEntry) uint64 {
+func decodeStockPlaybackEntries(t *testing.T, entries []stockPlaybackEntry) {
 	t.Helper()
 	pcmHash := sha256.New()
 	var blocks, values, nonzeroValues uint64
@@ -155,20 +155,23 @@ func decodeStockPlaybackEntries(t *testing.T, entries []stockPlaybackEntry) uint
 	// This fingerprint records what was decoded; it is not an independent
 	// Windows/Miles PCM oracle or a replacement for existing audio goldens.
 	t.Logf("decoded entries=%d blocks=%d PCM-values=%d nonzero-values=%d PCM-SHA256=%x", len(entries), blocks, values, nonzeroValues, pcmHash.Sum(nil))
-	return blocks
 }
 
 func playStockPlaybackBatch(t *testing.T, driver Driver, voices []Sample, entries []stockPlaybackEntry) {
 	t.Helper()
 	before := driver.PlaybackStats()
-	var blocks uint64
+	playback := make([]*SamplePlayback, len(entries))
 	var longest time.Duration
 	for i, entry := range entries {
 		voice := voices[i]
 		voice.Init()
-		format := int32(5)
+		playback[i] = voice.MixedPlayback()
+		if playback[i] == nil {
+			t.Fatalf("%s: voice has no shared mixer", entry.name)
+		}
+		var format int32 = SampleFormatMonoADPCM
 		if entry.channels == 2 {
-			format = 7
+			format = SampleFormatStereoADPCM
 		}
 		voice.SetType(format, 0)
 		voice.SetADPCMBlockSize(entry.block)
@@ -182,7 +185,6 @@ func playStockPlaybackBatch(t *testing.T, driver Driver, voices []Sample, entrie
 			t.Fatalf("%s: end marker slot=%d, want 1", entry.name, ready)
 		}
 		voice.LoadBuffer(1, nil)
-		blocks += uint64(len(entry.data)) / uint64(entry.block)
 		duration := time.Duration((entry.frames*uint64(time.Second) + uint64(entry.rate) - 1) / uint64(entry.rate))
 		if duration > longest {
 			longest = duration
@@ -192,21 +194,24 @@ func playStockPlaybackBatch(t *testing.T, driver Driver, voices []Sample, entrie
 	for {
 		Serve()
 		finished := true
-		for i := range entries {
-			if status := voices[i].Status(); status != 2 {
-				if status != 4 {
-					t.Fatalf("%s: unexpected playback status=%d", entries[i].name, status)
-				}
-				finished = false
+		for i, p := range playback {
+			queued, played, ended := p.Progress()
+			status := voices[i].Status()
+			if status != SampleStatusDone && status != SampleStatusPlaying {
+				t.Fatalf("%s: unexpected playback status=%d", entries[i].name, status)
 			}
+			if played > queued || (ended && queued == 0) {
+				t.Fatalf("%s: invalid mixer progress %d/%d, ended=%t", entries[i].name, played, queued, ended)
+			}
+			finished = finished && ended && status == SampleStatusDone && queued == played
 		}
 		stats := driver.PlaybackStats()
 		queued := stats.SampleBuffersQueued - before.SampleBuffersQueued
 		processed := stats.SampleBuffersProcessed - before.SampleBuffersProcessed
-		if queued > blocks || processed > queued {
-			t.Fatalf("duplicated stock buffers: expected=%d queued=%d processed=%d", blocks, queued, processed)
+		if processed > queued {
+			t.Fatalf("duplicated stock fragments: queued=%d processed=%d", queued, processed)
 		}
-		if finished && queued == blocks && processed == blocks {
+		if finished && queued != 0 && queued == processed {
 			if err := openal.Err(); err != nil {
 				t.Fatalf("stock OpenAL playback error: %v", err)
 			}
@@ -214,9 +219,11 @@ func playStockPlaybackBatch(t *testing.T, driver Driver, voices []Sample, entrie
 		}
 		if time.Now().After(deadline) {
 			for i, entry := range entries {
-				t.Logf("undrained batch sample=%s blocks=%d rate=%d channels=%d status=%d", entry.name, len(entry.data)/int(entry.block), entry.rate, entry.channels, voices[i].Status())
+				queued, played, ended := playback[i].Progress()
+				t.Logf("undrained batch sample=%s rate=%d channels=%d status=%d frames=%d/%d ended=%t",
+					entry.name, entry.rate, entry.channels, voices[i].Status(), played, queued, ended)
 			}
-			t.Fatalf("stock buffers did not drain: expected=%d queued=%d processed=%d finished=%t stats=%+v", blocks, queued, processed, finished, stats)
+			t.Fatalf("stock fragments did not drain: queued=%d processed=%d finished=%t stats=%+v", queued, processed, finished, stats)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
@@ -245,7 +252,7 @@ func TestNativeStockAudioBankPlaybackChild(t *testing.T) {
 	indexHash, bagHash := sha256.Sum256(idx), sha256.Sum256(bag)
 	t.Logf("Audio.idx bytes=%d SHA256=%x; Audio.bag bytes=%d SHA256=%x", len(idx), indexHash, len(bag), bagHash)
 	entries := readStockPlaybackEntries(t, idx, bag)
-	blocks := decodeStockPlaybackEntries(t, entries)
+	decodeStockPlaybackEntries(t, entries)
 
 	runtime.LockOSThread()
 	t.Cleanup(runtime.UnlockOSThread)
@@ -262,9 +269,9 @@ func TestNativeStockAudioBankPlaybackChild(t *testing.T) {
 	})
 	voices := make([]Sample, 16)
 	for i := range voices {
-		voices[i] = driver.AllocateSample()
-		if voices[i] == 0 || voices[i].GetSource() == nil {
-			t.Fatalf("stock voice %d has no native OpenAL source", i)
+		voices[i] = driver.AllocateMixedSample()
+		if voices[i] == 0 || voices[i].MixedPlayback() == nil {
+			t.Fatalf("stock voice %d has no shared mixer", i)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(driver) <= uintptr(^uint32(0)) || uintptr(voices[i]) <= uintptr(^uint32(0))) {
 			t.Fatalf("stock driver/voice %d handles did not exceed 4 GiB", i)
@@ -293,13 +300,15 @@ func TestNativeStockAudioBankPlaybackChild(t *testing.T) {
 		}
 	}
 	stats := driver.PlaybackStats()
-	if !stats.Native || stats.SampleSources != len(voices) || stats.PlayingSources != 0 || stats.StreamSources != 0 || stats.SampleBuffersQueued != blocks || stats.SampleBuffersProcessed != blocks {
-		t.Fatalf("stock bank native playback incomplete: want %d blocks, got %+v", blocks, stats)
+	if !stats.Native || stats.SampleSources != len(voices) || stats.PlayingSources != 0 || stats.StreamSources != 0 ||
+		stats.SampleBuffersQueued == 0 || stats.SampleBuffersQueued != stats.SampleBuffersProcessed {
+		t.Fatalf("stock bank native playback incomplete: %+v", stats)
 	}
 	for _, voice := range voices {
 		voice.Release()
 	}
-	if got := driver.PlaybackStats(); got.SampleSources != 0 || got.SampleBuffersQueued != blocks || got.SampleBuffersProcessed != blocks {
+	if got := driver.PlaybackStats(); got.SampleSources != 0 || got.SampleBuffersQueued != stats.SampleBuffersQueued ||
+		got.SampleBuffersProcessed != stats.SampleBuffersProcessed {
 		t.Fatalf("voice release lost or duplicated stock playback history: %+v", got)
 	}
 	if err := openal.Err(); err != nil {

@@ -297,8 +297,8 @@ func TestGame2AudioBridgeActiveParsersAndShutdownChild(t *testing.T) {
 		t.Fatal("actual ordinary native audio initialization")
 	}
 	for _, v := range ordinaryVoices {
-		if v == 0 || v.GetSource() == nil {
-			t.Fatal("ordinary real OpenAL source")
+		if v == 0 || v.MixedPlayback() == nil {
+			t.Fatal("ordinary shared mixer voice")
 		}
 	}
 	if err := legacy.Game2AudioInitialize(driver, base); err != nil {

@@ -3,11 +3,11 @@ package noxnet
 import (
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"io"
 
 	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/player"
 )
 
 func init() {
@@ -58,9 +58,12 @@ func (m *MsgPlayerInput) Decode(data []byte) (int, error) {
 	if len(data) < 1 {
 		return 0, io.ErrUnexpectedEOF
 	}
-	m.Inputs = nil
 	psz := int(data[0])
+	if len(data)-1 < psz {
+		return 0, io.ErrUnexpectedEOF
+	}
 	data = data[1 : 1+psz]
+	var inputs []PlayerInput
 	for len(data) > 0 {
 		code := CtrlCode(data[0])
 		if len(data) < 4 {
@@ -83,8 +86,9 @@ func (m *MsgPlayerInput) Decode(data []byte) (int, error) {
 			return 0, err
 		}
 		data = data[n:]
-		m.Inputs = append(m.Inputs, inp)
+		inputs = append(inputs, inp)
 	}
+	m.Inputs = inputs
 	return 1 + psz, nil
 }
 
@@ -202,147 +206,70 @@ func (p *PlayerInput4) Decode(data []byte) (int, error) {
 }
 
 const (
-	CCOrientation            = CtrlCode(1)
-	CCMoveForward            = CtrlCode(2)
-	CCMoveBackward           = CtrlCode(3)
-	CCMoveLeft               = CtrlCode(4)
-	CCMoveRight              = CtrlCode(5)
-	CCAction                 = CtrlCode(6)
-	CCJump                   = CtrlCode(7)
-	CCChat                   = CtrlCode(8)
-	CCTeamChat               = CtrlCode(9)
-	CCReadSpellbook          = CtrlCode(10)
-	CCToggleConsole          = CtrlCode(11)
-	CCIncreaseWindowSize     = CtrlCode(12)
-	CCDecreaseWindowSize     = CtrlCode(13)
-	CCIncreaseGamma          = CtrlCode(14)
-	CCDecreaseGamma          = CtrlCode(15)
-	CCQuit                   = CtrlCode(16)
-	CCQuitMenu               = CtrlCode(17)
-	CCReadMap                = CtrlCode(18)
-	CCInventory              = CtrlCode(19)
-	CCSpellGestureUp         = CtrlCode(20)
-	CCSpellGestureDown       = CtrlCode(21)
-	CCSpellGestureLeft       = CtrlCode(22)
-	CCSpellGestureRight      = CtrlCode(23)
-	CCSpellGestureUpperRight = CtrlCode(24)
-	CCSpellGestureUpperLeft  = CtrlCode(25)
-	CCSpellGestureLowerRight = CtrlCode(26)
-	CCSpellGestureLowerLeft  = CtrlCode(27)
-	CCSpellPatternEnd        = CtrlCode(28)
-	CCCastQueuedSpell        = CtrlCode(29)
-	CCCastMostRecentSpell    = CtrlCode(30)
-	CCCastSpell1             = CtrlCode(31)
-	CCCastSpell2             = CtrlCode(32)
-	CCCastSpell3             = CtrlCode(33)
-	CCCastSpell4             = CtrlCode(34)
-	CCCastSpell5             = CtrlCode(35)
-	CCMapZoomIn              = CtrlCode(36)
-	CCMapZoomOut             = CtrlCode(37)
-	CCNextWeapon             = CtrlCode(38)
-	CCQuickHealthPotion      = CtrlCode(39)
-	CCQuickManaPotion        = CtrlCode(40)
-	CCQuickCurePoisonPotion  = CtrlCode(41)
-	CCNextSpellSet           = CtrlCode(42)
-	CCPreviousSpellSet       = CtrlCode(43)
-	CCSelectSpellSet         = CtrlCode(44)
-	CCBuildTrap              = CtrlCode(45)
-	CCServerOptions          = CtrlCode(46)
-	CCTaunt                  = CtrlCode(47)
-	CCLaugh                  = CtrlCode(48)
-	CCPoint                  = CtrlCode(49)
-	CCInvertSpellTarget      = CtrlCode(50)
-	CCToggleRank             = CtrlCode(51)
-	CCToggleNetstat          = CtrlCode(52)
-	CCToggleGUI              = CtrlCode(53)
-	CCAutoSave               = CtrlCode(54)
-	CCAutoLoad               = CtrlCode(55)
-	CCScreenShot             = CtrlCode(56)
-	ccMax                    = CtrlCode(57)
+	CCOrientation            = CtrlCode(player.CCOrientation)
+	CCMoveForward            = CtrlCode(player.CCMoveForward)
+	CCMoveBackward           = CtrlCode(player.CCMoveBackward)
+	CCMoveLeft               = CtrlCode(player.CCMoveLeft)
+	CCMoveRight              = CtrlCode(player.CCMoveRight)
+	CCAction                 = CtrlCode(player.CCAction)
+	CCJump                   = CtrlCode(player.CCJump)
+	CCChat                   = CtrlCode(player.CCChat)
+	CCTeamChat               = CtrlCode(player.CCTeamChat)
+	CCReadSpellbook          = CtrlCode(player.CCReadSpellbook)
+	CCToggleConsole          = CtrlCode(player.CCToggleConsole)
+	CCIncreaseWindowSize     = CtrlCode(player.CCIncreaseWindowSize)
+	CCDecreaseWindowSize     = CtrlCode(player.CCDecreaseWindowSize)
+	CCIncreaseGamma          = CtrlCode(player.CCIncreaseGamma)
+	CCDecreaseGamma          = CtrlCode(player.CCDecreaseGamma)
+	CCQuit                   = CtrlCode(player.CCQuit)
+	CCQuitMenu               = CtrlCode(player.CCQuitMenu)
+	CCReadMap                = CtrlCode(player.CCReadMap)
+	CCInventory              = CtrlCode(player.CCInventory)
+	CCSpellGestureUp         = CtrlCode(player.CCSpellGestureUp)
+	CCSpellGestureDown       = CtrlCode(player.CCSpellGestureDown)
+	CCSpellGestureLeft       = CtrlCode(player.CCSpellGestureLeft)
+	CCSpellGestureRight      = CtrlCode(player.CCSpellGestureRight)
+	CCSpellGestureUpperRight = CtrlCode(player.CCSpellGestureUpperRight)
+	CCSpellGestureUpperLeft  = CtrlCode(player.CCSpellGestureUpperLeft)
+	CCSpellGestureLowerRight = CtrlCode(player.CCSpellGestureLowerRight)
+	CCSpellGestureLowerLeft  = CtrlCode(player.CCSpellGestureLowerLeft)
+	CCSpellPatternEnd        = CtrlCode(player.CCSpellPatternEnd)
+	CCCastQueuedSpell        = CtrlCode(player.CCCastQueuedSpell)
+	CCCastMostRecentSpell    = CtrlCode(player.CCCastMostRecentSpell)
+	CCCastSpell1             = CtrlCode(player.CCCastSpell1)
+	CCCastSpell2             = CtrlCode(player.CCCastSpell2)
+	CCCastSpell3             = CtrlCode(player.CCCastSpell3)
+	CCCastSpell4             = CtrlCode(player.CCCastSpell4)
+	CCCastSpell5             = CtrlCode(player.CCCastSpell5)
+	CCMapZoomIn              = CtrlCode(player.CCMapZoomIn)
+	CCMapZoomOut             = CtrlCode(player.CCMapZoomOut)
+	CCNextWeapon             = CtrlCode(player.CCNextWeapon)
+	CCQuickHealthPotion      = CtrlCode(player.CCQuickHealthPotion)
+	CCQuickManaPotion        = CtrlCode(player.CCQuickManaPotion)
+	CCQuickCurePoisonPotion  = CtrlCode(player.CCQuickCurePoisonPotion)
+	CCNextSpellSet           = CtrlCode(player.CCNextSpellSet)
+	CCPreviousSpellSet       = CtrlCode(player.CCPreviousSpellSet)
+	CCSelectSpellSet         = CtrlCode(player.CCSelectSpellSet)
+	CCBuildTrap              = CtrlCode(player.CCBuildTrap)
+	CCServerOptions          = CtrlCode(player.CCServerOptions)
+	CCTaunt                  = CtrlCode(player.CCTaunt)
+	CCLaugh                  = CtrlCode(player.CCLaugh)
+	CCPoint                  = CtrlCode(player.CCPoint)
+	CCInvertSpellTarget      = CtrlCode(player.CCInvertSpellTarget)
+	CCToggleRank             = CtrlCode(player.CCToggleRank)
+	CCToggleNetstat          = CtrlCode(player.CCToggleNetstat)
+	CCToggleGUI              = CtrlCode(player.CCToggleGUI)
+	CCAutoSave               = CtrlCode(player.CCAutoSave)
+	CCAutoLoad               = CtrlCode(player.CCAutoLoad)
+	CCScreenShot             = CtrlCode(player.CCScreenShot)
 )
 
 type CtrlCode byte
 
 func (code CtrlCode) String() string {
-	if name := ctrlCodes[code]; name != "" {
-		return name
-	}
-	return fmt.Sprintf("CtrlCode(%d)", int(code))
+	return player.CtrlCode(code).String()
 }
 
 func (code CtrlCode) DataSize() int {
-	switch code {
-	case CCOrientation:
-		return 1
-	case CCMoveForward, CCMoveBackward,
-		CCMoveLeft, CCMoveRight:
-		return 1
-	case CCSpellPatternEnd:
-		return 1
-	case CCCastQueuedSpell:
-		return 4
-	case CCCastMostRecentSpell:
-		return 4
-	}
-	return 0
-}
-
-var ctrlCodes = [ccMax]string{
-	0:                        "Null",
-	CCOrientation:            "Orientation",
-	CCMoveForward:            "MoveForward",
-	CCMoveBackward:           "MoveBackward",
-	CCMoveLeft:               "MoveLeft",
-	CCMoveRight:              "MoveRight",
-	CCAction:                 "Action",
-	CCJump:                   "Jump",
-	CCChat:                   "Chat",
-	CCTeamChat:               "TeamChat",
-	CCReadSpellbook:          "ReadSpellbook",
-	CCToggleConsole:          "ToggleConsole",
-	CCIncreaseWindowSize:     "IncreaseWindowSize",
-	CCDecreaseWindowSize:     "DecreaseWindowSize",
-	CCIncreaseGamma:          "IncreaseGamma",
-	CCDecreaseGamma:          "DecreaseGamma",
-	CCQuit:                   "Quit",
-	CCQuitMenu:               "QuitMenu",
-	CCReadMap:                "ReadMap",
-	CCInventory:              "Inventory",
-	CCSpellGestureUp:         "SpellGestureUp",
-	CCSpellGestureDown:       "SpellGestureDown",
-	CCSpellGestureLeft:       "SpellGestureLeft",
-	CCSpellGestureRight:      "SpellGestureRight",
-	CCSpellGestureUpperRight: "SpellGestureUpperRight",
-	CCSpellGestureUpperLeft:  "SpellGestureUpperLeft",
-	CCSpellGestureLowerRight: "SpellGestureLowerRight",
-	CCSpellGestureLowerLeft:  "SpellGestureLowerLeft",
-	CCSpellPatternEnd:        "SpellPatternEnd",
-	CCCastQueuedSpell:        "CastQueuedSpell",
-	CCCastMostRecentSpell:    "CastMostRecentSpell",
-	CCCastSpell1:             "CastSpell1",
-	CCCastSpell2:             "CastSpell2",
-	CCCastSpell3:             "CastSpell3",
-	CCCastSpell4:             "CastSpell4",
-	CCCastSpell5:             "CastSpell5",
-	CCMapZoomIn:              "MapZoomIn",
-	CCMapZoomOut:             "MapZoomOut",
-	CCNextWeapon:             "NextWeapon",
-	CCQuickHealthPotion:      "QuickHealthPotion",
-	CCQuickManaPotion:        "QuickManaPotion",
-	CCQuickCurePoisonPotion:  "QuickCurePoisonPotion",
-	CCNextSpellSet:           "NextSpellSet",
-	CCPreviousSpellSet:       "PreviousSpellSet",
-	CCSelectSpellSet:         "SelectSpellSet",
-	CCBuildTrap:              "BuildTrap",
-	CCServerOptions:          "ServerOptions",
-	CCTaunt:                  "Taunt",
-	CCLaugh:                  "Laugh",
-	CCPoint:                  "Point",
-	CCInvertSpellTarget:      "InvertSpellTarget",
-	CCToggleRank:             "ToggleRank",
-	CCToggleNetstat:          "ToggleNetstat",
-	CCToggleGUI:              "ToggleGUI",
-	CCAutoSave:               "AutoSave",
-	CCAutoLoad:               "AutoLoad",
-	CCScreenShot:             "ScreenShot",
+	return player.CtrlCode(code).DataSize()
 }

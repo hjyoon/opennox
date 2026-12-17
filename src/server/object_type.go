@@ -495,7 +495,7 @@ func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
 		typ.setHealth_535A60(uint16(*thg.Health))
 	}
 	if thg.Menu != nil {
-		typ.Icon = thg.Menu.Ind
+		typ.Icon = thg.Menu.BagIndex
 	}
 	if err := typ.setExtent_535990(thg.Extent); err != nil {
 		return err

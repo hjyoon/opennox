@@ -27,7 +27,7 @@ func TestClientDrawAndImagePlaybackNames(t *testing.T) {
 	if err != nil {
 		t.Errorf("DRAW loop token: %v", err)
 	} else if animation := draw.(AnimateDraw).Anim; animation.Kind != AnimationLoop || animation.FrameDelay != 7 ||
-		len(animation.Frames) != 1 || animation.Frames[0].Ind != 31 {
+		len(animation.Frames) != 1 || animation.Frames[0].BagIndex != 31 {
 		t.Errorf("DRAW loop animation = %+v", animation)
 	}
 	payload = append([]byte{0, 9, 5}, "Other"...)

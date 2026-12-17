@@ -340,7 +340,7 @@ func (b *RenderSprites) ThingsImageRef(ref *things.ImageRef) *Image {
 	if ref == nil {
 		return nil
 	}
-	return b.ImageRef(ref.Ind, byte(ref.Ind2), ref.Name)
+	return b.ImageRef(ref.BagIndex, byte(ref.ExternalType), ref.ExternalName)
 }
 
 // ImageRef resolves a bag index or dispatches a named external image reference.
@@ -349,6 +349,7 @@ func (b *RenderSprites) ImageRef(imageIndex int, externalType byte, externalName
 	if imageIndex != -1 {
 		return b.ImageByIndex(imageIndex)
 	}
+	externalName, _, _ = strings.Cut(externalName, "\x00")
 	log.Printf("ImageRef(%d, %d, %q)", imageIndex, int(externalType), externalName)
 	return b.LoadExternalImage(externalType, externalName)
 }

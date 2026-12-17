@@ -191,15 +191,14 @@ func (a *serverAbilities) readAbilityDefinitions(file *binfile.MemFile) error {
 
 func readAbilityImageReference(file *binfile.MemFile) (*things.ImageRef, error) {
 	imageIndex := file.ReadI32()
-	ref := &things.ImageRef{Ind: int(imageIndex)}
-	if ref.Ind == -1 {
-		ref.Ind2 = int(file.ReadI8())
+	ref := &things.ImageRef{BagIndex: int(imageIndex)}
+	if imageIndex == -1 {
+		ref.ExternalType = int(file.ReadU8())
 		var err error
-		ref.Name, err = file.ReadString8()
+		ref.ExternalName, err = file.ReadString8()
 		if err != nil {
 			return nil, fmt.Errorf("cannot read image ref: %w", err)
 		}
-		ref.Ind = -1 // TODO: why?
 	}
 	return ref, nil
 }

@@ -378,11 +378,11 @@ func (e *extractor) processFrames(name string, frames []things.ImageRef, row int
 		good     = 0
 	)
 	for _, ref := range frames {
-		if ref.Ind < 0 {
+		if ref.BagIndex < 0 {
 			return image.Point{}, fmt.Errorf("external image refs not supported")
 		}
-		e.used[ref.Ind] = struct{}{}
-		img, err := imgByInd[ref.Ind].Decode()
+		e.used[ref.BagIndex] = struct{}{}
+		img, err := imgByInd[ref.BagIndex].Decode()
 		if err != nil {
 			last = err
 			imgs = append(imgs, &pcx.Image{})
@@ -452,15 +452,15 @@ func (e *extractor) processFrames(name string, frames []things.ImageRef, row int
 }
 
 func (e *extractor) processImage(name string, ref *things.ImageRef) error {
-	if ref.Ind < 0 {
+	if ref.BagIndex < 0 {
 		return fmt.Errorf("external image refs not supported")
 	}
-	e.used[ref.Ind] = struct{}{}
+	e.used[ref.BagIndex] = struct{}{}
 	imgByInd, err := e.b.Images()
 	if err != nil {
 		return err
 	}
-	return e.processImageRec(name, imgByInd[ref.Ind])
+	return e.processImageRec(name, imgByInd[ref.BagIndex])
 }
 
 func (e *extractor) ExtractObjects(thg *things.Reader, all bool, names ...string) error {

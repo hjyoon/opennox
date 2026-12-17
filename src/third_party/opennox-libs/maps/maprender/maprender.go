@@ -109,8 +109,10 @@ func (r *Renderer) getWallImage(w *maps.Wall) (image.Image, image.Point, error) 
 	}
 	wv := wd.Variants[vi]
 	wi := wv.Images[ii]
-	ind := wi.Img.Ind
-	img, pt, err := r.getImage(ind)
+	if wi.Img.BagIndex == -1 {
+		return nil, image.Point{}, fmt.Errorf("external wall image %q is unsupported", wi.Img.ExternalName)
+	}
+	img, pt, err := r.getImage(wi.Img.BagIndex)
 	if err == nil {
 		pt = pt.Sub(wi.Pt)
 	}

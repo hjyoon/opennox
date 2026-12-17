@@ -109,34 +109,38 @@ var (
 )
 
 type ImageRef struct {
-	Ind  int    `json:"ind,omitempty" yaml:"ind,omitempty"`
-	Ind2 int    `json:"ind_2,omitempty" yaml:"ind_2,omitempty"`
-	Name string `json:"name,omitempty" yaml:"name,omitempty"`
+	BagIndex     int    `json:"ind,omitempty" yaml:"ind,omitempty"` // Signed archive index. GAME.EXE 0042FAA4 uses -1 for external images.
+	ExternalType int    `json:"ind_2,omitempty" yaml:"ind_2,omitempty"`
+	ExternalName string `json:"name,omitempty" yaml:"name,omitempty"`
 }
 
-func (ii ImageRef) MarshalJSON() ([]byte, error) {
-	if ii.Ind != 0 {
-		return json.Marshal(ii.Ind)
+// The external image object in thing2json uses "ind" for the image type.
+type externalImageRefJSON struct {
+	Type int    `json:"ind,omitempty"`
+	Name string `json:"name,omitempty"`
+}
+
+func (ref ImageRef) MarshalJSON() ([]byte, error) {
+	if ref.BagIndex == -1 {
+		return json.Marshal(externalImageRefJSON{Type: ref.ExternalType, Name: ref.ExternalName})
 	}
-	return json.Marshal(ii)
+	return json.Marshal(ref.BagIndex)
 }
 
-func (ii *ImageRef) UnmarshalJSON(p []byte) error {
-	*ii = ImageRef{}
-	var ind int
-	if err := json.Unmarshal(p, &ind); err == nil {
-		ii.Ind = ind
+func (ref *ImageRef) UnmarshalJSON(data []byte) error {
+	*ref = ImageRef{}
+	var index int
+	if err := json.Unmarshal(data, &index); err == nil {
+		ref.BagIndex = index
 		return nil
 	}
-	var v struct {
-		Ind  int    `json:"ind,omitempty"`
-		Name string `json:"name,omitempty"`
-	}
-	if err := json.Unmarshal(p, &v); err != nil {
+	var external externalImageRefJSON
+	if err := json.Unmarshal(data, &external); err != nil {
 		return err
 	}
-	ii.Ind2 = v.Ind
-	ii.Name = v.Name
+	ref.BagIndex = -1
+	ref.ExternalType = external.Type
+	ref.ExternalName = external.Name
 	return nil
 }
 
@@ -157,14 +161,15 @@ func (f *Reader) readImageRefs8() ([]ImageRef, error) {
 }
 
 func (f *Reader) readImageRef() (*ImageRef, error) {
-	ind, err := f.readI32()
+	index, err := f.readI32()
 	if err != nil {
 		return nil, err
 	}
-	if ind != -1 {
-		return &ImageRef{Ind: int(ind)}, nil
+	ref := &ImageRef{BagIndex: int(index)}
+	if index != -1 {
+		return ref, nil
 	}
-	ind2, err := f.readU8()
+	imageType, err := f.readU8()
 	if err != nil {
 		return nil, err
 	}
@@ -172,7 +177,9 @@ func (f *Reader) readImageRef() (*ImageRef, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &ImageRef{Ind2: int(ind2), Name: name}, nil
+	ref.ExternalType = int(imageType)
+	ref.ExternalName, _, _ = strings.Cut(name, "\x00")
+	return ref, nil
 }
 
 func (f *Reader) skipImageRefs8() error {

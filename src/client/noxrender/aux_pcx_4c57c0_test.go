@@ -2,6 +2,7 @@ package noxrender
 
 import (
 	"encoding/binary"
+	"encoding/json"
 	"image"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/libs/things"
 )
 
 func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
@@ -43,6 +45,8 @@ func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
 	t.Cleanup(bag.Free)
 	bag.auxCatalog = readAuxImageCatalog_47A270(root)
 	bag.auxCatalogLoaded = true
+	indexZero := &Image{}
+	bag.byIndex = []*Image{indexZero}
 
 	sprite := bag.ImageRef(-1, auxColorSprite, "flag.pcx")
 	if sprite == nil || sprite.Type() != auxColorSprite|auxImageTypeFlag {
@@ -50,6 +54,16 @@ func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
 	}
 	if bag.LoadExternalImage(auxAlphaSprite, "FLAG.PCX") != sprite {
 		t.Fatal("repeated lookup should share the original sprite")
+	}
+	var reference things.ImageRef
+	if err := json.Unmarshal([]byte(`{"ind":3,"name":"flag.pcx\u0000note"}`), &reference); err != nil {
+		t.Fatal(err)
+	}
+	if got := bag.ThingsImageRef(&reference); got != sprite {
+		t.Fatal("external image reference did not resolve the cached PCX")
+	}
+	if got := bag.ThingsImageRef(&things.ImageRef{}); got != indexZero {
+		t.Fatal("bag index zero did not resolve its indexed image")
 	}
 	frame := noximage.NewImage16(image.Rect(0, 0, width, height))
 	render.SetData(newRenderData(width, height))

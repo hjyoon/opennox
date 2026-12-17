@@ -39,8 +39,6 @@ func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id s
 func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priority int, reserved bool) {
 	e2eObserveShopAudioVoiceReuseLocked(s, voice)
 	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
-	voice.RegisterEOBCallback(nil)
-	voice.RegisterEOSCallback(nil)
 	voice.Init()
 	if s.voiceMix == nil {
 		s.voiceMix = make(map[ail.Sample]nativeAudioVoiceMix, len(s.voices))
@@ -48,7 +46,7 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 	s.voiceMix[voice] = nativeAudioVoiceMix{
 		priority: int32(priority), reserved: reserved,
 		mixedGain: VolumeMax << 16, // Sample.Init restores unity gain.
-		samplePan: 63,              // Sample.Init centers the voice.
+		samplePan: ail.StereoSampleDefaultPan,
 	}
 }
 

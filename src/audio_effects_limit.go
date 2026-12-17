@@ -127,12 +127,13 @@ func (s *nativeAudioEffectsState) removeAudioEventLocked(index int) {
 
 func (s *nativeAudioEffectsState) finishAudioEventLocked(event *nativeAudioEffectEvent, stop bool) {
 	for _, voice := range event.voices {
-		voice.RegisterEOBCallback(nil)
-		voice.RegisterEOSCallback(nil)
 		if stop {
 			e2eObserveShopAudioVoiceReuseLocked(s, voice)
 			e2eObserveDoorAudioVoiceReuseLocked(s, voice)
 			voice.Init()
+		} else {
+			voice.RegisterEOBCallback(nil)
+			voice.RegisterEOSCallback(nil)
 		}
 		delete(s.voiceMix, voice)
 	}

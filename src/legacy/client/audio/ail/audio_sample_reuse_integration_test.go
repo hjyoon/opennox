@@ -139,6 +139,65 @@ func TestOpenALSampleReuseDoesNotDecodePreviousFormat(t *testing.T) {
 	t.Logf("reuse=%s native=%+v; old queue discarded, new block decoded in its declared format", mode, driver.PlaybackStats())
 }
 
+func TestOpenALSampleInitResetsPlaybackConfiguration(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	voice := driver.AllocateSample()
+	if voice == 0 {
+		t.Fatal("native sample")
+	}
+	defer voice.Release()
+	sample := voice.get()
+	checkDefaults := func(stage string) {
+		t.Helper()
+		if sample.format != 0 || sample.playbackRate != 11025 || sample.blockSize != 256 ||
+			sample.volume != 127 || sample.pan != 64 || voice.Status() != SampleStatusDone {
+			t.Fatalf("%s: format=%d rate=%d block=%d volume=%d pan=%d status=%d", stage,
+				sample.format, sample.playbackRate, sample.blockSize, sample.volume, sample.pan, voice.Status())
+		}
+	}
+	checkDefaults("allocation")
+
+	owner := new(int)
+	voice.SetUserData(owner)
+	voice.SetType(SampleFormatStereoADPCM, 0)
+	voice.SetPlaybackRate(48000)
+	voice.SetADPCMBlockSize(1024)
+	voice.SetVolume(31)
+	voice.SetPan(93)
+	var callbacks int
+	voice.RegisterEOBCallback(func() { callbacks++ })
+	voice.RegisterEOSCallback(func() { callbacks++ })
+	if !voice.LoadOneShot(sampleReuseADPCM(t, true, 1)) {
+		t.Fatal("submit old sample")
+	}
+	voice.Init()
+	checkDefaults("reinitialization")
+	if voice.UserData() != owner {
+		t.Fatal("reinitialization discarded the sample owner")
+	}
+
+	// Direct slot playback uses the default terminal marker in slot 1.
+	voice.LoadBuffer(0, []byte{128})
+	driver.get().doWork()
+	if callbacks != 0 || sample.IsPlaying() || driver.PlaybackStats().SampleBuffersQueued != 1 {
+		t.Fatalf("default PCM did not finish cleanly: callbacks=%d active=%t stats=%+v",
+			callbacks, sample.IsPlaying(), driver.PlaybackStats())
+	}
+
+	voice.Init()
+	if first, second := voice.BufferReady(), voice.BufferReady(); first != 0 || second != 1 {
+		t.Fatalf("initial ready slots = %d, %d, want 0, 1", first, second)
+	}
+	voice.LoadBuffer(0, []byte{128})
+	driver.get().doWork()
+	if !sample.IsPlaying() || driver.PlaybackStats().SampleBuffersQueued != 2 {
+		t.Fatal("the first BufferReady must clear the implicit terminal marker")
+	}
+	if err := openal.Err(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestOpenALSampleWithInvalidADPCMHeader(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	voice := driver.AllocateSample()

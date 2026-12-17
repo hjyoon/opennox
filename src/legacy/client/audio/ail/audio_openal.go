@@ -125,7 +125,7 @@ type audioDriver struct {
 type audioSampleBuf struct {
 	buf []byte
 	pos int
-	end bool // Miles 210107CA distinguishes a submitted zero-length buffer.
+	end bool // Miles 2101017A and 210107CA maintain per-slot end markers.
 }
 
 type audioSampleOutput struct {
@@ -160,6 +160,24 @@ type audioSample struct {
 	eob  func()
 	eos  func()
 	user any
+}
+
+// resetPlayback_21010140 applies Miles sample defaults before the handle is
+// published or under the driver's lock. User data and output handles survive.
+func (s *audioSample) resetPlayback_21010140() {
+	s.bmu.Lock()
+	s.buffers = [2]audioSampleBuf{1: {end: true}}
+	s.current = 0
+	s.lastReady = -2
+	s.singleSlot = false
+	s.eob, s.eos = nil, nil
+	s.bmu.Unlock()
+
+	s.format = SampleFormatMonoPCM8
+	s.playbackRate = 11025
+	s.blockSize = 256
+	s.volume, s.pan = 127, StereoSampleDefaultPan
+	s.status.Store(SampleStatusDone)
 }
 
 func (s *audioSample) IsPlaying() bool {
@@ -351,14 +369,11 @@ func (dig Driver) AllocateSample() Sample {
 		h:                 Sample(handles.New()),
 		d:                 d,
 		audioSampleOutput: newAudioSampleOutput(),
-		volume:            127,
-		pan:               63,
-		lastReady:         -2,
 	}
 	if s.source == 0 {
 		return 0
 	}
-	s.status.Store(SampleStatusDone)
+	s.resetPlayback_21010140()
 	s.hwready = len(s.hwbuf)
 
 	d.mu.Lock()
@@ -593,23 +608,13 @@ func (h Sample) Init() {
 	s.d.mu.Lock()
 	defer s.d.mu.Unlock()
 
-	s.bmu.Lock()
-	// A recycled voice may change mono/stereo format and block size. Neither
-	// input slot from the old sound belongs to this new playback generation.
-	s.buffers = [2]audioSampleBuf{}
-	s.current = 0
-	s.lastReady = -2
-	s.singleSlot = false
-	s.bmu.Unlock()
-
-	s.status.Store(SampleStatusDone)
+	s.resetPlayback_21010140()
 	s.d.stats.SampleBuffersProcessed += uint64(s.processedBuffers())
 	s.clearOutputQueue()
 	s.source.Setf(openal.AlPitch, 1)
 	if s.right.source != 0 {
 		s.right.source.Setf(openal.AlPitch, 1)
 	}
-	s.volume, s.pan = 127, 63
 	s.applyOutputMix()
 }
 
@@ -710,6 +715,8 @@ func (h Sample) BufferReady() int {
 	defer s.bmu.Unlock()
 	switch s.lastReady {
 	case -2:
+		// The first streaming query clears the default end marker.
+		s.buffers[1].end = false
 		s.lastReady = -1
 		return 0
 	case -1:
@@ -769,6 +776,8 @@ func (h Sample) SetADPCMBlockSize(block uint32) {
 	if s == nil {
 		return
 	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
 	s.blockSize = block
 }
 
@@ -800,6 +809,8 @@ func (h Sample) SetPlaybackRate(rate int) {
 	if s == nil {
 		return
 	}
+	s.d.mu.Lock()
+	defer s.d.mu.Unlock()
 	s.playbackRate = uint32(rate)
 }
 

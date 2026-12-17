@@ -5,6 +5,9 @@ type Sample uintptr
 type Stream uintptr
 type Timer uintptr
 
+// StereoSampleDefaultPan is the initial pan for Nox's stereo Miles driver.
+const StereoSampleDefaultPan = 64
+
 // Sample states used by the original Miles WaveOut driver.
 const (
 	sampleStatusFree           = 1

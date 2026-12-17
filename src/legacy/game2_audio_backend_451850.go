@@ -339,13 +339,13 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 	}
 	b.Generations[v]++
 	generation := b.Generations[v]
+	h.Init()
 	h.RegisterEOSCallback(func() {
 		tick := PlatformTicks()
 		game2AudioPendingMu.Lock()
 		game2AudioPending = append(game2AudioPending, game2AudioCompletion{voice: v, bank: b, generation: generation, tick: tick})
 		game2AudioPendingMu.Unlock()
 	})
-	h.Init()
 	sampleFormat := ail.BankSampleFormat_486AA0(s.FormatFlags)
 	h.SetType(sampleFormat, 0)
 	if sampleFormat&ail.SampleFormatADPCM != 0 {

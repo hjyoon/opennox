@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -47,7 +48,7 @@ const (
 	// GAME.EXE 0044E630 checks this word before accepting briefing input.
 	briefingInputEnabledOffset_69F4A4 = 831248
 
-	briefingScrollStopYOffset_69F4C4    = 831280 // GAME.EXE 0045045B stores the resting text Y.
+	briefingScrollStopYOffset_69F4C4    = 831280 // GAME.EXE 0045041E measures the height here before 0045045B stores the resting text Y.
 	briefingPanelXOffset_69F4C8         = 831284 // GAME.EXE 0044E57F stores the horizontal panel origin.
 	briefingPanelYOffset_69F4CC         = 831288 // GAME.EXE 0044E597 stores the vertical panel origin.
 	questWinStageOffset_69F490          = 831228 // GAME.EXE 0045079E stores the stage in the score packet.
@@ -144,7 +145,7 @@ func RefreshLocalizedBriefing() {
 	if state.mode != BriefingModeCredits {
 		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+briefingTextNarrationPathField))
 	}
-	layoutClientBriefingText(textWin, state.mode == BriefingModeCredits)
+	layoutClientBriefingText_450405(textWin, state.mode == BriefingModeCredits, false)
 }
 
 func briefingScrollY_69F4C0() *float32 {
@@ -332,20 +333,26 @@ func setBriefingText(win *gui.Window, text unsafe.Pointer) {
 	win.DispatchWindowMessage(gui.AsWindowPointerEvent(0x4001, text, 0))
 }
 
-func layoutClientBriefingText(textWin *gui.Window, credits bool) {
+// layoutClientBriefingText_450405 publishes the measured height, resizes the
+// text window, and reads back the layout values. GAME.EXE PE32 0x050405.
+func layoutClientBriefingText_450405(textWin *gui.Window, credits, startCredits bool) {
 	text := (*gui.StaticTextData)(textWin.WidgetData).Text
-	renderer := GetClient().R2()
-	font := textWin.DrawData().Font()
-	textSize, _ := measureWrappedTextNative_43F840(renderer, font, text, 480, noxrender.TextPlain)
-	textHeight := textSize.Y
-	textWin.SetSize(image.Pt(640, textHeight))
+	renderer := textWin.GUI().Render()
+	textSize, _ := measureWrappedTextNative_43F840(renderer, textWin.DrawData().Font(), text, 480, noxrender.TextPlain)
 	stopY := memmap.PtrInt32(0x5D4594, briefingScrollStopYOffset_69F4C4)
+	*stopY = int32(textSize.Y)
+	textWin.SetSize(image.Pt(640, int(*stopY)))
+	scrollY := briefingScrollY_69F4C0()
 	if credits {
-		*stopY = -20 - int32(textHeight)
-	} else {
-		*stopY = (480 - int32(renderer.FontHeight(font)) - int32(textHeight)) / 2
-		*briefingScrollY_69F4C0() = float32(*stopY)
+		if startCredits {
+			*scrollY = 500
+		}
+		*stopY = -20 - *stopY
+		return
 	}
+	face := nativeTextFont(renderer, textWin.DrawData().Font())
+	*stopY = (480 - int32(noxrender.FontGlyphHeight(face)) - *stopY) / 2
+	*scrollY = legacycrt.Float32TowardZero(float64(*stopY))
 }
 
 func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
@@ -417,10 +424,7 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+briefingTextNarrationPathField))
 		musicTrack = memmap.Uint32(0x5D4594, variantOffset+briefingVariantMusicTrackField)
 	}
-	layoutClientBriefingText(textWin, screen == briefingScreenCredits)
-	if screen == briefingScreenCredits {
-		legacyAddressableWords.briefingScrollYBits_69F4C0 = 1140457472
-	}
+	layoutClientBriefingText_450405(textWin, screen == briefingScreenCredits, true)
 	stopPlaybackAudioVoices_431290()
 	legacyWords.briefingNarrationEnabled_69F48C = 0
 	if mode != 0 || screen == briefingScreenCredits {

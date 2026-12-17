@@ -278,11 +278,16 @@ func (r *NoxRender) fontOrDefault(fnt font.Face) font.Face {
 
 func (r *NoxRender) FontHeight(fnt font.Face) int {
 	fnt = r.fontOrDefault(fnt)
-	if fnt == nil {
-		return 0
-	}
 	if bitmap, ok := fnt.(*localizedBitmapFont); ok {
 		return bitmap.lineHeight
+	}
+	return FontGlyphHeight(fnt)
+}
+
+// FontGlyphHeight returns the nominal glyph height at PE32 font offset 8.
+func FontGlyphHeight(fnt font.Face) int {
+	if fnt == nil {
+		return 0
 	}
 	return fnt.Metrics().CapHeight.Round()
 }

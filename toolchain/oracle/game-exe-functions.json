@@ -36748,6 +36748,34 @@
       "size": 89,
       "sha256": "fe3372cf4f0b992de9197346095c4bbfe220d817de77f38ba0d61cf4395b9bc7",
       "purpose": "Cancels accepted transfers belonging to the departing player. Transfers still waiting for acceptance are skipped."
+    },
+    {
+      "name": "resetNetXferReceiveSlot_40B1F0",
+      "address": "0x0040B1F0",
+      "size": 84,
+      "sha256": "6f7e667762cd15773082b5a82afcec1910ef8bdbcbcced0be5681b9af218200b",
+      "purpose": "Resets a receive slot with a 32-bit expected chunk number starting at one."
+    },
+    {
+      "name": "appendNetXferReceiveChunk_40B250",
+      "address": "0x0040B250",
+      "size": 595,
+      "sha256": "64052d0a417f0fe87fcc8403e76e828ef28df75dbdbce6e90fe5e22edcef63ad",
+      "purpose": "Appends a matching chunk, scans queued chunks once and dispatches a complete receive of the declared length."
+    },
+    {
+      "name": "sendNetXferReceiveComplete_40B4B0",
+      "address": "0x0040B4B0",
+      "size": 42,
+      "sha256": "3e01c2e890a8c90dd9cd030b4fd4adff941cc1f312a458bdf4ee574bc7cdc286",
+      "purpose": "Sends the reliable transfer-complete notice before delivering the bytes to the game."
+    },
+    {
+      "name": "beginNetXferReceive_40B5D0",
+      "address": "0x0040B5D0",
+      "size": 181,
+      "sha256": "2918d7597305e5bb1bdeddc6dadd0215895bfc8a919a6a875993795e6aee7e91",
+      "purpose": "Reserves a receive slot, allocates the declared length and accepts a nonempty transfer."
     }
   ],
   "data": [

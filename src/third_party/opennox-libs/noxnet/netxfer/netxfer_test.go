@@ -187,7 +187,7 @@ func TestXferSize(t *testing.T) {
 		{"block", blockSize},
 		{"multiple", blockSize * 3},
 		{"with half", blockSize * 5 / 2},
-		{"large", maxDataSize + blockSize + 10},
+		{"large", maxUnwrappedDataSize + blockSize + 10},
 	}
 	r := rand.NewChaCha8([32]byte{1, 2, 3})
 	for _, c := range cases {
@@ -209,7 +209,7 @@ func TestXferSize(t *testing.T) {
 			})
 			must.True(t, ok, must.Sprint("send failed"))
 			for i := 0; !done; i++ {
-				if i >= maxBlocks+10 {
+				if i >= maxUnwrappedChunks+10 {
 					t.Fatal("too many ticks")
 				}
 				s.Tick()

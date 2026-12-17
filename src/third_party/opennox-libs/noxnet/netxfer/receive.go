@@ -7,13 +7,6 @@ import (
 
 type ReceiveFunc[C Conn] func(conn C, p Data)
 
-type recvChunk struct {
-	ind  Chunk
-	data []byte
-	next *recvChunk
-	prev *recvChunk
-}
-
 type recvStream[C Conn] struct {
 	x          *Receiver[C]
 	conn       C
@@ -22,9 +15,8 @@ type recvStream[C Conn] struct {
 	received   int // bytes
 	lastUpdate time.Duration
 
-	nextChunk Chunk // for large payloads
-	first     *recvChunk
-	last      *recvChunk
+	nextChunk Chunk
+	pending   map[Chunk][]byte
 }
 
 func (p *recvStream[C]) AddChunk(ts time.Duration, m *MsgData) {
@@ -40,64 +32,37 @@ func (p *recvStream[C]) AddChunk(ts time.Duration, m *MsgData) {
 	if len(m.Data) == 0 {
 		return
 	}
-	defer func() {
-		if p.received >= len(p.full.Data) {
-			p.Done()
-		}
-	}()
 	chunk := m.Chunk
 	data := m.Data
-	if len(p.full.Data) < maxDataSize {
-		if chunk == 0 {
-			return // chunks must start from 1
+	if chunk != p.nextChunk {
+		ahead := chunk > p.nextChunk
+		if len(p.full.Data) > maxUnwrappedDataSize {
+			// Sequence numbers wrap within a large transfer. Compare relative
+			// to the next expected block in the 16-bit sequence space.
+			ahead = int16(chunk-p.nextChunk) > 0
 		}
-		// Simplified code path for small payloads.
-		// Just put the block where it's supposed to be.
-		off := (int(chunk) - 1) * blockSize
-		if off > len(p.full.Data) {
+		if !ahead || p.pending[chunk] != nil {
 			return
 		}
-		p.received += copy(p.full.Data[off:], data)
+		if p.pending == nil {
+			p.pending = make(map[Chunk][]byte)
+		}
+		p.pending[chunk] = slices.Clone(data)
 		return
-	}
-	// For large payloads, we have to handle overflows and interpret
-	// chunk number as an ID and not an index.
-	if chunk == p.nextChunk {
-		cur := p.received
-		p.received += copy(p.full.Data[cur:cur+len(data)], data)
-		p.nextChunk++
-		return
-	}
-	b := &recvChunk{
-		ind:  chunk,
-		data: slices.Clone(data),
-	}
-	b.prev, b.next = p.last, nil
-	if last := p.last; last != nil {
-		last.next = b
-	}
-	p.last = b
-	if first := p.first; first == nil {
-		p.first = b
 	}
 
-	for it := p.first; it != nil; it = it.next {
-		if p.nextChunk == it.ind {
-			cur := p.received
-			p.received += copy(p.full.Data[cur:], it.data)
-			p.nextChunk++
-			if prev := it.prev; prev != nil {
-				prev.next = it.next
-			} else {
-				p.first = it.next
-			}
-			if next := it.next; next != nil {
-				next.prev = it.prev
-			} else {
-				p.last = it.prev
-			}
-			*it = recvChunk{} // GC
+	for len(data) != 0 {
+		if len(data) > len(p.full.Data)-p.received {
+			return
 		}
+		p.received += copy(p.full.Data[p.received:], data)
+		if p.received == len(p.full.Data) {
+			p.Done()
+			return
+		}
+		p.nextChunk++
+		data = p.pending[p.nextChunk]
+		delete(p.pending, p.nextChunk)
 	}
 }
 

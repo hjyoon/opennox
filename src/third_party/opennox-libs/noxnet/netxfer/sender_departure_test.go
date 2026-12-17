@@ -6,21 +6,21 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 )
 
-type departureTestConn struct {
+type recordingXferConn struct {
 	reliable []Msg
 }
 
-func (c *departureTestConn) SendReliable(m netmsg.Message) error {
+func (c *recordingXferConn) SendReliable(m netmsg.Message) error {
 	c.reliable = append(c.reliable, m.(*MsgXfer).Msg)
 	return nil
 }
 
-func (c *departureTestConn) SendUnreliable(netmsg.Message) error { return nil }
+func (c *recordingXferConn) SendUnreliable(netmsg.Message) error { return nil }
 
 func TestCancelDepartingPeerReleasesTransfersWhileWaitingForAccept(t *testing.T) {
-	var sender Sender[*departureTestConn]
+	var sender Sender[*recordingXferConn]
 	sender.Reset(2)
-	departing, remaining := &departureTestConn{}, &departureTestConn{}
+	departing, remaining := &recordingXferConn{}, &recordingXferConn{}
 	data := Data{Action: 2, Type: "SAVEDATA", Data: []byte{1}}
 	var departed, active, replacement int
 	first, ok := sender.StartSend(departing, data, nil, func(reason Error) {

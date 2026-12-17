@@ -8,14 +8,14 @@ import (
 )
 
 const (
-	minStreams     = 16
-	maxStreams     = 256
-	blockSize      = 512
-	maxBlocks      = math.MaxUint16 - 1
-	maxDataSize    = maxBlocks * blockSize
-	retryInterval  = 3 * time.Second
-	receiveTimeout = 30 * time.Second
-	maxRetries     = 20
+	minStreams           = 16
+	maxStreams           = 256
+	blockSize            = 512
+	maxUnwrappedChunks   = math.MaxUint16
+	maxUnwrappedDataSize = maxUnwrappedChunks * blockSize
+	retryInterval        = 3 * time.Second
+	receiveTimeout       = 30 * time.Second
+	maxRetries           = 20
 )
 
 type Data struct {

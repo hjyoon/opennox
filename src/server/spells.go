@@ -385,19 +385,21 @@ func (sp *serverSpells) createSpellFrom(def *things.Spell, loadImage ImageLoader
 		sp.byID = make(map[spell.ID]*SpellDef)
 	}
 	sp.byID[ind] = spl
-	if len(spl.Def.Phonemes) != 0 {
-		node := sp.PhonemeTree()
-		for _, phoneme := range spl.Def.Phonemes {
-			child := node.Children[phoneme]
-			if child == nil {
-				child, _ = alloc.New(PhonemeLeaf{})
-				node.Children[phoneme] = child
-			}
-			node = child
+	// GAME.EXE 00424588 writes the spell ID even when the path ends at the root.
+	node := sp.PhonemeTree()
+	for _, phoneme := range def.Phonemes {
+		child := node.Children[phoneme]
+		if child == nil {
+			child, _ = alloc.New(PhonemeLeaf{})
+			node.Children[phoneme] = child
 		}
-		node.SpellID = int32(ind)
-		spl.Def.Phonemes = append(spl.Def.Phonemes, spell.PhonEnd)
+		node = child
 	}
+	node.SpellID = int32(ind)
+	// 004247C4 copies the gestures to the spell row, then 004247E3 writes the terminator.
+	spl.Def.Phonemes = make([]spell.Phoneme, len(def.Phonemes)+1)
+	end := copy(spl.Def.Phonemes, def.Phonemes)
+	spl.Def.Phonemes[end] = spell.PhonEnd
 	if loadImage != nil {
 		spl.Icon = loadImage(spl.Def.Icon)
 		spl.IconEnabled = loadImage(spl.Def.IconEnabled)

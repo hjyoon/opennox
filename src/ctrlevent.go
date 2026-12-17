@@ -597,43 +597,32 @@ func (c *CtrlEventHandler) suppressRepeatedControls_42DD20() {
 			c.historyReadIndex = readIndex
 			c.recentControlCount = copiedCount
 		}
-		historyCount := c.recentControlCount
+		recent := c.recentControls[:c.recentControlCount]
 		for i := readIndex; i != c.pendingWriteIndex; i = (i + 1) % cap(c.pendingControls) {
-			if historyCount <= 0 {
-				continue
-			}
-			pending := &c.pendingControls[i]
-			for j := 0; j < historyCount; j++ {
-				recent := &c.recentControls[j]
-				if pending.Code == recent.Code {
-					if pending.Code.CanPauseMode() && !pending.newMousePress {
-						pending.Active = false
-					}
-					historyCount = c.recentControlCount
-					break
-				}
-			}
+			c.pendingControls[i].suppressIfRepeated_42DDC0(recent)
 		}
-	} else {
-		for i := 0; i < c.pendingWriteIndex; i++ {
-			pending := &c.pendingControls[i]
-			pending.Active = true
-			if c.recentControlCount <= 0 {
-				continue
-			}
-			for j := 0; j < c.recentControlCount; j++ {
-				recent := &c.recentControls[j]
-				if pending.Code == recent.Code {
-					if pending.Code.CanPauseMode() && !pending.newMousePress {
-						pending.Active = false
-					}
-					break
-				}
-			}
+		return
+	}
+	recent := c.recentControls[:c.recentControlCount]
+	pending := c.pendingControls[:c.pendingWriteIndex]
+	for i := range pending {
+		pending[i].Active = true
+		pending[i].suppressIfRepeated_42DDC0(recent)
+	}
+	copy(c.recentControls[:], pending)
+	c.recentControlCount = len(pending)
+}
+
+// The history comparisons at 0042DDC0 and 0042DE2D also match inactive records.
+func (event *queuedControlEvent) suppressIfRepeated_42DDC0(recent []queuedControlEvent) {
+	if event.newMousePress || !event.Code.CanPauseMode() {
+		return
+	}
+	for i := range recent {
+		if recent[i].Code == event.Code {
+			event.Active = false
+			return
 		}
-		pendingCount := c.pendingWriteIndex
-		copy(c.recentControls[:pendingCount], c.pendingControls[:pendingCount])
-		c.recentControlCount = c.pendingWriteIndex
 	}
 }
 

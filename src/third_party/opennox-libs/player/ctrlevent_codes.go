@@ -74,26 +74,28 @@ func (code CtrlCode) DataSize() int {
 	return ctrlCodes[code].Size
 }
 
+// CanPauseMode reports whether the input queue suppresses repetitions at GAME.EXE 0042D4B0.
 func (code CtrlCode) CanPauseMode() bool {
-	return !ctrlCodes[code].NoPause
+	return code >= CCAction && code <= CCScreenShot && !ctrlCodes[code].AllowRepeat
 }
 
+// IsMagicRelated reports the warrior exclusion at GAME.EXE 0042D460.
 func (code CtrlCode) IsMagicRelated() bool {
 	return ctrlCodes[code].Magic
 }
 
-var ctrlCodes = map[CtrlCode]struct {
-	Name    string
-	Size    int
-	Magic   bool
-	NoPause bool
+var ctrlCodes = [1 << 8]struct {
+	Name        string
+	Size        int
+	Magic       bool
+	AllowRepeat bool
 }{
-	0:                        {Name: "Null", NoPause: true},
-	CCOrientation:            {Name: "Orientation", Size: 1, NoPause: true},
-	CCMoveForward:            {Name: "MoveForward", Size: 1, NoPause: true},
-	CCMoveBackward:           {Name: "MoveBackward", Size: 1, NoPause: true},
-	CCMoveLeft:               {Name: "MoveLeft", Size: 1, NoPause: true},
-	CCMoveRight:              {Name: "MoveRight", Size: 1, NoPause: true},
+	0:                        {Name: "Null", AllowRepeat: true},
+	CCOrientation:            {Name: "Orientation", Size: 1, AllowRepeat: true},
+	CCMoveForward:            {Name: "MoveForward", Size: 1, AllowRepeat: true},
+	CCMoveBackward:           {Name: "MoveBackward", Size: 1, AllowRepeat: true},
+	CCMoveLeft:               {Name: "MoveLeft", Size: 1, AllowRepeat: true},
+	CCMoveRight:              {Name: "MoveRight", Size: 1, AllowRepeat: true},
 	CCAction:                 {Name: "Action"},
 	CCJump:                   {Name: "Jump"},
 	CCChat:                   {Name: "Chat"},
@@ -124,8 +126,8 @@ var ctrlCodes = map[CtrlCode]struct {
 	CCCastSpell3:             {Name: "CastSpell3"},
 	CCCastSpell4:             {Name: "CastSpell4"},
 	CCCastSpell5:             {Name: "CastSpell5"},
-	CCMapZoomIn:              {Name: "MapZoomIn", NoPause: true},
-	CCMapZoomOut:             {Name: "MapZoomOut", NoPause: true},
+	CCMapZoomIn:              {Name: "MapZoomIn", AllowRepeat: true},
+	CCMapZoomOut:             {Name: "MapZoomOut", AllowRepeat: true},
 	CCNextWeapon:             {Name: "NextWeapon"},
 	CCQuickHealthPotion:      {Name: "QuickHealthPotion"},
 	CCQuickManaPotion:        {Name: "QuickManaPotion"},
@@ -138,7 +140,7 @@ var ctrlCodes = map[CtrlCode]struct {
 	CCTaunt:                  {Name: "Taunt"},
 	CCLaugh:                  {Name: "Laugh"},
 	CCPoint:                  {Name: "Point"},
-	CCInvertSpellTarget:      {Name: "InvertSpellTarget", NoPause: true},
+	CCInvertSpellTarget:      {Name: "InvertSpellTarget", AllowRepeat: true},
 	CCToggleRank:             {Name: "ToggleRank"},
 	CCToggleNetstat:          {Name: "ToggleNetstat"},
 	CCToggleGUI:              {Name: "ToggleGUI"},

@@ -39,7 +39,7 @@ func questGeneratorTypeNative51A500(unit *server.Object, d questGeneratorTypeDep
 var questGeneratorTypeDepsFactory51A500 = func() questGeneratorTypeDeps51A500 {
 	return questGeneratorTypeDeps51A500{
 		ready: func() uint32 {
-			return memmap.Uint32(0x5D4594, 2388664)
+			return memmap.Uint32(questStateBase_5D4594, questGeneratorTypesReadyOffset_81B84C)
 		},
 		initialize: func() {
 			questGeneratorTypesInitNative51A550(questGeneratorTypesInitDepsFactory51A550())
@@ -49,10 +49,10 @@ var questGeneratorTypeDepsFactory51A500 = func() questGeneratorTypeDeps51A500 {
 			return unit.TypeInd
 		},
 		creatureType: func(index int) uint32 {
-			return memmap.Uint32(0x587000, uintptr(249900+16*index))
+			return memmap.Uint32(questGeneratorDataBase_587000, questGeneratorCreatureTypeOffset_5C402C+questGeneratorRecordSizePE32*uintptr(index))
 		},
 		generatorType: func(index int) uint32 {
-			return memmap.Uint32(0x587000, uintptr(249908+16*index))
+			return memmap.Uint32(questGeneratorDataBase_587000, questGeneratorTypeOffset_5C4034+questGeneratorRecordSizePE32*uintptr(index))
 		},
 	}
 }

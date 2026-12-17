@@ -43,7 +43,7 @@ func (s *Server) DoorUpdate53AC50(door *Object, runtime DoorUpdateRuntime53AC50)
 	if current == target {
 		return byte(current)
 	}
-	delta := int32(-2)
+	delta := int16(-2)
 	diff := current - target
 	if diff < 0 {
 		diff += 32
@@ -51,11 +51,7 @@ func (s *Server) DoorUpdate53AC50(door *Object, runtime DoorUpdateRuntime53AC50)
 	if diff >= 16 {
 		delta = 2
 	}
-	direction := (int32(update.FractionalDir) + delta) % 256
-	if direction < 0 {
-		direction += 256
-	}
-	update.FractionalDir = int16(direction)
+	update.ShiftFractionalDirection_548860(delta)
 	if runtime.QueueDoor != nil {
 		runtime.QueueDoor(update)
 	}

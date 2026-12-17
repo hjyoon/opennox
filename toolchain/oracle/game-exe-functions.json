@@ -31899,6 +31899,27 @@
       "purpose": "dispatch collision hits and treat second value 6 as lava by calling the first object's damage callback with null source, null weapon, damage 2, type 12 before requeueing that object, through the next function boundary"
     },
     {
+      "name": "queueDoorUpdate_548830",
+      "address": "0x00548830",
+      "size": 33,
+      "sha256": "7d61dbdca2640ef5463d2e6abd315e06a3574f1206726b26edb573deb8b8dad9",
+      "purpose": "Skips a door with a nonzero queue marker and otherwise prepends it to the pending swing list. PE32 file offset 0x148830."
+    },
+    {
+      "name": "shiftDoorFractionalDirection_548860",
+      "address": "0x00548860",
+      "size": 73,
+      "sha256": "08729f5721f65a1764047e3c7ddfdae47a8c361332702695df189cfff167c248",
+      "purpose": "Adds a signed WORD to the fractional direction, wraps to a turn, then queues the door. PE32 file offset 0x148860."
+    },
+    {
+      "name": "applyQueuedDoorSwings_548B60",
+      "address": "0x00548B60",
+      "size": 276,
+      "sha256": "fca30aa44dbb960c00cc13086e3ec761871dd31eb6de68589096d91e1bfe1d33",
+      "purpose": "Drains the door list in head order, using x87 angular steps, signed WORD wrap, direction stops and per-door queue reset. PE32 file offset 0x148B60."
+    },
+    {
       "name": "setMonsterScriptDialog_548C80",
       "address": "0x00548C80",
       "size": 74,

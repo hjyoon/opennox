@@ -51,15 +51,14 @@ func sub_548360(firstRaw, secondRaw *nox_object_t) C.int {
 
 //export sub_548830
 func sub_548830(word C.uintptr_t) {
-	game5EnqueueDoor((*server.DoorUpdateData)(alloc.PointerFromNativeWord(uintptr(word))))
+	queueDoorUpdate_548830((*server.DoorUpdateData)(alloc.PointerFromNativeWord(uintptr(word))))
 }
 
 //export sub_548860
 func sub_548860(raw *nox_object_t, delta C.short) {
 	data := asObjectS(raw).UpdateDataDoor()
-	direction := int32(data.FractionalDir) + int32(delta)
-	data.FractionalDir = int16((direction%256 + 256) % 256)
-	game5EnqueueDoor(data)
+	data.ShiftFractionalDirection_548860(int16(delta))
+	queueDoorUpdate_548830(data)
 }
 
 //export sub_548B60

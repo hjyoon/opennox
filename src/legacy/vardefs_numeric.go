@@ -91,7 +91,7 @@ var legacyWords = struct {
 	scriptMergeFirstFunctionCount_8341E8 legacyUint32 // GAME.EXE 0x541AF3 stores the first script's function count.
 	collisionTriggerType_834620          legacyUint32 // GAME.EXE 0054837B caches the Trigger type for object collisions.
 	collisionRecordHeadPE32_834A2C       legacyUint32 // GAME.EXE 005486BF stores the PE32 collision record list head.
-	doorUpdatePending_834A34             legacyUint32 // Native queue marker for the PE32 door update list headed at 00548844.
+	doorUpdatePending_834A34             legacyUint32 // Queue presence for the original list head written at 00548844.
 	mapRuleSectionMode_83C808            legacyUint32 // GAME.EXE 0057A7A6 stores the mode for the current map rule section.
 
 	lightGridOriginX_85B7C8             legacyUint32

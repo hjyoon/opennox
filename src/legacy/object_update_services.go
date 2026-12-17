@@ -142,7 +142,7 @@ func doorUpdateResult53AC50(door *server.Object) byte {
 		AudioEvent: func(id uint32, obj *server.Object) {
 			world.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
-		QueueDoor: game5EnqueueDoor,
+		QueueDoor: queueDoorUpdate_548830,
 		WakeDoor: func(obj *server.Object) byte {
 			return byte(pendingCollisionEnqueue537610(obj))
 		},

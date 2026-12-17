@@ -2,55 +2,24 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-type game5DoorQueueNode struct {
-	data *server.DoorUpdateData
-	next *game5DoorQueueNode
-}
+// GAME.EXE 00548844 puts each new door at the head of the queue.
+// Appending pointers and draining in reverse preserves that order.
+var queuedDoorUpdates_834A34 []*server.DoorUpdateData
 
-var game5DoorQueueHead *game5DoorQueueNode
-
-func game5EnqueueDoor(data *server.DoorUpdateData) {
+func queueDoorUpdate_548830(data *server.DoorUpdateData) {
 	if data == nil || data.Queued != 0 {
 		return
 	}
-	game5DoorQueueHead = &game5DoorQueueNode{data: data, next: game5DoorQueueHead}
+	queuedDoorUpdates_834A34 = append(queuedDoorUpdates_834A34, data)
 	data.Queued = 1
 	legacyWords.doorUpdatePending_834A34 = 1
 }
 
 func UpdateQueuedDoors_548B60() {
-	node := game5DoorQueueHead
-	game5DoorQueueHead = nil
-	for ; node != nil; node = node.next {
-		data := node.data
-		speed := float32(float32(data.AngularVelocity+data.AngularVelocity) + 0.5)
-		step := server.X87TruncateSignedDWORD419A70(speed)
-		if step < 0 {
-			step = -step
-		}
-		if step > 4 {
-			step = 4
-		}
-		negativeLimit := data.TargetDirection - 12
-		if negativeLimit < 0 {
-			negativeLimit += 32
-		}
-		if data.AngularVelocity > float32(0.0099999998) && data.CurrentDirection != (data.TargetDirection+12)%32 {
-			direction := int32(data.FractionalDir) + step
-			if direction >= 256 {
-				direction -= 256
-			}
-			data.FractionalDir = int16(direction)
-		} else if data.AngularVelocity < -float32(0.0099999998) && data.CurrentDirection != negativeLimit {
-			direction := int32(data.FractionalDir) - step
-			if direction < 0 {
-				direction += 256
-			}
-			data.FractionalDir = int16(direction)
-		}
-		direction := 32 * int32(data.FractionalDir) / 256
-		data.CurrentDirection = (direction%32 + 32) % 32
-		data.Queued, data.AngularVelocity = 0, 0
+	for i := len(queuedDoorUpdates_834A34) - 1; i >= 0; i-- {
+		queuedDoorUpdates_834A34[i].ApplyQueuedSwing_548B60()
 	}
+	clear(queuedDoorUpdates_834A34)
+	queuedDoorUpdates_834A34 = queuedDoorUpdates_834A34[:0]
 	legacyWords.doorUpdatePending_834A34 = 0
 }

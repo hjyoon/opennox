@@ -25,12 +25,12 @@ func collideBoxWithWall(obj *server.Object) {
 
 func collideDoorWithBox(door, box *server.Object, moveBox int32) {
 	GetServer().S().DoorBoxCollision551250(door, box, moveBox, collisionSpringNative5488B0,
-		addPairCollision, QueueObjectCollision_537610, game5EnqueueDoor)
+		addPairCollision, QueueObjectCollision_537610, queueDoorUpdate_548830)
 }
 
 func collideDoorWithCircle(door, circle *server.Object, moveCircle int32) {
 	GetServer().S().DoorCircleCollision5488B0(door, circle, moveCircle, collisionSpringNative5488B0,
-		addPairCollision, QueueObjectCollision_537610, game5EnqueueDoor)
+		addPairCollision, QueueObjectCollision_537610, queueDoorUpdate_548830)
 }
 
 func collideBoxes(first, second *server.Object) {

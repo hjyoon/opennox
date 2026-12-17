@@ -17,7 +17,7 @@ type DoorUpdateData struct {
 	_                [4]byte // 6, 24
 	Queued           uint32  // 7, 28
 	AngularVelocity  float32 // 8, 32
-	_                [4]byte // 9, 36
+	_                [4]byte // PE32 +0x24. Original next-door link read at 00548C55.
 	FractionalDir    int16   // 10, 40
 	_                [2]byte // 10, 42
 	LastMoveFrame    uint32  // 11, 44

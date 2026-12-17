@@ -659,3 +659,10 @@
 
 - 기능 리비전 `50769bcce`에서 Go 1.27.5 `CGO_ENABLED=0` 단축 테스트 44개 패키지와 macOS·Linux·Windows의 7개 클라이언트 빌드를 검증했다. 원본의 코드 5,269개 범위와 데이터 1,232개 범위가 매니페스트와 일치했다. C ABI와 Go의 패킷 처리, 소리 재생과 항목 출력 중 창이 교체되는 조건, 최대 DWORD 프레임의 저장값과 반환값을 확인했다. [결과 창 회귀](../src/legacy/quest_game_over_packet_test.go)
 - macOS arm64의 로컬 호스트에서 세 차례 사망과 부활을 실행했다. 호스트 결과 창의 타이머와 Continue 입력을 확인했고, `c95a8dc5d`와 각 프레임 및 화면 9개의 픽셀 해시가 일치했다. 별도로 Quest 6단계에서 맵 선택 6건과 출구 전환 5건을 거쳤고, 화면 3개의 픽셀 해시가 `c12d21934`와 일치했다. [사망과 부활](../scripts/e2e/host-quest-player-death.yaml) · [Quest 6단계](../scripts/e2e/host-quest-six-stages.yaml)
+
+### 2026-12-17 Quest 결과 창과 애니메이션 타이밍 검증
+
+- 원본 `GAME.EXE`에서 결과 창의 Exit·Continue·기타 이벤트와 창 숨김 조건 10건을 실행했다. Continue는 호스트 슬롯 31에 `F0 03`을 보낸 뒤 창을 숨겼다. 여백 상태가 5이면 창을 처음 숨길 때 상태를 5로 유지하며 다시 그리기 플래그를 1로 설정했다. [결과 창](../src/legacy/quest_game_over_window.go) · [여백 회귀](../src/client/gui/window_hide_margins_46ac00_test.go)
+- 로컬 원본 `thing.bin`의 MonsterDraw 78건에서 애니메이션 414개와 PlayerDraw 1건에서 타이밍 41개를 추출해 원본의 DRAW 함수와 비교했다. 원본 이름 테이블 55개의 순서를 확인했고, 변경 후 79개 DRAW 레코드의 JSON은 변경 전과 바이트 단위로 일치했다. 별도 입력에서 널 종료 토큰, 등록되지 않은 이름, 기존 Go의 실패 처리를 C58·C59·G185에 기록했다. [아카이브 리더](../src/third_party/opennox-libs/things/thing_draw.go) · [서버 토큰 회귀](../src/third_party/opennox-libs/things/thing_draw_c_strings_test.go)
+- 기능 리비전 `609418f48`의 macOS·Linux·Windows 클라이언트 7개는 Go 1.27.5와 `CGO_ENABLED=0`으로 빌드했다. 단축 테스트 44개 패키지, 라이브러리 DRAW 테스트, 별도의 C ABI 검증을 통과했다. 전체 테스트에서 발견한 루트 테스트의 옛 필드명 참조를 고친 뒤 전체를 다시 실행했다. `GAME.EXE`의 코드 5,276개 범위와 데이터 1,232개 범위가 매니페스트에 일치했다. [원본 투영 테스트](../src/complex_object_send_original_projection_518960_test.go)
+- macOS arm64 로컬 호스트에서 인게임 옵션 309건을 확인했다. Quest 사망과 부활 3회, 결과 창의 타이머와 Continue를 실제 입력으로 재현했고, 기능 리비전 `50769bcce`와 화면 9개의 프레임 및 픽셀 해시가 일치했다. [인게임 옵션](../scripts/e2e/host-game-client-options-audit.yaml) · [Quest 사망과 부활](../scripts/e2e/host-quest-player-death.yaml)

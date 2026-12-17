@@ -208,7 +208,7 @@ func TestComplexObjectPacketExistingGoProjection518960(t *testing.T) {
 			if err := json.Unmarshal(mode.Row.Input, &c); err != nil {
 				t.Fatal(err)
 			}
-			draw := things.PlayerDraw{Anims: map[player.AnimType]*things.PlayerAnim{player.AnimElectricZap: {FramesPerDir: byte(n.Frames), Field8: byte(n.Duration)}}}
+			draw := things.PlayerDraw{Anims: map[player.AnimType]*things.PlayerAnim{player.AnimElectricZap: {FramesPerDir: byte(n.Frames), FrameDelay: byte(n.Duration)}}}
 			if err := srv.Types.ReadObjectType(&things.Thing{Name: fmt.Sprintf("ComplexProjectionFrames%d", index), Draw: draw}); err != nil {
 				t.Fatal(err)
 			}

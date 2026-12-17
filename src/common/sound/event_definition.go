@@ -9,6 +9,10 @@ const (
 	EventPreferNewAtSimilarVolume = 0x10 // GAME.EXE 00451C2A chooses the ordering for similar volumes.
 )
 
+// EventBufferDelayBoundaryMillis is the delay compared at GAME.EXE 00452671
+// when starting an event and at 0045278B and 004527DD when refilling a voice.
+const EventBufferDelayBoundaryMillis = 33
+
 // Hearing flags occupy PE32 server descriptor offset +0x04.
 const (
 	HearingFromFriendlySources   = 0x10 // GAME.EXE 0050CF7D accepts a friendly source.

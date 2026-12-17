@@ -227,6 +227,43 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 			t.Fatal("a fresh background event could not start after the stop")
 		}
 	}
+	t.Run("33ms refill", func(t *testing.T) {
+		nativeAudioFX.stopPlayback()
+		platformTicks := timer.PlatformTicks
+		now := platformTicks()
+		timer.PlatformTicks = func() uint64 { return now }
+		t.Cleanup(func() {
+			nativeAudioFX.stopDrawableLoop(a)
+			timer.PlatformTicks = platformTicks
+		})
+
+		delay := def
+		delay.playbackFlags = sound.EventPlaySampleSequence
+		delay.delayMin, delay.delayMax = 33, 33
+		delay.sampleIDs = []string{"owned", "owned"}
+		nativeAudioFX.defs[a.AmbientLoopSoundID] = delay
+		update(a)
+		loop := nativeAudioFX.ambient[a]
+		if loop == nil || loop.event == nil || len(loop.remaining) != 1 {
+			t.Fatal("first sample must start with its successor still waiting")
+		}
+		loop.event.voices[0].Init()
+		update(a)
+		if loop.event != nil || loop.until != now+33 {
+			t.Fatalf("refill at %d, want %d with no active event", loop.until, now+33)
+		}
+		now += 32
+		update(a)
+		if loop.event != nil {
+			t.Fatal("second sample started before the refill deadline")
+		}
+		now++
+		update(a)
+		if loop.event == nil || len(loop.remaining) != 0 {
+			t.Fatal("second sample did not start on the refill deadline")
+		}
+	})
+	update(b)
 	legacy.DisableEffectsAudio_453050()
 	update(b)
 	if len(nativeAudioFX.ambient) != 0 {

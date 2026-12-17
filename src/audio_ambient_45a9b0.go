@@ -79,15 +79,23 @@ type nativeAmbientLoop struct {
 	format      *nativeAudioBankEntry
 }
 
-func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef) uint64 {
-	if def.playbackFlags&sound.EventUseSampleDelay == 0 {
-		return 0
+func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef, refilling bool) uint64 {
+	minimum := uint32(sound.EventBufferDelayBoundaryMillis)
+	if refilling {
+		if def.delayMax < minimum {
+			return 0
+		}
+	} else {
+		if def.playbackFlags&sound.EventUseSampleDelay == 0 {
+			return 0
+		}
+		minimum++
 	}
 	delay := def.delayMin
 	if def.delayMax > delay {
 		delay += uint32(s.randomAudioIndexLocked(int(uint64(def.delayMax) - uint64(delay) + 1)))
 	}
-	if delay <= 33 {
+	if delay < minimum {
 		return 0
 	}
 	return uint64(delay)
@@ -196,7 +204,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 		loop = nil
 	}
 	if loop == nil {
-		loop = &nativeAmbientLoop{id: id, bank: s.bank, until: timer.PlatformTicks() + s.ambientDelayLocked(def)}
+		loop = &nativeAmbientLoop{id: id, bank: s.bank, until: timer.PlatformTicks() + s.ambientDelayLocked(def, false)}
 		if s.ambient == nil {
 			s.ambient = make(map[*client.Drawable]*nativeAmbientLoop)
 		}
@@ -252,7 +260,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 				s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
 				// Continuous sequences feed the second AIL buffer ahead of completion;
 				// a moving emitter changes gain/pan without restarting either buffer.
-				if def.playbackFlags&sound.EventUseSampleDelay == 0 && !loop.exhausted {
+				if def.delayMax < sound.EventBufferDelayBoundaryMillis && !loop.exhausted {
 					if ready := voice.BufferReady(); ready >= 0 && ready < 2 {
 						entry := s.nextAmbientSampleLocked(loop, def)
 						if entry != nil {
@@ -269,7 +277,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		}
 		// A completed or stolen voice is no longer owned by this emitter.
 		loop.event = nil
-		loop.until = timer.PlatformTicks() + s.ambientDelayLocked(def)
+		loop.until = timer.PlatformTicks() + s.ambientDelayLocked(def, true)
 	}
 	if loop.exhausted || timer.PlatformTicks() < loop.until {
 		return

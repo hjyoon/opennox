@@ -3,12 +3,46 @@ package opennox
 import (
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"image"
 	"testing"
+
+	"github.com/opennox/opennox/v1/common/sound"
 )
 
 //go:embed server/testdata/ambient_position_original_45a9b0.json
 var originalAmbientPosition45A9B0 []byte
+
+func TestNativeAmbientRefillDelay_452770(t *testing.T) {
+	// Start applies the delay flag and a strict 33 ms boundary. Refill
+	// applies the inclusive boundary when another buffer is available.
+	for _, test := range []struct {
+		delay uint32
+		flags uint8
+		start uint64
+		next  uint64
+	}{
+		{32, 0, 0, 0},
+		{33, 0, 0, 33},
+		{34, 0, 0, 34},
+		{1000, 0, 0, 1000},
+		{32, sound.EventUseSampleDelay, 0, 0},
+		{33, sound.EventUseSampleDelay, 0, 33},
+		{34, sound.EventUseSampleDelay, 34, 34},
+		{1000, sound.EventUseSampleDelay, 1000, 1000},
+	} {
+		t.Run(fmt.Sprintf("%dms/flags=%#x", test.delay, test.flags), func(t *testing.T) {
+			var audio nativeAudioEffectsState
+			def := nativeSoundDef{playbackFlags: test.flags, delayMin: test.delay, delayMax: test.delay}
+			if got := audio.ambientDelayLocked(&def, false); got != test.start {
+				t.Errorf("start delay = %d ms, want %d", got, test.start)
+			}
+			if got := audio.ambientDelayLocked(&def, true); got != test.next {
+				t.Errorf("refill delay = %d ms, want %d", got, test.next)
+			}
+		})
+	}
+}
 
 func TestNativeAmbientOriginalPosition45A9B0(t *testing.T) {
 	var fixture struct {

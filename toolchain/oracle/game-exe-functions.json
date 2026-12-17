@@ -35700,6 +35700,20 @@
       "purpose": "Executed original positional ambient root or handle helper under declared definition/viewport/channel services. 169 startup-PC53 contexts; position covers378/387bytes (nine defensive volume-clamp bytes unobserved), handle/store/conversion complete. No full Miles scheduler or transitive audio equivalence claim."
     },
     {
+      "name": "prepareAudioEventVoice_452580",
+      "address": "0x00452580",
+      "size": 268,
+      "sha256": "fd3bd49293b649d5216c1ec8ec441047558e279666ae32497c55cc58d321b4fb",
+      "purpose": "Assigns one voice and its refill callback and applies an initial delay above 33 ms when enabled. PE32 file offset 0x052580."
+    },
+    {
+      "name": "refillAudioEventVoice_452770",
+      "address": "0x00452770",
+      "size": 148,
+      "sha256": "e1fe98c734db0023e49cf4a736dbe6add15ad487fc7ed7496b9bc91eaf8a9dc3",
+      "purpose": "Selects the next buffer and records a pending refill at a delay of 33 ms or more. PE32 file offset 0x052770."
+    },
+    {
       "name": "readClientAVNTEventName_452890",
       "address": "0x00452890",
       "size": 58,

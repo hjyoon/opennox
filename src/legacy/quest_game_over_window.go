@@ -57,7 +57,7 @@ func LoadQuestGameOverWindow_49B3E0() int {
 		root.SetMessageProcC(questGameOverEventProcC_49B420)
 	}
 	root.Hide()
-	root.SetEnabled(false)
+	questGameOverWindow_712930.SetEnabled(false)
 	return 1
 }
 
@@ -93,9 +93,8 @@ func destroyQuestGameOverWindow_49B490() int32 {
 }
 
 func hideQuestGameOverWindow_49B6B0() {
-	win := questGameOverWindow_712930
-	win.Hide()
-	win.SetEnabled(false)
+	questGameOverWindow_712930.Hide()
+	questGameOverWindow_712930.SetEnabled(false)
 	GetClient().Cli().GUI.Focus(nil)
 }
 

@@ -1911,6 +1911,13 @@
       "purpose": "Uses the 12-byte indexed image records rooted at 00694864, or delegates a signed index of minus one to named-image lookup at 0047A8C0. PE32 file offset 0x02FAA0."
     },
     {
+      "name": "releaseHiddenWindowImageSegment_42FAE0",
+      "address": "0x0042FAE0",
+      "size": 67,
+      "sha256": "b0cc52eb8a0c50cd2ae90c64100c69e7d328645a92c57531c381ca105e6432ef",
+      "purpose": "Release the original transient image segment for a hidden window."
+    },
+    {
       "name": "checkImagePixelHandle_42FB44",
       "address": "0x0042FB44",
       "size": 14,
@@ -4310,6 +4317,20 @@
       "size": 65,
       "sha256": "f6fcad189424687bbe5273f9d4ab3eec5649b8dd5ef5b6088e06bf4c30eb993f",
       "purpose": "Stores the signed size and end coordinates before sending the new width and height as message 0x4004. Returns -2 for a missing window. PE32 file offset 0x06AB20."
+    },
+    {
+      "name": "setWindowHidden_46AC00",
+      "address": "0x0046AC00",
+      "size": 92,
+      "sha256": "1ed95fb8d29c1b0dd2125d40bcbd49a37ea259a147f767b6295879f4367effa9",
+      "purpose": "Set the hidden flag and mark inset viewport margins dirty when a visible window is hidden."
+    },
+    {
+      "name": "flushWindowImages_46AC60",
+      "address": "0x0046AC60",
+      "size": 93,
+      "sha256": "860da5debb1ffe0ee96141e7a9b004c02c74fcf70a9de0473910fc77702d9413",
+      "purpose": "Visit the five image slots of an image-backed window before hiding."
     },
     {
       "name": "storeWindowBackgroundColor_46AFE0",

@@ -322,10 +322,9 @@ func (win *Window) Hide() {
 		return
 	}
 	g := win.GUI()
-	if g.ViewportInset_973F40 != 0 {
-		if !win.Flags.IsHidden() {
-			g.ViewportInset_973F40 = 1
-		}
+	if g.ViewportInset_973F40 != 0 && !win.Flags.IsHidden() {
+		// GAME.EXE 0046AC3D requests a margin repaint before hiding the window.
+		g.ViewportMarginsDirty_973F78 = 1
 	}
 	win.Flags |= StatusHidden
 }

@@ -632,16 +632,16 @@ func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
 	return 0
 }
 
-type CheckPassFunc func(p *noxnet.MsgServerPass) netmsg.Message
+type CheckPassFunc func(password noxnet.LobbyPassword) netmsg.Message
 
 func (ns *Conn) processCheckPass(out []byte, packet []byte, sequence byte, from netip.AddrPort) int {
-	var p noxnet.MsgServerPass
-	if !decodeMessage(packet, &p) {
+	var password noxnet.LobbyPassword
+	if !decodeMessage(packet, &password) {
 		return 0 // TODO: send some error code
 	}
 	out[0] = 0
 	out[1] = sequence
-	if m := ns.checkPass(&p); m != nil {
+	if m := ns.checkPass(password); m != nil {
 		return encodeMessage(out, m)
 	}
 	return ns.g.startJoinPingProbe_553942(out, from)

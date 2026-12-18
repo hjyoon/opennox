@@ -46,10 +46,7 @@ func newNetworkPasswordFixtureR283(t *testing.T, password string, minimum, maxim
 	copy(settingsBytes[39:], []byte{'d', 0, 'e', 0, 'c', 0, 'o', 0, 'y', 0, 0, 0})
 	clear(sst.JoinPassword[:])
 	words := utf16.Encode([]rune(password))
-	if len(words) > 8 {
-		t.Fatal("fixture password exceeds the configured eight UTF-16-word limit")
-	}
-	copy(sst.JoinPassword[:], words)
+	copy(sst.JoinPassword[:len(sst.JoinPassword)-1], words)
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMin[:], uint16(minimum))
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMax[:], uint16(maximum))
 	return &networkPasswordFixtureR283{settings: sst, window: window, prepared: append([]byte(nil), window...), preparedSettings: *sst}
@@ -112,6 +109,7 @@ func TestNetworkPasswordCallbackR283(t *testing.T) {
 		{"maximum-eight-words", "Ab12Cd34", "Ab12Cd34", "join", -1, -1},
 		{"surrogate-pair", "Nox😀鍵", "Nox😀鍵", "join", -1, -1},
 		{"eight-words-with-pair", "Ab😀1234", "Ab😀1234", "join", -1, -1},
+		{"pair-crosses-eight-word-field", "abcdefg😀", "abcdefg😀", "join", -1, -1},
 		{"minimum-zero", "Secret", "Secret", "ping", 0, -1},
 		{"maximum-zero", "Secret", "Secret", "ping", -1, 0},
 		{"minimum-plus-one", "Secret", "Secret", "ping", 1, -1},
@@ -125,13 +123,9 @@ func TestNetworkPasswordCallbackR283(t *testing.T) {
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
 			f := newNetworkPasswordFixtureR283(t, test.configured, test.minimum, test.maximum)
-			packet := &noxnet.MsgServerPass{Reserved: 0x72, Pass: test.supplied}
-			before := *packet
-			got := noxnetCheckPassword(packet)
+			password := noxnet.NewLobbyPassword(utf16.Encode([]rune(test.supplied)))
+			got := noxnetCheckPassword(password)
 			checkNetworkPasswordResultR283(t, got, test.want)
-			if *packet != before {
-				t.Error("authentication mutated the decoded password message")
-			}
 			f.checkUnchanged(t)
 		})
 	}

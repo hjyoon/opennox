@@ -298,11 +298,10 @@ func nextBannedUser_416910(entry unsafe.Pointer) unsafe.Pointer {
 	return legacy.Nox_server_accessBannedNext_416910(entry)
 }
 
-func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
+func noxnetCheckPassword(password noxnet.LobbyPassword) netmsg.Message {
 	settings := getServerSettings()
-	expectedPassword := alloc.GoString16S(settings.JoinPassword[:])
 
-	if request.Pass != expectedPassword {
+	if !password.Matches(settings.JoinPassword) {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}
 	}
 	if !settings.HasPingLimits() {

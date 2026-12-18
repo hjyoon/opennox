@@ -41,8 +41,9 @@ func noxWorldPollJoin() bool {
 func noxWorldJoinDialogOK() {
 	switch legacy.ClientJoinState_43AF80() {
 	case legacy.LobbyJoinEnteringPassword:
-		text := alloc.GoString16((*uint16)(gui.EventRespPtr(modalDialogEntryTextResponse_449E60(4))))
-		packet, err := netmsg.Append([]byte{0, 0}, &noxnet.MsgServerPass{Pass: text})
+		text := (*uint16)(gui.EventRespPtr(modalDialogEntryTextResponse_449E60(4)))
+		password := noxnet.NewLobbyPassword(alloc.String16UnitsN(text, len(noxnet.LobbyPassword{})-1))
+		packet, err := netmsg.Append([]byte{0, 0}, &password)
 		if err == nil {
 			addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), selectedLobbyUDPPort())
 			_, _ = sendToServer(addr, packet)

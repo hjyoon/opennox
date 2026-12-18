@@ -6,6 +6,7 @@ import (
 	"net"
 	"testing"
 	"time"
+	"unicode/utf16"
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -30,6 +31,7 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 		{"empty", "", "", -1, -1, []byte{0, 0x36, 20}, nil},
 		{"non-ASCII", "비밀鍵", "비밀鍵", -1, -1, []byte{0, 0x36, 20}, nil},
 		{"eight-UTF16-words-with-pair", "Ab😀1234", "Ab😀1234", -1, -1, []byte{0, 0x36, 20}, nil},
+		{"pair-crosses-eight-word-field", "abcdefg😀", "abcdefg😀", -1, -1, []byte{0, 0x36, 20}, nil},
 		{"matching-minimum-ping", "Secret", "Secret", 1, -1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
 		{"matching-maximum-ping", "Secret", "Secret", -1, 1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 1}, {0, 0, 20}}},
 		{"unsigned-minimum-ping", "Secret", "Secret", -32768, -1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 0}, {0, 0, 20}}},
@@ -58,10 +60,10 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 			streams.Xor = false
 			now := 1234 * time.Millisecond
 			streams.Now = func() time.Duration { return now }
-			var decoded []noxnet.MsgServerPass
+			var decoded []noxnet.LobbyPassword
 			options := &netstr.Options{Port: port, Max: 4, BufferSize: 2048,
-				CheckPass: func(packet *noxnet.MsgServerPass) netmsg.Message {
-					decoded = append(decoded, *packet)
+				CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {
+					decoded = append(decoded, packet)
 					return noxnetCheckPassword(packet)
 				},
 			}
@@ -103,8 +105,9 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 					time.Sleep(time.Millisecond)
 				}
 			}
-			if len(decoded) != 1 || decoded[0] != *message {
-				t.Fatalf("real UDP password decoder/callback observations = %+v, want one %+v", decoded, *message)
+			wantPassword := noxnet.NewLobbyPassword(utf16.Encode([]rune(test.supplied)))
+			if len(decoded) != 1 || decoded[0] != wantPassword {
+				t.Fatal("password callback received different UTF-16 words")
 			}
 			if err := peer.SetReadDeadline(time.Now().Add(3 * time.Second)); err != nil {
 				t.Fatal(err)

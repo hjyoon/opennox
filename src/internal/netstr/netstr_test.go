@@ -44,7 +44,7 @@ func TestNetstr(t *testing.T) {
 				t.Logf("SRV: check14: %v, %v", packet, a4a)
 				return nil
 			},
-			CheckPass: func(packet *noxnet.MsgServerPass) netmsg.Message {
+			CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {
 				t.Logf("SRV: check17: %v", packet)
 				return nil
 			},
@@ -84,7 +84,7 @@ func TestNetstr(t *testing.T) {
 			t.Logf("CLI: check14: %v, %v", packet, a4a)
 			return nil
 		},
-		CheckPass: func(packet *noxnet.MsgServerPass) netmsg.Message {
+		CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {
 			t.Logf("CLI: check17: %v", packet)
 			return nil
 		},

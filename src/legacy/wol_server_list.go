@@ -135,9 +135,11 @@ func IsNewLobbyServerEndpoint_4A0410(address string, port int) bool {
 	if end := strings.IndexByte(address, 0); end >= 0 {
 		address = address[:end]
 	}
+	// GAME.EXE 004A0462 compares the complete port WORD without sign extension.
+	portWord := int(uint16(port))
 	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {
 		server := &(*wolServerListNode)(unsafe.Pointer(item)).record
-		if server.Addr() == address && server.Port() == int(int16(port)) {
+		if server.Addr() == address && server.Port() == portWord {
 			return false
 		}
 	}

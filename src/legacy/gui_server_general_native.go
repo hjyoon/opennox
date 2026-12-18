@@ -7,13 +7,7 @@ package legacy
 */
 import "C"
 
-import "unsafe"
-
 func serverGeneralWindowC() *nox_window { return (*nox_window)(serverGeneralWindow.C()) }
-
-func serverConnectionLabel(offset uintptr, _ int32) *wchar2_t {
-	return (*wchar2_t)(unsafe.Pointer(serverConnectionLabelWide(offset)))
-}
 
 //export nox_xxx_gui_4AD320
 func nox_xxx_gui_4AD320(parent *C.nox_window) *C.nox_window {

@@ -6,21 +6,21 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	performanceWindowResourceBase             = 0x587000
-	networkPerformanceResourcesOffset_5B2F50  = 0x5B2F50 - performanceWindowResourceBase
-	internetPerformanceResourcesOffset_5B2F78 = 0x5B2F78 - performanceWindowResourceBase
-	performanceAudioThresholdSliderID         = 2119
-	performanceAudioThresholdDescriptionID    = 2120
-	serverPerformanceStrings                  = `C:\NoxPost\src\client\Gui\ServOpts\advserv.c`
+	performanceAudioThresholdSliderID      = 2119
+	performanceAudioThresholdDescriptionID = 2120
+	serverPerformanceStrings               = `C:\NoxPost\src\client\Gui\ServOpts\advserv.c`
 )
 
-var serverPerformanceProcC, serverPerformanceClickC unsafe.Pointer
+var (
+	serverPerformanceProcC, serverPerformanceClickC unsafe.Pointer
+	networkServerPerformanceFiles_5B2F50            = serverOptionWindowFiles{regular: "advserv.wnd", tall: "ladvserv.wnd"}
+	internetServerPerformanceFiles_5B2F78           = serverOptionWindowFiles{regular: "wadvserv.wnd", tall: "lwadvsrv.wnd"}
+)
 
 func OpenServerPerformanceOptions_4BDFD0() { openServerPerformanceOptions_4BDFD0() }
 
@@ -28,18 +28,17 @@ func OpenServerPerformanceOptions_4BDFD0() { openServerPerformanceOptions_4BDFD0
 // 004BDFD0 (PE32 offset 0xBDFD0).
 func openServerPerformanceOptions_4BDFD0() int32 {
 	settings := PublishedServerSettings_416640()
-	language := int(GetServer().S().Strings().Lang())
-	render := GetClient().R2()
-	if render.FontHeight(render.GetFonts().AsFont(nil)) > 10 {
-		language = 2
-	}
-	resourceTable := networkPerformanceResourcesOffset_5B2F50
+	language := serverOptionWindowLanguage()
+	files := networkServerPerformanceFiles_5B2F50
 	position := image.Pt(15, 80)
 	if usesInternetServerControls() {
-		resourceTable = internetPerformanceResourcesOffset_5B2F78
+		files = internetServerPerformanceFiles_5B2F78
 		position.Y = 55
 	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(performanceWindowResourceBase, uintptr(resourceTable+4*language))))
+	resource := files.forLanguage(language)
+	if resource == "" {
+		return 0
+	}
 	root := Nox_new_window_from_file(resource, serverPerformanceEvent)
 	if root == nil {
 		return 0

@@ -5,27 +5,23 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const (
-	serverAccessResourceNamesOffset_5A6350 = 127824 // GAME.EXE 0x4541FC looks up the access window file by language.
+var (
+	serverAccessProcC, serverAccessDrawC unsafe.Pointer
+	serverAccessWindowFiles_5A6350       = serverOptionWindowFiles{regular: "access.wnd", tall: "laccess.wnd"}
 )
-
-var serverAccessProcC, serverAccessDrawC unsafe.Pointer
 
 func openServerAccess_4541D0(parent *gui.Window) *gui.Window {
 	s := serverAccessWindows
 	if s.root != nil {
 		return nil
 	}
-	language := int(GetServer().S().Strings().Lang())
-	render := GetClient().R2()
-	if int32(render.FontHeight(render.GetFonts().AsFont(nil))) > 10 {
-		language = 2
+	resource := serverAccessWindowFiles_5A6350.forLanguage(serverOptionWindowLanguage())
+	if resource == "" {
+		return nil
 	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, uintptr(serverAccessResourceNamesOffset_5A6350+4*language))))
+	render := GetClient().R2()
 	initializer := serverAccessEvent
 	if serverAccessProcC != nil {
 		initializer = gui.WrapFuncC(serverAccessProcC)

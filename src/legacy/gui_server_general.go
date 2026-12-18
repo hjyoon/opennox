@@ -7,21 +7,18 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const serverGeneralStrings = `C:\NoxPost\src\client\Gui\ServOpts\general.c`
 
-var serverGeneralWindow *gui.Window // PE32 00714208. Read by 004AD840.
+var (
+	serverGeneralWindow *gui.Window // PE32 00714208. Read by 004AD840.
 
-func serverConnectionLabelWide(offset uintptr) *uint16 {
-	key := (*byte)(*memmap.PtrPtr(0x587000, offset))
-	if key == nil {
-		return nil
-	}
-	return loadLocalizedString(alloc.GoString(key), serverGeneralStrings)
-}
+	networkServerGeneralFiles_5B15F4  = serverOptionWindowFiles{regular: "general.wnd", tall: "lgeneral.wnd"}
+	internetServerGeneralFiles_5B161C = serverOptionWindowFiles{regular: "wgeneral.wnd", tall: "lwgenerl.wnd"}
+	serverConnectionLabelKeys_5B15E4  = [...]string{"T1", "Cable", "ISDN", "Modem"}
+)
 
 func markServerGeneralChoice(root *gui.Window, id uint) {
 	if control := root.ChildByID(id); control != nil {
@@ -58,14 +55,14 @@ func refreshServerGeneral4AD840() int32 {
 		return 0
 	}
 	conn := ServerConnectionType_5D53A0()
-	if conn < 1 || conn > 4 {
+	if conn < 1 || conn > len(serverConnectionLabelKeys_5B15E4) {
 		return 0
 	}
 	kind, rate := root.ChildByID(10316), root.ChildByID(10312)
 	if kind == nil || rate == nil {
 		return 0
 	}
-	label := serverConnectionLabelWide(uintptr(173536 + 4*conn))
+	label := loadLocalizedString(serverConnectionLabelKeys_5B15E4[conn-1], serverGeneralStrings)
 	if label == nil {
 		return 0
 	}
@@ -84,27 +81,20 @@ func refreshServerGeneral4AD840() int32 {
 func RefreshServerGeneralOptions_4AD840() { refreshServerGeneral4AD840() }
 
 func openServerGeneral(parent *gui.Window) *gui.Window {
-	language := int32(GetServer().S().Strings().Lang())
-	render := GetClient().R2()
-	if render.FontHeight(render.GetFonts().AsFont(nil)) > 10 {
-		language = 2
-	}
+	language := serverOptionWindowLanguage()
 	if serverGeneralWindow != nil {
 		return nil
 	}
-	if language < 0 || language >= 9 {
-		language = 0
-	}
-	table := int32(173556)
 	internet := usesInternetServerControls()
+	files := networkServerGeneralFiles_5B15F4
 	if internet {
-		table = 173596
+		files = internetServerGeneralFiles_5B161C
 	}
-	resource := (*byte)(*memmap.PtrPtr(0x587000, uintptr(table+4*language)))
-	if resource == nil {
-		return nil
+	resource := files.forLanguage(language)
+	if resource == "" {
+		resource = files.regular
 	}
-	root := Nox_new_window_from_file(alloc.GoString(resource), serverGeneralEvent)
+	root := Nox_new_window_from_file(resource, serverGeneralEvent)
 	serverGeneralWindow = root
 	if root == nil {
 		return nil
@@ -128,8 +118,8 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 		}
 		if list := root.ChildByID(10317); list != nil {
 			list.DrawData().Window = root
-			for offset := uintptr(173540); offset < 173556; offset += 4 {
-				if text := serverConnectionLabelWide(offset); text != nil {
+			for _, key := range serverConnectionLabelKeys_5B15E4 {
+				if text := loadLocalizedString(key, serverGeneralStrings); text != nil {
 					serverOptionText(list, 16397, unsafe.Pointer(text), ^uintptr(0))
 				}
 			}
@@ -156,10 +146,10 @@ func sizeServerGeneralConnectionList_4AD4B0() int32 {
 	}
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(list.DrawData().FontC())
-	height := 4*(int(render.FontHeight(font))+1) + 2
+	height := len(serverConnectionLabelKeys_5B15E4)*(render.FontHeight(font)+1) + 2
 	var widest int32
-	for offset := uintptr(173540); offset < 173556; offset += 4 {
-		if text := serverConnectionLabelWide(offset); text != nil {
+	for _, key := range serverConnectionLabelKeys_5B15E4 {
+		if text := loadLocalizedString(key, serverGeneralStrings); text != nil {
 			size := measureWrappedUTF16_43F840(render, font, alloc.String16Units(text), 0, noxrender.TextPlain)
 			widest = max(widest, int32(size.X))
 		}

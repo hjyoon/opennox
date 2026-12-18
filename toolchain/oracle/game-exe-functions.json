@@ -9982,6 +9982,13 @@
       "purpose": "the contiguous PE32 advanced server-options host covering window construction, page selection, child-panel switching, event dispatch, teardown, and refresh through 004BDFCF"
     },
     {
+      "name": "selectServerPerformanceWindowFile_4BDFD0",
+      "address": "0x004BDFD0",
+      "size": 76,
+      "sha256": "d3a40934559d3748f7306bab9b50594ee3b1f05431db8e9b40c9cc732a1776d1",
+      "purpose": "Selects the LAN or Internet performance window table and passes its language slot to the window loader."
+    },
+    {
       "name": "consumeServerPerformanceInput_4BE320",
       "address": "0x004BE320",
       "size": 6,
@@ -34678,6 +34685,13 @@
       "purpose": "Applies the allowance mask to spell IDs 1 through 136 in order, with the last enable or disable setter's table offset in EAX. PE32 file offset 0x0540E0."
     },
     {
+      "name": "selectServerAccessWindowFile_4541D0",
+      "address": "0x004541D0",
+      "size": 62,
+      "sha256": "ccebd015cf7f51f954a21a196f11cc97de9d87ec2fd4cbf092e54ea4484e6fb8",
+      "purpose": "Selects the access window file using the language and the ten-pixel threshold for the default font."
+    },
+    {
       "name": "enableSpellRecord_424B90",
       "address": "0x00424B90",
       "size": 21,
@@ -39062,6 +39076,13 @@
       "purpose": "the exact NUL-terminated GUIBrief.c source-file C string passed with line 1756 to the Quest start briefing text lookup at 00450A80"
     },
     {
+      "name": "serverAccessWindowResources_5A6350",
+      "address": "0x005A6350",
+      "size": 148,
+      "sha256": "ef732d54296e3d13794479627ce69ed8d96fc6ec9a585c6782e1db4597ec9768",
+      "purpose": "The Access window's nine language pointers, null terminator and original window resource names."
+    },
+    {
       "name": "serverRosterTeamColorTable_5A67C8",
       "address": "0x005A67C8",
       "size": 80,
@@ -40014,6 +40035,13 @@
       "purpose": "NUL-terminated ObjectData name used for the client-specific section transfer. PE32 file offset 0x1B1598."
     },
     {
+      "name": "serverGeneralConnectionLabelsAndWindowFiles_5B15E4",
+      "address": "0x005B15E4",
+      "size": 385,
+      "sha256": "35f727618f446a5b74cf26c6c15d6d28e6e2db79002e4d02f14b2b5b25b392ac",
+      "purpose": "Four connection label keys followed by the LAN and Internet General window tables and their original names."
+    },
+    {
       "name": "clientThingUpdateRegistrations_5B1BE0",
       "address": "0x005B1BE0",
       "size": 208,
@@ -40033,6 +40061,13 @@
       "size": 72,
       "sha256": "56cfe0a98807b612afa6a2fa6ebd7bc49d4446e90d37fcca5c5b63d97585566b",
       "purpose": "NUL-terminated Silver SW, Silver SE, Gold SW and Gold SE image names and their alignment padding used by 004BCA3A through 004BCA6F. PE32 file offset 0x1B29C0."
+    },
+    {
+      "name": "serverPerformanceWindowResources_5B2F50",
+      "address": "0x005B2F50",
+      "size": 341,
+      "sha256": "8144e58bb0958102ba6564ab5d13cb1c424939610b915ef5d8fc1849e9ad0d0a",
+      "purpose": "The performance window's LAN and Internet pointers, table terminators, and original resource names."
     },
     {
       "name": "item_tooltip_keys_paths_spaces_and_formats_4BF050",

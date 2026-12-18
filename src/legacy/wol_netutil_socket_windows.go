@@ -1,14 +1,15 @@
 package legacy
 
 import (
+	"io"
 	"net/netip"
 
 	"golang.org/x/sys/windows"
 )
 
-type systemGameresSocket windows.Handle
+type systemWOLNetUtilSocket windows.Handle
 
-func openWOLGameresSocket() (wolGameresSocket, error) {
+func openWOLNetUtilSocket() (wolNetUtilSocket, error) {
 	// WOLAPI creates the socket with Winsock socket(), which enables the
 	// overlapped attribute even for calls that use a nil OVERLAPPED.
 	const flags = windows.WSA_FLAG_OVERLAPPED | windows.WSA_FLAG_NO_HANDLE_INHERIT
@@ -23,10 +24,10 @@ func openWOLGameresSocket() (wolGameresSocket, error) {
 		_ = windows.Closesocket(fd)
 		return nil, err
 	}
-	return systemGameresSocket(fd), nil
+	return systemWOLNetUtilSocket(fd), nil
 }
 
-func (s systemGameresSocket) connect(address netip.AddrPort) (bool, error) {
+func (s systemWOLNetUtilSocket) connect(address netip.AddrPort) (bool, error) {
 	err := windows.Connect(windows.Handle(s), &windows.SockaddrInet4{Port: int(address.Port()), Addr: address.Addr().As4()})
 	switch err {
 	case nil, windows.WSAEISCONN:
@@ -38,12 +39,12 @@ func (s systemGameresSocket) connect(address netip.AddrPort) (bool, error) {
 	}
 }
 
-func (s systemGameresSocket) ready() bool {
+func (s systemWOLNetUtilSocket) ready() bool {
 	_, err := windows.Getpeername(windows.Handle(s))
 	return err == nil
 }
 
-func (s systemGameresSocket) write(packet []byte) (int, error) {
+func (s systemWOLNetUtilSocket) write(packet []byte) (int, error) {
 	// Winsock providers can queue the remainder of a short send. Send
 	// bounded chunks so backpressure remains visible to the NetUtil pump.
 	const maxChunk = 4 * 1024
@@ -57,6 +58,19 @@ func (s systemGameresSocket) write(packet []byte) (int, error) {
 	return int(sent), err
 }
 
-func (s systemGameresSocket) close() {
+func (s systemWOLNetUtilSocket) read(buffer []byte) (int, error) {
+	buf := windows.WSABuf{Len: uint32(len(buffer)), Buf: &buffer[0]}
+	var received, flags uint32
+	err := windows.WSARecv(windows.Handle(s), &buf, 1, &received, &flags, nil, nil)
+	if err == windows.WSAEWOULDBLOCK {
+		return 0, nil
+	}
+	if received == 0 && err == nil {
+		return 0, io.EOF
+	}
+	return int(received), err
+}
+
+func (s systemWOLNetUtilSocket) close() {
 	_ = windows.Closesocket(windows.Handle(s))
 }

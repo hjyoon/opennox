@@ -1,12 +1,9 @@
 package legacy
 
 import (
-	"bufio"
-	"context"
-	"errors"
+	"bytes"
 	"fmt"
 	"io"
-	"net"
 	"strings"
 	"time"
 
@@ -20,73 +17,148 @@ type wolLadderRank struct {
 	rank  uint32
 }
 
-// queryWOLLadder sends the LISTSEARCH request from WOLAPI.dll 2100DED6 and
-// reads the line records that 2100DFCC turns into an OnLadderList callback.
-func queryWOLLadder(ctx context.Context, address string, sku uint32, keys string) ([]wolLadderRank, error) {
-	if strings.ContainsAny(keys, "\r\n") {
-		return nil, errors.New("Westwood ladder login contains a line separator")
-	}
-	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp4", address)
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-	if deadline, ok := ctx.Deadline(); ok {
-		if err := conn.SetDeadline(deadline); err != nil {
-			return nil, err
-		}
-	}
-	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
-	defer stop()
-
-	if _, err := fmt.Fprintf(conn, "LISTSEARCH %d -1 0 0 0 :%s:\n\n", int32(sku), legacycrt.ASCIINameKey_407B00(keys)); err != nil {
-		return nil, err
-	}
-	return readWOLLadderRanks(conn)
+type wolLadderRequest struct {
+	wolNetUtilConnection
+	deadline time.Time
+	outgoing []byte
+	reply    wolLadderReply
+	ranks    []wolLadderRank
+	buffer   [4096]byte
 }
 
-func readWOLLadderRanks(input io.Reader) ([]wolLadderRank, error) {
-	// WOLAPI.dll 2100E308 accepts at most 254 bytes before the newline.
-	const maxLine = 255
-	lines := bufio.NewReaderSize(input, maxLine)
-	// GAME.EXE uses the records and ignores the timestamp and total.
-	for range 2 {
-		if _, err := lines.ReadSlice('\n'); err != nil {
-			return nil, err
+func newWOLLadderRequest(now time.Time, destination wolLadderDestination, keys string) *wolLadderRequest {
+	if strings.ContainsAny(keys, "\r\n") {
+		return nil
+	}
+	req := &wolLadderRequest{deadline: now.Add(wolLadderTimeout)}
+	if !req.start(destination.address, req.deadline) {
+		return nil
+	}
+	req.outgoing = fmt.Appendf(nil, "LISTSEARCH %d -1 0 0 0 :%s:\n\n", int32(destination.sku), legacycrt.ASCIINameKey_407B00(keys))
+	return req
+}
+
+// advance follows WOLAPI.dll 2100DFCC. A successful connection check can
+// send the query in the same update.
+func (req *wolLadderRequest) advance(now time.Time) bool {
+	if !now.Before(req.deadline) {
+		return true
+	}
+	if req.lookup != nil {
+		if !req.pollLookup() {
+			return false
+		}
+		if !req.address.Addr().Is4() {
+			return true
+		}
+		req.connect()
+	}
+	if !req.connected {
+		req.retry(now)
+		if !req.connected {
+			return false
 		}
 	}
-	var ranks []wolLadderRank
-	var listEnded, partialLine bool
-	for {
-		line, err := lines.ReadSlice('\n')
-		if err == io.EOF {
-			if len(line) != 0 || partialLine {
-				return nil, io.ErrUnexpectedEOF
-			}
-			return ranks, nil
+	if len(req.outgoing) != 0 {
+		n, err := req.socket.write(req.outgoing)
+		if err != nil {
+			return true
 		}
-		if err == bufio.ErrBufferFull {
-			// The DLL stops decoding the list at an oversized row, then
-			// still delivers the previous rows if the reply ends with a newline.
-			listEnded, partialLine = true, true
-			continue
+		req.outgoing = req.outgoing[n:]
+		if len(req.outgoing) != 0 {
+			return false
+		}
+	}
+
+	// Keep receive work bounded within a game tick even when the relay
+	// continues writing. The next NetUtil update can resume the reply.
+	const receiveBudget = 64 * 1024
+	for remaining := receiveBudget; remaining > 0; {
+		n, err := req.socket.read(req.buffer[:min(remaining, len(req.buffer))])
+		if n > 0 {
+			req.reply.add(req.buffer[:n])
+		}
+		if err == io.EOF {
+			req.ranks, _ = req.reply.finish()
+			return true
 		}
 		if err != nil {
-			return nil, err
+			return true
 		}
-		partialLine = false
-		if listEnded {
+		if n == 0 {
+			return false
+		}
+		remaining -= n
+	}
+	return false
+}
+
+type wolLadderReply struct {
+	line       [255]byte // WOLAPI.dll 2100E308 accepts 254 bytes before the newline.
+	lineLength int
+	headers    int
+	last       byte
+	ranks      []wolLadderRank
+	listEnded  bool
+	failed     bool
+}
+
+func (reply *wolLadderReply) add(data []byte) {
+	if len(data) == 0 {
+		return
+	}
+	reply.last = data[len(data)-1]
+	if reply.listEnded || reply.failed {
+		return
+	}
+	for len(data) != 0 {
+		end := bytes.IndexByte(data, '\n')
+		length := end
+		if length < 0 {
+			length = len(data)
+		}
+		if reply.lineLength+length >= len(reply.line) {
+			// An oversized header fails the lookup. An oversized rank
+			// row ends the list, preserving earlier rows if EOF is valid.
+			reply.failed = reply.headers < 2
+			reply.listEnded = true
+			return
+		}
+		reply.lineLength += copy(reply.line[reply.lineLength:], data[:length])
+		if end < 0 {
+			return
+		}
+
+		line := reply.line[:reply.lineLength]
+		reply.lineLength = 0
+		data = data[end+1:]
+		if reply.headers < 2 {
+			// GAME.EXE ignores the timestamp and total from the callback.
+			reply.headers++
 			continue
 		}
-		fields := strings.FieldsFunc(string(line), func(ch rune) bool {
+		if bytes.IndexByte(line, 0) >= 0 {
+			// The DLL appends bytes as one-character C strings.
+			line = bytes.ReplaceAll(line, []byte{0}, nil)
+		}
+		fields := bytes.FieldsFunc(line, func(ch rune) bool {
 			return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n'
 		})
-		if len(fields) == 0 || fields[0] == "NOTFOUND" {
+		if len(fields) == 0 || string(fields[0]) == "NOTFOUND" {
 			continue
 		}
 		if len(fields) < 7 {
-			return nil, errors.New("incomplete Westwood ladder record")
+			reply.failed = true
+			return
 		}
-		ranks = append(ranks, wolLadderRank{login: fields[1], rank: wolParseDecimal(fields[0])})
+		reply.ranks = append(reply.ranks, wolLadderRank{login: string(fields[1]), rank: wolParseDecimal(string(fields[0]))})
 	}
+}
+
+// finish runs only after EOF. Until then, even complete rows stay unpublished.
+func (reply *wolLadderReply) finish() ([]wolLadderRank, bool) {
+	if reply.headers != 2 || reply.failed || reply.last != '\n' {
+		return nil, false
+	}
+	return reply.ranks, true
 }

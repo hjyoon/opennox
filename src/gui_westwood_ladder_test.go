@@ -75,16 +75,15 @@ func TestWestwoodSelectedLadderUpdatesRosterOnMapChange(t *testing.T) {
 	}
 	noxServer.Announce = true
 	noxServer.updateWOLMapTransitionState_4D29CF()
-	legacy.PumpWOLLadder_40DF90()
-	if err := <-queried; err != nil {
-		t.Fatal(err)
-	}
 	for player.WOLLadderRankWord != 23 && ctx.Err() == nil {
 		legacy.PumpWOLLadder_40DF90()
 		time.Sleep(time.Millisecond)
 	}
 	if player.WOLLadderRankWord != 23 {
 		t.Fatal("the active Westwood roster did not receive the rank")
+	}
+	if err := <-queried; err != nil {
+		t.Fatal(err)
 	}
 	if err := login.client.Close(); err != nil {
 		t.Fatal(err)

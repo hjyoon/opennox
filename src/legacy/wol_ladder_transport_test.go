@@ -97,19 +97,19 @@ func TestWOLLadderListPublishesOriginalRanks(t *testing.T) {
 	slots[25].WOLLadderRankWord = 320
 
 	RequestWOLPlayerLadders_41D6C0()
-	if wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 2 {
+	if wolLadderRequests.active != nil || len(wolLadderRequests.pending) != 2 {
 		t.Fatal("the first ladder request started before NetUtil ran")
 	}
 	PumpWOLLadder_40DF90()
-	if wolLadderRequests.result == nil || len(wolLadderRequests.pending) != 1 {
+	if len(wolLadderRequests.pending) != 1 {
 		t.Fatal("NetUtil did not start the first queued ladder request")
 	}
 	deadline := time.Now().Add(5 * time.Second)
-	for len(wolLadderRequests.result) == 0 && time.Now().Before(deadline) {
+	for wolLadderRequests.active != nil && time.Now().Before(deadline) {
+		PumpWOLLadder_40DF90()
 		time.Sleep(time.Millisecond)
 	}
-	PumpWOLLadder_40DF90()
-	if wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 1 || slots[0].WOLLadderRankWord != 1 {
+	if wolLadderRequests.active != nil || len(wolLadderRequests.pending) != 1 || slots[0].WOLLadderRankWord != 1 {
 		t.Fatal("finishing the first ladder request did not leave the second for the next pump")
 	}
 	waitForWOLLadderTestRequests(t)
@@ -162,11 +162,93 @@ func exchangeTestWOLLadderQuery(conn net.Conn, reply string) (string, error) {
 func waitForWOLLadderTestRequests(t *testing.T) {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
-	for wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 0 {
+	for wolLadderRequests.active != nil || len(wolLadderRequests.pending) != 0 {
 		if time.Now().After(deadline) {
 			t.Fatal("ladder requests did not complete")
 		}
 		PumpWOLLadder_40DF90()
 		time.Sleep(time.Millisecond)
 	}
+}
+
+func TestWOLLadderPumpWaitsForEOFAndPreservesShortWrites(t *testing.T) {
+	now := time.Now()
+	const request = "LISTSEARCH 9472 -1 0 0 0 :alice:\n\n"
+	socket := &testLadderSocket{incoming: []byte("TIMESTAMP 12\nTOTAL 1\n7 Al")}
+	req := &wolLadderRequest{
+		wolNetUtilConnection: wolNetUtilConnection{socket: socket},
+		deadline:             now.Add(wolLadderTimeout),
+		outgoing:             []byte(request),
+	}
+	req.connect()
+	if req.advance(now) || socket.connects != 2 || len(socket.sent) != 0 {
+		t.Fatal("NetUtil did not wait for the socket to connect")
+	}
+	now = now.Add(wolNetUtilConnectInterval)
+	socket.connectsImmediately, socket.budget = true, 5
+	if req.advance(now) || string(socket.sent) != request[:5] {
+		t.Fatal("NetUtil did not send the accepted prefix in the connecting update")
+	}
+	if req.advance(now) || string(socket.sent) != request[:5] {
+		t.Fatal("NetUtil did not retain the request while writes were blocked")
+	}
+	if len(socket.incoming) == 0 {
+		t.Fatal("NetUtil began to read before sending the whole request")
+	}
+	socket.budget = len(request)
+	if req.advance(now) || string(socket.sent) != request || len(socket.incoming) != 0 || len(req.ranks) != 0 {
+		t.Fatal("NetUtil did not finish the request and read the available reply in the same update")
+	}
+	socket.incoming = []byte("ice 1 2 3 4 5\n")
+	if req.advance(now) || len(req.ranks) != 0 {
+		t.Fatal("NetUtil published ranks before EOF")
+	}
+	socket.ended = true
+	if !req.advance(now) || !slices.Equal(req.ranks, []wolLadderRank{{login: "Alice", rank: 7}}) {
+		t.Fatalf("NetUtil delivered %v after a complete reply", req.ranks)
+	}
+}
+
+func TestWOLLadderReplyLineBounds(t *testing.T) {
+	const headers = "TIMESTAMP 12\nTOTAL 1\n"
+	const record = "7 Al\x00ice 1 2 3 4 5\n"
+	wantAlice := []wolLadderRank{{login: "Alice", rank: 7}}
+	for _, tc := range []struct {
+		name    string
+		wire    string
+		ranks   []wolLadderRank
+		success bool
+	}{
+		{"254-byte header", strings.Repeat("h", 254) + "\nTOTAL 1\n" + record, wantAlice, true},
+		{"255-byte header", strings.Repeat("h", 255) + "\nTOTAL 1\n" + record, nil, false},
+		{"oversized record", headers + record + strings.Repeat("x", 255) + "\n8 Bob 1 2 3 4 5\n", wantAlice, true},
+		{"unterminated reply", headers + record + "\x00", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var reply wolLadderReply
+			// Exercise the line limit and NUL handling across reads.
+			for offset := 0; offset < len(tc.wire); offset += 7 {
+				reply.add([]byte(tc.wire[offset:min(offset+7, len(tc.wire))]))
+			}
+			ranks, success := reply.finish()
+			if success != tc.success || !slices.Equal(ranks, tc.ranks) {
+				t.Fatalf("ranks %v, success %t; want %v, %t", ranks, success, tc.ranks, tc.success)
+			}
+		})
+	}
+}
+
+type testLadderSocket struct {
+	testGameresSocket
+	incoming []byte
+	ended    bool
+}
+
+func (s *testLadderSocket) read(buffer []byte) (int, error) {
+	if len(s.incoming) == 0 && s.ended {
+		return 0, io.EOF
+	}
+	n := copy(buffer, s.incoming)
+	s.incoming = s.incoming[n:]
+	return n, nil
 }

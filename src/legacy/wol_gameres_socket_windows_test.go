@@ -23,7 +23,7 @@ func TestWOLStatsWindowsSendYieldsOnBackpressure(t *testing.T) {
 	if !startWOLGameresUpload_40DEA0(relay.Addr().String(), packet) {
 		t.Fatal("could not start the Gameres request")
 	}
-	socket, ok := wolGameresUpload.socket.(systemGameresSocket)
+	socket, ok := wolGameresUpload.socket.(systemWOLNetUtilSocket)
 	if !ok {
 		t.Fatal("Gameres did not open a Winsock socket")
 	}

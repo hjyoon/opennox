@@ -140,7 +140,10 @@ func TestWOLStatsPumpReleasesExpiredLookup(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	deadline := time.Now().Add(-time.Second)
-	req := &wolGameresRequest{deadline: deadline, cancelLookup: cancel, lookup: make(chan netip.Addr)}
+	req := &wolGameresRequest{
+		wolNetUtilConnection: wolNetUtilConnection{cancelLookup: cancel, lookup: make(chan netip.Addr)},
+		deadline:             deadline,
+	}
 	wolGameresUpload = req
 
 	if req.advance(deadline.Add(-time.Microsecond)) || req.advance(deadline) {
@@ -159,7 +162,11 @@ func TestWOLStatsPumpReleasesExpiredLookup(t *testing.T) {
 func TestWOLStatsPumpDefersNewConnectionAndRetainsUnsentBytes(t *testing.T) {
 	now := time.Now()
 	socket := &testGameresSocket{connectsImmediately: true}
-	req := &wolGameresRequest{deadline: now.Add(wolGameresTimeout), socket: socket, packet: []byte("first report")}
+	req := &wolGameresRequest{
+		wolNetUtilConnection: wolNetUtilConnection{socket: socket},
+		deadline:             now.Add(wolGameresTimeout),
+		packet:               []byte("first report"),
+	}
 	if req.advance(now) || socket.connects != 1 || len(socket.sent) != 0 {
 		t.Fatal("NetUtil wrote during the pump that completed the connection")
 	}
@@ -178,7 +185,10 @@ func TestWOLStatsPumpDefersNewConnectionAndRetainsUnsentBytes(t *testing.T) {
 func TestWOLStatsPumpRetriesConnectingSocketAtNativeInterval(t *testing.T) {
 	now := time.Now()
 	socket := &testGameresSocket{}
-	req := &wolGameresRequest{deadline: now.Add(wolGameresTimeout), socket: socket}
+	req := &wolGameresRequest{
+		wolNetUtilConnection: wolNetUtilConnection{socket: socket},
+		deadline:             now.Add(wolGameresTimeout),
+	}
 	req.connect()
 	firstRetry := now.Add(time.Microsecond)
 	for _, step := range []struct {
@@ -186,8 +196,8 @@ func TestWOLStatsPumpRetriesConnectingSocketAtNativeInterval(t *testing.T) {
 		connects int
 	}{
 		{firstRetry, 2},
-		{firstRetry.Add(wolGameresConnectInterval - time.Microsecond), 2},
-		{firstRetry.Add(wolGameresConnectInterval), 3},
+		{firstRetry.Add(wolNetUtilConnectInterval - time.Microsecond), 2},
+		{firstRetry.Add(wolNetUtilConnectInterval), 3},
 	} {
 		if req.advance(step.at) || socket.connects != step.connects {
 			t.Fatalf("after %v: connect calls = %d, want %d", step.at.Sub(now), socket.connects, step.connects)
@@ -207,8 +217,9 @@ func (s *testGameresSocket) connect(netip.AddrPort) (bool, error) {
 	return s.connectsImmediately, nil
 }
 
-func (*testGameresSocket) ready() bool { return false }
-func (*testGameresSocket) close()      {}
+func (*testGameresSocket) ready() bool              { return false }
+func (*testGameresSocket) read([]byte) (int, error) { return 0, nil }
+func (*testGameresSocket) close()                   {}
 
 func (s *testGameresSocket) write(packet []byte) (int, error) {
 	n := min(len(packet), s.budget)

@@ -3,15 +3,16 @@
 package legacy
 
 import (
+	"io"
 	"net/netip"
 	"syscall"
 
 	"golang.org/x/sys/unix"
 )
 
-type systemGameresSocket int
+type systemWOLNetUtilSocket int
 
-func openWOLGameresSocket() (wolGameresSocket, error) {
+func openWOLNetUtilSocket() (wolNetUtilSocket, error) {
 	syscall.ForkLock.RLock()
 	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_STREAM, unix.IPPROTO_TCP)
 	if err == nil {
@@ -25,10 +26,10 @@ func openWOLGameresSocket() (wolGameresSocket, error) {
 		_ = unix.Close(fd)
 		return nil, err
 	}
-	return systemGameresSocket(fd), nil
+	return systemWOLNetUtilSocket(fd), nil
 }
 
-func (s systemGameresSocket) connect(address netip.AddrPort) (bool, error) {
+func (s systemWOLNetUtilSocket) connect(address netip.AddrPort) (bool, error) {
 	err := unix.Connect(int(s), &unix.SockaddrInet4{Port: int(address.Port()), Addr: address.Addr().As4()})
 	switch err {
 	case nil, unix.EISCONN:
@@ -40,12 +41,12 @@ func (s systemGameresSocket) connect(address netip.AddrPort) (bool, error) {
 	}
 }
 
-func (s systemGameresSocket) ready() bool {
+func (s systemWOLNetUtilSocket) ready() bool {
 	_, err := unix.Getpeername(int(s))
 	return err == nil
 }
 
-func (s systemGameresSocket) write(packet []byte) (int, error) {
+func (s systemWOLNetUtilSocket) write(packet []byte) (int, error) {
 	n, err := unix.SendmsgN(int(s), packet, nil, nil, unix.MSG_NOSIGNAL)
 	switch err {
 	case unix.EAGAIN, unix.EINTR:
@@ -55,6 +56,17 @@ func (s systemGameresSocket) write(packet []byte) (int, error) {
 	}
 }
 
-func (s systemGameresSocket) close() {
+func (s systemWOLNetUtilSocket) read(buffer []byte) (int, error) {
+	n, err := unix.Read(int(s), buffer)
+	if err == unix.EAGAIN || err == unix.EINTR {
+		return 0, nil
+	}
+	if n == 0 && err == nil {
+		return 0, io.EOF
+	}
+	return n, err
+}
+
+func (s systemWOLNetUtilSocket) close() {
 	_ = unix.Close(int(s))
 }

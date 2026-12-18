@@ -1,10 +1,10 @@
 package legacy
 
 import (
-	"context"
 	"net"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -40,8 +40,7 @@ var wolLadderRequests struct {
 	destination wolLadderDestination
 	world       *server.Server
 	pending     []string
-	result      <-chan []wolLadderRank
-	cancel      context.CancelFunc
+	active      *wolLadderRequest
 }
 
 func RequestWOLPlayerLadder_41D670(login string) bool { return requestWOLLadder(login) != 0 }
@@ -95,25 +94,18 @@ func enqueueWOLLadderLookup(destination wolLadderDestination, world *server.Serv
 	wolLadderRequests.pending = append(wolLadderRequests.pending, keys)
 }
 
-func startWOLLadderLookup() {
+func startWOLLadderLookup(now time.Time) {
 	keys := wolLadderRequests.pending[0]
 	wolLadderRequests.pending[0] = ""
 	wolLadderRequests.pending = wolLadderRequests.pending[1:]
-	destination := wolLadderRequests.destination
-	ctx, cancel := context.WithTimeout(context.Background(), wolLadderTimeout)
-	result := make(chan []wolLadderRank, 1)
-	wolLadderRequests.result, wolLadderRequests.cancel = result, cancel
-	go func() {
-		ranks, _ := queryWOLLadder(ctx, destination.address, destination.sku, keys)
-		result <- ranks
-	}()
+	wolLadderRequests.active = newWOLLadderRequest(now, wolLadderRequests.destination, keys)
 }
 
-// PumpWOLLadder_40DF90 starts one queued request or delivers the active
-// request's result on the game thread. WOLAPI.dll 2100FC45 only dequeues
+// PumpWOLLadder_40DF90 advances and delivers the active lookup on the
+// game thread. WOLAPI.dll 2100FC45 only dequeues
 // when the active socket is empty at the start of the ladder update.
 func PumpWOLLadder_40DF90() {
-	if wolLadderRequests.result == nil && len(wolLadderRequests.pending) == 0 {
+	if wolLadderRequests.active == nil && len(wolLadderRequests.pending) == 0 {
 		return
 	}
 	world, destination := wolLadderRequests.world, wolLadderRequests.destination
@@ -121,18 +113,16 @@ func PumpWOLLadder_40DF90() {
 		CancelWOLLadderRequests()
 		return
 	}
-	if wolLadderRequests.result == nil {
-		startWOLLadderLookup()
-		return
+	now := time.Now()
+	if wolLadderRequests.active == nil {
+		startWOLLadderLookup(now)
 	}
-	select {
-	case ranks := <-wolLadderRequests.result:
-		wolLadderRequests.cancel()
-		wolLadderRequests.result, wolLadderRequests.cancel = nil, nil
+	if req := wolLadderRequests.active; req != nil && req.advance(now) {
+		req.close()
+		wolLadderRequests.active = nil
 		if destination.xwis || WOLState_41E2F0() == 8 {
-			applyWOLLadderRanks_40DD10(world, ranks)
+			applyWOLLadderRanks_40DD10(world, req.ranks)
 		}
-	default:
 	}
 }
 
@@ -150,12 +140,12 @@ func applyWOLLadderRanks_40DD10(world *server.Server, ranks []wolLadderRank) {
 }
 
 func CancelWOLLadderRequests() {
-	if cancel := wolLadderRequests.cancel; cancel != nil {
-		cancel()
+	if req := wolLadderRequests.active; req != nil {
+		req.close()
 	}
 	wolLadderRequests.world = nil
 	wolLadderRequests.destination = wolLadderDestination{}
-	wolLadderRequests.pending, wolLadderRequests.result, wolLadderRequests.cancel = nil, nil, nil
+	wolLadderRequests.pending, wolLadderRequests.active = nil, nil
 }
 
 func wolLadderEndpoint(address *byte, port *uint16) int32 {

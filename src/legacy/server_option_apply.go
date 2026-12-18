@@ -98,13 +98,13 @@ func finishServerOptionApply_459150() int8 {
 }
 
 func applyServerOptionsFromWindow() {
-	record := gameSettingsRecordPointer_416590(1)
+	record := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	readServerGUISettings_459AA0(record)
-	copyGameSettingsRecord_4165F0(1, 0)
+	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 	count := int(uint8(GetServer().S().Teams.Count()))
 	root := serverWindows.options
 	if noxflags.HasGame(noxflags.GameModeChat) {
-		mode := (*server.Settings2)(record).GameFlags
+		mode := record.GameFlags
 		tooManyTeams := false
 		if mode&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 			if int16(mode) >= 0 && count < 2 {

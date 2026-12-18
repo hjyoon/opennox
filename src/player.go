@@ -166,11 +166,6 @@ func encodeNewPlayerAnnouncement_4DDA90(packet []byte, player *server.Player) {
 	player.EncodeNewPlayerPacket(packet[:server.NewPlayerPacketSize])
 }
 
-// GAME.EXE 004DD8DC selects stored settings when 00459D70 returns 2 for a nil options window.
-func useStoredJoinSettings_459D70() bool {
-	return legacy.ServerOptionsWindow_6D3D70() == nil
-}
-
 func resetImportantPlayerCounter_4E4F30(playerIndex ntype.PlayerInd) {
 	*memmap.PtrUint16(0x5D4594, 1565524+2*uintptr(playerIndex)) = 0
 }
@@ -407,15 +402,15 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	asObjectS(punit).SetPos(start)
 	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
-		if useStoredJoinSettings_459D70() {
-			storedSettings := gameSettingsRecord_416590(1)
-			legacy.SendServerGUISettings_4DD9B0(1, storedSettings, pl.Index())
+		// GAME.EXE 004DD8D7 reads the controls if the options window is open.
+		var visibleSettings server.Settings2
+		settings := &visibleSettings
+		if legacy.ServerOptionsOpen_459DA0() != 0 {
+			legacy.ReadServerGUISettings_459AA0(settings)
 		} else {
-			settingsSnapshot, freeSettingsSnapshot := alloc.New(server.Settings2{})
-			defer freeSettingsSnapshot()
-			legacy.ReadServerGUISettings_459AA0(settingsSnapshot)
-			legacy.SendServerGUISettings_4DD9B0(1, settingsSnapshot, pl.Index())
+			settings = gameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex)
 		}
+		legacy.SendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, settings, pl.Index())
 	}
 	if noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
 		if (pl.StatusFlags & 1) == 0 {

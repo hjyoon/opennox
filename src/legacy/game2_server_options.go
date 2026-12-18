@@ -74,7 +74,7 @@ func sub_459A40(name *C.char) C.int {
 
 //export sub_459AA0
 func sub_459AA0(output unsafe.Pointer) C.int {
-	return C.int(readServerGUISettings_459AA0(output))
+	return C.int(readServerGUISettings_459AA0((*server.Settings2)(output)))
 }
 
 //export sub_459C30

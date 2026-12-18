@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -60,15 +58,15 @@ func ResetPlayerScores_416E50(reportScores int) {
 	resetPlayerScores_416E50(int32(reportScores))
 }
 
-func sendServerGUISettings_4DD9B0(recordIndex byte, settings unsafe.Pointer, recipient int32) int32 {
+func sendServerGUISettings_4DD9B0(recordIndex byte, record [server.SettingsRecordSizePE32]byte, recipient int) int {
 	packet := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS)}
 	packet[server.ServerGUISettingsIndexOffset] = recordIndex
-	copy(packet[server.ServerGUISettingsRecordOffset:], unsafe.Slice((*byte)(settings), server.SettingsRecordSizePE32))
-	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
+	copy(packet[server.ServerGUISettingsRecordOffset:], record[:])
+	return QueueImportantPacket_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced)
 }
 
 func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.Settings2, recipient int) {
-	sendServerGUISettings_4DD9B0(byte(recordIndex), unsafe.Pointer(settings), int32(recipient))
+	sendServerGUISettings_4DD9B0(byte(recordIndex), settings.PE32Bytes(), recipient)
 }
 
 func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {

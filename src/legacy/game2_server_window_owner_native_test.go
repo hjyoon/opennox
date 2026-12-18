@@ -137,8 +137,11 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 
 	for _, route := range []struct {
 		name  string
-		apply func(unsafe.Pointer) int32
-	}{{"Go", readServerGUISettings_459AA0}, {"C", cfixture.Game2ServerApply459AA0}} {
+		apply func(*server.Settings2) int32
+	}{
+		{"Go", readServerGUISettings_459AA0},
+		{"C", func(record *server.Settings2) int32 { return cfixture.Game2ServerApply459AA0(unsafe.Pointer(record)) }},
+	} {
 		t.Run(route.name, func(t *testing.T) {
 			for _, tc := range []struct {
 				name    string
@@ -158,7 +161,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 					textCalls, requested = 0, 0
 					record := server.Settings2{TimeLimitMinutes: 22}
 					copy(record.MapAndServerName[:], "stale")
-					got := route.apply(unsafe.Pointer(&record))
+					got := route.apply(&record)
 					if got != tc.want {
 						t.Fatalf("selection %#x returned %d, want %d", tc.word, got, tc.want)
 					}

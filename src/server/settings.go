@@ -134,6 +134,21 @@ func (s *Settings2) SetMapName(name string) {
 	alloc.StrCopy(s.MapAndServerName[:SettingsMapNameSize], name)
 }
 
+// PE32Bytes returns the 58-byte options record copied by GAME.EXE 004DD9B0.
+func (s *Settings2) PE32Bytes() [SettingsRecordSizePE32]byte {
+	var record [SettingsRecordSizePE32]byte
+	copy(record[:SettingsSpellMaskOffset], s.MapAndServerName[:])
+	spells := s.AllowedSpellMask.LittleEndianBytes()
+	copy(record[SettingsSpellMaskOffset:SettingsWeaponMaskOffset], spells[:])
+	copy(record[SettingsWeaponMaskOffset:SettingsArmorMaskOffset], s.AllowedWeaponMask[:])
+	binary.LittleEndian.PutUint32(record[SettingsArmorMaskOffset:], s.AllowedArmorMask)
+	binary.LittleEndian.PutUint16(record[SettingsModeFlagsOffset:], s.GameFlags)
+	binary.LittleEndian.PutUint16(record[SettingsScoreLimitOffset:], s.ScoreLimit)
+	record[SettingsTimeLimitOffset] = s.TimeLimitMinutes
+	record[SettingsNewGameOffset] = s.NewGame
+	return record
+}
+
 type ServerFlags byte
 
 func (f ServerFlags) Has(f2 ServerFlags) bool {

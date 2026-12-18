@@ -3850,6 +3850,13 @@
       "purpose": "Copies the option masks and updates open controls. In connection mode one it refreshes the ladder caption after the limits and before the game mode caption. PE32 file offset 0x059C30."
     },
     {
+      "name": "useStoredJoinSettings_459D70",
+      "address": "0x00459D70",
+      "size": 15,
+      "sha256": "a1ea63de91ba1fbc2b89027f3d7b57bfe2500a5fbc2e99351d6b1b761a0e07d9",
+      "purpose": "Returns two for a closed options window and zero for an open window. PE32 file offset 0x059D70."
+    },
+    {
       "name": "startBookPageAnimation_45B159",
       "address": "0x0045B159",
       "size": 17,
@@ -12425,11 +12432,25 @@
       "purpose": "the exact decoded direct rel32 call from the server player-spawn packet path to player-start selection"
     },
     {
+      "name": "sendJoiningPlayerGUISettings_4DD8D2",
+      "address": "0x004DD8D2",
+      "size": 81,
+      "sha256": "5a7bc741ec6e68ef6943cf32d8e10d09415f689ff685d76ef7c5cd2303551ac7",
+      "purpose": "Skips the host slot and sends settings record one by either reading the open window or loading the options record. PE32 file offset 0x0DD8D2."
+    },
+    {
       "name": "sub_509C30_call_4DD93E",
       "address": "0x004DD93E",
       "size": 5,
       "sha256": "07403e937feb47abe22cd233839f2d2ac9a688dfab184eaca09329400ced8958",
       "purpose": "the decoded direct rel32 call that remembers a non-observer Player identity during the transition-player spawn path"
+    },
+    {
+      "name": "sendServerGUISettings_4DD9B0",
+      "address": "0x004DD9B0",
+      "size": 65,
+      "sha256": "9329aaf5f86dfb925903f4cb4c189e61180f5e57cd5d67f49623a9017017b6a0",
+      "purpose": "Queues a sequenced 60-byte GUI settings message with the original record index, 58-byte payload and zero disconnect policy. PE32 file offset 0x0DD9B0."
     },
     {
       "name": "checkDuplicatePlayerName_4DDA00",
@@ -12549,6 +12570,13 @@
       "size": 283,
       "sha256": "7abdf5e4cb0f4d50422f0b1b70de9cb5d583f245da4a4e05223298ba178b3b80",
       "purpose": "Queue the game settings and rule details with the host slot excluded."
+    },
+    {
+      "name": "publishChangedServerGUISettings_4DF020",
+      "address": "0x004DF020",
+      "size": 120,
+      "sha256": "1978fca99db703a4d29f78a49f6b48f470aae5e823e5d3bfb4d0d89a41cc4ade",
+      "purpose": "Compares all 58 option bytes with the previous snapshot, queues a copy for each active non-host slot on a change, and then copies the new snapshot. PE32 file offset 0x0DF020."
     },
     {
       "name": "original_wall_destroyed_packet_4DF0A0",

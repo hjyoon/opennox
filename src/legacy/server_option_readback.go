@@ -1,9 +1,6 @@
 package legacy
 
 import (
-	"bytes"
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -49,11 +46,10 @@ func readServerOptionDecimal_56782E(text *uint16) int32 {
 }
 
 func ReadServerGUISettings_459AA0(settings *server.Settings2) {
-	readServerGUISettings_459AA0(unsafe.Pointer(settings))
+	readServerGUISettings_459AA0(settings)
 }
 
-func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
-	settings := (*server.Settings2)(output)
+func readServerGUISettings_459AA0(settings *server.Settings2) int32 {
 	narrow, free := alloc.Make([]byte{}, 100)
 	defer free()
 	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, gui.EventEntryGetData, 0, 0)))
@@ -96,24 +92,25 @@ func PublishChangedServerGUISettings_4DF020() { publishChangedServerGUISettings_
 func publishChangedServerGUISettings_4DF020() int32 {
 	// Empty GUI fields preserve the values saved in the options record.
 	settings := *(*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
-	status := readServerGUISettings_459AA0(unsafe.Pointer(&settings))
+	status := readServerGUISettings_459AA0(&settings)
 	return publishServerGUISettingsDelta_4DF020(&settings, status)
 }
 
+// GAME.EXE 004DF042 compares the last published record at 00751FE2.
+const lastPublishedServerGUISettingsOffset_751FE2 = 0x751FE2 - 0x5D4594
+
 func publishServerGUISettingsDelta_4DF020(settings *server.Settings2, status int32) int32 {
-	// GAME.EXE 004DF042 (PE32 file offset 0xDF042) compares the last published record.
-	const lastPublishedServerGUISettingsOffset_751FE2 = 0x751FE2 - 0x5D4594
-	serializedSettings := unsafe.Slice((*byte)(unsafe.Pointer(settings)), server.SettingsRecordSizePE32)
-	lastPublishedSettings := memmap.Slice(0x5D4594, lastPublishedServerGUISettingsOffset_751FE2)[:server.SettingsRecordSizePE32]
-	if bytes.Equal(serializedSettings, lastPublishedSettings) {
+	serializedSettings := settings.PE32Bytes()
+	lastPublishedSettings := memmap.PtrT[[server.SettingsRecordSizePE32]byte](0x5D4594, lastPublishedServerGUISettingsOffset_751FE2)
+	if serializedSettings == *lastPublishedSettings {
 		return status
 	}
 	world := GetServer().S()
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
 		if player.Index() != server.HostPlayerIndex {
-			SendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, settings, player.Index())
+			sendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, serializedSettings, player.Index())
 		}
 	}
-	copy(lastPublishedSettings, serializedSettings)
+	*lastPublishedSettings = serializedSettings
 	return 0
 }

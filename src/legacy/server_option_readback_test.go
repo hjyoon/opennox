@@ -72,7 +72,7 @@ func TestServerOptionReadbackUsesWindowsLongWidth459AA0(t *testing.T) {
 			settings := (*server.Settings2)(p)
 			settings.SetMapName("old")
 			settings.ScoreLimit, settings.TimeLimitMinutes = 17, 125
-			if result := readServerGUISettings_459AA0(p); result != -1 {
+			if result := readServerGUISettings_459AA0(settings); result != -1 {
 				t.Errorf("missing map selected returned %d, want -1", result)
 			}
 			if settings.ScoreLimit != tc.wantScore || settings.TimeLimitMinutes != tc.wantMinutes {

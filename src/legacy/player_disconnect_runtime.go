@@ -29,7 +29,7 @@ func releaseDisconnectedPlayer_4DE7C0(playerIndex int32) {
 	clearImportantPacketRecipient_4E55F0(uint8(playerIndex))
 	resetImportantPlayerRate_4E4F40(playerIndex)
 	resetImportantPlayerCounter_4E4F30(playerIndex)
-	refreshInternetSettingsAfterDeparture_4DEA00()
+	refreshWOLRulesAfterPlayerChange_4DE141()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		resumeQuestAfterDisconnect4DE7C0(world)
 	}
@@ -77,13 +77,6 @@ func updateMatchAfterDeparture_4DE99D(world *server.Server) {
 	resetPlayerScores_416E50(1)
 	world.ResetTeamScores_417D00()
 	resetSuddenDeathNative40A970()
-}
-
-func refreshInternetSettingsAfterDeparture_4DEA00() {
-	if ConnectionMode_43AF70() == 1 {
-		RefreshGameSettings_4161E0()
-		PublishUpdatedWOLRules_416690()
-	}
 }
 
 func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {

@@ -93,3 +93,12 @@ func PublishUpdatedWOLRules_416690() {
 	}
 	clearGameSettingsDirty_4164F0()
 }
+
+// GAME.EXE 004DE141 and 004DEA00 refresh the active rules before the
+// publication routine takes its own snapshot of player counts and rules.
+func refreshWOLRulesAfterPlayerChange_4DE141() {
+	if ConnectionMode_43AF70() == 1 {
+		RefreshGameSettings_4161E0()
+		PublishUpdatedWOLRules_416690()
+	}
+}

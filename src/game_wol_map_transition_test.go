@@ -2,6 +2,9 @@ package opennox
 
 import (
 	"bytes"
+	"context"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/opennox/libs/console"
@@ -13,6 +16,73 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
+	core := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(core.Close)
+	s := &Server{Server: core}
+
+	oldServer, oldCommand := noxServer, legacy.ExecConsoleCmd
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	oldFlags, oldMap := noxflags.GetGame(), legacy.CurrentMapFilename_409B30()
+	oldCycle := legacy.MapCycleEnabled_4D0D70()
+	settings := memmap.Slice(0x5D4594, legacy.GameSettingsRecordTableOffset_62F048)[:0x62F18C-0x62F048]
+	oldSettings := bytes.Clone(settings)
+	questSelected := memmap.PtrUint32(0x5D4594, legacy.QuestModeSelectionOffset_750454)
+	oldQuestSelected := *questSelected
+	const arena = uint16(noxflags.GameModeArena)
+	oldScore := legacy.GameModeScoreLimit_40A020(arena)
+	oldDirty := legacy.ServerSettingsDirty_40A680()
+	t.Cleanup(func() {
+		legacy.SetGameModeScoreLimit_409FB0(arena, uint16(oldScore))
+		if oldDirty == 0 {
+			legacy.ClearServerSettingsDirty_40A690()
+		}
+		noxServer, legacy.ExecConsoleCmd = oldServer, oldCommand
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+		legacy.SetCurrentMapFilename_409D70(oldMap)
+		legacy.SetMapCycleEnabled_4D0D90(oldCycle)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		copy(settings, oldSettings)
+		*questSelected = oldQuestSelected
+	})
+
+	noxServer = s
+	legacy.SetConnectionMode_43AF50(1)
+	legacy.SetCurrentMapFilename_409D70("pubcheck.map")
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameOnline | noxflags.GameModeArena | noxflags.GameSuddenDeath)
+	*questSelected = 0
+	setActiveGameSettingsIndex_62F17C(0)
+	legacy.SetGameModeScoreLimit_409FB0(arena, 17)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "user.rul"), []byte("[DEATHMATCH]\nCHANGE_SCORE_LIMIT\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	published := getServerSettings().Settings2()
+	published.ScoreLimit = 0
+	calls := 0
+	legacy.ExecConsoleCmd = func(_ context.Context, cmd string) bool {
+		calls++
+		if cmd != "CHANGE_SCORE_LIMIT" || published.MapName() != "pubcheck" || published.ScoreLimit != 17 {
+			t.Fatalf("rule file saw command %q and published rules %q/%d", cmd, published.MapName(), published.ScoreLimit)
+		}
+		if noxflags.HasGame(noxflags.GameSuddenDeath) {
+			t.Fatal("map rule applied before sudden death was cleared")
+		}
+		legacy.SetGameModeScoreLimit_409FB0(arena, 23)
+		return true
+	}
+
+	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(dir, "pubcheck.map"))
+
+	if limit := gameSettingsRecord_416590(0).ScoreLimit; calls != 1 || limit != 23 || published.ScoreLimit != 17 {
+		t.Fatalf("rule file calls=%d, live limit=%d, published limit=%d", calls, limit, published.ScoreLimit)
+	}
+}
 
 func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 	const ladders = noxflags.GameIndividualLadder | noxflags.GameClanLadder

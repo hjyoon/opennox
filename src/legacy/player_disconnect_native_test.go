@@ -42,7 +42,7 @@ func TestPlayerDisconnectClearsOnlyDepartedPeerSlots4DE7C0(t *testing.T) {
 	}
 }
 
-func TestPlayerDepartureRefreshesSettingsInOriginalPrimaryMode_4DEA00(t *testing.T) {
+func TestPlayerChangeRefreshesWOLRulesInOriginalPrimaryMode_4DE141(t *testing.T) {
 	oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
 	t.Cleanup(func() {
 		SetConnectionMode_43AF50(int(oldMode))
@@ -68,17 +68,17 @@ func TestPlayerDepartureRefreshesSettingsInOriginalPrimaryMode_4DEA00(t *testing
 	})
 	t.Cleanup(restore)
 
-	// 004DEA00 reads the primary connection word independently of the WOL
+	// The original reads the primary connection word independently of the WOL
 	// predicate. Give the two words opposite answers to check the gate.
 	SetConnectionMode_43AF50(2)
 	SetInternetGameFlag_85B7B0(1)
-	refreshInternetSettingsAfterDeparture_4DEA00()
+	refreshWOLRulesAfterPlayerChange_4DE141()
 	if counted != 0 || dirty != 0 {
 		t.Fatal("mode 2 refreshed the game settings")
 	}
 	SetConnectionMode_43AF50(1)
 	SetInternetGameFlag_85B7B0(0)
-	refreshInternetSettingsAfterDeparture_4DEA00()
+	refreshWOLRulesAfterPlayerChange_4DE141()
 	published := int(publishedServerSettingsOffset_62F0D0-GameSettingsRecordTableOffset_62F048) + wolPublishedRulesOffsetPE32
 	if got := alloc.GoStringS(region[published:][:server.SettingsMapNameSize]); counted != 2 || dirty != 0 || got != mapName {
 		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, got)

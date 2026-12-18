@@ -878,7 +878,8 @@ func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
 		return
 	}
 	s.applyServerMapMode_4CF990()
-	// The original WOL registration update at 004CF905 belongs to the retired WOL transport.
+	// GAME.EXE 004CF905 publishes the selected mode before applying the map's rule files.
+	legacy.PublishUpdatedWOLRules_416690()
 	noxflags.UnsetGame(noxflags.GameSuddenDeath)
 	legacy.ClearRankObjectiveCarriers_470680()
 	// 004D0550 locates the directory's user.rul using a backslash separator.

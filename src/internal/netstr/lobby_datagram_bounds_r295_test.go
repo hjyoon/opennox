@@ -66,6 +66,25 @@ func lobbyAwaitReadableR295(t *testing.T, receiver *net.UDPConn) {
 	}
 }
 
+// Keep the next fixture datagram available for each nonblocking drain check,
+// even if the kernel delivers consecutive localhost sends at different times.
+type lobbyFixtureBatchR295 struct {
+	*net.UDPConn
+	t         *testing.T
+	remaining int
+}
+
+func (b *lobbyFixtureBatchR295) ReadFrom(buf []byte) (int, net.Addr, error) {
+	n, from, err := b.UDPConn.ReadFrom(buf)
+	if err == nil {
+		b.remaining--
+		if b.remaining > 0 {
+			lobbyAwaitReadableR295(b.t, b.UDPConn)
+		}
+	}
+	return n, from, err
+}
+
 func lobbyReceiveR295(t *testing.T, pc net.PacketConn, selected netip.Addr, flags RecvFlags, opts LobbyWaitOptions) (n int, err error) {
 	t.Helper()
 	defer func() {
@@ -222,7 +241,8 @@ func TestLobbyDatagramDrainFlagsR295(t *testing.T) {
 		}
 		lobbyAwaitReadableR295(t, receiver)
 		var events []lobbyEventR295
-		n, err := lobbyReceiveR295(t, receiver, sender.LocalAddr().(*net.UDPAddr).AddrPort().Addr(), RecvCanRead, lobbyCallbacksR295(&events, receiver, false))
+		batch := &lobbyFixtureBatchR295{UDPConn: receiver, t: t, remaining: len(packets)}
+		n, err := lobbyReceiveR295(t, batch, sender.LocalAddr().(*net.UDPAddr).AddrPort().Addr(), RecvCanRead, lobbyCallbacksR295(&events, receiver, false))
 		if err != nil || n != 3 {
 			t.Fatalf("drain result n=%d err=%v", n, err)
 		}

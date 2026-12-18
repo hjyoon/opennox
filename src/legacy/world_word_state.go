@@ -28,7 +28,7 @@ var worldWordStorage = func() *worldWordState {
 		after  [16]byte
 	}{})
 	state := &allocation.state
-	state.wolSelectedLoginRecordIndex_595A8C = 0xffffffff
+	state.wolSelectedLoginRecordIndex_595A8C = wolNoSavedLoginRecord
 	state.buffIterationTableCount_597244 = 0x1d
 	state.nextMapPolygonIndex_595BC0 = 0x1
 	return state

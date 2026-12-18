@@ -234,7 +234,7 @@ func globalRecordNativeCall(route, entry int, source, first, second unsafe.Point
 	case 0:
 		return uintptr(unsafe.Pointer(sub_41FA40()))
 	case 1:
-		storeWOLLoginName_41FA50(source)
+		storeWOLLoginName_41FA50((*byte)(source))
 		return 0
 	case 2:
 		return uintptr(uint32(readWOLLoginRecordFields_41FBE0(first, second)))

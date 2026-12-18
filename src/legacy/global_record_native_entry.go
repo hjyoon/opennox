@@ -17,7 +17,7 @@ func sub_41FA40() *C.char {
 
 //export sub_41FA50
 func sub_41FA50(source *C.global_record_const_char_t) {
-	storeWOLLoginName_41FA50(unsafe.Pointer(source))
+	storeWOLLoginName_41FA50((*byte)(unsafe.Pointer(source)))
 }
 
 //export sub_41FBE0

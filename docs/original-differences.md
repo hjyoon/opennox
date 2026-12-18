@@ -993,3 +993,9 @@
 
 - 여섯 비교의 합은 5,852픽셀이고 위치를 중복 제거하면 5,773픽셀이다. 그중 35픽셀은 후속 변경에서 처음과 같은 값이 되어 양 끝 캡처의 차이는 5,738픽셀이다. 현재 코드에서 시야 그림자의 부호 처리만 이전 방식으로 되돌리면 초기 198픽셀에 옛 값이 그대로 나타난다. 함께 달라진 9픽셀은 G75에서 이후 복원한 같은 그림자 선의 끝점으로, 당시 G75 전후 캡처의 값과 각각 일치한다.
 - macOS 일반판과 HD판에서 영어 Gulim·영어 Original·한국어로 각각 실제 트리거, 소환, 타격, 컷신 종료와 조작 복귀를 확인했다. 세 구성 모두 타격은 1061프레임, 종료는 1248프레임이었다. 현재 회귀 시나리오는 맵·1024×768·텍스트·글꼴 선택에 맞는 해시로 여섯 실행의 전체 프레임을 검사한다. [컷신 시나리오](../scripts/e2e/solo-conjurer-chapter2-necromancer-summon.yaml)
+
+### 2026-12-18 Westwood 래더와 Nox World 검증
+
+- 코드 리비전 `08c25738d`에서 Go 1.27.5와 `CGO_ENABLED=0`으로 macOS의 테스트 패키지 44개가 통과했다. 일반 클라이언트 7종의 빌드 메타데이터에서 같은 Go 버전, 리비전과 CGo 비활성화를 확인했다. 로컬 `GAME.EXE`의 코드 5,312구간과 데이터 1,232구간이 기준 매니페스트와 일치했다. [원본 매니페스트](../toolchain/oracle/game-exe-functions.json)
+- Linux/386에서 원본 래더 응답, 선택 주소·포트, 거리·팝업 위치 및 로컬 UDP 참가의 16개 분기를 확인했다. Wine 10의 Windows/386에서는 래더와 Gameres의 로컬 TCP 처리, 방 선택, 거리·팝업 회귀가 통과했다. [참가 회귀](../src/gui_noxworld_join_native_test.go) · [래더 회귀](../src/legacy/wol_ladder_transport_test.go)
+- Wine의 UDP 참가 검증은 첫 소켓 생성에서 오류 10045로 중단됐다. Go 표준 라이브러리만 쓴 별도 실행에서 `net.ListenUDP`가 같은 오류를 냈고, 직접 호출에서는 `SIO_UDP_CONNRESET`이 성공하고 `SIO_UDP_NETRESET`이 오류 10045를 반환했다. [UDP 참가 시험](../src/gui_noxworld_join_native_test.go)

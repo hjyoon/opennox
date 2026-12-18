@@ -34307,6 +34307,20 @@
       "purpose": "On an online non-Quest game, writes one byte in the tracked player statistics record."
     },
     {
+      "name": "acknowledgeIncomingServerQuit_48F202",
+      "address": "0x0048F202",
+      "size": 39,
+      "sha256": "344910ee0037b11bc3406c693c17905a7e2be110b8b78efb95e9b47479ed5c84",
+      "purpose": "Sends one unbuffered shutdown acknowledgement before calling the client shutdown procedure."
+    },
+    {
+      "name": "writeImmediateUnreliableDatagram_552805",
+      "address": "0x00552805",
+      "size": 139,
+      "sha256": "1aef62db67b920b4f77af75a450bd5d00431e76da86fa0a47103c29ffbe0908b",
+      "purpose": "Stages an immediate datagram after previously staged bytes and writes it without advancing the staging cursor."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

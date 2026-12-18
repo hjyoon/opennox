@@ -250,21 +250,23 @@ func (ns *Conn) SendClientClose() {
 	if !ns.isRegistered() {
 		return
 	}
+	ns.drainQueuedWritesBeforeClose()
+	_ = ns.FlushAndPoll()
+	packet := [...]byte{byte(netmsg.MSG_CLIENT_CLOSE)}
+	_, _ = ns.SendUnreliable(packet[:], false)
+	_ = ns.FlushAndPoll()
+	_ = ns.Close()
+}
+
+func (ns *Conn) drainQueuedWritesBeforeClose() {
 	if sender := ns.udpSend; sender != nil {
-		// Send the close notice after the queued datagrams, even if the queue
-		// is full. Bound the wait on a stalled socket during teardown.
+		// Finish accepted writes in order and bound the wait on a stalled socket.
 		_ = ns.pc.SetWriteDeadline(time.Now().Add(udpCloseWriteMax))
 		close(sender.queue)
 		<-sender.done
 		ns.addTransferStats(int(sender.written.Load()))
 		ns.udpSend = nil
 	}
-	ns.FlushAndPoll()
-	var buf [1]byte
-	buf[0] = byte(netmsg.MSG_CLIENT_CLOSE)
-	_, _ = ns.SendUnreliable(buf[:1], false)
-	ns.FlushAndPoll()
-	ns.Close()
 }
 
 func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, from netip.AddrPort, offer []byte) int {

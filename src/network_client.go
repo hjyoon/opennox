@@ -102,9 +102,9 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_RATE_CHANGE:
 		return receiveServerUpdateInterval_49045A(data)
 	case netmsg.MSG_SERVER_QUIT:
-		var buf [1]byte
-		buf[0] = byte(netmsg.MSG_SERVER_QUIT_ACK)
-		c.Conn.SendUnreliable(buf[:1], true)
+		// GAME.EXE 0048F202 sends the response before applying shutdown.
+		packet := [...]byte{byte(netmsg.MSG_SERVER_QUIT_ACK)}
+		_, _ = c.Conn.SendUnreliableBeforeClose(packet[:])
 		finishShutdown_446380()
 		return 1
 	case netmsg.MSG_USE_MAP:

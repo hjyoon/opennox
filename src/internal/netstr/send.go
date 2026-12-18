@@ -3,6 +3,7 @@ package netstr
 import (
 	"errors"
 	"io"
+	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 )
@@ -13,6 +14,23 @@ func (ns *Conn) SendUnreliableMsg(msg netmsg.Message, flush bool) (int, error) {
 		return 0, err
 	}
 	return ns.SendUnreliable(buf, flush)
+}
+
+// SendUnreliableBeforeClose writes a shutdown response ahead of staged game
+// data. Earlier datagrams already handed to the socket writer go out first.
+func (ns *Conn) SendUnreliableBeforeClose(buf []byte) (int, error) {
+	if !ns.isRegistered() {
+		return -3, errors.New("no net struct")
+	}
+	if len(buf) == 0 {
+		return -2, errors.New("empty buffer")
+	}
+	if ns.udpSend != nil {
+		ns.drainQueuedWritesBeforeClose()
+		// Teardown can flush the stream again after the shutdown response.
+		defer ns.pc.SetWriteDeadline(time.Time{})
+	}
+	return ns.sendUnreliableNow(buf, udpSendOptions{})
 }
 
 func (ns *Conn) SendUnreliable(buf []byte, flush bool) (int, error) {

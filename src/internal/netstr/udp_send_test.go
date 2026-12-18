@@ -151,6 +151,83 @@ func TestFullUDPSendQueueKeepsTheUnsentBatch(t *testing.T) {
 	}
 }
 
+type writeDeadlineNotificationSocket struct {
+	*delayedWriteSocket
+	deadlineSet   chan struct{}
+	deadlineClear chan struct{}
+}
+
+func (pc *writeDeadlineNotificationSocket) SetWriteDeadline(deadline time.Time) error {
+	err := pc.delayedWriteSocket.SetWriteDeadline(deadline)
+	if deadline.IsZero() {
+		close(pc.deadlineClear)
+	} else {
+		close(pc.deadlineSet)
+	}
+	return err
+}
+
+func TestFullUDPSendQueuePreservesShutdownAcknowledgement(t *testing.T) {
+	c, pc, remote := startTestUDPSender(t, nil)
+	deadlineSet := make(chan struct{})
+	deadlineClear := make(chan struct{})
+	c.pc = &writeDeadlineNotificationSocket{
+		delayedWriteSocket: pc,
+		deadlineSet:        deadlineSet,
+		deadlineClear:      deadlineClear,
+	}
+	for range udpSendQueueCap {
+		if _, err := c.SendUnreliable([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitForTestWrite(t, pc)
+	if _, err := c.SendUnreliable([]byte{byte(netmsg.MSG_RECEIVED_MAP)}, false); err != nil {
+		t.Fatal(err)
+	}
+
+	sent := make(chan error, 1)
+	go func() {
+		_, err := c.SendUnreliableBeforeClose([]byte{byte(netmsg.MSG_SERVER_QUIT_ACK)})
+		sent <- err
+	}()
+	select {
+	case err := <-sent:
+		t.Fatalf("shutdown reply returned before the queued writes drained: %v", err)
+	case <-deadlineSet:
+		close(pc.release)
+	case <-time.After(2 * time.Second):
+		close(pc.release)
+		<-sent
+		t.Fatal("shutdown did not start draining the queue")
+	}
+	if err := <-sent; err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-deadlineClear:
+	default:
+		t.Fatal("shutdown reply left the drain deadline active for the later client close")
+	}
+	c.SendClientClose()
+
+	read := func(op netmsg.Op) {
+		t.Helper()
+		var packet [16]byte
+		n, _, err := remote.ReadFromUDP(packet[:])
+		want := []byte{1, 37, byte(op)}
+		if err != nil || !bytes.Equal(packet[:n], want) {
+			t.Fatalf("datagram from client = %x (%v), want %x", packet[:n], err, want)
+		}
+	}
+	for range udpSendQueueCap {
+		read(netmsg.MSG_KEEP_ALIVE)
+	}
+	read(netmsg.MSG_SERVER_QUIT_ACK)
+	read(netmsg.MSG_RECEIVED_MAP)
+	read(netmsg.MSG_CLIENT_CLOSE)
+}
+
 func TestQueuedPingMeasuresFromTheSocketWrite(t *testing.T) {
 	var samples []uint32
 	c, pc, remote := startTestUDPSender(t, &samples)

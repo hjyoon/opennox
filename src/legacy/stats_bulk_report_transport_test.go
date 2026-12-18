@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"context"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -72,11 +73,11 @@ func TestWOLStatsReportSendsEnvelopeAndRejectsConcurrentUpload(t *testing.T) {
 	var length uint32
 	plain := fields.packet(&length)
 	wolServiceList_656EAC = nil
-	if result := encodeStatsReportNative(plain, &length); result != 1 || length < 12 || length == ^uint32(1) || wolGameresUpload.done != nil {
+	if result := encodeStatsReportNative(plain, &length); result != 1 || length < 12 || length == ^uint32(1) || wolGameresUpload != nil {
 		t.Fatalf("without a Gameres endpoint: result %d, length %d", result, length)
 	}
 	wolServiceList_656EAC = testGameresEndpoint("Gameres server", "127.0.0.1", relay.Addr().(*net.TCPAddr).Port)
-	if result := encodeStatsReportNative(plain, &length); result != 1 || wolGameresUpload.done == nil {
+	if result := encodeStatsReportNative(plain, &length); result != 1 || wolGameresUpload == nil {
 		t.Fatal("failed to enqueue Gameres report")
 	}
 	packetSize := length
@@ -105,8 +106,30 @@ func TestWOLStatsReportSendsEnvelopeAndRejectsConcurrentUpload(t *testing.T) {
 		t.Fatal("Gameres upload remained active after closing the socket")
 	}
 	PumpWOLNetUtil_40DF90()
-	if wolGameresUpload.done != nil {
+	if wolGameresUpload != nil {
 		t.Fatal("NetUtil pump did not release the Gameres slot")
+	}
+}
+
+func TestWOLStatsPumpReleasesExpiredUploadWhileWorkerIsPending(t *testing.T) {
+	t.Cleanup(CancelWOLGameresUpload)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	deadline := time.Now().Add(-time.Second)
+	workerDone := make(chan struct{})
+	req := &wolGameresRequest{deadline: deadline, cancel: cancel, done: workerDone}
+	wolGameresUpload = req
+
+	if req.finished(deadline.Add(-time.Microsecond)) || req.finished(deadline) {
+		t.Fatal("NetUtil expired an unfinished report before its deadline had passed")
+	}
+	if !req.finished(deadline.Add(time.Microsecond)) {
+		t.Fatal("NetUtil still waited for the worker after the deadline")
+	}
+
+	PumpWOLNetUtil_40DF90()
+	if wolGameresUpload != nil || ctx.Err() != context.Canceled {
+		t.Fatal("NetUtil did not release and cancel the expired report")
 	}
 }
 

@@ -38,11 +38,11 @@ func (g *Streams) NewClient(narg *Options) (*Client, error) {
 }
 
 func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMarshaler) error {
+	if !ns.hasRegisteredStream() {
+		return NewConnectErr(-3, errors.New("no net struct"))
+	}
 	if ns.g.Debug {
 		ns.g.Log.Println("NET_CONNECT", host, port)
-	}
-	if ns == nil {
-		return NewConnectErr(-3, errors.New("no net struct"))
 	}
 	if len(host) == 0 {
 		return NewConnectErr(-4, errors.New("empty hostname"))
@@ -101,19 +101,9 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 		return fmt.Errorf("cannot send data: %w", err)
 	}
 
-	retries, counter := 60, 0
-	for {
-		//counter = 0 // TODO: is this correct?
-		counter++
-		if counter > 20*retries {
-			return NewConnectErr(-23, errors.New("timeout"))
-		}
-		ns.recvLoop(RecvCanRead | RecvNoHooks | RecvJustOne)
-		ns.g.MaybeSendReliable()
-		if int(ns.seqRecv) >= seq {
-			break
-		}
-		ns.g.Sleep(30 * time.Millisecond)
+	// GAME.EXE 00554937 uses the same response wait as the map and session messages.
+	if code := ns.WaitServerResponse(seq, 60, RecvNoHooks|RecvJustOne); code != 0 {
+		return NewConnectErr(code, errors.New("timeout"))
 	}
 
 	if ns.g.Responded && ns.handle().Valid() {
@@ -158,26 +148,29 @@ func (ns *Client) DialWait(timeout time.Duration, send func(), check func() bool
 	return nil
 }
 
-func (ns *Client) WaitServerResponse(seq int, try int, flags RecvFlags) int {
-	if ns == nil {
+func (ns *Client) hasRegisteredStream() bool {
+	return ns != nil && ns.Conn != nil && ns.g.getForPacket(ns.ind).Get() == ns.Conn
+}
+
+// WaitServerResponse follows GAME.EXE 005525B0 (PE32 0x1525B0).
+func (ns *Client) WaitServerResponse(sequence int, tries int, flags RecvFlags) int {
+	if !ns.hasRegisteredStream() {
 		return -3
 	}
 	if ns.g.Debug {
-		ns.g.Log.Printf("nox_xxx_cliWaitServerResponse_5525B0: %d, %d, %d\n", seq, try, flags)
+		ns.g.Log.Printf("WaitServerResponse_5525B0: %d, %d, %d\n", sequence, tries, flags)
 	}
 
-	if int(ns.seqRecv) >= seq {
-		return 0
-	}
-	for i := 0; i <= 20*try; i++ {
+	// The original compares signed sequence bytes and checks the poll limit after sleeping.
+	target := int8(sequence)
+	pollLimit := int32(tries) * 20
+	for poll := int32(1); ns.seqRecv < target; poll++ {
 		ns.g.Sleep(50 * time.Millisecond)
+		if poll > pollLimit {
+			return -23
+		}
 		ns.recvLoop(flags | RecvCanRead)
 		ns.g.MaybeSendReliable()
-		if int(ns.seqRecv) >= seq {
-			return 0
-		}
-		// FIXME(awesie)
-		return 0
 	}
-	return -23
+	return 0
 }

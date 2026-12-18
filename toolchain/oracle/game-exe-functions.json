@@ -34160,6 +34160,20 @@
       "purpose": "signed 64-bit division helper used by the high-resolution clock and its calibration"
     },
     {
+      "name": "waitForClientStreamResponse_5525B0",
+      "address": "0x005525B0",
+      "size": 129,
+      "sha256": "f5ca4e63ad013ec81432fb1897e4fa2b7ae1b4a4f25d4aefed5b3a28e5e8293d",
+      "purpose": "Complete connected-stream response wait. Compares signed sequence bytes, sleeps for 50ms before checking the poll limit, receives with the poll flag, and services reliable sends after each receive."
+    },
+    {
+      "name": "clientDialWaitServerResponse_554931",
+      "address": "0x00554931",
+      "size": 14,
+      "sha256": "cfe2a506378169df232ed15dc0150e2ab95e1410e9fb0feeb64ac40ea354e9f7",
+      "purpose": "The original game stream calls the same response wait with sixty retry units and receive flags 6 after sending its initial connect request."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

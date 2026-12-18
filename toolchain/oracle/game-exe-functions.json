@@ -34405,6 +34405,13 @@
       "purpose": "Sends one unbuffered shutdown acknowledgement before calling the client shutdown procedure."
     },
     {
+      "name": "receiveGameSettings_48F297",
+      "address": "0x0048F297",
+      "size": 465,
+      "sha256": "7db43feee65a3962ac29f546f070fe3211a3a7bd7e6bf66a70b927be9eaf0bb7",
+      "purpose": "Applies newer settings to a remote client, compares the time byte and score word, restores Quest player state when leaving Quest and exits active play when the initial-map flag is clear. PE32 file offset 0x08F297."
+    },
+    {
       "name": "writeImmediateUnreliableDatagram_552805",
       "address": "0x00552805",
       "size": 139,

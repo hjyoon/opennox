@@ -10,7 +10,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -35,24 +34,24 @@ func receiveGameSettings_48F297(data []byte) {
 	if noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
+	gameFlags := noxflags.GameFlag(binary.LittleEndian.Uint32(data[server.GameSettingsGameFlagsOffset:]))
 	noxflags.UnsetGame(noxflags.GameServerSettings)
-	noxflags.SetGame(noxflags.GameFlag(binary.LittleEndian.Uint32(data[server.GameSettingsGameFlagsOffset:])))
+	noxflags.SetGame(gameFlags)
 	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
 	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
 	setServerPlayerLimit_409F80(int32(data[server.GameSettingsPlayerLimitOffset]))
 
-	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])
 	timeLimit := data[server.GameSettingsTimeLimitOffset]
-	if int(int8(settings[server.SettingsTimeLimitOffset])) != int(timeLimit) || binary.LittleEndian.Uint16(settings[server.SettingsScoreLimitOffset:]) != scoreLimit {
+	if settings.TimeLimitMinutes != timeLimit || settings.ScoreLimit != scoreLimit {
 		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
-	binary.LittleEndian.PutUint16(settings[server.SettingsScoreLimitOffset:], scoreLimit)
-	settings[server.SettingsTimeLimitOffset] = timeLimit
-	if data[server.GameSettingsGameFlagsOffset]&byte(noxflags.GameModeChat) == 0 {
-		modeFlags := binary.LittleEndian.Uint16(data[server.GameSettingsGameFlagsOffset:])
-		binary.LittleEndian.PutUint16(settings[server.SettingsModeFlagsOffset:], modeFlags)
-		alloc.StrCopy(settings[:server.SettingsMapNameSize], CurrentMapName_409B40())
+	settings.ScoreLimit = scoreLimit
+	settings.TimeLimitMinutes = timeLimit
+	if !gameFlags.Has(noxflags.GameModeChat) {
+		settings.GameFlags = uint16(gameFlags)
+		settings.SetMapName(CurrentMapName_409B40())
 	}
 	if !noxflags.HasGame(noxflags.GameModeCTF) {
 		hideCTFHUD455C10()
@@ -70,9 +69,10 @@ func receiveGameSettings_48F297(data []byte) {
 		for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 			s.ClientPlayerRespawn417680(player, 255)
 		}
-		if !noxflags.HasGame(noxflags.GameInitialMapLoaded) && GameGetPlayState() == 3 {
-			Nox_game_exit_xxx2()
-		}
+	}
+	// GAME.EXE 0048F436 checks the map flag after the optional Quest cleanup.
+	if !noxflags.HasGame(noxflags.GameInitialMapLoaded) && GameGetPlayState() == 3 {
+		Nox_game_exit_xxx2()
 	}
 }
 

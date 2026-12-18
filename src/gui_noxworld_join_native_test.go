@@ -5,10 +5,12 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"log/slog"
 	"net"
 	"net/netip"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"runtime"
 	"strings"
@@ -16,6 +18,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/noxnet/netxfer"
@@ -24,6 +27,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/discover"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
@@ -45,6 +49,7 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
 		"display-limited", "display-unlimited", "display-unknown", "display-extended",
+		"advertised-quest", "advertised-arena",
 	} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
@@ -121,7 +126,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	noxServer = &Server{Server: s}
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
-	noxClient = &Client{Client: &client.Client{Server: s, GUI: g}}
+	noxClient = &Client{Client: &client.Client{Log: slog.Default(), Server: s, GUI: g}}
 	gui.MainBg = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	g.NewWindowRaw(gui.MainBg, gui.StatusEnabled, 0, 0, 10, 10, nil).SetID(99)
 	var events []string
@@ -152,6 +157,11 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	lobbyBroadcast = conn
 	endpoint := peer.LocalAddr().(*net.UDPAddr).AddrPort()
 	srv := discover.Server{Game: lobby.Game{Address: endpoint.Addr().String(), Port: int(endpoint.Port())}}
+	if strings.HasPrefix(mode, "advertised-") {
+		testNoxWorldAdvertisedJoinMode(t, g, srv, mode == "advertised-quest")
+		t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
+		return
+	}
 	var wantMax image.Point
 	display, checkDisplay := map[string]byte{
 		"display-limited":   0x81,
@@ -347,4 +357,61 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		t.Fatal("unknown child mode")
 	}
 	t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
+}
+
+func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Server, quest bool) {
+	t.Helper()
+	originalData := datapath.Data()
+	data := t.TempDir()
+	datapath.SetData(data)
+	t.Cleanup(func() { datapath.SetData(originalData) })
+	questChecks := 0
+	legacy.Nox_client_countPlayerFiles04_4DC7D0 = func() int {
+		questChecks++
+		return 0
+	}
+	var openedClassPicker bool
+	legacy.Nox_new_window_from_file = func(name string, proc gui.WindowFunc) *gui.Window {
+		if name != "SelClass.wnd" {
+			t.Fatalf("unexpected picker window %q", name)
+		}
+		openedClassPicker = true
+		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 460, proc)
+		for _, id := range []uint{601, 602, 603, 610} {
+			g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(id)
+		}
+		return root
+	}
+	wantMode := noxflags.GameModeArena
+	room.Mode = lobby.ModeQuest
+	if quest {
+		wantMode = noxflags.GameModeQuest
+		room.Mode = lobby.ModeArena
+	}
+	room.FilterInfo = &discover.ServerFilterInfo{Flags: uint16(wantMode | noxflags.GameOnline)}
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient | noxflags.GameModeChat)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	st := &noxWorldNativeState{root: root}
+	st.startSlideIn()
+	if err := st.beginNoxWorldJoin(room); err != nil {
+		t.Fatal(err)
+	}
+	if !openedClassPicker || noxClient.GameGetStateCode() != client.StateClassSelect {
+		t.Fatal("join did not open the class picker")
+	}
+	if got := noxflags.GetGame() & noxflags.GameModeMask; got != wantMode ||
+		noxflags.HasGame(noxflags.GameHost) || !noxflags.HasGame(noxflags.GameClient) {
+		t.Errorf("join set flags %v, want client with mode %v", noxflags.GetGame(), wantMode)
+	}
+	wantQuest := 0
+	if quest {
+		wantQuest = 1
+	}
+	if got := memmap.Uint32(0x5D4594, legacy.QuestJoinSelectionOffset_750458); got != uint32(wantQuest) ||
+		questChecks != wantQuest {
+		t.Errorf("Quest join selection = %d and Quest save scans = %d, want both %d", got, questChecks, wantQuest)
+	}
+	if _, err := os.Stat(filepath.Join(data, "Save")); quest && !os.IsNotExist(err) || !quest && err != nil {
+		t.Errorf("save directory after joining mode %v: %v", wantMode, err)
+	}
 }

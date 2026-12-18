@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"fmt"
 	"image"
 	"net/netip"
 	"slices"
@@ -264,7 +265,8 @@ func TestNoxWorldGameModeStringsMatchLegacyPriority(t *testing.T) {
 		lobby.ModeCoop:        "[Arena]",
 		lobby.ModeCustom:      "[Arena]",
 	} {
-		if got := noxWorldGameModeString(mode, noxWorldTestLocalize); got != want {
+		room := discover.Server{Game: lobby.Game{Address: "192.0.2.1", Port: 18590, Mode: mode}}
+		if got := noxWorldServerRows([]discover.Server{room}, noxWorldTestLocalize)[0].mode; got != want {
 			t.Errorf("mode %q = %q, want %q", mode, got, want)
 		}
 	}
@@ -646,6 +648,9 @@ func TestNoxWorldServerInfoUsesAdvertisedSettings(t *testing.T) {
 			MapName: "WIZ01A", Resolution: 0x81,
 		},
 	}}, noxWorldTestLocalize)[0]
+	if row.mode != "[CTF]" || row.ping != "--" {
+		t.Errorf("room list showed mode %q and ping %q, want the advertised CTF mode and unknown ping", row.mode, row.ping)
+	}
 	got := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
 	want := []noxWorldInfoLine{
 		{"[Name]", 14}, {endpoint + ":18590", -1}, {"", -1},
@@ -658,5 +663,31 @@ func TestNoxWorldServerInfoUsesAdvertisedSettings(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("info lines = %+v, want %+v", got, want)
+	}
+}
+
+func TestNoxWorldServerRowsUseAdvertisedQuestStageAndBothAccessFlags(t *testing.T) {
+	for _, stage := range []uint16{0, 65535} {
+		room := discover.Server{
+			Game: lobby.Game{
+				Address: "192.0.2.1", Port: 18590,
+				Mode: lobby.ModeArena, Access: lobby.AccessOpen, Players: lobby.PlayersInfo{Cur: 2, Max: 10},
+			},
+			FilterInfo: &discover.ServerFilterInfo{
+				Flags: uint16(noxflags.GameModeCTF | noxflags.GameModeQuest), Status: 0x35, ScoreLimitOrQuestStage: stage,
+			},
+		}
+		row := noxWorldServerRows([]discover.Server{room}, noxWorldTestLocalize)[0]
+		if want := fmt.Sprintf("[Quest] %d", stage); row.mode != want {
+			t.Errorf("advertised stage %d: row mode = %q, want %q", stage, row.mode, want)
+		}
+		if row.status != "[Noxworld.wnd:private]+[Noxworld.wnd:closed]" || row.statusValue != 0x30 {
+			t.Errorf("row status = %q (%#x), want private and closed", row.status, row.statusValue)
+		}
+		lines := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
+		label := slices.Index(lines, noxWorldInfoLine{"[Stage]", 14})
+		if label < 0 || lines[label+1].text != fmt.Sprint(stage) {
+			t.Errorf("advertised stage %d missing from popup %+v", stage, lines)
+		}
 	}
 }

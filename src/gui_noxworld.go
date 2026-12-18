@@ -125,10 +125,6 @@ func noxWorldLocalizedString(id string) string {
 	return noxClient.Strings().GetStringInFile(strman.ID(id), noxWorldStringsFile)
 }
 
-func noxWorldGameModeString(mode lobby.GameMode, localize func(string) string) string {
-	return localize(legacy.WOLGameModeStringID(noxflags.GameFlag(gameModeToFlags(mode))))
-}
-
 func noxWorldTruncateServerName(s string) string {
 	// The original result record stores 15 bytes plus a NUL terminator.
 	// Keep that visible limit without leaving a split UTF-8 sequence behind.
@@ -311,10 +307,10 @@ type noxWorldInfoLine struct {
 func noxWorldServerInfoLines(row noxWorldServerRow, online bool, localize func(string) string) []noxWorldInfoLine {
 	// GAME.EXE 4394D0 draws the details separately from the list columns.
 	srv := row.server
-	flags := noxflags.GameFlag(gameModeToFlags(srv.Mode))
+	record := noxWorldServerRecord(srv)
+	flags := record.Flags()
 	mapName := srv.Map
 	if info := srv.FilterInfo; info != nil {
-		flags = noxflags.GameFlag(info.Flags)
 		mapName = info.MapName
 	}
 
@@ -343,8 +339,8 @@ func noxWorldServerInfoLines(row noxWorldServerRow, online bool, localize func(s
 	}
 	field("Ping", ping)
 	field("GameType", localize(legacy.WOLGameModeStringID(flags)))
-	if flags.Has(noxflags.GameModeQuest) && srv.Quest != nil {
-		field("Stage", strconv.Itoa(srv.Quest.Stage))
+	if flags.Has(noxflags.GameModeQuest) && (srv.FilterInfo != nil || srv.Quest != nil) {
+		field("Stage", strconv.Itoa(record.QuestLevel()))
 	}
 	field("Map", mapName)
 	lines = append(lines, gap)
@@ -403,29 +399,31 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		}
 		name = noxWorldTruncateServerName(name)
 
-		mode := noxWorldGameModeString(srv.Mode, localize)
-		if srv.Mode == lobby.ModeQuest && srv.Quest != nil {
-			mode = fmt.Sprintf("%s %d", mode, srv.Quest.Stage)
+		record := noxWorldServerRecord(srv)
+		flags := record.Flags()
+		mode := localize(legacy.WOLGameModeStringID(flags))
+		if flags.Has(noxflags.GameModeQuest) && (srv.FilterInfo != nil || srv.Quest != nil) {
+			mode = fmt.Sprintf("%s %d", mode, record.QuestLevel())
 		}
 
-		pingValue := int64(9999)
+		pingValue := int64(record.Ping())
 		ping := "--"
-		if srv.Ping > 0 {
-			pingValue = srv.Ping.Milliseconds()
+		if pingValue != 9999 {
 			ping = strconv.FormatInt(pingValue, 10)
 		}
 
-		statusValue := 0
+		// GAME.EXE 0043BB14–0043BBE1 displays both access bits when set.
+		access := server.ServerFlags(record.AccessFlags) & (server.ServerPrivate | server.ServerClosed)
 		var status string
-		switch srv.Access {
-		case lobby.AccessPassword:
-			statusValue = 0x20
+		switch access {
+		case server.ServerPrivate:
 			status = localize("Noxworld.wnd:private")
-		case lobby.AccessClosed:
-			statusValue = 0x10
+		case server.ServerClosed:
 			status = localize("Noxworld.wnd:closed")
+		case server.ServerPrivate | server.ServerClosed:
+			status = localize("Noxworld.wnd:private") + "+" + localize("Noxworld.wnd:closed")
 		default:
-			if srv.Players.Cur < srv.Players.Max {
+			if record.Players() < record.MaxPlayers() {
 				status = localize("Open")
 			} else {
 				status = localize("Full")
@@ -435,12 +433,12 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		rows = append(rows, noxWorldServerRow{
 			server:      srv,
 			name:        name,
-			players:     fmt.Sprintf("%d/%d", srv.Players.Cur, srv.Players.Max),
+			players:     fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()),
 			mode:        mode,
 			ping:        ping,
 			pingValue:   pingValue,
 			status:      status,
-			statusValue: statusValue,
+			statusValue: int(access),
 		})
 		if len(rows) == noxWorldMaxServers {
 			break
@@ -930,9 +928,11 @@ func leaveNoxWorldForPlayerSelection() {
 }
 
 func showNoxWorldPlayerSelection(quest bool) error {
-	hasPlayer := legacy.Nox_client_countPlayerFiles02_4DC630() != 0
+	var hasPlayer bool
 	if quest {
 		hasPlayer = legacy.Nox_client_countPlayerFiles04_4DC7D0() != 0
+	} else {
+		hasPlayer = legacy.Nox_client_countPlayerFiles02_4DC630() != 0
 	}
 	if hasPlayer {
 		legacy.SetCharacterSelectionExtraPop_4A7A70(1)
@@ -1010,9 +1010,13 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	noxflags.SetGame(noxflags.GameOnline)
 	// The local Client role is independent of hosting: CONNECT_RESULT_OK
 	// needs it to initialize things and rendering before the remote map.
-	noxflags.UnsetGame(noxflags.GameHost | noxflags.GameModeMask | noxflags.GameModeCoop)
-	noxflags.SetGame(noxflags.GameFlag(gameModeToFlags(srv.Mode)))
-	if srv.Mode == lobby.ModeQuest {
+	const modeMask = noxflags.GameModeMask | noxflags.GameModeCoop
+	noxflags.UnsetGame(noxflags.GameHost | modeMask)
+	// GAME.EXE 00439FD3 reads the selected record's Quest bit via 0043B340.
+	mode := noxWorldSelected.Flags() & modeMask
+	noxflags.SetGame(mode)
+	quest := mode.Has(noxflags.GameModeQuest)
+	if quest {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 		noxServer.setQuestModeSelection_4D6F60(1)
 		legacy.SetQuestJoinSelection_4D6F80(1)
@@ -1025,7 +1029,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	}
 
 	startNoxWorldJoin()
-	return st.slideToPlayerSelection(srv.Mode == lobby.ModeQuest)
+	return st.slideToPlayerSelection(quest)
 }
 
 // noxGameShowGameSelNative owns the Nox World window through native pointers.

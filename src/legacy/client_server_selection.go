@@ -270,6 +270,11 @@ func SelectedLobbyIPv4_43B300() netip.Addr {
 // parseLegacyIPv4 accepts the historical one- to four-part inet_addr syntax.
 // Earlier parts occupy one byte each. The remaining bits encode the last part.
 func parseLegacyIPv4(text string) netip.Addr {
+	text, _, _ = strings.Cut(text, "\x00")
+	// Winsock inet_addr treats the single ASCII space as INADDR_ANY.
+	if text == " " {
+		return netip.IPv4Unspecified()
+	}
 	if canonical, err := netip.ParseAddr(text); err == nil && canonical.Is4() {
 		return canonical
 	}

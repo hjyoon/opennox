@@ -578,6 +578,8 @@
 
 | G306 Nox World 참가 시 광고된 최대 해상도 | 원본 LAN 응답 처리 `004376C1`–`004376CB`는 데이터그램 19번 바이트를 방 레코드 `+0x66`에 저장한다. 참가 처리 `0043B3E1`–`0043B412`는 비트 `0x80`이 켜지면 하위 7비트의 모드를 조회한다. 제한이 없거나 모드를 찾지 못하면 1024×768을 설정한다. 새 브라우저를 여는 `00438060`에서도 같은 기본값을 설정한다. | 이전 Go는 필터 계산에서만 광고된 표시 바이트를 사용했고, 참가 준비에서는 이전 경기의 제한이 남았다. 필터와 참가가 광고 레코드를 공유하고 새 브라우저와 제한 없는 참가에서 빌드의 기본 상한을 사용한다. 일반판은 원본의 모드 0–2와 1024×768 기본값을 쓰고, HD판은 확장 해상도 표와 3840×2160 기본값을 사용한다. 원본의 전체 표시 바이트와 이전 상한 두 가지를 조합한 512건을 대조했다. 로컬 UDP 승인 뒤 실제 참가 콜백에서도 일반판과 HD판의 처리를 검증했다. [방 레코드](../src/gui_noxworld.go) · [참가 시 상한](../src/gameloop.go) · [로컬 참가 회귀](../src/gui_noxworld_join_native_test.go) |
 
+| G307 Winsock IPv4 문자열의 끝과 단일 공백 | `GAME.EXE` `0043B315`와 WOLAPI `21001D48`은 `WSOCK32.dll`의 `inet_addr`에 C 문자열을 넘긴다. WOLAPI는 숫자로 시작하는 호스트에서 이 경로를 사용한다. 대조한 Winsock은 첫 NUL에서 문자열을 끝내고, ASCII 공백 하나만 있으면 0.0.0.0을 반환한다. | 공용 Go IPv4 변환도 첫 NUL과 단일 공백을 같은 방식으로 처리한다. Wine 10의 WSOCK32와 WS2_32에서 리터럴 121건의 결과가 일치했고 Go 결과도 같은 표와 일치했다. 빈 문자열은 Windows Server 2003 이후 계약과 같은 `INADDR_NONE`을 반환한다. XP 계열에 문서화된 빈 문자열 동작은 0.0.0.0이다. [Go 변환](../src/legacy/client_server_selection.go) · [IPv4 경계 회귀](../src/legacy/client_server_selection_test.go) · [Microsoft Winsock 문서](https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-inet_addr) |
+
 ## 성능·네트워크 시간·마우스 진단
 
 | 항목 | 차이 또는 보고와 처리 | 근거와 상태 |

@@ -83,6 +83,48 @@ func useServerOptionEditTestStrings(t *testing.T, sm *strman.StringManager) {
 	t.Cleanup(func() { GetServer = getServer })
 }
 
+func TestServerPerformanceRefreshPreservesRadioState4BE120(t *testing.T) {
+	useServerOptionEditTestStrings(t, strman.New())
+	oldMode, oldInternet, oldWindow := connectionMode_59C56C, internetGameFlag_85B7B0, serverPerformanceWindow
+	t.Cleanup(func() {
+		connectionMode_59C56C, internetGameFlag_85B7B0, serverPerformanceWindow = oldMode, oldInternet, oldWindow
+	})
+	SetConnectionMode_43AF50(2)
+
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 50, 50, nil)
+	serverPerformanceWindow = root
+	minimum := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 10, nil)
+	minimum.SetID(performanceLatencyMinimumID)
+	average := g.NewWindowRaw(root, gui.StatusEnabled, 0, 12, 20, 10, nil)
+	average.SetID(performanceLatencyAverageID)
+	setOptionRadio(average, true)
+	entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 21, 12, 20, 14,
+		&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 16})
+	entry.SetID(performanceLatencyDelayID)
+
+	settings := new(server.Settings)
+	settings.SetLatencyMode(0xffffffff)
+	settings.SetLatencyDelay(0xffffff9c)
+	if got := refreshServerPerformance_4BE120(settings); got != 2 {
+		t.Fatalf("LAN refresh returned %d, want 2", got)
+	}
+	if average.DrawData().StateFlags&4 == 0 || minimum.DrawData().StateFlags&4 != 0 || !entry.GetFlags().Has(gui.StatusEnabled) {
+		t.Fatal("an unknown latency mode changed existing input and radio state")
+	}
+	reply := entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
+	if got := alloc.GoString16((*uint16)(gui.EventRespPtr(reply))); got != "-100" {
+		t.Fatalf("displayed latency %q, want -100", got)
+	}
+
+	settings.SetLatencyMode(server.LatencyCompensationMinimum)
+	refreshServerPerformance_4BE120(settings)
+	if average.DrawData().StateFlags&4 == 0 || minimum.DrawData().StateFlags&4 == 0 || entry.GetFlags().Has(gui.StatusEnabled) {
+		t.Fatal("minimum mode failed to select its radio and disable fixed delay entry")
+	}
+}
+
 func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
 	t.Chdir(t.TempDir())
 	useServerOptionEditTestStrings(t, strman.New())

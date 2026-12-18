@@ -9989,11 +9989,39 @@
       "purpose": "Selects the LAN or Internet performance window table and passes its language slot to the window loader."
     },
     {
+      "name": "positionServerPerformanceWindow_4BE01C",
+      "address": "0x004BE01C",
+      "size": 248,
+      "sha256": "0c928e6f2ee408f6cdddc121a4a7cbfbbe97f8d389c948178c4f2fece6cafc96",
+      "purpose": "Publishes the root, sets up the modal, reads the connection mode to position it, and attaches the latency panel and Internet audio slider."
+    },
+    {
+      "name": "refreshServerPerformance_4BE120",
+      "address": "0x004BE120",
+      "size": 416,
+      "sha256": "7ffa26f51cd42957a99c6d1f0ba71f1af18b6f1dc4d9feb5f63034c177dabe41",
+      "purpose": "Refreshes the checkbox and signed delay text, sets only the selected radio for modes zero through three, and refreshes the audio group in Internet mode. Includes the mode jump table."
+    },
+    {
+      "name": "updateServerAudioFalloff_4BE2C0",
+      "address": "0x004BE2C0",
+      "size": 84,
+      "sha256": "f447d1015f719b3b0fbc57bd5b0ffcffc8c7303c0eae2c447de0ae16daeff70a",
+      "purpose": "Stores the audio threshold DWORD, formats the localized caption and dispatches it to the audio description widget."
+    },
+    {
       "name": "consumeServerPerformanceInput_4BE320",
       "address": "0x004BE320",
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
       "purpose": "Returns one without reading the window or event payload. PE32 file offset 0x0BE320."
+    },
+    {
+      "name": "handleServerPerformanceEvent_4BE330",
+      "address": "0x004BE330",
+      "size": 721,
+      "sha256": "1c7f8c15e7559a4981ca47dedc2cfccb9546727c22cc5922825fed832667cf27",
+      "purpose": "Handles focus and Return edits, radio and checkbox activation, slider updates and modal close. Includes both control dispatch tables."
     },
     {
       "name": "selectImageAnimationFrame_4BE640",

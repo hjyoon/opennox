@@ -6,13 +6,24 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
+	performanceSkeletonsID                 = 2102
+	performanceGesturesID                  = 2103
+	performanceLatencyPanelID              = 2104
+	performanceLatencyOffID                = 2106
+	performanceLatencyMinimumID            = 2107
+	performanceLatencyAverageID            = 2108
+	performanceLatencyFixedID              = 2109
+	performanceLatencyDelayID              = 2110
 	performanceAudioThresholdSliderID      = 2119
 	performanceAudioThresholdDescriptionID = 2120
+	performanceDoneID                      = 2130
+	performanceAudioCaptionOffset_715D00   = 0x715D00 - 0x5D4594
 	serverPerformanceStrings               = `C:\NoxPost\src\client\Gui\ServOpts\advserv.c`
 )
 
@@ -30,10 +41,8 @@ func openServerPerformanceOptions_4BDFD0() int32 {
 	settings := PublishedServerSettings_416640()
 	language := serverOptionWindowLanguage()
 	files := networkServerPerformanceFiles_5B2F50
-	position := image.Pt(15, 80)
 	if usesInternetServerControls() {
 		files = internetServerPerformanceFiles_5B2F78
-		position.Y = 55
 	}
 	resource := files.forLanguage(language)
 	if resource == "" {
@@ -55,15 +64,21 @@ func openServerPerformanceOptions_4BDFD0() int32 {
 		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
 	}
 	host := serverOptionChild(nil, 10100)
+	position := image.Pt(15, 80)
+	if usesInternetServerControls() {
+		position.Y = 55
+	}
 	root.SetPos(host.Offs().Add(position))
-	if panel := root.ChildByID(2104); panel != nil {
+	if panel := root.ChildByID(performanceLatencyPanelID); panel != nil {
 		panel.DrawData().Window = root
 		setPerformanceCallback(panel)
 	}
-	if audioSlider := root.ChildByID(performanceAudioThresholdSliderID); audioSlider != nil {
-		audioSlider.DrawData().Window = root
+	if usesInternetServerControls() {
+		if audioSlider := root.ChildByID(performanceAudioThresholdSliderID); audioSlider != nil {
+			audioSlider.DrawData().Window = root
+		}
 	}
-	return refreshServerPerformance(settings)
+	return refreshServerPerformance_4BE120(settings)
 }
 
 func setPerformanceCallback(win *gui.Window) {
@@ -85,35 +100,34 @@ func setOptionRadio(win *gui.Window, selected bool) {
 	}
 }
 
-func refreshServerPerformance(settings *server.Settings) int32 {
+func refreshServerPerformance_4BE120(settings *server.Settings) int32 {
 	root := serverPerformanceWindow
 	if settings == nil || root == nil {
 		return 0
 	}
-	setOptionRadio(root.ChildByID(2102), binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0)
-	setOptionRadio(root.ChildByID(2103), binary.LittleEndian.Uint32(settings.BroadcastGestures[:]) != 0)
-	entry := root.ChildByID(2110)
+	setOptionRadio(root.ChildByID(performanceSkeletonsID), binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0)
+	setOptionRadio(root.ChildByID(performanceGesturesID), binary.LittleEndian.Uint32(settings.BroadcastGestures[:]) != 0)
+	entry := root.ChildByID(performanceLatencyDelayID)
 	if entry != nil {
 		serverOptionIntText(entry, int32(settings.LatencyDelay()), ^uintptr(0))
 	}
 	mode := settings.LatencyMode()
-	for id := uint(2106); id <= 2109; id++ {
-		setOptionRadio(root.ChildByID(id), false)
-	}
 	if mode <= server.LatencyCompensationFixed {
-		setOptionRadio(root.ChildByID(2106+uint(mode)), true)
+		// GAME.EXE 004BE26A sets only the selected bit after updating the entry.
+		entry.SetEnabled(mode == server.LatencyCompensationFixed)
+		setOptionRadio(root.ChildByID(performanceLatencyOffID+uint(mode)), true)
 	}
-	entry.SetEnabled(mode == server.LatencyCompensationFixed)
-	if audioSlider := root.ChildByID(performanceAudioThresholdSliderID); audioSlider != nil {
-		threshold := binary.LittleEndian.Uint32(settings.AudioThreshold[:])
-		serverOptionEvent(audioSlider, 16394, uintptr(threshold), 0)
-		return updateServerAudioFalloff(int32(threshold))
+	if !usesInternetServerControls() {
+		return int32(ConnectionMode_43AF70())
 	}
-	return 0
+	audioSlider := root.ChildByID(performanceAudioThresholdSliderID)
+	serverOptionEvent(audioSlider, gui.EventSliderSetValue, uintptr(binary.LittleEndian.Uint32(settings.AudioThreshold[:])), 0)
+	return updateServerAudioFalloff(int32(binary.LittleEndian.Uint32(settings.AudioThreshold[:])))
 }
 
-func performanceRate(entry *gui.Window) (uint32, bool) {
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(entry, gui.EventEntryGetData, 0, 0)))
+func readServerPerformanceDelay(entry *gui.Window) (uint32, bool) {
+	reply := entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
+	text := (*uint16)(gui.EventRespPtr(reply))
 	if text == nil || *text == 0 {
 		return 0, false
 	}
@@ -122,65 +136,65 @@ func performanceRate(entry *gui.Window) (uint32, bool) {
 
 func serverPerformanceEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	first, second := event.EventArgsC()
-	return gui.RawEventResp(handleServerPerformanceEvent(int32(event.EventCode()), first, second))
+	return gui.RawEventResp(handleServerPerformanceEvent_4BE330(int32(event.EventCode()), first, second))
 }
 
-func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
-	settings := PublishedServerSettings_416640()
-	if event > 0x4007 {
-		switch event {
-		case gui.EventSliderChanged:
-			updateServerAudioFalloff(int32(second))
-			Nox_xxx_gameSetAudioFadeoutMb_501AC0(int(int32(second)))
-		case gui.EventEntryCommit:
-			if entry := AsWindowP(alloc.PointerFromNativeWord(first)); entry != nil {
-				if value, ok := performanceRate(entry); ok && entry.ID() == 2110 {
-					settings.SetLatencyDelay(value)
-				}
-			}
-		}
-		return 1
-	}
-	if event == 16387 {
-		entry := serverOptionChild(serverPerformanceWindow, uint(int32(second)))
+func handleServerPerformanceEvent_4BE330(event int32, first, second uintptr) int32 {
+	switch event {
+	case gui.EventControlFocusChanged:
+		entryID := uint(int32(second))
+		entry := serverOptionChild(serverPerformanceWindow, entryID)
+		settings := PublishedServerSettings_416640()
 		if entry == nil || uint16(first) == 1 {
 			return 0
 		}
-		if value, ok := performanceRate(entry); ok && second == 2110 {
+		if value, ok := readServerPerformanceDelay(entry); ok && entryID == performanceLatencyDelayID {
 			settings.SetLatencyDelay(value)
 		}
-		return 1
-	}
-	control := AsWindowP(alloc.PointerFromNativeWord(first))
-	if event != 16391 || control == nil {
-		return 1
-	}
-	id := control.ID()
-	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	switch id {
-	case 2102:
-		field := settings.PlayerSkeletons[:]
-		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
-	case 2103:
-		field := settings.BroadcastGestures[:]
-		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
-	case 2106, 2107, 2108, 2109:
-		mode := server.LatencyCompensationMode(id - 2106)
-		serverOptionChild(serverPerformanceWindow, 2110).SetEnabled(mode == server.LatencyCompensationFixed)
-		settings.SetLatencyMode(mode)
-		setLatencyCompensationReportPendingNative_40A6A0(1)
-	case 2130:
-		CloseServerPerformanceOptions_4BE610()
+	case gui.EventEntryCommit:
+		settings := PublishedServerSettings_416640()
+		if entry := AsWindowP(alloc.PointerFromNativeWord(first)); entry != nil {
+			if value, ok := readServerPerformanceDelay(entry); ok && entry.ID() == performanceLatencyDelayID {
+				settings.SetLatencyDelay(value)
+			}
+		}
+	case gui.EventSliderChanged:
+		threshold := int32(second)
+		updateServerAudioFalloff(threshold)
+		Nox_xxx_gameSetAudioFadeoutMb_501AC0(int(threshold))
+	case gui.EventControlActivated:
+		control := AsWindowP(alloc.PointerFromNativeWord(first))
+		pressServerPerformanceControl_4BE3E6(control.ID())
 	}
 	return 1
+}
+
+func pressServerPerformanceControl_4BE3E6(id uint) {
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
+	switch id {
+	case performanceSkeletonsID:
+		field := PublishedServerSettings_416640().PlayerSkeletons[:]
+		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
+	case performanceGesturesID:
+		field := PublishedServerSettings_416640().BroadcastGestures[:]
+		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
+	case performanceLatencyOffID, performanceLatencyMinimumID, performanceLatencyAverageID, performanceLatencyFixedID:
+		settings := PublishedServerSettings_416640()
+		mode := server.LatencyCompensationMode(id - performanceLatencyOffID)
+		serverOptionChild(serverPerformanceWindow, performanceLatencyDelayID).SetEnabled(mode == server.LatencyCompensationFixed)
+		settings.SetLatencyMode(mode)
+		setLatencyCompensationReportPendingNative_40A6A0(1)
+	case performanceDoneID:
+		CloseServerPerformanceOptions_4BE610()
+	}
 }
 
 func updateServerAudioFalloff(value int32) int32 {
 	settings := PublishedServerSettings_416640()
 	binary.LittleEndian.PutUint32(settings.AudioThreshold[:], uint32(value))
-	dst := serverOptionsTextBuffer(1316716)
+	dst := serverOptionsTextBuffer(performanceAudioCaptionOffset_715D00)
 	format := loadLocalizedString("AudCullDesc", serverPerformanceStrings)
 	formatServerOptionLabel(dst, format, formatValue{number: value})
 	control := serverOptionChild(serverPerformanceWindow, performanceAudioThresholdDescriptionID)
-	return int32(serverOptionText(control, 16385, unsafe.Pointer(dst), ^uintptr(0)))
+	return int32(serverOptionText(control, gui.EventStaticTextSetText, unsafe.Pointer(dst), ^uintptr(0)))
 }

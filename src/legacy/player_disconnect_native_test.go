@@ -48,7 +48,7 @@ func TestPlayerDepartureRefreshesSettingsInOriginalPrimaryMode_4DEA00(t *testing
 		SetConnectionMode_43AF50(int(oldMode))
 		SetInternetGameFlag_85B7B0(oldInternet)
 	})
-	var region [256]byte
+	var region [320]byte
 	var dirty uint32
 	const mapName = "bludeath"
 	mapWord := unsafe.Pointer(alloc.InternCString(mapName))
@@ -79,7 +79,8 @@ func TestPlayerDepartureRefreshesSettingsInOriginalPrimaryMode_4DEA00(t *testing
 	SetConnectionMode_43AF50(1)
 	SetInternetGameFlag_85B7B0(0)
 	refreshInternetSettingsAfterDeparture_4DEA00()
-	if counted != 1 || dirty != 1 || alloc.GoStringS(region[:9]) != mapName {
-		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, alloc.GoStringS(region[:9]))
+	published := int(publishedServerSettingsOffset_62F0D0-GameSettingsRecordTableOffset_62F048) + wolPublishedRulesOffsetPE32
+	if got := alloc.GoStringS(region[published:][:server.SettingsMapNameSize]); counted != 2 || dirty != 0 || got != mapName {
+		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, got)
 	}
 }

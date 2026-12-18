@@ -281,9 +281,6 @@ func wolGameListingUpdatePending_416650() int32 {
 	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
 }
 
-// PublishUpdatedWOLRules_416690 represents the original WOL rules update.
-// The port currently keeps the legacy disabled publication path.
-func PublishUpdatedWOLRules_416690() {}
 func clientGameSettingsAcquired_4169C0() int32 {
 	return int32(gameSettingsDWORD4161E0(clientGameSettingsAcquiredOffset_62F18C))
 }

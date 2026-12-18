@@ -898,12 +898,13 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	return true
 }
 
-// GAME.EXE 004D29CF updates local ladder and input state after announcing a map.
-// The surrounding rules and results calls belong to the old WOL service.
+// GAME.EXE 004D29CF updates the Westwood rules, ladder and input state after
+// announcing a map. The results calls use the old WOL service.
 func (s *Server) updateWOLMapTransitionState_4D29CF() {
 	if legacy.ConnectionMode_43AF70() != 1 {
 		return
 	}
+	legacy.PublishUpdatedWOLRules_416690()
 	if !noxflags.HasGame(noxflags.GameModeChat) {
 		markLegacyInputSlotFrame_4160D0(inputSlotWOLStatsReport)
 		return

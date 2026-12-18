@@ -9,23 +9,33 @@ import (
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 	const ladders = noxflags.GameIndividualLadder | noxflags.GameClanLadder
-	oldServer, oldMode := noxServer, legacy.ConnectionMode_43AF70()
+	oldServer, oldMode, oldInternet := noxServer, legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
 	oldFlags, oldGameplay := noxflags.GetGame(), noxflags.GetGamePlay()
 	oldSlots := legacyInputSlotFrames_62EFD8
+	const settingsSize = 0x62F179 - 0x62F048
+	settings := memmap.Slice(0x5D4594, legacy.GameSettingsRecordTableOffset_62F048)[:settingsSize]
+	oldSettings := bytes.Clone(settings)
+	questSelection := memmap.PtrUint32(0x5D4594, legacy.QuestModeSelectionOffset_750454)
+	oldQuestSelection := *questSelection
+	*questSelection = 0
 	t.Cleanup(func() {
 		noxServer = oldServer
 		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 		noxflags.UnsetGamePlay(noxflags.GetGamePlay())
 		noxflags.SetGamePlay(oldGameplay)
 		legacyInputSlotFrames_62EFD8 = oldSlots
+		copy(settings, oldSettings)
+		*questSelection = oldQuestSelection
 	})
 
 	for _, tc := range []struct {
@@ -73,6 +83,9 @@ func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 				}
 				if core.Teams.Count() != 0 || !noxflags.HasGame(noxflags.GameClanLadder) {
 					t.Fatal("team reset must follow team retirement and precede clearing the ladder flags")
+				}
+				if getServerSettings().Settings2().GameFlags&uint16(noxflags.GameClanLadder) == 0 {
+					t.Fatal("team reset preceded publication of the clan rules")
 				}
 				resets++
 				return 1

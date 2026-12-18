@@ -292,6 +292,7 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 	}
 }
 func TestGameSettingsNativeOldC4161E0(t *testing.T) {
+	setGameSettingsFixtureConnectionMode(t)
 	inputs, refs := gameSettingsLoad4161E0(t)
 	for _, backend := range []string{"Go", "C"} {
 		t.Run(backend, func(t *testing.T) {
@@ -301,7 +302,19 @@ func TestGameSettingsNativeOldC4161E0(t *testing.T) {
 		})
 	}
 }
+
+func setGameSettingsFixtureConnectionMode(t *testing.T) {
+	t.Helper()
+	mode, internet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
+	SetConnectionMode_43AF50(2)
+	t.Cleanup(func() {
+		SetConnectionMode_43AF50(int(mode))
+		SetInternetGameFlag_85B7B0(internet)
+	})
+}
+
 func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
+	setGameSettingsFixtureConnectionMode(t)
 	if gameSettingsCurrent4161E0() != nil {
 		t.Fatal("leaked observer")
 	}
@@ -347,7 +360,7 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 			*cell = 0x12345678
 			gameSettingsCall4161E0(backend, gameSettingsInput4161E0{Entry: 0x416690})
 			if !bytes.Equal(snapshot, window) || *cell != 0x12345678 {
-				t.Fatal("current disabled690 no-op")
+				t.Fatal("publishing outside primary connection mode 1 changed the record")
 			}
 		})
 	}

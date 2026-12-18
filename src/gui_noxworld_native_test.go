@@ -609,11 +609,14 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	} {
 		// Selecting the same row again must not stack a second copy of the popup.
 		for range 2 {
-			if err := st.selectServer(0, image.Pt(300, 120)); err != nil {
+			if err := st.selectServer(0, image.Pt(300, 40)); err != nil {
 				t.Fatal(err)
 			}
 		}
 		origin := info.GlobalPos()
+		if want := image.Pt(235, 55); origin != want {
+			t.Fatalf("server details opened at %v, want original list-mode position %v", origin, want)
+		}
 		st.dismissInfoOutside(origin.Add(tc.edge))
 		if info.GetFlags().IsHidden() || g.StackHead() != info || st.selected != 0 || noxWorldSelected == nil {
 			t.Fatalf("popup closed on the inclusive boundary %v", tc.edge)
@@ -637,18 +640,7 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	}
 }
 
-func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T) {
-	for _, tc := range []struct {
-		in, want image.Point
-	}{
-		{image.Pt(0, 0), image.Pt(216, 27)},
-		{image.Pt(400, 200), image.Pt(335, 180)},
-		{image.Pt(640, 480), image.Pt(470, 331)},
-	} {
-		if got := noxWorldInfoPosition(tc.in); got != tc.want {
-			t.Errorf("popup position for %v = %v, want %v", tc.in, got, tc.want)
-		}
-	}
+func TestNoxWorldServerInfoPopupMatchesLegacyCoreFields(t *testing.T) {
 	row := noxWorldServerRow{
 		name:    "quest-server",
 		players: "2/4",
@@ -672,6 +664,22 @@ func TestNoxWorldServerInfoPopupMatchesLegacyPlacementAndCoreFields(t *testing.T
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("info lines = %+v, want %+v", got, want)
+	}
+}
+
+func TestNoxWorldServerInfoPositionMatchesLegacyBounds(t *testing.T) {
+	for _, tc := range []struct {
+		pos, want image.Point
+		list      bool
+	}{
+		{image.Pt(0, 0), image.Pt(216, 27), false},
+		{image.Pt(0, 0), image.Pt(216, 55), true},
+		{image.Pt(400, 200), image.Pt(335, 180), true},
+		{image.Pt(640, 480), image.Pt(470, 331), true},
+	} {
+		if got := legacy.WOLServerInfoPosition_439450(tc.pos, tc.list); got != tc.want {
+			t.Errorf("popup from %v (list=%v) opens at %v, want %v", tc.pos, tc.list, got, tc.want)
+		}
 	}
 }
 

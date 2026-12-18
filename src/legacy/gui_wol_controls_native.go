@@ -119,7 +119,7 @@ func sub_439450(x, y C.int, dst *C.uint32_t) *C.uint32_t {
 	if dst == nil {
 		return nil
 	}
-	p := constrainWOLDetails(image.Pt(int(x), int(y)))
+	p := WOLServerInfoPosition_439450(image.Pt(int(x), int(y)), LobbyListMode_59C570() == 1)
 	out := unsafe.Slice(dst, 2)
 	out[0], out[1] = C.uint32_t(p.X), C.uint32_t(p.Y)
 	return dst

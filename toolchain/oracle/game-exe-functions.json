@@ -11963,6 +11963,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the class-selected inventory respawn at 004EDD00"
     },
     {
+      "name": "checkQuestExpansionSKU_4D7700",
+      "address": "0x004D7700",
+      "size": 142,
+      "sha256": "8dfa5bf3795ca47c6fcd913baeed8baaebc7366cceb6d4be1e52166283b77956",
+      "purpose": "The original Quest detail gate queries the Windows installation SKU and compares it with 0x2500 as signed 32 bits."
+    },
+    {
       "name": "original_player_camper_reset_4D7C60",
       "address": "0x004D7C60",
       "size": 84,

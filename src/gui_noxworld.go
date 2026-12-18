@@ -289,13 +289,6 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 	return nil
 }
 
-func noxWorldInfoPosition(pos image.Point) image.Point {
-	return image.Pt(
-		min(max(pos.X-65, 216), 470),
-		min(max(pos.Y-20, 27), 331),
-	)
-}
-
 type noxWorldInfoLine struct {
 	text  string
 	color int
@@ -673,7 +666,7 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 		}
 	}
 	if st.info != nil {
-		st.info.SetPos(noxWorldInfoPosition(pos))
+		st.info.SetPos(legacy.WOLServerInfoPosition_439450(pos, true))
 		if st.info.ShowModal() != 0 {
 			st.info.Show()
 		}

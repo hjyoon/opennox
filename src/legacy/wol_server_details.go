@@ -16,7 +16,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func constrainWOLDetails(pos image.Point) image.Point {
+// WOLServerInfoPosition_439450 places the detail popup in the original virtual canvas.
+func WOLServerInfoPosition_439450(pos image.Point, listMode bool) image.Point {
 	x, y := int32(pos.X)-65, int32(pos.Y)-20
 	if x+130 > 600 {
 		x = 470
@@ -24,15 +25,15 @@ func constrainWOLDetails(pos image.Point) image.Point {
 	if y+120 > 451 {
 		y = 331
 	}
-	minY := uint32(27)
-	if LobbyListMode_59C570() == 1 {
+	minY := int32(27)
+	if listMode {
 		minY = 55
 	}
-	return image.Pt(int(max(x, 216)), int(int32(max(uint32(y), minY))))
+	return image.Pt(int(max(x, 216)), int(max(y, minY)))
 }
 
 func showWOLServerDetails(pos image.Point, record *Nox_gui_server_ent_t) image.Point {
-	pos = constrainWOLDetails(pos)
+	pos = WOLServerInfoPosition_439450(pos, LobbyListMode_59C570() == 1)
 	panel := wolWindowStorage.serverInfo
 	panel.SetParent(nil)
 	panel.ShowModal()

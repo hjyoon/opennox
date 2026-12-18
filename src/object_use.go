@@ -239,12 +239,15 @@ func drinkPotion_53EF70(user, potion *server.Object) bool {
 	) {
 		consumed = true
 	}
-	for _, t := range []struct {
-		SubClass object.FoodClass
-		Enchant  server.EnchantID
+	// GAME.EXE 0053F0FC–0053F26A rereads the item for each effect. Shield
+	// casts before fire protection and the remaining enchants.
+	for _, effect := range []struct {
+		subclass object.FoodClass
+		enchant  server.EnchantID
 	}{
 		{object.FoodHastePotion, server.ENCHANT_HASTED},
 		{object.FoodInvisibilityPotion, server.ENCHANT_INVISIBLE},
+		{subclass: object.FoodShieldPotion},
 		{object.FoodFireProtectPotion, server.ENCHANT_PROTECT_FROM_FIRE},
 		{object.FoodShockProtectPotion, server.ENCHANT_PROTECT_FROM_ELECTRICITY},
 		{object.FoodPoisonProtectPotion, server.ENCHANT_PROTECT_FROM_POISON},
@@ -252,16 +255,20 @@ func drinkPotion_53EF70(user, potion *server.Object) bool {
 		{object.FoodInfravisionPotion, server.ENCHANT_INFRAVISION},
 		{object.FoodVampirismPotion, server.ENCHANT_VAMPIRISM},
 	} {
-		if potion.SubClass().AsFood().Has(t.SubClass) {
-			legacy.Nox_xxx_buffApplyTo_4FF380(user, t.Enchant, int(s.SecToFrames(120)), 3)
-			consumed = true
+		if !potion.SubClass().AsFood().Has(effect.subclass) {
+			continue
 		}
-	}
-	if use != nil && potion.SubClass().AsFood().Has(object.FoodShieldPotion) {
-		s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, user, user, user, &server.SpellAcceptArg{
-			Obj: user,
-			Pos: user.WorldPosition,
-		}, int(amount))
+		if effect.subclass == object.FoodShieldPotion {
+			if use == nil {
+				continue
+			}
+			s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, user, user, user, &server.SpellAcceptArg{
+				Obj: user,
+				Pos: user.WorldPosition,
+			}, int(amount))
+		} else {
+			legacy.Nox_xxx_buffApplyTo_4FF380(user, effect.enchant, int(s.SecToFrames(120)), 3)
+		}
 		consumed = true
 	}
 	if consumed {

@@ -312,44 +312,26 @@ func noxnetCheckPassword(password noxnet.LobbyPassword) netmsg.Message {
 
 func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message {
 	s := noxServer
-	canReplaceObserver := false
 	settings := getServerSettings()
-	gameSettingsRecord_416590(0)
 
-	// TODO: This code is disabled because it causes issues with players reconnecting to the server.
-	//       For some reason the player record gets stuck in the server's player list, so this check fails.
-	if false {
-		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-			if it.JoinFlags == request.MissingSoloMaps {
-				if it.Serial() == request.Serial {
-					return &noxnet.MsgServerError{Err: noxnet.ErrDupSerial}
-				}
-			}
-		}
-	}
-
-	if vers := NoxVersion(request.Version); vers != NOX_CLIENT_VERS_CODE {
+	// The duplicate serial check at GAME.EXE 0055362E is disabled for LAN
+	// reconnects with lingering player records. See original-differences.md C84.
+	if NoxVersion(request.Version) != NOX_CLIENT_VERS_CODE {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongVer}
 	}
+	canReplaceObserver := false
+	// GAME.EXE 005536E4 uses observer space for unaffiliated players and
+	// for teams that cannot register. Either kind cannot replace an observer.
 	if legacy.PrivateChatTeamsEnabled_40A740() != 0 {
 		observerCount := legacy.Nox_xxx_countObserverPlayers_425BF0()
 		privateTeamID := request.PrivateTeamID
-		if privateTeamID == 0 {
-			if byte(observerCount) >= settings.PrivateObserverLimit {
-				return &noxnet.MsgServerError{Err: noxnet.ErrFull}
-			}
-		} else if s.Teams.ByPrivateTeamID_418AE0(int(privateTeamID)) != nil {
-			if observerCount > 0 {
-				canReplaceObserver = true
-			}
-		} else {
-			if byte(legacy.RegisteredTeamCount_417DE0()) >= settings.PrivateTeamLimit {
-				if byte(observerCount) >= settings.PrivateObserverLimit {
-					return &noxnet.MsgServerError{Err: noxnet.ErrFull}
-				}
-			} else if observerCount > 0 {
-				canReplaceObserver = true
-			}
+		teamAllowed := privateTeamID != 0 &&
+			(s.Teams.ByPrivateTeamID_418AE0(int(privateTeamID)) != nil ||
+				legacy.RegisteredTeamCount_417DE0() < int(settings.PrivateTeamLimit))
+		if teamAllowed {
+			canReplaceObserver = observerCount > 0
+		} else if observerCount >= int(settings.PrivateObserverLimit) {
+			return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 		}
 	}
 	if atCapacity {

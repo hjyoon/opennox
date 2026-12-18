@@ -209,8 +209,10 @@ func noxWorldServerProtocolVersion(srv discover.Server) NoxVersion {
 	if srv.ProtocolVersion != nil {
 		return NoxVersion(*srv.ProtocolVersion)
 	}
-	// HTTP/XWIS entries may not have a UDP response. Preserve their existing
-	// resolution-based hint only when no wire version was actually observed.
+	if srv.WestwoodProtocolVersion != nil {
+		return NoxVersion(*srv.WestwoodProtocolVersion)
+	}
+	// Listings with no observed protocol version use their resolution hint.
 	if srv.Res.HighRes || srv.Res.Width > 1024 || srv.Res.Height > 768 {
 		return noxProtoVersionHighRes
 	}
@@ -366,7 +368,7 @@ func noxWorldServerInfoResolution(srv discover.Server, flags noxflags.GameFlag) 
 			return ""
 		}
 		code := server.ServerFlags2(info.Resolution).DisplayMode()
-		if srv.Source == "xwis" && srv.ProtocolVersion == nil {
+		if srv.ProtocolVersion == nil && (srv.Source == "xwis" || srv.WestwoodProtocolVersion != nil) {
 			if res := xwis.Resolution(code); !res.Unknown() {
 				return res.String()
 			}

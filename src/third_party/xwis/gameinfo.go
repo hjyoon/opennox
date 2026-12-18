@@ -365,7 +365,7 @@ func (g *GameInfo) MarshalBinary() ([]byte, error) {
 	if g.LimitRes {
 		p[0] = 8 << 4
 	}
-	p[0] |= byte(g.Resolution) & 0xF
+	p[0] |= byte(g.Resolution) & 0x7F
 	p = p[1:]
 
 	// byte 3: players
@@ -448,7 +448,7 @@ func (g *GameInfo) UnmarshalBinary(data []byte) error {
 	data = data[1:]
 
 	g.LimitRes = (res & (8 << 4)) != 0
-	g.Resolution = Resolution(res & 0xF)
+	g.Resolution = Resolution(res & 0x7F)
 
 	// byte 3: players
 	g.Players = int(data[0])

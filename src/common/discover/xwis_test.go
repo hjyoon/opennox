@@ -73,7 +73,10 @@ func TestListWestwoodServersPreservesAdvertisedPorts(t *testing.T) {
 	rooms := []xwis.Room{
 		{ID: "#Delve's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18600, Name: "DELVE lobby", MapType: xwis.MapTypeChat}},
 		{ID: "#Tide's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18601, Name: "Undead Tide", MapType: xwis.MapTypeChat}},
-		{ID: "#Deep's_game", Game: &xwis.GameInfo{Addr: ip.String(), Port: 18602, Name: "Deep Delve", Map: "dd_3a", MapType: xwis.MapTypeArena}},
+		{
+			ID: "#Deep's_game", MapX: -5, MapY: -2, ProtocolVersion: new(uint32(0x110f039a)),
+			Game: &xwis.GameInfo{Addr: ip.String(), Port: 18602, Name: "Deep Delve", Map: "dd_3a", MapType: xwis.MapTypeArena},
+		},
 		{ID: "#Stock's_game", Game: &xwis.GameInfo{Addr: ip.String(), Name: "Stock Port", MapType: xwis.MapTypeArena}},
 	}
 	// The old HTTP mirror's default port collides with a real XWIS game.
@@ -106,12 +109,16 @@ func TestListWestwoodServersPreservesAdvertisedPorts(t *testing.T) {
 		if want[s.Port] != s.Name {
 			t.Errorf("port %d: got room %q, want %q", s.Port, s.Name, want[s.Port])
 		}
+		if s.Port == 18602 && (s.FilterInfo == nil || s.FilterInfo.MapX != -5 || s.FilterInfo.MapY != -2 ||
+			s.WestwoodProtocolVersion == nil || *s.WestwoodProtocolVersion != 0x110f039a) {
+			t.Errorf("room %q dropped its relay metadata: %+v", s.Name, s)
+		}
 	}
 }
 
 func TestXWISServerFilterInfoPreservesAdvertisedRules(t *testing.T) {
 	game := &xwis.GameInfo{
-		Access: xwis.AccessPrivate, Disallow: xwis.ClassWizard, Resolution: xwis.Res1024x768, LimitRes: true,
+		Access: xwis.AccessPrivate, Disallow: xwis.ClassWizard, Resolution: xwis.Resolution(0x42), LimitRes: true,
 		Flags: 0x6000, MapType: xwis.MapTypeQuest, Map: "Estate", MinPing: 0x8234, MaxPing: -1,
 		FragLimit: 0x8123, TimeLimit: 19 * time.Minute, NewGameRequest: 3,
 	}
@@ -125,7 +132,7 @@ func TestXWISServerFilterInfoPreservesAdvertisedRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := ServerFilterInfo{
-		Status: 0x22, ExperienceLimits: 0xa6, Resolution: 0x82, Flags: 0x7000, MapName: "Estate",
+		Status: 0x22, ExperienceLimits: 0xa6, Resolution: 0xc2, Flags: 0x7000, MapName: "Estate",
 		RestrictedPingMin: 0x8234, RestrictedPingMax: 0xffff,
 		ScoreLimitOrQuestStage: 0x8123, TimeLimitMinutes: 19, NewGame: 3,
 		Spells: [20]byte{0: 0xFE, 19: 0xEF}, Weapons: [4]byte{0: 0xFD, 3: 0xDF}, Armor: [4]byte{0: 0xFB, 3: 0xBF},

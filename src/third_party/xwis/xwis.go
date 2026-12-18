@@ -509,11 +509,13 @@ func (c *Client) handshake(ctx context.Context, host, pass string, lobby bool) e
 }
 
 type Room struct {
-	ID         string
-	Name       string
-	Users      int
-	Game       *GameInfo
-	gameListed bool
+	ID              string
+	Name            string
+	Users           int
+	Game            *GameInfo
+	MapX, MapY      int16
+	ProtocolVersion *uint32
+	gameListed      bool
 }
 
 // IsChat also excludes game entries whose metadata could not be decoded.
@@ -535,6 +537,22 @@ func parseChatRoom(m *irc.Message) (Room, error) {
 		return Room{}, fmt.Errorf(pkg+": %w", err)
 	}
 	return Room{ID: id, Name: name, Users: int(users)}, nil
+}
+
+// WOLAPI.dll 2100BFF3 reads the packed map position with the 32-bit CRT atoi.
+func parseGameMapPosition(field string) (x, y int16) {
+	digits, negative := strings.CutPrefix(field, "-")
+	if !negative {
+		digits, _ = strings.CutPrefix(digits, "+")
+	}
+	var packed uint32
+	for i := 0; i < len(digits) && '0' <= digits[i] && digits[i] <= '9'; i++ {
+		packed = 10*packed + uint32(digits[i]-'0')
+	}
+	if negative {
+		packed = -packed
+	}
+	return int16(packed), int16(packed >> 16)
 }
 
 func (c *Client) newStreamUnsafe() *readStream {
@@ -610,13 +628,14 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 		m := result.message
 		switch m.Command {
 		case "326": // game
-			if len(m.Params) != 9 {
+			// Classic WOL has an additional channel field between the IPv4
+			// address and the topic. XWIS also serves a shorter form.
+			if len(m.Params) != 9 && len(m.Params) != 10 {
 				return nil, fmt.Errorf(pkg+": unexpected line: %q", m.String())
 			}
 			id := m.Params[1]
 			name := strings.TrimPrefix(id, "#")
-			payload := m.Params[8]
-			info, err := decryptAndDecode([]byte(payload))
+			info, protocol, err := decodeGameTopic(m.Params[len(m.Params)-1])
 			if err != nil {
 				log.Printf("cannot parse game info: %v", err)
 			} else {
@@ -628,11 +647,13 @@ func (c *Client) ListRooms(ctx context.Context) ([]Room, error) {
 				}
 			}
 			r := Room{
-				ID:         id,
-				Name:       name,
-				Game:       info,
-				gameListed: true,
+				ID:              id,
+				Name:            name,
+				Game:            info,
+				ProtocolVersion: protocol,
+				gameListed:      true,
 			}
+			r.MapX, r.MapY = parseGameMapPosition(m.Params[6])
 			if info != nil {
 				r.Name = info.Name
 				r.Users = info.Players

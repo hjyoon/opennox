@@ -25,6 +25,7 @@ func TestNoxWorldSelectionUsesObservedProtocolWithoutGuessing(t *testing.T) {
 				if err := json.Unmarshal([]byte(data), &srv); err != nil {
 					t.Fatal(err)
 				}
+				srv.WestwoodProtocolVersion = new(uint32(0x11223344))
 				if err := noxWorldSetSelectedServer(srv); err != nil {
 					t.Fatal(err)
 				}
@@ -66,6 +67,20 @@ func TestNoxWorldSelectionKeepsResolutionFallbackWhenProtocolUnknown(t *testing.
 					t.Fatalf("fallback protocol = %#08x, want %#08x", got, tc.want)
 				}
 			})
+		}
+	}
+}
+
+func TestNoxWorldSelectionUsesObservedWestwoodVersion(t *testing.T) {
+	for _, version := range []uint32{0, 0x110f039a, 0xffffffff} {
+		srv := discover.Server{
+			Game: lobby.Game{Res: lobby.Resolution{
+				HighRes: true, Width: 1920, Height: 1080,
+			}},
+			WestwoodProtocolVersion: &version,
+		}
+		if got := noxWorldServerRecord(srv).ProtocolVersion; got != version {
+			t.Fatalf("server record version = %#x, want observed Westwood version %#x", got, version)
 		}
 	}
 }

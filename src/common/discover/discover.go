@@ -38,9 +38,10 @@ type Server struct {
 	// ProtocolVersion is the exact UDP wire version, not the lobby's product
 	// version or resolution hint. Nil means it has not been observed; zero is
 	// an observed value and must not be replaced with a guessed version.
-	ProtocolVersion *uint32           `json:"protocol_version,omitempty"`
-	FilterInfo      *ServerFilterInfo `json:"-"`
-	WestwoodChannel string            `json:"-"` // obtained on the signed-in relay
+	ProtocolVersion         *uint32           `json:"protocol_version,omitempty"`
+	FilterInfo              *ServerFilterInfo `json:"-"`
+	WestwoodChannel         string            `json:"-"` // obtained on the signed-in relay
+	WestwoodProtocolVersion *uint32           `json:"-"` // decoded from the game channel topic
 }
 
 // ServerFilterInfo holds the advertised fields of a Nox World room record.
@@ -161,6 +162,21 @@ func mergeInfo(g1 lobby.Game, g2 *lobby.Game) lobby.Game {
 	g1.Players.Cur = g2.Players.Cur
 	g1.Players.Max = g2.Players.Max
 	return g1
+}
+
+func mergeDuplicateServerMetadata(preferred *Server, alternate Server) {
+	if preferred.HostName == "" {
+		preferred.HostName = alternate.HostName
+	}
+	if preferred.WestwoodChannel == "" {
+		preferred.WestwoodChannel = alternate.WestwoodChannel
+	}
+	if preferred.WestwoodProtocolVersion == nil {
+		preferred.WestwoodProtocolVersion = alternate.WestwoodProtocolVersion
+	}
+	if preferred.FilterInfo == nil {
+		preferred.FilterInfo = alternate.FilterInfo
+	}
 }
 
 func eachServer(rctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc ServerFunc) error {
@@ -369,20 +385,10 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, eac
 		if !ok {
 			seen[key] = &s
 		} else if s.Priority < s2.Priority {
-			if s.HostName == "" {
-				s.HostName = s2.HostName
-			}
-			if s.WestwoodChannel == "" {
-				s.WestwoodChannel = s2.WestwoodChannel
-			}
+			mergeDuplicateServerMetadata(&s, *s2)
 			*s2 = s
 		} else {
-			if s2.HostName == "" {
-				s2.HostName = s.HostName
-			}
-			if s2.WestwoodChannel == "" {
-				s2.WestwoodChannel = s.WestwoodChannel
-			}
+			mergeDuplicateServerMetadata(s2, s)
 		}
 		seenMu.Unlock()
 		if !ok {

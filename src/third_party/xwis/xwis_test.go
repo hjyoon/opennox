@@ -160,9 +160,11 @@ func testListRoomsAfterTruncatedGameInfo(t *testing.T, closeAfterList bool) {
 			err = fmt.Errorf("unexpected request %q", request)
 		}
 		if err == nil {
+			classic := "g1P4\x9a\x03\x0f\x11" + encodedInfoHdr[fixtureRulesStart:]
 			_, err = io.WriteString(peer,
 				":fixture 326 probe #truncated 0 0 0 0 0 2130706433 :128::\n"+
 					":fixture 326 probe #valid 0 0 0 0 0 2130706433 :"+encodedInfoHdr+"\n"+
+					":fixture 326 probe #classic 1 32 37 0 -65541 2130706433 0 :"+classic+"\n"+
 					":fixture 323 probe :End of list\n")
 		}
 		if err == nil && !closeAfterList {
@@ -174,13 +176,22 @@ func testListRoomsAfterTruncatedGameInfo(t *testing.T, closeAfterList bool) {
 
 	rooms, err := cli.ListRooms(ctx)
 	require.NoError(t, err)
-	require.Len(t, rooms, 2)
+	require.Len(t, rooms, 3)
 	require.Equal(t, Room{ID: "#truncated", Name: "truncated", gameListed: true}, rooms[0])
 	require.False(t, rooms[0].IsChat())
 	require.Equal(t, "#valid", rooms[1].ID)
 	require.Equal(t, "NoxCommunity EU", rooms[1].Name)
 	require.NotNil(t, rooms[1].Game)
 	require.Equal(t, "127.0.0.1", rooms[1].Game.Addr)
+	require.NotNil(t, rooms[1].ProtocolVersion)
+	require.Equal(t, uint32(0x0001039a), *rooms[1].ProtocolVersion)
+	require.Equal(t, "#classic", rooms[2].ID)
+	require.NotNil(t, rooms[2].Game)
+	require.Equal(t, "NoxCommunity EU", rooms[2].Game.Name)
+	require.Equal(t, int16(-5), rooms[2].MapX)
+	require.Equal(t, int16(-2), rooms[2].MapY)
+	require.NotNil(t, rooms[2].ProtocolVersion)
+	require.Equal(t, uint32(0x110f039a), *rooms[2].ProtocolVersion)
 	require.NoError(t, cli.Close())
 	require.NoError(t, <-result)
 }

@@ -263,6 +263,7 @@ func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
 			room := preferred
 			room.Name, room.Source, room.HostName, room.Priority = "Room title", "xwis", "RoomOwner", priorityXWIS
 			room.WestwoodChannel = "#RoomOwner's_game"
+			room.WestwoodProtocolVersion = new(uint32(0x110f039a))
 			ordered := []Server{preferred, room}
 			if first == room.Source {
 				ordered[0], ordered[1] = ordered[1], ordered[0]
@@ -286,6 +287,48 @@ func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
 			}
 			if got := servers[0].WestwoodChannel; got != room.WestwoodChannel {
 				t.Errorf("Westwood channel = %q, want %q", got, room.WestwoodChannel)
+			}
+			if got := servers[0].WestwoodProtocolVersion; got == nil || *got != *room.WestwoodProtocolVersion {
+				t.Errorf("missing Westwood version: %+v", servers[0])
+			}
+		})
+	}
+}
+
+func TestListServersKeepsWestwoodRulesWithoutUDPReply(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	local, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer local.Close()
+	lobbyListing := discoveryLobbyRecord(netip.MustParseAddrPort("127.0.0.1:18590"))
+	lobbyListing.Source, lobbyListing.Priority, lobbyListing.NoPing = lobbyBackend, priorityLobby, true
+	westwood := lobbyListing
+	westwood.Source, westwood.Priority = xwisBackend, priorityXWIS
+	westwood.WestwoodChannel = "#RoomOwner's_game"
+	westwood.WestwoodProtocolVersion = new(uint32(0))
+	westwood.FilterInfo = &ServerFilterInfo{MapX: -5, MapY: -2, RestrictedPingMin: 0xffff, Resolution: 0xc2}
+	for _, first := range []Server{lobbyListing, westwood} {
+		t.Run(first.Source, func(t *testing.T) {
+			second := westwood
+			if first.Source == xwisBackend {
+				second = lobbyListing
+			}
+			got, err := listServersWith(t.Context(), log, local, func(_ context.Context, _ *slog.Logger, emit ServerFunc) error {
+				if err := emit(first); err != nil {
+					return err
+				}
+				return emit(second)
+			})
+			if err != nil || len(got) != 1 {
+				t.Fatalf("list = %+v, error = %v", got, err)
+			}
+			room := got[0]
+			if room.Game.Name != lobbyListing.Game.Name || room.Source != lobbyBackend ||
+				room.ProtocolVersion != nil || room.WestwoodProtocolVersion == nil || *room.WestwoodProtocolVersion != 0 ||
+				room.WestwoodChannel != westwood.WestwoodChannel || room.FilterInfo == nil || *room.FilterInfo != *westwood.FilterInfo {
+				t.Fatalf("duplicate endpoint lost relay settings: %+v", room)
 			}
 		})
 	}

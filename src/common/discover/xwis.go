@@ -140,19 +140,22 @@ func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, s
 		if signedIn {
 			channel = r.ID
 		}
+		filter := xwisServerFilterInfo(r.Game)
+		filter.MapX, filter.MapY = r.MapX, r.MapY
 		log.Info("result", "port", game.Port)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case out <- Server{
-			IP:              ip,
-			Source:          xwisBackend,
-			HostName:        xwisRoomHostName(r.ID),
-			Priority:        priorityXWIS,
-			NoPing:          true,
-			Game:            *game,
-			FilterInfo:      xwisServerFilterInfo(r.Game),
-			WestwoodChannel: channel,
+			IP:                      ip,
+			Source:                  xwisBackend,
+			HostName:                xwisRoomHostName(r.ID),
+			Priority:                priorityXWIS,
+			NoPing:                  true,
+			Game:                    *game,
+			FilterInfo:              filter,
+			WestwoodChannel:         channel,
+			WestwoodProtocolVersion: r.ProtocolVersion,
 		}:
 		}
 	}

@@ -112,14 +112,25 @@ func TestListWestwoodServersPreservesAdvertisedPorts(t *testing.T) {
 func TestXWISServerFilterInfoPreservesAdvertisedRules(t *testing.T) {
 	game := &xwis.GameInfo{
 		Access: xwis.AccessPrivate, Disallow: xwis.ClassWizard, Resolution: xwis.Res1024x768, LimitRes: true,
-		Flags: 0x6000, MapType: xwis.MapTypeQuest, Map: "Estate",
-		Unk3: [28]byte{0: 0xFE, 19: 0xEF, 20: 0xFD, 23: 0xDF, 24: 0xFB, 27: 0xBF},
+		Flags: 0x6000, MapType: xwis.MapTypeQuest, Map: "Estate", MinPing: 0x8234, MaxPing: -1,
+		FragLimit: 0x8123, TimeLimit: 19 * time.Minute, NewGameRequest: 3,
+	}
+	game.SetRoomRules(0xa6, [28]byte{0: 0xFE, 19: 0xEF, 20: 0xFD, 23: 0xDF, 24: 0xFB, 27: 0xBF})
+	data, err := game.MarshalBinary()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var advertised xwis.GameInfo
+	if err := advertised.UnmarshalBinary(data); err != nil {
+		t.Fatal(err)
 	}
 	want := ServerFilterInfo{
-		Status: 0x22, Resolution: 0x82, Flags: 0x7000, MapName: "Estate",
+		Status: 0x22, ExperienceLimits: 0xa6, Resolution: 0x82, Flags: 0x7000, MapName: "Estate",
+		RestrictedPingMin: 0x8234, RestrictedPingMax: 0xffff,
+		ScoreLimitOrQuestStage: 0x8123, TimeLimitMinutes: 19, NewGame: 3,
 		Spells: [20]byte{0: 0xFE, 19: 0xEF}, Weapons: [4]byte{0: 0xFD, 3: 0xDF}, Armor: [4]byte{0: 0xFB, 3: 0xBF},
 	}
-	if got := xwisServerFilterInfo(game); *got != want {
+	if got := xwisServerFilterInfo(&advertised); *got != want {
 		t.Errorf("XWIS settings = %+v, want %+v", *got, want)
 	}
 }

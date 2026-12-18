@@ -228,18 +228,28 @@ func noxWorldServerRecord(srv discover.Server) legacy.Nox_gui_server_ent_t {
 	if srv.Ping > 0 {
 		record.PingMilliseconds = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
 	}
-	if srv.Quest != nil {
-		record.SetQuestLevel(uint16(min(max(srv.Quest.Stage, 0), int(^uint16(0)))))
-	}
 	if info := srv.FilterInfo; info != nil {
+		record.MapX = info.MapX
+		record.MapY = info.MapY
 		record.AccessFlags = info.Status
+		record.ExperienceLimits = info.ExperienceLimits
 		record.ResolutionAndFlags = info.Resolution
+		binary.LittleEndian.PutUint16(record.RestrictedPingMin[:], info.RestrictedPingMin)
+		binary.LittleEndian.PutUint16(record.RestrictedPingMax[:], info.RestrictedPingMax)
 		record.SetFlags(noxflags.GameFlag(info.Flags))
-		record.SetMapName(info.MapName)
+		// The packed room has nine map-name bytes. Its Go reader is bounded
+		// to the field, so the ninth byte can be kept for a full wire name.
+		copy(record.MapNameText[:], info.MapName)
 		record.AllowedSpellMask = info.Spells
 		record.AllowedWeaponMask = info.Weapons
 		record.AllowedArmorMask = info.Armor
+		record.SetQuestLevel(info.ScoreLimitOrQuestStage)
+		record.TimeLimitMinutes = info.TimeLimitMinutes
+		record.NewGame = info.NewGame
 		return record
+	}
+	if srv.Quest != nil {
+		record.SetQuestLevel(uint16(min(max(srv.Quest.Stage, 0), int(^uint16(0)))))
 	}
 	record.SetMapName(srv.Map)
 	record.SetFlags(noxflags.GameFlag(gameModeToFlags(srv.Mode)))
@@ -1297,43 +1307,6 @@ func (s *LobbyServerInfo) String() string {
 	return fmt.Sprintf("{%q, %q (%s), %d/%d,%s F:%v, M:%q, L:%d}", addr, s.Name, s.Source, s.Players.Cur, s.Players.Max, ping, s.Flags, s.Map, s.Level)
 }
 
-func onLobbyServerPacket(log *slog.Logger, addr string, port int, name string, packet []byte) bool {
-	log = noxlog.WithSystem(log, "discover")
-	log.Debug("ignoring server response", "addr", addr, "port", port, "name", name)
-	return false
-	/*
-		ticks := uint64(binary.LittleEndian.Uint32(packet[44:]))
-		if exp := *memmap.PtrUint32(0x5D4594, 814964); uint32(ticks) != exp {
-			discover.Log.Printf("onLobbyServerPacket: ignoring server %q: invalid ts: 0x%x vs 0x%x", addr, ticks, exp)
-			return false
-		}
-		mi := StrLenBytes(packet[10:])
-		info := &LobbyServerInfo{
-			Addr:       addr,
-			Port:       port,
-			Name:       name,
-			Players:    int(packet[3]),
-			MaxPlayers: int(packet[4]),
-			ExperienceLimits: packet[5] | (packet[6] << 4),
-			AllowedWeaponMask: binary.LittleEndian.Uint32(packet[7:]) & 0xffffff,
-			Map:        string(packet[10 : 10+mi]),
-			ResolutionAndFlags: packet[19],
-			Status:     packet[20] | packet[21],
-			Field_12:   binary.LittleEndian.Uint32(packet[24:]),
-			GetFlags:      binary.LittleEndian.Uint16(packet[28:]),
-			AllowedArmorMask: binary.LittleEndian.Uint32(packet[32:]),
-			RestrictedPingMin: binary.LittleEndian.Uint16(packet[36:]),
-			RestrictedPingMax: binary.LittleEndian.Uint16(packet[38:]),
-			MapX: int16(binary.LittleEndian.Uint16(packet[40:])),
-			MapY: int16(binary.LittleEndian.Uint16(packet[42:])),
-			Ping:       time.Duration(platformTicks()-ticks) * time.Millisecond,
-			Level:      binary.LittleEndian.Uint16(packet[68:]),
-		}
-		copy(info.AllowedSpellMask[:], packet[48:48+20])
-		return onLobbyServer(info)
-	*/
-}
-
 func refreshLobbyServerList_4378B0() {
 	if hasModalDialog_44A4A0() {
 		legacy.SetLobbyRefreshDeferred_69B594(1)
@@ -1369,24 +1342,7 @@ func collectLobbyDiscoveryResults_438770() {
 	case results = <-discoverDone:
 	}
 	for _, result := range results {
-		level := 0
-		if result.Quest != nil {
-			level = result.Quest.Stage
-		}
-		var status byte
-		switch result.Access {
-		case lobby.AccessClosed:
-			status |= 0x10
-		case lobby.AccessPassword:
-			status |= 0x20
-		}
-		clientOnLobbyServer(log, &LobbyServerInfo{
-			Server:  result,
-			Flags:   gameModeToFlags(result.Mode),
-			Status:  status,
-			Level:   uint16(level),
-			Version: uint32(noxWorldServerProtocolVersion(result)),
-		})
+		clientOnLobbyServer(log, result)
 	}
 	dismissActiveDialog_44A400()
 	legacy.ClearLobbyServerListRows_4379C0()
@@ -1417,66 +1373,33 @@ func stopLobbyDiscovery_554D10() int {
 	return 0
 }
 
-func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
-	log = noxlog.WithSystem(log, "discover")
-	log.Info("server response", "info", info)
+func clientOnLobbyServer(log *slog.Logger, result discover.Server) {
+	log.Info("server response", "addr", result.Address, "port", result.Port, "name", result.Name)
 	if legacy.LobbyServerResultCount_69B584() >= 2500 || legacy.LobbyJoinPending_69B558() != 0 || lobbyDiscoveryComplete_69B568 != 0 {
-		log.Warn("ignoring server: don't need more results", "addr", info.Address)
-		return 0
+		log.Warn("ignoring server: don't need more results", "addr", result.Address)
+		return
 	}
-	if info.Address == "" {
-		log.Warn("ignoring server: invalid address", "addr", info.Address)
-		return 0
+	if result.Address == "" {
+		log.Warn("ignoring server: invalid address", "addr", result.Address)
+		return
 	}
-	if !legacy.IsNewLobbyServerEndpoint_4A0410(info.Address, info.Port) {
-		log.Warn("ignoring server: duplicate?", "addr", info.Address)
-		return 0
+	if !legacy.IsNewLobbyServerEndpoint_4A0410(result.Address, result.Port) {
+		log.Warn("ignoring server: duplicate?", "addr", result.Address)
+		return
 	}
-	srv, freeSrv := alloc.New(legacy.Nox_gui_server_ent_t{})
-	defer freeSrv()
-	srv.MapX = info.MapX
-	srv.MapY = info.MapY
-	srv.SetVersion(info.Version)
-	if info.Ping <= 0 {
-		srv.PingMilliseconds = 9999 // UI interprets it as N/A
-	} else {
-		srv.PingMilliseconds = int32(info.Ping / time.Millisecond)
+	record := noxWorldServerRecord(result)
+	region := legacy.LobbySelectedRegion_59C574()
+	if region != -1 && legacy.LobbyMapRegionAt_437860(int(record.MapX), int(record.MapY)) != region {
+		return
 	}
-	srv.AccessFlags = info.Status
-	srv.ExperienceLimits = info.ExperienceLimits
-	srv.ResolutionAndFlags = info.ResolutionAndFlags
-	if info.Players.Cur < 0 || info.Players.Cur > 0xff {
-		srv.CurrentPlayerCount = 255
-	} else {
-		srv.CurrentPlayerCount = byte(info.Players.Cur)
+	if legacy.EvaluateLobbyFilter_4899C0(&record) == 0 {
+		return
 	}
-	if info.Players.Max < 0 || info.Players.Cur > 0xff {
-		srv.MaxPlayerCount = 255
-	} else {
-		srv.MaxPlayerCount = byte(info.Players.Max)
-	}
-	binary.LittleEndian.PutUint16(srv.RestrictedPingMin[:], info.RestrictedPingMin)
-	binary.LittleEndian.PutUint16(srv.RestrictedPingMax[:], info.RestrictedPingMax)
-	srv.SetMapName(info.Map)
-	copy(srv.AllowedSpellMask[:], info.AllowedSpellMask[:])
-	binary.LittleEndian.PutUint32(srv.AllowedWeaponMask[:], info.AllowedWeaponMask)
-	binary.LittleEndian.PutUint32(srv.AllowedArmorMask[:], info.AllowedArmorMask)
-	srv.SetFlags(noxflags.GameFlag(info.Flags))
-	srv.SetQuestLevel(info.Level)
-	srv.NewGame = 0
-	if legacy.LobbySelectedRegion_59C574() == -1 || legacy.LobbyMapRegionAt_437860(int(srv.MapX), int(srv.MapY)) == legacy.LobbySelectedRegion_59C574() {
-		if legacy.EvaluateLobbyFilter_4899C0(srv) != 0 {
-			srv.SetAddr(info.Address)
-			srv.ResultIndex = uint32(legacy.LobbyServerResultCount_69B584())
-			srv.LegacyRowPointer = 0
-			srv.SetPort(uint16(info.Port))
-			srv.SetServerName(info.Name)
-			srv.SetFlags(noxflags.GameFlag(info.Flags))
-			legacy.Nox_wol_servers_addResult_4A0030(srv)
-			legacy.Inc_nox_wol_server_result_cnt_815088()
-		}
-	}
-	return 0
+	record.SetAddr(result.Address)
+	record.ResultIndex = uint32(legacy.LobbyServerResultCount_69B584())
+	record.SetPort(uint16(result.Port))
+	legacy.Nox_wol_servers_addResult_4A0030(&record)
+	legacy.Inc_nox_wol_server_result_cnt_815088()
 }
 
 func clientWaitForLobbyResults() bool {
@@ -1494,11 +1417,10 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 	}
 	return netstr.WaitForLobbyResults(conn, legacy.SelectedLobbyIPv4_43B300(), flag, netstr.LobbyWaitOptions{
 		OnResult: func(addr netip.AddrPort, data []byte) {
-			saddr := addr.Addr().String()
-			port := int(addr.Port())
 			name := data[72:]
 			name = name[:alloc.StrLenS(name)]
-			onLobbyServerPacket(noxClient.Log, saddr, port, string(name), data)
+			noxlog.WithSystem(noxClient.Log, "discover").Debug("ignoring server response",
+				"addr", addr.Addr().String(), "port", int(addr.Port()), "name", string(name))
 		},
 		OnPassRequired: func() {
 			if joinPending() {

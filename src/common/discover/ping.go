@@ -2,7 +2,6 @@ package discover
 
 import (
 	"context"
-	"encoding/binary"
 	"log/slog"
 	"math/rand"
 	"net"
@@ -248,7 +247,7 @@ func decodeGameInfo(buf []byte) *discover.MsgServerInfo {
 func convGameInfo(addr netip.AddrPort, m *discover.MsgServerInfo, buf []byte) *Server {
 	name := m.ServerName
 	mname := m.MapName
-	filter, protocol := readServerFilter_437703(m, buf)
+	filter, protocol := readServerFilter_437685(m, buf)
 	access := lobby.AccessOpen
 	if filter.Status&0x10 != 0 {
 		access = lobby.AccessClosed
@@ -258,7 +257,7 @@ func convGameInfo(addr netip.AddrPort, m *discover.MsgServerInfo, buf []byte) *S
 	flags := noxflags.GameFlag(m.Flags)
 	var q *lobby.QuestInfo
 	if flags.Has(noxflags.GameModeQuest) {
-		q = &lobby.QuestInfo{Stage: int(binary.LittleEndian.Uint16(buf[serverInfoQuestStageOffset:]))}
+		q = &lobby.QuestInfo{Stage: int(filter.ScoreLimitOrQuestStage)}
 	}
 	return &Server{IP: addr.Addr(), ProtocolVersion: &protocol, FilterInfo: &filter, Game: lobby.Game{
 		Name:    name,

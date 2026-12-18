@@ -19,7 +19,6 @@ const (
 	serverInfoAccessOffset           = 20
 	serverInfoClosedStatusOffset     = 21
 	serverInfoProtocolOffsetInAccess = 3 // Datagram bytes 24–27.
-	serverInfoQuestStageOffset       = 68
 )
 
 // ServerInfoRules describes the settings carried in the generic byte fields
@@ -77,13 +76,20 @@ func EncodeServerInfo_554040(dst []byte, info *wire.MsgServerInfo) int {
 	return ServerInfoHeaderSize + length
 }
 
-func readServerFilter_437703(info *wire.MsgServerInfo, packet []byte) (ServerFilterInfo, uint32) {
+// GAME.EXE 00437685–00437752 copies the LAN reply into the room record.
+func readServerFilter_437685(info *wire.MsgServerInfo, packet []byte) (ServerFilterInfo, uint32) {
 	filter := ServerFilterInfo{
-		Status:     packet[serverInfoAccessOffset] | packet[serverInfoClosedStatusOffset],
-		Resolution: info.Status1,
-		Flags:      info.Flags,
-		MapName:    info.MapName,
-		Spells:     info.Unk45,
+		Status:                 packet[serverInfoAccessOffset] | packet[serverInfoClosedStatusOffset],
+		ExperienceLimits:       info.Unk2[0] | info.Unk2[1]<<4,
+		Resolution:             info.Status1,
+		RestrictedPingMin:      binary.LittleEndian.Uint16(info.Unk29[4:6]),
+		RestrictedPingMax:      binary.LittleEndian.Uint16(info.Unk29[6:8]),
+		MapX:                   int16(binary.LittleEndian.Uint16(info.Unk37[0:2])),
+		MapY:                   int16(binary.LittleEndian.Uint16(info.Unk37[2:4])),
+		Flags:                  info.Flags,
+		MapName:                info.MapName,
+		Spells:                 info.Unk45,
+		ScoreLimitOrQuestStage: binary.LittleEndian.Uint16(info.Unk65[:2]),
 	}
 	// GAME.EXE 00437703 (PE32 0x037703) copies all four bytes,
 	// including the first map-name byte.

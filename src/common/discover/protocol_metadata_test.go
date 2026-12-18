@@ -47,7 +47,11 @@ func discoveryProtocolPacket(t *testing.T, version, token uint32) []byte {
 		PlayersCur: 2, PlayersMax: 8, MapName: "WIZ01A",
 		ServerName: "WireName", Flags: uint16(noxflags.GameModeArena), Token: token,
 		Status1: 0x81, Status2: 0x20,
-		Unk2: [5]byte{0, 0, 1, 2, 3}, Unk29: [8]byte{4, 5, 6, 7}, Unk45: [20]byte{8, 9},
+		Unk2:  [5]byte{6, 10, 1, 2, 3},
+		Unk29: [8]byte{4, 5, 6, 7, 0xff, 0xff, 0x34, 0x82},
+		Unk37: [4]byte{0xff, 0x7f, 0x00, 0x80},
+		Unk45: [20]byte{8, 9},
+		Unk65: [4]byte{0x23, 0x81, 0xab, 0xcd},
 	}
 	m.Unk19[0] = 0x10
 	binary.LittleEndian.PutUint32(m.Unk19[3:], version)
@@ -64,8 +68,10 @@ func discoveryProtocolPacket(t *testing.T, version, token uint32) []byte {
 func requireDiscoveryFilterInfo(t *testing.T, srv Server) {
 	t.Helper()
 	want := ServerFilterInfo{
-		Status: 0x30, Resolution: 0x81, Flags: uint16(noxflags.GameModeArena), MapName: "WIZ01A",
-		Weapons: [4]byte{1, 2, 3, 'W'}, Armor: [4]byte{4, 5, 6, 7}, Spells: [20]byte{8, 9},
+		Status: 0x30, ExperienceLimits: 0xa6, Resolution: 0x81, Flags: uint16(noxflags.GameModeArena), MapName: "WIZ01A",
+		RestrictedPingMin: 0xffff, RestrictedPingMax: 0x8234, MapX: 32767, MapY: -32768,
+		ScoreLimitOrQuestStage: 0x8123,
+		Weapons:                [4]byte{1, 2, 3, 'W'}, Armor: [4]byte{4, 5, 6, 7}, Spells: [20]byte{8, 9},
 	}
 	if srv.FilterInfo == nil || *srv.FilterInfo != want {
 		t.Fatalf("wire filter metadata = %+v, want %+v", srv.FilterInfo, want)
@@ -84,11 +90,17 @@ func TestDiscoveryProtocolConversionCopiesExactWireVersion(t *testing.T) {
 			g := convGameInfo(netip.MustParseAddrPort("127.0.0.1:18590"), m, data)
 			requireDiscoveryProtocol(t, g, version)
 			requireDiscoveryFilterInfo(t, *g)
+			if g.Quest != nil {
+				t.Fatal("Arena room exposed a Quest stage in its public game metadata")
+			}
 			if !bytes.Equal(data, before) {
 				t.Fatal("conversion mutated the response")
 			}
 			clear(data)
 			clear(m.Unk19[:])
+			clear(m.Unk29[:])
+			clear(m.Unk37[:])
+			clear(m.Unk65[:])
 			requireDiscoveryProtocol(t, g, version)
 			requireDiscoveryFilterInfo(t, *g)
 		})

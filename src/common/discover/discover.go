@@ -43,15 +43,22 @@ type Server struct {
 	WestwoodChannel string            `json:"-"` // obtained on the signed-in relay
 }
 
-// ServerFilterInfo holds the original settings from a UDP reply or XWIS room.
+// ServerFilterInfo holds the advertised fields of a Nox World room record.
 type ServerFilterInfo struct {
-	Status     byte
-	Resolution byte
-	Flags      uint16
-	MapName    string
-	Spells     [20]byte
-	Weapons    [4]byte
-	Armor      [4]byte
+	Status                 byte
+	ExperienceLimits       byte
+	Resolution             byte
+	RestrictedPingMin      uint16
+	RestrictedPingMax      uint16
+	MapX, MapY             int16
+	Flags                  uint16
+	MapName                string
+	Spells                 [20]byte
+	Weapons                [4]byte
+	Armor                  [4]byte
+	ScoreLimitOrQuestStage uint16
+	TimeLimitMinutes       byte
+	NewGame                byte
 }
 
 type SearchFunc func(ctx context.Context, log *slog.Logger, out chan<- Server) error

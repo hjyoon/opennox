@@ -161,10 +161,16 @@ func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, s
 
 func xwisServerFilterInfo(g *xwis.GameInfo) *ServerFilterInfo {
 	info := &ServerFilterInfo{
-		Status:     byte(g.Access<<4) | byte(g.Disallow&0xf),
-		Resolution: byte(g.Resolution),
-		Flags:      uint16(g.Flags) | uint16(g.MapType),
-		MapName:    g.Map,
+		Status:                 byte(g.Access<<4) | byte(g.Disallow&0xf),
+		ExperienceLimits:       g.Unk1,
+		Resolution:             byte(g.Resolution),
+		RestrictedPingMin:      uint16(g.MinPing), // The decoder represents 0xFFFF as -1.
+		RestrictedPingMax:      uint16(g.MaxPing),
+		Flags:                  uint16(g.Flags) | uint16(g.MapType),
+		MapName:                g.Map,
+		ScoreLimitOrQuestStage: uint16(g.FragLimit),
+		TimeLimitMinutes:       byte(g.TimeLimit / time.Minute),
+		NewGame:                g.NewGameRequest,
 	}
 	if g.LimitRes {
 		info.Resolution |= 0x80

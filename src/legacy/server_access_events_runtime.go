@@ -58,8 +58,8 @@ func handleServerAccessEvent(event int, a, b uintptr) {
 			case 10200:
 				enableServerOptionRange(s.root, 10191, 10192, serverAccessHasRemoteSelection())
 			case 10123:
-				flags := (*byte)(unsafe.Add(serverSettingsAddress_416640(), 100))
-				*flags ^= byte(uint32(1) << (uint32(b) & 31))
+				settings := PublishedServerSettings_416640()
+				settings.AccessFlags ^= server.ServerFlags(uint32(1) << (uint32(b) & 31))
 			}
 		}
 	case 16391:
@@ -93,7 +93,7 @@ func pressServerAccessControl(id uint) {
 	s := serverAccessWindows
 	switch id {
 	case 10102:
-		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings := PublishedServerSettings_416640()
 		settings.AccessFlags ^= server.ServerClosed
 		closed := settings.AccessFlags.Has(server.ServerClosed)
 		serverOptionChild(s.root, 10206).SetEnabled(closed)
@@ -101,7 +101,7 @@ func pressServerAccessControl(id uint) {
 			showServerAccessList(s, false)
 		}
 	case 10103:
-		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings := PublishedServerSettings_416640()
 		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().StateFlags&4 == 0)
 		settings.AccessFlags ^= server.ServerPrivate
 	case 10112:
@@ -134,14 +134,14 @@ func pressServerAccessControl(id uint) {
 			removeBannedUserAt_416820(selectedRow)
 		}
 	case 10124:
-		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings := PublishedServerSettings_416640()
 		settings.DisplayModeAndFlags ^= server.ServerLimitMaxRes
 	case 10125, 10127:
 		check, edit, mask := s.minExperienceCheckbox_6D39CC, s.minExperienceEntry_6D39DC, byte(0x0f)
 		if id == 10127 {
 			check, edit, mask = s.maxExperienceCheckbox_6D39D0, s.maxExperienceEntry_6D39E0, 0xf0
 		}
-		value := &(*server.Settings)(serverSettingsAddress_416640()).ExperienceLimits
+		value := &PublishedServerSettings_416640().ExperienceLimits
 		if check.DrawData().StateFlags&4 != 0 {
 			edit.SetEnabled(false)
 			*value |= mask
@@ -152,7 +152,7 @@ func pressServerAccessControl(id uint) {
 			*value = byte(uint32(*value&^mask) | uint32(readServerOptionDecimal(text)))
 		}
 	case 10129, 10131:
-		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings := PublishedServerSettings_416640()
 		check, edit, limit := s.minPingCheckbox_6D39D4, s.minPingEntry_6D39E4, &settings.RestrictedPingMin
 		if id == 10131 {
 			check, edit, limit = s.maxPingCheckbox_6D39D8, s.maxPingEntry_6D39E8, &settings.RestrictedPingMax

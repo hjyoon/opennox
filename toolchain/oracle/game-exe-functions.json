@@ -34251,6 +34251,34 @@
       "purpose": "Case-sensitive UTF-16 word comparison called by the host's password check."
     },
     {
+      "name": "publishedServerSettings_416640",
+      "address": "0x00416640",
+      "size": 6,
+      "sha256": "97cbdc014d5781a2db698589623f5c2d6e25ca303cfdcb081f0bc1a55e3d269c",
+      "purpose": "Returns the published settings record at PE32 address 0x62F0D0."
+    },
+    {
+      "name": "clearPublishedServerClosed_4169F0",
+      "address": "0x004169F0",
+      "size": 10,
+      "sha256": "b6c2e554fbedb4e2f5207264255b13dfa7998c0aa00fd1acd51758f538208e34",
+      "purpose": "Clears the closed-game bit in the published access flags and returns the same record."
+    },
+    {
+      "name": "toggleServerRestrictedClass_454C37",
+      "address": "0x00454C37",
+      "size": 31,
+      "sha256": "5f4cb40db84a3271d926720cbaf4792e36c6efb001754c7a8e59c489434e74c6",
+      "purpose": "Toggles the bit selected by the restricted-class list in the published access flags."
+    },
+    {
+      "name": "storeServerAccessPassword_4555E9",
+      "address": "0x004555E9",
+      "size": 27,
+      "sha256": "b3839ad51cac3477a606bf503220c456cd0380db4b2b91596a6c0d39c6a56700",
+      "purpose": "Copies the Access password field through its terminating UTF-16 word to the published settings record."
+    },
+    {
       "name": "propagateGameConnectionRefusal_43C822",
       "address": "0x0043C822",
       "size": 21,

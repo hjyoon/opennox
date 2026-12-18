@@ -400,8 +400,8 @@ func (s *Server) maybeCallMapEntry() {
 	})
 }
 
-func getServerSettings() *server.Settings { // sub_416640
-	return memmap.PtrT[server.Settings](0x5D4594, 371516)
+func getServerSettings() *server.Settings {
+	return legacy.PublishedServerSettings_416640()
 }
 
 func gameIsClosed() bool { // sub_416A00

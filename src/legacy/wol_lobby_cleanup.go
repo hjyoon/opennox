@@ -5,7 +5,6 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -134,7 +133,7 @@ func RequestWOLMapStart_41D650(newGame byte) {
 // response. GAME.EXE 0040C670 passes the server's DWORD even when it is zero.
 func ApplyWOLGameID_416670(id uint32) {
 	gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 0)
-	(*server.Settings)(serverSettingsAddress_416640()).WOLGameID = id
+	PublishedServerSettings_416640().WOLGameID = id
 }
 
 func ResetWOLStateQueue_41DA10(state int) { resetWOLStateQueue_41DA10(int32(state)) }

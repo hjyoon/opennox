@@ -18,7 +18,7 @@ func privateTeamSetupSkipLocal418840(player *server.Player) bool {
 
 //export nox_xxx_unused_418840
 func nox_xxx_unused_418840() C.int {
-	settings := (*server.Settings)(serverSettingsAddress_416640())
+	settings := PublishedServerSettings_416640()
 	activeSettings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	outer := GetServer()
 	outer.TeamsRemoveActive(true)

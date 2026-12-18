@@ -1,16 +1,20 @@
 package legacy
 
 import (
+	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"image"
 	"os"
 	"path/filepath"
 	"testing"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/strman"
 	"golang.org/x/image/font"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -18,6 +22,51 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestServerAccessPasswordEditUsesPublishedField4555E9(t *testing.T) {
+	region, release := alloc.MakeHigh([]byte{}, 320)
+	t.Cleanup(release)
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))
+	settings := PublishedServerSettings_416640()
+	const offset = int(publishedServerSettingsOffset_62F0D0 - GameSettingsRecordTableOffset_62F048)
+	if unsafe.Pointer(settings) != unsafe.Pointer(&region[offset]) {
+		t.Fatal("published settings reference does not track the original record")
+	}
+
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	previousClient := GetClient
+	GetClient = func() Client { return clientMeterWindowTestClient{front: &client.Client{GUI: g}} }
+	t.Cleanup(func() { GetClient = previousClient })
+	entry := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 0, 0, 108, 20,
+		&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 24})
+	entry.SetID(10104)
+	for _, tc := range []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"set", "비밀鍵😀", "비밀鍵😀"},
+		{"clear", "", ""},
+		{"extended control", "abcdefghijk", "abcdefgh"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			copy(region, bytes.Repeat([]byte{0xa5}, len(region)))
+			want := bytes.Clone(region)
+			const field = offset + int(unsafe.Offsetof(server.Settings{}.JoinPassword))
+			units := utf16.Encode([]rune(tc.want))
+			for i, unit := range units {
+				binary.LittleEndian.PutUint16(want[field+2*i:], unit)
+			}
+			binary.LittleEndian.PutUint16(want[field+2*len(units):], 0)
+			gui.SetEntryFieldValue(entry, tc.input)
+			handleServerAccessEvent(gui.EventEntryCommit, uintptr(unsafe.Pointer(entry)), 0)
+			if !bytes.Equal(region, want) {
+				t.Fatal("server access edit wrote outside the expected password prefix or missed its terminator")
+			}
+		})
+	}
+}
 
 type serverOptionEditTestServer struct {
 	Server

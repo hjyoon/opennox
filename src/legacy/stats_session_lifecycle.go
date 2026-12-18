@@ -58,7 +58,7 @@ func fillSessionStatsHeader_426150() {
 	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
-	settings := (*server.Settings)(serverSettingsAddress_416640())
+	settings := PublishedServerSettings_416640()
 	game := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	header := memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48)[:gameStatsHeaderSizePE32]
 	putWord := binary.NativeEndian.PutUint32

@@ -27,7 +27,7 @@ func OpenServerPerformanceOptions_4BDFD0() { openServerPerformanceOptions_4BDFD0
 // openServerPerformanceOptions_4BDFD0 loads and positions the modal at GAME.EXE
 // 004BDFD0 (PE32 offset 0xBDFD0).
 func openServerPerformanceOptions_4BDFD0() int32 {
-	settings := serverSettingsAddress_416640()
+	settings := PublishedServerSettings_416640()
 	language := int(GetServer().S().Strings().Lang())
 	render := GetClient().R2()
 	if render.FontHeight(render.GetFonts().AsFont(nil)) > 10 {
@@ -86,12 +86,11 @@ func setOptionRadio(win *gui.Window, selected bool) {
 	}
 }
 
-func refreshServerPerformance(ptr unsafe.Pointer) int32 {
+func refreshServerPerformance(settings *server.Settings) int32 {
 	root := serverPerformanceWindow
-	if ptr == nil || root == nil {
+	if settings == nil || root == nil {
 		return 0
 	}
-	settings := (*server.Settings)(ptr)
 	setOptionRadio(root.ChildByID(2102), binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0)
 	setOptionRadio(root.ChildByID(2103), binary.LittleEndian.Uint32(settings.BroadcastGestures[:]) != 0)
 	entry := root.ChildByID(2110)
@@ -128,7 +127,7 @@ func serverPerformanceEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEven
 }
 
 func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
-	settings := (*server.Settings)(serverSettingsAddress_416640())
+	settings := PublishedServerSettings_416640()
 	if event > 0x4007 {
 		switch event {
 		case gui.EventSliderChanged:
@@ -177,7 +176,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 }
 
 func updateServerAudioFalloff(value int32) int32 {
-	settings := (*server.Settings)(serverSettingsAddress_416640())
+	settings := PublishedServerSettings_416640()
 	binary.LittleEndian.PutUint32(settings.AudioThreshold[:], uint32(value))
 	dst := serverOptionsTextBuffer(1316716)
 	format := loadLocalizedString("AudCullDesc", serverPerformanceStrings)

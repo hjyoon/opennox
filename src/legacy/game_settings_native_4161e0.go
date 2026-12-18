@@ -274,8 +274,14 @@ func copyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int32) int32 {
 func serverAccessFlagsAddress_416630() unsafe.Pointer {
 	return gameSettingsAddress4161E0(publishedServerAccessFlagsOffset_62F134)
 }
+
+// PublishedServerSettings_416640 is the server record at PE32 address 0x62F0D0.
+func PublishedServerSettings_416640() *server.Settings {
+	return (*server.Settings)(gameSettingsAddress4161E0(publishedServerSettingsOffset_62F0D0))
+}
+
 func serverSettingsAddress_416640() unsafe.Pointer {
-	return gameSettingsAddress4161E0(publishedServerSettingsOffset_62F0D0)
+	return unsafe.Pointer(PublishedServerSettings_416640())
 }
 func wolGameListingUpdatePending_416650() int32 {
 	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
@@ -285,8 +291,7 @@ func clientGameSettingsAcquired_4169C0() int32 {
 	return int32(gameSettingsDWORD4161E0(clientGameSettingsAcquiredOffset_62F18C))
 }
 func clearServerClosed_4169F0() unsafe.Pointer {
-	p := serverSettingsAddress_416640()
-	q := (*byte)(unsafe.Add(p, 100))
-	*q &= 0xEF
-	return p
+	settings := PublishedServerSettings_416640()
+	settings.AccessFlags &^= server.ServerClosed
+	return unsafe.Pointer(settings)
 }

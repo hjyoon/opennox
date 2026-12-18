@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -85,7 +83,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 	}
 	unit := player.PlayerUnit
 	world := GetServer().S()
-	settings := serverSettingsAddress_416640()
+	settings := PublishedServerSettings_416640()
 	if privateChatTeamsEnabled_40A740() == 0 && !noxflags.HasGame(noxflags.GameClanLadder) {
 		if world.Teams.Count() != 0 {
 			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {
@@ -100,7 +98,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 
 	team := world.Teams.ByPrivateTeamID_418AE0(int(int32(player.PrivateTeamID)))
 	if team == nil {
-		maximum := *(*byte)(unsafe.Add(settings, 52))
+		maximum := settings.PrivateTeamLimit
 		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
 		if noxflags.HasGame(objective) ||
 			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {

@@ -47,7 +47,7 @@ func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
 
 func initializeServerAccessSettings() {
 	s := serverAccessWindows
-	settings := (*server.Settings)(serverSettingsAddress_416640())
+	settings := PublishedServerSettings_416640()
 	password := serverOptionChild(s.root, 10136)
 	ownedServerWindowText(password, gui.EventEntrySetText, sysopPasswordPtr_40A630(), 0)
 	setServerAccessLatency(s.minPingEntry_6D39E4, s.minPingCheckbox_6D39D4, binary.LittleEndian.Uint16(settings.RestrictedPingMin[:]))
@@ -59,7 +59,9 @@ func initializeServerAccessSettings() {
 		s.passwordEntry_6D39C8.SetEnabled(true)
 		s.privateCheckbox_6D39A8.DrawData().StateFlags |= 4
 	}
-	ownedServerWindowText(s.passwordEntry_6D39C8, gui.EventEntrySetText, unsafe.Pointer(&settings.JoinPassword[0]), 0)
+	passwordWords := settings.JoinPassword
+	passwordWords[len(passwordWords)-1] = 0
+	ownedServerWindowText(s.passwordEntry_6D39C8, gui.EventEntrySetText, unsafe.Pointer(&passwordWords[0]), 0)
 	closed := settings.AccessFlags.Has(server.ServerClosed)
 	if SoloQuestSelectionWord_4D6F30() != 0 {
 		s.closedCheckbox_6D39A4.SetEnabled(false)
@@ -130,8 +132,8 @@ func refreshServerAccessUI455800() {
 }
 
 func editServerAccessSetting(entry *gui.Window, id uint) {
-	settings := (*server.Settings)(serverSettingsAddress_416640())
-	text := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(entry, gui.EventEntryGetData, 0, 0)))
+	settings := PublishedServerSettings_416640()
+	text := accessInputText(entry)
 	var value int32
 	if text != nil && *text != 0 {
 		value = max(0, int32(readServerOptionDecimal(text)))
@@ -139,7 +141,8 @@ func editServerAccessSetting(entry *gui.Window, id uint) {
 	switch id {
 	case 10104:
 		if text != nil {
-			copyLegacyWide(&settings.JoinPassword[0], text)
+			// GAME.EXE 004555F2 copies the text from the nine-word entry.
+			copyLegacyCString(settings.JoinPassword[:], text)
 		}
 	case 10126, 10128:
 		if value > 14 {

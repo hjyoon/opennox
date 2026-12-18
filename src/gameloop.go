@@ -1011,7 +1011,7 @@ func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 	legacy.SetLastGameSettingsFrame_40A340(0)
 	setMapAnnouncementFrame_40A360(0)
 
-	return conn.DialWait(10*time.Second, func() {
+	return conn.WaitForInitialMap_43CFF0(func() {
 		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	}, func() bool {
 		return mapAnnouncementFrame_40A370() != 0

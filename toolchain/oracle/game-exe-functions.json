@@ -2436,6 +2436,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "waitForInitialMapAnnouncement_43CFF0",
+      "address": "0x0043CFF0",
+      "size": 168,
+      "sha256": "513467a571dd11d843a9e5a25f7a3c9cfa0a49d41f14df156cc01c92a2ea4aa3",
+      "purpose": "Complete first-map wait. Receives, flushes and resets the host packet queue, services reliable traffic and checks the map announcement before comparing elapsed ticks with ten seconds."
+    },
+    {
       "name": "QueueMusicTrack_43D9B0",
       "address": "0x0043D9B0",
       "size": 43,

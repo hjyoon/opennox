@@ -95,10 +95,10 @@ func TestNetstr(t *testing.T) {
 	err = conn.Dial("localhost", 18501, 18502, &fakeOpts{Str: "Hello\x01\x02\x03"})
 	require.NoError(t, err)
 
-	err = conn.DialWait(-1, func() {
-		t.Logf("CLI: dial resend")
+	err = conn.WaitForInitialMap_43CFF0(func() {
+		t.Logf("CLI: flush outgoing")
 	}, func() bool {
-		t.Logf("CLI: dial check")
+		t.Logf("CLI: check map announcement")
 		return true
 	})
 	require.NoError(t, err)

@@ -127,25 +127,34 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 	return nil
 }
 
-func (ns *Client) DialWait(timeout time.Duration, send func(), check func() bool) error {
-	deadline := ns.g.Now() + timeout
+// WaitForInitialMap_43CFF0 receives the first map announcement after the
+// stream handshake. GAME.EXE PE32 file offset 0x3CFF0.
+func (ns *Client) WaitForInitialMap_43CFF0(flushOutgoing func(), mapAnnounced func() bool) error {
+	const mapWaitLimit = 10 * time.Second
+	const mapPollInterval = 5 * time.Millisecond
+	deadline := ns.g.Now() + mapWaitLimit
 	if ns.g.Debug {
-		ns.g.Log.Println("CONNECT_WAIT_LOOP_START", deadline)
+		ns.g.Log.Println("waiting for initial map announcement", deadline)
 	}
 	for {
-		now := ns.g.Now()
-		if timeout >= 0 && now >= deadline {
-			return NewConnectErr(-19, errors.New("timeout 2"))
-		}
 		ns.recvLoop(RecvCanRead)
-		send()
+		flushOutgoing()
 		ns.g.MaybeSendReliable()
-		if check() {
+		if mapAnnounced() {
+			return nil
+		}
+
+		remaining := deadline - ns.g.Now()
+		if remaining <= 0 {
 			break
 		}
-		ns.g.Sleep(5 * time.Millisecond)
+		// Keep the Go poll delay to avoid spinning and to advance the headless clock.
+		ns.g.Sleep(min(mapPollInterval, remaining))
+		if ns.g.Now() >= deadline {
+			break
+		}
 	}
-	return nil
+	return NewConnectErr(-19, errors.New("initial map announcement timeout"))
 }
 
 func (ns *Client) hasRegisteredStream() bool {

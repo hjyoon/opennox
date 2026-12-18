@@ -18,6 +18,33 @@ import (
 	"github.com/opennox/libs/noxnet/netxfer"
 )
 
+func TestServerTryJoinCharacterFields(t *testing.T) {
+	const playerName = "가나다라마바사아자차카타파하가나다라마바사아자차카" // 25 UTF-16 words.
+	for _, class := range []byte{0, 1, 2} {
+		request := MsgServerTryJoin{
+			PlayerName: playerName, PlayerClass: class, PlayerLevel: 10,
+			Serial: "1234567890123456789012", Version: 0x1039a, Team: 23,
+		}
+		buf := make([]byte, request.EncodeSize())
+		if _, err := request.Encode(buf); err != nil {
+			t.Fatal(err)
+		}
+		if buf[51] != class || buf[52] != 10 {
+			t.Errorf("class %d encoded as %d and level encoded as %d", class, buf[51], buf[52])
+		}
+		// Decode a wire packet with the original client offsets even when
+		// the encoder failed to fill the two character fields.
+		buf[51], buf[52] = class, 10
+		var decoded MsgServerTryJoin
+		if _, err := decoded.Decode(buf); err != nil {
+			t.Fatal(err)
+		}
+		if decoded != request {
+			t.Errorf("decoded %+v, want %+v", decoded, request)
+		}
+	}
+}
+
 func TestDecodePacket(t *testing.T) {
 	var cases = []struct {
 		name     string

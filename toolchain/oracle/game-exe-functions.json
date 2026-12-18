@@ -2223,7 +2223,7 @@
       "address": "0x00438A90",
       "size": 315,
       "sha256": "7edd50e0b0cf70896455f865d31fc9caf781d538af4b777f055c85f1a309a68d",
-      "purpose": "builds the client join request, sets waiting-for-reply state and stores the full 20-second response deadline"
+      "purpose": "Builds the client join request, stores the class and level at datagram offsets 0x36 and 0x37, and sets the waiting state and twenty-second deadline."
     },
     {
       "name": "send_lobby_join_request_438A90_padding",

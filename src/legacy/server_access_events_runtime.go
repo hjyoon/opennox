@@ -149,7 +149,7 @@ func pressServerAccessControl(id uint) {
 		}
 		edit.SetEnabled(true)
 		if text := accessInputText(edit); text != nil && *text != 0 {
-			*value = byte(uint32(*value&^mask) | uint32(readServerOptionDecimal(text)))
+			*value = byte(uint32(*value&^mask) | uint32(readServerOptionDecimal_56782E(text)))
 		}
 	case 10129, 10131:
 		settings := PublishedServerSettings_416640()
@@ -164,7 +164,7 @@ func pressServerAccessControl(id uint) {
 		}
 		edit.SetEnabled(true)
 		if text := accessInputText(edit); text != nil && *text != 0 {
-			binary.LittleEndian.PutUint16(limit[:], uint16(readServerOptionDecimal(text)))
+			binary.LittleEndian.PutUint16(limit[:], uint16(readServerOptionDecimal_56782E(text)))
 		}
 	case 10191, 10192:
 		disconnectServerAccessSelection(s.connectedUsers_6D39B4, id == 10192)

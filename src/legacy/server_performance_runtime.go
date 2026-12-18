@@ -118,7 +118,7 @@ func performanceRate(entry *gui.Window) (uint32, bool) {
 	if text == nil || *text == 0 {
 		return 0, false
 	}
-	return uint32(max(0, int32(readServerOptionDecimal(text)))), true
+	return uint32(max(0, readServerOptionDecimal_56782E(text))), true
 }
 
 func serverPerformanceEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {

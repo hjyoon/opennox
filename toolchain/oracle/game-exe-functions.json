@@ -3829,6 +3829,13 @@
       "purpose": "the contiguous PE32 server-options tab selector and reparenting cluster covering native-window image state, Access/Players/General window construction and destruction, and the three tab-parent transitions through the trailing NOPs at 0045964F"
     },
     {
+      "name": "readServerGUISettings_459AA0",
+      "address": "0x00459AA0",
+      "size": 363,
+      "sha256": "f87f6077985fcf2eade844691afb29f8c59795bd108b2ee37f608a48fa69c935",
+      "purpose": "Reads the server controls into the 58-byte settings record, using the original wide long parser for nonempty limits and preserving the signed map selection result. PE32 file offset 0x059AA0."
+    },
+    {
       "name": "startBookPageAnimation_45B159",
       "address": "0x0045B159",
       "size": 17,
@@ -32947,6 +32954,13 @@
       "size": 110,
       "sha256": "bfdb389e7b8b20a9b4b602ad9a448187ce38d9a325daf22a28666a2a21e26df3",
       "purpose": "Initialize the in-memory CRT output stream, format wide arguments, and terminate the written text. PE32 file offset 0x1677C0."
+    },
+    {
+      "name": "parseWideLong_56782E",
+      "address": "0x0056782E",
+      "size": 23,
+      "sha256": "85156f4c3aae70f2384b246c08d9526fa06f098beafe794968df3b46ecc3b745",
+      "purpose": "Invokes the signed 32-bit CRT wide long parser, whose overflow path saturates before server options narrow the result to the stored byte or word. PE32 file offset 0x16782E."
     },
     {
       "name": "formatFixedNumber_568B45",

@@ -136,7 +136,7 @@ func editServerAccessSetting(entry *gui.Window, id uint) {
 	text := accessInputText(entry)
 	var value int32
 	if text != nil && *text != 0 {
-		value = max(0, int32(readServerOptionDecimal(text)))
+		value = max(0, readServerOptionDecimal_56782E(text))
 	}
 	switch id {
 	case 10104:

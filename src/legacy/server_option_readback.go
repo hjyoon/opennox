@@ -2,8 +2,6 @@ package legacy
 
 import (
 	"bytes"
-	"runtime"
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -44,13 +42,10 @@ func readServerOptionMode_459C10() uint16 {
 	return 0
 }
 
-func readServerOptionDecimal(text *uint16) int64 {
-	bits := uintptr(strconv.IntSize)
-	if runtime.GOOS == "windows" {
-		bits = 32
-	}
-	value, _, _ := scanLegacyLongWidth(text, 10, legacyLongPrefixes{}, bits)
-	return value
+// readServerOptionDecimal_56782E uses the 32-bit long of the original wide-string parser.
+func readServerOptionDecimal_56782E(text *uint16) int32 {
+	value, _, _ := scanLegacyLongWidth(text, 10, legacyLongPrefixes{}, 32)
+	return int32(value)
 }
 
 func ReadServerGUISettings_459AA0(settings *server.Settings2) {
@@ -58,42 +53,40 @@ func ReadServerGUISettings_459AA0(settings *server.Settings2) {
 }
 
 func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
+	settings := (*server.Settings2)(output)
 	narrow, free := alloc.Make([]byte{}, 100)
 	defer free()
 	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, gui.EventEntryGetData, 0, 0)))
 	copyLegacyCString(narrow, name)
-	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), server.SettingsServerNameSize)
+	nameBytes := settings.MapAndServerName[server.SettingsMapNameSize:]
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
 	clear(nameBytes[count:])
-	*(*uint16)(unsafe.Add(output, server.SettingsModeFlagsOffset)) = readServerOptionMode_459C10()
-	const spellMaskSize = server.SettingsWeaponMaskOffset - server.SettingsSpellMaskOffset
-	copy(unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsSpellMaskOffset)), spellMaskSize),
-		memmap.PtrT[[spellMaskSize]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
-	*(*server.WeaponAllowanceMask)(unsafe.Add(output, server.SettingsWeaponMaskOffset)) = *serverWeaponFilterMask_6D3960()
-	*(*uint32)(unsafe.Add(output, server.SettingsArmorMaskOffset)) = *serverArmorFilterMask_6D3964()
+	settings.GameFlags = readServerOptionMode_459C10()
+	settings.AllowedSpellMask = *serverSpellFilterMask_6D3984()
+	settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
+	settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
 	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.scoreLimitEntry_6D3D88, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
-		*(*uint16)(unsafe.Add(output, server.SettingsScoreLimitOffset)) = uint16(readServerOptionDecimal(text))
+		settings.ScoreLimit = uint16(readServerOptionDecimal_56782E(text))
 	}
 	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimitEntry_6D3D8C, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
-		*(*byte)(unsafe.Add(output, server.SettingsTimeLimitOffset)) = byte(readServerOptionDecimal(text))
+		settings.TimeLimitMinutes = byte(readServerOptionDecimal_56782E(text))
 	}
-	*(*byte)(unsafe.Add(output, server.SettingsNewGameOffset)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
+	settings.NewGame = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
 	list := serverOptionChildren.mapList_6D3D74
 	result := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
 	if result < 0 {
-		*(*byte)(output) = 0
+		settings.MapAndServerName[0] = 0
 		return result
 	}
 	text = serverOptionListRow(list, uintptr(result))
 	copyLegacyCString(narrow, text)
 	tokens := legacyByteTokens{next: &narrow[0]}
 	if token := tokens.take("\t"); token != nil {
-		mapName := (*[server.SettingsMapNameSize]byte)(output)
-		alloc.StrCopyP(mapName[:], token)
+		alloc.StrCopyP(settings.MapAndServerName[:server.SettingsMapNameSize], token)
 	} else {
-		*(*byte)(output) = 0
+		settings.MapAndServerName[0] = 0
 	}
 	return 0
 }

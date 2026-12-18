@@ -434,11 +434,32 @@
       "purpose": "Updates the server listing settings record. Mode arguments are zero-extended words, the score limit is compared as a word, and only a host copies changed weapon allowance bytes. Returns the full pending-change word. PE32 file offset 0x0161E0."
     },
     {
+      "name": "clearPublishedServerRecord_41650F",
+      "address": "0x0041650F",
+      "size": 18,
+      "sha256": "57440c3ef28f86c3533d20b00c5d3ef973293b89d576d05a77834185f1aa282f",
+      "purpose": "Clears 42 DWORDs and one final byte at 0062F0D0, establishing the 169-byte published server record boundary. PE32 file offset 0x01650F."
+    },
+    {
       "name": "gameSettingsRecordPointer_416590",
       "address": "0x00416590",
       "size": 24,
       "sha256": "b056864d2e2e2d135e9d94959660782630119df1bf9768d535993da815460a2f",
       "purpose": "Indexes the 0x3A-byte settings records at 0062F048. The result handlers read the synchronized limit word at record +0x36. PE32 file offset 0x016590."
+    },
+    {
+      "name": "copyUpdatedPublishedWOLRules_4166B8",
+      "address": "0x004166B8",
+      "size": 12,
+      "sha256": "3a0318a906ea500ac9efcbe48d96fe11cb06e639cf63cca5965d6dd21d43608d",
+      "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
+    },
+    {
+      "name": "copyInitialPublishedWOLRules_43AAC0",
+      "address": "0x0043AAC0",
+      "size": 14,
+      "sha256": "13b7f5d8b8cba7f57c886b4524c52220a6aaf0ddc3be02d445ca0feeda155b8e",
+      "purpose": "Copies 58 live rules bytes to the new room record starting at byte 0x6F. PE32 file offset 0x03AAC0."
     },
     {
       "name": "select_platform_clock_416B20",

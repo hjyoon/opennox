@@ -79,7 +79,7 @@ func TestPlayerChangeRefreshesWOLRulesInOriginalPrimaryMode_4DE141(t *testing.T)
 	SetConnectionMode_43AF50(1)
 	SetInternetGameFlag_85B7B0(0)
 	refreshWOLRulesAfterPlayerChange_4DE141()
-	published := int(publishedServerSettingsOffset_62F0D0-GameSettingsRecordTableOffset_62F048) + wolPublishedRulesOffsetPE32
+	published := int(publishedServerSettingsOffset_62F0D0-GameSettingsRecordTableOffset_62F048) + server.PublishedServerRulesOffsetPE32
 	if got := alloc.GoStringS(region[published:][:server.SettingsMapNameSize]); counted != 2 || dirty != 0 || got != mapName {
 		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, got)
 	}

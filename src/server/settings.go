@@ -101,6 +101,10 @@ const (
 	// GAME.EXE 0048F5CD (PE32 file offset 0x8F5CD) copies the options record to the live record.
 	GameSettingsLiveRecordIndex    = 0
 	GameSettingsOptionsRecordIndex = 1
+
+	// GAME.EXE 004166BD and 0043AAC5 copy the map rules after the published header.
+	PublishedServerRulesOffsetPE32 = 0x6F
+	PublishedServerRecordSizePE32  = PublishedServerRulesOffsetPE32 + SettingsRecordSizePE32
 )
 
 // GameSettingsRecord is the 58-byte map and server options record indexed by GAME.EXE 00416590.
@@ -255,6 +259,7 @@ var (
 	_ = [1]struct{}{}[0x6b-unsafe.Offsetof(Settings{}.RestrictedPingMax)]
 )
 
+// GameSettingsRecord returns the live rules view in a published 169-byte record.
 func (d *Settings) GameSettingsRecord() *GameSettingsRecord {
 	return (*GameSettingsRecord)(unsafe.Pointer(&d.mapRules))
 }

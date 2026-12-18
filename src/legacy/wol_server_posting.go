@@ -12,13 +12,12 @@ import (
 const (
 	lobbyHostMapXOffset_69B4D8 = 814916 // GAME.EXE 0x439DD0 stores the first map coordinate.
 	lobbyHostMapYOffset_69B4DA = 814918 // GAME.EXE 0x439DD7 stores the second map coordinate.
-
-	wolPublishedRulesOffsetPE32 = 0x6f // GAME.EXE 0043AAC5 and 004166BD copy the live rules here.
 )
 
-func copyWOLPublishedMapRules(record []byte, live unsafe.Pointer) []byte {
-	rules := record[wolPublishedRulesOffsetPE32:][:server.SettingsRecordSizePE32]
-	copy(rules, unsafe.Slice((*byte)(live), len(rules)))
+func copyWOLPublishedMapRules(record []byte, live *server.GameSettingsRecord) []byte {
+	rules := record[server.PublishedServerRulesOffsetPE32:server.PublishedServerRecordSizePE32]
+	encoded := live.PE32Bytes()
+	copy(rules, encoded[:])
 	return rules
 }
 
@@ -32,9 +31,9 @@ func prepareWOLServerPosting_43AA70() *byte {
 	SetLobbyHostSelectionActive_69B55C(0)
 	clientUIWords.wolServerRecordReady_69B560 = 1
 
-	current := gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex)
+	current := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	recordAddress := serverSettingsAddress_416640()
-	record := unsafe.Slice((*byte)(recordAddress), wolServerRecordBytes)
+	record := unsafe.Slice((*byte)(recordAddress), server.PublishedServerRecordSizePE32)
 	settings := (*server.Settings)(recordAddress)
 	rules := copyWOLPublishedMapRules(record, current)
 	binary.LittleEndian.PutUint16(rules[server.SettingsModeFlagsOffset:], uint16(noxflags.GetGame()))
@@ -62,17 +61,16 @@ func prepareWOLServerPosting_43AA70() *byte {
 		settings.MaxPlayerCount--
 	}
 	mode := CurrentVideoModeID_43BE50()
-	binary.LittleEndian.PutUint32(record[48:], legacyProtocolVersion)
+	settings.ProtocolVersion = legacyProtocolVersion
 	// GAME.EXE 0043AB94 retains the resolution limit bit before inserting the current mode.
 	settings.DisplayModeAndFlags = settings.DisplayModeAndFlags&server.ServerLimitMaxRes | server.ServerFlags2(mode)
-	binary.LittleEndian.PutUint32(record[44:], memmap.Uint32(0x5D4594, lobbyHostMapXOffset_69B4D8))
+	settings.PackedMapPosition = memmap.Uint32(0x5D4594, lobbyHostMapXOffset_69B4D8)
 	binary.LittleEndian.PutUint16(settings.ListenPort[:], uint16(GetServer().ServerPort()))
 	ClientSetServerHost("localhost")
 
-	result := (*byte)(gameSettingsRecordPointer_416590(1))
-	flags := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(result), 52)), 2)
-	binary.LittleEndian.PutUint16(flags, binary.LittleEndian.Uint16(flags)&0xe90f|0x0100)
-	return result
+	options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	options.GameFlags = options.GameFlags&0xe90f | uint16(noxflags.GameModeArena)
+	return &options.MapAndServerName[0]
 }
 
 // PublishUpdatedWOLRules_416690 refreshes the shared Westwood rules record.
@@ -81,9 +79,9 @@ func PublishUpdatedWOLRules_416690() {
 	if ConnectionMode_43AF70() != 1 {
 		return
 	}
-	live := indexedGameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+	live := (*server.GameSettingsRecord)(indexedGameSettingsRecord_416590(server.GameSettingsLiveRecordIndex))
 	refreshGameSettings_4161E0()
-	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), wolServerRecordBytes)
+	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), server.PublishedServerRecordSizePE32)
 	rules := copyWOLPublishedMapRules(record, live)
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		flags := binary.LittleEndian.Uint16(rules[server.SettingsModeFlagsOffset:])

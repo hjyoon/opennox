@@ -10,10 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// The packed payload ends at byte 169. The native row slot starts on
-// the next pointer-aligned boundary on both PE32 and 64-bit ports.
-const wolServerRecordBytes = 169
-
 type wolServerListNode struct {
 	link   intrusiveListNode425760
 	record Nox_gui_server_ent_t
@@ -125,8 +121,8 @@ func addWOLServer(record *Nox_gui_server_ent_t) int32 {
 	if node == nil {
 		return -1
 	}
-	dst := unsafe.Slice((*byte)(unsafe.Pointer(&node.record)), wolServerRecordBytes)
-	src := unsafe.Slice((*byte)(unsafe.Pointer(record)), wolServerRecordBytes)
+	dst := unsafe.Slice((*byte)(unsafe.Pointer(&node.record)), server.PublishedServerRecordSizePE32)
+	src := unsafe.Slice((*byte)(unsafe.Pointer(record)), server.PublishedServerRecordSizePE32)
 	copy(dst, src)
 	return insertWOLServerNode(&node.link)
 }

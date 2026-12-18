@@ -44,11 +44,8 @@ func captureXWISHostRules(settings *server.Settings, live *server.GameSettingsRe
 		rules.flags = rules.flags&^uint16(noxflags.GameModeChat) | uint16(noxflags.GameModeQuest)
 		rules.scoreLimit = uint16(stage)
 	}
-	for i, word := range live.AllowedSpellMask.Words {
-		binary.LittleEndian.PutUint32(rules.allowed[i*4:], word)
-	}
-	copy(rules.allowed[server.SettingsWeaponMaskOffset-server.SettingsSpellMaskOffset:], live.AllowedWeaponMask[:])
-	binary.LittleEndian.PutUint32(rules.allowed[server.SettingsArmorMaskOffset-server.SettingsSpellMaskOffset:], live.AllowedArmorMask)
+	encoded := live.PE32Bytes()
+	copy(rules.allowed[:], encoded[server.SettingsSpellMaskOffset:server.SettingsModeFlagsOffset])
 	return rules
 }
 

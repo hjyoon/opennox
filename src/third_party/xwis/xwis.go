@@ -668,8 +668,14 @@ func (c *Client) writeNewChannelReq(ctx context.Context, info *GameInfo, ending 
 }
 
 func (g *Game) waitForGameChannel(ctx context.Context, read *readStream) error {
+	commands := []string{"366"}
+	if g.classic {
+		// WOLAPI.dll 2100B7B3 handles 366 for the roster after a channel
+		// has been joined. Hosting is confirmed separately at 2100B386.
+		commands = []string{"JOIN", "JOINGAME"}
+	}
 	for {
-		reply, err := read.WaitFor(ctx, "366", "JOIN", "JOINGAME")
+		reply, err := read.WaitFor(ctx, commands...)
 		if err != nil {
 			return err
 		}
@@ -679,7 +685,7 @@ func (g *Game) waitForGameChannel(ctx context.Context, read *readStream) error {
 		if reply.Command == "366" {
 			return nil
 		}
-		if !g.classic || reply.Prefix == nil || !strings.EqualFold(reply.Name, g.c.login) {
+		if reply.Prefix == nil || !strings.EqualFold(reply.Name, g.c.login) {
 			continue
 		}
 		// WOLAPI.dll 2100B386 accepts the host's own JOIN/JOINGAME. The

@@ -39,11 +39,12 @@ func TestStartRoundUsesGameRosterAndWaitsForMatchingID(t *testing.T) {
 	require.Equal(t, "JOINGAME #Alice's_game 1 8 37 3 1 1 13893824\r\n", line)
 	_, err = io.WriteString(peer, ""+
 		":Bob!relay@localhost JOINGAME 1 8 37 3 1 1 13893824 :#Alice's_game\r\n"+
+		":relay 366 Alice #Alice's_game :End of NAMES\r\n"+
 		":Alice!relay@localhost JOINGAME 2 16 37 3 1 1 13893824 :#Alice's_game\r\n")
 	require.NoError(t, err)
 	line, err = r.ReadString('\n')
 	require.NoError(t, err)
-	require.True(t, strings.HasPrefix(line, "TOPIC #Alice's_game :g2@"))
+	require.Truef(t, strings.HasPrefix(line, "TOPIC #Alice's_game :g2@"), "unexpected opening TOPIC: %q", line)
 	require.True(t, strings.HasSuffix(line, "\r\n"))
 	opened := <-registered
 	require.NoError(t, opened.err)

@@ -73,18 +73,22 @@ func startWOLReconnect_41E400() {
 		return
 	}
 	NetworkLogPrint(fmt.Sprintf("RECON: Starting reconnection process frame (%d)", int32(gameFrame())))
+	delay := reconnectDelaySeconds * gameFPS()
 	legacyWords.wolReconnectScheduled_655510 = 1
 	legacyWords.wolReconnectLoginInProgress_655514 = 0
-	legacyWords.wolReconnectStartedFrame_65551C = legacyUint32(gameFrame())
-	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
+	frame := gameFrame()
+	legacyWords.wolReconnectStartedFrame_65551C = legacyUint32(frame)
+	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(frame + delay)
 }
 
 func scheduleWOLReconnectRetry_41E470() int32 {
 	NetworkLogPrint(fmt.Sprintf("RECON: TryReconnectAgain called on frame (%d)", int32(gameFrame())))
+	delay := reconnectDelaySeconds * gameFPS()
+	frame := gameFrame()
 	legacyWords.wolReconnectLoginInProgress_655514 = 0
-	result := gameFrame() + reconnectDelaySeconds*gameFPS()
-	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
-	return int32(result)
+	attemptAt := frame + delay
+	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(attemptAt)
+	return int32(attemptAt)
 }
 
 func restoreWOLSessionRecord_41FDE0() int32 {

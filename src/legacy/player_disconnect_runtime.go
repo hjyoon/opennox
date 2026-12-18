@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -104,13 +103,13 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
 	switch {
 	case world.QuestAllPlayersExited4E9010() == 1:
-		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8)))
+		GetServer().SwitchMap(questTransitionMapName_4E8E50())
 	case questMaybeWarp4E8F60(world) == 1:
 		ResetAllQuestStats_4D60B0()
 		SetQuestRestoreQueued_4D76E0(1)
 		stage := questStageNative4E3CC0()
 		setQuestStageNative4E3CD0(Nox_server_questNextStageThreshold_4D74F0(stage) - 1)
-		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8)))
+		GetServer().SwitchMap(questTransitionMapName_4E8E50())
 	default:
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 			if unit.UpdateDataPlayer().QuestExit != nil {

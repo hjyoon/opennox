@@ -7,14 +7,10 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	questTransitionMapFilenameOffset_7531F8 = 1567844 // GAME.EXE 004E8E50 returns this buffer.
-	mapHazardTypeIndicesOffset_81B1B0       = 2386972 // GAME.EXE 0051877D stores the first of four type indices.
-)
+const mapHazardTypeIndicesOffset_81B1B0 = 2386972 // GAME.EXE 0051877D stores the first of four type indices.
 
 func CheckMatchTimeLimit_5096F0() { handleMatchTimerExpiryCall_5096F0() }
 
@@ -52,7 +48,7 @@ var handleMatchTimerExpiryCall_5096F0 = func() int32 {
 			return int32(MatchTimerExpired_40A1A0())
 		},
 		SwitchToNextMap: func() {
-			outer.SwitchMap(alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8))))
+			outer.SwitchMap(questTransitionMapName_4E8E50())
 		},
 		PrintAutoExit: func() {
 			srv.NetPrintLineToAll("chklimit.c:AutoExitToNextMap")

@@ -217,12 +217,6 @@ var dieCollideCall4E99B0 = func(source, target *server.Object, collision unsafe.
 	)
 }
 
-func storeQuestNextMap4E9090(name string) {
-	dst := unsafe.Slice(memmap.PtrUint8(0x5D4594, questTransitionMapFilenameOffset_7531F8), len(name)+1)
-	copy(dst, name)
-	dst[len(name)] = 0
-}
-
 var fistCollideCall4EADF0 = func(source, target *server.Object, collision unsafe.Pointer) {
 	GetServer().S().FistCollide4EADF0(source, target, (*types.Pointf)(collision))
 }

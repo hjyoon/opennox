@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"fmt"
 	"strconv"
 	"unsafe"
@@ -266,11 +267,11 @@ func (d *ReadableUseData) UseDataPtr() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 
-// TextString reads the same NUL-terminated sequence passed by ReadUse to the
-// legacy primary-message service. Valid readable data always terminates within
-// Text; keeping pointer-style termination here preserves the original call.
+// TextString reads the NUL-terminated key from the fixed-width text field.
+// A field without a terminator still exceeds the primary-message length limit.
 func (d *ReadableUseData) TextString() string {
-	return alloc.GoString(&d.Text[0])
+	text, _, _ := bytes.Cut(d.Text[:], []byte{0})
+	return string(text)
 }
 
 func parseUseConsume(objt *ObjectType, args []string) error {

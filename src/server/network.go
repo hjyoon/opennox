@@ -6,6 +6,7 @@ import (
 	"image"
 	"io"
 	"net/netip"
+	"strings"
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -443,18 +444,21 @@ func (s *Server) NetPrintLineToAll(id strman.ID) { // nox_xxx_netPrintLineToAll_
 	}
 }
 
-// NetPriMsgToPlayer implements GAME.EXE 004DA2C0. The byte at +0x02
-// selects the client's SignSays template when it is nonzero.
+// NetPriMsgToPlayer implements GAME.EXE 004DA2C0. It sends the C-string prefix
+// of the key. The byte at +0x02 selects the client's SignSays template when nonzero.
 func (s *Server) NetPriMsgToPlayer(unit *Object, messageID strman.ID, formatAsSign byte) {
 	var buf [52]byte
-	if unit == nil || !unit.Class().Has(object.ClassPlayer) || messageID == "" ||
-		len(messageID) > len(buf)-InformSignKeyOffset-1 || s.Players.IsPlayerSaveLoading_419E60(unit) {
+	if unit == nil || !unit.Class().Has(object.ClassPlayer) {
+		return
+	}
+	key, _, _ := strings.Cut(string(messageID), "\x00")
+	if key == "" || len(key) > len(buf)-InformSignKeyOffset-1 || s.Players.IsPlayerSaveLoading_419E60(unit) {
 		return
 	}
 	buf[0] = byte(netmsg.MSG_INFORM)
 	buf[InformSubtypeOffset] = InformSign
 	buf[InformSignSpeakerOffset] = formatAsSign
-	keyLength := copy(buf[InformSignKeyOffset:len(buf)-1], string(messageID))
+	keyLength := copy(buf[InformSignKeyOffset:len(buf)-1], key)
 	keyEnd := InformSignKeyOffset + keyLength
 	buf[keyEnd] = 0
 	s.NetList.AddToMsgListCli(unit.ControllingPlayer().PlayerIndex(), netlist.Kind1, buf[:keyEnd+1])

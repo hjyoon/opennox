@@ -3815,6 +3815,13 @@
       "purpose": "For FlagBall or CTF, creates the missing objective teams, names them, writes the material to Team +0x38 and publishes their descriptors before enabling Use Teams. PE32 file offset 0x059150."
     },
     {
+      "name": "applyServerOptionsAndMapChoice_4591D2",
+      "address": "0x004591D2",
+      "size": 470,
+      "sha256": "3206b25134cfbefcd8096d76c5bb8a4e32f9e35d7f134c930447538fc5353bfb",
+      "purpose": "Selects a live map name source, compares it, copies the options record and applies limits and Westwood effects. Reads the source again at the map switch. A retained map instead saves, runs and reloads its rules. PE32 file offset 0x0591D2."
+    },
+    {
       "name": "gui_server_options_tabs_4593B0_45964F",
       "address": "0x004593B0",
       "size": 672,

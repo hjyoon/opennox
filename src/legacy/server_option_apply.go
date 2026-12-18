@@ -42,24 +42,27 @@ func finishServerOptionApply_459150() int8 {
 		}
 		noxflags.SetGamePlay(noxflags.GameplayUseTeams)
 	}
-	result := int8(draft.NewGame)
-	current := draft.MapName()
-	if result != 0 {
-		current = PendingMapStem_409B80()
+	readMapName := draft.MapName
+	var emptyMapResult int8
+	if draft.NewGame != 0 {
+		readMapName = PendingMapStem_409B80
+		// An empty pending stem returns the low byte of the original pointer.
+		emptyMapResult = int8(pendingMapStemAddress_5D5310 & 0xff)
 	}
-	if current == "" {
-		return result
+	mapName := readMapName()
+	if mapName == "" {
+		return emptyMapResult
 	}
-	different := legacycrt.ASCIINameKey_407B00(current) != legacycrt.ASCIINameKey_407B00(CurrentMapName_409B40())
-	copyGameSettingsRecord_4165F0(1, 0)
-	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
+	changingMap := legacycrt.ASCIINameKey_407B00(mapName) != legacycrt.ASCIINameKey_407B00(CurrentMapName_409B40())
+	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
+	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 	setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	mode := settings.GameFlags
-	if mode&0x1000 == 0 {
+	if mode&uint16(noxflags.GameModeQuest) == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
-		GetServer().SetGameModeTimeLimitMinutes_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
+		GetServer().SetGameModeTimeLimitMinutes_40A040(int(mode), int(settings.TimeLimitMinutes))
 	}
-	if different {
+	if changingMap {
 		if FinishWOLRoundStats_4D26A1() {
 			SetLegacyInputSlotFrame_416150(WOLStatsReportInputSlot, 0)
 		}
@@ -71,20 +74,23 @@ func finishServerOptionApply_459150() int8 {
 		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
 	}
 	settings.NewGame = 0
-	if different {
-		suffix := memmap.PtrT[[5]byte](0x587000, 131668)
-		mapFilename := current + alloc.GoStringS(suffix[:])
+	if changingMap {
+		// GAME.EXE 004592CD rereads the selected buffer after copying the
+		// settings and running the Westwood callbacks.
+		const mapSuffixOffset_5A7254 = 0x5A7254 - 0x587000
+		suffix := memmap.PtrT[[5]byte](0x587000, mapSuffixOffset_5A7254)
+		mapFilename := readMapName() + alloc.GoStringS(suffix[:])
 		GetServer().SwitchMap(mapFilename)
 		PublishUpdatedWOLRules_416690()
-		selectGameSettingsRecord_4165D0(1)
+		selectGameSettingsRecord_4165D0(server.GameSettingsOptionsRecordIndex)
 	} else {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().EnableAllEquipmentTypes_4537F0()
-		current := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
-		saveMapRuleFile_57AAA0("user.rul", current, serverOptionsRuleNotes_6D3B58)
+		options := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+		saveMapRuleFile_57AAA0("user.rul", options, serverOptionsRuleNotes_6D3B58)
 		applySelectedMapRules_57A950(alloc.GoString((*byte)(currentMapFilenamePtr_409B30())))
 		mode := uint16(noxflags.GetGame())
-		loadMapRuleDefaults_57A1E0((*server.Settings2)(gameSettingsRecordPointer_416590(0)), alloc.InternCString("user.rul"),
+		loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"),
 			serverOptionsRuleNotes_6D3B58, MapRulesFromMap|MapRulesFromUser, mode)
 	}
 	closeServerOptionsWindow_4597E0(false)

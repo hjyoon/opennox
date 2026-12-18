@@ -34223,6 +34223,13 @@
       "purpose": "Returns the signed stream status after the acknowledged connection request and sends client options only after acceptance."
     },
     {
+      "name": "sendLobbyJoinRequestDatagram_5550A0",
+      "address": "0x005550A0",
+      "size": 37,
+      "sha256": "025b6ced05b7eb7cea104219aa339f86660286af82418b67dd3b6f4034c907ca",
+      "purpose": "Writes the zero stream and sequence and the join opcode before sending the full 100-byte lobby request."
+    },
+    {
       "name": "propagateGameConnectionRefusal_43C822",
       "address": "0x0043C822",
       "size": 21,

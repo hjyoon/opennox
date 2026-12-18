@@ -130,41 +130,38 @@ func requestLobbyJoin_438A90() int {
 const lobbyJoinNameOffset_85DC64 = 0x85DC64 - 0x85B3FC
 
 func sendSelectedLobbyJoinRequest() error {
-	packet, freePacket := alloc.Make([]byte{}, 100)
-	defer freePacket()
-	if serialNumber, ok := serial.Serial(); ok {
-		copy(packet[56:], serialNumber)
-	}
 	characterSave := clientCurSave()
 	character := &characterSave.Player
-	alloc.StrCopy16B(packet[4:54], character.Name())
-	packet[54] = byte(character.PlayerClass())
-	packet[55] = characterSave.PlayerLevel
-	binary.LittleEndian.PutUint32(packet[80:], uint32(NOX_CLIENT_VERS_CODE))
-	team := uint32(legacy.WOLPrivateTeamID_85DC54())
-	login := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64)))
+	privateTeamID := uint32(legacy.WOLPrivateTeamID_85DC54())
+	nickname := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64)))
 	if noxClient != nil && noxClient.westwoodJoin.game != nil {
 		game := noxClient.westwoodJoin.game
-		team, login = game.SquadID, game.Nickname
+		privateTeamID, nickname = game.SquadID, game.Nickname
 	}
-	binary.LittleEndian.PutUint32(packet[84:], team)
-	copy(packet[88:98], login)
-	packet[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
+	serialNumber, _ := serial.Serial()
+	request := noxnet.MsgServerTryJoin{
+		PlayerName:      character.Name(),
+		PlayerClass:     byte(character.PlayerClass()),
+		PlayerLevel:     characterSave.PlayerLevel,
+		Serial:          serialNumber,
+		Version:         uint32(NOX_CLIENT_VERS_CODE),
+		PrivateTeamID:   privateTeamID,
+		MissingSoloMaps: byte(bool2int(!hasSoloCampaignMaps_40ABD0())),
+	}
+	copy(request.WOLNickname[:], nickname)
+	// GAME.EXE 005550A0 prepends a zero stream and sequence before the opcode.
+	packet, err := netmsg.Append([]byte{0, 0}, &request)
+	if err != nil {
+		return err
+	}
 
 	legacy.AwaitLobbyJoinReply()
 
 	serverIP := legacy.SelectedLobbyIPv4_43B300()
 	serverPort := selectedLobbyUDPPort()
 	netstr.Log.Printf("join server: %s:%d", serverIP.String(), serverPort)
-	_, err := sendJoinGame(netip.AddrPortFrom(serverIP, serverPort), packet)
+	_, err = sendToServer(netip.AddrPortFrom(serverIP, serverPort), packet)
 	return err
-}
-
-func sendJoinGame(addr netip.AddrPort, data []byte) (int, error) {
-	data[0] = 0
-	data[1] = 0
-	data[2] = byte(netmsg.MSG_SERVER_TRY_JOIN)
-	return sendToServer(addr, data)
 }
 
 func sendServerPassword(addr netip.AddrPort, data []byte) (int, error) {
@@ -322,7 +319,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	//       For some reason the player record gets stuck in the server's player list, so this check fails.
 	if false {
 		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-			if byte(it.JoinFlags) == request.Unk95 {
+			if it.JoinFlags == request.MissingSoloMaps {
 				if it.Serial() == request.Serial {
 					return &noxnet.MsgServerError{Err: noxnet.ErrDupSerial}
 				}
@@ -335,7 +332,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	}
 	if legacy.PrivateChatTeamsEnabled_40A740() != 0 {
 		observerCount := legacy.Nox_xxx_countObserverPlayers_425BF0()
-		privateTeamID := request.Team
+		privateTeamID := request.PrivateTeamID
 		if privateTeamID == 0 {
 			if byte(observerCount) >= settings.PrivateObserverLimit {
 				return &noxnet.MsgServerError{Err: noxnet.ErrFull}

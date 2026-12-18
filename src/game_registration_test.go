@@ -36,7 +36,7 @@ func TestOnlineGameRegistrationUsesOriginalWOLRoomFields(t *testing.T) {
 		DisplayModeAndFlags: server.ServerLimitMaxRes,
 		RestrictedPingMax:   [2]byte{0x2c, 0x1},
 	}
-	live := server.Settings2{
+	live := server.GameSettingsRecord{
 		GameFlags:         uint16(noxflags.GameModeArena),
 		AllowedSpellMask:  server.Settings3{Words: [5]uint32{0x10203040, 0x50607080, 0x90a0b0c0, 0xd0e0f001, 0x11223344}},
 		AllowedWeaponMask: [4]byte{0xab, 0xcd, 0xef, 0xfe},

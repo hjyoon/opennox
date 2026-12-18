@@ -1053,7 +1053,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 
 // applyCompetitiveMapMode_4CFAEB chooses an allowed settings mode and prepares
 // its objectives. GAME.EXE PE32 file offset 0xCFAEB.
-func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.Settings2, mapModes mapModeFlags) {
+func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.GameSettingsRecord, mapModes mapModeFlags) {
 	const preservedRuleBits_4CFB06 = 0xE80F
 	if allowedModes := mapTypeFlagsToGameFlags_4CFF50(int(mapModes)); noxflags.GameFlag(settings.GameFlags)&allowedModes == 0 {
 		settings.GameFlags = settings.GameFlags&preservedRuleBits_4CFB06 | uint16(preferredMapGameMode_4CFC90(mapModes))

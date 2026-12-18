@@ -124,7 +124,7 @@ func TestReceiveGameSettingsDetails48F468(t *testing.T) {
 	GetServer = func() Server { return world }
 	Nox_client_isConnected = func() bool { return false }
 
-	base := server.Settings2{
+	base := server.GameSettingsRecord{
 		AllowedSpellMask:  server.SpellAllowanceMask{Words: [5]uint32{0x80000001, 0xaaaaaaaa, 0x01234567, 0xfedcba98, 0x80000101}},
 		AllowedWeaponMask: [4]byte{1, 2, 3, 4},
 		AllowedArmorMask:  0x13579bdf,

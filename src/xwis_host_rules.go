@@ -25,7 +25,7 @@ type xwisHostRules struct {
 
 // GAME.EXE 00416690 uses the live map rules after refreshing the mode bits.
 // The Quest selector replaces the advertised mode and score with the stage.
-func captureXWISHostRules(settings *server.Settings, live *server.Settings2, currentFlags noxflags.GameFlag, videoMode int, quest bool, stage int) xwisHostRules {
+func captureXWISHostRules(settings *server.Settings, live *server.GameSettingsRecord, currentFlags noxflags.GameFlag, videoMode int, quest bool, stage int) xwisHostRules {
 	rules := xwisHostRules{
 		access:           settings.AccessFlags,
 		experience:       settings.ExperienceLimits,

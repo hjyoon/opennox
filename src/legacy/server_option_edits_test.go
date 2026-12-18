@@ -96,7 +96,7 @@ func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
 	region, release := alloc.MakeHigh([]byte{}, 320)
 	t.Cleanup(release)
 	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))
-	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
+	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(0))
 	settings.SetMapName("castle")
 	mapDir := filepath.Join("maps", "castle")
 	if err := os.MkdirAll(mapDir, 0o700); err != nil {

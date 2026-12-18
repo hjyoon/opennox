@@ -20,14 +20,14 @@ var (
 
 //export sub_57A3F0
 func sub_57A3F0(filename, settingsData *C.char, notes *C.int, selectedMode C.int) C.int {
-	settings := (*server.Settings2)(unsafe.Pointer(settingsData))
+	settings := (*server.GameSettingsRecord)(unsafe.Pointer(settingsData))
 	list := (*intrusiveListNode425760)(unsafe.Pointer(notes))
 	return C.int(bool2int(loadMapRuleFile_57A3F0(GoString(filename), settings, list, noxflags.GameFlag(uint32(selectedMode)))))
 }
 
 //export sub_57A4D0
 func sub_57A4D0(line *C.wchar2_t, settingsData *C.char, notes *C.int, selectedMode C.int) {
-	settings := (*server.Settings2)(unsafe.Pointer(settingsData))
+	settings := (*server.GameSettingsRecord)(unsafe.Pointer(settingsData))
 	list := (*intrusiveListNode425760)(unsafe.Pointer(notes))
 	parseMapRuleLine_57A4D0(mapRuleWide(unsafe.Pointer(line)), settings, list, noxflags.GameFlag(uint32(selectedMode)))
 }
@@ -38,7 +38,7 @@ func sub_57A620(tokenCount C.uchar, wideTokens **C.rule_const_wchar2_t, settings
 	for i, p := range unsafe.Slice(wideTokens, len(tokens)) {
 		tokens[i] = mapRuleWide(unsafe.Pointer(p))
 	}
-	settings := (*server.Settings2)(unsafe.Pointer(settingsData))
+	settings := (*server.GameSettingsRecord)(unsafe.Pointer(settingsData))
 	return C.int(bool2int(applyMapRuleTokens_57A620(tokens, settings, noxflags.GameFlag(uint32(selectedMode)))))
 }
 

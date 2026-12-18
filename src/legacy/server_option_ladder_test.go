@@ -32,7 +32,7 @@ func TestWestwoodServerOptionLadderLabel(t *testing.T) {
 	}
 	useServerOptionEditTestStrings(t, sm)
 
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	savedSettings := *settings
 	spells, weapons, armor := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
 	savedSpells, savedWeapons, savedArmor := *spells, *weapons, *armor
@@ -51,7 +51,7 @@ func TestWestwoodServerOptionLadderLabel(t *testing.T) {
 		noxflags.UnsetGamePlay(noxflags.GetGamePlay())
 		noxflags.SetGamePlay(gamePlay)
 	})
-	*settings = server.Settings2{GameFlags: uint16(noxflags.GameModeArena), ScoreLimit: 25, TimeLimitMinutes: 3}
+	*settings = server.GameSettingsRecord{GameFlags: uint16(noxflags.GameModeArena), ScoreLimit: 25, TimeLimitMinutes: 3}
 	noxflags.UnsetGamePlay(gamePlay)
 
 	g := gui.NewHigh(nil)

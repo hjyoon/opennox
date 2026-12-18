@@ -30,7 +30,7 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
 	oldSettings := *settings
 	name := memmap.Slice(0x5d4594, 1324)[:16]
 	oldName := bytes.Clone(name)
@@ -49,7 +49,7 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 		*subflags, *playerLimit, *active, *deadline = oldSubflags, oldLimit, oldActive, oldDeadline
 		*modeLimit, *timed = oldModeLimit, oldTimed
 	})
-	*settings = server.Settings2{
+	*settings = server.GameSettingsRecord{
 		AllowedSpellMask:  server.Settings3{Words: [5]uint32{0x04030201, 0x08070605, 0x0c0b0a09, 0x100f0e0d, 0x14131211}},
 		AllowedWeaponMask: [4]byte{0x15, 0x16, 0x17, 0x18},
 		AllowedArmorMask:  0x1c1b1a19,

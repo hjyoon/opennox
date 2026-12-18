@@ -56,7 +56,7 @@ set armor "SteelShield" off
 		if err := os.WriteFile(path, []byte(rules), 0600); err != nil {
 			t.Fatal(err)
 		}
-		settings := server.Settings2{
+		settings := server.GameSettingsRecord{
 			AllowedArmorMask:  0xffffffff,
 			AllowedWeaponMask: server.WeaponAllowanceMaskFromWord(0xffffffff),
 		}

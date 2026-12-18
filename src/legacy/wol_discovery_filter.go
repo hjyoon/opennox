@@ -12,7 +12,7 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 	if name == "." || name == ".." || strings.ContainsAny(name, `/\:`) {
 		return false
 	}
-	var rules server.Settings2
+	var rules server.GameSettingsRecord
 	copy(rules.MapAndServerName[:], record.MapNameText[:])
 	loadMapRuleDefaults_57A1E0(&rules, nil, nil, MapRulesFromMap|MapRulesFromInternet, uint16(record.Flags()))
 	for i, value := range rules.AllowedSpellMask.Words {

@@ -72,8 +72,8 @@ func TestServerOptionApplyReadsMapBufferAtTransition459150(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			clear(region[:])
-			live := (*server.Settings2)(indexedGameSettingsRecord_416590(0))
-			options := (*server.Settings2)(indexedGameSettingsRecord_416590(1))
+			live := (*server.GameSettingsRecord)(indexedGameSettingsRecord_416590(0))
+			options := (*server.GameSettingsRecord)(indexedGameSettingsRecord_416590(1))
 			live.SetMapName("crypt")
 			options.SetMapName("inferno")
 			alloc.StrCopy(options.MapAndServerName[server.SettingsMapNameSize:], "Options Room")

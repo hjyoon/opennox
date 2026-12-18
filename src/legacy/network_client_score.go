@@ -18,7 +18,7 @@ func lookupScoreReportPlayer(encodedNetCode uint16) *server.Player {
 
 // GAME.EXE 004909DF (PE32 file offset 0x909DF) receives the score and death count.
 func receivePlayerScoreReport_4909DF(packet []byte) {
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
 	if !Nox_client_isConnected() {
 		return
 	}

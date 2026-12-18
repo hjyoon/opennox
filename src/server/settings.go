@@ -103,7 +103,13 @@ const (
 	GameSettingsOptionsRecordIndex = 1
 )
 
-// Settings2 retains the map rule record used by GAME.EXE 0057AAA0 and 00554040.
+// GameSettingsRecord is the 58-byte map and server options record indexed by GAME.EXE 00416590.
+// The alias preserves the Go type identity of the existing settings API.
+type GameSettingsRecord = Settings2
+
+// Settings2 is the original Go name for GameSettingsRecord.
+//
+// Deprecated: Use GameSettingsRecord.
 type Settings2 struct {
 	MapAndServerName  [24]byte            // PE32 offset 0. Map name followed by server name.
 	AllowedSpellMask  SpellAllowanceMask  // PE32 +0x18. 0057A21D locates the five spell-allowance words.
@@ -116,26 +122,26 @@ type Settings2 struct {
 }
 
 var (
-	_ = [1]struct{}{}[SettingsSpellMaskOffset-unsafe.Offsetof(Settings2{}.AllowedSpellMask)]
-	_ = [1]struct{}{}[SettingsWeaponMaskOffset-unsafe.Offsetof(Settings2{}.AllowedWeaponMask)]
-	_ = [1]struct{}{}[SettingsArmorMaskOffset-unsafe.Offsetof(Settings2{}.AllowedArmorMask)]
-	_ = [1]struct{}{}[SettingsModeFlagsOffset-unsafe.Offsetof(Settings2{}.GameFlags)]
-	_ = [1]struct{}{}[SettingsScoreLimitOffset-unsafe.Offsetof(Settings2{}.ScoreLimit)]
-	_ = [1]struct{}{}[SettingsTimeLimitOffset-unsafe.Offsetof(Settings2{}.TimeLimitMinutes)]
-	_ = [1]struct{}{}[SettingsNewGameOffset-unsafe.Offsetof(Settings2{}.NewGame)]
-	_ = [1]struct{}{}[SettingsRecordSizePE32-unsafe.Offsetof(Settings2{}.NewGame)-unsafe.Sizeof(Settings2{}.NewGame)]
+	_ = [1]struct{}{}[SettingsSpellMaskOffset-unsafe.Offsetof(GameSettingsRecord{}.AllowedSpellMask)]
+	_ = [1]struct{}{}[SettingsWeaponMaskOffset-unsafe.Offsetof(GameSettingsRecord{}.AllowedWeaponMask)]
+	_ = [1]struct{}{}[SettingsArmorMaskOffset-unsafe.Offsetof(GameSettingsRecord{}.AllowedArmorMask)]
+	_ = [1]struct{}{}[SettingsModeFlagsOffset-unsafe.Offsetof(GameSettingsRecord{}.GameFlags)]
+	_ = [1]struct{}{}[SettingsScoreLimitOffset-unsafe.Offsetof(GameSettingsRecord{}.ScoreLimit)]
+	_ = [1]struct{}{}[SettingsTimeLimitOffset-unsafe.Offsetof(GameSettingsRecord{}.TimeLimitMinutes)]
+	_ = [1]struct{}{}[SettingsNewGameOffset-unsafe.Offsetof(GameSettingsRecord{}.NewGame)]
+	_ = [1]struct{}{}[SettingsRecordSizePE32-unsafe.Offsetof(GameSettingsRecord{}.NewGame)-unsafe.Sizeof(GameSettingsRecord{}.NewGame)]
 )
 
-func (s *Settings2) MapName() string {
+func (s *GameSettingsRecord) MapName() string {
 	return alloc.GoStringS(s.MapAndServerName[:SettingsMapNameSize])
 }
 
-func (s *Settings2) SetMapName(name string) {
+func (s *GameSettingsRecord) SetMapName(name string) {
 	alloc.StrCopy(s.MapAndServerName[:SettingsMapNameSize], name)
 }
 
 // PE32Bytes returns the 58-byte options record copied by GAME.EXE 004DD9B0.
-func (s *Settings2) PE32Bytes() [SettingsRecordSizePE32]byte {
+func (s *GameSettingsRecord) PE32Bytes() [SettingsRecordSizePE32]byte {
 	var record [SettingsRecordSizePE32]byte
 	copy(record[:SettingsSpellMaskOffset], s.MapAndServerName[:])
 	spells := s.AllowedSpellMask.LittleEndianBytes()
@@ -249,8 +255,15 @@ var (
 	_ = [1]struct{}{}[0x6b-unsafe.Offsetof(Settings{}.RestrictedPingMax)]
 )
 
+func (d *Settings) GameSettingsRecord() *GameSettingsRecord {
+	return (*GameSettingsRecord)(unsafe.Pointer(&d.mapRules))
+}
+
+// Settings2 returns the published game settings record.
+//
+// Deprecated: Use GameSettingsRecord.
 func (d *Settings) Settings2() *Settings2 {
-	return (*Settings2)(unsafe.Pointer(&d.mapRules))
+	return d.GameSettingsRecord()
 }
 
 func (d *Settings) PingLimits() (min, max uint16) {

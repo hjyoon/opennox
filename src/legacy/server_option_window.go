@@ -117,7 +117,7 @@ func openServerOptionsWindow_457500() int {
 	configureServerListScrollbar(children.mapListPanel_6D3D78, children.mapList_6D3D74, 10182, 10180, 10181, slider, lit)
 
 	root.ChildByID(10160).DrawData().StateFlags |= 4
-	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
+	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(0))
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
 	}

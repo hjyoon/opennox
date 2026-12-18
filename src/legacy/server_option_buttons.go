@@ -59,7 +59,7 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 	case 10145:
 		applyServerOptionsFromWindow()
 	case 10146:
-		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+		settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			if int16(settings.GameFlags) < 0 {
 				GetServer().TeamsRemoveActive(true)
@@ -70,7 +70,7 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 	case 10149:
 		closeServerOptionsWindow_4597E0(false)
 	case 10152:
-		openAdvancedServerOptions((*server.Settings2)(gameSettingsRecordPointer_416590(1)))
+		openAdvancedServerOptions((*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1)))
 	case 10159, 10160:
 		switchServerOptionPanel(button, id == 10159)
 	case 10161, 10162:
@@ -112,7 +112,7 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 }
 
 func refreshServerOptionsFromRecord_459C30() int32 {
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	applyServerFilterSettings(settings)
 	if serverWindows.options == nil {
 		return 0

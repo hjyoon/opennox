@@ -53,7 +53,7 @@ func questStatsHeader() []byte {
 // fillQuestStatsHeader_426320 uses the published ID but the live game's name and flags.
 func fillQuestStatsHeader_426320() {
 	settings := PublishedServerSettings_416640()
-	game := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	game := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	header := questStatsHeader()
 	binary.NativeEndian.PutUint16(header[questStatsPlayerCountFieldOffset:], uint16(CountRoundParticipants_40A770()))
 	binary.NativeEndian.PutUint32(header[questStatsWOLGameIDFieldOffset:], settings.WOLGameID)

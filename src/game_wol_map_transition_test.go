@@ -62,7 +62,7 @@ func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	published := getServerSettings().Settings2()
+	published := getServerSettings().GameSettingsRecord()
 	published.ScoreLimit = 0
 	calls := 0
 	legacy.ExecConsoleCmd = func(_ context.Context, cmd string) bool {
@@ -154,7 +154,7 @@ func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 				if core.Teams.Count() != 0 || !noxflags.HasGame(noxflags.GameClanLadder) {
 					t.Fatal("team reset must follow team retirement and precede clearing the ladder flags")
 				}
-				if getServerSettings().Settings2().GameFlags&uint16(noxflags.GameClanLadder) == 0 {
+				if getServerSettings().GameSettingsRecord().GameFlags&uint16(noxflags.GameClanLadder) == 0 {
 					t.Fatal("team reset preceded publication of the clan rules")
 				}
 				resets++

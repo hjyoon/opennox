@@ -195,7 +195,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 	if id != 10175 {
 		activeGameSettingsIndex_416580()
 	}
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	index := int32(ownedServerWindowEvent(s.list, 16404, 0, 0))
 	if index < 0 || settings == nil {
 		return 1
@@ -232,7 +232,7 @@ func ruleListRow(list *gui.Window, index uintptr) *uint16 {
 func saveServerRuleListEntry(s *ruleListControls) {
 	activeGameSettingsIndex_416580()
 	title := accessInputText(s.name)
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	if title == nil || *title == 0 || settings == nil {
 		return
 	}
@@ -277,7 +277,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 	return 1
 }
 
-func applyServerFilterSettings(settings *server.Settings2) {
+func applyServerFilterSettings(settings *server.GameSettingsRecord) {
 	*serverSpellFilterMask_6D3984() = settings.AllowedSpellMask
 	*serverWeaponFilterMask_6D3960() = settings.AllowedWeaponMask
 	*serverArmorFilterMask_6D3964() = settings.AllowedArmorMask

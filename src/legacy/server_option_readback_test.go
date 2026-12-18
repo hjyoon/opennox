@@ -69,7 +69,7 @@ func TestServerOptionReadbackUsesWindowsLongWidth459AA0(t *testing.T) {
 			copy(storage[:4], "head")
 			copy(storage[4+server.SettingsRecordSizePE32:], "tail")
 			p := unsafe.Pointer(&storage[4])
-			settings := (*server.Settings2)(p)
+			settings := (*server.GameSettingsRecord)(p)
 			settings.SetMapName("old")
 			settings.ScoreLimit, settings.TimeLimitMinutes = 17, 125
 			if result := readServerGUISettings_459AA0(settings); result != -1 {

@@ -64,7 +64,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 			}
 
 			settings := (*server.Settings)(serverSettingsAddress_416640())
-			activeSettings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+			activeSettings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 			oldLimit, oldFlags := settings.PrivateTeamLimit, activeSettings.GameFlags
 			oldGame, oldEngine, oldGameplay := noxflags.GetGame(), noxflags.GetEngine(), noxflags.GetGamePlay()
 			oldServer, oldObserver, oldLocal := GetServer, EnterObserverMode_4E6860, clientPlayerNetCode

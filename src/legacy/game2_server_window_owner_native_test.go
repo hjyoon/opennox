@@ -137,10 +137,12 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 
 	for _, route := range []struct {
 		name  string
-		apply func(*server.Settings2) int32
+		apply func(*server.GameSettingsRecord) int32
 	}{
 		{"Go", readServerGUISettings_459AA0},
-		{"C", func(record *server.Settings2) int32 { return cfixture.Game2ServerApply459AA0(unsafe.Pointer(record)) }},
+		{"C", func(record *server.GameSettingsRecord) int32 {
+			return cfixture.Game2ServerApply459AA0(unsafe.Pointer(record))
+		}},
 	} {
 		t.Run(route.name, func(t *testing.T) {
 			for _, tc := range []struct {
@@ -159,7 +161,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 				t.Run(tc.name, func(t *testing.T) {
 					selection, line = uintptr(tc.word), tc.text
 					textCalls, requested = 0, 0
-					record := server.Settings2{TimeLimitMinutes: 22}
+					record := server.GameSettingsRecord{TimeLimitMinutes: 22}
 					copy(record.MapAndServerName[:], "stale")
 					got := route.apply(&record)
 					if got != tc.want {

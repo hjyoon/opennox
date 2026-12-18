@@ -23,5 +23,5 @@ func nox_client_guiserv_updateMapList_458230(mode C.int, current *C.char, apply 
 
 //export sub_459880
 func sub_459880(data *C.char) C.int {
-	return C.int(applyServerOptionLabels_459880((*server.Settings2)(unsafe.Pointer(data))))
+	return C.int(applyServerOptionLabels_459880((*server.GameSettingsRecord)(unsafe.Pointer(data))))
 }

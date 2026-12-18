@@ -13,11 +13,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func SaveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, notes unsafe.Pointer) {
+func SaveMapRuleFile_57AAA0(ruleFilename string, settings *server.GameSettingsRecord, notes unsafe.Pointer) {
 	saveMapRuleFile_57AAA0(alloc.GoString(alloc.InternCString(ruleFilename)), settings, (*intrusiveListNode425760)(notes))
 }
 
-func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, notes *intrusiveListNode425760) (result int8) {
+func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.GameSettingsRecord, notes *intrusiveListNode425760) (result int8) {
 	mode := settings.GameFlags
 	if status := int8(mode); status < 0 {
 		return status
@@ -34,7 +34,7 @@ func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, not
 		}
 	}()
 
-	var internetDefaults, mapDefaults server.Settings2
+	var internetDefaults, mapDefaults server.GameSettingsRecord
 	compareDefaults := internetGameFlag_85B7B0 != 0
 	if compareDefaults {
 		internetDefaults.MapAndServerName, mapDefaults.MapAndServerName = settings.MapAndServerName, settings.MapAndServerName

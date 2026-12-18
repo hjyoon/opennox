@@ -29,7 +29,7 @@ func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 	GetServer = func() Server { return mapRuleTestServer{world: world} }
 	t.Cleanup(func() { GetServer = oldServer })
 
-	var settings server.Settings2
+	var settings server.GameSettingsRecord
 	copy(settings.MapAndServerName[:], "crypt")
 	for i := range settings.AllowedSpellMask.Words {
 		settings.AllowedSpellMask.Words[i] = ^uint32(0)

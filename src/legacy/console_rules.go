@@ -117,7 +117,7 @@ func ConsoleWindow(index, count int, token func(int) *uint16) bool {
 }
 
 func consoleSettingsModeValue(settings unsafe.Pointer) int16 {
-	return int16((*server.Settings2)(settings).GameFlags)
+	return int16((*server.GameSettingsRecord)(settings).GameFlags)
 }
 
 func ConsoleSetTime(_, count int, token func(int) *uint16) bool {

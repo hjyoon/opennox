@@ -834,7 +834,7 @@ func (s *Server) tickServer_4D2580() bool {
 var _ = [1]struct{}{}[20-unsafe.Sizeof(server.SpellAllowanceMask{})]
 
 // The Go struct ends in two padding bytes. The records in memory use the PE32 stride.
-var _ = [1]struct{}{}[60-unsafe.Sizeof(server.Settings2{})]
+var _ = [1]struct{}{}[60-unsafe.Sizeof(server.GameSettingsRecord{})]
 
 var _ = [1]struct{}{}[168-unsafe.Sizeof(server.Settings{})]
 
@@ -844,13 +844,13 @@ func activeGameSettingsIndex_416580() int {
 func setActiveGameSettingsIndex_62F17C(index int) {
 	*memmap.PtrInt32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C) = int32(index)
 }
-func gameSettingsRecord_416590(index int) *server.Settings2 {
-	return memmap.PtrT[server.Settings2](0x5D4594, legacy.GameSettingsRecordTableOffset_62F048+uintptr(index)*legacy.GameSettingsRecordSizePE32)
+func gameSettingsRecord_416590(index int) *server.GameSettingsRecord {
+	return memmap.PtrT[server.GameSettingsRecord](0x5D4594, legacy.GameSettingsRecordTableOffset_62F048+uintptr(index)*legacy.GameSettingsRecordSizePE32)
 }
-func activeGameSettingsRecord_4165B0() *server.Settings2 {
+func activeGameSettingsRecord_4165B0() *server.GameSettingsRecord {
 	return gameSettingsRecord_416590(activeGameSettingsIndex_416580())
 }
-func selectGameSettingsRecord_4165D0(index int) *server.Settings2 {
+func selectGameSettingsRecord_4165D0(index int) *server.GameSettingsRecord {
 	setActiveGameSettingsIndex_62F17C(index)
 	return gameSettingsRecord_416590(index)
 }
@@ -1145,8 +1145,8 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 	const mapRuleSources = legacy.MapRulesFromMap | legacy.MapRulesFromUser
 	selectedSettings := activeGameSettingsRecord_4165B0()
 	if noxflags.HasGame(noxflags.GameOnline) {
-		if selectedSettings.NewGame == 0 { // 004D197A tests Settings2 +0x39.
-			previousRules := server.Settings2{MapAndServerName: selectedSettings.MapAndServerName}
+		if selectedSettings.NewGame == 0 { // 004D197A tests GameSettingsRecord +0x39.
+			previousRules := server.GameSettingsRecord{MapAndServerName: selectedSettings.MapAndServerName}
 			legacy.LoadMapRuleDefaults_57A1E0(&previousRules, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
 				mapRuleSources, noxflags.GameFlag(selectedSettings.GameFlags))
 			legacy.SaveMapRuleFile_57AAA0(userRuleFile, selectedSettings, legacy.ServerOptionsRuleNotes_459870())

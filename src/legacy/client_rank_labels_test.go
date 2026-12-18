@@ -43,7 +43,7 @@ func TestRankLabels46FC50And46FD80DispatchToTheCurrentWindow(t *testing.T) {
 			current := windows.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 1, 1, nil)
 			oldWindow, oldServer, oldClock := clientRankWindow(tc.offset), GetServer, PlatformTicks
 			oldFlags := noxflags.GetGame()
-			settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
+			settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
 			enabled := memmap.PtrUint32(0x587000, MatchTimerEnabledOffset_588234)
 			deadline := memmap.PtrUint32(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
 			oldLimit, oldEnabled, oldDeadline := settings.ScoreLimit, *enabled, *deadline

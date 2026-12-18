@@ -171,7 +171,7 @@ func twoSettingsPointerNativeService40A740(site uint32, arguments ...twoSettings
 }
 
 func privateChatTeamsEnabled_40A740() int32 {
-	// 0040A759 tests bit 15 of Settings2.GameFlags at PE32 +0x34.
+	// 0040A759 tests bit 15 of GameSettingsRecord.GameFlags at PE32 +0x34.
 	const settingsGameFlagsHighByte = 0x35
 	const privateTeamModeMask = 0x80
 	settings := twoSettingsPointerNativeService40A740(0x40A741).Pointer

@@ -65,7 +65,7 @@ func sendServerGUISettings_4DD9B0(recordIndex byte, record [server.SettingsRecor
 	return QueueImportantPacket_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced)
 }
 
-func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.Settings2, recipient int) {
+func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.GameSettingsRecord, recipient int) {
 	sendServerGUISettings_4DD9B0(byte(recordIndex), settings.PE32Bytes(), recipient)
 }
 

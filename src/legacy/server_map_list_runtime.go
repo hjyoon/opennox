@@ -23,7 +23,7 @@ const (
 // serverOptionMapRuleColor_458299 compares stock and user allowance masks.
 // GAME.EXE PE32 file offset 0x58299.
 func serverOptionMapRuleColor_458299(lookup *ifs.PathLookup, mapName string, gameMode uint16) uintptr {
-	var standard server.Settings2
+	var standard server.GameSettingsRecord
 	standard.SetMapName(mapName)
 	user := standard
 	loadMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, MapRulesFromMap, gameMode)
@@ -135,7 +135,7 @@ func selectedServerOptionMapName_458454(list *gui.Window) string {
 // applyServerOptionMapSelection_45844F stores the chosen name before loading
 // rules and refreshing the settings labels. GAME.EXE PE32 file offset 0x5844F.
 func applyServerOptionMapSelection_45844F(list *gui.Window, lookup *ifs.PathLookup, gameMode uint16) {
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	settings.SetMapName(selectedServerOptionMapName_458454(list))
 	loadMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, gameMode)
 	applyServerOptionLabels_459880(settings)
@@ -143,7 +143,7 @@ func applyServerOptionMapSelection_45844F(list *gui.Window, lookup *ifs.PathLook
 
 // applyServerOptionLabels_459880 updates the options widgets before publishing
 // the spell, weapon, and armor masks. GAME.EXE PE32 file offset 0x59880.
-func applyServerOptionLabels_459880(settings *server.Settings2) int32 {
+func applyServerOptionLabels_459880(settings *server.GameSettingsRecord) int32 {
 	mode := noxflags.GameFlag(settings.GameFlags)
 	unlocked := settings.NewGame == 0
 	labelKey := "Servopts.wnd:KillLimit"

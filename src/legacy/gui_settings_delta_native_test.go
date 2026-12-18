@@ -31,7 +31,7 @@ func TestGUISettingsDeltaNative4DF020(t *testing.T) {
 	for i := range wire {
 		wire[i] = byte(17*i + 5)
 	}
-	var settings server.Settings2
+	var settings server.GameSettingsRecord
 	if n, err := binary.Decode(wire[:], binary.LittleEndian, &settings); err != nil || n != len(wire) {
 		t.Fatalf("decoding the settings fixture consumed %d bytes: %v", n, err)
 	}

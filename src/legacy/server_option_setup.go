@@ -20,7 +20,7 @@ func serverOptionIntText(win *gui.Window, value int32, sentinel uintptr) uintptr
 
 // applyServerOptionLimits_457460 displays the score and time limits from PE32
 // settings offsets 0x36 and 0x38. GAME.EXE PE32 file offset 0x57460.
-func applyServerOptionLimits_457460(settings *server.Settings2) int32 {
+func applyServerOptionLimits_457460(settings *server.GameSettingsRecord) int32 {
 	serverOptionIntText(serverOptionChildren.scoreLimitEntry_6D3D88, int32(settings.ScoreLimit), 0)
 	return int32(serverOptionIntText(serverOptionChildren.timeLimitEntry_6D3D8C, int32(settings.TimeLimitMinutes), 0))
 }
@@ -33,7 +33,7 @@ func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
 
 // refreshServerOptionControls_457B60 loads the settings into the host or
 // remote client controls. GAME.EXE PE32 file offset 0x57B60.
-func refreshServerOptionControls_457B60(input *server.Settings2) int32 {
+func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 {
 	name, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(name, (*byte)(serverNamePtr_40A4C0()))
@@ -46,15 +46,15 @@ func refreshServerOptionControls_457B60(input *server.Settings2) int32 {
 	}
 	serverOptionChild(root, id).Hide()
 
-	var data *server.Settings2
+	var data *server.GameSettingsRecord
 	pane := serverOptionChildren.teamSettingsPanel_6D3D80
 	if noxflags.HasGame(noxflags.GameHost) {
 		pane.SetEnabled(true)
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			source := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
+			source := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1))
 			mode := source.GameFlags & 0x17f0
 			rebuildServerOptionMapList_458230(int32(mode), alloc.InternCString(source.MapName()), true)
-			data = (*server.Settings2)(activeGameSettingsRecord_4165B0())
+			data = (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
 			if privateChatTeamsEnabled_40A740() != 0 {
 				pane.SetEnabled(false)

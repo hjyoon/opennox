@@ -25,7 +25,7 @@ func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
 // and removes its override before reloading the map rules. GAME.EXE PE32 offset 0x59700.
 func resetSelectedServerMapRules_459700() int32 {
 	activeGameSettingsIndex_416580()
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	list := serverOptionChildren.mapList_6D3D74
 	selected := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
 	if selected >= 0 {
@@ -71,7 +71,7 @@ func selectServerOptionMap_458F79(list *gui.Window, eventRow uintptr) {
 	if rowText == nil {
 		return
 	}
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	settings.SetMapName(readServerOptionMapName_458485(rowText))
 	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
 	applyServerOptionLabels_459880(settings)
@@ -81,7 +81,7 @@ func selectServerOptionMap_458F79(list *gui.Window, eventRow uintptr) {
 // selectServerOptionMode_458E55 applies the chosen row and resets the limits
 // from the mode defaults. GAME.EXE PE32 offset 0x58E55.
 func selectServerOptionMode_458E55(list *gui.Window, eventRow uintptr) {
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	modeButton := serverOptionChild(serverWindows.options, serverOptionModeButtonID)
 	selected := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
@@ -123,7 +123,7 @@ func selectServerOptionMode_458E55(list *gui.Window, eventRow uintptr) {
 func applyServerOptionEntryEdit_4585FF(focusWord, controlID uintptr) int32 {
 	id := uint(uint32(controlID))
 	entry := serverOptionChild(serverWindows.options, id)
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	if entry == nil {
 		return 0
 	}

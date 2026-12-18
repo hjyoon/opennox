@@ -20,7 +20,7 @@ func applySelectedMapRules_57A950(mapFilename string) bool {
 }
 
 func finishServerOptionApply_459150() int8 {
-	draft := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	draft := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	if draft.GameFlags&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 		for existingTeamCount := uint8(GetServer().S().Teams.Count()); existingTeamCount < 2; existingTeamCount++ {
 			team := GetServer().S().Teams.Create(0)
@@ -55,7 +55,7 @@ func finishServerOptionApply_459150() int8 {
 	}
 	changingMap := legacycrt.ASCIINameKey_407B00(mapName) != legacycrt.ASCIINameKey_407B00(CurrentMapName_409B40())
 	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
-	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
+	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 	setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	mode := settings.GameFlags
 	if mode&uint16(noxflags.GameModeQuest) == 0 {
@@ -86,7 +86,7 @@ func finishServerOptionApply_459150() int8 {
 	} else {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().EnableAllEquipmentTypes_4537F0()
-		options := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+		options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 		saveMapRuleFile_57AAA0("user.rul", options, serverOptionsRuleNotes_6D3B58)
 		applySelectedMapRules_57A950(alloc.GoString((*byte)(currentMapFilenamePtr_409B30())))
 		mode := uint16(noxflags.GetGame())
@@ -98,7 +98,7 @@ func finishServerOptionApply_459150() int8 {
 }
 
 func applyServerOptionsFromWindow() {
-	record := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	record := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	readServerGUISettings_459AA0(record)
 	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 	count := int(uint8(GetServer().S().Teams.Count()))

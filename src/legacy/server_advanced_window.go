@@ -13,7 +13,7 @@ var advancedServerWindow, advancedServerTab *gui.Window
 var advancedServerTabIndex uint32
 var advancedServerProcC, advancedServerClickC unsafe.Pointer
 
-func openAdvancedServerOptions(settings *server.Settings2) int {
+func openAdvancedServerOptions(settings *server.GameSettingsRecord) int {
 	if advancedServerWindow != nil || settings == nil {
 		return 0
 	}
@@ -46,7 +46,7 @@ func openAdvancedServerOptions(settings *server.Settings2) int {
 	return initializeAdvancedServerOptions(settings)
 }
 
-func initializeAdvancedServerOptions(settings *server.Settings2) int {
+func initializeAdvancedServerOptions(settings *server.GameSettingsRecord) int {
 	root := advancedServerWindow
 	if root == nil || settings == nil {
 		return 0
@@ -104,7 +104,7 @@ func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch {
 	case id == 10148:
-		if settings := (*server.Settings2)(activeGameSettingsRecord_4165B0()); settings != nil {
+		if settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0()); settings != nil {
 			settings.AllowedSpellMask = *serverSpellFilterMask_6D3984()
 			settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
 			settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
@@ -133,14 +133,14 @@ func closeAdvancedServerOptions() int {
 	return 0
 }
 
-func refreshOpenAdvancedServerOptions(settings *server.Settings2) int32 {
+func refreshOpenAdvancedServerOptions(settings *server.GameSettingsRecord) int32 {
 	if advancedServerWindow == nil {
 		return 0
 	}
 	return refreshAdvancedServerOptions(settings)
 }
 
-func refreshAdvancedServerOptions(settings *server.Settings2) int32 {
+func refreshAdvancedServerOptions(settings *server.GameSettingsRecord) int32 {
 	if settings == nil {
 		return 0
 	}

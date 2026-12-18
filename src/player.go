@@ -403,7 +403,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
 		// GAME.EXE 004DD8D7 reads the controls if the options window is open.
-		var visibleSettings server.Settings2
+		var visibleSettings server.GameSettingsRecord
 		settings := &visibleSettings
 		if legacy.ServerOptionsOpen_459DA0() != 0 {
 			legacy.ReadServerGUISettings_459AA0(settings)

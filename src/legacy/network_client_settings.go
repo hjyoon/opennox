@@ -39,7 +39,7 @@ func receiveGameSettings_48F297(data []byte) {
 	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
 	setServerPlayerLimit_409F80(int32(data[server.GameSettingsPlayerLimitOffset]))
 
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])
 	timeLimit := data[server.GameSettingsTimeLimitOffset]
 	if settings.TimeLimitMinutes != timeLimit || settings.ScoreLimit != scoreLimit {

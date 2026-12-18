@@ -21,11 +21,11 @@ type mapRuleNote struct {
 	preservedLine [mapRuleLineWidth]uint16 // PE32 +0x0C. 0057A5F7 copies the original line here.
 }
 
-func loadMapRuleFile_57A3F0(path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+func loadMapRuleFile_57A3F0(path string, settings *server.GameSettingsRecord, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
 	return loadMapRuleFileWith(ifs.Open, path, settings, notes, mode)
 }
 
-func loadMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+func loadMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.GameSettingsRecord, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
 	legacyWords.mapRuleSectionMode_83C808 = legacyUint32(noxflags.GameModeMask)
 	r, err := open(path)
 	if err != nil {
@@ -51,7 +51,7 @@ func loadMapRuleFileWith(open func(string) (*os.File, error), path string, setti
 	}
 }
 
-func parseMapRuleLine_57A4D0(line []uint16, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
+func parseMapRuleLine_57A4D0(line []uint16, settings *server.GameSettingsRecord, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
 	activeGameSettingsIndex_416580()
 	tokens := splitMapRuleLine(line)
 	if len(tokens) == 0 || applyMapRuleTokens_57A620(tokens, settings, mode) || notes == nil {
@@ -142,7 +142,7 @@ func mapRuleNarrow(token []uint16) string {
 	return string(narrow)
 }
 
-func applyMapRuleTokens_57A620(tokens [][]uint16, settings *server.Settings2, mode noxflags.GameFlag) bool {
+func applyMapRuleTokens_57A620(tokens [][]uint16, settings *server.GameSettingsRecord, mode noxflags.GameFlag) bool {
 	if len(tokens) == 0 {
 		return false
 	}
@@ -174,7 +174,7 @@ func applyMapRuleTokens_57A620(tokens [][]uint16, settings *server.Settings2, mo
 	return mode == noxflags.GameFlag(legacyWords.mapRuleSectionMode_83C808)
 }
 
-func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) bool {
+func applyMapRuleSpell(settings *server.GameSettingsRecord, token []uint16, off bool) bool {
 	spellID := spell.ParseID(mapRuleNarrow(token))
 	if spellID <= 0 {
 		spellID = GetServer().S().Spells.ByTitle(alloc.GoString16S(token))
@@ -188,7 +188,7 @@ func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) boo
 	return true
 }
 
-func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bool {
+func applyMapRuleWeapon(settings *server.GameSettingsRecord, token []uint16, off bool) bool {
 	thing := GetServer().S().WeaponTypeByThingID_415A30(mapRuleNarrow(token))
 	if thing == nil {
 		return false
@@ -202,7 +202,7 @@ func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bo
 	return true
 }
 
-func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) bool {
+func applyMapRuleArmor(settings *server.GameSettingsRecord, token []uint16, off bool) bool {
 	thing := GetServer().S().ArmorTypeByThingID_415EC0(mapRuleNarrow(token))
 	if thing == nil {
 		return false

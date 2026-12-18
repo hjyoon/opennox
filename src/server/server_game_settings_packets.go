@@ -49,7 +49,7 @@ func GameSettingsPacket(frame, version, gameFlags, ruleFlags uint32, playerLimit
 	return packet
 }
 
-func GameSettingsDetailsPacket(serverName string, settings *Settings2) [GameSettingsDetailsPacketSize]byte {
+func GameSettingsDetailsPacket(serverName string, settings *GameSettingsRecord) [GameSettingsDetailsPacketSize]byte {
 	packet := [GameSettingsDetailsPacketSize]byte{byte(netmsg.MSG_GAME_SETTINGS_2)}
 	copy(packet[GameSettingsDetailsNameOffset:GameSettingsDetailsNameOffset+SettingsServerNameSize], serverName)
 	spellMask := settings.AllowedSpellMask.LittleEndianBytes()

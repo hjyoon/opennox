@@ -19,7 +19,7 @@ func g2ServerMode(p *C.char) uint16 {
 
 //export sub_457460
 func sub_457460(p *C.nox_cgo_const_char) C.int {
-	return C.int(applyServerOptionLimits_457460((*server.Settings2)(unsafe.Pointer(p))))
+	return C.int(applyServerOptionLimits_457460((*server.GameSettingsRecord)(unsafe.Pointer(p))))
 }
 
 //export nox_xxx_guiServerOptionsTryHide_4574D0
@@ -29,7 +29,7 @@ func nox_xxx_guiServerOptionsTryHide_4574D0() C.int {
 
 //export sub_457B60
 func sub_457B60(input *C.char) C.int {
-	return C.int(refreshServerOptionControls_457B60((*server.Settings2)(unsafe.Pointer(input))))
+	return C.int(refreshServerOptionControls_457B60((*server.GameSettingsRecord)(unsafe.Pointer(input))))
 }
 
 //export sub_457F30
@@ -74,7 +74,7 @@ func sub_459A40(name *C.char) C.int {
 
 //export sub_459AA0
 func sub_459AA0(output unsafe.Pointer) C.int {
-	return C.int(readServerGUISettings_459AA0((*server.Settings2)(output)))
+	return C.int(readServerGUISettings_459AA0((*server.GameSettingsRecord)(output)))
 }
 
 //export sub_459C30

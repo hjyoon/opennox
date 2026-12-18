@@ -38,7 +38,7 @@ func ResetPlayersAtRoundExit_4D23C0() int32 {
 // BroadcastGameSettings_4DEF00 queues both game settings packets for remote
 // players. GAME.EXE PE32 file offset 0xDEF00.
 func BroadcastGameSettings_4DEF00() int32 {
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	serverFrame := gameFrameHook()
 	gameFlags := uint32(noxflags.GetGame())
 	ruleFlags := uint32(serverRuleFlags_409E60())

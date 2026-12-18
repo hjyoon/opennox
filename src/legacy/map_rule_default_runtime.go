@@ -20,15 +20,15 @@ const (
 
 const internetRuleFilename = "internet.rul"
 
-func LoadMapRuleDefaults_57A1E0(settings *server.Settings2, userRuleFilename string, notes unsafe.Pointer, sources int, gameFlags noxflags.GameFlag) {
+func LoadMapRuleDefaults_57A1E0(settings *server.GameSettingsRecord, userRuleFilename string, notes unsafe.Pointer, sources int, gameFlags noxflags.GameFlag) {
 	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString(userRuleFilename), (*intrusiveListNode425760)(notes), uint8(sources), uint16(gameFlags))
 }
 
-func loadMapRuleDefaults_57A1E0(settings *server.Settings2, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
+func loadMapRuleDefaults_57A1E0(settings *server.GameSettingsRecord, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
 	return loadMapRuleDefaultsWith(ifs.Open, settings, userRuleFilename, notes, sources, gameFlags)
 }
 
-func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *server.Settings2, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
+func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *server.GameSettingsRecord, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
 	clearMapRuleNotes_57ADF0(notes)
 	for i := range settings.AllowedSpellMask.Words {
 		settings.AllowedSpellMask.Words[i] = 0xffffffff

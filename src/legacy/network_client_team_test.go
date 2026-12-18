@@ -78,9 +78,9 @@ func TestServerOptionsPublishColorOfTeamInFirstFreeSlot(t *testing.T) {
 	temporary.Reset()
 	core.Teams.ActiveCnt--
 
-	draft := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	draft := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	previousDraft := *draft
-	*draft = server.Settings2{GameFlags: uint16(noxflags.GameModeFlagBall)}
+	*draft = server.GameSettingsRecord{GameFlags: uint16(noxflags.GameModeFlagBall)}
 	t.Cleanup(func() { *draft = previousDraft })
 
 	var published []byte

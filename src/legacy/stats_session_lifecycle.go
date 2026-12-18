@@ -59,7 +59,7 @@ func fillSessionStatsHeader_426150() {
 		return
 	}
 	settings := PublishedServerSettings_416640()
-	game := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	game := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	header := memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48)[:gameStatsHeaderSizePE32]
 	putWord := binary.NativeEndian.PutUint32
 	binary.NativeEndian.PutUint16(header[gameStatsPlayerCountFieldOffset:], uint16(settings.CurrentPlayerCount))

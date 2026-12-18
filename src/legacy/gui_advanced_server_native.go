@@ -16,12 +16,12 @@ import (
 
 //export nox_xxx_loadAdvancedWnd_4BDC10
 func nox_xxx_loadAdvancedWnd_4BDC10(settings *C.int) C.int {
-	return C.int(openAdvancedServerOptions((*server.Settings2)(unsafe.Pointer(settings))))
+	return C.int(openAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 //export sub_4BDC70
 func sub_4BDC70(settings *C.int) C.int {
-	return C.int(initializeAdvancedServerOptions((*server.Settings2)(unsafe.Pointer(settings))))
+	return C.int(initializeAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 //export sub_4BDD10
@@ -42,12 +42,12 @@ func sub_4BDF30() C.int { return C.int(closeAdvancedServerOptions()) }
 
 //export sub_4BDF70
 func sub_4BDF70(settings *C.int) C.int {
-	return C.int(refreshOpenAdvancedServerOptions((*server.Settings2)(unsafe.Pointer(settings))))
+	return C.int(refreshOpenAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 //export sub_4BDF90
 func sub_4BDF90(settings *C.int) C.int {
-	return C.int(refreshAdvancedServerOptions((*server.Settings2)(unsafe.Pointer(settings))))
+	return C.int(refreshAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 func init() {

@@ -10,7 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func formatServerRosterTeamName(line, name *uint16, team *server.Team, settings *server.Settings2) {
+func formatServerRosterTeamName(line, name *uint16, team *server.Team, settings *server.GameSettingsRecord) {
 	copyLegacyWide(line, name)
 	const objectives = noxflags.GameModeCTF | noxflags.GameModeFlagBall
 	if (noxflags.HasGame(objectives) || (settings != nil && noxflags.GameFlag(settings.GameFlags).Has(objectives))) && team.ID() < 3 {
@@ -33,7 +33,7 @@ func updateServerRosterTeamName_457010(team *server.Team, name *uint16) int32 {
 			break
 		}
 	}
-	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	teams := serverOptionChild(root, 10502)
 	if teams == nil {
 		return 0

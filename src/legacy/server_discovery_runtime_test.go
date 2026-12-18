@@ -15,7 +15,7 @@ func TestServerDiscoveryReplyMatchesOriginal554040(t *testing.T) {
 		RestrictedPingMin: [2]byte{0x34, 0x12}, RestrictedPingMax: [2]byte{0x67, 0x45},
 		PackedMapPosition: 0x99887766, ProtocolVersion: 0x000f039a,
 	}
-	game := &server.Settings2{
+	game := &server.GameSettingsRecord{
 		AllowedWeaponMask: [4]byte{0x71, 0x72, 0x73, 0x74},
 		AllowedArmorMask:  0xaabbccdd,
 		AllowedSpellMask:  server.Settings3{Words: [5]uint32{0x10203040, 0x50607080, 0x90a0b0c0, 0xd0e0f000, 0xffffffff}},
@@ -44,7 +44,7 @@ func TestServerDiscoveryReplyMatchesOriginal554040(t *testing.T) {
 
 func TestServerDiscoveryLongMapNameFitsAdvertisedField554040(t *testing.T) {
 	settings := &server.Settings{DisplayModeAndFlags: 0x80, AccessFlags: 0x32}
-	info := newServerDiscoveryInfo554040(settings, &server.Settings2{}, 1, 8, "Audit", "CUSTOMMAPEXT", 0, 0, 3, 0)
+	info := newServerDiscoveryInfo554040(settings, &server.GameSettingsRecord{}, 1, 8, "Audit", "CUSTOMMAPEXT", 0, 0, 3, 0)
 	packet := make([]byte, discover.ServerInfoHeaderSize+info.EncodeSize())
 	size := discover.EncodeServerInfo_554040(packet, info)
 

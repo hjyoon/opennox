@@ -19,7 +19,7 @@ const (
 
 func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
 	settings := PublishedServerSettings_416640()
-	game := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
+	game := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
 	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
 		return nil
 	}
@@ -42,7 +42,7 @@ func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
 		name, mapName, flags, stage, video, token)
 }
 
-func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settings2,
+func newServerDiscoveryInfo554040(settings *server.Settings, game *server.GameSettingsRecord,
 	players, maxPlayers byte, name, mapName string, flags uint32, stage uint16, video byte, token uint32,
 ) *wire.MsgServerInfo {
 	msg := &wire.MsgServerInfo{

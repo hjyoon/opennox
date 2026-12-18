@@ -876,9 +876,6 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		noxflags.HasGamePlay(noxflags.GameplayUseTeams) && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.TeamAutoAssign4181F0(true)
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.FinishGameStats_4264D0()
-	}
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.loadNextServerMap_4D1860()
@@ -896,21 +893,25 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	}
 	mapCRC := currentMapCRC_409B00()
 	s.announceMapToPlayers_4DEE00(mapName+".map", mapCRC)
-	if false {
-		legacy.PublishUpdatedWOLRules_416690()
-		if noxflags.HasGame(noxflags.GameModeChat) {
-			if noxflags.HasGame(noxflags.GameClanLadder) {
-				s.TeamsRemoveActive(true)
-			}
-			noxflags.UnsetGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
-		} else {
-			legacy.BeginGameStats_426060()
-			legacy.ReportWOLLadderResults_41D6C0()
-			markLegacyInputSlotFrame_4160D0(15)
-		}
-	}
+	s.updateWOLMapTransitionState_4D29CF()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 	return true
+}
+
+// GAME.EXE 004D29CF updates local ladder and input state after announcing a map.
+// The surrounding rules and results calls belong to the old WOL service.
+func (s *Server) updateWOLMapTransitionState_4D29CF() {
+	if legacy.ConnectionMode_43AF70() != 1 {
+		return
+	}
+	if !noxflags.HasGame(noxflags.GameModeChat) {
+		markLegacyInputSlotFrame_4160D0(inputSlotWOLStatsReport)
+		return
+	}
+	if noxflags.HasGame(noxflags.GameClanLadder) {
+		s.TeamsRemoveActive(true)
+	}
+	noxflags.UnsetGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
 }
 
 func nox_game_guiInit_473680() error {

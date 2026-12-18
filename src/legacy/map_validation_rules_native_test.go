@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/opennox/libs/maps"
@@ -86,11 +87,13 @@ func TestMapRuleFileNative4D0670KeepsModesAndNarrowBytes(t *testing.T) {
 		return true
 	}
 	path := filepath.Join(t.TempDir(), "quest.rul")
-	content := "first\r\n[DEATHMATCH]\nignore\n[QUEST]\nname \xe9\n[COMMON]\nlast"
+	prefix := strings.Repeat("x", 254)
+	content := "first\r\n[DEATHMATCH]\nignore\n[QUEST]\nname \xe9\n[COMMON]\n" +
+		prefix + strings.Repeat("y", 8192) + "\r\n" + prefix + "\r\nlast"
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if !applyMapRuleConsoleFile_4D0670(path) || !slices.Equal(got, []string{"first", "name é", "last"}) {
+	if !applyMapRuleConsoleFile_4D0670(path) || !slices.Equal(got, []string{"first", "name é", prefix, prefix, "last"}) {
 		t.Fatalf("map rule commands = %q", got)
 	}
 	if applyMapRuleConsoleFile_4D0670(path + ".missing") {

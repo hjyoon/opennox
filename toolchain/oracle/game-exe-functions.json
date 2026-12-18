@@ -11074,6 +11074,13 @@
       "purpose": "the exact decoded direct rel32 call that places an uninited map object with translated map coordinates"
     },
     {
+      "name": "applyMapRuleConsoleFile_4D0670",
+      "address": "0x004D0670",
+      "size": 237,
+      "sha256": "27c45650cd07860c115bc28cc3994a8ba55a54ea2c5736941c707bab32ce6b56",
+      "purpose": "Reads up to 254 text bytes per CRT read, applies mode headers and passes eligible text to the console dispatcher. Iterates until the stream reports EOF. PE32 file offset 0x0D0670."
+    },
+    {
       "name": "InsertMapListEntry_4D0760",
       "address": "0x004D0760",
       "size": 129,

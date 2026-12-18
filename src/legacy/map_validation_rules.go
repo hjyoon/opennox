@@ -78,6 +78,7 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 }
 
 func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
+	const mapRuleConsoleTextLimit_4D06BA = 254 // GAME.EXE passes 255 bytes including the terminator.
 	in, err := ifs.Open(rulePath)
 	if err != nil {
 		return false
@@ -87,11 +88,10 @@ func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
 	ruleMode := noxflags.GameModeMask
 	ctx := context.Background()
 	for {
-		line, readErr := file.ReadString()
+		line, readErr := file.ReadLinePrefix(mapRuleConsoleTextLimit_4D06BA)
 		if readErr != nil && !errors.Is(readErr, io.EOF) {
 			return true
 		}
-		line = line[:min(len(line), 254)]
 		if end := bytes.IndexAny(line, "\x00\n"); end >= 0 {
 			line = line[:end]
 		}

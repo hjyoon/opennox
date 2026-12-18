@@ -140,3 +140,23 @@ func (f *File) ReadStringLimit(max int) ([]byte, error) {
 	}
 	return out, nil
 }
+
+// ReadLinePrefix consumes one whole line while retaining at most max text bytes.
+// A zero limit reads the entire line. CRLF counts as one byte.
+func (f *File) ReadLinePrefix(max int) ([]byte, error) {
+	prefix, err := f.ReadStringLimit(max)
+	if err != nil || max <= 0 || len(prefix) < max || prefix[max-1] == '\n' {
+		return prefix, err
+	}
+	for {
+		_, err = f.buf.ReadSlice('\n')
+		if err != bufio.ErrBufferFull {
+			break
+		}
+	}
+	f.Err = err
+	if err != nil && err != io.EOF {
+		return nil, err
+	}
+	return prefix, err
+}

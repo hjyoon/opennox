@@ -24,14 +24,25 @@ var serverCursorScan struct {
 // FindServerObjectAtCursor_54AF40 picks the server-side object under the player's cursor.
 // GAME.EXE 0054AF40 (PE32 file offset 0x14AF40).
 func FindServerObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object {
-	cursorWorld := cursorOwner.UpdateDataPlayer().Player.CursorPos()
+	cursorWorld := serverCursorWorldPosition_54AF57(cursorOwner.UpdateDataPlayer().Player)
 	serverCursorScan.owner, serverCursorScan.target = cursorOwner, nil
 	*memmap.PtrUint32(0x5D4594, serverCursorBestHeightOffset_834A64) = 0
-	GetServer().S().Map.EachObjInCircle(cursorWorld, serverCursorSearchRadius_54AF7B, func(candidate *server.Object) bool {
+	GetServer().S().Map.EachObjInCirclePtr517F90(&cursorWorld, serverCursorSearchRadius_54AF7B, func(candidate *server.Object) bool {
 		considerServerCursorObject_54AFB0(candidate, &cursorWorld)
 		return true
 	})
 	return serverCursorScan.target
+}
+
+func serverCursorWorldPosition_54AF57(player *server.Player) types.Pointf {
+	if player == nil {
+		return types.Pointf{}
+	}
+	// FILD/FSTP spill the signed cursor coordinates toward zero before the query.
+	return types.Ptf(
+		storeFloat32TowardZero(float64(int32(player.CursorVec.X))),
+		storeFloat32TowardZero(float64(int32(player.CursorVec.Y))),
+	)
 }
 
 // Deprecated: use FindServerObjectAtCursor_54AF40.
@@ -69,10 +80,15 @@ func considerServerCursorObject_54AFB0(candidate *server.Object, cursorWorld *ty
 	if !cursorHitsServerObjectProjection_54B0A6(candidate, cursorWorld) {
 		return
 	}
+	recordServerCursorCandidate_54B293(candidate)
+}
+
+func recordServerCursorCandidate_54B293(candidate *server.Object) {
 	candidateHeight := server.PlayerCursorHeight54AFB0(candidate)
 	bestHeight := memmap.PtrFloat32(0x5D4594, serverCursorBestHeightOffset_834A64)
 	if candidateHeight > float64(*bestHeight) {
-		*bestHeight = float32(candidateHeight)
+		// The comparison uses the wider sum; FSTP stores only the truncated float32.
+		*bestHeight = storeFloat32TowardZero(candidateHeight)
 		serverCursorScan.target = candidate
 	}
 }

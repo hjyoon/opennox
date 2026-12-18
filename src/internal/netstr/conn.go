@@ -275,7 +275,7 @@ func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, fro
 	}
 	out[0] = 0
 	out[1] = p1
-	if ns.openPeerCount >= ns.g.GetMaxPlayers()+(ns.g.cntX-1) {
+	if ns.openPeerCount >= ns.g.GetMaxPlayers()-1 {
 		out[2] = byte(codeErr2)
 		return 3
 	}
@@ -434,7 +434,16 @@ func (ns *Conn) processClientPong_5533C1(ns2 *Conn, out []byte, packetCur []byte
 	return 7
 }
 
-type JoinCheck func(request *noxnet.MsgServerTryJoin, atCapacity bool, trackPlayer func(player ntype.Player) bool) netmsg.Message
+type JoinCheck func(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message
+
+func (ns *Conn) hasAcceptedPeer(playerIndex ntype.PlayerInd) bool {
+	index := int(playerIndex) + 1
+	if index <= 0 || index >= len(ns.g.streams) {
+		return false
+	}
+	peer := ns.g.ConnByPlayerInd(playerIndex)
+	return peer != nil && peer.listener == ns && peer.handshakeState == clientAcceptComplete
+}
 
 func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from netip.AddrPort) int {
 	var request noxnet.MsgServerTryJoin
@@ -445,15 +454,7 @@ func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from ne
 	out[1] = sequence
 
 	atCapacity := ns.openPeerCount >= ns.g.GetMaxPlayers()-1
-	if m := ns.onJoin(&request, atCapacity, func(player ntype.Player) bool {
-		peer := ns.g.ByPlayer(player)
-		if _, ok := ns.g.playerIDs[peer.ind]; ok {
-			return false
-		}
-		ns.g.playerIDs[peer.ind] = struct{}{}
-		ns.g.cntX++
-		return true
-	}); m != nil {
+	if m := ns.onJoin(&request, atCapacity, ns.hasAcceptedPeer); m != nil {
 		return encodeMessage(out, m)
 	}
 	return ns.g.startJoinPingProbe_553942(out, from)
@@ -622,11 +623,6 @@ func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
 
 	// GAME.EXE 00553C1A resets the receiving stream's RTT record.
 	ns.g.peerRoundTrips[ns.ind] = peerRoundTripTiming{}
-
-	if _, ok := ns.g.playerIDs[ns2.ind]; ok {
-		delete(ns.g.playerIDs, ns2.ind)
-		ns.g.cntX--
-	}
 
 	ns2.SendServerClose()
 	return 0

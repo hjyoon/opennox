@@ -145,7 +145,7 @@ func checkProcessStatsSlotsR294(t *testing.T, got, want [maxStructs]joinPingProb
 func TestJoinPingProbeSequence(t *testing.T) {
 	for _, sequence := range []byte{0, 0x36, 0x80, 0xff} {
 		f := newProcessStatsFixtureR294(t)
-		f.listener.onJoin = func(request *noxnet.MsgServerTryJoin, _ bool, _ func(ntype.Player) bool) netmsg.Message {
+		f.listener.onJoin = func(request *noxnet.MsgServerTryJoin, _ bool, _ func(ntype.PlayerInd) bool) netmsg.Message {
 			if request.PlayerName != "Local player" {
 				t.Fatalf("unexpected join request: %+v", request)
 			}

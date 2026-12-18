@@ -273,27 +273,12 @@ func (s *serverPlayers) Each(fnc func(it *Player) bool) {
 	}
 }
 
-func (s *serverPlayers) EachReplaceable(fnc func(it *Player) bool) {
-	for it := s.firstReplaceablePlayer(); it != nil; it = s.nextReplaceablePlayer(it) {
-		if !fnc(it) {
-			return
-		}
-	}
-}
-
-func (s *serverPlayers) firstReplaceablePlayer() *Player {
-	for it := s.First(); it != nil; it = s.Next(it) {
-		if it.StatusFlags&1 != 0 && it.Index() != -1 {
-			return it
-		}
-	}
-	return nil
-}
-
-func (s *serverPlayers) nextReplaceablePlayer(it *Player) *Player {
-	for ; it != nil; it = s.Next(it) {
-		if it.StatusFlags&1 != 0 && it.Index() != -1 {
-			return it
+// FirstReplaceableObserver follows the slot order of GAME.EXE 00425C40.
+// Advance past unavailable slots instead of revisiting them as at 00425C70.
+func (s *serverPlayers) FirstReplaceableObserver(hasAcceptedPeer func(ntype.PlayerInd) bool) *Player {
+	for player := s.First(); player != nil; player = s.Next(player) {
+		if player.StatusFlags&PlayerStatusObserver != 0 && player.PlayerInd != 0xff && hasAcceptedPeer(player.PlayerIndex()) {
+			return player
 		}
 	}
 	return nil

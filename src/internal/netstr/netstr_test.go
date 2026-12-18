@@ -40,8 +40,8 @@ func TestNetstr(t *testing.T) {
 				t.Logf("SRV: func2: %v, [%d]", id.Player(), len(buf))
 				return len(buf)
 			},
-			OnJoin: func(packet *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Player) bool) netmsg.Message {
-				t.Logf("SRV: check14: %v, %v", packet, a4a)
+			OnJoin: func(packet *noxnet.MsgServerTryJoin, atCapacity bool, _ func(ntype.PlayerInd) bool) netmsg.Message {
+				t.Logf("SRV: check14: %v, %v", packet, atCapacity)
 				return nil
 			},
 			CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {
@@ -80,8 +80,8 @@ func TestNetstr(t *testing.T) {
 			t.Logf("CLI: func2: %v, [%d]", id.Player(), len(buf))
 			return len(buf)
 		},
-		OnJoin: func(packet *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Player) bool) netmsg.Message {
-			t.Logf("CLI: check14: %v, %v", packet, a4a)
+		OnJoin: func(packet *noxnet.MsgServerTryJoin, atCapacity bool, _ func(ntype.PlayerInd) bool) netmsg.Message {
+			t.Logf("CLI: check14: %v, %v", packet, atCapacity)
 			return nil
 		},
 		CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {

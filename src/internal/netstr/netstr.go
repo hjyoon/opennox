@@ -41,7 +41,6 @@ var (
 
 func NewStreams(frame func() uint32) *Streams {
 	s := &Streams{
-		playerIDs: make(map[int]struct{}),
 		KeyRand: func(min, max int) int {
 			return min + rand.Intn(max-min)
 		},
@@ -69,13 +68,11 @@ func NewStreams(frame func() uint32) *Streams {
 type Streams struct {
 	lastRetrySweepAt time.Duration // GAME.EXE 00839D8C.
 	networkClock     time.Duration // GAME.EXE 00835B44. Whole milliseconds.
-	cntX             int
 	lis              Server
 	streams          [maxStructs]*Conn
 	joinProbes       [maxStructs]joinPingProbe
 	peerRoundTrips   [maxStructs]peerRoundTripTiming
 	transfer         [maxStructs]uint32
-	playerIDs        map[int]struct{}
 	sendXorBuf       [4096]byte // TODO: remove this buffer?
 	Log              *log.Logger
 	Now              func() time.Duration

@@ -310,7 +310,7 @@ func noxnetCheckPassword(password noxnet.LobbyPassword) netmsg.Message {
 	return nil
 }
 
-func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func(pid ntype.Player) bool) netmsg.Message {
+func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message {
 	s := noxServer
 	canReplaceObserver := false
 	settings := getServerSettings()
@@ -353,22 +353,16 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 		}
 	}
 	if atCapacity {
-		if !canReplaceObserver || *(*uint32)(unsafe.Pointer(&settings.AllowObserverReplacement)) == 0 {
+		if !canReplaceObserver || settings.AllowObserverReplacement == [4]byte{} {
 			return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 		}
-		var found *Player
-		s.Players.EachReplaceable(func(it *server.Player) bool {
-			candidate := it
-			if add(it) {
-				found = candidate
-				return false
-			}
-			return true // continue
-		})
-		if found != nil {
-			s.PlayerDisconnect(s.Players.ByInd(found.PlayerIndex()), 4)
-			return &noxnet.MsgJoinFailed{}
+		observer := s.Players.FirstReplaceableObserver(hasAcceptedPeer)
+		if observer == nil {
+			return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 		}
+		// Closing the observer's stream frees its seat before this reply.
+		s.PlayerDisconnect(observer, server.PlayerDisconnectKicked)
+		return &noxnet.MsgJoinFailed{}
 	}
 	if settings.AccessFlags.Has(server.ServerClosed) {
 		allowed := false

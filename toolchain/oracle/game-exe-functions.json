@@ -34209,6 +34209,27 @@
       "purpose": "The game listener's final close closes the underlying UDP socket, frees the listener stream, unregisters its slot, and releases Winsock."
     },
     {
+      "name": "setConnectionRefusalStatus_5532BA",
+      "address": "0x005532BA",
+      "size": 56,
+      "sha256": "f9d2a1b89776a290483ede8af24dcd1e659edd37aa0951796e21953f6591acee",
+      "purpose": "The three transport refusal branches store the signed connection status and mark the initial response as received."
+    },
+    {
+      "name": "returnStreamConnectionStatus_554953",
+      "address": "0x00554953",
+      "size": 129,
+      "sha256": "562d146c8289ccf4b4279bd385eeed0f99dd134f62a371109ab73e5c65aaa072",
+      "purpose": "Returns the signed stream status after the acknowledged connection request and sends client options only after acceptance."
+    },
+    {
+      "name": "propagateGameConnectionRefusal_43C822",
+      "address": "0x0043C822",
+      "size": 21,
+      "sha256": "0bf4d29c643788ee9431ad4c14cf25a029ffbdf3ea0658c5e85e7a963be5c748",
+      "purpose": "Preserves a negative transport result for selection of the localized connection error message."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

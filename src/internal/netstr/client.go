@@ -106,7 +106,14 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 		return NewConnectErr(code, errors.New("timeout"))
 	}
 
-	if ns.g.Responded && ns.handle().Valid() {
+	// GAME.EXE 005549C6 returns the signed stream status to the connection dialog.
+	if ns.id < 0 {
+		return NewConnectErr(ns.id, errors.New("server refused connection"))
+	}
+	if !ns.handle().Valid() {
+		return NewConnectErr(-1, errors.New("invalid net struct id"))
+	}
+	if ns.g.Responded {
 		data, err := opts.MarshalBinary()
 		if err != nil {
 			return err
@@ -121,9 +128,6 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 		_, _ = ns.SendReliable(buf)
 	}
 
-	if !ns.handle().Valid() {
-		return NewConnectErr(-1, errors.New("invalid net struct id"))
-	}
 	return nil
 }
 

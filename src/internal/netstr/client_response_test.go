@@ -2,6 +2,8 @@ package netstr
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"net"
 	"testing"
 	"time"
@@ -10,6 +12,56 @@ import (
 
 	"github.com/opennox/opennox/v1/server/netlib"
 )
+
+func TestDialPreservesServerRejectionCode(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		op   netmsg.Op
+		code int
+	}{
+		{"room full", codeErr2, -18},
+		{"banned", code3, -12},
+		{"not allowed", codeAlreadyJoined4, -13},
+	} {
+		for _, sequence := range []byte{0, 64, 127, 255} {
+			t.Run(fmt.Sprintf("%s/%d", tc.name, sequence), func(t *testing.T) {
+				remote := connectedPingSocket(t)
+				port := remote.LocalAddr().(*net.UDPAddr).Port
+				g := NewStreams(nil)
+				client, err := g.NewClient(&Options{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = client.Close() })
+				client.reliable.seq = sequence
+				client.seqRecv = int8(sequence) - 1
+
+				var now time.Duration
+				g.Now = func() time.Duration { return now }
+				g.Sleep = func(delay time.Duration) {
+					now += delay
+					var request [16]byte
+					n, from, err := remote.ReadFromUDPAddrPort(request[:])
+					want := []byte{anyID, sequence, byte(netmsg.MSG_SERVER_CONNECT)}
+					if err != nil || !bytes.Equal(request[:n], want) {
+						t.Fatalf("connect request = %x, err=%v, want %x", request[:n], err, want)
+					}
+					reply := []byte{0, sequence, byte(tc.op)}
+					if _, err := remote.WriteToUDPAddrPort(reply, from); err != nil {
+						t.Fatal(err)
+					}
+					lobbyAwaitReadableR295(t, client.pc.(*net.UDPConn))
+				}
+
+				err = client.Dial("127.0.0.1", port, 0, &fakeOpts{})
+				var failure *ConnectFailErr
+				if !errors.As(err, &failure) || failure.Code != tc.code {
+					t.Fatalf("dial returned %v, want connection error %d", err, tc.code)
+				}
+			})
+		}
+	}
+}
 
 func TestWaitServerResponse_5525B0(t *testing.T) {
 	for _, tc := range []struct {

@@ -96,8 +96,7 @@ func (s *Nox_gui_server_ent_t) NearWOLPoint(p image.Point) bool {
 	if s == nil {
 		return false
 	}
-	point := [2]uint32{uint32(p.X), uint32(p.Y)}
-	return withinNearbyServerRadius_4A2560(&point[0], s.MapX, s.MapY, memmap.Float64(0x581450, nearbyServerRadiusOffset_583A48))
+	return withinNearbyServerRadius_4A2560(uint32(p.X), uint32(p.Y), s.MapX, s.MapY, memmap.Float64(0x581450, nearbyServerRadiusOffset_583A48))
 }
 
 func (s *Nox_gui_server_ent_t) Players() int {
@@ -205,10 +204,11 @@ func (s *Nox_gui_server_ent_t) SetFlags(v noxflags.GameFlag) {
 	binary.LittleEndian.PutUint16(s.GameFlagBytes[:], uint16(v))
 }
 
-func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) bool {
-	p := unsafe.Slice(xy, 2)
-	dx, dy := float64(int32(uint32(int32(x))-p[0])), float64(int32(uint32(int32(y))-p[1]))
-	return math.Sqrt(dy*dy+dx*dx) <= radius
+func withinNearbyServerRadius_4A2560(cursorX, cursorY uint32, mapX, mapY int16, radius float64) bool {
+	dx := float64(int32(uint32(int32(mapX)) - cursorX))
+	dy := float64(int32(uint32(int32(mapY)) - cursorY))
+	// GAME.EXE 004A25A1 tests x87 C0 or C3, accepting unordered radii.
+	return !(math.Sqrt(dy*dy+dx*dx) > radius)
 }
 
 var (

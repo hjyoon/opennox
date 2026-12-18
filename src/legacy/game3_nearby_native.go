@@ -21,8 +21,9 @@ func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int
 	// The record is packed. Copy the two scalar coordinates without an aligned
 	// native short load; the record's fixed 169-byte format is not a native node.
 	b := unsafe.Slice((*byte)(unsafe.Pointer(s)), 169)
-	x, y := int16(uint16(b[44])|uint16(b[45])<<8), int16(uint16(b[46])|uint16(b[47])<<8)
-	if withinNearbyServerRadius_4A2560((*uint32)(unsafe.Pointer(xy)), x, y, *(*float64)(memmap.PtrOff(0x581450, nearbyServerRadiusOffset_583A48))) {
+	mapX, mapY := int16(uint16(b[44])|uint16(b[45])<<8), int16(uint16(b[46])|uint16(b[47])<<8)
+	point := (*[2]uint32)(unsafe.Pointer(xy))
+	if withinNearbyServerRadius_4A2560(point[0], point[1], mapX, mapY, memmap.Float64(0x581450, nearbyServerRadiusOffset_583A48)) {
 		return 1
 	}
 	return 0
@@ -30,7 +31,7 @@ func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int
 
 //export sub_4A25C0
 func sub_4A25C0(xy *C.uint32_t, head *C.nox_list_item_t) C.int {
-	return C.int(countNearbyWOLServers((*uint32)(unsafe.Pointer(xy)), (*intrusiveListNode425760)(unsafe.Pointer(head))))
+	return C.int(countNearbyWOLServers((*[2]uint32)(unsafe.Pointer(xy)), (*intrusiveListNode425760)(unsafe.Pointer(head))))
 }
 
 //export sub_4A2610
@@ -39,7 +40,7 @@ func sub_4A2610(owner *C.nox_window, xy *C.uint32_t, head *C.nox_list_item_t) *C
 	if owner != nil {
 		callback = unsafe.Pointer(owner.field_94)
 	}
-	return (*C.nox_window)(showNearbyWOLServers(asWindow(owner), (*uint32)(unsafe.Pointer(xy)),
+	return (*C.nox_window)(showNearbyWOLServers(asWindow(owner), (*[2]uint32)(unsafe.Pointer(xy)),
 		(*intrusiveListNode425760)(unsafe.Pointer(head)), callback).C())
 }
 

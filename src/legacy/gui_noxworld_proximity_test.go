@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"image"
+	"math"
 	"testing"
 	"unsafe"
 
@@ -32,5 +33,25 @@ func TestWOLServerProximityKeepsNativePointer(t *testing.T) {
 	}
 	if (*Nox_gui_server_ent_t)(nil).NearWOLPoint(image.Pt(216, 27)) {
 		t.Fatal("nil server cannot be nearby")
+	}
+	*radius = math.NaN()
+	if !server.NearWOLPoint(image.Pt(300, 27)) {
+		t.Fatal("the original x87 comparison admits unordered radii")
+	}
+}
+
+func TestWOLNearbyPopupPositionClampsToWorldBounds(t *testing.T) {
+	for _, tc := range []struct {
+		cursor, popup image.Point
+	}{
+		{image.Pt(-1, -1), image.Pt(216, 27)},
+		{image.Pt(320, 18), image.Pt(220, 27)},
+		{image.Pt(340, 200), image.Pt(240, 180)},
+		{image.Pt(501, 272), image.Pt(400, 251)},
+	} {
+		left, top := nearbyWOLPopupPosition_4A2830(int32(tc.cursor.X), int32(tc.cursor.Y))
+		if popup := image.Pt(int(left), int(top)); popup != tc.popup {
+			t.Errorf("cursor %v places popup at %v, want %v", tc.cursor, popup, tc.popup)
+		}
 	}
 }

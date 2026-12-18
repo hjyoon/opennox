@@ -120,14 +120,3 @@ func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
 		}
 	}
 }
-
-func questMaybeWarp4E8F60(world *server.Server) int32 {
-	return world.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{
-		CurrentQuestStage: func() uint32 {
-			return uint32(questStageNative4E3CC0())
-		},
-		NextStageThreshold: func(stage uint32) uint32 {
-			return uint32(Nox_server_questNextStageThreshold_4D74F0(int32(stage)))
-		},
-	})
-}

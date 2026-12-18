@@ -24,8 +24,8 @@ import (
 )
 
 const (
-	questLevelWrapIncDef    = 5
-	questLevelWrapCutoffDef = 20
+	questWarpDefaultIncrement = 5
+	questWarpLastCheckpoint   = 20
 )
 
 type questServer struct {
@@ -42,7 +42,7 @@ var (
 	pendingQuestHostSavePath_75172C string // GAME.EXE 0x4DCF01 copies the path for the host.
 	questHostSavePending_751F40     bool   // GAME.EXE 0x4DCF13 marks the host save ready.
 	questLevelInc                   = 1
-	questLevelWarpInc               = questLevelWrapIncDef
+	questLevelWarpInc               = questWarpDefaultIncrement
 	questLevelWarpInfinite          = os.Getenv("NOX_QUEST_WARP_INF") == "true"
 	questLog                        = log.New("quest")
 	noxCmdSetQuest                  = &console.Command{
@@ -80,6 +80,8 @@ func init() {
 		v, err := strconv.ParseUint(str, 10, 32)
 		if err != nil {
 			questLog.Printf("cannot parse warp increment: %v", err)
+		} else if v == 0 {
+			questLog.Printf("warp increment must be nonzero")
 		} else {
 			questLog.Printf("setting warp increment to %d", v)
 			questLevelWarpInc = int(v)
@@ -121,6 +123,10 @@ func cmdSetQuestWarpInc(ctx context.Context, c *console.Console, tokens []string
 		c.Print(console.ColorRed, "cannot parse value")
 		return false
 	}
+	if v == 0 {
+		c.Print(console.ColorRed, "warp increment must be nonzero")
+		return false
+	}
 	questLevelWarpInc = v
 	c.Printf(console.ColorLightYellow, "Quest warp gate will skip %d levels", v)
 	return true
@@ -160,16 +166,17 @@ func (s *Server) nox_game_setQuestStage_4E3CD0(lvl int) {
 	legacy.Nox_game_setQuestStage_4E3CD0(lvl)
 }
 
-func questNextStageThreshold(lvl int) int {
-	if !questLevelWarpInfinite && lvl >= questLevelWrapCutoffDef {
-		return lvl
+func nox_server_questNextStageThreshold_4D74F0(stage int32) int32 {
+	if !questLevelWarpInfinite {
+		if stage >= questWarpLastCheckpoint {
+			return stage
+		}
+		if questLevelWarpInc == questWarpDefaultIncrement {
+			// GAME.EXE 004D74F4–004D74FE returns 5 for every signed stage below 5.
+			stage = max(stage, 0)
+		}
 	}
-	next := (lvl / questLevelWarpInc) + 1
-	return next * questLevelWarpInc
-}
-
-func nox_server_questNextStageThreshold_4D74F0(lvl int32) int32 {
-	return int32(questNextStageThreshold(int(lvl)))
+	return int32((int(stage)/questLevelWarpInc + 1) * questLevelWarpInc)
 }
 
 func (s *Server) nox_server_questMapNextLevel() {

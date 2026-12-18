@@ -34,19 +34,23 @@ func questWarpGateRuntime4D71F0() server.QuestWarpGateRuntime4D71F0 {
 		PointFX:      s.SendPointFX_522FF0,
 		ObjectSetOff: objectSetOffRuntime4E7600,
 		MaybeWarp: func() int32 {
-			return s.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{
-				CurrentQuestStage: func() uint32 {
-					return uint32(questStageNative4E3CC0())
-				},
-				NextStageThreshold: func(stage uint32) uint32 {
-					return uint32(Nox_server_questNextStageThreshold_4D74F0(int32(stage)))
-				},
-			})
+			return questMaybeWarp4E8F60(s)
 		},
 		PriMessage: func(obj *server.Object, id strman.ID, value byte) {
 			s.NetPriMsgToPlayer(obj, id, value)
 		},
 	}
+}
+
+func questMaybeWarp4E8F60(world *server.Server) int32 {
+	return world.QuestMaybeWarp4E8F60(server.QuestMaybeWarpRuntime4E8F60{
+		CurrentQuestStage: func() uint32 {
+			return uint32(questStageNative4E3CC0())
+		},
+		NextStageThreshold: func(stage uint32) uint32 {
+			return uint32(Nox_server_questNextStageThreshold_4D74F0(int32(stage)))
+		},
+	})
 }
 
 func ProcessQuestExitTimeout_4D71F0() {

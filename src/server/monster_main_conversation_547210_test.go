@@ -70,6 +70,59 @@ func TestMonsterMainConversation547210HeldCursorDoesNotReplaySound(t *testing.T)
 	}
 }
 
+func TestPlayerReleaseClearsSuspendedMonsterActionTargets(t *testing.T) {
+	s, npc, runtime, _ := monsterConversationFixture547210(t)
+	s.Objs.init(s.handle)
+	if !s.Objs.Init(1) {
+		t.Fatal("create object pool")
+	}
+	t.Cleanup(s.Objs.FreeObjects)
+	host := s.Players.Host()
+	hostUpdate := s.Players.HostUnit().UpdateData
+	hostUnit := s.Objs.NewObject(&ObjectType{class: object.ClassPlayer})
+	if hostUnit == nil {
+		t.Fatal("allocate the local player unit")
+	}
+	hostUnit.UpdateData = hostUpdate
+	host.PlayerUnit = hostUnit
+	s.Players.SetHost(host, hostUnit)
+	s.Objs.List = npc
+	update := npc.UpdateDataMonster()
+	if !s.monsterMainConversation547210(npc, update, runtime) {
+		t.Fatal("NPC did not enter the conversation")
+	}
+	face := update.AIStackHead()
+	if face.Type() != ai.ACTION_FACE_OBJECT || face.ArgObj(0) != hostUnit {
+		t.Fatal("NPC did not acquire the local player as its face target")
+	}
+	// A suspended NPC can keep the action until after the player slot has
+	// been returned to the pool. A newly staged monster can do the same.
+	npc.ObjFlags |= object.FlagNoUpdate
+	update.PreferredEnemy = hostUnit
+	staged := passiveMonsterTestObject547210(t)
+	s.Objs.Pending = staged
+	wait, move := &staged.UpdateDataMonster().AIStack[0], &staged.UpdateDataMonster().AIStack[1]
+	address := uintptr(unsafe.Pointer(hostUnit))
+	*wait = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{address}}
+	*move = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Args: [4]uintptr{1, 2, address}}
+	staged.UpdateDataMonster().AIStackIndex = 1
+	host.PlayerUnit = nil
+	s.Objs.FreeObject(hostUnit)
+
+	if face.Type() != ai.ACTION_FACE_OBJECT || face.Args[0] != 0 || update.PreferredEnemy != nil {
+		t.Error("suspended conversation retained a released player reference")
+	}
+	if move.Args != [4]uintptr{1, 2, 0, 0} || wait.Args[0] != address {
+		t.Error("release failed to distinguish an object target from inlined action data")
+	}
+	if replacement := s.Objs.NewObject(&ObjectType{}); replacement != hostUnit {
+		t.Fatal("the pool slot was not reused")
+	}
+	if face.Args[0] != 0 || move.Args[2] != 0 {
+		t.Fatal("an AI action became bound to the replacement object")
+	}
+}
+
 func TestMonsterMainConversation547210OriginalWaitActionGate(t *testing.T) {
 	// GAME.EXE 005472D7 calls 0050A0D0 with literal 2, not 41. Check
 	// both the current action and a scheduled wait below FACE_OBJECT.

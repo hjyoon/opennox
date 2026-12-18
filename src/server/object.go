@@ -287,6 +287,9 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 		}
 		world.Players.SetHost(nil, nil)
 	}
+	if obj.Class().Has(object.ClassPlayer) {
+		s.clearReleasedPlayerActionTargets(obj)
+	}
 	obj.IDPtr = nil
 	obj.ScriptVars = nil
 	s.instanceAllocations[obj].release(obj)

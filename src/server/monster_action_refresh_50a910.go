@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"unsafe"
 
 	"github.com/opennox/libs/object"
 
@@ -31,6 +32,13 @@ var monsterActionObjectArgMask50A910 = [72]uint8{
 	ai.DEPENDENCY_NO_NEW_ENEMY:               1 << 0,
 }
 
+func (item *AIStackItem) objectArgMask50A910() uint8 {
+	if item.Action >= uint32(len(monsterActionObjectArgMask50A910)) {
+		return 0
+	}
+	return monsterActionObjectArgMask50A910[item.Action]
+}
+
 func monsterActionArgObject50A910(item *AIStackItem, param int) *Object {
 	return item.ArgObj(2 * param)
 }
@@ -38,6 +46,32 @@ func monsterActionArgObject50A910(item *AIStackItem, param int) *Object {
 func monsterActionSetPos50A910(item *AIStackItem, target *Object) {
 	item.Args[0] = uintptr(math.Float32bits(target.WorldPosition.X))
 	item.Args[1] = uintptr(math.Float32bits(target.WorldPosition.Y))
+}
+
+// A monster that skips its update can carry a player target beyond the
+// destroyed-object check in 0050A910. Clear those references at pool release.
+func (s *serverObjects) clearReleasedPlayerActionTargets(target *Object) {
+	address := uintptr(unsafe.Pointer(target))
+	for _, head := range [2]*Object{s.List, s.Pending} {
+		for monster := head; monster != nil; monster = monster.ObjNext {
+			if !monster.Class().Has(object.ClassMonster) || monster.UpdateData == nil {
+				continue
+			}
+			update := monster.UpdateDataMonster()
+			if update.PreferredEnemy == target {
+				update.PreferredEnemy = nil
+			}
+			for i := 0; i < len(update.AIStack) && i <= int(update.AIStackIndex); i++ {
+				item := &update.AIStack[i]
+				mask := item.objectArgMask50A910()
+				for param := range 2 {
+					if mask&(1<<param) != 0 && item.Args[2*param] == address {
+						item.Args[2*param] = 0
+					}
+				}
+			}
+		}
+	}
 }
 
 func monsterActionRefresh50A910(unit *Object, canInteract func(*Object, *Object, int) bool) int {
@@ -50,16 +84,14 @@ func monsterActionRefresh50A910(unit *Object, canInteract func(*Object, *Object,
 	}
 	for i := int(update.AIStackIndex); i >= 0; i-- {
 		item := &update.AIStack[i]
-		if item.Action < uint32(len(monsterActionObjectArgMask50A910)) {
-			mask := monsterActionObjectArgMask50A910[item.Action]
-			for param := 0; param < 2; param++ {
-				if mask&(1<<param) == 0 {
-					continue
-				}
-				target := monsterActionArgObject50A910(item, param)
-				if target != nil && target.ObjFlags.Has(object.FlagDestroyed) {
-					item.Args[2*param] = 0
-				}
+		mask := item.objectArgMask50A910()
+		for param := range 2 {
+			if mask&(1<<param) == 0 {
+				continue
+			}
+			target := monsterActionArgObject50A910(item, param)
+			if target != nil && target.ObjFlags.Has(object.FlagDestroyed) {
+				item.Args[2*param] = 0
 			}
 		}
 

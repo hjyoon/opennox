@@ -290,6 +290,7 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	if obj.Class().Has(object.ClassPlayer) {
 		s.clearReleasedPlayerActionTargets(obj)
 	}
+	s.clearReleasedCursorTargets(&world.Players, obj)
 	obj.IDPtr = nil
 	obj.ScriptVars = nil
 	s.instanceAllocations[obj].release(obj)
@@ -310,6 +311,20 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	obj.NetCode = netCode
 	s.Alive--
 	return s.Alive
+}
+
+// Player actions can read the previous cursor selection before the next world tick.
+func (s *serverObjects) clearReleasedCursorTargets(players *serverPlayers, target *Object) {
+	for i := range players.list {
+		unit := players.list[i].PlayerUnit
+		if unit == nil || !s.alloc.HasActiveObject(unsafe.Pointer(unit)) ||
+			!unit.Class().Has(object.ClassPlayer) || unit.UpdateData == nil {
+			continue
+		}
+		if update := unit.UpdateDataPlayer(); update.CursorTarget == target {
+			update.CursorTarget = nil
+		}
+	}
 }
 
 func (s *serverObjects) AllObjects() []*Object {

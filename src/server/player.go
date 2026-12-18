@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"slices"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -431,23 +432,23 @@ func (s *serverPlayers) IsHost(p *Player) bool {
 	return p == s.hostPlayer
 }
 
-func (s *serverPlayers) CheckName(pl *Player) {
-	for i := 2; ; i++ {
-		ok := true
-		for _, pl2 := range s.List() {
-			if pl.Index() == pl2.Index() {
-				continue
-			}
-			if pl.Name() == pl2.Name() {
-				ok = false
+// CheckName assigns the first available numeric suffix when a name is already
+// in use. GAME.EXE 004DDA00, PE32 file offset 0x0DDA00.
+func (s *serverPlayers) CheckName(player *Player) {
+	for number := 2; ; number++ {
+		duplicate := false
+		for i := range s.list {
+			other := &s.list[i]
+			if other.IsActive() && other.PlayerInd != player.PlayerInd && other.NameMatches(player.NameFinal[:]) {
+				duplicate = true
 				break
 			}
 		}
-		if ok {
+		if !duplicate {
 			return
 		}
-		pl.Info().SetNameSuff(fmt.Sprintf(" %d", i))
-		pl.SetName(fmt.Sprintf("%s %d", pl.OrigName(), i))
+		player.Info().SetNameSuff(fmt.Sprintf(" %d", number))
+		player.SetNameFromInfo()
 	}
 }
 
@@ -1004,6 +1005,26 @@ func (p *Player) SetName(v string) {
 	alloc.StrCopy16(p.NameFinal[:], v)
 }
 
+// SetNameFromInfo combines the packed base name and suffix as UTF-16 units.
+// GAME.EXE 00491E10 and 004DDA78 format the two wide strings together.
+func (p *Player) SetNameFromInfo() {
+	name := p.NameFinal[:]
+	nameLen := copyPackedPlayerNameUnits(name, p.info.nameUTF16[:])
+	nameLen += copyPackedPlayerNameUnits(name[nameLen:], p.info.nameSuffixUTF16[:])
+	if nameLen < len(name) {
+		name[nameLen] = 0
+	}
+}
+
+// NameMatches compares the bounded fields using the case-sensitive wide string
+// equality of GAME.EXE 005670EA.
+func (p *Player) NameMatches(name []uint16) bool {
+	current := p.NameFinal[:]
+	current = current[:alloc.StrLenS(current)]
+	name = name[:alloc.StrLenS(name)]
+	return slices.Equal(current, name)
+}
+
 func (p *Player) Name() string {
 	return alloc.GoString16S(p.NameFinal[:])
 }
@@ -1292,10 +1313,20 @@ func (p *PlayerInfo) SetNameSuff(v string) {
 func readPackedPlayerName(data []byte) string {
 	var buffer [packedPlayerNameUnits]uint16
 	units := buffer[:len(data)/2]
-	for i := range units {
-		units[i] = binary.LittleEndian.Uint16(data[2*i:])
-	}
+	copyPackedPlayerNameUnits(units, data)
 	return alloc.GoString16S(units)
+}
+
+func copyPackedPlayerNameUnits(dst []uint16, packed []byte) int {
+	count := min(len(dst), len(packed)/2)
+	for i := 0; i < count; i++ {
+		unit := binary.LittleEndian.Uint16(packed[2*i:])
+		if unit == 0 {
+			return i
+		}
+		dst[i] = unit
+	}
+	return count
 }
 
 func writePackedPlayerName(data []byte, name string) {

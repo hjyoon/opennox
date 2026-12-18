@@ -1,6 +1,8 @@
 package opennox
 
 import (
+	"encoding/binary"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -12,7 +14,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
+func newRemotePlayerAnnouncementClient(t *testing.T) *Client {
+	t.Helper()
 	world := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(world.Server.Close)
 	oldFlags, oldPlayState := noxflags.GetGame(), nox_game_playState_811372
@@ -28,8 +31,11 @@ func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
 	nox_game_playState_811372 = 0
 	legacy.SetInternetGameFlag_85B7B0(0)
 	legacy.ClientSetPlayerNetCode(0)
-	c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
+	return &Client{Client: &client.Client{Server: world.Server}, srv: world}
+}
 
+func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
+	c := newRemotePlayerAnnouncementClient(t)
 	const netCode = 0x1234
 	sender := server.Player{NetCodeVal: 0x8000 | netCode}
 	var packet [server.NewPlayerPacketSize]byte
@@ -41,7 +47,7 @@ func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
 			if got := c.decodeClientPacket_48EA70(0, netmsg.MSG_NEW_PLAYER, packet[:], &timestamps); got != len(packet) {
 				t.Fatalf("announcement consumed %d bytes, want %d", got, len(packet))
 			}
-			player := world.Players.ByNetCode_417040(netCode)
+			player := c.srv.Players.ByNetCode_417040(netCode)
 			if player == nil {
 				t.Fatal("announcement did not create the player record")
 			}
@@ -49,5 +55,28 @@ func TestClientNewPlayerScoreWords491D3C(t *testing.T) {
 				t.Fatalf("received score %d and death count %d, want %d and %d", player.Score, player.DeathCount, score, deaths)
 			}
 		}
+	}
+}
+
+func TestClientNewPlayerPreservesNameWords491D3C(t *testing.T) {
+	c := newRemotePlayerAnnouncementClient(t)
+	const netCode = 0x1234
+	sender := server.Player{NetCodeVal: netCode}
+	sender.Info().SetNameSuff(" 2")
+	var packet [server.NewPlayerPacketSize]byte
+	sender.EncodeNewPlayerPacket(packet[:])
+	binary.LittleEndian.PutUint16(packet[server.NewPlayerInfoOffset:], 0xd800)
+
+	var timestamps clientDatagramTimestamps48EA70
+	if got := c.decodeClientPacket_48EA70(0, netmsg.MSG_NEW_PLAYER, packet[:], &timestamps); got != len(packet) {
+		t.Fatalf("announcement consumed %d bytes, want %d", got, len(packet))
+	}
+	player := c.srv.Players.ByNetCode_417040(netCode)
+	if player == nil {
+		t.Fatal("announcement did not create the player record")
+	}
+	want := []uint16{0xd800, ' ', '2', 0}
+	if got := player.NameFinal[:len(want)]; !slices.Equal(got, want) {
+		t.Fatalf("display name units are %04x, want %04x", got, want)
 	}
 }

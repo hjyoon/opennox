@@ -66,7 +66,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 		if err := player.Info().UnmarshalBinary(packet[server.NewPlayerInfoOffset:server.NewPlayerScoreOffset]); err != nil {
 			return -1
 		}
-		player.SetName(player.Info().Name() + player.Info().NameSuff())
+		player.SetNameFromInfo()
 		if hasWestwoodPlayerLadder() {
 			player.WOLLadderRankWord = 0
 			legacy.RequestWOLPlayerLadder_41D670(player.WOLLoginName())
@@ -79,7 +79,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 		format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
 		printCenteredMessage_445490(fmt.Sprintf(format, player.Name()))
 	}
-	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && alloc.GoString16(&clientPlayerInfo().NameBuf[0]) != player.Name() {
+	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && !player.NameMatches(clientPlayerInfo().NameBuf[:]) {
 		legacy.SetClientNameChangeNoticePending_6F9854(1)
 	}
 	return server.NewPlayerPacketSize

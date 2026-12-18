@@ -12369,6 +12369,13 @@
       "purpose": "the decoded direct rel32 call that remembers a non-observer Player identity during the transition-player spawn path"
     },
     {
+      "name": "checkDuplicatePlayerName_4DDA00",
+      "address": "0x004DDA00",
+      "size": 135,
+      "sha256": "61e45fb0d8626d045e8d4164fd9ef4b7b85e09e94908a92d335559f9cab36130",
+      "purpose": "Checks active players for matching wide names, starting with suffix 2 and retrying until the formatted display name is available. PE32 file offset 0x0DDA00."
+    },
+    {
       "name": "joinGameSettingsDetails_4DDC3E",
       "address": "0x004DDC3E",
       "size": 156,
@@ -34276,7 +34283,7 @@
       "address": "0x005670EA",
       "size": 53,
       "sha256": "e131b159a25eac9f09c26223c8da7bac6e9213f8cd3fcb11aa859d6b7a9cb42d",
-      "purpose": "Case-sensitive UTF-16 word comparison called by the host's password check."
+      "purpose": "Case-sensitive UTF-16 word comparison called by password checks, duplicate player-name checks and local name-change notices."
     },
     {
       "name": "publishedServerSettings_416640",

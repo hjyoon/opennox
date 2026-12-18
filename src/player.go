@@ -334,7 +334,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	info := pl.Info()
 	*info = opts.Info
 	info.SetNameSuff("")
-	pl.SetName(pl.OrigName())
+	pl.SetNameFromInfo()
 	s.Players.CheckName(pl)
 	pl.InitSpriteMaterialColors_461460()
 	pl.PlayerUnit = punit

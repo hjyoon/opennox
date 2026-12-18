@@ -55,7 +55,7 @@ func pickupSpellBookServerDeps4F3C60(
 			return 0
 		},
 		useByNetCode: func(owner, item *Object) {
-			_ = s.pickupUseByNetCode4F34D0(owner, item)
+			_ = s.UseByNetCode53F8E0(owner, item)
 		},
 		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
 			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)

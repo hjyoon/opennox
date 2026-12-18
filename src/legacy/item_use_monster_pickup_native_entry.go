@@ -5,19 +5,13 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/ccall"
-)
-
 //export nox_xxx_useByNetCode_53F8E0
 func nox_xxx_useByNetCode_53F8E0(owner, item *nox_object_t) C.int {
 	object := asObjectS(item)
-	if object == nil || object.Use.Ptr == nil || sub_419E60(owner) == 1 {
+	if object == nil || object.Use.Ptr == nil {
 		return 1
 	}
-	return C.int(ccall.CallIntPtr2(object.Use.Ptr, unsafe.Pointer(owner), unsafe.Pointer(item)))
+	return C.int(GetServer().S().UseByNetCode53F8E0(asObjectS(owner), object))
 }
 
 //export nox_xxx_mobActionPickupObject_544B90

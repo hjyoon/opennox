@@ -81,16 +81,16 @@ func TestPlayerInputAttackNative4F9C70ReloadsNativeWeaponAndUse(t *testing.T) {
 		}
 	}
 
-	objUse.Register(oldUsePointer, func(*Object, *Object) bool {
+	objUse.Register(oldUsePointer, func(*Object, *Object) int32 {
 		oldUseCalls++
-		return false
+		return 0
 	})
-	objUse.Register(newUsePointer, func(gotOwner, gotWeapon *Object) bool {
+	objUse.Register(newUsePointer, func(gotOwner, gotWeapon *Object) int32 {
 		newUseCalls++
 		if gotOwner != unit || gotWeapon != newWeapon {
 			t.Fatalf("Use args = %p/%p, want %p/%p", gotOwner, gotWeapon, unit, newWeapon)
 		}
-		return false
+		return 0
 	})
 
 	s := &Server{}

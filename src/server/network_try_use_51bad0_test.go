@@ -111,12 +111,12 @@ func TestNetworkTryUseNativePointers51BAD0(t *testing.T) {
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(extent)|0x8000)
 
 	calls := 0
-	objUse.Register(usePointer, func(gotOwner, gotItem *Object) bool {
+	objUse.Register(usePointer, func(gotOwner, gotItem *Object) int32 {
 		calls++
 		if gotOwner != unit || gotItem != item {
 			t.Fatalf("Use args = (%p, %p), want (%p, %p)", gotOwner, gotItem, unit, item)
 		}
-		return false
+		return 0
 	})
 	got := s.NetworkTryUse51BAD0(unit, update, packet, NetworkTryUseRuntime51BAD0{
 		NetDebug: func() bool { return true },

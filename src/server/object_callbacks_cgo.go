@@ -51,9 +51,9 @@ func wrapForeignObjectCollide(cfnc unsafe.Pointer) CollideFunc {
 	}
 }
 
-func wrapForeignObjectUse(cfnc unsafe.Pointer) UseFunc {
-	return func(obj, obj2 *Object) bool {
-		return ccall.CallIntPtr2(cfnc, obj.CObj(), obj2.CObj()) != 0
+func wrapForeignObjectUse(cfnc unsafe.Pointer) UseResultFunc {
+	return func(owner, item *Object) int32 {
+		return int32(ccall.CallIntPtr2(cfnc, owner.CObj(), item.CObj()))
 	}
 }
 

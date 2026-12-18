@@ -51,17 +51,17 @@ func TestPickupUseNative4F34D0BindsUseAndLiveDestroyedFlag(t *testing.T) {
 	owner := &Object{}
 	item := &Object{Use: UseFuncPtr{Ptr: usePointer}}
 	calls := 0
-	objUse.Register(usePointer, func(gotOwner, gotItem *Object) bool {
+	objUse.Register(usePointer, func(gotOwner, gotItem *Object) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("Use args = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}
 		item.ObjFlags = object.FlagDestroyed | object.Flags(0x80000000)
-		return false
+		return 0
 	})
 	s := &Server{}
 	deps := defaultPickupUseNativeDeps4F34D0()
-	deps.useByNetCode = s.pickupUseByNetCode4F34D0
+	deps.useByNetCode = s.UseByNetCode53F8E0
 	deps.defaultPickup = func(*Object, *Object, int32, int32) int32 {
 		t.Fatal("destroyed Use path called DefaultPickup")
 		return 0
@@ -74,23 +74,23 @@ func TestPickupUseNative4F34D0BindsUseAndLiveDestroyedFlag(t *testing.T) {
 	}
 }
 
-func TestPickupUseByNetCode4F34D0NilItemAndNilUseSkipOwnerState(t *testing.T) {
+func TestUseByNetCode53F8E0NilItemAndNilUseSkipOwnerState(t *testing.T) {
 	s := &Server{}
 	owner := &Object{ObjClass: object.ClassPlayer}
 	for _, item := range []*Object{nil, {}} {
-		if got := s.pickupUseByNetCode4F34D0(owner, item); got != 1 {
+		if got := s.UseByNetCode53F8E0(owner, item); got != 1 {
 			t.Fatalf("item %p result = %d, want 1", item, got)
 		}
 	}
 }
 
-func TestPickupUseByNetCode4F34D0SaveLoadingSkipsUse(t *testing.T) {
+func TestUseByNetCode53F8E0SaveLoadingSkipsUse(t *testing.T) {
 	var token byte
 	usePointer := unsafe.Pointer(&token)
 	calls := 0
-	objUse.Register(usePointer, func(*Object, *Object) bool {
+	objUse.Register(usePointer, func(*Object, *Object) int32 {
 		calls++
-		return false
+		return 0
 	})
 	pl := &Player{PlayerInd: 3}
 	update := &PlayerUpdateData{Player: pl}
@@ -98,7 +98,7 @@ func TestPickupUseByNetCode4F34D0SaveLoadingSkipsUse(t *testing.T) {
 	item := &Object{Use: UseFuncPtr{Ptr: usePointer}}
 	s := &Server{}
 	s.Players.playerSaveLoadingMask_6552F4 = uint32(1) << pl.PlayerInd
-	if got := s.pickupUseByNetCode4F34D0(owner, item); got != 1 {
+	if got := s.UseByNetCode53F8E0(owner, item); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if calls != 0 {

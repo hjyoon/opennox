@@ -74,13 +74,13 @@ func TestPickupFoodNative4F3350BindsUseAndLiveDestroyedFlag(t *testing.T) {
 	owner := &Object{}
 	item := &Object{Use: UseFuncPtr{Ptr: usePointer}}
 	calls := 0
-	objUse.Register(usePointer, func(gotOwner, gotItem *Object) bool {
+	objUse.Register(usePointer, func(gotOwner, gotItem *Object) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("Use args = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}
 		item.ObjFlags = object.FlagDestroyed | object.Flags(0x80000000)
-		return false
+		return 0
 	})
 	deps := defaultPickupFoodNativeDeps4F3350()
 	deps.defaultPickup = func(*Object, *Object, int32, int32) int32 {

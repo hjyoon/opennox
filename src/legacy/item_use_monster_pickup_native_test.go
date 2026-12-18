@@ -68,6 +68,22 @@ func itemUsePickupOriginalRows(t *testing.T) []itemUsePickupCase {
 
 func TestNativeItemUseCABI53F8E0(t *testing.T) {
 	rows, world := itemUsePickupOriginalRows(t), itemUsePickupWorld(t)
+	t.Run("empty callback slot before server lookup", func(t *testing.T) {
+		old := GetServer
+		GetServer = func() Server {
+			t.Fatal("empty callback slot consulted the server")
+			return nil
+		}
+		defer func() { GetServer = old }()
+		owner := game4ConsumerValue(t, server.Object{ObjClass: object.ClassPlayer})
+		empty := game4ConsumerValue(t, server.Object{})
+		for _, item := range []*server.Object{nil, empty} {
+			got, calls, _, _ := cfixture.CallItemUseNative53F8E0(0, owner, item, 0)
+			if got != 1 || calls != 0 {
+				t.Fatalf("item %p returned %d with %d callback calls", item, got, calls)
+			}
+		}
+	})
 	for route := range 2 {
 		for _, row := range rows {
 			in := row.Input

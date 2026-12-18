@@ -18,6 +18,19 @@ func init() {
 	RegisterObjectUseParse("PotionUse", parseUsePotion)
 }
 
+// UseByNetCode53F8E0 checks the callback slot before the save-loading gate,
+// then resolves the live callback and returns its signed DWORD result.
+func (s *Server) UseByNetCode53F8E0(owner, item *Object) int32 {
+	if item == nil || item.Use.Ptr == nil || s.Players.IsPlayerSaveLoading_419E60(owner) {
+		return 1
+	}
+	use := objUse.Get(item.Use.Ptr)
+	if use == nil {
+		return 1
+	}
+	return use(owner, item)
+}
+
 type UseData interface {
 	UseDataPtr() unsafe.Pointer
 }

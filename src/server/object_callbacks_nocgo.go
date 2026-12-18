@@ -17,7 +17,7 @@ var (
 	wrapForeignObjectInit    func(unsafe.Pointer) InitFunc
 	wrapForeignObjectUpdate  func(unsafe.Pointer) UpdateFunc
 	wrapForeignObjectCollide func(unsafe.Pointer) CollideFunc
-	wrapForeignObjectUse     func(unsafe.Pointer) UseFunc
+	wrapForeignObjectUse     func(unsafe.Pointer) UseResultFunc
 	wrapForeignObjectDeath   func(unsafe.Pointer) DeathFunc
 	wrapForeignObjectDrop    func(unsafe.Pointer) DropFunc
 	wrapForeignObjectPickup  func(unsafe.Pointer) PickupFunc

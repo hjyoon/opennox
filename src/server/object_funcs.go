@@ -416,13 +416,29 @@ type UseFuncPtr struct {
 }
 
 func (p UseFuncPtr) Get() UseFunc {
-	if p.Ptr == nil {
+	use := objUse.Get(p.Ptr)
+	if use == nil {
 		return nil
 	}
-	return objUse.Get(p.Ptr)
+	return func(owner, item *Object) bool { return use(owner, item) != 0 }
 }
 
 type UseFunc func(owner, item *Object) bool
+
+// UseResultFunc returns the signed DWORD produced by an original Use callback.
+type UseResultFunc func(owner, item *Object) int32
+
+func (use UseFunc) asResultFunc() UseResultFunc {
+	if use == nil {
+		return nil
+	}
+	return func(owner, item *Object) int32 {
+		if use(owner, item) {
+			return 1
+		}
+		return 0
+	}
+}
 
 var (
 	objUse               = ccall.NewFuncs(wrapForeignObjectUse)
@@ -458,7 +474,7 @@ func RegisterObjectUseC(name string, address unsafe.Pointer, size uintptr) {
 
 func RegisterObjectUse(name string, address unsafe.Pointer, use UseFunc, size uintptr) {
 	registerObjectUseDefinition(name, address, size, nil)
-	objUse.Register(address, use)
+	objUse.Register(address, use.asResultFunc())
 }
 
 func registerObjectUseRecord[T any, P interface {
@@ -475,6 +491,15 @@ func RegisterObjectUseRecordGo[T any, P interface {
 	*T
 	UseData
 }](name string, address unsafe.Pointer, fnc UseFunc) {
+	RegisterObjectUseRecordResultGo[T, P](name, address, fnc.asResultFunc())
+}
+
+// RegisterObjectUseRecordResultGo binds a typed Use record and a callback that
+// already returns the original signed DWORD.
+func RegisterObjectUseRecordResultGo[T any, P interface {
+	*T
+	UseData
+}](name string, address unsafe.Pointer, fnc UseResultFunc) {
 	useRecordsByCallback[address] = registerObjectUseRecord[T, P](name, address)
 	objUse.Register(address, fnc)
 }

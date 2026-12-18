@@ -58,27 +58,17 @@ func init() {
 	server.RegisterObjectUse("FireWandUse", objectUseIDs.FireWand, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useFireWand_53F670(owner, wand)
 	}, 0)
-	server.RegisterObjectUseRecordGo[server.ReadableUseData]("ReadUse", objectUseIDs.Read, func(owner, readable *server.Object) bool {
-		return useReadLegacy53F7C0(owner, readable) != 0
-	})
-	server.RegisterObjectUseRecordGo[server.ReadableUseData]("WarpReadUse", objectUseIDs.WarpRead, func(owner, readable *server.Object) bool {
-		return useWarpReadLegacy53F830(owner, readable) != 0
-	})
+	server.RegisterObjectUseRecordResultGo[server.ReadableUseData]("ReadUse", objectUseIDs.Read, useReadLegacy53F7C0)
+	server.RegisterObjectUseRecordResultGo[server.ReadableUseData]("WarpReadUse", objectUseIDs.WarpRead, useWarpReadLegacy53F830)
 	server.RegisterObjectUseRecordGo[server.WandUseData]("WandUse", objectUseIDs.Wand, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useWand_53F290(owner, wand)
 	})
 	server.RegisterObjectUseRecordGo[server.WandUseData]("WandCastUse", objectUseIDs.WandCast, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useWandCast_53F4F0(owner, wand)
 	})
-	server.RegisterObjectUseRecordGo[server.SpellRewardUseData]("SpellRewardUse", objectUseIDs.SpellReward, func(owner, item *server.Object) bool {
-		return useSpellRewardLegacy53F9E0(owner, item) != 0
-	})
-	server.RegisterObjectUseRecordGo[server.AbilityRewardUseData]("AbilityRewardUse", objectUseIDs.AbilityReward, func(owner, item *server.Object) bool {
-		return useAbilityRewardLegacy53FAE0(owner, item) != 0
-	})
-	server.RegisterObjectUseRecordGo[server.FieldGuideUseData]("FieldGuideUse", objectUseIDs.FieldGuide, func(owner, item *server.Object) bool {
-		return useFieldGuideLegacy53F930(owner, item) != 0
-	})
+	server.RegisterObjectUseRecordResultGo[server.SpellRewardUseData]("SpellRewardUse", objectUseIDs.SpellReward, useSpellRewardLegacy53F9E0)
+	server.RegisterObjectUseRecordResultGo[server.AbilityRewardUseData]("AbilityRewardUse", objectUseIDs.AbilityReward, useAbilityRewardLegacy53FAE0)
+	server.RegisterObjectUseRecordResultGo[server.FieldGuideUseData]("FieldGuideUse", objectUseIDs.FieldGuide, useFieldGuideLegacy53F930)
 
 	server.RegisterObjectUseParse("WandUse", objectUseWandParser(parseWandUse536260))
 	server.RegisterObjectUseParse("WandCastUse", objectUseWandParser(parseWandCast5361B0))

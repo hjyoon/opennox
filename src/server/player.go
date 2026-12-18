@@ -447,7 +447,10 @@ func (s *serverPlayers) CheckName(pl *Player) {
 // sets it before reading the player's save sections.
 func (s *serverPlayers) SetPlayerSaveLoading_419E10(unit *Object, loading int32) {
 	if unit != nil && !unit.Flags().Has(object.FlagDestroyed) {
-		playerBit := uint32(1) << unit.UpdateDataPlayer().Player.PlayerInd
+		// 00419E1E reads the player update record without testing class bits.
+		update := updateDataAs[PlayerUpdateData](unit)
+		// 00419E35 uses the low five bits of the index for SHL.
+		playerBit := uint32(1) << (update.Player.PlayerInd & 31)
 		if loading != 0 {
 			s.playerSaveLoadingMask_6552F4 |= playerBit
 		} else {
@@ -463,7 +466,9 @@ func (s *serverPlayers) IsPlayerSaveLoading_419E60(obj *Object) bool {
 	if !obj.Class().Has(object.ClassPlayer) {
 		return false
 	}
-	return (s.playerSaveLoadingMask_6552F4 & (uint32(1) << obj.UpdateDataPlayer().Player.PlayerInd)) != 0
+	// 00419E85 uses the same shift count as the setter.
+	playerBit := uint32(1) << (obj.UpdateDataPlayer().Player.PlayerInd & 31)
+	return s.playerSaveLoadingMask_6552F4&playerBit != 0
 }
 
 func (s *serverPlayers) MarkMinimapObject_417190(playerIndex ntype.PlayerInd, obj *Object, reasons uint32) int32 {

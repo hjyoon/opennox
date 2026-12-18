@@ -42,18 +42,18 @@ func TestSignCollideNative4EAB40UsesLowClassAndCachedUse(t *testing.T) {
 	target := &Object{ObjClass: object.ClassPlayer | object.Class(0x80000000), ReservedAfterUpdateData: 0x55667788}
 	collision := &types.Pointf{X: 3, Y: 4}
 	calls := 0
-	objUse.Register(ptrA, func(gotTarget, gotSource *Object) bool {
+	objUse.Register(ptrA, func(gotTarget, gotSource *Object) int32 {
 		calls++
 		if gotTarget != target || gotSource != source {
 			t.Fatalf("Use args = %p/%p", gotTarget, gotSource)
 		}
 		source.Use.Ptr = ptrB
 		target.ReservedAfterUpdateData++
-		return true
+		return 1
 	})
-	objUse.Register(ptrB, func(*Object, *Object) bool {
+	objUse.Register(ptrB, func(*Object, *Object) int32 {
 		t.Fatal("replacement Use callback reached")
-		return false
+		return 0
 	})
 
 	signCollideNative4EAB40(source, target, collision)

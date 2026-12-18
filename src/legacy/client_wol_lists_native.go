@@ -8,7 +8,11 @@ typedef const char wol_const_char_t;
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
 
 type wolEndpointPort = C.uint16_t
 
@@ -34,10 +38,12 @@ func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
 func sub_41D650() C.int { RequestWOLGameListingUpdate_41D650(); return 0 }
 
 //export sub_41D670
-func sub_41D670(_ *C.char) C.int { return C.int(requestWOLLadder()) }
+func sub_41D670(name *C.char) C.int {
+	return C.int(requestWOLLadder(alloc.GoString((*byte)(unsafe.Pointer(name)))))
+}
 
 //export sub_41D6C0
-func sub_41D6C0() C.int { return C.int(reportWOLLadder()) }
+func sub_41D6C0() C.int { return C.int(requestWOLLadderList_41D6C0()) }
 
 //export sub_420230
 func sub_420230(address *C.char, port *C.uint16_t) C.int {

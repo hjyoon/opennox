@@ -83,21 +83,26 @@ func wolEqualFoldASCII(first, second string) bool {
 }
 
 func wolParsePort(text string) uint16 {
+	return uint16(wolParseDecimal(text))
+}
+
+// WOLAPI.dll 21017BFF recognizes a decimal prefix and wraps at 32 bits.
+func wolParseDecimal(text string) uint32 {
 	text = strings.TrimLeft(text, " \t\n\r\v\f")
 	negative := strings.HasPrefix(text, "-")
 	if negative || strings.HasPrefix(text, "+") {
 		text = text[1:]
 	}
-	var port uint16
+	var value uint32
 	for i := 0; i < len(text); i++ {
 		digit := text[i] - '0'
 		if digit > 9 {
 			break
 		}
-		port = port*10 + uint16(digit)
+		value = value*10 + uint32(digit)
 	}
 	if negative {
-		port = -port
+		value = -value
 	}
-	return port
+	return value
 }

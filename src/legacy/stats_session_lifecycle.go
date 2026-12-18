@@ -110,7 +110,7 @@ func FinishWOLRoundStats_4D26A1() bool {
 		return false
 	}
 	flushStatsReport4263C0()
-	// GAME.EXE 0040DF90 calls the retired Westwood results service here.
+	PumpWOLLadder_40DF90()
 	finishGameStats_4264D0()
 	return true
 }

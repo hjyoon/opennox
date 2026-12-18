@@ -894,7 +894,7 @@ func (s *Server) updateWOLMapTransitionState_4D29CF() {
 	legacy.PublishUpdatedWOLRules_416690()
 	if !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.BeginGameStats_426060()
-		// GAME.EXE 004D2A28 sends ladder results through the old service.
+		legacy.RequestWOLPlayerLadders_41D6C0()
 		markLegacyInputSlotFrame_4160D0(legacy.WOLStatsReportInputSlot)
 		return
 	}

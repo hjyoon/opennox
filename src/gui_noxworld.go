@@ -952,6 +952,10 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 }
 
 func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
+	// GAME.EXE 00439FC6 ignores Join while an attempt is pending.
+	if legacy.LobbyJoinPending_69B558() != 0 {
+		return nil
+	}
 	if err := noxWorldSetSelectedServer(srv); err != nil {
 		return err
 	}
@@ -983,8 +987,11 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 		legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 	}
 
+	if err := st.slideToPlayerSelection(quest); err != nil {
+		return err
+	}
 	startNoxWorldJoin()
-	return st.slideToPlayerSelection(quest)
+	return nil
 }
 
 // noxGameShowGameSelNative owns the Nox World window through native pointers.

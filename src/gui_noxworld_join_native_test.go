@@ -49,7 +49,7 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		"pending", "accepted", "password", "error", "duplicate-serial", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
 		"display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word",
-		"advertised-quest", "advertised-arena",
+		"advertised-quest", "advertised-arena", "advertised-picker-failure",
 	} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
@@ -158,7 +158,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	endpoint := peer.LocalAddr().(*net.UDPAddr).AddrPort()
 	srv := discover.Server{Game: lobby.Game{Address: endpoint.Addr().String(), Port: int(endpoint.Port())}}
 	if strings.HasPrefix(mode, "advertised-") {
-		testNoxWorldAdvertisedJoinMode(t, g, srv, mode == "advertised-quest")
+		testNoxWorldAdvertisedJoinMode(t, g, srv, mode == "advertised-quest", mode == "advertised-picker-failure")
 		t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
 		return
 	}
@@ -375,23 +375,32 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
 }
 
-func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Server, quest bool) {
+func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Server, quest, pickerFailure bool) {
 	t.Helper()
 	originalData := datapath.Data()
 	data := t.TempDir()
 	datapath.SetData(data)
 	t.Cleanup(func() { datapath.SetData(originalData) })
+	// Begin from the browser, before the join dispatcher has been installed.
+	legacy.ResetLobbyJoin()
+	noxServer.SetUpdateFunc2(noxWorldPoll)
 	questChecks := 0
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = func() int {
 		questChecks++
 		return 0
 	}
-	var openedClassPicker bool
+	var openedClassPickers int
 	legacy.Nox_new_window_from_file = func(name string, proc gui.WindowFunc) *gui.Window {
 		if name != "SelClass.wnd" {
 			t.Fatalf("unexpected picker window %q", name)
 		}
-		openedClassPicker = true
+		openedClassPickers++
+		if got := legacy.LobbyJoinPending_69B558(); got != 0 {
+			t.Fatalf("join became pending while opening the picker: %d", got)
+		}
+		if pickerFailure {
+			return nil
+		}
 		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 460, proc)
 		for _, id := range []uint{601, 602, 603, 610} {
 			g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(id)
@@ -408,12 +417,33 @@ func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Serv
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient | noxflags.GameModeChat)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	st := &noxWorldNativeState{root: root}
+	noxClient.GameAddStateCode(client.StateServerList)
+	serverBrowserWindow_69B518, noxWorldNative = root, st
 	st.startSlideIn()
-	if err := st.beginNoxWorldJoin(room); err != nil {
+	err := st.beginNoxWorldJoin(room)
+	if pickerFailure {
+		if err == nil || openedClassPickers != 1 || legacy.LobbyJoinPending_69B558() != 0 ||
+			noxWorldSelected != nil || noxClient.GameGetStateCode() != client.StateServerList {
+			t.Fatalf("failed picker did not restore the browser: error=%v, picker calls=%d, join pending=%d",
+				err, openedClassPickers, legacy.LobbyJoinPending_69B558())
+		}
+		return
+	}
+	if err != nil {
 		t.Fatal(err)
 	}
-	if !openedClassPicker || noxClient.GameGetStateCode() != client.StateClassSelect {
+	if openedClassPickers != 1 || noxClient.GameGetStateCode() != client.StateClassSelect {
 		t.Fatal("join did not open the class picker")
+	}
+	if legacy.LobbyJoinPending_69B558() != 1 || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinBrowsing {
+		t.Fatal("the constructed picker must arm the lobby join")
+	}
+	selected := noxWorldSelected
+	other := room
+	other.Port = int(uint16(room.Port)%65535) + 1
+	if err := st.beginNoxWorldJoin(other); err != nil || noxWorldSelected != selected || openedClassPickers != 1 {
+		t.Fatalf("a pending join was replaced: error=%v, picker calls=%d, selection changed=%t",
+			err, openedClassPickers, noxWorldSelected != selected)
 	}
 	if got := noxflags.GetGame() & noxflags.GameModeMask; got != wantMode ||
 		noxflags.HasGame(noxflags.GameHost) || !noxflags.HasGame(noxflags.GameClient) {

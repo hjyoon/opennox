@@ -12,8 +12,7 @@ import (
 )
 
 func startNoxWorldJoin() {
-	// GAME.EXE 43A02B..43A06C sets 69B558 after opening the player
-	// picker. Install the join dispatcher while the native list is hidden.
+	// GAME.EXE 0043A016–0043A066 sets 0069B558 after opening the player picker.
 	legacy.SetLobbyJoinPending_69B558(1)
 	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
 	noxServer.SetUpdateFunc2(noxWorldPollJoin)

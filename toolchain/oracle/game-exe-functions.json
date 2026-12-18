@@ -105,6 +105,13 @@
       "purpose": "Returns the update interval read by the Internet-world and timestamp schedule."
     },
     {
+      "name": "defaultServerUpdateRate_40A710",
+      "address": "0x0040A710",
+      "size": 40,
+      "sha256": "745d6c85e1ef1df9323b8cf38aad3857daeaae7ea46f4fcfde3ddf6dbf59ab90",
+      "purpose": "Returns the value of the first matching key in five packed connection-rate rows, or one if none matches."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_40A9D6",
       "address": "0x0040A9D6",
       "size": 5,
@@ -38278,6 +38285,13 @@
       "purpose": "the file-initialized signed dword one selecting the direct character-class table path; runtime locale changes remain outside this static observation"
     },
     {
+      "name": "serverConnectionRateTable_588238",
+      "address": "0x00588238",
+      "size": 40,
+      "sha256": "d42466459dae2f9705c3e49dda0d89d2f1d911659fb11d39dd8df5a2d27f988f",
+      "purpose": "The five packed DWORD key/rate pairs read in order by 0040A710, including the duplicate final key."
+    },
+    {
       "name": "original_server_update_interval_default_588278",
       "address": "0x00588278",
       "size": 4,
@@ -39970,6 +39984,13 @@
       "size": 16,
       "sha256": "8107c8b31124e439fc842a7f2a92af2d8cff2f89f9dcfaa4e53e030f507def43",
       "purpose": "Four packed PE32 pointers to the first-host dialog's localization keys. PE32 file offset 0x1AF440."
+    },
+    {
+      "name": "gameConnectionTypeLocalizationNames_5AF450",
+      "address": "0x005AF450",
+      "size": 64,
+      "sha256": "e2c3b63eb5a4ead626de3d28f0963c333ecb5ae82cb21d2c4e5e108d2f0621c1",
+      "purpose": "The four padded general.c localization key strings used by the first-host dialog, in original row order."
     },
     {
       "name": "gameConnectionTypeWindowResource_5AF490",

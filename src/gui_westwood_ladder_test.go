@@ -75,6 +75,7 @@ func TestWestwoodSelectedLadderUpdatesRosterOnMapChange(t *testing.T) {
 	}
 	noxServer.Announce = true
 	noxServer.updateWOLMapTransitionState_4D29CF()
+	legacy.PumpWOLLadder_40DF90()
 	if err := <-queried; err != nil {
 		t.Fatal(err)
 	}

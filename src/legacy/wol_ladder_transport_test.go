@@ -97,6 +97,21 @@ func TestWOLLadderListPublishesOriginalRanks(t *testing.T) {
 	slots[25].WOLLadderRankWord = 320
 
 	RequestWOLPlayerLadders_41D6C0()
+	if wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 2 {
+		t.Fatal("the first ladder request started before NetUtil ran")
+	}
+	PumpWOLLadder_40DF90()
+	if wolLadderRequests.result == nil || len(wolLadderRequests.pending) != 1 {
+		t.Fatal("NetUtil did not start the first queued ladder request")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for len(wolLadderRequests.result) == 0 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	PumpWOLLadder_40DF90()
+	if wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 1 || slots[0].WOLLadderRankWord != 1 {
+		t.Fatal("finishing the first ladder request did not leave the second for the next pump")
+	}
 	waitForWOLLadderTestRequests(t)
 	if slots[0].WOLLadderRankWord != 1 || slots[2].WOLLadderRankWord != 1 || slots[27].WOLLadderRankWord != 18 || slots[25].WOLLadderRankWord != 320 {
 		t.Fatal("ladder results did not update the matching active accounts in both batches")
@@ -147,7 +162,7 @@ func exchangeTestWOLLadderQuery(conn net.Conn, reply string) (string, error) {
 func waitForWOLLadderTestRequests(t *testing.T) {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
-	for wolLadderRequests.result != nil {
+	for wolLadderRequests.result != nil || len(wolLadderRequests.pending) != 0 {
 		if time.Now().After(deadline) {
 			t.Fatal("ladder requests did not complete")
 		}

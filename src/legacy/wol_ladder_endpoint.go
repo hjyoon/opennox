@@ -93,13 +93,9 @@ func enqueueWOLLadderLookup(destination wolLadderDestination, world *server.Serv
 		wolLadderRequests.destination = destination
 	}
 	wolLadderRequests.pending = append(wolLadderRequests.pending, keys)
-	startWOLLadderLookup()
 }
 
 func startWOLLadderLookup() {
-	if wolLadderRequests.result != nil || len(wolLadderRequests.pending) == 0 {
-		return
-	}
 	keys := wolLadderRequests.pending[0]
 	wolLadderRequests.pending[0] = ""
 	wolLadderRequests.pending = wolLadderRequests.pending[1:]
@@ -113,15 +109,20 @@ func startWOLLadderLookup() {
 	}()
 }
 
-// PumpWOLLadder_40DF90 delivers network results on the game loop, where the
-// original NetUtil message pump calls OnLadderList at 0040DD10.
+// PumpWOLLadder_40DF90 starts one queued request or delivers the active
+// request's result on the game thread. WOLAPI.dll 2100FC45 only dequeues
+// when the active socket is empty at the start of the ladder update.
 func PumpWOLLadder_40DF90() {
-	if wolLadderRequests.result == nil {
+	if wolLadderRequests.result == nil && len(wolLadderRequests.pending) == 0 {
 		return
 	}
 	world, destination := wolLadderRequests.world, wolLadderRequests.destination
 	if GetServer().S() != world || currentWOLLadderDestination_420230() != destination {
 		CancelWOLLadderRequests()
+		return
+	}
+	if wolLadderRequests.result == nil {
+		startWOLLadderLookup()
 		return
 	}
 	select {
@@ -131,7 +132,6 @@ func PumpWOLLadder_40DF90() {
 		if destination.xwis || WOLState_41E2F0() == 8 {
 			applyWOLLadderRanks_40DD10(world, ranks)
 		}
-		startWOLLadderLookup()
 	default:
 	}
 }

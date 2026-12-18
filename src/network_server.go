@@ -33,7 +33,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		return true
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) {
-		s.recordReplayClientPacket_4D3450(player, packet, layout)
+		s.recordReplayClientPacket_4D3450(playerIndex, packet, layout)
 	}
 	opcode := netmsg.Op(packet[0])
 	switch opcode {

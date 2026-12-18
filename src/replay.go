@@ -16,7 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -104,7 +103,7 @@ func (s *Server) stopReplayRecording_4D33B0() {
 
 // recordReplayClientPacket_4D3450 writes the frame, player slot and packet.
 // GAME.EXE PE32 file offset 0xD3450.
-func (s *Server) recordReplayClientPacket_4D3450(source *server.Player, packet []byte, layout player.InputWireLayout) {
+func (s *Server) recordReplayClientPacket_4D3450(index ntype.PlayerInd, packet []byte, layout player.InputWireLayout) {
 	if replay.recordingWriter == nil {
 		return
 	}
@@ -114,7 +113,9 @@ func (s *Server) recordReplayClientPacket_4D3450(source *server.Player, packet [
 	if layout == player.InputWireWestwood {
 		recordHeader[4] = replayOpWestwoodClientPacket
 	}
-	recordHeader[5] = byte(source.Index()) // Original player slot at PE32 record offset 0x810.
+	// GAME.EXE reads the slot from player +0x810. The connection already
+	// knows the same slot before the player record is active.
+	recordHeader[5] = byte(index)
 	binary.LittleEndian.PutUint32(recordHeader[6:], uint32(len(packet)))
 	replay.recordingWriter.Write(recordHeader[:])
 	replay.recordingWriter.Write(packet)

@@ -156,7 +156,7 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 		packet := append([]byte{byte(netmsg.MSG_PLAYER_INPUT), byte(len(body))}, body...)
 		packet = append(packet, byte(netmsg.MSG_KEEP_ALIVE))
 		start := recording.Len()
-		s.recordReplayClientPacket_4D3450(pl, packet, tc.layout)
+		s.recordReplayClientPacket_4D3450(pl.PlayerIndex(), packet, tc.layout)
 		if raw := recording.Bytes()[start:]; raw[4] != tc.kind || !bytes.Equal(raw[10:], packet) {
 			t.Fatalf("layout %d was recorded as %x", tc.layout, raw)
 		}
@@ -175,6 +175,33 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 		if len(values) != 7 || values[player.CCSpellPatternEnd] != tc.spellEndData || values[player.CCCastQueuedSpell] != tc.target || values[player.CCCastMostRecentSpell] != tc.target {
 			t.Fatalf("replayed layout %d = %v", tc.layout, values)
 		}
+	}
+}
+
+func TestReplayRecordsSlotBeforePlayerCreation(t *testing.T) {
+	previousReplay, previousEngine := replay, noxflags.GetEngine()
+	t.Cleanup(func() {
+		replay = previousReplay
+		noxflags.ResetEngine()
+		noxflags.SetEngine(previousEngine)
+	})
+	noxflags.ResetEngine()
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	var recording bytes.Buffer
+	replay.recordingWriter = &recording
+	s := &Server{Server: new(server.Server)}
+	const index, frame = 6, 42
+	s.SetFrame(frame)
+	packet := []byte{byte(netmsg.MSG_CODE37)}
+	if s.Players.ByInd(index) != nil || !s.processClientPacket_51BAD0(index, packet) {
+		t.Fatal("the pre-admission packet did not reach the recorder")
+	}
+	want := binary.LittleEndian.AppendUint32(nil, frame)
+	want = append(want, replayOpClientPacket, index)
+	want = binary.LittleEndian.AppendUint32(want, uint32(len(packet)))
+	want = append(want, packet...)
+	if !bytes.Equal(recording.Bytes(), want) {
+		t.Fatalf("recorded %x, want %x", recording.Bytes(), want)
 	}
 }
 

@@ -31,10 +31,7 @@ var (
 		X: noxDefaultWidth,
 		Y: noxDefaultHeight,
 	}
-	noxVideoMax = image.Point{
-		X: noxMaxWidth,
-		Y: noxMaxHeight,
-	}
+	noxVideoMax   = defaultVideoMaxSize()
 	noxVideoModes = []image.Point{
 		{640, 480},
 		{800, 600},
@@ -130,6 +127,10 @@ func videoGetMenuMode() image.Point {
 
 func videoSetMenuMode(mode image.Point) {
 	noxVideoModeMenu = mode
+}
+
+func defaultVideoMaxSize() image.Point {
+	return image.Pt(noxMaxWidth, noxMaxHeight)
 }
 
 func videoSetMaxSize(sz image.Point) {

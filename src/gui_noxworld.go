@@ -217,6 +217,41 @@ func noxWorldServerProtocolVersion(srv discover.Server) NoxVersion {
 	return noxProtoVersionLegacy
 }
 
+func noxWorldServerRecord(srv discover.Server) legacy.Nox_gui_server_ent_t {
+	record := legacy.Nox_gui_server_ent_t{
+		PingMilliseconds:   9999,
+		ProtocolVersion:    uint32(noxWorldServerProtocolVersion(srv)),
+		CurrentPlayerCount: noxWorldClampByte(srv.Players.Cur),
+		MaxPlayerCount:     noxWorldClampByte(srv.Players.Max),
+	}
+	record.SetServerName(noxWorldTruncateServerName(srv.Name))
+	if srv.Ping > 0 {
+		record.PingMilliseconds = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
+	}
+	if srv.Quest != nil {
+		record.SetQuestLevel(uint16(min(max(srv.Quest.Stage, 0), int(^uint16(0)))))
+	}
+	if info := srv.FilterInfo; info != nil {
+		record.AccessFlags = info.Status
+		record.ResolutionAndFlags = info.Resolution
+		record.SetFlags(noxflags.GameFlag(info.Flags))
+		record.SetMapName(info.MapName)
+		record.AllowedSpellMask = info.Spells
+		record.AllowedWeaponMask = info.Weapons
+		record.AllowedArmorMask = info.Armor
+		return record
+	}
+	record.SetMapName(srv.Map)
+	record.SetFlags(noxflags.GameFlag(gameModeToFlags(srv.Mode)))
+	switch srv.Access {
+	case lobby.AccessClosed:
+		record.AccessFlags = byte(server.ServerClosed)
+	case lobby.AccessPassword:
+		record.AccessFlags = byte(server.ServerPrivate)
+	}
+	return record
+}
+
 func noxWorldClearSelectedServer() {
 	legacy.SetSelectedLobbyServer_69B3B4(nil)
 	legacy.SetLobbyServerInfoOpen_69B564(0)
@@ -236,28 +271,9 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 	}
 
 	rec, freeRec := alloc.New(legacy.Nox_gui_server_ent_t{})
+	*rec = noxWorldServerRecord(srv)
 	rec.SetAddr(endpoint.Addr().String())
 	rec.SetPort(endpoint.Port())
-	rec.SetServerName(noxWorldTruncateServerName(srv.Name))
-	rec.SetMapName(srv.Map)
-	rec.SetFlags(noxflags.GameFlag(gameModeToFlags(srv.Mode)))
-	if srv.Quest != nil {
-		rec.SetQuestLevel(uint16(min(max(srv.Quest.Stage, 0), int(^uint16(0)))))
-	}
-	if srv.Ping <= 0 {
-		rec.PingMilliseconds = 9999
-	} else {
-		rec.PingMilliseconds = int32(min(srv.Ping.Milliseconds(), int64(^uint32(0)>>1)))
-	}
-	switch srv.Access {
-	case lobby.AccessClosed:
-		rec.AccessFlags = byte(server.ServerClosed)
-	case lobby.AccessPassword:
-		rec.AccessFlags = byte(server.ServerPrivate)
-	}
-	rec.CurrentPlayerCount = noxWorldClampByte(srv.Players.Cur)
-	rec.MaxPlayerCount = noxWorldClampByte(srv.Players.Max)
-	rec.SetVersion(uint32(noxWorldServerProtocolVersion(srv)))
 
 	noxWorldSelected = rec
 	noxWorldSelectedFree = freeRec
@@ -1071,6 +1087,7 @@ func showServerBrowser_4379F0() int {
 		return 0
 	}
 	noxServer.SetUpdateFunc2(noxWorldPoll)
+	videoSetMaxSize(defaultVideoMaxSize()) // GAME.EXE 00438060 resets the cap on opening the browser.
 
 	noxClient.GameAddStateCode(client.StateServerList)
 	setMainMenuLoadingTextHidden_4A24C0(true)

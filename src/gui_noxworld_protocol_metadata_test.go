@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/opennox/lobby"
 	"github.com/opennox/opennox/v1/common/discover"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 func TestNoxWorldSelectionUsesObservedProtocolWithoutGuessing(t *testing.T) {
@@ -61,5 +63,34 @@ func TestNoxWorldSelectionKeepsResolutionFallbackWhenProtocolUnknown(t *testing.
 				}
 			})
 		}
+	}
+}
+
+func TestNoxWorldSelectedRecordRetainsAdvertisedRules(t *testing.T) {
+	oldHost := clientGetServerHost()
+	t.Cleanup(func() { noxWorldClearSelectedServer(); clientSetServerHost(oldHost) })
+	rules := discover.ServerFilterInfo{
+		Status:     0x24,
+		Resolution: 0x81,
+		Flags:      uint16(noxflags.GameModeCTF | noxflags.GameOnline),
+		MapName:    "BluDeath",
+		Spells:     [20]byte{0x21, 0x41},
+		Weapons:    [4]byte{0x20, 0x40, 0x80, 'B'},
+		Armor:      [4]byte{0x03, 0x04, 0x05, 0x06},
+	}
+	srv := discover.Server{
+		Game:       lobby.Game{Address: "127.0.0.1", Port: 18590, Map: "estate", Mode: lobby.ModeArena},
+		FilterInfo: &rules,
+	}
+	if err := noxWorldSetSelectedServer(srv); err != nil {
+		t.Fatal(err)
+	}
+	if noxWorldSelected.AccessFlags != rules.Status || noxWorldSelected.ResolutionAndFlags != rules.Resolution ||
+		noxWorldSelected.Flags() != noxflags.GameFlag(rules.Flags) || noxWorldSelected.MapName() != rules.MapName {
+		t.Fatalf("selected room retained incorrect access, display, mode, or map fields: %+v", noxWorldSelected)
+	}
+	if noxWorldSelected.AllowedSpellMask != rules.Spells ||
+		noxWorldSelected.AllowedWeaponMask != rules.Weapons || noxWorldSelected.AllowedArmorMask != rules.Armor {
+		t.Fatal("selected room dropped advertised spells, weapons, or armor")
 	}
 }

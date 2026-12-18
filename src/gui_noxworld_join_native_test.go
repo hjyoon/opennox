@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"image"
 	"net"
 	"net/netip"
 	"os"
@@ -43,10 +44,15 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 	for _, mode := range []string{
 		"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
+		"display-limited", "display-unlimited", "display-unknown", "display-extended",
 	} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
 			cmd.Env = append(os.Environ(), noxWorldJoinChild+"="+mode)
+			if strings.HasPrefix(mode, "display-") {
+				// Exercise the game draw callback without writing the user's config.
+				cmd.Env = append(cmd.Env, "NOX_E2E=1")
+			}
 			out, err := cmd.CombinedOutput()
 			if err != nil {
 				t.Fatalf("native join %s failed: %v\n%s", mode, err, out)
@@ -145,7 +151,27 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	t.Cleanup(func() { _ = conn.Close() })
 	lobbyBroadcast = conn
 	endpoint := peer.LocalAddr().(*net.UDPAddr).AddrPort()
-	if err := noxWorldSetSelectedServer(discover.Server{Game: lobby.Game{Address: endpoint.Addr().String(), Port: int(endpoint.Port())}}); err != nil {
+	srv := discover.Server{Game: lobby.Game{Address: endpoint.Addr().String(), Port: int(endpoint.Port())}}
+	var wantMax image.Point
+	display, checkDisplay := map[string]byte{
+		"display-limited":   0x81,
+		"display-unlimited": 0x01,
+		"display-unknown":   0xff,
+		"display-extended":  0x84,
+	}[mode]
+	if checkDisplay {
+		srv.FilterInfo = &discover.ServerFilterInfo{Resolution: display}
+		wantMax = image.Pt(noxMaxWidth, noxMaxHeight)
+		switch mode {
+		case "display-limited":
+			wantMax = image.Pt(800, 600)
+		case "display-extended":
+			if noxHighRes {
+				wantMax = image.Pt(1920, 1080)
+			}
+		}
+	}
+	if err := noxWorldSetSelectedServer(srv); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(noxWorldClearSelectedServer)
@@ -177,7 +203,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 || len(events) != 0 {
 			t.Fatal("pending request advanced")
 		}
-	case "accepted":
+	case "accepted", "display-limited", "display-unlimited", "display-unknown", "display-extended":
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if legacy.ClientJoinState_43AF80() != 7 {
 			t.Fatal("join approval was ignored")
@@ -191,6 +217,15 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || len(events) != 3 {
 			t.Fatal("duplicate approval repeated connection")
+		}
+		if checkDisplay {
+			videoSetMaxSize(image.Pt(640, 480)) // Simulate the preceding room's cap.
+			if !noxClient.DrawFunc() {
+				t.Fatal("approved join did not finish on the draw callback")
+			}
+			if got := videoGetMaxSize(); got != wantMax {
+				t.Fatalf("server display byte %#02x yielded max %v; want %v", display, got, wantMax)
+			}
 		}
 	case "password":
 		receive(netmsg.MSG_PASSWORD_REQUIRED)

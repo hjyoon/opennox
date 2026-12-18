@@ -1364,18 +1364,22 @@ func finishLobbyGameJoin_43B360() int {
 	}
 	writeLegacyConfig_433290("nox.cfg")
 	selectedServer := legacy.GetSelectedLobbyServer_69B3B4()
-	resolution := server.ServerFlags2(selectedServer.ResolutionAndFlags)
-	if !resolution.Has(server.ServerLimitMaxRes) {
-		videoSetMaxSize(noxVideoMax)
-	} else if res, ok := videoModeByID(resolution.DisplayMode()); ok {
-		videoSetMaxSize(res)
-	} else {
-		videoSetMaxSize(noxVideoMax)
-	}
+	videoSetMaxSize(lobbyJoinVideoMaxSize_43B3E1(server.ServerFlags2(selectedServer.ResolutionAndFlags)))
 	dismissActiveDialog_44A400()
 	legacy.CloseLobbyBrowser_43A9D0()
 	destroyMenuShell_4A24A0()
 	return 1
+}
+
+// GAME.EXE 0043B3E1 uses the advertised display mode when its limit bit is set.
+func lobbyJoinVideoMaxSize_43B3E1(resolution server.ServerFlags2) image.Point {
+	maxSize := defaultVideoMaxSize()
+	if resolution.Has(server.ServerLimitMaxRes) {
+		if size, ok := videoModeByID(resolution.DisplayMode()); ok && size.X <= maxSize.X && size.Y <= maxSize.Y {
+			return size
+		}
+	}
+	return maxSize
 }
 
 func destroyMenuShell_4A24A0() int {

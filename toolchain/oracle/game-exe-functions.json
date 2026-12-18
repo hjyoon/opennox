@@ -6552,6 +6552,13 @@
       "purpose": "Passes the stream cursor into 004C9BF0 and adds the returned number of bytes before resuming packet traversal. PE32 file offset 0x091D2C."
     },
     {
+      "name": "receiveNewPlayerAnnouncement_491D3C",
+      "address": "0x00491D3C",
+      "size": 405,
+      "sha256": "a008f0b57460198a1b8df3c0ee89fdd95b6ce7f4c6152b73b7b41b528f19a8b3",
+      "purpose": "Finds or allocates the announced player, stores the sign-extended score and zero-extended deaths on remote clients, updates the roster and advances by 129 bytes. PE32 file offset 0x091D3C."
+    },
+    {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
       "address": "0x00492B09",
       "size": 319,

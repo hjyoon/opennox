@@ -54,8 +54,9 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		player.NetCodeVal = uint32(playerNetCode)
+		// GAME.EXE 00491D80 sign-extends the score. 00491D8A zero-extends deaths.
 		player.Score = int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerScoreOffset:])))
-		player.DeathCount = uint32(int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerDeathCountOffset:]))))
+		player.DeathCount = uint32(binary.LittleEndian.Uint16(packet[server.NewPlayerDeathCountOffset:]))
 		player.ArmorEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerArmorMaskOffset:])
 		player.WeaponEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerWeaponMaskOffset:])
 		player.TreasureCount = uint32(packet[server.NewPlayerTreasureCountOffset])

@@ -69,7 +69,7 @@ func considerServerCursorObject_54AFB0(candidate *server.Object, cursorWorld *ty
 		if candidate.NetCode == uint32(ClientPlayerNetCode()) && noxflags.HasEngine(noxflags.EngineNoRendering) {
 			return
 		}
-		targetPlayer := GetServer().S().Players.ByID(int(candidate.NetCode))
+		targetPlayer := lookupPlayerByNetCode417040(candidate.NetCode)
 		if targetPlayer == nil || targetPlayer.StatusFlags&server.PlayerStatusObserver != 0 {
 			return
 		}

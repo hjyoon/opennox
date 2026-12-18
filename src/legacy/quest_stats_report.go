@@ -148,5 +148,5 @@ func finishQuestStatsReport() int32 {
 	players := buildQuestStatsPlayers(header)
 	length := memmap.PtrUint32(0x5D4594, questStatsPacketSizeOffset_689548)
 	packet := buildQuestStatsPacket(players, header, length)
-	return encodeStatsReportNative(packet, length, 0)
+	return encodeStatsReportNative(packet, length)
 }

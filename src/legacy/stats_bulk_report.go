@@ -3,7 +3,9 @@ package legacy
 import (
 	"bytes"
 	"encoding/binary"
+	"net"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -251,22 +253,23 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 func statsReport(columns *nativeStatsColumns, header []byte, mode int) int32 {
 	length := memmap.PtrUint32(0x5D4594, gameStatsPacketSizeOffset_689554)
 	packet := statsBuildPacket(columns, header, mode, memmap.Int16(0x5D4594, gameStatsPairCountOffset_689550), length)
-	return encodeStatsReportNative(packet, length, uint16(mode))
+	return encodeStatsReportNative(packet, length)
 }
 
-func encodeStatsReportNative(packet []byte, length *uint32, port uint16) int32 {
-	if encoded := statsPacketEnvelope(packet); encoded != nil {
+func encodeStatsReportNative(packet []byte, length *uint32) int32 {
+	encoded := statsPacketEnvelope(packet)
+	if encoded != nil {
 		*length = uint32(len(encoded))
 	} else {
 		*length = ^uint32(1)
 	}
 	var address [128]byte
-	if wolGameresEndpoint(&address[0], &port) != 0 {
-		// GAME.EXE 00428872 and 004288E6 return the status of the
-		// Westwood results service. OpenNox has no report transport.
-		return 0
+	var port uint16
+	if wolGameresEndpoint(&address[0], &port) == 0 {
+		return 1
 	}
-	return 1
+	endpoint := net.JoinHostPort(alloc.GoStringS(address[:]), strconv.Itoa(int(port)))
+	return int32(bool2int(startWOLGameresUpload_40DEA0(endpoint, encoded)))
 }
 
 func flushStatsReport4263C0() int32 {

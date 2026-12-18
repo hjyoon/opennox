@@ -32,7 +32,7 @@ func wolGameresEndpoint(address *byte, port *uint16) int32 {
 		title := "Gameres server"
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			title = "Quest gameres server"
-		} else if !noxflags.HasGame(noxflags.GameModeCoop) {
+		} else if !noxflags.HasGame(noxflags.GameOnline) {
 			return 0
 		}
 		if wolEqualFoldASCII(alloc.GoStringS(endpoint.Title[:]), title) && wolReadNativeEndpoint(endpoint, address, port) {

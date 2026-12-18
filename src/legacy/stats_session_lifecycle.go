@@ -110,7 +110,7 @@ func FinishWOLRoundStats_4D26A1() bool {
 		return false
 	}
 	flushStatsReport4263C0()
-	PumpWOLLadder_40DF90()
+	PumpWOLNetUtil_40DF90()
 	finishGameStats_4264D0()
 	return true
 }

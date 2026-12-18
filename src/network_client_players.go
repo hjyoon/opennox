@@ -22,7 +22,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	}
 	playerNetCode := netCodeWithoutHighBit_578B30(uint16(joinIdentity.NetCode))
 	legacy.ClientSetPlayerNetCode(int(playerNetCode))
-	if player := c.srv.Players.NewRaw(int(playerNetCode)); player != nil {
+	if player := c.srv.Players.FindOrAllocateByNetCode_416F60(uint32(playerNetCode)); player != nil {
 		c.Log.Info("setting player", "netcode", playerNetCode)
 		// GAME.EXE 0048F687 stores packet +0x03 in Player +0x814.
 		player.PrivateTeamID = joinIdentity.Unk2
@@ -48,7 +48,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 		return -1
 	}
 	playerNetCode := netCodeWithoutHighBit_578B30(binary.LittleEndian.Uint16(packet[server.NewPlayerNetCodeOffset:]))
-	player := c.srv.Players.NewRaw(int(playerNetCode))
+	player := c.srv.Players.FindOrAllocateByNetCode_416F60(uint32(playerNetCode))
 	if player == nil {
 		return server.NewPlayerPacketSize
 	}

@@ -284,10 +284,16 @@ func (s *serverPlayers) FirstReplaceableObserver(hasAcceptedPeer func(ntype.Play
 	return nil
 }
 
+// ResetInd initializes a roster record and assigns its physical slot.
+// GAME.EXE 00417000 calls the record initializer at 00416FD0.
 func (s *serverPlayers) ResetInd(ind ntype.PlayerInd) *Player {
-	p := &s.list[ind]
-	p.reset(ind)
-	return p
+	player := &s.list[ind]
+	*player = Player{
+		PlayerInd:      byte(ind),
+		Active:         1,
+		SummonOrderAll: 4,
+	}
+	return player
 }
 
 // ByID accepts either Go integer representation of the original DWORD.
@@ -381,16 +387,26 @@ func (s *serverPlayers) ListSlots() (out []*Player) {
 	return out
 }
 
-func (s *serverPlayers) NewRaw(id int) *Player {
-	if p := s.ByID(id); p != nil {
-		return p
+// NewRaw accepts either Go integer representation of the original DWORD.
+func (s *serverPlayers) NewRaw(netCode int) *Player {
+	word := uint32(netCode)
+	if netCode != int(word) && netCode != int(int32(word)) {
+		return nil
+	}
+	return s.FindOrAllocateByNetCode_416F60(word)
+}
+
+// FindOrAllocateByNetCode_416F60 reuses the first active match or initializes
+// the first free slot. GAME.EXE PE32 file offset 0x016F60.
+func (s *serverPlayers) FindOrAllocateByNetCode_416F60(netCode uint32) *Player {
+	if player := s.ByNetCode_417040(netCode); player != nil {
+		return player
 	}
 	for i := range s.list {
-		p := &s.list[i]
-		if !p.IsActive() {
-			p.reset(ntype.PlayerInd(i))
-			p.NetCodeVal = uint32(id)
-			return p
+		if !s.list[i].IsActive() {
+			player := s.ResetInd(ntype.PlayerInd(i))
+			player.NetCodeVal = netCode
+			return player
 		}
 	}
 	return nil
@@ -957,14 +973,6 @@ func (p *Player) SetStatsCapacity(value uint16) {
 
 func (p *Player) SetViewCenter(pos types.Pointf) {
 	p.ViewCenterPos = pos
-}
-
-func (p *Player) reset(ind ntype.PlayerInd) {
-	*p = Player{
-		PlayerInd:      byte(ind),
-		Active:         1,
-		SummonOrderAll: 4,
-	}
 }
 
 func (p *Player) SObj() *Object {

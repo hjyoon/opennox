@@ -497,6 +497,27 @@
       "purpose": "Counts all roster slots with a nonzero active DWORD."
     },
     {
+      "name": "findOrAllocatePlayerByNetCode_416F60",
+      "address": "0x00416F60",
+      "size": 104,
+      "sha256": "e67a8620690e8d2f8f0efb66762ce396b4f708548cf697ef9fb002b9bd572682",
+      "purpose": "Finds the first active record for a DWORD net code, or initializes the first free slot and stores the code and physical index. PE32 file offset 0x016F60."
+    },
+    {
+      "name": "initializePlayerRecord_416FD0",
+      "address": "0x00416FD0",
+      "size": 38,
+      "sha256": "43e16e676de632aada508a022fc690cd4d2e0c537d95012ec83c8f765ebeb474",
+      "purpose": "Clears one 0x12DC-byte player record and sets the active and summon-order DWORDs to 1 and 4. PE32 file offset 0x016FD0."
+    },
+    {
+      "name": "resetPlayerAtSlot_417000",
+      "address": "0x00417000",
+      "size": 53,
+      "sha256": "7b68b753c86cc054a0d2534d9d6b42c1f8238efe19a50f3763d2fd7924b46242",
+      "purpose": "Initializes the server-selected roster record and writes its physical index without assigning a net code. PE32 file offset 0x017000."
+    },
+    {
       "name": "lookupPlayerByNetCode_417040",
       "address": "0x00417040",
       "size": 73,

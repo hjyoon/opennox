@@ -158,7 +158,7 @@ func (ns *Client) WaitForInitialMap_43CFF0(flushOutgoing func(), mapAnnounced fu
 }
 
 func (ns *Client) hasRegisteredStream() bool {
-	return ns != nil && ns.Conn != nil && ns.g.getForPacket(ns.ind).Get() == ns.Conn
+	return ns != nil && ns.Conn.isRegistered()
 }
 
 // WaitServerResponse follows GAME.EXE 005525B0 (PE32 0x1525B0).

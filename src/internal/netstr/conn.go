@@ -44,11 +44,12 @@ func encodeMessage(out []byte, m netmsg.Message) int {
 }
 
 type Conn struct {
-	g    *Streams
-	pc   net.PacketConn
-	addr netip.AddrPort
-	id   int
-	ind  int
+	g        *Streams
+	pc       net.PacketConn
+	listener *Conn // Accepted peers borrow their listener's socket. GAME.EXE PE32 +0x14 holds its stream index.
+	addr     netip.AddrPort
+	id       int
+	ind      int
 
 	recv    bytes.Buffer
 	udp     *udpReceiver
@@ -58,7 +59,7 @@ type Conn struct {
 	sendWrite int
 
 	max                  uint32
-	accepted             int
+	openPeerCount        int           // GAME.EXE PE32 listener +0x54 includes pending handshakes.
 	lastRoundTrip        time.Duration // PE32 connection +0x60 in milliseconds.
 	seqRecv              int8
 	sendPoll             Handler
@@ -130,6 +131,10 @@ func (ns *Conn) handle() handle {
 	return handle{ns.g, ns.id}
 }
 
+func (ns *Conn) isRegistered() bool {
+	return ns != nil && ns.g.getForPacket(ns.ind).Get() == ns
+}
+
 func (ns *Conn) data2hdr() *[2]byte {
 	if ns == nil {
 		var v [2]byte
@@ -178,8 +183,19 @@ func (ns *Conn) resetReliable() {
 }
 
 func (ns *Conn) Close() error {
-	if ns == nil {
+	if !ns.isRegistered() {
 		return nil
+	}
+	if ns.listener != nil {
+		ns.releaseClosedStream()
+		return nil
+	}
+	if ns.id == -1 {
+		for _, peer := range ns.g.streams {
+			if peer != nil && peer.listener == ns {
+				_ = peer.Close()
+			}
+		}
 	}
 	sender := ns.udpSend
 	if sender != nil {
@@ -199,14 +215,22 @@ func (ns *Conn) Close() error {
 		<-sender.done
 		ns.addTransferStats(int(sender.written.Load()))
 	}
-	ns.pc = nil
-	ns.reset()
-	ns.g.streams[ns.ind] = nil
+	ns.releaseClosedStream()
 	return nil
 }
 
+func (ns *Conn) releaseClosedStream() {
+	if ns.listener != nil {
+		// GAME.EXE 00554652 decrements the listening stream's count before releasing the peer.
+		ns.listener.openPeerCount--
+	}
+	ns.reliable.Clear()
+	ns.g.streams[ns.ind] = nil
+	ns.reset()
+}
+
 func (ns *Conn) SendServerClose() {
-	if ns == nil {
+	if !ns.isRegistered() {
 		return
 	}
 	ns.Flush()
@@ -214,16 +238,7 @@ func (ns *Conn) SendServerClose() {
 	buf[0] = byte(netmsg.MSG_SERVER_CLOSE)
 	_, _ = ns.SendUnreliable(buf[:], false)
 	ns.Flush()
-	ns.accepted--
-	ns.reliable.Clear()
-	if ns.g.lis.Conn == ns {
-		// The listener owns the socket. Close it before reset discards pc;
-		// accepted peers only release their stream and share this socket.
-		_ = ns.Close()
-		return
-	}
-	ns.reset()
-	ns.g.streams[ns.ind] = nil
+	_ = ns.Close()
 }
 
 func (ns *Conn) SendClientClose() {
@@ -253,7 +268,7 @@ func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, fro
 	}
 	out[0] = 0
 	out[1] = p1
-	if ns.accepted >= ns.g.GetMaxPlayers()+(ns.g.cntX-1) {
+	if ns.openPeerCount >= ns.g.GetMaxPlayers()+(ns.g.cntX-1) {
 		out[2] = byte(codeErr2)
 		return 3
 	}
@@ -279,7 +294,8 @@ func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, fro
 		OnJoin:     ns.onJoin,
 		CheckPass:  ns.checkPass,
 	})
-	ns.accepted++
+	ns2.listener = ns
+	ns.openPeerCount++
 
 	hdr := ns2.data2hdr()
 	hdr[0] = byte(ns.ind)
@@ -421,7 +437,7 @@ func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from ne
 	out[0] = 0
 	out[1] = sequence
 
-	atCapacity := ns.accepted >= ns.g.GetMaxPlayers()-1
+	atCapacity := ns.openPeerCount >= ns.g.GetMaxPlayers()-1
 	if m := ns.onJoin(&request, atCapacity, func(player ntype.Player) bool {
 		peer := ns.g.ByPlayer(player)
 		if _, ok := ns.g.playerIDs[peer.ind]; ok {
@@ -481,7 +497,7 @@ func (ns *Conn) handlePendingClientAccept_551EB0(peer *Conn, sequence byte, pack
 	if peer == nil || peer.handshakeState != awaitingClientAccept || peer.serverAcceptSequence > sequence {
 		return false
 	}
-	if ns.accepted > (ns.g.GetMaxPlayers() - 1) {
+	if ns.openPeerCount > (ns.g.GetMaxPlayers() - 1) {
 		peer.SendServerClose()
 		return true
 	}
@@ -611,6 +627,7 @@ func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
 	out[0] = byte(netmsg.MSG_CLIENT_CLOSE_ACK)
 	ns.callOnReceive(ns2, out[:1])
 
+	// GAME.EXE 00553C1A resets the receiving stream's RTT record.
 	ns.g.peerRoundTrips[ns.ind] = peerRoundTripTiming{}
 
 	if _, ok := ns.g.playerIDs[ns2.ind]; ok {

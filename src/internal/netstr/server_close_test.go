@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/server/netlib"
 )
 
 // Wrap a real UDP socket, keeping it reachable until test cleanup so a Go
@@ -162,14 +164,17 @@ func TestSendServerClosePeerKeepsSharedListener(t *testing.T) {
 	// Accepted peers share the listener socket, as in processServerConnect_5539B1.
 	peer := g.newStreamAt(1, 1, &Options{BufferSize: 2048})
 	peer.pc = pc
+	peer.listener = s.Conn
 	peer.setAddr(leaving.LocalAddr().(*net.UDPAddr).AddrPort())
 	other := g.newStreamAt(2, 2, &Options{BufferSize: 2048})
 	other.pc = pc
+	other.listener = s.Conn
+	s.openPeerCount = 2
 	other.setAddr(remaining.LocalAddr().(*net.UDPAddr).AddrPort())
 	peerHeader := *peer.data2hdr()
 	peer.SendServerClose()
 	serverCloseTestRead(t, leaving, port, []byte{peerHeader[0], peerHeader[1], byte(netmsg.MSG_SERVER_CLOSE)})
-	if pc.closes != 0 || s.pc != pc || g.Host() != s.Conn || g.streams[1] != nil || g.streams[2] != other || peer.pc != nil {
+	if pc.closes != 0 || s.openPeerCount != 1 || s.pc != pc || g.Host() != s.Conn || g.streams[1] != nil || g.streams[2] != other || peer.pc != nil {
 		t.Fatalf("peer close changed listener/other peer: closes=%d", pc.closes)
 	}
 	otherHeader := *other.data2hdr()
@@ -188,6 +193,55 @@ func TestSendServerClosePeerKeepsSharedListener(t *testing.T) {
 	s.SendServerClose()
 	if pc.closes != 1 {
 		t.Fatalf("listener close count=%d, want 1", pc.closes)
+	}
+}
+
+func TestClientDisconnectReturnsListenerCapacity(t *testing.T) {
+	host, listener, socket, port := serverCloseTestListen(t)
+	host.GetMaxPlayers = func() int { return 2 }
+	if err := socket.SetReadDeadline(time.Now().Add(2 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	var admitted, departed int
+	listener.onReceive = func(peer netlib.StreamID, packet []byte) int {
+		switch netmsg.Op(packet[0]) {
+		case netmsg.MSG_CLIENT_ACCEPT:
+			admitted++
+		case netmsg.MSG_CLIENT_CLOSE_ACK:
+			departed++
+		}
+		return len(packet)
+	}
+
+	for visit := 1; visit <= 4; visit++ {
+		clientStreams := NewStreams(nil)
+		client, err := clientStreams.NewClient(&Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = client.Close() })
+		clientStreams.Sleep = func(delay time.Duration) {
+			if delay != 50*time.Millisecond || listener.recvLoop(0) < 0 {
+				t.Fatal("listener did not process the client handshake")
+			}
+			lobbyAwaitReadableR295(t, client.pc.(*net.UDPConn))
+		}
+		if err := client.Dial("127.0.0.1", port, 0, &fakeOpts{Str: "rejoin"}); err != nil {
+			t.Fatalf("visit %d: %v", visit, err)
+		}
+		listener.recvLoop(0)
+		if admitted != visit {
+			t.Fatalf("visit %d: got %d admissions", visit, admitted)
+		}
+		client.SendClientClose()
+		for departed < visit {
+			if listener.recvLoop(0) < 0 {
+				break
+			}
+		}
+		if departed != visit || host.streams[1] != nil || socket.closes != 0 {
+			t.Fatalf("visit %d: departures=%d, peer=%v, listener socket closes=%d", visit, departed, host.streams[1], socket.closes)
+		}
 	}
 }
 

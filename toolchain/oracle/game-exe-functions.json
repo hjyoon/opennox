@@ -34181,6 +34181,27 @@
       "purpose": "The original game stream calls the same response wait with sixty retry units and receive flags 6 after sending its initial connect request."
     },
     {
+      "name": "refreshConnectionClockAndCloseExpiredAccepts_5524C0",
+      "address": "0x005524C0",
+      "size": 80,
+      "sha256": "51f4765670e8e6e69e1218f91a2b34fbb515d548b10bed59083b28f80907781a",
+      "purpose": "Refreshes the socket clock and closes pending accepts only after the original 300-frame cutoff."
+    },
+    {
+      "name": "processClientCloseBranch_553BE3",
+      "address": "0x00553BE3",
+      "size": 138,
+      "sha256": "e7ce07e161c98c151d71e6b0cc33ae8eb05493f24e2d4f431d15c94ce8e2978a",
+      "purpose": "The normal client close branch emits the local close acknowledgment, resets the receiving stream's RTT record, retires any reservation, and closes the departing stream."
+    },
+    {
+      "name": "sendServerCloseAndReleasePeer_5545B0",
+      "address": "0x005545B0",
+      "size": 234,
+      "sha256": "be3ef254185da6b2f29812ce014461796cd1ade535a0c375af7a92e4317b77db",
+      "purpose": "Flushes existing peer traffic, sends and flushes a server-close notice, decrements the owning listener's open-peer counter, and releases the peer stream."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

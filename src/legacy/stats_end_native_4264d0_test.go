@@ -223,10 +223,31 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 		}
 		sequence := memmap.PtrT[uint32](0x5D4594, 741672)
 		*sequence = math.MaxUint32
+		previousNames := questStatsColumns.names
 		FinishGameStats_4264D0()
 		quest := memmap.PtrT[[580]byte](0x5D4594, 739396)
 		if binary.LittleEndian.Uint16(quest[:2]) != count || *sequence != 0 {
 			t.Fatalf("cycle %d Quest count/sequence changed", cycle)
+		}
+		if count == 0 {
+			if questStatsColumns.names != previousNames {
+				t.Fatalf("cycle %d empty report replaced the previous native columns", cycle)
+			}
+		} else {
+			if questStatsNameCount != int(count) || questStatsColumns.names == nil ||
+				questStatsColumns.ips == nil || questStatsColumns.classes == nil {
+				t.Fatalf("cycle %d native Quest columns were not populated", cycle)
+			}
+			for _, name := range unsafe.Slice(questStatsColumns.names, int(count)) {
+				if alloc.GoString(name) != "ArmQuest" {
+					t.Fatalf("cycle %d native Quest login = %q", cycle, alloc.GoString(name))
+				}
+			}
+			for _, column := range questStatsColumns.scores {
+				if column == nil {
+					t.Fatalf("cycle %d native Quest score column is missing", cycle)
+				}
+			}
 		}
 		for _, value := range quest[536:] {
 			if value != 0 {

@@ -125,7 +125,7 @@ func TestQuestStatsPacket42B810MatchesOriginalPE32(t *testing.T) {
 		"445552410006000487c5d6b5474e414d00070001000000005343454e000700056272696e00000000" +
 		"47535459000600040000000547534b55000600048445679349444e4f00060004568fe73b"
 	var length uint32
-	packet := buildQuestStatsPacket(&questStatsColumnStorage{}, header[:], &length)
+	packet := buildQuestStatsPacket(nil, header[:], &length)
 	if got := hex.EncodeToString(packet); got != want || length != 116 || *sequence != 0 || *playerIndex != 0 {
 		t.Fatalf("packet=%s, length=%d, sequence=%#x, player index=%d", got, length, *sequence, *playerIndex)
 	}

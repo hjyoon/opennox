@@ -3,7 +3,6 @@ package legacy
 import (
 	"encoding/binary"
 	"math/bits"
-	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -12,11 +11,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type questStatsColumnStorage struct {
-	names   **byte
-	ips     *uint32
-	classes *uint8
-	scores  [8]*uint32
+type questStatsPlayer struct {
+	login string
+	ip    uint32
+	class uint8
+	stats [8]uint32
 }
 
 const (
@@ -47,11 +46,6 @@ const (
 	questStatsSequenceTag_598948    = 0x598948 - statsFieldTagBase_587000 // SEQU
 )
 
-var (
-	questStatsColumns, _ = alloc.New(questStatsColumnStorage{})
-	questStatsNameCount  int
-)
-
 func questStatsHeader() []byte {
 	return memmap.Slice(0x5D4594, questStatsHeaderOffset_688DD8)[:questStatsHeaderSizePE32]
 }
@@ -70,7 +64,7 @@ func fillQuestStatsHeader_426320() {
 	binary.NativeEndian.PutUint32(header[questStatsGameTypeFieldOffset:], questGameType)
 	statsCopyStringField(header[questStatsServerNameFieldOffset:][:server.SettingsServerNameSize+1], game.MapAndServerName[server.SettingsMapNameSize:])
 	statsCopyStringField(header[questStatsScenarioFieldOffset:][:server.SettingsMapNameSize], game.MapAndServerName[:server.SettingsMapNameSize-1])
-	clearQuestStatsColumns()
+	resetNativeQuestStatsColumns()
 }
 
 func statsCopyStringField(dst, src []byte) {
@@ -78,75 +72,39 @@ func statsCopyStringField(dst, src []byte) {
 	clear(dst[n:])
 }
 
-func clearQuestStatsColumns() unsafe.Pointer {
-	columns := questStatsColumns
-	if columns.names != nil {
-		names := unsafe.Slice(columns.names, questStatsNameCount)
-		for i, name := range names {
-			alloc.FreeWithCRT(unsafe.Pointer(name))
-			names[i] = nil
-		}
-		alloc.FreeWithCRT(unsafe.Pointer(columns.names))
-		columns.names = nil
-	}
-	questStatsNameCount = 0
-	alloc.FreeWithCRT(unsafe.Pointer(columns.ips))
-	alloc.FreeWithCRT(unsafe.Pointer(columns.classes))
-	columns.ips, columns.classes = nil, nil
-	lastScoreColumn := unsafe.Pointer(columns.scores[7])
-	for i, score := range columns.scores {
-		alloc.FreeWithCRT(unsafe.Pointer(score))
-		columns.scores[i] = nil
-	}
-	return lastScoreColumn
-}
-
 func questStatsPlayerCount(header []byte) int {
 	return int(int16(binary.NativeEndian.Uint16(header[questStatsPlayerCountFieldOffset:])))
 }
 
-func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
+func buildQuestStatsPlayers(header []byte) []questStatsPlayer {
 	binary.NativeEndian.PutUint16(header[questStatsPlayerCountFieldOffset:], uint16(CountQuestPlayers_4E3CE0()))
 	count := questStatsPlayerCount(header)
+	var players []questStatsPlayer
 	if count > 0 {
-		clearQuestStatsColumns()
-		questStatsNameCount = count
-		columns.names = (**byte)(alloc.CallocC(uintptr(count), unsafe.Sizeof((*byte)(nil))))
-		names := unsafe.Slice(columns.names, count)
-		// The stored player name can occupy the full fixed-width field.
-		const nameSize = len(server.Player{}.WOLLoginNameBuf) + 1
-		for i := range names {
-			names[i] = (*byte)(alloc.CallocC(uintptr(nameSize), 1))
-		}
-		columns.ips = (*uint32)(alloc.CallocC(uintptr(count), 4))
-		columns.classes = (*uint8)(alloc.CallocC(uintptr(count), 1))
-		var scores [8][]uint32
-		for i := range columns.scores {
-			columns.scores[i] = (*uint32)(alloc.CallocC(uintptr(count), 4))
-			scores[i] = unsafe.Slice(columns.scores[i], count)
-		}
-		ips, classes := unsafe.Slice(columns.ips, count), unsafe.Slice(columns.classes, count)
+		resetNativeQuestStatsColumns()
+		players = make([]questStatsPlayer, count)
 		index := 0
 		srv := GetServer().S()
 		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
 			if player.QuestParticipation == 0 {
 				continue
 			}
-			dst := unsafe.Slice((*byte)(unsafe.Pointer(names[index])), nameSize)
-			copy(dst, player.WOLLoginName())
-			ips[index] = bits.ReverseBytes32(connectionIPWord554200(uint32(player.PlayerInd) + 1))
-			classes[index] = uint8(player.PlayerClass())
-			for column, value := range player.QuestStatsReportColumns() {
-				scores[column][index] = value
-			}
-			scores[7][index] = srv.QuestPlayerScore4D6540(ntype.PlayerInd(player.PlayerInd), questStatsExponent4D66E0())
+			row := &players[index]
+			row.login = player.WOLLoginName()
+			row.ip = bits.ReverseBytes32(connectionIPWord554200(uint32(player.PlayerInd) + 1))
+			row.class = uint8(player.PlayerClass())
+			stats := player.QuestStatsReportColumns()
+			copy(row.stats[:], stats[:])
+			row.stats[7] = srv.QuestPlayerScore4D6540(ntype.PlayerInd(player.PlayerInd), questStatsExponent4D66E0())
 			index++
 		}
+		storeNativeQuestStatsColumns(players)
 	}
-	statsReportedPlayerCount = uint32(questStatsPlayerCount(header))
+	statsReportedPlayerCount = uint32(count)
+	return players
 }
 
-func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, length *uint32) []byte {
+func buildQuestStatsPacket(players []questStatsPlayer, header []byte, length *uint32) []byte {
 	var fields statsFields
 	headerFields := [...]struct {
 		tag    uintptr
@@ -171,13 +129,13 @@ func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, leng
 	*current = 0
 	for count := questStatsPlayerCount(header); int(*current) < count; *current++ {
 		index := *current
-		name := unsafe.Slice(columns.names, count)[index]
-		fields.addString(statsPlayerTag(questStatsPlayerNameTag_598778, index), alloc.GoString(name))
-		fields.addUint32(statsPlayerTag(questStatsPlayerIPTag_598780, index), unsafe.Slice(columns.ips, count)[index])
-		fields.addUint8(statsPlayerTag(questStatsPlayerClassTag_598788, index), unsafe.Slice(columns.classes, count)[index])
-		for i, score := range columns.scores {
+		player := &players[index]
+		fields.addString(statsPlayerTag(questStatsPlayerNameTag_598778, index), player.login)
+		fields.addUint32(statsPlayerTag(questStatsPlayerIPTag_598780, index), player.ip)
+		fields.addUint8(statsPlayerTag(questStatsPlayerClassTag_598788, index), player.class)
+		for i, score := range player.stats {
 			tag := statsPlayerTag(questStatsFirstScoreTag_598790+8*uintptr(i), index)
-			fields.addUint32(tag, unsafe.Slice(score, count)[index])
+			fields.addUint32(tag, score)
 		}
 	}
 	packet := fields.packet(length)
@@ -187,9 +145,8 @@ func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, leng
 
 func finishQuestStatsReport() int32 {
 	header := questStatsHeader()
-	columns := questStatsColumns
-	buildQuestStatsPlayers(columns, header)
+	players := buildQuestStatsPlayers(header)
 	length := memmap.PtrUint32(0x5D4594, questStatsPacketSizeOffset_689548)
-	packet := buildQuestStatsPacket(columns, header, length)
+	packet := buildQuestStatsPacket(players, header, length)
 	return encodeStatsReportNative(packet, length, 0)
 }

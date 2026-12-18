@@ -388,7 +388,7 @@ func startHostOrJoinFromLobby_43B4D0() {
 			modalDialogConfirm_69F0A0 = noxWorldJoinDialogOK
 			modalDialogCancel_69F09C = noxWorldJoinDialogCancel
 		}
-		joinSelectedLobbyServer_43B440()
+		startSelectedLobbyJoin()
 	}
 	legacy.ClearLobbyMapGeometry_49FF20()
 	if hostSelected {

@@ -81,6 +81,7 @@ type Client struct {
 	joinedDrawStarted             time.Duration
 	joinedDrawDeadline            time.Time
 	joinedPresentation            joinedPresentationPacing
+	westwoodJoin                  westwoodClientJoin
 	creditsPresentDeadline        time.Time
 	pendingGameResolution         image.Point
 	language                      gameLanguage
@@ -131,6 +132,7 @@ func (c *Client) Close() error {
 	if c == nil || c.Client == nil {
 		return nil
 	}
+	c.westwoodJoin.leave()
 	// Surfaces must release their GL resources while the seat's context is alive.
 	if c.Win != nil {
 		c.Win.Close()

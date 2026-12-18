@@ -359,9 +359,23 @@ func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) west
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan westwoodLobbyResult)
 	st.request = &westwoodLobbyRequest{cancel: cancel, result: result, wait: wait, dialog: st.dialog, finish: finish}
+	var closing <-chan struct{}
+	if noxClient != nil {
+		closing = noxClient.westwoodJoin.closing
+	}
 	go func() {
 		work, stop := context.WithTimeout(ctx, 8*time.Second)
-		reply := fn(work)
+		var reply westwoodLobbyResult
+		if closing != nil {
+			select {
+			case <-closing:
+			case <-work.Done():
+				reply.err = work.Err()
+			}
+		}
+		if reply.err == nil {
+			reply = fn(work)
+		}
 		stop()
 		select {
 		case result <- reply:
@@ -644,7 +658,19 @@ func closeWestwoodLobby() {
 	}
 	legacy.CancelWOLLadderRequests()
 	st.cancelRequest()
-	closeWestwoodAccount(st.client)
+	account := st.client
+	if noxClient != nil && noxClient.westwoodJoin.account == account {
+		noxClient.westwoodJoin.leave()
+	}
+	if noxClient != nil && noxClient.westwoodJoin.closing != nil && account != nil {
+		closing := noxClient.westwoodJoin.closing
+		go func() {
+			<-closing
+			_ = account.Close()
+		}()
+	} else {
+		closeWestwoodAccount(account)
+	}
 	if st.root != nil {
 		root := st.root
 		st.releaseWindow()

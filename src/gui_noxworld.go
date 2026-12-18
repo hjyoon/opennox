@@ -108,6 +108,7 @@ type noxWorldNativeState struct {
 	cancel     context.CancelFunc
 	discover   noxWorldDiscoverFunc
 	online     bool
+	westwood   *xwis.Client // the classic relay used to discover these rooms
 	onJoin     func(discover.Server) error
 	onHost     func(bool) error
 
@@ -974,6 +975,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 		noxWorldClearSelectedServer()
 		return fmt.Errorf("create join socket: %w", err)
 	}
+	noxClient.westwoodJoin.selectChannel(st.westwood, srv.WestwoodChannel)
 
 	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	noxflags.SetGame(noxflags.GameOnline)
@@ -1009,6 +1011,7 @@ func showServerBrowser_4379F0() int {
 		return 1
 	}
 
+	noxClient.westwoodJoin.leave()
 	legacy.ResetLobbyJoin()
 	if serverBrowserWindow_69B518 != nil && !serverBrowserWindow_69B518.GetFlags().Has(gui.StatusDestroyed) {
 		serverBrowserWindow_69B518.ShowModal()
@@ -1050,6 +1053,9 @@ func showServerBrowser_4379F0() int {
 		noxWorldNative.discover = discover.ListLANServers
 	} else if lobby := winWestwoodLobby; lobby != nil && lobby.client != nil {
 		listRooms := lobby.client.ListRooms
+		if lobby.gameServices.HasGameres() {
+			noxWorldNative.westwood = lobby.client
+		}
 		noxWorldNative.discover = func(ctx context.Context, log *slog.Logger) ([]discover.Server, error) {
 			return discover.ListWestwoodServers(ctx, log, listRooms)
 		}
@@ -1229,6 +1235,7 @@ func closeNoxWorldToPreviousMenu() {
 }
 
 func closeNoxWorldMenu() {
+	noxClient.westwoodJoin.leave()
 	closeNoxWorldNativeState()
 	legacy.ResetLobbyJoin()
 	if serverBrowserWindow_69B518 != nil {
@@ -1463,6 +1470,10 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 	if conn == nil {
 		return 0, client.ErrLobbyNoSocket
 	}
+	joinPending := func() bool {
+		return legacy.LobbyJoinRequestPending_43B6D0() != 0 &&
+			(noxClient == nil || noxClient.westwoodJoin.account == nil || noxClient.westwoodJoin.game != nil)
+	}
 	return netstr.WaitForLobbyResults(conn, legacy.SelectedLobbyIPv4_43B300(), flag, netstr.LobbyWaitOptions{
 		OnResult: func(addr netip.AddrPort, data []byte) {
 			saddr := addr.Addr().String()
@@ -1472,12 +1483,12 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 			onLobbyServerPacket(noxClient.Log, saddr, port, string(name), data)
 		},
 		OnPassRequired: func() {
-			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+			if joinPending() {
 				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowPasswordPrompt)
 			}
 		},
 		OnPing: func(addr netip.AddrPort, buf []byte) {
-			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+			if joinPending() {
 				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnectionTest)
 				buf[2] = byte(netmsg.MSG_SERVER_PONG)
 				sendToServer(addr, buf[:8])
@@ -1485,7 +1496,7 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 		},
 		OnConnectErr: func(errcode noxnet.ConnectError) bool {
 			if errcode != noxnet.ErrDupSerial {
-				if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+				if joinPending() {
 					setLobbyJoinError_43AFA0(errcode)
 				}
 				return false
@@ -1494,18 +1505,18 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 			//       For some reason the player record gets stuck in the server's player list, so this check fails.
 			gameLog.Printf("connect error: %d (%s, ignored)", errcode, errcode.Name())
 			// from code20
-			if legacy.LobbyJoinRequestPending_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
+			if joinPending() && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
 				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnected)
 			}
 			return true
 		},
 		OnJoinOK: func() {
-			if legacy.LobbyJoinRequestPending_43B6D0() != 0 && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
+			if joinPending() && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
 				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnected)
 			}
 		},
 		OnJoinFail: func() {
-			if legacy.LobbyJoinRequestPending_43B6D0() != 0 {
+			if joinPending() {
 				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinScheduleRetry)
 			}
 		},

@@ -18,14 +18,22 @@ func startNoxWorldJoin() {
 }
 
 func noxWorldPollJoin() bool {
-	if legacy.ClientJoinState_43AF80() == legacy.LobbyJoinBrowsing {
+	if noxClient != nil {
+		noxClient.westwoodJoin.poll()
+	}
+	state := legacy.ClientJoinState_43AF80()
+	if state == legacy.LobbyJoinBrowsing {
 		// Player selection has not sent the request yet. Do not enter the
 		// old dispatcher's discovery branch with its unused window globals.
 		return true
 	}
 	// Retain the existing 438770 states, including the 20-second deadline,
 	// ping/password handling, delayed retry and connected draw callback.
-	return legacy.UpdateServerBrowserConnection_438770()
+	ok := legacy.UpdateServerBrowserConnection_438770()
+	if state == legacy.LobbyJoinShowError && noxClient != nil {
+		noxClient.westwoodJoin.leave()
+	}
+	return ok
 }
 
 func noxWorldJoinDialogOK() {
@@ -49,6 +57,7 @@ func noxWorldJoinDialogOK() {
 
 func noxWorldJoinDialogCancel() {
 	// GAME.EXE 43A07B closes the dialog and returns to the browser.
+	noxClient.westwoodJoin.leave()
 	legacy.ResetLobbyJoin()
 	dismissActiveDialog_44A400()
 	showServerBrowser_4379F0()

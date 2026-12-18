@@ -29,7 +29,7 @@ func init() {
 			return err
 		}
 		defer cli.Close()
-		return searchXWISRooms(ctx, log, out, cli.ListRooms)
+		return searchXWISRooms(ctx, log, out, false, cli.ListRooms)
 	})
 }
 
@@ -48,7 +48,7 @@ func ListWestwoodServers(ctx context.Context, log *slog.Logger, listRooms func(c
 			}
 		}
 		sources[xwisBackend] = func(ctx context.Context, log *slog.Logger, out chan<- Server) error {
-			return searchXWISRooms(ctx, log, out, func(ctx context.Context) ([]xwis.Room, error) {
+			return searchXWISRooms(ctx, log, out, true, func(ctx context.Context) ([]xwis.Room, error) {
 				return listWestwoodRooms(ctx, listRooms)
 			})
 		}
@@ -117,7 +117,7 @@ func listWestwoodRooms(ctx context.Context, listRooms func(context.Context) ([]x
 	}
 }
 
-func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, listRooms func(context.Context) ([]xwis.Room, error)) error {
+func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, signedIn bool, listRooms func(context.Context) ([]xwis.Room, error)) error {
 	rooms, err := listRooms(ctx)
 	if err != nil {
 		return err
@@ -136,18 +136,23 @@ func searchXWISRooms(ctx context.Context, log *slog.Logger, out chan<- Server, l
 		if r.Game.Port != 0 {
 			game.Port = int(r.Game.Port)
 		}
+		var channel string
+		if signedIn {
+			channel = r.ID
+		}
 		log.Info("result", "port", game.Port)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case out <- Server{
-			IP:         ip,
-			Source:     xwisBackend,
-			HostName:   xwisRoomHostName(r.ID),
-			Priority:   priorityXWIS,
-			NoPing:     true,
-			Game:       *game,
-			FilterInfo: xwisServerFilterInfo(r.Game),
+			IP:              ip,
+			Source:          xwisBackend,
+			HostName:        xwisRoomHostName(r.ID),
+			Priority:        priorityXWIS,
+			NoPing:          true,
+			Game:            *game,
+			FilterInfo:      xwisServerFilterInfo(r.Game),
+			WestwoodChannel: channel,
 		}:
 		}
 	}

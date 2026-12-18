@@ -98,7 +98,15 @@ func convSendToServerErr(n int, err error) int {
 	return n
 }
 
-// joinSelectedLobbyServer_43B440 starts the lobby join for the selected entry.
+// GAME.EXE 0043B670 requests a Westwood channel before event 19 calls 0043B440.
+func startSelectedLobbyJoin() error {
+	if noxClient != nil && noxClient.westwoodJoin.start() {
+		return nil
+	}
+	return joinSelectedLobbyServer_43B440()
+}
+
+// joinSelectedLobbyServer_43B440 starts the selected server's UDP join.
 // GAME.EXE PE32 file offset 0x03B440.
 func joinSelectedLobbyServer_43B440() error {
 	return sendSelectedLobbyJoinRequest()
@@ -128,9 +136,14 @@ func sendSelectedLobbyJoinRequest() error {
 	packet[54] = byte(character.PlayerClass())
 	packet[55] = characterSave.PlayerLevel
 	binary.LittleEndian.PutUint32(packet[80:], uint32(NOX_CLIENT_VERS_CODE))
-	binary.LittleEndian.PutUint32(packet[84:], uint32(legacy.WOLPrivateTeamID_85DC54()))
-
-	copy(packet[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64))))
+	team := uint32(legacy.WOLPrivateTeamID_85DC54())
+	login := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64)))
+	if noxClient != nil && noxClient.westwoodJoin.game != nil {
+		game := noxClient.westwoodJoin.game
+		team, login = game.SquadID, game.Nickname
+	}
+	binary.LittleEndian.PutUint32(packet[84:], team)
+	copy(packet[88:98], login)
 	packet[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
 
 	legacy.AwaitLobbyJoinReply()
@@ -145,7 +158,7 @@ func sendSelectedLobbyJoinRequest() error {
 func sendJoinGame(addr netip.AddrPort, data []byte) (int, error) {
 	data[0] = 0
 	data[1] = 0
-	data[2] = 14 // 0x0E
+	data[2] = byte(netmsg.MSG_SERVER_TRY_JOIN)
 	return sendToServer(addr, data)
 }
 

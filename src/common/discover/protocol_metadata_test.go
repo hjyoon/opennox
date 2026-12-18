@@ -250,6 +250,7 @@ func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
 			preferred.Source = "lobby"
 			room := preferred
 			room.Name, room.Source, room.HostName, room.Priority = "Room title", "xwis", "RoomOwner", priorityXWIS
+			room.WestwoodChannel = "#RoomOwner's_game"
 			ordered := []Server{preferred, room}
 			if first == room.Source {
 				ordered[0], ordered[1] = ordered[1], ordered[0]
@@ -270,6 +271,9 @@ func TestListServersKeepsRoomHostAcrossDuplicateSources(t *testing.T) {
 			requireDiscoveryLobbyPreserved(t, servers[0], preferred, version)
 			if got := servers[0].HostName; got != room.HostName {
 				t.Errorf("host name = %q, want %q", got, room.HostName)
+			}
+			if got := servers[0].WestwoodChannel; got != room.WestwoodChannel {
+				t.Errorf("Westwood channel = %q, want %q", got, room.WestwoodChannel)
 			}
 		})
 	}

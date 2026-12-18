@@ -188,7 +188,8 @@ func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
 	for _, login := range []string{"ViewerA", "ViewerB"} {
 		viewer := signIn(login)
 		out := make(chan Server, 1)
-		err := searchXWISRooms(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), out, viewer.ListRooms)
+		signed := login == "ViewerA"
+		err := searchXWISRooms(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), out, signed, viewer.ListRooms)
 		viewer.Close()
 		if err != nil {
 			t.Fatal(err)
@@ -197,6 +198,13 @@ func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
 		case game := <-out:
 			if game.HostName != "HostA" || game.Name != info.Name || game.Players.Cur != 2 || game.Players.Max != 32 {
 				t.Fatalf("%s received wrong game information: %+v", login, game)
+			}
+			var wantChannel string
+			if signed {
+				wantChannel = "#HostA's_game"
+			}
+			if game.WestwoodChannel != wantChannel {
+				t.Fatalf("%s game channel = %q, want %q", login, game.WestwoodChannel, wantChannel)
 			}
 			if rules := game.FilterInfo; rules == nil || rules.Resolution != 0x80 || rules.Status != 0x24 ||
 				rules.Spells[3] != allowed[3] || rules.Armor[0] != allowed[24] {

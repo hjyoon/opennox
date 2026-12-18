@@ -921,6 +921,12 @@ func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 		playerOptions.WOLLoginName = lobby.profile.Name
 	}
 	playerOptions.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
+	if game := noxClient.westwoodJoin.game; game != nil {
+		playerOptions.WOLLoginName = game.Nickname
+		playerOptions.PrivateTeamID = int(int32(game.SquadID))
+		playerOptions.PrivateTeamName = ""
+		playerOptions.westwoodSquadAbbrev = game.SquadAbbrev
+	}
 	playerOptions.Info = *connectionProfile
 	return playerOptions
 }
@@ -1190,6 +1196,7 @@ func tickClientMenuWait_43C020() bool {
 // releaseClientSession_437190 clears connection and presentation state on
 // return to the menu. GAME.EXE PE32 file offset 0x037190.
 func (c *Client) releaseClientSession_437190() {
+	c.westwoodJoin.leave()
 	c.clearClientSessionPresentation_43719F()
 	c.clearClientSessionNetwork_4371CC()
 	legacy.RemoveActiveTeams_417CF0()

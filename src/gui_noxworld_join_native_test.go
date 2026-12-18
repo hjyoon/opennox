@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 	"unsafe"
@@ -39,7 +40,10 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		testNativeNoxWorldJoinChild(t, mode)
 		return
 	}
-	for _, mode := range []string{"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking"} {
+	for _, mode := range []string{
+		"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
+		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
+	} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
 			cmd.Env = append(os.Environ(), noxWorldJoinChild+"="+mode)
@@ -160,6 +164,11 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if n, err := waitForLobbyResults(conn, netstr.RecvJustOne); err != nil || n != len(packet) {
 			t.Fatalf("actual lobby datagram: n=%d err=%v", n, err)
 		}
+	}
+	if strings.HasPrefix(mode, "westwood-") {
+		testWestwoodNoxWorldJoin(t, mode, s, peer, receive)
+		t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
+		return
 	}
 	legacy.SetClientJoinState_43AF90(3)
 	legacy.SetLobbyConnectDeadline_69B500(25000)

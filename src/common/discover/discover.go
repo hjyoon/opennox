@@ -40,6 +40,7 @@ type Server struct {
 	// an observed value and must not be replaced with a guessed version.
 	ProtocolVersion *uint32           `json:"protocol_version,omitempty"`
 	FilterInfo      *ServerFilterInfo `json:"-"`
+	WestwoodChannel string            `json:"-"` // obtained on the signed-in relay
 }
 
 // ServerFilterInfo holds the original settings from a UDP reply or XWIS room.
@@ -364,9 +365,17 @@ func listServersWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, eac
 			if s.HostName == "" {
 				s.HostName = s2.HostName
 			}
+			if s.WestwoodChannel == "" {
+				s.WestwoodChannel = s2.WestwoodChannel
+			}
 			*s2 = s
-		} else if s2.HostName == "" {
-			s2.HostName = s.HostName
+		} else {
+			if s2.HostName == "" {
+				s2.HostName = s.HostName
+			}
+			if s2.WestwoodChannel == "" {
+				s2.WestwoodChannel = s.WestwoodChannel
+			}
 		}
 		seenMu.Unlock()
 		if !ok {

@@ -179,13 +179,14 @@ var (
 )
 
 type PlayerOpts struct {
-	Info            server.PlayerInfo
-	Screen          image.Point
-	Serial          string
-	WOLLoginName    string // Client acceptance payload at 0x80, read at GAME.EXE 004DD4E3.
-	PrivateTeamID   int    // Client acceptance payload at 0x8A, read at GAME.EXE 004DD50F.
-	PrivateTeamName string // Client acceptance payload at 0x8E, read at GAME.EXE 004DD4B3.
-	JoinFlags       byte   // Client acceptance payload at 0x98. Bit 0 signals missing solo maps and bit 7 marks a Quest save (00435B3E–00435B4A).
+	Info                server.PlayerInfo
+	Screen              image.Point
+	Serial              string
+	WOLLoginName        string // Client acceptance payload at 0x80, read at GAME.EXE 004DD4E3.
+	PrivateTeamID       int    // Client acceptance payload at 0x8A, read at GAME.EXE 004DD50F.
+	PrivateTeamName     string // Client acceptance payload at 0x8E, read at GAME.EXE 004DD4B3.
+	JoinFlags           byte   // Client acceptance payload at 0x98. Bit 0 signals missing solo maps and bit 7 marks a Quest save (00435B3E–00435B4A).
+	westwoodSquadAbbrev string // GAME.EXE 00435B52 copies these bytes directly into the private team name field.
 }
 
 func (p *PlayerOpts) UnmarshalBinary(data []byte) error {
@@ -220,7 +221,11 @@ func (p *PlayerOpts) MarshalBinary() ([]byte, error) {
 	alloc.StrCopy(data[105:128], p.Serial)
 	alloc.StrCopy(data[128:138], p.WOLLoginName)
 	binary.LittleEndian.PutUint32(data[138:142], uint32(p.PrivateTeamID))
-	alloc.StrCopy16B(data[142:152], p.PrivateTeamName)
+	if p.westwoodSquadAbbrev != "" {
+		alloc.StrCopy(data[142:152], p.westwoodSquadAbbrev)
+	} else {
+		alloc.StrCopy16B(data[142:152], p.PrivateTeamName)
+	}
 	data[152] = p.JoinFlags
 	return data, nil
 }

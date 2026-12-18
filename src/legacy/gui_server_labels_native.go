@@ -10,7 +10,7 @@ import "C"
 import "unsafe"
 
 //export sub_457FE0
-func sub_457FE0() C.int { return C.int(updateServerLadderLabel()) }
+func sub_457FE0() C.int { return C.int(updateServerLadderLabel_457FE0()) }
 
 //export sub_4580E0
 func sub_4580E0(name *C.char) C.int {

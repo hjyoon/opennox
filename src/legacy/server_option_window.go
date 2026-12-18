@@ -13,6 +13,7 @@ import (
 )
 
 const (
+	serverOptionLadderLabelID               = 10210
 	serverOptionsResourceNamesOffset_5A6AE0 = 129760 // GAME.EXE 0x45757F looks up the window file by language.
 	serverOptionNameEntryID                 = 10101
 	serverOptionMapListID                   = 10114

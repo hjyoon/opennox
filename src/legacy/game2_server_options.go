@@ -78,7 +78,7 @@ func sub_459AA0(output unsafe.Pointer) C.int {
 }
 
 //export sub_459C30
-func sub_459C30() C.int { return C.int(refreshServerOptionsFromLive_459C30()) }
+func sub_459C30() C.int { return C.int(refreshServerOptionsFromRecord_459C30()) }
 
 //export sub_459D50
 func sub_459D50(v C.int) C.int { SetServerOptionsDirty_459D50(int(v)); return v }

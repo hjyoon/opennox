@@ -111,8 +111,8 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 	}
 }
 
-func refreshServerOptionsFromLive_459C30() int32 {
-	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
+func refreshServerOptionsFromRecord_459C30() int32 {
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	applyServerFilterSettings(settings)
 	if serverWindows.options == nil {
 		return 0
@@ -121,5 +121,8 @@ func refreshServerOptionsFromLive_459C30() int32 {
 	refreshOpenAdvancedServerOptions(settings)
 	rebuildServerOptionMapList_458230(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
 	applyServerOptionLimits_457460(settings)
+	if ConnectionMode_43AF70() == 1 {
+		updateServerLadderLabel_457FE0()
+	}
 	return int32(setServerOptionModeCaption(serverOptionChild(serverWindows.options, serverOptionModeButtonID), noxflags.GameFlag(settings.GameFlags), 0))
 }

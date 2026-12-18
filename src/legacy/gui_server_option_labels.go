@@ -43,9 +43,11 @@ func putServerOptionsLabel(id uint, resolve func() *uint16) int32 {
 	return int32(result.EventRespC())
 }
 
-func updateServerLadderLabel() int32 {
-	return putServerOptionsLabel(10210, func() *uint16 {
-		text := serverOptionsTextBuffer(1045700)
+// updateServerLadderLabel_457FE0 uses the current game flags to format the Westwood label.
+func updateServerLadderLabel_457FE0() int32 {
+	return putServerOptionsLabel(serverOptionLadderLabelID, func() *uint16 {
+		const serverOptionLadderCaptionOffset_6D3A58 = 0x6D3A58 - 0x5D4594
+		text := serverOptionsTextBuffer(serverOptionLadderCaptionOffset_6D3A58)
 		switch {
 		case noxflags.HasGame(noxflags.GameIndividualLadder):
 			kind := loadLocalizedString("Servopts.wnd:Individual", serverOptionsStringsFile)

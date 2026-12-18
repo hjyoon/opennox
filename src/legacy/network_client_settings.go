@@ -143,7 +143,7 @@ func receiveServerGUISettings_48F576(data []byte) {
 		}
 		Nox_xxx_cliSetSettingsAcquired_4169D0(1)
 	}
-	refreshServerOptionsFromLive_459C30()
+	refreshServerOptionsFromRecord_459C30()
 }
 
 // dispatchClientSettingsPacket handles the settings cases of GAME.EXE 0048EA70.

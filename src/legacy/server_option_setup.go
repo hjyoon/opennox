@@ -85,6 +85,11 @@ func refreshServerOptionControls_457B60(input *server.Settings2) int32 {
 		data = input
 		rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		applyServerOptionLimits_457460(data)
+		// GAME.EXE 00457E62 shows the ladder label only in Westwood mode.
+		if ConnectionMode_43AF70() == 1 {
+			serverOptionChild(root, serverOptionLadderLabelID).Show()
+			updateServerLadderLabel_457FE0()
+		}
 	}
 	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 		serverOptionChild(pane, 10331).DrawData().StateFlags |= 4

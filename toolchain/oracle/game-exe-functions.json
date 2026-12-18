@@ -3654,6 +3654,13 @@
       "purpose": "Toggles the advanced and reset buttons and both limit entries, hides the map options for Quest, and adjusts the new-game control. PE32 file offset 0x57F30."
     },
     {
+      "name": "updateServerLadderLabel_457FE0",
+      "address": "0x00457FE0",
+      "size": 256,
+      "sha256": "bd41abd05d2d7671faae4551477e0a91b2d18dc940ca57fa3a91f9fc1b3fcc62",
+      "purpose": "Uses the current individual and clan ladder game flags to format the Westwood label and sets static text control 10210. PE32 file offset 0x057FE0."
+    },
+    {
       "name": "updateServerSettingsLabels_4580E0",
       "address": "0x004580E0",
       "size": 327,
@@ -3834,6 +3841,13 @@
       "size": 363,
       "sha256": "f87f6077985fcf2eade844691afb29f8c59795bd108b2ee37f608a48fa69c935",
       "purpose": "Reads the server controls into the 58-byte settings record, using the original wide long parser for nonempty limits and preserving the signed map selection result. PE32 file offset 0x059AA0."
+    },
+    {
+      "name": "refreshServerOptionsFromRecord_459C30",
+      "address": "0x00459C30",
+      "size": 152,
+      "sha256": "099b02086d0096464ed5bb3e8ed59609692a1e52b16966aa2619f7c4b7f8184a",
+      "purpose": "Copies the option masks and updates open controls. In connection mode one it refreshes the ladder caption after the limits and before the game mode caption. PE32 file offset 0x059C30."
     },
     {
       "name": "startBookPageAnimation_45B159",

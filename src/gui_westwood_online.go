@@ -51,11 +51,12 @@ type westwoodOnlineScreen struct {
 	authenticate               westwoodAuthenticator
 }
 
-type westwoodAuthenticator func(context.Context, string, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
+type westwoodAuthenticator func(context.Context, xwis.LobbyServer, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
 
 type westwoodLoginResult struct {
-	client *xwis.Client
-	err    error
+	client     *xwis.Client
+	ladderAddr string
+	err        error
 }
 
 type westwoodLoginAttempt struct {
@@ -67,7 +68,7 @@ type westwoodLoginAttempt struct {
 	legacyDialog *gui.Window
 	connected    *westwoodLoginResult
 	presented    bool
-	connect      func(string)
+	connect      func(xwis.LobbyServer)
 	finish       func(westwoodLoginResult)
 }
 
@@ -332,7 +333,7 @@ func (st *westwoodOnlineScreen) login() {
 		st.startLogin(profile, "", func(result westwoodLoginResult) {
 			st.profiles.remember(profile, save)
 			st.saveProfiles()
-			st.enterLobby(profile, result.client)
+			st.enterLobby(profile, result)
 		})
 	})
 }
@@ -340,15 +341,16 @@ func (st *westwoodOnlineScreen) login() {
 func (st *westwoodOnlineScreen) loginAsGuest() {
 	profile := westwoodProfile{Name: xwis.NewGuestLogin()}
 	st.startLogin(profile, xwis.DefaultAddress, func(result westwoodLoginResult) {
-		st.enterLobby(profile, result.client)
+		st.enterLobby(profile, result)
 	})
 }
 
-func (st *westwoodOnlineScreen) enterLobby(profile westwoodProfile, cli *xwis.Client) {
+func (st *westwoodOnlineScreen) enterLobby(profile westwoodProfile, session westwoodLoginResult) {
+	cli := session.client
 	transferred := false
 	if !st.slideOut(func() {
 		transferred = true
-		if !openWestwoodLobby(profile, st.profiles, st.profilePath, cli) {
+		if !openWestwoodLobby(profile, st.profiles, st.profilePath, session) {
 			closeWestwoodAccount(cli)
 			showWestwoodOnline()
 		}
@@ -390,7 +392,7 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 		attempt.legacyDialog = activeModalDialog_69F0A4
 	}
 	st.attempt = attempt
-	attempt.connect = func(addr string) {
+	attempt.connect = func(server xwis.LobbyServer) {
 		if attempt.progress != nil {
 			showWestwoodProgressStage(attempt.progress.ChildByID(1802))
 			attempt.progress.Focus()
@@ -400,7 +402,7 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 		}
 		authenticate, country, options := st.authenticate, st.profiles.Country, st.profiles.Chat
 		attempt.cancel, attempt.result = requestWestwoodLogin(func(ctx context.Context) westwoodLoginResult {
-			return authenticate(ctx, addr, profile, country, options)
+			return authenticate(ctx, server, profile, country, options)
 		})
 	}
 	attempt.finish = func(result westwoodLoginResult) {
@@ -412,7 +414,7 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 	}
 	attempt.progress = st.showLoginProgress(address == "")
 	if address != "" {
-		attempt.connect(address)
+		attempt.connect(xwis.LobbyServer{Addr: address})
 		return
 	}
 	// GAME.EXE 41D530 requests the directory before 41DBE4 opens servlist.wnd.
@@ -431,10 +433,10 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 		st.message(st.root, "Wol.c:Connectionerror")
 		return
 	}
-	attempt.serverList = newWestwoodServerList(st.cancelLogin, func(addr string) {
+	attempt.serverList = newWestwoodServerList(st.cancelLogin, func(server xwis.LobbyServer) {
 		closeWestwoodModal(attempt.serverList.window)
 		attempt.serverList = nil
-		attempt.connect(addr)
+		attempt.connect(server)
 	})
 	if attempt.serverList == nil {
 		st.cancelLogin()
@@ -524,13 +526,13 @@ func requestWestwoodLogin(request func(context.Context) westwoodLoginResult) (co
 	return cancel, result
 }
 
-func authenticateWestwoodLogin(ctx context.Context, addr string, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
+func authenticateWestwoodLogin(ctx context.Context, server xwis.LobbyServer, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
 	var cli *xwis.Client
 	var err error
 	if profile.Token == "" {
-		cli, err = xwis.NewGuestLobbyClient(ctx, addr, profile.Name)
+		cli, err = xwis.NewGuestLobbyClient(ctx, server.Addr, profile.Name)
 	} else {
-		cli, err = xwis.NewAccountClientWithAddress(ctx, addr, profile.Name, profile.Token)
+		cli, err = xwis.NewAccountClientWithAddress(ctx, server.Addr, profile.Name, profile.Token)
 	}
 	if err != nil {
 		return westwoodLoginResult{err: err}
@@ -539,7 +541,7 @@ func authenticateWestwoodLogin(ctx context.Context, addr string, profile westwoo
 		_ = cli.Close()
 		return westwoodLoginResult{err: err}
 	}
-	return westwoodLoginResult{client: cli}
+	return westwoodLoginResult{client: cli, ladderAddr: server.LadderAddr}
 }
 
 func setWestwoodChatOptions(ctx context.Context, cli *xwis.Client, country int, options westwoodChatOptions) error {

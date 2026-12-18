@@ -49,7 +49,7 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 	setCurrentMapCRC_409B10(mapCRC)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxflags.UnsetGame(noxflags.GameRoundEnded)
-		if legacy.InternetGameFlag_85B7B0() != 0 {
+		if hasWestwoodPlayerLadder() {
 			legacy.RequestWOLPlayerLadders_41D6C0()
 		}
 	}

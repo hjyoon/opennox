@@ -889,6 +889,9 @@ func finishOutgoingWOLQuestMapStats_4D28D0() {
 // after announcing a map.
 func (s *Server) updateWOLMapTransitionState_4D29CF() {
 	if legacy.ConnectionMode_43AF70() != 1 {
+		if !noxflags.HasGame(noxflags.GameModeChat) && westwoodLadderAddress() != "" {
+			legacy.RequestWOLPlayerLadders_41D6C0()
+		}
 		return
 	}
 	legacy.PublishUpdatedWOLRules_416690()

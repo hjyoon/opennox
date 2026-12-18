@@ -11,9 +11,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// ActiveWestwoodLadderServer supplies the LAD service from a signed-in lobby
+// session that uses the Go XWIS client.
+var ActiveWestwoodLadderServer func() (address string, sku uint32)
+
 type wolLadderDestination struct {
 	address string
 	sku     uint32
+	xwis    bool
 }
 
 func currentWOLLadderDestination_420230() wolLadderDestination {
@@ -22,6 +27,11 @@ func currentWOLLadderDestination_420230() wolLadderDestination {
 	if wolLadderEndpoint(&address[0], &port) != 0 {
 		endpoint := net.JoinHostPort(alloc.GoStringS(address[:]), strconv.Itoa(int(port)))
 		return wolLadderDestination{address: endpoint, sku: wolProductSKU_4200E0()}
+	}
+	if ActiveWestwoodLadderServer != nil {
+		if endpoint, sku := ActiveWestwoodLadderServer(); endpoint != "" {
+			return wolLadderDestination{address: endpoint, sku: sku, xwis: true}
+		}
 	}
 	return wolLadderDestination{}
 }
@@ -106,16 +116,19 @@ func startWOLLadderLookup() {
 // PumpWOLLadder_40DF90 delivers network results on the game loop, where the
 // original NetUtil message pump calls OnLadderList at 0040DD10.
 func PumpWOLLadder_40DF90() {
+	if wolLadderRequests.result == nil {
+		return
+	}
+	world, destination := wolLadderRequests.world, wolLadderRequests.destination
+	if GetServer().S() != world || currentWOLLadderDestination_420230() != destination {
+		CancelWOLLadderRequests()
+		return
+	}
 	select {
 	case ranks := <-wolLadderRequests.result:
 		wolLadderRequests.cancel()
 		wolLadderRequests.result, wolLadderRequests.cancel = nil, nil
-		world, destination := wolLadderRequests.world, wolLadderRequests.destination
-		if GetServer().S() != world || currentWOLLadderDestination_420230() != destination {
-			CancelWOLLadderRequests()
-			return
-		}
-		if WOLState_41E2F0() == 8 {
+		if destination.xwis || WOLState_41E2F0() == 8 {
 			applyWOLLadderRanks_40DD10(world, ranks)
 		}
 		startWOLLadderLookup()

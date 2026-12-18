@@ -260,17 +260,55 @@ func TestCancelGameRegistrationKeepsConnection(t *testing.T) {
 	require.NoError(t, <-listed)
 }
 
-func TestParseLobbyServer(t *testing.T) {
-	server, ok := parseLobbyServer("xwis.net 4000 '0:XWIS' -8 36.1083 -115.0582")
-	require.True(t, ok)
+func TestParseDirectoryService(t *testing.T) {
+	kind, server := parseDirectoryService("xwis.net 4000 '0:XWIS' -8 36.1083 -115.0582")
+	require.Equal(t, "IRC", kind)
 	require.Equal(t, LobbyServer{Addr: "xwis.net:4000", Name: "XWIS"}, server)
-	server, ok = parseLobbyServer("west.example 4000 'IRC:Westwood West' -8 0 0")
-	require.True(t, ok)
+	kind, server = parseDirectoryService("west.example 4000 'IRC:Westwood West' -8 0 0")
+	require.Equal(t, "IRC", kind)
 	require.Equal(t, LobbyServer{Addr: "west.example:4000", Name: "Westwood West"}, server)
-	_, ok = parseLobbyServer("west.example 4000 'LAD:Westwood Ladder' -8 0 0")
-	require.False(t, ok)
-	_, ok = parseLobbyServer("west.example 70000 '0:Bad port' 0 0 0")
-	require.False(t, ok)
+	kind, server = parseDirectoryService("west.example 4000 'LAD:Westwood Ladder' -8 0 0")
+	require.Equal(t, "LAD", kind)
+	require.Equal(t, LobbyServer{Addr: "west.example:4000", Name: "Westwood Ladder"}, server)
+	kind, _ = parseDirectoryService("west.example 70000 '0:Bad port' 0 0 0")
+	require.Empty(t, kind)
+}
+
+func TestLobbyDirectoryKeepsFirstValidLadderService(t *testing.T) {
+	client, peer := net.Pipe()
+	defer client.Close()
+	defer peer.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	require.NoError(t, client.SetDeadline(deadline))
+	require.NoError(t, peer.SetDeadline(deadline))
+	serverErr := make(chan error, 1)
+	go func() {
+		r := newReader(peer)
+		for range 5 {
+			if _, err := r.ReadLine(); err != nil {
+				serverErr <- err
+				return
+			}
+		}
+		_, err := io.WriteString(peer, ""+
+			":wol 605 TestNox :127.0.0.1 5000 '0:Westwood East' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 0 'LAD:No Port' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5001 'LAD:Primary' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5002 'lad:Secondary' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5003 'IRC:Westwood West' 0 0 0\r\n"+
+			":wol 605 TestNox :127.0.0.1 5004 'GAM:Gameres server' 0 0 0\r\n"+
+			":wol 607 TestNox :End of directory\r\n")
+		serverErr <- err
+	}()
+	servers, err := listLobbyServers(ctx, client, "TestNox")
+	require.NoError(t, err)
+	require.NoError(t, <-serverErr)
+	require.Equal(t, []LobbyServer{
+		{Addr: "127.0.0.1:5000", Name: "Westwood East", LadderAddr: "127.0.0.1:5001"},
+		{Addr: "127.0.0.1:5003", Name: "Westwood West", LadderAddr: "127.0.0.1:5001"},
+	}, servers)
 }
 
 func TestListLobbyServers(t *testing.T) {
@@ -282,7 +320,7 @@ func TestListLobbyServers(t *testing.T) {
 
 	list, err := ListLobbyServers(ctx)
 	require.NoError(t, err)
-	require.Equal(t, []LobbyServer{
-		{Addr: "xwis.net:4000", Name: "XWIS"},
-	}, list)
+	require.Len(t, list, 1)
+	require.Equal(t, "xwis.net:4000", list[0].Addr)
+	require.Equal(t, "XWIS", list[0].Name)
 }

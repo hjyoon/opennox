@@ -87,7 +87,7 @@ func (sc *e2eScenario) scheduleMultiplayerStep(step e2eStepYML, dt time.Duration
 			st.listServers = func(context.Context) ([]xwis.LobbyServer, error) {
 				return []xwis.LobbyServer{{Name: "XWIS", Addr: xwis.DefaultAddress}}, nil
 			}
-			st.authenticate = func(context.Context, string, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult {
+			st.authenticate = func(context.Context, xwis.LobbyServer, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult {
 				return westwoodLoginResult{}
 			}
 		})

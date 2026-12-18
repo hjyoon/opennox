@@ -326,7 +326,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.ProtPlayerLevel = protectInt(int(pl.Level)) // level
 	pl.StatsRecordIndex = -1
 	pl.DefaultItemsInitialized = 1
-	if legacy.InternetGameFlag_85B7B0() != 0 {
+	if hasWestwoodPlayerLadder() {
 		legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
 	}
 	legacy.Nox_xxx_netNotifyRate_4D7F10(playerIndex)

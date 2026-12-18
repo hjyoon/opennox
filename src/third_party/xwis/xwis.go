@@ -32,13 +32,15 @@ var (
 const (
 	pkg            = "xwis"
 	maxLogin       = 9
+	NoxProductSKU  = 9472
 	DefaultAddress = "xwis.net:4000"
 	defaultTimeout = time.Minute / 2
 )
 
 type LobbyServer struct {
-	Addr string
-	Name string
+	Addr       string
+	Name       string
+	LadderAddr string
 }
 
 // NewGuestLogin generates a temporary XWIS login name.
@@ -71,13 +73,13 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 	if err := w.WriteLine("verchk 32512 65551"); err != nil {
 		return nil, err
 	}
-	if err := w.WriteLine("verchk 9472 65540"); err != nil {
+	if err := w.WriteLinef("verchk %d 65540", NoxProductSKU); err != nil {
 		return nil, err
 	}
-	if err := w.WriteLine("lobcount 9472"); err != nil {
+	if err := w.WriteLinef("lobcount %d", NoxProductSKU); err != nil {
 		return nil, err
 	}
-	if err := w.WriteLinef("whereto %s %s 9472 65540 2227973051451322323085", name, name); err != nil {
+	if err := w.WriteLinef("whereto %s %s %d 65540 2227973051451322323085", name, name, NoxProductSKU); err != nil {
 		return nil, err
 	}
 	if err := w.WriteLine("QUIT"); err != nil {
@@ -89,6 +91,7 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 	done := ctx.Done()
 
 	var out []LobbyServer
+	var ladderAddr string
 	r := newReader(conn)
 	for {
 		select {
@@ -107,26 +110,35 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 		case "610":
 			// ignore
 		case "607":
+			for i := range out {
+				out[i].LadderAddr = ladderAddr
+			}
 			return out, nil
 		case "605":
 			if len(m.Params) < 2 {
 				return nil, fmt.Errorf(pkg+": unexpected line: %q", m.String())
 			}
-			if server, ok := parseLobbyServer(m.Params[1]); ok {
+			kind, server := parseDirectoryService(m.Params[1])
+			switch kind {
+			case "IRC":
 				out = append(out, server)
+			case "LAD":
+				if ladderAddr == "" {
+					ladderAddr = server.Addr
+				}
 			}
 		}
 	}
 }
 
-func parseLobbyServer(line string) (LobbyServer, bool) {
+func parseDirectoryService(line string) (string, LobbyServer) {
 	parts := strings.SplitN(line, " ", 3)
 	if len(parts) != 3 || parts[0] == "" {
-		return LobbyServer{}, false
+		return "", LobbyServer{}
 	}
 	port, err := strconv.ParseUint(parts[1], 10, 16)
 	if err != nil || port == 0 {
-		return LobbyServer{}, false
+		return "", LobbyServer{}
 	}
 	label, quoted := strings.CutPrefix(parts[2], "'")
 	if quoted {
@@ -134,19 +146,27 @@ func parseLobbyServer(line string) (LobbyServer, bool) {
 	} else {
 		label, _, _ = strings.Cut(label, " ")
 	}
-	if kind, name, ok := strings.Cut(label, ":"); ok {
+	kind := "IRC"
+	if prefix, name, ok := strings.Cut(label, ":"); ok {
 		// XWIS sends the numeric chat service type. Other WOL directories
 		// use the IRC service label.
-		if kind != "0" && !strings.EqualFold(kind, "IRC") {
-			return LobbyServer{}, false
+		if prefix != "0" {
+			kind = strings.ToUpper(prefix)
+		}
+		if kind != "IRC" && kind != "LAD" {
+			return "", LobbyServer{}
 		}
 		label = name
 	}
-	addr := net.JoinHostPort(strings.Trim(parts[0], "[]"), strconv.FormatUint(port, 10))
+	host := strings.Trim(parts[0], "[]")
+	if host == "" {
+		return "", LobbyServer{}
+	}
+	addr := net.JoinHostPort(host, strconv.FormatUint(port, 10))
 	if label == "" {
 		label = addr
 	}
-	return LobbyServer{Addr: addr, Name: label}, true
+	return kind, LobbyServer{Addr: addr, Name: label}
 }
 
 func NewClient(ctx context.Context, login, pass string) (*Client, error) {

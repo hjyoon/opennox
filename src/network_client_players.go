@@ -66,7 +66,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 			return -1
 		}
 		player.SetName(player.Info().Name() + player.Info().NameSuff())
-		if legacy.InternetGameFlag_85B7B0() != 0 {
+		if hasWestwoodPlayerLadder() {
 			player.WOLLadderRankWord = 0
 			legacy.RequestWOLPlayerLadder_41D670(player.WOLLoginName())
 		}

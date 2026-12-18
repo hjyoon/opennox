@@ -16,7 +16,9 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 const (
@@ -47,6 +49,7 @@ type westwoodLobbyScreen struct {
 	root, dialog, locale, wait *gui.Window
 	anim                       *gui.Anim
 	client                     *xwis.Client
+	ladderAddr                 string
 	chat                       *xwis.Chat
 	profile                    westwoodProfile
 	profiles                   westwoodProfiles
@@ -79,13 +82,19 @@ type westwoodLobbyResult struct {
 }
 
 func init() {
+	legacy.ActiveWestwoodLadderServer = func() (string, uint32) {
+		return westwoodLadderAddress(), xwis.NoxProductSKU
+	}
 	gui.RegisterState(westwoodLobbyState, "Westwood Online Lobby", func() bool {
 		return winWestwoodLobby != nil && winWestwoodLobby.show()
 	})
 }
 
-func openWestwoodLobby(profile westwoodProfile, profiles westwoodProfiles, profilePath string, cli *xwis.Client) bool {
-	st := &westwoodLobbyScreen{client: cli, profile: profile, profiles: profiles, profilePath: profilePath}
+func openWestwoodLobby(profile westwoodProfile, profiles westwoodProfiles, profilePath string, session westwoodLoginResult) bool {
+	cli := session.client
+	st := &westwoodLobbyScreen{
+		client: cli, ladderAddr: session.ladderAddr, profile: profile, profiles: profiles, profilePath: profilePath,
+	}
 	if cli != nil {
 		st.chat = cli.Chat()
 	}
@@ -94,6 +103,24 @@ func openWestwoodLobby(profile westwoodProfile, profiles westwoodProfiles, profi
 	}
 	winWestwoodLobby = st
 	return true
+}
+
+func westwoodLadderAddress() string {
+	st := winWestwoodLobby
+	if st == nil || st.client == nil || st.ladderAddr == "" || st.disconnected ||
+		noxServer == nil || !noxServer.Announce || !noxflags.HasGame(noxflags.GameOnline) {
+		return ""
+	}
+	select {
+	case <-st.client.Done():
+		return ""
+	default:
+		return st.ladderAddr
+	}
+}
+
+func hasWestwoodPlayerLadder() bool {
+	return legacy.InternetGameFlag_85B7B0() != 0 || westwoodLadderAddress() != ""
 }
 
 func chatRooms(rooms []xwis.Room) []xwis.Room {
@@ -613,6 +640,7 @@ func closeWestwoodLobby() {
 	if st == nil {
 		return
 	}
+	legacy.CancelWOLLadderRequests()
 	st.cancelRequest()
 	closeWestwoodAccount(st.client)
 	if st.root != nil {

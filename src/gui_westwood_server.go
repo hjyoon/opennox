@@ -12,6 +12,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 type westwoodServerList struct {
@@ -34,7 +35,7 @@ func requestWestwoodServerList(load func(context.Context) ([]xwis.LobbyServer, e
 	return cancel, result
 }
 
-func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerList {
+func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwoodServerList {
 	// GAME.EXE 449530 opens servlist.wnd during login and from the lobby.
 	const (
 		listID   = 1961
@@ -63,7 +64,7 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 				i := gui.EventRespInt(view.list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
 				if i >= 0 && i < len(view.servers) {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					choose(view.servers[i].Addr)
+					choose(view.servers[i])
 				}
 			case cancelID:
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -111,15 +112,15 @@ func (st *westwoodLobbyScreen) showServers() {
 	})
 }
 
-func (st *westwoodLobbyScreen) switchServer(addr string) {
+func (st *westwoodLobbyScreen) switchServer(selected xwis.LobbyServer) {
 	old, profile := st.client, st.profile
 	country, options := st.profiles.Country, st.profiles.Chat
 	st.closeDialog()
-	var replacement *xwis.Client
+	var replacement westwoodLoginResult
 	var rooms []xwis.Room
 	if st.run("Noxworld.c:ConChatServ", func(ctx context.Context) westwoodLobbyResult {
 		_ = old.Close()
-		login := authenticateWestwoodLogin(ctx, addr, profile, country, options)
+		login := authenticateWestwoodLogin(ctx, selected, profile, country, options)
 		if login.err != nil {
 			return westwoodLobbyResult{err: login.err}
 		}
@@ -130,7 +131,7 @@ func (st *westwoodLobbyScreen) switchServer(addr string) {
 			_ = cli.Close()
 			return westwoodLobbyResult{err: err}
 		}
-		replacement = cli
+		replacement = login
 		return westwoodLobbyResult{client: cli}
 	}, func(err error) {
 		if err == nil {
@@ -147,8 +148,11 @@ func (st *westwoodLobbyScreen) switchServer(addr string) {
 	}
 }
 
-func (st *westwoodLobbyScreen) replaceServer(cli *xwis.Client, rooms []xwis.Room) {
+func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult, rooms []xwis.Room) {
+	legacy.CancelWOLLadderRequests()
+	cli := session.client
 	st.client, st.chat = cli, cli.Chat()
+	st.ladderAddr = session.ladderAddr
 	st.disconnected = false
 	st.channel, st.recipient, st.users = "", "", nil
 	st.revision, st.lastLine = ^uint64(0), 0

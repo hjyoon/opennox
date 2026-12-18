@@ -3,8 +3,9 @@ package legacy
 import (
 	"bytes"
 	"encoding/binary"
+	"slices"
+	"strings"
 	"time"
-	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -55,74 +56,74 @@ const (
 	gameStatsHeaderSizePE32           = 0x280
 )
 
-type nativeStatsField struct {
-	name   [4]byte
-	kind   uint16
-	length uint16
-	data   unsafe.Pointer
-	next   *nativeStatsField
+type statsField struct {
+	name [4]byte
+	kind uint16
+	data []byte
 }
 
-func statsFieldData(kind, length uint16, data unsafe.Pointer) []byte {
-	if kind == 7 {
-		length = uint16(alloc.StrLen((*byte)(data)) + 1)
-	}
-	return unsafe.Slice((*byte)(data), int(length))
-}
+type statsFields []statsField
 
-func statsPrependField(head *nativeStatsField, name string, kind, length uint16, data unsafe.Pointer) *nativeStatsField {
-	payload := bytes.Clone(statsFieldData(kind, length, data))
-	field := &nativeStatsField{
-		kind: kind, length: uint16(len(payload)), data: unsafe.Pointer(unsafe.SliceData(payload)), next: head,
-	}
+func (fields *statsFields) add(name string, kind uint16, data []byte) {
+	length := uint16(len(data))
+	field := statsField{kind: kind, data: bytes.Clone(data[:length])}
 	copy(field.name[:], name)
-	return field
+	*fields = append(*fields, field)
 }
 
-func statsFieldUint8(head *nativeStatsField, name string, value uint8) *nativeStatsField {
-	return statsPrependField(head, name, 2, 1, unsafe.Pointer(&value))
+func (fields *statsFields) addUint8(name string, value uint8) {
+	fields.add(name, 2, []byte{value})
 }
 
-func statsFieldUint16(head *nativeStatsField, name string, value uint16) *nativeStatsField {
-	return statsPrependField(head, name, 3, 2, unsafe.Pointer(&value))
+func (fields *statsFields) addUint16(name string, value uint16) {
+	var data [2]byte
+	binary.NativeEndian.PutUint16(data[:], value)
+	fields.add(name, 3, data[:])
 }
 
-func statsFieldUint32(head *nativeStatsField, name string, value uint32) *nativeStatsField {
-	return statsPrependField(head, name, 6, 4, unsafe.Pointer(&value))
+func (fields *statsFields) addUint32(name string, value uint32) {
+	var data [4]byte
+	binary.NativeEndian.PutUint32(data[:], value)
+	fields.add(name, 6, data[:])
 }
 
-func statsFieldString(head *nativeStatsField, name, value string) *nativeStatsField {
-	chars := append([]byte(value), 0)
-	return statsPrependField(head, name, 7, 0, unsafe.Pointer(&chars[0]))
+func (fields *statsFields) addString(name, value string) {
+	value, _, _ = strings.Cut(value, "\x00")
+	fields.add(name, 7, append([]byte(value), 0))
 }
 
-func statsFieldFromHeader(head *nativeStatsField, name string, kind uint16, data []byte) *nativeStatsField {
+func (fields *statsFields) addHeader(name string, kind uint16, data []byte) {
 	switch kind {
 	case 2:
-		return statsFieldUint8(head, name, data[0])
+		fields.add(name, kind, data[:1])
 	case 3:
-		return statsFieldUint16(head, name, binary.NativeEndian.Uint16(data))
+		fields.add(name, kind, data[:2])
 	case 6:
-		return statsFieldUint32(head, name, binary.NativeEndian.Uint32(data))
+		fields.add(name, kind, data[:4])
 	case 7:
-		return statsPrependField(head, name, 7, 0, unsafe.Pointer(&data[0]))
+		fields.addString(name, alloc.GoStringS(data))
 	}
-	return head
 }
 
-func statsSerializeFields(head *nativeStatsField, length *uint32) []byte {
+func (fields statsFields) packet(length *uint32) []byte {
+	// GAME.EXE prepends each field, so the newest field appears first.
+	slices.Reverse(fields)
+	return statsSerializeFields(fields, length)
+}
+
+func statsSerializeFields(fields []statsField, length *uint32) []byte {
 	*length = 4
-	for field := head; field != nil; field = field.next {
-		*length += uint32(8 + ((int(field.length) + 3) &^ 3))
+	for _, field := range fields {
+		*length += uint32(8 + ((len(field.data) + 3) &^ 3))
 	}
 	out := make([]byte, int(*length))
 	binary.BigEndian.PutUint16(out, uint16(*length))
 	cursor := out[4:]
-	for field := head; field != nil; field = field.next {
+	for _, field := range fields {
 		copy(cursor, field.name[:])
 		binary.BigEndian.PutUint16(cursor[4:], field.kind)
-		binary.BigEndian.PutUint16(cursor[6:], field.length)
-		data := unsafe.Slice((*byte)(field.data), int(field.length))
+		data := field.data
+		binary.BigEndian.PutUint16(cursor[6:], uint16(len(data)))
 		switch field.kind {
 		case 3, 4:
 			binary.BigEndian.PutUint16(cursor[8:], binary.NativeEndian.Uint16(data))
@@ -131,7 +132,7 @@ func statsSerializeFields(head *nativeStatsField, length *uint32) []byte {
 		default:
 			copy(cursor[8:], data)
 		}
-		cursor = cursor[8+((int(field.length)+3)&^3):]
+		cursor = cursor[8+((len(data)+3)&^3):]
 	}
 	return out
 }
@@ -187,7 +188,7 @@ func statsPlayerTag(offset uintptr, index uint32) string {
 }
 
 func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pairs int16, length *uint32) []byte {
-	var head *nativeStatsField
+	var reportFields statsFields
 	fields := [...]struct {
 		name   string
 		kind   uint16
@@ -206,45 +207,45 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		{"DURA", 6, gameStatsDurationFieldOffset},
 	}
 	for _, field := range fields {
-		head = statsFieldFromHeader(head, field.name, field.kind, header[field.offset:])
+		reportFields.addHeader(field.name, field.kind, header[field.offset:])
 	}
-	head = statsFieldUint8(head, "FINI", 1)
-	head = statsFieldUint8(head, "TRNY", header[gameStatsTournamentFieldOffset])
+	reportFields.addUint8("FINI", 1)
+	reportFields.addUint8("TRNY", header[gameStatsTournamentFieldOffset])
 	sequence := memmap.PtrUint32(0x5D4594, 741668)
 	switch mode {
 	case gameStatsReportInitial:
 		*sequence = 0
-		head = statsFieldUint32(head, "SEQU", 0)
-		head = statsFieldUint8(head, "ENDF", 0)
-		head = statsFieldUint16(head, statsFieldTag(71872), 0xffff)
+		reportFields.addUint32("SEQU", 0)
+		reportFields.addUint8("ENDF", 0)
+		reportFields.addUint16(statsFieldTag(71872), 0xffff)
 	case gameStatsReportInterim, gameStatsReportFinal:
 		*sequence++
-		head = statsFieldUint32(head, "SEQU", *sequence)
-		head = statsFieldUint8(head, "ENDF", uint8(bool2int(mode == gameStatsReportFinal)))
+		reportFields.addUint32("SEQU", *sequence)
+		reportFields.addUint8("ENDF", uint8(bool2int(mode == gameStatsReportFinal)))
 		playerTag, pairTag := uintptr(71928), uintptr(71936)
 		if mode == gameStatsReportFinal {
 			playerTag, pairTag = 71896, 71904
 		}
 		count := binary.NativeEndian.Uint16(header[gameStatsPlayerCountFieldOffset:])
-		head = statsFieldUint16(head, statsFieldTag(playerTag), count)
+		reportFields.addUint16(statsFieldTag(playerTag), count)
 		current := memmap.PtrUint32(0x5D4594, 741660)
 		*current = 0
 		for int32(*current) < int32(int16(count)) {
 			i := *current
-			head = statsFieldString(head, statsPlayerTag(71488, i), columns.names[i])
-			head = statsFieldUint32(head, statsPlayerTag(71496, i), columns.ips[i])
-			head = statsFieldUint32(head, statsPlayerTag(71512, i), columns.teams[i])
-			head = statsFieldUint8(head, statsPlayerTag(71504, i), columns.classes[i])
-			head = statsFieldUint8(head, statsPlayerTag(71520, i), columns.active[i])
-			head = statsFieldUint32(head, statsPlayerTag(71528, i), columns.durations[i])
-			head = statsFieldUint8(head, statsPlayerTag(71536, i), columns.participants[i])
+			reportFields.addString(statsPlayerTag(71488, i), columns.names[i])
+			reportFields.addUint32(statsPlayerTag(71496, i), columns.ips[i])
+			reportFields.addUint32(statsPlayerTag(71512, i), columns.teams[i])
+			reportFields.addUint8(statsPlayerTag(71504, i), columns.classes[i])
+			reportFields.addUint8(statsPlayerTag(71520, i), columns.active[i])
+			reportFields.addUint32(statsPlayerTag(71528, i), columns.durations[i])
+			reportFields.addUint8(statsPlayerTag(71536, i), columns.participants[i])
 			*current++
 		}
 		pairLength := uint16(2 * int(pairs))
 		data := columns.pairs[:int(pairLength)]
-		head = statsPrependField(head, statsFieldTag(pairTag), 20, pairLength, unsafe.Pointer(unsafe.SliceData(data)))
+		reportFields.add(statsFieldTag(pairTag), 20, data)
 	}
-	return statsSerializeFields(head, length)
+	return reportFields.packet(length)
 }
 
 func statsReport(columns *nativeStatsColumns, header []byte, mode int) int32 {

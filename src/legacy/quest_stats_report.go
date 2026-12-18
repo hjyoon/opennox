@@ -147,8 +147,8 @@ func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
 }
 
 func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, length *uint32) []byte {
-	var head *nativeStatsField
-	fields := [...]struct {
+	var fields statsFields
+	headerFields := [...]struct {
 		tag    uintptr
 		kind   uint16
 		offset int
@@ -162,25 +162,25 @@ func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, leng
 		{0x598938 - statsFieldTagBase_587000, 2, questStatsTournamentFieldOffset},
 		{0x598940 - statsFieldTagBase_587000, 3, questStatsPlayerCountFieldOffset},
 	}
-	for _, field := range fields {
-		head = statsFieldFromHeader(head, statsFieldTag(field.tag), field.kind, header[field.offset:])
+	for _, field := range headerFields {
+		fields.addHeader(statsFieldTag(field.tag), field.kind, header[field.offset:])
 	}
 	sequence := memmap.PtrUint32(0x5D4594, questStatsSequenceOffset_6896BC)
-	head = statsFieldUint32(head, statsFieldTag(questStatsSequenceTag_598948), *sequence)
+	fields.addUint32(statsFieldTag(questStatsSequenceTag_598948), *sequence)
 	current := memmap.PtrUint32(0x5D4594, questStatsPlayerIndexOffset_6896B4)
 	*current = 0
 	for count := questStatsPlayerCount(header); int(*current) < count; *current++ {
 		index := *current
 		name := unsafe.Slice(columns.names, count)[index]
-		head = statsPrependField(head, statsPlayerTag(questStatsPlayerNameTag_598778, index), 7, 0, unsafe.Pointer(name))
-		head = statsFieldUint32(head, statsPlayerTag(questStatsPlayerIPTag_598780, index), unsafe.Slice(columns.ips, count)[index])
-		head = statsFieldUint8(head, statsPlayerTag(questStatsPlayerClassTag_598788, index), unsafe.Slice(columns.classes, count)[index])
+		fields.addString(statsPlayerTag(questStatsPlayerNameTag_598778, index), alloc.GoString(name))
+		fields.addUint32(statsPlayerTag(questStatsPlayerIPTag_598780, index), unsafe.Slice(columns.ips, count)[index])
+		fields.addUint8(statsPlayerTag(questStatsPlayerClassTag_598788, index), unsafe.Slice(columns.classes, count)[index])
 		for i, score := range columns.scores {
 			tag := statsPlayerTag(questStatsFirstScoreTag_598790+8*uintptr(i), index)
-			head = statsFieldUint32(head, tag, unsafe.Slice(score, count)[index])
+			fields.addUint32(tag, unsafe.Slice(score, count)[index])
 		}
 	}
-	packet := statsSerializeFields(head, length)
+	packet := fields.packet(length)
 	*sequence++
 	return packet
 }

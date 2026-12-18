@@ -124,6 +124,10 @@ func (ch *Chat) Join(ctx context.Context, id string) error {
 	if err := c.lockWhenAvailable(ctx); err != nil {
 		return err
 	}
+	if c.joinedGame != nil && !c.joinedGame.closed {
+		c.mu.Unlock()
+		return ErrChatJoinDenied
+	}
 	if strings.EqualFold(ch.currentChannel(), id) {
 		c.mu.Unlock()
 		return ch.RefreshUsers(ctx)
@@ -240,13 +244,21 @@ func (ch *Chat) Send(ctx context.Context, recipient, text string, action bool) e
 }
 
 func (ch *Chat) receive(msg *irc.Message) {
-	ch.mu.Lock()
-	defer ch.mu.Unlock()
 	var name string
 	if msg.Prefix != nil {
 		name = msg.Name
 	}
 	own := strings.EqualFold(name, ch.client.login)
+	var joinRoom string
+	if msg.Command == "JOIN" {
+		joinRoom = ircChannel(msg.Params)
+		// An own game acknowledgement can arrive as JOIN on this connection.
+		if joinRoom == "" || own && ch.client.isGameJoin(joinRoom) {
+			return
+		}
+	}
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
 	switch msg.Command {
 	case "321":
 		ch.listedUsers = nil
@@ -264,16 +276,11 @@ func (ch *Chat) receive(msg *irc.Message) {
 		}
 		ch.listedUsers = nil
 	case "JOIN":
-		room := ircChannel(msg.Params)
-		// JOINGAME can echo a JOIN on this same account connection.
-		if room == "" || own && strings.EqualFold(room, ch.client.gameChannel()) {
-			return
+		if own && !strings.EqualFold(joinRoom, ch.channel) {
+			ch.setChannel(joinRoom)
 		}
-		if own && !strings.EqualFold(room, ch.channel) {
-			ch.setChannel(room)
-		}
-		if strings.EqualFold(room, ch.channel) && ch.addUser(name) && !own {
-			ch.adjustRoomUsers(room, 1)
+		if strings.EqualFold(joinRoom, ch.channel) && ch.addUser(name) && !own {
+			ch.adjustRoomUsers(joinRoom, 1)
 		}
 	case "PART", "KICK":
 		room := ircChannel(msg.Params)

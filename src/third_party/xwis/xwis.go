@@ -286,17 +286,19 @@ func (s *readStream) Close() error {
 }
 
 type Client struct {
-	addr  string
-	login string
-	motd  []string // set during lobby login
-	mu    sync.Mutex
-	c     net.Conn
-	w     *writer
-	r     *reader // owned by readLoop
-	stop  chan struct{}
-	done  chan struct{}
-	read  *readStream
-	chat  *Chat
+	addr       string
+	login      string
+	motd       []string // set during lobby login
+	mu         sync.Mutex
+	c          net.Conn
+	w          *writer
+	r          *reader // owned by readLoop
+	stop       chan struct{}
+	done       chan struct{}
+	read       *readStream
+	chat       *Chat
+	joinedGame *JoinedGame       // protected by mu
+	squadTags  map[uint32]string // protected by mu
 }
 
 // Address returns the endpoint used to open this connection.

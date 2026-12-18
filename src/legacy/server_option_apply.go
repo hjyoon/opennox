@@ -59,8 +59,11 @@ func finishServerOptionApply_459150() int8 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
 		GetServer().SetGameModeTimeLimitMinutes_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
 	}
-	if different && FinishWOLRoundStats_4D26A1() {
-		SetLegacyInputSlotFrame_416150(WOLStatsReportInputSlot, 0)
+	if different {
+		if FinishWOLRoundStats_4D26A1() {
+			SetLegacyInputSlotFrame_416150(WOLStatsReportInputSlot, 0)
+		}
+		RequestWOLMapStart_41D650(settings.NewGame)
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		const optionFlags = noxflags.GameIndividualLadder | noxflags.GameClanLadder

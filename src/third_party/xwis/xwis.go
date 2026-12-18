@@ -46,10 +46,11 @@ type LobbyServer struct {
 
 // WestwoodGameServices describes the classic game services announced by WHERETO.
 type WestwoodGameServices struct {
-	StartRound   bool
 	Gameres      string
 	QuestGameres string
 }
+
+func (s WestwoodGameServices) HasGameres() bool { return s.Gameres != "" || s.QuestGameres != "" }
 
 // NewGuestLogin generates a temporary XWIS login name.
 func NewGuestLogin() string {
@@ -121,9 +122,7 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 		case "607":
 			for i := range out {
 				out[i].LadderAddr = ladderAddr
-				classicChat := out[i].GameServices.StartRound
 				out[i].GameServices = gameServices
-				out[i].GameServices.StartRound = classicChat || gameServices.StartRound
 			}
 			return out, nil
 		case "605":
@@ -145,7 +144,6 @@ func listLobbyServers(ctx context.Context, conn net.Conn, name string) ([]LobbyS
 				case gameServices.QuestGameres == "" && strings.EqualFold(server.Name, "Quest gameres server"):
 					gameServices.QuestGameres = server.Addr
 				}
-				gameServices.StartRound = gameServices.Gameres != "" || gameServices.QuestGameres != ""
 			}
 		}
 	}
@@ -167,13 +165,11 @@ func parseDirectoryService(line string) (string, LobbyServer) {
 		label, _, _ = strings.Cut(label, " ")
 	}
 	kind := "IRC"
-	classicChat := false
 	if prefix, name, ok := strings.Cut(label, ":"); ok {
 		// XWIS sends the numeric chat service type. Other WOL directories
 		// use the IRC service label.
 		if prefix != "0" {
 			kind = strings.ToUpper(prefix)
-			classicChat = kind == "IRC"
 		}
 		if kind != "IRC" && kind != "LAD" && kind != "GAM" {
 			return "", LobbyServer{}
@@ -188,7 +184,7 @@ func parseDirectoryService(line string) (string, LobbyServer) {
 	if label == "" {
 		label = addr
 	}
-	return kind, LobbyServer{Addr: addr, Name: label, GameServices: WestwoodGameServices{StartRound: classicChat}}
+	return kind, LobbyServer{Addr: addr, Name: label}
 }
 
 func NewClient(ctx context.Context, login, pass string) (*Client, error) {

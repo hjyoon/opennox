@@ -65,7 +65,7 @@ func fillSessionStatsHeader_426150() {
 	binary.NativeEndian.PutUint16(header[gameStatsPlayerCountFieldOffset:], uint16(settings.CurrentPlayerCount))
 	putWord(header[gameStatsMaxPlayersFieldOffset:], uint32(settings.MaxPlayerCount))
 	putWord(header[gameStatsWOLGameIDFieldOffset:], settings.WOLGameID)
-	putWord(header[gameStatsProductSKUFieldOffset:], wolProductSKU_4200E0())
+	putWord(header[gameStatsProductSKUFieldOffset:], wolStatsProductSKU())
 	header[gameStatsTournamentFieldOffset] = byte(bool2int(noxflags.GameFlag(game.GameFlags).Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder)))
 	mode := noxflags.GameFlag(game.GameFlags)
 	for report, flag := range [...]noxflags.GameFlag{
@@ -106,7 +106,7 @@ func FinishGameStats_4264D0() { finishGameStats_4264D0() }
 // FinishWOLRoundStats_4D26A1 handles the local reports shared by round
 // intermission and a map change from the server options.
 func FinishWOLRoundStats_4D26A1() bool {
-	if ConnectionMode_43AF70() != 1 || noxflags.HasGame(noxflags.GameModeChat) {
+	if !WOLGameStatsEnabled() || noxflags.HasGame(noxflags.GameModeChat) {
 		return false
 	}
 	flushStatsReport4263C0()

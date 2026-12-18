@@ -54,9 +54,10 @@ type westwoodOnlineScreen struct {
 type westwoodAuthenticator func(context.Context, xwis.LobbyServer, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
 
 type westwoodLoginResult struct {
-	client     *xwis.Client
-	ladderAddr string
-	err        error
+	client       *xwis.Client
+	ladderAddr   string
+	gameServices xwis.WestwoodGameServices
+	err          error
 }
 
 type westwoodLoginAttempt struct {
@@ -541,7 +542,7 @@ func authenticateWestwoodLogin(ctx context.Context, server xwis.LobbyServer, pro
 		_ = cli.Close()
 		return westwoodLoginResult{err: err}
 	}
-	return westwoodLoginResult{client: cli, ladderAddr: server.LadderAddr}
+	return westwoodLoginResult{client: cli, ladderAddr: server.LadderAddr, gameServices: server.GameServices}
 }
 
 func setWestwoodChatOptions(ctx context.Context, cli *xwis.Client, country int, options westwoodChatOptions) error {

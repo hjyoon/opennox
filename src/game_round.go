@@ -17,17 +17,20 @@ const (
 // tickRoundIntermission_4D2670 processes the original result delay and the
 // queued player traffic until the next round can be prepared.
 func (s *Server) tickRoundIntermission_4D2670(wolListingUpdatePending bool) {
-	beginRoundEndDelay_4D2670()
+	s.beginRoundEndDelay_4D2670()
 	s.waitForNextRound_4D26EE(wolListingUpdatePending)
 }
 
 // beginRoundEndDelay_4D2670 initializes the deadline and refreshes the results.
 // GAME.EXE PE32 file offset 0xD2670.
-func beginRoundEndDelay_4D2670() {
+func (s *Server) beginRoundEndDelay_4D2670() {
 	if memmap.Uint64(0x5D4594, roundEndDeadlineOffset_74E718) == 0 {
 		*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = platformTicks() + roundEndDelayMillis
 		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 		legacy.FinishWOLRoundStats_4D26A1()
+		if legacy.ConnectionMode_43AF70() == 1 || s.srvReg.westwood.connected() {
+			legacy.RequestWOLMapStart_41D650(activeGameSettingsRecord_4165B0().NewGame)
+		}
 		netstr.Log.Println("EndGame")
 		legacy.RefreshClientRankRows_46DCC0()
 	}

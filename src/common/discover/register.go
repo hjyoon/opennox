@@ -41,10 +41,12 @@ func NewServer(info GameInfo) *RegServer {
 func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
 	ctx, stop := context.WithCancel(context.Background())
 	s := &RegServer{
-		stop:  stop,
-		ticks: make(chan time.Time, 1),
-		xwis:  make(chan struct{}, 1),
-		cur:   info,
+		stop:        stop,
+		done:        ctx.Done(),
+		ticks:       make(chan time.Time, 1),
+		xwis:        make(chan struct{}, 1),
+		roundStarts: make(chan chan WestwoodRoundStartResult, 1),
+		cur:         info,
 	}
 	if account == nil {
 		s.guestLogin = xwis.NewGuestLogin()
@@ -76,15 +78,39 @@ func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
 }
 
 type RegServer struct {
-	wg    errgroup.Group
-	stop  func()
-	ticks chan time.Time
-	xwis  chan struct{}
+	wg          errgroup.Group
+	stop        func()
+	done        <-chan struct{}
+	ticks       chan time.Time
+	xwis        chan struct{}
+	roundStarts chan chan WestwoodRoundStartResult
 
 	guestLogin string // Kept for the lifetime of the registration, including reconnects.
 
 	mu  sync.RWMutex
 	cur GameInfo
+}
+
+// WestwoodRoundStartResult carries the ID assigned by the game channel.
+type WestwoodRoundStartResult struct {
+	ID  uint32
+	Err error
+}
+
+// RequestWestwoodRoundStart queues a classic game start on this registration.
+func (s *RegServer) RequestWestwoodRoundStart() <-chan WestwoodRoundStartResult {
+	select {
+	case <-s.done:
+		return nil
+	default:
+	}
+	reply := make(chan WestwoodRoundStartResult, 1)
+	select {
+	case s.roundStarts <- reply:
+		return reply
+	default:
+		return nil
+	}
 }
 
 // GuestLogin returns the temporary username used to publish a game without an account.
@@ -192,19 +218,39 @@ func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client) error
 		return err
 	}
 	defer game.Close()
+	roundCtx, cancelRound := context.WithCancel(ctx)
+	nextRound := s.roundStarts
+	var roundDone <-chan struct{}
+	defer func() {
+		cancelRound()
+		if roundDone != nil {
+			<-roundDone
+		}
+	}()
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-cli.Done():
 			return xwis.ErrClientClosed
+		case reply := <-nextRound:
+			info := s.info().XWIS
+			done := make(chan struct{})
+			roundDone, nextRound = done, nil
+			go func() {
+				defer close(done)
+				id, err := game.StartRound(roundCtx, info)
+				reply <- WestwoodRoundStartResult{ID: id, Err: err}
+			}()
+		case <-roundDone:
+			roundDone, nextRound = nil, s.roundStarts
 		case <-s.xwis:
-		}
-		update, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
-		err := game.Update(update, s.info().XWIS)
-		cancel()
-		if err != nil {
-			return err
+			update, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
+			err := game.Update(update, s.info().XWIS)
+			cancel()
+			if err != nil {
+				return err
+			}
 		}
 	}
 }

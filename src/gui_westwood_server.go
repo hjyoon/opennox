@@ -153,6 +153,7 @@ func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult, rooms 
 	cli := session.client
 	st.client, st.chat = cli, cli.Chat()
 	st.ladderAddr = session.ladderAddr
+	st.gameServices = session.gameServices
 	st.disconnected = false
 	st.channel, st.recipient, st.users = "", "", nil
 	st.revision, st.lastLine = ^uint64(0), 0

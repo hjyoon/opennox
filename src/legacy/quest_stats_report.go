@@ -57,7 +57,7 @@ func fillQuestStatsHeader_426320() {
 	header := questStatsHeader()
 	binary.NativeEndian.PutUint16(header[questStatsPlayerCountFieldOffset:], uint16(CountRoundParticipants_40A770()))
 	binary.NativeEndian.PutUint32(header[questStatsWOLGameIDFieldOffset:], settings.WOLGameID)
-	binary.NativeEndian.PutUint32(header[questStatsProductSKUFieldOffset:], wolProductSKU_4200E0())
+	binary.NativeEndian.PutUint32(header[questStatsProductSKUFieldOffset:], wolStatsProductSKU())
 	ladder := noxflags.GameFlag(game.GameFlags).Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
 	header[questStatsTournamentFieldOffset] = byte(bool2int(ladder))
 	const questGameType = 5

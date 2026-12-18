@@ -265,10 +265,15 @@ func encodeStatsReportNative(packet []byte, length *uint32) int32 {
 	}
 	var address [128]byte
 	var port uint16
-	if wolGameresEndpoint(&address[0], &port) == 0 {
+	var endpoint string
+	if wolGameresEndpoint(&address[0], &port) != 0 {
+		endpoint = net.JoinHostPort(alloc.GoStringS(address[:]), strconv.Itoa(int(port)))
+	} else {
+		endpoint, _ = westwoodGameresService()
+	}
+	if endpoint == "" {
 		return 1
 	}
-	endpoint := net.JoinHostPort(alloc.GoStringS(address[:]), strconv.Itoa(int(port)))
 	return int32(bool2int(startWOLGameresUpload_40DEA0(endpoint, encoded)))
 }
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -106,10 +107,34 @@ func FinishWOLLobbyShutdown_44632D() bool {
 	return true
 }
 
+// QueueWestwoodRoundStart schedules STARTG on the signed-in Go game channel.
+var QueueWestwoodRoundStart func() bool
+
 func RequestWOLGameListingUpdate_41D650() {
 	wolGameRecordByName_41F800(wolLoginNameBuffer_656E78())
-	// The matching record is sent through the old Westwood service in GAME.EXE.
-	*memmap.PtrUint32(0x5D4594, wolGameListingUpdatePendingOffset_62F188) = 1
+	if QueueWestwoodRoundStart != nil {
+		QueueWestwoodRoundStart()
+	}
+	gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 1)
+}
+
+// RequestWOLMapStart_41D650 applies the shared conditions at 00459249 and 004D26A1.
+func RequestWOLMapStart_41D650(newGame byte) {
+	if newGame != 0 {
+		return
+	}
+	if ConnectionMode_43AF70() == 1 {
+		RequestWOLGameListingUpdate_41D650()
+	} else if QueueWestwoodRoundStart != nil && QueueWestwoodRoundStart() {
+		gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 1)
+	}
+}
+
+// ApplyWOLGameID_416670 is called on the game thread after a successful STARTG
+// response. GAME.EXE 0040C670 passes the server's DWORD even when it is zero.
+func ApplyWOLGameID_416670(id uint32) {
+	gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 0)
+	(*server.Settings)(serverSettingsAddress_416640()).WOLGameID = id
 }
 
 func ResetWOLStateQueue_41DA10(state int) { resetWOLStateQueue_41DA10(int32(state)) }

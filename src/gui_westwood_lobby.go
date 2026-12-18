@@ -50,6 +50,7 @@ type westwoodLobbyScreen struct {
 	anim                       *gui.Anim
 	client                     *xwis.Client
 	ladderAddr                 string
+	gameServices               xwis.WestwoodGameServices
 	chat                       *xwis.Chat
 	profile                    westwoodProfile
 	profiles                   westwoodProfiles
@@ -93,7 +94,8 @@ func init() {
 func openWestwoodLobby(profile westwoodProfile, profiles westwoodProfiles, profilePath string, session westwoodLoginResult) bool {
 	cli := session.client
 	st := &westwoodLobbyScreen{
-		client: cli, ladderAddr: session.ladderAddr, profile: profile, profiles: profiles, profilePath: profilePath,
+		client: cli, ladderAddr: session.ladderAddr, gameServices: session.gameServices,
+		profile: profile, profiles: profiles, profilePath: profilePath,
 	}
 	if cli != nil {
 		st.chat = cli.Chat()

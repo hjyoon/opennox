@@ -266,10 +266,7 @@ func TestParseDirectoryService(t *testing.T) {
 	require.Equal(t, LobbyServer{Addr: "xwis.net:4000", Name: "XWIS"}, server)
 	kind, server = parseDirectoryService("west.example 4000 'IRC:Westwood West' -8 0 0")
 	require.Equal(t, "IRC", kind)
-	require.Equal(t, LobbyServer{
-		Addr: "west.example:4000", Name: "Westwood West",
-		GameServices: WestwoodGameServices{StartRound: true},
-	}, server)
+	require.Equal(t, LobbyServer{Addr: "west.example:4000", Name: "Westwood West"}, server)
 	kind, server = parseDirectoryService("west.example 4000 'LAD:Westwood Ladder' -8 0 0")
 	require.Equal(t, "LAD", kind)
 	require.Equal(t, LobbyServer{Addr: "west.example:4000", Name: "Westwood Ladder"}, server)
@@ -312,7 +309,7 @@ func TestLobbyDirectoryKeepsFirstValidGameServices(t *testing.T) {
 	servers, err := listLobbyServers(ctx, client, "TestNox")
 	require.NoError(t, err)
 	require.NoError(t, <-serverErr)
-	services := WestwoodGameServices{StartRound: true, Gameres: "127.0.0.1:5004", QuestGameres: "127.0.0.1:5006"}
+	services := WestwoodGameServices{Gameres: "127.0.0.1:5004", QuestGameres: "127.0.0.1:5006"}
 	require.Equal(t, []LobbyServer{
 		{Addr: "127.0.0.1:5000", Name: "Westwood East", LadderAddr: "127.0.0.1:5001", GameServices: services},
 		{Addr: "127.0.0.1:5003", Name: "Westwood West", LadderAddr: "127.0.0.1:5001", GameServices: services},

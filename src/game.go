@@ -362,8 +362,9 @@ func setSoloQuestMenuRequest_4D6F90(request uint32) {
 }
 
 type srvReg struct {
-	cur xwisInfoShort
-	srv *discover.RegServer
+	cur      xwisInfoShort
+	srv      *discover.RegServer
+	westwood westwoodMatch
 }
 
 // startHostOrJoinFromLobby_43B4D0 dispatches the lobby selection after player
@@ -519,6 +520,9 @@ func (s *Server) maybeRegisterGameOnline() {
 		var account *xwis.Client
 		if lobby := winWestwoodLobby; !isDedicatedServer && lobby != nil {
 			account = lobby.client
+			if account != nil && lobby.gameServices.HasGameres() {
+				s.srvReg.westwood = westwoodMatch{account: account, services: lobby.gameServices}
+			}
 		}
 		s.srvReg.srv = discover.NewServerWithXWISClient(info.GameInfo(), account)
 		return
@@ -535,6 +539,7 @@ func (s *Server) maybeStopRegister() {
 		s.srvReg.srv.Close()
 		s.srvReg.srv = nil
 	}
+	s.clearWestwoodMatch()
 }
 
 func initGameSession435CC0() error {
@@ -790,7 +795,8 @@ const (
 func (s *Server) tickServer_4D2580() bool {
 	defer s.RunTickHooks()
 	tickTime := platformTicks()
-	wolListingUpdatePending := false
+	s.receiveWestwoodRoundStart_40C670()
+	wolListingUpdatePending := s.srvReg.westwood.pending
 	if legacy.InternetGameFlag_85B7B0() == 0 {
 		s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	} else {
@@ -880,7 +886,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 
 // GAME.EXE 004D28D0 finalizes the outgoing Quest map before the load begins.
 func finishOutgoingWOLQuestMapStats_4D28D0() {
-	if noxflags.HasGame(noxflags.GameModeQuest) && legacy.ConnectionMode_43AF70() == 1 && !noxflags.HasGame(noxflags.GameModeChat) {
+	if noxflags.HasGame(noxflags.GameModeQuest) && legacy.WOLGameStatsEnabled() && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.FinishGameStats_4264D0()
 	}
 }
@@ -889,6 +895,7 @@ func finishOutgoingWOLQuestMapStats_4D28D0() {
 // after announcing a map.
 func (s *Server) updateWOLMapTransitionState_4D29CF() {
 	if legacy.ConnectionMode_43AF70() != 1 {
+		s.prepareWestwoodMapStats_4D2A23()
 		if !noxflags.HasGame(noxflags.GameModeChat) && westwoodLadderAddress() != "" {
 			legacy.RequestWOLPlayerLadders_41D6C0()
 		}

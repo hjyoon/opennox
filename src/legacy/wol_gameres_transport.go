@@ -7,6 +7,32 @@ import (
 	"time"
 )
 
+// ActiveWestwoodGameresServer supplies the report service for the current
+// confirmed round on the signed-in Go game channel.
+var ActiveWestwoodGameresServer func() (address string, sku uint32)
+
+func westwoodGameresService() (string, uint32) {
+	if ActiveWestwoodGameresServer == nil {
+		return "", 0
+	}
+	return ActiveWestwoodGameresServer()
+}
+
+func WOLGameStatsEnabled() bool {
+	if ConnectionMode_43AF70() == 1 {
+		return true
+	}
+	address, _ := westwoodGameresService()
+	return address != ""
+}
+
+func wolStatsProductSKU() uint32 {
+	if address, sku := westwoodGameresService(); ConnectionMode_43AF70() != 1 && address != "" {
+		return sku
+	}
+	return wolProductSKU_4200E0()
+}
+
 // WOLAPI.dll 2100F0B0 gives NetUtil 45 seconds for a Gameres request.
 const wolGameresTimeout = 45 * time.Second
 

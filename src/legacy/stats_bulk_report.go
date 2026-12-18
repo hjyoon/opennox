@@ -285,7 +285,7 @@ func flushStatsReport4263C0() int32 {
 		return 1
 	}
 	header := memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48)
-	players := memmap.Slice(0x5D4594, statsPlayerRecordsOffset_666DD0)[:0x2000]
+	players := memmap.Slice(0x5D4594, statsPlayerRecordsOffset_666DD0)[:statsPlayerRecordsSize]
 	pairs := memmap.Slice(0x5D4594, statsKillPairRecordsOffset_668DD4)[:0x20000]
 	statsBulkColumns.buildPlayers(header, players, int(statsPlayerCount_668DD0))
 	statsBulkColumns.buildPairs(pairs, statsKillPairCount_688DD4)

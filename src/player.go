@@ -391,9 +391,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	encodeNewPlayerAnnouncement_4DDA90(announcement[:], pl)
 	s.QueueUnsequencedImportantPacket_4E5420(int(playerIndex)|server.ImportantExcludeRecipient, announcement[:server.NewPlayerPacketSize], nil, 0)
 	pl.JoinPhase = server.PlayerJoinPending
-	if false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.TrackStatsPlayer_425F10(pl)
-	}
+	legacy.TrackJoiningPlayerStats_4DD84A(pl)
 	s.CreateObjectAt(punit, nil, s.Map.Center())
 	s.ObjectsAddPending()
 	var start types.Pointf

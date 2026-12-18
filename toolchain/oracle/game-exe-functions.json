@@ -34321,6 +34321,20 @@
       "purpose": "Stages an immediate datagram after previously staged bytes and writes it without advancing the staging cursor."
     },
     {
+      "name": "recordJoiningWestwoodPlayer_4DD84A",
+      "address": "0x004DD84A",
+      "size": 36,
+      "sha256": "b247456bab455bebc55b26022be1b9bb94220edc47f4a196e39e85a994b5ced6",
+      "purpose": "Registers the joining player in Westwood statistics after the announcement in non-chat connection mode 1."
+    },
+    {
+      "name": "trackStatsPlayer_425F10",
+      "address": "0x00425F10",
+      "size": 328,
+      "sha256": "3d68140cd5a2f9cdd68549f1cb1a5c427698559229a2020247f69c0c224d687a",
+      "purpose": "Populates the online non-Quest player record for an unregistered live slot."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

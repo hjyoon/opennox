@@ -15,6 +15,7 @@ import (
 
 const (
 	statsPlayerRecordsOffset_666DD0   = 0x666DD0 - 0x5D4594
+	statsPlayerRecordsSize            = 0x668DD0 - 0x666DD0
 	statsKillPairRecordsOffset_668DD4 = 0x668DD4 - 0x5D4594
 
 	statsPlayerRecordSize                  = 0x20 // PE32 stride at 00425F05.
@@ -150,4 +151,18 @@ func statsTrackPlayer425F10(player *server.Player) {
 	*memmap.PtrUint32(0x5D4594, base+statsPlayerTimeFieldOffset) = uint32(time.Now().Unix())
 	*memmap.PtrUint8(0x5D4594, base+statsPlayerDisconnectReasonFieldOffset) = 1
 	player.StatsRecordIndex = int32(index)
+}
+
+// TrackJoiningPlayerStats_4DD84A applies the Westwood game and chat checks
+// made after the player announcement at GAME.EXE 004DD84A.
+func TrackJoiningPlayerStats_4DD84A(player *server.Player) {
+	if ConnectionMode_43AF70() != 1 || noxflags.HasGame(noxflags.GameModeChat) {
+		return
+	}
+	// A kill report can still register both players before flushing the table.
+	const lateJoinRecordLimit = statsPlayerRecordsSize/statsPlayerRecordSize - 2
+	if TrackedStatsPlayerCount_668DD0() >= lateJoinRecordLimit {
+		return
+	}
+	statsTrackPlayer425F10(player)
 }

@@ -18,8 +18,7 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 
 	player := &Player{QuestParticipation: 1, questStagesCleared: ^uint32(0), questStatsChanged: 0x10}
 	unit := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
-	server := &Server{}
-	server.recordQuestStageCompletion4D60E0(unit)
+	QuestRecordStageCompletion4D60E0(unit)
 	if player.questStagesCleared != 0 || player.questStatsChanged != 0x11 {
 		t.Fatalf("progress = (%08x,%08x), want (00000000,00000011)", player.questStagesCleared, player.questStatsChanged)
 	}
@@ -27,14 +26,14 @@ func TestExitCollideNativeHelpers4E9090PreserveFixedWidthState(t *testing.T) {
 	player.QuestParticipation = 2
 	player.questStagesCleared = 9
 	player.questStatsChanged = 0x20
-	server.recordQuestStageCompletion4D60E0(unit)
+	QuestRecordStageCompletion4D60E0(unit)
 	if player.questStagesCleared != 9 || player.questStatsChanged != 0x20 {
 		t.Fatalf("non-exact Quest state changed progress to (%d,%08x)", player.questStagesCleared, player.questStatsChanged)
 	}
 
 	unit.ObjFlags = 0x20
 	player.QuestParticipation = 1
-	server.recordQuestStageCompletion4D60E0(unit)
+	QuestRecordStageCompletion4D60E0(unit)
 	if player.questStagesCleared != 9 || player.questStatsChanged != 0x20 {
 		t.Fatalf("flagged unit changed progress to (%d,%08x)", player.questStagesCleared, player.questStatsChanged)
 	}

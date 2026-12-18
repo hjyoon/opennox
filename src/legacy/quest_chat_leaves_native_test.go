@@ -23,7 +23,10 @@ func TestQuestSecretCreditNative4D61F0(t *testing.T) {
 	record := (*nox_playerInfo)(player.C())
 	record.field_4672, record.field_4676, record.field_4692 = 0xffffffff, 5, 2
 	unit.ObjFlags = object.FlagDestroyed
-	if sub_4D61F0(asObjectC(unit)) != nil || sub_4D61F0(nil) != nil || record.field_4672 != 0xffffffff {
+	if got := sub_4D61F0(asObjectC(unit)); unsafe.Pointer(got) != unsafe.Pointer(unit) {
+		t.Fatalf("destroyed unit returned %p, GAME.EXE returned %p", got, unit)
+	}
+	if sub_4D61F0(nil) != nil || record.field_4672 != 0xffffffff || record.field_4676 != 5 || record.field_4692 != 2 {
 		t.Fatal("destroyed or missing unit awarded secret credit")
 	}
 	unit.ObjFlags = object.FlagDead

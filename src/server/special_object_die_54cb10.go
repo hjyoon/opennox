@@ -166,7 +166,7 @@ func recordMonsterGeneratorDestroyed4D61B0(playerUnit *Object) {
 	if update == nil || update.Player == nil {
 		return
 	}
-	update.Player.RecordMonsterGeneratorDestroyed()
+	recordMonsterGeneratorCredit4D61B0(update)
 }
 
 // MonsterGeneratorDieNative54E630 restores GAME.EXE 0054E630 with

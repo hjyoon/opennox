@@ -8,7 +8,10 @@ func (unit *Object) RecordMonsterGeneratorCreditRaw4D61B0() {
 	if unit == nil || generatorCreditFlags4D61B0(unit)&0x20 != 0 {
 		return
 	}
-	update := generatorCreditUpdate4D61B0(unit)
+	recordMonsterGeneratorCredit4D61B0(generatorCreditUpdate4D61B0(unit))
+}
+
+func recordMonsterGeneratorCredit4D61B0(update *PlayerUpdateData) {
 	generatorCreditIncrement4D61B0(generatorCreditPlayer4D61B0(update))
 	// The counter can alias update.Player. Reload from the entry-cached update
 	// allocation after the increment, as the original does.

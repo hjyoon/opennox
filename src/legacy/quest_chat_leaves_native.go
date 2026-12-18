@@ -9,20 +9,12 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/object"
-
 	"github.com/opennox/opennox/v1/server"
 )
 
 //export sub_4D61F0
 func sub_4D61F0(unit *nox_object_t) *nox_playerInfo {
-	playerUnit := asObjectS(unit)
-	if playerUnit == nil || playerUnit.Flags().Has(object.FlagDestroyed) {
-		return nil
-	}
-	player := (*server.PlayerUpdateData)(playerUnit.UpdateData).Player
-	player.RecordSecretFound()
-	return (*nox_playerInfo)(player.C())
+	return (*nox_playerInfo)(server.QuestRecordSecretFound4D61F0(asObjectS(unit)))
 }
 
 //export sub_4D70B0

@@ -27,24 +27,6 @@ func pointerChainDetach50F490(session *server.TradeSession, owner *server.Object
 	return unsafe.Pointer(update)
 }
 
-func pointerChainStat4D60E0(owner *server.Object) unsafe.Pointer {
-	if owner.ObjFlags&32 != 0 {
-		return unsafe.Pointer(owner)
-	}
-	player := (*server.PlayerUpdateData)(owner.UpdateData).Player
-	player.RecordQuestStageCompletion4D60E0()
-	return unsafe.Pointer(player)
-}
-
-func pointerChainKill4D6170(owner *server.Object) unsafe.Pointer {
-	if owner == nil || owner.ObjFlags&32 != 0 {
-		return unsafe.Pointer(owner)
-	}
-	player := (*server.PlayerUpdateData)(owner.UpdateData).Player
-	player.RecordMonsterKilled()
-	return unsafe.Pointer(player)
-}
-
 func pointerChainLookup510DE0(owner *server.Object, code uint32) *server.Object {
 	update := (*server.PlayerUpdateData)(owner.UpdateData)
 	if update.TradeSession == nil {

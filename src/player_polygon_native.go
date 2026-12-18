@@ -142,9 +142,7 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 
 		playerBit := uint32(1) << uint(player.PlayerInd)
 		if polygon.Words[legacy.MapPolygonVisitedPlayersWord]&playerBit == 0 && byte(polygon.Words[legacy.MapPolygonFlagsWord])&legacy.MapPolygonSecretFlag != 0 && noxflags.HasGame(noxflags.GameModeQuest) {
-			if !unit.Flags().Has(object.FlagDestroyed) {
-				player.RecordSecretFound()
-			}
+			server.QuestRecordSecretFound4D61F0(unit)
 			s.NetPriMsgToPlayer(unit, "GeneralPrint:SecretFound", 0)
 			s.Audio.EventObj(sound.SoundSecretFound, unit, 0, 0)
 			for _, other := range s.Players.ListUnits() {

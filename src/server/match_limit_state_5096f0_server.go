@@ -52,7 +52,9 @@ func (s *Server) handleMatchTimerExpiryNative_5096F0(
 		loadQuestParticipation: func(player *Player) uint32 {
 			return player.QuestParticipation
 		},
-		recordQuestProgress:     s.recordQuestStageCompletion4D60E0,
+		recordQuestProgress: func(unit *Object) {
+			QuestRecordStageCompletion4D60E0(unit)
+		},
 		countdownOverrideActive: runtime.CountdownOverrideActive,
 		resolveTeamWinner:       runtime.ResolveTeamWinner,
 		resolveHighScoreWinner:  runtime.ResolveHighScoreWinner,

@@ -100,19 +100,6 @@ func (s *Server) exitCollideBroadcastUnit4E9090(code uint8, subject *Object) {
 	}
 }
 
-func (s *Server) recordQuestStageCompletion4D60E0(unit *Object) {
-	if uint8(unit.ObjFlags)&0x20 != 0 {
-		return
-	}
-	update := (*PlayerUpdateData)(unit.UpdateData)
-	player := update.Player
-	if player.QuestParticipation == 1 {
-		player.questStagesCleared++
-		player = update.Player
-		player.questStatsChanged |= 1
-	}
-}
-
 func (s *Server) resetQuestPlayerStats4D6000(unit *Object, currentQuestStage func() uint32) {
 	if unit == nil {
 		return
@@ -239,7 +226,7 @@ func exitCollideNative4E9090(
 		},
 		currentQuestStage: deps.currentQuestStage,
 		recordExitProgress: func(obj *Object) {
-			s.recordQuestStageCompletion4D60E0(obj)
+			QuestRecordStageCompletion4D60E0(obj)
 		},
 		loadQuestStage: func(player *Player) uint32 {
 			return player.QuestStage

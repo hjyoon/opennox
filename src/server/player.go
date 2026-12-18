@@ -963,37 +963,6 @@ func (p *Player) SetStatsCapacity(value uint16) {
 	}
 }
 
-// RecordSecretFound applies GAME.EXE sub_4D61F0's player bookkeeping. The
-// destroyed-unit guard remains at the call site because it belongs to the
-// object rather than Player.
-func (p *Player) RecordSecretFound() {
-	if p == nil {
-		return
-	}
-	p.questSecretsFound++
-	p.questStageSecrets++
-	p.questStatsChanged |= 0x10
-}
-
-// RecordMonsterKilled applies the Player bookkeeping stores performed by
-// GAME.EXE sub_4D6170 after its object-level destroyed guard.
-func (p *Player) RecordMonsterKilled() {
-	if p == nil {
-		return
-	}
-	p.questMonsterKills++
-	p.questStatsChanged |= 4
-}
-
-// RecordMonsterKilled4D6170 preserves sub_4D6170's object guard before
-// resolving the native-width Player pointer from PlayerUpdateData.
-func (obj *Object) RecordMonsterKilled4D6170() {
-	if obj == nil || obj.ObjFlags.Has(object.FlagDestroyed) {
-		return
-	}
-	obj.ControllingPlayer().RecordMonsterKilled()
-}
-
 func (p *Player) SetViewCenter(pos types.Pointf) {
 	p.ViewCenterPos = pos
 }

@@ -24,12 +24,12 @@ func sub_50F490(session *C.uint32_t, owner *C.nox_object_t) unsafe.Pointer {
 
 //export sub_4D60E0
 func sub_4D60E0(owner *C.nox_object_t) *C.uint32_t {
-	return (*C.uint32_t)(pointerChainStat4D60E0(asObjectS((*nox_object_t)(owner))))
+	return (*C.uint32_t)(server.QuestRecordStageCompletion4D60E0(asObjectS(owner)))
 }
 
 //export sub_4D6170
 func sub_4D6170(owner *C.nox_object_t) unsafe.Pointer {
-	return pointerChainKill4D6170(asObjectS((*nox_object_t)(owner)))
+	return server.QuestRecordMonsterKill4D6170(asObjectS(owner))
 }
 
 //export sub_510DE0

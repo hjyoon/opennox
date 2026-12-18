@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	questStatsDurationOffset_688DEC = 0x688DEC - 0x5D4594 // 00426552 stores elapsed time.
 	statsServerPortOffset_68954C    = 0x68954C - 0x5D4594
 	statsServerAddressOffset_689558 = 0x689558 - 0x5D4594
 )
@@ -24,17 +23,7 @@ func BeginGameStats_426060() {
 	port := int32(int16(srv.ServerPort()))
 	setStatsDestination_4282D0(alloc.InternCString(srv.GetOwnIP()), port)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		settings := (*[44]byte)(serverSettingsAddress_416640())
-		game := (*[54]byte)(gameSettingsRecordPointer_416590(0))
-		header := questStatsHeader()
-		binary.NativeEndian.PutUint16(header, uint16(CountRoundParticipants_40A770()))
-		binary.NativeEndian.PutUint32(header[4:], binary.NativeEndian.Uint32(settings[40:]))
-		binary.NativeEndian.PutUint32(header[8:], wolProductSKU_4200E0())
-		header[16] = byte(bool2int(game[53]&0xc0 != 0))
-		binary.NativeEndian.PutUint32(header[12:], 5)
-		statsCopyStringField(header[280:296], game[9:24])
-		statsCopyStringField(header[24:33], game[:8])
-		clearQuestStatsColumns()
+		fillQuestStatsHeader_426320()
 		return
 	}
 	if !noxflags.HasGame(noxflags.GameOnline) {
@@ -109,7 +98,7 @@ func FinishGameStats_4264D0() { finishGameStats_4264D0() }
 
 func finishGameStats_4264D0() int32 {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		*memmap.PtrUint32(0x5D4594, questStatsDurationOffset_688DEC) = uint32(time.Now().Unix()) - statsStartedUnix_666DC8
+		binary.NativeEndian.PutUint32(questStatsHeader()[questStatsDurationFieldOffset:], uint32(time.Now().Unix())-statsStartedUnix_666DC8)
 		return finishQuestStatsReport()
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {

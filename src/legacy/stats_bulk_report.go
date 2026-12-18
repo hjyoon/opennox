@@ -19,6 +19,7 @@ const (
 	gameStatsHeaderOffset_666B48     = 0x666B48 - 0x5D4594
 	gameStatsPairCountOffset_689550  = 0x689550 - 0x5D4594
 	gameStatsPacketSizeOffset_689554 = 0x689554 - 0x5D4594
+	statsFieldTagBase_587000         = 0x587000
 )
 
 // Offsets into the packed report header at PE32 00666B48.
@@ -95,6 +96,20 @@ func statsFieldString(head *nativeStatsField, name, value string) *nativeStatsFi
 	return statsPrependField(head, name, 7, 0, unsafe.Pointer(&chars[0]))
 }
 
+func statsFieldFromHeader(head *nativeStatsField, name string, kind uint16, data []byte) *nativeStatsField {
+	switch kind {
+	case 2:
+		return statsFieldUint8(head, name, data[0])
+	case 3:
+		return statsFieldUint16(head, name, binary.NativeEndian.Uint16(data))
+	case 6:
+		return statsFieldUint32(head, name, binary.NativeEndian.Uint32(data))
+	case 7:
+		return statsPrependField(head, name, 7, 0, unsafe.Pointer(&data[0]))
+	}
+	return head
+}
+
 func statsSerializeFields(head *nativeStatsField, length *uint32) []byte {
 	*length = 4
 	for field := head; field != nil; field = field.next {
@@ -163,11 +178,11 @@ func (c *nativeStatsColumns) buildPairs(records []byte, count uint32) {
 }
 
 func statsFieldTag(offset uintptr) string {
-	return alloc.GoStringS(memmap.PtrT[[4]byte](0x587000, offset)[:])
+	return alloc.GoStringS(memmap.PtrT[[4]byte](statsFieldTagBase_587000, offset)[:])
 }
 
 func statsPlayerTag(offset uintptr, index uint32) string {
-	*memmap.PtrUint8(0x587000, offset+3) = byte(index + '0')
+	*memmap.PtrUint8(statsFieldTagBase_587000, offset+3) = byte(index + '0')
 	return statsFieldTag(offset)
 }
 
@@ -191,15 +206,7 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		{"DURA", 6, gameStatsDurationFieldOffset},
 	}
 	for _, field := range fields {
-		data := header[field.offset:]
-		switch field.kind {
-		case 6:
-			head = statsFieldUint32(head, field.name, binary.NativeEndian.Uint32(data))
-		case 2:
-			head = statsFieldUint8(head, field.name, data[0])
-		case 7:
-			head = statsPrependField(head, field.name, 7, 0, unsafe.Pointer(&data[0]))
-		}
+		head = statsFieldFromHeader(head, field.name, field.kind, header[field.offset:])
 	}
 	head = statsFieldUint8(head, "FINI", 1)
 	head = statsFieldUint8(head, "TRNY", header[gameStatsTournamentFieldOffset])

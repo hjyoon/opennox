@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
+	"os"
 	"testing"
 	"unsafe"
 
@@ -94,5 +96,37 @@ func TestStatsHeader426150MatchesOriginalPE32(t *testing.T) {
 		if got := fmt.Sprintf("%x", digest.Sum(nil)); got != tc.digest {
 			t.Errorf("game flags %#x header digest = %s, want PE32 %s", uint32(tc.flags), got, tc.digest)
 		}
+	}
+}
+
+func TestQuestStatsPacket42B810MatchesOriginalPE32(t *testing.T) {
+	stock, err := os.ReadFile("../common/memmap/nox/blobdata/blob_587000.dat")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tags := memmap.PtrT[[72]byte](0x587000, 0x598908-0x587000)
+	sequence := memmap.PtrUint32(0x5D4594, 0x6896BC-0x5D4594)
+	playerIndex := memmap.PtrUint32(0x5D4594, 0x6896B4-0x5D4594)
+	oldTags, oldSequence, oldPlayerIndex := *tags, *sequence, *playerIndex
+	t.Cleanup(func() { *tags, *sequence, *playerIndex = oldTags, oldSequence, oldPlayerIndex })
+	copy(tags[:], stock[0x598908-0x587000:])
+	*sequence, *playerIndex = 0xffffffff, 0xffff
+
+	var header [580]byte
+	binary.LittleEndian.PutUint32(header[4:], 0x568fe73b)
+	binary.LittleEndian.PutUint32(header[8:], 0x84456793)
+	binary.LittleEndian.PutUint32(header[12:], 5)
+	header[16] = 1
+	binary.LittleEndian.PutUint32(header[20:], 0x87c5d6b5)
+	copy(header[24:], "brin")
+
+	// GAME.EXE 0042B810, with the allocation zeroed before writing the fields.
+	const want = "007400005345515500060004ffffffff504c5253000300020000000054524e590002000101000000" +
+		"445552410006000487c5d6b5474e414d00070001000000005343454e000700056272696e00000000" +
+		"47535459000600040000000547534b55000600048445679349444e4f00060004568fe73b"
+	var length uint32
+	packet := buildQuestStatsPacket(&questStatsColumnStorage{}, header[:], &length)
+	if got := hex.EncodeToString(packet); got != want || length != 116 || *sequence != 0 || *playerIndex != 0 {
+		t.Fatalf("packet=%s, length=%d, sequence=%#x, player index=%d", got, length, *sequence, *playerIndex)
 	}
 }

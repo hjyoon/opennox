@@ -128,6 +128,7 @@ func (p *Player) StoreQuestStageSecrets() {
 }
 
 // QuestStatsReportColumns returns the live fields in the stock report order.
+// GAME.EXE 00428751 and 00428760 write the stage to both CSTS and HSTS.
 func (p *Player) QuestStatsReportColumns() [7]uint32 {
 	return [7]uint32{p.questScoreStage, p.questScoreStage, p.questMonsterKills, p.questAnkhsUsed, p.questGeneratorsDestroyed, p.questSecretsFound, p.questBonusPoints}
 }

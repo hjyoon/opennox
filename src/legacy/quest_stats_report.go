@@ -5,6 +5,7 @@ import (
 	"math/bits"
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -19,8 +20,31 @@ type questStatsColumnStorage struct {
 }
 
 const (
-	questStatsHeaderBase = 739396
-	questStatsHeaderSize = 580
+	questStatsHeaderOffset_688DD8      = 0x688DD8 - 0x5D4594
+	questStatsPacketSizeOffset_689548  = 0x689548 - 0x5D4594
+	questStatsPlayerIndexOffset_6896B4 = 0x6896B4 - 0x5D4594
+	questStatsSequenceOffset_6896BC    = 0x6896BC - 0x5D4594
+	questStatsHeaderSizePE32           = 0x244
+)
+
+// Offsets into the Quest report header at PE32 00688DD8.
+const (
+	questStatsPlayerCountFieldOffset = 0x00  // PLRS, WORD
+	questStatsWOLGameIDFieldOffset   = 0x04  // IDNO
+	questStatsProductSKUFieldOffset  = 0x08  // GSKU
+	questStatsGameTypeFieldOffset    = 0x0C  // GSTY
+	questStatsTournamentFieldOffset  = 0x10  // TRNY
+	questStatsDurationFieldOffset    = 0x14  // DURA
+	questStatsScenarioFieldOffset    = 0x18  // SCEN
+	questStatsServerNameFieldOffset  = 0x118 // GNAM
+)
+
+const (
+	questStatsPlayerNameTag_598778  = 0x598778 - statsFieldTagBase_587000 // LGLS
+	questStatsPlayerIPTag_598780    = 0x598780 - statsFieldTagBase_587000 // IPLS
+	questStatsPlayerClassTag_598788 = 0x598788 - statsFieldTagBase_587000 // CLLS
+	questStatsFirstScoreTag_598790  = 0x598790 - statsFieldTagBase_587000 // CSTS
+	questStatsSequenceTag_598948    = 0x598948 - statsFieldTagBase_587000 // SEQU
 )
 
 var (
@@ -29,7 +53,24 @@ var (
 )
 
 func questStatsHeader() []byte {
-	return memmap.Slice(0x5D4594, questStatsHeaderBase)[:questStatsHeaderSize]
+	return memmap.Slice(0x5D4594, questStatsHeaderOffset_688DD8)[:questStatsHeaderSizePE32]
+}
+
+// fillQuestStatsHeader_426320 uses the published ID but the live game's name and flags.
+func fillQuestStatsHeader_426320() {
+	settings := (*server.Settings)(serverSettingsAddress_416640())
+	game := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	header := questStatsHeader()
+	binary.NativeEndian.PutUint16(header[questStatsPlayerCountFieldOffset:], uint16(CountRoundParticipants_40A770()))
+	binary.NativeEndian.PutUint32(header[questStatsWOLGameIDFieldOffset:], settings.WOLGameID)
+	binary.NativeEndian.PutUint32(header[questStatsProductSKUFieldOffset:], wolProductSKU_4200E0())
+	ladder := noxflags.GameFlag(game.GameFlags).Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
+	header[questStatsTournamentFieldOffset] = byte(bool2int(ladder))
+	const questGameType = 5
+	binary.NativeEndian.PutUint32(header[questStatsGameTypeFieldOffset:], questGameType)
+	statsCopyStringField(header[questStatsServerNameFieldOffset:][:server.SettingsServerNameSize+1], game.MapAndServerName[server.SettingsMapNameSize:])
+	statsCopyStringField(header[questStatsScenarioFieldOffset:][:server.SettingsMapNameSize], game.MapAndServerName[:server.SettingsMapNameSize-1])
+	clearQuestStatsColumns()
 }
 
 func statsCopyStringField(dst, src []byte) {
@@ -61,11 +102,11 @@ func clearQuestStatsColumns() unsafe.Pointer {
 }
 
 func questStatsPlayerCount(header []byte) int {
-	return int(int16(binary.NativeEndian.Uint16(header)))
+	return int(int16(binary.NativeEndian.Uint16(header[questStatsPlayerCountFieldOffset:])))
 }
 
 func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
-	binary.NativeEndian.PutUint16(header, uint16(CountQuestPlayers_4E3CE0()))
+	binary.NativeEndian.PutUint16(header[questStatsPlayerCountFieldOffset:], uint16(CountQuestPlayers_4E3CE0()))
 	count := questStatsPlayerCount(header)
 	if count > 0 {
 		clearQuestStatsColumns()
@@ -112,34 +153,30 @@ func buildQuestStatsPacket(columns *questStatsColumnStorage, header []byte, leng
 		kind   uint16
 		offset int
 	}{
-		{71944, 6, 4}, {71952, 6, 8}, {71960, 6, 12}, {71968, 7, 24},
-		{71976, 7, 280}, {71984, 6, 20}, {71992, 2, 16}, {72000, 3, 0},
+		{0x598908 - statsFieldTagBase_587000, 6, questStatsWOLGameIDFieldOffset},
+		{0x598910 - statsFieldTagBase_587000, 6, questStatsProductSKUFieldOffset},
+		{0x598918 - statsFieldTagBase_587000, 6, questStatsGameTypeFieldOffset},
+		{0x598920 - statsFieldTagBase_587000, 7, questStatsScenarioFieldOffset},
+		{0x598928 - statsFieldTagBase_587000, 7, questStatsServerNameFieldOffset},
+		{0x598930 - statsFieldTagBase_587000, 6, questStatsDurationFieldOffset},
+		{0x598938 - statsFieldTagBase_587000, 2, questStatsTournamentFieldOffset},
+		{0x598940 - statsFieldTagBase_587000, 3, questStatsPlayerCountFieldOffset},
 	}
 	for _, field := range fields {
-		tag, data := statsFieldTag(field.tag), header[field.offset:]
-		switch field.kind {
-		case 6:
-			head = statsFieldUint32(head, tag, binary.NativeEndian.Uint32(data))
-		case 3:
-			head = statsFieldUint16(head, tag, binary.NativeEndian.Uint16(data))
-		case 7:
-			head = statsPrependField(head, tag, 7, 0, unsafe.Pointer(&data[0]))
-		case 2:
-			head = statsFieldUint8(head, tag, data[0])
-		}
+		head = statsFieldFromHeader(head, statsFieldTag(field.tag), field.kind, header[field.offset:])
 	}
-	sequence := memmap.PtrUint32(0x5D4594, 741672)
-	head = statsFieldUint32(head, statsFieldTag(72008), *sequence)
-	current := memmap.PtrUint32(0x5D4594, 741664)
+	sequence := memmap.PtrUint32(0x5D4594, questStatsSequenceOffset_6896BC)
+	head = statsFieldUint32(head, statsFieldTag(questStatsSequenceTag_598948), *sequence)
+	current := memmap.PtrUint32(0x5D4594, questStatsPlayerIndexOffset_6896B4)
 	*current = 0
 	for count := questStatsPlayerCount(header); int(*current) < count; *current++ {
 		index := *current
 		name := unsafe.Slice(columns.names, count)[index]
-		head = statsPrependField(head, statsPlayerTag(71544, index), 7, 0, unsafe.Pointer(name))
-		head = statsFieldUint32(head, statsPlayerTag(71552, index), unsafe.Slice(columns.ips, count)[index])
-		head = statsFieldUint8(head, statsPlayerTag(71560, index), unsafe.Slice(columns.classes, count)[index])
+		head = statsPrependField(head, statsPlayerTag(questStatsPlayerNameTag_598778, index), 7, 0, unsafe.Pointer(name))
+		head = statsFieldUint32(head, statsPlayerTag(questStatsPlayerIPTag_598780, index), unsafe.Slice(columns.ips, count)[index])
+		head = statsFieldUint8(head, statsPlayerTag(questStatsPlayerClassTag_598788, index), unsafe.Slice(columns.classes, count)[index])
 		for i, score := range columns.scores {
-			tag := statsPlayerTag(71568+8*uintptr(i), index)
+			tag := statsPlayerTag(questStatsFirstScoreTag_598790+8*uintptr(i), index)
 			head = statsFieldUint32(head, tag, unsafe.Slice(score, count)[index])
 		}
 	}
@@ -152,7 +189,7 @@ func finishQuestStatsReport() int32 {
 	header := questStatsHeader()
 	columns := questStatsColumns
 	buildQuestStatsPlayers(columns, header)
-	length := memmap.PtrUint32(0x5D4594, 741300)
+	length := memmap.PtrUint32(0x5D4594, questStatsPacketSizeOffset_689548)
 	packet := buildQuestStatsPacket(columns, header, length)
 	return encodeStatsReportNative(packet, length, 0)
 }

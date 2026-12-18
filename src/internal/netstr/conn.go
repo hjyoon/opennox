@@ -457,21 +457,7 @@ func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from ne
 	}); m != nil {
 		return encodeMessage(out, m)
 	}
-
-	ind2 := ns.g.findFreeJoinPingProbe_553D10()
-	if ind2 < 0 {
-		out[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
-		return 3
-	}
-	nx := &ns.g.joinProbes[ind2]
-	nx.active = true
-	nx.nextSample = 0
-	nx.lostSamples = 0
-	nx.addr = from
-
-	// TODO: this overwrites first 2 bytes
-	t := ns.g.Now()
-	return copy(out, nx.buildJoinPingPacket_552340(t))
+	return ns.g.startJoinPingProbe_553942(out, from)
 }
 
 // SendCode6 implements the netlib.SendStream method.
@@ -649,30 +635,17 @@ func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
 
 type CheckPassFunc func(p *noxnet.MsgServerPass) netmsg.Message
 
-func (ns *Conn) processCheckPass(out []byte, packet []byte, p1 byte, from netip.AddrPort) int {
+func (ns *Conn) processCheckPass(out []byte, packet []byte, sequence byte, from netip.AddrPort) int {
 	var p noxnet.MsgServerPass
 	if !decodeMessage(packet, &p) {
 		return 0 // TODO: send some error code
 	}
 	out[0] = 0
-	out[1] = p1
+	out[1] = sequence
 	if m := ns.checkPass(&p); m != nil {
 		return encodeMessage(out, m)
 	}
-	ind2 := ns.g.findFreeJoinPingProbe_553D10()
-	if ind2 < 0 {
-		out[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
-		return 3
-	}
-	nx := &ns.g.joinProbes[ind2]
-	nx.active = true
-	nx.nextSample = 0
-	nx.lostSamples = 0
-	nx.addr = from
-
-	// TODO: this overwrites first 2 bytes
-	t := ns.g.Now()
-	return copy(out, nx.buildJoinPingPacket_552340(t))
+	return ns.g.startJoinPingProbe_553942(out, from)
 }
 
 const (

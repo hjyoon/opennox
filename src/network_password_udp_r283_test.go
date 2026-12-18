@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"bytes"
+	"encoding/binary"
 	"net"
 	"testing"
 	"time"
@@ -29,10 +30,10 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 		{"empty", "", "", -1, -1, []byte{0, 0x36, 20}, nil},
 		{"non-ASCII", "비밀鍵", "비밀鍵", -1, -1, []byte{0, 0x36, 20}, nil},
 		{"eight-UTF16-words-with-pair", "Ab😀1234", "Ab😀1234", -1, -1, []byte{0, 0x36, 20}, nil},
-		{"matching-minimum-ping", "Secret", "Secret", 1, -1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
-		{"matching-maximum-ping", "Secret", "Secret", -1, 1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 1}, {0, 0, 20}}},
-		{"unsigned-minimum-ping", "Secret", "Secret", -32768, -1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 0}, {0, 0, 20}}},
-		{"average-whole-milliseconds", "Secret", "Secret", -1, 20, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
+		{"matching-minimum-ping", "Secret", "Secret", 1, -1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
+		{"matching-maximum-ping", "Secret", "Secret", -1, 1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 1}, {0, 0, 20}}},
+		{"unsigned-minimum-ping", "Secret", "Secret", -32768, -1, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 0}, {0, 0, 20}}},
+		{"average-whole-milliseconds", "Secret", "Secret", -1, 20, []byte{0, 0x36, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
 		{"wrong-before-ping", "Secret", "other", 1, 1, []byte{0, 0x36, 19, 6}, nil},
 	}
 	for _, test := range cases {
@@ -118,8 +119,17 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 			}
 			if test.finalReplies != nil {
 				for index := range 10 {
-					if n != 8 || reply[2] != byte(netmsg.MSG_SERVER_PING) || int(reply[3]) != index {
-						t.Fatalf("ping sample %d has unexpected request %x", index, reply[:n])
+					var wantPing [8]byte
+					if index == 0 {
+						copy(wantPing[:2], test.wantReply[:2])
+					} else {
+						wantPing[0] = 2 // Windows AF_INET from the original PONG reply buffer.
+					}
+					wantPing[2] = byte(netmsg.MSG_SERVER_PING)
+					wantPing[3] = byte(index)
+					binary.LittleEndian.PutUint32(wantPing[4:], uint32(now.Milliseconds()))
+					if !bytes.Equal(reply[:n], wantPing[:]) {
+						t.Fatalf("ping sample %d has request %x, want %x", index, reply[:n], wantPing)
 					}
 					reply[2] = byte(netmsg.MSG_SERVER_PONG)
 					now += time.Duration(20+index%2) * time.Millisecond

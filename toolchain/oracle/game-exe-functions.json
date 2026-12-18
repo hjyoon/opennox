@@ -34230,6 +34230,48 @@
       "purpose": "Preserves a negative transport result for selection of the localized connection error message."
     },
     {
+      "name": "sendTimedJoinProbe_5522E0",
+      "address": "0x005522E0",
+      "size": 82,
+      "sha256": "6feab15458e22d266a2cfb20ebccb39c6378a64d415175fa3a2065dce0535c4c",
+      "purpose": "Sends a join probe from the timer. Its stack buffer is passed directly to the payload writer without setting a header."
+    },
+    {
+      "name": "writeJoinPingPayload_552340",
+      "address": "0x00552340",
+      "size": 60,
+      "sha256": "7dc600cd96e7a27af6aa325c29302dc8260a7f23f046ac6396fdb6f79cb59327",
+      "purpose": "Stores the sampled tick and writes the probe data at offsets two through seven, leaving the staged header bytes."
+    },
+    {
+      "name": "receiveLegacyStreamDatagram_552A80",
+      "address": "0x00552A80",
+      "size": 1007,
+      "sha256": "ed8f43e1d0f21bcdd6613d1141cc89aba8637776482c33800d5adc3fa3dd30ce",
+      "purpose": "Reads the UDP datagram and stages the sender sockaddr in an independent reply buffer before dispatch and send."
+    },
+    {
+      "name": "decodeLegacyStreamDatagram_553210",
+      "address": "0x00553210",
+      "size": 133,
+      "sha256": "4d8281e3c4561cd31af56365ca85ecfb1407d13961376e087f7f02b6d6e67f01",
+      "purpose": "Reads the message and its sequence and copies the staged sender sockaddr into the handler stack."
+    },
+    {
+      "name": "handleJoinProbeDispatch_553535",
+      "address": "0x00553535",
+      "size": 1148,
+      "sha256": "c65641bf160fb8b64e5eb29a4d9d79919dd9c1617af0ad6de3016e385c9e2e08",
+      "purpose": "Handles password, PONG and normal join branches. The initial reply stages the request sequence and a PONG reply inherits its sockaddr header."
+    },
+    {
+      "name": "findJoinProbeByAddressOrFreeSlot_553D10",
+      "address": "0x00553D10",
+      "size": 80,
+      "sha256": "4d564fe6b4c78920e0260eca5bdbc7476f50f9dbd237594720624234de8514be",
+      "purpose": "Finds the first inactive probe slot or the first matching IPv4 address and port entry."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

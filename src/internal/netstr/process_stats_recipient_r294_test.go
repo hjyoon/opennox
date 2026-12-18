@@ -8,6 +8,10 @@ import (
 	"runtime"
 	"testing"
 	"time"
+
+	"github.com/opennox/libs/noxnet"
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 // These tests exercise production sendJoinPingProbe_5522E0, processJoinPong_553588 through RecvLoop, and
@@ -138,16 +142,51 @@ func checkProcessStatsSlotsR294(t *testing.T, got, want [maxStructs]joinPingProb
 	}
 }
 
+func TestJoinPingProbeSequence(t *testing.T) {
+	for _, sequence := range []byte{0, 0x36, 0x80, 0xff} {
+		f := newProcessStatsFixtureR294(t)
+		f.listener.onJoin = func(request *noxnet.MsgServerTryJoin, _ bool, _ func(ntype.Player) bool) netmsg.Message {
+			if request.PlayerName != "Local player" {
+				t.Fatalf("unexpected join request: %+v", request)
+			}
+			return nil
+		}
+		request := &noxnet.MsgServerTryJoin{PlayerName: "Local player", Version: 0x1039a}
+		packet, err := netmsg.Append([]byte{anyID, sequence}, request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		send := func(packet []byte) {
+			t.Helper()
+			if _, err := f.peer.WriteToUDPAddrPort(packet, f.endpoint); err != nil {
+				t.Fatal(err)
+			}
+			deadline := time.Now().Add(time.Second)
+			for f.listener.RecvLoop(false) < 0 {
+				if time.Now().After(deadline) {
+					t.Fatalf("server did not receive %x", packet)
+				}
+				runtime.Gosched()
+			}
+		}
+		send(packet)
+		f.checkDatagram(t, 0, f.peerAddr, []byte{0, sequence, 16, 0, 0x88, 0x13, 0, 0})
+		f.now += 20 * time.Millisecond
+		send([]byte{0, sequence, 18, 0, 0x88, 0x13, 0, 0})
+		f.checkDatagram(t, 1, f.peerAddr, []byte{2, 0, 16, 1, 0x9c, 0x13, 0, 0})
+	}
+}
+
 func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 	// Literal existing 8-byte MSG_SERVER_PING packets: 5000..5180ms,
 	// 20ms between actual PONGs, producing TEN strictly positive samples.
 	// No cnt==0, arithmetic-wrap, sign-policy or packet-loss policy is added.
 	pings := [10][8]byte{
-		{0, 0, 0x10, 0, 0x88, 0x13, 0, 0}, {0, 0, 0x10, 1, 0x9c, 0x13, 0, 0},
-		{0, 0, 0x10, 2, 0xb0, 0x13, 0, 0}, {0, 0, 0x10, 3, 0xc4, 0x13, 0, 0},
-		{0, 0, 0x10, 4, 0xd8, 0x13, 0, 0}, {0, 0, 0x10, 5, 0xec, 0x13, 0, 0},
-		{0, 0, 0x10, 6, 0, 0x14, 0, 0}, {0, 0, 0x10, 7, 0x14, 0x14, 0, 0},
-		{0, 0, 0x10, 8, 0x28, 0x14, 0, 0}, {0, 0, 0x10, 9, 0x3c, 0x14, 0, 0},
+		{0, 0, 0x10, 0, 0x88, 0x13, 0, 0}, {2, 0, 0x10, 1, 0x9c, 0x13, 0, 0},
+		{2, 0, 0x10, 2, 0xb0, 0x13, 0, 0}, {2, 0, 0x10, 3, 0xc4, 0x13, 0, 0},
+		{2, 0, 0x10, 4, 0xd8, 0x13, 0, 0}, {2, 0, 0x10, 5, 0xec, 0x13, 0, 0},
+		{2, 0, 0x10, 6, 0, 0x14, 0, 0}, {2, 0, 0x10, 7, 0x14, 0x14, 0, 0},
+		{2, 0, 0x10, 8, 0x28, 0x14, 0, 0}, {2, 0, 0x10, 9, 0x3c, 0x14, 0, 0},
 	}
 	cases := []struct {
 		name     string

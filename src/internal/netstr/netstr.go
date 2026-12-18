@@ -159,14 +159,12 @@ type joinPingProbe struct {
 	lastPingSentAt time.Duration     // PE32 +0x40. Originally platform milliseconds.
 }
 
-func (nx *joinPingProbe) buildJoinPingPacket_552340(t time.Duration) []byte {
-	nx.lastPingSentAt = t
-
-	var buf [8]byte
-	buf[2] = byte(netmsg.MSG_SERVER_PING)
-	buf[3] = nx.nextSample
-	binary.LittleEndian.PutUint32(buf[4:], uint32(nx.lastPingSentAt.Milliseconds()))
-	return buf[:]
+func (probe *joinPingProbe) writeJoinPingPacket_552340(out []byte, now time.Duration) int {
+	probe.lastPingSentAt = now
+	out[2] = byte(netmsg.MSG_SERVER_PING)
+	out[3] = probe.nextSample
+	binary.LittleEndian.PutUint32(out[4:], uint32(now.Milliseconds()))
+	return 8
 }
 
 func (g *Streams) getFreeIndex() (int, bool) {
@@ -376,28 +374,43 @@ func (g *Streams) recvRaw(pc net.PacketConn, buf []byte) (int, netip.AddrPort, e
 	return n, src, nil
 }
 
+func (g *Streams) startJoinPingProbe_553942(out []byte, from netip.AddrPort) int {
+	index := g.findFreeJoinPingProbe_553D10()
+	if index < 0 {
+		out[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
+		return 3
+	}
+	probe := &g.joinProbes[index]
+	probe.active = true
+	probe.nextSample = 0
+	probe.lostSamples = 0
+	probe.addr = from
+	return probe.writeJoinPingPacket_552340(out, g.Now())
+}
+
 func (g *Streams) processJoinPong_553588(out []byte, packet []byte, from netip.AddrPort) int {
 	if len(packet) < 8 {
 		return 0
 	}
 	token := binary.LittleEndian.Uint32(packet[4:])
 	dt := joinPingElapsed(g.Now(), token)
-	ind := g.findJoinPingProbeByAddr(from)
-	if ind < 0 {
+	index := g.findJoinPingProbeByAddr(from)
+	if index < 0 {
 		return 0
 	}
-	nx := &g.joinProbes[ind]
-	if packet[3] != nx.nextSample {
+	probe := &g.joinProbes[index]
+	if packet[3] != probe.nextSample {
 		return 0
 	}
-	nx.samples[nx.nextSample] = dt
-	nx.nextSample++
-	if int(nx.nextSample) >= len(nx.samples) {
+	probe.samples[probe.nextSample] = dt
+	probe.nextSample++
+	if int(probe.nextSample) >= len(probe.samples) {
 		return 0
 	}
-	// TODO: this overwrites first 2 bytes
-	t := g.Now()
-	return copy(out, nx.buildJoinPingPacket_552340(t))
+	// GAME.EXE 00552DCB stages the sockaddr in the reply buffer.
+	// The ping writer leaves its Windows AF_INET word in the header.
+	binary.LittleEndian.PutUint16(out, 2)
+	return probe.writeJoinPingPacket_552340(out, g.Now())
 }
 
 // GAME.EXE 0055359C subtracts two 32-bit millisecond timestamps.
@@ -406,9 +419,10 @@ func joinPingElapsed(now time.Duration, sentMillis uint32) time.Duration {
 }
 
 func (g *Streams) sendJoinPingProbe_5522E0(ind2 int) (int, error) {
-	ns2 := &g.joinProbes[ind2]
-	buf := ns2.buildJoinPingPacket_552340(g.Now())
-	return g.lis.writeTo(buf, ns2.addr)
+	probe := &g.joinProbes[ind2]
+	var buf [8]byte
+	n := probe.writeJoinPingPacket_552340(buf[:], g.Now())
+	return g.lis.writeTo(buf[:n], probe.addr)
 }
 
 func (g *Streams) sendJoinOK_552380(ind2 int) (int, error) {

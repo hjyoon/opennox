@@ -225,6 +225,7 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 		OnJoin:    noxnetJoinCheck,
 		CheckPass: noxnetCheckPassword,
 	}
+	s.NetStr.KeyRand = s.generateStreamKey_553B3F
 	s.SetUpdateFunc2(s.checkPingLimits)
 	return s.Listen(ctx, options)
 }

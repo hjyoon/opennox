@@ -529,7 +529,8 @@ func (v xwisInfoShort) GameInfo() discover.GameInfo {
 }
 
 func (s *Server) maybeRegisterGameOnline() {
-	if !useXWIS || !noxflags.HasGame(noxflags.GameOnline) || env.IsE2E() || !(isDedicatedServer || s.Announce) {
+	if (isDedicatedServer && noxflags.HasEngine(noxflags.EngineReplayRead)) ||
+		!useXWIS || !noxflags.HasGame(noxflags.GameOnline) || env.IsE2E() || !(isDedicatedServer || s.Announce) {
 		s.maybeStopRegister()
 		return
 	}
@@ -1428,13 +1429,10 @@ func destroyQuickbarIfInitialized_460E90() {
 // receiveHostClientPackets_4DEB50 applies local input or the replay frame.
 // GAME.EXE PE32 file offset 0xDEB50.
 func (s *Server) receiveHostClientPackets_4DEB50() {
-	if !noxflags.HasGame(noxflags.GameClient) {
-		return
-	}
-	if noxflags.HasEngine(noxflags.EngineReplayRead) {
+	if noxflags.HasEngine(noxflags.EngineReplayRead) && (isDedicatedServer || noxflags.HasGame(noxflags.GameClient)) {
 		s.playReplayFrame_4D3580(false)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	} else if !isDedicatedServer {
+	} else if noxflags.HasGame(noxflags.GameClient) && !isDedicatedServer {
 		s.NetList.HandlePacketsAWithTrace(server.HostPlayerIndex, netlist.Kind0, func(data []byte, marks []inputtrace.ControlMark) {
 			// The original parser refreshes the host's last packet frame even for an empty queue.
 			s.processClientPacketWithTrace(server.HostPlayerIndex, data, player.InputWireOpenNox, marks)

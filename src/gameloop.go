@@ -580,12 +580,35 @@ type dedicatedServerStartup struct {
 }
 
 func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
+	recording := noxflags.HasEngine(noxflags.EngineReplayWrite)
+	playing := noxflags.HasEngine(noxflags.EngineReplayRead)
+	if recording {
+		defer s.stopReplayRecording_4D33B0()
+	}
+	quest := isServerQuest
+	var initial replayInitialPlayer
+	if playing {
+		defer func() {
+			if replay.playbackReader != nil {
+				s.stopReplayPlayback_4D3530()
+			}
+		}()
+		var err error
+		initial, err = readReplayInitialPlayer(replay.playbackReader)
+		if err != nil {
+			return err
+		}
+		if !initial.dedicated() {
+			return errors.New("recording is missing dedicated replay startup information")
+		}
+		quest = initial.options.JoinFlags&replayQuestHost != 0
+	}
 	noxflags.SetGame(noxflags.GameHost)
 	noxflags.SetGame(noxflags.GameOnline)
 	// Match startServer so ordinary multiplayer spells/abilities are awarded.
 	noxflags.SetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetEngine(noxflags.EngineGodMode)
-	s.initDedicatedHostQuest(isServerQuest)
+	s.initDedicatedHostQuest(quest)
 	s.setCurrentMapFilename_409D70("so_beach.map")
 	setVersionCode(NOX_CLIENT_VERS_CODE)
 	// RunServerArgs bypasses the menu/startServer path. Initialize the same
@@ -597,6 +620,23 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 	s.SetInitialFrame()
 	if err := startup.startSession(); err != nil {
 		return err
+	}
+	if playing {
+		s.Rand.Logic.Reset(int(initial.logicIndex))
+		if err := s.readDedicatedReplayMapStart(); err != nil {
+			return err
+		}
+	} else if recording {
+		options := PlayerOpts{JoinFlags: replayNoLocalPlayer}
+		if quest {
+			options.JoinFlags |= replayQuestHost
+		}
+		if err := s.syncReplayPlayerOptions_4D3860(&options); err != nil {
+			return fmt.Errorf("record dedicated replay options: %w", err)
+		}
+		if err := s.prepareReplayMapStart_4D38D0(); err != nil {
+			return fmt.Errorf("record dedicated replay map: %w", err)
+		}
 	}
 	//if err := initGameSession435CC0(); err != nil {
 	//	return err
@@ -618,6 +658,12 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 			break
 		}
 		s.RateWait()
+	}
+	if recording {
+		return s.recordReplaySessionEnd_4D39B0()
+	}
+	if playing {
+		return replay.playbackError
 	}
 	return nil
 }
@@ -671,7 +717,7 @@ func mainloopReset() error {
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	serviceAudioDuringBlockingWork_43F140(300)
 	legacy.QueueMusicStop_43D990()
-	recordReplaySessionEnd_4D39B0()
+	_ = noxServer.recordReplaySessionEnd_4D39B0()
 	if noxflags.HasGame(noxflags.GameHost) {
 		legacy.ResetPlayersAtRoundExit_4D23C0()
 	}

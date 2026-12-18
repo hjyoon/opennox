@@ -63,7 +63,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			}
 			stream := bytes.NewReader(record)
 			replay.playbackReader = stream
-			replay.openError = nil
+			replay.playbackError = nil
 			replay.playbackHeaderReady = false
 			legacy.SetCurrentMapFilename_409D70("estate.map")
 			gameServer.SetFrame(recordedFrame - 1)

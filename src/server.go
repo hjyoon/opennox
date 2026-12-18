@@ -665,7 +665,8 @@ func (s *Server) startServerSession_4D1660() error {
 		return errors.New("nox_xxx_monsterList_517520 failed")
 	}
 	legacy.LoadServerAccessLists_416920()
-	if !noxflags.HasGame(noxflags.GameModeCoop) {
+	dedicatedReplay := isDedicatedServer && noxflags.HasEngine(noxflags.EngineReplayRead)
+	if !dedicatedReplay && !noxflags.HasGame(noxflags.GameModeCoop) {
 		if err := s.openGameListener_4DEBC0(context.Background(), s.ServerPort()); err != nil {
 			return err
 		}
@@ -677,6 +678,9 @@ func (s *Server) startServerSession_4D1660() error {
 	legacy.ResetMapPolygons_421B10()
 	resetQuestAndCoopSaveState_4DB0A0()
 	legacy.ResetQuestMapHistory_4D0F30()
+	if dedicatedReplay {
+		return nil
+	}
 	startupFlags := noxflags.GetGame()
 	startupMap := legacy.CurrentMapFilename_409B30()
 	return completeServerSessionStartup(func() error {

@@ -86,7 +86,7 @@ func TestReplayConsolePlaybackKeepsFollowingPacketAndFrame(t *testing.T) {
 			gameServer.recordReplayClientPacket_4D3450(index, []byte{byte(netmsg.MSG_CODE37)}, noxplayer.InputWireOpenNox)
 			replay.playbackReader = bytes.NewReader(recording.Bytes())
 			replay.playbackHeaderReady, replay.playbackConsoleEncoding = false, replayConsoleUnknown
-			replay.openError = nil
+			replay.playbackError = nil
 			gameServer.SetFrame(frame - 1)
 			if err := gameServer.dispatchReplayFrame_4D359E(true); err != nil || len(calls) != 0 {
 				t.Fatalf("console command before the recorded frame: calls=%q, err=%v", calls, err)

@@ -66,7 +66,7 @@ func TestReplayPlaybackDeliversClientPacketsAtRecordedFrame(t *testing.T) {
 	appendPacket(recordedFrame+2, emptyIndex, nil)
 
 	stream := bytes.NewReader(recording)
-	replay.playbackReader, replay.openError, replay.playbackHeaderReady = stream, nil, false
+	replay.playbackReader, replay.playbackError, replay.playbackHeaderReady = stream, nil, false
 	s.SetFrame(recordedFrame - 1)
 	if err := s.playReplayFrame_4D3580(false); err != nil {
 		t.Fatal(err)
@@ -162,7 +162,7 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 		}
 	}
 	replay.playbackReader = bytes.NewReader(recording.Bytes())
-	replay.openError, replay.playbackHeaderReady = nil, false
+	replay.playbackError, replay.playbackHeaderReady = nil, false
 	if err := s.dispatchReplayFrame_4D359E(false); err != nil {
 		t.Fatal(err)
 	}
@@ -202,6 +202,49 @@ func TestReplayRecordsSlotBeforePlayerCreation(t *testing.T) {
 	want = append(want, packet...)
 	if !bytes.Equal(recording.Bytes(), want) {
 		t.Fatalf("recorded %x, want %x", recording.Bytes(), want)
+	}
+}
+
+func TestReplayRecordsStreamKeyDrawAtRecordedFrame(t *testing.T) {
+	previousReplay, previousEngine := replay, noxflags.GetEngine()
+	t.Cleanup(func() {
+		replay = previousReplay
+		noxflags.ResetEngine()
+		noxflags.SetEngine(previousEngine)
+	})
+	noxflags.ResetEngine()
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Server.Close)
+	const frame, seed = 42, 4095
+	s.SetFrame(frame)
+	s.Rand.Logic.Reset(seed)
+	var recording bytes.Buffer
+	replay.recordingWriter = &recording
+	if key := s.generateStreamKey_553B3F(1, 255); key < 1 || key > 255 || s.Rand.Logic.Index() != 0 {
+		t.Fatalf("live key %d, RNG index %d", key, s.Rand.Logic.Index())
+	}
+	if want := []byte{frame, 0, 0, 0, replayOpStreamKeyRandom}; !bytes.Equal(recording.Bytes(), want) {
+		t.Fatalf("stream key record = %x, want %x", recording.Bytes(), want)
+	}
+	const slot = 3
+	pl := s.Players.ResetInd(slot)
+	s.recordReplayClientPacket_4D3450(slot, []byte{byte(netmsg.MSG_CODE37)}, player.InputWireOpenNox)
+	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
+	noxflags.SetEngine(noxflags.EngineReplayRead)
+	s.Rand.Logic.Reset(seed)
+	replay.playbackReader = bytes.NewReader(recording.Bytes())
+	replay.playbackError, replay.playbackHeaderReady = nil, false
+	s.SetFrame(frame - 1)
+	if err := s.dispatchReplayFrame_4D359E(false); err != nil || s.Rand.Logic.Index() != seed {
+		t.Fatalf("draw applied ahead of its frame, index=%d, err=%v", s.Rand.Logic.Index(), err)
+	}
+	s.SetFrame(frame)
+	if err := s.dispatchReplayFrame_4D359E(true); err != nil || s.Rand.Logic.Index() != seed {
+		t.Fatalf("console pass consumed the draw, index=%d, err=%v", s.Rand.Logic.Index(), err)
+	}
+	if err := s.dispatchReplayFrame_4D359E(false); err != nil || s.Rand.Logic.Index() != 0 || pl.LastPacketFrame != frame {
+		t.Fatalf("draw or following packet was lost, index=%d frame=%d err=%v", s.Rand.Logic.Index(), pl.LastPacketFrame, err)
 	}
 }
 

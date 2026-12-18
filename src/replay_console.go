@@ -197,6 +197,7 @@ func replayConsoleTailFits(stream io.ReadSeeker, start int64, encoding replayCon
 			}
 		case replayOpSessionEnd:
 			return true
+		case replayOpStreamKeyRandom: // No payload follows the frame marker.
 		default:
 			return false
 		}

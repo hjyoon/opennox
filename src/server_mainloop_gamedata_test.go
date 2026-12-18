@@ -3,6 +3,7 @@ package opennox
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"os"
 	"os/exec"
@@ -24,6 +25,7 @@ import (
 type dedicatedStartupCase struct {
 	name     string
 	quest    bool
+	replay   noxflags.EngineFlag
 	failAt   string
 	want     []string
 	realBoot bool
@@ -36,6 +38,8 @@ func TestDedicatedServerStartup(t *testing.T) {
 	for _, tc := range []dedicatedStartupCase{
 		{name: "arena", want: ready},
 		{name: "quest", quest: true, want: ready},
+		{name: "recording", replay: noxflags.EngineReplayWrite, want: ready},
+		{name: "quest playback", quest: true, replay: noxflags.EngineReplayRead, want: ready},
 		{name: "gamedata failure", failAt: "gamedata", want: ready[:1]},
 		{name: "session failure", failAt: "session", want: ready[:2]},
 		{name: "first map failure", failAt: "first map", want: ready[:3]},
@@ -79,6 +83,30 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 	t.Cleanup(s.Close)
 
 	const loadedMap = "loaded.map"
+	const replayMap = "replay.map"
+	const startupLogicIndex, replayLogicIndex = 61, 37
+	var recording bytes.Buffer
+	var playback *bytes.Reader
+	switch tc.replay {
+	case noxflags.EngineReplayWrite:
+		replay.recordingWriter = &recording
+	case noxflags.EngineReplayRead:
+		// The replay must choose Quest regardless of the process's options.
+		isServerQuest = false
+		header := binary.LittleEndian.AppendUint32(nil, replayLogicIndex)
+		header = append(header, make([]byte, 0x99)...)
+		header[len(header)-1] = 0xc0 // Dedicated host, Quest.
+		header = binary.LittleEndian.AppendUint32(header, 1)
+		header = append(header, 2, byte(len(replayMap)+1))
+		header = append(header, replayMap...)
+		header = append(header, 0)
+		header = binary.LittleEndian.AppendUint32(header, 0x0001039a)
+		header = append(header, 2, 0, 0, 0, 4)
+		playback = bytes.NewReader(header)
+		replay.playbackReader = playback
+	}
+	noxflags.SetEngine(tc.replay)
+
 	const unpublished = 0x19
 	rulesFrame := memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4)
 	*rulesFrame = unpublished
@@ -153,6 +181,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 			startSession: func() error {
 				stages = append(stages, "session")
 				checkHostMode()
+				s.Rand.Logic.Reset(startupLogicIndex)
 				if tc.failAt == "session" {
 					return serviceFailure
 				}
@@ -160,6 +189,14 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 			},
 			loadFirstMap: func() error {
 				stages = append(stages, "first map")
+				if tc.replay == noxflags.EngineReplayRead {
+					if got := legacy.CurrentMapFilename_409B30(); got != replayMap || s.Rand.Logic.Index() != replayLogicIndex || playback.Len() != 5 {
+						t.Fatalf("replay map/RNG/tail before load = %q/%d/%d", got, s.Rand.Logic.Index(), playback.Len())
+					}
+					if s.Players.ByInd(server.HostPlayerIndex) != nil {
+						t.Fatal("dedicated replay created a local player")
+					}
+				}
 				if legacy.LobbyHostSelectionActive_69B55C() != 1 || activeGameSettingsIndex_416580() != 2 {
 					t.Fatal("host settings were published before loading the first map")
 				}
@@ -189,5 +226,17 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 	}
 	if !slices.Equal(stages, tc.want) {
 		t.Errorf("startup stages = %v, want %v", stages, tc.want)
+	}
+	if tc.replay == noxflags.EngineReplayWrite {
+		want := binary.LittleEndian.AppendUint32(nil, startupLogicIndex)
+		want = append(want, make([]byte, 0x99)...)
+		want[len(want)-1] = 0x40 // Dedicated host, no local player.
+		want = append(want, 1, 0, 0, 0, 2, 13)
+		want = append(want, "so_beach.map\x00"...)
+		want = binary.LittleEndian.AppendUint32(want, uint32(NOX_CLIENT_VERS_CODE))
+		want = append(want, 1, 0, 0, 0, 4)
+		if !bytes.Equal(recording.Bytes(), want) {
+			t.Fatalf("dedicated replay = %x, want %x", recording.Bytes(), want)
+		}
 	}
 }

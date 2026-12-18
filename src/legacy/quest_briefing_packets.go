@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -74,7 +75,7 @@ var questStageBriefingCall450980 = func(packet *byte, show int32) int32 {
 func questWinNativeHooks450770() questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16] {
 	rows := questWinRows450770()
 	return questWinHooks450770[*byte, *server.Player, *gui.Window, unsafe.Pointer, *uint16]{
-		clearRows:  func() { *rows = [6]questWinRow450770{} },
+		clearRows:  func() { *rows = [questwire.ScoreboardSlots]questWinRow450770{} },
 		storeTotal: func(v uint32) { *memmap.PtrUint32(0x5D4594, questWinTotalSecretsOffset_69F8F8) = v },
 		storeStage: func(v uint32) { *memmap.PtrUint32(0x5D4594, questWinStageOffset_69F490) = v },
 		read16: func(p *byte, off uintptr) uint16 {

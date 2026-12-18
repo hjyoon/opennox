@@ -4,15 +4,14 @@ import (
 	"encoding/binary"
 	"math"
 
+	"github.com/opennox/libs/noxnet/netmsg"
+
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/internal/questwire"
 )
 
-const (
-	questStatsPacketSize4D6770 = 90
-	questStatsMaxPlayers4D6770 = 6
-	questStatsMaxScore4D6540   = uint32(999999999)
-)
+const questStatsMaxScore4D6540 = uint32(999999999)
 
 func scaledQuestScore4D66E0(score float64, scale float32) uint32 {
 	product := legacycrt.Mul53TowardZero(score, float64(scale))
@@ -88,31 +87,33 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 	return result
 }
 
-// SendQuestStats4D6770 builds the fixed F0/12 Quest scoreboard packet while
+// SendQuestStats4D6770 builds the fixed F0/0C Quest scoreboard packet while
 // retaining native-width player and unit pointers throughout traversal.
-func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter uint16, exponent float64) int {
-	var packet [questStatsPacketSize4D6770]byte
-	packet[0] = 0xf0
-	packet[1] = 12
-	binary.LittleEndian.PutUint16(packet[2:4], questCounter)
-
+func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, previousRegionCount uint16, exponent float64) int {
 	recipientPlayer := s.Players.ByInd(recipient)
+	var packet [questwire.ScoreboardSize]byte
+	packet[0] = byte(netmsg.MSG_GAUNTLET)
+	packet[1] = questwire.Scoreboard
+	binary.LittleEndian.PutUint16(packet[questwire.ScoreboardPreviousRegionCountOffset:], previousRegionCount)
+
 	entries := 0
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		player := (*PlayerUpdateData)(unit.UpdateData).Player
-		if player.QuestParticipation != 1 || entries >= questStatsMaxPlayers4D6770 {
+		if player.QuestParticipation != 1 || entries >= questwire.ScoreboardSlots {
 			continue
 		}
-		off := 6 + entries*14
-		binary.LittleEndian.PutUint16(packet[off:off+2], uint16(unit.NetCode))
-		binary.LittleEndian.PutUint16(packet[off+2:off+4], uint16(player.questGeneratorsDestroyed))
-		binary.LittleEndian.PutUint16(packet[off+4:off+6], uint16(player.questSecretsFound))
-		binary.LittleEndian.PutUint16(packet[off+6:off+8], uint16(player.questScoreboardSecrets))
-		binary.LittleEndian.PutUint16(packet[off+8:off+10], uint16(player.questMonsterKills))
-		binary.LittleEndian.PutUint32(packet[off+10:off+14], s.QuestPlayerScore4D6540(ntype.PlayerInd(player.PlayerInd), exponent))
+		offset := questwire.ScoreboardRowsOffset + entries*questwire.ScoreboardRowSize
+		row := packet[offset : offset+questwire.ScoreboardRowSize]
+		binary.LittleEndian.PutUint16(row[questwire.RowNetCodeOffset:], uint16(unit.NetCode))
+		binary.LittleEndian.PutUint16(row[questwire.RowGeneratorsOffset:], uint16(player.questGeneratorsDestroyed))
+		binary.LittleEndian.PutUint16(row[questwire.RowKillsOffset:], uint16(player.questMonsterKills))
+		binary.LittleEndian.PutUint16(row[questwire.RowSecretsOffset:], uint16(player.questSecretsFound))
+		binary.LittleEndian.PutUint16(row[questwire.RowCoopSecretsOffset:], uint16(player.questScoreboardSecrets))
+		score := s.QuestPlayerScore4D6540(ntype.PlayerInd(player.PlayerInd), exponent)
+		binary.LittleEndian.PutUint32(row[questwire.RowScoreOffset:], score)
 		entries++
 		if recipientPlayer != nil {
-			binary.LittleEndian.PutUint16(packet[4:6], uint16(recipientPlayer.questScoreStage))
+			binary.LittleEndian.PutUint16(packet[questwire.ScoreboardStageOffset:], uint16(recipientPlayer.questScoreStage))
 		}
 	}
 	return s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)

@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/internal/questwire"
+
 const questWinSource450770 = `C:\NoxPost\src\client\Gui\GUIBrief.c`
 
 type questWinField450770 uint8
@@ -38,21 +40,21 @@ type questWinHooks450770[P, Player, W, F, T any] struct {
 func questWinScreen450770[P, Player, W, F, T any](packet P, h questWinHooks450770[P, Player, W, F, T]) int32 {
 	h.clearRows()
 	h.storeTotal(0)
-	h.storeTotal(uint32(h.read16(packet, 2)))
-	h.storeStage(uint32(h.read16(packet, 4)))
+	h.storeTotal(uint32(h.read16(packet, questwire.ScoreboardPreviousRegionCountOffset)))
+	h.storeStage(uint32(h.read16(packet, questwire.ScoreboardStageOffset)))
 	count := 0
-	for i := 0; i < 6; i++ {
-		off := uintptr(6 + 14*i)
-		id := h.read16(packet, off)
+	for i := 0; i < questwire.ScoreboardSlots; i++ {
+		offset := uintptr(questwire.ScoreboardRowsOffset + i*questwire.ScoreboardRowSize)
+		id := h.read16(packet, offset+questwire.RowNetCodeOffset)
 		if id == 0 {
 			continue
 		}
 		h.storePlayer(i, h.lookup(id))
-		h.store16(i, questWinKills450770, h.read16(packet, off+8))
-		h.store16(i, questWinGenerators450770, h.read16(packet, off+2))
-		h.store16(i, questWinSecrets450770, h.read16(packet, off+4))
-		h.store16(i, questWinCoopSecrets450770, h.read16(packet, off+6))
-		h.storeScore(i, h.read32(packet, off+10))
+		h.store16(i, questWinKills450770, h.read16(packet, offset+questwire.RowKillsOffset))
+		h.store16(i, questWinGenerators450770, h.read16(packet, offset+questwire.RowGeneratorsOffset))
+		h.store16(i, questWinSecrets450770, h.read16(packet, offset+questwire.RowSecretsOffset))
+		h.store16(i, questWinCoopSecrets450770, h.read16(packet, offset+questwire.RowCoopSecretsOffset))
+		h.storeScore(i, h.read32(packet, offset+questwire.RowScoreOffset))
 		count++
 	}
 	h.sort(count)

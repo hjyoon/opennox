@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -22,15 +23,15 @@ type questWinRow450770 struct {
 type questWinRowBytes450770 [unsafe.Sizeof(questWinRow450770{})]byte
 
 // The score comparator takes native row pointers, and sorting swaps whole rows.
-var questWinStats450770, _ = alloc.New([6]questWinRow450770{})
+var questWinStats450770, _ = alloc.New([questwire.ScoreboardSlots]questWinRow450770{})
 
-func questWinRows450770() *[6]questWinRow450770 {
+func questWinRows450770() *[questwire.ScoreboardSlots]questWinRow450770 {
 	return questWinStats450770
 }
 
 func questWinSortRows450770(count int) {
 	// The original swaps whole records, including any native trailing padding.
-	rows := (*[6]questWinRowBytes450770)(unsafe.Pointer(questWinRows450770()))
+	rows := (*[questwire.ScoreboardSlots]questWinRowBytes450770)(unsafe.Pointer(questWinRows450770()))
 	legacycrt.Sort_56624F(rows[:count], questWinCompareRows450960)
 }
 

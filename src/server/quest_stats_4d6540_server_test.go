@@ -125,7 +125,7 @@ func TestSendQuestStats4D6770PreservesPointersAndPacket(t *testing.T) {
 		t.Fatalf("send result = %d, want -77", got)
 	}
 
-	want := make([]byte, questStatsPacketSize4D6770)
+	want := make([]byte, 90)
 	want[0], want[1] = 0xf0, 12
 	binary.LittleEndian.PutUint16(want[2:4], 0x7654)
 	binary.LittleEndian.PutUint16(want[4:6], 3)
@@ -186,10 +186,10 @@ func TestSendQuestStats4D6770CapsPacketAtSixPlayers(t *testing.T) {
 	if got := s.SendQuestStats4D6770(0, 0, 1); got != 1 {
 		t.Fatalf("send result = %d, want 1", got)
 	}
-	if len(packet) != questStatsPacketSize4D6770 {
-		t.Fatalf("packet length = %d, want %d", len(packet), questStatsPacketSize4D6770)
+	if len(packet) != 90 {
+		t.Fatalf("packet length = %d, want 90", len(packet))
 	}
-	for i := 0; i < questStatsMaxPlayers4D6770; i++ {
+	for i := 0; i < 6; i++ {
 		off := 6 + i*14
 		if got, want := binary.LittleEndian.Uint16(packet[off:off+2]), uint16(0x5000+i); got != want {
 			t.Fatalf("entry %d net code = %#x, want %#x", i, got, want)

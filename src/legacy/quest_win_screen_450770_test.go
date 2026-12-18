@@ -6,12 +6,54 @@ import (
 	"math"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/libs/noxnet/netmsg"
 )
 
 type questWinModelRow450770 struct {
 	player int
 	fields [4]uint16
 	score  uint32
+}
+
+func TestQuestWin450770PacketDispatch(t *testing.T) {
+	oldConnected, oldWin := Nox_client_isConnected, questWinCall450770
+	oldOverlay := QuestStartOverlayActive_750424()
+	t.Cleanup(func() {
+		Nox_client_isConnected, questWinCall450770 = oldConnected, oldWin
+		SetQuestStartOverlayActive_750424(oldOverlay)
+	})
+
+	const op = netmsg.MSG_GAUNTLET
+	packet := [91]byte{0xf0, 0x0c, 90: 0xff}
+	connected, connectionChecks, results := false, 0, 0
+	Nox_client_isConnected = func() bool {
+		connectionChecks++
+		return connected
+	}
+	questWinCall450770 = func(data *byte) int32 {
+		results++
+		if data != &packet[0] || QuestStartOverlayActive_750424() != 1 {
+			t.Fatalf("scoreboard data=%p, overlay=%d", data, QuestStartOverlayActive_750424())
+		}
+		return -13
+	}
+
+	SetQuestStartOverlayActive_750424(1)
+	if got := Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:89]); got != -1 ||
+		connectionChecks != 0 || results != 0 || QuestStartOverlayActive_750424() != 1 {
+		t.Fatalf("short packet consumed=%d, connection checks=%d, scoreboards=%d, overlay=%d",
+			got, connectionChecks, results, QuestStartOverlayActive_750424())
+	}
+	for i, active := range []bool{false, true} {
+		connected = active
+		SetQuestStartOverlayActive_750424(1)
+		if got := Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:]); got != 90 ||
+			connectionChecks != i+1 || results != i || QuestStartOverlayActive_750424() != 0 {
+			t.Fatalf("connected=%t, consumed=%d, connection checks=%d, scoreboards=%d, overlay=%d",
+				connected, got, connectionChecks, results, QuestStartOverlayActive_750424())
+		}
+	}
 }
 
 type questWinModelState450770 struct {

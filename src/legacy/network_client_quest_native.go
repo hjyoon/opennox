@@ -5,12 +5,14 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/questwire"
 )
 
 var clientQuestPacketSizes = [...]uint8{
 	0: 2, 1: 4, 2: 14,
 	4: 5, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 16,
-	12: 90, 13: 69, 14: 69, 15: 4, 16: 12, 17: 4, 18: 4, 19: 4,
+	questwire.Scoreboard: questwire.ScoreboardSize,
+	13:                   69, 14: 69, 15: 4, 16: 12, 17: 4, 18: 4, 19: 4,
 	20: 2, 21: 8, 22: 5, 23: 5, 24: 3, 25: 7, 26: 6,
 	28: 3, 29: 4, 30: 5, 31: 5, 32: 5, 33: 52,
 }
@@ -36,11 +38,11 @@ func clientQuestPacket(data []byte) int {
 		return size
 	}
 	connected := Nox_client_isConnected()
-	if subtype >= 12 && subtype <= 14 {
+	if subtype >= questwire.Scoreboard && subtype <= 14 {
 		if connected {
 			packet := &data[0]
 			switch subtype {
-			case 12:
+			case questwire.Scoreboard:
 				questWinCall450770(packet)
 			case 13:
 				questStageBriefingCall450980(packet, int32(data[4]&1))

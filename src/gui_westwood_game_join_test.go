@@ -167,7 +167,7 @@ func testWestwoodNoxWorldJoin(t *testing.T, mode string, core *server.Server, ga
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !bytes.Equal(wire[128:138], []byte("Testnox\x00\x00\x00")) || binary.LittleEndian.Uint32(wire[138:142]) != 17 ||
+			if !bytes.Equal(wire[128:138], []byte("TestNox\x00\x00\x00")) || binary.LittleEndian.Uint32(wire[138:142]) != 17 ||
 				!bytes.Equal(wire[142:152], []byte("ABCD12345\x00")) {
 				t.Fatalf("player options account fields = % x", wire[128:152])
 			}

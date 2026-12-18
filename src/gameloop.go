@@ -923,7 +923,9 @@ func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 	}
 	playerOptions.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
 	if game := noxClient.westwoodJoin.game; game != nil {
-		playerOptions.WOLLoginName = game.Nickname
+		// 00435B7B reads the saved account name, while the UDP join uses the
+		// nickname copied from the channel's own-user record at 00438B2D.
+		playerOptions.WOLLoginName = game.LoginName()
 		playerOptions.PrivateTeamID = int(int32(game.SquadID))
 		playerOptions.PrivateTeamName = ""
 		playerOptions.westwoodSquadAbbrev = game.SquadAbbrev

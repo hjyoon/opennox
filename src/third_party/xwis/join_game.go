@@ -19,10 +19,13 @@ type JoinedGame struct {
 	channel     string
 	closed      bool // protected by c.mu
 	roundID     atomic.Pointer[uint32]
-	Nickname    string
+	Nickname    string // spelling confirmed in the channel's JOIN or JOINGAME
 	SquadID     uint32
 	SquadAbbrev string
 }
+
+// LoginName returns the account name used to sign in to Westwood Online.
+func (g *JoinedGame) LoginName() string { return g.c.login }
 
 // TakeRoundID returns the latest game ID posted in the joined channel since
 // the last call. Zero is a valid ID.

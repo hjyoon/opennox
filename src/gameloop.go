@@ -873,7 +873,7 @@ func establishGameSession_435A10() error {
 		}
 	} else {
 		host := clientGetServerHost()
-		port := legacy.SelectedLobbyPort_43B320()
+		port := int(selectedLobbyUDPPort())
 		if err := noxClient.connectToGameServer_43C7B0(host, port, &playerOptions); err != nil {
 			handleGameConnectionFailure_401822(err)
 			return fmt.Errorf("connect to server failed: %w", err)
@@ -1357,7 +1357,7 @@ func finishLobbyGameJoin_43B360() int {
 	if serverHost == "" {
 		clientSetServerHost("localhost")
 	} else {
-		serverPort := legacy.SelectedLobbyPort_43B320()
+		serverPort := selectedLobbyUDPPort()
 		serverEndpoint := fmt.Sprintf("%s:%d", serverHost, serverPort)
 		legacy.StoreClientServerEndpoint_431790(serverEndpoint)
 		clientSetServerHost(serverHost)

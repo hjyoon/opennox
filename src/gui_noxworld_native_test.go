@@ -178,6 +178,30 @@ func TestNoxWorldServerRowsPreserveUTF8AndCapResults(t *testing.T) {
 	}
 }
 
+func TestNoxWorldServerRowsUseTheJoinEndpoint(t *testing.T) {
+	rooms := []discover.Server{
+		{Game: lobby.Game{Address: "127.0.0.1:40000"}},
+		{Game: lobby.Game{Address: " 127.0.0.1 ", Port: 40000, Name: "duplicate"}},
+		{Game: lobby.Game{Address: "::ffff:127.0.0.1", Port: 40000, Name: "mapped duplicate"}},
+		{
+			Game: lobby.Game{Address: "[::ffff:127.0.0.1]:40001"},
+			IP:   netip.MustParseAddr("::ffff:127.0.0.1"),
+		},
+		{Game: lobby.Game{Address: "2001:db8::1", Port: 40000, Name: "IPv6"}},
+		{Game: lobby.Game{Address: "127.0.0.1", Port: 65536, Name: "out of range"}},
+	}
+	rows := noxWorldServerRows(rooms, noxWorldTestLocalize)
+	if len(rows) != 2 {
+		t.Fatalf("joinable, distinct rows = %d, want 2", len(rows))
+	}
+	for i, want := range []string{"127.0.0.1:40000", "127.0.0.1:40001"} {
+		endpoint, err := noxWorldServerEndpoint(rows[i].server)
+		if err != nil || endpoint.String() != want || rows[i].name != want {
+			t.Errorf("row %d displays %q and joins %v (%v), want %q", i, rows[i].name, endpoint, err, want)
+		}
+	}
+}
+
 func TestNoxWorldSortButtonsMatchGAMEEXEToggles(t *testing.T) {
 	for _, tc := range []struct {
 		button int
@@ -291,6 +315,11 @@ func TestNoxWorldServerEndpointRequiresLegacyIPv4AndValidPort(t *testing.T) {
 			name:   "address and embedded port",
 			server: discover.Server{Game: lobby.Game{Address: "192.0.2.20:19000"}},
 			want:   "192.0.2.20:19000",
+		},
+		{
+			name:   "standalone mapped IPv4",
+			server: discover.Server{Game: lobby.Game{Address: "::ffff:192.0.2.20", Port: 40000}},
+			want:   "192.0.2.20:40000",
 		},
 		{
 			name:    "IPv6 unsupported by GAME.EXE record",

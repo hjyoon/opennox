@@ -159,6 +159,9 @@ func TestNoxWorldLegacyRegionUsesAdvertisedCoordinates(t *testing.T) {
 		FilterInfo: &discover.ServerFilterInfo{MapX: 500, MapY: 100},
 	}
 	clientOnLobbyServer(log, room)
+	mapped := room
+	mapped.Address, mapped.Port = "[::ffff:127.0.0.1]:18590", 0
+	clientOnLobbyServer(log, mapped)
 	room.Port++
 	room.FilterInfo.MapX = 100
 	clientOnLobbyServer(log, room)

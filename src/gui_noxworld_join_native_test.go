@@ -48,13 +48,13 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 	for _, mode := range []string{
 		"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
-		"display-limited", "display-unlimited", "display-unknown", "display-extended",
+		"display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word",
 		"advertised-quest", "advertised-arena",
 	} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
 			cmd.Env = append(os.Environ(), noxWorldJoinChild+"="+mode)
-			if strings.HasPrefix(mode, "display-") {
+			if strings.HasPrefix(mode, "display-") || mode == "port-word" {
 				// Exercise the game draw callback without writing the user's config.
 				cmd.Env = append(cmd.Env, "NOX_E2E=1")
 			}
@@ -184,6 +184,10 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	if err := noxWorldSetSelectedServer(srv); err != nil {
 		t.Fatal(err)
 	}
+	if mode == "port-word" {
+		// The legacy selection copies a WORD into this DWORD slot.
+		*memmap.PtrUint32(0x5D4594, legacy.LobbySelectedPortOffset_69B3A0) = 0xfedc0000 | uint32(endpoint.Port())
+	}
 	t.Cleanup(noxWorldClearSelectedServer)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(noxWorldSelected)) <= 0xffffffff {
 		t.Fatal("selected server fixture is not above 4GiB")
@@ -213,7 +217,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 || len(events) != 0 {
 			t.Fatal("pending request advanced")
 		}
-	case "accepted", "display-limited", "display-unlimited", "display-unknown", "display-extended":
+	case "accepted", "display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word":
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if legacy.ClientJoinState_43AF80() != 7 {
 			t.Fatal("join approval was ignored")
@@ -235,6 +239,14 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			}
 			if got := videoGetMaxSize(); got != wantMax {
 				t.Fatalf("server display byte %#02x yielded max %v; want %v", display, got, wantMax)
+			}
+		}
+		if mode == "port-word" {
+			if !noxClient.DrawFunc() {
+				t.Fatal("approved join did not finish on the draw callback")
+			}
+			if got := alloc.GoStringS(legacyConfigLastServer_699240()[:]); got != endpoint.String() {
+				t.Fatalf("approved room saved %q, want %q", got, endpoint)
 			}
 		}
 	case "password":

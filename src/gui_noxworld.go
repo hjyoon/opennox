@@ -138,16 +138,6 @@ func noxWorldTruncateServerName(s string) string {
 	return s
 }
 
-func noxWorldServerAddress(s discover.Server) string {
-	if s.Address != "" {
-		return s.Address
-	}
-	if s.IP.IsValid() {
-		return s.IP.String()
-	}
-	return ""
-}
-
 func noxWorldPlanHost(flags noxflags.GameFlag, quest bool) noxWorldHostPlan {
 	flags |= noxflags.GameOnline
 	if quest {
@@ -172,22 +162,24 @@ func noxWorldRegularHostEnabled(flags noxflags.GameFlag) bool {
 
 func noxWorldServerEndpoint(srv discover.Server) (netip.AddrPort, error) {
 	port := srv.Port
-	addr := srv.IP.Unmap()
-	if !addr.IsValid() {
+	addr := srv.IP
+	if !addr.IsValid() || port == 0 {
 		text := strings.TrimSpace(srv.Address)
-		var err error
-		addr, err = netip.ParseAddr(text)
-		if err != nil {
-			ap, err2 := netip.ParseAddrPort(text)
-			if err2 != nil {
-				return netip.AddrPort{}, fmt.Errorf("invalid server address %q: %w", srv.Address, err)
+		if embedded, err := netip.ParseAddrPort(text); err == nil {
+			if !addr.IsValid() {
+				addr = embedded.Addr()
 			}
-			addr = ap.Addr().Unmap()
 			if port == 0 {
-				port = int(ap.Port())
+				port = int(embedded.Port())
+			}
+		} else if !addr.IsValid() {
+			addr, err = netip.ParseAddr(text)
+			if err != nil {
+				return netip.AddrPort{}, fmt.Errorf("invalid server address %q: %w", srv.Address, err)
 			}
 		}
 	}
+	addr = addr.Unmap()
 	if !addr.Is4() {
 		return netip.AddrPort{}, fmt.Errorf("server address %q is not IPv4", addr)
 	}
@@ -380,22 +372,20 @@ func noxWorldServerInfoResolution(srv discover.Server, flags noxflags.GameFlag) 
 
 func noxWorldServerRows(servers []discover.Server, localize func(string) string) []noxWorldServerRow {
 	rows := make([]noxWorldServerRow, 0, min(len(servers), noxWorldMaxServers))
-	seen := make(map[string]struct{}, min(len(servers), noxWorldMaxServers))
+	seen := make(map[netip.AddrPort]struct{}, min(len(servers), noxWorldMaxServers))
 	for _, srv := range servers {
-		addr := noxWorldServerAddress(srv)
-		// GAME.EXE clientOnLobbyServer rejects entries without an address.
-		if addr == "" {
+		endpoint, err := noxWorldServerEndpoint(srv)
+		if err != nil {
 			continue
 		}
-		key := addr + "\x00" + strconv.Itoa(srv.Port)
-		if _, ok := seen[key]; ok {
+		if _, ok := seen[endpoint]; ok {
 			continue
 		}
-		seen[key] = struct{}{}
+		seen[endpoint] = struct{}{}
 
 		name := srv.Name
 		if name == "" {
-			name = fmt.Sprintf("%s:%d", addr, srv.Port)
+			name = endpoint.String()
 		}
 		name = noxWorldTruncateServerName(name)
 
@@ -1385,12 +1375,14 @@ func clientOnLobbyServer(log *slog.Logger, result discover.Server) {
 		log.Warn("ignoring server: don't need more results", "addr", result.Address)
 		return
 	}
-	if result.Address == "" {
-		log.Warn("ignoring server: invalid address", "addr", result.Address)
+	endpoint, err := noxWorldServerEndpoint(result)
+	if err != nil {
+		log.Warn("ignoring server: invalid endpoint", "err", err)
 		return
 	}
-	if !legacy.IsNewLobbyServerEndpoint_4A0410(result.Address, result.Port) {
-		log.Warn("ignoring server: duplicate?", "addr", result.Address)
+	addr := endpoint.Addr().String()
+	if !legacy.IsNewLobbyServerEndpoint_4A0410(addr, int(endpoint.Port())) {
+		log.Warn("ignoring server: duplicate?", "addr", endpoint)
 		return
 	}
 	record := noxWorldServerRecord(result)
@@ -1401,9 +1393,9 @@ func clientOnLobbyServer(log *slog.Logger, result discover.Server) {
 	if legacy.EvaluateLobbyFilter_4899C0(&record) == 0 {
 		return
 	}
-	record.SetAddr(result.Address)
+	record.SetAddr(addr)
 	record.ResultIndex = uint32(legacy.LobbyServerResultCount_69B584())
-	record.SetPort(uint16(result.Port))
+	record.SetPort(endpoint.Port())
 	legacy.Nox_wol_servers_addResult_4A0030(&record)
 	legacy.Inc_nox_wol_server_result_cnt_815088()
 }

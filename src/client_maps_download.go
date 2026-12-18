@@ -20,7 +20,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -45,7 +44,7 @@ type clientHTTPMapTransfer struct {
 }
 
 func (c *Client) beginMapDownloadTransport() {
-	port := server.InferHTTPPort(legacy.SelectedLobbyPort_43B320())
+	port := server.InferHTTPPort(int(selectedLobbyUDPPort()))
 	address := fmt.Sprintf("%s:%d", clientGetServerHost(), port)
 	name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
 	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), name)

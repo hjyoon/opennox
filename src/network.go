@@ -60,6 +60,11 @@ func clientGetServerHost() string {
 	return noxServerHost
 }
 
+// GAME.EXE 0043B3A5 and 00435C3C take the port WORD from the legacy DWORD slot.
+func selectedLobbyUDPPort() uint16 {
+	return uint16(legacy.SelectedLobbyPort_43B320())
+}
+
 func clientNetworkPort_40A420() int {
 	return int(memmap.Uint32(0x5D4594, clientNetworkPortOffset_5D535C))
 }
@@ -149,9 +154,9 @@ func sendSelectedLobbyJoinRequest() error {
 	legacy.AwaitLobbyJoinReply()
 
 	serverIP := legacy.SelectedLobbyIPv4_43B300()
-	serverPort := legacy.SelectedLobbyPort_43B320()
+	serverPort := selectedLobbyUDPPort()
 	netstr.Log.Printf("join server: %s:%d", serverIP.String(), serverPort)
-	_, err := sendJoinGame(netip.AddrPortFrom(serverIP, uint16(serverPort)), packet)
+	_, err := sendJoinGame(netip.AddrPortFrom(serverIP, serverPort), packet)
 	return err
 }
 

@@ -46,7 +46,7 @@ func noxWorldJoinDialogOK() {
 		// then terminates unit eight before sending the 22-byte packet.
 		alloc.StrCopy16B(buf[4:22], text)
 		*(*uint16)(unsafe.Pointer(&buf[20])) = 0
-		addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), uint16(legacy.SelectedLobbyPort_43B320()))
+		addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), selectedLobbyUDPPort())
 		_, _ = sendServerPassword(addr, buf)
 		legacy.AwaitLobbyJoinReply()
 		setModalDialogFlags_449EA0(0)

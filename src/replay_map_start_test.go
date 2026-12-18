@@ -47,16 +47,17 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
 	noxflags.SetEngine(noxflags.EngineReplayRead)
 	for _, fixture := range []struct {
-		name      string
-		filename  string
-		version   uint32
-		following bool
-		marked    bool
-		openNox   bool
+		name     string
+		filename string
+		version  uint32
+		nextOp   byte
+		marked   bool
+		openNox  bool
 	}{
-		{name: "original", filename: "So_LOD.map\x00", version: 0x0001039a, following: true},
-		{name: "unmarked OpenNox", filename: "So_Beach.map", version: uint32(NOX_CLIENT_VERS_CODE), following: true, openNox: noxHighRes},
-		{name: "new OpenNox", filename: "So_LOD.map\x00", version: 0x0001039a, following: true, marked: true, openNox: true},
+		{name: "original", filename: "So_LOD.map\x00", version: 0x0001039a, nextOp: replayOpSessionEnd},
+		{name: "unmarked OpenNox", filename: "So_Beach.map", version: uint32(NOX_CLIENT_VERS_CODE), nextOp: replayOpSessionEnd, openNox: noxHighRes},
+		{name: "old OpenNox with a later key draw", filename: "So_Beach.map", version: 0x0001039a, nextOp: replayOpStreamKeyRandom, openNox: true},
+		{name: "new OpenNox", filename: "So_LOD.map\x00", version: 0x0001039a, nextOp: replayOpSessionEnd, marked: true, openNox: true},
 		{name: "last complete record", filename: "So_LOD.map\x00", version: uint32(NOX_CLIENT_VERS_CODE), openNox: noxHighRes},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
@@ -65,8 +66,8 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			if fixture.marked {
 				record = append(record, recordedFrame, 0, 0, 0, 7)
 			}
-			if fixture.following {
-				record = append(record, recordedFrame+1, 0, 0, 0, replayOpSessionEnd)
+			if fixture.nextOp != 0 {
+				record = append(record, recordedFrame+1, 0, 0, 0, fixture.nextOp)
 			}
 			stream := bytes.NewReader(record)
 			replay.playbackReader = stream
@@ -98,8 +99,8 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			if replay.playbackOpenNoxInput != fixture.openNox {
 				t.Fatalf("OpenNox input = %t, want %t", replay.playbackOpenNoxInput, fixture.openNox)
 			}
-			if stream.Len() != 0 || replay.playbackHeaderReady != fixture.following ||
-				(fixture.following && replay.playbackFrame_74E74C != recordedFrame+1) {
+			if stream.Len() != 0 || replay.playbackHeaderReady != (fixture.nextOp != 0) ||
+				(fixture.nextOp != 0 && (replay.playbackFrame_74E74C != recordedFrame+1 || replay.playbackOpcode_74E748 != fixture.nextOp)) {
 				t.Fatal("playback did not stop at the next record boundary")
 			}
 		})

@@ -285,6 +285,13 @@ func (s *Server) applyReplayMapStart_4D36FE(reader io.Reader) error {
 		// An accepted non-Westwood version comes from an OpenNox build.
 		replay.playbackOpenNoxInput = true
 	}
+	if stream, ok := reader.(io.ReadSeeker); ok && !replay.playbackOpenNoxInput {
+		openNox, err := probeReplayOpenNoxInput(stream)
+		if err != nil {
+			return fmt.Errorf("restore replay position after checking input format: %w", err)
+		}
+		replay.playbackOpenNoxInput = openNox
+	}
 	return nil
 }
 

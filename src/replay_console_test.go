@@ -148,6 +148,52 @@ func TestReplayConsoleEncodingChecksAmbiguousRecordBoundaries(t *testing.T) {
 	}
 }
 
+func TestProbeReplayOpenNoxInputUsesRecordBoundaries(t *testing.T) {
+	const frame, index = 41, 5
+	packet := func(kind byte, payload []byte) []byte {
+		record := []byte{frame, 0, 0, 0, kind, index}
+		record = binary.LittleEndian.AppendUint32(record, uint32(len(payload)))
+		return append(record, payload...)
+	}
+	command := func(count uint32, body []byte) []byte {
+		record := []byte{frame, 0, 0, 0, replayOpConsoleCommand}
+		record = binary.LittleEndian.AppendUint32(record, count)
+		return append(record, body...)
+	}
+	end := []byte{frame + 1, 0, 0, 0, replayOpSessionEnd}
+	marker := []byte{frame, 0, 0, 0, replayOpOpenNoxInputLayout}
+	wide := command(3, []byte{'g', 0, 'o', 0, 0, 0})
+	narrow := command(2, []byte("go"))
+	// The narrower interpretation can reach an apparent end record in the
+	// command body. The valid wide command still takes precedence.
+	ambiguous := command(8, []byte{'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', replayOpSessionEnd, 0xff, 0, 0})
+	for _, tc := range []struct {
+		name string
+		tail []byte
+		want bool
+	}{
+		{"original with marker bytes inside a packet", append(packet(replayOpClientPacket, marker), end...), false},
+		{"original UTF-16 command", append(bytes.Clone(wide), end...), false},
+		{"two plausible console formats", append(ambiguous, end...), false},
+		{"old UTF-8 console format", append(narrow, end...), true},
+		{"original packet followed by an OpenNox-only record", append(packet(replayOpClientPacket, []byte{0x37}), packet(replayOpWestwoodClientPacket, []byte{0x37})...), true},
+		{"OpenNox marker after a UTF-16 command", append(bytes.Clone(wide), marker...), true},
+		{"truncated OpenNox-only packet", packet(replayOpWestwoodClientPacket, []byte{0x37})[:10], false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const prefix = "previous records"
+			reader := bytes.NewReader(append([]byte(prefix), tc.tail...))
+			if _, err := reader.Seek(int64(len(prefix)), 0); err != nil {
+				t.Fatal(err)
+			}
+			got, err := probeReplayOpenNoxInput(reader)
+			if err != nil || got != tc.want || reader.Len() != len(tc.tail) {
+				t.Fatalf("OpenNox input=%t, unread=%d, err=%v; want %t and %d", got, reader.Len(), err, tc.want, len(tc.tail))
+			}
+		})
+	}
+}
+
 func TestReplayConsoleRejectsIncompletePayload(t *testing.T) {
 	encoding := replayConsoleUnknown
 	data := []byte{10, 0, 0, 0, 's', 0, 'h', 0, 'o', 0}

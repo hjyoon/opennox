@@ -145,9 +145,9 @@ func detectReplayConsoleEncoding(stream io.ReadSeeker, count uint32) (replayCons
 	wide := wideSize <= n && replayConsoleUTF16LE.validPayload(sample[:wideSize])
 	narrow := utf8Size <= n && replayConsoleUTF8.validPayload(sample[:utf8Size])
 	if wide && narrow {
-		wide = replayConsoleTailFits(stream, pos+int64(wideSize), replayConsoleUTF16LE)
+		wide = inspectReplayTail(stream, pos+int64(wideSize), replayConsoleUTF16LE).valid()
 		if !wide {
-			narrow = replayConsoleTailFits(stream, pos+int64(utf8Size), replayConsoleUTF8)
+			narrow = inspectReplayTail(stream, pos+int64(utf8Size), replayConsoleUTF8).valid()
 		}
 	}
 	if _, err := stream.Seek(pos, io.SeekStart); err != nil {
@@ -163,47 +163,98 @@ func detectReplayConsoleEncoding(stream io.ReadSeeker, count uint32) (replayCons
 	}
 }
 
-// replayConsoleTailFits probes the candidate stream without dispatching records.
-func replayConsoleTailFits(stream io.ReadSeeker, start int64, encoding replayConsoleEncoding) bool {
+type replayTailStatus uint8
+
+const (
+	replayTailInvalid replayTailStatus = iota
+	replayTailValid
+	replayTailOpenNox
+	replayTailNeedsConsoleEncoding
+)
+
+func (status replayTailStatus) valid() bool {
+	return status == replayTailValid || status == replayTailOpenNox
+}
+
+// probeReplayOpenNoxInput looks for file-format evidence before type 1 is
+// dispatched. Spell payloads alone can be valid in both formats.
+func probeReplayOpenNoxInput(stream io.ReadSeeker) (bool, error) {
+	start, err := stream.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return false, nil // A non-seekable stream can still be played in order.
+	}
+	status := inspectReplayTail(stream, start, replayConsoleUnknown)
+	if status == replayTailNeedsConsoleEncoding {
+		status = inspectReplayTail(stream, start, replayConsoleUTF16LE)
+		if !status.valid() && inspectReplayTail(stream, start, replayConsoleUTF8).valid() {
+			// Only old OpenNox recordings store console commands as UTF-8.
+			status = replayTailOpenNox
+		}
+	}
 	if _, err := stream.Seek(start, io.SeekStart); err != nil {
-		return false
+		return false, err
+	}
+	return status == replayTailOpenNox, nil
+}
+
+// inspectReplayTail walks record boundaries without dispatching anything. When
+// no console encoding is supplied it stops at proof of OpenNox or a console
+// record, which requires both its text and the following boundaries to be read.
+func inspectReplayTail(stream io.ReadSeeker, start int64, encoding replayConsoleEncoding) replayTailStatus {
+	if _, err := stream.Seek(start, io.SeekStart); err != nil {
+		return replayTailInvalid
 	}
 	reader := bufio.NewReader(stream)
 	var header [5]byte
 	var command [replayConsoleMaxUTF8Bytes]byte
+	status := replayTailValid
 	for {
 		if _, err := io.ReadFull(reader, header[:]); err != nil {
-			return err == io.EOF
+			if err == io.EOF {
+				return status
+			}
+			return replayTailInvalid
 		}
+		op := header[4]
 		var size int64
-		switch header[4] {
+		switch op {
 		case replayOpClientPacket, replayOpWestwoodClientPacket:
 			if _, err := io.ReadFull(reader, header[:]); err != nil {
-				return false
+				return replayTailInvalid
 			}
 			size = int64(binary.LittleEndian.Uint32(header[1:]))
 		case replayOpMapStart:
 			length, err := reader.ReadByte()
 			if err != nil {
-				return false
+				return replayTailInvalid
 			}
 			size = int64(length) + 4 // Map name and version.
 		case replayOpConsoleCommand:
+			if encoding == replayConsoleUnknown {
+				return replayTailNeedsConsoleEncoding
+			}
 			if _, err := io.ReadFull(reader, header[:4]); err != nil {
-				return false
+				return replayTailInvalid
 			}
 			if _, err := readReplayConsolePayload(reader, command[:], binary.LittleEndian.Uint32(header[:4]), encoding); err != nil {
-				return false
+				return replayTailInvalid
 			}
 		case replayOpSessionEnd:
-			return true
+			return status
 		case replayOpStreamKeyRandom, replayOpOpenNoxInputLayout: // No payload.
 		default:
-			return false
+			return replayTailInvalid
 		}
 		if size != 0 {
 			if _, err := io.CopyN(io.Discard, reader, size); err != nil {
-				return false
+				return replayTailInvalid
+			}
+		}
+		switch op {
+		case replayOpWestwoodClientPacket, replayOpStreamKeyRandom, replayOpOpenNoxInputLayout:
+			status = replayTailOpenNox
+			if encoding == replayConsoleUnknown {
+				return status
 			}
 		}
 	}

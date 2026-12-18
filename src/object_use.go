@@ -73,39 +73,45 @@ func consumeFood_53EE10(user, item *server.Object) bool {
 	if item.SubClass().AsFood().Has(object.FoodPotion) {
 		return true
 	}
-	if user.HealthData == nil || item.UseData.Ptr == nil {
-		return true
-	}
-	if user.HealthData.Cur >= user.HealthData.Max {
+	health := user.HealthData
+	if health == nil || health.Cur >= health.Max {
 		return true
 	}
 	use := item.UseDataConsume()
-	dhp := int(use.Value)
-	legacy.AdjustUnitHP_4EE460(user, dhp)
+	if use == nil {
+		return true
+	}
+	legacy.AdjustUnitHP_4EE460(user, int(use.Value))
+
+	cue := sound.SoundMonsterEatFood
 	if user.Class().Has(object.ClassPlayer) {
-		ud := user.UpdateDataPlayer()
-		if ud.Player.Info().IsFemale() {
-			if item.SubClass().AsFood().Has(object.FoodSimple) {
-				s.Audio.EventObj(sound.SoundHumanFemaleEatFood, user, 0, 0)
-			} else if item.SubClass().AsFood().Has(object.FoodApple) {
-				s.Audio.EventObj(sound.SoundHumanFemaleEatApple, user, 0, 0)
-			} else if item.SubClass().AsFood().Has(object.FoodJug) {
-				s.Audio.EventObj(sound.SoundHumanFemaleDrinkJug, user, 0, 0)
-			}
-		} else {
-			if item.SubClass().AsFood().Has(object.FoodSimple) {
-				s.Audio.EventObj(sound.SoundHumanMaleEatFood, user, 0, 0)
-			} else if item.SubClass().AsFood().Has(object.FoodApple) {
-				s.Audio.EventObj(sound.SoundHumanMaleEatApple, user, 0, 0)
-			} else if item.SubClass().AsFood().Has(object.FoodJug) {
-				s.Audio.EventObj(sound.SoundHumanMaleDrinkJug, user, 0, 0)
-			}
-		}
-	} else {
-		s.Audio.EventObj(sound.SoundMonsterEatFood, user, 0, 0)
+		female := user.UpdateDataPlayer().Player.Info().IsFemale()
+		cue = playerFoodSound_53EE7B(item.SubClass().AsFood(), female)
+	}
+	if cue != 0 {
+		s.Audio.EventObj(cue, user, 0, 0)
 	}
 	s.DelayedDelete(item)
 	return true
+}
+
+// GAME.EXE 0053EE7B and 0053EEAB use the same subtype priority for both voices.
+func playerFoodSound_53EE7B(subclass object.FoodClass, female bool) sound.ID {
+	var maleCue, femaleCue sound.ID
+	switch {
+	case subclass.Has(object.FoodSimple):
+		maleCue, femaleCue = sound.SoundHumanMaleEatFood, sound.SoundHumanFemaleEatFood
+	case subclass.Has(object.FoodApple):
+		maleCue, femaleCue = sound.SoundHumanMaleEatApple, sound.SoundHumanFemaleEatApple
+	case subclass.Has(object.FoodJug):
+		maleCue, femaleCue = sound.SoundHumanMaleDrinkJug, sound.SoundHumanFemaleDrinkJug
+	default:
+		return 0
+	}
+	if female {
+		return femaleCue
+	}
+	return maleCue
 }
 
 // GAME.EXE VA 0x53ECE0, PE32 file offset 0x13ECE0.
@@ -141,6 +147,8 @@ func drinkConfusingCider_53EF00(user, item *server.Object) bool {
 	legacy.Nox_xxx_buffApplyTo_4FF380(user, server.ENCHANT_CONFUSED, int(s.SecToFrames(5)), 4)
 	s.NetPriMsgToPlayer(user, "Use.c:CiderConfuse", 0)
 	ok := consumeFood_53EE10(user, item)
+	// 0053EF4D also consumes cider at full health. DelayedDelete ignores a
+	// second request when eating already queued the item for deletion.
 	if ok {
 		s.DelayedDelete(item)
 	}

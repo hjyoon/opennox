@@ -427,6 +427,13 @@
       "purpose": "Clears one frame slot below index 24. The next-round path supplies slot 12. PE32 offset 0x16170."
     },
     {
+      "name": "refreshGameSettings_4161E0",
+      "address": "0x004161E0",
+      "size": 771,
+      "sha256": "19ca596f3fdd2f8818ddbaee9a569d3d6a37fd90b07dda1c2783da39fb5cb7c1",
+      "purpose": "Updates the server listing settings record. Mode arguments are zero-extended words, the score limit is compared as a word, and only a host copies changed weapon allowance bytes. Returns the full pending-change word. PE32 file offset 0x0161E0."
+    },
+    {
       "name": "gameSettingsRecordPointer_416590",
       "address": "0x00416590",
       "size": 24,

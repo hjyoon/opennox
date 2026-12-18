@@ -185,18 +185,24 @@ func refreshGameSettings_4161E0() int32 {
 		gameSettingsPutByte4161E0(publishedServerResolutionOffset_62F136, limitFlag|displayMode)
 	}
 	flags := uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0))
-	cached := int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))
-	if (gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)^flags)&0xFFF0 != 0 {
+	cached := gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
+	if (cached^flags)&0xFFF0 != 0 {
 		gameSettingsPutWord4161E0(activeGameSettingsModeFlagsOffset_62F07C, uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0)))
-		cached = int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))
+		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
 		gameSettingsMark4161E0()
 	}
-	if int32(gameSettingsWord4161E0(activeGameSettingsScoreLimitOffset_62F07E)) != int32(int16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached)))) {
-		gameSettingsPutWord4161E0(activeGameSettingsScoreLimitOffset_62F07E, uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))))
+	// GAME.EXE 004162C1 compares just the low word after reading the configured score.
+	score := uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached)))
+	if gameSettingsWord4161E0(activeGameSettingsScoreLimitOffset_62F07E) != score {
+		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
+		gameSettingsPutWord4161E0(activeGameSettingsScoreLimitOffset_62F07E, uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached))))
 		gameSettingsMark4161E0()
 	}
-	if gameSettingsByte4161E0(activeGameSettingsTimeLimitOffset_62F080) != byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))) {
-		gameSettingsPutByte4161E0(activeGameSettingsTimeLimitOffset_62F080, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))))))
+	cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
+	minutes := byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(cached)))
+	if gameSettingsByte4161E0(activeGameSettingsTimeLimitOffset_62F080) != minutes {
+		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
+		gameSettingsPutByte4161E0(activeGameSettingsTimeLimitOffset_62F080, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(cached))))
 		gameSettingsMark4161E0()
 	}
 	var serverName [16]byte
@@ -234,17 +240,11 @@ func refreshGameSettings_4161E0() int32 {
 		gameSettingsPutDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078, equipment)
 		gameSettingsMark4161E0()
 	}
-	same = true
-	for i := 0; i < 4; i++ {
-		if int32(gameSettingsByte4161E0(activeGameSettingsWeaponMaskOffset_62F074+uintptr(i))) != gameSettingsChar4161E0(item[i]) {
-			same = false
-			break
-		}
-	}
-	if same {
+	publishedWeapons := (*[4]byte)(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074))
+	if *publishedWeapons == item {
 		return gameSettingsDirty4161E0()
 	}
-	gameSettingsCopy4161E0(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074), unsafe.Pointer(&item[0]), 4)
+	*publishedWeapons = item
 	gameSettingsMark4161E0()
 	return 1
 }

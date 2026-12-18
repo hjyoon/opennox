@@ -13,6 +13,7 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"slices"
 	"strconv"
 	"testing"
 	"unsafe"
@@ -260,16 +261,26 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 	if e != nil || len(after) != 512 {
 		t.Fatal("old-C AFTER512")
 	}
-	// These fixture map names use all nine bytes. The old C wrote into the
-	// server name when copying the map name and its terminator or padding.
 	switch in.Name {
 	case "all_changes":
+		// OpenNox allows all nine map bytes without overwriting the server name.
 		copy(after[89:92], "ser")
 	case "two_string_replies_and_overlap":
 		copy(after[89:92], "cop")
+	case "plain_char_high_mask":
+		// GAME.EXE 004164AE compares bytes without promoting either operand.
+		want.Word, want.Dirty = 0, 0
+	case "signed_short_replies_and_cached_flags":
+		// GAME.EXE 004162B3, 004162CF and 004162EF pass the unsigned mode word.
+		want.Trace = slices.Clone(want.Trace)
+		for i, call := range want.Trace {
+			if (call[0] == gameSettingsGameData4161E0 || call[0] == gameSettingsModeByte4161E0) && call[1] == -1 {
+				want.Trace[i][1] = 0xffff
+			}
+		}
 	}
 	if !bytes.Equal(window, after) || binary.LittleEndian.Uint32(db[16:20]) != want.Dirty || !reflect.DeepEqual(trace, want.Trace) {
-		t.Fatalf("old-C full-window/dirty/service order mismatch\ntrace %v\nwant %v", trace, want.Trace)
+		t.Fatalf("full-window/dirty/service order mismatch\ntrace %v\nwant %v", trace, want.Trace)
 	}
 	if in.ReturnKind == "word" && word != want.Word {
 		t.Fatalf("full return bits %08x want%08x", word, want.Word)

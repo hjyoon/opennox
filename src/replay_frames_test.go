@@ -68,7 +68,7 @@ func TestReplayPlaybackDeliversClientPacketsAtRecordedFrame(t *testing.T) {
 	stream := bytes.NewReader(recording)
 	replay.playbackReader, replay.playbackError, replay.playbackHeaderReady = stream, nil, false
 	s.SetFrame(recordedFrame - 1)
-	if err := s.playReplayFrame_4D3580(false); err != nil {
+	if err := s.playReplayFrame_4D3580(replayPassPackets); err != nil {
 		t.Fatal(err)
 	}
 	if stream.Len() != len(recording)-frameHeaderSize || keepalivePlayer.LastPacketFrame != 0 {
@@ -76,13 +76,13 @@ func TestReplayPlaybackDeliversClientPacketsAtRecordedFrame(t *testing.T) {
 	}
 
 	s.SetFrame(recordedFrame)
-	if err := s.playReplayFrame_4D3580(true); err != nil {
+	if err := s.playReplayFrame_4D3580(replayPassConsole); err != nil {
 		t.Fatal(err)
 	}
 	if stream.Len() != len(recording)-frameHeaderSize {
 		t.Fatal("the console pass consumed a client packet")
 	}
-	if err := s.playReplayFrame_4D3580(false); err != nil {
+	if err := s.playReplayFrame_4D3580(replayPassPackets); err != nil {
 		t.Fatal(err)
 	}
 	if got := keepalivePlayer.LastPacketFrame; got != recordedFrame {
@@ -96,14 +96,14 @@ func TestReplayPlaybackDeliversClientPacketsAtRecordedFrame(t *testing.T) {
 	}
 
 	s.SetFrame(recordedFrame + 1)
-	if err := s.playReplayFrame_4D3580(false); err != nil {
+	if err := s.playReplayFrame_4D3580(replayPassPackets); err != nil {
 		t.Fatal(err)
 	}
 	if mousePlayer.LastPacketFrame != recordedFrame+1 || stream.Len() != len(recording)-secondFrameEnd-frameHeaderSize {
 		t.Error("playback did not deliver the next packet on the following frame")
 	}
 	s.SetFrame(recordedFrame + 2)
-	if err := s.playReplayFrame_4D3580(false); err != nil {
+	if err := s.playReplayFrame_4D3580(replayPassPackets); err != nil {
 		t.Fatal(err)
 	}
 	if emptyPlayer.LastPacketFrame != recordedFrame+2 || stream.Len() != 0 {
@@ -165,7 +165,7 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 	replay.playbackReader = bytes.NewReader(recording.Bytes())
 	replay.playbackError, replay.playbackHeaderReady = nil, false
 	replay.playbackOpenNoxInput = false
-	if err := s.dispatchReplayFrame_4D359E(false); err != nil {
+	if err := s.dispatchReplayFrame_4D359E(replayPassPackets); err != nil {
 		t.Fatal(err)
 	}
 	for i, tc := range cases {
@@ -220,7 +220,7 @@ func TestReplayPlaybackSelectsInputLayoutForOverlappingSpellBytes(t *testing.T) 
 			replay.playbackReader = bytes.NewReader(append(recording, packet...))
 			replay.playbackError, replay.playbackHeaderReady = nil, false
 			replay.playbackOpenNoxInput = tc.legacyOverride
-			if err := s.dispatchReplayFrame_4D359E(false); err != nil {
+			if err := s.dispatchReplayFrame_4D359E(replayPassPackets); err != nil {
 				t.Fatal(err)
 			}
 			first := queue.First()
@@ -299,14 +299,14 @@ func TestReplayRecordsStreamKeyDrawAtRecordedFrame(t *testing.T) {
 	replay.playbackReader = bytes.NewReader(recording.Bytes())
 	replay.playbackError, replay.playbackHeaderReady = nil, false
 	s.SetFrame(frame - 1)
-	if err := s.dispatchReplayFrame_4D359E(false); err != nil || s.Rand.Logic.Index() != seed {
+	if err := s.dispatchReplayFrame_4D359E(replayPassPackets); err != nil || s.Rand.Logic.Index() != seed {
 		t.Fatalf("draw applied ahead of its frame, index=%d, err=%v", s.Rand.Logic.Index(), err)
 	}
 	s.SetFrame(frame)
-	if err := s.dispatchReplayFrame_4D359E(true); err != nil || s.Rand.Logic.Index() != seed {
+	if err := s.dispatchReplayFrame_4D359E(replayPassConsole); err != nil || s.Rand.Logic.Index() != seed {
 		t.Fatalf("console pass consumed the draw, index=%d, err=%v", s.Rand.Logic.Index(), err)
 	}
-	if err := s.dispatchReplayFrame_4D359E(false); err != nil || s.Rand.Logic.Index() != 0 || pl.LastPacketFrame != frame {
+	if err := s.dispatchReplayFrame_4D359E(replayPassPackets); err != nil || s.Rand.Logic.Index() != 0 || pl.LastPacketFrame != frame {
 		t.Fatalf("draw or following packet was lost, index=%d frame=%d err=%v", s.Rand.Logic.Index(), pl.LastPacketFrame, err)
 	}
 }

@@ -83,7 +83,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 				t.Fatalf("map-start payload advanced ahead of frame %d, map = %q", recordedFrame, got)
 			}
 			gameServer.SetFrame(recordedFrame)
-			if err := gameServer.playReplayFrame_4D3580(true); err != nil {
+			if err := gameServer.playReplayFrame_4D3580(replayPassConsole); err != nil {
 				t.Fatal(err)
 			}
 			if stream.Len() != len(record)-5 {

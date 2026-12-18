@@ -49,31 +49,44 @@ func TestReplayConsolePlaybackKeepsFollowingPacketAndFrame(t *testing.T) {
 	noxServer = gameServer
 	c, _ := consoleCommandTestConsole(t)
 	noxConsole = c
-	var calls []string
+	const frame, firstIndex, followingIndex = 41, 4, 5
+	firstPlayer := gameServer.Players.ResetInd(firstIndex)
+	followingPlayer := gameServer.Players.ResetInd(followingIndex)
+	type consoleCall struct {
+		text                                   string
+		firstPacketFrame, followingPacketFrame uint32
+	}
+	var calls []consoleCall
 	c.Register(&console.Command{Token: "replayprobe", Flags: console.ClientServer, Func: func(_ context.Context, _ *console.Console, args []string) bool {
 		if len(args) != 1 {
 			t.Fatalf("unexpected console arguments: %q", args)
 		}
-		calls = append(calls, args[0])
+		calls = append(calls, consoleCall{args[0], firstPlayer.LastPacketFrame, followingPlayer.LastPacketFrame})
 		return true
 	}})
-	const frame = 41
-	const index = 5
-	player := gameServer.Players.ResetInd(index)
 	for _, tc := range []struct {
-		name     string
-		encoding replayConsoleEncoding
+		name        string
+		encoding    replayConsoleEncoding
+		packetFirst bool
 	}{
-		{"original UTF-16LE", replayConsoleUTF16LE},
-		{"earlier OpenNox UTF-8", replayConsoleUTF8},
+		{"UTF-16LE command first", replayConsoleUTF16LE, false},
+		{"UTF-16LE packet first", replayConsoleUTF16LE, true},
+		{"UTF-8 command first", replayConsoleUTF8, false},
+		{"UTF-8 packet first", replayConsoleUTF8, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			player.LastPacketFrame = 0
+			firstPlayer.LastPacketFrame, followingPlayer.LastPacketFrame = 0, 0
 			calls = nil
 			const command = `replayprobe "한글 😀"`
+			keepAlive := []byte{byte(netmsg.MSG_CODE37)}
 			var recording bytes.Buffer
 			gameServer.SetFrame(frame)
 			replay.recordingWriter = &recording
+			want := consoleCall{text: "한글 😀"}
+			if tc.packetFirst {
+				gameServer.recordReplayClientPacket_4D3450(firstIndex, keepAlive, noxplayer.InputWireOpenNox)
+				want.firstPacketFrame = frame
+			}
 			if tc.encoding == replayConsoleUTF16LE {
 				recordReplayConsoleCommand_4D33E0(command)
 			} else {
@@ -83,26 +96,46 @@ func TestReplayConsolePlaybackKeepsFollowingPacketAndFrame(t *testing.T) {
 				recording.Write(binary.LittleEndian.AppendUint32(nil, uint32(len(command))))
 				recording.WriteString(command)
 			}
-			gameServer.recordReplayClientPacket_4D3450(index, []byte{byte(netmsg.MSG_CODE37)}, noxplayer.InputWireOpenNox)
+			gameServer.recordReplayClientPacket_4D3450(followingIndex, keepAlive, noxplayer.InputWireOpenNox)
+			gameServer.SetFrame(frame + 1)
+			gameServer.recordReplayClientPacket_4D3450(followingIndex, keepAlive, noxplayer.InputWireOpenNox)
 			replay.playbackReader = bytes.NewReader(recording.Bytes())
 			replay.playbackHeaderReady, replay.playbackConsoleEncoding = false, replayConsoleUnknown
 			replay.playbackError = nil
 			gameServer.SetFrame(frame - 1)
-			if err := gameServer.dispatchReplayFrame_4D359E(true); err != nil || len(calls) != 0 {
-				t.Fatalf("console command before the recorded frame: calls=%q, err=%v", calls, err)
+			if err := gameServer.dispatchReplayFrame_4D359E(replayPassConsole); err != nil || len(calls) != 0 {
+				t.Fatalf("console command before the recorded frame: calls=%v, err=%v", calls, err)
 			}
 			gameServer.SetFrame(frame)
-			if err := gameServer.dispatchReplayFrame_4D359E(true); err != nil {
+			if !tc.packetFirst {
+				if err := gameServer.dispatchReplayFrame_4D359E(replayPassMapSetup); err != nil || len(calls) != 0 ||
+					replay.playbackOpcode_74E748 != replayOpConsoleCommand {
+					t.Fatalf("map setup consumed the console record: calls=%v, err=%v", calls, err)
+				}
+			}
+			if err := gameServer.dispatchReplayFrame_4D359E(replayPassConsole); err != nil {
 				t.Fatal(err)
 			}
-			if len(calls) != 1 || calls[0] != "한글 😀" || replay.playbackConsoleEncoding != tc.encoding {
-				t.Fatalf("console calls=%q, encoding=%d, want %q and %d", calls, replay.playbackConsoleEncoding, "한글 😀", tc.encoding)
+			wantEarly := 1
+			if tc.packetFirst {
+				wantEarly = 0
 			}
-			if player.LastPacketFrame != 0 || replay.playbackOpcode_74E748 != replayOpClientPacket {
-				t.Fatal("console processing consumed the following client packet")
+			if len(calls) != wantEarly || firstPlayer.LastPacketFrame != 0 || followingPlayer.LastPacketFrame != 0 ||
+				replay.playbackOpcode_74E748 != replayOpClientPacket {
+				t.Fatalf("console pass calls=%v, first packet=%d, following packet=%d", calls, firstPlayer.LastPacketFrame, followingPlayer.LastPacketFrame)
 			}
-			if err := gameServer.dispatchReplayFrame_4D359E(false); err != nil || player.LastPacketFrame != frame {
-				t.Fatalf("following client packet received on frame %d: %v", player.LastPacketFrame, err)
+			if err := gameServer.dispatchReplayFrame_4D359E(replayPassPackets); err != nil {
+				t.Fatal(err)
+			}
+			if len(calls) != 1 || calls[0] != want || replay.playbackConsoleEncoding != tc.encoding {
+				t.Fatalf("console calls=%v, encoding=%d, want %+v and %d", calls, replay.playbackConsoleEncoding, want, tc.encoding)
+			}
+			if followingPlayer.LastPacketFrame != frame || replay.playbackFrame_74E74C != frame+1 {
+				t.Fatalf("following client packet received on frame %d, next record is at frame %d", followingPlayer.LastPacketFrame, replay.playbackFrame_74E74C)
+			}
+			gameServer.SetFrame(frame + 1)
+			if err := gameServer.dispatchReplayFrame_4D359E(replayPassPackets); err != nil || followingPlayer.LastPacketFrame != frame+1 || len(calls) != 1 {
+				t.Fatalf("next frame packet=%d, console calls=%v, error=%v", followingPlayer.LastPacketFrame, calls, err)
 			}
 		})
 	}

@@ -41,6 +41,14 @@ const (
 	replayQuestHost     = 0x80
 )
 
+type replayPass uint8
+
+const (
+	replayPassMapSetup replayPass = iota
+	replayPassConsole
+	replayPassPackets
+)
+
 type replayInitialPlayer struct {
 	logicIndex uint32
 	options    PlayerOpts
@@ -241,7 +249,7 @@ func (s *Server) prepareReplayMapStart_4D38D0() error {
 		return err
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayRead) && replay.playbackReader != nil {
-		return s.playReplayFrame_4D3580(false)
+		return s.playReplayFrame_4D3580(replayPassMapSetup)
 	}
 	return nil
 }
@@ -324,11 +332,10 @@ func (s *Server) recordReplayFrameMarker(op byte) error {
 
 // dispatchReplayFrame_4D359E reads and applies records for the current tick.
 // GAME.EXE PE32 file offset 0xD359E. The frame check is at 004D361D.
-func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
+func (s *Server) dispatchReplayFrame_4D359E(pass replayPass) error {
 	if err := replay.playbackError; err != nil {
 		return err
 	}
-	ctx := context.Background()
 	var recordHeader [5]byte
 	if !replay.playbackHeaderReady {
 		if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err == io.EOF {
@@ -346,7 +353,7 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 	for s.Frame() == replay.playbackFrame_74E74C {
 		switch replay.playbackOpcode_74E748 {
 		case replayOpClientPacket, replayOpWestwoodClientPacket:
-			if consolePass {
+			if pass == replayPassConsole {
 				return nil
 			}
 			if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err != nil {
@@ -369,27 +376,30 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 			}
 			s.processClientPacketWithTrace(playerIndex, payload, layout, nil)
 		case replayOpMapStart:
-			if consolePass {
+			if pass == replayPassConsole {
 				return nil
 			}
 			if err := s.applyReplayMapStart_4D36FE(replay.playbackReader); err != nil {
 				return err
 			}
 		case replayOpConsoleCommand:
-			if consolePass {
-				command, err := readReplayConsoleCommand_4D36B3(replay.playbackReader, &replay.playbackConsoleEncoding)
-				if err != nil {
-					return fmt.Errorf("cannot read replay console command: %w", err)
-				}
-				execConsoleCmd(ctx, command)
+			if pass == replayPassMapSetup {
+				return nil
 			}
+			// GAME.EXE 004D36AA skips the body during the packet pass.
+			// A frozen frame can record packets before a console command.
+			command, err := readReplayConsoleCommand_4D36B3(replay.playbackReader, &replay.playbackConsoleEncoding)
+			if err != nil {
+				return fmt.Errorf("cannot read replay console command: %w", err)
+			}
+			execConsoleCmd(context.Background(), command)
 		case replayOpSessionEnd:
-			if consolePass {
+			if pass == replayPassConsole {
 				return nil
 			}
 			nox_game_exit_xxx2()
 		case replayOpStreamKeyRandom:
-			if consolePass {
+			if pass == replayPassConsole {
 				return nil
 			}
 			s.Rand.Logic.IntClamp(1, 255)
@@ -411,8 +421,8 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 
 // playReplayFrame_4D3580 runs one playback pass and releases the file on error.
 // GAME.EXE PE32 file offset 0xD3580.
-func (s *Server) playReplayFrame_4D3580(consolePass bool) error {
-	if err := s.dispatchReplayFrame_4D359E(consolePass); err != nil {
+func (s *Server) playReplayFrame_4D3580(pass replayPass) error {
+	if err := s.dispatchReplayFrame_4D359E(pass); err != nil {
 		replayLog.Println(err)
 		replay.playbackError = err
 		s.stopReplayPlayback_4D3530()

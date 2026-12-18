@@ -826,7 +826,7 @@ func (s *Server) tickServer_4D2580() bool {
 	s.Audio.Reset()
 	s.NetStr.Update()
 	if noxflags.HasEngine(noxflags.EngineReplayRead) {
-		s.playReplayFrame_4D3580(true)
+		s.playReplayFrame_4D3580(replayPassConsole)
 	}
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
 		noxPerfmon.LogBandwidth(s.Server, s.NetStr)
@@ -1430,7 +1430,7 @@ func destroyQuickbarIfInitialized_460E90() {
 // GAME.EXE PE32 file offset 0xDEB50.
 func (s *Server) receiveHostClientPackets_4DEB50() {
 	if noxflags.HasEngine(noxflags.EngineReplayRead) && (isDedicatedServer || noxflags.HasGame(noxflags.GameClient)) {
-		s.playReplayFrame_4D3580(false)
+		s.playReplayFrame_4D3580(replayPassPackets)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	} else if noxflags.HasGame(noxflags.GameClient) && !isDedicatedServer {
 		s.NetList.HandlePacketsAWithTrace(server.HostPlayerIndex, netlist.Kind0, func(data []byte, marks []inputtrace.ControlMark) {

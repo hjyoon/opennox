@@ -13,7 +13,7 @@ type LobbyWaitOptions struct {
 	OnResult       func(addr netip.AddrPort, data []byte)
 	OnPassRequired func()
 	OnPing         func(addr netip.AddrPort, data []byte)
-	OnConnectErr   func(errcode noxnet.ConnectError) bool
+	OnConnectErr   func(errcode noxnet.ConnectError)
 	OnJoinOK       func()
 	OnJoinFail     func()
 }
@@ -59,8 +59,8 @@ func WaitForLobbyResults(conn net.PacketConn, srvAddr netip.Addr, flag RecvFlags
 							opts.OnPing(from, buf)
 						}
 					case netmsg.MSG_SERVER_ERROR:
-						if len(buf) >= 4 && !opts.OnConnectErr(noxnet.ConnectError(buf[3])) {
-							break
+						if len(buf) >= 4 {
+							opts.OnConnectErr(noxnet.ConnectError(buf[3]))
 						}
 					case netmsg.MSG_SERVER_JOIN_OK:
 						opts.OnJoinOK()

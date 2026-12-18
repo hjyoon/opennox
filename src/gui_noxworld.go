@@ -1432,21 +1432,11 @@ func waitForLobbyResults(conn net.PacketConn, flag netstr.RecvFlags) (int, error
 				sendToServer(addr, buf[:8])
 			}
 		},
-		OnConnectErr: func(errcode noxnet.ConnectError) bool {
-			if errcode != noxnet.ErrDupSerial {
-				if joinPending() {
-					setLobbyJoinError_43AFA0(errcode)
-				}
-				return false
+		OnConnectErr: func(errcode noxnet.ConnectError) {
+			// GAME.EXE 00554EFE forwards every server error during a join.
+			if joinPending() {
+				setLobbyJoinError_43AFA0(errcode)
 			}
-			// TODO: Code above is disabled because it causes issues with players reconnecting to the server.
-			//       For some reason the player record gets stuck in the server's player list, so this check fails.
-			gameLog.Printf("connect error: %d (%s, ignored)", errcode, errcode.Name())
-			// from code20
-			if joinPending() && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {
-				legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnected)
-			}
-			return true
 		},
 		OnJoinOK: func() {
 			if joinPending() && legacy.ClientJoinState_43AF80() == legacy.LobbyJoinWaitingForReply {

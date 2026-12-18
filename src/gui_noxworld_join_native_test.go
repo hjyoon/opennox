@@ -46,7 +46,7 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		return
 	}
 	for _, mode := range []string{
-		"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
+		"pending", "accepted", "password", "error", "duplicate-serial", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
 		"display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word",
 		"advertised-quest", "advertised-arena",
@@ -280,8 +280,12 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if got := alloc.GoString16B(wire[4:22]); got != "abcdefgh" || binary.LittleEndian.Uint16(wire[20:22]) != 0 || legacy.ClientJoinState_43AF80() != 3 {
 			t.Fatalf("original eight-unit password/state lost: %q state=%d", got, legacy.ClientJoinState_43AF80())
 		}
-	case "error":
-		receive(netmsg.MSG_SERVER_ERROR, byte(noxnet.ErrWrongVer))
+	case "error", "duplicate-serial":
+		code := noxnet.ErrWrongVer
+		if mode == "duplicate-serial" {
+			code = noxnet.ErrDupSerial
+		}
+		receive(netmsg.MSG_SERVER_ERROR, byte(code))
 		if legacy.ClientJoinState_43AF80() != 2 {
 			t.Fatal("server error ignored")
 		}

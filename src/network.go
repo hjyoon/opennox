@@ -314,8 +314,20 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAccep
 	s := noxServer
 	settings := getServerSettings()
 
-	// The duplicate serial check at GAME.EXE 0055362E is disabled for LAN
-	// reconnects with lingering player records. See original-differences.md C84.
+	// GAME.EXE 0055362E checks LAN serials before validating the version.
+	// A listen host keeps departing records until its client processes
+	// MSG_PLAYER_QUIT. Only a player still in the game owns a serial here.
+	if legacy.ConnectionMode_43AF70() == 0 {
+		for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+			if player.PlayerUnit == nil || player.JoinFlags != request.MissingSoloMaps || player.Serial() != request.Serial {
+				continue
+			}
+			index := player.PlayerIndex()
+			if index == server.HostPlayerIndex || hasAcceptedPeer(index) {
+				return &noxnet.MsgServerError{Err: noxnet.ErrDupSerial}
+			}
+		}
+	}
 	if NoxVersion(request.Version) != NOX_CLIENT_VERS_CODE {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongVer}
 	}

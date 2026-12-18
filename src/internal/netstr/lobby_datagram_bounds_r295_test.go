@@ -96,7 +96,7 @@ func lobbyReceiveR295(t *testing.T, pc net.PacketConn, selected netip.Addr, flag
 	return WaitForLobbyResults(pc, selected, flags, opts)
 }
 
-func lobbyCallbacksR295(events *[]lobbyEventR295, pc *net.UDPConn, continueError bool) LobbyWaitOptions {
+func lobbyCallbacksR295(events *[]lobbyEventR295, pc *net.UDPConn) LobbyWaitOptions {
 	return LobbyWaitOptions{
 		OnResult: func(from netip.AddrPort, data []byte) {
 			// The production GUI consumes the name beginning at byte72. An
@@ -114,9 +114,8 @@ func lobbyCallbacksR295(events *[]lobbyEventR295, pc *net.UDPConn, continueError
 				panic(err)
 			}
 		},
-		OnConnectErr: func(code noxnet.ConnectError) bool {
+		OnConnectErr: func(code noxnet.ConnectError) {
 			*events = append(*events, lobbyEventR295{kind: "error", code: code})
-			return continueError
 		},
 		OnJoinOK:   func() { *events = append(*events, lobbyEventR295{kind: "join"}) },
 		OnJoinFail: func() { *events = append(*events, lobbyEventR295{kind: "fail"}) },
@@ -152,7 +151,7 @@ func TestLobbyShortDatagramsR295(t *testing.T) {
 					for size := tc.min; size <= tc.max; size++ {
 						var events []lobbyEventR295
 						lobbySendR295(t, sender, receiver, tc.full[:size])
-						n, err := lobbyReceiveR295(t, receiver, address, 0, lobbyCallbacksR295(&events, receiver, false))
+						n, err := lobbyReceiveR295(t, receiver, address, 0, lobbyCallbacksR295(&events, receiver))
 						if err != nil || n != size || len(events) != 0 {
 							t.Errorf("received short UDP n=%d: returned=%d err=%v callbacks=%+v", size, n, err, events)
 						}
@@ -191,7 +190,7 @@ func TestLobbyValidDatagramsR295(t *testing.T) {
 				}
 				var events []lobbyEventR295
 				lobbySendR295(t, sender, receiver, tc.packet)
-				n, err := lobbyReceiveR295(t, receiver, address, 0, lobbyCallbacksR295(&events, receiver, true))
+				n, err := lobbyReceiveR295(t, receiver, address, 0, lobbyCallbacksR295(&events, receiver))
 				if err != nil || n != len(tc.packet) {
 					t.Fatalf("actual valid receive n=%d err=%v", n, err)
 				}
@@ -242,7 +241,7 @@ func TestLobbyDatagramDrainFlagsR295(t *testing.T) {
 		lobbyAwaitReadableR295(t, receiver)
 		var events []lobbyEventR295
 		batch := &lobbyFixtureBatchR295{UDPConn: receiver, t: t, remaining: len(packets)}
-		n, err := lobbyReceiveR295(t, batch, sender.LocalAddr().(*net.UDPAddr).AddrPort().Addr(), RecvCanRead, lobbyCallbacksR295(&events, receiver, false))
+		n, err := lobbyReceiveR295(t, batch, sender.LocalAddr().(*net.UDPAddr).AddrPort().Addr(), RecvCanRead, lobbyCallbacksR295(&events, receiver))
 		if err != nil || n != 3 {
 			t.Fatalf("drain result n=%d err=%v", n, err)
 		}
@@ -263,7 +262,7 @@ func TestLobbyDatagramDrainFlagsR295(t *testing.T) {
 		lobbySendR295(t, sender, receiver, []byte{0, 7, 20})
 		lobbyAwaitReadableR295(t, receiver)
 		var events []lobbyEventR295
-		opts := lobbyCallbacksR295(&events, receiver, false)
+		opts := lobbyCallbacksR295(&events, receiver)
 		addr := sender.LocalAddr().(*net.UDPAddr).AddrPort().Addr()
 		n, err := lobbyReceiveR295(t, receiver, addr, RecvCanRead|RecvJustOne, opts)
 		if err != nil || n != 1 || len(events) != 0 {

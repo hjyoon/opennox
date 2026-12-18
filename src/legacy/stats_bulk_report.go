@@ -284,18 +284,7 @@ func flushStatsReport4263C0() int32 {
 	clear(players)
 	clear(pairs)
 	statsPlayerCount_668DD0, statsKillPairCount_688DD4 = 0, 0
-	playersByIndex := &GetServer().S().Players
-	for pl := playersByIndex.First(); pl != nil; pl = playersByIndex.Next(pl) {
-		pl.StatsRecordIndex = -1
-	}
-	if host := playersByIndex.ByInd(31); host != nil {
-		statsTrackPlayer425F10(host)
-	}
-	for pl := playersByIndex.First(); pl != nil; pl = playersByIndex.Next(pl) {
-		if pl.PlayerInd != 31 {
-			statsTrackPlayer425F10(pl)
-		}
-	}
+	rebuildSessionStatsPlayers_4260B8(GetServer().S())
 	return 0
 }
 

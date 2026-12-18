@@ -7,13 +7,13 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
 	statsServerPortOffset_68954C    = 0x68954C - 0x5D4594
 	statsServerAddressOffset_689558 = 0x689558 - 0x5D4594
+	statsServerAddressSize          = 16 // GAME.EXE 004282D4 supplies the field width to strncpy.
 )
 
 func BeginGameStats_426060() {
@@ -21,7 +21,7 @@ func BeginGameStats_426060() {
 	statsStartedUnix_666DC8 = uint32(time.Now().Unix())
 	srv := GetServer().S()
 	port := int32(int16(srv.ServerPort()))
-	setStatsDestination_4282D0(alloc.InternCString(srv.GetOwnIP()), port)
+	setStatsDestination_4282D0([]byte(srv.GetOwnIP()), port)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		fillQuestStatsHeader_426320()
 		return
@@ -29,20 +29,26 @@ func BeginGameStats_426060() {
 	if !noxflags.HasGame(noxflags.GameOnline) {
 		return
 	}
-	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-		player.StatsRecordIndex = -1
-	}
-	if host := srv.Players.ByInd(31); host != nil {
-		statsTrackPlayer425F10(host)
-	}
-	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-		if player.PlayerInd != 31 {
-			statsTrackPlayer425F10(player)
-		}
-	}
+	rebuildSessionStatsPlayers_4260B8(srv)
 	fillSessionStatsHeader_426150()
 	sendSessionStatsReport(gameStatsReportInitial)
 	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = 0
+}
+
+// GAME.EXE 004260B8 and 00426468 clear the live slots, then register the
+// host before starting a fresh live scan for the other participants.
+func rebuildSessionStatsPlayers_4260B8(srv *server.Server) {
+	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
+		player.StatsRecordIndex = -1
+	}
+	if host := srv.Players.ByInd(server.HostPlayerIndex); host != nil {
+		statsTrackPlayer425F10(host)
+	}
+	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
+		if player.PlayerInd != server.HostPlayerIndex {
+			statsTrackPlayer425F10(player)
+		}
+	}
 }
 
 // fillSessionStatsHeader_426150 prepares the non-Quest online header.
@@ -111,12 +117,9 @@ func finishGameStats_4264D0() int32 {
 	return sendSessionStatsReport(gameStatsReportFinal)
 }
 
-func setStatsDestination_4282D0(address *byte, port int32) *byte {
-	dst := memmap.PtrT[[16]byte](0x5D4594, statsServerAddressOffset_689558)
-	src := unsafe.Slice(address, len(dst))
-	n := alloc.StrLenS(src)
-	copy(dst[:], src[:n])
-	clear(dst[n:])
+func setStatsDestination_4282D0(address []byte, port int32) *byte {
+	dst := memmap.PtrT[[statsServerAddressSize]byte](0x5D4594, statsServerAddressOffset_689558)
+	statsCopyStringField(dst[:], address[:min(len(address), len(dst))])
 	*memmap.PtrUint32(0x5D4594, statsServerPortOffset_68954C) = uint32(port)
 	return &dst[0]
 }

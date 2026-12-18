@@ -310,12 +310,7 @@ func (ch *Chat) receive(msg *irc.Message) {
 		}
 		ch.resetNames()
 		for _, user := range strings.Fields(msg.Params[len(msg.Params)-1]) {
-			nick := strings.TrimLeft(user, "~&@%+")
-			// WOL names carry comma-separated fields after the nickname.
-			if end := strings.IndexAny(nick, ",!"); end >= 0 {
-				nick = nick[:end]
-			}
-			ch.addUser(nick)
+			ch.addUser(ircRosterNickname(user))
 		}
 	case "389", "398", "421", "461":
 		ch.receiveQuery(msg)

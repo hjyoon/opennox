@@ -1319,7 +1319,6 @@ func (s *Server) setCurrentMapFilename_409D70(filename string) {
 
 func (c *Client) teardownClientSession_435EB0() {
 	legacy.CancelWOLLadderRequests()
-	legacy.CancelWOLGameresUpload()
 	c.mapsend.cancelHTTPMapDownload()
 	writeLegacyConfig_433290("nox.cfg")
 	if noxflags.HasGame(noxflags.GameHost) {

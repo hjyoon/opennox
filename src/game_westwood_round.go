@@ -86,7 +86,6 @@ func (s *Server) receiveWestwoodRoundStart_40C670() {
 func (s *Server) clearWestwoodMatch() {
 	if s.srvReg.westwood.account != nil {
 		s.srvReg.westwood = westwoodMatch{}
-		legacy.CancelWOLGameresUpload()
 		legacy.ApplyWOLGameID_416670(0)
 	}
 }

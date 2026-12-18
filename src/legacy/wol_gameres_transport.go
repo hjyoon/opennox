@@ -36,8 +36,8 @@ func wolStatsProductSKU() uint32 {
 // WOLAPI.dll 2100F0B0 gives NetUtil 45 seconds for a Gameres request.
 const wolGameresTimeout = 45 * time.Second
 
-// The game loop owns the request slot. The network worker only closes its
-// private completion channel, which remains safe when a session is cancelled.
+// NetUtil owns the request slot for the lifetime of Westwood Online. Leaving
+// a game channel does not retire a pending result upload.
 var wolGameresUpload struct {
 	cancel context.CancelFunc
 	done   <-chan struct{}
@@ -83,6 +83,8 @@ func pumpWOLGameres() {
 	}
 }
 
+// CancelWOLGameresUpload releases the upload at Westwood Online or application shutdown.
+// GAME.EXE 0040D0F0 releases NetUtil independently of the game session.
 func CancelWOLGameresUpload() {
 	if wolGameresUpload.cancel != nil {
 		wolGameresUpload.cancel()

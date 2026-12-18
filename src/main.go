@@ -422,6 +422,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			}()
 		}
 	}
+	defer legacy.CancelWOLGameresUpload()
 	return loopFunc()
 }
 

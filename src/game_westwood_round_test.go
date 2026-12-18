@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -44,6 +46,8 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			chat := listenWestwoodLadderTest(t, deadline)
 			gameres := listenWestwoodLadderTest(t, deadline)
 			other := listenWestwoodLadderTest(t, deadline)
+			lookupStarted, allowLookup := holdWestwoodGameresLookup(t)
+			t.Cleanup(legacy.CancelWOLGameresUpload)
 
 			startSeen, sendID := make(chan struct{}), make(chan struct{})
 			chatErr := make(chan error, 1)
@@ -76,7 +80,8 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 				noxflags.SetGame(oldFlags)
 			})
 			discover.LobbyServer = hub.URL
-			services := xwis.WestwoodGameServices{Gameres: gameres.Addr().String(), QuestGameres: other.Addr().String()}
+			resultsAddress := fmt.Sprintf("%s:%d", testWestwoodGameresHost, gameres.Addr().(*net.TCPAddr).Port)
+			services := xwis.WestwoodGameServices{Gameres: resultsAddress, QuestGameres: other.Addr().String()}
 			if tc.mode == noxflags.GameModeQuest {
 				services.Gameres, services.QuestGameres = services.QuestGameres, services.Gameres
 			}
@@ -129,6 +134,13 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			if tc.mode == noxflags.GameModeQuest {
 				finishOutgoingWOLQuestMapStats_4D28D0()
 			}
+			select {
+			case <-lookupStarted:
+			case <-ctx.Done():
+				t.Fatal("Gameres upload did not start")
+			}
+			s.maybeStopRegister()
+			allowLookup()
 			report, err := gameres.AcceptTCP()
 			require.NoError(t, err)
 			defer report.Close()
@@ -138,12 +150,57 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			require.Greater(t, len(packet), 12)
 			require.Equal(t, len(packet), int(binary.BigEndian.Uint16(packet[:2])))
 			require.Equal(t, uint16(20), binary.BigEndian.Uint16(packet[8:10]))
-			s.maybeStopRegister()
 			require.NoError(t, <-chatErr)
 			require.Zero(t, getServerSettings().WOLGameID)
 			require.False(t, legacy.WOLGameStatsEnabled())
 		})
 	}
+}
+
+const testWestwoodGameresHost = "nox-gameres.invalid."
+
+// Hold DNS in memory so the host can leave its IRC channel while the
+// Gameres socket is still opening. Nothing in this lookup leaves the test.
+func holdWestwoodGameresLookup(t *testing.T) (<-chan struct{}, func()) {
+	t.Helper()
+	started, proceed := make(chan struct{}), make(chan struct{})
+	signalStarted := sync.OnceFunc(func() { close(started) })
+	allowLookup := sync.OnceFunc(func() { close(proceed) })
+	oldResolver := net.DefaultResolver
+	t.Cleanup(func() {
+		allowLookup()
+		net.DefaultResolver = oldResolver
+	})
+	net.DefaultResolver = &net.Resolver{PreferGo: true, Dial: func(ctx context.Context, _, _ string) (net.Conn, error) {
+		client, peer := net.Pipe()
+		go func() {
+			defer peer.Close()
+			// A net.Pipe is a stream, so the resolver prefixes the query with its length.
+			var prefix [2]byte
+			if _, err := io.ReadFull(peer, prefix[:]); err != nil {
+				return
+			}
+			query := make([]byte, binary.BigEndian.Uint16(prefix[:]))
+			question := []byte("\x0bnox-gameres\x07invalid\x00\x00\x01\x00\x01")
+			if _, err := io.ReadFull(peer, query); err != nil || len(query) < 12 || !bytes.HasPrefix(query[12:], question) {
+				return
+			}
+			signalStarted()
+			select {
+			case <-proceed:
+			case <-ctx.Done():
+				return
+			}
+			// Copy the transaction ID and return one IPv4 answer for the question.
+			reply := append(query[:2:2], 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0)
+			reply = append(reply, question...)
+			reply = append(reply, 0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 0, 0, 4, 127, 0, 0, 1)
+			binary.BigEndian.PutUint16(prefix[:], uint16(len(reply)))
+			_, _ = peer.Write(append(prefix[:], reply...))
+		}()
+		return client, nil
+	}}
+	return started, allowLookup
 }
 
 func serveWestwoodRoundTest(ctx context.Context, peer net.Conn, startSeen chan<- struct{}, sendID <-chan struct{}, id uint32) error {

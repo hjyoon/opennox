@@ -657,6 +657,7 @@ func closeWestwoodLobby() {
 		return
 	}
 	legacy.CancelWOLLadderRequests()
+	legacy.CancelWOLGameresUpload()
 	st.cancelRequest()
 	account := st.client
 	if noxClient != nil && noxClient.westwoodJoin.account == account {

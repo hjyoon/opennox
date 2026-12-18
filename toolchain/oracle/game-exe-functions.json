@@ -2835,6 +2835,20 @@
       "purpose": "the exact decoded direct rel32 call from the original unset-sage command that passes zero to the one-byte sage no-op"
     },
     {
+      "name": "noxCmdSetWeapon_442C90",
+      "address": "0x00442C90",
+      "size": 573,
+      "sha256": "a513de621330a1668839195500fac85611f0c9590aa7b1c02e130898be5cd769",
+      "purpose": "Applies the named weapon rule, excluding the flag from disabling. Both respawn switches enable the original rule bit and pass the unchanged input token to the confirmation. PE32 file offset 0x042C90."
+    },
+    {
+      "name": "noxCmdSetArmor_442ED0",
+      "address": "0x00442ED0",
+      "size": 376,
+      "sha256": "d1f05eae5ad9d53cc8d2eb2412be52ac96b2e042efd5c8d85b86cdd52e6c93ca",
+      "purpose": "Applies an armor rule only when the named type changes. Disabling queues removal of matching instances before marking the server settings dirty. PE32 file offset 0x042ED0."
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_443FD4",
       "address": "0x00443FD4",
       "size": 5,

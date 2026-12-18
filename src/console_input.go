@@ -95,11 +95,12 @@ func consoleInputArgument(c *console.Console, path string, index int, token stri
 		}
 	case "set monsters":
 		return consoleInputKeyword(c, token, "on", "off", "respawn")
-	case "set armor", "set weapon", "set staff", "set spell":
+	case "set armor", "set staff", "set spell":
 		if index == 1 {
 			return consoleInputKeyword(c, token, "on", "off")
 		}
-		if path == "set weapon" && index == 0 {
+	case "set weapon":
+		if index == 0 {
 			return consoleInputKeyword(c, token, "respawn")
 		}
 	case "mute", "unmute":

@@ -54,24 +54,19 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 	}
 	switch strings.ToLower(tokens[1]) {
 	case "on":
-		if !s.Types.ByInd(t.Ind()).Allowed() {
-			t.SetAllowed(true)
-			legacy.MarkServerSettingsDirty_40A670()
+		if s.setEquipmentTypeAllowed(t, true) {
 			str := c.Strings().GetStringInFile("armorEnabled", "parsecmd.c")
 			c.Printf(console.ColorRed, str, id)
 		}
-		return true
 	case "off":
-		if s.Types.ByInd(t.Ind()).Allowed() {
-			t.SetAllowed(false)
-			s.deleteAllObjectsOfType(t.Ind())
-			legacy.MarkServerSettingsDirty_40A670()
+		if s.setEquipmentTypeAllowed(t, false) {
 			str := c.Strings().GetStringInFile("armorDisabled", "parsecmd.c")
 			c.Printf(console.ColorRed, str, id)
 		}
-		return true
+	default:
+		return false
 	}
-	return false
+	return true
 }
 
 func noxCmdSetStaff(ctx context.Context, c *console.Console, tokens []string) bool {
@@ -112,22 +107,17 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		c.Printf(console.ColorRed, str, id)
 		return true
 	}
+	action := consoleInputKeyword(c, tokens[1], "on", "off")
 	if strings.ToLower(id) == "respawn" {
-		switch sw := strings.ToLower(tokens[1]); sw {
-		case "on":
-			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
-			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
-			c.Printf(console.ColorRed, str, sw)
-			legacy.RefreshServerGeneralOptions_4AD840()
-			return true
-		case "off":
-			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
-			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
-			c.Printf(console.ColorRed, str, sw)
-			legacy.RefreshServerGeneralOptions_4AD840()
-			return true
+		if action != "on" && action != "off" {
+			return false
 		}
-		return false
+		// GAME.EXE 00442D08 and 00442D44 both set the flag and echo the input token.
+		legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
+		str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
+		c.Printf(console.ColorRed, str, tokens[1])
+		legacy.RefreshServerGeneralOptions_4AD840()
+		return true
 	}
 	t := weaponTypeByTitle_415A60(id)
 	if t == nil {
@@ -138,28 +128,33 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		c.Printf(console.ColorRed, str, id)
 		return false
 	}
-	switch strings.ToLower(tokens[1]) {
+	switch action {
 	case "on":
-		if s.Types.ByInd(t.Ind()).Allowed() {
-			return true
+		if s.setEquipmentTypeAllowed(t, true) {
+			str := c.Strings().GetStringInFile("weaponEnabled", "parsecmd.c")
+			c.Printf(console.ColorRed, str, id)
 		}
-		t.SetAllowed(true)
-		legacy.MarkServerSettingsDirty_40A670()
-		str := c.Strings().GetStringInFile("weaponEnabled", "parsecmd.c")
-		c.Printf(console.ColorRed, str, id)
-		return true
 	case "off":
-		if !s.Types.ByInd(t.Ind()).Allowed() || s.Weapons.WeaponEquipBitForTypeIndex_415880(t.Ind()) == 1 {
-			return true
+		if s.Weapons.WeaponEquipBitForTypeIndex_415880(t.Ind()) != 1 && s.setEquipmentTypeAllowed(t, false) {
+			str := c.Strings().GetStringInFile("weaponDisabled", "parsecmd.c")
+			c.Printf(console.ColorRed, str, id)
 		}
-		t.SetAllowed(false)
-		s.deleteAllObjectsOfType(t.Ind())
-		legacy.MarkServerSettingsDirty_40A670()
-		str := c.Strings().GetStringInFile("weaponDisabled", "parsecmd.c")
-		c.Printf(console.ColorRed, str, id)
-		return true
+	default:
+		return false
 	}
-	return false
+	return true
+}
+
+func (s *Server) setEquipmentTypeAllowed(t *server.ObjectType, allowed bool) bool {
+	if t.Allowed() == allowed {
+		return false
+	}
+	t.SetAllowed(allowed)
+	if !allowed {
+		s.deleteAllObjectsOfType(t.Ind())
+	}
+	legacy.MarkServerSettingsDirty_40A670()
+	return true
 }
 
 func weaponTypeByTitle_415A60(id string) *server.ObjectType {

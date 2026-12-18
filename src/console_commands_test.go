@@ -94,6 +94,49 @@ func TestConsoleRestoredLeavesKeepPermissions(t *testing.T) {
 	}
 }
 
+func TestConsoleWeaponRespawnPreservesAcknowledgedArgument(t *testing.T) {
+	consoleCommandTestFlags(t)
+	c, output := consoleCommandTestConsole(t)
+	sm := strman.New()
+	fixture := filepath.Join(t.TempDir(), "strings.json")
+	const stringsJSON = `{"entries":[{"id":"parsecmd.c:weaponsrespawn","vals":[{"str":"Weapon respawn %s"}]},{"id":"cmd_token:off","vals":[{"str":"끄기"}]}]}`
+	if err := os.WriteFile(fixture, []byte(stringsJSON), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sm.ReadJSON(fixture); err != nil {
+		t.Fatal(err)
+	}
+	c.Localize(sm, "on", "off", "respawn")
+	hadRespawn := legacy.ServerRuleFlags_409E60()&legacy.ServerRuleItemRespawn != 0
+	hadDirty := legacy.ServerSettingsDirty_40A680() != 0
+	t.Cleanup(func() {
+		if hadRespawn {
+			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
+		} else {
+			legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleItemRespawn)
+		}
+		if !hadDirty {
+			legacy.ClearServerSettingsDirty_40A690()
+		}
+	})
+	for _, token := range []string{"On", "oFF", "끄기"} {
+		t.Run(token, func(t *testing.T) {
+			legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleItemRespawn)
+			legacy.ClearServerSettingsDirty_40A690()
+			output.lines = nil
+			if !consoleCommandTestExec(c, "SET WEAPON RESPAWN "+token) {
+				t.Fatal("respawn command was rejected")
+			}
+			if legacy.ServerRuleFlags_409E60()&legacy.ServerRuleItemRespawn == 0 || legacy.ServerSettingsDirty_40A680() != 1 {
+				t.Fatal("respawn command should set the original flag and mark the settings dirty")
+			}
+			if got, want := strings.Join(output.lines, "\n"), "Weapon respawn "+token; got != want {
+				t.Fatalf("response = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
 func TestConsoleDedicatedModeRuntimeGate(t *testing.T) {
 	consoleCommandTestFlags(t)
 	c, _ := consoleCommandTestConsole(t)

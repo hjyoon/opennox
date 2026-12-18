@@ -809,8 +809,8 @@ func (p *Player) IsActive() bool {
 	return p != nil && (p.Active != 0 || p.activeWordUpperBytes != [3]byte{})
 }
 
-// ClearActiveSlot_4DE85E clears the entire active word on server departure.
-// The instruction at PE32 file offset 0xDE85E writes the DWORD at Player +0x82C.
+// ClearActiveSlot_4DE85E clears the active DWORD at Player +0x82C.
+// GAME.EXE writes it on server departure at 004DE85E and in the client at 00491F39.
 func (p *Player) ClearActiveSlot_4DE85E() {
 	p.Active = 0
 	p.activeWordUpperBytes = [3]byte{}

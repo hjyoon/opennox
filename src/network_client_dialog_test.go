@@ -2,10 +2,15 @@ package opennox
 
 import (
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/strman"
+
 	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestClientDialogAndDeparturePacketWidths48EA70(t *testing.T) {
@@ -39,5 +44,38 @@ func TestClientDialogAndDeparturePacketWidths48EA70(t *testing.T) {
 				t.Fatalf("consumed %d bytes, want %d", got, tc.width)
 			}
 		})
+	}
+}
+
+func TestClientDepartureClearsActiveSlot491F39(t *testing.T) {
+	world := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(world.Server.Close)
+	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
+	oldServer, oldFlags := noxServer, noxflags.GetGame()
+	oldConnected, oldPlayState := *connected, nox_game_playState_811372
+	t.Cleanup(func() {
+		noxServer = oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		*connected, nox_game_playState_811372 = oldConnected, oldPlayState
+	})
+	noxServer = world
+	noxflags.SetGame(noxflags.GameHost)
+	*connected, nox_game_playState_811372 = 1, 0
+	c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
+
+	player := world.Players.ResetInd(0)
+	player.NetCodeVal = 0x1234
+	active := (*uint32)(unsafe.Pointer(&player.Active))
+	packet := []byte{byte(netmsg.MSG_PLAYER_QUIT), 0x34, 0x12}
+	for _, word := range []uint32{1, 0x100, 0x01000001, 0x80000000} {
+		*active = word
+		var timestamps clientDatagramTimestamps48EA70
+		if got := c.decodeClientPacket_48EA70(0, netmsg.MSG_PLAYER_QUIT, packet, &timestamps); got != len(packet) {
+			t.Fatalf("departure consumed %d bytes, want %d", got, len(packet))
+		}
+		if *active != 0 || world.Players.ByID(int(player.NetCodeVal)) != nil {
+			t.Fatalf("departed player is still active, slot word %#08x became %#08x", word, *active)
+		}
 	}
 }

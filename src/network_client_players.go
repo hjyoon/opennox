@@ -103,7 +103,7 @@ func (c *Client) receivePlayerQuit_48EA70(data []byte) int {
 		format := c.Strings().GetStringInFile("PlayerLeft", "cdecode.c")
 		msg = fmt.Sprintf(format, pl.Name())
 
-		pl.Active = 0
+		pl.ClearActiveSlot_4DE85E() // GAME.EXE 00491F39 clears the same DWORD.
 		tobj := teamMembershipByNetCode_418C80(int(playerID))
 		if tobj != nil && tobj.Has() {
 			legacy.Nox_xxx_netChangeTeamMb_419570(tobj, uint32(playerID))

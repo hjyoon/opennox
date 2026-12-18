@@ -263,7 +263,8 @@ func (p *PlayerOpts) MarshalBinary() ([]byte, error) {
 func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte, layout noxplayer.InputWireLayout) int {
 	var opts PlayerOpts
 	if err := opts.unmarshalClientOptions(data, layout); err != nil {
-		panic(err)
+		gameLog.Printf("reject player options: %v", err)
+		return 0
 	}
 	return s.newPlayer(ind, &opts)
 }

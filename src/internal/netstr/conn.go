@@ -485,11 +485,12 @@ func (ns *Conn) handlePendingClientAccept_551EB0(peer *Conn, sequence byte, pack
 		peer.SendServerClose()
 		return true
 	}
-	if len(packet) >= 4 && packet[4] == byte(netmsg.MSG_CLIENT_ACCEPT) {
+	const acceptedPayloadOffset = 4
+	if len(packet) > acceptedPayloadOffset && packet[acceptedPayloadOffset] == byte(netmsg.MSG_CLIENT_ACCEPT) {
 		peer.handshakeState = clientAcceptComplete
 		peer.serverAcceptSequence = 0xff
 		peer.serverAcceptFrame = 0
-		ns.callOnReceive(peer, packet[4:])
+		ns.callOnReceive(peer, packet[acceptedPayloadOffset:])
 	}
 	return true
 }

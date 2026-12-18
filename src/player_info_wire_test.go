@@ -154,6 +154,12 @@ func TestWestwoodPlayerOptionsMarkNarrowSquadTagInReplay(t *testing.T) {
 	}
 }
 
+func TestPlayerOptionsRejectIncompleteBody(t *testing.T) {
+	if result := new(Server).newPlayerFromPacket(0, nil, player.InputWireWestwood); result != 0 {
+		t.Fatalf("incomplete player options returned %d, want rejection", result)
+	}
+}
+
 func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 	deathCount := int32(-2345)
 	pl := &server.Player{

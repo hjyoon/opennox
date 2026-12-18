@@ -452,9 +452,9 @@ func (s *Server) getGameInfo() xwisInfoShort {
 	}
 	info.RoomRules = captureXWISHostRules(settings, gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex),
 		info.Flags, legacy.CurrentVideoModeID_43BE50(), s.questModeSelected_4D6F50(), info.Level)
-	host := s.Players.Host()
-	info.RoomRules.players, info.RoomRules.maxPlayers = xwisAdvertisedPlayerCounts(
-		len(list), info.MaxPlayers, noxflags.HasEngine(noxflags.EngineNoRendering), host.IsActive())
+	info.RoomRules.players, info.RoomRules.maxPlayers = server.AdvertisedPlayerCounts(
+		len(list), info.MaxPlayers, noxflags.HasEngine(noxflags.EngineNoRendering),
+		s.Players.ByIndRaw(server.HostPlayerIndex).IsActive())
 	return info
 }
 

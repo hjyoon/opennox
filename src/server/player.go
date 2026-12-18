@@ -380,6 +380,18 @@ func (s *serverPlayers) Count() (n int) {
 	return n
 }
 
+// AdvertisedPlayerCounts reserves the headless host slot as in GAME.EXE
+// 00554089. OpenNox dedicated servers can leave that slot inactive.
+func AdvertisedPlayerCounts(players, limit int, headless, hostSlotActive bool) (int, int) {
+	if headless {
+		limit--
+		if hostSlotActive {
+			players--
+		}
+	}
+	return players, limit
+}
+
 func (s *serverPlayers) ListSlots() (out []*Player) {
 	for i := range s.list {
 		p := &s.list[i]

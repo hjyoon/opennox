@@ -46,6 +46,7 @@ const (
 	gameSettingsWeaponMask4161E0
 	gameSettingsServerName4161E0
 	gameSettingsMapName4161E0
+	gameSettingsHostSlotActive4161E0
 )
 
 // Region addresses the settings table at 0062F048. Dirty addresses the real
@@ -167,8 +168,9 @@ func refreshGameSettings_4161E0() int32 {
 	count := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerCount4161E0, 0))
 	limit := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerLimit4161E0, 0))
 	if gameSettingsServiceWord4161E0(gameSettingsHeadless4161E0, 1<<18) != 0 {
-		count--
-		limit--
+		hostActive := gameSettingsServiceWord4161E0(gameSettingsHostSlotActive4161E0, 0) != 0
+		advertised, capacity := server.AdvertisedPlayerCounts(int(count), int(limit), true, hostActive)
+		count, limit = int32(advertised), int32(capacity)
 	}
 	if int32(gameSettingsByte4161E0(publishedServerPlayerCountOffset_62F137)) != count {
 		gameSettingsPutByte4161E0(publishedServerPlayerCountOffset_62F137, byte(count))

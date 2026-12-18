@@ -455,6 +455,13 @@
       "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
     },
     {
+      "name": "createLocalHostPlayer_435BD9",
+      "address": "0x00435BD9",
+      "size": 12,
+      "sha256": "17e6a38ab987ac907069ca424089bb44eaf3cefaf37392a4fe1536ac8c35ba56",
+      "purpose": "The original local host creates reserved player slot 31 before publishing game settings."
+    },
+    {
       "name": "copyInitialPublishedWOLRules_43AAC0",
       "address": "0x0043AAC0",
       "size": 14,
@@ -2371,6 +2378,13 @@
       "size": 34,
       "sha256": "50fbdcd4d981388dfd0b8aabb0e031b5c61970d41aeee1c5990e7aef2de2b78c",
       "purpose": "stores the full one-second deferred refresh deadline when the modal dialogue is dismissed"
+    },
+    {
+      "name": "prepareWOLServerPostingHeadlessCounts_43AB6A",
+      "address": "0x0043AB6A",
+      "size": 27,
+      "sha256": "015b82cad7a0b875841762b1beac8ae7f9271be5557b399681886381f2d15814",
+      "purpose": "Headless Westwood posting decrements both the original occupied player count and capacity as bytes."
     },
     {
       "name": "set_client_join_state_43AF90",
@@ -32996,6 +33010,13 @@
       "size": 5,
       "sha256": "2125b74ee4a26ef4e6428dee25026ccb17ab11f36504f770f79967b0f642444a",
       "purpose": "the exact decoded direct rel32 call from mover event handling to the script callback dispatcher at 00502490"
+    },
+    {
+      "name": "serverDiscoveryHeadlessCounts_554084",
+      "address": "0x00554084",
+      "size": 22,
+      "sha256": "21f2965ade732ddbc6c7c21d49560eb5f67897f776d599be2f5382106b45c78e",
+      "purpose": "Headless UDP discovery decrements both the original occupied player count and capacity before writing the reply."
     },
     {
       "name": "original_color_light_acos_566D00",

@@ -23,12 +23,10 @@ func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
 	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
 		return nil
 	}
-	maxPlayers := serverPlayerLimit_409FA0()
-	players := GetServer().S().Players.Count()
-	if noxflags.HasEngine(noxflags.EngineNoRendering) {
-		maxPlayers--
-		players--
-	}
+	playerLimit := serverPlayerLimit_409FA0()
+	roster := &GetServer().S().Players
+	players, maxPlayers := server.AdvertisedPlayerCounts(roster.Count(), int(playerLimit),
+		noxflags.HasEngine(noxflags.EngineNoRendering), roster.ByIndRaw(server.HostPlayerIndex).IsActive())
 	name := GoStringP(serverNamePtr_40A4C0())
 	flags := uint32(noxflags.GetGame())
 	var stage uint16

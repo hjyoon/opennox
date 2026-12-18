@@ -210,6 +210,10 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 	var occurrences [14]int
 	o := &gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&window[80]), Dirty: unsafe.Pointer(&db[16])}
 	o.Word = func(id int, arg int32) (uint32, bool) {
+		if id == gameSettingsHostSlotActive4161E0 {
+			// The original model has a populated local host slot in headless games.
+			return 1, true
+		}
 		if id < 1 || id > 9 {
 			panic("word service")
 		}

@@ -19,6 +19,8 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 		return uint32(serverPlayerLimit_409FA0())
 	case gameSettingsHeadless4161E0:
 		return uint32(bool2int(noxflags.HasEngine(noxflags.EngineFlag(arg))))
+	case gameSettingsHostSlotActive4161E0:
+		return uint32(bool2int(GetServer().S().Players.ByIndRaw(server.HostPlayerIndex).IsActive()))
 	case gameSettingsVideo4161E0:
 		return uint32(CurrentVideoModeID_43BE50())
 	case gameSettingsFlags4161E0:

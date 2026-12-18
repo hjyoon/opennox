@@ -48,7 +48,7 @@ func TestOnlineGameRegistrationUsesOriginalWOLRoomFields(t *testing.T) {
 	const liveFlags = noxflags.GameHost | noxflags.GameOnline | noxflags.GameModeChat
 	for _, quest := range []bool{false, true} {
 		rules := captureXWISHostRules(&settings, &live, liveFlags, 0, quest, 0x10203)
-		rules.players, rules.maxPlayers = xwisAdvertisedPlayerCounts(3, 32, false, true)
+		rules.players, rules.maxPlayers = server.AdvertisedPlayerCounts(3, 32, false, true)
 		info := xwisInfoShort{Name: "Local Match", Map: "so_brin", Port: 18601, RoomRules: rules}
 		got := info.GameInfo().XWIS
 		wire, err := got.MarshalBinary()
@@ -94,7 +94,7 @@ func TestXWISAdvertisedCountsAllowDedicatedHostsWithoutLocalPlayer(t *testing.T)
 		{"dedicated without host slot", true, false, 3, 32, 3, 31},
 		{"empty dedicated", true, false, 0, 32, 0, 31},
 	} {
-		if n, max := xwisAdvertisedPlayerCounts(tc.players, tc.limit, tc.headless, tc.localHost); n != tc.wantPlayers || max != tc.wantLimit {
+		if n, max := server.AdvertisedPlayerCounts(tc.players, tc.limit, tc.headless, tc.localHost); n != tc.wantPlayers || max != tc.wantLimit {
 			t.Errorf("%s: advertised %d/%d, want %d/%d", tc.name, n, max, tc.wantPlayers, tc.wantLimit)
 		}
 	}

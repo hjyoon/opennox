@@ -55,11 +55,10 @@ func prepareWOLServerPosting_43AA70() *byte {
 		binary.LittleEndian.PutUint16(rules[server.SettingsScoreLimitOffset:], stage)
 	}
 	settings.MaxPlayerCount = byte(ServerPlayerLimit_409FA0())
-	settings.CurrentPlayerCount = byte(GetServer().S().Players.Count())
-	if noxflags.HasEngine(noxflags.EngineNoRendering) {
-		settings.CurrentPlayerCount--
-		settings.MaxPlayerCount--
-	}
+	roster := &GetServer().S().Players
+	players, maxPlayers := server.AdvertisedPlayerCounts(roster.Count(), int(settings.MaxPlayerCount),
+		noxflags.HasEngine(noxflags.EngineNoRendering), roster.ByIndRaw(server.HostPlayerIndex).IsActive())
+	settings.CurrentPlayerCount, settings.MaxPlayerCount = byte(players), byte(maxPlayers)
 	mode := CurrentVideoModeID_43BE50()
 	settings.ProtocolVersion = legacyProtocolVersion
 	// GAME.EXE 0043AB94 retains the resolution limit bit before inserting the current mode.

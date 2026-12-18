@@ -49,17 +49,6 @@ func captureXWISHostRules(settings *server.Settings, live *server.GameSettingsRe
 	return rules
 }
 
-func xwisAdvertisedPlayerCounts(players, limit int, headless, hasLocalHost bool) (int, int) {
-	if headless {
-		limit--
-		// OpenNox dedicated games can run without a local player in the host slot.
-		if hasLocalHost {
-			players--
-		}
-	}
-	return players, limit
-}
-
 func (rules xwisHostRules) gameInfo(name, mapName string, port int) xwis.GameInfo {
 	info := xwis.GameInfo{
 		Name:           name,

@@ -8456,6 +8456,27 @@
       "purpose": "Selects the Chat Help window file by language and the default font height before calling the WND loader."
     },
     {
+      "name": "showChatHelp_49C58D",
+      "address": "0x0049C58D",
+      "size": 452,
+      "sha256": "00dfd591cc7a888c4794fbddd6d18de834c485328b075c57d1a9165d170eb6f7",
+      "purpose": "Opens and centers Chat Help, formats the current control bindings, checks the host state again after displaying text, and closes automatically in Quest."
+    },
+    {
+      "name": "chatHelpWindowProc_49C760",
+      "address": "0x0049C760",
+      "size": 58,
+      "sha256": "417096654156ff1f7019a73fa1a3cf52b95a979a7c3f73e5172bfefe08b267de",
+      "purpose": "Resolves the activated control ID before playing the click sound and accepts the OK control."
+    },
+    {
+      "name": "closeChatHelp_49C7A0",
+      "address": "0x0049C7A0",
+      "size": 111,
+      "sha256": "57c0b845d43015ae5a14d6163923b6dacb606921363120bdd1a11d1ee93a25bc",
+      "purpose": "Stores the help checkbox preference, releases modal state before dropping window ownership, and restores the host options."
+    },
+    {
       "name": "openGameConnectionType_49C820",
       "address": "0x0049C820",
       "size": 238,
@@ -40012,6 +40033,13 @@
       "size": 157,
       "sha256": "e8ad4b784e59cac16e779645b8260e636775d4f25a9ae514bc2869da62cd8207",
       "purpose": "Nine Chat Help resource pointers, the null terminator, and the original window file names."
+    },
+    {
+      "name": "chatHelpTextKeys_5AF340",
+      "address": "0x005AF340",
+      "size": 251,
+      "sha256": "1641860ce4291c12d1d78f05f459759917314ab439ab6f2cbddb91c132b85286",
+      "purpose": "Stores the help and key-title localization keys and the wide separator used after the host or client help text."
     },
     {
       "name": "gameConnectionTypeKeys_5AF440",

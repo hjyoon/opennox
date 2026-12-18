@@ -10,10 +10,18 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const gameHelpSource = `C:\NoxPost\src\client\Gui\chathelp.c`
+const (
+	gameHelpTextID                = 4102
+	gameHelpAcceptID              = 4103
+	gameHelpSkipAgainID           = 4104
+	gameHelpLinesOffset_712DE4    = 0x712DE4 - 0x5D4594
+	gameHelpChatLineOffset_712CE4 = 0x712CE4 - 0x5D4594
+	gameHelpSource                = `C:\NoxPost\src\client\Gui\chathelp.c`
+)
 
 var gameHelpProcC unsafe.Pointer
 var chatHelpWindowFiles_5AF2A0 = serverOptionWindowFiles{regular: "sanchlp.wnd", tall: "lsanchlp.wnd"}
@@ -39,22 +47,22 @@ func showClientGameHelp() {
 	showClientSetupDialog(win)
 	display := clientDisplayStorageNative
 	size := win.SizeVal
-	x, y := int32((int(display.width)-size.X)/2), int32((int(display.height)-size.Y)/2)
+	// GAME.EXE 0049C5D3 and 0049C5E4 subtract at DWORD width before dividing.
+	x, y := (display.width-int32(size.X))/2, (display.height-int32(size.Y))/2
 	win.SetPos(image.Pt(int(x), int(y)))
 
-	host := noxflags.HasGame(noxflags.GameHost)
-	child := win.ChildByID(4102)
-	optionsKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventToggleServerMenu, 1)
 	key := "Sanchlp.wnd:ClientHelp"
-	if host {
+	if noxflags.HasGame(noxflags.GameHost) {
 		key = "Sanchlp.wnd:Help"
 	}
-	help := memmap.PtrT[[512]uint16](0x5D4594, 1304656)
+	child := win.ChildByID(gameHelpTextID)
+	optionsKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventToggleServerMenu, 1)
+	help := memmap.PtrT[[512]uint16](0x5D4594, gameHelpLinesOffset_712DE4)
 	format := loadLocalizedString(key, gameHelpSource)
 	formatWideStringArgs(help[:], format, alloc.InternCString16(optionsKey), nil)
 
 	chatKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventChat, 1)
-	chat := memmap.PtrT[[128]uint16](0x5D4594, 1304400)
+	chat := memmap.PtrT[[128]uint16](0x5D4594, gameHelpChatLineOffset_712CE4)
 	format = loadLocalizedString("cdecode.c:KeyToChat", gameHelpSource)
 	formatWideStringArgs(chat[:], format, alloc.InternCString16(chatKey), nil)
 	if n := slices.Index(help[:], 0); n+1 < len(help) {
@@ -62,8 +70,8 @@ func showClientGameHelp() {
 		end := n + 1 + copy(help[n+1:len(help)-1], chat[:slices.Index(chat[:], 0)])
 		help[end] = 0
 	}
-	ownedServerWindowText(child, 16385, unsafe.Pointer(&help[0]), 0)
-	if host {
+	ownedServerWindowText(child, gui.EventStaticTextSetText, unsafe.Pointer(&help[0]), 0)
+	if noxflags.HasGame(noxflags.GameHost) {
 		if ServerOptionsOpen_459DA0() == 0 {
 			openServerOptionsWindow_457500()
 		}
@@ -82,7 +90,7 @@ func showClientSetupDialog(win *gui.Window) {
 }
 
 func gameHelpEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if event.EventCode() != 16391 {
+	if event.EventCode() != gui.EventControlActivated {
 		return gui.RawEventResp(1)
 	}
 	sender, _ := event.EventArgsC()
@@ -90,9 +98,10 @@ func gameHelpEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 }
 
 func handleGameHelpEvent(event int, control *gui.Window) int {
-	if event == 16391 {
-		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-		if control.ID() == 4103 {
+	if event == gui.EventControlActivated {
+		id := control.ID()
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
+		if id == gameHelpAcceptID {
 			closeClientGameHelp_49C7A0()
 		}
 	}
@@ -106,7 +115,7 @@ func closeClientGameHelp_49C7A0() int32 {
 	if win == nil {
 		return 0
 	}
-	checkbox := win.ChildByID(4104)
+	checkbox := win.ChildByID(gameHelpSkipAgainID)
 	Set_nox_server_sanctuaryHelp_54276(int(^checkbox.DrawData().StateFlags >> 2 & 1))
 	win.StackPop()
 	win.Capture(false)

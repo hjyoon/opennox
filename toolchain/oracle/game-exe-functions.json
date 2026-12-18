@@ -34202,6 +34202,13 @@
       "purpose": "Flushes existing peer traffic, sends and flushes a server-close notice, decrements the owning listener's open-peer counter, and releases the peer stream."
     },
     {
+      "name": "closeListeningGameSocket_5546A0",
+      "address": "0x005546A0",
+      "size": 76,
+      "sha256": "05f6353236cbcc76d52f153c40d28ebe051432e53493ce1519d5d1bce0a4d759",
+      "purpose": "The game listener's final close closes the underlying UDP socket, frees the listener stream, unregisters its slot, and releases Winsock."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

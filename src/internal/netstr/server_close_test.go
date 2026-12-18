@@ -87,20 +87,40 @@ func serverCloseTestRead(t *testing.T, pc *net.UDPConn, port int, want []byte) {
 
 func TestSendServerCloseListenerFlushesBeforeClose(t *testing.T) {
 	g, s, pc, port := serverCloseTestListen(t)
-	receiver := serverCloseTestReceiver(t)
-	s.setAddr(receiver.LocalAddr().(*net.UDPAddr).AddrPort())
-	header := *s.data2hdr()
-	pending := []byte{byte(netmsg.MSG_KEEP_ALIVE)}
-	if _, err := s.SendUnreliable(pending, false); err != nil {
-		t.Fatal(err)
+	type receiver struct {
+		pc       *net.UDPConn
+		header   [2]byte
+		peer     *Conn
+		reliable *reliableSender
+	}
+	var clients [2]receiver
+	for i, index := range [2]int{7, 2} {
+		remote := serverCloseTestReceiver(t)
+		peer := g.newStreamAt(index, index, &Options{})
+		peer.pc, peer.listener = pc, s.Conn
+		s.openPeerCount++
+		peer.setAddr(remote.LocalAddr().(*net.UDPAddr).AddrPort())
+		*peer.data2hdr() = [2]byte{byte(s.ind), byte(index)}
+		if _, err := peer.SendUnreliable([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, false); err != nil {
+			t.Fatal(err)
+		}
+		clients[i] = receiver{remote, *peer.data2hdr(), peer, peer.reliable}
 	}
 	oldReliable := s.reliable
 	s.SendServerClose()
-	payload := append(header[:], pending...)
-	notice := []byte{header[0], header[1], byte(netmsg.MSG_SERVER_CLOSE)}
-	serverCloseTestRead(t, receiver, port, payload)
-	serverCloseTestRead(t, receiver, port, notice)
-	wantEvents := []string{fmt.Sprintf("send:%x", payload), fmt.Sprintf("send:%x", notice), "close"}
+	var wantEvents []string
+	for _, i := range [2]int{1, 0} {
+		client := clients[i]
+		payload := []byte{client.header[0], client.header[1], byte(netmsg.MSG_KEEP_ALIVE)}
+		notice := []byte{client.header[0], client.header[1], byte(netmsg.MSG_SERVER_CLOSE)}
+		serverCloseTestRead(t, client.pc, port, payload)
+		serverCloseTestRead(t, client.pc, port, notice)
+		wantEvents = append(wantEvents, fmt.Sprintf("send:%x", payload), fmt.Sprintf("send:%x", notice))
+		if g.streams[client.peer.ind] != nil || client.peer.pc != nil || client.reliable.InQueue() != 0 {
+			t.Fatalf("peer %d was not released", client.peer.ind)
+		}
+	}
+	wantEvents = append(wantEvents, "close")
 	if !reflect.DeepEqual(pc.events, wantEvents) || pc.closes != 1 {
 		t.Fatalf("socket events=%v closes=%d, want %v/1", pc.events, pc.closes, wantEvents)
 	}
@@ -118,9 +138,7 @@ func TestSendServerCloseListenerPortReuse(t *testing.T) {
 		for _, closeAgain := range []bool{false, true} {
 			t.Run(fmt.Sprintf("retries_%d_caller_close_%t", count, closeAgain), func(t *testing.T) {
 				g, s, pc, port := serverCloseTestListen(t)
-				receiver := serverCloseTestReceiver(t)
 				for i := 0; i < count; i++ {
-					s.setAddr(receiver.LocalAddr().(*net.UDPAddr).AddrPort())
 					s.SendServerClose()
 					if closeAgain {
 						if err := s.Close(); err != nil {
@@ -212,6 +230,13 @@ func TestClientDisconnectReturnsListenerCapacity(t *testing.T) {
 		}
 		return len(packet)
 	}
+	readUntil := func(processed *int, want int) {
+		for *processed < want {
+			if listener.recvLoop(0) < 0 {
+				return
+			}
+		}
+	}
 
 	for visit := 1; visit <= 4; visit++ {
 		clientStreams := NewStreams(nil)
@@ -229,16 +254,12 @@ func TestClientDisconnectReturnsListenerCapacity(t *testing.T) {
 		if err := client.Dial("127.0.0.1", port, 0, &fakeOpts{Str: "rejoin"}); err != nil {
 			t.Fatalf("visit %d: %v", visit, err)
 		}
-		listener.recvLoop(0)
+		readUntil(&admitted, visit)
 		if admitted != visit {
 			t.Fatalf("visit %d: got %d admissions", visit, admitted)
 		}
 		client.SendClientClose()
-		for departed < visit {
-			if listener.recvLoop(0) < 0 {
-				break
-			}
-		}
+		readUntil(&departed, visit)
 		if departed != visit || host.streams[1] != nil || socket.closes != 0 {
 			t.Fatalf("visit %d: departures=%d, peer=%v, listener socket closes=%d", visit, departed, host.streams[1], socket.closes)
 		}
@@ -261,8 +282,9 @@ func TestSendServerCloseListenReplacesOpenListener(t *testing.T) {
 	if opt.Port != port || replacement.Conn == s.Conn || g.Host() != replacement.Conn || pc.closes != 1 || !reflect.DeepEqual(pc.events, []string{"close"}) {
 		t.Fatalf("Listen reset: port=%d old closes=%d events=%v", opt.Port, pc.closes, pc.events)
 	}
-	receiver := serverCloseTestReceiver(t)
-	replacement.setAddr(receiver.LocalAddr().(*net.UDPAddr).AddrPort())
+	if err := s.Close(); err != nil || g.Host() != replacement.Conn {
+		t.Fatalf("closing the old listener changed the replacement: %v", err)
+	}
 	originalSocket := replacement.pc
 	t.Cleanup(func() { _ = originalSocket.Close() })
 	replacement.SendServerClose()

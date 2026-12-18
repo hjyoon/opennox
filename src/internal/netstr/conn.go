@@ -183,19 +183,27 @@ func (ns *Conn) resetReliable() {
 }
 
 func (ns *Conn) Close() error {
+	ns.close(false)
+	return nil
+}
+
+func (ns *Conn) close(sendNotice bool) {
 	if !ns.isRegistered() {
-		return nil
+		return
+	}
+	if ns.id == -1 {
+		// GAME.EXE 00554615 walks the stream table in slot order before closing the listener.
+		for _, peer := range ns.g.streams {
+			if peer != nil && peer.listener == ns {
+				peer.close(sendNotice)
+			}
+		}
+	} else if sendNotice {
+		ns.sendServerCloseNotice_554627()
 	}
 	if ns.listener != nil {
 		ns.releaseClosedStream()
-		return nil
-	}
-	if ns.id == -1 {
-		for _, peer := range ns.g.streams {
-			if peer != nil && peer.listener == ns {
-				_ = peer.Close()
-			}
-		}
+		return
 	}
 	sender := ns.udpSend
 	if sender != nil {
@@ -216,7 +224,6 @@ func (ns *Conn) Close() error {
 		ns.addTransferStats(int(sender.written.Load()))
 	}
 	ns.releaseClosedStream()
-	return nil
 }
 
 func (ns *Conn) releaseClosedStream() {
@@ -230,19 +237,20 @@ func (ns *Conn) releaseClosedStream() {
 }
 
 func (ns *Conn) SendServerClose() {
-	if !ns.isRegistered() {
-		return
-	}
-	ns.Flush()
-	var buf [1]byte
-	buf[0] = byte(netmsg.MSG_SERVER_CLOSE)
-	_, _ = ns.SendUnreliable(buf[:], false)
-	ns.Flush()
-	_ = ns.Close()
+	ns.close(true)
+}
+
+// sendServerCloseNotice_554627 flushes staged traffic before the close packet.
+// GAME.EXE PE32 file offset 0x154627.
+func (ns *Conn) sendServerCloseNotice_554627() {
+	_ = ns.Flush()
+	packet := [...]byte{byte(netmsg.MSG_SERVER_CLOSE)}
+	_, _ = ns.SendUnreliable(packet[:], false)
+	_ = ns.Flush()
 }
 
 func (ns *Conn) SendClientClose() {
-	if ns == nil {
+	if !ns.isRegistered() {
 		return
 	}
 	if sender := ns.udpSend; sender != nil {

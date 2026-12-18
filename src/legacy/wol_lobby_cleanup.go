@@ -107,17 +107,37 @@ func FinishWOLLobbyShutdown_44632D() bool {
 }
 
 func RequestWOLGameListingUpdate_41D650() {
-	findWOLGameRecord_41F790(WOLLoginName_41FA40())
+	wolGameRecordByName_41F800(wolLoginNameBuffer_656E78())
+	// The matching record is sent through the old Westwood service in GAME.EXE.
 	*memmap.PtrUint32(0x5D4594, wolGameListingUpdatePendingOffset_62F188) = 1
 }
 
 func ResetWOLStateQueue_41DA10(state int) { resetWOLStateQueue_41DA10(int32(state)) }
 
-func findWOLGameRecord_41F790(name string) *wolGameListNode {
+// GAME.EXE 0041F790 stops reading either name at the first different byte
+// or the shared NUL. It returns the first matching list node.
+func findWOLGameListNode_41F790(name *byte) *wolGameListNode {
+	if name == nil {
+		return nil
+	}
 	for game := wolGameRecords_656254; game != nil; game = game.Next {
-		if alloc.GoString((*byte)(unsafe.Add(game.Record, wolGameRecordNameOffsetPE32))) == name {
-			return game
+		recordName := unsafe.Add(game.Record, wolGameRecordNameOffsetPE32)
+		for i := 0; ; i++ {
+			unit := *(*byte)(unsafe.Add(recordName, i))
+			if unit != *(*byte)(unsafe.Add(unsafe.Pointer(name), i)) {
+				break
+			}
+			if unit == 0 {
+				return game
+			}
 		}
+	}
+	return nil
+}
+
+func wolGameRecordByName_41F800(name *byte) unsafe.Pointer {
+	if game := findWOLGameListNode_41F790(name); game != nil {
+		return game.Record
 	}
 	return nil
 }

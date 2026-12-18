@@ -8,11 +8,7 @@ typedef const char wol_const_char_t;
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
+import "unsafe"
 
 type wolEndpointPort = C.uint16_t
 
@@ -26,18 +22,12 @@ func sub_41F4B0() C.int { return C.int(clearWOLGameRecords_41F4B0()) }
 
 //export sub_41F790
 func sub_41F790(name *C.wol_const_char_t) *C.uint32_t {
-	if name == nil {
-		return nil
-	}
-	return (*C.uint32_t)(unsafe.Pointer(findWOLGameRecord_41F790(alloc.GoString((*byte)(unsafe.Pointer(name))))))
+	return (*C.uint32_t)(unsafe.Pointer(findWOLGameListNode_41F790((*byte)(unsafe.Pointer(name)))))
 }
 
 //export sub_41F800
 func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
-	if game := sub_41F790(name); game != nil {
-		return (*wolGameListNode)(unsafe.Pointer(game)).Record
-	}
-	return nil
+	return wolGameRecordByName_41F800((*byte)(unsafe.Pointer(name)))
 }
 
 //export sub_41D650

@@ -899,14 +899,14 @@ func (s *Server) SendPlayerStatMultipliers_4D9C20(playerUnit *Object) int {
 	if playerUnit == nil {
 		return 0
 	}
-	owner := playerUnit.ControllingPlayer()
-	playerClass := owner.PlayerClass()
+	update := playerUnit.PlayerSlotUpdateData()
+	playerClass := update.Player.info.PlayerClass()
 	stats := s.Players.ClassStatsMult(playerClass)
 	if stats == nil {
 		// The original class dispatch leaves the byte value minus 2 in EAX.
 		return int(playerClass) - int(player.Conjurer)
 	}
-	return s.NetWriteClassStats(owner.PlayerIndex(), *stats)
+	return s.NetWriteClassStats(ntype.PlayerInd(update.Player.PlayerInd), *stats)
 }
 
 // Deprecated: Use SendPlayerStatMultipliers_4D9C20.

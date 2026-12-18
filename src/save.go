@@ -402,10 +402,8 @@ func isShutdownRequested() bool {
 
 func requestShutdown_446140() {
 	shutdownRequested_69DF38 = true
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		if noxflags.HasGame(noxflags.GameHost) {
-			noxServer.restoreSavedPlayerStats_4D6B10(false)
-		}
+	if noxflags.HasGame(noxflags.GameModeQuest) && noxflags.HasGame(noxflags.GameHost) {
+		noxServer.restoreSavedPlayerStats_4D6B10(false)
 	}
 }
 
@@ -437,12 +435,11 @@ func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 }
 
 func pollQuestShutdownSaves_4DCE00() {
-	if questShutdownAfterSaveTransfers_751F38 {
-		if !legacy.PendingCharacterSaveTransfers_419F00() {
-			finishQuestShutdownSaves_4DCE30()
-			questShutdownAfterSaveTransfers_751F38 = false
-		}
+	if !questShutdownAfterSaveTransfers_751F38 || legacy.PendingCharacterSaveTransfers_419F00() {
+		return
 	}
+	finishQuestShutdownSaves_4DCE30()
+	questShutdownAfterSaveTransfers_751F38 = false
 }
 
 func xferDataCallback(conn server.XferConn, data netxfer.Data) {
@@ -673,14 +670,15 @@ func beginQuestShutdownSaves_4DCD40() {
 	path := datapath.Save("_temp_.dat")
 	s := noxServer
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
-		update := unit.UpdateDataPlayer()
+		update := unit.PlayerSlotUpdateData()
 		player := update.Player
-		if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
-			if savePlayerServerData_41A140(path, player.PlayerIndex()) {
-				sendPlayerSaveToClient_41CFA0(path, player.PlayerIndex())
-			}
-			ifs.Remove(path)
+		if player.QuestParticipation == 0 || update.QuestSavePending == 1 {
+			continue
 		}
+		if savePlayerServerData_41A140(path, player.PlayerIndex()) {
+			sendPlayerSaveToClient_41CFA0(path, player.PlayerIndex())
+		}
+		ifs.Remove(path)
 	}
 }
 

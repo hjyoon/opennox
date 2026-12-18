@@ -254,7 +254,7 @@ func (s *Server) setupQuestGame_4D6C70() {
 	}
 	s.createQuestTeam_4D6E8C()
 	s.Players.SaveStatMultipliers()
-	resetPlayerStatMultipliers_4D6A60()
+	s.resetPlayerStatMultipliers_4D6A60()
 }
 
 // GAME.EXE 004D6D0B caches the update record and reloads its player after

@@ -1380,23 +1380,17 @@ func destroyOptionsBackWindow_4A1BD0() {
 }
 
 func requestClientQuit_4460C0() {
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		if noxflags.HasGame(noxflags.GameHost) {
-			beginQuestShutdownSaves_4DCD40()
-		} else if questQuitSaveRequested_4460B0() {
-			setQuestQuitSaveRequested_4460A0(0)
-			requestShutdown_446140()
-		} else {
-			legacy.RequestPlayerSave_41CE00()
-			setQuestQuitSaveRequested_4460A0(1)
-		}
-	} else {
-		shutdownRequested_69DF38 = true
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			if noxflags.HasGame(noxflags.GameHost) {
-				noxServer.restoreSavedPlayerStats_4D6B10(false)
-			}
-		}
+	switch {
+	case !noxflags.HasGame(noxflags.GameModeQuest):
+		requestShutdown_446140()
+	case noxflags.HasGame(noxflags.GameHost):
+		beginQuestShutdownSaves_4DCD40()
+	case questQuitSaveRequested_4460B0():
+		setQuestQuitSaveRequested_4460A0(0)
+		requestShutdown_446140()
+	default:
+		legacy.RequestPlayerSave_41CE00()
+		setQuestQuitSaveRequested_4460A0(1)
 	}
 }
 

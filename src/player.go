@@ -414,22 +414,23 @@ func rechargePlayerMana_4FD030(target *server.Object, amount int) uint16 {
 
 func (s *Server) restoreSavedPlayerStats_4D6B10(broadcast bool) {
 	s.Players.RestoreStatMultipliers()
-	s.CalcClassStats()
-	for _, it := range s.Players.ListUnits() {
-		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
-		if broadcast {
-			s.SendPlayerStatMultipliers_4D9C20(it)
-		}
-	}
+	s.refreshQuestPlayerStats(broadcast)
 }
 
-func resetPlayerStatMultipliers_4D6A60() {
-	s := noxServer
+func (s *Server) resetPlayerStatMultipliers_4D6A60() {
 	s.Players.ResetStatMultipliers()
+	s.refreshQuestPlayerStats(true)
+}
+
+// 004D6AF8 and 004D6BC7 look up the next unit after refreshing and sending
+// the current player's stats.
+func (s *Server) refreshQuestPlayerStats(broadcast bool) {
 	s.CalcClassStats()
-	for _, it := range s.Players.ListUnits() {
-		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
-		s.SendPlayerStatMultipliers_4D9C20(it)
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
+		legacy.Nox_xxx_plrReadVals_4EEDC0(unit, 0)
+		if broadcast {
+			s.SendPlayerStatMultipliers_4D9C20(unit)
+		}
 	}
 }
 

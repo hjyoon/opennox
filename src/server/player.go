@@ -33,6 +33,12 @@ type ClassStats struct {
 	Strength float32
 }
 
+type classStatMultipliers struct {
+	Warrior  ClassStats // GAME.EXE live values start at 005D35D0.
+	Wizard   ClassStats // GAME.EXE live values start at 005D35F0.
+	Conjurer ClassStats // GAME.EXE live values start at 005D35E0.
+}
+
 type serverPlayers struct {
 	list       []Player
 	freeNative func()
@@ -42,19 +48,11 @@ type serverPlayers struct {
 		Wizard   ClassStats
 		Conjurer ClassStats
 	}
-	Mult struct {
-		Warrior  ClassStats // GAME.EXE 005D35D0, PE32 file offset 0x1D35D0.
-		Wizard   ClassStats // GAME.EXE 005D35F0, PE32 file offset 0x1D35F0.
-		Conjurer ClassStats // GAME.EXE 005D35E0, PE32 file offset 0x1D35E0.
-	}
-	savedStatMultipliers struct {
-		Warrior  ClassStats
-		Wizard   ClassStats
-		Conjurer ClassStats
-	}
-	Control    serverControlQueues
-	hostPlayer *Player
-	hostUnit   *Object
+	Mult                 classStatMultipliers
+	savedStatMultipliers classStatMultipliers
+	Control              serverControlQueues
+	hostPlayer           *Player
+	hostUnit             *Object
 
 	latencyReportPlayer *Player
 
@@ -92,17 +90,14 @@ func (s *serverPlayers) ClassStatsMult(c player.Class) *ClassStats {
 	}
 }
 
+// SaveStatMultipliers backs up the live values as at GAME.EXE 004D6BE0.
 func (s *serverPlayers) SaveStatMultipliers() {
-	s.savedStatMultipliers.Warrior = s.Mult.Warrior
-	s.savedStatMultipliers.Wizard = s.Mult.Wizard
-	s.savedStatMultipliers.Conjurer = s.Mult.Conjurer
+	s.savedStatMultipliers = s.Mult
 }
 
 // RestoreStatMultipliers copies the saved values read by GAME.EXE 004D6B10.
 func (s *serverPlayers) RestoreStatMultipliers() {
-	s.Mult.Warrior = s.savedStatMultipliers.Warrior
-	s.Mult.Wizard = s.savedStatMultipliers.Wizard
-	s.Mult.Conjurer = s.savedStatMultipliers.Conjurer
+	s.Mult = s.savedStatMultipliers
 }
 
 func (s *serverPlayers) ResetStatMultipliers() {

@@ -988,6 +988,12 @@ func (obj *Object) UpdateDataPlayer() *PlayerUpdateData {
 	if !obj.Class().Has(object.ClassPlayer) {
 		panic(obj.Class().String())
 	}
+	return obj.PlayerSlotUpdateData()
+}
+
+// PlayerSlotUpdateData reads the record of a unit already identified as a
+// player by its slot. GAME.EXE 004DCD8B and 004D9C2F do not retest the class.
+func (obj *Object) PlayerSlotUpdateData() *PlayerUpdateData {
 	return updateDataAs[PlayerUpdateData](obj)
 }
 

@@ -160,8 +160,8 @@ func serveWestwoodRoundTest(ctx context.Context, peer net.Conn, startSeen chan<-
 	for _, step := range []struct{ command, response string }{
 		{"", ":wol 422 TestNox :MOTD missing\r\n"},
 		{"SETOPT ", ""},
-		{"JOINGAME #TestNox's_game ", ":wol 366 TestNox #TestNox's_game :End of NAMES\r\n"},
-		{"TOPIC #TestNox's_game :G", ""},
+		{"JOINGAME #TestNox's_game ", ":TestNox!relay@localhost JOINGAME 1 32 37 3 1 1 13893824 :#TestNox's_game\r\n"},
+		{"TOPIC #TestNox's_game :g", ""},
 		{"NAMES #TestNox's_game\r\n", ":wol 353 TestNox = #TestNox's_game :@TestNox\r\n:wol 366 TestNox #TestNox's_game :End of NAMES\r\n"},
 		{"TOPIC #TestNox's_game :G", ""},
 		{"STARTG #TestNox's_game TestNox\r\n", ":wol STARTG #another_game :TestNox 192.0.2.10 :5\r\n"},
@@ -192,7 +192,7 @@ func serveWestwoodRoundTest(ctx context.Context, peer net.Conn, startSeen chan<-
 	if err != nil {
 		return err
 	}
-	if line != "PART #TestNox's_game\n" {
+	if line != "PART #TestNox's_game\r\n" {
 		return fmt.Errorf("got %q when leaving the room", line)
 	}
 	return nil

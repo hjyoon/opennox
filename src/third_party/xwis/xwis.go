@@ -649,57 +649,45 @@ func (c *Client) gameChannel() string {
 	return "#" + c.login + "'s_game"
 }
 
-func (c *Client) writeNewChannelReq(ctx context.Context, info *GameInfo) (string, *readStream, error) {
+func (c *Client) writeNewChannelReq(ctx context.Context, info *GameInfo, ending string) (string, *readStream, error) {
 	if err := c.lockWhenAvailable(ctx); err != nil {
 		return "", nil, err
 	}
 	defer c.mu.Unlock()
 	channel := c.gameChannel()
 	command := fmt.Sprintf("JOINGAME %s 1 %d 37 3 1 1 13893824", channel, info.MaxPlayers)
-	if err := c.writeCommandsLocked(ctx, command); err != nil {
+	if err := c.writeCommandsLocked(ctx, command+ending); err != nil {
 		return "", nil, err
 	}
 	return channel, c.newStreamUnsafe(), nil
 }
 
-func (c *Client) writeGameTopic(ctx context.Context, channel string, info *GameInfo) error {
-	payload, err := encodeAndEncrypt(info)
-	if err != nil {
-		return err
-	}
-	return c.writeCommands(ctx, "TOPIC "+channel+" "+string(payload))
-}
-
-func waitForGameChannel(ctx context.Context, read *readStream, channel string) error {
+func (g *Game) waitForGameChannel(ctx context.Context, read *readStream) error {
 	for {
-		reply, err := read.WaitFor(ctx, "366")
-		if err != nil || strings.EqualFold(ircChannel(reply.Params), channel) {
+		reply, err := read.WaitFor(ctx, "366", "JOIN", "JOINGAME")
+		if err != nil {
 			return err
 		}
+		if !strings.EqualFold(ircChannel(reply.Params), g.channel) {
+			continue
+		}
+		if reply.Command == "366" {
+			return nil
+		}
+		if !g.classic || reply.Prefix == nil || !strings.EqualFold(reply.Name, g.c.login) {
+			continue
+		}
+		// WOLAPI.dll 2100B386 accepts the host's own JOIN/JOINGAME. The
+		// JOINGAME reply can supply the channel counts stored in the topic.
+		if reply.Command == "JOINGAME" && len(reply.Params) >= 8 {
+			minPlayers, minErr := strconv.ParseUint(reply.Params[0], 10, 8)
+			maxPlayers, maxErr := strconv.ParseUint(reply.Params[1], 10, 8)
+			if minErr == nil && maxErr == nil {
+				g.channelMinimum, g.channelMaximum = byte(minPlayers), byte(maxPlayers)
+			}
+		}
+		return nil
 	}
-}
-
-func (c *Client) writeHostGameReq(ctx context.Context, info *GameInfo) (string, error) {
-	channel, read, err := c.writeNewChannelReq(ctx, info)
-	if err != nil {
-		return "", err
-	}
-	err = waitForGameChannel(ctx, read, channel)
-	read.Close()
-	if err == nil {
-		err = c.writeGameTopic(ctx, channel, info)
-	}
-	if err != nil {
-		_ = c.writeStopGameReq(channel)
-		return "", err
-	}
-	return channel, nil
-}
-
-func (c *Client) writeStopGameReq(channel string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	return c.writeCommands(ctx, "PART "+channel)
 }
 
 // HostGame registers a game and keeps it online until the context is cancelled.
@@ -719,16 +707,55 @@ func (c *Client) HostGame(ctx context.Context, info GameInfo) error {
 }
 
 type Game struct {
-	c       *Client
-	info    GameInfo
-	channel string
-	closed  bool
+	c              *Client
+	channel        string
+	classic        bool
+	channelMinimum byte
+	channelMaximum byte
+	started        bool // protected by c.mu with topic writes
+	closed         bool
 }
 
 // Update info for this game.
 func (g *Game) Update(ctx context.Context, info GameInfo) error {
+	return g.publishTopic(ctx, info, nil)
+}
+
+func (g *Game) commandEnding() string {
+	if g.classic {
+		return "\r" // The writer appends LF.
+	}
+	return ""
+}
+
+func (g *Game) publishTopic(ctx context.Context, info GameInfo, roster []string) error {
 	info.setDefaults()
-	return g.c.writeGameTopic(ctx, g.channel, &info)
+	payload, err := encodeAndEncrypt(&info)
+	if err != nil {
+		return err
+	}
+	c := g.c
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(roster) != 0 {
+		g.started = true
+	}
+	ending := g.commandEnding()
+	if g.classic {
+		// WOLAPI.dll 2100C7F4 uses the channel's creation limits in the
+		// prefix and advertises a lowercase g until the first STARTG.
+		payload[2] = g.channelMinimum + '0'
+		payload[3] = g.channelMaximum + '0'
+		if !g.started {
+			payload[1] = 'g'
+		}
+	}
+	topic := "TOPIC " + g.channel + " " + string(payload)
+	if len(roster) != 0 {
+		start := "STARTG " + g.channel + " " + strings.Join(roster, ",")
+		return c.writeCommandsLocked(ctx, topic+"\r", start+"\r")
+	}
+	return c.writeCommandsLocked(ctx, topic+ending)
 }
 
 // Close the game and remove it from XWIS.
@@ -737,15 +764,37 @@ func (g *Game) Close() error {
 		return nil
 	}
 	g.closed = true
-	return g.c.writeStopGameReq(g.channel)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	return g.c.writeCommands(ctx, "PART "+g.channel+g.commandEnding())
 }
 
 // RegisterGame register the game online and allows to control it asynchronously.
 func (c *Client) RegisterGame(ctx context.Context, info GameInfo) (*Game, error) {
+	return c.registerGame(ctx, info, false)
+}
+
+// RegisterWestwoodGame publishes a game on a classic Westwood chat server.
+func (c *Client) RegisterWestwoodGame(ctx context.Context, info GameInfo) (*Game, error) {
+	return c.registerGame(ctx, info, true)
+}
+
+func (c *Client) registerGame(ctx context.Context, info GameInfo, classic bool) (*Game, error) {
 	info.setDefaults()
-	channel, err := c.writeHostGameReq(ctx, &info)
+	game := &Game{c: c, classic: classic, channelMinimum: 1, channelMaximum: byte(info.MaxPlayers)}
+	channel, read, err := c.writeNewChannelReq(ctx, &info, game.commandEnding())
 	if err != nil {
 		return nil, err
 	}
-	return &Game{c: c, info: info, channel: channel}, nil
+	game.channel = channel
+	err = game.waitForGameChannel(ctx, read)
+	read.Close()
+	if err == nil {
+		err = game.Update(ctx, info)
+	}
+	if err != nil {
+		_ = game.Close()
+		return nil, err
+	}
+	return game, nil
 }

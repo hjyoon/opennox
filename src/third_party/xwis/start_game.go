@@ -14,11 +14,6 @@ import (
 // StartRound requests a new game ID from a classic Westwood chat server.
 // WOLAPI.dll 21009AC4 writes the started TOPIC followed by STARTG.
 func (g *Game) StartRound(ctx context.Context, info GameInfo) (uint32, error) {
-	info.setDefaults()
-	topic, err := encodeAndEncrypt(&info)
-	if err != nil {
-		return 0, err
-	}
 	query, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	read, err := g.requestGameRoster(query)
@@ -30,8 +25,7 @@ func (g *Game) StartRound(ctx context.Context, info GameInfo) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	err = g.c.writeCommands(query, "TOPIC "+g.channel+" "+string(topic)+"\r",
-		"STARTG "+g.channel+" "+strings.Join(roster, ",")+"\r")
+	err = g.publishTopic(query, info, roster)
 	cancel()
 	if err != nil {
 		return 0, err

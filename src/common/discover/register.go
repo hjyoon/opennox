@@ -39,6 +39,16 @@ func NewServer(info GameInfo) *RegServer {
 // The caller owns the connection and can use it again after Close. Passing nil
 // opens a separate connection for hosts without a signed-in account.
 func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
+	return newServer(info, account, false)
+}
+
+// NewServerWithWestwoodClient publishes a game on a chat server whose
+// directory advertised the classic Westwood results service.
+func NewServerWithWestwoodClient(info GameInfo, account *xwis.Client) *RegServer {
+	return newServer(info, account, true)
+}
+
+func newServer(info GameInfo, account *xwis.Client, classicWestwood bool) *RegServer {
 	ctx, stop := context.WithCancel(context.Background())
 	s := &RegServer{
 		stop:        stop,
@@ -72,7 +82,7 @@ func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
 		return s.doLobby(ctx)
 	})
 	s.wg.Go(func() error {
-		return s.doXWIS(ctx, account)
+		return s.doXWIS(ctx, account, classicWestwood)
 	})
 	return s
 }
@@ -180,13 +190,13 @@ func (s *RegServer) doLobby(ctx context.Context) error {
 	}
 }
 
-func (s *RegServer) doXWIS(ctx context.Context, account *xwis.Client) error {
+func (s *RegServer) doXWIS(ctx context.Context, account *xwis.Client, classicWestwood bool) error {
 	var disconnected <-chan struct{}
 	if account != nil {
 		disconnected = account.Done()
 	}
 	for ctx.Err() == nil {
-		if err := s.publishXWISGame(ctx, account); err != nil && ctx.Err() == nil {
+		if err := s.publishXWISGame(ctx, account, classicWestwood); err != nil && ctx.Err() == nil {
 			xwisLog.Println(err)
 		}
 		select {
@@ -200,7 +210,7 @@ func (s *RegServer) doXWIS(ctx context.Context, account *xwis.Client) error {
 	return nil
 }
 
-func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client) error {
+func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client, classicWestwood bool) error {
 	if cli == nil {
 		login, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
 		var err error
@@ -212,7 +222,11 @@ func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client) error
 		defer cli.Close()
 	}
 	reg, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
-	game, err := cli.RegisterGame(reg, s.info().XWIS)
+	registerGame := cli.RegisterGame
+	if classicWestwood {
+		registerGame = cli.RegisterWestwoodGame
+	}
+	game, err := registerGame(reg, s.info().XWIS)
 	cancel()
 	if err != nil {
 		return err

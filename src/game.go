@@ -522,6 +522,8 @@ func (s *Server) maybeRegisterGameOnline() {
 			account = lobby.client
 			if account != nil && lobby.gameServices.HasGameres() {
 				s.srvReg.westwood = westwoodMatch{account: account, services: lobby.gameServices}
+				s.srvReg.srv = discover.NewServerWithWestwoodClient(info.GameInfo(), account)
+				return
 			}
 		}
 		s.srvReg.srv = discover.NewServerWithXWISClient(info.GameInfo(), account)

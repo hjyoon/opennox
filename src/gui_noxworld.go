@@ -476,7 +476,7 @@ func noxWorldSortRows(rows []noxWorldServerRow, sorting int) {
 	})
 }
 
-func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
+func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	if win == nil {
 		return nil
 	}
@@ -494,6 +494,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		sorting:    0,
 		results:    make(chan noxWorldDiscoveryResult, 4),
 		discover:   discover.ListServers,
+		online:     online,
 	}
 	st.onJoin = st.beginNoxWorldJoin
 	st.onHost = func(quest bool) error { return st.beginHost(quest, true) }
@@ -544,7 +545,7 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		st.dismissInfoOutside(noxClient.GetMousePos())
 		return 1
 	})
-	st.filter = legacy.NewWOLFilter(win)
+	st.filter = legacy.NewWOLFilter(win, st.online)
 
 	// The native controller opens directly in the original list-mode view.
 	for _, id := range [...]uint{10020, 10021} {
@@ -879,7 +880,7 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 		noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", result.err)
 	}
 	servers := slices.DeleteFunc(result.servers, func(srv discover.Server) bool {
-		return !noxWorldServerPassesFilter(srv)
+		return !noxWorldServerPassesFilter(srv, st.online)
 	})
 	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
 	noxWorldSortRows(st.rows, st.sorting)
@@ -1057,7 +1058,7 @@ func showServerBrowser_4379F0() int {
 		serverBrowserWindow_69B518 = nil
 		return 0
 	}
-	noxWorldNative = newNoxWorldNativeState(win)
+	noxWorldNative = newNoxWorldNativeState(win, noxServer.Announce)
 	if noxWorldNative == nil {
 		noxClient.Log.Error("cannot initialize native Nox World controls")
 		win.Destroy()
@@ -1071,15 +1072,14 @@ func showServerBrowser_4379F0() int {
 			serverBrowserWindow_69B518 = nil
 		}
 	})
-	noxWorldNative.online = noxServer.Announce
-	if !noxWorldNative.online {
-		noxWorldNative.discover = discover.ListLANServers
+	if !st.online {
+		st.discover = discover.ListLANServers
 	} else if lobby := winWestwoodLobby; lobby != nil && lobby.client != nil {
 		listRooms := lobby.client.ListRooms
 		if lobby.gameServices.HasGameres() {
-			noxWorldNative.westwood = lobby.client
+			st.westwood = lobby.client
 		}
-		noxWorldNative.discover = func(ctx context.Context, log *slog.Logger) ([]discover.Server, error) {
+		st.discover = func(ctx context.Context, log *slog.Logger) ([]discover.Server, error) {
 			return discover.ListWestwoodServers(ctx, log, listRooms)
 		}
 	}

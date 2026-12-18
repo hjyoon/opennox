@@ -17,6 +17,7 @@ const (
 )
 
 var wolFilterWindow, wolFilterOptions *gui.Window
+var wolFilterSetIndex int32
 var wolFilterProcC unsafe.Pointer
 
 func wolFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -44,8 +45,8 @@ func HideWOLFilter() int32 {
 	if win == nil {
 		return -2
 	}
-	if *wolServerFilterMode(0) == 2 {
-		filter := wolServerFilterRecord(0)
+	if *wolServerFilterMode(wolFilterSetIndex) == 2 {
+		filter := wolServerFilterRecord(wolFilterSetIndex)
 		child := func(id int32) *gui.Window { return legacyWindowChildByID(win, id) }
 		filter.CheckLatency = wolFilterSelected(child(10028))
 		pingText := child(10031).DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
@@ -69,7 +70,7 @@ func HideWOLFilter() int32 {
 	return 0
 }
 
-func NewWOLFilter(parent *gui.Window) *gui.Window {
+func NewWOLFilter(parent *gui.Window, internet bool) *gui.Window {
 	initialize := wolFilterEvent
 	if wolFilterProcC != nil {
 		initialize = gui.WrapFuncC(wolFilterProcC)
@@ -79,10 +80,12 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 	if win == nil {
 		return nil
 	}
+	// GAME.EXE 00489BCE reads the LAN or Internet record when opening this window.
+	wolFilterSetIndex = int32(bool2int(internet))
 	child := func(id int32) *gui.Window { return legacyWindowChildByID(win, id) }
 	options := child(10012)
 	wolFilterOptions = options
-	filter := wolServerFilterRecord(0)
+	filter := wolServerFilterRecord(wolFilterSetIndex)
 	win.SetParent(parent)
 	options.SetParent(win)
 	if wolFilterProcC != nil {
@@ -127,7 +130,7 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 			selected.DrawData().StateFlags |= 4
 		}
 	}
-	switch *wolServerFilterMode(0) {
+	switch *wolServerFilterMode(wolFilterSetIndex) {
 	case 0:
 		selected = child(10024)
 		options.Hide()
@@ -164,10 +167,10 @@ func handleWOLFilterEvent(event int, control *gui.Window) int {
 	case wolFilterLimitResolutionID:
 		setWOLResolutionChoicesEnabled(root, wolFilterSelected(control) == 0)
 	case 10024, 10025:
-		*wolServerFilterMode(0) = uint32(id - 10024)
+		*wolServerFilterMode(wolFilterSetIndex) = uint32(id - 10024)
 		options.Hide()
 	case 10026:
-		*wolServerFilterMode(0) = 2
+		*wolServerFilterMode(wolFilterSetIndex) = 2
 		showWOLFilterOptions()
 	case 10028:
 		ping := legacyWindowChildByID(root, 10031)

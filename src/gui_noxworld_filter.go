@@ -29,7 +29,7 @@ func (st *noxWorldNativeState) setFilterVisible(show bool) {
 	}
 }
 
-func noxWorldServerPassesFilter(srv discover.Server) bool {
+func noxWorldServerPassesFilter(srv discover.Server, internet bool) bool {
 	record := noxWorldServerRecord(srv)
-	return legacy.WOLServerPassesFilter(&record, srv.FilterInfo != nil)
+	return legacy.WOLServerPassesFilter(internet, &record, srv.FilterInfo != nil)
 }

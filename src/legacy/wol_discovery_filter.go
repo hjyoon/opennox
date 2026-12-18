@@ -24,16 +24,17 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 }
 
 func EvaluateLobbyFilter_4899C0(record *Nox_gui_server_ent_t) int {
-	return bool2int(WOLServerPassesFilter(record, true))
+	return bool2int(WOLServerPassesFilter(ConnectionMode_43AF70() == 1, record, true))
 }
 
-func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
-	switch *wolServerFilterMode(0) {
+func WOLServerPassesFilter(internet bool, record *Nox_gui_server_ent_t, rulesKnown bool) bool {
+	filterSetIndex := int32(bool2int(internet))
+	switch *wolServerFilterMode(filterSetIndex) {
 	case 1:
 		status := server.ServerFlags(record.AccessFlags)
 		return !status.Has(server.ServerClosed|server.ServerPrivate) && record.ProtocolVersion == legacyProtocolVersion
 	case 2:
-		filter := wolServerFilterRecord(0)
+		filter := wolServerFilterRecord(filterSetIndex)
 		ping := uint32(record.PingMilliseconds)
 		if filter.CheckLatency != 0 && ping > filter.MaxLatency && ping != 9999 {
 			return false
@@ -44,7 +45,8 @@ func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 			return false
 		}
 		resolution := server.ServerFlags2(record.ResolutionAndFlags)
-		if resolution.Has(server.ServerLimitMaxRes) && filter.ResolutionFilterSelection > uint32(resolution.DisplayMode()) {
+		// GAME.EXE 00489A5A compares the raw DWORD selection as a signed value.
+		if resolution.Has(server.ServerLimitMaxRes) && int32(filter.ResolutionFilterSelection) > int32(resolution.DisplayMode()) {
 			return false
 		}
 		if filter.MatchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {

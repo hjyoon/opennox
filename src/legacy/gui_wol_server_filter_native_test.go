@@ -3,15 +3,24 @@ package legacy
 import (
 	"testing"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestWOLServerFilterUnsignedPingAndResolution(t *testing.T) {
-	mode, filter := wolServerFilterMode(0), wolServerFilterRecord(0)
-	savedMode, saved := *mode, *filter
-	t.Cleanup(func() { *mode, *filter = savedMode, saved })
-	*mode = 2
-	*filter = WOLServerFilter{CheckLatency: 1, MaxLatency: 100, ExcludePrivate: 1, ResolutionFilterSelection: 20}
+func TestWOLServerFilterUnsignedPingAndSignedResolution(t *testing.T) {
+	oldConnection, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
+	oldLANMode, oldLAN := ServerBrowserFilter_48A020(0)
+	oldOnlineMode, oldOnline := ServerBrowserFilter_48A020(1)
+	t.Cleanup(func() {
+		StoreServerBrowserFilter_489FF0(0, oldLANMode, oldLAN)
+		StoreServerBrowserFilter_489FF0(1, oldOnlineMode, oldOnline)
+		SetConnectionMode_43AF50(int(oldConnection))
+		SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	StoreServerBrowserFilter_489FF0(0, 0, WOLServerFilter{})
+	SetConnectionMode_43AF50(1)
+	filter := WOLServerFilter{CheckLatency: 1, MaxLatency: 100, ExcludePrivate: 1, ResolutionFilterSelection: 20}
+	StoreServerBrowserFilter_489FF0(1, 2, filter)
 	for _, tc := range []struct {
 		name       string
 		ping       int32
@@ -36,6 +45,17 @@ func TestWOLServerFilterUnsignedPingAndResolution(t *testing.T) {
 			}
 		})
 	}
+	limited := Nox_gui_server_ent_t{PingMilliseconds: 100, ResolutionAndFlags: byte(server.ServerLimitMaxRes)}
+	filter.ResolutionFilterSelection = ^uint32(0)
+	StoreServerBrowserFilter_489FF0(1, 2, filter)
+	if EvaluateLobbyFilter_4899C0(&limited) != 1 {
+		t.Fatal("a negative saved resolution filter should allow the limited room")
+	}
+	SetConnectionMode_43AF50(0)
+	private := Nox_gui_server_ent_t{PingMilliseconds: 101, AccessFlags: byte(server.ServerPrivate)}
+	if EvaluateLobbyFilter_4899C0(&private) != 1 {
+		t.Fatal("LAN should use its own unfiltered profile")
+	}
 }
 
 func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
@@ -44,21 +64,21 @@ func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
 	t.Cleanup(func() { *mode, *filter = savedMode, saved })
 	*mode = 1
 	entry := Nox_gui_server_ent_t{ProtocolVersion: legacyProtocolVersion}
-	if !WOLServerPassesFilter(&entry, false) {
+	if !WOLServerPassesFilter(false, &entry, false) {
 		t.Fatal("default filter rejected an open server on this protocol")
 	}
 	entry.AccessFlags = byte(server.ServerPrivate)
-	if WOLServerPassesFilter(&entry, true) {
+	if WOLServerPassesFilter(false, &entry, true) {
 		t.Fatal("default filter accepted a password-protected server")
 	}
 	entry.AccessFlags = 0
 	entry.ProtocolVersion ^= 1
-	if WOLServerPassesFilter(&entry, true) {
+	if WOLServerPassesFilter(false, &entry, true) {
 		t.Fatal("default filter accepted a different protocol")
 	}
 	*mode = 2
 	*filter = WOLServerFilter{MatchRules: 1}
-	if WOLServerPassesFilter(&entry, false) {
+	if WOLServerPassesFilter(false, &entry, false) {
 		t.Fatal("a server with unavailable UDP rules cannot qualify as unmodified")
 	}
 	entry.SetMapName("map/sub")
@@ -67,7 +87,64 @@ func TestWOLServerFilterDefaultAndUnknownRules(t *testing.T) {
 			mask[i] = 0xff
 		}
 	}
-	if WOLServerPassesFilter(&entry, true) {
+	if WOLServerPassesFilter(false, &entry, true) {
 		t.Fatal("a map name containing a path separator cannot qualify as unmodified")
+	}
+}
+
+func TestWOLFilterWindowEditsOnlyItsBrowserProfile(t *testing.T) {
+	g := gui.New(nil)
+	oldLoader := Nox_new_window_from_file
+	oldRoot, oldOptions, oldIndex := wolFilterWindow, wolFilterOptions, wolFilterSetIndex
+	oldLANMode, oldLAN := ServerBrowserFilter_48A020(0)
+	oldOnlineMode, oldOnline := ServerBrowserFilter_48A020(1)
+	t.Cleanup(func() {
+		g.DestroyAll()
+		Nox_new_window_from_file = oldLoader
+		wolFilterWindow, wolFilterOptions, wolFilterSetIndex = oldRoot, oldOptions, oldIndex
+		StoreServerBrowserFilter_489FF0(0, oldLANMode, oldLAN)
+		StoreServerBrowserFilter_489FF0(1, oldOnlineMode, oldOnline)
+	})
+	lan := WOLServerFilter{MaxLatency: 250, Reserved: [4]uint32{1, 0, 1, 1}}
+	internet := WOLServerFilter{CheckLatency: 1, MaxLatency: 100, ExcludeClosed: 1}
+	StoreServerBrowserFilter_489FF0(0, 0, lan)
+	StoreServerBrowserFilter_489FF0(1, 2, internet)
+	Nox_new_window_from_file = func(name string, proc gui.WindowFunc) *gui.Window {
+		if name != "filter.wnd" {
+			t.Fatalf("unexpected window %q", name)
+		}
+		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 320, 240, proc)
+		options := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 160, 120, nil)
+		options.SetID(10012)
+		for _, id := range []uint{10024, 10025, 10026} {
+			g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(id)
+		}
+		for _, id := range []uint{10014, 10015, 10016, 10017, 10018, 10028, 10029, 10030} {
+			g.NewWindowRaw(options, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(id)
+		}
+		ping := gui.NewEntryFieldRaw(g, options, gui.StatusEnabled|gui.StatusOneLine,
+			0, 0, 20, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 8})
+		ping.SetID(10031)
+		return root
+	}
+	parent := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	win := NewWOLFilter(parent, true)
+	ping := win.ChildByID(10031)
+	if got := gui.EntryFieldValue(ping); got != "100" || wolFilterSelected(win.ChildByID(10026)) != 1 {
+		t.Fatalf("Internet filter dialog opened with ping %q and wrong selection or profile", got)
+	}
+	handleWOLFilterEvent(16391, win.ChildByID(10024))
+	if mode, _ := ServerBrowserFilter_48A020(1); mode != 0 {
+		t.Fatalf("Internet mode after selecting show all = %d", mode)
+	}
+	handleWOLFilterEvent(16391, win.ChildByID(10026))
+	gui.SetEntryFieldValue(ping, "180")
+	HideWOLFilter()
+	internet.MaxLatency = 180
+	if mode, got := ServerBrowserFilter_48A020(1); mode != 2 || got != internet {
+		t.Fatalf("Internet profile = (%d, %+v), want (2, %+v)", mode, got, internet)
+	}
+	if mode, got := ServerBrowserFilter_48A020(0); mode != 0 || got != lan {
+		t.Fatalf("LAN profile changed = (%d, %+v), want (0, %+v)", mode, got, lan)
 	}
 }

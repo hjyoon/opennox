@@ -6265,6 +6265,41 @@
       "purpose": "the exact single NOP alignment byte after the individual screen-particle draw routine"
     },
     {
+      "name": "hideWOLFilter_489870",
+      "address": "0x00489870",
+      "size": 333,
+      "sha256": "d7259b6beb38ee518b78aad81ff8d81d5545816694873b1288c334e92e6fe3dd",
+      "purpose": "Save custom settings to the active LAN or Internet filter record before hiding the controls."
+    },
+    {
+      "name": "evaluateLobbyFilter_4899C0",
+      "address": "0x004899C0",
+      "size": 440,
+      "sha256": "2d97d10a86bf70bcdb33dfeb10fdfcda12f09b072cd979b9eef0d6d78636fc81",
+      "purpose": "Select the connection filter and compare access, unsigned ping, signed resolution selection, rule masks and version."
+    },
+    {
+      "name": "initializeWOLFilter_489B80",
+      "address": "0x00489B80",
+      "size": 573,
+      "sha256": "26c67495b66a0196cf8e4aa251eb0fa61ba93929a3f28dab6b13661259ff5069",
+      "purpose": "Load controls from the selected connection profile while building the filter window."
+    },
+    {
+      "name": "handleWOLFilterEvent_489E70",
+      "address": "0x00489E70",
+      "size": 310,
+      "sha256": "ed443dc5e429e3911cf46fc613dbcb5646ac1089e9760c345dfe25fbcbcefba2",
+      "purpose": "Switch the active connection filter mode. Includes the original event jump table."
+    },
+    {
+      "name": "storeServerBrowserFilter_489FF0",
+      "address": "0x00489FF0",
+      "size": 44,
+      "sha256": "008c4fd1a7f49c613b5a9f710518abfcda353aa547b283c07825e77c4e0f2176",
+      "purpose": "Store the mode and the eleven DWORDs for the selected connection profile."
+    },
+    {
       "name": "original_linear_orb_integer_distance_48C6B0",
       "address": "0x0048C6B0",
       "size": 23,

@@ -25,7 +25,7 @@ func nox_xxx_checkSomeFlagsOnJoin_4899C0(raw *C.nox_gui_server_ent_t) C.int {
 
 //export sub_489B80
 func sub_489B80(parent *nox_window) *nox_window {
-	return (*nox_window)(NewWOLFilter(asWindow(parent)).C())
+	return (*nox_window)(NewWOLFilter(asWindow(parent), ConnectionMode_43AF70() == 1).C())
 }
 
 //export sub_489DC0

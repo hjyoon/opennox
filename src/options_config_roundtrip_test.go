@@ -21,12 +21,14 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/lobby"
 	"github.com/spf13/viper"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/common/discover"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -830,16 +832,16 @@ func testLegacyConfigLobby(t *testing.T) {
 		read(key + " = 2,1,0,2,0,200,0,0,0,0,0\n")
 		checkSaved(key, "2,1,0,0,0,200,0,0,0,0,0,0")
 	}
-	entry := legacy.Nox_gui_server_ent_t{AccessFlags: byte(server.ServerPrivate), PingMilliseconds: 200}
-	if !legacy.WOLServerPassesFilter(&entry, true) {
-		t.Error("a private server at the configured ping limit should pass")
-	}
-	entry.PingMilliseconds++
-	if legacy.WOLServerPassesFilter(&entry, true) {
-		t.Error("a server above the configured ping limit should be filtered")
-	}
 	read("LANFilters = 2,1,0,0,0,250,0,0,0,0,0\n")
 	checkSaved("INETFilters", "2,1,0,0,0,200,0,0,0,0,0,0")
+	room := discover.Server{Game: lobby.Game{Access: lobby.AccessPassword}, Ping: 200 * time.Millisecond}
+	if !noxWorldServerPassesFilter(room, true) {
+		t.Error("a private room at the Internet ping limit should pass")
+	}
+	room.Ping += time.Millisecond
+	if noxWorldServerPassesFilter(room, true) || !noxWorldServerPassesFilter(room, false) {
+		t.Error("a room above the Internet ping limit should still pass the LAN filter")
+	}
 
 	read("LatencyCompensation = -1flag\t 4294967298ms 99\nRestrictedPing = 65537ms  -2ms 99\n")
 	checkSaved("LatencyCompensation", "-1 2")

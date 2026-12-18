@@ -601,6 +601,7 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 		if !initial.dedicated() {
 			return errors.New("recording is missing dedicated replay startup information")
 		}
+		replay.playbackOpenNoxInput = true
 		quest = initial.options.JoinFlags&replayQuestHost != 0
 	}
 	noxflags.SetGame(noxflags.GameHost)

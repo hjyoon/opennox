@@ -112,6 +112,7 @@ func TestReplayConsoleEncodingChecksAmbiguousRecordBoundaries(t *testing.T) {
 	// In these fixtures, both candidate lengths give well-formed text.
 	// The following record boundary separates the formats.
 	packet := []byte{0x41, 0x42, 0, 0, replayOpClientPacket, 5, 1, 0, 0, 0, byte(netmsg.MSG_CODE37)}
+	marker := []byte{0x41, 0x42, 0, 0, replayOpOpenNoxInputLayout}
 	end := []byte{42, 0, 0, 0, replayOpSessionEnd}
 	wide := []byte{'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', replayOpMapStart, 0xff, 0, 0}
 	wideWithEnd := bytes.Clone(wide)
@@ -124,6 +125,7 @@ func TestReplayConsoleEncodingChecksAmbiguousRecordBoundaries(t *testing.T) {
 		wantCommand  string
 	}{
 		{"UTF-8 followed by a header containing a wide NUL", 4, []byte("abcd"), packet, replayConsoleUTF8, "abcd"},
+		{"UTF-8 followed by an input layout marker", 4, []byte("abcd"), append(marker, packet...), replayConsoleUTF8, "abcd"},
 		{"UTF-16 text with a valid UTF-8 prefix and apparent map header", 8, wide, end, replayConsoleUTF16LE,
 			string([]rune{0x4241, 0x4443, 0x4645, 0x4847, 0x4a49, 0x4c4b, 0xff02})},
 		{"two valid boundaries prefer original encoding", 8, wideWithEnd, end, replayConsoleUTF16LE,

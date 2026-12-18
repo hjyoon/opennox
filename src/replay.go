@@ -26,6 +26,7 @@ const (
 	// OpenNox records the wire format of legacy peers for offline playback.
 	replayOpWestwoodClientPacket = 5
 	replayOpStreamKeyRandom      = 6
+	replayOpOpenNoxInputLayout   = 7
 
 	replayObserverPlayerID    = 0xFF // GAME.EXE 004D34EE and 004D3551.
 	replayOpcodeOffset_74E748 = 0x74E748 - 0x5D4594
@@ -62,6 +63,7 @@ var (
 		playbackFrame_74E74C    uint32
 		playbackHeaderReady     bool // The original tracks the frame and opcode separately at 0074E750 and 0074E754.
 		playbackConsoleEncoding replayConsoleEncoding
+		playbackOpenNoxInput    bool
 	}
 )
 
@@ -82,7 +84,7 @@ func (s *Server) startReplayRecording_4D3370(name string) error {
 
 // openReplayPlayback_4D34C0 opens a replay and enters the playback observer.
 // GAME.EXE PE32 file offset 0xD34C0.
-func (s *Server) openReplayPlayback_4D34C0(name string) error {
+func (s *Server) openReplayPlayback_4D34C0(name string, oldOpenNoxInput bool) error {
 	replayLog.Printf("replaying file: %q", name)
 	f, err := os.Open(name)
 	if err != nil {
@@ -94,6 +96,7 @@ func (s *Server) openReplayPlayback_4D34C0(name string) error {
 	replay.playbackHandle_5B7334 = f
 	replay.playbackHeaderReady = false
 	replay.playbackConsoleEncoding = replayConsoleUnknown
+	replay.playbackOpenNoxInput = oldOpenNoxInput
 	replay.playbackFrame_74E74C = 0
 	replay.playbackOpcode_74E748 = 0
 	*memmap.PtrUint32(0x5D4594, replayFrameOffset_74E74C) = 0
@@ -147,6 +150,7 @@ func (s *Server) stopReplayPlayback_4D3530() {
 	replay.playbackReader = nil
 	replay.playbackHeaderReady = false
 	replay.playbackConsoleEncoding = replayConsoleUnknown
+	replay.playbackOpenNoxInput = false
 	noxflags.UnsetEngine(noxflags.EngineReplayRead)
 	observer := s.Players.ByID(replayObserverPlayerID)
 	legacy.LeaveObserverMode_4E6AA0(observer)
@@ -223,12 +227,16 @@ func (s *Server) prepareReplayMapStart_4D38D0() error {
 		mapFilename := legacy.CurrentMapFilename_409B30()
 		// GAME.EXE 004D3933 stores the byte count including the C terminator.
 		filenameBytes := len(mapFilename) + 1
-		record := make([]byte, 0, 6+filenameBytes+4)
+		record := make([]byte, 0, 6+filenameBytes+4+5)
 		record = binary.LittleEndian.AppendUint32(record, frame)
 		record = append(record, replayOpMapStart, byte(filenameBytes))
 		record = append(record, mapFilename...)
 		record = append(record, 0)
 		record = binary.LittleEndian.AppendUint32(record, uint32(NOX_CLIENT_VERS_CODE))
+		// Westwood and standard OpenNox share a version code. GAME.EXE
+		// skips unknown opcodes that have no payload.
+		record = binary.LittleEndian.AppendUint32(record, frame)
+		record = append(record, replayOpOpenNoxInputLayout)
 		_, err := replay.recordingWriter.Write(record)
 		return err
 	}
@@ -270,8 +278,12 @@ func (s *Server) applyReplayMapStart_4D36FE(reader io.Reader) error {
 		return fmt.Errorf("cannot read version: %w", err)
 	}
 	version := binary.LittleEndian.Uint32(field[:])
-	if version&replayVersionFamilyMask_4D3751 != replayStockVersionFamily_4D3757 && version != uint32(NOX_CLIENT_VERS_CODE) {
-		return errors.New("replay playback error")
+	if version&replayVersionFamilyMask_4D3751 != replayStockVersionFamily_4D3757 {
+		if version != uint32(NOX_CLIENT_VERS_CODE) {
+			return errors.New("replay playback error")
+		}
+		// An accepted non-Westwood version comes from an OpenNox build.
+		replay.playbackOpenNoxInput = true
 	}
 	return nil
 }
@@ -344,9 +356,9 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 				return fmt.Errorf("cannot read packet: %w", err)
 			}
 			// GAME.EXE 004D369D gives the original packet bytes and length to the server.
-			layout := player.InputWireOpenNox
-			if replay.playbackOpcode_74E748 == replayOpWestwoodClientPacket {
-				layout = player.InputWireWestwood
+			layout := player.InputWireWestwood
+			if replay.playbackOpcode_74E748 == replayOpClientPacket && replay.playbackOpenNoxInput {
+				layout = player.InputWireOpenNox
 			}
 			s.processClientPacketWithTrace(playerIndex, payload, layout, nil)
 		case replayOpMapStart:
@@ -374,6 +386,8 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 				return nil
 			}
 			s.Rand.Logic.IntClamp(1, 255)
+		case replayOpOpenNoxInputLayout:
+			replay.playbackOpenNoxInput = true
 		}
 		if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err != nil {
 			replay.playbackHeaderReady = false

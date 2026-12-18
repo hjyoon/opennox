@@ -340,7 +340,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			return err
 		}
 	} else if fname = options.replayFile; fname != "" {
-		if err := noxServer.openReplayPlayback_4D34C0(fname); err != nil {
+		if err := noxServer.openReplayPlayback_4D34C0(fname, options.oldReplayInput); err != nil {
 			return err
 		}
 	}

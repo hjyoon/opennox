@@ -39,6 +39,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 	}
 	wantRecord := append([]byte{recordedFrame, 0, 0, 0, 2, 11}, "So_LOD.map\x00"...)
 	wantRecord = binary.LittleEndian.AppendUint32(wantRecord, uint32(NOX_CLIENT_VERS_CODE))
+	wantRecord = append(wantRecord, recordedFrame, 0, 0, 0, 7)
 	if !bytes.Equal(recording.Bytes(), wantRecord) {
 		t.Fatalf("map-start record = %x, want %x", recording.Bytes(), wantRecord)
 	}
@@ -50,14 +51,20 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 		filename  string
 		version   uint32
 		following bool
+		marked    bool
+		openNox   bool
 	}{
 		{name: "original", filename: "So_LOD.map\x00", version: 0x0001039a, following: true},
-		{name: "existing OpenNox", filename: "So_Beach.map", version: uint32(NOX_CLIENT_VERS_CODE), following: true},
-		{name: "last complete record", filename: "So_LOD.map\x00", version: uint32(NOX_CLIENT_VERS_CODE)},
+		{name: "unmarked OpenNox", filename: "So_Beach.map", version: uint32(NOX_CLIENT_VERS_CODE), following: true, openNox: noxHighRes},
+		{name: "new OpenNox", filename: "So_LOD.map\x00", version: 0x0001039a, following: true, marked: true, openNox: true},
+		{name: "last complete record", filename: "So_LOD.map\x00", version: uint32(NOX_CLIENT_VERS_CODE), openNox: noxHighRes},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
 			record := append([]byte{recordedFrame, 0, 0, 0, 2, byte(len(fixture.filename))}, fixture.filename...)
 			record = binary.LittleEndian.AppendUint32(record, fixture.version)
+			if fixture.marked {
+				record = append(record, recordedFrame, 0, 0, 0, 7)
+			}
 			if fixture.following {
 				record = append(record, recordedFrame+1, 0, 0, 0, replayOpSessionEnd)
 			}
@@ -65,6 +72,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			replay.playbackReader = stream
 			replay.playbackError = nil
 			replay.playbackHeaderReady = false
+			replay.playbackOpenNoxInput = false
 			legacy.SetCurrentMapFilename_409D70("estate.map")
 			gameServer.SetFrame(recordedFrame - 1)
 			if err := gameServer.prepareReplayMapStart_4D38D0(); err != nil {
@@ -86,6 +94,9 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			wantMap := strings.TrimSuffix(fixture.filename, "\x00")
 			if got := legacy.CurrentMapFilename_409B30(); got != wantMap {
 				t.Fatalf("map at recorded frame = %q, want %q", got, wantMap)
+			}
+			if replay.playbackOpenNoxInput != fixture.openNox {
+				t.Fatalf("OpenNox input = %t, want %t", replay.playbackOpenNoxInput, fixture.openNox)
 			}
 			if stream.Len() != 0 || replay.playbackHeaderReady != fixture.following ||
 				(fixture.following && replay.playbackFrame_74E74C != recordedFrame+1) {

@@ -46,6 +46,7 @@ type startupOptions struct {
 	autoExec       string
 	recordFile     string
 	replayFile     string
+	oldReplayInput bool
 	pprofHost      string
 	rconHost       string
 	rconPass       string
@@ -91,6 +92,7 @@ func parseStartupOptions(args []string) (startupOptions, error) {
 	flags.StringVar(&options.autoExec, "autoexec", "load estate", "run the specified command at server startup")
 	flags.StringVar(&options.recordFile, "record", "", "record the game to a given file")
 	flags.StringVar(&options.replayFile, "replay", "", "replay game recording from a given file")
+	flags.BoolVar(&options.oldReplayInput, "replay-opennox-input", false, "use OpenNox spell input for an older unmarked OpenNox recording")
 	flags.StringVar(&options.pprofHost, "pprof", "", "enable pprof")
 	flags.StringVar(&options.rconHost, "rcon", rconDefault, "enable remote console")
 	flags.StringVar(&options.rconPass, "rcon-pass", "", "remote console password")

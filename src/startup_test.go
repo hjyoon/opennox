@@ -17,8 +17,18 @@ func TestStartupOptionDefaults(t *testing.T) {
 	if options.serverPort != common.GamePort || options.clientPort != 0 || options.autoExec != "load estate" {
 		t.Fatalf("default ports or command changed: %d/%d %q", options.serverPort, options.clientPort, options.autoExec)
 	}
+	if options.oldReplayInput {
+		t.Fatal("playback without input provenance must default to the original format")
+	}
 	if options.frameTimingSet || options.mouseTimingSet {
 		t.Fatal("omitted timing options must be eligible for diagnostic defaults")
+	}
+}
+
+func TestStartupOptionOpenNoxReplayInput(t *testing.T) {
+	options, err := parseStartupOptions([]string{"opennox", "-replay", "match.replay", "-replay-opennox-input"})
+	if err != nil || options.replayFile != "match.replay" || !options.oldReplayInput {
+		t.Fatalf("replay file=%q, old OpenNox input=%t, err=%v", options.replayFile, options.oldReplayInput, err)
 	}
 }
 

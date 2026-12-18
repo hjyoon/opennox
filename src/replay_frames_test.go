@@ -125,6 +125,7 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 	const recordedFrame = 42
 	s.SetFrame(recordedFrame)
 	var recording bytes.Buffer
+	recording.Write([]byte{recordedFrame, 0, 0, 0, replayOpOpenNoxInputLayout})
 	replay.recordingWriter = &recording
 	cases := []struct {
 		layout       player.InputWireLayout
@@ -163,6 +164,7 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 	}
 	replay.playbackReader = bytes.NewReader(recording.Bytes())
 	replay.playbackError, replay.playbackHeaderReady = nil, false
+	replay.playbackOpenNoxInput = false
 	if err := s.dispatchReplayFrame_4D359E(false); err != nil {
 		t.Fatal(err)
 	}
@@ -175,6 +177,67 @@ func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
 		if len(values) != 7 || values[player.CCSpellPatternEnd] != tc.spellEndData || values[player.CCCastQueuedSpell] != tc.target || values[player.CCCastMostRecentSpell] != tc.target {
 			t.Fatalf("replayed layout %d = %v", tc.layout, values)
 		}
+	}
+}
+
+func TestReplayPlaybackSelectsInputLayoutForOverlappingSpellBytes(t *testing.T) {
+	previousReplay := replay
+	t.Cleanup(func() { replay = previousReplay })
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Server.Close)
+	const frame, index = 42, 6
+	s.SetFrame(frame)
+	pl := s.Players.ResetInd(index)
+	pl.StatusFlags = server.PlayerStatusMapReady
+	update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
+	unit, freeUnit := alloc.NewHigh(server.Object{})
+	*update = server.PlayerUpdateData{Player: pl}
+	*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+	pl.PlayerUnit = unit
+	t.Cleanup(func() {
+		pl.PlayerUnit = nil
+		freeUnit()
+		freeUpdate()
+	})
+	// GAME.EXE's decoder 0051AAA0 delivers CastQueuedSpell and Action.
+	// The OpenNox layout instead has a single CastQueuedSpell with target 6.
+	packet := []byte{byte(netmsg.MSG_PLAYER_INPUT), 8, 29, 0, 0, 0, 6, 0, 0, 0}
+	for _, tc := range []struct {
+		name           string
+		kind           byte
+		legacyOverride bool
+		target         uint32
+		action         bool
+	}{
+		{name: "original", kind: replayOpClientPacket, action: true},
+		{name: "older OpenNox", kind: replayOpClientPacket, legacyOverride: true, target: 6},
+		{name: "explicit Westwood packet", kind: replayOpWestwoodClientPacket, legacyOverride: true, action: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			queue := s.Players.Control.Player(index)
+			queue.Reset()
+			recording := []byte{frame, 0, 0, 0, tc.kind, index, byte(len(packet)), 0, 0, 0}
+			replay.playbackReader = bytes.NewReader(append(recording, packet...))
+			replay.playbackError, replay.playbackHeaderReady = nil, false
+			replay.playbackOpenNoxInput = tc.legacyOverride
+			if err := s.dispatchReplayFrame_4D359E(false); err != nil {
+				t.Fatal(err)
+			}
+			first := queue.First()
+			if first == nil || first.Code != player.CCCastQueuedSpell || first.Data != tc.target {
+				t.Fatalf("queued spell = %+v, want target %d", first, tc.target)
+			}
+			next := queue.Next()
+			if tc.action {
+				if next == nil || next.Code != player.CCAction || next.Data != 0 {
+					t.Fatalf("second control = %+v, want Action", next)
+				}
+				next = queue.Next()
+			}
+			if next != nil {
+				t.Fatalf("unexpected extra control %+v", next)
+			}
+		})
 	}
 }
 

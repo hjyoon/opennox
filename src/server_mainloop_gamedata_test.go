@@ -196,6 +196,9 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 					if s.Players.ByInd(server.HostPlayerIndex) != nil {
 						t.Fatal("dedicated replay created a local player")
 					}
+					if !replay.playbackOpenNoxInput {
+						t.Fatal("unmarked dedicated recording lost its OpenNox input format")
+					}
 				}
 				if legacy.LobbyHostSelectionActive_69B55C() != 1 || activeGameSettingsIndex_416580() != 2 {
 					t.Fatal("host settings were published before loading the first map")
@@ -234,7 +237,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 		want = append(want, 1, 0, 0, 0, 2, 13)
 		want = append(want, "so_beach.map\x00"...)
 		want = binary.LittleEndian.AppendUint32(want, uint32(NOX_CLIENT_VERS_CODE))
-		want = append(want, 1, 0, 0, 0, 4)
+		want = append(want, 1, 0, 0, 0, 7, 1, 0, 0, 0, 4)
 		if !bytes.Equal(recording.Bytes(), want) {
 			t.Fatalf("dedicated replay = %x, want %x", recording.Bytes(), want)
 		}

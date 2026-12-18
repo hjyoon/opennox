@@ -150,6 +150,18 @@ func testWestwoodNoxWorldJoin(t *testing.T, mode string, core *server.Server, ga
 		} else {
 			receive(netmsg.MSG_SERVER_JOIN_OK)
 			updateUntil(legacy.LobbyJoinResultShown)
+			write(":relay STARTG #Host's_game :TestNox 127.0.0.1 :123\r\nPING :round\r\n")
+			expect("PONG :round\n")
+			noxClient.westwoodJoin.applyRoundID()
+			if got := getServerSettings().WOLGameID; got != 123 {
+				t.Fatalf("participant's round ID = %d, want 123", got)
+			}
+			write(":relay STARTG #Host's_game :TestNox 127.0.0.1 :0\r\nPING :zero\r\n")
+			expect("PONG :zero\n")
+			noxClient.westwoodJoin.applyRoundID()
+			if got := getServerSettings().WOLGameID; got != 0 {
+				t.Fatalf("participant's round ID = %d, want 0", got)
+			}
 			options := prepareGameSessionPlayerOptions_435A28()
 			wire, err := options.MarshalBinary()
 			if err != nil {

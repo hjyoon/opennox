@@ -91,6 +91,18 @@ func TestJoinWestwoodGame(t *testing.T) {
 				} else {
 					require.Zero(t, got.game.SquadID)
 					require.Empty(t, got.game.SquadAbbrev)
+					write(":relay STARTG #othergame :Alice 127.0.0.1 :39\r\n" +
+						":relay STARTG #Bob's_game :Alice 127.0.0.1 :bad\r\nPING :wrong\r\n")
+					expect("PONG :wrong\n")
+					_, ok := got.game.TakeRoundID()
+					require.False(t, ok)
+					write(":relay STARTG #bOB's_game :Alice 127.0.0.1 :4294967295\r\nPING :game\r\n")
+					expect("PONG :game\n")
+					id, ok := got.game.TakeRoundID()
+					require.True(t, ok)
+					require.Equal(t, ^uint32(0), id)
+					_, ok = got.game.TakeRoundID()
+					require.False(t, ok)
 				}
 				closed := make(chan error, 1)
 				go func() { closed <- got.game.Close() }()

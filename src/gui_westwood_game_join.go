@@ -7,6 +7,8 @@ import (
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/xwis"
+
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 // westwoodClientJoin outlives the browser because the account stays in the
@@ -101,6 +103,14 @@ func (j *westwoodClientJoin) poll() {
 			setLobbyJoinError_43AFA0(noxnet.ErrTimeOut)
 		}
 	default:
+	}
+}
+
+func (j *westwoodClientJoin) applyRoundID() {
+	if j.game != nil {
+		if id, ok := j.game.TakeRoundID(); ok {
+			legacy.ApplyWOLGameID_416670(id)
+		}
 	}
 }
 

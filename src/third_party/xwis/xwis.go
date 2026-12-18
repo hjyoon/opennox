@@ -345,6 +345,9 @@ func (c *Client) readLoop() {
 		if err == nil && m.Command == "ERROR" {
 			err = ErrClientClosed
 		}
+		if err == nil && m.Command == "STARTG" {
+			c.receiveJoinedGameStart(m)
+		}
 		if err == nil && c.chat != nil {
 			c.chat.receive(m)
 		}

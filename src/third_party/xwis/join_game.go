@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"gopkg.in/irc.v3"
@@ -17,9 +18,31 @@ type JoinedGame struct {
 	c           *Client
 	channel     string
 	closed      bool // protected by c.mu
+	roundID     atomic.Pointer[uint32]
 	Nickname    string
 	SquadID     uint32
 	SquadAbbrev string
+}
+
+// TakeRoundID returns the latest game ID posted in the joined channel since
+// the last call. Zero is a valid ID.
+func (g *JoinedGame) TakeRoundID() (uint32, bool) {
+	if id := g.roundID.Swap(nil); id != nil {
+		return *id, true
+	}
+	return 0, false
+}
+
+func (c *Client) receiveJoinedGameStart(msg *irc.Message) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	game := c.joinedGame
+	if game == nil || game.closed {
+		return
+	}
+	if id, ok := startGameReplyID(msg, game.channel); ok {
+		game.roundID.Store(&id)
+	}
 }
 
 func (c *Client) isGameJoin(channel string) bool {
@@ -80,6 +103,7 @@ func (g *JoinedGame) close(part bool) error {
 		return nil
 	}
 	g.closed = true
+	g.roundID.Store(nil)
 	if !part {
 		return nil
 	}

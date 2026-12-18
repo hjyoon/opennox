@@ -105,14 +105,7 @@ func startShutdown_446190() {
 		finishShutdown_446380()
 	}
 checkWOLLobbyShutdown:
-	if legacy.InternetGameFlag_85B7B0() != 0 {
-		if legacy.WOLState_41E2F0() == 9 {
-			legacy.ClearWOLGameRecords_41F4B0()
-			legacy.ClearWOLChannelEntries_41EC30()
-			legacy.FreeMOTD_446490(0)
-			legacy.MarkWOLConnectionLost_44B000()
-		}
-	}
+	legacy.FinishWOLLobbyShutdown_44632D()
 }
 
 func finishShutdown_446380() {

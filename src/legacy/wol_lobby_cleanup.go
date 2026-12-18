@@ -93,6 +93,19 @@ func clearWOLGameRecords_41F4B0() int32 {
 func ClearWOLChannelEntries_41EC30() { clearWOLChannelEntries_41EC30() }
 func ClearWOLGameRecords_41F4B0()    { clearWOLGameRecords_41F4B0() }
 
+// FinishWOLLobbyShutdown_44632D runs the cleanup shared by GAME.EXE
+// 0044632D and the disconnect dialog Exit handler at 004AB3BC.
+func FinishWOLLobbyShutdown_44632D() bool {
+	if InternetGameFlag_85B7B0() == 0 || WOLState_41E2F0() != 9 {
+		return false
+	}
+	ClearWOLGameRecords_41F4B0()
+	ClearWOLChannelEntries_41EC30()
+	FreeMOTD_446490(0)
+	MarkWOLConnectionLost_44B000()
+	return true
+}
+
 func RequestWOLGameListingUpdate_41D650() {
 	findWOLGameRecord_41F790(WOLLoginName_41FA40())
 	*memmap.PtrUint32(0x5D4594, wolGameListingUpdatePendingOffset_62F188) = 1

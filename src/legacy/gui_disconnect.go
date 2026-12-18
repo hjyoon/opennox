@@ -124,12 +124,7 @@ func handleDisconnectDialog_4AB390(eventCode int32, sender *gui.Window) int32 {
 		FinishClientTimestampResync_43CF40()
 	case disconnectExitButtonID:
 		FinishShutdown_446380()
-		if internetGameFlag_85B7B0 != 0 && WOLState_41E2F0() == 9 {
-			ClearWOLGameRecords_41F4B0()
-			ClearWOLChannelEntries_41EC30()
-			FreeMOTD_446490(0)
-			MarkWOLConnectionLost_44B000()
-		} else {
+		if !FinishWOLLobbyShutdown_44632D() {
 			notifyWOLTimeout_43B750()
 		}
 		setDisconnectDialogVisible_4AB4D0(false)

@@ -226,11 +226,20 @@ func TestNoxWorldSortButtonsMatchGAMEEXEToggles(t *testing.T) {
 }
 
 func TestNoxWorldSortRowsMatchLegacyKeys(t *testing.T) {
-	base := []noxWorldServerRow{
-		{name: "charlie", mode: "Arena", pingValue: 99, statusValue: 0x20, server: discover.Server{Game: lobby.Game{Players: lobby.PlayersInfo{Cur: 1}}}},
-		{name: "Alpha", mode: "Quest", pingValue: 9999, statusValue: 0, server: discover.Server{Game: lobby.Game{Players: lobby.PlayersInfo{Cur: 3}}}},
-		{name: "bravo", mode: "CTF", pingValue: 10, statusValue: 0x10, server: discover.Server{Game: lobby.Game{Players: lobby.PlayersInfo{Cur: 2}}}},
-	}
+	base := noxWorldServerRows([]discover.Server{
+		{
+			Game: lobby.Game{Name: "charlie", Address: "127.0.0.1", Port: 18590, Players: lobby.PlayersInfo{Cur: 1}},
+			Ping: 99 * time.Millisecond, FilterInfo: &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeArena), Status: 0x20},
+		},
+		{
+			Game:       lobby.Game{Name: "Alpha", Address: "127.0.0.1", Port: 18591, Players: lobby.PlayersInfo{Cur: 3}},
+			FilterInfo: &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeQuest)},
+		},
+		{
+			Game: lobby.Game{Name: "bravo", Address: "127.0.0.1", Port: 18592, Players: lobby.PlayersInfo{Cur: 2}},
+			Ping: 10 * time.Millisecond, FilterInfo: &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeCTF), Status: 0x10},
+		},
+	}, func(id string) string { return id })
 	tests := []struct {
 		sorting int
 		want    []string
@@ -259,9 +268,9 @@ func TestNoxWorldSortRowsMatchLegacyKeys(t *testing.T) {
 
 func TestNoxWorldSortRowsReverseEqualKeysLikeLegacyInsertion(t *testing.T) {
 	rows := []noxWorldServerRow{
-		{name: "same", server: discover.Server{Game: lobby.Game{Address: "first"}}},
-		{name: "SAME", server: discover.Server{Game: lobby.Game{Address: "second"}}},
-		{name: "Same", server: discover.Server{Game: lobby.Game{Address: "third"}}},
+		{name: "same", nameSortKey: "same", server: discover.Server{Game: lobby.Game{Address: "first"}}},
+		{name: "SAME", nameSortKey: "same", server: discover.Server{Game: lobby.Game{Address: "second"}}},
+		{name: "Same", nameSortKey: "same", server: discover.Server{Game: lobby.Game{Address: "third"}}},
 	}
 	noxWorldSortRows(rows, 0)
 	for i, want := range []string{"third", "second", "first"} {
@@ -274,6 +283,47 @@ func TestNoxWorldSortRowsReverseEqualKeysLikeLegacyInsertion(t *testing.T) {
 		if got := rows[i].server.Address; got != want {
 			t.Fatalf("second sort row %d = %q, want %q", i, got, want)
 		}
+	}
+}
+
+func TestNoxWorldSortRowsUsePackedCountsAndBaseModeLabels(t *testing.T) {
+	rooms := []discover.Server{
+		{
+			Game:       lobby.Game{Name: "Écho", Address: "127.0.0.1", Port: 18590, Players: lobby.PlayersInfo{Cur: 300}},
+			FilterInfo: &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeQuest), ScoreLimitOrQuestStage: 1},
+		},
+		{
+			Game:       lobby.Game{Name: "écho", Address: "127.0.0.1", Port: 18591, Players: lobby.PlayersInfo{Cur: 255}},
+			FilterInfo: &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeQuest), ScoreLimitOrQuestStage: 9},
+		},
+	}
+	rows := noxWorldServerRows(rooms, func(id string) string { return id })
+	noxWorldSortRows(rows, 0)
+	if rows[0].name != "Écho" {
+		t.Fatalf("the original C-locale name sort should put Écho first, got %q", rows[0].name)
+	}
+	noxWorldSortRows(rows, 3)
+	if rows[0].name != "écho" || rows[0].players != "255/0" || rows[1].players != "255/0" {
+		t.Fatalf("both advertised counts should tie at 255, got %q %q and %q %q",
+			rows[0].name, rows[0].players, rows[1].name, rows[1].players)
+	}
+	rows = noxWorldServerRows(rooms, func(id string) string { return id })
+	noxWorldSortRows(rows, 4)
+	if rows[0].mode != "Quest 9" || rows[1].mode != "Quest 1" {
+		t.Fatalf("Quest stage is displayed while both base labels tie, got %q and %q", rows[0].mode, rows[1].mode)
+	}
+
+	rooms[0].FilterInfo = &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeArena)}
+	rooms[1].FilterInfo = &discover.ServerFilterInfo{Flags: uint16(noxflags.GameModeCTF)}
+	rows = noxWorldServerRows(rooms, func(id string) string {
+		if id == "Arena" {
+			return "\uE000"
+		}
+		return "\U00010000"
+	})
+	noxWorldSortRows(rows, 4)
+	if rows[0].mode != "\U00010000" {
+		t.Fatalf("the mode sort should follow ordinal UTF-16, got %q first", rows[0].mode)
 	}
 }
 

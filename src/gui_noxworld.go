@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf16"
 	"unicode/utf8"
 	"unsafe"
 
@@ -33,6 +34,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -77,8 +79,11 @@ type noxWorldHostPlan struct {
 type noxWorldServerRow struct {
 	server      discover.Server
 	name        string
+	nameSortKey string
 	players     string
+	playerCount byte
 	mode        string
+	modeSortKey []uint16
 	ping        string
 	pingValue   int64
 	status      string
@@ -391,7 +396,10 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 
 		record := noxWorldServerRecord(srv)
 		flags := record.Flags()
-		mode := localize(legacy.WOLGameModeStringID(flags))
+		modeLabel := localize(legacy.WOLGameModeStringID(flags))
+		// GAME.EXE 004A017E compares the localized base mode before the stage is displayed.
+		modeKey, _, _ := strings.Cut(modeLabel, "\x00")
+		mode := modeLabel
 		if flags.Has(noxflags.GameModeQuest) && (srv.FilterInfo != nil || srv.Quest != nil) {
 			mode = fmt.Sprintf("%s %d", mode, record.QuestLevel())
 		}
@@ -423,8 +431,11 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		rows = append(rows, noxWorldServerRow{
 			server:      srv,
 			name:        name,
+			nameSortKey: legacycrt.ASCIINameKey_407B00(name),
 			players:     fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()),
+			playerCount: record.CurrentPlayerCount,
 			mode:        mode,
+			modeSortKey: utf16.Encode([]rune(modeKey)),
 			ping:        ping,
 			pingValue:   pingValue,
 			status:      status,
@@ -459,11 +470,11 @@ func noxWorldSortRows(rows []noxWorldServerRow, sorting int) {
 		var order int
 		switch kind {
 		case 0:
-			order = strings.Compare(strings.ToLower(a.name), strings.ToLower(b.name))
+			order = strings.Compare(a.nameSortKey, b.nameSortKey)
 		case 1:
-			order = cmp.Compare(a.server.Players.Cur, b.server.Players.Cur)
+			order = cmp.Compare(a.playerCount, b.playerCount)
 		case 2:
-			order = strings.Compare(a.mode, b.mode)
+			order = slices.Compare(a.modeSortKey, b.modeSortKey)
 		case 3:
 			order = cmp.Compare(a.pingValue, b.pingValue)
 		case 4:

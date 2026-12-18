@@ -11074,6 +11074,13 @@
       "purpose": "the exact decoded direct rel32 call that places an uninited map object with translated map coordinates"
     },
     {
+      "name": "applyMapRuleFiles_4D0550",
+      "address": "0x004D0550",
+      "size": 276,
+      "sha256": "941ee3bb3e1b5bbc2338f3a7e56b61746ca410a5bad99e8b9aad85cf8cbe4c17",
+      "purpose": "Tries the directory user rules or the original filename followed by user.rul, falls back to the map rules, then reads internet.rul only if the current primary connection mode is exactly one. PE32 file offset 0x0D0550."
+    },
+    {
       "name": "applyMapRuleConsoleFile_4D0670",
       "address": "0x004D0670",
       "size": 237,
@@ -33283,6 +33290,13 @@
       "size": 814,
       "sha256": "d452e663aeaf2ffd42e4fb70a6b3fffe0fa0ea46fe04acd70101a24eb268ca03",
       "purpose": "Dispatches map rule sections and host equipment rules. Writes one selected weapon byte and one full armor word using the equipment tables and the case-insensitive off token. PE32 file offset 0x17A620."
+    },
+    {
+      "name": "applySelectedMapRules_57A950",
+      "address": "0x0057A950",
+      "size": 150,
+      "sha256": "de2205bdcfe3533fbba4ba8a6e47f8ba7b2e7bb0f4e66ba917c02287ccb06392",
+      "purpose": "Builds the vanilla map directory path from the selected map filename and applies the normal map rule sources through 004D0550. PE32 file offset 0x17A950."
     },
     {
       "name": "nox_xxx_countControlledCreatures_500D10_call_57AEF3",

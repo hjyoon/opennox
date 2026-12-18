@@ -126,12 +126,16 @@ func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) b
 		return false
 	}
 	mapPathWithoutExtension := mapFilename[:len(mapFilename)-4]
-	userRulePrefix := mapPathWithoutExtension
-	if slash := strings.LastIndexByte(mapPathWithoutExtension, '\\'); slash > 0 {
-		userRulePrefix = mapPathWithoutExtension[:slash+1]
+	userRulePrefix := mapFilename
+	if slash := strings.LastIndexByte(mapFilename, '\\'); slash > 0 {
+		userRulePrefix = mapFilename[:slash+1]
 	}
 	if !readRules(userRulePrefix + "user.rul") {
 		readRules(mapPathWithoutExtension + ".rul")
+	}
+	// GAME.EXE 004D063F checks the connection mode after applying the local rules.
+	if ConnectionMode_43AF70() == 1 {
+		readRules(internetRuleFilename)
 	}
 	return true
 }

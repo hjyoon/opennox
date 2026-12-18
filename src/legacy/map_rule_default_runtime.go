@@ -18,6 +18,8 @@ const (
 	MapRulesFromInternet = 4 // 0057A3A3 tests this bit when the Internet flag is set.
 )
 
+const internetRuleFilename = "internet.rul"
+
 func LoadMapRuleDefaults_57A1E0(settings *server.Settings2, userRuleFilename string, notes unsafe.Pointer, sources int, gameFlags noxflags.GameFlag) {
 	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString(userRuleFilename), (*intrusiveListNode425760)(notes), uint8(sources), uint16(gameFlags))
 }
@@ -51,7 +53,7 @@ func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 		}
 	}
 	if sources&MapRulesFromInternet != 0 && internetGameFlag_85B7B0 != 0 {
-		loadMapRuleFileWith(open, "internet.rul", settings, notes, selectedMode)
+		loadMapRuleFileWith(open, internetRuleFilename, settings, notes, selectedMode)
 	}
 	if noxflags.GameFlag(gameFlags)&noxflags.GameModeFlagBall != 0 {
 		return int8(settings.AllowedSpellMask.SetAllowed(spell.SPELL_WALL, false))

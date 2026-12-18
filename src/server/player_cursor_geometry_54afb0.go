@@ -17,22 +17,20 @@ func PlayerCursorGeometry54AFB0(candidate *Object, cursorWorld *types.Pointf, tr
 	case ShapeKindCircle:
 		radius := candidate.Shape.Circle.Radius
 		radiusSquared := truncateRadiusSquared(spill(mul(float64(radius), memory(radius))))
-		if cursorWorld.Y > projectedY || cursorWorld.Y < projectedY {
-			deltaX, deltaY := sub(float64(cursorWorld.X), memory(candidate.WorldPosition.X)), sub(float64(cursorWorld.Y), memory(projectedY))
-			return !(float64(radiusSquared) <= add(mul(deltaY, deltaY), mul(deltaX, deltaX)))
+		if cursorWorld.Y == projectedY {
+			left := spill(sub(float64(candidate.WorldPosition.X), memory(radius)))
+			right := spill(add(float64(radius), memory(candidate.WorldPosition.X)))
+			// 0054B28E tests C0 alone for the right edge, including unordered.
+			return cursorWorld.X > left && !(cursorWorld.X >= right)
 		}
-		return cursorWorld.X > spill(sub(float64(candidate.WorldPosition.X), memory(radius))) &&
-			cursorWorld.X < spill(add(float64(radius), memory(candidate.WorldPosition.X)))
+		deltaX := sub(float64(cursorWorld.X), memory(candidate.WorldPosition.X))
+		deltaY := sub(float64(cursorWorld.Y), memory(projectedY))
+		return float64(radiusSquared) > add(mul(deltaY, deltaY), mul(deltaX, deltaX))
 	case ShapeKindBox:
+		// 0054B0BB and 0054B0BF save the same projected Y for both box calls.
+		// The side checks after them require the same Y to be both above and below the cursor.
 		shapeCenter := types.Ptf(candidate.WorldPosition.X, projectedY)
-		if MapPointInBox57B850(&shapeCenter, &candidate.Shape, cursorWorld) {
-			return true
-		}
-		box := &candidate.Shape.Box
-		return add(float64(box.WestX), memory(candidate.WorldPosition.X)) < float64(cursorWorld.X) && cursorWorld.X < candidate.WorldPosition.X &&
-			add(float64(projectedY), memory(box.WestY)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.WestY)) > float64(cursorWorld.Y) ||
-			cursorWorld.X >= candidate.WorldPosition.X && add(float64(box.EastX), memory(candidate.WorldPosition.X)) > float64(cursorWorld.X) &&
-				add(float64(projectedY), memory(box.EastY)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.EastY)) > float64(cursorWorld.Y)
+		return MapPointInBox57B850(&shapeCenter, &candidate.Shape, cursorWorld)
 	}
 	return false
 }

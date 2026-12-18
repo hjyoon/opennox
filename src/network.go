@@ -22,6 +22,7 @@ import (
 	"github.com/opennox/opennox/v1/common/serial"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -237,11 +238,9 @@ func buildDiscoveryReply_552A80(src, dst []byte) int {
 	return legacy.MakeServerDiscoveryResponse_554040(src, dst)
 }
 
-func netSendGauntlet() {
-	var buf [2]byte
-	buf[0] = byte(netmsg.MSG_GAUNTLET)
-	buf[1] = 27
-	queueImportantGamePacket_4E53C0(server.HostPlayerIndex, buf[:2], nil, 0)
+func sendQuestSaveAcknowledgement_41D170() {
+	packet := [questwire.RequestSize]byte{byte(netmsg.MSG_GAUNTLET), questwire.SaveAcknowledgement}
+	queueImportantGamePacket_4E53C0(server.HostPlayerIndex, packet[:], nil, 0)
 }
 
 // GAME.EXE VA 0x40EE10, PE32 file offset 0x00EE10.

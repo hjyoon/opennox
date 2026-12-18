@@ -23,6 +23,25 @@ func (c *questVisualEffectsTestClient) LoadAndLinkDrawable_45A360(typeID int, po
 	return c.spawn(typeID, position)
 }
 
+func TestQuestGameOver493BD3RequiresConnectionWordOne(t *testing.T) {
+	connected := memmap.PtrUint32(0x5D4594, ClientConnectedFlagOffset_69B828)
+	oldConnected, oldWindow := *connected, questGameOverWindow_712930
+	t.Cleanup(func() { *connected, questGameOverWindow_712930 = oldConnected, oldWindow })
+	questGameOverWindow_712930 = nil // These packets must never open the window.
+	packet := [15]byte{0xf0, 0x02, 14: 0xff}
+
+	*connected = 1
+	if used := clientQuestPacket(packet[:13]); used != -1 {
+		t.Fatalf("short Quest results consumed %d bytes, want -1", used)
+	}
+	for _, word := range [...]uint32{0, 2, 0x80000001, 0xffffffff} {
+		*connected = word
+		if used := clientQuestPacket(packet[:]); used != 14 {
+			t.Fatalf("connection word %#x consumed %d bytes, want 14", word, used)
+		}
+	}
+}
+
 func TestQuestGreenZap493D68ReadsTypeAfterConnectionCheck(t *testing.T) {
 	world := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(world.Close)

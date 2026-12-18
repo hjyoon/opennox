@@ -14,7 +14,7 @@ func TestNetworkGauntletRespawnOrderAndReload51BAD0(t *testing.T) {
 	hooks := networkGauntletHooks51BAD0[string, string, string]{
 		loadSubtype: func() uint8 {
 			events = append(events, "subtype")
-			return networkGauntletRespawn51BAD0
+			return 0x03
 		},
 		loadPlayer: func(update string) string {
 			events = append(events, "player:"+update)
@@ -91,7 +91,7 @@ func TestNetworkGauntletExitAndInvalid51BAD0(t *testing.T) {
 		want    int32
 		exits   int
 	}{
-		{name: "exit", subtype: networkGauntletExit51BAD0, want: 2, exits: 1},
+		{name: "exit", subtype: 0x1b, want: 2, exits: 1},
 		{name: "invalid", subtype: 26, want: -1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -128,7 +128,7 @@ func TestNetworkGauntletNativePointers51BAD0(t *testing.T) {
 	player := &Player{PlayerUnit: first}
 	update := &PlayerUpdateData{Player: player, QuestEliminationFrame: 0x89abcdef}
 	packetUnit := &Object{UpdateData: unsafe.Pointer(update)}
-	packet := &[NetworkGauntletPacketSize51BAD0]byte{0xf0, networkGauntletRespawn51BAD0}
+	packet := &[NetworkGauntletPacketSize51BAD0]byte{0xf0, 0x03}
 
 	respawns := 0
 	exits := 0
@@ -172,7 +172,7 @@ func TestNetworkGauntletNativeExitAndInvalid51BAD0(t *testing.T) {
 		want    int32
 		exits   int
 	}{
-		{name: "exit", subtype: networkGauntletExit51BAD0, want: 2, exits: 1},
+		{name: "exit", subtype: 0x1b, want: 2, exits: 1},
 		{name: "invalid", subtype: 0xff, want: -1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

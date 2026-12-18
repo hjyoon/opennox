@@ -41,7 +41,7 @@ func updatePlayer_4F8100(unit *server.Object) {
 		unit.MovementForce = types.Pointf{}
 		unit.HorizontalVelocity = types.Pointf{}
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && update.QuestEliminationFrame != 0 && update.Player.Index() != server.HostPlayerIndex && (s.Frame()-update.QuestEliminationFrame > s.SecToFrames(30)) {
+	if s.questGameOverExpired_4F8169(update) {
 		saveAndDisconnectQuestPlayer_4DCFB0(unit)
 		return
 	}
@@ -106,6 +106,17 @@ func updatePlayer_4F8100(unit *server.Object) {
 	}
 	s.questCheckSecretAreaNative421C70(unit)
 	s.abilities.harpoon.updatePlayer4F8100(unit, update)
+}
+
+// GAME.EXE 004F817A reads the elimination frame once. 004F81AA compares
+// unsigned elapsed frames, keeping the last frame of the grace period usable.
+func (s *Server) questGameOverExpired_4F8169(update *server.PlayerUpdateData) bool {
+	if !noxflags.HasGame(noxflags.GameModeQuest) {
+		return false
+	}
+	eliminatedAt := update.QuestEliminationFrame
+	return eliminatedAt != 0 && update.Player.Index() != server.HostPlayerIndex &&
+		s.Frame()-eliminatedAt > s.SecToFrames(server.QuestGameOverWaitSeconds)
 }
 
 func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, movedThisTick bool) {

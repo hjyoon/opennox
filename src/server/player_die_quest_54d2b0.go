@@ -1,8 +1,18 @@
 package server
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/internal/questwire"
+)
 
 const playerDieQuestLivesKey54D2B0 = "QuestGameStartingExtraLives"
+
+// QuestGameOverWaitSeconds is the remote player's grace period after the last life.
+// GAME.EXE uses it in the server update at 004F819B and the countdown at 0049B6E0.
+const QuestGameOverWaitSeconds = 30
 
 type playerDieQuestHooks54D2B0[O, U, P, R any] struct {
 	gameFlag           func(uint32) int32
@@ -17,7 +27,7 @@ type playerDieQuestHooks54D2B0[O, U, P, R any] struct {
 	loadSecrets        func(P) uint16
 	loadGenerators     func(P) uint16
 	loadPlayerIndex    func(P) uint8
-	sendStats          func(uint8, [14]byte)
+	sendStats          func(uint8, [questwire.GameOverSize]byte)
 	resetPlayer        func(O)
 	penalty            func(O)
 	balanceFloat       func(string) float32
@@ -64,12 +74,11 @@ func playerDieQuest54D2B0[O, U, P, R any](unit O, update U, h playerDieQuestHook
 	frame := h.frame()
 	player := h.loadPlayer(update)
 	h.storeFrame(update, frame)
-	var packet [14]byte
-	packet[0], packet[1] = 0xf0, 2
-	binary.LittleEndian.PutUint16(packet[8:], h.loadStage(player))
-	binary.LittleEndian.PutUint16(packet[2:], h.loadGenerators(player))
-	binary.LittleEndian.PutUint16(packet[6:], h.loadMonsters(player))
-	binary.LittleEndian.PutUint16(packet[4:], h.loadSecrets(player))
+	packet := [questwire.GameOverSize]byte{byte(netmsg.MSG_GAUNTLET), questwire.GameOver}
+	binary.LittleEndian.PutUint16(packet[questwire.GameOverStageOffset:], h.loadStage(player))
+	binary.LittleEndian.PutUint16(packet[questwire.GameOverGeneratorsOffset:], h.loadGenerators(player))
+	binary.LittleEndian.PutUint16(packet[questwire.GameOverKillsOffset:], h.loadMonsters(player))
+	binary.LittleEndian.PutUint16(packet[questwire.GameOverSecretsOffset:], h.loadSecrets(player))
 	index := h.loadPlayerIndex(player)
 	h.sendStats(index, packet)
 	h.resetPlayer(unit)

@@ -1,11 +1,15 @@
 package server
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/internal/questwire"
+)
 
 // PlayerDieQuestRuntime54D2B0 contains the existing native services reached
 // by the Quest branch of PlayerDie, not replacement loss algorithms.
 type PlayerDieQuestRuntime54D2B0 struct {
-	SendStats    func(uint8, [14]byte)
+	SendStats    func(uint8, [questwire.GameOverSize]byte)
 	RecordDeath  func(*Object) unsafe.Pointer
 	ResetPlayer  func(*Object)
 	Penalty      func(*Object)
@@ -40,7 +44,7 @@ func playerDieQuestNative54D2B0(unit *Object, update *PlayerUpdateData, runtime 
 		loadMonsters:       func(player *Player) uint16 { return uint16(player.questMonsterKills) },
 		loadSecrets:        func(player *Player) uint16 { return uint16(player.questSecretsFound) },
 		loadPlayerIndex:    func(player *Player) uint8 { return uint8(player.PlayerInd) },
-		sendStats:          func(index uint8, packet [14]byte) { runtime.Quest.SendStats(index, packet) },
+		sendStats:          func(index uint8, packet [questwire.GameOverSize]byte) { runtime.Quest.SendStats(index, packet) },
 		resetPlayer:        func(unit *Object) { runtime.Quest.ResetPlayer(unit) },
 		penalty:            func(unit *Object) { runtime.Quest.Penalty(unit) },
 		balanceFloat:       func(key string) float32 { return runtime.Quest.BalanceFloat(key) },

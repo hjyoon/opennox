@@ -9,8 +9,9 @@ import (
 )
 
 var clientQuestPacketSizes = [...]uint8{
-	0: 2, 1: 4, 2: 14,
-	4: 5, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 16,
+	0: 2, 1: 4,
+	questwire.GameOver: questwire.GameOverSize,
+	4:                  5, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 16,
 	questwire.Scoreboard: questwire.ScoreboardSize,
 	13:                   69, 14: 69, 15: 4, 16: 12, 17: 4, 18: 4, 19: 4,
 	20: 2, 21: 8, 22: 5, 23: 5, 24: 3, 25: 7, 26: 6,
@@ -27,6 +28,12 @@ func clientQuestPacket(data []byte) int {
 		return -1
 	}
 	switch subtype {
+	case questwire.GameOver:
+		// GAME.EXE 00493BD8 tests for exactly 1 before opening the results window.
+		if ClientConnectionWord_43C700() == 1 {
+			showQuestGameOverResults_49B4B0(&data[0])
+		}
+		return size
 	case 30, 31, 32:
 		clientQuestAwardNotice(data)
 		return size
@@ -73,8 +80,6 @@ func clientQuestPacket(data []byte) int {
 		if player := lookupPlayerByNetCode417040(uint32(word(2))); player != nil && !noxflags.HasGame(noxflags.GameHost) {
 			player.QuestParticipation = 1
 		}
-	case 2:
-		showQuestGameOverResults_49B4B0(&data[0])
 	case 4:
 		code := word(3)
 		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {

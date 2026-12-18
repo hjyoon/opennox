@@ -12,6 +12,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -310,7 +311,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 		CancelSpells:    Nox_xxx_playerCancelSpells_4FEAE0,
 		CancelTrade:     CancelTradeSession_510DC0,
 		Quest: &server.PlayerDieQuestRuntime54D2B0{
-			SendStats: func(index uint8, packet [14]byte) {
+			SendStats: func(index uint8, packet [questwire.GameOverSize]byte) {
 				s.QueueUnsequencedImportantPacket_4E5420(int(index), packet[:], nil, 1)
 			},
 			RecordDeath: server.QuestRecordDeath4D6130,

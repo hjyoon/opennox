@@ -1,7 +1,9 @@
 package server
 
-// NetworkGauntletPacketSize51BAD0 is the exact MSG_GAUNTLET packet width.
-const NetworkGauntletPacketSize51BAD0 = int(networkGauntletPacketSize51BAD0)
+import "github.com/opennox/opennox/v1/internal/questwire"
+
+// NetworkGauntletPacketSize51BAD0 is the width of the Quest requests handled by the server.
+const NetworkGauntletPacketSize51BAD0 = int(questwire.RequestSize)
 
 type NetworkGauntletRuntime51BAD0 struct {
 	Respawn func(*Object)

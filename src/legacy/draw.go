@@ -521,7 +521,7 @@ func sub_473970(screenPoint, worldOut *C.int2) {
 
 //export nox_client_isConnected_43C700
 func nox_client_isConnected_43C700() int32 {
-	return int32(bool2int(Nox_client_isConnected()))
+	return int32(ClientConnectionWord_43C700())
 }
 
 //export nox_video_stopAllFades_44E040

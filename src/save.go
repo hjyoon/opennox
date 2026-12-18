@@ -491,7 +491,7 @@ func receiveCharacterSaveOnClient_40AFD3(data []byte) {
 		if questQuitSaveRequested_4460B0() {
 			requestShutdown_446140()
 		} else {
-			netSendGauntlet()
+			sendQuestSaveAcknowledgement_41D170()
 		}
 	} else if quitWaitActive_446030() && serverQuitAcksReceived_446090() {
 		nox_game_exit_xxx2()

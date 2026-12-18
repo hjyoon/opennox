@@ -12,6 +12,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const ClientConnectedFlagOffset_69B828 = 0x69B828 - 0x5D4594
+
+// ClientConnectionWord_43C700 reads the full connection word returned by GAME.EXE.
+func ClientConnectionWord_43C700() uint32 {
+	return memmap.Uint32(0x5D4594, ClientConnectedFlagOffset_69B828)
+}
+
 func clientSessionPacketSize(op netmsg.Op) int {
 	switch op {
 	case netmsg.MSG_RESET_FRIENDS:

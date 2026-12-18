@@ -1075,14 +1075,10 @@ func (r *NoxRender) DrawCircleSegment(centerX, centerY, radius, angle int, fill 
 }
 
 // GAME.EXE 0043C700 reads the client connection flag set at 0043C733.
-const clientConnectedFlagOffset_69B828 = 0x69B828 - 0x5D4594
-
-func nox_client_isConnected_43C700() int {
-	return bool2int(nox_client_isConnected())
-}
+const clientConnectedFlagOffset_69B828 = legacy.ClientConnectedFlagOffset_69B828
 
 func nox_client_isConnected() bool {
-	return memmap.Uint32(0x5D4594, clientConnectedFlagOffset_69B828) != 0
+	return legacy.ClientConnectionWord_43C700() != 0
 }
 
 func setClientConnected_43C720(connected bool) {

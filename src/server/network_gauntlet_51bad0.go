@@ -1,11 +1,8 @@
 package server
 
-const (
-	networkGauntletPacketSize51BAD0 = int32(2)
-	networkGauntletRespawn51BAD0    = uint8(3)
-	networkGauntletExit51BAD0       = uint8(27)
-	networkGauntletDeadFlag51BAD0   = uint32(0x8000)
-)
+import "github.com/opennox/opennox/v1/internal/questwire"
+
+const networkGauntletDeadFlag51BAD0 = uint32(0x8000)
 
 type networkGauntletHooks51BAD0[O comparable, U, P any] struct {
 	loadSubtype                func() uint8
@@ -26,22 +23,22 @@ func networkGauntlet51BAD0[O comparable, U, P any](
 	hooks networkGauntletHooks51BAD0[O, U, P],
 ) int32 {
 	switch hooks.loadSubtype() {
-	case networkGauntletRespawn51BAD0:
+	case questwire.Continue:
 		player := hooks.loadPlayer(update)
 		respawnUnit := hooks.loadPlayerUnit(player)
 		var zero O
 		if respawnUnit == zero {
-			return networkGauntletPacketSize51BAD0
+			return questwire.RequestSize
 		}
 		if hooks.loadFlags(respawnUnit)&networkGauntletDeadFlag51BAD0 == 0 {
-			return networkGauntletPacketSize51BAD0
+			return questwire.RequestSize
 		}
 		hooks.clearQuestEliminationFrame(update)
 		hooks.respawn(hooks.loadPlayerUnit(player))
-	case networkGauntletExit51BAD0:
+	case questwire.SaveAcknowledgement:
 		hooks.exit(unit)
 	default:
 		return -1
 	}
-	return networkGauntletPacketSize51BAD0
+	return questwire.RequestSize
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -37,7 +38,6 @@ const (
 	questGameOverGeneratorsID        = 10710 // 0049B5D7 finds the generators label.
 	questGameOverTotalScoreID        = 10711 // 0049B680 finds the total score label.
 	questGameOverCountdownID         = 10712 // 0049B786 finds the countdown label.
-	questGameOverContinueSubtype     = 3     // 0049B465 writes the MSG_GAUNTLET subtype.
 )
 
 var questGameOverWindow_712930 *gui.Window // Stored at 0049B3F2 and cleared at 0049B49E.
@@ -77,7 +77,7 @@ func handleQuestGameOverEvent_49B420(eventCode int, sender uintptr) int {
 		RequestClientQuit_4460C0()
 		hideQuestGameOverWindow_49B6B0()
 	case questGameOverContinueButtonID:
-		packet := [...]byte{byte(netmsg.MSG_GAUNTLET), questGameOverContinueSubtype}
+		packet := [questwire.RequestSize]byte{byte(netmsg.MSG_GAUNTLET), questwire.Continue}
 		Nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, packet[:], nil, 1)
 		hideQuestGameOverWindow_49B6B0()
 	}
@@ -104,17 +104,19 @@ func showQuestGameOverResults_49B4B0(resultPacket *byte) int32 {
 	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundQuestFinalDeath, 100)
 	size, display := questGameOverWindow_712930.Size(), clientDisplayStorageNative
 	questGameOverWindow_712930.SetPos(image.Pt(int(display.width/2-int32(size.X)/2), int(display.height/2-int32(size.Y)/2)))
-	packet := unsafe.Slice(resultPacket, 8)
+	// The result text uses the packet prefix before the stage field.
+	packet := unsafe.Slice(resultPacket, questwire.GameOverStageOffset)
 	counts := [...]struct {
-		stringKey  string
-		textOffset uintptr
+		packetOffset int
+		stringKey    string
+		textOffset   uintptr
 	}{
-		{"GGOver.wnd:GeneratorsDestroyed", questGameOverGeneratorsTextOffset_712430},
-		{"GGOver.wnd:NumSecretsFound", questGameOverSecretsTextOffset_712330},
-		{"GGOver.wnd:Kills", questGameOverKillsTextOffset_712530},
+		{questwire.GameOverGeneratorsOffset, "GGOver.wnd:GeneratorsDestroyed", questGameOverGeneratorsTextOffset_712430},
+		{questwire.GameOverSecretsOffset, "GGOver.wnd:NumSecretsFound", questGameOverSecretsTextOffset_712330},
+		{questwire.GameOverKillsOffset, "GGOver.wnd:Kills", questGameOverKillsTextOffset_712530},
 	}
-	for i, count := range counts {
-		number := int32(binary.LittleEndian.Uint16(packet[2+2*i : 4+2*i]))
+	for _, count := range counts {
+		number := int32(binary.LittleEndian.Uint16(packet[count.packetOffset:]))
 		text := loadLocalizedString(count.stringKey, questGameOverTimerSource49B6E0)
 		formatWithArgs(memmap.PtrUint16(questStateBase_5D4594, count.textOffset), 0x3fffffff, text,
 			formatArguments{values: []formatValue{{number: number}}})

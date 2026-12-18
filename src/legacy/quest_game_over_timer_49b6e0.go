@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/server"
+
 const (
 	questGameOverTimerSource49B6E0 = `C:\NoxPost\src\client\Gui\GUIGGOvr.c`
 	questGameOverTimerKey49B6E0    = "Rules.c:Time"
@@ -37,13 +39,13 @@ func questGameOverTimer49B6E0[W, P comparable, T any](h questGameOverTimerHooks4
 	fps := h.fps()
 	frame := h.frame()
 	start := h.start()
-	remaining := int32(fps*30 - frame + start)
+	remaining := int32(fps*server.QuestGameOverWaitSeconds - frame + start)
 	if remaining < 0 {
 		remaining = 0
 	}
 	var noPlayer P
 	player := h.player()
-	if player != noPlayer && h.index(player) == 31 {
+	if player != noPlayer && h.index(player) == server.HostPlayerIndex {
 		h.copyEmpty()
 	} else {
 		// Zero FPS faults here, before the string lookup, exactly as DIV ECX.

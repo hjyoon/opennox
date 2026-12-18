@@ -9,7 +9,10 @@ import (
 type systemGameresSocket windows.Handle
 
 func openWOLGameresSocket() (wolGameresSocket, error) {
-	fd, err := windows.WSASocket(windows.AF_INET, windows.SOCK_STREAM, windows.IPPROTO_TCP, nil, 0, windows.WSA_FLAG_NO_HANDLE_INHERIT)
+	// WOLAPI creates the socket with Winsock socket(), which enables the
+	// overlapped attribute even for calls that use a nil OVERLAPPED.
+	const flags = windows.WSA_FLAG_OVERLAPPED | windows.WSA_FLAG_NO_HANDLE_INHERIT
+	fd, err := windows.WSASocket(windows.AF_INET, windows.SOCK_STREAM, windows.IPPROTO_TCP, nil, 0, flags)
 	if err != nil {
 		return nil, err
 	}
@@ -41,6 +44,10 @@ func (s systemGameresSocket) ready() bool {
 }
 
 func (s systemGameresSocket) write(packet []byte) (int, error) {
+	// Winsock providers can queue the remainder of a short send. Send
+	// bounded chunks so backpressure remains visible to the NetUtil pump.
+	const maxChunk = 4 * 1024
+	packet = packet[:min(len(packet), maxChunk)]
 	buf := windows.WSABuf{Len: uint32(len(packet)), Buf: &packet[0]}
 	var sent uint32
 	err := windows.WSASend(windows.Handle(s), &buf, 1, &sent, 0, nil, nil)

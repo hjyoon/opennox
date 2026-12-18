@@ -568,6 +568,8 @@
 
 | G301 Westwood 래더 조회의 시작·완료 순서 | `GAME.EXE` `0040DF20`가 호출하는 WOLAPI `2100F329`는 요청을 대기열에 넣는다. `2100FC45`는 NetUtil 처리 시작 시 활성 요청이 없을 때만 다음 요청을 꺼낸다. `2100FD7A`·`2100FDC0`에서 현재 요청이 성공하거나 실패해도, 다음 요청의 시작은 이후 호출로 넘어간다. | 이전 Go는 첫 요청을 큐에 넣을 때 연결했고 현재 응답을 적용한 호출 안에서 다음 연결을 시작했다. 이제 처리 호출만 대기열에서 요청을 꺼낸다. TCP 입출력은 Go의 작업 고루틴에서 수행하며, 결과는 게임 스레드의 다음 처리 호출에서 적용한다. 원본 DLL에서 요청 두 건을 예약한 뒤 시작·성공·다음 시작·실패의 호출 순서를 실행했다. Go 루프백에서 첫 조회와 두 번째 조회의 시작 시점을 확인했다. [래더 상태](../src/legacy/wol_ladder_endpoint.go) · [루프백 회귀](../src/legacy/wol_ladder_transport_test.go) |
 
+| G302 Windows Gameres 소켓의 송신 버퍼 포화 | 원본 WOLAPI `21001CB9`는 `WSOCK32.dll`의 `socket` 호출로 소켓을 만든다. `210019D8`의 `FIONBIO`로 논블로킹 모드를 켜고, NetUtil은 한 바이트씩 송신을 시도한다. | G300의 첫 Windows 구현에서 송신 버퍼를 채우는 16MiB Wine 시험이 6초 동안 멈췄다. 원본 소켓 생성의 기본값과 같이 `WSA_FLAG_OVERLAPPED`를 켜고 Windows에서 한 번의 쓰기에 최대 4KiB를 전달한다. 작업을 제출할 때는 논블로킹 호출을 사용하며, 쓰기 결과가 수락한 바이트만 Go 대기열에서 뺀다. 같은 과부하 시험에서 처음 처리한 뒤에도 송신할 바이트가 남았고, 작은 송신 버퍼로 재현하는 Windows 회귀를 추가했다. [Windows 소켓](../src/legacy/wol_gameres_socket_windows.go) · [버퍼 회귀](../src/legacy/wol_gameres_socket_windows_test.go) · [Winsock 소켓 기본값](https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-socket) |
+
 ## 성능·네트워크 시간·마우스 진단
 
 | 항목 | 차이 또는 보고와 처리 | 근거와 상태 |

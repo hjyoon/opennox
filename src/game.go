@@ -407,6 +407,7 @@ type xwisInfoShort struct {
 	MaxPlayers int
 	Level      int
 	Res        image.Point
+	RoomRules  xwisHostRules
 }
 
 func (info *xwisInfoShort) Equal(other *xwisInfoShort) bool {
@@ -414,14 +415,15 @@ func (info *xwisInfoShort) Equal(other *xwisInfoShort) bool {
 		info.Port == other.Port && info.Flags == other.Flags &&
 		info.Access == other.Access && slices.Equal(info.Players, other.Players) &&
 		info.MaxPlayers == other.MaxPlayers && info.Level == other.Level &&
-		info.Res == other.Res
+		info.Res == other.Res && info.RoomRules == other.RoomRules
 }
 
 func (s *Server) getGameInfo() xwisInfoShort {
+	settings := getServerSettings()
 	access := lobby.AccessOpen
-	if sst := getServerSettings(); sst.AccessFlags.Has(server.ServerPrivate) {
+	if settings.AccessFlags.Has(server.ServerPrivate) {
 		access = lobby.AccessPassword
-	} else if sst.AccessFlags.Has(server.ServerClosed) {
+	} else if settings.AccessFlags.Has(server.ServerClosed) {
 		access = lobby.AccessClosed
 	}
 	players := s.Players.List()
@@ -436,7 +438,7 @@ func (s *Server) getGameInfo() xwisInfoShort {
 	if !isDedicatedServer {
 		res = noxClient.configuredGameResolution()
 	}
-	return xwisInfoShort{
+	info := xwisInfoShort{
 		Port:       s.ServerPort(),
 		Name:       s.getServerName(),
 		Map:        s.getServerMap(),
@@ -447,11 +449,12 @@ func (s *Server) getGameInfo() xwisInfoShort {
 		Access:     access,
 		Res:        res,
 	}
-}
-
-func xwisIsQuest(info *xwis.GameInfo) bool {
-	flags := int(info.Flags) | int(info.MapType)
-	return flags&int(xwis.MapTypeQuest) != 0
+	info.RoomRules = captureXWISHostRules(settings, gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex),
+		info.Flags, legacy.CurrentVideoModeID_43BE50(), s.questModeSelected_4D6F50(), info.Level)
+	host := s.Players.Host()
+	info.RoomRules.players, info.RoomRules.maxPlayers = xwisAdvertisedPlayerCounts(
+		len(list), info.MaxPlayers, noxflags.HasEngine(noxflags.EngineNoRendering), host.IsActive())
+	return info
 }
 
 func gameFlagsToMode(f noxflags.GameFlag) lobby.GameMode {
@@ -476,18 +479,6 @@ func gameFlagsToMode(f noxflags.GameFlag) lobby.GameMode {
 	return lobby.ModeCustom
 }
 
-func gameAccessToXWIS(v lobby.GameAccess) xwis.Access {
-	switch v {
-	case lobby.AccessOpen:
-		return xwis.AccessOpen
-	case lobby.AccessClosed:
-		return xwis.AccessClosed
-	case lobby.AccessPassword:
-		return xwis.AccessPrivate
-	}
-	return xwis.AccessOpen
-}
-
 func (v xwisInfoShort) GameInfo() discover.GameInfo {
 	info := discover.GameInfo{
 		Game: lobby.Game{
@@ -508,22 +499,10 @@ func (v xwisInfoShort) GameInfo() discover.GameInfo {
 				List: v.Players,
 			},
 		},
-		XWIS: xwis.GameInfo{
-			Port:       uint16(v.Port),
-			Name:       v.Name,
-			Map:        v.Map,
-			Resolution: xwis.Res1024x768,
-			Flags:      xwis.GameFlags(v.Flags),
-			Access:     gameAccessToXWIS(v.Access),
-			Players:    len(v.Players),
-			MaxPlayers: v.MaxPlayers,
-		},
+		XWIS: v.RoomRules.gameInfo(v.Name, v.Map, v.Port),
 	}
 	if v.Flags.Has(noxflags.GameModeQuest) {
 		info.Game.Quest = &lobby.QuestInfo{Stage: v.Level}
-	}
-	if xwisIsQuest(&info.XWIS) {
-		info.XWIS.FragLimit = v.Level
 	}
 	return info
 }

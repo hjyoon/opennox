@@ -216,6 +216,9 @@ func infoSetDefaults(info *xwis.GameInfo) {
 	if info.Map == "" {
 		info.Map = "estate"
 	}
+	if info.HasRoomRules() {
+		return
+	}
 	if info.MapType == 0 && info.Flags == 0 {
 		info.MapType = xwis.MapTypeChat
 	}

@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	timeLimitRes    = time.Second // TODO
 	unk1Value       = 0xff
 	defaultGamePort = 18590
 	unkLength       = 9
@@ -286,28 +285,47 @@ func (m *MapType) UnmarshalJSON(data []byte) error {
 }
 
 type GameInfo struct {
-	Addr       string        `json:"addr"`
-	Port       uint16        `json:"port,omitempty"`
-	Name       string        `json:"name"`
-	Map        string        `json:"map"`
-	MapType    MapType       `json:"map_type"`
-	Access     Access        `json:"access"`
-	Disallow   Class         `json:"disallow,omitempty"`
-	Flags      GameFlags     `json:"flags,omitempty"`
-	Resolution Resolution    `json:"resolution"`
-	LimitRes   bool          `json:"limit_res,omitempty"`
-	Players    int           `json:"players,omitempty"`
-	MaxPlayers int           `json:"max_players,omitempty"`
-	MinPing    int           `json:"min_ping,omitempty"`
-	MaxPing    int           `json:"max_ping,omitempty"`
-	FragLimit  int           `json:"frag_limit,omitempty"`
-	TimeLimit  time.Duration `json:"time_limit,omitempty"`
-	Unk1       byte          `json:"-"`
-	Unk3       [28]byte      `json:"-"`
-	Unknown    []byte        `json:"-"`
+	Addr           string        `json:"addr"`
+	Port           uint16        `json:"port,omitempty"`
+	Name           string        `json:"name"`
+	Map            string        `json:"map"`
+	MapType        MapType       `json:"map_type"`
+	Access         Access        `json:"access"`
+	Disallow       Class         `json:"disallow,omitempty"`
+	Flags          GameFlags     `json:"flags,omitempty"`
+	Resolution     Resolution    `json:"resolution"`
+	LimitRes       bool          `json:"limit_res,omitempty"`
+	Players        int           `json:"players,omitempty"`
+	MaxPlayers     int           `json:"max_players,omitempty"`
+	MinPing        int           `json:"min_ping,omitempty"`
+	MaxPing        int           `json:"max_ping,omitempty"`
+	FragLimit      int           `json:"frag_limit,omitempty"`
+	TimeLimit      time.Duration `json:"time_limit,omitempty"`
+	NewGameRequest byte          `json:"-"`
+	Unk1           byte          `json:"-"`
+	Unk3           [28]byte      `json:"-"`
+	Unknown        []byte        `json:"-"`
+
+	roomRulesSet bool
 }
 
+// SetRoomRules records an explicit Westwood rules advertisement. Its zero values
+// are valid for restricted classes, experience limits, and the equipment masks.
+func (g *GameInfo) SetRoomRules(experienceLimits byte, allowed [28]byte) {
+	g.Unk1 = experienceLimits
+	g.Unk3 = allowed
+	g.roomRulesSet = true
+}
+
+func (g *GameInfo) HasRoomRules() bool { return g.roomRulesSet }
+
 func (g *GameInfo) setDefaults() {
+	if len(g.Unknown) == 0 {
+		g.Unknown = make([]byte, unkLength)
+	}
+	if g.roomRulesSet {
+		return
+	}
 	if g.MaxPlayers == 32 {
 		g.MaxPlayers--
 	}
@@ -319,9 +337,6 @@ func (g *GameInfo) setDefaults() {
 	}
 	if g.Unk3 == ([28]byte{}) {
 		copy(g.Unk3[:], unk3Data[:])
-	}
-	if len(g.Unknown) == 0 {
-		g.Unknown = make([]byte, unkLength)
 	}
 	if g.Flags == 0 {
 		g.Flags = defaultFlags
@@ -363,7 +378,7 @@ func (g *GameInfo) MarshalBinary() ([]byte, error) {
 
 	// byte 5-6: min ping
 	v16 := uint16(g.MinPing)
-	if g.MinPing <= 0 {
+	if g.MinPing < 0 || (g.MinPing == 0 && !g.roomRulesSet) {
 		v16 = math.MaxUint16
 	}
 	endiness.PutUint16(p, v16)
@@ -371,7 +386,7 @@ func (g *GameInfo) MarshalBinary() ([]byte, error) {
 
 	// byte 7-8: max ping
 	v16 = uint16(g.MaxPing)
-	if g.MaxPing <= 0 {
+	if g.MaxPing < 0 || (g.MaxPing == 0 && !g.roomRulesSet) {
 		v16 = math.MaxUint16
 	}
 	endiness.PutUint16(p, v16)
@@ -402,8 +417,9 @@ func (g *GameInfo) MarshalBinary() ([]byte, error) {
 	endiness.PutUint16(p, uint16(g.FragLimit))
 	p = p[2:]
 
-	// byte 67-68: time limit
-	endiness.PutUint16(p, uint16(g.TimeLimit/timeLimitRes))
+	// byte 67: time limit in minutes, byte 68: new game request
+	p[0] = byte(g.TimeLimit / time.Minute)
+	p[1] = g.NewGameRequest
 	p = p[2:]
 
 	copy(p, g.Unknown)
@@ -495,11 +511,13 @@ func (g *GameInfo) UnmarshalBinary(data []byte) error {
 	g.FragLimit = int(endiness.Uint16(data))
 	data = data[2:]
 
-	// byte 67-68: time limit
-	g.TimeLimit = time.Duration(endiness.Uint16(data)) * timeLimitRes
+	// byte 67: time limit in minutes, byte 68: new game request
+	g.TimeLimit = time.Duration(data[0]) * time.Minute
+	g.NewGameRequest = data[1]
 	data = data[2:]
 
 	g.Unknown = append([]byte{}, data...)
+	g.roomRulesSet = true
 
 	return nil
 }

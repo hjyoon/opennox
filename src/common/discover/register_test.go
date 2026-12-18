@@ -159,8 +159,12 @@ func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
 			Name: "Local Match", Port: 18590, Map: "estate", Mode: lobby.ModeArena, Vers: "1.9.0",
 			Players: lobby.PlayersInfo{Max: 8},
 		},
-		XWIS: xwis.GameInfo{Name: "Local Match", Map: "estate", MaxPlayers: 8, Resolution: xwis.Res640x480},
+		XWIS: xwis.GameInfo{
+			Name: "Local Match", Map: "estate", MaxPlayers: 32, Resolution: xwis.Res640x480,
+			Access: xwis.AccessPrivate, Disallow: xwis.ClassConjurer, LimitRes: true,
+		},
 	}
+	info.XWIS.SetRoomRules(0, [28]byte{})
 	reg := NewServerWithXWISClient(info, host)
 	defer reg.Close()
 	checkPublication := func() {
@@ -176,6 +180,9 @@ func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
 	}
 	checkPublication()
 	info.XWIS.Players = 2
+	var allowed [28]byte
+	allowed[3], allowed[24] = 0x72, 0x34
+	info.XWIS.SetRoomRules(0x61, allowed)
 	reg.Update(info)
 	checkPublication()
 	for _, login := range []string{"ViewerA", "ViewerB"} {
@@ -188,8 +195,12 @@ func TestXWISRegistrationUsesSignedInHost(t *testing.T) {
 		}
 		select {
 		case game := <-out:
-			if game.HostName != "HostA" || game.Name != info.Name || game.Players.Cur != 2 {
+			if game.HostName != "HostA" || game.Name != info.Name || game.Players.Cur != 2 || game.Players.Max != 32 {
 				t.Fatalf("%s received wrong game information: %+v", login, game)
+			}
+			if rules := game.FilterInfo; rules == nil || rules.Resolution != 0x80 || rules.Status != 0x24 ||
+				rules.Spells[3] != allowed[3] || rules.Armor[0] != allowed[24] {
+				t.Fatalf("%s received wrong updated room rules: %+v", login, rules)
 			}
 		default:
 			t.Fatalf("%s did not see the hosted game", login)

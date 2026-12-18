@@ -3,6 +3,7 @@ package xwis
 import (
 	"io"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -18,25 +19,41 @@ func TestGameInfoDecode(t *testing.T) {
 	err := g.UnmarshalBinary([]byte(decodedInfo))
 	require.NoError(t, err)
 	require.Equal(t, GameInfo{
-		Access:     AccessOpen,
-		Disallow:   0,
-		Unk1:       unk1Value,
-		LimitRes:   false,
-		Resolution: Res640x480,
-		Players:    0,
-		MaxPlayers: 29,
-		MinPing:    -1,
-		MaxPing:    -1,
-		Port:       defaultGamePort,
-		Map:        "headache",
-		Name:       "NoxCommunity EU",
-		Unk3:       unk3Data,
-		Flags:      defaultFlags,
-		MapType:    MapTypeArena,
-		FragLimit:  15,
-		TimeLimit:  0,
-		Unknown:    make([]byte, unkLength),
+		Access:       AccessOpen,
+		Disallow:     0,
+		Unk1:         unk1Value,
+		LimitRes:     false,
+		Resolution:   Res640x480,
+		Players:      0,
+		MaxPlayers:   29,
+		MinPing:      -1,
+		MaxPing:      -1,
+		Port:         defaultGamePort,
+		Map:          "headache",
+		Name:         "NoxCommunity EU",
+		Unk3:         unk3Data,
+		Flags:        defaultFlags,
+		MapType:      MapTypeArena,
+		FragLimit:    15,
+		TimeLimit:    0,
+		Unknown:      make([]byte, unkLength),
+		roomRulesSet: true,
 	}, g)
+}
+
+func TestExplicitWOLRoomRulesKeepZeroFields(t *testing.T) {
+	info := GameInfo{MaxPlayers: 32, Resolution: Res640x480, TimeLimit: 20 * time.Minute, NewGameRequest: 1}
+	info.SetRoomRules(0, [28]byte{})
+	info.setDefaults()
+	data, err := info.MarshalBinary()
+	require.NoError(t, err)
+	require.Len(t, data, gameInfoSize+unkLength)
+	require.Equal(t, []byte{0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0}, data[:11])
+	require.Equal(t, make([]byte, 28), data[35:63])
+	require.Equal(t, []byte{20, 1}, data[67:69])
+	var decoded GameInfo
+	require.NoError(t, decoded.UnmarshalBinary(data))
+	require.Equal(t, info, decoded)
 }
 
 func TestGameInfoNondefaultPortRoundTrip(t *testing.T) {

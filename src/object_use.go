@@ -165,8 +165,7 @@ func useSpellCastingItem_53ED90(user, item *server.Object) bool {
 	if use := item.UseDataCast(); use != nil {
 		var pos types.Pointf
 		if user.Class().Has(object.ClassPlayer) {
-			ud := user.UpdateDataPlayer()
-			pos = types.Point2f(ud.Player.CursorVec)
+			pos = server.CursorPositionTowardZero(user.UpdateDataPlayer().Player.CursorVec)
 		} else {
 			pos = user.WorldPosition
 		}

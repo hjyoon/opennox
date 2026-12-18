@@ -877,7 +877,7 @@ func (p *Player) CursorPos() types.Pointf {
 }
 
 // CursorPositionTowardZero converts signed DWORD coordinates as in GAME.EXE
-// 0054AF57 and 0053F586, where FILD is followed by a binary32 store.
+// 0054AF57, 0053F586, and 0053EDBA, where FILD is followed by a binary32 store.
 func CursorPositionTowardZero(cursor image.Point) types.Pointf {
 	return types.Ptf(
 		legacycrt.Float32TowardZero(float64(int32(cursor.X))),

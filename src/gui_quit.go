@@ -82,7 +82,7 @@ func startShutdown_446190() {
 		quitStartFrame_69DF3C = noxServer.Frame()
 		if noxflags.HasGame(noxflags.GameHost) {
 			if legacy.ConnectionMode_43AF70() == 1 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
-				clearLegacyInputSlotFrame_416170(inputSlotWOLStatsReport)
+				clearLegacyInputSlotFrame_416170(legacy.WOLStatsReportInputSlot)
 			}
 			legacy.ClearQuestPlayerIdentities_509CB0()
 		}

@@ -14,8 +14,6 @@ import (
 	"unsafe"
 )
 
-func abortWOLStatsReport() { C.abort() }
-
 //export nox_xxx_net_4263C0
 func nox_xxx_net_4263C0() C.int { return C.int(flushStatsReport4263C0()) }
 

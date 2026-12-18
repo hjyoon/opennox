@@ -855,6 +855,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		noxflags.HasGamePlay(noxflags.GameplayUseTeams) && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.TeamAutoAssign4181F0(true)
 	}
+	finishOutgoingWOLQuestMapStats_4D28D0()
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.loadNextServerMap_4D1860()
@@ -877,15 +878,24 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	return true
 }
 
-// GAME.EXE 004D29CF updates the Westwood rules, ladder and input state after
-// announcing a map. The results calls use the old WOL service.
+// GAME.EXE 004D28D0 finalizes the outgoing Quest map before the load begins.
+func finishOutgoingWOLQuestMapStats_4D28D0() {
+	if noxflags.HasGame(noxflags.GameModeQuest) && legacy.ConnectionMode_43AF70() == 1 && !noxflags.HasGame(noxflags.GameModeChat) {
+		legacy.FinishGameStats_4264D0()
+	}
+}
+
+// GAME.EXE 004D29CF updates the Westwood rules, statistics and input state
+// after announcing a map.
 func (s *Server) updateWOLMapTransitionState_4D29CF() {
 	if legacy.ConnectionMode_43AF70() != 1 {
 		return
 	}
 	legacy.PublishUpdatedWOLRules_416690()
 	if !noxflags.HasGame(noxflags.GameModeChat) {
-		markLegacyInputSlotFrame_4160D0(inputSlotWOLStatsReport)
+		legacy.BeginGameStats_426060()
+		// GAME.EXE 004D2A28 sends ladder results through the old service.
+		markLegacyInputSlotFrame_4160D0(legacy.WOLStatsReportInputSlot)
 		return
 	}
 	if noxflags.HasGame(noxflags.GameClanLadder) {

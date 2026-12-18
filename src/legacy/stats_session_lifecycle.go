@@ -11,6 +11,7 @@ import (
 )
 
 const (
+	WOLStatsReportInputSlot         = 15 // GAME.EXE 004D2B30 checks this slot.
 	statsServerPortOffset_68954C    = 0x68954C - 0x5D4594
 	statsServerAddressOffset_689558 = 0x689558 - 0x5D4594
 	statsServerAddressSize          = 16 // GAME.EXE 004282D4 supplies the field width to strncpy.
@@ -101,6 +102,18 @@ func fillSessionStatsHeader_426150() {
 }
 
 func FinishGameStats_4264D0() { finishGameStats_4264D0() }
+
+// FinishWOLRoundStats_4D26A1 handles the local reports shared by round
+// intermission and a map change from the server options.
+func FinishWOLRoundStats_4D26A1() bool {
+	if ConnectionMode_43AF70() != 1 || noxflags.HasGame(noxflags.GameModeChat) {
+		return false
+	}
+	flushStatsReport4263C0()
+	// GAME.EXE 0040DF90 calls the retired Westwood results service here.
+	finishGameStats_4264D0()
+	return true
+}
 
 func finishGameStats_4264D0() int32 {
 	if noxflags.HasGame(noxflags.GameModeQuest) {

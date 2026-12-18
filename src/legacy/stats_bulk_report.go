@@ -261,7 +261,9 @@ func encodeStatsReportNative(packet []byte, length *uint32, port uint16) int32 {
 	}
 	var address [128]byte
 	if wolGameresEndpoint(&address[0], &port) != 0 {
-		abortWOLStatsReport()
+		// GAME.EXE 00428872 and 004288E6 return the status of the
+		// Westwood results service. OpenNox has no report transport.
+		return 0
 	}
 	return 1
 }

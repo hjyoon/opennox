@@ -27,6 +27,7 @@ func beginRoundEndDelay_4D2670() {
 	if memmap.Uint64(0x5D4594, roundEndDeadlineOffset_74E718) == 0 {
 		*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = platformTicks() + roundEndDelayMillis
 		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
+		legacy.FinishWOLRoundStats_4D26A1()
 		netstr.Log.Println("EndGame")
 		legacy.RefreshClientRankRows_46DCC0()
 	}

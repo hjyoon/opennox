@@ -323,11 +323,18 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 		s.ProtectTypeCheck()
 		markLegacyInputSlotFrame_4160D0(16)
 	}
-	if noxflags.HasGame(noxflags.GameOnline) && false && !noxflags.HasGame(noxflags.GameModeChat) && legacyInputSlotElapsed_4160F0(inputSlotWOLStatsReport, s.SecToFrames(60)) {
-		legacy.FlushGameStatsReport_4263C0()
-		markLegacyInputSlotFrame_4160D0(inputSlotWOLStatsReport)
-	}
+	s.flushPeriodicWOLGameStats_4D2AF5()
 	return true
+}
+
+// GAME.EXE 004D2AF5 checks for a report after more than 60 seconds of frames.
+func (s *Server) flushPeriodicWOLGameStats_4D2AF5() {
+	const slot = legacy.WOLStatsReportInputSlot
+	if noxflags.HasGame(noxflags.GameOnline) && legacy.ConnectionMode_43AF70() == 1 &&
+		!noxflags.HasGame(noxflags.GameModeChat) && legacyInputSlotElapsed_4160F0(slot, s.SecToFrames(60)) {
+		legacy.FlushGameStatsReport_4263C0()
+		markLegacyInputSlotFrame_4160D0(slot)
+	}
 }
 
 func quitStartFrame_446040() uint32 {

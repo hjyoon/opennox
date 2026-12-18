@@ -68,10 +68,10 @@ func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 			const frame = ^uint32(0)
 			core.SetFrame(frame)
 			var slots [legacyInputSlotCount]uint32
-			slots[inputSlotWOLStatsReport] = 21
+			slots[legacy.WOLStatsReportInputSlot] = 21
 			legacyInputSlotFrames_62EFD8 = slots
 			if tc.markFrame {
-				slots[inputSlotWOLStatsReport] = frame
+				slots[legacy.WOLStatsReportInputSlot] = frame
 			}
 
 			resets := 0
@@ -105,6 +105,76 @@ func TestWOLMapTransitionUpdatesLocalState(t *testing.T) {
 			}
 			if got := legacyInputSlotFrames_62EFD8; got != slots {
 				t.Fatalf("input slots = %v, want %v", got, slots)
+			}
+		})
+	}
+}
+
+func TestWOLPeriodicGameStatsUsesOriginalModeAndClock(t *testing.T) {
+	const lastFrame = ^uint32(0) - 90
+	const gameStatsSequence = 0x6896B8 - 0x5D4594
+	core := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(core.Close)
+	core.SetTickRate(30)
+	s := &Server{Server: core}
+
+	oldServer, oldSlots := noxServer, legacyInputSlotFrames_62EFD8
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	oldFlags, oldCount := noxflags.GetGame(), legacy.TrackedStatsPlayerCount_668DD0()
+	stats := memmap.Slice(0x5D4594, 0x666B48-0x5D4594)[:0x6896C0-0x666B48]
+	oldStats := bytes.Clone(stats)
+	t.Cleanup(func() {
+		noxServer, legacyInputSlotFrames_62EFD8 = oldServer, oldSlots
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		legacy.SetTrackedStatsPlayerCount_668DD0(oldCount)
+		copy(stats, oldStats)
+	})
+	noxServer = s
+
+	for _, tc := range []struct {
+		name  string
+		mode  int
+		flags noxflags.GameFlag
+		delay uint32
+		mark  bool
+		flush bool
+	}{
+		{"before deadline", 1, noxflags.GameOnline, 1799, false, false},
+		{"at deadline", 1, noxflags.GameOnline, 1800, false, false},
+		{"past deadline with frame wrap", 1, noxflags.GameOnline, 1801, true, true},
+		{"Quest updates the slot without a bulk report", 1, noxflags.GameOnline | noxflags.GameModeQuest, 1801, true, false},
+		{"Chat", 1, noxflags.GameOnline | noxflags.GameModeChat, 1801, false, false},
+		{"offline", 1, 0, 1801, false, false},
+		{"network mode", 0, noxflags.GameOnline, 1801, false, false},
+		{"other connection mode", 2, noxflags.GameOnline, 1801, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			legacy.SetConnectionMode_43AF50(tc.mode)
+			noxflags.ResetGame()
+			noxflags.SetGame(tc.flags)
+			legacy.SetTrackedStatsPlayerCount_668DD0(0)
+			start := uint32(lastFrame)
+			frame := start + tc.delay
+			core.SetFrame(frame)
+			const slot = legacy.WOLStatsReportInputSlot
+			legacyInputSlotFrames_62EFD8[slot] = start
+			sequence := memmap.PtrUint32(0x5D4594, gameStatsSequence)
+			*sequence = 41
+
+			s.flushPeriodicWOLGameStats_4D2AF5()
+
+			wantFrame, wantSequence := start, uint32(41)
+			if tc.mark {
+				wantFrame = frame
+			}
+			if tc.flush {
+				wantSequence++
+			}
+			if got := legacyInputSlotFrames_62EFD8[slot]; got != wantFrame || *sequence != wantSequence {
+				t.Fatalf("report slot/sequence = %d/%d, want %d/%d", got, *sequence, wantFrame, wantSequence)
 			}
 		})
 	}

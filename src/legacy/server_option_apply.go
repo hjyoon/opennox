@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -49,7 +50,7 @@ func finishServerOptionApply_459150() int8 {
 	if current == "" {
 		return result
 	}
-	different := current != CurrentMapName_409B40()
+	different := legacycrt.ASCIINameKey_407B00(current) != legacycrt.ASCIINameKey_407B00(CurrentMapName_409B40())
 	copyGameSettingsRecord_4165F0(1, 0)
 	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
 	setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
@@ -57,6 +58,9 @@ func finishServerOptionApply_459150() int8 {
 	if mode&0x1000 == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
 		GetServer().SetGameModeTimeLimitMinutes_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
+	}
+	if different && FinishWOLRoundStats_4D26A1() {
+		SetLegacyInputSlotFrame_416150(WOLStatsReportInputSlot, 0)
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		const optionFlags = noxflags.GameIndividualLadder | noxflags.GameClanLadder

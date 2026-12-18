@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/opennox/lobby"
-	"golang.org/x/sync/errgroup"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
@@ -213,6 +212,8 @@ func eachServer(rctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc Ser
 }
 
 func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc ServerFunc, blist map[string]SearchFunc) (int, error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	start := time.Now()
 	out := make(chan Server, 10)
 	errc := make(chan error, 1)
@@ -226,13 +227,23 @@ func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc 
 
 	final := out
 	if pc != nil {
-		final = make(chan Server, 10)
+		results := make(chan Server, 10)
+		final = results
 		pinger := NewPinger(log, pc)
-		defer pinger.Close()
-		wg, ctx := errgroup.WithContext(ctx)
-		for i := 0; i < 3; i++ {
-			wg.Go(func() error {
-				for s := range out {
+		var workers sync.WaitGroup
+		for range 3 {
+			workers.Go(func() {
+				for {
+					var s Server
+					var ok bool
+					select {
+					case <-ctx.Done():
+						return
+					case s, ok = <-out:
+						if !ok {
+							return
+						}
+					}
 					if !s.NoPing {
 						s.NoPing = true
 						g, err := pinger.pingServer(ctx, netip.AddrPortFrom(s.IP, uint16(s.Port)))
@@ -246,19 +257,22 @@ func eachServerWith(ctx context.Context, log *slog.Logger, pc *net.UDPConn, fnc 
 						}
 					}
 					select {
-					case final <- s:
+					case results <- s:
 					case <-ctx.Done():
-						return nil
+						return
 					}
 				}
-				return nil
 			})
 		}
-		err := wg.Wait()
-		close(final)
-		if err != nil {
-			return 0, err
-		}
+		go func() {
+			workers.Wait()
+			close(results)
+		}()
+		defer func() {
+			cancel()
+			workers.Wait()
+			pinger.Close()
+		}()
 	}
 
 	n := 0

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -249,6 +250,86 @@ func TestListServersPingExcludesDirectoryWait(t *testing.T) {
 	t.Logf("directory wait = %s, measured ping = %s", directoryWait, ping)
 	if ping <= 0 || ping >= directoryWait {
 		t.Fatalf("loopback ping = %s after waiting %s for the directory", ping, directoryWait)
+	}
+}
+
+func TestPingEachServerStreamsMoreThanTheResultBuffer(t *testing.T) {
+	const total = 24
+	const version = 0x0001039a
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	addr, local := discoveryProtocolResponder(t, version)
+	original := discoveryLobbyRecord(addr)
+	oldBackends, oldFallback := backends, fallback
+	t.Cleanup(func() { backends, fallback = oldBackends, oldFallback })
+	fallback = map[string]SearchFunc{}
+	backends = map[string]SearchFunc{"fixture": func(ctx context.Context, _ *slog.Logger, out chan<- Server) error {
+		for i := range total {
+			room := original
+			room.Name = fmt.Sprintf("Room %d", i)
+			room.NoPing = i != 0
+			select {
+			case out <- room:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		return nil
+	}}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	seen := make(map[string]bool)
+	err := PingEachServer(ctx, log, local, func(room Server) error {
+		if seen[room.Name] {
+			t.Errorf("duplicate room %q", room.Name)
+		}
+		seen[room.Name] = true
+		if room.Name == "Room 0" {
+			requireDiscoveryProtocol(t, room, version)
+			requireDiscoveryFilterInfo(t, room)
+		}
+		return nil
+	})
+	if err != nil || len(seen) != total {
+		t.Fatalf("streamed %d rooms, want %d, error %v", len(seen), total, err)
+	}
+}
+
+func TestPingEachServerCancelsOnCallbackError(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	addr, local := discoveryProtocolResponder(t, 0x0001039a)
+	started := make(chan context.Context, 1)
+	stopped := make(chan struct{})
+	oldBackends, oldFallback := backends, fallback
+	t.Cleanup(func() { backends, fallback = oldBackends, oldFallback })
+	fallback = map[string]SearchFunc{}
+	backends = map[string]SearchFunc{"fixture": func(ctx context.Context, _ *slog.Logger, out chan<- Server) error {
+		defer close(stopped)
+		started <- ctx
+		select {
+		case out <- discoveryLobbyRecord(addr):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		<-ctx.Done()
+		return ctx.Err()
+	}}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	stop := errors.New("stop discovery")
+	err := PingEachServer(ctx, log, local, func(Server) error {
+		search := <-started
+		if err := search.Err(); err != nil {
+			t.Errorf("result waited for the search to stop: %v", err)
+		}
+		return stop
+	})
+	if !errors.Is(err, stop) {
+		t.Fatalf("discovery returned %v, want callback error %v", err, stop)
+	}
+	select {
+	case <-stopped:
+	case <-ctx.Done():
+		t.Fatal("discovery did not cancel the provider after a callback error")
 	}
 }
 

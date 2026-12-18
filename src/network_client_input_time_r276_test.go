@@ -116,7 +116,7 @@ func inputClockPrepareR276(t *testing.T, c *Client, clock *inputClockR276, now u
 	t.Helper()
 	clock.now = now
 	before, reads := *c.ctrl, clock.reads
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	gotState, wantState := *c.ctrl, before
 	wantState.pendingReadIndex = wantCursor
 	gotState.preparedInputPackets, wantState.preparedInputPackets = nil, nil

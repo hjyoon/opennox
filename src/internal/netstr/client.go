@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/player"
 )
 
 type Client struct {
@@ -88,8 +89,14 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 		cport++
 	}
 	ns.g.Responded = false
-	connectRequest := [1]byte{byte(netmsg.MSG_SERVER_CONNECT)}
-	seq, err := ns.SendReliable(connectRequest[:])
+	ns.playerInputLayout = player.InputWireWestwood
+	var request [1 + len(extendedPlayerInputTag)]byte
+	request[0] = byte(netmsg.MSG_SERVER_CONNECT)
+	connectRequest := request[:1]
+	if ns.extendedPlayerInput {
+		connectRequest = append(connectRequest, extendedPlayerInputTag...)
+	}
+	seq, err := ns.SendReliable(connectRequest)
 	if err != nil {
 		return fmt.Errorf("cannot send data: %w", err)
 	}

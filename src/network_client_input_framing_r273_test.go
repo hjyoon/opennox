@@ -132,7 +132,7 @@ func inputProduceAndQueueR273(t *testing.T, c *Client, events []queuedControlEve
 	c.ctrl.pendingWriteIndex = len(events)
 	before := *c.ctrl
 	before.preparedInputPackets = nil
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	after := *c.ctrl
 	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) {
@@ -225,7 +225,7 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	before := *ctrl
 	before.preparedInputPackets = nil
 	before.pendingReadIndex = before.pendingWriteIndex
-	ctrl.preparePlayerInputPackets_42D510()
+	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	after := *ctrl
 	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) || !c.clientSendInput(server.HostPlayerIndex) {
@@ -250,13 +250,13 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	before = *ctrl
 	before.preparedInputPackets = nil
 	before.pendingReadIndex = 127
-	ctrl.preparePlayerInputPackets_42D510()
+	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	after = *ctrl
 	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) || !bytes.Equal(ctrl.preparedInputPackets, inputReferenceFramesR273(selected)) {
 		t.Fatal("host future-event cutoff must retain the first unconsumed ring position")
 	}
-	ctrl.preparePlayerInputPackets_42D510()
+	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	if len(ctrl.preparedInputPackets) != 0 || !c.clientSendInput(server.HostPlayerIndex) || c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0).Count() != 0 {
 		t.Fatal("a retained future event must not emit a header or replay consumed events")
 	}
@@ -270,7 +270,7 @@ func TestClientInputFramingHostRingAndTickCutoffR273(t *testing.T) {
 	before = *ctrl
 	before.preparedInputPackets = nil
 	before.pendingReadIndex = 5
-	ctrl.preparePlayerInputPackets_42D510()
+	ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	after = *ctrl
 	after.preparedInputPackets = nil
 	if !reflect.DeepEqual(before, after) || len(ctrl.preparedInputPackets) != 0 ||
@@ -411,7 +411,7 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	c := inputClientFixtureR273(t)
 	*c.ctrl = CtrlEventHandler{pendingWriteIndex: 1}
 	c.ctrl.pendingControls[0] = inputRepeatEventsR273(1, 6)[0]
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
 	if !bytes.Equal(prepared, inputReferenceFramesR273(c.ctrl.pendingControls[:1])) {
 		t.Fatal("capacity fixture did not use the actual producer")
@@ -495,7 +495,7 @@ func TestClientInputFramingCopiedOwnershipR273(t *testing.T) {
 	for i := range c.ctrl.pendingControls {
 		c.ctrl.pendingControls[i].Data ^= 0xffffffff
 	}
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	if bytes.Equal(c.ctrl.preparedInputPackets, want) {
 		t.Fatal("copy-ownership fixture did not actually change producer bytes")
 	}
@@ -513,7 +513,7 @@ func TestClientInputFramingQueueFailureAtomicR273(t *testing.T) {
 	events := inputRepeatEventsR273(1, 6)
 	copy(c.ctrl.pendingControls[:], events)
 	c.ctrl.pendingWriteIndex = len(events)
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	wantMessage := inputReferenceFramesR273(events)
 	prepared := bytes.Clone(c.ctrl.preparedInputPackets)
 	for _, spec := range []struct {

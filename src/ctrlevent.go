@@ -813,7 +813,7 @@ func writeConfigHotkeys(sect *cfg.Section) {
 	}
 }
 
-func (c *CtrlEventHandler) preparePlayerInputPackets_42D510() {
+func (c *CtrlEventHandler) preparePlayerInputPackets_42D510(layout player.InputWireLayout) {
 	packets := c.preparedInputPackets[:0]
 	packetStart := -1
 	trace := c.mouseTrace
@@ -830,7 +830,7 @@ func (c *CtrlEventHandler) preparePlayerInputPackets_42D510() {
 			}
 			return
 		}
-		dataSize := event.Code.DataSize()
+		dataSize := layout.PayloadSize(event.Code)
 		// The wire length is one byte. Split only between complete records;
 		// keep all envelopes together so the sender can enqueue them atomically.
 		if packetStart < 0 || len(packets)-packetStart-2+4+dataSize > 255 {

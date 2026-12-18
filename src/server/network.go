@@ -338,12 +338,23 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 }
 
 func (s *Server) receivePlayerInput_51A960(sourcePlayer *Player, packet []byte) (int, error) {
-	return s.ReceivePlayerInputWithTrace(sourcePlayer, packet, nil)
+	return s.ReceivePlayerInputWithTrace(sourcePlayer, packet, s.PlayerInputWireLayout(sourcePlayer.PlayerIndex()), nil)
+}
+
+// PlayerInputWireLayout returns the format of the connection that owns this
+// player slot. The local host uses its in-process OpenNox format.
+func (s *Server) PlayerInputWireLayout(index ntype.PlayerInd) player.InputWireLayout {
+	if s.NetStr != nil && index >= 0 && index < HostPlayerIndex {
+		if conn := s.NetStr.ConnByPlayerInd(index); conn != nil {
+			return conn.PlayerInputLayout()
+		}
+	}
+	return player.InputWireOpenNox
 }
 
 // ReceivePlayerInputWithTrace uses the original decoder and accepts optional
 // Go-side IDs for controls admitted to the local host's queue.
-func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte, mark func(int, player.CtrlCode) uint64) (int, error) {
+func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte, layout player.InputWireLayout, mark func(int, player.CtrlCode) uint64) (int, error) {
 	if len(packet) == 0 {
 		return 0, io.ErrUnexpectedEOF
 	}
@@ -355,7 +366,7 @@ func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte
 	if sourcePlayer.StatusFlags&PlayerStatusMapReady == 0 {
 		return 1 + bodyLength, nil
 	}
-	controls, err := decodePlayerInputRecords_51AAA0(body, nil)
+	controls, err := decodePlayerInputRecords_51AAA0(body, nil, layout)
 	if err != nil {
 		return 0, err
 	}
@@ -368,7 +379,7 @@ func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte
 			if id := mark(offset, control.Code); id != 0 {
 				queue.markTrace(start+i, id)
 			}
-			offset += playerInputRecordHeaderSize + control.Code.DataSize()
+			offset += playerInputRecordHeaderSize + layout.PayloadSize(control.Code)
 		}
 	}
 	return 1 + bodyLength, nil
@@ -376,7 +387,7 @@ func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte
 
 const playerInputRecordHeaderSize = 4 // GAME.EXE 0051AAC9 advances past the code byte and three padding bytes.
 
-func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl) ([]PlayerCtrl, error) {
+func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl, layout player.InputWireLayout) ([]PlayerCtrl, error) {
 	// Validate the complete declared body before appending anything, including
 	// into a caller-owned backing array. An incomplete tail must not apply its
 	// otherwise valid prefix to the player's control buffer.
@@ -384,7 +395,7 @@ func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl) ([]Play
 		if len(remaining) < playerInputRecordHeaderSize {
 			return controls, io.ErrUnexpectedEOF
 		}
-		recordSize := playerInputRecordHeaderSize + player.CtrlCode(remaining[0]).DataSize()
+		recordSize := playerInputRecordHeaderSize + layout.PayloadSize(player.CtrlCode(remaining[0]))
 		if len(remaining) < recordSize {
 			return controls, io.ErrUnexpectedEOF
 		}
@@ -397,7 +408,7 @@ func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl) ([]Play
 			Code:   code,
 			Active: true,
 		}
-		if payloadSize := code.DataSize(); payloadSize != 0 {
+		if payloadSize := layout.PayloadSize(code); payloadSize != 0 {
 			var payload [4]byte
 			copy(payload[:], body[:payloadSize])
 			control.Data = binary.LittleEndian.Uint32(payload[:])

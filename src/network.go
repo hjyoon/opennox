@@ -212,9 +212,10 @@ func (c *Client) clientSendInputMouse(pli ntype.PlayerInd, mp image.Point) bool 
 // its UDP listener. GAME.EXE PE32 file offset 0xDEBC0.
 func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 	options := &netstr.Options{
-		Port:       port,
-		Max:        s.getServerMaxPlayers(),
-		BufferSize: 2048,
+		Port:                port,
+		Max:                 s.getServerMaxPlayers(),
+		BufferSize:          2048,
+		ExtendedPlayerInput: true,
 		OnReceive: func(conn netlib.StreamID, buf []byte) int {
 			// should pass the pointer unchanged, otherwise expect bugs!
 			s.processClientPacket_51BAD0(conn.Player(), buf)

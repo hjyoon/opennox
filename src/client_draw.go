@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/wall"
 
@@ -96,7 +97,11 @@ func (c *Client) runClientFrame_435F80() bool {
 	if legacy.ShopWindowActive_478030() == 0 && inGameHUDHidden_477600() == 0 {
 		legacy.PlayLowHealthHeartbeat_470DE0()
 	}
-	c.ctrl.processControlBindings_42D220(c.Inp)
+	layout := player.InputWireOpenNox
+	if !noxflags.HasGame(noxflags.GameHost) && c.Conn != nil {
+		layout = c.Conn.PlayerInputLayout()
+	}
+	c.ctrl.processControlBindings_42D220(c.Inp, layout)
 	if c.frameCallbackActive_699144 {
 		c.frameCallbackActive_699144 = false
 	}

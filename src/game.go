@@ -1437,7 +1437,7 @@ func (s *Server) receiveHostClientPackets_4DEB50() {
 	} else if !isDedicatedServer {
 		s.NetList.HandlePacketsAWithTrace(server.HostPlayerIndex, netlist.Kind0, func(data []byte, marks []inputtrace.ControlMark) {
 			// The original parser refreshes the host's last packet frame even for an empty queue.
-			s.processClientPacketWithTrace(server.HostPlayerIndex, data, marks)
+			s.processClientPacketWithTrace(server.HostPlayerIndex, data, player.InputWireOpenNox, marks)
 		})
 	}
 }

@@ -177,7 +177,7 @@ func replayConsoleTailFits(stream io.ReadSeeker, start int64, encoding replayCon
 		}
 		var size int64
 		switch header[4] {
-		case replayOpClientPacket:
+		case replayOpClientPacket, replayOpWestwoodClientPacket:
 			if _, err := io.ReadFull(reader, header[:]); err != nil {
 				return false
 			}

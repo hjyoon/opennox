@@ -74,6 +74,29 @@ func (code CtrlCode) DataSize() int {
 	return ctrlCodes[code].Size
 }
 
+type InputWireLayout uint8
+
+const (
+	InputWireOpenNox InputWireLayout = iota
+	InputWireWestwood
+)
+
+// PayloadSize uses the original 0042D440 and 0042D450 table for Westwood peers.
+// OpenNox includes an explicit target in the two prepared-spell controls.
+func (layout InputWireLayout) PayloadSize(code CtrlCode) int {
+	if layout == InputWireWestwood {
+		switch code {
+		case CCSpellGestureLowerRight:
+			return 1
+		case CCSpellGestureLowerLeft, CCSpellPatternEnd:
+			return 4
+		case CCCastQueuedSpell, CCCastMostRecentSpell:
+			return 0
+		}
+	}
+	return code.DataSize()
+}
+
 // CanPauseMode reports whether the input queue suppresses repetitions at GAME.EXE 0042D4B0.
 func (code CtrlCode) CanPauseMode() bool {
 	return code >= CCAction && code <= CCScreenShot && !ctrlCodes[code].AllowRepeat

@@ -909,11 +909,12 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		}()
 	}
 	streamOptions := &netstr.Options{
-		BufferSize: 2048,
-		Port:       port,
-		OnReceive:  receiveServerStreamDatagram_43C860,
-		OnJoin:     noxnetJoinCheck,
-		CheckPass:  noxnetCheckPassword,
+		BufferSize:          2048,
+		Port:                port,
+		ExtendedPlayerInput: true,
+		OnReceive:           receiveServerStreamDatagram_43C860,
+		OnJoin:              noxnetJoinCheck,
+		CheckPass:           noxnetCheckPassword,
 	}
 	// GAME.EXE 0043C7D0 and 0043C7DA clear both display latches at stream setup.
 	disconnectIndicatorActive_69B7EC = false

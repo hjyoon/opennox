@@ -21,10 +21,10 @@ import (
 // processClientPacket_51BAD0 dispatches input from a client, the local host or
 // the replay stream. GAME.EXE PE32 file offset 0x11BAD0.
 func (s *Server) processClientPacket_51BAD0(playerIndex ntype.PlayerInd, packet []byte) bool {
-	return s.processClientPacketWithTrace(playerIndex, packet, nil)
+	return s.processClientPacketWithTrace(playerIndex, packet, s.PlayerInputWireLayout(playerIndex), nil)
 }
 
-func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packet []byte, marks []inputtrace.ControlMark) bool {
+func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packet []byte, layout noxplayer.InputWireLayout, marks []inputtrace.ControlMark) bool {
 	player := s.Players.ByInd(playerIndex)
 	if len(packet) == 0 {
 		if player != nil {
@@ -33,7 +33,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		return true
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) {
-		s.recordReplayClientPacket_4D3450(player, packet)
+		s.recordReplayClientPacket_4D3450(player, packet, layout)
 	}
 	opcode := netmsg.Op(packet[0])
 	switch opcode {
@@ -67,22 +67,26 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		opcode = netmsg.Op(packet[0])
 		var consumed int
 		var ok bool
-		if opcode == netmsg.MSG_PLAYER_INPUT && len(marks) != 0 && noxClient != nil && noxClient.mouseInputTrace != nil {
-			trace := noxClient.mouseInputTrace
-			packetStart := streamSize - len(packet)
-			n, err := s.Server.ReceivePlayerInputWithTrace(player, packet[1:], func(offset int, code noxplayer.CtrlCode) uint64 {
-				offset += packetStart + 1 // Account for the opcode.
-				for len(marks) != 0 && marks[0].Offset < offset {
+		if opcode == netmsg.MSG_PLAYER_INPUT {
+			var mark func(int, noxplayer.CtrlCode) uint64
+			if len(marks) != 0 && noxClient != nil && noxClient.mouseInputTrace != nil {
+				trace := noxClient.mouseInputTrace
+				packetStart := streamSize - len(packet)
+				mark = func(offset int, code noxplayer.CtrlCode) uint64 {
+					offset += packetStart + 1 // Account for the opcode.
+					for len(marks) != 0 && marks[0].Offset < offset {
+						marks = marks[1:]
+					}
+					if len(marks) == 0 || marks[0].Offset != offset {
+						return 0
+					}
+					id := marks[0].ID
 					marks = marks[1:]
+					trace.recordControl("control_host_queued", id, s.Frame(), code, "")
+					return id
 				}
-				if len(marks) == 0 || marks[0].Offset != offset {
-					return 0
-				}
-				id := marks[0].ID
-				marks = marks[1:]
-				trace.recordControl("control_host_queued", id, s.Frame(), code, "")
-				return id
-			})
+			}
+			n, err := s.Server.ReceivePlayerInputWithTrace(player, packet[1:], layout, mark)
 			consumed, ok = 1+n, err == nil
 		} else {
 			consumed, ok = s.onPacketOp(playerIndex, opcode, packet, player, unit, packetUpdate)

@@ -62,7 +62,7 @@ func TestNetworkPlayerInputDecoderWidthsR272(t *testing.T) {
 				packet, allocation := guardedPlayerInputR272(record)
 				before := bytes.Clone(allocation)
 				out := slices.Clone(seed)
-				got, err := decodePlayerInputRecords_51AAA0(packet, out)
+				got, err := decodePlayerInputRecords_51AAA0(packet, out, player.InputWireOpenNox)
 				want := append(slices.Clone(seed), event)
 				if err != nil || !slices.Equal(got, want) || !bytes.Equal(allocation, before) {
 					t.Fatalf("code=%d high=%x value=%08x: got=%v err=%v want=%v input_changed=%t", code, high, value, got, err, want, !bytes.Equal(allocation, before))
@@ -71,7 +71,7 @@ func TestNetworkPlayerInputDecoderWidthsR272(t *testing.T) {
 		}
 	}
 	for _, out := range [][]PlayerCtrl{nil, {}, seed} {
-		got, err := decodePlayerInputRecords_51AAA0(nil, out)
+		got, err := decodePlayerInputRecords_51AAA0(nil, out, player.InputWireOpenNox)
 		if err != nil || len(got) != len(out) || cap(got) != cap(out) || (got == nil) != (out == nil) || !slices.Equal(got, out) {
 			t.Fatalf("empty input: got=%v cap=%d err=%v, initial=%v cap=%d", got, cap(got), err, out, cap(out))
 		}
@@ -99,7 +99,7 @@ func TestNetworkPlayerInputDecoderTruncationAtomicR272(t *testing.T) {
 					if withOut {
 						out = backing[:2]
 					}
-					got, err := decodePlayerInputRecords_51AAA0(packet, out)
+					got, err := decodePlayerInputRecords_51AAA0(packet, out, player.InputWireOpenNox)
 					if err != io.ErrUnexpectedEOF || len(got) != len(out) || cap(got) != cap(out) || (got == nil) != (out == nil) || !slices.Equal(got, out) || backing != backingBefore || !bytes.Equal(allocation, inputBefore) {
 						t.Fatalf("code=%d cut=%d/%d valid_prefix=%d with_out=%t: got=%v cap=%d err=%v original_cap=%d backing_changed=%t input_changed=%t", code, cut, len(record), len(validPrefix), withOut, got, cap(got), err, cap(out), backing != backingBefore, !bytes.Equal(allocation, inputBefore))
 					}
@@ -176,7 +176,7 @@ func TestNetworkPlayerInputAcceptedOrderAndTailR272(t *testing.T) {
 		body = append(body, record...)
 		wantDecoded = append(wantDecoded, event)
 	}
-	decoded, err := decodePlayerInputRecords_51AAA0(body, []PlayerCtrl{seed})
+	decoded, err := decodePlayerInputRecords_51AAA0(body, []PlayerCtrl{seed}, player.InputWireOpenNox)
 	if err != nil || !slices.Equal(decoded, wantDecoded) {
 		t.Fatalf("ordered decoder = %v err=%v want=%v", decoded, err, wantDecoded)
 	}

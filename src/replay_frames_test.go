@@ -3,13 +3,16 @@ package opennox
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"image"
 	"testing"
 	"testing/iotest"
+	"unsafe"
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -105,6 +108,73 @@ func TestReplayPlaybackDeliversClientPacketsAtRecordedFrame(t *testing.T) {
 	}
 	if emptyPlayer.LastPacketFrame != recordedFrame+2 || stream.Len() != 0 {
 		t.Error("playback did not deliver the empty packet on its recorded frame")
+	}
+}
+
+func TestReplayPlaybackPreservesMixedInputLayouts(t *testing.T) {
+	previousReplay, previousEngine := replay, noxflags.GetEngine()
+	t.Cleanup(func() {
+		replay = previousReplay
+		noxflags.ResetEngine()
+		noxflags.SetEngine(previousEngine)
+	})
+	noxflags.ResetEngine()
+	noxflags.SetEngine(noxflags.EngineReplayRead)
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Server.Close)
+	const recordedFrame = 42
+	s.SetFrame(recordedFrame)
+	var recording bytes.Buffer
+	replay.recordingWriter = &recording
+	cases := []struct {
+		layout       player.InputWireLayout
+		body         string
+		kind         byte
+		spellEndData uint32
+		target       uint32
+	}{
+		{player.InputWireWestwood, westwoodInputBody, replayOpWestwoodClientPacket, 0x1234, 0},
+		{player.InputWireOpenNox, openNoxInputBody, replayOpClientPacket, 0x34, 0x1234},
+	}
+	for i, tc := range cases {
+		pl := s.Players.ResetInd(ntype.PlayerInd(i))
+		pl.StatusFlags = server.PlayerStatusMapReady
+		update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
+		unit, free := alloc.NewHigh(server.Object{})
+		*update = server.PlayerUpdateData{Player: pl}
+		*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+		pl.PlayerUnit = unit
+		t.Cleanup(func() {
+			pl.PlayerUnit = nil
+			free()
+			freeUpdate()
+		})
+		body, err := hex.DecodeString(tc.body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		packet := append([]byte{byte(netmsg.MSG_PLAYER_INPUT), byte(len(body))}, body...)
+		packet = append(packet, byte(netmsg.MSG_KEEP_ALIVE))
+		start := recording.Len()
+		s.recordReplayClientPacket_4D3450(pl, packet, tc.layout)
+		if raw := recording.Bytes()[start:]; raw[4] != tc.kind || !bytes.Equal(raw[10:], packet) {
+			t.Fatalf("layout %d was recorded as %x", tc.layout, raw)
+		}
+	}
+	replay.playbackReader = bytes.NewReader(recording.Bytes())
+	replay.openError, replay.playbackHeaderReady = nil, false
+	if err := s.dispatchReplayFrame_4D359E(false); err != nil {
+		t.Fatal(err)
+	}
+	for i, tc := range cases {
+		queue := s.Players.Control.Player(i)
+		values := make(map[player.CtrlCode]uint32)
+		for control := queue.First(); control != nil; control = queue.Next() {
+			values[control.Code] = control.Data
+		}
+		if len(values) != 7 || values[player.CCSpellPatternEnd] != tc.spellEndData || values[player.CCCastQueuedSpell] != tc.target || values[player.CCCastMostRecentSpell] != tc.target {
+			t.Fatalf("replayed layout %d = %v", tc.layout, values)
+		}
 	}
 }
 

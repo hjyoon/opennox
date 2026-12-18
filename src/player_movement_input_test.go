@@ -79,7 +79,7 @@ func TestPlayerOrientationControls42DC30(t *testing.T) {
 					t.Fatalf("queued control=%+v, want %+v at tick %d", event, wantControl, clock.now)
 				}
 			}
-			c.ctrl.preparePlayerInputPackets_42D510()
+			c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 			record := []byte{byte(player.CCOrientation), 0, 0, 0, byte(tc.wantFacing)}
 			wantWire := append([]byte{byte(netmsg.MSG_PLAYER_INPUT), byte(tc.wantControls * len(record))}, bytes.Repeat(record, tc.wantControls)...)
 			if got := c.ctrl.preparedInputPackets; !bytes.Equal(got, wantWire) {

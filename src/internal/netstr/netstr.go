@@ -240,6 +240,8 @@ type Options struct {
 	Port       int
 	Max        int
 	BufferSize int
+	// ExtendedPlayerInput offers or accepts OpenNox's prepared-spell target field.
+	ExtendedPlayerInput bool
 	// SendPoll polls additional data for sending.
 	// Caller must copy the data to provided buffer and return its size.
 	SendPoll  Handler
@@ -258,16 +260,17 @@ func (g *Streams) newStream(id int, opt *Options) *Conn {
 
 func (g *Streams) newStreamAt(ind int, id int, opt *Options) *Conn {
 	ns := &Conn{
-		g:         g,
-		ind:       ind,
-		id:        id,
-		max:       uint32(opt.Max),
-		seqRecv:   -1,
-		xorKey:    0,
-		sendPoll:  opt.SendPoll,
-		onReceive: opt.OnReceive,
-		onJoin:    opt.OnJoin,
-		checkPass: opt.CheckPass,
+		g:                   g,
+		ind:                 ind,
+		id:                  id,
+		max:                 uint32(opt.Max),
+		seqRecv:             -1,
+		xorKey:              0,
+		sendPoll:            opt.SendPoll,
+		onReceive:           opt.OnReceive,
+		onJoin:              opt.OnJoin,
+		checkPass:           opt.CheckPass,
+		extendedPlayerInput: opt.ExtendedPlayerInput,
 	}
 	ns.resetReliable()
 	if dsz := opt.BufferSize; dsz > 0 {

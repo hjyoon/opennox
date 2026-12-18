@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet/netmsg"
+	noxplayer "github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -82,7 +83,7 @@ func TestReplayConsolePlaybackKeepsFollowingPacketAndFrame(t *testing.T) {
 				recording.Write(binary.LittleEndian.AppendUint32(nil, uint32(len(command))))
 				recording.WriteString(command)
 			}
-			gameServer.recordReplayClientPacket_4D3450(player, []byte{byte(netmsg.MSG_CODE37)})
+			gameServer.recordReplayClientPacket_4D3450(player, []byte{byte(netmsg.MSG_CODE37)}, noxplayer.InputWireOpenNox)
 			replay.playbackReader = bytes.NewReader(recording.Bytes())
 			replay.playbackHeaderReady, replay.playbackConsoleEncoding = false, replayConsoleUnknown
 			replay.openError = nil

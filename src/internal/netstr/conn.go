@@ -11,6 +11,7 @@ import (
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server/netlib"
@@ -19,6 +20,9 @@ import (
 const (
 	awaitingClientAccept byte = 1 // GAME.EXE 00551EC5 checks the pending state.
 	clientAcceptComplete byte = 2 // GAME.EXE 00551F2D records MSG_CLIENT_ACCEPT.
+	// A connect request may offer this exact trailer. Only a peer that offers
+	// it receives a matching trailer on MSG_SERVER_ACCEPT.
+	extendedPlayerInputTag = "ONI\x01"
 )
 
 func decodeMessage(packet []byte, dst netmsg.Message) bool {
@@ -65,6 +69,8 @@ type Conn struct {
 	serverAcceptFrame    uint32 // PE32 connection +0xA0.
 	onJoin               JoinCheck
 	checkPass            CheckPassFunc
+	extendedPlayerInput  bool
+	playerInputLayout    player.InputWireLayout
 
 	pingSent     time.Duration
 	pingSentAt   time.Time
@@ -86,6 +92,10 @@ func (ns *Conn) IsHost() bool {
 		return false
 	}
 	return ns.ind == 0
+}
+
+func (ns *Conn) PlayerInputLayout() player.InputWireLayout {
+	return ns.playerInputLayout
 }
 
 func (ns *Conn) Player() ntype.PlayerInd {
@@ -237,7 +247,7 @@ func (ns *Conn) SendClientClose() {
 	ns.Close()
 }
 
-func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, from netip.AddrPort) int {
+func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, from netip.AddrPort, offer []byte) int {
 	if ns.g.IsHost() && ns.g.IsFlag4() {
 		return 0
 	}
@@ -294,7 +304,13 @@ func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, fro
 	out[2] = byte(netmsg.MSG_SERVER_ACCEPT)
 	binary.LittleEndian.PutUint32(out[3:], uint32(ind))
 	out[7] = key
-	seq, _ := ns2.SendReliable(out[:8])
+	accept := out[:8]
+	ns2.playerInputLayout = player.InputWireWestwood
+	if ns.extendedPlayerInput && string(offer) == extendedPlayerInputTag {
+		ns2.playerInputLayout = player.InputWireOpenNox
+		accept = append(accept, extendedPlayerInputTag...)
+	}
+	seq, _ := ns2.SendReliable(accept)
 
 	ns2.xorKey = key
 	ns2.handshakeState = awaitingClientAccept
@@ -501,7 +517,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 		default:
 			return 0
 		case netmsg.MSG_SERVER_CONNECT:
-			return ns.processServerConnect_5539B1(out, pidb, p1, from)
+			return ns.processServerConnect_5539B1(out, pidb, p1, from, packetCur)
 		case netmsg.MSG_SERVER_ACCEPT:
 			if len(packetCur) < 5 {
 				return 0
@@ -513,6 +529,10 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 			ns.id = ind
 			ns.data2hdr()[0] = byte(ind)
 			ns.xorKey = xor
+			if !ns.g.Responded && ns.extendedPlayerInput && ns.addr == from && string(packetCur) == extendedPlayerInputTag {
+				ns.playerInputLayout = player.InputWireOpenNox
+				packetCur = nil
+			}
 			ns.g.Responded = true
 		case codeErr2:
 			ns.id = -18

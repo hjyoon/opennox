@@ -67,7 +67,7 @@ func inputDelaySentinelRingR275(start, count int) CtrlEventHandler {
 func inputDelayPrepareR275(t *testing.T, c *Client, clock *inputDelayClockR275, wantCursor int, events []queuedControlEvent) []byte {
 	t.Helper()
 	before, reads := *c.ctrl, clock.reads
-	c.ctrl.preparePlayerInputPackets_42D510()
+	c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 	wantState, gotState := before, *c.ctrl
 	wantState.pendingReadIndex = wantCursor
 	wantState.preparedInputPackets, gotState.preparedInputPackets = nil, nil
@@ -295,7 +295,7 @@ func TestConsecutiveMouseActionPressesReachTheWire(t *testing.T) {
 				c.ctrl.frameInputTick = uint64(clock.now)
 				c.ctrl.enqueueControl(action, 0, press)
 				c.ctrl.suppressRepeatedControls_42DD20()
-				c.ctrl.preparePlayerInputPackets_42D510()
+				c.ctrl.preparePlayerInputPackets_42D510(player.InputWireOpenNox)
 				var expected []byte
 				if press {
 					expected = want

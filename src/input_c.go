@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
@@ -178,12 +179,12 @@ func initializeClientInput_430190() error {
 	return nil
 }
 
-func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
+func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler, layout player.InputWireLayout) {
 	c.handleRankKey(inp)
 	matches := c.collectMatchingControlBindings_42D220(inp)
 	activeBindings := resolveActiveControlBindings_42D375(matches, noxServer.Frame())
 	c.buildPlayerControls_42D6B0(inp.GetMousePos(), activeBindings)
-	c.preparePlayerInputPackets_42D510()
+	c.preparePlayerInputPackets_42D510(layout)
 }
 
 // resolveActiveControlBindings_42D375 compares matches in registration order.

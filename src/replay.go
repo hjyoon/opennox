@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"github.com/opennox/libs/log"
+	"github.com/opennox/libs/player"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -23,6 +24,8 @@ const (
 	replayOpMapStart       = 2 // GAME.EXE reads this opcode from 005B733A.
 	replayOpConsoleCommand = 3 // GAME.EXE reads this opcode from 005B7338.
 	replayOpSessionEnd     = 4 // GAME.EXE reads this opcode from 005B733B.
+	// OpenNox records the wire format of legacy peers for offline playback.
+	replayOpWestwoodClientPacket = 5
 
 	replayObserverPlayerID    = 0xFF // GAME.EXE 004D34EE and 004D3551.
 	replayOpcodeOffset_74E748 = 0x74E748 - 0x5D4594
@@ -101,14 +104,17 @@ func (s *Server) stopReplayRecording_4D33B0() {
 
 // recordReplayClientPacket_4D3450 writes the frame, player slot and packet.
 // GAME.EXE PE32 file offset 0xD3450.
-func (s *Server) recordReplayClientPacket_4D3450(player *server.Player, packet []byte) {
+func (s *Server) recordReplayClientPacket_4D3450(source *server.Player, packet []byte, layout player.InputWireLayout) {
 	if replay.recordingWriter == nil {
 		return
 	}
 	var recordHeader [10]byte
 	binary.LittleEndian.PutUint32(recordHeader[:4], s.Frame())
 	recordHeader[4] = replayOpClientPacket
-	recordHeader[5] = byte(player.Index()) // Original player slot at PE32 record offset 0x810.
+	if layout == player.InputWireWestwood {
+		recordHeader[4] = replayOpWestwoodClientPacket
+	}
+	recordHeader[5] = byte(source.Index()) // Original player slot at PE32 record offset 0x810.
 	binary.LittleEndian.PutUint32(recordHeader[6:], uint32(len(packet)))
 	replay.recordingWriter.Write(recordHeader[:])
 	replay.recordingWriter.Write(packet)
@@ -239,7 +245,7 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 	var payload []byte
 	for s.Frame() == replay.playbackFrame_74E74C {
 		switch replay.playbackOpcode_74E748 {
-		case replayOpClientPacket:
+		case replayOpClientPacket, replayOpWestwoodClientPacket:
 			if consolePass {
 				return nil
 			}
@@ -257,7 +263,11 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 				return fmt.Errorf("cannot read packet: %w", err)
 			}
 			// GAME.EXE 004D369D gives the original packet bytes and length to the server.
-			s.processClientPacket_51BAD0(playerIndex, payload)
+			layout := player.InputWireOpenNox
+			if replay.playbackOpcode_74E748 == replayOpWestwoodClientPacket {
+				layout = player.InputWireWestwood
+			}
+			s.processClientPacketWithTrace(playerIndex, payload, layout, nil)
 		case replayOpMapStart:
 			if consolePass {
 				return nil

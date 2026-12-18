@@ -34293,6 +34293,20 @@
       "purpose": "Visits the queue from newest to oldest in ready or sequence mode. Each attempt clears the send flag and schedules a new deadline 2000ms ahead."
     },
     {
+      "name": "recordDepartureInWestwoodMode_4DE5FA",
+      "address": "0x004DE5FA",
+      "size": 41,
+      "sha256": "b352b24f7978853adb6d08e466d35a1a5d20f6f6a862847342832e42ef19ac9f",
+      "purpose": "Selects Westwood connection mode and excludes chat before recording the departing player and reason."
+    },
+    {
+      "name": "recordPlayerStatsDisconnect_425E90",
+      "address": "0x00425E90",
+      "size": 63,
+      "sha256": "a822998d64101ad3d967091286c942d50d4d1b1469db94792532cfca12c1bd4d",
+      "purpose": "On an online non-Quest game, writes one byte in the tracked player statistics record."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

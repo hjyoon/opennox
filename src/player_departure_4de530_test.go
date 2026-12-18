@@ -1,16 +1,84 @@
 package opennox
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/opennox/libs/strman"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestPreparePlayerDepartureRecordsWestwoodStats(t *testing.T) {
+	s := NewServer(nil, nil, strman.New())
+	t.Cleanup(s.Server.Close)
+	oldServer := noxServer
+	noxServer = s
+	oldFlags := noxflags.GetGame()
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer = oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+
+	const recordCount, recordSize, reasonOffset = 8, 32, 21
+	records := memmap.PtrT[[recordCount][recordSize]byte](0x5D4594, 0x666DD0-0x5D4594)
+	oldRecords := *records
+	transferMask := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
+	questSaveMask := memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0)
+	importantMask := legacy.ImportantRecipientMaskPtr_85B404()
+	oldTransfers, oldQuestSaves, oldImportant := *transferMask, *questSaveMask, *importantMask
+	t.Cleanup(func() {
+		*records = oldRecords
+		*transferMask, *questSaveMask, *importantMask = oldTransfers, oldQuestSaves, oldImportant
+	})
+
+	for _, mode := range []int{0, 1, 2} {
+		legacy.SetConnectionMode_43AF50(mode)
+		for _, flags := range []noxflags.GameFlag{
+			0, noxflags.GameModeChat, noxflags.GameModeQuest,
+			noxflags.GameOnline | noxflags.GameModeArena,
+			noxflags.GameOnline | noxflags.GameModeChat,
+			noxflags.GameOnline | noxflags.GameModeQuest,
+		} {
+			noxflags.ResetGame()
+			noxflags.SetGame(flags)
+			for _, index := range []int32{-1, 0, 7} {
+				for _, reason := range []int8{server.PlayerDisconnectNormal, server.PlayerDisconnectTimedOut, server.PlayerDisconnectKicked} {
+					t.Run(fmt.Sprintf("mode-%d/flags-%x/index-%d/reason-%d", mode, uint32(flags), index, reason), func(t *testing.T) {
+						const playerIndex = 3
+						player := s.Players.ResetInd(playerIndex)
+						player.StatsRecordIndex = index
+						for i := range records {
+							for j := range records[i] {
+								records[i][j] = byte(i*recordSize + j)
+							}
+						}
+						want := *records
+						if mode == 1 && flags&noxflags.GameOnline != 0 &&
+							flags&(noxflags.GameModeChat|noxflags.GameModeQuest) == 0 && index >= 0 {
+							want[index][reasonOffset] = byte(reason)
+						}
+						s.preparePlayerDeparture_4DE530(playerIndex, reason)
+						for i := range want {
+							if records[i] != want[i] {
+								t.Errorf("stats record %d = %x, want %x", i, records[i], want[i])
+							}
+						}
+					})
+				}
+			}
+		}
+	}
+}
 
 func TestPreparePlayerDeparture4DE530ClearsPendingSavesWithoutActiveSlot(t *testing.T) {
 	s := NewServer(nil, nil, strman.New())

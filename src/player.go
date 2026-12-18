@@ -514,7 +514,8 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 			s.deletePlayerInventory_4DE790(departingPlayer.PlayerUnit)
 		}
 	}
-	if false && !noxflags.HasGame(noxflags.GameModeChat) {
+	// GAME.EXE 004DE5FA–004DE61B updates the Westwood match record.
+	if legacy.ConnectionMode_43AF70() == 1 && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.RecordPlayerStatsDisconnect_425E90(departingPlayer, disconnectReason)
 	}
 	if departingPlayer != nil {

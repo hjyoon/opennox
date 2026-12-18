@@ -5,10 +5,12 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"strings"
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	noxplayer "github.com/opennox/libs/player"
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -178,6 +180,12 @@ var (
 	_ encoding.BinaryUnmarshaler = &PlayerOpts{}
 )
 
+const (
+	clientOptionsTeamNameOffset  = 0x8E
+	clientOptionsJoinFlagsOffset = 0x98
+	maxWestwoodSquadAbbrevBytes  = clientOptionsJoinFlagsOffset - clientOptionsTeamNameOffset - 1
+)
+
 type PlayerOpts struct {
 	Info                server.PlayerInfo
 	Screen              image.Point
@@ -190,6 +198,10 @@ type PlayerOpts struct {
 }
 
 func (p *PlayerOpts) UnmarshalBinary(data []byte) error {
+	return p.unmarshalClientOptions(data, noxplayer.InputWireOpenNox)
+}
+
+func (p *PlayerOpts) unmarshalClientOptions(data []byte, layout noxplayer.InputWireLayout) error {
 	// TODO: MsgClientAccept
 	*p = PlayerOpts{}
 	if len(data) < 153 {
@@ -205,9 +217,26 @@ func (p *PlayerOpts) UnmarshalBinary(data []byte) error {
 	p.Serial = alloc.GoStringS(data[105:128])
 	p.WOLLoginName = alloc.GoStringS(data[128:138])
 	p.PrivateTeamID = int(int32(binary.LittleEndian.Uint32(data[138:142])))
-	p.PrivateTeamName = alloc.GoString16B(data[142:152])
-	p.JoinFlags = data[152]
+	teamName := data[clientOptionsTeamNameOffset:clientOptionsJoinFlagsOffset]
+	if layout == noxplayer.InputWireWestwood {
+		p.setWestwoodSquadAbbrev(alloc.GoStringS(teamName))
+	} else {
+		p.PrivateTeamName = alloc.GoString16B(teamName)
+	}
+	p.JoinFlags = data[clientOptionsJoinFlagsOffset]
 	return nil
+}
+
+func (p *PlayerOpts) setWestwoodSquadAbbrev(wire string) {
+	// GAME.EXE 004DD4DE formats the narrow tag with wide %S. In the
+	// game's C locale, 00405060 widens each unsigned byte to a UTF-16 unit.
+	wire, _, _ = strings.Cut(wire, "\x00")
+	p.westwoodSquadAbbrev = wire[:min(len(wire), maxWestwoodSquadAbbrevBytes)]
+	var name [maxWestwoodSquadAbbrevBytes]rune
+	for i := range len(p.westwoodSquadAbbrev) {
+		name[i] = rune(p.westwoodSquadAbbrev[i])
+	}
+	p.PrivateTeamName = string(name[:len(p.westwoodSquadAbbrev)])
 }
 
 func (p *PlayerOpts) MarshalBinary() ([]byte, error) {
@@ -221,18 +250,19 @@ func (p *PlayerOpts) MarshalBinary() ([]byte, error) {
 	alloc.StrCopy(data[105:128], p.Serial)
 	alloc.StrCopy(data[128:138], p.WOLLoginName)
 	binary.LittleEndian.PutUint32(data[138:142], uint32(p.PrivateTeamID))
+	teamName := data[clientOptionsTeamNameOffset:clientOptionsJoinFlagsOffset]
 	if p.westwoodSquadAbbrev != "" {
-		alloc.StrCopy(data[142:152], p.westwoodSquadAbbrev)
+		alloc.StrCopy(teamName, p.westwoodSquadAbbrev)
 	} else {
-		alloc.StrCopy16B(data[142:152], p.PrivateTeamName)
+		alloc.StrCopy16B(teamName, p.PrivateTeamName)
 	}
-	data[152] = p.JoinFlags
+	data[clientOptionsJoinFlagsOffset] = p.JoinFlags
 	return data, nil
 }
 
-func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte) int {
+func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte, layout noxplayer.InputWireLayout) int {
 	var opts PlayerOpts
-	if err := opts.UnmarshalBinary(data); err != nil {
+	if err := opts.unmarshalClientOptions(data, layout); err != nil {
 		panic(err)
 	}
 	return s.newPlayer(ind, &opts)

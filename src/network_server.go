@@ -32,13 +32,18 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		}
 		return true
 	}
+	opcode := netmsg.Op(packet[0])
+	if opcode == netmsg.MSG_CLIENT_ACCEPT && s.srvReg.westwood.account != nil {
+		// In a classic game the accept packet uses the Westwood squad tag
+		// even if the peer negotiated OpenNox's extended player input.
+		layout = noxplayer.InputWireWestwood
+	}
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) {
 		s.recordReplayClientPacket_4D3450(playerIndex, packet, layout)
 	}
-	opcode := netmsg.Op(packet[0])
 	switch opcode {
 	case netmsg.MSG_CLIENT_ACCEPT:
-		if s.newPlayerFromPacket(playerIndex, packet[1:]) == 0 {
+		if s.newPlayerFromPacket(playerIndex, packet[1:], layout) == 0 {
 			s.NetStr.ConnByPlayerInd(playerIndex).SendServerClose()
 		}
 		return true

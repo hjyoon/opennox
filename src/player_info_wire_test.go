@@ -7,9 +7,13 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/xwis"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -81,6 +85,72 @@ func TestPlayerOptsUsesPackedPlayerInfoWire(t *testing.T) {
 	}
 	if err := got.UnmarshalBinary(data[:152]); err == nil {
 		t.Fatal("short player options packet was accepted")
+	}
+}
+
+func TestWestwoodPlayerOptionsUseNarrowSquadAbbreviation(t *testing.T) {
+	for _, tc := range []struct {
+		field string
+		want  string
+	}{
+		{"", ""},
+		{"Brin", "Brin"},
+		{"ABCD12345", "ABCD12345"},
+		{"IX\x00padding", "IX"},
+		{"\x7f\x80\xe9\xff", "\x7f\u0080éÿ"},
+		{"s\x00l\x00o\x00t\x00\x00\x00", "s"},
+		{"0123456789", "012345678"},
+	} {
+		t.Run(tc.want, func(t *testing.T) {
+			options := PlayerOpts{Info: playerInfoPacketFixture(t), PrivateTeamID: 17, JoinFlags: 0x81}
+			packet, err := options.MarshalBinary()
+			if err != nil {
+				t.Fatal(err)
+			}
+			copy(packet[0x8e:0x98], tc.field)
+			var decoded PlayerOpts
+			if err := decoded.unmarshalClientOptions(packet, player.InputWireWestwood); err != nil {
+				t.Fatal(err)
+			}
+			if decoded.PrivateTeamName != tc.want || decoded.PrivateTeamID != 17 || decoded.JoinFlags != 0x81 {
+				t.Fatalf("team field % x decoded to %q, %d, flags %#x", tc.field, decoded.PrivateTeamName,
+					decoded.PrivateTeamID, decoded.JoinFlags)
+			}
+		})
+	}
+}
+
+func TestWestwoodPlayerOptionsMarkNarrowSquadTagInReplay(t *testing.T) {
+	world := server.NewHigh(nil, nil, strman.New())
+	defer world.Close()
+	host := &Server{Server: world}
+	host.srvReg.westwood.account = &xwis.Client{}
+	oldEngine, oldGame, oldWriter := noxflags.GetEngine(), noxflags.GetGame(), replay.recordingWriter
+	t.Cleanup(func() {
+		noxflags.ResetEngine()
+		noxflags.SetEngine(oldEngine)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldGame)
+		replay.recordingWriter = oldWriter
+	})
+	noxflags.UnsetGame(noxflags.GameModeQuest)
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	var record bytes.Buffer
+	replay.recordingWriter = &record
+	// A Quest character on a non-Quest server stops at the acceptance gate.
+	// The packet's encoding must already have been recorded there.
+	options := PlayerOpts{Info: playerInfoPacketFixture(t), PrivateTeamID: 17, JoinFlags: 0x80}
+	options.setWestwoodSquadAbbrev("Brin")
+	wire, err := options.MarshalBinary()
+	if err != nil {
+		t.Fatal(err)
+	}
+	packet := append([]byte{byte(netmsg.MSG_CLIENT_ACCEPT)}, wire...)
+	if !host.processClientPacketWithTrace(0, packet, player.InputWireOpenNox, nil) {
+		t.Fatal("client accept was not handled")
+	}
+	if got := record.Bytes(); len(got) != 10+len(packet) || got[4] != replayOpWestwoodClientPacket || !bytes.Equal(got[10:], packet) {
+		t.Fatalf("recorded packet = % x, want Westwood accept and its original bytes", got)
 	}
 }
 

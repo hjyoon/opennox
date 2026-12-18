@@ -927,8 +927,7 @@ func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 		// nickname copied from the channel's own-user record at 00438B2D.
 		playerOptions.WOLLoginName = game.LoginName()
 		playerOptions.PrivateTeamID = int(int32(game.SquadID))
-		playerOptions.PrivateTeamName = ""
-		playerOptions.westwoodSquadAbbrev = game.SquadAbbrev
+		playerOptions.setWestwoodSquadAbbrev(game.SquadAbbrev)
 	}
 	playerOptions.Info = *connectionProfile
 	return playerOptions

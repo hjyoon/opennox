@@ -18,8 +18,9 @@ func (files serverOptionWindowFiles) forLanguage(language int) string {
 	}
 }
 
-// GAME.EXE 004541F2, 004AD331 and 004BDFEC use language 2 when the font
-// height exceeds ten pixels. Otherwise they read the language at 0058D5C0.
+// The server option and Chat help constructors use language 2 when the
+// default font exceeds ten pixels. Otherwise they read 0058D5C0.
+// See GAME.EXE 004541F2, 00457575, 0049C571, 004AD331 and 004BDFEC.
 func serverOptionWindowLanguage() int {
 	language := GetServer().S().Strings().Lang()
 	render := GetClient().R2()

@@ -3689,6 +3689,13 @@
       "purpose": "Sends the unsigned score word at PE32 settings offset 0x36 and time byte at 0x38 as decimal UTF-16 to entries 006D3D88 and 006D3D8C. PE32 file offset 0x57460."
     },
     {
+      "name": "selectGameplayControlsWindowFile_457564",
+      "address": "0x00457564",
+      "size": 48,
+      "sha256": "1363256b59dbe0540c0bb7c62883a69237842d837f257ba2492952340d5f80b2",
+      "purpose": "Selects the Gameplay Controls window file by language and the default font height before calling the WND loader."
+    },
+    {
       "name": "sizeServerOptionModeList_457A10",
       "address": "0x00457A10",
       "size": 142,
@@ -8440,6 +8447,13 @@
       "size": 40,
       "sha256": "fe775c0df9bebd43e3179b0661892ec18beb2d9353705269d2a72c6ae139cdf3",
       "purpose": "Scan the transient list by identity up to its live count at 00712C88. PE32 file offset 0x09C538."
+    },
+    {
+      "name": "selectChatHelpWindowFile_49C560",
+      "address": "0x0049C560",
+      "size": 45,
+      "sha256": "369d8248876a982bc7cbda3c174e35ab0a742c441a4edae07d2eba4ce5800f36",
+      "purpose": "Selects the Chat Help window file by language and the default font height before calling the WND loader."
     },
     {
       "name": "openGameConnectionType_49C820",
@@ -39139,6 +39153,13 @@
       "purpose": "Seven mode records and a zero-key terminator. Each 12-byte PE32 record contains the localization key, a runtime title pointer initialized to zero, and the mode flag. PE32 file offset 0x1A6A80."
     },
     {
+      "name": "gameplayControlsWindowFilePointers_5A6AE0",
+      "address": "0x005A6AE0",
+      "size": 40,
+      "sha256": "c7e499688cb876e77acb5d87ca0bae5f7676864ddb8b5d57c9485271fd30c062",
+      "purpose": "Nine Gameplay Controls window file pointers and their original null terminator."
+    },
+    {
       "name": "serverOptionCTFModeKey_5A6B08",
       "address": "0x005A6B08",
       "size": 4,
@@ -39186,6 +39207,13 @@
       "size": 16,
       "sha256": "47dabe3ef37aa5d25dd95c18e22f5eda7d28e8f1d0f41c14a66c0800366df281",
       "purpose": "Chat localization key. PE32 file offset 0x1A6B3C."
+    },
+    {
+      "name": "gameplayControlsWindowFileNames_5A6B4C",
+      "address": "0x005A6B4C",
+      "size": 141,
+      "sha256": "9865ffd459c420170bf017739db538617a7b355296aeca1c916c4da70c9da68c",
+      "purpose": "The original Gameplay Controls resource name strings targeted by the pointer table at 005A6AE0."
     },
     {
       "name": "serverOptionModeTitlesSource_5A6BDC",
@@ -39977,6 +40005,13 @@
       "size": 12,
       "sha256": "00fbe8b34293f64f5599cb64745ad5de100a612e25c6649d629630fde2579204",
       "purpose": "the original NUL-terminated effect type lookup name HarpoonRope"
+    },
+    {
+      "name": "chatHelpWindowResources_5AF2A0",
+      "address": "0x005AF2A0",
+      "size": 157,
+      "sha256": "e8ad4b784e59cac16e779645b8260e636775d4f25a9ae514bc2869da62cd8207",
+      "purpose": "Nine Chat Help resource pointers, the null terminator, and the original window file names."
     },
     {
       "name": "gameConnectionTypeKeys_5AF440",

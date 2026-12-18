@@ -13,19 +13,20 @@ import (
 )
 
 const (
-	serverOptionLadderLabelID               = 10210
-	serverOptionsResourceNamesOffset_5A6AE0 = 129760 // GAME.EXE 0x45757F looks up the window file by language.
-	serverOptionNameEntryID                 = 10101
-	serverOptionMapListID                   = 10114
-	serverOptionModeButtonID                = 10119
-	serverOptionModeListID                  = 10120
-	serverOptionScoreLimitID                = 10134
-	serverOptionTimeLimitID                 = 10135
-	serverOptionResetRulesButtonID          = 10141
+	serverOptionLadderLabelID      = 10210
+	serverOptionNameEntryID        = 10101
+	serverOptionMapListID          = 10114
+	serverOptionModeButtonID       = 10119
+	serverOptionModeListID         = 10120
+	serverOptionScoreLimitID       = 10134
+	serverOptionTimeLimitID        = 10135
+	serverOptionResetRulesButtonID = 10141
 )
 
 var serverOptionProcC, serverOptionKeyC, serverOptionDrawC unsafe.Pointer
 var serverOptionsAutoAssignTipC, serverOptionsTeamDamageTipC unsafe.Pointer
+
+var serverOptionsWindowFiles_5A6AE0 = serverOptionWindowFiles{regular: "servopts.wnd", tall: "lservopt.wnd"}
 
 func Nox_xxx_guiServerOptsLoad_457500() { openServerOptionsWindow_457500() }
 
@@ -44,15 +45,10 @@ func openServerOptionsWindow_457500() int {
 			intrusiveListClear425760(serverOptionsRuleNotes_6D3B58)
 		}
 	}
-	render := GetClient().R2()
-	language := int32(GetServer().S().Strings().Lang())
-	if int32(render.FontHeight(render.GetFonts().AsFont(nil))) > 10 {
-		language = 2
+	resource := serverOptionsWindowFiles_5A6AE0.forLanguage(serverOptionWindowLanguage())
+	if resource == "" {
+		resource = serverOptionsWindowFiles_5A6AE0.regular
 	}
-	if language < 0 || language >= 9 {
-		language = 0
-	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, serverOptionsResourceNamesOffset_5A6AE0+4*uintptr(language))))
 	initializer := serverOptionEventCallback
 	if serverOptionProcC != nil {
 		initializer = gui.WrapFuncC(serverOptionProcC)
@@ -65,7 +61,7 @@ func openServerOptionsWindow_457500() int {
 	if root == nil {
 		return 0
 	}
-	render.SetTabWidth(100)
+	GetClient().R2().SetTabWidth(100)
 	root.SetPos(image.Pt(int(int32(clientDisplayStorageNative.width)-int32(root.SizeVal.X)-10), 0))
 	if serverOptionKeyC != nil {
 		root.SetInputProcC(serverOptionKeyC)

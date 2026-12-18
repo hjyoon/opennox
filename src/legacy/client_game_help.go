@@ -16,14 +16,14 @@ import (
 const gameHelpSource = `C:\NoxPost\src\client\Gui\chathelp.c`
 
 var gameHelpProcC unsafe.Pointer
+var chatHelpWindowFiles_5AF2A0 = serverOptionWindowFiles{regular: "sanchlp.wnd", tall: "lsanchlp.wnd"}
 
 func showClientGameHelp() {
-	language := int32(GetServer().S().Strings().Lang())
-	render := GetClient().R2()
-	if int32(render.FontHeight(render.GetFonts().AsFont(nil))) > 10 {
-		language = 2
+	resource := chatHelpWindowFiles_5AF2A0.forLanguage(serverOptionWindowLanguage())
+	if resource == "" {
+		gameSetupWindows.help = nil
+		return
 	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 164512+4*uintptr(language))))
 	initializer := gameHelpEvent
 	if gameHelpProcC != nil {
 		initializer = gui.WrapFuncC(gameHelpProcC)

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"net"
+	"net/netip"
+	"strconv"
 	"time"
 )
 
@@ -33,17 +35,31 @@ func wolStatsProductSKU() uint32 {
 	return wolProductSKU_4200E0()
 }
 
-// WOLAPI.dll 2100F0B0 gives NetUtil 45 seconds for a Gameres request.
-const wolGameresTimeout = 45 * time.Second
+const (
+	wolGameresTimeout         = 45 * time.Second       // WOLAPI.dll 2100F0B0
+	wolGameresConnectInterval = 200 * time.Millisecond // WOLAPI.dll 21001EA7
+)
 
 // NetUtil owns the request slot for the lifetime of Westwood Online. Leaving
 // a game channel does not retire a pending result upload.
 var wolGameresUpload *wolGameresRequest
 
 type wolGameresRequest struct {
-	deadline time.Time
-	cancel   context.CancelFunc
-	done     <-chan struct{}
+	deadline     time.Time
+	retryConnect time.Time
+	address      netip.AddrPort
+	packet       []byte
+	socket       wolGameresSocket
+	connected    bool
+	lookup       <-chan netip.Addr
+	cancelLookup context.CancelFunc
+}
+
+type wolGameresSocket interface {
+	connect(netip.AddrPort) (connected bool, err error)
+	ready() bool
+	write([]byte) (int, error) // A zero count without an error means the socket would block.
+	close()
 }
 
 // GAME.EXE 0040DEA0 returns whether WOLAPI.dll 2100EFF3 accepted the
@@ -53,51 +69,115 @@ func startWOLGameresUpload_40DEA0(endpoint string, packet []byte) bool {
 	if len(packet) == 0 || wolGameresUpload != nil {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), wolGameresTimeout)
-	deadline, _ := ctx.Deadline()
-	done := make(chan struct{})
-	wolGameresUpload = &wolGameresRequest{deadline: deadline, cancel: cancel, done: done}
-	go func() {
-		defer close(done)
-		_ = sendWOLGameres(ctx, endpoint, packet)
-	}()
+	host, portText, err := net.SplitHostPort(endpoint)
+	if err != nil || host == "" {
+		return false
+	}
+	port, err := strconv.ParseUint(portText, 10, 16)
+	if err != nil || port == 0 {
+		return false
+	}
+	req := &wolGameresRequest{
+		deadline: time.Now().Add(wolGameresTimeout),
+		address:  netip.AddrPortFrom(netip.Addr{}, uint16(port)),
+		packet:   bytes.Clone(packet),
+	}
+	if host[0] >= '0' && host[0] <= '9' {
+		// WOLAPI.dll 21001D36 passes digit-leading hosts to inet_addr.
+		req.address = netip.AddrPortFrom(parseLegacyIPv4(host), uint16(port))
+		req.connect()
+	} else {
+		ctx, cancel := context.WithDeadline(context.Background(), req.deadline)
+		lookup := make(chan netip.Addr, 1)
+		req.lookup, req.cancelLookup = lookup, cancel
+		resolver := net.DefaultResolver
+		go func() {
+			addrs, _ := resolver.LookupNetIP(ctx, "ip4", host)
+			var ip netip.Addr
+			if len(addrs) != 0 {
+				ip = addrs[0].Unmap()
+			}
+			lookup <- ip
+		}()
+	}
+	wolGameresUpload = req
 	return true
 }
 
-func sendWOLGameres(ctx context.Context, endpoint string, packet []byte) error {
-	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp4", endpoint)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-	if deadline, ok := ctx.Deadline(); ok {
-		if err := conn.SetWriteDeadline(deadline); err != nil {
-			return err
+func (req *wolGameresRequest) connect() {
+	if req.socket == nil {
+		socket, err := openWOLGameresSocket()
+		if err != nil {
+			return
 		}
+		req.socket = socket
 	}
-	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
-	defer stop()
-	if err := ctx.Err(); err != nil {
-		return err
+	connected, err := req.socket.connect(req.address)
+	if err != nil {
+		// WOLAPI.dll 21001F0D replaces a failed socket and tries again
+		// on a subsequent pump, within the original request's deadline.
+		req.socket.close()
+		req.socket = nil
 	}
-
-	// WOLAPI.dll 2100F796 drains the packet, then closes the socket. The
-	// original game does not consume a response packet from Gameres.
-	_, err = bytes.NewReader(packet).WriteTo(conn)
-	return err
+	req.connected = connected
 }
 
-func (req *wolGameresRequest) finished(now time.Time) bool {
-	// WOLAPI.dll 2100F72D expires the request in the pump once the clock
-	// has passed the deadline, even while the socket is still connecting.
+// advance performs one nonblocking NetUtil update. The game thread owns the
+// socket and packet; only hostname lookup runs in the background.
+func (req *wolGameresRequest) advance(now time.Time) bool {
 	if now.After(req.deadline) {
 		return true
 	}
-	select {
-	case <-req.done:
-		return true
-	default:
+	if req.lookup != nil {
+		select {
+		case ip := <-req.lookup:
+			req.lookup = nil
+			req.cancelLookup()
+			req.cancelLookup = nil
+			if !ip.Is4() {
+				return true
+			}
+			req.address = netip.AddrPortFrom(ip, req.address.Port())
+			req.connect()
+		default:
+		}
 		return false
+	}
+	if !req.connected {
+		req.connected = req.socket != nil && req.socket.ready()
+		if !req.connected {
+			if req.socket == nil {
+				req.connect()
+			} else if !now.Before(req.retryConnect) {
+				req.retryConnect = now.Add(wolGameresConnectInterval)
+				req.connect()
+			}
+			// WOLAPI.dll 2100F75B waits for the next pump even when
+			// Connect establishes the socket during this call.
+			return false
+		}
+	}
+	// WOLAPI.dll 2100F796 drains the queue and closes the socket without
+	// reading a response. Keep any tail that would block for the next pump.
+	for len(req.packet) != 0 {
+		n, err := req.socket.write(req.packet)
+		if err != nil {
+			return true
+		}
+		if n == 0 {
+			return false
+		}
+		req.packet = req.packet[n:]
+	}
+	return true
+}
+
+func (req *wolGameresRequest) close() {
+	if req.cancelLookup != nil {
+		req.cancelLookup()
+	}
+	if req.socket != nil {
+		req.socket.close()
 	}
 }
 
@@ -106,13 +186,13 @@ func (req *wolGameresRequest) finished(now time.Time) bool {
 func CancelWOLGameresUpload() {
 	if req := wolGameresUpload; req != nil {
 		wolGameresUpload = nil
-		req.cancel()
+		req.close()
 	}
 }
 
-// PumpWOLNetUtil_40DF90 retires asynchronous Westwood results and ladder requests.
+// PumpWOLNetUtil_40DF90 advances Westwood result reports and ladder requests.
 func PumpWOLNetUtil_40DF90() {
-	if req := wolGameresUpload; req != nil && req.finished(time.Now()) {
+	if req := wolGameresUpload; req != nil && req.advance(time.Now()) {
 		CancelWOLGameresUpload()
 	}
 	PumpWOLLadder_40DF90()

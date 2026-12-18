@@ -3,9 +3,12 @@ package legacy
 import (
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
+	"os"
 	"testing"
 	"time"
 
@@ -89,6 +92,17 @@ func TestWOLStatsReportSendsEnvelopeAndRejectsConcurrentUpload(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
+	if err := conn.SetReadDeadline(time.Now().Add(25 * time.Millisecond)); err != nil {
+		t.Fatal(err)
+	}
+	var oneByte [1]byte
+	if n, err := conn.Read(oneByte[:]); n != 0 || !errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Fatalf("Gameres wrote before the NetUtil pump: n = %d, err = %v", n, err)
+	}
+	PumpWOLNetUtil_40DF90()
+	if wolGameresUpload != nil {
+		t.Fatal("one NetUtil pump did not release the ready Gameres slot")
+	}
 	if err := conn.SetReadDeadline(deadline); err != nil {
 		t.Fatal(err)
 	}
@@ -100,30 +114,39 @@ func TestWOLStatsReportSendsEnvelopeAndRejectsConcurrentUpload(t *testing.T) {
 		binary.BigEndian.Uint16(packet[:2]) != uint16(packetSize) || binary.BigEndian.Uint16(packet[8:10]) != 20 {
 		t.Fatalf("invalid Gameres envelope %x, want a %d-byte binary field", packet, packetSize)
 	}
-	select {
-	case <-wolGameresUpload.done:
-	case <-time.After(5 * time.Second):
-		t.Fatal("Gameres upload remained active after closing the socket")
+	const finalWire = "\x00\x1c\x00\x00CNTL\x00\x14\x00\x0dFinal fixture\x00\x00\x00"
+	finalPacket := []byte(finalWire)
+	if !startWOLGameresUpload_40DEA0(relay.Addr().String(), finalPacket) {
+		t.Fatal("Gameres did not accept the next report after one pump")
 	}
+	clear(finalPacket)
+	finalConn, err := relay.AcceptTCP()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer finalConn.Close()
 	PumpWOLNetUtil_40DF90()
-	if wolGameresUpload != nil {
-		t.Fatal("NetUtil pump did not release the Gameres slot")
+	if err := finalConn.SetReadDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	final, err := io.ReadAll(finalConn)
+	if err != nil || string(final) != finalWire {
+		t.Fatalf("second report = %x (%v), want %x", final, err, finalWire)
 	}
 }
 
-func TestWOLStatsPumpReleasesExpiredUploadWhileWorkerIsPending(t *testing.T) {
+func TestWOLStatsPumpReleasesExpiredLookup(t *testing.T) {
 	t.Cleanup(CancelWOLGameresUpload)
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	deadline := time.Now().Add(-time.Second)
-	workerDone := make(chan struct{})
-	req := &wolGameresRequest{deadline: deadline, cancel: cancel, done: workerDone}
+	req := &wolGameresRequest{deadline: deadline, cancelLookup: cancel, lookup: make(chan netip.Addr)}
 	wolGameresUpload = req
 
-	if req.finished(deadline.Add(-time.Microsecond)) || req.finished(deadline) {
+	if req.advance(deadline.Add(-time.Microsecond)) || req.advance(deadline) {
 		t.Fatal("NetUtil expired an unfinished report before its deadline had passed")
 	}
-	if !req.finished(deadline.Add(time.Microsecond)) {
+	if !req.advance(deadline.Add(time.Microsecond)) {
 		t.Fatal("NetUtil still waited for the worker after the deadline")
 	}
 
@@ -131,6 +154,67 @@ func TestWOLStatsPumpReleasesExpiredUploadWhileWorkerIsPending(t *testing.T) {
 	if wolGameresUpload != nil || ctx.Err() != context.Canceled {
 		t.Fatal("NetUtil did not release and cancel the expired report")
 	}
+}
+
+func TestWOLStatsPumpDefersNewConnectionAndRetainsUnsentBytes(t *testing.T) {
+	now := time.Now()
+	socket := &testGameresSocket{connectsImmediately: true}
+	req := &wolGameresRequest{deadline: now.Add(wolGameresTimeout), socket: socket, packet: []byte("first report")}
+	if req.advance(now) || socket.connects != 1 || len(socket.sent) != 0 {
+		t.Fatal("NetUtil wrote during the pump that completed the connection")
+	}
+
+	socket.budget = 4
+	if req.advance(now) || string(socket.sent) != "firs" || string(req.packet) != "t report" {
+		t.Fatalf("after partial send: wrote %q, remaining %q", socket.sent, req.packet)
+	}
+
+	socket.budget = 32
+	if !req.advance(now) || string(socket.sent) != "first report" {
+		t.Fatalf("after resuming: wrote %q, remaining %q", socket.sent, req.packet)
+	}
+}
+
+func TestWOLStatsPumpRetriesConnectingSocketAtNativeInterval(t *testing.T) {
+	now := time.Now()
+	socket := &testGameresSocket{}
+	req := &wolGameresRequest{deadline: now.Add(wolGameresTimeout), socket: socket}
+	req.connect()
+	firstRetry := now.Add(time.Microsecond)
+	for _, step := range []struct {
+		at       time.Time
+		connects int
+	}{
+		{firstRetry, 2},
+		{firstRetry.Add(wolGameresConnectInterval - time.Microsecond), 2},
+		{firstRetry.Add(wolGameresConnectInterval), 3},
+	} {
+		if req.advance(step.at) || socket.connects != step.connects {
+			t.Fatalf("after %v: connect calls = %d, want %d", step.at.Sub(now), socket.connects, step.connects)
+		}
+	}
+}
+
+type testGameresSocket struct {
+	connectsImmediately bool
+	connects            int
+	budget              int
+	sent                []byte
+}
+
+func (s *testGameresSocket) connect(netip.AddrPort) (bool, error) {
+	s.connects++
+	return s.connectsImmediately, nil
+}
+
+func (*testGameresSocket) ready() bool { return false }
+func (*testGameresSocket) close()      {}
+
+func (s *testGameresSocket) write(packet []byte) (int, error) {
+	n := min(len(packet), s.budget)
+	s.sent = append(s.sent, packet[:n]...)
+	s.budget -= n
+	return n, nil
 }
 
 func testGameresEndpoint(title, host string, port int) *wolServiceEntry {

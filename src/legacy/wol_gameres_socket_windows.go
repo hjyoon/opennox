@@ -1,0 +1,55 @@
+package legacy
+
+import (
+	"net/netip"
+
+	"golang.org/x/sys/windows"
+)
+
+type systemGameresSocket windows.Handle
+
+func openWOLGameresSocket() (wolGameresSocket, error) {
+	fd, err := windows.WSASocket(windows.AF_INET, windows.SOCK_STREAM, windows.IPPROTO_TCP, nil, 0, windows.WSA_FLAG_NO_HANDLE_INHERIT)
+	if err != nil {
+		return nil, err
+	}
+	const fionbio = 0x8004667e // Winsock FIONBIO, _IOW('f', 126, u_long).
+	nonblocking := [4]byte{1}
+	var written uint32
+	if err := windows.WSAIoctl(fd, fionbio, &nonblocking[0], uint32(len(nonblocking)), nil, 0, &written, nil, 0); err != nil {
+		_ = windows.Closesocket(fd)
+		return nil, err
+	}
+	return systemGameresSocket(fd), nil
+}
+
+func (s systemGameresSocket) connect(address netip.AddrPort) (bool, error) {
+	err := windows.Connect(windows.Handle(s), &windows.SockaddrInet4{Port: int(address.Port()), Addr: address.Addr().As4()})
+	switch err {
+	case nil, windows.WSAEISCONN:
+		return true, nil
+	case windows.WSAEWOULDBLOCK, windows.WSAEINPROGRESS, windows.WSAEALREADY:
+		return false, nil
+	default:
+		return false, err
+	}
+}
+
+func (s systemGameresSocket) ready() bool {
+	_, err := windows.Getpeername(windows.Handle(s))
+	return err == nil
+}
+
+func (s systemGameresSocket) write(packet []byte) (int, error) {
+	buf := windows.WSABuf{Len: uint32(len(packet)), Buf: &packet[0]}
+	var sent uint32
+	err := windows.WSASend(windows.Handle(s), &buf, 1, &sent, 0, nil, nil)
+	if err == windows.WSAEWOULDBLOCK {
+		return int(sent), nil
+	}
+	return int(sent), err
+}
+
+func (s systemGameresSocket) close() {
+	_ = windows.Closesocket(windows.Handle(s))
+}

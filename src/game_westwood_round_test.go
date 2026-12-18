@@ -5,11 +5,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -141,9 +143,19 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			}
 			s.maybeStopRegister()
 			allowLookup()
-			report, err := gameres.AcceptTCP()
-			require.NoError(t, err)
+			var report *net.TCPConn
+			for report == nil && ctx.Err() == nil {
+				legacy.PumpWOLNetUtil_40DF90()
+				require.NoError(t, gameres.SetDeadline(time.Now().Add(5*time.Millisecond)))
+				var acceptErr error
+				report, acceptErr = gameres.AcceptTCP()
+				if !errors.Is(acceptErr, os.ErrDeadlineExceeded) {
+					require.NoError(t, acceptErr)
+				}
+			}
+			require.NotNil(t, report, "Gameres connection was never established")
 			defer report.Close()
+			legacy.PumpWOLNetUtil_40DF90()
 			require.NoError(t, report.SetReadDeadline(deadline))
 			packet, err := io.ReadAll(report)
 			require.NoError(t, err)

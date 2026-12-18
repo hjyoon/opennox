@@ -29,7 +29,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const pendingCharacterSaveTransfersOffset_6552F8 = 527716 // GAME.EXE 0x419EC2 sets the player bit.
 const (
 	coopSaveHeaderBit8Offset_751F58 = 1563076 // GAME.EXE 0x4DB47A reads the word that supplies save header bit 8.
 )
@@ -417,22 +416,6 @@ func finishQuestShutdownSaves_4DCE30() {
 	requestShutdown_446140()
 }
 
-func hasPendingCharacterSaveTransfers_419F00() bool {
-	return *memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) != 0
-}
-
-func setCharacterSaveTransferPending_419EB0(playerIndex ntype.PlayerInd, pending int) {
-	if pending == 1 {
-		*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) |= 1 << playerIndex
-	} else {
-		*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) &^= 1 << playerIndex
-	}
-}
-
-func characterSaveTransferPending_419EE0(playerIndex ntype.PlayerInd) bool {
-	return (*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) & (1 << playerIndex)) != 0
-}
-
 func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 	allowed := true
 	if coopSave.delayFrames != 0 && coopSave.delayFrames+coopSave.requestFrame > unit.Server().Frame() {
@@ -455,7 +438,7 @@ func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 
 func pollQuestShutdownSaves_4DCE00() {
 	if questShutdownAfterSaveTransfers_751F38 {
-		if !hasPendingCharacterSaveTransfers_419F00() {
+		if !legacy.PendingCharacterSaveTransfers_419F00() {
 			finishQuestShutdownSaves_4DCE30()
 			questShutdownAfterSaveTransfers_751F38 = false
 		}
@@ -715,8 +698,8 @@ func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 		return
 	}
 	if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
-		if characterSaveTransferPending_419EE0(player.PlayerIndex()) {
-			markQuestDisconnectAfterSave_4D7960(update.Player.Index())
+		if legacy.CharacterSaveTransferPending_419EE0(player.PlayerIndex()) {
+			legacy.MarkQuestDisconnectAfterSave_4D7960(update.Player.PlayerIndex())
 			return
 		}
 		tempPath := datapath.Save("_temp_.dat")
@@ -726,15 +709,11 @@ func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 		}
 		ifs.Remove(tempPath)
 		if disconnectAfterSave {
-			markQuestDisconnectAfterSave_4D7960(update.Player.Index())
+			legacy.MarkQuestDisconnectAfterSave_4D7960(update.Player.PlayerIndex())
 		}
 	} else {
 		s.PlayerDisconnect(s.Players.ByInd(player.PlayerIndex()), 4)
 	}
-}
-
-func markQuestDisconnectAfterSave_4D7960(playerIndex int) {
-	*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) |= 1 << playerIndex
 }
 
 func serverPlayerSaveBufferSize_41CC50(path string) int64 {
@@ -806,7 +785,7 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	if playerIndex < 0 || int(playerIndex) >= len(s.characterSaveGeneration) {
 		return false
 	}
-	if characterSaveTransferPending_419EE0(playerIndex) {
+	if legacy.CharacterSaveTransferPending_419EE0(playerIndex) {
 		return false
 	}
 	size := serverPlayerSaveBufferSize_41CC50(path)
@@ -828,11 +807,11 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	_ = f.Close() // GAME.EXE 0041D043 closes before setting the pending bit.
 	generation := s.characterSaveGeneration[playerIndex] + 1
 	s.characterSaveGeneration[playerIndex] = generation
-	setCharacterSaveTransferPending_419EB0(playerIndex, 1)
+	legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 1)
 	clearPending := func() {
 		// A late abort may belong to an earlier transfer on the same player slot.
 		if s == noxServer && s.characterSaveGeneration[playerIndex] == generation {
-			setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+			legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 0)
 		}
 	}
 	const act = server.NetXferSavedata
@@ -852,23 +831,20 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	return started
 }
 
+// GAME.EXE 004DD0DA, 004DD0F5 and 004DD10B reload the player from the cached update.
 func finishQuestPlayerSaveTransfer_4DD0B0(playerUnit *server.Object) {
 	unit := asObjectS(playerUnit)
 	if unit == nil {
 		return
 	}
 	s := noxServer
-	player := unit.ControllingPlayer()
-	if questDisconnectAfterSave_4D7980(player.Index()) {
-		s.PlayerDisconnect(s.Players.ByInd(player.PlayerIndex()), 4)
-	} else {
-		setCharacterSaveTransferPending_419EB0(player.PlayerIndex(), 0)
-		s.SendQuestSaveTransferStatus_4DCF80(player.PlayerIndex(), 0)
+	update := unit.UpdateDataPlayer()
+	if legacy.QuestDisconnectAfterSave_4D7980(ntype.PlayerInd(update.Player.PlayerInd)) {
+		s.PlayerDisconnect(s.Players.ByInd(ntype.PlayerInd(update.Player.PlayerInd)), 4)
+		return
 	}
-}
-
-func questDisconnectAfterSave_4D7980(playerIndex int) bool {
-	return (*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) & (1 << playerIndex)) != 0
+	legacy.SetCharacterSaveTransferPending_419EB0(ntype.PlayerInd(update.Player.PlayerInd), 0)
+	s.SendQuestSaveTransferStatus_4DCF80(ntype.PlayerInd(update.Player.PlayerInd), 0)
 }
 
 func campaignStageForSave_450750() byte {

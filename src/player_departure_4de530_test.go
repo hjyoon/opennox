@@ -19,7 +19,7 @@ func TestPreparePlayerDeparture4DE530ClearsPendingSavesWithoutActiveSlot(t *test
 	noxServer = s
 	t.Cleanup(func() { noxServer = previousServer })
 
-	transferMask := memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8)
+	transferMask := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
 	questSaveMask := memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0)
 	previousTransfers, previousQuestSaves := *transferMask, *questSaveMask
 	t.Cleanup(func() {
@@ -43,7 +43,7 @@ func TestDepartureRetiresOnlyTheDepartingPlayersMapTransfer(t *testing.T) {
 	noxServer = s
 	t.Cleanup(func() { noxServer = previousServer })
 
-	transferMask := memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8)
+	transferMask := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
 	questSaveMask := memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0)
 	previousTransfers, previousQuestSaves := *transferMask, *questSaveMask
 	t.Cleanup(func() {

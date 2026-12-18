@@ -23,6 +23,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
+	"github.com/opennox/opennox/v1/internal/questwire"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -639,11 +640,8 @@ func (s *Server) DestroyEveryChat528D60() {
 }
 
 func (s *Server) SendQuestSaveTransferStatus_4DCF80(playerIndex ntype.PlayerInd, status byte) {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_GAUNTLET)
-	buf[1] = 28
-	buf[2] = status
-	s.QueueSequencedImportantPacket_4E5390(int(playerIndex), buf[:3], nil, 0)
+	packet := [questwire.SaveTransferSize]byte{byte(netmsg.MSG_GAUNTLET), questwire.SaveTransferStatus, status}
+	s.QueueSequencedImportantPacket_4E5390(int(playerIndex), packet[:], nil, 0)
 }
 
 func (s *Server) NetSendServerQuit() {

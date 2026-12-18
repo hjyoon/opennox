@@ -15,7 +15,8 @@ var clientQuestPacketSizes = [...]uint8{
 	questwire.Scoreboard: questwire.ScoreboardSize,
 	13:                   69, 14: 69, 15: 4, 16: 12, 17: 4, 18: 4, 19: 4,
 	20: 2, 21: 8, 22: 5, 23: 5, 24: 3, 25: 7, 26: 6,
-	28: 3, 29: 4, 30: 5, 31: 5, 32: 5, 33: 52,
+	questwire.SaveTransferStatus: questwire.SaveTransferSize,
+	29:                           4, 30: 5, 31: 5, 32: 5, 33: 52,
 }
 
 func clientQuestPacket(data []byte) int {
@@ -114,7 +115,7 @@ func clientQuestPacket(data []byte) int {
 		requestServerKeySharingVisibility_4BFBB0(uintptr(data[2]))
 	case 26:
 		spawnPointSparks_499610(memmap.Int32(0x5D4594, 1200788), 25, 500, 25, int32(int16(word(2))), int32(int16(word(4))))
-	case 28:
+	case questwire.SaveTransferStatus:
 		SetQuestSaveTransferStatus_41D1A0(int(data[2]))
 	case 29:
 		updateInventoryPlayerLevel(int32(word(2)))

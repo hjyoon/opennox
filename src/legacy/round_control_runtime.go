@@ -7,16 +7,12 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const serverOptionsDirtyOffset_6D3DA4 = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
 
-const (
-	QuestDisconnectAfterSaveOffset_7504E0 = 1556300 // GAME.EXE 0x4D796B sets the disconnect-after-save player bit.
-	questSaveTransferStatusOffset_6552FC  = 527720  // GAME.EXE 0x41D1A4 stores the client-side transfer status.
-)
+const questSaveTransferStatusOffset_6552FC = 527720 // GAME.EXE 0041D1A4 stores the client-side transfer status.
 
 func RegisteredTeamCount_417DE0() int { return int(registeredTeamCount_417DE0()) }
 
@@ -50,17 +46,6 @@ func ServerOptionsOpen_459DA0() int { return bool2int(serverWindows.options != n
 
 func Nox_xxx_cliSetSettingsAcquired_4169D0(value int) {
 	settingsAcquiredNative4169D0(int32(value))
-}
-
-func clearQuestDisconnectAfterSave_4D79A0(player uint8) int32 {
-	// The original x86 shift uses the low five bits of the player index.
-	mask := ^(uint32(1) << (player & 31))
-	*legacyQuestStateWord(QuestDisconnectAfterSaveOffset_7504E0) &= mask
-	return int32(mask)
-}
-
-func ClearQuestDisconnectAfterSave_4D79A0(player ntype.PlayerInd) {
-	clearQuestDisconnectAfterSave_4D79A0(uint8(player))
 }
 
 func RecordPlayerStatsDisconnect_425E90(player *server.Player, reason int8) {

@@ -35,7 +35,7 @@ func characterSaveHandoffFixture(t *testing.T) (*server.Server, string) {
 
 	core := server.New(nil, nil, strMan)
 	previousServer, previousFlags := noxServer, noxflags.GetGame()
-	pending := memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8)
+	pending := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
 	previousPending := *pending
 	t.Cleanup(func() {
 		noxServer = previousServer
@@ -82,8 +82,8 @@ func TestCharacterSaveTransferFailureReleasesPendingSlot(t *testing.T) {
 		core, path := characterSaveHandoffFixture(t)
 		core.NetXfer.Reset(2)
 		started := sendPlayerSaveToClient_41CFA0(path, playerIndex)
-		if started || hasPendingCharacterSaveTransfers_419F00() {
-			t.Fatalf("save without a peer: started=%t pending=%t", started, hasPendingCharacterSaveTransfers_419F00())
+		if started || legacy.PendingCharacterSaveTransfers_419F00() {
+			t.Fatalf("save without a peer: started=%t pending=%t", started, legacy.PendingCharacterSaveTransfers_419F00())
 		}
 	})
 	t.Run("transfer table full", func(t *testing.T) {
@@ -96,8 +96,8 @@ func TestCharacterSaveTransferFailureReleasesPendingSlot(t *testing.T) {
 		core.ClientConn = func() *netstr.Client { return client }
 		core.NetXfer.Reset(0)
 		started := sendPlayerSaveToClient_41CFA0(path, playerIndex)
-		if started || hasPendingCharacterSaveTransfers_419F00() {
-			t.Fatalf("save with a full transfer table: started=%t pending=%t", started, hasPendingCharacterSaveTransfers_419F00())
+		if started || legacy.PendingCharacterSaveTransfers_419F00() {
+			t.Fatalf("save with a full transfer table: started=%t pending=%t", started, legacy.PendingCharacterSaveTransfers_419F00())
 		}
 	})
 	t.Run("abort after a replacement has started", func(t *testing.T) {
@@ -112,32 +112,32 @@ func TestCharacterSaveTransferFailureReleasesPendingSlot(t *testing.T) {
 		conn := server.XferConn{Conn: client.Conn}
 		start := func() {
 			t.Helper()
-			if !sendPlayerSaveToClient_41CFA0(path, playerIndex) || !characterSaveTransferPending_419EE0(playerIndex) {
+			if !sendPlayerSaveToClient_41CFA0(path, playerIndex) || !legacy.CharacterSaveTransferPending_419EE0(playerIndex) {
 				t.Fatal("character save did not start")
 			}
 		}
 		start()
 		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 0, RecvID: 10})
 		// The game acknowledgement can be handled before the older transport closes.
-		setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+		legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 0)
 		start()
 		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 1, RecvID: 11})
 		const otherPlayer = 6
-		setCharacterSaveTransferPending_419EB0(otherPlayer, 1)
+		legacy.SetCharacterSaveTransferPending_419EB0(otherPlayer, 1)
 
 		core.NetXfer.HandleAbort(conn, &netxfer.MsgAbort{RecvID: 10, Reason: netxfer.ErrClosed})
-		if !characterSaveTransferPending_419EE0(playerIndex) {
+		if !legacy.CharacterSaveTransferPending_419EE0(playerIndex) {
 			t.Fatal("an older abort cleared the replacement")
 		}
 		core.NetXfer.HandleAbort(conn, &netxfer.MsgAbort{RecvID: 11, Reason: netxfer.ErrClosed})
-		if characterSaveTransferPending_419EE0(playerIndex) || !characterSaveTransferPending_419EE0(otherPlayer) {
+		if legacy.CharacterSaveTransferPending_419EE0(playerIndex) || !legacy.CharacterSaveTransferPending_419EE0(otherPlayer) {
 			t.Fatal("the current abort did not release only its save slot")
 		}
 
 		start()
 		core.NetXfer.HandleAccept(conn, &netxfer.MsgAccept{SendID: 0, RecvID: 12})
 		core.NetXfer.HandleDone(conn, &netxfer.MsgDone{RecvID: 12})
-		if !characterSaveTransferPending_419EE0(playerIndex) {
+		if !legacy.CharacterSaveTransferPending_419EE0(playerIndex) {
 			t.Fatal("transport completion released the save before the game acknowledgement")
 		}
 	})

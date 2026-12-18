@@ -458,7 +458,7 @@ func (s *Server) retargetObserversWatchingObject_4E60A0(departingTarget *server.
 func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disconnectReason int8) {
 	const minimapDisconnectReasons_4DE640 = 3
 	legacy.ClearQuestDisconnectAfterSave_4D79A0(playerIndex)
-	setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+	legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 0)
 	s.ClearPlayerFriendListState_4E80C0(playerIndex)
 	departingPlayer := s.Players.ByInd(playerIndex)
 	if departingPlayer != nil {

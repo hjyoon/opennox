@@ -221,7 +221,7 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	}
 	if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
 		settings := getServerSettings()
-		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationMode))))
+		s.NetPrintCompToAll(int(settings.LatencyMode()))
 		legacy.SetLatencyCompensationReportPending_40A6A0(0)
 	}
 	lastLatencyReportMillis := memmap.PtrUint64(0x5D4594, lastLatencyReportTickOffset_74E728)

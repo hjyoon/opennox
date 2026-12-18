@@ -251,6 +251,8 @@ type Settings struct {
 }
 
 var (
+	_ = [1]struct{}{}[0x42-unsafe.Offsetof(Settings{}.LatencyCompensationMode)]
+	_ = [1]struct{}{}[0x46-unsafe.Offsetof(Settings{}.LatencyCompensationDelay)]
 	_ = [1]struct{}{}[0x4e-unsafe.Offsetof(Settings{}.JoinPassword)]
 	_ = [1]struct{}{}[0x64-unsafe.Offsetof(Settings{}.AccessFlags)]
 	_ = [1]struct{}{}[0x66-unsafe.Offsetof(Settings{}.DisplayModeAndFlags)]
@@ -258,6 +260,32 @@ var (
 	_ = [1]struct{}{}[0x69-unsafe.Offsetof(Settings{}.RestrictedPingMin)]
 	_ = [1]struct{}{}[0x6b-unsafe.Offsetof(Settings{}.RestrictedPingMax)]
 )
+
+// LatencyCompensationMode selects the source of the host's input delay.
+type LatencyCompensationMode uint32
+
+const (
+	LatencyCompensationOff LatencyCompensationMode = iota
+	LatencyCompensationMinimum
+	LatencyCompensationAverage
+	LatencyCompensationFixed
+)
+
+func (d *Settings) LatencyMode() LatencyCompensationMode {
+	return LatencyCompensationMode(binary.LittleEndian.Uint32(d.LatencyCompensationMode[:]))
+}
+
+func (d *Settings) SetLatencyMode(mode LatencyCompensationMode) {
+	binary.LittleEndian.PutUint32(d.LatencyCompensationMode[:], uint32(mode))
+}
+
+func (d *Settings) LatencyDelay() uint32 {
+	return binary.LittleEndian.Uint32(d.LatencyCompensationDelay[:])
+}
+
+func (d *Settings) SetLatencyDelay(delay uint32) {
+	binary.LittleEndian.PutUint32(d.LatencyCompensationDelay[:], delay)
+}
 
 // GameSettingsRecord returns the live rules view in a published 169-byte record.
 func (d *Settings) GameSettingsRecord() *GameSettingsRecord {

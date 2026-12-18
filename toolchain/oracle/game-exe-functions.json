@@ -441,6 +441,13 @@
       "purpose": "Clears 42 DWORDs and one final byte at 0062F0D0, establishing the 169-byte published server record boundary. PE32 file offset 0x01650F."
     },
     {
+      "name": "serverPerformanceDefaults_41654B",
+      "address": "0x0041654B",
+      "size": 35,
+      "sha256": "97eb351e54de5c2069b1dc177ebce9500fcfdc3cc124ecb660e42f6dc97ac249",
+      "purpose": "Stores the packed defaults for gesture broadcast, skeletons, latency mode and delay, and audio threshold."
+    },
+    {
       "name": "gameSettingsRecordPointer_416590",
       "address": "0x00416590",
       "size": 24,
@@ -1902,6 +1909,13 @@
       "size": 9,
       "sha256": "25810d84fdc10af46938400bd4a241edc607a693a3b36a8ec778a1360a3d5ee9",
       "purpose": "Resumes the current cooperative game when the autosave confirmation is declined."
+    },
+    {
+      "name": "inputLatencyCompensation_42E630",
+      "address": "0x0042E630",
+      "size": 56,
+      "sha256": "ae6852d92cd4cfad9d7adc12653597161b46fba1aae1142a61525ada8134d964",
+      "purpose": "Selects zero, the remote minimum, the remote average, or the fixed delay from the unaligned DWORDs at published settings offsets +0x42 and +0x46. Includes the four-entry jump table."
     },
     {
       "name": "nox_xxx_clientCollideOrUse_42E810",
@@ -33066,6 +33080,27 @@
       "size": 22,
       "sha256": "21f2965ade732ddbc6c7c21d49560eb5f67897f776d599be2f5382106b45c78e",
       "purpose": "Headless UDP discovery decrements both the original occupied player count and capacity before writing the reply."
+    },
+    {
+      "name": "playerLatency_554240",
+      "address": "0x00554240",
+      "size": 72,
+      "sha256": "b728e22fe13153d1d60966eb390dd861413f0678a9561f02c27a01a9d81c3cf3",
+      "purpose": "Reads the peer latency record for remote slots or dispatches on the packed latency mode for slot 31. Includes the four-entry jump table."
+    },
+    {
+      "name": "minimumRemotePlayerLatency_554290",
+      "address": "0x00554290",
+      "size": 102,
+      "sha256": "329849f07f0af68d6e3624f1c064cd2bfb4657561598baad2dce4f83bcd74489",
+      "purpose": "Skips slot 31, checks that the first sample is positive as a signed DWORD, reloads the slot and sample, and compares the second sample as unsigned."
+    },
+    {
+      "name": "averageRemotePlayerLatency_554300",
+      "address": "0x00554300",
+      "size": 100,
+      "sha256": "2339e71449c22d8f6ed52d5609a6546677cad9fb67854a88632a55a916fc52b6",
+      "purpose": "Skips slot 31, checks that the first sample is positive as a signed DWORD, and reloads the slot and sample for a wrapping sum followed by signed division."
     },
     {
       "name": "original_color_light_acos_566D00",

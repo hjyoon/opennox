@@ -78,9 +78,9 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		// Each original handler applies its first value before looking for a
 		// second. An omitted second value leaves that field untouched.
 		if kv.Key == "LatencyCompensation" {
-			binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], uint32(value1))
+			settings.SetLatencyMode(server.LatencyCompensationMode(value1))
 			if second != "" {
-				binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], uint32(value2))
+				settings.SetLatencyDelay(uint32(value2))
 			}
 		} else {
 			binary.LittleEndian.PutUint16(settings.RestrictedPingMin[:], uint16(value1))
@@ -315,10 +315,7 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("TimeLimit", formatLegacyConfigTimeLimits_433820())
 	sect.Set("PlayerSkeletons", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]))))
 	sect.Set("BroadcastGestures", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.BroadcastGestures[:]))))
-	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d",
-		int32(binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:])),
-		int32(binary.LittleEndian.Uint32(settings.LatencyCompensationDelay[:])),
-	))
+	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d", int32(settings.LatencyMode()), int32(settings.LatencyDelay())))
 	sect.Set("Closed", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerClosed))))
 	sect.Set("Private", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerPrivate))))
 	sect.Set("AudioThreshold", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.AudioThreshold[:]))))

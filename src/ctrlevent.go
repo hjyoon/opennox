@@ -6,7 +6,6 @@ import (
 	"image"
 	"slices"
 	"strings"
-	"unsafe"
 
 	"github.com/opennox/libs/cfg"
 	"github.com/opennox/libs/client/keybind"
@@ -673,14 +672,14 @@ func (c *CtrlEventHandler) queueUnpausedPlayerControl_42E780(code player.CtrlCod
 }
 
 func inputLatencyCompensation_42E630() uint32 {
-	sst := getServerSettings()
-	switch *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationMode)) {
-	case 1:
+	settings := getServerSettings()
+	switch settings.LatencyMode() {
+	case server.LatencyCompensationMinimum:
 		return legacy.MinimumRemotePlayerLatency_554290()
-	case 2:
+	case server.LatencyCompensationAverage:
 		return legacy.AverageRemotePlayerLatency_554300()
-	case 3:
-		return *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationDelay))
+	case server.LatencyCompensationFixed:
+		return settings.LatencyDelay()
 	}
 	return 0
 }

@@ -95,16 +95,16 @@ func refreshServerPerformance(settings *server.Settings) int32 {
 	setOptionRadio(root.ChildByID(2103), binary.LittleEndian.Uint32(settings.BroadcastGestures[:]) != 0)
 	entry := root.ChildByID(2110)
 	if entry != nil {
-		serverOptionIntText(entry, int32(binary.LittleEndian.Uint32(settings.LatencyCompensationDelay[:])), ^uintptr(0))
+		serverOptionIntText(entry, int32(settings.LatencyDelay()), ^uintptr(0))
 	}
-	mode := binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:])
+	mode := settings.LatencyMode()
 	for id := uint(2106); id <= 2109; id++ {
 		setOptionRadio(root.ChildByID(id), false)
 	}
-	if mode <= 3 {
+	if mode <= server.LatencyCompensationFixed {
 		setOptionRadio(root.ChildByID(2106+uint(mode)), true)
 	}
-	entry.SetEnabled(mode == 3)
+	entry.SetEnabled(mode == server.LatencyCompensationFixed)
 	if audioSlider := root.ChildByID(performanceAudioThresholdSliderID); audioSlider != nil {
 		threshold := binary.LittleEndian.Uint32(settings.AudioThreshold[:])
 		serverOptionEvent(audioSlider, 16394, uintptr(threshold), 0)
@@ -136,7 +136,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 		case gui.EventEntryCommit:
 			if entry := AsWindowP(alloc.PointerFromNativeWord(first)); entry != nil {
 				if value, ok := performanceRate(entry); ok && entry.ID() == 2110 {
-					binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], value)
+					settings.SetLatencyDelay(value)
 				}
 			}
 		}
@@ -148,7 +148,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 			return 0
 		}
 		if value, ok := performanceRate(entry); ok && second == 2110 {
-			binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], value)
+			settings.SetLatencyDelay(value)
 		}
 		return 1
 	}
@@ -166,8 +166,9 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 		field := settings.BroadcastGestures[:]
 		binary.LittleEndian.PutUint32(field, binary.LittleEndian.Uint32(field)^1)
 	case 2106, 2107, 2108, 2109:
-		serverOptionChild(serverPerformanceWindow, 2110).SetEnabled(id == 2109)
-		binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], uint32(id-2106))
+		mode := server.LatencyCompensationMode(id - 2106)
+		serverOptionChild(serverPerformanceWindow, 2110).SetEnabled(mode == server.LatencyCompensationFixed)
+		settings.SetLatencyMode(mode)
 		setLatencyCompensationReportPendingNative_40A6A0(1)
 	case 2130:
 		CloseServerPerformanceOptions_4BE610()

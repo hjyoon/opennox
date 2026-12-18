@@ -6,14 +6,17 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/platform"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -205,6 +208,47 @@ func TestClientInputClockOwnerSignedCompensationR276(t *testing.T) {
 			}
 			inputClockOwnerR276(t, c, clock, spec.now, spec.want)
 		})
+	}
+}
+
+func TestHostLatencyCompensationUsesSecondRemoteSample(t *testing.T) {
+	inputClockFixtureR276(t, true, true)
+	world := server.New(nil, nil, strman.New())
+	noxServer.Server = world
+	t.Cleanup(world.Close)
+	for _, index := range []ntype.PlayerInd{0, 2, 7, server.HostPlayerIndex} {
+		slot := world.Players.ByIndRaw(index)
+		slot.Active, slot.PlayerInd = 1, byte(index)
+	}
+	settings := getServerSettings()
+	settings.SetLatencyDelay(0xfedcba98)
+	previous := legacy.PlayerLatency_554240
+	t.Cleanup(func() { legacy.PlayerLatency_554240 = previous })
+	for _, tc := range []struct {
+		mode   server.LatencyCompensationMode
+		want   uint32
+		reads  []ntype.PlayerInd
+		values []int
+	}{
+		{server.LatencyCompensationMinimum, 20, []ntype.PlayerInd{0, 2, 2, 7, 7}, []int{0, 1, 140, 5, 20}},
+		{server.LatencyCompensationAverage, 80, []ntype.PlayerInd{0, 2, 2, 7, 7}, []int{0, 1, 140, 5, 20}},
+		{server.LatencyCompensationFixed, 0xfedcba98, nil, nil},
+		{server.LatencyCompensationOff, 0, nil, nil},
+		{server.LatencyCompensationMode(math.MaxUint32), 0, nil, nil},
+	} {
+		settings.SetLatencyMode(tc.mode)
+		var reads []ntype.PlayerInd
+		legacy.PlayerLatency_554240 = func(index ntype.PlayerInd) int {
+			n := len(reads)
+			reads = append(reads, index)
+			if n >= len(tc.values) {
+				t.Fatalf("mode %d sampled unexpected slot %d", tc.mode, index)
+			}
+			return tc.values[n]
+		}
+		if got := uint32(playerLatency_554240(server.HostPlayerIndex)); got != tc.want || !slices.Equal(reads, tc.reads) {
+			t.Errorf("mode %d = %d with samples %v, want %d with samples %v", tc.mode, got, reads, tc.want, tc.reads)
+		}
 	}
 }
 

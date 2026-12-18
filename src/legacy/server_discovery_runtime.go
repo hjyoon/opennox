@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -78,35 +77,34 @@ func MakeServerDiscoveryResponse_554040(request, response []byte) int {
 	return discover.EncodeServerInfo_554040(response, serverDiscoveryInfo554040(token))
 }
 
-// MinimumRemotePlayerLatency_554290 selects the smallest positive remote latency.
-func MinimumRemotePlayerLatency_554290() uint32 {
+func visitRemoteLatencySamples(visit func(int32)) int32 {
 	var sampleCount int32
-	var minimum uint32 = math.MaxUint32
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
+		index := player.PlayerIndex()
+		if index == server.HostPlayerIndex || int32(PlayerLatency_554240(index)) <= 0 {
 			continue
 		}
-		minimum = min(minimum, uint32(int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))))
+		// GAME.EXE 005542C8 and 00554337 each read the sample again after checking eligibility.
+		visit(int32(PlayerLatency_554240(player.PlayerIndex())))
 		sampleCount++
 	}
-	if sampleCount == 0 {
+	return sampleCount
+}
+
+// MinimumRemotePlayerLatency_554290 selects the minimum sample of eligible peers.
+func MinimumRemotePlayerLatency_554290() uint32 {
+	minimum := uint32(math.MaxUint32)
+	if visitRemoteLatencySamples(func(latency int32) { minimum = min(minimum, uint32(latency)) }) == 0 {
 		return 0
 	}
 	return minimum
 }
 
-// AverageRemotePlayerLatency_554300 averages the positive remote latencies.
+// AverageRemotePlayerLatency_554300 averages the samples of eligible peers.
 func AverageRemotePlayerLatency_554300() uint32 {
-	var total, sampleCount int32
-	players := &GetServer().S().Players
-	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
-			continue
-		}
-		total += int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))
-		sampleCount++
-	}
+	var total int32
+	sampleCount := visitRemoteLatencySamples(func(latency int32) { total += latency })
 	if sampleCount == 0 {
 		return 0
 	}

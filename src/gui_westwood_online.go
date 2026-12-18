@@ -12,7 +12,9 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -28,7 +30,12 @@ const (
 	westwoodSavedMask   = "********"
 )
 
-var winWestwoodOnline *westwoodOnlineScreen
+var (
+	winWestwoodOnline                *westwoodOnlineScreen
+	showWestwoodLoginCallback_44A560 = gui.RegisterGoAnimationProc(func() int32 {
+		return int32(bool2int(showWestwoodOnline()))
+	})
+)
 
 type westwoodOnlineScreen struct {
 	root                       *gui.Window
@@ -69,6 +76,19 @@ func init() {
 }
 
 func showWestwoodOnline() bool {
+	directLaunch := noxflags.HasGame(noxflags.GameWOLDirectLaunch)
+	if directLaunch {
+		// GAME.EXE 0044A56A–0044A578 restores the login's mode before showing it.
+		noxflags.SetGame(noxflags.GameLobbySession)
+		legacy.SetConnectionMode_43AF50(1)
+		changeWOLState_41E300(1)
+		closeWestwoodLobby()
+		if st := winWestwoodOnline; st != nil {
+			st.root.SetEnabled(true)
+			enableWestwoodLoginControls_44A57D()
+			return finishDirectWestwoodLogin_44A8F6()
+		}
+	}
 	// GAME.EXE 44A560 slides the stock login window down from above the screen.
 	root := nox_new_window_from_file("wolapi.wnd", nil)
 	if root == nil {
@@ -123,13 +143,89 @@ func showWestwoodOnline() bool {
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)
+	enableWestwoodLoginControls_44A57D()
+	return !directLaunch || finishDirectWestwoodLogin_44A8F6()
+}
+
+func enableWestwoodLoginControls_44A57D() {
 	// OptsBack.wnd draws above the login panel. GAME.EXE 44A560 enables
 	// the shared buttons and then disables Options for this screen.
 	setOptionsBackEnabled_4A1BE0(1)
 	setOptionsButtonEnabled_4A1A40(0)
 	setBackButtonLabel_4A19F0("OptsBack.wnd:Back")
 	gui.FocusMainBg()
-	return true
+}
+
+// GAME.EXE 0044A8F6 logs the lost connection before ending a direct launch.
+func finishDirectWestwoodLogin_44A8F6() bool {
+	if !legacy.WOLConnectionLostNotice_69F0D4() {
+		return true
+	}
+	netstr.Log.Println(strMan.GetStringInFile("WolDisc.c:LostConnection", "wollogin.c"))
+	setMenuOrHostLoopEnabled_43DDD0(0)
+	nox_game_exit_xxx_43DE60()
+	return false
+}
+
+// returnToWestwoodLogin_43C260 targets the login state before shutdown
+// changes the WOL connection state. The visible outgoing panel starts its
+// slide before the menu history is trimmed.
+func (c *Client) returnToWestwoodLogin_43C260() {
+	if c == nil {
+		return
+	}
+	current := c.GameGetStateCode()
+	if current == gui.StateNone {
+		return
+	}
+	animation := gui.FindAnimForStateID(current)
+	if current == client.StateServerList && noxWorldNative != nil {
+		animation = noxWorldNative.anim
+	}
+	showAfterBrowserClose := false
+	if animation != nil {
+		switch {
+		case current == westwoodOnlineState:
+			showWestwoodOnline()
+		case noxWorldNative != nil && noxWorldNative.anim == animation && animation.State() == gui.AnimOutDone:
+			closeNoxWorldMenu()
+			showAfterBrowserClose = true
+		default:
+			startWestwoodLoginReturn_43C2A7(current, animation)
+		}
+	}
+	if !c.GamePopStateUntil(westwoodOnlineState) {
+		// Direct launch may outlive the login's menu history in OpenNox.
+		if !c.GamePopStateUntil(client.StateMainMenu) {
+			c.GamePopStateUntil(gui.StateNone)
+			c.GameAddStateCode(client.StateMainMenu)
+		}
+		c.GameAddStateCode(westwoodOnlineState)
+	}
+	if showAfterBrowserClose {
+		showWestwoodOnline()
+	}
+}
+
+func startWestwoodLoginReturn_43C2A7(current gui.StateID, animation *gui.Anim) {
+	if st := noxWorldNative; st != nil && st.anim == animation {
+		st.startSlideOut(func() {
+			closeNoxWorldMenu()
+			showWestwoodOnline()
+		})
+		return
+	}
+	if st := winWestwoodLobby; st != nil && st.anim == animation {
+		st.startSlideOut(func() { showWestwoodOnline() })
+		return
+	}
+	if animation.SlideOutStartCallback == nil {
+		return
+	}
+	animation.StartSlideOut()
+	if gui.FindAnimForStateID(current) == animation {
+		animation.AfterSlideOutCallback = showWestwoodLoginCallback_44A560
+	}
 }
 
 func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

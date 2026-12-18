@@ -69,7 +69,7 @@ func noxGameShowConnection4AA270() int {
 			noxServer.Announce = false
 		},
 		showOnline: func() {
-			if !showWestwoodOnline() {
+			if !showWestwoodOnline() && !noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 				openWestwoodOnlineServers()
 			}
 		},
@@ -142,10 +142,10 @@ func connectionOutDone4AA490() int {
 	next := st.top.AfterSlideOutCallback
 	winConnection4AA270 = nil
 	st.free()
-	if st.openOnline {
-		st.services.showOnline()
-	} else if next != nil {
+	if next != nil {
 		gui.CallAnimationProc(next)
+	} else if st.openOnline {
+		st.services.showOnline()
 	}
 	return 1
 }

@@ -66,6 +66,7 @@ func startShutdown_446190() {
 		netstr.Log.Println(str)
 	}
 	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
+		noxClient.returnToWestwoodLogin_43C260()
 		changeWOLState_41E300(9)
 		legacy.MarkWOLConnectionLost_44B000()
 	} else if s.questModeSelected_4D6F50() {
@@ -80,8 +81,8 @@ func startShutdown_446190() {
 		serverQuitPendingAcks_69DF2C = 0
 		quitStartFrame_69DF3C = noxServer.Frame()
 		if noxflags.HasGame(noxflags.GameHost) {
-			if false && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
-				setLegacyInputSlotFrame_416150(15, 0)
+			if legacy.ConnectionMode_43AF70() == 1 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
+				clearLegacyInputSlotFrame_416170(inputSlotWOLStatsReport)
 			}
 			legacy.ClearQuestPlayerIdentities_509CB0()
 		}

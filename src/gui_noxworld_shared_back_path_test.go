@@ -20,7 +20,7 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var entry, closeBrowser *ast.FuncDecl
+	var entry, closeBrowser, cleanupBrowser *ast.FuncDecl
 	for _, declaration := range file.Decls {
 		if function, ok := declaration.(*ast.FuncDecl); ok {
 			switch function.Name.Name {
@@ -28,6 +28,8 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 				entry = function
 			case "closeNoxWorldToPreviousMenu":
 				closeBrowser = function
+			case "closeNoxWorldMenu":
+				cleanupBrowser = function
 			}
 		}
 	}
@@ -56,11 +58,11 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 		}
 	})
 	t.Run("native Back keeps the loading label hidden", func(t *testing.T) {
-		if closeBrowser == nil {
+		if closeBrowser == nil || cleanupBrowser == nil || !strings.Contains(compact(closeBrowser.Body), "closeNoxWorldMenu()") {
 			t.Fatal("missing native browser teardown")
 		}
 		var calls []string
-		ast.Inspect(closeBrowser.Body, func(node ast.Node) bool {
+		ast.Inspect(cleanupBrowser.Body, func(node ast.Node) bool {
 			if call, ok := node.(*ast.CallExpr); ok && compact(call.Fun) == "setMainMenuLoadingTextHidden_4A24C0" {
 				calls = append(calls, compact(call))
 			}

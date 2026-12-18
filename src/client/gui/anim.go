@@ -22,6 +22,15 @@ func RegisterAnimationProcC(addr unsafe.Pointer, proc func() int32) {
 	animationProcs[addr] = proc
 }
 
+// RegisterGoAnimationProc gives a process-wide Go callback an address usable
+// by an animation record without changing the record's ABI.
+func RegisterGoAnimationProc(proc func() int32) unsafe.Pointer {
+	token, _ := alloc.New(byte(0))
+	address := unsafe.Pointer(token)
+	RegisterAnimationProcC(address, proc)
+	return address
+}
+
 // CallAnimationProc invokes a callback whose address was stored in an
 // animation record. The address can outlive the animation itself.
 func CallAnimationProc(addr unsafe.Pointer) int {

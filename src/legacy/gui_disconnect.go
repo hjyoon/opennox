@@ -141,6 +141,8 @@ func MarkWOLConnectionLost_44B000() {
 	legacyWords.wolLostConnectionNotice_69F0D4 = 1
 }
 
+func WOLConnectionLostNotice_69F0D4() bool { return legacyWords.wolLostConnectionNotice_69F0D4 == 1 }
+
 // GAME.EXE PE32 file offset 0xAB4A0.
 func setDisconnectIndicatorVisible_4AB4A0(show bool) int32 {
 	if disconnectIndicator_7141D0 == nil {

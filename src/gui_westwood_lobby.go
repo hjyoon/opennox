@@ -629,6 +629,10 @@ func (st *westwoodLobbyScreen) slideOut(next func()) {
 	if state := st.anim.State(); state != gui.AnimInDone && state != gui.AnimIn {
 		return
 	}
+	st.startSlideOut(next)
+}
+
+func (st *westwoodLobbyScreen) startSlideOut(next func()) {
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(func() {

@@ -28,6 +28,7 @@ const legacyInputSlotCount = 24 // GAME.EXE 00416190 clears this many DWORDs at 
 const (
 	inputSlotPlayerObjectCamera  = 8
 	inputSlotComplexObjectCamera = 9
+	inputSlotWOLStatsReport      = 15 // GAME.EXE 0044626E clears it at ladder shutdown.
 	inputSlotLaugh               = 20
 	inputSlotTaunt               = 21
 	inputSlotPoint               = 22

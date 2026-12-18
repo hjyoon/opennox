@@ -59,10 +59,20 @@ func (s *State) Pop() {
 	}
 }
 
-func (s *State) PopUntil(code StateID) {
-	for s.Current() != code {
-		s.Pop()
+// PopUntil leaves the closest matching state at the top. If that state
+// is absent, the caller keeps its current history and can choose a fallback.
+func (s *State) PopUntil(code StateID) bool {
+	if code == StateNone {
+		s.states = s.states[:0]
+		return true
 	}
+	for i := len(s.states) - 1; i >= 0; i-- {
+		if s.states[i] == code {
+			s.states = s.states[:i+1]
+			return true
+		}
+	}
+	return false
 }
 
 func (s *State) Push(code StateID) bool {

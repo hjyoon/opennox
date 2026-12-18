@@ -323,9 +323,9 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 		s.ProtectTypeCheck()
 		markLegacyInputSlotFrame_4160D0(16)
 	}
-	if noxflags.HasGame(noxflags.GameOnline) && false && !noxflags.HasGame(noxflags.GameModeChat) && legacyInputSlotElapsed_4160F0(0xF, s.SecToFrames(60)) {
+	if noxflags.HasGame(noxflags.GameOnline) && false && !noxflags.HasGame(noxflags.GameModeChat) && legacyInputSlotElapsed_4160F0(inputSlotWOLStatsReport, s.SecToFrames(60)) {
 		legacy.FlushGameStatsReport_4263C0()
-		markLegacyInputSlotFrame_4160D0(15)
+		markLegacyInputSlotFrame_4160D0(inputSlotWOLStatsReport)
 	}
 	return true
 }

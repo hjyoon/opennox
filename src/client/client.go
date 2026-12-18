@@ -137,8 +137,8 @@ func (c *Client) GamePopState() {
 	c.Log.Info("pop state", "cur", c.state.Current())
 }
 
-func (c *Client) GamePopStateUntil(code gui.StateID) {
-	c.state.PopUntil(code)
+func (c *Client) GamePopStateUntil(code gui.StateID) bool {
+	return c.state.PopUntil(code)
 }
 
 func (c *Client) GameStateSwitch() bool {

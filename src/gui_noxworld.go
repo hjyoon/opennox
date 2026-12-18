@@ -1201,21 +1201,7 @@ func closeNoxWorldToPreviousMenu() {
 			return
 		}
 	}
-	closeNoxWorldNativeState()
-	legacy.ResetLobbyJoin()
-	if serverBrowserWindow_69B518 != nil {
-		serverBrowserWindow_69B518.Destroy()
-		serverBrowserWindow_69B518 = nil
-	}
-	if noxClient.GameGetStateCode() == client.StateServerList {
-		noxClient.GamePopState()
-	}
-	noxWorldClearSelectedServer()
-	stopLobbyDiscovery_554D10()
-	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
-	setMainMenuLoadingTextHidden_4A24C0(true)
-	setOptionsBackEnabled_4A1BE0(1)
-	gui.SetAnimGlobalState(gui.AnimInDone)
+	closeNoxWorldMenu()
 	if noxClient.GameGetStateCode() == westwoodLobbyState {
 		if noxClient.GameStateSwitch() {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -1240,6 +1226,24 @@ func closeNoxWorldToPreviousMenu() {
 	}
 	showMainMenuLegacy_4A1C00()
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
+}
+
+func closeNoxWorldMenu() {
+	closeNoxWorldNativeState()
+	legacy.ResetLobbyJoin()
+	if serverBrowserWindow_69B518 != nil {
+		serverBrowserWindow_69B518.Destroy()
+		serverBrowserWindow_69B518 = nil
+	}
+	if noxClient.GameGetStateCode() == client.StateServerList {
+		noxClient.GamePopState()
+	}
+	noxWorldClearSelectedServer()
+	stopLobbyDiscovery_554D10()
+	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
+	setMainMenuLoadingTextHidden_4A24C0(true)
+	setOptionsBackEnabled_4A1BE0(1)
+	gui.SetAnimGlobalState(gui.AnimInDone)
 }
 
 type LobbyServerInfo struct {

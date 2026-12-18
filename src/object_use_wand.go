@@ -136,15 +136,25 @@ func castSpellFromWand_53F4F0(owner, wand *server.Object) bool {
 // GAME.EXE VA 0x53F670, PE32 file offset 0x13F670.
 func useFireWand_53F670(owner, wand *server.Object) bool {
 	s := noxServer
-	direction := owner.FacingDirection.Vec()
-	position := owner.WorldPosition.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))
-	speed := float32(s.Rand.Logic.FloatClamp(12, 25))
-	velocity := direction.Mul(speed)
-	velocity.X += float32(s.Rand.Logic.FloatClamp(-2, 2))
-	velocity.Y += float32(s.Rand.Logic.FloatClamp(-2, 2))
-	legacy.Nox_xxx_createSpark_54FD80(position.X, position.Y, 1, 20, velocity.X, velocity.Y, 0, nil)
+	facing := owner.FacingDirection.Vec()
+	radius := float64(owner.Shape.Circle.Radius)
+	offsetX := legacycrt.Float32TowardZero(float64(facing.X) * radius * 1.5)
+	offsetY := legacycrt.Float32TowardZero(float64(facing.Y) * radius * 1.5)
+
+	// 0053F6CD stores the speed. The two jitter draws stay in x87 registers
+	// until each velocity sum is stored at 0053F70F and 0053F734.
+	speed := legacycrt.Float32TowardZero(s.RandomFloat416030(12, 25))
+	jitterX := s.RandomFloat416030(-2, 2)
+	velocityX := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(jitterX, float64(speed)*float64(owner.FacingDirection.Vec().X)))
+	jitterY := s.RandomFloat416030(-2, 2)
+	velocityY := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(jitterY, float64(speed)*float64(owner.FacingDirection.Vec().Y)))
+	position := types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(offsetX), float64(owner.WorldPosition.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(offsetY), float64(owner.WorldPosition.Y))),
+	)
+	legacy.Nox_xxx_createSpark_54FD80(position.X, position.Y, 1, 20, velocityX, velocityY, 0, nil)
 	if s.Frame()-wand.StateFrame > s.TickRate() {
-		s.Audio.EventObj(sound.ID(9), owner, 0, 0)
+		s.Audio.EventObj(sound.SoundCleansingFlameCast, owner, 0, 0)
 		wand.StateFrame = s.Frame()
 	}
 	return false

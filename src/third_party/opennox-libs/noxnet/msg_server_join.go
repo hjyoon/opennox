@@ -43,12 +43,7 @@ func (p *MsgServerTryJoin) Encode(data []byte) (int, error) {
 		return 0, io.ErrShortBuffer
 	}
 	data[0] = p.Unk0
-	name := data[1:51]
-	clear(name)
-	words := utf16.Encode([]rune(p.PlayerName))
-	for i, word := range words[:min(len(words), len(name)/2)] {
-		binary.LittleEndian.PutUint16(name[2*i:], word)
-	}
+	writeFixedUTF16(data[1:51], p.PlayerName)
 	data[51] = p.PlayerClass
 	data[52] = p.PlayerLevel
 	binenc.CStringSet(data[53:77], p.Serial)
@@ -75,6 +70,14 @@ func (p *MsgServerTryJoin) Decode(data []byte) (int, error) {
 	p.MissingSoloMaps = data[95]
 	p.Unk96 = data[96]
 	return 97, nil
+}
+
+func writeFixedUTF16(field []byte, text string) {
+	clear(field)
+	words := utf16.Encode([]rune(text))
+	for i, word := range words[:min(len(words), len(field)/2)] {
+		binary.LittleEndian.PutUint16(field[2*i:], word)
+	}
 }
 
 type MsgJoinOK struct {

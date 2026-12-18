@@ -125,7 +125,7 @@ func TestNetworkPasswordCallbackR283(t *testing.T) {
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
 			f := newNetworkPasswordFixtureR283(t, test.configured, test.minimum, test.maximum)
-			packet := &noxnet.MsgServerPass{Unk0: 0x72, Pass: test.supplied}
+			packet := &noxnet.MsgServerPass{Reserved: 0x72, Pass: test.supplied}
 			before := *packet
 			got := noxnetCheckPassword(packet)
 			checkNetworkPasswordResultR283(t, got, test.want)

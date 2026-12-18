@@ -2303,6 +2303,13 @@
       "purpose": "the exact PE32 NoxWorld controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons 10047 through 10051, list-mode selection, and Back dispatch"
     },
     {
+      "name": "submitLobbyJoinPassword_43A09D",
+      "address": "0x0043A09D",
+      "size": 69,
+      "sha256": "938a13e747332e71445d58c56207c853f25e6d2458980695c6db4a65c2c3efd1",
+      "purpose": "Copies the password entry into the UDP request, terminates it after eight UTF-16 words, sends the datagram, and enters the reply-wait state."
+    },
+    {
       "name": "schedule_password_reply_deadline_43A0E2",
       "address": "0x0043A0E2",
       "size": 44,
@@ -34228,6 +34235,20 @@
       "size": 37,
       "sha256": "025b6ced05b7eb7cea104219aa339f86660286af82418b67dd3b6f4034c907ca",
       "purpose": "Writes the zero stream and sequence and the join opcode before sending the full 100-byte lobby request."
+    },
+    {
+      "name": "sendLobbyPasswordDatagram_5550D0",
+      "address": "0x005550D0",
+      "size": 37,
+      "sha256": "937f898f345f509912168c41dbc1314e8ec4ccc3aabfaa410b4ec12418670329",
+      "purpose": "Writes the zero stream and sequence and the password opcode before sending the full 22-byte lobby request."
+    },
+    {
+      "name": "comparePasswordUTF16Words_5670EA",
+      "address": "0x005670EA",
+      "size": 53,
+      "sha256": "e131b159a25eac9f09c26223c8da7bac6e9213f8cd3fcb11aa859d6b7a9cb42d",
+      "purpose": "Case-sensitive UTF-16 word comparison called by the host's password check."
     },
     {
       "name": "propagateGameConnectionRefusal_43C822",

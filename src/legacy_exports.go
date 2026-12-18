@@ -314,7 +314,7 @@ func init() {
 	legacy.Nox_xxx_harpoonBreakForPlr_537520 = breakPlayerHarpoon_537520
 	legacy.Nox_xxx_collideHarpoon_4EB6A0 = collideHarpoonBolt_4EB6A0
 	legacy.Nox_xxx_updateHarpoon_54F380 = updateHarpoonBolt_54F380
-	legacy.SendXXX_5550D0 = sendServerPassword
+	legacy.SendLegacyServerPassword_5550D0 = sendLegacyServerPassword_5550D0
 	legacy.Nox_xxx_netStatsMultiplier_4D9C20 = func(playerUnit *server.Object) int {
 		return noxServer.SendPlayerStatMultipliers_4D9C20(playerUnit)
 	}

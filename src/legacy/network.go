@@ -73,7 +73,7 @@ func nox_client_joinGame_438A90() int32 { return int32(Nox_client_joinGame_438A9
 func sub_5550D0(addr_cgo int32, port C.uint16_t, cdata *C.char) int32 {
 	addr := int(addr_cgo)
 	buf := unsafe.Slice((*byte)(unsafe.Pointer(cdata)), 22)
-	n, err := SendXXX_5550D0(netip.AddrPortFrom(int2ip(uint32(addr)), uint16(port)), buf)
+	n, err := SendLegacyServerPassword_5550D0(netip.AddrPortFrom(int2ip(uint32(addr)), uint16(port)), buf)
 	return int32(convSendToServerErr(n, err))
 }
 

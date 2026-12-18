@@ -2,7 +2,9 @@ package opennox
 
 import (
 	"net/netip"
-	"unsafe"
+
+	"github.com/opennox/libs/noxnet"
+	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy"
@@ -40,14 +42,11 @@ func noxWorldJoinDialogOK() {
 	switch legacy.ClientJoinState_43AF80() {
 	case legacy.LobbyJoinEnteringPassword:
 		text := alloc.GoString16((*uint16)(gui.EventRespPtr(modalDialogEntryTextResponse_449E60(4))))
-		buf, free := alloc.Make([]byte{}, 22)
-		defer free()
-		// Original 43A09D..43A101 copies nine UTF-16 units at +4,
-		// then terminates unit eight before sending the 22-byte packet.
-		alloc.StrCopy16B(buf[4:22], text)
-		*(*uint16)(unsafe.Pointer(&buf[20])) = 0
-		addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), selectedLobbyUDPPort())
-		_, _ = sendServerPassword(addr, buf)
+		packet, err := netmsg.Append([]byte{0, 0}, &noxnet.MsgServerPass{Pass: text})
+		if err == nil {
+			addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), selectedLobbyUDPPort())
+			_, _ = sendToServer(addr, packet)
+		}
 		legacy.AwaitLobbyJoinReply()
 		setModalDialogFlags_449EA0(0)
 	case legacy.LobbyJoinResultShown:

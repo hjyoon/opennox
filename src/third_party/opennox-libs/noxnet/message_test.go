@@ -56,6 +56,33 @@ func TestServerTryJoinCharacterFields(t *testing.T) {
 	}
 }
 
+func TestServerPasswordFieldBounds(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want  string
+	}{
+		{"abcdef😀suffix", "abcdef😀"},
+		{"abcdefghi", "abcdefgh"},
+		{"short\x00ignored", "short"},
+	} {
+		message := &MsgServerPass{Reserved: 0x72, Pass: tc.input}
+		data := bytes.Repeat([]byte{0xa5}, message.EncodeSize())
+		if n, err := message.Encode(data); err != nil || n != len(data) {
+			t.Fatalf("password encoder returned %d, %v", n, err)
+		}
+		if data[0] != 0x72 || binary.LittleEndian.Uint16(data[17:19]) != 0 {
+			t.Fatalf("password header or terminator = %x, %x", data[0], data[17:19])
+		}
+		data = data[1:]
+		if got := binenc.CString16(data); got != tc.want {
+			t.Errorf("password field = %q, want %q", got, tc.want)
+		}
+		if tc.want == "short" && !bytes.Equal(data[10:], make([]byte, 8)) {
+			t.Errorf("password padding = %x, want zero", data[10:])
+		}
+	}
+}
+
 func TestDecodePacket(t *testing.T) {
 	var cases = []struct {
 		name     string

@@ -82,7 +82,7 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(func() { _ = peer.Close() })
-			message := &noxnet.MsgServerPass{Unk0: 0x72, Pass: test.supplied}
+			message := &noxnet.MsgServerPass{Reserved: 0x72, Pass: test.supplied}
 			packet, err := netmsg.Append([]byte{0xff, 0x36}, message)
 			if err != nil {
 				t.Fatal(err)

@@ -57,7 +57,7 @@ var (
 	NetworkLogPrint                                       func(str string)
 	ClientSetServerHost                                   func(addr string)
 	Nox_client_joinGame_438A90                            func() int
-	SendXXX_5550D0                                        func(addr netip.AddrPort, data []byte) (int, error)
+	SendLegacyServerPassword_5550D0                       func(addr netip.AddrPort, data []byte) (int, error)
 	Nox_xxx_netStatsMultiplier_4D9C20                     func(unit *server.Object) int
 	PlayerLatency_554240                                  func(playerIndex ntype.PlayerInd) int
 	Nox_xxx_netOnPacketRecvCli_48EA70                     func(playerIndex ntype.PlayerInd, packet *byte, size int) int

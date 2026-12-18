@@ -164,10 +164,12 @@ func sendSelectedLobbyJoinRequest() error {
 	return err
 }
 
-func sendServerPassword(addr netip.AddrPort, data []byte) (int, error) {
+// sendLegacyServerPassword_5550D0 fills the header of a prepared 22-byte packet.
+// GAME.EXE PE32 file offset 0x1550D0.
+func sendLegacyServerPassword_5550D0(addr netip.AddrPort, data []byte) (int, error) {
 	data[0] = 0
 	data[1] = 0
-	data[2] = 17 // 0x11
+	data[2] = byte(netmsg.MSG_SERVER_PASSWORD)
 	return sendToServer(addr, data)
 }
 
@@ -298,7 +300,7 @@ func nextBannedUser_416910(entry unsafe.Pointer) unsafe.Pointer {
 
 func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
 	settings := getServerSettings()
-	expectedPassword := alloc.GoString16(&settings.JoinPassword[0])
+	expectedPassword := alloc.GoString16S(settings.JoinPassword[:])
 
 	if request.Pass != expectedPassword {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}

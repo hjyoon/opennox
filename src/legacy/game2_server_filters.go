@@ -28,21 +28,21 @@ func sub_4533D0(unused1 *C.nox_window, event C.int, control *C.nox_window, unuse
 
 //export sub_4535E0
 func sub_4535E0(p *C.int) *C.int {
-	*g2ServerWord(serverWeaponFilterMaskOffset_6D3960) = uint32(*p)
+	*serverWeaponFilterMask_6D3960() = server.WeaponAllowanceMaskFromWord(uint32(*p))
 	return p
 }
 
 //export sub_4535F0
 func sub_4535F0(v C.int) C.int {
-	*g2ServerWord(serverArmorFilterMaskOffset_6D3964) = uint32(v)
+	*serverArmorFilterMask_6D3964() = uint32(v)
 	return v
 }
 
 //export sub_453600
-func sub_453600() *C.char { return (*C.char)(g2ServerMem(serverWeaponFilterMaskOffset_6D3960)) }
+func sub_453600() *C.char { return (*C.char)(unsafe.Pointer(serverWeaponFilterMask_6D3960())) }
 
 //export sub_453610
-func sub_453610() C.int { return C.int(*g2ServerWord(serverArmorFilterMaskOffset_6D3964)) }
+func sub_453610() C.int { return C.int(*serverArmorFilterMask_6D3964()) }
 
 //export sub_453620
 func sub_453620(p *C.uint8_t, mask C.char, set C.int) *C.uint8_t {
@@ -75,10 +75,12 @@ func sub_453690(v C.int) C.int {
 }
 
 //export sub_4536B0
-func sub_4536B0(p *C.uint32_t) C.int { return C.int(gameSettingsWeaponMask4536B0((*uint32)(p))) }
+func sub_4536B0(p *C.uint32_t) C.int {
+	return C.int(gameSettingsWeaponMask4536B0((*server.WeaponAllowanceMask)(unsafe.Pointer(p))))
+}
 
 //export sub_453710
-func sub_453710() C.int { return C.int(gameSettingsEquipmentAllowed453710()) }
+func sub_453710() C.int { return C.int(gameSettingsArmorMask453710()) }
 
 //export sub_453B00
 func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter().C()) }

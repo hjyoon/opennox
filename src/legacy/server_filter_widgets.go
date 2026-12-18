@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -67,25 +68,23 @@ func serverEquipmentFilterBitEnabled_453080(bit int8) int32 {
 }
 
 func serverArmorMaskHas_453690(mask uint32) bool {
-	return mask&memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) != 0
+	return mask&*serverArmorFilterMask_6D3964() != 0
 }
 
 func serverWeaponMaskHas_453660(v int32) bool {
-	index := uintptr(0)
-	word := v
-	if word > 0 {
-		for {
-			next := word >> 8
-			if next > 0 {
-				word = next
-			}
-			index++
-			if next <= 0 {
-				break
-			}
-		}
+	if v <= 0 {
+		// Preserve the original adjacent-byte read for the legacy ABI.
+		return byte(v)&memmap.Uint8(0x5D4594, serverWeaponFilterByteIndexBaseOffset_6D395F) != 0
 	}
-	return byte(word)&memmap.Uint8(0x5D4594, serverWeaponFilterByteIndexBaseOffset_6D395F+index) != 0
+	return serverWeaponFilterMask_6D3960().Allows(uint32(v))
+}
+
+func serverWeaponFilterMask_6D3960() *server.WeaponAllowanceMask {
+	return memmap.PtrT[server.WeaponAllowanceMask](0x5D4594, serverWeaponFilterMaskOffset_6D3960)
+}
+
+func serverArmorFilterMask_6D3964() *uint32 {
+	return memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 }
 
 func refreshServerObjectFilter453750() int32 {

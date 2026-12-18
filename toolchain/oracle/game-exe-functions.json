@@ -33257,6 +33257,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
     },
     {
+      "name": "applyMapRuleTokens_57A620",
+      "address": "0x0057A620",
+      "size": 814,
+      "sha256": "d452e663aeaf2ffd42e4fb70a6b3fffe0fa0ea46fe04acd70101a24eb268ca03",
+      "purpose": "Dispatches map rule sections and host equipment rules. Writes one selected weapon byte and one full armor word using the equipment tables and the case-insensitive off token. PE32 file offset 0x17A620."
+    },
+    {
       "name": "nox_xxx_countControlledCreatures_500D10_call_57AEF3",
       "address": "0x0057AEF3",
       "size": 5,

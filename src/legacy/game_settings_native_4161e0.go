@@ -41,9 +41,9 @@ const (
 	gameSettingsGameData4161E0
 	gameSettingsModeByte4161E0
 	gameSettingsCheckFlag4161E0
-	gameSettingsEquipmentMask4161E0
+	gameSettingsArmorMask4161E0
 	gameSettingsSpellMask4161E0
-	gameSettingsItemMask4161E0
+	gameSettingsWeaponMask4161E0
 	gameSettingsServerName4161E0
 	gameSettingsMapName4161E0
 )
@@ -160,10 +160,10 @@ func gameSettingsStrncmp4161E0(a, b unsafe.Pointer, n int) bool {
 
 func refreshGameSettings_4161E0() int32 {
 	var spell [5]uint32
-	var item [4]byte
+	var weapons server.WeaponAllowanceMask
 	gameSettingsServiceFill4161E0(gameSettingsSpellMask4161E0, unsafe.Slice((*byte)(unsafe.Pointer(&spell[0])), 20))
-	gameSettingsServiceFill4161E0(gameSettingsItemMask4161E0, item[:])
-	equipment := gameSettingsServiceWord4161E0(gameSettingsEquipmentMask4161E0, 0)
+	gameSettingsServiceFill4161E0(gameSettingsWeaponMask4161E0, weapons[:])
+	armor := gameSettingsServiceWord4161E0(gameSettingsArmorMask4161E0, 0)
 	count := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerCount4161E0, 0))
 	limit := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerLimit4161E0, 0))
 	if gameSettingsServiceWord4161E0(gameSettingsHeadless4161E0, 1<<18) != 0 {
@@ -236,15 +236,15 @@ func refreshGameSettings_4161E0() int32 {
 	if gameSettingsServiceWord4161E0(gameSettingsCheckFlag4161E0, 1) == 0 {
 		return gameSettingsDirty4161E0()
 	}
-	if gameSettingsDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078) != equipment {
-		gameSettingsPutDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078, equipment)
+	if gameSettingsDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078) != armor {
+		gameSettingsPutDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078, armor)
 		gameSettingsMark4161E0()
 	}
-	publishedWeapons := (*[4]byte)(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074))
-	if *publishedWeapons == item {
+	publishedWeapons := (*server.WeaponAllowanceMask)(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074))
+	if *publishedWeapons == weapons {
 		return gameSettingsDirty4161E0()
 	}
-	*publishedWeapons = item
+	*publishedWeapons = weapons
 	gameSettingsMark4161E0()
 	return 1
 }

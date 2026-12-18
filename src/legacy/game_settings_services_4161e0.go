@@ -29,8 +29,8 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 		return uint32(gameModeTimeLimitMinutes_40A180(int16(arg)))
 	case gameSettingsCheckFlag4161E0:
 		return uint32(bool2int(noxflags.HasGame(noxflags.GameFlag(arg))))
-	case gameSettingsEquipmentMask4161E0:
-		return gameSettingsEquipmentAllowed453710()
+	case gameSettingsArmorMask4161E0:
+		return gameSettingsArmorMask453710()
 	default:
 		return 0
 	}
@@ -51,9 +51,9 @@ func gameSettingsDefaultFill4161E0(service int, out []byte) {
 		copy(out, words[:])
 		return
 	}
-	var word uint32
-	gameSettingsWeaponMask4536B0(&word)
-	copy(out, unsafe.Slice((*byte)(unsafe.Pointer(&word)), unsafe.Sizeof(word)))
+	var mask server.WeaponAllowanceMask
+	gameSettingsWeaponMask4536B0(&mask)
+	copy(out, mask[:])
 }
 
 func gameSettingsCopy4161E0(dst, src unsafe.Pointer, n uintptr) {

@@ -69,8 +69,8 @@ func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
 	const spellMaskSize = server.SettingsWeaponMaskOffset - server.SettingsSpellMaskOffset
 	copy(unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsSpellMaskOffset)), spellMaskSize),
 		memmap.PtrT[[spellMaskSize]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
-	*(*uint32)(unsafe.Add(output, server.SettingsWeaponMaskOffset)) = memmap.Uint32(0x5D4594, serverWeaponFilterMaskOffset_6D3960)
-	*(*uint32)(unsafe.Add(output, server.SettingsArmorMaskOffset)) = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
+	*(*server.WeaponAllowanceMask)(unsafe.Add(output, server.SettingsWeaponMaskOffset)) = *serverWeaponFilterMask_6D3960()
+	*(*uint32)(unsafe.Add(output, server.SettingsArmorMaskOffset)) = *serverArmorFilterMask_6D3964()
 	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.scoreLimitEntry_6D3D88, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		*(*uint16)(unsafe.Add(output, server.SettingsScoreLimitOffset)) = uint16(readServerOptionDecimal(text))

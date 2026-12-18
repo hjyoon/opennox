@@ -9,12 +9,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapRuleSaveTestServer struct {
+type mapRuleTestServer struct {
 	Server
 	world *server.Server
 }
 
-func (s mapRuleSaveTestServer) S() *server.Server { return s.world }
+func (s mapRuleTestServer) S() *server.Server { return s.world }
 
 func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 	handles.InitHigh()
@@ -26,7 +26,7 @@ func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 	}
 	oldServer := GetServer
 	world := &server.Server{}
-	GetServer = func() Server { return mapRuleSaveTestServer{world: world} }
+	GetServer = func() Server { return mapRuleTestServer{world: world} }
 	t.Cleanup(func() { GetServer = oldServer })
 
 	var settings server.Settings2

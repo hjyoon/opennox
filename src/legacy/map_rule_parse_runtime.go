@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"bytes"
-	"math/bits"
 	"os"
 	"unsafe"
 
@@ -194,24 +193,12 @@ func applyMapRuleWeapon(settings *server.Settings2, token []uint16, off bool) bo
 	if thing == nil {
 		return false
 	}
-	mask := int32(GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(int32(thing.Ind()))))
+	mask := GetServer().S().Weapons.WeaponEquipBitForTypeIndex_415880(int(int32(thing.Ind())))
 	if mask == 0 {
 		return false
 	}
 
-	// The original signed shift loop starts one byte before the weapon bits.
-	// Positive masks advance it to the byte containing the highest set bit.
-	offset := -1
-	if mask > 0 {
-		offset = (bits.Len32(uint32(mask)) - 1) / 8
-		mask >>= 8 * offset
-	}
-	slot := (*byte)(unsafe.Add(unsafe.Pointer(&settings.AllowedWeaponMask[0]), offset))
-	if off {
-		*slot &^= byte(mask)
-	} else {
-		*slot |= byte(mask)
-	}
+	settings.AllowedWeaponMask.SetAllowed(mask, !off)
 	return true
 }
 

@@ -31,7 +31,7 @@ func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 	for i := range settings.AllowedSpellMask.Words {
 		settings.AllowedSpellMask.Words[i] = 0xffffffff
 	}
-	settings.AllowedWeaponMask = [4]byte{0xff, 0xff, 0xff, 0xff}
+	settings.AllowedWeaponMask = server.WeaponAllowanceMaskFromWord(0xffffffff)
 	settings.AllowedArmorMask = 0xffffffff
 
 	selectedMode := noxflags.GameFlag(gameFlags) & noxflags.GameModeMask

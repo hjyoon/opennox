@@ -1,48 +1,37 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/server"
 )
 
-func gameSettingsWeaponMask4536B0(p *uint32) int32 {
-	*p = 0xFFFFFFFF
-	flag := uint32(1)
-	bit := byte(1)
-	off := uintptr(0)
+func gameSettingsWeaponMask4536B0(mask *server.WeaponAllowanceMask) int32 {
+	*mask = server.WeaponAllowanceMaskFromWord(0xffffffff)
+	world := GetServer().S()
 	var result int32
-	for i := 0; i < 27; i++ {
-		result = int32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(flag))
-		if result != 0 {
-			result = int32(bool2int(GetServer().S().Types.ByInd(int(result)).Allowed()))
-			if result == 0 {
-				result = int32(^bit)
-				*(*byte)(unsafe.Add(unsafe.Pointer(p), off)) &^= bit
+	for i := range server.PlayerWeaponCnt {
+		result = 0
+		bit := uint32(1) << i
+		if ind := world.Weapons.WeaponTypeIndexForEquipBit_415840(bit); ind != 0 {
+			if world.Types.ByInd(ind).Allowed() {
+				result = 1
+			} else {
+				result = int32(mask.SetAllowed(bit, false))
 			}
 		}
-		if bit == 128 {
-			bit = 1
-			off++
-		} else {
-			bit *= 2
-		}
-		flag *= 2
 	}
 	return result
 }
 
-func gameSettingsEquipmentAllowed453710() uint32 {
+func gameSettingsArmorMask453710() uint32 {
+	world := GetServer().S()
 	value := uint32(0xFFFFFFFF)
-	flag := uint32(1)
-	for i := 0; i < 26; i++ {
-		v := GetServer().S().Armor.ArmorTypeIndexForEquipBit_415CD0(flag)
-		if v != 0 && !GetServer().S().Types.ByInd(v).Allowed() {
-			value &^= flag
+	for i := range server.PlayerArmorCnt {
+		bit := uint32(1) << i
+		if ind := world.Armor.ArmorTypeIndexForEquipBit_415CD0(bit); ind != 0 && !world.Types.ByInd(ind).Allowed() {
+			value &^= bit
 		}
-		flag *= 2
 	}
 	return value
 }

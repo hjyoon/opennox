@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"fmt"
 	"unsafe"
 
@@ -76,7 +75,7 @@ func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, not
 		}
 		_, _ = fmt.Fprintf(out, "set spell \"%s\" off\n", id)
 	}
-	for i := range 26 {
+	for i := range server.PlayerArmorCnt {
 		bit := uint32(1) << i
 		if settings.AllowedArmorMask&bit != 0 {
 			continue
@@ -85,10 +84,9 @@ func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, not
 			_, _ = fmt.Fprintf(out, "set Armor \"%s\" off\n", name)
 		}
 	}
-	weapons := binary.LittleEndian.Uint32(settings.AllowedWeaponMask[:])
-	for i := range 27 {
+	for i := range server.PlayerWeaponCnt {
 		bit := uint32(1) << i
-		if weapons&bit != 0 {
+		if settings.AllowedWeaponMask.Allows(bit) {
 			continue
 		}
 		if name := world.Weapons.WeaponThingIDForEquipBit_4159B0(bit); name != "" {

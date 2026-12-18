@@ -279,6 +279,6 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 
 func applyServerFilterSettings(settings *server.Settings2) {
 	*serverSpellFilterMask_6D3984() = settings.AllowedSpellMask
-	*memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960) = settings.AllowedWeaponMask
-	*memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) = settings.AllowedArmorMask
+	*serverWeaponFilterMask_6D3960() = settings.AllowedWeaponMask
+	*serverArmorFilterMask_6D3964() = settings.AllowedArmorMask
 }

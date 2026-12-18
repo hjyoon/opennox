@@ -5,7 +5,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -107,8 +106,8 @@ func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
 	case id == 10148:
 		if settings := (*server.Settings2)(activeGameSettingsRecord_4165B0()); settings != nil {
 			settings.AllowedSpellMask = *serverSpellFilterMask_6D3984()
-			settings.AllowedWeaponMask = *memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960)
-			settings.AllowedArmorMask = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
+			settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
+			settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
 		}
 		closeAdvancedServerOptions()
 	case id >= 10164 && id <= 10167:

@@ -71,7 +71,7 @@ func TestRefreshGameSettingsPackedComparison4161E0(t *testing.T) {
 					return 0, true
 				},
 				Fill: func(service int, output []byte) bool {
-					if service == gameSettingsItemMask4161E0 {
+					if service == gameSettingsWeaponMask4161E0 {
 						copy(output, tt.gameMask[:])
 					}
 					return true

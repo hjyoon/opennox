@@ -462,6 +462,13 @@
       "purpose": "The original local host creates reserved player slot 31 before publishing game settings."
     },
     {
+      "name": "extractWOLGameHost_439CC0",
+      "address": "0x00439CC0",
+      "size": 55,
+      "sha256": "d16875f6e1d62dc3627c62cbf65b513982486cff8ca84ae8101446a5d3436e7c",
+      "purpose": "The original detail window extracts the account name from the Westwood game record's channel before the game's suffix."
+    },
+    {
       "name": "copyInitialPublishedWOLRules_43AAC0",
       "address": "0x0043AAC0",
       "size": 14,

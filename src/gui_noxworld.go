@@ -289,71 +289,36 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 	return nil
 }
 
-type noxWorldInfoLine struct {
-	text  string
-	color int
+func noxWorldServerDetailText(srv discover.Server, record *legacy.Nox_gui_server_ent_t, online bool) legacy.WOLServerDetailText {
+	display := legacy.WOLServerDetailText{
+		Name:       record.ServerName(),
+		Host:       srv.HostName,
+		Map:        srv.Map,
+		Resolution: noxWorldServerInfoResolution(srv, record),
+		HasStage:   srv.FilterInfo != nil || srv.Quest != nil,
+		HasRules:   srv.FilterInfo != nil,
+	}
+	if info := srv.FilterInfo; info != nil {
+		display.Map = info.MapName
+	}
+	if addr := record.Addr(); addr != "" && record.Port() != 0 {
+		endpoint := net.JoinHostPort(addr, strconv.Itoa(record.Port()))
+		if display.Name == "" {
+			display.Name = endpoint
+		}
+		if online && display.Host == "" {
+			display.Host = endpoint
+		}
+	}
+	return display
 }
 
-func noxWorldServerInfoLines(row noxWorldServerRow, online bool, localize func(string) string) []noxWorldInfoLine {
-	// GAME.EXE 4394D0 draws the details separately from the list columns.
-	srv := row.server
-	record := noxWorldServerRecord(srv)
-	flags := record.Flags()
-	mapName := srv.Map
-	if info := srv.FilterInfo; info != nil {
-		mapName = info.MapName
-	}
-
-	endpoint, _ := noxWorldServerEndpoint(srv)
-	name := row.name
-	if srv.Name == "" && endpoint.IsValid() {
-		name = endpoint.String()
-	}
-	ping := row.ping
-	if row.pingValue == 9999 {
-		ping = "--"
-	}
-	gap := noxWorldInfoLine{"", -1}
-	lines := make([]noxWorldInfoLine, 0, 24)
-	field := func(key, value string) {
-		if len(lines) != 0 {
-			lines = append(lines, gap)
-		}
-		lines = append(lines, noxWorldInfoLine{localize(key), 14}, noxWorldInfoLine{value, -1})
-	}
-	field("Name", name)
-	if srv.HostName != "" {
-		field("GameHost", srv.HostName)
-	} else if online && endpoint.IsValid() {
-		field("GameHost", endpoint.String())
-	}
-	field("Ping", ping)
-	field("GameType", localize(legacy.WOLGameModeStringID(flags)))
-	if flags.Has(noxflags.GameModeQuest) && (srv.FilterInfo != nil || srv.Quest != nil) {
-		field("Stage", strconv.Itoa(record.QuestLevel()))
-	}
-	field("Map", mapName)
-	lines = append(lines, gap)
-	if flags&(noxflags.GameIndividualLadder|noxflags.GameClanLadder) != 0 {
-		kind := "Clan"
-		if flags.Has(noxflags.GameIndividualLadder) {
-			kind = "Individual"
-		}
-		lines = append(lines, noxWorldInfoLine{localize(kind), 6}, noxWorldInfoLine{localize("Ladder"), 6})
-	}
-	field("Occupancy", row.players)
-	if res := noxWorldServerInfoResolution(srv, flags); res != "" {
-		field("Resolution", res)
-	}
-	return lines
-}
-
-func noxWorldServerInfoResolution(srv discover.Server, flags noxflags.GameFlag) string {
-	if info := srv.FilterInfo; info != nil {
-		if !flags.Has(noxflags.GameOnline) {
+func noxWorldServerInfoResolution(srv discover.Server, record *legacy.Nox_gui_server_ent_t) string {
+	if srv.FilterInfo != nil {
+		if !record.Flags().Has(noxflags.GameOnline) {
 			return ""
 		}
-		code := server.ServerFlags2(info.Resolution).DisplayMode()
+		code := server.ServerFlags2(record.ResolutionAndFlags).DisplayMode()
 		if srv.ProtocolVersion == nil && (srv.Source == "xwis" || srv.WestwoodProtocolVersion != nil) {
 			if res := xwis.Resolution(code); !res.Unknown() {
 				return res.String()
@@ -657,13 +622,8 @@ func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
 	}
 	st.setRowSelection(ind)
 	if st.infoList != nil {
-		st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-		for _, line := range noxWorldServerInfoLines(row, st.online, noxWorldLocalizedString) {
-			gui.AddScrollListBoxLineColor(st.infoList, line.text, line.color)
-		}
-		if info := row.server.FilterInfo; info != nil && noxflags.GameFlag(info.Flags).Has(noxflags.GameOnline) {
-			legacy.AppendWOLServerRuleDetails(st.infoList, info.Spells, info.Weapons, info.Armor, noxWorldLocalizedString)
-		}
+		display := noxWorldServerDetailText(row.server, noxWorldSelected, st.online)
+		legacy.PopulateWOLServerDetails_4394D0(st.infoList, noxWorldSelected, display, noxWorldLocalizedString)
 	}
 	if st.info != nil {
 		st.info.SetPos(legacy.WOLServerInfoPosition_439450(pos, true))

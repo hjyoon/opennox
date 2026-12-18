@@ -640,27 +640,34 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	}
 }
 
-func TestNoxWorldServerInfoPopupMatchesLegacyCoreFields(t *testing.T) {
-	row := noxWorldServerRow{
-		name:    "quest-server",
-		players: "2/4",
-		mode:    "[Quest] 9",
-		ping:    "31",
-		server: discover.Server{Game: lobby.Game{
-			Name:  "quest-server",
-			Map:   "war01a",
-			Mode:  lobby.ModeQuest,
-			Quest: &lobby.QuestInfo{Stage: 9},
-		}},
+func noxWorldTestDetailLines(srv discover.Server, online bool) []legacy.WOLServerDetailLine {
+	record := noxWorldServerRecord(srv)
+	if addr, err := noxWorldServerEndpoint(srv); err == nil {
+		record.SetAddr(addr.Addr().String())
+		record.SetPort(addr.Port())
 	}
-	got := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
-	want := []noxWorldInfoLine{
-		{"[Name]", 14}, {"quest-server", -1}, {"", -1},
-		{"[Ping]", 14}, {"31", -1}, {"", -1},
-		{"[GameType]", 14}, {"[Quest]", -1}, {"", -1},
-		{"[Stage]", 14}, {"9", -1}, {"", -1},
-		{"[Map]", 14}, {"war01a", -1}, {"", -1}, {"", -1},
-		{"[Occupancy]", 14}, {"2/4", -1},
+	return legacy.WOLServerDetailLines_4394D0(&record, noxWorldServerDetailText(srv, &record, online), noxWorldTestLocalize)
+}
+
+func TestNoxWorldServerInfoPopupMatchesLegacyCoreFields(t *testing.T) {
+	room := discover.Server{
+		Game: lobby.Game{
+			Name:    "quest-server",
+			Map:     "war01a",
+			Mode:    lobby.ModeQuest,
+			Quest:   &lobby.QuestInfo{Stage: 9},
+			Players: lobby.PlayersInfo{Cur: 2, Max: 4},
+		},
+		Ping: 31 * time.Millisecond,
+	}
+	got := noxWorldTestDetailLines(room, false)
+	want := []legacy.WOLServerDetailLine{
+		{Text: "[Name]", Color: 14}, {Text: "quest-server", Color: -1}, {Color: -1},
+		{Text: "[Ping]", Color: 14}, {Text: "31", Color: -1}, {Color: -1},
+		{Text: "[GameType]", Color: 14}, {Text: "[Quest]", Color: -1}, {Color: -1},
+		{Text: "[Stage]", Color: 14}, {Text: "9", Color: -1}, {Color: -1},
+		{Text: "[Map]", Color: 14}, {Text: "war01a", Color: -1}, {Color: -1}, {Color: -1},
+		{Text: "[Occupancy]", Color: 14}, {Text: "2/4", Color: -1},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("info lines = %+v, want %+v", got, want)
@@ -684,19 +691,15 @@ func TestNoxWorldServerInfoPositionMatchesLegacyBounds(t *testing.T) {
 }
 
 func TestNoxWorldServerInfoShowsXWISHostBetweenNameAndPing(t *testing.T) {
-	row := noxWorldServerRow{
-		name: "Friendly match",
-		ping: "--",
-		server: discover.Server{
-			Source: "xwis", HostName: "Westwood",
-			Game: lobby.Game{Name: "Friendly match"},
-		},
+	room := discover.Server{
+		Source: "xwis", HostName: "Westwood",
+		Game: lobby.Game{Name: "Friendly match"},
 	}
-	lines := noxWorldServerInfoLines(row, true, noxWorldTestLocalize)
-	want := []noxWorldInfoLine{
-		{"[Name]", 14}, {"Friendly match", -1}, {"", -1},
-		{"[GameHost]", 14}, {"Westwood", -1}, {"", -1},
-		{"[Ping]", 14}, {"--", -1},
+	lines := noxWorldTestDetailLines(room, true)
+	want := []legacy.WOLServerDetailLine{
+		{Text: "[Name]", Color: 14}, {Text: "Friendly match", Color: -1}, {Color: -1},
+		{Text: "[GameHost]", Color: 14}, {Text: "Westwood", Color: -1}, {Color: -1},
+		{Text: "[Ping]", Color: 14}, {Text: "--", Color: -1},
 	}
 	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
 		t.Errorf("info lines = %+v, want prefix %+v", lines, want)
@@ -704,17 +707,17 @@ func TestNoxWorldServerInfoShowsXWISHostBetweenNameAndPing(t *testing.T) {
 }
 
 func TestNoxWorldServerInfoShowsAddressForOnlineHostWithoutAccount(t *testing.T) {
-	rows := noxWorldServerRows([]discover.Server{{
+	room := discover.Server{
 		Source: "lobby",
 		Game: lobby.Game{
 			Name: "Friendly match", Address: "192.0.2.10", Port: 18590,
 		},
-	}}, noxWorldTestLocalize)
-	lines := noxWorldServerInfoLines(rows[0], true, noxWorldTestLocalize)
-	want := []noxWorldInfoLine{
-		{"[Name]", 14}, {"Friendly match", -1}, {"", -1},
-		{"[GameHost]", 14}, {"192.0.2.10:18590", -1}, {"", -1},
-		{"[Ping]", 14}, {"--", -1},
+	}
+	lines := noxWorldTestDetailLines(room, true)
+	want := []legacy.WOLServerDetailLine{
+		{Text: "[Name]", Color: 14}, {Text: "Friendly match", Color: -1}, {Color: -1},
+		{Text: "[GameHost]", Color: 14}, {Text: "192.0.2.10:18590", Color: -1}, {Color: -1},
+		{Text: "[Ping]", Color: 14}, {Text: "--", Color: -1},
 	}
 	if len(lines) < len(want) || !slices.Equal(lines[:len(want)], want) {
 		t.Errorf("info lines = %+v, want prefix %+v", lines, want)
@@ -738,15 +741,15 @@ func TestNoxWorldServerInfoUsesAdvertisedSettings(t *testing.T) {
 	if row.mode != "[CTF]" || row.ping != "--" {
 		t.Errorf("room list showed mode %q and ping %q, want the advertised CTF mode and unknown ping", row.mode, row.ping)
 	}
-	got := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
-	want := []noxWorldInfoLine{
-		{"[Name]", 14}, {endpoint + ":18590", -1}, {"", -1},
-		{"[Ping]", 14}, {"--", -1}, {"", -1},
-		{"[GameType]", 14}, {"[CTF]", -1}, {"", -1},
-		{"[Map]", 14}, {"WIZ01A", -1}, {"", -1},
-		{"[Clan]", 6}, {"[Ladder]", 6}, {"", -1},
-		{"[Occupancy]", 14}, {"3/8", -1}, {"", -1},
-		{"[Resolution]", 14}, {"800x600", -1},
+	got := noxWorldTestDetailLines(row.server, false)
+	want := []legacy.WOLServerDetailLine{
+		{Text: "[Name]", Color: 14}, {Text: endpoint + ":18590", Color: -1}, {Color: -1},
+		{Text: "[Ping]", Color: 14}, {Text: "--", Color: -1}, {Color: -1},
+		{Text: "[GameType]", Color: 14}, {Text: "[CTF]", Color: -1}, {Color: -1},
+		{Text: "[Map]", Color: 14}, {Text: "WIZ01A", Color: -1}, {Color: -1},
+		{Text: "[Clan]", Color: 6}, {Text: "[Ladder]", Color: 6}, {Color: -1},
+		{Text: "[Occupancy]", Color: 14}, {Text: "3/8", Color: -1}, {Color: -1},
+		{Text: "[Resolution]", Color: 14}, {Text: "800x600", Color: -1},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("info lines = %+v, want %+v", got, want)
@@ -771,9 +774,9 @@ func TestNoxWorldServerRowsUseAdvertisedQuestStageAndBothAccessFlags(t *testing.
 		if row.status != "[Noxworld.wnd:private]+[Noxworld.wnd:closed]" || row.statusValue != 0x30 {
 			t.Errorf("row status = %q (%#x), want private and closed", row.status, row.statusValue)
 		}
-		lines := noxWorldServerInfoLines(row, false, noxWorldTestLocalize)
-		label := slices.Index(lines, noxWorldInfoLine{"[Stage]", 14})
-		if label < 0 || lines[label+1].text != fmt.Sprint(stage) {
+		lines := noxWorldTestDetailLines(room, false)
+		label := slices.Index(lines, legacy.WOLServerDetailLine{Text: "[Stage]", Color: 14})
+		if label < 0 || lines[label+1].Text != fmt.Sprint(stage) {
 			t.Errorf("advertised stage %d missing from popup %+v", stage, lines)
 		}
 	}

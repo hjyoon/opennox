@@ -2,9 +2,9 @@ package legacy
 
 import (
 	"encoding/binary"
+	"fmt"
 	"image"
 	"strconv"
-	"unsafe"
 
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/things"
@@ -48,21 +48,75 @@ func showWOLServerDetails(pos image.Point, record *Nox_gui_server_ent_t) image.P
 	return pos
 }
 
-func wolDetailsString(key string) *uint16 {
-	return loadLocalizedString(key, `C:\NoxPost\src\client\shell\noxworld.c`)
+// WOLServerDetailText supplies display strings and marks which details the
+// discovery source actually supplied. The packed record carries the numbers.
+type WOLServerDetailText struct {
+	Name, Host, Map, Resolution string
+	HasStage, HasRules          bool
 }
 
-func wolInfoAppend(text *uint16, style int) {
-	wolWindowStorage.serverDetails.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), uintptr(style)))
+type WOLServerDetailLine struct {
+	Text  string
+	Color int
 }
 
-func wolInfoSeparator(offset uintptr) {
-	wolInfoAppend((*uint16)(memmap.PtrOff(0x587000, offset)), -1)
+// WOLServerDetailLines_4394D0 produces the original ordered list of room fields.
+// The list widget strips the original trailing newlines before storing rows.
+func WOLServerDetailLines_4394D0(record *Nox_gui_server_ent_t, display WOLServerDetailText, localize func(string) string) []WOLServerDetailLine {
+	lines := make([]WOLServerDetailLine, 0, 24)
+	blank := func() { lines = append(lines, WOLServerDetailLine{"", -1}) }
+	field := func(key, value string) {
+		lines = append(lines, WOLServerDetailLine{localize(key), 14}, WOLServerDetailLine{value, -1})
+	}
+	field("Name", display.Name)
+	blank()
+	if display.Host != "" {
+		field("GameHost", display.Host)
+		blank()
+	}
+	ping := "--"
+	if record.Ping() != 9999 {
+		ping = strconv.Itoa(record.Ping())
+	}
+	field("Ping", ping)
+	blank()
+	flags := record.Flags()
+	field("GameType", localize(WOLGameModeStringID(flags)))
+	if flags.Has(noxflags.GameModeQuest) && display.HasStage {
+		blank()
+		field("Stage", strconv.Itoa(record.QuestLevel()))
+	}
+	blank()
+	field("Map", display.Map)
+	blank()
+	if flags&(noxflags.GameIndividualLadder|noxflags.GameClanLadder) != 0 {
+		id := "Clan"
+		if flags.Has(noxflags.GameIndividualLadder) {
+			id = "Individual"
+		}
+		lines = append(lines, WOLServerDetailLine{localize(id), 6}, WOLServerDetailLine{localize("Ladder"), 6})
+	}
+	blank()
+	field("Occupancy", fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()))
+	if display.Resolution != "" {
+		blank()
+		field("Resolution", display.Resolution)
+	}
+	return lines
 }
 
-// AppendWOLServerRuleDetails adds the advertised allow masks as the original
-// three scrollable lists of disabled items.
-func AppendWOLServerRuleDetails(win *gui.Window, spellMask [20]byte, weapons, armor [4]byte, localize func(string) string) {
+// PopulateWOLServerDetails_4394D0 rebuilds the visible detail list for a selected room.
+func PopulateWOLServerDetails_4394D0(win *gui.Window, record *Nox_gui_server_ent_t, display WOLServerDetailText, localize func(string) string) {
+	win.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
+	for _, line := range WOLServerDetailLines_4394D0(record, display, localize) {
+		gui.AddScrollListBoxLineColor(win, line.Text, line.Color)
+	}
+	if display.HasRules && record.Flags().Has(noxflags.GameOnline) {
+		appendWOLServerRuleDetails_439A09(win, record, localize)
+	}
+}
+
+func appendWOLServerRuleDetails_439A09(win *gui.Window, record *Nox_gui_server_ent_t, localize func(string) string) {
 	section := func(title string) {
 		gui.AddScrollListBoxLine(win, "")
 		gui.AddScrollListBoxLineColor(win, localize(title), 14)
@@ -73,7 +127,7 @@ func AppendWOLServerRuleDetails(win *gui.Window, spellMask [20]byte, weapons, ar
 	spells := &GetServer().S().Spells
 	for id := spell.ID(1); id <= 136; id++ {
 		def := spells.DefByInd(id)
-		if spellMask[id/8]&(1<<uint(id%8)) == 0 && def.IsValid() && spells.Flags(id)&classes != 0 {
+		if record.AllowedSpellMask[id/8]&(1<<uint(id%8)) == 0 && def.IsValid() && spells.Flags(id)&classes != 0 {
 			gui.AddScrollListBoxLineColor(win, def.Title, 4)
 			found = true
 		}
@@ -82,9 +136,9 @@ func AppendWOLServerRuleDetails(win *gui.Window, spellMask [20]byte, weapons, ar
 		gui.AddScrollListBoxLineColor(win, localize("None"), 4)
 	}
 	section("DisabledWeapons")
-	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(weapons[:]), 27, titleWeapon415960, localize)
+	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(record.AllowedWeaponMask[:]), 27, titleWeapon415960, localize)
 	section("DisabledArmor")
-	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(armor[:]), 26, titleArmor415960, localize)
+	wolInfoEquipmentRules(win, binary.LittleEndian.Uint32(record.AllowedArmorMask[:]), 26, titleArmor415960, localize)
 }
 
 func wolInfoEquipmentRules(win *gui.Window, mask uint32, count int, titles titleTable415960, localize func(string) string) {
@@ -107,54 +161,28 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	if record == nil {
 		return
 	}
-	resolution := int32(server.ServerFlags2(record.ResolutionAndFlags).DisplayMode())
-	buffer, release := alloc.New([512]uint16{})
-	defer release()
-	wolWindowStorage.serverDetails.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
-	wolInfoAppend(wolDetailsString("Name"), 14)
+	// The native route supplies single-byte strings for the room and map.
+	widen := func(text string) string {
+		var buf [32]uint16
+		wolCopyBytesToWide(buf[:], text)
+		return alloc.GoString16S(buf[:])
+	}
 	name := record.ServerName()
 	if name == "" {
 		name = wolRowAddress(record)
 	}
-	wolInfoAppend(wolCopyBytesToWide(buffer[:], name), -1)
-	wolInfoSeparator(89396)
-	wolInfoAppend(wolDetailsString("Ping"), 14)
-	ping := "--"
-	if record.Ping() != 9999 {
-		ping = strconv.Itoa(record.Ping())
+	display := WOLServerDetailText{
+		Name: widen(name), Map: widen(record.MapName()), HasStage: true, HasRules: true,
 	}
-	wolInfoAppend(wolCopyBytesToWide(buffer[:], ping), -1)
-	wolInfoSeparator(89464)
-	wolInfoAppend(wolDetailsString("GameType"), 14)
-	wolInfoAppend(wolGameModeLabel(noxflags.GameFlag(uint16(record.Flags()))), -1)
-	if record.Flags().Has(noxflags.GameModeQuest) {
-		wolInfoSeparator(89520)
-		wolInfoAppend(wolDetailsString("Stage"), 14)
-		wolInfoAppend(wolCopyBytesToWide(buffer[:], strconv.Itoa(record.QuestLevel())), -1)
+	// GAME.EXE 004395AB displays Host in Internet mode. The packed Go record
+	// carries an endpoint, so use the browser's fallback when no account is available.
+	if ConnectionMode_43AF70() == 1 && record.Addr() != "" {
+		display.Host = widen(wolRowAddress(record))
 	}
-	wolInfoSeparator(89580)
-	wolInfoAppend(wolDetailsString("Map"), 14)
-	wolInfoAppend(wolCopyBytesToWide(buffer[:], record.MapName()), -1)
-	wolInfoSeparator(89636)
-	if flags := record.Flags(); flags&(noxflags.GameIndividualLadder|noxflags.GameClanLadder) != 0 {
-		id := "Clan"
-		if flags.Has(noxflags.GameIndividualLadder) {
-			id = "Individual"
-		}
-		wolInfoAppend(wolDetailsString(id), 6)
-		wolInfoAppend(wolDetailsString("Ladder"), 6)
+	if record.Flags().Has(noxflags.GameOnline) {
+		display.Resolution = Get_video_mode_string(int(server.ServerFlags2(record.ResolutionAndFlags).DisplayMode()))
 	}
-	wolInfoSeparator(89788)
-	wolInfoAppend(wolDetailsString("Occupancy"), 14)
-	players := strconv.Itoa(record.Players()) + "/" + strconv.Itoa(record.MaxPlayers()) + "\n"
-	wolInfoAppend(wolCopyBytesToWide(buffer[:], players), -1)
-	if !record.Flags().Has(noxflags.GameOnline) {
-		return
-	}
-	wolInfoSeparator(89860)
-	wolInfoAppend(wolDetailsString("Resolution"), 14)
-	wolInfoAppend(alloc.InternCString16(Get_video_mode_string(int(resolution))), -1)
-	AppendWOLServerRuleDetails(wolWindowStorage.serverDetails, record.AllowedSpellMask, record.AllowedWeaponMask, record.AllowedArmorMask, func(key string) string {
-		return alloc.GoString16(wolDetailsString(key))
+	PopulateWOLServerDetails_4394D0(wolWindowStorage.serverDetails, record, display, func(key string) string {
+		return alloc.GoString16(loadLocalizedString(key, `C:\NoxPost\src\client\shell\noxworld.c`))
 	})
 }

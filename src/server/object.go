@@ -252,11 +252,12 @@ func (s *serverObjects) FreeObjects() {
 // FreeObject releases an instance at GAME.EXE 004E38A0 (PE32 file offset
 // 0x0E38A0). The pool slot keeps its network code for the next allocation.
 func (s *serverObjects) FreeObject(obj *Object) int {
+	world := obj.Server()
 	// Destroyed objects are skipped by normal update ticks. Unlink a Sentry
 	// before the allocator poisons/releases it; its update cannot do this.
 	// Check the current list, not only FlagMarked: map reset drops its head
 	// without clearing the individual markers, and other classes reuse it.
-	sentry := &obj.Server().sentryGlobe510E60
+	sentry := &world.sentryGlobe510E60
 	for linked := sentry.head_81B018; linked != nil; linked = linked.InvNextItem {
 		if linked == obj {
 			sentry.remove(obj)
@@ -278,6 +279,14 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 			s.FreeObject(item)
 		}
 	}
+	// The local host cache outlives the player slot's unit on disconnect.
+	// Clear both references before the object's storage can be reused.
+	if world.Players.HostUnit() == obj {
+		if host := world.Players.Host(); host != nil && host.PlayerUnit == obj {
+			host.PlayerUnit = nil
+		}
+		world.Players.SetHost(nil, nil)
+	}
 	obj.IDPtr = nil
 	obj.ScriptVars = nil
 	s.instanceAllocations[obj].release(obj)
@@ -287,7 +296,7 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	obj.InitData = nil
 	obj.CollideData = nil
 	obj.UpdateData = nil
-	obj.Server().Map.releaseIndexState(obj)
+	world.Map.releaseIndexState(obj)
 	s.monsterActionRefs.Delete(obj)
 	if obj.objectHandle != 0 {
 		delete(s.ext, obj.objectHandle)

@@ -5,11 +5,61 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestFreeObjectClearsLocalHostBinding_4E38A0(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		detached bool
+	}{
+		{"bound player", false},
+		{"unit detached on disconnect", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := New(nil, nil, strman.New())
+			t.Cleanup(s.Close)
+			if !s.Objs.Init(2) {
+				t.Fatal("allocate object slots")
+			}
+			playerType := &ObjectType{class: object.ClassPlayer}
+			hostUnit := s.Objs.NewObject(playerType)
+			peerUnit := s.Objs.NewObject(playerType)
+			if hostUnit == nil || peerUnit == nil {
+				t.Fatal("allocate player objects")
+			}
+			host := s.Players.ResetInd(HostPlayerIndex)
+			host.PlayerUnit = hostUnit
+			s.Players.SetHost(host, hostUnit)
+
+			if s.Objs.FreeObject(peerUnit) != 1 || s.Players.Host() != host || s.Players.HostUnit() != hostUnit {
+				t.Fatal("freeing a peer removed the local host binding")
+			}
+			if tc.detached {
+				host.PlayerUnit = nil // The disconnect path schedules the object for deferred release.
+			}
+			hostNetCode := hostUnit.NetCode
+			if s.Objs.FreeObject(hostUnit) != 0 || hostUnit.NetCode != hostNetCode {
+				t.Fatal("freeing the host changed allocator accounting or the reusable network code")
+			}
+			if s.Players.Host() != nil || s.Players.HostUnit() != nil || s.Players.IsHost(host) || host.PlayerUnit != nil {
+				t.Fatal("the recycled host object is still bound to the session")
+			}
+			for range 2 {
+				if s.Objs.NewObject(&ObjectType{}) == nil {
+					t.Fatal("reuse a released object slot")
+				}
+			}
+			if s.Players.Host() != nil || s.Players.HostUnit() != nil {
+				t.Fatal("reusing the object slot revived the old host binding")
+			}
+		})
+	}
+}
 
 func TestObjectTemplateAllocationsReleased_4E38A0(t *testing.T) {
 	const mapTools = noxflags.GameMapEditor | noxflags.GameMapGeneration

@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -22,8 +23,30 @@ func (s *Server) wandShot53F480(
 	}
 	s.CreateObjectAt(projectile, owner, position)
 	projectile.SetDir(direction)
-	projectile.HorizontalVelocity = owner.HorizontalVelocity.Add(direction.Vec().Mul(projectile.MovementSpeed))
+	projectile.HorizontalVelocity = projectileWandVelocity_53F4BB(owner.HorizontalVelocity, direction.Vec(), projectile.MovementSpeed)
 	return projectile
+}
+
+// GAME.EXE 0053F4BB stores the projectile speed components before adding the owner's velocity.
+func projectileWandVelocity_53F4BB(ownerVelocity, facing types.Pointf, speed float32) types.Pointf {
+	shotX := legacycrt.Float32TowardZero(float64(facing.X) * float64(speed))
+	shotY := legacycrt.Float32TowardZero(float64(facing.Y) * float64(speed))
+	return types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(ownerVelocity.X), float64(shotX))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(ownerVelocity.Y), float64(shotY))),
+	)
+}
+
+// GAME.EXE 0053F34E stores X before adding velocity. Y stays in the x87 register until 0053F36E.
+func projectileWandLaunchPosition_53F322(origin, velocity, facing types.Pointf, radius float32) types.Pointf {
+	distance := legacycrt.Add53TowardZero(float64(radius), 4)
+	x := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(
+		legacycrt.Mul53TowardZero(distance, float64(facing.X)), float64(origin.X)))
+	y := legacycrt.Add53TowardZero(legacycrt.Mul53TowardZero(distance, float64(facing.Y)), float64(origin.Y))
+	return types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(x), float64(velocity.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(y, float64(velocity.Y))),
+	)
 }
 
 func wandUseConsumeCharge53F290(owner, wand *server.Object, data *server.WandUseData) {
@@ -59,15 +82,15 @@ func useProjectileWand_53F290(owner, wand *server.Object) bool {
 		return false
 	}
 
-	direction := owner.FacingDirection
-	position := owner.WorldPosition.Add(direction.Vec().Mul(owner.Shape.Circle.Radius + 4)).Add(owner.HorizontalVelocity)
-	if !s.MapTraceRayAt(owner.WorldPosition, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
-		position = owner.WorldPosition
+	origin := owner.WorldPosition
+	position := projectileWandLaunchPosition_53F322(origin, owner.HorizontalVelocity, owner.FacingDirection.Vec(), owner.Shape.Circle.Radius)
+	if !s.MapTraceRayAt(origin, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+		position = origin
 	}
-	s.wandShot53F480(owner, data.ProjectileType, position, direction)
+	s.wandShot53F480(owner, data.ProjectileType, position, owner.FacingDirection)
 	if data.Flags&1 != 0 {
-		s.wandShot53F480(owner, data.ProjectileType, position, server.RoundDir(int(direction)+8))
-		s.wandShot53F480(owner, data.ProjectileType, position, server.RoundDir(int(direction)-8))
+		s.wandShot53F480(owner, data.ProjectileType, position, server.RoundDir(int(owner.FacingDirection)+8))
+		s.wandShot53F480(owner, data.ProjectileType, position, server.RoundDir(int(owner.FacingDirection)-8))
 	}
 	s.Audio.EventObj(sound.ID(data.Sound), owner, 0, 0)
 	wandUseConsumeCharge53F290(owner, wand, data)
@@ -93,7 +116,7 @@ func castSpellFromWand_53F4F0(owner, wand *server.Object) bool {
 	arg := server.SpellAcceptArg{Obj: owner, Pos: owner.WorldPosition}
 	if owner.Class().Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
-		arg.Pos = types.Point2f(update.Player.CursorVec)
+		arg.Pos = server.CursorPositionTowardZero(update.Player.CursorVec)
 		if update.CursorTarget != nil {
 			arg.Obj = update.CursorTarget
 		}

@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -873,6 +874,15 @@ func (p *Player) CursorPos() types.Pointf {
 		X: float32(p.CursorVec.X),
 		Y: float32(p.CursorVec.Y),
 	}
+}
+
+// CursorPositionTowardZero converts signed DWORD coordinates as in GAME.EXE
+// 0054AF57 and 0053F586, where FILD is followed by a binary32 store.
+func CursorPositionTowardZero(cursor image.Point) types.Pointf {
+	return types.Ptf(
+		legacycrt.Float32TowardZero(float64(int32(cursor.X))),
+		legacycrt.Float32TowardZero(float64(int32(cursor.Y))),
+	)
 }
 
 func (p *Player) SetCursorPos(pos image.Point) {

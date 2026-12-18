@@ -38,11 +38,7 @@ func serverCursorWorldPosition_54AF57(player *server.Player) types.Pointf {
 	if player == nil {
 		return types.Pointf{}
 	}
-	// FILD/FSTP spill the signed cursor coordinates toward zero before the query.
-	return types.Ptf(
-		storeFloat32TowardZero(float64(int32(player.CursorVec.X))),
-		storeFloat32TowardZero(float64(int32(player.CursorVec.Y))),
-	)
+	return server.CursorPositionTowardZero(player.CursorVec)
 }
 
 // Deprecated: use FindServerObjectAtCursor_54AF40.

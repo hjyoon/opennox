@@ -301,7 +301,7 @@ func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
 	if request.Pass != expectedPassword {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}
 	}
-	if *(*int16)(unsafe.Pointer(&settings.RestrictedPingMin)) == -1 && *(*int16)(unsafe.Pointer(&settings.RestrictedPingMax)) == -1 {
+	if !settings.HasPingLimits() {
 		return &noxnet.MsgJoinOK{}
 	}
 	return nil
@@ -398,7 +398,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	if settings.AccessFlags.Has(server.ServerPrivate) {
 		return &noxnet.MsgPasswordRequired{}
 	}
-	if *(*int16)(unsafe.Pointer(&settings.RestrictedPingMin)) == -1 && *(*int16)(unsafe.Pointer(&settings.RestrictedPingMax)) == -1 {
+	if !settings.HasPingLimits() {
 		return &noxnet.MsgJoinOK{}
 	}
 	return nil
@@ -422,18 +422,16 @@ func (c *Client) closeClientConnection_43CC80() {
 }
 
 func (s *Server) checkPingLimits() bool {
-	sst := getServerSettings()
-	min := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMin)))
-	max := int(*(*int16)(unsafe.Pointer(&sst.RestrictedPingMax)))
-	var tmin, tmax time.Duration = -1, -1
-	if min >= 0 {
-		tmin = time.Millisecond * time.Duration(min)
-	}
-	if max >= 0 {
-		tmax = time.Millisecond * time.Duration(max)
-	}
-	s.NetStr.ProcessStats(tmin, tmax)
+	min, max := getServerSettings().PingLimits()
+	s.NetStr.ProcessStats(pingLimitDuration(min), pingLimitDuration(max))
 	return true
+}
+
+func pingLimitDuration(milliseconds uint16) time.Duration {
+	if milliseconds == server.NoPingLimit {
+		return -1
+	}
+	return time.Duration(milliseconds) * time.Millisecond
 }
 
 func receivedServerUpdateInterval_43C790() uint32 {

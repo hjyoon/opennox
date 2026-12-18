@@ -165,7 +165,7 @@ func (nx *joinPingProbe) buildJoinPingPacket_552340(t time.Duration) []byte {
 	var buf [8]byte
 	buf[2] = byte(netmsg.MSG_SERVER_PING)
 	buf[3] = nx.nextSample
-	binary.LittleEndian.PutUint32(buf[4:], uint32(nx.lastPingSentAt/time.Millisecond))
+	binary.LittleEndian.PutUint32(buf[4:], uint32(nx.lastPingSentAt.Milliseconds()))
 	return buf[:]
 }
 
@@ -381,7 +381,7 @@ func (g *Streams) processJoinPong_553588(out []byte, packet []byte, from netip.A
 		return 0
 	}
 	token := binary.LittleEndian.Uint32(packet[4:])
-	dt := g.Now() - time.Duration(token)*time.Millisecond
+	dt := joinPingElapsed(g.Now(), token)
 	ind := g.findJoinPingProbeByAddr(from)
 	if ind < 0 {
 		return 0
@@ -398,6 +398,11 @@ func (g *Streams) processJoinPong_553588(out []byte, packet []byte, from netip.A
 	// TODO: this overwrites first 2 bytes
 	t := g.Now()
 	return copy(out, nx.buildJoinPingPacket_552340(t))
+}
+
+// GAME.EXE 0055359C subtracts two 32-bit millisecond timestamps.
+func joinPingElapsed(now time.Duration, sentMillis uint32) time.Duration {
+	return time.Duration(int32(uint32(now.Milliseconds())-sentMillis)) * time.Millisecond
 }
 
 func (g *Streams) sendJoinPingProbe_5522E0(ind2 int) (int, error) {
@@ -454,7 +459,12 @@ func (g *Streams) ProcessStats(min, max time.Duration) {
 					sum += nx.samples[i]
 				}
 			}
-			avg := sum / time.Duration(cnt)
+			// 00552261 divides whole milliseconds. A zero-millisecond
+			// round on a local connection can leave no positive samples.
+			var avg time.Duration
+			if cnt != 0 {
+				avg = time.Duration(sum.Milliseconds()/int64(cnt)) * time.Millisecond
+			}
 			if min != -1 && avg < min {
 				_, _ = g.sendJoinError_5523E0(noxnet.ErrLowPing, i)
 			}
@@ -463,7 +473,7 @@ func (g *Streams) ProcessStats(min, max time.Duration) {
 			}
 			_, _ = g.sendJoinOK_552380(i)
 		} else {
-			if start-nx.lastPingSentAt > 2*time.Second {
+			if joinPingElapsed(start, uint32(nx.lastPingSentAt.Milliseconds())) > 2*time.Second {
 				nx.samples[sampleIndex] = -1
 				nx.lostSamples++
 				if int(nx.lostSamples) <= g.MaxPacketLoss {

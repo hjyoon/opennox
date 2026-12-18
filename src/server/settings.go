@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/binary"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -109,6 +110,9 @@ const (
 	Server2Flag6 = ServerFlags2(0x40)
 )
 
+// NoPingLimit is the unsigned WORD sentinel used by GAME.EXE 0055226D.
+const NoPingLimit uint16 = 0xffff
+
 // Settings retains the published PE32 server record at 0062F0D0 (GAME.EXE 00416640).
 type Settings struct {
 	// The published record shares the browser header's layout. 00416519 clears
@@ -159,4 +163,13 @@ var (
 
 func (d *Settings) Settings2() *Settings2 {
 	return (*Settings2)(unsafe.Pointer(&d.mapRules))
+}
+
+func (d *Settings) PingLimits() (min, max uint16) {
+	return binary.LittleEndian.Uint16(d.RestrictedPingMin[:]), binary.LittleEndian.Uint16(d.RestrictedPingMax[:])
+}
+
+func (d *Settings) HasPingLimits() bool {
+	min, max := d.PingLimits()
+	return min != NoPingLimit || max != NoPingLimit
 }

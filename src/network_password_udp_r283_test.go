@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/internal/netstr"
+	"github.com/opennox/opennox/v1/server"
 )
 
 // Uses actual UDP, the existing Options.CheckPass boundary, the real message
@@ -20,16 +21,19 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 		name, configured, supplied string
 		minimum, maximum           int16
 		wantReply                  []byte
+		finalReplies               [][]byte
 	}{
-		{"real-not-decoy", "Secret", "Secret", -1, -1, []byte{0, 0x36, 20}},
-		{"reject-decoy", "Secret", "decoy", -1, -1, []byte{0, 0x36, 19, 6}},
-		{"case-sensitive", "Secret", "secret", -1, -1, []byte{0, 0x36, 19, 6}},
-		{"empty", "", "", -1, -1, []byte{0, 0x36, 20}},
-		{"non-ASCII", "비밀鍵", "비밀鍵", -1, -1, []byte{0, 0x36, 20}},
-		{"eight-UTF16-words-with-pair", "Ab😀1234", "Ab😀1234", -1, -1, []byte{0, 0x36, 20}},
-		{"matching-minimum-ping", "Secret", "Secret", 1, -1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}},
-		{"matching-maximum-ping", "Secret", "Secret", -1, 1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}},
-		{"wrong-before-ping", "Secret", "other", 1, 1, []byte{0, 0x36, 19, 6}},
+		{"real-not-decoy", "Secret", "Secret", -1, -1, []byte{0, 0x36, 20}, nil},
+		{"reject-decoy", "Secret", "decoy", -1, -1, []byte{0, 0x36, 19, 6}, nil},
+		{"case-sensitive", "Secret", "secret", -1, -1, []byte{0, 0x36, 19, 6}, nil},
+		{"empty", "", "", -1, -1, []byte{0, 0x36, 20}, nil},
+		{"non-ASCII", "비밀鍵", "비밀鍵", -1, -1, []byte{0, 0x36, 20}, nil},
+		{"eight-UTF16-words-with-pair", "Ab😀1234", "Ab😀1234", -1, -1, []byte{0, 0x36, 20}, nil},
+		{"matching-minimum-ping", "Secret", "Secret", 1, -1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
+		{"matching-maximum-ping", "Secret", "Secret", -1, 1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 1}, {0, 0, 20}}},
+		{"unsigned-minimum-ping", "Secret", "Secret", -32768, -1, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 19, 0}, {0, 0, 20}}},
+		{"average-whole-milliseconds", "Secret", "Secret", -1, 20, []byte{0, 0, 16, 0, 0xd2, 4, 0, 0}, [][]byte{{0, 0, 20}}},
+		{"wrong-before-ping", "Secret", "other", 1, 1, []byte{0, 0x36, 19, 6}, nil},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -51,8 +55,8 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 			streams.IsHost = func() bool { return true }
 			streams.GetMaxPlayers = func() int { return 4 }
 			streams.Xor = false
-			// Deterministic existing clock service for literal ping bytes only.
-			streams.Now = func() time.Duration { return 1234 * time.Millisecond }
+			now := 1234 * time.Millisecond
+			streams.Now = func() time.Duration { return now }
 			var decoded []noxnet.MsgServerPass
 			options := &netstr.Options{Port: port, Max: 4, BufferSize: 2048,
 				CheckPass: func(packet *noxnet.MsgServerPass) netmsg.Message {
@@ -110,7 +114,40 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 				t.Fatal(err)
 			}
 			if !from.IP.IsLoopback() || from.Port != options.Port || !bytes.Equal(reply[:n], test.wantReply) {
-				t.Errorf("actual UDP reply from %v = %x, want probe port %d bytes %x", from, reply[:n], options.Port, test.wantReply)
+				t.Fatalf("actual UDP reply from %v = %x, want probe port %d bytes %x", from, reply[:n], options.Port, test.wantReply)
+			}
+			if test.finalReplies != nil {
+				for index := range 10 {
+					if n != 8 || reply[2] != byte(netmsg.MSG_SERVER_PING) || int(reply[3]) != index {
+						t.Fatalf("ping sample %d has unexpected request %x", index, reply[:n])
+					}
+					reply[2] = byte(netmsg.MSG_SERVER_PONG)
+					now += time.Duration(20+index%2) * time.Millisecond
+					if _, err := peer.WriteToUDP(reply[:n], endpoint); err != nil {
+						t.Fatal(err)
+					}
+					deadline := time.Now().Add(time.Second)
+					for listener.RecvLoop(false) < 0 {
+						if time.Now().After(deadline) {
+							t.Fatalf("server did not receive PONG %d", index)
+						}
+						time.Sleep(time.Millisecond)
+					}
+					if index < 9 {
+						n, _, err = peer.ReadFromUDP(reply[:])
+						if err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				srv := &Server{Server: &server.Server{NetStr: streams}}
+				srv.checkPingLimits()
+				for _, want := range test.finalReplies {
+					n, from, err = peer.ReadFromUDP(reply[:])
+					if err != nil || from.Port != options.Port || !bytes.Equal(reply[:n], want) {
+						t.Fatalf("ping completion response %x from %v, err %v; want %x", reply[:n], from, err, want)
+					}
+				}
 			}
 			f.checkUnchanged(t)
 		})

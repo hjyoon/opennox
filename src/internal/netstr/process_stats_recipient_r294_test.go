@@ -2,6 +2,7 @@ package netstr
 
 import (
 	"bytes"
+	"encoding/binary"
 	"net"
 	"net/netip"
 	"runtime"
@@ -207,6 +208,60 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 			t.Log("all literal pending slots 0..127 completed ten actual UDP PONGs; response destination/order and all 128 slot records checked")
 		})
 	}
+}
+
+func TestJoinPingPongUsesWrappingMillisecondClock(t *testing.T) {
+	g := NewStreams(func() uint32 { return 1 })
+	addr := netip.MustParseAddrPort("127.0.0.1:18590")
+	for _, tc := range []struct {
+		name      string
+		sent      uint32
+		now, want time.Duration
+	}{
+		{"clock-wrap", 0xfffffffb, ((1<<32)+15)*time.Millisecond + 500*time.Microsecond, 20 * time.Millisecond},
+		{"low-token-after-wrap", 4, ((1<<32)+19)*time.Millisecond + 500*time.Microsecond, 15 * time.Millisecond},
+		{"same-millisecond", 1234, 1234*time.Millisecond + 900*time.Microsecond, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g.Now = func() time.Duration { return tc.now }
+			g.joinProbes[0] = joinPingProbe{active: true, addr: addr, nextSample: 9}
+			var packet [8]byte
+			packet[3] = 9
+			binary.LittleEndian.PutUint32(packet[4:], tc.sent)
+			if n := g.processJoinPong_553588(nil, packet[:], addr); n != 0 {
+				t.Fatalf("last PONG issued another probe of %d bytes", n)
+			}
+			if got := g.joinProbes[0].samples[9]; got != tc.want {
+				t.Fatalf("sample = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestJoinPingZeroMillisecondSamplesComplete(t *testing.T) {
+	f := newProcessStatsFixtureR294(t)
+	f.resetSlots(0, joinPingProbe{active: true, nextSample: 10})
+	f.g.ProcessStats(0, 0)
+	if len(f.pc.writes) != 1 || f.g.joinProbes[0].active {
+		t.Fatal("a complete zero-millisecond probe did not retire with one response")
+	}
+	f.checkDatagram(t, 0, f.peerAddr, []byte{0, 0, 0x14})
+}
+
+func TestJoinPingTimeoutWaitsForTheNextMillisecond(t *testing.T) {
+	f := newProcessStatsFixtureR294(t)
+	f.resetSlots(0, joinPingProbe{active: true, nextSample: 1, lastPingSentAt: 3 * time.Second})
+	f.now += 500 * time.Microsecond
+	f.g.ProcessStats(-1, -1)
+	if len(f.pc.writes) != 0 || f.g.joinProbes[0].nextSample != 1 {
+		t.Fatal("probe expired at the inclusive 2000ms boundary")
+	}
+	f.now += 500 * time.Microsecond
+	f.g.ProcessStats(-1, -1)
+	if len(f.pc.writes) != 1 || f.g.joinProbes[0].nextSample != 2 {
+		t.Fatal("probe did not retry in the next millisecond")
+	}
+	f.checkDatagram(t, 0, f.peerAddr, []byte{0, 0, 0x10, 2, 0x89, 0x13, 0, 0})
 }
 
 func TestProcessStatsSiblingBranchesR294(t *testing.T) {

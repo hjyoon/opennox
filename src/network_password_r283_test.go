@@ -88,7 +88,7 @@ func TestNetworkPasswordSettingsLayoutR283(t *testing.T) {
 		t.Fatal("server password no longer begins at byte 78 as nine UTF-16 words")
 	}
 	if unsafe.Sizeof(server.Settings{}) != 168 || unsafe.Offsetof(server.Settings{}.RestrictedPingMin) != 105 || unsafe.Offsetof(server.Settings{}.RestrictedPingMax) != 107 {
-		t.Fatal("scalar Settings or original signed ping fields changed layout")
+		t.Fatal("scalar Settings or original packed ping fields changed layout")
 	}
 	f := newNetworkPasswordFixtureR283(t, "real", -1, -1)
 	if unsafe.Pointer(&f.settings.JoinPassword[0]) != unsafe.Add(unsafe.Pointer(f.settings), 78) || binary.LittleEndian.Uint16(f.window[16+39:]) != 'd' || f.settings.JoinPassword[0] != 'r' {

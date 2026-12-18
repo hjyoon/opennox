@@ -713,8 +713,8 @@ func resetServerSettingsDefaults_416500() {
 	*memmap.PtrUint8(0x5D4594, 371684) = 0
 	setActiveGameSettingsIndex_62F17C(server.GameSettingsLiveRecordIndex)
 
-	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMin)) = math.MaxUint16
-	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMax)) = math.MaxUint16
+	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMin[:], server.NoPingLimit)
+	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMax[:], server.NoPingLimit)
 	sinfo.ExperienceLimits = math.MaxUint8
 	sinfo.PrivateTeamLimit = 32
 	sinfo.PrivateObserverLimit = 32

@@ -13,7 +13,7 @@ func (a *serverAbilities) PlayerAbilityCooldownSet4FBEA0(unit *Object, ability A
 			return unit.NetCode
 		},
 		playerByNetCode: func(netCode uint32) *Player {
-			return a.s.Players.ByID(int(netCode))
+			return a.s.Players.ByNetCode_417040(netCode)
 		},
 		loadPlayerIndex: func(player *Player) uint8 {
 			return player.PlayerInd

@@ -31,21 +31,15 @@ func TestPlayerAbilityCooldownGetExport4FBE60PreservesNativePointerAndWidths(t *
 	lookupUnit, freeLookup := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeLookup)
 	lookupUnit.NetCode = 0xfedcba98
-	indexedUnit, freeIndexed := alloc.NewHigh(server.Object{})
-	t.Cleanup(freeIndexed)
-	indexedUnit.NetCode = 0x12345678
 	wrongUnit, freeWrong := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeWrong)
 	lookupPlayer := srv.Players.ResetInd(5)
 	lookupPlayer.NetCodeVal = lookupUnit.NetCode
 	lookupPlayer.PlayerInd = 7
 	lookupPlayer.PlayerUnit = wrongUnit
-	indexedPlayer := srv.Players.ResetInd(7)
-	indexedPlayer.NetCodeVal = indexedUnit.NetCode
-	indexedPlayer.PlayerUnit = indexedUnit
-
 	want := int32(math.MinInt32 + 0x1234)
-	srv.Abils.SetCooldownForUnit(indexedUnit, server.AbilityTreadLightly, int(want))
+	srv.Abils.SetPlayerAbilityCooldownAt(5, server.AbilityTreadLightly, want)
+	srv.Abils.SetPlayerAbilityCooldownAt(7, server.AbilityTreadLightly, 17)
 
 	oldGetServer := GetServer
 	GetServer = func() Server {
@@ -59,6 +53,9 @@ func TestPlayerAbilityCooldownGetExport4FBE60PreservesNativePointerAndWidths(t *
 
 	if got := playerAbilityCooldownGetExportCall4FBE60(lookupUnit, int32(server.AbilityTreadLightly)); got != want {
 		t.Fatalf("export cooldown = %#08x, want %#08x", uint32(got), uint32(want))
+	}
+	if lookupPlayer.PlayerInd != 5 {
+		t.Fatalf("export refreshed index to %d, want 5", lookupPlayer.PlayerInd)
 	}
 	if got := srv.Abils.GetCooldownForUnit(lookupUnit, server.AbilityTreadLightly); got != int(want) {
 		t.Fatalf("Go cooldown = %#08x, want %#08x", uint32(got), uint32(want))

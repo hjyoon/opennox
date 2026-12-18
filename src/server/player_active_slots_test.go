@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math/bits"
 	"testing"
 
 	"github.com/opennox/libs/common"
@@ -47,5 +48,31 @@ func TestActivePlayerSlotsUseFullPE32Word(t *testing.T) {
 	second.ClearActiveSlot_4DE85E()
 	if players.Next(first) != last || players.Count() != 2 || players.ByInd(7) != nil {
 		t.Fatal("clearing an active word did not remove its slot from the roster")
+	}
+}
+
+func TestPlayerNetCodeLookupRefreshesSlot417040(t *testing.T) {
+	players := serverPlayers{list: make([]Player, common.MaxPlayers)}
+	netCode := uint32(0x80001234)
+	players.list[1] = Player{NetCodeVal: netCode, PlayerInd: 9}
+	first := &players.list[7]
+	*first = Player{NetCodeVal: netCode, PlayerInd: 22, activeWordUpperBytes: [3]byte{1}}
+	last := &players.list[31]
+	*last = Player{NetCodeVal: netCode, PlayerInd: 9, Active: 1}
+
+	for _, code := range []int{int(netCode), int(int32(netCode))} {
+		first.PlayerInd = 22
+		if got := players.ByID(code); got != first || first.PlayerInd != 7 {
+			t.Fatalf("lookup of %d got %p and slot %d, want %p and slot 7", code, got, first.PlayerInd, first)
+		}
+		if players.list[1].PlayerInd != 9 || last.PlayerInd != 9 {
+			t.Fatal("lookup rewrote another slot")
+		}
+	}
+	if bits.UintSize == 64 {
+		wider := uint64(netCode) | 1<<32
+		if players.ByID(int(wider)) != nil {
+			t.Fatal("lookup truncated an out-of-range net code")
+		}
 	}
 }

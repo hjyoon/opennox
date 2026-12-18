@@ -33,30 +33,30 @@ func TestPlayerAbilityCooldownSetNative4FBEA0Layout(t *testing.T) {
 	}
 }
 
-func TestPlayerAbilityCooldownSetNative4FBEA0UsesFullNetCodeAndPlayerIndex(t *testing.T) {
+func TestPlayerAbilityCooldownSetNative4FBEA0UsesFullNetCodeAndRefreshesPlayerIndex(t *testing.T) {
 	s := new(Server)
 	s.Players.list = make([]Player, common.MaxPlayers)
 	lookupUnit := &Object{NetCode: 0xfedcba98}
-	indexedUnit := new(Object)
-	wrongUnit := new(Object)
 	lookupPlayer := &s.Players.list[5]
 	lookupPlayer.Active = 1
 	lookupPlayer.NetCodeVal = lookupUnit.NetCode
 	lookupPlayer.PlayerInd = 7
-	lookupPlayer.PlayerUnit = wrongUnit
-	s.Players.list[7].PlayerUnit = indexedUnit
 
 	s.Abils = serverAbilities{s: s}
 	s.Abils.Init4FB990()
+	s.Abils.cooldowns[7][AbilityTreadLightly] = 17
 	want := int32(math.MinInt32 + 0x1234)
 	if got := s.Abils.PlayerAbilityCooldownSet4FBEA0(lookupUnit, AbilityTreadLightly, want); got != want {
 		t.Fatalf("return = %#08x, want %#08x", uint32(got), uint32(want))
 	}
-	if got := s.Abils.PlayerAbilityCooldownAt(7, AbilityTreadLightly); got != want {
+	if got := s.Abils.PlayerAbilityCooldownAt(5, AbilityTreadLightly); got != want {
 		t.Fatalf("indexed cooldown = %#08x, want %#08x", uint32(got), uint32(want))
 	}
-	if got := s.Abils.PlayerAbilityCooldownAt(5, AbilityTreadLightly); got != 0 {
-		t.Fatalf("lookup-player slot cooldown = %d, want 0", got)
+	if got := s.Abils.PlayerAbilityCooldownAt(7, AbilityTreadLightly); got != 17 {
+		t.Fatalf("stale slot cooldown = %d, want 17", got)
+	}
+	if lookupPlayer.PlayerInd != 5 {
+		t.Fatalf("player index = %d, want 5", lookupPlayer.PlayerInd)
 	}
 	if got := s.Abils.PlayerAbilityCooldownAt(0, AbilityTreadLightly); got != 0 {
 		t.Fatalf("unrelated cooldown = %d, want 0", got)

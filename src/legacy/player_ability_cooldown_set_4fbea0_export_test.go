@@ -43,6 +43,7 @@ func TestPlayerAbilityCooldownSetExport4FBEA0PreservesNativePointerAndWidths(t *
 	indexedPlayer := srv.Players.ResetInd(7)
 	indexedPlayer.NetCodeVal = indexedUnit.NetCode
 	indexedPlayer.PlayerUnit = indexedUnit
+	srv.Abils.SetPlayerAbilityCooldownAt(7, server.AbilityTreadLightly, 17)
 
 	oldGetServer := GetServer
 	GetServer = func() Server {
@@ -58,11 +59,14 @@ func TestPlayerAbilityCooldownSetExport4FBEA0PreservesNativePointerAndWidths(t *
 	if got := playerAbilityCooldownSetExportCall4FBEA0(lookupUnit, int32(server.AbilityTreadLightly), want); got != want {
 		t.Fatalf("export return = %#08x, want %#08x", uint32(got), uint32(want))
 	}
+	if lookupPlayer.PlayerInd != 5 {
+		t.Fatalf("export refreshed index to %d, want 5", lookupPlayer.PlayerInd)
+	}
 	if got := srv.Abils.GetCooldownForUnit(lookupUnit, server.AbilityTreadLightly); got != int(want) {
 		t.Fatalf("Go cooldown = %#08x, want %#08x", uint32(got), uint32(want))
 	}
-	if got := srv.Abils.GetCooldownForUnit(indexedUnit, server.AbilityTreadLightly); got != int(want) {
-		t.Fatalf("indexed cooldown = %#08x, want %#08x", uint32(got), uint32(want))
+	if got := srv.Abils.GetCooldownForUnit(indexedUnit, server.AbilityTreadLightly); got != 17 {
+		t.Fatalf("stale slot cooldown = %d, want 17", got)
 	}
 	runtime.KeepAlive(lookupUnit)
 }

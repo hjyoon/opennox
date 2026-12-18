@@ -290,10 +290,22 @@ func (s *serverPlayers) ResetInd(ind ntype.PlayerInd) *Player {
 	return p
 }
 
-func (s *serverPlayers) ByID(id int) *Player {
+// ByID accepts either Go integer representation of the original DWORD.
+func (s *serverPlayers) ByID(netCode int) *Player {
+	word := uint32(netCode)
+	if netCode != int(word) && netCode != int(int32(word)) {
+		return nil
+	}
+	return s.ByNetCode_417040(word)
+}
+
+// ByNetCode_417040 finds the first active match and records its physical slot.
+// GAME.EXE PE32 file offset 0x017040.
+func (s *serverPlayers) ByNetCode_417040(netCode uint32) *Player {
 	for i := range s.list {
 		p := &s.list[i]
-		if p.IsActive() && int(p.NetCodeVal) == id {
+		if p.IsActive() && p.NetCodeVal == netCode {
+			p.PlayerInd = byte(i)
 			return p
 		}
 	}

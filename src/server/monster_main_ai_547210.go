@@ -1,6 +1,7 @@
 package server
 
 import (
+	"image"
 	"math"
 	"unsafe"
 
@@ -79,7 +80,7 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 		!s.monsterMainConversationImpossible547210(unit, update) {
 		return false
 	}
-	if s.monsterMainConversation547210(unit, update, runtime) {
+	if s.monsterMainConversation547210(unit, update, soundSet, runtime) {
 		return true
 	}
 	head, handled := s.monsterMainReactToEnchantments_5473EA(unit, head, soundSet, runtime)
@@ -182,7 +183,7 @@ func (s *Server) monsterMainEatNearbyFood547210(
 // monsterMainConversation547210 restores the co-op under-cursor transition at
 // GAME.EXE 00547287..005473E9. It runs before every buff, combat, retreat, and
 // ambient branch in monster main AI.
-func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
+func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpdateData, soundSet unsafe.Pointer, runtime MonsterMainRuntime547210) bool {
 	if !noxflags.HasGame(noxflags.GameModeCoop) ||
 		runtime.GUICursorActive == nil || runtime.GUICursorActive() ||
 		unit.XStatusFlags&0x10 == 0 || update.HasAction(ai.ACTION_WAIT_RELATIVE) {
@@ -198,9 +199,8 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	if player == nil {
 		return false
 	}
-	dx := float64(player.CursorVec.X) - float64(unit.WorldPosition.X)
-	dy := float64(player.CursorVec.Y) - float64(unit.WorldPosition.Y)
-	if dx*dx+dy*dy >= 100 || runtime.FindObjectAtCursor == nil || runtime.FindObjectAtCursor(host) != unit {
+	if !monsterCursorWithinConversationRadius_5472F9(player.CursorVec, unit.WorldPosition) ||
+		runtime.FindObjectAtCursor == nil || runtime.FindObjectAtCursor(host) != unit {
 		return false
 	}
 
@@ -212,12 +212,24 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, s.TickRate())
 	unit.MonsterPushAction(ai.DEPENDENCY_UNDER_CURSOR)
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, 999999)
-	unit.MonsterPushAction(ai.ACTION_FACE_OBJECT, host)
+	// 005473A6 reloads the host after pushing FACE_OBJECT.
+	if face := unit.MonsterPushAction(ai.ACTION_FACE_OBJECT); face != nil {
+		face.SetArgs(s.Players.HostUnit())
+	}
 
-	if runtime.AudioEvent != nil && update.SoundSet != nil && hostUpdate.TradeSession == nil && hostUpdate.DialogWith == nil {
-		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 4)), unit)
+	if runtime.AudioEvent != nil && soundSet != nil && hostUpdate.TradeSession == nil && hostUpdate.DialogWith == nil {
+		runtime.AudioEvent(*(*uint32)(unsafe.Add(soundSet, 4)), unit)
 	}
 	return true
+}
+
+func monsterCursorWithinConversationRadius_5472F9(cursor image.Point, position types.Pointf) bool {
+	// FILD reads signed dwords; each arithmetic instruction uses startup PC53/ToZero.
+	dx := objectForceSub53_52DF80(float64(int32(cursor.X)), objectForceMemory32_52DF80(position.X))
+	dy := objectForceSub53_52DF80(float64(int32(cursor.Y)), objectForceMemory32_52DF80(position.Y))
+	distanceSquared := objectForceAdd53_52DF80(objectForceMul53_52DF80(dx, dx), objectForceMul53_52DF80(dy, dy))
+	// The x87 C0 test accepts distances below 100 and unordered comparisons.
+	return !(distanceSquared >= 100)
 }
 
 // monsterMainPassiveRetreatStackNoop547210 handles the non-moving action
@@ -917,9 +929,7 @@ func (s *Server) monsterMainConversationImpossible547210(unit *Object, update *M
 	if player == nil {
 		return false
 	}
-	dx := float64(player.CursorVec.X) - float64(unit.WorldPosition.X)
-	dy := float64(player.CursorVec.Y) - float64(unit.WorldPosition.Y)
-	return dx*dx+dy*dy >= 100.0
+	return !monsterCursorWithinConversationRadius_5472F9(player.CursorVec, unit.WorldPosition)
 }
 
 // monsterMainPassiveNoop547210 recognizes the low-aggression IDLE/GUARD state

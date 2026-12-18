@@ -2,6 +2,7 @@ package server
 
 import (
 	"image"
+	"math"
 	"testing"
 	"unsafe"
 
@@ -51,16 +52,79 @@ func monsterConversationFixture547210(t *testing.T) (*Server, *Object, MonsterMa
 	return s, unit, runtime, count
 }
 
+func TestMonsterMainConversation547210OriginalCursorRadius(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		cursor   image.Point
+		position types.Pointf
+		want     bool
+	}{
+		{"inside", image.Pt(6, 7), types.Pointf{}, true},
+		{"exactly ten units away", image.Pt(6, 8), types.Pointf{}, false},
+		{"outside", image.Pt(10, 1), types.Pointf{}, false},
+		{"rounding toward zero at the boundary", image.Pt(10, 0), types.Ptf(0x1p-50, 0), true},
+		{"unordered", image.Pt(10, 0), types.Ptf(float32(math.NaN()), 0), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, unit, runtime, _ := monsterConversationFixture547210(t)
+			s.Players.Host().CursorVec = tc.cursor
+			unit.WorldPosition = tc.position
+			update := unit.UpdateDataMonster()
+			if got := !s.monsterMainConversationImpossible547210(unit, update); got != tc.want {
+				t.Errorf("conversation eligible = %v, GAME.EXE = %v", got, tc.want)
+			}
+			if got := s.monsterMainConversation547210(unit, update, update.SoundSet, runtime); got != tc.want {
+				t.Errorf("conversation entered = %v, GAME.EXE = %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestMonsterMainNative547210ConversationReadsHostAndSoundSetInOriginalOrder(t *testing.T) {
+	s, unit, runtime, _ := monsterConversationFixture547210(t)
+	host := s.Players.HostUnit()
+	replacement := &Object{
+		ObjClass:   object.ClassPlayer,
+		UpdateData: unsafe.Pointer(&PlayerUpdateData{DialogWith: unit}),
+	}
+	update := unit.UpdateDataMonster()
+	replacementSounds := &[2]uint32{0, 5678}
+	runtime.FindObjectAtCursor = func(player *Object) *Object {
+		if player != host {
+			t.Fatalf("cursor lookup host = %p, want %p", player, host)
+		}
+		s.Players.SetHost(s.Players.Host(), replacement)
+		update.SoundSet = unsafe.Pointer(replacementSounds)
+		return unit
+	}
+	var greetings []uint32
+	runtime.AudioEvent = func(id uint32, source *Object) {
+		if source != unit {
+			t.Errorf("greeting source = %p, want %p", source, unit)
+		}
+		greetings = append(greetings, id)
+	}
+	if !s.MonsterMainNativeRuntime547210(unit, runtime) {
+		t.Fatal("conversation did not enter")
+	}
+	if face := update.AIStackHead(); face.Type() != ai.ACTION_FACE_OBJECT || face.ArgObj(0) != replacement {
+		t.Errorf("face action = %v, target = %p, want FACE_OBJECT targeting %p", face.Type(), face.ArgObj(0), replacement)
+	}
+	if len(greetings) != 1 || greetings[0] != 1234 {
+		t.Errorf("greetings = %v, want [1234] from the sound set read before cursor lookup", greetings)
+	}
+}
+
 func TestMonsterMainConversation547210HeldCursorDoesNotReplaySound(t *testing.T) {
 	s, unit, runtime, count := monsterConversationFixture547210(t)
 	update := unit.UpdateDataMonster()
-	if !s.monsterMainConversation547210(unit, update, runtime) {
+	if !s.monsterMainConversation547210(unit, update, update.SoundSet, runtime) {
 		t.Fatal("first hover did not enter conversation")
 	}
 	before := *update
 	for frame := uint32(1); frame <= 180; frame++ {
 		s.SetFrame(frame)
-		if s.monsterMainConversation547210(unit, update, runtime) {
+		if s.monsterMainConversation547210(unit, update, update.SoundSet, runtime) {
 			t.Errorf("held cursor re-entered conversation at frame %d", frame)
 			break
 		}
@@ -88,7 +152,7 @@ func TestPlayerReleaseClearsSuspendedMonsterActionTargets(t *testing.T) {
 	s.Players.SetHost(host, hostUnit)
 	s.Objs.List = npc
 	update := npc.UpdateDataMonster()
-	if !s.monsterMainConversation547210(npc, update, runtime) {
+	if !s.monsterMainConversation547210(npc, update, update.SoundSet, runtime) {
 		t.Fatal("NPC did not enter the conversation")
 	}
 	face := update.AIStackHead()
@@ -148,7 +212,7 @@ func TestMonsterMainConversation547210OriginalWaitActionGate(t *testing.T) {
 				update.AIStack[2].Action = uint32(ai.ACTION_FACE_OBJECT)
 			}
 			before := *update
-			if got := s.monsterMainConversation547210(unit, update, runtime); got != tc.want {
+			if got := s.monsterMainConversation547210(unit, update, update.SoundSet, runtime); got != tc.want {
 				t.Fatalf("action %d at head=%v: conversation = %v, want %v", tc.action, tc.head, got, tc.want)
 			}
 			if !tc.want && (*count != 0 || *update != before) {

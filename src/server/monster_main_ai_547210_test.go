@@ -1788,7 +1788,7 @@ func TestMonsterMainConversation547210RejectsFailedGates(t *testing.T) {
 			tc.setup(unit, update, host, player, &runtime)
 			beforeUnit := *unit
 			beforeUpdate := *update
-			if s.monsterMainConversation547210(unit, update, runtime) {
+			if s.monsterMainConversation547210(unit, update, update.SoundSet, runtime) {
 				t.Fatal("failed conversation gate was handled")
 			}
 			if *unit != beforeUnit || *update != beforeUpdate {

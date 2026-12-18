@@ -143,11 +143,11 @@ func (s *Nox_gui_server_ent_t) QuestLevel() int {
 	if s == nil {
 		return 0
 	}
-	return int(*(*uint16)(unsafe.Pointer(&s.QuestStageBytes)))
+	return int(binary.LittleEndian.Uint16(s.QuestStageBytes[:]))
 }
 
 func (s *Nox_gui_server_ent_t) SetQuestLevel(v uint16) {
-	*(*uint16)(unsafe.Pointer(&s.QuestStageBytes)) = v
+	binary.LittleEndian.PutUint16(s.QuestStageBytes[:], v)
 }
 
 func (s *Nox_gui_server_ent_t) Addr() string {
@@ -165,11 +165,11 @@ func (s *Nox_gui_server_ent_t) Port() int {
 	if s == nil {
 		return 0
 	}
-	return int(*(*uint16)(unsafe.Pointer(&s.PortBytes)))
+	return int(binary.LittleEndian.Uint16(s.PortBytes[:]))
 }
 
 func (s *Nox_gui_server_ent_t) SetPort(v uint16) {
-	*(*uint16)(unsafe.Pointer(&s.PortBytes)) = v // port
+	binary.LittleEndian.PutUint16(s.PortBytes[:], v)
 }
 
 func (s *Nox_gui_server_ent_t) ServerName() string {
@@ -198,11 +198,11 @@ func (s *Nox_gui_server_ent_t) Flags() noxflags.GameFlag {
 	if s == nil {
 		return 0
 	}
-	return noxflags.GameFlag(*(*uint16)(unsafe.Pointer(&s.GameFlagBytes))) // flags
+	return noxflags.GameFlag(binary.LittleEndian.Uint16(s.GameFlagBytes[:]))
 }
 
 func (s *Nox_gui_server_ent_t) SetFlags(v noxflags.GameFlag) {
-	*(*uint16)(unsafe.Pointer(&s.GameFlagBytes)) = uint16(v) // flags
+	binary.LittleEndian.PutUint16(s.GameFlagBytes[:], uint16(v))
 }
 
 func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) bool {

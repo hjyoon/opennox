@@ -3,6 +3,7 @@ package opennox
 import (
 	"cmp"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"image"
@@ -1437,12 +1438,12 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	} else {
 		srv.MaxPlayerCount = byte(info.Players.Max)
 	}
-	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMin)) = info.RestrictedPingMin
-	*(*uint16)(unsafe.Pointer(&srv.RestrictedPingMax)) = info.RestrictedPingMax
+	binary.LittleEndian.PutUint16(srv.RestrictedPingMin[:], info.RestrictedPingMin)
+	binary.LittleEndian.PutUint16(srv.RestrictedPingMax[:], info.RestrictedPingMax)
 	srv.SetMapName(info.Map)
 	copy(srv.AllowedSpellMask[:], info.AllowedSpellMask[:])
-	*(*uint32)(unsafe.Pointer(&srv.AllowedWeaponMask)) = info.AllowedWeaponMask
-	*(*uint32)(unsafe.Pointer(&srv.AllowedArmorMask)) = info.AllowedArmorMask
+	binary.LittleEndian.PutUint32(srv.AllowedWeaponMask[:], info.AllowedWeaponMask)
+	binary.LittleEndian.PutUint32(srv.AllowedArmorMask[:], info.AllowedArmorMask)
 	srv.SetFlags(noxflags.GameFlag(info.Flags))
 	srv.SetQuestLevel(info.Level)
 	srv.NewGame = 0

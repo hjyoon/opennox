@@ -364,6 +364,18 @@ func TestNoxWorldSelectedServerPreservesLegacyRecordOn64Bit(t *testing.T) {
 	if got, want := noxWorldSelected.QuestLevel(), 12; got != want {
 		t.Fatalf("quest level = %d, want %d", got, want)
 	}
+	for _, field := range []struct {
+		name      string
+		got, want [2]byte
+	}{
+		{"port", noxWorldSelected.PortBytes, [2]byte{0x64, 0x4a}},
+		{"game flags", noxWorldSelected.GameFlagBytes, [2]byte{0x00, 0x10}},
+		{"Quest stage", noxWorldSelected.QuestStageBytes, [2]byte{0x0c, 0x00}},
+	} {
+		if field.got != field.want {
+			t.Errorf("%s bytes = % x, want % x", field.name, field.got, field.want)
+		}
+	}
 	if got, want := noxWorldSelected.Ping(), 37; got != want {
 		t.Fatalf("ping = %d, want %d", got, want)
 	}

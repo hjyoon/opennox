@@ -72,7 +72,7 @@ func (ns *Conn) sendFlush(poll bool) error {
 	if ns == nil {
 		return errors.New("nil connection")
 	}
-	ns.reliable.Resend()
+	ns.reliable.sendPackets_5552D0(ns.g.networkClock, nil)
 	if poll {
 		dst := ns.sendDestBuf()
 		n := ns.callSendPoll(dst)

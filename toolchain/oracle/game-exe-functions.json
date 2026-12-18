@@ -34272,6 +34272,27 @@
       "purpose": "Finds the first inactive probe slot or the first matching IPv4 address and port entry."
     },
     {
+      "name": "serviceReliableStreamRetries_552460",
+      "address": "0x00552460",
+      "size": 93,
+      "sha256": "13fffddd2bf0fe30a059dca8cce54dac85e8a0a18a0db5c4b8898a2b1c373caa",
+      "purpose": "Refreshes the millisecond clock, takes a sweep after 1000ms and visits stream queues in slot order."
+    },
+    {
+      "name": "scheduleReliableStreamPackets_5551F0",
+      "address": "0x005551F0",
+      "size": 96,
+      "sha256": "e46d80b79106b388f8eccf579c43d4846bc753018055b960a5eb17943b6ab667",
+      "purpose": "Marks due packets by signed millisecond deadline or marks the selected sequence."
+    },
+    {
+      "name": "sendReliableStreamPackets_5552D0",
+      "address": "0x005552D0",
+      "size": 140,
+      "sha256": "9ad6dcdeccfb756c6bb882c1742d9758af5f96744b8f783dfb10dd95e7186166",
+      "purpose": "Visits the queue from newest to oldest in ready or sequence mode. Each attempt clears the send flag and schedules a new deadline 2000ms ahead."
+    },
+    {
       "name": "setMovieDecoderStopRequested_555500",
       "address": "0x00555500",
       "size": 10,

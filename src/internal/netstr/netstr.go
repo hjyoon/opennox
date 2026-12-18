@@ -67,8 +67,8 @@ func NewStreams(frame func() uint32) *Streams {
 }
 
 type Streams struct {
-	lastSendReliable time.Duration
-	now              time.Duration
+	lastRetrySweepAt time.Duration // GAME.EXE 00839D8C.
+	networkClock     time.Duration // GAME.EXE 00835B44. Whole milliseconds.
 	cntX             int
 	lis              Server
 	streams          [maxStructs]*Conn
@@ -287,7 +287,7 @@ func (g *Streams) newStreamAt(ind int, id int, opt *Options) *Conn {
 }
 
 func (g *Streams) refreshClockAndExpireHandshakes_5524C0() {
-	g.now = g.Now()
+	g.networkClock = g.Now().Truncate(time.Millisecond)
 	for _, ns := range g.streams {
 		if ns == nil {
 			continue

@@ -59,11 +59,11 @@ func TestConnectedPingExchange(t *testing.T) {
 
 	now := 5 * time.Second
 	c.g.Now = func() time.Duration { return now }
-	c.g.now = now
+	c.g.networkClock = now
 	c.SendClientPing_552E70()
 	listener.recvLoop(RecvJustOne)
 	now += 27 * time.Millisecond
-	c.g.now = now
+	c.g.networkClock = now
 	c.recvLoop(RecvJustOne)
 
 	if !slices.Equal(samples, []uint32{27}) {
@@ -84,7 +84,7 @@ func TestConnectedPingUsesPacketTimes(t *testing.T) {
 	c := connectedPingClient(local, remote, &samples)
 	now := 1060*time.Millisecond + 750*time.Microsecond
 	c.g.Now = func() time.Duration { return now }
-	c.g.now = time.Second // Last frame ran well before this probe was sent.
+	c.g.networkClock = time.Second // Last frame ran well before this probe was sent.
 	c.SendClientPing_552E70()
 	var wire [7]byte
 	n, from, err := remote.ReadFromUDP(wire[:])
@@ -103,7 +103,7 @@ func TestConnectedPingUsesPacketTimes(t *testing.T) {
 		c.recvLoop(RecvJustOne)
 	}
 	now += 15*time.Millisecond + 600*time.Microsecond
-	c.g.now = 1068 * time.Millisecond // Another cached frame time before the read.
+	c.g.networkClock = 1068 * time.Millisecond // Another cached frame time before the read.
 	sendPong()
 	if !slices.Equal(samples, []uint32{15}) {
 		t.Fatalf("client samples = %v, want [15] from a 15.6 ms round trip", samples)

@@ -176,10 +176,7 @@ func (ns *Conn) reset() {
 }
 
 func (ns *Conn) resetReliable() {
-	ns.reliable = newReliableSender(ns.write)
-	ns.reliable.Now = func() time.Duration {
-		return ns.g.now
-	}
+	ns.reliable = &reliableSender{write: ns.write}
 }
 
 func (ns *Conn) Close() error {
@@ -379,7 +376,7 @@ func (ns *Conn) processSpeedResponse_5534C5(ns2 *Conn, out []byte) int {
 	if ns2 == nil {
 		return 0
 	}
-	ms := uint32((ns.g.now - ns2.lastRoundTrip) / time.Millisecond)
+	ms := uint32((ns.g.networkClock - ns2.lastRoundTrip) / time.Millisecond)
 	speed := int32(-1)
 	if ms >= 1 {
 		speed = int32(256000 / ms)

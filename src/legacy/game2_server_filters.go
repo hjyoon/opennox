@@ -5,7 +5,12 @@ package legacy
 #include "game2_server_bridge.h"
 */
 import "C"
-import "unsafe"
+
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 //export sub_4532E0
 func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilters().C()) }
@@ -93,14 +98,29 @@ func sub_453F90() *C.char { return (*C.char)(g2ServerMem(serverSpellFilterMaskOf
 
 //export sub_453FA0
 func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
-	return C.int(setMapRuleSpellAllowed_453FA0(p, int32(index), set != 0))
+	wordIndex := uint8(int32(index) / 32)
+	bit := uint32(1) << (uint32(index) & 31)
+	word := (*uint32)(unsafe.Add(p, uintptr(wordIndex)*4))
+	if set != 0 {
+		*word |= bit
+		return C.int(bit)
+	}
+	*word &^= bit
+	return C.int(^bit)
 }
 
 //export sub_454040
-func sub_454040(p *C.uint32_t) { gameSettingsSpellMask454040((*uint32)(p)) }
+func sub_454040(p *C.uint32_t) {
+	gameSettingsSpellMask454040((*server.SpellAllowanceMask)(unsafe.Pointer(p)))
+}
 
 //export sub_4540E0
-func sub_4540E0(p *C.nox_cgo_const_void) C.int { return C.int(applyServerSpellMask(unsafe.Pointer(p))) }
+func sub_4540E0(p *C.nox_cgo_const_void) C.int {
+	GetServer().S().Spells.ApplyAllowanceMask((*server.SpellAllowanceMask)(unsafe.Pointer(p)))
+	// 00424B97 and 00424BB7 leave the last spell's PE32 record offset in EAX.
+	const spellRecordSizePE32 = 0x50
+	return C.int((server.SpellsMax - 1) * spellRecordSizePE32)
+}
 
 //export sub_453750
 func sub_453750() C.int { return C.int(serverFilterCallbacks[serverObjectFilterID]()) }
@@ -110,5 +130,8 @@ func sub_454120() C.int { return C.int(serverFilterCallbacks[serverSpellFilterID
 
 //export sub_454000
 func sub_454000(p *C.nox_cgo_const_void, index C.int) C.int {
-	return C.int(bool2int(serverSpellFilterHas(unsafe.Pointer(p), int32(index))))
+	wordIndex := uint8(int32(index) / 32)
+	bit := uint32(1) << (uint32(index) & 31)
+	word := *(*uint32)(unsafe.Add(unsafe.Pointer(p), uintptr(wordIndex)*4))
+	return C.int(bool2int(word&bit != 0))
 }

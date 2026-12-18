@@ -213,6 +213,14 @@ func (sp *serverSpells) Enable(ind spell.ID, enable bool) bool {
 	return true
 }
 
+// ApplyAllowanceMask visits the original spell IDs 1 through 136 in order.
+// GAME.EXE 004540E0, PE32 file offset 0x0540E0.
+func (sp *serverSpells) ApplyAllowanceMask(mask *SpellAllowanceMask) {
+	for id := spell.ID(1); id < SpellsMax; id++ {
+		sp.Enable(id, mask.Allows(id))
+	}
+}
+
 func (sp *serverSpells) EnableAll() {
 	for _, spl := range sp.byID {
 		spl.Enabled = true

@@ -34412,6 +34412,48 @@
       "purpose": "Applies newer settings to a remote client, compares the time byte and score word, restores Quest player state when leaving Quest and exits active play when the initial-map flag is clear. PE32 file offset 0x08F297."
     },
     {
+      "name": "receiveGameSettingsDetails_48F468",
+      "address": "0x0048F468",
+      "size": 270,
+      "sha256": "b1d209de4142cb11472337db79d309778f33ca689e57df4114da469ec6c78e1e",
+      "purpose": "Compares and applies the five spell-allowance words and both equipment masks, then snapshots exactly 58 settings bytes. PE32 file offset 0x08F468."
+    },
+    {
+      "name": "setSpellAllowanceBit_453FA0",
+      "address": "0x00453FA0",
+      "size": 85,
+      "sha256": "2edc7c749006479e69bc2cf99510b6c5b0077081851e94b459c8a22b77cb5602",
+      "purpose": "Sets or clears a spell bit and returns the bit operand used for OR or AND. PE32 file offset 0x053FA0."
+    },
+    {
+      "name": "readSpellAllowanceBit_454000",
+      "address": "0x00454000",
+      "size": 58,
+      "sha256": "3e7421f42a87c88136e2d6dd524bfde6defe82fd1f41a9200e95ad66abaad31f",
+      "purpose": "Selects a spell bit within the allowance DWORD at its original bit index. PE32 file offset 0x054000."
+    },
+    {
+      "name": "applySpellAllowanceMask_4540E0",
+      "address": "0x004540E0",
+      "size": 53,
+      "sha256": "26e57c6707fbf2043696d93d9440978eef5b57c121f71773d41d9aa5cdb925d2",
+      "purpose": "Applies the allowance mask to spell IDs 1 through 136 in order, with the last enable or disable setter's table offset in EAX. PE32 file offset 0x0540E0."
+    },
+    {
+      "name": "enableSpellRecord_424B90",
+      "address": "0x00424B90",
+      "size": 21,
+      "sha256": "5f940ebd475bcbb450433bafb28b94144665846698413fba0a4b79510fb44c26",
+      "purpose": "Writes 1 to a spell's enabled DWORD, leaving its 80-byte record offset in EAX. PE32 file offset 0x024B90."
+    },
+    {
+      "name": "disableSpellRecord_424BB0",
+      "address": "0x00424BB0",
+      "size": 21,
+      "sha256": "3ba9d214f82759b988540d933008565362d3950e51cb407a2c9d608ae482bd1d",
+      "purpose": "Writes 0 to a spell's enabled DWORD, leaving its 80-byte record offset in EAX. PE32 file offset 0x024BB0."
+    },
+    {
       "name": "writeImmediateUnreliableDatagram_552805",
       "address": "0x00552805",
       "size": 139,

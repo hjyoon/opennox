@@ -174,7 +174,7 @@ func applyServerOptionLabels_459880(settings *server.Settings2) int32 {
 	} else {
 		toggle.DrawData().StateFlags &^= 4
 	}
-	*memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984) = settings.AllowedSpellMask
+	*serverSpellFilterMask_6D3984() = settings.AllowedSpellMask
 	*memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960) = settings.AllowedWeaponMask
 	mask := settings.AllowedArmorMask
 	*memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964) = mask

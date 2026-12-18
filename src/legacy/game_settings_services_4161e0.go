@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func gameSettingsActualDirtyCell4161E0() unsafe.Pointer {
@@ -44,9 +45,10 @@ func gameSettingsDefaultString4161E0(service int) unsafe.Pointer {
 
 func gameSettingsDefaultFill4161E0(service int, out []byte) {
 	if int32(service) == gameSettingsSpellMask4161E0 {
-		var words [5]uint32
-		gameSettingsSpellMask454040(&words[0])
-		copy(out, unsafe.Slice((*byte)(unsafe.Pointer(&words[0])), unsafe.Sizeof(words)))
+		var mask server.SpellAllowanceMask
+		gameSettingsSpellMask454040(&mask)
+		words := mask.LittleEndianBytes()
+		copy(out, words[:])
 		return
 	}
 	var word uint32

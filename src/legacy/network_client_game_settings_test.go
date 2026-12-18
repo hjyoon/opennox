@@ -1,12 +1,14 @@
 package legacy
 
 import (
+	"bytes"
 	"encoding/binary"
 	"testing"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -97,6 +99,81 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			}
 			if gotMinutes, gotScore := settings[server.SettingsTimeLimitOffset], binary.LittleEndian.Uint16(settings[server.SettingsScoreLimitOffset:]); gotMinutes != wantMinutes || gotScore != wantScore {
 				t.Errorf("stored limits = %d, %d, want %d, %d", gotMinutes, gotScore, wantMinutes, wantScore)
+			}
+		})
+	}
+}
+
+func TestReceiveGameSettingsDetails48F468(t *testing.T) {
+	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	previous := memmap.Slice(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)[:server.SettingsRecordSizePE32]
+	oldLive, oldPrevious := bytes.Clone(live), bytes.Clone(previous)
+	oldFlags, oldTimer := noxflags.GetGame(), matchTimerEnabledNative_40A220()
+	oldChanged := legacyWords.clientGameSettingsChanged_6F9814
+	oldServer, oldConnected := GetServer, Nox_client_isConnected
+	t.Cleanup(func() {
+		copy(live, oldLive)
+		copy(previous, oldPrevious)
+		legacyWords.clientGameSettingsChanged_6F9814 = oldChanged
+		noxflags.ResetGame()
+		setMatchTimerEnabledNative_40A1F0(oldTimer)
+		noxflags.SetGame(oldFlags)
+		GetServer, Nox_client_isConnected = oldServer, oldConnected
+	})
+	world := &netClientSendTestServer{srv: &server.Server{}}
+	GetServer = func() Server { return world }
+	Nox_client_isConnected = func() bool { return false }
+
+	base := server.Settings2{
+		AllowedSpellMask:  server.SpellAllowanceMask{Words: [5]uint32{0x80000001, 0xaaaaaaaa, 0x01234567, 0xfedcba98, 0x80000101}},
+		AllowedWeaponMask: [4]byte{1, 2, 3, 4},
+		AllowedArmorMask:  0x13579bdf,
+	}
+	basePacket := server.GameSettingsDetailsPacket("old room", &base)
+	const wireBegin, wireEnd = server.GameSettingsDetailsSpellMaskOffset, server.GameSettingsDetailsRemainingMillisOffset
+	const recordBegin, recordEnd = server.SettingsSpellMaskOffset, server.SettingsModeFlagsOffset
+	for _, tc := range []struct {
+		name    string
+		offset  int
+		host    bool
+		pending bool
+	}{
+		{name: "identical allowances"},
+		{name: "different spell word", offset: server.GameSettingsDetailsSpellMaskOffset + 16},
+		{name: "different weapon byte", offset: server.GameSettingsDetailsWeaponMaskOffset},
+		{name: "different armor word", offset: server.GameSettingsDetailsArmorMaskOffset},
+		{name: "primary settings already changed", pending: true},
+		{name: "host leaves details alone", offset: server.GameSettingsDetailsSpellMaskOffset, host: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			noxflags.ResetGame()
+			if tc.host {
+				noxflags.SetGame(noxflags.GameHost)
+			}
+			copy(live, oldLive)
+			copy(live[recordBegin:recordEnd], basePacket[wireBegin:wireEnd])
+			copy(previous, live)
+			legacyWords.clientGameSettingsChanged_6F9814 = legacyUint32(bool2int(tc.pending))
+
+			packet := server.GameSettingsDetailsPacket("New Room", &base)
+			if tc.offset != 0 {
+				packet[tc.offset] ^= 0x80
+			}
+			want := bytes.Clone(live)
+			if !tc.host {
+				copy(want[server.SettingsMapNameSize:recordBegin], packet[server.GameSettingsDetailsNameOffset:wireBegin-1])
+				copy(want[recordBegin:recordEnd], packet[wireBegin:wireEnd])
+			}
+
+			if size, handled := dispatchClientSettingsPacket(netmsg.MSG_GAME_SETTINGS_2, packet[:]); !handled || size != len(packet) {
+				t.Fatalf("settings details dispatch = %d, %t, want %d, true", size, handled, len(packet))
+			}
+			if !bytes.Equal(live, want) || !bytes.Equal(previous, want) {
+				t.Fatalf("live settings %x, snapshot %x, want both %x", live, previous, want)
+			}
+			wantChanged := !tc.host && (tc.offset != 0 || tc.pending)
+			if got := legacyWords.clientGameSettingsChanged_6F9814 != 0; got != wantChanged {
+				t.Fatalf("settings changed = %t, want %t", got, wantChanged)
 			}
 		})
 	}

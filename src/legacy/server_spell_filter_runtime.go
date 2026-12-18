@@ -60,7 +60,7 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 	ownedServerWindowText(classes, gui.EventListSetScrollUpButton, up.C(), 0)
 	ownedServerWindowText(names, gui.EventListSetScrollDownButton, down.C(), 0)
 	ownedServerWindowText(classes, gui.EventListSetScrollDownButton, down.C(), 0)
-	gameSettingsSpellMask454040(memmap.PtrUint32(0x5D4594, serverSpellFilterMaskOffset_6D3984))
+	gameSettingsSpellMask454040(serverSpellFilterMask_6D3984())
 	refreshServerSpellFilter454120()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(root, 1115, 1133, false)
@@ -117,24 +117,27 @@ func scrollServerSpellFilter(names, classes, control *gui.Window) {
 	refreshServerSpellFilter454120()
 }
 
-func serverSpellUnavailableInFlagBall(settings *server.Settings2, id int32) bool {
-	const wall = 132
-	return id == wall && (noxflags.HasGame(noxflags.GameModeFlagBall) ||
+func serverSpellFilterMask_6D3984() *server.SpellAllowanceMask {
+	return memmap.PtrT[server.SpellAllowanceMask](0x5D4594, serverSpellFilterMaskOffset_6D3984)
+}
+
+func serverSpellUnavailableInFlagBall(settings *server.Settings2, id spell.ID) bool {
+	return id == spell.SPELL_WALL && (noxflags.HasGame(noxflags.GameModeFlagBall) ||
 		settings != nil && noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeFlagBall))
 }
 
 func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-	mask := memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984)
+	mask := serverSpellFilterMask_6D3984()
 	if items := g2ServerItems(data); items != nil {
 		for i := range int(data.ItemCount) {
 			if items[i].Text[0] == 0 {
 				continue
 			}
-			id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[i].Text[0])))
+			id := GetServer().S().Spells.ByTitle(alloc.GoString16(&items[i].Text[0]))
 			if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
-				setMapRuleSpellAllowed_453FA0(unsafe.Pointer(mask), id, enabled)
+				mask.SetAllowed(id, enabled)
 			}
 		}
 	}
@@ -165,7 +168,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		SetServerOptionsDirty_459D50(1)
 		return
 	}
-	id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[index].Text[0])))
+	id := GetServer().S().Spells.ByTitle(alloc.GoString16(&items[index].Text[0]))
 	if id == 0 {
 		SetServerOptionsDirty_459D50(1)
 		return
@@ -173,7 +176,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
 		loadMapRuleDefaults_57A1E0(&online, nil, nil, MapRulesFromInternet, 6128)
-		if !serverSpellFilterHas(unsafe.Pointer(&online.AllowedSpellMask), id) {
+		if !online.AllowedSpellMask.Allows(id) {
 			serverSpellFilterNotice(root, control, "NotInternet")
 			return
 		}
@@ -182,7 +185,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
 		return
 	}
-	setMapRuleSpellAllowed_453FA0(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().StateFlags&4 == 0)
+	serverSpellFilterMask_6D3984().SetAllowed(id, control.DrawData().StateFlags&4 == 0)
 	SetServerOptionsDirty_459D50(1)
 }
 

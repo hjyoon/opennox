@@ -4,11 +4,45 @@ import (
 	"encoding/binary"
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
+
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type Settings3 struct {
+type SpellAllowanceMask struct {
 	Words [5]uint32 // PE32 offset 0. Five DWORDs in the spell allowance mask.
+}
+
+// Deprecated: Use SpellAllowanceMask.
+type Settings3 = SpellAllowanceMask
+
+// Allows uses the original bit order of GAME.EXE 00454000.
+func (m *SpellAllowanceMask) Allows(id spell.ID) bool {
+	word := uint(id) / 32
+	return word < uint(len(m.Words)) && m.Words[word]&(uint32(1)<<(uint(id)&31)) != 0
+}
+
+// SetAllowed returns the bit operand used by GAME.EXE 00453FA0.
+func (m *SpellAllowanceMask) SetAllowed(id spell.ID, allowed bool) uint32 {
+	word := uint(id) / 32
+	if word >= uint(len(m.Words)) {
+		return 0
+	}
+	bit := uint32(1) << (uint(id) & 31)
+	if allowed {
+		m.Words[word] |= bit
+		return bit
+	}
+	m.Words[word] &^= bit
+	return ^bit
+}
+
+func (m *SpellAllowanceMask) LittleEndianBytes() [20]byte {
+	var out [20]byte
+	for index, word := range m.Words {
+		binary.LittleEndian.PutUint32(out[4*index:], word)
+	}
+	return out
 }
 
 const (
@@ -32,14 +66,14 @@ const (
 
 // Settings2 retains the map rule record used by GAME.EXE 0057AAA0 and 00554040.
 type Settings2 struct {
-	MapAndServerName  [24]byte  // PE32 offset 0. Map name followed by server name.
-	AllowedSpellMask  Settings3 // PE32 +0x18. 0057A21D locates the five spell-allowance words.
-	AllowedWeaponMask [4]byte   // PE32 +0x2C. 0057A220 locates the weapon allowance bits.
-	AllowedArmorMask  uint32    // PE32 +0x30. 0057A242 initializes the armor allowance bits.
-	GameFlags         uint16    // PE32 +0x34. GAME.EXE 0048F36C records the game mode flags.
-	ScoreLimit        uint16    // PE32 +0x36. GAME.EXE 0048F357 records the score limit.
-	TimeLimitMinutes  uint8     // PE32 +0x38. GAME.EXE 0048F35E records the time limit.
-	NewGame           uint8     // PE32 +0x39. New Game selection in server options.
+	MapAndServerName  [24]byte           // PE32 offset 0. Map name followed by server name.
+	AllowedSpellMask  SpellAllowanceMask // PE32 +0x18. 0057A21D locates the five spell-allowance words.
+	AllowedWeaponMask [4]byte            // PE32 +0x2C. 0057A220 locates the weapon allowance bits.
+	AllowedArmorMask  uint32             // PE32 +0x30. 0057A242 initializes the armor allowance bits.
+	GameFlags         uint16             // PE32 +0x34. GAME.EXE 0048F36C records the game mode flags.
+	ScoreLimit        uint16             // PE32 +0x36. GAME.EXE 0048F357 records the score limit.
+	TimeLimitMinutes  uint8              // PE32 +0x38. GAME.EXE 0048F35E records the time limit.
+	NewGame           uint8              // PE32 +0x39. New Game selection in server options.
 }
 
 var (

@@ -54,7 +54,7 @@ func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *serv
 		loadMapRuleFileWith(open, "internet.rul", settings, notes, selectedMode)
 	}
 	if noxflags.GameFlag(gameFlags)&noxflags.GameModeFlagBall != 0 {
-		return int8(setMapRuleSpellAllowed_453FA0(unsafe.Pointer(&settings.AllowedSpellMask), int32(spell.SPELL_WALL), false))
+		return int8(settings.AllowedSpellMask.SetAllowed(spell.SPELL_WALL, false))
 	}
 	return int8(gameFlags)
 }

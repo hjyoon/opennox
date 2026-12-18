@@ -3,6 +3,8 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
+
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -127,6 +129,7 @@ func refreshServerSpellFilter454120() int32 {
 	}
 	d := (*gui.ScrollListBoxData)(w.WidgetData)
 	index := g2ServerFirstVisible(d)
+	mask := serverSpellFilterMask_6D3984()
 	var result int32
 	for id := 1120; id <= 1133; id++ {
 		box := root.ChildByID(uint(id))
@@ -134,14 +137,14 @@ func refreshServerSpellFilter454120() int32 {
 			index++
 			continue
 		}
-		var spell int32
+		var spellID spell.ID
 		if d != nil && d.Items != nil && index >= 0 && index < int(d.ItemCount) && g2ServerItems(d)[index].Text[0] != 0 {
-			spell = int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&g2ServerItems(d)[index].Text[0])))
+			spellID = GetServer().S().Spells.ByTitle(alloc.GoString16(&g2ServerItems(d)[index].Text[0]))
 			box.SetHidden(false)
 		} else {
 			box.SetHidden(true)
 		}
-		if spell != 0 && serverSpellFilterHas(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), spell) {
+		if spellID != 0 && mask.Allows(spellID) {
 			box.DrawData().StateFlags |= 4
 		} else {
 			box.DrawData().StateFlags &^= 4
@@ -150,10 +153,4 @@ func refreshServerSpellFilter454120() int32 {
 		index++
 	}
 	return result
-}
-
-func serverSpellFilterHas(p unsafe.Pointer, index int32) bool {
-	word := uint32(int32(index)/32) & 255
-	mask := uint32(1) << uint(uint32(index)&31)
-	return *(*uint32)(unsafe.Add(p, uintptr(word)*4))&mask != 0
 }

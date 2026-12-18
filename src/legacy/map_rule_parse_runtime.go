@@ -184,7 +184,7 @@ func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) boo
 		return false
 	}
 	if GetServer().S().Spells.Flags(spellID)&0x7000000 != 0 && off {
-		setMapRuleSpellAllowed_453FA0(unsafe.Pointer(&settings.AllowedSpellMask), int32(spellID), false)
+		settings.AllowedSpellMask.SetAllowed(spellID, false)
 	}
 	return true
 }
@@ -230,16 +230,4 @@ func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) boo
 		settings.AllowedArmorMask |= mask
 	}
 	return true
-}
-
-func setMapRuleSpellAllowed_453FA0(allowedSpellMask unsafe.Pointer, spellIndex int32, allowed bool) int32 {
-	wordIndex := uint8(spellIndex / 32)
-	spellBit := uint32(1) << (uint32(spellIndex) & 31)
-	maskWord := (*uint32)(unsafe.Add(allowedSpellMask, uintptr(wordIndex)*4))
-	if allowed {
-		*maskWord |= spellBit
-		return int32(spellBit)
-	}
-	*maskWord &^= spellBit
-	return int32(^spellBit)
 }

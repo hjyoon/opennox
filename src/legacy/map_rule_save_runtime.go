@@ -67,11 +67,11 @@ func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, not
 	world := GetServer().S()
 	const classes = things.SpellClassAny | things.SpellClassWizard | things.SpellClassConjurer
 	for id := spell.ID(1); id < server.SpellsMax; id++ {
-		if !world.Spells.DefByInd(id).IsValid() || mapRuleSpellAllowed(&settings.AllowedSpellMask, id) ||
+		if !world.Spells.DefByInd(id).IsValid() || settings.AllowedSpellMask.Allows(id) ||
 			world.Spells.Flags(id)&classes == 0 {
 			continue
 		}
-		if compareDefaults && !mapRuleSpellAllowed(&internetDefaults.AllowedSpellMask, id) && mapRuleSpellAllowed(&mapDefaults.AllowedSpellMask, id) {
+		if compareDefaults && !internetDefaults.AllowedSpellMask.Allows(id) && mapDefaults.AllowedSpellMask.Allows(id) {
 			continue
 		}
 		_, _ = fmt.Fprintf(out, "set spell \"%s\" off\n", id)
@@ -96,8 +96,4 @@ func saveMapRuleFile_57AAA0(ruleFilename string, settings *server.Settings2, not
 		}
 	}
 	return 0
-}
-
-func mapRuleSpellAllowed(allowedMask *server.Settings3, id spell.ID) bool {
-	return allowedMask.Words[id/32]&(uint32(1)<<uint(id%32)) != 0
 }

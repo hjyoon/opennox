@@ -831,7 +831,7 @@ func (s *Server) tickServer_4D2580() bool {
 	return true
 }
 
-var _ = [1]struct{}{}[20-unsafe.Sizeof(server.Settings3{})]
+var _ = [1]struct{}{}[20-unsafe.Sizeof(server.SpellAllowanceMask{})]
 
 // The Go struct ends in two padding bytes. The records in memory use the PE32 stride.
 var _ = [1]struct{}{}[60-unsafe.Sizeof(server.Settings2{})]

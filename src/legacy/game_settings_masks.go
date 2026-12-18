@@ -47,20 +47,18 @@ func gameSettingsEquipmentAllowed453710() uint32 {
 	return value
 }
 
-func gameSettingsSpellMask454040(p *uint32) {
-	if p == nil {
+func gameSettingsSpellMask454040(mask *server.SpellAllowanceMask) {
+	if mask == nil {
 		return
 	}
-	words := unsafe.Slice(p, 5)
-	for i := range words {
-		words[i] = 0xFFFFFFFF
+	for i := range mask.Words {
+		mask.Words[i] = 0xFFFFFFFF
 	}
-	for i := 1; i < server.SpellsMax; i++ {
-		id := spell.ID(i)
-		spells := &GetServer().S().Spells
+	spells := &GetServer().S().Spells
+	for id := spell.ID(1); id < server.SpellsMax; id++ {
 		def := spells.DefByInd(id)
 		if def.IsValid() && spells.Flags(id)&0x7000000 != 0 && !def.IsEnabled() {
-			words[i/32] &^= uint32(1) << uint(i%32)
+			mask.SetAllowed(id, false)
 		}
 	}
 }

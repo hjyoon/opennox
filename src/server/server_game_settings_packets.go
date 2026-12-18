@@ -52,9 +52,8 @@ func GameSettingsPacket(frame, version, gameFlags, ruleFlags uint32, playerLimit
 func GameSettingsDetailsPacket(serverName string, settings *Settings2) [GameSettingsDetailsPacketSize]byte {
 	packet := [GameSettingsDetailsPacketSize]byte{byte(netmsg.MSG_GAME_SETTINGS_2)}
 	copy(packet[GameSettingsDetailsNameOffset:GameSettingsDetailsNameOffset+SettingsServerNameSize], serverName)
-	for index, word := range settings.AllowedSpellMask.Words {
-		binary.LittleEndian.PutUint32(packet[GameSettingsDetailsSpellMaskOffset+4*index:], word)
-	}
+	spellMask := settings.AllowedSpellMask.LittleEndianBytes()
+	copy(packet[GameSettingsDetailsSpellMaskOffset:GameSettingsDetailsWeaponMaskOffset], spellMask[:])
 	copy(packet[GameSettingsDetailsWeaponMaskOffset:GameSettingsDetailsArmorMaskOffset], settings.AllowedWeaponMask[:])
 	binary.LittleEndian.PutUint32(packet[GameSettingsDetailsArmorMaskOffset:], settings.AllowedArmorMask)
 	return packet

@@ -3,10 +3,8 @@ package legacy
 import (
 	"bytes"
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/libs/spell"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -18,7 +16,7 @@ const clientPreviousGameSettingsOffset_6F97D8 = 0x6F97D8 - 0x5D4594
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
 
 func clientSettingsRecordBytes(index byte) []byte {
-	return unsafe.Slice((*byte)(gameSettingsRecordPointer_416590(int32(index))), server.SettingsRecordSizePE32)
+	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
 }
 
 // receiveGameSettings_48F297 handles MSG_GAME_SETTINGS at PE32 file offset 0x8F297.
@@ -97,7 +95,9 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	}
 	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset],
 		data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsWeaponMaskOffset])
-	applyServerSpellMask(unsafe.Pointer(&settings[server.SettingsSpellMaskOffset]))
+	maskOffset := gameSettingsRecordOffset_416590(server.GameSettingsLiveRecordIndex) + server.SettingsSpellMaskOffset
+	mask := memmap.PtrT[server.SpellAllowanceMask](0x5D4594, maskOffset)
+	GetServer().S().Spells.ApplyAllowanceMask(mask)
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
 	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
@@ -174,13 +174,4 @@ func refreshClientOptionRoster() {
 	if serverWindows.players != nil {
 		refreshServerRoster_456500()
 	}
-}
-
-func applyServerSpellMask(mask unsafe.Pointer) int32 {
-	spells := &GetServer().S().Spells
-	var result bool
-	for index := int32(1); index < 137; index++ {
-		result = spells.Enable(spell.ID(index), serverSpellFilterHas(mask, index))
-	}
-	return int32(bool2int(result))
 }

@@ -104,7 +104,7 @@ func sub_439050(win *nox_window, event C.uint, eventData, eventValue C.uintptr_t
 			if uintptr(eventValue) < uintptr(LobbyServerResultCount_69B584()) {
 				pos := nox_client_getMousePos_4309F0()
 				record := sub_4A04C0(C.int(eventValue))
-				SetSelectedLobbyServer_69B3B4(unsafe.Pointer(record))
+				SetSelectedLobbyServer_69B3B4((*Nox_gui_server_ent_t)(unsafe.Pointer(record)))
 				C.nox_client_gui_serverInfoBlockCheckExp_439370((*C.int2)(unsafe.Pointer(&pos)), record)
 			}
 		}

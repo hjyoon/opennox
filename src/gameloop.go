@@ -1352,7 +1352,7 @@ func printCenteredMessage_445490(str string) {
 func finishLobbyGameJoin_43B360() int {
 	noxflags.SetGame(noxflags.GameLobbySession)
 	noxflags.UnsetGame(noxflags.GameHost)
-	serverForEndpoint := (*legacy.Nox_gui_server_ent_t)(legacy.GetSelectedLobbyServer_69B3B4())
+	serverForEndpoint := legacy.GetSelectedLobbyServer_69B3B4()
 	serverHost := alloc.GoString(&serverForEndpoint.IPv4AddressText[0])
 	if serverHost == "" {
 		clientSetServerHost("localhost")
@@ -1363,7 +1363,7 @@ func finishLobbyGameJoin_43B360() int {
 		clientSetServerHost(serverHost)
 	}
 	writeLegacyConfig_433290("nox.cfg")
-	selectedServer := (*legacy.Nox_gui_server_ent_t)(legacy.GetSelectedLobbyServer_69B3B4())
+	selectedServer := legacy.GetSelectedLobbyServer_69B3B4()
 	resolution := server.ServerFlags2(selectedServer.ResolutionAndFlags)
 	if !resolution.Has(server.ServerLimitMaxRes) {
 		videoSetMaxSize(noxVideoMax)

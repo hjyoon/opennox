@@ -212,15 +212,16 @@ func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) boo
 }
 
 var (
-	selectedLobbyServer_69B3B4, _ = alloc.New(unsafe.Pointer(nil))
-	lobbyRefreshDeadline_69B570   uint64 // GAME.EXE 004389F1 and 004389FB compare both clock words.
-	lobbyJoinError_69B36C         uint32
+	// GAME.EXE 0043933E stores the selected row at 0069B3B4.
+	selectedLobbyServer_69B3B4  *Nox_gui_server_ent_t
+	lobbyRefreshDeadline_69B570 uint64 // GAME.EXE 004389F1 and 004389FB compare both clock words.
+	lobbyJoinError_69B36C       uint32
 )
 
-func GetSelectedLobbyServer_69B3B4() unsafe.Pointer       { return *selectedLobbyServer_69B3B4 }
-func SetSelectedLobbyServer_69B3B4(record unsafe.Pointer) { *selectedLobbyServer_69B3B4 = record }
-func SetLobbyRefreshDeadline_69B570(deadline uint64)      { lobbyRefreshDeadline_69B570 = deadline }
-func SetLobbyJoinError_69B36C(code int)                   { lobbyJoinError_69B36C = uint32(code) }
+func GetSelectedLobbyServer_69B3B4() *Nox_gui_server_ent_t       { return selectedLobbyServer_69B3B4 }
+func SetSelectedLobbyServer_69B3B4(record *Nox_gui_server_ent_t) { selectedLobbyServer_69B3B4 = record }
+func SetLobbyRefreshDeadline_69B570(deadline uint64)             { lobbyRefreshDeadline_69B570 = deadline }
+func SetLobbyJoinError_69B36C(code int)                          { lobbyJoinError_69B36C = uint32(code) }
 
 // The original join state word lives at 0x69B368.
 func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.lobbyJoinState_69B368)) }
@@ -243,7 +244,7 @@ func selectedLegacyServer() *Nox_gui_server_ent_t {
 	if legacyWords.lobbyServerInfoOpen_69B564 == 0 {
 		return nil
 	}
-	return (*Nox_gui_server_ent_t)(GetSelectedLobbyServer_69B3B4())
+	return GetSelectedLobbyServer_69B3B4()
 }
 
 func SelectedLobbyPort_43B320() int {

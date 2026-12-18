@@ -15,7 +15,7 @@ import (
 )
 
 func wolShowSelectedServer(point C.nox_point, server *C.nox_gui_server_ent_t) {
-	SetSelectedLobbyServer_69B3B4(unsafe.Pointer(server))
+	SetSelectedLobbyServer_69B3B4((*Nox_gui_server_ent_t)(unsafe.Pointer(server)))
 	position := C.int2{field_0: point.x, field_4: point.y}
 	nox_client_gui_serverInfoBlockCheckExp_439370(&position, server)
 }

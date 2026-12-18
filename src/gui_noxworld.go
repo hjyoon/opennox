@@ -261,7 +261,7 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 
 	noxWorldSelected = rec
 	noxWorldSelectedFree = freeRec
-	legacy.SetSelectedLobbyServer_69B3B4(unsafe.Pointer(rec))
+	legacy.SetSelectedLobbyServer_69B3B4(rec)
 	legacy.SetLobbyServerInfoOpen_69B564(1)
 	*memmap.PtrUint32(0x5D4594, legacy.LobbySelectedPortOffset_69B3A0) = uint32(endpoint.Port())
 	clientSetServerHost(endpoint.Addr().String())

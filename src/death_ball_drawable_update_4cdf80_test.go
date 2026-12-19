@@ -14,12 +14,29 @@ func TestUpdateDeathBallCharge4CE0C0HighAddress(t *testing.T) {
 		t.Skipf("allocator returned a low address: %p", source)
 	}
 	spawned, activated, randomCalls := 0, 0, 0
-	hooks := deathBallDrawableHooks4CDF80{
-		typeID: func(name string) int {
-			if name != "CharmOrb" {
-				t.Fatalf("type name = %q", name)
-			}
-			return 93
+	hooks := projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				if name != "CharmOrb" {
+					t.Fatalf("type name = %q", name)
+				}
+				return 93
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				spawned++
+				if typ != 93 || pos != image.Pt(31, 65527) {
+					t.Fatalf("orb %d = type %d, pos %v", spawned, typ, pos)
+				}
+				return &client.Drawable{WorldPosition: pos}
+			},
+			activate: func(orb *client.Drawable) {
+				activated++
+				effect := orb.UnionGlowOrb()
+				if effect.DestinationXY != 0xfffefffa || effect.TravelSpeedWord != 0x08000000 || effect.RadiusAndFade != 4 {
+					t.Fatalf("orb %d union = (%#x, %#x, %#x)", activated,
+						effect.DestinationXY, effect.TravelSpeedWord, effect.RadiusAndFade)
+				}
+			},
 		},
 		random: func(min, max int) int {
 			randomCalls++
@@ -44,23 +61,8 @@ func TestUpdateDeathBallCharge4CE0C0HighAddress(t *testing.T) {
 				return 0
 			}
 		},
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			spawned++
-			if typ != 93 || pos != image.Pt(31, 65527) {
-				t.Fatalf("orb %d = type %d, pos %v", spawned, typ, pos)
-			}
-			return &client.Drawable{WorldPosition: pos}
-		},
-		activate: func(orb *client.Drawable) {
-			activated++
-			effect := orb.UnionGlowOrb()
-			if effect.DestinationXY != 0xfffefffa || effect.TravelSpeedWord != 0x08000000 || effect.RadiusAndFade != 4 {
-				t.Fatalf("orb %d union = (%#x, %#x, %#x)", activated,
-					effect.DestinationXY, effect.TravelSpeedWord, effect.RadiusAndFade)
-			}
-		},
 	}
-	if got := updateDeathBallCharge4CE0C0(source, hooks); got != 1 {
+	if got := updateDeathBallCharge4CE0C0(source, new(int), hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if spawned != 10 || activated != 10 || randomCalls != 70 {
@@ -74,12 +76,36 @@ func TestUpdateDeathBallSparks4CDF80HighAddress(t *testing.T) {
 		t.Skipf("allocator returned a low address: %p", source)
 	}
 	spawned, activated, frames := 0, 0, 0
-	hooks := deathBallDrawableHooks4CDF80{
-		typeID: func(name string) int {
-			if name != "DeathBallSpark" {
-				t.Fatalf("type name = %q", name)
-			}
-			return 94
+	hooks := projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				if name != "DeathBallSpark" {
+					t.Fatalf("type name = %q", name)
+				}
+				return 94
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				spawned++
+				if typ != 94 || pos != source.WorldPosition {
+					t.Fatalf("spark %d = type %d, pos %v", spawned, typ, pos)
+				}
+				if spawned == 2 {
+					return nil
+				}
+				return &client.Drawable{WorldPosition: pos}
+			},
+			activate: func(spark *client.Drawable) {
+				activated++
+				effect := spark.UnionSpark()
+				wantFrame := uint32(500 + 2*(activated-1))
+				if effect.PositionXFixed12 != uint32(source.WorldPosition.X)<<12 ||
+					effect.PositionYFixed12 != uint32(source.WorldPosition.Y)<<12 ||
+					effect.Speed != 1500 || effect.StartFrame != wantFrame+1 ||
+					effect.ExpireFrame != wantFrame+25 || spark.AngleOrIdleState != 41 ||
+					spark.Elevation != 22 || spark.VerticalSpeed != 3 {
+					t.Fatalf("spark %d is not initialized: %+v, %+v", activated, spark, effect)
+				}
+			},
 		},
 		random: func(min, max int) int {
 			switch {
@@ -101,30 +127,8 @@ func TestUpdateDeathBallSparks4CDF80HighAddress(t *testing.T) {
 			frames++
 			return frame
 		},
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			spawned++
-			if typ != 94 || pos != source.WorldPosition {
-				t.Fatalf("spark %d = type %d, pos %v", spawned, typ, pos)
-			}
-			if spawned == 2 {
-				return nil
-			}
-			return &client.Drawable{WorldPosition: pos}
-		},
-		activate: func(spark *client.Drawable) {
-			activated++
-			effect := spark.UnionSpark()
-			wantFrame := uint32(500 + 2*(activated-1))
-			if effect.PositionXFixed12 != uint32(source.WorldPosition.X)<<12 ||
-				effect.PositionYFixed12 != uint32(source.WorldPosition.Y)<<12 ||
-				effect.Speed != 1500 || effect.StartFrame != wantFrame+1 ||
-				effect.ExpireFrame != wantFrame+25 || spark.AngleOrIdleState != 41 ||
-				spark.Elevation != 22 || spark.VerticalSpeed != 3 {
-				t.Fatalf("spark %d is not initialized: %+v, %+v", activated, spark, effect)
-			}
-		},
 	}
-	if got := updateDeathBallSparks4CDF80(source, 3, hooks); got != 1 {
+	if got := updateDeathBallSparks4CDF80(source, 3, new(int), hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if spawned != 3 || activated != 2 || frames != 4 {

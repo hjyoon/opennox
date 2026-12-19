@@ -65,76 +65,64 @@ func isDrawableUpdateCallback49BD70(fn unsafe.Pointer) bool {
 	return ok
 }
 
-type deathBallDrawableHooks4CDF80 struct {
-	typeID   func(string) int
-	random   func(int, int) int
-	frame    func() uint32
-	spawn    func(int, image.Point) *client.Drawable
-	activate func(*client.Drawable)
-}
-
-func (c *Client) deathBallDrawableHooks4CDF80() deathBallDrawableHooks4CDF80 {
-	return deathBallDrawableHooks4CDF80{
-		typeID:   c.Things.IndByID,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
-	}
-}
-
-// updateDeathBallSparks4CDF80 replaces both PE32 drawable callbacks that
-// passed the drawable pointer through an int before spawning sparks.
-func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, hooks deathBallDrawableHooks4CDF80) int {
-	typ := hooks.typeID("DeathBallSpark")
+// updateDeathBallSparks4CDF80 uses the current source position for each spawn
+// and reads it again for the fixed-point position after allocation.
+func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, typeID *int, runtime projectileSparkRuntime) int {
+	cachedProjectileType(typeID, "DeathBallSpark", runtime.typeID)
 	for range count {
-		spark := hooks.spawn(typ, dr.WorldPosition)
+		pos := dr.Pos()
+		spark := runtime.spawn(*typeID, image.Pt(int(int32(pos.X)), int(int32(pos.Y))))
 		if spark == nil {
 			continue
 		}
 		effect := spark.UnionSpark()
-		effect.PositionXFixed12 = uint32(dr.WorldPosition.X) << 12
-		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
-		spark.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Speed = uint32(hooks.random(1000, 3000))
-		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 40))
-		effect.StartFrame = hooks.frame()
+		pos = dr.Pos()
+		effect.PositionXFixed12 = uint32(pos.X) << 12
+		effect.PositionYFixed12 = uint32(pos.Y) << 12
+		spark.AngleOrIdleState = byte(runtime.random(0, 255))
+		effect.Speed = uint32(runtime.random(1000, 3000))
+		runtime.setProjectileSparkLifetime_4CDB0A(effect, 10, 40)
 		spark.Elevation = 22
-		spark.VerticalSpeed = int8(hooks.random(0, 4))
-		hooks.activate(spark)
+		spark.VerticalSpeed = int8(runtime.random(0, 4))
+		runtime.activate(spark)
 	}
 	return 1
 }
 
-// updateDeathBallCharge4CE0C0 mirrors the CharmOrb shower around a charging
-// DeathBall. All source and spawned drawables remain native-width Go pointers.
-func updateDeathBallCharge4CE0C0(dr *client.Drawable, hooks deathBallDrawableHooks4CDF80) int {
-	typ := hooks.typeID("CharmOrb")
-	originX, originY := uint16(dr.WorldPosition.X), uint16(dr.WorldPosition.Y)
+func (c *Client) updateDeathBallSparks4CDF80(dr *client.Drawable, count int) int {
+	return updateDeathBallSparks4CDF80(dr, count, &c.projectileTrailTypes.deathBallSpark_7482D4, c.projectileSparkRuntime())
+}
+
+// updateDeathBallCharge4CE0C0 fixes the destination at the start of a charge
+// update and projects each spawn around the current world position.
+func updateDeathBallCharge4CE0C0(dr *client.Drawable, typeID *int, runtime projectileSparkRuntime) int {
+	cachedProjectileType(typeID, "CharmOrb", runtime.typeID)
+	origin := dr.Pos()
+	route := [4]uint16{uint16(origin.X), uint16(origin.Y)}
+	orbRuntime := legacy.TravelingOrbRuntime{
+		Spawn:    runtime.spawn,
+		Radius:   func() byte { return byte(runtime.random(3, 10)) },
+		Activate: runtime.activate,
+	}
 	for range 10 {
-		angle := uint8(hooks.random(0, 255))
-		radius := hooks.random(2, 8)
+		angle := uint8(runtime.random(0, 255))
+		radius := runtime.random(2, 8)
 		direction := sincosTable16[angle]
-		x := uint16(int(originX) + radius*direction.X)
-		y := uint16(int(originY) + radius*direction.Y)
-		if hooks.random(0, 100) >= 50 {
-			continue
+		pos := dr.Pos()
+		route[2] = uint16(pos.X + radius*direction.X)
+		route[3] = uint16(pos.Y + radius*direction.Y)
+		if runtime.random(0, 100) < 50 {
+			travelSpeed := byte(runtime.random(6, 10))
+			dy := int32(runtime.random(-20, 20))
+			dx := int32(runtime.random(-20, 20))
+			legacy.SpawnTravelingOrb_499490(*typeID, &route, dx, dy, travelSpeed, 0, orbRuntime)
 		}
-		travelSpeed := byte(hooks.random(6, 10))
-		dy := hooks.random(-20, 20)
-		dx := hooks.random(-20, 20)
-		orb := hooks.spawn(typ, image.Pt(dx+int(x), dy+int(y)))
-		if orb == nil {
-			continue
-		}
-		effect := orb.UnionGlowOrb()
-		effect.DestinationXY = uint32(originX) | uint32(originY)<<16
-		// The original routine writes bytes at 443-446 of the PE32 union.
-		effect.TravelSpeedWord = effect.TravelSpeedWord&0x00ffffff | uint32(travelSpeed)<<24
-		effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(byte(hooks.random(3, 10)))
-		hooks.activate(orb)
 	}
 	return 1
+}
+
+func (c *Client) updateDeathBallCharge4CE0C0(dr *client.Drawable) int {
+	return updateDeathBallCharge4CE0C0(dr, &c.projectileTrailTypes.deathBallOrb_7482D8, c.projectileSparkRuntime())
 }
 
 func (c *Client) updateLinearOrb4CA650(dr *client.Drawable) int {
@@ -152,11 +140,11 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 	case nil:
 		return 1
 	case legacy.Get_nox_xxx_updDrawDBall_4CDF80():
-		return updateDeathBallSparks4CDF80(dr, 3, c.deathBallDrawableHooks4CDF80())
+		return c.updateDeathBallSparks4CDF80(dr, 3)
 	case legacy.Get_sub_4CE0A0():
-		return updateDeathBallSparks4CDF80(dr, 1, c.deathBallDrawableHooks4CDF80())
+		return c.updateDeathBallSparks4CDF80(dr, 1)
 	case legacy.Get_nox_xxx_updDrawDBallCharge_4CE0C0():
-		return updateDeathBallCharge4CE0C0(dr, c.deathBallDrawableHooks4CDF80())
+		return c.updateDeathBallCharge4CE0C0(dr)
 	case legacy.Get_nox_xxx_updDrawMagic_4CDD80():
 		return c.updateMagicDrawable4CDD80(dr)
 	case legacy.Get_nox_xxx_updDrawVortexSource_4CC950():

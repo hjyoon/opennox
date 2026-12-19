@@ -12390,6 +12390,34 @@
       "purpose": "Advances the MagicTailLink before the four BlueSpark samples. Reads the source position after a successful spark allocation and rolls the particle lifetime before reading the game frame. PE32 file offset 0x0CDD80."
     },
     {
+      "name": "updateDeathBallThreeSparks_4CDF80",
+      "address": "0x004CDF80",
+      "size": 21,
+      "sha256": "b093d72dd9450bfebaed445c76ec2ae97728cf2d395d56f8b03c1cd40b71dd28",
+      "purpose": "Runs three DeathBall spark attempts and returns success. PE32 file offset 0x0CDF80."
+    },
+    {
+      "name": "updateDeathBallSparks_4CDFA0",
+      "address": "0x004CDFA0",
+      "size": 251,
+      "sha256": "4999745a5420512ad4407a9a36e6599f70d8a915f1c454a1f48dea0780bd8b73",
+      "purpose": "Reads the source position after each successful spark allocation and rolls the angles, speed and duration before reading the two game frames. PE32 file offset 0x0CDFA0."
+    },
+    {
+      "name": "updateDeathBallOneSpark_4CE0A0",
+      "address": "0x004CE0A0",
+      "size": 21,
+      "sha256": "fa2b906de0ca1480b48507388c0cfa9da350cef9c38107ba0a1acf4b50a75de8",
+      "purpose": "Runs one DeathBall spark attempt and returns success. PE32 file offset 0x0CE0A0."
+    },
+    {
+      "name": "updateDeathBallCharge_4CE0C0",
+      "address": "0x004CE0C0",
+      "size": 263,
+      "sha256": "bb8c237fb8076ee322a6b95ff93f07a207c960e56219d64c74638e7d8be3f95f",
+      "purpose": "Captures a fixed destination, samples each CharmOrb spawn around the live source, and passes both positions and the jitter and speed to 00499490. PE32 file offset 0x0CE0C0."
+    },
+    {
       "name": "nox_xxx_colorLightAlterColor_4CE440",
       "address": "0x004CE440",
       "size": 464,

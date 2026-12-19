@@ -101,15 +101,31 @@ func setTravelingOrbGlow_4994F5(orb *client.DrawableUnionGlowOrb, glowRadius, fa
 		uint32(fadeInterval)<<8 | uint32(fadeInterval)<<16
 }
 
-// spawnTravelingOrb_499490 creates an orb at the route's second point plus
+type TravelingOrbRuntime struct {
+	Spawn    func(int, image.Point) *client.Drawable
+	Radius   func() byte
+	Activate func(*client.Drawable)
+}
+
+// SpawnTravelingOrb_499490 creates an orb at the route's second point plus
 // the signed jitter and sends it toward the first point. GAME.EXE file offset 0x099490.
-func spawnTravelingOrb_499490(typeID int32, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte) {
+func SpawnTravelingOrb_499490(typeID int, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte, runtime TravelingOrbRuntime) {
 	spawnPosition := image.Pt(int(offsetX+int32(route[2])), int(offsetY+int32(route[3])))
-	if drawable := GetClient().LoadAndLinkDrawable_45A360(int(typeID), spawnPosition); drawable != nil {
+	if drawable := runtime.Spawn(typeID, spawnPosition); drawable != nil {
 		orb := initializeTravelingOrb_4994C3(drawable, (*[2]uint16)(route[:2]), travelSpeed)
-		setTravelingOrbGlow_4994F5(orb, byte(commonRandomIntMinMax(3, 10)), fadeInterval)
-		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
+		setTravelingOrbGlow_4994F5(orb, runtime.Radius(), fadeInterval)
+		runtime.Activate(drawable)
 	}
+}
+
+func spawnTravelingOrb_499490(typeID int32, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte) {
+	SpawnTravelingOrb_499490(int(typeID), route, offsetX, offsetY, travelSpeed, fadeInterval, TravelingOrbRuntime{
+		Spawn:  GetClient().LoadAndLinkDrawable_45A360,
+		Radius: func() byte { return byte(commonRandomIntMinMax(3, 10)) },
+		Activate: func(drawable *client.Drawable) {
+			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
+		},
+	})
 }
 
 func transientRayType(slot uintptr) uint32 {

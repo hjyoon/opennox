@@ -8,9 +8,11 @@ import (
 
 // Projectile type indices belong to the client thing table that resolved them.
 type projectileTrailTypeCache struct {
-	arrow_71514C     int
-	weakArrow_715150 int
-	magic            magicProjectileTypes
+	arrow_71514C          int
+	weakArrow_715150      int
+	magic                 magicProjectileTypes
+	deathBallSpark_7482D4 int
+	deathBallOrb_7482D8   int
 }
 
 type projectileTrailRuntime struct {

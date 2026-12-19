@@ -28,6 +28,7 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, types *magicProj
 			effect.PositionXFixed12 = uint32(x) << 12
 			effect.PositionYFixed12 = uint32(y) << 12
 			spark.AngleOrIdleState = byte(runtime.random(0, 255))
+			effect.Speed = 0
 			runtime.setProjectileSparkLifetime_4CDB0A(effect, 3, 10)
 			spark.Elevation = 20
 			spark.VerticalSpeed = int8(runtime.random(0, 6))

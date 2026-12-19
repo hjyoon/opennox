@@ -42,7 +42,6 @@ func projectileDelta_4CDE1F(source *client.Drawable) (int32, int32) {
 // setProjectileSparkLifetime_4CDB0A rolls the duration before reading the
 // frame and reads the frame again for the start field.
 func (r projectileSparkRuntime) setProjectileSparkLifetime_4CDB0A(spark *client.DrawableUnionSpark, minLife, maxLife int) {
-	spark.Speed = 0
 	duration := uint32(r.random(minLife, maxLife))
 	spark.ExpireFrame = r.frame() + duration
 	spark.StartFrame = r.frame()
@@ -81,6 +80,7 @@ func (r projectileSparkRuntime) spawnBlueSparkTrail_4CDE52(source *client.Drawab
 			effect.PositionXFixed12 = uint32(fixedPos.X) << 12
 			effect.PositionYFixed12 = uint32(fixedPos.Y) << 12
 			spark.AngleOrIdleState = 0
+			effect.Speed = 0
 			r.setProjectileSparkLifetime_4CDB0A(effect, trail.minLife, trail.maxLife)
 			spark.Elevation = source.Elevation
 			spark.SpriteZOffset = source.SpriteZOffset

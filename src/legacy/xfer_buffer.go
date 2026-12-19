@@ -37,6 +37,17 @@ func IncomingTransferBuffer_69E05C(index int) unsafe.Pointer {
 	return nil
 }
 
+// incomingTransferPayload_4464F0 views the pointer and byte count stored for a
+// received transfer. It is valid until the slot is replaced or released.
+func incomingTransferPayload_4464F0(index int) []byte {
+	p := IncomingTransferBuffer_69E05C(index)
+	if p == nil {
+		return nil
+	}
+	size := memmap.Uint32(incomingTransferBase, incomingTransferLengthOffset_69E054+4*uintptr(index))
+	return unsafe.Slice((*byte)(p), size)
+}
+
 // StoreIncomingTransferBuffer_446520 publishes the payload length and ready word
 // at GAME.EXE 0044655B and 00446562 (PE32 0x04655B and 0x046562).
 func StoreIncomingTransferBuffer_446520(index int, data []byte) {

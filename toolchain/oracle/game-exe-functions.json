@@ -2191,6 +2191,13 @@
       "purpose": "Reset the tracked ally records after the NPC bank reset during client teardown. PE32 file offset 0x035F1C."
     },
     {
+      "name": "pollClientMOTDRequest_4360BF",
+      "address": "0x004360BF",
+      "size": 14,
+      "sha256": "c33f1c7e064c49e300a09b5fcef77e3a3f6af043ab7ba11375cdfc85e28a056e",
+      "purpose": "Checks the incoming MOTD transfer's ready word after drawing the client scene."
+    },
+    {
       "name": "drawClientProgressOverlay_43625C",
       "address": "0x0043625C",
       "size": 221,
@@ -2842,6 +2849,13 @@
       "purpose": "Selects the question mark and XORs its first-pass RGB555 ink with 5555h when bit 3 of the original backbuffer copy counter is set. PE32 file offset 0x0408A0."
     },
     {
+      "name": "consoleShowMOTD_4416B0",
+      "address": "0x004416B0",
+      "size": 21,
+      "sha256": "b780e1231a64aedc3c5bfeef515b3c64cf7617f1cd1171e041adfdcdc4c6224a",
+      "purpose": "Accepts the two-token Show MOTD console command and displays the stored notice."
+    },
+    {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
       "address": "0x00441D58",
       "size": 5,
@@ -2987,6 +3001,62 @@
       "size": 5,
       "sha256": "8c64272347182c6465d6671428c4cc65fa976c82a96f647c387056ca5b95f9fb",
       "purpose": "the sole decoded direct rel32 call from host shutdown to the transition-player identity-list cleanup at 00509CB0"
+    },
+    {
+      "name": "incomingTransferPayload_4464F0",
+      "address": "0x004464F0",
+      "size": 41,
+      "sha256": "be10345a2012dd815b8478ca6853895845d46a4001024bd2a613ecde269a368a",
+      "purpose": "Returns a received transfer pointer and its byte count only if the slot has data."
+    },
+    {
+      "name": "loadClientMOTDWindow_4465C0",
+      "address": "0x004465C0",
+      "size": 243,
+      "sha256": "7d0bdceb60a86e624af2353bf5599cccb0506ba6cb36235a9f52962fb1bd32f9",
+      "purpose": "Loads the MOTD resource and connects the list and its scrollbar controls."
+    },
+    {
+      "name": "clientMOTDWindowProc_4466C0",
+      "address": "0x004466C0",
+      "size": 33,
+      "sha256": "e5a394e0192b5435a83cdcc9c0e4613787c10cfa50861fda2afa1a9ffab16357",
+      "purpose": "Plays the button sound and closes MOTD on control activation."
+    },
+    {
+      "name": "splitClientMOTDLine_4466F0",
+      "address": "0x004466F0",
+      "size": 61,
+      "sha256": "3febf9b34139963be7d3624344635187950780a87ca48f5bcb9f156fb3a6b74c",
+      "purpose": "Reads one NUL-, LF-, CR-, or CRLF-terminated line."
+    },
+    {
+      "name": "appendClientMOTDLine_446730",
+      "address": "0x00446730",
+      "size": 65,
+      "sha256": "b8c84cfb69a59462b1366e3b1810287b02d51c6dafed09d6e4c9443eb046cb66",
+      "purpose": "Widens a nonempty MOTD line and inserts it with the default list color."
+    },
+    {
+      "name": "closeClientMOTD_446780",
+      "address": "0x00446780",
+      "size": 102,
+      "sha256": "1794c6beded413efd7ba1994ed7dd8025df1d0e899e2da9c97ad7df50e8159cc",
+      "purpose": "Releases focus, hides and disables the MOTD, and clears list contents."
+    },
+    {
+      "name": "showClientMOTD_4467F0",
+      "address": "0x004467F0",
+      "size": 322,
+      "sha256": "6f3406da114fffae0af47b4630c22509e6d83248f1a41dd52c4c091dca551222",
+      "purpose": "Controls whether to defer or consume the notice, shows its windows, and renders the received text."
+    },
+    {
+      "name": "clientMOTDVisible_446950",
+      "address": "0x00446950",
+      "size": 31,
+      "sha256": "5c5e50721e91f04cbe69aef0ca7d98471666bea6e49f0b880a7113e57d648fd9",
+      "purpose": "Reports whether the MOTD window exists and is visible."
     },
     {
       "name": "parseThingFlags_44B160",
@@ -38640,6 +38710,13 @@
       "size": 10,
       "sha256": "65db6e32afe3c0f3c37f3e10513d0c6f21fe70b4fc91cb811fc0c713bac42172",
       "purpose": "NUL-terminated lookup key for the HUD console format. PE32 file offset 0x1A158C."
+    },
+    {
+      "name": "clientMOTDResources_5A18E4",
+      "address": "0x005A18E4",
+      "size": 46,
+      "sha256": "31ed91441ac1b40aa63cfcb1b24189fe72a40e8312a08d422aa807d5cc010486",
+      "purpose": "Stores the MOTD window and scrollbar asset names, the wide format, and the space used for blank lines."
     },
     {
       "name": "clientThingDrawRegistrations_5A3528",

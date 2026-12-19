@@ -138,7 +138,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	c.deleteOffscreenDrawables_49BB40()
 	c.deleteExpiredDrawables_49BA70()
 	c.maybeScreenshot()
-	if memmap.Uint32(0x5D4594, legacy.ClientMOTDRequestedOffset_69E068) != 0 {
+	if legacy.ClientMOTDRequested_69E068() {
 		legacy.ShowClientMOTD_4467F0()
 	}
 	if legacy.DeferredEscapeRequest_42EBA0() == 1 {

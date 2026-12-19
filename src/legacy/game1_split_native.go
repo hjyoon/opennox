@@ -338,7 +338,7 @@ func nox_xxx_motdAddSomeTextMB_446730(input *C.uint8_t) C.uintptr_t {
 	if input == nil || *input == 0 {
 		return C.uintptr_t(uintptr(unsafe.Pointer(input)))
 	}
-	return C.uintptr_t(appendMOTDLine(alloc.GoString((*byte)(unsafe.Pointer(input)))))
+	return C.uintptr_t(appendMOTDLine(motdList, alloc.GoString((*byte)(unsafe.Pointer(input)))))
 }
 
 //export sub_446780

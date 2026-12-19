@@ -8,11 +8,21 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// GAME.EXE 004360BF checks this request before showing the message of the day.
-const ClientMOTDRequestedOffset_69E068 = 0x69E068 - 0x5D4594
+const (
+	// GAME.EXE 004360BF checks the MOTD transfer slot's ready word.
+	ClientMOTDRequestedOffset_69E068 = incomingTransferReadyOffset_69E064 + 4*ClientMOTDTransferSlot
+
+	motdAssociatedWindowID = 4100
+	motdFocusID            = 4202
+	motdListID             = 4203
+	motdScrollbarID        = 4204
+	motdScrollUpID         = 4205
+	motdScrollDownID       = 4206
+)
 
 type gameSetupWindowSlots struct {
 	help                    *gui.Window
@@ -44,7 +54,7 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 	if motdWindowProcC != nil {
 		root.SetMessageProcC(motdWindowProcC)
 	}
-	list := root.ChildByID(4203)
+	list := root.ChildByID(motdListID)
 	storeGUIWindowReference(&motdList, list)
 	if list == nil {
 		return nil
@@ -52,25 +62,25 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 	widget := (*gui.ScrollListBoxData)(list.WidgetData)
 	slider := Nox_xxx_gLoadImg("UISlider").C()
 	lit := Nox_xxx_gLoadImg("UISliderLit").C()
-	thumb := root.ChildByID(4204)
-	down := root.ChildByID(4205)
-	up := root.ChildByID(4206)
-	if widget == nil || thumb == nil || down == nil || up == nil || thumb.LastChildPtr == nil {
+	scrollbar := root.ChildByID(motdScrollbarID)
+	up := root.ChildByID(motdScrollUpID)
+	down := root.ChildByID(motdScrollDownID)
+	if widget == nil || scrollbar == nil || up == nil || down == nil || scrollbar.LastChildPtr == nil {
 		return nil
 	}
-	thumb.LastChildPtr.SizeVal = image.Pt(16, 10)
-	gui.SetChildButtonImages_4B5700(thumb, nil, nil, slider, lit, lit)
-	thumb.DrawData().Window = list
-	down.DrawData().Window = list
+	scrollbar.LastChildPtr.SizeVal = image.Pt(16, 10)
+	gui.SetChildButtonImages_4B5700(scrollbar, nil, nil, slider, lit, lit)
+	scrollbar.DrawData().Window = list
 	up.DrawData().Window = list
-	widget.ScrollSlider, widget.ScrollUpButton, widget.ScrollDownButton = thumb.C(), down.C(), up.C()
+	down.DrawData().Window = list
+	widget.ScrollSlider, widget.ScrollUpButton, widget.ScrollDownButton = scrollbar.C(), up.C(), down.C()
 	gui.SetScrollListBoxTextMode(list)
 	return root.C()
 }
 
 func motdWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if event.EventCode() == 16391 {
-		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
+	if event.EventCode() == gui.EventControlActivated {
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
 		closeMOTD()
 	}
 	return nil
@@ -84,11 +94,11 @@ func game1ByteWide(text string) ([]uint16, func()) {
 	return wide, free
 }
 
-func appendMOTDLine(line string) uintptr {
+func appendMOTDLine(list *gui.Window, line string) uintptr {
 	text, free := game1ByteWide(line)
 	defer free()
-	ev := gui.AsWindowPointerEvent(16397, unsafe.Pointer(&text[0]), ^uintptr(0))
-	if response := motdList.DispatchWindowMessage(ev); response != nil {
+	ev := gui.AsWindowPointerEvent(gui.EventListAddText, unsafe.Pointer(&text[0]), ^uintptr(0))
+	if response := list.DispatchWindowMessage(ev); response != nil {
 		return response.EventRespC()
 	}
 	return 0
@@ -103,8 +113,12 @@ func closeMOTD() bool {
 	root.Hide()
 	root.Flags &^= gui.StatusEnabled
 	list.Flags &^= gui.StatusEnabled
-	list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
+	list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	return true
+}
+
+func ClientMOTDRequested_69E068() bool {
+	return memmap.Uint32(incomingTransferBase, ClientMOTDRequestedOffset_69E068) != 0
 }
 
 func ShowClientMOTD_4467F0() {
@@ -115,34 +129,37 @@ func ShowClientMOTD_4467F0() {
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) && root != nil && list != nil &&
 		root.GetFlags().IsHidden() && HasModalDialog_44A4A0() == 0 && gameSetupWindows.help == nil && gameSetupWindows.connectionDialog_7131E8 == nil {
 		root.ShowModal()
-		if other := root.GUI().ChildByID(4100); other != nil {
+		if other := root.GUI().ChildByID(motdAssociatedWindowID); other != nil {
 			other.ShowModal()
 		}
 		root.Flags |= gui.StatusEnabled
 		list.Flags |= gui.StatusEnabled
-		if p := IncomingTransferBuffer_69E05C(ClientMOTDTransferSlot); p != nil {
-			text := alloc.GoString((*byte)(p))
-			for len(text) != 0 {
-				end := strings.IndexAny(text, "\r\n")
-				if end < 0 {
-					appendMOTDLine(text)
-					break
-				}
-				line := text[:end]
-				n := end + 1
-				if text[end] == '\r' && n < len(text) && text[n] == '\n' {
-					n++
-				}
-				text = text[n:]
-				if line == "" {
-					line = " "
-				}
-				appendMOTDLine(line)
-			}
-		}
-		root.GUI().Focus(root.ChildByID(4202))
+		appendMOTDLines(list, alloc.GoStringS(incomingTransferPayload_4464F0(ClientMOTDTransferSlot)))
+		root.GUI().Focus(root.ChildByID(motdFocusID))
 	}
-	*memmap.PtrUint32(0x5D4594, ClientMOTDRequestedOffset_69E068) = 0
+	*memmap.PtrUint32(incomingTransferBase, ClientMOTDRequestedOffset_69E068) = 0
+}
+
+// 004466F0 consumes CRLF as one terminator. 004468D8 displays a terminated
+// empty line as one space. All input bytes are taken from the received span.
+func appendMOTDLines(list *gui.Window, text string) {
+	for len(text) != 0 {
+		end := strings.IndexAny(text, "\r\n")
+		if end < 0 {
+			appendMOTDLine(list, text)
+			return
+		}
+		line := text[:end]
+		next := end + 1
+		if text[end] == '\r' && next < len(text) && text[next] == '\n' {
+			next++
+		}
+		text = text[next:]
+		if line == "" {
+			line = " "
+		}
+		appendMOTDLine(list, line)
+	}
 }
 
 func ConsoleShowMOTD(_, count int, _ func(int) *uint16) bool {

@@ -10,6 +10,7 @@ import (
 type projectileTrailTypeCache struct {
 	arrow_71514C     int
 	weakArrow_715150 int
+	magic            magicProjectileTypes
 }
 
 type projectileTrailRuntime struct {

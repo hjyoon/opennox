@@ -12369,6 +12369,27 @@
       "purpose": "Advance the vertical motion with the binary32 00583B54 rebound multiplier, compare the wide result before each frame sample, and publish the drawable height and speed. PE32 file offset 0x0CCDB0."
     },
     {
+      "name": "updateMagicMissileDrawable_4CD9E0",
+      "address": "0x004CD9E0",
+      "size": 524,
+      "sha256": "13dc7b6b1b0da95984837ea48cd13ed01888b44004ee372fd4f44b68e51b337a",
+      "purpose": "Caches the Spark, Puff and MagicMissileTailLink types, reloads the signed spark count after each attempt, and uses DWORD interpolation and live frame reads before advancing the tail. PE32 file offset 0x0CD9E0."
+    },
+    {
+      "name": "updateSparkleTrailDrawable_4CDBF0",
+      "address": "0x004CDBF0",
+      "size": 392,
+      "sha256": "b9a1fe92a27f18e811cddf5a8a5aac5b60e46005c4a6a9e706ca4f83ce116e54",
+      "purpose": "Uses five signed DWORD samples and reads each previous coordinate after its jitter roll. Initializes each successful BlueSpark at its spawn point with the pixie dust draw callback. PE32 file offset 0x0CDBF0."
+    },
+    {
+      "name": "updateMagicDrawable_4CDD80",
+      "address": "0x004CDD80",
+      "size": 508,
+      "sha256": "bd79edb8b637668cdfa683efe4c29d61c31a8ca24fc6ea1f42b82e045fb52e48",
+      "purpose": "Advances the MagicTailLink before the four BlueSpark samples. Reads the source position after a successful spark allocation and rolls the particle lifetime before reading the game frame. PE32 file offset 0x0CDD80."
+    },
+    {
       "name": "nox_xxx_colorLightAlterColor_4CE440",
       "address": "0x004CE440",
       "size": 464,

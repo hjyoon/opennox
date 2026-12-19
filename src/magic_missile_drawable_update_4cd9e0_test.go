@@ -41,11 +41,48 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 	activated := make([]*client.Drawable, 0, 2)
 	frames := 0
 	decayed := false
-	hooks := magicMissileDrawableHooks4CD9E0{
-		sparkCount: func() int32 { return 2 },
-		typeID: func(name string) int {
-			typeNames = append(typeNames, name)
-			return typeIDs[name]
+	hooks := projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				typeNames = append(typeNames, name)
+				return typeIDs[name]
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				index := spawned
+				spawned++
+				switch index {
+				case 0:
+					if typ != 31 || pos != image.Pt(107, 220) {
+						t.Fatalf("first spark spawn = %d/%v", typ, pos)
+					}
+					spawnedDrawables[index].WorldPosition = pos
+					return &spawnedDrawables[index]
+				case 1:
+					if typ != 31 || pos != image.Pt(122, 208) {
+						t.Fatalf("second spark spawn = %d/%v", typ, pos)
+					}
+					return nil
+				case 2:
+					if typ != 33 || pos != image.Pt(110, 220) {
+						t.Fatalf("tail spawn = %d/%v", typ, pos)
+					}
+					spawnedDrawables[index].WorldPosition = pos
+					return &spawnedDrawables[index]
+				default:
+					t.Fatalf("unexpected spawn %d/%v", typ, pos)
+					return nil
+				}
+			},
+			activate: func(dr *client.Drawable) {
+				activated = append(activated, dr)
+			},
+			decay: func(dr *client.Drawable, lifetime int) {
+				if dr != &spawnedDrawables[2] || lifetime != 10 {
+					t.Fatalf("decay = %p/%d", dr, lifetime)
+				}
+				decayed = true
+			},
+			fps: func() uint32 { return 30 },
 		},
 		random: func(min, max int) int {
 			if randomIndex >= len(randomValues) {
@@ -62,45 +99,9 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 			frames++
 			return 500
 		},
-		fps: func() uint32 { return 30 },
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			index := spawned
-			spawned++
-			switch index {
-			case 0:
-				if typ != 31 || pos != image.Pt(107, 220) {
-					t.Fatalf("first spark spawn = %d/%v", typ, pos)
-				}
-				spawnedDrawables[index].WorldPosition = pos
-				return &spawnedDrawables[index]
-			case 1:
-				if typ != 31 || pos != image.Pt(122, 208) {
-					t.Fatalf("second spark spawn = %d/%v", typ, pos)
-				}
-				return nil
-			case 2:
-				if typ != 33 || pos != image.Pt(110, 220) {
-					t.Fatalf("tail spawn = %d/%v", typ, pos)
-				}
-				spawnedDrawables[index].WorldPosition = pos
-				return &spawnedDrawables[index]
-			default:
-				t.Fatalf("unexpected spawn %d/%v", typ, pos)
-				return nil
-			}
-		},
-		activate: func(dr *client.Drawable) {
-			activated = append(activated, dr)
-		},
-		decay: func(dr *client.Drawable, lifetime int) {
-			if dr != &spawnedDrawables[2] || lifetime != 10 {
-				t.Fatalf("decay = %p/%d", dr, lifetime)
-			}
-			decayed = true
-		},
 	}
 
-	if got := updateMagicMissileDrawable4CD9E0(missile, hooks); got != 1 {
+	if got := updateMagicMissileDrawable4CD9E0(missile, &magicProjectileTypes{}, func() int32 { return 2 }, hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if want := []string{"Spark", "Puff", "MagicMissileTailLink"}; !reflect.DeepEqual(typeNames, want) {
@@ -133,17 +134,18 @@ func TestUpdateMagicMissileDrawable4CD9E0TailSpawnFailure(t *testing.T) {
 	effect.AnchorX = 10
 	effect.AnchorY = 20
 	activated, decayed := false, false
-	got := updateMagicMissileDrawable4CD9E0(missile, magicMissileDrawableHooks4CD9E0{
-		sparkCount: func() int32 { return 0 },
-		typeID:     func(string) int { return 1 },
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			if pos != image.Pt(10, 20) {
-				t.Fatalf("tail position = %v", pos)
-			}
-			return nil
+	got := updateMagicMissileDrawable4CD9E0(missile, &magicProjectileTypes{}, func() int32 { return 0 }, projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(string) int { return 1 },
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				if pos != image.Pt(10, 20) {
+					t.Fatalf("tail position = %v", pos)
+				}
+				return nil
+			},
+			activate: func(*client.Drawable) { activated = true },
+			decay:    func(*client.Drawable, int) { decayed = true },
 		},
-		activate: func(*client.Drawable) { activated = true },
-		decay:    func(*client.Drawable, int) { decayed = true },
 	})
 	if got != 1 || activated || decayed || effect.AnchorX != 10 || effect.AnchorY != 20 {
 		t.Fatalf("got=%d activated=%t decayed=%t effect=%+v", got, activated, decayed, effect)
@@ -156,12 +158,13 @@ func TestUpdateMagicMissileDrawable4CD9E0TailThreshold(t *testing.T) {
 	effect.AnchorX = 1
 	effect.AnchorY = 3
 	spawned := false
-	got := updateMagicMissileDrawable4CD9E0(missile, magicMissileDrawableHooks4CD9E0{
-		sparkCount: func() int32 { return 0 },
-		typeID:     func(string) int { return 1 },
-		spawn: func(int, image.Point) *client.Drawable {
-			spawned = true
-			return nil
+	got := updateMagicMissileDrawable4CD9E0(missile, &magicProjectileTypes{}, func() int32 { return 0 }, projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(string) int { return 1 },
+			spawn: func(int, image.Point) *client.Drawable {
+				spawned = true
+				return nil
+			},
 		},
 	})
 	if got != 1 || spawned {

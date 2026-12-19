@@ -1,62 +1,27 @@
 package opennox
 
 import (
-	"image"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-type sparkleTrailDrawableHooks4CDBF0 struct {
-	typeID   func(string) int
-	random   func(min, max int) int
-	frame    func() uint32
-	spawn    func(typ int, pos image.Point) *client.Drawable
-	drawFunc unsafe.Pointer
-	activate func(*client.Drawable)
-}
-
-// updateSparkleTrailDrawable4CDBF0 replaces the PE32 callback that stored the
-// spriteLoadAdd result in an int before initializing each BlueSpark.
-func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrailDrawableHooks4CDBF0) int {
-	prev := image.Pt(int(int32(trail.PreviousPositionX)), int(int32(trail.PreviousPositionY)))
-	delta := trail.WorldPosition.Sub(prev)
-	typ := hooks.typeID("BlueSpark")
-	offset := image.Point{}
-	for range 5 {
-		pos := image.Pt(
-			prev.X+offset.X/5+hooks.random(-3, 3),
-			prev.Y+hooks.random(-3, 3)+offset.Y/5,
-		)
-		spark := hooks.spawn(typ, pos)
-		if spark != nil {
-			spark.DrawFuncPtr = hooks.drawFunc
-			spark.SetLightColor(255, 200, 75)
-			effect := spark.UnionSpark()
-			effect.PositionXFixed12 = uint32(pos.X) << 12
-			effect.PositionYFixed12 = uint32(pos.Y) << 12
-			spark.AngleOrIdleState = 0
-			effect.Speed = 0
-			effect.ExpireFrame = hooks.frame() + uint32(hooks.random(2, 10))
-			effect.StartFrame = hooks.frame()
-			spark.Elevation = trail.Elevation
-			spark.SpriteZOffset = trail.SpriteZOffset
-			spark.VerticalSpeed = 0
-			hooks.activate(spark)
-		}
-		offset = offset.Add(delta)
-	}
+// updateSparkleTrailDrawable4CDBF0 uses five BlueSpark samples with the
+// fixed position set to each spawn point. GAME.EXE PE32 offset 0x0CDBF0.
+func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, types *magicProjectileTypes, drawFunc unsafe.Pointer, runtime projectileSparkRuntime) int {
+	deltaX, deltaY := projectileDelta_4CDE1F(trail)
+	cachedProjectileType(&types.sparkleTrail_7482C8, "BlueSpark", runtime.typeID)
+	runtime.spawnBlueSparkTrail_4CDE52(trail, deltaX, deltaY, blueSparkTrail{
+		typeID: &types.sparkleTrail_7482C8, drawFunc: drawFunc,
+		light: noxrender.RGB{R: 255, G: 200, B: 75}, samples: 5, jitter: 3,
+		minLife: 2, maxLife: 10,
+	})
 	return 1
 }
 
 func (c *Client) updateSparkleTrailDrawable4CDBF0(trail *client.Drawable) int {
-	return updateSparkleTrailDrawable4CDBF0(trail, sparkleTrailDrawableHooks4CDBF0{
-		typeID:   c.Things.IndByID,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		drawFunc: legacy.Get_nox_thing_pixie_dust_draw(),
-		activate: c.Objs.LinkEvictableDrawable_45A110,
-	})
+	return updateSparkleTrailDrawable4CDBF0(trail, &c.projectileTrailTypes.magic,
+		legacy.Get_nox_thing_pixie_dust_draw(), c.projectileSparkRuntime())
 }

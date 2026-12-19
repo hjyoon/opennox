@@ -7,88 +7,43 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-type magicMissileDrawableHooks4CD9E0 struct {
-	sparkCount func() int32
-	typeID     func(string) int
-	random     func(min, max int) int
-	frame      func() uint32
-	fps        func() uint32
-	spawn      func(typ int, pos image.Point) *client.Drawable
-	activate   func(*client.Drawable)
-	decay      func(*client.Drawable, int)
-}
+// updateMagicMissileDrawable4CD9E0 emits sparks before advancing the tail.
+// The signed spark count is read again after each attempt, and the previous
+// position is saved before rolling that attempt's two offsets.
+func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, types *magicProjectileTypes, sparkCount func() int32, runtime projectileSparkRuntime) int {
+	if types.missileSpark_7482BC == 0 {
+		types.missileSpark_7482BC = runtime.typeID("Spark")
+		types.missilePuff_7482C0 = runtime.typeID("Puff")
+		types.missileTail_7482C4 = runtime.typeID("MagicMissileTailLink")
+	}
 
-// updateMagicMissileDrawable4CD9E0 replaces the PE32 callback, which stored
-// both spriteLoadAdd results in 32-bit integers before dereferencing them.
-func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissileDrawableHooks4CD9E0) int {
-	sparkType := hooks.typeID("Spark")
-	_ = hooks.typeID("Puff")
-	tailType := hooks.typeID("MagicMissileTailLink")
-
-	prev := image.Pt(int(int32(missile.PreviousPositionX)), int(int32(missile.PreviousPositionY)))
-	dx := int(int32(uint32(missile.WorldPosition.X) - missile.PreviousPositionX))
-	dy := int(int32(uint32(missile.WorldPosition.Y) - missile.PreviousPositionY))
-	count := hooks.sparkCount()
-	if uint32(count) != 0 {
-		for i := int32(0); ; {
-			pos := image.Pt(
-				prev.X+dx*hooks.random(0, 100)/100,
-				prev.Y+dy*hooks.random(0, 100)/100,
-			)
-			spark := hooks.spawn(sparkType, pos)
-			if spark != nil {
-				effect := spark.UnionSpark()
-				effect.PositionXFixed12 = uint32(pos.X) << 12
-				effect.PositionYFixed12 = uint32(pos.Y) << 12
-				spark.AngleOrIdleState = byte(hooks.random(0, 255))
-				effect.Speed = 0
-				effect.ExpireFrame = hooks.frame() + uint32(hooks.random(3, 10))
-				effect.StartFrame = hooks.frame()
-				spark.Elevation = 20
-				spark.VerticalSpeed = int8(hooks.random(0, 6))
-				hooks.activate(spark)
-			}
-			i++
-			if i >= count {
-				break
-			}
+	dx, dy := projectileDelta_4CDE1F(missile)
+	for i := int32(0); i < sparkCount(); i++ {
+		x, y := int32(missile.PreviousPositionX), int32(missile.PreviousPositionY)
+		x += dx * int32(runtime.random(0, 100)) / 100
+		y += dy * int32(runtime.random(0, 100)) / 100
+		spark := runtime.spawn(types.missileSpark_7482BC, image.Pt(int(x), int(y)))
+		if spark != nil {
+			effect := spark.UnionSpark()
+			effect.PositionXFixed12 = uint32(x) << 12
+			effect.PositionYFixed12 = uint32(y) << 12
+			spark.AngleOrIdleState = byte(runtime.random(0, 255))
+			runtime.setProjectileSparkLifetime_4CDB0A(effect, 3, 10)
+			spark.Elevation = 20
+			spark.VerticalSpeed = int8(runtime.random(0, 6))
+			runtime.activate(spark)
 		}
 	}
 
-	effect := missile.UnionTrail()
-	tailDX := uint32(missile.WorldPosition.X) - effect.AnchorX
-	tailDY := uint32(missile.WorldPosition.Y) - effect.AnchorY
-	if tailDX*tailDX+tailDY*tailDY <= 200 {
-		return 1
+	trail := missile.UnionTrail()
+	if projectileTrailNeedsSegment_4B7959(missile.Pos(), trail.AnchorX, trail.AnchorY) {
+		runtime.spawnProjectileTrail_4B7970(missile, &trail.AnchorX, &trail.AnchorY, types.missileTail_7482C4, 3)
 	}
-	tail := hooks.spawn(tailType, image.Pt(
-		int(int32(effect.AnchorX)),
-		int(int32(effect.AnchorY)),
-	))
-	if tail == nil {
-		return 1
-	}
-	tailEffect := tail.UnionTrail()
-	tailEffect.AnchorX = uint32(missile.WorldPosition.X)
-	tailEffect.AnchorY = uint32(missile.WorldPosition.Y)
-	hooks.activate(tail)
-	effect.AnchorX = uint32(missile.WorldPosition.X)
-	effect.AnchorY = uint32(missile.WorldPosition.Y)
-	hooks.decay(tail, int(hooks.fps()/3))
 	return 1
 }
 
 func (c *Client) updateMagicMissileDrawable4CD9E0(missile *client.Drawable) int {
-	return updateMagicMissileDrawable4CD9E0(missile, magicMissileDrawableHooks4CD9E0{
-		sparkCount: func() int32 {
-			return memmap.Int32(0x587000, 190108)
-		},
-		typeID:   c.Things.IndByID,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		fps:      c.srv.TickRate,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
-		decay:    c.Objs.ScheduleDrawableExpiry_49B950,
-	})
+	const sparkCountOffset_5B569C = 0x5B569C - 0x587000
+	sparkCount := func() int32 { return memmap.Int32(0x587000, sparkCountOffset_5B569C) }
+	return updateMagicMissileDrawable4CD9E0(missile, &c.projectileTrailTypes.magic, sparkCount, c.projectileSparkRuntime())
 }

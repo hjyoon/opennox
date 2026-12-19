@@ -37,10 +37,45 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 	activated := make([]*client.Drawable, 0, 4)
 	frames := 0
 	decayed := false
-	hooks := magicDrawableHooks4CDD80{
-		typeID: func(name string) int {
-			typeNames = append(typeNames, name)
-			return typeIDs[name]
+	hooks := projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				typeNames = append(typeNames, name)
+				return typeIDs[name]
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				index := spawned
+				spawned++
+				wantPositions := []image.Point{
+					image.Pt(110, 220),
+					image.Pt(99, 201),
+					image.Pt(108, 212),
+					image.Pt(117, 223),
+					image.Pt(126, 234),
+				}
+				wantType := 42
+				if index == 0 {
+					wantType = 41
+				}
+				if typ != wantType || pos != wantPositions[index] {
+					t.Fatalf("spawn %d = %d/%v, want %d/%v", index, typ, pos, wantType, wantPositions[index])
+				}
+				if index == 3 {
+					return nil
+				}
+				spawnedDrawables[index].WorldPosition = pos
+				return &spawnedDrawables[index]
+			},
+			activate: func(dr *client.Drawable) {
+				activated = append(activated, dr)
+			},
+			decay: func(dr *client.Drawable, lifetime int) {
+				if dr != &spawnedDrawables[0] || lifetime != 30 {
+					t.Fatalf("decay = %p/%d", dr, lifetime)
+				}
+				decayed = true
+			},
+			fps: func() uint32 { return 30 },
 		},
 		random: func(min, max int) int {
 			if randomIndex >= len(randomValues) {
@@ -61,43 +96,9 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 			frames++
 			return 700
 		},
-		fps: func() uint32 { return 30 },
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			index := spawned
-			spawned++
-			wantPositions := []image.Point{
-				image.Pt(110, 220),
-				image.Pt(99, 201),
-				image.Pt(108, 212),
-				image.Pt(117, 223),
-				image.Pt(126, 234),
-			}
-			wantType := 42
-			if index == 0 {
-				wantType = 41
-			}
-			if typ != wantType || pos != wantPositions[index] {
-				t.Fatalf("spawn %d = %d/%v, want %d/%v", index, typ, pos, wantType, wantPositions[index])
-			}
-			if index == 3 {
-				return nil
-			}
-			spawnedDrawables[index].WorldPosition = pos
-			return &spawnedDrawables[index]
-		},
-		drawFunc: drawFunc,
-		activate: func(dr *client.Drawable) {
-			activated = append(activated, dr)
-		},
-		decay: func(dr *client.Drawable, lifetime int) {
-			if dr != &spawnedDrawables[0] || lifetime != 30 {
-				t.Fatalf("decay = %p/%d", dr, lifetime)
-			}
-			decayed = true
-		},
 	}
 
-	if got := updateMagicDrawable4CDD80(magic, hooks); got != 1 {
+	if got := updateMagicDrawable4CDD80(magic, &magicProjectileTypes{}, drawFunc, hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if want := []string{"MagicTailLink", "BlueSpark"}; !reflect.DeepEqual(typeNames, want) {
@@ -135,20 +136,22 @@ func TestUpdateMagicDrawable4CDD80TailSpawnFailure(t *testing.T) {
 	effect.AnchorX = 10
 	effect.AnchorY = 20
 	spawned, activated, decayed := 0, false, false
-	got := updateMagicDrawable4CDD80(magic, magicDrawableHooks4CDD80{
-		typeID: func(name string) int {
-			if name == "MagicTailLink" {
-				return 1
-			}
-			return 2
+	got := updateMagicDrawable4CDD80(magic, &magicProjectileTypes{}, nil, projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				if name == "MagicTailLink" {
+					return 1
+				}
+				return 2
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				spawned++
+				return nil
+			},
+			activate: func(*client.Drawable) { activated = true },
+			decay:    func(*client.Drawable, int) { decayed = true },
 		},
 		random: func(min, max int) int { return 0 },
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			spawned++
-			return nil
-		},
-		activate: func(*client.Drawable) { activated = true },
-		decay:    func(*client.Drawable, int) { decayed = true },
 	})
 	if got != 1 || spawned != 5 || activated || decayed || effect.AnchorX != 10 || effect.AnchorY != 20 {
 		t.Fatalf("got=%d spawned=%d activated=%t decayed=%t effect=%+v", got, spawned, activated, decayed, effect)
@@ -161,23 +164,25 @@ func TestUpdateMagicDrawable4CDD80TailThreshold(t *testing.T) {
 	effect.AnchorX = 1
 	effect.AnchorY = 3
 	tailSpawned, sparkSpawns := false, 0
-	got := updateMagicDrawable4CDD80(magic, magicDrawableHooks4CDD80{
-		typeID: func(name string) int {
-			if name == "MagicTailLink" {
-				tailSpawned = true
-				return 1
-			}
-			return 2
+	got := updateMagicDrawable4CDD80(magic, &magicProjectileTypes{}, nil, projectileSparkRuntime{
+		projectileTrailRuntime: projectileTrailRuntime{
+			typeID: func(name string) int {
+				if name == "MagicTailLink" {
+					tailSpawned = true
+					return 1
+				}
+				return 2
+			},
+			spawn: func(typ int, pos image.Point) *client.Drawable {
+				if typ == 1 {
+					tailSpawned = true
+				} else {
+					sparkSpawns++
+				}
+				return nil
+			},
 		},
 		random: func(min, max int) int { return 0 },
-		spawn: func(typ int, pos image.Point) *client.Drawable {
-			if typ == 1 {
-				tailSpawned = true
-			} else {
-				sparkSpawns++
-			}
-			return nil
-		},
 	})
 	if got != 1 || tailSpawned || sparkSpawns != 4 || effect.AnchorX != 1 || effect.AnchorY != 3 {
 		t.Fatalf("got=%d tail=%t sparks=%d effect=%+v", got, tailSpawned, sparkSpawns, effect)

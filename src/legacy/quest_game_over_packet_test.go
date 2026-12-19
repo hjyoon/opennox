@@ -110,7 +110,7 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 				}
 				window := cli.GUI.NewWindowRaw(parent, 0, 0, 0, 10, 10, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 					if text, ok := event.(*gui.StaticTextSetText); ok {
-						got = append(got, row{count.id, text.Str})
+						got = append(got, row{count.id, text.Text()})
 						if i == 0 {
 							*rootSlot = laterTextRoot
 						}

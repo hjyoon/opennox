@@ -16,11 +16,9 @@ import (
 
 func init() {
 	RegisterWindowPointerEvent(&StaticTextSetText{}, func(textAddress unsafe.Pointer, legacyValue uintptr) WindowEvent {
-		text := (*uint16)(textAddress)
 		return &StaticTextSetText{
-			Str:        alloc.GoString16(text),
 			Val:        int(legacyValue),
-			cstr:       text,
+			cstr:       (*uint16)(textAddress),
 			fromNative: true,
 		}
 	})
@@ -328,13 +326,22 @@ func StaticDrawWithImage(win *Window, draw *WindowData) int {
 var _ WindowEvent = &StaticTextSetText{}
 
 type StaticTextSetText struct {
-	Str        string
+	Str        string // Go-supplied text. Use Text to read either payload form.
 	Val        int
 	cstr       *uint16
 	fromNative bool
 }
 
 func (*StaticTextSetText) EventCode() int { return EventStaticTextSetText }
+
+// Text decodes a native borrowed buffer only when a receiver needs a string.
+func (ev *StaticTextSetText) Text() string {
+	if ev.fromNative {
+		return alloc.GoString16(ev.cstr)
+	}
+	return ev.Str
+}
+
 func (ev *StaticTextSetText) cStr() *uint16 {
 	if ev.cstr == nil && !ev.fromNative {
 		ev.cstr = alloc.InternCString16(ev.Str)

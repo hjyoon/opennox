@@ -59,7 +59,7 @@ func TestQuestGameOverTimer49B6E0NativeHost(t *testing.T) {
 	child := cli.GUI.NewWindowRaw(root, 0, 0, 0, 10, 10, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if ev, ok := ev.(*gui.StaticTextSetText); ok {
 			calls++
-			gotText = ev.Str
+			gotText = ev.Text()
 		}
 		return gui.RawEventResp(math.MaxUint32)
 	})
@@ -166,7 +166,7 @@ func TestQuestGameOverTimer49B6E0NativeFormatAndFreshRoot(t *testing.T) {
 	var gotBuffer uintptr
 	child := cli.GUI.NewWindowRaw(replacement, 0, 0, 0, 10, 10, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if ev, ok := ev.(*gui.StaticTextSetText); ok {
-			gotText = ev.Str
+			gotText = ev.Text()
 			gotBuffer, _ = ev.EventArgsC()
 		}
 		return gui.RawEventResp(math.MaxUint32)

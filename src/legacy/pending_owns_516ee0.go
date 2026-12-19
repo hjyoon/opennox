@@ -17,14 +17,22 @@ const pendingMapOwnershipCapacity_516EE0 = 512
 
 type pendingMapOwnershipQueue struct {
 	sync.Mutex
-	active  bool                        // Tracks the allocator at GAME.EXE 0081B178.
-	entries []pendingMapOwnershipRecord // Tracks the list head at GAME.EXE 0081B17C.
+	active     bool                        // Tracks the allocator at GAME.EXE 0081B178.
+	entries    []pendingMapOwnershipRecord // Tracks the list head at GAME.EXE 0081B17C.
+	generation uint64                      // An explicit reset starts a queue for another load.
+	resolving  bool
+}
+
+func (queue *pendingMapOwnershipQueue) resetLocked() {
+	queue.entries = nil
+	queue.generation++
+	queue.resolving = false
 }
 
 func (queue *pendingMapOwnershipQueue) initialize_516EE0() bool {
 	queue.Lock()
 	defer queue.Unlock()
-	queue.entries = nil
+	queue.resetLocked()
 	queue.active = true
 	return true
 }
@@ -33,7 +41,7 @@ func (queue *pendingMapOwnershipQueue) initialize_516EE0() bool {
 func (queue *pendingMapOwnershipQueue) release_516F10() int32 {
 	queue.Lock()
 	defer queue.Unlock()
-	queue.entries = nil
+	queue.resetLocked()
 	queue.active = false
 	return 0
 }
@@ -42,7 +50,7 @@ func (queue *pendingMapOwnershipQueue) release_516F10() int32 {
 func (queue *pendingMapOwnershipQueue) clear_516F30() {
 	queue.Lock()
 	defer queue.Unlock()
-	queue.entries = nil
+	queue.resetLocked()
 }
 
 // GAME.EXE PE32 file offset 0x116F90. The allocator lookup at 00516F96
@@ -60,17 +68,25 @@ func (queue *pendingMapOwnershipQueue) enqueue_516F90(ownerScriptID, ownedScript
 	return true
 }
 
-func (queue *pendingMapOwnershipQueue) drain() []pendingMapOwnershipRecord {
+// resolve_516FC0 links valid pairs in reverse insertion order and clears the
+// active load after the callbacks. GAME.EXE PE32 file offset 0x116FC0.
+func (queue *pendingMapOwnershipQueue) resolve_516FC0(objectByScriptID func(int32) *server.Object, setOwner func(*server.Object, *server.Object)) {
 	queue.Lock()
-	defer queue.Unlock()
-	entries := queue.entries
-	queue.entries = nil
-	return entries
-}
+	if queue.resolving {
+		queue.Unlock()
+		return
+	}
+	queue.resolving = true
+	entries, generation := queue.entries, queue.generation
+	queue.Unlock()
+	defer func() {
+		queue.Lock()
+		if queue.generation == generation {
+			queue.resetLocked()
+		}
+		queue.Unlock()
+	}()
 
-// resolvePendingMapOwnership_516FC0 links valid pairs in reverse insertion
-// order. GAME.EXE PE32 file offset 0x116FC0.
-func resolvePendingMapOwnership_516FC0(entries []pendingMapOwnershipRecord, objectByScriptID func(int32) *server.Object, setOwner func(*server.Object, *server.Object)) {
 	for index := len(entries) - 1; index >= 0; index-- {
 		record := entries[index]
 		owner := objectByScriptID(record.ownerScriptID)
@@ -85,5 +101,5 @@ var pendingMapOwnership_81B17C pendingMapOwnershipQueue
 
 func restoreMapObjectOwnership_516FC0() {
 	server := GetServer().S()
-	resolvePendingMapOwnership_516FC0(pendingMapOwnership_81B17C.drain(), server.ObjectByScriptID4ECF10, server.ObjSetOwner)
+	pendingMapOwnership_81B17C.resolve_516FC0(server.ObjectByScriptID4ECF10, server.ObjSetOwner)
 }

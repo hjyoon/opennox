@@ -59,15 +59,16 @@ func nox_color_rgb_4344A0(r, g, b int) uint32 {
 	return noxcolor.RGB5551Color(byte(r), byte(g), byte(b)).Color32()
 }
 
-func (c *Client) keyBindingsCheckActive() int {
+func (c *Client) dispatchKeyboardMacros_437060() int {
 	if legacy.ChatInputActive_46A4A0() != 0 {
 		return 1
 	}
-	for _, key := range c.Inp.KeyboardKeys() {
-		if !c.Inp.GetKeyFlag(key) && !c.Inp.IsPressed(key) && inGameHUDHidden_477600() == 0 {
-			if noxConsole.ExecMacros(context.Background(), key) {
-				c.Inp.SetKeyFlag(key, true)
-			}
+	for ev := range c.Inp.KeyboardEvents {
+		if ev.Pressed() || inGameHUDHidden_477600() != 0 {
+			continue
+		}
+		if submitted, _ := noxConsole.ExecBoundMacro(context.Background(), ev.Key()); submitted {
+			ev.SetHandled(true)
 		}
 	}
 	return 1

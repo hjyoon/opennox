@@ -89,7 +89,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	if isShutdownRequested() {
 		startShutdown_446190()
 	}
-	if c.keyBindingsCheckActive() == 0 && !noxflags.HasGame(noxflags.GameRoundEnded) {
+	if c.dispatchKeyboardMacros_437060() == 0 && !noxflags.HasGame(noxflags.GameRoundEnded) {
 		setMenuOrHostLoopEnabled_43DDD0(0)
 		return false
 	}

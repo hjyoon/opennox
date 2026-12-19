@@ -2338,6 +2338,20 @@
       "purpose": "Formats and draws the map name, coordinates, and localized player level and class from the original wide buffer. PE32 file offset 0x036F50."
     },
     {
+      "name": "dispatchKeyboardMacros_437060",
+      "address": "0x00437060",
+      "size": 116,
+      "sha256": "72290a28a531473cde5cd161cee6729e03acea222e85c111cedab40a8cf0d038",
+      "purpose": "Scans unsuppressed key-release events for console macro dispatch while the chat input is closed and game HUD is shown."
+    },
+    {
+      "name": "keyboardMacroScanCodeJumpTable_4370D4",
+      "address": "0x004370D4",
+      "size": 38,
+      "sha256": "c37d8bc2ef48c9075d8653dea8d61476b061e86a8ca9c795de6aa0ab23c14fde",
+      "purpose": "Maps the original F1 through F12 scan codes to macro dispatch and excludes other codes within the scan range."
+    },
+    {
       "name": "syncClientHUDVisibility_437100",
       "address": "0x00437100",
       "size": 126,
@@ -3057,6 +3071,20 @@
       "size": 5,
       "sha256": "c4e8492bd775b6ad294656520ec875cb30e1e8984874c2ad51858dd0a500ce4c",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "runBoundKeyboardMacro_4443B0",
+      "address": "0x004443B0",
+      "size": 88,
+      "sha256": "8f3a28f5eb0dfa40caad8187f578a84e9dfde53bbc48eb7a0b0351d6a798d08d",
+      "purpose": "Prints and submits the bound nonempty command and suppresses the current key irrespective of the command result."
+    },
+    {
+      "name": "findKeyboardMacro_444410",
+      "address": "0x00444410",
+      "size": 47,
+      "sha256": "9f10e9ba82c637bb7fc101a18cf9db632c8b5c9876c04df99f445fc6c4dcdef3",
+      "purpose": "Looks up the mapped console macro's UTF-16 command in the original function-key binding table."
     },
     {
       "name": "selectAutomaticVideoProfile_4445C0",

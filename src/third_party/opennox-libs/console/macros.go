@@ -122,21 +122,27 @@ func (cn *Console) Macros() bool {
 	return !cn.macros.disabled
 }
 
-// ExecMacros runs a macros associated with a given key. It returns false if the key is not bound to anything.
+// ExecMacros runs the macro bound to the key and returns the command's result.
 func (cn *Console) ExecMacros(ctx context.Context, k keybind.Key) bool {
+	_, succeeded := cn.ExecBoundMacro(ctx, k)
+	return succeeded
+}
+
+// ExecBoundMacro reports whether a command was submitted and whether it succeeded.
+func (cn *Console) ExecBoundMacro(ctx context.Context, k keybind.Key) (submitted, succeeded bool) {
 	if cn.macros.disabled {
-		return false
+		return false, false
 	}
 	b := cn.macros.byKey[k]
 	if b == nil || b.Cmd == "" {
-		return false
+		return false, false
 	}
 	cmd := b.Cmd
 	cn.Printf(ColorWhite, "> %s\n", cmd)
 	if cn.macros.exec != nil {
-		return cn.macros.exec(ctx, cmd)
+		return true, cn.macros.exec(ctx, cmd)
 	}
-	return cn.Exec(ctx, cmd)
+	return true, cn.Exec(ctx, cmd)
 }
 
 // BindKey binds command to a given key.

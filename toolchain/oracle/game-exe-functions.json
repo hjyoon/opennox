@@ -6055,6 +6055,13 @@
       "purpose": "the exact ten NOP bytes separating the capability BYTE getter from the next function"
     },
     {
+      "name": "initializeScanCodeTextLayout_47DBD0",
+      "address": "0x0047DBD0",
+      "size": 7509,
+      "sha256": "63ff074ddddf81ed2a1e8709610ae95a0428e8869193166c8c0d203a50191b33",
+      "purpose": "Initializes the 256 six-byte text records and the AltGr scan code for the selected language."
+    },
+    {
       "name": "scanCodeToText_47F950",
       "address": "0x0047F950",
       "size": 293,

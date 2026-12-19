@@ -7,6 +7,10 @@ import (
 )
 
 func loadLocalizedString(key, source string) *uint16 {
-	text := GetServer().S().Strings().GetStringInFile(strman.ID(key), source)
+	text := GetServer().S().LocalizedString_40F1D0(strman.ID(key), source)
 	return alloc.InternCString16(text)
+}
+
+func loadLocalizedVariant(id strman.ID, source string) (strman.Variant, bool) {
+	return GetServer().S().LocalizedVariant_40F1D0(id, source)
 }

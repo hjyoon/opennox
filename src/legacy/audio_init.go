@@ -51,7 +51,7 @@ func initDialog() {
 		&clientAudioStorage.dialogInitialized_69F3F8,
 		&dialogAudioDriver_69F408,
 		&data.playingVolume,
-		SelectDialogVariant_40F1D0,
+		loadLocalizedVariant,
 		&data.fadeTimers,
 		&data.volumeTimers,
 		(*timer.TimerGroup)(audioPointers.masterVolumeTimers_59ACE8),

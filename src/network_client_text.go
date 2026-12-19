@@ -24,7 +24,7 @@ func (c *Client) receiveClientTextPacket_48EA70(data []byte) int {
 	}
 	netcode := p.NetCode
 
-	text, units, textSource := decodeClientTextMessage_491ABE(&p, c.Strings())
+	text, units, textSource := decodeClientTextMessage_491ABE(&p, c.Server.LocalizedString_40F1D0)
 	msz := 1 + n
 	if !nox_client_isConnected() {
 		return msz
@@ -69,15 +69,15 @@ func (c *Client) receiveClientTextPacket_48EA70(data []byte) int {
 
 // decodeClientTextMessage_491ABE keeps the received WCHARs for the HUD, bubble, and notice.
 // GAME.EXE PE32 file offset 0x091ABE.
-func decodeClientTextMessage_491ABE(msg *noxnet.MsgText, stringManager *strman.StringManager) (string, []uint16, strman.ID) {
+func decodeClientTextMessage_491ABE(msg *noxnet.MsgText, loadLocalizedString func(strman.ID, string) string) (string, []uint16, strman.ID) {
 	if msg.Flags.Has(noxnet.TextLocalized) {
 		source := strman.ID(msg.Text())
-		text := stringManager.GetStringInFile(source, "cdecode.c")
+		text := loadLocalizedString(source, "cdecode.c")
 		return text, append(utf16.Encode([]rune(text)), 0), source
 	}
 	var teamPrefix string
 	if msg.Flags.Has(noxnet.TextTeam) {
-		teamPrefix = stringManager.GetStringInFile("Guirank.c:team", "cdecode.c") + ": "
+		teamPrefix = loadLocalizedString("Guirank.c:team", "cdecode.c") + ": "
 	}
 	if msg.Flags.Has(noxnet.TextNarrow) {
 		text := teamPrefix + msg.Text()

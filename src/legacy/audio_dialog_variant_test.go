@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -59,17 +60,13 @@ func TestSelectDialogVariant_40F1D0(t *testing.T) {
 	if err := sm.ReadJSON(path); err != nil {
 		t.Fatal(err)
 	}
-	world := server.New(nil, nil, sm)
-	t.Cleanup(world.Close)
-	oldServer := GetServer
-	GetServer = func() Server { return &clientStringsTestServer{game: world} }
-	t.Cleanup(func() { GetServer = oldServer })
+	world := useLocalizedVariantTestCatalog(t, sm)
 
 	other := world.Rand.Other.Index()
 	for _, tc := range cases {
 		world.Rand.Logic.Reset(tc.Initial)
 		id := strman.ID(fmt.Sprint(tc.Count))
-		got, found := SelectDialogVariant_40F1D0(id, `C:\NoxPost\src\client\Gui\GUIDlg.c`)
+		got, found := loadLocalizedVariant(id, `C:\NoxPost\src\client\Gui\GUIDlg.c`)
 		wantText := fmt.Sprintf("text-%d", tc.Selected)
 		wantVoice := fmt.Sprintf("voice-%d", tc.Selected)
 		if tc.Count == 0 {
@@ -86,4 +83,47 @@ func TestSelectDialogVariant_40F1D0(t *testing.T) {
 	if next := world.Rand.Other.Index(); next != other {
 		t.Errorf("other RNG advanced from %d to %d", other, next)
 	}
+}
+
+func TestOriginalTextOnlyVariants_40F1D0(t *testing.T) {
+	oraclePath, catalogPath := os.Getenv("NOX_ORIGINAL_TEXT_VARIANT_CHOICE"), os.Getenv("NOX_STOCK_CSF")
+	if oraclePath == "" || catalogPath == "" {
+		t.Skip("original text-only choices and CSF asset were not supplied")
+	}
+	data, err := os.ReadFile(oraclePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Label, Text   string
+		Initial, Next int
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	sm := strman.New()
+	if err := sm.ReadCSF(catalogPath); err != nil {
+		t.Fatal(err)
+	}
+	world := useLocalizedVariantTestCatalog(t, sm)
+	for _, tc := range cases {
+		world.Rand.Logic.Reset(tc.Initial)
+		if got := alloc.GoString16(loadLocalizedString(tc.Label, "cdecode.c")); got != tc.Text {
+			t.Errorf("%s at %d: lookup = %q, want %q", tc.Label, tc.Initial, got, tc.Text)
+		}
+		if next := world.Rand.Logic.Index(); next != tc.Next {
+			t.Errorf("%s at %d: next RNG = %d, want %d", tc.Label, tc.Initial, next, tc.Next)
+		}
+	}
+	t.Logf("compared %d original text-only outcomes", len(cases))
+}
+
+func useLocalizedVariantTestCatalog(t *testing.T, sm *strman.StringManager) *server.Server {
+	t.Helper()
+	world := server.New(nil, nil, sm)
+	t.Cleanup(world.Close)
+	oldServer := GetServer
+	GetServer = func() Server { return &clientStringsTestServer{game: world} }
+	t.Cleanup(func() { GetServer = oldServer })
+	return world
 }

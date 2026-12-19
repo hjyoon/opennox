@@ -159,7 +159,7 @@ func (s *Server) playerSpellDeps4FB2A0() playerSpellNativeDeps4FB2A0 {
 			setPlayerState_4FA020(unit, state)
 		},
 		unknownMessage: func() string {
-			return s.Strings().GetStringInFile("SpellUnknown", "plyrspel.c")
+			return s.LocalizedString_40F1D0("SpellUnknown", "plyrspel.c")
 		},
 		lineMessage: func(unit *server.Object, message string) {
 			legacy.Nox_xxx_netSendLineMessage_4D9EB0(unit, message)

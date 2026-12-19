@@ -238,6 +238,13 @@
       "purpose": "Reads the selected record's individual filename pointer into the caller's voice output slot."
     },
     {
+      "name": "readLocalizedVariantText_40F2AC",
+      "address": "0x0040F2AC",
+      "size": 22,
+      "sha256": "a9e90b2c2c6d146e07671657cfb55ff48c17e245fce4174b994d854ba4c8e790",
+      "purpose": "Returns the text pointer at the selected variant index whether or not the caller requested the parallel voice pointer."
+    },
+    {
       "name": "allocateLocalizedVoiceReference_40FABA",
       "address": "0x0040FABA",
       "size": 62,

@@ -23,12 +23,14 @@ import (
 func TestClientTextPacketPreservesWideUnits(t *testing.T) {
 	sm := strman.New()
 	localizations := filepath.Join(t.TempDir(), "chat.json")
-	if err := os.WriteFile(localizations, []byte(`{"entries":[{"id":"Guirank.c:team","vals":[{"str":"Team"}]},{"id":"cdecode.c:Info","vals":[{"str":"안내"}]}]}`), 0600); err != nil {
+	if err := os.WriteFile(localizations, []byte(`{"entries":[{"id":"Guirank.c:team","vals":[{"str":"Team"}]},{"id":"cdecode.c:Info","vals":[{"str":"안내"},{"str":"다른 안내"}]}]}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err := sm.ReadJSON(localizations); err != nil {
 		t.Fatal(err)
 	}
+	world := server.New(nil, nil, sm)
+	t.Cleanup(world.Close)
 	var raw []byte
 	for _, unit := range []uint16{0xd83d, 'A', 0xde42, 0, 'B'} {
 		raw = binary.LittleEndian.AppendUint16(raw, unit)
@@ -39,22 +41,27 @@ func TestClientTextPacketPreservesWideUnits(t *testing.T) {
 		text   string
 		units  []uint16
 		source strman.ID
+		next   int
 	}{
 		{"native team message", noxnet.MsgText{Flags: 4 | noxnet.TextTeam, Size: 5, Data: raw},
-			"Team: �A�", []uint16{'T', 'e', 'a', 'm', ':', ' ', 0xd83d, 'A', 0xde42, 0}, ""},
+			"Team: �A�", []uint16{'T', 'e', 'a', 'm', ':', ' ', 0xd83d, 'A', 0xde42, 0}, "", 2047},
 		{"native packet size", noxnet.MsgText{Flags: 4, Size: 2, Data: raw},
-			"�A", []uint16{0xd83d, 'A', 0}, ""},
+			"�A", []uint16{0xd83d, 'A', 0}, "", 2047},
 		{"original narrow team message", noxnet.MsgText{Flags: noxnet.TextNarrow | noxnet.TextTeam, Size: 5, Data: []byte("caf\xe9\x00")},
-			"Team: café", []uint16{'T', 'e', 'a', 'm', ':', ' ', 'c', 'a', 'f', 'é', 0}, ""},
+			"Team: café", []uint16{'T', 'e', 'a', 'm', ':', ' ', 'c', 'a', 'f', 'é', 0}, "", 2047},
 		{"older OpenNox script output", noxnet.MsgText{Flags: noxnet.TextUTF8, Size: 6, Data: []byte("한글")},
-			"한글", []uint16{'한', '글', 0}, ""},
+			"한글", []uint16{'한', '글', 0}, "", 2047},
 		{"localized notice", noxnet.MsgText{Flags: noxnet.TextLocalized | noxnet.TextTeam, Size: 5, Data: []byte("Info\x00")},
-			"안내", []uint16{'안', '내', 0}, "Info"},
+			"다른 안내", []uint16{'다', '른', ' ', '안', '내', 0}, "Info", 2048},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			text, units, source := decodeClientTextMessage_491ABE(&tc.packet, sm)
+			world.Rand.Logic.Reset(2047) // The original's next draw selects variant 1 of 2.
+			text, units, source := decodeClientTextMessage_491ABE(&tc.packet, world.LocalizedString_40F1D0)
 			if text != tc.text || source != tc.source || !slices.Equal(units, tc.units) {
 				t.Fatalf("decoded text %q, units %#x, source %q", text, units, source)
+			}
+			if next := world.Rand.Logic.Index(); next != tc.next {
+				t.Errorf("next logic random index = %d, want %d", next, tc.next)
 			}
 		})
 	}

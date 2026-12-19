@@ -28,7 +28,7 @@ func internWStr(s string) *wchar2_t {
 func nox_strman_loadString_40F1D0(name *C.nox_cgo_const_char, strOut **C.char, srcFile *C.nox_cgo_const_char, srcLine_cgo int32) *wchar2_t {
 	if strOut != nil {
 		*strOut = nil
-		v, _ := SelectDialogVariant_40F1D0(strman.ID(GoString(name)), GoString(srcFile))
+		v, _ := loadLocalizedVariant(strman.ID(GoString(name)), GoString(srcFile))
 		*strOut = (*C.char)(unsafe.Pointer(DialogFileRef_40F2A9(v)))
 		return internWStr(v.Str)
 	}

@@ -50,7 +50,7 @@ func spellResult4FB0B0(status uint32, hooks spellResultHooks4FB0B0) bool {
 func (c *Client) SpellResult4FB0B0(status uint32) bool {
 	return spellResult4FB0B0(status, spellResultHooks4FB0B0{
 		loadString: func(key, source string) string {
-			return c.Strings().GetStringInFile(strman.ID(key), source)
+			return c.Server.LocalizedString_40F1D0(strman.ID(key), source)
 		},
 		printCentered: printCenteredMessage_445490,
 	})

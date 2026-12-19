@@ -68,15 +68,6 @@ func DialogFileRef_40F2A9(variant strman.Variant) *byte {
 	return dialog.VoiceFileRef_40F2A9(variant)
 }
 
-// SelectDialogVariant_40F1D0 uses the logic random stream at GAME.EXE
-// 0040F288 for the text and voice belonging to one localized variant.
-func SelectDialogVariant_40F1D0(id strman.ID, source string) (strman.Variant, bool) {
-	world := GetServer().S()
-	return world.Strings().SelectVariantInFile(id, source, func(count int) int {
-		return int(world.RandomInt415FA0(0, int32(count-1)))
-	})
-}
-
 func DisableMusic_43DC00() { clientAudioStorage.musicEnabled_59DBE4 = 0 }
 
 func MusicEnabled_43DC30() int { return int(clientAudioStorage.musicEnabled_59DBE4) }

@@ -40,7 +40,7 @@ func abilityResult4FB960(status uint32, hooks abilityResultHooks4FB960) bool {
 func (c *Client) AbilityResult4FB960(status uint32) bool {
 	return abilityResult4FB960(status, abilityResultHooks4FB960{
 		loadString: func(key, source string) string {
-			return c.Strings().GetStringInFile(strman.ID(key), source)
+			return c.Server.LocalizedString_40F1D0(strman.ID(key), source)
 		},
 		printCentered: printCenteredMessage_445490,
 	})

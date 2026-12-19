@@ -16,14 +16,13 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
 //export sub_4B6880
 func sub_4B6880(vp *C.uint32_t, dr *C.nox_drawable, bright, dim C.int) C.int {
-	return C.int(game3SparkDraw((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr), uint32(bright), uint32(dim), game3EffectsFactory()))
+	return C.int(drawSparkLifetime_4B6880(asViewportP(unsafe.Pointer(vp)), asDrawable(dr), uint32(bright), uint32(dim), game3EffectsFactory()))
 }
 
 //export sub_4B6970
@@ -33,7 +32,7 @@ func sub_4B6970(vp *C.uint32_t, dr *C.nox_drawable, bright, dim C.int) C.int {
 
 //export sub_4B69F0
 func sub_4B69F0(dr *C.nox_drawable) C.short {
-	return C.short(game3Bounce(asDrawable(dr), game3EffectsFactory().frame))
+	return C.short(updateSparkBounce_4B69F0(asDrawable(dr), game3EffectsFactory().frame))
 }
 
 //export sub_4B6B80

@@ -10745,6 +10745,62 @@
       "purpose": "Looks up the first whitespace-delimited, case-sensitive update callback name and stores its address at type offset 0x64. PE32 file offset 0x0B5C40."
     },
     {
+      "name": "drawSparkLifetime_4B6880",
+      "address": "0x004B6880",
+      "size": 238,
+      "sha256": "d0500fea69ba653f9264eca80d6b1f7647ebb02f0ec971d11c0dd52996694171",
+      "purpose": "Times and clips the spark before drawing its glow and packed center point. PE32 file offset 0x0B6880."
+    },
+    {
+      "name": "drawMovingSpark_4B6970",
+      "address": "0x004B6970",
+      "size": 127,
+      "sha256": "aa7711c158be53f3d4da3be2b34f9146867242523f999a74f1ba412870bbc92a",
+      "purpose": "Advances both signed fixed-point coordinates, relocates the drawable, applies the bounce and draws the spark. PE32 file offset 0x0B6970."
+    },
+    {
+      "name": "updateSparkBounce_4B69F0",
+      "address": "0x004B69F0",
+      "size": 108,
+      "sha256": "3a889f8987cb32f811e1c3eac74639c9ba332ee7c55df3b6c1ff154d4647a9b6",
+      "purpose": "Adds signed vertical speed to the signed elevation, then applies gravity or bounce. PE32 file offset 0x0B69F0."
+    },
+    {
+      "name": "drawRedSpark_4B6A60",
+      "address": "0x004B6A60",
+      "size": 32,
+      "sha256": "565b10fdc0463ccc10b5162a4205bd9576d99c57a3028fd4015ba29d260617b2",
+      "purpose": "Selects the current red spark palette words. PE32 file offset 0x0B6A60."
+    },
+    {
+      "name": "drawBlueSpark_4B6A80",
+      "address": "0x004B6A80",
+      "size": 32,
+      "sha256": "b0ace435ad4bf76dee973b902abc290867f2f2c6e320aee4ca39e5e71069324a",
+      "purpose": "Selects the current blue spark palette words. PE32 file offset 0x0B6A80."
+    },
+    {
+      "name": "drawCyanSpark_4B6AA0",
+      "address": "0x004B6AA0",
+      "size": 32,
+      "sha256": "4054fcfd132e59ea7660555815076000bdf0bdf4b181dc6cc083533782aeac28",
+      "purpose": "Selects the current cyan spark palette words. PE32 file offset 0x0B6AA0."
+    },
+    {
+      "name": "drawGreenSpark_4B6AC0",
+      "address": "0x004B6AC0",
+      "size": 32,
+      "sha256": "d73594648b507bf2d56d11d147210454da059758324e9e6698c8dfa7a8f3d808",
+      "purpose": "Selects the current green spark palette words. PE32 file offset 0x0B6AC0."
+    },
+    {
+      "name": "drawYellowSpark_4B6AE0",
+      "address": "0x004B6AE0",
+      "size": 32,
+      "sha256": "1b3617b251a85193c493cb8efd9e28af9d5d7ebc8cca369e560826e7c167374b",
+      "purpose": "Selects the current yellow spark palette words. PE32 file offset 0x0B6AE0."
+    },
+    {
       "name": "drawStationaryGlowOrb_4B6B60",
       "address": "0x004B6B60",
       "size": 21,
@@ -10764,6 +10820,34 @@
       "size": 21,
       "sha256": "6175a3c71127347c717b6d8759cbb1a0583ddbc9cb8d91d2cbfc2458f3ee521c",
       "purpose": "Dispatches the shared glow-orb drawer with travel enabled. PE32 file offset 0x0B6E20."
+    },
+    {
+      "name": "drawVioletSpark_4B6E40",
+      "address": "0x004B6E40",
+      "size": 32,
+      "sha256": "6b2e21781f52e1691828d4bed25922eedae0f4e4d31f180501c1de0035c7ad18",
+      "purpose": "Selects the current violet spark palette words. PE32 file offset 0x0B6E40."
+    },
+    {
+      "name": "drawDeathBallSpark_4B6E60",
+      "address": "0x004B6E60",
+      "size": 32,
+      "sha256": "1abb7e240bc23c3948619f6af88d5d6ddfdc11f5da79d9338fd7833f8de16a65",
+      "purpose": "Selects the current DeathBall spark palette words. PE32 file offset 0x0B6E60."
+    },
+    {
+      "name": "drawWhiteSpark_4B7040",
+      "address": "0x004B7040",
+      "size": 32,
+      "sha256": "cc7f14b23f346900a5747b252f890ae443e9069dd3a92b938d4d9015f2e30d92",
+      "purpose": "Selects the current white and light-blue spark palette words. PE32 file offset 0x0B7040."
+    },
+    {
+      "name": "drawBlueRainSpark_4B7060",
+      "address": "0x004B7060",
+      "size": 310,
+      "sha256": "3de262a9bdd7e5b5e28046bd2899a26bb10e26ff609421ddf1566881851b55c4",
+      "purpose": "Checks signed vertical speed, caches the WhiteSpark type and initializes its replacement after the original cosmetic RNG calls. PE32 file offset 0x0B7060."
     },
     {
       "name": "nox_thing_bubble_draw_4B7540",

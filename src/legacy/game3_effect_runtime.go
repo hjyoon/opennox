@@ -48,8 +48,8 @@ func game3EffectsRuntime() game3EffectServices {
 
 var game3EffectsFactory = game3EffectsRuntime
 
-// game3Bounce keeps the signed BYTE velocity and signed WORD altitude domain.
-func game3Bounce(d *client.Drawable, frame func() uint32) int16 {
+// updateSparkBounce_4B69F0 applies the signed altitude and velocity update.
+func updateSparkBounce_4B69F0(d *client.Drawable, frame func() uint32) int16 {
 	v := d.VerticalSpeed
 	d.Elevation += uint16(int16(v))
 	z := int16(d.Elevation)
@@ -70,38 +70,48 @@ func game3Bounce(d *client.Drawable, frame func() uint32) int16 {
 	return result
 }
 
-func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint32, h game3EffectServices) int32 {
-	e := d.UnionSpark()
-	duration := int32(e.ExpireFrame - e.StartFrame)
-	remain := int32(e.ExpireFrame - h.frame())
-	if remain == duration {
-		remain--
+func drawSparkLifetime_4B6880(viewport *noxrender.Viewport, drawable *client.Drawable, bright, dim uint32, services game3EffectServices) int32 {
+	frame := services.frame()
+	spark := drawable.UnionSpark()
+	duration := int32(spark.ExpireFrame - spark.StartFrame)
+	remaining := int32(spark.ExpireFrame - frame)
+	if remaining == duration {
+		remaining--
 	}
-	if remain <= 0 {
-		h.deleteSelf(d)
+	if remaining <= 0 || duration <= 0 {
+		services.deleteSelf(drawable)
 		return 0
 	}
-	pos := vp.ToScreenPos(d.WorldPosition)
-	pos.Y -= int(int16(d.SpriteZOffset)) + int(int16(d.Elevation))
-	if pos.X-10 >= vp.Screen.Min.X && pos.Y-10 >= vp.Screen.Min.Y && pos.X+10 < vp.Screen.Max.X && pos.Y+10 < vp.Screen.Max.Y {
-		r := 4 * remain / duration
-		h.render.DrawGlow_4B6720(pos, noxcolor.RGBA5551(dim), int(2*r+1), int(int8(5*remain/duration)))
-		h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
-		h.render.DrawPoint(pos, int(r), noxcolor.RGBA5551(bright))
+	screenX := int32(drawable.WorldPosition.X) - int32(viewport.World.Min.X) + int32(viewport.Screen.Min.X)
+	screenY := int32(drawable.WorldPosition.Y) - int32(viewport.World.Min.Y) + int32(viewport.Screen.Min.Y) -
+		int32(int16(drawable.SpriteZOffset)) - int32(int16(drawable.Elevation))
+	if screenX-10 >= int32(viewport.Screen.Min.X) && screenY-10 >= int32(viewport.Screen.Min.Y) &&
+		screenX+10 < int32(viewport.Screen.Max.X) && screenY+10 < int32(viewport.Screen.Max.Y) {
+		position := image.Pt(int(screenX), int(screenY))
+		radius := 4 * remaining / duration
+		render := services.render
+		render.DrawGlow_4B6720(position, noxcolor.RGBA5551(dim), int(2*radius+1), int(5*remaining/duration))
+		render.Data().SetColor2Packed(bright)
+		render.DrawPointPacked(position, int(radius), bright)
 	}
 	return 1
 }
 
 func drawMovingSpark(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint32) int32 {
-	h := game3EffectsFactory()
-	e := d.UnionSpark()
-	speed := int32(e.Speed)
-	off := uintptr(192088 + 8*uint32(d.AngleOrIdleState))
-	e.PositionXFixed12 += uint32(speed * memmap.Int32(0x587000, off))
-	e.PositionYFixed12 += uint32(speed * memmap.Int32(0x587000, off+4))
-	h.update(d, image.Pt(int(e.PositionXFixed12>>12), int(int32(e.PositionYFixed12)>>12)))
-	game3Bounce(d, h.frame)
-	return game3SparkDraw(vp, d, bright, dim, h)
+	return drawMovingSpark_4B6970(vp, d, bright, dim, game3EffectsFactory())
+}
+
+func drawMovingSpark_4B6970(viewport *noxrender.Viewport, drawable *client.Drawable, bright, dim uint32, services game3EffectServices) int32 {
+	spark := drawable.UnionSpark()
+	directionX, directionY := blobdata.Direction16_5B5E58(drawable.AngleOrIdleState)
+	speed := int32(spark.Speed)
+	spark.PositionXFixed12 += uint32(speed * directionX)
+	spark.PositionYFixed12 += uint32(speed * directionY)
+	// 004B69BB and 004B69C5 shift the signed 20.12 coordinates before relocation.
+	worldX, worldY := int32(spark.PositionXFixed12)>>12, int32(spark.PositionYFixed12)>>12
+	services.update(drawable, image.Pt(int(worldX), int(worldY)))
+	updateSparkBounce_4B69F0(drawable, services.frame)
+	return drawSparkLifetime_4B6880(viewport, drawable, bright, dim, services)
 }
 
 // GAME.EXE 004B6BA3 through 004B6BFB cache these seven orb drawable types.

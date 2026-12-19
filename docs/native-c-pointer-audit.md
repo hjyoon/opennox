@@ -4728,14 +4728,13 @@ and the matching cooldown and HUD transitions.
 
 ### Go spark drawing and point effects
 
-Eight moving-spark callbacks now share the Go effect runtime. The spark
-trajectory retains mixed signed coordinate shifts, the signed altitude
-and velocity, frame wrap, palette words and native drawable payload.
-Point effect creation retains the original random consumption and draw
-list insertion.
-
-Go 1.27.4 strict tests covered the mixed signed coordinates, effect
-palette, and ballistic and falling-spark native payloads.
+The eight moving-spark callbacks and BlueRainSparkDraw share the Go effect
+runtime. GAME.EXE 004B69BB and 004B69C5 shift both fixed-point coordinates
+as signed values before relocating the drawable. The runtime applies
+the height and velocity update after relocation and reads the current
+palette before each draw. The BlueRainSparkDraw replacement uses the
+signed speed threshold and samples the lifetime before reading its
+expiry frame. [Original comparison G445](original-differences.md)
 
 ### Go lightning and plasma drawing
 

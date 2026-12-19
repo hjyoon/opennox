@@ -130,6 +130,8 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
+	legacy.InitEffectPalette_4B64C0()
+	legacy.Set_nox_color_white_2523948(0x7fff7fff)
 	registeredBlueRainSparkTypes4B7060(t, c)
 	beforeTypes := make(map[*client.ObjectType][]byte)
 	c.Things.Each(func(typ *client.ObjectType) { beforeTypes[typ] = registeredEffectBytes4B7540(typ) })
@@ -139,7 +141,8 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 	vp.Size = pix.Size()
 	beforeVP := registeredEffectBytes4B7540(vp)
 
-	converted := name != "slow" && name != "odd-below" && name != "bounce-rest" && name != "expired" && name != "zero-life"
+	converted := name != "slow" && name != "odd-below" && name != "negative-velocity" &&
+		name != "bounce-rest" && name != "expired" && name != "zero-life"
 	replacement := converted && name != "pool-full"
 	type observation struct {
 		Result, Count, Other int

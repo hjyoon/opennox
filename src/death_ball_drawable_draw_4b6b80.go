@@ -48,27 +48,16 @@ func init() {
 }
 
 func init() {
-	// The registered BlueRainSparkDraw entry uses the existing movement,
-	// bounce, replacement activation/deletion, RNG and raster world route.
 	legacy.Nox_thing_blue_rain_spark_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return noxClient.drawBlueRainSpark4B7060(dr, vp)
+		return int(legacy.DrawBlueRainSpark_4B7060(vp, dr))
 	}
 }
 
 var (
-	charmOrbBright4B6B80    = noxcolor.RGB5551Color(150, 255, 150)
-	charmOrbDim4B6B80       = noxcolor.RGB5551Color(0, 220, 0)
-	healOrbBright4B6B80     = noxcolor.RGB5551Color(255, 255, 0)
-	healOrbDim4B6B80        = noxcolor.RGB5551Color(255, 100, 0)
-	deathBallSparkDim4B6880 = noxcolor.RGB5551Color(100, 255, 50)
 	blueSparkBright4B6880   = noxcolor.RGB5551Color(0, 200, 255)
 	blueSparkDim4B6880      = noxcolor.RGB5551Color(0, 0, 255)
 	pixieSparkBright4B6770  = noxcolor.RGB5551Color(255, 255, 100)
 	pixieSparkDim4B6770     = noxcolor.RGB5551Color(255, 200, 0)
-	cyanSparkBright4B6880   = noxcolor.RGB5551Color(50, 255, 255)
-	cyanSparkDim4B6880      = noxcolor.RGB5551Color(0, 200, 200)
-	violetSparkBright4B6880 = noxcolor.RGB5551Color(255, 200, 255)
-	violetSparkDim4B6880    = noxcolor.RGB5551Color(255, 0, 255)
 	manaBombOrbBright4B6B80 = noxcolor.RGB5551Color(255, 255, 255)
 	manaBombOrbDim4B6B80    = noxcolor.RGB5551Color(200, 200, 200)
 )
@@ -128,20 +117,11 @@ func (c *Client) callDrawableDraw4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	if result, ok := c.callRainDrawableDraw4B7310(dr, vp); ok {
 		return result
 	}
-	if dr.DrawFuncPtr == legacy.Get_nox_thing_death_ball_spark_draw() {
-		return c.drawDeathBallSpark4B6970(dr, vp)
-	}
-	if dr.DrawFuncPtr == legacy.Get_nox_thing_blue_rain_spark_draw() {
-		return c.drawBlueRainSpark4B7060(dr, vp)
-	}
 	if dr.DrawFuncPtr == legacy.Get_nox_thing_pixie_draw() {
 		return c.drawPixie4B6E80(dr, vp)
 	}
 	if bright, dim, ok := sparkleDrawColors4B6770(dr.DrawFuncPtr, c.srv.Rand.Other.Int); ok {
 		return c.drawSparkle4B6770(dr, vp, bright, dim)
-	}
-	if bright, dim, ok := sparkDrawColors4B6970(dr.DrawFuncPtr); ok {
-		return c.drawSpark4B6970(dr, vp, bright, dim)
 	}
 	// Revalidate immediately before the indirect call so the generic fallback
 	// never dispatches a pointer outside the registered DRAW callback set.
@@ -278,127 +258,6 @@ func (c *Client) drawPixie4B6E80(dr *client.Drawable, vp *noxrender.Viewport) in
 		c.r.DrawGlow_4B6720(point, pixieSparkDim4B6770, 10, 4)
 		c.r.Data().SetColor2(pixieSparkBright4B6770)
 		c.r.DrawLine(point, tail, pixieSparkBright4B6770)
-	}
-	return 1
-}
-
-type blueRainSparkDrawHooks4B7060 struct {
-	typeID   func(string) int
-	spawn    func(int, image.Point) *client.Drawable
-	random   func(int, int) int
-	frame    func() uint32
-	activate func(*client.Drawable)
-	delete   func(*client.Drawable)
-}
-
-func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks blueRainSparkDrawHooks4B7060) int {
-	if result != 1 || byte(source.VerticalSpeed) < 5 {
-		return result
-	}
-	typ := hooks.typeID("WhiteSpark")
-	spark := hooks.spawn(typ, source.WorldPosition)
-	if spark != nil {
-		effect := spark.UnionSpark()
-		effect.PositionXFixed12 = uint32(source.WorldPosition.X) << 12
-		effect.PositionYFixed12 = uint32(source.WorldPosition.Y) << 12
-		spark.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Speed = uint32(hooks.random(1, 1611))
-		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 96))
-		effect.StartFrame = hooks.frame()
-		spark.Elevation = uint16(hooks.random(5, 15))
-		spark.SpriteZOffset = 0
-		spark.VerticalSpeed = int8(hooks.random(0, 8))
-		hooks.activate(spark)
-	}
-	hooks.delete(source)
-	return 0
-}
-
-// BlueRainSparkDraw first uses the regular spark renderer, then turns a fast
-// falling spark into a WhiteSpark. Its C wrapper also truncated both drawable
-// pointers while initializing the replacement.
-func (c *Client) drawBlueRainSpark4B7060(dr *client.Drawable, vp *noxrender.Viewport) int {
-	result := c.drawSpark4B6970(dr, vp, manaBombOrbBright4B6B80, blueSparkBright4B6880)
-	return finishBlueRainSparkDraw4B7060(dr, result, blueRainSparkDrawHooks4B7060{
-		typeID:   c.Things.IndByID,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
-		delete:   c.DeleteDrawable_45A4E0,
-	})
-}
-
-func sparkDrawColors4B6970(fn unsafe.Pointer) (bright, dim noxcolor.RGBA5551, ok bool) {
-	switch fn {
-	case legacy.Get_nox_thing_red_spark_draw():
-		return healOrbBright4B6B80, healOrbDim4B6B80, true
-	case legacy.Get_nox_thing_blue_spark_draw():
-		return blueSparkBright4B6880, blueSparkDim4B6880, true
-	case legacy.Get_nox_thing_cyan_spark_draw():
-		return cyanSparkBright4B6880, cyanSparkDim4B6880, true
-	case legacy.Get_nox_thing_green_spark_draw():
-		return charmOrbBright4B6B80, charmOrbDim4B6B80, true
-	case legacy.Get_nox_thing_yellow_spark_draw():
-		return healOrbBright4B6B80, healOrbBright4B6B80, true
-	case legacy.Get_nox_thing_violet_spark_draw():
-		return violetSparkBright4B6880, violetSparkDim4B6880, true
-	case legacy.Get_nox_thing_white_spark_draw():
-		return manaBombOrbBright4B6B80, blueSparkBright4B6880, true
-	default:
-		return 0, 0, false
-	}
-}
-
-func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point, int32, int32) {
-	effect := dr.UnionSpark()
-	direction := sincosTable16[dr.AngleOrIdleState]
-	speed := int32(effect.Speed)
-	effect.PositionXFixed12 += uint32(speed * int32(direction.X))
-	effect.PositionYFixed12 += uint32(speed * int32(direction.Y))
-	pos := image.Pt(int(int32(effect.PositionXFixed12)>>12), int(int32(effect.PositionYFixed12)>>12))
-	velocity := dr.VerticalSpeed
-	z := int16(dr.Elevation) + int16(velocity)
-	if z >= 0 {
-		dr.Elevation = uint16(z)
-		if frame&1 != 0 {
-			dr.VerticalSpeed = velocity - 1
-		}
-	} else {
-		dr.Elevation = uint16(-z)
-		dr.VerticalSpeed = int8(-9 * int(velocity) / 10)
-		if dr.VerticalSpeed < 2 {
-			dr.Elevation = 0
-			dr.VerticalSpeed = 0
-		}
-	}
-	duration := int32(effect.ExpireFrame - effect.StartFrame)
-	remaining := int32(effect.ExpireFrame - frame)
-	if remaining == duration {
-		remaining--
-	}
-	return pos, remaining, duration
-}
-
-func (c *Client) drawDeathBallSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport) int {
-	return c.drawSpark4B6970(dr, vp, charmOrbBright4B6B80, deathBallSparkDim4B6880)
-}
-
-func (c *Client) drawSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport, bright, dim noxcolor.RGBA5551) int {
-	frame := c.srv.Frame()
-	pos, remaining, duration := advanceDeathBallSpark4B6970(dr, frame)
-	c.SetDrawablePosition_49AA90(dr, pos.X, pos.Y)
-	if remaining <= 0 || duration <= 0 {
-		c.DeleteDrawable_45A4E0(dr)
-		return 0
-	}
-	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
-	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
-		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
-		rad := int(4 * remaining / duration)
-		c.r.DrawGlow_4B6720(point, dim, 2*rad+1, int(5*remaining/duration))
-		c.r.Data().SetColor2(bright)
-		c.r.DrawPoint(point, rad, bright)
 	}
 	return 1
 }

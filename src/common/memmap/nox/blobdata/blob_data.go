@@ -2,6 +2,7 @@ package blobdata
 
 import (
 	_ "embed"
+	"encoding/binary"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	_ "github.com/opennox/opennox/v1/common/memmap/nox"
@@ -12,6 +13,14 @@ var data581450 []byte
 
 //go:embed blob_587000.dat
 var data587000 []byte
+
+// Direction16_5B5E58 reads the original signed direction pair scaled by 16.
+func Direction16_5B5E58(angle byte) (x, y int32) {
+	const tableOffset = 0x5B5E58 - 0x587000
+	index := tableOffset + 8*int(angle)
+	pair := data587000[index : index+8]
+	return int32(binary.LittleEndian.Uint32(pair)), int32(binary.LittleEndian.Uint32(pair[4:]))
+}
 
 func InitData() {
 	memmap.ResetPointerSlots()

@@ -90,6 +90,41 @@ func drawWhiteSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
 	return drawMovingSpark(vp, d, clientRenderColors.white, uint32(legacyWords.effectLightBlueColor_715098))
 }
 
+const whiteSparkTypeOffset_71512C = 0x71512C - 0x5D4594
+
+// DrawBlueRainSpark_4B7060 replaces the rain spark once its upward speed reaches five.
+func DrawBlueRainSpark_4B7060(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+	activate := GetClient().Cli().Objs.LinkEvictableDrawable_45A110
+	return drawBlueRainSpark_4B7060(viewport, drawable, game3EffectsFactory(), commonRandomIntMinMax, activate)
+}
+
+func drawBlueRainSpark_4B7060(viewport *noxrender.Viewport, drawable *client.Drawable, services game3EffectServices,
+	random func(minimum, maximum int32) int32, activate func(*client.Drawable)) int32 {
+	result := drawMovingSpark_4B6970(viewport, drawable, clientRenderColors.white, uint32(legacyWords.effectLightBlueColor_715098), services)
+	if result != 1 || drawable.VerticalSpeed < 5 {
+		return result
+	}
+	typeIndex := memmap.PtrUint32(0x5D4594, whiteSparkTypeOffset_71512C)
+	if *typeIndex == 0 {
+		*typeIndex = services.typeID("WhiteSpark")
+	}
+	spark := services.load(*typeIndex, drawable.WorldPosition)
+	if spark != nil {
+		effect := sparkMotionAt_49964C(spark, drawable.WorldPosition)
+		spark.AngleOrIdleState = byte(random(0, 255))
+		effect.Speed = uint32(random(1, 1611))
+		lifetime := uint32(random(10, 96))
+		effect.ExpireFrame = services.frame() + lifetime
+		effect.StartFrame = services.frame()
+		spark.Elevation = uint16(random(5, 15))
+		spark.SpriteZOffset = 0
+		spark.VerticalSpeed = int8(random(0, 8))
+		activate(spark)
+	}
+	services.deleteSelf(drawable)
+	return 0
+}
+
 func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
 	return sparkDrawIDs.deathBall
 }

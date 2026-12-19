@@ -76,25 +76,20 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 	}
 }
 
-func TestGame3MovingSparkMixedSignedCoordinates(t *testing.T) {
-	actual, reference := game3TestDrawable(t), game3TestDrawable(t)
-	for _, d := range []*client.Drawable{actual, reference} {
-		e := d.UnionSpark()
-		e.PositionXFixed12 = 0xfffff000
-		e.PositionYFixed12 = 0xfffff000
-		e.Speed = 0
-		e.StartFrame = 0
-		e.ExpireFrame = 1
-	}
+func TestGame3MovingSparkSignedCoordinates(t *testing.T) {
+	actual := game3TestDrawable(t)
+	effect := actual.UnionSpark()
+	effect.PositionXFixed12 = 0xfffff000
+	effect.PositionYFixed12 = 0xfffff000
+	effect.ExpireFrame = 1
 	old := game3EffectsFactory
 	defer func() { game3EffectsFactory = old }()
 	calls := 0
 	h := game3EffectServices{frame: func() uint32 { return 1 }, update: func(d *client.Drawable, p image.Point) { calls++; d.WorldPosition = p }, deleteSelf: func(*client.Drawable) {}}
 	game3EffectsFactory = func() game3EffectServices { return h }
-	want := cfixture.Game3ReferenceMotion(reference)
-	got := cfixture.Game3PublicMotion(actual)
-	if got != want || calls != 1 || actual.WorldPosition != image.Pt(1048575, -1) || !bytes.Equal(game3TestSnapshot(actual), game3TestSnapshot(reference)) {
-		t.Fatalf("DWORD X logical / signed temporary Y arithmetic: %+v ref%+v returns%d/%d", actual.WorldPosition, reference.WorldPosition, got, want)
+	// The stock binary uses SAR at 004B69BB and 004B69C5 for Y and X.
+	if got := cfixture.Game3PublicMotion(actual); got != 0 || calls != 1 || actual.WorldPosition != image.Pt(-1, -1) {
+		t.Fatalf("moving spark position %v, updates %d, result %d, want (-1,-1), one update and zero", actual.WorldPosition, calls, got)
 	}
 }
 

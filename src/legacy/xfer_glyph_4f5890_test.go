@@ -87,26 +87,49 @@ func (w *glyphXferTestWorld4F5890) deps() glyphXferDeps4F5890[
 		*glyphXferTestData4F5890,
 		glyphXferTestName4F5890,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*glyphXferTestObject4F5890]{
+			loadStateFrame: func(object *glyphXferTestObject4F5890) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *glyphXferTestObject4F5890, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				call := w.readOnlyCalls
+				w.readOnlyCalls++
+				w.event(fmt.Sprintf("read-only:%d", call+1))
+				if call >= len(w.readOnlyValues) {
+					return 0
+				}
+				return w.readOnlyValues[call]
+			},
+			transferInventory: func(version uint16, object *glyphXferTestObject4F5890, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, glyphXferTestInventoryCall4F5890{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *glyphXferTestObject4F5890, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
+		},
 		loadGlyphData: func(object *glyphXferTestObject4F5890) *glyphXferTestData4F5890 {
 			w.dataLoads++
 			value := object.data
 			w.event("load-glyph-data")
 			return value
-		},
-		loadStateFrame: func(object *glyphXferTestObject4F5890) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *glyphXferTestObject4F5890, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event("map-read-write")
-			return w.mapResult
 		},
 		rwLegacyDword: func() {
 			w.legacyDwords++
@@ -116,15 +139,6 @@ func (w *glyphXferTestWorld4F5890) deps() glyphXferDeps4F5890[
 		rwTargetX:    func(*glyphXferTestData4F5890) { w.event("rw-target-x") },
 		rwTargetY:    func(*glyphXferTestData4F5890) { w.event("rw-target-y") },
 		rwSpellCount: func(*glyphXferTestData4F5890) { w.event("rw-spell-count") },
-		readOnly: func() int32 {
-			call := w.readOnlyCalls
-			w.readOnlyCalls++
-			w.event(fmt.Sprintf("read-only:%d", call+1))
-			if call >= len(w.readOnlyValues) {
-				return 0
-			}
-			return w.readOnlyValues[call]
-		},
 		loadSpellCount: func(data *glyphXferTestData4F5890) uint8 {
 			w.countLoads++
 			value := data.count
@@ -194,18 +208,6 @@ func (w *glyphXferTestWorld4F5890) deps() glyphXferDeps4F5890[
 			w.targetClears++
 			data.targetAlive = false
 			w.event("clear-spell-target")
-		},
-		transferInventory: func(version uint16, object *glyphXferTestObject4F5890, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, glyphXferTestInventoryCall4F5890{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *glyphXferTestObject4F5890, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
 		},
 	}
 }

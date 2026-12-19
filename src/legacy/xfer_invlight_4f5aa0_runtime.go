@@ -32,9 +32,7 @@ func invLightXferRuntimeDeps4F5AA0() invLightXferNativeDeps4F5AA0 {
 		dynamicDrawable: func(code uint32) *client.Drawable {
 			return GetClient().Cli().Objs.ByNetCodeDynamic(int(code))
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -46,23 +44,9 @@ func invLightXferNative4F5AA0(
 	return invLightXfer4F5AA0(
 		object,
 		invLightXferDeps4F5AA0[*server.Object, *client.Drawable]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			gameFlags:     deps.gameFlags,
-			firstDrawable: deps.firstDrawable,
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			gameFlags:             deps.gameFlags,
+			firstDrawable:         deps.firstDrawable,
 			nextDrawable: func(drawable *client.Drawable) *client.Drawable {
 				return drawable.NextDrawable
 			},
@@ -92,13 +76,9 @@ func invLightXferNative4F5AA0(
 			rwLegacySubtractLight: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
 			},
-			legacyTooBright:   invLightLegacyTooBright4F5AA0,
-			clampLegacyLight:  clampLegacyMapLight_484CE0,
-			copyObjectLight:   (*server.Object).SetExtendedMapDrawableLight,
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
+			legacyTooBright:  invLightLegacyTooBright4F5AA0,
+			clampLegacyLight: clampLegacyMapLight_484CE0,
+			copyObjectLight:  (*server.Object).SetExtendedMapDrawableLight,
 		},
 	)
 }

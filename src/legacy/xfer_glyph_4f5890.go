@@ -7,10 +7,8 @@ const glyphXferCurrentVersion4F5890 = uint16(60)
 // Object, glyph-data, and spell-name identities remain generic so this
 // contract cannot inherit the original PE32 pointer width.
 type glyphXferDeps4F5890[O comparable, D, N any] struct {
-	loadGlyphData  func(O) D
-	loadStateFrame func(O) uint32
-	rwVersion      func(uint16) uint16
-	mapReadWrite   func(O, int32) int32
+	mapObjectTransferDeps[O]
+	loadGlyphData func(O) D
 
 	rwLegacyDword func()
 	rwDirection1  func(O)
@@ -18,7 +16,6 @@ type glyphXferDeps4F5890[O comparable, D, N any] struct {
 	rwTargetY     func(D)
 	rwSpellCount  func(D)
 
-	readOnly       func() int32
 	loadSpellCount func(D) uint8
 	rwLegacySpells func(D)
 
@@ -34,15 +31,10 @@ type glyphXferDeps4F5890[O comparable, D, N any] struct {
 
 	copyDirection          func(O)
 	clearSpellTargetObject func(D)
-	transferInventory      func(uint16, O, int32) int32
-	storeStateFrame        func(O, uint32)
 }
 
-// glyphXfer4F5890 preserves the entry-time GlyphInitData and StateFrame caches,
-// signed version thresholds, low-byte count semantics, repeated live spell
-// count/ID loads, exact-one mode gates, and the original inventory-failure
-// prefix. There are deliberately no object, glyph-data, spell-count, or spell
-// identity guards.
+// glyphXfer4F5890 transfers the direction and spell names.
+// Maps before version 31 use a block of five spell IDs.
 func glyphXfer4F5890[O comparable, D, N any](
 	object O,
 	deps glyphXferDeps4F5890[O, D, N],
@@ -50,14 +42,11 @@ func glyphXfer4F5890[O comparable, D, N any](
 	data := deps.loadGlyphData(object)
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(glyphXferCurrentVersion4F5890)
+	versionWord, ok := deps.transferObject(object, glyphXferCurrentVersion4F5890)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(glyphXferCurrentVersion4F5890) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 	if version < 41 {
 		deps.rwLegacyDword()
 	}
@@ -68,10 +57,10 @@ func glyphXfer4F5890[O comparable, D, N any](
 	deps.rwSpellCount(data)
 
 	postRead := false
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		if version < 31 {
 			deps.rwLegacySpells(data)
-			postRead = deps.readOnly() == 1
+			postRead = deps.readMode() == 1
 		} else if deps.loadSpellCount(data) == 0 {
 			// 004F5969 jumps directly to the read post-processing block.
 			// Unlike every other completed spell path, it does not reload
@@ -94,7 +83,7 @@ func glyphXfer4F5890[O comparable, D, N any](
 					break
 				}
 			}
-			postRead = deps.readOnly() == 1
+			postRead = deps.readMode() == 1
 		}
 	} else {
 		if deps.loadSpellCount(data) != 0 {
@@ -113,7 +102,7 @@ func glyphXfer4F5890[O comparable, D, N any](
 				}
 			}
 		}
-		postRead = deps.readOnly() == 1
+		postRead = deps.readMode() == 1
 	}
 
 	if postRead {
@@ -121,12 +110,5 @@ func glyphXfer4F5890[O comparable, D, N any](
 		deps.clearSpellTargetObject(data)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

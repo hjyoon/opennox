@@ -77,20 +77,9 @@ func rewardMarkerXferNative4F74D0(
 	return rewardMarkerXfer4F74D0(
 		object,
 		rewardMarkerXferDeps4F74D0[*server.Object, *server.RewardMarkerInitData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadInitData: func(object *server.Object) *server.RewardMarkerInitData {
 				return (*server.RewardMarkerInitData)(object.InitData)
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, version int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, version)
 			},
 			rwHeader: func(data *server.RewardMarkerInitData, field rewardMarkerXferHeader4F74D0) {
 				switch field {
@@ -115,12 +104,6 @@ func rewardMarkerXferNative4F74D0(
 			},
 			rwCount: func(value uint16) uint16 {
 				return transferMapUint16_426AC0(cf, value)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			rwNameLength: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
@@ -173,7 +156,6 @@ func rewardMarkerXferNative4F74D0(
 					panic("invalid RewardMarkerXfer field")
 				}
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

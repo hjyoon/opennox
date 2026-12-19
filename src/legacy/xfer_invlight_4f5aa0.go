@@ -81,11 +81,8 @@ func resetLegacyDrawableLightAnimation(light *[invLightXferPayloadSize4F5AA0]byt
 // drawable identities remain generic so the contract cannot inherit PE32
 // pointer truncation.
 type invLightXferDeps4F5AA0[O any, D comparable] struct {
-	loadStateFrame func(O) uint32
-	rwVersion      func(uint16) uint16
-	mapReadWrite   func(O, int32) int32
+	mapObjectTransferDeps[O]
 
-	readMode              func() int32
 	gameFlags             func(uint32) int32
 	firstDrawable         func() D
 	nextDrawable          func(D) D
@@ -101,14 +98,10 @@ type invLightXferDeps4F5AA0[O any, D comparable] struct {
 	legacyTooBright       func(*[invLightXferPayloadSize4F5AA0]byte) bool
 	clampLegacyLight      func(*[invLightXferPayloadSize4F5AA0]byte)
 	copyObjectLight       func(O, *[invLightXferPayloadSize4F5AA0]byte)
-	transferInventory     func(uint16, O, int32) int32
-	storeStateFrame       func(O, uint32)
 }
 
-// invLightXfer4F5AA0 preserves the entry StateFrame cache, signed version gates,
-// exact 140-byte PE32 light stream, mode and game-flag reload points, legacy
-// defaults and clamp, and the inventory-failure prefix. Static/dynamic
-// drawable and object light destinations deliberately have no nil guard.
+// invLightXfer4F5AA0 transfers map light fields and copies the decoded
+// 140-byte light state to the map object.
 func invLightXfer4F5AA0[O any, D comparable](
 	object O,
 	deps invLightXferDeps4F5AA0[O, D],
@@ -116,14 +109,11 @@ func invLightXfer4F5AA0[O any, D comparable](
 	savedStateFrame := deps.loadStateFrame(object)
 	var light [invLightXferPayloadSize4F5AA0]byte
 
-	versionWord := deps.rwVersion(invLightXferCurrentVersion4F5AA0)
+	versionWord, ok := deps.transferObject(object, invLightXferCurrentVersion4F5AA0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(invLightXferCurrentVersion4F5AA0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	if deps.readMode() == 0 {
 		if deps.gameFlags(invLightXferMapBuildMask_4F5AA0) != 0 {
@@ -177,14 +167,7 @@ func invLightXfer4F5AA0[O any, D comparable](
 		deps.copyObjectLight(object, &light)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }
 
 func invLightLegacyTooBright4F5AA0(light *[invLightXferPayloadSize4F5AA0]byte) bool {

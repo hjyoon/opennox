@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"bytes"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -279,24 +278,8 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		result := scriptHandlerXferRuntime4F5580(&handler, nil)
 		return result, []uint32{handler.Flags, uint32(handler.Func)}, ""
 	case "reward":
-		data := &server.RewardMarkerInitData{
-			CategoryMask: v[0], ReservedMapWordC0: v[2], ReservedMapWordC4: v[3],
-			ReservedMapWordC8: v[4], ReservedMapWordCC: v[5], ReservedMapWordD0: v[6],
-			ChanceMode: v[7], PlacementFlags: v[8],
-		}
-		var rewardFlags [4]byte
-		binary.LittleEndian.PutUint32(rewardFlags[:], v[1])
-		data.RewardFlags = rewardFlags[0]
-		copy(data.ReservedRewardFlags[:], rewardFlags[1:])
-		obj.InitData = unsafe.Pointer(data)
-		result := Nox_xxx_XFerRewardMarkerNative4F74D0(cf, obj)
-		rewardFlags[0] = data.RewardFlags
-		copy(rewardFlags[1:], data.ReservedRewardFlags[:])
-		return result, []uint32{
-			data.CategoryMask, binary.LittleEndian.Uint32(rewardFlags[:]),
-			data.ReservedMapWordC0, data.ReservedMapWordC4, data.ReservedMapWordC8,
-			data.ReservedMapWordCC, data.ReservedMapWordD0, data.ChanceMode, data.PlacementFlags,
-		}, ""
+		result, fields := runOriginalMapRewardMarkerXferCase(t, cf, obj, tc, transferInventory)
+		return result, fields, ""
 	case "invisible-light":
 		return runOriginalInvisibleLightMapCase(t, cf, obj, tc), nil, ""
 	case "weapon", "armor", "ammo", "team":

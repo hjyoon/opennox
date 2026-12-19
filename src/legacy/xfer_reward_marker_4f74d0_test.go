@@ -101,32 +101,51 @@ func (w *rewardMarkerXferTestWorld4F74D0) deps() rewardMarkerXferDeps4F74D0[
 		*rewardMarkerXferTestObject4F74D0,
 		*rewardMarkerXferTestData4F74D0,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*rewardMarkerXferTestObject4F74D0]{
+			loadStateFrame: func(object *rewardMarkerXferTestObject4F74D0) uint32 {
+				w.field34Loads++
+				w.events = append(w.events, fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return object.field34
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.events = append(w.events, fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *rewardMarkerXferTestObject4F74D0, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.events = append(w.events, fmt.Sprintf("map-read-write:%d", version))
+				if w.onMap != nil {
+					w.onMap()
+				}
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				call := w.modeCalls
+				w.modeCalls++
+				var value int32
+				if call < len(w.modes) {
+					value = w.modes[call]
+				}
+				w.events = append(w.events, fmt.Sprintf("mode:%d=%d", call+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *rewardMarkerXferTestObject4F74D0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, rewardMarkerXferTestInventoryCall4F74D0{
+					version: version, object: object, count: count,
+				})
+				w.events = append(w.events, "inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *rewardMarkerXferTestObject4F74D0, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.events = append(w.events, "store-field34")
+			},
+		},
 		loadInitData: func(object *rewardMarkerXferTestObject4F74D0) *rewardMarkerXferTestData4F74D0 {
 			w.initDataLoads++
 			w.events = append(w.events, "load-init-data")
 			return object.data
-		},
-		loadStateFrame: func(object *rewardMarkerXferTestObject4F74D0) uint32 {
-			w.field34Loads++
-			w.events = append(w.events, fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return object.field34
-		},
-		storeStateFrame: func(object *rewardMarkerXferTestObject4F74D0, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.events = append(w.events, "store-field34")
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.events = append(w.events, fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *rewardMarkerXferTestObject4F74D0, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.events = append(w.events, fmt.Sprintf("map-read-write:%d", version))
-			if w.onMap != nil {
-				w.onMap()
-			}
-			return w.mapResult
 		},
 		rwHeader: func(_ *rewardMarkerXferTestData4F74D0, field rewardMarkerXferHeader4F74D0) {
 			w.events = append(w.events, fmt.Sprintf("header:%d", field))
@@ -149,16 +168,6 @@ func (w *rewardMarkerXferTestWorld4F74D0) deps() rewardMarkerXferDeps4F74D0[
 			}
 			countCall++
 			return result
-		},
-		readMode: func() int32 {
-			call := w.modeCalls
-			w.modeCalls++
-			var value int32
-			if call < len(w.modes) {
-				value = w.modes[call]
-			}
-			w.events = append(w.events, fmt.Sprintf("mode:%d=%d", call+1, value))
-			return value
 		},
 		rwNameLength: func(value uint8) uint8 {
 			w.lengthInputs = append(w.lengthInputs, value)
@@ -205,13 +214,6 @@ func (w *rewardMarkerXferTestWorld4F74D0) deps() rewardMarkerXferDeps4F74D0[
 			if w.onField != nil {
 				w.onField(field)
 			}
-		},
-		transferInventory: func(version uint16, object *rewardMarkerXferTestObject4F74D0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, rewardMarkerXferTestInventoryCall4F74D0{
-				version: version, object: object, count: count,
-			})
-			w.events = append(w.events, "inventory")
-			return w.inventoryResult
 		},
 	}
 }

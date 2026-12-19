@@ -78,22 +78,35 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 		*invLightXferTestObject4F5AA0,
 		*invLightXferTestDrawable4F5AA0,
 	]{
-		loadStateFrame: func(object *invLightXferTestObject4F5AA0) uint32 {
-			w.event("stateFrame:%#x", object.stateFrame)
-			return object.stateFrame
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event("version:%d", value)
-			return w.version
-		},
-		mapReadWrite: func(_ *invLightXferTestObject4F5AA0, version int32) int32 {
-			w.event("map:%d", version)
-			return w.mapResult
-		},
-		readMode: func() int32 {
-			value := w.pop(&w.modes, "mode")
-			w.event("mode:%d", value)
-			return value
+		mapObjectTransferDeps: mapObjectTransferDeps[*invLightXferTestObject4F5AA0]{
+			loadStateFrame: func(object *invLightXferTestObject4F5AA0) uint32 {
+				w.event("stateFrame:%#x", object.stateFrame)
+				return object.stateFrame
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event("version:%d", value)
+				return w.version
+			},
+			mapReadWrite: func(_ *invLightXferTestObject4F5AA0, version int32) int32 {
+				w.event("map:%d", version)
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				value := w.pop(&w.modes, "mode")
+				w.event("mode:%d", value)
+				return value
+			},
+			transferInventory: func(version uint16, _ *invLightXferTestObject4F5AA0, count int32) int32 {
+				w.event("inventory:%#x:%d", version, count)
+				w.inventoryCalls++
+				w.inventoryVer = version
+				w.inventoryCount = count
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *invLightXferTestObject4F5AA0, value uint32) {
+				w.event("store-stateFrame:%#x", value)
+				object.stateFrame = value
+			},
 		},
 		gameFlags: func(mask uint32) int32 {
 			value := w.pop(&w.flags, "game flags")
@@ -169,17 +182,6 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 			w.event("copy-object")
 			copyValue := *light
 			w.applied = &copyValue
-		},
-		transferInventory: func(version uint16, _ *invLightXferTestObject4F5AA0, count int32) int32 {
-			w.event("inventory:%#x:%d", version, count)
-			w.inventoryCalls++
-			w.inventoryVer = version
-			w.inventoryCount = count
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *invLightXferTestObject4F5AA0, value uint32) {
-			w.event("store-stateFrame:%#x", value)
-			object.stateFrame = value
 		},
 	}
 }

@@ -27,9 +27,7 @@ func glyphXferRuntimeDeps4F5890() glyphXferNativeDeps4F5890 {
 		spellName: func(id uint32) string {
 			return spell.ID(id).String()
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -48,18 +46,10 @@ func glyphXferNative4F5890(
 	return glyphXfer4F5890(
 		object,
 		glyphXferDeps4F5890[*server.Object, *server.GlyphInitData, string]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadGlyphData: func(object *server.Object) *server.GlyphInitData {
 				// Preserve the entry pointer without allocation or class validation.
 				return object.InitDataGlyph()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwLegacyDword: func() {
 				transferMapUint32_426AC0(cf, 0)
@@ -79,12 +69,6 @@ func glyphXferNative4F5890(
 				count := data.SpellsCnt
 				low := transferMapByte_426AC0(cf, uint8(count))
 				data.SpellsCnt = count&^0xff | uint32(low)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			loadSpellCount: func(data *server.GlyphInitData) uint8 {
 				return uint8(data.SpellsCnt)
@@ -129,10 +113,6 @@ func glyphXferNative4F5890(
 			},
 			clearSpellTargetObject: func(data *server.GlyphInitData) {
 				data.SpellArg.Obj = nil
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

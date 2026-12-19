@@ -56,25 +56,20 @@ func rewardMarkerXferListSize4F74D0(list rewardMarkerXferList4F74D0) int {
 // Object and InitData identities stay generic so the semantic contract cannot
 // inherit PE32 pointer truncation.
 type rewardMarkerXferDeps4F74D0[O, D any] struct {
-	loadInitData    func(O) D
-	loadStateFrame  func(O) uint32
-	storeStateFrame func(O, uint32)
+	mapObjectTransferDeps[O]
+	loadInitData func(O) D
 
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
-	rwHeader     func(D, rewardMarkerXferHeader4F74D0)
+	rwHeader func(D, rewardMarkerXferHeader4F74D0)
 
 	loadListValue  func(D, rewardMarkerXferList4F74D0, int) uint8
 	storeListValue func(D, rewardMarkerXferList4F74D0, int, uint8)
 	rwCount        func(uint16) uint16
-	readMode       func() int32
 	rwNameLength   func(uint8) uint8
 	rwNameBytes    func([]byte)
 	resolveName    func(rewardMarkerXferList4F74D0, []byte) int
 	loadName       func(rewardMarkerXferList4F74D0, int) []byte
 
-	rwField           func(D, rewardMarkerXferField4F74D0)
-	transferInventory func(uint16, O, int32) int32
+	rwField func(D, rewardMarkerXferField4F74D0)
 }
 
 func rewardMarkerXferNames4F74D0[O, D any](
@@ -127,16 +122,8 @@ func rewardMarkerXferNames4F74D0[O, D any](
 	return true
 }
 
-// rewardMarkerXfer4F74D0 preserves GAME.EXE 004F74D0's transfer order and
-// failure prefixes while keeping object and InitData identities native-width.
-// The two four-byte header records and suffix records retain their PE32 wire
-// sizes; object references are handled by common serialization and inventory.
-//
-// Versions are gated as signed 16-bit values. List counts are not clamped,
-// read-mode is sampled afresh for all three lists and the suffix, and stream
-// return values are ignored. A failed name lookup or inventory transfer does
-// not restore StateFrame. Only a successful or skipped suffix restores the entry
-// value. There are deliberately no nil, callback, or resolved-ID guards.
+// rewardMarkerXfer4F74D0 transfers marker flags followed by the spell, ability,
+// and field guide lists.
 func rewardMarkerXfer4F74D0[O, D any](
 	object O,
 	deps rewardMarkerXferDeps4F74D0[O, D],
@@ -144,14 +131,11 @@ func rewardMarkerXfer4F74D0[O, D any](
 	data := deps.loadInitData(object)
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(rewardMarkerXferCurrentVersion4F74D0)
+	versionWord, ok := deps.transferObjectFromVersion(object, 1, rewardMarkerXferCurrentVersion4F74D0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version <= 0 || version > int16(rewardMarkerXferCurrentVersion4F74D0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	deps.rwHeader(data, rewardMarkerXferCategoryMask4F74D0)
 	deps.rwHeader(data, rewardMarkerXferRewardFlagWord4F74D0)
@@ -181,12 +165,5 @@ func rewardMarkerXfer4F74D0[O, D any](
 		deps.rwField(data, rewardMarkerXferPlacementFlagsByte_4F74D0)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

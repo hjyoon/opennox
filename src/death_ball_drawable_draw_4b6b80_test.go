@@ -172,38 +172,6 @@ func TestSparkDrawColors4B6970(t *testing.T) {
 	}
 }
 
-func TestGlowOrbColors4B6B80IncludesMoveOrbs(t *testing.T) {
-	ids := glowOrbTypeIDs4B6B80{
-		heal: 1, drainMana: 2, charm: 3, white: 4, manaBomb: 5, whiteMove: 6, blueMove: 7,
-	}
-	tests := []struct {
-		name       string
-		typeID     int
-		wantBright uint16
-		wantDim    uint16
-	}{
-		{"heal", ids.heal, uint16(healOrbBright4B6B80), uint16(healOrbDim4B6B80)},
-		{"drain mana", ids.drainMana, uint16(drainManaOrbBright4B6B80), uint16(drainManaOrbDim4B6B80)},
-		{"charm", ids.charm, uint16(charmOrbBright4B6B80), uint16(charmOrbDim4B6B80)},
-		{"white", ids.white, uint16(manaBombOrbBright4B6B80), uint16(manaBombOrbDim4B6B80)},
-		{"mana bomb", ids.manaBomb, uint16(manaBombOrbBright4B6B80), uint16(manaBombOrbDim4B6B80)},
-		{"white move", ids.whiteMove, uint16(manaBombOrbBright4B6B80), uint16(manaBombOrbDim4B6B80)},
-		{"blue move", ids.blueMove, uint16(drainManaOrbBright4B6B80), uint16(drainManaOrbDim4B6B80)},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			bright, dim, ok := glowOrbColors4B6B80(tc.typeID, ids)
-			if !ok || uint16(bright) != tc.wantBright || uint16(dim) != tc.wantDim {
-				t.Fatalf("colors = %#x/%#x, ok=%t", bright, dim, ok)
-			}
-		})
-	}
-	bright, dim, ok := glowOrbColors4B6B80(99, ids)
-	if !ok || bright != healOrbBright4B6B80 || dim != healOrbDim4B6B80 {
-		t.Fatalf("default colors = %#x/%#x, ok=%t", bright, dim, ok)
-	}
-}
-
 func TestSparkleDrawColors4B6770(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -387,38 +355,6 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 	}
 	if got := finishBlueRainSparkDraw4B7060(source, 0, hooks); got != 0 {
 		t.Fatalf("expired spark result = %d, want 0", got)
-	}
-}
-
-func TestCharmOrbFields4B6B80NativeUnion(t *testing.T) {
-	dr := &client.Drawable{}
-	dr.UnionGlowOrb().RadiusAndFade = 0xaa331207
-	radius, tick, countdown := charmOrbFields4B6B80(dr)
-	if radius != 7 || tick != 18 || countdown != 51 {
-		t.Fatalf("CharmOrb fields = (%d, %d, %d)", radius, tick, countdown)
-	}
-	setCharmOrbRadiusAndCountdown4B6B80(dr, 6, 50)
-	if got := dr.UnionGlowOrb().RadiusAndFade; got != 0xaa321206 {
-		t.Fatalf("CharmOrb union = %#x, want %#x", got, uint32(0xaa321206))
-	}
-}
-
-func TestMovingGlowOrbStep4B6B80HighAddress(t *testing.T) {
-	dr := &client.Drawable{WorldPosition: image.Pt(100, 200)}
-	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
-		t.Skipf("allocator returned a low address: %p", dr)
-	}
-	effect := dr.UnionGlowOrb()
-	effect.DestinationXY = uint32(130) | uint32(240)<<16
-	effect.TravelSpeedWord = uint32(10) << 24
-	pos, done := movingGlowOrbStep4B6B80(dr)
-	if done || pos != image.Pt(105, 207) {
-		t.Fatalf("moving glow orb step = %v, done=%v", pos, done)
-	}
-	dr.WorldPosition = image.Pt(126, 236)
-	pos, done = movingGlowOrbStep4B6B80(dr)
-	if !done || pos != dr.WorldPosition {
-		t.Fatalf("near glow orb step = %v, done=%v", pos, done)
 	}
 }
 

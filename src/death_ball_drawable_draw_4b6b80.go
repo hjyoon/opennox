@@ -15,13 +15,11 @@ import (
 )
 
 func init() {
-	// Direct registered entries share the existing native palette, movement,
-	// raster and natural deletion implementation used by the world route.
 	legacy.Nox_thing_glow_orb_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return noxClient.drawRegisteredGlowOrb4B6B80(dr, vp)
+		return int(legacy.DrawGlowOrb_4B6B80(vp, dr, false))
 	}
 	legacy.Nox_thing_glow_orb_move_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return noxClient.drawRegisteredGlowOrb4B6B80(dr, vp)
+		return int(legacy.DrawGlowOrb_4B6B80(vp, dr, true))
 	}
 }
 
@@ -57,38 +55,22 @@ func init() {
 	}
 }
 
-func (c *Client) drawRegisteredGlowOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
-	ids := glowOrbTypeIDs4B6B80{
-		heal:      c.Things.IndByID("HealOrb"),
-		drainMana: c.Things.IndByID("DrainManaOrb"),
-		charm:     c.Things.IndByID("CharmOrb"),
-		white:     c.Things.IndByID("WhiteOrb"),
-		manaBomb:  c.Things.IndByID("ManaBombOrb"),
-		whiteMove: c.Things.IndByID("WhiteMoveOrb"),
-		blueMove:  c.Things.IndByID("BlueMoveOrb"),
-	}
-	bright, dim, _ := glowOrbColors4B6B80(int(dr.TypeIDVal), ids)
-	return c.drawDrainHealOrb4B6B80(dr, vp, bright, dim)
-}
-
 var (
-	charmOrbBright4B6B80     = noxcolor.RGB5551Color(150, 255, 150)
-	charmOrbDim4B6B80        = noxcolor.RGB5551Color(0, 220, 0)
-	healOrbBright4B6B80      = noxcolor.RGB5551Color(255, 255, 0)
-	healOrbDim4B6B80         = noxcolor.RGB5551Color(255, 100, 0)
-	drainManaOrbBright4B6B80 = noxcolor.RGB5551Color(0, 200, 255)
-	drainManaOrbDim4B6B80    = noxcolor.RGB5551Color(0, 0, 255)
-	deathBallSparkDim4B6880  = noxcolor.RGB5551Color(100, 255, 50)
-	blueSparkBright4B6880    = noxcolor.RGB5551Color(0, 200, 255)
-	blueSparkDim4B6880       = noxcolor.RGB5551Color(0, 0, 255)
-	pixieSparkBright4B6770   = noxcolor.RGB5551Color(255, 255, 100)
-	pixieSparkDim4B6770      = noxcolor.RGB5551Color(255, 200, 0)
-	cyanSparkBright4B6880    = noxcolor.RGB5551Color(50, 255, 255)
-	cyanSparkDim4B6880       = noxcolor.RGB5551Color(0, 200, 200)
-	violetSparkBright4B6880  = noxcolor.RGB5551Color(255, 200, 255)
-	violetSparkDim4B6880     = noxcolor.RGB5551Color(255, 0, 255)
-	manaBombOrbBright4B6B80  = noxcolor.RGB5551Color(255, 255, 255)
-	manaBombOrbDim4B6B80     = noxcolor.RGB5551Color(200, 200, 200)
+	charmOrbBright4B6B80    = noxcolor.RGB5551Color(150, 255, 150)
+	charmOrbDim4B6B80       = noxcolor.RGB5551Color(0, 220, 0)
+	healOrbBright4B6B80     = noxcolor.RGB5551Color(255, 255, 0)
+	healOrbDim4B6B80        = noxcolor.RGB5551Color(255, 100, 0)
+	deathBallSparkDim4B6880 = noxcolor.RGB5551Color(100, 255, 50)
+	blueSparkBright4B6880   = noxcolor.RGB5551Color(0, 200, 255)
+	blueSparkDim4B6880      = noxcolor.RGB5551Color(0, 0, 255)
+	pixieSparkBright4B6770  = noxcolor.RGB5551Color(255, 255, 100)
+	pixieSparkDim4B6770     = noxcolor.RGB5551Color(255, 200, 0)
+	cyanSparkBright4B6880   = noxcolor.RGB5551Color(50, 255, 255)
+	cyanSparkDim4B6880      = noxcolor.RGB5551Color(0, 200, 200)
+	violetSparkBright4B6880 = noxcolor.RGB5551Color(255, 200, 255)
+	violetSparkDim4B6880    = noxcolor.RGB5551Color(255, 0, 255)
+	manaBombOrbBright4B6B80 = noxcolor.RGB5551Color(255, 255, 255)
+	manaBombOrbDim4B6B80    = noxcolor.RGB5551Color(200, 200, 200)
 )
 
 // callDrawableDraw4B6B80 keeps migrated effects out of the PE32 C drawers.
@@ -145,21 +127,6 @@ func (c *Client) callDrawableDraw4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	}
 	if result, ok := c.callRainDrawableDraw4B7310(dr, vp); ok {
 		return result
-	}
-	if dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw() ||
-		dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_move_draw() {
-		ids := glowOrbTypeIDs4B6B80{
-			heal:      c.Things.IndByID("HealOrb"),
-			drainMana: c.Things.IndByID("DrainManaOrb"),
-			charm:     c.Things.IndByID("CharmOrb"),
-			white:     c.Things.IndByID("WhiteOrb"),
-			manaBomb:  c.Things.IndByID("ManaBombOrb"),
-			whiteMove: c.Things.IndByID("WhiteMoveOrb"),
-			blueMove:  c.Things.IndByID("BlueMoveOrb"),
-		}
-		if bright, dim, ok := glowOrbColors4B6B80(int(dr.TypeIDVal), ids); ok {
-			return c.drawDrainHealOrb4B6B80(dr, vp, bright, dim)
-		}
 	}
 	if dr.DrawFuncPtr == legacy.Get_nox_thing_death_ball_spark_draw() {
 		return c.drawDeathBallSpark4B6970(dr, vp)
@@ -224,33 +191,6 @@ func drawableDrawFuncSafe4B6B80(dr *client.Drawable, fallback unsafe.Pointer) bo
 		return true
 	}
 	return client.IsRegisteredDrawFunc(dr.DrawFuncPtr)
-}
-
-type glowOrbTypeIDs4B6B80 struct {
-	heal      int
-	drainMana int
-	charm     int
-	white     int
-	manaBomb  int
-	whiteMove int
-	blueMove  int
-}
-
-func glowOrbColors4B6B80(typeID int, ids glowOrbTypeIDs4B6B80) (bright, dim noxcolor.RGBA5551, ok bool) {
-	switch typeID {
-	case ids.drainMana, ids.blueMove:
-		return drainManaOrbBright4B6B80, drainManaOrbDim4B6B80, true
-	case ids.charm:
-		return charmOrbBright4B6B80, charmOrbDim4B6B80, true
-	case ids.white, ids.manaBomb, ids.whiteMove:
-		return manaBombOrbBright4B6B80, manaBombOrbDim4B6B80, true
-	case ids.heal:
-		return healOrbBright4B6B80, healOrbDim4B6B80, true
-	default:
-		// GAME.EXE uses the HealOrb palette for any other type handled by
-		// GlowOrbDraw. Keep custom object types out of the PE32 fallback too.
-		return healOrbBright4B6B80, healOrbDim4B6B80, true
-	}
 }
 
 func sparkleDrawColors4B6770(fn unsafe.Pointer, random func(min, max int) int) (bright, dim noxcolor.RGBA5551, ok bool) {
@@ -408,119 +348,6 @@ func sparkDrawColors4B6970(fn unsafe.Pointer) (bright, dim noxcolor.RGBA5551, ok
 	default:
 		return 0, 0, false
 	}
-}
-
-func movingGlowOrbStep4B6B80(dr *client.Drawable) (image.Point, bool) {
-	effect := dr.UnionGlowOrb()
-	dest := image.Pt(int(uint16(effect.DestinationXY)), int(uint16(effect.DestinationXY>>16)))
-	dx, dy := dest.X-dr.WorldPosition.X, dest.Y-dr.WorldPosition.Y
-	distance := int(math.Sqrt(float64(int64(dx)*int64(dx) + int64(dy)*int64(dy))))
-	if distance+1 <= 10 {
-		return dr.WorldPosition, true
-	}
-	speed := int(byte(effect.TravelSpeedWord >> 24))
-	return image.Pt(dr.WorldPosition.X+dx*speed/(distance+1), dr.WorldPosition.Y+dy*speed/(distance+1)), false
-}
-
-// All glow orbs share this drawer with type-specific colors. The moving
-// variant also advances toward the packed source coordinate.
-func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport, bright, dim noxcolor.RGBA5551) int {
-	if dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_move_draw() {
-		next, done := movingGlowOrbStep4B6B80(dr)
-		if done {
-			c.DeleteDrawable_45A4E0(dr)
-			return 0
-		}
-		c.SetDrawablePosition_49AA90(dr, next.X, next.Y)
-	}
-	radius, tick, countdown := charmOrbFields4B6B80(dr)
-	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
-	r := int(radius)
-	if pos.X-r < vp.Screen.Min.X || pos.Y-r < vp.Screen.Min.Y ||
-		pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
-		return 1
-	}
-	c.r.DrawGlow_4B6720(pos, dim, r, 5)
-	c.r.Data().SetColor2(bright)
-	c.r.DrawPoint(pos, r>>1, bright)
-	old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-	c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), bright)
-	if tick == 0 {
-		return 1
-	}
-	countdown--
-	if countdown != 0 {
-		setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
-		return 1
-	}
-	countdown = tick
-	radius--
-	setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
-	if radius == 0 {
-		c.DeleteDrawable_45A4E0(dr)
-		return 0
-	}
-	return 1
-}
-
-// ManaBombOrb uses the white GlowOrb visual. Its C drawer still reads PE32
-// field offsets, so draw the native-width drawable through the Go renderer.
-func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
-	effect := dr.UnionManaBombOrb()
-	radius := byte(effect.RadiusAndFade)
-	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
-	r := int(radius)
-	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
-		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
-		c.r.DrawGlow_4B6720(pos, manaBombOrbDim4B6B80, r, 5)
-		c.r.Data().SetColor2(manaBombOrbBright4B6B80)
-		c.r.DrawPoint(pos, r>>1, manaBombOrbBright4B6B80)
-		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-		c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), manaBombOrbBright4B6B80)
-	}
-	// sub_499520 creates these orbs with zero fade rate; sub_4CA720 owns
-	// their lifetime and removes them when the orbit completes.
-	return 1
-}
-
-func charmOrbFields4B6B80(dr *client.Drawable) (radius, tick, countdown byte) {
-	data := dr.UnionGlowOrb().RadiusAndFade
-	return byte(data), byte(data >> 8), byte(data >> 16)
-}
-
-func setCharmOrbRadiusAndCountdown4B6B80(dr *client.Drawable, radius, countdown byte) {
-	effect := dr.UnionGlowOrb()
-	effect.RadiusAndFade = effect.RadiusAndFade&0xff00ff00 | uint32(radius) | uint32(countdown)<<16
-}
-
-func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
-	radius, tick, countdown := charmOrbFields4B6B80(dr)
-	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
-	r := int(radius)
-	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
-		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
-		c.r.DrawGlow_4B6720(pos, charmOrbDim4B6B80, r, 5)
-		c.r.Data().SetColor2(charmOrbBright4B6B80)
-		c.r.DrawPoint(pos, r>>1, charmOrbBright4B6B80)
-		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-		c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), charmOrbBright4B6B80)
-	}
-	if tick == 0 {
-		return 1
-	}
-	countdown--
-	if countdown != 0 {
-		setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
-		return 1
-	}
-	countdown = tick
-	radius--
-	setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
-	if radius == 0 {
-		c.DeleteDrawable_45A4E0(dr)
-		return 0
-	}
-	return 1
 }
 
 func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point, int32, int32) {

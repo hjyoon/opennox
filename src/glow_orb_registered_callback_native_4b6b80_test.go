@@ -130,6 +130,7 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
+	legacy.InitEffectPalette_4B64C0()
 	registeredGlowOrbTypesLoad4B6B80(t, c, moving)
 	beforeTypes := make(map[*client.ObjectType][]byte)
 	c.Things.Each(func(typ *client.ObjectType) { beforeTypes[typ] = registeredEffectBytes4B7540(typ) })
@@ -193,6 +194,10 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 			t.Fatal("naturally deleted orb remains in actual live list")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Graph: registeredRainGraph4B7310(t, c), Draw: registeredEffectBytes4B7540(d), Pixels: slices.Clone(pix.Pix)}
+		wantPixels := style != "outside" && !(moving && style == "arrival")
+		if gotPixels := slices.ContainsFunc(got.Pixels, func(pixel uint16) bool { return pixel != 0x2104 }); gotPixels != wantPixels {
+			t.Fatalf("orb pixels changed = %t, want %t", gotPixels, wantPixels)
+		}
 		if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != frame || s.Rand.Logic.Index() != 93 || s.Rand.Other.Index() != 17 {
 			t.Fatal("callback mutated viewport/frame/RNG")
 		}

@@ -10745,6 +10745,27 @@
       "purpose": "Looks up the first whitespace-delimited, case-sensitive update callback name and stores its address at type offset 0x64. PE32 file offset 0x0B5C40."
     },
     {
+      "name": "drawStationaryGlowOrb_4B6B60",
+      "address": "0x004B6B60",
+      "size": 21,
+      "sha256": "526288a54732f32a6f0e5bf0e21e354bafbf7f96c137eca2c1f98d8044b83039",
+      "purpose": "Dispatches the shared glow-orb drawer without travel. PE32 file offset 0x0B6B60."
+    },
+    {
+      "name": "drawGlowOrb_4B6B80",
+      "address": "0x004B6B80",
+      "size": 666,
+      "sha256": "354209f4d3bdcb45a52cd5d01496bb900793a655fab6d62ea72907a2d84ac231",
+      "purpose": "Caches the drawable types, selects both palette words, moves using the legacy distance lookup, and draws and fades the orb after the viewport check. PE32 file offset 0x0B6B80."
+    },
+    {
+      "name": "drawMovingGlowOrb_4B6E20",
+      "address": "0x004B6E20",
+      "size": 21,
+      "sha256": "6175a3c71127347c717b6d8759cbb1a0583ddbc9cb8d91d2cbfc2458f3ee521c",
+      "purpose": "Dispatches the shared glow-orb drawer with travel enabled. PE32 file offset 0x0B6E20."
+    },
+    {
       "name": "nox_thing_bubble_draw_4B7540",
       "address": "0x004B7540",
       "size": 448,

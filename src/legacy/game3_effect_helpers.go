@@ -38,7 +38,7 @@ func sub_4B69F0(dr *C.nox_drawable) C.short {
 
 //export sub_4B6B80
 func sub_4B6B80(vp *C.int, dr *C.nox_drawable, moving C.int) C.int {
-	return C.int(game3GlowDraw((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr), moving != 0, game3EffectsFactory()))
+	return C.int(DrawGlowOrb_4B6B80(asViewportP(unsafe.Pointer(vp)), asDrawable(dr), moving != 0))
 }
 
 //export nox_xxx_netHandleSummonPacket_4B7C40

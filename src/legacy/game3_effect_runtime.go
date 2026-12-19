@@ -1,10 +1,8 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"image"
 	"math"
-	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client"
@@ -28,7 +26,6 @@ type game3EffectServices struct {
 	pointFX     func(uint32, image.Point)
 	direction   func(byte) byte
 	render      Render2
-	distance    func(int32, int32) uint32
 }
 
 func game3EffectsRuntime() game3EffectServices {
@@ -45,7 +42,7 @@ func game3EffectsRuntime() game3EffectServices {
 		each:   c.Objs.ForEachDrawableInRect_49AB00, pointFX: func(id uint32, p image.Point) {
 			spawnPointSparks_499610(int32(id), 50, 1000, 30, int32(p.X), int32(p.Y))
 		},
-		direction: func(v byte) byte { return byte(server.DirectionOctant509EA0(int32(v))) }, render: cl.R2(), distance: approximateDistance32,
+		direction: func(v byte) byte { return byte(server.DirectionOctant509EA0(int32(v))) }, render: cl.R2(),
 	}
 }
 
@@ -118,18 +115,24 @@ const (
 	blueMoveOrbTypeOffset_715128  = uintptr(1313684)
 )
 
-func game3GlowColors(thingType uint32, h game3EffectServices) (uint32, uint32) {
-	orbTypeOffsets := []uintptr{
-		drainManaOrbTypeOffset_715110, healOrbTypeOffset_715114, charmOrbTypeOffset_715118,
-		whiteOrbTypeOffset_71511C, manaBombOrbTypeOffset_715120, whiteMoveOrbTypeOffset_715124, blueMoveOrbTypeOffset_715128,
-	}
-	names := []string{"DrainManaOrb", "HealOrb", "CharmOrb", "WhiteOrb", "ManaBombOrb", "WhiteMoveOrb", "BlueMoveOrb"}
+func glowOrbPalette_4B6C00(drawable *client.Drawable, typeID func(string) uint32) (dim, bright uint32) {
 	if memmap.Uint32(0x5D4594, drainManaOrbTypeOffset_715110) == 0 {
-		for i, off := range orbTypeOffsets {
-			*memmap.PtrUint32(0x5D4594, off) = h.typeID(names[i])
+		for _, slot := range [...]struct {
+			name   string
+			offset uintptr
+		}{
+			{"DrainManaOrb", drainManaOrbTypeOffset_715110},
+			{"HealOrb", healOrbTypeOffset_715114},
+			{"CharmOrb", charmOrbTypeOffset_715118},
+			{"WhiteOrb", whiteOrbTypeOffset_71511C},
+			{"ManaBombOrb", manaBombOrbTypeOffset_715120},
+			{"WhiteMoveOrb", whiteMoveOrbTypeOffset_715124},
+			{"BlueMoveOrb", blueMoveOrbTypeOffset_715128},
+		} {
+			*memmap.PtrUint32(0x5D4594, slot.offset) = typeID(slot.name)
 		}
 	}
-	switch thingType {
+	switch drawable.TypeIDVal {
 	case memmap.Uint32(0x5D4594, drainManaOrbTypeOffset_715110), memmap.Uint32(0x5D4594, blueMoveOrbTypeOffset_715128):
 		return uint32(legacyWords.effectBlueColor_715094), uint32(legacyWords.effectLightBlueColor_715098)
 	case memmap.Uint32(0x5D4594, charmOrbTypeOffset_715118):
@@ -141,43 +144,60 @@ func game3GlowColors(thingType uint32, h game3EffectServices) (uint32, uint32) {
 	}
 }
 
-func game3GlowDraw(vp *noxrender.Viewport, d *client.Drawable, moving bool, h game3EffectServices) int32 {
-	dim, bright := game3GlowColors(d.TypeIDVal, h)
-	data := (*[20]byte)(unsafe.Pointer(&d.Union))
+// DrawGlowOrb_4B6B80 serves both registered orb draw callbacks.
+func DrawGlowOrb_4B6B80(viewport *noxrender.Viewport, drawable *client.Drawable, moving bool) int32 {
+	return drawGlowOrb_4B6B80(viewport, drawable, moving, game3EffectsFactory())
+}
+
+func drawGlowOrb_4B6B80(viewport *noxrender.Viewport, drawable *client.Drawable, moving bool, services game3EffectServices) int32 {
+	dim, bright := glowOrbPalette_4B6C00(drawable, services.typeID)
+	orb := drawable.UnionGlowOrb()
 	if moving {
-		dx := int32(binary.LittleEndian.Uint16(data[0:2])) - int32(d.WorldPosition.X)
-		dy := int32(binary.LittleEndian.Uint16(data[2:4])) - int32(d.WorldPosition.Y)
-		distance := h.distance(dx, dy) + 1
-		if distance <= 10 {
-			h.deleteSelf(d)
+		worldX, worldY := int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)
+		deltaX := int32(uint16(orb.DestinationXY)) - worldX
+		deltaY := int32(uint16(orb.DestinationXY>>16)) - worldY
+		divisor := int32(approximateDistance32(deltaX, deltaY)) + 1 // 004B6CAA.
+		if divisor <= 10 {
+			services.deleteSelf(drawable)
 			return 0
 		}
-		speed := int32(data[11])
-		h.update(d, image.Pt(int(int32(d.WorldPosition.X)+dx*speed/int32(distance)), int(int32(d.WorldPosition.Y)+dy*speed/int32(distance))))
+		speed := int32(byte(orb.TravelSpeedWord >> 24))
+		services.update(drawable, image.Pt(int(worldX+deltaX*speed/divisor), int(worldY+deltaY*speed/divisor)))
 	}
-	pos := vp.ToScreenPos(d.WorldPosition)
-	pos.Y -= 22
-	r := int(data[12])
-	if pos.X-r < vp.Screen.Min.X || pos.Y-r < vp.Screen.Min.Y || pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
+	screenX := int32(drawable.WorldPosition.X) - int32(viewport.World.Min.X) + int32(viewport.Screen.Min.X)
+	screenY := int32(drawable.WorldPosition.Y) - int32(viewport.World.Min.Y) + int32(viewport.Screen.Min.Y) - 22
+	radius := int32(byte(orb.RadiusAndFade))
+	if screenX-radius < int32(viewport.Screen.Min.X) || screenY-radius < int32(viewport.Screen.Min.Y) ||
+		screenX+radius >= int32(viewport.Screen.Max.X) || screenY+radius >= int32(viewport.Screen.Max.Y) {
 		return 1
 	}
-	h.render.DrawGlow_4B6720(pos, noxcolor.RGBA5551(dim), r, 5)
-	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
-	h.render.DrawPoint(pos, r>>1, noxcolor.RGBA5551(bright))
-	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
-	h.render.AddPoint(pos)
-	h.render.AddPointRel(image.Pt(int(int32(d.PreviousPositionX)-int32(d.WorldPosition.X)), int(int32(d.PreviousPositionY)-int32(d.WorldPosition.Y))))
-	h.render.DrawLineFromPoints(noxcolor.RGBA5551(bright))
-	if data[13] != 0 {
-		data[14]--
-		if data[14] == 0 {
-			data[14] = data[13]
-			data[12]--
-			if data[12] == 0 {
-				h.deleteSelf(d)
-				return 0
-			}
-		}
+	position := image.Pt(int(screenX), int(screenY))
+	render := services.render
+	render.DrawGlow_4B6720(position, noxcolor.RGBA5551(dim), int(radius), 5)
+	render.Data().SetColor2Packed(bright)
+	render.DrawPointPacked(position, int(byte(orb.RadiusAndFade)>>1), bright)
+	tailX := int32(drawable.PreviousPositionX) - int32(drawable.WorldPosition.X)
+	tailY := int32(drawable.PreviousPositionY) - int32(drawable.WorldPosition.Y)
+	render.Data().SetColor2Packed(bright)
+	render.AddPoint(position)
+	render.AddPointRel(image.Pt(int(tailX), int(tailY)))
+	render.DrawLineFromPointsPacked(render.Data().Color2Packed())
+
+	fade := orb.RadiusAndFade
+	interval := byte(fade >> 8)
+	if interval == 0 {
+		return 1
+	}
+	countdown := byte(fade>>16) - 1
+	if countdown != 0 {
+		orb.RadiusAndFade = fade&^0xff0000 | uint32(countdown)<<16
+		return 1
+	}
+	nextRadius := byte(fade) - 1
+	orb.RadiusAndFade = fade&^0xff00ff | uint32(interval)<<16 | uint32(nextRadius)
+	if nextRadius == 0 {
+		services.deleteSelf(drawable)
+		return 0
 	}
 	return 1
 }

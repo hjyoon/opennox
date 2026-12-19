@@ -4,8 +4,6 @@ import (
 	"math"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -117,10 +115,10 @@ func updateInventoryIdentifyCursor_462852() {
 // when the selected item changes. GAME.EXE PE32 file offset 0x0627F0.
 func drawInventoryIdentify_4627F0(left, top int) uintptr {
 	render := GetClient().R2()
-	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	black := noxcolor.RGBA5551(Get_nox_color_black_2650656())
-	render.Data().SetColor2(black)
-	render.DrawRectFilledOpaque(left+11, top+15, 200, 200, black)
+	render.Data().SetTextColorPacked(clientRenderColors.white)
+	black := clientRenderColors.black
+	render.Data().SetColor2Packed(black)
+	render.DrawRectFilledOpaquePacked(left+11, top+15, 200, 200, black)
 	updateInventoryIdentifyCursor_462852()
 
 	selected := inventoryIdentifyItem_6D7E60

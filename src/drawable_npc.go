@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -36,14 +34,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 1
 	}
 	// TODO: call DrawFlagOn to support bots taking the flag
-	var colors [6]noxcolor.RGBA5551
-	for i, color := range npc.MaterialColors {
-		colors[i] = noxcolor.RGBA5551(color)
-	}
-	c.EnchantColorize(dr, npc.PoisonFlag == 1, colors[:])
-	for i, color := range colors {
-		c.r.Data().SetMaterial(i+1, color)
-	}
+	c.setSpriteBodyMaterials(dr, npc.PoisonFlag == 1, npc.MaterialColors)
 	animationIndex := c.selectNPCAnimation_49A4B0(dr, npc.WeaponEquipMask, npc.ArmorEquipMask)
 	animation := &drawData.Anim[animationIndex]
 	if animation.Base.FrameCount == 0 {
@@ -71,9 +62,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	c.DrawEnchantsTop(vp, dr)
 	c.DrawMonsterHP(vp, dr)
 	// GAME.EXE 4B9442 resets slots 0..5 only after the top effects and HP.
-	for i := range colors {
-		c.r.Data().SetMaterial(i, nox_color_white_2523948)
-	}
+	legacy.ResetSpriteMaterials_4A9A10(c.r.Data())
 	return 1
 }
 

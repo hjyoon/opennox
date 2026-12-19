@@ -18,7 +18,7 @@ func game3MaterialRuntime(s *server.Server, data *noxrender.RenderData) game3Mat
 			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.WeaponTypeIndexForEquipBit_415840(bit))
 		},
 		set: func(ind, r, g, b int32) int32 {
-			return setMaterialRGB4340A0(data, ind, r, g, b)
+			return SetMaterialRGB_4340A0(data, ind, r, g, b)
 		},
 	}
 }

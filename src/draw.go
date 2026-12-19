@@ -166,22 +166,14 @@ func resetRenderStateAndPalette_4338D0() int {
 	} else {
 		loadRenderPalette_4347F0(memmap.PtrOff(0x581450, defaultRenderPaletteOffset_583524), 256)
 	}
-	renderState.SetMaterialRGB(0, 0, 0, 255)
-	renderState.SetMaterialRGB(1, 0, 255, 0)
-	renderState.SetMaterialRGB(2, 0, 255, 255)
-	renderState.SetMaterialRGB(3, 255, 0, 0)
-	renderState.SetMaterialRGB(4, 255, 0, 255)
-	renderState.SetMaterialRGB(5, 255, 255, 0)
-	renderState.SetMaterialRGB(6, 255, 255, 255)
-	renderState.SetMaterialRGB(7, 0, 0, 0)
-	renderState.SetMaterialRGB(8, 0, 0, 128)
-	renderState.SetMaterialRGB(9, 0, 128, 0)
-	renderState.SetMaterialRGB(10, 0, 128, 128)
-	renderState.SetMaterialRGB(11, 128, 0, 0)
-	renderState.SetMaterialRGB(12, 128, 0, 128)
-	renderState.SetMaterialRGB(13, 128, 128, 0)
-	renderState.SetMaterialRGB(14, 128, 128, 128)
-	renderState.SetMaterialRGB(15, 0, 0, 0)
+	for slot, rgb := range [...]struct{ r, g, b int32 }{
+		{0, 0, 255}, {0, 255, 0}, {0, 255, 255}, {255, 0, 0},
+		{255, 0, 255}, {255, 255, 0}, {255, 255, 255}, {0, 0, 0},
+		{0, 0, 128}, {0, 128, 0}, {0, 128, 128}, {128, 0, 0},
+		{128, 0, 128}, {128, 128, 0}, {128, 128, 128}, {0, 0, 0},
+	} {
+		legacy.SetMaterialRGB_4340A0(renderState, int32(slot), rgb.r, rgb.g, rgb.b)
+	}
 	*memmap.PtrUint32(0x973F18, displayPaletteAppliedFlagOffset_975388) = 0
 	return 1
 }

@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -21,10 +19,10 @@ func drawInventoryPlayerDoll(left, top int32) int16 {
 	if player == nil {
 		return 0
 	}
-	colors := player.Colors
+	colors := &player.Colors
 	render := GetClient().R2()
-	for i, color := range [...]uint32{colors.Hair, colors.Goatee, colors.ThirdMaterial, colors.Beard, colors.Mustache, colors.Skin} {
-		render.Data().SetMaterial(i+1, noxcolor.RGBA5551(int32(color)))
+	for i, color := range colors.SpriteMaterialPalette() {
+		SetPackedMaterial_4341D0(render.Data(), i+1, color)
 	}
 	base := uintptr(playerDollBaseImagesOffset_973A30)
 	if colors.Skin == colors.Hair {

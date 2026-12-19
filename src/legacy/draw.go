@@ -105,14 +105,12 @@ func nox_draw_splitColor_435280(packed C.short, redOut, greenOut, blueOut *C.uch
 
 //export nox_draw_setMaterial_4340A0
 func nox_draw_setMaterial_4340A0(materialIndex, red, green, blue int32) int32 {
-	return setMaterialRGB4340A0(GetClient().R2().Data(), materialIndex, red, green, blue)
+	return SetMaterialRGB_4340A0(GetClient().R2().Data(), materialIndex, red, green, blue)
 }
 
 //export nox_draw_setMaterial_4341D0
 func nox_draw_setMaterial_4341D0(materialIndex32, packedColor32 int32) {
-	materialIndex := int(materialIndex32)
-	packedColor := int(packedColor32)
-	GetClient().R2().Data().SetMaterial(materialIndex, noxcolor.RGBA5551(packedColor))
+	SetPackedMaterial_4341D0(GetClient().R2().Data(), int(materialIndex32), uint32(packedColor32))
 }
 
 //export sub_434080

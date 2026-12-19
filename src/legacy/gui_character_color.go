@@ -442,16 +442,17 @@ func handleColorPalettePress_4A7270(win *gui.Window, event int, packedMousePos, 
 	return 1
 }
 
-func colorSelectionColor(win *gui.Window) noxcolor.RGBA5551 {
+func packColorSelectionRGB(win *gui.Window) uint32 {
 	rgb := colorSelectionRGB(win)
-	return noxcolor.RGBA5551(noxcolor.RGB5551Color(rgb[0], rgb[1], rgb[2]).Color32())
+	return noxcolor.RGB5551Color(rgb[0], rgb[1], rgb[2]).Color32()
 }
 
 func drawColorSelectionSwatch(win *gui.Window, _ *gui.WindowData) int {
 	r := GetClient().R2()
 	p, size := win.GlobalPos(), win.Size()
-	r.Data().SetColor2(colorSelectionColor(win))
-	r.DrawRectFilledOpaque(int(int32(p.X)), int(int32(p.Y)), int(int32(size.X)), int(int32(size.Y)), r.Data().Color2())
+	packed := packColorSelectionRGB(win)
+	r.Data().SetColor2Packed(packed)
+	r.DrawRectFilledOpaquePacked(int(int32(p.X)), int(int32(p.Y)), int(int32(size.X)), int(int32(size.Y)), packed)
 	return 1
 }
 
@@ -464,15 +465,15 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 		handle := noxrender.ImageHandle(*memmap.PtrPtr(playerDollImageStorageBase, off))
 		r.DrawImageAt(r.GetBag().AsImage(handle), pos)
 	}
-	body := colorSelectionColor(colorSelectSwatches[0])
-	data.SetMaterial(6, body)
-	data.SetMaterial(1, colorSelectionColor(colorSelectSwatches[1]))
+	body := packColorSelectionRGB(colorSelectSwatches[0])
+	SetPackedMaterial_4341D0(data, 6, body)
+	SetPackedMaterial_4341D0(data, 1, packColorSelectionRGB(colorSelectSwatches[1]))
 	for _, layer := range [...]struct{ control, swatch, material int }{{2, 3, 2}, {-1, 0, 3}, {3, 4, 4}, {1, 2, 5}} {
 		color := body
 		if layer.control >= 0 && colorSelectPreviewControls[layer.control].Flags.IsEnabled() {
-			color = colorSelectionColor(colorSelectSwatches[layer.swatch])
+			color = packColorSelectionRGB(colorSelectSwatches[layer.swatch])
 		}
-		data.SetMaterial(layer.material, color)
+		SetPackedMaterial_4341D0(data, layer.material, color)
 	}
 	variant := uintptr(colorSelectProfile.FemaleFlag())
 	off := playerDollBaldImagesOffset_973A38 + 4*variant
@@ -492,7 +493,7 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 				rgb := layer.mod.Colors[i]
 				red, green, blue = int32(rgb.R), int32(rgb.G), int32(rgb.B)
 			}
-			setMaterialRGB4340A0(data, int32(i), red, green, blue)
+			SetMaterialRGB_4340A0(data, int32(i), red, green, blue)
 		}
 		if layer.mod != nil {
 			material = layer.mod.MaterialIndex
@@ -502,9 +503,9 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 				accent = layer.mod.PrimaryEnchantmentIndex
 			}
 		}
-		data.SetMaterial(int(material), colorSelectionColor(colorSelectSwatches[layer.swatch]))
+		SetPackedMaterial_4341D0(data, int(material), packColorSelectionRGB(colorSelectSwatches[layer.swatch]))
 		if layer.index != 2 {
-			data.SetMaterial(int(accent), colorSelectionColor(colorSelectSwatches[layer.swatch+1]))
+			SetPackedMaterial_4341D0(data, int(accent), packColorSelectionRGB(colorSelectSwatches[layer.swatch+1]))
 		}
 		drawLayer(playerDollArmorImagesOffset_973A40 + 4*playerDollArmorLayers*variant + 4*layer.index)
 	}

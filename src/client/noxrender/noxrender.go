@@ -138,11 +138,17 @@ func (p *RenderData) SetMaterialRGBWithExpansion(ind int, r, g, b int, expand bo
 	if !expand {
 		return 0
 	}
-	red, green, blue := uint32(r)*0x10001, uint32(g)*0x10001, uint32(b)*0x10001
+	m.expandChannels()
+	return int32(m.blueLanesLow)
+}
+
+func (m *RenderMat) expandChannels() {
+	red := uint32(m.Color.R) * 0x10001
+	green := uint32(m.Color.G) * 0x10001
+	blue := uint32(m.Color.B) * 0x10001
 	m.redLanesLow, m.redLanesHigh = red, red
 	m.greenLanesLow, m.greenLanesHigh = green, green
 	m.blueLanesLow, m.blueLanesHigh = blue, blue
-	return int32(blue)
 }
 
 func (p *RenderData) ClipFlag() int32 {
@@ -359,15 +365,29 @@ func (p *RenderData) SetMaterial(ind int, cl color.Color) {
 	if ind < 0 || ind >= 16 {
 		return
 	}
-	cl16 := noxcolor.ToRGBA5551Color(cl)
-	m := p.material(ind)
-	cl32 := cl16.Color32()
-	if cl16.Color32() == m.Color32 {
+	p.SetMaterialPackedWithExpansion(ind, noxcolor.ToRGBA5551Color(cl).Color32(), false)
+}
+
+// SetMaterialPackedWithExpansion follows GAME.EXE 004341D0. The full word
+// controls the cache hit. Only scalar RGB decoding uses the low 16 bits.
+func (p *RenderData) SetMaterialPackedWithExpansion(ind int, packed uint32, expand bool) {
+	if ind < 0 || ind >= 16 {
 		return
 	}
-	m.Color32 = cl32
-	c := SplitColor16(uint16(cl16))
+	m := p.material(ind)
+	if packed == m.Color32 {
+		return
+	}
+	c := SplitColor16(uint16(packed))
 	m.Color = RGB{R: int(c.R), G: int(c.G), B: int(c.B)}
+	m.Color32 = packed
+	if expand {
+		m.expandChannels()
+	}
+}
+
+func (p *RenderData) MaterialPacked(index int) uint32 {
+	return p.material(index).Color32
 }
 
 func (p *RenderData) SpriteColorMultiplier() Color16 {

@@ -110,7 +110,7 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 	}
 	for slot := 1; slot <= 6; slot++ {
 		color := def.Colors[slot]
-		setMaterialRGB4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
+		SetMaterialRGB_4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
 	}
 	if drawable == nil {
 		return
@@ -120,7 +120,7 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 		if pointer != nil {
 			color := (*server.ModifierEff)(pointer).Color
 			slot := def.ColorIndexes()[i]
-			setMaterialRGB4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
+			SetMaterialRGB_4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
 		}
 	}
 }

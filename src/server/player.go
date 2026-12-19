@@ -1154,6 +1154,12 @@ type PlayerUnitColors struct {
 	ThirdMaterial uint32 // PE32 +0x908. 0046150D initializes sprite material 2 to white.
 }
 
+// SpriteMaterialPalette returns the packed words for sprite material slots 1
+// through 6 in the order read by GAME.EXE 004B84A4 and 004BF833.
+func (p *PlayerUnitColors) SpriteMaterialPalette() [6]uint32 {
+	return [6]uint32{p.Hair, p.Goatee, p.ThirdMaterial, p.Beard, p.Mustache, p.Skin}
+}
+
 func (p *PlayerUnitColors) Set(c *PlayerColors) {
 	p.Skin = noxcolor.RGB5551Color(c.Skin.R, c.Skin.G, c.Skin.B).Color32()
 	p.Hair = noxcolor.RGB5551Color(c.Hair.R, c.Hair.G, c.Hair.B).Color32()

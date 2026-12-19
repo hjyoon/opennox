@@ -190,17 +190,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if pl.WeaponEquip&0x1 != 0 {
 		c.DrawFlagOn(vp, dr, &pl.Weapon)
 	}
-	var colors [6]noxcolor.RGBA5551
-	for i, v := range [6]uint32{
-		// The layout of these fields is not sequential!
-		pl.Colors.Hair, pl.Colors.Goatee, pl.Colors.ThirdMaterial, pl.Colors.Beard, pl.Colors.Mustache, pl.Colors.Skin,
-	} {
-		colors[i] = noxcolor.RGBA5551(v)
-	}
-	c.EnchantColorize(dr, pl.StatusFlags&playerPoisonStatusBit_4B893F != 0, colors[:])
-	for i, cl := range colors {
-		c.r.Data().SetMaterial(i+1, cl)
-	}
+	c.setSpriteBodyMaterials(dr, pl.StatusFlags&playerPoisonStatusBit_4B893F != 0, pl.Colors.SpriteMaterialPalette())
 	bodyImage, animation, frameIndex := c.selectPlayerBodyFrame_4B8FA0(dr)
 	if bodyImage == nil {
 		return 0
@@ -210,14 +200,13 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		trace.animationDrawn(dr.AnimationState, frameIndex, c.srv.Frame())
 	}
 	c.DrawArmorAndWeapon(vp, dr, pl, animation, frameIndex)
-	for i := range colors {
-		c.r.Data().SetMaterial(i+1, nox_color_white_2523948)
-	}
 	if !(viewerIsObserver || !dr.HasEnchant(0) || int(dr.NetCode32) == legacy.ClientPlayerNetCode() || c.ClientPlayerUnit() != nil && (c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) || sameTeam)) {
 		return 1
 	}
 	c.DrawObjectName(vp, dr, tm, pl.Name())
 	c.DrawEnchantsTop(vp, dr)
+	// GAME.EXE 004B88F9 resets slots 0 through 5 after the visible top effects.
+	legacy.ResetSpriteMaterials_4A9A10(c.r.Data())
 	if !(dr != c.ClientPlayerUnit() && legacy.Nox_xxx_playerGet_470A90() != 0) {
 		return 1
 	}
@@ -322,10 +311,7 @@ func (c *Client) DrawArmorAndWeapon(viewport *noxrender.Viewport, drawable *clie
 
 func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip uint32, earr *server.EquipArmorData, panim *client.PlayerAnimation, fi int) {
 	invul := dr.HasEnchant(server.ENCHANT_INVULNERABLE)
-	cl := defaultSkyBlue_85B7D0
-	if c.Server.Frame()%2 != 0 {
-		cl = nox_color_white_2523948
-	}
+	paletteColor := c.flashingSpriteMaterial()
 	drawCloak := false
 	if equip&2 != 0 {
 		if (dr.AnimationDirection == 6 || dr.AnimationDirection == 7 || dr.AnimationDirection == 8) &&
@@ -335,9 +321,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 				if ((1 << i) & 2) != 0 {
 					if eanim != nil {
 						if invul {
-							for j := 0; j < 6; j++ {
-								c.r.Data().SetMaterial(j+1, cl)
-							}
+							c.setSpriteMaterialColor(paletteColor)
 						} else {
 							applyArmorMaterials_4B8CA0(earr, 2)
 						}
@@ -363,9 +347,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 		if (bit&shieldBits) == 0 || (dr.AnimationDirection != 3 && dr.AnimationDirection != 0 && dr.AnimationDirection != 6 && dr.AnimationDirection != 7) {
 			if bit&int(equip) != 0 && (bit&0xC00 == 0 || equip&0x4000 == 0) {
 				if invul {
-					for j := 0; j < 6; j++ {
-						c.r.Data().SetMaterial(j+1, cl)
-					}
+					c.setSpriteMaterialColor(paletteColor)
 				} else {
 					applyArmorMaterials_4B8CA0(earr, 1<<i)
 				}
@@ -382,9 +364,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 			if ((1 << i) & 2) != 0 {
 				if eanim != nil {
 					if invul {
-						for j := 0; j < 6; j++ {
-							c.r.Data().SetMaterial(j+1, cl)
-						}
+						c.setSpriteMaterialColor(paletteColor)
 					} else {
 						applyArmorMaterials_4B8CA0(earr, 2)
 					}
@@ -404,9 +384,7 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 			if ((1 << i) & bit) != 0 {
 				if eanim != nil {
 					if invul {
-						for j := 0; j < 6; j++ {
-							c.r.Data().SetMaterial(j+1, cl)
-						}
+						c.setSpriteMaterialColor(paletteColor)
 					} else {
 						applyArmorMaterials_4B8CA0(earr, uint32(bit))
 					}
@@ -438,14 +416,14 @@ func applyArmorMaterials_4B8CA0(equipment *server.EquipArmorData, appearanceBit 
 	}
 	for i := 1; i <= 6; i++ {
 		color := definition.Colors[i]
-		client.r.Data().SetMaterialRGB(i, int(color.R), int(color.G), int(color.B))
+		legacy.SetMaterialRGB_4340A0(client.r.Data(), int32(i), int32(color.R), int32(color.G), int32(color.B))
 	}
 	materialSlots := definition.ColorIndexes()
 	for i := 0; i < 4; i++ {
 		effectPointer := entry.ModifierEffects[i]
 		if effectPointer != nil {
 			color := (*server.ModifierEff)(effectPointer).Color
-			client.r.Data().SetMaterialRGB(int(materialSlots[i]), int(color.R), int(color.G), int(color.B))
+			legacy.SetMaterialRGB_4340A0(client.r.Data(), int32(materialSlots[i]), int32(color.R), int32(color.G), int32(color.B))
 		}
 	}
 }
@@ -454,10 +432,7 @@ func applyArmorMaterials_4B8CA0(equipment *server.EquipArmorData, appearanceBit 
 // visible weapon layer. GAME.EXE 004B8D4B checks enchantment 25 (freeze).
 func (c *Client) DrawWeapon(viewport *noxrender.Viewport, drawable *client.Drawable, weaponMask uint32, weaponSlots *server.EquipWeaponData, animation *client.PlayerAnimation, frameIndex int) {
 	frozen := drawable.HasEnchant(server.ENCHANT_FREEZE)
-	enchantColor := defaultSkyBlue_85B7D0
-	if c.Server.Frame()%2 != 0 {
-		enchantColor = nox_color_white_2523948
-	}
+	enchantColor := c.flashingSpriteMaterial()
 	for layer := 1; layer < len(animation.Weapon); layer++ {
 		appearanceBit := uint32(1) << layer
 		if weaponMask&appearanceBit == 0 {
@@ -468,9 +443,7 @@ func (c *Client) DrawWeapon(viewport *noxrender.Viewport, drawable *client.Drawa
 			continue
 		}
 		if frozen {
-			for material := 1; material <= 6; material++ {
-				c.r.Data().SetMaterial(material, enchantColor)
-			}
+			c.setSpriteMaterialColor(enchantColor)
 		} else {
 			c.applyWeaponMaterials_4B8E10(weaponSlots, appearanceBit)
 		}

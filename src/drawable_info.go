@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -98,30 +99,35 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 	obj.CallDraw(&vp2)
 }
 
-func (c *Client) EnchantColorize(dr *client.Drawable, poison bool, colors []noxcolor.RGBA5551) {
-	if dr.HasEnchant(server.ENCHANT_INVULNERABLE) {
-		cl := defaultSkyBlue_85B7D0
-		if c.Server.Frame()%2 != 0 {
-			cl = nox_color_white_2523948
+func (c *Client) flashingSpriteMaterial() uint32 {
+	if c.Server.Frame()&1 != 0 {
+		return legacy.Get_nox_color_white_2523948()
+	}
+	return legacy.Get_nox_color_blue_2650684()
+}
+
+func (c *Client) setSpriteMaterialColor(packed uint32) {
+	for slot := 1; slot <= 6; slot++ {
+		legacy.SetPackedMaterial_4341D0(c.r.Data(), slot, packed)
+	}
+}
+
+func (c *Client) setSpriteBodyMaterials(drawable *client.Drawable, poisoned bool, colors [6]uint32) {
+	if drawable.HasEnchant(server.ENCHANT_INVULNERABLE) {
+		c.setSpriteMaterialColor(c.flashingSpriteMaterial())
+		return
+	}
+	if drawable.HasEnchant(server.ENCHANT_FREEZE) {
+		c.setSpriteMaterialColor(legacy.Get_nox_color_blue_2650684())
+		return
+	}
+	for i, packed := range colors {
+		if poisoned {
+			rgb := noxrender.SplitColor16(uint16(packed))
+			green := min(rgb.G+100, 255)
+			packed = noxcolor.RGB5551Color(byte(rgb.R), byte(green), byte(rgb.B)).Color32()
 		}
-		for i := range colors {
-			colors[i] = cl
-		}
-	} else if dr.HasEnchant(server.ENCHANT_FREEZE) {
-		cl := defaultSkyBlue_85B7D0
-		for i := range colors {
-			colors[i] = cl
-		}
-	} else if poison {
-		for i, cv := range colors {
-			cl := noxrender.SplitColor(cv)
-			if int(cl.G)+100 >= 255 {
-				cl.G = 255
-			} else {
-				cl.G += 100
-			}
-			colors[i] = noxcolor.RGB5551Color(byte(cl.R), byte(cl.G), byte(cl.B))
-		}
+		legacy.SetPackedMaterial_4341D0(c.r.Data(), i+1, packed)
 	}
 }
 

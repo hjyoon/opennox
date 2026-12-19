@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -34,7 +33,7 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 		}
 		colors := &npc.MaterialColors
 		for i := range colors {
-			GetClient().R2().Data().SetMaterial(i+1, noxcolor.RGBA5551(int(int32(colors[i]))))
+			SetPackedMaterial_4341D0(GetClient().R2().Data(), i+1, colors[i])
 		}
 		return int32(Nox_thing_monster_draw(viewport, drawable))
 	}
@@ -44,7 +43,7 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 			colors := &(*server.MonsterUpdateData)(obj.UpdateData).Color
 			for i := range colors {
 				c := colors[i]
-				setMaterialRGB4340A0(GetClient().R2().Data(), int32(i+1), int32(c.R), int32(c.G), int32(c.B))
+				SetMaterialRGB_4340A0(GetClient().R2().Data(), int32(i+1), int32(c.R), int32(c.G), int32(c.B))
 			}
 			break
 		}
@@ -67,11 +66,6 @@ func drawTriggerOutline_4BB9D0(viewport *noxrender.Viewport, drawable *client.Dr
 	}
 	render.Data().SetAlphaEnabled(false)
 	return 1
-}
-
-func setMaterialRGB4340A0(data *noxrender.RenderData, ind, r, g, b int32) int32 {
-	expand := memmap.Uint32(0x973F18, 2376) != 0
-	return data.SetMaterialRGBWithExpansion(int(ind), int(r), int(g), int(b), expand)
 }
 
 func Get_nox_thing_monster_gen_draw() unsafe.Pointer {

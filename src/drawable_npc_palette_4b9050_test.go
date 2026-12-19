@@ -22,6 +22,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/npcdrawprobe"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -81,10 +82,12 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)
 	})
-	previousWhite, previousBlue := nox_color_white_2523948, defaultSkyBlue_85B7D0
-	nox_color_white_2523948, defaultSkyBlue_85B7D0 = noxcolor.RGBA5551(0x7fff), noxcolor.RGBA5551(0x001f)
+	previousWhite, previousBlue := legacy.Get_nox_color_white_2523948(), legacy.Get_nox_color_blue_2650684()
+	legacy.Set_nox_color_white_2523948(0x7fff7fff)
+	legacy.Set_nox_color_blue_2650684(0x001f001f)
 	t.Cleanup(func() {
-		nox_color_white_2523948, defaultSkyBlue_85B7D0 = previousWhite, previousBlue
+		legacy.Set_nox_color_white_2523948(previousWhite)
+		legacy.Set_nox_color_blue_2650684(previousBlue)
 	})
 	// No HP-bar state is supplied by this bounded oracle. Preserve the entire
 	// existing ally table instead of leaking fixture state into other tests.

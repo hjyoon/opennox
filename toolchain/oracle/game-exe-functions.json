@@ -497,6 +497,27 @@
       "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
     },
     {
+      "name": "setPackedMaterial_4341D0",
+      "address": "0x004341D0",
+      "size": 332,
+      "sha256": "edd514bf8b1260bc1353a291c5a5e53dad982fd14e1c89e0991fabcff2c8efef",
+      "purpose": "Compares the full packed material word and writes scalar RGB and optional channel lanes to a 48-byte material slot."
+    },
+    {
+      "name": "packRGB555_4351C0",
+      "address": "0x004351C0",
+      "size": 56,
+      "sha256": "8572aa0d9fc3d36f99486d7d67959eafbcf1d57502b70c4f7c5befbaab7c993b",
+      "purpose": "Packs the three color bytes into both 16-bit words used by the normal 16-bit render mode."
+    },
+    {
+      "name": "unpackRGB555_435280",
+      "address": "0x00435280",
+      "size": 81,
+      "sha256": "98da0c8715ad324f8a0956beea2a4c6f82da5ec595d6049a58c69c6e3d2b3ca7",
+      "purpose": "Decodes the low 16-bit word using the current render mode masks and shifts."
+    },
+    {
       "name": "createLocalHostPlayer_435BD9",
       "address": "0x00435BD9",
       "size": 12,
@@ -10227,6 +10248,13 @@
       "purpose": "Handles event 0x4001 by copying and terminating the radio button's 64-word caption record. PE32 file offset 0x0A9446."
     },
     {
+      "name": "resetSpriteMaterials_4A9A10",
+      "address": "0x004A9A10",
+      "size": 31,
+      "sha256": "44a16327b292ae3913e276e24e0a0f6534b833fcfc142479233e9800bc4ab299",
+      "purpose": "Reads the white palette DWORD for each packed material write to slots 0 through 5."
+    },
+    {
       "name": "drawMapgenProgress_4A9D00",
       "address": "0x004A9D00",
       "size": 395,
@@ -10883,6 +10911,27 @@
       "size": 64,
       "sha256": "14fb19954d69612a3cd518e0f6c80d7617e953c8e7096a7f26f3dc07ec0dafb3",
       "purpose": "Looks up the viewing player's membership with the local network code and the drawn player's membership with the drawable network code, then checks whether both IDs name the same team. PE32 file offset 0x0B82F1."
+    },
+    {
+      "name": "applyPlayerBodyMaterials_4B8425",
+      "address": "0x004B8425",
+      "size": 377,
+      "sha256": "a07f0946050f7ba5bd08a2af8ecedf038b7f058824d9930225384eb3373de57e",
+      "purpose": "Chooses invulnerability, freeze, poison or the six packed appearance fields and sets the body palette before selecting the player frame."
+    },
+    {
+      "name": "playerMaterialAndOverlayVisibility_4B8664",
+      "address": "0x004B8664",
+      "size": 72,
+      "sha256": "8957f1d66152d49bd8f0b01633497b08828d88a2c3fb7d4d5e6abf2e992fa0ce",
+      "purpose": "Branches to return before the name, top effects and material reset when the player's overlay is hidden."
+    },
+    {
+      "name": "resetVisiblePlayerMaterials_4B88F9",
+      "address": "0x004B88F9",
+      "size": 22,
+      "sha256": "a4df1c2222893c0d8dc641893ea1cc2ba400f2c80fe2874ff61c72837d07758d",
+      "purpose": "Resets packed material slots 0 through 5 after the player name and top effects."
     },
     {
       "name": "drawCharacterArmorLayers_4B8960",

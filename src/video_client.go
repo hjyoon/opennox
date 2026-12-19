@@ -5,7 +5,6 @@ package opennox
 import (
 	"errors"
 	"image"
-	"image/color"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -171,9 +170,7 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 func (c *Client) initializeDefaultRenderPalette_4A96C0() {
 	initializeDefaultRenderColors_4A94A0()
 	c.GUI.SetListBoxColorLookup(legacy.DefaultListBoxColor_85B480)
-	for materialIndex := 0; materialIndex < 6; materialIndex++ {
-		c.r.Data().SetMaterial(materialIndex, color.White)
-	}
+	legacy.ResetSpriteMaterials_4A9A10(c.r.Data())
 }
 
 func (c *Client) initializeClientPresentation_43C060() bool {

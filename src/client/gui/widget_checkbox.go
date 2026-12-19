@@ -122,32 +122,30 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
-	borderCl := draw.EnabledColor()
-	backCl := draw.BackgroundColor()
+	borderColor := draw.EnColorVal
+	backgroundColor := draw.BgColorVal
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
 	if win.Flags.IsEnabled() {
 		if draw.StateFlags&2 != 0 {
-			borderCl = draw.HighlightColor()
+			borderColor = draw.HlColorVal
 		}
 	} else {
-		backCl = draw.DisabledColor()
+		backgroundColor = draw.DisColorVal
 	}
 	x1 := x + 4
 	y1 := y + win.SizeVal.Y/2 - 5
-	if backCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawRectFilledOpaque(x, y, win.SizeVal.X, win.SizeVal.Y, backCl)
+	if setControlPrimitiveColor(r, backgroundColor) {
+		r.DrawRectFilledOpaque(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2())
 	}
-	if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawBorder(x1, y1, 10, 10, borderCl)
+	if setControlPrimitiveColor(r, borderColor) {
+		r.DrawBorder(x1, y1, 10, 10, r.Data().Color2())
 	}
-	if draw.StateFlags&4 != 0 {
-		if selCl := draw.SelectedColor(); selCl.Color32() != noxcolor.Transparent32RGBA5551 {
-			r.DrawRectFilledOpaque(x1+1, y1+1, 8, 8, selCl)
-			if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
-				r.DrawVector(image.Pt(x1, y1), image.Pt(9, 9), borderCl)
-				r.DrawVector(image.Pt(x1, y1+9), image.Pt(9, -9), borderCl)
-			}
+	if draw.StateFlags&4 != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
+		r.DrawRectFilledOpaque(x1+1, y1+1, 8, 8, r.Data().Color2())
+		if setControlPrimitiveColor(r, borderColor) {
+			r.DrawVector(image.Pt(x1, y1), image.Pt(9, 9), r.Data().Color2())
+			r.DrawVector(image.Pt(x1, y1+9), image.Pt(9, -9), r.Data().Color2())
 		}
 	}
 	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {

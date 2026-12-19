@@ -120,24 +120,24 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
-	borderCl := draw.EnabledColor()
-	backCl := draw.BackgroundColor()
+	borderColor := draw.EnColorVal
+	backgroundColor := draw.BgColorVal
 	gpos := win.GlobalPos()
 	x, y := gpos.X, gpos.Y
 	if win.Flags.IsEnabled() {
 		if draw.StateFlags&4 != 0 {
-			backCl = draw.SelectedColor()
+			backgroundColor = draw.SelColorVal
 		} else if draw.StateFlags&2 != 0 {
-			borderCl = draw.HighlightColor()
+			borderColor = draw.HlColorVal
 		}
 	} else {
-		backCl = draw.DisabledColor()
+		backgroundColor = draw.DisColorVal
 	}
-	if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawBorder(x, y, win.SizeVal.X, win.SizeVal.Y, borderCl)
+	if setControlPrimitiveColor(r, borderColor) {
+		r.DrawBorder(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2())
 	}
-	if backCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawRectFilledOpaque(x+1, y+1, win.SizeVal.X-2, win.SizeVal.Y-2, backCl)
+	if setControlPrimitiveColor(r, backgroundColor) {
+		r.DrawRectFilledOpaque(x+1, y+1, win.SizeVal.X-2, win.SizeVal.Y-2, r.Data().Color2())
 	}
 	drawButtonCaption_4A826E(r, win, draw, gpos)
 	return 1

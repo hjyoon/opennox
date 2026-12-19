@@ -1,5 +1,11 @@
 package gui
 
+import (
+	noxcolor "github.com/opennox/libs/color"
+
+	"github.com/opennox/opennox/v1/client/noxrender"
+)
+
 func notifyControlPointer(win *Window, code int, value uintptr) {
 	win.DrawData().Window.DispatchWindowMessage(AsWindowPointerEvent(code, win.C(), value))
 }
@@ -21,4 +27,12 @@ func handleControlCaptionAndFocus(win *Window, event WindowEvent) WindowEventRes
 		win.DrawData().setControlCaption_4A9261(event)
 	}
 	return RawEventResp(0)
+}
+
+func setControlPrimitiveColor(render *noxrender.NoxRender, word uint32) bool {
+	if word == noxcolor.Transparent32RGBA5551 {
+		return false
+	}
+	render.Data().SetColor2Packed(word)
+	return true
 }

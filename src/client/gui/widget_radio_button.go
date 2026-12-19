@@ -173,27 +173,25 @@ func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face
 // GAME.EXE PE32 file offset 0x0A8820.
 func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
-	borderCl := draw.EnabledColor()
-	backCl := draw.BackgroundColor()
+	borderColor := draw.EnColorVal
+	backgroundColor := draw.BgColorVal
 	if win.Flags.IsEnabled() {
 		if draw.StateFlags&0x2 != 0 {
-			borderCl = draw.HighlightColor()
+			borderColor = draw.HlColorVal
 		}
 	} else {
-		backCl = draw.DisabledColor()
+		backgroundColor = draw.DisColorVal
 	}
 	pos := win.GlobalPos()
 	box := image.Pt(pos.X+4, pos.Y+win.SizeVal.Y/2-5)
-	if backCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawRectFilledOpaque(box.X, box.Y, 10, 10, backCl)
+	if setControlPrimitiveColor(r, backgroundColor) {
+		r.DrawRectFilledOpaque(box.X, box.Y, 10, 10, r.Data().Color2())
 	}
-	if borderCl.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.DrawBorder(box.X, box.Y, 10, 10, borderCl)
+	if setControlPrimitiveColor(r, borderColor) {
+		r.DrawBorder(box.X, box.Y, 10, 10, r.Data().Color2())
 	}
-	if draw.StateFlags&0x4 != 0 {
-		if selectedCl := draw.SelectedColor(); selectedCl.Color32() != noxcolor.Transparent32RGBA5551 {
-			r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, selectedCl)
-		}
+	if draw.StateFlags&0x4 != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
+		r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, r.Data().Color2())
 	}
 	drawRadioButtonCaption_4A88FD(win, draw, nil, false)
 	return 1

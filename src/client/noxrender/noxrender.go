@@ -313,8 +313,13 @@ func (p *RenderData) SetColor(value color.Color) { // nox_xxx_drawSetColor_4343E
 	p.primitiveColor = noxcolor.ToRGBA5551Color(value).Color32()
 }
 
-func (p *RenderData) SetColor2(value color.Color) { // nox_client_drawSetColor_434460
-	p.secondaryPrimitiveColor = noxcolor.ToRGBA5551Color(value).Color32()
+func (p *RenderData) SetColor2(value color.Color) {
+	p.SetColor2Packed(noxcolor.ToRGBA5551Color(value).Color32())
+}
+
+// SetColor2Packed stores the original primitive color word at 00434460.
+func (p *RenderData) SetColor2Packed(word uint32) {
+	p.secondaryPrimitiveColor = word
 }
 
 func (p *RenderData) SetLightColor(c RGB) {

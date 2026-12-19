@@ -2233,6 +2233,13 @@
       "purpose": "Measures the original result buffer and draws each token from the same WCHAR working buffer. PE32 file offset 0x036458."
     },
     {
+      "name": "clientProgressOverlayVisible_436550",
+      "address": "0x00436550",
+      "size": 102,
+      "sha256": "283730ef4ad3e8f2406387715a4078de3399f537b8ccd2953cc3919784ca4c34",
+      "purpose": "Checks the seven associated windows in order, then reads the frame once to refresh or test the trailing frame."
+    },
+    {
       "name": "drawClientMapInfoOverlay_436F50",
       "address": "0x00436F50",
       "size": 258,

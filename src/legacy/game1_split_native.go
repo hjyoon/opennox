@@ -348,6 +348,4 @@ func sub_446780() C.int { return C.int(bool2int(closeMOTD())) }
 func nox_xxx_motd_4467F0() { ShowClientMOTD_4467F0() }
 
 //export sub_446950
-func sub_446950() C.int {
-	return C.int(bool2int(motdRoot != nil && !motdRoot.GetFlags().IsHidden()))
-}
+func sub_446950() C.int { return C.int(bool2int(clientMOTDVisible_446950())) }

@@ -121,6 +121,10 @@ func ClientMOTDRequested_69E068() bool {
 	return memmap.Uint32(incomingTransferBase, ClientMOTDRequestedOffset_69E068) != 0
 }
 
+func clientMOTDVisible_446950() bool {
+	return motdRoot != nil && !motdRoot.GetFlags().IsHidden()
+}
+
 func ShowClientMOTD_4467F0() {
 	if EscapeMenuVisible_446360() != 0 || (*legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
 		return

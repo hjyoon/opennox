@@ -18,6 +18,7 @@ const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 const ClientHUDVisibilityAppliedOffset_69A5CC = 811064
 
 const (
+	progressOverlayStartupFrame                 = 2                   // GAME.EXE 00436594 makes frame two a trigger.
 	progressOverlayTriggerFrameOffset_69A924    = 0x69A924 - 0x5D4594 // GAME.EXE 004365AB records the last triggering frame.
 	progressOverlayBackgroundOffset_69B360      = 0x69B360 - 0x5D4594 // GAME.EXE 00436291 caches MenuSystemBG.
 	roundEndOverlayStyleOffset_69A5C8           = 0x69A5C8 - 0x5D4594 // GAME.EXE 00435716 stores the result's background style.
@@ -35,14 +36,16 @@ const roundEndOverlayTextUnits = (roundEndOverlayBackgroundsOffset_69A904 - roun
 func progressOverlayVisible_436550() bool {
 	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
 		gameSetupWindows.connectionDialog_7131E8 != nil || gameSetupWindows.help != nil ||
-		(motdRoot != nil && !motdRoot.GetFlags().IsHidden()) ||
+		clientMOTDVisible_446950() ||
 		rankViewActive_4706A0() != 0 || Nox_gui_console_flagXxx_451410() != 0
+	// Each original branch reads the frame word once after checking its blockers.
 	frame := gameFrame()
-	if !overlayRequested && gameFrame() != 2 {
-		return gameFrame()-memmap.Uint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924) == 1
+	lastTrigger := memmap.PtrUint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924)
+	if overlayRequested || frame == progressOverlayStartupFrame {
+		*lastTrigger = frame
+		return true
 	}
-	*memmap.PtrUint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924) = frame
-	return true
+	return frame-*lastTrigger == 1
 }
 
 func SyncClientHUDVisibility_437100() {

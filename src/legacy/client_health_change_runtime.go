@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -69,10 +68,8 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 		if age > 30 {
 			releaseHealthChange(change)
 		} else if change.drawableID == drawable.NetCode32 {
-			point := view.ToScreenPos(drawable.Pos())
-			// GAME.EXE 0049A746 uses the low DWORD of the signed QWORD truncation.
-			height := legacycrt.TruncateSignedQWORDLow(float64(drawable.ZSizeMax))
-			point.Y -= int(2*age) + int(int16(drawable.Elevation)) + int(height)
+			point := drawableLabelPosition(view, drawable)
+			point.Y -= int(2 * age)
 			drawHealthChangeNumber(point, change, damageColor)
 		}
 		change = next

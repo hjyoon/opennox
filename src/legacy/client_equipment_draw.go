@@ -1,10 +1,8 @@
 package legacy
 
 import (
-	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -61,15 +59,14 @@ func drawBaseThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 func drawTeamFlag_4B9500(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	drawAnimatedWeaponThing(viewport, drawable)
 	if noxflags.HasGame(noxflags.GameModeChat) && drawable.ObjFlags&0x1000000 != 0 {
-		x := int32(viewport.Screen.Min.X) + int32(drawable.WorldPosition.X) - int32(viewport.World.Min.X)
-		y := int32(viewport.Screen.Min.Y) + int32(drawable.WorldPosition.Y) - int32(int16(drawable.Elevation)) -
-			server.X87TruncateSignedDWORD419A70(drawable.ZSizeMax) - int32(viewport.World.Min.Y)
+		point := drawableLabelPosition(viewport, drawable)
 		if team := teamByFlagColor(flagDrawableColor(drawable)); team != nil {
 			render := GetClient().R2()
-			render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(ClientHighlightColor_853BAC()))))
+			render.Data().SetTextColorPacked(ClientHighlightColor_853BAC())
 			name := team.NameUTF16()
 			size, _ := measureWrappedTextNative_43F840(render, nil, name, 0, noxrender.TextPlain)
-			drawStringNative_43F6E0(render, nil, name, image.Pt(int(x-int32(size.X)/2), int(y)), noxrender.TextPlain)
+			point.X = int(int32(point.X) - int32(size.X)/2)
+			drawStringNative_43F6E0(render, nil, name, point, noxrender.TextPlain)
 		}
 	}
 	return 1

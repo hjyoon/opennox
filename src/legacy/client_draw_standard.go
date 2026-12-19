@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"image"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -8,6 +9,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 func init() {
@@ -23,6 +25,14 @@ func init() {
 	client.BindDrawGo(clientDrawParserIDs.slave, drawStaticRandomThing)
 	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, client.DrawDataImageList, wrapDrawParse(parseDoorDraw_44C0F0))
 	client.BindDrawGo(clientDrawParserIDs.door, drawDoor_4BC9E0)
+}
+
+// Drawable captions use signed elevation and the low DWORD from GAME.EXE
+// 00566DCC, called at 0049A746 for health numbers and 004B9546 for flag names.
+func drawableLabelPosition(viewport *noxrender.Viewport, drawable *client.Drawable) image.Point {
+	point := viewport.ToScreenPos(drawable.Pos())
+	height := legacycrt.TruncateSignedQWORDLow(float64(drawable.ZSizeMax))
+	return image.Pt(int(int32(point.X)), int(int32(point.Y)-int32(int16(drawable.Elevation))-height))
 }
 
 func drawStaticThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {

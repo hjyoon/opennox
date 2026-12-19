@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"fmt"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
@@ -21,52 +19,7 @@ func sentryXferRuntimeDeps4F5E50() sentryXferNativeDeps4F5E50 {
 			}
 			return 0
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
-	}
-}
-
-func sentryXferReadWriteUpdateNative4F5E50(
-	cf *cryptfile.CryptFile,
-	data *server.SentryUpdateData,
-	offset int,
-) {
-	switch offset {
-	case sentryCurrentAngleOffset:
-		data.CurrentAngleBits = transferMapUint32_426AC0(cf, data.CurrentAngleBits)
-	case sentryRestAngleOffset:
-		data.RestAngleBits = transferMapUint32_426AC0(cf, data.RestAngleBits)
-	case sentryAngleStepOffset:
-		data.AngleStepBits = transferMapUint32_426AC0(cf, data.AngleStepBits)
-	default:
-		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
-	}
-}
-
-func sentryXferLoadUpdateNative4F5E50(data *server.SentryUpdateData, offset int) uint32 {
-	switch offset {
-	case sentryCurrentAngleOffset:
-		return data.CurrentAngleBits
-	case sentryRestAngleOffset:
-		return data.RestAngleBits
-	case sentryAngleStepOffset:
-		return data.AngleStepBits
-	default:
-		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
-	}
-}
-
-func sentryXferStoreUpdateNative4F5E50(data *server.SentryUpdateData, offset int, value uint32) {
-	switch offset {
-	case sentryCurrentAngleOffset:
-		data.CurrentAngleBits = value
-	case sentryRestAngleOffset:
-		data.RestAngleBits = value
-	case sentryAngleStepOffset:
-		data.AngleStepBits = value
-	default:
-		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -78,37 +31,23 @@ func sentryXferNative4F5E50(
 	return sentryXfer4F5E50(
 		object,
 		sentryXferDeps4F5E50[*server.Object, *server.SentryUpdateData]{
-			loadUpdateData: func(object *server.Object) *server.SentryUpdateData {
-				return object.UpdateDataSentry()
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			loadUpdateData:        (*server.Object).UpdateDataSentry,
+			rwRestAngle: func(data *server.SentryUpdateData) {
+				data.RestAngleBits = transferMapUint32_426AC0(cf, data.RestAngleBits)
 			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
+			rwAngleStep: func(data *server.SentryUpdateData) {
+				data.AngleStepBits = transferMapUint32_426AC0(cf, data.AngleStepBits)
 			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			rwUpdateData: func(data *server.SentryUpdateData, offset int) {
-				sentryXferReadWriteUpdateNative4F5E50(cf, data, offset)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
+			rwCurrentAngle: func(data *server.SentryUpdateData) {
+				data.CurrentAngleBits = transferMapUint32_426AC0(cf, data.CurrentAngleBits)
 			},
 			gameFlags: deps.gameFlags,
-			loadUpdateU32: func(data *server.SentryUpdateData, offset int) uint32 {
-				return sentryXferLoadUpdateNative4F5E50(data, offset)
+			loadRestAngle: func(data *server.SentryUpdateData) uint32 {
+				return data.RestAngleBits
 			},
-			storeUpdateU32: func(data *server.SentryUpdateData, offset int, value uint32) {
-				sentryXferStoreUpdateNative4F5E50(data, offset, value)
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
+			storeCurrentAngle: func(data *server.SentryUpdateData, value uint32) {
+				data.CurrentAngleBits = value
 			},
 		},
 	)

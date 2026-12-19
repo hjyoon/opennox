@@ -25,9 +25,7 @@ func triggerXferRuntimeDeps4F4E50() triggerXferNativeDeps4F4E50 {
 			// TriggerXfer ignores the exact 004F5540 return value.
 			_ = scriptCallbackInitRuntime4F5540(callback)
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -62,25 +60,11 @@ func triggerXferNative4F4E50(
 	return triggerXfer4F4E50(
 		object,
 		triggerXferDeps4F4E50[*server.Object, *server.TriggerUpdateData, unsafe.Pointer]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.TriggerUpdateData {
 				// The original loads this pointer once and does not validate the
 				// allocation or object class. Keep the native pointer width.
 				return (*server.TriggerUpdateData)(object.UpdateData)
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			loadBoxWidth: func(object *server.Object) float32 {
 				return object.Shape.Box.Width
@@ -166,10 +150,6 @@ func triggerXferNative4F4E50(
 			},
 			markAnimationFrame: func(object *server.Object, frame uint32) {
 				object.MarkAnimFrame(frame)
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

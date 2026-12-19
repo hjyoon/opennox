@@ -308,6 +308,9 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 	case "default", "spell-page-pedestal", "gold", "obelisk", "toxic-cloud":
 		result, fields := runOriginalMapValueXferCase(t, cf, obj, tc, transferInventory)
 		return result, fields, ""
+	case "door", "trigger", "sentry":
+		result, fields := runOriginalMapGateXferCase(t, cf, obj, tc, transferInventory)
+		return result, fields, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""

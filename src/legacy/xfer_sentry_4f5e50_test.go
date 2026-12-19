@@ -58,6 +58,11 @@ func (w *sentryXferTestWorld4F5E50) event(name string) {
 	}
 }
 
+func (w *sentryXferTestWorld4F5E50) recordAngleTransfer(offset int) {
+	w.updateRWs = append(w.updateRWs, offset)
+	w.event(fmt.Sprintf("rw-update:%d", offset))
+}
+
 func (w *sentryXferTestWorld4F5E50) deps() sentryXferDeps4F5E50[
 	*sentryXferTestObject4F5E50,
 	*sentryXferTestData4F5E50,
@@ -66,40 +71,61 @@ func (w *sentryXferTestWorld4F5E50) deps() sentryXferDeps4F5E50[
 		*sentryXferTestObject4F5E50,
 		*sentryXferTestData4F5E50,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*sentryXferTestObject4F5E50]{
+			loadStateFrame: func(object *sentryXferTestObject4F5E50) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *sentryXferTestObject4F5E50, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				call := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if call < len(w.modes) {
+					value = w.modes[call]
+				}
+				w.event(fmt.Sprintf("read-mode:%d", call+1))
+				return value
+			},
+			transferInventory: func(version uint16, object *sentryXferTestObject4F5E50, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, sentryXferTestInventoryCall4F5E50{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *sentryXferTestObject4F5E50, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
+		},
 		loadUpdateData: func(object *sentryXferTestObject4F5E50) *sentryXferTestData4F5E50 {
 			w.dataLoads++
 			value := object.data
 			w.event("load-update-data")
 			return value
 		},
-		loadStateFrame: func(object *sentryXferTestObject4F5E50) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
+		rwRestAngle: func(*sentryXferTestData4F5E50) {
+			w.recordAngleTransfer(4)
 		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
+		rwAngleStep: func(*sentryXferTestData4F5E50) {
+			w.recordAngleTransfer(8)
 		},
-		mapReadWrite: func(_ *sentryXferTestObject4F5E50, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
-		},
-		rwUpdateData: func(_ *sentryXferTestData4F5E50, offset int) {
-			w.updateRWs = append(w.updateRWs, offset)
-			w.event(fmt.Sprintf("rw-update:%d", offset))
-		},
-		readMode: func() int32 {
-			call := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if call < len(w.modes) {
-				value = w.modes[call]
-			}
-			w.event(fmt.Sprintf("read-mode:%d", call+1))
-			return value
+		rwCurrentAngle: func(*sentryXferTestData4F5E50) {
+			w.recordAngleTransfer(0)
 		},
 		gameFlags: func(mask uint32) int32 {
 			call := len(w.flagMasks)
@@ -111,30 +137,16 @@ func (w *sentryXferTestWorld4F5E50) deps() sentryXferDeps4F5E50[
 			w.event(fmt.Sprintf("game-flags:%#x", mask))
 			return value
 		},
-		loadUpdateU32: func(data *sentryXferTestData4F5E50, offset int) uint32 {
-			w.updateLoads = append(w.updateLoads, offset)
-			value := data.words[offset/4]
-			w.event(fmt.Sprintf("load-update:%d", offset))
+		loadRestAngle: func(data *sentryXferTestData4F5E50) uint32 {
+			w.updateLoads = append(w.updateLoads, 4)
+			value := data.words[1]
+			w.event("load-update:4")
 			return value
 		},
-		storeUpdateU32: func(data *sentryXferTestData4F5E50, offset int, value uint32) {
-			w.updateStores = append(w.updateStores, offset)
-			data.words[offset/4] = value
-			w.event(fmt.Sprintf("store-update:%d", offset))
-		},
-		transferInventory: func(version uint16, object *sentryXferTestObject4F5E50, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, sentryXferTestInventoryCall4F5E50{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *sentryXferTestObject4F5E50, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
+		storeCurrentAngle: func(data *sentryXferTestData4F5E50, value uint32) {
+			w.updateStores = append(w.updateStores, 0)
+			data.words[0] = value
+			w.event("store-update:0")
 		},
 	}
 }
@@ -314,7 +326,7 @@ func TestSentryXfer4F5E50FailurePrefixesAndField34Restore(t *testing.T) {
 		w.mapResult = 0
 		w.after["map-read-write:61"] = func() { object.field34 = 0x55667788 }
 		deps := w.deps()
-		deps.rwUpdateData = func(*sentryXferTestData4F5E50, int) {
+		deps.rwRestAngle = func(*sentryXferTestData4F5E50) {
 			t.Fatal("map failure dereferenced cached nil UpdateData")
 		}
 
@@ -371,8 +383,8 @@ func TestSentryXfer4F5E50UpdateFaultBeginsAfterCommonTransfer(t *testing.T) {
 	object := &sentryXferTestObject4F5E50{field34: 7}
 	w := newSentryXferTestWorld4F5E50()
 	deps := w.deps()
-	deps.rwUpdateData = func(_ *sentryXferTestData4F5E50, offset int) {
-		w.event(fmt.Sprintf("rw-update:%d", offset))
+	deps.rwRestAngle = func(*sentryXferTestData4F5E50) {
+		w.event("rw-update:4")
 		panic("original nil UpdateData dereference boundary")
 	}
 

@@ -13,11 +13,8 @@ const (
 // GAME.EXE 004F4CB0. Object and update-data identities remain generic so the
 // contract cannot inherit PE32 pointer width.
 type doorXferDeps4F4CB0[O comparable, U any] struct {
-	loadStateFrame        func(O) uint32
+	mapObjectTransferDeps[O]
 	loadUpdateData        func(O) U
-	rwVersion             func(uint16) uint16
-	mapReadWrite          func(O, int32) int32
-	readOnly              func() int32
 	loadCurrentDirection  func(U) int32
 	loadLockCode          func(U) uint8
 	loadTargetDirection   func(U) int32
@@ -37,8 +34,6 @@ type doorXferDeps4F4CB0[O comparable, U any] struct {
 	storeTileX            func(U, int32)
 	storeTileY            func(U, int32)
 	storeLockCode         func(U, uint8)
-	transferInventory     func(uint16, O, int32) int32
-	storeStateFrame       func(O, uint32)
 }
 
 func doorXferTileCoordinate4F4CB0(
@@ -56,26 +51,13 @@ func doorXferTileCoordinate4F4CB0(
 	return truncQwordLow(scaled)
 }
 
-// doorXferTruncSignedQwordLow4F4CB0 models the low dword returned by the
-// original helper at 00566DCC. Invalid x87 conversions produce integer
-// indefinite 0x8000000000000000, whose low dword is zero.
-func doorXferTruncSignedQwordLow4F4CB0(value float64) int32 {
-	if math.IsNaN(value) || value >= 0x1p63 || value < -0x1p63 {
-		return 0
-	}
-	return int32(int64(math.Trunc(value)))
-}
-
 func doorXferFractionalDirection4F4CB0(direction int32) int16 {
 	shifted := int32(uint32(direction) << 8)
 	return int16(shifted / 32)
 }
 
-// doorXfer4F4CB0 preserves the original entry-time StateFrame and UpdateData
-// caches, signed version branches, exact-zero write cache, exact-one read
-// application, 32-bit wrapping direction arithmetic, x87 tile conversion,
-// live inventory gate, and failure prefixes. There are deliberately no
-// object, update-data, or direction-index guards.
+// doorXfer4F4CB0 applies the serialized door direction and lock, and attaches
+// the door to its wall on read.
 func doorXfer4F4CB0[O comparable, U any](
 	object O,
 	deps doorXferDeps4F4CB0[O, U],
@@ -83,19 +65,16 @@ func doorXfer4F4CB0[O comparable, U any](
 	savedStateFrame := deps.loadStateFrame(object)
 	update := deps.loadUpdateData(object)
 
-	versionWord := deps.rwVersion(doorXferCurrentVersion4F4CB0)
+	versionWord, ok := deps.transferObject(object, doorXferCurrentVersion4F4CB0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(doorXferCurrentVersion4F4CB0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	var direction int32
 	var lockCode int32
 	var targetDirection int32
-	if deps.readOnly() == 0 {
+	if deps.readMode() == 0 {
 		direction = deps.loadCurrentDirection(update)
 		lockCode = int32(deps.loadLockCode(update))
 		targetDirection = deps.loadTargetDirection(update)
@@ -108,7 +87,7 @@ func doorXfer4F4CB0[O comparable, U any](
 		targetDirection = deps.rwTargetDirection(targetDirection)
 	}
 
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		deps.storeCurrentDirection(update, direction)
 		deps.storeFractionalDir(update, doorXferFractionalDirection4F4CB0(direction))
 		deps.storeTargetDirection(update, targetDirection)
@@ -127,12 +106,5 @@ func doorXfer4F4CB0[O comparable, U any](
 		deps.storeLockCode(update, uint8(lockCode))
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

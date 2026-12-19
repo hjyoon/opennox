@@ -122,35 +122,49 @@ func (w *doorXferTestWorld4F4CB0) deps() doorXferDeps4F4CB0[
 		*doorXferTestObject4F4CB0,
 		*doorXferTestUpdate4F4CB0,
 	]{
-		loadStateFrame: func(object *doorXferTestObject4F4CB0) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
+		mapObjectTransferDeps: mapObjectTransferDeps[*doorXferTestObject4F4CB0]{
+			loadStateFrame: func(object *doorXferTestObject4F4CB0) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.versionTransfers = append(w.versionTransfers, value)
+				w.event("rw-version")
+				return w.version
+			},
+			mapReadWrite: func(object *doorXferTestObject4F4CB0, version int32) int32 {
+				w.mapCalls = append(w.mapCalls, doorXferMapCall4F4CB0{object: object, version: version})
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				w.readOnlyCalls++
+				value := w.readOnlyDefault
+				if w.readOnlyCalls <= len(w.readOnlyValues) {
+					value = w.readOnlyValues[w.readOnlyCalls-1]
+				}
+				w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
+				return value
+			},
+			transferInventory: func(version uint16, object *doorXferTestObject4F4CB0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, doorXferInventoryCall4F4CB0{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *doorXferTestObject4F4CB0, value uint32) {
+				w.field34Stores++
+				w.event("store-field34")
+				object.field34 = value
+			},
 		},
 		loadUpdateData: func(object *doorXferTestObject4F4CB0) *doorXferTestUpdate4F4CB0 {
 			w.updateLoads++
 			value := object.update
 			w.event("load-update")
-			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.versionTransfers = append(w.versionTransfers, value)
-			w.event("rw-version")
-			return w.version
-		},
-		mapReadWrite: func(object *doorXferTestObject4F4CB0, version int32) int32 {
-			w.mapCalls = append(w.mapCalls, doorXferMapCall4F4CB0{object: object, version: version})
-			w.event("map-read-write")
-			return w.mapResult
-		},
-		readOnly: func() int32 {
-			w.readOnlyCalls++
-			value := w.readOnlyDefault
-			if w.readOnlyCalls <= len(w.readOnlyValues) {
-				value = w.readOnlyValues[w.readOnlyCalls-1]
-			}
-			w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
 			return value
 		},
 		loadCurrentDirection: func(update *doorXferTestUpdate4F4CB0) int32 {
@@ -233,7 +247,7 @@ func (w *doorXferTestWorld4F4CB0) deps() doorXferDeps4F4CB0[
 		truncQwordLow: func(value float64) int32 {
 			w.truncValues = append(w.truncValues, value)
 			w.event(fmt.Sprintf("trunc:%d", len(w.truncValues)))
-			return doorXferTruncSignedQwordLow4F4CB0(value)
+			return x87TruncQwordLow(value)
 		},
 		attachWall: func(object *doorXferTestObject4F4CB0, tileX, tileY int32) {
 			w.attachCalls = append(w.attachCalls, doorXferAttachCall4F4CB0{
@@ -255,18 +269,6 @@ func (w *doorXferTestWorld4F4CB0) deps() doorXferDeps4F4CB0[
 			w.lockStores++
 			w.event("store-lock")
 			update.lockCode = value
-		},
-		transferInventory: func(version uint16, object *doorXferTestObject4F4CB0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, doorXferInventoryCall4F4CB0{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *doorXferTestObject4F4CB0, value uint32) {
-			w.field34Stores++
-			w.event("store-field34")
-			object.field34 = value
 		},
 	}
 }
@@ -547,7 +549,7 @@ func TestDoorXfer4F4CB0Arithmetic(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := doorXferTileCoordinate4F4CB0(
-				tc.offset, tc.position, doorXferTruncSignedQwordLow4F4CB0,
+				tc.offset, tc.position, x87TruncQwordLow,
 			); got != tc.want {
 				t.Fatalf("tile(%d,%v) = %d, want %d", tc.offset, tc.position, got, tc.want)
 			}
@@ -555,7 +557,7 @@ func TestDoorXfer4F4CB0Arithmetic(t *testing.T) {
 	}
 
 	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0x1p63, -0x1p63 - 2048} {
-		if got := doorXferTruncSignedQwordLow4F4CB0(value); got != 0 {
+		if got := x87TruncQwordLow(value); got != 0 {
 			t.Errorf("invalid trunc(%v) = %d, want 0", value, got)
 		}
 	}

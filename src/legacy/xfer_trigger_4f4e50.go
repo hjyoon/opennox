@@ -24,11 +24,8 @@ const (
 // update-data, and script-data identities remain generic so the contract
 // cannot inherit PE32 pointer width.
 type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
-	loadStateFrame     func(O) uint32
+	mapObjectTransferDeps[O]
 	loadUpdateData     func(O) U
-	rwVersion          func(uint16) uint16
-	mapReadWrite       func(O, int32) int32
-	readOnly           func() int32
 	loadBoxWidth       func(O) float32
 	loadBoxHeight      func(O) float32
 	truncFloatDword    func(float32) int32
@@ -56,8 +53,6 @@ type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
 	rwAnimationFrame   func(O)
 	loadAnimationFrame func(O) uint32
 	markAnimationFrame func(O, uint32)
-	transferInventory  func(uint16, O, int32) int32
-	storeStateFrame    func(O, uint32)
 }
 
 // triggerXferTruncFloatDword4F4E50 models the low dword returned by the x87
@@ -67,12 +62,8 @@ func triggerXferTruncFloatDword4F4E50(value float32) int32 {
 	return x87TruncQwordLow(float64(value))
 }
 
-// triggerXfer4F4E50 preserves the original entry-time StateFrame and UpdateData
-// caches, signed version branches, truthy shape-read mode, exact-one legacy
-// skips/team/animation/inventory gates, shared scratch reuse, callback order,
-// live SyncAnimFrame/StateFrame reads, and failure prefixes. There are deliberately no
-// object, update-data, shape, or class guards. The native adapter separately
-// preserves the original null script-data to null callback-context mapping.
+// triggerXfer4F4E50 transfers the trigger's shape, script callbacks and
+// filters before restoring inventory.
 func triggerXfer4F4E50[O comparable, U any, S any](
 	object O,
 	deps triggerXferDeps4F4E50[O, U, S],
@@ -80,18 +71,15 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 	savedStateFrame := deps.loadStateFrame(object)
 	update := deps.loadUpdateData(object)
 
-	versionWord := deps.rwVersion(triggerXferCurrentVersion4F4E50)
+	versionWord, ok := deps.transferObject(object, triggerXferCurrentVersion4F4E50)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(triggerXferCurrentVersion4F4E50) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	var scratch uint32
 	var heightScratch uint32
-	if deps.readOnly() == 0 {
+	if deps.readMode() == 0 {
 		scratch = uint32(deps.truncFloatDword(deps.loadBoxWidth(object)))
 		heightScratch = uint32(deps.truncFloatDword(deps.loadBoxHeight(object)))
 		scratch = uint32(deps.rwBoxWidth(int32(scratch)))
@@ -137,7 +125,7 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 		}
 	}
 
-	if deps.readOnly() == 1 && version < triggerXferCollideVersion4F4E50 {
+	if deps.readMode() == 1 && version < triggerXferCollideVersion4F4E50 {
 		for range 4 {
 			count := deps.rwLegacyCount(uint8(scratch))
 			scratch = scratch&0xffffff00 | uint32(count)
@@ -147,11 +135,11 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 
 	deps.rwClassInclude(update)
 	deps.rwClassExclude(update)
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		deps.storeTeamInclude(update, 0)
 		deps.storeTeamExclude(update, 0)
 	}
-	if deps.readOnly() == 0 || version >= triggerXferTeamsVersion4F4E50 {
+	if deps.readMode() == 0 || version >= triggerXferTeamsVersion4F4E50 {
 		deps.rwTeamInclude(update)
 		deps.rwTeamExclude(update)
 	}
@@ -160,17 +148,10 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 		deps.rwState(update)
 		deps.rwSavedStateByte(update)
 		deps.rwAnimationFrame(object)
-		if deps.readOnly() == 1 {
+		if deps.readMode() == 1 {
 			deps.markAnimationFrame(object, deps.loadAnimationFrame(object))
 		}
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

@@ -19,9 +19,7 @@ func doorXferRuntimeDeps4F4CB0() doorXferNativeDeps4F4CB0 {
 		attachWall: func(object *server.Object, tileX, tileY int32) {
 			doorAttachWallNative410360(object, tileX, tileY)
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -33,25 +31,11 @@ func doorXferNative4F4CB0(
 	return doorXfer4F4CB0(
 		object,
 		doorXferDeps4F4CB0[*server.Object, *server.DoorUpdateData]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.DoorUpdateData {
 				// This direct native-width load is intentional. The original transfer
 				// does not validate the allocation or the object's class.
 				return object.UpdateDataDoor()
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			loadCurrentDirection: func(update *server.DoorUpdateData) int32 {
 				return update.CurrentDirection
@@ -91,7 +75,7 @@ func doorXferNative4F4CB0(
 			loadPositionY: func(object *server.Object) float32 {
 				return object.WorldPosition.Y
 			},
-			truncQwordLow: doorXferTruncSignedQwordLow4F4CB0,
+			truncQwordLow: x87TruncQwordLow,
 			attachWall:    deps.attachWall,
 			storeTileX: func(update *server.DoorUpdateData, value int32) {
 				update.TileX = value
@@ -101,10 +85,6 @@ func doorXferNative4F4CB0(
 			},
 			storeLockCode: func(update *server.DoorUpdateData, value uint8) {
 				update.LockCode = value
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

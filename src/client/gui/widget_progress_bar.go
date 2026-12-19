@@ -103,16 +103,14 @@ func drawPlainProgressBar_4CAFF0(win *Window, draw *WindowData) int {
 	x, y := int32(position.X), int32(position.Y)
 	width, height := int32(size.X), int32(size.Y)
 	percent := progressBarPercent(win)
-	if background := draw.BackgroundColor(); background.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.Data().SetColor2(background)
-		r.DrawRectFilledOpaque(int(x), int(y), int(width), int(height), background)
+	if background := draw.BgColorVal; setControlPrimitiveColor(r, background) {
+		r.DrawRectFilledOpaquePacked(int(x), int(y), int(width), int(height), background)
 	}
-	if fill := draw.HighlightColor(); fill.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.Data().SetColor2(fill)
+	if fill := draw.HlColorVal; setControlPrimitiveColor(r, fill) {
 		fillWidth := progressBarFillWidth_4CB067(width, percent)
-		r.DrawRectFilledOpaque(int(x), int(y), int(fillWidth), int(height), fill)
+		r.DrawRectFilledOpaquePacked(int(x), int(y), int(fillWidth), int(height), fill)
 	}
-	if textColor := draw.TextColor(); textColor.Color32() != noxcolor.Transparent32RGBA5551 {
+	if textColor := draw.TextColorVal; textColor != noxcolor.Transparent32RGBA5551 {
 		if win.GetFlags().Has(StatusSmoothText) {
 			r.SetTextSmooting(true)
 		}
@@ -121,16 +119,15 @@ func drawPlainProgressBar_4CAFF0(win *Window, draw *WindowData) int {
 		textSize := r.GetStringSizeWrapped(font, text, 64)
 		textX := x + width/2 - int32(textSize.X)/2
 		textY := y + height/2 - int32(textSize.Y)/2 + 1
-		r.Data().SetTextColor(textColor)
+		r.Data().SetTextColorPacked(textColor)
 		r.DrawStringWrapped(font, text, image.Rectangle{
 			Min: image.Pt(int(textX), int(textY)),
 			Max: image.Pt(int(textX+width), int(textY)),
 		})
 		r.SetTextSmooting(false)
 	}
-	if border := draw.EnabledColor(); border.Color32() != noxcolor.Transparent32RGBA5551 {
-		r.Data().SetColor2(border)
-		r.DrawBorder(int(x), int(y), int(width), int(height), border)
+	if border := draw.EnColorVal; setControlPrimitiveColor(r, border) {
+		r.DrawBorderPacked(int(x), int(y), int(width), int(height), border)
 	}
 	return 1
 }

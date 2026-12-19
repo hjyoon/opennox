@@ -72,11 +72,11 @@ func TestStaticTextDrawKeepsOriginalCenteredLineSpacing(t *testing.T) {
 	face := r.Fonts.DefaultFont()
 	pos, size := win.GlobalPos(), win.Size()
 	following := image.Pt(250, 12)
-	border, textColor := noxcolor.RGBA5551(0x001f), noxcolor.RGBA5551(0x7fff)
+	textColor := noxcolor.RGBA5551(0x7fff)
 
 	want := noximage.NewImage16(r.Data().RenderBounds())
 	r.SetPixBuffer(want)
-	r.DrawBorder(pos.X, pos.Y, size.X, size.Y, border)
+	r.DrawBorderPacked(pos.X, pos.Y, size.X, size.Y, draw.EnColorVal)
 	r.Data().SetTextColor(textColor)
 	r.SetTextSmooting(true)
 	lineY := pos.Y + size.Y/2 - r.GetStringSizeWrapped(face, label, size.X).Y/2
@@ -94,8 +94,8 @@ func TestStaticTextDrawKeepsOriginalCenteredLineSpacing(t *testing.T) {
 	r.SetTextSmooting(true)
 	win.Draw()
 	r.DrawString(face, "g", following)
-	if r.Data().Color2() != border {
-		t.Fatalf("final primitive color = %v, want %v", r.Data().Color2(), border)
+	if r.Data().Color2Packed() != draw.EnColorVal {
+		t.Fatalf("final primitive color = %#08x, want %#08x", r.Data().Color2Packed(), draw.EnColorVal)
 	}
 	if !slices.Equal(got.Pix, want.Pix) {
 		t.Fatal("plain static text pixels differ from the original frame and line positions")

@@ -5,8 +5,6 @@ import (
 	"runtime"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
@@ -756,8 +754,9 @@ func drawDefaultWindow_46B370(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	gpos := win.GlobalPos()
 	if !win.Flags.Has(StatusImage) {
-		if draw.BackgroundColor().Color32() != noxcolor.TransparentRGBA5551.Color32() {
-			g.r.DrawRectFilledOpaque(gpos.X, gpos.Y, win.Size().X, win.Size().Y, draw.BackgroundColor())
+		if setControlPrimitiveColor(g.r, draw.BgColorVal) {
+			size := win.Size()
+			g.r.DrawRectFilledOpaquePacked(gpos.X, gpos.Y, size.X, size.Y, draw.BgColorVal)
 		}
 		return 1
 	}

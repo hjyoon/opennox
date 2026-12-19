@@ -194,27 +194,22 @@ func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
 	} else if draw.StateFlags&0x2 != 0 {
 		border = draw.HlColorVal
 	}
-	if background != noxcolor.Transparent32RGBA5551 {
-		fill := noxcolor.RGBA5551(background)
-		r.Data().SetColor2(fill)
-		r.DrawRectFilledOpaque(pos.X+1, pos.Y+1, size.X-2, size.Y-2, fill)
+	if setControlPrimitiveColor(r, background) {
+		r.DrawRectFilledOpaquePacked(pos.X+1, pos.Y+1, size.X-2, size.Y-2, background)
 	}
-	if border != noxcolor.Transparent32RGBA5551 {
-		outline := noxcolor.RGBA5551(border)
-		r.Data().SetColor2(outline)
-		r.DrawBorder(pos.X, pos.Y, size.X, size.Y, outline)
+	if setControlPrimitiveColor(r, border) {
+		r.DrawBorderPacked(pos.X, pos.Y, size.X, size.Y, border)
 	}
 	data := (*StaticTextData)(win.WidgetData)
 	if data.Text == nil || draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
 	face := draw.Font()
-	textColor := noxcolor.RGBA5551(draw.TextColorVal)
-	glowColor := noxcolor.RGBA5551(draw.EnColorVal)
+	textColor, glowColor := draw.TextColorVal, draw.EnColorVal
 	if draw.StateFlags&0x4 != 0 {
-		glowColor = noxcolor.RGBA5551(draw.SelColorVal)
+		glowColor = draw.SelColorVal
 	}
-	r.Data().SetTextColor(textColor)
+	r.Data().SetTextColorPacked(textColor)
 	// 00488E11 passes the borrowed WCHAR buffer directly to the renderer.
 	text := alloc.String16Units(data.Text)
 	textSize := r.GetStringSizeWrappedUTF16(face, text, size.X, noxrender.TextPlain)
@@ -271,14 +266,14 @@ func staticTextCenteredLineEnd_488F87(r *noxrender.NoxRender, face font.Face, te
 }
 
 // The plain draw paths at 00488E84, 004890D8 and 004891E8 paint the same glow.
-func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text []uint16, pos image.Point, width int, textColor, glowColor noxcolor.Color16, glow bool) {
+func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text []uint16, pos image.Point, width int, textColor, glowColor uint32, glow bool) {
 	rect := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, 0))}
 	if glow {
-		r.Data().SetTextColor(glowColor)
+		r.Data().SetTextColorPacked(glowColor)
 		for _, offset := range [...]image.Point{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
 			r.DrawStringWrappedUTF16(face, text, rect.Add(offset), noxrender.TextPlain)
 		}
-		r.Data().SetTextColor(textColor)
+		r.Data().SetTextColorPacked(textColor)
 	}
 	r.DrawStringWrappedUTF16(face, text, rect, noxrender.TextPlain)
 }
@@ -307,7 +302,7 @@ func StaticDrawWithImage(win *Window, draw *WindowData) int {
 		face := draw.Font()
 		// The image draw at 0048960F also keeps the borrowed WCHAR buffer.
 		text := alloc.String16Units(data.Text)
-		r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+		r.Data().SetTextColorPacked(draw.TextColorVal)
 		pos.Y += size.Y/2 - r.FontHeight(face)/2
 		if data.Center != 0 {
 			textWidth := r.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X

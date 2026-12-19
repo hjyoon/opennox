@@ -20,7 +20,7 @@ const (
 // legacyMapObjectRecordDeps_4F4170 represents the original operations on
 // objects and IDs at native pointer widths.
 type legacyMapObjectRecordDeps_4F4170[O comparable, P comparable] struct {
-	readMode func() int32
+	mapObjectIDTransferDeps[O, P]
 
 	storeStateFrame func(O, uint32)
 	transferExtent  func(O)
@@ -39,14 +39,6 @@ type legacyMapObjectRecordDeps_4F4170[O comparable, P comparable] struct {
 	loadPositionY           func(O) float32
 	storeNewPositionX       func(O, float32)
 	storeNewPositionY       func(O, float32)
-
-	loadIDPointer   func(O) P
-	stringLength    func(P) uintptr
-	transferByte    func(uint8) uint8
-	allocateID      func(uint16) P
-	storeIDPointer  func(O, P)
-	transferIDBytes func(P, uint8)
-	terminateID     func(P, uint8)
 
 	transferTeamID    func(O)
 	loadInventoryHead func(O) O
@@ -134,27 +126,8 @@ func transferLegacyMapObjectRecord_4F4170[O comparable, P comparable](
 		deps.transferPositionY(object)
 	}
 
-	if objectRecordVersion >= 10 {
-		var zeroPointer P
-		objectID := deps.loadIDPointer(object)
-		var idLength uint8
-		if objectID != zeroPointer {
-			idLength = uint8(deps.stringLength(objectID))
-		}
-		idLength = deps.transferByte(idLength)
-		if deps.readMode() == 1 && idLength != 0 {
-			objectID = deps.allocateID(uint16(idLength) + 1)
-			deps.storeIDPointer(object, objectID)
-			if objectID == zeroPointer {
-				return 0
-			}
-		}
-		objectID = deps.loadIDPointer(object)
-		deps.transferIDBytes(objectID, idLength)
-		objectID = deps.loadIDPointer(object)
-		if objectID != zeroPointer {
-			deps.terminateID(objectID, idLength)
-		}
+	if objectRecordVersion >= 10 && !transferMapObjectID_4F4713(object, deps.mapObjectIDTransferDeps) {
+		return 0
 	}
 
 	if objectRecordVersion >= 20 {

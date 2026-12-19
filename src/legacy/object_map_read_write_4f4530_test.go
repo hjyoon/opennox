@@ -109,14 +109,50 @@ func popObjectMap4F4530[T any](values *[]T, fallback T) T {
 
 func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int] {
 	return mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int]{
+		mapObjectIDTransferDeps: mapObjectIDTransferDeps[*objectMapTestObject4F4530, int]{
+			readMode: func() int32 {
+				w.readOnlyCalls++
+				w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
+				return popObjectMap4F4530(&w.readOnlyValues, w.readOnlyValue)
+			},
+			loadIDPointer: func(object *objectMapTestObject4F4530) int {
+				w.event("load-id:" + objectMapTestName4F4530(object))
+				return object.id
+			},
+			stringLength: func(pointer int) uintptr {
+				w.event("strlen")
+				return w.idLengths[pointer]
+			},
+			transferByte: func(value uint8) uint8 {
+				w.u8Calls++
+				w.event(fmt.Sprintf("rw-u8:%d", w.u8Calls))
+				w.u8Args = append(w.u8Args, value)
+				if w.readMode {
+					return popObjectMap4F4530(&w.u8Inputs, value)
+				}
+				return value
+			},
+			allocateID: func(size uint16) int {
+				w.event("allocate-id")
+				w.allocations = append(w.allocations, size)
+				return w.allocateID
+			},
+			storeIDPointer: func(object *objectMapTestObject4F4530, pointer int) {
+				w.event("store-id:" + objectMapTestName4F4530(object))
+				object.id = pointer
+			},
+			transferIDBytes: func(pointer int, length uint8) {
+				w.event("rw-id")
+				w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
+			},
+			terminateID: func(pointer int, length uint8) {
+				w.event("terminate-id")
+				w.terminations = append(w.terminations, [2]int{pointer, int(length)})
+			},
+		},
 		loadStateFrame: func(object *objectMapTestObject4F4530) uint32 {
 			w.event("load-field34:" + objectMapTestName4F4530(object))
 			return object.field34
-		},
-		readMode: func() int32 {
-			w.readOnlyCalls++
-			w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
-			return popObjectMap4F4530(&w.readOnlyValues, w.readOnlyValue)
 		},
 		transferUint16: func(value uint16) uint16 {
 			w.u16Calls++
@@ -196,15 +232,6 @@ func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapT
 			w.event("extended-admission:" + objectMapTestName4F4530(object))
 			return w.admission
 		},
-		transferByte: func(value uint8) uint8 {
-			w.u8Calls++
-			w.event(fmt.Sprintf("rw-u8:%d", w.u8Calls))
-			w.u8Args = append(w.u8Args, value)
-			if w.readMode {
-				return popObjectMap4F4530(&w.u8Inputs, value)
-			}
-			return value
-		},
 		loadFlags: func(object *objectMapTestObject4F4530) uint32 {
 			w.event("load-flags:" + objectMapTestName4F4530(object))
 			return object.flags
@@ -227,31 +254,6 @@ func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapT
 		},
 		setOff: func(object *objectMapTestObject4F4530) {
 			w.event("set-off:" + objectMapTestName4F4530(object))
-		},
-		loadIDPointer: func(object *objectMapTestObject4F4530) int {
-			w.event("load-id:" + objectMapTestName4F4530(object))
-			return object.id
-		},
-		stringLength: func(pointer int) uintptr {
-			w.event("strlen")
-			return w.idLengths[pointer]
-		},
-		allocateID: func(size uint16) int {
-			w.event("allocate-id")
-			w.allocations = append(w.allocations, size)
-			return w.allocateID
-		},
-		storeIDPointer: func(object *objectMapTestObject4F4530, pointer int) {
-			w.event("store-id:" + objectMapTestName4F4530(object))
-			object.id = pointer
-		},
-		transferIDBytes: func(pointer int, length uint8) {
-			w.event("rw-id")
-			w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
-		},
-		terminateID: func(pointer int, length uint8) {
-			w.event("terminate-id")
-			w.terminations = append(w.terminations, [2]int{pointer, int(length)})
 		},
 		transferTeamID: func(object *objectMapTestObject4F4530) {
 			w.event("rw-team:" + objectMapTestName4F4530(object))

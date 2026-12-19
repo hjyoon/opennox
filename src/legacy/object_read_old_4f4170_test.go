@@ -91,9 +91,44 @@ func popFirst4F4170[T any](values *[]T, fallback T) T {
 
 func (w *objectReadOldTestWorld4F4170) deps() legacyMapObjectRecordDeps_4F4170[*objectReadOldTestObject4F4170, int] {
 	return legacyMapObjectRecordDeps_4F4170[*objectReadOldTestObject4F4170, int]{
-		readMode: func() int32 {
-			w.event("read-only")
-			return popFirst4F4170(&w.readOnlyValues, w.readOnlyValue)
+		mapObjectIDTransferDeps: mapObjectIDTransferDeps[*objectReadOldTestObject4F4170, int]{
+			readMode: func() int32 {
+				w.event("read-only")
+				return popFirst4F4170(&w.readOnlyValues, w.readOnlyValue)
+			},
+			loadIDPointer: func(object *objectReadOldTestObject4F4170) int {
+				w.event("load-id:" + objectReadOldTestName4F4170(object))
+				return object.id
+			},
+			stringLength: func(pointer int) uintptr {
+				w.event("strlen")
+				return w.idLengths[pointer]
+			},
+			transferByte: func(value uint8) uint8 {
+				w.event("rw-u8")
+				w.u8Args = append(w.u8Args, value)
+				if w.readMode {
+					return popFirst4F4170(&w.u8Inputs, value)
+				}
+				return value
+			},
+			allocateID: func(size uint16) int {
+				w.event("allocate-id")
+				w.allocated = append(w.allocated, size)
+				return w.allocateID
+			},
+			storeIDPointer: func(object *objectReadOldTestObject4F4170, pointer int) {
+				w.event("store-id:" + objectReadOldTestName4F4170(object))
+				object.id = pointer
+			},
+			transferIDBytes: func(pointer int, length uint8) {
+				w.event("rw-id")
+				w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
+			},
+			terminateID: func(pointer int, length uint8) {
+				w.event("terminate-id")
+				w.terminations = append(w.terminations, [2]int{pointer, int(length)})
+			},
 		},
 		storeStateFrame: func(object *objectReadOldTestObject4F4170, value uint32) {
 			w.event("store-field34:" + objectReadOldTestName4F4170(object))
@@ -170,39 +205,6 @@ func (w *objectReadOldTestWorld4F4170) deps() legacyMapObjectRecordDeps_4F4170[*
 		storeNewPositionY: func(object *objectReadOldTestObject4F4170, value float32) {
 			w.event("store-new-position-y:" + objectReadOldTestName4F4170(object))
 			object.newY = value
-		},
-		loadIDPointer: func(object *objectReadOldTestObject4F4170) int {
-			w.event("load-id:" + objectReadOldTestName4F4170(object))
-			return object.id
-		},
-		stringLength: func(pointer int) uintptr {
-			w.event("strlen")
-			return w.idLengths[pointer]
-		},
-		transferByte: func(value uint8) uint8 {
-			w.event("rw-u8")
-			w.u8Args = append(w.u8Args, value)
-			if w.readMode {
-				return popFirst4F4170(&w.u8Inputs, value)
-			}
-			return value
-		},
-		allocateID: func(size uint16) int {
-			w.event("allocate-id")
-			w.allocated = append(w.allocated, size)
-			return w.allocateID
-		},
-		storeIDPointer: func(object *objectReadOldTestObject4F4170, pointer int) {
-			w.event("store-id:" + objectReadOldTestName4F4170(object))
-			object.id = pointer
-		},
-		transferIDBytes: func(pointer int, length uint8) {
-			w.event("rw-id")
-			w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
-		},
-		terminateID: func(pointer int, length uint8) {
-			w.event("terminate-id")
-			w.terminations = append(w.terminations, [2]int{pointer, int(length)})
 		},
 		transferTeamID: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-team:" + objectReadOldTestName4F4170(object))

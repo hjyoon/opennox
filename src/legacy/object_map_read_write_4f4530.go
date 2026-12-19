@@ -23,11 +23,48 @@ const (
 	objectMapStatusMask4F4530      = uint32(0x0000005e)
 )
 
+type mapObjectIDTransferDeps[O comparable, P comparable] struct {
+	readMode        func() int32
+	loadIDPointer   func(O) P
+	stringLength    func(P) uintptr
+	transferByte    func(uint8) uint8
+	allocateID      func(uint16) P
+	storeIDPointer  func(O, P)
+	transferIDBytes func(P, uint8)
+	terminateID     func(P, uint8)
+}
+
+// GAME.EXE shares this ID format between the legacy block at 004F4281 and the
+// modern block at 004F4713. Both reload the destination after the data transfer.
+func transferMapObjectID_4F4713[O comparable, P comparable](object O, deps mapObjectIDTransferDeps[O, P]) bool {
+	var zeroPointer P
+	objectID := deps.loadIDPointer(object)
+	var idLength uint8
+	if objectID != zeroPointer {
+		idLength = uint8(deps.stringLength(objectID))
+	}
+	idLength = deps.transferByte(idLength)
+	if deps.readMode() == 1 && idLength != 0 {
+		objectID = deps.allocateID(uint16(idLength) + 1)
+		deps.storeIDPointer(object, objectID)
+		if objectID == zeroPointer {
+			return false
+		}
+	}
+	objectID = deps.loadIDPointer(object)
+	deps.transferIDBytes(objectID, idLength)
+	objectID = deps.loadIDPointer(object)
+	if objectID != zeroPointer {
+		deps.terminateID(objectID, idLength)
+	}
+	return true
+}
+
 // mapObjectRecordDeps_4F4530 represents GAME.EXE's object-map accesses at
 // native pointer widths. readMode models the global at 00974E38.
 type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
+	mapObjectIDTransferDeps[O, P]
 	loadStateFrame       func(O) uint32
-	readMode             func() int32
 	transferUint16       func(uint16) uint16
 	transferLegacyRecord func(O, int32, int32) int32
 
@@ -47,19 +84,11 @@ type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
 	storeNewPositionY func(O, float32)
 
 	needsExtendedRecord func(O) int8
-	transferByte        func(uint8) uint8
 	loadFlags           func(O) uint32
 	transferUint32      func(uint32) uint32
 	storeFlags          func(O, uint32)
 	setOn               func(O)
 	setOff              func(O)
-
-	loadIDPointer   func(O) P
-	stringLength    func(P) uintptr
-	allocateID      func(uint16) P
-	storeIDPointer  func(O, P)
-	transferIDBytes func(P, uint8)
-	terminateID     func(P, uint8)
 
 	transferTeamID    func(O)
 	loadInventoryHead func(O) O
@@ -164,25 +193,8 @@ func transferMapObjectRecord_4F4530[O comparable, P comparable](
 		}
 	}
 
-	var zeroPointer P
-	objectID := deps.loadIDPointer(object)
-	var idLength uint8
-	if objectID != zeroPointer {
-		idLength = uint8(deps.stringLength(objectID))
-	}
-	idLength = deps.transferByte(idLength)
-	if deps.readMode() == 1 && idLength != 0 {
-		objectID = deps.allocateID(uint16(idLength) + 1)
-		deps.storeIDPointer(object, objectID)
-		if objectID == zeroPointer {
-			return 0
-		}
-	}
-	objectID = deps.loadIDPointer(object)
-	deps.transferIDBytes(objectID, idLength)
-	objectID = deps.loadIDPointer(object)
-	if objectID != zeroPointer {
-		deps.terminateID(objectID, idLength)
+	if !transferMapObjectID_4F4713(object, deps.mapObjectIDTransferDeps) {
+		return 0
 	}
 
 	deps.transferTeamID(object)

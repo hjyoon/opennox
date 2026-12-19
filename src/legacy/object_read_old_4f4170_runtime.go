@@ -9,7 +9,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -50,12 +49,7 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 ) int32 {
 	return transferLegacyMapObjectRecord_4F4170(object, baseRecordVersion, objectRecordVersion,
 		legacyMapObjectRecordDeps_4F4170[*server.Object, unsafe.Pointer]{
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
+			mapObjectIDTransferDeps: mapObjectIDTransferRuntimeDeps_4F4713(cf),
 			storeStateFrame: func(object *server.Object, value uint32) {
 				object.StateFrame = value
 			},
@@ -107,26 +101,6 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 			},
 			storeNewPositionY: func(object *server.Object, value float32) {
 				object.NextPosition.Y = value
-			},
-			loadIDPointer: func(object *server.Object) unsafe.Pointer {
-				return object.IDPtr
-			},
-			stringLength: func(pointer unsafe.Pointer) uintptr {
-				return uintptr(len(alloc.GoString((*byte)(pointer))))
-			},
-			transferByte: func(value uint8) uint8 {
-				return transferMapByte_426AC0(cf, value)
-			},
-			allocateID: func(size uint16) unsafe.Pointer {
-				pointer, _ := alloc.Calloc(1, uintptr(size))
-				return pointer
-			},
-			storeIDPointer: (*server.Object).AdoptMapID,
-			transferIDBytes: func(pointer unsafe.Pointer, length uint8) {
-				_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), int(length)))
-			},
-			terminateID: func(pointer unsafe.Pointer, length uint8) {
-				*(*byte)(unsafe.Add(pointer, uintptr(length))) = 0
 			},
 			transferTeamID: func(object *server.Object) {
 				object.TeamVal.ID = server.TeamID(transferMapByte_426AC0(cf, uint8(object.TeamVal.ID)))

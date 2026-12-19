@@ -11,6 +11,37 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func mapObjectIDTransferRuntimeDeps_4F4713(cf *cryptfile.CryptFile) mapObjectIDTransferDeps[*server.Object, unsafe.Pointer] {
+	return mapObjectIDTransferDeps[*server.Object, unsafe.Pointer]{
+		readMode: func() int32 {
+			if cf.ReadOnly() {
+				return 1
+			}
+			return 0
+		},
+		loadIDPointer: func(object *server.Object) unsafe.Pointer {
+			return object.IDPtr
+		},
+		stringLength: func(pointer unsafe.Pointer) uintptr {
+			return uintptr(len(alloc.GoString((*byte)(pointer))))
+		},
+		transferByte: func(value uint8) uint8 {
+			return transferMapByte_426AC0(cf, value)
+		},
+		allocateID: func(size uint16) unsafe.Pointer {
+			pointer, _ := alloc.Calloc(1, uintptr(size))
+			return pointer
+		},
+		storeIDPointer: (*server.Object).AdoptMapID,
+		transferIDBytes: func(pointer unsafe.Pointer, length uint8) {
+			_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), int(length)))
+		},
+		terminateID: func(pointer unsafe.Pointer, length uint8) {
+			*(*byte)(unsafe.Add(pointer, uintptr(length))) = 0
+		},
+	}
+}
+
 func transferMapObjectRecordRuntime_4F4530(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -18,14 +49,9 @@ func transferMapObjectRecordRuntime_4F4530(
 ) int32 {
 	return transferMapObjectRecord_4F4530(object, objectRecordVersion,
 		mapObjectRecordDeps_4F4530[*server.Object, unsafe.Pointer]{
+			mapObjectIDTransferDeps: mapObjectIDTransferRuntimeDeps_4F4713(cf),
 			loadStateFrame: func(object *server.Object) uint32 {
 				return object.StateFrame
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			transferUint16: func(value uint16) uint16 {
 				return transferMapUint16_426AC0(cf, value)
@@ -78,9 +104,6 @@ func transferMapObjectRecordRuntime_4F4530(
 			needsExtendedRecord: func(object *server.Object) int8 {
 				return GetServer().S().ObjectNeedsExtendedMapData_4F40A0(object)
 			},
-			transferByte: func(value uint8) uint8 {
-				return transferMapByte_426AC0(cf, value)
-			},
 			loadFlags: func(object *server.Object) uint32 {
 				return uint32(object.ObjFlags)
 			},
@@ -95,23 +118,6 @@ func transferMapObjectRecordRuntime_4F4530(
 			},
 			setOff: func(object *server.Object) {
 				objectSetOffRuntime4E7600(object)
-			},
-			loadIDPointer: func(object *server.Object) unsafe.Pointer {
-				return object.IDPtr
-			},
-			stringLength: func(pointer unsafe.Pointer) uintptr {
-				return uintptr(len(alloc.GoString((*byte)(pointer))))
-			},
-			allocateID: func(size uint16) unsafe.Pointer {
-				pointer, _ := alloc.Calloc(1, uintptr(size))
-				return pointer
-			},
-			storeIDPointer: (*server.Object).AdoptMapID,
-			transferIDBytes: func(pointer unsafe.Pointer, length uint8) {
-				_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), int(length)))
-			},
-			terminateID: func(pointer unsafe.Pointer, length uint8) {
-				*(*byte)(unsafe.Add(pointer, uintptr(length))) = 0
 			},
 			transferTeamID: func(object *server.Object) {
 				object.TeamVal.ID = server.TeamID(transferMapByte_426AC0(cf, uint8(object.TeamVal.ID)))

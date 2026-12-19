@@ -37,14 +37,18 @@ func optionsAudioVolumeTimer(channel int32) *timer.Timer {
 	}
 }
 
-func optionsAudioEnabled(channel int32) int {
+func OptionsAudioCurrent4AA6B0(channel int32) uint32 {
+	return optionsAudioVolumeTimer(channel).Current
+}
+
+func OptionsAudioEnabled4AA6B0(channel int32) int32 {
 	switch channel {
 	case optionsEffectsChannel:
-		return EffectsAudioEnabled_453070()
+		return int32(EffectsAudioEnabled_453070())
 	case optionsDialogChannel:
-		return DialogAudioEnabled_44D990()
+		return int32(DialogAudioEnabled_44D990())
 	default:
-		return MusicEnabled_43DC30()
+		return int32(MusicEnabled_43DC30())
 	}
 }
 
@@ -85,7 +89,7 @@ func changeOptionsAudioSlider(event int, slider *gui.Window, volume uint32, chec
 	if channel == optionsEffectsChannel && active != nil && active.Parent() == slider {
 		return true
 	}
-	enabled := optionsAudioEnabled(channel)
+	enabled := OptionsAudioEnabled4AA6B0(channel)
 	if (volume == 0 && enabled == 1) || (volume != 0 && enabled == 0) {
 		checks[channel].DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
 	}

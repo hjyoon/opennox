@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Anim, noxrender.ImageHandle] {
@@ -37,33 +36,15 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		event: func(win *gui.Window, event int32, first, second uint32) {
 			win.DispatchWindowMessage(gui.AsWindowEvent(int(event), uintptr(first), uintptr(second)))
 		},
-		current: func(channel int32) uint32 {
-			switch channel {
-			case 0:
-				return (*timer.Timer)(legacy.EffectsVolumeTimers_5A601C()).Current
-			case 1:
-				return (*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).Current
-			default:
-				return (*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).Current
-			}
-		},
+		current:       legacy.OptionsAudioCurrent4AA6B0,
 		storeCheckbox: legacy.OptionsStoreCheckbox4AA6B0,
-		enabled: func(channel int32) int32 {
-			switch channel {
-			case 0:
-				return int32(legacy.EffectsAudioEnabled_453070())
-			case 1:
-				return int32(legacy.DialogAudioEnabled_44D990())
-			default:
-				return int32(legacy.MusicEnabled_43DC30())
-			}
-		},
-		checkbox:    legacy.OptionsCheckbox4AA6B0,
-		flags:       func(win *gui.Window) uint32 { return win.DrawData().StateFlags },
-		storeFlags:  func(win *gui.Window, flags uint32) { win.DrawData().StateFlags = flags },
-		returnNull:  legacy.OptionsReturnNull4AA6B0,
-		backText:    func(name string) { setBackButtonLabel_4A19F0(strman.ID(name)) },
-		backEnabled: func(enabled int32) { setOptionsButtonEnabled_4A1A40(int(enabled)) },
-		video:       legacy.OptionsInitVideo4AA6B0,
+		enabled:       legacy.OptionsAudioEnabled4AA6B0,
+		checkbox:      legacy.OptionsCheckbox4AA6B0,
+		flags:         func(win *gui.Window) uint32 { return win.DrawData().StateFlags },
+		storeFlags:    func(win *gui.Window, flags uint32) { win.DrawData().StateFlags = flags },
+		returnNull:    legacy.OptionsReturnNull4AA6B0,
+		backText:      func(name string) { setBackButtonLabel_4A19F0(strman.ID(name)) },
+		backEnabled:   func(enabled int32) { setOptionsButtonEnabled_4A1A40(int(enabled)) },
+		video:         legacy.OptionsInitVideo4AA6B0,
 	}
 }

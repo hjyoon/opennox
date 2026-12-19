@@ -6,7 +6,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -82,20 +81,7 @@ func syncInGameVideoOptions(root *gui.Window) {
 	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
 }
 
-func game3IngameOptionsSlider(w *gui.Window, state unsafe.Pointer, normal, lit noxrender.ImageHandle) bool {
-	if w == nil || w.LastChildPtr == nil || state == nil {
-		return false
-	}
-	w.LastChildPtr.SizeVal = image.Pt(24, 20)
-	gui.SetChildButtonImages_4B5700(w, nil, nil, normal, lit, lit)
-	w.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, 0x4000))
-	w.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(*(*uint32)(unsafe.Add(state, 4))>>16), 0))
-	return true
-}
-
 func Nox_game_initOptionsInGame_4ADAD0() int {
-	normal := Nox_xxx_gLoadImg("OptionsVolumeSlider").C()
-	lit := Nox_xxx_gLoadImg("OptionsVolumeSliderLit").C()
 	root := Nox_new_window_from_file("Options.wnd", inGameOptionsProc)
 	inGameOptionsWindows.root = root
 	if root == nil {
@@ -111,25 +97,30 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		}
 	})
 	GetClient().NewGUIAdvOptsOn(root)
-	sliders := [...]struct {
-		timer   *unsafe.Pointer
-		enabled func() int
-	}{
-		{&clientAudioStorage.effectsVolumeTimers_5A601C, EffectsAudioEnabled_453070},
-		{&audioPointers.dialogVolumeTimers_5A4FE4, DialogAudioEnabled_44D990},
-		{&clientAudioStorage.musicVolumeTimers_59DBEC, MusicEnabled_43DC30},
-	}
-	for i, slider := range sliders {
-		if !game3IngameOptionsSlider(root.ChildByID(uint(351+i)), *slider.timer, normal, lit) {
+	for channel := int32(0); channel < optionsAudioChannelCount; channel++ {
+		slider := inGameOptionsWindows.root.ChildByID(uint(optionsFirstAudioSliderID + channel))
+		if slider == nil || slider.LastChildPtr == nil {
 			return 0
 		}
-		check := root.ChildByID(uint(361 + i))
-		inGameOptionsWindows.audioChecks[i] = check
-		enabled := slider.enabled() == 1
-		if check != nil {
+		slider.LastChildPtr.SizeVal = image.Pt(24, 20)
+		highlight := Nox_xxx_gLoadImg("OptionsVolumeSliderLit").C()
+		selected := Nox_xxx_gLoadImg("OptionsVolumeSliderLit").C()
+		normal := Nox_xxx_gLoadImg("OptionsVolumeSlider").C()
+		gui.SetChildButtonImages_4B5700(slider, nil, nil, normal, selected, highlight)
+		slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0x4000))
+		// At 004ADB76, GAME.EXE resolves the live timer after the range message.
+		volume := optionsAudioVolumeTimer(channel)
+		if volume == nil {
+			return 0
+		}
+		slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetValue, uintptr(volume.Current>>16), 0))
+		inGameOptionsWindows.audioChecks[channel] = inGameOptionsWindows.root.ChildByID(uint(optionsEffectsCheckboxID + channel))
+		enabled := OptionsAudioEnabled4AA6B0(channel) == 1
+		if check := inGameOptionsWindows.audioChecks[channel]; check != nil {
 			check.DrawData().SetStateFlags(4, enabled)
 		}
 	}
+	root = inGameOptionsWindows.root
 	Nox_video_setMenuOptions(root)
 	syncOptionsDisplayMode(root)
 	for id := uint(320); id <= 330; id++ {

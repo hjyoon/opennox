@@ -9905,6 +9905,13 @@
       "purpose": "Resolves each localized connection label and passes the original WCHAR pointer to wrapped width measurement. PE32 file offset 0x0AD4F1."
     },
     {
+      "name": "initializeInGameOptionsAudio_4ADAD0",
+      "address": "0x004ADAD0",
+      "size": 631,
+      "sha256": "f3356745a7cc1520193f3e229454c923f3a33bf81e37b69a7c82b52ca9d00d15",
+      "purpose": "Publishes the in-game Options root and sets up audio before video. Each slider sizes its thumb, loads three images and resolves the current timer only after setting the range."
+    },
+    {
       "name": "nox_xxx_windowOptionsProc_4ADF30_event_click_dispatch_prefix",
       "address": "0x004ADF30",
       "size": 70,

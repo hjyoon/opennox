@@ -42,24 +42,24 @@ func addDrawLinePoints(from, to rayPoint) {
 	r.AddPoint(image.Pt(int(to.x), int(to.y)))
 }
 
-func setRayHaloColor(color int32) {
-	c := noxrender.SplitColor(noxcolor.RGBA5551(color))
+func setRayHaloColor_434040(packedColor uint32) {
+	c := noxrender.SplitColor(noxcolor.RGBA5551(packedColor))
 	GetClient().R2().Data().SetParticleColor_433F10(noxrender.RGB{R: int(c.R), G: int(c.G), B: int(c.B)})
 }
 
-func setRayParticleRadius(radius int32) {
+func setRayParticleRadius_434080(radius int32) {
 	GetClient().R2().Data().SetParticleRadius_434080(int(radius))
 }
 
-func setRayColor(color int32) {
-	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(color))
+func setLineColor_434460(packedColor uint32) {
+	GetClient().R2().Data().SetColor2Packed(packedColor)
 }
 
-func drawRayLine() {
+func drawPackedLineFromPoints_49E4B0() bool {
 	r := GetClient().R2()
-	r.DrawLineFromPoints(r.Data().Color2())
+	return r.DrawLineFromPointsPacked(r.Data().Color2Packed())
 }
 
-func drawRayHalo(brightness int32) {
+func drawRayHalo_49E4F0(brightness int32) {
 	GetClient().R2().DrawGlowLine_49ED80(int(brightness))
 }

@@ -3,8 +3,6 @@ package legacy
 import (
 	"image"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -112,28 +110,28 @@ func drawSentryRaySegment4C51D0(segmentStart, segmentEnd image.Point) int32 {
 	render := GetClient().R2()
 	data := render.Data()
 	addScreenPoint := func(screenX, screenY int32) { render.AddPoint(image.Pt(int(screenX), int(screenY))) }
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayGroundColorOffset_716FD0)))
+	data.SetColor2Packed(memmap.Uint32(0x5D4594, sentryRayGroundColorOffset_716FD0))
 	data.SetAlphaEnabled(true)
 	addScreenPoint(groundStartX, groundStartY)
 	render.AddPointRel(image.Pt(int(deltaX), int(deltaY)))
-	render.DrawLineFromPoints(data.Color2())
+	render.DrawLineFromPointsPacked(data.Color2Packed())
 	data.SetAlphaEnabled(false)
 
 	beamStartY := groundStartY - 22 // GAME.EXE 004C521C raises the visible beam.
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayBeamColorOffset_716FD4)))
+	data.SetColor2Packed(memmap.Uint32(0x5D4594, sentryRayBeamColorOffset_716FD4))
 	addScreenPoint(groundStartX, beamStartY)
 	render.AddPointRel(image.Pt(int(deltaX), int(deltaY)))
-	render.DrawLineFromPoints(data.Color2())
+	render.DrawLineFromPointsPacked(data.Color2Packed())
 
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayEdgeColorOffset_7170D8)))
+	data.SetColor2Packed(memmap.Uint32(0x5D4594, sentryRayEdgeColorOffset_7170D8))
 	borderOffsetX, borderOffsetY := int32(1), int32(0)
 	if sentryAbs4C51D0(deltaX) > sentryAbs4C51D0(deltaY) {
 		borderOffsetX, borderOffsetY = 0, 1
 	}
 	addScreenPoint(groundStartX-borderOffsetX, beamStartY-borderOffsetY)
 	addScreenPoint(groundStartX+deltaX-borderOffsetX, beamStartY+deltaY-borderOffsetY)
-	render.DrawLineFromPoints(data.Color2())
+	render.DrawLineFromPointsPacked(data.Color2Packed())
 	addScreenPoint(groundStartX+borderOffsetX, beamStartY+borderOffsetY)
 	addScreenPoint(groundStartX+deltaX+borderOffsetX, beamStartY+deltaY+borderOffsetY)
-	return int32(bool2int(render.DrawLineFromPoints(data.Color2())))
+	return int32(bool2int(render.DrawLineFromPointsPacked(data.Color2Packed())))
 }

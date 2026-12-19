@@ -5,7 +5,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -89,16 +88,21 @@ func harpoonRopeEndpoint(code uint16) *client.Drawable {
 	return objects.ByNetCodeDynamic(int(code))
 }
 
+const (
+	harpoonRopeColorOffset_714C80   = 0x714C80 - 0x5D4594
+	harpoonRopeOutlineOffset_714C84 = 0x714C84 - 0x5D4594
+)
+
 func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	ray := drawable.UnionRay()
 	sourceCode := binary.LittleEndian.Uint32(ray.SourceEndpoint[:])
 	targetCode := binary.LittleEndian.Uint32(ray.TargetEndpoint[:])
 	x := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X)
 	y := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y)
-	var source, target game3LinePoint
+	var source, target rayPoint
 	if ray.UsesNetCodes == 0 {
-		source = game3LinePoint{x + int32(uint16(sourceCode)), y + int32(sourceCode>>16) - 20}
-		target = game3LinePoint{x + int32(uint16(targetCode)), y + int32(targetCode>>16) - 20}
+		source = rayPoint{x + int32(uint16(sourceCode)), y + int32(sourceCode>>16) - 20}
+		target = rayPoint{x + int32(uint16(targetCode)), y + int32(targetCode>>16) - 20}
 	} else {
 		from, to := harpoonRopeEndpoint(uint16(sourceCode)), harpoonRopeEndpoint(uint16(targetCode))
 		if from == nil || to == nil {
@@ -110,35 +114,34 @@ func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 		target.x = x + int32(to.WorldPosition.X)
 		target.y = y + int32(to.WorldPosition.Y) - int32(int16(to.SpriteZOffset)) - int32(int16(to.Elevation)) - 8
 	}
-	*memmap.PtrUint32(0x5D4594, 1312492) = game3EffectColor(144, 104, 64)
-	*memmap.PtrUint32(0x5D4594, 1312496) = game3EffectColor(24, 16, 0)
-	drawHarpoonLine(source, target)
+	*memmap.PtrUint32(0x5D4594, harpoonRopeColorOffset_714C80) = game3EffectColor(144, 104, 64)
+	*memmap.PtrUint32(0x5D4594, harpoonRopeOutlineOffset_714C84) = game3EffectColor(24, 16, 0)
+	drawHarpoonLine_4B63B0(source, target)
 	return 1
 }
 
-func drawHarpoonLine(a, b game3LinePoint) int32 {
+func drawHarpoonLine_4B63B0(a, b rayPoint) int32 {
+	render := GetClient().R2()
+	data := render.Data()
 	colorSet, lastEdge := false, false
-	return game3HarpoonLines(a, b, func(start, end game3LinePoint, edge bool) int32 {
-		render := GetClient().R2()
+	return drawHarpoonStrokes_4B63B0(a, b, func(start, end rayPoint, edge bool) int32 {
 		if !colorSet || edge != lastEdge {
-			offset := uintptr(1312492)
+			offset := uintptr(harpoonRopeColorOffset_714C80)
 			if edge {
-				offset = 1312496
+				offset = harpoonRopeOutlineOffset_714C84
 			}
-			render.Data().SetColor2(noxcolor.RGBA5551(int(memmap.Int32(0x5D4594, offset))))
+			data.SetColor2Packed(memmap.Uint32(0x5D4594, offset))
 			colorSet, lastEdge = true, edge
 		}
 		render.AddPoint(image.Pt(int(start.x), int(start.y)))
 		render.AddPoint(image.Pt(int(end.x), int(end.y)))
-		return int32(bool2int(render.DrawLineFromPoints(render.Data().Color2())))
+		return int32(bool2int(render.DrawLineFromPointsPacked(data.Color2Packed())))
 	})
 }
 
-type game3LinePoint struct{ x, y int32 }
-
-// game3HarpoonLines preserves the PE32 geometry and the three draw-call order.
+// drawHarpoonStrokes_4B63B0 preserves the PE32 geometry and the three draw-call order.
 // Keeping the scalar geometry separate also allows bounded original controls.
-func game3HarpoonLines(a, b game3LinePoint, draw func(game3LinePoint, game3LinePoint, bool) int32) int32 {
+func drawHarpoonStrokes_4B63B0(a, b rayPoint, draw func(rayPoint, rayPoint, bool) int32) int32 {
 	draw(a, b, false)
 	dx, dy := b.x-a.x, b.y-a.y
 	if dx < 0 {
@@ -148,11 +151,11 @@ func game3HarpoonLines(a, b game3LinePoint, draw func(game3LinePoint, game3LineP
 		dy = -dy
 	}
 	if dx <= dy {
-		draw(game3LinePoint{a.x - 1, a.y}, game3LinePoint{b.x - 1, b.y}, true)
-		return draw(game3LinePoint{a.x + 1, a.y}, game3LinePoint{b.x + 1, b.y}, true)
+		draw(rayPoint{a.x - 1, a.y}, rayPoint{b.x - 1, b.y}, true)
+		return draw(rayPoint{a.x + 1, a.y}, rayPoint{b.x + 1, b.y}, true)
 	}
-	draw(game3LinePoint{a.x, a.y - 1}, game3LinePoint{b.x, b.y - 1}, true)
-	return draw(game3LinePoint{a.x, a.y + 1}, game3LinePoint{b.x, b.y + 1}, true)
+	draw(rayPoint{a.x, a.y - 1}, rayPoint{b.x, b.y - 1}, true)
+	return draw(rayPoint{a.x, a.y + 1}, rayPoint{b.x, b.y + 1}, true)
 }
 
 func Get_nox_thing_glyph_draw() unsafe.Pointer {

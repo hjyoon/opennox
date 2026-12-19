@@ -9317,6 +9317,20 @@
       "purpose": "Repeats the packed 32-bit color and uses a 16-bit store when the byte count leaves one RGB555 pixel. PE32 file offset 0x09E3C0."
     },
     {
+      "name": "drawPackedLineFromPoints_49E4B0",
+      "address": "0x0049E4B0",
+      "size": 10,
+      "sha256": "1ee890c2959794cb7f7b02b17cec2f15407506ec6a744ec8067aa6406a590f95",
+      "purpose": "Dispatches the selected line raster with a zero extra argument and uses the current secondary color. PE32 file offset 0x09E4B0."
+    },
+    {
+      "name": "drawRayHalo_49E4F0",
+      "address": "0x0049E4F0",
+      "size": 17,
+      "sha256": "442ffa92de9f0e092569093e4634faf2bb079af07b366477670ee32644bb8cc8",
+      "purpose": "Dispatches the glow line with the caller's intensity and a zero extra argument. PE32 file offset 0x09E4F0."
+    },
+    {
       "name": "drawLineFromPoints_49E930",
       "address": "0x0049E930",
       "size": 377,
@@ -10745,6 +10759,13 @@
       "purpose": "Looks up the first whitespace-delimited, case-sensitive update callback name and stores its address at type offset 0x64. PE32 file offset 0x0B5C40."
     },
     {
+      "name": "drawHarpoonLine_4B63B0",
+      "address": "0x004B63B0",
+      "size": 237,
+      "sha256": "701a402fed9c537a298365a28063f4e5bfeeddee1df32bf5d249353311cf145b",
+      "purpose": "Uses separate packed palette words for the center and both outline strokes, and selects the outline axis from the segment slope. PE32 file offset 0x0B63B0."
+    },
+    {
       "name": "drawSparkLifetime_4B6880",
       "address": "0x004B6880",
       "size": 238,
@@ -10962,6 +10983,13 @@
       "purpose": "the exact four NOP bytes after the magic-missile draw routine"
     },
     {
+      "name": "drawLightningStep_4BB070",
+      "address": "0x004BB070",
+      "size": 881,
+      "sha256": "db1ca4fd42199761a6775782cb2239ee7a0bcd64e12267d830c1c2bb3e72b4c3",
+      "purpose": "Draws the halo, reloads the packed center color and draws the outer strokes, or subdivides by one randomized midpoint. PE32 file offset 0x0BB070."
+    },
+    {
       "name": "clientMapRefreshNoOp_4BB9C0",
       "address": "0x004BB9C0",
       "size": 1,
@@ -11079,6 +11107,13 @@
       "size": 56,
       "sha256": "fe0fae8315d04a0f866adab9d5c437a2c39240f5ca0cf2ee8202b6d06de62f7f",
       "purpose": "Uses the supplied explicit frame index and dispatches to the same image blitter or software cursor path. PE32 file offset 0x0BE710."
+    },
+    {
+      "name": "drawPlasmaCurve_4BEAD0",
+      "address": "0x004BEAD0",
+      "size": 784,
+      "sha256": "00bf611911c78a23d1f266e78564cbff5d5775d6f60292df96f45354678e3ff3",
+      "purpose": "Advances the Hermite forward differences and submits the packed center and outer line strokes before the optional halo. PE32 file offset 0x0BEAD0."
     },
     {
       "name": "nox_xxx_clientAskInfoMb_4BF050",

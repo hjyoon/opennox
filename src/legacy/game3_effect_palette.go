@@ -17,6 +17,6 @@ func sub_4B64C0() int32 {
 
 //export sub_4B63B0
 func sub_4B63B0(a, b *C.int2) int32 {
-	return drawHarpoonLine(game3LinePoint{int32(a.field_0), int32(a.field_4)},
-		game3LinePoint{int32(b.field_0), int32(b.field_4)})
+	return drawHarpoonLine_4B63B0(rayPoint{int32(a.field_0), int32(a.field_4)},
+		rayPoint{int32(b.field_0), int32(b.field_4)})
 }

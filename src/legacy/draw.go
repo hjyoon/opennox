@@ -135,8 +135,7 @@ func nox_xxx_drawSetColor_4343E0(packedColor32 int32) {
 
 //export nox_client_drawSetColor_434460
 func nox_client_drawSetColor_434460(packedColor32 int32) {
-	packedColor := int(packedColor32)
-	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(packedColor))
+	setLineColor_434460(uint32(packedColor32))
 }
 
 //export nox_client_drawEnableAlpha_434560
@@ -225,8 +224,7 @@ func nox_xxx_rasterPointRel_49F570(deltaX32, deltaY32 int32) {
 
 //export nox_client_drawLineFromPoints_49E4B0
 func nox_client_drawLineFromPoints_49E4B0() int32 {
-	r := GetClient().R2()
-	return int32(bool2int(r.DrawLineFromPoints(r.Data().Color2())))
+	return int32(bool2int(drawPackedLineFromPoints_49E4B0()))
 }
 
 //export sub_49E4F0

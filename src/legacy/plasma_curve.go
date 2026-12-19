@@ -104,21 +104,21 @@ func drawPlasmaCurve_4BEAD0(start, end, startTangent, endTangent *rayPoint, step
 		}
 		to := rayPoint{x: plasmaCurveFloatToInt(xDifferences[plasmaCurveValue]), y: plasmaCurveFloatToInt(yDifferences[plasmaCurveValue])}
 		addDrawLinePoints(from, to)
-		setRayColor(memmap.Int32(0x5D4594, plasmaLineColorOffset_715E08))
-		drawRayLine()
+		setLineColor_434460(memmap.Uint32(0x5D4594, plasmaLineColorOffset_715E08))
+		drawPackedLineFromPoints_49E4B0()
 		if wideLine != 0 {
 			// 004BED3D compares the same absolute difference twice.
 			for _, side := range [...]int32{-1, 1} {
 				addDrawLinePoints(rayPoint{x: to.x + side, y: to.y},
 					rayPoint{x: from.x + side, y: from.y})
-				drawRayLine()
+				drawPackedLineFromPoints_49E4B0()
 			}
 		}
 		if memmap.Uint32(0x5D4594, plasmaHaloEnabledOffset_715E10) != 0 {
 			addDrawLinePoints(from, to)
-			setRayHaloColor(memmap.Int32(0x5D4594, plasmaHaloColorOffset_715E0C))
-			setRayParticleRadius(memmap.Int32(0x5D4594, plasmaHaloRadiusOffset_715E14))
-			drawRayHalo(int32(memmap.Uint8(0x5D4594, plasmaHaloBrightnessOffset_715E18)))
+			setRayHaloColor_434040(memmap.Uint32(0x5D4594, plasmaHaloColorOffset_715E0C))
+			setRayParticleRadius_434080(memmap.Int32(0x5D4594, plasmaHaloRadiusOffset_715E14))
+			drawRayHalo_49E4F0(int32(memmap.Uint8(0x5D4594, plasmaHaloBrightnessOffset_715E18)))
 		}
 		from = to
 	}

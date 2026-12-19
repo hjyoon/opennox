@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"image/color"
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -25,7 +24,7 @@ type lightningSegmentTestRenderer struct {
 func (r *lightningSegmentTestRenderer) Data() *noxrender.RenderData { return &r.data }
 func (r *lightningSegmentTestRenderer) AddPoint(image.Point)        {}
 func (r *lightningSegmentTestRenderer) ClearPoints()                {}
-func (r *lightningSegmentTestRenderer) DrawLineFromPoints(color.Color, ...image.Point) bool {
+func (r *lightningSegmentTestRenderer) DrawLineFromPointsPacked(uint32, ...image.Point) bool {
 	return true
 }
 func (r *lightningSegmentTestRenderer) DrawGlowLine_49ED80(brightness int) bool {

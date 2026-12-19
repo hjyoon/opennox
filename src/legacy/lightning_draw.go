@@ -58,22 +58,24 @@ func lightningSpan(from, to rayPoint) (dx, dy int32) {
 }
 
 func drawLightningSegment(from, to rayPoint) {
-	color := int32(legacyWords.lightningLineColor_715C0C)
 	thick := memmap.Uint32(0x5D4594, lightningDrawCoreLayerOffset_715C30) != 0
-	haloColor, haloRadius, haloBrightness := color, int32(3), int32(32)
+	var haloColor uint32
+	haloRadius, haloBrightness := int32(3), int32(32)
 	if thick {
-		haloColor = memmap.Int32(0x5D4594, lightningSegmentHaloColorOffset_715BEC)
+		haloColor = memmap.Uint32(0x5D4594, lightningSegmentHaloColorOffset_715BEC)
 		haloRadius = 12
 		// GAME.EXE 004BB0AC (PE32 0x0BB0AC) adds 0x30 to AL before widening.
 		haloBrightness = int32(memmap.Uint8(0x5D4594, lightningCoreWidthOffset_715BD8) + 48)
+	} else {
+		haloColor = uint32(legacyWords.lightningLineColor_715C0C)
 	}
-	setRayHaloColor(haloColor)
-	setRayParticleRadius(haloRadius)
+	setRayHaloColor_434040(haloColor)
+	setRayParticleRadius_434080(haloRadius)
 	addDrawLinePoints(from, to)
-	drawRayHalo(haloBrightness)
-	setRayColor(color)
+	drawRayHalo_49E4F0(haloBrightness)
+	setLineColor_434460(uint32(legacyWords.lightningLineColor_715C0C)) // 004BB136 reloads the center ink.
 	addDrawLinePoints(from, to)
-	drawRayLine()
+	drawPackedLineFromPoints_49E4B0()
 	if !thick {
 		return
 	}
@@ -90,7 +92,7 @@ func drawLightningSegment(from, to rayPoint) {
 				rayPoint{x: to.x + shift.x, y: to.y + shift.y},
 				rayPoint{x: from.x + shift.x, y: from.y + shift.y},
 			)
-			drawRayLine()
+			drawPackedLineFromPoints_49E4B0()
 		}
 	}
 }

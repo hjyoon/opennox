@@ -23,6 +23,7 @@ const (
 )
 
 type videoOpt struct {
+	ID     uint
 	Flag   noxflags.EngineFlag
 	Bool   *bool
 	CFlag  *uint32
@@ -33,34 +34,30 @@ type videoOpt struct {
 type guiAdvOptions struct {
 	cli          *Client
 	optionsRoot  *gui.Window
-	videoOptions map[uint]videoOpt
+	videoOptions []videoOpt
 }
 
 func (c *guiAdvOptions) Init(cli *Client) {
 	c.cli = cli
-	c.videoOptions = map[uint]videoOpt{
-		unlockSurfaceCheckboxID:  {Bool: &legacyUnlockSurface},
-		2012:                     {Flag: noxflags.EngineSoftShadowEdge},
-		2014:                     {Bool: &guiCon.translucent},
-		2015:                     {Bool: &cli.r.Part.RenderGlow},
-		2016:                     {CFlag: legacy.FadeObjectsPtr_59ABC4()},
-		2017:                     {Bool: &showTooltips_59ABC8},
-		2020:                     {Bool: &drawFrontWalls_59ABAC},
-		2021:                     {CFlag: legacy.Get_nox_client_translucentFrontWalls_805844_ptr()},
-		2022:                     {CFlag: legacy.Get_nox_client_highResFrontWalls_80820_ptr()},
-		2031:                     {CFlag: legacy.Get_nox_client_highResFloors_154952_ptr()},
-		2032:                     {Bool: &lockHighResFloors_6F7A54},
-		texturedFloorsCheckboxID: {Bool: &texturedFloorPreference_5ACD50},
-		renderGUICheckboxID:      {Bool: &renderGUIEnabled_59ABBC},
-		renderBubblesCheckboxID: {
-			Get: func() bool { return legacy.Get_nox_client_renderBubbles_80844() != 0 },
-			Toggle: func() {
-				legacy.Set_nox_client_renderBubbles_80844(bool2int(legacy.Get_nox_client_renderBubbles_80844() == 0))
-			},
-		},
-		smoothImageCheckboxID:  {Get: cli.GetFiltering, Toggle: cli.ToggleFiltering},
-		stretchImageCheckboxID: {Get: cli.GetStretch, Toggle: cli.ToggleStretch},
-		noSoftLightCheckboxID:  {Flag: noxflags.EngineNoSoftLights},
+	// Stock controls follow the read order of GAME.EXE 004CB330.
+	c.videoOptions = []videoOpt{
+		{ID: unlockSurfaceCheckboxID, Bool: &legacyUnlockSurface},
+		{ID: 2012, Flag: noxflags.EngineSoftShadowEdge},
+		{ID: 2020, Bool: &drawFrontWalls_59ABAC},
+		{ID: 2021, CFlag: legacy.Get_nox_client_translucentFrontWalls_805844_ptr()},
+		{ID: 2022, CFlag: legacy.Get_nox_client_highResFrontWalls_80820_ptr()},
+		{ID: 2031, CFlag: legacy.Get_nox_client_highResFloors_154952_ptr()},
+		{ID: 2032, Bool: &lockHighResFloors_6F7A54},
+		{ID: 2014, Bool: &guiCon.translucent},
+		{ID: 2015, Bool: &cli.r.Part.RenderGlow},
+		{ID: renderGUICheckboxID, Bool: &renderGUIEnabled_59ABBC},
+		{ID: 2016, CFlag: legacy.FadeObjectsPtr_59ABC4()},
+		{ID: 2017, Bool: &showTooltips_59ABC8},
+		{ID: renderBubblesCheckboxID, CFlag: legacy.RenderMeterBubblesPtr_59ABCC()},
+		{ID: texturedFloorsCheckboxID, Bool: &texturedFloorPreference_5ACD50},
+		{ID: smoothImageCheckboxID, Get: cli.GetFiltering, Toggle: cli.ToggleFiltering},
+		{ID: stretchImageCheckboxID, Get: cli.GetStretch, Toggle: cli.ToggleStretch},
+		{ID: noSoftLightCheckboxID, Flag: noxflags.EngineNoSoftLights},
 	}
 }
 
@@ -91,8 +88,8 @@ func (c *guiAdvOptions) NewOn(par *gui.Window) {
 
 // syncAdvancedVideoOptions_4CB330 loads checkbox states. GAME.EXE PE32 offset 0x0CB330.
 func (c *guiAdvOptions) syncAdvancedVideoOptions_4CB330(root *gui.Window) {
-	for id, opt := range c.videoOptions {
-		if w := root.ChildByID(id); w != nil {
+	for _, opt := range c.videoOptions {
+		if w := root.ChildByID(opt.ID); w != nil {
 			var v bool
 			if opt.Get != nil {
 				v = opt.Get()
@@ -112,24 +109,27 @@ func (c *guiAdvOptions) syncAdvancedVideoOptions_4CB330(root *gui.Window) {
 func (c *guiAdvOptions) handleAdvancedVideoOptions_4CB5D0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowControlMouseEnter:
-		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
+		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowControlActivated:
-		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
 		id := ev.Control.ID()
+		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
 		switch id {
 		case texturedFloorsCheckboxID:
 			setFloorTexturePreference_4CB722(!texturedFloorPreference_5ACD50)
 			return nil
 		case legacy.OptionsAutoConfigID:
 			applyBestVideoSettings_4445C0()
+			c.syncAdvancedVideoOptions_4CB330(c.optionsRoot)
 			if par := win.Parent(); par != nil {
-				c.syncAdvancedVideoOptions_4CB330(par)
 				par.DispatchWindowMessage(&WindowControlActivated{Control: ev.Control})
 			}
 			return nil
 		}
-		if opt, ok := c.videoOptions[id]; ok {
+		for _, opt := range c.videoOptions {
+			if opt.ID != id {
+				continue
+			}
 			if opt.Toggle != nil {
 				opt.Toggle()
 			} else if opt.Flag != 0 {
@@ -138,9 +138,9 @@ func (c *guiAdvOptions) handleAdvancedVideoOptions_4CB5D0(win *gui.Window, ev gu
 				v := *opt.Bool
 				*opt.Bool = !v
 			} else if opt.CFlag != nil {
-				v := *opt.CFlag != 0
-				*opt.CFlag = uint32(bool2int(!v))
+				*opt.CFlag = 1 - *opt.CFlag
 			}
+			break
 		}
 		switch id {
 		case 2020:

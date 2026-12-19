@@ -103,6 +103,10 @@ func Get_nox_client_renderBubbles_80844() int {
 	return int(clientUIWords.renderMeterBubbles_59ABCC)
 }
 
+func RenderMeterBubblesPtr_59ABCC() *uint32 {
+	return &clientUIWords.renderMeterBubbles_59ABCC
+}
+
 func Get_nox_server_sanctuaryHelp_54276() int {
 	return int(legacyWords.nox_server_sanctuaryHelp_54276)
 }

@@ -3003,6 +3003,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "selectAutomaticVideoProfile_4445C0",
+      "address": "0x004445C0",
+      "size": 620,
+      "sha256": "84fba83217578757441eb13972ccef219d8c50ed9760676adaf0e9273910ec2e",
+      "purpose": "Selects an original video preset from the CPU probe, measured frequency and vendor, then applies the chosen viewport cut and legacy color depth."
+    },
+    {
       "name": "routeMovieKeyboardInput_445039",
       "address": "0x00445039",
       "size": 59,
@@ -11338,6 +11345,20 @@
       "size": 28,
       "sha256": "7662afd2c835c9206b1c0d7fc13c3b79aa1c760df23c23e8cc25ce724ce05dc9",
       "purpose": "Performs the same signed PE32 fill calculation before applying the temporary clip rectangle. PE32 file offset 0x0CB1C6."
+    },
+    {
+      "name": "refreshAdvancedVideoCheckboxes_4CB330",
+      "address": "0x004CB330",
+      "size": 603,
+      "sha256": "cc8beaa9ad3fd04687cc869866ee7edd32364d261e417c55864ef27ea7d4482f",
+      "purpose": "Visits the fourteen stock Advanced Options checkboxes in order and writes the selection bit from each live setting."
+    },
+    {
+      "name": "dispatchAdvancedVideoOptions_4CB5D0",
+      "address": "0x004CB5D0",
+      "size": 688,
+      "sha256": "bb89f0bda2930aba1a7e7e2eefed82c079a5df719c2870644a506b8001c2462f",
+      "purpose": "Captures the sender ID before the click cue, applies the original DWORD toggles, and refreshes the active Advanced Options before forwarding Auto Config."
     },
     {
       "name": "input_shell_constructor_4CB880",

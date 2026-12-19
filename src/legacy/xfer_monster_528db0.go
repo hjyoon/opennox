@@ -136,6 +136,20 @@ func monsterXferCall528DB0(cf *cryptfile.CryptFile, obj *server.Object) int32 {
 	return 1
 }
 
+// transferCreatureMapVersion preserves the signed WORD comparison in the
+// monster and NPC records. Callers apply their own setup before the base record.
+func transferCreatureMapVersion(cf *cryptfile.CryptFile, currentVersion uint16) (int, error) {
+	word, err := monsterRWU16(cf, currentVersion)
+	if err != nil {
+		return 0, fmt.Errorf("version: %w", err)
+	}
+	version := int(int16(word))
+	if version > int(currentVersion) {
+		return 0, fmt.Errorf("unsupported version %d", version)
+	}
+	return version, nil
+}
+
 func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if cf == nil || obj == nil || obj.UpdateData == nil {
 		return fmt.Errorf("missing crypt file, object, or monster update data")
@@ -147,13 +161,9 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	refs := new(server.MonsterActionRefs)
 	savedStateFrame := obj.StateFrame
 
-	versionWord, err := monsterRWU16(cf, monsterXferVersion528DB0)
+	version, err := transferCreatureMapVersion(cf, monsterXferVersion528DB0)
 	if err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	version := int(int16(versionWord))
-	if version > monsterXferVersion528DB0 {
-		return fmt.Errorf("unsupported version %d", version)
+		return err
 	}
 	if transferMapObjectRecordRuntime_4F4530(cf, obj, int32(version)) == 0 {
 		return fmt.Errorf("base object transfer failed")

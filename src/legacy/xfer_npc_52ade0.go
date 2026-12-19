@@ -32,13 +32,9 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	ud := obj.UpdateDataMonster()
 	savedStateFrame := obj.StateFrame
 
-	versionWord, err := monsterRWU16(cf, npcXferVersion52ADE0)
+	version, err := transferCreatureMapVersion(cf, npcXferVersion52ADE0)
 	if err != nil {
-		return fmt.Errorf("version: %w", err)
-	}
-	version := int(int16(versionWord))
-	if version > npcXferVersion52ADE0 {
-		return fmt.Errorf("unsupported version %d", version)
+		return err
 	}
 
 	if cf.ReadOnly() {

@@ -552,12 +552,8 @@ func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.Mons
 func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version int) error {
 	ud := obj.UpdateDataMonster()
 	var err error
-	dormantByte := byte(ud.DefinitionLoadOptions >> 8)
-	if version >= 42 {
-		if dormantByte, err = monsterRWU8(cf, dormantByte); err != nil {
-			return fmt.Errorf("field361 high byte: %w", err)
-		}
-		ud.DefinitionLoadOptions = ud.DefinitionLoadOptions&0xffff00ff | uint32(dormantByte)<<8
+	if err := transferCreatureMapDormancy(cf, ud, version); err != nil {
+		return err
 	}
 	if version >= 43 && obj.MonsterClass().Has(object.MonsterShopkeeper) {
 		if err := monsterXferShop528DB0(cf, obj, version); err != nil {
@@ -570,11 +566,9 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 		}
 	}
 	if version >= 45 {
-		serializedFlags, err := monsterRWU32(cf, uint32(obj.ObjSubClass)&0x180)
-		if err != nil {
+		if err := transferCreatureMapSubclasses(cf, obj); err != nil {
 			return fmt.Errorf("monster subclass flags: %w", err)
 		}
-		obj.ObjSubClass |= object.SubClass(serializedFlags)
 	}
 	if version >= 49 {
 		if obj.HealthData == nil {
@@ -635,17 +629,15 @@ func monsterXferTail528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 	if !cf.ReadOnly() {
 		return nil
 	}
-	if dormantByte != 0 && noxflags.HasGame(noxflags.GameHost) {
-		// GAME.EXE 00529A3D and 00529A49 clear health offsets 4 and 0:
-		// Max and Cur, not the previous-health word at offset 2. Leaving
-		// Max nonzero makes invulnerable female NPCs retreat and eat food.
-		if obj.HealthData == nil {
+	if ud.DefinitionLoadOptions&creatureMapDormancyMask != 0 && noxflags.HasGame(noxflags.GameHost) {
+		health := obj.HealthData
+		if health == nil {
 			return fmt.Errorf("dormant monster has no health data")
 		}
-		obj.HealthData.Max, obj.HealthData.Cur = 0, 0
+		clearDormantCreatureHealth(health)
 	}
-	if obj.ObjFlags&0x8000 != 0 && !obj.Server().IsZombie(obj) {
-		obj.ObjFlags |= 0x40
+	if obj.ObjFlags.Has(object.FlagDead) && !obj.Server().IsZombie(obj) {
+		obj.ObjFlags |= object.FlagNoCollide
 	}
 	return nil
 }

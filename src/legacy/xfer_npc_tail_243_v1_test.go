@@ -143,6 +143,7 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 }
 
 func TestNPCTailVersions243V1(t *testing.T) {
+	installOriginalBuffIterationTable(t)
 	oldFlags, oldSets := noxflags.GetGame(), soundSetByName
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags); soundSetByName = oldSets })
 	voice, freeVoice := alloc.MallocHigh(soundSetRecordSize)

@@ -136,6 +136,7 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 }
 
 func TestMonsterTailVersions242V4(t *testing.T) {
+	installOriginalBuffIterationTable(t)
 	oldFlags := noxflags.GetGame()
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })
 	srv := server.NewHigh(nil, nil, strman.New())

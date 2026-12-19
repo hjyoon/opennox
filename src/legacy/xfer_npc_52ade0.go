@@ -128,40 +128,34 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 	ud := obj.UpdateDataMonster()
 	var err error
 
-	dormantByte := byte(ud.DefinitionLoadOptions >> 8)
-	if version >= 42 {
-		if dormantByte, err = monsterRWU8(cf, dormantByte); err != nil {
-			return fmt.Errorf("field361 high byte: %w", err)
-		}
-		ud.DefinitionLoadOptions = ud.DefinitionLoadOptions&0xffff00ff | uint32(dormantByte)<<8
+	if err := transferCreatureMapDormancy(cf, ud, version); err != nil {
+		return err
 	}
 	if version >= 44 {
 		if ud.CurrentPolygonID, err = monsterRWU32(cf, ud.CurrentPolygonID); err != nil {
 			return fmt.Errorf("field0: %w", err)
 		}
 	}
-	health := obj.HealthData
 	if version >= 45 {
 		var maximum uint32
-		if health != nil {
+		if health := obj.HealthData; health != nil {
 			maximum = uint32(health.Max)
 		}
 		maximum, err = monsterRWU32(cf, maximum)
 		if err != nil {
 			return fmt.Errorf("maximum health: %w", err)
 		}
-		if health != nil {
+		if health := obj.HealthData; health != nil {
 			health.Max = uint16(maximum)
 		}
 	}
 	if version >= 46 {
-		subclassFlags, err := monsterRWU32(cf, uint32(obj.ObjSubClass)&0x180)
-		if err != nil {
+		if err := transferCreatureMapSubclasses(cf, obj); err != nil {
 			return fmt.Errorf("NPC subclass flags: %w", err)
 		}
-		obj.ObjSubClass |= object.SubClass(subclassFlags)
 	}
 	if version >= 48 {
+		health := obj.HealthData
 		if health == nil {
 			return fmt.Errorf("NPC has no health data")
 		}
@@ -198,22 +192,16 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 	if poison != 0 {
 		setSomePoisonDataCall4EEA90(obj, int32(poison))
 	}
-	if dormantByte != 0 && noxflags.HasGame(noxflags.GameHost) {
-		npcApplyDormantHealth52ADE0(obj.HealthData)
+	if ud.DefinitionLoadOptions&creatureMapDormancyMask != 0 && noxflags.HasGame(noxflags.GameHost) {
+		// GAME.EXE 0052B98C skips the stores for NPCs without health data.
+		if health := obj.HealthData; health != nil {
+			clearDormantCreatureHealth(health)
+		}
 	}
-	if uint32(obj.ObjFlags)&0x8000 != 0 {
-		obj.ObjFlags |= object.Flags(0x40)
+	if obj.ObjFlags.Has(object.FlagDead) {
+		obj.ObjFlags |= object.FlagNoCollide
 	}
 	return nil
-}
-
-// npcApplyDormantHealth52ADE0 preserves GAME.EXE 0052ADE0's two word stores:
-// PE32 health offsets 0 and 4 are Cur and Max. Field2 at offset 2 is not
-// touched. Keeping this separate makes an otherwise easy Cur/Field2/Max
-// transcription error directly testable on every native architecture.
-func npcApplyDormantHealth52ADE0(health *server.HealthData) {
-	health.Cur = 0
-	health.Max = 0
 }
 
 // npcRestoreEquipped52ADE0 replays the original equip operations, restoring

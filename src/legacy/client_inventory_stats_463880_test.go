@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"image/color"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,7 +22,7 @@ import (
 
 type inventoryStatsTestClient struct {
 	Client
-	render *inventoryStatsTestRender
+	render Render2
 }
 
 func (c inventoryStatsTestClient) R2() Render2 { return c.render }
@@ -44,7 +43,7 @@ func (*inventoryStatsTestRender) FontHeight(font.Face) int { return 12 }
 func (*inventoryStatsTestRender) GetStringSizeWrapped(_ font.Face, s string, _ int) image.Point {
 	return image.Pt(len(s), 12)
 }
-func (r *inventoryStatsTestRender) DrawRectFilledOpaque(_, _, width, _ int, _ color.Color) {
+func (r *inventoryStatsTestRender) DrawRectFilledOpaquePacked(_, _, width, _ int, _ uint32) {
 	r.onRect(width)
 }
 func (r *inventoryStatsTestRender) DrawStringWrapped(_ font.Face, s string, _ image.Rectangle) int {

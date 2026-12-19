@@ -3,7 +3,6 @@ package legacy
 import (
 	"image"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/player"
 	"golang.org/x/image/font"
 
@@ -22,9 +21,6 @@ const (
 	inventoryArmorFactorOffset_6D7C28        = 0x6D7C28 - 0x5D4594 // GAME.EXE 00467454 stores the armor factor bits.
 	InventoryStatModifiersOffset_6D7E50      = 0x6D7E50 - 0x5D4594 // GAME.EXE 0046747D stores the indexed stat modifier.
 	ClientItemLightEnchantment               = 0x08                // GAME.EXE 0045A8A4 checks this bit for the local player's light.
-	inventoryHealthFillColorOffset_85B7A8    = 0x85B7A8 - 0x85B3FC // 00463AB0 reads this color for the current-health bar.
-	inventoryManaEmptyColorOffset_85B7AC     = 0x85B7AC - 0x85B3FC // 00463BA4 reads this color for the empty mana bar.
-	inventoryStrengthFillColorOffset_84EA00  = 0x84EA00 - 0x5D4594 // 00463DB1 reads this color for the strength bar.
 
 	inventoryStatIntegerFormatOffset_5A8D40 = 0x5A8D40 - 0x587000  // GAME.EXE 00463B61 selects the WCHAR decimal format.
 	inventorySpeedEffectScale_5839D0        = float32(0.000001)    // PE32 file offset 0x1839D0.
@@ -92,17 +88,16 @@ func drawInventoryStats_463880(left, top int) {
 		size, _ := measureWrappedTextNative_43F840(render, face, text, 0, noxrender.TextPlain)
 		return size.X
 	}
-	fill := func(color uint32, x, y, width, height int) {
-		c := noxcolor.RGBA5551(color)
-		render.Data().SetColor2(c)
-		render.DrawRectFilledOpaque(x, y, width, height, c)
+	data := render.Data()
+	fill := func(word uint32, x, y, width, height int) {
+		data.SetColor2Packed(word)
+		render.DrawRectFilledOpaquePacked(x, y, width, height, word)
 	}
-	setTextColor := func(color uint32) {
-		render.Data().SetTextColor(noxcolor.RGBA5551(color))
-	}
+	setTextColor := data.SetTextColorPacked
+	// 004638C7 saves the initial white for the armor and weight rows.
 	white := Get_nox_color_white_2523948()
-	healthFillColor := memmap.PtrUint32(0x85B3FC, inventoryHealthFillColorOffset_85B7A8)
-	manaEmptyColor := memmap.PtrUint32(0x85B3FC, inventoryManaEmptyColorOffset_85B7AC)
+	healthFillColor := memmap.PtrUint32(0x85B3FC, DefaultRedColorOffset_85B7A8)
+	manaEmptyColor := memmap.PtrUint32(0x85B3FC, defaultDarkBlueColorOffset_85B7AC)
 	setTextColor(white)
 	fill(Get_nox_color_black_2650656(), x, y, 200, 200)
 	x += 2
@@ -159,7 +154,7 @@ func drawInventoryStats_463880(left, top int) {
 	bar(memmap.Uint32(0x85B3FC, DefaultGrayColorOffset_85B7B8), 90)
 	strengthBarWidth := barWidth(int32(info.Strength()), maximum.Strength)
 	draw(nil, inventoryLocalizedString("StatsStrength"), x, y, 200)
-	bar(memmap.Uint32(0x5D4594, inventoryStrengthFillColorOffset_84EA00), strengthBarWidth)
+	bar(memmap.Uint32(0x5D4594, defaultLightGrayColorOffset_84EA00), strengthBarWidth)
 	limitText(int(int32(info.Strength())), clientInventoryStatInt(float64(maximum.Strength)))
 	currentText(int(int32(info.Strength())))
 	y += lineHeight + 1

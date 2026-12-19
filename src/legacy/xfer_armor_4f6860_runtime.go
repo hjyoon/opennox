@@ -1,62 +1,19 @@
 package legacy
 
 import (
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type armorXferNativeDeps4F6860 struct {
-	modifierIDByName  func(string) int32
-	modifierByID      func(int32) *server.ModifierEff
-	applyModifiers    func(*server.Object, *server.ModifierInitData)
-	questMode         func() bool
-	unitSetHP         func(*server.Object, uint16)
-	switchToSolo      func() int32
-	notMultiplayer    func() int32
-	anyTrackedPlayers func() int32
-	armorClass        func(uint16) *server.Modifier
-	transferInventory func(uint16, *server.Object, int32) int32
-}
-
-func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
+func armorXferRuntimeDeps4F6860() mapEquipmentNativeDeps {
 	srv := GetServer().S()
-	return armorXferNativeDeps4F6860{
-		modifierIDByName: func(name string) int32 {
-			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
-		},
-		modifierByID: func(id int32) *server.ModifierEff {
-			return srv.Modif.ModifierEffectByIndex_413330(int(id))
-		},
-		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
-			srv.ApplyModifierAttrs4E4990(object, attrs)
-		},
-		questMode: func() bool {
-			return noxflags.HasGame(noxflags.GameModeQuest)
-		},
-		unitSetHP: func(object *server.Object, value uint16) {
-			Nox_xxx_unitSetHP_4E4560(object, value)
-		},
-		switchToSolo: func() int32 {
-			return int32(bool2int(RestoreSoloMapPending_4DB240()))
-		},
-		notMultiplayer: func() int32 {
-			return int32(bool2int(UseSoloSaveMap_4DB250()))
-		},
-		anyTrackedPlayers: func() int32 {
-			return int32(bool2int(srv.Players.AnyPlayerSaveLoading_419EA0()))
-		},
-		armorClass: func(typeIndex uint16) *server.Modifier {
-			return srv.Modif.ArmorDefinitionByType_413270(int(typeIndex))
-		},
-		transferInventory: transferMapObjectInventory,
-	}
+	return mapEquipmentRuntimeDeps(srv, srv.Modif.ArmorDefinitionByType_413270)
 }
 
 func armorXferNative4F6860(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
-	deps armorXferNativeDeps4F6860,
+	deps mapEquipmentNativeDeps,
 ) int32 {
 	return armorXfer4F6860(
 		object,
@@ -69,7 +26,8 @@ func armorXferNative4F6860(
 			*server.Modifier,
 			*server.WeaponArmorUpdateData,
 		]{
-			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			mapObjectTransferDeps:      mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			mapEquipmentDurabilityDeps: deps.durabilityDeps(cf),
 			applyLegacyEmptyModifiers: func(object *server.Object) {
 				// Armor modifier application observes the four slots only. The PE32
 				// routine left TrailingWord uninitialized in this legacy branch.
@@ -100,36 +58,6 @@ func armorXferNative4F6860(
 					Modifiers:    modifiers,
 					TrailingWord: tail,
 				})
-			},
-			unitGetHP: func(object *server.Object) uint16 {
-				return server.UnitGetHP4EE780(object)
-			},
-			rwWord: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			loadHealthData: func(object *server.Object) *server.HealthData {
-				return object.HealthData
-			},
-			loadHealthMaximum: func(health *server.HealthData) uint16 {
-				return health.Max
-			},
-			switchToSolo:      deps.switchToSolo,
-			notMultiplayer:    deps.notMultiplayer,
-			questMode:         deps.questMode,
-			anyTrackedPlayers: deps.anyTrackedPlayers,
-			unitSetHP:         deps.unitSetHP,
-			loadTypeIndex: func(object *server.Object) uint16 {
-				return object.TypeInd
-			},
-			armorClass: deps.armorClass,
-			loadArmorHP: func(armor *server.Modifier) uint16 {
-				return uint16(armor.Durability)
-			},
-			storeHealthMaximum: func(health *server.HealthData, value uint16) {
-				health.Max = value
-			},
-			storeHealthBaseline: func(health *server.HealthData, value uint16) {
-				health.Baseline = value
 			},
 			rwDummyByte: func() {
 				// GAME.EXE used an uninitialized stack byte here. Preserve the one-byte

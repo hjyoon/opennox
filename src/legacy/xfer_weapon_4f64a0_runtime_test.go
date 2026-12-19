@@ -318,16 +318,16 @@ func TestWeaponXferNativeRead4F64A0UsesNativeRecordsAndRestoresCount(t *testing.
 		setHPCalls = append(setHPCalls, value)
 		gotObject.HealthData.Cur = value
 	}
-	deps.switchToSolo = func() int32 { return 1 }
-	deps.notMultiplayer = func() int32 {
+	deps.restoreSoloMapPending = func() int32 { return 1 }
+	deps.useSoloSaveMap = func() int32 {
 		t.Fatal("notMultiplayer evaluated after switchToSolo succeeded")
 		return 0
 	}
-	deps.anyTrackedPlayers = func() int32 {
+	deps.anyPlayerSaveLoading = func() int32 {
 		t.Fatal("anyTrackedPlayers evaluated after switchToSolo succeeded")
 		return 0
 	}
-	deps.projectileClass = func(uint16) *server.Modifier {
+	deps.definitionByType = func(uint16) *server.Modifier {
 		t.Fatal("projectile fallback evaluated on direct HP path")
 		return nil
 	}

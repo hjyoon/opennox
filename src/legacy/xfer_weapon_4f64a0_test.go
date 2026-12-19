@@ -318,86 +318,88 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 			data.value = value
 			w.event(fmt.Sprintf("store-charge-value:%d", value))
 		},
-		questMode: func() bool {
-			index := w.flagCalls
-			w.flagCalls++
-			value := false
-			if index < len(w.flagOutputs) {
-				value = w.flagOutputs[index]
-			}
-			w.event(fmt.Sprintf("quest-mode:%d=%t", index+1, value))
-			return value
-		},
-		unitGetHP: func(object *weaponXferTestObject4F64A0) uint16 {
-			value := uint16(0)
-			if object.health != nil {
-				value = object.health.current
-			}
-			w.event(fmt.Sprintf("unit-get-hp:%d", value))
-			return value
-		},
-		rwWord: func(value uint16) uint16 {
-			w.wordInputs = append(w.wordInputs, value)
-			w.event(fmt.Sprintf("rw-word:%d", value))
-			if w.wordOutput != nil {
-				return *w.wordOutput
-			}
-			return value
-		},
-		loadHealthData: func(object *weaponXferTestObject4F64A0) *weaponXferTestHealth4F64A0 {
-			w.healthLoads++
-			health := object.health
-			w.event(fmt.Sprintf("load-health-data:%d", w.healthLoads))
-			return health
-		},
-		loadHealthMaximum: func(health *weaponXferTestHealth4F64A0) uint16 {
-			w.healthMaximumLoads++
-			w.event("load-health-maximum")
-			return health.maximum
-		},
-		switchToSolo: func() int32 {
-			w.switchCalls++
-			w.event(fmt.Sprintf("switch-to-solo:%d", w.switchToSolo))
-			return w.switchToSolo
-		},
-		notMultiplayer: func() int32 {
-			w.notMultiplayerCalls++
-			w.event(fmt.Sprintf("not-multiplayer:%d", w.notMultiplayer))
-			return w.notMultiplayer
-		},
-		anyTrackedPlayers: func() int32 {
-			w.anyPlayersCalls++
-			w.event(fmt.Sprintf("any-tracked-players:%d", w.anyPlayers))
-			return w.anyPlayers
-		},
-		unitSetHP: func(object *weaponXferTestObject4F64A0, value uint16) {
-			object.setHP = append(object.setHP, value)
-			w.event(fmt.Sprintf("unit-set-hp:%d", value))
-		},
-		loadTypeIndex: func(object *weaponXferTestObject4F64A0) uint16 {
-			w.typeIndexLoads++
-			value := object.typeIndex
-			w.event(fmt.Sprintf("load-type-index:%d", value))
-			return value
-		},
-		projectileClass: func(index uint16) *weaponXferTestProjectile4F64A0 {
-			w.projectileLookups++
-			w.event(fmt.Sprintf("projectile-class:%d", index))
-			return w.projectile
-		},
-		loadProjectileHP: func(projectile *weaponXferTestProjectile4F64A0) uint16 {
-			w.projectileHPLoads++
-			value := projectile.hp
-			w.event(fmt.Sprintf("load-projectile-hp:%d", w.projectileHPLoads))
-			return value
-		},
-		storeHealthMaximum: func(health *weaponXferTestHealth4F64A0, value uint16) {
-			health.maximum = value
-			w.event(fmt.Sprintf("store-health-maximum:%d", value))
-		},
-		storeHealthBaseline: func(health *weaponXferTestHealth4F64A0, value uint16) {
-			health.baseline = value
-			w.event(fmt.Sprintf("store-health-field2:%d", value))
+		mapEquipmentDurabilityDeps: mapEquipmentDurabilityDeps[*weaponXferTestObject4F64A0, *weaponXferTestHealth4F64A0, *weaponXferTestProjectile4F64A0]{
+			questMode: func() bool {
+				index := w.flagCalls
+				w.flagCalls++
+				value := false
+				if index < len(w.flagOutputs) {
+					value = w.flagOutputs[index]
+				}
+				w.event(fmt.Sprintf("quest-mode:%d=%t", index+1, value))
+				return value
+			},
+			unitGetHP: func(object *weaponXferTestObject4F64A0) uint16 {
+				value := uint16(0)
+				if object.health != nil {
+					value = object.health.current
+				}
+				w.event(fmt.Sprintf("unit-get-hp:%d", value))
+				return value
+			},
+			rwDurability: func(value uint16) uint16 {
+				w.wordInputs = append(w.wordInputs, value)
+				w.event(fmt.Sprintf("rw-word:%d", value))
+				if w.wordOutput != nil {
+					return *w.wordOutput
+				}
+				return value
+			},
+			loadHealthData: func(object *weaponXferTestObject4F64A0) *weaponXferTestHealth4F64A0 {
+				w.healthLoads++
+				health := object.health
+				w.event(fmt.Sprintf("load-health-data:%d", w.healthLoads))
+				return health
+			},
+			loadHealthMaximum: func(health *weaponXferTestHealth4F64A0) uint16 {
+				w.healthMaximumLoads++
+				w.event("load-health-maximum")
+				return health.maximum
+			},
+			restoreSoloMapPending: func() int32 {
+				w.switchCalls++
+				w.event(fmt.Sprintf("switch-to-solo:%d", w.switchToSolo))
+				return w.switchToSolo
+			},
+			useSoloSaveMap: func() int32 {
+				w.notMultiplayerCalls++
+				w.event(fmt.Sprintf("not-multiplayer:%d", w.notMultiplayer))
+				return w.notMultiplayer
+			},
+			anyPlayerSaveLoading: func() int32 {
+				w.anyPlayersCalls++
+				w.event(fmt.Sprintf("any-tracked-players:%d", w.anyPlayers))
+				return w.anyPlayers
+			},
+			unitSetHP: func(object *weaponXferTestObject4F64A0, value uint16) {
+				object.setHP = append(object.setHP, value)
+				w.event(fmt.Sprintf("unit-set-hp:%d", value))
+			},
+			loadTypeIndex: func(object *weaponXferTestObject4F64A0) uint16 {
+				w.typeIndexLoads++
+				value := object.typeIndex
+				w.event(fmt.Sprintf("load-type-index:%d", value))
+				return value
+			},
+			definitionByType: func(index uint16) *weaponXferTestProjectile4F64A0 {
+				w.projectileLookups++
+				w.event(fmt.Sprintf("projectile-class:%d", index))
+				return w.projectile
+			},
+			loadDefinitionDurability: func(projectile *weaponXferTestProjectile4F64A0) uint16 {
+				w.projectileHPLoads++
+				value := projectile.hp
+				w.event(fmt.Sprintf("load-projectile-hp:%d", w.projectileHPLoads))
+				return value
+			},
+			storeHealthMaximum: func(health *weaponXferTestHealth4F64A0, value uint16) {
+				health.maximum = value
+				w.event(fmt.Sprintf("store-health-maximum:%d", value))
+			},
+			storeHealthBaseline: func(health *weaponXferTestHealth4F64A0, value uint16) {
+				health.baseline = value
+				w.event(fmt.Sprintf("store-health-field2:%d", value))
+			},
 		},
 		loadUpdateData: func(object *weaponXferTestObject4F64A0) *weaponXferTestUpdate4F64A0 {
 			w.updateLoads++

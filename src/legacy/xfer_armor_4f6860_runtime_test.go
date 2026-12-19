@@ -301,13 +301,13 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 		setHPCalls = append(setHPCalls, value)
 		gotObject.HealthData.Cur = value
 	}
-	deps.switchToSolo = func() int32 { return 0 }
-	deps.notMultiplayer = func() int32 { return 0 }
-	deps.anyTrackedPlayers = func() int32 {
+	deps.restoreSoloMapPending = func() int32 { return 0 }
+	deps.useSoloSaveMap = func() int32 { return 0 }
+	deps.anyPlayerSaveLoading = func() int32 {
 		t.Fatal("anyTrackedPlayers evaluated while quest flag is clear")
 		return 0
 	}
-	deps.armorClass = func(gotTypeIndex uint16) *server.Modifier {
+	deps.definitionByType = func(gotTypeIndex uint16) *server.Modifier {
 		if gotTypeIndex != typeIndex {
 			t.Fatalf("armor type = %#x, want %#x", gotTypeIndex, typeIndex)
 		}

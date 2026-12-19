@@ -36,6 +36,7 @@ type originalMapObjectXferCase struct {
 	Slots                              [4]string
 	Applied                            []string
 	AppliedTail, SavedFrame            *uint32
+	Durability                         *originalEquipmentDurabilityCase
 	InventoryCall                      []uint32
 	InventoryResult                    int32
 }

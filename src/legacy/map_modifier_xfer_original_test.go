@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"testing"
@@ -15,11 +16,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+type originalEquipmentDurabilityCase struct {
+	RestoreSoloMapPending int32
+	UseSoloSaveMap        int32
+	AnyPlayerSaveLoading  int32
+	DefinitionDurability  *uint32
+	Calls                 []string
+}
+
 // The original entrypoints transfer modifiers, equipment or flag fields, and
-// the inventory count. The fixture supplies the game definition services and
-// the inventory loader's result.
+// the inventory count. The fixture supplies definition and game mode services
+// as well as the inventory loader's result.
 func TestOriginalMapModifierTransfers(t *testing.T) {
-	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_MODIFIER_XFER", "testdata/map_modifier_xfer_original.json", 42)
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_MODIFIER_XFER", "testdata/map_modifier_xfer_original.json", 68)
 }
 
 func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase, transferInventory func(uint16, *server.Object, int32) int32) (int32, []uint32) {
@@ -81,10 +90,58 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		obj.HealthData = health
 		obj.UpdateData = unsafe.Pointer(update)
 	}
-	restoreSolo := func() int32 { return 1 }
-	setHP := func(target *server.Object, value uint16) { target.HealthData.Cur = value }
+	mode := tc.Durability
+	if mode == nil {
+		mode = &originalEquipmentDurabilityCase{RestoreSoloMapPending: 1}
+	}
+	var durabilityCalls []string
+	restoreSolo := func() int32 {
+		durabilityCalls = append(durabilityCalls, "restore-solo-map-pending")
+		return mode.RestoreSoloMapPending
+	}
+	useSoloSave := func() int32 {
+		durabilityCalls = append(durabilityCalls, "use-solo-save-map")
+		return mode.UseSoloSaveMap
+	}
+	questMode := func() bool {
+		durabilityCalls = append(durabilityCalls, "quest-mode")
+		return noxflags.HasGame(noxflags.GameModeQuest)
+	}
+	anyPlayerSaveLoading := func() int32 {
+		durabilityCalls = append(durabilityCalls, "any-player-save-loading")
+		return mode.AnyPlayerSaveLoading
+	}
+	definition := func(index uint16) *server.Modifier {
+		if index != obj.TypeInd {
+			t.Fatalf("equipment type = %d, want %d", index, obj.TypeInd)
+		}
+		durabilityCalls = append(durabilityCalls, "definition")
+		if mode.DefinitionDurability == nil {
+			return nil
+		}
+		return &server.Modifier{Durability: *mode.DefinitionDurability}
+	}
+	setHP := func(target *server.Object, value uint16) {
+		if target != obj {
+			t.Fatal("applied durability to a different object")
+		}
+		durabilityCalls = append(durabilityCalls, fmt.Sprintf("set-hp:%d", value))
+		target.HealthData.Cur = value
+	}
 	equipmentFields := func() []uint32 {
 		return []uint32{uint32(health.Cur), uint32(health.Baseline), uint32(health.Max), update.ResaleFlags}
+	}
+	configureEquipment := func(deps *mapEquipmentNativeDeps) {
+		deps.modifierIDByName = modifierIDByName
+		deps.modifierByID = modifierByID
+		deps.applyModifiers = applyModifiers
+		deps.restoreSoloMapPending = restoreSolo
+		deps.useSoloSaveMap = useSoloSave
+		deps.questMode = questMode
+		deps.anyPlayerSaveLoading = anyPlayerSaveLoading
+		deps.definitionByType = definition
+		deps.unitSetHP = setHP
+		deps.transferInventory = transferInventory
 	}
 
 	var result int32
@@ -93,17 +150,13 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 	case "weapon":
 		setupEquipment(object.ClassWeapon)
 		deps := weaponXferRuntimeDeps4F64A0()
-		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
-		deps.switchToSolo, deps.unitSetHP = restoreSolo, setHP
-		deps.transferInventory = transferInventory
+		configureEquipment(&deps)
 		result = weaponXferNative4F64A0(cf, obj, deps)
 		fields = equipmentFields()
 	case "armor":
 		setupEquipment(object.ClassArmor)
 		deps := armorXferRuntimeDeps4F6860()
-		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
-		deps.switchToSolo, deps.unitSetHP = restoreSolo, setHP
-		deps.transferInventory = transferInventory
+		configureEquipment(&deps)
 		result = armorXferNative4F6860(cf, obj, deps)
 		fields = equipmentFields()
 	case "ammo":
@@ -132,6 +185,9 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 	}
 	if tc.AppliedTail != nil && tail != *tc.AppliedTail {
 		t.Errorf("applied modifier suffix = %#x, want %#x", tail, *tc.AppliedTail)
+	}
+	if tc.Durability != nil && !slices.Equal(durabilityCalls, mode.Calls) {
+		t.Errorf("durability calls = %q, want %q", durabilityCalls, mode.Calls)
 	}
 	return result, fields
 }

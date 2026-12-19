@@ -19,6 +19,7 @@ type weaponXferDeps4F64A0[
 	W any,
 ] struct {
 	mapObjectTransferDeps[O]
+	mapEquipmentDurabilityDeps[O, H, P]
 
 	applyLegacyEmptyModifiers func(O)
 	loadModifierData          func(O) I
@@ -41,21 +42,6 @@ type weaponXferDeps4F64A0[
 	storeChargeCurrent func(U, uint8)
 	storeChargeMaximum func(U, uint8)
 	storeChargeValue   func(U, int32)
-	questMode          func() bool
-
-	unitGetHP           func(O) uint16
-	rwWord              func(uint16) uint16
-	loadHealthData      func(O) H
-	loadHealthMaximum   func(H) uint16
-	switchToSolo        func() int32
-	notMultiplayer      func() int32
-	anyTrackedPlayers   func() int32
-	unitSetHP           func(O, uint16)
-	loadTypeIndex       func(O) uint16
-	projectileClass     func(uint16) P
-	loadProjectileHP    func(P) uint16
-	storeHealthMaximum  func(H, uint16)
-	storeHealthBaseline func(H, uint16) // GAME.EXE 004F67C6 writes HealthData +0x02.
 
 	loadUpdateData func(O) W
 	rwResaleFlags  func(W)
@@ -144,39 +130,7 @@ func weaponXfer4F64A0[
 	}
 
 	if version >= 42 {
-		hp := deps.rwWord(deps.unitGetHP(object))
-		health := deps.loadHealthData(object)
-		if maximum := deps.loadHealthMaximum(health); hp > maximum {
-			hp = maximum
-		}
-
-		if deps.readMode() == 1 {
-			direct := deps.switchToSolo() == 1
-			if !direct {
-				direct = deps.notMultiplayer() == 1
-			}
-			if !direct && deps.questMode() {
-				direct = deps.anyTrackedPlayers() != 0
-			}
-
-			if direct {
-				deps.unitSetHP(object, hp)
-			} else {
-				projectile := deps.projectileClass(deps.loadTypeIndex(object))
-				var zero P
-				if projectile != zero {
-					health := deps.loadHealthData(object)
-					maximum := deps.loadProjectileHP(projectile)
-					deps.storeHealthMaximum(health, maximum)
-
-					health = deps.loadHealthData(object)
-					baselineHP := deps.loadProjectileHP(projectile)
-					deps.storeHealthBaseline(health, baselineHP)
-
-					deps.unitSetHP(object, deps.loadProjectileHP(projectile))
-				}
-			}
-		}
+		deps.transferDurability(object, deps.readMode)
 	}
 
 	if versionWord == 63 {

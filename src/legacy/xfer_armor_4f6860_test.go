@@ -240,85 +240,87 @@ func (w *armorXferTestWorld4F6860) deps() armorXferDeps4F6860[
 			object.appliedTail = tail
 			w.event("apply-modifiers")
 		},
-		unitGetHP: func(object *armorXferTestObject4F6860) uint16 {
-			w.event("unit-get-hp")
-			if object.health == nil {
-				return 0
-			}
-			return object.health.current
-		},
-		rwWord: func(value uint16) uint16 {
-			w.wordInputs = append(w.wordInputs, value)
-			w.event(fmt.Sprintf("rw-word:%d", value))
-			if w.wordOutput != nil {
-				return *w.wordOutput
-			}
-			return value
-		},
-		loadHealthData: func(object *armorXferTestObject4F6860) *armorXferTestHealth4F6860 {
-			w.healthLoads++
-			health := object.health
-			w.event(fmt.Sprintf("load-health-data:%d", w.healthLoads))
-			return health
-		},
-		loadHealthMaximum: func(health *armorXferTestHealth4F6860) uint16 {
-			w.healthMaximumLoads++
-			w.event("load-health-maximum")
-			return health.maximum
-		},
-		switchToSolo: func() int32 {
-			w.switchCalls++
-			w.event("switch-to-solo")
-			return w.switchToSolo
-		},
-		notMultiplayer: func() int32 {
-			w.notMultiplayerCalls++
-			w.event("not-multiplayer")
-			return w.notMultiplayer
-		},
-		questMode: func() bool {
-			index := w.flagCalls
-			w.flagCalls++
-			value := false
-			if index < len(w.flagOutputs) {
-				value = w.flagOutputs[index]
-			}
-			w.event(fmt.Sprintf("quest-mode:%t", value))
-			return value
-		},
-		anyTrackedPlayers: func() int32 {
-			w.anyPlayersCalls++
-			w.event("any-tracked-players")
-			return w.anyPlayers
-		},
-		unitSetHP: func(object *armorXferTestObject4F6860, value uint16) {
-			object.setHP = append(object.setHP, value)
-			w.event(fmt.Sprintf("unit-set-hp:%d", value))
-		},
-		loadTypeIndex: func(object *armorXferTestObject4F6860) uint16 {
-			w.typeIndexLoads++
-			value := object.typeIndex
-			w.event(fmt.Sprintf("load-type-index:%d", value))
-			return value
-		},
-		armorClass: func(typeIndex uint16) *armorXferTestArmor4F6860 {
-			w.armorLookups++
-			w.event(fmt.Sprintf("armor-class:%d", typeIndex))
-			return w.armor
-		},
-		loadArmorHP: func(armor *armorXferTestArmor4F6860) uint16 {
-			w.armorHPLoads++
-			value := armor.hp
-			w.event(fmt.Sprintf("load-armor-hp:%d", w.armorHPLoads))
-			return value
-		},
-		storeHealthMaximum: func(health *armorXferTestHealth4F6860, value uint16) {
-			health.maximum = value
-			w.event(fmt.Sprintf("store-health-maximum:%d", value))
-		},
-		storeHealthBaseline: func(health *armorXferTestHealth4F6860, value uint16) {
-			health.baseline = value
-			w.event(fmt.Sprintf("store-health-field2:%d", value))
+		mapEquipmentDurabilityDeps: mapEquipmentDurabilityDeps[*armorXferTestObject4F6860, *armorXferTestHealth4F6860, *armorXferTestArmor4F6860]{
+			unitGetHP: func(object *armorXferTestObject4F6860) uint16 {
+				w.event("unit-get-hp")
+				if object.health == nil {
+					return 0
+				}
+				return object.health.current
+			},
+			rwDurability: func(value uint16) uint16 {
+				w.wordInputs = append(w.wordInputs, value)
+				w.event(fmt.Sprintf("rw-word:%d", value))
+				if w.wordOutput != nil {
+					return *w.wordOutput
+				}
+				return value
+			},
+			loadHealthData: func(object *armorXferTestObject4F6860) *armorXferTestHealth4F6860 {
+				w.healthLoads++
+				health := object.health
+				w.event(fmt.Sprintf("load-health-data:%d", w.healthLoads))
+				return health
+			},
+			loadHealthMaximum: func(health *armorXferTestHealth4F6860) uint16 {
+				w.healthMaximumLoads++
+				w.event("load-health-maximum")
+				return health.maximum
+			},
+			restoreSoloMapPending: func() int32 {
+				w.switchCalls++
+				w.event("switch-to-solo")
+				return w.switchToSolo
+			},
+			useSoloSaveMap: func() int32 {
+				w.notMultiplayerCalls++
+				w.event("not-multiplayer")
+				return w.notMultiplayer
+			},
+			questMode: func() bool {
+				index := w.flagCalls
+				w.flagCalls++
+				value := false
+				if index < len(w.flagOutputs) {
+					value = w.flagOutputs[index]
+				}
+				w.event(fmt.Sprintf("quest-mode:%t", value))
+				return value
+			},
+			anyPlayerSaveLoading: func() int32 {
+				w.anyPlayersCalls++
+				w.event("any-tracked-players")
+				return w.anyPlayers
+			},
+			unitSetHP: func(object *armorXferTestObject4F6860, value uint16) {
+				object.setHP = append(object.setHP, value)
+				w.event(fmt.Sprintf("unit-set-hp:%d", value))
+			},
+			loadTypeIndex: func(object *armorXferTestObject4F6860) uint16 {
+				w.typeIndexLoads++
+				value := object.typeIndex
+				w.event(fmt.Sprintf("load-type-index:%d", value))
+				return value
+			},
+			definitionByType: func(typeIndex uint16) *armorXferTestArmor4F6860 {
+				w.armorLookups++
+				w.event(fmt.Sprintf("armor-class:%d", typeIndex))
+				return w.armor
+			},
+			loadDefinitionDurability: func(armor *armorXferTestArmor4F6860) uint16 {
+				w.armorHPLoads++
+				value := armor.hp
+				w.event(fmt.Sprintf("load-armor-hp:%d", w.armorHPLoads))
+				return value
+			},
+			storeHealthMaximum: func(health *armorXferTestHealth4F6860, value uint16) {
+				health.maximum = value
+				w.event(fmt.Sprintf("store-health-maximum:%d", value))
+			},
+			storeHealthBaseline: func(health *armorXferTestHealth4F6860, value uint16) {
+				health.baseline = value
+				w.event(fmt.Sprintf("store-health-field2:%d", value))
+			},
 		},
 		rwDummyByte: func() {
 			w.dummyTransfers++

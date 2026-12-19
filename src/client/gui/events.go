@@ -70,7 +70,13 @@ func init() {
 		return WindowDestroy{}
 	})
 	RegisterWindowEvent(WindowKeyPress{}, func(keyWord, pressWord uintptr) WindowEvent {
-		return WindowKeyPress{Key: keybind.Key(keyWord), Pressed: pressWord >= KeyPressWord}
+		word := uint32(pressWord)
+		event := WindowKeyPress{Key: keybind.Key(keyWord), Pressed: word >= KeyPressWord}
+		if word != KeyPressWord && word != KeyReleaseWord {
+			event.rawPressWord = word
+			event.hasRawPressWord = true
+		}
+		return event
 	})
 	RegisterWindowEvent(WindowNewChild{}, func(childIDWord, reservedWord uintptr) WindowEvent {
 		if reservedWord != 0 {
@@ -285,6 +291,10 @@ var _ WindowEvent = WindowKeyPress{}
 type WindowKeyPress struct {
 	Key     keybind.Key
 	Pressed bool
+
+	// Some original widgets compare the incoming DWORD directly.
+	rawPressWord    uint32
+	hasRawPressWord bool
 }
 
 const (
@@ -294,10 +304,17 @@ const (
 
 func (WindowKeyPress) EventCode() int { return EventKeyPress }
 func (ev WindowKeyPress) EventArgsC() (uintptr, uintptr) {
-	if ev.Pressed {
-		return uintptr(ev.Key), KeyPressWord
+	return uintptr(ev.Key), uintptr(ev.pressWord())
+}
+
+func (ev WindowKeyPress) pressWord() uint32 {
+	if ev.hasRawPressWord {
+		return ev.rawPressWord
 	}
-	return uintptr(ev.Key), KeyReleaseWord
+	if ev.Pressed {
+		return KeyPressWord
+	}
+	return KeyReleaseWord
 }
 
 var _ WindowEvent = WindowNewChild{}

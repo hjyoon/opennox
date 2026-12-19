@@ -2,7 +2,6 @@ package gui
 
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	noxcolor "github.com/opennox/libs/color"
@@ -82,8 +81,8 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyTab, keybind.KeyRight, keybind.KeyDown, keybind.KeyUp, keybind.KeyLeft:
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
-			if e.Pressed {
-				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), 0))
+			if e.pressWord() == KeyPressWord {
+				notifyControlPointer(win, EventControlActivated, 0)
 				win.DrawData().StateFlags ^= 4
 			}
 			return RawEventResp(1)
@@ -99,12 +98,12 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(0)
 			}
 			packedPosition, _ := e.EventArgsC()
-			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), packedPosition))
+			notifyControlPointer(win, EventControlActivated, packedPosition)
 			win.DrawData().StateFlags ^= 4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			packedPosition, _ := e.EventArgsC()
-			win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), packedPosition))
+			notifyControlPointer(win, EventControlHeld, packedPosition)
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -115,7 +114,7 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags |= 0x2
 				packedPosition, _ := e.EventArgsC()
-				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedPosition))
+				notifyControlPointer(win, EventControlMouseEnter, packedPosition)
 				win.Focus()
 			}
 			return RawEventResp(1)
@@ -123,7 +122,7 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags &^= 0x2
 				packedPosition, _ := e.EventArgsC()
-				win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedPosition))
+				notifyControlPointer(win, EventControlMouseLeave, packedPosition)
 			}
 			return RawEventResp(1)
 		default:

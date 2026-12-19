@@ -44,7 +44,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		parent := win.Parent()
 		if win.DrawData().StateFlags&0x4 == 0 {
 			if notifyParent == 1 {
-				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
+				notifyControlPointer(win, EventControlActivated, 0)
 			}
 			radioButtonSelectParent(win, parent, false)
 		}
@@ -98,9 +98,9 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyTab, keybind.KeyRight, keybind.KeyDown, keybind.KeyUp, keybind.KeyLeft:
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
-			if e.Pressed && win.DrawData().StateFlags&0x4 == 0 {
+			if e.pressWord() == KeyPressWord && win.DrawData().StateFlags&0x4 == 0 {
 				parent := win.Parent()
-				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
+				notifyControlPointer(win, EventControlActivated, 0)
 				radioButtonSelectParent(win, parent, true)
 			}
 			return RawEventResp(1)
@@ -120,12 +120,12 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(0)
 			}
 			packedMousePosition, _ := e.EventArgsC()
-			radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), packedMousePosition)
+			notifyControlPointer(win, EventControlActivated, packedMousePosition)
 			radioButtonSelectParent(win, parent, false)
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			packedMousePosition, _ := e.EventArgsC()
-			radioButtonNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), packedMousePosition)
+			notifyControlPointer(win, EventControlHeld, packedMousePosition)
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -136,7 +136,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags |= 0x2
 				packedMousePosition, _ := e.EventArgsC()
-				radioButtonNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition)
+				notifyControlPointer(win, EventControlMouseEnter, packedMousePosition)
 				win.Focus()
 			}
 			return RawEventResp(1)
@@ -144,7 +144,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().StateFlags &^= 0x2
 				packedMousePosition, _ := e.EventArgsC()
-				radioButtonNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition)
+				notifyControlPointer(win, EventControlMouseLeave, packedMousePosition)
 			}
 			return RawEventResp(1)
 		default:

@@ -197,7 +197,7 @@ func nox_xxx_wndRadioButtonDraw_4A8A20(w *C.nox_window, d *C.nox_window_data) C.
 func nox_game_showOptions_4AA6B0() C.int { return C.nox_game_showOptions_native() }
 
 //export sub_4AAA70
-func sub_4AAA70() C.uintptr_t { return C.uintptr_t(initShellOptionsVideo()) }
+func sub_4AAA70() C.uintptr_t { return C.uintptr_t(refreshShellOptionsVideo_4AAA70()) }
 
 //export sub_4AABE0
 func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uintptr_t) C.int {

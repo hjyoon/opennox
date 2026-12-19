@@ -68,17 +68,9 @@ func syncInGameVideoOptions(root *gui.Window) {
 	Nox_video_setMenuOptions(root)
 	syncOptionsDisplayMode(root)
 	GetClient().GUIAdvVideoOptsLoad()
-	id := uint(311)
 	cut := int32(Nox_video_getCutSize_4766D0())
-	switch {
-	case cut > 89:
-		id = 314
-	case cut > 79:
-		id = 313
-	case cut > 69:
-		id = 312
-	}
-	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
+	// GAME.EXE 004ADAB6 selects the radio without sending another resize event.
+	selectOptionsViewportCutRadio(root, cut, 0)
 }
 
 func Nox_game_initOptionsInGame_4ADAD0() int {
@@ -169,14 +161,8 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		switch id {
 		case OptionsAutoConfigID:
 			syncInGameVideoOptions(inGameOptionsWindows.root)
-		case 311:
-			Nox_draw_setCutSize_476700(65, 0)
-		case 312:
-			Nox_draw_setCutSize_476700(75, 0)
-		case 313:
-			Nox_draw_setCutSize_476700(85, 0)
-		case 314:
-			Nox_draw_setCutSize_476700(100, 0)
+		case optionsViewportCut65ID, optionsViewportCut75ID, optionsViewportCut85ID, optionsViewportCut100ID:
+			Nox_draw_setCutSize_476700(optionsViewportCutPercent[id-optionsViewportCut65ID], 0)
 		case OptionsWindowedID:
 			Nox_video_setFullScreen(0)
 		case OptionsFullscreenID:

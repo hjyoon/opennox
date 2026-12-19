@@ -9765,6 +9765,13 @@
       "purpose": "the exact seven NOP alignment bytes between the PE32 options constructor and its first callback"
     },
     {
+      "name": "selectShellOptionsViewportCut_4AAB69",
+      "address": "0x004AAB69",
+      "size": 105,
+      "sha256": "2d9bad09b23b2f5d5c567c2495878898c73f78ce597bc5a849e12914c549d8a5",
+      "purpose": "Saves the menu viewport cut and selects the matching size radio with parent notification enabled."
+    },
+    {
       "name": "dispatchMenuOptionsAudio_4AABE0",
       "address": "0x004AABE0",
       "size": 1248,
@@ -9924,6 +9931,13 @@
       "size": 66,
       "sha256": "f394e3df729d22f4831ae45ebdc02310d79591a442e589e0a19852a5c3a6b881",
       "purpose": "Resolves each localized connection label and passes the original WCHAR pointer to wrapped width measurement. PE32 file offset 0x0AD4F1."
+    },
+    {
+      "name": "selectInGameOptionsViewportCut_4ADA66",
+      "address": "0x004ADA66",
+      "size": 96,
+      "sha256": "f59a7a0e1a90018fdba1546781a151b91a560eda37db88ce373c19c7e2a3137e",
+      "purpose": "Selects the size radio for the current in-game viewport cut with parent notification disabled."
     },
     {
       "name": "initializeInGameOptionsAudio_4ADAD0",

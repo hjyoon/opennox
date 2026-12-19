@@ -58,7 +58,7 @@ func OptionsCheckbox4AA6B0(channel int32) *gui.Window {
 // The stock operation at this point in construction returns zero.
 func OptionsReturnNull4AA6B0(_ *gui.Window) {}
 
-func OptionsInitVideo4AA6B0() { initShellOptionsVideo() }
+func OptionsInitVideo4AA6B0() { refreshShellOptionsVideo_4AAA70() }
 
 func syncOptionsDisplayMode(root *gui.Window) {
 	// GAME.EXE 004AAAE1 and 004ADDB5 select the current color depth.
@@ -77,29 +77,35 @@ func syncOptionsDisplayMode(root *gui.Window) {
 	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
 }
 
-func initShellOptionsVideo() uintptr {
+const shellOptionsViewportCutOffset_5B1354 = 0x5B1354 - 0x587000
+
+func refreshShellOptionsVideo_4AAA70() uintptr {
 	if shellOptionsRoot_7141AC == nil {
 		return 0
 	}
 	Nox_video_setMenuOptions(shellOptionsRoot_7141AC)
 	syncOptionsDisplayMode(shellOptionsRoot_7141AC)
 	cut := int32(Nox_video_getCutSize_4766D0())
-	*memmap.PtrUint32(0x587000, 172884) = uint32(cut)
-	var id uint
-	switch {
-	case cut <= 69:
-		id = 311
-	case cut <= 79:
-		id = 312
-	case cut <= 89:
-		id = 313
-	default:
-		id = 314
-	}
-	if result := shellOptionsRoot_7141AC.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(16392, 1, 0)); result != nil {
+	*memmap.PtrUint32(0x587000, shellOptionsViewportCutOffset_5B1354) = uint32(cut)
+	// GAME.EXE 004AABBE lets the menu radio selection notify its parent.
+	if result := selectOptionsViewportCutRadio(shellOptionsRoot_7141AC, cut, 1); result != nil {
 		return result.EventRespC()
 	}
 	return 0
+}
+
+// selectOptionsViewportCutRadio uses the signed cut ranges at 004AAB6E and 004ADA6B.
+func selectOptionsViewportCutRadio(root *gui.Window, cut int32, notifyParent uintptr) gui.WindowEventResp {
+	id := uint(optionsViewportCut100ID)
+	switch {
+	case cut <= 69:
+		id = optionsViewportCut65ID
+	case cut <= 79:
+		id = optionsViewportCut75ID
+	case cut <= 89:
+		id = optionsViewportCut85ID
+	}
+	return root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, notifyParent, 0))
 }
 
 func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
@@ -111,6 +117,10 @@ func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 }
 
 const (
+	optionsViewportCut65ID   = 311
+	optionsViewportCut75ID   = 312
+	optionsViewportCut85ID   = 313
+	optionsViewportCut100ID  = 314
 	OptionsResolutionFirstID = 321 // 640 X 480 in Options.wnd.
 	OptionsResolutionLastID  = 323 // 1024 X 768 in Options.wnd.
 	OptionsColor8BitID       = 331 // 8 Bit Color in Options.wnd.
@@ -122,6 +132,8 @@ const (
 	OptionsSensitivitySliderID = 318  // OpenNox extension.
 	OptionsAutoConfigID        = 2099 // Auto Config in AdVidOpt.wnd.
 )
+
+var optionsViewportCutPercent = [...]int{65, 75, 85, 100}
 
 func isOptionsResolutionID(id int32) bool {
 	return id >= OptionsResolutionFirstID && id <= OptionsResolutionLastID
@@ -140,15 +152,9 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		switch id {
 		case OptionsAutoConfigID:
 			// GAME.EXE 004AAD73 refreshes the radios after Auto Config.
-			initShellOptionsVideo()
-		case 311:
-			Nox_video_setCutSize_4766A0(65)
-		case 312:
-			Nox_video_setCutSize_4766A0(75)
-		case 313:
-			Nox_video_setCutSize_4766A0(85)
-		case 314:
-			Nox_video_setCutSize_4766A0(100)
+			refreshShellOptionsVideo_4AAA70()
+		case optionsViewportCut65ID, optionsViewportCut75ID, optionsViewportCut85ID, optionsViewportCut100ID:
+			Nox_video_setCutSize_4766A0(optionsViewportCutPercent[id-optionsViewportCut65ID])
 		case OptionsFullscreenID:
 			Nox_video_setFullScreen(1)
 		case OptionsWindowedID:

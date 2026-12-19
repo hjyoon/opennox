@@ -136,7 +136,7 @@ func (h *keyboardHandler) KeyModShift() bool {
 }
 
 func (h *keyboardHandler) Keyboard(ev *seat.KeyboardEvent) {
-	if ev.Pressed && ev.Key == keybind.KeyEnter && h.KeyModAlt() {
+	if !h.focusLost && ev.Pressed && ev.Key == keybind.KeyEnter && h.KeyModAlt() {
 		for _, fnc := range h.onFullScreen {
 			fnc()
 		}

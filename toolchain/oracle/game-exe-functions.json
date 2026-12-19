@@ -1995,6 +1995,20 @@
       "purpose": "Loads localized key and action captions into their original lookup tables."
     },
     {
+      "name": "dispatchWindowFocusGain_42ED20",
+      "address": "0x0042ED20",
+      "size": 72,
+      "sha256": "a53d0836597b487f30698312ea8ee470c28c3f1dd1b4323e24301d3d3de0e132",
+      "purpose": "Clears the shared focus-loss word before dispatching registered gain callbacks and ignores duplicate gain notifications."
+    },
+    {
+      "name": "dispatchWindowFocusLoss_42ED70",
+      "address": "0x0042ED70",
+      "size": 78,
+      "sha256": "272483d673d6a6fc5365db89c8dd1aa9444386321f1363f2940277cf9f87e9d0",
+      "purpose": "Dispatches registered loss callbacks before setting the shared focus-loss word and ignores duplicate loss notifications."
+    },
+    {
       "name": "freeVideoBag_42F4D0",
       "address": "0x0042F4D0",
       "size": 318,
@@ -2070,6 +2084,13 @@
       "size": 14,
       "sha256": "5af4c65f0f8ec62fe8bd7168e788c65d2d67acb61968257dc42012b8e85ac68d",
       "purpose": "Returns a null pixel pointer when the caller passes a null image handle. PE32 file offset 0x02FB44."
+    },
+    {
+      "name": "resetClientInput_430140",
+      "address": "0x00430140",
+      "size": 77,
+      "sha256": "57921fa69b6c34e871d8855b268147075ab37207bc7ddf154aad6512ddb82a3a",
+      "purpose": "Resets the scan-code table and applies synthetic mouse releases through the registered focus-loss callback."
     },
     {
       "name": "pollKeyEvents_430710",
@@ -3057,6 +3078,13 @@
       "size": 59,
       "sha256": "52ef52b39a3c0cdc52d324cebd83250b9a9c93b64fcb6e1801e116add4481abf",
       "purpose": "When the render-ready word is nonzero, the key-down path submits movie skip selector one for VK_ESCAPE and zero for other keys. PE32 file offset 0x045039."
+    },
+    {
+      "name": "routeWindowActivation_445098",
+      "address": "0x00445098",
+      "size": 119,
+      "sha256": "c4cfd86d74e368b1f1bf838534efd1b1982bf67a4e04bb45df5385da6be501f3",
+      "purpose": "Routes the original Win32 WA_ACTIVE and WA_CLICKACTIVE messages to focus gain and WA_INACTIVE to focus loss."
     },
     {
       "name": "routeMovieLeftMouseInput_4451D7",

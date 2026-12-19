@@ -183,8 +183,38 @@ func testSDLResizeNativeHeadless(t *testing.T, name string) {
 		old.Close()
 		beforePresent = screen.PresentCount()
 	case "focus-quit":
+		other, err := native.CreateWindow("other-headless", 0, 0, 320, 240, native.WINDOW_HIDDEN)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer other.Destroy()
+		otherID, err := other.GetID()
+		if err != nil {
+			t.Fatal(err)
+		}
+		native.FlushEvents(native.WINDOWEVENT, native.WINDOWEVENT)
+		pushWindow(native.WINDOWEVENT_FOCUS_LOST, otherID)
+		h.Tick()
+		if len(inputEvents) != 0 {
+			t.Fatalf("another SDL window changed the game window focus: %v", inputEvents)
+		}
+		before := h.GetMousePos()
 		pushWindow(native.WINDOWEVENT_FOCUS_LOST, id)
+		if got := resizeNativePushMouse(id); got != 1 {
+			t.Fatalf("native SDL queue rejected unfocused motion: %d", got)
+		}
+		h.Tick()
+		if h.GetMousePos() != before {
+			t.Fatal("SDL motion moved the cursor while unfocused")
+		}
 		pushWindow(native.WINDOWEVENT_FOCUS_GAINED, id)
+		if got := resizeNativePushMouse(id); got != 1 {
+			t.Fatalf("native SDL queue rejected focused motion: %d", got)
+		}
+		h.Tick()
+		if h.GetMousePos() == before {
+			t.Fatal("SDL motion did not resume immediately after focus gain")
+		}
 		if got := resizeNativePushQuit(); got != 1 {
 			t.Fatalf("native SDL queue rejected quit event: %d", got)
 		}

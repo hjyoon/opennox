@@ -312,11 +312,11 @@ func (h *Handler) onWindow(ev seat.WindowEvent) {
 			fnc()
 		}
 	case seat.WindowFocused:
+		h.k.focusLost, h.m.focusLost = false, false
 		h.log.Debug("focused")
-		// TODO
 	case seat.WindowUnfocused:
+		h.k.focusLost, h.m.focusLost = true, true
 		h.log.Debug("unfocused")
-		// TODO
 	}
 }
 

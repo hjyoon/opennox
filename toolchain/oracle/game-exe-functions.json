@@ -12530,6 +12530,13 @@
       "purpose": "Emits one radius-35 cloud particle on odd game frames through the shared cloud callback. PE32 file offset 0x0CE360."
     },
     {
+      "name": "updateColorLightDrawable_4CE390",
+      "address": "0x004CE390",
+      "size": 163,
+      "sha256": "2fce474978dc295a059b34b0678f299473fe50fb1558d009c9df27c3a6f1bed6",
+      "purpose": "Unlinks empty animations, checks signed DWORD viewport bounds and the editor flag, and updates RGB, intensity, penumbra, rotation and target tracking in order. PE32 file offset 0x0CE390."
+    },
+    {
       "name": "nox_xxx_colorLightAlterColor_4CE440",
       "address": "0x004CE440",
       "size": 464,

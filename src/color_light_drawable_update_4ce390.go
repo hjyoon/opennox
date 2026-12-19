@@ -61,13 +61,17 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 	if vp == nil || dr == nil {
 		return 1
 	}
-	keyFrameCounts := *dr.ColorLightKeyframeCountsWord()
-	if byte(keyFrameCounts) == 0 && byte(keyFrameCounts>>8) == 0 && byte(keyFrameCounts>>16) == 0 {
+	keyframeCounts := dr.ColorLightKeyframeCountsWord()
+	if *keyframeCounts&0x00ffffff == 0 {
 		hooks.delete(dr)
 		return 1
 	}
-	if dr.WorldPosition.X < vp.World.Min.X-100 || dr.WorldPosition.X > vp.World.Min.X+vp.Size.X+100 ||
-		dr.WorldPosition.Y < vp.World.Min.Y-100 || dr.WorldPosition.Y > vp.World.Min.Y+vp.Size.Y+100 {
+	// The two bounds on each axis are signed DWORDs in GAME.EXE.
+	pos := dr.Pos()
+	x, y := int32(pos.X), int32(pos.Y)
+	left, top := int32(vp.World.Min.X), int32(vp.World.Min.Y)
+	if x < left-100 || x > left+int32(vp.Size.X)+100 ||
+		y < top-100 || y > top+int32(vp.Size.Y)+100 {
 		return 1
 	}
 	if hooks.mapEditor() {
@@ -75,9 +79,9 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 	}
 
 	data := dr.ColorLightData()
-	alterColorLightColor4CE440(dr, data, byte(keyFrameCounts), hooks.frame)
-	alterColorLightIntensity4CE610(dr, data, byte(keyFrameCounts>>8), hooks.frame)
-	animateColorLightPenumbra_4CE760(dr, data, byte(keyFrameCounts>>16), hooks.frame)
+	alterColorLightColor4CE440(dr, data, byte(*keyframeCounts), hooks.frame)
+	alterColorLightIntensity4CE610(dr, data, byte(*keyframeCounts>>8), hooks.frame)
+	animateColorLightPenumbra_4CE760(dr, data, byte(*keyframeCounts>>16), hooks.frame)
 	rotateColorLight4CE960(dr, data, hooks)
 	trackColorLight4CE8C0(dr, data, hooks.byStaticCode)
 	return 1

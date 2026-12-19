@@ -2072,6 +2072,13 @@
       "purpose": "Returns a null pixel pointer when the caller passes a null image handle. PE32 file offset 0x02FB44."
     },
     {
+      "name": "appendHeldKeyRepeat_4307D0",
+      "address": "0x004307D0",
+      "size": 164,
+      "sha256": "03a4c1a2aaa9eeb217d95438853799062cccc53b1527d552924973ffc42def70",
+      "purpose": "Appends one held-key repeat in ascending scan order using unsigned 32-bit ticks, refreshes the scan table and backdates the selected key."
+    },
+    {
       "name": "clientInputTick_430B40",
       "address": "0x00430B40",
       "size": 6,

@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	keyboardEventBuf      = 256
-	keyReleased      byte = 1
-	keyPressed       byte = 2
+	keyboardScanCount      = 256
+	keyboardEventBuf       = 256
+	keyReleased       byte = 1
+	keyPressed        byte = 2
 )
 
 // The PE32 event bank at 006948B0 uses an 8-byte stride at 00430727.
@@ -24,9 +25,9 @@ type noxKeyEventInt struct {
 
 // The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the map key.
 type noxKeyState struct {
-	state      byte // PE32 +0x01, copied from the event at 00430792.
-	suppressed bool // PE32 +0x02, copied at 0043079E.
-	repeatTick uint // PE32 +0x04, set at 004307A4 and backdated at 00430866.
+	state      byte   // PE32 +0x01, copied from the event at 00430792.
+	suppressed bool   // PE32 +0x02, copied at 0043079E.
+	repeatTick uint32 // PE32 +0x04, set at 004307A4 and backdated at 00430866.
 }
 
 type noxKeyEvent struct {
@@ -77,8 +78,8 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 
 func (h *keyboardHandler) resetKeyStates_430140() {
 	clear(h.pressedKeys)
-	for key := keybind.Key(0); key <= 0xff; key++ {
-		h.keyStateByCode_6950B0[key] = noxKeyState{
+	for scan := range keyboardScanCount {
+		h.keyStateByCode_6950B0[keybind.Key(scan)] = noxKeyState{
 			state:      keyReleased,
 			suppressed: false,
 			repeatTick: 0,
@@ -203,6 +204,7 @@ func (h *keyboardHandler) readQueuedKeyEvent_47FA80() (noxKeyEventInt, bool) {
 }
 
 func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
+	now := uint32(inputTick)
 	clear(h.pressedKeys)
 	for i := range h.polledKeyEvents_6948B0 {
 		ev := &h.polledKeyEvents_6948B0[i]
@@ -238,11 +240,11 @@ func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 		h.keyStateByCode_6950B0[ev.code] = noxKeyState{
 			state:      ev.state,
 			suppressed: ev.suppressed,
-			repeatTick: inputTick,
+			repeatTick: now,
 		}
 		processed++
 	}
-	hadInput := h.appendHeldKeyRepeat_4307D0(inputTick) || processed != 0
+	hadInput := h.appendHeldKeyRepeat_4307D0(now, processed) || processed != 0
 	// TODO: this probably needs a loop
 	if ev := &h.polledKeyEvents_6948B0[0]; ev.code != 0 && !ev.suppressed && ev.state == keyPressed {
 		for _, fnc := range h.onKeyPress {
@@ -252,31 +254,31 @@ func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 	return hadInput
 }
 
-func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(inputTick uint) bool {
-	if h.focusLost {
+func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(now uint32, end int) bool {
+	if h.focusLost || end == len(h.polledKeyEvents_6948B0) {
 		return false
 	}
-	end := 0
-	for h.polledKeyEvents_6948B0[end].code != 0 {
-		end++
-	}
-	for key, state := range h.keyStateByCode_6950B0 {
+	for scan := range keyboardScanCount {
+		key := keybind.Key(scan)
+		state := h.keyStateByCode_6950B0[key]
 		// GAME.EXE 00430817 requires more than 10 ticks since the repeat reference.
-		if state.state == keyPressed && inputTick-state.repeatTick > 10 {
-			h.polledKeyEvents_6948B0[end].code = key
-			h.polledKeyEvents_6948B0[end].state = keyPressed
-			h.polledKeyEvents_6948B0[end].suppressed = false
-			h.polledKeyEvents_6948B0[end+1].code = 0
-			for trackedKey, trackedState := range h.keyStateByCode_6950B0 {
-				if key == trackedKey {
-					trackedState.repeatTick = inputTick - 12
-				} else {
-					trackedState.repeatTick = inputTick
-				}
-				h.keyStateByCode_6950B0[trackedKey] = trackedState
-			}
-			return true
+		if state.state != keyPressed || now-state.repeatTick <= 10 {
+			continue
 		}
+		event := &h.polledKeyEvents_6948B0[end]
+		event.code, event.state, event.suppressed = key, keyPressed, false
+		if end+1 < len(h.polledKeyEvents_6948B0) {
+			h.polledKeyEvents_6948B0[end+1].code = 0
+		}
+		for trackedScan := range keyboardScanCount {
+			trackedKey := keybind.Key(trackedScan)
+			trackedState := h.keyStateByCode_6950B0[trackedKey]
+			trackedState.repeatTick = now
+			h.keyStateByCode_6950B0[trackedKey] = trackedState
+		}
+		state.repeatTick = now - 12
+		h.keyStateByCode_6950B0[key] = state
+		return true
 	}
 	return false
 }

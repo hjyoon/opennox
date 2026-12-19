@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -240,7 +238,7 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 	origin, size := inventory.GlobalPos(), inventory.Size()
 	render := GetClient().R2()
 	if white {
-		render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+		render.Data().SetTextColorPacked(clientRenderColors.white)
 	}
 	render.DrawImageAt(shopTextBorderImage_6E086C, image.Pt(int(x), int(y)))
 	if *text == nil && key != "" {
@@ -259,20 +257,23 @@ func drawShopStock_478C80() int32 {
 	playerGold := Nox_client_gold_4674A0()
 	saveRenderClip_49F7F0()
 	bounds := memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)
-	left, top, right, bottom := bounds[0], bounds[1], bounds[2], bounds[3]
-	applyCurrentRenderClip_49F6F0(left, top, right-left, bottom-top)
+	applyCurrentRenderClip_49F6F0(bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1])
+	left, rowY := bounds[0], bounds[1]-int32(clientItemStorageNative.shopScroll)
 	render := GetClient().R2()
 	fontHeight := int32(render.FontHeight(nil))
 	var valueText [32]uint16
-	drawValue := func(value uint32, x, y int32, color noxcolor.RGBA5551) {
+	drawValue := func(value uint32, x, y int32, color *uint32) {
 		args := [...]formatValue{{number: int32(value)}}
 		formatWithArgs(&valueText[0], uintptr(len(valueText)), &shopStockValueFormat[0], formatArguments{values: args[:]})
-		render.Data().SetTextColor(color)
+		render.Data().SetTextColorPacked(*color)
 		drawWrappedTextNative_43FAF0(render, nil, &valueText[0], wrappedTextRect(x, y, 320, 0), noxrender.TextPlain)
 	}
-	rowY := top - int32(clientItemStorageNative.shopScroll)
-	for row := 0; row < shopRows && rowY < bottom; row, rowY = row+1, rowY+shopStockCellSize {
-		if rowY <= top-shopStockCellSize {
+	for row := 0; row < shopRows; row, rowY = row+1, rowY+shopStockCellSize {
+		// 00478E15 checks the live bottom edge after the first row.
+		if row != 0 && rowY >= bounds[3] {
+			break
+		}
+		if rowY <= bounds[1]-shopStockCellSize {
 			continue
 		}
 		render.DrawImageAt(shopImages.rowStripes[row%2], image.Pt(int(left), int(rowY)))
@@ -288,9 +289,9 @@ func drawShopStock_478C80() int32 {
 				render.DrawRectFilledAlpha(int(cellLeft), int(rowY), shopStockCellSize, shopStockCellSize)
 			}
 			if cell.count > 1 {
-				drawValue(cell.count, cellLeft+5, rowY+5, noxcolor.RGBA5551(clientRenderColors.white))
+				drawValue(cell.count, cellLeft+5, rowY+5, &clientRenderColors.white)
 			}
-			drawValue(cell.price, cellLeft+5, rowY+45-fontHeight, noxcolor.RGBA5551(clientRenderColors.yellow))
+			drawValue(cell.price, cellLeft+5, rowY+45-fontHeight, &clientRenderColors.yellow)
 		}
 	}
 	return restoreRenderClip_49F860()

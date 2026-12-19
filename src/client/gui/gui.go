@@ -173,13 +173,14 @@ type windowRef struct {
 }
 
 type GUI struct {
-	r             *noxrender.NoxRender
-	inp           *input.Handler
-	borders       Borders
-	alloc         alloc.ClassT[Window]
-	highAddresses bool
-	listBoxColor  func(int) (uint32, bool)
-	spriteDrawer  func(*noxrender.Image, image.Point)
+	r                       *noxrender.NoxRender
+	inp                     *input.Handler
+	borders                 Borders
+	alloc                   alloc.ClassT[Window]
+	highAddresses           bool
+	listBoxColor            func(int) (uint32, bool)
+	spriteDrawer            func(*noxrender.Image, image.Point)
+	beginRenderClipSnapshot func() func()
 
 	captured *Window
 	stack    *windowRef
@@ -220,6 +221,27 @@ func (g *GUI) drawSpriteAt(img *noxrender.Image, pos image.Point) {
 		return
 	}
 	g.r.DrawImage16(img, pos)
+}
+
+// SetRenderClipSnapshot shares the client's clip save slot with the widgets.
+func (g *GUI) SetRenderClipSnapshot(save, restore func()) {
+	g.beginRenderClipSnapshot = func() func() {
+		save()
+		return restore
+	}
+}
+
+func (g *GUI) preserveRenderClip() func() {
+	if g.beginRenderClipSnapshot != nil {
+		return g.beginRenderClipSnapshot()
+	}
+	data := g.r.Data()
+	flag, images, primitives := data.ClipFlag(), data.ImageClipBounds(), data.PrimitiveClipBounds()
+	return func() {
+		data.SetClipFlag(flag)
+		data.SetImageClipBounds(images)
+		data.SetPrimitiveClipBounds(primitives)
+	}
 }
 
 func (g *GUI) Render() *noxrender.NoxRender {

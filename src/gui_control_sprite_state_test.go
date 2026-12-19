@@ -41,6 +41,11 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		ImageOffset             [2]int
 		Disabled, Highlight     bool
 		MoveOverlay             bool
+		RawClip                 int32
+		Percent                 int
+		ClipSavedBefore         bool
+		FinalClip               [4]int
+		FinalPrimitiveClip      [4]int
 		drawResult
 	}
 	const red, green = 0x7c00, 0x03e0
@@ -60,6 +65,12 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 			drawResult: drawResult{EndClipFlag: 1, Dirty: 1, Bottom: 10, Bounds: [4]int32{7, 8, 4, 3}, LastPositions: [2][2]uint16{{7, 8}, {}}, Pixels: expectedBackground}},
 		{Kind: "window", Crop: 1, Clip: true, Record: true, StartClip: true, Origin: [2]int{9, 9}, ImageOffset: [2]int{2, 1},
 			drawResult: drawResult{EndClipFlag: 1}},
+		{Kind: "list", Sprites: 1, Crop: 1, Clip: true, Record: true, StartClip: true, RawClip: 3, Origin: [2]int{7, 8},
+			FinalClip: [4]int{7, 8, 22, 21}, FinalPrimitiveClip: [4]int{7, 8, 21, 20},
+			drawResult: drawResult{EndClipFlag: 3, Dirty: 1, Bottom: 10, Bounds: [4]int32{7, 8, 4, 3}, LastPositions: [2][2]uint16{{7, 8}, {}}, Pixels: expectedBackground}},
+		{Kind: "progress", Sprites: 1, Crop: 1, Clip: true, Record: true, StartClip: true, RawClip: 3, Percent: 20,
+			Origin: [2]int{7, 8}, ClipSavedBefore: true, FinalClip: [4]int{2, 1, 26, 25}, FinalPrimitiveClip: [4]int{2, 1, 25, 24},
+			drawResult: drawResult{EndClipFlag: 2, Dirty: 1, Bottom: 10, Bounds: [4]int32{7, 8, 4, 3}, LastPositions: [2][2]uint16{{7, 8}, {}}, Pixels: expectedBackground}},
 	}
 	if path := os.Getenv("NOX_ORIGINAL_WIDGET_SPRITE_STATE"); path != "" {
 		raw, err := os.ReadFile(path)
@@ -141,6 +152,12 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 	frame := noximage.NewImage16(image.Rect(0, 0, 32, 32))
 	client.r.SetPixBuffer(frame)
 	initialPrimitiveClip := image.Rect(0, 0, 31, 31)
+	toClipRect := func(values [4]int, fallback image.Rectangle) image.Rectangle {
+		if values == [4]int{} {
+			return fallback
+		}
+		return image.Rect(values[0], values[1], values[2], values[3])
+	}
 	data.SetRenderBounds(frame.Rect)
 	var images [2]*noxrender.Image
 	for i, name := range names {
@@ -155,11 +172,12 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 	radio.CopyDrawData(&drawTemplate)
 	gui.RadioButtonInit(radio)
 	buttonDraw, checkboxDraw := drawTemplate, drawTemplate
-	labelDraw, entryDraw, listDraw, sliderDraw := drawTemplate, drawTemplate, drawTemplate, drawTemplate
+	labelDraw, entryDraw, listDraw, sliderDraw, progressDraw := drawTemplate, drawTemplate, drawTemplate, drawTemplate, drawTemplate
 	labelDraw.Style = gui.StyleStaticText
 	entryDraw.Style = gui.StyleEntryField
 	listDraw.Style = gui.StyleScrollListBox
 	sliderDraw.Style = gui.StyleHorizSlider
+	progressDraw.Style = gui.StyleProgressBar
 	window := client.GUI.NewWindowRaw(nil, flags, 7, 8, 15, 13, nil)
 	window.CopyDrawData(&drawTemplate)
 	window.SetDraw(nil)
@@ -172,6 +190,7 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		"list":     gui.NewScrollListBoxRaw(client.GUI, nil, flags, 7, 8, 15, 13, &listDraw, &gui.ScrollListBoxData{}),
 		"slider":   gui.NewSliderRaw(client.GUI, nil, flags, 7, 8, 15, 13, &sliderDraw, &gui.SliderData{Max: 100}),
 		"window":   window,
+		"progress": gui.NewProgressBarRaw(client.GUI, nil, flags, 7, 8, 15, 13, &progressDraw),
 	}
 	var boundsOffsets = [4]uintptr{
 		legacy.DrawnImageXOffset_973F74, legacy.DrawnImageYOffset_973F6C,
@@ -184,10 +203,19 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 			t.Fatalf("unknown GAME.EXE widget %q", tc.Kind)
 		}
 		clear(frame.Pix)
+		legacy.SetRenderClipSnapshotActive_713228(0)
+		if tc.ClipSavedBefore {
+			data.SetClipFlag(2)
+			data.SetImageClipBounds(image.Rect(2, 1, 26, 25))
+			data.SetPrimitiveClipBounds(image.Rect(2, 1, 25, 24))
+			legacy.SaveRenderClip_49F7F0()
+		}
 		data.SetImageClipBounds(frame.Rect)
 		data.SetPrimitiveClipBounds(initialPrimitiveClip)
 		data.SetClip(tc.StartClip)
-		legacy.SetRenderClipSnapshotActive_713228(0)
+		if tc.RawClip != 0 {
+			data.SetClipFlag(tc.RawClip)
+		}
 		legacy.SetHorizontalSpriteClipPending_973F30(bool2int(tc.Clip))
 		*memmap.PtrInt32(renderBase, legacy.SpriteClipLeftOffset_973F4C) = int32(tc.Origin[0] + 1)
 		*memmap.PtrInt32(renderBase, legacy.SpriteClipRightOffset_973F24) = int32(tc.Origin[0] + 3)
@@ -216,6 +244,10 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 			}
 		}
 		draw.HlImageHnd, draw.DisImageHnd = draw.EnImageHnd, draw.EnImageHnd
+		if tc.Kind == "progress" {
+			// Progress bars accept their displayed percent through WND message 0x4020.
+			win.DispatchWindowMessage(gui.AsWindowEvent(0x4020, uintptr(tc.Percent), 0))
+		}
 		if tc.MoveOverlay {
 			client.GUI.SetSpriteDrawer(func(img *noxrender.Image, pos image.Point) {
 				client.r.DrawImageAt(img, pos)
@@ -245,11 +277,14 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 			start := frame.PixOffset(tc.Origin[0], tc.Origin[1]+y)
 			copy(got.Pixels[4*y:4*y+4], frame.Pix[start:start+4])
 		}
-		if got != tc.drawResult || data.ImageClipBounds() != frame.Rect || data.PrimitiveClipBounds() != initialPrimitiveClip {
+		wantClip := toClipRect(tc.FinalClip, frame.Rect)
+		wantPrimitiveClip := toClipRect(tc.FinalPrimitiveClip, initialPrimitiveClip)
+		if got != tc.drawResult || data.ImageClipBounds() != wantClip || data.PrimitiveClipBounds() != wantPrimitiveClip {
 			differences++
 			if differences <= 5 {
 				t.Logf("%s sprites=%d crop=%d clip=%t record=%t disabled=%t highlighted=%t moved=%t: got %+v, GAME.EXE %+v",
 					tc.Kind, tc.Sprites, tc.Crop, tc.Clip, tc.Record, tc.Disabled, tc.Highlight, tc.MoveOverlay, got, tc.drawResult)
+				t.Logf("clip bounds %v %v, GAME.EXE %v %v", data.ImageClipBounds(), data.PrimitiveClipBounds(), wantClip, wantPrimitiveClip)
 			}
 		}
 	}

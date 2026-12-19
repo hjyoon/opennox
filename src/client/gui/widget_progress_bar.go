@@ -138,47 +138,45 @@ func drawPlainProgressBar_4CAFF0(win *Window, draw *WindowData) int {
 // drawImageProgressBar_4CB1A0 draws the meter with the current clipping mode.
 // GAME.EXE PE32 file offset 0x0CB1A0.
 func drawImageProgressBar_4CB1A0(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	if r == nil {
 		return 1
 	}
-	size := win.Size()
-	fillWidth := progressBarFillWidth_4CB067(int32(size.X), progressBarPercent(win))
-	img := r.Bag.AsImage(draw.BgImageHnd)
-	if img == nil || fillWidth <= 0 {
-		return 1
-	}
-
-	data := r.Data()
-	oldUseClip := data.Clip()
-	position := win.GlobalPos()
-	x, y := int32(position.X), int32(position.Y)
-	origin := image.Pt(int(x), int(y))
 	frame := r.PixBuffer()
 	if frame == nil {
 		return 1
 	}
-	// Even with clipping disabled, keep writes inside the backing surface.
-	clip := frame.Rect
-	if oldUseClip {
-		requested := image.Rectangle{
-			Min: origin,
-			Max: image.Pt(int(x+fillWidth), int(y+int32(size.Y))),
-		}
-		clip = clip.Intersect(data.RenderBounds()).Intersect(requested)
-	}
-	if clip.Empty() {
+	size := win.Size()
+	fillWidth := progressBarFillWidth_4CB067(int32(size.X), progressBarPercent(win))
+	origin := win.GlobalPos()
+	img := r.Bag.AsImage(draw.BgImageHnd)
+	data := r.Data()
+	defer g.preserveRenderClip()()
+	data.SetRenderClipRect_49F6F0(origin, image.Pt(int(fillWidth), size.Y))
+	if img == nil || fillWidth <= 0 {
 		return 1
 	}
-	oldImageClip, oldPrimitiveClip := data.ImageClipBounds(), data.PrimitiveClipBounds()
-	defer func() {
-		data.SetClip(oldUseClip)
-		data.SetImageClipBounds(oldImageClip)
-		data.SetPrimitiveClipBounds(oldPrimitiveClip)
-	}()
-	data.SetClip(true)
-	data.SetImageClipBounds(clip)
-	data.SetPrimitiveClipBounds(image.Rectangle{Min: clip.Min, Max: clip.Max.Sub(image.Pt(1, 1))})
-	r.DrawImage16(img, origin)
+
+	// The original assumes that unclipped sprites fit the backing surface.
+	clip := data.ImageClipBounds()
+	if !data.Clip() {
+		if offset, dimensions, ok := img.Meta(); ok {
+			start := origin.Add(offset)
+			sprite := image.Rectangle{Min: start, Max: start.Add(dimensions)}
+			if !sprite.In(frame.Rect) {
+				data.SetClip(true)
+				clip = frame.Rect
+			}
+		}
+	}
+	if data.Clip() {
+		clip = clip.Intersect(frame.Rect)
+		if clip != data.ImageClipBounds() {
+			data.SetImageClipBounds(clip)
+			data.SetPrimitiveClipBounds(image.Rectangle{Min: clip.Min, Max: clip.Max.Sub(image.Pt(1, 1))})
+		}
+	}
+	g.drawSpriteAt(img, origin)
 	return 1
 }

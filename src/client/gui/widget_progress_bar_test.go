@@ -103,6 +103,34 @@ func TestProgressBarFillUsesSignedPE32Product(t *testing.T) {
 	}
 }
 
+func TestImageProgressBarClipsSpriteAtBackingSurface(t *testing.T) {
+	r := listBoxTestRender(t)
+	img := loadControlImageTestSprites(t, r)[2]
+	frame := noximage.NewImage16(image.Rect(0, 0, 4, 4))
+	r.SetPixBuffer(frame)
+	data := r.Data()
+	data.SetRenderBounds(frame.Rect)
+	clip := image.Rect(1, 1, 3, 3)
+	data.SetClip(false)
+	data.SetImageClipBounds(clip)
+	data.SetPrimitiveClipBounds(clip)
+
+	g := New(r)
+	defer g.DestroyAll()
+	draw := WindowData{Style: StyleProgressBar}
+	draw.SetBackgroundImage(img)
+	bar := NewProgressBarRaw(g, nil, StatusImage, -1, 0, 4, 4, &draw)
+	bar.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 100, 0))
+	bar.Draw()
+
+	if frame.Pix[0] == 0 || frame.Pix[3] != 0 {
+		t.Fatalf("first row = %v, want a sprite clipped at the left of the surface", frame.Pix[:4])
+	}
+	if data.ClipFlag() != 0 || data.ImageClipBounds() != clip || data.PrimitiveClipBounds() != clip {
+		t.Fatal("progress bar did not restore the caller's clip")
+	}
+}
+
 func TestProgressBarTextUsesOriginalCenterAndSmoothing(t *testing.T) {
 	r := listBoxTestRender(t)
 	g := New(r)

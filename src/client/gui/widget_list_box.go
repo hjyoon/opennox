@@ -1337,19 +1337,14 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	w, h := win.Size().X, win.Size().Y
 	data := r.Data()
-	clip, clip2, enabled := data.ImageClipBounds(), data.PrimitiveClipBounds(), data.Clip()
-	defer func() {
-		data.SetClip(enabled)
-		data.SetImageClipBounds(clip)
-		data.SetPrimitiveClipBounds(clip2)
-		r.SetTextSmooting(false)
-	}()
+	defer r.SetTextSmooting(false)
 	if d.OwnsScrollbar != 0 {
 		w -= 10
 	}
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
+	defer g.preserveRenderClip()()
 	textOnly := scrollListBoxIsText(win)
 	imageBacked := win.Flags.Has(StatusImage)
 	if imageBacked {
@@ -1406,11 +1401,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	// to the scrolled row positions. Empty intersections leave the caller
 	// state intact, as in 0049F6F0; clip setup does not enable clipping.
 	rowArea := image.Rectangle{Min: image.Pt(pos.X, top), Max: image.Pt(pos.X+w, top+h)}
-	content := rowArea.Intersect(data.RenderBounds())
-	if !content.Empty() {
-		data.SetImageClipBounds(content)
-		data.SetPrimitiveClipBounds(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
-	}
+	data.SetRenderClipRect_49F6F0(rowArea.Min, rowArea.Size())
 	if !textOnly {
 		drawListBoxRows_4A3DCF(win, draw, d, rowArea)
 		return 1

@@ -20,7 +20,7 @@ type EntryFieldData struct {
 	DigitsOnly            uint32      // PE32 +0x404. GAME.EXE 00487F2D selects the digit filter.
 	AlphanumericOnly      uint32      // PE32 +0x408. GAME.EXE 00487F3F selects the alphanumeric filter.
 	DirectKeyInput        uint32      // PE32 +0x40C. GAME.EXE 00487E91 selects the direct key path.
-	TextCapacity          uint16      // PE32 +0x410. GAME.EXE 00487F60 reserves one UTF-16 unit for the terminator.
+	TextCapacity          uint16      // PE32 +0x410. GAME.EXE 00487F60 reads a signed capacity that includes the terminator.
 	MaxWidth              int16       // PE32 +0x412. GAME.EXE 0048828B reads the signed width limit in pixels.
 	CharacterInputPending uint32      // PE32 +0x414. GAME.EXE 00487DD0 checks the character latch before Return.
 	IMEListPointerPE32    uint32      // PE32 +0x418. GAME.EXE 004886B7 stores the IME candidate window.
@@ -54,9 +54,10 @@ func NewEntryFieldRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h i
 	d, _ := newGUIData(g, EntryFieldData{})
 	*d = *opts
 	clear(d.Text[:])
-	if d.TextCapacity == 0 || d.TextCapacity > 256 {
-		d.TextCapacity = 256
+	if int16(d.TextCapacity) > entryFieldTextBlockUnits {
+		d.TextCapacity = entryFieldTextBlockUnits
 	}
+	d.CharacterInputPending = 0
 	d.IMEListPointerPE32 = 0
 	d.TextLengths = 0
 	win.WidgetData = unsafe.Pointer(d)
@@ -89,7 +90,7 @@ func EntryFieldIMEPreview(win *Window) (text string, usesPreview bool) {
 
 func EntryFieldValue(win *Window) string {
 	if d := entryFieldData(win); d != nil {
-		return alloc.GoString16S(d.Text[:])
+		return alloc.GoString16S(d.Text[:entryFieldTextBlockUnits])
 	}
 	return ""
 }
@@ -124,19 +125,19 @@ func entryFieldSetLen(d *EntryFieldData, n int) {
 	d.TextLengths = d.TextLengths&0xffff0000 | uint32(uint16(n))
 }
 
+func entryFieldTypedLimit(d *EntryFieldData) int {
+	return max(0, min(int(int16(d.TextCapacity))-1, entryFieldTextBlockUnits-1))
+}
+
 func entryFieldSetText(d *EntryFieldData, text string) {
 	if d == nil {
 		return
 	}
 	clear(d.Text[:])
 	units := utf16.Encode([]rune(text))
-	limit := min(int(d.TextCapacity)-1, 255)
-	if limit < 0 {
-		limit = 0
-	}
-	n := min(len(units), limit)
+	n := min(alloc.StrLenS(units), entryFieldTypedLimit(d))
 	copy(d.Text[:n], units[:n])
-	entryFieldSetLen(d, n)
+	d.TextLengths = uint32(n)
 }
 
 func entryFieldAppend(d *EntryFieldData, ch uint16) bool {
@@ -147,8 +148,7 @@ func entryFieldAppend(d *EntryFieldData, ch uint16) bool {
 		return false
 	}
 	n := entryFieldLen(d)
-	limit := min(int(d.TextCapacity)-1, 255)
-	if n >= limit {
+	if n >= entryFieldTypedLimit(d) {
 		return false
 	}
 	d.Text[n] = ch
@@ -194,7 +194,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 		}
 		return RawEventResp(0)
 	case WindowFocus:
-		win.DrawData().SetStateFlags(0x2, bool(ev))
+		win.DrawData().SetStateFlags(0x6, bool(ev))
 		if !bool(ev) && d != nil {
 			d.Text[entryFieldTextBlockUnits] = 0
 			d.TextLengths &= 0xffff
@@ -212,7 +212,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 	textWord, _ := ev.EventArgsC()
 	switch ev.EventCode() {
 	case EventEntryGetData:
-		return RawEventResp(uintptr(win.WidgetData))
+		return windowPointerResp{address: win.WidgetData}
 	case EventEntrySetText:
 		ReplaceEntryFieldText_4887EC(win, (*uint16)(windowEventArg1Pointer(ev, textWord)))
 	}

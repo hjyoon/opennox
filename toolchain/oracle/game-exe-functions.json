@@ -6482,6 +6482,13 @@
       "purpose": "the exact PE32 entry-field constructor used as the comparison anchor for native-width text input and the Quit dialog"
     },
     {
+      "name": "setEntryFieldFocus_488741",
+      "address": "0x00488741",
+      "size": 135,
+      "sha256": "6f11ca470cc3cf0c9d9c2a709641534121902f0ac9ad5865cdf01847da6fcea6",
+      "purpose": "Updates draw state bits 1 and 2, clears IME composition on blur, and then notifies the owner with event 4003h."
+    },
+    {
       "name": "clearEntryFieldCompositionOnBlur_488776",
       "address": "0x00488776",
       "size": 14,

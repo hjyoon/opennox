@@ -6475,6 +6475,13 @@
       "purpose": "Unchanged original linear-orb integer-square-root; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
     },
     {
+      "name": "openClientVoteWindow_48CB10",
+      "address": "0x0048CB10",
+      "size": 1250,
+      "sha256": "d82644fb428610a821d495e03dc8437b82bee6318d4a988fe4b6531f5bfbfd9d",
+      "purpose": "Clears the live player and topic lists before publishing the mode. Selects the localized dialog or vote form and restores the roster by toggling once for each matching vote record."
+    },
+    {
       "name": "client_sequence_already_passed_48D4F0",
       "address": "0x0048D4F0",
       "size": 103,
@@ -34935,6 +34942,13 @@
       "size": 10,
       "sha256": "d1e041f8e949fe35a5699682cbe2a7e3c1318e298ce0290aeb705050d0f14ec1",
       "purpose": "Stores the low argument byte at 0083A1A4. PE32 file offset 0x155500."
+    },
+    {
+      "name": "appendTerminatedWideText_565C79",
+      "address": "0x00565C79",
+      "size": 42,
+      "sha256": "9b8c462032a28635191ab0f4612e07f6ac9b1afd1842eb17a8f1bb5651befa6c",
+      "purpose": "Appends the wide separator and topic description, each through its terminating zero, to the text sent to the vote list."
     },
     {
       "name": "copyTerminatedWideText_565CA3",

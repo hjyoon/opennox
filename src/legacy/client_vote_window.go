@@ -22,7 +22,7 @@ const (
 	voteCancelControlID     = 4312
 	votePlayerListControlID = 4320 // 0048D022 looks up the player list.
 	voteTopicListControlID  = 4321 // 0048D037 looks up the topic and confirmation list.
-	voteTitleSetTextEvent   = 0x4001
+	voteListWhiteText       = 4    // 0048CC6D selects white for unteamed rows.
 
 	voteTopicSelectionMode_48CB55 = 4
 	voteTopicResetQuestRow        = 0 // 0048D410 dispatches these rows in the order populated by 0048CB10.
@@ -59,8 +59,9 @@ func voteWindowListData(win *gui.Window) *gui.ScrollListBoxData {
 	return (*gui.ScrollListBoxData)(win.WidgetData)
 }
 
-func setClientVoteTitle(root *gui.Window, key string, line int32) {
-	ownedServerWindowText(legacyWindowChildByID(root, voteTitleControlID), voteTitleSetTextEvent, unsafe.Pointer(voteText(key, line)), 0)
+func setClientVoteTitle(key string) {
+	title := legacyWindowChildByID(voteWindow.root_6F8A94, voteTitleControlID)
+	ownedServerWindowText(title, gui.EventStaticTextSetText, unsafe.Pointer(voteText(key)), 0)
 }
 
 // Each PE32 record occupies 0x38 bytes. 0048D120 advances by this stride.
@@ -248,16 +249,19 @@ func DestroyVoteWindow_48D450() {
 
 const voteWindowSource = `C:\NoxPost\src\client\Gui\GUIVote.c`
 
-func voteText(id string, line int32) *uint16 {
+func voteText(id string) *uint16 {
 	return loadLocalizedString(id, voteWindowSource)
 }
 
-func voteTopic(labelLine, topicLine int32, topic string) *uint16 {
-	return alloc.InternCString16(alloc.GoString16(voteText("VoteTopicLabel", labelLine)) + " " + alloc.GoString16(voteText(topic, topicLine)))
+func voteTopic(topic string) *uint16 {
+	return alloc.InternCString16(alloc.GoString16(voteText("VoteTopicLabel")) + " " + alloc.GoString16(voteText(topic)))
 }
 
-func populateVotePlayerList_48CE46(playerList *gui.Window) {
-	textColor := uintptr(4)
+func addClientVoteTopicRow(text *uint16) {
+	ownedServerWindowText(voteWindow.topicList_6F8A9C, gui.EventListAddText, unsafe.Pointer(text), voteListWhiteText)
+}
+
+func populateVotePlayerList_48CE46() {
 	var team *server.Team
 	if uint8(GetServer().S().Teams.Count()) != 0 {
 		membership := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
@@ -267,26 +271,30 @@ func populateVotePlayerList_48CE46(playerList *gui.Window) {
 		if team == nil {
 			return
 		}
-		textColor = uintptr(memmap.Uint32(0x587000, voteRosterTeamTextColorOffset_5AD2F0+8*uintptr(team.IDVal%10)))
 	}
-	currentPlayer := LocalClientPlayer_853BB0()
 	players := &GetServer().S().Players
-	names := selectedVoteTargetNames_6F7C8C()[:clampVoteSelectionCount(legacyWords.selectedVotePlayerCount_6F8AA0)]
+	names := selectedVoteTargetNames_6F7C8C()
 	row := uintptr(0)
 	for candidate := players.First(); candidate != nil; candidate = players.Next(candidate) {
-		if candidate == currentPlayer {
+		if candidate == LocalClientPlayer_853BB0() {
 			continue
 		}
+		textColor := uintptr(voteListWhiteText)
 		if team != nil {
 			membership := teamObjectByNetCode418C80(uint32(candidate.NetCode()))
 			if membership == nil || Nox_xxx_teamCompare2_419180(membership, team.IDVal) == 0 {
 				continue
 			}
+			textColor = uintptr(memmap.Uint32(0x587000, voteRosterTeamTextColorOffset_5AD2F0+8*uintptr(team.IDVal%10)))
 		}
 		name := &candidate.NameFinal[0]
-		ownedServerWindowText(playerList, gui.EventListAddText, unsafe.Pointer(name), textColor)
-		if hasVoteTargetName(name, names) {
-			ownedServerWindowEvent(playerList, gui.EventListToggleSelection, row, 0)
+		ownedServerWindowText(voteWindow.playerList_6F8A98, gui.EventListAddText, unsafe.Pointer(name), textColor)
+		// 0048CEEA and 0048CF7E read the count after insertion, then toggle
+		// once per matching name, even when more than one record matches.
+		for i := 0; i < clampVoteSelectionCount(legacyWords.selectedVotePlayerCount_6F8AA0); i++ {
+			if voteCompareNames(name, &names[i][0]) == 0 {
+				ownedServerWindowEvent(voteWindow.playerList_6F8A98, gui.EventListToggleSelection, row, 0)
+			}
 		}
 		row++
 	}
@@ -294,38 +302,36 @@ func populateVotePlayerList_48CE46(playerList *gui.Window) {
 
 // openClientVoteWindow_48CB10 selects the view at PE32 file offset 0x8CB10.
 func openClientVoteWindow_48CB10(mode int32) uintptr {
-	root := voteWindow.root_6F8A94
-	playerList, topicList := voteWindow.playerList_6F8A98, voteWindow.topicList_6F8A9C
-	ownedServerWindowEvent(playerList, gui.EventListClear, 0, 0)
-	ownedServerWindowEvent(topicList, gui.EventListClear, 0, 0)
+	ownedServerWindowEvent(voteWindow.playerList_6F8A98, gui.EventListClear, 0, 0)
+	ownedServerWindowEvent(voteWindow.topicList_6F8A9C, gui.EventListClear, 0, 0)
 	legacyWords.voteWindowMode_6F8A90 = legacyUint32(mode)
 	switch mode {
 	case voteTopicSelectionMode_48CB55:
 		if p := LocalClientPlayer_853BB0(); p != nil && p.QuestParticipation == 0 {
-			message := voteText("GUIVote.c:NotAllowedVote", 452)
-			title := voteText("guiquit.c:Vote", 451)
-			OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
+			message := voteText("GUIVote.c:NotAllowedVote")
+			title := voteText("guiquit.c:Vote")
+			OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 			return 0
 		}
-		playerList.Hide()
-		topicList.Show()
-		setClientVoteTitle(root, "SelectVoteTopic", 465)
-		ownedServerWindowText(topicList, gui.EventListAddText, unsafe.Pointer(voteTopic(468, 470, "VoteResetServer")), 4)
-		ownedServerWindowText(topicList, gui.EventListAddText, unsafe.Pointer(voteTopic(474, 476, "VoteKickPlayer")), 4)
+		voteWindow.playerList_6F8A98.Hide()
+		voteWindow.topicList_6F8A9C.Show()
+		setClientVoteTitle("SelectVoteTopic")
+		addClientVoteTopicRow(voteTopic("VoteResetServer"))
+		addClientVoteTopicRow(voteTopic("VoteKickPlayer"))
 	case server.VoteTypeQuestReset:
-		playerList.Hide()
-		topicList.Show()
-		setClientVoteTitle(root, "Vote:ResetQuest", 491)
-		ownedServerWindowText(topicList, gui.EventListAddText, unsafe.Pointer(voteText("WindowDir:Yes", 495)), 4)
-		ownedServerWindowText(topicList, gui.EventListAddText, unsafe.Pointer(voteText("WindowDir:No", 498)), 4)
-		ownedServerWindowEvent(topicList, gui.EventListSetSelection, uintptr(bool2int(legacyWords.questResetVoteSelected_6F8AA8 != voteResetQuestYes)), 0)
+		voteWindow.playerList_6F8A98.Hide()
+		voteWindow.topicList_6F8A9C.Show()
+		setClientVoteTitle("Vote:ResetQuest")
+		addClientVoteTopicRow(voteText("WindowDir:Yes"))
+		addClientVoteTopicRow(voteText("WindowDir:No"))
+		ownedServerWindowEvent(voteWindow.topicList_6F8A9C, gui.EventListSetSelection, uintptr(bool2int(legacyWords.questResetVoteSelected_6F8AA8 != voteResetQuestYes)), 0)
 	case server.VoteTypeArenaKick, server.VoteTypeArenaKickOverride, server.VoteTypeQuestKick:
-		playerList.Show()
-		topicList.Hide()
-		setClientVoteTitle(root, "VoteKickPlayer", 520)
-		populateVotePlayerList_48CE46(playerList)
+		voteWindow.playerList_6F8A98.Show()
+		voteWindow.topicList_6F8A9C.Hide()
+		setClientVoteTitle("VoteKickPlayer")
+		populateVotePlayerList_48CE46()
 	default:
 		return uintptr(mode)
 	}
-	return uintptr(int32(root.ShowModal()))
+	return uintptr(int32(voteWindow.root_6F8A94.ShowModal()))
 }

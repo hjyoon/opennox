@@ -784,6 +784,13 @@
       "purpose": "Updates the selected roster row and clears the name mode before copying the name and optionally publishing the rename. PE32 file offset 0x018CD0."
     },
     {
+      "name": "lookupTeamRenderColor_418D50",
+      "address": "0x00418D50",
+      "size": 48,
+      "sha256": "50e7b8286a4024aa76be75ccc6d142847827dc967ed2e5c5a5d6481ebe24b655",
+      "purpose": "Finds the team's material index and returns its live palette word address, or null for an unknown index. PE32 file offset 0x018D50."
+    },
+    {
       "name": "removeActiveTeams_419030",
       "address": "0x00419030",
       "size": 94,
@@ -2210,6 +2217,13 @@
       "size": 17,
       "sha256": "97945bd67da8835ed8e9fd05f99fafe25ff8335ae44575c6458dd2b6a5aa9483",
       "purpose": "Stores the full packed DWORD at renderer offset 236 for widget text and the two passes of highlighted text."
+    },
+    {
+      "name": "setPackedPrimaryColor_4343E0",
+      "address": "0x004343E0",
+      "size": 17,
+      "sha256": "ec839137162e10136faaf2ea979e45e40dd51e7b636ecdaef5a05d04e2d5dccc",
+      "purpose": "Stores the full color DWORD at renderer offset 0xF0 for the highlighted text shadow. PE32 file offset 0x0343E0."
     },
     {
       "name": "setPackedPrimitiveColor_434460",

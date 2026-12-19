@@ -6,7 +6,29 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
+
+// The team material table at 00594548 points to the live client palette.
+var teamRenderColorWords_594548 = [...]*uint32{
+	server.TeamNone:   &clientRenderColors.white,
+	server.TeamRed:    &clientRenderColors.lightRed,
+	server.TeamBlue:   &clientRenderColors.skyBlue,
+	server.TeamGreen:  &clientRenderColors.lightGreen,
+	server.TeamCyan:   &clientRenderColors.blue,
+	server.TeamYellow: &clientRenderColors.yellow,
+	server.TeamViolet: &clientRenderColors.darkRed,
+	server.TeamBlack:  &clientRenderColors.black,
+	server.TeamWhite:  &clientRenderColors.white,
+	server.TeamOrange: &clientRenderColors.orange,
+}
+
+func teamRenderColor_418D50(team *server.Team) *uint32 {
+	if team == nil || int(team.ColorInd) >= len(teamRenderColorWords_594548) {
+		return nil
+	}
+	return teamRenderColorWords_594548[team.ColorInd]
+}
 
 const (
 	defaultDarkGrayColorOffset_85297C   = 0x85297C - 0x852978

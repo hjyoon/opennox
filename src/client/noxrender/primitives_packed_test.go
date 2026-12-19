@@ -20,6 +20,8 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 		Kind               string
 		Geometry, Clip     [4]int
 		Clipping           bool
+		Alpha              bool
+		AlphaByte          uint8
 		Stride             int
 		Packed             uint32
 		Primary, Secondary uint32
@@ -50,7 +52,12 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 			clear.Pixels[y*clear.Stride+x], clear.Pixels[y*clear.Stride+x+1] = red, green
 		}
 	}
-	cases := []primitiveCase{fill, border, clear}
+	half := makeCase("fill", [4]int{1, 1, 3, 2}, width)
+	half.Alpha, half.AlphaByte = true, 96
+	for y := 1; y < 3; y++ {
+		copy(half.Pixels[y*width+1:], []uint16{0x5002, 0x1202, 0x5002})
+	}
+	cases := []primitiveCase{fill, border, clear, half}
 	if path := os.Getenv("NOX_ORIGINAL_PACKED_PRIMITIVES"); path != "" {
 		raw, err := os.ReadFile(path)
 		if err != nil {
@@ -78,6 +85,8 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 		data.SetClip(tc.Clipping)
 		data.SetImageClipBounds(image.Rect(clip[0], clip[1], clip[2], clip[3]))
 		data.SetPrimitiveClipBounds(image.Rect(clip[0], clip[1], clip[2]-1, clip[3]-1))
+		data.SetAlphaEnabled(tc.Alpha)
+		data.SetAlpha(tc.AlphaByte)
 		data.primitiveColor = primary
 		data.SetColor2Packed(tc.Packed)
 		x, y, w, h := tc.Geometry[0], tc.Geometry[1], tc.Geometry[2], tc.Geometry[3]
@@ -92,7 +101,8 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 			t.Fatalf("unknown GAME.EXE primitive %q", tc.Kind)
 		}
 		checkedPixels += len(frame.Pix)
-		if !slices.Equal(frame.Pix, tc.Pixels) || data.primitiveColor != tc.Primary || data.secondaryPrimitiveColor != tc.Secondary {
+		if !slices.Equal(frame.Pix, tc.Pixels) || data.primitiveColor != tc.Primary || data.secondaryPrimitiveColor != tc.Secondary ||
+			data.IsAlphaEnabled() != tc.Alpha || data.Alpha() != tc.AlphaByte {
 			differences++
 			if differences <= 5 {
 				t.Logf("%s %#08x at %v with pitch %d and clip %v: framebuffer or color state differs", tc.Kind, tc.Packed, tc.Geometry, tc.Stride, tc.Clip)

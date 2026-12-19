@@ -473,7 +473,7 @@ func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 		return
 	}
 	if !fullScreen && d.IsAlphaEnabled() {
-		r.blendHalfRectangle_49D540(rect, uint16(word))
+		r.blendHalfRectangle_49D540(rect, word)
 		return
 	}
 	// Adjacent tight rows may be filled together when the word phase repeats.
@@ -487,13 +487,27 @@ func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 	}
 }
 
-func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint16) {
+// GAME.EXE 0049D549 repeats both source words in the MMX register and
+// starts each row with the low word at the clipped left edge.
+func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint32) {
 	pix := r.PixBuffer()
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
+	low, high := uint16(source), uint16(source>>16)
 	for y := rect.Min.Y; y < rect.Max.Y; y++ {
 		row := pix.Row(y)[first:end]
-		for x, destination := range row {
-			row[x] = blendHalfRGB555MMX(destination, source)
+		if low == high {
+			for x, destination := range row {
+				row[x] = blendHalfRGB555MMX(destination, low)
+			}
+			continue
+		}
+		pairs := len(row) &^ 1
+		for x := 0; x < pairs; x += 2 {
+			row[x] = blendHalfRGB555MMX(row[x], low)
+			row[x+1] = blendHalfRGB555MMX(row[x+1], high)
+		}
+		if pairs < len(row) {
+			row[pairs] = blendHalfRGB555MMX(row[pairs], low)
 		}
 	}
 }

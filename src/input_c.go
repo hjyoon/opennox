@@ -232,7 +232,7 @@ func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {
 		return
 	}
 	for it := c.bindings; it != nil; it = it.next {
-		if it.singleKeyboardKey() && inp.KeyPressedThisTick(it.keys[0]) && slices.Contains(it.events, keybind.EventToggleRank) {
+		if it.singleKeyboardKey() && slices.Contains(it.events, keybind.EventToggleRank) && inp.KeyPressedThisTick(it.keys[0]) {
 			clientToggleRank()
 			return
 		}

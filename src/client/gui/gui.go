@@ -6,8 +6,6 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/opennox/libs/client/keybind"
-
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -361,29 +359,22 @@ func (g *GUI) Captured() *Window {
 }
 
 func (g *GUI) ProcessKeys(inp *input.Handler) {
-	for _, key := range inp.KeyboardKeys() {
-		g.processKey(inp, key)
+	for ev := range inp.KeyboardEvents {
+		g.processKey_46B6B0(ev)
 	}
 }
 
-func (g *GUI) processKey(inp *input.Handler, key keybind.Key) {
+func (g *GUI) processKey_46B6B0(ev input.KeyboardEvent) {
 	if g.focused == nil {
 		return
 	}
-	if key == 0 {
-		return
-	}
-	if inp.GetKeyFlag(key) {
-		return
-	}
-	ok := false
 	for win := g.focused; win != nil; win = win.Parent() {
-		if EventRespBool(win.DispatchInputEvent(WindowKeyPress{Key: key, Pressed: inp.IsPressed(key)})) {
-			ok = true
-			break
+		if EventRespBool(win.DispatchInputEvent(WindowKeyPress{Key: ev.Key(), Pressed: ev.Pressed()})) {
+			ev.SetHandled(true)
+			return
 		}
 	}
-	inp.SetKeyFlag(key, ok)
+	ev.SetHandled(false)
 }
 
 func (g *GUI) StackHead() *Window {

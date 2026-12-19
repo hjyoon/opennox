@@ -195,8 +195,15 @@ func (h *Handler) IsPressed(key keybind.Key) bool {
 // KeyPressedThisTick reports a new, unhandled key press even if the key was
 // released before the input tick finished.
 func (h *Handler) KeyPressedThisTick(key keybind.Key) bool {
-	_, pressed := h.k.pressedKeys[key]
-	return pressed && !h.k.GetKeyFlag(key)
+	if h.k.GetKeyFlag(key) {
+		return false
+	}
+	for ev := range h.KeyboardEvents {
+		if ev.Key() == key && ev.record.freshPress {
+			return true
+		}
+	}
+	return false
 }
 
 // IsReleased checks if keyboard key is released.
@@ -232,6 +239,19 @@ func (h *Handler) SetKeyFlag(key keybind.Key, suppressed bool) {
 // KeyboardKeys lists active keyboard keys.
 func (h *Handler) KeyboardKeys() []keybind.Key {
 	return h.k.KeyboardKeys()
+}
+
+// KeyboardEvents visits unsuppressed events in their original input order.
+func (h *Handler) KeyboardEvents(yield func(KeyboardEvent) bool) {
+	for i := range h.k.polledKeyEvents_6948B0 {
+		record := &h.k.polledKeyEvents_6948B0[i]
+		if record.code == 0 {
+			return
+		}
+		if !record.suppressed && !yield(KeyboardEvent{record: record, keyboard: h.k}) {
+			return
+		}
+	}
 }
 
 // SetTextInput enables or disables text input mode.

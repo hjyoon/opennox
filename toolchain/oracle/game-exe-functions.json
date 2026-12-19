@@ -2107,6 +2107,13 @@
       "purpose": "Appends one held-key repeat in ascending scan order using unsigned 32-bit ticks, refreshes the scan table and backdates the selected key."
     },
     {
+      "name": "setScanCodeSuppression_4309B0",
+      "address": "0x004309B0",
+      "size": 21,
+      "sha256": "ad613e9fbf55838ee1fc68770002e0142d8208bff64a72f9eede2dc4671d8083",
+      "purpose": "Writes the GUI event's handled byte into the keyboard state table for the event's scan code."
+    },
+    {
       "name": "clientInputTick_430B40",
       "address": "0x00430B40",
       "size": 6,
@@ -4996,6 +5003,13 @@
       "size": 48,
       "sha256": "613b4382a8729fda3ebcb9e2928b72c77b4afcf519b5859ab6d8d14ea518736b",
       "purpose": "the exact PE32 field-93 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x174"
+    },
+    {
+      "name": "processKey_46B6B0",
+      "address": "0x0046B6B0",
+      "size": 130,
+      "sha256": "26d06acc16d3f51dccbad46dbe3daae8177fd6afbfaac1502a6afb4b2990389c",
+      "purpose": "Routes each unsuppressed event's scan code and press or release byte to the focus chain, then records consumption on the event and current key."
     },
     {
       "name": "selectAboveWindowTooltip_46BADA",

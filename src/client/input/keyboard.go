@@ -21,6 +21,22 @@ type noxKeyEventInt struct {
 	suppressed    bool        // PE32 +0x02, set for Alt+Tab or focus loss at 0043075D and 0043077C.
 	reserved      byte        // PE32 +0x03, between the suppression byte and the sequence.
 	eventSequence uint32      // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
+	freshPress    bool        // OpenNox tap tracking for gameplay shortcuts.
+}
+
+// KeyboardEvent is a polled event valid during a KeyboardEvents iteration.
+type KeyboardEvent struct {
+	record   *noxKeyEventInt
+	keyboard *keyboardHandler
+}
+
+func (ev KeyboardEvent) Key() keybind.Key { return ev.record.code }
+func (ev KeyboardEvent) Pressed() bool    { return ev.record.state == keyPressed }
+
+// SetHandled records the GUI result on both the event and the current key.
+func (ev KeyboardEvent) SetHandled(handled bool) {
+	ev.record.suppressed = handled
+	ev.keyboard.SetFlagKey(ev.record.code, handled)
 }
 
 // The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the slot index.
@@ -42,7 +58,6 @@ func newKeyboardHandler(log *slog.Logger, sequenceSource Sequencer, focusLost bo
 		sequenceSource:     sequenceSource,
 		focusLost:          focusLost,
 		keyboardEventQueue: make(chan noxKeyEvent, keyboardEventBuf),
-		pressedKeys:        make(map[keybind.Key]struct{}),
 	}
 	h.resetKeyStates_430140()
 	return h
@@ -57,7 +72,6 @@ type keyboardHandler struct {
 	keyboardEventQueue     chan noxKeyEvent
 	keyStateByCode_6950B0  [keyboardScanCount]noxKeyState
 	polledKeyEvents_6948B0 [keyboardEventBuf]noxKeyEventInt
-	pressedKeys            map[keybind.Key]struct{}
 	onFullScreen           []func()
 	onString               []func(str string)
 	onKeyPress             []func(key keybind.Key)
@@ -76,9 +90,11 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 }
 
 func (h *keyboardHandler) resetKeyStates_430140() {
-	clear(h.pressedKeys)
 	for scan := range h.keyStateByCode_6950B0 {
 		h.keyStateByCode_6950B0[scan] = noxKeyState{state: keyReleased}
+	}
+	for i := range h.polledKeyEvents_6948B0 {
+		h.polledKeyEvents_6948B0[i].freshPress = false
 	}
 }
 
@@ -209,7 +225,6 @@ func (h *keyboardHandler) readQueuedKeyEvent_47FA80() (noxKeyEventInt, bool) {
 
 func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 	now := uint32(inputTick)
-	clear(h.pressedKeys)
 	end := 0
 	for i := range h.polledKeyEvents_6948B0 {
 		ev, ok := h.readQueuedKeyEvent_47FA80()
@@ -223,9 +238,7 @@ func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 	for i := range end {
 		ev := &h.polledKeyEvents_6948B0[i]
 		ev.suppressed = h.focusLost || (ev.code == keybind.KeyTab && h.KeyModAlt())
-		if ev.state == keyPressed && !ev.suppressed && !h.IsPressed(ev.code) {
-			h.pressedKeys[ev.code] = struct{}{}
-		}
+		ev.freshPress = ev.state == keyPressed && !ev.suppressed && !h.IsPressed(ev.code)
 		h.keyStateByCode_6950B0[ev.code] = noxKeyState{
 			state:      ev.state,
 			suppressed: ev.suppressed,
@@ -254,6 +267,7 @@ func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(now uint32, end int) bool {
 		}
 		event := &h.polledKeyEvents_6948B0[end]
 		event.code, event.state, event.suppressed = keybind.Key(scan), keyPressed, false
+		event.freshPress = false
 		if end+1 < len(h.polledKeyEvents_6948B0) {
 			h.polledKeyEvents_6948B0[end+1].code = 0
 		}

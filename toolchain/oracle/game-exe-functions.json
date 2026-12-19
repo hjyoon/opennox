@@ -12418,6 +12418,13 @@
       "purpose": "Checks fading and pause before updating the level-one Fireball trail. PE32 file offset 0x0CD120."
     },
     {
+      "name": "updateTeleportWakeDrawable_4CD8D0",
+      "address": "0x004CD8D0",
+      "size": 261,
+      "sha256": "ff6b96b3c9ced17764fa9dab89ef32b649d94cfaea500461aeaf4573fb983ede",
+      "purpose": "Caches the BlueSpark type before drawing jitter, samples current X and Y after their respective rolls, and rolls the lifetime before reading the game frame. PE32 file offset 0x0CD8D0."
+    },
+    {
       "name": "updateMagicMissileDrawable_4CD9E0",
       "address": "0x004CD9E0",
       "size": 524,

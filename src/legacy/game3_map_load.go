@@ -308,7 +308,7 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 			drawable.Shape.Box.Calc()
 		}
 	case clientMapColorLight:
-		transferDrawableColorLight_4AC980(drawable, objectVersion, stream)
+		transferDrawableColorLight_4AC980(drawable, typeIndex, objectVersion, stream)
 	case clientMapTeamBase:
 		drawable.LastNetworkUpdateFrame = 0
 		drawable.SetActive()
@@ -355,36 +355,31 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 
 // transferDrawableColorLight_4AC980 implements the light fields following the
 // common sprite record. GAME.EXE 004ACD58 rebuilds the counts at PE32 +0x1B0.
-func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16, stream clientMapObjectStream) {
+func transferDrawableColorLight_4AC980(drawable *client.Drawable, typeIndex int32, version int16, stream clientMapObjectStream) {
 	light := drawable.LightXferData()
-	rebuildAnimationState := false
 	for _, field := range drawableLightBaseMapFields {
 		stream.transfer(light[field.offset : field.offset+field.size])
 	}
-	if version >= 2 {
+	if version < 2 {
+		resetLegacyDrawableLightAnimation(&light)
+	} else {
 		for _, field := range drawableLightAnimationMapFields {
 			stream.transfer(light[field.offset : field.offset+field.size])
 		}
-		if version > 40 {
-			if version >= 42 {
-				stream.transfer(light[lightMapSubtractLightOffset:lightMapAnimationFlagsOffset])
-			} else {
-				binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(stream.byte()))
-			}
+		switch {
+		case version >= 42:
+			stream.transfer(light[lightMapSubtractLightOffset:lightMapAnimationFlagsOffset])
+		case version == 41:
+			// The original reuses the low byte of the type index for this transfer.
+			subtractLight := [1]byte{byte(typeIndex)}
+			stream.transfer(subtractLight[:])
+			binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(subtractLight[0]))
 		}
+	}
+	rebuildAnimationState := stream.services.readOnly()
+	if version < 2 && rebuildAnimationState && invLightLegacyTooBright4F5AA0(&light) {
+		invLightClampLegacy4F5AA0(&light, func(v float32) uint32 { return uint32(client.LightRadius(v)) })
 		rebuildAnimationState = stream.services.readOnly()
-	} else {
-		resetLegacyDrawableLightAnimation(&light)
-		if stream.services.readOnly() {
-			intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[lightMapIntensityOffset:]))
-			fixedIntensity := int32(binary.LittleEndian.Uint32(light[lightMapFixedIntensityOffset:]))
-			if intensity <= 63 && float64(fixedIntensity)*(*memmap.PtrFloat64(0x581450, 9752)) <= (*memmap.PtrFloat64(0x581450, 9744)) {
-				rebuildAnimationState = true
-			} else {
-				invLightClampLegacy4F5AA0(&light, func(v float32) uint32 { return uint32(client.LightRadius(v)) })
-				rebuildAnimationState = stream.services.readOnly()
-			}
-		}
 	}
 	if rebuildAnimationState {
 		counts := drawable.ColorLightKeyframeCountsWord()
@@ -402,9 +397,9 @@ func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16,
 			}
 		}
 		*counts = keyframeCounts
-		directionUnits := float64(binary.LittleEndian.Uint16(light[lightMapDirectionOffset:]))
-		rotationStartDegrees := int64(directionUnits * (*memmap.PtrFloat64(0x581450, 9752)) * (*memmap.PtrFloat64(0x581450, 9736)))
-		binary.LittleEndian.PutUint16(light[lightMapRotationStartOffset:], uint16(rotationStartDegrees))
+		directionUnits := uint32(binary.LittleEndian.Uint16(light[lightMapDirectionOffset:]))
+		rotationStartDegrees := uint16(directionUnits * 360 >> 16)
+		binary.LittleEndian.PutUint16(light[lightMapRotationStartOffset:], rotationStartDegrees)
 	}
 	drawable.ApplyLightXferData(&light)
 }

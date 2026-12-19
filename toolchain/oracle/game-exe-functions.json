@@ -10444,6 +10444,13 @@
       "purpose": "Refreshes colors and floor state after closing the stream. Resets local polygon tracking and restores the backup quickbar when entering a chat map. PE32 file offset 0xAC584."
     },
     {
+      "name": "transferDrawableColorLight_4AC980",
+      "address": "0x004AC980",
+      "size": 1148,
+      "sha256": "3fa12f60439fdf8ddf9f2b89576976130188f8e0fef945278045d5f4bf1a08f5",
+      "purpose": "Transfers client ColorLight fields. Clamps pre-version 2 intensity after checking the float and signed fixed-point values, uses the low type-index byte to seed the version 41 transfer, and rebuilds the keyframe counts and starting rotation when reading. PE32 file offset 0xAC980."
+    },
+    {
       "name": "clearBlitBackBufferCopyCounter_4AD113",
       "address": "0x004AD113",
       "size": 10,

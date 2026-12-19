@@ -2191,6 +2191,13 @@
       "purpose": "Reset the tracked ally records after the NPC bank reset during client teardown. PE32 file offset 0x035F1C."
     },
     {
+      "name": "toggleClientMapInfoOverlay_435F60",
+      "address": "0x00435F60",
+      "size": 19,
+      "sha256": "09ed2921bbb418560697ab2a4d2f45182f754a99d67e9c798bd359a17f520744",
+      "purpose": "Subtracts the previous map info flag from one and returns the new value."
+    },
+    {
       "name": "pollClientMOTDRequest_4360BF",
       "address": "0x004360BF",
       "size": 14,
@@ -2861,6 +2868,13 @@
       "size": 23,
       "sha256": "10c9c026ad765035d97426f0c032749c6381bf5d434401e8e30d0cac3486579a",
       "purpose": "Selects the question mark and XORs its first-pass RGB555 ink with 5555h when bit 3 of the original backbuffer copy counter is set. PE32 file offset 0x0408A0."
+    },
+    {
+      "name": "consoleShowInfo_4414E0",
+      "address": "0x004414E0",
+      "size": 26,
+      "sha256": "8af7fe95ecca1895a504b3b1b91421e590ab8bc905267e9eac30b6d16172bb29",
+      "purpose": "Plays the command sound, toggles the built-in map info overlay, and returns success."
     },
     {
       "name": "consoleShowMOTD_4416B0",
@@ -38738,6 +38752,20 @@
       "size": 6,
       "sha256": "4ac5f212299eb910a2ce7f6fc2bf5f530d0fd32c2830434ccc1753bf6337554a",
       "purpose": "Original WCHAR newline and carriage-return list passed when fetching subsequent round-result lines. PE32 file offset 0x19C228."
+    },
+    {
+      "name": "clientMapInfoFormats_59C4F4",
+      "address": "0x0059C4F4",
+      "size": 26,
+      "sha256": "08b3a8bb9aee75168e932d0e993049431c97f08e437918f8baede8ce1548b3bd",
+      "purpose": "The wide map filename and signed coordinate formats used by the scene overlay."
+    },
+    {
+      "name": "clientMapInfoLocalizationKey_59C560",
+      "address": "0x0059C560",
+      "size": 11,
+      "sha256": "6f22c2e1e9202adfdbe21f24b412f1fea35ce3402a9d236135bc6227a2fed5db",
+      "purpose": "The PlayerInfo localization key resolved after reading the current profile's signed level."
     },
     {
       "name": "standardFontCatalog_59DFA0",

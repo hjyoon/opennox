@@ -25,11 +25,13 @@ const (
 	roundEndOverlayTextOffset_69A704         = 0x69A704 - 0x5D4594 // GAME.EXE 00435705 copies the result text here.
 	roundEndOverlayBackgroundsOffset_69A904  = 0x69A904 - 0x5D4594 // GAME.EXE 00436421 looks up a cached image by style.
 	clientMapInfoTextOffset_69A604           = 0x69A604 - 0x5D4594 // GAME.EXE 00436F82 formats all three lines in this buffer.
-	clientMapInfoClassKeysOffset_58E310      = 0x58E310 - 0x587000 // GAME.EXE 00436FF9 indexes the class localization keys.
 )
 
 // The PE32 result buffer ends at the first background image pointer.
 const roundEndOverlayTextUnits = (roundEndOverlayBackgroundsOffset_69A904 - roundEndOverlayTextOffset_69A704) / 2
+
+// The result text follows the map info scratch buffer in the PE32 layout.
+const clientMapInfoTextUnits = (roundEndOverlayTextOffset_69A704 - clientMapInfoTextOffset_69A604) / 2
 
 // GAME.EXE 00436435 selects from the resource names pointed to by 0059BED0.
 var roundEndOverlayBackgroundNames_59BED0 = [...]string{
@@ -161,26 +163,39 @@ func drawClientMapInfoOverlay_436F50() int32 {
 	view := GetClient().Viewport()
 	x, y := int32(view.Screen.Min.X)+10, int32(view.Screen.Min.Y)+90
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	text := memmap.PtrUint16(0x5D4594, clientMapInfoTextOffset_69A604)
-	formatBriefingText(text, alloc.InternCString16("%S"), formatValue{text: currentMapFilenamePtr_409B30()})
-	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y)), noxrender.TextPlain)
-	local := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
+	text := memmap.PtrT[[clientMapInfoTextUnits]uint16](0x5D4594, clientMapInfoTextOffset_69A604)
+	drawLine := func(y int32, format *uint16, values ...formatValue) int32 {
+		formatWithArgs(&text[0], clientMapInfoTextUnits-1, format, formatArguments{values: values})
+		text[clientMapInfoTextUnits-1] = 0
+		return drawStringNative_43F6E0(render, nil, &text[0], image.Pt(int(x), int(y)), noxrender.TextPlain)
+	}
+	drawLine(y, alloc.InternCString16("%S"), formatValue{text: currentMapFilenamePtr_409B30()})
+	local := localPlayerDrawable_852980()
 	if local == nil {
 		return 0
 	}
-	player := LocalClientPlayer_853BB0()
-	if player == nil {
-		return 1
+	if LocalClientPlayer_853BB0() == nil {
+		// 00436FB4 returns with the drawable address still in EAX.
+		return int32(uintptr(local.C()))
 	}
 	y += height
-	formatBriefingText(text, alloc.InternCString16("X:%d\tY:%d"),
+	coordinateEnd := drawLine(y, alloc.InternCString16("X:%d\tY:%d"),
 		formatValue{number: int32(local.WorldPosition.X)}, formatValue{number: int32(local.WorldPosition.Y)})
-	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y)), noxrender.TextPlain)
-	classKey := clientMapInfoClassKeysOffset_58E310 + 4*uintptr(player.PlayerClass())
-	name := (*byte)(*memmap.PtrPtr(0x587000, classKey))
-	class := loadLocalizedString(alloc.GoString(name), clientOverlayStrings)
+	// 00436FDF and 0043700A fetch the current profile at these two boundaries.
+	player := LocalClientPlayer_853BB0()
+	if player == nil {
+		return coordinateEnd
+	}
+	classIndex := int(player.PlayerClass())
+	if classIndex >= len(playerClassResourceNames_58E310) {
+		return coordinateEnd
+	}
+	class := loadLocalizedString(playerClassResourceNames_58E310[classIndex], clientOverlayStrings)
+	player = LocalClientPlayer_853BB0()
+	if player == nil {
+		return coordinateEnd
+	}
+	level := int32(int8(player.Level)) // GAME.EXE 0043700F sign-extends the level before the format lookup.
 	format := loadLocalizedString("PlayerInfo", clientOverlayStrings)
-	level := int32(int8(player.Level)) // GAME.EXE 0043700F sign-extends the profile's level byte.
-	formatBriefingText(text, format, formatValue{number: level}, formatValue{text: unsafe.Pointer(class)})
-	return drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y+height)), noxrender.TextPlain)
+	return drawLine(y+height, format, formatValue{number: level}, formatValue{text: unsafe.Pointer(class)})
 }

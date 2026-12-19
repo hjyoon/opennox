@@ -14,6 +14,9 @@ const (
 	inventoryDefaultPlayerTitleOffset_6D8090 = 0x6D8090 - 0x5D4594
 )
 
+// Player class resource names in the PE32 pointer table at 0058E310.
+var playerClassResourceNames_58E310 = [...]string{"Warrior", "Wizard", "Conjurer"}
+
 // UpdateInventoryPlayerTitle_4671E0 builds the inventory caption from the local
 // player's approved name and localized class level. GAME.EXE PE32 file offset 0x0671E0.
 func UpdateInventoryPlayerTitle_4671E0() int {
@@ -32,12 +35,11 @@ func UpdateInventoryPlayerTitle_4671E0() int {
 	if player == nil {
 		return level
 	}
-	playerClassNames := [...]string{"Warrior", "Wizard", "Conjurer"} // PE32 pointer table at 0058E310.
 	playerClass := int(player.PlayerClass())
-	if playerClass >= len(playerClassNames) {
+	if playerClass >= len(playerClassResourceNames_58E310) {
 		return level
 	}
-	key := "experience:" + playerClassNames[playerClass] + strconv.Itoa(level)
+	key := "experience:" + playerClassResourceNames_58E310[playerClass] + strconv.Itoa(level)
 	levelName := loadLocalizedString(key, inventoryPlayerNameSource)
 	format := loadLocalizedString("ElaborateNameFormat", inventoryPlayerNameSource)
 	values := [...]formatValue{{text: unsafe.Pointer(&player.NameFinal[0])}, {text: unsafe.Pointer(levelName)}}

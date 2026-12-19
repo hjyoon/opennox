@@ -6482,6 +6482,48 @@
       "purpose": "Clears the live player and topic lists before publishing the mode. Selects the localized dialog or vote form and restores the roster by toggling once for each matching vote record."
     },
     {
+      "name": "submitPlayerVoteSelection_48D120",
+      "address": "0x0048D120",
+      "size": 313,
+      "sha256": "8fb8e7a3fdbb07f159431b59edf64b4c38365cb00f80c6cd61836c2837ecd6dd",
+      "purpose": "Copies the prior selection, resolves the current list for each UTF-16 item, and withdraws removed votes before adding new votes."
+    },
+    {
+      "name": "withdrawPlayerVote_48D260",
+      "address": "0x0048D260",
+      "size": 107,
+      "sha256": "618fcec60cb0cd9477e3a3a597c7a10ee8813fab7aeb83afabbe5877aa7707f4",
+      "purpose": "Resolves the full UTF-16 player name before sending the 52-byte named-vote command 2."
+    },
+    {
+      "name": "submitPlayerVote_48D2D0",
+      "address": "0x0048D2D0",
+      "size": 107,
+      "sha256": "d26e671eb88848cc277ec3a2fd88cdb796de4d81bc5cfc833a0f7857638095c2",
+      "purpose": "Resolves the full UTF-16 player name before sending the 52-byte named-vote command 0."
+    },
+    {
+      "name": "submitClientResetVote_48D340",
+      "address": "0x0048D340",
+      "size": 107,
+      "sha256": "4b653c111770df122cd5c5d7e2edb1862f7be7854ba97326f8b8587c338e1d83",
+      "purpose": "Stores the reset choice and sends only transitions from exactly No to Yes or exactly Yes to No."
+    },
+    {
+      "name": "sendQuestResetVote_48D3B0",
+      "address": "0x0048D3B0",
+      "size": 33,
+      "sha256": "5d60988508784a2fbc655f7999923bbbb56008c454013529190b496156aadda0",
+      "purpose": "Sends the original two-byte Quest reset vote command 4."
+    },
+    {
+      "name": "withdrawQuestResetVote_48D3E0",
+      "address": "0x0048D3E0",
+      "size": 33,
+      "sha256": "b7c869fd2bd7a3c3f04e517d4d7893e0ed15d39f31a24f081b8fe47431b29cf6",
+      "purpose": "Sends the original two-byte Quest reset vote withdrawal command 5."
+    },
+    {
       "name": "client_sequence_already_passed_48D4F0",
       "address": "0x0048D4F0",
       "size": 103,

@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"image"
 	"unsafe"
 
@@ -162,7 +163,9 @@ func submitPlayerVoteSelection_48D120() int32 {
 			if row == ^uint32(0) || legacyWords.selectedVotePlayerCount_6F8AA0 == legacyUint32(len(selectedNames)) {
 				break
 			}
-			nameWord := ownedServerWindowEvent(playerList, gui.EventListGetItemText, uintptr(row), 0)
+			// 0048D166 resolves the list again after the selection query and
+			// before every row callback while traversing the returned indices.
+			nameWord := ownedServerWindowEvent(voteWindow.playerList_6F8A98, gui.EventListGetItemText, uintptr(row), 0)
 			if targetName := (*uint16)(alloc.PointerFromNativeWord(nameWord)); targetName != nil {
 				entry := &selectedNames[legacyWords.selectedVotePlayerCount_6F8AA0]
 				alloc.StrCopyZero16P(entry[:], targetName)
@@ -196,10 +199,12 @@ func sendPlayerVote(targetName *uint16, command uint8) int32 {
 		if voteCompareNames(displayName, targetName) != 0 {
 			continue
 		}
-		packet := [server.NetworkVoteNamedPacketSize51BAD0 / 2]uint16{uint16(netmsg.MSG_VOTE) | uint16(command)<<8}
-		alloc.StrCopy16P(packet[1:], targetName)
-		return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0,
-			unsafe.Slice((*byte)(unsafe.Pointer(&packet[0])), int(unsafe.Sizeof(packet))))))
+		packet := [server.NetworkVoteNamedPacketSize51BAD0]byte{byte(netmsg.MSG_VOTE), command}
+		nameField := packet[server.NetworkVoteControlPacketSize51BAD0:]
+		for i, unit := range alloc.String16UnitsN(targetName, len(nameField)/2) {
+			binary.LittleEndian.PutUint16(nameField[2*i:], unit)
+		}
+		return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, packet[:])))
 	}
 	return 0
 }

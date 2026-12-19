@@ -352,7 +352,6 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	fh := r.FontHeight(font)
 	x, y, width := pos.X, pos.Y+sz.Y/2-fh/2, sz.X
 	renderData := r.Data()
-	textColor := draw.TextColor()
 	imageBacked := flags.Has(StatusImage)
 	if imageBacked {
 		img := draw.BackgroundImage()
@@ -363,12 +362,12 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 			// GAME.EXE 00488923 passes the window origin to the sprite renderer.
 			g.drawSpriteAt(img, pos)
 		}
-		renderData.SetTextColor(textColor)
+		renderData.SetTextColorPacked(draw.TextColorVal)
 	}
 
 	if caption := draw.text[:alloc.StrLenS(draw.text[:])]; len(caption) != 0 {
 		if !imageBacked {
-			renderData.SetTextColor(textColor)
+			renderData.SetTextColorPacked(draw.TextColorVal)
 		}
 		labelPos := image.Pt(pos.X+2, y)
 		bounds := image.Rectangle{Min: labelPos, Max: labelPos.Add(image.Pt(sz.X, 0))}
@@ -388,25 +387,23 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		if width <= 0 || sz.Y <= 0 {
 			return 1
 		}
-		bg, border := draw.BackgroundColor(), draw.EnabledColor()
+		bg, border := draw.BgColorVal, draw.EnColorVal
 		if !flags.IsEnabled() {
-			bg = draw.DisabledColor()
+			bg = draw.DisColorVal
 		} else if draw.StateFlags&0x2 != 0 {
-			border = draw.HighlightColor()
+			border = draw.HlColorVal
 		}
-		if _, _, _, a := bg.RGBA(); a != 0 {
-			renderData.SetColor2(bg)
+		if setControlPrimitiveColor(r, bg) {
 			if width > 2 && sz.Y > 2 {
-				r.DrawRectFilledOpaque(x+1, pos.Y+1, width-2, sz.Y-2, bg)
+				r.DrawRectFilledOpaquePacked(x+1, pos.Y+1, width-2, sz.Y-2, bg)
 			}
 		}
-		if _, _, _, a := border.RGBA(); a != 0 {
-			renderData.SetColor2(border)
-			r.DrawBorder(x, pos.Y, width, sz.Y, border)
+		if setControlPrimitiveColor(r, border) {
+			r.DrawBorderPacked(x, pos.Y, width, sz.Y, border)
 		}
 	}
 
-	if draw.TextColorVal == 0x80000000 {
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
 	x += 5
@@ -452,7 +449,7 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	}
 	textPos := image.Pt(x, y)
 	textBounds := image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textLimit, 0))}
-	renderData.SetTextColor(textColor)
+	renderData.SetTextColorPacked(draw.TextColorVal)
 	r.DrawStringWrappedUTF16(font, text, textBounds, noxrender.TextPlain)
 	renderData.SetTextColor(noxcolor.RGB5551Color(192, 0, 192))
 	r.DrawStringWrappedUTF16(font, composition, textBounds.Add(image.Pt(textWidth, 0)), noxrender.TextPlain)
@@ -460,8 +457,9 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		showCaret := g.entryCaretDrawCount_6F7B14&8 != 0
 		g.entryCaretDrawCount_6F7B14++
 		if showCaret {
-			renderData.SetColor2(textColor)
-			r.DrawRectFilledOpaque(x+textWidth+compositionWidth, y, 2, fh, textColor)
+			caretColor := draw.TextColorVal
+			renderData.SetColor2Packed(caretColor)
+			r.DrawRectFilledOpaquePacked(x+textWidth+compositionWidth, y, 2, fh, caretColor)
 		}
 	}
 	return 1

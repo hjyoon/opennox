@@ -1371,7 +1371,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 			// 004A4085 gives the image title an unrestricted text height.
 			drawHeight = 0
 		}
-		data.SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+		data.SetTextColorPacked(draw.TextColorVal)
 		titlePos := pos.Add(image.Pt(1, 0))
 		r.DrawStringWrappedUTF16(face, title, image.Rectangle{Min: titlePos, Max: titlePos.Add(image.Pt(w, drawHeight))}, noxrender.TextPlain)
 		top += fontHeight + 1
@@ -1386,16 +1386,12 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		} else if draw.StateFlags&0x2 != 0 {
 			border = draw.HlColorVal
 		}
-		if background != noxcolor.Transparent32RGBA5551 {
-			fill := noxcolor.RGBA5551(background)
-			data.SetColor2(fill)
-			r.DrawRectFilledOpaque(pos.X, top, w, h, fill)
+		if setControlPrimitiveColor(r, background) {
+			r.DrawRectFilledOpaquePacked(pos.X, top, w, h, background)
 		}
 	}
-	if border != noxcolor.Transparent32RGBA5551 {
-		outline := noxcolor.RGBA5551(border)
-		data.SetColor2(outline)
-		r.DrawBorder(pos.X, top, w, h, outline)
+	if setControlPrimitiveColor(r, border) {
+		r.DrawBorderPacked(pos.X, top, w, h, border)
 	}
 	// 004A3DA1/004A40F1 clip the rows to fixed content bounds, not
 	// to the scrolled row positions. Empty intersections leave the caller
@@ -1435,6 +1431,7 @@ func drawListBoxRows_4A3DCF(win *Window, draw *WindowData, list *ScrollListBoxDa
 		return
 	}
 	r := win.GUI().Render()
+	data := r.Data()
 	face := draw.Font()
 	items := scrollListBoxItems(list)
 	offset := int32(int16(list.ScrollOffset))
@@ -1454,12 +1451,11 @@ func drawListBoxRows_4A3DCF(win *Window, draw *WindowData, list *ScrollListBoxDa
 		if int32(item.ContentBottom) < offset {
 			continue
 		}
-		if draw.SelColorVal != noxcolor.Transparent32RGBA5551 && scrollListBoxSelected(list, win, index) {
-			fill := noxcolor.RGBA5551(draw.SelColorVal)
-			r.Data().SetColor2(fill)
-			r.DrawRectFilledOpaque(area.Min.X, y, width, rowHeight, fill)
+		data.SetTextColorPacked(item.TextColor)
+		if scrollListBoxSelected(list, win, index) && setControlPrimitiveColor(r, draw.SelColorVal) {
+			r.DrawRectFilledOpaquePacked(area.Min.X, y, width, rowHeight, draw.SelColorVal)
 		}
-		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor))
+		data.SetTextColorPacked(item.TextColor)
 		text := item.Text[:]
 		if oneLine {
 			text = fitListBoxSingleLine_4A3EEF(r, face, text, textWidth)

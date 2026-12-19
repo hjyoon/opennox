@@ -176,8 +176,8 @@ func TestEntryFieldDrawOriginal(t *testing.T) {
 			if tc.Focus {
 				g.Focus(win)
 			}
-			r.Data().SetTextColor(noxcolor.RGBA5551(startText >> 16))
-			r.Data().SetColor2(noxcolor.RGBA5551(startPrimitive >> 16))
+			r.Data().SetTextColorPacked(startText)
+			r.Data().SetColor2Packed(startPrimitive)
 			g.entryCaretDrawCount_6F7B14 = tc.Caret
 			win.Draw()
 
@@ -197,11 +197,11 @@ func TestEntryFieldDrawOriginal(t *testing.T) {
 					t.Fatalf("sprite pixel = %#x, want %#x", got, wantInk)
 				}
 			}
-			text := uint16(noxcolor.ToRGBA5551Color(r.Data().TextColor()))
-			primitive := uint16(noxcolor.ToRGBA5551Color(r.Data().Color2()))
-			if text != uint16(tc.ResultText) || primitive != uint16(tc.ResultPrimitive) || g.entryCaretDrawCount_6F7B14 != tc.ResultCaret {
+			text := r.Data().TextColorPacked()
+			primitive := r.Data().Color2Packed()
+			if text != tc.ResultText || primitive != tc.ResultPrimitive || g.entryCaretDrawCount_6F7B14 != tc.ResultCaret {
 				t.Fatalf("renderer state = %#x/%#x/%d, GAME.EXE %#x/%#x/%d", text, primitive,
-					g.entryCaretDrawCount_6F7B14, uint16(tc.ResultText), uint16(tc.ResultPrimitive), tc.ResultCaret)
+					g.entryCaretDrawCount_6F7B14, tc.ResultText, tc.ResultPrimitive, tc.ResultCaret)
 			}
 		})
 	}

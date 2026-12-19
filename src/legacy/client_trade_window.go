@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -147,10 +145,10 @@ func drawTradeOfferSlots(render Render2, remote bool, origin image.Point, fontHe
 			viewport := packedGUIViewport(tradeItemViewportOffset_716A90)
 			slot.displayDrawable.CallDraw(&viewport)
 			formatTradeNumber(amount[:], &tradeGoldFormat[0], int32(slot.itemCount))
-			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+			render.Data().SetTextColorPacked(clientRenderColors.white)
 			drawStringNative_43F6E0(render, nil, &amount[0], image.Pt(int(x+5), int(y+5)), noxrender.TextPlain)
 			formatTradeNumber(amount[:], &tradeGoldFormat[0], int32(slot.totalGoldValue))
-			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.yellow))
+			render.Data().SetTextColorPacked(clientRenderColors.yellow)
 			drawStringNative_43F6E0(render, nil, &amount[0], image.Pt(int(x+5), int(y+45-fontHeight)), noxrender.TextPlain)
 		}
 	}

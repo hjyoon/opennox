@@ -158,11 +158,13 @@ func (h *keyboardHandler) Keyboard(ev *seat.KeyboardEvent) {
 		}
 		return
 	}
-	// Record IME ownership at key arrival, before a later TextInput event
-	// clears the composition buffer in the same SDL input tick. That Return
-	// confirms composition only; the next Return can submit a command.
-	if ev.Pressed && (ev.Key == keybind.KeyEnter || ev.Key == keybind.KeyKpEnter) && h.imeBuffer != "" {
-		return
+	// Apply IME ownership at arrival. A later SDL event in the same tick can
+	// finish composition before the GUI processes the keyboard queue.
+	if ev.Pressed && h.imeBuffer != "" {
+		switch ev.Key {
+		case keybind.KeyEnter, keybind.KeyKpEnter, keybind.KeyBackspace, keybind.KeyDel:
+			return
+		}
 	}
 	h.pushKeyEvent(noxKeyEvent{
 		Code:    ev.Key,

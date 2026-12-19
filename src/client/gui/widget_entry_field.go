@@ -280,8 +280,10 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 		if !ev.Pressed {
 			return RawEventResp(1)
 		}
-		if ev.Key == keybind.KeyEnter || ev.Key == keybind.KeyKpEnter {
-			if inp := win.GUI().inp; inp != nil && inp.GetTextEditBuf() != "" {
+		inp := win.GUI().inp
+		switch ev.Key {
+		case keybind.KeyEnter, keybind.KeyKpEnter:
+			if inp != nil && inp.GetTextEditBuf() != "" {
 				return RawEventResp(1)
 			}
 			// SDL sends committed text separately and never sends WM_CHAR's
@@ -290,31 +292,29 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 			EntryFieldOnChar(win, '\r')
 			entryFieldNotify(win, EventEntryCommit, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
-		}
-		switch ev.Key {
+		case keybind.KeyBackspace, keybind.KeyDel:
+			if d.TextLengths>>16 != 0 || (inp != nil && inp.GetTextEditBuf() != "") {
+				return RawEventResp(1)
+			}
+			if n := entryFieldLen(d); n > 0 {
+				d.Text[n-1] = 0
+				entryFieldSetLen(d, n-1)
+			}
+			return RawEventResp(1)
 		case keybind.KeyTab, keybind.KeyLeft, keybind.KeyRight, keybind.KeyUp, keybind.KeyDown:
 			return RawEventResp(1)
 		}
-		if win.GUI().inp == nil {
+		if inp == nil {
 			return RawEventResp(1)
 		}
-		ch := win.GUI().inp.KeyToWChar(ev.Key)
+		ch := inp.KeyToWChar(ev.Key)
 		if ch == 0 {
-			return RawEventResp(1)
-		}
-		n := entryFieldLen(d)
-		if ch == '\b' {
-			if n > 0 {
-				n--
-				d.Text[n] = 0
-				entryFieldSetLen(d, n)
-			}
 			return RawEventResp(1)
 		}
 		// Korean and Chinese fields receive committed characters through
 		// EntryFieldOnChar. SDL also sends the underlying key event, so that
 		// event must not append a second character or leak an IME scan code.
-		if lang := win.GUI().inp.Language(); lang == 6 || lang == 8 {
+		if lang := inp.Language(); lang == 6 || lang == 8 {
 			return RawEventResp(1)
 		}
 		entryFieldAppend(d, ch)

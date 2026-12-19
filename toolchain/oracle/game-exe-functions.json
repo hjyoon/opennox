@@ -6440,6 +6440,13 @@
       "purpose": "the exact PE32 entry-field field93 callback, its keyboard and window-event dispatch tables, and alignment through the next draw callback"
     },
     {
+      "name": "deleteCommittedEntryUnit_487E38",
+      "address": "0x00487E38",
+      "size": 79,
+      "sha256": "09260d0dc63774207154ab9e09d23c728fda92500c676a198464d3ad798ff24d",
+      "purpose": "Checks the language, key press and IME composition length before removing the last committed UTF-16 unit."
+    },
+    {
       "name": "drawColorEntryField_488160",
       "address": "0x00488160",
       "size": 917,

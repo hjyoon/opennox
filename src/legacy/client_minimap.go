@@ -49,14 +49,14 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 func Nox_xxx_drawMinimapAndLines_4738E0() { drawMinimapAndMessageLines_4738E0() }
 
 func setMinimapColor(color int32) {
-	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(color))
+	GetClient().R2().Data().SetColor2Packed(uint32(color))
 }
 func addMinimapPoint(x, y int32) {
 	GetClient().R2().AddPoint(image.Pt(int(x), int(y)))
 }
 func drawMinimapStroke() int32 {
 	render := GetClient().R2()
-	return int32(bool2int(render.DrawLineFromPoints(render.Data().Color2())))
+	return int32(bool2int(render.DrawLineFromPointsPacked(render.Data().Color2Packed())))
 }
 func drawMinimapPixel(x, y int32) {
 	render := GetClient().R2()
@@ -64,7 +64,7 @@ func drawMinimapPixel(x, y int32) {
 }
 func fillMinimapOpaque(x, y, width, height int32) {
 	render := GetClient().R2()
-	render.DrawRectFilledOpaque(int(x), int(y), int(width), int(height), render.Data().Color2())
+	render.DrawRectFilledOpaquePacked(int(x), int(y), int(width), int(height), render.Data().Color2Packed())
 }
 func fillMinimapAlpha(x, y, width, height int32) {
 	GetClient().R2().DrawRectFilledAlpha(int(x), int(y), int(width), int(height))
@@ -177,7 +177,7 @@ func minimapDotSize() int32 {
 
 func drawMinimapDot_473570(x, y, radiusBonus int32) {
 	render := GetClient().R2()
-	render.DrawPoint(image.Pt(int(x), int(y)), int(minimapDotSize()+radiusBonus), render.Data().Color2())
+	render.DrawPointPacked(image.Pt(int(x), int(y)), int(minimapDotSize()+radiusBonus), render.Data().Color2Packed())
 }
 
 func drawMinimapAndMessageLines_4738E0() int32 {

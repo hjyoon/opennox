@@ -227,19 +227,33 @@ func (r *NoxRender) LastPoint(keep bool) (image.Point, bool) {
 }
 
 func (r *NoxRender) DrawLineFromPoints(cl color.Color, arr ...image.Point) bool {
+	p1, p2, ok := r.takeLinePoints(arr)
+	if ok {
+		r.DrawLine(p1, p2, cl)
+	}
+	return ok
+}
+
+// DrawLineFromPointsPacked keeps both RGB555 words for the opaque horizontal
+// branch of GAME.EXE 0049E930. Other slopes and alpha lines use one word.
+func (r *NoxRender) DrawLineFromPointsPacked(word uint32, arr ...image.Point) bool {
+	p1, p2, ok := r.takeLinePoints(arr)
+	if ok {
+		r.drawLinePacked(p1, p2, word)
+	}
+	return ok
+}
+
+func (r *NoxRender) takeLinePoints(arr []image.Point) (image.Point, image.Point, bool) {
 	for _, p := range arr {
 		r.AddPoint(p)
 	}
 	p2, ok := r.LastPoint(false)
 	if !ok {
-		return false
+		return image.Point{}, image.Point{}, false
 	}
 	p1, ok := r.LastPoint(false)
-	if !ok {
-		return false
-	}
-	r.DrawLine(p1, p2, cl)
-	return true
+	return p1, p2, ok
 }
 
 func (r *NoxRender) DrawVector(base, vec image.Point, cl color.Color) {
@@ -247,7 +261,13 @@ func (r *NoxRender) DrawVector(base, vec image.Point, cl color.Color) {
 }
 
 func (r *NoxRender) DrawLine(p1, p2 image.Point, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.drawLinePacked(p1, p2, pixel|(pixel<<16))
+}
+
+func (r *NoxRender) drawLinePacked(p1, p2 image.Point, word uint32) {
 	d := r.Data()
+	cl := noxcolor.RGBA5551(word)
 	if d.IsAlphaEnabled() {
 		r.DrawLineAlpha(p1, p2, cl)
 		return
@@ -260,11 +280,10 @@ func (r *NoxRender) DrawLine(p1, p2 image.Point, cl color.Color) {
 		r.drawLineVertical(p1.X, p1.Y, p2.Y, cl)
 		return
 	} else if p1.Y == p2.Y {
-		r.DrawLineHorizontal(p1.X, p1.Y, p2.X, cl)
+		r.drawLineHorizontalPacked(p1.X, p1.Y, p2.X, word, false)
 		return
 	}
 	pix := r.PixBuffer()
-	cl16 := noxcolor.ToRGBA5551Color(cl)
 
 	y := p1.Y
 	w := p2.X - p1.X
@@ -284,7 +303,7 @@ func (r *NoxRender) DrawLine(p1, p2 image.Point, cl color.Color) {
 	if w < h {
 		dv := 2*w - h
 		for i := 0; i <= h; i++ {
-			pix.SetRGBA5551(x/2, y, cl16)
+			pix.SetRGBA5551(x/2, y, cl)
 			y += dy
 			if dv >= 0 {
 				dv += 2 * (w - h)
@@ -296,7 +315,7 @@ func (r *NoxRender) DrawLine(p1, p2 image.Point, cl color.Color) {
 	} else {
 		dv := 2*h - w
 		for i := 0; i <= w; i++ {
-			pix.SetRGBA5551(x/2, y, cl16)
+			pix.SetRGBA5551(x/2, y, cl)
 			x += dx
 			if dv >= 0 {
 				dv += 2 * (h - w)
@@ -542,29 +561,36 @@ func (r *NoxRender) drawRectFilledAlpha(x, y, w, h int) {
 }
 
 func (r *NoxRender) DrawPoint(pos image.Point, rad int, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.DrawPointPacked(pos, rad, pixel|(pixel<<16))
+}
+
+// DrawPointPacked uses the full color for the spans in GAME.EXE 00499B70.
+func (r *NoxRender) DrawPointPacked(pos image.Point, rad int, word uint32) {
+	cl := noxcolor.RGBA5551(word)
 	switch rad {
 	case 0, 1:
 		r.DrawPixel(pos, cl)
 	case 2:
-		r.DrawRectFilledOpaque(pos.X, pos.Y, 2, 2, cl)
+		r.DrawRectFilledOpaquePacked(pos.X, pos.Y, 2, 2, word)
 	case 3:
 		r.DrawPixel(pos.Add(image.Point{Y: -1}), cl)
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y, 3, 1, cl)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y, 3, 1, word)
 		r.DrawPixel(pos.Add(image.Point{Y: +1}), cl)
 	case 4:
-		r.DrawRectFilledOpaque(pos.X, pos.Y-1, 2, 1, cl)
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y, 4, 2, cl)
-		r.DrawRectFilledOpaque(pos.X, pos.Y+2, 2, 1, cl)
+		r.DrawRectFilledOpaquePacked(pos.X, pos.Y-1, 2, 1, word)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y, 4, 2, word)
+		r.DrawRectFilledOpaquePacked(pos.X, pos.Y+2, 2, 1, word)
 	case 5:
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y-2, 3, 1, cl)
-		r.DrawRectFilledOpaque(pos.X-2, pos.Y-1, 5, 3, cl)
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y+2, 3, 1, cl)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y-2, 3, 1, word)
+		r.DrawRectFilledOpaquePacked(pos.X-2, pos.Y-1, 5, 3, word)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y+2, 3, 1, word)
 	case 6:
-		r.DrawRectFilledOpaque(pos.X, pos.Y-2, 2, 1, cl)
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y-1, 4, 1, cl)
-		r.DrawRectFilledOpaque(pos.X-2, pos.Y, 6, 2, cl)
-		r.DrawRectFilledOpaque(pos.X-1, pos.Y+2, 4, 1, cl)
-		r.DrawRectFilledOpaque(pos.X, pos.Y+3, 2, 1, cl)
+		r.DrawRectFilledOpaquePacked(pos.X, pos.Y-2, 2, 1, word)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y-1, 4, 1, word)
+		r.DrawRectFilledOpaquePacked(pos.X-2, pos.Y, 6, 2, word)
+		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y+2, 4, 1, word)
+		r.DrawRectFilledOpaquePacked(pos.X, pos.Y+3, 2, 1, word)
 	default:
 		r.DrawPointRad(pos, rad/2, cl)
 	}

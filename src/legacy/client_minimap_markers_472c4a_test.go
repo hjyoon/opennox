@@ -44,7 +44,7 @@ func (r *minimapMarkerTestRender) DrawCircle(x, y, radius int, _ color.Color) {
 	r.position, r.radius = image.Pt(x, y), radius
 	r.balls++
 }
-func (r *minimapMarkerTestRender) DrawPoint(at image.Point, radius int, _ color.Color) {
+func (r *minimapMarkerTestRender) DrawPointPacked(at image.Point, radius int, _ uint32) {
 	r.position, r.radius = at, radius
 	r.dots++
 }

@@ -2,10 +2,8 @@ package legacy
 
 import (
 	"image"
-	"image/color"
 	"testing"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 	"golang.org/x/image/font"
 
@@ -31,15 +29,15 @@ type summonCageDrawRenderer struct {
 	data   noxrender.RenderData
 	fonts  noxrender.RenderFonts
 	bag    noxrender.RenderSprites
-	onRect func(image.Rectangle, noxcolor.RGBA5551)
+	onRect func(image.Rectangle, uint32)
 }
 
 func (r *summonCageDrawRenderer) Data() *noxrender.RenderData      { return &r.data }
 func (r *summonCageDrawRenderer) GetBag() *noxrender.RenderSprites { return &r.bag }
 func (r *summonCageDrawRenderer) GetFonts() *noxrender.RenderFonts { return &r.fonts }
 func (*summonCageDrawRenderer) FontHeight(font.Face) int           { return 12 }
-func (r *summonCageDrawRenderer) DrawRectFilledOpaque(x, y, w, h int, fill color.Color) {
-	r.onRect(image.Rect(x, y, x+w, y+h), noxcolor.ToRGBA5551Color(fill))
+func (r *summonCageDrawRenderer) DrawRectFilledOpaquePacked(x, y, w, h int, fill uint32) {
+	r.onRect(image.Rect(x, y, x+w, y+h), fill)
 }
 
 func TestSummonCage4C1FE0ReadsFillAndMouseAfterDrawing(t *testing.T) {
@@ -69,9 +67,8 @@ func TestSummonCage4C1FE0ReadsFillAndMouseAfterDrawing(t *testing.T) {
 	*records = [summonRecordCount]summonRecord{{netCode: 21, activeMarker: 1, footprint: summonFootprintSmall, pendingCellHighlight: 1}}
 	*cell = &records[0]
 	*health = [clientAllyHealthCount]clientAllyHealthRecord{{netCode: 21, currentHP: 25, maximumHP: 100, registrationState: allyHealthSlotRegistered}}
-	initialFill := noxcolor.RGB5551Color(0, 0, 160)
-	updatedFill := noxcolor.RGB5551Color(0, 200, 0)
-	*fillColor = initialFill.Color32()
+	const initialFill, updatedFill = 0x00140014, 0x001F0320
+	*fillColor = initialFill
 
 	render := &summonCageDrawRenderer{}
 	front := &summonCageDrawClient{client: &client.Client{GUI: g}, render: render}
@@ -79,14 +76,14 @@ func TestSummonCage4C1FE0ReadsFillAndMouseAfterDrawing(t *testing.T) {
 	front.client.Objs.DrawableHead_6D3DC0 = drawable
 	GetClient = func() Client { return front }
 	var calls int
-	render.onRect = func(bounds image.Rectangle, fill noxcolor.RGBA5551) {
+	render.onRect = func(bounds image.Rectangle, fill uint32) {
 		calls++
 		switch calls {
 		case 2:
 			if bounds != image.Rect(69, 80, 71, 114) {
 				t.Fatalf("summon health background = %v", bounds)
 			}
-			*fillColor = updatedFill.Color32()
+			*fillColor = updatedFill
 			front.mouse = image.Pt(41, 84)
 		case 3:
 			if bounds != image.Rect(69, 106, 71, 114) || fill != updatedFill {

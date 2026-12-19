@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
 )
 
@@ -113,4 +114,24 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 		t.Fatalf("%d of %d packed primitives differ from GAME.EXE", differences, len(cases))
 	}
 	t.Logf("matched %d packed primitives and %d pixel words", len(cases), checkedPixels)
+}
+
+func TestTypedLineAndPointPreserveTransparentPixelWord(t *testing.T) {
+	const transparent = noxcolor.TransparentRGBA5551
+	r := NewRender(nil, nil)
+	t.Cleanup(r.Part.Free)
+	r.SetData(newRenderData(8, 4))
+	frame := noximage.NewImage16(image.Rect(0, 0, 8, 4))
+	r.SetPixBuffer(frame)
+
+	r.DrawLineFromPoints(transparent, image.Pt(1, 0), image.Pt(4, 0))
+	r.DrawPoint(image.Pt(1, 1), 2, transparent)
+	for _, point := range []image.Point{
+		{X: 1, Y: 0}, {X: 2, Y: 0}, {X: 3, Y: 0}, {X: 4, Y: 0},
+		{X: 1, Y: 1}, {X: 2, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2},
+	} {
+		if got := frame.Pix[frame.PixOffset(point.X, point.Y)]; got != uint16(transparent) {
+			t.Errorf("pixel at %v = %#04x, want %#04x", point, got, uint16(transparent))
+		}
+	}
 }

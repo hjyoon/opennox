@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"image/color"
 	"slices"
 	"testing"
 
@@ -31,10 +30,10 @@ type minimapBackgroundTestRender struct {
 
 func (r *minimapBackgroundTestRender) Data() *noxrender.RenderData { return r.data }
 func (*minimapBackgroundTestRender) AddPoint(image.Point)          {}
-func (*minimapBackgroundTestRender) DrawLineFromPoints(color.Color, ...image.Point) bool {
+func (*minimapBackgroundTestRender) DrawLineFromPointsPacked(uint32, ...image.Point) bool {
 	return true
 }
-func (r *minimapBackgroundTestRender) DrawRectFilledOpaque(x, y, width, height int, _ color.Color) {
+func (r *minimapBackgroundTestRender) DrawRectFilledOpaquePacked(x, y, width, height int, _ uint32) {
 	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+width, y+height)}
 	r.fills = append(r.fills, minimapBackgroundFill{rect: rect})
 }

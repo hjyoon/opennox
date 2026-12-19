@@ -266,7 +266,7 @@ func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 	renderer.Data().SetAlphaEnabled(false)
 	renderer.AddPoint(image.Pt(int(left), int(surface)))
 	renderer.AddPointRel(image.Pt(14, 0))
-	renderer.DrawLineFromPoints(renderer.Data().Color2())
+	renderer.DrawLineFromPointsPacked(renderer.Data().Color2Packed())
 	if index < 2 && Get_nox_client_renderBubbles_80844() == 1 {
 		clientMeterDrawBubbles(index, left, top, level, uint32(meter.color))
 	}

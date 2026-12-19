@@ -15,6 +15,8 @@ import (
 var briefingPairFormat = alloc.InternCString16("%s - %s")
 var briefingPlayerFormat = alloc.InternCString16("%d) %s")
 
+const questScoreLayoutOffset_5A5050 = 0x5A5050 - 0x587000
+
 func briefingLocalizedText(key string) *uint16 {
 	return loadLocalizedString(key, `C:\NoxPost\src\client\Gui\GUIBrief.c`)
 }
@@ -64,42 +66,49 @@ func briefingContinue(draw *gui.WindowData, blink *uint32, centerX, y int32) int
 	return drawBriefingText(draw.FontC(), text, centerX-width/2, y)
 }
 
-func drawQuestScoreRow(font unsafe.Pointer, row *questWinRow450770, rank int, x, y, nameWidth, width, lineHeight, spacing int32) {
+func drawQuestScoreRow(draw *gui.WindowData, row *questWinRow450770, rank int, x, y, width, lineHeight, spacing int32) {
 	var text [256]uint16
 	setBriefingTextColor(Get_nox_color_orange_2614256())
 	name := &row.Player.NameFinal[0]
 	formatBriefingText(&text[0], briefingPlayerFormat, formatValue{number: int32(rank)}, formatValue{text: unsafe.Pointer(name)})
-	length := alloc.StrLenN(&text[0], len(text))
-	measured, _ := briefingMeasure(font, &text[0])
-	for measured >= nameWidth && length > 5 {
-		length--
-		text[length] = 0
-		measured, _ = briefingMeasure(font, &text[0])
+	firstX := memmap.Int32(0x587000, questScoreLayoutOffset_5A5050)
+	nextX := memmap.Int32(0x587000, questScoreLayoutOffset_5A5050+8)
+	nameWidth := nextX - firstX - 16
+	measured, _ := briefingMeasure(draw.FontC(), &text[0])
+	for measured >= nameWidth {
+		length := alloc.StrLenN(&text[0], len(text))
+		if length <= 5 {
+			break
+		}
+		text[length-1] = 0
+		measured, _ = briefingMeasure(draw.FontC(), &text[0])
 	}
-	drawBriefingWrappedText(font, &text[0], x, y, width, lineHeight)
+	drawBriefingWrappedText(draw.FontC(), &text[0], x, y, width, lineHeight)
 
 	format := alloc.InternCString16(" %d")
-	labelWidth := int32(*questWinStatLabelWidthSlot_69F970())
 	y += spacing + spacing/2
-	fields := [...]struct {
-		key   string
-		value int32
-		color uint32
-	}{
-		{"GUIBrief.c:GeneratorsDestroyed", int32(row.Generators), Get_nox_color_green_2614268()},
-		{"GUIBrief.c:numSecretsFound", int32(row.Secrets), Get_nox_color_green_2614268()},
-		{"GUIBrief.c:Kills", int32(row.Kills), Get_nox_color_green_2614268()},
-		{"GUIBrief.c:TotalScore", int32(row.Score), Get_nox_color_blue_2650684()},
-	}
-	for _, field := range fields {
+	labelWidth := questWinStatLabelWidthSlot_69F970()
+	drawLabel := func(key string) {
 		setBriefingTextColor(Get_nox_color_white_2523948())
-		label := briefingLocalizedText(field.key)
-		drawBriefingWrappedText(font, label, x, y, labelWidth, lineHeight)
-		formatBriefingText(&text[0], format, formatValue{number: int32(field.value)})
-		setBriefingTextColor(field.color)
-		drawBriefingWrappedText(font, &text[0], x+labelWidth, y, width-labelWidth, lineHeight)
+		label := briefingLocalizedText(key)
+		drawBriefingWrappedText(draw.FontC(), label, x, y, int32(*labelWidth), lineHeight)
+	}
+	drawValue := func(value int32, color uint32) {
+		formatBriefingText(&text[0], format, formatValue{number: value})
+		setBriefingTextColor(color)
+		usedWidth := int32(*labelWidth)
+		drawBriefingWrappedText(draw.FontC(), &text[0], x+usedWidth, y, width-usedWidth, lineHeight)
 		y += spacing
 	}
+	// GAME.EXE draws each label before reading that field's value and color.
+	drawLabel("GUIBrief.c:GeneratorsDestroyed")
+	drawValue(int32(row.Generators), Get_nox_color_green_2614268())
+	drawLabel("GUIBrief.c:numSecretsFound")
+	drawValue(int32(row.Secrets), Get_nox_color_green_2614268())
+	drawLabel("GUIBrief.c:Kills")
+	drawValue(int32(row.Kills), Get_nox_color_green_2614268())
+	drawLabel("GUIBrief.c:TotalScore")
+	drawValue(int32(row.Score), Get_nox_color_blue_2650684())
 }
 
 func drawQuestBriefingScore_44E8E0(draw *gui.WindowData) int32 {
@@ -118,14 +127,14 @@ func drawQuestBriefingScore_44E8E0(draw *gui.WindowData) int32 {
 	setBriefingTextColor(Get_nox_color_white_2523948())
 	drawBriefingText(draw.FontC(), &text[0], width/2-tw/2, height/2-240+lineHeight)
 
-	firstX := memmap.Int32(0x587000, 122960)
-	nextX := memmap.Int32(0x587000, 122968)
-	rowWidth := nextX - memmap.Int32(0x587000, 122964) - 8
-	nameWidth := nextX - firstX - 16
+	firstY := memmap.Int32(0x587000, questScoreLayoutOffset_5A5050+4)
+	nextX := memmap.Int32(0x587000, questScoreLayoutOffset_5A5050+8)
+	rowWidth := nextX - firstY - 8 // GAME.EXE 0044EA4E uses the first row's Y offset.
 	spacing := server.X87TruncateSignedDWORD419A70(float32(float64(lineHeight) * 1.5))
 	rows := questWinRows450770()
 	var players, mySecrets, friendsSecrets int
-	for i, row := range rows {
+	for i := range rows {
+		row := &rows[i]
 		if row.Player == nil {
 			continue
 		}
@@ -135,14 +144,15 @@ func drawQuestBriefingScore_44E8E0(draw *gui.WindowData) int32 {
 		} else {
 			friendsSecrets += int(row.CoopSecrets)
 		}
-		offset := uintptr(122960 + 8*i)
+		offset := questScoreLayoutOffset_5A5050 + 8*uintptr(i)
 		x := width/2 - 320 + memmap.Int32(0x587000, offset)
 		y := height/2 - 240 + memmap.Int32(0x587000, offset+4)
-		drawQuestScoreRow(draw.FontC(), &row, i+1, x, y, nameWidth, rowWidth, lineHeight, spacing)
+		drawQuestScoreRow(draw, row, i+1, x, y, rowWidth, lineHeight, spacing)
 	}
 
+	totalFormat := briefingLocalizedText("GeneralPrint:SecretsTotal")
 	total := int32(memmap.Uint32(0x5D4594, questWinTotalSecretsOffset_69F8F8))
-	formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsTotal"), formatValue{number: int32(total)})
+	formatBriefingText(&title[0], totalFormat, formatValue{number: total})
 	tw, th := briefingMeasure(draw.FontC(), &title[0])
 	setBriefingTextColor(Get_nox_color_orange_2614256())
 	drawBriefingText(draw.FontC(), &title[0], originX+320-tw/2, originY+3*(150-th))

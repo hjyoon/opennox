@@ -31,6 +31,7 @@ type originalMapObjectXferCase struct {
 	Result                             int32
 	Consumed                           int64
 	Light, Drawable, Source            string
+	InitialText, Text                  string
 	Flags                              noxflags.GameFlag
 	Lookups                            []string
 }
@@ -61,6 +62,12 @@ func TestOriginalMapFlagTransfers(t *testing.T) {
 // GAME.EXE 004F5AA0 executes the shared map record and the legacy light clamp.
 func TestOriginalInvisibleLightMapTransfer(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_INVISIBLE_LIGHT_MAP", "testdata/map_invisible_light_original.json", 27)
+}
+
+// GAME.EXE 004F4AB0 and 004F4B90 share the base record and use different v1
+// string transfers. The fixture supplies ordinary records for both versions.
+func TestOriginalMapTextTransfers(t *testing.T) {
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_TEXT_XFER", "testdata/map_text_xfer_original.json", 29)
 }
 
 func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string, minCases int) {
@@ -202,11 +209,25 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			uint32(data.DestinationY), data.DestinationExtent, uint32(data.DestinationNetCode), data.Activated}, ""
 	case "exit":
 		data := &server.ExitCollideData{DestinationX: math.Float32frombits(v[0]), DestinationY: math.Float32frombits(v[1])}
-		copy(data.MapName[:], "War02a")
+		if tc.InitialText == "" {
+			copy(data.MapName[:], "War02a")
+		} else {
+			decodeMapFixtureBytes(t, data.MapName[:], tc.InitialText)
+		}
 		obj.CollideData = unsafe.Pointer(data)
 		result := Nox_xxx_XFerExitNative4F4B90(cf, obj)
+		if tc.Text != "" {
+			checkMapFixtureBytes(t, data.MapName[:], tc.Text)
+		}
 		name, _, _ := bytes.Cut(data.MapName[:], []byte{0})
 		return result, []uint32{math.Float32bits(data.DestinationX), math.Float32bits(data.DestinationY)}, string(name)
+	case "readable":
+		data := &server.ReadableUseData{TransientReadState: v[0]}
+		decodeMapFixtureBytes(t, data.Text[:], tc.InitialText)
+		obj.UseData.Ptr = data.UseDataPtr()
+		result := Nox_xxx_XFerReadableNative4F4AB0(cf, obj)
+		checkMapFixtureBytes(t, data.Text[:], tc.Text)
+		return result, []uint32{data.TransientReadState}, ""
 	case "glyph":
 		data := &server.GlyphInitData{SpellsCnt: v[5]}
 		copy(data.Spells[:], v[:5])
@@ -256,6 +277,20 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 	}
 }
 
+func decodeMapFixtureBytes(t *testing.T, dst []byte, encoded string) {
+	t.Helper()
+	if length, err := hex.Decode(dst, []byte(encoded)); err != nil || length != len(dst) {
+		t.Fatalf("invalid map fixture field of %d bytes, want %d: %v", length, len(dst), err)
+	}
+}
+
+func checkMapFixtureBytes(t *testing.T, actual []byte, expected string) {
+	t.Helper()
+	if got := hex.EncodeToString(actual); got != expected {
+		t.Errorf("map field bytes = %s, want %s", got, expected)
+	}
+}
+
 func runOriginalInvisibleLightMapCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) int32 {
 	t.Helper()
 	const (
@@ -277,9 +312,7 @@ func runOriginalInvisibleLightMapCase(t *testing.T, cf *cryptfile.CryptFile, obj
 	obj.ExtendedMapData = unsafe.Pointer(&extended[0])
 
 	var stored [client.DrawableLightXferSize]byte
-	if length, err := hex.Decode(stored[:], []byte(tc.Drawable)); err != nil || length != len(stored) {
-		t.Fatalf("invalid drawable payload length %d: %v", length, err)
-	}
+	decodeMapFixtureBytes(t, stored[:], tc.Drawable)
 	drawable := client.Drawable{NetCode32: obj.Extent}
 	drawable.ApplyLightXferData(&stored)
 	neighbor := client.Drawable{NetCode32: obj.Extent + 1}
@@ -312,9 +345,7 @@ func runOriginalInvisibleLightMapCase(t *testing.T, cf *cryptfile.CryptFile, obj
 	if !slices.Equal(lookups, wantLookups) {
 		t.Errorf("drawable lookups = %v, want %v", lookups, wantLookups)
 	}
-	if got := hex.EncodeToString(extended[lightStart:lightEnd]); got != tc.Light {
-		t.Errorf("saved light bytes = %s, want %s", got, tc.Light)
-	}
+	checkMapFixtureBytes(t, extended[lightStart:lightEnd], tc.Light)
 	if extended[lightStart-1] != 0x98 || extended[lightEnd] != 0x37 {
 		t.Error("transfer touched the bytes adjacent to the light record")
 	}

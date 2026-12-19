@@ -4,33 +4,9 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-// exitMapNameSizeWithNULNative4F4B90 deliberately has no 80-byte bound.
-// GAME.EXE 004F4B90 runs strlen on the entry-time collide-data pointer before
-// reading the transfer version, so malformed data faults or scans identically.
-func exitMapNameSizeWithNULNative4F4B90(data *server.ExitCollideData) uint32 {
-	ptr := unsafe.Pointer(data)
-	for size := uint32(1); ; size++ {
-		if *(*byte)(unsafe.Add(ptr, uintptr(size-1))) == 0 {
-			return size
-		}
-	}
-}
-
-// exitReadWriteBytesNative4F4B90 transfers the exact wire length from the
-// supplied collide-data offset. The original function does not clamp the map
-// name transfer to the 80-byte member.
-func exitReadWriteBytesNative4F4B90(
-	cf *cryptfile.CryptFile,
-	data *server.ExitCollideData,
-	offset uintptr,
-	size uint32,
-) {
-	ptr := unsafe.Add(unsafe.Pointer(data), offset)
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(ptr), int(size)))
-}
 
 func Nox_xxx_XFerExitNative4F4B90(
 	cf *cryptfile.CryptFile,
@@ -44,7 +20,9 @@ func Nox_xxx_XFerExitNative4F4B90(
 				// validation would add behavior that GAME.EXE does not have here.
 				return (*server.ExitCollideData)(object.CollideData)
 			},
-			mapNameSizeWithNUL: exitMapNameSizeWithNULNative4F4B90,
+			mapNameSizeWithNUL: func(data *server.ExitCollideData) uint32 {
+				return uint32(alloc.ZeroTermLen(&data.MapName[0])) + 1
+			},
 			loadStateFrame: func(object *server.Object) uint32 {
 				return object.StateFrame
 			},
@@ -64,13 +42,14 @@ func Nox_xxx_XFerExitNative4F4B90(
 				return transferMapUint32_426AC0(cf, value)
 			},
 			rwMapName: func(data *server.ExitCollideData, size uint32) {
-				exitReadWriteBytesNative4F4B90(cf, data, 0, size)
+				_, _ = cf.ReadWrite(unsafe.Slice(&data.MapName[0], int(size)))
 			},
 			rwLegacyMapNameByte: func(data *server.ExitCollideData, offset uint32) {
-				exitReadWriteBytesNative4F4B90(cf, data, uintptr(offset), 1)
+				value := (*byte)(unsafe.Add(unsafe.Pointer(&data.MapName[0]), uintptr(offset)))
+				*value = transferMapByte_426AC0(cf, *value)
 			},
 			loadMapNameByte: func(data *server.ExitCollideData, offset uint32) byte {
-				return *(*byte)(unsafe.Add(unsafe.Pointer(data), uintptr(offset)))
+				return *(*byte)(unsafe.Add(unsafe.Pointer(&data.MapName[0]), uintptr(offset)))
 			},
 			rwDestinationX: func(data *server.ExitCollideData) {
 				data.DestinationX = transferMapFloat32_426AC0(cf, data.DestinationX)

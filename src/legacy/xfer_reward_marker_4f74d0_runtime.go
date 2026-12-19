@@ -97,7 +97,12 @@ func rewardMarkerXferNative4F74D0(
 				case rewardMarkerXferCategoryMask4F74D0:
 					data.CategoryMask = transferMapUint32_426AC0(cf, data.CategoryMask)
 				case rewardMarkerXferRewardFlagWord4F74D0:
-					_, _ = cf.ReadWrite(unsafe.Slice(&data.RewardFlags, 4))
+					var flags [4]byte
+					flags[0] = data.RewardFlags
+					copy(flags[1:], data.ReservedRewardFlags[:])
+					_, _ = cf.ReadWrite(flags[:])
+					data.RewardFlags = flags[0]
+					copy(data.ReservedRewardFlags[:], flags[1:])
 				default:
 					panic("invalid RewardMarkerXfer header")
 				}

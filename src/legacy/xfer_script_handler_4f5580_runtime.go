@@ -72,7 +72,7 @@ func scriptHandlerXferRuntimeDeps4F5580(
 			return []byte(GetServer().S().NoxScriptVM.ScriptNameByIndex(int(function)))
 		},
 		rwFlags: func(handler *server.ScriptCallback) {
-			_, _ = cf.ReadWrite(unsafe.Slice((*byte)(unsafe.Pointer(handler)), 4))
+			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
 		},
 	}
 }

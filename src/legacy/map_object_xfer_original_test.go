@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -45,6 +46,11 @@ func TestOriginalMapTravelTransfers(t *testing.T) {
 // of the direction and count and encodes the spell identifiers by name.
 func TestOriginalMapGlyphTransfers(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_GLYPH_XFER", "testdata/map_glyph_xfer_original.json", 27)
+}
+
+// GAME.EXE 004F570C and 004F7544 each transfer one four-byte flag record.
+func TestOriginalMapFlagTransfers(t *testing.T) {
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_FLAG_XFER", "testdata/map_flag_xfer_original.json", 28)
 }
 
 func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string, minCases int) {
@@ -209,6 +215,29 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			math.Float32bits(data.SpellArg.Pos.X), math.Float32bits(data.SpellArg.Pos.Y),
 			uint32(obj.FacingDirection), uint32(obj.NextFacingDirection), hasTarget)
 		return result, fields, ""
+	case "script-handler":
+		handler := server.ScriptCallback{Flags: v[0], Func: int32(v[1])}
+		result := scriptHandlerXferRuntime4F5580(&handler, nil)
+		return result, []uint32{handler.Flags, uint32(handler.Func)}, ""
+	case "reward":
+		data := &server.RewardMarkerInitData{
+			CategoryMask: v[0], ReservedMapWordC0: v[2], ReservedMapWordC4: v[3],
+			ReservedMapWordC8: v[4], ReservedMapWordCC: v[5], ReservedMapWordD0: v[6],
+			ChanceMode: v[7], PlacementFlags: v[8],
+		}
+		var rewardFlags [4]byte
+		binary.LittleEndian.PutUint32(rewardFlags[:], v[1])
+		data.RewardFlags = rewardFlags[0]
+		copy(data.ReservedRewardFlags[:], rewardFlags[1:])
+		obj.InitData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerRewardMarkerNative4F74D0(cf, obj)
+		rewardFlags[0] = data.RewardFlags
+		copy(rewardFlags[1:], data.ReservedRewardFlags[:])
+		return result, []uint32{
+			data.CategoryMask, binary.LittleEndian.Uint32(rewardFlags[:]),
+			data.ReservedMapWordC0, data.ReservedMapWordC4, data.ReservedMapWordC8,
+			data.ReservedMapWordCC, data.ReservedMapWordD0, data.ChanceMode, data.PlacementFlags,
+		}, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""

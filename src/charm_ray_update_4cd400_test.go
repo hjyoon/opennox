@@ -27,7 +27,7 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 	index := 0
 	var orbs []*client.Drawable
 	var positions []image.Point
-	hooks := drainHealRayHooks4CD450{
+	hooks := rayOrbRuntime{
 		typeID: func(name string) int {
 			if name != "CharmOrb" {
 				t.Fatalf("orb type %q", name)
@@ -39,7 +39,7 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 			index++
 			return v
 		},
-		byCode: func(code uint16) *client.Drawable {
+		byCode: func(code uint32) *client.Drawable {
 			switch code {
 			case 0x1234:
 				return from
@@ -60,7 +60,7 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 			return orb
 		},
 	}
-	if got := updateCharmRay4CD400(vp, ray, hooks); got != 1 {
+	if got := updateCharmRay4CD400(vp, ray, new(int), hooks); got != 1 {
 		t.Fatalf("update returned %d", got)
 	}
 	if index != len(random) {
@@ -72,22 +72,20 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 	if positions[0] != (image.Pt(1102, 2097)) || positions[1] != (image.Pt(1005, 2016)) {
 		t.Fatalf("spawn positions = %v", positions)
 	}
-	assertCharmOrbPayload4CD400(t, orbs[0], image.Pt(1000, 2000), 7, 4)
-	assertCharmOrbPayload4CD400(t, orbs[1], image.Pt(1100, 2100), 8, 3)
+	assertRayOrbPayload(t, orbs[0], image.Pt(1000, 2000), 7, 4)
+	assertRayOrbPayload(t, orbs[1], image.Pt(1100, 2100), 8, 3)
 }
 
 func TestCharmRayUpdateFixedCoordinatesAndClipping4CD400(t *testing.T) {
 	ray := &client.Drawable{Elevation: 10}
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&ray.Union)), 13)
-	binary.LittleEndian.PutUint16(payload[5:], 300)
-	binary.LittleEndian.PutUint16(payload[7:], 400)
-	binary.LittleEndian.PutUint16(payload[9:], 500)
-	binary.LittleEndian.PutUint16(payload[11:], 600)
+	payload := ray.UnionRay()
+	binary.LittleEndian.PutUint32(payload.SourceEndpoint[:], 300|400<<16)
+	binary.LittleEndian.PutUint32(payload.TargetEndpoint[:], 500|600<<16)
 	vp := &noxrender.Viewport{Screen: image.Rect(0, 0, 640, 480), Size: image.Pt(640, 480)}
 	random := []int{0, 0, 0, 6, 3, 50}
 	index := 0
 	orb := new(client.Drawable)
-	hooks := drainHealRayHooks4CD450{
+	hooks := rayOrbRuntime{
 		typeID: func(name string) int {
 			if name != "CharmOrb" {
 				t.Fatalf("orb type %q", name)
@@ -99,7 +97,7 @@ func TestCharmRayUpdateFixedCoordinatesAndClipping4CD400(t *testing.T) {
 			index++
 			return v
 		},
-		byCode: func(uint16) *client.Drawable {
+		byCode: func(uint32) *client.Drawable {
 			t.Fatal("fixed-coordinate ray looked up net code")
 			return nil
 		},
@@ -110,22 +108,22 @@ func TestCharmRayUpdateFixedCoordinatesAndClipping4CD400(t *testing.T) {
 			return orb
 		},
 	}
-	if got := updateCharmRay4CD400(vp, ray, hooks); got != 1 {
+	if got := updateCharmRay4CD400(vp, ray, new(int), hooks); got != 1 {
 		t.Fatalf("update returned %d", got)
 	}
 	if index != len(random) {
 		t.Fatalf("used %d random values", index)
 	}
-	assertCharmOrbPayload4CD400(t, orb, image.Pt(300, 400), 6, 3)
+	assertRayOrbPayload(t, orb, image.Pt(300, 400), 6, 3)
 }
 
-func assertCharmOrbPayload4CD400(t *testing.T, orb *client.Drawable, destination image.Point, radius, fade byte) {
+func assertRayOrbPayload(t *testing.T, orb *client.Drawable, destination image.Point, speed, radius byte) {
 	t.Helper()
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&orb.Union)), 13)
-	if got := image.Pt(int(binary.LittleEndian.Uint16(payload[0:])), int(binary.LittleEndian.Uint16(payload[2:]))); got != destination {
+	payload := orb.UnionGlowOrb()
+	if got := image.Pt(int(uint16(payload.DestinationXY)), int(payload.DestinationXY>>16)); got != destination {
 		t.Fatalf("orb destination = %v, want %v", got, destination)
 	}
-	if payload[11] != radius || payload[12] != fade {
-		t.Fatalf("orb timing = %d/%d, want %d/%d", payload[11], payload[12], radius, fade)
+	if byte(payload.TravelSpeedWord>>24) != speed || byte(payload.RadiusAndFade) != radius {
+		t.Fatalf("orb speed/radius = %d/%d, want %d/%d", payload.TravelSpeedWord>>24, byte(payload.RadiusAndFade), speed, radius)
 	}
 }

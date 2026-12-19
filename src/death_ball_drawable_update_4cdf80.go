@@ -164,7 +164,7 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 	case legacy.Get_sub_4CA650():
 		return c.updateLinearOrb4CA650(dr)
 	case legacy.Get_sub_4CD400():
-		return updateCharmRay4CD400(vp, dr, c.drainHealRayHooks4CD450())
+		return c.updateCharmRay4CD400(vp, dr)
 	case legacy.Get_sub_4CCE70():
 		return c.updateFireballDrawable4CCE70(dr, 5)
 	case legacy.Get_sub_4CD090():
@@ -176,9 +176,9 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 	case legacy.Get_sub_4CD120():
 		return c.updateFireballDrawable4CCE70(dr, 1)
 	case legacy.Get_sub_4CD450():
-		return updateDrainHealRay4CD450(vp, dr, "HealOrb", c.drainHealRayHooks4CD450())
+		return c.updateHealRay4CD450(vp, dr)
 	case legacy.Get_sub_4CD690():
-		return updateDrainHealRay4CD450(vp, dr, "DrainManaOrb", c.drainHealRayHooks4CD450())
+		return c.updateDrainManaRay4CD690(vp, dr)
 	case legacy.Get_nox_xxx_updDrawManabombCharge_4CCAC0():
 		return c.updateManaBombCharge4CCAC0(dr)
 	case legacy.Get_nox_xxx_updDrawTeleportWake_4CD8D0():

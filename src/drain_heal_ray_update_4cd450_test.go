@@ -26,7 +26,7 @@ func TestDrainHealRayUpdateNativeWidth4CD450(t *testing.T) {
 	}
 	random := []int{0, 2, -3, 7, 4}
 	index := 0
-	hooks := drainHealRayHooks4CD450{
+	hooks := rayOrbRuntime{
 		typeID: func(name string) int {
 			if name != "HealOrb" {
 				t.Fatalf("orb type %q", name)
@@ -38,7 +38,7 @@ func TestDrainHealRayUpdateNativeWidth4CD450(t *testing.T) {
 			index++
 			return v
 		},
-		byCode: func(code uint16) *client.Drawable {
+		byCode: func(code uint32) *client.Drawable {
 			switch code {
 			case 0x1234:
 				return from
@@ -56,30 +56,24 @@ func TestDrainHealRayUpdateNativeWidth4CD450(t *testing.T) {
 			return orb
 		},
 	}
-	if got := updateDrainHealRay4CD450(vp, ray, "HealOrb", hooks); got != 1 {
+	if got := updateDrainHealRay4CD450(vp, ray, "HealOrb", new(int), hooks); got != 1 {
 		t.Fatalf("update returned %d", got)
 	}
 	if index != len(random) {
 		t.Fatalf("used %d random values", index)
 	}
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&orb.Union)), 13)
-	if binary.LittleEndian.Uint16(payload[0:]) != 1000 || binary.LittleEndian.Uint16(payload[2:]) != 2000 ||
-		payload[11] != 7 || payload[12] != 4 {
-		t.Fatalf("orb payload = %x", payload)
-	}
+	assertRayOrbPayload(t, orb, image.Pt(1000, 2000), 7, 4)
 }
 
 func TestDrainHealRayUpdateFixedCoordinatesAndClipping4CD450(t *testing.T) {
 	ray := new(client.Drawable)
 	orb := new(client.Drawable)
 	ray.Elevation = 10
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&ray.Union)), 13)
-	binary.LittleEndian.PutUint16(payload[5:], 300)
-	binary.LittleEndian.PutUint16(payload[7:], 400)
-	binary.LittleEndian.PutUint16(payload[9:], 500)
-	binary.LittleEndian.PutUint16(payload[11:], 600)
+	payload := ray.UnionRay()
+	binary.LittleEndian.PutUint32(payload.SourceEndpoint[:], 300|400<<16)
+	binary.LittleEndian.PutUint32(payload.TargetEndpoint[:], 500|600<<16)
 	vp := &noxrender.Viewport{Screen: image.Rect(0, 0, 640, 480), Size: image.Pt(640, 480)}
-	hooks := drainHealRayHooks4CD450{
+	hooks := rayOrbRuntime{
 		typeID: func(name string) int {
 			if name != "DrainManaOrb" {
 				t.Fatalf("orb type %q", name)
@@ -87,7 +81,7 @@ func TestDrainHealRayUpdateFixedCoordinatesAndClipping4CD450(t *testing.T) {
 			return 72
 		},
 		random: func(_, _ int) int { return 0 },
-		byCode: func(uint16) *client.Drawable {
+		byCode: func(uint32) *client.Drawable {
 			t.Fatal("fixed-coordinate ray looked up net code")
 			return nil
 		},
@@ -98,11 +92,10 @@ func TestDrainHealRayUpdateFixedCoordinatesAndClipping4CD450(t *testing.T) {
 			return orb
 		},
 	}
-	if got := updateDrainHealRay4CD450(vp, ray, "DrainManaOrb", hooks); got != 1 {
+	if got := updateDrainHealRay4CD450(vp, ray, "DrainManaOrb", new(int), hooks); got != 1 {
 		t.Fatalf("update returned %d", got)
 	}
-	orbPayload := unsafe.Slice((*byte)(unsafe.Pointer(&orb.Union)), 13)
-	if binary.LittleEndian.Uint16(orbPayload[0:]) != 300 || binary.LittleEndian.Uint16(orbPayload[2:]) != 400 {
-		t.Fatalf("orb source = %x", orbPayload[:4])
+	if got := orb.UnionGlowOrb().DestinationXY; got != 300|400<<16 {
+		t.Fatalf("orb destination = %#x", got)
 	}
 }

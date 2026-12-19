@@ -12,6 +12,7 @@ type projectileTrailTypeCache struct {
 	weakArrow_715150         int
 	fireballSpark_7482A8     int
 	manaBomb                 manaBombProjectileTypes
+	rayOrbs                  rayOrbTypes
 	teleportWakeSpark_7482B8 int
 	magic                    magicProjectileTypes
 	deathBallSpark_7482D4    int

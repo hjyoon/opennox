@@ -12418,6 +12418,34 @@
       "purpose": "Checks fading and pause before updating the level-one Fireball trail. PE32 file offset 0x0CD120."
     },
     {
+      "name": "spawnCharmRayOrb_4CD150",
+      "address": "0x004CD150",
+      "size": 678,
+      "sha256": "341744b25d11582c836959e4f107aba8c3df360e7bb03bec68051e356084226d",
+      "purpose": "Rolls the chance, resolves full network codes when needed, samples each spawn axis after its jitter, and initializes the orb's destination, speed and glow. PE32 file offset 0x0CD150."
+    },
+    {
+      "name": "updateCharmRay_4CD400",
+      "address": "0x004CD400",
+      "size": 73,
+      "sha256": "d625b3b3d51051bb0f2807dd96a0bcc47ced7f28de2320ff848ccdb811c928bc",
+      "purpose": "Caches CharmOrb and reads its type before each of the two endpoint attempts. PE32 file offset 0x0CD400."
+    },
+    {
+      "name": "updateHealRay_4CD450",
+      "address": "0x004CD450",
+      "size": 566,
+      "sha256": "1a338d1bb16505ab632376199ce9f975abd34795b194c0004200f93d20bb57a9",
+      "purpose": "Caches HealOrb before the chance roll and reads the type again after projecting the orb's spawn. PE32 file offset 0x0CD450."
+    },
+    {
+      "name": "updateDrainManaRay_4CD690",
+      "address": "0x004CD690",
+      "size": 566,
+      "sha256": "fa99d58bdb01765496c482a3d3bc0f7e47c7506eaec786504ed4543ecdc121cc",
+      "purpose": "Uses the DrainManaOrb cache and emits from the target toward the source using the shared Heal orb sequence. PE32 file offset 0x0CD690."
+    },
+    {
       "name": "updateTeleportWakeDrawable_4CD8D0",
       "address": "0x004CD8D0",
       "size": 261,

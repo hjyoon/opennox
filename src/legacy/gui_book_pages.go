@@ -6,13 +6,13 @@ import (
 
 	playerlib "github.com/opennox/libs/player"
 	spelllib "github.com/opennox/libs/spell"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 type bookPageLayout struct {
@@ -22,26 +22,37 @@ type bookPageLayout struct {
 
 func bookLocalizedText(key string) *uint16 { return loadLocalizedString(key, bookStringsFile) }
 
-func (page bookPageLayout) drawTitle(text string, y int32) int32 {
-	size := page.render.GetStringSizeWrappedStyle(nil, text, 108)
+func bookSelectedEntryID() int32 { return int32(game2BookID(clientBookStateStorage.entryIndex)) }
+
+func bookCaptionPrefix(buf []uint16, key string) []uint16 {
+	buf = append(buf, alloc.String16Units(bookLocalizedText(key))...)
+	return append(buf, ' ')
+}
+
+func (page bookPageLayout) drawTitle(name func(int) *uint16, y int32) int32 {
+	size, _ := measureWrappedTextNative_43F840(page.render, nil, name(int(bookSelectedEntryID())), 108, noxrender.TextBold)
 	x := page.x + 24
 	if int32(size.Y) <= page.fontHeight {
 		x += (108 - int32(size.X)) / 2
 	}
-	page.render.DrawStringWrappedStyle(nil, text, image.Rect(int(x), int(y), int(x+128), int(y)))
+	// Each original detail page reads the selected title again after measuring.
+	drawWrappedTextNative_43FAF0(page.render, nil, name(int(bookSelectedEntryID())), wrappedTextRect(x, y, 128, 0), noxrender.TextBold)
 	return int32(size.Y)
 }
 
-func (page bookPageLayout) drawDetail(text string) {
-	height := int32(page.render.GetStringSizeWrapped(nil, text, 92).Y)
-	y := min(page.y+17+(141-height)/2, page.y+52)
-	page.render.DrawStringWrapped(nil, text, image.Rect(int(page.x+153), int(y), int(page.x+245), int(y)))
+func (page bookPageLayout) drawDetail(text *uint16) {
+	if text == nil {
+		return
+	}
+	size, _ := measureWrappedTextNative_43F840(page.render, nil, text, 92, noxrender.TextPlain)
+	y := min(page.y+17+(141-int32(size.Y))/2, page.y+52)
+	drawWrappedTextNative_43FAF0(page.render, nil, text, wrappedTextRect(page.x+153, y, 92, 0), noxrender.TextPlain)
 }
 
-func (page bookPageLayout) drawCenteredLine(text string, y int32) {
-	width := int32(page.render.GetStringSizeWrapped(nil, text, 0).X)
-	x := page.x + 24 + (108-width)/2
-	page.render.DrawStringWrapped(nil, text, image.Rect(int(x), int(y), int(x+128), int(y)))
+func (page bookPageLayout) drawCenteredLine(text *uint16, y int32) {
+	size, _ := measureWrappedTextNative_43F840(page.render, nil, text, 0, noxrender.TextPlain)
+	x := page.x + 24 + (108-int32(size.X))/2
+	drawWrappedTextNative_43FAF0(page.render, nil, text, wrappedTextRect(x, y, 128, 0), noxrender.TextPlain)
 }
 
 func (page bookPageLayout) drawImage(handle noxrender.ImageHandle, x, y int32) {
@@ -95,10 +106,12 @@ func (page bookPageLayout) drawContents() {
 	}
 }
 
-func (page bookPageLayout) drawCreature(player *server.Player, id int32) {
+func (page bookPageLayout) drawCreature_45C00E() {
+	var buf [256]uint16
+	text := bookCaptionPrefix(buf[:0], "Size")
 	var sizeName string
 	width, gap := int32(38), int32(0)
-	switch fieldGuideUnitSize(id) {
+	switch fieldGuideUnitSize(bookSelectedEntryID()) {
 	case 1:
 		sizeName, gap = "Small", 19
 	case 2:
@@ -106,58 +119,75 @@ func (page bookPageLayout) drawCreature(player *server.Player, id int32) {
 	case 4:
 		sizeName, width = "Large", 76
 	}
-	text := alloc.GoString16(bookLocalizedText("Size")) + " "
 	if sizeName != "" {
-		text += alloc.GoString16(bookLocalizedText(sizeName))
+		text = append(text, alloc.String16Units(bookLocalizedText(sizeName))...)
 	}
+	player := currentBookPlayer()
 	if player.PlayerClass() == playerlib.Conjurer &&
 		(player.SpellLvl[134] != 0 || noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest)) {
-		page.drawCenteredLine(text, page.y+51)
+		text = append(text, 0)
+		page.drawCenteredLine(&text[0], page.y+51)
 	}
 	y := page.y + 53 + page.fontHeight
-	height := page.drawTitle(alloc.GoString16(fieldGuideNameWide(int(id))), y)
+	height := page.drawTitle(fieldGuideNameWide, y)
 	var icon noxrender.ImageHandle
-	if id > 0 && int(id) < len(fieldGuides) {
+	if id := bookSelectedEntryID(); id > 0 && int(id) < len(fieldGuides) {
 		icon = noxrender.ImageHandle(fieldGuides[id].bookImage)
 	}
 	page.drawImage(icon, page.x+24+(108-width)/2, y+gap+height+2)
-	if id > 0 && int(id) < len(fieldGuides) && fieldGuides[id].description != nil {
-		page.drawDetail(alloc.GoString16(fieldGuides[id].description))
+	if id := bookSelectedEntryID(); id > 0 && int(id) < len(fieldGuides) {
+		page.drawDetail(fieldGuides[id].description)
 	}
 }
 
-func (page bookPageLayout) drawSpell(player *server.Player, id int32) {
-	flags := uint32(GetServer().S().Spells.Flags(spelllib.ID(id)))
+func (page bookPageLayout) drawAbility_45C29A() {
+	AbilityFlags_425450(int(bookSelectedEntryID()))
+	page.drawTitle(bookAbilityTitleWide, page.y+53)
+	if desc, ok := AbilityDescription_4252F0(int(bookSelectedEntryID())); ok {
+		page.drawDetail(alloc.InternCString16(desc))
+	}
+}
+
+func (page bookPageLayout) drawSpell_45C39D() {
+	flags := GetServer().S().Spells.Flags(spelllib.ID(bookSelectedEntryID()))
 	y := page.y + 53
-	y += page.drawTitle(alloc.GoString16(spellTitleWide(int(id))), y) + 4
-	cost := spellManaCost4249A0(id, 1)
-	text := alloc.GoString16(bookLocalizedText("ManaCost")) + " "
+	y += page.drawTitle(spellTitleWide, y) + 4
+	cost := spellManaCost4249A0(bookSelectedEntryID(), 1)
+	var mana [256]uint16
+	text := bookCaptionPrefix(mana[:0], "ManaCost")
+	value := "*"
 	switch {
 	case cost != 0:
-		text += strconv.Itoa(int(cost))
-	case flags&0x800000 != 0:
-		text += "0"
-	default:
-		text += "*"
+		value = strconv.Itoa(int(cost))
+	case bookSpellHasFlags(bookSelectedEntryID(), int32(things.SpellNoMana)):
+		value = "0"
 	}
-	page.drawCenteredLine(text, y)
+	for _, digit := range value {
+		text = append(text, uint16(digit))
+	}
+	text = append(text, 0)
+	page.drawCenteredLine(&text[0], y)
 	y += page.fontHeight + 2
 	for _, row := range [...]struct {
-		flag uint32
+		flag things.SpellFlags
 		key  string
 	}{
-		{0x100, "SpellInstant"}, {4, "SpellTargeted"}, {8, "SpellAtLocation"}, {0x20, "SpellHostile"},
+		{things.SpellInstant, "SpellInstant"}, {things.SpellTargeted, "SpellTargeted"},
+		{things.SpellAtLocation, "SpellAtLocation"}, {things.SpellOffensive, "SpellHostile"},
 	} {
-		if flags&row.flag != 0 {
-			page.drawCenteredLine(alloc.GoString16(bookLocalizedText(row.key)), y)
+		if flags.Has(row.flag) {
+			page.drawCenteredLine(bookLocalizedText(row.key), y)
 			y += page.fontHeight
 		}
 	}
-	var wide [256]uint16
-	formatBriefingText(&wide[0], bookLocalizedText("PowerLevel"), formatValue{number: int32(player.SpellLvl[id])})
-	page.drawCenteredLine(alloc.GoString16S(wide[:]), y+page.fontHeight)
-	if desc, ok := Nox_xxx_spellDescription_424A30(int(id)); ok {
-		page.drawDetail(desc)
+	// The spell power is read before the localization lookup at 0045C6C6.
+	power := int32(currentBookPlayer().SpellLvl[bookSelectedEntryID()])
+	var level [256]uint16
+	values := [...]formatValue{{number: power}}
+	formatWithArgs(&level[0], uintptr(len(level)-1), bookLocalizedText("PowerLevel"), formatArguments{values: values[:]})
+	page.drawCenteredLine(&level[0], y+page.fontHeight)
+	if desc, ok := Nox_xxx_spellDescription_424A30(int(bookSelectedEntryID())); ok {
+		page.drawDetail(alloc.InternCString16(desc))
 	}
 }
 
@@ -183,17 +213,13 @@ func drawBookList_45BD40(win *gui.Window, _ *gui.WindowData) int {
 		if state.showDetailPage != 0 {
 			page.drawContents()
 		} else {
-			player := currentBookPlayer()
-			id := int32(game2BookID(state.entryIndex))
 			switch {
 			case state.pageMode == 1:
-				page.drawCreature(player, id)
-			case player.PlayerClass() == playerlib.Warrior:
-				AbilityFlags_425450(int(id))
-				page.drawTitle(AbilityDisplayName_425260(int(id)), page.y+53)
-				page.drawDetail(AbilityDescription_4252F0(int(id)))
+				page.drawCreature_45C00E()
+			case currentBookPlayer().PlayerClass() == playerlib.Warrior:
+				page.drawAbility_45C29A()
 			default:
-				page.drawSpell(player, id)
+				page.drawSpell_45C39D()
 			}
 		}
 	}

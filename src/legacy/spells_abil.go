@@ -60,8 +60,11 @@ func nox_xxx_abilityCooldown_4252D0(abilityID int32) int32 {
 
 //export sub_4252F0
 func sub_4252F0(ability32 int32) *wchar2_t {
-	ability := int(ability32)
-	return internWStr(AbilityDescription_4252F0(ability))
+	description, ok := AbilityDescription_4252F0(int(ability32))
+	if !ok {
+		return nil
+	}
+	return internWStr(description)
 }
 
 //export nox_xxx_spellGetAbilityIcon_425310

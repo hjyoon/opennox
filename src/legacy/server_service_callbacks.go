@@ -121,7 +121,7 @@ var (
 	DisableActiveAbility_4FC300                           func(unit *server.Object, ability int32)
 	AbilityDisplayName_425260                             func(abilityID int) string
 	AbilityCooldownFrames_4252D0                          func(abilityID int) int
-	AbilityDescription_4252F0                             func(ability int) string
+	AbilityDescription_4252F0                             func(ability int) (string, bool)
 	AbilityIcon_425310                                    func(abilityID, variant int) noxrender.ImageHandle
 	FirstLoadedAbility_425330                             func() int
 	NextLoadedAbility_425350                              func(previousAbility int) int

@@ -4319,6 +4319,27 @@
       "purpose": "Draws book background, tab, and page animation or entries. In the two-column list it sends full palette DWORDs and reads the entry again after measuring each title. PE32 file offset 0x05BD40."
     },
     {
+      "name": "drawBookCreatureDetail_45C00E",
+      "address": "0x0045C00E",
+      "size": 633,
+      "sha256": "67847ff3b719d3720db9e9e91e967bfdd181107389b0b91d23919693d26cec93",
+      "purpose": "Formats the creature size and draws the title, image and description, with a fresh selection read for each resource. PE32 file offset 0x05C00E."
+    },
+    {
+      "name": "drawBookAbilityDetail_45C29A",
+      "address": "0x0045C29A",
+      "size": 259,
+      "sha256": "b6010e16d5cdc22a7f007c5a4af096aefd5ac795f944503e5948cb80c113a8c3",
+      "purpose": "Draws the ability title after a fresh lookup and skips a null description. PE32 file offset 0x05C29A."
+    },
+    {
+      "name": "drawBookSpellDetail_45C39D",
+      "address": "0x0045C39D",
+      "size": 1008,
+      "sha256": "610c56d756c1f718223d0da7b5b0a18dec096013fc606e18ae2107540ed5f212",
+      "purpose": "Draws the spell title, mana cost, properties, power and description. Captures property flags first and reloads the selection for the later lookups. PE32 file offset 0x05C39D."
+    },
+    {
       "name": "applyTrapActivateTooltip_45E4F1",
       "address": "0x0045E4F1",
       "size": 5,

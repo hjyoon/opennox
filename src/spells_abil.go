@@ -44,7 +44,7 @@ func abilityCooldownFrames_4252D0(abilityID int) int {
 	return noxServer.abilities.cooldownFrames(server.Ability(abilityID))
 }
 
-func abilityDescription_4252F0(ability int) string {
+func abilityDescription_4252F0(ability int) (string, bool) {
 	return noxServer.abilities.description(server.Ability(ability))
 }
 
@@ -282,11 +282,11 @@ func (a *serverAbilities) cooldownFrames(ability server.Ability) int {
 	return a.defs[ability].cooldown
 }
 
-func (a *serverAbilities) description(ability server.Ability) string {
+func (a *serverAbilities) description(ability server.Ability) (string, bool) {
 	if !ability.Valid() || a.defs[ability].descID == "" {
-		return ""
+		return "", false
 	}
-	return a.s.Strings().GetStringInFile(a.defs[ability].descID, "ComAblty.c")
+	return a.s.Strings().GetStringInFile(a.defs[ability].descID, "ComAblty.c"), true
 }
 
 func (a *serverAbilities) icon(ability server.Ability, variant int) *noxrender.Image {

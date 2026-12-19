@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/legacy/common/alloc"
+
 const (
 	spellRewardXferCurrentVersion4F5F30 = uint16(60)
 	spellRewardXferNameLimit4F5F30      = 128
@@ -29,8 +31,8 @@ type spellRewardXferDeps4F5F30[O, D any] struct {
 }
 
 // spellRewardXferReadName4F5F30 reproduces the exact one-byte length gate.
-// The original still invokes the byte transfer and name lookup for an empty
-// name, so neither operation is skipped here.
+// The original passes the bytes up to the first NUL to the spell name table.
+// It calls the byte transfer and lookup even for an empty name.
 func spellRewardXferReadName4F5F30[O, D any](
 	deps spellRewardXferDeps4F5F30[O, D],
 ) (uint8, bool) {
@@ -40,7 +42,7 @@ func spellRewardXferReadName4F5F30[O, D any](
 	}
 	buf := make([]byte, int(size))
 	deps.rwBytes(buf)
-	return deps.spellID(string(buf)), true
+	return deps.spellID(alloc.GoStringS(buf)), true
 }
 
 // spellRewardXferWriteName4F5F30 models the original 128-byte stack buffer.

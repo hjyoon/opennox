@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -35,7 +33,7 @@ func drawClientMessageLines_445530() int32 {
 		},
 		frame: gameFrame,
 		color: func(color uint32) {
-			GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(color))
+			GetClient().R2().Data().SetTextColorPacked(color)
 		},
 		memory: memmap.PtrOff,
 		width: func(text *uint16) int32 {

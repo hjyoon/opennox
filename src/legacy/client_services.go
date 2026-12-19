@@ -70,8 +70,10 @@ type Render2 interface {
 	DrawLineFromPoints(cl color.Color, arr ...image.Point) bool
 	DrawGlowLine_49ED80(brightness int) bool
 	DrawRectFilledOpaque(x, y, w, h int, cl color.Color)
+	DrawRectFilledOpaquePacked(x, y, w, h int, word uint32)
 	DrawRectFilledAlpha(x, y, w, h int)
 	DrawBorder(x, y, w, h int, cl color.Color)
+	DrawBorderPacked(x, y, w, h int, word uint32)
 	DrawPixel(pos image.Point, cl color.Color)
 	DrawPointRad(p image.Point, rad int, cl color.Color)
 	DrawPoint(pos image.Point, rad int, cl color.Color)

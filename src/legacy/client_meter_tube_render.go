@@ -20,19 +20,19 @@ func meterRGB(r, g, b int32) uint32 {
 }
 
 func setMeterColor(color uint32) {
-	GetClient().R2().Data().SetColor2(noxcolor.RGBA5551(int32(color)))
+	GetClient().R2().Data().SetColor2Packed(color)
 }
 
 func drawMeterRect(x, y, width, height int32) {
 	r := GetClient().R2()
-	r.DrawRectFilledOpaque(int(x), int(y), int(width), int(height), r.Data().Color2())
+	r.DrawRectFilledOpaquePacked(int(x), int(y), int(width), int(height), r.Data().Color2Packed())
 }
 
 func drawMeterBubblePixel(x, y int32) {
 	r := GetClient().R2()
 	color := r.Data().Color2()
 	r.DrawPixel(image.Pt(int(x+1), int(y)), color)
-	r.DrawRectFilledOpaque(int(x), int(y+1), 3, 1, color)
+	r.DrawRectFilledOpaquePacked(int(x), int(y+1), 3, 1, r.Data().Color2Packed())
 	r.DrawPixel(image.Pt(int(x+1), int(y+2)), color)
 }
 
@@ -82,7 +82,7 @@ func drawPotionBottleSlot_471A80(win *gui.Window, _ *gui.WindowData) int {
 			viewport := packedGUIViewport(potionBottleViewportOffset_6DEED8)
 			drawable.CallDrawUnchecked(&viewport)
 		}
-		renderer.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+		renderer.Data().SetTextColorPacked(clientRenderColors.white)
 		count := memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType)
 		var digits [5]byte
 		var countText [len(digits) + 1]uint16
@@ -146,14 +146,14 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	drawMeterRect(int32(x), int32(y), 2, 48)
 	setMeterColor(meter.color)
 	drawMeterRect(int32(x), int32(y-fill+48), 2, int32(fill))
-	border := int32(clientRenderColors.darkRed)
+	border := clientRenderColors.darkRed
 	if index != 0 {
-		border = memmap.Int32(0x85B3FC, 944)
+		border = memmap.Uint32(0x85B3FC, 944)
 	} else if clientTubeState.poisoned != 0 {
-		border = memmap.Int32(0x85B3FC, 984)
+		border = memmap.Uint32(0x85B3FC, 984)
 	}
-	setMeterColor(uint32(border))
-	renderer.DrawBorder(int(x-1), int(y-1), 4, 50, renderer.Data().Color2())
+	setMeterColor(border)
+	renderer.DrawBorderPacked(int(x-1), int(y-1), 4, 50, renderer.Data().Color2Packed())
 	return 1
 }
 

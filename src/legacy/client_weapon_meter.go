@@ -156,7 +156,7 @@ func weaponChargeGaugeRows_5AB1C0() *[weaponChargeRowCount]weaponChargeGaugeRow 
 }
 
 func drawWeaponChargeRow(render Render2, x, y int, row *weaponChargeGaugeRow) {
-	render.DrawRectFilledOpaque(x+int(row.x), y+int(row.y), int(row.width), 1, render.Data().Color2())
+	render.DrawRectFilledOpaquePacked(x+int(row.x), y+int(row.y), int(row.width), 1, render.Data().Color2Packed())
 }
 
 // drawWeaponCharges_471250 draws the charge gauge. GAME.EXE PE32 offset 0x071250.
@@ -167,7 +167,7 @@ func drawWeaponCharges_471250(win *gui.Window, _ *gui.WindowData) int {
 	render := GetClient().R2()
 	rows := weaponChargeGaugeRows_5AB1C0()
 	if int32(meter.maximum) < 1 {
-		render.Data().SetColor2(noxcolor.RGBA5551(meter.color))
+		render.Data().SetColor2Packed(meter.color)
 		render.Data().SetAlphaEnabled(true)
 		for i := range rows {
 			drawWeaponChargeRow(render, x, y, &rows[i])
@@ -204,7 +204,7 @@ func drawWeaponCharges_471250(win *gui.Window, _ *gui.WindowData) int {
 			count++
 			phase = float32(float64(phase) - unit)
 		}
-		render.Data().SetColor2(noxcolor.RGBA5551(color))
+		render.Data().SetColor2Packed(color)
 		render.Data().SetAlphaEnabled(true)
 		if row < 0 {
 			count += row
@@ -229,7 +229,7 @@ func drawWeaponChargeNumber(win *gui.Window, _ *gui.WindowData) int {
 	meter := &clientTubeMeters[uintptr(win.WidgetData)]
 	text := strconv.Itoa(int(int32(meter.current)))
 	render := GetClient().R2()
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
 	font := render.GetFonts().AsFont(clientTubeState.labelFont)
 	width := int32(render.GetStringSizeWrapped(font, text, 0).X)
 	pos := win.GlobalPos()

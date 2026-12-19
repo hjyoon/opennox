@@ -1,10 +1,7 @@
 package legacy
 
 import (
-	"image/color"
 	"testing"
-
-	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -13,13 +10,13 @@ import (
 type weaponChargeGaugeTestRenderer struct {
 	Render2
 	data   noxrender.RenderData
-	colors []noxcolor.RGBA5551
+	colors []uint32
 }
 
 func (r *weaponChargeGaugeTestRenderer) Data() *noxrender.RenderData { return &r.data }
 
-func (r *weaponChargeGaugeTestRenderer) DrawRectFilledOpaque(_, _, _, _ int, fill color.Color) {
-	r.colors = append(r.colors, noxcolor.ToRGBA5551Color(fill))
+func (r *weaponChargeGaugeTestRenderer) DrawRectFilledOpaquePacked(_, _, _, _ int, fill uint32) {
+	r.colors = append(r.colors, fill)
 }
 
 type weaponChargeGaugeTestClient struct {
@@ -42,13 +39,13 @@ func TestWeaponChargeGauge471250SignedRows(t *testing.T) {
 	for i := range rows {
 		rows[i] = weaponChargeGaugeRow{y: uint8(i), width: 5}
 	}
-	bright := noxcolor.RGB5551Color(0, 0, 255)
-	shadow := noxcolor.RGB5551Color(100, 0, 100)
+	const bright = 0x03E0001F
+	const shadow = 0x0A00180C
 	win := new(gui.Window)
 	for _, test := range []struct {
 		current, maximum int32
 		drawn            int
-		color            noxcolor.RGBA5551
+		color            uint32
 	}{
 		{0, 0, 61, bright},
 		{0, -1, 61, bright},
@@ -56,7 +53,7 @@ func TestWeaponChargeGauge471250SignedRows(t *testing.T) {
 	} {
 		*meter = clientTubeRecord{
 			current: uint32(test.current), maximum: uint32(test.maximum),
-			color: bright.Color32(), shadow: shadow.Color32(),
+			color: bright, shadow: shadow,
 		}
 		renderer.colors = renderer.colors[:0]
 		drawWeaponCharges_471250(win, nil)

@@ -5411,6 +5411,13 @@
       "purpose": "Checks the presence of the rank window and a nonzero view number. PE32 file offset 0x0706A0."
     },
     {
+      "name": "drawWeaponCharges_471250",
+      "address": "0x00471250",
+      "size": 506,
+      "sha256": "d7ba07a144778e201808fd386994455a7ef6dffc9d55cf5de9b876486c925431",
+      "purpose": "Draws bright and shadow charge rows with the full packed color and records the input sequence for each selected row. PE32 file offset 0x071250."
+    },
+    {
       "name": "drawPotionBottleSlot_471A80",
       "address": "0x00471A80",
       "size": 265,
@@ -5430,6 +5437,20 @@
       "size": 54,
       "sha256": "4abf444b415dfba5650fcd59215ff8385c707b8061c6bb65e1eea2e45951d25d",
       "purpose": "Renders the packed potion record's binding label from 006DE890 plus the record stride. PE32 file offset 0x071B49."
+    },
+    {
+      "name": "drawClientFloatingMeter_471C00",
+      "address": "0x00471C00",
+      "size": 267,
+      "sha256": "5a2d21a8cd44317c1451b2d000dc0a074b8e684e60559d97a6958c1844ff1b06",
+      "purpose": "Draws the background, scaled fill and border of the health or mana bar with packed RGB555 colors. PE32 file offset 0x071C00."
+    },
+    {
+      "name": "drawMeterBubblePixel_4720C0",
+      "address": "0x004720C0",
+      "size": 52,
+      "sha256": "267dd0f2fdd9a34a35cc177016a37a32194371ced5a30799cd5b6ce6887a5bc7",
+      "purpose": "Draws the top and bottom pixels and the three-pixel center span of a tube bubble. PE32 file offset 0x0720C0."
     },
     {
       "name": "zoomInMinimap_4724E0",

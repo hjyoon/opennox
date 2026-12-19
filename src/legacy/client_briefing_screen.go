@@ -286,9 +286,9 @@ func drawClientBriefing_44E6F0(win *gui.Window, draw *gui.WindowData) int {
 	flags := memmap.Uint8(0x5D4594, QuestBriefingPageFlagsOffset_69F96C)
 	switch {
 	case flags&questBriefingPageScore != 0:
-		drawQuestBriefingScore(draw)
+		drawQuestBriefingScore_44E8E0(draw)
 	case flags&questBriefingPageStage != 0:
-		drawQuestBriefingStage(draw)
+		drawQuestBriefingStage_44F0F0(draw)
 	case flags&questBriefingPageInstructions != 0:
 		questBriefingDrawCall44F300(win, draw)
 	default:

@@ -3920,6 +3920,13 @@
       "purpose": "the exact seven NOP bytes following the Quest score renderer"
     },
     {
+      "name": "drawQuestBriefingStage_44F0F0",
+      "address": "0x0044F0F0",
+      "size": 518,
+      "sha256": "ae6492bb3013e0987da86d30db0741f1883dec020a476a1fbe13008dec65cad3",
+      "purpose": "Draws the quest stage and reloads its message before drawing. The continue prompt samples one frame and saves the display origin and white DWORD before text lookup. PE32 file offset 0x04F0F0."
+    },
+    {
       "name": "sub_44F300",
       "address": "0x0044F300",
       "size": 3669,

@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -28,7 +27,7 @@ func briefingMeasure(font unsafe.Pointer, text *uint16) (int32, int32) {
 }
 
 func setBriefingTextColor(color uint32) {
-	GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(int32(color)))
+	GetClient().R2().Data().SetTextColorPacked(color)
 }
 
 func drawBriefingText(font unsafe.Pointer, text *uint16, x, y int32) int32 {
@@ -46,24 +45,23 @@ func formatBriefingText(dst, format *uint16, values ...formatValue) {
 	formatWithArgs(dst, 0x3fffffff, format, formatArguments{values: values})
 }
 
-func briefingContinue(font unsafe.Pointer, blink *uint32, y int32) int32 {
-	result := int32(gameFrame() / 30)
-	if gameFrame()%30 != 0 {
-		if *blink != 1 {
-			return result
-		}
-	} else {
+func briefingContinue(draw *gui.WindowData, blink *uint32, centerX, y int32) int32 {
+	frame := gameFrame()
+	if frame%30 == 0 {
 		if *blink == 1 {
-			*blink = uint32(gameFrame() % 30)
+			*blink = 0
 			return 1
 		}
 		*blink = 1
+	} else if *blink != 1 {
+		return int32(frame / 30)
 	}
+	// GAME.EXE 0044F077 and 0044F262 save the color before looking up the prompt.
+	color := Get_nox_color_white_2523948()
 	text := briefingLocalizedText("GeneralPrint:QuestSplash12")
-	width, _ := briefingMeasure(font, text)
-	x := (int32(clientDisplayStorageNative.width)-640)/2 + 640/2
-	setBriefingTextColor(Get_nox_color_white_2523948())
-	return drawBriefingText(font, text, x-width/2, y)
+	width, _ := briefingMeasure(draw.FontC(), text)
+	setBriefingTextColor(color)
+	return drawBriefingText(draw.FontC(), text, centerX-width/2, y)
 }
 
 func drawQuestScoreRow(font unsafe.Pointer, row *questWinRow450770, rank int, x, y, nameWidth, width, lineHeight, spacing int32) {
@@ -104,11 +102,10 @@ func drawQuestScoreRow(font unsafe.Pointer, row *questWinRow450770, rank int, x,
 	}
 }
 
-func drawQuestBriefingScore(draw *gui.WindowData) int32 {
+func drawQuestBriefingScore_44E8E0(draw *gui.WindowData) int32 {
 	width, height := int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
 	originX := (width - 640) / 2
 	originY := (height - 480) / 2
-	font := draw.FontC()
 	var title, details, text [256]uint16
 
 	setBriefingTextColor(Get_nox_color_white_2523948())
@@ -117,9 +114,9 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 	appendLegacyWide(&details[0], alloc.InternCString16(" "))
 	appendLegacyWide(&details[0], alloc.InternCString16(strconv.FormatInt(int64(memmap.Int32(0x5D4594, questWinStageOffset_69F490)), 10)))
 	formatBriefingText(&text[0], briefingPairFormat, formatValue{text: unsafe.Pointer(&title[0])}, formatValue{text: unsafe.Pointer(&details[0])})
-	tw, lineHeight := briefingMeasure(font, &text[0])
+	tw, lineHeight := briefingMeasure(draw.FontC(), &text[0])
 	setBriefingTextColor(Get_nox_color_white_2523948())
-	drawBriefingText(font, &text[0], width/2-tw/2, height/2-240+lineHeight)
+	drawBriefingText(draw.FontC(), &text[0], width/2-tw/2, height/2-240+lineHeight)
 
 	firstX := memmap.Int32(0x587000, 122960)
 	nextX := memmap.Int32(0x587000, 122968)
@@ -141,14 +138,14 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 		offset := uintptr(122960 + 8*i)
 		x := width/2 - 320 + memmap.Int32(0x587000, offset)
 		y := height/2 - 240 + memmap.Int32(0x587000, offset+4)
-		drawQuestScoreRow(font, &row, i+1, x, y, nameWidth, rowWidth, lineHeight, spacing)
+		drawQuestScoreRow(draw.FontC(), &row, i+1, x, y, nameWidth, rowWidth, lineHeight, spacing)
 	}
 
 	total := int32(memmap.Uint32(0x5D4594, questWinTotalSecretsOffset_69F8F8))
 	formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsTotal"), formatValue{number: int32(total)})
-	tw, th := briefingMeasure(font, &title[0])
+	tw, th := briefingMeasure(draw.FontC(), &title[0])
 	setBriefingTextColor(Get_nox_color_orange_2614256())
-	drawBriefingText(font, &title[0], originX+320-tw/2, originY+3*(150-th))
+	drawBriefingText(draw.FontC(), &title[0], originX+320-tw/2, originY+3*(150-th))
 
 	if mySecrets != 0 {
 		formatBriefingText(&title[0], briefingLocalizedText("GeneralPrint:SecretsFound"), formatValue{number: int32(mySecrets)})
@@ -167,25 +164,28 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 		}
 		formatBriefingText(&text[0], briefingPairFormat, formatValue{text: unsafe.Pointer(&title[0])}, formatValue{text: unsafe.Pointer(&details[0])})
 	}
-	tw, th = briefingMeasure(font, &text[0])
+	tw, th = briefingMeasure(draw.FontC(), &text[0])
 	setBriefingTextColor(Get_nox_color_orange_2614256())
-	drawBriefingText(font, &text[0], originX+320-tw/2, originY+2*(225-th))
-	return briefingContinue(font, &legacyAddressableWords.questWinContinueVisible_5A504C, originY+450)
+	drawBriefingText(draw.FontC(), &text[0], originX+320-tw/2, originY+2*(225-th))
+	return briefingContinue(draw, &legacyAddressableWords.questWinContinueVisible_5A504C, originX+320, originY+450)
 }
 
-func drawQuestBriefingStage(draw *gui.WindowData) int32 {
+func drawQuestBriefingStage_44F0F0(draw *gui.WindowData) int32 {
 	width, height := int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
-	font := draw.FontC()
 	var format, stage [256]uint16
 	setBriefingTextColor(Get_nox_color_white_2523948())
 	copyLegacyWide(&format[0], briefingLocalizedText("Noxworld.c:Stage"))
 	appendLegacyWide(&format[0], alloc.InternCString16(" %d"))
 	formatBriefingText(&stage[0], &format[0], formatValue{number: memmap.Int32(0x5D4594, questBriefingStageOffset_69F968)})
-	tw, th := briefingMeasure(font, &stage[0])
-	drawBriefingText(font, &stage[0], width/2-tw/2, height/2+3*(th-80))
-	if message := (*uint16)(*memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964)); message != nil {
-		tw, th = briefingMeasure(font, message)
-		drawBriefingText(font, message, width/2-tw/2, height/2+3*(80-th))
+	tw, th := briefingMeasure(draw.FontC(), &stage[0])
+	drawBriefingText(draw.FontC(), &stage[0], width/2-tw/2, height/2+3*(th-80))
+	message := memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964)
+	if *message != nil {
+		tw, th = briefingMeasure(draw.FontC(), (*uint16)(*message))
+		// GAME.EXE 0044F1FB reads the message pointer again for drawing.
+		drawBriefingText(draw.FontC(), (*uint16)(*message), width/2-tw/2, height/2+3*(80-th))
 	}
-	return briefingContinue(font, &legacyAddressableWords.questStageContinueVisible_5A5080, (height-480)/2+462)
+	display := clientDisplayStorageNative
+	centerX, y := (display.width-640)/2+320, (display.height-480)/2+462
+	return briefingContinue(draw, &legacyAddressableWords.questStageContinueVisible_5A5080, centerX, y)
 }

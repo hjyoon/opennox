@@ -15,10 +15,10 @@ func sub_44E410() *C.wchar2_t {
 
 //export sub_44E8E0
 func sub_44E8E0(_ *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawQuestBriefingScore(asWindowData(draw)))
+	return C.int(drawQuestBriefingScore_44E8E0(asWindowData(draw)))
 }
 
 //export sub_44F0F0
 func sub_44F0F0(_ *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawQuestBriefingStage(asWindowData(draw)))
+	return C.int(drawQuestBriefingStage_44F0F0(asWindowData(draw)))
 }

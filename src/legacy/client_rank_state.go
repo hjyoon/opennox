@@ -4,25 +4,32 @@ import (
 	"image"
 	"math"
 
-	noxcolor "github.com/opennox/libs/color"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func drawLocalPlayerRankMarker_46FAE0() {
-	page := memmap.Int32(rankStateBase, rankHighlightPageOffset_6DE378)
-	offset := rankColumnWindowOffset(int(page), 0)
-	data := clientRankList(offset)
-	if data == nil || rankHighlightLine_5AA908 == math.MaxUint32 {
+	if rankHighlightLine_5AA908 == math.MaxUint32 {
 		return
 	}
-	pos := clientRankWindow(offset).GlobalPos()
-	h := int32(data.LineHeight)
+	page := memmap.Int32(rankStateBase, rankHighlightPageOffset_6DE378)
+	window := clientRankWindow(rankColumnWindowOffset(int(page), 0))
+	if window == nil {
+		return
+	}
+	pos := window.GlobalPos()
+	page = memmap.Int32(rankStateBase, rankHighlightPageOffset_6DE378)
+	data := clientRankList(rankColumnWindowOffset(int(page), 0))
+	if data == nil {
+		return
+	}
+	h := int32(int16(data.LineHeight)) // GAME.EXE 0046FB10 uses MOVSX.
 	markerY := int32(pos.Y) + int32(rankHighlightLine_5AA908)*h + h/2
 	r := GetClient().R2()
-	r.Data().SetColor2(noxcolor.RGBA5551(int32(clientRenderColors.yellow)))
-	r.DrawPoint(image.Pt(int(int32(pos.X)+1), int(markerY)), 3, r.Data().Color2())
+	ink := clientRenderColors.yellow
+	r.Data().SetColor2Packed(ink)
+	r.DrawPointPacked(image.Pt(int(int32(pos.X)+1), int(markerY)), 3, ink)
 }
 
 func rankTeamRowIndex_46FE60(id int32) byte {

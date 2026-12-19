@@ -1,15 +1,17 @@
 package legacy
 
 import (
-	noxcolor "github.com/opennox/libs/color"
-	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 	"image"
 	"math"
 	"strconv"
 	"unsafe"
+
+	noxcolor "github.com/opennox/libs/color"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func clientRankLocalized(id string, _ int32) *uint16 {
@@ -147,45 +149,45 @@ func clientRankDisplayQuest() byte {
 		var markerColor byte
 		marker := clientRankObjectiveLabel(int32(row.ObjectiveMarker), &markerColor)
 		clientRankAddLabel(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), byte(markerColor), (*uint16)(marker))
-		clientRankDrawQuestKeys(displayRow, Nox_client_playerQuestKeysReceived(player))
+		clientRankDrawQuestKeys_47016E(displayRow, player)
 		displayRow++
 	}
 	rankRefreshPending_5AA900 = 1
 	return playerIndex
 }
 
-func clientRankDrawQuestKeys(row int32, keys [2]byte) {
-	list := clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8)
-	if list == nil || list.WidgetData == nil || keys == [2]byte{} {
-		return
-	}
-	data := (*gui.ScrollListBoxData)(list.WidgetData)
-	pos := list.GlobalPos()
-	height := int32(data.LineHeight)
-	markerY := int32(pos.Y) + height/2 + height*row - 1
-	for index, count := range keys {
-		if count == 0 {
+func clientRankDrawQuestKeys_47016E(row int32, player *server.Player) {
+	for index := 0; index < 2; index++ {
+		// GAME.EXE 00470284 reads the gold report after drawing the silver key.
+		if Nox_client_playerQuestKeysReceived(player)[index] == 0 {
 			continue
 		}
+		window := clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8)
+		if window == nil {
+			return
+		}
+		pos := window.GlobalPos()
+		list := clientRankList(rankMarkerColumnWindowOffset_6DE7A8)
+		if list == nil {
+			return
+		}
+		height := int32(int16(list.LineHeight))
+		markerY := int32(pos.Y) + height/2 + height*row - 1
 		markerX := int32(pos.X) + 5
-		color := noxcolor.RGBA5551(int32(clientRenderColors.white))
+		ink := clientRenderColors.white
 		if index == 1 {
-			color = noxcolor.RGBA5551(int32(clientRenderColors.yellow))
-			if keys[0] == 1 {
+			ink = clientRenderColors.yellow
+			if Nox_client_playerQuestKeysReceived(player)[0] == 1 {
 				markerX += 15
 			}
 		}
 		r := GetClient().R2()
-		r.Data().SetColor2(color)
-		r.DrawCircle(int(markerX), int(markerY), 2, color)
-		r.AddPoint(image.Pt(int(markerX+2), int(markerY)))
-		r.AddPoint(image.Pt(int(markerX+9), int(markerY)))
-		r.DrawLineFromPoints(color)
-		r.AddPoint(image.Pt(int(markerX+9), int(markerY)))
-		r.AddPoint(image.Pt(int(markerX+9), int(markerY+3)))
-		r.DrawLineFromPoints(color)
-		r.AddPoint(image.Pt(int(markerX+7), int(markerY)))
-		r.AddPoint(image.Pt(int(markerX+7), int(markerY+2)))
-		r.DrawLineFromPoints(color)
+		r.Data().SetColor2Packed(ink)
+		r.DrawCircle(int(markerX), int(markerY), 2, noxcolor.RGBA5551(ink))
+		for _, edge := range [...][4]int32{{2, 0, 9, 0}, {9, 0, 9, 3}, {7, 0, 7, 2}} {
+			r.AddPoint(image.Pt(int(markerX+edge[0]), int(markerY+edge[1])))
+			r.AddPoint(image.Pt(int(markerX+edge[2]), int(markerY+edge[3])))
+			r.DrawLineFromPointsPacked(r.Data().Color2Packed())
+		}
 	}
 }

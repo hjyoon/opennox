@@ -5453,6 +5453,13 @@
       "purpose": "Returns one plus the number of strictly better team scores for the given signed score. PE32 file offset 0x06FF70."
     },
     {
+      "name": "drawQuestRankKeys_47016E",
+      "address": "0x0047016E",
+      "size": 572,
+      "sha256": "63dd87bd86a7a7d3fb641642422f449a8fa9d3716055d69230894f8dfb08ef27",
+      "purpose": "Reads received silver and gold keys, reloads the marker column for each and computes signed row positions before outlining the keys."
+    },
+    {
       "name": "cycleRankView_4703F0",
       "address": "0x004703F0",
       "size": 252,
@@ -11520,6 +11527,13 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating drawable summon-control lookup from direct net-code lookup at 004C3240"
+    },
+    {
+      "name": "drawPackedCircle_4C3270",
+      "address": "0x004C3270",
+      "size": 34,
+      "sha256": "99837e7cd2b26bbadabe3e8d22fd0db0fba323bbab7ff7ddf5ff6104ffb1b5e9",
+      "purpose": "Stores the complete secondary color word and draws an outlined circle with the current alpha mode."
     },
     {
       "name": "initVoteIndicator_4C3390",

@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -17,14 +15,6 @@ func elevatorShaftXferRuntimeDeps4F54A0() elevatorShaftXferNativeDeps4F54A0 {
 			return xferInventoryCall4F3E30(object, version, count)
 		},
 	}
-}
-
-func elevatorShaftXferReadWriteNative4F54A0(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
 }
 
 func elevatorShaftXferNative4F54A0(
@@ -49,7 +39,7 @@ func elevatorShaftXferNative4F54A0(
 				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwElevatorExtent: func(data *server.ElevatorShaftUpdateData) {
-				elevatorShaftXferReadWriteNative4F54A0(cf, unsafe.Pointer(&data.ElevatorExtent), 4)
+				data.ElevatorExtent = transferMapUint32_426AC0(cf, data.ElevatorExtent)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {

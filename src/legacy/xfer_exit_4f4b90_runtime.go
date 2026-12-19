@@ -73,14 +73,10 @@ func Nox_xxx_XFerExitNative4F4B90(
 				return *(*byte)(unsafe.Add(unsafe.Pointer(data), uintptr(offset)))
 			},
 			rwDestinationX: func(data *server.ExitCollideData) {
-				exitReadWriteBytesNative4F4B90(
-					cf, data, unsafe.Offsetof(server.ExitCollideData{}.DestinationX), 4,
-				)
+				data.DestinationX = transferMapFloat32_426AC0(cf, data.DestinationX)
 			},
 			rwDestinationY: func(data *server.ExitCollideData) {
-				exitReadWriteBytesNative4F4B90(
-					cf, data, unsafe.Offsetof(server.ExitCollideData{}.DestinationY), 4,
-				)
+				data.DestinationY = transferMapFloat32_426AC0(cf, data.DestinationY)
 			},
 			transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 				return xferInventoryCall4F3E30(object, version, count)

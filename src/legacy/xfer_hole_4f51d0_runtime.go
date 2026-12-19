@@ -31,14 +31,6 @@ func holeXferScriptContextNative4F51D0(scriptData unsafe.Pointer) unsafe.Pointer
 	return unsafe.Add(scriptData, 128)
 }
 
-func holeXferReadWriteNative4F51D0(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
-}
-
 func holeXferNative4F51D0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -64,7 +56,7 @@ func holeXferNative4F51D0(
 				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwActivation: func(data *server.HoleCollideData) {
-				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.Activated), 4)
+				data.Activated = transferMapUint32_426AC0(cf, data.Activated)
 			},
 			storeActivation: func(data *server.HoleCollideData, value uint32) {
 				data.Activated = value
@@ -73,13 +65,13 @@ func holeXferNative4F51D0(
 				deps.transferScript(&data.Script, holeXferScriptContextNative4F51D0(scriptData))
 			},
 			rwDestinationXY: func(data *server.HoleCollideData) {
-				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.DestinationX), 8)
+				data.DestinationX, data.DestinationY = transferMapInt32Pair_426AC0(cf, data.DestinationX, data.DestinationY)
 			},
 			rwDestinationExtent: func(data *server.HoleCollideData) {
-				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.DestinationExtent), 4)
+				data.DestinationExtent = transferMapUint32_426AC0(cf, data.DestinationExtent)
 			},
 			rwDestinationNetCode: func(data *server.HoleCollideData) {
-				holeXferReadWriteNative4F51D0(cf, unsafe.Pointer(&data.DestinationNetCode), 2)
+				data.DestinationNetCode = transferMapUint16_426AC0(cf, data.DestinationNetCode)
 			},
 			storeScriptFunc: func(data *server.HoleCollideData, value int32) {
 				data.Script.Func = value

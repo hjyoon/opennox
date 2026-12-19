@@ -1,0 +1,188 @@
+package legacy
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
+
+	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type originalMapTravelXferCase struct {
+	Kind, Name, Input, Output, MapName string
+	Write                              bool
+	Links                              uint8
+	Initial, Expected                  []uint32
+	Result                             int32
+	Consumed                           int64
+}
+
+const (
+	mapTravelFixtureStateFrame = 0x482791ab
+	mapTravelFixtureGameFrame  = 0x01020304
+)
+
+// The fixture records GAME.EXE 004F4B90, 004F51D0, 004F5300, 004F53D0,
+// 004F54A0 and 004F5730 executing their shared record reader/writer as well
+// as the object-specific fields. Partial reads only trim fixed-width fields.
+func TestOriginalMapTravelTransfers(t *testing.T) {
+	fixturePath := os.Getenv("NOX_ORIGINAL_MAP_TRAVEL_XFER")
+	if fixturePath == "" {
+		fixturePath = "testdata/map_travel_xfer_original.json"
+	}
+	data, err := os.ReadFile(fixturePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []originalMapTravelXferCase
+	if err := json.Unmarshal(data, &cases); err != nil || len(cases) < 30 {
+		t.Fatalf("invalid map travel transfer trace %s: %v", fixturePath, err)
+	}
+
+	srv := server.New(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	if !srv.Objs.Init(1) {
+		t.Fatal("allocate map object slot")
+	}
+	path := filepath.Join(t.TempDir(), "object-record.bin")
+	for _, tc := range cases {
+		t.Run(tc.Kind+"/"+tc.Name, func(t *testing.T) {
+			obj := srv.Objs.NewObject(&server.ObjectType{})
+			if obj == nil {
+				t.Fatal("create map object")
+			}
+			// Keep the ID used by the admission check separate from the ID
+			// allocated by the reader on an extended-record round trip.
+			id, freeID := alloc.CStringHigh("travel")
+			defer freeID()
+			defer srv.Objs.FreeObject(obj)
+			obj.IDPtr = unsafe.Pointer(id)
+			obj.Extent, obj.ScriptIDVal = 0x11223344, 73
+			obj.ObjClass = object.ClassPlayer | object.ClassMissile
+			obj.WorldPosition.X, obj.WorldPosition.Y = 123.25, -456.5
+			obj.ScriptPickup = server.ScriptCallback{Flags: 0xa1b2c3d4, Func: -1}
+			obj.StateFrame = mapTravelFixtureStateFrame
+
+			mode := cryptfile.WriteOnly
+			if !tc.Write {
+				mode = cryptfile.ReadOnly
+				input, err := hex.DecodeString(tc.Input)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, input, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cf, err := cryptfile.OpenFile(path, mode, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cf.Close()
+			setObjectMapRuntimeGlobals4F4530(t, cf, mapTravelFixtureGameFrame)
+
+			result, fields, name := runMapTravelXferCase(t, cf, obj, tc)
+			if result != tc.Result || obj.StateFrame != mapTravelFixtureStateFrame {
+				t.Errorf("result/frame = %d/%08x, want %d/%08x",
+					result, obj.StateFrame, tc.Result, mapTravelFixtureStateFrame)
+			}
+			if !slices.Equal(fields, tc.Expected) || name != tc.MapName {
+				t.Errorf("fields/name = %08x/%q, want %08x/%q", fields, name, tc.Expected, tc.MapName)
+			}
+			if !tc.Write {
+				used, err := cf.File.Seek(0, io.SeekCurrent)
+				if err != nil || used != tc.Consumed {
+					t.Errorf("consumed %d bytes (%v), want %d", used, err, tc.Consumed)
+				}
+				return
+			}
+			if err := cf.Close(); err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if hex.EncodeToString(got) != tc.Output {
+				t.Errorf("written record = %x, want %s", got, tc.Output)
+			}
+		})
+	}
+	t.Logf("compared %d map travel transfer records", len(cases))
+}
+
+func runMapTravelXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapTravelXferCase) (int32, []uint32, string) {
+	t.Helper()
+	v := tc.Initial
+	switch tc.Kind {
+	case "transporter":
+		data := &server.TransporterUpdateData{TargetExtent: v[0]}
+		obj.UpdateData = unsafe.Pointer(data)
+		if tc.Links != 0 {
+			obj.SetTransporterTarget(&server.Object{Extent: 0xa8b8c8d8})
+		}
+		result := Nox_xxx_XFerTransporterNative4F5300(cf, obj)
+		return result, []uint32{data.TargetExtent}, ""
+	case "elevator":
+		data := &server.ElevatorUpdateData{ShaftExtent: v[0], PlatformHeight: v[1], MovementState: byte(v[2])}
+		obj.UpdateData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerElevatorNative4F53D0(cf, obj)
+		return result, []uint32{data.ShaftExtent, data.PlatformHeight, uint32(data.MovementState)}, ""
+	case "shaft":
+		data := &server.ElevatorShaftUpdateData{ElevatorExtent: v[0]}
+		obj.UpdateData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerElevatorShaftNative4F54A0(cf, obj)
+		return result, []uint32{data.ElevatorExtent}, ""
+	case "mover":
+		data := &server.MoverUpdateData{
+			SpeedUnitsBits: math.Float32frombits(v[0]), StartWaypointIndex: int32(v[1]),
+			TargetExtent: v[2], MovementState: byte(v[3]), DestinationWaypointIndex: v[4], PreviousWaypointIndex: v[5],
+		}
+		obj.UpdateData = unsafe.Pointer(data)
+		obj.BaseMovementSpeed, obj.MovementSpeed = math.Float32frombits(v[6]), math.Float32frombits(v[7])
+		if tc.Links&1 != 0 {
+			obj.SetMoverWaypointFor(data, 3, &server.Waypoint{Index: 0x00112233})
+		}
+		if tc.Links&2 != 0 {
+			obj.SetMoverWaypointFor(data, 5, &server.Waypoint{Index: 0x00445566})
+		}
+		result := Nox_xxx_XFerMoverNative4F5730(cf, obj)
+		return result, []uint32{
+			math.Float32bits(data.SpeedUnitsBits), uint32(data.StartWaypointIndex), data.TargetExtent, uint32(data.MovementState),
+			data.DestinationWaypointIndex, data.PreviousWaypointIndex,
+			math.Float32bits(obj.BaseMovementSpeed), math.Float32bits(obj.MovementSpeed),
+		}, ""
+	case "hole":
+		data := &server.HoleCollideData{
+			Script:       server.ScriptCallback{Flags: v[0], Func: int32(v[1])},
+			DestinationX: int32(v[2]), DestinationY: int32(v[3]),
+			DestinationExtent: v[4], DestinationNetCode: uint16(v[5]), Activated: v[6],
+		}
+		obj.CollideData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerHoleNative4F51D0(cf, obj)
+		return result, []uint32{data.Script.Flags, uint32(data.Script.Func), uint32(data.DestinationX),
+			uint32(data.DestinationY), data.DestinationExtent, uint32(data.DestinationNetCode), data.Activated}, ""
+	case "exit":
+		data := &server.ExitCollideData{DestinationX: math.Float32frombits(v[0]), DestinationY: math.Float32frombits(v[1])}
+		copy(data.MapName[:], "War02a")
+		obj.CollideData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerExitNative4F4B90(cf, obj)
+		name, _, _ := bytes.Cut(data.MapName[:], []byte{0})
+		return result, []uint32{math.Float32bits(data.DestinationX), math.Float32bits(data.DestinationY)}, string(name)
+	default:
+		t.Fatalf("unknown travel object type %q", tc.Kind)
+		return 0, nil, ""
+	}
+}

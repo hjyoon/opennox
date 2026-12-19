@@ -38,6 +38,14 @@ func transferMapInt32_426AC0(cf *cryptfile.CryptFile, value int32) int32 {
 	return int32(transferMapUint32_426AC0(cf, uint32(value)))
 }
 
+func transferMapInt32Pair_426AC0(cf *cryptfile.CryptFile, x, y int32) (int32, int32) {
+	var buf [8]byte
+	binary.LittleEndian.PutUint32(buf[:4], uint32(x))
+	binary.LittleEndian.PutUint32(buf[4:], uint32(y))
+	_, _ = cf.ReadWrite(buf[:])
+	return int32(binary.LittleEndian.Uint32(buf[:4])), int32(binary.LittleEndian.Uint32(buf[4:]))
+}
+
 func transferMapFloat32_426AC0(cf *cryptfile.CryptFile, value float32) float32 {
 	return math.Float32frombits(transferMapUint32_426AC0(cf, math.Float32bits(value)))
 }
@@ -78,11 +86,7 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 				object.WorldPosition.Y = transferMapFloat32_426AC0(cf, object.WorldPosition.Y)
 			},
 			transferIntegerPosition: func(x, y int32) (int32, int32) {
-				var buf [8]byte
-				binary.LittleEndian.PutUint32(buf[0:4], uint32(x))
-				binary.LittleEndian.PutUint32(buf[4:8], uint32(y))
-				_, _ = cf.ReadWrite(buf[:])
-				return int32(binary.LittleEndian.Uint32(buf[0:4])), int32(binary.LittleEndian.Uint32(buf[4:8]))
+				return transferMapInt32Pair_426AC0(cf, x, y)
 			},
 			storePositionX: func(object *server.Object, value float32) {
 				object.WorldPosition.X = value

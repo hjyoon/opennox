@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -21,14 +19,6 @@ func transporterXferRuntimeDeps4F5300() transporterXferNativeDeps4F5300 {
 			return xferInventoryCall4F3E30(object, version, count)
 		},
 	}
-}
-
-func transporterXferReadWriteNative4F5300(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
 }
 
 func transporterXferNative4F5300(
@@ -59,7 +49,7 @@ func transporterXferNative4F5300(
 				return 0
 			},
 			rwTargetExtent: func(data *server.TransporterUpdateData) {
-				transporterXferReadWriteNative4F5300(cf, unsafe.Pointer(&data.TargetExtent), 4)
+				data.TargetExtent = transferMapUint32_426AC0(cf, data.TargetExtent)
 			},
 			hasTarget: func(data *server.TransporterUpdateData) bool {
 				return deps.hasTarget(object, data)
@@ -68,7 +58,7 @@ func transporterXferNative4F5300(
 				return data.TargetExtent
 			},
 			rwLocalTargetExtent: func(value uint32) {
-				transporterXferReadWriteNative4F5300(cf, unsafe.Pointer(&value), 4)
+				transferMapUint32_426AC0(cf, value)
 			},
 			transferInventory: deps.transferInventory,
 			storeStateFrame: func(object *server.Object, value uint32) {

@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -17,14 +15,6 @@ func elevatorXferRuntimeDeps4F53D0() elevatorXferNativeDeps4F53D0 {
 			return xferInventoryCall4F3E30(object, version, count)
 		},
 	}
-}
-
-func elevatorXferReadWriteNative4F53D0(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
 }
 
 func elevatorXferNative4F53D0(
@@ -49,13 +39,13 @@ func elevatorXferNative4F53D0(
 				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwShaftExtent: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.ShaftExtent), 4)
+				data.ShaftExtent = transferMapUint32_426AC0(cf, data.ShaftExtent)
 			},
 			rwPlatformHeight: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.PlatformHeight), 4)
+				data.PlatformHeight = transferMapUint32_426AC0(cf, data.PlatformHeight)
 			},
 			rwMovementState: func(data *server.ElevatorUpdateData) {
-				elevatorXferReadWriteNative4F53D0(cf, unsafe.Pointer(&data.MovementState), 1)
+				data.MovementState = transferMapByte_426AC0(cf, data.MovementState)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {

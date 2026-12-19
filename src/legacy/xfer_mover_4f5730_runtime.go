@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -27,14 +25,6 @@ func moverXferRuntimeDeps4F5730() moverXferNativeDeps4F5730 {
 	}
 }
 
-func moverXferReadWriteNative4F5730(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
-}
-
 func moverXferNative4F5730(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -57,16 +47,16 @@ func moverXferNative4F5730(
 				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwSpeedUnitsBits: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.SpeedUnitsBits), 4)
+				data.SpeedUnitsBits = transferMapFloat32_426AC0(cf, data.SpeedUnitsBits)
 			},
 			rwStartWaypointIndex: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.StartWaypointIndex), 4)
+				data.StartWaypointIndex = transferMapInt32_426AC0(cf, data.StartWaypointIndex)
 			},
 			rwTargetExtent: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.TargetExtent), 4)
+				data.TargetExtent = transferMapUint32_426AC0(cf, data.TargetExtent)
 			},
 			rwMovementState: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.MovementState), 1)
+				data.MovementState = transferMapByte_426AC0(cf, data.MovementState)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {
@@ -75,10 +65,10 @@ func moverXferNative4F5730(
 				return 0
 			},
 			rwDestinationWaypointIndex: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.DestinationWaypointIndex), 4)
+				data.DestinationWaypointIndex = transferMapUint32_426AC0(cf, data.DestinationWaypointIndex)
 			},
 			rwPreviousWaypointIndex: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.PreviousWaypointIndex), 4)
+				data.PreviousWaypointIndex = transferMapUint32_426AC0(cf, data.PreviousWaypointIndex)
 			},
 			waypointIndex: func(object *server.Object, data *server.MoverUpdateData, slot int) uint32 {
 				return deps.waypointIndex(object, data, slot)
@@ -86,13 +76,13 @@ func moverXferNative4F5730(
 			rwWaypointIndex: func(value uint32) {
 				// The original write-side temporary is a dword. Never write a
 				// serialized index into either transient pointer slot.
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&value), 4)
+				transferMapUint32_426AC0(cf, value)
 			},
 			rwSpeedBase: func(object *server.Object) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.BaseMovementSpeed), 4)
+				object.BaseMovementSpeed = transferMapFloat32_426AC0(cf, object.BaseMovementSpeed)
 			},
 			rwSpeedCur: func(object *server.Object) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.MovementSpeed), 4)
+				object.MovementSpeed = transferMapFloat32_426AC0(cf, object.MovementSpeed)
 			},
 			transferInventory: deps.transferInventory,
 			storeStateFrame: func(object *server.Object, value uint32) {

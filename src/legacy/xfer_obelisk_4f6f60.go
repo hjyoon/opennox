@@ -31,10 +31,10 @@ type obeliskXferDeps4F6F60[O, U any, D comparable] struct {
 // obeliskXferManaLevel4F6F60 reproduces the original i386 arithmetic used by
 // the read-side notification: the 80*mana product wraps to 32 bits, that
 // wrapped value is divided as a signed int32 with truncation toward zero, and
-// the quotient is rounded once to binary32.
+// the quotient is stored as binary32 with the x87's rounding toward zero.
 func obeliskXferManaLevel4F6F60(mana int32) float32 {
 	wrapped := int32(uint32(mana) * uint32(80))
-	return float32(wrapped / 50)
+	return storeFloat32TowardZero(float64(wrapped / 50))
 }
 
 // obeliskXfer4F6F60 preserves the exact PE32 transfer order while all

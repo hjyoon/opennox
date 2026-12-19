@@ -64,11 +64,7 @@ type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
 // signed-qword conversion helper at 00566DCC. Invalid conversions produce the
 // integer-indefinite qword, whose low dword is zero.
 func triggerXferTruncFloatDword4F4E50(value float32) int32 {
-	v := float64(value)
-	if math.IsNaN(v) || v >= 0x1p63 || v < -0x1p63 {
-		return 0
-	}
-	return int32(int64(math.Trunc(v)))
+	return x87TruncQwordLow(float64(value))
 }
 
 // triggerXfer4F4E50 preserves the original entry-time StateFrame and UpdateData
@@ -104,10 +100,10 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 		scratch = uint32(deps.rwBoxWidth(int32(scratch)))
 		heightScratch = uint32(deps.rwBoxHeight(int32(heightScratch)))
 
-		width := float32(int32(scratch))
+		width := storeFloat32TowardZero(float64(int32(scratch)))
 		scratch = math.Float32bits(width)
 		deps.storeBoxWidth(object, width)
-		height := float32(int32(heightScratch))
+		height := storeFloat32TowardZero(float64(int32(heightScratch)))
 		deps.storeBoxHeight(object, height)
 		if width > 60.0 {
 			deps.storeBoxWidth(object, 60.0)

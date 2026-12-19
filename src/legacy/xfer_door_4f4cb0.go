@@ -41,22 +41,15 @@ type doorXferDeps4F4CB0[O comparable, U any] struct {
 	storeStateFrame       func(O, uint32)
 }
 
-// Keep the original x87 53-bit precision boundaries explicit and prevent a
-// target compiler from contracting the addition and multiplication.
-//
-//go:noinline
-func doorXferAdd64_4F4CB0(left, right float64) float64 { return left + right }
-
-//go:noinline
-func doorXferMul64_4F4CB0(left, right float64) float64 { return left * right }
-
 func doorXferTileCoordinate4F4CB0(
 	offset int32,
 	position float32,
 	truncQwordLow func(float64) int32,
 ) int32 {
-	sum := doorXferAdd64_4F4CB0(float64(offset), float64(position))
-	scaled := doorXferMul64_4F4CB0(
+	// GAME.EXE uses 53-bit precision toward zero for FADD and FMUL
+	// before the signed qword conversion.
+	sum := addFloat64TowardZero(float64(offset), float64(position))
+	scaled := mulFloat64TowardZero(
 		sum,
 		float64(math.Float32frombits(doorXferGridInverseBits4F4CB0)),
 	)

@@ -4,12 +4,13 @@ import (
 	"encoding/binary"
 	"math"
 
+	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 const (
 	invLightXferCurrentVersion4F5AA0 = uint16(60)
-	invLightXferPayloadSize4F5AA0    = 140
+	invLightXferPayloadSize4F5AA0    = client.DrawableLightXferSize
 	invLightXferMapBuildMask_4F5AA0  = uint32(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 	invLightXferStaticMask4F5AA0     = uint32(0x20400000)
 )
@@ -34,6 +35,7 @@ const (
 	lightMapRotationEndOffset        = 136 // +0x110
 	lightMapLegacyByteOffset         = 138 // +0x112, initialized to 0x80 before version 2
 	lightMapKeyframeSlots            = 16
+	legacyMapLightMaxIntensity       = 63
 )
 
 type drawableLightMapField struct {
@@ -188,13 +190,11 @@ func invLightXfer4F5AA0[O any, D comparable](
 func invLightLegacyTooBright4F5AA0(light *[invLightXferPayloadSize4F5AA0]byte) bool {
 	intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[lightMapIntensityOffset:]))
 	fixedIntensity := int32(binary.LittleEndian.Uint32(light[lightMapFixedIntensityOffset:]))
-	return intensity > 63 || float64(fixedIntensity)*(1.0/65536.0) > 63
+	return intensity > legacyMapLightMaxIntensity || fixedIntensity > legacyMapLightMaxIntensity<<16
 }
 
-func invLightClampLegacy4F5AA0(
-	light *[invLightXferPayloadSize4F5AA0]byte,
-	radius func(float32) uint32,
-) {
-	binary.LittleEndian.PutUint32(light[lightMapIntensityOffset:], math.Float32bits(63))
-	binary.LittleEndian.PutUint32(light[lightMapRadiusOffset:], radius(63))
+// GAME.EXE 00484CE0 writes the visible intensity and its radius.
+func clampLegacyMapLight_484CE0(light *[invLightXferPayloadSize4F5AA0]byte) {
+	binary.LittleEndian.PutUint32(light[lightMapIntensityOffset:], math.Float32bits(legacyMapLightMaxIntensity))
+	binary.LittleEndian.PutUint32(light[lightMapRadiusOffset:], uint32(client.LightRadius(legacyMapLightMaxIntensity)))
 }

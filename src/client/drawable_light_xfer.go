@@ -3,12 +3,14 @@ package client
 import (
 	"encoding/binary"
 	"math"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 // DrawableLightXferSize is the size of GAME.EXE's PE32 drawable fields
 // 34..68. The map stream stays 140 bytes even when Go int and pointer fields
 // in Drawable widen on a 64-bit host.
-const DrawableLightXferSize = 140
+const DrawableLightXferSize = server.MapDrawableLightDataSize
 
 // LightXferData returns the fixed-width drawable light block consumed by
 // InvisibleLightXfer. RGB values are Go ints at runtime, but GAME.EXE stored

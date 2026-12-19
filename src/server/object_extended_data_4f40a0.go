@@ -14,6 +14,20 @@ const (
 	objectExtendedDataHostMask4F40A0      = uint32(noxflags.GameHost)
 )
 
+// MapDrawableLightDataSize is the width of the PE32 drawable light block.
+const MapDrawableLightDataSize = 140
+
+type objectExtendedMapData struct {
+	_             [0x980]byte
+	drawableLight [MapDrawableLightDataSize]byte // GAME.EXE 004F5C8C.
+}
+
+var _ [extendedMapDataSize_4E375F]byte = [unsafe.Sizeof(objectExtendedMapData{})]byte{}
+
+func (obj *Object) SetExtendedMapDrawableLight(light *[MapDrawableLightDataSize]byte) {
+	(*objectExtendedMapData)(obj.ExtendedMapData).drawableLight = *light
+}
+
 // extendedMapObjectRecordDeps_4F40A0 represents the original checks at
 // native pointer widths. A non-null ID pointer requires the extended record.
 type extendedMapObjectRecordDeps_4F40A0[O comparable, T any, S comparable] struct {

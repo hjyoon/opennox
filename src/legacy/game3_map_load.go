@@ -391,7 +391,7 @@ func transferDrawableColorLight_4AC980(drawable *client.Drawable, typeIndex int3
 	}
 	rebuildAnimationState := stream.services.readOnly()
 	if version < 2 && rebuildAnimationState && invLightLegacyTooBright4F5AA0(&light) {
-		invLightClampLegacy4F5AA0(&light, func(v float32) uint32 { return uint32(client.LightRadius(v)) })
+		clampLegacyMapLight_484CE0(&light)
 		rebuildAnimationState = stream.services.readOnly()
 	}
 	if rebuildAnimationState {

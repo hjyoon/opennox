@@ -163,7 +163,7 @@ func (w *invLightXferTestWorld4F5AA0) deps() invLightXferDeps4F5AA0[
 		clampLegacyLight: func(light *[invLightXferPayloadSize4F5AA0]byte) {
 			w.event("clamp")
 			w.clamps++
-			invLightClampLegacy4F5AA0(light, func(float32) uint32 { return 0xa1b2c3d4 })
+			clampLegacyMapLight_484CE0(light)
 		},
 		copyObjectLight: func(_ *invLightXferTestObject4F5AA0, light *[invLightXferPayloadSize4F5AA0]byte) {
 			w.event("copy-object")
@@ -403,17 +403,12 @@ func TestInvLightLegacyThresholdAndClamp4F5AA0(t *testing.T) {
 		light[i] = byte(i)
 	}
 	fixedBefore := append([]byte(nil), light[12:16]...)
-	invLightClampLegacy4F5AA0(&light, func(value float32) uint32 {
-		if value != 63 {
-			t.Fatalf("radius intensity = %v, want 63", value)
-		}
-		return 0x11223344
-	})
+	clampLegacyMapLight_484CE0(&light)
 	if got := math.Float32frombits(binary.LittleEndian.Uint32(light[4:8])); got != 63 {
 		t.Errorf("clamped intensity = %v, want 63", got)
 	}
-	if got := binary.LittleEndian.Uint32(light[8:12]); got != 0x11223344 {
-		t.Errorf("clamped radius = %#x", got)
+	if got := binary.LittleEndian.Uint32(light[8:12]); got != 181 {
+		t.Errorf("clamped radius = %d, want 181", got)
 	}
 	if !bytes.Equal(light[12:16], fixedBefore) {
 		t.Errorf("fixed intensity changed = %x, want %x", light[12:16], fixedBefore)

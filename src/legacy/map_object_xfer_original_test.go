@@ -16,6 +16,8 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 
+	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -28,6 +30,9 @@ type originalMapObjectXferCase struct {
 	Initial, Expected                  []uint32
 	Result                             int32
 	Consumed                           int64
+	Light, Drawable, Source            string
+	Flags                              noxflags.GameFlag
+	Lookups                            []string
 }
 
 const (
@@ -51,6 +56,11 @@ func TestOriginalMapGlyphTransfers(t *testing.T) {
 // GAME.EXE 004F570C and 004F7544 each transfer one four-byte flag record.
 func TestOriginalMapFlagTransfers(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_FLAG_XFER", "testdata/map_flag_xfer_original.json", 28)
+}
+
+// GAME.EXE 004F5AA0 executes the shared map record and the legacy light clamp.
+func TestOriginalInvisibleLightMapTransfer(t *testing.T) {
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_INVISIBLE_LIGHT_MAP", "testdata/map_invisible_light_original.json", 27)
 }
 
 func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string, minCases int) {
@@ -238,8 +248,75 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			data.ReservedMapWordC0, data.ReservedMapWordC4, data.ReservedMapWordC8,
 			data.ReservedMapWordCC, data.ReservedMapWordD0, data.ChanceMode, data.PlacementFlags,
 		}, ""
+	case "invisible-light":
+		return runOriginalInvisibleLightMapCase(t, cf, obj, tc), nil, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""
 	}
+}
+
+func runOriginalInvisibleLightMapCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) int32 {
+	t.Helper()
+	const (
+		netCode       = 0x9912
+		lightStart    = 0x980
+		lightEnd      = lightStart + client.DrawableLightXferSize
+		unchangedByte = 0x6d
+	)
+	obj.NetCode = netCode
+	noxflags.SetGame(tc.Flags)
+	if tc.Source == "static" {
+		obj.ObjClass |= object.Class(invLightXferStaticMask4F5AA0)
+	}
+	extended := [lightEnd + 1]byte{}
+	extended[lightStart-1], extended[lightEnd] = 0x98, 0x37
+	for i := lightStart; i < lightEnd; i++ {
+		extended[i] = unchangedByte
+	}
+	obj.ExtendedMapData = unsafe.Pointer(&extended[0])
+
+	var stored [client.DrawableLightXferSize]byte
+	if length, err := hex.Decode(stored[:], []byte(tc.Drawable)); err != nil || length != len(stored) {
+		t.Fatalf("invalid drawable payload length %d: %v", length, err)
+	}
+	drawable := client.Drawable{NetCode32: obj.Extent}
+	drawable.ApplyLightXferData(&stored)
+	neighbor := client.Drawable{NetCode32: obj.Extent + 1}
+	if tc.Source == "editor-match" {
+		neighbor.NextDrawable = &drawable
+	}
+	var lookups []string
+	deps := invLightXferRuntimeDeps4F5AA0()
+	deps.firstDrawable = func() *client.Drawable {
+		lookups = append(lookups, "first")
+		return &neighbor
+	}
+	deps.staticDrawable = func(code uint32) *client.Drawable {
+		lookups = append(lookups, "static")
+		if code != obj.Extent {
+			t.Errorf("static lookup = %#x, want extent %#x", code, obj.Extent)
+		}
+		return &drawable
+	}
+	deps.dynamicDrawable = func(code uint32) *client.Drawable {
+		lookups = append(lookups, "dynamic")
+		if code != netCode {
+			t.Errorf("dynamic lookup = %#x, want net code %#x", code, netCode)
+		}
+		return &drawable
+	}
+	result := invLightXferNative4F5AA0(cf, obj, deps)
+	// GAME.EXE calls a list iterator where Go follows NextDrawable directly.
+	wantLookups := slices.DeleteFunc(slices.Clone(tc.Lookups), func(op string) bool { return op == "next" })
+	if !slices.Equal(lookups, wantLookups) {
+		t.Errorf("drawable lookups = %v, want %v", lookups, wantLookups)
+	}
+	if got := hex.EncodeToString(extended[lightStart:lightEnd]); got != tc.Light {
+		t.Errorf("saved light bytes = %s, want %s", got, tc.Light)
+	}
+	if extended[lightStart-1] != 0x98 || extended[lightEnd] != 0x37 {
+		t.Error("transfer touched the bytes adjacent to the light record")
+	}
+	return result
 }

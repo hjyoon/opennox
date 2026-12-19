@@ -1,17 +1,11 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
-
-// GAME.EXE 004F5C8C adds +0x980 to the extended map record before copying
-// the 140-byte drawable light block.
-const extendedMapDrawableLightOffset_4F5AA0 = 0x980
 
 type invLightXferNativeDeps4F5AA0 struct {
 	gameFlags         func(uint32) int32
@@ -98,18 +92,9 @@ func invLightXferNative4F5AA0(
 			rwLegacySubtractLight: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
 			},
-			legacyTooBright: invLightLegacyTooBright4F5AA0,
-			clampLegacyLight: func(light *[invLightXferPayloadSize4F5AA0]byte) {
-				invLightClampLegacy4F5AA0(light, func(value float32) uint32 {
-					return uint32(client.LightRadius(value))
-				})
-			},
-			copyObjectLight: func(object *server.Object, light *[invLightXferPayloadSize4F5AA0]byte) {
-				copy(
-					unsafe.Slice((*byte)(unsafe.Add(object.ExtendedMapData, extendedMapDrawableLightOffset_4F5AA0)), len(light)),
-					light[:],
-				)
-			},
+			legacyTooBright:   invLightLegacyTooBright4F5AA0,
+			clampLegacyLight:  clampLegacyMapLight_484CE0,
+			copyObjectLight:   (*server.Object).SetExtendedMapDrawableLight,
 			transferInventory: deps.transferInventory,
 			storeStateFrame: func(object *server.Object, value uint32) {
 				object.StateFrame = value

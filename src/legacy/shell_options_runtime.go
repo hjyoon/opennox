@@ -6,8 +6,8 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 type shellOptionsIdentities struct {
@@ -16,7 +16,7 @@ type shellOptionsIdentities struct {
 
 var (
 	shellOptionsRoot_7141AC *gui.Window
-	optionsAudioChecks      [3]*gui.Window
+	optionsAudioChecks      [optionsAudioChannelCount]*gui.Window
 )
 
 func ShellOptionsRoot_7141AC() *gui.Window { return shellOptionsRoot_7141AC }
@@ -104,7 +104,7 @@ func initShellOptionsVideo() uintptr {
 
 func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 	var sender *gui.Window
-	if event == 16391 || event == 16393 || event == 16396 {
+	if event == gui.EventControlActivated || event == gui.EventSliderChanged || event == gui.EventSliderCommitted {
 		sender = (*gui.Window)(alloc.PointerFromNativeWord(a))
 	}
 	return handleShellMenuOptions(event, sender, b)
@@ -129,10 +129,10 @@ func isOptionsResolutionID(id int32) bool {
 
 func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 	switch event {
-	case 16389:
-		Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
+	case gui.EventControlMouseEnter:
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, 100)
 		return 1
-	case 16391:
+	case gui.EventControlActivated:
 		id := int32(sender.ID())
 		if isOptionsResolutionID(id) || (id >= 380 && id != OptionsAutoConfigID) {
 			return int32(Nox_gui_menu_proc_ext(int(id)))
@@ -158,69 +158,17 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			anim := shellOptionsAnimation_7141C0
 			anim.SlideOutDoneCallback = shellOptionsIDs.keyboardOut
 			anim.AfterSlideOutCallback = inputBindingABI.shellEntry_4CB880
-		case 361:
-			if EffectsAudioEnabled_453070() == 1 {
-				DisableEffectsAudio_453050()
-			} else {
-				setAudioEffectsEnabled(1)
-			}
-		case 362:
-			if DialogAudioEnabled_44D990() == 1 {
-				DisableDialogAudio_44D960()
-			} else {
-				enableDialogAudio_44D970()
-			}
-		case 363:
-			if MusicEnabled_43DC30() == 1 {
-				DisableMusic_43DC00()
-			} else {
-				enableMusicAudio_43DC10()
-				music := clientAudioStorage.musicVolumeTimers_59DBEC
-				value := *(*uint32)(unsafe.Add(music, 4))
-				(*timer.Timer)(music).SetRaw(value >> 16)
-			}
+		case optionsEffectsCheckboxID, optionsDialogCheckboxID, optionsMusicCheckboxID:
+			activateOptionsAudioCheckbox(id)
 		}
-		Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellClick, 100)
 		return 1
-	case 16393, 16396:
-		id := int32(sender.ID())
-		if event == 16396 && id != 351 && id != 352 {
+	case gui.EventSliderChanged, gui.EventSliderCommitted:
+		if changeOptionsAudioSlider(event, sender, uint32(arg), &optionsAudioChecks) || event == gui.EventSliderCommitted {
 			return 0
 		}
-		var active *gui.Window
-		if event == 16393 {
-			active = GetClient().Cli().GUI.LeftButtonWindow
-		}
 		value := int32(arg)
-		switch id {
-		case 351:
-			(*timer.Timer)(clientAudioStorage.effectsVolumeTimers_5A601C).SetRaw(uint32(value))
-			if active != nil && active.Parent() == sender {
-				return 0
-			}
-			if arg != 0 {
-				if EffectsAudioEnabled_453070() == 0 {
-					game3IngameOptionsToggle(optionsAudioChecks[0])
-				}
-				Nox_xxx_clientPlaySoundSpecial_452D80(768, 100)
-			} else if EffectsAudioEnabled_453070() == 1 {
-				game3IngameOptionsToggle(optionsAudioChecks[0])
-			}
-		case 352:
-			(*timer.Timer)(audioPointers.dialogVolumeTimers_5A4FE4).SetRaw(uint32(value))
-			if arg != 0 {
-				if DialogAudioEnabled_44D990() == 0 {
-					game3IngameOptionsToggle(optionsAudioChecks[1])
-				}
-				optionsDialogCycleNative4AA650()
-			} else if DialogAudioEnabled_44D990() == 1 {
-				game3IngameOptionsToggle(optionsAudioChecks[1])
-			}
-		case 353:
-			(*timer.Timer)(clientAudioStorage.musicVolumeTimers_59DBEC).SetRaw(uint32(value))
-			if (arg != 0 && MusicEnabled_43DC30() == 0) || (arg == 0 && MusicEnabled_43DC30() == 1) {
-				game3IngameOptionsToggle(optionsAudioChecks[2])
-			}
+		switch int32(sender.ID()) {
 		case OptionsGammaSliderID:
 			Nox_video_setGammaSlider(int(value))
 		case OptionsSensitivitySliderID:

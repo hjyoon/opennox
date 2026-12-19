@@ -32,6 +32,8 @@ const (
 	guiDialogYesID        = 4007
 	guiDialogDisconnectID = 4009
 	guiDialogHelpID       = 4010
+	npcDialogPortraitID   = 3905 // GAME.EXE 00479DDA looks up the portrait.
+	npcDialogTitleID      = 3910 // GAME.EXE 00479D4C captures the speaker label.
 )
 
 const (
@@ -335,11 +337,11 @@ func setModalDialogFont_44A360(useLargeFont int) {
 }
 
 func closeNPCDialog_47A1F0() {
-	root := legacy.NPCDialogWindow_6E6A58()
-	textList := root.ChildByID(gui.NPCDialogTextListID)
+	textList := legacy.NPCDialogWindow_6E6A58().ChildByID(gui.NPCDialogTextListID)
 	textList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
-	legacy.Nox_xxx_wnd_46ABB0(root, 0)
-	root.SetHidden(true)
+	root := legacy.NPCDialogWindow_6E6A58()
+	root.SetEnabled(false)
+	root.Hide()
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	legacy.SetNPCDialogActive_6E6A54(0)
 	if !renderGUIEnabled_59ABBC && memmap.Uint32(0x587000, npcDialogSavedHUDOffset_5AC75C) == 1 {
@@ -347,51 +349,57 @@ func closeNPCDialog_47A1F0() {
 	}
 }
 
-func guiOpenNPCDialogID(title string, snd sound.ID, str strman.ID, pic string, flags server.DialogFlags) {
-	setNPCDialogTextID_47A020(str)
-	showNPCDialog_479D30(title, snd, pic, flags)
+func guiOpenNPCDialogID(title string, voiceSound sound.ID, textID strman.ID, portraitName string, flags server.DialogFlags) {
+	showNPCDialog_479D30(title, voiceSound, portraitName, flags, func() string {
+		variant, _ := noxClient.Strings().GetVariantInFile(textID, "GUIDlg.c")
+		*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant.Str2))
+		return variant.Str
+	})
 }
 
-func guiOpenNPCDialog(title string, snd sound.ID, str string, pic string, flags server.DialogFlags) {
-	setNPCDialogText(str)
-	showNPCDialog_479D30(title, snd, pic, flags)
-}
-
-func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string, flags server.DialogFlags) {
+func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string, flags server.DialogFlags, loadText func() string) {
 	c := noxClient
 	root := legacy.NPCDialogWindow_6E6A58()
+	textList := root.ChildByID(gui.NPCDialogTextListID)
+	titleControl := root.ChildByID(npcDialogTitleID)
 	legacy.HideEscapeMenu_445C20()
+	textList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
+	// 00479D6F takes the current dialog after clearing the old list, then
+	// 00479DAF fills the text before loading the portrait.
+	root = legacy.NPCDialogWindow_6E6A58()
 	root.SetPos(videoCanvasSize().Sub(root.Size()))
+	appendNPCDialogTextRows_47A020(c.r.NoxRender, root.ChildByID(gui.NPCDialogTextListID), loadText)
 	portrait := loadNamedImage_42F970(portraitName)
-	root.ChildByID(3905).DrawData().SetBackgroundImage(portrait)
-	root.ChildByID(3910).DispatchWindowMessage(&gui.StaticTextSetText{Str: title})
+	legacy.NPCDialogWindow_6E6A58().ChildByID(npcDialogPortraitID).DrawData().SetBackgroundImage(portrait)
+	titleControl.DispatchWindowMessage(&gui.StaticTextSetText{Str: title})
+	root = legacy.NPCDialogWindow_6E6A58()
 	yesButton := root.ChildByID(gui.NPCDialogYesButtonID)
 	if flags&server.DialogYesNo != 0 {
-		legacy.Nox_xxx_wnd_46ABB0(yesButton, 1)
-		yesButton.SetHidden(false)
-		yesButton.Off.Y = 5
+		yesButton.SetEnabled(true)
+		yesButton.Show()
+		setNPCDialogWindowY479D30(yesButton, 5)
 
 		noButton := root.ChildByID(gui.NPCDialogNoButtonID)
-		legacy.Nox_xxx_wnd_46ABB0(noButton, 1)
-		noButton.SetHidden(false)
-		noButton.Off.Y = 35
+		noButton.SetEnabled(true)
+		noButton.Show()
+		setNPCDialogWindowY479D30(noButton, 35)
 	} else {
-		legacy.Nox_xxx_wnd_46ABB0(yesButton, 0)
-		yesButton.SetHidden(true)
+		yesButton.SetEnabled(false)
+		yesButton.Hide()
 
 		noButton := root.ChildByID(gui.NPCDialogNoButtonID)
-		legacy.Nox_xxx_wnd_46ABB0(noButton, 0)
-		noButton.SetHidden(true)
+		noButton.SetEnabled(false)
+		noButton.Hide()
 	}
 	doneButton := root.ChildByID(gui.NPCDialogDoneButtonID)
 	doneLabel := c.Strings().GetStringInFile("Dialog.wnd:Done", "GUIDlg.c")
 	setWindowText_46AEE0(doneButton, doneLabel)
-	legacy.Nox_xxx_wnd_46ABB0(doneButton, 1)
-	doneButton.SetHidden(false)
+	doneButton.SetEnabled(true)
+	doneButton.Show()
 	setNPCDialogWindowY479D30(doneButton, 95)
 	repeatButton := root.ChildByID(gui.NPCDialogRepeatButtonID)
-	legacy.Nox_xxx_wnd_46ABB0(repeatButton, 1)
-	repeatButton.SetHidden(false)
+	repeatButton.SetEnabled(true)
+	repeatButton.Show()
 	setNPCDialogWindowY479D30(repeatButton, 65)
 	if flags&server.DialogNext != 0 {
 		nextButton := root.ChildByID(gui.NPCDialogDoneButtonID)
@@ -402,44 +410,29 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	legacy.Nox_xxx_bookHideMB_45ACA0(0)
 	*memmap.PtrUint32(0x587000, npcDialogSavedHUDOffset_5AC75C) = uint32(nox_client_getRenderGUI())
 	renderGUIEnabled_59ABBC = false
-	legacy.Nox_xxx_wnd_46ABB0(root, 1)
+	root = legacy.NPCDialogWindow_6E6A58()
+	root.SetEnabled(true)
 	root.ShowModal()
 	*memmap.PtrUint32(0x5D4594, npcDialogSoundIDOffset_6E6A5C) = uint32(voiceSound)
 	legacy.Dialogs.QueueDialogFileRef_44D900((*byte)(*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44)), 100)
 	legacy.SetNPCDialogActive_6E6A54(1)
 }
 
-// setNPCDialogWindowY479D30 preserves the two direct PE32 stores at
-// GAME.EXE 00479EA6 and 00479F6D. They update only Window.Off.Y; treating
-// offset 20 as a native structure offset corrupts SizeVal.Y on 64-bit hosts.
+// GAME.EXE 00479E32, 00479E5C, 00479EA6 and 00479F6D write only Window.Off.Y.
+// PE32 byte offset 20 can refer to SizeVal.Y on a 64-bit host.
 func setNPCDialogWindowY479D30(win *gui.Window, y int) {
 	off := win.Offs()
 	off.Y = y
 	win.SetOffs(off)
 }
 
-func setNPCDialogTextID_47A020(str strman.ID) {
-	c := noxClient
-	variant, _ := c.Strings().GetVariantInFile(str, "GUIDlg.c")
-	text := variant.Str
-	*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant.Str2))
-	setNPCDialogText(text)
-}
-
-func setNPCDialogText(text string) {
-	root := legacy.NPCDialogWindow_6E6A58()
-	textList := root.ChildByID(gui.NPCDialogTextListID)
-	textList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
-	appendNPCDialogTextRows_47A020(noxClient.r.NoxRender, textList, text)
-}
-
 // appendNPCDialogTextRows_47A020 walks the nonempty CR/LF tokens and dispatches
 // the original wide rows. GAME.EXE PE32 file offset 0x07A020.
-func appendNPCDialogTextRows_47A020(render *noxrender.NoxRender, textList *gui.Window, text string) {
+func appendNPCDialogTextRows_47A020(render *noxrender.NoxRender, textList *gui.Window, loadText func() string) {
 	const horizontalPadding = 10 // GAME.EXE 0047A069.
 	listData := (*gui.ScrollListBoxData)(textList.WidgetData)
-	maxLineWidth := textList.Size().X - horizontalPadding
-	text, _, _ = strings.Cut(text, "\x00")
+	maxLineWidth := int(int32(textList.Size().X) - horizontalPadding)
+	text, _, _ := strings.Cut(loadText(), "\x00")
 	sourceLines := strings.FieldsFunc(text, func(char rune) bool { return char == '\r' || char == '\n' })
 	var row []uint16
 	addedRows := 0

@@ -76,7 +76,12 @@ func TestNPCDialogTextRows47A020(t *testing.T) {
 				return nil
 			})
 			list.WidgetData = data.CWidgetData()
-			appendNPCDialogTextRows_47A020(render, list, tc.text)
+			appendNPCDialogTextRows_47A020(render, list, func() string {
+				// A localization callback can resize the window. 0047A069
+				// already captured the width used for the current text.
+				list.SetSize(image.Pt(600, 80))
+				return tc.text
+			})
 			if !slices.Equal(rows, tc.want) {
 				t.Fatalf("rows = %q, want %q", rows, tc.want)
 			}
@@ -96,7 +101,7 @@ func TestNPCDialogTextRows47A020(t *testing.T) {
 		return nil
 	})
 	list.WidgetData = data.CWidgetData()
-	appendNPCDialogTextRows_47A020(render, list, "aaa😀b")
+	appendNPCDialogTextRows_47A020(render, list, func() string { return "aaa😀b" })
 	want := [][]uint16{{'a', 'a'}, {'a', 0xd83d}}
 	if !slices.EqualFunc(wideRows, want, slices.Equal[[]uint16]) {
 		t.Fatalf("wide rows = %04x, want %04x", wideRows, want)

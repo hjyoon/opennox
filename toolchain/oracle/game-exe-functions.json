@@ -5716,7 +5716,7 @@
       "address": "0x00479D30",
       "size": 737,
       "sha256": "aff55e57893c177e5f4fc444ac688e7f71b295bdf4887ab6e01c5e198ac82060",
-      "purpose": "open the client NPC dialog and store Y offsets 95 and 65 into the PE32 Window off_y dword at +20 without changing size or end coordinates"
+      "purpose": "Opens the client NPC dialog after closing Escape and clearing the list. Positions the current dialog before filling its localized rows and writes only the PE32 off_y dwords for the buttons."
     },
     {
       "name": "sub_479D30_padding",
@@ -5724,6 +5724,20 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes separating NPC dialog open from the text preparation helper at 0047A020"
+    },
+    {
+      "name": "appendNPCDialogTextRows_47A020",
+      "address": "0x0047A020",
+      "size": 450,
+      "sha256": "2578e6c28481a29c97199c78bcaad49a1306aa3437232dff841ac3e98b9d0332",
+      "purpose": "Captures the current list and signed width before resolving localized text and its voice reference, then wraps and inserts rows subject to the live capacity."
+    },
+    {
+      "name": "closeNPCDialog_47A1F0",
+      "address": "0x0047A1F0",
+      "size": 106,
+      "sha256": "0083ff5f5e4ea5e7c42d0d723cc790382e6122d911b91bab829b073a96d9b2ca",
+      "purpose": "Clears the previous list and resolves the current dialog for disabling and hiding before clearing audio and restoring HUD state."
     },
     {
       "name": "readAuxImageCatalog_47A270",

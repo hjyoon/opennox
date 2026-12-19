@@ -7,7 +7,6 @@ import (
 	"strings"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/object"
 
@@ -88,10 +87,10 @@ func drawDeathFeed() int32 {
 	GetClient().R2().Data().SetColorMultiplication_4345F0(0)
 	GetClient().R2().Data().SetColorization_434600(0)
 	ring := memmap.PtrT[[deathFeedCapacity]deathFeedEntry](0x5D4594, deathFeedRingOffset_6F9AA8)
-	maxRow := legacyUint32(clientDisplayStorageNative.height / 4 / deathFeedRowHeight)
+	maxRow := clientDisplayStorageNative.height / 4 / deathFeedRowHeight
 	oldest := worldWordStorage.deathFeedOldestIndex_6FA414
 	for index := oldest; index != worldWordStorage.deathFeedWriteIndex_6FA410; index = (index + 1) % deathFeedCapacity {
-		if legacyWords.deathFeedDrawnRows_6FA40C > maxRow {
+		if int32(legacyWords.deathFeedDrawnRows_6FA40C) > maxRow {
 			break
 		}
 		if gameFrame()-ring[oldest].frame > 90 {
@@ -151,9 +150,10 @@ func drawDeathFeedEntry(entry *deathFeedEntry) uintptr {
 		if *code == 0 {
 			return x
 		}
-		GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(memmap.Int32(0x5D4594, 2597996)))
+		data := GetClient().R2().Data()
+		data.SetTextColorPacked(memmap.Uint32(0x5D4594, defaultLightGrayColorOffset_84EA00))
 		if *code == uint32(ClientPlayerNetCode()) {
-			GetClient().R2().Data().SetTextColor(noxcolor.RGBA5551(int32(worldWordStorage.clientHighlightColor_853BAC)))
+			data.SetTextColorPacked(worldWordStorage.clientHighlightColor_853BAC)
 		}
 		return r.DrawString(face, text, image.Pt(x, textY))
 	}

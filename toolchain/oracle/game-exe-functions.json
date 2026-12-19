@@ -7693,6 +7693,20 @@
       "purpose": "Resolves the three player codes, formats the attacker and optional assistant and prints the result with the victim in console color 4. PE32 file offset 0x0952E0."
     },
     {
+      "name": "drawDeathFeed_495430",
+      "address": "0x00495430",
+      "size": 198,
+      "sha256": "29986f7bca8485ea036d2eacd39e36b7fc049a1c03667bc0ed3ffec090e35136",
+      "purpose": "Walks the death feed ring with a signed row limit and advances its oldest entry when the unsigned age exceeds 90 frames. PE32 file offset 0x095430."
+    },
+    {
+      "name": "drawDeathFeedEntry_495500",
+      "address": "0x00495500",
+      "size": 944,
+      "sha256": "8f79296df31887bf4c30fc86ed4a3169ffa763167821378aac97311b6634cb6a",
+      "purpose": "Measures and displays the attacker, assistant, source icon and victim. Uses full palette DWORDs with the local-player highlight and tests the live victim field after drawing. PE32 file offset 0x095500."
+    },
+    {
       "name": "nox_xxx_allocClassListFriends_495980",
       "address": "0x00495980",
       "size": 35,

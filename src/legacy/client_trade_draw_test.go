@@ -37,14 +37,15 @@ func (r *tradeDrawTestRender) DrawStringUTF16(_ font.Face, units []uint16, point
 
 func loadRenderTestImages(t *testing.T, render *shopTradeTestRender, names []string) []*noxrender.Image {
 	t.Helper()
-	// A synthetic two-pixel PCX lets the sprite owner assign normal image handles.
-	pcx := make([]byte, 128+3+768)
+	// A synthetic PCX lets the sprite owner assign normal image handles.
+	pcx := make([]byte, 128+5+768)
 	copy(pcx, []byte{10, 5, 1, 8})
 	binary.LittleEndian.PutUint16(pcx[8:], 1)
+	binary.LittleEndian.PutUint16(pcx[10:], 1)
 	pcx[65] = 1
 	binary.LittleEndian.PutUint16(pcx[66:], 2)
-	pcx[128], pcx[129], pcx[130] = 1, 1, 0x0C
-	pcx[134] = 248
+	copy(pcx[128:], []byte{0, 1, 1, 0, 0x0C})
+	pcx[136] = 248
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "auxdir"), 0700); err != nil {
 		t.Fatal(err)

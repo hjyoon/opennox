@@ -1,7 +1,7 @@
 package legacy
 
 import (
-	"unsafe"
+	"encoding/binary"
 
 	"github.com/opennox/libs/spell"
 
@@ -33,19 +33,11 @@ func glyphXferRuntimeDeps4F5890() glyphXferNativeDeps4F5890 {
 	}
 }
 
-func glyphXferReadWriteNative4F5890(
-	cf *cryptfile.CryptFile,
-	pointer unsafe.Pointer,
-	size int,
-) {
-	_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), size))
-}
-
 func glyphXferReadWriteBytesNative4F5890(cf *cryptfile.CryptFile, data []byte) {
 	if len(data) == 0 {
 		return
 	}
-	glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data[0]), len(data))
+	_, _ = cf.ReadWrite(data)
 }
 
 func glyphXferNative4F5890(
@@ -70,20 +62,23 @@ func glyphXferNative4F5890(
 				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwLegacyDword: func() {
-				var value uint32
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&value), 4)
+				transferMapUint32_426AC0(cf, 0)
 			},
 			rwDirection1: func(object *server.Object) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&object.FacingDirection), 1)
+				direction := object.FacingDirection
+				low := transferMapByte_426AC0(cf, uint8(direction))
+				object.FacingDirection = direction&^0xff | server.Dir16(low)
 			},
 			rwTargetX: func(data *server.GlyphInitData) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data.SpellArg.Pos.X), 4)
+				data.SpellArg.Pos.X = transferMapFloat32_426AC0(cf, data.SpellArg.Pos.X)
 			},
 			rwTargetY: func(data *server.GlyphInitData) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data.SpellArg.Pos.Y), 4)
+				data.SpellArg.Pos.Y = transferMapFloat32_426AC0(cf, data.SpellArg.Pos.Y)
 			},
 			rwSpellCount: func(data *server.GlyphInitData) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data.SpellsCnt), 1)
+				count := data.SpellsCnt
+				low := transferMapByte_426AC0(cf, uint8(count))
+				data.SpellsCnt = count&^0xff | uint32(low)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {
@@ -95,11 +90,19 @@ func glyphXferNative4F5890(
 				return uint8(data.SpellsCnt)
 			},
 			rwLegacySpells: func(data *server.GlyphInitData) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data.Spells[0]), 20)
+				// The legacy record transfers the five spell IDs as one item.
+				const spellIDSize = 4
+				var buf [len(data.Spells) * spellIDSize]byte
+				for index, id := range data.Spells {
+					binary.LittleEndian.PutUint32(buf[index*spellIDSize:], id)
+				}
+				_, _ = cf.ReadWrite(buf[:])
+				for index := range data.Spells {
+					data.Spells[index] = binary.LittleEndian.Uint32(buf[index*spellIDSize:])
+				}
 			},
 			rwNameLength: func(value uint8) uint8 {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&value), 1)
-				return value
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwNameBytes: func(value []byte) {
 				glyphXferReadWriteBytesNative4F5890(cf, value)

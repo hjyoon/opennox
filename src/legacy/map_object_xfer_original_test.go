@@ -20,7 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type originalMapTravelXferCase struct {
+type originalMapObjectXferCase struct {
 	Kind, Name, Input, Output, MapName string
 	Write                              bool
 	Links                              uint8
@@ -30,25 +30,35 @@ type originalMapTravelXferCase struct {
 }
 
 const (
-	mapTravelFixtureStateFrame = 0x482791ab
-	mapTravelFixtureGameFrame  = 0x01020304
+	mapObjectXferStateFrame = 0x482791ab
+	mapObjectXferGameFrame  = 0x01020304
 )
 
 // The fixture records GAME.EXE 004F4B90, 004F51D0, 004F5300, 004F53D0,
 // 004F54A0 and 004F5730 executing their shared record reader/writer as well
 // as the object-specific fields. Partial reads only trim fixed-width fields.
 func TestOriginalMapTravelTransfers(t *testing.T) {
-	fixturePath := os.Getenv("NOX_ORIGINAL_MAP_TRAVEL_XFER")
-	if fixturePath == "" {
-		fixturePath = "testdata/map_travel_xfer_original.json"
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_TRAVEL_XFER", "testdata/map_travel_xfer_original.json", 62)
+}
+
+// GAME.EXE 004F5890 uses the same base record, then writes the low bytes
+// of the direction and count and encodes the spell identifiers by name.
+func TestOriginalMapGlyphTransfers(t *testing.T) {
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_GLYPH_XFER", "testdata/map_glyph_xfer_original.json", 27)
+}
+
+func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string, minCases int) {
+	t.Helper()
+	if override := os.Getenv(fixtureEnv); override != "" {
+		fixturePath = override
 	}
 	data, err := os.ReadFile(fixturePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var cases []originalMapTravelXferCase
-	if err := json.Unmarshal(data, &cases); err != nil || len(cases) < 30 {
-		t.Fatalf("invalid map travel transfer trace %s: %v", fixturePath, err)
+	var cases []originalMapObjectXferCase
+	if err := json.Unmarshal(data, &cases); err != nil || len(cases) < minCases {
+		t.Fatalf("invalid map object transfer trace %s: %v", fixturePath, err)
 	}
 
 	srv := server.New(nil, nil, strman.New())
@@ -73,7 +83,7 @@ func TestOriginalMapTravelTransfers(t *testing.T) {
 			obj.ObjClass = object.ClassPlayer | object.ClassMissile
 			obj.WorldPosition.X, obj.WorldPosition.Y = 123.25, -456.5
 			obj.ScriptPickup = server.ScriptCallback{Flags: 0xa1b2c3d4, Func: -1}
-			obj.StateFrame = mapTravelFixtureStateFrame
+			obj.StateFrame = mapObjectXferStateFrame
 
 			mode := cryptfile.WriteOnly
 			if !tc.Write {
@@ -91,12 +101,12 @@ func TestOriginalMapTravelTransfers(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer cf.Close()
-			setObjectMapRuntimeGlobals4F4530(t, cf, mapTravelFixtureGameFrame)
+			setObjectMapRuntimeGlobals4F4530(t, cf, mapObjectXferGameFrame)
 
-			result, fields, name := runMapTravelXferCase(t, cf, obj, tc)
-			if result != tc.Result || obj.StateFrame != mapTravelFixtureStateFrame {
+			result, fields, name := runMapObjectXferCase(t, cf, obj, tc)
+			if result != tc.Result || obj.StateFrame != mapObjectXferStateFrame {
 				t.Errorf("result/frame = %d/%08x, want %d/%08x",
-					result, obj.StateFrame, tc.Result, mapTravelFixtureStateFrame)
+					result, obj.StateFrame, tc.Result, mapObjectXferStateFrame)
 			}
 			if !slices.Equal(fields, tc.Expected) || name != tc.MapName {
 				t.Errorf("fields/name = %08x/%q, want %08x/%q", fields, name, tc.Expected, tc.MapName)
@@ -120,10 +130,10 @@ func TestOriginalMapTravelTransfers(t *testing.T) {
 			}
 		})
 	}
-	t.Logf("compared %d map travel transfer records", len(cases))
+	t.Logf("compared %d map object transfer records", len(cases))
 }
 
-func runMapTravelXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapTravelXferCase) (int32, []uint32, string) {
+func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) (int32, []uint32, string) {
 	t.Helper()
 	v := tc.Initial
 	switch tc.Kind {
@@ -181,8 +191,26 @@ func runMapTravelXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		result := Nox_xxx_XFerExitNative4F4B90(cf, obj)
 		name, _, _ := bytes.Cut(data.MapName[:], []byte{0})
 		return result, []uint32{math.Float32bits(data.DestinationX), math.Float32bits(data.DestinationY)}, string(name)
+	case "glyph":
+		data := &server.GlyphInitData{SpellsCnt: v[5]}
+		copy(data.Spells[:], v[:5])
+		data.SpellArg.Pos.X, data.SpellArg.Pos.Y = math.Float32frombits(v[6]), math.Float32frombits(v[7])
+		obj.FacingDirection, obj.NextFacingDirection = server.Dir16(v[8]), server.Dir16(v[9])
+		if v[10] != 0 {
+			data.SpellArg.Obj = obj
+		}
+		obj.InitData = unsafe.Pointer(data)
+		result := Nox_xxx_XFerGlyphNative4F5890(cf, obj)
+		var hasTarget uint32
+		if data.SpellArg.Obj != nil {
+			hasTarget = 1
+		}
+		fields := append(slices.Clone(data.Spells[:]), data.SpellsCnt,
+			math.Float32bits(data.SpellArg.Pos.X), math.Float32bits(data.SpellArg.Pos.Y),
+			uint32(obj.FacingDirection), uint32(obj.NextFacingDirection), hasTarget)
+		return result, fields, ""
 	default:
-		t.Fatalf("unknown travel object type %q", tc.Kind)
+		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""
 	}
 }

@@ -300,7 +300,7 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 	case "invisible-light":
 		return runOriginalInvisibleLightMapCase(t, cf, obj, tc), nil, ""
 	case "weapon", "armor", "ammo", "team":
-		result, fields := runOriginalMapModifierXferCase(t, cf, obj, tc)
+		result, fields := runOriginalMapModifierXferCase(t, cf, obj, tc, transferInventory)
 		return result, fields, ""
 	case "spell-reward", "ability-reward", "field-guide":
 		result, fields := runOriginalMapRewardXferCase(t, cf, obj, tc, transferInventory)

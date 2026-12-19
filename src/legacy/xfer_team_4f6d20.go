@@ -1,17 +1,15 @@
 package legacy
 
+import objectlib "github.com/opennox/libs/object"
+
 const teamXferCurrentVersion4F6D20 = uint16(60)
 
 // teamXferDeps4F6D20 exposes every observable object, modifier, flag-update,
 // stream, mode, and inventory access in GAME.EXE 004F6D20. Pointer-bearing
 // identities remain generic so this contract cannot inherit PE32 width.
 type teamXferDeps4F6D20[O, I any, S comparable, M, U any] struct {
-	loadStateFrame  func(O) uint32
-	storeStateFrame func(O, uint32)
-	rwVersion       func(uint16) uint16
-	mapReadWrite    func(O, int32) int32
+	mapObjectTransferDeps[O]
 
-	readMode           func() int32
 	loadModifierData   func(O) I
 	loadModifierSlot   func(I, int) S
 	modifierNameLength func(S) uint32
@@ -28,36 +26,18 @@ type teamXferDeps4F6D20[O, I any, S comparable, M, U any] struct {
 	storeUpdatePositionX func(U, float32)
 	loadPositionY        func(O) float32
 	storeUpdatePositionY func(U, float32)
-
-	transferInventory func(uint16, O, int32) int32
 }
 
-// teamXfer4F6D20 preserves the original PE32 transfer semantics while every
-// object-owned identity remains native-width. In particular it preserves:
-//
-//   - the entry StateFrame cache, signed version gate, and common-object prefix;
-//   - one modifier-direction read and four low-byte name transfers;
-//   - the live write-slot reload after each name-length callback;
-//   - read-side modifier application before the live class/update/position
-//     accesses used to reset a team flag's home position;
-//   - a live StateFrame reload, exact-one inventory gate, and success-only
-//     StateFrame restoration.
-//
-// There are intentionally no nil guards. The original faults at the first
-// dereference reached in an invalid object-owned record. Stream callback
-// return values are ignored just as they were by the original routine.
+// teamXfer4F6D20 transfers modifiers and resets a loaded team flag's home to
+// its map position.
 func teamXfer4F6D20[O, I any, S comparable, M, U any](
 	object O,
 	deps teamXferDeps4F6D20[O, I, S, M, U],
 ) int32 {
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(teamXferCurrentVersion4F6D20)
-	version := int16(versionWord)
-	if version > int16(teamXferCurrentVersion4F6D20) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
+	versionWord, ok := deps.transferObject(object, teamXferCurrentVersion4F6D20)
+	if !ok {
 		return 0
 	}
 
@@ -65,7 +45,7 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 		modifiers := readMapModifierSlots(deps.rwByte, deps.readModifierName, deps.modifierIDByName, deps.modifierByID)
 		deps.applyModifiers(object, modifiers, ^uint32(0))
 
-		if deps.loadObjClass(object)&0x10000000 != 0 {
+		if deps.loadObjClass(object)&uint32(objectlib.ClassFlag) != 0 {
 			update := deps.loadUpdateData(object)
 			x := deps.loadPositionX(object)
 			deps.storeUpdatePositionX(update, x)
@@ -77,12 +57,5 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 		writeMapModifierSlots(data, deps.loadModifierSlot, deps.modifierNameLength, deps.rwByte, deps.rwModifierName)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

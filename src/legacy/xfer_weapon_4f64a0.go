@@ -18,12 +18,8 @@ type weaponXferDeps4F64A0[
 	P comparable,
 	W any,
 ] struct {
-	loadStateFrame  func(O) uint32
-	storeStateFrame func(O, uint32)
-	rwVersion       func(uint16) uint16
-	mapReadWrite    func(O, int32) int32
+	mapObjectTransferDeps[O]
 
-	readMode                  func() int32
 	applyLegacyEmptyModifiers func(O)
 	loadModifierData          func(O) I
 	loadModifierSlot          func(I, int) S
@@ -45,7 +41,7 @@ type weaponXferDeps4F64A0[
 	storeChargeCurrent func(U, uint8)
 	storeChargeMaximum func(U, uint8)
 	storeChargeValue   func(U, int32)
-	gameFlag4096       func() bool
+	questMode          func() bool
 
 	unitGetHP           func(O) uint16
 	rwWord              func(uint16) uint16
@@ -61,25 +57,12 @@ type weaponXferDeps4F64A0[
 	storeHealthMaximum  func(H, uint16)
 	storeHealthBaseline func(H, uint16) // GAME.EXE 004F67C6 writes HealthData +0x02.
 
-	loadUpdateData    func(O) W
-	rwResaleFlags     func(W)
-	transferInventory func(uint16, O, int32) int32
+	loadUpdateData func(O) W
+	rwResaleFlags  func(W)
 }
 
-// weaponXfer4F64A0 preserves the original PE32 transfer semantics while
-// keeping all object identities native-width. In particular it preserves:
-//
-//   - the signed version gate and zero-extended inventory version;
-//   - the single cached modifier-mode read and exact-one legacy shortcut;
-//   - four low-byte modifier-name transfers with live write-slot reloads;
-//   - the version-62 subclass exception and cached charge validation values;
-//   - the HP clamp, short-circuit mode gates, and live fallback reloads;
-//   - the version-63 dummy byte, version-64 update field, and failure prefixes;
-//   - StateFrame restoration only after the complete suffix succeeds.
-//
-// There are intentionally no nil guards. The original faults at the first
-// dereference that an invalid object-owned record reaches. Stream callback
-// return values are likewise ignored by the original routine.
+// weaponXfer4F64A0 transfers charges and durability for the recorded version.
+// In read mode, versions before 11 apply only the empty modifier list.
 func weaponXfer4F64A0[
 	O, I any,
 	S comparable,
@@ -88,14 +71,11 @@ func weaponXfer4F64A0[
 	W any,
 ](object O, deps weaponXferDeps4F64A0[O, I, S, M, U, H, P, W]) int32 {
 	savedStateFrame := deps.loadStateFrame(object)
-	versionWord := deps.rwVersion(weaponXferCurrentVersion4F64A0)
+	versionWord, ok := deps.transferObject(object, weaponXferCurrentVersion4F64A0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(weaponXferCurrentVersion4F64A0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	// 004F650B reads this mode once and reuses it for both the pre-v11
 	// shortcut and the normal modifier direction.
@@ -151,7 +131,7 @@ func weaponXfer4F64A0[
 			valid := scratchByte <= oldMaximum &&
 				newValue >= 0 && newValue <= oldValue &&
 				newMaximum == oldMaximum
-			if !deps.gameFlag4096() || valid {
+			if !deps.questMode() || valid {
 				deps.storeChargeCurrent(use, scratchByte)
 				deps.storeChargeMaximum(use, newMaximum)
 				deps.storeChargeValue(use, newValue)
@@ -175,7 +155,7 @@ func weaponXfer4F64A0[
 			if !direct {
 				direct = deps.notMultiplayer() == 1
 			}
-			if !direct && deps.gameFlag4096() {
+			if !direct && deps.questMode() {
 				direct = deps.anyTrackedPlayers() != 0
 			}
 
@@ -206,12 +186,5 @@ func weaponXfer4F64A0[
 		deps.rwResaleFlags(deps.loadUpdateData(object))
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

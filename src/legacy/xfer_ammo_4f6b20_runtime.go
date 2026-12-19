@@ -10,7 +10,7 @@ type ammoXferNativeDeps4F6B20 struct {
 	modifierIDByName  func(string) int32
 	modifierByID      func(int32) *server.ModifierEff
 	applyModifiers    func(*server.Object, *server.ModifierInitData)
-	gameFlag4096      func() bool
+	questMode         func() bool
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
@@ -26,12 +26,10 @@ func ammoXferRuntimeDeps4F6B20() ammoXferNativeDeps4F6B20 {
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
 		},
-		gameFlag4096: func() bool {
+		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -75,26 +73,9 @@ func ammoXferNative4F6B20(
 			*server.ModifierEff,
 			*server.AmmoUseData,
 		]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUseData: func(object *server.Object) *server.AmmoUseData {
 				return object.UseDataAmmo()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			loadModifierData: func(object *server.Object) *server.ModifierInitData {
 				return object.InitDataModifier()
@@ -122,10 +103,9 @@ func ammoXferNative4F6B20(
 					TrailingWord: tail,
 				})
 			},
-			loadUseByte:       ammoXferLoadUseByteNative4F6B20,
-			storeUseByte:      ammoXferStoreUseByteNative4F6B20,
-			gameFlag4096:      deps.gameFlag4096,
-			transferInventory: deps.transferInventory,
+			loadUseByte:  ammoXferLoadUseByteNative4F6B20,
+			storeUseByte: ammoXferStoreUseByteNative4F6B20,
+			questMode:    deps.questMode,
 		},
 	)
 }

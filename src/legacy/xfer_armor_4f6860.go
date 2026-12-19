@@ -12,12 +12,8 @@ type armorXferDeps4F6860[
 	A comparable,
 	W any,
 ] struct {
-	loadStateFrame  func(O) uint32
-	storeStateFrame func(O, uint32)
-	rwVersion       func(uint16) uint16
-	mapReadWrite    func(O, int32) int32
+	mapObjectTransferDeps[O]
 
-	readMode                  func() int32
 	applyLegacyEmptyModifiers func(O)
 	loadModifierData          func(O) I
 	loadModifierSlot          func(I, int) S
@@ -35,7 +31,7 @@ type armorXferDeps4F6860[
 	loadHealthMaximum   func(H) uint16
 	switchToSolo        func() int32
 	notMultiplayer      func() int32
-	gameFlag4096        func() bool
+	questMode           func() bool
 	anyTrackedPlayers   func() int32
 	unitSetHP           func(O, uint16)
 	loadTypeIndex       func(O) uint16
@@ -44,25 +40,13 @@ type armorXferDeps4F6860[
 	storeHealthMaximum  func(H, uint16)
 	storeHealthBaseline func(H, uint16) // GAME.EXE 004F6A82 writes HealthData +0x02.
 
-	rwDummyByte       func()
-	loadUpdateData    func(O) W
-	rwResaleFlags     func(W)
-	transferInventory func(uint16, O, int32) int32
+	rwDummyByte    func()
+	loadUpdateData func(O) W
+	rwResaleFlags  func(W)
 }
 
-// armorXfer4F6860 preserves the original PE32 transfer semantics while
-// keeping all object identities native-width. In particular it preserves:
-//
-//   - the entry StateFrame cache, signed version gate, and sign-extended common version;
-//   - one cached modifier-mode read and the exact-one pre-v11 shortcut;
-//   - four low-byte modifier-name transfers with live write-slot reloads;
-//   - the HP clamp, exact-one apply gate, short-circuit predicates, and live fallback loads;
-//   - the version-61 dummy byte, version-62 update field, and failure prefixes;
-//   - StateFrame restoration only after the complete suffix succeeds.
-//
-// There are intentionally no nil guards. The original faults at the first
-// dereference reached in an invalid object-owned record. Stream callback
-// return values are likewise ignored by the original routine.
+// armorXfer4F6860 transfers durability starting in version 41.
+// In read mode, versions before 11 apply only the empty modifier list.
 func armorXfer4F6860[
 	O, I any,
 	S comparable,
@@ -71,14 +55,11 @@ func armorXfer4F6860[
 	W any,
 ](object O, deps armorXferDeps4F6860[O, I, S, M, H, A, W]) int32 {
 	savedStateFrame := deps.loadStateFrame(object)
-	versionWord := deps.rwVersion(armorXferCurrentVersion4F6860)
+	versionWord, ok := deps.transferObject(object, armorXferCurrentVersion4F6860)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(armorXferCurrentVersion4F6860) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	// 004F68C8 loads the mode once and reuses that value for both the legacy
 	// shortcut and the normal modifier direction.
@@ -108,7 +89,7 @@ func armorXfer4F6860[
 			if !direct {
 				direct = deps.notMultiplayer() == 1
 			}
-			if !direct && deps.gameFlag4096() {
+			if !direct && deps.questMode() {
 				direct = deps.anyTrackedPlayers() != 0
 			}
 
@@ -141,12 +122,5 @@ func armorXfer4F6860[
 		deps.rwResaleFlags(deps.loadUpdateData(object))
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

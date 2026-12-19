@@ -24,9 +24,7 @@ func teamXferRuntimeDeps4F6D20() teamXferNativeDeps4F6D20 {
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -44,24 +42,7 @@ func teamXferNative4F6D20(
 			*server.ModifierEff,
 			*server.FlagUpdateData4EA490,
 		]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadModifierData: func(object *server.Object) *server.ModifierInitData {
 				return object.InitDataModifier()
 			},
@@ -106,7 +87,6 @@ func teamXferNative4F6D20(
 			storeUpdatePositionY: func(update *server.FlagUpdateData4EA490, value float32) {
 				update.Home.Y = value
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

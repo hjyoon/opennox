@@ -310,7 +310,7 @@ func TestWeaponXferNativeRead4F64A0UsesNativeRecordsAndRestoresCount(t *testing.
 		}
 		applied = *attrs
 	}
-	deps.gameFlag4096 = func() bool { return true }
+	deps.questMode = func() bool { return true }
 	deps.unitSetHP = func(gotObject *server.Object, value uint16) {
 		if gotObject != object {
 			t.Fatalf("HP object = %p, want %p", gotObject, object)

@@ -10,7 +10,7 @@ type armorXferNativeDeps4F6860 struct {
 	modifierIDByName  func(string) int32
 	modifierByID      func(int32) *server.ModifierEff
 	applyModifiers    func(*server.Object, *server.ModifierInitData)
-	gameFlag4096      func() bool
+	questMode         func() bool
 	unitSetHP         func(*server.Object, uint16)
 	switchToSolo      func() int32
 	notMultiplayer    func() int32
@@ -31,7 +31,7 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
 		},
-		gameFlag4096: func() bool {
+		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
 		unitSetHP: func(object *server.Object, value uint16) {
@@ -49,9 +49,7 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 		armorClass: func(typeIndex uint16) *server.Modifier {
 			return srv.Modif.ArmorDefinitionByType_413270(int(typeIndex))
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -71,24 +69,7 @@ func armorXferNative4F6860(
 			*server.Modifier,
 			*server.WeaponArmorUpdateData,
 		]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			applyLegacyEmptyModifiers: func(object *server.Object) {
 				// Armor modifier application observes the four slots only. The PE32
 				// routine left TrailingWord uninitialized in this legacy branch.
@@ -134,7 +115,7 @@ func armorXferNative4F6860(
 			},
 			switchToSolo:      deps.switchToSolo,
 			notMultiplayer:    deps.notMultiplayer,
-			gameFlag4096:      deps.gameFlag4096,
+			questMode:         deps.questMode,
 			anyTrackedPlayers: deps.anyTrackedPlayers,
 			unitSetHP:         deps.unitSetHP,
 			loadTypeIndex: func(object *server.Object) uint16 {
@@ -161,7 +142,6 @@ func armorXferNative4F6860(
 			rwResaleFlags: func(data *server.WeaponArmorUpdateData) {
 				data.ResaleFlags = transferMapUint32_426AC0(cf, data.ResaleFlags)
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

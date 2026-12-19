@@ -162,33 +162,44 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 		*weaponXferTestProjectile4F64A0,
 		*weaponXferTestUpdate4F64A0,
 	]{
-		loadStateFrame: func(object *weaponXferTestObject4F64A0) uint32 {
-			w.field34Loads++
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return object.field34
-		},
-		storeStateFrame: func(object *weaponXferTestObject4F64A0, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *weaponXferTestObject4F64A0, version int32) int32 {
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
-		},
-		readMode: func() int32 {
-			index := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if index < len(w.modes) {
-				value = w.modes[index]
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
-			return value
+		mapObjectTransferDeps: mapObjectTransferDeps[*weaponXferTestObject4F64A0]{
+			loadStateFrame: func(object *weaponXferTestObject4F64A0) uint32 {
+				w.field34Loads++
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return object.field34
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *weaponXferTestObject4F64A0, version int32) int32 {
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if index < len(w.modes) {
+					value = w.modes[index]
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *weaponXferTestObject4F64A0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, weaponXferTestInventoryCall4F64A0{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *weaponXferTestObject4F64A0, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
 		},
 		applyLegacyEmptyModifiers: func(object *weaponXferTestObject4F64A0) {
 			w.legacyApplications++
@@ -307,14 +318,14 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 			data.value = value
 			w.event(fmt.Sprintf("store-charge-value:%d", value))
 		},
-		gameFlag4096: func() bool {
+		questMode: func() bool {
 			index := w.flagCalls
 			w.flagCalls++
 			value := false
 			if index < len(w.flagOutputs) {
 				value = w.flagOutputs[index]
 			}
-			w.event(fmt.Sprintf("game-flag-4096:%d=%t", index+1, value))
+			w.event(fmt.Sprintf("quest-mode:%d=%t", index+1, value))
 			return value
 		},
 		unitGetHP: func(object *weaponXferTestObject4F64A0) uint16 {
@@ -398,15 +409,6 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 			w.updateTransfers++
 			w.event("rw-update-field4")
 			update.resaleFlags++
-		},
-		transferInventory: func(version uint16, object *weaponXferTestObject4F64A0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, weaponXferTestInventoryCall4F64A0{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
 		},
 	}
 }

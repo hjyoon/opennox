@@ -271,7 +271,7 @@ func TestAmmoXferNativeRead4F6B20UsesCachedAmmoAndRestoresCount(t *testing.T) {
 		}
 		applied = *attrs
 	}
-	deps.gameFlag4096 = func() bool { return true }
+	deps.questMode = func() bool { return true }
 	deps.transferInventory = func(version uint16, gotObject *server.Object, count int32) int32 {
 		inventoryCalls = append(inventoryCalls, ammoXferNativeInventoryCall4F6B20{
 			version: version,

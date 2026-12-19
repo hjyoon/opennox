@@ -109,35 +109,46 @@ func (w *teamXferTestWorld4F6D20) deps() teamXferDeps4F6D20[
 		int32,
 		*teamXferTestUpdate4F6D20,
 	]{
-		loadStateFrame: func(object *teamXferTestObject4F6D20) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		storeStateFrame: func(object *teamXferTestObject4F6D20, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *teamXferTestObject4F6D20, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
-		},
-		readMode: func() int32 {
-			index := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if index < len(w.modes) {
-				value = w.modes[index]
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
-			return value
+		mapObjectTransferDeps: mapObjectTransferDeps[*teamXferTestObject4F6D20]{
+			loadStateFrame: func(object *teamXferTestObject4F6D20) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *teamXferTestObject4F6D20, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if index < len(w.modes) {
+					value = w.modes[index]
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *teamXferTestObject4F6D20, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, teamXferTestInventoryCall4F6D20{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *teamXferTestObject4F6D20, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
 		},
 		loadModifierData: func(object *teamXferTestObject4F6D20) *teamXferTestModifierData4F6D20 {
 			w.modifierDataLoads++
@@ -229,15 +240,6 @@ func (w *teamXferTestWorld4F6D20) deps() teamXferDeps4F6D20[
 			w.updatePositionYStores++
 			update.y = value
 			w.event("store-update-position-y")
-		},
-		transferInventory: func(version uint16, object *teamXferTestObject4F6D20, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, teamXferTestInventoryCall4F6D20{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
-			return w.inventoryResult
 		},
 	}
 }

@@ -12,7 +12,7 @@ type weaponXferNativeDeps4F64A0 struct {
 	modifierIDByName  func(string) int32
 	modifierByID      func(int32) *server.ModifierEff
 	applyModifiers    func(*server.Object, *server.ModifierInitData)
-	gameFlag4096      func() bool
+	questMode         func() bool
 	unitSetHP         func(*server.Object, uint16)
 	switchToSolo      func() int32
 	notMultiplayer    func() int32
@@ -33,7 +33,7 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
 		},
-		gameFlag4096: func() bool {
+		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
 		unitSetHP: func(object *server.Object, value uint16) {
@@ -51,9 +51,7 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 		projectileClass: func(typeIndex uint16) *server.Modifier {
 			return srv.Modif.WeaponDefinitionByType_413250(int(typeIndex))
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -74,24 +72,7 @@ func weaponXferNative4F64A0(
 			*server.Modifier,
 			*server.WeaponArmorUpdateData,
 		]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			applyLegacyEmptyModifiers: func(object *server.Object) {
 				attrs := server.ModifierInitData{}
 				forced := object.Class().Has(objectlib.ClassWand) &&
@@ -160,7 +141,7 @@ func weaponXferNative4F64A0(
 			storeChargeValue: func(data *server.WandUseData, value int32) {
 				data.Progress = uint32(value)
 			},
-			gameFlag4096: deps.gameFlag4096,
+			questMode: deps.questMode,
 			unitGetHP: func(object *server.Object) uint16 {
 				return server.UnitGetHP4EE780(object)
 			},
@@ -196,7 +177,6 @@ func weaponXferNative4F64A0(
 			rwResaleFlags: func(data *server.WeaponArmorUpdateData) {
 				data.ResaleFlags = transferMapUint32_426AC0(cf, data.ResaleFlags)
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

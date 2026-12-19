@@ -103,39 +103,50 @@ func (w *ammoXferTestWorld4F6B20) deps() ammoXferDeps4F6B20[
 		int32,
 		*ammoXferTestUse4F6B20,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*ammoXferTestObject4F6B20]{
+			loadStateFrame: func(object *ammoXferTestObject4F6B20) uint32 {
+				w.field34Loads++
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return object.field34
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *ammoXferTestObject4F6B20, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if index < len(w.modes) {
+					value = w.modes[index]
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *ammoXferTestObject4F6B20, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, ammoXferTestInventoryCall4F6B20{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *ammoXferTestObject4F6B20, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
+		},
 		loadUseData: func(object *ammoXferTestObject4F6B20) *ammoXferTestUse4F6B20 {
 			w.useDataLoads++
 			w.event("load-use-data")
 			return object.use
-		},
-		loadStateFrame: func(object *ammoXferTestObject4F6B20) uint32 {
-			w.field34Loads++
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return object.field34
-		},
-		storeStateFrame: func(object *ammoXferTestObject4F6B20, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *ammoXferTestObject4F6B20, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
-		},
-		readMode: func() int32 {
-			index := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if index < len(w.modes) {
-				value = w.modes[index]
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
-			return value
 		},
 		loadModifierData: func(object *ammoXferTestObject4F6B20) *ammoXferTestModifierData4F6B20 {
 			w.modifierDataLoads++
@@ -201,19 +212,10 @@ func (w *ammoXferTestWorld4F6B20) deps() ammoXferDeps4F6B20[
 			w.event(fmt.Sprintf("store-use-byte:%d:%d", index, value))
 			data.bytes[index] = value
 		},
-		gameFlag4096: func() bool {
+		questMode: func() bool {
 			w.questCalls++
-			w.event(fmt.Sprintf("game-flag-4096:%t", w.quest))
+			w.event(fmt.Sprintf("quest-mode:%t", w.quest))
 			return w.quest
-		},
-		transferInventory: func(version uint16, object *ammoXferTestObject4F6B20, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, ammoXferTestInventoryCall4F6B20{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
-			return w.inventoryResult
 		},
 	}
 }
@@ -338,7 +340,7 @@ func TestAmmoXfer4F6B20ReadModifiersAndQuestChargeOrder(t *testing.T) {
 		"apply-modifiers",
 		"rw-byte:5:0",
 		"rw-byte:6:0",
-		"game-flag-4096:true",
+		"quest-mode:true",
 		"store-use-byte:2:0",
 		"store-use-byte:1:161",
 		"store-use-byte:0:178",

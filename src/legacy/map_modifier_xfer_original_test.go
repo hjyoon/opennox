@@ -15,13 +15,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// The original entrypoints run the four-slot modifier record and its surrounding
-// equipment or flag fields, with only the game definition services supplied.
+// The original entrypoints transfer modifiers, equipment or flag fields, and
+// the inventory count. The fixture supplies the game definition services and
+// the inventory loader's result.
 func TestOriginalMapModifierTransfers(t *testing.T) {
-	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_MODIFIER_XFER", "testdata/map_modifier_xfer_original.json", 30)
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_MODIFIER_XFER", "testdata/map_modifier_xfer_original.json", 42)
 }
 
-func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) (int32, []uint32) {
+func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase, transferInventory func(uint16, *server.Object, int32) int32) (int32, []uint32) {
 	t.Helper()
 	noxflags.SetGame(tc.Flags)
 	const typeName = "MapModifierFixture"
@@ -94,6 +95,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		deps := weaponXferRuntimeDeps4F64A0()
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
 		deps.switchToSolo, deps.unitSetHP = restoreSolo, setHP
+		deps.transferInventory = transferInventory
 		result = weaponXferNative4F64A0(cf, obj, deps)
 		fields = equipmentFields()
 	case "armor":
@@ -101,6 +103,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		deps := armorXferRuntimeDeps4F6860()
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
 		deps.switchToSolo, deps.unitSetHP = restoreSolo, setHP
+		deps.transferInventory = transferInventory
 		result = armorXferNative4F6860(cf, obj, deps)
 		fields = equipmentFields()
 	case "ammo":
@@ -109,6 +112,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		obj.UseData.Ptr = unsafe.Pointer(use)
 		deps := ammoXferRuntimeDeps4F6B20()
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
+		deps.transferInventory = transferInventory
 		result = ammoXferNative4F6B20(cf, obj, deps)
 		fields = []uint32{uint32(use.CapacityOrReloadCount), uint32(use.RemainingCharges), uint32(use.InfiniteAmmo)}
 	case "team":
@@ -118,6 +122,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		obj.UpdateData = unsafe.Pointer(flag)
 		deps := teamXferRuntimeDeps4F6D20()
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
+		deps.transferInventory = transferInventory
 		result = teamXferNative4F6D20(cf, obj, deps)
 		fields = []uint32{math.Float32bits(flag.Home.X), math.Float32bits(flag.Home.Y)}
 	}

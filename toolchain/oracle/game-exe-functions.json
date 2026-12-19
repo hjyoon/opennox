@@ -4767,6 +4767,13 @@
       "purpose": "Examines only the event code and toggles the inventory on pointer event 7. PE32 file offset 0x066550."
     },
     {
+      "name": "drawInventoryHUD_466580",
+      "address": "0x00466580",
+      "size": 149,
+      "sha256": "33912dc39bb346e03f5cd22c2074b93eade338e5d7d051a20ccf874b2d350a34",
+      "purpose": "Draws the correct inventory HUD image for the animation state and writes the white color word. Emits a text draw only when the inventory binding exists. PE32 file offset 0x066580."
+    },
+    {
       "name": "sub_466660_inventory_tooltip",
       "address": "0x00466660",
       "size": 383,

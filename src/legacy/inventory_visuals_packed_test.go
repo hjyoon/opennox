@@ -23,6 +23,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -259,4 +260,134 @@ func TestInventoryPackedColorsAgainstGAMEEXE(t *testing.T) {
 		t.Fatalf("%d of %d inventory draws differ from GAME.EXE: %v", differences, len(cases), mismatches)
 	}
 	t.Logf("matched %d inventory draws and %d pixel words", len(cases), checkedPixels)
+}
+
+type inventoryOverlayTestRenderer struct {
+	inventoryPackedTestRenderer
+	images [][2]int
+}
+
+func (r *inventoryOverlayTestRenderer) DrawImageAt(_ *noxrender.Image, pos image.Point) {
+	r.images = append(r.images, [2]int{pos.X, pos.Y})
+}
+
+func TestInventoryOverlaysAgainstGAMEEXE(t *testing.T) {
+	const palette, initialInk = 0x001F7FFF, 0x07770777
+	initialBounds := [8]int32{1, 2, 3, 4, 5, 6, 7, 8}
+	type overlayCase struct {
+		Kind                 string
+		Point                [2]int
+		Palette              uint32
+		Opened               uint8
+		HasKey, Quest, Lives bool
+		Sharing              uint32
+		Count                int32
+		Ink                  uint32
+		Texts                []inventoryPackedText
+		Images               [][2]int
+		Bounds               [8]int32
+	}
+	hud := overlayCase{Kind: "hud", Point: [2]int{4, 12}, Palette: palette, Ink: palette,
+		Images: [][2]int{{4, 12}}, Bounds: initialBounds}
+	bound := hud
+	bound.HasKey = true
+	bound.Texts = []inventoryPackedText{{"V", [4]int{23, 114}, palette}}
+	quest := overlayCase{Kind: "status", Point: [2]int{4, 12}, Palette: palette, Quest: true, Lives: true,
+		Sharing: 1, Count: 4, Ink: palette, Texts: []inventoryPackedText{{"X 4", [4]int{30, 26}, palette}},
+		Images: [][2]int{{-48, -36}, {12, -36}}, Bounds: [8]int32{-20, -3, 40, 37, 46, 2, 106, 42}}
+	cases := []overlayCase{hud, bound, quest}
+	if path := os.Getenv("NOX_ORIGINAL_INVENTORY_OVERLAYS"); path != "" {
+		payload, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(payload, &cases); err != nil {
+			t.Fatal(err)
+		}
+		if len(cases) == 0 {
+			t.Fatal("empty GAME.EXE inventory overlay fixture")
+		}
+	}
+
+	render := &inventoryOverlayTestRenderer{
+		inventoryPackedTestRenderer: inventoryPackedTestRenderer{meterRasterTestRenderer: meterRasterTestRenderer{noxrender.NewRender(nil, nil)}},
+	}
+	t.Cleanup(render.Part.Free)
+	loadRenderTestFonts(t, render.GetFonts())
+	data, free := noxrender.NewRenderData()
+	t.Cleanup(free)
+	render.SetData(data)
+	windows := gui.NewHigh(nil)
+	t.Cleanup(windows.DestroyAll)
+	win := windows.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 34, 122, nil)
+	front := &inventoryPackedTestClient{clientMeterWindowTestClient: clientMeterWindowTestClient{render: render}}
+
+	animation := memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0)
+	bounds := memmap.PtrT[[8]int32](0x5D4594, inventoryExtraLivesBoundsOffset_6D4A68)
+	lives := memmap.PtrInt32(0x5D4594, inventoryExtraLivesCountOffset_6D4B30)
+	yellow := memmap.PtrUint32(0x852978, defaultPaleYellowColorOffset_852978)
+	itemEnchants := memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C)
+	playerEnchants := memmap.PtrUint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20)
+	oldAnimation, oldBounds, oldLives, oldYellow, oldWhite := *animation, *bounds, *lives, *yellow, clientRenderColors.white
+	oldItemEnchants, oldPlayerEnchants := *itemEnchants, *playerEnchants
+	oldClient, oldFrame, oldLifeImage, oldSharing := GetClient, gameFrameHook, inventoryExtraLives, serverKeySharingMode_716624
+	oldQuest := noxflags.GetGame() & noxflags.GameModeQuest
+	t.Cleanup(func() {
+		*animation, *bounds, *lives, *yellow, clientRenderColors.white = oldAnimation, oldBounds, oldLives, oldYellow, oldWhite
+		*itemEnchants, *playerEnchants = oldItemEnchants, oldPlayerEnchants
+		GetClient, gameFrameHook, inventoryExtraLives, serverKeySharingMode_716624 = oldClient, oldFrame, oldLifeImage, oldSharing
+		noxflags.UnsetGame(noxflags.GameModeQuest)
+		noxflags.SetGame(oldQuest)
+	})
+	*itemEnchants, *playerEnchants = 0, 0
+	GetClient = func() Client { return front }
+	gameFrameHook = func() uint32 { return 5 }
+	var frames [3]noxrender.ImageHandle
+	lifeAnim := &ImageRefAnim{FrameImages: &frames[0], FrameCount: uint8(len(frames))}
+	lifeImage := &ImageRef{RefKind: ImageRefAnimated, IndexOrAnimation: unsafe.Pointer(lifeAnim)}
+
+	differences, texts, images := 0, 0, 0
+	for _, tc := range cases {
+		render.texts, render.images = render.texts[:0], render.images[:0]
+		data.SetTextColorPacked(initialInk)
+		clientRenderColors.white, *yellow = tc.Palette, tc.Palette
+		*animation, *bounds, *lives = tc.Opened, initialBounds, tc.Count
+		serverKeySharingMode_716624 = tc.Sharing
+		noxflags.UnsetGame(noxflags.GameModeQuest)
+		if tc.Quest {
+			noxflags.SetGame(noxflags.GameModeQuest)
+		}
+		inventoryExtraLives = nil
+		if tc.Lives {
+			inventoryExtraLives = lifeImage
+		}
+		front.withBinding = tc.HasKey
+		x, y := tc.Point[0], tc.Point[1]
+		switch tc.Kind {
+		case "hud":
+			win.SetPos(image.Pt(x, y))
+			if drawInventoryHUD_466580(win, win.DrawData()) != 1 {
+				t.Fatal("inventory HUD did not handle draw")
+			}
+		case "status":
+			clientInventoryDrawStatusIcons(render, int32(x), int32(y))
+		default:
+			t.Fatalf("unknown inventory overlay %q", tc.Kind)
+		}
+		texts += len(tc.Texts)
+		images += len(tc.Images)
+		if slices.Equal(render.texts, tc.Texts) && slices.Equal(render.images, tc.Images) &&
+			data.TextColorPacked() == tc.Ink && *bounds == tc.Bounds {
+			continue
+		}
+		differences++
+		if differences <= 6 {
+			t.Logf("%s at %v: text=%v want %v, images=%v want %v, color=%08x want %08x, bounds=%v want %v",
+				tc.Kind, tc.Point, render.texts, tc.Texts, render.images, tc.Images, data.TextColorPacked(), tc.Ink, *bounds, tc.Bounds)
+		}
+	}
+	if differences != 0 {
+		t.Fatalf("%d of %d inventory overlays differ from GAME.EXE", differences, len(cases))
+	}
+	t.Logf("matched %d inventory overlays, %d text and %d image calls", len(cases), texts, images)
 }

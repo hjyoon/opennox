@@ -114,9 +114,9 @@ func inventoryStatusTooltip(packed uint32) int32 {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		point := ntype.Point32{X: int32(x), Y: int32(packed >> 16)}
 		switch {
-		case inventoryPointInRect(&point, 0x5D4594, 1049812):
+		case inventoryPointInRect(&point, 0x5D4594, inventoryExtraLivesBoundsOffset_6D4A68):
 			text = inventoryLocalizedString("thing.db:AnkhGUI")
-		case inventoryPointInRect(&point, 0x5D4594, 1049828) && serverKeySharingMode_716624 == 1:
+		case inventoryPointInRect(&point, 0x5D4594, inventorySharedKeyBoundsOffset_6D4A78) && serverKeySharingMode_716624 == 1:
 			text = inventoryLocalizedString("GeneralPrint:TooltipKeyIcon")
 		}
 	}

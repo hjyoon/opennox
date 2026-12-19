@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
-	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -116,7 +115,7 @@ func newInventoryWindow() *gui.Window {
 	hud.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	setInventoryCallbacks(hud, abi.hud, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(inventoryFramePointerEvent(ev.EventCode()))
-	}, drawInventoryHUD, nil)
+	}, drawInventoryHUD_466580, nil)
 	hud.DrawData().BgImageHnd = Nox_xxx_gLoadImg("CurrentWeapon").C()
 	hud.DrawData().HlImageHnd = Nox_xxx_gLoadImg("CurrentWeaponLit").C()
 	windowFieldOffset46AE40(hud, -1, 0)
@@ -163,7 +162,9 @@ func handleInventoryToggle(event int) int32 {
 	}
 }
 
-func drawInventoryHUD(win *gui.Window, draw *gui.WindowData) int {
+// drawInventoryHUD_466580 draws the inventory button and its assigned key.
+// GAME.EXE PE32 file offset 0x066580.
+func drawInventoryHUD_466580(win *gui.Window, draw *gui.WindowData) int {
 	render := GetClient().R2()
 	pos := win.GlobalPos()
 	handle := draw.BgImageHnd
@@ -171,9 +172,11 @@ func drawInventoryHUD(win *gui.Window, draw *gui.WindowData) int {
 		handle = draw.HlImageHnd
 	}
 	render.DrawImageAt(render.GetBag().AsImage(handle), pos)
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
 	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
-	render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, pos.Add(image.Pt(19, 102)))
+	if key != "" {
+		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, pos.Add(image.Pt(19, 102)))
+	}
 	return 1
 }
 

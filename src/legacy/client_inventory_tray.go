@@ -15,6 +15,10 @@ const (
 	inventoryImageBase          = 0
 	inventoryImageIdentifyBase  = 1
 	inventoryImageSharedKeyMode = 24
+
+	inventoryExtraLivesBoundsOffset_6D4A68 = 0x6D4A68 - 0x5D4594
+	inventorySharedKeyBoundsOffset_6D4A78  = 0x6D4A78 - 0x5D4594
+	inventoryExtraLivesCountOffset_6D4B30  = 0x6D4B30 - 0x5D4594
 )
 
 // drawInventoryWindow_463430 draws the tray and advances its slide animation.
@@ -98,14 +102,14 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 		if len(frames) != 0 {
 			draw(frames[gameFrame()%uint32(len(frames))], x-58, y-53)
 		}
-		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, 1050012)))
+		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, inventoryExtraLivesCountOffset_6D4B30)))
 		render.Data().SetTextColorPacked(memmap.Uint32(0x852978, defaultPaleYellowColorOffset_852978))
 		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), text, image.Pt(int(x+20), int(y+9)))
-		*memmap.PtrT[[4]int32](0x5D4594, 1049812) = [4]int32{x - 30, y - 20, x + 30, y + 20}
+		*memmap.PtrT[[4]int32](0x5D4594, inventoryExtraLivesBoundsOffset_6D4A68) = [4]int32{x - 30, y - 20, x + 30, y + 20}
 	}
 	if serverKeySharingMode_716624 != 0 {
 		x, y = x+66, y+5
 		drawInventoryImage(render, inventoryImageSharedKeyMode, x-64, y-58)
-		*memmap.PtrT[[4]int32](0x5D4594, 1049828) = [4]int32{x - 30, y - 20, x + 30, y + 20}
+		*memmap.PtrT[[4]int32](0x5D4594, inventorySharedKeyBoundsOffset_6D4A78) = [4]int32{x - 30, y - 20, x + 30, y + 20}
 	}
 }

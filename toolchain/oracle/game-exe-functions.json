@@ -10374,6 +10374,20 @@
       "purpose": "Sends the cancel notice when the UDP transfer is active, then retires its archive and receiver state. PE32 file offset 0x0ABA90."
     },
     {
+      "name": "readLegacyMapDrawable_4ABDA0",
+      "address": "0x004ABDA0",
+      "size": 636,
+      "sha256": "388c448ef8c193101d76dbfc1a87566545fe7ddbcf222b98962af1704f6e0435",
+      "purpose": "Loads the common drawable fields before base version 61. Transfers integer X and Y together, and reads floating-point coordinates separately when the record versions permit them. PE32 file offset 0xABDA0."
+    },
+    {
+      "name": "readMapDrawable_4AC020",
+      "address": "0x004AC020",
+      "size": 656,
+      "sha256": "a36a8395449fe91cdc92acfa57ba2d81ca01b68f3bd17c07f81dadc1e9f84fcc",
+      "purpose": "Reads the signed base version, dispatches legacy records, and loads the shared drawable fields including the optional extension and its version-gated script and decay fields. PE32 file offset 0xAC020."
+    },
+    {
       "name": "loadClientMap_4AC2B0",
       "address": "0x004AC2B0",
       "size": 860,
@@ -10444,11 +10458,25 @@
       "purpose": "Refreshes colors and floor state after closing the stream. Resets local polygon tracking and restores the backup quickbar when entering a chat map. PE32 file offset 0xAC584."
     },
     {
+      "name": "readClientMapImmobileObject_4AC7B0",
+      "address": "0x004AC7B0",
+      "size": 453,
+      "sha256": "76ffbf3e426231d22c9dd1b12088c52e8f5f9db624bf435ead46a68d55d9d615",
+      "purpose": "Loads door angles and locks or trigger dimensions from the immobile object record. Seeds the extra wall direction with the door angle before passing the addressed wall tile. PE32 file offset 0xAC7B0."
+    },
+    {
       "name": "transferDrawableColorLight_4AC980",
       "address": "0x004AC980",
       "size": 1148,
       "sha256": "3fa12f60439fdf8ddf9f2b89576976130188f8e0fef945278045d5f4bf1a08f5",
       "purpose": "Transfers client ColorLight fields. Clamps pre-version 2 intensity after checking the float and signed fixed-point values, uses the low type-index byte to seed the version 41 transfer, and rebuilds the keyframe counts and starting rotation when reading. PE32 file offset 0xAC980."
+    },
+    {
+      "name": "readClientMapPressurePlate_4ACEF0",
+      "address": "0x004ACEF0",
+      "size": 333,
+      "sha256": "00aa4d693dbbd8f4c581c46f955b4eb3bef78939404eec74b24303527e8c717e",
+      "purpose": "Activates the pressure plate, reads both dimensions through the same DWORD, initializes the two RGB outlines, and transfers each outline channel into its initialized byte from version 41. PE32 file offset 0xACEF0."
     },
     {
       "name": "clearBlitBackBufferCopyCounter_4AD113",

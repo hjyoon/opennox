@@ -151,7 +151,11 @@ func readLegacyMapDrawable_4ABDA0(typeIndex int32, baseVersion, objectVersion in
 	objectExtent, objectFlags := stream.uint32(), stream.uint32()
 	var position image.Point
 	if objectVersion < 40 || baseVersion < 4 {
-		position = image.Pt(int(int32(stream.uint32())), int(int32(stream.uint32())))
+		var coordinates [8]byte
+		stream.transfer(coordinates[:])
+		x := int32(binary.LittleEndian.Uint32(coordinates[:4]))
+		y := int32(binary.LittleEndian.Uint32(coordinates[4:]))
+		position = image.Pt(int(x), int(y))
 	} else {
 		x := math.Float32frombits(stream.uint32())
 		y := math.Float32frombits(stream.uint32())
@@ -294,7 +298,10 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 			}
 			wallDirection := direction
 			if objectVersion >= 41 {
-				wallDirection = stream.uint32()
+				var directionBytes [4]byte
+				binary.LittleEndian.PutUint32(directionBytes[:], direction)
+				stream.transfer(directionBytes[:])
+				wallDirection = binary.LittleEndian.Uint32(directionBytes[:])
 			}
 			drawable.AngleOrIdleState = byte(direction)
 			dx, dy := client.DoorDirectionVector_5B6E58(wallDirection)
@@ -302,9 +309,9 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 			wallY := int32(drawable.WorldPosition.Y) + dy/2
 			services.attachToWall(drawable, wallX/23, wallY/23)
 		case drawable.ObjClass.Has(object.ClassTrigger):
-			width, height := float32(int32(stream.uint32())), float32(int32(stream.uint32()))
-			drawable.Shape.Box.Width = min(width, 60)
-			drawable.Shape.Box.Height = min(height, 60)
+			width, height := int32(stream.uint32()), int32(stream.uint32())
+			drawable.Shape.Box.Width = storeFloat32TowardZero(float64(min(width, 60)))
+			drawable.Shape.Box.Height = storeFloat32TowardZero(float64(min(height, 60)))
 			drawable.Shape.Box.Calc()
 		}
 	case clientMapColorLight:
@@ -328,15 +335,19 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 	case clientMapPressurePlate:
 		drawable.LastNetworkUpdateFrame = 0
 		drawable.SetActive()
-		drawable.Shape.Box.Width = float32(int32(stream.uint32()))
-		drawable.Shape.Box.Height = float32(int32(stream.uint32()))
+		// GAME.EXE uses the same transfer buffer for width and height.
+		var dimension [4]byte
+		stream.transfer(dimension[:])
+		drawable.Shape.Box.Width = storeFloat32TowardZero(float64(int32(binary.LittleEndian.Uint32(dimension[:]))))
+		stream.transfer(dimension[:])
+		drawable.Shape.Box.Height = storeFloat32TowardZero(float64(int32(binary.LittleEndian.Uint32(dimension[:]))))
 		drawable.Shape.Box.Calc()
 		// At PE32 drawable +0x1B0 and +0x1B3, each outline is an RGB triplet.
 		outlineRGB := (*[6]byte)(unsafe.Pointer(drawable.UnionPlateColors()))
 		*outlineRGB = [6]byte{90, 90, 90, 10, 10, 10}
 		if objectVersion >= 41 {
 			for channel := range outlineRGB {
-				outlineRGB[channel] = stream.byte()
+				stream.transfer(outlineRGB[channel : channel+1])
 			}
 		}
 		return int32(payloadBytesRead)

@@ -109,30 +109,11 @@ func weaponXfer4F64A0[
 	}
 
 	if modifierMode != 0 {
-		var modifiers [4]M
-		for i := range modifiers {
-			size := deps.rwByte(0)
-			// The original compares this byte with 256; the rejection edge is
-			// unreachable after zero extension, so every byte value is accepted.
-			name := deps.readModifierName(size)
-			id := deps.modifierIDByName(name)
-			modifiers[i] = deps.modifierByID(id)
-		}
+		modifiers := readMapModifierSlots(deps.rwByte, deps.readModifierName, deps.modifierIDByName, deps.modifierByID)
 		deps.applyModifiers(object, modifiers, ^uint32(0))
 	} else {
 		data := deps.loadModifierData(object)
-		var zero S
-		for i := 0; i < 4; i++ {
-			slot := deps.loadModifierSlot(data, i)
-			if slot == zero {
-				deps.rwByte(0)
-				continue
-			}
-			size := deps.rwByte(uint8(deps.modifierNameLength(slot)))
-			// GAME.EXE reloads both the slot and its descriptor/name after the
-			// length transfer instead of reusing the strlen operand.
-			deps.rwModifierName(deps.loadModifierSlot(data, i), size)
-		}
+		writeMapModifierSlots(data, deps.loadModifierSlot, deps.modifierNameLength, deps.rwByte, deps.rwModifierName)
 	}
 
 	// v14 aliases the version-63 dummy-byte stack slot. When the charge

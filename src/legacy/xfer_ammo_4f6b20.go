@@ -62,15 +62,7 @@ func ammoXfer4F6B20[O, I any, S comparable, M, U any](
 	}
 
 	if deps.readMode() != 0 {
-		var modifiers [4]M
-		for i := range modifiers {
-			size := deps.rwByte(0)
-			// GAME.EXE compares this zero-extended byte with 256. The failure
-			// edge is unreachable, so every possible byte length is accepted.
-			name := deps.readModifierName(size)
-			id := deps.modifierIDByName(name)
-			modifiers[i] = deps.modifierByID(id)
-		}
+		modifiers := readMapModifierSlots(deps.rwByte, deps.readModifierName, deps.modifierIDByName, deps.modifierByID)
 		deps.applyModifiers(object, modifiers, ^uint32(0))
 
 		charge1 := deps.rwByte(0)
@@ -81,18 +73,8 @@ func ammoXfer4F6B20[O, I any, S comparable, M, U any](
 		deps.storeUseByte(useData, 1, charge1)
 		deps.storeUseByte(useData, 0, charge0)
 	} else {
-		modifierData := deps.loadModifierData(object)
-		var zero S
-		for i := 0; i < 4; i++ {
-			slot := deps.loadModifierSlot(modifierData, i)
-			if slot == zero {
-				deps.rwByte(0)
-				continue
-			}
-			size := deps.rwByte(uint8(deps.modifierNameLength(slot)))
-			// The descriptor/name is loaded again after the length callback.
-			deps.rwModifierName(deps.loadModifierSlot(modifierData, i), size)
-		}
+		data := deps.loadModifierData(object)
+		writeMapModifierSlots(data, deps.loadModifierSlot, deps.modifierNameLength, deps.rwByte, deps.rwModifierName)
 
 		deps.rwByte(deps.loadUseByte(useData, 1))
 		deps.rwByte(deps.loadUseByte(useData, 0))

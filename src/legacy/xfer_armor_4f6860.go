@@ -89,29 +89,11 @@ func armorXfer4F6860[
 	}
 
 	if modifierMode != 0 {
-		var modifiers [4]M
-		for i := range modifiers {
-			size := deps.rwByte(0)
-			// GAME.EXE compares the zero-extended byte with 256. That failure
-			// edge is unreachable, so every possible byte length is accepted.
-			name := deps.readModifierName(size)
-			id := deps.modifierIDByName(name)
-			modifiers[i] = deps.modifierByID(id)
-		}
+		modifiers := readMapModifierSlots(deps.rwByte, deps.readModifierName, deps.modifierIDByName, deps.modifierByID)
 		deps.applyModifiers(object, modifiers, ^uint32(0))
 	} else {
 		data := deps.loadModifierData(object)
-		var zero S
-		for i := 0; i < 4; i++ {
-			slot := deps.loadModifierSlot(data, i)
-			if slot == zero {
-				deps.rwByte(0)
-				continue
-			}
-			size := deps.rwByte(uint8(deps.modifierNameLength(slot)))
-			// The descriptor/name is loaded again after the length callback.
-			deps.rwModifierName(deps.loadModifierSlot(data, i), size)
-		}
+		writeMapModifierSlots(data, deps.loadModifierSlot, deps.modifierNameLength, deps.rwByte, deps.rwModifierName)
 	}
 
 	if version >= 41 {

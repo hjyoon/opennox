@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"bytes"
-
 	objectlib "github.com/opennox/libs/object"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -57,36 +55,6 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 			return xferInventoryCall4F3E30(object, version, count)
 		},
 	}
-}
-
-func weaponXferReadModifierNameNative4F64A0(cf *cryptfile.CryptFile, size uint8) string {
-	var buffer [256]byte
-	if size != 0 {
-		_, _ = cf.ReadWrite(buffer[:int(size)])
-	} else {
-		_, _ = cf.ReadWrite(nil)
-	}
-	buffer[int(size)] = 0
-	end := int(size)
-	if index := bytes.IndexByte(buffer[:end], 0); index >= 0 {
-		end = index
-	}
-	return string(buffer[:end])
-}
-
-func weaponXferWriteModifierNameNative4F64A0(
-	cf *cryptfile.CryptFile,
-	modifier *server.ModifierEff,
-	size uint8,
-) {
-	if size == 0 {
-		_, _ = cf.ReadWrite(nil)
-		return
-	}
-	name := []byte(modifier.Name())
-	// A live descriptor replacement that is shorter than the already-written
-	// length faults here, matching the original unchecked memory read boundary.
-	_, _ = cf.ReadWrite(name[:int(size)])
 }
 
 func weaponXferNative4F64A0(
@@ -149,10 +117,10 @@ func weaponXferNative4F64A0(
 				return transferMapByte_426AC0(cf, value)
 			},
 			rwModifierName: func(modifier *server.ModifierEff, size uint8) {
-				weaponXferWriteModifierNameNative4F64A0(cf, modifier, size)
+				writeMapModifierName_426AC0(cf, modifier, size)
 			},
 			readModifierName: func(size uint8) string {
-				return weaponXferReadModifierNameNative4F64A0(cf, size)
+				return readMapModifierName_426AC0(cf, size)
 			},
 			modifierIDByName: deps.modifierIDByName,
 			modifierByID:     deps.modifierByID,

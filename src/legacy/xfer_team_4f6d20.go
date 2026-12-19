@@ -62,15 +62,7 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 	}
 
 	if deps.readMode() != 0 {
-		var modifiers [4]M
-		for i := range modifiers {
-			size := deps.rwByte(0)
-			// GAME.EXE zero-extends the byte before comparing it with 256,
-			// so every possible serialized byte length is accepted.
-			name := deps.readModifierName(size)
-			id := deps.modifierIDByName(name)
-			modifiers[i] = deps.modifierByID(id)
-		}
+		modifiers := readMapModifierSlots(deps.rwByte, deps.readModifierName, deps.modifierIDByName, deps.modifierByID)
 		deps.applyModifiers(object, modifiers, ^uint32(0))
 
 		if deps.loadObjClass(object)&0x10000000 != 0 {
@@ -81,18 +73,8 @@ func teamXfer4F6D20[O, I any, S comparable, M, U any](
 			deps.storeUpdatePositionY(update, y)
 		}
 	} else {
-		modifierData := deps.loadModifierData(object)
-		var zero S
-		for i := 0; i < 4; i++ {
-			slot := deps.loadModifierSlot(modifierData, i)
-			if slot == zero {
-				deps.rwByte(0)
-				continue
-			}
-			size := deps.rwByte(uint8(deps.modifierNameLength(slot)))
-			// The descriptor/name is loaded again after the length callback.
-			deps.rwModifierName(deps.loadModifierSlot(modifierData, i), size)
-		}
+		data := deps.loadModifierData(object)
+		writeMapModifierSlots(data, deps.loadModifierSlot, deps.modifierNameLength, deps.rwByte, deps.rwModifierName)
 	}
 
 	inventoryCount := deps.loadStateFrame(object)

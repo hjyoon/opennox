@@ -34,6 +34,9 @@ type originalMapObjectXferCase struct {
 	InitialText, Text                  string
 	Flags                              noxflags.GameFlag
 	Lookups                            []string
+	Slots                              [4]string
+	Applied                            []string
+	AppliedTail, SavedFrame            *uint32
 }
 
 const (
@@ -86,6 +89,8 @@ func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string
 
 	srv := server.New(nil, nil, strman.New())
 	t.Cleanup(srv.Close)
+	srv.FreeObjectTypes()
+	t.Cleanup(srv.FreeObjectTypes)
 	if !srv.Objs.Init(1) {
 		t.Fatal("allocate map object slot")
 	}
@@ -127,9 +132,13 @@ func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string
 			setObjectMapRuntimeGlobals4F4530(t, cf, mapObjectXferGameFrame)
 
 			result, fields, name := runMapObjectXferCase(t, cf, obj, tc)
-			if result != tc.Result || obj.StateFrame != mapObjectXferStateFrame {
+			wantFrame := uint32(mapObjectXferStateFrame)
+			if tc.SavedFrame != nil {
+				wantFrame = *tc.SavedFrame
+			}
+			if result != tc.Result || obj.StateFrame != wantFrame {
 				t.Errorf("result/frame = %d/%08x, want %d/%08x",
-					result, obj.StateFrame, tc.Result, mapObjectXferStateFrame)
+					result, obj.StateFrame, tc.Result, wantFrame)
 			}
 			if !slices.Equal(fields, tc.Expected) || name != tc.MapName {
 				t.Errorf("fields/name = %08x/%q, want %08x/%q", fields, name, tc.Expected, tc.MapName)
@@ -271,6 +280,9 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		}, ""
 	case "invisible-light":
 		return runOriginalInvisibleLightMapCase(t, cf, obj, tc), nil, ""
+	case "weapon", "armor", "ammo", "team":
+		result, fields := runOriginalMapModifierXferCase(t, cf, obj, tc)
+		return result, fields, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""

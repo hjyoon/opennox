@@ -235,22 +235,22 @@ func (p *inputBindingPanel) handleBindingListEvent(scrollOwner *gui.Window, even
 		return 1
 	case gui.EventControlActivated, gui.EventControlHeld:
 		root := *p.windowSlot
-		upButton := uintptr(root.ChildByID(inputBindingScrollUpID).C())
-		downButton := uintptr(root.ChildByID(inputBindingScrollDownID).C())
-		if valueWord == upButton || valueWord == downButton {
+		if valueWord == uintptr(root.ChildByID(inputBindingScrollUpID).C()) ||
+			valueWord == uintptr(root.ChildByID(inputBindingScrollDownID).C()) {
 			for _, column := range p.listColumns() {
 				dispatchBindingMessage(column, int(eventCode), valueWord, 0)
 			}
 		}
 	case gui.EventSliderChanged:
+		list := inputBindingList(scrollOwner)
 		gui.ScrollListBoxProcPre(scrollOwner, gui.AsWindowEvent(int(eventCode), valueWord, detailWord))
-		firstVisibleRow := uintptr(gui.FirstVisibleListRow_4A4800(inputBindingList(scrollOwner)))
+		firstVisibleRow := uintptr(gui.FirstVisibleListRow_4A4800(list))
 		for _, column := range p.listColumns() {
 			dispatchBindingMessage(column, gui.EventListScrollToRow, firstVisibleRow, 0)
 		}
 	case gui.EventListSelection:
 		selectedColumn := (*gui.Window)(alloc.PointerFromNativeWord(valueWord))
-		selectedRow := int32(dispatchBindingMessage(selectedColumn, gui.EventListGetSelection, 0, 0))
+		selectedRow := int32(gui.ScrollListBoxSelection(selectedColumn))
 		if selectedRow >= 0 {
 			p.captureColumn = selectedColumn
 			p.openBindingCapture(uintptr(selectedRow))
@@ -336,26 +336,28 @@ func (p *inputBindingPanel) handleBindingCaptureEvent(eventCode int32, keyWord, 
 	return 1
 }
 
-func clearDuplicateBinding(column *gui.Window, keyTitle *uint16, blankText unsafe.Pointer) {
-	data := inputBindingList(column)
+// clearDuplicateBinding rereads the signed row count after every message.
+// GAME.EXE uses this loop at 004C4057, 004C41C0, 004CC317 and 004CC480.
+func (p *inputBindingPanel) clearDuplicateBinding(columnIndex int, keyTitle []uint16, blankText unsafe.Pointer) {
+	data := inputBindingList(p.keyColumns[columnIndex])
 	if data == nil {
 		return
 	}
-	rowCount := int(data.ItemCount)
-	for rowIndex := range rowCount {
-		currentTitle := inputBindingRowText(column, uintptr(rowIndex))
-		if currentTitle != nil && slices.Equal(unsafe.Slice(currentTitle, alloc.StrLen(currentTitle)), unsafe.Slice(keyTitle, alloc.StrLen(keyTitle))) {
-			dispatchBindingPointerMessage(column, gui.EventListSetItemText, blankText, uintptr(rowIndex))
+	for rowIndex := 0; rowIndex < int(int16(data.ItemCount)); rowIndex++ {
+		currentTitle := inputBindingRowText(p.keyColumns[columnIndex], uintptr(rowIndex))
+		if currentTitle != nil && slices.Equal(unsafe.Slice(currentTitle, alloc.StrLen(currentTitle)), keyTitle) {
+			dispatchBindingPointerMessage(p.keyColumns[columnIndex], gui.EventListSetItemText, blankText, uintptr(rowIndex))
 		}
 	}
 }
 
 func (p *inputBindingPanel) replaceBinding(keyTitle *uint16, blankTextOffset uintptr) {
-	for columnIndex, column := range p.keyColumns {
+	title := unsafe.Slice(keyTitle, alloc.StrLen(keyTitle))
+	for columnIndex := range p.keyColumns {
 		blankText := memmap.PtrOff(0x587000, blankTextOffset+inputBlankTextStride*uintptr(columnIndex))
-		clearDuplicateBinding(column, keyTitle, blankText)
+		p.clearDuplicateBinding(columnIndex, title, blankText)
 	}
-	selectedRow := int32(dispatchBindingMessage(p.captureColumn, gui.EventListGetSelection, 0, 0))
+	selectedRow := int32(gui.ScrollListBoxSelection(p.captureColumn))
 	dispatchBindingPointerMessage(p.captureColumn, gui.EventListSetItemText, unsafe.Pointer(keyTitle), uintptr(selectedRow))
 	dispatchBindingMessage(p.captureColumn, gui.EventListSetSelection, ^uintptr(0), 0)
 	p.captureColumn = nil

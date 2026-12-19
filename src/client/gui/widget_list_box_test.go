@@ -51,9 +51,9 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 			t.Fatalf("mouse state %d sent %v, want event %#x", state, listInput, code)
 		}
 		arg1, arg2 := listInput.EventArgsC()
-		if windowEventArg1Pointer(listInput, arg1) != win.C() || int(arg2) != detail || scrollListBoxSelection(win) != selected {
+		if windowEventArg1Pointer(listInput, arg1) != win.C() || int(arg2) != detail || ScrollListBoxSelection(win) != selected {
 			t.Fatalf("event %#x sent (%#x, %d), selection=%d, want (%p, %d), selection=%d",
-				code, arg1, int(arg2), scrollListBoxSelection(win), win.C(), detail, selected)
+				code, arg1, int(arg2), ScrollListBoxSelection(win), win.C(), detail, selected)
 		}
 	}
 	checkMouse(input.NOX_MOUSE_LEFT_UP, 25, EventListSelection, 0, 0)
@@ -812,7 +812,7 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 		if !EventRespBool(single.DispatchInputEvent(event)) {
 			t.Fatalf("wheel event %d was not handled", i)
 		}
-		if selection, offset := scrollListBoxSelection(single), scrollListBoxData(single).ScrollOffset; selection != step.selection || offset != step.offset {
+		if selection, offset := ScrollListBoxSelection(single), scrollListBoxData(single).ScrollOffset; selection != step.selection || offset != step.offset {
 			t.Fatalf("wheel event %d: selection=%d offset=%d, want %d,%d", i, selection, offset, step.selection, step.offset)
 		}
 		if step.offset == 45 {
@@ -857,7 +857,7 @@ func TestScrollListBoxTextWheelPreservesReadingPosition(t *testing.T) {
 	if !EventRespBool(list.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_UP, Wheel: 2})) {
 		t.Fatal("text wheel event was ignored")
 	}
-	if offset, selected := d.ScrollOffset, scrollListBoxSelection(list); offset != 11 || selected != -1 {
+	if offset, selected := d.ScrollOffset, ScrollListBoxSelection(list); offset != 11 || selected != -1 {
 		t.Fatalf("after two upward detents, offset = %d and selection = %d, want 11 and -1", offset, selected)
 	}
 	AddScrollListBoxLine(list, "seven")

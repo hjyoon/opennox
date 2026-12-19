@@ -10913,6 +10913,20 @@
       "purpose": "the in-game input-config key-capture modal callback with its PE32 switch tables and alignment"
     },
     {
+      "name": "assignGameKeyboardBinding_4C3FC0",
+      "address": "0x004C3FC0",
+      "size": 312,
+      "sha256": "4f7a6b70844bd4e093916df2b85b42014f9f0bc60be6e8a786dabd3cb7f54e6c",
+      "purpose": "Resolves a keyboard key, clears duplicate titles against the live signed item counts, then writes the stored selection."
+    },
+    {
+      "name": "assignGameMouseBinding_4C4100",
+      "address": "0x004C4100",
+      "size": 274,
+      "sha256": "c1496ddf8f673080508ce7bb96247daeb972536f2b1a7484bd30bf4c809f027b",
+      "purpose": "Resolves a mouse key and updates the selected in-game binding after clearing duplicate titles."
+    },
+    {
       "name": "ClipWallSegmentToSight_4C42A0",
       "address": "0x004C42A0",
       "size": 1231,
@@ -11471,6 +11485,20 @@
       "size": 272,
       "sha256": "1e075fa172d5076276d4de72d5f9a4c3c8b1093bcbb6abd1e8e807bbc8d1191f",
       "purpose": "the shell input-config key-capture modal callback with its PE32 switch tables and alignment"
+    },
+    {
+      "name": "assignMenuKeyboardBinding_4CC280",
+      "address": "0x004CC280",
+      "size": 312,
+      "sha256": "0cc309db49fdd4b2957be61e30f5815ae42101d06d8886406f9b725e90a5fb55",
+      "purpose": "Clears duplicate keyboard titles in the shell columns before writing the stored selection."
+    },
+    {
+      "name": "assignMenuMouseBinding_4CC3C0",
+      "address": "0x004CC3C0",
+      "size": 274,
+      "sha256": "21e4bdf226b5f3142ab9333f1aad82ec2760b0addc57abad409ca943004e2223",
+      "purpose": "Resolves a mouse key and updates the selected shell binding after clearing duplicate titles."
     },
     {
       "name": "showLegalSplash_4CC4E0",

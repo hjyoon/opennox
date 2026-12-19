@@ -342,7 +342,9 @@ func scrollListBoxItems(d *ScrollListBoxData) []ScrollListBoxItem {
 	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 
-func scrollListBoxSelection(win *Window) int {
+// ScrollListBoxSelection reads the stored single-selection row. InputCfg
+// reads this field directly at GAME.EXE 004C3DAF and 004CC03F.
+func ScrollListBoxSelection(win *Window) int {
 	if ext := scrollListBoxExts[win]; ext != nil {
 		return ext.selection
 	}
@@ -350,7 +352,7 @@ func scrollListBoxSelection(win *Window) int {
 }
 
 func selectedListBoxRow(win *Window, list *ScrollListBoxData) int {
-	row := scrollListBoxSelection(win)
+	row := ScrollListBoxSelection(win)
 	if row < 0 || row >= int(list.ItemCount) {
 		return -1
 	}
@@ -385,7 +387,7 @@ func scrollListBoxNotifyOwner(win *Window, event WindowEvent) {
 
 func scrollListBoxSelected(d *ScrollListBoxData, win *Window, ind int) bool {
 	if d.MultiSelect == 0 {
-		return scrollListBoxSelection(win) == ind
+		return ScrollListBoxSelection(win) == ind
 	}
 	if d.SelectedIndices == nil {
 		return false
@@ -416,7 +418,7 @@ func scrollListBoxClearSelection(d *ScrollListBoxData, win *Window) {
 
 func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int) {
 	if d.MultiSelect == 0 {
-		if ind == scrollListBoxSelection(win) && d.RequireSelection == 0 {
+		if ind == ScrollListBoxSelection(win) && d.RequireSelection == 0 {
 			ind = -1
 		}
 		if ind < 0 && d.RequireSelection != 0 {
@@ -864,7 +866,7 @@ func storeInsertedListBoxText_4A3B43(item *ScrollListBoxItem, goText *string, so
 // cursor after it has advanced. PE32 file offset 0x0A3619.
 func shiftListBoxSelectionAfterInsert_4A3619(win *Window, list *ScrollListBoxData) {
 	if list.MultiSelect == 0 {
-		if row := scrollListBoxSelection(win); row > int(list.InsertIndex) {
+		if row := ScrollListBoxSelection(win); row > int(list.InsertIndex) {
 			scrollListBoxSetSelection(win, row+1)
 		}
 		return
@@ -894,7 +896,7 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 	remaining := copy(items[:count], items[trim:count])
 	list.ItemCount, list.InsertIndex = uint16(remaining), uint16(remaining)
 	if list.MultiSelect == 0 {
-		if row := scrollListBoxSelection(win); row > 0 {
+		if row := ScrollListBoxSelection(win); row > 0 {
 			scrollListBoxSetSelection(win, row-trim)
 		}
 	} else if list.SelectedIndices != nil {
@@ -947,7 +949,7 @@ func deleteScrollListBoxRow_4A33C1(win *Window, list *ScrollListBoxData, row int
 		items[list.ItemCount].Text[0] = 0
 	}
 	if list.MultiSelect == 0 {
-		selected := scrollListBoxSelection(win)
+		selected := ScrollListBoxSelection(win)
 		if selected == row {
 			scrollListBoxSetSelection(win, -1)
 		} else if selected > row {
@@ -1196,7 +1198,7 @@ func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step i
 	if rowCount == 0 {
 		return
 	}
-	previous := scrollListBoxSelection(win)
+	previous := ScrollListBoxSelection(win)
 	row := 0
 	if previous >= 0 {
 		row = min(max(previous+step, 0), rowCount-1)
@@ -1271,7 +1273,7 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			row := scrollListBoxRowAtY_4A2A9E(win, d, uint16(e.Pos.Y))
 			scrollListBoxToggleSelection(d, win, row)
 			if d.MultiSelect == 0 {
-				row = scrollListBoxSelection(win)
+				row = ScrollListBoxSelection(win)
 			}
 			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
 			return RawEventResp(1)

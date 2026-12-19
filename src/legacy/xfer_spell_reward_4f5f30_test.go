@@ -74,7 +74,7 @@ func (w *spellRewardXferTestWorld4F5F30) deps() spellRewardXferDeps4F5F30[
 		*spellRewardXferTestObject4F5F30,
 		*spellRewardXferTestData4F5F30,
 	]{
-		mapRewardXferDeps: mapRewardXferDeps[*spellRewardXferTestObject4F5F30]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*spellRewardXferTestObject4F5F30]{
 			loadStateFrame: func(object *spellRewardXferTestObject4F5F30) uint32 {
 				w.field34Loads++
 				value := object.field34
@@ -100,20 +100,6 @@ func (w *spellRewardXferTestWorld4F5F30) deps() spellRewardXferDeps4F5F30[
 				w.event(fmt.Sprintf("read-mode:%d=%d", call+1, value))
 				return value
 			},
-			rwByte: func(value uint8) uint8 {
-				if w.streamRead {
-					if w.position >= len(w.wire) {
-						panic("SpellRewardXfer test byte-stream underrun")
-					}
-					value = w.wire[w.position]
-					w.position++
-					w.event(fmt.Sprintf("rw-byte:read:%d", value))
-					return value
-				}
-				w.output = append(w.output, value)
-				w.event(fmt.Sprintf("rw-byte:write:%d", value))
-				return value
-			},
 			transferInventory: func(version uint16, object *spellRewardXferTestObject4F5F30, count int32) int32 {
 				w.inventoryCalls = append(w.inventoryCalls, spellRewardXferTestInventoryCall4F5F30{
 					version: version,
@@ -128,6 +114,20 @@ func (w *spellRewardXferTestWorld4F5F30) deps() spellRewardXferDeps4F5F30[
 				object.field34 = value
 				w.event("store-field34")
 			},
+		},
+		rwByte: func(value uint8) uint8 {
+			if w.streamRead {
+				if w.position >= len(w.wire) {
+					panic("SpellRewardXfer test byte-stream underrun")
+				}
+				value = w.wire[w.position]
+				w.position++
+				w.event(fmt.Sprintf("rw-byte:read:%d", value))
+				return value
+			}
+			w.output = append(w.output, value)
+			w.event(fmt.Sprintf("rw-byte:write:%d", value))
+			return value
 		},
 		loadUseData: func(object *spellRewardXferTestObject4F5F30) *spellRewardXferTestData4F5F30 {
 			w.useDataLoads++

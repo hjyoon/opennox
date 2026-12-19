@@ -13,7 +13,7 @@ type fieldGuideXferNativeDeps4F6390 struct {
 
 func fieldGuideXferRuntimeDeps4F6390() fieldGuideXferNativeDeps4F6390 {
 	return fieldGuideXferNativeDeps4F6390{
-		transferInventory: transferMapRewardInventory,
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -35,9 +35,12 @@ func fieldGuideXferNative4F6390(
 	return fieldGuideXfer4F6390(
 		object,
 		fieldGuideXferDeps4F6390[*server.Object, *server.FieldGuideUseData]{
-			mapRewardXferDeps: mapRewardXferRuntimeDeps(cf, deps.transferInventory),
-			loadUseData:       (*server.Object).UseDataFieldGuide,
-			creatureLength:    fieldGuideCreatureLength4F6390,
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			rwByte: func(value uint8) uint8 {
+				return transferMapByte_426AC0(cf, value)
+			},
+			loadUseData:    (*server.Object).UseDataFieldGuide,
+			creatureLength: fieldGuideCreatureLength4F6390,
 			rwCreature: func(data *server.FieldGuideUseData, size uint8) {
 				if size == 0 {
 					_, _ = cf.ReadWrite(nil)

@@ -31,9 +31,7 @@ func obeliskXferRuntimeDeps4F6F60() obeliskXferNativeDeps4F6F60 {
 		firstMinimap: func() *client.Drawable {
 			return GetClient().Cli().Objs.FirstMinimapDrawable_459EB0()
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -45,31 +43,14 @@ func obeliskXferNative4F6F60(
 	return obeliskXfer4F6F60(
 		object,
 		obeliskXferDeps4F6F60[*server.Object, *server.ObeliskUpdateData, *client.Drawable]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.ObeliskUpdateData {
 				// Cache the raw native-width field at entry. Do not add class or
 				// liveness checks that the original PE32 routine did not perform.
 				return (*server.ObeliskUpdateData)(object.UpdateData)
 			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
 			rwMana: func(data *server.ObeliskUpdateData) {
 				data.Mana = int32(transferMapUint32_426AC0(cf, uint32(data.Mana)))
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			loadMana: func(data *server.ObeliskUpdateData) int32 {
 				return data.Mana
@@ -87,7 +68,6 @@ func obeliskXferNative4F6F60(
 			rwMinimapPresent: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

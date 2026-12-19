@@ -29,7 +29,7 @@ func spellRewardXferRuntimeDeps4F5F30() spellRewardXferNativeDeps4F5F30 {
 			}
 			return uint8(id)
 		},
-		transferInventory: transferMapRewardInventory,
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -41,8 +41,11 @@ func spellRewardXferNative4F5F30(
 	return spellRewardXfer4F5F30(
 		object,
 		spellRewardXferDeps4F5F30[*server.Object, *server.SpellRewardUseData]{
-			mapRewardXferDeps: mapRewardXferRuntimeDeps(cf, deps.transferInventory),
-			loadUseData:       (*server.Object).UseDataSpellReward,
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			rwByte: func(value uint8) uint8 {
+				return transferMapByte_426AC0(cf, value)
+			},
+			loadUseData: (*server.Object).UseDataSpellReward,
 			rwBytes: func(value []byte) {
 				_, _ = cf.ReadWrite(value)
 			},

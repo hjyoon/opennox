@@ -63,31 +63,52 @@ func (w *goldXferTestWorld4F6EC0) deps() goldXferDeps4F6EC0[
 		*goldXferTestObject4F6EC0,
 		*goldXferTestData4F6EC0,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*goldXferTestObject4F6EC0]{
+			loadStateFrame: func(object *goldXferTestObject4F6EC0) uint32 {
+				value := object.field34
+				w.field34Loads++
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *goldXferTestObject4F6EC0, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if index < len(w.modes) {
+					value = w.modes[index]
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *goldXferTestObject4F6EC0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, goldXferTestInventoryCall4F6EC0{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *goldXferTestObject4F6EC0, value uint32) {
+				object.field34 = value
+				w.field34Stores++
+				w.event("store-field34")
+			},
+		},
 		loadInitData: func(object *goldXferTestObject4F6EC0) *goldXferTestData4F6EC0 {
 			value := object.data
 			w.initDataLoads++
 			w.event("load-init-data")
 			return value
-		},
-		loadStateFrame: func(object *goldXferTestObject4F6EC0) uint32 {
-			value := object.field34
-			w.field34Loads++
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		storeStateFrame: func(object *goldXferTestObject4F6EC0, value uint32) {
-			object.field34 = value
-			w.field34Stores++
-			w.event("store-field34")
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *goldXferTestObject4F6EC0, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
 		},
 		rwGoldAmount: func(data *goldXferTestData4F6EC0) {
 			w.amountTransfers = append(w.amountTransfers, data)
@@ -95,25 +116,6 @@ func (w *goldXferTestWorld4F6EC0) deps() goldXferDeps4F6EC0[
 			if w.panicAmount {
 				panic("GoldXfer amount stream fault")
 			}
-		},
-		readMode: func() int32 {
-			index := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if index < len(w.modes) {
-				value = w.modes[index]
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
-			return value
-		},
-		transferInventory: func(version uint16, object *goldXferTestObject4F6EC0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, goldXferTestInventoryCall4F6EC0{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event(fmt.Sprintf("transfer-inventory:%d:%d", version, count))
-			return w.inventoryResult
 		},
 	}
 }

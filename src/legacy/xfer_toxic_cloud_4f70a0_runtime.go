@@ -11,9 +11,7 @@ type toxicCloudXferNativeDeps4F70A0 struct {
 
 func toxicCloudXferRuntimeDeps4F70A0() toxicCloudXferNativeDeps4F70A0 {
 	return toxicCloudXferNativeDeps4F70A0{
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -25,33 +23,15 @@ func toxicCloudXferNative4F70A0(
 	return toxicCloudXfer4F70A0(
 		object,
 		toxicCloudXferDeps4F70A0[*server.Object, *server.ToxicCloudUpdateData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.ToxicCloudUpdateData {
 				// Cache the raw native-width field at entry. Do not add class or
 				// liveness checks that the original PE32 routine did not perform.
 				return (*server.ToxicCloudUpdateData)(object.UpdateData)
 			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
 			rwDuration: func(data *server.ToxicCloudUpdateData) {
 				data.Duration = transferMapInt32_426AC0(cf, data.Duration)
 			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

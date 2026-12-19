@@ -79,7 +79,7 @@ func (w *fieldGuideXferTestWorld4F6390) deps() fieldGuideXferDeps4F6390[
 		*fieldGuideXferTestObject4F6390,
 		*fieldGuideXferTestData4F6390,
 	]{
-		mapRewardXferDeps: mapRewardXferDeps[*fieldGuideXferTestObject4F6390]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*fieldGuideXferTestObject4F6390]{
 			loadStateFrame: func(object *fieldGuideXferTestObject4F6390) uint32 {
 				w.field34Loads++
 				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
@@ -104,14 +104,6 @@ func (w *fieldGuideXferTestWorld4F6390) deps() fieldGuideXferDeps4F6390[
 				w.event(fmt.Sprintf("read-mode:%d=%d", call+1, value))
 				return value
 			},
-			rwByte: func(value uint8) uint8 {
-				w.byteInputs = append(w.byteInputs, value)
-				w.event(fmt.Sprintf("rw-byte:%d", value))
-				if w.byteResult != nil {
-					return *w.byteResult
-				}
-				return value
-			},
 			transferInventory: func(version uint16, object *fieldGuideXferTestObject4F6390, count int32) int32 {
 				w.inventoryCalls = append(w.inventoryCalls, fieldGuideXferTestInventoryCall4F6390{
 					version: version,
@@ -126,6 +118,14 @@ func (w *fieldGuideXferTestWorld4F6390) deps() fieldGuideXferDeps4F6390[
 				object.field34 = value
 				w.event("store-field34")
 			},
+		},
+		rwByte: func(value uint8) uint8 {
+			w.byteInputs = append(w.byteInputs, value)
+			w.event(fmt.Sprintf("rw-byte:%d", value))
+			if w.byteResult != nil {
+				return *w.byteResult
+			}
+			return value
 		},
 		loadUseData: func(object *fieldGuideXferTestObject4F6390) *fieldGuideXferTestData4F6390 {
 			w.useDataLoads++

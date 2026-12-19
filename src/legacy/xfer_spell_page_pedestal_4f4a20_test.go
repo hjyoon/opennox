@@ -73,23 +73,42 @@ func (w *spellPagePedestalXferTestWorld4F4A20) deps() spellPagePedestalXferDeps4
 		*spellPagePedestalXferTestObject4F4A20,
 		*spellPagePedestalXferTestData4F4A20,
 	]{
-		loadStateFrame: func(object *spellPagePedestalXferTestObject4F4A20) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.versionTransfers = append(w.versionTransfers, value)
-			w.event("rw-version")
-			return w.version
-		},
-		mapReadWrite: func(object *spellPagePedestalXferTestObject4F4A20, version int32) int32 {
-			w.mapCalls = append(w.mapCalls, spellPagePedestalXferMapCall4F4A20{
-				object: object, version: version,
-			})
-			w.event("map-read-write")
-			return w.mapResult
+		mapObjectTransferDeps: mapObjectTransferDeps[*spellPagePedestalXferTestObject4F4A20]{
+			loadStateFrame: func(object *spellPagePedestalXferTestObject4F4A20) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.versionTransfers = append(w.versionTransfers, value)
+				w.event("rw-version")
+				return w.version
+			},
+			mapReadWrite: func(object *spellPagePedestalXferTestObject4F4A20, version int32) int32 {
+				w.mapCalls = append(w.mapCalls, spellPagePedestalXferMapCall4F4A20{
+					object: object, version: version,
+				})
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				w.readOnlyCalls++
+				w.event("read-only")
+				return w.readOnlyValue
+			},
+			transferInventory: func(version uint16, object *spellPagePedestalXferTestObject4F4A20, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, spellPagePedestalXferInventoryCall4F4A20{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *spellPagePedestalXferTestObject4F4A20, value uint32) {
+				w.field34Stores++
+				w.event("store-field34")
+				object.field34 = value
+			},
 		},
 		loadCollideData: func(object *spellPagePedestalXferTestObject4F4A20) *spellPagePedestalXferTestData4F4A20 {
 			w.collideDataLoads++
@@ -100,23 +119,6 @@ func (w *spellPagePedestalXferTestWorld4F4A20) deps() spellPagePedestalXferDeps4
 		rwSpellPayload: func(data *spellPagePedestalXferTestData4F4A20) {
 			w.spellPayloadCalls = append(w.spellPayloadCalls, data)
 			w.event("rw-spell-payload")
-		},
-		readOnly: func() int32 {
-			w.readOnlyCalls++
-			w.event("read-only")
-			return w.readOnlyValue
-		},
-		transferInventory: func(version uint16, object *spellPagePedestalXferTestObject4F4A20, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, spellPagePedestalXferInventoryCall4F4A20{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *spellPagePedestalXferTestObject4F4A20, value uint32) {
-			w.field34Stores++
-			w.event("store-field34")
-			object.field34 = value
 		},
 	}
 }

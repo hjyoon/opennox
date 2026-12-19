@@ -1,34 +1,37 @@
 package legacy
 
 import (
+	"math"
+
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const mapRewardNameCapacity = 128
-
-// Spell rewards, ability rewards and field guides share the object record and
-// inventory transfer. Each caller still caches its fields in the original order.
-type mapRewardXferDeps[O any] struct {
+// Map object handlers cache their own fields before transferring the shared
+// record and restoring inventory.
+type mapObjectTransferDeps[O any] struct {
 	loadStateFrame    func(O) uint32
 	rwVersion         func(uint16) uint16
 	mapReadWrite      func(O, int32) int32
 	readMode          func() int32
-	rwByte            func(uint8) uint8
 	transferInventory func(uint16, O, int32) int32
 	storeStateFrame   func(O, uint32)
 }
 
-func (d mapRewardXferDeps[O]) transferObject(object O, currentVersion uint16) (uint16, bool) {
+func (d mapObjectTransferDeps[O]) transferObject(object O, currentVersion uint16) (uint16, bool) {
+	return d.transferObjectFromVersion(object, math.MinInt16, currentVersion)
+}
+
+func (d mapObjectTransferDeps[O]) transferObjectFromVersion(object O, oldestVersion int16, currentVersion uint16) (uint16, bool) {
 	version := d.rwVersion(currentVersion)
 	signedVersion := int16(version)
-	if signedVersion > int16(currentVersion) {
+	if signedVersion < oldestVersion || signedVersion > int16(currentVersion) {
 		return version, false
 	}
 	return version, d.mapReadWrite(object, int32(signedVersion)) != 0
 }
 
-func (d mapRewardXferDeps[O]) finish(object O, version uint16, savedStateFrame uint32) int32 {
+func (d mapObjectTransferDeps[O]) finish(object O, version uint16, savedStateFrame uint32) int32 {
 	// The object record loader puts the inventory count in the live frame.
 	count := d.loadStateFrame(object)
 	if count != 0 && d.readMode() == 1 && d.transferInventory(version, object, int32(count)) == 0 {
@@ -38,8 +41,8 @@ func (d mapRewardXferDeps[O]) finish(object O, version uint16, savedStateFrame u
 	return 1
 }
 
-func mapRewardXferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16, *server.Object, int32) int32) mapRewardXferDeps[*server.Object] {
-	return mapRewardXferDeps[*server.Object]{
+func mapObjectTransferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16, *server.Object, int32) int32) mapObjectTransferDeps[*server.Object] {
+	return mapObjectTransferDeps[*server.Object]{
 		loadStateFrame: func(object *server.Object) uint32 {
 			return object.StateFrame
 		},
@@ -55,9 +58,6 @@ func mapRewardXferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16, *s
 			}
 			return 0
 		},
-		rwByte: func(value uint8) uint8 {
-			return transferMapByte_426AC0(cf, value)
-		},
 		transferInventory: inventory,
 		storeStateFrame: func(object *server.Object, value uint32) {
 			object.StateFrame = value
@@ -65,6 +65,6 @@ func mapRewardXferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16, *s
 	}
 }
 
-func transferMapRewardInventory(version uint16, object *server.Object, count int32) int32 {
+func transferMapObjectInventory(version uint16, object *server.Object, count int32) int32 {
 	return xferInventoryCall4F3E30(object, version, count)
 }

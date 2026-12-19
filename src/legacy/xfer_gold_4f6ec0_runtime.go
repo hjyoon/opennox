@@ -11,9 +11,7 @@ type goldXferNativeDeps4F6EC0 struct {
 
 func goldXferRuntimeDeps4F6EC0() goldXferNativeDeps4F6EC0 {
 	return goldXferNativeDeps4F6EC0{
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -25,31 +23,11 @@ func goldXferNative4F6EC0(
 	return goldXfer4F6EC0(
 		object,
 		goldXferDeps4F6EC0[*server.Object, *server.GoldInitData]{
-			loadInitData: func(object *server.Object) *server.GoldInitData {
-				return object.InitDataGold()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			loadInitData:          (*server.Object).InitDataGold,
 			rwGoldAmount: func(data *server.GoldInitData) {
 				data.Amount = transferMapUint32_426AC0(cf, data.Amount)
 			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

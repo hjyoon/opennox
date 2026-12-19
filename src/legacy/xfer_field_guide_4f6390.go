@@ -7,9 +7,10 @@ const fieldGuideXferCurrentVersion4F6390 = uint16(60)
 // use-data identities remain generic so the contract cannot inherit PE32
 // pointer truncation.
 type fieldGuideXferDeps4F6390[O, D any] struct {
-	mapRewardXferDeps[O]
+	mapObjectTransferDeps[O]
 	loadUseData             func(O) D
 	creatureLength          func(D) uint32
+	rwByte                  func(uint8) uint8
 	rwCreature              func(D, uint8)
 	storeCreatureTerminator func(D, uint8)
 }

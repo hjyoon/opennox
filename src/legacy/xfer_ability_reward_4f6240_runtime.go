@@ -24,7 +24,7 @@ func abilityRewardXferRuntimeDeps4F6240() abilityRewardXferNativeDeps4F6240 {
 			}
 			return int32(server.AbilityInvalid)
 		},
-		transferInventory: transferMapRewardInventory,
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -36,8 +36,11 @@ func abilityRewardXferNative4F6240(
 	return abilityRewardXfer4F6240(
 		object,
 		abilityRewardXferDeps4F6240[*server.Object, *server.AbilityRewardUseData]{
-			mapRewardXferDeps: mapRewardXferRuntimeDeps(cf, deps.transferInventory),
-			loadUseData:       (*server.Object).UseDataAbilityReward,
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
+			rwByte: func(value uint8) uint8 {
+				return transferMapByte_426AC0(cf, value)
+			},
+			loadUseData: (*server.Object).UseDataAbilityReward,
 			loadAbility: func(data *server.AbilityRewardUseData) uint8 {
 				return data.Ability
 			},

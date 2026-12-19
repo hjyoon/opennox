@@ -59,8 +59,8 @@ func (w *defaultXferTestWorld4F49A0) event(name string) {
 	}
 }
 
-func (w *defaultXferTestWorld4F49A0) deps() defaultXferDeps4F49A0[*defaultXferTestObject4F49A0] {
-	return defaultXferDeps4F49A0[*defaultXferTestObject4F49A0]{
+func (w *defaultXferTestWorld4F49A0) deps() mapObjectTransferDeps[*defaultXferTestObject4F49A0] {
+	return mapObjectTransferDeps[*defaultXferTestObject4F49A0]{
 		loadStateFrame: func(object *defaultXferTestObject4F49A0) uint32 {
 			w.loadCalls++
 			value := object.field34
@@ -78,7 +78,7 @@ func (w *defaultXferTestWorld4F49A0) deps() defaultXferDeps4F49A0[*defaultXferTe
 			w.event("map-read-write")
 			return w.mapResult
 		},
-		readOnly: func() int32 {
+		readMode: func() int32 {
 			w.readOnlyCalls++
 			w.event("read-only")
 			return w.readOnlyValue

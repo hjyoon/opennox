@@ -3,6 +3,7 @@ package legacy
 import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 const (
+	mapRewardNameCapacity               = 128
 	spellRewardXferCurrentVersion4F5F30 = uint16(60)
 	spellRewardXferOldIDLimit4F5F30     = uint8(0x89)
 )
@@ -12,8 +13,9 @@ const (
 // Object and use-data identities remain generic so the contract cannot
 // inherit PE32 pointer truncation.
 type spellRewardXferDeps4F5F30[O, D any] struct {
-	mapRewardXferDeps[O]
+	mapObjectTransferDeps[O]
 	loadUseData func(O) D
+	rwByte      func(uint8) uint8
 	rwBytes     func([]byte)
 	loadSpell   func(D) uint8
 	storeSpell  func(D, uint8)

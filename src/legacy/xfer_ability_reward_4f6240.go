@@ -9,10 +9,11 @@ const abilityRewardXferCurrentVersion4F6240 = uint16(61)
 // Object and use-data identities remain generic so the contract cannot
 // inherit PE32 pointer truncation.
 type abilityRewardXferDeps4F6240[O, D any] struct {
-	mapRewardXferDeps[O]
+	mapObjectTransferDeps[O]
 	loadUseData  func(O) D
 	loadAbility  func(D) uint8
 	abilityName  func(uint8) string
+	rwByte       func(uint8) uint8
 	rwBytes      func([]byte)
 	abilityID    func(string) int32
 	storeAbility func(D, uint8)

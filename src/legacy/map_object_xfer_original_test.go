@@ -37,7 +37,7 @@ type originalMapObjectXferCase struct {
 	Slots                              [4]string
 	Applied                            []string
 	AppliedTail, SavedFrame            *uint32
-	RewardInventory                    []uint32
+	InventoryCall                      []uint32
 	InventoryResult                    int32
 }
 
@@ -287,6 +287,9 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		return result, fields, ""
 	case "spell-reward", "ability-reward", "field-guide":
 		result, fields := runOriginalMapRewardXferCase(t, cf, obj, tc)
+		return result, fields, ""
+	case "default", "spell-page-pedestal", "gold", "obelisk", "toxic-cloud":
+		result, fields := runOriginalMapValueXferCase(t, cf, obj, tc)
 		return result, fields, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)

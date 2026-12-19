@@ -65,8 +65,8 @@ func runOriginalMapRewardXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *se
 	if !slices.Equal(lookups, tc.Lookups) {
 		t.Errorf("reward name lookups = %q, want %q", lookups, tc.Lookups)
 	}
-	if !slices.Equal(inventory, tc.RewardInventory) {
-		t.Errorf("reward inventory calls [version count] = %v, want %v", inventory, tc.RewardInventory)
+	if !slices.Equal(inventory, tc.InventoryCall) {
+		t.Errorf("reward inventory calls [version count] = %v, want %v", inventory, tc.InventoryCall)
 	}
 	return result, fields
 }

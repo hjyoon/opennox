@@ -3003,6 +3003,20 @@
       "purpose": "Passes the selected ring slot directly to wrapped WCHAR measurement and centers it using the display width. PE32 file offset 0x045596."
     },
     {
+      "name": "loadChatStatusIcon_445650",
+      "address": "0x00445650",
+      "size": 141,
+      "sha256": "604c5a951cc481b3433acf92c93fe8d8f8c5d2108ee652a2256f39d0f5c96140",
+      "purpose": "Loads ChatIcon, publishes the root and current image in original order, then installs its draw callback and localized tooltip."
+    },
+    {
+      "name": "drawChatStatusIcon_4456E0",
+      "address": "0x004456E0",
+      "size": 70,
+      "sha256": "9ead6188ec08ae88d83d5da402f0516cc7b7cb3675042b14090e0f5d95753d3f",
+      "purpose": "Draws the chat icon at the window's accumulated origin plus its image offset."
+    },
+    {
       "name": "sub_445C40",
       "address": "0x00445C40",
       "size": 938,
@@ -6475,6 +6489,20 @@
       "purpose": "Unchanged original linear-orb integer-square-root; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
     },
     {
+      "name": "loadObserverStatusIcon_48C980",
+      "address": "0x0048C980",
+      "size": 104,
+      "sha256": "8030a78eca70b9b283768a6f76bb7b98835ee828e0382eb7742970263590fe19",
+      "purpose": "Installs ObserverIcon in a 50-by-50 root anchored relative to the current screen at creation."
+    },
+    {
+      "name": "drawObserverStatusIcon_48C9F0",
+      "address": "0x0048C9F0",
+      "size": 125,
+      "sha256": "45ce2a9287e113222315968f6f82568854a9c1133fdffdc29fdc26c6a9ddf01d",
+      "purpose": "Captures the position before localized tooltip lookup, then draws the current background handle for an available local player."
+    },
+    {
       "name": "openClientVoteWindow_48CB10",
       "address": "0x0048CB10",
       "size": 1250,
@@ -6522,6 +6550,20 @@
       "size": 33,
       "sha256": "b7c869fd2bd7a3c3f04e517d4d7893e0ed15d39f31a24f081b8fe47431b29cf6",
       "purpose": "Sends the original two-byte Quest reset vote withdrawal command 5."
+    },
+    {
+      "name": "clearClientQuestResetChoice_48D4A0",
+      "address": "0x0048D4A0",
+      "size": 13,
+      "sha256": "95863b0ed383afcc2ea1b3359a4c7dfc6d64cb604b03af9ce39d79c35072ecf5",
+      "purpose": "Clears both client Quest reset selection words."
+    },
+    {
+      "name": "applyVoteIndicatorMode_48D4B0",
+      "address": "0x0048D4B0",
+      "size": 34,
+      "sha256": "33bdbb3ac821cda43fe22a633748a4e90d368debb97d3d36ec17f9f4460786e9",
+      "purpose": "Retains the original mode word and unhides the indicator only for value one."
     },
     {
       "name": "client_sequence_already_passed_48D4F0",
@@ -7082,6 +7124,13 @@
       "size": 193,
       "sha256": "dbddecece0f310e5377461d98f6c1f15f76633195bba7929ce9e7dfb297e1580",
       "purpose": "Derived ability reward-arm subinterval of the formal 0048EA70 dispatcher, not a whole function: retain full string pointers for self/other varargs, live player-name lookup and original announcement order"
+    },
+    {
+      "name": "receiveClientVoteReport_494268",
+      "address": "0x00494268",
+      "size": 40,
+      "sha256": "cd22d58a974f98510b8bb7363344ba965263c098232a5683f5267af8c3cc163b",
+      "purpose": "Consumes three bytes for the indicator or two bytes for clearing both reset-vote selections."
     },
     {
       "name": "adjustPlayerStandingsForWinner_4947E0",
@@ -10617,6 +10666,34 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating drawable summon-control lookup from direct net-code lookup at 004C3240"
+    },
+    {
+      "name": "initVoteIndicator_4C3390",
+      "address": "0x004C3390",
+      "size": 117,
+      "sha256": "79e2854111a15c3ddd93a32e0c56a8492575c9db7af94d52587a4be981f8a894",
+      "purpose": "Loads VoteInProgress as a 50-by-50 status icon, binds its callback, and starts it hidden."
+    },
+    {
+      "name": "drawVoteIndicator_4C3410",
+      "address": "0x004C3410",
+      "size": 70,
+      "sha256": "02eee1bc78986d975ff00ad8147c822724a9123983df4ca743020bb60de44b7b",
+      "purpose": "Draws the active vote icon using the current background image and the original position calculation."
+    },
+    {
+      "name": "setVoteIndicatorHidden_4C3460",
+      "address": "0x004C3460",
+      "size": 21,
+      "sha256": "bcf2cb693a9befbfb56d1f9660d4c191946f8fc3ed71305073518edfdbc3463c",
+      "purpose": "Applies the window hide state with the current indicator root."
+    },
+    {
+      "name": "destroyVoteIndicator_4C34A0",
+      "address": "0x004C34A0",
+      "size": 25,
+      "sha256": "a871f8c18b66e27754f4e047a40d05708821229ea61d8cd4ea63db5d7efd5d41",
+      "purpose": "Destroys the indicator root then clears its reference."
     },
     {
       "name": "sub_4C3A60_and_padding",

@@ -24,32 +24,26 @@ func init() {
 	gui.RegisterWindowDrawC(observerStatusDrawID, drawObserverStatusIcon)
 }
 
-func clientStatusIcon(slot **gui.Window, name string, imageSlot uintptr, aboveCenter int32, drawID unsafe.Pointer) *gui.Window {
-	icon := Nox_xxx_gLoadImg(name).C()
-	*memmap.PtrPtr(0x5D4594, imageSlot) = unsafe.Pointer(icon)
+func clientStatusIcon(slot **gui.Window, name string, imageOffset uintptr, aboveCenter int32) *gui.Window {
+	icon := memmap.PtrPtr(0x5D4594, imageOffset)
+	*icon = unsafe.Pointer(Nox_xxx_gLoadImg(name).C())
 	display := clientDisplayStorageNative
-	win := GetClient().Cli().GUI.NewWindowRaw(nil, 136, int(display.width-50), int(display.height/2-aboveCenter), 50, 50, nil)
+	win := GetClient().Cli().GUI.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage,
+		int(display.width-50), int(display.height/2-aboveCenter), 50, 50, nil)
 	win.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
-	windowFieldImage(win, unsafe.Pointer(icon), 1)
-	*slot = win
-	if win != nil {
-		win.AddCleanup(func() {
-			if *slot == win {
-				*slot = nil
-			}
-		})
-		win.SetInputProcC(nil)
-		win.SetDrawC(drawID)
-		win.SetTooltipFunc(nil)
-	}
+	storeGUIWindowReference(slot, win)
+	windowFieldImage(win, *icon, 1)
+	win.SetInputProc(nil)
+	win.SetTooltipFunc(nil)
 	return win
 }
 
 func Nox_xxx_guiChatIconLoad_445650() int {
-	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", chatStatusImageOffset_69DF28, 50, chatStatusDrawID)
+	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", chatStatusImageOffset_69DF28, 50)
 	if win == nil {
 		return 0
 	}
+	win.SetDrawC(chatStatusDrawID)
 	const source = `C:\\NoxPost\\src\\client\\Gui\\chaticon.c`
 	text := alloc.GoString16(loadLocalizedString("chatmode", source))
 	win.DrawData().SetTooltip(GetClient().Cli().Strings(), text)
@@ -87,33 +81,44 @@ func destroyChatStatusIcon_445770() int32 {
 }
 
 func LoadObserverStatusIcon_48C980() int {
-	return bool2int(clientStatusIcon(&observerStatusIcon, "ObserverIcon", observerStatusImageOffset_6F7C88, 100, observerStatusDrawID) != nil)
+	win := clientStatusIcon(&observerStatusIcon, "ObserverIcon", observerStatusImageOffset_6F7C88, 100)
+	win.SetDrawC(observerStatusDrawID)
+	return bool2int(win != nil)
 }
 
-func drawStatusImage(win *gui.Window) {
-	data := win.DrawData()
-	pos := win.GlobalPos().Add(data.ImagePoint())
+func statusIconImagePosition(win *gui.Window) image.Point {
+	pos := win.GlobalPos().Add(win.DrawData().ImagePoint())
+	return image.Pt(int(int32(pos.X)), int(int32(pos.Y)))
+}
+
+func drawStatusImage(win *gui.Window, pos image.Point) {
+	imageHandle := win.DrawData().BgImageHnd
 	render := GetClient().R2()
-	icon := render.GetBag().AsImage(data.BgImageHnd)
-	render.DrawImageAt(icon, image.Pt(int(int32(pos.X)), int(int32(pos.Y))))
+	render.DrawImageAt(render.GetBag().AsImage(imageHandle), pos)
 }
 
 func drawChatStatusIcon(win *gui.Window, _ *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}
-	drawStatusImage(win)
+	drawStatusImage(win, statusIconImagePosition(win))
 	return 1
 }
 
 func drawObserverStatusIcon(win *gui.Window, _ *gui.WindowData) int {
-	if win != nil && LocalClientPlayer_853BB0() != nil {
+	if win == nil {
+		return 1
+	}
+	// 0048CA01 takes the position before the tooltip lookup. 0048CA57
+	// reads the background handle after the tooltip has been installed.
+	pos := statusIconImagePosition(win)
+	if LocalClientPlayer_853BB0() != nil {
 		const source = `C:\\NoxPost\\src\\client\\Gui\\guiobs.c`
 		text := alloc.GoString16(loadLocalizedString("observermode", source))
 		if observerStatusIcon != nil {
 			observerStatusIcon.DrawData().SetTooltip(GetClient().Cli().Strings(), text)
 		}
-		drawStatusImage(win)
+		drawStatusImage(win, pos)
 	}
 	return 1
 }

@@ -70,7 +70,7 @@ func Nox_xxx_bookInit_45B9D0() int {
 			details.leftArrow, details.rightArrow, details.pageIcon = nil, nil, nil
 		}
 	})
-	setBookWindowCallbacks(root, bookWindowABI.list, bookListEvent, drawBookList, nil)
+	setBookWindowCallbacks(root, bookWindowABI.list, bookListEvent, drawBookList_45BD40, nil)
 	root.Hide()
 	guide := g.NewWindowRaw(root, 8, 257, 15, 27, 40, nil)
 	if guide == nil {

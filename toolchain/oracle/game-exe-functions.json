@@ -4305,6 +4305,13 @@
       "purpose": "Reads the input sequence and stores it at animation descriptor offset 0x0C for the one-shot page transition. PE32 file offset 0x05B159."
     },
     {
+      "name": "drawBookList_45BD40",
+      "address": "0x0045BD40",
+      "size": 2702,
+      "sha256": "7e62165a734f39e60baa4e64790fb635ac9c18471c02a87e79a9621c66ce77b7",
+      "purpose": "Draws book background, tab, and page animation or entries. In the two-column list it sends full palette DWORDs and reads the entry again after measuring each title. PE32 file offset 0x05BD40."
+    },
+    {
       "name": "applyTrapActivateTooltip_45E4F1",
       "address": "0x0045E4F1",
       "size": 5,

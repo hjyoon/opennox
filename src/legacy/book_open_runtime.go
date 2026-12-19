@@ -30,8 +30,7 @@ func compareBookEntries(left, right uint32) int {
 	} else if currentBookPlayer().PlayerClass() != 0 {
 		first, second = spellTitleWide(id1), spellTitleWide(id2)
 	} else {
-		first = alloc.InternCString16(AbilityDisplayName_425260(id1))
-		second = alloc.InternCString16(AbilityDisplayName_425260(id2))
+		first, second = bookAbilityTitleWide(id1), bookAbilityTitleWide(id2)
 	}
 	if first != nil && second != nil {
 		return int(compareLegacyStringWide(first, second))
@@ -51,6 +50,10 @@ func spellTitleWide(id int) *uint16 {
 		return alloc.InternCString16(value)
 	}
 	return nil
+}
+
+func bookAbilityTitleWide(id int) *uint16 {
+	return alloc.InternCString16(AbilityDisplayName_425260(id))
 }
 
 func Nox_client_toggleSpellbook_45AC70() {

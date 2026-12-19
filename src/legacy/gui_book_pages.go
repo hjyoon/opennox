@@ -4,7 +4,6 @@ import (
 	"image"
 	"strconv"
 
-	noxcolor "github.com/opennox/libs/color"
 	playerlib "github.com/opennox/libs/player"
 	spelllib "github.com/opennox/libs/spell"
 
@@ -50,16 +49,16 @@ func (page bookPageLayout) drawImage(handle noxrender.ImageHandle, x, y int32) {
 }
 
 func setBookTextColor(render Render2, offset uintptr) {
-	render.Data().SetTextColor(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, offset)))
+	render.Data().SetTextColorPacked(memmap.Uint32(0x5D4594, offset))
 }
 
-func (page bookPageLayout) drawContents(player *server.Player) {
+// drawContents follows the two-column list in GAME.EXE at 0045BE05.
+func (page bookPageLayout) drawContents() {
 	state := clientBookStateStorage
+	rows := 141/int32(state.lineHeight) - 1
 	if state.listPage == 0 {
 		bookDetailStorage.leftArrow.Hide()
 	}
-	spacing := int32(state.lineHeight)
-	rows := 141/spacing - 1
 	x, y := page.x+78, page.y+19
 	for slot := int32(0); slot < 2*rows; slot++ {
 		index := slot + 2*rows*int32(state.listPage)
@@ -70,25 +69,28 @@ func (page bookPageLayout) drawContents(player *server.Player) {
 			x, y = page.x+199, page.y+19
 		}
 		setBookTextColor(page.render, bookTextColorOffset_6D3EF4)
-		class := player.PlayerClass()
+		class := currentBookPlayer().PlayerClass()
 		id := int32(game2BookID(uint32(index)))
-		var title string
+		var title func(int) *uint16
 		switch {
 		case state.pageMode == 1:
 			if class == playerlib.Conjurer && !GetServer().S().Spells.DefByInd(spelllib.ID(id+74)).IsEnabled() {
 				setBookTextColor(page.render, bookDisabledEntryColorOffset_6D3EF8)
 			}
-			title = alloc.GoString16(fieldGuideNameWide(int(id)))
+			title = fieldGuideNameWide
 		case class != playerlib.Warrior:
 			if !GetServer().S().Spells.DefByInd(spelllib.ID(id)).IsEnabled() {
 				setBookTextColor(page.render, bookDisabledEntryColorOffset_6D3EF8)
 			}
-			title = alloc.GoString16(spellTitleWide(int(id)))
+			title = spellTitleWide
 		default:
-			title = AbilityDisplayName_425260(int(id))
+			title = bookAbilityTitleWide
 		}
-		width := int32(page.render.GetStringSizeWrapped(nil, title, 128).X)
-		page.render.DrawString(nil, title, image.Pt(int(x-width/2), int(y)))
+		id = int32(game2BookID(uint32(index)))
+		size, _ := measureWrappedTextNative_43F840(page.render, nil, title(int(id)), 128, noxrender.TextPlain)
+		// GAME.EXE 0045BF12, 0045BF5E and 0045BFC6 read the entry again after measurement.
+		id = int32(game2BookID(uint32(index)))
+		drawStringNative_43F6E0(page.render, nil, title(int(id)), image.Pt(int(x-int32(size.X)/2), int(y)), noxrender.TextPlain)
 		y += int32(state.lineHeight)
 	}
 }
@@ -159,8 +161,7 @@ func (page bookPageLayout) drawSpell(player *server.Player, id int32) {
 	}
 }
 
-func drawBookList(win *gui.Window, _ *gui.WindowData) int {
-	player := currentBookPlayer()
+func drawBookList_45BD40(win *gui.Window, _ *gui.WindowData) int {
 	pos := win.Offs()
 	render := GetClient().R2()
 	page := bookPageLayout{int32(pos.X), int32(pos.Y), int32(render.FontHeight(nil)), render}
@@ -180,8 +181,9 @@ func drawBookList(win *gui.Window, _ *gui.WindowData) int {
 		GetClient().Nox_video_drawAnimatedImageOrCursorAt(details.forward, image.Pt(int(page.x-24), int(page.y-76)))
 	default:
 		if state.showDetailPage != 0 {
-			page.drawContents(player)
+			page.drawContents()
 		} else {
+			player := currentBookPlayer()
 			id := int32(game2BookID(state.entryIndex))
 			switch {
 			case state.pageMode == 1:

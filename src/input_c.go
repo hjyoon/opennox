@@ -524,11 +524,10 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_DRAG_END:
-			c.GUI.LeftButtonWindow.Flags &^= gui.StatusActive
-			if c.GUI.LeftButtonWindow.ChildByPos(mousePos) != nil {
-				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
-			} else if c.GUI.LeftButtonWindow.Flags.Has(gui.StatusDraggable) {
-				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
+			window := c.GUI.LeftButtonWindow
+			window.Flags &^= gui.StatusActive
+			if window.ContainsScreenPoint(mousePos) || window.Flags.Has(gui.StatusDraggable) {
+				window.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			}
 			releasePressedWindow = true
 			mouseStates[input.NOX_MOUSE_LEFT] = 0

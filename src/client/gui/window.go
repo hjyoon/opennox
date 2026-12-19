@@ -235,6 +235,19 @@ func (win *Window) PointIn(p image.Point) bool {
 	return p.X >= off.X && p.X <= end.X && p.Y >= off.Y && p.Y <= end.Y
 }
 
+// ContainsScreenPoint checks the inclusive screen bounds used by
+// GAME.EXE 0046AAB0. The original adds the size to the absolute origin in
+// signed 32-bit coordinates.
+func (win *Window) ContainsScreenPoint(p image.Point) bool {
+	if win.isNilOrDead() {
+		return false
+	}
+	origin, size := win.GlobalPos(), win.Size()
+	x, y := int32(p.X), int32(p.Y)
+	left, top := int32(origin.X), int32(origin.Y)
+	return x >= left && x <= left+int32(size.X) && y >= top && y <= top+int32(size.Y)
+}
+
 func (win *Window) Next() *Window {
 	if win == nil {
 		return nil

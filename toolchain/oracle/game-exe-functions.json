@@ -4956,6 +4956,13 @@
       "purpose": "Orders the signed start and end coordinates for each axis. PE32 file offset 0x06A9F0."
     },
     {
+      "name": "pointInWindowScreenBounds_46AAB0",
+      "address": "0x0046AAB0",
+      "size": 103,
+      "sha256": "3ba241cb1a4f69463d9f7cd5906076dc8d7a9aced841c9d16c8fde3d4d96d18b",
+      "purpose": "Tests the inclusive point against the parent-relative window origin and size using signed PE32 coordinates."
+    },
+    {
       "name": "setWindowSize_46AB20",
       "address": "0x0046AB20",
       "size": 65,
@@ -5038,6 +5045,13 @@
       "size": 130,
       "sha256": "26d06acc16d3f51dccbad46dbe3daae8177fd6afbfaac1502a6afb4b2990389c",
       "purpose": "Routes each unsuppressed event's scan code and press or release byte to the focus chain, then records consumption on the event and current key."
+    },
+    {
+      "name": "releaseDraggedWindow_46B8BA",
+      "address": "0x0046B8BA",
+      "size": 101,
+      "sha256": "d0303037273394d1740b877ec7bb620718378749f50702d5a1444896e9ba0f94",
+      "purpose": "Clears the pressed window's active bit, delivers drag-end only inside its bounds or for a draggable window, and consumes the release."
     },
     {
       "name": "selectAboveWindowTooltip_46BADA",

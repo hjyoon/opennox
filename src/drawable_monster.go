@@ -5,24 +5,18 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	monsterHealthBarWidth_4BC133     = 2
-	monsterHealthBarMinHeight_4BC0D6 = 30
-
 	monsterTurnDelayDivisor_4BC1E3  = 4
 	ghostDrawRangeSquared_4BC2CA    = 200 * 200
 	monsterIdleLookFrameMask_4BC496 = 3
@@ -228,40 +222,6 @@ func (c *Client) advanceMonsterIdleLook_4BC490(drawable *client.Drawable) {
 func (c *Client) DrawMonsterHP(viewport *noxrender.Viewport, drawable *client.Drawable) {
 	if legacy.IsAllyHealthTracked_4951F0(int(drawable.NetCode32)) {
 		currentHP, maximumHP, poisoned, _ := legacy.ReadAllyHealth_495180(int(drawable.NetCode32))
-		c.drawMonsterHealthBar_4BC080(viewport, drawable, currentHP, maximumHP, poisoned)
+		drawMonsterHealthBar_4BC080(c.r, viewport, drawable, currentHP, maximumHP, poisoned)
 	}
-}
-
-// drawMonsterHealthBar_4BC080 draws the health bar in GAME.EXE at PE32 file
-// offset 0x0BC080. Drawable +0x30 stores the horizontal radius, +0x60 and
-// +0x64 store the vertical bounds, and +0x68 stores the elevation.
-func (c *Client) drawMonsterHealthBar_4BC080(viewport *noxrender.Viewport, drawable *client.Drawable, currentHP, maximumHP int, poisoned bool) {
-	if drawable == nil {
-		return
-	}
-	screenOrigin, worldOrigin := viewport.Screen.Min, viewport.World.Min
-	worldPosition := drawable.WorldPosition
-	radiusOffset := server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(2 * float64(drawable.Shape.Circle.Radius)))
-	barLeft := int32(screenOrigin.X) - int32(worldOrigin.X) + int32(worldPosition.X) + radiusOffset
-	anchorY := int32(screenOrigin.Y) - int32(worldOrigin.Y) + int32(worldPosition.Y) - int32(int16(drawable.Elevation))
-	lowerZ, upperZ := float64(drawable.ZSizeMin), float64(drawable.ZSizeMax)
-	height := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(upperZ, -lowerZ))
-	barHeight := max(monsterHealthBarMinHeight_4BC0D6, server.X87TruncateSignedDWORD419A70(height))
-	verticalBoundsSum := server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(lowerZ, upperZ)))
-	barTop := anchorY - verticalBoundsSum/2 - barHeight/2
-	maximum := int32(uint16(maximumHP))
-	if maximum == 0 {
-		return
-	}
-
-	fillHeight := barHeight * int32(uint16(currentHP)) / maximum
-	backgroundColor := noxcolor.RGBA5551(legacy.Get_nox_color_black_2650656())
-	c.r.Data().SetColor2(backgroundColor)
-	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop), monsterHealthBarWidth_4BC133, int(barHeight), backgroundColor)
-	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8))
-	if poisoned {
-		fillColor = noxcolor.RGBA5551(legacy.ClientHighlightColor_853BAC())
-	}
-	c.r.Data().SetColor2(fillColor)
-	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop+barHeight-fillHeight), monsterHealthBarWidth_4BC133, int(fillHeight), fillColor)
 }

@@ -23,7 +23,7 @@ func TestOtherPlayerHealthBar4B8EB0SignedElevation(t *testing.T) {
 	data.SetImageClipBounds(bounds)
 	data.SetPrimitiveClipBounds(bounds)
 	data.SetRenderBounds(bounds)
-	front := &Client{r: &NoxRender{NoxRender: render}}
+	front := NewNoxRender(render)
 	redSlot := memmap.PtrUint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8)
 	oldRed, oldHighlight := *redSlot, legacy.ClientHighlightColor_853BAC()
 	t.Cleanup(func() {
@@ -47,7 +47,7 @@ func TestOtherPlayerHealthBar4B8EB0SignedElevation(t *testing.T) {
 		dr.Shape.Circle.Radius = 5
 		pix := noximage.NewImage16(bounds)
 		render.SetPixBuffer(pix)
-		front.drawOtherPlayerHealthBar_4B8EB0(vp, dr, 50, tc.poisoned)
+		drawOtherPlayerHealthBar_4B8EB0(front, vp, dr, 50, tc.poisoned)
 		at := func(x, y int) uint16 { return pix.Pix[y*pix.Stride+x] }
 		paint := uint16(tc.fill.Color32())
 		if got := at(70, tc.top+24); got != paint {

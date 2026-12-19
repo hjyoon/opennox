@@ -10990,6 +10990,13 @@
       "purpose": "the exact ten NOP bytes after the equipped weapon palette selector and before 004B8EB0"
     },
     {
+      "name": "drawOtherPlayerHealthBar_4B8EB0",
+      "address": "0x004B8EB0",
+      "size": 229,
+      "sha256": "68a1d6696ab5c5769626a038283acd0de7e172a4789bea7bd75ff2e3569a54ab",
+      "purpose": "Paints the two RGB555 Quest health spans and an opaque poison-dependent outline using the live packed palette words."
+    },
+    {
       "name": "drawClientNPC_4B9050",
       "address": "0x004B9050",
       "size": 1047,

@@ -544,7 +544,9 @@ func (g *GUI) setParent(win, par *Window) int {
 	return 0
 }
 
-func (g *GUI) drawWindowBorder(win *Window) {
+// drawWindowBorder_4AA030 selects the first applicable border by style.
+// GAME.EXE PE32 file offset 0x0AA030.
+func (g *GUI) drawWindowBorder_4AA030(win *Window) {
 	data := win.DrawData()
 	gpos := win.GlobalPos()
 	sz := win.Size()
@@ -556,7 +558,7 @@ func (g *GUI) drawWindowBorder(win *Window) {
 		}
 		switch flag {
 		case StylePushButton, StyleRadioButton, StyleStaticText, StyleProgressBar, StyleUserWindow:
-			g.borders.Draw(g.r, gpos.X, gpos.Y, sz.X, sz.Y)
+			g.borders.drawTiles_4A9E90(g.drawSpriteAt, gpos.X, gpos.Y, sz.X, sz.Y)
 			return
 		case StyleCheckBox, StyleVertSlider, StyleHorizSlider:
 			return
@@ -570,17 +572,16 @@ func (g *GUI) drawWindowBorder(win *Window) {
 					}
 				}
 			}
-			if data.Text() != "" {
+			if data.text[0] != 0 {
 				dy = 4
 			}
-			g.borders.Draw(g.r, gpos.X-3, gpos.Y-dy-3, sz.X-dsx+3, sz.Y+6)
+			g.borders.drawTiles_4A9E90(g.drawSpriteAt, gpos.X-3, gpos.Y-dy-3, sz.X-dsx+3, sz.Y+6)
 			return
 		case StyleEntryField:
 			windowLeft := gpos.X
 
 			sx := sz.X
 			x := gpos.X
-			dy := 0
 			if text := data.Text(); text != "" {
 				tsz := g.r.GetStringSizeWrapped(data.Font(), text, 0)
 				x += tsz.X + 6
@@ -591,63 +592,64 @@ func (g *GUI) drawWindowBorder(win *Window) {
 				sx = widthLimit
 				x = windowLeft + sz.X - widthLimit
 			}
-			g.borders.Draw(g.r, x, gpos.Y+dy, sx, sz.Y)
+			g.borders.drawTiles_4A9E90(g.drawSpriteAt, x, gpos.Y, sx, sz.Y)
 			return
 		}
 	}
 }
 
 func (b *Borders) Draw(r *noxrender.NoxRender, x, y, w, h int) {
-	x1 := x + 10
-	x2 := x + w - 30
-	x3 := x + w
-	x4 := x + w
+	b.drawTiles_4A9E90(func(img *noxrender.Image, pos image.Point) {
+		r.DrawImage16(img, pos)
+	}, x, y, w, h)
+}
 
-	y1 := y - 10
-	y2 := y - 10
-	y3 := y + h - 10
-	if x1 <= x2 {
-		for {
-			r.DrawImage16(b.Horizontal, image.Pt(x1, y1))
-			r.DrawImage16(b.Horizontal, image.Pt(x1, y3))
-			x1 += 20
-			if x1 > x2 {
-				break
-			}
-		}
-		x4 = x3
+// drawTiles_4A9E90 draws the horizontal edges, vertical edges and corners.
+// GAME.EXE PE32 file offset 0x0A9E90.
+func (b *Borders) drawTiles_4A9E90(draw func(*noxrender.Image, image.Point), px, py, w, h int) {
+	x, y, width, height := int32(px), int32(py), int32(w), int32(h)
+	left, right := x-10, x+width-10
+	top, bottom := y-10, y+height-10
+	drawAt := func(img *noxrender.Image, x, y int32) {
+		draw(img, image.Pt(int(x), int(y)))
 	}
-	x5 := x4 - 10
-	if x5-x1 >= 10 {
-		r.DrawImage16(b.HorizontalShort, image.Pt(x1, y1))
-		r.DrawImage16(b.HorizontalShort, image.Pt(x1, y3))
-		x1 += 10
+
+	edgeX := x + 10
+	// A wrapped endpoint cannot add more full tiles than the window has space for.
+	for remaining := width; remaining >= 40 && edgeX <= right-20; remaining -= 20 {
+		drawAt(b.Horizontal, edgeX, top)
+		drawAt(b.Horizontal, edgeX, bottom)
+		edgeX += 20
 	}
-	if x1 < x5 {
-		horizontalTailX := int(uint32(x1) + (uint32(x5-x1+1) & 0xFFFFFFFE) - 10)
-		r.DrawImage16(b.HorizontalShort, image.Pt(horizontalTailX, y1))
-		r.DrawImage16(b.HorizontalShort, image.Pt(horizontalTailX, y3))
+	if right-edgeX >= 10 {
+		drawAt(b.HorizontalShort, edgeX, top)
+		drawAt(b.HorizontalShort, edgeX, bottom)
+		edgeX += 10
 	}
-	y4 := y + 10
-	x6 := x - 10
-	y5 := y + h - 30
-	for y4 <= y5 {
-		r.DrawImage16(b.Vertical, image.Pt(x6, y4))
-		r.DrawImage16(b.Vertical, image.Pt(x5, y4))
-		y4 += 20
+	if edgeX < right {
+		tailX := edgeX + ((right - edgeX + 1) &^ 1) - 10
+		drawAt(b.HorizontalShort, tailX, top)
+		drawAt(b.HorizontalShort, tailX, bottom)
 	}
-	if y3-y4 >= 10 {
-		r.DrawImage16(b.VerticalShort, image.Pt(x6, y4))
-		r.DrawImage16(b.VerticalShort, image.Pt(x5, y4))
-		y4 += 10
+
+	edgeY := y + 10
+	for remaining := height; remaining >= 40 && edgeY <= bottom-20; remaining -= 20 {
+		drawAt(b.Vertical, left, edgeY)
+		drawAt(b.Vertical, right, edgeY)
+		edgeY += 20
 	}
-	if y4 < y3 {
-		verticalTailY := int(uint32(y4) + (uint32(y3-y4+1) & 0xFFFFFFFE) - 10)
-		r.DrawImage16(b.VerticalShort, image.Pt(x6, verticalTailY))
-		r.DrawImage16(b.VerticalShort, image.Pt(x5, verticalTailY))
+	if bottom-edgeY >= 10 {
+		drawAt(b.VerticalShort, left, edgeY)
+		drawAt(b.VerticalShort, right, edgeY)
+		edgeY += 10
 	}
-	r.DrawImage16(b.CornerUL, image.Pt(x6, y2))
-	r.DrawImage16(b.CornerUR, image.Pt(x5, y2))
-	r.DrawImage16(b.CornerLL, image.Pt(x6, y3))
-	r.DrawImage16(b.CornerLR, image.Pt(x5, y3))
+	if edgeY < bottom {
+		tailY := edgeY + ((bottom - edgeY + 1) &^ 1) - 10
+		drawAt(b.VerticalShort, left, tailY)
+		drawAt(b.VerticalShort, right, tailY)
+	}
+	drawAt(b.CornerUL, left, top)
+	drawAt(b.CornerUR, right, top)
+	drawAt(b.CornerLL, left, bottom)
+	drawAt(b.CornerLR, right, bottom)
 }

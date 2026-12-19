@@ -724,7 +724,7 @@ func (win *Window) drawRecursive() bool {
 	}
 	win.Draw()
 	if win.Flags.Has(StatusBorder) {
-		win.GUI().drawWindowBorder(win)
+		win.GUI().drawWindowBorder_4AA030(win)
 	}
 
 	for sub := win.LastChildPtr; sub != nil; sub = sub.Prev() {

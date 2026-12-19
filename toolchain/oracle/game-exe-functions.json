@@ -10955,6 +10955,20 @@
       "purpose": "the complete BubbleDraw callback with deadline-triggered decay, glow/center drawing, byte countdowns and phases, signed-byte height oscillation, and deletion at zero radius or negative signed-word height"
     },
     {
+      "name": "drawArrowWithTail_4B7920",
+      "address": "0x004B7920",
+      "size": 171,
+      "sha256": "7e930eeca7ac8ed5377402ff1b01212e1fa4c8af90c6b48ea3a13d1f7c634681",
+      "purpose": "Lazily resolves the ArrowTailLink type before the signed DWORD distance test. Writes the endpoint after allocation, updates the source anchor after activation, reads one third of the live tick rate and returns SlaveDraw. PE32 file offset 0x0B7920."
+    },
+    {
+      "name": "drawWeakArrowWithTail_4B79D0",
+      "address": "0x004B79D0",
+      "size": 171,
+      "sha256": "315cdc8dfa9e131159b6fa6213fe08fa2d07a6f46efbb4e1edb525bdef7ba6df",
+      "purpose": "Uses the same signed trail threshold, allocation and drawable ordering for WeakArrowTailLink and its own type cache. PE32 file offset 0x0B79D0."
+    },
+    {
       "name": "resolveVisiblePlayerMembership_4B82F1",
       "address": "0x004B82F1",
       "size": 64,

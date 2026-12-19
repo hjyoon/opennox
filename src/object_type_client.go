@@ -33,6 +33,7 @@ func (c *Client) Nox_things_free_44C580() {
 		}
 	})
 	c.Things.Nox_things_free_44C580_B()
+	c.projectileTrailTypes = projectileTrailTypeCache{}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		freeMapObjectTypeTOC_42BF80()
 	}

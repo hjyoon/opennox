@@ -3,7 +3,6 @@
 package opennox
 
 import (
-	"image"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
@@ -12,14 +11,12 @@ import (
 )
 
 func init() {
-	// Registered C entries share the existing native tail spawning, cache,
-	// activation, decay and real SlaveDraw image path used by world dispatch.
-	draw := func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		result, _ := noxClient.callArrowDraw4B7920(dr, vp)
-		return result
+	legacy.Nox_thing_arrow_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
+		return noxClient.drawArrowWithTail4B7920(dr, vp, false)
 	}
-	legacy.Nox_thing_arrow_draw = draw
-	legacy.Nox_thing_weak_arrow_draw = draw
+	legacy.Nox_thing_weak_arrow_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
+		return noxClient.drawArrowWithTail4B7920(dr, vp, true)
+	}
 }
 
 type arrowDrawKind4B7920 uint8
@@ -42,51 +39,35 @@ func arrowDrawKindFor4B7920(fn unsafe.Pointer) arrowDrawKind4B7920 {
 }
 
 type arrowDrawHooks4B7920 struct {
-	typeID    func(string) int
-	spawn     func(int, image.Point) *client.Drawable
-	activate  func(*client.Drawable)
-	decay     func(*client.Drawable, int)
+	projectileTrailRuntime
 	slaveDraw func(*noxrender.Viewport, *client.Drawable) int
-	decayTime int
 }
 
-// drawArrow4B7920 measures from the last trail origin at PE32 drawable
-// +0x144/+0x148 before storing the start of the next segment.
-func drawArrow4B7920(dr *client.Drawable, vp *noxrender.Viewport, tailType string, hooks arrowDrawHooks4B7920) int {
-	previous := image.Pt(int(int32(dr.EffectReferenceX)), int(int32(dr.EffectReferenceY)))
-	delta := dr.WorldPosition.Sub(previous)
-	distanceSquared := int64(delta.X)*int64(delta.X) + int64(delta.Y)*int64(delta.Y)
-	if distanceSquared > 200 {
-		tail := hooks.spawn(hooks.typeID(tailType), previous)
-		if tail != nil {
-			effect := tail.UnionTrail()
-			effect.AnchorX = uint32(dr.WorldPosition.X)
-			effect.AnchorY = uint32(dr.WorldPosition.Y)
-			hooks.activate(tail)
-			dr.EffectReferenceX = uint32(dr.WorldPosition.X)
-			dr.EffectReferenceY = uint32(dr.WorldPosition.Y)
-			hooks.decay(tail, hooks.decayTime)
-		}
+// drawArrow4B7920 resolves the tail type before testing the movement from
+// drawable +0x144/+0x148, then draws the arrow image through SlaveDraw.
+func drawArrow4B7920(dr *client.Drawable, vp *noxrender.Viewport, tailType string, cache *int, hooks arrowDrawHooks4B7920) int {
+	typeID := cachedProjectileType(cache, tailType, hooks.typeID)
+	if projectileTrailNeedsSegment_4B7959(dr.Pos(), dr.EffectReferenceX, dr.EffectReferenceY) {
+		hooks.spawnProjectileTrail_4B7970(dr, &dr.EffectReferenceX, &dr.EffectReferenceY, typeID, 3)
 	}
 	return hooks.slaveDraw(vp, dr)
 }
 
 func (c *Client) callArrowDraw4B7920(dr *client.Drawable, vp *noxrender.Viewport) (int, bool) {
-	var tailType string
-	switch arrowDrawKindFor4B7920(dr.DrawFuncPtr) {
-	case arrowDrawStrong4B7920:
-		tailType = "ArrowTailLink"
-	case arrowDrawWeak4B79D0:
-		tailType = "WeakArrowTailLink"
-	default:
+	kind := arrowDrawKindFor4B7920(dr.DrawFuncPtr)
+	if kind == arrowDrawUnknown4B7920 {
 		return 0, false
 	}
-	return drawArrow4B7920(dr, vp, tailType, arrowDrawHooks4B7920{
-		typeID:    c.Things.IndByID,
-		spawn:     c.LoadAndLinkDrawable_45A360,
-		activate:  c.Objs.LinkEvictableDrawable_45A110,
-		decay:     c.Objs.ScheduleDrawableExpiry_49B950,
-		slaveDraw: legacy.Nox_thing_slave_draw,
-		decayTime: int(c.srv.TickRate() / 3),
-	}), true
+	return c.drawArrowWithTail4B7920(dr, vp, kind == arrowDrawWeak4B79D0), true
+}
+
+func (c *Client) drawArrowWithTail4B7920(dr *client.Drawable, vp *noxrender.Viewport, weak bool) int {
+	hooks := arrowDrawHooks4B7920{
+		projectileTrailRuntime: c.projectileTrailRuntime(),
+		slaveDraw:              legacy.Nox_thing_slave_draw,
+	}
+	if weak {
+		return drawArrow4B7920(dr, vp, "WeakArrowTailLink", &c.projectileTrailTypes.weakArrow_715150, hooks)
+	}
+	return drawArrow4B7920(dr, vp, "ArrowTailLink", &c.projectileTrailTypes.arrow_71514C, hooks)
 }

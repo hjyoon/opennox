@@ -79,7 +79,7 @@ func loadBriefingImage(name string) unsafe.Pointer {
 }
 
 func loadBriefingTextVariant(key string, textOffset uintptr) *uint16 {
-	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(key), briefingStringsFile)
+	variant, _ := SelectDialogVariant_40F1D0(strman.ID(key), briefingStringsFile)
 	text := alloc.InternCString16(variant.Str)
 	*memmap.PtrPtr(0x5D4594, textOffset) = unsafe.Pointer(text)
 	*memmap.PtrPtr(0x5D4594, textOffset+briefingTextNarrationPathField) = unsafe.Pointer(DialogFileRef_40F2A9(variant))

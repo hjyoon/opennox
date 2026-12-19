@@ -136,7 +136,7 @@ func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	copyLegacyWide(title, name)
 	ownedServerWindowText(label, 16385, unsafe.Pointer(title), 0)
 	if intro != "" {
-		variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(intro), shopSource)
+		variant, _ := SelectDialogVariant_40F1D0(strman.ID(intro), shopSource)
 		shopDialogText.buy, shopDialogText.file = alloc.InternCString16(variant.Str), DialogFileRef_40F2A9(variant)
 	} else {
 		shopDialogText.buy, shopDialogText.file = nil, nil

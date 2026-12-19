@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/dialog"
@@ -52,9 +51,7 @@ func initDialog() {
 		&clientAudioStorage.dialogInitialized_69F3F8,
 		&dialogAudioDriver_69F408,
 		&data.playingVolume,
-		func() *strman.StringManager {
-			return GetServer().S().Strings()
-		},
+		SelectDialogVariant_40F1D0,
 		&data.fadeTimers,
 		&data.volumeTimers,
 		(*timer.TimerGroup)(audioPointers.masterVolumeTimers_59ACE8),

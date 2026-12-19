@@ -224,6 +224,13 @@
       "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects paired text and audio variants with one logic RNG draw. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
     },
     {
+      "name": "selectLocalizedVariant_40F26E",
+      "address": "0x0040F26E",
+      "size": 38,
+      "sha256": "0ca78a11404b2e1ee41e5fa3f9b2b0457b7cb0116187325f1dae4340752bcfeb",
+      "purpose": "Uses index zero for zero or one CSF variant and draws once from the logic random stream for multiple variants."
+    },
+    {
       "name": "readLocalizedVoiceReference_40F294",
       "address": "0x0040F294",
       "size": 24,

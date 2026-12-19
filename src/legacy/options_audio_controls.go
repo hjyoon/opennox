@@ -19,7 +19,7 @@ func optionsDialogCycleNative4AA650() {
 	key := (*byte)(*memmap.PtrPtr(0x587000, 172892+4*uintptr(index)))
 	*counter = index + 1
 	const source = `C:\\NoxPost\\src\\client\\shell\\Options.c`
-	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(alloc.GoString(key)), source)
+	variant, _ := SelectDialogVariant_40F1D0(strman.ID(alloc.GoString(key)), source)
 	*counter = uint32(int32(*counter) % 3)
 	Dialogs.QueueLocalizedDialog_44D900(variant, 100)
 }

@@ -37,7 +37,7 @@ func TestDialogServerKeepsAudioDisabled(t *testing.T) {
 	unexpected := func() { t.Fatal("disabled server audio invoked a client callback") }
 	d := NewDialog(
 		"testdata", &enabled, &state, &flag, &fallback, &initialized, &driver, &volume,
-		func() *strman.StringManager { return sm },
+		sm.GetVariantInFile,
 		new(timer.TimerGroup), new(timer.TimerGroup), new(timer.TimerGroup), new(timer.TimerGroup),
 		func() string { unexpected(); return "" },
 		func() ail.Driver { driverCalls++; return ail.WaveOutOpen() },

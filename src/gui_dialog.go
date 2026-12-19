@@ -351,7 +351,7 @@ func closeNPCDialog_47A1F0() {
 
 func guiOpenNPCDialogID(title string, voiceSound sound.ID, textID strman.ID, portraitName string, flags server.DialogFlags) {
 	showNPCDialog_479D30(title, voiceSound, portraitName, flags, func() string {
-		variant, _ := noxClient.Strings().GetVariantInFile(textID, "GUIDlg.c")
+		variant, _ := legacy.SelectDialogVariant_40F1D0(textID, "GUIDlg.c")
 		*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant))
 		return variant.Str
 	})

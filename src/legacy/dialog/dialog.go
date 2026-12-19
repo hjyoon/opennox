@@ -45,7 +45,7 @@ func NewDialog(
 	dir string,
 	enabled_5A4FE0 *uint32, playbackPhase_69F324 *uint32, musicPauseHeld_69F400 *uint32, usingCDInstallPath_5A4FE8 *uint32, initialized_69F3F8 *uint32, audioDriver_69F408 *ail.Driver,
 	playingVolume_69F320 *uint32,
-	getStrings func() *strman.StringManager,
+	selectLocalizedVoice func(id strman.ID, source string) (strman.Variant, bool),
 	fadeTimers_69F330 *timer.TimerGroup, volumeTimers_69F398 *timer.TimerGroup,
 	masterVolumeTimers_59ACE8 *timer.TimerGroup, volumeControlTimers_5A4FE4 *timer.TimerGroup,
 	cdInstallDir func() string,
@@ -66,7 +66,7 @@ func NewDialog(
 		usingCDInstallPath_5A4FE8:  usingCDInstallPath_5A4FE8,
 		initialized_69F3F8:         initialized_69F3F8,
 		audioDriver_69F408:         audioDriver_69F408,
-		getStrings:                 getStrings,
+		selectLocalizedVoice:       selectLocalizedVoice,
 		fadeTimers_69F330:          fadeTimers_69F330,
 		volumeTimers_69F398:        volumeTimers_69F398,
 		masterVolumeTimers_59ACE8:  &masterVolumeTimers_59ACE8,
@@ -100,7 +100,7 @@ type Dialog struct {
 	volumeTimers_69F398        *timer.TimerGroup
 	masterVolumeTimers_59ACE8  **timer.TimerGroup
 	volumeControlTimers_5A4FE4 **timer.TimerGroup
-	getStrings                 func() *strman.StringManager
+	selectLocalizedVoice       func(id strman.ID, source string) (strman.Variant, bool)
 	cdInstallDir               func() string // Original CD install directory provider.
 	playingVolume_69F320       *uint32
 
@@ -179,7 +179,7 @@ func (d *Dialog) InitDialogAudio_44D810() int32 {
 	*d.musicPauseHeld_69F400 = 0
 	*d.initialized_69F3F8 = 1
 
-	v, ok := d.getStrings().GetVariantInFile("Con03B.scr:WorkerHurt", "C:\\NoxPost\\src\\client\\Audio\\AudDiag.c")
+	v, ok := d.selectLocalizedVoice("Con03B.scr:WorkerHurt", "C:\\NoxPost\\src\\client\\Audio\\AudDiag.c")
 	if ok {
 		d.QueueLocalizedDialog_44D900(v, 0)
 	}

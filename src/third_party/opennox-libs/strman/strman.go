@@ -21,11 +21,14 @@ type Entry struct {
 }
 
 func (e Entry) Value() Variant {
+	return e.selectVariant(rand.Intn)
+}
+
+func (e Entry) selectVariant(chooseIndex func(count int) int) Variant {
 	if len(e.Vals) == 1 {
 		return e.Vals[0]
 	}
-	i := rand.Intn(len(e.Vals))
-	return e.Vals[i]
+	return e.Vals[chooseIndex(len(e.Vals))]
 }
 
 type Variant struct {
@@ -106,11 +109,15 @@ func (sm *StringManager) GetInFile(id ID, file string) (Entry, bool) {
 }
 
 func (sm *StringManager) GetVariant(id ID) (Variant, bool) {
+	return sm.selectVariant(id, rand.Intn)
+}
+
+func (sm *StringManager) selectVariant(id ID, chooseIndex func(count int) int) (Variant, bool) {
 	e, ok := sm.Get(id)
 	if !ok || len(e.Vals) == 0 {
 		return Variant{Str: fmt.Sprintf("MISSING:'%s'", id)}, false
 	}
-	return e.Value(), true
+	return e.selectVariant(chooseIndex), true
 }
 
 func (sm *StringManager) GetString(id ID) string {
@@ -120,6 +127,12 @@ func (sm *StringManager) GetString(id ID) string {
 
 func (sm *StringManager) GetVariantInFile(id ID, file string) (Variant, bool) {
 	return sm.GetVariant(fileID(file, id))
+}
+
+// SelectVariantInFile calls chooseIndex once only when the entry has multiple
+// variants. The caller supplies an index below the given variant count.
+func (sm *StringManager) SelectVariantInFile(id ID, file string, chooseIndex func(count int) int) (Variant, bool) {
+	return sm.selectVariant(fileID(file, id), chooseIndex)
 }
 
 func (sm *StringManager) GetStringInFile(id ID, file string) string {

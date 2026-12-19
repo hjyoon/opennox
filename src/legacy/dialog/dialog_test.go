@@ -68,9 +68,7 @@ func newTestDialog(t *testing.T) *Dialog {
 		&initialized_69F3F8,
 		&audioDriver_69F408,
 		&playingVolume_69F320,
-		func() *strman.StringManager {
-			return sm
-		},
+		sm.GetVariantInFile,
 		new(timer.TimerGroup),
 		new(timer.TimerGroup),
 		new(timer.TimerGroup),

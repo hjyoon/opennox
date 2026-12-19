@@ -286,25 +286,22 @@ func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text []uint16, 
 // StaticDrawWithImage draws the background, state overlay, and text.
 // GAME.EXE 00489550, PE32 file offset 0x089550.
 func StaticDrawWithImage(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	defer r.SetTextSmooting(false)
 	if win.GetFlags().Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	pos, size := win.GlobalPos(), win.Size()
 	// The image handles come from the draw argument, and the offsets belong to the window.
-	spritePos := pos.Add(win.DrawData().ImagePoint())
+	offsets := win.DrawData()
 	sprites := r.GetBag()
-	if bg := sprites.AsImage(draw.BgImageHnd); bg != nil {
-		r.DrawImage16(bg, spritePos)
-	}
+	drawControlImageLayer(g, sprites.AsImage(draw.BgImageHnd), pos, offsets)
 	overlay := draw.EnImageHnd
 	if !win.GetFlags().Has(StatusEnabled) {
 		overlay = draw.DisImageHnd
 	}
-	if img := sprites.AsImage(overlay); img != nil {
-		r.DrawImage16(img, spritePos)
-	}
+	drawControlImageLayer(g, sprites.AsImage(overlay), pos, offsets)
 	data := (*StaticTextData)(win.WidgetData)
 	if data.Text != nil {
 		face := draw.Font()

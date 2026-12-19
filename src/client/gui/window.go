@@ -504,7 +504,7 @@ func (win *Window) SetDraw(fnc WindowDrawFunc) { // nox_xxx_wndSetDrawFn_46B340
 		return
 	}
 	if fnc == nil {
-		fnc = drawDefault
+		fnc = drawDefaultWindow_46B370
 	}
 	win.drawFunc = nil
 	win.ext().Draw = fnc
@@ -750,7 +750,9 @@ func (win *Window) unlink() {
 	}
 }
 
-func drawDefault(win *Window, draw *WindowData) int {
+// drawDefaultWindow_46B370 paints the default background of a window.
+// GAME.EXE PE32 file offset 0x06B370.
+func drawDefaultWindow_46B370(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	gpos := win.GlobalPos()
 	if !win.Flags.Has(StatusImage) {
@@ -759,17 +761,12 @@ func drawDefault(win *Window, draw *WindowData) int {
 		}
 		return 1
 	}
-	ipt := win.DrawData().ImagePoint()
-	gpos = gpos.Add(ipt)
-	// TODO: was DrawImageAt
+	gpos = gpos.Add(win.DrawData().ImagePoint())
+	img := draw.BackgroundImage()
 	if win.DrawData().StateFlags&2 != 0 {
-		if img := draw.HighlightImage(); img != nil {
-			g.r.DrawImage16(img, gpos)
-		}
-	} else {
-		if img := draw.BackgroundImage(); img != nil {
-			g.r.DrawImage16(img, gpos)
-		}
+		img = draw.HighlightImage()
 	}
+	// This callback also passes an empty image to the sprite state handler.
+	g.drawSpriteAt(img, gpos)
 	return 1
 }

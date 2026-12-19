@@ -361,7 +361,7 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		}
 		if img != nil {
 			// GAME.EXE 00488923 passes the window origin to the sprite renderer.
-			r.DrawImage16(img, pos)
+			g.drawSpriteAt(img, pos)
 		}
 		renderData.SetTextColor(textColor)
 	}

@@ -571,7 +571,8 @@ func sliderDraw(win *Window, draw *WindowData) int {
 // drawHorizontalImageSliderTrack_4B52C0 paints the state image at the window
 // origin. GAME.EXE PE32 file offset 0x0B52C0.
 func drawHorizontalImageSliderTrack_4B52C0(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	if r == nil {
 		return 1
 	}
@@ -580,8 +581,7 @@ func drawHorizontalImageSliderTrack_4B52C0(win *Window, draw *WindowData) int {
 		handle = draw.DisImageHnd
 	}
 	if img := r.Bag.AsImage(handle); img != nil {
-		position := win.GlobalPos()
-		r.DrawImage16(img, image.Pt(int(int32(position.X)), int(int32(position.Y))))
+		g.drawSpriteAt(img, win.GlobalPos())
 	}
 	return 1
 }

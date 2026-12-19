@@ -38,6 +38,9 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		Sprites, Crop           int
 		Clip, Record, StartClip bool
 		Origin                  [2]int
+		ImageOffset             [2]int
+		Disabled, Highlight     bool
+		MoveOverlay             bool
 		drawResult
 	}
 	const red, green = 0x7c00, 0x03e0
@@ -50,6 +53,13 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 			drawResult: drawResult{EndClipFlag: 1, Dirty: 1, Bottom: 11, Bounds: [4]int32{11, 9, 4, 4}, LastPositions: [2][2]uint16{{11, 9}, {11, 9}}, Pixels: expectedOverlay}},
 		{Kind: "radio", Sprites: 1, Crop: 1, Clip: true, Record: true, StartClip: true, Origin: [2]int{7, 8},
 			drawResult: drawResult{EndClipFlag: 1, Dirty: 1, Bottom: 10, Bounds: [4]int32{7, 8, 4, 3}, LastPositions: [2][2]uint16{{7, 8}, {}}, Pixels: expectedBackground}},
+		{Kind: "label", Sprites: 3, Crop: 1, Clip: true, Record: true, StartClip: true, Origin: [2]int{9, 9}, ImageOffset: [2]int{2, 1}, MoveOverlay: true,
+			drawResult: drawResult{EndClipFlag: 1, Dirty: 1, Bottom: 11, Bounds: [4]int32{11, 10, 4, 4}, LastPositions: [2][2]uint16{{9, 9}, {11, 10}},
+				Pixels: [16]uint16{0, red, red, 0, 0, red, red, green, 0, 0, green, green, 0, 0, green, green}}},
+		{Kind: "entry", Sprites: 1, Crop: 1, Clip: true, Record: true, StartClip: true, Origin: [2]int{7, 8}, ImageOffset: [2]int{2, 1},
+			drawResult: drawResult{EndClipFlag: 1, Dirty: 1, Bottom: 10, Bounds: [4]int32{7, 8, 4, 3}, LastPositions: [2][2]uint16{{7, 8}, {}}, Pixels: expectedBackground}},
+		{Kind: "window", Crop: 1, Clip: true, Record: true, StartClip: true, Origin: [2]int{9, 9}, ImageOffset: [2]int{2, 1},
+			drawResult: drawResult{EndClipFlag: 1}},
 	}
 	if path := os.Getenv("NOX_ORIGINAL_WIDGET_SPRITE_STATE"); path != "" {
 		raw, err := os.ReadFile(path)
@@ -140,15 +150,28 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		}
 	}
 	const flags = gui.StatusImage | gui.StatusEnabled
-	drawTemplate := gui.WindowData{TextColorVal: noxcolor.Transparent32RGBA5551}
+	drawTemplate := gui.WindowData{TextColorVal: noxcolor.Transparent32RGBA5551, EnColorVal: noxcolor.Transparent32RGBA5551}
 	radio := client.GUI.NewWindowRaw(nil, flags, 7, 8, 15, 13, gui.RadioButtonProcPre)
 	radio.CopyDrawData(&drawTemplate)
 	gui.RadioButtonInit(radio)
 	buttonDraw, checkboxDraw := drawTemplate, drawTemplate
+	labelDraw, entryDraw, listDraw, sliderDraw := drawTemplate, drawTemplate, drawTemplate, drawTemplate
+	labelDraw.Style = gui.StyleStaticText
+	entryDraw.Style = gui.StyleEntryField
+	listDraw.Style = gui.StyleScrollListBox
+	sliderDraw.Style = gui.StyleHorizSlider
+	window := client.GUI.NewWindowRaw(nil, flags, 7, 8, 15, 13, nil)
+	window.CopyDrawData(&drawTemplate)
+	window.SetDraw(nil)
 	windows := map[string]*gui.Window{
 		"button":   gui.NewButtonRaw(client.GUI, nil, flags, 7, 8, 15, 13, &buttonDraw),
 		"checkbox": gui.NewCheckBoxRaw(client.GUI, nil, flags, 7, 8, 15, 13, &checkboxDraw),
 		"radio":    radio,
+		"label":    client.GUI.NewStaticTextRaw(nil, flags, 7, 8, 15, 13, &labelDraw, &gui.StaticTextData{}),
+		"entry":    gui.NewEntryFieldRaw(client.GUI, nil, flags, 7, 8, 15, 13, &entryDraw, &gui.EntryFieldData{}),
+		"list":     gui.NewScrollListBoxRaw(client.GUI, nil, flags, 7, 8, 15, 13, &listDraw, &gui.ScrollListBoxData{}),
+		"slider":   gui.NewSliderRaw(client.GUI, nil, flags, 7, 8, 15, 13, &sliderDraw, &gui.SliderData{Max: 100}),
+		"window":   window,
 	}
 	var boundsOffsets = [4]uintptr{
 		legacy.DrawnImageXOffset_973F74, legacy.DrawnImageYOffset_973F6C,
@@ -176,7 +199,14 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		client.GUI.ViewportMarginsDirty_973F78 = 0
 		client.r.ResetCroppedSpriteBottom_973F48()
 		client.r.SetSpriteBottomCrop_47D370(tc.Crop)
+		win.SetOffs(image.Pt(7, 8))
+		win.Flags |= gui.StatusEnabled
+		if tc.Disabled {
+			win.Flags &^= gui.StatusEnabled
+		}
 		draw := win.DrawData()
+		draw.SetStateFlags(2, tc.Highlight)
+		draw.ImgPtVal = image.Pt(tc.ImageOffset[0], tc.ImageOffset[1])
 		slots := [...]*noxrender.ImageHandle{&draw.BgImageHnd, &draw.EnImageHnd}
 		for i, slot := range slots {
 			images[i].LastDrawnX, images[i].LastDrawnY = 0, 0
@@ -185,7 +215,20 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 				*slot = images[i].C()
 			}
 		}
+		draw.HlImageHnd, draw.DisImageHnd = draw.EnImageHnd, draw.EnImageHnd
+		if tc.MoveOverlay {
+			client.GUI.SetSpriteDrawer(func(img *noxrender.Image, pos image.Point) {
+				client.r.DrawImageAt(img, pos)
+				if img == images[0] {
+					win.SetOffs(image.Pt(17, 18))
+					draw.ImgPtVal = draw.ImgPtVal.Add(image.Pt(2, 1))
+				}
+			})
+		}
 		win.Draw()
+		if tc.MoveOverlay {
+			client.GUI.SetSpriteDrawer(client.r.DrawImageAt)
+		}
 		got := drawResult{
 			EndClipFlag: data.ClipFlag(),
 			Pending:     [2]uint32{uint32(legacy.HorizontalSpriteClipPending_973F30()), memmap.Uint32(renderBase, fixedParametersOffset)},
@@ -205,8 +248,8 @@ func TestImageControlsConsumeOriginalSpriteState(t *testing.T) {
 		if got != tc.drawResult || data.ImageClipBounds() != frame.Rect || data.PrimitiveClipBounds() != initialPrimitiveClip {
 			differences++
 			if differences <= 5 {
-				t.Logf("%s sprites=%d crop=%d clip=%t record=%t: got %+v, GAME.EXE %+v",
-					tc.Kind, tc.Sprites, tc.Crop, tc.Clip, tc.Record, got, tc.drawResult)
+				t.Logf("%s sprites=%d crop=%d clip=%t record=%t disabled=%t highlighted=%t moved=%t: got %+v, GAME.EXE %+v",
+					tc.Kind, tc.Sprites, tc.Crop, tc.Clip, tc.Record, tc.Disabled, tc.Highlight, tc.MoveOverlay, got, tc.drawResult)
 			}
 		}
 	}

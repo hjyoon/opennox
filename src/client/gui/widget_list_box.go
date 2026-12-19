@@ -1325,7 +1325,8 @@ func ScrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 }
 
 func scrollListBoxDraw(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	if r == nil {
 		return 1
 	}
@@ -1362,7 +1363,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 			if textOnly {
 				backgroundPos = backgroundPos.Add(draw.ImagePoint())
 			}
-			r.DrawImage16(img, backgroundPos)
+			g.drawSpriteAt(img, backgroundPos)
 		}
 	}
 	top := pos.Y

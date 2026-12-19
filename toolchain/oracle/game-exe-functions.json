@@ -4347,6 +4347,13 @@
       "purpose": "Sets the localized tooltip on the expand spell sets button. PE32 file offset 0x05EBF4."
     },
     {
+      "name": "drawQuickbarKey_45F5D0",
+      "address": "0x0045F5D0",
+      "size": 92,
+      "sha256": "efcc78124dec0bd0135a2518df08be5621964af735b50423bc24c4121df077e5",
+      "purpose": "Looks up the first binding for the control event, retaining the current renderer state if no caption is available. Draws a binding with the full white color and quickbar font. PE32 file offset 0x05F5D0."
+    },
+    {
       "name": "drawQuickbarSpellSet_45F9B0",
       "address": "0x0045F9B0",
       "size": 266,

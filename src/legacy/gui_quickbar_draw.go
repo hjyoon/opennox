@@ -4,7 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	spelllib "github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -42,8 +41,8 @@ func drawQuickbarSetName(win *gui.Window, key string, setNumber int32, yOffset i
 	formatWithArgs(&caption[0], uintptr(len(caption)-1), quickbarLocalizedText(key), formatArguments{values: values[:]})
 	render := GetClient().R2()
 	textSize, _ := measureWrappedTextNative_43F840(render, nil, &caption[0], 0, noxrender.TextPlain)
-	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	render.Data().SetColor(noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
+	render.Data().SetColorPacked(memmap.Uint32(0x852978, defaultDarkGrayColorOffset_85297C))
 	textPosition := position.Add(image.Pt((win.Size().X-textSize.X)/2, yOffset))
 	drawStringNative_43F6E0(render, nil, &caption[0], textPosition, noxrender.TextHighlight)
 }
@@ -96,7 +95,7 @@ func drawQuickbarButtonIcon(icon noxrender.ImageHandle, x, y int32) {
 		render.DrawImageAt(render.GetBag().AsImage(icon), image.Pt(int(x), int(y)))
 		return
 	}
-	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
 	text := quickbarLocalizedText("NoIcon")
 	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x+6), int(y)+render.FontHeight(nil)+2), noxrender.TextPlain)
 }

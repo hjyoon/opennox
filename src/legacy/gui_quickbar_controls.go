@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
-	noxcolor "github.com/opennox/libs/color"
 	playerlib "github.com/opennox/libs/player"
 	spelllib "github.com/opennox/libs/spell"
 
@@ -83,14 +82,19 @@ func handleQuickbarNugget(win *gui.Window, event uint32) int32 {
 	return 1
 }
 
-func drawQuickbarKey(win *gui.Window, _ *gui.WindowData) int {
+// drawQuickbarKey_45F5D0 draws the first binding if the event has one.
+// GAME.EXE PE32 file offset 0x05F5D0.
+func drawQuickbarKey_45F5D0(win *gui.Window, _ *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}
-	render := GetClient().R2()
+	pos := win.GlobalPos()
 	text := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(win.UserDataWord()+28), 1)
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-	render.DrawString(render.GetFonts().AsFont(quickbarControlStorage.font), text, win.GlobalPos())
+	if text != "" {
+		render := GetClient().R2()
+		render.Data().SetTextColorPacked(clientRenderColors.white)
+		render.DrawString(render.GetFonts().AsFont(quickbarControlStorage.font), text, pos)
+	}
 	return 1
 }
 

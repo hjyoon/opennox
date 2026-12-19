@@ -338,7 +338,7 @@ func createQuickbarNuggets(initial *server.Player) bool {
 			}
 			if rowIndex == 4 {
 				key := newQuickbarWindow(win, 1032, 13, 39, 10, 10)
-				setQuickbarDraw(key, quickbarWindowABI.key, drawQuickbarKey)
+				setQuickbarDraw(key, quickbarWindowABI.key, drawQuickbarKey_45F5D0)
 				key.SetUserDataWord(uint32(slot))
 			} else {
 				win.Hide()

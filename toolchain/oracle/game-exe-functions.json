@@ -2072,6 +2072,13 @@
       "purpose": "Returns a null pixel pointer when the caller passes a null image handle. PE32 file offset 0x02FB44."
     },
     {
+      "name": "pollKeyEvents_430710",
+      "address": "0x00430710",
+      "size": 189,
+      "sha256": "27061cf114a2e7adfd9eea5f5c6be793837d4a5a7f3ce6a89863b8e7afded1fd",
+      "purpose": "Reads DirectInput scan records before applying them in order, handles the retry and empty markers, suppresses Alt+Tab and unfocused keys, then processes repeat and idle activity."
+    },
+    {
       "name": "appendHeldKeyRepeat_4307D0",
       "address": "0x004307D0",
       "size": 164,
@@ -5976,6 +5983,20 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP bytes separating the capability BYTE getter from the next function"
+    },
+    {
+      "name": "scanCodeToText_47F950",
+      "address": "0x0047F950",
+      "size": 293,
+      "sha256": "557dbf6bde6ea60e229d29f2a0a56aeaeb0d02b156f560aa5010f9211e382878",
+      "purpose": "Updates the DirectInput text translator state for Caps Lock and Shift or translates a scan code through the active layout."
+    },
+    {
+      "name": "readQueuedKeyEvent_47FA80",
+      "address": "0x0047FA80",
+      "size": 138,
+      "sha256": "6029aa2d03aef31c0b6de7085df9d67d217d999394662115c183d7e391666e0e",
+      "purpose": "Reads one DirectInput record, writes its scan byte, press or release state and sequence, and marks a successful device reacquisition for another read."
     },
     {
       "name": "shadeFloorPixelsMMX_480290",

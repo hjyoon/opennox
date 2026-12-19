@@ -20,10 +20,10 @@ type noxKeyEventInt struct {
 	state         byte        // PE32 +0x01, written at 0047FAE2.
 	suppressed    bool        // PE32 +0x02, set for Alt+Tab or focus loss at 0043075D and 0043077C.
 	reserved      byte        // PE32 +0x03, between the suppression byte and the sequence.
-	eventSequence uint        // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
+	eventSequence uint32      // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
 }
 
-// The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the map key.
+// The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the slot index.
 type noxKeyState struct {
 	state      byte   // PE32 +0x01, copied from the event at 00430792.
 	suppressed bool   // PE32 +0x02, copied at 0043079E.
@@ -38,12 +38,11 @@ type noxKeyEvent struct {
 
 func newKeyboardHandler(log *slog.Logger, sequenceSource Sequencer, focusLost bool) *keyboardHandler {
 	h := &keyboardHandler{
-		log:                   log,
-		sequenceSource:        sequenceSource,
-		focusLost:             focusLost,
-		keyboardEventQueue:    make(chan noxKeyEvent, keyboardEventBuf),
-		keyStateByCode_6950B0: make(map[keybind.Key]noxKeyState),
-		pressedKeys:           make(map[keybind.Key]struct{}),
+		log:                log,
+		sequenceSource:     sequenceSource,
+		focusLost:          focusLost,
+		keyboardEventQueue: make(chan noxKeyEvent, keyboardEventBuf),
+		pressedKeys:        make(map[keybind.Key]struct{}),
 	}
 	h.resetKeyStates_430140()
 	return h
@@ -56,7 +55,7 @@ type keyboardHandler struct {
 	imeBuffer              string
 	keyBinding             *keybind.Binding
 	keyboardEventQueue     chan noxKeyEvent
-	keyStateByCode_6950B0  map[keybind.Key]noxKeyState
+	keyStateByCode_6950B0  [keyboardScanCount]noxKeyState
 	polledKeyEvents_6948B0 [keyboardEventBuf]noxKeyEventInt
 	pressedKeys            map[keybind.Key]struct{}
 	onFullScreen           []func()
@@ -78,12 +77,8 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 
 func (h *keyboardHandler) resetKeyStates_430140() {
 	clear(h.pressedKeys)
-	for scan := range keyboardScanCount {
-		h.keyStateByCode_6950B0[keybind.Key(scan)] = noxKeyState{
-			state:      keyReleased,
-			suppressed: false,
-			repeatTick: 0,
-		}
+	for scan := range h.keyStateByCode_6950B0 {
+		h.keyStateByCode_6950B0[scan] = noxKeyState{state: keyReleased}
 	}
 }
 
@@ -96,21 +91,25 @@ func (h *keyboardHandler) setIMEBuffer(buf string) {
 }
 
 func (h *keyboardHandler) GetKeyFlag(k keybind.Key) bool {
-	return h.keyStateByCode_6950B0[k].suppressed
+	return k < keyboardScanCount && h.keyStateByCode_6950B0[k].suppressed
 }
 
 func (h *keyboardHandler) IsPressed(key keybind.Key) bool {
-	return h.keyStateByCode_6950B0[key].state == keyPressed
+	return key < keyboardScanCount && h.keyStateByCode_6950B0[key].state == keyPressed
 }
 
 func (h *keyboardHandler) IsReleased(key keybind.Key) bool {
-	return h.keyStateByCode_6950B0[key].state == keyReleased || h.GetKeyFlag(key)
+	if key >= keyboardScanCount {
+		return false
+	}
+	state := h.keyStateByCode_6950B0[key]
+	return state.state == keyReleased || state.suppressed
 }
 
 func (h *keyboardHandler) SetFlagKey(k keybind.Key, v bool) {
-	st := h.keyStateByCode_6950B0[k]
-	st.suppressed = v
-	h.keyStateByCode_6950B0[k] = st
+	if k < keyboardScanCount {
+		h.keyStateByCode_6950B0[k].suppressed = v
+	}
 }
 
 func (h *keyboardHandler) KeyboardKeys() []keybind.Key {
@@ -167,6 +166,11 @@ func (h *keyboardHandler) TextEdit(ev *seat.TextEditEvent) {
 }
 
 func (h *keyboardHandler) pushKeyEvent(e noxKeyEvent) {
+	// GAME.EXE uses 0 to end the event bank and 0xff to retry the DirectInput read.
+	// A seat supplies keyboard events with a scan code between those markers.
+	if e.Code == 0 || e.Code >= keyboardScanCount-1 {
+		return
+	}
 	e.Seq = h.sequenceSource.NextEventSeq()
 	select {
 	case h.keyboardEventQueue <- e:
@@ -199,41 +203,26 @@ func (h *keyboardHandler) readQueuedKeyEvent_47FA80() (noxKeyEventInt, bool) {
 	return noxKeyEventInt{
 		code:          event.Code,
 		state:         state,
-		eventSequence: event.Seq,
+		eventSequence: uint32(event.Seq),
 	}, true
 }
 
 func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 	now := uint32(inputTick)
 	clear(h.pressedKeys)
+	end := 0
 	for i := range h.polledKeyEvents_6948B0 {
-		ev := &h.polledKeyEvents_6948B0[i]
-		var ok bool
-		*ev, ok = h.readQueuedKeyEvent_47FA80()
+		ev, ok := h.readQueuedKeyEvent_47FA80()
+		h.polledKeyEvents_6948B0[i] = ev
 		if !ok {
 			break
 		}
+		end++
 	}
 
-	processed := 0
-	for i := range h.polledKeyEvents_6948B0 {
+	for i := range end {
 		ev := &h.polledKeyEvents_6948B0[i]
-		if ev.code == 0 {
-			break
-		}
-		if ev.code == keybind.KeyTab {
-			if h.KeyModAlt() {
-				ev.suppressed = true
-			}
-		} else {
-			// FIXME: implement proper language switch
-			//if ev.code == keybind.KeyCaps {
-			//	nox_input_scanCodeToAlpha(ev.code)
-			//}
-		}
-		if h.focusLost {
-			ev.suppressed = true
-		}
+		ev.suppressed = h.focusLost || (ev.code == keybind.KeyTab && h.KeyModAlt())
 		if ev.state == keyPressed && !ev.suppressed && !h.IsPressed(ev.code) {
 			h.pressedKeys[ev.code] = struct{}{}
 		}
@@ -242,9 +231,8 @@ func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 			suppressed: ev.suppressed,
 			repeatTick: now,
 		}
-		processed++
 	}
-	hadInput := h.appendHeldKeyRepeat_4307D0(now, processed) || processed != 0
+	hadInput := h.appendHeldKeyRepeat_4307D0(now, end) || end != 0
 	// TODO: this probably needs a loop
 	if ev := &h.polledKeyEvents_6948B0[0]; ev.code != 0 && !ev.suppressed && ev.state == keyPressed {
 		for _, fnc := range h.onKeyPress {
@@ -258,26 +246,21 @@ func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(now uint32, end int) bool {
 	if h.focusLost || end == len(h.polledKeyEvents_6948B0) {
 		return false
 	}
-	for scan := range keyboardScanCount {
-		key := keybind.Key(scan)
-		state := h.keyStateByCode_6950B0[key]
+	for scan := range h.keyStateByCode_6950B0 {
+		state := &h.keyStateByCode_6950B0[scan]
 		// GAME.EXE 00430817 requires more than 10 ticks since the repeat reference.
 		if state.state != keyPressed || now-state.repeatTick <= 10 {
 			continue
 		}
 		event := &h.polledKeyEvents_6948B0[end]
-		event.code, event.state, event.suppressed = key, keyPressed, false
+		event.code, event.state, event.suppressed = keybind.Key(scan), keyPressed, false
 		if end+1 < len(h.polledKeyEvents_6948B0) {
 			h.polledKeyEvents_6948B0[end+1].code = 0
 		}
-		for trackedScan := range keyboardScanCount {
-			trackedKey := keybind.Key(trackedScan)
-			trackedState := h.keyStateByCode_6950B0[trackedKey]
-			trackedState.repeatTick = now
-			h.keyStateByCode_6950B0[trackedKey] = trackedState
+		for i := range h.keyStateByCode_6950B0 {
+			h.keyStateByCode_6950B0[i].repeatTick = now
 		}
 		state.repeatTick = now - 12
-		h.keyStateByCode_6950B0[key] = state
 		return true
 	}
 	return false

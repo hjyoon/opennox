@@ -114,7 +114,7 @@ func TestKeyboardRepeatOriginal(t *testing.T) {
 				h.keyStateByCode_6950B0[keybind.Key(row[0])] = table[row[0]]
 			}
 			for i := range tc.Physical {
-				h.polledKeyEvents_6948B0[i] = noxKeyEventInt{code: keybind.Key(i%254 + 1), state: keyReleased, eventSequence: uint(2000 + i)}
+				h.polledKeyEvents_6948B0[i] = noxKeyEventInt{code: keybind.Key(i%254 + 1), state: keyReleased, eventSequence: uint32(2000 + i)}
 			}
 			h.polledKeyEvents_6948B0[tc.Physical] = noxKeyEventInt{state: 0x58, suppressed: true, reserved: 0x58, eventSequence: 0x58585858}
 			h.polledKeyEvents_6948B0[tc.Physical+1].code = 0x58
@@ -123,7 +123,7 @@ func TestKeyboardRepeatOriginal(t *testing.T) {
 				t.Fatalf("repeat = %v, GAME.EXE %v", got, tc.Repeated)
 			}
 			for i := range tc.Physical {
-				want := noxKeyEventInt{code: keybind.Key(i%254 + 1), state: keyReleased, eventSequence: uint(2000 + i)}
+				want := noxKeyEventInt{code: keybind.Key(i%254 + 1), state: keyReleased, eventSequence: uint32(2000 + i)}
 				if got := h.polledKeyEvents_6948B0[i]; got != want {
 					t.Fatalf("physical event %d changed to %+v", i, got)
 				}

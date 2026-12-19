@@ -1,10 +1,8 @@
 package legacy
 
 import (
-	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -54,17 +52,17 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 // drawTriggerOutline_4BB9D0 draws the four box edges in their original order.
 // GAME.EXE PE32 file offset 0x0BB9D0.
 func drawTriggerOutline_4BB9D0(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	north, west, east, south := drawable.ScreenBoxCorners(viewport)
-
+	edges := drawable.ScreenBoxEdges(viewport)
 	render := GetClient().R2()
-	render.Data().SetColor2(noxcolor.RGBA5551(int(int32(clientRenderColors.black))))
-	render.Data().SetAlphaEnabled(true)
-	for _, line := range [...][2]image.Point{{north, east}, {south, east}, {north, west}, {south, west}} {
-		render.AddPoint(line[0])
-		render.AddPoint(line[1])
-		render.DrawLineFromPoints(render.Data().Color2())
+	data := render.Data()
+	data.SetColor2Packed(clientRenderColors.black)
+	data.SetAlphaEnabled(true)
+	for _, edge := range edges {
+		render.AddPoint(edge[0])
+		render.AddPoint(edge[1])
+		render.DrawLineFromPointsPacked(data.Color2Packed())
 	}
-	render.Data().SetAlphaEnabled(false)
+	data.SetAlphaEnabled(false)
 	return 1
 }
 

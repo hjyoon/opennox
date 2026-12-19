@@ -47,20 +47,21 @@ func TestPlayerWaypointDrawState4B9790HighAddress(t *testing.T) {
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	state := playerWaypointDrawStateFor4B9790(dr, vp, 32)
-	if state.center != image.Pt(50, 60) {
-		t.Fatalf("center = %v, want (50,60)", state.center)
+	center := waypointScreenCenter4B9790(dr, vp)
+	if center != image.Pt(50, 60) {
+		t.Fatalf("center = %v, want (50,60)", center)
 	}
-	if got, want := state.circle[0], (indicatorLine4B9790{
+	ring := waypointRingEdges4C32A0(center)
+	if got, want := ring[0], (indicatorLine4B9790{
 		from: image.Pt(50+10*sincosTable16[0].X/16, 60+10*sincosTable16[0].Y/16),
 		to:   image.Pt(50+10*sincosTable16[16].X/16, 60+10*sincosTable16[16].Y/16),
 	}); got != want {
 		t.Fatalf("first circle line = %+v, want %+v", got, want)
 	}
-	if got, want := state.circle[15].to, state.circle[0].from; got != want {
-		t.Fatalf("circle does not close: %v != %v", got, want)
+	if got, want := ring[15], (indicatorLine4B9790{from: ring[0].from, to: ring[14].to}); got != want {
+		t.Fatalf("closing edge = %+v, want %+v", got, want)
 	}
-	if got, want := state.lines[0], (indicatorLine4B9790{
+	if got, want := waypointStarEdges4B97EF(center, 32)[0], (indicatorLine4B9790{
 		from: image.Pt(50+10*sincosTable16[64].X/16, 60+10*sincosTable16[64].Y/16),
 		to:   image.Pt(50+10*sincosTable16[166].X/16, 60+10*sincosTable16[166].Y/16),
 	}); got != want {
@@ -87,15 +88,15 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	state := pressurePlateDrawStateFor4BBB30(dr, vp)
-	if !state.visible {
+	if !pressurePlateHasOutline4BBB30(dr) {
 		t.Fatal("colored pressure plate is invisible")
 	}
-	if state.colors != [2]noxcolor.RGBA5551{
-		noxcolor.RGB5551Color(1, 2, 3),
-		noxcolor.RGB5551Color(4, 5, 6),
+	colors := [2]uint32{pressurePlateOutlineColor4BBC45(dr, 0), pressurePlateOutlineColor4BBC45(dr, 1)}
+	if colors != [2]uint32{
+		noxcolor.RGB5551Color(1, 2, 3).Color32(),
+		noxcolor.RGB5551Color(4, 5, 6).Color32(),
 	} {
-		t.Fatalf("colors = %#v", state.colors)
+		t.Fatalf("colors = %#v", colors)
 	}
 	want := [4]indicatorLine4B9790{
 		{from: image.Pt(50, 60), to: image.Pt(110, 20)},
@@ -103,10 +104,11 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 		{from: image.Pt(50, 60), to: image.Pt(30, 120)},
 		{from: image.Pt(130, 160), to: image.Pt(30, 120)},
 	}
-	if state.lines[0] != want {
-		t.Fatalf("first layer = %+v, want %+v", state.lines[0], want)
+	layers := pressurePlateEdges4BBB30(dr, vp)
+	if layers[0] != want {
+		t.Fatalf("first layer = %+v, want %+v", layers[0], want)
 	}
-	for i, line := range state.lines[1] {
+	for i, line := range layers[1] {
 		if line.from != want[i].from.Add(image.Pt(1, 0)) || line.to != want[i].to.Add(image.Pt(1, 0)) {
 			t.Fatalf("second layer line %d = %+v", i, line)
 		}
@@ -114,7 +116,7 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 
 	dr.UnionPlateColors().PrimaryRGBAndSecondaryRed = 0
 	dr.UnionPlateColors().SecondaryGreenBlue = 0
-	if state := pressurePlateDrawStateFor4BBB30(dr, vp); state.visible {
+	if pressurePlateHasOutline4BBB30(dr) {
 		t.Fatal("uncolored pressure plate is visible")
 	}
 }
@@ -134,9 +136,9 @@ func TestPressurePlateOutlineTruncatesOffsets4BBB30(t *testing.T) {
 	}
 	for _, tc := range tests {
 		drawable.Shape.Box.NorthX, drawable.Shape.Box.NorthY = tc.value, -tc.value
-		state := pressurePlateDrawStateFor4BBB30(drawable, viewport)
+		layers := pressurePlateEdges4BBB30(drawable, viewport)
 		want := image.Pt(tc.want, -tc.want)
-		if got := state.lines[0][0].from; got != want {
+		if got := layers[0][0].from; got != want {
 			t.Fatalf("outline corner (%v, %v) = %v, want %v", tc.value, -tc.value, got, want)
 		}
 	}

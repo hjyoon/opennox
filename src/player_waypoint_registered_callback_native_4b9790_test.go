@@ -212,7 +212,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			if c.Objs.Count != 1 || c.Objs.DrawableHead_6D3DC0 != dr || c.Objs.ExpiryHead_712940 != dr || s.Frame() != row.Frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || memmap.Uint32(0x85B3FC, 940) != uint32(def.color) {
 				t.Fatalf("%s changed lifetime/frame/RNG/palette frame=%08x", route, row.Frame)
 			}
-			if d.IsAlphaEnabled() || d.Alpha() != def.alpha || d.Color2() != color {
+			if d.IsAlphaEnabled() || d.Alpha() != def.alpha || d.Color2Packed() != uint32(def.color) {
 				t.Fatalf("%s final alpha/color differs from original frame=%08x", route, row.Frame)
 			}
 		}
@@ -232,7 +232,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			t.Fatalf("registered C entry differs from whole native render state/raster frame=%08x", row.Frame)
 		}
 		resetRender()
-		d.SetColor2(color)
+		d.SetColor2Packed(uint32(def.color))
 		d.SetAlphaEnabled(true)
 		drawOriginal := func(line [2][2]int) {
 			r.DrawLine(waypointOriginalPoint4B9790(line[0], center), waypointOriginalPoint4B9790(line[1], center), color)

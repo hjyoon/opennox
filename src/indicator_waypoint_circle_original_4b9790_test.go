@@ -90,31 +90,28 @@ func TestPlayerWaypointCircleOriginal4B9790Geometry(t *testing.T) {
 					t.Fatal("fixtures are not high-address native C-owned records")
 				}
 				beforeDR, beforeVP := waypointOriginalBytes4B9790(dr), waypointOriginalBytes4B9790(vp)
-				got := playerWaypointDrawStateFor4B9790(dr, vp, row.Frame)
-				if got.center != center {
-					t.Fatalf("world origin, without Screen.Min: got=%v want=%v", got.center, center)
+				gotCenter := waypointScreenCenter4B9790(dr, vp)
+				if gotCenter != center {
+					t.Fatalf("waypoint center: got=%v want=%v", gotCenter, center)
 				}
+				ring := waypointRingEdges4C32A0(gotCenter)
 				for i, expected := range oracle.Circle {
-					// State stores cyclic geometry. PE32's closing draw reverses
-					// the last edge; actual ordered alpha raster is checked below.
-					if i == len(oracle.Circle)-1 {
-						expected[0], expected[1] = expected[1], expected[0]
-					}
 					want := indicatorLine4B9790{
 						from: waypointOriginalPoint4B9790(expected[0], center),
 						to:   waypointOriginalPoint4B9790(expected[1], center),
 					}
-					if got.circle[i] != want {
-						t.Errorf("original IMUL/SAR circle segment %d: got=%v want=%v", i, got.circle[i], want)
+					if ring[i] != want {
+						t.Errorf("original IMUL/SAR circle segment %d: got=%v want=%v", i, ring[i], want)
 					}
 				}
+				star := waypointStarEdges4B97EF(gotCenter, row.Frame)
 				for i, expected := range row.Star {
 					want := indicatorLine4B9790{
 						from: waypointOriginalPoint4B9790(expected[0], center),
 						to:   waypointOriginalPoint4B9790(expected[1], center),
 					}
-					if got.lines[i] != want {
-						t.Errorf("original star truncation segment %d: got=%v want=%v", i, got.lines[i], want)
+					if star[i] != want {
+						t.Errorf("original star truncation segment %d: got=%v want=%v", i, star[i], want)
 					}
 				}
 				if !bytes.Equal(beforeDR, waypointOriginalBytes4B9790(dr)) || !bytes.Equal(beforeVP, waypointOriginalBytes4B9790(vp)) {

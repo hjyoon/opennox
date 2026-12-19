@@ -15,18 +15,11 @@ import (
 )
 
 func init() {
-	// Registered C entry shares the existing native circle/star geometry,
-	// palette, alpha and line renderer used by the world route.
 	legacy.Nox_thing_player_waypoint_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return noxClient.drawPlayerWaypoint4B9790(dr, vp)
+		return drawPlayerWaypoint4B9790(noxClient.r, dr, vp, noxClient.srv.Frame)
 	}
-}
-
-func init() {
-	// Registered pressure-plate C entry shares the native color/shape,
-	// signed-dword endpoints and line renderer used by the world route.
 	legacy.Nox_thing_pressure_plate_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return noxClient.drawPressurePlate4BBB30(dr, vp)
+		return drawPressurePlate4BBB30(noxClient.r, dr, vp)
 	}
 }
 
@@ -43,124 +36,116 @@ const (
 	indicatorDrawPressurePlate4BBB30
 )
 
-type playerWaypointDrawState4B9790 struct {
-	center image.Point
-	circle [16]indicatorLine4B9790
-	lines  [5]indicatorLine4B9790
+func waypointScreenCenter4B9790(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
+	// The waypoint projects from the world origin. Its screen origin is zero.
+	return image.Pt(int(int32(dr.WorldPosition.X)-int32(vp.World.Min.X)),
+		int(int32(dr.WorldPosition.Y)-int32(vp.World.Min.Y)))
 }
 
-func playerWaypointDrawStateFor4B9790(dr *client.Drawable, vp *noxrender.Viewport, frame uint32) playerWaypointDrawState4B9790 {
-	// The original waypoint drawer uses the viewport's world origin directly
-	// and, unlike most sprite drawers, does not add Screen.Min.
-	state := playerWaypointDrawState4B9790{center: dr.WorldPosition.Sub(vp.World.Min)}
-	for i := range state.circle {
-		angle := uint8(i * 16)
-		next := uint8(((i + 1) % len(state.circle)) * 16)
-		dir1 := sincosTable16[angle]
-		dir2 := sincosTable16[next]
-		state.circle[i] = indicatorLine4B9790{
-			// 004C32A0 uses SAR without the star's negative-value bias.
-			from: state.center.Add(image.Pt((10*dir1.X)>>4, (10*dir1.Y)>>4)),
-			to:   state.center.Add(image.Pt((10*dir2.X)>>4, (10*dir2.Y)>>4)),
-		}
+func offsetIndicatorPoint(base image.Point, x, y int) image.Point {
+	return image.Pt(int(int32(base.X)+int32(x)), int(int32(base.Y)+int32(y)))
+}
+
+func waypointRingEdges4C32A0(center image.Point) [16]indicatorLine4B9790 {
+	point := func(angle int) image.Point {
+		dir := sincosTable16[angle]
+		// GAME.EXE 004C3303 uses SAR on signed offsets.
+		return offsetIndicatorPoint(center, (10*dir.X)>>4, (10*dir.Y)>>4)
 	}
+	var edges [16]indicatorLine4B9790
+	first := point(0)
+	from := first
+	for i := 0; i < len(edges)-1; i++ {
+		to := point((i + 1) * 16)
+		edges[i] = indicatorLine4B9790{from: from, to: to}
+		from = to
+	}
+	// GAME.EXE 004C3364 closes from the first point to the last.
+	edges[len(edges)-1] = indicatorLine4B9790{from: first, to: from}
+	return edges
+}
+
+func waypointStarEdges4B97EF(center image.Point, frame uint32) [5]indicatorLine4B9790 {
+	var edges [5]indicatorLine4B9790
 	angle := uint8(2 * uint8(frame))
-	for i := range state.lines {
+	for i := range edges {
 		next := angle + 102
 		dir1 := sincosTable16[angle]
 		dir2 := sincosTable16[next]
-		state.lines[i] = indicatorLine4B9790{
-			from: state.center.Add(image.Pt(10*dir1.X/16, 10*dir1.Y/16)),
-			to:   state.center.Add(image.Pt(10*dir2.X/16, 10*dir2.Y/16)),
+		edges[i] = indicatorLine4B9790{
+			from: offsetIndicatorPoint(center, 10*dir1.X/16, 10*dir1.Y/16),
+			to:   offsetIndicatorPoint(center, 10*dir2.X/16, 10*dir2.Y/16),
 		}
 		angle = next
 	}
-	return state
+	return edges
 }
 
-// PlayerWaypointDraw declares its viewport argument as an int in the PE32
-// source, so invoking it with a native-width pointer loses the upper address
-// bits before either the viewport or drawable can be read.
-func (c *Client) drawPlayerWaypoint4B9790(dr *client.Drawable, vp *noxrender.Viewport) int {
-	state := playerWaypointDrawStateFor4B9790(dr, vp, c.srv.Frame())
-	cl := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, 940))
-	draw := c.r.Data()
-	draw.SetColor2(cl)
-	draw.SetAlphaEnabled(true)
-	for i, line := range state.circle {
-		if i == len(state.circle)-1 {
-			// 004C3364 closes from the first point to the last point.
-			// Alpha lines exclude their end point, so direction matters.
-			line.from, line.to = line.to, line.from
-		}
-		c.r.DrawLine(line.from, line.to, cl)
+func drawIndicatorEdges(render legacy.Render2, edges []indicatorLine4B9790) {
+	data := render.Data()
+	for _, edge := range edges {
+		render.AddPoint(edge.from)
+		render.AddPoint(edge.to)
+		render.DrawLineFromPointsPacked(data.Color2Packed())
 	}
-	draw.SetAlphaEnabled(false)
-	draw.SetAlphaEnabled(true)
-	draw.SetColor2(cl)
-	for _, line := range state.lines {
-		c.r.DrawLine(line.from, line.to, cl)
-	}
-	draw.SetAlphaEnabled(false)
+}
+
+func drawPlayerWaypoint4B9790(render legacy.Render2, dr *client.Drawable, vp *noxrender.Viewport, frame func() uint32) int {
+	ink := memmap.Uint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8)
+	ring := waypointRingEdges4C32A0(waypointScreenCenter4B9790(dr, vp))
+	data := render.Data()
+	data.SetColor2Packed(ink)
+	data.SetAlphaEnabled(true)
+	drawIndicatorEdges(render, ring[:])
+	data.SetAlphaEnabled(false)
+
+	// GAME.EXE 004B97BC reloads the center and frame after the ring draw.
+	star := waypointStarEdges4B97EF(waypointScreenCenter4B9790(dr, vp), frame())
+	data.SetAlphaEnabled(true)
+	data.SetColor2Packed(ink)
+	drawIndicatorEdges(render, star[:])
+	data.SetAlphaEnabled(false)
 	return 1
 }
 
-type pressurePlateDrawState4BBB30 struct {
-	visible bool
-	colors  [2]noxcolor.RGBA5551
-	lines   [2][4]indicatorLine4B9790
-}
-
-func pressurePlateAddPoint4BBB30(base, off image.Point) image.Point {
-	// Original ADD/LEA endpoints wrap as signed dwords, including the
-	// one-pixel second layer. Pointer widths remain native throughout.
-	return image.Pt(int(int32(uint32(base.X)+uint32(off.X))), int(int32(uint32(base.Y)+uint32(off.Y))))
-}
-
-func pressurePlateDrawStateFor4BBB30(dr *client.Drawable, vp *noxrender.Viewport) pressurePlateDrawState4BBB30 {
+func pressurePlateHasOutline4BBB30(dr *client.Drawable) bool {
 	effect := dr.UnionPlateColors()
-	rgb := [6]byte{
-		byte(effect.PrimaryRGBAndSecondaryRed), byte(effect.PrimaryRGBAndSecondaryRed >> 8), byte(effect.PrimaryRGBAndSecondaryRed >> 16),
-		byte(effect.PrimaryRGBAndSecondaryRed >> 24), byte(effect.SecondaryGreenBlue), byte(effect.SecondaryGreenBlue >> 8),
-	}
-	state := pressurePlateDrawState4BBB30{
-		visible: rgb != [6]byte{},
-		colors: [2]noxcolor.RGBA5551{
-			noxcolor.RGB5551Color(rgb[0], rgb[1], rgb[2]),
-			noxcolor.RGB5551Color(rgb[3], rgb[4], rgb[5]),
-		},
-	}
-	if !state.visible {
-		return state
-	}
+	return effect.PrimaryRGBAndSecondaryRed != 0 || uint16(effect.SecondaryGreenBlue) != 0
+}
 
-	north, west, east, south := dr.ScreenBoxCorners(vp)
-	for layer := range state.lines {
-		off := image.Pt(layer, 0)
-		state.lines[layer] = [4]indicatorLine4B9790{
-			{from: pressurePlateAddPoint4BBB30(north, off), to: pressurePlateAddPoint4BBB30(east, off)},
-			{from: pressurePlateAddPoint4BBB30(south, off), to: pressurePlateAddPoint4BBB30(east, off)},
-			{from: pressurePlateAddPoint4BBB30(north, off), to: pressurePlateAddPoint4BBB30(west, off)},
-			{from: pressurePlateAddPoint4BBB30(south, off), to: pressurePlateAddPoint4BBB30(west, off)},
+func pressurePlateOutlineColor4BBC45(dr *client.Drawable, layer int) uint32 {
+	effect := dr.UnionPlateColors()
+	first := effect.PrimaryRGBAndSecondaryRed
+	if layer == 0 {
+		return noxcolor.RGB5551Color(byte(first), byte(first>>8), byte(first>>16)).Color32()
+	}
+	last := effect.SecondaryGreenBlue
+	return noxcolor.RGB5551Color(byte(first>>24), byte(last), byte(last>>8)).Color32()
+}
+
+func pressurePlateEdges4BBB30(dr *client.Drawable, vp *noxrender.Viewport) [2][4]indicatorLine4B9790 {
+	box := dr.ScreenBoxEdges(vp)
+	var layers [2][4]indicatorLine4B9790
+	for layer := range layers {
+		for i, edge := range box {
+			layers[layer][i] = indicatorLine4B9790{
+				from: offsetIndicatorPoint(edge[0], layer, 0),
+				to:   offsetIndicatorPoint(edge[1], layer, 0),
+			}
 		}
 	}
-	return state
+	return layers
 }
 
-// PressurePlateDraw copies the drawable pointer to a 32-bit int before
-// reading its shape and packed RGB values. Decode those fields through the
-// native Drawable layout instead.
-func (c *Client) drawPressurePlate4BBB30(dr *client.Drawable, vp *noxrender.Viewport) int {
-	state := pressurePlateDrawStateFor4BBB30(dr, vp)
-	if !state.visible {
+func drawPressurePlate4BBB30(render legacy.Render2, dr *client.Drawable, vp *noxrender.Viewport) int {
+	if !pressurePlateHasOutline4BBB30(dr) {
 		return 1
 	}
-	for layer, lines := range state.lines {
-		cl := state.colors[layer]
-		c.r.Data().SetColor2(cl)
-		for _, line := range lines {
-			c.r.DrawLine(line.from, line.to, cl)
-		}
+	data := render.Data()
+	for layer, edges := range pressurePlateEdges4BBB30(dr, vp) {
+		// GAME.EXE 004BBC45 reads each layer's RGB just before drawing it.
+		data.SetColor2Packed(pressurePlateOutlineColor4BBC45(dr, layer))
+		drawIndicatorEdges(render, edges[:])
 	}
 	return 1
 }
@@ -179,9 +164,9 @@ func indicatorDrawKindFor4B9790(fn unsafe.Pointer) indicatorDrawKind4B9790 {
 func (c *Client) callIndicatorDraw4B9790(dr *client.Drawable, vp *noxrender.Viewport) (int, bool) {
 	switch indicatorDrawKindFor4B9790(dr.DrawFuncPtr) {
 	case indicatorDrawPlayerWaypoint4B9790:
-		return c.drawPlayerWaypoint4B9790(dr, vp), true
+		return drawPlayerWaypoint4B9790(c.r, dr, vp, c.srv.Frame), true
 	case indicatorDrawPressurePlate4BBB30:
-		return c.drawPressurePlate4BBB30(dr, vp), true
+		return drawPressurePlate4BBB30(c.r, dr, vp), true
 	default:
 		return 0, false
 	}

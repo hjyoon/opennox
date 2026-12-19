@@ -101,21 +101,23 @@ func pressurePlateOriginalPoint4BBB30(p [2]int32, base image.Point) image.Point 
 
 func assertPressurePlateOriginalGeometry4BBB30(t *testing.T, dr *client.Drawable, vp *noxrender.Viewport, row pressurePlateOriginalRow4BBB30, base image.Point) {
 	t.Helper()
-	got := pressurePlateDrawStateFor4BBB30(dr, vp)
-	if got.visible != row.Visible {
+	if pressurePlateHasOutline4BBB30(dr) != row.Visible {
 		t.Fatalf("original visibility differs case=%s", row.Name)
 	}
-	wantColors := [2]noxcolor.RGBA5551{
-		noxcolor.RGB5551Color(row.RGB[0], row.RGB[1], row.RGB[2]),
-		noxcolor.RGB5551Color(row.RGB[3], row.RGB[4], row.RGB[5]),
+	wantColors := [2]uint32{
+		noxcolor.RGB5551Color(row.RGB[0], row.RGB[1], row.RGB[2]).Color32(),
+		noxcolor.RGB5551Color(row.RGB[3], row.RGB[4], row.RGB[5]).Color32(),
 	}
-	if got.colors != wantColors {
-		t.Fatalf("original six low-byte RGB colors differ case=%s", row.Name)
+	for layer, want := range wantColors {
+		if got := pressurePlateOutlineColor4BBC45(dr, layer); got != want {
+			t.Fatalf("original six low-byte RGB colors differ case=%s layer=%d: got=%#x want=%#x", row.Name, layer, got, want)
+		}
 	}
+	layers := pressurePlateEdges4BBB30(dr, vp)
 	for i, line := range row.Lines {
 		want := indicatorLine4B9790{from: pressurePlateOriginalPoint4BBB30(line[0], base), to: pressurePlateOriginalPoint4BBB30(line[1], base)}
-		if got.lines[i/4][i%4] != want {
-			t.Errorf("original signed-dword x87 geometry case=%s base=%v line=%d: got=%v want=%v", row.Name, base, i, got.lines[i/4][i%4], want)
+		if got := layers[i/4][i%4]; got != want {
+			t.Errorf("original signed-dword x87 geometry case=%s base=%v line=%d: got=%v want=%v", row.Name, base, i, got, want)
 		}
 	}
 }

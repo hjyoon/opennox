@@ -1030,6 +1030,12 @@ func (s *Drawable) ScreenBoxCorners(viewport *noxrender.Viewport) (north, west, 
 		project(box.EastX, box.EastY), project(box.SouthX, box.SouthY)
 }
 
+// ScreenBoxEdges returns the trigger and pressure plate edges in draw order.
+func (s *Drawable) ScreenBoxEdges(viewport *noxrender.Viewport) [4][2]image.Point {
+	north, west, east, south := s.ScreenBoxCorners(viewport)
+	return [4][2]image.Point{{north, east}, {south, east}, {north, west}, {south, west}}
+}
+
 func (s *Drawable) PreviousPosition() image.Point {
 	return image.Point{
 		X: int(s.PreviousPositionX),

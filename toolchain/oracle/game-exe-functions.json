@@ -504,6 +504,13 @@
       "purpose": "Compares the full packed material word and writes scalar RGB and optional channel lanes to a 48-byte material slot."
     },
     {
+      "name": "setSecondaryColorRGB_434430",
+      "address": "0x00434430",
+      "size": 43,
+      "sha256": "b1b2ed6c60627031f5f6e207a0fc6fcefd98b72859cb194e6e4914ef35460491",
+      "purpose": "Dispatches RGB packing into the full secondary color word at renderer offset 244."
+    },
+    {
       "name": "packRGB555_4351C0",
       "address": "0x004351C0",
       "size": 56,
@@ -11011,6 +11018,13 @@
       "purpose": "Measures and paints the original team name WCHAR address with the highlight color. PE32 file offset 0x0B956C."
     },
     {
+      "name": "drawPlayerWaypoint_4B9790",
+      "address": "0x004B9790",
+      "size": 269,
+      "sha256": "0996ff27d5007997d3f978a087a68e4cd9260eab69d22e0a207fdffd77163e3b",
+      "purpose": "Draws the waypoint ring and five star edges from signed world-relative coordinates and retains the original packed palette word."
+    },
+    {
       "name": "nox_thing_magic_draw_4B98A0",
       "address": "0x004B98A0",
       "size": 335,
@@ -11534,6 +11548,13 @@
       "size": 34,
       "sha256": "99837e7cd2b26bbadabe3e8d22fd0db0fba323bbab7ff7ddf5ff6104ffb1b5e9",
       "purpose": "Stores the complete secondary color word and draws an outlined circle with the current alpha mode."
+    },
+    {
+      "name": "drawWaypointRing_4C32A0",
+      "address": "0x004C32A0",
+      "size": 237,
+      "sha256": "52173cb750585d45c3c31c27bb9b355ee39f93ba968277948613261baa398aa3",
+      "purpose": "Traces sixteen ring edges using arithmetic shifts and draws the closing edge from the first point to the last."
     },
     {
       "name": "initVoteIndicator_4C3390",

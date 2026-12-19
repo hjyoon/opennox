@@ -150,40 +150,15 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 // drawCheckboxImage_4A9050 draws the checkbox sprites and caption.
 // GAME.EXE PE32 file offset 0x0A9050.
 func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
-	g := win.GUI()
-	r := g.Render()
-	overlayImage := r.Bag.AsImage(draw.EnImageHnd)
-	backgroundImage := r.Bag.AsImage(draw.BgImageHnd)
+	r := win.GUI().Render()
 	pos := win.GlobalPos()
-	x := pos.X
-	y := pos.Y + win.SizeVal.Y/2
-	if win.Flags.IsEnabled() {
-		if draw.StateFlags&controlStateHighlighted != 0 {
-			overlayImage = r.Bag.AsImage(draw.HlImageHnd)
-		}
-	} else {
-		backgroundImage = r.Bag.AsImage(draw.DisImageHnd)
-	}
-	x1 := x + 4
-	y1 := y - 5
-	if backgroundImage != nil {
-		r.DrawImage16(backgroundImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
-	}
-	if draw.StateFlags&controlStateSelected != 0 {
-		selectedImage := r.Bag.AsImage(draw.SelImageHnd)
-		if selectedImage != nil {
-			r.DrawImage16(selectedImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
-		}
-	} else {
-		if overlayImage != nil {
-			r.DrawImage16(overlayImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
-		}
-	}
+	box := pos.Add(image.Pt(4, win.SizeVal.Y/2-5))
+	drawToggleControlImages(win, draw, win.DrawData(), box)
 	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
 	face := draw.Font()
-	labelPosition := image.Pt(x1+16, y1+5-r.FontHeight(face)/2)
+	labelPosition := box.Add(image.Pt(16, 5-r.FontHeight(face)/2))
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}

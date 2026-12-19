@@ -126,7 +126,7 @@ func radioButtonCentered(win *Window) bool {
 
 // drawRadioButtonCaption_4A88FD keeps the inline caption and its smoothing state.
 // GAME.EXE PE32 file offsets 0x0A88FD and 0x0A8AC1.
-func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face, imageMode bool) {
+func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face, pos image.Point, imageMode bool) {
 	r := win.GUI().Render()
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
@@ -139,7 +139,6 @@ func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face
 		face = draw.Font()
 	}
 	text := draw.text[:]
-	pos := win.GlobalPos()
 	fontHeight := r.FontHeight(face)
 	var labelPosition image.Point
 	if radioButtonCentered(win) {
@@ -178,7 +177,7 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	if draw.StateFlags&controlStateSelected != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
 		r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, r.Data().Color2())
 	}
-	drawRadioButtonCaption_4A88FD(win, draw, nil, false)
+	drawRadioButtonCaption_4A88FD(win, draw, nil, pos, false)
 	return 1
 }
 
@@ -190,27 +189,8 @@ func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 
 // RadioButtonDrawImageWithFont uses the window's configured face when face is nil.
 func RadioButtonDrawImageWithFont(win *Window, draw *WindowData, face font.Face) int {
-	r := win.GUI().Render()
-	fg := r.Bag.AsImage(draw.EnImageHnd)
-	bg := r.Bag.AsImage(draw.BgImageHnd)
-	if win.Flags.IsEnabled() {
-		if draw.StateFlags&controlStateHighlighted != 0 {
-			fg = r.Bag.AsImage(draw.HlImageHnd)
-		}
-	} else {
-		bg = r.Bag.AsImage(draw.DisImageHnd)
-	}
-	pos := win.GlobalPos().Add(draw.ImgPtVal)
-	if bg != nil {
-		r.DrawImage16(bg, pos)
-	}
-	if draw.StateFlags&controlStateSelected != 0 {
-		if selected := r.Bag.AsImage(draw.SelImageHnd); selected != nil {
-			r.DrawImage16(selected, pos)
-		}
-	} else if fg != nil {
-		r.DrawImage16(fg, pos)
-	}
-	drawRadioButtonCaption_4A88FD(win, draw, face, true)
+	pos := win.GlobalPos()
+	drawToggleControlImages(win, draw, draw, pos)
+	drawRadioButtonCaption_4A88FD(win, draw, face, pos, true)
 	return 1
 }

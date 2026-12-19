@@ -1,6 +1,8 @@
 package gui
 
 import (
+	"image"
+
 	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -60,4 +62,32 @@ func setControlPrimitiveColor(render *noxrender.NoxRender, word uint32) bool {
 	}
 	render.Data().SetColor2Packed(word)
 	return true
+}
+
+func controlImageLayers(render *noxrender.NoxRender, draw *WindowData, enabled bool) (background, overlay *noxrender.Image) {
+	backgroundHandle, overlayHandle := draw.BgImageHnd, draw.EnImageHnd
+	if !enabled {
+		backgroundHandle = draw.DisImageHnd
+	} else if draw.StateFlags&controlStateHighlighted != 0 {
+		overlayHandle = draw.HlImageHnd
+	}
+	return render.Bag.AsImage(backgroundHandle), render.Bag.AsImage(overlayHandle)
+}
+
+func drawControlImageLayer(render *noxrender.NoxRender, img *noxrender.Image, origin image.Point, offsets *WindowData) {
+	if img != nil {
+		render.DrawImage16(img, origin.Add(offsets.ImgPtVal))
+	}
+}
+
+// Checkbox and radio callbacks read the selected bit and image after drawing
+// the background, using each widget's source for the live image offsets.
+func drawToggleControlImages(win *Window, draw, offsets *WindowData, origin image.Point) {
+	render := win.GUI().Render()
+	background, overlay := controlImageLayers(render, draw, win.Flags.IsEnabled())
+	drawControlImageLayer(render, background, origin, offsets)
+	if draw.StateFlags&controlStateSelected != 0 {
+		overlay = render.Bag.AsImage(draw.SelImageHnd)
+	}
+	drawControlImageLayer(render, overlay, origin, offsets)
 }

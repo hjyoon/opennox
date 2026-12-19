@@ -4963,6 +4963,13 @@
       "purpose": "Orders the signed start and end coordinates for each axis. PE32 file offset 0x06A9F0."
     },
     {
+      "name": "windowScreenOrigin_46AA60",
+      "address": "0x0046AA60",
+      "size": 77,
+      "sha256": "41f16c144230f109a7553adff36eb07903368799af2797b1d2c4f42b7322576c",
+      "purpose": "Writes the current window origin plus all ancestor offsets as two signed 32-bit screen coordinates. PE32 file offset 0x06AA60."
+    },
+    {
       "name": "pointInWindowScreenBounds_46AAB0",
       "address": "0x0046AAB0",
       "size": 103,

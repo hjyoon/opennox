@@ -360,15 +360,20 @@ func (win *Window) SetEnabled(enabled bool) int {
 	return 0
 }
 
-func (win *Window) GlobalPos() image.Point { // nox_client_wndGetPosition_46AA60
+// GlobalPos adds the ancestor offsets using the original signed 32-bit
+// screen coordinates (GAME.EXE 0046AA60).
+func (win *Window) GlobalPos() image.Point {
 	if win.isNilOrDead() {
 		return image.Point{}
 	}
 	pos := win.Offs()
+	x, y := int32(pos.X), int32(pos.Y)
 	for it := win.Parent(); it != nil; it = it.Parent() {
-		pos = pos.Add(it.Offs())
+		offset := it.Offs()
+		x += int32(offset.X)
+		y += int32(offset.Y)
 	}
-	return pos
+	return image.Pt(int(x), int(y))
 }
 
 func (win *Window) IsChild(win2 *Window) bool {

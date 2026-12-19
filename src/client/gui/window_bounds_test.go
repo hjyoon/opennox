@@ -50,6 +50,57 @@ func TestWindowPositionAndResizeWrapLikeGameEXE(t *testing.T) {
 	}
 }
 
+func TestNestedWindowOriginsAgainstGameEXE(t *testing.T) {
+	type originCase struct {
+		Offsets  [][2]int
+		Position [2]int
+	}
+	cases := []originCase{
+		{[][2]int{{math.MaxInt32, math.MinInt32}, {11, -13}}, [2]int{math.MinInt32 + 10, math.MaxInt32 - 12}},
+		{[][2]int{{math.MaxInt32, math.MinInt32}, {math.MaxInt32, math.MinInt32}, {15, 18}}, [2]int{13, 18}},
+	}
+	if path := os.Getenv("NOX_ORIGINAL_WINDOW_ORIGINS"); path != "" {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases = nil
+		if err := json.Unmarshal(raw, &cases); err != nil {
+			t.Fatal(err)
+		}
+		if len(cases) == 0 {
+			t.Fatal("empty GAME.EXE window origin fixture")
+		}
+	}
+	g := New(nil)
+	defer func() { g.DestroyAll(); g.alloc.Free() }()
+	var windows []*Window
+	differences := 0
+	for _, tc := range cases {
+		if len(tc.Offsets) == 0 {
+			t.Fatal("window origin fixture must contain at least one window")
+		}
+		var parent *Window
+		for i, offset := range tc.Offsets {
+			if i == len(windows) {
+				windows = append(windows, g.NewWindowRaw(parent, StatusEnabled, 0, 0, 1, 1, nil))
+			}
+			parent = windows[i]
+			parent.SetOffs(image.Pt(offset[0], offset[1]))
+		}
+		if got := parent.GlobalPos(); got != image.Pt(tc.Position[0], tc.Position[1]) {
+			differences++
+			if differences <= 5 {
+				t.Logf("nested offsets %v: screen origin %v, GAME.EXE %v", tc.Offsets, got, tc.Position)
+			}
+		}
+	}
+	if differences != 0 {
+		t.Fatalf("%d of %d window origins differ from GAME.EXE", differences, len(cases))
+	}
+	t.Logf("matched %d original nested window origins", len(cases))
+}
+
 func TestWindowBoundsAgainstGameEXE(t *testing.T) {
 	file := os.Getenv("NOX_ORIGINAL_GUI_WINDOW_BOUNDS")
 	if file == "" {

@@ -559,13 +559,25 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 	sc.add(0, "", func() {
 		root := a.root()
 		cut := nox_video_getCutSize()
-		full := root.ChildByID(314)
-		a.check(cut == 100 && full != nil && full.DrawData().StateFlags&4 != 0,
-			"Auto Config applies the 100% game window", fmt.Sprintf("size=%d", cut))
-		for _, id := range []uint{renderBubblesCheckboxID, renderGUICheckboxID} {
-			win := root.ChildByID(id)
-			a.check(optionsAuditVideoValue(id) && win != nil && win.DrawData().StateFlags&4 != 0,
-				fmt.Sprintf("Auto Config enables option %d", id), "")
+		var sizeID uint
+		switch cut {
+		case 75:
+			sizeID = 312
+		case 85:
+			sizeID = 313
+		case 100:
+			sizeID = 314
+		}
+		size := root.ChildByID(sizeID)
+		a.check(sizeID != 0 && size != nil && size.DrawData().StateFlags&4 != 0,
+			"Auto Config applies the preset game window", fmt.Sprintf("size=%d", cut))
+		for _, opt := range []struct {
+			id   uint
+			want bool
+		}{{renderBubblesCheckboxID, cut == 100}, {renderGUICheckboxID, true}} {
+			win := root.ChildByID(opt.id)
+			a.check(optionsAuditVideoValue(opt.id) == opt.want && win != nil && (win.DrawData().StateFlags&4 != 0) == opt.want,
+				fmt.Sprintf("Auto Config applies option %d", opt.id), fmt.Sprintf("want=%t", opt.want))
 		}
 		for i, id := range extensionIDs {
 			win := root.ChildByID(id)

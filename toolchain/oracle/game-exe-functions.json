@@ -3010,6 +3010,20 @@
       "purpose": "Selects an original video preset from the CPU probe, measured frequency and vendor, then applies the chosen viewport cut and legacy color depth."
     },
     {
+      "name": "checkVideoProcessorMMX_444D90",
+      "address": "0x00444D90",
+      "size": 57,
+      "sha256": "c6b608ebba1e21d27d0a3f28045e89e067f9fc74263ea633c147d9c418a24606",
+      "purpose": "Checks for CPU identification and the MMX feature used by the Auto Config probe."
+    },
+    {
+      "name": "measureVideoProcessorMHz_444DD0",
+      "address": "0x00444DD0",
+      "size": 436,
+      "sha256": "b991e6dbc1d461b816d15e332c0163e8b9bda3a30c5cd6bf678f258ecaa1ac8f",
+      "purpose": "Measures the timestamp counter with Windows performance counter samples and rounds to a CPU frequency in MHz."
+    },
+    {
       "name": "routeMovieKeyboardInput_445039",
       "address": "0x00445039",
       "size": 59,

@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"bytes"
+
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -11,17 +13,13 @@ type fieldGuideXferNativeDeps4F6390 struct {
 
 func fieldGuideXferRuntimeDeps4F6390() fieldGuideXferNativeDeps4F6390 {
 	return fieldGuideXferNativeDeps4F6390{
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapRewardInventory,
 	}
 }
 
 func fieldGuideCreatureLength4F6390(data *server.FieldGuideUseData) uint32 {
-	for i, value := range data.CreatureBuf {
-		if value == 0 {
-			return uint32(i)
-		}
+	if length := bytes.IndexByte(data.CreatureBuf[:], 0); length >= 0 {
+		return uint32(length)
 	}
 	// GAME.EXE uses an unbounded strlen here. The native Go record has no
 	// addressable storage beyond its exact 64 bytes, so fail explicitly
@@ -37,28 +35,9 @@ func fieldGuideXferNative4F6390(
 	return fieldGuideXfer4F6390(
 		object,
 		fieldGuideXferDeps4F6390[*server.Object, *server.FieldGuideUseData]{
-			loadUseData: func(object *server.Object) *server.FieldGuideUseData {
-				return object.UseDataFieldGuide()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			creatureLength: fieldGuideCreatureLength4F6390,
-			rwByte: func(value uint8) uint8 {
-				return transferMapByte_426AC0(cf, value)
-			},
+			mapRewardXferDeps: mapRewardXferRuntimeDeps(cf, deps.transferInventory),
+			loadUseData:       (*server.Object).UseDataFieldGuide,
+			creatureLength:    fieldGuideCreatureLength4F6390,
 			rwCreature: func(data *server.FieldGuideUseData, size uint8) {
 				if size == 0 {
 					_, _ = cf.ReadWrite(nil)
@@ -68,10 +47,6 @@ func fieldGuideXferNative4F6390(
 			},
 			storeCreatureTerminator: func(data *server.FieldGuideUseData, index uint8) {
 				data.CreatureBuf[index] = 0
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

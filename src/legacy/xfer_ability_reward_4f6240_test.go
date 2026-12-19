@@ -78,26 +78,60 @@ func (w *abilityRewardXferTestWorld4F6240) deps() abilityRewardXferDeps4F6240[
 		*abilityRewardXferTestObject4F6240,
 		*abilityRewardXferTestData4F6240,
 	]{
-		loadStateFrame: func(object *abilityRewardXferTestObject4F6240) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
+		mapRewardXferDeps: mapRewardXferDeps[*abilityRewardXferTestObject4F6240]{
+			loadStateFrame: func(object *abilityRewardXferTestObject4F6240) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *abilityRewardXferTestObject4F6240, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				call := w.modeCalls
+				w.modeCalls++
+				value := int32(0)
+				if call < len(w.modes) {
+					value = w.modes[call]
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", call+1, value))
+				return value
+			},
+			rwByte: func(value uint8) uint8 {
+				w.byteInputs = append(w.byteInputs, value)
+				w.event(fmt.Sprintf("rw-byte:%d", value))
+				if w.byteResult != nil {
+					return *w.byteResult
+				}
+				return value
+			},
+			transferInventory: func(version uint16, object *abilityRewardXferTestObject4F6240, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, abilityRewardXferTestInventoryCall4F6240{
+					version: version,
+					object:  object,
+					count:   count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *abilityRewardXferTestObject4F6240, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
 		},
 		loadUseData: func(object *abilityRewardXferTestObject4F6240) *abilityRewardXferTestData4F6240 {
 			w.useDataLoads++
 			value := object.data
 			w.event("load-use-data")
 			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *abilityRewardXferTestObject4F6240, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
 		},
 		loadAbility: func(data *abilityRewardXferTestData4F6240) uint8 {
 			value := data.ability
@@ -109,14 +143,6 @@ func (w *abilityRewardXferTestWorld4F6240) deps() abilityRewardXferDeps4F6240[
 			w.nameLookups = append(w.nameLookups, id)
 			w.event(fmt.Sprintf("ability-name:%d", id))
 			return w.nameByID[id]
-		},
-		rwByte: func(value uint8) uint8 {
-			w.byteInputs = append(w.byteInputs, value)
-			w.event(fmt.Sprintf("rw-byte:%d", value))
-			if w.byteResult != nil {
-				return *w.byteResult
-			}
-			return value
 		},
 		rwBytes: func(value []byte) {
 			if len(w.payload) < len(value) {
@@ -137,30 +163,6 @@ func (w *abilityRewardXferTestWorld4F6240) deps() abilityRewardXferDeps4F6240[
 			data.ability = value
 			w.storedAbilities = append(w.storedAbilities, value)
 			w.event(fmt.Sprintf("store-ability:%d", value))
-		},
-		readMode: func() int32 {
-			call := w.modeCalls
-			w.modeCalls++
-			value := int32(0)
-			if call < len(w.modes) {
-				value = w.modes[call]
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", call+1, value))
-			return value
-		},
-		transferInventory: func(version uint16, object *abilityRewardXferTestObject4F6240, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, abilityRewardXferTestInventoryCall4F6240{
-				version: version,
-				object:  object,
-				count:   count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *abilityRewardXferTestObject4F6240, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
 		},
 	}
 }
@@ -319,7 +321,7 @@ func TestAbilityRewardXfer4F6240FailurePrefixes(t *testing.T) {
 		object := &abilityRewardXferTestObject4F6240{data: data, field34: 0x11223344}
 		w := newAbilityRewardXferTestWorld4F6240()
 		w.nameByID[2] = "ABILITY_WARCRY"
-		w.byteResult = abilityRewardXferTestByte4F6240(abilityRewardXferNameLimit4F6240)
+		w.byteResult = abilityRewardXferTestByte4F6240(mapRewardNameCapacity)
 		w.after["map-read-write:61"] = func() { object.field34 = 0xaabbccdd }
 
 		if got := abilityRewardXfer4F6240(object, w.deps()); got != 0 {
@@ -379,7 +381,7 @@ func TestAbilityRewardXfer4F6240FaultBoundaries(t *testing.T) {
 		data := &abilityRewardXferTestData4F6240{ability: 1}
 		object := &abilityRewardXferTestObject4F6240{data: data, field34: 3}
 		w := newAbilityRewardXferTestWorld4F6240()
-		w.nameByID[1] = strings.Repeat("A", abilityRewardXferNameLimit4F6240)
+		w.nameByID[1] = strings.Repeat("A", mapRewardNameCapacity)
 
 		defer func() {
 			if recover() == nil {

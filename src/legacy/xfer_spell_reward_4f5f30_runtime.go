@@ -29,9 +29,7 @@ func spellRewardXferRuntimeDeps4F5F30() spellRewardXferNativeDeps4F5F30 {
 			}
 			return uint8(id)
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapRewardInventory,
 	}
 }
 
@@ -43,27 +41,8 @@ func spellRewardXferNative4F5F30(
 	return spellRewardXfer4F5F30(
 		object,
 		spellRewardXferDeps4F5F30[*server.Object, *server.SpellRewardUseData]{
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			loadUseData: func(object *server.Object) *server.SpellRewardUseData {
-				return object.UseDataSpellReward()
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			rwByte: func(value uint8) uint8 {
-				return transferMapByte_426AC0(cf, value)
-			},
+			mapRewardXferDeps: mapRewardXferRuntimeDeps(cf, deps.transferInventory),
+			loadUseData:       (*server.Object).UseDataSpellReward,
 			rwBytes: func(value []byte) {
 				_, _ = cf.ReadWrite(value)
 			},
@@ -73,12 +52,8 @@ func spellRewardXferNative4F5F30(
 			storeSpell: func(data *server.SpellRewardUseData, value uint8) {
 				data.Spell = value
 			},
-			spellName:         deps.spellName,
-			spellID:           deps.spellID,
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
+			spellName: deps.spellName,
+			spellID:   deps.spellID,
 		},
 	)
 }

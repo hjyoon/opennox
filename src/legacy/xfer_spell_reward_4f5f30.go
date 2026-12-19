@@ -4,7 +4,6 @@ import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 const (
 	spellRewardXferCurrentVersion4F5F30 = uint16(60)
-	spellRewardXferNameLimit4F5F30      = 128
 	spellRewardXferOldIDLimit4F5F30     = uint8(0x89)
 )
 
@@ -13,21 +12,13 @@ const (
 // Object and use-data identities remain generic so the contract cannot
 // inherit PE32 pointer truncation.
 type spellRewardXferDeps4F5F30[O, D any] struct {
-	loadStateFrame func(O) uint32
-	loadUseData    func(O) D
-	rwVersion      func(uint16) uint16
-	mapReadWrite   func(O, int32) int32
-
-	readMode   func() int32
-	rwByte     func(uint8) uint8
-	rwBytes    func([]byte)
-	loadSpell  func(D) uint8
-	storeSpell func(D, uint8)
-	spellName  func(uint8) string
-	spellID    func(string) uint8
-
-	transferInventory func(uint16, O, int32) int32
-	storeStateFrame   func(O, uint32)
+	mapRewardXferDeps[O]
+	loadUseData func(O) D
+	rwBytes     func([]byte)
+	loadSpell   func(D) uint8
+	storeSpell  func(D, uint8)
+	spellName   func(uint8) string
+	spellID     func(string) uint8
 }
 
 // spellRewardXferReadName4F5F30 reproduces the exact one-byte length gate.
@@ -37,7 +28,7 @@ func spellRewardXferReadName4F5F30[O, D any](
 	deps spellRewardXferDeps4F5F30[O, D],
 ) (uint8, bool) {
 	size := deps.rwByte(0)
-	if size >= spellRewardXferNameLimit4F5F30 {
+	if size >= mapRewardNameCapacity {
 		return 0, false
 	}
 	buf := make([]byte, int(size))
@@ -54,21 +45,18 @@ func spellRewardXferWriteName4F5F30[O, D any](
 	deps spellRewardXferDeps4F5F30[O, D],
 ) {
 	name := deps.spellName(deps.loadSpell(data))
-	if len(name) >= spellRewardXferNameLimit4F5F30 {
+	if len(name) >= mapRewardNameCapacity {
 		panic("SpellRewardXfer spell name exceeds the PE32 stack buffer")
 	}
-	var buf [spellRewardXferNameLimit4F5F30]byte
+	var buf [mapRewardNameCapacity]byte
 	copy(buf[:], name)
 	size := deps.rwByte(uint8(len(name)))
 	deps.rwBytes(buf[:int(size)])
 }
 
-// spellRewardXfer4F5F30 preserves the PE32 cache order, signed version gate,
-// exact-one read mode, historical spell encodings, delayed legacy-name store,
-// second live mode read, zero-extended inventory version, and failure prefixes.
-// UseData deliberately has no nil guard: the original faults only when the
-// selected payload path first dereferences the cached pointer, after common
-// object serialization and its first mode read have succeeded.
+// spellRewardXfer4F5F30 reads numeric IDs before version 31, three names through
+// version 40, and one name from version 41 onward. Cache use data before the
+// base record and wait for all three names before updating a version 31–40 spell.
 func spellRewardXfer4F5F30[O, D any](
 	object O,
 	deps spellRewardXferDeps4F5F30[O, D],
@@ -76,14 +64,11 @@ func spellRewardXfer4F5F30[O, D any](
 	savedStateFrame := deps.loadStateFrame(object)
 	data := deps.loadUseData(object)
 
-	versionWord := deps.rwVersion(spellRewardXferCurrentVersion4F5F30)
+	versionWord, ok := deps.transferObject(object, spellRewardXferCurrentVersion4F5F30)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(spellRewardXferCurrentVersion4F5F30) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	if deps.readMode() != 1 {
 		spellRewardXferWriteName4F5F30(data, deps)
@@ -128,12 +113,5 @@ func spellRewardXfer4F5F30[O, D any](
 		deps.storeSpell(data, value)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

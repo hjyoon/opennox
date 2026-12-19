@@ -12369,6 +12369,48 @@
       "purpose": "Advance the vertical motion with the binary32 00583B54 rebound multiplier, compare the wide result before each frame sample, and publish the drawable height and speed. PE32 file offset 0x0CCDB0."
     },
     {
+      "name": "updateFireballLevelFiveDrawable_4CCE70",
+      "address": "0x004CCE70",
+      "size": 42,
+      "sha256": "bfebd9e51315e856b34e5ab8fd4e48abd3e48750736ba911b91ae67d5687ba28",
+      "purpose": "Checks fading and pause before updating the level-five Fireball trail. PE32 file offset 0x0CCE70."
+    },
+    {
+      "name": "spawnFireballTrailSparks_4CCEA0",
+      "address": "0x004CCEA0",
+      "size": 490,
+      "sha256": "51485b535dac2542649ab24e2dad05ee2bdef1dda31be8a6db891ab10bae74c0",
+      "purpose": "Caches the Spark type, samples a signed DWORD motion delta, rolls angle jitter before the native direction calculation, and samples the lifetime before reading the game frame. PE32 file offset 0x0CCEA0."
+    },
+    {
+      "name": "updateFireballLevelFourDrawable_4CD090",
+      "address": "0x004CD090",
+      "size": 42,
+      "sha256": "1e1e15c15a96c007cc87c95ea4347890d53620aec3c4fa0165873d07babfb654",
+      "purpose": "Checks fading and pause before updating the level-four Fireball trail. PE32 file offset 0x0CD090."
+    },
+    {
+      "name": "updateFireballLevelThreeDrawable_4CD0C0",
+      "address": "0x004CD0C0",
+      "size": 42,
+      "sha256": "6baff5cce5fc28280c6c24ed071788b1141e40d901fe953b9be189e65dbe703f",
+      "purpose": "Checks fading and pause before updating the level-three Fireball trail. PE32 file offset 0x0CD0C0."
+    },
+    {
+      "name": "updateFireballLevelTwoDrawable_4CD0F0",
+      "address": "0x004CD0F0",
+      "size": 42,
+      "sha256": "2353f0a771cd74a3e7fc995d6d57a8b9abe0f5862ce747e7e226abd1bc480438",
+      "purpose": "Checks fading and pause before updating the level-two Fireball trail. PE32 file offset 0x0CD0F0."
+    },
+    {
+      "name": "updateFireballLevelOneDrawable_4CD120",
+      "address": "0x004CD120",
+      "size": 42,
+      "sha256": "5d531c51bf5a68744a3fea0300ffcdadb3c590ed74059b24157882081d33d617",
+      "purpose": "Checks fading and pause before updating the level-one Fireball trail. PE32 file offset 0x0CD120."
+    },
+    {
       "name": "updateMagicMissileDrawable_4CD9E0",
       "address": "0x004CD9E0",
       "size": 524,

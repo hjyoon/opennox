@@ -6,47 +6,43 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type fireballDrawableHooks4CCEA0 struct {
+	projectileSparkRuntime
 	paused    func() bool
-	typeID    func(string) int
-	random    func(min, max int) int
-	frame     func() uint32
 	direction func(image.Point) int
-	spawn     func(typ int, pos image.Point) *client.Drawable
-	activate  func(*client.Drawable)
 }
 
-// updateFireballDrawable4CCE70 replaces all five PE32 fireball updates. The
-// legacy helper indexed the native-width drawable as uint32_t[], so WorldPosition and
-// every field after the first widened pointer were read from the wrong bytes.
-func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireballDrawableHooks4CCEA0) int {
+// All five Fireball callbacks share the Spark cache. Each update captures
+// the signed DWORD delta once and reads the current previous position for
+// every sample.
+func updateFireballDrawable4CCE70(ball *client.Drawable, power int, typeID *int, hooks fireballDrawableHooks4CCEA0) int {
 	if ball.FadingFromSight != 0 || hooks.paused() {
 		return 1
 	}
-	sparkType := hooks.typeID("Spark")
-	dx := int(int32(uint32(ball.WorldPosition.X) - ball.PreviousPositionX))
-	dy := int(int32(uint32(ball.WorldPosition.Y) - ball.PreviousPositionY))
+	cachedProjectileType(typeID, "Spark", hooks.typeID)
+	dx, dy := projectileDelta_4CDE1F(ball)
 	count := (abs(dx) + abs(dy)) / 7
 	for range count {
-		fraction := hooks.random(0, 100)
+		fraction := int32(hooks.random(0, 100))
 		pos := image.Pt(
-			int(int32(ball.PreviousPositionX+uint32(dx*fraction/100))),
-			int(int32(ball.PreviousPositionY+uint32(dy*fraction/100))),
+			int(int32(ball.PreviousPositionX)+dx*fraction/100),
+			int(int32(ball.PreviousPositionY)+dy*fraction/100),
 		)
-		spark := hooks.spawn(sparkType, pos)
+		spark := hooks.spawn(*typeID, pos)
 		if spark == nil {
 			continue
 		}
 		effect := spark.UnionSpark()
 		effect.PositionXFixed12 = uint32(pos.X) << 12
 		effect.PositionYFixed12 = uint32(pos.Y) << 12
-		spark.AngleOrIdleState = byte(hooks.direction(image.Pt(-dx, -dy)) + hooks.random(-25, 25))
-		effect.Speed = uint32(power * hooks.random(100, 300))
-		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(30, 45))
-		effect.StartFrame = hooks.frame()
+		angleJitter := hooks.random(-25, 25)
+		spark.AngleOrIdleState = byte(hooks.direction(image.Pt(int(-dx), int(-dy))) + angleJitter)
+		effect.Speed = uint32(int32(power) * int32(hooks.random(100, 300)))
+		hooks.setProjectileSparkLifetime_4CDB0A(effect, 30, 45)
 		spark.Elevation = 28
 		spark.SpriteZOffset = 0
 		spark.VerticalSpeed = int8(hooks.random(-2, 4))
@@ -55,16 +51,16 @@ func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireba
 	return 1
 }
 
+func fireballTrailDirection_4CCFCB(vector image.Point) int {
+	x := legacycrt.Float32TowardZero(float64(vector.X))
+	y := legacycrt.Float32TowardZero(float64(vector.Y))
+	return int(server.DirFromVec(types.Ptf(x, y)))
+}
+
 func (c *Client) updateFireballDrawable4CCE70(ball *client.Drawable, power int) int {
-	return updateFireballDrawable4CCE70(ball, power, fireballDrawableHooks4CCEA0{
-		paused: isGamePaused_413A50,
-		typeID: c.Things.IndByID,
-		random: c.srv.Rand.Other.Int,
-		frame:  c.srv.Frame,
-		direction: func(v image.Point) int {
-			return int(server.DirFromVec(types.Pointf{X: float32(v.X), Y: float32(v.Y)}))
-		},
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
+	return updateFireballDrawable4CCE70(ball, power, &c.projectileTrailTypes.fireballSpark_7482A8, fireballDrawableHooks4CCEA0{
+		projectileSparkRuntime: c.projectileSparkRuntime(),
+		paused:                 isGamePaused_413A50,
+		direction:              fireballTrailDirection_4CCFCB,
 	})
 }

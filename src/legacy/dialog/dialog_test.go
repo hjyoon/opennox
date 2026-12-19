@@ -139,6 +139,37 @@ func TestMissingDialogFileReturnsDirectlyToIdle(t *testing.T) {
 	}
 }
 
+func TestDialogResolvesBorrowedFilenameAtStreamOpen_44D660(t *testing.T) {
+	t.Setenv("ALSOFT_DRIVERS", "null")
+	d := newTestDialog(t)
+	d.InitDialogAudio_44D810()
+	filename := []byte("missing-fixture\x00")
+	d.QueueDialogFileRef_44D900(&filename[0], 33)
+	copy(filename, "empty\x00")
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogReady || d.GetStream() == 0 || d.RequestedFile() != "empty" {
+		t.Fatalf("the stream did not open the current filename: %#v", d)
+	}
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogPlaying || d.CurrentPlayingFile() != "empty" {
+		t.Fatalf("the borrowed request did not enter playback: %#v", d)
+	}
+	for _, tc := range []struct {
+		volume int64
+		word   uint32
+	}{
+		{volume: 101, word: 100},
+		{volume: 0x100000004, word: 4},
+		{volume: 0x80000000, word: 0x80000000},
+		{volume: -1, word: 0xffffffff},
+	} {
+		d.QueueDialogFileRef_44D900(&filename[0], int(tc.volume))
+		if got := d.requestedVolume_69F328; got != tc.word {
+			t.Errorf("request volume %#x encoded as %#x, want %#x", tc.volume, got, tc.word)
+		}
+	}
+}
+
 func TestDialogReplacesEqualFilenamesFromDistinctReferences(t *testing.T) {
 	t.Setenv("ALSOFT_DRIVERS", "null")
 	d := newTestDialog(t)

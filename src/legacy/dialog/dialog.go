@@ -26,6 +26,13 @@ type dialogFile struct {
 	ref  *byte
 }
 
+func (f dialogFile) filename() string {
+	if f.ref != nil {
+		return alloc.GoString(f.ref)
+	}
+	return f.name
+}
+
 func (f dialogFile) matches(other dialogFile) bool {
 	if f.ref != nil || other.ref != nil {
 		// GAME.EXE 0044D4C7 and 0044D547 compare the original request address.
@@ -120,11 +127,11 @@ func (d *Dialog) State() int {
 }
 
 func (d *Dialog) RequestedFile() string {
-	return d.requestedFile_69F32C.name
+	return d.requestedFile_69F32C.filename()
 }
 
 func (d *Dialog) CurrentPlayingFile() string {
-	return d.playingFile_69F390.name
+	return d.playingFile_69F390.filename()
 }
 
 func (d *Dialog) GetStream() ail.Stream {
@@ -151,13 +158,7 @@ func (d *Dialog) IsFallbackMode() int {
 }
 
 func (d *Dialog) DialogAudioActive_44D930() bool {
-	if *d.enabled_5A4FE0 == 0 {
-		return false
-	}
-	if d.requestedFile_69F32C != (dialogFile{}) || d.GetStream() != 0 {
-		return true
-	}
-	return false
+	return *d.enabled_5A4FE0 != 0 && (d.requestedFile_69F32C != (dialogFile{}) || d.GetStream() != 0)
 }
 
 func (d *Dialog) InitDialogAudio_44D810() int32 {
@@ -212,7 +213,7 @@ func (d *Dialog) UpdateDialogAudio_44D3A0() {
 	switch *d.playbackPhase_69F324 {
 	case dialogIdle:
 		if d.requestedFile_69F32C != (dialogFile{}) && *d.enabled_5A4FE0 != 0 {
-			if !d.openDialogStream_44D660(d.requestedFile_69F32C.name) {
+			if !d.openDialogStream_44D660(d.requestedFile_69F32C) {
 				d.requestedFile_69F32C = dialogFile{}
 			} else if *d.usingCDInstallPath_5A4FE8 == 0 || d.musicUsingCDInstallPath() == 0 || *d.musicPauseHeld_69F400 != 0 {
 				*d.playbackPhase_69F324 = dialogReady
@@ -281,9 +282,10 @@ func (d *Dialog) closeDialogStream_44D640() {
 	}
 }
 
-func (d *Dialog) openDialogStream_44D660(file string) bool {
+func (d *Dialog) openDialogStream_44D660(request dialogFile) bool {
 	d.closeDialogStream_44D640()
 	*d.usingCDInstallPath_5A4FE8 = 0
+	file := request.filename()
 	if !strings.Contains(file, ".") {
 		file += ".wav"
 	}
@@ -312,24 +314,18 @@ func (d *Dialog) QueueDialogFile_44D900(file string, volume int) int {
 	return d.queueDialogFile_44D900(dialogFile{name: file}, volume)
 }
 
-// QueueDialogFileRef_44D900 keeps the original identity after copying its
-// filename. Legacy callers can supply distinct references to the same name.
+// QueueDialogFileRef_44D900 borrows the native filename reference. The caller
+// keeps it valid through playback. 0044D660 reads the filename at stream open.
 func (d *Dialog) QueueDialogFileRef_44D900(file *byte, volume int) int {
-	if *d.enabled_5A4FE0 == 0 || file == nil {
-		return 1
-	}
-	return d.queueDialogFile_44D900(dialogFile{name: alloc.GoString(file), ref: file}, volume)
+	return d.queueDialogFile_44D900(dialogFile{ref: file}, volume)
 }
 
 func (d *Dialog) queueDialogFile_44D900(file dialogFile, volume int) int {
 	if *d.enabled_5A4FE0 == 0 || file == (dialogFile{}) {
 		return 1
 	}
-	if volume > 100 {
-		volume = 100
-	}
 	d.requestedFile_69F32C = file
-	d.requestedVolume_69F328 = uint32(volume)
+	d.requestedVolume_69F328 = uint32(min(int32(volume), 100))
 	return 1
 }
 

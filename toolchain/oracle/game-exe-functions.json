@@ -3542,11 +3542,39 @@
       "purpose": "Dispatches the dialog playback phase and checks the requested and playing voice addresses before deciding to fade."
     },
     {
+      "name": "closeDialogStream_44D640",
+      "address": "0x0044D640",
+      "size": 27,
+      "sha256": "6432caf05493cf7a4bb992da9853e58e221512c7691d5dc6bbc4367d354626d1",
+      "purpose": "Closes the current stream before clearing its handle and before the next filename is read."
+    },
+    {
+      "name": "openDialogStream_44D660",
+      "address": "0x0044D660",
+      "size": 381,
+      "sha256": "1fc6d4741f7c4dec3ecd3933402fe909391868ecd397057eaf767548f3259655",
+      "purpose": "Reads the borrowed filename after closing the previous stream and uses it for local and CD fallback attempts."
+    },
+    {
+      "name": "clearDialogRequest_44D8F0",
+      "address": "0x0044D8F0",
+      "size": 13,
+      "sha256": "3958b463d0490d47437be4ab43c3e5ceac9a06820816a1d1ed50ff4f218b1adb",
+      "purpose": "Clears the requested and playing filename references while leaving the stream to the playback update."
+    },
+    {
       "name": "queueDialogFile_44D900",
       "address": "0x0044D900",
       "size": 48,
       "sha256": "311ac80b7233d1221cf56608da7a75cb4ac217f71538f312ba06b348208b0db4",
       "purpose": "Checks the enabled word and filename pointer before retaining the filename and a volume capped at 100. PE32 file offset 0x04D900."
+    },
+    {
+      "name": "dialogAudioActive_44D930",
+      "address": "0x0044D930",
+      "size": 39,
+      "sha256": "0b16f12215884300f721231fc46ae7f12773a2c13541602fe1906dac1f27a513",
+      "purpose": "Reports an active request or stream only while dialog audio is enabled."
     },
     {
       "name": "drawFadeLayer_44D9F0",

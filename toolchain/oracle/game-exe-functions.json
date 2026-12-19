@@ -3731,6 +3731,27 @@
       "purpose": "Compares the query with an entry name using the original case-insensitive string comparison. PE32 file offset 0x04D020."
     },
     {
+      "name": "isImmobileMapObjectType_44D040",
+      "address": "0x0044D040",
+      "size": 28,
+      "sha256": "8749bb7efb010b90232b14d4ff704d9974b2fad28489555d5f8e08a9db5e8e6f",
+      "purpose": "Looks up the client object type and tests the immobile class bit. PE32 file offset 0x04D040."
+    },
+    {
+      "name": "isImmobileObeliskType_44D060",
+      "address": "0x0044D060",
+      "size": 41,
+      "sha256": "a00fafacb5eb4f3fc59847fd6dd138effc9f4ce5ca4ad2e94655ed646fc7ecdc",
+      "purpose": "Looks up the client object type and tests for an immobile object with either obelisk subclass bit. PE32 file offset 0x04D060."
+    },
+    {
+      "name": "isClientMapObjectType_44D090",
+      "address": "0x0044D090",
+      "size": 33,
+      "sha256": "ca5e3d753babf8c47ab3a2686c9a736141cb397d57a40ba5fa62beb17491a7ee",
+      "purpose": "Tests for either the immobile or the client-persistent class bit after looking up a map object type. PE32 file offset 0x04D090."
+    },
+    {
       "name": "clientThingByName_44D340",
       "address": "0x0044D340",
       "size": 70,
@@ -10456,6 +10477,20 @@
       "size": 136,
       "sha256": "ff2b7d6b0b89b51508a3c6abb462f970dd1c9ef288cfb626b78dd843cb9be836",
       "purpose": "Refreshes colors and floor state after closing the stream. Resets local polygon tracking and restores the backup quickbar when entering a chat map. PE32 file offset 0xAC584."
+    },
+    {
+      "name": "readClientMapObjectData_4AC610",
+      "address": "0x004AC610",
+      "size": 203,
+      "sha256": "af0c60ca32b0825b11b3db17d5e2541c1d575956d49ee4c1e549532620dd02a8",
+      "purpose": "Seeds the signed ObjectData version with one before the stream transfer. Reads aligned object lengths, resolves each type code, and skips the positive remaining length after its client payload. PE32 file offset 0xAC610."
+    },
+    {
+      "name": "readClientMapObject_4AC6E0",
+      "address": "0x004AC6E0",
+      "size": 200,
+      "sha256": "4df63040803a049f5f75e166d8796fdbb2baee4d1ec8ff4de0c927f36fc4c177",
+      "purpose": "Caches and matches the named ColorLight, movable light, team base and pressure plate types before classifying immobile obelisks or generic immobile map objects. PE32 file offset 0xAC6E0."
     },
     {
       "name": "readClientMapImmobileObject_4AC7B0",

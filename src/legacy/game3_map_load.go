@@ -217,7 +217,9 @@ const (
 func readMapDrawable_4AC020(typeIndex int32, objectVersion int16, stream clientMapObjectStream) *client.Drawable {
 	baseVersion := int16(1)
 	if objectVersion >= 40 {
-		baseVersion = int16(stream.uint16())
+		versionWord := [2]byte{1}
+		stream.transfer(versionWord[:])
+		baseVersion = int16(binary.LittleEndian.Uint16(versionWord[:]))
 	}
 	if baseVersion < 61 {
 		return readLegacyMapDrawable_4ABDA0(typeIndex, baseVersion, objectVersion, stream)
@@ -445,7 +447,7 @@ func readClientMapObject_4AC6E0(typeIndex uint16, services clientMapObjectServic
 }
 
 func readClientMapObjectData_4AC610(services clientMapObjectServices) int32 {
-	var word [2]byte
+	word := [2]byte{1}
 	services.transferBytes(word[:])
 	sectionVersion := int16(binary.LittleEndian.Uint16(word[:]))
 	if sectionVersion > 1 || !services.readOnly() {

@@ -104,16 +104,12 @@ func bindingEventByLocalizedTitle_42EA40(title string) *keybind.BindEvent {
 	return keyBinding.EventByTitle(title)
 }
 
-func restoreDefaultGameInputBindings_4C3CB0() {
+// reloadInputBindings follows the reset, configuration read and list refresh
+// at GAME.EXE 004C3ADA and 004CBEB6, also used for 004C3CB0 and 004CBF40.
+func reloadInputBindings(path string, refresh func()) {
 	noxClient.ctrl.Reset()
-	readLegacyConfig_4317B0("default.cfg", true)
-	refreshGameInputBindingLists_4C3B70()
-}
-
-func restoreDefaultMenuInputBindings_4CBF40() {
-	noxClient.ctrl.Reset()
-	readLegacyConfig_4317B0("default.cfg", true)
-	refreshMenuInputBindingLists_4CBBF0()
+	readLegacyConfig_4317B0(path, true)
+	refresh()
 }
 
 func refreshGameInputBindingLists_4C3B70() {

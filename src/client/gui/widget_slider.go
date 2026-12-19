@@ -241,11 +241,7 @@ func setSliderThumbAxisOffset(win *Window, vertical bool, offset int32) {
 	if vertical {
 		x, y = 0, offset
 	}
-	// GAME.EXE 0046A9B0 adds the size in PE32 words before fixing the bounds.
-	size := thumb.Size()
-	thumb.SetOffs(image.Pt(int(x), int(y)))
-	thumb.SetEnd(image.Pt(int(x+int32(size.X)), int(y+int32(size.Y))))
-	thumb.fixCoords()
+	thumb.SetPos(image.Pt(int(x), int(y)))
 }
 
 func sliderPositionThumb(win *Window) {

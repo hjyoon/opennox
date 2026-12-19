@@ -229,8 +229,7 @@ func (g *GUI) NewWindowRaw(parent *Window, status StatusFlags, px, py, w, h int,
 	}
 	win.SetID(0)
 	win.Flags = status
-	win.SizeVal.X = w
-	win.SizeVal.Y = h
+	win.SizeVal = image.Pt(int(int32(w)), int(int32(h)))
 	win.SetPos(image.Point{X: px, Y: py})
 	win.drawData.tooltip[0] = 0
 	win.SetDraw(nil)

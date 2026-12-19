@@ -553,14 +553,17 @@ func (win *Window) SetAllFuncs(input WindowFunc, draw WindowDrawFunc, tooltip un
 	win.SetTooltipFunc(tooltip)
 }
 
+// SetPos adds the size and orders the bounds using the signed 32-bit
+// coordinates in GAME.EXE 0046A9B0 and 0046A9F0.
 func (win *Window) SetPos(pos image.Point) {
 	if win.isNilOrDead() {
 		return
 	}
 	sz := win.Size()
-	win.SetOffs(pos)
-	win.SetEnd(pos.Add(sz))
-	win.fixCoords()
+	x, y := int32(pos.X), int32(pos.Y)
+	right, bottom := x+int32(sz.X), y+int32(sz.Y)
+	win.SetOffs(image.Pt(int(min(x, right)), int(min(y, bottom))))
+	win.SetEnd(image.Pt(int(max(x, right)), int(max(y, bottom))))
 }
 
 // SetSize updates the bounds before delivering the resize event.
@@ -569,28 +572,12 @@ func (win *Window) SetSize(size image.Point) int {
 	if win.isNilOrDead() {
 		return -2
 	}
-	win.SizeVal = size
-	win.SetEnd(win.Offs().Add(size))
-	win.DispatchWindowMessage(AsWindowEvent(EventWindowResized, uintptr(size.X), uintptr(size.Y)))
-	return 0
-}
-
-func (win *Window) fixCoords() {
+	width, height := int32(size.X), int32(size.Y)
+	win.SizeVal = image.Pt(int(width), int(height))
 	off := win.Offs()
-	end := win.End()
-	change := false
-	if off.X > end.X {
-		off.X, end.X = end.X, off.X
-		change = true
-	}
-	if off.Y > end.Y {
-		off.Y, end.Y = end.Y, off.Y
-		change = true
-	}
-	if change {
-		win.SetOffs(off)
-		win.SetEnd(end)
-	}
+	win.SetEnd(image.Pt(int(int32(off.X)+width), int(int32(off.Y)+height)))
+	win.DispatchWindowMessage(AsWindowEvent(EventWindowResized, uintptr(uint32(width)), uintptr(uint32(height))))
+	return 0
 }
 
 // DispatchInputEvent calls the input procedure from GAME.EXE 0046B4C0.

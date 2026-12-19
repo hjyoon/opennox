@@ -5068,6 +5068,13 @@
       "purpose": "Clears the pressed window's active bit, delivers drag-end only inside its bounds or for a draggable window, and consumes the release."
     },
     {
+      "name": "movePressedWindow_46B953",
+      "address": "0x0046B953",
+      "size": 279,
+      "sha256": "6b254751e78193bea015d740ac9f98cc851015aa9ec8c27511baada21cf0eb28",
+      "purpose": "Uses signed PE32 deltas to constrain a draggable window first to its parent and then to the current canvas."
+    },
+    {
       "name": "findCursorWindows_46BA8A",
       "address": "0x0046BA8A",
       "size": 452,

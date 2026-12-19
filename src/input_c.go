@@ -517,7 +517,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 		switch input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]) {
 		case 0, input.NOX_MOUSE_LEFT_PRESSED:
 			if c.GUI.LeftButtonWindow.Flags.Has(gui.StatusDraggable) && legacy.BookRewardActive_45D9B0() == 0 {
-				movePressedWindow_46B8BA(c.GUI.LeftButtonWindow, c.Inp.GetMouseRel())
+				movePressedWindow_46B953(c.GUI.LeftButtonWindow, c.Inp.GetMouseRel())
 			}
 			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
@@ -658,34 +658,33 @@ func (c *Client) dispatchCapturedMouse_46B7CD(mouseStates *[4]int, mousePos imag
 	return child
 }
 
-// movePressedWindow_46B8BA applies parent bounds before screen bounds.
-func movePressedWindow_46B8BA(window *gui.Window, delta image.Point) {
-	offset, end := window.Offs(), window.End()
+// movePressedWindow_46B953 applies parent bounds before canvas bounds in the
+// original signed 32-bit coordinate space.
+func movePressedWindow_46B953(window *gui.Window, delta image.Point) {
+	offset := window.Offs()
+	x, y := int32(offset.X), int32(offset.Y)
+	dx, dy := int32(delta.X), int32(delta.Y)
 	if parent := window.Parent(); parent != nil {
-		size := parent.Size()
-		if offset.X+delta.X < 0 {
-			delta.X = -offset.X
-		} else if delta.X+end.X > size.X {
-			delta.X = size.X - end.X
-		}
-		if offset.Y+delta.Y < 0 {
-			delta.Y = -offset.Y
-		} else if delta.Y+end.Y > size.Y {
-			delta.Y = size.Y - end.Y
-		}
+		end, size := window.End(), parent.Size()
+		dx = limitWindowDragDelta(x, int32(end.X), dx, int32(size.X))
+		dy = limitWindowDragDelta(y, int32(end.Y), dy, int32(size.Y))
 	}
-	offset = offset.Add(delta)
-	offset.X = max(offset.X, 0)
-	offset.Y = max(offset.Y, 0)
-	window.SetOffs(offset)
+	canvas, size := videoCanvasSize(), window.Size()
+	width, height := int32(size.X), int32(size.Y)
+	right := min(max(x+dx, 0)+width, int32(canvas.X))
+	bottom := min(max(y+dy, 0)+height, int32(canvas.Y))
+	window.SetEnd(image.Pt(int(right), int(bottom)))
+	window.SetOffs(image.Pt(int(right-width), int(bottom-height)))
+}
 
-	videoSize := videoCanvasSize()
-	windowSize := window.Size()
-	end = offset.Add(windowSize)
-	end.X = min(end.X, videoSize.X)
-	end.Y = min(end.Y, videoSize.Y)
-	window.SetEnd(end)
-	window.SetOffs(end.Sub(windowSize))
+func limitWindowDragDelta(start, end, delta, limit int32) int32 {
+	if start+delta < 0 {
+		return -start
+	}
+	if end+delta > limit {
+		return limit - end
+	}
+	return delta
 }
 
 // dispatchWindowMouse_46BC6A gives each event to the first accepting window.

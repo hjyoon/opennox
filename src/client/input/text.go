@@ -14,16 +14,14 @@ type scanCodeText struct {
 }
 
 type textHandler struct {
-	language  int
-	capsState bool
-	modKey    keybind.Key
-	textMap   [keyboardScanCount]scanCodeText
+	language int
+	modKey   keybind.Key
+	textMap  [keyboardScanCount]scanCodeText
 }
 
 // SetLanguage selects the scan-code layout initialized at 0047DBD0.
 func (h *Handler) SetLanguage(code int) {
 	h.language = code
-	h.capsState = h.KeyModShift()
 	h.textMap = genericScanCodeText
 	h.modKey = 0
 	var layout map[keybind.Key]scanCodeText
@@ -60,19 +58,14 @@ func (h *Handler) KeyToWChar(scan keybind.Key) uint16 {
 	case h.modKey:
 		return 0
 	case keybind.KeyCaps:
-		if !h.GetKeyFlag(scan) {
-			if h.IsPressed(scan) {
-				h.capsState = !h.capsState
-			}
-			h.SetKeyFlag(scan, true)
-		}
+		h.k.updateCapsLock_47FA1E()
 		return 0
 	}
 	text := h.textMap[scan]
 	if h.modKey != 0 && h.IsPressed(h.modKey) {
 		return text.altGr
 	}
-	upper := h.KeyModShift() || h.capsState && scanCodeCapsLetter(text.lower)
+	upper := h.KeyModShift() || h.k.capsLock && scanCodeCapsLetter(text.lower)
 	if h.KeyModAlt() {
 		text = openNoxAltScanCodeText[scan]
 	}

@@ -144,7 +144,9 @@ func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
 		f.poll(&seat.KeyboardEvent{Key: key, Pressed: true})
 		f.poll(&seat.KeyboardEvent{Key: key, Pressed: false})
 	}
-	if len(received) != 0 || f.text() != "A" {
+	// The owner consumed the Caps Lock press. The original poll skips that
+	// suppressed state when processing the later release.
+	if len(received) != 0 || f.text() != "a" {
 		t.Fatalf("parent key events = %+v, text = %q", received, f.text())
 	}
 }

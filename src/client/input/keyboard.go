@@ -67,6 +67,7 @@ type keyboardHandler struct {
 	log                    *slog.Logger
 	sequenceSource         Sequencer
 	focusLost              bool // PE32 focus-loss word at 0068C74C.
+	capsLock               bool // PE32 Caps Lock word at 006F7A40.
 	imeBuffer              string
 	keyBinding             *keybind.Binding
 	keyboardEventQueue     chan noxKeyEvent
@@ -126,6 +127,18 @@ func (h *keyboardHandler) SetFlagKey(k keybind.Key, v bool) {
 	if k < keyboardScanCount {
 		h.keyStateByCode_6950B0[k].suppressed = v
 	}
+}
+
+// updateCapsLock_47FA1E uses the current state and suppression flag.
+func (h *keyboardHandler) updateCapsLock_47FA1E() {
+	state := &h.keyStateByCode_6950B0[keybind.KeyCaps]
+	if state.suppressed {
+		return
+	}
+	if state.state == keyPressed {
+		h.capsLock = !h.capsLock
+	}
+	state.suppressed = true
 }
 
 func (h *keyboardHandler) KeyboardKeys() []keybind.Key {
@@ -239,6 +252,10 @@ func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 
 	for i := range end {
 		ev := &h.polledKeyEvents_6948B0[i]
+		if ev.code == keybind.KeyCaps {
+			// The original poll updates Caps Lock before replacing the previous key state.
+			h.updateCapsLock_47FA1E()
+		}
 		ev.suppressed = h.focusLost || (ev.code == keybind.KeyTab && h.KeyModAlt())
 		ev.freshPress = ev.state == keyPressed && !ev.suppressed && !h.IsPressed(ev.code)
 		h.keyStateByCode_6950B0[ev.code] = noxKeyState{

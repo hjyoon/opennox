@@ -33,6 +33,7 @@ const (
 	KEYDOWN                            = 0x300
 	KEYUP                              = 0x301
 	KMOD_CTRL                          = 0xc0
+	KMOD_CAPS                          = 0x2000
 	MOUSEBUTTONDOWN                    = 0x401
 	MOUSEBUTTONUP                      = 0x402
 	MOUSEMOTION                        = 0x400

@@ -50,7 +50,7 @@ func TestScanCodeTextLayoutAgainstGameEXE(t *testing.T) {
 				continue
 			}
 			h.k.resetKeyStates_430140()
-			h.capsState = mode == 2 || mode == 3
+			h.k.capsLock = mode == 2 || mode == 3
 			if mode == 1 || mode == 3 {
 				h.k.keyStateByCode_6950B0[keybind.KeyLShift].state = keyPressed
 			}

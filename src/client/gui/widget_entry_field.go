@@ -272,16 +272,10 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 		}
 	case WindowKeyPress:
 		switch ev.Key {
-		case keybind.KeyEsc,
+		case keybind.KeyEsc, keybind.KeyCaps,
 			keybind.KeyF1, keybind.KeyF2, keybind.KeyF3, keybind.KeyF4, keybind.KeyF5, keybind.KeyF6,
 			keybind.KeyF7, keybind.KeyF8, keybind.KeyF9, keybind.KeyF10, keybind.KeyF11, keybind.KeyF12,
 			keybind.KeyHome, keybind.KeyPgUp, keybind.KeyEnd, keybind.KeyPgDn:
-			return RawEventResp(0)
-		case keybind.KeyCaps:
-			// Keep the input handler's Caps Lock state while the key bubbles.
-			if inp := win.GUI().inp; ev.Pressed && inp != nil {
-				inp.KeyToWChar(ev.Key)
-			}
 			return RawEventResp(0)
 		}
 		if !ev.Pressed {

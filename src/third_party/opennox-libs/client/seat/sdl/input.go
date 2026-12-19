@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/opennox/libs/client/keybind"
 	sdl "github.com/opennox/libs/client/seat/internal/sdlapi"
 
 	"github.com/opennox/libs/client/seat"
@@ -19,6 +20,11 @@ func (win *Window) ReplaceInputs(cfg seat.InputConfig) seat.InputConfig {
 
 func (win *Window) OnInput(fnc func(ev seat.InputEvent)) {
 	win.onInput = append(win.onInput, fnc)
+}
+
+// CapsLockActive reports the current platform Caps Lock state.
+func (win *Window) CapsLockActive() bool {
+	return sdl.GetModState()&sdl.KMOD_CAPS != 0
 }
 
 // EnableMouseTiming attaches the SDL timestamp to mouse button events.
@@ -167,6 +173,10 @@ func (win *Window) processKeyboardEvent(ev *sdl.KeyboardEvent) {
 	// Zero terminates the game's keyboard batch; an unmapped SDL key must
 	// not insert that sentinel ahead of later presses or releases.
 	if key == 0 {
+		return
+	}
+	// Caps Lock is based on physical transitions in the original DirectInput poll.
+	if key == keybind.KeyCaps && ev.Repeat != 0 {
 		return
 	}
 	win.inputEvent(&seat.KeyboardEvent{

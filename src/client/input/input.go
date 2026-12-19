@@ -36,6 +36,9 @@ func New(log *slog.Logger, inp seat.Input, focusLost bool, lang int) *Handler {
 	h := &Handler{log: log, inp: inp}
 	h.m = newMouseHandler(log, focusLost)
 	h.k = newKeyboardHandler(log, h, focusLost)
+	if source, ok := inp.(interface{ CapsLockActive() bool }); ok {
+		h.k.capsLock = source.CapsLockActive()
+	}
 	h.SetLanguage(lang)
 	inp.OnInput(h.InputEvent)
 	return h

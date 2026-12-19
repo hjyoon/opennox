@@ -108,6 +108,7 @@ type Client struct {
 	fxGauntletGreenZapType        int
 	fxArrowTrapTypes              [2]int
 	projectileTrailTypes          projectileTrailTypeCache
+	cloudParticleTypes            cloudParticleTypes
 	fxVampirismType               int
 	fxDurationRayTypes            [7]int
 	durationRayTypes_712CB4       [12]int // GAME.EXE 0049C172 guards initialization of the constructor cache.

@@ -12418,6 +12418,34 @@
       "purpose": "Captures a fixed destination, samples each CharmOrb spawn around the live source, and passes both positions and the jitter and speed to 00499490. PE32 file offset 0x0CE0C0."
     },
     {
+      "name": "updateCloudDrawable_4CE1D0",
+      "address": "0x004CE1D0",
+      "size": 37,
+      "sha256": "947beadb2a7d39557e188574d81ee7f0e40b9518c45a43ed6860e200b1c1ace4",
+      "purpose": "Emits one radius-75 cloud particle on odd game frames. PE32 file offset 0x0CE1D0."
+    },
+    {
+      "name": "spawnCloudParticles_4CE200",
+      "address": "0x004CE200",
+      "size": 313,
+      "sha256": "f10dc375c154528aed82a744f04c7b4aae825eed6a2b9001e55369fa3425ab99",
+      "purpose": "Caches both cloud particle types using the GreenPuff index, samples signed DWORD offsets, and links each allocated particle for expiry, rising and offscreen removal. PE32 file offset 0x0CE200."
+    },
+    {
+      "name": "updateCloudParticleRise_4CE340",
+      "address": "0x004CE340",
+      "size": 22,
+      "sha256": "d8649576ca4a9f3cf8199bfa05f764693c034b5ce2670808bf9143d08073b4ab",
+      "purpose": "Adds the unsigned rise byte to the particle's 16-bit elevation. PE32 file offset 0x0CE340."
+    },
+    {
+      "name": "updateSmallCloudDrawable_4CE360",
+      "address": "0x004CE360",
+      "size": 37,
+      "sha256": "a8e41db8c1069cc29ee100093e8e7b5ac2a48971410e13d831994178d214ac91",
+      "purpose": "Emits one radius-35 cloud particle on odd game frames through the shared cloud callback. PE32 file offset 0x0CE360."
+    },
+    {
       "name": "nox_xxx_colorLightAlterColor_4CE440",
       "address": "0x004CE440",
       "size": 464,

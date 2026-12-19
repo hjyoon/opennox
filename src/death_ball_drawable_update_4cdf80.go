@@ -158,9 +158,9 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 	case legacy.Get_nox_xxx_updDrawUndeadKiller_4CCCF0(), legacy.Get_nox_xxx_updDrawMonsterGen_4BC920():
 		return 1
 	case legacy.Get_nox_xxx_updDrawCloud_4CE1D0():
-		return updateCloudDrawable4CE1D0(dr, 75, c.cloudDrawableHooks4CE200())
+		return c.updateCloudDrawable4CE1D0(dr, 75)
 	case legacy.Get_sub_4CE360():
-		return updateCloudDrawable4CE1D0(dr, 35, c.cloudDrawableHooks4CE200())
+		return c.updateCloudDrawable4CE1D0(dr, 35)
 	case legacy.Get_sub_4CA650():
 		return c.updateLinearOrb4CA650(dr)
 	case legacy.Get_sub_4CD400():

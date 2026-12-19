@@ -33,8 +33,8 @@ func init() {
 		}
 		return noxClient.updateColorLightDrawable4CE390(vp, dr)
 	}
-	legacy.ClientUpdateCloud4CE1D0 = func(vp *noxrender.Viewport, dr *client.Drawable, radius int) int {
-		return updateCloudDrawable4CE1D0(dr, radius, noxClient.cloudDrawableHooks4CE200())
+	legacy.ClientUpdateCloud4CE1D0 = func(_ *noxrender.Viewport, dr *client.Drawable, radius int) int {
+		return noxClient.updateCloudDrawable4CE1D0(dr, int32(radius))
 	}
 	legacy.ClientUpdateCloudRise4CE340 = func(_ *noxrender.Viewport, dr *client.Drawable) int {
 		return updateCloudParticleRise4CE340(dr)

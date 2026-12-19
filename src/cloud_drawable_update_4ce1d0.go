@@ -8,6 +8,11 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
+type cloudParticleTypes struct {
+	greenPuff_7482DC  int
+	greenSmoke_7482E0 int
+}
+
 type cloudDrawableHooks4CE200 struct {
 	frame        func() uint32
 	typeID       func(string) int
@@ -37,25 +42,38 @@ func (c *Client) cloudDrawableHooks4CE200() cloudDrawableHooks4CE200 {
 // updateCloudDrawable4CE1D0 replaces the CloudUpdateDraw and
 // SmallCloudUpdateDraw PE32 callbacks. Both callbacks received the source
 // drawable through an int, truncating it on 64-bit hosts.
-func updateCloudDrawable4CE1D0(source *client.Drawable, radius int, hooks cloudDrawableHooks4CE200) int {
+func updateCloudDrawable4CE1D0(source *client.Drawable, radius int32, types *cloudParticleTypes, hooks cloudDrawableHooks4CE200) int {
 	if hooks.frame()&1 == 0 {
 		return 1
 	}
-	spawnCloudParticles4CE200(source, 1, radius, hooks)
+	spawnCloudParticles4CE200(source, 1, radius, types, hooks)
 	return 1
 }
 
-func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks cloudDrawableHooks4CE200) {
-	greenPuff := hooks.typeID("GreenPuff")
-	greenSmoke := hooks.typeID("GreenSmoke")
+func (c *Client) updateCloudDrawable4CE1D0(source *client.Drawable, radius int32) int {
+	return updateCloudDrawable4CE1D0(source, radius, &c.cloudParticleTypes, c.cloudDrawableHooks4CE200())
+}
+
+func spawnCloudParticles4CE200(source *client.Drawable, count, radius int32, types *cloudParticleTypes, hooks cloudDrawableHooks4CE200) {
+	// Both cloud callbacks share the cache. Only GreenPuff is the lookup guard.
+	if types.greenPuff_7482DC == 0 {
+		types.greenPuff_7482DC = hooks.typeID("GreenPuff")
+		types.greenSmoke_7482E0 = hooks.typeID("GreenSmoke")
+	}
 	for range count {
 		angle := uint8(hooks.random(0, 255))
-		distance := hooks.random(0, radius)
+		distance := int32(hooks.random(0, int(radius)))
 		direction := sincosTable16[angle]
-		pos := source.WorldPosition.Add(image.Pt(distance*direction.X/16, distance*direction.Y/16))
-		typ := greenPuff
+		center := source.Pos()
+		pos := image.Pt(
+			int(int32(center.X)+distance*int32(direction.X)/16),
+			int(int32(center.Y)+distance*int32(direction.Y)/16),
+		)
+		var typ int
 		if hooks.random(0, 10) < 3 {
-			typ = greenSmoke
+			typ = types.greenSmoke_7482E0
+		} else {
+			typ = types.greenPuff_7482DC
 		}
 		particle := hooks.spawn(typ, pos)
 		if particle == nil {
@@ -73,7 +91,7 @@ func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks
 }
 
 // updateCloudParticleRise4CE340 replaces the secondary PE32 callback stored
-// in Field_115 by sub_4CE200. Its speed is the low byte of the effect union.
+// at PE32 offset 0x1CC by spawnCloudParticles4CE200.
 func updateCloudParticleRise4CE340(particle *client.Drawable) int {
 	particle.Elevation += uint16(byte(particle.UnionCloudParticle().RiseStepWord))
 	return 1

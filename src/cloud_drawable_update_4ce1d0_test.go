@@ -114,7 +114,7 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 					}
 				},
 			}
-			if got := updateCloudDrawable4CE1D0(source, tc.radius, hooks); got != 1 {
+			if got := updateCloudDrawable4CE1D0(source, int32(tc.radius), &cloudParticleTypes{}, hooks); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
 			if particle.Elevation != 0 || particle.UnionCloudParticle().RiseStepWord != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
@@ -145,7 +145,7 @@ func TestUpdateCloudDrawable4CE1D0EvenFrame(t *testing.T) {
 			return 0
 		},
 	}
-	if got := updateCloudDrawable4CE1D0(source, 75, hooks); got != 1 {
+	if got := updateCloudDrawable4CE1D0(source, 75, &cloudParticleTypes{}, hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if called {

@@ -83,14 +83,6 @@ func setSoftwareCursorVisible_48B3E0(visible bool) bool {
 	return previous
 }
 
-func nox_video_getCutSize_4766D0() int {
-	return nox_video_getCutSize()
-}
-
-func nox_video_setCutSize_4766A0(v int) {
-	nox_video_setCutSize(v)
-}
-
 func OnPixBufferResize(fnc func(sz image.Point)) {
 	noxPixBuffer.onResize = append(noxPixBuffer.onResize, fnc)
 }
@@ -490,65 +482,6 @@ func (r *NoxRender) drawSoftwareCursor_48B3F0(img *noxrender.Image, pos image.Po
 		r.DrawImageAt(img, pos)
 	}
 	return 1
-}
-
-func nox_draw_setCutSize_476700(percent int, relativeDelta int) {
-	noxClient.nox_draw_setCutSize(percent, relativeDelta)
-}
-func (c *Client) nox_draw_setCutSize(percent int, relativeDelta int) {
-	viewport := c.Viewport()
-	backbufferSize := noxPixBuffer.img.Size()
-	delta := relativeDelta
-	currentWidth := viewport.Size.X
-	if relativeDelta != 0 {
-		widthChange := 0
-		for widthChange < 4 {
-			percent = delta + 100*(backbufferSize.X-2*viewport.Screen.Min.X)/backbufferSize.X
-			newWidth := percent * backbufferSize.X / 100
-			if delta >= 0 {
-				delta++
-			} else {
-				delta--
-			}
-			if newWidth-currentWidth < 0 {
-				widthChange = currentWidth - newWidth
-			} else {
-				widthChange = newWidth - currentWidth
-			}
-		}
-	}
-	if percent < 40 {
-		percent = 40
-	}
-	if percent > 100 {
-		percent = 100
-	}
-	nox_video_cutSize = percent
-
-	viewport.Screen.Min.X = int(uint32((backbufferSize.X-percent*backbufferSize.X/100)/2) & 0xFFFFFFFC)
-	if viewport.Screen.Min.X < 0 {
-		viewport.Screen.Min.X = 0
-	}
-
-	viewport.Screen.Min.Y = (backbufferSize.Y - percent*backbufferSize.Y/100) / 2
-	if viewport.Screen.Min.Y < 0 {
-		viewport.Screen.Min.Y = 0
-	}
-
-	viewport.Screen.Max.X = int(uint32(backbufferSize.X-viewport.Screen.Min.X+2) & 0xFFFFFFFC)
-	if viewport.Screen.Max.X >= backbufferSize.X {
-		viewport.Screen.Max.X = backbufferSize.X - 1
-	}
-
-	viewport.Screen.Max.Y = backbufferSize.Y - viewport.Screen.Min.Y - 1
-	if viewport.Screen.Max.Y >= backbufferSize.Y {
-		viewport.Screen.Max.Y = backbufferSize.Y - 1
-	}
-
-	viewport.Size.X = viewport.Screen.Dx() + 1
-	viewport.Size.Y = viewport.Screen.Dy() + 1
-	legacy.SetFloorBufferDirty_6F7A78(1)
-	c.GUI.ViewportMarginsDirty_973F78 = 1
 }
 
 // GAME.EXE sets this word at 00444AE5 and clears it after DeleteCriticalSection at 00444CEE.

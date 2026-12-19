@@ -514,7 +514,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 				button := a.root().ChildByID(other)
 				selected = selected && optionsAuditEnabled(button) && (button.DrawData().StateFlags&4 != 0) == (other == id)
 			}
-			cut := nox_video_getCutSize()
+			cut := viewportCutPercent_4766D0()
 			var section cfg.Section
 			writeConfigLegacyMain(&section)
 			stored := sectionValueOptionsAudit(section, "VideoSize")
@@ -558,7 +558,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 	a.click(sc, legacy.OptionsAutoConfigID)
 	sc.add(0, "", func() {
 		root := a.root()
-		cut := nox_video_getCutSize()
+		cut := viewportCutPercent_4766D0()
 		var sizeID uint
 		switch cut {
 		case 75:

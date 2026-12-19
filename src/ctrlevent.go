@@ -394,11 +394,11 @@ func recordPhonemeFlashFrame_476E00(phonemeIndex int) {
 }
 
 func (c *Client) increaseViewport_4766E0() {
-	c.nox_draw_setCutSize(0, 2)
+	c.resizeGameplayViewport_476700(0, 2)
 }
 
 func (c *Client) decreaseViewport_4766F0() {
-	c.nox_draw_setCutSize(0, -2)
+	c.resizeGameplayViewport_476700(0, -2)
 }
 
 // dispatchLocalControls_42DE76 is the local-effects pass within GAME.EXE 0042D6B0.

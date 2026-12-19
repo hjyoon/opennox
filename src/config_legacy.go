@@ -139,7 +139,7 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 		if err != nil {
 			return err
 		}
-		nox_video_setCutSize(int(viewSize))
+		setViewportCutPercent_4766A0(int(viewSize))
 	case "Gamma":
 		level, err := readRequiredLegacyConfigInt(kv)
 		if err != nil {
@@ -292,7 +292,7 @@ func writeLegacyDisplayConfig(sect *cfg.Section) {
 	sect.Set("VideoMode", fmt.Sprintf("%d %d 16", mode.X, mode.Y))
 	sect.Set("Stretched", strconv.Itoa(legacyConfigStretch))
 	sect.Set("Fullscreen", strconv.Itoa(legacyConfigWindowMode))
-	sect.Set("VideoSize", strconv.Itoa(nox_video_getCutSize()))
+	sect.Set("VideoSize", strconv.Itoa(viewportCutPercent_4766D0()))
 	sect.Set("Gamma", strconv.Itoa(legacyGamma))
 	if legacyGamma2Set {
 		sect.Set("Gamma2", strconv.FormatFloat(legacyGamma2, 'g', -1, 32))

@@ -35644,6 +35644,20 @@
       "purpose": "Clears the sight-boundary flag and conditionally records the scene frame after the visible overlay sprite. PE32 file offset 0x076039."
     },
     {
+      "name": "setViewportCutPercent_4766A0",
+      "address": "0x004766A0",
+      "size": 36,
+      "sha256": "1d57cd9535479dac943176a0ce0afb021a81751da5619dc4def85ddd33fc167b",
+      "purpose": "Clamps and stores the configured viewport cut from 65 to 100 percent."
+    },
+    {
+      "name": "resizeGameplayViewport_476700",
+      "address": "0x00476700",
+      "size": 335,
+      "sha256": "47b235d85231c0bf94875106c6427251d72cc86001774e58046ccf478f32cc00",
+      "purpose": "Applies the signed absolute or relative viewport cut, writes the inclusive viewport bounds and marks the floor and margins dirty."
+    },
+    {
       "name": "stampDrawableIntoFloor_476AE0",
       "address": "0x00476AE0",
       "size": 641,

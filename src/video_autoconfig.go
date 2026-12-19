@@ -86,9 +86,9 @@ func applyVideoProcessorPreset_44463B(presetMHz int32) {
 	if !noxflags.HasEngine(noxflags.EngineWindowed) {
 		videoUpdateGameMode(image.Pt(noxDefaultWidth, noxDefaultHeight))
 	}
-	nox_video_setCutSize(viewportSizePercent)
+	setViewportCutPercent_4766A0(viewportSizePercent)
 	if noxflags.HasGame(noxflags.GameSessionLoopActive) {
-		noxClient.nox_draw_setCutSize(viewportSizePercent, 0)
+		noxClient.resizeGameplayViewport_476700(viewportSizePercent, 0)
 	}
 	videoHardwareProfiled_699174 = true
 }

@@ -614,8 +614,8 @@ func initGameSession435CC0() error {
 	vp.ReservedAt28 = 0
 	vp.ReservedAt2C = 0
 	vp.CameraShakeY = 0
-	cutSize := nox_video_getCutSize()
-	c.nox_draw_setCutSize(cutSize, 0)
+	cutSize := viewportCutPercent_4766D0()
+	c.resizeGameplayViewport_476700(cutSize, 0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		sendServerPlayerSave_41CC00(clientCurSave().Path())
 	} else if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {

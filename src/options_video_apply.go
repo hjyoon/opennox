@@ -54,7 +54,7 @@ func (c *Client) applyPendingGameResolution() error {
 	}()
 	view := gameVideoView{
 		canvasSize: previousCanvasSize,
-		cut:        nox_video_getCutSize(),
+		cut:        viewportCutPercent_4766D0(),
 		mouse:      c.Inp.GetMousePos(),
 		options:    c.GUI.ChildByID(300),
 	}
@@ -66,7 +66,7 @@ func (c *Client) applyPendingGameResolution() error {
 		if restoreErr := c.gameResetVideoMode(false, true); restoreErr != nil {
 			return errors.Join(err, restoreErr)
 		}
-		c.nox_draw_setCutSize(view.cut, 0)
+		c.resizeGameplayViewport_476700(view.cut, 0)
 		nox_video_setMenuOptions(c.GUI.ChildByID(300))
 		return nil
 	}
@@ -85,7 +85,7 @@ func (c *Client) resizeGameVideoView(previous gameVideoView, canvasSize image.Po
 	}
 	c.Sight.Free()
 	c.Sight.Init(canvasSize.X, canvasSize.Y)
-	c.nox_draw_setCutSize(previous.cut, 0)
+	c.resizeGameplayViewport_476700(previous.cut, 0)
 	c.GUI.ResizeCanvas(previous.canvasSize, canvasSize)
 	c.Win.UpdateViewport(canvasSize)
 	mouse := previous.mouse

@@ -10,6 +10,8 @@ import (
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/log"
 	"github.com/spf13/viper"
+
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 const (
@@ -43,7 +45,7 @@ var (
 	}
 	noxVideoGamma = float32(gammaDef)
 
-	nox_video_cutSize = 100
+	viewportCutPercent_5AB770 int32 = 100
 )
 
 func init() {
@@ -152,18 +154,59 @@ func setClampedVideoCanvasSize(mode image.Point) {
 	setVideoCanvasSize(mode)
 }
 
-func nox_video_setCutSize(v int) {
-	if v < 65 {
-		v = 65
-	}
-	if v > 100 {
-		v = 100
-	}
-	nox_video_cutSize = v
+// setViewportCutPercent_4766A0 stores the configured cut at PE32 005AB770.
+// Direct in-game resizing also accepts 40–64 percent.
+func setViewportCutPercent_4766A0(percent int) {
+	viewportCutPercent_5AB770 = min(100, max(65, int32(percent)))
 }
 
-func nox_video_getCutSize() int {
-	return nox_video_cutSize
+func viewportCutPercent_4766D0() int {
+	return int(viewportCutPercent_5AB770)
+}
+
+func resizeGameplayViewport_476700(percent, relativeStep int) {
+	noxClient.resizeGameplayViewport_476700(percent, relativeStep)
+}
+
+func (c *Client) resizeGameplayViewport_476700(percent, relativeStep int) {
+	view := c.Viewport()
+	cut, screen := gameplayViewportCutLayout_476700(noxPixBuffer.img.Size(),
+		int32(view.Screen.Min.X), int32(view.Size.X), int32(percent), int32(relativeStep))
+	viewportCutPercent_5AB770 = cut
+	view.Screen = screen
+	view.Size = image.Pt(int(int32(screen.Dx())+1), int(int32(screen.Dy())+1))
+	legacy.SetFloorBufferDirty_6F7A78(1)
+	c.GUI.ViewportMarginsDirty_973F78 = 1
+}
+
+// gameplayViewportCutLayout_476700 uses the original signed DWORD math. It
+// aligns the horizontal edges before clamping the inclusive right and bottom edges.
+func gameplayViewportCutLayout_476700(backbuffer image.Point, currentLeft, currentWidth, percent, relativeStep int32) (int32, image.Rectangle) {
+	width, height := int32(backbuffer.X), int32(backbuffer.Y)
+	if relativeStep != 0 {
+		currentPercent := 100 * (width - 2*currentLeft) / width
+		for {
+			percent = currentPercent + relativeStep
+			widthChange := percent*width/100 - currentWidth
+			if widthChange < 0 {
+				widthChange = -widthChange
+			}
+			if widthChange >= 4 {
+				break
+			}
+			if relativeStep < 0 {
+				relativeStep--
+			} else {
+				relativeStep++
+			}
+		}
+	}
+	percent = min(100, max(40, percent))
+	left := (width - percent*width/100) / 2 &^ 3
+	top := (height - percent*height/100) / 2
+	right := min((width-left+2)&^3, width-1)
+	bottom := min(height-top-1, height-1)
+	return percent, image.Rectangle{Min: image.Pt(int(left), int(top)), Max: image.Pt(int(right), int(bottom))}
 }
 
 func getGammaSlider() int {

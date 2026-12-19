@@ -127,7 +127,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		var resetSizes []image.Point
 		const cut = 80
 		if rollback {
-			c.nox_draw_setCutSize(cut, 0)
+			c.resizeGameplayViewport_476700(cut, 0)
 			// The real font loader fails after the new pixel buffer is published.
 			// Make the font valid again when the old size is restored.
 			OnPixBufferResize(func(size image.Point) {
@@ -154,7 +154,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 				t.Fatalf("resize attempts = %v, queued mode = %v", resetSizes, c.pendingGameResolution)
 			}
 			if noxPixBuffer.img.Size() != openedSize || sc.ScreenSize() != openedSize || c.configuredGameResolution() != openedSize ||
-				root.GetFlags().IsHidden() || nox_video_getCutSize() != cut || c.r.Data().GetLightColor() != light {
+				root.GetFlags().IsHidden() || viewportCutPercent_4766D0() != cut || c.r.Data().GetLightColor() != light {
 				t.Fatal("failed resolution change did not restore the original view")
 			}
 			if control.DrawData().StateFlags&4 != 0 || viper.GetInt(configVideoWidth) != openedSize.X || viper.GetInt(configVideoHeight) != openedSize.Y {

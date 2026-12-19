@@ -125,8 +125,8 @@ func init() {
 	legacy.GetServerUpdateBytesWritten_4DFB20 = getServerUpdateBytesWritten_4DFB20
 	legacy.Nox_netlist_addToMsgListSrv = nox_netlist_addToMsgListSrv
 	legacy.Nox_client_setVersion_409AE0 = nox_client_setVersion_409AE0
-	legacy.Nox_video_getCutSize_4766D0 = nox_video_getCutSize_4766D0
-	legacy.Nox_video_setCutSize_4766A0 = nox_video_setCutSize_4766A0
+	legacy.Nox_video_getCutSize_4766D0 = viewportCutPercent_4766D0
+	legacy.Nox_video_setCutSize_4766A0 = setViewportCutPercent_4766A0
 	legacy.Nox_video_setGammaSlider = nox_video_setGammaSlider
 	legacy.Sub_43BE50_get_video_mode_id = currentVideoModeID_43BE50
 	legacy.Get_video_mode_string = get_video_mode_string
@@ -139,7 +139,7 @@ func init() {
 	legacy.Nox_video_callCopyBackBuffer_4AD170 = nox_video_callCopyBackBuffer_4AD170
 	legacy.Nox_getBackbufferPitch = nox_getBackbufferPitch
 	legacy.Nox_client_clearScreen_440900 = nox_client_clearScreen_440900
-	legacy.Nox_draw_setCutSize_476700 = nox_draw_setCutSize_476700
+	legacy.Nox_draw_setCutSize_476700 = resizeGameplayViewport_476700
 	legacy.Nox_xxx_bookSaveSpellForDragDrop_477640 = storeDraggedSpell_477640
 	legacy.Nox_xxx_bookSpellDnDclear_477660 = clearDraggedSpell_477660
 	legacy.Nox_xxx_bookGetSpellDnDType_477670 = draggedSpellKind_477670

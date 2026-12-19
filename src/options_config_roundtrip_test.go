@@ -522,8 +522,8 @@ func TestOptionsConfigChild(t *testing.T) {
 	if !c.GetStretch() || c.GetFiltering() || c.configuredGameResolution() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(640, 480) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
 		t.Fatal("fresh process did not restore YAML settings/size or modified unrelated data")
 	}
-	if getGammaSlider() != 73 || getGamma() != gammaMin+(gammaMax-gammaMin)*0.73 || legacyGamma != 37 || nox_video_getCutSize() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {
-		t.Fatalf("legacy/YAML options did not load: gamma=%v legacy=%d cut=%d sensitivity=%v fullscreen=%d", getGamma(), legacyGamma, nox_video_getCutSize(), c.GetSensitivity(), c.GetWindowMode())
+	if getGammaSlider() != 73 || getGamma() != gammaMin+(gammaMax-gammaMin)*0.73 || legacyGamma != 37 || viewportCutPercent_4766D0() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {
+		t.Fatalf("legacy/YAML options did not load: gamma=%v legacy=%d cut=%d sensitivity=%v fullscreen=%d", getGamma(), legacyGamma, viewportCutPercent_4766D0(), c.GetSensitivity(), c.GetWindowMode())
 	}
 	for i, want := range wantVolume {
 		if got := configuredVolume_4866A0(VolumeControl(i)); got != want {
@@ -752,7 +752,7 @@ func testLegacyConfigRendering(t *testing.T, c *Client) {
 	if got := memmap.Uint32(0x587000, legacyConfigVersionOffset_59AD84); got != 65536 {
 		t.Errorf("legacy Version = %d, want 65536", got)
 	}
-	if got := nox_video_getCutSize(); got != 70 {
+	if got := viewportCutPercent_4766D0(); got != 70 {
 		t.Errorf("legacy VideoSize = %d, want 70", got)
 	}
 	checkSaved("Gamma", "7")
@@ -761,7 +761,7 @@ func testLegacyConfigRendering(t *testing.T, c *Client) {
 	}
 	read("Gamma = off\nVideoSize = 92\n")
 	checkSaved("Gamma", "0")
-	if got := nox_video_getCutSize(); got != 92 {
+	if got := viewportCutPercent_4766D0(); got != 92 {
 		t.Errorf("VideoSize after Gamma = off: got %d, want 92", got)
 	}
 

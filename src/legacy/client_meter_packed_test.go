@@ -80,7 +80,7 @@ func TestMeterPackedColorsAgainstGAMEEXE(t *testing.T) {
 	charges.Color, charges.FrameSHA256 = base.Palette[6], "9379bfd3cfedd28adbf0078da779ab526332e9282ee67fe57f1f1561ac755e4d"
 	charges.Sequences = make([]uint32, weaponChargeRowCount)
 	for i := range charges.Sequences {
-		if i != 15 && i != 30 && i != 45 {
+		if i != 15 && i != 30 && i != 46 {
 			charges.Sequences[i] = 51
 		}
 	}

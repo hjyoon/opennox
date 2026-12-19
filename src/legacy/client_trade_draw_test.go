@@ -35,7 +35,7 @@ func (r *tradeDrawTestRender) DrawStringUTF16(_ font.Face, units []uint16, point
 	return 1
 }
 
-func loadTradeTestImages(t *testing.T, render *tradeDrawTestRender, names []string) []*noxrender.Image {
+func loadRenderTestImages(t *testing.T, render *shopTradeTestRender, names []string) []*noxrender.Image {
 	t.Helper()
 	// A synthetic two-pixel PCX lets the sprite owner assign normal image handles.
 	pcx := make([]byte, 128+3+768)
@@ -124,7 +124,7 @@ func TestTradeDrawAgainstGAMEEXE(t *testing.T) {
 	r.SetData(data)
 	render := &tradeDrawTestRender{shopTradeTestRender{meterRasterTestRenderer: meterRasterTestRenderer{r}, images: make(map[*noxrender.Image]string)}}
 	names := []string{"base", "accept-pressed", "local-accepted", "remote-accepted", "cancel-lit", "gold"}
-	images := loadTradeTestImages(t, render, names)
+	images := loadRenderTestImages(t, &render.shopTradeTestRender, names)
 	windows := gui.NewHigh(nil)
 	t.Cleanup(windows.DestroyAll)
 	group := windows.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)

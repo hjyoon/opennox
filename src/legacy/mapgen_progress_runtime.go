@@ -5,10 +5,9 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const (
@@ -72,6 +71,8 @@ func setMapgenProgress(code byte) {
 
 var mapgenProgressLabels = [...]string{"Generating", "Assembling", "Populating"}
 
+// drawMapgenProgress redraws the compass and its localized caption once per
+// sequence. GAME.EXE PE32 file offset 0x0A9D00.
 func drawMapgenProgress(packet []byte) int16 {
 	sequence := binary.LittleEndian.Uint16(packet[1:])
 	last := memmap.PtrUint32(0x5D4594, mapgenProgressLastSequenceOffset_714178)
@@ -97,14 +98,13 @@ func drawMapgenProgress(packet []byte) int16 {
 	if index := int(packet[0]) - 0x9B; index >= 0 && index < len(mapgenProgressLabels) {
 		*label = unsafe.Pointer(loadLocalizedString(mapgenProgressLabels[index], `C:\NoxPost\src\client\Gui\guigen.c`))
 	}
-	text := alloc.GoString16((*uint16)(*label))
-	font := render.GetFonts().AsFont(nil)
-	textWidth := int32(render.GetStringSizeWrapped(font, text, 0).X)
-	centerX := (int32(clientDisplayStorageNative.width) - textWidth) / 2
-	centerY := int32(clientDisplayStorageNative.height)/2 - (2*int32(render.FontHeight(font)) + 70)
-	render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(clientRenderColors.white))))
-	render.Data().SetColor(noxcolor.RGBA5551(int(memmap.Int32(0x852978, 4))))
-	render.DrawStringHL(font, text, image.Pt(int(centerX), int(centerY)))
+	size, _ := measureWrappedTextNative_43F840(render, nil, (*uint16)(*label), 0, noxrender.TextPlain)
+	centerX := (int32(clientDisplayStorageNative.width) - int32(size.X)) / 2
+	fontHeight := int32(render.FontHeight(nil))
+	centerY := int32(clientDisplayStorageNative.height)/2 - (2*fontHeight + 70)
+	render.Data().SetTextColorPacked(clientRenderColors.white)
+	render.Data().SetColorPacked(memmap.Uint32(0x852978, defaultDarkGrayColorOffset_85297C))
+	drawStringNative_43F6E0(render, nil, (*uint16)(*label), image.Pt(int(centerX), int(centerY)), noxrender.TextHighlight)
 	*frame += 1
 	if *frame >= 32 {
 		*frame = 0

@@ -10157,6 +10157,13 @@
       "purpose": "Handles event 0x4001 by copying and terminating the radio button's 64-word caption record. PE32 file offset 0x0A9446."
     },
     {
+      "name": "drawMapgenProgress_4A9D00",
+      "address": "0x004A9D00",
+      "size": 395,
+      "sha256": "684af341bcc887d070e0ef90ed89c618b08b97681f85b0efbb956e90e642c0e9",
+      "purpose": "Suppresses duplicate progress packets, draws the compass, measures the localized WCHAR caption and reloads its pointer and packed colors immediately before drawing it. PE32 file offset 0x0A9D00."
+    },
+    {
       "name": "drawWindowBorderTiles_4A9E90",
       "address": "0x004A9E90",
       "size": 411,

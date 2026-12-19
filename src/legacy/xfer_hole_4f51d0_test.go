@@ -93,11 +93,40 @@ func (w *holeXferTestWorld4F51D0) deps() holeXferDeps4F51D0[
 		*holeXferTestData4F51D0,
 		uintptr,
 	]{
-		loadStateFrame: func(object *holeXferTestObject4F51D0) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
+		mapObjectTransferDeps: mapObjectTransferDeps[*holeXferTestObject4F51D0]{
+			loadStateFrame: func(object *holeXferTestObject4F51D0) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.versionTransfers = append(w.versionTransfers, value)
+				w.event("rw-version")
+				return w.version
+			},
+			mapReadWrite: func(object *holeXferTestObject4F51D0, version int32) int32 {
+				w.mapCalls = append(w.mapCalls, holeXferMapCall4F51D0{object: object, version: version})
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				w.readOnlyCalls++
+				w.event("read-only")
+				return w.readOnlyDefault
+			},
+			transferInventory: func(version uint16, object *holeXferTestObject4F51D0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, holeXferInventoryCall4F51D0{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *holeXferTestObject4F51D0, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
 		},
 		loadScriptData: func(object *holeXferTestObject4F51D0) uintptr {
 			w.scriptDataLoads++
@@ -110,16 +139,6 @@ func (w *holeXferTestWorld4F51D0) deps() holeXferDeps4F51D0[
 			value := object.collideData
 			w.event("load-collide-data")
 			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.versionTransfers = append(w.versionTransfers, value)
-			w.event("rw-version")
-			return w.version
-		},
-		mapReadWrite: func(object *holeXferTestObject4F51D0, version int32) int32 {
-			w.mapCalls = append(w.mapCalls, holeXferMapCall4F51D0{object: object, version: version})
-			w.event("map-read-write")
-			return w.mapResult
 		},
 		rwActivation: func(data *holeXferTestData4F51D0) {
 			data.activation = 0x24242424
@@ -168,23 +187,6 @@ func (w *holeXferTestWorld4F51D0) deps() holeXferDeps4F51D0[
 		storeDestinationNetCode: func(data *holeXferTestData4F51D0, value uint16) {
 			data.netCode = value
 			w.event("store-destination-net-code")
-		},
-		readOnly: func() int32 {
-			w.readOnlyCalls++
-			w.event("read-only")
-			return w.readOnlyDefault
-		},
-		transferInventory: func(version uint16, object *holeXferTestObject4F51D0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, holeXferInventoryCall4F51D0{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *holeXferTestObject4F51D0, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
 		},
 	}
 }

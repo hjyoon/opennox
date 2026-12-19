@@ -73,49 +73,51 @@ func (w *elevatorShaftXferTestWorld4F54A0) deps() elevatorShaftXferDeps4F54A0[
 		*elevatorShaftXferTestObject4F54A0,
 		*elevatorShaftXferTestData4F54A0,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*elevatorShaftXferTestObject4F54A0]{
+			loadStateFrame: func(object *elevatorShaftXferTestObject4F54A0) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.versionValues = append(w.versionValues, value)
+				w.event("rw-version")
+				return w.version
+			},
+			mapReadWrite: func(object *elevatorShaftXferTestObject4F54A0, version int32) int32 {
+				w.mapCalls = append(w.mapCalls, elevatorShaftXferMapCall4F54A0{object: object, version: version})
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				w.readOnlyCalls++
+				w.event("read-only")
+				return w.readOnlyValue
+			},
+			transferInventory: func(version uint16, object *elevatorShaftXferTestObject4F54A0, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, elevatorShaftXferInventoryCall4F54A0{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *elevatorShaftXferTestObject4F54A0, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
+		},
 		loadUpdateData: func(object *elevatorShaftXferTestObject4F54A0) *elevatorShaftXferTestData4F54A0 {
 			w.updateLoads++
 			value := object.updateData
 			w.event("load-update-data")
 			return value
 		},
-		loadStateFrame: func(object *elevatorShaftXferTestObject4F54A0) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.versionValues = append(w.versionValues, value)
-			w.event("rw-version")
-			return w.version
-		},
-		mapReadWrite: func(object *elevatorShaftXferTestObject4F54A0, version int32) int32 {
-			w.mapCalls = append(w.mapCalls, elevatorShaftXferMapCall4F54A0{object: object, version: version})
-			w.event("map-read-write")
-			return w.mapResult
-		},
 		rwElevatorExtent: func(data *elevatorShaftXferTestData4F54A0) {
 			w.extentTransfers = append(w.extentTransfers, data)
 			_ = data.elevatorExtent
 			w.event("rw-elevator-extent")
-		},
-		readOnly: func() int32 {
-			w.readOnlyCalls++
-			w.event("read-only")
-			return w.readOnlyValue
-		},
-		transferInventory: func(version uint16, object *elevatorShaftXferTestObject4F54A0, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, elevatorShaftXferInventoryCall4F54A0{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *elevatorShaftXferTestObject4F54A0, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
 		},
 	}
 }

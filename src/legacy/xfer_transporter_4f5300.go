@@ -7,24 +7,16 @@ const transporterXferCurrentVersion4F5300 = uint16(60)
 // Object and update-data identities remain generic so this contract cannot
 // inherit PE32 pointer width.
 type transporterXferDeps4F5300[O comparable, D any] struct {
+	mapObjectTransferDeps[O]
 	loadUpdateData      func(O) D
-	loadStateFrame      func(O) uint32
-	rwVersion           func(uint16) uint16
-	mapReadWrite        func(O, int32) int32
-	readOnly            func() int32
 	rwTargetExtent      func(D)
 	hasTarget           func(D) bool
 	loadTargetExtent    func(D) uint32
 	rwLocalTargetExtent func(uint32)
-	transferInventory   func(uint16, O, int32) int32
-	storeStateFrame     func(O, uint32)
 }
 
-// transporterXfer4F5300 preserves the entry-time UpdateData and StateFrame
-// caches, signed version check, nonzero read-mode extent transfer, write-mode
-// target gate and local extent copy, live inventory-count load, exact-one
-// inventory gate, zero-extended inventory version, and failure prefixes.
-// There are deliberately no object or update-data guards.
+// transporterXfer4F5300 reads the saved destination or writes the extent of
+// the current target.
 func transporterXfer4F5300[O comparable, D any](
 	object O,
 	deps transporterXferDeps4F5300[O, D],
@@ -32,16 +24,12 @@ func transporterXfer4F5300[O comparable, D any](
 	data := deps.loadUpdateData(object)
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(transporterXferCurrentVersion4F5300)
-	version := int16(versionWord)
-	if version > int16(transporterXferCurrentVersion4F5300) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
+	versionWord, ok := deps.transferObject(object, transporterXferCurrentVersion4F5300)
+	if !ok {
 		return 0
 	}
 
-	if deps.readOnly() != 0 {
+	if deps.readMode() != 0 {
 		deps.rwTargetExtent(data)
 	} else {
 		var targetExtent uint32
@@ -51,12 +39,5 @@ func transporterXfer4F5300[O comparable, D any](
 		deps.rwLocalTargetExtent(targetExtent)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

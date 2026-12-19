@@ -11,9 +11,7 @@ type elevatorXferNativeDeps4F53D0 struct {
 
 func elevatorXferRuntimeDeps4F53D0() elevatorXferNativeDeps4F53D0 {
 	return elevatorXferNativeDeps4F53D0{
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -25,18 +23,10 @@ func elevatorXferNative4F53D0(
 	return elevatorXfer4F53D0(
 		object,
 		elevatorXferDeps4F53D0[*server.Object, *server.ElevatorUpdateData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.ElevatorUpdateData {
 				// Preserve the entry pointer without allocation or class validation.
 				return object.UpdateDataElevator()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwShaftExtent: func(data *server.ElevatorUpdateData) {
 				data.ShaftExtent = transferMapUint32_426AC0(cf, data.ShaftExtent)
@@ -46,16 +36,6 @@ func elevatorXferNative4F53D0(
 			},
 			rwMovementState: func(data *server.ElevatorUpdateData) {
 				data.MovementState = transferMapByte_426AC0(cf, data.MovementState)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"math"
-	"slices"
 	"testing"
 	"unsafe"
 
@@ -16,17 +15,9 @@ func TestOriginalMapValueTransfers(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_VALUE_XFER", "testdata/map_value_xfer_original.json", 60)
 }
 
-func runOriginalMapValueXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) (int32, []uint32) {
+func runOriginalMapValueXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase, transferInventory func(uint16, *server.Object, int32) int32) (int32, []uint32) {
 	t.Helper()
 	noxflags.SetGame(tc.Flags)
-	var inventory []uint32
-	transferInventory := func(version uint16, owner *server.Object, count int32) int32 {
-		if owner != obj {
-			t.Fatal("transferred inventory for a different object")
-		}
-		inventory = append(inventory, uint32(version), uint32(count))
-		return tc.InventoryResult
-	}
 
 	var result int32
 	var fields []uint32
@@ -81,9 +72,6 @@ func runOriginalMapValueXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *ser
 		deps.transferInventory = transferInventory
 		result = toxicCloudXferNative4F70A0(cf, obj, deps)
 		fields = []uint32{uint32(data.Duration)}
-	}
-	if !slices.Equal(inventory, tc.InventoryCall) {
-		t.Errorf("inventory calls [version count] = %v, want %v", inventory, tc.InventoryCall)
 	}
 	return result, fields
 }

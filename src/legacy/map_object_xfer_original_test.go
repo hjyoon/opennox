@@ -53,6 +53,12 @@ func TestOriginalMapTravelTransfers(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_TRAVEL_XFER", "testdata/map_travel_xfer_original.json", 62)
 }
 
+// GAME.EXE runs the full object record through the inventory call. The fixture
+// supplies that call's result and observes the version, count and final frame.
+func TestOriginalMapTravelInventory(t *testing.T) {
+	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_TRAVEL_INVENTORY", "testdata/map_travel_inventory_original.json", 42)
+}
+
 // GAME.EXE 004F5890 uses the same base record, then writes the low bytes
 // of the direction and count and encodes the spell identifiers by name.
 func TestOriginalMapGlyphTransfers(t *testing.T) {
@@ -170,6 +176,7 @@ func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string
 func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) (int32, []uint32, string) {
 	t.Helper()
 	v := tc.Initial
+	transferInventory := originalMapInventoryRecorder(t, obj, tc)
 	switch tc.Kind {
 	case "transporter":
 		data := &server.TransporterUpdateData{TargetExtent: v[0]}
@@ -177,17 +184,23 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		if tc.Links != 0 {
 			obj.SetTransporterTarget(&server.Object{Extent: 0xa8b8c8d8})
 		}
-		result := Nox_xxx_XFerTransporterNative4F5300(cf, obj)
+		deps := transporterXferRuntimeDeps4F5300()
+		deps.transferInventory = transferInventory
+		result := transporterXferNative4F5300(cf, obj, deps)
 		return result, []uint32{data.TargetExtent}, ""
 	case "elevator":
 		data := &server.ElevatorUpdateData{ShaftExtent: v[0], PlatformHeight: v[1], MovementState: byte(v[2])}
 		obj.UpdateData = unsafe.Pointer(data)
-		result := Nox_xxx_XFerElevatorNative4F53D0(cf, obj)
+		deps := elevatorXferRuntimeDeps4F53D0()
+		deps.transferInventory = transferInventory
+		result := elevatorXferNative4F53D0(cf, obj, deps)
 		return result, []uint32{data.ShaftExtent, data.PlatformHeight, uint32(data.MovementState)}, ""
 	case "shaft":
 		data := &server.ElevatorShaftUpdateData{ElevatorExtent: v[0]}
 		obj.UpdateData = unsafe.Pointer(data)
-		result := Nox_xxx_XFerElevatorShaftNative4F54A0(cf, obj)
+		deps := elevatorShaftXferRuntimeDeps4F54A0()
+		deps.transferInventory = transferInventory
+		result := elevatorShaftXferNative4F54A0(cf, obj, deps)
 		return result, []uint32{data.ElevatorExtent}, ""
 	case "mover":
 		data := &server.MoverUpdateData{
@@ -202,7 +215,9 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		if tc.Links&2 != 0 {
 			obj.SetMoverWaypointFor(data, 5, &server.Waypoint{Index: 0x00445566})
 		}
-		result := Nox_xxx_XFerMoverNative4F5730(cf, obj)
+		deps := moverXferRuntimeDeps4F5730()
+		deps.transferInventory = transferInventory
+		result := moverXferNative4F5730(cf, obj, deps)
 		return result, []uint32{
 			math.Float32bits(data.SpeedUnitsBits), uint32(data.StartWaypointIndex), data.TargetExtent, uint32(data.MovementState),
 			data.DestinationWaypointIndex, data.PreviousWaypointIndex,
@@ -215,7 +230,9 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			DestinationExtent: v[4], DestinationNetCode: uint16(v[5]), Activated: v[6],
 		}
 		obj.CollideData = unsafe.Pointer(data)
-		result := Nox_xxx_XFerHoleNative4F51D0(cf, obj)
+		deps := holeXferRuntimeDeps4F51D0()
+		deps.transferInventory = transferInventory
+		result := holeXferNative4F51D0(cf, obj, deps)
 		return result, []uint32{data.Script.Flags, uint32(data.Script.Func), uint32(data.DestinationX),
 			uint32(data.DestinationY), data.DestinationExtent, uint32(data.DestinationNetCode), data.Activated}, ""
 	case "exit":
@@ -226,7 +243,7 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			decodeMapFixtureBytes(t, data.MapName[:], tc.InitialText)
 		}
 		obj.CollideData = unsafe.Pointer(data)
-		result := Nox_xxx_XFerExitNative4F4B90(cf, obj)
+		result := exitXferNative4F4B90(cf, obj, transferInventory)
 		if tc.Text != "" {
 			checkMapFixtureBytes(t, data.MapName[:], tc.Text)
 		}
@@ -236,7 +253,7 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		data := &server.ReadableUseData{TransientReadState: v[0]}
 		decodeMapFixtureBytes(t, data.Text[:], tc.InitialText)
 		obj.UseData.Ptr = data.UseDataPtr()
-		result := Nox_xxx_XFerReadableNative4F4AB0(cf, obj)
+		result := readableXferNative4F4AB0(cf, obj, transferInventory)
 		checkMapFixtureBytes(t, data.Text[:], tc.Text)
 		return result, []uint32{data.TransientReadState}, ""
 	case "glyph":
@@ -286,14 +303,31 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 		result, fields := runOriginalMapModifierXferCase(t, cf, obj, tc)
 		return result, fields, ""
 	case "spell-reward", "ability-reward", "field-guide":
-		result, fields := runOriginalMapRewardXferCase(t, cf, obj, tc)
+		result, fields := runOriginalMapRewardXferCase(t, cf, obj, tc, transferInventory)
 		return result, fields, ""
 	case "default", "spell-page-pedestal", "gold", "obelisk", "toxic-cloud":
-		result, fields := runOriginalMapValueXferCase(t, cf, obj, tc)
+		result, fields := runOriginalMapValueXferCase(t, cf, obj, tc, transferInventory)
 		return result, fields, ""
 	default:
 		t.Fatalf("unknown map object type %q", tc.Kind)
 		return 0, nil, ""
+	}
+}
+
+func originalMapInventoryRecorder(t *testing.T, obj *server.Object, tc originalMapObjectXferCase) func(uint16, *server.Object, int32) int32 {
+	t.Helper()
+	var calls []uint32
+	t.Cleanup(func() {
+		if !slices.Equal(calls, tc.InventoryCall) {
+			t.Errorf("inventory calls [version count] = %v, want %v", calls, tc.InventoryCall)
+		}
+	})
+	return func(version uint16, owner *server.Object, count int32) int32 {
+		if owner != obj {
+			t.Fatal("transferred inventory for a different object")
+		}
+		calls = append(calls, uint32(version), uint32(count))
+		return tc.InventoryResult
 	}
 }
 

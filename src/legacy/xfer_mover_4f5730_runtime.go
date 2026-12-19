@@ -19,9 +19,7 @@ func moverXferRuntimeDeps4F5730() moverXferNativeDeps4F5730 {
 			}
 			return waypoint.Index
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -33,18 +31,10 @@ func moverXferNative4F5730(
 	return moverXfer4F5730(
 		object,
 		moverXferDeps4F5730[*server.Object, *server.MoverUpdateData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.MoverUpdateData {
 				// Preserve the entry pointer without allocation or class validation.
 				return object.UpdateDataMover()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwSpeedUnitsBits: func(data *server.MoverUpdateData) {
 				data.SpeedUnitsBits = transferMapFloat32_426AC0(cf, data.SpeedUnitsBits)
@@ -57,12 +47,6 @@ func moverXferNative4F5730(
 			},
 			rwMovementState: func(data *server.MoverUpdateData) {
 				data.MovementState = transferMapByte_426AC0(cf, data.MovementState)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			rwDestinationWaypointIndex: func(data *server.MoverUpdateData) {
 				data.DestinationWaypointIndex = transferMapUint32_426AC0(cf, data.DestinationWaypointIndex)
@@ -83,10 +67,6 @@ func moverXferNative4F5730(
 			},
 			rwSpeedCur: func(object *server.Object) {
 				object.MovementSpeed = transferMapFloat32_426AC0(cf, object.MovementSpeed)
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

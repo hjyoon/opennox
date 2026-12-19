@@ -12,9 +12,18 @@ func Nox_xxx_XFerExitNative4F4B90(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
+	return exitXferNative4F4B90(cf, object, transferMapObjectInventory)
+}
+
+func exitXferNative4F4B90(
+	cf *cryptfile.CryptFile,
+	object *server.Object,
+	transferInventory func(uint16, *server.Object, int32) int32,
+) int32 {
 	return exitXfer4F4B90(
 		object,
 		exitXferDeps4F4B90[*server.Object, *server.ExitCollideData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, transferInventory),
 			loadCollideData: func(object *server.Object) *server.ExitCollideData {
 				// This direct native-width load is intentional. Allocation-liveness
 				// validation would add behavior that GAME.EXE does not have here.
@@ -22,21 +31,6 @@ func Nox_xxx_XFerExitNative4F4B90(
 			},
 			mapNameSizeWithNUL: func(data *server.ExitCollideData) uint32 {
 				return uint32(alloc.ZeroTermLen(&data.MapName[0])) + 1
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			rwMapNameSize: func(value uint32) uint32 {
 				return transferMapUint32_426AC0(cf, value)
@@ -56,12 +50,6 @@ func Nox_xxx_XFerExitNative4F4B90(
 			},
 			rwDestinationY: func(data *server.ExitCollideData) {
 				data.DestinationY = transferMapFloat32_426AC0(cf, data.DestinationY)
-			},
-			transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-				return xferInventoryCall4F3E30(object, version, count)
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

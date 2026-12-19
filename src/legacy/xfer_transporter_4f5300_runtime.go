@@ -15,9 +15,7 @@ func transporterXferRuntimeDeps4F5300() transporterXferNativeDeps4F5300 {
 		hasTarget: func(object *server.Object, data *server.TransporterUpdateData) bool {
 			return object.TransporterTargetFor(data) != nil
 		},
-		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			return xferInventoryCall4F3E30(object, version, count)
-		},
+		transferInventory: transferMapObjectInventory,
 	}
 }
 
@@ -29,24 +27,10 @@ func transporterXferNative4F5300(
 	return transporterXfer4F5300(
 		object,
 		transporterXferDeps4F5300[*server.Object, *server.TransporterUpdateData]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.TransporterUpdateData {
 				// Preserve the entry pointer without allocation or class validation.
 				return object.UpdateDataTransporter()
-			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
-			},
-			readOnly: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			rwTargetExtent: func(data *server.TransporterUpdateData) {
 				data.TargetExtent = transferMapUint32_426AC0(cf, data.TargetExtent)
@@ -59,10 +43,6 @@ func transporterXferNative4F5300(
 			},
 			rwLocalTargetExtent: func(value uint32) {
 				transferMapUint32_426AC0(cf, value)
-			},
-			transferInventory: deps.transferInventory,
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
 			},
 		},
 	)

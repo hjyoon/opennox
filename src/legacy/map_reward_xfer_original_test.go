@@ -14,17 +14,9 @@ func TestOriginalMapRewardTransfers(t *testing.T) {
 	testOriginalMapObjectTransfers(t, "NOX_ORIGINAL_MAP_REWARD_XFER", "testdata/map_reward_xfer_original.json", 55)
 }
 
-func runOriginalMapRewardXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase) (int32, []uint32) {
+func runOriginalMapRewardXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Object, tc originalMapObjectXferCase, transferInventory func(uint16, *server.Object, int32) int32) (int32, []uint32) {
 	t.Helper()
 	var lookups []string
-	var inventory []uint32
-	transferInventory := func(version uint16, owner *server.Object, count int32) int32 {
-		if owner != obj {
-			t.Fatal("transferred inventory for a different object")
-		}
-		inventory = append(inventory, uint32(version), uint32(count))
-		return tc.InventoryResult
-	}
 
 	var result int32
 	var fields []uint32
@@ -64,9 +56,6 @@ func runOriginalMapRewardXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *se
 	}
 	if !slices.Equal(lookups, tc.Lookups) {
 		t.Errorf("reward name lookups = %q, want %q", lookups, tc.Lookups)
-	}
-	if !slices.Equal(inventory, tc.InventoryCall) {
-		t.Errorf("reward inventory calls [version count] = %v, want %v", inventory, tc.InventoryCall)
 	}
 	return result, fields
 }

@@ -6,23 +6,16 @@ const readableXferCurrentVersion4F4AB0 = uint16(60)
 // transfer, and global read in GAME.EXE 004F4AB0. Object and use-data
 // identities remain generic so the contract cannot inherit PE32 pointer width.
 type readableXferDeps4F4AB0[O comparable, D any] struct {
+	mapObjectTransferDeps[O]
 	loadUseData        func(O) D
 	textSizeWithNUL    func(D) uint32
-	loadStateFrame     func(O) uint32
-	rwVersion          func(uint16) uint16
-	mapReadWrite       func(O, int32) int32
 	rwTextSize         func(uint32) uint32
 	rwText             func(D, uint32)
-	readOnly           func() int32
 	clearTransientRead func(D)
-	transferInventory  func(uint16, O, int32) int32
-	storeStateFrame    func(O, uint32)
 }
 
-// readableXfer4F4AB0 preserves the original entry-time UseData/text-size and
-// StateFrame caches, signed version branches, unbounded text transfer, exact-one
-// read gate, live inventory-count load, and failure prefixes. There is
-// deliberately no nil or text-size guard: both are observable in GAME.EXE.
+// readableXfer4F4AB0 uses the cached length in legacy maps.
+// Reading clears the transient state before checking inventory.
 func readableXfer4F4AB0[O comparable, D any](
 	object O,
 	deps readableXferDeps4F4AB0[O, D],
@@ -31,21 +24,18 @@ func readableXfer4F4AB0[O comparable, D any](
 	textSize := deps.textSizeWithNUL(useData)
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(readableXferCurrentVersion4F4AB0)
+	versionWord, ok := deps.transferObject(object, readableXferCurrentVersion4F4AB0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(readableXferCurrentVersion4F4AB0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	if version >= 2 {
 		textSize = deps.rwTextSize(textSize)
 	}
 	deps.rwText(useData, textSize)
 
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		deps.clearTransientRead(useData)
 		inventoryCount := deps.loadStateFrame(object)
 		if inventoryCount != 0 {

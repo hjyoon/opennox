@@ -79,36 +79,50 @@ func (w *transporterXferTestWorld4F5300) deps() transporterXferDeps4F5300[
 		*transporterXferTestObject4F5300,
 		*transporterXferTestData4F5300,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*transporterXferTestObject4F5300]{
+			loadStateFrame: func(object *transporterXferTestObject4F5300) uint32 {
+				w.field34Loads++
+				value := object.field34
+				w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
+				return value
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.versionTransfers = append(w.versionTransfers, value)
+				w.event("rw-version")
+				return w.version
+			},
+			mapReadWrite: func(object *transporterXferTestObject4F5300, version int32) int32 {
+				w.mapCalls = append(w.mapCalls, transporterXferMapCall4F5300{object: object, version: version})
+				w.event("map-read-write")
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.readOnlyCalls
+				w.readOnlyCalls++
+				value := int32(0)
+				if index < len(w.readOnlyValues) {
+					value = w.readOnlyValues[index]
+				}
+				w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
+				return value
+			},
+			transferInventory: func(version uint16, object *transporterXferTestObject4F5300, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, transporterXferInventoryCall4F5300{
+					version: version, object: object, count: count,
+				})
+				w.event("transfer-inventory")
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *transporterXferTestObject4F5300, value uint32) {
+				w.field34Stores++
+				object.field34 = value
+				w.event("store-field34")
+			},
+		},
 		loadUpdateData: func(object *transporterXferTestObject4F5300) *transporterXferTestData4F5300 {
 			w.updateLoads++
 			value := object.updateData
 			w.event("load-update-data")
-			return value
-		},
-		loadStateFrame: func(object *transporterXferTestObject4F5300) uint32 {
-			w.field34Loads++
-			value := object.field34
-			w.event(fmt.Sprintf("load-field34:%d", w.field34Loads))
-			return value
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.versionTransfers = append(w.versionTransfers, value)
-			w.event("rw-version")
-			return w.version
-		},
-		mapReadWrite: func(object *transporterXferTestObject4F5300, version int32) int32 {
-			w.mapCalls = append(w.mapCalls, transporterXferMapCall4F5300{object: object, version: version})
-			w.event("map-read-write")
-			return w.mapResult
-		},
-		readOnly: func() int32 {
-			index := w.readOnlyCalls
-			w.readOnlyCalls++
-			value := int32(0)
-			if index < len(w.readOnlyValues) {
-				value = w.readOnlyValues[index]
-			}
-			w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
 			return value
 		},
 		rwTargetExtent: func(data *transporterXferTestData4F5300) {
@@ -131,18 +145,6 @@ func (w *transporterXferTestWorld4F5300) deps() transporterXferDeps4F5300[
 		rwLocalTargetExtent: func(value uint32) {
 			w.localTransfers = append(w.localTransfers, value)
 			w.event("rw-local-target-extent")
-		},
-		transferInventory: func(version uint16, object *transporterXferTestObject4F5300, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, transporterXferInventoryCall4F5300{
-				version: version, object: object, count: count,
-			})
-			w.event("transfer-inventory")
-			return w.inventoryResult
-		},
-		storeStateFrame: func(object *transporterXferTestObject4F5300, value uint32) {
-			w.field34Stores++
-			object.field34 = value
-			w.event("store-field34")
 		},
 	}
 }

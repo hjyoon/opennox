@@ -6,26 +6,19 @@ const exitXferCurrentVersion4F4B90 = uint16(60)
 // transfer, and read-only query in GAME.EXE 004F4B90. Object and data
 // identities remain generic so the contract cannot inherit PE32 pointer width.
 type exitXferDeps4F4B90[O comparable, D any] struct {
+	mapObjectTransferDeps[O]
 	loadCollideData     func(O) D
 	mapNameSizeWithNUL  func(D) uint32
-	loadStateFrame      func(O) uint32
-	rwVersion           func(uint16) uint16
-	mapReadWrite        func(O, int32) int32
-	readOnly            func() int32
 	rwMapNameSize       func(uint32) uint32
 	rwMapName           func(D, uint32)
 	rwLegacyMapNameByte func(D, uint32)
 	loadMapNameByte     func(D, uint32) byte
 	rwDestinationX      func(D)
 	rwDestinationY      func(D)
-	transferInventory   func(uint16, O, int32) int32
-	storeStateFrame     func(O, uint32)
 }
 
-// exitXfer4F4B90 preserves the original entry-time CollideData/map-name-size
-// and StateFrame caches, signed version branches, unbounded old/new map-name
-// transfers, cached destination payload, exact-one inventory gate, live count,
-// and failure prefixes. There is deliberately no object, data, or size guard.
+// exitXfer4F4B90 uses the cached name length for legacy writes and reads old
+// map names up to their terminator.
 func exitXfer4F4B90[O comparable, D any](
 	object O,
 	deps exitXferDeps4F4B90[O, D],
@@ -34,17 +27,14 @@ func exitXfer4F4B90[O comparable, D any](
 	mapNameSize := deps.mapNameSizeWithNUL(data)
 	savedStateFrame := deps.loadStateFrame(object)
 
-	versionWord := deps.rwVersion(exitXferCurrentVersion4F4B90)
+	versionWord, ok := deps.transferObject(object, exitXferCurrentVersion4F4B90)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(exitXferCurrentVersion4F4B90) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	if version < 2 {
-		if deps.readOnly() == 1 {
+		if deps.readMode() == 1 {
 			for offset := uint32(0); ; offset++ {
 				deps.rwLegacyMapNameByte(data, offset)
 				if deps.loadMapNameByte(data, offset) == 0 {
@@ -64,12 +54,5 @@ func exitXfer4F4B90[O comparable, D any](
 		deps.rwDestinationY(data)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

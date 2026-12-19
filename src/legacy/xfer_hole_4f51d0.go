@@ -11,11 +11,9 @@ const (
 // Object, collide-data, and script-data identities remain generic so this
 // contract cannot inherit PE32 pointer width.
 type holeXferDeps4F51D0[O comparable, D any, S any] struct {
-	loadStateFrame          func(O) uint32
+	mapObjectTransferDeps[O]
 	loadScriptData          func(O) S
 	loadCollideData         func(O) D
-	rwVersion               func(uint16) uint16
-	mapReadWrite            func(O, int32) int32
 	rwActivation            func(D)
 	storeActivation         func(D, uint32)
 	transferScript          func(D, S, uintptr)
@@ -26,17 +24,10 @@ type holeXferDeps4F51D0[O comparable, D any, S any] struct {
 	storeScriptFlags        func(D, uint32)
 	storeDestinationExtent  func(D, uint32)
 	storeDestinationNetCode func(D, uint16)
-	readOnly                func() int32
-	transferInventory       func(uint16, O, int32) int32
-	storeStateFrame         func(O, uint32)
 }
 
-// holeXfer4F51D0 preserves the original entry-time StateFrame, ScriptData, and
-// CollideData caches; signed version branches; legacy initialization order;
-// exact-one inventory gate; live StateFrame read; zero-extended inventory
-// version; and failure prefixes. There are deliberately no object or
-// collide-data guards. The native adapter separately maps a null ScriptData
-// cache to the null script callback context used by the original.
+// holeXfer4F51D0 uses the saved script context and transfers the destination
+// pair together.
 func holeXfer4F51D0[O comparable, D any, S any](
 	object O,
 	deps holeXferDeps4F51D0[O, D, S],
@@ -45,14 +36,11 @@ func holeXfer4F51D0[O comparable, D any, S any](
 	scriptData := deps.loadScriptData(object)
 	data := deps.loadCollideData(object)
 
-	versionWord := deps.rwVersion(holeXferCurrentVersion4F51D0)
+	versionWord, ok := deps.transferObject(object, holeXferCurrentVersion4F51D0)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version > int16(holeXferCurrentVersion4F51D0) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	if version < holeXferActivationVersion4F51D0 {
 		deps.storeActivation(data, 0)
@@ -73,12 +61,5 @@ func holeXfer4F51D0[O comparable, D any, S any](
 		deps.rwDestinationNetCode(data)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readOnly() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

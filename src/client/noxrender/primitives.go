@@ -535,27 +535,34 @@ func (r *NoxRender) DrawRectFilledAlpha(x, y, w, h int) {
 	if w <= 0 || h <= 0 {
 		return
 	}
-	d := r.Data()
-	if !d.Clip() {
-		r.drawRectFilledAlpha(x, y, w, h)
-		return
-	}
-	rc := image.Rect(x, y, x+w, y+h)
-	if rc := rc.Intersect(d.ImageClipBounds()); !rc.Empty() {
-		r.drawRectFilledAlpha(rc.Min.X, rc.Min.Y, rc.Dx(), rc.Dy())
-	}
-}
-
-func (r *NoxRender) drawRectFilledAlpha(x, y, w, h int) {
-	if w <= 0 || h <= 0 {
-		return
+	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+w, y+h)}
+	if d := r.Data(); d.Clip() {
+		rect = rect.Intersect(d.ImageClipBounds())
 	}
 	pix := r.PixBuffer()
+	rect = rect.Intersect(pix.Rect)
+	if rect.Empty() {
+		return
+	}
+
+	// GAME.EXE 0049D770 always enters the four-word loop. With a
+	// three-pixel tail, 0049D835 dims the second tail pixel twice.
+	width := rect.Dx()
+	tail := width % 4
+	first := rect.Min.X - pix.Rect.Min.X
+	tailStart := first + 4*max(1, width/4)
+	// Keep the original writes inside the visible row, including narrow spans.
+	end := min(tailStart+min(tail, 2), pix.Rect.Dx())
+	doubleDim := tail == 3 && tailStart+1 < end
 	const mask = 0xFBDE
-	for i := 0; i < h; i++ {
-		for j := 0; j < w; j++ {
-			ind := pix.PixOffset(x+j, y+i)
-			pix.Pix[ind] = (mask & pix.Pix[ind]) / 2
+	for y := rect.Min.Y; y < rect.Max.Y; y++ {
+		row := pix.Row(y)
+		span := row[first:end]
+		for i, pixel := range span {
+			span[i] = (pixel & mask) >> 1
+		}
+		if doubleDim {
+			row[tailStart+1] = (row[tailStart+1] & mask) >> 1
 		}
 	}
 }

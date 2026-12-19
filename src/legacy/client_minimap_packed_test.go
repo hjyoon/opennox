@@ -51,10 +51,16 @@ func TestMinimapAndManaTubePackedColorsAgainstGAMEEXE(t *testing.T) {
 	outline.FrameSHA256 = "e88aaeaf50588da11f05a7de2394144275247af6a1e16140f39080a74271e9f8"
 	tube.Kind, tube.Geometry, tube.ParameterA, tube.ParameterB = "tube", [4]int{7, 11, 1, 0}, 1, 1
 	tube.FrameSHA256 = "0402bd2b793a36d8916bdfda9ac197e3871bfac33f5f31f996e2ee06fc4986de"
+	partialTube := tube
+	partialTube.ParameterA, partialTube.ParameterB = 30, 100
+	partialTube.FrameSHA256 = "f630ae9397d9f987a937e377f94add86914014776c7209d2cb2e174349c52098"
 	background.Kind, background.Clipping, background.ParameterA = "background", true, 21
 	background.FinalClip, background.AlphaByte = [4]int{0, 69, 21, 90}, 40
 	background.FrameSHA256 = "2c606d54681c51fc254aee78ec57f21c83f3fa6feb7fec3873698c93406b9af7"
-	cases := []rasterCase{line, dot, outline, tube, background}
+	partialBackground := background
+	partialBackground.ParameterA = 7
+	partialBackground.FrameSHA256 = "cc156a11c9fb6c52a8b71f36f79834807266f242b4a1a81abd69e787acd76b3a"
+	cases := []rasterCase{line, dot, outline, tube, partialTube, background, partialBackground}
 	if path := os.Getenv("NOX_ORIGINAL_MINIMAP_PACKED_COLORS"); path != "" {
 		raw, err := os.ReadFile(path)
 		if err != nil {

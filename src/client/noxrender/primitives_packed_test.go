@@ -1,6 +1,9 @@
 package noxrender
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"image"
 	"os"
@@ -114,6 +117,94 @@ func TestPackedPrimitivesAgainstGameEXE(t *testing.T) {
 		t.Fatalf("%d of %d packed primitives differ from GAME.EXE", differences, len(cases))
 	}
 	t.Logf("matched %d packed primitives and %d pixel words", len(cases), checkedPixels)
+}
+
+func TestDimRectangleAgainstGAMEEXE(t *testing.T) {
+	const width, height = 128, 160
+	type dimCase struct {
+		Geometry, Clip  [4]int
+		Stride          int
+		Clipping, Alpha bool
+		FrameSHA256     string
+	}
+	fullClip := [4]int{0, 0, width, height}
+	cases := []dimCase{
+		{Geometry: [4]int{4, 7, 7, 4}, Clip: fullClip, Stride: width, FrameSHA256: "06dccd471b72205056cb617cbb4907af238a76b22805655c02a0db5ce2b6b8aa"},
+		{Geometry: [4]int{2, 6, 3, 1}, Clip: fullClip, Stride: width, FrameSHA256: "36f43e5bdb8598c3d2a36da64b336c798fbd2ff16338e1b056ed89fb993cb547"},
+	}
+	if path := os.Getenv("NOX_ORIGINAL_DIM_RECTANGLES"); path != "" {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases = nil
+		if err := json.Unmarshal(raw, &cases); err != nil {
+			t.Fatal(err)
+		}
+		if len(cases) == 0 {
+			t.Fatal("empty GAME.EXE dim rectangle fixture")
+		}
+	}
+	r := NewRender(nil, nil)
+	t.Cleanup(r.Part.Free)
+	data := newRenderData(width, height)
+	r.SetData(data)
+	bounds := image.Rect(0, 0, width, height)
+	frameBytes := make([]byte, 2*(width+1)*height)
+	differences, checkedPixels := 0, 0
+	for _, tc := range cases {
+		frame := &noximage.Image16{Pix: make([]uint16, tc.Stride*height), Stride: tc.Stride, Rect: bounds}
+		for i := range frame.Pix {
+			frame.Pix[i] = uint16(i*41 + 0x801f)
+		}
+		r.SetPixBuffer(frame)
+		clip := image.Rect(tc.Clip[0], tc.Clip[1], tc.Clip[2], tc.Clip[3])
+		data.SetImageClipBounds(clip)
+		data.SetClip(tc.Clipping)
+		data.SetAlphaEnabled(tc.Alpha)
+		data.SetAlpha(90)
+		data.SetColor2Packed(0x01230123)
+		x, y, w, h := tc.Geometry[0], tc.Geometry[1], tc.Geometry[2], tc.Geometry[3]
+		r.DrawRectFilledAlpha(x, y, w, h)
+		for i, pixel := range frame.Pix {
+			binary.LittleEndian.PutUint16(frameBytes[2*i:], pixel)
+		}
+		sha := sha256.Sum256(frameBytes[:len(frame.Pix)*2])
+		checkedPixels += len(frame.Pix)
+		if hex.EncodeToString(sha[:]) != tc.FrameSHA256 || data.Color2Packed() != 0x01230123 ||
+			data.ImageClipBounds() != clip || data.Clip() != tc.Clipping || data.IsAlphaEnabled() != tc.Alpha || data.Alpha() != 90 {
+			differences++
+			if differences <= 5 {
+				t.Logf("dim %v with pitch %d and clip %v: framebuffer or render state differs", tc.Geometry, tc.Stride, tc.Clip)
+			}
+		}
+	}
+	if differences != 0 {
+		t.Fatalf("%d of %d dim rectangles differ from GAME.EXE", differences, len(cases))
+	}
+	t.Logf("matched %d dim rectangles and %d pixel words", len(cases), checkedPixels)
+}
+
+func TestDimRectangleDoesNotWriteOutsideVisibleRow(t *testing.T) {
+	r := NewRender(nil, nil)
+	t.Cleanup(r.Part.Free)
+	r.SetData(newRenderData(6, 2))
+	frame := &noximage.Image16{Pix: make([]uint16, 14), Stride: 7, Rect: image.Rect(0, 0, 6, 2)}
+	r.SetPixBuffer(frame)
+	for i := range frame.Pix {
+		frame.Pix[i] = 0xffff
+	}
+	r.DrawRectFilledAlpha(5, 0, 1, 1)
+	r.DrawRectFilledAlpha(5, 1, 1, 1)
+	for i, got := range frame.Pix {
+		want := uint16(0xffff)
+		if i == 5 || i == 12 {
+			want = 0x7def
+		}
+		if got != want {
+			t.Errorf("pixel word %d = %#04x, want %#04x", i, got, want)
+		}
+	}
 }
 
 func TestTypedLineAndPointPreserveTransparentPixelWord(t *testing.T) {

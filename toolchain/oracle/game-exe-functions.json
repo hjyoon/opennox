@@ -9170,6 +9170,13 @@
       "purpose": "Clips the rectangle and forwards both pixel words through the selected fill or through the full-screen clear. PE32 file offset 0x09CE30."
     },
     {
+      "name": "drawDimmedRectangle_49CF10",
+      "address": "0x0049CF10",
+      "size": 157,
+      "sha256": "a57530de5faa321e15b88c84c4c2ad209ffd798c157ae59e601b7f0875934537",
+      "purpose": "Clips the dimmed rectangle when enabled and dispatches through the display-mode callback. PE32 file offset 0x09CF10."
+    },
+    {
       "name": "callTextRectSmoothing_49D190",
       "address": "0x0049D190",
       "size": 35,
@@ -9189,6 +9196,13 @@
       "size": 115,
       "sha256": "6c448e33f89d064cd2b94f408f4b1d0343c3b54f93b7ef58137ff7cad6a5572d",
       "purpose": "Writes whole color pairs from the clipped origin and a low word at the end of odd RGB555 rows. PE32 file offset 0x09D270."
+    },
+    {
+      "name": "dimRGB555Rectangle_49D770",
+      "address": "0x0049D770",
+      "size": 261,
+      "sha256": "b04659c00ed69b2408f66d6649f2c1925633ffbd0ee8fc766cac3e56797ee4cc",
+      "purpose": "Halves RGB555 component intensities using an initial four-pixel group and the original one-, two- and three-pixel tails. PE32 file offset 0x09D770."
     },
     {
       "name": "smoothBitmapGlyph_49E060",

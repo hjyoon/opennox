@@ -17,25 +17,7 @@ func NoxInputOnChar(c uint16) {
 	}
 }
 
-// FindDeepestWindowAt_46B630 follows the last child at PE32 +0x190 and the
-// previous sibling at +0x184. It returns root when no visible child is hit.
+// FindDeepestWindowAt_46B630 returns the deepest visible tooltip window.
 func FindDeepestWindowAt_46B630(root *gui.Window, x, y int) *gui.Window {
-	point := image.Pt(int(int32(x)), int(int32(y)))
-	window := root
-	for window != nil {
-		var next *gui.Window
-		for child := window.LastChildPtr; child != nil; child = child.Prev() {
-			origin, size := child.GlobalPos(), child.Size()
-			if point.X >= origin.X && point.X <= origin.X+size.X &&
-				point.Y >= origin.Y && point.Y <= origin.Y+size.Y && !child.Flags.IsHidden() {
-				next = child
-				break
-			}
-		}
-		if next == nil {
-			break
-		}
-		window = next
-	}
-	return window
+	return root.VisibleChildByPos(image.Pt(x, y))
 }

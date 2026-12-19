@@ -399,26 +399,36 @@ func (win *Window) ChildByID(id uint) *Window {
 	return nil
 }
 
+// ChildByPos finds the deepest enabled, visible child under p.
+// GAME.EXE 0046B5B0 falls back to the supplied window.
 func (win *Window) ChildByPos(p image.Point) *Window {
+	return win.deepestChildAt(p, StatusEnabled)
+}
+
+// VisibleChildByPos also searches disabled children for tooltips.
+// GAME.EXE 0046B630 falls back to the supplied window.
+func (win *Window) VisibleChildByPos(p image.Point) *Window {
+	return win.deepestChildAt(p, 0)
+}
+
+func (win *Window) deepestChildAt(p image.Point, required StatusFlags) *Window {
 	if win.isNilOrDead() {
 		return nil
 	}
-	cur := win
-loop:
-	for it1 := cur.LastChild(); it1 != nil; it1 = it1.Prev() {
-		sz := it1.Size()
-		off := it1.Offs()
-		for it2 := it1.Parent(); it2 != nil; it2 = it2.Parent() {
-			off = off.Add(it2.Offs())
-		}
-		if p.X >= off.X && p.X <= off.X+sz.X && p.Y >= off.Y && p.Y <= off.Y+sz.Y {
-			if f := it1.GetFlags(); f.Has(8) && !f.Has(0x10) {
-				cur = it1
-				goto loop
+	for {
+		var next *Window
+		for child := win.LastChild(); child != nil; child = child.Prev() {
+			flags := child.GetFlags()
+			if !flags.IsHidden() && flags&required == required && child.ContainsScreenPoint(p) {
+				next = child
+				break
 			}
 		}
+		if next == nil {
+			return win
+		}
+		win = next
 	}
-	return cur
 }
 
 func (win *Window) SetInputProc(fnc WindowFunc) { // nox_xxx_wndSetWindowProc_46B300

@@ -5040,6 +5040,20 @@
       "purpose": "the exact PE32 field-93 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x174"
     },
     {
+      "name": "findInputChildAt_46B5B0",
+      "address": "0x0046B5B0",
+      "size": 120,
+      "sha256": "1c25be681ddd84ca2379419276ea365891f353c1f6705fa2c5ec7846f267af2c",
+      "purpose": "Descends through enabled visible children in reverse sibling order using inclusive signed screen bounds."
+    },
+    {
+      "name": "findTooltipChildAt_46B630",
+      "address": "0x0046B630",
+      "size": 113,
+      "sha256": "c7bc4363215cd0b131b1546d1ec5596909dd6aa09f45d6f2b754582b6f40ec18",
+      "purpose": "Descends through visible children in reverse sibling order, including disabled tooltip windows."
+    },
+    {
       "name": "processKey_46B6B0",
       "address": "0x0046B6B0",
       "size": 130,

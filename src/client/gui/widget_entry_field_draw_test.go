@@ -1,13 +1,18 @@
 package gui
 
 import (
+	"encoding/binary"
+	"encoding/json"
 	"image"
 	"image/color"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/opennox/libs/client/seat"
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/noximage"
 )
 
@@ -54,6 +59,149 @@ func TestEntryFieldDrawShowsIMEComposition(t *testing.T) {
 			f.g.Focus(f.win)
 			if f.inp.GetTextEditBuf() != "" || slices.ContainsFunc(draw(), isPurple) {
 				t.Fatal("the previous composition survived a focus change")
+			}
+		})
+	}
+}
+
+func TestEntryFieldDrawOriginal(t *testing.T) {
+	type spriteDraw struct {
+		Background bool
+		X, Y       int
+	}
+	type drawCase struct {
+		Name                        string
+		Image, Enabled, Caption     bool
+		TextVisible, Missing, Focus bool
+		Caret, ResultCaret          uint8
+		Offset                      [2]int
+		Sprites                     []spriteDraw
+		ResultText, ResultPrimitive uint32
+	}
+	const (
+		startText      = 0x02000200
+		startPrimitive = 0x7c1f7c1f
+	)
+	const compositionColor = 0x60186018
+	cases := []drawCase{{
+		Name: "image-uses-window-origin", Image: true, Enabled: true, Caption: true, TextVisible: true,
+		Caret: 8, ResultCaret: 8, Offset: [2]int{9, -6}, Sprites: []spriteDraw{{true, 32, 41}},
+		ResultText: compositionColor, ResultPrimitive: startPrimitive,
+	}, {
+		Name: "caret-sets-primitive-color", Enabled: true, Focus: true, TextVisible: true,
+		Caret: 8, ResultCaret: 9, ResultText: compositionColor, ResultPrimitive: 0x7fff7fff,
+	}}
+	if file := os.Getenv("NOX_ORIGINAL_ENTRY_DRAW"); file != "" {
+		raw, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var native []drawCase
+		if err := json.Unmarshal(raw, &native); err != nil {
+			t.Fatal(err)
+		}
+		if len(native) == 0 {
+			t.Fatal("empty GAME.EXE entry draw fixture")
+		}
+		cases = append(cases, native...)
+	}
+	r := listBoxTestRender(t)
+	t.Cleanup(r.Bag.Free)
+	const spriteDir = "auxdir"
+	if err := os.Mkdir(datapath.Data(spriteDir), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for name, rgb := range map[string][3]byte{
+		"entry.pcx": {248, 0, 0}, "disabled.pcx": {0, 248, 0},
+	} {
+		// A 2 by 2 indexed PCX with the transparent key in its top-left corner.
+		pcx := make([]byte, 128+4+1+768)
+		copy(pcx, []byte{10, 5, 1, 8})
+		binary.LittleEndian.PutUint16(pcx[8:], 1)
+		binary.LittleEndian.PutUint16(pcx[10:], 1)
+		pcx[65] = 1
+		binary.LittleEndian.PutUint16(pcx[66:], 2)
+		copy(pcx[128:], []byte{0, 1, 1, 1, 0x0c})
+		copy(pcx[136:], rgb[:])
+		if err := os.WriteFile(datapath.Data(filepath.Join(spriteDir, name)), pcx, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bg := r.Bag.LoadExternalImage(3, "entry.pcx")
+	disabled := r.Bag.LoadExternalImage(3, "disabled.pcx")
+	if bg == nil || disabled == nil {
+		t.Fatal("entry sprites did not load")
+	}
+	g := New(r)
+	t.Cleanup(g.DestroyAll)
+	parent := g.NewWindowRaw(nil, StatusEnabled, 19, 23, 150, 40, nil)
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			pix := noximage.NewImage16(r.Data().RenderBounds())
+			r.SetPixBuffer(pix)
+			var imagePositions []image.Point
+			r.OnImageDrawBounds = func(pos, _ image.Point) {
+				imagePositions = append(imagePositions, pos)
+			}
+			draw := WindowData{
+				Style: StyleEntryField, TextColorVal: 0x80000000, BgColorVal: 0x7c007c00,
+				EnColorVal: 0x001f001f, HlColorVal: 0x03e003e0, DisColorVal: 0x42104210,
+			}
+			draw.SetImagePoint(image.Pt(tc.Offset[0], tc.Offset[1]))
+			if !tc.Missing {
+				draw.SetBackgroundImage(bg)
+				draw.SetDisabledImage(disabled)
+			}
+			if tc.TextVisible {
+				draw.SetTextColor(color.White)
+			}
+			if tc.Caption {
+				draw.SetText("Entry")
+			}
+			draw.SetFont(r.Fonts.FontPtrByName("default"))
+			var flags StatusFlags
+			if tc.Image {
+				flags |= StatusImage
+			}
+			if tc.Enabled {
+				flags |= StatusEnabled
+			}
+			win := NewEntryFieldRaw(g, parent, flags, 13, 18, 110, 25, &draw, &EntryFieldData{TextCapacity: 32})
+			t.Cleanup(func() {
+				g.Focus(nil)
+				win.Destroy()
+				g.FreeDestroyed()
+			})
+			SetEntryFieldValue(win, "Nox")
+			if tc.Focus {
+				g.Focus(win)
+			}
+			r.Data().SetTextColor(noxcolor.RGBA5551(startText >> 16))
+			r.Data().SetColor2(noxcolor.RGBA5551(startPrimitive >> 16))
+			g.entryCaretDrawCount_6F7B14 = tc.Caret
+			win.Draw()
+
+			if len(imagePositions) != len(tc.Sprites) {
+				t.Fatalf("sprite count = %d, GAME.EXE %d", len(imagePositions), len(tc.Sprites))
+			}
+			for i, sprite := range tc.Sprites {
+				wantPos := image.Pt(sprite.X, sprite.Y)
+				if got := imagePositions[i]; got != wantPos {
+					t.Fatalf("sprite origin = %v, GAME.EXE %v", got, wantPos)
+				}
+				wantInk := uint16(noxcolor.RGB5551Color(0, 248, 0))
+				if sprite.Background {
+					wantInk = uint16(noxcolor.RGB5551Color(248, 0, 0))
+				}
+				if got := pix.Row(wantPos.Y)[wantPos.X+1]; got != wantInk {
+					t.Fatalf("sprite pixel = %#x, want %#x", got, wantInk)
+				}
+			}
+			text := uint16(noxcolor.ToRGBA5551Color(r.Data().TextColor()))
+			primitive := uint16(noxcolor.ToRGBA5551Color(r.Data().Color2()))
+			if text != uint16(tc.ResultText) || primitive != uint16(tc.ResultPrimitive) || g.entryCaretDrawCount_6F7B14 != tc.ResultCaret {
+				t.Fatalf("renderer state = %#x/%#x/%d, GAME.EXE %#x/%#x/%d", text, primitive,
+					g.entryCaretDrawCount_6F7B14, uint16(tc.ResultText), uint16(tc.ResultPrimitive), tc.ResultCaret)
 			}
 		})
 	}

@@ -345,6 +345,8 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	font := draw.Font()
 	fh := r.FontHeight(font)
 	x, y, width := pos.X, pos.Y+sz.Y/2-fh/2, sz.X
+	renderData := r.Data()
+	textColor := draw.TextColor()
 	imageBacked := flags.Has(StatusImage)
 	if imageBacked {
 		img := draw.BackgroundImage()
@@ -352,13 +354,16 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 			img = draw.DisabledImage()
 		}
 		if img != nil {
-			r.DrawImage16(img, pos.Add(draw.ImagePoint()))
+			// GAME.EXE 00488923 passes the window origin to the sprite renderer.
+			r.DrawImage16(img, pos)
 		}
+		renderData.SetTextColor(textColor)
 	}
 
-	textColor := draw.TextColor()
-	r.Data().SetTextColor(textColor)
 	if caption := draw.text[:alloc.StrLenS(draw.text[:])]; len(caption) != 0 {
+		if !imageBacked {
+			renderData.SetTextColor(textColor)
+		}
 		labelPos := image.Pt(pos.X+2, y)
 		bounds := image.Rectangle{Min: labelPos, Max: labelPos.Add(image.Pt(sz.X, 0))}
 		r.DrawStringWrappedUTF16(font, caption, bounds, noxrender.TextPlain)
@@ -383,10 +388,14 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		} else if draw.StateFlags&0x2 != 0 {
 			border = draw.HighlightColor()
 		}
-		if _, _, _, a := bg.RGBA(); a != 0 && width > 2 && sz.Y > 2 {
-			r.DrawRectFilledOpaque(x+1, pos.Y+1, width-2, sz.Y-2, bg)
+		if _, _, _, a := bg.RGBA(); a != 0 {
+			renderData.SetColor2(bg)
+			if width > 2 && sz.Y > 2 {
+				r.DrawRectFilledOpaque(x+1, pos.Y+1, width-2, sz.Y-2, bg)
+			}
 		}
 		if _, _, _, a := border.RGBA(); a != 0 {
+			renderData.SetColor2(border)
 			r.DrawBorder(x, pos.Y, width, sz.Y, border)
 		}
 	}
@@ -437,16 +446,15 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	}
 	textPos := image.Pt(x, y)
 	textBounds := image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textLimit, 0))}
+	renderData.SetTextColor(textColor)
 	r.DrawStringWrappedUTF16(font, text, textBounds, noxrender.TextPlain)
-	if len(composition) != 0 {
-		r.Data().SetTextColor(noxcolor.RGB5551Color(192, 0, 192))
-		r.DrawStringWrappedUTF16(font, composition, textBounds.Add(image.Pt(textWidth, 0)), noxrender.TextPlain)
-		r.Data().SetTextColor(textColor)
-	}
+	renderData.SetTextColor(noxcolor.RGB5551Color(192, 0, 192))
+	r.DrawStringWrappedUTF16(font, composition, textBounds.Add(image.Pt(textWidth, 0)), noxrender.TextPlain)
 	if focused {
 		showCaret := g.entryCaretDrawCount_6F7B14&8 != 0
 		g.entryCaretDrawCount_6F7B14++
 		if showCaret {
+			renderData.SetColor2(textColor)
 			r.DrawRectFilledOpaque(x+textWidth+compositionWidth, y, 2, fh, textColor)
 		}
 	}

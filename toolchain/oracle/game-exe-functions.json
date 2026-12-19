@@ -6517,6 +6517,13 @@
       "purpose": "Positions the image-backed edit control, preserving the font height, remaining text width, wide input buffers and native caret phase. PE32 file offset 0x088870."
     },
     {
+      "name": "drawEntryFieldBackgroundAtWindowOrigin_488901",
+      "address": "0x00488901",
+      "size": 42,
+      "sha256": "91c1c108285395af3708616fd6ae7ff2db5890e83b1019a035fc51148eedaf80",
+      "purpose": "Selects the ordinary or disabled edit sprite and draws it at the window's global origin without applying the WindowData image offset."
+    },
+    {
       "name": "advanceImageEntryFieldCaretCounter_488B06",
       "address": "0x00488B06",
       "size": 19,

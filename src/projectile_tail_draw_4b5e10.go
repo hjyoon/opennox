@@ -40,14 +40,14 @@ func projectileTailState_4B5E10(drawable *client.Drawable, viewport *noxrender.V
 	tail := drawable.UnionTrail()
 	anchor := image.Pt(int(int32(tail.AnchorX)), int(int32(tail.AnchorY)))
 	return projectileTailState{
-		point:        projectileTailScreenPoint_4B5E34(viewport, drawable.Pos(), height),
-		anchor:       projectileTailScreenPoint_4B5E34(viewport, anchor, height),
+		point:        projectileScreenPoint_4B5E34(viewport, drawable.Pos(), height),
+		anchor:       projectileScreenPoint_4B5E34(viewport, anchor, height),
 		paletteIndex: int(index),
 		remaining:    remaining,
 	}
 }
 
-func projectileTailScreenPoint_4B5E34(viewport *noxrender.Viewport, worldPoint image.Point, height int32) image.Point {
+func projectileScreenPoint_4B5E34(viewport *noxrender.Viewport, worldPoint image.Point, height int32) image.Point {
 	point := viewport.ToScreenPos(worldPoint)
 	return image.Pt(int(int32(point.X)), int(int32(point.Y)-height))
 }

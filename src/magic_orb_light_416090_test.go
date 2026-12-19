@@ -69,6 +69,9 @@ func magicOrbFixture416090(t *testing.T, glow bool) (*Client, *client.Drawable, 
 	if got := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -16)); got != image.Pt(34, 28) {
 		t.Fatalf("fixture failed to initialize real native drawable/viewport: point=%v", got)
 	}
+	oldWhite := legacy.Get_nox_color_white_2523948()
+	legacy.Set_nox_color_white_2523948(0x7fff7fff)
+	t.Cleanup(func() { legacy.Set_nox_color_white_2523948(oldWhite) })
 	world := new(server.Server)
 	world.Rand.Other, world.Rand.Logic = prand.New(0), prand.New(93)
 	return &Client{srv: &Server{Server: world}, r: NewNoxRender(r)}, dr, vp, pix

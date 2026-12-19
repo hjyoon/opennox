@@ -11071,7 +11071,7 @@
       "address": "0x004B98A0",
       "size": 335,
       "sha256": "dfdc3260c5802dbbb7297ccdf96bfb284e77c1803d6c941541c14ab1fc4f5e28",
-      "purpose": "the complete magic-orb draw routine: signed viewport and Z geometry, four clip gates before randomness, other-stream radius then glow and white rectangle, light color, unspilled random-float result stored by FSTPS before light intensity"
+      "purpose": "Initializes both glow palette words before the signed 32-bit viewport checks. Draws the cached magic glow, reloads the packed display white, then sets light color and intensity with the original two Other RNG steps."
     },
     {
       "name": "nox_thing_magic_draw_4B98A0_padding",
@@ -11085,7 +11085,7 @@
       "address": "0x004B99F0",
       "size": 332,
       "sha256": "089c883615f62c2b2d27b4c8f92ba32c56589e69f00ed45b076b9518810bdc3c",
-      "purpose": "the complete magic-missile draw routine: identical signed geometry, clipping and two other-stream steps, original yellow glow and light color, and FSTPS of the random-float result before light intensity"
+      "purpose": "Uses the same shared cache, signed 32-bit viewport checks and packed display white as MagicDraw. Selects the missile glow and light color and spills the Other RNG intensity to binary32."
     },
     {
       "name": "nox_thing_magic_missle_draw_4B99F0_padding",

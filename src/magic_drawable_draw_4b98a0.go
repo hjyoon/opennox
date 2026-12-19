@@ -32,14 +32,17 @@ func init() {
 }
 
 var (
-	magicDrawWhite4B98A0        = noxcolor.RGB5551Color(255, 255, 255)
-	magicDrawGlow4B98A0         = noxcolor.RGB5551Color(0, 200, 255)
-	magicMissileGlow4B99F0      = noxcolor.RGB5551Color(255, 255, 50)
 	magicDrawLight4B98A0        = noxrender.RGB{R: 200, G: 200, B: 255}
 	magicMissileLight4B99F0     = noxrender.RGB{R: 255, G: 180, B: 50}
 	magicTailLight4B5E10        = noxrender.RGB{R: 128, G: 128, B: 255}
 	magicMissileTailLight4B5F30 = noxrender.RGB{R: 255, G: 128, B: 50}
 )
+
+type magicOrbPalette struct {
+	initialized uint32 // GAME.EXE 007151A0.
+	magic       uint32 // GAME.EXE 007151A4.
+	missile     uint32 // GAME.EXE 007151A8.
+}
 
 type magicDrawableDrawKind4B98A0 uint8
 
@@ -82,26 +85,37 @@ func (c *Client) callMagicDrawableDraw4B98A0(dr *client.Drawable, vp *noxrender.
 }
 
 func magicDrawPoint4B98A0(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
-	return vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
+	height := int32(dr.Z()) + int32(int16(dr.SpriteZOffset))
+	return projectileScreenPoint_4B5E34(vp, dr.Pos(), height)
 }
 
-// MagicDraw and MagicMissileDraw used PE32 byte offsets after first copying
-// the drawable pointer into an int. Draw and update their light natively.
+// MagicDraw and MagicMissileDraw initialize the shared glow palette before
+// testing the viewport and read the display's white word after the glow.
 func (c *Client) drawMagicOrb4B98A0(dr *client.Drawable, vp *noxrender.Viewport, missile bool) int {
+	const paletteOffset_7151A0 = 0x7151A0 - 0x5D4594
+	palette := memmap.PtrT[magicOrbPalette](0x5D4594, paletteOffset_7151A0)
+	if palette.initialized == 0 {
+		palette.magic = noxcolor.RGB5551Color(0, 200, 255).Color32()
+		palette.missile = noxcolor.RGB5551Color(255, 255, 50).Color32()
+		palette.initialized = 1
+	}
 	point := magicDrawPoint4B98A0(dr, vp)
-	if point.X-10 < vp.Screen.Min.X || point.Y-10 < vp.Screen.Min.Y ||
-		point.X+10 >= vp.Screen.Max.X || point.Y+10 >= vp.Screen.Max.Y {
+	x, y := int32(point.X), int32(point.Y)
+	if x-10 < int32(vp.Screen.Min.X) || y-10 < int32(vp.Screen.Min.Y) ||
+		x+10 >= int32(vp.Screen.Max.X) || y+10 >= int32(vp.Screen.Max.Y) {
 		return 1
 	}
 	radius := c.srv.Rand.Other.Int(1, 4)
-	glow, light := magicDrawGlow4B98A0, magicDrawLight4B98A0
+	glow, light := palette.magic, magicDrawLight4B98A0
 	if missile {
-		glow, light = magicMissileGlow4B99F0, magicMissileLight4B99F0
+		glow, light = palette.missile, magicMissileLight4B99F0
 	}
-	c.r.DrawGlow_4B6720(point, glow, 2*radius+1, radius/2+3)
-	c.r.Data().SetColor2(magicDrawWhite4B98A0)
-	c.r.DrawRectFilledOpaque(point.X-radius/2, point.Y-radius/2, radius, radius, magicDrawWhite4B98A0)
-	dr.SetLightColor(byte(light.R), byte(light.G), byte(light.B))
+	c.r.DrawGlow_4B6720(point, noxcolor.RGBA5551(glow), 2*radius+1, radius/2+3)
+	white := legacy.Get_nox_color_white_2523948()
+	c.r.Data().SetColor2Packed(white)
+	half := int32(radius / 2)
+	c.r.DrawRectFilledOpaquePacked(int(x-half), int(y-half), radius, radius, white)
+	dr.SetLightColorRGB(light)
 	dr.SetLightIntensity(magicDrawSpill32_4B98A0(c.srv.RandomFloat416090(0, 100)))
 	return 1
 }

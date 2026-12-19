@@ -11,27 +11,22 @@ type monsterGeneratorScriptSlot4F7130 uint8
 const (
 	monsterGeneratorDamageScript_4F7130 monsterGeneratorScriptSlot4F7130 = iota
 	monsterGeneratorDeathScript_4F7130
-	monsterGeneratorScript72_4F7130
+	monsterGeneratorCollisionScript_4F7130
 	monsterGeneratorSpawnScript_4F7130
 )
 
 type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
-	loadUpdateData  func(O) U
-	loadStateFrame  func(O) uint32
-	storeStateFrame func(O, uint32)
-	loadScriptData  func(O) S
+	mapObjectTransferDeps[O]
+	loadUpdateData func(O) U
+	loadScriptData func(O) S
 
-	rwVersion    func(uint16) uint16
-	mapReadWrite func(O, int32) int32
+	rwSpawnSelectorCount    func(uint8) uint8
+	rwSpawnSelector         func(U, int)
+	rwActiveCount           func(U)
+	rwMaxActive             func(U)
+	rwLastSpawnAttemptFrame func(U)
+	transferScript          func(U, monsterGeneratorScriptSlot4F7130, S, uintptr) int32
 
-	rwSpawnSelectorCount func(uint8) uint8
-	rwSpawnSelector      func(U, int)
-	rwActiveCount        func(U)
-	rwMaxActive          func(U)
-	rwFrame88            func(U)
-	transferScript       func(U, monsterGeneratorScriptSlot4F7130, S, uintptr) int32
-
-	readMode              func() int32
 	rwPrototypeGroupCount func(uint8) uint8
 	loadPrototype         func(U, int) O
 	rwPrototypeCount      func(uint8) uint8
@@ -48,24 +43,10 @@ type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
 	rwQuestSelectorCount func(uint8) uint8
 	rwQuestSelector      func(U, int)
 	rwSpawnTriggerFlags  func(U)
-	transferInventory    func(uint16, O, int32) int32
 }
 
-// monsterGeneratorXfer4F7130 preserves GAME.EXE 004F7130's transfer order
-// while keeping every object, update-data, and script-data identity at the
-// native pointer width. The serialized format remains the original PE32
-// format: object references are recursively transferred records, never raw
-// native pointers.
-//
-// The selector and prototype counts are deliberately not clamped. GAME.EXE
-// trusts them and advances beyond its nominal 3-by-4 arrays on malformed
-// input. Native adapters retain that fault boundary through ordinary Go array
-// indexing instead of silently accepting a different wire format.
-//
-// Stream and script-handler return values ignored by GAME.EXE are also ignored
-// here. Only the common object prefix, object allocation/xfer, and suffix
-// inventory operations can return failure. StateFrame is restored to its entry
-// value on success only.
+// monsterGeneratorXfer4F7130 transfers generation state and each prototype as
+// a nested object record in group and slot order before restoring inventory.
 func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	object O,
 	deps monsterGeneratorXferDeps4F7130[O, U, S],
@@ -74,14 +55,11 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	savedStateFrame := deps.loadStateFrame(object)
 	scriptData := deps.loadScriptData(object)
 
-	versionWord := deps.rwVersion(monsterGeneratorXferCurrentVersion4F7130)
+	versionWord, ok := deps.transferObjectFromVersion(object, 1, monsterGeneratorXferCurrentVersion4F7130)
+	if !ok {
+		return 0
+	}
 	version := int16(versionWord)
-	if version <= 0 || version > int16(monsterGeneratorXferCurrentVersion4F7130) {
-		return 0
-	}
-	if deps.mapReadWrite(object, int32(version)) == 0 {
-		return 0
-	}
 
 	spawnSelectors := deps.rwSpawnSelectorCount(monsterGeneratorXferGroups4F7130)
 	for i := 0; i < int(spawnSelectors); i++ {
@@ -89,11 +67,12 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	}
 	deps.rwActiveCount(updateData)
 	deps.rwMaxActive(updateData)
-	deps.rwFrame88(updateData)
+	deps.rwLastSpawnAttemptFrame(updateData)
 
+	// The original continues after these handlers regardless of their result.
 	deps.transferScript(updateData, monsterGeneratorDamageScript_4F7130, scriptData, 1920)
 	deps.transferScript(updateData, monsterGeneratorDeathScript_4F7130, scriptData, 2048)
-	deps.transferScript(updateData, monsterGeneratorScript72_4F7130, scriptData, 2176)
+	deps.transferScript(updateData, monsterGeneratorCollisionScript_4F7130, scriptData, 2176)
 	deps.transferScript(updateData, monsterGeneratorSpawnScript_4F7130, scriptData, 2304)
 
 	var zero O
@@ -154,12 +133,5 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 		deps.rwSpawnTriggerFlags(updateData)
 	}
 
-	inventoryCount := deps.loadStateFrame(object)
-	if inventoryCount != 0 && deps.readMode() == 1 {
-		if deps.transferInventory(versionWord, object, int32(inventoryCount)) == 0 {
-			return 0
-		}
-	}
-	deps.storeStateFrame(object, savedStateFrame)
-	return 1
+	return deps.finish(object, versionWord, savedStateFrame)
 }

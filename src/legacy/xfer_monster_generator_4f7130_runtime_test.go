@@ -56,7 +56,7 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 		{name: "MonsterGenUpdateData.QuestSpawnRate", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.QuestSpawnRate), pe32: 83, wide: 131},
 		{name: "MonsterGenUpdateData.ActiveCount", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ActiveCount), pe32: 86, wide: 134},
 		{name: "MonsterGenUpdateData.MaxActive", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.MaxActive), pe32: 87, wide: 135},
-		{name: "MonsterGenUpdateData.Frame88", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.LastSpawnAttemptFrame), pe32: 88, wide: 136},
+		{name: "MonsterGenUpdateData.LastSpawnAttemptFrame", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.LastSpawnAttemptFrame), pe32: 88, wide: 136},
 		{name: "MonsterGenUpdateData.Field92", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.SpawnTriggerFlags), pe32: 92, wide: 140},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
@@ -83,7 +83,7 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 	}{
 		{slot: monsterGeneratorDamageScript_4F7130, wantFlags: data.ScriptDamageFlags, wantFunc: int32(data.ScriptDamageFunc)},
 		{slot: monsterGeneratorDeathScript_4F7130, wantFlags: data.ScriptDeathFlags, wantFunc: int32(data.ScriptDeathFunc)},
-		{slot: monsterGeneratorScript72_4F7130, wantFlags: data.ScriptCollision.Flags, wantFunc: data.ScriptCollision.Func},
+		{slot: monsterGeneratorCollisionScript_4F7130, wantFlags: data.ScriptCollision.Flags, wantFunc: data.ScriptCollision.Func},
 		{slot: monsterGeneratorSpawnScript_4F7130, wantFlags: data.ScriptSpawnFlags, wantFunc: int32(data.ScriptSpawnFunc)},
 	}
 	for _, test := range tests {
@@ -453,7 +453,7 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	callbacks := []*server.ScriptCallback{
 		monsterGeneratorScriptHandler4F7130(data, monsterGeneratorDamageScript_4F7130),
 		monsterGeneratorScriptHandler4F7130(data, monsterGeneratorDeathScript_4F7130),
-		monsterGeneratorScriptHandler4F7130(data, monsterGeneratorScript72_4F7130),
+		monsterGeneratorScriptHandler4F7130(data, monsterGeneratorCollisionScript_4F7130),
 		monsterGeneratorScriptHandler4F7130(data, monsterGeneratorSpawnScript_4F7130),
 	}
 	for index, callback := range callbacks {

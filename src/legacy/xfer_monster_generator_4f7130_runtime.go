@@ -59,7 +59,7 @@ func monsterGeneratorScriptHandler4F7130(
 		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDamageFlags))
 	case monsterGeneratorDeathScript_4F7130:
 		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDeathFlags))
-	case monsterGeneratorScript72_4F7130:
+	case monsterGeneratorCollisionScript_4F7130:
 		return &data.ScriptCollision
 	case monsterGeneratorSpawnScript_4F7130:
 		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptSpawnFlags))
@@ -90,24 +90,13 @@ func monsterGeneratorXferNative4F7130(
 			*server.MonsterGenUpdateData,
 			unsafe.Pointer,
 		]{
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.MonsterGenUpdateData {
 				// Do not call UpdateDataMonsterGen: GAME.EXE has no class gate.
 				return (*server.MonsterGenUpdateData)(object.UpdateData)
 			},
-			loadStateFrame: func(object *server.Object) uint32 {
-				return object.StateFrame
-			},
-			storeStateFrame: func(object *server.Object, value uint32) {
-				object.StateFrame = value
-			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
 				return object.ExtendedMapData
-			},
-			rwVersion: func(value uint16) uint16 {
-				return transferMapUint16_426AC0(cf, value)
-			},
-			mapReadWrite: func(object *server.Object, version int32) int32 {
-				return transferMapObjectRecordRuntime_4F4530(cf, object, version)
 			},
 			rwSpawnSelectorCount: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
@@ -121,7 +110,7 @@ func monsterGeneratorXferNative4F7130(
 			rwMaxActive: func(data *server.MonsterGenUpdateData) {
 				data.MaxActive = transferMapByte_426AC0(cf, data.MaxActive)
 			},
-			rwFrame88: func(data *server.MonsterGenUpdateData) {
+			rwLastSpawnAttemptFrame: func(data *server.MonsterGenUpdateData) {
 				data.LastSpawnAttemptFrame = transferMapUint32_426AC0(cf, data.LastSpawnAttemptFrame)
 			},
 			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData unsafe.Pointer, offset uintptr) int32 {
@@ -129,12 +118,6 @@ func monsterGeneratorXferNative4F7130(
 					monsterGeneratorScriptHandler4F7130(data, slot),
 					monsterGeneratorScriptContext4F7130(scriptData, offset),
 				)
-			},
-			readMode: func() int32 {
-				if cf.ReadOnly() {
-					return 1
-				}
-				return 0
 			},
 			rwPrototypeGroupCount: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
@@ -174,7 +157,6 @@ func monsterGeneratorXferNative4F7130(
 			rwSpawnTriggerFlags: func(data *server.MonsterGenUpdateData) {
 				data.SpawnTriggerFlags = transferMapUint32_426AC0(cf, data.SpawnTriggerFlags)
 			},
-			transferInventory: deps.transferInventory,
 		},
 	)
 }

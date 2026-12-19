@@ -8,20 +8,20 @@ import (
 )
 
 type monsterGeneratorXferTestObject4F7130 struct {
-	id       string
-	data     *monsterGeneratorXferTestData4F7130
-	field34  uint32
-	scriptID int
+	id         string
+	data       *monsterGeneratorXferTestData4F7130
+	stateFrame uint32
+	scriptID   int
 }
 
 type monsterGeneratorXferTestData4F7130 struct {
-	spawn      []uint8
-	quest      []uint8
-	active     uint8
-	max        uint8
-	frame88    uint32
-	field92    uint32
-	prototypes []*monsterGeneratorXferTestObject4F7130
+	spawn                 []uint8
+	quest                 []uint8
+	active                uint8
+	max                   uint8
+	lastSpawnAttemptFrame uint32
+	spawnTriggerFlags     uint32
+	prototypes            []*monsterGeneratorXferTestObject4F7130
 }
 
 type monsterGeneratorXferTestScriptCall4F7130 struct {
@@ -77,7 +77,7 @@ type monsterGeneratorXferTestWorld4F7130 struct {
 	xferCalls          []*monsterGeneratorXferTestObject4F7130
 	stores             []monsterGeneratorXferTestStore4F7130
 	inventoryCalls     []monsterGeneratorXferTestInventoryCall4F7130
-	field34Stores      int
+	stateFrameStores   int
 	mapVersions        []int32
 }
 
@@ -122,32 +122,54 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 		*monsterGeneratorXferTestData4F7130,
 		int,
 	]{
+		mapObjectTransferDeps: mapObjectTransferDeps[*monsterGeneratorXferTestObject4F7130]{
+			loadStateFrame: func(object *monsterGeneratorXferTestObject4F7130) uint32 {
+				w.event("load-state-frame")
+				return object.stateFrame
+			},
+			rwVersion: func(value uint16) uint16 {
+				w.event(fmt.Sprintf("rw-version:%d", value))
+				return w.version
+			},
+			mapReadWrite: func(_ *monsterGeneratorXferTestObject4F7130, version int32) int32 {
+				w.mapVersions = append(w.mapVersions, version)
+				w.event(fmt.Sprintf("map-read-write:%d", version))
+				return w.mapResult
+			},
+			readMode: func() int32 {
+				index := w.modeCalls
+				w.modeCalls++
+				var value int32
+				if index < len(w.modes) {
+					value = w.modes[index]
+				}
+				if index == 0 {
+					w.readBranch = value != 0
+				}
+				w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
+				return value
+			},
+			transferInventory: func(version uint16, object *monsterGeneratorXferTestObject4F7130, count int32) int32 {
+				w.inventoryCalls = append(w.inventoryCalls, monsterGeneratorXferTestInventoryCall4F7130{
+					version: version, object: object, count: count,
+				})
+				w.event(fmt.Sprintf("inventory:%d:%d", version, count))
+				return w.inventoryResult
+			},
+			storeStateFrame: func(object *monsterGeneratorXferTestObject4F7130, value uint32) {
+				object.stateFrame = value
+				w.stateFrameStores++
+				w.event(fmt.Sprintf("store-state-frame:%d", value))
+			},
+		},
 		loadUpdateData: func(object *monsterGeneratorXferTestObject4F7130) *monsterGeneratorXferTestData4F7130 {
 			data := object.data
 			w.event("load-update-data")
 			return data
 		},
-		loadStateFrame: func(object *monsterGeneratorXferTestObject4F7130) uint32 {
-			w.event("load-field34")
-			return object.field34
-		},
-		storeStateFrame: func(object *monsterGeneratorXferTestObject4F7130, value uint32) {
-			object.field34 = value
-			w.field34Stores++
-			w.event(fmt.Sprintf("store-field34:%d", value))
-		},
 		loadScriptData: func(object *monsterGeneratorXferTestObject4F7130) int {
 			w.event("load-script-data")
 			return object.scriptID
-		},
-		rwVersion: func(value uint16) uint16 {
-			w.event(fmt.Sprintf("rw-version:%d", value))
-			return w.version
-		},
-		mapReadWrite: func(_ *monsterGeneratorXferTestObject4F7130, version int32) int32 {
-			w.mapVersions = append(w.mapVersions, version)
-			w.event(fmt.Sprintf("map-read-write:%d", version))
-			return w.mapResult
 		},
 		rwSpawnSelectorCount: func(value uint8) uint8 {
 			w.event(fmt.Sprintf("rw-spawn-count:%d", value))
@@ -165,9 +187,9 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			w.useData("rw-max", data)
 			data.max++
 		},
-		rwFrame88: func(data *monsterGeneratorXferTestData4F7130) {
-			w.useData("rw-frame88", data)
-			data.frame88++
+		rwLastSpawnAttemptFrame: func(data *monsterGeneratorXferTestData4F7130) {
+			w.useData("rw-last-spawn-attempt-frame", data)
+			data.lastSpawnAttemptFrame++
 		},
 		transferScript: func(data *monsterGeneratorXferTestData4F7130, slot monsterGeneratorScriptSlot4F7130, scriptData int, offset uintptr) int32 {
 			w.updatePointers = append(w.updatePointers, data)
@@ -176,19 +198,6 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			})
 			w.event(fmt.Sprintf("script:%d:%d", slot, offset))
 			return w.scriptResult
-		},
-		readMode: func() int32 {
-			index := w.modeCalls
-			w.modeCalls++
-			var value int32
-			if index < len(w.modes) {
-				value = w.modes[index]
-			}
-			if index == 0 {
-				w.readBranch = value != 0
-			}
-			w.event(fmt.Sprintf("read-mode:%d=%d", index+1, value))
-			return value
 		},
 		rwPrototypeGroupCount: func(value uint8) uint8 {
 			w.event(fmt.Sprintf("rw-group-count:%d", value))
@@ -291,15 +300,8 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			data.quest[index]++
 		},
 		rwSpawnTriggerFlags: func(data *monsterGeneratorXferTestData4F7130) {
-			w.useData("rw-field92", data)
-			data.field92++
-		},
-		transferInventory: func(version uint16, object *monsterGeneratorXferTestObject4F7130, count int32) int32 {
-			w.inventoryCalls = append(w.inventoryCalls, monsterGeneratorXferTestInventoryCall4F7130{
-				version: version, object: object, count: count,
-			})
-			w.event(fmt.Sprintf("inventory:%d:%d", version, count))
-			return w.inventoryResult
+			w.useData("rw-spawn-trigger-flags", data)
+			data.spawnTriggerFlags++
 		},
 	}
 }
@@ -320,7 +322,7 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 	entry.prototypes[0] = prototypeA
 	entry.prototypes[5] = prototypeB
 	object := &monsterGeneratorXferTestObject4F7130{
-		data: entry, field34: 0x11223344, scriptID: 17,
+		data: entry, stateFrame: 0x11223344, scriptID: 17,
 	}
 	w := newMonsterGeneratorXferTestWorld4F7130()
 	w.spawnCount = 2
@@ -330,14 +332,14 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 	w.after["map-read-write:63"] = func() {
 		object.data = replacement
 		object.scriptID = 99
-		object.field34 = 7
+		object.stateFrame = 7
 	}
 
 	if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if object.data != replacement || object.scriptID != 99 || object.field34 != 0x11223344 {
-		t.Fatalf("live object state = data %p script %d Field34 %#x", object.data, object.scriptID, object.field34)
+	if object.data != replacement || object.scriptID != 99 || object.stateFrame != 0x11223344 {
+		t.Fatalf("live object state = data %p script %d Field34 %#x", object.data, object.scriptID, object.stateFrame)
 	}
 	for index, data := range w.updatePointers {
 		if data != entry {
@@ -347,7 +349,7 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 	wantScripts := []monsterGeneratorXferTestScriptCall4F7130{
 		{data: entry, slot: monsterGeneratorDamageScript_4F7130, scriptData: 17, offset: 1920},
 		{data: entry, slot: monsterGeneratorDeathScript_4F7130, scriptData: 17, offset: 2048},
-		{data: entry, slot: monsterGeneratorScript72_4F7130, scriptData: 17, offset: 2176},
+		{data: entry, slot: monsterGeneratorCollisionScript_4F7130, scriptData: 17, offset: 2176},
 		{data: entry, slot: monsterGeneratorSpawnScript_4F7130, scriptData: 17, offset: 2304},
 	}
 	if !reflect.DeepEqual(w.scriptCalls, wantScripts) {
@@ -363,18 +365,18 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 		t.Fatalf("type-name calls = A:%d B:%d, want 2/2", w.typeNameCalls[prototypeA], w.typeNameCalls[prototypeB])
 	}
 	if entry.spawn[0] != 1 || entry.spawn[1] != 1 || entry.spawn[2] != 0 ||
-		entry.active != 1 || entry.max != 1 || entry.frame88 != 1 ||
-		entry.quest[0] != 1 || entry.quest[1] != 1 || entry.quest[2] != 1 || entry.field92 != 1 {
+		entry.active != 1 || entry.max != 1 || entry.lastSpawnAttemptFrame != 1 ||
+		entry.quest[0] != 1 || entry.quest[1] != 1 || entry.quest[2] != 1 || entry.spawnTriggerFlags != 1 {
 		t.Fatalf("entry data transfer mismatch: %+v", entry)
 	}
-	if w.field34Stores != 1 || len(w.inventoryCalls) != 0 {
-		t.Fatalf("Field34 stores/inventory = %d/%d, want 1/0", w.field34Stores, len(w.inventoryCalls))
+	if w.stateFrameStores != 1 || len(w.inventoryCalls) != 0 {
+		t.Fatalf("Field34 stores/inventory = %d/%d, want 1/0", w.stateFrameStores, len(w.inventoryCalls))
 	}
 
 	wantPrefix := []string{
-		"load-update-data", "load-field34", "load-script-data", "rw-version:63",
+		"load-update-data", "load-state-frame", "load-script-data", "rw-version:63",
 		"map-read-write:63", "rw-spawn-count:3", "rw-spawn:0", "rw-spawn:1",
-		"rw-active", "rw-max", "rw-frame88", "script:0:1920", "script:1:2048",
+		"rw-active", "rw-max", "rw-last-spawn-attempt-frame", "script:0:1920", "script:1:2048",
 		"script:2:2176", "script:3:2304", "read-mode:1=0", "rw-group-count:3",
 	}
 	if len(w.events) < len(wantPrefix) || !reflect.DeepEqual(w.events[:len(wantPrefix)], wantPrefix) {
@@ -382,7 +384,7 @@ func TestMonsterGeneratorXfer4F7130WriteOrderAndEntryCaches(t *testing.T) {
 	}
 	wantTail := []string{
 		"rw-quest-count:3", "rw-quest:0", "rw-quest:1", "rw-quest:2",
-		"rw-field92", "load-field34", "read-mode:2=0", "store-field34:287454020",
+		"rw-spawn-trigger-flags", "load-state-frame", "read-mode:2=0", "store-state-frame:287454020",
 	}
 	if !reflect.DeepEqual(w.events[len(w.events)-len(wantTail):], wantTail) {
 		t.Fatalf("event tail =\n%v\nwant\n%v", w.events[len(w.events)-len(wantTail):], wantTail)
@@ -413,7 +415,7 @@ func TestMonsterGeneratorXfer4F7130SignedVersionsAndSuffixes(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			data := newMonsterGeneratorXferTestData4F7130(12)
-			object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 5}
+			object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 5}
 			w := newMonsterGeneratorXferTestWorld4F7130()
 			w.version = test.version
 			w.mapResult = test.mapResult
@@ -429,9 +431,9 @@ func TestMonsterGeneratorXfer4F7130SignedVersionsAndSuffixes(t *testing.T) {
 			for _, value := range data.quest {
 				questTransfers += int(value)
 			}
-			if questTransfers != test.wantQuest || int(data.field92) != test.wantField92 || w.field34Stores != test.wantRestore {
+			if questTransfers != test.wantQuest || int(data.spawnTriggerFlags) != test.wantField92 || w.stateFrameStores != test.wantRestore {
 				t.Fatalf("quest/Field92/restores = %d/%d/%d, want %d/%d/%d",
-					questTransfers, data.field92, w.field34Stores,
+					questTransfers, data.spawnTriggerFlags, w.stateFrameStores,
 					test.wantQuest, test.wantField92, test.wantRestore)
 			}
 		})
@@ -440,7 +442,7 @@ func TestMonsterGeneratorXfer4F7130SignedVersionsAndSuffixes(t *testing.T) {
 
 func TestMonsterGeneratorXfer4F7130ReadBranchAndInventory(t *testing.T) {
 	data := newMonsterGeneratorXferTestData4F7130(12)
-	object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 9, scriptID: 23}
+	object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 9, scriptID: 23}
 	imp := &monsterGeneratorXferTestObject4F7130{id: "Imp"}
 	bat := &monsterGeneratorXferTestObject4F7130{id: "Bat"}
 	ogre := &monsterGeneratorXferTestObject4F7130{id: "Ogre!"}
@@ -471,8 +473,8 @@ func TestMonsterGeneratorXfer4F7130ReadBranchAndInventory(t *testing.T) {
 	wantInventory := []monsterGeneratorXferTestInventoryCall4F7130{{
 		version: 63, object: object, count: 9,
 	}}
-	if !reflect.DeepEqual(w.inventoryCalls, wantInventory) || object.field34 != 9 || w.field34Stores != 1 {
-		t.Fatalf("inventory/Field34/stores = %+v/%d/%d", w.inventoryCalls, object.field34, w.field34Stores)
+	if !reflect.DeepEqual(w.inventoryCalls, wantInventory) || object.stateFrame != 9 || w.stateFrameStores != 1 {
+		t.Fatalf("inventory/Field34/stores = %+v/%d/%d", w.inventoryCalls, object.stateFrame, w.stateFrameStores)
 	}
 	for _, index := range []int{0, 1, 4} {
 		if data.prototypes[index] == nil {
@@ -551,27 +553,27 @@ func TestMonsterGeneratorXfer4F7130DoesNotClampTransferredCounts(t *testing.T) {
 func TestMonsterGeneratorXfer4F7130FailureAndRestoreBoundaries(t *testing.T) {
 	t.Run("allocation failure", func(t *testing.T) {
 		data := newMonsterGeneratorXferTestData4F7130(12)
-		object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 7}
+		object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 7}
 		w := newMonsterGeneratorXferTestWorld4F7130()
 		w.modes = []int32{1}
 		w.groupCount = 1
 		w.prototypeCounts = []uint8{1}
 		w.readNameLengths = []uint8{3}
 		w.readNames = [][]byte{[]byte("Bad")}
-		w.after["new-object:Bad"] = func() { object.field34 = 11 }
+		w.after["new-object:Bad"] = func() { object.stateFrame = 11 }
 
 		if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 0 {
 			t.Fatalf("result = %d, want 0", got)
 		}
-		if object.field34 != 11 || w.field34Stores != 0 || w.tagCalls != 0 || w.crcCalls != 0 || len(w.stores) != 0 {
+		if object.stateFrame != 11 || w.stateFrameStores != 0 || w.tagCalls != 0 || w.crcCalls != 0 || len(w.stores) != 0 {
 			t.Fatalf("state/stores/tag/CRC/prototypes = %d/%d/%d/%d/%d",
-				object.field34, w.field34Stores, w.tagCalls, w.crcCalls, len(w.stores))
+				object.stateFrame, w.stateFrameStores, w.tagCalls, w.crcCalls, len(w.stores))
 		}
 	})
 
 	t.Run("created object xfer failure", func(t *testing.T) {
 		data := newMonsterGeneratorXferTestData4F7130(12)
-		object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 7}
+		object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 7}
 		created := &monsterGeneratorXferTestObject4F7130{id: "Imp"}
 		w := newMonsterGeneratorXferTestWorld4F7130()
 		w.modes = []int32{1}
@@ -581,30 +583,30 @@ func TestMonsterGeneratorXfer4F7130FailureAndRestoreBoundaries(t *testing.T) {
 		w.readNames = [][]byte{[]byte("Imp")}
 		w.created["Imp"] = created
 		w.xferResults[created] = 0
-		w.after["call-xfer:Imp"] = func() { object.field34 = 13 }
+		w.after["call-xfer:Imp"] = func() { object.stateFrame = 13 }
 
 		if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 0 {
 			t.Fatalf("result = %d, want 0", got)
 		}
-		if object.field34 != 13 || w.field34Stores != 0 || w.tagCalls != 1 || w.crcCalls != 1 || len(w.stores) != 0 {
+		if object.stateFrame != 13 || w.stateFrameStores != 0 || w.tagCalls != 1 || w.crcCalls != 1 || len(w.stores) != 0 {
 			t.Fatalf("state/stores/tag/CRC/prototypes = %d/%d/%d/%d/%d",
-				object.field34, w.field34Stores, w.tagCalls, w.crcCalls, len(w.stores))
+				object.stateFrame, w.stateFrameStores, w.tagCalls, w.crcCalls, len(w.stores))
 		}
 	})
 
 	t.Run("inventory failure", func(t *testing.T) {
 		data := newMonsterGeneratorXferTestData4F7130(12)
-		object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 0x80000003}
+		object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 0x80000003}
 		w := newMonsterGeneratorXferTestWorld4F7130()
 		w.modes = []int32{0, 1}
 		w.inventoryResult = 0
-		w.after["inventory:63:-2147483645"] = func() { object.field34 = 17 }
+		w.after["inventory:63:-2147483645"] = func() { object.stateFrame = 17 }
 
 		if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 0 {
 			t.Fatalf("result = %d, want 0", got)
 		}
-		if object.field34 != 17 || w.field34Stores != 0 {
-			t.Fatalf("Field34/stores = %d/%d, want failure mutation/0", object.field34, w.field34Stores)
+		if object.stateFrame != 17 || w.stateFrameStores != 0 {
+			t.Fatalf("Field34/stores = %d/%d, want failure mutation/0", object.stateFrame, w.stateFrameStores)
 		}
 		want := []monsterGeneratorXferTestInventoryCall4F7130{{
 			version: 63, object: object, count: -2147483645,
@@ -617,23 +619,23 @@ func TestMonsterGeneratorXfer4F7130FailureAndRestoreBoundaries(t *testing.T) {
 	t.Run("non-exact suffix mode skips inventory", func(t *testing.T) {
 		for _, mode := range []int32{-1, 0, 2} {
 			data := newMonsterGeneratorXferTestData4F7130(12)
-			object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 4}
+			object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 4}
 			w := newMonsterGeneratorXferTestWorld4F7130()
 			w.modes = []int32{0, mode}
-			if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 1 || len(w.inventoryCalls) != 0 || object.field34 != 4 {
-				t.Fatalf("mode %d result/inventory/Field34 = %d/%d/%d", mode, got, len(w.inventoryCalls), object.field34)
+			if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 1 || len(w.inventoryCalls) != 0 || object.stateFrame != 4 {
+				t.Fatalf("mode %d result/inventory/Field34 = %d/%d/%d", mode, got, len(w.inventoryCalls), object.stateFrame)
 			}
 		}
 	})
 
 	t.Run("zero live Field34 skips second mode read", func(t *testing.T) {
 		data := newMonsterGeneratorXferTestData4F7130(12)
-		object := &monsterGeneratorXferTestObject4F7130{data: data, field34: 7}
+		object := &monsterGeneratorXferTestObject4F7130{data: data, stateFrame: 7}
 		w := newMonsterGeneratorXferTestWorld4F7130()
 		w.modes = []int32{0, 1}
-		w.after["rw-field92"] = func() { object.field34 = 0 }
-		if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 1 || w.modeCalls != 1 || object.field34 != 7 {
-			t.Fatalf("result/mode calls/Field34 = %d/%d/%d", got, w.modeCalls, object.field34)
+		w.after["rw-spawn-trigger-flags"] = func() { object.stateFrame = 0 }
+		if got := monsterGeneratorXfer4F7130(object, w.deps()); got != 1 || w.modeCalls != 1 || object.stateFrame != 7 {
+			t.Fatalf("result/mode calls/Field34 = %d/%d/%d", got, w.modeCalls, object.stateFrame)
 		}
 	})
 }

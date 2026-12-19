@@ -143,12 +143,15 @@ func (m *Module) applyTrackVolume_43D3C0(stream ail.Stream, trackVolume uint32) 
 	if stream == 0 {
 		return
 	}
-	outputVolume := ((*m.masterVolumeTimers_59ACE8).Timers[0].Current >> 16) *
-		((m.trackFadeTimers_69B9A8.Timers[0].Current >> 16) *
-			((m.musicVolumeTimers_69BA08.Timers[0].Current >> 16) * trackVolume / 0x4000) / 0x4000) / 0x4000
-	m.trackFadeTimers_69B9A8.Timers[0].Flags &= 0xFFFFFFFD
-	m.musicVolumeTimers_69BA08.Timers[0].Flags &= 0xFFFFFFFD
-	stream.SetVolume((int)(127*outputVolume) / 100)
+	const fullVolume = 0x4000
+	control := &m.musicVolumeTimers_69BA08.Timers[0]
+	fade := &m.trackFadeTimers_69B9A8.Timers[0]
+	volume := (control.Current >> 16) * trackVolume / fullVolume
+	volume = (fade.Current >> 16) * volume / fullVolume
+	volume = ((*m.masterVolumeTimers_59ACE8).Timers[0].Current >> 16) * volume / fullVolume
+	fade.Flags &^= 2
+	control.Flags &^= 2
+	stream.SetVolume(int(127 * volume / 100))
 }
 
 func (m *Module) pauseStream_43D680() {
@@ -176,24 +179,24 @@ func (m *Module) CurrentMusicRequest_43DD10() MusicState {
 
 func (m *Module) CloseMusicStream_43D650() {
 	if s := m.playingStream_69BA80; s != 0 {
-		s.Close()
+		// GAME.EXE clears the published handle before entering Miles.
 		m.playingStream_69BA80 = 0
+		s.Close()
 	}
 	m.playingTrack_69B970.TrackIndex = 0
 }
 
 func (m *Module) startTrack_43D6C0(request *MusicState) bool {
-	if *m.musicDriver_69BA8C == 0 {
-		return false
-	}
-
 	trackIndex := request.TrackIndex
-	if trackIndex <= 0 || trackIndex >= uint32(len(trackFiles_59DA78)) {
+	if trackIndex == 0 || trackIndex >= uint32(len(trackFiles_59DA78)) {
 		return false
 	}
 	trackFile := trackFiles_59DA78[trackIndex]
 	m.CloseMusicStream_43D650()
 	*m.usingCDInstallPath_59DBE8 = 0
+	if *m.musicDriver_69BA8C == 0 {
+		return false
+	}
 	path := filepath.Join(m.dir, trackFile)
 	// A dot in the directory does not give the music filename an extension.
 	if !strings.Contains(trackFile, ".") {

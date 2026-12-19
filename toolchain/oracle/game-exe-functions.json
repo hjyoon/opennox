@@ -2597,6 +2597,20 @@
       "purpose": "Complete first-map wait. Receives, flushes and resets the host packet queue, services reliable traffic and checks the map announcement before comparing elapsed ticks with ten seconds."
     },
     {
+      "name": "closeMusicStream_43D650",
+      "address": "0x0043D650",
+      "size": 37,
+      "sha256": "331a22057bed34f0ba9c24a976576d3e71e0225b5654494e603e546ac3d1c774",
+      "purpose": "Clears the live music stream handle before the Miles close call, then clears the playing track index."
+    },
+    {
+      "name": "startMusicTrack_43D6C0",
+      "address": "0x0043D6C0",
+      "size": 529,
+      "sha256": "0f8ec7affcd17fc80d27902e3b69c97cf552284deb2d8eec9eb8d07f208efeaf",
+      "purpose": "Closes the old track and clears the CD path flag before checking the driver, then opens, seeks, sets volume and starts the new track before publishing it."
+    },
+    {
       "name": "QueueMusicTrack_43D9B0",
       "address": "0x0043D9B0",
       "size": 43,

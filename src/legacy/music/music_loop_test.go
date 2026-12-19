@@ -55,6 +55,23 @@ func TestMusicUpdatePersistsResumeAndLoopState(t *testing.T) {
 	runMusicLoopChild(t, "mock")
 }
 
+func TestMusicStartWithoutDriverClearsPreviousPlayback_43D6C0(t *testing.T) {
+	var tick uint64
+	m := newMusicLoopModule(t, "music", 1, &tick)
+	m.playingTrack_69B970.TrackIndex = 25
+	*m.usingCDInstallPath_59DBE8 = 1
+	*m.musicDriver_69BA8C = 0
+
+	request := MusicState{TrackIndex: 1, Volume: 90, Position: 123}
+	if m.startTrack_43D6C0(&request) {
+		t.Fatal("started a track with no audio driver")
+	}
+	if m.playingTrack_69B970.TrackIndex != 0 || *m.usingCDInstallPath_59DBE8 != 0 || request.Position != 123 {
+		t.Fatalf("after the failed start: track %d, CD path %d, requested position %d",
+			m.playingTrack_69B970.TrackIndex, *m.usingCDInstallPath_59DBE8, request.Position)
+	}
+}
+
 // Opt-in actual decoding/queueing on OpenAL's null device, never speakers or
 // a GUI. Read-only stock input and an isolated child directory/configuration.
 func TestMusicChap1NativeResumeThenFullLoop(t *testing.T) {

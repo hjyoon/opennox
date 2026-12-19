@@ -4,8 +4,6 @@ import (
 	"image"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -95,7 +93,7 @@ func DrawClientProgressOverlay_43625C() {
 	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Point{})
 	title := loadLocalizedString("InProgress", clientOverlayStrings)
 	titleSize, _ := measureWrappedTextNative_43F840(render, font, title, 0, noxrender.TextPlain)
-	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
+	render.Data().SetTextColorPacked(Get_nox_color_white_2523948())
 	titleX, titleY := (clientDisplayStorageNative.width-int32(titleSize.X))/2, clientDisplayStorageNative.height/2
 	title = loadLocalizedString("InProgress", clientOverlayStrings)
 	drawStringNative_43F6E0(render, font, title, image.Pt(int(titleX), int(titleY)), noxrender.TextPlain)
@@ -129,8 +127,7 @@ func DrawRoundEndOverlay_4363E8() {
 	textSize, _ := measureWrappedTextNative_43F840(render, nil, &text[0], 220, noxrender.TextPlain)
 	textX := panelX + 45
 	lineY := panelY + (49-int32(textSize.Y))/2 + 143
-	white := noxcolor.RGBA5551(Get_nox_color_white_2523948())
-	render.Data().SetColor2(white)
+	render.Data().SetColor2Packed(Get_nox_color_white_2523948())
 	for next := 0; next < length; {
 		for next < length && overlayLineBreak(text[next]) {
 			next++
@@ -143,7 +140,8 @@ func DrawRoundEndOverlay_4363E8() {
 			break
 		}
 		text[next] = 0
-		render.Data().SetTextColor(white)
+		// GAME.EXE 004364B0 reloads white before each result line.
+		render.Data().SetTextColorPacked(Get_nox_color_white_2523948())
 		line := &text[start]
 		lineSize, _ := measureWrappedTextNative_43F840(render, nil, line, 0, noxrender.TextPlain)
 		left := textX + (220-int32(lineSize.X))/2
@@ -162,7 +160,7 @@ func drawClientMapInfoOverlay_436F50() int32 {
 	height := int32(render.FontHeight(nil))
 	view := GetClient().Viewport()
 	x, y := int32(view.Screen.Min.X)+10, int32(view.Screen.Min.Y)+90
-	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
+	render.Data().SetTextColorPacked(Get_nox_color_white_2523948())
 	text := memmap.PtrT[[clientMapInfoTextUnits]uint16](0x5D4594, clientMapInfoTextOffset_69A604)
 	drawLine := func(y int32, format *uint16, values ...formatValue) int32 {
 		formatWithArgs(&text[0], clientMapInfoTextUnits-1, format, formatArguments{values: values})

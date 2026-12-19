@@ -659,13 +659,8 @@ func sendServerPlayerSave_41CC00(savePath string) {
 // GAME.EXE 004DD146 requests the server's MOTD from slot 1.
 const serverMOTDSlot = 1
 
-func motdPayload_4464D0(slot int32) []byte {
-	byteCount := int(memmap.Uint32(0x5D4594, legacy.MOTDByteCountsOffset_69E04C+4*uintptr(slot)))
-	return unsafe.Slice(legacy.MOTDBufferPointer_69E048(), byteCount)
-}
-
 func sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
-	payload := motdPayload_4464D0(serverMOTDSlot)
+	payload := legacy.ServerMOTDPayload_4464D0(serverMOTDSlot)
 	if len(payload) == 0 {
 		return
 	}

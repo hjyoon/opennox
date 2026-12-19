@@ -1,8 +1,7 @@
 package legacy
 
 import (
-	"runtime"
-	"strconv"
+	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
@@ -28,9 +27,9 @@ func FreeMOTD_446490(slot int) { freeServerMOTD(int32(slot)) }
 
 const (
 	// GAME.EXE 004464D8 reads the byte count from this table.
-	MOTDByteCountsOffset_69E04C = 826040
+	MOTDByteCountsOffset_69E04C = 0x69E04C - 0x5D4594
 	// GAME.EXE 004464E1 returns the buffer owned by this original pointer slot.
-	motdBufferOffset_69E048 = 826036
+	motdBufferOffset_69E048 = 0x69E048 - 0x5D4594
 )
 
 var motdBuffer_69E048 unsafe.Pointer
@@ -41,9 +40,7 @@ func motdLengthSlotOffset(slot int32) uintptr {
 }
 
 func readServerMOTD(slot int32) int32 {
-	motdBuffer_69E048 = nil
-	byteCount := memmap.PtrUint32(0x5D4594, motdLengthSlotOffset(slot))
-	*byteCount = 0
+	freeServerMOTD(slot)
 	raw, err := ifs.Open("motd.txt")
 	if err != nil {
 		return 0
@@ -51,26 +48,21 @@ func readServerMOTD(slot int32) int32 {
 	file := binfile.NewFile(raw)
 	defer file.Close()
 	length, err := file.Size()
-	if err != nil {
+	// The file and its trailing NUL must fit in the original transfer's
+	// positive signed byte count.
+	if err != nil || length < 0 || length >= math.MaxInt32 {
 		return 0
 	}
-	if runtime.GOOS == "windows" || strconv.IntSize == 32 {
-		length = int64(int32(length))
-	}
-	if length < 0 || uint64(length) >= uint64(^uint32(0)) {
-		return 0
-	}
-	*byteCount = uint32(length)
-	p := alloc.CallocC(uintptr(*byteCount)+1, 1)
+	p := alloc.CallocC(uintptr(length)+1, 1)
 	if p == nil {
 		return 0
 	}
-	motdBuffer_69E048 = p
-	if *byteCount != 0 {
-		_, _ = file.Read(unsafe.Slice((*byte)(p), int(int32(*byteCount))))
+	if length != 0 {
+		_, _ = file.Read(unsafe.Slice((*byte)(p), length))
 	}
-	*(*byte)(unsafe.Add(p, uintptr(*byteCount))) = 0
-	*byteCount++
+	*(*byte)(unsafe.Add(p, uintptr(length))) = 0
+	motdBuffer_69E048 = p
+	*memmap.PtrUint32(0x5D4594, motdLengthSlotOffset(slot)) = uint32(length) + 1
 	return 0
 }
 
@@ -81,13 +73,20 @@ func freeServerMOTD(slot int32) int32 {
 		result = slot
 	}
 	motdBuffer_69E048 = nil
-	// Offset 826036 aliases the owner in the PE32 layout.
+	// The preceding word aliases the owner in the PE32 layout.
 	if offset := motdLengthSlotOffset(slot); offset != motdBufferOffset_69E048 {
 		*memmap.PtrUint32(0x5D4594, offset) = 0
 	}
 	return result
 }
 
-func MOTDBufferPointer_69E048() *byte {
-	return (*byte)(motdBuffer_69E048)
+// ServerMOTDPayload_4464D0 pairs the original buffer with the requested length.
+// 004DD150 checks the buffer before handing it off to the transfer service.
+// The returned view is valid until the MOTD is reloaded or released.
+func ServerMOTDPayload_4464D0(slot int32) []byte {
+	if motdBuffer_69E048 == nil {
+		return nil
+	}
+	size := memmap.Uint32(0x5D4594, motdLengthSlotOffset(slot))
+	return unsafe.Slice((*byte)(motdBuffer_69E048), size)
 }

@@ -3003,6 +3003,27 @@
       "purpose": "the sole decoded direct rel32 call from host shutdown to the transition-player identity-list cleanup at 00509CB0"
     },
     {
+      "name": "loadServerMOTD_4463E0",
+      "address": "0x004463E0",
+      "size": 175,
+      "sha256": "50d31bd89ed665793968392b0c49f2c503807088a064aeae8eabbd82a5e19063",
+      "purpose": "Loads motd.txt in binary mode, appends a NUL, and publishes its inclusive length in the selected slot."
+    },
+    {
+      "name": "releaseServerMOTD_446490",
+      "address": "0x00446490",
+      "size": 59,
+      "sha256": "ea00b75ea964df62884bbe58dd1d93deb09ac3bec7bcd0f10f3f4265bf9ed34c",
+      "purpose": "Frees the shared MOTD buffer and clears the byte count of the requested slot."
+    },
+    {
+      "name": "serverMOTDPayload_4464D0",
+      "address": "0x004464D0",
+      "size": 23,
+      "sha256": "a1147c4287d071c194b64d3583a48e18bc742123ba31a8d4c9eca32f38065cd9",
+      "purpose": "Returns the shared MOTD pointer and the selected signed transfer length."
+    },
+    {
       "name": "incomingTransferPayload_4464F0",
       "address": "0x004464F0",
       "size": 41,
@@ -12633,6 +12654,13 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes separating solo Escape admission from the function at 004DCD30"
+    },
+    {
+      "name": "sendMOTDToPlayer_4DD140",
+      "address": "0x004DD140",
+      "size": 50,
+      "sha256": "523e92704ddd58e7c32f5966cd20c2249adfbc4db4a0a8135fc51c1089e1e612",
+      "purpose": "Uses server MOTD slot 1 and starts a MOTD transfer only when its buffer exists."
     },
     {
       "name": "original_finish_player_map_load_4DD180",
@@ -38712,6 +38740,13 @@
       "purpose": "NUL-terminated lookup key for the HUD console format. PE32 file offset 0x1A158C."
     },
     {
+      "name": "serverMOTDFile_5A18D4",
+      "address": "0x005A18D4",
+      "size": 16,
+      "sha256": "6a5bc73e0a429889f0a42f2416e9e5b44b82dc10e024a1bf8a610cc562fe1ad3",
+      "purpose": "Stores the binary file mode and motd.txt path used by the host."
+    },
+    {
       "name": "clientMOTDResources_5A18E4",
       "address": "0x005A18E4",
       "size": 46,
@@ -40726,6 +40761,13 @@
       "size": 8,
       "sha256": "860b08a4deca7ee028641d7dbe2d4ea63e175ee72667c91edfa1e329d2f2830f",
       "purpose": "the exact NUL-terminated GoldKey type lookup literal; its shared cache at 007504FC is unbacked BSS, not file data"
+    },
+    {
+      "name": "serverMOTDTransferType_5B7D7C",
+      "address": "0x005B7D7C",
+      "size": 5,
+      "sha256": "ad4b67b90dcc11f539c2e13ed0a77073c19c957d48b3c8b5926de270f7ef8fd2",
+      "purpose": "Stores the NUL-terminated MOTD transfer type sent by the host."
     },
     {
       "name": "poison_spell_protection_balance_key",

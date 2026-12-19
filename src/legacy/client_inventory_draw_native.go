@@ -33,7 +33,7 @@ func nox_xxx_movEax1Sub_4661C0(win *C.nox_window, data unsafe.Pointer) C.int { r
 
 //export nox_xxx_inventoryDrawProc_466580
 func nox_xxx_inventoryDrawProc_466580(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawInventoryHUD(asWindow(win), asWindowData(draw)))
+	return C.int(drawInventoryHUD_466580(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_466620

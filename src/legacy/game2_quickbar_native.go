@@ -260,7 +260,7 @@ func sub_45F520(win *C.nox_window, event C.uint) C.int {
 
 //export sub_45F5D0
 func sub_45F5D0(win *C.nox_window, unused1 *C.nox_window_data) C.int {
-	return C.int(drawQuickbarKey(asWindow(win), nil))
+	return C.int(drawQuickbarKey_45F5D0(asWindow(win), nil))
 }
 
 //export nox_xxx_quickbarTrapUpDownProc_45F630

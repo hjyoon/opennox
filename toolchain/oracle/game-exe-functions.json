@@ -6468,6 +6468,13 @@
       "purpose": "Checks the language, key press and IME composition length before removing the last committed UTF-16 unit."
     },
     {
+      "name": "filterEntryFieldKeyCharacter_487F2D",
+      "address": "0x00487F2D",
+      "size": 51,
+      "sha256": "6c432ecdc508ab705937aa1a2f38ffb262a76a7ad15c23e993fd87bd2081861d",
+      "purpose": "Applies the digit or alphanumeric classification to a translated key character before updating the edit field."
+    },
+    {
       "name": "drawColorEntryField_488160",
       "address": "0x00488160",
       "size": 917,
@@ -33850,6 +33857,13 @@
       "size": 23,
       "sha256": "85156f4c3aae70f2384b246c08d9526fa06f098beafe794968df3b46ecc3b745",
       "purpose": "Invokes the signed 32-bit CRT wide long parser, whose overflow path saturates before server options narrow the result to the stored byte or word. PE32 file offset 0x16782E."
+    },
+    {
+      "name": "classifyWideEntryCharacter_567C37",
+      "address": "0x00567C37",
+      "size": 31,
+      "sha256": "20a93a38596e42e1feceabda1ff556c412a3d2d22793cc4b5b3ff80d7da8322d",
+      "purpose": "Selects the wide character digit and alphanumeric classification masks used by the edit field."
     },
     {
       "name": "formatFixedNumber_568B45",

@@ -62,7 +62,7 @@ func (h *Handler) KeyToWChar(scan keybind.Key) uint16 {
 		return 0
 	}
 	text := h.textMap[scan]
-	if h.modKey != 0 && h.IsPressed(h.modKey) {
+	if h.altGrActive() {
 		return text.altGr
 	}
 	upper := h.KeyModShift() || h.k.capsLock && scanCodeCapsLetter(text.lower)
@@ -73,6 +73,16 @@ func (h *Handler) KeyToWChar(scan keybind.Key) uint16 {
 		return text.upper
 	}
 	return text.lower
+}
+
+// AltAccentActive reports whether the OpenNox accent shortcuts take over
+// character translation for the currently held modifiers.
+func (h *Handler) AltAccentActive() bool {
+	return h.KeyModAlt() && !h.altGrActive()
+}
+
+func (h *Handler) altGrActive() bool {
+	return h.modKey != 0 && h.IsPressed(h.modKey)
 }
 
 // scanCodeCapsLetter matches the original C locale classification for the

@@ -145,22 +145,28 @@ func entryFieldSetText(d *EntryFieldData, text string) {
 	d.TextLengths = uint32(n)
 }
 
-func entryFieldAppend(d *EntryFieldData, ch uint16) bool {
-	if d.DigitsOnly != 0 && !unicode.IsDigit(rune(ch)) {
-		return false
-	}
-	if d.AlphanumericOnly != 0 && !unicode.IsLetter(rune(ch)) && !unicode.IsDigit(rune(ch)) {
-		return false
+func entryFieldAppend(d *EntryFieldData, ch uint16, unicodeInput bool) {
+	if d.DigitsOnly != 0 || d.AlphanumericOnly != 0 {
+		// GAME.EXE uses the C locale classification table for values below
+		// 256 and platform Unicode classification for wider code units.
+		digit := ch >= '0' && ch <= '9'
+		letter := (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
+		if unicodeInput || ch > 0xff {
+			digit = unicode.IsDigit(rune(ch))
+			letter = unicode.IsLetter(rune(ch))
+		}
+		if !digit && (d.DigitsOnly != 0 || !letter) {
+			return
+		}
 	}
 	n := entryFieldLen(d)
 	if n >= entryFieldTypedLimit(d) {
-		return false
+		return
 	}
 	d.Text[n] = ch
 	n++
 	d.Text[n] = 0
 	entryFieldSetLen(d, n)
-	return true
 }
 
 // EntryFieldOnChar accepts SDL/IME text input for the currently focused edit
@@ -177,7 +183,7 @@ func EntryFieldOnChar(win *Window, ch uint16) bool {
 		d.CharacterInputPending = 0
 	case 7, '\b', '\t', 11, 12:
 	default:
-		entryFieldAppend(d, ch)
+		entryFieldAppend(d, ch, true)
 		// SDL sends the committed text after the platform clears its preedit.
 		entryFieldClearComposition(d)
 	}
@@ -318,7 +324,7 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 		if lang := inp.Language(); lang == 6 || lang == 8 {
 			return RawEventResp(1)
 		}
-		entryFieldAppend(d, ch)
+		entryFieldAppend(d, ch, inp.AltAccentActive())
 		return RawEventResp(1)
 	}
 	return RawEventResp(0)

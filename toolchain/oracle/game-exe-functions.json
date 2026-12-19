@@ -6069,11 +6069,25 @@
       "purpose": "Updates the DirectInput text translator state for Caps Lock and Shift or translates a scan code through the active layout."
     },
     {
+      "name": "translateAltGrKeyState_47F983",
+      "address": "0x0047F983",
+      "size": 63,
+      "sha256": "e8f5a2a7f09b71126e83d1410a08d9e6d8847647377ab3fbd8a7ffa227aebcb6",
+      "purpose": "Updates the AltGr modifier as its scan code is translated, or reads the AltGr character column while that modifier is active."
+    },
+    {
       "name": "updateCapsLock_47FA1E",
       "address": "0x0047FA1E",
       "size": 60,
       "sha256": "49d4601edbee8c37b1252e9cbb4382653b1f9421aabab7456eb34b9821ff4717",
       "purpose": "Toggles the legacy case modifier from the previous unsuppressed Caps Lock key state, then marks that state handled."
+    },
+    {
+      "name": "translateShiftKeyState_47FA5A",
+      "address": "0x0047FA5A",
+      "size": 27,
+      "sha256": "87a1b9eacda21762f8379012050a5574e29f37da5973edde7145a2c4acb1397a",
+      "purpose": "Stores the translated Shift key's physical state in the shared Shift modifier word."
     },
     {
       "name": "readQueuedKeyEvent_47FA80",

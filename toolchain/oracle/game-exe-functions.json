@@ -2212,6 +2212,13 @@
       "purpose": "Stores the full packed DWORD at renderer offset 236 for widget text and the two passes of highlighted text."
     },
     {
+      "name": "setPackedPrimitiveColor_434460",
+      "address": "0x00434460",
+      "size": 17,
+      "sha256": "49a69365d3a390086d0af2af19cf8c25824c4403cccbdda7785377efd05e29b5",
+      "purpose": "Stores both pixel words at renderer offset 244. PE32 file offset 0x034460."
+    },
+    {
       "name": "reset_round_end_display_timer_435570",
       "address": "0x00435570",
       "size": 17,
@@ -2987,6 +2994,13 @@
       "size": 23,
       "sha256": "10c9c026ad765035d97426f0c032749c6381bf5d434401e8e30d0cac3486579a",
       "purpose": "Selects the question mark and XORs its first-pass RGB555 ink with 5555h when bit 3 of the original backbuffer copy counter is set. PE32 file offset 0x0408A0."
+    },
+    {
+      "name": "clearPackedScreen_440900",
+      "address": "0x00440900",
+      "size": 76,
+      "sha256": "5e7adb73b00f643af2827109483e65c8f25c6c94d38ae5d08c128d0dcfed1f0d",
+      "purpose": "Repeats the full primary color DWORD across each framebuffer row. PE32 file offset 0x040900."
     },
     {
       "name": "consoleShowInfo_4414E0",
@@ -9107,6 +9121,20 @@
       "purpose": "Handles the first-host dialog activation and applies the selected connection type and network update rate. PE32 file offset 0x09CA60."
     },
     {
+      "name": "drawPackedBorder_49CC70",
+      "address": "0x0049CC70",
+      "size": 184,
+      "sha256": "556b4132cc751c5d834856e55f8ca5241052c807a7117df6f678ac7ea9f0f996",
+      "purpose": "Checks the rectangle against the clip and dispatches the four opaque primitive spans in order. PE32 file offset 0x09CC70."
+    },
+    {
+      "name": "drawPackedRectangle_49CE30",
+      "address": "0x0049CE30",
+      "size": 216,
+      "sha256": "2af8717d64bf2fc7a9b45333029e48d660b67a64862af587363b987a50d05982",
+      "purpose": "Clips the rectangle and forwards both pixel words through the selected fill or through the full-screen clear. PE32 file offset 0x09CE30."
+    },
+    {
       "name": "callTextRectSmoothing_49D190",
       "address": "0x0049D190",
       "size": 35,
@@ -9119,6 +9147,13 @@
       "size": 25,
       "sha256": "8117b8f9a78e0e9b8c866e4426032737a260bbfb116a6cea93749b1f7dbd4707",
       "purpose": "Forwards the destination, packed color and byte count to the pixel fill callback in PE32 slot 00713200. PE32 file offset 0x09D1C0."
+    },
+    {
+      "name": "fillPackedPixelRows_49D270",
+      "address": "0x0049D270",
+      "size": 115,
+      "sha256": "6c448e33f89d064cd2b94f408f4b1d0343c3b54f93b7ef58137ff7cad6a5572d",
+      "purpose": "Writes whole color pairs from the clipped origin and a low word at the end of odd RGB555 rows. PE32 file offset 0x09D270."
     },
     {
       "name": "smoothBitmapGlyph_49E060",
@@ -9168,6 +9203,20 @@
       "size": 68,
       "sha256": "37dae80f0912caf0693311370c03031ac47fa6aa1ea9e2ae0f75a57fca2abe72",
       "purpose": "Use inclusive primitive clipping limits, write one packed-color pixel and leave X in EAX. PE32 file offset 0x09F010."
+    },
+    {
+      "name": "drawPackedHorizontalLine_49F180",
+      "address": "0x0049F180",
+      "size": 140,
+      "sha256": "abc18a528af3bfb426dc4ab76bda22b34aa6e317bc756c5ef6918077b30ac667",
+      "purpose": "Aligns the RGB555 destination with one low word, writes color pairs, and finishes a remaining low word. PE32 file offset 0x09F180."
+    },
+    {
+      "name": "drawPackedVerticalLine_49F420",
+      "address": "0x0049F420",
+      "size": 119,
+      "sha256": "0297a3b294660ed14e4ab1278393dff16504de29d03299ce205531470dc71adb",
+      "purpose": "Writes the low word of the primitive color down the clipped RGB555 column. PE32 file offset 0x09F420."
     },
     {
       "name": "nox_client_copyRect_49F6F0",

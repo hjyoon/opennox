@@ -318,6 +318,10 @@ func (p *RenderData) Color2() color.Color {
 	return noxcolor.RGBA5551(p.secondaryPrimitiveColor)
 }
 
+func (p *RenderData) Color2Packed() uint32 {
+	return p.secondaryPrimitiveColor
+}
+
 func (p *RenderData) SetColor(value color.Color) { // nox_xxx_drawSetColor_4343E0
 	p.primitiveColor = noxcolor.ToRGBA5551Color(value).Color32()
 }

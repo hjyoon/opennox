@@ -17,6 +17,21 @@ func fillPackedPixels(dst []uint16, color uint16) {
 	}
 }
 
+func fillPackedPixelPairs(dst []uint16, word uint32) {
+	low, high := uint16(word), uint16(word>>16)
+	if low == high {
+		fillPackedPixels(dst, low)
+		return
+	}
+	end := len(dst) &^ 1
+	for i := 0; i < end; i += 2 {
+		dst[i], dst[i+1] = low, high
+	}
+	if end < len(dst) {
+		dst[end] = low
+	}
+}
+
 func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
 	data := r.Data()
 	if data.Clip() {
@@ -31,6 +46,11 @@ func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
 }
 
 func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.drawLineHorizontalPacked(x1, y, x2, pixel|(pixel<<16), r.Data().IsAlphaEnabled())
+}
+
+func (r *NoxRender) drawLineHorizontalPacked(x1, y, x2 int, word uint32, blend bool) {
 	xmin, xmax := x1, x2
 	if xmin > xmax {
 		xmin, xmax = xmax, xmin
@@ -55,10 +75,9 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 		}
 	}
 	pix := r.PixBuffer()
-	cl16 := noxcolor.ToRGBA5551Color(cl)
-	if r.Data().IsAlphaEnabled() {
-		bc := SplitColor(cl16)
-		alpha := uint16(r.Data().Alpha())
+	if blend {
+		bc := SplitColor(noxcolor.RGBA5551(word))
+		alpha := uint16(d.Alpha())
 		for x := xmin; x <= xmax; x++ {
 			ind := pix.PixOffset(x, y)
 			c := SplitColor16(pix.Pix[ind])
@@ -73,7 +92,12 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 	first := max(xmin, pix.Rect.Min.X) - pix.Rect.Min.X
 	last := min(xmax, pix.Rect.Max.X-1) - pix.Rect.Min.X
 	if first <= last {
-		fillPackedPixels(row[first:last+1], uint16(cl16))
+		// GAME.EXE 0049F1E5 writes one low word before the aligned DWORDs.
+		if pix.PixOffset(pix.Rect.Min.X+first, y)&1 != 0 {
+			row[first] = uint16(word)
+			first++
+		}
+		fillPackedPixelPairs(row[first:last+1], word)
 	}
 }
 
@@ -146,6 +170,16 @@ func (r *NoxRender) DrawPointRad(p image.Point, rad int, cl color.Color) {
 }
 
 func (r *NoxRender) DrawBorder(x, y, w, h int, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.drawBorderPacked(x, y, w, h, pixel|(pixel<<16), r.Data().IsAlphaEnabled())
+}
+
+// DrawBorderPacked follows the RGB555 line dispatch at GAME.EXE 0049CC70.
+func (r *NoxRender) DrawBorderPacked(x, y, w, h int, word uint32) {
+	r.drawBorderPacked(x, y, w, h, word, false)
+}
+
+func (r *NoxRender) drawBorderPacked(x, y, w, h int, word uint32, blend bool) {
 	if w == 0 || h == 0 {
 		return
 	}
@@ -158,10 +192,11 @@ func (r *NoxRender) DrawBorder(x, y, w, h int, cl color.Color) {
 	}
 	x2 := x + w - 1
 	y2 := y + h - 1
-	r.DrawLineHorizontal(x, y, x2, cl)
-	r.drawLineVertical(x2, y+1, y2, cl)
-	r.DrawLineHorizontal(x, y2, x+w-2, cl)
-	r.drawLineVertical(x, y+1, y+h-2, cl)
+	low := noxcolor.RGBA5551(word)
+	r.drawLineHorizontalPacked(x, y, x2, word, blend)
+	r.drawLineVertical(x2, y+1, y2, low)
+	r.drawLineHorizontalPacked(x, y2, x+w-2, word, blend)
+	r.drawLineVertical(x, y+1, y+h-2, low)
 }
 
 func (r *NoxRender) ClearPoints() {
@@ -415,45 +450,40 @@ func (r *NoxRender) clipToRect2(p1, p2 *image.Point) bool {
 }
 
 func (r *NoxRender) DrawRectFilledOpaque(x, y, w, h int, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.DrawRectFilledOpaquePacked(x, y, w, h, pixel|(pixel<<16))
+}
+
+// DrawRectFilledOpaquePacked preserves both RGB555 words of the original
+// primitive color, including the low word used at the end of an odd span.
+// GAME.EXE 0049CE30, 0049D270 and 00440900.
+func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 	if w <= 0 || h <= 0 {
 		return
 	}
 	d := r.Data()
-	rx, ry := x, y
-	rw, rh := w, h
+	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+w, y+h)}
 	if d.Clip() {
-		rc := image.Rect(x, y, x+w, y+h)
-		out := rc.Intersect(d.ImageClipBounds())
-		if out.Empty() {
-			return
-		}
-		ry = out.Min.Y
-		rx = out.Min.X
-		rw = out.Dx()
-		rh = out.Dy()
+		rect = rect.Intersect(d.ImageClipBounds())
 	}
-	sz := r.PixBuffer().Rect
-	if rx == 0 && ry == 0 && rw == sz.Dx() && rh == sz.Dy() {
-		r.ClearScreen(cl)
-	} else {
-		r.drawRectFilledOpaque(rx, ry, rw, rh, cl)
-	}
-}
-
-func (r *NoxRender) drawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 	pix := r.PixBuffer()
-	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+w, y+h)}.Intersect(pix.Rect)
+	fullScreen := rect.Min == (image.Point{}) && rect.Size() == pix.Rect.Size()
+	rect = rect.Intersect(pix.Rect)
 	if rect.Empty() {
 		return
 	}
-	c := uint16(noxcolor.ToRGBA5551Color(cl))
-	if r.Data().IsAlphaEnabled() {
-		r.blendHalfRectangle_49D540(rect, c)
+	if !fullScreen && d.IsAlphaEnabled() {
+		r.blendHalfRectangle_49D540(rect, uint16(word))
+		return
+	}
+	// Adjacent tight rows may be filled together when the word phase repeats.
+	if rect == pix.Rect && pix.Stride == rect.Dx() && (rect.Dx()&1 == 0 || uint16(word) == uint16(word>>16)) {
+		fillPackedPixelPairs(pix.Pix[:rect.Dx()*rect.Dy()], word)
 		return
 	}
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
 	for yy := rect.Min.Y; yy < rect.Max.Y; yy++ {
-		fillPackedPixels(pix.Row(yy)[first:end], c)
+		fillPackedPixelPairs(pix.Row(yy)[first:end], word)
 	}
 }
 

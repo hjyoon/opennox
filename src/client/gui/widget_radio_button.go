@@ -168,13 +168,13 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	box := image.Pt(pos.X+4, pos.Y+win.SizeVal.Y/2-5)
 	if setControlPrimitiveColor(r, backgroundColor) {
-		r.DrawRectFilledOpaque(box.X, box.Y, 10, 10, r.Data().Color2())
+		r.DrawRectFilledOpaquePacked(box.X, box.Y, 10, 10, r.Data().Color2Packed())
 	}
 	if setControlPrimitiveColor(r, borderColor) {
-		r.DrawBorder(box.X, box.Y, 10, 10, r.Data().Color2())
+		r.DrawBorderPacked(box.X, box.Y, 10, 10, r.Data().Color2Packed())
 	}
 	if draw.StateFlags&controlStateSelected != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
-		r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, r.Data().Color2())
+		r.DrawRectFilledOpaquePacked(box.X+1, box.Y+1, 8, 8, r.Data().Color2Packed())
 	}
 	drawRadioButtonCaption_4A88FD(win, draw, nil, pos, false)
 	return 1

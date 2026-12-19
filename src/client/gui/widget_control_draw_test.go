@@ -100,11 +100,11 @@ func TestPlainControlDrawAgainstGameEXE(t *testing.T) {
 		}
 		clear(pixels.Pix)
 		render.SetPixBuffer(pixels)
-		render.Data().SetColor2(noxcolor.RGBA5551(initial & 0xffff))
+		render.Data().SetColor2Packed(initial)
 		if got := proc(win, &draw); got != 1 {
 			t.Fatalf("%s draw response = %d, want 1", tc.Kind, got)
 		}
-		color := noxcolor.ToRGBA5551Color(render.Data().Color2()).Color32()
+		color := render.Data().Color2Packed()
 		if color != tc.FinalColor {
 			stateDifferences++
 			if stateDifferences <= 5 {
@@ -116,14 +116,13 @@ func TestPlainControlDrawAgainstGameEXE(t *testing.T) {
 		render.SetPixBuffer(reference)
 		for _, op := range tc.Drawn {
 			x, y, w, h := op.Coords[0], op.Coords[1], op.Coords[2], op.Coords[3]
-			color := noxcolor.RGBA5551(op.Color)
 			switch op.Kind {
 			case "border":
-				render.DrawBorder(x, y, w, h, color)
+				render.DrawBorderPacked(x, y, w, h, op.Color)
 			case "fill":
-				render.DrawRectFilledOpaque(x, y, w, h, color)
+				render.DrawRectFilledOpaquePacked(x, y, w, h, op.Color)
 			case "vector":
-				render.DrawVector(image.Pt(x, y), image.Pt(w, h), color)
+				render.DrawVector(image.Pt(x, y), image.Pt(w, h), noxcolor.RGBA5551(op.Color))
 			default:
 				t.Fatalf("unknown GAME.EXE primitive %q", op.Kind)
 			}

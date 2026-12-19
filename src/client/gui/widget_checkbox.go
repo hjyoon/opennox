@@ -121,13 +121,13 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	x1 := x + 4
 	y1 := y + win.SizeVal.Y/2 - 5
 	if setControlPrimitiveColor(r, backgroundColor) {
-		r.DrawRectFilledOpaque(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2())
+		r.DrawRectFilledOpaquePacked(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2Packed())
 	}
 	if setControlPrimitiveColor(r, borderColor) {
-		r.DrawBorder(x1, y1, 10, 10, r.Data().Color2())
+		r.DrawBorderPacked(x1, y1, 10, 10, r.Data().Color2Packed())
 	}
 	if draw.StateFlags&controlStateSelected != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
-		r.DrawRectFilledOpaque(x1+1, y1+1, 8, 8, r.Data().Color2())
+		r.DrawRectFilledOpaquePacked(x1+1, y1+1, 8, 8, r.Data().Color2Packed())
 		if setControlPrimitiveColor(r, borderColor) {
 			r.DrawVector(image.Pt(x1, y1), image.Pt(9, 9), r.Data().Color2())
 			r.DrawVector(image.Pt(x1, y1+9), image.Pt(9, -9), r.Data().Color2())

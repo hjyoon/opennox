@@ -121,10 +121,10 @@ func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 		backgroundColor = draw.DisColorVal
 	}
 	if setControlPrimitiveColor(r, borderColor) {
-		r.DrawBorder(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2())
+		r.DrawBorderPacked(x, y, win.SizeVal.X, win.SizeVal.Y, r.Data().Color2Packed())
 	}
 	if setControlPrimitiveColor(r, backgroundColor) {
-		r.DrawRectFilledOpaque(x+1, y+1, win.SizeVal.X-2, win.SizeVal.Y-2, r.Data().Color2())
+		r.DrawRectFilledOpaquePacked(x+1, y+1, win.SizeVal.X-2, win.SizeVal.Y-2, r.Data().Color2Packed())
 	}
 	drawButtonCaption_4A826E(r, win, draw, gpos)
 	return 1

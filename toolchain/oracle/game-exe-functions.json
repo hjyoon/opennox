@@ -3556,6 +3556,13 @@
       "purpose": "Dispatches the dialog playback phase and checks the requested and playing voice addresses before deciding to fade."
     },
     {
+      "name": "applyDialogVolume_44D5C0",
+      "address": "0x0044D5C0",
+      "size": 120,
+      "sha256": "65f15c1bf32672a5bc742726c6113dbc4959c5da11841f1f0225743a2dd8abe3",
+      "purpose": "Scales dialog volume through the dialog, fade and master levels with truncation at each multiplication, then clears the two update flags before calling Miles."
+    },
+    {
       "name": "closeDialogStream_44D640",
       "address": "0x0044D640",
       "size": 27,
@@ -3568,6 +3575,13 @@
       "size": 381,
       "sha256": "1fc6d4741f7c4dec3ecd3933402fe909391868ecd397057eaf767548f3259655",
       "purpose": "Reads the borrowed filename after closing the previous stream and uses it for local and CD fallback attempts."
+    },
+    {
+      "name": "startDialogStream_44D7E0",
+      "address": "0x0044D7E0",
+      "size": 45,
+      "sha256": "30f8a4db442d5bf807be04614ed27121e1b5046397e62cad8b9fb8ad3da55497",
+      "purpose": "Applies volume to the original nonzero handle, then reloads the dialog stream handle before calling Miles start."
     },
     {
       "name": "clearDialogRequest_44D8F0",

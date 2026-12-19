@@ -192,18 +192,21 @@ func (d *Dialog) ClearDialogRequest_44D8F0() {
 }
 
 func (d *Dialog) ApplyDialogVolume_44D5C0(stream ail.Stream, dialogVolume int) {
-	if stream != 0 {
-		outputVolume := ((*d.masterVolumeTimers_59ACE8).Timers[0].Current >> 16) *
-			((d.fadeTimers_69F330.Timers[0].Current >> 16) *
-				((d.volumeTimers_69F398.Timers[0].Current >> 16) *
-					uint32(dialogVolume) /
-					0x4000) /
-				0x4000) /
-			0x4000
-		d.fadeTimers_69F330.Timers[0].Flags &= 0xFFFFFFFD
-		(*d.volumeControlTimers_5A4FE4).Timers[0].Flags &= 0xFFFFFFFD
-		stream.SetVolume(int(127 * outputVolume / 100))
+	if stream == 0 {
+		return
 	}
+	const fullVolume = 0x4000
+	dialogLevel := d.volumeTimers_69F398.Timers[0].Current >> 16
+	fade := &d.fadeTimers_69F330.Timers[0]
+	fadeLevel := fade.Current >> 16
+	// 0044D5C0 truncates after each successive volume multiplication.
+	volume := dialogLevel * uint32(dialogVolume) / fullVolume
+	volume = fadeLevel * volume / fullVolume
+	masterLevel := (*d.masterVolumeTimers_59ACE8).Timers[0].Current >> 16
+	volume = masterLevel * volume / fullVolume
+	fade.Flags &^= 2
+	(*d.volumeControlTimers_5A4FE4).Timers[0].Flags &^= 2
+	stream.SetVolume(int(127 * volume / 100))
 }
 
 func (d *Dialog) UpdateDialogAudio_44D3A0() {
@@ -335,6 +338,7 @@ func (d *Dialog) startDialogStream_44D7E0(volume int) int {
 		return 0
 	}
 	d.ApplyDialogVolume_44D5C0(stream, volume)
-	stream.Start()
+	// 0044D7F4 reads the current handle after the volume callback.
+	d.GetStream().Start()
 	return 1
 }

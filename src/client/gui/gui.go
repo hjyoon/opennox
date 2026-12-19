@@ -179,6 +179,7 @@ type GUI struct {
 	alloc         alloc.ClassT[Window]
 	highAddresses bool
 	listBoxColor  func(int) (uint32, bool)
+	spriteDrawer  func(*noxrender.Image, image.Point)
 
 	captured *Window
 	stack    *windowRef
@@ -206,6 +207,19 @@ func (g *GUI) SetBorders(b Borders) {
 
 func (g *GUI) SetListBoxColorLookup(lookup func(int) (uint32, bool)) {
 	g.listBoxColor = lookup
+}
+
+// SetSpriteDrawer installs the client sprite entry point for GUI drawing.
+func (g *GUI) SetSpriteDrawer(draw func(*noxrender.Image, image.Point)) {
+	g.spriteDrawer = draw
+}
+
+func (g *GUI) drawSpriteAt(img *noxrender.Image, pos image.Point) {
+	if g.spriteDrawer != nil {
+		g.spriteDrawer(img, pos)
+		return
+	}
+	g.r.DrawImage16(img, pos)
 }
 
 func (g *GUI) Render() *noxrender.NoxRender {

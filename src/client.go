@@ -42,6 +42,7 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 		srv:    srv,
 		r:      NewNoxRender(cl.Render()),
 	}
+	cl.GUI.SetSpriteDrawer(c.r.DrawImageAt)
 	c.r.BindBackBufferCopyCounter(memmap.PtrUint32(0x973A20, backBufferCopyCounterOffset_973C10))
 	c.Client.ExtClient = unsafe.Pointer(c)
 	c.info.Init(c)

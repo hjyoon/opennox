@@ -75,22 +75,23 @@ func controlImageLayers(render *noxrender.NoxRender, draw *WindowData, enabled b
 	return render.Bag.AsImage(backgroundHandle), render.Bag.AsImage(overlayHandle)
 }
 
-func drawControlImageLayer(render *noxrender.NoxRender, img *noxrender.Image, origin image.Point, offsets *WindowData) {
+func drawControlImageLayer(g *GUI, img *noxrender.Image, origin image.Point, offsets *WindowData) {
 	if img != nil {
-		render.DrawImage16(img, origin.Add(offsets.ImgPtVal))
+		g.drawSpriteAt(img, origin.Add(offsets.ImgPtVal))
 	}
 }
 
 // Checkbox and radio callbacks read the selected bit and image after drawing
 // the background, using each widget's source for the live image offsets.
 func drawToggleControlImages(win *Window, draw, offsets *WindowData, origin image.Point) {
-	render := win.GUI().Render()
+	g := win.GUI()
+	render := g.Render()
 	background, overlay := controlImageLayers(render, draw, win.Flags.IsEnabled())
-	drawControlImageLayer(render, background, origin, offsets)
+	drawControlImageLayer(g, background, origin, offsets)
 	if draw.StateFlags&controlStateSelected != 0 {
 		overlay = render.Bag.AsImage(draw.SelImageHnd)
 	}
-	drawControlImageLayer(render, overlay, origin, offsets)
+	drawControlImageLayer(g, overlay, origin, offsets)
 }
 
 func drawControlCaption(render *noxrender.NoxRender, draw *WindowData, face font.Face, pos image.Point, width int) {

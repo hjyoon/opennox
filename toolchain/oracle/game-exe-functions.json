@@ -6069,6 +6069,13 @@
       "purpose": "Releases cached auxiliary images and the original shared PCX conversion buffers. PE32 file offset 0x07D150."
     },
     {
+      "name": "drawSpriteWithState_47D2C0",
+      "address": "0x0047D2C0",
+      "size": 175,
+      "sha256": "82bfb4e2f0d1c4b3e7d33c78cc3e87ecfd095f0bef9ddcdfd08fc1bd9e99c3ed",
+      "purpose": "Draws a sprite through the one-shot clip and position tracking path, then restores the clip and clears temporary sprite flags. PE32 file offset 0x07D2C0."
+    },
+    {
       "name": "setSpriteBottomCrop_47D370",
       "address": "0x0047D370",
       "size": 16,

@@ -133,7 +133,8 @@ func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 // drawButtonWithImage_4A8380 picks the button sprites before drawing its caption.
 // GAME.EXE PE32 file offset 0x0A8380.
 func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
-	r := win.GUI().Render()
+	g := win.GUI()
+	r := g.Render()
 	enabled := win.Flags.IsEnabled()
 	background, overlay := controlImageLayers(r, draw, enabled)
 	if enabled && draw.StateFlags&buttonStatePressed != 0 {
@@ -141,8 +142,8 @@ func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
 	}
 	position := win.GlobalPos()
 	offsets := win.DrawData()
-	drawControlImageLayer(r, background, position, offsets)
-	drawControlImageLayer(r, overlay, position, offsets)
+	drawControlImageLayer(g, background, position, offsets)
+	drawControlImageLayer(g, overlay, position, offsets)
 	drawButtonCaption_4A826E(r, win, draw, position)
 	return 1
 }

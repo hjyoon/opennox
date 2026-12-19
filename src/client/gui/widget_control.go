@@ -6,6 +6,11 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
+const (
+	controlStateHighlighted uint32 = 0x2
+	controlStateSelected    uint32 = 0x4
+)
+
 func notifyControlPointer(win *Window, code int, value uintptr) {
 	win.DrawData().Window.DispatchWindowMessage(AsWindowPointerEvent(code, win.C(), value))
 }
@@ -20,13 +25,33 @@ func handleControlCaptionAndFocus(win *Window, event WindowEvent) WindowEventRes
 	switch event := event.(type) {
 	case WindowFocus:
 		if !event.Focused() {
-			win.DrawData().StateFlags &^= 0x2
+			win.DrawData().StateFlags &^= controlStateHighlighted
 		}
 		return notifyControlFocus(win, event)
 	case *StaticTextSetText:
 		win.DrawData().setControlCaption_4A9261(event)
 	}
 	return RawEventResp(0)
+}
+
+func handleControlHover(win *Window, event WindowEvent) bool {
+	code := event.EventCode()
+	if code != EventMouseEnter && code != EventMouseLeave {
+		return false
+	}
+	draw := win.DrawData()
+	if draw.Style.Has(StyleMouseTrack) {
+		entering := code == EventMouseEnter
+		draw.SetStateFlags(controlStateHighlighted, entering)
+		position, _ := event.EventArgsC()
+		if entering {
+			notifyControlPointer(win, EventControlMouseEnter, position)
+			win.Focus()
+		} else {
+			notifyControlPointer(win, EventControlMouseLeave, position)
+		}
+	}
+	return true
 }
 
 func setControlPrimitiveColor(render *noxrender.NoxRender, word uint32) bool {

@@ -10,6 +10,8 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
+const buttonStatePressed uint32 = 0x4 // Window draw state at PE32 +0x24.
+
 func NewButtonRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, draw *WindowData) *Window {
 	btn := g.NewWindowRaw(parent, status, px, py, w, h, handleButtonFocusAndText_4A9250)
 	if btn == nil {
@@ -58,12 +60,12 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.pressWord() != KeyReleaseWord {
-				win.DrawData().StateFlags |= 0x4
+				win.DrawData().StateFlags |= buttonStatePressed
 				return RawEventResp(1)
 			}
-			if win.DrawData().StateFlags&0x4 != 0 {
+			if win.DrawData().StateFlags&buttonStatePressed != 0 {
 				notifyControlPointer(win, EventControlActivated, 0)
-				win.DrawData().StateFlags &^= 0x4
+				win.DrawData().StateFlags &^= buttonStatePressed
 			}
 			return RawEventResp(1)
 		default:
@@ -72,15 +74,15 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 	case *WindowMouseState:
 		switch e.State {
 		case input.NOX_MOUSE_LEFT_DOWN:
-			win.DrawData().StateFlags |= 0x4
+			win.DrawData().StateFlags |= buttonStatePressed
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
-			if (win.DrawData().StateFlags & 4) == 0 {
+			if win.DrawData().StateFlags&buttonStatePressed == 0 {
 				return RawEventResp(0)
 			}
 			packedMousePosition, _ := e.EventArgsC()
 			notifyControlPointer(win, EventControlActivated, packedMousePosition)
-			win.DrawData().StateFlags &^= 0x4
+			win.DrawData().StateFlags &^= buttonStatePressed
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			packedMousePosition, _ := e.EventArgsC()
@@ -90,28 +92,13 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(0)
 		}
 	default:
-		switch e.EventCode() {
-		case EventMouseEnter:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags |= 0x2
-				packedMousePosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseEnter, packedMousePosition)
-				win.Focus()
-			}
-			return RawEventResp(1)
-		case EventMouseLeave:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags &^= 0x2
-				packedMousePosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseLeave, packedMousePosition)
-			}
-			if win.DrawData().StateFlags&0x4 != 0 {
-				win.DrawData().StateFlags &^= 0x4
-			}
-			return RawEventResp(1)
-		default:
+		if !handleControlHover(win, e) {
 			return RawEventResp(0)
 		}
+		if e.EventCode() == EventMouseLeave {
+			win.DrawData().StateFlags &^= buttonStatePressed
+		}
+		return RawEventResp(1)
 	}
 }
 
@@ -125,9 +112,9 @@ func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 	gpos := win.GlobalPos()
 	x, y := gpos.X, gpos.Y
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&4 != 0 {
+		if draw.StateFlags&buttonStatePressed != 0 {
 			backgroundColor = draw.SelColorVal
-		} else if draw.StateFlags&2 != 0 {
+		} else if draw.StateFlags&controlStateHighlighted != 0 {
 			borderColor = draw.HlColorVal
 		}
 	} else {
@@ -153,9 +140,9 @@ func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&4 != 0 {
+		if draw.StateFlags&buttonStatePressed != 0 {
 			fgImg = r.Bag.AsImage(draw.SelImageHnd)
-		} else if draw.StateFlags&2 != 0 {
+		} else if draw.StateFlags&controlStateHighlighted != 0 {
 			fgImg = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {

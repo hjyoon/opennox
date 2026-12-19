@@ -28,7 +28,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 	if e.EventCode() != EventRadioButtonSelect {
 		return handleControlCaptionAndFocus(win, e)
 	}
-	if win.DrawData().StateFlags&0x4 == 0 {
+	if win.DrawData().StateFlags&controlStateSelected == 0 {
 		notifyParent, _ := e.EventArgsC()
 		parent := win.Parent()
 		if uint32(notifyParent) == 1 {
@@ -61,14 +61,14 @@ func radioButtonSelectParent(win, parent *Window, toggle bool) {
 		group := win.DrawData().Group()
 		for it := parent.LastChild(); it != nil; it = it.Prev() {
 			if it != win && it.DrawData().Group() == group {
-				it.DrawData().StateFlags &^= 0x4
+				it.DrawData().StateFlags &^= controlStateSelected
 			}
 		}
 	}
 	if toggle {
-		win.DrawData().StateFlags ^= 0x4
+		win.DrawData().StateFlags ^= controlStateSelected
 	} else {
-		win.DrawData().StateFlags |= 0x4
+		win.DrawData().StateFlags |= controlStateSelected
 	}
 }
 
@@ -79,7 +79,7 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyTab, keybind.KeyRight, keybind.KeyDown, keybind.KeyUp, keybind.KeyLeft:
 			return RawEventResp(1)
 		case keybind.KeyEnter, keybind.KeySpace:
-			if e.pressWord() == KeyPressWord && win.DrawData().StateFlags&0x4 == 0 {
+			if e.pressWord() == KeyPressWord && win.DrawData().StateFlags&controlStateSelected == 0 {
 				parent := win.Parent()
 				notifyControlPointer(win, EventControlActivated, 0)
 				radioButtonSelectParent(win, parent, true)
@@ -94,8 +94,8 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
 			parent := win.Parent()
-			if win.DrawData().StateFlags&0x4 != 0 {
-				if win.DrawData().StateFlags&0x2 != 0 {
+			if win.DrawData().StateFlags&controlStateSelected != 0 {
+				if win.DrawData().StateFlags&controlStateHighlighted != 0 {
 					return RawEventResp(1)
 				}
 				return RawEventResp(0)
@@ -112,25 +112,10 @@ func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(0)
 		}
 	default:
-		switch e.EventCode() {
-		case EventMouseEnter:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags |= 0x2
-				packedMousePosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseEnter, packedMousePosition)
-				win.Focus()
-			}
+		if handleControlHover(win, e) {
 			return RawEventResp(1)
-		case EventMouseLeave:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags &^= 0x2
-				packedMousePosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseLeave, packedMousePosition)
-			}
-			return RawEventResp(1)
-		default:
-			return RawEventResp(0)
 		}
+		return RawEventResp(0)
 	}
 }
 
@@ -176,7 +161,7 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	borderColor := draw.EnColorVal
 	backgroundColor := draw.BgColorVal
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&0x2 != 0 {
+		if draw.StateFlags&controlStateHighlighted != 0 {
 			borderColor = draw.HlColorVal
 		}
 	} else {
@@ -190,7 +175,7 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	if setControlPrimitiveColor(r, borderColor) {
 		r.DrawBorder(box.X, box.Y, 10, 10, r.Data().Color2())
 	}
-	if draw.StateFlags&0x4 != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
+	if draw.StateFlags&controlStateSelected != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
 		r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, r.Data().Color2())
 	}
 	drawRadioButtonCaption_4A88FD(win, draw, nil, false)
@@ -209,7 +194,7 @@ func RadioButtonDrawImageWithFont(win *Window, draw *WindowData, face font.Face)
 	fg := r.Bag.AsImage(draw.EnImageHnd)
 	bg := r.Bag.AsImage(draw.BgImageHnd)
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&0x2 != 0 {
+		if draw.StateFlags&controlStateHighlighted != 0 {
 			fg = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {
@@ -219,7 +204,7 @@ func RadioButtonDrawImageWithFont(win *Window, draw *WindowData, face font.Face)
 	if bg != nil {
 		r.DrawImage16(bg, pos)
 	}
-	if draw.StateFlags&0x4 != 0 {
+	if draw.StateFlags&controlStateSelected != 0 {
 		if selected := r.Bag.AsImage(draw.SelImageHnd); selected != nil {
 			r.DrawImage16(selected, pos)
 		}

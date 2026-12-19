@@ -69,7 +69,7 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 		case keybind.KeyEnter, keybind.KeySpace:
 			if e.pressWord() == KeyPressWord {
 				notifyControlPointer(win, EventControlActivated, 0)
-				win.DrawData().StateFlags ^= 4
+				win.DrawData().StateFlags ^= controlStateSelected
 			}
 			return RawEventResp(1)
 		default:
@@ -80,12 +80,12 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 		case input.NOX_MOUSE_LEFT_DOWN:
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
-			if (win.DrawData().StateFlags & 2) == 0 {
+			if win.DrawData().StateFlags&controlStateHighlighted == 0 {
 				return RawEventResp(0)
 			}
 			packedPosition, _ := e.EventArgsC()
 			notifyControlPointer(win, EventControlActivated, packedPosition)
-			win.DrawData().StateFlags ^= 4
+			win.DrawData().StateFlags ^= controlStateSelected
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
 			packedPosition, _ := e.EventArgsC()
@@ -95,25 +95,10 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(0)
 		}
 	default:
-		switch e.EventCode() {
-		case EventMouseEnter:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags |= 0x2
-				packedPosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseEnter, packedPosition)
-				win.Focus()
-			}
+		if handleControlHover(win, e) {
 			return RawEventResp(1)
-		case EventMouseLeave:
-			if win.DrawData().Style.Has(StyleMouseTrack) {
-				win.DrawData().StateFlags &^= 0x2
-				packedPosition, _ := e.EventArgsC()
-				notifyControlPointer(win, EventControlMouseLeave, packedPosition)
-			}
-			return RawEventResp(1)
-		default:
-			return RawEventResp(0)
 		}
+		return RawEventResp(0)
 	}
 }
 
@@ -127,7 +112,7 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&2 != 0 {
+		if draw.StateFlags&controlStateHighlighted != 0 {
 			borderColor = draw.HlColorVal
 		}
 	} else {
@@ -141,7 +126,7 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	if setControlPrimitiveColor(r, borderColor) {
 		r.DrawBorder(x1, y1, 10, 10, r.Data().Color2())
 	}
-	if draw.StateFlags&4 != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
+	if draw.StateFlags&controlStateSelected != 0 && setControlPrimitiveColor(r, draw.SelColorVal) {
 		r.DrawRectFilledOpaque(x1+1, y1+1, 8, 8, r.Data().Color2())
 		if setControlPrimitiveColor(r, borderColor) {
 			r.DrawVector(image.Pt(x1, y1), image.Pt(9, 9), r.Data().Color2())
@@ -173,7 +158,7 @@ func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 	x := pos.X
 	y := pos.Y + win.SizeVal.Y/2
 	if win.Flags.IsEnabled() {
-		if draw.StateFlags&2 != 0 {
+		if draw.StateFlags&controlStateHighlighted != 0 {
 			overlayImage = r.Bag.AsImage(draw.HlImageHnd)
 		}
 	} else {
@@ -184,7 +169,7 @@ func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 	if backgroundImage != nil {
 		r.DrawImage16(backgroundImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 	}
-	if draw.StateFlags&0x4 != 0 {
+	if draw.StateFlags&controlStateSelected != 0 {
 		selectedImage := r.Bag.AsImage(draw.SelImageHnd)
 		if selectedImage != nil {
 			r.DrawImage16(selectedImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))

@@ -2247,6 +2247,13 @@
       "purpose": "Formats and draws the map name, coordinates, and localized player level and class from the original wide buffer. PE32 file offset 0x036F50."
     },
     {
+      "name": "syncClientHUDVisibility_437100",
+      "address": "0x00437100",
+      "size": 126,
+      "sha256": "87b5c80238fc10d5a334553055a052cb6ef838923d071582c66db18462b1ff4b",
+      "purpose": "Publishes the applied visibility, then rereads the live visibility after each window update and before canceling drags."
+    },
+    {
       "name": "nox_draw_getViewport_437250",
       "address": "0x00437250",
       "size": 6,
@@ -4569,6 +4576,13 @@
       "size": 21,
       "sha256": "92cad29bb76fe021eeb2e1295d27f48f7eea45ce09363a5ea9cd11a134874959",
       "purpose": "Zero-extends the low index byte and stores a binary32 stat modifier in the original table. PE32 file offset 0x067470."
+    },
+    {
+      "name": "setInventoryWeaponHUDVisible_4674B0",
+      "address": "0x004674B0",
+      "size": 43,
+      "sha256": "1427a43e89939239388247fb7410f03ca864a58684c9a2f64c9facfa3c431304",
+      "purpose": "Shows or hides the weapon HUD stored at PE32 006D7BD0."
     },
     {
       "name": "sub_462740_call_467650",

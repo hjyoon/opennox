@@ -73,7 +73,7 @@ func sub_467490(value C.int) C.int {
 }
 
 //export nox_window_set_visible_unk5
-func nox_window_set_visible_unk5(visible C.int) { Nox_window_set_visible_unk5(int(visible)) }
+func nox_window_set_visible_unk5(visible C.int) { SetInventoryWeaponHUDVisible_4674B0(int(visible)) }
 
 //export nox_xxx_cliUseCurePoison_4674E0
 func nox_xxx_cliUseCurePoison_4674E0(thingType C.int) { useInventoryPotion(int32(thingType)) }

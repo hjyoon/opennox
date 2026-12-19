@@ -26,7 +26,8 @@ func Nox_xxx_playerAnimCheck_4372B0() int {
 	return bool2int(player == nil || player.AnimationState == 1 || player.AnimationState == 2 || player.AnimationState == 51)
 }
 
-func Nox_window_set_visible_unk5(visible int) {
+// SetInventoryWeaponHUDVisible_4674B0 updates the weapon HUD at PE32 006D7BD0.
+func SetInventoryWeaponHUDVisible_4674B0(visible int) {
 	inventoryWindowOwner.weaponHUD.SetHidden(int32(visible) == 0)
 }
 

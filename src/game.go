@@ -1021,7 +1021,7 @@ func nox_game_guiInit_473680() error {
 	if !renderGUIEnabled_59ABBC || noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.SetClientMeterVisible_4721A0(0)
 		legacy.SetQuickbarVisible_460EA0(0)
-		legacy.Nox_window_set_visible_unk5(0)
+		legacy.SetInventoryWeaponHUDVisible_4674B0(0)
 		legacy.SetBookListVisible_45D500(0)
 		legacy.UpdateCTFHUDVisibility_455A00(0)
 		legacy.UpdateFlagBallHUDVisibility_455F10(0)

@@ -15,7 +15,7 @@ import (
 const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 
 // ClientHUDVisibilityAppliedOffset_69A5CC records the visibility propagated by 0043711C.
-const ClientHUDVisibilityAppliedOffset_69A5CC = 811064
+const ClientHUDVisibilityAppliedOffset_69A5CC = 0x69A5CC - 0x5D4594
 
 const (
 	progressOverlayStartupFrame                 = 2                   // GAME.EXE 00436594 makes frame two a trigger.
@@ -55,15 +55,15 @@ func SyncClientHUDVisibility_437100() {
 		return
 	}
 	*applied = show
-	visible := show != 0
-	setClientMeterVisibility_4721A0(visible)
-	setQuickbarVisible(visible)
-	Nox_window_set_visible_unk5(int(show))
-	updateBookVisibility_45D500(visible)
-	updateCTFHUDVisibility_455A00(visible)
-	updateFlagBallHUDVisibility_455F10(visible)
-	UpdateFPSCounterVisibility_4706C0(int(show))
-	if !visible {
+	SetClientMeterVisible_4721A0(int(show))
+	// 00437126 through 0043716C reload the visibility word after each callback.
+	SetQuickbarVisible_460EA0(Nox_client_getRenderGUI())
+	SetInventoryWeaponHUDVisible_4674B0(Nox_client_getRenderGUI())
+	SetBookListVisible_45D500(Nox_client_getRenderGUI())
+	UpdateCTFHUDVisibility_455A00(Nox_client_getRenderGUI())
+	UpdateFlagBallHUDVisibility_455F10(Nox_client_getRenderGUI())
+	UpdateFPSCounterVisibility_4706C0(int(int32(Nox_client_getRenderGUI())))
+	if int32(Nox_client_getRenderGUI()) == 0 {
 		CancelInventoryAndSpellDrag_478000()
 	}
 }

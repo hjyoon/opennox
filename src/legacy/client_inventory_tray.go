@@ -4,8 +4,6 @@ import (
 	"image"
 	"strconv"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -68,7 +66,7 @@ func drawInventoryWindow_463430(win *gui.Window) int {
 // drawInventoryPlayerTitle_4636BB draws the original WCHAR caption in a
 // 196-pixel-wide box. GAME.EXE PE32 file offset 0x0636BB.
 func drawInventoryPlayerTitle_4636BB(render Render2, x, y int32) {
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
 	title := memmap.PtrUint16(0x5D4594, inventoryPlayerTitleOffset_6D7C50)
 	drawWrappedTextNative_43FAF0(render, nil, title, wrappedTextRect(x+13, y+17, 196, 0), noxrender.TextPlain)
 }
@@ -101,7 +99,7 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 			draw(frames[gameFrame()%uint32(len(frames))], x-58, y-53)
 		}
 		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, 1050012)))
-		render.Data().SetTextColor(noxcolor.RGBA5551(memmap.Uint32(0x852978, 0)))
+		render.Data().SetTextColorPacked(memmap.Uint32(0x852978, defaultPaleYellowColorOffset_852978))
 		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), text, image.Pt(int(x+20), int(y+9)))
 		*memmap.PtrT[[4]int32](0x5D4594, 1049812) = [4]int32{x - 30, y - 20, x + 30, y + 20}
 	}

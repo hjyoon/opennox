@@ -8,7 +8,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
-	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -79,7 +78,7 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 		return 1
 	}
 	render := GetClient().R2()
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	render.Data().SetTextColorPacked(clientRenderColors.white)
 	weapon, shield := inventoryAlternateWeaponDrawable(), InventoryAlternateShieldDrawable()
 	if weapon != nil && shield != nil {
 		drawInventoryAlternatePair(win, weapon, shield)
@@ -96,7 +95,9 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 		}
 	}
 	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
-	render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, image.Pt(int(x+22), int(y+41)))
+	if key != "" {
+		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, image.Pt(int(x+22), int(y+41)))
+	}
 	return 1
 }
 
@@ -104,7 +105,7 @@ func drawInventoryTray(x, y int32) int32 {
 	render := GetClient().R2()
 	drawInventoryImage(render, inventoryImageSpecialTray, x, y)
 	gold := strconv.Itoa(int(int32(clientUIWords.localPlayerGold_6D7C2C)))
-	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.yellow))
+	render.Data().SetTextColorPacked(clientRenderColors.yellow)
 	font := render.GetFonts().AsFont(inventorySmallFont_6D8068)
 	width := int32(render.GetStringSizeWrapped(font, gold, 0).X)
 	render.DrawString(font, gold, image.Pt(int(x-width+43), int(y+36)))
@@ -140,14 +141,14 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	data.SetAlpha(0x40)
 	durability, maximum := float64(drawable.ItemDurability), float64(drawable.ItemMaxDurability)
 	color := uint32(0x80000000)
-	if durability < maximum*memmap.Float64(0x581450, 9608) {
-		color = memmap.Uint32(0x85B3FC, 940)
+	if durability < maximum*memmap.Float64(0x581450, criticalWeaponDurabilityOffset_5839D8) {
+		color = memmap.Uint32(0x85B3FC, DefaultRedColorOffset_85B7A8)
 	} else if durability < maximum*math.Float64frombits(uint64(legacyWords.doubleHalfBits_583998)) {
 		color = clientRenderColors.yellow
 	}
 	if color != 0x80000000 {
-		data.SetColor2(noxcolor.RGBA5551(color))
-		render.DrawRectFilledOpaque(int(x), int(y), 50, 50, data.Color2())
+		data.SetColor2Packed(color)
+		render.DrawRectFilledOpaquePacked(int(x), int(y), 50, 50, color)
 	}
 	data.SetAlpha(0x80)
 	switch {
@@ -175,12 +176,12 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	}
 	font := render.GetFonts().AsFont(inventorySmallFont_6D8068)
 	if cell.count > 1 {
-		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+		data.SetTextColorPacked(clientRenderColors.white)
 		render.DrawString(font, strconv.Itoa(int(cell.count)), image.Pt(int(x+6), int(y+6)))
 	}
 	if drawable.ObjClass&0x13001000 != 0 && item.CurrentCharges >= 0 {
 		text := strconv.Itoa(int(item.CurrentCharges))
-		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.skyBlue))
+		data.SetTextColorPacked(clientRenderColors.skyBlue)
 		width := int32(render.GetStringSizeWrapped(font, text, 0).X)
 		render.DrawString(font, text, image.Pt(int(x-width+44), int(y+6)))
 	}

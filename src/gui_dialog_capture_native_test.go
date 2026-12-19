@@ -44,7 +44,7 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 			}
 			focusAfterDestroy := false
 			prior.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-				if change, ok := ev.(gui.WindowFocus); ok && bool(change) {
+				if change, ok := ev.(gui.WindowFocus); ok && change.Focused() {
 					focusAfterDestroy = dialog.Flags.Has(gui.StatusDestroyed)
 					return gui.RawEventResp(1)
 				}

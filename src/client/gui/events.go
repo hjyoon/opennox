@@ -84,11 +84,8 @@ func init() {
 		}
 		return WindowNewChild{ID: uint(childIDWord)}
 	})
-	RegisterWindowEvent(WindowFocus(false), func(focusedWord, reservedWord uintptr) WindowEvent {
-		if reservedWord != 0 {
-			panic("unexpected event")
-		}
-		return WindowFocus(focusedWord != 0)
+	RegisterWindowEvent(WindowFocusLost, func(focusedWord, _ uintptr) WindowEvent {
+		return WindowFocus(uint32(focusedWord))
 	})
 }
 
@@ -328,17 +325,19 @@ func (ev WindowNewChild) EventArgsC() (uintptr, uintptr) {
 	return uintptr(ev.ID), 0
 }
 
-var _ WindowEvent = WindowFocus(false)
+var _ WindowEvent = WindowFocusLost
 
-type WindowFocus bool
+// WindowFocus carries the original focus word. A nonzero word denotes focus.
+type WindowFocus uint32
 
-func (WindowFocus) EventCode() int { return EventWindowFocus }
-func (ev WindowFocus) EventArgsC() (uintptr, uintptr) {
-	if ev {
-		return 1, 0
-	}
-	return 0, 0
-}
+const (
+	WindowFocusLost   WindowFocus = 0
+	WindowFocusGained WindowFocus = 1
+)
+
+func (WindowFocus) EventCode() int                    { return EventWindowFocus }
+func (ev WindowFocus) Focused() bool                  { return ev != WindowFocusLost }
+func (ev WindowFocus) EventArgsC() (uintptr, uintptr) { return uintptr(ev), 0 }
 
 type WindowEventResp interface {
 	EventRespC() uintptr

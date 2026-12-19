@@ -19,7 +19,7 @@ func TestInputCfgRestoreFocusCEntry(t *testing.T) {
 	var backgroundFocus, promptBlur int
 	background := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if focus, ok := ev.(gui.WindowFocus); ok {
-			if focus {
+			if focus.Focused() {
 				backgroundFocus++
 			}
 			return gui.RawEventResp(1)
@@ -28,7 +28,7 @@ func TestInputCfgRestoreFocusCEntry(t *testing.T) {
 	})
 	prompt := g.NewWindowRaw(nil, gui.StatusEnabled, 10, 10, 80, 40, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if focus, ok := ev.(gui.WindowFocus); ok {
-			if !focus {
+			if !focus.Focused() {
 				promptBlur++
 			}
 			return gui.RawEventResp(1)

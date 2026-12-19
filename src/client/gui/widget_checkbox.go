@@ -49,21 +49,7 @@ func NewCheckBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int
 }
 
 func checkboxMessageProc_4A92C0(win *Window, e WindowEvent) WindowEventResp {
-	switch e := e.(type) {
-	case WindowFocus:
-		if !e {
-			win.DrawData().StateFlags &^= 0x2
-		}
-		// TODO
-		focused, _ := e.EventArgsC()
-		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focused, uintptr(win.ID())))
-		return RawEventResp(1)
-	case *StaticTextSetText:
-		win.DrawData().setControlCaption_4A9261(e)
-		return RawEventResp(0)
-	default:
-		return RawEventResp(0)
-	}
+	return handleControlCaptionAndFocus(win, e)
 }
 
 func installCheckboxCallbacks_4A8E60(win *Window) {

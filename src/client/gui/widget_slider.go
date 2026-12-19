@@ -395,8 +395,7 @@ func sliderInput(win *Window, event WindowEvent) WindowEventResp {
 // GAME.EXE PE32 file offsets 0x0B5038 and 0x0B5400.
 func HandleSliderFocus_4B5038(win *Window, focusWord uint32) WindowEventResp {
 	win.DrawData().SetStateFlags(0x2, focusWord != 0)
-	notifySliderOwner(win, AsWindowEvent(EventControlFocusChanged, uintptr(focusWord), uintptr(win.ID())))
-	return RawEventResp(1)
+	return notifyControlFocus(win, WindowFocus(focusWord))
 }
 
 // HandleSliderInput_4B4860 handles the horizontal and vertical controls.

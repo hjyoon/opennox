@@ -25,31 +25,18 @@ func (d *RadioButtonData) CWidgetData() unsafe.Pointer {
 // RadioButtonProcPre is the native-width implementation of
 // nox_xxx_wndRadioButtonProcPre_4A93C0.
 func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
-	switch e := e.(type) {
-	case *StaticTextSetText:
-		win.DrawData().setControlCaption_4A9261(e)
-		return RawEventResp(0)
-	case WindowFocus:
-		if !e {
-			win.DrawData().StateFlags &^= 0x2
-		}
-		focusWord, _ := e.EventArgsC()
-		radioButtonNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
-		return RawEventResp(1)
-	default:
-		if e.EventCode() != EventRadioButtonSelect {
-			return RawEventResp(0)
-		}
+	if e.EventCode() != EventRadioButtonSelect {
+		return handleControlCaptionAndFocus(win, e)
+	}
+	if win.DrawData().StateFlags&0x4 == 0 {
 		notifyParent, _ := e.EventArgsC()
 		parent := win.Parent()
-		if win.DrawData().StateFlags&0x4 == 0 {
-			if notifyParent == 1 {
-				notifyControlPointer(win, EventControlActivated, 0)
-			}
-			radioButtonSelectParent(win, parent, false)
+		if uint32(notifyParent) == 1 {
+			notifyControlPointer(win, EventControlActivated, 0)
 		}
-		return RawEventResp(0)
+		radioButtonSelectParent(win, parent, false)
 	}
+	return RawEventResp(0)
 }
 
 // RadioButtonInit installs callbacks without routing a Window pointer through
@@ -62,12 +49,6 @@ func RadioButtonInit(win *Window) {
 		win.SetAllFuncs(handleRadioButtonInput_4A84E0, drawRadioButtonWithImage_4A8A20, nil)
 	} else {
 		win.SetAllFuncs(handleRadioButtonInput_4A84E0, drawRadioButtonWithoutImage_4A8820, nil)
-	}
-}
-
-func radioButtonNotify(win *Window, code int, firstArg, secondArg uintptr) {
-	if parent := win.DrawData().Window; parent != nil {
-		parent.DispatchWindowMessage(AsWindowEvent(code, firstArg, secondArg))
 	}
 }
 

@@ -9961,6 +9961,13 @@
       "purpose": "Uses the inline WCHAR buffer and original packed color to draw the image checkbox caption. PE32 file offset 0x0A911C."
     },
     {
+      "name": "handleButtonFocusAndText_4A9250",
+      "address": "0x004A9250",
+      "size": 107,
+      "sha256": "47b8d2c42632d05fe7409f8a164749693bc25406a73d3c8cdb4faf663d6b3ebd",
+      "purpose": "Updates the button caption or forwards the original focus and window ID words after clearing highlight on blur."
+    },
+    {
       "name": "setControlCaption_4A9261",
       "address": "0x004A9261",
       "size": 36,
@@ -9968,11 +9975,25 @@
       "purpose": "Copies up to 63 WCHARs, zero-fills the copied region after a short source, and terminates the full button caption. PE32 file offset 0x0A9261."
     },
     {
+      "name": "checkboxMessageProc_4A92C0",
+      "address": "0x004A92C0",
+      "size": 107,
+      "sha256": "7e083020188776f013cddc545c52bb539c69a4046c94cf34cf124372aee248c2",
+      "purpose": "Updates the checkbox caption or forwards the original focus and window ID words after clearing highlight on blur."
+    },
+    {
       "name": "setCheckboxCaption_4A92D1",
       "address": "0x004A92D1",
       "size": 36,
       "sha256": "b16733c948ad078fc94d8dd6227c37648159d50930b92fb5544275e038c8ae75",
       "purpose": "Handles event 0x4001 with the same bounded copy and termination in the checkbox caption. PE32 file offset 0x0A92D1."
+    },
+    {
+      "name": "radioButtonMessageProc_4A93C0",
+      "address": "0x004A93C0",
+      "size": 224,
+      "sha256": "81f4658204370cbcbfbcd57b675f97813537de46044650625fdd2bc22dc7ec98",
+      "purpose": "Handles programmatic radio selection, the caption, and focus notifications with the original focus and window ID words."
     },
     {
       "name": "setRadioButtonCaption_4A9446",

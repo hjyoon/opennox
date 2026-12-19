@@ -208,16 +208,15 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 		}
 		return RawEventResp(0)
 	case WindowFocus:
-		win.DrawData().SetStateFlags(0x6, bool(ev))
-		if !bool(ev) && d != nil {
+		focused := ev.Focused()
+		win.DrawData().SetStateFlags(0x6, focused)
+		if !focused && d != nil {
 			entryFieldClearComposition(d)
 		}
 		if win.GUI().inp != nil {
-			win.GUI().inp.SetTextInput(bool(ev))
+			win.GUI().inp.SetTextInput(focused)
 		}
-		focusWord, _ := ev.EventArgsC()
-		entryFieldNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
-		return RawEventResp(1)
+		return notifyControlFocus(win, ev)
 	}
 	if d == nil {
 		return RawEventResp(0)

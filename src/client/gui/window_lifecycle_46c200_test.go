@@ -30,7 +30,7 @@ func TestDestroyWindowDeliversOriginalLifecycleMessages_46C200(t *testing.T) {
 	win := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 30, 30, func(win *Window, event WindowEvent) WindowEventResp {
 		switch event := event.(type) {
 		case WindowFocus:
-			if bool(event) {
+			if event.Focused() {
 				return RawEventResp(1)
 			}
 			calls = append(calls, "focus lost")
@@ -62,7 +62,7 @@ func TestDestroyWindowDeliversOriginalLifecycleMessages_46C200(t *testing.T) {
 	if !slices.Equal(calls, []string{"focus lost"}) {
 		t.Fatalf("logical destruction calls = %v", calls)
 	}
-	if resp := win.DispatchWindowMessage(WindowFocus(true)); resp != nil {
+	if resp := win.DispatchWindowMessage(WindowFocusGained); resp != nil {
 		t.Fatal("a destroyed window accepted an ordinary focus message")
 	}
 	g.FreeDestroyed()

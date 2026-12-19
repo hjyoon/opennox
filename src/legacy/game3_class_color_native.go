@@ -149,7 +149,7 @@ func nox_xxx_wndRadioButtonProcPre_4A93C0(w *C.nox_window, e C.int, a, b C.uintp
 	var event gui.WindowEvent
 	switch e {
 	case 23:
-		event = gui.WindowFocus(a != 0)
+		event = gui.AsWindowEvent(gui.EventWindowFocus, uintptr(a), uintptr(b))
 	case 16385:
 		// Preserve raw UTF-16 and the original63-word read bound.
 		src := (*uint16)(alloc.PointerFromNativeWord(uintptr(a)))

@@ -16,7 +16,7 @@ import (
 )
 
 func acceptKeyboardFocus(_ *Window, ev WindowEvent) WindowEventResp {
-	if ev == WindowFocus(true) {
+	if ev == WindowFocusGained {
 		return RawEventResp(1)
 	}
 	return nil

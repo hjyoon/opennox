@@ -1087,12 +1087,11 @@ func scrollListBoxToRow_4A39C7(list *ScrollListBoxData, row int) {
 }
 
 // setListBoxFocus_4A311C updates the focus bit before notifying the draw owner.
-// The owner receives the signed window ID word and the original focus word.
+// The owner receives the window's 32-bit ID and the original focus word.
 // GAME.EXE PE32 file offset 0x0A311C.
 func setListBoxFocus_4A311C(win *Window, focusWord uint32) WindowEventResp {
 	win.DrawData().SetStateFlags(0x2, focusWord != 0)
-	scrollListBoxNotifyOwner(win, AsWindowEvent(EventControlFocusChanged, uintptr(focusWord), uintptr(uint32(win.ID()))))
-	return RawEventResp(1)
+	return notifyControlFocus(win, WindowFocus(focusWord))
 }
 
 // handleListBoxWindowMessage_4A30D0 dispatches list and window messages.

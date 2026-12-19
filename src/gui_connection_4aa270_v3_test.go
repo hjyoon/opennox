@@ -198,7 +198,7 @@ func TestConnectionSelector4AA270Construction(t *testing.T) {
 	if st.top.SlideOutStartCallback != legacy.GetConnectionOutStart4AA450() || st.top.SlideOutDoneCallback != legacy.GetConnectionOutDone4AA490() || st.top.AfterSlideOutCallback != nil {
 		t.Fatal("animation C callback wiring differs")
 	}
-	if gui.EventRespInt(f.root.DispatchInputEvent(gui.WindowFocus(true))) != 123 {
+	if gui.EventRespInt(f.root.DispatchInputEvent(gui.WindowFocusGained)) != 123 {
 		t.Error("shared key handler not installed")
 	}
 	if !f.root.GetFlags().Has(gui.StatusActive) {
@@ -429,7 +429,7 @@ func TestConnectionSelector4AA270HoverAndUnknownEvents(t *testing.T) {
 	if gui.EventRespInt(f.root.DispatchWindowMessage(&WindowControlMouseEnter{Control: f.root.ChildByID(421)})) != 1 || !reflect.DeepEqual(f.sounds, []sound.ID{sound.SoundShellSelect}) {
 		t.Fatal("hover feedback differs")
 	}
-	if f.root.DispatchWindowMessage(gui.WindowFocus(true)) != nil || f.next != 0 || len(f.routes) != 0 {
+	if f.root.DispatchWindowMessage(gui.WindowFocusGained) != nil || f.next != 0 || len(f.routes) != 0 {
 		t.Fatal("unknown event was handled as a click")
 	}
 }

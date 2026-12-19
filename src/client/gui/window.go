@@ -615,10 +615,10 @@ func (win *Window) notifyFocusLost_46B525() {
 		wasRunning := ext.cleanupRunning
 		ext.cleanupRunning = true
 		defer func() { ext.cleanupRunning = wasRunning }()
-		win.callWindowMessageProc_46B490(WindowFocus(false), ext)
+		win.callWindowMessageProc_46B490(WindowFocusLost, ext)
 		return
 	}
-	win.DispatchWindowMessage(WindowFocus(false))
+	win.DispatchWindowMessage(WindowFocusLost)
 }
 
 func (win *Window) callWindowMessageProc_46B490(e WindowEvent, ext *windowExt) WindowEventResp {

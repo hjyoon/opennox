@@ -134,7 +134,7 @@ func showWestwoodOnline() bool {
 	st.name.SetInputProc(westwoodEntryKeys(st.password))
 	st.password.SetInputProc(westwoodEntryKeys(st.name))
 	st.password.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if focus, ok := ev.(gui.WindowFocus); ok && bool(focus) && st.useSavedPassword {
+		if focus, ok := ev.(gui.WindowFocus); ok && focus.Focused() && st.useSavedPassword {
 			st.useSavedPassword = false
 			gui.SetEntryFieldValue(win, "")
 		}

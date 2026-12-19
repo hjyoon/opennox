@@ -24,20 +24,7 @@ func NewButtonRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, 
 }
 
 func handleButtonFocusAndText_4A9250(win *Window, e WindowEvent) WindowEventResp {
-	switch e := e.(type) {
-	case WindowFocus:
-		if !e {
-			win.DrawData().StateFlags &^= 0x2
-		}
-		focusWord, _ := e.EventArgsC()
-		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focusWord, uintptr(win.ID())))
-		return RawEventResp(1)
-	case *StaticTextSetText:
-		win.DrawData().setControlCaption_4A9261(e)
-		return RawEventResp(0)
-	default:
-		return RawEventResp(0)
-	}
+	return handleControlCaptionAndFocus(win, e)
 }
 
 func installButtonCallbacks_4A8340(win *Window) {
@@ -61,10 +48,6 @@ func SetChildButtonImages_4B5700(container *Window, background, disabled, enable
 	draw.DisImageHnd = disabled
 	draw.SelImageHnd = selected
 	draw.HlImageHnd = highlight
-}
-
-func notifyControlPointer(win *Window, code int, value uintptr) {
-	win.DrawData().Window.DispatchWindowMessage(AsWindowPointerEvent(code, win.C(), value))
 }
 
 func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {

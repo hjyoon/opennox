@@ -116,7 +116,7 @@ func TestEntryFieldConstructorAndFocusOriginal(t *testing.T) {
 			alloc.StrCopyZero16(d.Text[entryFieldTextBlockUnits:], "한글")
 			d.TextLengths = 2<<16 | 3
 			for _, focus := range tc.FocusOrder {
-				if !EventRespBool(win.DispatchWindowMessage(WindowFocus(focus != 0))) {
+				if !EventRespBool(win.DispatchWindowMessage(WindowFocus(focus))) {
 					t.Fatal("entry declined focus notification")
 				}
 			}

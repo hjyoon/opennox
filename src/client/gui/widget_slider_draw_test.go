@@ -39,7 +39,7 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 			}
 			defer func() { win.Destroy(); g.FreeDestroyed() }()
 			if tc.focused {
-				win.DispatchWindowMessage(WindowFocus(true))
+				win.DispatchWindowMessage(WindowFocusGained)
 			}
 			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)

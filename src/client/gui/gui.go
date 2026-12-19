@@ -300,7 +300,7 @@ func (g *GUI) Focus(win *Window) {
 	}
 	g.focused = win
 	for cur := win; cur != nil; cur = cur.Parent() {
-		if EventRespBool(cur.DispatchWindowMessage(WindowFocus(true))) {
+		if EventRespBool(cur.DispatchWindowMessage(WindowFocusGained)) {
 			return
 		}
 	}

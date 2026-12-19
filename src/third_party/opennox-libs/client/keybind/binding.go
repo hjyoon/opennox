@@ -1,6 +1,7 @@
 package keybind
 
 import (
+	"math/rand"
 	"strings"
 
 	"github.com/opennox/libs/strman"
@@ -14,8 +15,17 @@ type BindEvent struct {
 	Title string
 }
 
+// KeyCaption is the displayed title and its original localization entry.
+// Captions compare equal when they use the same variant or the same literal key.
+type KeyCaption struct {
+	Text    string
+	variant *strman.Variant
+	literal Key
+}
+
 type Binding struct {
 	keysByTitle map[string]Key
+	keyCaptions map[Key]KeyCaption
 	events      struct {
 		list    []BindEvent
 		byKey   map[Event]*BindEvent
@@ -25,9 +35,14 @@ type Binding struct {
 }
 
 func New(sm *strman.StringManager) *Binding {
-	kb := &Binding{keysByTitle: make(map[string]Key, len(keys.list))}
+	kb := &Binding{
+		keysByTitle: make(map[string]Key, len(keys.list)),
+		keyCaptions: make(map[Key]KeyCaption, len(keys.list)),
+	}
 	for _, key := range keys.list {
-		title := bindingTitleKey(key.Code.Title(sm))
+		caption := key.loadCaption(sm)
+		kb.keyCaptions[key.Code] = caption
+		title := bindingTitleKey(caption.Text)
 		if _, exists := kb.keysByTitle[title]; !exists {
 			kb.keysByTitle[title] = key.Code
 		}
@@ -37,6 +52,30 @@ func New(sm *strman.StringManager) *Binding {
 	kb.loadStrings(sm)
 	kb.index()
 	return kb
+}
+
+func (key *keyDesc) loadCaption(sm *strman.StringManager) KeyCaption {
+	id := key.titleStringID()
+	if id == "" {
+		text, _, _ := strings.Cut(key.Title, "\x00")
+		return KeyCaption{Text: text, literal: key.Code}
+	}
+	entry, ok := sm.Get(id)
+	if !ok || len(entry.Vals) == 0 {
+		return KeyCaption{Text: sm.GetString(id), literal: key.Code}
+	}
+	index := 0
+	if len(entry.Vals) > 1 {
+		index = rand.Intn(len(entry.Vals))
+	}
+	variant := &entry.Vals[index]
+	text, _, _ := strings.Cut(variant.Str, "\x00")
+	return KeyCaption{Text: text, variant: variant}
+}
+
+// CaptionForKey returns the title loaded for the current catalog.
+func (kb *Binding) CaptionForKey(key Key) KeyCaption {
+	return kb.keyCaptions[key]
 }
 
 func (kb *Binding) loadStrings(sm *strman.StringManager) {

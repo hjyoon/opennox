@@ -685,6 +685,11 @@ func inputLatencyCompensation_42E630() uint32 {
 }
 
 func (c *CtrlEventHandler) BindingTitle_42E8E0(event keybind.Event, bindingIndex int) string {
+	return keyTitleByCode_42EA00(c.bindingKey_42E8E0(event, int32(bindingIndex)))
+}
+
+// bindingKey_42E8E0 counts matches with the original signed DWORD decrement.
+func (c *CtrlEventHandler) bindingKey_42E8E0(event keybind.Event, bindingIndex int32) keybind.Key {
 	for binding := c.bindings; binding != nil; binding = binding.next {
 		for _, boundEvent := range binding.events {
 			if boundEvent != event {
@@ -693,12 +698,12 @@ func (c *CtrlEventHandler) BindingTitle_42E8E0(event keybind.Event, bindingIndex
 			bindingIndex--
 			if bindingIndex <= 0 {
 				if key := binding.defKey(); key.IsValid() {
-					return key.Title(strMan)
+					return key
 				}
 			}
 		}
 	}
-	return ""
+	return 0
 }
 
 func (c *CtrlEventHandler) addBinding(ce *CtrlEventBinding) {

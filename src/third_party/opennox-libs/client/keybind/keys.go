@@ -86,14 +86,20 @@ func (k Key) Title(sm *strman.StringManager) string {
 	if b == nil {
 		return sm.GetString(StrmanNA)
 	}
-	sid := b.TitleID
-	if sid == "" {
-		if b.Title != "" {
-			return b.Title
-		}
-		sid = StrmanNA
+	if id := b.titleStringID(); id != "" {
+		return sm.GetString(id)
 	}
-	return sm.GetString(sid)
+	return b.Title
+}
+
+func (b *keyDesc) titleStringID() strman.ID {
+	if b.TitleID != "" {
+		return b.TitleID
+	}
+	if b.Title != "" {
+		return ""
+	}
+	return StrmanNA
 }
 
 // ListKeys lists all keys registered with this package.

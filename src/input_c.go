@@ -88,6 +88,17 @@ func keyByLocalizedTitle_42E960(title string) keybind.Key {
 	return keyBinding.KeyByTitle(title)
 }
 
+// GAME.EXE 0042EA00 reads the cached title populated at 0042EB0A.
+func keyTitleByCode_42EA00(key keybind.Key) string {
+	if keyBinding != nil {
+		return keyBinding.CaptionForKey(key).Text
+	}
+	if key.IsValid() {
+		return key.Title(strMan)
+	}
+	return ""
+}
+
 // GAME.EXE VA 0x42EA40, PE32 file offset 0x02EA40.
 func bindingEventByLocalizedTitle_42EA40(title string) *keybind.BindEvent {
 	return keyBinding.EventByTitle(title)
@@ -128,16 +139,18 @@ func refreshInputBindingLists(scrollOwner, actionLabels, primaryKeys, secondaryK
 		}
 		actionLabels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
 		scrollOwner.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
-		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
-		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
-		if secondaryTitle == "" || secondaryTitle == primaryTitle {
-			secondaryTitle = " "
+		primary := keyBinding.CaptionForKey(c.ctrl.bindingKey_42E8E0(binding.Event, 1))
+		secondary := keyBinding.CaptionForKey(c.ctrl.bindingKey_42E8E0(binding.Event, 2))
+		primaryText, secondaryText := primary.Text, secondary.Text
+		// GAME.EXE 004C3C6B and 004CBCEB compare caption addresses.
+		if secondaryText == "" || secondary == primary {
+			secondaryText = " "
 		}
-		if primaryTitle == "" {
-			primaryTitle = " "
+		if primaryText == "" {
+			primaryText = " "
 		}
-		primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
-		secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
+		primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryText, ColorIndex: -1})
+		secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryText, ColorIndex: -1})
 	}
 }
 

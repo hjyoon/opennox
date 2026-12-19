@@ -1981,6 +1981,20 @@
       "purpose": "the exact seven NOP alignment bytes separating the client shop-interaction sender from the one-byte routine at 0042E8B0"
     },
     {
+      "name": "bindingTitle_42E8E0",
+      "address": "0x0042E8E0",
+      "size": 121,
+      "sha256": "f7ffc0d57b703a673bbe5c3b0790eefb9c3738dd76d46c8ae28320c0fe924dbc",
+      "purpose": "Counts matching bindings with a signed DWORD and returns the localized title of the first key in the selected binding."
+    },
+    {
+      "name": "loadKeyAndBindingCaptions_42EAE0",
+      "address": "0x0042EAE0",
+      "size": 163,
+      "sha256": "2cd3aabacce732b8d36565153695ee2d9421aadef1446295259657bf9cc549a8",
+      "purpose": "Loads localized key and action captions into their original lookup tables."
+    },
+    {
       "name": "freeVideoBag_42F4D0",
       "address": "0x0042F4D0",
       "size": 318,
@@ -10878,6 +10892,13 @@
       "purpose": "the in-game input-config root control event callback with its PE32 switch tables and alignment"
     },
     {
+      "name": "refreshGameInputBindingLists_4C3B70",
+      "address": "0x004C3B70",
+      "size": 316,
+      "sha256": "fbcb456b52f278aed980cff3908b23f617cc0257f81c5bebd8fff5712b517258",
+      "purpose": "Clears and fills the four in-game binding lists and suppresses a secondary title that points to the primary title."
+    },
+    {
       "name": "sub_4C3CD0_and_padding",
       "address": "0x004C3CD0",
       "size": 480,
@@ -11415,6 +11436,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP alignment bytes after the shell input animated start-out callback"
+    },
+    {
+      "name": "refreshMenuInputBindingLists_4CBBF0",
+      "address": "0x004CBBF0",
+      "size": 316,
+      "sha256": "93546b1a7059e444bc890100a2b0f52d98acb359ee1927c9d8a65ef32b8003aa",
+      "purpose": "Clears and fills the four shell binding lists and suppresses a secondary title that points to the primary title."
     },
     {
       "name": "sub_4CBE70_event_cluster",

@@ -247,6 +247,7 @@ func init() {
 	legacy.ClearLegacyInputSlotFrame_416170 = clearLegacyInputSlotFrame_416170
 	legacy.SetLegacyInputSlotFrame_416150 = setLegacyInputSlotFrame_416150
 	legacy.Nox_xxx_keybind_nameByTitle_42E960 = keyByLocalizedTitle_42E960
+	legacy.KeyTitleByCode_42EA00 = keyTitleByCode_42EA00
 	legacy.Nox_xxx_bindevent_bindNameByTitle_42EA40 = bindingEventByLocalizedTitle_42EA40
 	legacy.RefreshGameInputBindingLists_4C3B70 = refreshGameInputBindingLists_4C3B70
 	legacy.RefreshMenuInputBindingLists_4CBBF0 = refreshMenuInputBindingLists_4CBBF0

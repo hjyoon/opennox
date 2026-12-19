@@ -361,7 +361,7 @@ func (p *inputBindingPanel) replaceBinding(keyTitle *uint16, blankTextOffset uin
 	p.captureColumn = nil
 }
 
-func inputKeyTitle(key keybind.Key) string {
+var KeyTitleByCode_42EA00 = func(key keybind.Key) string {
 	if key.IsValid() {
 		return key.Title(GetClient().Strings())
 	}
@@ -375,7 +375,7 @@ func (p *inputBindingPanel) assignKeyboardKey(keyWord uint32) int32 {
 	if !key.IsValid() {
 		return 0
 	}
-	keyTitle := alloc.InternCString16(inputKeyTitle(key))
+	keyTitle := alloc.InternCString16(KeyTitleByCode_42EA00(key))
 	if p.captureColumn != nil {
 		p.replaceBinding(keyTitle, p.keyboardBlankTextOffset)
 	}
@@ -384,7 +384,7 @@ func (p *inputBindingPanel) assignKeyboardKey(keyWord uint32) int32 {
 
 // assignMouseButton uses the mouse blank slots read by GAME.EXE 004C4100 and 004CC3C0.
 func (p *inputBindingPanel) assignMouseButton(buttonWord uint32) int32 {
-	buttonTitle := alloc.InternCString16(inputKeyTitle(keybind.Key(buttonWord)))
+	buttonTitle := alloc.InternCString16(KeyTitleByCode_42EA00(keybind.Key(buttonWord)))
 	if p.captureColumn != nil {
 		p.replaceBinding(buttonTitle, p.mouseBlankTextOffset)
 	}

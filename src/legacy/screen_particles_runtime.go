@@ -12,20 +12,28 @@ import (
 )
 
 type ScreenParticle struct {
-	DrawCallback       unsafe.Pointer  // PE32 offset 0.
-	PaletteIndex       uint32          // PE32 offset 4.
-	GlowColor          uint32          // PE32 offset 8.
-	CoreColor          uint32          // PE32 offset 12.
-	VelocityXFixed     uint32          // PE32 offset 16. 16.16 fixed point.
-	VelocityYFixed     uint32          // PE32 offset 20. 16.16 fixed point.
-	PositionXFixed     uint32          // PE32 offset 24. 16.16 fixed point.
-	PositionYFixed     uint32          // PE32 offset 28. 16.16 fixed point.
-	TrailSpawnFlags    uint32          // PE32 offset 32. The low byte controls secondary sparks.
-	VerticalAccelFixed uint32          // PE32 offset 36. 16.16 fixed point.
-	RadiusAnimation    [4]byte         // PE32 offsets 40–43. Radius, countdown, resize mode, interval.
-	Next               *ScreenParticle // PE32 offset 44.
-	Previous           *ScreenParticle // PE32 offset 48.
+	DrawCallback       unsafe.Pointer  // PE32 +0x00.
+	PaletteIndex       uint32          // PE32 +0x04.
+	GlowColor          uint32          // PE32 +0x08.
+	CoreColor          uint32          // PE32 +0x0C.
+	VelocityXFixed     uint32          // PE32 +0x10. Signed 16.16 fixed point.
+	VelocityYFixed     uint32          // PE32 +0x14. Signed 16.16 fixed point.
+	PositionXFixed     uint32          // PE32 +0x18. Signed 16.16 fixed point.
+	PositionYFixed     uint32          // PE32 +0x1C. Signed 16.16 fixed point.
+	TrailSpawnFlags    uint32          // PE32 +0x20. The low byte controls secondary sparks.
+	VerticalAccelFixed uint32          // PE32 +0x24. Signed 16.16 fixed point.
+	RadiusPixels       byte            // PE32 +0x28.
+	ResizeCountdown    byte            // PE32 +0x29.
+	ResizeMode         byte            // PE32 +0x2A.
+	ResizeInterval     byte            // PE32 +0x2B.
+	Next               *ScreenParticle // PE32 +0x2C.
+	Previous           *ScreenParticle // PE32 +0x30.
 }
+
+const (
+	screenParticleGrowRadius   = 1
+	screenParticleShrinkRadius = 2
+)
 
 var screenParticles, _ = alloc.New(struct {
 	pool_699230              unsafe.Pointer
@@ -123,11 +131,14 @@ func createScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verti
 	particle.PositionXFixed, particle.PositionYFixed = uint32(x)<<16, uint32(y)<<16
 	particle.TrailSpawnFlags = particle.TrailSpawnFlags&^0xff | uint32(byte(trailSpawnFlags))
 	particle.VerticalAccelFixed = uint32(verticalAccel) << 16
-	particle.RadiusAnimation = [4]uint8{uint8(radiusPixels), uint8(resizeInterval), uint8(resizeMode), uint8(resizeInterval)}
+	particle.RadiusPixels = radiusPixels
+	particle.ResizeCountdown, particle.ResizeInterval = resizeInterval, resizeInterval
+	particle.ResizeMode = resizeMode
 	particle.DrawCallback = screenParticleDrawIdentity_489700
 	linkScreenParticle_431680(particle)
-	if particle.VerticalAccelFixed == 0 && particle.RadiusAnimation[1] == 0 {
-		particle.RadiusAnimation[1], particle.RadiusAnimation[2], particle.RadiusAnimation[3] = 3, 2, 3
+	if particle.VerticalAccelFixed == 0 && particle.ResizeCountdown == 0 {
+		particle.ResizeMode = screenParticleShrinkRadius
+		particle.ResizeCountdown, particle.ResizeInterval = 3, 3
 	}
 	return particle
 }
@@ -182,34 +193,36 @@ func drawScreenParticles_431720(viewport *noxrender.Viewport) {
 }
 
 func drawScreenParticle_489700(viewport *noxrender.Viewport, particle *ScreenParticle) int32 {
-	x, y := int32(particle.PositionXFixed>>16), int32(particle.PositionYFixed>>16)
-	if x <= 0 || y <= 0 || int(x) >= viewport.Size.X || int(y) >= viewport.Size.Y {
+	x, y := int32(particle.PositionXFixed)>>16, int32(particle.PositionYFixed)>>16
+	if x <= 0 || y <= 0 || x >= int32(viewport.Size.X) || y >= int32(viewport.Size.Y) {
 		freeScreenParticle_431700(particle)
 		return 0
 	}
 	position := image.Pt(int(x), int(y))
 	renderer := GetClient().R2()
-	renderer.DrawGlow_4B6720(position, noxcolor.RGBA5551(particle.GlowColor), int(particle.RadiusAnimation[0]), int(int8(particle.RadiusAnimation[0])))
-	renderer.Data().SetColor2(noxcolor.RGBA5551(particle.CoreColor))
-	renderer.DrawPoint(position, int(particle.RadiusAnimation[0]>>1), renderer.Data().Color2())
+	radius := int(particle.RadiusPixels)
+	renderer.DrawGlow_4B6720(position, noxcolor.RGBA5551(particle.GlowColor), radius, radius)
+	coreColor := particle.CoreColor
+	renderer.Data().SetColor2Packed(coreColor)
+	renderer.DrawPointPacked(position, int(particle.RadiusPixels>>1), coreColor)
 
 	particle.VelocityYFixed += particle.VerticalAccelFixed
-	if particle.RadiusAnimation[1] != 0 {
-		particle.RadiusAnimation[1]--
-		if particle.RadiusAnimation[1] == 0 {
-			if particle.RadiusAnimation[2] == 1 {
-				particle.RadiusAnimation[0]++
-				if particle.RadiusAnimation[0] >= 4 {
-					particle.RadiusAnimation[2] = 2
+	if particle.ResizeCountdown != 0 {
+		particle.ResizeCountdown--
+		if particle.ResizeCountdown == 0 {
+			if particle.ResizeMode == screenParticleGrowRadius {
+				particle.RadiusPixels++
+				if particle.RadiusPixels >= 4 {
+					particle.ResizeMode = screenParticleShrinkRadius
 				}
 			} else {
-				particle.RadiusAnimation[0]--
-				if particle.RadiusAnimation[0] == 0 {
+				particle.RadiusPixels--
+				if particle.RadiusPixels == 0 {
 					freeScreenParticle_431700(particle)
 					return 0
 				}
 			}
-			particle.RadiusAnimation[1] = particle.RadiusAnimation[3]
+			particle.ResizeCountdown = particle.ResizeInterval
 		}
 	}
 
@@ -217,7 +230,7 @@ func drawScreenParticle_489700(viewport *noxrender.Viewport, particle *ScreenPar
 		resizeInterval := byte(commonRandomIntMinMax(3, 5))
 		radiusPixels := byte(commonRandomIntMinMax(2, 3))
 		trailOffsetX := int32(commonRandomIntMinMax(-2, 2))
-		createScreenParticle_431540(int32(particle.PaletteIndex), x+trailOffsetX, y, 0, 0, 1, radiusPixels, resizeInterval, 2, 2)
+		createScreenParticle_431540(int32(particle.PaletteIndex), x+trailOffsetX, y, 0, 0, 1, radiusPixels, resizeInterval, screenParticleShrinkRadius, 2)
 	}
 	particle.PositionXFixed += particle.VelocityXFixed
 	particle.PositionYFixed += particle.VelocityYFixed

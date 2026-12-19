@@ -10,11 +10,11 @@ import (
 func TestScreenParticleNativeLayout(t *testing.T) {
 	var p ScreenParticle
 	word := unsafe.Sizeof(uintptr(0))
-	radiusAnimation := uintptr(40)
+	radius := uintptr(40)
 	next := uintptr(44)
 	size := uintptr(52)
 	if word == 8 {
-		radiusAnimation = 44
+		radius = 44
 		next = 48
 		size = 64
 	}
@@ -24,7 +24,10 @@ func TestScreenParticleNativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{name: "PaletteIndex", got: unsafe.Offsetof(p.PaletteIndex), want: word},
-		{name: "RadiusAnimation", got: unsafe.Offsetof(p.RadiusAnimation), want: radiusAnimation},
+		{name: "RadiusPixels", got: unsafe.Offsetof(p.RadiusPixels), want: radius},
+		{name: "ResizeCountdown", got: unsafe.Offsetof(p.ResizeCountdown), want: radius + 1},
+		{name: "ResizeMode", got: unsafe.Offsetof(p.ResizeMode), want: radius + 2},
+		{name: "ResizeInterval", got: unsafe.Offsetof(p.ResizeInterval), want: radius + 3},
 		{name: "Next", got: unsafe.Offsetof(p.Next), want: next},
 		{name: "Previous", got: unsafe.Offsetof(p.Previous), want: next + word},
 		{name: "sizeof", got: unsafe.Sizeof(p), want: size},

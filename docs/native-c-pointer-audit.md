@@ -3136,9 +3136,12 @@ scenario directories for these captures.
 The original loop at `431759` reads the callback from the particle's
 first word. It saves the next particle from PE32 offset 44 before
 invoking the callback, which can release the current record. The Go
-loop invokes the stock `489700` body directly and keeps the same order
-for viewport setup and the GUI flag. The public C entry and an external
-callback still take the viewport and particle pointers.
+loop routes that callback identity to `drawScreenParticle_489700`
+and keeps the viewport and GUI flag updates in the same order.
+The positions use signed 16.16 coordinates. The radius, countdown,
+resize mode and interval occupy the original bytes at offsets 40–43.
+The public C entry and an external callback take the viewport and
+particle pointers. [Original comparison G447](original-differences.md)
 
 The strict ABI test checks the C return and release, then traverses
 two live particles that are freed by their Go draw callbacks. The

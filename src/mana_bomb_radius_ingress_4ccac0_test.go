@@ -80,7 +80,7 @@ func TestManaBombRadiusIngressOriginal4CCAC0(t *testing.T) {
 				return 0
 			}
 			hooks.spawn = func(int, image.Point) *client.Drawable { return nil }
-			if got := updateManaBombCharge4CCAC0(&client.Drawable{}, hooks); got != 1 || !seen {
+			if got := updateManaBombCharge4CCAC0(&client.Drawable{}, &manaBombProjectileTypes{}, hooks); got != 1 || !seen {
 				t.Fatal("actual charge branch did not reach radius RNG")
 			}
 			if radius != row.Result {

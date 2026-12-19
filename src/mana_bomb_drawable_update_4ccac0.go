@@ -8,17 +8,19 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
+type manaBombProjectileTypes struct {
+	orb_7482A0         int
+	violetSpark_7482A4 int
+}
+
 type manaBombDrawableHooks4CCAC0 struct {
-	radius   func() int
-	typeID   func(string) int
-	random   func(int, int) int
-	frame    func() uint32
-	spawn    func(int, image.Point) *client.Drawable
-	activate func(*client.Drawable)
+	projectileSparkRuntime
+	radius func() int
 }
 
 func (c *Client) manaBombDrawableHooks4CCAC0() manaBombDrawableHooks4CCAC0 {
 	return manaBombDrawableHooks4CCAC0{
+		projectileSparkRuntime: c.projectileSparkRuntime(),
 		radius: func() int {
 			value := c.srv.Balance.Float("ManaBombOutRadius")
 			// Original 004CCAD4 -> 00419A70 converts to a signed DWORD.
@@ -28,21 +30,18 @@ func (c *Client) manaBombDrawableHooks4CCAC0() manaBombDrawableHooks4CCAC0 {
 			}
 			return int(value)
 		},
-		typeID:   c.Things.IndByID,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
 	}
 }
 
-// updateManaBombCharge4CCAC0 replaces the PE32 client update, which stored
-// every spawned drawable pointer in an int before initializing its effect.
-func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks4CCAC0) int {
+// The orb type guards both lookups, even on frames that only emit sparks.
+func updateManaBombCharge4CCAC0(dr *client.Drawable, types *manaBombProjectileTypes, hooks manaBombDrawableHooks4CCAC0) int {
 	rad := int32(hooks.radius())
+	if types.orb_7482A0 == 0 {
+		types.orb_7482A0 = hooks.typeID("ManaBombOrb")
+		types.violetSpark_7482A4 = hooks.typeID("VioletSpark")
+	}
 	radQuarter := uint32(rad) >> 2
 	radSixteenth := uint16(uint32(rad) >> 4)
-	sparkType := hooks.typeID("VioletSpark")
 	for range 20 {
 		distance := int32(radQuarter + uint32(int32(hooks.random(0, int(rad)))))
 		if distance > rad {
@@ -50,11 +49,12 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		}
 		angle := uint8(hooks.random(0, 255))
 		dir := sincosTable16[angle]
+		center := dr.Pos()
 		pos := image.Pt(
-			int(int32(dr.WorldPosition.X)+distance*int32(dir.X)/16),
-			int(int32(dr.WorldPosition.Y)+distance*int32(dir.Y)/16),
+			int(int32(center.X)+distance*int32(dir.X)/16),
+			int(int32(center.Y)+distance*int32(dir.Y)/16),
 		)
-		spark := hooks.spawn(sparkType, pos)
+		spark := hooks.spawn(types.violetSpark_7482A4, pos)
 		if spark == nil {
 			continue
 		}
@@ -63,9 +63,7 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		effect.PositionYFixed12 = uint32(spark.WorldPosition.Y) << 12
 		spark.AngleOrIdleState = 0
 		effect.Speed = 0
-		lifetime := hooks.random(10, 30)
-		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
-		effect.StartFrame = hooks.frame()
+		hooks.setProjectileSparkLifetime_4CDB0A(effect, 10, 30)
 		spark.Elevation = 0
 		spark.VerticalSpeed = int8(hooks.random(2, 8))
 		hooks.activate(spark)
@@ -73,44 +71,44 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 
 	frame := hooks.frame()
 	if frame&1 != 0 && frame-dr.LastActivationFrame < 10 {
-		orbType := hooks.typeID("ManaBombOrb")
-		start := image.Pt(int(uint16(dr.WorldPosition.X)), int(uint16(dr.WorldPosition.Y)))
+		center := dr.Pos()
+		route := [4]uint16{uint16(center.X), uint16(center.Y)}
 		for angle := int(frame % 51); angle < 256; angle += 51 {
 			dir := sincosTable16[angle]
-			end := image.Pt(
-				int(uint16(start.X)+uint16(int32(radSixteenth)*int32(dir.X))),
-				int(uint16(start.Y)+uint16(int32(radSixteenth)*int32(dir.Y))),
-			)
-			spawnManaBombOrb4CA720(orbType, start, end, byte(angle), false, hooks)
-			spawnManaBombOrb4CA720(orbType, start, end, byte(angle), true, hooks)
+			route[2] = route[0] + radSixteenth*uint16(dir.X)
+			route[3] = route[1] + radSixteenth*uint16(dir.Y)
+			spawnManaBombOrb_499520(types.orb_7482A0, &route, uint16(angle), 0, 0, hooks.projectileSparkRuntime)
+			spawnManaBombOrb_499520(types.orb_7482A0, &route, uint16(angle), 1, 0, hooks.projectileSparkRuntime)
 		}
 	}
 	return 1
 }
 
-// spawnManaBombOrb4CA720 mirrors sub_499520 without narrowing a drawable to
-// a 32-bit integer. The first two effect words pack PE32's four int16 points.
-func spawnManaBombOrb4CA720(typ int, start, end image.Point, angle byte, reverse bool, hooks manaBombDrawableHooks4CCAC0) {
-	startX, startY := uint16(start.X), uint16(start.Y)
-	endX, endY := uint16(end.X), uint16(end.Y)
-	orb := hooks.spawn(typ, image.Pt(int(endX), int(endY)))
+func (c *Client) updateManaBombCharge4CCAC0(dr *client.Drawable) int {
+	return updateManaBombCharge4CCAC0(dr, &c.projectileTrailTypes.manaBomb, c.manaBombDrawableHooks4CCAC0())
+}
+
+// spawnManaBombOrb_499520 uses the captured spawn point and reads the
+// route's center after allocation. Only the orbit angle is narrowed to a byte.
+func spawnManaBombOrb_499520(typ int, route *[4]uint16, direction uint16, reverse, fadeInterval byte, runtime projectileSparkRuntime) {
+	endX, endY := route[2], route[3]
+	orb := runtime.spawn(typ, image.Pt(int(endX), int(endY)))
 	if orb == nil {
 		return
 	}
+	startX, startY := route[0], route[1]
 	dx, dy := int32(endX)-int32(startX), int32(endY)-int32(startY)
-	square := int32(uint32(dx)*uint32(dx) + uint32(dy)*uint32(dy))
+	square := dx*dx + dy*dy
 	length := uint16(colorLightTruncate4CE960(aiDependencySqrtChop53_546B63(float64(square))))
 	effect := orb.UnionManaBombOrb()
-	effect.CenterXY = uint32(uint16(startX)) | uint32(uint16(startY))<<16
-	effect.SpawnXY = uint32(uint16(endX)) | uint32(uint16(endY))<<16
-	effect.OrbitParameters = uint32(length) | uint32(angle)<<16
-	if reverse {
-		effect.OrbitParameters |= 1 << 24
-	}
-	effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(byte(hooks.random(3, 10)))
+	effect.CenterXY = uint32(startX) | uint32(startY)<<16
+	effect.SpawnXY = uint32(endX) | uint32(endY)<<16
+	effect.OrbitParameters = uint32(length) | uint32(byte(direction))<<16 | uint32(reverse)<<24
+	radius := byte(runtime.random(3, 10))
+	effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(radius) | uint32(fadeInterval)<<8 | uint32(fadeInterval)<<16
 	orb.ClientUpdateFuncPtr = legacy.Get_sub_4CA720()
-	orb.EffectDirectionWord = orb.EffectDirectionWord&0xffff0000 | uint32(angle)
-	hooks.activate(orb)
+	orb.EffectDirectionWord = orb.EffectDirectionWord&0xffff0000 | uint32(direction)
+	runtime.activate(orb)
 }
 
 func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool) {

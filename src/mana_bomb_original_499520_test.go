@@ -98,12 +98,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 	if fixture.SHA != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || !fixture.Unchanged || fixture.FPCW != 0xe7f || len(fixture.Rows) != 754 {
 		t.Fatal("unchanged original ManaBomb fixture")
 	}
-	count := 0
 	for _, row := range fixture.Rows {
-		if row.Input.Kind == "payload" || row.Input.Kind == "spawn" && row.Input.Angle > 255 {
-			continue
-		}
-		count++
 		t.Run(row.Input.Name, func(t *testing.T) {
 			in := row.Input
 			pattern := uint32(in.Fill) * 0x01010101
@@ -163,71 +158,65 @@ func TestManaBombOriginal499520(t *testing.T) {
 			var activations []manaBombOriginalActivation499520
 			ids := map[*client.Drawable]int{}
 			spawnIndex, randomIndex := 0, 0
-			hooks := manaBombDrawableHooks4CCAC0{
-				radius: func() int { return in.Radius }, typeID: func(name string) int {
-					switch name {
-					case "VioletSpark":
-						return 1
-					case "ManaBombOrb":
-						return 2
-					default:
-						t.Fatal(name)
-						return 0
+			hooks := manaBombDrawableHooks4CCAC0{radius: func() int { return in.Radius }}
+			hooks.typeID = func(name string) int {
+				t.Fatalf("preseeded original fixture requested a lookup for %q", name)
+				return 0
+			}
+			hooks.frame = func() uint32 {
+				v := in.Frame + uint32(len(frames))*in.FrameStep
+				frames = append(frames, v)
+				trace = append(trace, manaBombOriginalTrace499520{Service: "frame", Value: int64(v)})
+				return v
+			}
+			hooks.random = func(lo, hi int) int {
+				randomIndex++
+				v := 0
+				switch {
+				case lo == 0 && hi == 255:
+					v = (randomIndex*37 + 11) % 256
+				case lo == 0:
+					if hi >= 0 {
+						v = []int{0, hi, hi / 2}[randomIndex%3]
 					}
-				},
-				frame: func() uint32 {
-					v := in.Frame + uint32(len(frames))*in.FrameStep
-					frames = append(frames, v)
-					trace = append(trace, manaBombOriginalTrace499520{Service: "frame", Value: int64(v)})
-					return v
-				},
-				random: func(lo, hi int) int {
-					randomIndex++
-					v := 0
-					switch {
-					case lo == 0 && hi == 255:
-						v = (randomIndex*37 + 11) % 256
-					case lo == 0:
-						if hi >= 0 {
-							v = []int{0, hi, hi / 2}[randomIndex%3]
-						}
-					case lo == 10 && hi == 30:
-						v = 20
-					case lo == 2 && hi == 8:
-						v = 4
-					case lo == 3 && hi == 10:
-						v = 5
-					default:
-						t.Fatalf("unexpected RNG range%d..%d", lo, hi)
-					}
-					randoms = append(randoms, manaBombOriginalRandom499520{lo, hi, v})
-					trace = append(trace, manaBombOriginalTrace499520{Service: "random", Lo: lo, Hi: hi, Value: int64(v)})
-					return v
-				},
-				spawn: func(typ int, pos image.Point) *client.Drawable {
-					spawnIndex++
-					fail := in.Fail || in.Failure == "all" || in.Failure == "orbs" && typ == 2 || in.Failure == "sparks" && typ == 1 || in.Failure == "every5" && spawnIndex%5 == 0
-					spawns = append(spawns, manaBombOriginalSpawn499520{typ, [2]int{pos.X, pos.Y}, !fail, spawnIndex})
-					trace = append(trace, manaBombOriginalTrace499520{Service: "spawn", Type: typ, Pos: [2]int{pos.X, pos.Y}, Success: !fail, ID: spawnIndex})
-					if fail {
-						return nil
-					}
-					d := makeDr()
-					d.WorldPosition = pos
-					d.TypeIDVal = uint32(typ)
-					ids[d] = spawnIndex
-					return d
-				},
-				activate: func(d *client.Drawable) {
-					activations = append(activations, manaBombOriginalActivation499520{ids[d], state(d)})
-					trace = append(trace, manaBombOriginalTrace499520{Service: "activate", ID: ids[d]})
-				},
+				case lo == 10 && hi == 30:
+					v = 20
+				case lo == 2 && hi == 8:
+					v = 4
+				case lo == 3 && hi == 10:
+					v = 5
+				default:
+					t.Fatalf("unexpected RNG range%d..%d", lo, hi)
+				}
+				randoms = append(randoms, manaBombOriginalRandom499520{lo, hi, v})
+				trace = append(trace, manaBombOriginalTrace499520{Service: "random", Lo: lo, Hi: hi, Value: int64(v)})
+				return v
+			}
+			hooks.spawn = func(typ int, pos image.Point) *client.Drawable {
+				spawnIndex++
+				fail := in.Fail || in.Failure == "all" || in.Failure == "orbs" && typ == 2 || in.Failure == "sparks" && typ == 1 || in.Failure == "every5" && spawnIndex%5 == 0
+				spawns = append(spawns, manaBombOriginalSpawn499520{typ, [2]int{pos.X, pos.Y}, !fail, spawnIndex})
+				trace = append(trace, manaBombOriginalTrace499520{Service: "spawn", Type: typ, Pos: [2]int{pos.X, pos.Y}, Success: !fail, ID: spawnIndex})
+				if fail {
+					return nil
+				}
+				d := makeDr()
+				d.WorldPosition = pos
+				d.TypeIDVal = uint32(typ)
+				ids[d] = spawnIndex
+				return d
+			}
+			hooks.activate = func(d *client.Drawable) {
+				activations = append(activations, manaBombOriginalActivation499520{ids[d], state(d)})
+				trace = append(trace, manaBombOriginalTrace499520{Service: "activate", ID: ids[d]})
 			}
 			switch in.Kind {
-			case "spawn":
-				spawnManaBombOrb4CA720(2, image.Pt(in.Path[0], in.Path[1]), image.Pt(in.Path[2], in.Path[3]), byte(in.Angle), in.Reverse != 0, hooks)
+			case "spawn", "payload":
+				route := [4]uint16{uint16(in.Path[0]), uint16(in.Path[1]), uint16(in.Path[2]), uint16(in.Path[3])}
+				spawnManaBombOrb_499520(2, &route, in.Angle, in.Reverse, in.Mode, hooks.projectileSparkRuntime)
 			case "charge":
-				if updateManaBombCharge4CCAC0(source, hooks) != 1 {
+				types := manaBombProjectileTypes{orb_7482A0: 2, violetSpark_7482A4: 1}
+				if updateManaBombCharge4CCAC0(source, &types, hooks) != 1 {
 					t.Fatal("charge result")
 				}
 			case "step":
@@ -256,8 +245,5 @@ func TestManaBombOriginal499520(t *testing.T) {
 				t.Fatalf("spawns=%v/%v random=%v/%v frames=%v/%v activations=%v/%v", spawns, row.Spawns, randoms, row.Randoms, frames, row.Frames, activations, row.Activations)
 			}
 		})
-	}
-	if count != 712 {
-		t.Fatal("original native vector count", count)
 	}
 }

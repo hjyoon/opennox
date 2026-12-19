@@ -21,8 +21,8 @@ func init() {
 	legacy.ClientUpdateVortexSource4CC950 = func(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return noxClient.updateVortexSourceDrawable4CC950(dr)
 	}
-	legacy.ClientUpdateManaBombCharge4CCAC0 = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return updateManaBombCharge4CCAC0(dr, noxClient.manaBombDrawableHooks4CCAC0())
+	legacy.ClientUpdateManaBombCharge4CCAC0 = func(_ *noxrender.Viewport, dr *client.Drawable) int {
+		return noxClient.updateManaBombCharge4CCAC0(dr)
 	}
 	legacy.ClientUpdateManaBombOrb4CA720 = func(_ *noxrender.Viewport, dr *client.Drawable) int {
 		return noxClient.updateManaBombOrb4CA720(dr)

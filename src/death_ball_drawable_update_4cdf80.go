@@ -180,7 +180,7 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 	case legacy.Get_sub_4CD690():
 		return updateDrainHealRay4CD450(vp, dr, "DrainManaOrb", c.drainHealRayHooks4CD450())
 	case legacy.Get_nox_xxx_updDrawManabombCharge_4CCAC0():
-		return updateManaBombCharge4CCAC0(dr, c.manaBombDrawableHooks4CCAC0())
+		return c.updateManaBombCharge4CCAC0(dr)
 	case legacy.Get_nox_xxx_updDrawTeleportWake_4CD8D0():
 		return c.updateTeleportWakeDrawable4CD8D0(dr)
 	case legacy.Get_nox_xxx_updDrawSparkleTrail_4CDBF0():

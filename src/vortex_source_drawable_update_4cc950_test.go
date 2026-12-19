@@ -31,6 +31,15 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 			}
 			return 73
 		},
+		color: func(r, g, b int) uint32 {
+			if r != g || r != b || (r != 200 && r != 255) {
+				t.Fatalf("unexpected color (%d, %d, %d)", r, g, b)
+			}
+			if r == 200 {
+				return 0x11223344
+			}
+			return 0x55667788
+		},
 		random: func(min, max int) int {
 			wantRanges := [][2]int{{0, 255}, {2, 3}, {0, 100}}
 			if randomIndex >= len(randomValues) || [2]int{min, max} != wantRanges[randomIndex] {
@@ -47,8 +56,6 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 			orb.WorldPosition = pos
 			return orb
 		},
-		dimColor:    0x11223344,
-		brightColor: 0x55667788,
 		activate: func(got *client.Drawable) {
 			if got != orb || sightDestroyed {
 				t.Fatalf("activate = %p after sight destroy=%t", got, sightDestroyed)
@@ -63,7 +70,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 		},
 	}
 
-	if got := updateVortexSourceDrawable4CC950(source, hooks); got != 1 {
+	if got := updateVortexSourceDrawable4CC950(source, &vortexSourceCache{}, hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
 	if randomIndex != len(randomValues) || !activated || !sightDestroyed || source.Elevation != 0 {
@@ -71,7 +78,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 	}
 	effect := orb.UnionVortex()
 	wantMotion := uint32(64) | uint32(0xfd)<<8 | 50<<16 | 1<<24
-	if effect.GlowColor != hooks.dimColor || effect.PointColor != hooks.brightColor ||
+	if effect.GlowColor != 0x11223344 || effect.PointColor != 0x55667788 ||
 		effect.CenterX != 100 || effect.CenterY != 200 || effect.OrbitParameters != wantMotion {
 		t.Fatalf("orb effect = %+v, want motion %#x", effect, wantMotion)
 	}
@@ -82,8 +89,9 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 	orb := &client.Drawable{}
 	values := []int{255, 2, 50}
 	index := 0
-	got := updateVortexSourceDrawable4CC950(source, vortexSourceDrawableHooks4CC950{
+	got := updateVortexSourceDrawable4CC950(source, &vortexSourceCache{}, vortexSourceDrawableHooks4CC950{
 		typeID: func(string) int { return 1 },
+		color:  nox_color_rgb_4344A0,
 		random: func(int, int) int {
 			value := values[index]
 			index++
@@ -101,8 +109,9 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 func TestUpdateVortexSourceDrawable4CC950SpawnFailure(t *testing.T) {
 	source := &client.Drawable{WorldPosition: image.Pt(10, 20), Elevation: 7}
 	randomCalls, activated, sightDestroyed := 0, false, false
-	got := updateVortexSourceDrawable4CC950(source, vortexSourceDrawableHooks4CC950{
+	got := updateVortexSourceDrawable4CC950(source, &vortexSourceCache{}, vortexSourceDrawableHooks4CC950{
 		typeID: func(string) int { return 1 },
+		color:  nox_color_rgb_4344A0,
 		random: func(int, int) int {
 			randomCalls++
 			return 0

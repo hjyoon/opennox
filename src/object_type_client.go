@@ -35,6 +35,7 @@ func (c *Client) Nox_things_free_44C580() {
 	c.Things.Nox_things_free_44C580_B()
 	c.projectileTrailTypes = projectileTrailTypeCache{}
 	c.cloudParticleTypes = cloudParticleTypes{}
+	c.vortexSourceCache = vortexSourceCache{}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		freeMapObjectTypeTOC_42BF80()
 	}

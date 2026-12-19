@@ -12341,6 +12341,13 @@
       "purpose": "Destroys the attached dialog when present and zeroes its pointer at 00748288. PE32 file offset 0x0CC930."
     },
     {
+      "name": "updateVortexSourceDrawable_4CC950",
+      "address": "0x004CC950",
+      "size": 355,
+      "sha256": "924af5aa369c3be0a6c79badd7d3618811fa0aaddb8eab19afe86142fc140f3b",
+      "purpose": "Caches the orb type and both packed colors, clears source elevation before the spin rolls, and captures the live orbit center before activation and offscreen cleanup. PE32 file offset 0x0CC950."
+    },
+    {
       "name": "original_mana_bomb_charge_4CCAC0",
       "address": "0x004CCAC0",
       "size": 552,

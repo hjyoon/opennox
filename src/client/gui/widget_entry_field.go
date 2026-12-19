@@ -110,8 +110,8 @@ func ReplaceEntryFieldText_4887EC(win *Window, text *uint16) {
 	committed := data.Text[:entryFieldTextBlockUnits]
 	count := copy(committed, units)
 	clear(committed[count:])
-	data.Text[entryFieldTextBlockUnits] = 0
-	data.TextLengths = uint32(count)
+	entryFieldSetLen(data, count)
+	entryFieldClearComposition(data)
 }
 
 func entryFieldLen(d *EntryFieldData) int {
@@ -123,6 +123,11 @@ func entryFieldLen(d *EntryFieldData) int {
 
 func entryFieldSetLen(d *EntryFieldData, n int) {
 	d.TextLengths = d.TextLengths&0xffff0000 | uint32(uint16(n))
+}
+
+func entryFieldClearComposition(d *EntryFieldData) {
+	d.Text[entryFieldTextBlockUnits] = 0
+	d.TextLengths &= 0xffff
 }
 
 func entryFieldTypedLimit(d *EntryFieldData) int {
@@ -160,18 +165,21 @@ func entryFieldAppend(d *EntryFieldData, ch uint16) bool {
 
 // EntryFieldOnChar accepts SDL/IME text input for the currently focused edit
 // control without relying on the original 32-bit global Window pointer.
+// GAME.EXE PE32 file offset 0x088BD0.
 func EntryFieldOnChar(win *Window, ch uint16) bool {
 	d := entryFieldData(win)
 	if d == nil || !win.DrawData().Style.IsEntryField() {
 		return false
 	}
+	d.CharacterInputPending = 1
 	switch ch {
 	case '\n', '\r':
 		d.CharacterInputPending = 0
 	case 7, '\b', '\t', 11, 12:
 	default:
-		d.CharacterInputPending = 1
 		entryFieldAppend(d, ch)
+		// SDL sends the committed text after the platform clears its preedit.
+		entryFieldClearComposition(d)
 	}
 	return true
 }
@@ -196,8 +204,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x6, bool(ev))
 		if !bool(ev) && d != nil {
-			d.Text[entryFieldTextBlockUnits] = 0
-			d.TextLengths &= 0xffff
+			entryFieldClearComposition(d)
 		}
 		if win.GUI().inp != nil {
 			win.GUI().inp.SetTextInput(bool(ev))

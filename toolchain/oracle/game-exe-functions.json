@@ -6545,6 +6545,13 @@
       "purpose": "the exact PE32 language-input helper cleanup whose stored pointer is bypassed by the native-width implementation"
     },
     {
+      "name": "onEntryCharacter_488BD0",
+      "address": "0x00488BD0",
+      "size": 292,
+      "sha256": "577d28d88fe2d81c6ee89fc66d1508464cea1da01776ea74f92d42acb5ef4fb1",
+      "purpose": "Updates the East Asian edit field character latch, appends committed input within capacity, and refreshes composition from the device."
+    },
+    {
       "name": "drawStaticTextPlain_488D00",
       "address": "0x00488D00",
       "size": 1477,

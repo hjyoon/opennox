@@ -232,7 +232,8 @@ func (win *Window) CopyDrawData(p *WindowData) int {
 
 func (win *Window) PointIn(p image.Point) bool {
 	off, end := win.Offs(), win.End()
-	return p.X >= off.X && p.X <= end.X && p.Y >= off.Y && p.Y <= end.Y
+	x, y := int32(p.X), int32(p.Y)
+	return x >= int32(off.X) && x <= int32(end.X) && y >= int32(off.Y) && y <= int32(end.Y)
 }
 
 // ContainsScreenPoint checks the inclusive screen bounds used by

@@ -498,9 +498,7 @@ func (c *Client) updateCursor_46B740() {
 }
 
 func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
-	var tooltipWindow *gui.Window
 	var pointerWindow *gui.Window
-	var childUnderCursor *gui.Window
 	showWorldTooltip := false
 	releasePressedWindow := false
 
@@ -540,80 +538,16 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		}
 	} else {
-		if modalWindow := c.GUI.StackHead(); modalWindow != nil {
-			childUnderCursor = modalWindow.ChildByPos(mousePos)
-			goto resolvePointerWindow
-		}
-		for upperWindow := c.GUI.Last(); upperWindow != nil; upperWindow = upperWindow.Prev() {
-			if !upperWindow.Flags.Has(gui.StatusAbove) {
-				continue
-			}
-			if upperWindow.Flags.IsHidden() {
-				continue
-			}
-			if upperWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.FindDeepestWindowAt_46B630(upperWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
-					tooltipWindow = tooltipTarget
-				}
-				if upperWindow.Flags.IsEnabled() {
-					pointerWindow = upperWindow.ChildByPos(mousePos)
-					if pointerWindow == nil {
-						break
-					}
-					goto dispatchWindowMouse
-				}
+		var tooltipWindow *gui.Window
+		pointerWindow, tooltipWindow = c.findCursorWindows_46BA8A(mousePos)
+		if pointerWindow != nil {
+			if pointerWindow.Flags.Has(gui.StatusNoInput) {
+				pointerWindow = nil
+			} else {
+				c.Nox_client_setCursorType(gui.CursorSelect)
+				c.dispatchWindowMouse_46BC6A(pointerWindow, mouseStates, mousePos, wheelDelta)
 			}
 		}
-		for regularWindow := c.GUI.Last(); regularWindow != nil; regularWindow = regularWindow.Prev() {
-			if regularWindow.Flags.Has(gui.StatusAbove | gui.StatusBelow | gui.StatusHidden) {
-				continue
-			}
-			if regularWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.FindDeepestWindowAt_46B630(regularWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
-					tooltipWindow = tooltipTarget
-				}
-				if regularWindow.Flags.IsEnabled() {
-					pointerWindow = regularWindow.ChildByPos(mousePos)
-					if pointerWindow == nil {
-						break
-					}
-					goto dispatchWindowMouse
-				}
-			}
-		}
-		for pointerWindow = c.GUI.Last(); pointerWindow != nil; pointerWindow = pointerWindow.Prev() {
-			if !pointerWindow.Flags.Has(gui.StatusBelow) {
-				continue
-			}
-			if pointerWindow.Flags.IsHidden() {
-				continue
-			}
-			if pointerWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.FindDeepestWindowAt_46B630(pointerWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
-					tooltipWindow = tooltipTarget
-				}
-				if pointerWindow.Flags.IsEnabled() {
-					break
-				}
-			}
-		}
-		childUnderCursor = pointerWindow.ChildByPos(mousePos)
-	resolvePointerWindow:
-		pointerWindow = childUnderCursor
-		if childUnderCursor == nil {
-			goto resolveTooltip
-		}
-	dispatchWindowMouse:
-		if pointerWindow.Flags.Has(gui.StatusNoInput) {
-			pointerWindow = nil
-		} else {
-			c.Nox_client_setCursorType(gui.CursorSelect)
-			c.dispatchWindowMouse_46BC6A(pointerWindow, mouseStates, mousePos, wheelDelta)
-		}
-	resolveTooltip:
 		// GAME.EXE 0046BCD3 keeps the first tooltip candidate through
 		// input dispatch. The visible input window is a fallback.
 		if tooltipWindow == nil && windowOrAncestorHidden_46C2A0(pointerWindow) == 0 {
@@ -652,6 +586,43 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	if releasePressedWindow {
 		c.GUI.LeftButtonWindow = nil
 	}
+}
+
+// findCursorWindows_46BA8A searches the modal window or each original screen
+// layer from front to back. The tooltip can come from an earlier disabled
+// window while a lower enabled window receives input.
+func (c *Client) findCursorWindows_46BA8A(point image.Point) (inputWindow, tooltip *gui.Window) {
+	if modal := c.GUI.StackHead(); modal != nil {
+		return modal.ChildByPos(point), nil
+	}
+	layers := [...]struct {
+		require, exclude gui.StatusFlags
+	}{
+		{gui.StatusAbove, gui.StatusHidden},
+		{0, gui.StatusAbove | gui.StatusBelow | gui.StatusHidden},
+		{gui.StatusBelow, gui.StatusHidden},
+	}
+	for _, layer := range layers {
+		for win := c.GUI.Last(); win != nil; win = win.Prev() {
+			flags := win.Flags
+			if flags&layer.require != layer.require || flags.Has(layer.exclude) || !win.PointIn(point) {
+				continue
+			}
+			if tooltip == nil {
+				if candidate := win.VisibleChildByPos(point); candidate != nil &&
+					(candidate.HasTooltip() || *candidate.DrawData().TooltipUTF16() != 0) {
+					tooltip = candidate
+				}
+			}
+			if flags.IsEnabled() {
+				if hit := win.ChildByPos(point); hit != nil {
+					return hit, tooltip
+				}
+				break
+			}
+		}
+	}
+	return nil, tooltip
 }
 
 // dispatchCapturedMouse_46B7CD uses the live capture slot after each callback.

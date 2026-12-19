@@ -5068,6 +5068,13 @@
       "purpose": "Clears the pressed window's active bit, delivers drag-end only inside its bounds or for a draggable window, and consumes the release."
     },
     {
+      "name": "findCursorWindows_46BA8A",
+      "address": "0x0046BA8A",
+      "size": 452,
+      "sha256": "fab2a4062491512a6438eef20e2d785c30c709280c54cd09a5a216adc0dddcea",
+      "purpose": "Selects the modal target or searches upper, ordinary, and lower windows while preserving the first tooltip candidate."
+    },
+    {
       "name": "selectAboveWindowTooltip_46BADA",
       "address": "0x0046BADA",
       "size": 36,

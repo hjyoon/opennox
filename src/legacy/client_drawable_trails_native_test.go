@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"image/color"
 	"os"
 	"slices"
 	"testing"
@@ -30,7 +29,7 @@ type lineTrailTestRender struct {
 func (r *lineTrailTestRender) Data() *noxrender.RenderData { return r.state }
 func (r *lineTrailTestRender) AddPoint(point image.Point)  { r.points = append(r.points, point) }
 
-func (r *lineTrailTestRender) DrawLineFromPoints(color.Color, ...image.Point) bool {
+func (r *lineTrailTestRender) DrawLineFromPointsPacked(uint32, ...image.Point) bool {
 	if r.state.IsAlphaEnabled() {
 		r.alpha = append(r.alpha, r.state.Alpha())
 	}

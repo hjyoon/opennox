@@ -7980,11 +7980,11 @@
       "purpose": "Tests for a diagonal history pair or a current world position change. Clears the count when all sampled pairs are collapsed and the drawable is stationary. PE32 file offset 0x095D1B."
     },
     {
-      "name": "lineTrailScreenOffset_495D61",
+      "name": "lineTrailScreenPoint_495D61",
       "address": "0x00495D61",
       "size": 144,
       "sha256": "c1b9d6cd76b8e78f80c31e69ba81ed703b1f366f7d68b9d6b5f81bf3f51504f8",
-      "purpose": "Applies the viewport origins and sign-extended height words, then loads the direction pair at 005B6658 with a 64-byte frame stride. Multiplies each direction component by negative twelve and stores binary32 before 00419A70. PE32 file offset 0x095D61."
+      "purpose": "Projects the initial endpoint with the viewport origins and sign-extended height words. Selects and saves the direction entry addresses at 005B6658 using a 64-byte frame stride. Multiplies each component by negative twelve and stores binary32 before 00419A70. PE32 file offset 0x095D61."
     },
     {
       "name": "drawLineTrailSegments_495E07",
@@ -7992,6 +7992,13 @@
       "size": 220,
       "sha256": "8e5668303efc43733920ebfd30d1490e9a78a81e70e713f53ac068b8b08ee8e3",
       "purpose": "Draws consecutive projected segments with RGB 200,200,200. Decrements an unsigned alpha byte by 63 and rereads the effect count after drawing. PE32 file offset 0x095E07."
+    },
+    {
+      "name": "projectLineTrailHistoryPoint_495E23",
+      "address": "0x00495E23",
+      "size": 91,
+      "sha256": "fce302bf0183541f28108c80bcaff898143ba2e88e20f5b15fd547e5046e6ffb",
+      "purpose": "Projects each remembered endpoint with current viewport and height values. Reads the two current components at the direction addresses selected before the loop. PE32 file offset 0x095E23."
     },
     {
       "name": "reloadLineTrailSampleCount_495EC9",
@@ -8005,7 +8012,7 @@
       "address": "0x00495EE3",
       "size": 53,
       "sha256": "1e885227087cbdea165a71a7b328c521ead083de667d4456970ad147f5473a46",
-      "purpose": "Shifts the current history and stores the drawable's unchanged world coordinates in the first slot. PE32 file offset 0x095EE3."
+      "purpose": "Shifts the current history and reads the drawable's current world coordinates into the first slot. PE32 file offset 0x095EE3."
     },
     {
       "name": "removeFirstDrawableEffectOfKind_495F30",

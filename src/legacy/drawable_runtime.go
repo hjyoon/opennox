@@ -169,23 +169,28 @@ func drawSpriteTrail_495BF0(drawable *client.Drawable, effect *client.DrawableFX
 	return 1
 }
 
-// lineTrailScreenOffset_495D61 combines the viewport offset with the signed
-// sprite height and the direction-vector offset. GAME.EXE PE32 offset 0x095D61.
-func lineTrailScreenOffset_495D61(drawable *client.Drawable, viewport *noxrender.Viewport) (int32, int32) {
+// lineTrailDirection_495DA7 selects the table entry for the entire trail.
+// GAME.EXE 00495E58 and 00495E6E read the selected entry again for each sample.
+func lineTrailDirection_495DA7(drawable *client.Drawable) *[2]float32 {
 	const (
 		lineTrailDirectionsOffset_5B6658 = 0x5B6658 - 0x587000
 		lineTrailDirectionStride_495D8F  = 64
-		lineTrailDirectionScale_583A0C   = -12
 	)
 	directionOffset := uintptr(lineTrailDirectionsOffset_5B6658 + lineTrailDirectionStride_495D8F*drawable.AnimationFrame)
-	direction := memmap.PtrT[[2]float32](0x587000, directionOffset)
+	return memmap.PtrT[[2]float32](0x587000, directionOffset)
+}
+
+// lineTrailScreenPoint_495D61 projects one world point with the current
+// viewport, signed sprite heights and values in the selected direction entry.
+func lineTrailScreenPoint_495D61(drawable *client.Drawable, viewport *noxrender.Viewport, direction *[2]float32, worldPoint image.Point) image.Point {
+	const lineTrailDirectionScale_583A0C = -12
 	directionX := legacycrt.Float32TowardZero(float64(direction[0]) * lineTrailDirectionScale_583A0C)
 	directionY := legacycrt.Float32TowardZero(float64(direction[1]) * lineTrailDirectionScale_583A0C)
-	viewportX := int32(viewport.Screen.Min.X - viewport.World.Min.X)
-	viewportY := int32(viewport.Screen.Min.Y - viewport.World.Min.Y)
-	spriteHeight := int32(drawable.Z()) + int32(int16(drawable.SpriteZOffset))
-	return viewportX + server.X87TruncateSignedDWORD419A70(directionX),
-		viewportY - spriteHeight - 10 + server.X87TruncateSignedDWORD419A70(directionY)
+	point := viewport.ToScreenPos(worldPoint)
+	height := int32(drawable.Z()) + int32(int16(drawable.SpriteZOffset)) + 10
+	x := int32(point.X) + server.X87TruncateSignedDWORD419A70(directionX)
+	y := int32(point.Y) - height + server.X87TruncateSignedDWORD419A70(directionY)
+	return image.Pt(int(x), int(y))
 }
 
 // drawLineTrail_495D00 follows the drawable's path with fading gray lines.
@@ -198,23 +203,23 @@ func drawLineTrail_495D00(drawable *client.Drawable, effect *client.DrawableFX, 
 	if !drawableTrailHasMotion_495C0F(drawable, effect, sampleCount) {
 		return sampleCount
 	}
-	screenOffsetX, screenOffsetY := lineTrailScreenOffset_495D61(drawable, viewport)
-	worldPosition := drawable.Pos()
-	segmentStart := image.Pt(int(int32(worldPosition.X)+screenOffsetX), int(int32(worldPosition.Y)+screenOffsetY))
+	direction := lineTrailDirection_495DA7(drawable)
+	segmentStart := lineTrailScreenPoint_495D61(drawable, viewport, direction, drawable.Pos())
 	render := GetClient().R2()
 	data := render.Data()
-	trailColor := noxcolor.RGB5551Color(200, 200, 200)
+	trailColor := noxcolor.RGB5551Color(200, 200, 200).Color32()
 	alpha := uint8(255)
 	for index := 0; index < drawableTrailSampleCount(effect); index++ {
 		alpha -= 63 // GAME.EXE 00495E0D decrements a byte, which wraps on the fifth sample.
 		data.SetAlphaEnabled(true)
 		data.SetAlpha(alpha)
 		point := effect.TrailPoints[index]
-		segmentEnd := image.Pt(int(point[0]+screenOffsetX), int(point[1]+screenOffsetY))
-		data.SetColor2(trailColor)
+		worldPoint := image.Pt(int(point[0]), int(point[1]))
+		segmentEnd := lineTrailScreenPoint_495D61(drawable, viewport, direction, worldPoint)
+		data.SetColor2Packed(trailColor)
 		render.AddPoint(segmentStart)
 		render.AddPoint(segmentEnd)
-		render.DrawLineFromPoints(data.Color2())
+		render.DrawLineFromPointsPacked(data.Color2Packed())
 		segmentStart = segmentEnd
 	}
 	advanceDrawableTrail_495CB1(effect, drawable.Pos())

@@ -38712,6 +38712,20 @@
       "purpose": "NUL-terminated OneShot and Loop names compared by the image animation reader. PE32 file offset 0x19AB60."
     },
     {
+      "name": "roundEndOverlayBackgroundNames_59BED0",
+      "address": "0x0059BED0",
+      "size": 8,
+      "sha256": "5b105770994767b44b6ba17badd7209bb041402b61e8798e222b24160146318b",
+      "purpose": "Two PE32 pointers to the victory and defeat panel resource names, in that order."
+    },
+    {
+      "name": "roundEndOverlayBackgroundStrings_59BEF8",
+      "address": "0x0059BEF8",
+      "size": 23,
+      "sha256": "f04ce438866f213c6176a671cdfc89e318ddddd2104a8a3b2fa4b7730c734528",
+      "purpose": "The original NUL-terminated GameVictory and GameDefeat panel names."
+    },
+    {
       "name": "roundResultFirstDelimiters_59C220",
       "address": "0x0059C220",
       "size": 6,

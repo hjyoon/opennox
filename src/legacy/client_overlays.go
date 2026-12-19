@@ -18,19 +18,24 @@ const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 const ClientHUDVisibilityAppliedOffset_69A5CC = 0x69A5CC - 0x5D4594
 
 const (
-	progressOverlayStartupFrame                 = 2                   // GAME.EXE 00436594 makes frame two a trigger.
-	progressOverlayTriggerFrameOffset_69A924    = 0x69A924 - 0x5D4594 // GAME.EXE 004365AB records the last triggering frame.
-	progressOverlayBackgroundOffset_69B360      = 0x69B360 - 0x5D4594 // GAME.EXE 00436291 caches MenuSystemBG.
-	roundEndOverlayStyleOffset_69A5C8           = 0x69A5C8 - 0x5D4594 // GAME.EXE 00435716 stores the result's background style.
-	roundEndOverlayTextOffset_69A704            = 0x69A704 - 0x5D4594 // GAME.EXE 00435705 copies the result text here.
-	roundEndOverlayBackgroundsOffset_69A904     = 0x69A904 - 0x5D4594 // GAME.EXE 00436421 looks up a cached image by style.
-	roundEndOverlayBackgroundNamesOffset_59BED0 = 0x59BED0 - 0x587000 // GAME.EXE 00436435 looks up its resource name.
-	clientMapInfoTextOffset_69A604              = 0x69A604 - 0x5D4594 // GAME.EXE 00436F82 formats all three lines in this buffer.
-	clientMapInfoClassKeysOffset_58E310         = 0x58E310 - 0x587000 // GAME.EXE 00436FF9 indexes the class localization keys.
+	progressOverlayStartupFrame              = 2                   // GAME.EXE 00436594 makes frame two a trigger.
+	progressOverlayTriggerFrameOffset_69A924 = 0x69A924 - 0x5D4594 // GAME.EXE 004365AB records the last triggering frame.
+	progressOverlayBackgroundOffset_69B360   = 0x69B360 - 0x5D4594 // GAME.EXE 00436291 caches MenuSystemBG.
+	roundEndOverlayStyleOffset_69A5C8        = 0x69A5C8 - 0x5D4594 // GAME.EXE 00435716 stores the result's background style.
+	roundEndOverlayTextOffset_69A704         = 0x69A704 - 0x5D4594 // GAME.EXE 00435705 copies the result text here.
+	roundEndOverlayBackgroundsOffset_69A904  = 0x69A904 - 0x5D4594 // GAME.EXE 00436421 looks up a cached image by style.
+	clientMapInfoTextOffset_69A604           = 0x69A604 - 0x5D4594 // GAME.EXE 00436F82 formats all three lines in this buffer.
+	clientMapInfoClassKeysOffset_58E310      = 0x58E310 - 0x587000 // GAME.EXE 00436FF9 indexes the class localization keys.
 )
 
 // The PE32 result buffer ends at the first background image pointer.
 const roundEndOverlayTextUnits = (roundEndOverlayBackgroundsOffset_69A904 - roundEndOverlayTextOffset_69A704) / 2
+
+// GAME.EXE 00436435 selects from the resource names pointed to by 0059BED0.
+var roundEndOverlayBackgroundNames_59BED0 = [...]string{
+	roundEndVictoryOrTieBackground: "GameVictory",
+	roundEndLossBackground:         "GameDefeat",
+}
 
 // progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
 func progressOverlayVisible_436550() bool {
@@ -100,22 +105,24 @@ func overlayLineBreak(word uint16) bool { return word == '\n' || word == '\r' }
 // DrawRoundEndOverlay_4363E8 draws the results image followed by the centered text lines.
 // GAME.EXE PE32 file offset 0x0363E8.
 func DrawRoundEndOverlay_4363E8() {
+	// 004363F2 copies the text and 0043641F centers the panel before loading
+	// or drawing the image. Those services can change the live display state.
+	var text [roundEndOverlayTextUnits]uint16
+	resultText := memmap.PtrT[[roundEndOverlayTextUnits]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)
+	copy(text[:len(text)-1], resultText[:])
+	panelX, panelY := (clientDisplayStorageNative.width-310)/2, (clientDisplayStorageNative.height-200)/2
+
 	backgroundStyle := memmap.Uint32(0x5D4594, roundEndOverlayStyleOffset_69A5C8)
-	if backgroundStyle >= 2 {
-		backgroundStyle = 0
+	if backgroundStyle >= uint32(len(roundEndOverlayBackgroundNames_59BED0)) {
+		backgroundStyle = uint32(roundEndVictoryOrTieBackground)
 	}
 	styleOffset := 4 * uintptr(backgroundStyle) // PE32 pointer table stride.
 	background := memmap.PtrPtr(0x5D4594, roundEndOverlayBackgroundsOffset_69A904+styleOffset)
 	if *background == nil {
-		resourceName := (*byte)(*memmap.PtrPtr(0x587000, roundEndOverlayBackgroundNamesOffset_59BED0+styleOffset))
-		*background = unsafe.Pointer(Nox_xxx_gLoadImg(alloc.GoString(resourceName)).C())
+		*background = unsafe.Pointer(Nox_xxx_gLoadImg(roundEndOverlayBackgroundNames_59BED0[backgroundStyle]).C())
 	}
-	panelX, panelY := (clientDisplayStorageNative.width-310)/2, (clientDisplayStorageNative.height-200)/2
 	render := GetClient().R2()
 	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Pt(int(panelX), int(panelY)))
-	var text [roundEndOverlayTextUnits]uint16
-	resultText := memmap.PtrT[[roundEndOverlayTextUnits]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)
-	copy(text[:len(text)-1], resultText[:])
 	length := alloc.StrLenS(text[:])
 	textSize, _ := measureWrappedTextNative_43F840(render, nil, &text[0], 220, noxrender.TextPlain)
 	textX := panelX + 45

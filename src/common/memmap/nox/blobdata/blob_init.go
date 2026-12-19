@@ -645,8 +645,6 @@ func Init(p *Ptrs) {
 	*memmap.PtrPtr(0x587000, 81256) = memmap.PtrOff(0x587000, 81440)
 	*memmap.PtrPtr(0x587000, 81264) = memmap.PtrOff(0x587000, 81448)
 	*memmap.PtrPtr(0x587000, 81272) = memmap.PtrOff(0x587000, 81460)
-	*memmap.PtrPtr(0x587000, 85712) = memmap.PtrOff(0x587000, 85752)
-	*memmap.PtrPtr(0x587000, 85716) = memmap.PtrOff(0x587000, 85764)
 	*memmap.PtrPtr(0x587000, 87416) = memmap.PtrOff(0x587000, 87592)
 	*memmap.PtrPtr(0x587000, 87420) = memmap.PtrOff(0x587000, 87604)
 	*memmap.PtrPtr(0x587000, 87424) = memmap.PtrOff(0x587000, 87616)

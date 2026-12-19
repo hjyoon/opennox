@@ -5,11 +5,10 @@ import (
 	"strconv"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -71,17 +70,10 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 			releaseHealthChange(change)
 		} else if change.drawableID == drawable.NetCode32 {
 			point := view.ToScreenPos(drawable.Pos())
-			point.Y -= int(2*age) + int(int16(drawable.Elevation)) + int(int32(drawable.ZSizeMax))
-			point = image.Pt(int(int32(point.X)), int(int32(point.Y)))
-			value := int(change.delta)
-			color := damageColor
-			if value > 0 {
-				color = uint32(worldWordStorage.clientHighlightColor_853BAC)
-			}
-			if value < 0 {
-				value = -value
-			}
-			drawHealthChangeNumber(point, strconv.Itoa(value), color)
+			// GAME.EXE 0049A746 uses the low DWORD of the signed QWORD truncation.
+			height := legacycrt.TruncateSignedQWORDLow(float64(drawable.ZSizeMax))
+			point.Y -= int(2*age) + int(int16(drawable.Elevation)) + int(height)
+			drawHealthChangeNumber(point, change, damageColor)
 		}
 		change = next
 	}
@@ -89,16 +81,31 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 
 var healthChangeOutline = [...]image.Point{{X: -1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: -1}, {X: 1, Y: 1}}
 
-func drawHealthChangeNumber(point image.Point, text string, color uint32) {
+func drawHealthChangeNumber(point image.Point, change *clientHealthChange, damageColor uint32) {
+	value := int(change.delta)
+	if value < 0 {
+		value = -value
+	}
+	text := strconv.Itoa(value)
 	r := GetClient().R2()
 	font := r.GetFonts().AsFont(clientDisplayStorageNative.healthChangeFont)
-	point.X -= r.GetStringSizeWrapped(font, text, 0).X / 2
-	r.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.black))
-	for _, offset := range healthChangeOutline {
-		r.DrawString(font, text, point.Add(offset))
+	size := r.GetStringSizeWrapped(font, text, 0)
+	point.X = int(int32(point.X) - int32(size.X)/2)
+	draw := func(at image.Point) {
+		font := r.GetFonts().AsFont(clientDisplayStorageNative.healthChangeFont)
+		r.DrawString(font, text, image.Pt(int(int32(at.X)), int(int32(at.Y))))
 	}
-	r.Data().SetTextColor(noxcolor.RGBA5551(color))
-	r.DrawString(font, text, point)
+	r.Data().SetTextColorPacked(clientRenderColors.black)
+	for _, offset := range healthChangeOutline {
+		draw(point.Add(offset))
+	}
+	// GAME.EXE 0049A82A checks the live delta after drawing all four shadows.
+	color := damageColor
+	if change.delta > 0 {
+		color = worldWordStorage.clientHighlightColor_853BAC
+	}
+	r.Data().SetTextColorPacked(color)
+	draw(point)
 }
 
 func releaseHealthChange(change *clientHealthChange) {

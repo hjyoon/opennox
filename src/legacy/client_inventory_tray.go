@@ -41,7 +41,7 @@ func drawInventoryWindow_463430(win *gui.Window) int {
 			case 0:
 				drawInventoryTray(left, top)
 			case 1:
-				drawClientJournal(left, top, int32(legacyWords.inventoryPanelScrollY_6D7C04))
+				drawClientJournal_469D40(left, top, int32(legacyWords.inventoryPanelScrollY_6D7C04))
 			}
 			restoreRenderClip_49F860()
 		}

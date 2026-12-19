@@ -1,38 +1,31 @@
 package legacy
 
-import (
-	"image"
+import "github.com/opennox/opennox/v1/common/memmap"
 
-	noxcolor "github.com/opennox/libs/color"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
-
-func clientJournalColor(kind uint16) noxcolor.RGBA5551 {
+func clientJournalTextColor_469E10(kind uint16) uint32 {
 	switch kind {
 	case 1:
-		return noxcolor.RGBA5551(Get_nox_color_white_2523948())
+		return Get_nox_color_white_2523948()
 	case 2:
-		return noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, 940))
+		return memmap.Uint32(0x85B3FC, DefaultRedColorOffset_85B7A8)
 	case 4:
-		return noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, 956))
+		return memmap.Uint32(0x85B3FC, DefaultGrayColorOffset_85B7B8)
 	case 8:
-		return noxcolor.RGBA5551(Get_nox_color_yellow_2589772())
+		return Get_nox_color_yellow_2589772()
 	default:
-		return noxcolor.RGBA5551(ClientHighlightColor_853BAC())
+		return ClientHighlightColor_853BAC()
 	}
 }
 
-func drawClientJournal(left, top, scroll int32) {
+func drawClientJournal_469D40(left, top, scroll int32) {
 	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return
 	}
-	x, y := int(left), int(top)
 	render := GetClient().R2()
-	black := noxcolor.RGBA5551(Get_nox_color_black_2650656())
-	render.Data().SetColor2(black)
-	render.DrawRectFilledOpaque(x, y, clientJournalWidth, clientJournalHeight, black)
+	black := Get_nox_color_black_2650656()
+	render.Data().SetColor2Packed(black)
+	render.DrawRectFilledOpaquePacked(int(left), int(top), clientJournalWidth, clientJournalHeight, black)
 	entry := player.Journal
 	if entry == nil {
 		return
@@ -40,19 +33,21 @@ func drawClientJournal(left, top, scroll int32) {
 	for entry.Next != nil {
 		entry = entry.Next
 	}
+	fontHeight := int32(render.FontHeight(nil))
 	sm := GetServer().S().Strings()
-	fontHeight := render.FontHeight(nil)
-	drawY := y - int(scroll)
-	textX := x + clientJournalTextInset
+	drawY := top - scroll
+	textX := left + clientJournalTextInset
 	for ; entry != nil; entry = entry.Prev {
+		// GAME.EXE reads the entry color before loading and measuring its text.
+		color := clientJournalTextColor_469E10(entry.EntryType)
 		text := clientJournalText(sm, entry)
-		bottom := drawY + render.GetStringSizeWrapped(nil, text, clientJournalTextWidth).Y
-		if bottom > y {
-			render.Data().SetTextColor(clientJournalColor(entry.EntryType))
-			render.DrawStringWrapped(nil, text, image.Rect(textX, drawY, textX+clientJournalTextWidth, drawY))
+		bottom := drawY + int32(render.GetStringSizeWrapped(nil, text, clientJournalTextWidth).Y)
+		if bottom > top {
+			render.Data().SetTextColorPacked(color)
+			render.DrawStringWrapped(nil, text, wrappedTextRect(textX, drawY, clientJournalTextWidth, 0))
 		}
 		drawY = bottom + fontHeight
-		if drawY > y+clientJournalHeight {
+		if drawY > top+clientJournalHeight {
 			break
 		}
 	}

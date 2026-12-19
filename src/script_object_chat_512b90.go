@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"strings"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -50,9 +48,8 @@ func chatScriptObjectFrames_514B10(vm noxscript.VM) int {
 func emitScriptObjectChat_512BD9(script *noxScript, speaker *server.Object, stringSlot uint32, duration uint16, requireVoiceFile bool) {
 	message := lookupClassicScriptText_40F1D0(script.s, script.GetString(stringSlot))
 	script.s.SendClassicObjectChat_528AC0(speaker, message.Str, duration)
-	voiceFile, _, _ := strings.Cut(message.Str2, "\x00")
-	if (!requireVoiceFile || voiceFile != "") && noxflags.HasGame(noxflags.GameModeCoop) {
-		legacy.Dialogs.QueueDialogFile_44D900(voiceFile, 100)
+	if (!requireVoiceFile || message.Str2 != "") && noxflags.HasGame(noxflags.GameModeCoop) {
+		legacy.Dialogs.QueueLocalizedDialog_44D900(message, 100)
 	}
 }
 

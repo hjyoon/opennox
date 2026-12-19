@@ -31,7 +31,18 @@ func (e Entry) Value() Variant {
 type Variant struct {
 	Str  string `json:"str"`
 	Str2 string `json:"str2,omitempty"`
+
+	voiceKey VoiceKey
 }
+
+// VoiceKey identifies a voice-bearing variant within a localized catalog.
+type VoiceKey struct {
+	label    ID
+	variant  int
+	language int
+}
+
+func (v Variant) VoiceKey() VoiceKey { return v.voiceKey }
 
 func New() *StringManager {
 	return new(StringManager)
@@ -123,6 +134,11 @@ func (tab *stringTable) indexEntries() {
 		if e2, ok := tab.byID[id]; ok {
 			log.Printf("duplicate strings entry %q:\n%q\nvs\n%q", e.ID, e.Vals, e2.Vals)
 			continue
+		}
+		for j := range e.Vals {
+			if e.Vals[j].Str2 != "" {
+				e.Vals[j].voiceKey = VoiceKey{label: id, variant: j, language: tab.lang}
+			}
 		}
 		tab.byID[id] = &tab.entries[i]
 	}

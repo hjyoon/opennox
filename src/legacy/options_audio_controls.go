@@ -21,7 +21,7 @@ func optionsDialogCycleNative4AA650() {
 	const source = `C:\\NoxPost\\src\\client\\shell\\Options.c`
 	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(alloc.GoString(key)), source)
 	*counter = uint32(int32(*counter) % 3)
-	Dialogs.QueueDialogFile_44D900(variant.Str2, 100)
+	Dialogs.QueueLocalizedDialog_44D900(variant, 100)
 }
 
 func enableMusicAudio_43DC10() uint32 {

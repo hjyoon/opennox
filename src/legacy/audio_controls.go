@@ -3,8 +3,11 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/strman"
+
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/dialog"
 )
 
 var dialogAudioDriverMirror_69F408, _ = alloc.New(uint32(0))
@@ -61,13 +64,8 @@ func LegacyCDInstallPath_413890() string {
 	return alloc.GoString((*byte)(legacyCDInstallPath_413890()))
 }
 
-// DialogFileRef_40F2A9 maps an absent CSF voice field to the null reference
-// returned by GAME.EXE 0040F1D0.
-func DialogFileRef_40F2A9(filename string) *byte {
-	if filename == "" {
-		return nil
-	}
-	return alloc.InternCString(filename)
+func DialogFileRef_40F2A9(variant strman.Variant) *byte {
+	return dialog.VoiceFileRef_40F2A9(variant)
 }
 
 func DisableMusic_43DC00() { clientAudioStorage.musicEnabled_59DBE4 = 0 }

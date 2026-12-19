@@ -224,6 +224,20 @@
       "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects paired text and audio variants with one logic RNG draw. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
     },
     {
+      "name": "readLocalizedVoiceReference_40F294",
+      "address": "0x0040F294",
+      "size": 24,
+      "sha256": "7e664982c4dd64a26daa512f7d5e69f02e86dfc358c6843d65cbee1e7f6fcd1a",
+      "purpose": "Reads the selected record's individual filename pointer into the caller's voice output slot."
+    },
+    {
+      "name": "allocateLocalizedVoiceReference_40FABA",
+      "address": "0x0040FABA",
+      "size": 62,
+      "sha256": "b8717ce1ae86effb23c7b2cd7e2f12e5bce696a2118e7eb2f19de281d76f3264",
+      "purpose": "Allocates the byte filename for this CSF record and publishes it at the corresponding variant index."
+    },
+    {
       "name": "markBreakableWallBrokenByID_410520",
       "address": "0x00410520",
       "size": 45,
@@ -3519,6 +3533,13 @@
       "size": 70,
       "sha256": "2390e1e4d6212ac868e697012fdab76132ef54b6775f72587cbeb60c5d269c27",
       "purpose": "Searches the original bucket and returns the type pointer from the matching row. PE32 file offset 0x04D340."
+    },
+    {
+      "name": "updateDialogAudio_44D3A0",
+      "address": "0x0044D3A0",
+      "size": 532,
+      "sha256": "07112c53c4211babacc530753ac78e7199e640dbde5f20bf7bcbc9f38b8347dc",
+      "purpose": "Dispatches the dialog playback phase and checks the requested and playing voice addresses before deciding to fade."
     },
     {
       "name": "queueDialogFile_44D900",

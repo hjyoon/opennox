@@ -3,6 +3,7 @@
 package dialog
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/shoenig/test/must"
 
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
@@ -174,4 +176,98 @@ func TestDialogReplacesEqualFilenamesFromDistinctReferences(t *testing.T) {
 	if d.State() != dialogIdle || !d.DialogAudioActive_44D930() {
 		t.Fatalf("old dialogue closed in phase %d with request %q", d.State(), d.RequestedFile())
 	}
+}
+
+func TestDialogLocalizedVoiceRecordIdentity(t *testing.T) {
+	t.Setenv("ALSOFT_DRIVERS", "null")
+	path := filepath.Join(t.TempDir(), "voices.json")
+	data := []byte(`{
+		"entries": [
+			{"id":"dlg:First", "vals":[{"str":"First", "str2":"empty"}, {"str":"Second variant", "str2":"empty"}]},
+			{"id":"dlg:Second", "vals":[{"str":"Second", "str2":"empty"}]},
+			{"id":"dlg:Silent", "vals":[{"str":"Silent"}]}
+		]
+	}`)
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	localized := strman.New()
+	if err := localized.ReadJSON(path); err != nil {
+		t.Fatal(err)
+	}
+	firstEntry, _ := localized.GetInFile("First", "dlg")
+	firstAgain, _ := localized.Get("DLG:FIRST")
+	second, _ := localized.GetVariant("dlg:Second")
+	silent, _ := localized.GetVariant("dlg:Silent")
+	first, variation := firstEntry.Vals[0], firstEntry.Vals[1]
+	firstRef := VoiceFileRef_40F2A9(first)
+	if firstRef == nil || firstRef != VoiceFileRef_40F2A9(firstAgain.Vals[0]) || VoiceFileRef_40F2A9(silent) != nil {
+		t.Fatal("a localized record lost its stable reference or a text-only record acquired one")
+	}
+	for _, other := range []strman.Variant{second, variation} {
+		if ref := VoiceFileRef_40F2A9(other); ref == nil || ref == firstRef {
+			t.Fatalf("distinct record %q reused the first voice reference", other.Str)
+		}
+	}
+	d := newTestDialog(t)
+	d.InitDialogAudio_44D810()
+	d.QueueLocalizedDialog_44D900(first, 100)
+	d.UpdateDialogAudio_44D3A0()
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogPlaying || d.playingFile_69F390.ref != firstRef {
+		t.Fatalf("initial dialog request did not start: %#v", d)
+	}
+	d.QueueLocalizedDialog_44D900(firstAgain.Vals[0], 100)
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogPlaying {
+		t.Fatalf("repeat of the same localized record changed the playback phase: %#v", d)
+	}
+	d.QueueLocalizedDialog_44D900(second, 100)
+	d.UpdateDialogAudio_44D3A0()
+	if d.State() != dialogFadingOut || d.requestedFile_69F32C.ref != VoiceFileRef_40F2A9(second) {
+		t.Fatalf("a second record with the same WAV did not replace the request: %#v", d)
+	}
+}
+
+func TestStockDialogVoiceRecords_40F2A9(t *testing.T) {
+	path := os.Getenv("NOX_ORIGINAL_VOICE_RECORDS")
+	if path == "" {
+		t.Skip("stock CSF and original voice-record trace are required")
+	}
+	var records []struct {
+		Filename string
+		Variants []struct {
+			Label strman.ID
+			Index int
+		}
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &records); err != nil {
+		t.Fatal(err)
+	}
+	localized := strman.New()
+	if err := localized.ReadCSF(os.Getenv("NOX_STOCK_CSF")); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, record := range records {
+		refs := make(map[*byte]bool, len(record.Variants))
+		for _, row := range record.Variants {
+			entry, ok := localized.Get(row.Label)
+			if !ok || row.Index >= len(entry.Vals) {
+				t.Fatalf("missing voice record %s[%d]", row.Label, row.Index)
+			}
+			variant := entry.Vals[row.Index]
+			ref := VoiceFileRef_40F2A9(variant)
+			if name := alloc.GoString(ref); name != record.Filename || refs[ref] || ref != VoiceFileRef_40F2A9(variant) {
+				t.Fatalf("%s[%d] returned %q or reused another record's reference, want %q", row.Label, row.Index, name, record.Filename)
+			}
+			refs[ref] = true
+			count++
+		}
+	}
+	t.Logf("checked %d voice records across %d shared filenames", count, len(records))
 }

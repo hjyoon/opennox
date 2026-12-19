@@ -179,8 +179,8 @@ func (d *Dialog) InitDialogAudio_44D810() int32 {
 	*d.initialized_69F3F8 = 1
 
 	v, ok := d.getStrings().GetVariantInFile("Con03B.scr:WorkerHurt", "C:\\NoxPost\\src\\client\\Audio\\AudDiag.c")
-	if ok && v.Str2 != "" {
-		d.QueueDialogFile_44D900(v.Str2, 0)
+	if ok {
+		d.QueueLocalizedDialog_44D900(v, 0)
 	}
 	return 1
 }

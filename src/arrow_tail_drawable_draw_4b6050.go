@@ -3,10 +3,7 @@
 package opennox
 
 import (
-	"image"
 	"unsafe"
-
-	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -55,53 +52,18 @@ func (c *Client) callArrowTailDraw4B6050(dr *client.Drawable, vp *noxrender.View
 	}
 }
 
-type arrowTailDrawState4B6050 struct {
-	point      image.Point
-	tail       image.Point
-	colorIndex int
-	alive      bool
-}
-
-func arrowTailDrawStateFor4B6050(dr *client.Drawable, vp *noxrender.Viewport, frame, span uint32) arrowTailDrawState4B6050 {
-	remaining := int32(dr.ExpiryFrame - frame)
-	if remaining <= 0 || span == 0 {
-		return arrowTailDrawState4B6050{}
-	}
-	effect := dr.UnionTrail()
-	z := -int(int16(dr.SpriteZOffset)) - int(int16(dr.Elevation)) - 4
-	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, z))
-	tailWorld := image.Pt(int(int32(effect.AnchorX)), int(int32(effect.AnchorY)))
-	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))
-	index := int(int64(remaining) * 64 / int64(span))
-	if index >= 64 {
-		index = 63
-	}
-	return arrowTailDrawState4B6050{
-		point:      point,
-		tail:       tail,
-		colorIndex: index,
-		alive:      true,
-	}
-}
-
-// Arrow tail callbacks used PE32 byte offsets after copying the drawable
-// pointer into an int. Read the current and previous positions through the
-// native Drawable layout instead.
+// Arrow tails use one third of the tick rate and draw four pixels above the
+// signed sprite height at GAME.EXE 004B60E5 and 004B61B5.
 func (c *Client) drawArrowTail4B6050(dr *client.Drawable, vp *noxrender.Viewport, weak bool) int {
-	state := arrowTailDrawStateFor4B6050(dr, vp, c.srv.Frame(), c.srv.TickRate()/3)
-	if !state.alive {
+	state := projectileTailState_4B5E10(dr, vp, c.srv.Frame(), c.srv.TickRate()/3, 4, false)
+	if state.remaining == 0 {
 		return 1
 	}
 	colorBase := legacy.ArrowTailGradientOffset_714E88
 	if weak {
 		colorBase = legacy.WeakArrowTailGradientOffset_714F88
 	}
-	color := noxcolor.RGBA5551(memmap.Uint32(0x5D4594, colorBase+uintptr(4*state.colorIndex)))
-	draw := c.r.Data()
-	draw.SetColor2(color)
-	draw.SetAlphaEnabled(true)
-	draw.SetAlpha(0x80)
-	c.r.DrawLine(state.point, state.tail, color)
-	draw.SetAlphaEnabled(false)
+	color := memmap.Uint32(0x5D4594, colorBase+uintptr(4*state.paletteIndex))
+	c.drawProjectileTailSegment_4B5EDD(state, color)
 	return 1
 }

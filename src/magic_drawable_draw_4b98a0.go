@@ -106,41 +106,10 @@ func (c *Client) drawMagicOrb4B98A0(dr *client.Drawable, vp *noxrender.Viewport,
 	return 1
 }
 
-type magicTailDrawState4B5E10 struct {
-	point      image.Point
-	tail       image.Point
-	colorIndex int
-	intensity  float32
-	alive      bool
-}
-
-func magicTailDrawStateFor4B5E10(dr *client.Drawable, vp *noxrender.Viewport, frame, span uint32) magicTailDrawState4B5E10 {
-	remaining := int32(dr.ExpiryFrame - frame)
-	if remaining <= 0 || span == 0 {
-		return magicTailDrawState4B5E10{}
-	}
-	effect := dr.UnionTrail()
-	z := -int(int16(dr.SpriteZOffset)) - int(int16(dr.Elevation))
-	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, z))
-	tailWorld := image.Pt(int(int32(effect.AnchorX)), int(int32(effect.AnchorY)))
-	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))
-	index := int(int64(remaining) * 64 / int64(span))
-	if index >= 64 {
-		index = 63
-	}
-	return magicTailDrawState4B5E10{
-		point:      point,
-		tail:       tail,
-		colorIndex: index,
-		intensity:  magicDrawSpill32_4B98A0(float64(remaining) * 20 / float64(span)),
-		alive:      true,
-	}
-}
-
-// Magic tail callbacks read both the current position and effect-union tail
-// endpoint through a truncated pointer. Their fade tables themselves remain
-// valid fixed memory-map data, so only the drawable access is migrated.
+// Magic tails set their light before painting the palette color at GAME.EXE
+// 004B5EDD and 004B5FF9.
 func (c *Client) drawMagicTail4B5E10(dr *client.Drawable, vp *noxrender.Viewport, missile bool) int {
+	frame := c.srv.Frame()
 	span := c.srv.TickRate()
 	colorBase := legacy.MagicTailGradientOffset_714C88
 	light := magicTailLight4B5E10
@@ -149,18 +118,17 @@ func (c *Client) drawMagicTail4B5E10(dr *client.Drawable, vp *noxrender.Viewport
 		colorBase = legacy.MagicMissileTailGradientOffset_714D88
 		light = magicMissileTailLight4B5F30
 	}
-	state := magicTailDrawStateFor4B5E10(dr, vp, c.srv.Frame(), span)
-	if !state.alive {
+	state := projectileTailState_4B5E10(dr, vp, frame, span, 0, !missile)
+	if state.remaining == 0 {
 		return 1
 	}
-	color := noxcolor.RGBA5551(memmap.Uint32(0x5D4594, colorBase+uintptr(4*state.colorIndex)))
-	dr.SetLightColor(byte(light.R), byte(light.G), byte(light.B))
-	dr.SetLightIntensity(state.intensity)
-	draw := c.r.Data()
-	draw.SetColor2(color)
-	draw.SetAlphaEnabled(true)
-	draw.SetAlpha(0x80)
-	c.r.DrawLine(state.point, state.tail, color)
-	draw.SetAlphaEnabled(false)
+	color := memmap.Uint32(0x5D4594, colorBase+uintptr(4*state.paletteIndex))
+	dr.SetLightColorRGB(light)
+	if !missile {
+		span = c.srv.TickRate() // GAME.EXE 004B5EB5 reads it again for light intensity.
+	}
+	intensity := magicDrawSpill32_4B98A0(float64(state.remaining) * 20 / float64(int32(span)))
+	dr.SetLightIntensity(intensity)
+	c.drawProjectileTailSegment_4B5EDD(state, color)
 	return 1
 }

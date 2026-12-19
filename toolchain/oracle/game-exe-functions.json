@@ -10808,6 +10808,34 @@
       "purpose": "Looks up the first whitespace-delimited, case-sensitive update callback name and stores its address at type offset 0x64. PE32 file offset 0x0B5C40."
     },
     {
+      "name": "drawMagicTail_4B5E10",
+      "address": "0x004B5E10",
+      "size": 277,
+      "sha256": "af7e94d91edfef98c8fdf0325e999a00bd1987f7a454ad0749d43143c9d2da0f",
+      "purpose": "Uses an unsigned palette quotient after a DWORD shift. Applies the blue light with a fresh tick rate, then draws the packed palette word at alpha 128. PE32 file offset 0x0B5E10."
+    },
+    {
+      "name": "drawMagicMissileTail_4B5F30",
+      "address": "0x004B5F30",
+      "size": 273,
+      "sha256": "886482b2171fe3e4c3882fbf3cedd132687d00d513df1f43d41cb4f6fbd747e7",
+      "purpose": "Uses one third of the tick rate for the signed palette quotient and light intensity. Sets orange light before drawing the packed line. PE32 file offset 0x0B5F30."
+    },
+    {
+      "name": "drawArrowTail_4B6050",
+      "address": "0x004B6050",
+      "size": 195,
+      "sha256": "9426e6da3a043bd9cc6191bb55b520a8f7b3b57ad1927b5b582c8d5979747b89",
+      "purpose": "Projects both arrow endpoints four pixels higher and selects the packed fade word from 00714E88 using one third of the tick rate. PE32 file offset 0x0B6050."
+    },
+    {
+      "name": "drawWeakArrowTail_4B6120",
+      "address": "0x004B6120",
+      "size": 194,
+      "sha256": "16199312eca0ace92aab1bb1ba096d7c131b50c66030e6bc606fd6cc6fccb22e",
+      "purpose": "Uses the same signed projection, lifetime and alpha as the normal arrow with the fade table at 00714F88. PE32 file offset 0x0B6120."
+    },
+    {
       "name": "drawHarpoonLine_4B63B0",
       "address": "0x004B63B0",
       "size": 237,

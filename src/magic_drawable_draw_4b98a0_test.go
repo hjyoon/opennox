@@ -56,7 +56,7 @@ func TestMagicDrawNativeGeometry4B98A0HighAddress(t *testing.T) {
 	}
 }
 
-func TestMagicTailDrawStateFor4B5E10HighAddress(t *testing.T) {
+func TestMagicTailDrawState4B5E10HighAddress(t *testing.T) {
 	dr := &client.Drawable{
 		WorldPosition: image.Pt(150, 260),
 		Elevation:     12,
@@ -72,19 +72,19 @@ func TestMagicTailDrawStateFor4B5E10HighAddress(t *testing.T) {
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	state := magicTailDrawStateFor4B5E10(dr, vp, 100, 60)
-	if !state.alive || state.point != image.Pt(60, 64) || state.tail != image.Pt(30, 44) ||
-		state.colorIndex != 32 || state.intensity != 10 {
+	state := projectileTailState_4B5E10(dr, vp, 100, 60, 0, true)
+	if state.remaining != 30 || state.point != image.Pt(60, 64) || state.anchor != image.Pt(30, 44) ||
+		state.paletteIndex != 32 {
 		t.Fatalf("tail state = %+v", state)
 	}
-	state = magicTailDrawStateFor4B5E10(dr, vp, 120, 20)
-	if !state.alive || state.colorIndex != 32 || state.intensity != 10 {
+	state = projectileTailState_4B5E10(dr, vp, 120, 20, 0, false)
+	if state.remaining != 10 || state.paletteIndex != 32 {
 		t.Fatalf("missile tail state = %+v", state)
 	}
-	if state := magicTailDrawStateFor4B5E10(dr, vp, 130, 60); state.alive {
+	if state := projectileTailState_4B5E10(dr, vp, 130, 60, 0, true); state.remaining != 0 {
 		t.Fatalf("expired tail is alive: %+v", state)
 	}
-	if state := magicTailDrawStateFor4B5E10(dr, vp, 100, 0); state.alive {
+	if state := projectileTailState_4B5E10(dr, vp, 100, 0, 0, true); state.remaining != 0 {
 		t.Fatalf("zero-span tail is alive: %+v", state)
 	}
 }

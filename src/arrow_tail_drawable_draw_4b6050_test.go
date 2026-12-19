@@ -36,7 +36,7 @@ func TestArrowTailDrawKindFor4B6050(t *testing.T) {
 	}
 }
 
-func TestArrowTailDrawStateFor4B6050HighAddress(t *testing.T) {
+func TestArrowTailDrawState4B6050HighAddress(t *testing.T) {
 	dr := &client.Drawable{
 		WorldPosition: image.Pt(150, 260),
 		Elevation:     12,
@@ -52,14 +52,18 @@ func TestArrowTailDrawStateFor4B6050HighAddress(t *testing.T) {
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	state := arrowTailDrawStateFor4B6050(dr, vp, 100, 60)
-	if !state.alive || state.point != image.Pt(60, 60) || state.tail != image.Pt(30, 40) || state.colorIndex != 32 {
+	state := projectileTailState_4B5E10(dr, vp, 100, 60, 4, false)
+	if state.remaining != 30 || state.point != image.Pt(60, 60) || state.anchor != image.Pt(30, 40) || state.paletteIndex != 32 {
 		t.Fatalf("tail state = %+v", state)
 	}
-	if state := arrowTailDrawStateFor4B6050(dr, vp, 130, 60); state.alive {
+	if state := projectileTailState_4B5E10(dr, vp, 130, 60, 4, false); state.remaining != 0 {
 		t.Fatalf("expired tail is alive: %+v", state)
 	}
-	if state := arrowTailDrawStateFor4B6050(dr, vp, 100, 0); state.alive {
+	if state := projectileTailState_4B5E10(dr, vp, 100, 0, 4, false); state.remaining != 0 {
 		t.Fatalf("zero-span tail is alive: %+v", state)
+	}
+	dr.ExpiryFrame = 100 + (1<<25 + 1)
+	if state := projectileTailState_4B5E10(dr, vp, 100, 60, 4, false); state.paletteIndex != 63 {
+		t.Fatalf("out-of-range lifetime yielded palette index %d", state.paletteIndex)
 	}
 }

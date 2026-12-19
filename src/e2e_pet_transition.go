@@ -14,10 +14,11 @@ import (
 )
 
 type e2eTransitionPet struct {
-	object *server.Object
-	typeID string
-	health uint16
-	wire   uint16
+	object   *server.Object
+	typeID   string
+	scriptID int32
+	health   uint16
+	wire     uint16
 }
 
 var e2eTransitionPets struct {
@@ -168,6 +169,7 @@ func (sc *e2eScenario) waitTransitionSummonsReady(name string) {
 			pet := &e2eTransitionPets.pets[i]
 			pet.health = pet.object.HealthData.Cur
 			pet.wire = uint16(noxServer.GetUnitNetCode(pet.object))
+			pet.scriptID = pet.object.ScriptIDVal
 			if pet.health == 0 || pet.object.ObjOwner != noxServer.Players.HostUnit() ||
 				!pet.object.SubClass().AsMonster().Has(object.MonsterMigrate) {
 				e2eError(fmt.Errorf("pet transition: invalid ready summon %s: health=%d owner=%p subclass=%#x",
@@ -199,7 +201,7 @@ func (sc *e2eScenario) CreateTransitionPixies(name string) {
 			if wire <= 0 || wire > math.MaxUint16 || noxClient.Objs.ByNetCode(uint16(wire)) == nil {
 				return false
 			}
-			pets = append(pets, e2eTransitionPet{object: obj, typeID: "Pixie", wire: uint16(wire)})
+			pets = append(pets, e2eTransitionPet{object: obj, typeID: "Pixie", scriptID: obj.ScriptIDVal, wire: uint16(wire)})
 		}
 		if len(pets) != int(noxServer.Balance.FloatInd("PixieCount", 0)) || len(pets) == 0 {
 			return false
@@ -386,25 +388,34 @@ func (sc *e2eScenario) AssertQuestTransitionPetsRemoved(name string) {
 				uint32(flags), stage, e2eTransitionPets.questStage, host, len(e2eTransitionPets.pets), len(e2eTransitionPets.pixies)))
 			return
 		}
-		owned := make(map[*server.Object]bool)
+		owned := make(map[*server.Object]int32)
 		for obj := host.FirstOwned(); obj != nil; obj = obj.NextOwned() {
-			owned[obj] = true
+			owned[obj] = obj.ScriptIDVal
 		}
-		world := make(map[*server.Object]bool)
+		world := make(map[*server.Object]int32)
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
-			world[obj] = true
+			world[obj] = obj.ScriptIDVal
 		}
 		for obj := noxServer.Objs.MissileList; obj != nil; obj = obj.Next() {
-			world[obj] = true
+			world[obj] = obj.ScriptIDVal
 		}
 		for _, pets := range [][]e2eTransitionPet{e2eTransitionPets.pets, e2eTransitionPets.pixies} {
 			for _, pet := range pets {
-				// Membership and wire lookups do not dereference a deleted pet.
+				// Map loading can reuse both the address and the pool's wire code.
+				// Inspect script IDs copied from the live lists.
+				ownerScriptID, ownerSlotPresent := owned[pet.object]
+				worldScriptID, worldSlotPresent := world[pet.object]
+				stillOwned := ownerSlotPresent && ownerScriptID == pet.scriptID
+				stillInWorld := worldSlotPresent && worldScriptID == pet.scriptID
 				drawable := noxClient.Objs.ByNetCode(pet.wire)
-				if owned[pet.object] || world[pet.object] || drawable != nil {
+				if stillOwned || stillInWorld || drawable != nil {
 					e2eError(fmt.Errorf("Quest pet cleanup: %s survived online stage transition: object=%p owned=%t world=%t wire=%#x drawable=%p",
-						pet.typeID, pet.object, owned[pet.object], world[pet.object], pet.wire, drawable))
+						pet.typeID, pet.object, stillOwned, stillInWorld, pet.wire, drawable))
 					return
+				}
+				if worldSlotPresent {
+					e2eLog.Printf("QUEST PET SLOT REUSED: type=%s wire=%#x previous-script=%d live-script=%d",
+						pet.typeID, pet.wire, pet.scriptID, worldScriptID)
 				}
 				e2eLog.Printf("QUEST PET STOCK CLEANUP: type=%s object=%p wire=%#x stage=%d/%d game-flags=%#x owned=false world=false drawable=false",
 					pet.typeID, pet.object, pet.wire, e2eTransitionPets.questStage, stage, uint32(flags))

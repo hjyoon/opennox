@@ -2205,6 +2205,13 @@
       "purpose": "Returns the original address 00699698 of the packed client host profile. PE32 file offset 0x031770."
     },
     {
+      "name": "setPackedTextColor_434390",
+      "address": "0x00434390",
+      "size": 17,
+      "sha256": "97945bd67da8835ed8e9fd05f99fafe25ff8335ae44575c6458dd2b6a5aa9483",
+      "purpose": "Stores the full packed DWORD at renderer offset 236 for widget text and the two passes of highlighted text."
+    },
+    {
       "name": "reset_round_end_display_timer_435570",
       "address": "0x00435570",
       "size": 17,

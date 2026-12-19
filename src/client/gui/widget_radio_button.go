@@ -149,8 +149,7 @@ func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face
 	} else {
 		labelPosition = image.Pt(pos.X+18, pos.Y+win.SizeVal.Y/2-fontHeight/2)
 	}
-	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
-	r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
+	drawControlCaption(r, draw, face, labelPosition, win.SizeVal.X)
 }
 
 // drawRadioButtonWithoutImage_4A8820 draws the radio box and caption.

@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/noxfont"
 	"github.com/opennox/libs/noximage"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -63,8 +63,8 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 	type drawCase struct {
 		Kind                            string
 		Enabled, Shared, Mutate, Center bool
-		Smooth, StartSmooth             bool
-		State, Color                    uint32
+		Smooth, StartSmooth, EndSmooth  bool
+		State, Color, EndColor          uint32
 		Missing                         uint8
 		Size                            [2]int
 		Text                            string
@@ -74,11 +74,11 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 	size := [2]int{41, 21}
 	cases := []drawCase{
 		{Kind: "button", Enabled: true, Mutate: true, Size: size, Sprites: [][3]int{{1, 35, 48}, {2, 25, 52}},
-			Text: "Nox", Color: 0x7fff7fff, Caption: &captionDraw{Origin: [2]int{43, 48}, Size: [2]int{41, 0}}},
+			Text: "Nox", Color: 0x7fff7fff, EndColor: 0x7fff7fff, Caption: &captionDraw{Origin: [2]int{43, 48}, Size: [2]int{41, 0}}},
 		{Kind: "checkbox", Enabled: true, Mutate: true, Size: size, Sprites: [][3]int{{1, 39, 53}, {5, 29, 57}},
-			Text: "Nox", Color: 0x7fff7fff, Caption: &captionDraw{Origin: [2]int{52, 48}, Size: [2]int{41, 0}}},
+			Text: "Nox", Color: 0x7fff7fff, EndColor: 0x7fff7fff, Caption: &captionDraw{Origin: [2]int{52, 48}, Size: [2]int{41, 0}}},
 		{Kind: "radio", Enabled: true, Mutate: true, Size: size, Sprites: [][3]int{{1, 41, 35}, {5, 27, 55}},
-			Text: "Nox", Color: 0x7fff7fff, Caption: &captionDraw{Origin: [2]int{60, 48}, Size: [2]int{41, 0}}},
+			Text: "Nox", Color: 0x80007fff, EndColor: 0x80007fff, Caption: &captionDraw{Origin: [2]int{60, 48}, Size: [2]int{41, 0}}},
 	}
 	if path := os.Getenv("NOX_ORIGINAL_IMAGE_CONTROL"); path != "" {
 		raw, err := os.ReadFile(path)
@@ -104,12 +104,27 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 	pixels := noximage.NewImage16(render.Data().RenderBounds())
 	reference := noximage.NewImage16(render.Data().RenderBounds())
 	face := render.Fonts.DefaultFont()
+	probeGlyph := &noxfont.Bitmap{Rect: image.Rect(0, 0, 5, 5), Stride: 1, Pix: []byte{0, 0, 0x20, 0, 0}}
+	probeFace := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{probeGlyph}}}}
+	drawSmoothingProbe := func() {
+		render.Data().SetTextColorPacked(0x7fff7fff)
+		render.DrawString(probeFace, "A", image.Pt(5, 110))
+	}
+	render.SetPixBuffer(pixels)
+	render.SetTextSmooting(false)
+	drawSmoothingProbe()
+	render.SetPixBuffer(reference)
+	render.SetTextSmooting(true)
+	drawSmoothingProbe()
+	if slices.Equal(pixels.Pix, reference.Pix) {
+		t.Fatal("the smoothing probe must draw different pixels for each smoothing state")
+	}
 	procs := map[string]WindowDrawFunc{
 		"button":   drawButtonWithImage_4A8380,
 		"checkbox": drawCheckboxImage_4A9050,
 		"radio":    drawRadioButtonWithImage_4A8A20,
 	}
-	spriteDifferences, pixelDifferences := 0, 0
+	spriteDifferences, pixelDifferences, colorDifferences := 0, 0, 0
 	for _, tc := range cases {
 		proc := procs[tc.Kind]
 		if proc == nil {
@@ -160,6 +175,7 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 		clear(pixels.Pix)
 		render.SetPixBuffer(pixels)
 		render.SetTextSmooting(tc.StartSmooth)
+		render.Data().SetTextColorPacked(0x02000200)
 		if gotResult := proc(win, draw); gotResult != 1 {
 			t.Fatalf("%s draw returned %d, want 1", tc.Kind, gotResult)
 		}
@@ -171,6 +187,13 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 			}
 		}
 		render.OnImageDrawBounds = nil
+		if gotColor := render.Data().TextColorPacked(); gotColor != tc.EndColor {
+			colorDifferences++
+			if colorDifferences <= 5 {
+				t.Logf("%s caption color %#x left renderer color %#x, GAME.EXE %#x", tc.Kind, tc.Color, gotColor, tc.EndColor)
+			}
+		}
+		drawSmoothingProbe()
 		clear(reference.Pix)
 		render.SetPixBuffer(reference)
 		for _, call := range tc.Sprites {
@@ -180,9 +203,11 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 			pos := image.Pt(caption.Origin[0], caption.Origin[1])
 			bounds := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(caption.Size[0], caption.Size[1]))}
 			render.SetTextSmooting(caption.Smooth)
-			render.Data().SetTextColor(noxcolor.RGBA5551(tc.Color))
+			render.Data().SetTextColorPacked(tc.Color)
 			render.DrawStringWrapped(face, tc.Text, bounds)
 		}
+		render.SetTextSmooting(tc.EndSmooth)
+		drawSmoothingProbe()
 		if !slices.Equal(pixels.Pix, reference.Pix) {
 			pixelDifferences++
 			if pixelDifferences <= 5 {
@@ -190,8 +215,9 @@ func TestImageControlDrawingAgainstGameEXE(t *testing.T) {
 			}
 		}
 	}
-	if spriteDifferences != 0 || pixelDifferences != 0 {
-		t.Fatalf("of %d image control cases, %d differ in sprite calls and %d in pixels", len(cases), spriteDifferences, pixelDifferences)
+	if spriteDifferences != 0 || pixelDifferences != 0 || colorDifferences != 0 {
+		t.Fatalf("of %d image control cases, %d differ in sprite calls, %d in pixels and %d in packed text color",
+			len(cases), spriteDifferences, pixelDifferences, colorDifferences)
 	}
 	t.Logf("matched %d image control draws", len(cases))
 }

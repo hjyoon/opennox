@@ -1,10 +1,12 @@
 package noxrender
 
 import (
+	"encoding/json"
 	"image"
 	"image/color"
 	"image/draw"
 	"log/slog"
+	"os"
 	"slices"
 	"testing"
 
@@ -14,6 +16,62 @@ import (
 	"golang.org/x/image/font"
 	"golang.org/x/image/math/fixed"
 )
+
+func TestHighlightedTextRestoresPackedColor(t *testing.T) {
+	type highlightCase struct {
+		Kind                  string
+		Main, Shade, Restored uint32
+	}
+	cases := []highlightCase{
+		{"single", 0x80007fff, 0x03e0001f, 0x80007fff},
+		{"wrapped", 0x80007fff, 0x03e0001f, 0x80007fff},
+	}
+	if path := os.Getenv("NOX_ORIGINAL_HIGHLIGHT_COLOR"); path != "" {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases = nil
+		if err := json.Unmarshal(raw, &cases); err != nil {
+			t.Fatal(err)
+		}
+		if len(cases) == 0 {
+			t.Fatal("empty GAME.EXE text highlight fixture")
+		}
+	}
+
+	bounds := image.Rect(0, 0, 60, 30)
+	frame := noximage.NewImage16(bounds)
+	render := NewRender(slog.Default(), nil)
+	data := newRenderData(bounds.Dx(), bounds.Dy())
+	render.SetData(data)
+	render.SetPixBuffer(frame)
+	glyph := &noxfont.Bitmap{Rect: image.Rect(0, 0, 5, 5), Stride: 1, Pix: []byte{0, 0, 0x20, 0, 0}}
+	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{glyph}}}}
+	pos := image.Pt(10, 11)
+	for _, tc := range cases {
+		clear(frame.Pix)
+		data.SetTextColorPacked(tc.Main)
+		data.primitiveColor = tc.Shade
+		switch tc.Kind {
+		case "single":
+			render.DrawStringHL(face, "A", pos)
+		case "wrapped":
+			render.DrawStringWrappedHL(face, "A", image.Rectangle{Min: pos, Max: pos.Add(image.Pt(40, 0))})
+		default:
+			t.Fatalf("unknown GAME.EXE highlight kind %q", tc.Kind)
+		}
+		if got := data.TextColorPacked(); got != tc.Restored {
+			t.Errorf("%s highlight restored color %#x, GAME.EXE %#x", tc.Kind, got, tc.Restored)
+		}
+		if main, shade := frame.Row(13)[12], frame.Row(14)[13]; main != uint16(tc.Main) || shade != uint16(tc.Shade) {
+			t.Errorf("%s highlight pixels %#x/%#x, want %#x/%#x", tc.Kind, main, shade, uint16(tc.Main), uint16(tc.Shade))
+		}
+	}
+	if !t.Failed() {
+		t.Logf("matched %d highlighted text color sequences", len(cases))
+	}
+}
 
 func TestTextRasterMatchesGenericDrawOver(t *testing.T) {
 	clip := image.Rect(2, 2, 12, 10)

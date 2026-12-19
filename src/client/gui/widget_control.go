@@ -4,6 +4,7 @@ import (
 	"image"
 
 	noxcolor "github.com/opennox/libs/color"
+	"golang.org/x/image/font"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
@@ -90,4 +91,10 @@ func drawToggleControlImages(win *Window, draw, offsets *WindowData, origin imag
 		overlay = render.Bag.AsImage(draw.SelImageHnd)
 	}
 	drawControlImageLayer(render, overlay, origin, offsets)
+}
+
+func drawControlCaption(render *noxrender.NoxRender, draw *WindowData, face font.Face, pos image.Point, width int) {
+	render.Data().SetTextColorPacked(draw.TextColorVal)
+	bounds := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, 0))}
+	render.DrawStringWrappedUTF16(face, draw.text[:], bounds, noxrender.TextPlain)
 }

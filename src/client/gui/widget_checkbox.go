@@ -142,8 +142,7 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
-	r.DrawStringWrappedUTF16(face, draw.text[:], image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
+	drawControlCaption(r, draw, face, labelPosition, win.SizeVal.X)
 	return 1
 }
 
@@ -163,7 +162,6 @@ func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
-	r.DrawStringWrappedUTF16(face, draw.text[:], image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
+	drawControlCaption(r, draw, face, labelPosition, win.SizeVal.X)
 	return 1
 }

@@ -339,10 +339,10 @@ func (r *NoxRender) drawSingleLineText_43F6E0(face font.Face, run textRun, pos i
 	r.text.lineOriginX = pos.X
 	switch style {
 	case TextHighlight:
-		old := r.p.TextColor()
-		r.p.SetTextColor(r.p.Color())
+		old := r.p.TextColorPacked()
+		r.p.SetTextColorPacked(r.p.primitiveColor)
 		r.drawTextRun(face, run, pos.Add(image.Pt(1, 1)), true)
-		r.p.SetTextColor(old)
+		r.p.SetTextColorPacked(old)
 	case TextBold:
 		if r.text.useBold {
 			r.text.extraGlyphAdvance = 1
@@ -415,10 +415,10 @@ func (r *NoxRender) drawWrappedText(face font.Face, run textRun, rect image.Rect
 	run = run.forFont(face)
 	switch style {
 	case TextHighlight:
-		old := r.p.TextColor()
-		r.p.SetTextColor(r.p.Color())
+		old := r.p.TextColorPacked()
+		r.p.SetTextColorPacked(r.p.primitiveColor)
 		r.drawWrappedTextRun_43FAF0(face, run, rect.Add(image.Pt(1, 1)))
-		r.p.SetTextColor(old)
+		r.p.SetTextColorPacked(old)
 	case TextBold:
 		if r.text.useBold {
 			r.text.extraGlyphAdvance = 1

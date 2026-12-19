@@ -297,8 +297,17 @@ func (p *RenderData) TextColor() color.Color {
 	return noxcolor.RGBA5551(p.textColor)
 }
 
-func (p *RenderData) SetTextColor(value color.Color) { // nox_xxx_drawSetTextColor_434390
-	p.textColor = noxcolor.ToRGBA5551Color(value).Color32()
+func (p *RenderData) TextColorPacked() uint32 {
+	return p.textColor
+}
+
+func (p *RenderData) SetTextColor(value color.Color) {
+	p.SetTextColorPacked(noxcolor.ToRGBA5551Color(value).Color32())
+}
+
+// SetTextColorPacked stores the original caption color word at 00434390.
+func (p *RenderData) SetTextColorPacked(word uint32) {
+	p.textColor = word
 }
 
 func (p *RenderData) Color() color.Color {

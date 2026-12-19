@@ -165,6 +165,5 @@ func drawButtonCaption_4A826E(r *noxrender.NoxRender, win *Window, draw *WindowD
 	width := r.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X
 	size := win.SizeVal
 	labelPosition := position.Add(image.Pt(size.X/2-width/2, size.Y/2-r.FontHeight(face)/2))
-	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
-	r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(size.X, 0))}, noxrender.TextPlain)
+	drawControlCaption(r, draw, face, labelPosition, size.X)
 }

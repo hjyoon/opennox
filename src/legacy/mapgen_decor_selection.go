@@ -9,13 +9,12 @@ import "unsafe"
 
 //export nox_mapgenSelectBackdropNative_524070
 func nox_mapgenSelectBackdropNative_524070(raw, room *C.uint8_t) C.int {
-	return selectMapgenBackdrop((*mapgenThemeRecord)(unsafe.Pointer(raw)), room)
+	return selectMapgenBackdrop((*mapgenThemeRecord)(unsafe.Pointer(raw)), (*mapgenRoomRecord)(unsafe.Pointer(room)))
 }
 
 //export sub_524070
 func sub_524070(theme, room C.int) C.int {
-	return nox_mapgenSelectBackdropNative_524070(mapgenThemeByToken(theme),
-		(*C.uint8_t)(unsafe.Pointer(mapgenRoomByToken(uint32(room)))))
+	return selectMapgenBackdrop((*mapgenThemeRecord)(unsafe.Pointer(mapgenThemeByToken(theme))), mapgenRoomByToken(uint32(room)))
 }
 
 //export sub_524090

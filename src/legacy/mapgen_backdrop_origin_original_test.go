@@ -65,14 +65,14 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 			var backdrop mapgenRoomRecord
 			var theme mapgenThemeRecord
 			calls := make([]call, 0, len(entry.Calls))
-			checkRoom := func(room unsafe.Pointer) {
-				if room != unsafe.Pointer(&backdrop) {
+			checkRoom := func(room *mapgenRoomRecord) {
+				if room != &backdrop {
 					t.Fatalf("unexpected backdrop pointer %p", room)
 				}
 			}
 			decorate := func(kind string) func(*mapgenThemeRecord, *mapgenRoomRecord) {
 				return func(gotTheme *mapgenThemeRecord, room *mapgenRoomRecord) {
-					checkRoom(unsafe.Pointer(room))
+					checkRoom(room)
 					if gotTheme != &theme {
 						t.Fatalf("%s got theme pointer %p", kind, gotTheme)
 					}
@@ -80,18 +80,17 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 				}
 			}
 			selectRoom := decorate("select")
-			generate := decorate("generate")
 			mapgenBuildBackdrop(&theme, mapgenBackdropAccess{
 				allocate: func(width, height int32) *mapgenRoomRecord {
 					calls = append(calls, call{Kind: "allocate", Cells: [2]int32{width, height}})
 					return &backdrop
 				},
-				position: func(room *legacyUint32, position *mapgenWaypointPoint) {
-					checkRoom(unsafe.Pointer(room))
+				position: func(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
+					checkRoom(room)
 					calls = append(calls, call{Kind: "position", Point: mapgenWaypointBits(*position)})
 				},
 				occupy: func(room *mapgenRoomRecord, point *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
-					checkRoom(unsafe.Pointer(room))
+					checkRoom(room)
 					calls = append(calls, call{
 						Kind:  "occupied",
 						Point: [2]uint32{math.Float32bits(point.X), math.Float32bits(point.Y)},
@@ -99,15 +98,13 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					})
 					return nil
 				},
-				selectRoom: func(theme *mapgenThemeRecord, room *mapgenDecorByte) legacyInt32 {
-					selectRoom(theme, (*mapgenRoomRecord)(unsafe.Pointer(room)))
+				selectRoom: func(theme *mapgenThemeRecord, room *mapgenRoomRecord) legacyInt32 {
+					selectRoom(theme, room)
 					return 0
 				},
-				generate: func(theme *mapgenThemeRecord, room *mapgenDecorByte) {
-					generate(theme, (*mapgenRoomRecord)(unsafe.Pointer(room)))
-				},
+				generate: decorate("generate"),
 				populate: decorate("populate"),
-				release: func(room unsafe.Pointer) {
+				release: func(room *mapgenRoomRecord) {
 					checkRoom(room)
 					calls = append(calls, call{Kind: "release"})
 				},

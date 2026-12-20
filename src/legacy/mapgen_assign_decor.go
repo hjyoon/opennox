@@ -1,9 +1,6 @@
 package legacy
 
-import (
-	"math/bits"
-	"unsafe"
-)
+import "math/bits"
 
 func mapgenDecorMatchesBucket(definition *mapgenDecorDefinition, room *mapgenRoomRecord) bool {
 	return definition != nil && room != nil &&
@@ -95,18 +92,17 @@ func mapgenSelectRoomDecor(room *mapgenRoomRecord, settings *mapgenDecorSettings
 	return 0
 }
 
-func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenDecorByte) legacyInt32 {
+func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenRoomRecord) legacyInt32 {
 	if theme == nil || room == nil {
 		return 0
 	}
-	record := (*mapgenRoomRecord)(unsafe.Pointer(room))
 	settings := &theme.decorLists[mapgenDecorBackdropSlot]
-	if record.bucket == 0 {
-		record.decor = mapgenSelectUnclassifiedBackdrop(record, settings, rollMapgenBackdropWeight)
+	if room.bucket == 0 {
+		room.decor = mapgenSelectUnclassifiedBackdrop(room, settings, rollMapgenBackdropWeight)
 	} else {
-		record.decor = mapgenSelectRoomDecor(record, settings)
+		room.decor = mapgenSelectRoomDecor(room, settings)
 	}
-	return legacyInt32(record.decor)
+	return legacyInt32(room.decor)
 }
 
 func mapgenBackdropDecorWeight(room *mapgenRoomRecord, definition *mapgenDecorDefinition) uint64 {

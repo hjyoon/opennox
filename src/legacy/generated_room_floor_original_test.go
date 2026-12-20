@@ -68,7 +68,7 @@ func TestGeneratedRoomFloorAgainstGameEXE(t *testing.T) {
 				room.links[near][0] = neighborTokens[sample.NearKind]
 				room.links[far][0] = neighborTokens[sample.FarKind]
 			}
-			origin, dims := mapgenRoomFloorInterior(&room.mapgenRoomGeometry)
+			origin, dims := mapgenRoomFloorInterior(&room)
 			interior := rectangle{Position: mapgenWaypointBits(origin), Dimensions: [2]int32{int32(dims[0]), int32(dims[1])}}
 			if interior != sample.Interior {
 				t.Errorf("interior = %08x %v, want %08x %v", interior.Position, interior.Dimensions,

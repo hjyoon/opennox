@@ -48,10 +48,9 @@ func mapgenHallFloorLength(origin *float32, length legacyInt32, start, end *mapg
 
 // GAME.EXE 005246BD chooses the inset for the room type. Each shifted
 // coordinate is stored as binary32 under the game startup x87 control word.
-func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]legacyInt32) {
-	links := (*mapgenRoomRecord)(unsafe.Pointer(room))
+func mapgenRoomFloorInterior(room *mapgenRoomRecord) (mapgenWaypointPoint, [2]legacyInt32) {
 	neighbor := func(direction int) *mapgenRoomRecord {
-		return mapgenRoomByToken(links.links[direction][0])
+		return mapgenRoomByToken(room.links[direction][0])
 	}
 	x := math.Float32frombits(uint32(room.position[0]))
 	y := math.Float32frombits(uint32(room.position[1]))
@@ -84,11 +83,10 @@ func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]
 	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}, [2]legacyInt32{width, height}
 }
 
-func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
-	if theme == nil || raw == nil || surface == nil {
+func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, room *mapgenRoomRecord, surface *mapgenWallFloor) legacyInt32 {
+	if theme == nil || room == nil || surface == nil {
 		return 0
 	}
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
 	selectMapgenTileByName_51D4D0((*byte)(unsafe.Pointer(&surface.floor_name[0])))
 	fillMapgenTileRectangle_5245A0((*mapgenWorldPoint)(unsafe.Pointer(&room.position[0])),
 		int32(room.cellDimensions[0]), int32(room.cellDimensions[1]), mapgenPlaceFillTile)
@@ -120,26 +118,25 @@ func placeMapgenRoomFloorLayers_52489E(token legacyUint32, area mapgenFloorFillA
 	return legacyInt32(area.width)
 }
 
-func generateMapgenRoom_524E00(theme *mapgenThemeRecord, raw *mapgenDecorByte) {
-	if theme == nil || raw == nil {
+func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+	if theme == nil || room == nil {
 		return
 	}
-	ranked := (*mapgenRoomRecord)(unsafe.Pointer(raw))
-	if ranked.flags&2 != 0 {
+	if room.flags&2 != 0 {
 		return
 	}
-	surface := mapgenResolveWallFloor(selectMapgenRoomSurface(ranked.decor))
+	surface := mapgenResolveWallFloor(selectMapgenRoomSurface(room.decor))
 	if surface == nil {
 		return
 	}
-	generateMapgenRoomFloor_524680(theme, raw, surface)
+	generateMapgenRoomFloor_524680(theme, room, surface)
 	SelectMapgenWallDefinition_526CA0(mapgenDecorString(&surface.wall_name[0]))
-	mapgenPlaceRoomBoundary((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
+	mapgenPlaceRoomBoundary(&room.mapgenRoomGeometry)
 
 	setMapgenWallMergeMode(0)
-	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
-		mapgenReserveAdjacent(raw, (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
+	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
+		mapgenReserveAdjacent(room, neighbor, direction)
 	})
 	setMapgenWallMergeMode(1)
-	generateMapgenRoomDoors_525510(theme, raw)
+	generateMapgenRoomDoors_525510(theme, room)
 }

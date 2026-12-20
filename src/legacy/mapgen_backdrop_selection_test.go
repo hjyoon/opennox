@@ -95,13 +95,13 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 				mapgenInitRoomGeometry(&room.mapgenRoomGeometry, width, height)
 				return room
 			},
-			position:   setMapgenRoomPosBits,
-			selectRoom: selectMapgenBackdrop,
-			generate: func(theme *mapgenThemeRecord, room *mapgenDecorByte) {
-				observe(theme, (*mapgenRoomRecord)(unsafe.Pointer(room)))
+			position: func(room *mapgenRoomRecord, pos *mapgenWaypointPoint) {
+				setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, pos)
 			},
-			populate: observe,
-			release:  func(unsafe.Pointer) {},
+			selectRoom: selectMapgenBackdrop,
+			generate:   observe,
+			populate:   observe,
+			release:    func(*mapgenRoomRecord) {},
 		})
 		if observed != 2 {
 			t.Errorf("backdrop generation and population received %d decor calls, want 2", observed)

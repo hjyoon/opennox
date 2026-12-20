@@ -8,23 +8,25 @@ import (
 
 type mapgenBackdropAccess struct {
 	allocate   func(int32, int32) *mapgenRoomRecord
-	position   func(*legacyUint32, *mapgenWaypointPoint)
+	position   func(*mapgenRoomRecord, *mapgenWaypointPoint)
 	occupy     func(*mapgenRoomRecord, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
-	selectRoom func(*mapgenThemeRecord, *mapgenDecorByte) legacyInt32
-	generate   func(*mapgenThemeRecord, *mapgenDecorByte)
+	selectRoom func(*mapgenThemeRecord, *mapgenRoomRecord) legacyInt32
+	generate   func(*mapgenThemeRecord, *mapgenRoomRecord)
 	populate   func(*mapgenThemeRecord, *mapgenRoomRecord)
-	release    func(unsafe.Pointer)
+	release    func(*mapgenRoomRecord)
 }
 
 func mapgenGenerateBackdrop(theme *mapgenThemeRecord) {
 	mapgenBuildBackdrop(theme, mapgenBackdropAccess{
-		allocate:   allocateMapgenRoom,
-		position:   setMapgenRoomPosBits,
+		allocate: allocateMapgenRoom,
+		position: func(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
+			setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, position)
+		},
 		occupy:     addMapgenOccupiedRect,
 		selectRoom: selectMapgenBackdrop,
 		generate:   generateMapgenRoom_524E00,
 		populate:   populateMapgenRoomDecor,
-		release:    freeMapgenRoom,
+		release:    mapgenReleaseListedRoom,
 	})
 }
 
@@ -36,7 +38,7 @@ func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) 
 	// cell length and stores each axis with x87 truncation toward zero.
 	origin := mapgenDecorFloat(storeFloat32TowardZero(mulFloat64TowardZero(float64(-halfGrid), mapgenCellSize)))
 	position := mapgenWaypointPoint{x: origin, y: origin}
-	access.position((*legacyUint32)(unsafe.Pointer(room)), &position)
+	access.position(room, &position)
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
 		other := &node.mapgenRoomGeometry
 		point := (*types.Pointf)(unsafe.Pointer(&other.position[0]))
@@ -44,11 +46,10 @@ func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) 
 		height := float32(mapgenRoomFloat(other.dimensions[1]))
 		access.occupy(room, point, width, height)
 	}
-	raw := (*mapgenDecorByte)(unsafe.Pointer(room))
-	access.selectRoom(theme, raw)
-	access.generate(theme, raw)
+	access.selectRoom(theme, room)
+	access.generate(theme, room)
 	access.populate(theme, room)
-	access.release(unsafe.Pointer(room))
+	access.release(room)
 }
 
 func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
@@ -71,10 +72,10 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 		return 2
 	}
 	for _, roomType := range [...]bool{true, false} {
-		for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
-			if mapgenIsHall(uint32(node.kind)) == roomType {
+		for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+			if mapgenIsHall(uint32(room.kind)) == roomType {
 				setMapgenProgress(0x9c)
-				generateMapgenRoom_524E00(theme, (*mapgenDecorByte)(unsafe.Pointer(node)))
+				generateMapgenRoom_524E00(theme, room)
 			}
 		}
 	}

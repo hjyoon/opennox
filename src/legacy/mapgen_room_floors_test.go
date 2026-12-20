@@ -3,28 +3,25 @@ package legacy
 import (
 	"math"
 	"testing"
-	"unsafe"
 )
 
 func TestMapgenRoomFloorInterior(t *testing.T) {
-	allocate := func() (unsafe.Pointer, uint32) {
+	allocate := func() (*mapgenRoomRecord, uint32) {
 		raw, token := mapgenAllocateDecorRecord(mapgenRoomRecordSize)
 		if raw == nil || token == 0 {
 			t.Fatal("could not allocate room floor fixture")
 		}
 		t.Cleanup(func() { mapgenReleaseDecorRecord(raw) })
-		return raw, uint32(token)
+		return (*mapgenRoomRecord)(raw), uint32(token)
 	}
-	raw, _ := allocate()
+	room, _ := allocate()
 	ordinary, roomToken := allocate()
 	hall, hallToken := allocate()
-	*(*uint32)(ordinary) = 1
-	*(*uint32)(hall) = 2
-	room := (*mapgenRoomGeometry)(raw)
-	links := (*mapgenRoomRecord)(raw)
-	*(*[2]int32)(unsafe.Pointer(&room.cellDimensions)) = [2]int32{6, 9}
+	ordinary.kind = 1
+	hall.kind = 2
+	room.cellDimensions = [2]mapgenDimension{6, 9}
 	origin := [2]float32{-234.25, 111.5}
-	*(*[2]float32)(unsafe.Pointer(&room.position)) = origin
+	room.position = [2]legacyUint32{legacyUint32(math.Float32bits(origin[0])), legacyUint32(math.Float32bits(origin[1]))}
 
 	const cellSize = 32.526913
 	check := func(wantOrigin [2]float32, wantCells [2]int32, first, last int) {
@@ -35,11 +32,11 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 		gotCells := [2]int32{int32(cells[0]), int32(cells[1])}
 		if gotOrigin != wantBits || gotCells != wantCells {
 			t.Fatalf("type %d, neighbors %d/%d: origin %x, cells %v, want %x and %v",
-				links.kind, first, last, gotOrigin, gotCells, wantBits, wantCells)
+				room.kind, first, last, gotOrigin, gotCells, wantBits, wantCells)
 		}
 	}
 	check([2]float32{}, [2]int32{}, 0, 0)
-	links.kind = 1
+	room.kind = 1
 	check([2]float32{addX87Float32MemoryAndStore(origin[0], cellSize),
 		addX87Float32MemoryAndStore(origin[1], cellSize)}, [2]int32{4, 7}, 0, 0)
 
@@ -58,12 +55,12 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 		{4, 2, 3, 0, false},
 		{5, 3, 2, 0, true},
 	} {
-		links.kind = legacyUint32(tc.kind)
-		links.links = [4][8]uint32{}
+		room.kind = legacyUint32(tc.kind)
+		room.links = [4][8]uint32{}
 		for first, firstToken := range tokens {
 			for last, lastToken := range tokens {
-				links.links[tc.first][0] = firstToken
-				links.links[tc.last][0] = lastToken
+				room.links[tc.first][0] = firstToken
+				room.links[tc.last][0] = lastToken
 				point, cells := origin, [2]int32{6, 9}
 				cross := 1 - tc.axis
 				point[cross] = addX87Float32MemoryAndStore(point[cross], cellSize)

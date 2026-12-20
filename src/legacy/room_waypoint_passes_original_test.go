@@ -17,8 +17,8 @@ import (
 
 func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 	// The capture ran 00522D30 and 00522F40 with the original geometry and
-	// waypoint functions. The two count changes exercise the loop reloads at
-	// 00522E10 and 00522FAD without changing the remaining room records.
+	// waypoint functions. The captures change a live count or DEBUG during
+	// a link to check which reads govern the remainder of the pass.
 	data, err := os.ReadFile("testdata/room_waypoint_passes_original.json")
 	if err != nil {
 		t.Fatal(err)
@@ -49,12 +49,13 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 		Seeds                                                [][2]uint32
 		LineState, PointState                                *graphState
 		ReduceNeighborCount, ReducePointCount, ReturnedTheme bool
+		LineDebugAfterFirstLink, PointDebugAfterFirstLink    *uint32
 	}
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 9 {
-		t.Fatalf("original room waypoint cases = %d, want 9", len(cases))
+	if len(cases) != 14 {
+		t.Fatalf("original room waypoint cases = %d, want 14", len(cases))
 	}
 	InitBlobData()
 	point := func(bits [2]uint32) mapgenWaypointPoint {
@@ -68,7 +69,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			var world server.Server
 			var theme [mapgenThemeWordCount]legacyUint32
 			theme[15] = legacyUint32(sample.Mode)
-			themeRecord := (*mapgenDecorByte)(unsafe.Pointer(&theme))
+			themeRecord := (*mapgenThemeAlgorithm)(unsafe.Pointer(&theme[0]))
 			previousRooms, previousRoomHead := mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C
 			previousServer, previousLast := GetServer, *mapgenLastWaypoint_833960
 			mode := memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0)
@@ -194,11 +195,16 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			}
 			if sample.LineState != nil {
 				serverAccesses = 0
-				if sample.ReduceNeighborCount {
+				if sample.ReduceNeighborCount || sample.LineDebugAfterFirstLink != nil {
 					onAccess = func(access int) {
 						// After looking up both endpoints of the first link.
 						if access == 6 {
-							rooms[0].counts[0] = 1
+							if sample.ReduceNeighborCount {
+								rooms[0].counts[0] = 1
+							}
+							if debug := sample.LineDebugAfterFirstLink; debug != nil {
+								theme[15] = legacyUint32(*debug)
+							}
 						}
 					}
 				}
@@ -206,22 +212,33 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 				if sample.ReduceNeighborCount && rooms[0].counts[0] != 1 {
 					t.Fatal("the first line did not reduce the available neighbors")
 				}
+				if debug := sample.LineDebugAfterFirstLink; debug != nil && uint32(theme[15]) != *debug {
+					t.Fatal("the line pass did not observe the DEBUG change")
+				}
 				check("line pass", sample.LineState)
 			}
 			serverAccesses, onAccess = 0, nil
-			if sample.ReducePointCount {
+			if sample.ReducePointCount || sample.PointDebugAfterFirstLink != nil {
 				onAccess = func(access int) {
 					if access == 2 {
-						rooms[0].pointCount = 2
+						if sample.ReducePointCount {
+							rooms[0].pointCount = 2
+						}
+						if debug := sample.PointDebugAfterFirstLink; debug != nil {
+							theme[15] = legacyUint32(*debug)
+						}
 					}
 				}
 			}
-			var expectedReturn *mapgenDecorByte
+			var expectedReturn *mapgenThemeAlgorithm
 			if sample.ReturnedTheme {
 				expectedReturn = themeRecord
 			}
 			if returned := connectMapgenRoomPoints_522F40(themeRecord); returned != expectedReturn {
 				t.Fatalf("point pass returned %p, original returned %p", returned, expectedReturn)
+			}
+			if debug := sample.PointDebugAfterFirstLink; debug != nil && uint32(theme[15]) != *debug {
+				t.Fatal("the point pass did not observe the DEBUG change")
 			}
 			check("point pass", sample.PointState)
 		})

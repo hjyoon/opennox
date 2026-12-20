@@ -21,7 +21,7 @@ func sub_522CA0(room C.int, point *C.float) C.char {
 
 //export nox_mapgenConnectRoomLinesNative_522D30
 func nox_mapgenConnectRoomLinesNative_522D30(theme *C.uint8_t) *C.float {
-	connectMapgenRoomLines_522D30(theme)
+	connectMapgenRoomLines_522D30((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))
 	return nil
 }
 
@@ -32,7 +32,8 @@ func sub_522D30(theme C.int) *C.float {
 
 //export nox_mapgenConnectRoomPointsNative_522F40
 func nox_mapgenConnectRoomPointsNative_522F40(theme *C.uint8_t) *C.uint8_t {
-	return connectMapgenRoomPoints_522F40(theme)
+	algorithm := (*mapgenThemeAlgorithm)(unsafe.Pointer(theme))
+	return (*C.uint8_t)(unsafe.Pointer(connectMapgenRoomPoints_522F40(algorithm)))
 }
 
 //export nox_xxx_mapGenTryNextRoom_522F40

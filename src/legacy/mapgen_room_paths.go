@@ -75,24 +75,17 @@ func addMapgenRoomPoint_522CA0(room *mapgenRankedRoom, source *mapgenWaypointPoi
 	return byte(room.pointCount)
 }
 
-func mapgenBidirectionalRoomWaypoints(theme *mapgenDecorByte) bool {
-	if theme == nil {
-		return true
-	}
-	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
-	return words[15] == 0
-}
-
-func mapgenConnectRoomWaypointPair(theme *mapgenDecorByte, from, to *mapgenWaypointPoint) {
+func mapgenConnectRoomWaypointPair(theme *mapgenThemeAlgorithm, from, to *mapgenWaypointPoint) {
 	ensureMapgenWaypoint_522C80(from)
 	ensureMapgenWaypoint_522C80(to)
 	linkMapgenWaypointPositions_51D3F0(from, to)
-	if mapgenBidirectionalRoomWaypoints(theme) {
+	// 00522DF4 and 00522EDC read DEBUG after linking the forward edge.
+	if theme == nil || theme.debug == 0 {
 		linkMapgenWaypointPositions_51D3F0(to, from)
 	}
 }
 
-func mapgenConnectRoomHallWaypoints(theme *mapgenDecorByte, room *mapgenRankedRoom) {
+func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRankedRoom) {
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRankedRoom, side legacyInt32) {
 		kind := neighbor.kind
 		if !mapgenIsHall(uint32(kind)) || mapgenHallDirection(legacyInt32(kind)) != side {
@@ -106,7 +99,7 @@ func mapgenConnectRoomHallWaypoints(theme *mapgenDecorByte, room *mapgenRankedRo
 	})
 }
 
-func mapgenConnectHallWaypoints(theme *mapgenDecorByte, hall *mapgenRankedRoom) {
+func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRankedRoom) {
 	var from mapgenWaypointPoint
 	mapgenHallPointCenter(&hall.mapgenRoomGeometry, &from)
 	mapgenVisitRoomNeighbors(hall, true, func(neighbor *mapgenRankedRoom, _ legacyInt32) {
@@ -121,7 +114,7 @@ func mapgenConnectHallWaypoints(theme *mapgenDecorByte, hall *mapgenRankedRoom) 
 	})
 }
 
-func connectMapgenRoomLines_522D30(theme *mapgenDecorByte) {
+func connectMapgenRoomLines_522D30(theme *mapgenThemeAlgorithm) {
 	setMapgenWaypointKind(128)
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 		setMapgenProgress(0x9c)
@@ -134,8 +127,8 @@ func connectMapgenRoomLines_522D30(theme *mapgenDecorByte) {
 	}
 }
 
-func connectMapgenRoomPoints_522F40(theme *mapgenDecorByte) *mapgenDecorByte {
-	if theme == nil || !mapgenBidirectionalRoomWaypoints(theme) {
+func connectMapgenRoomPoints_522F40(theme *mapgenThemeAlgorithm) *mapgenThemeAlgorithm {
+	if theme == nil || theme.debug != 0 {
 		return theme
 	}
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {

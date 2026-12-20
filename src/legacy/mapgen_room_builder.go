@@ -80,9 +80,9 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 			}
 		}
 	}
-	connectMapgenRoomLines_522D30(legacyTheme)
+	connectMapgenRoomLines_522D30(&theme.mapgenThemeAlgorithm)
 	placeMapgenAdjacentPortals()
-	connectMapgenRoomPoints_522F40(legacyTheme)
+	connectMapgenRoomPoints_522F40(&theme.mapgenThemeAlgorithm)
 	finishMapgenPopulation(&theme.mapgenPopulateTheme)
 	return 1
 }

@@ -9,7 +9,6 @@ import "C"
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
@@ -30,10 +29,10 @@ func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
 
 //export nox_xxx_wallBreakableCounterClear_429520
 func nox_xxx_wallBreakableCounterClear_429520() {
-	*memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574) = 0
+	mapTaggedWallCounters_68956C().nextBreakableID = 0
 }
 
 //export nox_xxx_wallSecretCounterClear_4297B0
 func nox_xxx_wallSecretCounterClear_4297B0() {
-	*memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C) = 0
+	mapTaggedWallCounters_68956C().nextSecretID = 0
 }

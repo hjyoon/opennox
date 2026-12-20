@@ -344,8 +344,9 @@ func transferMapWallGrid(cf mapWallGridStream, region *ntype.MapRegionCorners) e
 	if *magicWallTileIndex == 0 {
 		*magicWallTileIndex = byte(GetServer().S().Walls.DefIndByName("MagicWallSystemUseOnly"))
 	}
-	*memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C) = 0
-	*memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574) = 0
+	tagged := mapTaggedWallCounters_68956C()
+	tagged.nextSecretID = 0
+	tagged.nextBreakableID = 0
 	version, err := cf.ReadWriteU16(7)
 	if err != nil {
 		return err

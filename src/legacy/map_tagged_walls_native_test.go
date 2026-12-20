@@ -37,7 +37,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		t.Cleanup(func() { *field = old })
 	}
 	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
-		field := memmap.PtrUint16(0x5D4594, section.countOffset)
+		field := section.countField()
 		old := *field
 		t.Cleanup(func() { *field = old })
 	}
@@ -182,7 +182,7 @@ func TestMapTaggedWallsNativeNonPositiveCountLeavesRecordBytes(t *testing.T) {
 	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
 		for _, count := range []uint16{0, 0x8000, 0xffff} {
 			t.Run(fmt.Sprintf("%s/%#x", section.flag, count), func(t *testing.T) {
-				slot := memmap.PtrUint16(0x5D4594, section.countOffset)
+				slot := section.countField()
 				previous := *slot
 				t.Cleanup(func() { *slot = previous })
 

@@ -41,7 +41,12 @@ func (metadata *MapMetadataRecord) ModeFlags() uint32 {
 	return binary.LittleEndian.Uint32(metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:])
 }
 
-func mapSectionTransfer(cf *cryptfile.CryptFile, field []byte) error {
+type mapSectionStream interface {
+	io.ReadWriter
+	ReadOnly() bool
+}
+
+func mapSectionTransfer(cf mapSectionStream, field []byte) error {
 	if cf.ReadOnly() {
 		_, err := io.ReadFull(cf, field)
 		return err

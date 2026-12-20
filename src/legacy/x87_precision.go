@@ -33,6 +33,34 @@ func storeFloat32TowardZero(value float64) float32 {
 	return narrow
 }
 
+// addX87Float32MemoryAndStore performs FLD m32fp, FADD m32fp, and FSTP m32fp.
+func addX87Float32MemoryAndStore(loaded, memory float32) float32 {
+	const (
+		signBit  = 0x80000000
+		infinity = 0x7f800000
+		quietBit = 0x00400000
+	)
+	loadedBits, memoryBits := math.Float32bits(loaded), math.Float32bits(memory)
+	loadedMagnitude, memoryMagnitude := loadedBits&^signBit, memoryBits&^signBit
+	if loadedMagnitude > infinity {
+		// FLD quiets a signaling NaN before FADD sees the memory operand.
+		// Two quiet NaNs use the larger significand and prefer a positive sign on a tie.
+		loadedBits |= quietBit
+		loadedMagnitude |= quietBit
+		if memoryMagnitude < infinity|quietBit || loadedMagnitude > memoryMagnitude ||
+			loadedMagnitude == memoryMagnitude && loadedBits < memoryBits {
+			return math.Float32frombits(loadedBits)
+		}
+	}
+	if memoryMagnitude > infinity {
+		return math.Float32frombits(memoryBits | quietBit)
+	}
+	if loadedMagnitude == infinity && loadedBits^memoryBits == signBit {
+		return math.Float32frombits(signBit | infinity | quietBit)
+	}
+	return storeFloat32TowardZero(addFloat64TowardZero(float64(loaded), float64(memory)))
+}
+
 // Invalid FISTP produces INT64_MIN. The upper bound is exclusive because
 // float64(MaxInt64) rounds up to 2^63.
 func x87TruncQword(value float64) int64 {

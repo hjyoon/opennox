@@ -80,10 +80,12 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 		point.Y = mapGenDecorGridPosition((int32(room.cellDimensions[1])-heightCells)/2, edge(1))
 	}
 	rect.transient = 1
-	rect.bounds = [4]float32{
-		point.X, point.Y,
-		storeFloat32TowardZero(addFloat64TowardZero(float64(point.X), float64(width))),
-		storeFloat32TowardZero(addFloat64TowardZero(float64(point.Y), float64(height))),
+	rect.bounds = mapgenRectBounds{
+		min: mapgenWorldPoint{x: point.X, y: point.Y},
+		max: mapgenWorldPoint{
+			x: addX87Float32MemoryAndStore(point.X, width),
+			y: addX87Float32MemoryAndStore(point.Y, height),
+		},
 	}
 	rect.objectIndex = index
 	if !rt.inside(rect) || rt.overlaps(rect) {

@@ -117,11 +117,10 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			for i, n := range entry.RoomCells {
 				room.cellDimensions[i] = mapgenDimension(n)
 			}
-			var bounds [4]float32
 			for i, bits := range entry.RoomBounds {
-				bounds[i] = math.Float32frombits(bits)
 				room.bounds[i] = legacyUint32(bits)
 			}
+			bounds := mapgenTestBounds(entry.RoomBounds)
 			var record mapgenDecorAreaRecord
 			binary.LittleEndian.PutUint32(record[60:], entry.Flags)
 			const rectToken = 0x12345
@@ -180,10 +179,8 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			if placed != entry.Placed || head != wantHead {
 				t.Errorf("placement = %t, head = %#x, want %t and %#x", placed, head, entry.Placed, wantHead)
 			}
-			words := [7]uint32{rect.transient, 0, 0, 0, 0, uint32(rect.objectIndex), rect.next}
-			for i, coordinate := range rect.bounds {
-				words[i+1] = math.Float32bits(coordinate)
-			}
+			edges := mapgenTestBoundsBits(rect.bounds)
+			words := [7]uint32{rect.transient, edges[0], edges[1], edges[2], edges[3], uint32(rect.objectIndex), rect.next}
 			if words != entry.Rect {
 				t.Errorf("occupied rectangle = %08x, want %08x", words, entry.Rect)
 			}

@@ -19,7 +19,7 @@ func mapGenPointOccupied5227B0(head uint32, point *types.Pointf, resolve func(ui
 		}
 		b := rect.bounds
 		// The original upper-bound branch accepts an unordered comparison.
-		if point.X >= b[0] && !(point.X > b[2]) && point.Y >= b[1] && !(point.Y > b[3]) {
+		if point.X >= b.min.x && !(point.X > b.max.x) && point.Y >= b.min.y && !(point.Y > b.max.y) {
 			return true
 		}
 		head = rect.next
@@ -45,12 +45,12 @@ func mapGenRoomHalfDifference5226D0(a, b float32) float32 {
 	return mapGenRoomHalfSum5226D0(a, b)
 }
 
-func mapGenFindFreePoint5226D0(bounds [4]float32, scale float32, point *types.Pointf,
+func mapGenFindFreePoint5226D0(bounds mapgenRectBounds, scale float32, point *types.Pointf,
 	random func(float32, float32) float64, occupied func(*types.Pointf) bool) bool {
-	centerX := mapGenRoomHalfSum5226D0(bounds[0], bounds[2])
-	centerY := mapGenRoomHalfSum5226D0(bounds[1], bounds[3])
-	halfWidth := mapGenRoomHalfDifference5226D0(bounds[2], bounds[0])
-	halfHeight := mapGenRoomHalfDifference5226D0(bounds[3], bounds[1])
+	centerX := mapGenRoomHalfSum5226D0(bounds.min.x, bounds.max.x)
+	centerY := mapGenRoomHalfSum5226D0(bounds.min.y, bounds.max.y)
+	halfWidth := mapGenRoomHalfDifference5226D0(bounds.max.x, bounds.min.x)
+	halfHeight := mapGenRoomHalfDifference5226D0(bounds.max.y, bounds.min.y)
 	for i := 0; i < 10; i++ {
 		point.X = mapGenPointOffset5226D0(random(-halfWidth, halfWidth), scale, centerX)
 		point.Y = mapGenPointOffset5226D0(random(-halfHeight, halfHeight), scale, centerY)
@@ -70,9 +70,9 @@ type mapGenRoomMonsterRuntime522810 struct {
 	orient         func(*server.Object, int)
 }
 
-func mapGenSpawnRoomMonster522810(bounds [4]float32, rt mapGenRoomMonsterRuntime522810) *server.Object {
-	centerX := mapGenRoomHalfSum5226D0(bounds[2], bounds[0])
-	centerY := mapGenRoomHalfSum5226D0(bounds[3], bounds[1])
+func mapGenSpawnRoomMonster522810(bounds mapgenRectBounds, rt mapGenRoomMonsterRuntime522810) *server.Object {
+	centerX := mapGenRoomHalfSum5226D0(bounds.max.x, bounds.min.x)
+	centerY := mapGenRoomHalfSum5226D0(bounds.max.y, bounds.min.y)
 	var point types.Pointf
 	if !rt.find(mapGenMonsterSpread522810, &point) {
 		return nil
@@ -124,13 +124,12 @@ func mapGenOrientObject527C60(unit *server.Object, direction int32,
 	return true
 }
 
-func mapGenRoomBounds5226D0(room *mapgenDecorByte) [4]float32 {
+func mapGenRoomBounds5226D0(room *mapgenDecorByte) mapgenRectBounds {
 	raw := (*mapgenRoomGeometry)(unsafe.Pointer(room)).bounds
-	var bounds [4]float32
-	for i, value := range raw {
-		bounds[i] = math.Float32frombits(uint32(value))
+	return mapgenRectBounds{
+		min: mapgenWorldPoint{x: math.Float32frombits(uint32(raw[0])), y: math.Float32frombits(uint32(raw[1]))},
+		max: mapgenWorldPoint{x: math.Float32frombits(uint32(raw[2])), y: math.Float32frombits(uint32(raw[3]))},
 	}
-	return bounds
 }
 
 func mapGenRoomOccupied5227B0(room *mapgenDecorByte, point *types.Pointf) bool {

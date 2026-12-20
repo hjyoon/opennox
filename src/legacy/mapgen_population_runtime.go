@@ -70,8 +70,8 @@ func mapgenFinishPopulate(theme *mapgenPopulateTheme, access mapgenFinishPopulat
 				break
 			}
 			access.selectCrystal(rect.transient != 0)
-			cols := mapgenCrystalTileCount(rect.bounds[0], rect.bounds[2])
-			rows := mapgenCrystalTileCount(rect.bounds[1], rect.bounds[3])
+			cols := mapgenCrystalTileCount(rect.bounds.min.x, rect.bounds.max.x)
+			rows := mapgenCrystalTileCount(rect.bounds.min.y, rect.bounds.max.y)
 			access.fillCrystal(rect, cols, rows)
 			token = rect.next
 		}
@@ -124,7 +124,7 @@ func finishMapgenPopulation(theme *mapgenPopulateTheme) {
 			selectMapgenTileByName_51D4D0(alloc.InternCString(name))
 		},
 		fillCrystal: func(rect *mapGenOccupiedRect5227B0, cols, rows int32) {
-			mapgenFillTileRectangle((*mapgenWorldPoint)(unsafe.Pointer(&rect.bounds[0])), cols, rows, mapgenPlaceFillTile)
+			mapgenFillTileRectangle(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)
 		},
 		playerStart: func(position mapgenWorldPoint) {
 			selectMapgenObjectType("PlayerStart")

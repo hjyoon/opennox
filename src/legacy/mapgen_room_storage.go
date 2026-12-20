@@ -176,12 +176,24 @@ func occupyMapgenRoom(room *mapgenRoomGeometry) int32 {
 
 const mapGenOccupiedRectHeadOffset = 368
 
+type mapgenRectBounds struct {
+	min, max mapgenWorldPoint
+}
+
 type mapGenOccupiedRect5227B0 struct {
 	transient   uint32
-	bounds      [4]float32
+	bounds      mapgenRectBounds
 	objectIndex int32
 	next        uint32
 }
+
+var (
+	_ [28]byte = [unsafe.Sizeof(mapGenOccupiedRect5227B0{})]byte{}
+	_ [4]byte  = [unsafe.Offsetof(mapGenOccupiedRect5227B0{}.bounds)]byte{}
+	_ [8]byte  = [unsafe.Offsetof(mapgenRectBounds{}.max)]byte{}
+	_ [20]byte = [unsafe.Offsetof(mapGenOccupiedRect5227B0{}.objectIndex)]byte{}
+	_ [24]byte = [unsafe.Offsetof(mapGenOccupiedRect5227B0{}.next)]byte{}
+)
 
 func mapGenAddOccupiedRect521BC0(head *uint32, pos *types.Pointf, width, height float32,
 	allocate func() (*mapGenOccupiedRect5227B0, uint32)) *mapGenOccupiedRect5227B0 {
@@ -190,10 +202,12 @@ func mapGenAddOccupiedRect521BC0(head *uint32, pos *types.Pointf, width, height 
 		return nil
 	}
 	*rect = mapGenOccupiedRect5227B0{
-		bounds: [4]float32{
-			pos.X, pos.Y,
-			storeFloat32TowardZero(addFloat64TowardZero(float64(width), float64(pos.X))),
-			storeFloat32TowardZero(addFloat64TowardZero(float64(height), float64(pos.Y))),
+		bounds: mapgenRectBounds{
+			min: mapgenWorldPoint{x: pos.X, y: pos.Y},
+			max: mapgenWorldPoint{
+				x: addX87Float32MemoryAndStore(width, pos.X),
+				y: addX87Float32MemoryAndStore(height, pos.Y),
+			},
 		},
 		next: *head,
 	}
@@ -220,28 +234,27 @@ func mapGenClearTransientOccupiedRects521C10(head *uint32, resolve func(uint32) 
 	}
 }
 
-func mapGenOccupiedRectInterior(bounds [4]float32) [4]float64 {
+func mapGenOccupiedRectInterior(bounds mapgenRectBounds) (left, top, right, bottom float64) {
 	const border = 0.5
-	return [4]float64{
-		addFloat64TowardZero(float64(bounds[0]), border),
-		addFloat64TowardZero(float64(bounds[1]), border),
-		addFloat64TowardZero(float64(bounds[2]), -border),
-		addFloat64TowardZero(float64(bounds[3]), -border),
-	}
+	return addFloat64TowardZero(float64(bounds.min.x), border),
+		addFloat64TowardZero(float64(bounds.min.y), border),
+		addFloat64TowardZero(float64(bounds.max.x), -border),
+		addFloat64TowardZero(float64(bounds.max.y), -border)
 }
 
-func mapGenOccupiedRectInside521EB0(room, rect [4]float32) bool {
-	inner := mapGenOccupiedRectInterior(rect)
+func mapGenOccupiedRectInside521EB0(room, rect mapgenRectBounds) bool {
+	left, top, right, bottom := mapGenOccupiedRectInterior(rect)
 	// The original upper-bound branches accept unordered comparisons.
-	return inner[0] >= float64(room[0]) && !(inner[2] > float64(room[2])) &&
-		inner[1] >= float64(room[1]) && !(inner[3] > float64(room[3]))
+	return left >= float64(room.min.x) && !(right > float64(room.max.x)) &&
+		top >= float64(room.min.y) && !(bottom > float64(room.max.y))
 }
 
 func mapGenOccupiedRectsIntersect521F10(token uint32, candidate *mapGenOccupiedRect5227B0,
 	resolve func(uint32) *mapGenOccupiedRect5227B0) *mapGenOccupiedRect5227B0 {
-	var edges [4]float32
-	for i, value := range mapGenOccupiedRectInterior(candidate.bounds) {
-		edges[i] = storeFloat32TowardZero(value)
+	left, top, right, bottom := mapGenOccupiedRectInterior(candidate.bounds)
+	edges := mapgenRectBounds{
+		min: mapgenWorldPoint{x: storeFloat32TowardZero(left), y: storeFloat32TowardZero(top)},
+		max: mapgenWorldPoint{x: storeFloat32TowardZero(right), y: storeFloat32TowardZero(bottom)},
 	}
 	for token != 0 {
 		node := resolve(token)
@@ -249,11 +262,11 @@ func mapGenOccupiedRectsIntersect521F10(token uint32, candidate *mapGenOccupiedR
 			return nil
 		}
 		if node != candidate {
-			other := mapGenOccupiedRectInterior(node.bounds)
+			otherLeft, otherTop, otherRight, otherBottom := mapGenOccupiedRectInterior(node.bounds)
 			// The original keeps the other X edges in x87 registers and
 			// spills its Y edges and all candidate edges to binary32.
-			if !(float64(edges[0]) >= other[2]) && float64(edges[2]) > other[0] &&
-				!(edges[1] >= storeFloat32TowardZero(other[3])) && edges[3] > storeFloat32TowardZero(other[1]) {
+			if !(float64(edges.min.x) >= otherRight) && float64(edges.max.x) > otherLeft &&
+				!(edges.min.y >= storeFloat32TowardZero(otherBottom)) && edges.max.y > storeFloat32TowardZero(otherTop) {
 				return node
 			}
 		}

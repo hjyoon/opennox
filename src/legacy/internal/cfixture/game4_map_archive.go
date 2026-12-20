@@ -300,3 +300,11 @@ func Game4ArchiveGeometryReference(x, y, w, h float32, ox, oy int32, wall uint32
 func Game4ArchiveOffsetReference(coordinate float32, origin int32, reference bool) int32 {
 	return int32(C.game4_map_archive_test_offset(C.float(coordinate), C.int32_t(origin), C.int(boolInt(reference))))
 }
+
+func Game4ArchiveFixWorldCoords(input, output unsafe.Pointer) bool {
+	return C.nox_xxx_mapGenFixCoords_4D3D90((*C.float2)(input), (*C.float2)(output)) != 0
+}
+
+func Game4ArchiveInvertWorldCoords(input, output unsafe.Pointer) bool {
+	return C.sub_4D3E30((*C.float2)(input), (*C.float2)(output)) != 0
+}

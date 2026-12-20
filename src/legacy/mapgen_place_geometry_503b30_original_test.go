@@ -61,7 +61,7 @@ func TestMapgenPrefabPlacementAgainstGameEXE(t *testing.T) {
 		t.Run(entry.Name, func(t *testing.T) {
 			at := mapgenWorldPoint{x: math.Float32frombits(entry.At[0]), y: math.Float32frombits(entry.At[1])}
 			var fixed mapgenWorldPoint
-			if !mapgenFixWorldCoords(&at, &fixed) {
+			if !mapgenFixWorldCoords_4D3D90(&at, &fixed) {
 				t.Fatal("could not transform the placement point")
 			}
 			if got := [2]uint32{math.Float32bits(fixed.x), math.Float32bits(fixed.y)}; got != entry.Fixed {

@@ -46,7 +46,7 @@ func mapgenWaypointWorldPosition(position *mapgenWaypointPoint) (types.Pointf, b
 	}
 	local := mapgenWorldPoint{x: float32(position.x), y: float32(position.y)}
 	var fixed mapgenWorldPoint
-	mapgenFixWorldCoords(&local, &fixed)
+	mapgenFixWorldCoords_4D3D90(&local, &fixed)
 	return types.Ptf(fixed.x, fixed.y), true
 }
 

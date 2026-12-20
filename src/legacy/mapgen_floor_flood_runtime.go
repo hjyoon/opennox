@@ -110,7 +110,7 @@ func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
 		return 1
 	}
 	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords(position, &fixed) {
+	if !mapgenFixWorldCoords_4D3D90(position, &fixed) {
 		return 0
 	}
 	brush := selectedFloorEdgeBrush()

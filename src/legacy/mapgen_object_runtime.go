@@ -64,7 +64,7 @@ func mapgenSnapDoorCoordinate(value float32) float32 {
 
 func mapgenObjectPlacementProductionAccess() mapgenObjectPlacementAccess {
 	return mapgenObjectPlacementAccess{
-		fix: mapgenFixWorldCoords,
+		fix: mapgenFixWorldCoords_4D3D90,
 		allocate: func(index int32) *server.Object {
 			return GetServer().S().NewObjectByTypeInd(int(index))
 		},

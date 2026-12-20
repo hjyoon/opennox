@@ -15,6 +15,17 @@ import (
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
+func TestMapgenWorldTransformNativeCABI(t *testing.T) {
+	testMapgenWorldTransformAgainstGameEXE(t,
+		func(input, output *mapgenWorldPoint) bool {
+			return cfixture.Game4ArchiveFixWorldCoords(unsafe.Pointer(input), unsafe.Pointer(output))
+		},
+		func(input, output *mapgenWorldPoint) bool {
+			return cfixture.Game4ArchiveInvertWorldCoords(unsafe.Pointer(input), unsafe.Pointer(output))
+		},
+	)
+}
+
 func TestGame4MapArchiveNativeOwnersAndGC(t *testing.T) {
 	b := cfixture.NewGame4ArchiveBank()
 	if b == nil {

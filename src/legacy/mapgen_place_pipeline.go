@@ -91,7 +91,7 @@ func mapgenPlaceWithDeps503B30(at mapgenWorldPoint, deps mapgenPlaceDeps503B30) 
 
 func fixMapgenPlaceCoords503B30(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 	var fixed mapgenWorldPoint
-	ok := mapgenFixWorldCoords(&at, &fixed)
+	ok := mapgenFixWorldCoords_4D3D90(&at, &fixed)
 	return fixed, ok
 }
 

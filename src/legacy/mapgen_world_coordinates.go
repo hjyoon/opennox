@@ -4,51 +4,57 @@ type mapgenWorldPoint struct {
 	x, y float32
 }
 
-// The original coefficient is binary32, even when it is used by x87
-// instructions running with 53-bit precision.
-const mapgenWorldRotate = float64(float32(0.70710677))
+const (
+	mapgenWorldMinimum_583B74       = 80.5
+	mapgenWorldMaximum_583B70       = 5853.5
+	mapgenWorldOriginX_583B7C       = 2957
+	mapgenWorldOriginY_583B78       = 2956
+	mapgenWorldInverseOffset_583B84 = 5912
+	mapgenWorldRotation_583B80      = float32(0.70710677)
+)
 
 func clampMapgenWorldPoint(point *mapgenWorldPoint) {
 	// The first x87 comparison clamps unordered coordinates as well.
-	if !(point.x > 80.5) {
+	if !(point.x > mapgenWorldMinimum_583B74) {
 		point.x = 82.5
 	}
-	if !(point.y > 80.5) {
+	if !(point.y > mapgenWorldMinimum_583B74) {
 		point.y = 81.5
 	}
-	if point.x >= 5853.5 {
+	if point.x >= mapgenWorldMaximum_583B70 {
 		point.x = 5851.5
 	}
-	if point.y >= 5853.5 {
+	if point.y >= mapgenWorldMaximum_583B70 {
 		point.y = 5852.5
 	}
 }
 
-func mapgenFixWorldCoords(input, output *mapgenWorldPoint) bool {
+func mapgenFixWorldCoords_4D3D90(input, output *mapgenWorldPoint) bool {
 	if input == nil || output == nil {
 		return false
 	}
-	sum := addFloat64TowardZero(float64(input.y), float64(input.x))
-	worldX := addFloat64TowardZero(mulFloat64TowardZero(sum, mapgenWorldRotate), 2957)
-	output.x = storeFloat32TowardZero(worldX)
+	sum := addX87Float32Memory(loadX87Float32(input.y), input.x)
+	x := mulX87Float32Memory(sum, mapgenWorldRotation_583B80)
+	output.x = storeFloat32TowardZero(addX87Float32Memory(x, mapgenWorldOriginX_583B7C))
 	// X is stored before the next two loads, including overlapping pairs.
-	difference := addFloat64TowardZero(float64(input.y), -float64(input.x))
-	worldY := addFloat64TowardZero(mulFloat64TowardZero(difference, mapgenWorldRotate), 2956)
-	output.y = storeFloat32TowardZero(worldY)
+	difference := subX87Float32Memory(loadX87Float32(input.y), input.x)
+	y := mulX87Float32Memory(difference, mapgenWorldRotation_583B80)
+	output.y = storeFloat32TowardZero(addX87Float32Memory(y, mapgenWorldOriginY_583B78))
 	clampMapgenWorldPoint(output)
 	return true
 }
 
-func mapgenInvertWorldCoords(input, output *mapgenWorldPoint) bool {
+func mapgenInvertWorldCoords_4D3E30(input, output *mapgenWorldPoint) bool {
 	if input == nil || output == nil {
 		return false
 	}
 	clampMapgenWorldPoint(input)
-	x := addFloat64TowardZero(float64(input.x), -1)
-	x = addFloat64TowardZero(x, -float64(input.y))
-	output.x = storeFloat32TowardZero(mulFloat64TowardZero(x, mapgenWorldRotate))
-	y := addFloat64TowardZero(float64(input.y), float64(input.x))
-	y = addFloat64TowardZero(y, -5912)
-	output.y = storeFloat32TowardZero(mulFloat64TowardZero(y, mapgenWorldRotate))
+	x := subX87Float32Memory(loadX87Float32(input.x), 1)
+	x = subX87Float32Memory(x, input.y)
+	output.x = storeFloat32TowardZero(mulX87Float32Memory(x, mapgenWorldRotation_583B80))
+	// Read the clamped input again after writing X, as at GAME.EXE 004D3EB8.
+	y := addX87Float32Memory(loadX87Float32(input.y), input.x)
+	y = subX87Float32Memory(y, mapgenWorldInverseOffset_583B84)
+	output.y = storeFloat32TowardZero(mulX87Float32Memory(y, mapgenWorldRotation_583B80))
 	return true
 }

@@ -52,7 +52,7 @@ func nox_mapgenWallSpan_503B30(count C.uint32_t) C.float {
 func nox_mapgenFixCoordsNative_503B30(x, y C.float, fixedX, fixedY *C.float) C.int {
 	at := C.float2{field_0: x, field_4: y}
 	var fixed C.float2
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&at)), (*mapgenWorldPoint)(unsafe.Pointer(&fixed))) {
+	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(&at)), (*mapgenWorldPoint)(unsafe.Pointer(&fixed))) {
 		return 0
 	}
 	*fixedX = fixed.field_0

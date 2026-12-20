@@ -105,7 +105,7 @@ func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int
 
 func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer) legacyInt32 {
 	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) || out == nil {
+	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) || out == nil {
 		return 0
 	}
 	x, y, valid := mapgenWallGridCell(fixed.x, fixed.y)
@@ -122,7 +122,7 @@ func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer) legacyInt32
 
 func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
 	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) {
+	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) {
 		return 0
 	}
 	x, y, valid := mapgenWallGridCell(fixed.x, fixed.y)
@@ -149,7 +149,7 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 		return 1
 	}
 	var fixed mapgenWorldPoint
-	if !mapgenFixWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
+	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(position)), &fixed) {
 		return 0
 	}
 	x, y, valid := mapgenWallGridCell(fixed.x, fixed.y)

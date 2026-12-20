@@ -39,8 +39,8 @@ func positionMapgenStagedObject503EC0(unit *server.Object, out *mapgenWorldPoint
 	origin := mapgenWorldPoint{x: originOffset.X, y: originOffset.Y}
 	position := mapgenWorldPoint{x: unit.WorldPosition.X, y: unit.WorldPosition.Y}
 	var fixedOrigin, fixedPosition mapgenWorldPoint
-	mapgenInvertWorldCoords(&origin, &fixedOrigin)
-	mapgenInvertWorldCoords(&position, &fixedPosition)
+	mapgenInvertWorldCoords_4D3E30(&origin, &fixedOrigin)
+	mapgenInvertWorldCoords_4D3E30(&position, &fixedPosition)
 	// The inverse transform also clamps the staged object's world position.
 	unit.WorldPosition = types.Pointf{X: position.x, Y: position.y}
 	out.x = subX87Float32MemoryAndStore(fixedPosition.x, fixedOrigin.x)

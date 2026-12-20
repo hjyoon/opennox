@@ -1,10 +1,7 @@
 package legacy
 
 /*
-#include <float.h>
 #include "GAME4_2.h"
-
-enum { nox_mapgen_float_eval_method = FLT_EVAL_METHOD };
 */
 import "C"
 

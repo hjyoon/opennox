@@ -8,11 +8,12 @@ import (
 )
 
 func mapgenNearCoordinate(a, b mapgenDecorFloat) bool {
-	difference := float64(float32(a - b))
-	if mapgenFloatEvalMethod > 0 {
-		difference = float64(a) - float64(b)
-	}
-	return math.Abs(difference) < memmap.Float64(0x581450, 10432)
+	const toleranceOffset_583D10 = 0x583D10 - 0x581450
+	difference := subX87Float32Memory(loadX87Float32(float32(a)), float32(b))
+	tolerance := memmap.Float64(0x581450, toleranceOffset_583D10)
+	// GAME.EXE 00524660 tests the x87 C0 flag, which is set for less
+	// and unordered comparisons.
+	return !(math.Abs(difference) >= tolerance)
 }
 
 func mapgenRoomSideBlocked(room *legacyUint32, direction legacyInt32) bool {
@@ -47,21 +48,26 @@ func mapgenVisitRoomNeighbors(raw *mapgenDecorByte, visit func(*mapgenDecorByte,
 }
 
 func addMapgenRoomPoint(raw *mapgenDecorByte, source *mapgenWaypointPoint) byte {
-	if raw == nil || source == nil {
+	if raw == nil {
 		return 0
 	}
 	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
-	point := source
 	count := int(room.pointCount)
 	if count >= len(room.points) {
 		return byte(count)
 	}
+	if source == nil {
+		return 0
+	}
 	for _, old := range room.points[:count] {
-		if mapgenNearCoordinate(old.x, point.x) && mapgenNearCoordinate(old.y, point.y) {
+		if mapgenNearCoordinate(old.x, source.x) && mapgenNearCoordinate(old.y, source.y) {
 			return 1
 		}
 	}
-	room.points[count] = *point
+	// GAME.EXE 00522D04 writes X before reading Y from the source.
+	point := &room.points[count]
+	point.x = source.x
+	point.y = source.y
 	room.pointCount++
 	return byte(room.pointCount)
 }

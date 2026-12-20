@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"unsafe"
+
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -80,20 +82,38 @@ func WallMergeDirections(firstDirection, secondDirection byte) byte {
 	return memmap.Uint8(0x587000, 71276+13*uintptr(firstDirection)+uintptr(secondDirection))
 }
 
-func includeWallInMapBounds_42A0F0(wallTile *server.Wall, minX, maxX, minY, maxY *uint32) int32 {
-	gridX := int32(wallTile.GridX)
-	if gridX < int32(*minX) {
-		*minX = uint32(gridX)
+type mapWallBoundsPE32 struct {
+	maxColumn int32 // GAME.EXE 00689580.
+	minColumn int32 // GAME.EXE 00689584.
+	maxRow    int32 // GAME.EXE 00689588.
+	minRow    int32 // GAME.EXE 0068958C.
+}
+
+var (
+	_ [16]byte = [unsafe.Sizeof(mapWallBoundsPE32{})]byte{}
+	_ [4]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.minColumn)]byte{}
+	_ [8]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.maxRow)]byte{}
+	_ [12]byte = [unsafe.Offsetof(mapWallBoundsPE32{}.minRow)]byte{}
+)
+
+func mapWallBounds_689580() *mapWallBoundsPE32 {
+	return memmap.PtrT[mapWallBoundsPE32](0x5D4594, 0x689580-0x5D4594)
+}
+
+func includeWallInMapBounds_42A0F0(wallTile *server.Wall, bounds *mapWallBoundsPE32) int32 {
+	if column := int32(wallTile.GridX); column < bounds.minColumn {
+		bounds.minColumn = column
 	}
-	if gridX > int32(*maxX) {
-		*maxX = uint32(gridX)
+	// GAME.EXE 0042A111 reloads the wall coordinate after updating the minimum.
+	if column := int32(wallTile.GridX); column > bounds.maxColumn {
+		bounds.maxColumn = column
 	}
-	gridY := int32(wallTile.GridY)
-	if gridY < int32(*minY) {
-		*minY = uint32(gridY)
+	if row := int32(wallTile.GridY); row < bounds.minRow {
+		bounds.minRow = row
 	}
-	if gridY > int32(*maxY) {
-		*maxY = uint32(gridY)
+	row := int32(wallTile.GridY)
+	if row > bounds.maxRow {
+		bounds.maxRow = row
 	}
-	return gridY
+	return row
 }

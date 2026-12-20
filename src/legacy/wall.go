@@ -13,7 +13,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -150,13 +149,7 @@ func nox_xxx_mapCountWallsMB_51DEA0(wallPtr, _ unsafe.Pointer) {
 
 //export sub_42A0F0
 func sub_42A0F0(wallPtr, _ unsafe.Pointer) {
-	includeWallInMapBounds_42A0F0(
-		asWallP(wallPtr),
-		memmap.PtrUint32(0x5D4594, mapWallMinXOffset_689584),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapWallMaxX_689580)),
-		memmap.PtrUint32(0x5D4594, mapWallMinYOffset_68958C),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapWallMaxY_689588)),
-	)
+	includeWallInMapBounds_42A0F0(asWallP(wallPtr), mapWallBounds_689580())
 }
 
 //export sub_57B500

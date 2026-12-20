@@ -13,11 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapWallMinXOffset_689584           = 741360
-	mapWallMinYOffset_68958C           = 741368
-	mapMagicWallTileIndexOffset_689590 = 741372
-)
+const mapMagicWallTileIndexOffset_689590 = 741372
 
 type mapWallFrame struct {
 	x, y          int32
@@ -25,22 +21,27 @@ type mapWallFrame struct {
 }
 
 func writeMapWallFrame(region *ntype.MapRegionCorners) mapWallFrame {
-	minX, minY := memmap.PtrUint32(0x5D4594, mapWallMinXOffset_689584), memmap.PtrUint32(0x5D4594, mapWallMinYOffset_68958C)
-	maxX := &legacyAddressableWords.mapWallMaxX_689580
-	maxY := &legacyAddressableWords.mapWallMaxY_689588
+	bounds := mapWallBounds_689580()
 	if region != nil {
-		bounds := MapRegionBoundsForCorners_428170(region)
-		*minX, *minY = uint32(bounds.Min.X/wall.GridStep), uint32(bounds.Min.Y/wall.GridStep)
-		*maxX, *maxY = uint32(bounds.Max.X/wall.GridStep), uint32(bounds.Max.Y/wall.GridStep)
+		regionBounds := MapRegionBoundsForCorners_428170(region)
+		bounds.minColumn = regionBounds.Min.X / wall.GridStep
+		bounds.maxColumn = regionBounds.Max.X / wall.GridStep
+		bounds.minRow = regionBounds.Min.Y / wall.GridStep
+		bounds.maxRow = regionBounds.Max.Y / wall.GridStep
 	} else {
-		*minX, *minY = server.WallGridSize, server.WallGridSize
-		*maxX, *maxY = 0, 0
+		bounds.minRow, bounds.minColumn = server.WallGridSize, server.WallGridSize
+		bounds.maxRow, bounds.maxColumn = 0, 0
 		GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
-			includeWallInMapBounds_42A0F0(wallTile, minX, maxX, minY, maxY)
+			includeWallInMapBounds_42A0F0(wallTile, bounds)
 			return true
 		})
 	}
-	return mapWallFrame{int32(*minX), int32(*minY), int32(*maxX - *minX + 1), int32(*maxY - *minY + 1)}
+	return mapWallFrame{
+		x:      bounds.minColumn,
+		y:      bounds.minRow,
+		width:  bounds.maxColumn - bounds.minColumn + 1,
+		height: bounds.maxRow - bounds.minRow + 1,
+	}
 }
 
 func mapWallFrameIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) (frame mapWallFrame, offsetX, offsetY int32, err error) {
@@ -61,8 +62,8 @@ func mapWallFrameIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) (fr
 			offsetX, offsetY = x-frame.x, y-frame.y
 			frame.x, frame.y = x, y
 		}
-		*memmap.PtrInt32(0x5D4594, mapWallMinXOffset_689584) = frame.x
-		*memmap.PtrInt32(0x5D4594, mapWallMinYOffset_68958C) = frame.y
+		bounds := mapWallBounds_689580()
+		bounds.minColumn, bounds.minRow = frame.x, frame.y
 	}
 	return frame, offsetX, offsetY, nil
 }

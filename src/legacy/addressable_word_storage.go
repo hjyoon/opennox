@@ -37,8 +37,7 @@ type legacyAddressableWordState struct {
 	gameSettingsDirty_62F180                uint32    // GAME.EXE 0x416236 marks a changed settings record for publication.
 	displayModeCount_9753A0                 uint32    // GAME.EXE 0047FD50 writes the number of display mode records.
 	_                                       [2]uint32 // Former mapgen object-type and extent slots. Keeps later word offsets.
-	mapWallMaxX_689580                      uint32    // GAME.EXE 0x42A118 accumulates the wall bounds.
-	mapWallMaxY_689588                      uint32    // GAME.EXE 0x42A144 accumulates the wall bounds.
+	_                                       [2]uint32 // Former wall maxima slots. Keeps later word offsets.
 	statsRandomWriteIndex_6896A4            uint32    // GAME.EXE 0042ABD6 uses this index for the table write.
 	statsRandomSubtractIndex_6896A8         uint32    // GAME.EXE 0042ABB8 uses this index for the subtrahend.
 	wolKickedNoticePending_69B58C           uint32    // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.

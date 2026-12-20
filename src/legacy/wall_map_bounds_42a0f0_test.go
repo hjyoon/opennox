@@ -1,31 +1,67 @@
 package legacy
 
 import (
+	"encoding/json"
+	"image"
+	"os"
 	"testing"
+	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func TestWallMapBounds42A0F0(t *testing.T) {
-	minX, maxX := uint32(256), uint32(0)
-	minY, maxY := uint32(256), uint32(0)
+	data, err := os.ReadFile("testdata/wall_map_bounds_42a0f0_original.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var samples []struct {
+		Name     string
+		Before   [4]uint32
+		Tile     [2]byte
+		After    [4]uint32
+		Returned int32
+		Aliased  bool
+	}
+	if err := json.Unmarshal(data, &samples); err != nil {
+		t.Fatal(err)
+	}
+	if len(samples) != 52 {
+		t.Fatalf("original wall bounds cases = %d, want 52", len(samples))
+	}
+	for _, sample := range samples {
+		t.Run(sample.Name, func(t *testing.T) {
+			tile := server.Wall{GridX: sample.Tile[0], GridY: sample.Tile[1]}
+			bounds := new([4]uint32)
+			if sample.Aliased {
+				bounds = (*[4]uint32)(unsafe.Pointer(&tile))
+			}
+			*bounds = sample.Before
+			got := includeWallInMapBounds_42A0F0(&tile, (*mapWallBoundsPE32)(unsafe.Pointer(bounds)))
+			if got != sample.Returned || *bounds != sample.After {
+				t.Fatalf("bounds = %x, return = %d, want %x, %d", *bounds, got, sample.After, sample.Returned)
+			}
+		})
+	}
+}
 
-	if got := includeWallInMapBounds_42A0F0(&server.Wall{GridX: 91, GridY: 37}, &minX, &maxX, &minY, &maxY); got != 37 {
-		t.Fatalf("return = %d, want 37", got)
+func TestWallMapFrameWritesOriginalBounds(t *testing.T) {
+	InitBlobData()
+	srv := newMapgenTestWallGrid(t)
+	words := memmap.PtrT[[6]int32](0x5D4594, 0x68957C-0x5D4594)
+	old := *words
+	t.Cleanup(func() { *words = old })
+	*words = [6]int32{0x11223344, -1, -1, -1, -1, 0x55667788}
+	for _, position := range []image.Point{image.Pt(8, 14), image.Pt(14, 4)} {
+		if srv.Walls.CreateAtGrid(position) == nil {
+			t.Fatalf("could not place wall at %v", position)
+		}
 	}
-	if minX != 91 || maxX != 91 || minY != 37 || maxY != 37 {
-		t.Fatalf("bounds = (%d..%d, %d..%d), want (91..91, 37..37)", minX, maxX, minY, maxY)
+	if got, want := writeMapWallFrame(nil), (mapWallFrame{x: 8, y: 4, width: 7, height: 11}); got != want {
+		t.Fatalf("wall frame = %+v, want %+v", got, want)
 	}
-
-	if got := includeWallInMapBounds_42A0F0(&server.Wall{GridX: 120, GridY: 12}, &minX, &maxX, &minY, &maxY); got != 12 {
-		t.Fatalf("return = %d, want 12", got)
-	}
-	if minX != 91 || maxX != 120 || minY != 12 || maxY != 37 {
-		t.Fatalf("bounds = (%d..%d, %d..%d), want (91..120, 12..37)", minX, maxX, minY, maxY)
-	}
-
-	includeWallInMapBounds_42A0F0(&server.Wall{GridX: 100, GridY: 20}, &minX, &maxX, &minY, &maxY)
-	if minX != 91 || maxX != 120 || minY != 12 || maxY != 37 {
-		t.Fatalf("interior wall changed bounds to (%d..%d, %d..%d)", minX, maxX, minY, maxY)
+	if want := [6]int32{0x11223344, 14, 8, 14, 4, 0x55667788}; *words != want {
+		t.Fatalf("wall bounds and adjacent words = %x, want %x", *words, want)
 	}
 }

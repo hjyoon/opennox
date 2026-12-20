@@ -2,15 +2,72 @@ package legacy
 
 import (
 	"encoding/binary"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
+
+func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
+	var wire [1 + 2*mapgenArchiveRecordBytes]byte
+	// The records remain readable when an archive buffer starts off alignment.
+	first := wire[1 : 1+mapgenArchiveRecordBytes]
+	second := wire[1+mapgenArchiveRecordBytes:]
+	copy(first, "Ash Hall")
+	copy(second, "Entry-Room")
+	binary.LittleEndian.PutUint32(first[0x40:], 0x3fc00000)
+	binary.LittleEndian.PutUint32(first[0x44:], 0x80000000)
+	binary.LittleEndian.PutUint32(first[0x48:], 17)
+	binary.LittleEndian.PutUint32(second[0x40:], 1)
+	binary.LittleEndian.PutUint32(second[0x44:], 0xc0200000)
+	binary.LittleEndian.PutUint32(second[0x48:], 23)
+
+	oldArchive := *mapArchive
+	t.Cleanup(func() { *mapArchive = oldArchive })
+	mapArchive.archiveRecords = unsafe.Pointer(&wire[1])
+	mapArchive.archiveRecordCount = 2
+
+	for _, tc := range []struct {
+		index int32
+		bits  [2]uint64
+	}{
+		{-1, [2]uint64{0xbff0000000000000, 0xbff0000000000000}},
+		{0, [2]uint64{0x3ff8000000000000, 0x8000000000000000}},
+		{1, [2]uint64{0x36a0000000000000, 0xc004000000000000}},
+		{2, [2]uint64{0xbff0000000000000, 0xbff0000000000000}},
+	} {
+		got := [2]uint64{
+			math.Float64bits(mapgenArchiveWidth_502E70(tc.index)),
+			math.Float64bits(mapgenArchiveHeight_502EA0(tc.index)),
+		}
+		if got != tc.bits {
+			t.Errorf("area %d dimensions = %016x, want %016x", tc.index, got, tc.bits)
+		}
+	}
+	for _, tc := range []struct {
+		name  string
+		index int32
+	}{
+		{"Ash Hall", 0}, {"aSh HaLl", 0}, {"ENTRY-ROOM", 1}, {"", -1}, {"Missing", -1},
+	} {
+		name := append([]byte(tc.name), 0)
+		if got := lookupMapgenArchiveRecord_5029A0(&name[0]); got != tc.index {
+			t.Errorf("area name %q = %d, want %d", tc.name, got, tc.index)
+		}
+	}
+	for i, want := range []uint32{17, 23} {
+		record := mapgenArchiveRecordAt(uint32(i))
+		if got := binary.LittleEndian.Uint32(record.fileOffset[:]); got != want {
+			t.Errorf("area %d file offset = %d, want %d", i, got, want)
+		}
+	}
+}
 
 func preserveMapgenWorkspaceSettings(t *testing.T) {
 	t.Helper()
@@ -127,9 +184,9 @@ func TestMapgenWorkspaceInitializesAndClosesArchive(t *testing.T) {
 		if result := initializeMapgenAreaArchive_4D39F0(directory); result != 1 || mapArchive.archiveRecordCount != 1 {
 			t.Fatalf("initialize result = %d, archive count = %d", result, mapArchive.archiveRecordCount)
 		}
-		record := (*[game4MapRecordBytes]byte)(game4MapRecord(0))
-		x := binary.LittleEndian.Uint32(record[64:])
-		y := binary.LittleEndian.Uint32(record[68:])
+		record := mapgenArchiveRecordAt(0)
+		x := binary.LittleEndian.Uint32(record.widthBits[:])
+		y := binary.LittleEndian.Uint32(record.heightBits[:])
 		if x != 0x7FC01234 || y != 0xFFC00057 {
 			t.Errorf("indexed coordinate words = (%#x, %#x), want the original quiet NaNs", x, y)
 		}

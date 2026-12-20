@@ -67,9 +67,9 @@ func TestMapgenPrefabPlacementAgainstGameEXE(t *testing.T) {
 			if got := [2]uint32{math.Float32bits(fixed.x), math.Float32bits(fixed.y)}; got != entry.Fixed {
 				t.Errorf("fixed point = %08x, want %08x", got, entry.Fixed)
 			}
-			var record [game4MapRecordBytes]byte
-			binary.LittleEndian.PutUint32(record[mapgenPrefabWidthOffset:], entry.Dimensions[0])
-			binary.LittleEndian.PutUint32(record[mapgenPrefabHeightOffset:], entry.Dimensions[1])
+			var record mapgenArchiveRecord
+			binary.LittleEndian.PutUint32(record.widthBits[:], entry.Dimensions[0])
+			binary.LittleEndian.PutUint32(record.heightBits[:], entry.Dimensions[1])
 			var corners ntype.MapRegionCorners
 			bounds := buildMapgenPlaceBounds_503B8A(&at, &fixed, &record, &corners)
 			gotCorners := mapgenRegionCoordinatesForTest(corners)

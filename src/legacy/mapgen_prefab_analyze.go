@@ -167,13 +167,13 @@ func mapgenPrefabRuntimeDeps5262F0(
 			selectMapgenArchiveRecord_502D70(index)
 		},
 		width: func(index int32) float32 {
-			return float32(mapgenArchiveCoordinate(index, 64))
+			return float32(mapgenArchiveWidth_502E70(index))
 		},
 		storeWidth: func(width float32) {
 			mapgenPrefabWriteFloat325262F0(prefab, 60, width)
 		},
 		height: func(index int32) float32 {
-			return float32(mapgenArchiveCoordinate(index, 68))
+			return float32(mapgenArchiveHeight_502EA0(index))
 		},
 		storeHeight: func(height float32) {
 			mapgenPrefabWriteFloat325262F0(prefab, 64, height)

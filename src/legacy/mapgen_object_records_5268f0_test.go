@@ -23,8 +23,7 @@ func TestMapgenAreaRecordNamesAndAttachmentFlags(t *testing.T) {
 	archive.Seed()
 	names := [3]string{"Test--Room---NSW-C", "Second-Room-w-NSE", strings.Repeat("R", 60) + "P"}
 	for i, name := range names {
-		buf := unsafe.Slice((*byte)(game4MapRecord(int32(i))), mapgenAreaRecordBytes)
-		alloc.StrCopy(buf, name)
+		alloc.StrCopy(mapgenArchiveRecordAt(uint32(i)).name[:], name)
 	}
 	markers := memmap.Slice(0x587000, 255032)[:6]
 	old := bytes.Clone(markers)

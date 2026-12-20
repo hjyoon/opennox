@@ -35,7 +35,7 @@ func sub_5029F0(index C.int) *C.char {
 	if index < 0 || int32(index) > int32(archiveAndMapgenStorage.archive_record_count) {
 		return nil
 	}
-	return (*C.char)(game4MapRecord(int32(index)))
+	return (*C.char)(mapgenArchiveRecordAddress(mapArchive.archiveRecords, uint32(index)))
 }
 
 //export sub_502A20
@@ -115,15 +115,11 @@ func sub_502E50(name *C.char) *C.FILE {
 	return sub_502E10(sub_5029A0(name))
 }
 
-func game4MapCoordinate(index C.int, offset int) C.double {
-	return C.double(mapgenArchiveCoordinate(int32(index), offset))
-}
-
 //export sub_502E70
-func sub_502E70(index C.int) C.double { return game4MapCoordinate(index, 64) }
+func sub_502E70(index C.int) C.double { return C.double(mapgenArchiveWidth_502E70(int32(index))) }
 
 //export sub_502EA0
-func sub_502EA0(index C.int) C.double { return game4MapCoordinate(index, 68) }
+func sub_502EA0(index C.int) C.double { return C.double(mapgenArchiveHeight_502EA0(int32(index))) }
 
 //export sub_502ED0
 func sub_502ED0(name *C.char) C.int {

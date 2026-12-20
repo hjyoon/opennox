@@ -17,9 +17,11 @@ import (
 )
 
 const (
-	mapgenMagic502ED0          = 0xCAFEDEAD
-	game4MapRecordBytes        = 76
-	mapgenPathBufferSize503140 = 0x800
+	mapgenMagic502ED0           = 0xCAFEDEAD
+	mapgenArchiveNameBytes      = 64
+	mapgenArchiveRecordBytes    = 76
+	mapgenArchiveRecordCapacity = 2048
+	mapgenPathBufferSize503140  = 0x800
 
 	// GAME.EXE 00502A63 and 00502ABE load the default bytes for the two paths.
 	mapgenArchivePathDefaultOffset_75AE0C = 0x75AE0C - 0x5D4594
@@ -40,8 +42,33 @@ const (
 	mapgenAreaArchiveSuffix_5B73CC    = "\\AreaMap.lib"
 )
 
-func game4MapRecord(index int32) unsafe.Pointer {
-	return unsafe.Add(mapArchive.archiveRecords, uintptr(index)*game4MapRecordBytes)
+// mapgenArchiveRecord is the 502B10 index entry, with a byte-aligned PE32 layout.
+type mapgenArchiveRecord struct {
+	name       [mapgenArchiveNameBytes]byte // +0x00
+	widthBits  [4]byte                      // +0x40
+	heightBits [4]byte                      // +0x44
+	fileOffset [4]byte                      // +0x48
+}
+
+var _ [mapgenArchiveRecordBytes]byte = [unsafe.Sizeof(mapgenArchiveRecord{})]byte{}
+var _ [0x40]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.widthBits)]byte{}
+var _ [0x44]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.heightBits)]byte{}
+var _ [0x48]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.fileOffset)]byte{}
+
+func (r *mapgenArchiveRecord) width() float32 {
+	return math.Float32frombits(binary.LittleEndian.Uint32(r.widthBits[:]))
+}
+
+func (r *mapgenArchiveRecord) height() float32 {
+	return math.Float32frombits(binary.LittleEndian.Uint32(r.heightBits[:]))
+}
+
+func mapgenArchiveRecordAddress(records unsafe.Pointer, index uint32) unsafe.Pointer {
+	return unsafe.Add(records, uintptr(index)*mapgenArchiveRecordBytes)
+}
+
+func mapgenArchiveRecordAt(index uint32) *mapgenArchiveRecord {
+	return (*mapgenArchiveRecord)(mapgenArchiveRecordAddress(mapArchive.archiveRecords, index))
 }
 
 func CloseMapgenArchive_502DF0() { closeMapgenArchive_502DF0() }
@@ -129,7 +156,7 @@ func readMapgenArchiveIndex_502B10() int32 {
 		mapStaging.stagingPath = mapgenArchiveAllocate(1, mapgenPathBufferSize503140)
 	}
 	if mapArchive.archiveRecords == nil {
-		mapArchive.archiveRecords = mapgenArchiveAllocate(1, 0x26000)
+		mapArchive.archiveRecords = mapgenArchiveAllocate(1, mapgenArchiveRecordCapacity*mapgenArchiveRecordBytes)
 	}
 	if mapStaging.archivePath == nil || mapStaging.stagingPath == nil || mapArchive.archiveRecords == nil {
 		return 0
@@ -155,7 +182,7 @@ func readMapgenArchiveIndex_502B10() int32 {
 		if length == 0 {
 			return 1
 		}
-		if mapArchive.archiveRecordCount >= 2048 || length < 11 {
+		if mapArchive.archiveRecordCount >= mapgenArchiveRecordCapacity || length < 11 {
 			return 0
 		}
 		afterLength, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(0, io.SeekCurrent)
@@ -167,11 +194,11 @@ func readMapgenArchiveIndex_502B10() int32 {
 			return 0
 		}
 		var one [1]byte
-		if !readAreaArchiveExact(mapStaging.archiveHandle, one[:]) || one[0] >= 64 || length < 11+int32(one[0]) {
+		if !readAreaArchiveExact(mapStaging.archiveHandle, one[:]) || one[0] >= mapgenArchiveNameBytes || length < 11+int32(one[0]) {
 			return 0
 		}
 		nameLength := int(one[0])
-		var name [64]byte
+		var name [mapgenArchiveNameBytes]byte
 		if !readAreaArchiveExact(mapStaging.archiveHandle, name[:nameLength]) {
 			return 0
 		}
@@ -187,14 +214,14 @@ func readMapgenArchiveIndex_502B10() int32 {
 		if !ok {
 			return 0
 		}
-		record := unsafe.Slice((*byte)(game4MapRecord(int32(mapArchive.archiveRecordCount))), game4MapRecordBytes)
+		record := mapgenArchiveRecordAt(mapArchive.archiveRecordCount)
 		// Consume the declared bytes, but emulate strcpy's embedded-NUL stop
 		// and leave the remainder of the existing 64-byte name slot intact.
 		n := StrLenBytes(name[:])
-		copy(record[:], name[:n+1])
-		binary.LittleEndian.PutUint32(record[64:], mapgenArchiveCoordinateBits(x))
-		binary.LittleEndian.PutUint32(record[68:], mapgenArchiveCoordinateBits(y))
-		binary.LittleEndian.PutUint32(record[72:], uint32(afterLength-4))
+		copy(record.name[:], name[:n+1])
+		binary.LittleEndian.PutUint32(record.widthBits[:], mapgenArchiveCoordinateBits(x))
+		binary.LittleEndian.PutUint32(record.heightBits[:], mapgenArchiveCoordinateBits(y))
+		binary.LittleEndian.PutUint32(record.fileOffset[:], uint32(afterLength-4))
 		mapArchive.archiveRecordCount++
 		if _, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
 			return 0
@@ -313,7 +340,8 @@ func lookupMapgenArchiveRecord_5029A0(name *byte) int32 {
 		return -1
 	}
 	for i := int32(0); ; {
-		if compareLegacyStringBytes(unsafe.Pointer(name), game4MapRecord(i), -1) == 0 {
+		record := mapgenArchiveRecordAt(uint32(i))
+		if compareLegacyStringBytes(unsafe.Pointer(name), unsafe.Pointer(&record.name[0]), -1) == 0 {
 			return i
 		}
 		i++
@@ -339,17 +367,24 @@ func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
 	if mapStaging.archiveHandle == nil || index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return nil
 	}
-	offset := binary.LittleEndian.Uint32(unsafe.Slice((*byte)(game4MapRecord(index)), game4MapRecordBytes)[72:])
+	record := mapgenArchiveRecordAt(uint32(index))
+	offset := binary.LittleEndian.Uint32(record.fileOffset[:])
 	_, _ = nativeFileByHandle(mapStaging.archiveHandle).Seek(mapgenArchiveNativeLong(int64(offset)), io.SeekStart)
 	return mapStaging.archiveHandle
 }
 
-func mapgenArchiveCoordinate(index int32, offset int) float64 {
+func mapgenArchiveWidth_502E70(index int32) float64 {
 	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return -1
 	}
-	bits := binary.LittleEndian.Uint32(unsafe.Slice((*byte)(game4MapRecord(index)), game4MapRecordBytes)[offset:])
-	return float64(math.Float32frombits(bits))
+	return float64(mapgenArchiveRecordAt(uint32(index)).width())
+}
+
+func mapgenArchiveHeight_502EA0(index int32) float64 {
+	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+		return -1
+	}
+	return float64(mapgenArchiveRecordAt(uint32(index)).height())
 }
 
 func loadMapgenAreaRecord(index int32) int32 {

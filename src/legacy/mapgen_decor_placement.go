@@ -106,8 +106,8 @@ func placeMapgenDecorArchiveObject(theme, room *mapgenDecorByte, entry *mapgenDe
 		mapGenDecorObjectPlacement{
 			allocate: mapGenAllocateOccupiedRect,
 			release:  mapGenReleaseOccupiedRect,
-			width:    func(index int32) float64 { return mapgenArchiveCoordinate(index, 64) },
-			height:   func(index int32) float64 { return mapgenArchiveCoordinate(index, 68) },
+			width:    mapgenArchiveWidth_502E70,
+			height:   mapgenArchiveHeight_502EA0,
 			record:   mapgenAreaRecordAt,
 			roll:     mapgenRandomRange,
 			inside: func(rect *mapGenOccupiedRect5227B0) bool {

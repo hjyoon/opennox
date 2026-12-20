@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -97,7 +95,7 @@ func mapgenPlaceRuntimeGeometry503B30(
 	if records == nil || selected >= mapArchive.archiveRecordCount {
 		return mapgenPlaceGeometry503B30{}, false
 	}
-	record := (*[game4MapRecordBytes]byte)(unsafe.Add(records, uintptr(selected)*game4MapRecordBytes))
+	record := (*mapgenArchiveRecord)(mapgenArchiveRecordAddress(records, selected))
 	var corners ntype.MapRegionCorners
 	bounds := buildMapgenPlaceBounds_503B8A(&at, &fixed, record, &corners)
 	stagedBounds := stagedMapBounds_75ADA0()

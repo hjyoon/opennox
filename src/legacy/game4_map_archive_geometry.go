@@ -32,7 +32,7 @@ func sub_4D3C80(words *C.uint32_t) *C.uint32_t {
 func nox_mapgenBuildPlaceBounds_503B30(at, fixedAt *C.nox_const_float2, recordRaw *C.nox_cgo_const_void, cornerBuffer *C.int32_t, bounds *C.int4) {
 	rectangle := buildMapgenPlaceBounds_503B8A(
 		(*mapgenWorldPoint)(unsafe.Pointer(at)), (*mapgenWorldPoint)(unsafe.Pointer(fixedAt)),
-		(*[game4MapRecordBytes]byte)(unsafe.Pointer(recordRaw)), (*ntype.MapRegionCorners)(unsafe.Pointer(cornerBuffer)),
+		(*mapgenArchiveRecord)(unsafe.Pointer(recordRaw)), (*ntype.MapRegionCorners)(unsafe.Pointer(cornerBuffer)),
 	)
 	// The caller may use overlapping corner and rectangle buffers.
 	*(*ntype.MapRegionBounds)(unsafe.Pointer(bounds)) = rectangle

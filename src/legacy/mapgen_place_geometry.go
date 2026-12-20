@@ -1,16 +1,6 @@
 package legacy
 
-import (
-	"encoding/binary"
-	"math"
-
-	"github.com/opennox/opennox/v1/common/ntype"
-)
-
-const (
-	mapgenPrefabWidthOffset  = 0x40
-	mapgenPrefabHeightOffset = 0x44
-)
+import "github.com/opennox/opennox/v1/common/ntype"
 
 // x87 stores the offset coordinates to binary32 before 004D3D90 reads them.
 func mapgenAddCornerExtent_503BB8(coordinate, extent float32) float32 {
@@ -18,9 +8,8 @@ func mapgenAddCornerExtent_503BB8(coordinate, extent float32) float32 {
 }
 
 // buildMapgenPlaceBounds_503B8A follows GAME.EXE 00503B8A–00503C9C.
-func buildMapgenPlaceBounds_503B8A(at, fixedAt *mapgenWorldPoint, record *[game4MapRecordBytes]byte, corners *ntype.MapRegionCorners) ntype.MapRegionBounds {
-	width := math.Float32frombits(binary.LittleEndian.Uint32(record[mapgenPrefabWidthOffset:]))
-	height := math.Float32frombits(binary.LittleEndian.Uint32(record[mapgenPrefabHeightOffset:]))
+func buildMapgenPlaceBounds_503B8A(at, fixedAt *mapgenWorldPoint, record *mapgenArchiveRecord, corners *ntype.MapRegionCorners) ntype.MapRegionBounds {
+	width, height := record.width(), record.height()
 	var corner, fixed mapgenWorldPoint
 
 	corners.West.X = x87TruncQwordLow(float64(fixedAt.x))

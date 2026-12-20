@@ -83,7 +83,8 @@ func allocateMapgenAreaRecords() uintptr {
 	}
 	records := unsafe.Slice((*mapGenDecorAreaFlags)(ptr), int(count))
 	for i := range records {
-		name := alloc.GoString((*byte)(game4MapRecord(int32(i))))
+		entry := mapgenArchiveRecordAt(uint32(i))
+		name := alloc.GoString((*byte)(unsafe.Pointer(entry)))
 		record := &records[i]
 		if !copyMapgenName(mapgenAreaRecordName(record), name) {
 			mapgenReleaseDecorRecord(ptr)

@@ -34,13 +34,13 @@ func (grid mapgenGridStorage) release() {
 	game4SupportReleaseMemory(grid.table)
 }
 
-func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
+func allocateMapgenGrid_520EA0(theme *mapgenThemeBounds) bool {
 	half := uint32(theme.gridHalf)
 	side := 2*half + 1
 
 	releaseMapgenGrid()
-	legacyWords.mapgenGridHalfSize_833A84 = legacyUint32(half)
 	legacyWords.mapgenGridSideSize_833A88 = legacyUint32(side)
+	legacyWords.mapgenGridHalfSize_833A84 = legacyUint32(half)
 	table := allocateMapgenMemory(uintptr(side), uintptr(unsafe.Sizeof((*mapgenGridCell)(nil))))
 	if table == nil {
 		return false
@@ -54,28 +54,31 @@ func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
 
 	grid := mapgenGridStorage{table: table}
 	grid.offset = int32(half)
-	if size := int32(side); size > 0 {
+	size := int32(side)
+	if size > 0 {
 		grid.rows = unsafe.Slice((**mapgenGridCell)(table), size)
-		for x := range grid.rows {
-			row := allocateMapgenMemory(uintptr(size), uintptr(unsafe.Sizeof(mapgenGridCell{})))
-			if row == nil {
-				grid.rows = grid.rows[:x]
-				grid.release()
-				legacyWords.mapgenGridTableToken_833A80 = 0
-				return false
-			}
-			grid.rows[x] = (*mapgenGridCell)(row)
+	}
+	// GAME.EXE publishes the table at 00520ED0, before allocating each row.
+	mapgenGrid = grid
+	for x := range grid.rows {
+		row := allocateMapgenMemory(uintptr(size), uintptr(unsafe.Sizeof(mapgenGridCell{})))
+		if row == nil {
+			mapgenGrid = mapgenGridStorage{}
+			grid.rows = grid.rows[:x]
+			grid.release()
+			legacyWords.mapgenGridTableToken_833A80 = 0
+			return false
 		}
-		for x, row := range grid.rows {
-			cells := unsafe.Slice(row, size)
-			for y := range cells {
-				cells[y].x = int32(x) - grid.offset
-				cells[y].y = int32(y) - grid.offset
-				cells[y].room = 0
-			}
+		grid.rows[x] = (*mapgenGridCell)(row)
+	}
+	for x, row := range grid.rows {
+		cells := unsafe.Slice(row, size)
+		for y := range cells {
+			cells[y].x = int32(x) - grid.offset
+			cells[y].y = int32(y) - grid.offset
+			cells[y].room = 0
 		}
 	}
-	mapgenGrid = grid
 	return true
 }
 
@@ -126,7 +129,7 @@ func prepareMapgenWorkspace(theme *mapgenThemeBounds) bool {
 		releaseMapgenGrid()
 		return false
 	}
-	if !allocateMapgenGrid(theme) {
+	if !allocateMapgenGrid_520EA0(theme) {
 		freeMapgenBuffer()
 		return false
 	}

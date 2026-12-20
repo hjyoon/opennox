@@ -14,14 +14,13 @@ import (
 )
 
 const (
-	mapWaypointCurrentVersion_506260  = 4
-	mapWaypointDefaultLinkMask_50665C = 2
+	mapWaypointCurrentVersion_506260       = 4
+	mapWaypointBinary32Version_506458      = 4
+	mapWaypointNamesVersion_5064C3         = 3
+	mapWaypointByteLinkCountVersion_5065FC = 4
+	mapWaypointLinkFlagsVersion_506632     = 2
+	mapWaypointDefaultLinkMask_50665C      = 2
 )
-
-type mapWaypointReadHooks_506427 struct {
-	adjust      func(types.Pointf) types.Pointf
-	newWaypoint func(int, types.Pointf) *server.Waypoint
-}
 
 func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	if cf == nil {
@@ -37,29 +36,24 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.Map
 			return mapWallRegionContains_427F30(worldX, worldY, region)
 		})
 	}
-	hooks := mapWaypointReadHooks_506427{
-		newWaypoint: func(waypointIndex int, pos types.Pointf) *server.Waypoint {
-			if noxflags.HasGame(noxflags.GameMapGeneration) {
-				if node := mapStageWaypoint5044B0(int32(waypointIndex), pos, allocateMapgenWaypoint); node != nil {
-					return node.waypoint
-				}
-				return nil
-			}
-			return GetServer().S().WPs.AllocatePendingWaypoint_579970(waypointIndex, pos)
-		},
-	}
-	if region != nil {
-		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			adjustMapWaypointPosition_50651D(region, &pos)
-			return pos
+	return readMapWaypoints_506427(cf, region, allocateMapSectionWaypoint_50657B)
+}
+
+// 0050657B checks map generation after reading and positioning each record.
+func allocateMapSectionWaypoint_50657B(index uint32, pos types.Pointf) *server.Waypoint {
+	if noxflags.HasGame(noxflags.GameMapGeneration) {
+		node := mapStageWaypoint5044B0(int32(index), pos, allocateMapgenWaypoint)
+		if node == nil {
+			return nil
 		}
+		return node.waypoint
 	}
-	return readMapWaypoints_506427(cf, hooks)
+	return GetServer().S().WPs.AllocatePendingWaypoint_579970(int(index), pos)
 }
 
 // readMapWaypoints_506427 decodes the versioned waypoint section. GAME.EXE uses
 // PE32 file offset 0x106260 for the header and 0x106427 for the read branch.
-func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks_506427) error {
+func readMapWaypoints_506427(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, allocate func(uint32, types.Pointf) *server.Waypoint) error {
 	wireVersion, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -75,10 +69,11 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks
 	if int32(count) <= 0 {
 		return nil
 	}
-	if hooks.newWaypoint == nil {
+	if allocate == nil {
 		return fmt.Errorf("waypoint allocator is not configured")
 	}
-	for record := uint32(0); record < count; record++ {
+	hasNames := version >= mapWaypointNamesVersion_5064C3
+	for recordIndex := uint32(0); recordIndex < count; recordIndex++ {
 		waypointIndex, err := cf.ReadU32()
 		if err != nil {
 			return err
@@ -92,7 +87,7 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks
 			return err
 		}
 		var pos types.Pointf
-		if version < mapWaypointCurrentVersion_506260 {
+		if version < mapWaypointBinary32Version_506458 {
 			// 00506497 and 005064B6 load unsigned DWORDs as qwords before
 			// storing binary32 toward zero.
 			pos = types.Ptf(legacycrt.Float32TowardZero(float64(wireX)), legacycrt.Float32TowardZero(float64(wireY)))
@@ -100,27 +95,27 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks
 			pos = types.Ptf(math.Float32frombits(wireX), math.Float32frombits(wireY))
 		}
 		name := ""
-		if version >= 3 {
+		if hasNames {
 			name, err = cf.ReadString8()
 			if err != nil {
 				return err
 			}
 		}
-		if hooks.adjust != nil {
-			pos = hooks.adjust(pos)
+		if region != nil {
+			adjustMapWaypointPosition_50651D(region, &pos)
 		}
-		waypoint := hooks.newWaypoint(int(waypointIndex), pos)
+		waypoint := allocate(waypointIndex, pos)
 		if waypoint == nil {
 			return fmt.Errorf("cannot allocate waypoint %d", waypointIndex)
 		}
-		if version >= 3 {
+		if hasNames {
 			waypoint.SetName(name)
 		}
 		waypoint.Flags, err = cf.ReadU32()
 		if err != nil {
 			return err
 		}
-		if version < mapWaypointCurrentVersion_506260 {
+		if version < mapWaypointByteLinkCountVersion_5065FC {
 			value, err := cf.ReadU32()
 			if err != nil {
 				return err
@@ -140,7 +135,7 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks
 			if err != nil {
 				return err
 			}
-			if version >= 2 {
+			if version >= mapWaypointLinkFlagsVersion_506632 {
 				waypoint.Links[slot].LinkFlags, err = cf.ReadU8()
 				if err != nil {
 					return err

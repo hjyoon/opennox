@@ -7,16 +7,11 @@ import (
 	"io"
 	"math"
 	"strings"
-	"unsafe"
 
-	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/script"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
-
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 // ScriptFunc holds a compiled function from the GAME.EXE table at 0075AE28.
@@ -472,137 +467,6 @@ func (s *NoxScriptVM) RunFirst(restoringSoloMap bool) {
 		if err := s.CallByIndex(globalScriptVariableDescriptor, nil, nil); err != nil {
 			ScriptLog.Println(err)
 		}
-	}
-}
-
-func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (string, bool) {
-	mapData := obj.ExtendedMapData
-	if mapData == nil {
-		return "", false
-	}
-	funcs := s.Funcs()
-	switch event {
-	case 14:
-		if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-			return alloc.GoString((*byte)(mapData)), true
-		}
-		return funcs[obj.ScriptPickup.Func].Name(), true
-	}
-	cl := obj.Class()
-	switch {
-	default:
-		return "", false
-	case cl.Has(object.ClassTrigger):
-		ud := obj.UpdateDataTrigger()
-		switch event {
-		case 0:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 512))), true
-			}
-			return funcs[ud.ScriptCollide.Func].Name(), true
-		case 1:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 256))), true
-			}
-			return funcs[ud.ScriptActivate.Func].Name(), true
-		case 2:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 384))), true
-			}
-			return funcs[ud.ScriptDeactivate.Func].Name(), true
-		}
-		return "", false
-	case cl.Has(object.ClassMonster):
-		ud := obj.UpdateDataMonster()
-		switch ns4.ObjectEvent(event) {
-		case ns4.EventEnemySighted:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 640))), true
-			}
-			return funcs[ud.ScriptEnemySighted.Func].Name(), true
-		case ns4.EventLookingForEnemy:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 768))), true
-			}
-			return funcs[ud.ScriptLookingForEnemy.Func].Name(), true
-		case ns4.EventDeath:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 896))), true
-			}
-			return funcs[ud.ScriptDeath.Func].Name(), true
-		case ns4.EventChangeFocus:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1024))), true
-			}
-			return funcs[ud.ScriptChangeFocus.Func].Name(), true
-		case ns4.EventIsHit:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1152))), true
-			}
-			return funcs[ud.ScriptIsHit.Func].Name(), true
-		case ns4.EventRetreat:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1280))), true
-			}
-			return funcs[ud.ScriptRetreat.Func].Name(), true
-		case ns4.EventCollision:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1408))), true
-			}
-			return funcs[ud.ScriptCollision.Func].Name(), true
-		case ns4.EventEnemyHeard:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1536))), true
-			}
-			return funcs[ud.ScriptHearEnemy.Func].Name(), true
-		case ns4.EventEndOfWaypoint:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1664))), true
-			}
-			return funcs[ud.ScriptEndOfWaypoint.Func].Name(), true
-		case ns4.EventLostEnemy:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1792))), true
-			}
-			return funcs[ud.ScriptLostEnemy.Func].Name(), true
-		}
-		return "", false
-	case cl.Has(object.ClassHole):
-		switch event {
-		case 12:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 128))), true
-			}
-			cd := obj.CollideData
-			ind := *(*uint32)(unsafe.Add(cd, 4))
-			return funcs[ind].Name(), true
-		}
-		return "", false
-	case cl.Has(object.ClassMonsterGenerator):
-		ud := obj.UpdateDataMonsterGen()
-		switch event {
-		case 15:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 1920))), true
-			}
-			return funcs[uint32(ud.ScriptDamage.Func)].Name(), true
-		case 16:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 2048))), true
-			}
-			return funcs[uint32(ud.ScriptDeath.Func)].Name(), true
-		case 17:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 2304))), true
-			}
-			return funcs[uint32(ud.ScriptSpawn.Func)].Name(), true
-		case 18:
-			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
-				return alloc.GoString((*byte)(unsafe.Add(mapData, 2176))), true
-			}
-			return funcs[ud.ScriptCollision.Func].Name(), true
-		}
-		return "", false
 	}
 }
 

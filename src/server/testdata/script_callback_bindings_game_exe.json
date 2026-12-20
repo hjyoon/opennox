@@ -1,0 +1,391 @@
+{
+  "bindings": [
+    {
+      "event": 0,
+      "nameOffset": 512,
+      "record": "update",
+      "functionOffset": 16,
+      "scriptIndex": 3
+    },
+    {
+      "event": 1,
+      "nameOffset": 256,
+      "record": "update",
+      "functionOffset": 24,
+      "scriptIndex": 4
+    },
+    {
+      "event": 2,
+      "nameOffset": 384,
+      "record": "update",
+      "functionOffset": 32,
+      "scriptIndex": 5
+    },
+    {
+      "event": 3,
+      "nameOffset": 640,
+      "record": "update",
+      "functionOffset": 1236,
+      "scriptIndex": 7
+    },
+    {
+      "event": 4,
+      "nameOffset": 768,
+      "record": "update",
+      "functionOffset": 1228,
+      "scriptIndex": 6
+    },
+    {
+      "event": 5,
+      "nameOffset": 896,
+      "record": "update",
+      "functionOffset": 1268,
+      "scriptIndex": 11
+    },
+    {
+      "event": 6,
+      "nameOffset": 1024,
+      "record": "update",
+      "functionOffset": 1244,
+      "scriptIndex": 8
+    },
+    {
+      "event": 7,
+      "nameOffset": 1152,
+      "record": "update",
+      "functionOffset": 1252,
+      "scriptIndex": 9
+    },
+    {
+      "event": 8,
+      "nameOffset": 1280,
+      "record": "update",
+      "functionOffset": 1260,
+      "scriptIndex": 10
+    },
+    {
+      "event": 9,
+      "nameOffset": 1408,
+      "record": "update",
+      "functionOffset": 1276,
+      "scriptIndex": 12
+    },
+    {
+      "event": 10,
+      "nameOffset": 1536,
+      "record": "update",
+      "functionOffset": 1284,
+      "scriptIndex": 13
+    },
+    {
+      "event": 11,
+      "nameOffset": 1664,
+      "record": "update",
+      "functionOffset": 1292,
+      "scriptIndex": 14
+    },
+    {
+      "event": 12,
+      "nameOffset": 128,
+      "record": "collide",
+      "functionOffset": 4,
+      "scriptIndex": 2
+    },
+    {
+      "event": 13,
+      "nameOffset": 1792,
+      "record": "update",
+      "functionOffset": 1300,
+      "scriptIndex": 15
+    },
+    {
+      "event": 14,
+      "nameOffset": 0,
+      "record": "object",
+      "functionOffset": 768,
+      "scriptIndex": 1
+    },
+    {
+      "event": 15,
+      "nameOffset": 1920,
+      "record": "update",
+      "functionOffset": 52,
+      "scriptIndex": 16
+    },
+    {
+      "event": 16,
+      "nameOffset": 2048,
+      "record": "update",
+      "functionOffset": 60,
+      "scriptIndex": 17
+    },
+    {
+      "event": 17,
+      "nameOffset": 2304,
+      "record": "update",
+      "functionOffset": 68,
+      "scriptIndex": 18
+    },
+    {
+      "event": 18,
+      "nameOffset": 2176,
+      "record": "update",
+      "functionOffset": 76,
+      "scriptIndex": 19
+    }
+  ],
+  "classes": [
+    {
+      "class": 0,
+      "events": [
+        14
+      ]
+    },
+    {
+      "class": 131072,
+      "events": [
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "class": 2048,
+      "events": [
+        12,
+        14
+      ]
+    },
+    {
+      "class": 133120,
+      "events": [
+        12,
+        14
+      ]
+    },
+    {
+      "class": 2,
+      "events": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14
+      ]
+    },
+    {
+      "class": 131074,
+      "events": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14
+      ]
+    },
+    {
+      "class": 2050,
+      "events": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14
+      ]
+    },
+    {
+      "class": 133122,
+      "events": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14
+      ]
+    },
+    {
+      "class": 512,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 131584,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 2560,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 133632,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 514,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 131586,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 2562,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    },
+    {
+      "class": 133634,
+      "events": [
+        0,
+        1,
+        2,
+        14
+      ]
+    }
+  ],
+  "direct": [
+    {
+      "event": -1,
+      "functionOffset": null
+    },
+    {
+      "event": 0,
+      "functionOffset": null
+    },
+    {
+      "event": 1,
+      "functionOffset": null
+    },
+    {
+      "event": 2,
+      "functionOffset": null
+    },
+    {
+      "event": 3,
+      "functionOffset": 1236
+    },
+    {
+      "event": 4,
+      "functionOffset": 1228
+    },
+    {
+      "event": 5,
+      "functionOffset": 1268
+    },
+    {
+      "event": 6,
+      "functionOffset": 1244
+    },
+    {
+      "event": 7,
+      "functionOffset": 1252
+    },
+    {
+      "event": 8,
+      "functionOffset": 1260
+    },
+    {
+      "event": 9,
+      "functionOffset": 1276
+    },
+    {
+      "event": 10,
+      "functionOffset": 1284
+    },
+    {
+      "event": 11,
+      "functionOffset": 1292
+    },
+    {
+      "event": 12,
+      "functionOffset": null
+    },
+    {
+      "event": 13,
+      "functionOffset": 1300
+    },
+    {
+      "event": 14,
+      "functionOffset": null
+    },
+    {
+      "event": 15,
+      "functionOffset": null
+    },
+    {
+      "event": 16,
+      "functionOffset": null
+    },
+    {
+      "event": 17,
+      "functionOffset": null
+    },
+    {
+      "event": 18,
+      "functionOffset": null
+    },
+    {
+      "event": 19,
+      "functionOffset": null
+    }
+  ]
+}

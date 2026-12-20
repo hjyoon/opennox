@@ -12,6 +12,12 @@ import (
 
 const scriptCallbackNameTableSize509120 = 19 * 128
 
+func scriptCallbackSetForTest509120(
+	obj *Object, event int, name string, storeName bool, indexByName func(string) int32,
+) bool {
+	return scriptCallbackSet509120(obj, event, name, func() bool { return storeName }, indexByName)
+}
+
 type scriptCallbackFixture509120 struct {
 	object    Object
 	names     []byte
@@ -138,7 +144,7 @@ func TestScriptCallbackSet509120MapsEveryFunctionSlot(t *testing.T) {
 			beforeNames := append([]byte(nil), f.names...)
 			calls := 0
 
-			if ok := scriptCallbackSet509120(&f.object, tc.event, "OnEvent", false, func(name string) int32 {
+			if ok := scriptCallbackSetForTest509120(&f.object, tc.event, "OnEvent", false, func(name string) int32 {
 				calls++
 				if name != "OnEvent" {
 					t.Fatalf("index name = %q, want OnEvent", name)
@@ -178,7 +184,7 @@ func TestScriptCallbackSet509120MapsEveryNameSlot(t *testing.T) {
 			copy(wantNames[tc.offset:], name)
 			wantNames[tc.offset+len(name)] = 0
 
-			if ok := scriptCallbackSet509120(&f.object, tc.event, name, true, func(string) int32 {
+			if ok := scriptCallbackSetForTest509120(&f.object, tc.event, name, true, func(string) int32 {
 				t.Fatal("name-table mode called ScriptIndexByName")
 				return 0
 			}); !ok {
@@ -216,7 +222,7 @@ func TestScriptCallbackSet509120NameModeDoesNotRequireCallbackData(t *testing.T)
 			f.object.UpdateData = nil
 			f.object.CollideData = nil
 
-			if ok := scriptCallbackSet509120(&f.object, tc.event, "Deferred", true, func(string) int32 {
+			if ok := scriptCallbackSetForTest509120(&f.object, tc.event, "Deferred", true, func(string) int32 {
 				t.Fatal("name-table mode called ScriptIndexByName")
 				return 0
 			}); !ok {
@@ -241,7 +247,7 @@ func TestScriptCallbackSet509120RejectsBeforeMutation(t *testing.T) {
 			f := newScriptCallbackFixture509120(class)
 			beforeState := f.state509120()
 			beforeNames := append([]byte(nil), f.names...)
-			if ok := scriptCallbackSet509120(&f.object, 19, "Invalid", false, func(string) int32 {
+			if ok := scriptCallbackSetForTest509120(&f.object, 19, "Invalid", false, func(string) int32 {
 				t.Fatal("invalid event called ScriptIndexByName")
 				return 0
 			}); ok {
@@ -256,7 +262,7 @@ func TestScriptCallbackSet509120RejectsBeforeMutation(t *testing.T) {
 	f := newScriptCallbackFixture509120(object.ClassTrigger)
 	f.object.ExtendedMapData = nil
 	beforeState := f.state509120()
-	if ok := scriptCallbackSet509120(&f.object, 1, "Ignored", false, func(string) int32 {
+	if ok := scriptCallbackSetForTest509120(&f.object, 1, "Ignored", false, func(string) int32 {
 		t.Fatal("nil ExtendedMapData called ScriptIndexByName")
 		return 0
 	}); ok || !reflect.DeepEqual(f.state509120(), beforeState) {
@@ -268,14 +274,14 @@ func TestScriptCallbackSet509120PreservesClassPriority(t *testing.T) {
 	f := newScriptCallbackFixture509120(object.ClassTrigger | object.ClassMonster)
 	f.object.UpdateData = unsafe.Pointer(&f.trigger)
 	before := f.state509120()
-	if ok := scriptCallbackSet509120(&f.object, 3, "MonsterOnly", false, func(string) int32 {
+	if ok := scriptCallbackSetForTest509120(&f.object, 3, "MonsterOnly", false, func(string) int32 {
 		t.Fatal("lower-priority Monster event reached index lookup")
 		return 0
 	}); ok || !reflect.DeepEqual(f.state509120(), before) {
 		t.Fatal("Trigger|Monster object did not stop in the Trigger branch")
 	}
 
-	if ok := scriptCallbackSet509120(&f.object, 0, "Trigger", false, func(string) int32 { return 77 }); !ok {
+	if ok := scriptCallbackSetForTest509120(&f.object, 0, "Trigger", false, func(string) int32 { return 77 }); !ok {
 		t.Fatal("Trigger event was rejected")
 	}
 	if f.trigger.ScriptCollide.Func != 77 || f.monster.ScriptEnemySighted.Func != -302 {
@@ -289,7 +295,7 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 		f := newScriptCallbackFixture509120(object.ClassTrigger)
 		var replacement TriggerUpdateData
 		replacement.ScriptActivate.Func = -1
-		scriptCallbackSet509120(&f.object, 1, "Activate", false, func(string) int32 {
+		scriptCallbackSetForTest509120(&f.object, 1, "Activate", false, func(string) int32 {
 			f.object.UpdateData = unsafe.Pointer(&replacement)
 			return 71
 		})
@@ -303,7 +309,7 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 		f := newScriptCallbackFixture509120(object.ClassMonster)
 		var replacement MonsterUpdateData
 		replacement.ScriptEnemySighted.Func = -1
-		scriptCallbackSet509120(&f.object, 3, "Sighted", false, func(string) int32 {
+		scriptCallbackSetForTest509120(&f.object, 3, "Sighted", false, func(string) int32 {
 			f.object.UpdateData = unsafe.Pointer(&replacement)
 			return 72
 		})
@@ -317,7 +323,7 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 		f := newScriptCallbackFixture509120(object.ClassHole)
 		var replacement HoleCollideData
 		replacement.Script.Func = -1
-		scriptCallbackSet509120(&f.object, 12, "Hole", false, func(string) int32 {
+		scriptCallbackSetForTest509120(&f.object, 12, "Hole", false, func(string) int32 {
 			f.object.CollideData = unsafe.Pointer(&replacement)
 			return 73
 		})
@@ -331,7 +337,7 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 		f := newScriptCallbackFixture509120(object.ClassMonsterGenerator)
 		var replacement MonsterGenUpdateData
 		replacement.ScriptDamage.Func = -1
-		scriptCallbackSet509120(&f.object, 15, "Generate", false, func(string) int32 {
+		scriptCallbackSetForTest509120(&f.object, 15, "Generate", false, func(string) int32 {
 			f.object.UpdateData = unsafe.Pointer(&replacement)
 			return 74
 		})

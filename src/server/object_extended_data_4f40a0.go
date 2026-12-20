@@ -18,7 +18,7 @@ const (
 const MapDrawableLightDataSize = 140
 
 type objectExtendedMapData struct {
-	_             [0x980]byte
+	scriptNames   scriptCallbackNameTable
 	drawableLight [MapDrawableLightDataSize]byte // GAME.EXE 004F5C8C.
 }
 

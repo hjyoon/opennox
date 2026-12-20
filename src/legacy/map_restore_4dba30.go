@@ -26,13 +26,13 @@ type mapRestoreObjectsHooks4DBA30 struct {
 // mapRestoreObjects4DBA30 restores all post-transfer object links and update
 // scheduling. Every successor is loaded before callbacks can unlink or queue
 // the current object, matching GAME.EXE's PE32 traversal order.
-func mapRestoreObjects4DBA30(first *server.Object, saveLocationType uint32, h mapRestoreObjectsHooks4DBA30) {
+func mapRestoreObjects4DBA30(first *server.Object, saveLocationType *uint32, h mapRestoreObjectsHooks4DBA30) {
 	for obj := first; obj != nil; {
 		next := obj.ObjNext
-		if uint32(obj.TypeInd) == saveLocationType {
-			playerUnit := h.playerUnit()
-			h.moveToMarker(playerUnit, obj)
-			playerUnit.ScriptIDVal = obj.ScriptIDVal
+		if uint32(obj.TypeInd) == *saveLocationType {
+			h.moveToMarker(h.playerUnit(), obj)
+			// GAME.EXE 004DBAD3 reloads the unit after movement.
+			h.playerUnit().ScriptIDVal = obj.ScriptIDVal
 			obj.ScriptIDVal = 0
 			h.delayedDelete(obj)
 		} else {
@@ -61,18 +61,19 @@ func mapRestoreObjects4DBA30(first *server.Object, saveLocationType uint32, h ma
 
 type mapRestoreCleanupHooks4DBA30 struct {
 	isOfflineMigratingMonster func(*server.Object) bool
+	firstMissile              func() *server.Object
 	isCoopPlayerPixie         func(*server.Object) bool
 	delayedDelete             func(*server.Object)
 }
 
-func mapRestoreCleanup4DBA30(first, firstMissile *server.Object, glyphType uint32, h mapRestoreCleanupHooks4DBA30) {
+func mapRestoreCleanup4DBA30(first *server.Object, glyphType *uint32, h mapRestoreCleanupHooks4DBA30) {
 	for obj := first; obj != nil; {
 		next := obj.ObjNext
-		if int32(obj.ObjFlags) >= 0 && h.isOfflineMigratingMonster(obj) {
-			if obj.Class().Has(object.ClassMonster) && uint32(obj.ObjSubClass)&0x2000 != 0 {
+		if !obj.ObjFlags.Has(object.FlagMarked) && h.isOfflineMigratingMonster(obj) {
+			if obj.Class().Has(object.ClassMonster) && obj.SubClass().AsMonster().Has(object.MonsterBomber) {
 				for item := obj.InvFirstItem; item != nil; {
 					nextItem := item.InvNextItem
-					if uint32(item.TypeInd) == glyphType {
+					if uint32(item.TypeInd) == *glyphType {
 						h.delayedDelete(item)
 					}
 					item = nextItem
@@ -82,9 +83,9 @@ func mapRestoreCleanup4DBA30(first, firstMissile *server.Object, glyphType uint3
 		}
 		obj = next
 	}
-	for obj := firstMissile; obj != nil; {
+	for obj := h.firstMissile(); obj != nil; {
 		next := obj.ObjNext
-		if int32(obj.ObjFlags) >= 0 && h.isCoopPlayerPixie(obj) {
+		if !obj.ObjFlags.Has(object.FlagMarked) && h.isCoopPlayerPixie(obj) {
 			h.delayedDelete(obj)
 		}
 		obj = next
@@ -97,20 +98,20 @@ type mapRestoreOwnedHooks4DBA30 struct {
 	markMinimap   func(byte, *server.Object)
 }
 
-func mapRestoreOwned4DBA30(playerInd byte, first *server.Object, h mapRestoreOwnedHooks4DBA30) {
+func mapRestoreOwned4DBA30(player *server.Player, first *server.Object, h mapRestoreOwnedHooks4DBA30) {
 	for owned := first; owned != nil; owned = owned.OwnedNext {
 		if !owned.Class().Has(object.ClassMonster) {
 			continue
 		}
 		if owned.UpdateData != nil && owned.UpdateDataMonster().StatusFlags.Has(object.MonStatusSummoned) {
-			h.reportAcquire(playerInd, owned)
-			h.markMinimap(playerInd, owned)
+			h.reportAcquire(player.PlayerInd, owned)
+		} else if owned.SubClass().AsMonster().Has(object.MonsterMonitor) {
+			h.monitor(player.PlayerInd, owned)
+		} else {
 			continue
 		}
-		if owned.SubClass().AsMonster().Has(object.MonsterMonitor) {
-			h.monitor(playerInd, owned)
-			h.markMinimap(playerInd, owned)
-		}
+		// GAME.EXE 004DBDD1 rereads the index after the report.
+		h.markMinimap(player.PlayerInd, owned)
 	}
 }
 
@@ -131,7 +132,7 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 		*glyphType = uint32(srv.Types.IndByID("Glyph"))
 	}
 	if switchToSolo {
-		mapRestoreObjects4DBA30(srv.Objs.First(), *saveLocationType, mapRestoreObjectsHooks4DBA30{
+		mapRestoreObjects4DBA30(srv.Objs.First(), saveLocationType, mapRestoreObjectsHooks4DBA30{
 			playerUnit: func() *server.Object {
 				return pl.PlayerUnit
 			},
@@ -149,14 +150,17 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 		outer.NoxScriptC().ActResolveObjs()
 		restoreMapObjectOwnership_516FC0()
 		if MapRestoreMigrationCleanup_751F6C() != 0 {
-			mapRestoreCleanup4DBA30(srv.Objs.First(), srv.Objs.MissileList, *glyphType, mapRestoreCleanupHooks4DBA30{
+			mapRestoreCleanup4DBA30(srv.Objs.First(), glyphType, mapRestoreCleanupHooks4DBA30{
 				isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,
-				isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
-				delayedDelete:             outer.DelayedDelete,
+				firstMissile: func() *server.Object {
+					return srv.Objs.MissileList
+				},
+				isCoopPlayerPixie: objectIsCoopPlayerPixieRuntime_4E5B80,
+				delayedDelete:     outer.DelayedDelete,
 			})
 		}
 	}
-	mapRestoreOwned4DBA30(pl.PlayerInd, playerUnit.OwnedFirst, mapRestoreOwnedHooks4DBA30{
+	mapRestoreOwned4DBA30(pl, playerUnit.OwnedFirst, mapRestoreOwnedHooks4DBA30{
 		reportAcquire: func(playerInd byte, obj *server.Object) {
 			Nox_xxx_netReportAcquireCreature_4D91A0(int(playerInd), obj)
 		},

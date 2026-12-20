@@ -31,7 +31,8 @@ func TestMapRestoreObjects4DBA30NativeBranchesAndCachedSuccessors(t *testing.T) 
 	door.ObjNext = stillDoor
 
 	var events []string
-	mapRestoreObjects4DBA30(marker, 9, mapRestoreObjectsHooks4DBA30{
+	markerType := uint32(9)
+	mapRestoreObjects4DBA30(marker, &markerType, mapRestoreObjectsHooks4DBA30{
 		playerUnit: func() *server.Object { return playerUnit },
 		moveToMarker: func(gotPlayer, gotMarker *server.Object) {
 			if gotPlayer != playerUnit || gotMarker != marker {
@@ -72,7 +73,8 @@ func TestMapRestoreObjects4DBA30PreservesClassPriority(t *testing.T) {
 	update := &server.ElevatorUpdateData{PlatformHeight: 0}
 	hybrid := &server.Object{ObjClass: object.ClassElevator | object.ClassDoor, UpdateData: unsafe.Pointer(update)}
 	called := false
-	mapRestoreObjects4DBA30(hybrid, 99, mapRestoreObjectsHooks4DBA30{
+	markerType := uint32(99)
+	mapRestoreObjects4DBA30(hybrid, &markerType, mapRestoreObjectsHooks4DBA30{
 		playerUnit:     func() *server.Object { return &server.Object{} },
 		resolveMonster: func(*server.Object) {},
 		needSync:       func(*server.Object) { t.Fatal("inactive elevator requested sync") },
@@ -84,10 +86,55 @@ func TestMapRestoreObjects4DBA30PreservesClassPriority(t *testing.T) {
 	}
 }
 
+func TestMapRestoreMarkerRereadsPlayerUnit4DBAD3(t *testing.T) {
+	initial := &server.Object{ScriptIDVal: 1}
+	replacement := &server.Object{ScriptIDVal: 2}
+	marker := &server.Object{TypeInd: 9, ScriptIDVal: 77}
+	player := &server.Player{PlayerUnit: initial}
+	deleted := false
+	markerType := uint32(9)
+	mapRestoreObjects4DBA30(marker, &markerType, mapRestoreObjectsHooks4DBA30{
+		playerUnit: func() *server.Object { return player.PlayerUnit },
+		moveToMarker: func(unit, destination *server.Object) {
+			if unit != initial || destination != marker {
+				t.Fatalf("move arguments = %p/%p", unit, destination)
+			}
+			player.PlayerUnit = replacement
+			marker.ScriptIDVal = 78
+		},
+		delayedDelete: func(obj *server.Object) {
+			deleted = obj == marker && obj.ScriptIDVal == 0
+		},
+	})
+	if initial.ScriptIDVal != 1 || replacement.ScriptIDVal != 78 || !deleted {
+		t.Fatalf("script IDs = initial %d replacement %d, marker deleted=%t", initial.ScriptIDVal, replacement.ScriptIDVal, deleted)
+	}
+}
+
+func TestMapRestoreObjectsRereadsMarkerType4DBAAC(t *testing.T) {
+	player := &server.Object{}
+	first := &server.Object{TypeInd: 9, ScriptIDVal: 91}
+	second := &server.Object{TypeInd: 10, ScriptIDVal: 92}
+	first.ObjNext = second
+	markerType := uint32(9)
+	mapRestoreObjects4DBA30(first, &markerType, mapRestoreObjectsHooks4DBA30{
+		playerUnit: func() *server.Object { return player },
+		moveToMarker: func(*server.Object, *server.Object) {
+			markerType = 10
+		},
+		delayedDelete: func(*server.Object) {},
+	})
+	if player.ScriptIDVal != 92 || first.ScriptIDVal != 0 || second.ScriptIDVal != 0 {
+		t.Fatalf("script IDs = player %d, markers %d and %d", player.ScriptIDVal, first.ScriptIDVal, second.ScriptIDVal)
+	}
+}
+
 func TestMapRestoreCleanup4DBA30NativeLists(t *testing.T) {
 	glyph := &server.Object{TypeInd: 17, ScriptIDVal: 11}
 	otherItem := &server.Object{TypeInd: 18, ScriptIDVal: 12}
+	laterGlyph := &server.Object{TypeInd: 19, ScriptIDVal: 13}
 	glyph.InvNextItem = otherItem
+	otherItem.InvNextItem = laterGlyph
 	migrating := &server.Object{
 		ScriptIDVal:  20,
 		ObjClass:     object.ClassMonster,
@@ -103,21 +150,49 @@ func TestMapRestoreCleanup4DBA30NativeLists(t *testing.T) {
 	pixie.ObjNext = notPixie
 
 	var deleted []int32
-	mapRestoreCleanup4DBA30(migrating, pixie, 17, mapRestoreCleanupHooks4DBA30{
+	glyphType := uint32(17)
+	mapRestoreCleanup4DBA30(migrating, &glyphType, mapRestoreCleanupHooks4DBA30{
 		isOfflineMigratingMonster: func(obj *server.Object) bool {
 			return obj == migrating || obj == negative
 		},
+		firstMissile: func() *server.Object { return pixie },
 		isCoopPlayerPixie: func(obj *server.Object) bool {
 			return obj == pixie
 		},
 		delayedDelete: func(obj *server.Object) {
 			deleted = append(deleted, obj.ScriptIDVal)
+			if obj == glyph {
+				glyphType = 19
+			}
 			obj.ObjNext = nil
 			obj.InvNextItem = nil
 		},
 	})
-	want := []int32{11, 20, 30}
+	want := []int32{11, 13, 20, 30}
 	if !reflect.DeepEqual(deleted, want) {
+		t.Fatalf("deleted = %v, want %v", deleted, want)
+	}
+}
+
+func TestMapRestoreCleanupReadsMissilesAfterActiveObjects4DBCAA(t *testing.T) {
+	active := &server.Object{ScriptIDVal: 20}
+	oldMissile := &server.Object{ScriptIDVal: 30}
+	newMissile := &server.Object{ScriptIDVal: 40}
+	firstMissile := oldMissile
+	var deleted []int32
+	glyphType := uint32(17)
+	mapRestoreCleanup4DBA30(active, &glyphType, mapRestoreCleanupHooks4DBA30{
+		isOfflineMigratingMonster: func(obj *server.Object) bool { return obj == active },
+		firstMissile:              func() *server.Object { return firstMissile },
+		isCoopPlayerPixie:         func(*server.Object) bool { return true },
+		delayedDelete: func(obj *server.Object) {
+			deleted = append(deleted, obj.ScriptIDVal)
+			if obj == active {
+				firstMissile = newMissile
+			}
+		},
+	})
+	if want := []int32{20, 40}; !reflect.DeepEqual(deleted, want) {
 		t.Fatalf("deleted = %v, want %v", deleted, want)
 	}
 }
@@ -140,19 +215,22 @@ func TestMapRestoreOwned4DBA30Notifications(t *testing.T) {
 	summoned.OwnedNext = monitor
 	monitor.OwnedNext = ordinary
 
+	player := &server.Player{PlayerInd: 0xfe}
 	var events []string
-	mapRestoreOwned4DBA30(0xfe, nonMonster, mapRestoreOwnedHooks4DBA30{
+	mapRestoreOwned4DBA30(player, nonMonster, mapRestoreOwnedHooks4DBA30{
 		reportAcquire: func(ind byte, obj *server.Object) {
 			events = append(events, fmt.Sprintf("acquire:%02x:%d", ind, obj.ScriptIDVal))
+			player.PlayerInd = 0xfd
 		},
 		monitor: func(ind byte, obj *server.Object) {
 			events = append(events, fmt.Sprintf("monitor:%02x:%d", ind, obj.ScriptIDVal))
+			player.PlayerInd = 0xfc
 		},
 		markMinimap: func(ind byte, obj *server.Object) {
 			events = append(events, fmt.Sprintf("mark:%02x:%d", ind, obj.ScriptIDVal))
 		},
 	})
-	want := []string{"acquire:fe:2", "mark:fe:2", "monitor:fe:3", "mark:fe:3"}
+	want := []string{"acquire:fe:2", "mark:fd:2", "monitor:fd:3", "mark:fc:3"}
 	if !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}

@@ -83,13 +83,9 @@ func mapgenPlaceExit(room *mapgenExitRoom, definition *mapgenExitDefinition, acc
 		row--
 		columns, rows = 2, 3
 	}
-	origin := mapgenWorldPoint{x: mapgenExitCellToWorld(col), y: mapgenExitCellToWorld(row)}
-	access.occupy(room, &origin, mapgenExitCellToWorld(columns), mapgenExitCellToWorld(rows))
+	origin := mapgenWorldPoint{x: mapgenCellToWorld(col), y: mapgenCellToWorld(row)}
+	access.occupy(room, &origin, mapgenCellToWorld(columns), mapgenCellToWorld(rows))
 	return object
-}
-
-func mapgenExitCellToWorld(cells int32) float32 {
-	return storeFloat32TowardZero(mulFloat64TowardZero(float64(cells), mapgenCellSize))
 }
 
 func mapgenSetExitDestination(object *server.Object, destination *byte, usesExitXfer func(*server.Object) bool) bool {

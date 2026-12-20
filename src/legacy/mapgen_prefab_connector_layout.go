@@ -6,8 +6,18 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func game5ConnectorCount() *uint32         { return memmap.PtrUint32(0x5D4594, 2491608) }
-func game5ConnectorToken(i uint32) *uint32 { return memmap.PtrUint32(0x5D4594, 2491612+4*uintptr(i)) }
+const (
+	mapgenPrefabConnectorCountOffset_834A6C = 0x834A6C - 0x5D4594
+	mapgenPrefabConnectorListOffset_834A70  = 0x834A70 - 0x5D4594
+)
+
+func game5ConnectorCount() *uint32 {
+	return memmap.PtrUint32(0x5D4594, mapgenPrefabConnectorCountOffset_834A6C)
+}
+
+func game5ConnectorToken(index uint32) *uint32 {
+	return memmap.PtrUint32(0x5D4594, mapgenPrefabConnectorListOffset_834A70+4*uintptr(index))
+}
 func game5ConnectorRoom(i uint32) *mapgenDecorByte {
 	return (*mapgenDecorByte)(resolveMapgenPointer(uintptr(*game5ConnectorToken(i))))
 }
@@ -17,9 +27,11 @@ func game5ConnectorNew(kind, width, length int32) unsafe.Pointer {
 	return room
 }
 func game5ConnectorPosition(room unsafe.Pointer, x, y int32) {
+	// The hall builders use the binary32 cell length at 00583B94 and x87
+	// stores, for example at 0054B86B and 0054B872.
 	setMapgenRoomPosition_521880((*mapgenRoomGeometry)(room), &mapgenWaypointPoint{
-		x: mapgenDecorFloat(float64(x) * 32.526913),
-		y: mapgenDecorFloat(float64(y) * 32.526913),
+		x: mapgenDecorFloat(mapgenCellToWorld(x)),
+		y: mapgenDecorFloat(mapgenCellToWorld(y)),
 	})
 }
 func game5ConnectorLink(first, second uint32, direction int32) {

@@ -10,6 +10,10 @@ const (
 	mapgenWorldToCellScale = 0x1.f7b4bap-6
 )
 
+func mapgenCellToWorld(cells int32) float32 {
+	return storeFloat32TowardZero(mulFloat64TowardZero(float64(cells), mapgenCellSize))
+}
+
 func mapgenGridCoordinate(value float32) int64 {
 	bias := 0.5
 	if value < 0 {
@@ -56,8 +60,7 @@ const (
 // binary32 constant and store the world dimensions with x87 chop.
 func setMapgenRoomWorldDimensions(room *mapgenRoomGeometry) {
 	for axis, cells := range room.cellDimensions {
-		size := mulFloat64TowardZero(float64(cells), mapgenCellSize)
-		room.dimensions[axis] = legacyUint32(math.Float32bits(storeFloat32TowardZero(size)))
+		room.dimensions[axis] = legacyUint32(math.Float32bits(mapgenCellToWorld(int32(cells))))
 	}
 }
 

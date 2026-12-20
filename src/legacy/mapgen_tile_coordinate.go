@@ -7,21 +7,22 @@ import (
 )
 
 type mapgenFloorBrush struct {
-	tileID        uint32
-	variation     uint32
-	pattern       uint32
-	anchorX       int32
-	anchorY       int32
-	kind          uint8
-	_             [3]byte
-	edgeID        uint32
-	edgeVariation uint32
+	tileID      uint32 // PE32 +0x00.
+	tileVariant uint32 // PE32 +0x04. Written by the brush producer.
+	anchorMode  uint32 // PE32 +0x08. Nonzero anchors the pattern on its first placement.
+	anchorX     int32  // PE32 +0x0C.
+	anchorY     int32  // PE32 +0x10.
+	anchorLayer uint8  // PE32 +0x14. Zero until the first placement.
+	_           [3]byte
+	edgeID      uint32 // PE32 +0x18.
+	edgeVariant uint32 // PE32 +0x1C. A selector when the brush merges edges.
 }
 
 var (
 	_ [32]byte = [unsafe.Sizeof(mapgenFloorBrush{})]byte{}
-	_ [20]byte = [unsafe.Offsetof(mapgenFloorBrush{}.kind)]byte{}
+	_ [20]byte = [unsafe.Offsetof(mapgenFloorBrush{}.anchorLayer)]byte{}
 	_ [24]byte = [unsafe.Offsetof(mapgenFloorBrush{}.edgeID)]byte{}
+	_ [28]byte = [unsafe.Offsetof(mapgenFloorBrush{}.edgeVariant)]byte{}
 )
 
 // GAME.EXE 0051D94F, 0054380E, and 00544384 spill only Y before
@@ -50,7 +51,7 @@ func mapgenReadTileCoordinate(position *mapgenWorldPoint, tileID, variation uint
 	if tileID == 255 {
 		return place(cellX, cellY, dx, dy, nil)
 	}
-	brush := mapgenFloorBrush{tileID: tileID, variation: variation, anchorX: -1, anchorY: -1, edgeID: 255}
+	brush := mapgenFloorBrush{tileID: tileID, tileVariant: variation, anchorX: -1, anchorY: -1, edgeID: emptyFloorPaintIndex}
 	return place(cellX, cellY, dx, dy, &brush)
 }
 

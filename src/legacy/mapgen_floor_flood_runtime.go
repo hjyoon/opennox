@@ -98,10 +98,10 @@ func popMapgenFloodTile(x, y, layer *uint32) int32 {
 
 func selectedFloorEdgeBrush() mapgenFloorBrush {
 	return mapgenFloorBrush{
-		tileID:        uint32(memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)),
-		variation:     uint32(legacyWords.mapgenSelectedVariant_97CB68),
-		edgeID:        floorEditorState.edgeTile,
-		edgeVariation: floorEditorState.edgeVariation,
+		tileID:      uint32(memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)),
+		tileVariant: uint32(legacyWords.mapgenSelectedVariant_97CB68),
+		edgeID:      floorEditorState.edgeTile,
+		edgeVariant: floorEditorState.edgeVariation,
 	}
 }
 
@@ -139,11 +139,7 @@ func floodMapgenFloorEdge_5437E0(position [2]int32, brush *mapgenFloorBrush, ste
 		} else {
 			y--
 		}
-		cell := mapgenFloorCellState(x, y)
-		tile = cell.LowerTileIndex
-		if layer == 1 {
-			tile = cell.UpperTileIndex
-		}
+		tile = *mapgenFloorLayerForPaint(mapgenFloorCellState(x, y), layer).tileIndex
 		queueMapgenFloodTile(x, y, layer, tile)
 	}
 
@@ -184,7 +180,7 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 		return
 	}
 	if (layer&1 == 0 || tile != cell.UpperTileIndex) && brush != nil {
-		brush.edgeVariation = uint32(edgeVariation)
+		brush.edgeVariant = uint32(edgeVariation)
 		applyMapgenFloorBrush_51DA70(x, y, brush, layer, 1)
 	}
 }

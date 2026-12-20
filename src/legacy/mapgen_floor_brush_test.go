@@ -43,7 +43,7 @@ func TestFloorBrushNativeCABI(t *testing.T) {
 
 	cell := &row[y]
 	cell.LayerFlags = 0xa4
-	brush := mapgenFloorBrush{tileID: tile, edgeID: edge, edgeVariation: 2}
+	brush := mapgenFloorBrush{tileID: tile, edgeID: edge, edgeVariant: 2}
 	if got := game4TilesTestApplyBrush(x, y, 1, 0, &brush); got != 1 || cell.LayerFlags != 0xa5 || cell.UpperTileIndex != tile || cell.UpperVariantIndex != 4 {
 		t.Fatalf("base left brush returned %d and wrote %+v", got, cell)
 	}
@@ -66,12 +66,12 @@ func TestFloorBrushNativeCABI(t *testing.T) {
 	if got := game4TilesTestApplyBrush(x, y, 1, 0, &brush); got != 0 || first.Next != nil {
 		t.Fatalf("duplicate brush returned %d and wrote %+v", got, first)
 	}
-	brush.edgeVariation = 4
+	brush.edgeVariant = 4
 	if got := game4TilesTestApplyBrush(x, y, 1, 0, &brush); got != 1 || first.Next == nil {
 		t.Fatalf("second subtile returned %d and wrote %+v", got, first)
 	}
 	second := first.Next
-	brush.edgeVariation = 3
+	brush.edgeVariant = 3
 	if got := game4TilesTestApplyBrush(x, y, 1, 1, &brush); got != 1 || cell.UpperEdges != first || first.Next != nil || first.EdgeVariant != 6 || *pool != unsafe.Pointer(second) {
 		t.Fatalf("merge returned %d, wrote %+v and recycled %p", got, first, *pool)
 	}

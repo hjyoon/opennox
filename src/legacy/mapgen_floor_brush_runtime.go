@@ -1,29 +1,36 @@
 package legacy
 
-import (
-	"unsafe"
+import "github.com/opennox/opennox/v1/common/memmap"
 
-	"github.com/opennox/opennox/v1/common/memmap"
-)
-
-func mapgenFloorCellState(x, y int32) *worldTileCell411160 {
-	row := worldTileRow411160(*(*unsafe.Pointer)(worldTileHeadCell411160()), x)
-	return (*worldTileCell411160)(unsafe.Add(row, uintptr(y)*unsafe.Sizeof(worldTileCell411160{})))
+func mapgenFloorCellState(column, row int32) *worldTileCell411160 {
+	return worldTileCellInRow(worldTileRow411160(worldOwnerStorage.floorTileRows_85B7C0, column), row)
 }
 
-func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) int32 {
-	if brush.pattern != 0 && brush.kind == 0 {
-		brush.anchorX, brush.anchorY, brush.kind = x, y, uint8(layer)
+type mapgenFloorPaintLayer struct {
+	tileIndex, tileVariant *int32
+	subtiles               **tileListNativeNode411350
+}
+
+func mapgenFloorLayerForPaint(cell *worldTileCell411160, layer int32) mapgenFloorPaintLayer {
+	if layer == floorMapLowerLayer {
+		return mapgenFloorPaintLayer{tileIndex: &cell.LowerTileIndex, tileVariant: &cell.LowerVariantIndex, subtiles: &cell.LowerEdges}
+	}
+	return mapgenFloorPaintLayer{tileIndex: &cell.UpperTileIndex, tileVariant: &cell.UpperVariantIndex, subtiles: &cell.UpperEdges}
+}
+
+func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer int32) int32 {
+	if brush.anchorMode != 0 && brush.anchorLayer == 0 {
+		brush.anchorX, brush.anchorY, brush.anchorLayer = column, row, uint8(layer)
 		return 0
 	}
-	parity := int32(bool2int(layer != 1))
-	if brush.pattern != 0 {
-		x -= brush.anchorX
-		y -= brush.anchorY
+	parity := int32(bool2int(layer != floorMapUpperLayer))
+	if brush.anchorMode != 0 {
+		column -= brush.anchorX
+		row -= brush.anchorY
 		switch {
-		case int32(brush.kind) == layer:
+		case int32(brush.anchorLayer) == layer:
 			parity = 0
-		case brush.kind == 1:
+		case brush.anchorLayer == floorMapUpperLayer:
 			parity = 1
 		default:
 			parity = -1
@@ -31,51 +38,48 @@ func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) int32 {
 	}
 	def := &floorTileStorage.definitions[brush.tileID]
 	width, height := int32(def.VariantColumns), int32(def.VariantRows)
-	column, row := (y+x)%width, (parity+y-x)%height
-	if column < 0 {
-		column += width
+	variantColumn, variantRow := (row+column)%width, (parity+row-column)%height
+	if variantColumn < 0 {
+		variantColumn += width
 	}
-	if row < 0 {
-		row += height
+	if variantRow < 0 {
+		variantRow += height
 	}
 	if memmap.Uint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64) == 1 {
 		return int32(legacyWords.mapgenSelectedVariant_97CB68)
 	}
-	return int32(column + row*width)
+	return variantColumn + variantRow*width
 }
 
 func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
-	tile, variation := int32(emptyFloorPaintIndex), int32(0)
+	tileIndex, tileVariant := int32(emptyFloorPaintIndex), int32(0)
 	if brush != nil {
-		tile = int32(brush.tileID)
-		variation = mapgenBrushVariation(brush, x, y, layer)
+		tileIndex = int32(brush.tileID)
+		tileVariant = mapgenFloorBrushVariant_51DA97(brush, x, y, layer)
 	}
-	if layer != 1 && layer != 2 {
+	if layer != floorMapUpperLayer && layer != floorMapLowerLayer {
 		return 0
 	}
 	cell := mapgenFloorCellState(x, y)
-	baseTile, baseVariation, head := &cell.UpperTileIndex, &cell.UpperVariantIndex, &cell.UpperEdges
-	if layer == 2 {
-		baseTile, baseVariation, head = &cell.LowerTileIndex, &cell.LowerVariantIndex, &cell.LowerEdges
-	}
+	fields := mapgenFloorLayerForPaint(cell, layer)
 	if floorEditorState.brushMode == 1 {
-		paint := mapgenFloorSubtilePaint{tileIndex: tile, tileVariant: variation, edgeIndex: emptyFloorPaintIndex}
+		paint := mapgenFloorSubtilePaint{tileIndex: tileIndex, tileVariant: tileVariant, edgeIndex: emptyFloorPaintIndex}
 		if brush != nil {
-			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariation)
+			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)
 		}
-		changed := editMapgenFloorSubtiles_543C50(*baseTile, head, paint, merge != 0)
+		changed := editMapgenFloorSubtiles_543C50(*fields.tileIndex, fields.subtiles, paint, merge != 0)
 		if changed != 0 {
 			floorCache.valid = false
 		}
 		return changed
 	}
-	if *baseTile == tile && *baseVariation == variation {
+	if *fields.tileIndex == tileIndex && *fields.tileVariant == tileVariant {
 		return 0
 	}
 	floorCache.valid = false
-	*baseTile, *baseVariation = tile, variation
-	if tile == emptyFloorPaintIndex {
-		freeFloorSubtiles(head)
+	*fields.tileIndex, *fields.tileVariant = tileIndex, tileVariant
+	if tileIndex == emptyFloorPaintIndex {
+		freeFloorSubtiles(fields.subtiles)
 	}
 	bit := uint8(layer)
 	if brush != nil {

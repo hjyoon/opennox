@@ -316,6 +316,10 @@ func worldTileRow411160(head unsafe.Pointer, index int32) unsafe.Pointer {
 	return *(*unsafe.Pointer)(unsafe.Add(head, uintptr(index)*unsafe.Sizeof(unsafe.Pointer(nil))))
 }
 
+func worldTileCellInRow(row unsafe.Pointer, index int32) *worldTileCell411160 {
+	return (*worldTileCell411160)(unsafe.Add(row, uintptr(index)*unsafe.Sizeof(worldTileCell411160{})))
+}
+
 // worldTileAxis411160 reproduces the two stores for each coordinate in
 // GAME.EXE 0041116A–004111C3. Only the grid index uses the binary32 reciprocal
 // at 00582C58. Both results are stored toward zero before integer conversion.
@@ -349,20 +353,20 @@ func tileFromPointNative411160(point *types.Pointf) int32 {
 	var xy [2]int32
 	if dx <= dy {
 		if 46-dx <= dy {
-			cell = (*worldTileCell411160)(unsafe.Add(row, uintptr(j)*unsafe.Sizeof(worldTileCell411160{})))
+			cell = worldTileCellInRow(row, j)
 			initial, list = cell.LowerTileIndex, cell.LowerEdges
 			xy = [2]int32{dx, dy - 23}
 		} else {
-			cell = (*worldTileCell411160)(unsafe.Add(previous, uintptr(j)*unsafe.Sizeof(worldTileCell411160{})))
+			cell = worldTileCellInRow(previous, j)
 			initial, list = cell.UpperTileIndex, cell.UpperEdges
 			xy = [2]int32{dx + 23, dy}
 		}
 	} else if 46-dx <= dy {
-		cell = (*worldTileCell411160)(unsafe.Add(row, uintptr(j)*unsafe.Sizeof(worldTileCell411160{})))
+		cell = worldTileCellInRow(row, j)
 		initial, list = cell.UpperTileIndex, cell.UpperEdges
 		xy = [2]int32{dx - 23, dy}
 	} else {
-		cell = (*worldTileCell411160)(unsafe.Add(row, uintptr(j-1)*unsafe.Sizeof(worldTileCell411160{})))
+		cell = worldTileCellInRow(row, j-1)
 		initial, list = cell.LowerTileIndex, cell.LowerEdges
 		xy = [2]int32{dx, dy + 23}
 	}

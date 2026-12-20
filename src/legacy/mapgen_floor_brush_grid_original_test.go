@@ -67,8 +67,8 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 					t.Fatalf("brush = %v, want %v", brush, sample.Brush)
 				}
 				if brush != nil {
-					got := [8]int64{int64(brush.tileID), int64(brush.variation), int64(brush.pattern),
-						int64(brush.anchorX), int64(brush.anchorY), int64(brush.kind), int64(brush.edgeID), int64(brush.edgeVariation)}
+					got := [8]int64{int64(brush.tileID), int64(brush.tileVariant), int64(brush.anchorMode),
+						int64(brush.anchorX), int64(brush.anchorY), int64(brush.anchorLayer), int64(brush.edgeID), int64(brush.edgeVariant)}
 					if got != *sample.Brush {
 						t.Errorf("brush = %v, want %v", got, *sample.Brush)
 					}

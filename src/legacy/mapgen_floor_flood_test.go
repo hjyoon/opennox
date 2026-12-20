@@ -89,8 +89,8 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 	brush := mapgenFloorBrush{tileID: tile, edgeID: edgeID}
 	status := game4TilesTestApplyFlood(&[2]int32{449, 495}, &brush)
 	first := at(10, 11).LowerEdges
-	if status != 1 || *count != 0 || floorFloodTestOverflow() || brush.edgeVariation != 7 || first != &nodes[0] {
-		t.Fatalf("flood status = %d, count = %d, edge variation = %d", status, *count, brush.edgeVariation)
+	if status != 1 || *count != 0 || floorFloodTestOverflow() || brush.edgeVariant != 7 || first != &nodes[0] {
+		t.Fatalf("flood status = %d, count = %d, edge variation = %d", status, *count, brush.edgeVariant)
 	}
 	for i, want := range []struct {
 		node *tileListNativeNode411350

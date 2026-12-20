@@ -130,7 +130,7 @@ func TestFloorBrushDeterminismR304(t *testing.T) {
 func testFloorBrushCoordinateChainR304(t *testing.T) {
 	point := mapgenWorldPoint{x: 448.5, y: 494.5}
 	t.Run("descriptor-stack-chain", func(t *testing.T) {
-		want := mapgenFloorBrush{tileID: 7, variation: 3, anchorX: -1, anchorY: -1, edgeID: 255}
+		want := mapgenFloorBrush{tileID: 7, tileVariant: 3, anchorX: -1, anchorY: -1, edgeID: 255}
 		place := func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
 			return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(col, row int32, got *mapgenFloorBrush, layer int32) int32 {
 				if col != 9 || row != 11 || layer != 1 || got == nil || *got != want {

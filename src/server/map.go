@@ -232,19 +232,22 @@ func (s *serverMap) RegisterWaypointInMap_5179B0(waypoint *Waypoint) {
 	waypoint.Flags |= WaypointFlagInMapIndex
 }
 
-func (s *serverMap) UnregisterWaypointFromMap_517A70(wp *Waypoint) {
-	if wp.Flags&WaypointFlagInMapIndex == 0 {
+// UnregisterWaypointFromMap_517A70 detaches a waypoint from its stored cell.
+// GAME.EXE PE32 file offset 0x117A70.
+func (s *serverMap) UnregisterWaypointFromMap_517A70(waypoint *Waypoint) {
+	if waypoint.Flags&WaypointFlagInMapIndex == 0 {
 		return
 	}
-	if wp2 := wp.BucketPrev; wp2 != nil {
-		wp2.BucketNext = wp.BucketNext
+	if previous := waypoint.BucketPrev; previous != nil {
+		previous.BucketNext = waypoint.BucketNext
 	} else {
-		s.bucketByPos[wp.BucketColumn][wp.BucketRow].Waypoints = wp.BucketNext
+		column, row := int(int16(waypoint.BucketColumn)), int(int16(waypoint.BucketRow))
+		s.bucketByPos[column][row].Waypoints = waypoint.BucketNext
 	}
-	if wp2 := wp.BucketNext; wp2 != nil {
-		wp2.BucketPrev = wp.BucketPrev
+	if following := waypoint.BucketNext; following != nil {
+		following.BucketPrev = waypoint.BucketPrev
 	}
-	wp.Flags &^= WaypointFlagInMapIndex
+	waypoint.Flags &^= WaypointFlagInMapIndex
 }
 
 // EachObjectInMapCell_517B70 walks the parts list of the clamped cell that contains pos.

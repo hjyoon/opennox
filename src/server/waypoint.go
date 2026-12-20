@@ -338,14 +338,7 @@ func (s *Server) NewWaypoint(pos types.Pointf) *Waypoint {
 	waypoint.Index = s.WPs.NextWaypointIndex_5798C0()
 	waypoint.WorldPosition = pos
 	waypoint.Flags |= WaypointFlagEnabled
-	waypoint.WpNext = s.WPs.List
-	if waypoint.WpNext != nil {
-		waypoint.WpNext.WpPrev = waypoint
-	}
-	s.WPs.List = waypoint
-	if noxflags.HasGame(noxflags.GameHost) {
-		s.Map.RegisterWaypointInMap_5179B0(waypoint)
-	}
+	s.prependMapWaypoint(&s.WPs.List, waypoint)
 	return waypoint
 }
 
@@ -353,11 +346,17 @@ func (s *Server) NewWaypoint(pos types.Pointf) *Waypoint {
 // GAME.EXE PE32 file offset 0x179E90.
 func (s *Server) StageWaypoint_579E90(waypoint *Waypoint) {
 	waypoint.Flags |= WaypointFlagGenerated
-	waypoint.WpNext = s.WPs.Pending
-	if waypoint.WpNext != nil {
-		waypoint.WpNext.WpPrev = waypoint
+	s.prependMapWaypoint(&s.WPs.Pending, waypoint)
+}
+
+// 00579926, 005799D7 and 00579EA7 publish the list head before registering
+// the point in the host's spatial index.
+func (s *Server) prependMapWaypoint(head **Waypoint, waypoint *Waypoint) {
+	waypoint.WpNext = *head
+	if previousHead := *head; previousHead != nil {
+		previousHead.WpPrev = waypoint
 	}
-	s.WPs.Pending = waypoint
+	*head = waypoint
 	if noxflags.HasGame(noxflags.GameHost) {
 		s.Map.RegisterWaypointInMap_5179B0(waypoint)
 	}
@@ -433,14 +432,7 @@ func (s *Server) PublishPendingWaypoints_5799C0() {
 			// or keep the existing native allocation.
 			alloc.AdoptCAllocation(unsafe.Pointer(waypoint), unsafe.Sizeof(*waypoint))
 		}
-		waypoint.WpNext = s.WPs.List
-		if waypoint.WpNext != nil {
-			waypoint.WpNext.WpPrev = waypoint
-		}
-		s.WPs.List = waypoint
-		if noxflags.HasGame(noxflags.GameHost) {
-			s.Map.RegisterWaypointInMap_5179B0(waypoint)
-		}
+		s.prependMapWaypoint(&s.WPs.List, waypoint)
 		waypoint = nextPending
 	}
 	s.WPs.Pending = nil

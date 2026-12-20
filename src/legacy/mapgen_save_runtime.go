@@ -70,29 +70,32 @@ func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile) error {
 
 // includeWallInSavedMapOrigin_51DEA0 reduces the wall minima independently.
 // GAME.EXE PE32 file offset 0x11DEA0.
-func includeWallInSavedMapOrigin_51DEA0(wallTile *server.Wall, minimumColumn, minimumRow *uint32) {
-	*minimumColumn = min(*minimumColumn, uint32(wallTile.GridX))
-	*minimumRow = min(*minimumRow, uint32(wallTile.GridY))
+func includeWallInSavedMapOrigin_51DEA0(wallTile *server.Wall, minimum *mapWallGridOriginPE32) {
+	if column := uint32(wallTile.GridX); int32(column) < int32(minimum.column) {
+		minimum.column = column
+	}
+	if row := uint32(wallTile.GridY); int32(row) < int32(minimum.row) {
+		minimum.row = row
+	}
 }
 
 // writeSavedMapPayload_51E140 writes the wall origin, sections and terminator.
 // GAME.EXE PE32 file offset 0x11D140.
 func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile) error {
-	minimumColumn := memmap.PtrUint32(0x5D4594, savedMapMinimumWallXOffset_833968)
-	minimumRow := memmap.PtrUint32(0x5D4594, savedMapMinimumWallYOffset_83396C)
-	*minimumColumn, *minimumRow = server.WallGridSize, server.WallGridSize
+	minimum := savedMapMinimumWallOrigin_833968()
+	minimum.column, minimum.row = server.WallGridSize, server.WallGridSize
 	GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
-		includeWallInSavedMapOrigin_51DEA0(wallTile, minimumColumn, minimumRow)
+		includeWallInSavedMapOrigin_51DEA0(wallTile, minimum)
 		return true
 	})
-	for _, coordinate := range [...]*uint32{minimumColumn, minimumRow} {
+	for _, coordinate := range [...]*uint32{&minimum.column, &minimum.row} {
 		value, err := mapFile.ReadWriteU32(*coordinate)
 		if err != nil {
 			return err
 		}
 		*coordinate = value
 	}
-	SetMapWallOrigin_426A80(*minimumColumn, *minimumRow)
+	SetMapWallOrigin_426A80(minimum.column, minimum.row)
 	ApplySavedWallDirections_5004D0()
 	sectionsWritten := int32(WriteMapSections_426E20(nil)) != 0
 	ApplyMagicWallDirections_5004F0()

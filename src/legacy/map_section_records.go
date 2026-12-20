@@ -21,8 +21,8 @@ const (
 )
 
 type mapWallGridOriginPE32 struct {
-	column uint32 // GAME.EXE 00689020.
-	row    uint32 // GAME.EXE 00689024.
+	column uint32 // +0x00. GAME.EXE 00689020 and 00833968.
+	row    uint32 // +0x04. GAME.EXE 00689024 and 0083396C.
 }
 
 var _ [8]byte = [unsafe.Sizeof(mapWallGridOriginPE32{})]byte{}
@@ -30,6 +30,10 @@ var _ [mapWallOriginYOffset_689024 - mapWallOriginXOffset_689020]byte = [unsafe.
 
 func mapWallGridOrigin_426A70() *mapWallGridOriginPE32 {
 	return memmap.PtrT[mapWallGridOriginPE32](0x5D4594, mapWallOriginXOffset_689020)
+}
+
+func savedMapMinimumWallOrigin_833968() *mapWallGridOriginPE32 {
+	return memmap.PtrT[mapWallGridOriginPE32](0x5D4594, savedMapMinimumWallXOffset_833968)
 }
 
 func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {

@@ -7,19 +7,32 @@ import (
 )
 
 func TestMapCountWalls51DEA0(t *testing.T) {
-	minX, minY := uint32(256), uint32(256)
-	includeWallInSavedMapOrigin_51DEA0(&server.Wall{GridX: 91, GridY: 37}, &minX, &minY)
-	if minX != 91 || minY != 37 {
-		t.Fatalf("minimum = (%d, %d), want (91, 37)", minX, minY)
-	}
-
-	includeWallInSavedMapOrigin_51DEA0(&server.Wall{GridX: 120, GridY: 12}, &minX, &minY)
-	if minX != 91 || minY != 12 {
-		t.Fatalf("minimum = (%d, %d), want (91, 12)", minX, minY)
-	}
-
-	includeWallInSavedMapOrigin_51DEA0(&server.Wall{GridX: 91, GridY: 12}, &minX, &minY)
-	if minX != 91 || minY != 12 {
-		t.Fatalf("equal coordinates changed minimum to (%d, %d)", minX, minY)
+	// GAME.EXE 0051DEA0 reads unsigned wall coordinates and signed minima.
+	for _, tc := range []struct {
+		name        string
+		before      [2]uint32
+		coordinates [2]byte
+		after       [2]uint32
+	}{
+		{"first", [2]uint32{256, 256}, [2]byte{91, 37}, [2]uint32{91, 37}},
+		{"row_only", [2]uint32{91, 37}, [2]byte{120, 12}, [2]uint32{91, 12}},
+		{"column_only", [2]uint32{91, 12}, [2]byte{80, 20}, [2]uint32{80, 12}},
+		{"equal", [2]uint32{80, 12}, [2]byte{80, 12}, [2]uint32{80, 12}},
+		{"higher", [2]uint32{80, 12}, [2]byte{100, 50}, [2]uint32{80, 12}},
+		{"zero_edges", [2]uint32{1, 255}, [2]byte{0, 0}, [2]uint32{0, 0}},
+		{"byte_limits", [2]uint32{256, 256}, [2]byte{255, 255}, [2]uint32{255, 255}},
+		{"minimum_edges", [2]uint32{0, 0}, [2]byte{255, 255}, [2]uint32{0, 0}},
+		{"dword_high", [2]uint32{0x7fffffff, 0x80000000}, [2]byte{128, 129}, [2]uint32{128, 0x80000000}},
+		{"dword_max", [2]uint32{0xffffffff, 0xffffffff}, [2]byte{17, 255}, [2]uint32{0xffffffff, 0xffffffff}},
+		{"column_equal", [2]uint32{128, 130}, [2]byte{128, 129}, [2]uint32{128, 129}},
+		{"row_equal", [2]uint32{130, 128}, [2]byte{129, 128}, [2]uint32{129, 128}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			minimum := mapWallGridOriginPE32{column: tc.before[0], row: tc.before[1]}
+			includeWallInSavedMapOrigin_51DEA0(&server.Wall{GridX: tc.coordinates[0], GridY: tc.coordinates[1]}, &minimum)
+			if got := [2]uint32{minimum.column, minimum.row}; got != tc.after {
+				t.Fatalf("minimum = %v, want %v", got, tc.after)
+			}
+		})
 	}
 }

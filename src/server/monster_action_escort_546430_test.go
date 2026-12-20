@@ -53,7 +53,7 @@ func monsterEscortTestUnit546430(t *testing.T, target *Object) *Object {
 }
 
 func monsterEscortSetNameTest546600(unit *Object, name string) []byte {
-	buf := monsterEscortNameBuffer546600(unit.UpdateDataMonster())
+	buf := unit.UpdateDataMonster().EscortTargetName[:]
 	clear(buf)
 	copy(buf, name)
 	return buf

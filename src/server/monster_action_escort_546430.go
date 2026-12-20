@@ -11,21 +11,12 @@ import (
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
-const monsterEscortNameSize546600 = 19 * 4
-
 type monsterEscortNameHooks546600 struct {
 	firstPlayer        func() *Object
 	nextPlayer         func(*Object) *Object
 	random             func(int, int) int
 	owner              func() *Object
 	objectByScriptName func(string) *Object
-}
-
-func monsterEscortNameBuffer546600(update *MonsterUpdateData) []byte {
-	if update == nil {
-		return nil
-	}
-	return unsafe.Slice((*byte)(unsafe.Pointer(&update.EscortTargetNameWord0)), monsterEscortNameSize546600)
 }
 
 // monsterGetObjEscortName546600 restores GAME.EXE 00546600 while keeping the
@@ -36,10 +27,7 @@ func monsterGetObjEscortName546600(unit *Object, hooks monsterEscortNameHooks546
 	if unit == nil || unit.UpdateData == nil || !unit.ObjClass.Has(object.ClassMonster) {
 		return nil
 	}
-	nameBuf := monsterEscortNameBuffer546600(unit.UpdateDataMonster())
-	if len(nameBuf) == 0 {
-		return nil
-	}
+	nameBuf := unit.UpdateDataMonster().EscortTargetName[:]
 	defer func() { nameBuf[0] = 0 }()
 
 	end := bytes.IndexByte(nameBuf, 0)

@@ -216,28 +216,10 @@ type MonsterUpdateData struct {
 	InitialHealthScale      float32         // PE32 +0x548. Applied to full health during initialization at 004F025A.
 	FleeRange               float32         // 339, 1356
 	InitialAction           uint32          // PE32 +0x550. The requested startup action, read at 004F0154.
-	// The 76-byte escort target name is transferred at 00529125 and resolved at 00546617.
-	EscortTargetNameWord0  uint32               // PE32 +0x554.
-	EscortTargetNameWord1  uint32               // PE32 +0x558.
-	EscortTargetNameWord2  uint32               // PE32 +0x55C.
-	EscortTargetNameWord3  uint32               // PE32 +0x560.
-	EscortTargetNameWord4  uint32               // PE32 +0x564.
-	EscortTargetNameWord5  uint32               // PE32 +0x568.
-	EscortTargetNameWord6  uint32               // PE32 +0x56C.
-	EscortTargetNameWord7  uint32               // PE32 +0x570.
-	EscortTargetNameWord8  uint32               // PE32 +0x574.
-	EscortTargetNameWord9  uint32               // PE32 +0x578.
-	EscortTargetNameWord10 uint32               // PE32 +0x57C.
-	EscortTargetNameWord11 uint32               // PE32 +0x580.
-	EscortTargetNameWord12 uint32               // PE32 +0x584.
-	EscortTargetNameWord13 uint32               // PE32 +0x588.
-	EscortTargetNameWord14 uint32               // PE32 +0x58C.
-	EscortTargetNameWord15 uint32               // PE32 +0x590.
-	EscortTargetNameWord16 uint32               // PE32 +0x594.
-	EscortTargetNameWord17 uint32               // PE32 +0x598.
-	EscortTargetNameWord18 uint32               // PE32 +0x59C.
-	StatusFlags            object.MonsterStatus // 360, 1440
-	DefinitionLoadOptions  uint32               // PE32 +0x5A4. Byte 0 selects full definition status at 00529C1E. Byte 1 skips health initialization at 00529BEB for dormant records.
+	// 00529125 transfers the escort target name and 00546617 resolves it.
+	EscortTargetName      [76]byte             // PE32 +0x554.
+	StatusFlags           object.MonsterStatus // 360, 1440
+	DefinitionLoadOptions uint32               // PE32 +0x5A4. Byte 0 selects full definition status at 00529C1E. Byte 1 skips health initialization at 00529BEB for dormant records.
 
 	InversionCooldownMin      uint16 // PE32 offset 0x5A8.
 	InversionCooldownMax      uint16 // PE32 offset 0x5AA.

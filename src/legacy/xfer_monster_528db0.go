@@ -350,13 +350,8 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		}
 	}
 
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(&ud.EscortTargetNameWord0)), 76)
-	name, err := monsterRWString8(cf, cStringBytes528DB0(buf))
-	if err != nil {
-		return fmt.Errorf("definition name: %w", err)
-	}
-	if cf.ReadOnly() {
-		setCStringBytes528DB0(buf, name)
+	if err := monsterXferEscortTargetName529125(cf, ud); err != nil {
+		return err
 	}
 
 	if err := monsterXferDefinitionSpells528DB0(cf, ud, version); err != nil {
@@ -410,6 +405,20 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 		if cf.ReadOnly() {
 			ud.InitialAction = uint32(monsterActionByName528DB0(actionName, 39, ai.ACTION_INVALID))
 		}
+	}
+	return nil
+}
+
+// Monster and NPC transfer the same escort target name at 00529125 and 0052B224.
+func monsterXferEscortTargetName529125(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData) error {
+	field := ud.EscortTargetName[:]
+	name, err := monsterRWString8(cf, cStringBytes528DB0(field))
+	if err != nil {
+		return fmt.Errorf("escort target name: %w", err)
+	}
+	if cf.ReadOnly() {
+		end := copy(field[:len(field)-1], name)
+		field[end] = 0
 	}
 	return nil
 }

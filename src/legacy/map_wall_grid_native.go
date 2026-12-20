@@ -179,8 +179,12 @@ func mapWallZone(wallTile *server.Wall, fallbackZone byte) byte {
 	return polygon.AudioZone
 }
 
-func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) error {
-	explored, fallbackZone := byte(wallTile.Explored), byte(1)
+type mapWallByteWriter interface {
+	WriteU8(byte) error
+}
+
+func writeMapWall(cf mapWallByteWriter, wallTile *server.Wall, sparse bool) error {
+	fallbackZone := byte(1)
 	if sparse {
 		if err := cf.WriteU8(wallTile.GridX); err != nil {
 			return err
@@ -189,19 +193,30 @@ func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) e
 			return err
 		}
 		fallbackZone = 100
-		if noxflags.HasGame(noxflags.GameMapEditor) {
-			explored = 0
-		}
 	}
-	// Each legacy byte is transferred separately because the map CRC follows
-	// the original transfer boundaries. The direction is stored as a byte.
-	for _, value := range [...]byte{wallTile.Direction, wallTile.TileIndex, wallTile.Variation} {
-		if err := cf.WriteU8(value); err != nil {
-			return err
-		}
+	// GAME.EXE 00429D8D and 0042A31E pack the wall flag into the direction.
+	direction := wallTile.Direction
+	if wallTile.WallFlags.Has(wall.Flag8) {
+		direction |= 0x80
+	}
+	if err := cf.WriteU8(direction); err != nil {
+		return err
+	}
+	if !sparse && direction == 0xff {
+		return nil
+	}
+	if err := cf.WriteU8(wallTile.TileIndex); err != nil {
+		return err
+	}
+	if err := cf.WriteU8(wallTile.Variation); err != nil {
+		return err
 	}
 	if err := cf.WriteU8(mapWallZone(wallTile, fallbackZone)); err != nil {
 		return err
+	}
+	var explored byte
+	if !sparse || !noxflags.HasGame(noxflags.GameMapEditor) {
+		explored = byte(wallTile.Explored)
 	}
 	return cf.WriteU8(explored)
 }
@@ -254,20 +269,21 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, vers
 	}
 
 	grid := &GetServer().S().Walls
-	magicWallTileIndex := memmap.Uint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
+	magicWallTileIndex := memmap.PtrUint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
 	for y := frame.y; y <= frame.y+frame.height; y++ {
 		for x := frame.x; x <= frame.x+frame.width; x++ {
 			wallTile := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
-			if wallTile != nil && region != nil && !mapWallRegionContains_427F30(wall.GridStep*x, wall.GridStep*y, region) {
+			if sparse && (wallTile == nil || wallTile.TileIndex == *magicWallTileIndex) {
+				continue
+			}
+			if wallTile != nil && region != nil && !mapWallRegionContains_427F30(wall.GridStep*int32(wallTile.GridX), wall.GridStep*int32(wallTile.GridY), region) {
 				wallTile = nil
 			}
-			if sparse {
-				if wallTile == nil || wallTile.TileIndex == magicWallTileIndex {
-					continue
-				}
-			} else if wallTile == nil || wallTile.Direction == 0xff {
-				if err := cf.WriteU8(0xff); err != nil {
-					return err
+			if wallTile == nil {
+				if !sparse {
+					if err := cf.WriteU8(0xff); err != nil {
+						return err
+					}
 				}
 				continue
 			}

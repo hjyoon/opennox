@@ -198,28 +198,43 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 	return 1
 }
 func mapgenWallJunction(raw *mapgenDecorFloat) legacyInt32 {
-	origin := *(*[2]mapgenDecorFloat)(unsafe.Pointer(raw))
-	var mask legacyInt32
-	for i, offset := range [...]struct {
-		axis  int
-		delta float64
-	}{
-		{1, -mapgenHallCellSize},
-		{1, mapgenHallCellSize},
-		{0, -mapgenHallCellSize},
-		{0, mapgenHallCellSize},
-	} {
-		point := origin
-		point[offset.axis] = mapgenDecorFloat(float64(point[offset.axis]) + offset.delta)
+	return mapgenDrawWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)), func(point *mapgenWaypointPoint) bool {
 		var wall unsafe.Pointer
-		if lookupMapgenWall((*mapgenWaypointPoint)(unsafe.Pointer(&point)), &wall) != 0 {
+		return lookupMapgenWall(point, &wall) != 0
+	}, func(point *mapgenWaypointPoint, direction legacyInt32) legacyInt32 {
+		selectMapgenWallDirection_526D50(direction)
+		return placeMapgenWall_526E60(&point.x)
+	})
+}
+
+func mapgenDrawWallJunction(source *mapgenWaypointPoint, exists func(*mapgenWaypointPoint) bool,
+	place func(*mapgenWaypointPoint, legacyInt32) legacyInt32) legacyInt32 {
+	const cellSize = float32(mapgenCellSize)
+	var mask legacyInt32
+	var neighbor mapgenWaypointPoint
+	// GAME.EXE 005253B0 reloads the origin before each lookup.
+	for i, offset := range [...]struct {
+		vertical bool
+		delta    float32
+	}{
+		{true, -cellSize},
+		{true, cellSize},
+		{false, -cellSize},
+		{false, cellSize},
+	} {
+		neighbor = *source
+		if offset.vertical {
+			neighbor.y = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(neighbor.y), offset.delta))
+		} else {
+			neighbor.x = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(neighbor.x), offset.delta))
+		}
+		if exists(&neighbor) {
 			mask |= 1 << i
 		}
 	}
 	directions := [...]legacyInt32{-1, -1, -1, 1, -1, 10, 9, 6, -1, 7, 8, 4, 0, 3, 5, 2}
 	if direction := directions[mask]; direction >= 0 {
-		selectMapgenWallDirection_526D50(direction)
-		return placeMapgenWall_526E60(raw)
+		return place(source, direction)
 	}
 	return mask - 3
 }

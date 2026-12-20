@@ -12,31 +12,47 @@ func mapgenRoomFloat(bits legacyUint32) mapgenDecorFloat {
 }
 
 func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry) {
-	left, top := mapgenRoomFloat(room.bounds[0]), mapgenRoomFloat(room.bounds[1])
-	right, bottom := mapgenRoomFloat(room.bounds[2]), mapgenRoomFloat(room.bounds[3])
-	horizontalCount, verticalCount := legacyInt32(room.cellDimensions[0]-1), legacyInt32(room.cellDimensions[1]-1)
+	mapgenWalkRoomBoundary(room, func(point *mapgenWaypointPoint, direction legacyInt32) {
+		selectMapgenWallDirection_526D50(direction)
+		placeMapgenWall_526E60(&point.x)
+	}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
+		mapgenPlaceWallStrip(point, count, axis)
+	})
+}
 
+func mapgenWalkRoomBoundary(room *mapgenRoomGeometry, corner func(*mapgenWaypointPoint, legacyInt32),
+	strip func(*mapgenWaypointPoint, legacyInt32, int)) {
+	// GAME.EXE 00524E00 starts each strip one cell after the corner.
+	const cellSize = float32(mapgenCellSize)
 	for _, edge := range [...]struct {
-		y              mapgenDecorFloat
+		yBound         int
 		leftDirection  legacyInt32
 		rightDirection legacyInt32
 	}{
-		{top, 8, 9},
-		{bottom, 7, 10},
+		{mapgenBoundMinY, 8, 9},
+		{mapgenBoundMaxY, 7, 10},
 	} {
-		point := mapgenWaypointPoint{x: left, y: edge.y}
-		selectMapgenWallDirection_526D50(edge.leftDirection)
-		placeMapgenWall_526E60(&point.x)
-		point.x += mapgenCellSize
-		mapgenPlaceWallStrip(&point, horizontalCount, 0)
+		point := mapgenWaypointPoint{
+			x: mapgenRoomFloat(room.bounds[mapgenBoundMinX]),
+			y: mapgenRoomFloat(room.bounds[edge.yBound]),
+		}
+		corner(&point, edge.leftDirection)
+		point.x = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(point.x), cellSize))
+		strip(&point, legacyInt32(room.cellDimensions[0]-1), 0)
 
-		point = mapgenWaypointPoint{x: right, y: edge.y}
-		selectMapgenWallDirection_526D50(edge.rightDirection)
-		placeMapgenWall_526E60(&point.x)
+		point = mapgenWaypointPoint{
+			x: mapgenRoomFloat(room.bounds[mapgenBoundMaxX]),
+			y: mapgenRoomFloat(room.bounds[edge.yBound]),
+		}
+		corner(&point, edge.rightDirection)
 	}
-	for _, x := range [...]mapgenDecorFloat{left, right} {
-		point := mapgenWaypointPoint{x: x, y: top + mapgenCellSize}
-		mapgenPlaceWallStrip(&point, verticalCount, 1)
+	for _, xBound := range [...]int{mapgenBoundMinX, mapgenBoundMaxX} {
+		top := float32(mapgenRoomFloat(room.bounds[mapgenBoundMinY]))
+		point := mapgenWaypointPoint{
+			x: mapgenRoomFloat(room.bounds[xBound]),
+			y: mapgenDecorFloat(addX87Float32MemoryAndStore(top, cellSize)),
+		}
+		strip(&point, legacyInt32(room.cellDimensions[1]-1), 1)
 	}
 }
 

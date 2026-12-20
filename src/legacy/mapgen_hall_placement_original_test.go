@@ -40,12 +40,12 @@ func TestMapgenHallPlacementAgainstGameEXE(t *testing.T) {
 				child.dimensions[axis] = legacyUint32(entry.Child[axis])
 			}
 			beyond := mapgenPositionBeyond(legacyUint32(entry.Kind), &parent, &child)
-			if got := hallPlacementBits(beyond); got != entry.Beyond {
+			if got := mapgenWaypointBits(beyond); got != entry.Beyond {
 				t.Errorf("outward point = %08x, want %08x", got, entry.Beyond)
 			}
 			for side, left := range [...]bool{true, false} {
 				point := mapgenPositionAlongSide(legacyUint32(entry.Kind), &parent, &child, left)
-				if got := hallPlacementBits(point); got != entry.Sides[side] {
+				if got := mapgenWaypointBits(point); got != entry.Sides[side] {
 					t.Errorf("left=%v turn point = %08x, want %08x", left, got, entry.Sides[side])
 				}
 			}
@@ -53,6 +53,6 @@ func TestMapgenHallPlacementAgainstGameEXE(t *testing.T) {
 	}
 }
 
-func hallPlacementBits(point mapgenWaypointPoint) [2]uint32 {
+func mapgenWaypointBits(point mapgenWaypointPoint) [2]uint32 {
 	return [2]uint32{math.Float32bits(float32(point.x)), math.Float32bits(float32(point.y))}
 }

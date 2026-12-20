@@ -75,6 +75,18 @@ func addX87Float32MemoryAndStore(loaded, memory float32) float32 {
 	return storeFloat32TowardZero(addX87Float32Memory(loadX87Float32(loaded), memory))
 }
 
+func subX87Float32Memory(loaded float64, memory float32) float64 {
+	// FSUB preserves the sign and payload of a memory NaN.
+	if math.Float32bits(memory)&0x7fffffff <= 0x7f800000 {
+		memory = -memory
+	}
+	return addX87Float32Memory(loaded, memory)
+}
+
+func subX87Float32MemoryAndStore(loaded, memory float32) float32 {
+	return storeFloat32TowardZero(subX87Float32Memory(loadX87Float32(loaded), memory))
+}
+
 // Invalid FISTP produces INT64_MIN. The upper bound is exclusive because
 // float64(MaxInt64) rounds up to 2^63.
 func x87TruncQword(value float64) int64 {

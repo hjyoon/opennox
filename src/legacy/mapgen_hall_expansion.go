@@ -1,74 +1,74 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/common/memmap"
+	"math"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func mapgenExpansionTheme() *mapgenDecorByte {
 	return (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
 }
 
-func mapgenExpansionGeometry(room *mapgenDecorByte) (position, dimensions [2]mapgenDecorFloat) {
-	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(room))
-	position = *(*[2]mapgenDecorFloat)(unsafe.Pointer(&geometry.position))
-	dimensions = *(*[2]mapgenDecorFloat)(unsafe.Pointer(&geometry.dimensions))
-	return position, dimensions
-}
-
-func mapgenPositionBeyond(kind legacyUint32, parent, child *mapgenDecorByte) mapgenWaypointPoint {
-	start, size := mapgenExpansionGeometry(parent)
-	_, childSize := mapgenExpansionGeometry(child)
-	point := mapgenWaypointPoint{x: start[0], y: start[1]}
+func mapgenPositionBeyond(kind legacyUint32, parent, child *mapgenRoomGeometry) mapgenWaypointPoint {
+	x := math.Float32frombits(uint32(parent.position[0]))
+	y := math.Float32frombits(uint32(parent.position[1]))
 	switch kind {
 	case 2:
-		point.y -= childSize[1]
+		y = subX87Float32MemoryAndStore(y, math.Float32frombits(uint32(child.dimensions[1])))
 	case 3:
-		point.y += size[1]
+		y = addX87Float32MemoryAndStore(math.Float32frombits(uint32(parent.dimensions[1])), y)
 	case 4:
-		point.x += size[0]
+		x = addX87Float32MemoryAndStore(math.Float32frombits(uint32(parent.dimensions[0])), x)
 	case 5:
-		point.x -= childSize[0]
+		x = subX87Float32MemoryAndStore(x, math.Float32frombits(uint32(child.dimensions[0])))
 	}
-	return point
+	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}
 }
 
-func mapgenAlignEnd(origin, size, childSize mapgenDecorFloat) mapgenDecorFloat {
-	if mapgenFloatEvalMethod > 0 {
-		return mapgenDecorFloat(float64(origin) + float64(size) - float64(childSize))
-	}
-	return (origin + size) - childSize
+func mapgenAlignEnd(origin, size, childSize float32) float32 {
+	// The turn branches keep the far edge in x87 across FADD and FSUB.
+	edge := addX87Float32Memory(loadX87Float32(size), origin)
+	return storeFloat32TowardZero(subX87Float32Memory(edge, childSize))
 }
 
-func mapgenPositionAlongSide(kind legacyUint32, parent, hall *mapgenDecorByte, left bool) mapgenWaypointPoint {
-	start, size := mapgenExpansionGeometry(parent)
-	_, newSize := mapgenExpansionGeometry(hall)
-	x, y := start[0], start[1]
+func mapgenPositionAlongSide(kind legacyUint32, parent, hall *mapgenRoomGeometry, left bool) mapgenWaypointPoint {
+	x := math.Float32frombits(uint32(parent.position[0]))
+	y := math.Float32frombits(uint32(parent.position[1]))
+	parentWidth := math.Float32frombits(uint32(parent.dimensions[0]))
+	parentHeight := math.Float32frombits(uint32(parent.dimensions[1]))
+	hallWidth := math.Float32frombits(uint32(hall.dimensions[0]))
+	hallHeight := math.Float32frombits(uint32(hall.dimensions[1]))
 	switch kind {
 	case 2:
-		x += size[0]
 		if left {
-			x = start[0] - newSize[0]
+			x = subX87Float32MemoryAndStore(x, hallWidth)
+		} else {
+			x = addX87Float32MemoryAndStore(parentWidth, x)
 		}
 	case 3:
-		x += size[0]
-		if !left {
-			x = start[0] - newSize[0]
-		}
-		y = mapgenAlignEnd(y, size[1], newSize[1])
-	case 4:
-		x = mapgenAlignEnd(x, size[0], newSize[0])
-		y += size[1]
 		if left {
-			y = start[1] - newSize[1]
+			x = addX87Float32MemoryAndStore(parentWidth, x)
+		} else {
+			x = subX87Float32MemoryAndStore(x, hallWidth)
+		}
+		y = mapgenAlignEnd(y, parentHeight, hallHeight)
+	case 4:
+		x = mapgenAlignEnd(x, parentWidth, hallWidth)
+		if left {
+			y = subX87Float32MemoryAndStore(y, hallHeight)
+		} else {
+			y = addX87Float32MemoryAndStore(parentHeight, y)
 		}
 	case 5:
-		y -= newSize[1]
 		if left {
-			y = start[1] + size[1]
+			y = addX87Float32MemoryAndStore(parentHeight, y)
+		} else {
+			y = subX87Float32MemoryAndStore(y, hallHeight)
 		}
 	}
-	return mapgenWaypointPoint{x: x, y: y}
+	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}
 }
 
 func mapgenFinishHall(hall, parent, avoid *mapgenDecorByte, depth, hallDepth, width legacyInt32, fromRoom bool) bool {
@@ -115,6 +115,7 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 		return 1
 	}
 	theme := mapgenExpansionTheme()
+	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(room))
 	direction := int(rollMapgenRange(0, 3))
 	for attempts := 0; attempts < 8; {
 		direction = (direction + 1) % len(available)
@@ -130,13 +131,11 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 		if hall == nil {
 			return 0
 		}
-		positioned := mapgenPositionBeyond(kind, room, hall)
-		parent := (*mapgenDecorByte)(unsafe.Pointer(room))
-		child := (*mapgenDecorByte)(unsafe.Pointer(hall))
+		positioned := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)))
 		if kind == 2 || kind == 3 {
-			positioned.x = mapgenRoomOffset(parent, child, 0, false)
+			positioned.x = mapgenRoomOffset(room, hall, 0, false)
 		} else {
-			positioned.y = mapgenRoomOffset(parent, child, 1, false)
+			positioned.y = mapgenRoomOffset(room, hall, 1, false)
 		}
 		setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), &positioned)
 		if mapgenThemeContainsRoom(theme, hall) == 0 {
@@ -153,18 +152,17 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 }
 
 func mapgenGrowRoomAtHall(theme, hall *mapgenDecorByte, kind legacyUint32, depth legacyInt32) bool {
+	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(hall))
 	for range 10 {
 		room := (*mapgenDecorByte)(unsafe.Pointer(prepareMapgenRoomWords(theme)))
 		if room == nil {
 			return false
 		}
-		point := mapgenPositionBeyond(kind, hall, room)
-		child := (*mapgenDecorByte)(unsafe.Pointer(room))
-		parent := (*mapgenDecorByte)(unsafe.Pointer(hall))
+		point := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(room)))
 		if kind == 2 || kind == 3 {
-			point.x = mapgenRoomOffset(child, parent, 0, true)
+			point.x = mapgenRoomOffset(room, hall, 0, true)
 		} else {
-			point.y = mapgenRoomOffset(child, parent, 1, true)
+			point.y = mapgenRoomOffset(room, hall, 1, true)
 		}
 		raw := unsafe.Pointer(room)
 		setMapgenRoomPosBits((*legacyUint32)(raw), &point)
@@ -195,7 +193,8 @@ func mapgenExtendHall(theme, parent, hall, avoid *mapgenDecorByte, position mapg
 }
 
 func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt32, avoid *mapgenDecorByte) legacyInt32 {
-	kind := (*mapgenRoomGeometry)(unsafe.Pointer(parent)).kind
+	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(parent))
+	kind := geometry.kind
 	theme := mapgenExpansionTheme()
 	if hallDepth >= legacyInt32(memmap.Int32(0x5D4594, 1549816)) {
 		return legacyInt32(bool2int(mapgenGrowRoomAtHall(theme, parent, kind, depth)))
@@ -227,7 +226,7 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 		if turn.left {
 			back = mapgenReverseHallDirection(back)
 		}
-		position := mapgenPositionAlongSide(kind, parent, hall, turn.left)
+		position := mapgenPositionAlongSide(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)), turn.left)
 		connected := mapgenExtendHall(theme, parent, hall, avoid, position, back, depth, hallDepth+1, width)
 		if !connected && expansion&turn.required != 0 {
 			return 0
@@ -244,7 +243,7 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 	if hall == nil {
 		return 0
 	}
-	position := mapgenPositionBeyond(kind, parent, hall)
+	position := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)))
 	back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(kind)))
 	mapgenExtendHall(theme, parent, hall, avoid, position, back, depth, hallDepth+1, width)
 	return 1

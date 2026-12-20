@@ -140,7 +140,7 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 				Nox_xxx_unitMove_4E7010(playerUnit, marker.Pos())
 			},
 			delayedDelete:  outer.DelayedDelete,
-			resolveMonster: monsterResolveXferRefs528DB0,
+			resolveMonster: restoreMonsterMapReferences4DBAFB,
 			needSync: func(obj *server.Object) {
 				obj.NeedSync()
 			},

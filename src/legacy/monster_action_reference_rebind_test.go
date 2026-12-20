@@ -43,7 +43,7 @@ func TestMonsterActionReferenceRestoreOriginal52BAF0(t *testing.T) {
 	routes := []restoreRoute{
 		{name: "typed map load", restore: func(refs *server.MonsterActionRefs) {
 			owner.StoreMonsterActionRefs(refs)
-			monsterResolveXferRefs528DB0(owner)
+			restoreMonsterMapReferences4DBAFB(owner)
 		}},
 		{name: "raw action slots", raw: true, restore: func(*server.MonsterActionRefs) {
 			resolveMonsterActionRefs52BAF0(owner, nil)
@@ -51,7 +51,7 @@ func TestMonsterActionReferenceRestoreOriginal52BAF0(t *testing.T) {
 	}
 	if cgoABIPointerSize == 4 {
 		routes = append(routes, restoreRoute{name: "PE32 map load", raw: true, restore: func(*server.MonsterActionRefs) {
-			monsterResolveXferRefs528DB0(owner)
+			restoreMonsterMapReferences4DBAFB(owner)
 		}})
 	}
 	args := [4]uintptr{0x3f800000, 0x40200000, 0x40800000, 0xdb000008}
@@ -130,7 +130,7 @@ func TestMonsterActionReferenceRestoreSkipsMarkedAndEmptyStacks(t *testing.T) {
 		refs := new(server.MonsterActionRefs)
 		refs.AIObjects[0][0] = 81
 		owner.StoreMonsterActionRefs(refs)
-		monsterResolveXferRefs528DB0(owner)
+		restoreMonsterMapReferences4DBAFB(owner)
 		if update.AIStack[0] != stackItem {
 			t.Fatalf("restored an inactive action: flags=%v, head=%d, item=%+v", test.flags, test.head, update.AIStack[0])
 		}

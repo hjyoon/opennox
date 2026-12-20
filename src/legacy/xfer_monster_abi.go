@@ -15,7 +15,7 @@ import (
 
 //export nox_server_resolveMonsterXferRefs_528DB0
 func nox_server_resolveMonsterXferRefs_528DB0(objC *nox_object_t) {
-	monsterResolveXferRefs528DB0(asObjectS(objC))
+	restoreMonsterMapReferences4DBAFB(asObjectS(objC))
 }
 
 //export nox_xxx_XFerMonster_528DB0

@@ -186,7 +186,7 @@ func mapgenPrefabRuntimeDeps5262F0(
 		},
 		position: func(object unsafe.Pointer) mapgenPrefabFloatPoint5262F0 {
 			var position mapgenWorldPoint
-			positionMapgenStagedObject((*server.Object)(object), &position)
+			positionMapgenStagedObject503EC0((*server.Object)(object), &position)
 			return mapgenPrefabFloatPoint5262F0{x: position.x, y: position.y}
 		},
 		round: func(point mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0 {

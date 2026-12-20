@@ -88,5 +88,5 @@ func sub_503B30(at *C.float2) C.int {
 
 //export sub_503EC0
 func sub_503EC0(object *C.nox_object_t, out *C.float2) C.int {
-	return C.int(bool2int(positionMapgenStagedObject(asObjectS(object), (*mapgenWorldPoint)(unsafe.Pointer(out)))))
+	return C.int(bool2int(positionMapgenStagedObject503EC0(asObjectS(object), (*mapgenWorldPoint)(unsafe.Pointer(out)))))
 }

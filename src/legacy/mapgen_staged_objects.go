@@ -8,10 +8,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func firstMapgenStagedObject() *server.Object {
+func mapgenStagedArchiveReady() bool {
 	loaded := mapStaging.loadedArchiveIndex
-	ready := loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
-	if !ready && loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) == 0 {
+	return loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
+}
+
+func firstMapgenStagedObject() *server.Object {
+	if !mapgenStagedArchiveReady() && loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) == 0 {
 		return nil
 	}
 	if node := mapStaging.objectHead; node != nil {
@@ -27,17 +30,21 @@ func nextMapgenStagedObject(object *server.Object) *server.Object {
 	return object.ObjNext
 }
 
-func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bool {
-	if mapStaging.loadedArchiveIndex != mapArchive.selectedArchiveIndex || int32(mapStaging.loadedArchiveIndex) == -1 || mapStaging.placementFlag == 1 {
+func positionMapgenStagedObject503EC0(unit *server.Object, out *mapgenWorldPoint) bool {
+	if !mapgenStagedArchiveReady() {
 		return false
 	}
-	corners := stagedMapBounds_75ADA0()
-	origin := mapgenWorldPoint{x: float32(corners.West.X), y: float32(corners.West.Y)}
+	west := stagedMapBounds_75ADA0().West
+	originOffset := mapgenStagedTranslation(west.X, west.Y)
+	origin := mapgenWorldPoint{x: originOffset.X, y: originOffset.Y}
+	position := mapgenWorldPoint{x: unit.WorldPosition.X, y: unit.WorldPosition.Y}
 	var fixedOrigin, fixedPosition mapgenWorldPoint
 	mapgenInvertWorldCoords(&origin, &fixedOrigin)
-	mapgenInvertWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&object.WorldPosition)), &fixedPosition)
-	out.x = fixedPosition.x - fixedOrigin.x
-	out.y = fixedPosition.y - fixedOrigin.y
+	mapgenInvertWorldCoords(&position, &fixedPosition)
+	// The inverse transform also clamps the staged object's world position.
+	unit.WorldPosition = types.Pointf{X: position.x, Y: position.y}
+	out.x = subX87Float32MemoryAndStore(fixedPosition.x, fixedOrigin.x)
+	out.y = subX87Float32MemoryAndStore(fixedPosition.y, fixedOrigin.y)
 	return true
 }
 

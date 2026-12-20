@@ -82,9 +82,10 @@ func mapgenAnalyzePrefabWithDeps5262F0[T comparable](deps mapgenPrefabAnalyzeDep
 	var zero T
 	for object := deps.firstObject(); object != zero; object = deps.nextObject(object) {
 		position := deps.position(object)
+		// 00526364 and 00526372 store each offset toward zero before the grid conversion.
 		point := deps.round(mapgenPrefabFloatPoint5262F0{
-			x: position.x - float32(1),
-			y: position.y - float32(1),
+			x: subX87Float32MemoryAndStore(position.x, 1),
+			y: subX87Float32MemoryAndStore(position.y, 1),
 		})
 		extent := uint32(uint16(deps.extent(object)))
 
@@ -190,9 +191,9 @@ func mapgenPrefabRuntimeDeps5262F0(
 			return mapgenPrefabFloatPoint5262F0{x: position.x, y: position.y}
 		},
 		round: func(point mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0 {
-			return mapgenPrefabIntPoint5262F0{
-				x: int32(mapgenGridCoordinate(point.x)), y: int32(mapgenGridCoordinate(point.y)),
-			}
+			var grid [2]legacyUint32
+			roundMapgenGridPoint_520DF0(&mapgenWaypointPoint{x: mapgenDecorFloat(point.x), y: mapgenDecorFloat(point.y)}, &grid)
+			return mapgenPrefabIntPoint5262F0{x: int32(grid[0]), y: int32(grid[1])}
 		},
 		extent: func(object unsafe.Pointer) uint32 {
 			return (*server.Object)(object).Extent

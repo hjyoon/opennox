@@ -20,7 +20,7 @@ type mapArchiveState struct {
 	roomRankWord              uint32
 	objectRecordHead          uint32
 	objectRecordCursor        uint32
-	northPrefab               uint32
+	northPrefab               uint32 // GAME.EXE 00833AFC. ExitNorthMarker type index.
 }
 
 var mapArchive, _ = alloc.New(mapArchiveState{})

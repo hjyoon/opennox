@@ -199,9 +199,9 @@ func mapgenPrefabRuntimeDeps5262F0(
 		},
 		markerID: [mapgenPrefabDirections5262F0]func() uint32{
 			func() uint32 { return mapArchive.northPrefab },
-			func() uint32 { return *memmap.PtrUint32(0x5D4594, 2487660) },
-			func() uint32 { return *memmap.PtrUint32(0x5D4594, 2487664) },
-			func() uint32 { return *memmap.PtrUint32(0x5D4594, 2487668) },
+			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabSouthMarkerTypeOffset_833B00) },
+			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabEastMarkerTypeOffset_833B04) },
+			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabWestMarkerTypeOffset_833B08) },
 		},
 		loadExit: func(direction int) mapgenPrefabExit5262F0 {
 			offset := exitOffset(direction)

@@ -253,7 +253,7 @@ func mapgenInitializePrefabExitTypes() {
 	}
 	mapArchive.northPrefab = uint32(GetServer().S().Types.IndByID("ExitNorthMarker"))
 	for i, name := range [...]string{"ExitSouthMarker", "ExitEastMarker", "ExitWestMarker"} {
-		*memmap.PtrUint32(0x5D4594, uintptr(2487660+4*i)) = uint32(GetServer().S().Types.IndByID(name))
+		*memmap.PtrUint32(0x5D4594, uintptr(mapgenPrefabSouthMarkerTypeOffset_833B00+4*i)) = uint32(GetServer().S().Types.IndByID(name))
 	}
 }
 

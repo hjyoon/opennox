@@ -12,6 +12,12 @@ const (
 	mapgenPrefabDirections5262F0
 )
 
+const (
+	mapgenPrefabSouthMarkerTypeOffset_833B00 = 0x833B00 - 0x5D4594
+	mapgenPrefabEastMarkerTypeOffset_833B04  = 0x833B04 - 0x5D4594
+	mapgenPrefabWestMarkerTypeOffset_833B08  = 0x833B08 - 0x5D4594
+)
+
 type mapgenPrefabFloatPoint5262F0 struct {
 	x float32
 	y float32

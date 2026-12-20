@@ -24,8 +24,10 @@ type mapgenExitPlacementAccess struct {
 	occupy     func(*mapgenExitRoom, *mapgenWorldPoint, float32, float32)
 }
 
-func mapgenExitCenter(dimension, edge float64) float64 {
-	return addFloat64TowardZero(addFloat64TowardZero(dimension*0.5, edge), 1)
+func mapgenExitCenter_522B02(dimension, edge float32) float32 {
+	half := mulX87Float32Memory(loadX87Float32(dimension), 0.5)
+	center := addX87Float32Memory(half, edge)
+	return storeFloat32TowardZero(addX87Float32Memory(center, 1))
 }
 
 func mapgenPlaceExit(room *mapgenExitRoom, definition *mapgenExitDefinition, access mapgenExitPlacementAccess) *server.Object {
@@ -36,24 +38,27 @@ func mapgenPlaceExit(room *mapgenExitRoom, definition *mapgenExitDefinition, acc
 	if side >= uint32(len(room.blocked)) || room.blocked[side] != 0 {
 		return nil
 	}
-	left := float64(math.Float32frombits(uint32(room.bounds[0])))
-	top := float64(math.Float32frombits(uint32(room.bounds[1])))
-	right := float64(math.Float32frombits(uint32(room.bounds[2])))
-	bottom := float64(math.Float32frombits(uint32(room.bounds[3])))
-	width := float64(math.Float32frombits(uint32(room.dimensions[0])))
-	height := float64(math.Float32frombits(uint32(room.dimensions[1])))
-	var x, y float64
+	left := math.Float32frombits(uint32(room.bounds[0]))
+	top := math.Float32frombits(uint32(room.bounds[1]))
+	right := math.Float32frombits(uint32(room.bounds[2]))
+	bottom := math.Float32frombits(uint32(room.bounds[3]))
+	width := math.Float32frombits(uint32(room.dimensions[0]))
+	height := math.Float32frombits(uint32(room.dimensions[1]))
+	var position mapgenWorldPoint
 	switch side {
 	case 0:
-		x, y = mapgenExitCenter(width, left), addFloat64TowardZero(top, 10)
+		position.x = mapgenExitCenter_522B02(width, left)
+		position.y = addX87Float32MemoryAndStore(top, 10)
 	case 1:
-		x, y = mapgenExitCenter(width, left), addFloat64TowardZero(bottom, -10)
+		position.x = mapgenExitCenter_522B02(width, left)
+		position.y = subX87Float32MemoryAndStore(bottom, 10)
 	case 2:
-		x, y = addFloat64TowardZero(right, -10), mapgenExitCenter(height, top)
+		position.x = subX87Float32MemoryAndStore(right, 10)
+		position.y = mapgenExitCenter_522B02(height, top)
 	case 3:
-		x, y = addFloat64TowardZero(left, 10), mapgenExitCenter(height, top)
+		position.x = addX87Float32MemoryAndStore(left, 10)
+		position.y = mapgenExitCenter_522B02(height, top)
 	}
-	position := mapgenWorldPoint{x: storeFloat32TowardZero(x), y: storeFloat32TowardZero(y)}
 	access.selectType(&definition.name[0])
 	object := access.spawn(&position)
 	if object == nil {
@@ -88,10 +93,15 @@ func mapgenExitCellToWorld(cells int32) float32 {
 }
 
 func mapgenSetExitDestination(object *server.Object, destination *byte, usesExitXfer func(*server.Object) bool) bool {
-	if object == nil || destination == nil || object.CollideData == nil || !usesExitXfer(object) {
+	if object == nil || destination == nil || !usesExitXfer(object) {
 		return false
 	}
-	name := &(*server.ExitCollideData)(object.CollideData).MapName
+	// 00527D8E reads collision data after the transfer type lookup.
+	collision := (*server.ExitCollideData)(object.CollideData)
+	if collision == nil {
+		return false
+	}
+	name := &collision.MapName
 	for index := range name {
 		value := *(*byte)(unsafe.Add(unsafe.Pointer(destination), index))
 		if value == 0 {

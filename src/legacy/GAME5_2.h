@@ -83,6 +83,7 @@ int sub_579CA0();
 int32_t sub_579D20(void);
 nox_waypoint_t* sub_579E70(void);
 int sub_579EE0(nox_waypoint_t* a1, unsigned char a2);
+int32_t nox_xxx_waypoint_579F00(float2* destination, nox_object_t* unit);
 int nox_xxx_playerCanTalkMB_57A160(nox_playerInfo* a1);
 char* sub_57A1B0(short a1);
 char sub_57A1E0(int* a1, const char* a2, int* a3, char a4, short a5);

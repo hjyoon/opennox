@@ -363,41 +363,42 @@ func (s *Server) StageWaypoint_579E90(waypoint *Waypoint) {
 	}
 }
 
-func (s *Server) SelectTeleportWaypoint_579F00(out *types.Pointf, unit *Object) int {
-	var flag *Object
+// SelectTeleportWaypoint_579F00 draws a destination index before filtering
+// CTF waypoints visible from the enemy flag's home. GAME.EXE offset 0x179F00.
+func (s *Server) SelectTeleportWaypoint_579F00(destination *types.Pointf, unit *Object) int {
+	var enemyFlag *Object
 	if noxflags.HasGame(noxflags.GameModeCTF) && unit != nil {
-		for it := s.Objs.First(); it != nil; it = it.Next() {
-			if it.Class().Has(object.ClassFlag) && !unit.TeamPtr().SameAs(it.TeamPtr()) {
-				flag = it
+		for candidate := s.Objs.First(); candidate != nil; candidate = candidate.Next() {
+			if candidate.Class().Has(object.ClassFlag) && !unit.TeamPtr().SameAs(candidate.TeamPtr()) {
+				enemyFlag = candidate
 				break
 			}
 		}
 	}
 	s.WPs.teleportWaypointCount_83C804 = 0
-	for wp := s.WPs.First(); wp != nil; wp = wp.WpNext {
-		if wp.HasAnyLinkFlag_579EE0(WaypointLinkTeleport) && wp.IsEnabled() {
+	for waypoint := s.WPs.First(); waypoint != nil; waypoint = waypoint.Next() {
+		if waypoint.HasAnyLinkFlag_579EE0(WaypointLinkTeleport) && waypoint.IsEnabled() {
 			s.WPs.teleportWaypointCount_83C804++
 		}
 	}
 	if s.WPs.teleportWaypointCount_83C804 == 0 {
 		return 0
 	}
-	selectedIndex := s.Rand.Logic.IntClamp(0, s.WPs.teleportWaypointCount_83C804-1)
-	for wp := s.WPs.First(); wp != nil; wp = wp.WpNext {
-		if !wp.HasAnyLinkFlag_579EE0(WaypointLinkTeleport) {
+	selectedIndex := s.RandomInt415FA0(0, int32(s.WPs.teleportWaypointCount_83C804)-1)
+	for waypoint := s.WPs.First(); waypoint != nil; waypoint = waypoint.Next() {
+		if !waypoint.HasAnyLinkFlag_579EE0(WaypointLinkTeleport) || !waypoint.IsEnabled() {
 			continue
 		}
-		if !wp.IsEnabled() {
-			continue
-		}
-		if noxflags.HasGame(noxflags.GameModeCTF) && flag != nil && unit != nil {
-			flagPosition := (*types.Pointf)(flag.UpdateData)
-			if s.MapTraceRayAt(*flagPosition, wp.WorldPosition, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
+		if noxflags.HasGame(noxflags.GameModeCTF) && enemyFlag != nil && unit != nil {
+			flagHome := (*FlagUpdateData4EA490)(enemyFlag.UpdateData).Home
+			if s.MapTraceRayAt(flagHome, waypoint.WorldPosition, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 				continue
 			}
 		}
 		if selectedIndex == 0 {
-			*out = wp.WorldPosition
+			// 0057A06E stores X before 0057A070 reads the live Y word.
+			destination.X = waypoint.WorldPosition.X
+			destination.Y = waypoint.WorldPosition.Y
 			return 1
 		}
 		selectedIndex--

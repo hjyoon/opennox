@@ -53,8 +53,8 @@ func sub_579890() *nox_waypoint_t {
 }
 
 //export nox_xxx_waypoint_579F00
-func nox_xxx_waypoint_579F00(out *C.float2, obj *nox_object_t) int32 {
-	return int32(GetServer().S().SelectTeleportWaypoint_579F00((*types.Pointf)(unsafe.Pointer(out)), asObjectS(obj)))
+func nox_xxx_waypoint_579F00(destination *C.float2, unit *nox_object_t) int32 {
+	return int32(GetServer().S().SelectTeleportWaypoint_579F00((*types.Pointf)(unsafe.Pointer(destination)), asObjectS(unit)))
 }
 
 //export sub_579C80

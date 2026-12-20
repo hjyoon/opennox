@@ -65,6 +65,10 @@ func Game5RenumberPendingWaypointsC() int32 {
 	return int32(C.sub_579D20())
 }
 
+func Game5TeleportWaypointC(destination, unit unsafe.Pointer) int32 {
+	return int32(C.nox_xxx_waypoint_579F00((*C.float2)(destination), (*C.nox_object_t)(unit)))
+}
+
 func Game5PublicPlayerLayoutC() (uintptr, uintptr) {
 	return C.sizeof_nox_playerInfo, uintptr(C.game5_public_player_flags_offset())
 }

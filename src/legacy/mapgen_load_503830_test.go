@@ -235,16 +235,17 @@ func TestMapgenLoad503830UnknownObjectUsesNativeBounds(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
 	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return false, nil }
 	var seenName string
-	var seenBounds [4]int32
+	var seenBounds ntype.MapRegionBounds
 	var seenPtr uintptr
-	mapgenLoadPlaceObject503830 = func(name string, bounds unsafe.Pointer) bool {
+	mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
 		seenName = name
-		seenPtr = uintptr(bounds)
-		seenBounds = *(*[4]int32)(bounds)
+		seenPtr = uintptr(unsafe.Pointer(bounds))
+		seenBounds = *bounds
 		return true
 	}
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Monster", nil)))
-	if !got.loaded || !got.fileClosed || *freed != 1 || seenName != "Monster" || seenBounds != [4]int32{10, 20, 30, 40} {
+	wantBounds := ntype.MapRegionBounds{Min: ntype.Point32{X: 10, Y: 20}, Max: ntype.Point32{X: 30, Y: 40}}
+	if !got.loaded || !got.fileClosed || *freed != 1 || seenName != "Monster" || seenBounds != wantBounds {
 		t.Fatalf("unknown object = %+v, frees=%d name=%q bounds=%v", got, *freed, seenName, seenBounds)
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && seenPtr <= math.MaxUint32 {
@@ -258,7 +259,7 @@ func TestMapgenLoad503830UnknownObjectXferThenPlace(t *testing.T) {
 	mapgenTestXferReset503830()
 	obj := &server.Object{Xfer: mapgenTestXferFunc503830()}
 	var events []string
-	var xferBounds [4]int32
+	var xferBounds ntype.MapRegionBounds
 	var placeBounds ntype.Point32
 	var entryBounds uintptr
 	deps := mapgenLoadObjectDeps503830{
@@ -266,13 +267,13 @@ func TestMapgenLoad503830UnknownObjectXferThenPlace(t *testing.T) {
 			events = append(events, "new:"+name)
 			return obj
 		},
-		xfer: func(got *server.Object, bounds unsafe.Pointer) error {
+		xfer: func(got *server.Object, bounds *ntype.MapRegionBounds) error {
 			events = append(events, "xfer")
 			if got != obj {
 				return errors.New("wrong object passed to xfer")
 			}
-			xferBounds = *(*[4]int32)(bounds)
-			return obj.CallXfer(bounds)
+			xferBounds = *bounds
+			return obj.CallXfer(unsafe.Pointer(bounds))
 		},
 		freeObject: func(_ *server.Object) { events = append(events, "free") },
 		placeObject: func(got *server.Object, bounds *ntype.Point32) int32 {
@@ -283,17 +284,18 @@ func TestMapgenLoad503830UnknownObjectXferThenPlace(t *testing.T) {
 			return 0 // GAME.EXE ignores placement rejection here.
 		},
 	}
-	mapgenLoadPlaceObject503830 = func(name string, bounds unsafe.Pointer) bool {
-		entryBounds = uintptr(bounds)
-		if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(bounds) <= math.MaxUint32) {
+	mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
+		entryBounds = uintptr(unsafe.Pointer(bounds))
+		if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || entryBounds <= math.MaxUint32) {
 			t.Errorf("object or bounds pointer narrowed: object=%p bounds=%p", obj, bounds)
 		}
 		return mapgenLoadObjectWithDeps503830(name, bounds, deps)
 	}
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "TestObject", []byte{0x11, 0x22, 0x33})))
 	seenObj, seenBounds, payloadRead := mapgenTestXferSnapshot503830()
+	wantBounds := ntype.MapRegionBounds{Min: ntype.Point32{X: 10, Y: 20}, Max: ntype.Point32{X: 30, Y: 40}}
 	if !got.loaded || !got.fileClosed || *freed != 1 || strings.Join(events, ",") != "new:TestObject,xfer,place" ||
-		xferBounds != [4]int32{10, 20, 30, 40} || placeBounds != (ntype.Point32{X: 10, Y: 20}) ||
+		xferBounds != wantBounds || placeBounds != wantBounds.Min ||
 		seenObj != uintptr(unsafe.Pointer(obj)) || seenBounds != entryBounds || payloadRead != [3]byte{0x11, 0x22, 0x33} {
 		t.Fatalf("object xfer/placement = %+v, frees=%d, events=%v, xfer bounds=%v, place bounds=%+v, C object=%#x C bounds=%#x payload=%x",
 			got, *freed, events, xferBounds, placeBounds, seenObj, seenBounds, payloadRead)
@@ -328,15 +330,15 @@ func TestMapgenLoad503830MixedSectionsKeepCryptPosition(t *testing.T) {
 		}
 		return true, nil
 	}
-	mapgenLoadPlaceObject503830 = func(name string, bounds unsafe.Pointer) bool {
+	mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
 		return mapgenLoadObjectWithDeps503830(name, bounds, mapgenLoadObjectDeps503830{
 			newObject: func(name string) *server.Object {
 				events = append(events, "new:"+name)
 				return obj
 			},
-			xfer: func(obj *server.Object, bounds unsafe.Pointer) error {
+			xfer: func(obj *server.Object, bounds *ntype.MapRegionBounds) error {
 				events = append(events, "xfer")
-				return obj.CallXfer(bounds)
+				return obj.CallXfer(unsafe.Pointer(bounds))
 			},
 			freeObject: func(*server.Object) { events = append(events, "free") },
 			placeObject: func(_ *server.Object, bounds *ntype.Point32) int32 {
@@ -382,7 +384,7 @@ func TestMapgenLoad503830ObjectLifecycleFailures(t *testing.T) {
 			if tc.hasXfer {
 				obj.Xfer = unsafe.Pointer(&marker)
 			}
-			bounds := [4]int32{10, 20, 30, 40}
+			bounds := ntype.MapRegionBounds{Min: ntype.Point32{X: 10, Y: 20}, Max: ntype.Point32{X: 30, Y: 40}}
 			deps := mapgenLoadObjectDeps503830{
 				newObject: func(_ string) *server.Object {
 					events = append(events, "new")
@@ -391,7 +393,7 @@ func TestMapgenLoad503830ObjectLifecycleFailures(t *testing.T) {
 					}
 					return nil
 				},
-				xfer: func(_ *server.Object, _ unsafe.Pointer) error {
+				xfer: func(_ *server.Object, _ *ntype.MapRegionBounds) error {
 					events = append(events, "xfer")
 					if tc.xferError {
 						return errors.New("xfer failed")
@@ -404,7 +406,7 @@ func TestMapgenLoad503830ObjectLifecycleFailures(t *testing.T) {
 					return 1
 				},
 			}
-			if mapgenLoadObjectWithDeps503830("TestObject", unsafe.Pointer(&bounds[0]), deps) {
+			if mapgenLoadObjectWithDeps503830("TestObject", &bounds, deps) {
 				t.Fatal("failed object lifecycle reported success")
 			}
 			if got := strings.Join(events, ","); got != tc.wantEvents {
@@ -437,7 +439,7 @@ func TestMapgenLoad503830OptionalAttachment(t *testing.T) {
 func TestMapgenLoad503830UnknownObjectFailure(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
 	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return false, nil }
-	mapgenLoadPlaceObject503830 = func(_ string, _ unsafe.Pointer) bool { return false }
+	mapgenLoadPlaceObject503830 = func(_ string, _ *ntype.MapRegionBounds) bool { return false }
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Missing", nil)))
 	if got.loaded || !got.fileClosed || *freed != 1 {
 		t.Fatalf("missing object = %+v, frees=%d", got, *freed)

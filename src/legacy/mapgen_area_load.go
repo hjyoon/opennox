@@ -187,7 +187,7 @@ func mapgenLoadCurrent503830() bool {
 			mapLog.Println(err)
 			return false
 		}
-		if !handled && !mapgenLoadPlaceObject503830(name, unsafe.Pointer(&bounds)) {
+		if !handled && !mapgenLoadPlaceObject503830(name, &bounds) {
 			return false
 		}
 
@@ -198,16 +198,15 @@ func mapgenLoadCurrent503830() bool {
 	}
 }
 
-// The original loader calls an object's transfer callback and then places the
-// object. Keep both object pointers native-width across the C/Go boundary.
+// The transfer and placement steps share the same map region bounds.
 type mapgenLoadObjectDeps503830 struct {
 	newObject   func(string) *server.Object
-	xfer        func(*server.Object, unsafe.Pointer) error
+	xfer        func(*server.Object, *ntype.MapRegionBounds) error
 	freeObject  func(*server.Object)
 	placeObject func(*server.Object, *ntype.Point32) int32
 }
 
-func mapgenLoadObjectWithDeps503830(name string, bounds unsafe.Pointer, deps mapgenLoadObjectDeps503830) bool {
+func mapgenLoadObjectWithDeps503830(name string, bounds *ntype.MapRegionBounds, deps mapgenLoadObjectDeps503830) bool {
 	obj := deps.newObject(name)
 	if obj == nil {
 		return false
@@ -218,22 +217,26 @@ func mapgenLoadObjectWithDeps503830(name string, bounds unsafe.Pointer, deps map
 	}
 	// GAME.EXE ignores the placement result. Placement owns the object,
 	// including its cleanup on rejection.
-	deps.placeObject(obj, (*ntype.Point32)(bounds))
+	var origin *ntype.Point32
+	if bounds != nil {
+		origin = &bounds.Min
+	}
+	deps.placeObject(obj, origin)
 	return true
 }
 
-var mapgenLoadPlaceObject503830 = func(name string, bounds unsafe.Pointer) bool {
+var mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
 	s := GetServer().S()
 	return mapgenLoadObjectWithDeps503830(name, bounds, mapgenLoadObjectDeps503830{
 		newObject: s.NewObjectByTypeID,
-		xfer: func(obj *server.Object, bounds unsafe.Pointer) error {
-			return obj.CallXfer(bounds)
+		xfer: func(obj *server.Object, bounds *ntype.MapRegionBounds) error {
+			return obj.CallXfer(unsafe.Pointer(bounds))
 		},
 		freeObject: func(obj *server.Object) {
 			s.Objs.FreeObject(obj)
 		},
-		placeObject: func(obj *server.Object, bounds *ntype.Point32) int32 {
-			return PlaceLoadedMapObject_4F3F50(obj, nil, bounds)
+		placeObject: func(obj *server.Object, origin *ntype.Point32) int32 {
+			return PlaceLoadedMapObject_4F3F50(obj, nil, origin)
 		},
 	})
 }

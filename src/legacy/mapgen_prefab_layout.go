@@ -18,7 +18,7 @@ const (
 	mapgenFifthPrefabStartYOffset_833AF4  = 2487648 // GAME.EXE 0x5260DA clears the fifth start's Y coordinate.
 )
 
-func mapgenDisplacedPosition(room, blocker *mapgenRoomGeometry) ([2]uint32, bool) {
+func mapgenDisplacedPosition(room, blocker *mapgenRoomGeometry) (mapgenWaypointPoint, bool) {
 	x, y := int32(room.grid[0]), int32(room.grid[1])
 	bx, by := int32(blocker.grid[0]), int32(blocker.grid[1])
 	margins := [4]int32{
@@ -35,24 +35,28 @@ func mapgenDisplacedPosition(room, blocker *mapgenRoomGeometry) ([2]uint32, bool
 		}
 	}
 	if direction < 0 {
-		return [2]uint32{}, false
+		return mapgenWaypointPoint{}, false
 	}
 
 	axis := 1 - direction/2
-	position := [2]uint32{uint32(room.position[0]), uint32(room.position[1])}
+	position := mapgenWaypointPoint{x: mapgenRoomFloat(room.position[0]), y: mapgenRoomFloat(room.position[1])}
+	coordinate := [...]*mapgenDecorFloat{&position.x, &position.y}[axis]
 	delta := mulFloat64TowardZero(float64(distance), mapgenCellSize)
 	if direction%2 != 0 {
 		delta = -delta
 	}
-	start := float64(math.Float32frombits(position[axis]))
-	position[axis] = math.Float32bits(storeFloat32TowardZero(addFloat64TowardZero(start, delta)))
+	*coordinate = mapgenDecorFloat(storeFloat32TowardZero(addFloat64TowardZero(float64(*coordinate), delta)))
 	return position, true
 }
 
-func mapgenDisplaceRoom(room, blocker *mapgenRoomGeometry, move func(*mapgenRoomGeometry, [2]uint32) *mapgenRoomGeometry) bool {
+func mapgenDisplaceRoom_5212B0(room, blocker *mapgenRoomGeometry, move func(*mapgenRoomGeometry, mapgenWaypointPoint) *mapgenRoomGeometry) bool {
+	var position mapgenWaypointPoint
 	for attempt := 0; attempt < 25; attempt++ {
-		position, ok := mapgenDisplacedPosition(room, blocker)
-		if !ok {
+		// GAME.EXE 0052138C reuses the last computed position when all
+		// four distances are at or above the cutoff on a later attempt.
+		if next, ok := mapgenDisplacedPosition(room, blocker); ok {
+			position = next
+		} else if attempt == 0 {
 			return false
 		}
 		blocker = move(room, position)
@@ -64,11 +68,8 @@ func mapgenDisplaceRoom(room, blocker *mapgenRoomGeometry, move func(*mapgenRoom
 }
 
 func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
-	return mapgenDisplaceRoom(room, blocker, func(room *mapgenRoomGeometry, coordinates [2]uint32) *mapgenRoomGeometry {
-		setMapgenRoomPosition_521880(room, &mapgenWaypointPoint{
-			x: mapgenRoomFloat(legacyUint32(coordinates[0])),
-			y: mapgenRoomFloat(legacyUint32(coordinates[1])),
-		})
+	return mapgenDisplaceRoom_5212B0(room, blocker, func(room *mapgenRoomGeometry, position mapgenWaypointPoint) *mapgenRoomGeometry {
+		setMapgenRoomPosition_521880(room, &position)
 		blocker := findMapgenRoomAt_521200(room)
 		if blocker == nil {
 			return nil
@@ -76,6 +77,7 @@ func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
 		return &blocker.mapgenRoomGeometry
 	})
 }
+
 func mapgenPrefabStartCells() [10]*uint32 {
 	// The second and third pairs share addressable storage with native callers.
 	return [10]*uint32{

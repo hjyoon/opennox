@@ -514,6 +514,9 @@ storing and reloading the scaled Y coordinate as a float. Stores
 truncate toward zero with the game's x87 control word `0x0E3F`,
 set through `0x43E2C1` during startup.
 
+GAME.EXE `0x5040A0` leaves the layer contents to the allocator before
+the map reader fills them. OpenNox uses its zero-initialized allocation.
+
 The PE32 capture covers 32 cases and 64 allocation or release calls.
 Three of the six earlier C ABI coordinate pairs differed under the
 game's control word. The C ABI test uses the recaptured coordinates

@@ -151,6 +151,6 @@ func connectMapgenPrefabs(theme *mapgenDecorByte) bool {
 		return false
 	}
 	return mapgenConnectPrefabs(theme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRankedRoom) bool {
-		return connectMapgenPrefabToRoom((*mapgenDecorByte)(unsafe.Pointer(prefab)), side, (*mapgenDecorByte)(unsafe.Pointer(candidate))) != 0
+		return connectMapgenPrefabToRoom_54B2D0(prefab, side, candidate) != 0
 	})
 }

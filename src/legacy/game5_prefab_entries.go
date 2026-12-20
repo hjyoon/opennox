@@ -34,5 +34,7 @@ func sub_54BF20(first, second C.uintptr_t, a, b *C.int, width C.int) C.int {
 
 //export sub_54B2D0
 func sub_54B2D0(prefabRaw *C.uint8_t, direction C.int, candidateRaw *C.uint8_t) C.int {
-	return connectMapgenPrefabToRoom(prefabRaw, direction, candidateRaw)
+	prefab := (*mapgenThemePrefabRecord)(unsafe.Pointer(prefabRaw))
+	candidate := (*mapgenRankedRoom)(unsafe.Pointer(candidateRaw))
+	return connectMapgenPrefabToRoom_54B2D0(prefab, direction, candidate)
 }

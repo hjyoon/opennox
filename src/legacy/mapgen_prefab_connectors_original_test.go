@@ -56,7 +56,7 @@ func TestMapgenPrefabConnectorGeometryAgainstGameEXE(t *testing.T) {
 	}
 }
 
-func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorSample) {
+func isolateMapgenPrefabConnectorTestState(t *testing.T) {
 	t.Helper()
 	oldList, oldGrid := mapgenRooms, mapgenGrid
 	oldHead := legacyWords.mapgenRoomListHeadToken_833A9C
@@ -68,7 +68,6 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 		oldSlots[i] = *slot
 		*slot = 0
 	}
-	var rooms [5]mapgenRankedRoom
 	t.Cleanup(func() {
 		mapgenRooms, mapgenGrid = oldList, oldGrid
 		legacyWords.mapgenRoomListHeadToken_833A9C = oldHead
@@ -77,14 +76,39 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 		for i, token := range oldSlots {
 			*game5ConnectorToken(uint32(i)) = token
 		}
+	})
+	mapgenRooms, mapgenGrid = mapgenRoomList{}, mapgenGridStorage{}
+	legacyWords.mapgenRoomListHeadToken_833A9C = 0
+	*game5ConnectorCount() = 0
+}
+
+func blockMapgenPrefabConnectorTestCell(t *testing.T, position [2]int32, token uint32) {
+	t.Helper()
+	const half = 12
+	var cells [2*half + 1][2*half + 1]mapgenGridCell
+	var rows [2*half + 1]*mapgenGridCell
+	for i := range rows {
+		rows[i] = &cells[i][0]
+	}
+	mapgenGrid.mapgenGridView = mapgenGridView{rows: rows[:], offset: half}
+	cell := mapgenGrid.at(position[0], position[1])
+	if cell == nil {
+		t.Fatal("blocked cell is outside the fixture grid")
+	}
+	cell.room = token
+}
+
+func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorSample) {
+	t.Helper()
+	isolateMapgenPrefabConnectorTestState(t)
+	*game5ConnectorCount() = 7
+
+	var rooms [5]mapgenRankedRoom
+	t.Cleanup(func() {
 		for i := range rooms {
 			forgetMapgenPointer(unsafe.Pointer(&rooms[i]))
 		}
 	})
-	mapgenRooms, mapgenGrid = mapgenRoomList{}, mapgenGridStorage{}
-	legacyWords.mapgenRoomListHeadToken_833A9C = 0
-	*game5ConnectorCount() = 7
-
 	var tokens [5]uint32
 	roomIDs := make(map[unsafe.Pointer]int, len(rooms))
 	for i := range rooms {
@@ -94,18 +118,7 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	}
 	rooms[0].kind, rooms[1].kind = 1, 1
 	if sample.Blocker != nil {
-		const half = 10
-		var cells [2*half + 1][2*half + 1]mapgenGridCell
-		var rows [2*half + 1]*mapgenGridCell
-		for i := range rows {
-			rows[i] = &cells[i][0]
-		}
-		mapgenGrid.mapgenGridView = mapgenGridView{rows: rows[:], offset: half}
-		cell := mapgenGrid.at(sample.Blocker[0], sample.Blocker[1])
-		if cell == nil {
-			t.Fatal("blocked cell is outside the fixture grid")
-		}
-		cell.room = tokens[1]
+		blockMapgenPrefabConnectorTestCell(t, *sample.Blocker, tokens[1])
 	}
 	allocations := 0
 	game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
@@ -192,5 +205,67 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	}
 	if listed != nil {
 		t.Error("unexpected room in the published list")
+	}
+}
+
+func TestMapgenPrefabConnectionRereadsRoomBetweenAttempts(t *testing.T) {
+	// GAME.EXE 0054B2D0 reloads the prefab's room at +0x94 before each
+	// straight or elbow attempt. Reject the first hall after replacing it.
+	InitBlobData()
+	for _, sample := range []struct {
+		name                  string
+		side                  int
+		origin, size, blocked [2]int32
+	}{
+		{"north", 0, [2]int32{-4, -10}, [2]int32{9, 2}, [2]int32{0, -8}},
+		{"south", 1, [2]int32{-4, 9}, [2]int32{9, 2}, [2]int32{0, 8}},
+		{"east", 2, [2]int32{9, -4}, [2]int32{9, 9}, [2]int32{8, 0}},
+		{"west", 3, [2]int32{-17, -4}, [2]int32{9, 9}, [2]int32{-8, 0}},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			isolateMapgenPrefabConnectorTestState(t)
+			var prefabRoom, replacement, candidate mapgenRankedRoom
+			var halls [4]mapgenRankedRoom
+			t.Cleanup(func() {
+				forgetMapgenPointer(unsafe.Pointer(&prefabRoom))
+				forgetMapgenPointer(unsafe.Pointer(&replacement))
+				forgetMapgenPointer(unsafe.Pointer(&candidate))
+				for i := range halls {
+					forgetMapgenPointer(unsafe.Pointer(&halls[i]))
+				}
+			})
+			prefabRoom.kind, replacement.kind = 1, 1
+			mapgenInitRoomGeometry(&candidate.mapgenRoomGeometry, sample.size[0], sample.size[1])
+			candidate.grid = [2]legacyUint32{legacyUint32(sample.origin[0]), legacyUint32(sample.origin[1])}
+			prefab := mapgenThemePrefabRecord{room: mapgenRankedRoomToken(&prefabRoom)}
+			prefab.markers[sample.side] = mapgenPrefabExit5262F0{count: 1, present: 1}
+			replacementToken := mapgenRankedRoomToken(&replacement)
+			blockMapgenPrefabConnectorTestCell(t, sample.blocked, mapgenRankedRoomToken(&candidate))
+
+			allocations := 0
+			game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
+				if count != 1 || size != mapgenRoomRecordSize || allocations >= len(halls) {
+					t.Fatalf("unexpected hall allocation %d (%d × %d bytes)", allocations, count, size)
+				}
+				if allocations == 0 {
+					prefab.room = replacementToken
+				}
+				room := &halls[allocations]
+				allocations++
+				return unsafe.Pointer(room)
+			}
+			var released []unsafe.Pointer
+			game4SupportReleaseService = func(room unsafe.Pointer) { released = append(released, room) }
+			got := connectMapgenPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.side), &candidate)
+			if got != 1 || allocations != len(halls) || len(released) != 1 || released[0] != unsafe.Pointer(&halls[0]) {
+				t.Fatalf("connection result=%d allocations=%d released=%v", got, allocations, released)
+			}
+			var want [4]uint8
+			want[sample.side] = 1
+			if prefabRoom.counts != [4]uint8{} || replacement.counts != want {
+				t.Errorf("prefab links before replacement=%v after replacement=%v, want empty/%v",
+					prefabRoom.counts, replacement.counts, want)
+			}
+		})
 	}
 }

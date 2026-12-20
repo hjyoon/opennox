@@ -50,20 +50,21 @@ func allocateFloorSubtileBatch(count uintptr) *tileListNativeNode411350 {
 
 //export nox_floorBrushApplyNative_51DA70
 func nox_floorBrushApplyNative_51DA70(x, y C.int, brush *C.nox_floor_brush_t, layer, merge C.int) C.int {
-	return C.int(applyMapgenFloorBrush(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge)))
+	return C.int(applyMapgenFloorBrush_51DA70(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge)))
 }
 
 //export nox_xxx_tile_543C50
 func nox_xxx_tile_543C50(baseTile C.uint32_t, head **C.nox_tile_list_node_t, tile, variation, edge, edgeVariation, merge C.int) C.int {
-	return C.int(applyMapgenSubtile(uint32(baseTile), (**tileListNativeNode411350)(unsafe.Pointer(head)), int32(tile), int32(variation), int32(edge), int32(edgeVariation), int32(merge)))
+	paint := mapgenFloorSubtilePaint{tileIndex: int32(tile), tileVariant: int32(variation), edgeIndex: int32(edge), edgeVariant: int32(edgeVariation)}
+	return C.int(editMapgenFloorSubtiles_543C50(int32(baseTile), (**tileListNativeNode411350)(unsafe.Pointer(head)), paint, merge != 0))
 }
 
 //export sub_543E60
-func sub_543E60(node *C.nox_tile_list_node_t, edgeVariation C.int) C.int {
-	return C.int(mergeMapgenSubtileVariation((*tileListNativeNode411350)(unsafe.Pointer(node)), int32(edgeVariation)))
+func sub_543E60(node *C.nox_tile_list_node_t, selector C.int) C.int {
+	return C.int(bool2int(mergeMapgenFloorSubtileEdge_543E60((*tileListNativeNode411350)(unsafe.Pointer(node)), int32(selector))))
 }
 
 //export nox_xxx_mapGenEdge_543EB0
-func nox_xxx_mapGenEdge_543EB0(edge, variation C.int) C.int {
-	return C.int(mapgenEdgeVariation(int32(edge), int32(variation)))
+func nox_xxx_mapGenEdge_543EB0(edgeIndex, selector C.int) C.int {
+	return C.int(resolveMapgenFloorEdgeVariant_543EB0(int32(edgeIndex), int32(selector)))
 }

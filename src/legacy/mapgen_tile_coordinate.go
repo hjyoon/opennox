@@ -73,7 +73,7 @@ func mapgenApplyTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush,
 }
 
 func mapgenWriteFloorBrush(x, y int32, brush *mapgenFloorBrush, layer int32) int32 {
-	return applyMapgenFloorBrush(x, y, brush, layer, 0)
+	return applyMapgenFloorBrush_51DA70(x, y, brush, layer, 0)
 }
 
 func mapgenPlaceTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {

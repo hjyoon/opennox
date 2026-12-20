@@ -44,8 +44,8 @@ func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) int32 {
 	return int32(column + row*width)
 }
 
-func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
-	tile, variation := int32(255), int32(0)
+func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
+	tile, variation := int32(emptyFloorPaintIndex), int32(0)
 	if brush != nil {
 		tile = int32(brush.tileID)
 		variation = mapgenBrushVariation(brush, x, y, layer)
@@ -59,11 +59,11 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 		baseTile, baseVariation, head = &cell.LowerTileIndex, &cell.LowerVariantIndex, &cell.LowerEdges
 	}
 	if floorEditorState.brushMode == 1 {
-		edge, edgeVariation := int32(255), int32(0)
+		paint := mapgenFloorSubtilePaint{tileIndex: tile, tileVariant: variation, edgeIndex: emptyFloorPaintIndex}
 		if brush != nil {
-			edge, edgeVariation = int32(brush.edgeID), int32(brush.edgeVariation)
+			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariation)
 		}
-		changed := applyMapgenSubtile(uint32(*baseTile), head, tile, variation, edge, edgeVariation, merge)
+		changed := editMapgenFloorSubtiles_543C50(*baseTile, head, paint, merge != 0)
 		if changed != 0 {
 			floorCache.valid = false
 		}
@@ -74,7 +74,7 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 	}
 	floorCache.valid = false
 	*baseTile, *baseVariation = tile, variation
-	if tile == 255 {
+	if tile == emptyFloorPaintIndex {
 		freeFloorSubtiles(head)
 	}
 	bit := uint8(layer)
@@ -86,13 +86,29 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 	return 1
 }
 
-func sameFloorSubtile(node *tileListNativeNode411350, tile, variation, edge int32) bool {
-	return node.TileIndex == tile && node.TileVariant == variation && node.EdgeIndex == edge
+const (
+	emptyFloorPaintIndex              = 255
+	mapgenFloorEdgeSelectorCount      = 12
+	mapgenFloorEdgeMergeOffset_5CC070 = 0x5CC070 - 0x587000
+)
+
+type mapgenFloorSubtilePaint struct {
+	tileIndex, tileVariant int32
+	edgeIndex, edgeVariant int32 // The incoming edge variant is a selector in merge mode.
 }
 
-func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, variation, edge, edgeVariation, merge int32) int32 {
+func (paint mapgenFloorSubtilePaint) matches(node *tileListNativeNode411350) bool {
+	return node.TileIndex == paint.tileIndex && node.TileVariant == paint.tileVariant && node.EdgeIndex == paint.edgeIndex
+}
+
+func editMapgenFloorSubtiles_543C50(baseTile int32, head **tileListNativeNode411350, paint mapgenFloorSubtilePaint, mergeEdges bool) int32 {
+	return editMapgenFloorSubtiles(baseTile, head, paint, mergeEdges, resolveMapgenFloorEdgeVariant_543EB0, mergeMapgenFloorSubtileEdge_543E60)
+}
+
+func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, paint mapgenFloorSubtilePaint, mergeEdges bool,
+	resolveVariant func(edgeIndex, selector int32) int32, mergeEdge func(node *tileListNativeNode411350, selector int32) bool) int32 {
 	link := head
-	if tile == 255 || edge == 255 {
+	if paint.tileIndex == emptyFloorPaintIndex || paint.edgeIndex == emptyFloorPaintIndex {
 		for *link != nil && (*link).Next != nil {
 			link = &(*link).Next
 		}
@@ -102,41 +118,46 @@ func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, 
 		}
 		return 1
 	}
-	if baseTile == 255 {
-		return 1
-	}
-	if merge == 0 {
-		for node := *link; node != nil; node = *link {
-			if sameFloorSubtile(node, tile, variation, edge) && node.EdgeVariant == edgeVariation {
-				return 0
-			}
-			link = &node.Next
-		}
-		*link = newFloorSubtile(tile, variation, edge, edgeVariation)
+	if baseTile == emptyFloorPaintIndex {
 		return 1
 	}
 
-	matched := false
+	merged := false
 	for node := *link; node != nil; node = *link {
-		if sameFloorSubtile(node, tile, variation, edge) && mergeMapgenSubtileVariation(node, edgeVariation) != 0 {
-			matched = true
+		if paint.matches(node) {
+			switch {
+			case mergeEdges:
+				if mergeEdge(node, paint.edgeVariant) {
+					merged = true
+				}
+			case node.EdgeVariant == paint.edgeVariant:
+				return 0
+			}
 		}
 		link = &node.Next
 	}
-	if !matched {
-		mapped := mapgenEdgeVariation(edge, edgeVariation)
-		*link = newFloorSubtile(tile, variation, edge, mapped)
+	if merged {
+		coalesceMapgenFloorSubtiles(head, paint, mergeEdge)
 		return 1
 	}
-	for removed := true; removed; {
-		removed = false
+	if mergeEdges {
+		paint.edgeVariant = resolveVariant(paint.edgeIndex, paint.edgeVariant)
+	}
+	*link = newFloorSubtile(paint.tileIndex, paint.tileVariant, paint.edgeIndex, paint.edgeVariant)
+	return 1
+}
+
+func coalesceMapgenFloorSubtiles(head **tileListNativeNode411350, paint mapgenFloorSubtilePaint,
+	mergeEdge func(node *tileListNativeNode411350, selector int32) bool) {
+	for {
+		removed := false
 		for node := *head; node != nil; node = node.Next {
-			if !sameFloorSubtile(node, tile, variation, edge) {
+			if !paint.matches(node) {
 				continue
 			}
-			link = &node.Next
+			link := &node.Next
 			for other := *link; other != nil; other = *link {
-				if sameFloorSubtile(other, tile, variation, edge) && mergeMapgenSubtileVariation(node, floorEdgeSelector_411490(other.EdgeIndex, other.EdgeVariant)) != 0 {
+				if paint.matches(other) && mergeEdge(node, floorEdgeSelector_411490(other.EdgeIndex, other.EdgeVariant)) {
 					removed = true
 					*link = other.Next
 					freeFloorSubtile(other)
@@ -145,44 +166,56 @@ func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, 
 				}
 			}
 		}
+		// Retry earlier pairs with the variants produced during this pass.
+		if !removed {
+			return
+		}
 	}
-	return 1
 }
 
-func mergeMapgenSubtileVariation(node *tileListNativeNode411350, edgeVariation int32) int32 {
-	index := edgeVariation + 12*floorEdgeSelector_411490(node.EdgeIndex, node.EdgeVariant)
-	variation := memmap.Uint32(0x587000, uintptr(282736+4*index))
-	if variation == 255 {
-		return 0
-	}
-	if mapped := mapgenEdgeVariation(node.EdgeIndex, int32(variation)); mapped != node.EdgeVariant {
-		node.EdgeVariant = mapped
-	}
-	return 1
+func mergeMapgenFloorSubtileEdge_543E60(node *tileListNativeNode411350, selector int32) bool {
+	return mergeMapgenFloorSubtileEdge(node, selector, resolveMapgenFloorEdgeVariant_543EB0)
 }
 
-func mapgenEdgeVariation(edge, variation int32) int32 {
-	size := memmap.Slice(0x85B3FC, uintptr(floorEdgeVariantExtentOffset_862414+floorEdgeDefinitionSizePE32*edge))[:2]
-	x, y := int32(size[0]), int32(size[1])
-	if x == 3 && y == 3 || variation == 0 {
-		return variation
+func mergeMapgenFloorSubtileEdge(node *tileListNativeNode411350, selector int32, resolveVariant func(edgeIndex, selector int32) int32) bool {
+	currentSelector := floorEdgeSelector_411490(node.EdgeIndex, node.EdgeVariant)
+	index := selector + mapgenFloorEdgeSelectorCount*currentSelector
+	mergedSelector := memmap.Uint32(0x587000, uintptr(mapgenFloorEdgeMergeOffset_5CC070+4*index))
+	if mergedSelector == emptyFloorPaintIndex {
+		return false
 	}
-	switch variation {
+	if variant := resolveVariant(node.EdgeIndex, int32(mergedSelector)); variant != node.EdgeVariant {
+		node.EdgeVariant = variant
+	}
+	return true
+}
+
+func resolveMapgenFloorEdgeVariant_543EB0(edgeIndex, selector int32) int32 {
+	return resolveMapgenFloorEdgeVariant(edgeIndex, selector, commonRandomInt)
+}
+
+func resolveMapgenFloorEdgeVariant(edgeIndex, selector int32, randomInt func(minimum, maximum int32) int32) int32 {
+	size := memmap.Slice(0x85B3FC, uintptr(floorEdgeVariantExtentOffset_862414+floorEdgeDefinitionSizePE32*edgeIndex))[:2]
+	extentX, extentY := int32(size[0]), int32(size[1])
+	if (extentX == 3 && extentY == 3) || selector == 0 {
+		return selector
+	}
+	switch selector {
 	case 1:
-		return int32(commonRandomInt(1, x-2))
+		return randomInt(1, extentX-2)
 	case 2:
-		return int32(x - 1)
+		return extentX - 1
 	case 3:
-		return int32(x + 2*commonRandomInt(0, y-3))
+		return extentX + 2*randomInt(0, extentY-3)
 	case 4:
-		return int32(x + 2*commonRandomInt(0, y-3) + 1)
+		return extentX + 2*randomInt(0, extentY-3) + 1
 	case 5:
-		return int32(x + 2*y - 4)
+		return extentX + 2*extentY - 4
 	case 6:
-		return int32(commonRandomInt(1, x-2) + x + 2*y - 4)
+		return randomInt(1, extentX-2) + extentX + 2*extentY - 4
 	case 7:
-		return int32(2*(x+y) - 5)
+		return 2*(extentX+extentY) - 5
 	default:
-		return variation + int32(2*(x+y)-12)
+		return selector + (2*(extentX+extentY) - mapgenFloorEdgeSelectorCount)
 	}
 }

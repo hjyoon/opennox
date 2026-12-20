@@ -185,7 +185,7 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 	}
 	if (layer&1 == 0 || tile != cell.UpperTileIndex) && brush != nil {
 		brush.edgeVariation = uint32(edgeVariation)
-		applyMapgenFloorBrush(x, y, brush, layer, 1)
+		applyMapgenFloorBrush_51DA70(x, y, brush, layer, 1)
 	}
 }
 

@@ -29,17 +29,17 @@ func sub_5239B0(kind C.int) C.int {
 
 //export nox_mapgenMakeHallStructNative_523E30
 func nox_mapgenMakeHallStructNative_523E30(kind, width, depth C.int) *C.float {
-	return allocateMapgenHall(kind, width, depth)
+	return (*C.float)(unsafe.Pointer(allocateMapgenHall(kind, width, depth)))
 }
 
 //export sub_523E30
 func sub_523E30(kind, width, depth C.int) *C.float {
-	return allocateMapgenHall(kind, width, depth)
+	return nox_mapgenMakeHallStructNative_523E30(kind, width, depth)
 }
 
 //export nox_mapgenMakeHallNative_523EC0
 func nox_mapgenMakeHallNative_523EC0(raw *C.uint8_t, kind, size C.int) *C.float {
-	return makeMapgenHall((*mapgenThemeAlgorithm)(unsafe.Pointer(raw)), kind, size)
+	return (*C.float)(unsafe.Pointer(makeMapgenHall((*mapgenThemeAlgorithm)(unsafe.Pointer(raw)), kind, size)))
 }
 
 //export nox_xxx_mapGenMakeHall_523EC0

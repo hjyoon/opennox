@@ -60,8 +60,7 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			room.kind = 1
 			room.dimensions = [2]legacyUint32{0x42821b8f, legacyUint32(entry.Height)}
 			raw := unsafe.Pointer(&room)
-			record := (*mapgenRoomRecord)(raw)
-			record.expansionNext = previousToken
+			room.expansionNext = previousToken
 			theme := mapgenThemeAlgorithm{skeleton: uint32(entry.Mode), gridHalf: uint32(entry.Cell)}
 			preparations := 0
 			placed := buildMapgenStartingRoom(&theme,
@@ -82,7 +81,7 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			if preparations != 1 {
 				t.Fatalf("prepared %d rooms, want 1", preparations)
 			}
-			expectedRoom := (*mapgenDecorFloat)(raw)
+			expectedRoom := &room
 			if entry.Failure {
 				expectedRoom = nil
 			}
@@ -109,9 +108,9 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 				Root:          identify(mapArchive.startingRoomToken_74EFD8),
 				Tracking:      identify(mapArchive.hallTrackingHead),
 				List:          identify(mapgenRooms.token),
-				RoomNext:      identify((*mapgenRoomRecord)(raw).listNext),
+				RoomNext:      identify(room.listNext),
 				PreviousBack:  identify(previousNode.listPrev),
-				ExpansionNext: identify(record.expansionNext),
+				ExpansionNext: identify(room.expansionNext),
 			}
 			for axis := range got.Point {
 				got.Point[axis] = uint32(room.position[axis])

@@ -356,12 +356,12 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	if root == nil {
 		return
 	}
-	mapgenPlaceStartingRoom(root, &mapgenWaypointPoint{})
+	mapgenPlaceStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(root)), &mapgenWaypointPoint{})
 	target := nox_xxx_mapGenMakeRoomStruct_521940(5, 5)
 	if target == nil {
 		return
 	}
-	mapgenPlaceStartingRoom(target, &mapgenWaypointPoint{x: C.float(9 * mapgenCellSize)})
+	mapgenPlaceStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(target)), &mapgenWaypointPoint{x: C.float(9 * mapgenCellSize)})
 
 	hall := nox_mapgenMakeHallStructNative_523E30(4, 2, 6)
 	if hall == nil {

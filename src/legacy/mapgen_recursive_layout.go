@@ -12,7 +12,7 @@ import "unsafe"
 
 //export nox_xxx_mapGenMkSmallRoom_4D4F40
 func nox_xxx_mapGenMkSmallRoom_4D4F40(theme *C.uint8_t) *C.float {
-	return makeMapgenStartingRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))
+	return (*C.float)(unsafe.Pointer(makeMapgenStartingRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))))
 }
 
 //export sub_4D52F0

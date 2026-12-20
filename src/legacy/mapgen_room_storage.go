@@ -27,7 +27,7 @@ func mapgenPrepareRoomDimensions(theme *mapgenThemeAlgorithm, between func(int32
 	return width, height
 }
 
-func allocateMapgenRoom(width, height int32) *mapgenRoomRecord {
+func allocateMapgenRoomRecord() *mapgenRoomRecord {
 	raw := allocateMapgenMemory(1, mapgenRoomRecordSize)
 	if raw == nil {
 		return nil
@@ -36,7 +36,14 @@ func allocateMapgenRoom(width, height int32) *mapgenRoomRecord {
 		game4SupportReleaseMemory(raw)
 		return nil
 	}
-	room := (*mapgenRoomRecord)(raw)
+	return (*mapgenRoomRecord)(raw)
+}
+
+func allocateMapgenRoom(width, height int32) *mapgenRoomRecord {
+	room := allocateMapgenRoomRecord()
+	if room == nil {
+		return nil
+	}
 	mapgenInitRoomGeometry(&room.mapgenRoomGeometry, width, height)
 	return room
 }

@@ -26,12 +26,11 @@ func mapgenHallTurnBack(kind legacyInt32) legacyInt32 {
 	}
 }
 
-func allocateMapgenHall(kind, width, depth legacyInt32) *mapgenDecorFloat {
-	raw, _ := mapgenAllocateDecorRecord(mapgenRoomRecordSize)
-	if raw == nil {
+func allocateMapgenHall(kind, width, depth legacyInt32) *mapgenRoomRecord {
+	room := allocateMapgenRoomRecord()
+	if room == nil {
 		return nil
 	}
-	room := (*mapgenRoomGeometry)(raw)
 	room.kind = legacyUint32(kind)
 	switch kind {
 	case 2, 3:
@@ -39,11 +38,11 @@ func allocateMapgenHall(kind, width, depth legacyInt32) *mapgenDecorFloat {
 	case 4, 5:
 		room.cellDimensions = [2]mapgenDimension{mapgenDimension(depth), mapgenDimension(max(width, 1))}
 	}
-	setMapgenRoomWorldDimensions(room)
-	return (*mapgenDecorFloat)(raw)
+	setMapgenRoomWorldDimensions(&room.mapgenRoomGeometry)
+	return room
 }
 
-func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgenDecorFloat {
+func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgenRoomRecord {
 	if theme == nil {
 		return nil
 	}

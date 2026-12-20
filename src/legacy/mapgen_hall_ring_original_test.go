@@ -139,14 +139,11 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			}
 			for i, want := range entry.Rooms {
 				room := &rooms[i]
-				raw := unsafe.Pointer(room)
-				node := (*mapgenRoomRecord)(raw)
-				record := (*mapgenRoomRecord)(raw)
 				got := hall{
 					Kind:      uint32(room.kind),
-					Next:      identifyRef(node.listNext),
-					Previous:  identifyRef(node.listPrev),
-					Expansion: identifyRef(record.expansionNext),
+					Next:      identifyRef(room.listNext),
+					Previous:  identifyRef(room.listPrev),
+					Expansion: identifyRef(room.expansionNext),
 				}
 				for axis := range got.Point {
 					got.Cells[axis] = uint32(room.cellDimensions[axis])
@@ -157,9 +154,9 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 				for axis, bound := range room.bounds {
 					got.Bounds[axis] = uint32(bound)
 				}
-				for direction, count := range record.counts {
+				for direction, count := range room.counts {
 					got.Neighbors[direction] = make([]int, count)
-					for j, token := range record.links[direction][:count] {
+					for j, token := range room.links[direction][:count] {
 						got.Neighbors[direction][j] = identifyRef(token)
 					}
 				}

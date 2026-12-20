@@ -15,21 +15,19 @@ const (
 	mapgenRingHallStep_583BA8        float32 = 0x1.4544e6p+7
 )
 
-func mapgenTrackExpansionRoom(room *mapgenDecorFloat) {
-	record := (*mapgenRoomRecord)(unsafe.Pointer(room))
-	record.expansionNext = uint32(mapArchive.hallTrackingHead)
-	mapArchive.hallTrackingHead = mapgenRoomToken(record)
+func mapgenTrackExpansionRoom(room *mapgenRoomRecord) {
+	room.expansionNext = mapArchive.hallTrackingHead
+	mapArchive.hallTrackingHead = mapgenRoomToken(room)
 }
 
-func mapgenPlaceStartingRoom(room *mapgenDecorFloat, position *mapgenWaypointPoint) {
-	raw := (*legacyUint32)(unsafe.Pointer(room))
-	setMapgenRoomPosBits(raw, position)
-	mapgenListRoom(raw)
+func mapgenPlaceStartingRoom(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
+	setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, position)
+	addMapgenListedRoom(room)
 }
 
-func mapgenBuildHallRing() *mapgenDecorFloat {
-	var rooms [4*mapgenRingSideLength + mapgenRingBranchLength]*mapgenDecorFloat
-	var previous, branch *mapgenDecorFloat
+func mapgenBuildHallRing() *mapgenRoomRecord {
+	var rooms [4*mapgenRingSideLength + mapgenRingBranchLength]*mapgenRoomRecord
+	var previous, branch *mapgenRoomRecord
 	// GAME.EXE 004D4FCD stores each cursor movement and origin subtraction
 	// separately as binary32 with x87 truncation toward zero.
 	var cursorX, cursorY float32
@@ -46,7 +44,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 
 			var priorKind legacyUint32
 			if previous != nil {
-				priorKind = (*mapgenRoomGeometry)(unsafe.Pointer(previous)).kind
+				priorKind = previous.kind
 			}
 			edge := legacyInt32(-1)
 			switch direction {
@@ -77,8 +75,8 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 				}
 			}
 			if edge >= 0 {
-				mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(hall)), (*mapgenDecorByte)(unsafe.Pointer(previous)), edge)
-				mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(previous)), (*mapgenDecorByte)(unsafe.Pointer(hall)), edge^1)
+				mapgenAddRoomLink(hall, previous, int(edge), mapgenRoomToken)
+				mapgenAddRoomLink(previous, hall, int(edge^1), mapgenRoomToken)
 			}
 			position := mapgenWaypointPoint{
 				x: mapgenDecorFloat(subX87Float32MemoryAndStore(cursorX, mapgenRingOrigin_583BA0)),
@@ -91,15 +89,13 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 	if branch == nil {
 		return previous
 	}
-	last, first := (*mapgenDecorByte)(unsafe.Pointer(previous)), (*mapgenDecorByte)(unsafe.Pointer(rooms[0]))
-	mapgenLinkRoom(last, first, 2)
-	mapgenLinkRoom(first, last, 3)
+	mapgenAddRoomLink(previous, rooms[0], 2, mapgenRoomToken)
+	mapgenAddRoomLink(rooms[0], previous, 3, mapgenRoomToken)
 
 	previous = branch
-	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(branch))
-	cursorX = float32(mapgenRoomFloat(geometry.position[0]))
-	height := float32(mapgenRoomFloat(geometry.dimensions[1]))
-	branchY := float32(mapgenRoomFloat(geometry.position[1]))
+	cursorX = float32(mapgenRoomFloat(branch.position[0]))
+	height := float32(mapgenRoomFloat(branch.dimensions[1]))
+	branchY := float32(mapgenRoomFloat(branch.position[1]))
 	cursorY = addX87Float32MemoryAndStore(height, branchY)
 	for range mapgenRingBranchLength {
 		hall := allocateMapgenHall(3, 4, 5)
@@ -108,8 +104,8 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 		}
 		rooms[count] = hall
 		count++
-		mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(hall)), (*mapgenDecorByte)(unsafe.Pointer(previous)), 0)
-		mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(previous)), (*mapgenDecorByte)(unsafe.Pointer(hall)), 1)
+		mapgenAddRoomLink(hall, previous, 0, mapgenRoomToken)
+		mapgenAddRoomLink(previous, hall, 1, mapgenRoomToken)
 		position := mapgenWaypointPoint{x: mapgenDecorFloat(cursorX), y: mapgenDecorFloat(cursorY)}
 		mapgenPlaceStartingRoom(hall, &position)
 		previous = hall
@@ -119,7 +115,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 	for i := rollMapgenRange(0, stride); i < legacyInt32(count); i += rollMapgenRange(1, stride) {
 		mapgenTrackExpansionRoom(rooms[i])
 	}
-	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken((*mapgenRoomRecord)(unsafe.Pointer(previous)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken(previous)
 	return previous
 }
 
@@ -132,11 +128,11 @@ func mapgenStartingRoomY(cell int32, height float32) mapgenDecorFloat {
 	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(position, margin_583BAC)))
 }
 
-func makeMapgenStartingRoom(theme *mapgenThemeAlgorithm) *mapgenDecorFloat {
+func makeMapgenStartingRoom(theme *mapgenThemeAlgorithm) *mapgenRoomRecord {
 	return buildMapgenStartingRoom(theme, prepareMapgenRoom)
 }
 
-func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRoomRecord) *mapgenDecorFloat {
+func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRoomRecord) *mapgenRoomRecord {
 	mapArchive.hallTrackingHead = 0
 	if theme == nil {
 		return nil
@@ -151,14 +147,13 @@ func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenTh
 	}
 	height := float32(mapgenRoomFloat(room.dimensions[1]))
 	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(theme.gridHalf), height)}
-	placed := (*mapgenDecorFloat)(unsafe.Pointer(room))
-	mapgenPlaceStartingRoom(placed, &position)
-	mapgenTrackExpansionRoom(placed)
-	return placed
+	mapgenPlaceStartingRoom(room, &position)
+	mapgenTrackExpansionRoom(room)
+	return room
 }
 
 func mapgenExpandStartingRooms() {
-	for room := mapgenRoomByToken(uint32(mapArchive.hallTrackingHead)); room != nil; room = mapgenRoomByToken(room.expansionNext) {
+	for room := mapgenRoomByToken(mapArchive.hallTrackingHead); room != nil; room = mapgenRoomByToken(room.expansionNext) {
 		raw := (*mapgenDecorByte)(unsafe.Pointer(room))
 		size := room.cellDimensions
 		switch room.kind {

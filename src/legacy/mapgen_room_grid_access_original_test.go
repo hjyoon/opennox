@@ -67,7 +67,7 @@ func TestMapgenRoomGridAccessAgainstGameEXE(t *testing.T) {
 				position:       [2]legacyUint32{legacyUint32(sample.Position[0]), legacyUint32(sample.Position[1])},
 			}
 			active := sample.StartPlane
-			mapgenGrid.mapgenGridView = planes[active]
+			mapgenGrid = mapgenGridStorage{mapgenGridView: planes[active]}
 			var steps [][3]int32
 			at := func(x, y int32) *mapgenGridCell {
 				ordinal := len(steps) + 1

@@ -23,6 +23,20 @@ type mapgenGridStorage struct {
 
 var mapgenGrid mapgenGridStorage
 
+func (grid mapgenGridStorage) activeView() mapgenGridView {
+	view := grid.mapgenGridView
+	if grid.table == nil {
+		return view
+	}
+	length := int32(legacyWords.mapgenGridSideSize_833A88)
+	if length < 0 || int(length) > len(view.rows) {
+		return mapgenGridView{}
+	}
+	view.rows = view.rows[:length]
+	view.offset = int32(legacyWords.mapgenGridHalfSize_833A84)
+	return view
+}
+
 func (grid mapgenGridStorage) release() {
 	if grid.table == nil {
 		return
@@ -34,7 +48,7 @@ func (grid mapgenGridStorage) release() {
 	game4SupportReleaseMemory(grid.table)
 }
 
-func allocateMapgenGrid_520EA0(theme *mapgenThemeBounds) bool {
+func allocateMapgenGrid_520EA0(theme *mapgenThemeBounds) (complete bool) {
 	half := uint32(theme.gridHalf)
 	side := 2*half + 1
 
@@ -54,31 +68,56 @@ func allocateMapgenGrid_520EA0(theme *mapgenThemeBounds) bool {
 
 	grid := mapgenGridStorage{table: table}
 	grid.offset = int32(half)
-	size := int32(side)
-	if size > 0 {
-		grid.rows = unsafe.Slice((**mapgenGridCell)(table), size)
+	if capacity := int32(side); capacity > 0 {
+		grid.rows = unsafe.Slice((**mapgenGridCell)(table), capacity)
+		grid.rowLengths = make([]int32, capacity)
 	}
 	// GAME.EXE publishes the table at 00520ED0, before allocating each row.
 	mapgenGrid = grid
-	for x := range grid.rows {
-		row := allocateMapgenMemory(uintptr(size), uintptr(unsafe.Sizeof(mapgenGridCell{})))
-		if row == nil {
-			mapgenGrid = mapgenGridStorage{}
-			grid.rows = grid.rows[:x]
-			grid.release()
-			legacyWords.mapgenGridTableToken_833A80 = 0
+	allocated := int32(0)
+	defer func() {
+		if complete {
+			return
+		}
+		mapgenGrid = mapgenGridStorage{}
+		grid.rows = grid.rows[:allocated]
+		grid.release()
+		legacyWords.mapgenGridTableToken_833A80 = 0
+	}()
+	// 00520EDC and 00520F0A read the side length between allocations.
+	size := int32(legacyWords.mapgenGridSideSize_833A88)
+	for allocated < size {
+		if int(size) > len(grid.rows) {
 			return false
 		}
-		grid.rows[x] = (*mapgenGridCell)(row)
+		row := allocateMapgenMemory(uintptr(size), uintptr(unsafe.Sizeof(mapgenGridCell{})))
+		if row == nil {
+			return false
+		}
+		grid.rows[allocated] = (*mapgenGridCell)(row)
+		grid.rowLengths[allocated] = size
+		allocated++
+		size = int32(legacyWords.mapgenGridSideSize_833A88)
 	}
-	for x, row := range grid.rows {
-		cells := unsafe.Slice(row, size)
-		for y := range cells {
-			cells[y].x = int32(x) - grid.offset
-			cells[y].y = int32(y) - grid.offset
-			cells[y].room = 0
+	grid.rows, grid.rowLengths = grid.rows[:allocated], grid.rowLengths[:allocated]
+	grid.offset = int32(legacyWords.mapgenGridHalfSize_833A84)
+	if size > 0 {
+		// A later allocator may have increased the side after a narrow row.
+		for _, length := range grid.rowLengths[:size] {
+			if length < size {
+				return false
+			}
+		}
+		for x, row := range grid.rows[:size] {
+			cells := unsafe.Slice(row, size)
+			for y := range cells {
+				cells[y].x = int32(x) - grid.offset
+				cells[y].y = int32(y) - grid.offset
+				cells[y].room = 0
+			}
 		}
 	}
+	mapgenGrid = grid
 	return true
 }
 

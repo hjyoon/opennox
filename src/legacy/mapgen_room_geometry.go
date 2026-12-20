@@ -90,8 +90,9 @@ var (
 )
 
 type mapgenGridView struct {
-	rows   []*mapgenGridCell
-	offset int32
+	rows       []*mapgenGridCell
+	rowLengths []int32
+	offset     int32
 }
 
 func (grid mapgenGridView) at(x, y int32) *mapgenGridCell {
@@ -105,12 +106,15 @@ func (grid mapgenGridView) at(x, y int32) *mapgenGridCell {
 	if row == nil {
 		return nil
 	}
-	return &unsafe.Slice(row, side)[y]
+	if grid.rowLengths != nil && y >= grid.rowLengths[x] {
+		return nil
+	}
+	return &unsafe.Slice(row, y+1)[y]
 }
 
 func mapgenGridCellAt_520E60(x, y int32) *mapgenGridCell {
 	// GAME.EXE 00520E64–00520E89 read the active grid on each lookup.
-	return mapgenGrid.at(x, y)
+	return mapgenGrid.activeView().at(x, y)
 }
 
 func mapgenWalkRoomCells(room *mapgenRoomGeometry, visit func(int32, int32) bool) {

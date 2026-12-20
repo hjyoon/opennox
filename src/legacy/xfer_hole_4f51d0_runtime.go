@@ -22,13 +22,6 @@ func holeXferRuntimeDeps4F51D0() holeXferNativeDeps4F51D0 {
 	}
 }
 
-func holeXferScriptContextNative4F51D0(scriptData unsafe.Pointer) unsafe.Pointer {
-	if scriptData == nil {
-		return nil
-	}
-	return unsafe.Add(scriptData, 128)
-}
-
 func holeXferNative4F51D0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -36,10 +29,10 @@ func holeXferNative4F51D0(
 ) int32 {
 	return holeXfer4F51D0(
 		object,
-		holeXferDeps4F51D0[*server.Object, *server.HoleCollideData, unsafe.Pointer]{
+		holeXferDeps4F51D0[*server.Object, *server.HoleCollideData, *server.MapScriptCallbackNames]{
 			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
-			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.ExtendedMapData
+			loadScriptData: func(object *server.Object) *server.MapScriptCallbackNames {
+				return object.MapScriptCallbackNames()
 			},
 			loadCollideData: func(object *server.Object) *server.HoleCollideData {
 				// Preserve the entry pointer without allocation/class validation.
@@ -51,8 +44,8 @@ func holeXferNative4F51D0(
 			storeActivation: func(data *server.HoleCollideData, value uint32) {
 				data.Activated = value
 			},
-			transferScript: func(data *server.HoleCollideData, scriptData unsafe.Pointer, _ uintptr) {
-				deps.transferScript(&data.Script, holeXferScriptContextNative4F51D0(scriptData))
+			transferScript: func(data *server.HoleCollideData, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) {
+				deps.transferScript(&data.Script, unsafe.Pointer(scriptData.Entry(nameSlot)))
 			},
 			rwDestinationXY: func(data *server.HoleCollideData) {
 				data.DestinationX, data.DestinationY = transferMapInt32Pair_426AC0(cf, data.DestinationX, data.DestinationY)

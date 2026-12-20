@@ -68,16 +68,6 @@ func monsterGeneratorScriptHandler4F7130(
 	}
 }
 
-func monsterGeneratorScriptContext4F7130(
-	scriptData unsafe.Pointer,
-	offset uintptr,
-) unsafe.Pointer {
-	if scriptData == nil {
-		return nil
-	}
-	return unsafe.Add(scriptData, offset)
-}
-
 func monsterGeneratorXferNative4F7130(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -88,15 +78,15 @@ func monsterGeneratorXferNative4F7130(
 		monsterGeneratorXferDeps4F7130[
 			*server.Object,
 			*server.MonsterGenUpdateData,
-			unsafe.Pointer,
+			*server.MapScriptCallbackNames,
 		]{
 			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.MonsterGenUpdateData {
 				// Do not call UpdateDataMonsterGen: GAME.EXE has no class gate.
 				return (*server.MonsterGenUpdateData)(object.UpdateData)
 			},
-			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.ExtendedMapData
+			loadScriptData: func(object *server.Object) *server.MapScriptCallbackNames {
+				return object.MapScriptCallbackNames()
 			},
 			rwSpawnSelectorCount: func(value uint8) uint8 {
 				return transferMapByte_426AC0(cf, value)
@@ -113,10 +103,10 @@ func monsterGeneratorXferNative4F7130(
 			rwLastSpawnAttemptFrame: func(data *server.MonsterGenUpdateData) {
 				data.LastSpawnAttemptFrame = transferMapUint32_426AC0(cf, data.LastSpawnAttemptFrame)
 			},
-			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData unsafe.Pointer, offset uintptr) int32 {
+			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) int32 {
 				return deps.transferScript(
 					monsterGeneratorScriptHandler4F7130(data, slot),
-					monsterGeneratorScriptContext4F7130(scriptData, offset),
+					unsafe.Pointer(scriptData.Entry(nameSlot)),
 				)
 			},
 			rwPrototypeGroupCount: func(value uint8) uint8 {

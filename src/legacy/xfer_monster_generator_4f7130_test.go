@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 type monsterGeneratorXferTestObject4F7130 struct {
@@ -191,7 +193,8 @@ func (w *monsterGeneratorXferTestWorld4F7130) deps() monsterGeneratorXferDeps4F7
 			w.useData("rw-last-spawn-attempt-frame", data)
 			data.lastSpawnAttemptFrame++
 		},
-		transferScript: func(data *monsterGeneratorXferTestData4F7130, slot monsterGeneratorScriptSlot4F7130, scriptData int, offset uintptr) int32 {
+		transferScript: func(data *monsterGeneratorXferTestData4F7130, slot monsterGeneratorScriptSlot4F7130, scriptData int, nameSlot server.MapScriptCallbackNameSlot) int32 {
+			offset := uintptr(nameSlot) * server.MapScriptCallbackNameSize
 			w.updatePointers = append(w.updatePointers, data)
 			w.scriptCalls = append(w.scriptCalls, monsterGeneratorXferTestScriptCall4F7130{
 				data: data, slot: slot, scriptData: scriptData, offset: offset,

@@ -86,7 +86,7 @@ func checkOriginalCreatureMapPrelude(t *testing.T, row originalCreatureMapPrelud
 	if row.HasContext {
 		object.ExtendedMapData = unsafe.Pointer(&nameStorage[0])
 	}
-	entryNames := (*creatureMapCallbackNames)(object.ExtendedMapData)
+	entryNames := object.MapScriptCallbackNames()
 	if row.MovedBase {
 		object.UpdateData, object.ExtendedMapData = unsafe.Pointer(&updates[1]), unsafe.Pointer(&nameStorage[1])
 	}

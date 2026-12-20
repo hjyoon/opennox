@@ -17,12 +17,62 @@ const (
 // MapDrawableLightDataSize is the width of the PE32 drawable light block.
 const MapDrawableLightDataSize = 140
 
+// MapScriptCallbackNameSlot selects a name in the PE32 extended map record.
+type MapScriptCallbackNameSlot uint8
+
+// Slots follow the PE32 ExtendedMapData prefix, before the drawable light
+// block at +0x980. The event numbers use a different order.
+const (
+	MapScriptNamePickup MapScriptCallbackNameSlot = iota
+	MapScriptNameHoleCollision
+	MapScriptNameTriggerActivate
+	MapScriptNameTriggerDeactivate
+	MapScriptNameTriggerCollision
+	MapScriptNameMonsterEnemySighted
+	MapScriptNameMonsterLookingForEnemy
+	MapScriptNameMonsterDeath
+	MapScriptNameMonsterChangeFocus
+	MapScriptNameMonsterIsHit
+	MapScriptNameMonsterRetreat
+	MapScriptNameMonsterCollision
+	MapScriptNameMonsterHearEnemy
+	MapScriptNameMonsterEndOfWaypoint
+	MapScriptNameMonsterLostEnemy
+	MapScriptNameGeneratorDamage
+	MapScriptNameGeneratorDeath
+	MapScriptNameGeneratorCollision
+	MapScriptNameGeneratorSpawn
+	mapScriptNameSlotCount
+)
+
+// MapScriptCallbackNameSize includes room for the C-string terminator.
+const MapScriptCallbackNameSize = 128
+
+// MapScriptCallbackNames holds the callback names before the drawable light data.
+type MapScriptCallbackNames [mapScriptNameSlotCount][MapScriptCallbackNameSize]byte
+
+// Entry returns a nil name context when the object has no extended map data.
+func (names *MapScriptCallbackNames) Entry(slot MapScriptCallbackNameSlot) *[MapScriptCallbackNameSize]byte {
+	if names == nil {
+		return nil
+	}
+	return &names[slot]
+}
+
 type objectExtendedMapData struct {
-	scriptNames   scriptCallbackNameTable
+	scriptNames   MapScriptCallbackNames
 	drawableLight [MapDrawableLightDataSize]byte // GAME.EXE 004F5C8C.
 }
 
-var _ [extendedMapDataSize_4E375F]byte = [unsafe.Sizeof(objectExtendedMapData{})]byte{}
+var (
+	_ [extendedMapDataSize_4E375F]byte = [unsafe.Sizeof(objectExtendedMapData{})]byte{}
+	_ [0x980]byte                      = [unsafe.Offsetof(objectExtendedMapData{}.drawableLight)]byte{}
+)
+
+// MapScriptCallbackNames returns the name table from the object's current map record.
+func (obj *Object) MapScriptCallbackNames() *MapScriptCallbackNames {
+	return (*MapScriptCallbackNames)(obj.ExtendedMapData)
+}
 
 func (obj *Object) SetExtendedMapDrawableLight(light *[MapDrawableLightDataSize]byte) {
 	(*objectExtendedMapData)(obj.ExtendedMapData).drawableLight = *light

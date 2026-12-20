@@ -1,6 +1,10 @@
 package legacy
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 const (
 	triggerXferCurrentVersion4F4E50 = uint16(61)
@@ -38,7 +42,7 @@ type triggerXferDeps4F4E50[O comparable, U any, S any] struct {
 	rwColor            func(U, int)
 	rwFlags            func(U)
 	loadScriptData     func(O) S
-	transferScript     func(U, triggerXferCallback4F4E50, S, uintptr)
+	transferScript     func(U, triggerXferCallback4F4E50, S, server.MapScriptCallbackNameSlot)
 	initLegacyScript   func(U, triggerXferCallback4F4E50)
 	rwLegacyCount      func(uint8) uint8
 	seekCurrent        func(int32)
@@ -118,10 +122,10 @@ func triggerXfer4F4E50[O comparable, U any, S any](
 		deps.initLegacyScript(update, triggerXferDeactivate4F4E50)
 	} else {
 		scriptData := deps.loadScriptData(object)
-		deps.transferScript(update, triggerXferActivate4F4E50, scriptData, 256)
-		deps.transferScript(update, triggerXferDeactivate4F4E50, scriptData, 384)
+		deps.transferScript(update, triggerXferActivate4F4E50, scriptData, server.MapScriptNameTriggerActivate)
+		deps.transferScript(update, triggerXferDeactivate4F4E50, scriptData, server.MapScriptNameTriggerDeactivate)
 		if version >= triggerXferCollideVersion4F4E50 {
-			deps.transferScript(update, triggerXferCollide4F4E50, scriptData, 512)
+			deps.transferScript(update, triggerXferCollide4F4E50, scriptData, server.MapScriptNameTriggerCollision)
 		}
 	}
 

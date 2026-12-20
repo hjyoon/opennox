@@ -45,13 +45,6 @@ func triggerXferCallbackNative4F4E50(
 	}
 }
 
-func triggerXferScriptContextNative4F4E50(scriptData unsafe.Pointer, offset uintptr) unsafe.Pointer {
-	if scriptData == nil {
-		return nil
-	}
-	return unsafe.Add(scriptData, offset)
-}
-
 func triggerXferNative4F4E50(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -59,7 +52,7 @@ func triggerXferNative4F4E50(
 ) int32 {
 	return triggerXfer4F4E50(
 		object,
-		triggerXferDeps4F4E50[*server.Object, *server.TriggerUpdateData, unsafe.Pointer]{
+		triggerXferDeps4F4E50[*server.Object, *server.TriggerUpdateData, *server.MapScriptCallbackNames]{
 			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, deps.transferInventory),
 			loadUpdateData: func(object *server.Object) *server.TriggerUpdateData {
 				// The original loads this pointer once and does not validate the
@@ -100,13 +93,13 @@ func triggerXferNative4F4E50(
 			rwFlags: func(update *server.TriggerUpdateData) {
 				update.Flags = transferMapUint32_426AC0(cf, update.Flags)
 			},
-			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.ExtendedMapData
+			loadScriptData: func(object *server.Object) *server.MapScriptCallbackNames {
+				return object.MapScriptCallbackNames()
 			},
-			transferScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50, scriptData unsafe.Pointer, offset uintptr) {
+			transferScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) {
 				deps.transferScript(
 					triggerXferCallbackNative4F4E50(update, callback),
-					triggerXferScriptContextNative4F4E50(scriptData, offset),
+					unsafe.Pointer(scriptData.Entry(nameSlot)),
 				)
 			},
 			initLegacyScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50) {

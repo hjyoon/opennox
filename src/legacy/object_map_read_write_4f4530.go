@@ -107,7 +107,7 @@ type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
 	unsetStatus      func(O, uint32)
 	setStatus        func(O, uint32)
 
-	loadExtendedMapData       func(O) P
+	loadPickupScriptName      func(O) P
 	transferPickupScript      func(O, P) int32
 	gameFrame                 func() uint32
 	stageRemainingDecayFrames func(O, uint32)
@@ -238,7 +238,7 @@ func transferMapObjectRecord_4F4530[O comparable, P comparable](
 	deps.setStatus(object, status)
 
 	if baseRecordVersion >= objectMapScriptVersion4F4530 {
-		pickupScriptContext := deps.loadExtendedMapData(object)
+		pickupScriptContext := deps.loadPickupScriptName(object)
 		if deps.transferPickupScript(object, pickupScriptContext) == 0 {
 			return 0
 		}

@@ -5,6 +5,8 @@ import (
 	"math"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 type triggerXferTestUpdate4F4E50 struct {
@@ -221,7 +223,8 @@ func (w *triggerXferTestWorld4F4E50) deps() triggerXferDeps4F4E50[
 			w.event("load-script-data")
 			return value
 		},
-		transferScript: func(update *triggerXferTestUpdate4F4E50, callback triggerXferCallback4F4E50, script uintptr, offset uintptr) {
+		transferScript: func(update *triggerXferTestUpdate4F4E50, callback triggerXferCallback4F4E50, script uintptr, nameSlot server.MapScriptCallbackNameSlot) {
+			offset := uintptr(nameSlot) * server.MapScriptCallbackNameSize
 			w.scriptCalls = append(w.scriptCalls, triggerXferScriptCall4F4E50{
 				update: update, callback: callback, script: script, offset: offset,
 			})

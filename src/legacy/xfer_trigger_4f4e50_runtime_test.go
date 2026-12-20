@@ -88,12 +88,11 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 		}
 	}
 
-	if got := triggerXferScriptContextNative4F4E50(nil, 256); got != nil {
+	if got := (*server.MapScriptCallbackNames)(nil).Entry(server.MapScriptNameTriggerActivate); got != nil {
 		t.Errorf("nil script-data context = %p, want nil", got)
 	}
-	scriptData, freeScriptData := alloc.MallocHigh(1024)
-	defer freeScriptData()
-	if got, want := triggerXferScriptContextNative4F4E50(scriptData, 512), unsafe.Add(scriptData, 512); got != want {
+	var scriptData server.MapScriptCallbackNames
+	if got, want := unsafe.Pointer(scriptData.Entry(server.MapScriptNameTriggerCollision)), unsafe.Add(unsafe.Pointer(&scriptData), 512); got != want {
 		t.Errorf("script-data context = %p, want %p", got, want)
 	}
 }

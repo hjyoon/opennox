@@ -8,37 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type scriptCallbackNameSlot uint8
-
-// Slots follow the PE32 ExtendedMapData prefix, before the drawable light
-// block at +0x980. The event numbers use a different order.
-const (
-	scriptNamePickup scriptCallbackNameSlot = iota
-	scriptNameHoleCollision
-	scriptNameTriggerActivate
-	scriptNameTriggerDeactivate
-	scriptNameTriggerCollision
-	scriptNameMonsterEnemySighted
-	scriptNameMonsterLookingForEnemy
-	scriptNameMonsterDeath
-	scriptNameMonsterChangeFocus
-	scriptNameMonsterIsHit
-	scriptNameMonsterRetreat
-	scriptNameMonsterCollision
-	scriptNameMonsterHearEnemy
-	scriptNameMonsterEndOfWaypoint
-	scriptNameMonsterLostEnemy
-	scriptNameGeneratorDamage
-	scriptNameGeneratorDeath
-	scriptNameGeneratorCollision
-	scriptNameGeneratorSpawn
-	scriptNameSlotCount
-)
-
-const scriptCallbackNameBytes = 128
-
-type scriptCallbackNameTable [scriptNameSlotCount][scriptCallbackNameBytes]byte
-
 const (
 	scriptEventTriggerCollision   = 0
 	scriptEventTriggerActivate    = 1
@@ -52,34 +21,34 @@ const (
 )
 
 type scriptCallbackField[T any] struct {
-	nameSlot scriptCallbackNameSlot
+	nameSlot MapScriptCallbackNameSlot
 	callback func(*T) *ScriptCallback
 }
 
 var triggerScriptCallbackFields = [...]scriptCallbackField[TriggerUpdateData]{
-	scriptEventTriggerCollision:  {scriptNameTriggerCollision, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptCollide }},
-	scriptEventTriggerActivate:   {scriptNameTriggerActivate, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptActivate }},
-	scriptEventTriggerDeactivate: {scriptNameTriggerDeactivate, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptDeactivate }},
+	scriptEventTriggerCollision:  {MapScriptNameTriggerCollision, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptCollide }},
+	scriptEventTriggerActivate:   {MapScriptNameTriggerActivate, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptActivate }},
+	scriptEventTriggerDeactivate: {MapScriptNameTriggerDeactivate, func(data *TriggerUpdateData) *ScriptCallback { return &data.ScriptDeactivate }},
 }
 
 var monsterScriptCallbackFields = [...]scriptCallbackField[MonsterUpdateData]{
-	ns4.EventEnemySighted:    {scriptNameMonsterEnemySighted, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptEnemySighted }},
-	ns4.EventLookingForEnemy: {scriptNameMonsterLookingForEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptLookingForEnemy }},
-	ns4.EventDeath:           {scriptNameMonsterDeath, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptDeath }},
-	ns4.EventChangeFocus:     {scriptNameMonsterChangeFocus, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptChangeFocus }},
-	ns4.EventIsHit:           {scriptNameMonsterIsHit, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptIsHit }},
-	ns4.EventRetreat:         {scriptNameMonsterRetreat, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptRetreat }},
-	ns4.EventCollision:       {scriptNameMonsterCollision, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptCollision }},
-	ns4.EventEnemyHeard:      {scriptNameMonsterHearEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptHearEnemy }},
-	ns4.EventEndOfWaypoint:   {scriptNameMonsterEndOfWaypoint, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptEndOfWaypoint }},
-	ns4.EventLostEnemy:       {scriptNameMonsterLostEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptLostEnemy }},
+	ns4.EventEnemySighted:    {MapScriptNameMonsterEnemySighted, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptEnemySighted }},
+	ns4.EventLookingForEnemy: {MapScriptNameMonsterLookingForEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptLookingForEnemy }},
+	ns4.EventDeath:           {MapScriptNameMonsterDeath, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptDeath }},
+	ns4.EventChangeFocus:     {MapScriptNameMonsterChangeFocus, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptChangeFocus }},
+	ns4.EventIsHit:           {MapScriptNameMonsterIsHit, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptIsHit }},
+	ns4.EventRetreat:         {MapScriptNameMonsterRetreat, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptRetreat }},
+	ns4.EventCollision:       {MapScriptNameMonsterCollision, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptCollision }},
+	ns4.EventEnemyHeard:      {MapScriptNameMonsterHearEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptHearEnemy }},
+	ns4.EventEndOfWaypoint:   {MapScriptNameMonsterEndOfWaypoint, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptEndOfWaypoint }},
+	ns4.EventLostEnemy:       {MapScriptNameMonsterLostEnemy, func(data *MonsterUpdateData) *ScriptCallback { return &data.ScriptLostEnemy }},
 }
 
 var generatorScriptCallbackFields = [...]scriptCallbackField[MonsterGenUpdateData]{
-	scriptEventGeneratorDamage:    {scriptNameGeneratorDamage, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptDamage }},
-	scriptEventGeneratorDeath:     {scriptNameGeneratorDeath, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptDeath }},
-	scriptEventGeneratorSpawn:     {scriptNameGeneratorSpawn, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptSpawn }},
-	scriptEventGeneratorCollision: {scriptNameGeneratorCollision, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptCollision }},
+	scriptEventGeneratorDamage:    {MapScriptNameGeneratorDamage, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptDamage }},
+	scriptEventGeneratorDeath:     {MapScriptNameGeneratorDeath, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptDeath }},
+	scriptEventGeneratorSpawn:     {MapScriptNameGeneratorSpawn, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptSpawn }},
+	scriptEventGeneratorCollision: {MapScriptNameGeneratorCollision, func(data *MonsterGenUpdateData) *ScriptCallback { return &data.ScriptCollision }},
 }
 
 func scriptCallbackFieldForEvent[T any](fields []scriptCallbackField[T], event int) scriptCallbackField[T] {
@@ -103,7 +72,7 @@ func (update *MonsterUpdateData) SetScriptCallbackIndex_5169AA(event ns4.ObjectE
 }
 
 type scriptCallbackBinding struct {
-	nameSlot scriptCallbackNameSlot
+	nameSlot MapScriptCallbackNameSlot
 	callback func() *ScriptCallback
 }
 
@@ -118,7 +87,7 @@ func (field scriptCallbackField[T]) bind(data *T) scriptCallbackBinding {
 // flags. Name-table mode never dereferences that record.
 func (obj *Object) scriptCallbackBinding(event int) scriptCallbackBinding {
 	if event == scriptEventPickup {
-		return scriptCallbackBinding{scriptNamePickup, func() *ScriptCallback { return &obj.ScriptPickup }}
+		return scriptCallbackBinding{MapScriptNamePickup, func() *ScriptCallback { return &obj.ScriptPickup }}
 	}
 
 	switch class := obj.Class(); {
@@ -129,7 +98,7 @@ func (obj *Object) scriptCallbackBinding(event int) scriptCallbackBinding {
 	case class.Has(object.ClassHole):
 		data := (*HoleCollideData)(obj.CollideData)
 		if event == scriptEventHoleCollision {
-			return scriptCallbackBinding{scriptNameHoleCollision, func() *ScriptCallback { return &data.Script }}
+			return scriptCallbackBinding{MapScriptNameHoleCollision, func() *ScriptCallback { return &data.Script }}
 		}
 	case class.Has(object.ClassMonsterGenerator):
 		return scriptCallbackFieldForEvent(generatorScriptCallbackFields[:], event).bind(obj.UpdateDataMonsterGen())
@@ -148,7 +117,7 @@ func scriptCallbackSet509120(
 	nameMode func() bool,
 	indexByName func(string) int32,
 ) bool {
-	names := (*scriptCallbackNameTable)(obj.ExtendedMapData)
+	names := obj.MapScriptCallbackNames()
 	if names == nil {
 		return false
 	}
@@ -160,7 +129,7 @@ func scriptCallbackSet509120(
 	storeName := nameMode()
 	name = classicScriptCString(name)
 	if storeName {
-		slot := names[binding.nameSlot][:]
+		slot := names.Entry(binding.nameSlot)[:]
 		if len(name) >= len(slot) {
 			return false
 		}
@@ -183,7 +152,7 @@ func (s *NoxScriptVM) SetObjectScriptCallback_509120(obj *Object, event int, nam
 // ObjectScriptCallbackName_508CB0 reads the map name or the native compiled
 // function name for the selected event. PE32 file offset 0x108CB0.
 func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (string, bool) {
-	names := (*scriptCallbackNameTable)(obj.ExtendedMapData)
+	names := obj.MapScriptCallbackNames()
 	if names == nil {
 		return "", false
 	}
@@ -192,7 +161,7 @@ func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (s
 		return "", false
 	}
 	if useStoredScriptCallbackName() {
-		return alloc.GoStringS(names[binding.nameSlot][:]), true
+		return alloc.GoStringS(names.Entry(binding.nameSlot)[:]), true
 	}
 	index := binding.callback().Func
 	return s.Funcs()[index].Name(), true

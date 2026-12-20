@@ -164,8 +164,8 @@ func transferMapObjectRecordRuntime_4F4530(
 			setStatus: func(object *server.Object, status uint32) {
 				object.SetXStatus(status)
 			},
-			loadExtendedMapData: func(object *server.Object) unsafe.Pointer {
-				return object.ExtendedMapData
+			loadPickupScriptName: func(object *server.Object) unsafe.Pointer {
+				return unsafe.Pointer(object.MapScriptCallbackNames().Entry(server.MapScriptNamePickup))
 			},
 			transferPickupScript: func(object *server.Object, context unsafe.Pointer) int32 {
 				return transferMapPickupScript_4F4919(object, context)

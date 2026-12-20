@@ -32,7 +32,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	savedStateFrame := obj.StateFrame
 	ud := obj.UpdateDataMonster()
 	// 0052AE01 captures the callback names before the map header and base object.
-	callbackNames := (*creatureMapCallbackNames)(obj.ExtendedMapData)
+	callbackNames := obj.MapScriptCallbackNames()
 
 	version, err := transferCreatureMapVersion(cf, npcXferVersion52ADE0)
 	if err != nil {

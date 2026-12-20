@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 type holeXferTestData4F51D0 struct {
@@ -149,7 +151,8 @@ func (w *holeXferTestWorld4F51D0) deps() holeXferDeps4F51D0[
 			data.activation = value
 			w.event("store-activation")
 		},
-		transferScript: func(data *holeXferTestData4F51D0, script uintptr, offset uintptr) {
+		transferScript: func(data *holeXferTestData4F51D0, script uintptr, nameSlot server.MapScriptCallbackNameSlot) {
+			offset := uintptr(nameSlot) * server.MapScriptCallbackNameSize
 			data.scriptFlags = 0x11223344
 			data.scriptFunc = 0x55667788
 			w.scriptCalls = append(w.scriptCalls, holeXferScriptCall4F51D0{

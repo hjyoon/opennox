@@ -93,12 +93,12 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 				test.slot, handler.Flags, uint32(handler.Func), test.wantFlags, uint32(test.wantFunc))
 		}
 	}
-	if got := monsterGeneratorScriptContext4F7130(nil, 1920); got != nil {
-		t.Fatalf("nil script context = %p, want nil", got)
+	if got := (*server.MapScriptCallbackNames)(nil).Entry(server.MapScriptNameGeneratorDamage); got != nil {
+		t.Errorf("nil script-data context = %p, want nil", got)
 	}
-	var scriptData [2572]byte
-	if got, want := monsterGeneratorScriptContext4F7130(unsafe.Pointer(&scriptData[0]), 2304), unsafe.Pointer(&scriptData[2304]); got != want {
-		t.Fatalf("script context = %p, want %p", got, want)
+	var scriptData server.MapScriptCallbackNames
+	if got, want := unsafe.Pointer(scriptData.Entry(server.MapScriptNameGeneratorSpawn)), unsafe.Add(unsafe.Pointer(&scriptData), 2304); got != want {
+		t.Errorf("script-data context = %p, want %p", got, want)
 	}
 }
 

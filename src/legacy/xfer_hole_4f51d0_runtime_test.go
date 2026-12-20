@@ -77,12 +77,11 @@ func TestHoleXferNativeLayout4F51D0(t *testing.T) {
 		}
 	}
 
-	if got := holeXferScriptContextNative4F51D0(nil); got != nil {
+	if got := (*server.MapScriptCallbackNames)(nil).Entry(server.MapScriptNameHoleCollision); got != nil {
 		t.Errorf("nil script-data context = %p, want nil", got)
 	}
-	scriptData, freeScriptData := alloc.MallocHigh(1024)
-	defer freeScriptData()
-	if got, want := holeXferScriptContextNative4F51D0(scriptData), unsafe.Add(scriptData, 128); got != want {
+	var scriptData server.MapScriptCallbackNames
+	if got, want := unsafe.Pointer(scriptData.Entry(server.MapScriptNameHoleCollision)), unsafe.Add(unsafe.Pointer(&scriptData), 128); got != want {
 		t.Errorf("script-data context = %p, want %p", got, want)
 	}
 }

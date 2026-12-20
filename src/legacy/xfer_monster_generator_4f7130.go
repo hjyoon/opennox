@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/server"
+
 const (
 	monsterGeneratorXferCurrentVersion4F7130 = uint16(63)
 	monsterGeneratorXferGroups4F7130         = 3
@@ -25,7 +27,7 @@ type monsterGeneratorXferDeps4F7130[O comparable, U, S any] struct {
 	rwActiveCount           func(U)
 	rwMaxActive             func(U)
 	rwLastSpawnAttemptFrame func(U)
-	transferScript          func(U, monsterGeneratorScriptSlot4F7130, S, uintptr) int32
+	transferScript          func(U, monsterGeneratorScriptSlot4F7130, S, server.MapScriptCallbackNameSlot) int32
 
 	rwPrototypeGroupCount func(uint8) uint8
 	loadPrototype         func(U, int) O
@@ -70,10 +72,10 @@ func monsterGeneratorXfer4F7130[O comparable, U, S any](
 	deps.rwLastSpawnAttemptFrame(updateData)
 
 	// The original continues after these handlers regardless of their result.
-	deps.transferScript(updateData, monsterGeneratorDamageScript_4F7130, scriptData, 1920)
-	deps.transferScript(updateData, monsterGeneratorDeathScript_4F7130, scriptData, 2048)
-	deps.transferScript(updateData, monsterGeneratorCollisionScript_4F7130, scriptData, 2176)
-	deps.transferScript(updateData, monsterGeneratorSpawnScript_4F7130, scriptData, 2304)
+	deps.transferScript(updateData, monsterGeneratorDamageScript_4F7130, scriptData, server.MapScriptNameGeneratorDamage)
+	deps.transferScript(updateData, monsterGeneratorDeathScript_4F7130, scriptData, server.MapScriptNameGeneratorDeath)
+	deps.transferScript(updateData, monsterGeneratorCollisionScript_4F7130, scriptData, server.MapScriptNameGeneratorCollision)
+	deps.transferScript(updateData, monsterGeneratorSpawnScript_4F7130, scriptData, server.MapScriptNameGeneratorSpawn)
 
 	var zero O
 	if deps.readMode() != 0 {

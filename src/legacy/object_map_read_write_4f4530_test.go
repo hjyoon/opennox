@@ -318,7 +318,7 @@ func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapT
 			w.event("set-status:" + objectMapTestName4F4530(object))
 			object.field5 |= status
 		},
-		loadExtendedMapData: func(object *objectMapTestObject4F4530) int {
+		loadPickupScriptName: func(object *objectMapTestObject4F4530) int {
 			w.event("load-field189:" + objectMapTestName4F4530(object))
 			return object.field189
 		},

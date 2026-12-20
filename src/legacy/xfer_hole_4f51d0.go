@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/server"
+
 const (
 	holeXferCurrentVersion4F51D0    = uint16(60)
 	holeXferActivationVersion4F51D0 = int16(42)
@@ -16,7 +18,7 @@ type holeXferDeps4F51D0[O comparable, D any, S any] struct {
 	loadCollideData         func(O) D
 	rwActivation            func(D)
 	storeActivation         func(D, uint32)
-	transferScript          func(D, S, uintptr)
+	transferScript          func(D, S, server.MapScriptCallbackNameSlot)
 	rwDestinationXY         func(D)
 	rwDestinationExtent     func(D)
 	rwDestinationNetCode    func(D)
@@ -55,7 +57,7 @@ func holeXfer4F51D0[O comparable, D any, S any](
 		deps.storeDestinationExtent(data, 0)
 		deps.storeDestinationNetCode(data, 0)
 	} else {
-		deps.transferScript(data, scriptData, 128)
+		deps.transferScript(data, scriptData, server.MapScriptNameHoleCollision)
 		deps.rwDestinationXY(data)
 		deps.rwDestinationExtent(data)
 		deps.rwDestinationNetCode(data)

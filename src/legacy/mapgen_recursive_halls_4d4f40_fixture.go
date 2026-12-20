@@ -344,7 +344,7 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	saved := *words
 	defer func() { *words = saved }()
 	*words = [mapgenThemeWordCount]C.uint32_t{
-		mapgenThemeMergeRateIndex: C.uint32_t(rate), 16: C.uint32_t(math.Float32bits(4096)), 17: 128,
+		0x30 / 4: C.uint32_t(rate), 16: C.uint32_t(math.Float32bits(4096)), 17: 128,
 	}
 	if sub_520EA0(theme) == 0 {
 		return

@@ -20,7 +20,7 @@ func nox_xxx_genReadAlgData_51EBB0(token C.int, file *C.FILE) C.int {
 
 //export nox_mapgenReadAlgDataNative_51EBB0
 func nox_mapgenReadAlgDataNative_51EBB0(raw *C.uint8_t, file *C.FILE) C.int {
-	return C.int(mapgenReadAlgorithm(unsafe.Pointer(raw), unsafe.Pointer(file)))
+	return C.int(mapgenReadAlgorithm((*mapgenThemeAlgorithm)(unsafe.Pointer(raw)), unsafe.Pointer(file)))
 }
 
 //export nox_mapgenReadSpellSetNative_51EFB0

@@ -15,7 +15,7 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 		var result legacyInt32
 		switch mapgenUppercaseToken(alloc.GoString(buf)) {
 		case "ALGORITHM_DATA":
-			result = legacyInt32(mapgenReadAlgorithm(data, file))
+			result = legacyInt32(mapgenReadAlgorithm((*mapgenThemeAlgorithm)(data), file))
 		case "EXIT":
 			result = legacyInt32(mapgenReadExit(data, file))
 		case "PREFAB":
@@ -45,14 +45,30 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 }
 
 func mapgenReadTheme(record *legacyInt32, name *byte) legacyInt32 {
-	theme := (*[mapgenThemeWordCount]legacyInt32)(unsafe.Pointer(record))
+	data := unsafe.Pointer(record)
+	theme := (*[mapgenThemeWordCount]legacyInt32)(data)
 	clear(theme[:])
-	if registerMapgenPointer(unsafe.Pointer(record)) == 0 {
+	if registerMapgenPointer(data) == 0 {
 		return 0
 	}
-	*theme = [mapgenThemeWordCount]legacyInt32{
-		1: 5, 2: 2, 3: 3, 4: 1, 5: 3, 6: 40, 7: 20, 8: 10, 9: 5, 10: 20,
-		mapgenThemeMergeRateIndex: 100, 13: 100, 14: 1, 16: 1157234688, 18: 100, 19: legacyInt32(time.Now().Unix()),
+	// GAME.EXE 0051E293–0051E30B sets these defaults before opening the file.
+	*(*mapgenThemeAlgorithm)(data) = mapgenThemeAlgorithm{
+		midHallLength:      5,
+		hallLengthVariance: 2,
+		midHallWidth:       3,
+		hallWidthVariance:  1,
+		hallLimit:          3,
+		hallBranchRate:     40,
+		hallRoomRate:       20,
+		midRoomSize:        10,
+		roomVariance:       5,
+		irregularRoomRate:  20,
+		mergeRate:          100,
+		adjacentPortalRate: 100,
+		useDoors:           1,
+		radius:             2000,
+		recursionLimit:     100,
+		seed:               uint32(time.Now().Unix()),
 	}
 	*memmap.PtrUint32(0x5D4594, 2487520) = 0
 	themeName := "(null)"

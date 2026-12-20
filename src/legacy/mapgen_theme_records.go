@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/spell"
@@ -85,15 +84,6 @@ var (
 	_ [476]byte = [unsafe.Offsetof(mapgenExitTheme{}.destination)]byte{}
 )
 
-const mapgenThemeMergeRateIndex = 12
-
-var mapgenAlgorithmIntegerFields = map[string]int{
-	"MIDHALLLENGTH": 1, "HALLLENGTHVARIANCE": 2, "MIDHALLWIDTH": 3, "HALLWIDTHVARIANCE": 4,
-	"HALLLIMIT": 5, "HALLBRANCHRATE": 6, "HALLROOMRATE": 7, "MIDROOMSIZE": 8,
-	"ROOMVARIANCE": 9, "IRREGULARROOMRATE": 10, "EMPTYROOMRATE": 11, "MERGERATE": mapgenThemeMergeRateIndex,
-	"ADJACENTPORTALRATE": 13, "RECURSIONLIMIT": 18, "SEED": 19,
-}
-
 func mapgenReadAlgorithmValue(file unsafe.Pointer) []byte {
 	value := make([]byte, 0, 60)
 	put := func(index int, b byte) { value = append(value[:index], b) }
@@ -116,8 +106,8 @@ func mapgenSkeletonIndex(name string) uint32 {
 	}
 }
 
-func mapgenReadAlgorithm(raw unsafe.Pointer, file unsafe.Pointer) int32 {
-	theme := (*[mapgenThemeWordCount]uint32)(raw)
+// mapgenReadAlgorithm reads the ALGORITHM_DATA section at GAME.EXE 0051EBB0.
+func mapgenReadAlgorithm(theme *mapgenThemeAlgorithm, file unsafe.Pointer) int32 {
 	token := mapgenTokenScratch()
 	for mapgenReadToken(file, token) != 0 {
 		if mapgenUppercaseToken(alloc.GoString(token)) == "END" {
@@ -127,23 +117,62 @@ func mapgenReadAlgorithm(raw unsafe.Pointer, file unsafe.Pointer) int32 {
 		if value == nil {
 			return 0
 		}
-		key := mapgenUppercaseToken(alloc.GoString(token))
-		switch key {
-		case "MAPSIZE":
-			theme[16] = math.Float32bits(legacycrt.AtofFloat32(alloc.GoStringS(value)))
-		case "USEDOORS":
-			theme[14] = uint32(bool2int(mapgenUppercaseToken(alloc.GoStringS(value)) == "TRUE"))
-		case "DEBUG":
-			theme[15] = uint32(bool2int(mapgenUppercaseToken(alloc.GoStringS(value)) == "TRUE"))
-		case "SKELETON":
-			theme[0] = mapgenSkeletonIndex(alloc.GoStringS(value))
-		default:
-			if index, ok := mapgenAlgorithmIntegerFields[key]; ok {
-				theme[index] = uint32(mapgenParseDecimal(alloc.GoStringS(value)))
-			}
-		}
+		// 0051EC07 examines the shared key after reading the value.
+		writeMapgenAlgorithmValue(theme, mapgenUppercaseToken(alloc.GoString(token)), alloc.GoStringS(value))
 	}
 	return 0
+}
+
+func writeMapgenAlgorithmValue(theme *mapgenThemeAlgorithm, key, value string) {
+	var field *int32
+	switch key {
+	case "MIDHALLLENGTH":
+		field = &theme.midHallLength
+	case "HALLLENGTHVARIANCE":
+		field = &theme.hallLengthVariance
+	case "MIDHALLWIDTH":
+		field = &theme.midHallWidth
+	case "HALLWIDTHVARIANCE":
+		field = &theme.hallWidthVariance
+	case "HALLLIMIT":
+		field = &theme.hallLimit
+	case "HALLBRANCHRATE":
+		field = &theme.hallBranchRate
+	case "HALLROOMRATE":
+		field = &theme.hallRoomRate
+	case "MIDROOMSIZE":
+		field = &theme.midRoomSize
+	case "ROOMVARIANCE":
+		field = &theme.roomVariance
+	case "IRREGULARROOMRATE":
+		field = &theme.irregularRoomRate
+	case "EMPTYROOMRATE":
+		field = &theme.emptyRoomRate
+	case "MERGERATE":
+		field = &theme.mergeRate
+	case "ADJACENTPORTALRATE":
+		field = &theme.adjacentPortalRate
+	case "RECURSIONLIMIT":
+		field = &theme.recursionLimit
+	case "SEED":
+		theme.seed = uint32(mapgenParseDecimal(value))
+		return
+	case "MAPSIZE":
+		theme.radius = legacycrt.AtofFloat32(value)
+		return
+	case "USEDOORS":
+		theme.useDoors = uint32(bool2int(mapgenUppercaseToken(value) == "TRUE"))
+		return
+	case "DEBUG":
+		theme.debug = uint32(bool2int(mapgenUppercaseToken(value) == "TRUE"))
+		return
+	case "SKELETON":
+		theme.skeleton = mapgenSkeletonIndex(value)
+		return
+	default:
+		return
+	}
+	*field = mapgenParseDecimal(value)
 }
 
 func mapgenReadSpellSet(raw unsafe.Pointer, file unsafe.Pointer) int32 {

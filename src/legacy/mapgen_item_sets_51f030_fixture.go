@@ -180,10 +180,10 @@ func mapgenEnchantedSelectionFixture() (bool, [3]string) {
 	entry := (*C.nox_mapgen_item_set_entry_legacy)(raw)
 	copyMapgenName((*[60]byte)(unsafe.Pointer(&entry.lookup_name))[:], "SampleBow")
 	copyMapgenName((*[60]byte)(unsafe.Pointer(&entry.object_name))[:], "Bow")
-	alias, aliasEntry := mapgenSelectEnchantedItem(internCStr("samplebow"), C.uintptr_t(uintptr(raw)), 1)
-	random, randomEntry := mapgenSelectEnchantedItem(internCStr("*"), C.uintptr_t(token), 1)
-	direct, directEntry := mapgenSelectEnchantedItem(internCStr("Longsword"), C.uintptr_t(token), 1)
-	missing, missingEntry := mapgenSelectEnchantedItem(internCStr("*"), 0, 1)
+	alias, aliasEntry := mapgenSelectEnchantedItem(internCStr("samplebow"), C.uintptr_t(uintptr(raw)), 1, mapgenRandomRange)
+	random, randomEntry := mapgenSelectEnchantedItem(internCStr("*"), C.uintptr_t(token), 1, mapgenRandomRange)
+	direct, directEntry := mapgenSelectEnchantedItem(internCStr("Longsword"), C.uintptr_t(token), 1, mapgenRandomRange)
+	missing, missingEntry := mapgenSelectEnchantedItem(internCStr("*"), 0, 1, mapgenRandomRange)
 	if aliasEntry != entry || randomEntry != entry || directEntry != nil || missing != nil || missingEntry != nil ||
 		alias == nil || random == nil || direct == nil {
 		return false, [3]string{}

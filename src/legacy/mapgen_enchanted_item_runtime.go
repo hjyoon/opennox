@@ -8,13 +8,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenSelectEnchantedItem(name *mapgenDecorChar, ref mapgenDecorAddress, count legacyInt32) (*mapgenDecorChar, *mapgenItemSetEntry) {
+func mapgenSelectEnchantedItem(name *mapgenDecorChar, ref mapgenDecorAddress, count legacyInt32, roll func(int32, int32) int32) (*mapgenDecorChar, *mapgenItemSetEntry) {
 	entry := (*mapgenItemSetEntry)(resolveMapgenPointer(uintptr(ref)))
 	if mapgenDecorString(name) == "*" {
 		if entry == nil || count <= 0 {
 			return nil, nil
 		}
-		index := rollMapgenRange(0, count-1)
+		index := roll(0, int32(count)-1)
 		for ; entry != nil && index > 0; index-- {
 			entry = mapgenResolveItemSetEntry(entry.next_token)
 		}
@@ -31,26 +31,33 @@ func mapgenSelectEnchantedItem(name *mapgenDecorChar, ref mapgenDecorAddress, co
 	return name, nil
 }
 
-func mapgenEnchantedItemAttrs(entry *mapgenItemSetEntry) server.ModifierInitData {
+type mapgenEnchantedItemRuntime5221A0 struct {
+	roll         func(int32, int32) int32
+	create       func(string) *server.Object
+	findModifier func(string) *server.ModifierEff
+	apply        func(*server.Object, *server.ModifierInitData)
+}
+
+func mapgenEnchantedItemAttrs(entry *mapgenItemSetEntry, chances *[4]int32, rt mapgenEnchantedItemRuntime5221A0) server.ModifierInitData {
 	var attrs server.ModifierInitData
-	for index, count := range entry.modifier_counts {
-		if count == 0 {
+	for index := range entry.modifier_counts {
+		if entry.modifier_counts[index] == 0 {
 			continue
 		}
-		roll := rollMapgenRange(1, 100)
-		if uint32(roll) > memmap.Uint32(0x587000, uintptr(254688+4*index)) {
+		roll := rt.roll(1, 100)
+		if roll > chances[index] || entry.modifier_tokens[index] == 0 {
 			continue
 		}
+		// GAME.EXE 0052228C reads the count after the chance roll and
+		// 00522297 reads the list after the selection roll.
+		selected := rt.roll(0, int32(entry.modifier_counts[index]-1))
 		list := resolveMapgenPointer(uintptr(entry.modifier_tokens[index]))
 		if list == nil {
 			continue
 		}
-		selected := rollMapgenRange(0, legacyInt32(count-1))
 		modifier := (*byte)(unsafe.Add(list, int(selected)*len(mapgenItemModifierName{})))
-		if !equalMapgenResourceNames_407B00("none", alloc.GoString(modifier)) {
-			modifiers := &GetServer().S().Modif
-			id := int32(modifiers.ModifierEffectIndexByName_413290(alloc.GoString(modifier)))
-			attrs.Modifiers[index] = modifiers.ModifierEffectByIndex_413330(int(id))
+		if name := alloc.GoString(modifier); !equalMapgenResourceNames_407B00("none", name) {
+			attrs.Modifiers[index] = rt.findModifier(name)
 		}
 	}
 	if attrs.Modifiers[2] == nil {
@@ -59,18 +66,37 @@ func mapgenEnchantedItemAttrs(entry *mapgenItemSetEntry) server.ModifierInitData
 	return attrs
 }
 
+func mapGenMakeEnchantedItem5221A0(name *mapgenDecorChar, ref mapgenDecorAddress, count legacyInt32, chances *[4]int32, rt mapgenEnchantedItemRuntime5221A0) *server.Object {
+	typeName, entry := mapgenSelectEnchantedItem(name, ref, count, rt.roll)
+	if typeName == nil {
+		return nil
+	}
+	object := rt.create(mapgenDecorString(typeName))
+	if object != nil && entry != nil {
+		attrs := mapgenEnchantedItemAttrs(entry, chances, rt)
+		rt.apply(object, &attrs)
+	}
+	return object
+}
+
 func makeMapgenEnchantedItem(name *mapgenDecorChar, ref mapgenDecorAddress, count legacyInt32) *server.Object {
 	if name == nil {
 		return nil
 	}
-	typeName, entry := mapgenSelectEnchantedItem(name, ref, count)
-	if typeName == nil {
-		return nil
-	}
-	object := GetServer().S().NewObjectByTypeID(mapgenDecorString(typeName))
-	if object != nil && entry != nil {
-		attrs := mapgenEnchantedItemAttrs(entry)
-		setObjectModifierAttrs4E4990(object, &attrs)
-	}
-	return object
+	const modifierChanceOffset_5C52E0 = 0x5C52E0 - 0x587000
+	chances := (*[4]int32)(memmap.PtrOff(0x587000, modifierChanceOffset_5C52E0))
+	return mapGenMakeEnchantedItem5221A0(name, ref, count, chances, mapgenEnchantedItemRuntime5221A0{
+		roll: mapgenRandomRange,
+		create: func(name string) *server.Object {
+			return GetServer().S().NewObjectByTypeID(name)
+		},
+		findModifier: func(name string) *server.ModifierEff {
+			modifiers := &GetServer().S().Modif
+			id := int32(modifiers.ModifierEffectIndexByName_413290(name))
+			return modifiers.ModifierEffectByIndex_413330(int(id))
+		},
+		apply: func(object *server.Object, attrs *server.ModifierInitData) {
+			setObjectModifierAttrs4E4990(object, attrs)
+		},
+	})
 }

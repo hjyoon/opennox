@@ -64,9 +64,7 @@ func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
 	if !placeMapgenPrefabs(theme) {
 		return 0
 	}
-	root := mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8)
-	mapgenComputeRoomDistances(root, nil, 0)
-	mapgenClassifyRooms(root)
+	rankMapgenStartingRooms_4D45D1()
 	if memmap.Uint32(0x5D4594, 1549980) != 0 {
 		mapgenGenerateBackdrop(theme)
 	}
@@ -87,4 +85,10 @@ func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
 	connectMapgenRoomPoints_522F40(theme)
 	finishMapgenPopulation((*mapgenPopulateTheme)(unsafe.Pointer(theme)))
 	return 1
+}
+
+func rankMapgenStartingRooms_4D45D1() {
+	mapgenComputeRoomDistances(mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8), nil, 0)
+	// GAME.EXE 004D45E1 reloads the starting room after calculating distances.
+	mapgenClassifyRooms(mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8))
 }

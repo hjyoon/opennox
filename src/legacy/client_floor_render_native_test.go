@@ -203,8 +203,8 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		for y := range bank[x] {
 			bank[x][y] = worldTileCell411160{
 				LayerFlags: byte((x + 3*y) % 4),
-				upper:      floorTileFields{tileIndex: int32((x + y) % 3)},
-				lower:      floorTileFields{tileIndex: int32((x*2 + y) % 3)},
+				upper:      floorTileFields{TileIndex: int32((x + y) % 3)},
+				lower:      floorTileFields{TileIndex: int32((x*2 + y) % 3)},
 			}
 		}
 	}

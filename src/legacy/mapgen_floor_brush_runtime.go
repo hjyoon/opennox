@@ -67,17 +67,17 @@ func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, me
 		if brush != nil {
 			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)
 		}
-		changed := editMapgenFloorSubtiles_543C50(paintLayer.fields.tileIndex, paintLayer.subtiles, paint, merge != 0)
+		changed := editMapgenFloorSubtiles_543C50(paintLayer.fields.TileIndex, paintLayer.subtiles, paint, merge != 0)
 		if changed != 0 {
 			floorCache.valid = false
 		}
 		return changed
 	}
-	if paintLayer.fields.tileIndex == tileIndex && paintLayer.fields.tileVariant == tileVariant {
+	if paintLayer.fields.TileIndex == tileIndex && paintLayer.fields.TileVariant == tileVariant {
 		return 0
 	}
 	floorCache.valid = false
-	paintLayer.fields.tileIndex, paintLayer.fields.tileVariant = tileIndex, tileVariant
+	paintLayer.fields.TileIndex, paintLayer.fields.TileVariant = tileIndex, tileVariant
 	if tileIndex == emptyFloorPaintIndex {
 		freeFloorSubtiles(paintLayer.subtiles)
 	}

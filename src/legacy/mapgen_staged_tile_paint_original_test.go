@@ -71,8 +71,10 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			var edges [3]tileListNativeNode411350
 			for i := range edges {
 				edges[i] = tileListNativeNode411350{
-					TileIndex: math.MinInt32 + int32(i), TileVariant: -200 - int32(i),
-					EdgeIndex: 70 + int32(i), EdgeVariant: 300 + int32(i),
+					floorTileFields: floorTileFields{
+						TileIndex: math.MinInt32 + int32(i), TileVariant: -200 - int32(i),
+						EdgeIndex: 70 + int32(i), EdgeVariant: 300 + int32(i),
+					},
 				}
 				if i+1 < len(edges) {
 					edges[i].Next = &edges[i+1]
@@ -81,7 +83,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			layers := make([]mapStagedFloorLayer, len(test.Points))
 			tiles := make([]mapStagedFloorTile, len(test.Points))
 			for i, pair := range test.Points {
-				layers[i].fields = floorTileFields{tileIndex: int32(i + 1), tileVariant: int32(100 + i)}
+				layers[i].fields = floorTileFields{TileIndex: int32(i + 1), TileVariant: int32(100 + i)}
 				if test.Edges && i != 1 {
 					layers[i].subtiles = &edges[0]
 				}

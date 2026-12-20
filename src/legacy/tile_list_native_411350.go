@@ -5,10 +5,10 @@ import (
 	"unsafe"
 )
 
-// Matches defs.h: four DWORDs, native Next at16; size24 on ARM64.
+// Matches nox_tile_list_node_t, with a native pointer at +0x10.
 type tileListNativeNode411350 struct {
-	TileIndex, TileVariant, EdgeIndex, EdgeVariant int32                     // PE32 offsets 0x00, 0x04, 0x08 and 0x0C.
-	Next                                           *tileListNativeNode411350 // PE32 offset 0x10.
+	floorTileFields                           // PE32 +0x00.
+	Next            *tileListNativeNode411350 // PE32 +0x10.
 }
 
 type tileListNativeOperand411350 struct {

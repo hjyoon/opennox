@@ -348,20 +348,20 @@ func tileFromPointNative411160(point *types.Pointf) int32 {
 	if dx <= dy {
 		if 46-dx <= dy {
 			cell = worldTileCellInRow(row, j)
-			initial, list = cell.lower.tileIndex, cell.LowerEdges
+			initial, list = cell.lower.TileIndex, cell.LowerEdges
 			xy = [2]int32{dx, dy - 23}
 		} else {
 			cell = worldTileCellInRow(previous, j)
-			initial, list = cell.upper.tileIndex, cell.UpperEdges
+			initial, list = cell.upper.TileIndex, cell.UpperEdges
 			xy = [2]int32{dx + 23, dy}
 		}
 	} else if 46-dx <= dy {
 		cell = worldTileCellInRow(row, j)
-		initial, list = cell.upper.tileIndex, cell.UpperEdges
+		initial, list = cell.upper.TileIndex, cell.UpperEdges
 		xy = [2]int32{dx - 23, dy}
 	} else {
 		cell = worldTileCellInRow(row, j-1)
-		initial, list = cell.lower.tileIndex, cell.LowerEdges
+		initial, list = cell.lower.TileIndex, cell.LowerEdges
 		xy = [2]int32{dx, dy + 23}
 	}
 	if list != nil {

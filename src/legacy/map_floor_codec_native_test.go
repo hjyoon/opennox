@@ -79,8 +79,8 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	if stale.LayerFlags != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {
 		t.Fatalf("v3 flag clear changed adjacent native fields: %+v", *stale)
 	}
-	if tile.LayerFlags != 7 || tile.upper.tileIndex != 0xa1 || tile.upper.tileVariant != -1234 ||
-		tile.lower.tileIndex != 0xa2 || tile.lower.tileVariant != -2222 ||
+	if tile.LayerFlags != 7 || tile.upper.TileIndex != 0xa1 || tile.upper.TileVariant != -1234 ||
+		tile.lower.TileIndex != 0xa2 || tile.lower.TileVariant != -2222 ||
 		tile.UpperEdges == nil || tile.UpperEdges.TileVariant != -42 ||
 		tile.UpperEdges.Next == nil || tile.UpperEdges.Next.TileVariant != -84 || tile.UpperEdges.Next.Next != nil ||
 		tile.LowerEdges == nil || tile.LowerEdges.TileVariant != -126 || tile.LowerEdges.Next != nil {

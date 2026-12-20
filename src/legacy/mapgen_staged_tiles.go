@@ -57,10 +57,10 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 		for entry != nil {
 			at.x = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.X, entry.x))
 			at.y = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.Y, entry.y))
-			services.image(entry.layer.fields.tileIndex)
-			services.variation(entry.layer.fields.tileVariant)
+			services.image(entry.layer.fields.TileIndex)
+			services.variation(entry.layer.fields.TileVariant)
 			services.mode(1)
-			if entry.layer.fields.tileIndex != *transparent {
+			if entry.layer.fields.TileIndex != *transparent {
 				services.base(&at)
 			}
 			for node := entry.layer.subtiles; node != nil; node = node.Next {

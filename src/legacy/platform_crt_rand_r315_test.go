@@ -88,8 +88,8 @@ func TestPlatformCRTRand315ConcurrentStream(t *testing.T) {
 func TestPlatformCRTRand315ActualMapgenBounds(t *testing.T) {
 	preserveLegacyCRTRand315(t)
 	ints, positions := mapgenRandValues315(1234, 512)
-	// Each iteration consumes the integer draw followed by the position draw.
-	if ints[0] != -376 || positions[0] < -505.34355 || positions[0] > -505.34354 {
+	// The first position uses CRT draw 213 at GAME.EXE 00526BC0.
+	if ints[0] != -376 || math.Float64bits(positions[0]) != 0xc07f957f2b000000 {
 		t.Fatalf("wrong first seeded C mapgen values: %d, %.12f", ints[0], positions[0])
 	}
 	for i := range ints {

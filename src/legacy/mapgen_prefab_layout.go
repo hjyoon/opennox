@@ -136,10 +136,19 @@ func mapgenShufflePrefabStarts(order []uint32, random func(int, int) int) {
 	}
 }
 
+type mapgenPrefabStartTheme struct {
+	mapgenThemeBounds
+	_           [12]byte
+	prefabCount int32 // 0x54
+}
+
+var _ [0x54]byte = [unsafe.Offsetof(mapgenPrefabStartTheme{}.prefabCount)]byte{}
+
 func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
-	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
-	count := min(int(int32(theme[21])), 5)
-	size := float32(mapgenRoomFloat(theme[16])) * 0.5
+	theme := (*mapgenPrefabStartTheme)(unsafe.Pointer(raw))
+	count := min(int(theme.prefabCount), 5)
+	// GAME.EXE 00525DF9 stores the halved radius before selecting starts.
+	size := storeFloat32TowardZero(loadX87Float32(theme.radius) * 0.5)
 	*memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC) = 0
 	legacyWords.mapgenPrefabStartCount_833AF8 = legacyUint32(count)
 	if count <= 0 {
@@ -151,7 +160,7 @@ func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
 	}
 	mapgenShufflePrefabStarts(order[:count], random)
 	positions := mapgenPrefabStarts(count, size, func() int { return random(0, 100) }, func() float32 {
-		return float32(mapgenRandomFloat(-size, size))
+		return storeFloat32TowardZero(mapgenRandomFloat(-size, size))
 	})
 	written := count
 	if count >= 4 {

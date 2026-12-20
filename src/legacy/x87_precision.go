@@ -2,6 +2,8 @@ package legacy
 
 import "math"
 
+const x87IndefiniteFloat64Bits = 0xfff8000000000000
+
 // Explicit conversions separate the original x87 operations and inhibit
 // contraction. Match gameplay precision53/chop without changing thread state.
 //
@@ -66,7 +68,7 @@ func addX87Float32Memory(loaded float64, memory float32) float64 {
 	}
 	operand := float64(memory)
 	if loadedMagnitude == 0x7ff0000000000000 && loaded == -operand {
-		return math.Float64frombits(0xfff8000000000000)
+		return math.Float64frombits(x87IndefiniteFloat64Bits)
 	}
 	return addFloat64TowardZero(loaded, operand)
 }

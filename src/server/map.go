@@ -212,23 +212,24 @@ func (s *serverMap) RemoveObjectFromIndex(indexedObject *Object) {
 	indexedObject.ObjFlags &^= object.FlagPartitioned
 }
 
-func (s *serverMap) RegisterWaypointInMap_5179B0(wp *Waypoint) {
-	if wp.Flags&WaypointFlagInMapIndex != 0 {
+// RegisterWaypointInMap_5179B0 prepends a waypoint to its spatial cell.
+// GAME.EXE PE32 file offset 0x1179B0.
+func (s *serverMap) RegisterWaypointInMap_5179B0(waypoint *Waypoint) {
+	if waypoint.Flags&WaypointFlagInMapIndex != 0 {
 		return
 	}
-	pos := wp.Pos()
-	x := RoundCoord(pos.X)
-	y := RoundCoord(pos.Y)
-	wp.BucketColumn = uint16(int16(x))
-	wp.BucketRow = uint16(int16(y))
-	wp.Flags |= WaypointFlagInMapIndex
-	wp.BucketPrev = nil
-	wp2 := s.bucketByPos[x][y].Waypoints
-	if wp2 != nil {
-		wp2.BucketPrev = wp
+	cell := RoundPos(waypoint.Pos())
+	bucket := &s.bucketByPos[cell.X][cell.Y]
+	if previousHead := bucket.Waypoints; previousHead != nil {
+		previousHead.BucketPrev = waypoint
 	}
-	wp.BucketNext = s.bucketByPos[x][y].Waypoints
-	s.bucketByPos[x][y].Waypoints = wp
+	waypoint.BucketPrev = nil
+	waypoint.BucketNext = bucket.Waypoints
+	bucket.Waypoints = waypoint
+	// 00517A3D records the row and column after linking, then sets bit 1.
+	waypoint.BucketRow = uint16(cell.Y)
+	waypoint.BucketColumn = uint16(cell.X)
+	waypoint.Flags |= WaypointFlagInMapIndex
 }
 
 func (s *serverMap) UnregisterWaypointFromMap_517A70(wp *Waypoint) {

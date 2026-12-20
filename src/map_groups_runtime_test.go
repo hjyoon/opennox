@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -20,11 +19,6 @@ func newMapGroupTestServer(t *testing.T) *Server {
 	s := &Server{Server: new(server.Server)}
 	s.MapGroups.Init()
 	t.Cleanup(func() {
-		for ref := s.MapGroups.StagedGroups; ref != nil; {
-			next := ref.Next
-			alloc.Free(ref)
-			ref = next
-		}
 		s.MapGroups.StagedGroups = nil
 		s.MapGroups.Free()
 	})

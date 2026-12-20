@@ -1,0 +1,5 @@
+[
+  {"Name":"stage-on-empty-list","Fail":"","Kind":3,"Index":4026531856,"Empty":true,"Result":true,"After":{"Staged":"created-ref","Created":{"Kind":3,"Index":4026531856,"Name":"prepared-template","Items":"","Next":"","Prev":""},"CreatedRef":{"Group":"created","Next":"","Prev":""}}},
+  {"Name":"stage-prepends-before-initializing-fields","Fail":"","Kind":2,"Index":11,"Empty":false,"Result":true,"After":{"Staged":"created-ref","Created":{"Kind":2,"Index":11,"Name":"prepared-template","Items":"","Next":"","Prev":""},"CreatedRef":{"Group":"created","Next":"left-ref","Prev":""}}},
+  {"Name":"stage-group-allocation-fails","Fail":"group","Kind":0,"Index":4026531856,"Empty":false,"Result":false,"After":{"Staged":"left-ref","Created":{"Kind":170,"Index":3735928559,"Name":"unused","Items":"second-item","Next":"right","Prev":"left"},"CreatedRef":{"Group":"","Next":"left-ref","Prev":"right-ref"}}}
+]

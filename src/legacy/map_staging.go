@@ -118,24 +118,28 @@ func FreeMapStaging_503F40(srv *server.Server) {
 	freeMapgenWaypointList_503F73(mapStagingOwnsPayloads)
 	FreeMapgenTileList503F40()
 	freeMapgenWallList_503FE2(mapStagingOwnsPayloads)
+	freeMapgenStagedGroups_504024(&srv.MapGroups, mapStagingOwnsPayloads)
+	ResetMapStaging_5028E0(&srv.MapGroups)
+}
 
-	groups := &srv.MapGroups
-	for groupRef := groups.StagedGroups; groupRef != nil; {
-		next := groupRef.Next
-		if mapStagingOwnsPayloads() {
-			for item := groupRef.Group.Items; item != nil; {
+// freeMapgenStagedGroups_504024 releases the payloads still owned by staging.
+// GAME.EXE reads the placement state and the next reference for each group.
+func freeMapgenStagedGroups_504024(groups *server.ServerMapGroups, ownsPayloads func() bool) {
+	for ref := groups.StagedGroups; ref != nil; {
+		owns := ownsPayloads()
+		next := ref.Next
+		if owns {
+			for item := ref.Group.Items; item != nil; {
 				nextItem := item.NextItem
 				groups.AllocItem.FreeObjectFirst(item)
 				item = nextItem
 			}
-			groups.AllocGroup.FreeObjectFirst(groupRef.Group)
+			groups.AllocGroup.FreeObjectFirst(ref.Group)
 		}
-		alloc.Free(groupRef)
-		groupRef = next
+		ref = next
 	}
 	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
 	groups.StagedGroups = nil
-	ResetMapStaging_5028E0(groups)
 }
 
 func mapObjectListAdd5048A0(object *server.Object) *mapStagedObject {

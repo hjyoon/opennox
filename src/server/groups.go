@@ -78,14 +78,13 @@ func (s *ServerMapGroups) NextMapGroupIndex() uint32 {
 // StageMapGroup_504600 puts a generated group in the area template list.
 // GAME.EXE PE32 file offset 0x104600.
 func (s *ServerMapGroups) StageMapGroup_504600(name string, index uint32, kind uint8) {
+	ref := new(MapGroupRef)
 	group := s.allocMapGroup_57C330()
 	if group == nil {
 		return
 	}
-	ref, _ := alloc.New(MapGroupRef{})
 	ref.Group = group
 	ref.Next = s.StagedGroups
-	ref.Prev = nil
 	if head := s.StagedGroups; head != nil {
 		head.Prev = ref
 	}
@@ -238,6 +237,7 @@ const (
 	MapGroupGroups    = MapGroupKind(3)
 )
 
+// MapGroupRef is a Go-owned staging link. Groups and members use their native-layout pools.
 type MapGroupRef struct {
 	Group *MapGroup    // PE32 +0x00. Group pointer stored at 00504620.
 	Next  *MapGroupRef // PE32 +0x04. Next staged reference stored at 00504631.

@@ -1,0 +1,10 @@
+[
+  {"Name":"transparent wall clears front bit","Index":0,"Flags":0,"Initial":2,"Orientation":0,"Center":[333,340],"Grid":[14,14],"Queue":[],"Occluders":[],"After":1},
+  {"Name":"transparent wall sets front bit","Index":2,"Flags":0,"Initial":0,"Orientation":1,"Center":[333,310],"Grid":[14,14],"Queue":[],"Occluders":[],"After":3},
+  {"Name":"retained row queues a transparent wall","Index":79,"Flags":4,"Initial":0,"Orientation":1,"Center":[333,340],"Grid":[14,14],"Queue":[[14,14]],"Occluders":[],"After":1},
+  {"Name":"retained row blocks a downward line","Index":79,"Flags":1,"Initial":0,"Orientation":0,"Center":[333,370],"Grid":[14,14],"Queue":[],"Occluders":[[14,14,9]],"After":0},
+  {"Name":"retained row blocks an upward line","Index":17,"Flags":1,"Initial":0,"Orientation":1,"Center":[360,370],"Grid":[14,14],"Queue":[],"Occluders":[[14,14,6]],"After":0},
+  {"Name":"nearby window preserves sight","Index":79,"Flags":1,"Initial":64,"Orientation":0,"Center":[392,333],"Grid":[14,14],"Queue":[],"Occluders":[],"After":65},
+  {"Name":"window at radius still blocks sight","Index":79,"Flags":1,"Initial":64,"Orientation":0,"Center":[393,333],"Grid":[14,14],"Queue":[],"Occluders":[[14,14,9]],"After":64},
+  {"Name":"blocking bit takes precedence over queue bit","Index":2,"Flags":5,"Initial":0,"Orientation":1,"Center":[360,370],"Grid":[14,14],"Queue":[],"Occluders":[[14,14,6]],"After":0}
+]

@@ -82,7 +82,7 @@ func (c *Client) BuildSightPolygon_496150(viewport *noxrender.Viewport) {
 	c.Sight.resetSightFrame_496157(viewport)
 	c.Sight.addViewportSightBounds_498030(viewport)
 	c.collectDrawableOccluders_497260(viewport)
-	c.Sight.collectSightWalls_496150(viewport, &c.Server.Walls, c.Server.WallDirectionAt_57B500, c.AppendDepthSortedWall)
+	c.Sight.collectSightWalls_496150(viewport, c.Server, c.AppendDepthSortedWall)
 	c.Sight.resolvePendingSightSpans_498110()
 	c.Sight.emitSightPolygon_496150(viewport, &c.Server.Walls, func() {
 		if c.Debug.ShowSight {
@@ -355,7 +355,8 @@ const sightWallSegmentMasksOffset_5AE7E4 = 0x5AE7E4 - 0x587000
 
 // collectSightWalls_496150 visits one parity of wall cells on each row.
 // GAME.EXE PE32 file offsets 0x096224 through 0x0963FE.
-func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, walls WallChecker, wallDirection func(pos image.Point, flags byte) int8, queueWall func(w *server.Wall)) {
+func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, world *server.Server, queueWall func(w *server.Wall)) {
+	walls := &world.Walls
 	worldLeft := int32(viewport.World.Min.X)
 	worldTop := int32(viewport.World.Min.Y)
 	viewWidth := int32(viewport.Size.X)
@@ -376,15 +377,19 @@ func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, wal
 		for cellIndex := 0; cellIndex < int(visibleGridWidth-rowParity+2)/2; cellIndex++ {
 			gridX := int(rowParity + firstGridX + 2*int32(cellIndex))
 			wallX := int32(common.GridStep * gridX)
-			cell := walls.GetWallAtGrid(image.Pt(gridX, gridY))
+			grid := image.Pt(gridX, gridY)
+			cell := walls.GetWallAtGrid(grid)
 			if cell == nil {
 				continue
 			}
-			wallOrientation := wallDirection(image.Pt(gridX, gridY), server.WallDirectionIncludeWindows)
+			wallOrientation := world.WallDirectionAt_57B500(grid, server.WallDirectionIncludeWindows)
 			if wallOrientation == -1 {
 				continue
 			}
-			definition := walls.DefByInd(int(cell.TileIndex))
+			definition := walls.DefinitionSlot_410D40(int(cell.TileIndex))
+			if definition == nil {
+				continue
+			}
 			if definition.Flags&server.WallDefBlocksSight == 0 {
 				cell.WallFlags |= server.WallFlagDrawThisPass
 				if int(cell.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {

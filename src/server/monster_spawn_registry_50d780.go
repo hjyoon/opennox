@@ -184,15 +184,11 @@ func (s *Server) MonsterSpawnRegister50E030(generator, spawned *Object, runtime 
 		}
 		if glyph != nil {
 			data := glyph.InitDataGlyph()
-			spells := [...]uint32{spawnedUpdate.BomberGlyphSpell1, spawnedUpdate.BomberGlyphSpell2, spawnedUpdate.BomberGlyphSpell3}
-			copy(data.Spells[:3], spells[:])
-			data.SpellsCnt = 0
-			for i := 0; i < 3; i++ {
-				if data.Spells[i] != 0 {
-					data.SpellsCnt++
-				}
-			}
+			spells := spawnedUpdate.BomberGlyphSpells()
+			// 0050E0B2 copies all three slots, including any empty slot.
+			copy(data.Spells[:], spells[:])
 			data.SpellArg = SpellAcceptArg{Pos: spawned.WorldPosition}
+			data.SetSpellCount(spells.Count())
 		}
 		if runtime.InventoryPut != nil {
 			runtime.InventoryPut(spawned, glyph, 1)

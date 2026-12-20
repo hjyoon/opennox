@@ -125,7 +125,7 @@ func (s *Server) monsterGeneratorNativeDeps54E930(
 		register: func(generator, spawned *Object) bool {
 			return s.MonsterSpawnRegister50E030(generator, spawned, MonsterSpawnRegisterRuntime50E030{
 				CreateGlyph: func() *Object {
-					return s.NewObjectByTypeInd(s.Types.GlyphID())
+					return s.NewObjectByTypeID("Glyph")
 				},
 				InventoryPut: runtime.InventoryPut,
 			})

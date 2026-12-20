@@ -68,7 +68,7 @@ func sub_50DFB0(obj, player *C.nox_object_t) {
 func sub_50E030(generator, spawned *C.nox_object_t) C.int {
 	s := GetServer().S()
 	return C.int(bool2int(s.MonsterSpawnRegister50E030(asObjectS(generator), asObjectS(spawned), server.MonsterSpawnRegisterRuntime50E030{
-		CreateGlyph:  func() *server.Object { return s.NewObjectByTypeInd(s.Types.GlyphID()) },
+		CreateGlyph:  func() *server.Object { return s.NewObjectByTypeID("Glyph") },
 		InventoryPut: func(owner, item *server.Object, report int32) { inventoryPutImpl4F3070(owner, item, report != 0) },
 	})))
 }

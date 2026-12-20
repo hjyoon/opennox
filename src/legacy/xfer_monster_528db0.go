@@ -194,7 +194,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 		if noxflags.HasGame(noxflags.GameMapEditor) || !RestoreSoloMapPending_4DB240() {
 			monsterOnSpawnNative529BC0(obj, obj.Server)
 		}
-		monsterEnsureGlyph528DB0(obj)
+		restoreMonsterMapGlyph529AE3(obj, ud)
 	}
 	obj.StateFrame = savedStateFrame
 	return nil
@@ -815,36 +815,34 @@ func monsterXferVoice528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateDat
 	return nil
 }
 
-func monsterEnsureGlyph528DB0(obj *server.Object) {
+func restoreMonsterMapGlyph529AE3(obj *server.Object, update *server.MonsterUpdateData) {
 	if obj == nil || !obj.Class().Has(object.ClassMonster) || !obj.MonsterClass().Has(object.MonsterBomber) {
 		return
 	}
-	ud := obj.UpdateDataMonster()
-	glyphType := obj.Server().Types.GlyphID()
+	srv := obj.Server()
+	glyphType := srv.Types.GlyphID()
+	hasGlyph := false
 	for item := obj.InvFirstItem; item != nil; item = item.InvNextItem {
 		if int(item.TypeInd) == glyphType {
+			hasGlyph = true
+		}
+	}
+	count := update.BomberGlyphSpells().Count()
+	if hasGlyph || count == 0 {
+		return
+	}
+	glyph := srv.NewObjectByTypeID("Glyph")
+	if glyph != nil {
+		if glyph.InitData == nil {
 			return
 		}
+		data := glyph.InitDataGlyph()
+		// 00529B72 reads the live slots after allocation and copies the
+		// prefix of the length counted before allocation.
+		spells := update.BomberGlyphSpells()
+		copy(data.Spells[:count], spells[:count])
+		data.SetSpellCount(count)
+		data.SpellArg = server.SpellAcceptArg{Pos: obj.Pos()}
 	}
-	spells := [...]uint32{ud.BomberGlyphSpell1, ud.BomberGlyphSpell2, ud.BomberGlyphSpell3}
-	count := 0
-	for _, id := range spells {
-		if id != 0 {
-			count++
-		}
-	}
-	if count == 0 {
-		return
-	}
-	glyph := obj.Server().NewObjectByTypeID("Glyph")
-	if glyph == nil || glyph.InitData == nil {
-		return
-	}
-	data := glyph.InitDataGlyph()
-	for i := 0; i < count; i++ {
-		data.Spells[i] = spells[i]
-	}
-	data.SpellsCnt = uint32(count)
-	data.SpellArg = server.SpellAcceptArg{Pos: obj.Pos()}
 	PutInventoryItem_4F3070(obj, glyph, 1)
 }

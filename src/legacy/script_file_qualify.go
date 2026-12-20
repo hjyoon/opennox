@@ -3,6 +3,8 @@ package legacy
 import (
 	"io"
 	"os"
+	"runtime"
+	"strconv"
 
 	"github.com/opennox/libs/ifs"
 
@@ -90,7 +92,10 @@ func scriptQualifyFilePosition(file *binfile.File) int64 {
 	if err != nil {
 		return -1
 	}
-	return mapgenArchiveNativeLong(position)
+	if runtime.GOOS == "windows" || strconv.IntSize == 32 {
+		return int64(int32(position))
+	}
+	return position
 }
 
 func qualifyMapgenScriptFile(sourceName string, offset [2]int32) bool {

@@ -5,8 +5,6 @@ import (
 	"io"
 	"math"
 	"os"
-	"runtime"
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
@@ -189,11 +187,8 @@ func readMapgenArchiveIndex_502B10() int32 {
 			return 0
 		}
 		afterLength, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(0, io.SeekCurrent)
-		if err != nil {
-			return 0
-		}
-		afterLength = mapgenArchiveNativeLong(afterLength)
-		if afterLength < 4 || uint64(afterLength-4) > math.MaxUint32 {
+		// The PE32 index obtains this position through signed 32-bit ftell.
+		if err != nil || afterLength < 4 || afterLength > math.MaxInt32 {
 			return 0
 		}
 		var one [1]byte
@@ -317,13 +312,6 @@ func initializeMapgenAreaArchive_4D39F0(directory string) int32 {
 	return result
 }
 
-func mapgenArchiveNativeLong(n int64) int64 {
-	if runtime.GOOS == "windows" || strconv.IntSize == 32 {
-		return int64(int32(n))
-	}
-	return n
-}
-
 // lookupMapgenArchiveRecord_5029A0 finds a name with the original case folding.
 // GAME.EXE PE32 file offset 0x1029A0.
 func lookupMapgenArchiveRecord_5029A0(name *byte) int32 {
@@ -377,8 +365,8 @@ func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
 		return nil
 	}
 	record := mapgenArchiveRecordAt(uint32(index))
-	offset := binary.LittleEndian.Uint32(record.fileOffset[:])
-	_, _ = nativeFileByHandle(mapStaging.archiveHandle).Seek(mapgenArchiveNativeLong(int64(offset)), io.SeekStart)
+	offset := int32(binary.LittleEndian.Uint32(record.fileOffset[:]))
+	_, _ = nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(offset), io.SeekStart)
 	return mapStaging.archiveHandle
 }
 

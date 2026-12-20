@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -12,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -146,6 +148,68 @@ func TestMapgenArchivePathBuffersAgainstGameEXE(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestMapgenArchiveSeekAgainstGameEXE(t *testing.T) {
+	// GAME.EXE 00502E10 sends the record offset to fseek as a signed DWORD.
+	// The file handle remains the return value when fseek fails.
+	file, err := os.CreateTemp(t.TempDir(), "archive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stream := binfile.NewFile(file)
+	oldArchive, oldHandle := *mapArchive, mapStaging.archiveHandle
+	record, free := alloc.New(mapgenArchiveRecord{})
+	handles.InitHigh()
+	handle := newNativeFileHandle(stream)
+	mapArchive.archiveRecords, mapArchive.archiveRecordCount = record, 1
+	t.Cleanup(func() {
+		*mapArchive, mapStaging.archiveHandle = oldArchive, oldHandle
+		closeNativeFileHandle(handle)
+		handles.Release()
+		free()
+	})
+
+	const start = 37
+	for _, tc := range []struct {
+		name     string
+		index    int32
+		word     uint32
+		position int64
+		closed   bool
+		seekErr  bool
+	}{
+		{name: "start", word: 0, position: 0},
+		{name: "ordinary", word: 17, position: 17},
+		{name: "max_signed", word: math.MaxInt32, position: math.MaxInt32},
+		{name: "min_signed", word: 0x80000000, position: start, seekErr: true},
+		{name: "negative_one", word: math.MaxUint32, position: start, seekErr: true},
+		{name: "missing_index", index: -1, position: start},
+		{name: "one_past", index: 1, position: start},
+		{name: "closed", position: start, closed: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := stream.Seek(start, io.SeekStart); err != nil {
+				t.Fatal(err)
+			}
+			mapStaging.archiveHandle = handle
+			if tc.closed {
+				mapStaging.archiveHandle = nil
+			}
+			binary.LittleEndian.PutUint32(record.fileOffset[:], tc.word)
+			returned := seekMapgenArchiveRecord_502E10(tc.index)
+			var wantHandle unsafe.Pointer
+			if tc.index == 0 && !tc.closed {
+				wantHandle = handle
+			}
+			if returned != wantHandle || (stream.Err != nil) != tc.seekErr {
+				t.Errorf("seek returned %p (want %p), error = %v", returned, wantHandle, stream.Err)
+			}
+			if position, err := file.Seek(0, io.SeekCurrent); position != tc.position || err != nil {
+				t.Errorf("file position = %d (want %d), error = %v", position, tc.position, err)
+			}
+		})
 	}
 }
 

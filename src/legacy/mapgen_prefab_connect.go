@@ -160,12 +160,11 @@ func mapgenConnectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPref
 	return true
 }
 
-func connectMapgenPrefabs(theme *mapgenDecorByte) bool {
+func connectMapgenPrefabs(theme *mapgenPrefabTheme) bool {
 	if theme == nil {
 		return false
 	}
-	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
-	return mapgenConnectPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRankedRoom) bool {
+	return mapgenConnectPrefabs(theme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRankedRoom) bool {
 		return connectMapgenPrefabToRoom_54B2D0(prefab, side, candidate) != 0
 	})
 }

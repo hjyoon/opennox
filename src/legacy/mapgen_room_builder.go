@@ -54,14 +54,14 @@ func mapgenBuildBackdrop(theme *mapgenDecorByte, access mapgenBackdropAccess) {
 func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 	makeMapgenStartingRoom(&theme.mapgenThemeAlgorithm)
 	legacyTheme := (*mapgenDecorByte)(unsafe.Pointer(theme))
-	if !placeMapgenInitialPrefabs(legacyTheme) {
+	if !placeMapgenInitialPrefabs(&theme.mapgenPrefabTheme) {
 		return 2
 	}
 	mapgenExpandStartingRooms()
-	if !connectMapgenPrefabs(legacyTheme) {
+	if !connectMapgenPrefabs(&theme.mapgenPrefabTheme) {
 		return 2
 	}
-	if !placeMapgenPrefabs(legacyTheme) {
+	if !placeMapgenPrefabs(theme) {
 		return 0
 	}
 	rankMapgenStartingRooms_4D45D1()

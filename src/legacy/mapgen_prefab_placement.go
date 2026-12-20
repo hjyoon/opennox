@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -56,14 +54,16 @@ func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, runtime mapgenPrefabF
 	return true
 }
 
-func placeMapgenPrefabs(theme *mapgenDecorByte) bool {
-	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
-	return mapgenFinalizePrefabs526830(prefabTheme, mapgenPrefabFinalization{
+func placeMapgenPrefabs(theme *mapgenThemeRecord) bool {
+	if theme == nil {
+		return false
+	}
+	return mapgenFinalizePrefabs526830(&theme.mapgenPrefabTheme, mapgenPrefabFinalization{
 		selectArchive: selectMapgenArchiveRecord_502D70,
 		firstObject:   firstMapgenStagedObject,
 		nextObject:    nextMapgenStagedObject,
 		removeObject:  removeMapgenStagedObject,
-		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), ref) },
+		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(theme, ref) },
 		place:         func(x, y float32) bool { return mapgenPlaceEntry503B30(x, y) },
 	})
 }

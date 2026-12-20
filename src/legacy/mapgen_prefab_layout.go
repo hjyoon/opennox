@@ -291,12 +291,11 @@ func mapgenInitialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefa
 	return true
 }
 
-func placeMapgenInitialPrefabs(theme *mapgenDecorByte) bool {
+func placeMapgenInitialPrefabs(theme *mapgenPrefabTheme) bool {
 	if theme == nil {
 		return false
 	}
-	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
-	return mapgenInitialPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom_526100(&prefabTheme.mapgenThemeAlgorithm, prefab) != 0
+	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
+		return makeMapgenPrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab) != 0
 	})
 }

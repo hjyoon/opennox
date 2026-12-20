@@ -31,7 +31,7 @@ func TestMapgenHallRecordAgainstGameEXE(t *testing.T) {
 		}
 		raw := unsafe.Pointer(hall)
 		words := *(*[mapgenRoomRecordSize / 4]uint32)(raw)
-		freeMapgenRoom(raw)
+		mapgenReleaseListedRoom(hall)
 		if head := [9]uint32(words[:9]); head != entry.Words {
 			t.Errorf("kind %d width %d depth %d record = %08x, want %08x", entry.Kind, entry.Width, entry.Depth, head, entry.Words)
 		}

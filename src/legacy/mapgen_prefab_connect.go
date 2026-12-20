@@ -3,7 +3,6 @@ package legacy
 import (
 	"cmp"
 	"slices"
-	"unsafe"
 )
 
 type mapgenPrefabCandidate struct {
@@ -72,8 +71,8 @@ type mapgenPrefabReplacementAccess struct {
 	remove   func(*mapgenRoomRecord) int32
 	release  func(*mapgenRoomRecord)
 	allocate func(int32, int32) *mapgenRoomRecord
-	position func(*legacyUint32, *mapgenWaypointPoint)
-	list     func(*legacyUint32)
+	position func(*mapgenRoomRecord, *mapgenWaypointPoint)
+	list     func(*mapgenRoomRecord)
 }
 
 func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefabReplacementAccess) bool {
@@ -104,7 +103,7 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 	if room == nil {
 		return false
 	}
-	access.position((*legacyUint32)(unsafe.Pointer(room)), &position)
+	access.position(room, &position)
 
 	// 005267A7 and 005267B3 reread the room after positioning and listing.
 	// A cleared reference falls back to the room just allocated.
@@ -112,7 +111,7 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 	if listed == nil {
 		listed = room
 	}
-	access.list((*legacyUint32)(unsafe.Pointer(listed)))
+	access.list(listed)
 	flagged := mapgenRoomByToken(prefab.room)
 	if flagged == nil {
 		flagged = room
@@ -126,8 +125,10 @@ func mapgenConnectPrefabs(theme *mapgenPrefabTheme, connect func(*mapgenThemePre
 		remove:   removeMapgenListedRoom,
 		release:  mapgenReleaseListedRoom,
 		allocate: allocateMapgenRoom,
-		position: setMapgenRoomPosBits,
-		list:     mapgenListRoom,
+		position: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
+			setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, point)
+		},
+		list: func(room *mapgenRoomRecord) { addMapgenListedRoom(room) },
 	}, connect)
 }
 

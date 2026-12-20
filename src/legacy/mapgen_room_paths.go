@@ -92,22 +92,22 @@ func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRoo
 			return
 		}
 		var from, to mapgenWaypointPoint
-		mapgenHallPointOnEdge((*mapgenDecorByte)(unsafe.Pointer(neighbor)), &from, true)
+		mapgenHallPointOnEdge(neighbor, &from, true)
 		addMapgenRoomPoint_522CA0(room, &from)
-		mapgenHallPointCenter(&neighbor.mapgenRoomGeometry, &to)
+		mapgenHallPointCenter(neighbor, &to)
 		mapgenConnectRoomWaypointPair(theme, &from, &to)
 	})
 }
 
 func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRecord) {
 	var from mapgenWaypointPoint
-	mapgenHallPointCenter(&hall.mapgenRoomGeometry, &from)
+	mapgenHallPointCenter(hall, &from)
 	mapgenVisitRoomNeighbors(hall, true, func(neighbor *mapgenRoomRecord, _ legacyInt32) {
 		var to mapgenWaypointPoint
 		if mapgenIsHall(uint32(neighbor.kind)) {
-			mapgenHallPointCenter(&neighbor.mapgenRoomGeometry, &to)
+			mapgenHallPointCenter(neighbor, &to)
 		} else {
-			mapgenHallPointOnEdge((*mapgenDecorByte)(unsafe.Pointer(hall)), &to, false)
+			mapgenHallPointOnEdge(hall, &to, false)
 			addMapgenRoomPoint_522CA0(neighbor, &to)
 		}
 		mapgenConnectRoomWaypointPair(theme, &from, &to)

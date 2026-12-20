@@ -38,7 +38,7 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 	room, freeRoom := alloc.New(mapgenRoomRecord{})
 	defer freeRoom()
 	raw := unsafe.Pointer(room)
-	roomToken := registerMapgenPointer(raw)
+	roomToken := mapgenRoomToken(room)
 	defer forgetMapgenPointer(raw)
 	neighbors, freeNeighbors := alloc.New([2]mapgenRoomRecord{})
 	defer freeNeighbors()
@@ -67,10 +67,9 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 				if entry.Kind == 2 || entry.Kind == 3 {
 					direction = 0
 				}
-				links := (*mapgenRoomRecord)(raw)
 				for i, neighborKind := range entry.Links {
 					if neighborKind != 0 {
-						links.links[direction+i][0] = neighborTokens[i]
+						room.links[direction+i][0] = neighborTokens[i]
 					}
 				}
 				point := &mapgenWaypointPoint{x: 3, y: 4}
@@ -78,9 +77,9 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 					point = (*mapgenWaypointPoint)(unsafe.Add(raw, entry.Alias))
 				}
 				if operation == 2 {
-					mapgenHallPointCenter(&room.mapgenRoomGeometry, point)
+					mapgenHallPointCenter(room, point)
 				} else {
-					got := uint32(mapgenHallPointOnEdge((*mapgenDecorByte)(raw), point, operation == 1))
+					got := uint32(mapgenHallPointOnEdge(room, point, operation == 1))
 					wantWord := uint32(entry.Returns[operation])
 					if entry.Returns[operation] == -1 {
 						wantWord = roomToken

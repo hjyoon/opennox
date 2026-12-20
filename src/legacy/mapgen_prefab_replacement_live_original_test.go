@@ -116,10 +116,10 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 			record(mapgenPrefabReplacementEvent{Kind: "allocate", Cells: [2]int32{width, height}})
 			return &rooms[1]
 		},
-		position: func(room *legacyUint32, point *mapgenWaypointPoint) {
+		position: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 			record(mapgenPrefabReplacementEvent{Kind: "position", Room: addresses[unsafe.Pointer(room)], Point: mapgenWaypointBits(*point)})
 		},
-		list: func(room *legacyUint32) {
+		list: func(room *mapgenRoomRecord) {
 			record(mapgenPrefabReplacementEvent{Kind: "list", Room: addresses[unsafe.Pointer(room)]})
 		},
 	}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool {

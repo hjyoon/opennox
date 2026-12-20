@@ -53,17 +53,17 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 				forgetMapgenPointer(unsafe.Pointer(old))
 				forgetMapgenPointer(unsafe.Pointer(next))
 			})
-			pointers := map[unsafe.Pointer]string{unsafe.Pointer(old): "old", unsafe.Pointer(next): "new"}
+			pointers := map[*mapgenRoomRecord]string{old: "old", next: "new"}
 			tokens := map[uint32]string{oldToken: "old", nextToken: "new"}
 
 			var calls []replacementCall
 			result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
 				remove: func(room *mapgenRoomRecord) int32 {
-					calls = append(calls, replacementCall{Kind: "remove", Room: pointers[unsafe.Pointer(room)]})
+					calls = append(calls, replacementCall{Kind: "remove", Room: pointers[room]})
 					return 1
 				},
 				release: func(room *mapgenRoomRecord) {
-					calls = append(calls, replacementCall{Kind: "release", Room: pointers[unsafe.Pointer(room)]})
+					calls = append(calls, replacementCall{Kind: "release", Room: pointers[room]})
 					forgetMapgenPointer(unsafe.Pointer(room))
 					if size := entry.AfterReleaseSize; size != nil {
 						prefab.width, prefab.height = math.Float32frombits(size[0]), math.Float32frombits(size[1])
@@ -73,14 +73,14 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 					calls = append(calls, replacementCall{Kind: "allocate", Cells: [2]int32{width, height}, PrefabRoom: tokens[prefab.room]})
 					return next
 				},
-				position: func(room *legacyUint32, point *mapgenWaypointPoint) {
+				position: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 					calls = append(calls, replacementCall{
-						Kind: "position", Room: pointers[unsafe.Pointer(room)],
+						Kind: "position", Room: pointers[room],
 						Point: mapgenWaypointBits(*point), PrefabRoom: tokens[prefab.room],
 					})
 				},
-				list: func(room *legacyUint32) {
-					calls = append(calls, replacementCall{Kind: "list", Room: pointers[unsafe.Pointer(room)], PrefabRoom: tokens[prefab.room]})
+				list: func(room *mapgenRoomRecord) {
+					calls = append(calls, replacementCall{Kind: "list", Room: pointers[room], PrefabRoom: tokens[prefab.room]})
 				},
 			}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool {
 				t.Fatal("fixture attempted to connect a room without an exit marker")

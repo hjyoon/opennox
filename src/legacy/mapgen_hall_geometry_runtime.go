@@ -1,9 +1,6 @@
 package legacy
 
-import (
-	"math"
-	"unsafe"
-)
+import "math"
 
 func mapgenHallMidpoint(first, last legacyUint32) mapgenDecorFloat {
 	sum := addX87Float32Memory(loadX87Float32(float32(mapgenRoomFloat(last))), float32(mapgenRoomFloat(first)))
@@ -20,12 +17,11 @@ func mapgenHallHalfWidthOffset(edge, width legacyUint32, subtract bool) mapgenDe
 }
 
 // GAME.EXE 00523C30 and 00523CB0 return an edge word only for hall kind 2.
-func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, far bool) legacyInt32 {
-	result := legacyInt32(registerMapgenPointer(unsafe.Pointer(room)))
-	if room == nil || point == nil {
+func mapgenHallPointOnEdge(hall *mapgenRoomRecord, point *mapgenWaypointPoint, far bool) legacyInt32 {
+	result := legacyInt32(mapgenRoomToken(hall))
+	if hall == nil || point == nil {
 		return result
 	}
-	hall := (*mapgenRoomGeometry)(unsafe.Pointer(room))
 	switch hall.kind {
 	case 2, 3:
 		edge := mapgenBoundMinY
@@ -49,14 +45,13 @@ func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, fa
 	return result
 }
 
-func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint) {
-	links := (*mapgenRoomRecord)(unsafe.Pointer(hall))
+func mapgenHallPointCenter(hall *mapgenRoomRecord, point *mapgenWaypointPoint) {
 	direction := 2
 	if hall.kind == 2 || hall.kind == 3 {
 		direction = 0
 	}
-	first := mapgenRoomByToken(links.links[direction][0])
-	second := mapgenRoomByToken(links.links[direction+1][0])
+	first := mapgenRoomByToken(hall.links[direction][0])
+	second := mapgenRoomByToken(hall.links[direction+1][0])
 	if first != nil && second != nil && first.kind == 1 && second.kind == 1 {
 		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
 		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])

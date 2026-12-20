@@ -1,7 +1,5 @@
 package legacy
 
-import "unsafe"
-
 func mapgenIsHall(kind uint32) bool {
 	return kind >= 2 && kind <= 5
 }
@@ -50,14 +48,6 @@ func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgen
 	return allocateMapgenHall(kind, size, depth)
 }
 
-func setMapgenRoomPosBits(room *legacyUint32, position *mapgenWaypointPoint) {
-	setMapgenRoomPosition_521880((*mapgenRoomGeometry)(unsafe.Pointer(room)), position)
-}
-
-func mapgenListRoom(room *legacyUint32) {
-	addMapgenListedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
-}
-
 func mapgenLinkRoomBoth(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
 	mapgenLinkRoomsBoth(room, neighbor, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
 }
@@ -68,10 +58,4 @@ func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {
 
 func rollMapgenRange(low, high legacyInt32) legacyInt32 {
 	return legacyInt32(mapgenRandomRange(int32(low), int32(high)))
-}
-
-func freeMapgenRoom(raw unsafe.Pointer) {
-	if raw != nil {
-		mapgenReleaseListedRoom((*mapgenRoomRecord)(raw))
-	}
 }

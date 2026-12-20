@@ -2,12 +2,9 @@ package server
 
 type MonsterGenUpdateData struct {
 	SpawnTemplates        [12]*Object    // PE32 +0x00. Three groups of four, selected by 0054EB4C.
-	ScriptDamageFlags     uint32         // PE32 +0x30. 004E27D0 dispatches the generator damage callback.
-	ScriptDamageFunc      uint32         // PE32 +0x34.
-	ScriptDeathFlags      uint32         // PE32 +0x38. 0054CB10 dispatches the generator death callback.
-	ScriptDeathFunc       uint32         // PE32 +0x3C.
-	ScriptSpawnFlags      uint32         // PE32 +0x40. 0054F070 dispatches the callback after creating the monster.
-	ScriptSpawnFunc       uint32         // PE32 +0x44.
+	ScriptDamage          ScriptCallback // PE32 +0x30. 004E27D0 dispatches the generator damage callback.
+	ScriptDeath           ScriptCallback // PE32 +0x38. 0054CB10 dispatches the generator death callback.
+	ScriptSpawn           ScriptCallback // PE32 +0x40. 0054F070 dispatches the callback after creating the monster.
 	ScriptCollision       ScriptCallback // PE32 +0x48.
 	SpawnRate             [3]uint8       // 20, 80; normal-mode selector per generator group
 	QuestSpawnRate        [3]uint8       // 20, 83; Quest selector per generator group

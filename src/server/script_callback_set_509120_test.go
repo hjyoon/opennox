@@ -40,12 +40,12 @@ func newScriptCallbackFixture509120(class object.Class) *scriptCallbackFixture50
 	f.monster.ScriptEndOfWaypoint = ScriptCallback{Flags: 0x30000009, Func: -309}
 	f.monster.ScriptLostEnemy = ScriptCallback{Flags: 0x3000000a, Func: -310}
 	f.hole.Script = ScriptCallback{Flags: 0x40000001, Func: -401}
-	f.generator.ScriptDamageFlags = 0x51000001
-	f.generator.ScriptDamageFunc = 0x52000002
-	f.generator.ScriptDeathFlags = 0x53000003
-	f.generator.ScriptDeathFunc = 0x54000004
-	f.generator.ScriptSpawnFlags = 0x55000005
-	f.generator.ScriptSpawnFunc = 0x56000006
+	f.generator.ScriptDamage.Flags = 0x51000001
+	f.generator.ScriptDamage.Func = 0x52000002
+	f.generator.ScriptDeath.Flags = 0x53000003
+	f.generator.ScriptDeath.Func = 0x54000004
+	f.generator.ScriptSpawn.Flags = 0x55000005
+	f.generator.ScriptSpawn.Func = 0x56000006
 	f.generator.ScriptCollision = ScriptCallback{Flags: 0x57000007, Func: -507}
 
 	switch {
@@ -87,12 +87,9 @@ func (f *scriptCallbackFixture509120) state509120() map[string]scriptCallbackSta
 	add("monster-lost", &f.monster.ScriptLostEnemy)
 	add("hole", &f.hole.Script)
 	add("generator-collision", &f.generator.ScriptCollision)
-	state["generator-52"] = scriptCallbackState509120{function: f.generator.ScriptDamageFunc}
-	state["generator-60"] = scriptCallbackState509120{function: f.generator.ScriptDeathFunc}
-	state["generator-68"] = scriptCallbackState509120{function: f.generator.ScriptSpawnFunc}
-	state["generator-adjacent-48"] = scriptCallbackState509120{function: f.generator.ScriptDamageFlags}
-	state["generator-adjacent-56"] = scriptCallbackState509120{function: f.generator.ScriptDeathFlags}
-	state["generator-adjacent-64"] = scriptCallbackState509120{function: f.generator.ScriptSpawnFlags}
+	add("generator-damage", &f.generator.ScriptDamage)
+	add("generator-death", &f.generator.ScriptDeath)
+	add("generator-spawn", &f.generator.ScriptSpawn)
 	return state
 }
 
@@ -125,9 +122,9 @@ func scriptCallbackCases509120() []struct {
 		{name: "monster_waypoint", class: object.ClassMonster, event: 11, offset: 1664, target: "monster-waypoint"},
 		{name: "hole", class: object.ClassHole, event: 12, offset: 128, target: "hole"},
 		{name: "monster_lost", class: object.ClassMonster, event: 13, offset: 1792, target: "monster-lost"},
-		{name: "generator_52", class: object.ClassMonsterGenerator, event: 15, offset: 1920, target: "generator-52"},
-		{name: "generator_60", class: object.ClassMonsterGenerator, event: 16, offset: 2048, target: "generator-60"},
-		{name: "generator_68", class: object.ClassMonsterGenerator, event: 17, offset: 2304, target: "generator-68"},
+		{name: "generator_damage", class: object.ClassMonsterGenerator, event: 15, offset: 1920, target: "generator-damage"},
+		{name: "generator_death", class: object.ClassMonsterGenerator, event: 16, offset: 2048, target: "generator-death"},
+		{name: "generator_spawn", class: object.ClassMonsterGenerator, event: 17, offset: 2304, target: "generator-spawn"},
 		{name: "generator_collision", class: object.ClassMonsterGenerator, event: 18, offset: 2176, target: "generator-collision"},
 	}
 }
@@ -333,14 +330,14 @@ func TestScriptCallbackSet509120CachesCallbackDataBeforeIndexLookup(t *testing.T
 	t.Run("generator", func(t *testing.T) {
 		f := newScriptCallbackFixture509120(object.ClassMonsterGenerator)
 		var replacement MonsterGenUpdateData
-		replacement.ScriptDamageFunc = ^uint32(0)
+		replacement.ScriptDamage.Func = -1
 		scriptCallbackSet509120(&f.object, 15, "Generate", false, func(string) int32 {
 			f.object.UpdateData = unsafe.Pointer(&replacement)
 			return 74
 		})
-		if f.generator.ScriptDamageFunc != 74 || replacement.ScriptDamageFunc != ^uint32(0) {
-			t.Fatalf("callbacks = original %d / replacement %d, want 74 / %d",
-				f.generator.ScriptDamageFunc, replacement.ScriptDamageFunc, ^uint32(0))
+		if f.generator.ScriptDamage.Func != 74 || replacement.ScriptDamage.Func != -1 {
+			t.Fatalf("callbacks = original %d / replacement %d, want 74 / -1",
+				f.generator.ScriptDamage.Func, replacement.ScriptDamage.Func)
 		}
 	})
 }

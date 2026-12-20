@@ -114,7 +114,7 @@ func TestMonsterGeneratorDamageCachesScriptAndReloadsHealth4E27D0(t *testing.T) 
 		},
 		Script: func(block *ScriptCallback, gotSource, gotTarget *Object, event ScriptEventType) {
 			calls = append(calls, "script")
-			wantBlock := (*ScriptCallback)(unsafe.Pointer(&initialUpdate.ScriptDamageFlags))
+			wantBlock := &initialUpdate.ScriptDamage
 			if block != wantBlock || gotSource != source || gotTarget != target || event != NoxEventGeneratorDamage {
 				t.Fatalf("script args = %p/%p/%p/%d", block, gotSource, gotTarget, event)
 			}

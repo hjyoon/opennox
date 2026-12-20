@@ -2,7 +2,6 @@ package server
 
 import (
 	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
@@ -92,7 +91,7 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 	if rt.GetHP(unit) < oldHP {
 		// The original three-argument script service is bound to the existing
 		// native event API, which explicitly supplies GeneratorDamage (23).
-		rt.Script((*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags)), source, unit, NoxEventGeneratorDamage)
+		rt.Script(&update.ScriptDamage, source, unit, NoxEventGeneratorDamage)
 	}
 	if unit.ObjFlags&inactive != 0 {
 		return result

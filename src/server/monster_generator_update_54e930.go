@@ -398,7 +398,7 @@ func monsterGeneratorSpawn54F070(
 	}
 	deps.createAt(spawned, nil, destination)
 	update := generator.UpdateDataMonsterGen()
-	callback := (*ScriptCallback)(unsafe.Pointer(&update.ScriptSpawnFlags))
+	callback := &update.ScriptSpawn
 	deps.scriptCallback(callback, spawned, generator, NoxEventGeneratorSpawn)
 
 	delta := destination.Sub(generator.WorldPosition).Normalize()

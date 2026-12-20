@@ -585,17 +585,17 @@ func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (s
 			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
 				return alloc.GoString((*byte)(unsafe.Add(mapData, 1920))), true
 			}
-			return funcs[ud.ScriptDamageFunc].Name(), true
+			return funcs[uint32(ud.ScriptDamage.Func)].Name(), true
 		case 16:
 			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
 				return alloc.GoString((*byte)(unsafe.Add(mapData, 2048))), true
 			}
-			return funcs[ud.ScriptDeathFunc].Name(), true
+			return funcs[uint32(ud.ScriptDeath.Func)].Name(), true
 		case 17:
 			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
 				return alloc.GoString((*byte)(unsafe.Add(mapData, 2304))), true
 			}
-			return funcs[ud.ScriptSpawnFunc].Name(), true
+			return funcs[uint32(ud.ScriptSpawn.Func)].Name(), true
 		case 18:
 			if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameMapGeneration) {
 				return alloc.GoString((*byte)(unsafe.Add(mapData, 2176))), true

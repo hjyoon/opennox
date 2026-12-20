@@ -45,12 +45,12 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 		{name: "MonsterGenUpdateData size", got: unsafe.Sizeof(server.MonsterGenUpdateData{}), pe32: 164, wide: 216},
-		{name: "MonsterGenUpdateData.Field48", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamageFlags), pe32: 48, wide: 96},
-		{name: "MonsterGenUpdateData.FuncInd52", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamageFunc), pe32: 52, wide: 100},
-		{name: "MonsterGenUpdateData.Field56", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDeathFlags), pe32: 56, wide: 104},
-		{name: "MonsterGenUpdateData.FuncInd60", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDeathFunc), pe32: 60, wide: 108},
-		{name: "MonsterGenUpdateData.Field64", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptSpawnFlags), pe32: 64, wide: 112},
-		{name: "MonsterGenUpdateData.FuncInd68", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptSpawnFunc), pe32: 68, wide: 116},
+		{name: "MonsterGenUpdateData.ScriptDamage.Flags", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamage), pe32: 48, wide: 96},
+		{name: "MonsterGenUpdateData.ScriptDamage.Func", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamage) + unsafe.Offsetof(server.ScriptCallback{}.Func), pe32: 52, wide: 100},
+		{name: "MonsterGenUpdateData.ScriptDeath.Flags", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDeath), pe32: 56, wide: 104},
+		{name: "MonsterGenUpdateData.ScriptDeath.Func", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDeath) + unsafe.Offsetof(server.ScriptCallback{}.Func), pe32: 60, wide: 108},
+		{name: "MonsterGenUpdateData.ScriptSpawn.Flags", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptSpawn), pe32: 64, wide: 112},
+		{name: "MonsterGenUpdateData.ScriptSpawn.Func", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptSpawn) + unsafe.Offsetof(server.ScriptCallback{}.Func), pe32: 68, wide: 116},
 		{name: "MonsterGenUpdateData.ScriptCollision", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptCollision), pe32: 72, wide: 120},
 		{name: "MonsterGenUpdateData.SpawnRate", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.SpawnRate), pe32: 80, wide: 128},
 		{name: "MonsterGenUpdateData.QuestSpawnRate", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.QuestSpawnRate), pe32: 83, wide: 131},
@@ -71,9 +71,9 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 	}
 
 	data := server.MonsterGenUpdateData{
-		ScriptDamageFlags: 0x01020304, ScriptDamageFunc: 0xf1020304,
-		ScriptDeathFlags: 0x11121314, ScriptDeathFunc: 0xf1121314,
-		ScriptSpawnFlags: 0x21222324, ScriptSpawnFunc: 0xf1222324,
+		ScriptDamage:    server.ScriptCallback{Flags: 0x01020304, Func: 0xf1020304 - (1 << 32)},
+		ScriptDeath:     server.ScriptCallback{Flags: 0x11121314, Func: 0xf1121314 - (1 << 32)},
+		ScriptSpawn:     server.ScriptCallback{Flags: 0x21222324, Func: 0xf1222324 - (1 << 32)},
 		ScriptCollision: server.ScriptCallback{Flags: 0x31323334, Func: -0x1020304},
 	}
 	tests := []struct {
@@ -81,10 +81,10 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 		wantFlags uint32
 		wantFunc  int32
 	}{
-		{slot: monsterGeneratorDamageScript_4F7130, wantFlags: data.ScriptDamageFlags, wantFunc: int32(data.ScriptDamageFunc)},
-		{slot: monsterGeneratorDeathScript_4F7130, wantFlags: data.ScriptDeathFlags, wantFunc: int32(data.ScriptDeathFunc)},
+		{slot: monsterGeneratorDamageScript_4F7130, wantFlags: data.ScriptDamage.Flags, wantFunc: data.ScriptDamage.Func},
+		{slot: monsterGeneratorDeathScript_4F7130, wantFlags: data.ScriptDeath.Flags, wantFunc: data.ScriptDeath.Func},
 		{slot: monsterGeneratorCollisionScript_4F7130, wantFlags: data.ScriptCollision.Flags, wantFunc: data.ScriptCollision.Func},
-		{slot: monsterGeneratorSpawnScript_4F7130, wantFlags: data.ScriptSpawnFlags, wantFunc: int32(data.ScriptSpawnFunc)},
+		{slot: monsterGeneratorSpawnScript_4F7130, wantFlags: data.ScriptSpawn.Flags, wantFunc: data.ScriptSpawn.Func},
 	}
 	for _, test := range tests {
 		handler := monsterGeneratorScriptHandler4F7130(&data, test.slot)
@@ -151,10 +151,10 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 	object.ExtendedMapData = unsafe.Pointer(scriptData)
 	data.SpawnTemplates[0] = prototypeA
 	data.SpawnTemplates[5] = prototypeB
-	data.ScriptDamageFlags, data.ScriptDamageFunc = 0x01020304, 0xf1020304
-	data.ScriptDeathFlags, data.ScriptDeathFunc = 0x11121314, 0xf1121314
+	data.ScriptDamage.Flags, data.ScriptDamage.Func = 0x01020304, 0xf1020304-(1<<32)
+	data.ScriptDeath.Flags, data.ScriptDeath.Func = 0x11121314, 0xf1121314-(1<<32)
 	data.ScriptCollision = server.ScriptCallback{Flags: 0x21222324, Func: -0x1020304}
-	data.ScriptSpawnFlags, data.ScriptSpawnFunc = 0x31323334, 0xf1323334
+	data.ScriptSpawn.Flags, data.ScriptSpawn.Func = 0x31323334, 0xf1323334-(1<<32)
 	data.SpawnRate = [3]uint8{1, 2, 3}
 	data.ActiveCount = 4
 	data.MaxActive = 5
@@ -238,13 +238,13 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 	want.WriteByte(5)
 	writeU32(0x41424344)
 	writeU32(0x01020304)
-	writeI32(int32(data.ScriptDamageFunc))
+	writeI32(data.ScriptDamage.Func)
 	writeU32(0x11121314)
-	writeI32(int32(data.ScriptDeathFunc))
+	writeI32(data.ScriptDeath.Func)
 	writeU32(0x21222324)
 	writeI32(-0x1020304)
 	writeU32(0x31323334)
-	writeI32(int32(data.ScriptSpawnFunc))
+	writeI32(data.ScriptSpawn.Func)
 	want.WriteByte(3)
 	want.WriteByte(1)
 	want.WriteByte(3)

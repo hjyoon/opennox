@@ -30,8 +30,7 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	generatorUpdate := &MonsterGenUpdateData{
 		MaxActive:         1,
 		SpawnTriggerFlags: 1,
-		ScriptSpawnFlags:  0x11223344,
-		ScriptSpawnFunc:   ^uint32(4),
+		ScriptSpawn:       ScriptCallback{Flags: 0x11223344, Func: -5},
 	}
 	generatorUpdate.SpawnTemplates[0] = template
 	generator := &Object{
@@ -144,8 +143,8 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	if created != spawned || createdOwner != nil || createdAt == generator.WorldPosition {
 		t.Fatalf("create = %p/%p/%v, want spawned/nil/non-generator position", created, createdOwner, createdAt)
 	}
-	wantCallback := (*ScriptCallback)(unsafe.Pointer(&generatorUpdate.ScriptSpawnFlags))
-	if callback != wantCallback || callback.Flags != generatorUpdate.ScriptSpawnFlags || callback.Func != -5 ||
+	wantCallback := &generatorUpdate.ScriptSpawn
+	if callback != wantCallback || callback.Flags != generatorUpdate.ScriptSpawn.Flags || callback.Func != -5 ||
 		caller != spawned || trigger != generator || event != NoxEventGeneratorSpawn {
 		t.Fatalf("callback = %p %#v caller=%p trigger=%p event=%d", callback, callback, caller, trigger, event)
 	}

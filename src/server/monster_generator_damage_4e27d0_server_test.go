@@ -26,7 +26,7 @@ func TestMonsterGeneratorDamagePointFXPacket523150(t *testing.T) {
 }
 
 func TestMonsterGeneratorDamageNativeKeepsHighPointersAndScriptSlot4E27D0(t *testing.T) {
-	update := &MonsterGenUpdateData{ScriptDamageFlags: 0x01020304, ScriptDamageFunc: 0xf1020304}
+	update := &MonsterGenUpdateData{ScriptDamage: ScriptCallback{Flags: 0x01020304, Func: 0xf1020304 - (1 << 32)}}
 	health := &HealthData{Cur: 250, Max: 300}
 	target := &Object{UpdateData: unsafe.Pointer(update), DamageFrame: 10, HealthData: health}
 	source := &Object{}
@@ -63,7 +63,7 @@ func TestMonsterGeneratorDamageNativeKeepsHighPointersAndScriptSlot4E27D0(t *tes
 		},
 		Script: func(block *ScriptCallback, caller, trigger *Object, event ScriptEventType) {
 			scriptCalls++
-			wantBlock := (*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags))
+			wantBlock := &update.ScriptDamage
 			if block != wantBlock || caller != source || trigger != target || event != NoxEventGeneratorDamage {
 				t.Fatalf("script args = %p/%p/%p/%d, want %p/%p/%p/%d",
 					block, caller, trigger, event, wantBlock, source, target, NoxEventGeneratorDamage)

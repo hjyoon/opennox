@@ -56,13 +56,13 @@ func monsterGeneratorScriptHandler4F7130(
 ) *server.ScriptCallback {
 	switch slot {
 	case monsterGeneratorDamageScript_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDamageFlags))
+		return &data.ScriptDamage
 	case monsterGeneratorDeathScript_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptDeathFlags))
+		return &data.ScriptDeath
 	case monsterGeneratorCollisionScript_4F7130:
 		return &data.ScriptCollision
 	case monsterGeneratorSpawnScript_4F7130:
-		return (*server.ScriptCallback)(unsafe.Pointer(&data.ScriptSpawnFlags))
+		return &data.ScriptSpawn
 	default:
 		panic("invalid MonsterGeneratorXfer script slot")
 	}

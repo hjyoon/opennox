@@ -24,13 +24,10 @@ func runOriginalMapGeneratorXferCase(t *testing.T, cf *cryptfile.CryptFile, obj 
 		MaxActive:             uint8(initial[7]),
 		LastSpawnAttemptFrame: initial[8],
 		SpawnTriggerFlags:     initial[9],
-		ScriptDamageFlags:     initial[10],
-		ScriptDamageFunc:      initial[11],
-		ScriptDeathFlags:      initial[12],
-		ScriptDeathFunc:       initial[13],
+		ScriptDamage:          server.ScriptCallback{Flags: initial[10], Func: int32(initial[11])},
+		ScriptDeath:           server.ScriptCallback{Flags: initial[12], Func: int32(initial[13])},
 		ScriptCollision:       server.ScriptCallback{Flags: initial[14], Func: int32(initial[15])},
-		ScriptSpawnFlags:      initial[16],
-		ScriptSpawnFunc:       initial[17],
+		ScriptSpawn:           server.ScriptCallback{Flags: initial[16], Func: int32(initial[17])},
 	}
 	obj.UpdateData = unsafe.Pointer(data)
 	deps := monsterGeneratorXferRuntimeDeps4F7130(cf)
@@ -45,8 +42,8 @@ func runOriginalMapGeneratorXferCase(t *testing.T, cf *cryptfile.CryptFile, obj 
 		uint32(data.SpawnRate[0]), uint32(data.SpawnRate[1]), uint32(data.SpawnRate[2]),
 		uint32(data.QuestSpawnRate[0]), uint32(data.QuestSpawnRate[1]), uint32(data.QuestSpawnRate[2]),
 		uint32(data.ActiveCount), uint32(data.MaxActive), data.LastSpawnAttemptFrame, data.SpawnTriggerFlags,
-		data.ScriptDamageFlags, data.ScriptDamageFunc, data.ScriptDeathFlags, data.ScriptDeathFunc,
-		data.ScriptCollision.Flags, uint32(data.ScriptCollision.Func), data.ScriptSpawnFlags, data.ScriptSpawnFunc,
+		data.ScriptDamage.Flags, uint32(data.ScriptDamage.Func), data.ScriptDeath.Flags, uint32(data.ScriptDeath.Func),
+		data.ScriptCollision.Flags, uint32(data.ScriptCollision.Func), data.ScriptSpawn.Flags, uint32(data.ScriptSpawn.Func),
 	}
 	return result, fields
 }

@@ -1,7 +1,5 @@
 package server
 
-import "math"
-
 // MonsterGeneratorCreateNative54CA90 restores GAME.EXE 0054CA90 against the
 // native-width MonsterGenUpdateData layout. The original C callback addresses
 // these fields through PE32 byte offsets and therefore cannot initialize the
@@ -9,8 +7,8 @@ import "math"
 func MonsterGeneratorCreateNative54CA90(obj *Object) {
 	update := (*MonsterGenUpdateData)(obj.UpdateData)
 	update.SpawnTriggerFlags = monsterGeneratorTriggerSight
-	update.ScriptDamageFunc = math.MaxUint32
-	update.ScriptDeathFunc = math.MaxUint32
+	update.ScriptDamage.Func = -1
+	update.ScriptDeath.Func = -1
 	update.ScriptCollision.Func = -1
-	update.ScriptSpawnFunc = math.MaxUint32
+	update.ScriptSpawn.Func = -1
 }

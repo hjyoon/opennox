@@ -3,7 +3,6 @@ package server
 import (
 	"encoding/binary"
 	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
@@ -177,7 +176,7 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 	runtime.SetQuestTimer(runtime.Frame())
 	runtime.SetQuestMode(0)
 	runtime.ScriptCallback(
-		(*ScriptCallback)(unsafe.Pointer(&update.ScriptDeathFlags)),
+		&update.ScriptDeath,
 		source.DamageSource,
 		source,
 		NoxEventGeneratorDead,

@@ -101,6 +101,10 @@ func (s *ServerMapGroups) StageMapGroup_504600(name string, index uint32, kind u
 // AddMapGroupItem_57C130 prepends a member to the specified registered group.
 // GAME.EXE PE32 file offset 0x17C130.
 func (s *ServerMapGroups) AddMapGroupItem_57C130(words []uint32, groupIndex uint32) int32 {
+	return s.addRegisteredGroupItem(words, groupIndex, s.AllocItem.NewObject, s.AllocItem.FreeObjectFirst)
+}
+
+func (s *ServerMapGroups) addRegisteredGroupItem(words []uint32, groupIndex uint32, allocate func() *MapGroupItem, release func(*MapGroupItem)) int32 {
 	if words == nil {
 		return 0
 	}
@@ -108,12 +112,13 @@ func (s *ServerMapGroups) AddMapGroupItem_57C130(words []uint32, groupIndex uint
 	if group == nil {
 		return 0
 	}
-	member := s.AllocItem.NewObject()
+	kind := group.GroupType() // GAME.EXE 0057C16B saves the kind before allocation.
+	member := allocate()
 	if member == nil {
 		return 0
 	}
-	if !member.assignMapGroupWords(group.GroupType(), words) {
-		s.AllocItem.FreeObjectFirst(member)
+	if !member.assignMapGroupWords(kind, words) {
+		release(member)
 		return 0
 	}
 	group.prependMember(member)
@@ -123,25 +128,30 @@ func (s *ServerMapGroups) AddMapGroupItem_57C130(words []uint32, groupIndex uint
 // AddStagedMapGroupItem_5046A0 adds a member to the matching staged group.
 // GAME.EXE PE32 file offset 0x1046A0.
 func (s *ServerMapGroups) AddStagedMapGroupItem_5046A0(words []uint32, groupIndex uint32) int {
+	return s.addStagedGroupItem(words, groupIndex, s.AllocItem.NewObject)
+}
+
+func (s *ServerMapGroups) addStagedGroupItem(words []uint32, groupIndex uint32, allocate func() *MapGroupItem) int {
 	if words == nil {
 		return 0
 	}
-	var group *MapGroup
 	for ref := s.StagedGroups; ref != nil; ref = ref.Next {
-		if ref.Group.GroupIndex == groupIndex {
-			group = ref.Group
-			break
+		if ref.Group.GroupIndex != groupIndex {
+			continue
 		}
+		member := allocate()
+		if member == nil {
+			return 0
+		}
+		// GAME.EXE 005046CA reloads the group through the matched reference.
+		group := ref.Group
+		if !member.assignMapGroupWords(group.GroupType(), words) {
+			return 0
+		}
+		group.prependMember(member)
+		return 1
 	}
-	if group == nil {
-		return 0
-	}
-	member := s.AllocItem.NewObject()
-	if member == nil || !member.assignMapGroupWords(group.GroupType(), words) {
-		return 0
-	}
-	group.prependMember(member)
-	return 1
+	return 0
 }
 
 func (member *MapGroupItem) assignMapGroupWords(kind MapGroupKind, words []uint32) bool {

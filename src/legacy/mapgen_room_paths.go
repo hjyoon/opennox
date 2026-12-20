@@ -81,11 +81,11 @@ func mapgenBidirectionalRoomWaypoints(theme *mapgenDecorByte) bool {
 }
 
 func mapgenConnectRoomWaypointPair(theme *mapgenDecorByte, from, to *mapgenWaypointPoint) {
-	ensureMapgenWaypoint(from)
-	ensureMapgenWaypoint(to)
-	linkMapgenWaypointPositions(from, to)
+	ensureMapgenWaypoint_522C80(from)
+	ensureMapgenWaypoint_522C80(to)
+	linkMapgenWaypointPositions_51D3F0(from, to)
 	if mapgenBidirectionalRoomWaypoints(theme) {
-		linkMapgenWaypointPositions(to, from)
+		linkMapgenWaypointPositions_51D3F0(to, from)
 	}
 }
 
@@ -150,7 +150,7 @@ func connectMapgenRoomPoints(theme *mapgenDecorByte) *mapgenDecorByte {
 		for first := range points {
 			for second := range points {
 				if first != second {
-					linkMapgenWaypointPositions(&points[first], &points[second])
+					linkMapgenWaypointPositions_51D3F0(&points[first], &points[second])
 				}
 			}
 		}

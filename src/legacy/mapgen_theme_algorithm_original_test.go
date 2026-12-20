@@ -80,15 +80,7 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 
 	for _, sample := range reference.Cases {
 		t.Run(sample.Name, func(t *testing.T) {
-			path := filepath.Join(t.TempDir(), "algorithm.thm")
-			if err := os.WriteFile(path, []byte(strings.Join(sample.Tokens, "\n")+"\n"), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			file := binfileOpen408CC0(path, 0)
-			if file == nil {
-				t.Fatal("failed to open algorithm test data")
-			}
-			defer closeNativeFileHandle(file)
+			file := openMapgenThemeTestTokens(t, sample.Tokens)
 			var words [22]uint32
 			for i := range words {
 				words[i] = 0x92000000 + uint32(i)
@@ -108,4 +100,18 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 			}
 		})
 	}
+}
+
+func openMapgenThemeTestTokens(t *testing.T, tokens []string) unsafe.Pointer {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "test.thm")
+	if err := os.WriteFile(path, []byte(strings.Join(tokens, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	file := binfileOpen408CC0(path, 0)
+	if file == nil {
+		t.Fatal("failed to open theme test data")
+	}
+	t.Cleanup(func() { closeNativeFileHandle(file) })
+	return file
 }

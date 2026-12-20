@@ -21,11 +21,12 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 		case "PREFAB":
 			result = mapgenReadThemePrefab((*mapgenPrefabTheme)(data), file)
 		case "AMBIENT_LIGHT":
-			for i := 134; i <= 136; i++ {
+			color := &(*mapgenPopulateTheme)(data).ambientColor
+			for channel := range color {
 				if mapgenReadToken(file, buf) == 0 {
 					return false
 				}
-				theme[i] = legacyInt32(mapgenParseDecimal(alloc.GoString(buf)))
+				color[channel] = uint32(mapgenParseDecimal(alloc.GoString(buf)))
 			}
 			continue
 		case "SPELL_SET":

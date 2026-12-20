@@ -61,7 +61,10 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 	for _, sample := range original.Cases {
 		totalCalls += len(sample.Events)
 		t.Run(sample.Name, func(t *testing.T) {
-			theme := mapgenPopulateTheme{crystalTiles: sample.Crystal, ambientColor: original.Ambient}
+			theme := mapgenPopulateTheme{
+				mapgenThemeAlgorithm: mapgenThemeAlgorithm{debug: sample.Crystal},
+				ambientColor:         original.Ambient,
+			}
 			rooms := make([]mapgenPopulateRoom, len(original.Rooms))
 			rects := make([]mapGenOccupiedRect5227B0, len(original.Rects))
 			roomIndices := make(map[*mapgenPopulateRoom]int, len(rooms))
@@ -136,7 +139,7 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 							root = *value
 						}
 						if value := sample.Actions.CrystalsAfterDecor; value != nil {
-							theme.crystalTiles = *value
+							theme.debug = *value
 						}
 					}
 				},

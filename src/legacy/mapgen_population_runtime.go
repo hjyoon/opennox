@@ -8,10 +8,9 @@ import (
 )
 
 type mapgenPopulateTheme struct {
-	_            [60]byte
-	crystalTiles uint32
-	_            [472]byte
-	ambientColor [3]uint32
+	mapgenThemeAlgorithm
+	_            [0x218 - unsafe.Sizeof(mapgenThemeAlgorithm{})]byte
+	ambientColor [3]uint32 // +0x218
 }
 
 type mapgenPopulateRoom struct {
@@ -23,10 +22,11 @@ type mapgenPopulateRoom struct {
 }
 
 var (
-	_ [536]byte = [unsafe.Offsetof(mapgenPopulateTheme{}.ambientColor)]byte{}
-	_ [52]byte  = [unsafe.Offsetof(mapgenPopulateRoom{}.flags)]byte{}
-	_ [368]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.occupiedRects)]byte{}
-	_ [372]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.decor)]byte{}
+	_ [0x218]byte = [unsafe.Offsetof(mapgenPopulateTheme{}.ambientColor)]byte{}
+	_ [0x224]byte = [unsafe.Sizeof(mapgenPopulateTheme{})]byte{}
+	_ [52]byte    = [unsafe.Offsetof(mapgenPopulateRoom{}.flags)]byte{}
+	_ [368]byte   = [unsafe.Offsetof(mapgenPopulateRoom{}.occupiedRects)]byte{}
+	_ [372]byte   = [unsafe.Offsetof(mapgenPopulateRoom{}.decor)]byte{}
 )
 
 type mapgenFinishPopulateAccess struct {
@@ -61,7 +61,8 @@ func mapgenFinishPopulate(theme *mapgenPopulateTheme, access mapgenFinishPopulat
 		if room.decor != 0 && room.flags&2 == 0 {
 			access.decorate(theme, room)
 		}
-		if theme.crystalTiles == 0 {
+		// 0052296E reads DEBUG after decorating the room.
+		if theme.debug == 0 {
 			continue
 		}
 		for token := room.occupiedRects; token != 0; {

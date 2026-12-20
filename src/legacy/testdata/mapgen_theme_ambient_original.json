@@ -1,0 +1,8 @@
+[
+  {"Name": "all-channels", "Tokens": ["AMBIENT_LIGHT", "21", "32", "43"], "Accepted": true, "Color": [21, 32, 43], "Reads": 5},
+  {"Name": "signed-prefix-and-wrap", "Tokens": ["ambient_light", "-2", "+63junk", "4294967296"], "Accepted": true, "Color": [4294967294, 63, 0], "Reads": 5},
+  {"Name": "missing-red", "Tokens": ["ambient_light"], "Accepted": false, "Color": [2432696454, 2432696455, 2432696456], "Reads": 2},
+  {"Name": "missing-green", "Tokens": ["ambient_light", "10"], "Accepted": false, "Color": [10, 2432696455, 2432696456], "Reads": 3},
+  {"Name": "missing-blue", "Tokens": ["ambient_light", "10", "20"], "Accepted": false, "Color": [10, 20, 2432696456], "Reads": 4},
+  {"Name": "repeat-partial", "Tokens": ["AMBIENT_LIGHT", "10", "20", "30", "ambient_light", "80", "90"], "Accepted": false, "Color": [80, 90, 30], "Reads": 8}
+]

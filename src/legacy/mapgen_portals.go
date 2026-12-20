@@ -4,11 +4,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
-
-const mapgenPortalChanceOffset_74EBAC = 0x74EBAC - 0x5D4594
 
 func mapgenScanAdjacentPortals(room *mapgenRankedRoom, direction int,
 	lookup func([2]int32) *mapgenRankedRoom,
@@ -190,7 +187,8 @@ func placeMapgenAdjacentPortals() {
 		progress: setMapgenProgress,
 		roll:     rollMapgenRange,
 		threshold: func() legacyInt32 {
-			return legacyInt32(memmap.Int32(0x5D4594, mapgenPortalChanceOffset_74EBAC))
+			// 004D47E4 reads this field after drawing for each open direction.
+			return legacyInt32(activeMapgenThemeAlgorithm_74EB78().adjacentPortalRate)
 		},
 		lookup: func(cell [2]int32) *mapgenRankedRoom {
 			return (*mapgenRankedRoom)(mapgenRoomAtCell(cell[0], cell[1]))

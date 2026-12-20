@@ -92,19 +92,34 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 	}
 	node := (*mapgenRoomListNode)(unsafe.Pointer(old))
 	access.remove(node)
-	access.release(node)
+	// 00526759 rereads the room after removal.
+	released := mapgenResolveListedRoom(prefab.room)
+	if released == nil {
+		// A cleared reference keeps the detached room as the release target.
+		released = node
+	}
+	access.release(released)
 
 	// 0052679A publishes the replacement after allocation.
 	room := access.allocate(int32(mapgenPrefabRoomCells(prefab.width, 0)), int32(mapgenPrefabRoomCells(prefab.height, 0)))
+	prefab.room = mapgenRankedRoomToken(room)
 	if room == nil {
-		prefab.room = 0
 		return false
 	}
-	prefab.room = mapgenRankedRoomToken(room)
-	raw := (*legacyUint32)(unsafe.Pointer(room))
-	access.position(raw, &position)
-	access.list(raw)
-	room.flags |= 2
+	access.position((*legacyUint32)(unsafe.Pointer(room)), &position)
+
+	// 005267A7 and 005267B3 reread the room after positioning and listing.
+	// A cleared reference falls back to the room just allocated.
+	listed := mapgenRankedRoomByToken(prefab.room)
+	if listed == nil {
+		listed = room
+	}
+	access.list((*legacyUint32)(unsafe.Pointer(listed)))
+	flagged := mapgenRankedRoomByToken(prefab.room)
+	if flagged == nil {
+		flagged = room
+	}
+	flagged.flags |= 2
 	return true
 }
 

@@ -175,7 +175,7 @@ func TestMapWriteWaypoints506260(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := writeMapWaypoints_5062A5(cf, first, func(*server.Waypoint) bool { return true }); err != nil {
+	if err := writeMapWaypoints_5062A5(cf, func() *server.Waypoint { return first }, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := cf.Close(); err != nil {

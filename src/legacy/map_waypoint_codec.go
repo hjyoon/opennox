@@ -27,14 +27,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.Map
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
 	if !cf.ReadOnly() {
-		return writeMapWaypoints_5062A5(cf, GetServer().S().WPs.First(), func(waypoint *server.Waypoint) bool {
-			if region == nil {
-				return true
-			}
-			worldX := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.X))
-			worldY := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.Y))
-			return mapWallRegionContains_427F30(worldX, worldY, region)
-		})
+		return writeMapWaypoints_5062A5(cf, GetServer().S().WPs.First, region)
 	}
 	return readMapWaypoints_506427(cf, region, allocateMapSectionWaypoint_50657B)
 }
@@ -148,23 +141,33 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, region *ntype.MapRegionCor
 	return nil
 }
 
+func waypointInSaveRegion_5062BF(waypoint *server.Waypoint, region *ntype.MapRegionCorners) bool {
+	if region == nil {
+		return true
+	}
+	worldX := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.X))
+	worldY := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.Y))
+	return mapWallRegionContains_427F30(worldX, worldY, region)
+}
+
 // writeMapWaypoints_5062A5 saves version-four records in published list order.
-// GAME.EXE PE32 file offset 0x1062A5.
-func writeMapWaypoints_5062A5(cf *cryptfile.CryptFile, first *server.Waypoint, accept func(*server.Waypoint) bool) error {
+// GAME.EXE reads the head at 005062A9 after the version and at 00506313 after
+// the count. Each pass applies the region predicate to the live positions.
+func writeMapWaypoints_5062A5(cf *cryptfile.CryptFile, first func() *server.Waypoint, region *ntype.MapRegionCorners) error {
 	if err := cf.WriteU16(mapWaypointCurrentVersion_506260); err != nil {
 		return err
 	}
 	var count uint32
-	for waypoint := first; waypoint != nil; waypoint = waypoint.Next() {
-		if accept(waypoint) {
+	for waypoint := first(); waypoint != nil; waypoint = waypoint.Next() {
+		if waypointInSaveRegion_5062BF(waypoint, region) {
 			count++
 		}
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for waypoint := first; waypoint != nil; waypoint = waypoint.Next() {
-		if !accept(waypoint) {
+	for waypoint := first(); waypoint != nil; waypoint = waypoint.Next() {
+		if !waypointInSaveRegion_5062BF(waypoint, region) {
 			continue
 		}
 		if err := cf.WriteU32(waypoint.Index); err != nil {

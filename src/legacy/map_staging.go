@@ -47,8 +47,8 @@ type mapStagingState struct {
 	loadedArchiveIndex uint32              // GAME.EXE 0075AD8C. The loaded archive record index, reset at 005028E7.
 	placementFlag      uint32              // GAME.EXE 0075AD88. 00503DFD sets this after the placement pipeline.
 	archiveHandle      unsafe.Pointer      // GAME.EXE 0075ADF4. The open file handle stored at 00502DC6.
-	archivePath        unsafe.Pointer      // GAME.EXE 0075ADF8. Archive path buffer allocated at 0050296E.
-	stagingPath        unsafe.Pointer      // GAME.EXE 0075ADFC. Staging path buffer allocated at 0050298B.
+	archivePath        *mapgenPathBuffer   // GAME.EXE 0075ADF8. Archive path buffer allocated at 0050296E.
+	stagingPath        *mapgenPathBuffer   // GAME.EXE 0075ADFC. Staging path buffer allocated at 0050298B.
 	objectHead         *mapStagedObject    // GAME.EXE 0075ADC8. Head of staged objects, published at 005048D2.
 	wallHead           *mapStagedWall      // GAME.EXE 0075ADC0. Head of staged walls, published at 005042C2.
 	waypointHead       *mapStagedWaypoint  // GAME.EXE 0075ADD0. Head of staged waypoints, read during cleanup at 00503F73.
@@ -92,10 +92,10 @@ func ResetMapStaging_5028E0(groups *server.ServerMapGroups) {
 	*stagedMapWallOrigin_75AD90() = stagedMapWallOriginPE32{}
 	*stagedMapBounds_75ADA0() = ntype.MapRegionCorners{}
 	if mapStaging.archivePath == nil {
-		mapStaging.archivePath, _ = alloc.Malloc(mapgenPathBufferSize503140)
+		mapStaging.archivePath, _ = alloc.New(mapgenPathBuffer{})
 	}
 	if mapStaging.stagingPath == nil {
-		mapStaging.stagingPath, _ = alloc.Malloc(mapgenPathBufferSize503140)
+		mapStaging.stagingPath, _ = alloc.New(mapgenPathBuffer{})
 	}
 }
 
@@ -293,19 +293,19 @@ func SetMapStagingPlacementFlag_75AD88(flag int) {
 }
 
 func GetMapgenArchivePathBuffer_75ADF8() unsafe.Pointer {
-	return mapStaging.archivePath
+	return unsafe.Pointer(mapStaging.archivePath)
 }
 
 func SetMapgenArchivePathBuffer_75ADF8(path unsafe.Pointer) {
-	mapStaging.archivePath = path
+	mapStaging.archivePath = (*mapgenPathBuffer)(path)
 }
 
 func GetMapgenStagingPathBuffer_75ADFC() unsafe.Pointer {
-	return mapStaging.stagingPath
+	return unsafe.Pointer(mapStaging.stagingPath)
 }
 
 func SetMapgenStagingPathBuffer_75ADFC(path unsafe.Pointer) {
-	mapStaging.stagingPath = path
+	mapStaging.stagingPath = (*mapgenPathBuffer)(path)
 }
 
 func GetStagedMapObjectHead_75ADC8() unsafe.Pointer {

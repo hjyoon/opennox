@@ -47,11 +47,11 @@ func sub_502A50(name *C.char) C.int {
 
 //export sub_502A90
 func sub_502A90() *C.char {
-	p := (*C.char)(game4Mapgen.archive_path)
-	if *p == 0 {
+	path := mapStaging.archivePath
+	if path[0] == 0 {
 		return nil
 	}
-	return p
+	return (*C.char)(unsafe.Pointer(path))
 }
 
 //export sub_502AB0
@@ -61,11 +61,11 @@ func sub_502AB0(name *C.char) C.int {
 
 //export sub_502AF0
 func sub_502AF0() *C.char {
-	p := (*C.char)(game4Mapgen.staging_path)
-	if *p == 0 {
+	path := mapStaging.stagingPath
+	if path[0] == 0 {
 		return nil
 	}
-	return p
+	return (*C.char)(unsafe.Pointer(path))
 }
 
 // A FILE* is the existing filesystem registry's native-width handle. Never
@@ -122,7 +122,7 @@ func sub_502ED0(name *C.char) C.int {
 	if name == nil || sub_503140() == 0 {
 		return 0
 	}
-	result := nox_mapgenRewriteAreaMap_502ED0(name, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
+	result := nox_mapgenRewriteAreaMap_502ED0(name, (*C.char)(unsafe.Pointer(mapStaging.archivePath)), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
 	if result < 0 {
 		return 0
 	}
@@ -133,7 +133,7 @@ func sub_502ED0(name *C.char) C.int {
 //export sub_503140
 func sub_503140() C.int {
 	sub_502DF0()
-	return nox_mapgenPrepareAreaMap_503140((*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
+	return nox_mapgenPrepareAreaMap_503140((*C.char)(unsafe.Pointer(mapStaging.archivePath)), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
 }
 
 //export sub_503230
@@ -141,7 +141,7 @@ func sub_503230(oldName, newName *C.char) C.int {
 	if oldName == nil || newName == nil || sub_503140() == 0 {
 		return 0
 	}
-	if nox_mapgenRenameAreaMap_503230(oldName, newName, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0))) == 0 {
+	if nox_mapgenRenameAreaMap_503230(oldName, newName, (*C.char)(unsafe.Pointer(mapStaging.archivePath)), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0))) == 0 {
 		return 0
 	}
 	sub_502B10()

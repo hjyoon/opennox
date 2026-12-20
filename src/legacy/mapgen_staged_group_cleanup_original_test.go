@@ -39,8 +39,8 @@ func TestMapgenStagedGroupCleanupAgainstGameEXE(t *testing.T) {
 			priorStaging := *mapStaging
 			slots := memmap.Slice(0x5D4594, stagedMapWallOriginOffset_75AD90)[:0x75ADEC-0x75AD90]
 			priorSlots := slices.Clone(slots)
-			archivePath, releaseArchivePath := alloc.Malloc(1)
-			stagingPath, releaseStagingPath := alloc.Malloc(1)
+			archivePath, releaseArchivePath := alloc.New(mapgenPathBuffer{})
+			stagingPath, releaseStagingPath := alloc.New(mapgenPathBuffer{})
 			t.Cleanup(func() {
 				*mapStaging = priorStaging
 				copy(slots, priorSlots)

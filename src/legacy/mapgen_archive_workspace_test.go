@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"math"
@@ -77,6 +78,73 @@ func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
 	} {
 		if got := mapgenArchiveNameAddress_5029F0(tc.index); got != tc.want {
 			t.Errorf("area %d name address = %p, want %p", tc.index, got, tc.want)
+		}
+	}
+}
+
+func TestMapgenArchivePathBuffersAgainstGameEXE(t *testing.T) {
+	old := *mapStaging
+	archive, releaseArchive := alloc.New(mapgenPathBuffer{})
+	staging, releaseStaging := alloc.New(mapgenPathBuffer{})
+	t.Cleanup(releaseArchive)
+	t.Cleanup(releaseStaging)
+	*mapStaging = mapStagingState{archivePath: archive, stagingPath: staging}
+	archiveDefault := memmap.PtrUint8(0x5D4594, mapgenArchivePathDefaultOffset_75AE0C)
+	stagingDefault := memmap.PtrUint8(0x5D4594, mapgenStagingPathDefaultOffset_75AE10)
+	oldArchiveDefault, oldStagingDefault := *archiveDefault, *stagingDefault
+	*archiveDefault, *stagingDefault = 'A', 'S'
+	t.Cleanup(func() {
+		*mapStaging = old
+		*archiveDefault, *stagingDefault = oldArchiveDefault, oldStagingDefault
+	})
+	for _, path := range []struct {
+		name     string
+		set      func(*byte) int32
+		buffer   *mapgenPathBuffer
+		other    *mapgenPathBuffer
+		fallback byte
+	}{
+		{"archive", setMapgenArchivePath_502A50, archive, staging, 'A'},
+		{"staging", setMapgenStagingPath_502AB0, staging, archive, 'S'},
+	} {
+		const limit = mapgenPathBufferSize503140 - 1
+		for _, tc := range []struct {
+			name string
+			text []byte
+		}{
+			{"default", nil}, {"empty", []byte{}}, {"short", []byte("AreaMap.lib")},
+			{"terminate_at_limit", bytes.Repeat([]byte{'a'}, limit-1)},
+			{"fill_limit", bytes.Repeat([]byte{'b'}, limit)},
+			{"over_limit", bytes.Repeat([]byte{'c'}, limit+193)},
+		} {
+			t.Run(path.name+"/"+tc.name, func(t *testing.T) {
+				for i := range path.buffer {
+					path.buffer[i], path.other[i] = 0x79, 0x53
+				}
+				other := *path.other
+				var want mapgenPathBuffer
+				var source *byte
+				var result int32
+				if tc.text == nil {
+					want = *path.buffer
+					want[0] = path.fallback
+				} else {
+					terminated := append(bytes.Clone(tc.text), 0)
+					source = &terminated[0]
+					copy(want[:limit], tc.text)
+					want[limit] = path.buffer[limit]
+					result = 1
+				}
+				if got := path.set(source); got != result {
+					t.Errorf("path setter returned %d, want %d", got, result)
+				}
+				if *path.buffer != want {
+					t.Error("path buffer differs from the original setter")
+				}
+				if *path.other != other {
+					t.Error("setter changed the other path buffer")
+				}
+			})
 		}
 	}
 }
@@ -206,7 +274,8 @@ func TestMapgenWorkspaceInitializesAndClosesArchive(t *testing.T) {
 	t.Cleanup(freeArchivePath)
 	t.Cleanup(freeStagingPath)
 	mapArchive.archiveRecords = (*mapgenArchiveRecord)(records)
-	mapStaging.archivePath, mapStaging.stagingPath = archivePath, stagingPath
+	mapStaging.archivePath = (*mapgenPathBuffer)(archivePath)
+	mapStaging.stagingPath = (*mapgenPathBuffer)(stagingPath)
 	PlatformTicks = func() uint64 { return 1<<32 + 7 }
 
 	cleanupPaths := []struct {

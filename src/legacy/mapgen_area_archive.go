@@ -43,6 +43,8 @@ const (
 	mapgenAreaArchiveSuffix_5B73CC    = "\\AreaMap.lib"
 )
 
+type mapgenPathBuffer [mapgenPathBufferSize503140]byte
+
 // mapgenArchiveRecord is the 502B10 index entry, with a byte-aligned PE32 layout.
 type mapgenArchiveRecord struct {
 	name       [mapgenArchiveNameBytes]byte // +0x00
@@ -81,9 +83,9 @@ func InitializeMapgenAreaArchive_4D39F0(directory string) {
 	initializeMapgenAreaArchive_4D39F0(directory)
 }
 
-func copyMapgenPath_406780(destination unsafe.Pointer, source *byte) {
+func copyMapgenPath_406780(destination *mapgenPathBuffer, source *byte) {
 	// The calls at 00502A7A and 00502AD5 reserve the final byte of the path slot.
-	path := unsafe.Slice((*byte)(destination), mapgenPathBufferSize503140-1)
+	path := destination[:len(destination)-1]
 	for i := range path {
 		ch := *(*byte)(unsafe.Add(unsafe.Pointer(source), i))
 		if ch == 0 {
@@ -102,7 +104,7 @@ func setMapgenArchivePath_502A50(path *byte) int32 {
 		copyMapgenPath_406780(mapStaging.archivePath, path)
 		return 1
 	}
-	*(*byte)(mapStaging.archivePath) = memmap.Uint8(0x5D4594, mapgenArchivePathDefaultOffset_75AE0C)
+	mapStaging.archivePath[0] = memmap.Uint8(0x5D4594, mapgenArchivePathDefaultOffset_75AE0C)
 	return 0
 }
 
@@ -113,7 +115,7 @@ func setMapgenStagingPath_502AB0(path *byte) int32 {
 		copyMapgenPath_406780(mapStaging.stagingPath, path)
 		return 1
 	}
-	*(*byte)(mapStaging.stagingPath) = memmap.Uint8(0x5D4594, mapgenStagingPathDefaultOffset_75AE10)
+	mapStaging.stagingPath[0] = memmap.Uint8(0x5D4594, mapgenStagingPathDefaultOffset_75AE10)
 	return 0
 }
 
@@ -152,10 +154,10 @@ var mapgenArchiveAllocate = alloc.CallocC
 func readMapgenArchiveIndex_502B10() int32 {
 	mapArchive.archiveRecordCount = 0
 	if mapStaging.archivePath == nil {
-		mapStaging.archivePath = mapgenArchiveAllocate(1, mapgenPathBufferSize503140)
+		mapStaging.archivePath = (*mapgenPathBuffer)(mapgenArchiveAllocate(1, mapgenPathBufferSize503140))
 	}
 	if mapStaging.stagingPath == nil {
-		mapStaging.stagingPath = mapgenArchiveAllocate(1, mapgenPathBufferSize503140)
+		mapStaging.stagingPath = (*mapgenPathBuffer)(mapgenArchiveAllocate(1, mapgenPathBufferSize503140))
 	}
 	if mapArchive.archiveRecords == nil {
 		mapArchive.archiveRecords = (*mapgenArchiveRecord)(mapgenArchiveAllocate(1, mapgenArchiveRecordCapacity*mapgenArchiveRecordBytes))
@@ -163,12 +165,11 @@ func readMapgenArchiveIndex_502B10() int32 {
 	if mapStaging.archivePath == nil || mapStaging.stagingPath == nil || mapArchive.archiveRecords == nil {
 		return 0
 	}
-	archivePath := (*byte)(mapStaging.archivePath)
-	path := unsafe.Slice(archivePath, mapgenPathBufferSize503140)
+	path := mapStaging.archivePath[:]
 	if n := StrLenBytes(path); n == 0 || n == len(path) {
 		return 0
 	}
-	if openMapgenArchive_502DA0(archivePath) == 0 {
+	if openMapgenArchive_502DA0(&path[0]) == 0 {
 		return 0
 	}
 	defer closeMapgenArchive_502DF0()
@@ -406,7 +407,7 @@ type mapgenAreaLoadOps503830 struct {
 func loadMapgenAreaRecord(index int32) int32 {
 	return loadMapgenAreaRecordWithOps_503830(index, mapgenAreaLoadOps503830{
 		freeStaging: func() { GetServer().FreeMapStaging_503F40() },
-		open:        func() bool { return openMapgenArchive_502DA0((*byte)(mapStaging.archivePath)) != 0 },
+		open:        func() bool { return openMapgenArchive_502DA0((*byte)(unsafe.Pointer(mapStaging.archivePath))) != 0 },
 		seek:        func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
 		read:        mapgenLoadCurrent503830,
 		close:       func() { closeMapgenArchive_502DF0() },

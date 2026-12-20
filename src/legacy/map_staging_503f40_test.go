@@ -30,13 +30,13 @@ func TestMapStaging503F40ReadsOwnershipDuringCleanup(t *testing.T) {
 	firstWall := &mapStagedWall{wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(firstSecret)}}
 	secondWall := &mapStagedWall{wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(secondSecret)}}
 	firstWall.next = secondWall
-	var archivePath, stagingPath byte
+	var archivePath, stagingPath mapgenPathBuffer
 	*mapStaging = mapStagingState{
 		waypointHead: firstWaypoint,
 		tileHead:     tile,
 		wallHead:     firstWall,
-		archivePath:  unsafe.Pointer(&archivePath),
-		stagingPath:  unsafe.Pointer(&stagingPath),
+		archivePath:  &archivePath,
+		stagingPath:  &stagingPath,
 	}
 
 	var freed []unsafe.Pointer

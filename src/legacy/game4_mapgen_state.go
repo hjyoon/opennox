@@ -23,6 +23,8 @@ var (
 	_ [unsafe.Sizeof(mapStagedWall{})]byte                  = [C.sizeof_nox_map_wall_list_node_504290]byte{}
 	_ [unsafe.Sizeof(mapStagedWaypoint{})]byte              = [C.sizeof_nox_map_waypoint_list_node_5044B0]byte{}
 	_ [unsafe.Sizeof(server.Wall{})]byte                    = [C.sizeof_nox_map_wall_504290]byte{}
+	_ [unsafe.Offsetof(mapStagingState{}.archivePath)]byte  = [unsafe.Offsetof(C.nox_game4_mapgen_state{}.archive_path)]byte{}
+	_ [unsafe.Offsetof(mapStagingState{}.stagingPath)]byte  = [unsafe.Offsetof(C.nox_game4_mapgen_state{}.staging_path)]byte{}
 	_ [unsafe.Offsetof(mapStagingState{}.objectHead)]byte   = [unsafe.Offsetof(C.nox_game4_mapgen_state{}.object_head)]byte{}
 	_ [unsafe.Offsetof(mapStagingState{}.wallHead)]byte     = [unsafe.Offsetof(C.nox_game4_mapgen_state{}.wall_head)]byte{}
 	_ [unsafe.Offsetof(mapStagingState{}.waypointHead)]byte = [unsafe.Offsetof(C.nox_game4_mapgen_state{}.waypoint_head)]byte{}

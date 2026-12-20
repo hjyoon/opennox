@@ -15,11 +15,13 @@ type mapgenPlaceGeometry503B30 struct {
 	wallOrigin stagedMapWallOriginPE32
 }
 
+type mapgenPlaceTransform503B30 func(mapgenWorldPoint) (mapgenWorldPoint, bool)
+
 type mapgenPlaceDeps503B30 struct {
-	fixCoords              func(mapgenWorldPoint) (mapgenWorldPoint, bool)
+	fixCoords              mapgenPlaceTransform503B30
 	placementReady         func() bool
 	loadSelected           func() bool
-	geometry               func(mapgenWorldPoint, mapgenWorldPoint) (mapgenPlaceGeometry503B30, bool)
+	geometry               func(mapgenWorldPoint, mapgenWorldPoint, mapgenPlaceTransform503B30) (mapgenPlaceGeometry503B30, bool)
 	storeGeometry          func(mapgenPlaceGeometry503B30)
 	placeTiles             func([2]int32) bool
 	placeWalls             func([2]int32) bool
@@ -50,7 +52,7 @@ func mapgenPlaceWithDeps503B30(at mapgenWorldPoint, deps mapgenPlaceDeps503B30) 
 	if !deps.placementReady() && !deps.loadSelected() {
 		return false
 	}
-	geometry, ok := deps.geometry(at, fixed)
+	geometry, ok := deps.geometry(at, fixed, deps.fixCoords)
 	if !ok {
 		return false
 	}
@@ -78,38 +80,47 @@ func mapgenPlaceWithDeps503B30(at mapgenWorldPoint, deps mapgenPlaceDeps503B30) 
 	deps.clearObjectScriptIDs()
 	deps.finalizeWaypoints()
 	deps.finalizePendingObjects()
+	hasScriptPayload := deps.hasScriptPayload()
 	deps.markPlaced()
-	if deps.hasScriptPayload() {
+	if hasScriptPayload {
 		deps.finishScriptPayload(geometry.delta)
 	}
 	deps.advancePlacementIndex()
 	return true
 }
 
-func mapgenPlaceRuntimeGeometry503B30(
-	at mapgenWorldPoint,
-	fixed mapgenWorldPoint,
-) (mapgenPlaceGeometry503B30, bool) {
+func fixMapgenPlaceCoords503B30(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
+	var fixed mapgenWorldPoint
+	ok := mapgenFixWorldCoords(&at, &fixed)
+	return fixed, ok
+}
+
+func mapgenSelectedPlaceExtents503B30() (width, height float32, ok bool) {
 	selected := mapArchive.selectedArchiveIndex
-	records := mapArchive.archiveRecords
-	if records == nil || selected >= mapArchive.archiveRecordCount {
-		return mapgenPlaceGeometry503B30{}, false
+	if mapArchive.archiveRecords == nil || selected >= mapArchive.archiveRecordCount {
+		return 0, 0, false
 	}
-	record := (*mapgenArchiveRecord)(mapgenArchiveRecordAddress(records, selected))
+	record := mapgenArchiveRecordAt(selected)
+	return record.width(), record.height(), true
+}
+
+func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapgenPlaceTransform503B30) (mapgenPlaceGeometry503B30, bool) {
 	var corners ntype.MapRegionCorners
-	bounds := buildMapgenPlaceBounds_503B8A(&at, &fixed, record, &corners)
-	stagedBounds := stagedMapBounds_75ADA0()
-	delta := [2]int32{
-		mapgenPlaceOffset(fixed.x, stagedBounds.West.X),
-		mapgenPlaceOffset(fixed.y, stagedBounds.West.Y),
+	bounds, ok := buildMapgenPlaceBoundsWithExtents_503B8A(&at, &fixed, &corners, mapgenSelectedPlaceExtents503B30, fixCoords)
+	if !ok {
+		return mapgenPlaceGeometry503B30{}, false
 	}
 	wallOrigin := [2]uint32{
 		memmap.Uint32(0x5D4594, mapWallOriginXOffset_689020),
 		memmap.Uint32(0x5D4594, mapWallOriginYOffset_689024),
 	}
+	west := stagedMapBounds_75ADA0().West
 	return mapgenPlaceGeometry503B30{
 		bounds: bounds,
-		delta:  delta,
+		delta: [2]int32{
+			mapgenPlaceOffset(fixed.x, west.X),
+			mapgenPlaceOffset(fixed.y, west.Y),
+		},
 		wallOrigin: stagedMapWallOriginPE32{
 			grid:  wallOrigin,
 			world: [2]float32{mapgenWallSpan(wallOrigin[0]), mapgenWallSpan(wallOrigin[1])},
@@ -117,37 +128,38 @@ func mapgenPlaceRuntimeGeometry503B30(
 	}, true
 }
 
-func mapgenFinishScriptPayload503B30(delta [2]int32) {
+type mapgenPlaceScriptOps503B30 struct {
+	qualify func(int32, int32, int32)
+	rewrite func(string, [2]int32) bool
+	remove  func(string) error
+	rename  func(string, string) error
+	merge   func(previous, current, merged *byte) int
+}
+
+func mapgenFinishScriptPayload503B30(delta [2]int32, ops mapgenPlaceScriptOps503B30) {
 	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40)++
 	ordinal := int32(legacyWords.mapgenPlacementOrdinal_97CB44)
-	scriptCallbackQualifyCall542BF0(ordinal, delta[0], delta[1])
+	ops.qualify(ordinal, delta[0], delta[1])
 
-	current := (*byte)(memmap.PtrOff(0x973F18, 30760))
+	current := (*byte)(memmap.PtrOff(0x973F18, mapgenCurrentScriptPathOffset_97B740))
 	previous := (*byte)(memmap.PtrOff(0x973F18, mapgenPreviousScriptPathOffset_97CBC0))
 	merged := (*byte)(memmap.PtrOff(0x973F18, mapgenMergedScriptPathOffset_97D3C0))
-	qualifyMapgenScriptFile(alloc.GoString(current), delta)
-	if memmap.Uint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) != 0 {
-		_ = ifs.Remove(alloc.GoString(previous))
-		_ = ifs.Rename(alloc.GoString(merged), alloc.GoString(previous))
-		MergeMapScriptFiles_541670(previous, current, merged)
-	} else {
-		*memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) = 1
-		_ = ifs.Rename(alloc.GoString(current), alloc.GoString(merged))
+	ops.rewrite(alloc.GoString(current), delta)
+	mergeStarted := memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0)
+	if *mergeStarted == 0 {
+		*mergeStarted = 1
+		_ = ops.rename(alloc.GoString(current), alloc.GoString(merged))
+		return
 	}
+	_ = ops.remove(alloc.GoString(previous))
+	_ = ops.rename(alloc.GoString(merged), alloc.GoString(previous))
+	ops.merge(previous, current, merged)
 }
 
 func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
-		fixCoords: func(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
-			var fixed mapgenWorldPoint
-			ok := mapgenFixWorldCoords(&at, &fixed)
-			return fixed, ok
-		},
-		placementReady: func() bool {
-			loaded := mapStaging.loadedArchiveIndex
-			return loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 &&
-				mapStaging.placementFlag != 1
-		},
+		fixCoords:      fixMapgenPlaceCoords503B30,
+		placementReady: mapgenStagedArchiveReady,
 		loadSelected: func() bool {
 			return loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) != 0
 		},
@@ -205,7 +217,17 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		hasScriptPayload: func() bool {
 			return mapArchive.compiledScriptSize_75AE30 != 0
 		},
-		finishScriptPayload: mapgenFinishScriptPayload503B30,
+		finishScriptPayload: func(delta [2]int32) {
+			mapgenFinishScriptPayload503B30(delta, mapgenPlaceScriptOps503B30{
+				qualify: scriptCallbackQualifyCall542BF0,
+				rewrite: qualifyMapgenScriptFile,
+				remove:  ifs.Remove,
+				rename:  ifs.Rename,
+				merge: func(previous, current, merged *byte) int {
+					return MergeMapScriptFiles_541670(previous, current, merged)
+				},
+			})
+		},
 		advancePlacementIndex: func() {
 			legacyWords.mapgenPlacementOrdinal_97CB44++
 		},

@@ -36,7 +36,7 @@ func (tr *mapgenPlaceTrace503B30) deps() mapgenPlaceDeps503B30 {
 			return tr.ready
 		},
 		loadSelected: func() bool { return tr.call("load") },
-		geometry: func(at, fixed mapgenWorldPoint) (mapgenPlaceGeometry503B30, bool) {
+		geometry: func(at, fixed mapgenWorldPoint, _ mapgenPlaceTransform503B30) (mapgenPlaceGeometry503B30, bool) {
 			tr.seenAt = at
 			tr.seenFixed = fixed
 			return tr.geometry, tr.call("geometry")
@@ -97,7 +97,7 @@ func mapgenPlaceSuccessCalls503B30(withLoad, withScript bool) []string {
 		"geometry", "store-geometry", "tiles", "walls", "waypoints", "objects",
 		"prepare-waypoints", "mark-waypoints", "fixup-objects", "groups",
 		"clear-waypoint-ids", "clear-object-ids", "finalize-waypoints", "finalize-objects",
-		"mark-placed", "has-script",
+		"has-script", "mark-placed",
 	)
 	if withScript {
 		calls = append(calls, "finish-script")

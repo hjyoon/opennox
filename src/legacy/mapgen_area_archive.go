@@ -31,6 +31,7 @@ const (
 	mapgenWorkspaceStartTicksOffset_74EB60 = 0x74EB60 - 0x5D4594
 
 	mapgenWorkspaceDirectoryOffset_97E3C0 = 0x97E3C0 - 0x973F18
+	mapgenCurrentScriptPathOffset_97B740  = 0x97B740 - 0x973F18
 	mapgenPreviousScriptPathOffset_97CBC0 = 0x97CBC0 - 0x973F18
 	mapgenMergedScriptPathOffset_97D3C0   = 0x97D3C0 - 0x973F18
 

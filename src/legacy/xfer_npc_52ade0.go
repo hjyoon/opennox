@@ -70,17 +70,23 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if err := npcXferTail52ADE0(cf, obj, version); err != nil {
 		return err
 	}
-	if obj.StateFrame != 0 && cf.ReadOnly() {
+	return finishNPCMapTransfer52ADE0(cf, obj, version, refs, savedStateFrame)
+}
+
+// GAME.EXE 0052B9B4 restores the inventory before normalizing or replaying it.
+func finishNPCMapTransfer52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int, refs *server.MonsterActionRefs, savedStateFrame uint32) error {
+	reading := cf.ReadOnly()
+	if reading && obj.StateFrame != 0 {
 		if err := monsterXferInventory4F3E30(cf, obj, version, obj.StateFrame); err != nil {
 			return err
 		}
 	}
 
 	npcNormalizeEquipped52BA70(obj)
-	if cf.ReadOnly() && noxflags.HasGame(noxflags.GameHost) {
-		npcRestoreEquipped52ADE0(obj)
-	}
-	if cf.ReadOnly() {
+	if reading {
+		if noxflags.HasGame(noxflags.GameHost) {
+			npcRestoreEquipped52ADE0(obj)
+		}
 		obj.StoreMonsterActionRefs(refs)
 	}
 	obj.StateFrame = savedStateFrame
@@ -202,25 +208,4 @@ func npcXferTail52ADE0(cf *cryptfile.CryptFile, obj *server.Object, version int)
 		obj.ObjFlags |= object.FlagNoCollide
 	}
 	return nil
-}
-
-// npcRestoreEquipped52ADE0 replays the original equip operations, restoring
-// clothing's NoAutoDrop flag, armor value, engage effects, and appearance.
-// The native equip helpers never narrow inventory or update-data pointers.
-func npcRestoreEquipped52ADE0(obj *server.Object) {
-	if obj == nil || obj.UpdateData == nil {
-		return
-	}
-	for item := obj.InvFirstItem; item != nil; item = item.InvNextItem {
-		if !item.ObjFlags.Has(object.FlagEquipped) {
-			continue
-		}
-		class := item.ObjClass
-		item.ObjFlags &^= object.FlagEquipped
-		if class.HasAny(object.ClassWeapon | object.ClassWand) {
-			npcWeaponEquipNative53A2C0(obj, item)
-		} else {
-			npcArmorEquipNative53E520(obj, item)
-		}
-	}
 }

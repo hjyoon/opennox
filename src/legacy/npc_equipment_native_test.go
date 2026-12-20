@@ -4,7 +4,6 @@ package legacy
 
 import (
 	"bytes"
-	_ "embed"
 	"encoding/binary"
 	"fmt"
 	"math"
@@ -14,24 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-//go:embed testdata/npc_equipment_original_52ba70_v1.json.gz
-var npcEquipmentNativeOriginal []byte
-
-type npcEquipmentNativeCase struct {
-	Input struct {
-		Name   string
-		Owner  int
-		Chain  []int
-		Fields [7][3]uint32
-	}
-	Before, After [7][3]uint32
-	Writes        []struct {
-		Slot          int
-		Before, After uint32
-	}
-	Return uint32 `json:"return_u32"`
-}
 
 func npcEquipmentNativeStore(slot **server.Object, value *server.Object) {
 	// The fixture fills these C-owned slots with arbitrary bytes before setup.
@@ -57,8 +38,7 @@ func TestNPCEquipmentNativeLayout(t *testing.T) {
 // callback and direct Go paths. Original ordered writes define expected bytes;
 // the native calls additionally preserve every other byte in the foreign owner.
 func TestNPCEquipmentNativeOriginal(t *testing.T) {
-	var cases []npcEquipmentNativeCase
-	npcVoiceOriginalDecode(t, npcEquipmentNativeOriginal, "470e5ce4f5c69b195289b72b8640a5006c8bcff7bed60335e4e4a2ca3c775182", "14eb472f955e3efbe2d88085d575c5c5b1c0bb6240603f23d5c91d417ed3b149", 1233, &cases)
+	cases := npcEquipmentOriginalCases52BA70(t)
 	offsets := [3]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.ObjFlags)}
 	for route := 0; route < 3; route++ {
 		for _, placement := range []int{0, 64, 512} {

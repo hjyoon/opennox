@@ -52,7 +52,7 @@ func npcArmorDequipShieldConflicts53E520(owner *server.Object) {
 	for weapon := owner.FirstItem(); weapon != nil; {
 		next := weapon.NextItem()
 		if weapon.Flags().Has(object.FlagEquipped) && uint32(weapon.ObjClass)&0x1001000 != 0 &&
-			GetServer().S().Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(weapon)&0x7FFE40C != 0 {
+			GetServer().S().Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(weapon)&shieldConflictingWeaponMask != 0 {
 			npcWeaponDequipNative53A030(owner, weapon)
 		}
 		weapon = next

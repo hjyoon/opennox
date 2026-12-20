@@ -207,7 +207,7 @@ func npcWeaponEquipNative53A2C0(owner, item *server.Object) int {
 		owner.SetNPCWeaponForMeleeUpdate532130(update, item)
 	}
 	Nox_xxx_itemApplyEngageEffect_4F2FF0(item, owner)
-	if objectNPCWeaponEquipFlags(item)&0x7FFE40C != 0 {
+	if objectNPCWeaponEquipFlags(item)&shieldConflictingWeaponMask != 0 {
 		dequipEquippedShields53A3D0(owner)
 	}
 	return 1

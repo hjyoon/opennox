@@ -1,0 +1,22 @@
+[
+  {"Index":0,"Count":0,"Address":8805408,"Health":83,"Period":4,"Direction":0,"Variant":0,"Variations":2},
+  {"Index":0,"Count":1,"Address":8805408,"Health":83,"Period":4,"Direction":0,"Variant":0,"Variations":2},
+  {"Index":0,"Count":3,"Address":8805408,"Health":83,"Period":4,"Direction":0,"Variant":0,"Variations":2},
+  {"Index":0,"Count":80,"Address":8805408,"Health":83,"Period":4,"Direction":0,"Variant":0,"Variations":2},
+  {"Index":1,"Count":0,"Address":8817740,"Health":98,"Period":7,"Direction":1,"Variant":1,"Variations":5},
+  {"Index":1,"Count":1,"Address":8817740,"Health":98,"Period":7,"Direction":1,"Variant":1,"Variations":5},
+  {"Index":1,"Count":3,"Address":8817740,"Health":98,"Period":7,"Direction":1,"Variant":1,"Variations":5},
+  {"Index":1,"Count":80,"Address":8817740,"Health":98,"Period":7,"Direction":1,"Variant":1,"Variations":5},
+  {"Index":2,"Count":0,"Address":8830072,"Health":113,"Period":10,"Direction":3,"Variant":2,"Variations":9},
+  {"Index":2,"Count":1,"Address":8830072,"Health":113,"Period":10,"Direction":3,"Variant":2,"Variations":9},
+  {"Index":2,"Count":3,"Address":8830072,"Health":113,"Period":10,"Direction":3,"Variant":2,"Variations":9},
+  {"Index":2,"Count":80,"Address":8830072,"Health":113,"Period":10,"Direction":3,"Variant":2,"Variations":9},
+  {"Index":17,"Count":0,"Address":9015052,"Health":82,"Period":55,"Direction":12,"Variant":3,"Variations":2},
+  {"Index":17,"Count":1,"Address":9015052,"Health":82,"Period":55,"Direction":12,"Variant":3,"Variations":2},
+  {"Index":17,"Count":3,"Address":9015052,"Health":82,"Period":55,"Direction":12,"Variant":3,"Variations":2},
+  {"Index":17,"Count":80,"Address":9015052,"Health":82,"Period":55,"Direction":12,"Variant":3,"Variations":2},
+  {"Index":79,"Count":0,"Address":9779636,"Health":244,"Period":241,"Direction":14,"Variant":0,"Variations":15},
+  {"Index":79,"Count":1,"Address":9779636,"Health":244,"Period":241,"Direction":14,"Variant":0,"Variations":15},
+  {"Index":79,"Count":3,"Address":9779636,"Health":244,"Period":241,"Direction":14,"Variant":0,"Variations":15},
+  {"Index":79,"Count":80,"Address":9779636,"Health":244,"Period":241,"Direction":14,"Variant":0,"Variations":15}
+]

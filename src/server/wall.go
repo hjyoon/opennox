@@ -54,10 +54,18 @@ func (s *serverWalls) Defs() []WallDef {
 	return s.definitions_865C20[:s.definitionCount_611C28]
 }
 
-// DefByInd returns the loaded row indexed by GAME.EXE 00410D40.
-// PE32 file offset 0x010D40.
+// DefByInd returns a row within the definitions loaded from WALL.
 func (s *serverWalls) DefByInd(definitionIndex int) *WallDef {
 	if definitionIndex < 0 || definitionIndex >= s.definitionCount_611C28 {
+		return nil
+	}
+	return s.DefinitionSlot_410D40(definitionIndex)
+}
+
+// DefinitionSlot_410D40 addresses the fixed wall definition table. GAME.EXE
+// computes this address independently of the number of loaded definitions.
+func (s *serverWalls) DefinitionSlot_410D40(definitionIndex int) *WallDef {
+	if definitionIndex < 0 || definitionIndex >= len(s.definitions_865C20) {
 		return nil
 	}
 	return &s.definitions_865C20[definitionIndex]

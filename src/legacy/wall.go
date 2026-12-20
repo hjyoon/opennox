@@ -172,7 +172,7 @@ func sub_4D72B0(sharingWord C.int) {
 //export nox_xxx_wallFlags
 func nox_xxx_wallFlags(definitionIndex32 int32) uint32 {
 	definitionIndex := int(definitionIndex32)
-	return GetServer().S().Walls.DefByInd(definitionIndex).Flags
+	return GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).Flags
 }
 
 //export nox_xxx_getWallSprite_46A3B0
@@ -181,7 +181,7 @@ func nox_xxx_getWallSprite_46A3B0(definitionIndex32 int32, direction32 int32, va
 	direction := int(direction32)
 	variation := int(variation32)
 	variant := int(variant32)
-	return GetServer().S().Walls.DefByInd(definitionIndex).Sprite(direction, variation, variant)
+	return GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).Sprite(direction, variation, variant)
 }
 
 //export nox_xxx_getWallDrawOffset_46A3F0
@@ -190,7 +190,7 @@ func nox_xxx_getWallDrawOffset_46A3F0(definitionIndex32 int32, direction32 int32
 	direction := int(direction32)
 	variation := int(variation32)
 	variant := int(variant32)
-	drawOffset := GetServer().S().Walls.DefByInd(definitionIndex).DrawOffset(direction, variation, variant)
+	drawOffset := GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).DrawOffset(direction, variation, variant)
 	*outX = C.int(drawOffset.X)
 	*outY = C.int(drawOffset.Y)
 }
@@ -200,31 +200,31 @@ func nox_xxx_mapWallMaxVariation_410DD0(definitionIndex32 int32, direction32 int
 	definitionIndex := int(definitionIndex32)
 	direction := int(direction32)
 	variant := int(variant32)
-	return GetServer().S().Walls.DefByInd(definitionIndex).Variations(direction, variant)
+	return GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).Variations(direction, variant)
 }
 
 //export nox_xxx_map_410E00
 func nox_xxx_map_410E00(definitionIndex32 int32) byte {
 	definitionIndex := int(definitionIndex32)
-	return GetServer().S().Walls.DefByInd(definitionIndex).VariationPeriod
+	return GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).VariationPeriod
 }
 
 //export nox_xxx_mapWallGetHpByTile_410E20
 func nox_xxx_mapWallGetHpByTile_410E20(definitionIndex32 int32) byte {
 	definitionIndex := int(definitionIndex32)
-	return GetServer().S().Walls.DefByInd(definitionIndex).Health
+	return GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).Health
 }
 
 //export nox_xxx_wallFindOpenSound_410EE0
 func nox_xxx_wallFindOpenSound_410EE0(definitionIndex32 int32) *C.char {
 	definitionIndex := int(definitionIndex32)
-	return internCStr(GetServer().S().Walls.DefByInd(definitionIndex).OpenSound())
+	return internCStr(GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).OpenSound())
 }
 
 //export nox_xxx_wallFindCloseSound_410F20
 func nox_xxx_wallFindCloseSound_410F20(definitionIndex32 int32) *C.char {
 	definitionIndex := int(definitionIndex32)
-	return internCStr(GetServer().S().Walls.DefByInd(definitionIndex).CloseSound())
+	return internCStr(GetServer().S().Walls.DefinitionSlot_410D40(definitionIndex).CloseSound())
 }
 
 //export nox_xxx_wallTileByName_410D60

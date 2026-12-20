@@ -77,7 +77,7 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 		spriteVariant |= 1
 	}
 	variation := int(wallCell.Variation)
-	definition := GetServer().S().Walls.DefByInd(int(wallCell.TileIndex))
+	definition := GetServer().S().Walls.DefinitionSlot_410D40(int(wallCell.TileIndex))
 	drawTranslucent := frontWall && allowTranslucentFrontWall && definition.Flags&server.WallDefOmitFromRenderQueue == 0
 
 	front := GetClient()

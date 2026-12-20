@@ -50,7 +50,7 @@ func (s *Server) traceWallCell_57C9A0(cell image.Point, start, end types.Pointf,
 	if secret := tile.Secret(); flags.Has(MapTraceIgnoreTouchActivatedSecrets) && secret != nil && secret.Flags&SecretWallFlagOpensOnTouch != 0 {
 		return 0
 	}
-	definitionFlags := s.Walls.DefByInd(int(tile.TileIndex)).Flags
+	definitionFlags := s.Walls.DefinitionSlot_410D40(int(tile.TileIndex)).Flags
 	if definitionFlags&wallDefSkipRayTrace != 0 || flags.Has(MapTraceSightBlockingWallsOnly) && definitionFlags&WallDefBlocksSight == 0 {
 		return 0
 	}

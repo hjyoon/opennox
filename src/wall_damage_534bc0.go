@@ -23,7 +23,7 @@ func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, _ object.Dama
 		return 0
 	}
 	if !wallTile.WallFlags.Has(wall.FlagBreakable) {
-		s.PlaySolidWallHit_532FE0(s.Walls.DefByInd(int(wallTile.TileIndex)).Material, source)
+		s.PlaySolidWallHit_532FE0(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).Material, source)
 		return 0
 	}
 
@@ -41,16 +41,16 @@ func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, _ object.Dama
 
 	wallTile.Health = byte(remainingHealth)
 	wallCenter := server.WallDamageCellCenter_534C83(gridPosition)
-	if brickCount := int(s.Walls.DefByInd(int(wallTile.TileIndex)).BrickCount); brickCount != 0 {
+	if brickCount := int(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BrickCount); brickCount != 0 {
 		brickIndex := s.Rand.Logic.IntClamp(0, brickCount-1)
-		brickType := s.Walls.DefByInd(int(wallTile.TileIndex)).BrickObject(brickIndex)
+		brickType := s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BrickObject(brickIndex)
 		if brick := s.NewObjectByTypeID(brickType); brick != nil {
 			s.CreateObjectAt(brick, nil, wallCenter)
 			force := s.RollWallDebrisForce_534D15(10, 20)
 			asObjectS(brick).applyForce(wallCenter, float64(force))
 		}
 	}
-	s.PlayBreakableWallHit_533010(s.Walls.DefByInd(int(wallTile.TileIndex)).Material, source)
+	s.PlayBreakableWallHit_533010(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).Material, source)
 	return 0
 }
 
@@ -65,7 +65,7 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 
 	wallTile.Health = 0
 	wallCenter := server.WallDamageCellCenter_534C83(gridPosition)
-	breakSound := sound.ByLegacyName_40AF50(s.Walls.DefByInd(int(wallTile.TileIndex)).BreakSound())
+	breakSound := sound.ByLegacyName_40AF50(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BreakSound())
 	s.Audio.EventPos(breakSound, wallCenter, 0, 0)
 	s.SendPointFX_522FF0(netmsg.MSG_FX_SMOKE_BLAST, wallCenter)
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
@@ -82,21 +82,21 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 
 // scatterWallDebris_534E61 follows the ordered draws and brick-type cycle at 00534E61.
 func (s *Server) scatterWallDebris_534E61(wallTile *server.Wall, wallCenter types.Pointf) {
-	brickCount := int(s.Walls.DefByInd(int(wallTile.TileIndex)).BrickCount)
+	brickCount := int(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BrickCount)
 	if brickCount == 0 {
 		return
 	}
 	brickIndex := s.Rand.Logic.IntClamp(0, brickCount-1)
 	pieces := s.Rand.Logic.IntClamp(3, 6)
 	for range pieces {
-		brickType := s.Walls.DefByInd(int(wallTile.TileIndex)).BrickObject(brickIndex)
+		brickType := s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BrickObject(brickIndex)
 		if brick := s.NewObjectByTypeID(brickType); brick != nil {
 			s.CreateObjectAt(brick, nil, s.RollWallDebrisPosition_534EE1(wallCenter))
 			force := s.RollWallDebrisForce_534D15(4, 10)
 			asObjectS(brick).applyForce(wallCenter, float64(force))
 		}
 		brickIndex++
-		if brickIndex >= int(s.Walls.DefByInd(int(wallTile.TileIndex)).BrickCount) {
+		if brickIndex >= int(s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).BrickCount) {
 			brickIndex = 0
 		}
 	}

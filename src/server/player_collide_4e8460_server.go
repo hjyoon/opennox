@@ -145,7 +145,7 @@ func (s *Server) PlayerCollide4E8460(
 			target.CallDamage(source, attacker, int(damage), damageType)
 		},
 		applyEnchant: runtime.ApplyEnchant,
-		wallFlags:    func(tile uint8) uint32 { return s.Walls.DefByInd(int(tile)).Flags },
+		wallFlags:    func(tile uint8) uint32 { return s.Walls.DefinitionSlot_410D40(int(tile)).Flags },
 		audio: func(id uint32, obj *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), obj, int(kind), code)
 		},

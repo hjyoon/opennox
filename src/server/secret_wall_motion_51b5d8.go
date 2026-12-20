@@ -92,7 +92,7 @@ func (wall *SecretWall) collisionArea_51B753() types.Rectf {
 // PlaySecretWallMotionSound looks up the opening or closing sound on the wall
 // tile and emits it at the position supplied by the caller.
 func (s *Server) PlaySecretWallMotionSound(tile *Wall, opening bool, position types.Pointf) {
-	definition := s.Walls.DefByInd(int(tile.TileIndex))
+	definition := s.Walls.DefinitionSlot_410D40(int(tile.TileIndex))
 	var name string
 	if opening {
 		name = definition.OpenSound()

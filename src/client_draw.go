@@ -406,7 +406,7 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 	xend := xmin + vp.Size.X/common.GridStep + 3
 	yend := ymin + vp.Size.Y/common.GridStep + 5
 	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
-		c.queueWorldWall_475B3D(wl, c.srv.Walls.DefByInd(int(wl.TileIndex)))
+		c.queueWorldWall_475B3D(wl, c.srv.Walls.DefinitionSlot_410D40(int(wl.TileIndex)))
 	})
 }
 

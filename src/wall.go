@@ -94,7 +94,7 @@ func (w *Wall) Def() *server.WallDef {
 	if w == nil {
 		return nil
 	}
-	return w.Server().Walls.DefByInd(int(w.TileIndex))
+	return w.Server().Walls.DefinitionSlot_410D40(int(w.TileIndex))
 }
 
 // Enable or disable (close or open) the wall.

@@ -2,14 +2,63 @@ package server
 
 import (
 	"encoding/binary"
+	"encoding/json"
+	"fmt"
 	"image"
 	"io"
+	"os"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestWallDefinitionSlotsAgainstOriginal(t *testing.T) {
+	raw, err := os.ReadFile("testdata/wall_definition_slots_410d40_original.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Index, Count       int
+		Address            uint32
+		Health, Period     byte
+		Direction, Variant int
+		Variations         byte
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) != 20 {
+		t.Fatalf("original wall definition cases = %d, want 20", len(cases))
+	}
+	walls := new(serverWalls)
+	for _, sample := range cases {
+		t.Run(fmt.Sprintf("slot-%d/loaded-%d", sample.Index, sample.Count), func(t *testing.T) {
+			walls.definitionCount_611C28 = sample.Count
+			row := &walls.definitions_865C20[sample.Index]
+			row.Health, row.VariationPeriod = sample.Health, sample.Period
+			row.VariationCounts[sample.Variant][sample.Direction] = sample.Variations
+			if sample.Address != uint32(0x865C20+0x302c*sample.Index) {
+				t.Fatalf("unexpected original row address %#x", sample.Address)
+			}
+			definition := walls.DefinitionSlot_410D40(sample.Index)
+			if definition != row {
+				t.Fatalf("indexed definition = %p, want the stored row %p", definition, row)
+			}
+			if loaded := walls.DefByInd(sample.Index); (loaded == nil) != (sample.Index >= sample.Count) {
+				t.Fatalf("loaded definition = %p at index %d with count %d", loaded, sample.Index, sample.Count)
+			}
+			if definition.Health != sample.Health || definition.VariationPeriod != sample.Period ||
+				definition.Variations(sample.Direction, sample.Variant) != sample.Variations {
+				t.Fatal("indexed wall properties differ from GAME.EXE")
+			}
+		})
+	}
+	if walls.DefinitionSlot_410D40(-1) != nil || walls.DefinitionSlot_410D40(len(walls.definitions_865C20)) != nil {
+		t.Fatal("fixed wall lookup returned a row outside the table")
+	}
+}
 
 func wallArchiveTestRecord(t *testing.T, end uint32) *binfile.MemFile {
 	t.Helper()

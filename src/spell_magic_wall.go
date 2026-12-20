@@ -491,12 +491,12 @@ func (sp *spellWall) placeMagicWallSegment_4FFD00(spl *server.DurSpell, x, y int
 		wallTile.TileIndex = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
 		wallTile.Direction = dir
 		if int32(dir) == 0 || int32(dir) == 1 {
-			wallTile.Variation = uint8(int8(int32(wallTile.GridX) % int32(int16(sp.s.Walls.DefByInd(int(wallTile.TileIndex)).VariationPeriod))))
+			wallTile.Variation = uint8(int8(int32(wallTile.GridX) % int32(int16(sp.s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).VariationPeriod))))
 		} else {
 			wallTile.Variation = 0
 		}
 		wallTile.WallFlags |= wall.FlagBreakable
-		wallTile.Health = sp.s.Walls.DefByInd(int(wallTile.TileIndex)).Health
+		wallTile.Health = sp.s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).Health
 		sp.allocateMagicWall_4FFE80(spl, wallTile, 0, 0, 0, 0)
 		return 1
 	}

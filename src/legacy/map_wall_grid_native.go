@@ -110,7 +110,8 @@ func applyLegacyWallVariation_42A650(wallTile *server.Wall) bool {
 		wallTile.Variation = wallTile.GridX % 3
 	}
 	variant := (int(wallTile.WallFlags) >> 2) & 2
-	if GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Sprite(int(wallTile.Direction), int(wallTile.Variation), variant) == nil {
+	definition := GetServer().S().Walls.DefinitionSlot_410D40(int(wallTile.TileIndex))
+	if definition == nil || definition.Sprite(int(wallTile.Direction), int(wallTile.Variation), variant) == nil {
 		wallTile.Variation = 0
 		return false
 	}
@@ -127,15 +128,21 @@ func readMapWall(cf *cryptfile.CryptFile, x, y int32, packedDirection byte, vers
 	}
 	zone := byte(1)
 	omitLoadedZone := sparse && version == 6
+	wallDefinitions := &GetServer().S().Walls
 	if version < 2 {
 		wallTile.TileIndex = 0
-		wallTile.Health = GetServer().S().Walls.DefByInd(0).Health
+		wallTile.Health = wallDefinitions.DefinitionSlot_410D40(0).Health
 		wallTile.AudioZoneWord = wallTile.AudioZoneWord&0xff00 | uint16(zone)
 		return nil
 	}
-	if wallTile.TileIndex, err = cf.ReadU8(); err != nil {
+	tileIndex, err := cf.ReadU8()
+	if err != nil {
 		return err
 	}
+	if wallDefinitions.DefinitionSlot_410D40(int(tileIndex)) == nil {
+		return fmt.Errorf("map wall tile %d at (%d, %d) is outside the definition table", tileIndex, x, y)
+	}
+	wallTile.TileIndex = tileIndex
 	if version >= 3 {
 		if wallTile.Variation, err = cf.ReadU8(); err != nil {
 			return err
@@ -143,10 +150,11 @@ func readMapWall(cf *cryptfile.CryptFile, x, y int32, packedDirection byte, vers
 	} else {
 		applyLegacyWallVariation_42A650(wallTile)
 	}
-	if mergeDirections && wallTile.Variation >= GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Variations(int(wallTile.Direction), 0) {
+	definition := wallDefinitions.DefinitionSlot_410D40(int(wallTile.TileIndex))
+	if mergeDirections && wallTile.Variation >= definition.Variations(int(wallTile.Direction), 0) {
 		wallTile.Variation = 0
 	}
-	wallTile.Health = GetServer().S().Walls.DefByInd(int(wallTile.TileIndex)).Health
+	wallTile.Health = definition.Health
 	if version >= 4 {
 		loadedZone, err := cf.ReadU8()
 		if err != nil {

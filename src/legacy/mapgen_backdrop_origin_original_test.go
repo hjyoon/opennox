@@ -63,15 +63,15 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 				}
 			}
 			var backdrop mapgenRankedRoom
-			var theme mapgenDecorByte
+			var theme mapgenThemeRecord
 			calls := make([]call, 0, len(entry.Calls))
 			checkRoom := func(room unsafe.Pointer) {
 				if room != unsafe.Pointer(&backdrop) {
 					t.Fatalf("unexpected backdrop pointer %p", room)
 				}
 			}
-			decorate := func(kind string) func(*mapgenDecorByte, *mapgenDecorByte) {
-				return func(gotTheme, room *mapgenDecorByte) {
+			decorate := func(kind string) func(*mapgenThemeRecord, *mapgenDecorByte) {
+				return func(gotTheme *mapgenThemeRecord, room *mapgenDecorByte) {
 					checkRoom(unsafe.Pointer(room))
 					if gotTheme != &theme {
 						t.Fatalf("%s got theme pointer %p", kind, gotTheme)
@@ -98,7 +98,7 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					})
 					return nil
 				},
-				selectRoom: func(theme, room *mapgenDecorByte) legacyInt32 {
+				selectRoom: func(theme *mapgenThemeRecord, room *mapgenDecorByte) legacyInt32 {
 					selectRoom(theme, room)
 					return 0
 				},

@@ -10,13 +10,13 @@ type mapgenBackdropAccess struct {
 	allocate   func(int32, int32) *mapgenRankedRoom
 	position   func(*legacyUint32, *mapgenWaypointPoint)
 	occupy     func(unsafe.Pointer, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
-	selectRoom func(*mapgenDecorByte, *mapgenDecorByte) legacyInt32
-	generate   func(*mapgenDecorByte, *mapgenDecorByte)
-	populate   func(*mapgenDecorByte, *mapgenDecorByte)
+	selectRoom func(*mapgenThemeRecord, *mapgenDecorByte) legacyInt32
+	generate   func(*mapgenThemeRecord, *mapgenDecorByte)
+	populate   func(*mapgenThemeRecord, *mapgenDecorByte)
 	release    func(unsafe.Pointer)
 }
 
-func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
+func mapgenGenerateBackdrop(theme *mapgenThemeRecord) {
 	mapgenBuildBackdrop(theme, mapgenBackdropAccess{
 		allocate:   allocateMapgenRoom,
 		position:   setMapgenRoomPosBits,
@@ -28,7 +28,7 @@ func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
 	})
 }
 
-func mapgenBuildBackdrop(theme *mapgenDecorByte, access mapgenBackdropAccess) {
+func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) {
 	halfGrid := mapgenThemeHalfGrid_4D452F()
 	side := 2*halfGrid + 1
 	room := unsafe.Pointer(access.allocate(side, side))
@@ -53,7 +53,6 @@ func mapgenBuildBackdrop(theme *mapgenDecorByte, access mapgenBackdropAccess) {
 
 func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 	makeMapgenStartingRoom(&theme.mapgenThemeAlgorithm)
-	legacyTheme := (*mapgenDecorByte)(unsafe.Pointer(theme))
 	if !placeMapgenInitialPrefabs(&theme.mapgenPrefabTheme) {
 		return 2
 	}
@@ -66,7 +65,7 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 	}
 	rankMapgenStartingRooms_4D45D1()
 	if theme.decorLists[mapgenDecorBackdropSlot].head != 0 {
-		mapgenGenerateBackdrop(legacyTheme)
+		mapgenGenerateBackdrop(theme)
 	}
 	if assignMapgenRoomDecor(&theme.mapgenDecorTheme) == 0 {
 		return 2
@@ -76,14 +75,14 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 			room := unsafe.Pointer(node)
 			if mapgenIsHall(uint32((*mapgenRoomGeometry)(room).kind)) == roomType {
 				setMapgenProgress(0x9c)
-				generateMapgenRoom_524E00(legacyTheme, (*mapgenDecorByte)(room))
+				generateMapgenRoom_524E00(theme, (*mapgenDecorByte)(room))
 			}
 		}
 	}
 	connectMapgenRoomLines_522D30(&theme.mapgenThemeAlgorithm)
 	placeMapgenAdjacentPortals()
 	connectMapgenRoomPoints_522F40(&theme.mapgenThemeAlgorithm)
-	finishMapgenPopulation(&theme.mapgenPopulateTheme)
+	finishMapgenPopulation(theme)
 	return 1
 }
 

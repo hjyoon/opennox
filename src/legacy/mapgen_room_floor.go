@@ -84,7 +84,7 @@ func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]
 	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}, [2]legacyInt32{width, height}
 }
 
-func generateMapgenRoomFloor_524680(theme, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
+func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
 	if theme == nil || raw == nil || surface == nil {
 		return 0
 	}
@@ -120,7 +120,7 @@ func placeMapgenRoomFloorLayers_52489E(token legacyUint32, area mapgenFloorFillA
 	return legacyInt32(area.width)
 }
 
-func generateMapgenRoom_524E00(theme, raw *mapgenDecorByte) {
+func generateMapgenRoom_524E00(theme *mapgenThemeRecord, raw *mapgenDecorByte) {
 	if theme == nil || raw == nil {
 		return
 	}

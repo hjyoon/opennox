@@ -94,7 +94,7 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	return true
 }
 
-func placeMapgenDecorArchiveObject(theme, room *mapgenDecorByte, entry *mapgenDecorEntry, index int32) bool {
+func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenDecorByte, entry *mapgenDecorEntry, index int32) bool {
 	if theme == nil || room == nil || entry == nil {
 		return false
 	}
@@ -115,7 +115,7 @@ func placeMapgenDecorArchiveObject(theme, room *mapgenDecorByte, entry *mapgenDe
 			},
 			loadArea: func(index int32) { selectMapgenArchiveRecord_502D70(index) },
 			foreach: func(token uint32) {
-				applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), uintptr(token))
+				applyMapgenPrefabChoices(theme, uintptr(token))
 			},
 			moveArea: func(point *types.Pointf) { mapgenPlaceEntry503B30(point.X, point.Y) },
 		})

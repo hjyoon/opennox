@@ -93,8 +93,11 @@ func mapgenCrystalTileCount(minimum, maximum float32) int32 {
 	return x87TruncQwordLow(mulFloat64TowardZero(biased, mapgenWorldToCellScale))
 }
 
-func finishMapgenPopulation(theme *mapgenPopulateTheme) {
-	mapgenFinishPopulate(theme, mapgenFinishPopulateAccess{
+func finishMapgenPopulation(theme *mapgenThemeRecord) {
+	if theme == nil {
+		return
+	}
+	mapgenFinishPopulate(&theme.mapgenPopulateTheme, mapgenFinishPopulateAccess{
 		setFlags: func() { setMapgenProgress(0x9d) },
 		makeExit: func(theme *mapgenPopulateTheme) bool {
 			return makeMapgenExit(&theme.mapgenExitTheme)
@@ -110,8 +113,8 @@ func finishMapgenPopulation(theme *mapgenPopulateTheme) {
 		nextRoom: func(room *mapgenPopulateRoom) *mapgenPopulateRoom {
 			return (*mapgenPopulateRoom)(unsafe.Pointer(mapgenNextSortedRoom((*mapgenRankedRoom)(unsafe.Pointer(room)))))
 		},
-		decorate: func(theme *mapgenPopulateTheme, room *mapgenPopulateRoom) {
-			populateMapgenRoomDecor((*mapgenDecorByte)(unsafe.Pointer(theme)), (*mapgenDecorByte)(unsafe.Pointer(room)))
+		decorate: func(_ *mapgenPopulateTheme, room *mapgenPopulateRoom) {
+			populateMapgenRoomDecor(theme, (*mapgenDecorByte)(unsafe.Pointer(room)))
 		},
 		resolveRect: mapGenResolveOccupiedRect,
 		selectCrystal: func(blue bool) {

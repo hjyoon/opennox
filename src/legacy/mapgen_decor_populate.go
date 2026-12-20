@@ -147,12 +147,11 @@ func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgen
 	}
 }
 
-func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
+func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenDecorByte) {
 	if theme == nil || room == nil {
 		return
 	}
 	roomView := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	themeView := (*mapgenThemeRecord)(unsafe.Pointer(theme))
 	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(roomView.decor)))
 	roll := mapgenRandomRange
 	resolveEntry := func(token uint32) *mapGenDecorEntry {
@@ -164,7 +163,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 			return spawnMapgenRoomMonster(room, mapgenDecorString(&entry.name[0]))
 		},
 		give: func(unit *server.Object, token uint32) {
-			applyMapgenInventoryChoice(themeView, unit, uintptr(token))
+			applyMapgenInventoryChoice(theme, unit, uintptr(token))
 		},
 		lookup: func(entry *mapGenDecorEntry) int32 {
 			return mapgenFindAreaRecord(mapgenDecorString(&entry.name[0]))
@@ -182,7 +181,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 			return makeMapgenEnchantedItem(&entry.name[0], mapgenDecorAddress(set.head), legacyInt32(set.count))
 		},
 		book: func(entry *mapGenDecorEntry) *server.Object {
-			return makeMapgenSpellbook(themeView, (*byte)(unsafe.Pointer(&entry.name[0])))
+			return makeMapgenSpellbook(theme, (*byte)(unsafe.Pointer(&entry.name[0])))
 		},
 		move: func(unit *server.Object, point *types.Pointf) {
 			moveMapgenObject(unit, (*mapgenWorldPoint)(unsafe.Pointer(point)))
@@ -192,7 +191,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 		return (*mapGenDecorSet)(resolveMapgenPointer(uintptr(token)))
 	}, func(set *mapGenDecorSet) {
 		mapGenPopulateDecorSet522370(set, roll, resolveEntry, func(entry *mapGenDecorEntry) {
-			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &themeView.itemSets, place)
+			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &theme.itemSets, place)
 		})
 	})
 }

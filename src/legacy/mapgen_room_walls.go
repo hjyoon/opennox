@@ -233,7 +233,7 @@ func mapgenWalkAdjacentDoor(room, neighbor *mapgenRoomGeometry, direction legacy
 	}
 }
 
-func generateMapgenRoomDoors_525510(theme, room *mapgenDecorByte) {
+func generateMapgenRoomDoors_525510(theme *mapgenThemeRecord, room *mapgenDecorByte) {
 	if theme == nil || room == nil {
 		return
 	}

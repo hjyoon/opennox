@@ -9,7 +9,7 @@ import "unsafe"
 
 //export nox_mapgenSelectBackdropNative_524070
 func nox_mapgenSelectBackdropNative_524070(raw, room *C.uint8_t) C.int {
-	return selectMapgenBackdrop(raw, room)
+	return selectMapgenBackdrop((*mapgenThemeRecord)(unsafe.Pointer(raw)), room)
 }
 
 //export sub_524070

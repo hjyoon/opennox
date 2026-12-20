@@ -95,11 +95,10 @@ func mapgenSelectRoomDecor(room *mapgenRankedRoom, settings *mapgenDecorSettings
 	return 0
 }
 
-func selectMapgenBackdrop(raw, room *mapgenDecorByte) legacyInt32 {
-	if raw == nil || room == nil {
+func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenDecorByte) legacyInt32 {
+	if theme == nil || room == nil {
 		return 0
 	}
-	theme := (*mapgenDecorTheme)(unsafe.Pointer(raw))
 	record := (*mapgenRankedRoom)(unsafe.Pointer(room))
 	settings := &theme.decorLists[mapgenDecorBackdropSlot]
 	if record.bucket == 0 {

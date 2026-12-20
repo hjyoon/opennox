@@ -300,13 +300,14 @@ func TestInterestingXfer4D0010LoadsWallHeightAfterXStore(t *testing.T) {
 }
 
 func TestInterestingXferTranslateFloat4D0010UsesSingleBinary32Spill(t *testing.T) {
-	value := float32(2)
-	delta := int32(1<<30 + 63)
+	value := float32(-2)
+	delta := int32(1<<30 + 131)
 	got := interestingXferTranslateFloat4D0010(value, delta)
 	if bits := math.Float32bits(got); bits != 0x4e800001 {
 		t.Fatalf("translated bits = %#08x, want x87-compatible 0x4e800001", bits)
 	}
-	if naive := float32(delta) + value; math.Float32bits(naive) != 0x4e800000 {
+	earlySpill := storeFloat32TowardZero(float64(delta))
+	if naive := storeFloat32TowardZero(addX87Float32Memory(float64(earlySpill), value)); math.Float32bits(naive) != 0x4e800000 {
 		t.Fatalf("test vector lost its binary32-intermediate distinction: %#08x", math.Float32bits(naive))
 	}
 }

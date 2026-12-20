@@ -30,10 +30,9 @@ func interestingXferDelta4D0010(origin, sourceCell uint32) int32 {
 }
 
 func interestingXferTranslateFloat4D0010(value float32, delta int32) float32 {
-	// GAME.EXE uses FILD m32int, FADD m32real, then one FSTP m32real.
-	// Nox configures x87 for 53-bit intermediates, which binary64 models
-	// before the single final binary32 spill.
-	return float32(float64(delta) + float64(value))
+	// 004D0166 and 004D01FB use FILD, FADD m32real and one FSTP m32real.
+	// The game control word uses 53-bit precision and rounding toward zero.
+	return storeFloat32TowardZero(addX87Float32Memory(float64(delta), value))
 }
 
 // interestingXferNative4D0010 restores GAME.EXE's two-pass random-map

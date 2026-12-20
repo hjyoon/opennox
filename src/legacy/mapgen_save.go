@@ -20,13 +20,12 @@ func nox_xxx_wallGet_426A30() C.int {
 
 //export nox_xxx_mapGetWallSize_426A70
 func nox_xxx_mapGetWallSize_426A70() *C.char {
-	return (*C.char)(memmap.PtrOff(0x5D4594, mapWallOriginXOffset_689020))
+	return (*C.char)(unsafe.Pointer(mapWallGridOrigin_426A70()))
 }
 
 //export nox_xxx_mapWall_426A80
 func nox_xxx_mapWall_426A80(origin *C.int) {
-	coordinate := (*[2]C.int)(unsafe.Pointer(origin))
-	SetMapWallOrigin_426A80(uint32(coordinate[0]), uint32(coordinate[1]))
+	setMapWallOrigin_426A80((*mapWallGridOriginPE32)(unsafe.Pointer(origin)))
 }
 
 //export nox_xxx_mapSaveMap_51E010

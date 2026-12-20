@@ -63,6 +63,11 @@ type Game4SupportPacket struct {
 	Bytes     []byte
 }
 
+func SetMapWallOriginCABI(source unsafe.Pointer) unsafe.Pointer {
+	C.nox_xxx_mapWall_426A80((*C.int)(source))
+	return unsafe.Pointer(C.nox_xxx_mapGetWallSize_426A70())
+}
+
 func (f Game4SupportServices) guarded(size uintptr) (unsafe.Pointer, unsafe.Pointer, func() bool) {
 	base := f.Allocate(1, size+64)
 	if base == nil {

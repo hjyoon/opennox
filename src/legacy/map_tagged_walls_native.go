@@ -40,9 +40,10 @@ func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
 		return ntype.Point32{}
 	}
 	bounds := MapRegionBoundsForCorners_428170(region)
+	origin := mapWallGridOrigin_426A70()
 	return ntype.Point32{
-		X: bounds.Min.X/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
-		Y: bounds.Min.Y/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024),
+		X: bounds.Min.X/wall.GridStep - int32(origin.column),
+		Y: bounds.Min.Y/wall.GridStep - int32(origin.row),
 	}
 }
 

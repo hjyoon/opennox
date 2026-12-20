@@ -57,6 +57,12 @@ func TestGame4TempListsNativeCReferenceFreeOrder(t *testing.T) {
 	}
 }
 
+func TestGame4MapWallOriginCABI(t *testing.T) {
+	runMapWallOriginOriginalCases(t, func(source *mapWallGridOriginPE32) *mapWallGridOriginPE32 {
+		return (*mapWallGridOriginPE32)(cfixture.SetMapWallOriginCABI(unsafe.Pointer(source)))
+	})
+}
+
 func TestGame4MapObjectsNativeCReferenceAndPinnedOwners(t *testing.T) {
 	want, err := game4SupportFixture.MapObjects(true)
 	if err != nil {

@@ -1,13 +1,10 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/types"
 	"github.com/opennox/libs/wall"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -112,7 +109,7 @@ func placeLoadedMapObjectRuntime_4F3F50(
 	object, owner *server.Object,
 	placementOrigin *ntype.Point32,
 ) int32 {
-	return placeLoadedMapObject_4F3F50(object, owner, placementOrigin != nil, loadedMapObjectPlacementDeps_4F3F50[*server.Object, *[2]uint32]{
+	return placeLoadedMapObject_4F3F50(object, owner, placementOrigin != nil, loadedMapObjectPlacementDeps_4F3F50[*server.Object, *mapWallGridOriginPE32]{
 		checkMapGeneration: func() int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameMapGeneration)))
 		},
@@ -131,14 +128,12 @@ func placeLoadedMapObjectRuntime_4F3F50(
 		releaseObject: func(object *server.Object) {
 			GetServer().S().Objs.FreeObject(object)
 		},
-		wallOrigin: func() *[2]uint32 {
-			return (*[2]uint32)(unsafe.Pointer(memmap.PtrUint32(0x5D4594, mapWallOriginXOffset_689020)))
+		wallOrigin: mapWallGridOrigin_426A70,
+		loadWallOriginX: func(wallOrigin *mapWallGridOriginPE32) uint32 {
+			return wallOrigin.column
 		},
-		loadWallOriginX: func(wallOrigin *[2]uint32) uint32 {
-			return wallOrigin[0]
-		},
-		loadWallOriginY: func(wallOrigin *[2]uint32) uint32 {
-			return wallOrigin[1]
+		loadWallOriginY: func(wallOrigin *mapWallGridOriginPE32) uint32 {
+			return wallOrigin.row
 		},
 		loadPositionX: func(object *server.Object) float32 {
 			return object.WorldPosition.X

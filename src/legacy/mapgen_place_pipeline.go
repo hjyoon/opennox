@@ -110,10 +110,8 @@ func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapg
 	if !ok {
 		return mapgenPlaceGeometry503B30{}, false
 	}
-	wallOrigin := [2]uint32{
-		memmap.Uint32(0x5D4594, mapWallOriginXOffset_689020),
-		memmap.Uint32(0x5D4594, mapWallOriginYOffset_689024),
-	}
+	origin := mapWallGridOrigin_426A70()
+	wallOrigin := [2]uint32{origin.column, origin.row}
 	west := stagedMapBounds_75ADA0().West
 	return mapgenPlaceGeometry503B30{
 		bounds: bounds,

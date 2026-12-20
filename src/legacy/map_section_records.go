@@ -20,6 +20,18 @@ const (
 	savedMapMinimumWallYOffset_83396C = 0x83396C - 0x5D4594
 )
 
+type mapWallGridOriginPE32 struct {
+	column uint32 // GAME.EXE 00689020.
+	row    uint32 // GAME.EXE 00689024.
+}
+
+var _ [8]byte = [unsafe.Sizeof(mapWallGridOriginPE32{})]byte{}
+var _ [mapWallOriginYOffset_689024 - mapWallOriginXOffset_689020]byte = [unsafe.Offsetof(mapWallGridOriginPE32{}.row)]byte{}
+
+func mapWallGridOrigin_426A70() *mapWallGridOriginPE32 {
+	return memmap.PtrT[mapWallGridOriginPE32](0x5D4594, mapWallOriginXOffset_689020)
+}
+
 func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	if cf == nil {
 		cf = cryptfile.Global()
@@ -87,8 +99,14 @@ func CenterDrawableMapCoordinate_51DF2C(coordinate int32) float32 {
 // SetMapWallOrigin_426A80 publishes the two wall-origin words from the map header.
 // GAME.EXE PE32 file offset 0x26A80.
 func SetMapWallOrigin_426A80(column, row uint32) {
-	*memmap.PtrUint32(0x5D4594, mapWallOriginXOffset_689020) = column
-	*memmap.PtrUint32(0x5D4594, mapWallOriginYOffset_689024) = row
+	setMapWallOrigin_426A80(&mapWallGridOriginPE32{column: column, row: row})
+}
+
+func setMapWallOrigin_426A80(source *mapWallGridOriginPE32) {
+	destination := mapWallGridOrigin_426A70()
+	// GAME.EXE 00426A86 stores the column before loading the row.
+	destination.column = source.column
+	destination.row = source.row
 }
 
 // Deprecated: Use SetMapWallOrigin_426A80.

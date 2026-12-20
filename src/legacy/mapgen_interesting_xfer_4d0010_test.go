@@ -36,7 +36,7 @@ func interestingXferTestDeps4D0010(
 			return nil
 		},
 		findPendingWaypoint: func(uint32) *server.Waypoint { return nil },
-		mapWallSize: func() *[2]uint32 {
+		mapWallOrigin: func() *mapWallGridOriginPE32 {
 			panic("unexpected map-wall lookup")
 		},
 		setElevatorLink:    func(*server.Object, unsafe.Pointer, *server.Object) {},
@@ -238,10 +238,10 @@ func TestInterestingXfer4D0010UsesNativeMoverAndGlyphLayouts(t *testing.T) {
 		return nil
 	}
 	wallCalls := 0
-	wallSize := &[2]uint32{10, 20}
-	deps.mapWallSize = func() *[2]uint32 {
+	wallOrigin := &mapWallGridOriginPE32{column: 10, row: 20}
+	deps.mapWallOrigin = func() *mapWallGridOriginPE32 {
 		wallCalls++
-		return wallSize
+		return wallOrigin
 	}
 
 	origin := &[2]uint32{1000, 2000}
@@ -288,8 +288,8 @@ func TestInterestingXfer4D0010LoadsWallHeightAfterXStore(t *testing.T) {
 	)
 	// Alias wall height to DestinationX. GAME.EXE loads height only after
 	// storing translated X, so the Y calculation must observe the new 1001.
-	deps.mapWallSize = func() *[2]uint32 {
-		return (*[2]uint32)(unsafe.Add(unsafe.Pointer(data), 4))
+	deps.mapWallOrigin = func() *mapWallGridOriginPE32 {
+		return (*mapWallGridOriginPE32)(unsafe.Add(unsafe.Pointer(data), 4))
 	}
 	origin := &[2]uint32{1000, 2000}
 	interestingXferNative4D0010(origin, 100, deps)

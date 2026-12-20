@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -13,7 +12,7 @@ type interestingXferNativeDeps4D0010 struct {
 	typeXfer            func(*server.Object) unsafe.Pointer
 	findPendingObject   func(uint32) *server.Object
 	findPendingWaypoint func(uint32) *server.Waypoint
-	mapWallSize         func() *[2]uint32
+	mapWallOrigin       func() *mapWallGridOriginPE32
 	setElevatorLink     func(*server.Object, unsafe.Pointer, *server.Object)
 	setTransporterLink  func(*server.Object, *server.TransporterUpdateData, *server.Object)
 
@@ -26,8 +25,8 @@ type interestingXferNativeDeps4D0010 struct {
 	glyphXfer         unsafe.Pointer
 }
 
-func interestingXferDelta4D0010(origin, wallSize uint32) int32 {
-	return int32(origin - 23*wallSize)
+func interestingXferDelta4D0010(origin, sourceCell uint32) int32 {
+	return int32(origin - 23*sourceCell)
 }
 
 func interestingXferTranslateFloat4D0010(value float32, delta int32) float32 {
@@ -102,29 +101,29 @@ func interestingXferNative4D0010(
 
 		case deps.holeXfer:
 			data := (*server.HoleCollideData)(obj.CollideData)
-			wallSize := deps.mapWallSize()
-			wallWidth := wallSize[0]
+			wallOrigin := deps.mapWallOrigin()
+			wallColumn := wallOrigin.column
 			originX := origin[0]
 			oldX := data.DestinationX
-			dx := interestingXferDelta4D0010(originX, wallWidth)
+			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldY := data.DestinationY
 			data.DestinationX = int32(uint32(oldX) + uint32(dx))
-			wallHeight := wallSize[1]
+			wallRow := wallOrigin.row
 			originY := origin[1]
-			dy := interestingXferDelta4D0010(originY, wallHeight)
+			dy := interestingXferDelta4D0010(originY, wallRow)
 			data.DestinationY = int32(uint32(oldY) + uint32(dy))
 
 		case deps.exitXfer:
 			data := (*server.ExitCollideData)(obj.CollideData)
-			wallSize := deps.mapWallSize()
-			wallWidth := wallSize[0]
+			wallOrigin := deps.mapWallOrigin()
+			wallColumn := wallOrigin.column
 			originX := origin[0]
-			dx := interestingXferDelta4D0010(originX, wallWidth)
+			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldX := data.DestinationX
 			data.DestinationX = interestingXferTranslateFloat4D0010(oldX, dx)
-			wallHeight := wallSize[1]
+			wallRow := wallOrigin.row
 			originY := origin[1]
-			dy := interestingXferDelta4D0010(originY, wallHeight)
+			dy := interestingXferDelta4D0010(originY, wallRow)
 			oldY := data.DestinationY
 			data.DestinationY = interestingXferTranslateFloat4D0010(oldY, dy)
 
@@ -143,15 +142,15 @@ func interestingXferNative4D0010(
 
 		case deps.glyphXfer:
 			data := (*server.GlyphInitData)(obj.InitData)
-			wallSize := deps.mapWallSize()
-			wallWidth := wallSize[0]
+			wallOrigin := deps.mapWallOrigin()
+			wallColumn := wallOrigin.column
 			originX := origin[0]
-			dx := interestingXferDelta4D0010(originX, wallWidth)
+			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldX := data.SpellArg.Pos.X
 			data.SpellArg.Pos.X = interestingXferTranslateFloat4D0010(oldX, dx)
-			wallHeight := wallSize[1]
+			wallRow := wallOrigin.row
 			originY := origin[1]
-			dy := interestingXferDelta4D0010(originY, wallHeight)
+			dy := interestingXferDelta4D0010(originY, wallRow)
 			oldY := data.SpellArg.Pos.Y
 			data.SpellArg.Pos.Y = interestingXferTranslateFloat4D0010(oldY, dy)
 		}
@@ -178,10 +177,7 @@ func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
 			return s.Objs.PendingByScriptID(int(int32(scriptID)))
 		},
 		findPendingWaypoint: s.WPs.PendingByOriginalIndex,
-		mapWallSize: func() *[2]uint32 {
-			ptr := memmap.PtrOff(0x5D4594, mapWallOriginXOffset_689020)
-			return (*[2]uint32)(ptr)
-		},
+		mapWallOrigin:       mapWallGridOrigin_426A70,
 		setElevatorLink: func(obj *server.Object, data unsafe.Pointer, target *server.Object) {
 			obj.SetElevatorLinkFor(data, target)
 		},

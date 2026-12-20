@@ -271,8 +271,9 @@ func freeMapgenWallList_503FE2(freePayloads func() bool) {
 // origin. GAME.EXE PE32 file offset 0x10651D, with binary32 stores at 00506552
 // and 00506577.
 func adjustMapWaypointPosition_50651D(region *ntype.MapRegionCorners, pos types.Pointf) types.Pointf {
-	sourceColumn := memmap.Int32(0x5D4594, mapWallOriginXOffset_689020)
-	sourceRow := memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
+	sourceOrigin := mapWallGridOrigin_426A70()
+	sourceColumn := int32(sourceOrigin.column)
+	sourceRow := int32(sourceOrigin.row)
 	destinationBounds := MapRegionBoundsForCorners_428170(region)
 	adjust := func(value float32, sourceCell, destination int32) float32 {
 		const waypointOriginBias_583B8C = 11

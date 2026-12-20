@@ -19,9 +19,8 @@ func TestGame4TilesNativeAllocation5040A0(t *testing.T) {
 		t.Fatal("C fixture allocation failed")
 	}
 	defer b.close()
-	// Coordinate words captured by executing GAME.EXE 0x5040A0 with the
-	// original constants. The retained C compiler can round its casts
-	// at different points.
+	// GAME.EXE 005040A0 coordinate words with the game's x87 control word
+	// 0x0E3F. The C fixture also checks the native allocation and links.
 	cases := []struct {
 		x, y         int32
 		bits         uint32
@@ -29,9 +28,9 @@ func TestGame4TilesNativeAllocation5040A0(t *testing.T) {
 	}{
 		{3, 4, 1, 0x43210000, 0x43380000},
 		{-7, 9, 0x3f800000, 0xc3a10000, 0x43da8000},
-		{math.MaxInt32, math.MinInt32, 0x7fc00001, 0x51b80000, 0xd1b80000},
-		{16777217, -16777217, 0x800000ff, 0x4e380001, 0xce380001},
-		{16777215, 16777215, 1, 0x4e380000, 0x4e37ffff},
+		{math.MaxInt32, math.MinInt32, 0x7fc00001, 0x51b7ffff, 0xd1b80000},
+		{16777217, -16777217, 0x800000ff, 0x4e380000, 0xce37ffff},
+		{16777215, 16777215, 1, 0x4e37ffff, 0x4e37ffff},
 		{16777215, 16777215, 0, 0x4e37ffff, 0x4e37ffff},
 	}
 	var want []cfixture.Game4TilesAllocation

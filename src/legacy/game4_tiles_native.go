@@ -18,7 +18,7 @@ import (
 
 //export nox_xxx_tileAllocTileInCoordList_5040A0
 func nox_xxx_tileAllocTileInCoordList_5040A0(x, y C.int, rawKind C.float) *C.nox_tile_coord_entry_t {
-	entry := mapStageFloorTile(int32(x), int32(y), byte(math.Float32bits(float32(rawKind))))
+	entry := mapStageFloorTile5040A0(int32(x), int32(y), byte(math.Float32bits(float32(rawKind))))
 	return (*C.nox_tile_coord_entry_t)(unsafe.Pointer(entry))
 }
 

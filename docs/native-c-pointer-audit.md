@@ -510,17 +510,16 @@ and 56 on 32-bit hosts.
 The tile allocator at `0x5040A0` scales integer coordinates by 46.
 For kind 1 the original x87 code adds 23 to the exact X product
 before storing the float. The other branch adds 23 to Y after
-storing and reloading the scaled Y coordinate as a float.
-The Go allocator makes both rounding points explicit.
+storing and reloading the scaled Y coordinate as a float. Stores
+truncate toward zero with the game's x87 control word `0x0E3F`,
+set through `0x43E2C1` during startup.
 
-The instruction bytes and constants from the supplied `GAME.EXE`
-ran under 386 emulation with allocator and deallocator hooks. The
-native test uses the six observed coordinate pairs and checks
-allocation, zero-filled layers, links, and counts through forced GC.
-The suite passed on macOS ARM64 with strict pointer checking, Linux
-ARM64, and emulated Linux 386. Windows 386 and AMD64 server builds
-passed. The final client passed the new-warrior quest and item
-quantity scenarios, including all three quantity reference frames.
+The PE32 capture covers 32 cases and 64 allocation or release calls.
+Three of the six earlier C ABI coordinate pairs differed under the
+game's control word. The C ABI test uses the recaptured coordinates
+and checks allocation, zero-filled layers, links, and counts through
+forced GC. The Pure Go capture also covers allocation failures, list
+updates, and count wraparound.
 
 ### Quickbar window registry
 

@@ -3,6 +3,7 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -30,7 +31,7 @@ type mapStagedFloorTile struct {
 	prev, next *mapStagedFloorTile
 }
 
-func mapStageFloorTile(x, y int32, kind byte) *mapStagedFloorTile {
+func mapStageFloorTile5040A0(x, y int32, kind byte) *mapStagedFloorTile {
 	entry := (*mapStagedFloorTile)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedFloorTile{})))
 	if entry == nil {
 		return nil
@@ -40,6 +41,7 @@ func mapStageFloorTile(x, y int32, kind byte) *mapStagedFloorTile {
 		game4SupportReleaseMemory(unsafe.Pointer(entry))
 		return nil
 	}
+	entry.next = nil
 	entry.prev = mapStaging.tileHead
 	if entry.prev != nil {
 		entry.prev.next = entry
@@ -47,15 +49,17 @@ func mapStageFloorTile(x, y int32, kind byte) *mapStagedFloorTile {
 	mapStaging.tileHead = entry
 	*memmap.PtrUint32(0x5D4594, stagedMapFloorTileCountOffset_75ADDC)++
 	entry.kind = kind
-	// GAME.EXE stores and reloads the rounded Y product before adding 23.
-	tileX := int64(x) * 46
-	tileY := float32(int64(y) * 46)
+	// GAME.EXE keeps the X product in x87 precision and reloads Y from
+	// its binary32 store before applying the half-tile offset.
+	const tileStep = 2 * wall.GridStep
+	tileX := float64(int64(x) * tileStep)
+	tileY := storeFloat32TowardZero(float64(int64(y) * tileStep))
 	if kind == 1 {
-		tileX += 23
+		tileX += wall.GridStep
 	} else {
-		tileY += 23
+		tileY = addX87Float32MemoryAndStore(tileY, wall.GridStep)
 	}
-	entry.x, entry.y = float32(tileX), tileY
+	entry.x, entry.y = storeFloat32TowardZero(tileX), tileY
 	return entry
 }
 

@@ -99,7 +99,7 @@ func floorCellFromRegionPosition_4228E1(regionColumn, regionRow int32) (column, 
 func readFloorRegionLayer(cf *cryptfile.CryptFile, grid floorMapGrid, regionColumn, regionRow int32, dense bool) error {
 	column, row, layer := floorCellFromRegionPosition_4228E1(regionColumn, regionRow)
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
-		entry := mapStageFloorTile(column, row, layer)
+		entry := mapStageFloorTile5040A0(column, row, layer)
 		if entry == nil || entry.layer == nil {
 			return fmt.Errorf("allocate floor layer %d at (%d, %d)", layer, column, row)
 		}

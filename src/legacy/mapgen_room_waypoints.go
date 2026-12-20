@@ -9,7 +9,8 @@ import "unsafe"
 
 //export nox_mapgenAddRoomPointNative_522CA0
 func nox_mapgenAddRoomPointNative_522CA0(raw *C.uint8_t, source *C.nox_mapgen_readonly_point_t) C.char {
-	return C.char(addMapgenRoomPoint(raw, (*mapgenWaypointPoint)(unsafe.Pointer(source))))
+	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
+	return C.char(addMapgenRoomPoint_522CA0(room, (*mapgenWaypointPoint)(unsafe.Pointer(source))))
 }
 
 //export sub_522CA0
@@ -20,7 +21,7 @@ func sub_522CA0(room C.int, point *C.float) C.char {
 
 //export nox_mapgenConnectRoomLinesNative_522D30
 func nox_mapgenConnectRoomLinesNative_522D30(theme *C.uint8_t) *C.float {
-	connectMapgenRoomLines(theme)
+	connectMapgenRoomLines_522D30(theme)
 	return nil
 }
 
@@ -31,7 +32,7 @@ func sub_522D30(theme C.int) *C.float {
 
 //export nox_mapgenConnectRoomPointsNative_522F40
 func nox_mapgenConnectRoomPointsNative_522F40(theme *C.uint8_t) *C.uint8_t {
-	return connectMapgenRoomPoints(theme)
+	return connectMapgenRoomPoints_522F40(theme)
 }
 
 //export nox_xxx_mapGenTryNextRoom_522F40

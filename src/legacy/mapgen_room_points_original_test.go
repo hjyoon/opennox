@@ -63,7 +63,7 @@ func TestMapgenRoomPointsAgainstGameEXE(t *testing.T) {
 			} else if entry.SourceOffset != 0 {
 				source = (*mapgenWaypointPoint)(unsafe.Add(raw, entry.SourceOffset))
 			}
-			result := addMapgenRoomPoint((*mapgenDecorByte)(raw), source)
+			result := addMapgenRoomPoint_522CA0(&room, source)
 			if result != entry.Return || room.pointCount != entry.ResultCount {
 				t.Errorf("return %d with count %d, want %d with count %d",
 					result, room.pointCount, entry.Return, entry.ResultCount)

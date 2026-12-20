@@ -180,7 +180,7 @@ func placeMapgenAdjacentPortals() {
 		ensureWaypoint: ensureMapgenWaypoint_522C80,
 		linkWaypoints:  linkMapgenWaypointPositions_51D3F0,
 		addRoomPoint: func(room *mapgenRankedRoom, point *mapgenWaypointPoint) {
-			addMapgenRoomPoint((*mapgenDecorByte)(unsafe.Pointer(room)), point)
+			addMapgenRoomPoint_522CA0(room, point)
 		},
 		linkRooms: func(room, neighbor *mapgenRankedRoom, direction legacyInt32) {
 			mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(room)), (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)

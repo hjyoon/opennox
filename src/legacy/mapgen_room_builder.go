@@ -82,9 +82,9 @@ func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
 			}
 		}
 	}
-	connectMapgenRoomLines(theme)
+	connectMapgenRoomLines_522D30(theme)
 	placeMapgenAdjacentPortals()
-	connectMapgenRoomPoints(theme)
+	connectMapgenRoomPoints_522F40(theme)
 	finishMapgenPopulation((*mapgenPopulateTheme)(unsafe.Pointer(theme)))
 	return 1
 }

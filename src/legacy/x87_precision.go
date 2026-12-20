@@ -44,30 +44,37 @@ func loadX87Float32(value float32) float64 {
 	return float64(value)
 }
 
-// FADD m32fp combines the loaded value with a binary32 memory operand.
-func addX87Float32Memory(loaded float64, memory float32) float64 {
+func x87Float32MemoryNaN(loaded float64, memory float32) (float64, bool) {
 	const magnitudeMask = 0x7fffffffffffffff
 	loadedBits := math.Float64bits(loaded)
 	loadedMagnitude := loadedBits & magnitudeMask
 	memoryMagnitude := math.Float32bits(memory) & 0x7fffffff
 	if loadedMagnitude > 0x7ff0000000000000 {
 		if memoryMagnitude < 0x7fc00000 {
-			return loaded
+			return loaded, true
 		}
 		// Two quiet NaNs use the larger significand and prefer a positive sign on a tie.
 		operand := loadX87Float32(memory)
 		operandBits := math.Float64bits(operand)
 		operandMagnitude := operandBits & magnitudeMask
 		if operandMagnitude > loadedMagnitude || operandMagnitude == loadedMagnitude && operandBits < loadedBits {
-			return operand
+			return operand, true
 		}
-		return loaded
+		return loaded, true
 	}
 	if memoryMagnitude > 0x7f800000 {
-		return loadX87Float32(memory)
+		return loadX87Float32(memory), true
+	}
+	return 0, false
+}
+
+// FADD m32fp combines the loaded value with a binary32 memory operand.
+func addX87Float32Memory(loaded float64, memory float32) float64 {
+	if result, ok := x87Float32MemoryNaN(loaded, memory); ok {
+		return result
 	}
 	operand := float64(memory)
-	if loadedMagnitude == 0x7ff0000000000000 && loaded == -operand {
+	if math.IsInf(loaded, 0) && loaded == -operand {
 		return math.Float64frombits(x87IndefiniteFloat64Bits)
 	}
 	return addFloat64TowardZero(loaded, operand)
@@ -87,6 +94,18 @@ func subX87Float32Memory(loaded float64, memory float32) float64 {
 
 func subX87Float32MemoryAndStore(loaded, memory float32) float32 {
 	return storeFloat32TowardZero(subX87Float32Memory(loadX87Float32(loaded), memory))
+}
+
+// FMUL m32fp propagates NaN operands and produces the x87 indefinite for zero times infinity.
+func mulX87Float32Memory(loaded float64, memory float32) float64 {
+	if result, ok := x87Float32MemoryNaN(loaded, memory); ok {
+		return result
+	}
+	operand := float64(memory)
+	if loaded == 0 && math.IsInf(operand, 0) || operand == 0 && math.IsInf(loaded, 0) {
+		return math.Float64frombits(x87IndefiniteFloat64Bits)
+	}
+	return mulFloat64TowardZero(loaded, operand)
 }
 
 // Invalid FISTP produces INT64_MIN. The upper bound is exclusive because

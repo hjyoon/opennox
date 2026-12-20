@@ -28,21 +28,18 @@ func mapGenPointOccupied5227B0(head uint32, point *types.Pointf, resolve func(ui
 }
 
 func mapGenPointOffset5226D0(offset float64, scale, center float32) float32 {
-	scaled := mulFloat64TowardZero(offset, float64(scale))
-	return storeFloat32TowardZero(addFloat64TowardZero(scaled, float64(center)))
+	scaled := mulX87Float32Memory(offset, scale)
+	return storeFloat32TowardZero(addX87Float32Memory(scaled, center))
 }
 
 func mapGenRoomHalfSum5226D0(a, b float32) float32 {
-	value := addFloat64TowardZero(float64(a), float64(b))
-	return storeFloat32TowardZero(value * 0.5)
+	value := addX87Float32Memory(loadX87Float32(a), b)
+	return storeFloat32TowardZero(mulX87Float32Memory(value, 0.5))
 }
 
 func mapGenRoomHalfDifference5226D0(a, b float32) float32 {
-	// x87 subtraction propagates the NaN operand with its sign unchanged.
-	if !math.IsNaN(float64(b)) {
-		b = -b
-	}
-	return mapGenRoomHalfSum5226D0(a, b)
+	value := subX87Float32Memory(loadX87Float32(a), b)
+	return storeFloat32TowardZero(mulX87Float32Memory(value, 0.5))
 }
 
 func mapGenFindFreePoint5226D0(bounds mapgenRectBounds, scale float32, point *types.Pointf,

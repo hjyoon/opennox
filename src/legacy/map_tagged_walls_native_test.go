@@ -55,7 +55,12 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		t.Fatal("create map wall fixtures")
 	}
 	// The left corner is three cells right of the source map origin.
-	region := [8]int32{12 * 23, 8 * 23, 8 * 23, 12 * 23, 16 * 23, 12 * 23, 12 * 23, 16 * 23}
+	region := ntype.MapRegionCorners{
+		North: ntype.Point32{X: 12 * 23, Y: 8 * 23},
+		West:  ntype.Point32{X: 8 * 23, Y: 12 * 23},
+		East:  ntype.Point32{X: 16 * 23, Y: 12 * 23},
+		South: ntype.Point32{X: 12 * 23, Y: 16 * 23},
+	}
 	const openWait = 0x10203040
 	encode := func(version uint16, x, y int32) []byte {
 		b := binary.LittleEndian.AppendUint16(nil, version)

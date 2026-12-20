@@ -66,64 +66,24 @@ func mapgenCString503830(buf []byte) string {
 	return string(buf)
 }
 
-func mapgenOrderCorners503830(corners *[8]int32) {
-	topX, topY := corners[0], corners[1]
-	for i := 1; i < 4; i++ {
-		x, y := corners[2*i], corners[2*i+1]
-		if y < topY {
-			topX, topY = x, y
+func mapgenOrderCorners503830(corners *ntype.MapRegionCorners) {
+	// Strict comparisons retain the starting corner when coordinates tie.
+	north, west, east, south := corners.North, corners.West, corners.East, corners.South
+	for _, corner := range [...]ntype.Point32{corners.North, corners.West, corners.East, corners.South} {
+		if corner.Y < north.Y {
+			north = corner
+		}
+		if corner.X < west.X {
+			west = corner
+		}
+		if corner.X > east.X {
+			east = corner
+		}
+		if corner.Y > south.Y {
+			south = corner
 		}
 	}
-
-	leftX, leftY := corners[2], corners[3]
-	for _, i := range [...]int{0, 2, 3} {
-		x, y := corners[2*i], corners[2*i+1]
-		if x < leftX {
-			leftX, leftY = x, y
-		}
-	}
-
-	rightX, rightY := corners[4], corners[5]
-	for _, i := range [...]int{0, 1, 3} {
-		x, y := corners[2*i], corners[2*i+1]
-		if x > rightX {
-			rightX, rightY = x, y
-		}
-	}
-
-	bottomX, bottomY := corners[6], corners[7]
-	for i := 0; i < 3; i++ {
-		x, y := corners[2*i], corners[2*i+1]
-		if y > bottomY {
-			bottomX, bottomY = x, y
-		}
-	}
-
-	*corners = [8]int32{topX, topY, leftX, leftY, rightX, rightY, bottomX, bottomY}
-}
-
-func mapgenBounds503830(corners *[8]int32) [4]int32 {
-	minY, maxY := corners[7], corners[1]
-	if corners[1] < corners[7] {
-		minY, maxY = corners[1], corners[7]
-	}
-	minX, maxX := corners[4], corners[2]
-	if corners[2] < corners[4] {
-		minX, maxX = corners[2], corners[4]
-	}
-	if minX < 0 {
-		minX = 0
-	}
-	if minY < 0 {
-		minY = 0
-	}
-	if maxX >= 5888 {
-		maxX = 5887
-	}
-	if maxY >= 5888 {
-		maxY = 5887
-	}
-	return [4]int32{minX, minY, maxX, maxY}
+	*corners = ntype.MapRegionCorners{North: north, West: west, East: east, South: south}
 }
 
 // mapgenLoadCurrent503830 restores the body of GAME.EXE 00503830 after the
@@ -199,17 +159,22 @@ func mapgenLoadCurrent503830() bool {
 	}
 	SetMapWallOrigin_426A80(wallX, wallY)
 
-	var corners [8]int32
-	for _, index := range [...]int{0, 1, 6, 7, 2, 3, 4, 5} {
-		value, ok := reader.readRawU32()
+	var corners ntype.MapRegionCorners
+	// The AreaMap record lists north, south, west and east in that order.
+	for _, corner := range [...]*ntype.Point32{&corners.North, &corners.South, &corners.West, &corners.East} {
+		x, ok := reader.readRawU32()
 		if !ok {
 			return false
 		}
-		corners[index] = int32(value)
+		y, ok := reader.readRawU32()
+		if !ok {
+			return false
+		}
+		*corner = ntype.Point32{X: int32(x), Y: int32(y)}
 	}
 	mapgenOrderCorners503830(&corners)
 	*stagedMapBounds_75ADA0() = corners
-	bounds := mapgenBounds503830(&corners)
+	bounds := MapRegionBoundsForCorners_428170(&corners)
 
 	cf.SetXOR(true)
 	for {
@@ -237,12 +202,12 @@ func mapgenLoadCurrent503830() bool {
 			return false
 		}
 		name := mapgenCString503830(sectionName)
-		handled, err := ReadMapSection_426EA0(unsafe.Pointer(&corners[0]), name)
+		handled, err := ReadMapSection_426EA0(&corners, name)
 		if err != nil {
 			mapLog.Println(err)
 			return false
 		}
-		if !handled && !mapgenLoadPlaceObject503830(name, unsafe.Pointer(&bounds[0])) {
+		if !handled && !mapgenLoadPlaceObject503830(name, unsafe.Pointer(&bounds)) {
 			return false
 		}
 

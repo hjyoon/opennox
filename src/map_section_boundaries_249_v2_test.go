@@ -16,6 +16,7 @@ import (
 	"unsafe"
 
 	crypt "github.com/opennox/noxcrypt"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -31,9 +32,14 @@ var mapSectionNames249 = []string{
 }
 
 func TestMapSectionWriterNativeBoundaries249V2(t *testing.T) {
-	context, free := alloc.NewHigh([4]uint64{})
+	context, free := alloc.NewHigh(ntype.MapRegionCorners{})
 	defer free()
-	*context = [4]uint64{0x1122334455667788, 0x99aabbccddeeff00, 0x0123456789abcdef, 0xfedcba9876543210}
+	*context = ntype.MapRegionCorners{
+		North: ntype.Point32{X: 0x55667788, Y: -12543},
+		West:  ntype.Point32{X: -35070, Y: 0x11223344},
+		East:  ntype.Point32{X: 0x13456789, Y: -0x1234567},
+		South: ntype.Point32{X: 456789, Y: 0x23456789},
+	}
 	before := *context
 	for _, mode := range []cryptfile.Mode{cryptfile.WriteOnly, cryptfile.Append} {
 		for _, xor := range []bool{false, true} {
@@ -44,7 +50,7 @@ func TestMapSectionWriterNativeBoundaries249V2(t *testing.T) {
 							for _, null := range []bool{true, false} {
 								name := fmt.Sprintf("mode%d/xor%t/seed%t/payload-%s/fail%d/C%t/null%t", mode, xor, seed, payload, fail, cEntry, null)
 								t.Run(name, func(t *testing.T) {
-									arg := unsafe.Pointer(context)
+									arg := context
 									if null {
 										arg = nil
 									}
@@ -95,7 +101,7 @@ func mapSectionReferenceCRC249(crc uint32, data []byte) uint32 {
 	return ^crc
 }
 
-func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, payload string, fail int, cEntry, null bool, arg unsafe.Pointer) {
+func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, payload string, fail int, cEntry, null bool, arg *ntype.MapRegionCorners) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "sections.bin")
 	cipher, err := crypt.NewCipher(crypt.MapKey)
@@ -137,9 +143,9 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	fault := errors.New("controlled section failure")
 	mapSectionTransfers_598218 = make([]mapSection, len(mapSectionNames249))
 	for index, name := range mapSectionNames249 {
-		mapSectionTransfers_598218[index] = mapSection{Name: name, Transfer: func(actual *cryptfile.CryptFile, context unsafe.Pointer) error {
-			if actual != cf || context != arg {
-				t.Errorf("native file/context identity changed: file=%p/%p context=%p/%p", actual, cf, context, arg)
+		mapSectionTransfers_598218[index] = mapSection{Name: name, Transfer: func(actual *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+			if actual != cf || region != arg {
+				t.Errorf("native file/context identity changed: file=%p/%p context=%p/%p", actual, cf, region, arg)
 			}
 			callbacks = append(callbacks, name)
 			for _, chunk := range mapSectionChunks249(index, payload) {
@@ -155,7 +161,7 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	}
 	var result int
 	if cEntry {
-		result = ccall.CallIntPtr(legacy.Get_nox_xxx_mapWriteSectionsMB_426E20(), arg)
+		result = ccall.CallIntPtr(legacy.Get_nox_xxx_mapWriteSectionsMB_426E20(), unsafe.Pointer(arg))
 	} else {
 		result = writeMapSections_426E20(arg)
 	}

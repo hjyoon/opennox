@@ -5,12 +5,13 @@ import (
 
 	"github.com/opennox/libs/wall"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
 const floorMapDenseVersion = 3
 
-func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
 	header, err := readFloorMapHeader(cf)
 	if err != nil {
 		return err
@@ -19,8 +20,8 @@ func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region
 	if region == nil {
 		grid.clearLayerFlags_4227B6()
 	} else {
-		bounds := mapWallRegionBounds_428170(region)
-		firstColumn, firstRow = bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
+		bounds := MapRegionBoundsForCorners_428170(region)
+		firstColumn, firstRow = bounds.Min.X/wall.GridStep, bounds.Min.Y/wall.GridStep
 	}
 	for row := firstRow; row < firstRow+header.rowCount; row++ {
 		for column := firstColumn; column < firstColumn+header.columnCount; column++ {
@@ -53,7 +54,7 @@ func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region
 	return nil
 }
 
-func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
 	firstColumn, firstRow, lastColumn, lastRow := grid.writeBounds(region)
 	if region == nil && (lastColumn < 0 || lastRow < 0) {
 		return nil
@@ -92,7 +93,7 @@ func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 }
 
 // transferDenseFloorMap_422C10 is the version-3 delegate. GAME.EXE PE32 file offset 0x22C10.
-func transferDenseFloorMap_422C10(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+func transferDenseFloorMap_422C10(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
 	if cf.ReadOnly() {
 		return readDenseFloorMap_42313F(cf, grid, region)
 	}

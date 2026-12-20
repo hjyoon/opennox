@@ -7,12 +7,12 @@ import (
 	"math"
 	"path/filepath"
 	"sync"
-	"unsafe"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -168,7 +168,7 @@ func mapWriteIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHoo
 	return nil
 }
 
-func Nox_server_mapRWMapIntro_505080(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func Nox_server_mapRWMapIntro_505080(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	path := mapIntroPath505080(datapath.Data(), GoStringP(currentMapNamePtr_409B40()))
 	return mapRWMapIntro505080(cf, path, mapIntroHooks505080{
 		external:  noxflags.HasGame(noxflags.GameMapEditor),

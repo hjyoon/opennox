@@ -7,13 +7,13 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/wall"
 	"github.com/opennox/noxcrypt"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
 	"github.com/opennox/opennox/v1/server"
@@ -84,7 +84,7 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	var calls []string
 	ApplySavedWallDirections_5004D0 = func() { calls = append(calls, "walls") }
 	ApplyMagicWallDirections_5004F0 = func() { calls = append(calls, "restore") }
-	WriteMapSections_426E20 = func(region unsafe.Pointer) int {
+	WriteMapSections_426E20 = func(region *ntype.MapRegionCorners) int {
 		calls = append(calls, "sections")
 		if region != nil || cryptfile.Global() == nil {
 			t.Fatal("unexpected map section context")
@@ -152,7 +152,7 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	}
 
 	calls = nil
-	WriteMapSections_426E20 = func(unsafe.Pointer) int {
+	WriteMapSections_426E20 = func(*ntype.MapRegionCorners) int {
 		calls = append(calls, "sections")
 		return 0
 	}
@@ -176,7 +176,7 @@ func TestMapSaveReportsWriteFailure(t *testing.T) {
 	wallTile.Direction = 7
 	ApplySavedWallDirections_5004D0 = func() { wallTile.Direction = 2 }
 	ApplyMagicWallDirections_5004F0 = func() { wallTile.Direction = 7 }
-	WriteMapSections_426E20 = func(_ unsafe.Pointer) int {
+	WriteMapSections_426E20 = func(_ *ntype.MapRegionCorners) int {
 		if err := cryptfile.Global().File.File.File.Close(); err != nil {
 			t.Fatal(err)
 		}

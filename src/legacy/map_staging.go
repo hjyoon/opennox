@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -34,8 +35,8 @@ func stagedMapWallOrigin_75AD90() *stagedMapWallOriginPE32 {
 }
 
 // stagedMapBounds_75ADA0 holds the top, left, right and bottom coordinate pairs.
-func stagedMapBounds_75ADA0() *[8]int32 {
-	return memmap.PtrT[[8]int32](0x5D4594, stagedMapBoundsOffset_75ADA0)
+func stagedMapBounds_75ADA0() *ntype.MapRegionCorners {
+	return memmap.PtrT[ntype.MapRegionCorners](0x5D4594, stagedMapBoundsOffset_75ADA0)
 }
 
 func resetStagedMapLoadSentinel_75ADE8() {
@@ -90,7 +91,7 @@ func ResetMapStaging_5028E0(groups *server.ServerMapGroups) {
 	groups.StagedGroups = nil
 	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
 	*stagedMapWallOrigin_75AD90() = stagedMapWallOriginPE32{}
-	*stagedMapBounds_75ADA0() = [8]int32{}
+	*stagedMapBounds_75ADA0() = ntype.MapRegionCorners{}
 	if mapStaging.archivePath == nil {
 		mapStaging.archivePath, _ = alloc.Malloc(mapgenPathBufferSize503140)
 	}
@@ -262,10 +263,10 @@ func freeMapgenWallList_503FE2(freePayloads func() bool) {
 // adjustMapWaypointPosition_50651D relocates the waypoint from the saved wall
 // origin. GAME.EXE PE32 file offset 0x10651D, with binary32 stores at 00506552
 // and 00506577.
-func adjustMapWaypointPosition_50651D(bounds *[8]int32, pos types.Pointf) types.Pointf {
+func adjustMapWaypointPosition_50651D(region *ntype.MapRegionCorners, pos types.Pointf) types.Pointf {
 	sourceColumn := memmap.Int32(0x5D4594, mapWallOriginXOffset_689020)
 	sourceRow := memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
-	destinationBounds := mapWallRegionBounds_428170(bounds)
+	destinationBounds := MapRegionBoundsForCorners_428170(region)
 	adjust := func(value float32, sourceCell, destination int32) float32 {
 		const waypointOriginBias_583B8C = 11
 		offset := legacycrt.Add53TowardZero(float64(value), -float64(wall.GridStep*sourceCell))
@@ -273,7 +274,7 @@ func adjustMapWaypointPosition_50651D(bounds *[8]int32, pos types.Pointf) types.
 		offset = legacycrt.Add53TowardZero(offset, -waypointOriginBias_583B8C)
 		return legacycrt.Float32TowardZero(offset)
 	}
-	return types.Ptf(adjust(pos.X, sourceColumn, destinationBounds[0]), adjust(pos.Y, sourceRow, destinationBounds[1]))
+	return types.Ptf(adjust(pos.X, sourceColumn, destinationBounds.Min.X), adjust(pos.Y, sourceRow, destinationBounds.Min.Y))
 }
 
 func GetLoadedMapgenArchiveIndex_75AD8C() uint32 {

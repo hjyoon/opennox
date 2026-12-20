@@ -17,16 +17,16 @@ const (
 
 // mapWallRegionContains_427F30 tests a world point against the selected map region.
 // GAME.EXE PE32 file offset 0x27F30.
-func mapWallRegionContains_427F30(worldX, worldY int32, corners *[8]int32) bool {
+func mapWallRegionContains_427F30(worldX, worldY int32, corners *ntype.MapRegionCorners) bool {
 	if worldX < mapWallMinIntegralPosition_5834C8 || worldY < mapWallMinIntegralPosition_5834C8 ||
 		worldX > mapWallWorldSize || worldY > mapWallWorldSize {
 		return false
 	}
 	column, row := worldX/wall.GridStep, worldY/wall.GridStep
-	topColumn, topRow := corners[0]/wall.GridStep, corners[1]/wall.GridStep
-	leftColumn, leftRow := corners[2]/wall.GridStep, corners[3]/wall.GridStep
-	rightColumn, rightRow := corners[4]/wall.GridStep, corners[5]/wall.GridStep
-	bottomRow := corners[7] / wall.GridStep
+	topColumn, topRow := corners.North.X/wall.GridStep, corners.North.Y/wall.GridStep
+	leftColumn, leftRow := corners.West.X/wall.GridStep, corners.West.Y/wall.GridStep
+	rightColumn, rightRow := corners.East.X/wall.GridStep, corners.East.Y/wall.GridStep
+	bottomRow := corners.South.Y / wall.GridStep
 	if column < leftColumn || column > rightColumn || row < topRow || row > bottomRow {
 		return false
 	}

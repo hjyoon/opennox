@@ -107,8 +107,8 @@ func mapgenPlaceRuntimeGeometry503B30(
 	buildMapgenPlaceBounds(&mapgenWorldPoint{x: at.x, y: at.y}, &mapgenWorldPoint{x: fixed.x, y: fixed.y}, record, &corners, &bounds)
 	stagedBounds := stagedMapBounds_75ADA0()
 	delta := [2]int32{
-		mapgenPlaceOffset(fixed.x, stagedBounds[2]),
-		mapgenPlaceOffset(fixed.y, stagedBounds[3]),
+		mapgenPlaceOffset(fixed.x, stagedBounds.West.X),
+		mapgenPlaceOffset(fixed.y, stagedBounds.West.Y),
 	}
 	wallOrigin := [2]uint32{
 		memmap.Uint32(0x5D4594, mapWallOriginXOffset_689020),

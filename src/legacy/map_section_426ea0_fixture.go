@@ -15,9 +15,16 @@ typedef struct nox_test_map_section_426EA0_result {
 
 static nox_test_map_section_426EA0_result nox_test_map_section_426EA0(const char* name) {
 	nox_test_map_section_426EA0_result out = {0};
-	uint8_t* context = nox_native_fixture_calloc_high(1, sizeof(*context));
+	int32_t* context = nox_native_fixture_calloc_high(8, sizeof(*context));
 	if (!context) abort();
-	*context = 0x5a;
+	context[0] = 0x5a;
+	context[1] = -11;
+	context[2] = -22;
+	context[3] = 33;
+	context[4] = 44;
+	context[5] = -55;
+	context[6] = 66;
+	context[7] = -77;
 	out.error = 0xffffffffu;
 	out.context = (uintptr_t)context;
 	out.result = nox_xxx_mapReadSection_426EA0(context, (char*)name, &out.error);

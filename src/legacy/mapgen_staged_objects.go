@@ -30,7 +30,7 @@ func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bo
 		return false
 	}
 	corners := stagedMapBounds_75ADA0()
-	origin := mapgenWorldPoint{x: float32(corners[2]), y: float32(corners[3])}
+	origin := mapgenWorldPoint{x: float32(corners.West.X), y: float32(corners.West.Y)}
 	var fixedOrigin, fixedPosition mapgenWorldPoint
 	mapgenInvertWorldCoords(&origin, &fixedOrigin)
 	mapgenInvertWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&object.WorldPosition)), &fixedPosition)

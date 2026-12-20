@@ -101,8 +101,8 @@ func TestMapgenLoad503830KnownSection(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
 	var seenName string
 	var seenContext uintptr
-	ReadMapSection_426EA0 = func(context unsafe.Pointer, name string) (bool, error) {
-		seenContext = uintptr(context)
+	ReadMapSection_426EA0 = func(context *ntype.MapRegionCorners, name string) (bool, error) {
+		seenContext = uintptr(unsafe.Pointer(context))
 		seenName = name
 		buf := make([]byte, 2)
 		if n, err := cryptfile.Global().ReadWrite(buf); err != nil || n != len(buf) || buf[0] != 0x42 || buf[1] != 0x99 {
@@ -126,23 +126,53 @@ func TestMapgenLoad503830KnownSection(t *testing.T) {
 func TestMapgenOrderCorners503830PreservesOriginalTieOrder(t *testing.T) {
 	tests := []struct {
 		name string
-		in   [8]int32
-		want [8]int32
+		in   ntype.MapRegionCorners
+		want ntype.MapRegionCorners
 	}{
 		{
 			name: "fixture",
-			in:   [8]int32{10, 20, 10, 40, 30, 20, 30, 40},
-			want: [8]int32{10, 20, 10, 40, 30, 20, 30, 40},
+			in: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 10, Y: 20},
+				West:  ntype.Point32{X: 10, Y: 40},
+				East:  ntype.Point32{X: 30, Y: 20},
+				South: ntype.Point32{X: 30, Y: 40},
+			},
+			want: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 10, Y: 20},
+				West:  ntype.Point32{X: 10, Y: 40},
+				East:  ntype.Point32{X: 30, Y: 20},
+				South: ntype.Point32{X: 30, Y: 40},
+			},
 		},
 		{
 			name: "strict ties keep each original seed",
-			in:   [8]int32{8, 3, 2, 9, 11, 3, 2, 9},
-			want: [8]int32{8, 3, 2, 9, 11, 3, 2, 9},
+			in: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 8, Y: 3},
+				West:  ntype.Point32{X: 2, Y: 9},
+				East:  ntype.Point32{X: 11, Y: 3},
+				South: ntype.Point32{X: 2, Y: 9},
+			},
+			want: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 8, Y: 3},
+				West:  ntype.Point32{X: 2, Y: 9},
+				East:  ntype.Point32{X: 11, Y: 3},
+				South: ntype.Point32{X: 2, Y: 9},
+			},
 		},
 		{
 			name: "signed extrema",
-			in:   [8]int32{4, 7, -20, 3, 31, -9, 12, 44},
-			want: [8]int32{31, -9, -20, 3, 31, -9, 12, 44},
+			in: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 4, Y: 7},
+				West:  ntype.Point32{X: -20, Y: 3},
+				East:  ntype.Point32{X: 31, Y: -9},
+				South: ntype.Point32{X: 12, Y: 44},
+			},
+			want: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 31, Y: -9},
+				West:  ntype.Point32{X: -20, Y: 3},
+				East:  ntype.Point32{X: 31, Y: -9},
+				South: ntype.Point32{X: 12, Y: 44},
+			},
 		},
 	}
 	for _, tc := range tests {
@@ -159,27 +189,42 @@ func TestMapgenOrderCorners503830PreservesOriginalTieOrder(t *testing.T) {
 func TestMapgenBounds503830ClampsOriginalAxes(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
-		corners [8]int32
-		want    [4]int32
+		corners ntype.MapRegionCorners
+		want    ntype.MapRegionBounds
 	}{
 		{
-			name:    "fixture",
-			corners: [8]int32{10, 20, 10, 40, 30, 20, 30, 40},
-			want:    [4]int32{10, 20, 30, 40},
+			name: "fixture",
+			corners: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 10, Y: 20},
+				West:  ntype.Point32{X: 10, Y: 40},
+				East:  ntype.Point32{X: 30, Y: 20},
+				South: ntype.Point32{X: 30, Y: 40},
+			},
+			want: ntype.MapRegionBounds{Min: ntype.Point32{X: 10, Y: 20}, Max: ntype.Point32{X: 30, Y: 40}},
 		},
 		{
-			name:    "negative minimum and oversized maximum",
-			corners: [8]int32{5, -2, -7, 8, 6000, 4, 9, 7000},
-			want:    [4]int32{0, 0, 5887, 5887},
+			name: "negative minimum and oversized maximum",
+			corners: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 5, Y: -2},
+				West:  ntype.Point32{X: -7, Y: 8},
+				East:  ntype.Point32{X: 6000, Y: 4},
+				South: ntype.Point32{X: 9, Y: 7000},
+			},
+			want: ntype.MapRegionBounds{Min: ntype.Point32{X: 0, Y: 0}, Max: ntype.Point32{X: 5887, Y: 5887}},
 		},
 		{
-			name:    "reversed extrema",
-			corners: [8]int32{0, 30, 40, 0, 10, 0, 0, 20},
-			want:    [4]int32{10, 20, 40, 30},
+			name: "reversed extrema",
+			corners: ntype.MapRegionCorners{
+				North: ntype.Point32{X: 0, Y: 30},
+				West:  ntype.Point32{X: 40, Y: 0},
+				East:  ntype.Point32{X: 10, Y: 0},
+				South: ntype.Point32{X: 0, Y: 20},
+			},
+			want: ntype.MapRegionBounds{Min: ntype.Point32{X: 10, Y: 20}, Max: ntype.Point32{X: 40, Y: 30}},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := mapgenBounds503830(&tc.corners); got != tc.want {
+			if got := MapRegionBoundsForCorners_428170(&tc.corners); got != tc.want {
 				t.Fatalf("bounds = %v, want %v", got, tc.want)
 			}
 		})
@@ -188,7 +233,7 @@ func TestMapgenBounds503830ClampsOriginalAxes(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectUsesNativeBounds(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return false, nil }
 	var seenName string
 	var seenBounds [4]int32
 	var seenPtr uintptr
@@ -209,7 +254,7 @@ func TestMapgenLoad503830UnknownObjectUsesNativeBounds(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectXferThenPlace(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return false, nil }
 	mapgenTestXferReset503830()
 	obj := &server.Object{Xfer: mapgenTestXferFunc503830()}
 	var events []string
@@ -260,8 +305,8 @@ func TestMapgenLoad503830MixedSectionsKeepCryptPosition(t *testing.T) {
 	mapgenTestXferReset503830()
 	obj := &server.Object{Xfer: mapgenTestXferFunc503830()}
 	var events []string
-	var context unsafe.Pointer
-	ReadMapSection_426EA0 = func(gotContext unsafe.Pointer, name string) (bool, error) {
+	var context *ntype.MapRegionCorners
+	ReadMapSection_426EA0 = func(gotContext *ntype.MapRegionCorners, name string) (bool, error) {
 		events = append(events, "dispatch:"+name)
 		if context == nil {
 			context = gotContext
@@ -371,7 +416,7 @@ func TestMapgenLoad503830ObjectLifecycleFailures(t *testing.T) {
 
 func TestMapgenLoad503830OptionalAttachment(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) {
 		t.Fatal("zero-section record invoked a section handler")
 		return false, nil
 	}
@@ -391,7 +436,7 @@ func TestMapgenLoad503830OptionalAttachment(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectFailure(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return false, nil }
 	mapgenLoadPlaceObject503830 = func(_ string, _ unsafe.Pointer) bool { return false }
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Missing", nil)))
 	if got.loaded || !got.fileClosed || *freed != 1 {
@@ -439,7 +484,7 @@ func TestMapgenLoad503830RejectsMalformedRecords(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			freed := mapgenLoadSetup503830(t)
-			ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return true, nil }
+			ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) { return true, nil }
 			got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, tc.wire()))
 			if got.loaded || !got.fileClosed || *freed != 1 {
 				t.Fatalf("malformed record = %+v, frees=%d", got, *freed)
@@ -450,7 +495,7 @@ func TestMapgenLoad503830RejectsMalformedRecords(t *testing.T) {
 
 func TestMapgenLoad503830SectionFailureClosesFile(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, _ string) (bool, error) {
 		return false, errors.New("broken section")
 	}
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Broken", nil)))
@@ -461,7 +506,7 @@ func TestMapgenLoad503830SectionFailureClosesFile(t *testing.T) {
 
 func TestMapgenLoad503830RejectsSectionHandlerOverread(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	ReadMapSection_426EA0 = func(_ unsafe.Pointer, name string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ *ntype.MapRegionCorners, name string) (bool, error) {
 		if name != "Known" {
 			t.Fatalf("unexpected section %q", name)
 		}

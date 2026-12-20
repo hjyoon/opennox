@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -69,12 +70,12 @@ func (grid floorMapGrid) clearLayerFlags_4227B6() {
 	}
 }
 
-func (grid floorMapGrid) writeBounds(region *[8]int32) (firstColumn, firstRow, lastColumn, lastRow int32) {
+func (grid floorMapGrid) writeBounds(region *ntype.MapRegionCorners) (firstColumn, firstRow, lastColumn, lastRow int32) {
 	if region == nil {
 		return grid.occupiedBounds_422297()
 	}
-	bounds := mapWallRegionBounds_428170(region)
-	return bounds[0] / wall.GridStep, bounds[1] / wall.GridStep, bounds[2] / wall.GridStep, bounds[3] / wall.GridStep
+	bounds := MapRegionBoundsForCorners_428170(region)
+	return bounds.Min.X / wall.GridStep, bounds.Min.Y / wall.GridStep, bounds.Max.X / wall.GridStep, bounds.Max.Y / wall.GridStep
 }
 
 func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer byte, dense bool) error {
@@ -134,16 +135,16 @@ func writeFloorMapHeader_422447(cf *cryptfile.CryptFile, firstColumn, firstRow, 
 	return nil
 }
 
-func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
 	header, err := readFloorMapHeader(cf)
 	if err != nil {
 		return err
 	}
 	var columnDelta, rowDelta int32
 	if region != nil {
-		bounds := mapWallRegionBounds_428170(region)
-		columnDelta = bounds[0]/wall.GridStep - header.firstColumn
-		rowDelta = bounds[1]/wall.GridStep - header.firstRow
+		bounds := MapRegionBoundsForCorners_428170(region)
+		columnDelta = bounds.Min.X/wall.GridStep - header.firstColumn
+		rowDelta = bounds.Min.Y/wall.GridStep - header.firstRow
 	} else {
 		grid.clearLayerFlags_4227B6()
 	}
@@ -182,7 +183,7 @@ func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 	}
 }
 
-func floorRegionTileForWrite(grid floorMapGrid, region *[8]int32, regionColumn, regionRow int32) (*worldTileCell411160, byte) {
+func floorRegionTileForWrite(grid floorMapGrid, region *ntype.MapRegionCorners, regionColumn, regionRow int32) (*worldTileCell411160, byte) {
 	if (regionColumn+regionRow)&1 != 0 {
 		return nil, 0
 	}
@@ -195,7 +196,7 @@ func floorRegionTileForWrite(grid floorMapGrid, region *[8]int32, regionColumn, 
 	return tile, layer
 }
 
-func writeSparseFloorRegionCell_4225AE(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32, column, row int32) error {
+func writeSparseFloorRegionCell_4225AE(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners, column, row int32) error {
 	tile, layer := floorRegionTileForWrite(grid, region, column, row)
 	if tile == nil {
 		return nil
@@ -233,7 +234,7 @@ func writeSparseFloorCell_4224B2(cf *cryptfile.CryptFile, grid floorMapGrid, col
 	return nil
 }
 
-func writeSparseFloorMap_42228B(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+func writeSparseFloorMap_42228B(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
 	firstColumn, firstRow, lastColumn, lastRow := grid.writeBounds(region)
 	if region == nil && (lastColumn < 0 || lastRow < 0) {
 		return nil
@@ -255,7 +256,7 @@ func writeSparseFloorMap_42228B(cf *cryptfile.CryptFile, grid floorMapGrid, regi
 	return cf.WriteU16(floorMapEndPosition)
 }
 
-func transferMapFloor_422230(cf *cryptfile.CryptFile, region *[8]int32, versionOnly bool) error {
+func transferMapFloor_422230(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, versionOnly bool) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -288,8 +289,8 @@ func transferMapFloor_422230(cf *cryptfile.CryptFile, region *[8]int32, versionO
 
 // ReadWriteMapFloor_422230 transfers the complete map or a selected region.
 // GAME.EXE PE32 file offset 0x22230.
-func ReadWriteMapFloor_422230(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return transferMapFloor_422230(cf, (*[8]int32)(region), false)
+func ReadWriteMapFloor_422230(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return transferMapFloor_422230(cf, region, false)
 }
 
 // ReadEmptyFloorMap_422230 handles the two-byte whole-map output of the
@@ -299,6 +300,6 @@ func ReadEmptyFloorMap_422230(cf *cryptfile.CryptFile) error {
 }
 
 // Deprecated: Use ReadWriteMapFloor_422230.
-func Nox_server_mapRWFloorMap_422230(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+func Nox_server_mapRWFloorMap_422230(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	return ReadWriteMapFloor_422230(cf, region)
 }

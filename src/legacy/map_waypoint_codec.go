@@ -3,11 +3,11 @@ package legacy
 import (
 	"fmt"
 	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
@@ -23,7 +23,7 @@ type mapWaypointReadHooks_506427 struct {
 	newWaypoint func(int, types.Pointf) *server.Waypoint
 }
 
-func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
@@ -34,7 +34,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 			}
 			worldX := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.X))
 			worldY := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.Y))
-			return mapWallRegionContains_427F30(worldX, worldY, (*[8]int32)(region))
+			return mapWallRegionContains_427F30(worldX, worldY, region)
 		})
 	}
 	hooks := mapWaypointReadHooks_506427{
@@ -50,7 +50,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 	}
 	if region != nil {
 		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			return adjustMapWaypointPosition_50651D((*[8]int32)(region), pos)
+			return adjustMapWaypointPosition_50651D(region, pos)
 		}
 	}
 	return readMapWaypoints_506427(cf, hooks)

@@ -7,6 +7,7 @@ import (
 	"os"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -290,6 +291,6 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 	return nil
 }
 
-func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	return mapRWPolygons(cf, region != nil)
 }

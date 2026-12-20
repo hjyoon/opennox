@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -133,7 +134,7 @@ func TestAdjustMapWaypointPosition50651DStoresEachAxisOnce(t *testing.T) {
 	t.Cleanup(func() { SetMapWallOrigin_426A80(oldColumn, oldRow) })
 	SetMapWallOrigin_426A80(1, 0)
 
-	position := adjustMapWaypointPosition_50651D(&[8]int32{}, types.Ptf(8388609, -0.001))
+	position := adjustMapWaypointPosition_50651D(&ntype.MapRegionCorners{}, types.Ptf(8388609, -0.001))
 	const wantX, wantY uint32 = 0x4affffbe, 0xc1300418
 	if x, y := math.Float32bits(position.X), math.Float32bits(position.Y); x != wantX || y != wantY {
 		t.Fatalf("translated position bits = %#x, %#x, want %#x, %#x", x, y, wantX, wantY)

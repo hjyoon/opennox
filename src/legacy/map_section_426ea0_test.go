@@ -8,6 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -20,11 +21,17 @@ func TestMapSection426EA0ViaC(t *testing.T) {
 	}()
 	var seenName string
 	var seenContext uintptr
-	var seenByte byte
-	ReadMapSection_426EA0 = func(region unsafe.Pointer, name string) (bool, error) {
+	var seenRegion ntype.MapRegionCorners
+	wantRegion := ntype.MapRegionCorners{
+		North: ntype.Point32{X: 0x5a, Y: -11},
+		West:  ntype.Point32{X: -22, Y: 33},
+		East:  ntype.Point32{X: 44, Y: -55},
+		South: ntype.Point32{X: 66, Y: -77},
+	}
+	ReadMapSection_426EA0 = func(region *ntype.MapRegionCorners, name string) (bool, error) {
 		seenName = name
-		seenContext = uintptr(region)
-		seenByte = *(*byte)(region)
+		seenContext = uintptr(unsafe.Pointer(region))
+		seenRegion = *region
 		switch name {
 		case "Known":
 			return true, nil
@@ -51,8 +58,8 @@ func TestMapSection426EA0ViaC(t *testing.T) {
 			t.Fatalf("%q = %+v, closed=%v; want result=%d error=%d closed=%v",
 				tc.name, got, cryptfile.Global() == nil, tc.wantResult, tc.wantError, tc.wantClose)
 		}
-		if seenName != tc.name || seenContext != got.context || seenByte != 0x5a {
-			t.Fatalf("%q callback = name %q context %#x byte %#x, C context %#x", tc.name, seenName, seenContext, seenByte, got.context)
+		if seenName != tc.name || seenContext != got.context || seenRegion != wantRegion {
+			t.Fatalf("%q callback = name %q context %#x region %+v, C context %#x", tc.name, seenName, seenContext, seenRegion, got.context)
 		}
 		if unsafe.Sizeof(uintptr(0)) > 4 && got.context <= math.MaxUint32 {
 			t.Fatalf("C stack context %#x was not above 4GiB", got.context)

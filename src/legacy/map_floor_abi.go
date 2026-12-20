@@ -8,12 +8,13 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
 //export nox_server_mapRWFloorMap_422230
 func nox_server_mapRWFloorMap_422230(region unsafe.Pointer) C.int {
-	return C.int(bool2int(ReadWriteMapFloor_422230(nil, region) == nil))
+	return C.int(bool2int(ReadWriteMapFloor_422230(nil, (*ntype.MapRegionCorners)(region)) == nil))
 }
 
 //export nox_xxx_tile_422C10
@@ -22,7 +23,7 @@ func nox_xxx_tile_422C10(version C.int, region unsafe.Pointer) C.int {
 	if cf == nil || int16(version) < floorMapDenseVersion {
 		return 0
 	}
-	return C.int(bool2int(transferDenseFloorMap_422C10(cf, liveFloorMapGrid(), (*[8]int32)(region)) == nil))
+	return C.int(bool2int(transferDenseFloorMap_422C10(cf, liveFloorMapGrid(), (*ntype.MapRegionCorners)(region)) == nil))
 }
 
 //export nox_xxx_tileReadOne_422A40

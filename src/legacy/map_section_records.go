@@ -20,14 +20,14 @@ const (
 	savedMapMinimumWallYOffset_83396C = 0x83396C - 0x5D4594
 )
 
-func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 	}
 	return mapRWMetadata(cf)
 }
 
-func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
@@ -60,14 +60,14 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 	return readMapGroups_505D9F(cf, hooks)
 }
 
-func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 	}
 	return mapRWAmbientColor(cf)
 }
 
-func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 	return readWriteMapObjectTypeTOC_428B30(cf)
 }
 

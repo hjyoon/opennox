@@ -13,6 +13,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -38,12 +39,17 @@ func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 	t.Cleanup(func() { *magic = savedMagic })
 	*magic = 0
 
-	region := [8]int32{12 * 23, 8 * 23, 8 * 23, 12 * 23, 16 * 23, 12 * 23, 12 * 23, 16 * 23}
+	region := ntype.MapRegionCorners{
+		North: ntype.Point32{X: 12 * 23, Y: 8 * 23},
+		West:  ntype.Point32{X: 8 * 23, Y: 12 * 23},
+		East:  ntype.Point32{X: 16 * 23, Y: 12 * 23},
+		South: ntype.Point32{X: 12 * 23, Y: 16 * 23},
+	}
 	for _, tc := range []struct {
 		name    string
 		version uint16
 		data    []byte
-		offset  *[8]int32
+		offset  *ntype.MapRegionCorners
 		variant byte
 		zone    uint16
 		extra   uint32

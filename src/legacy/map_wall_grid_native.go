@@ -3,12 +3,12 @@ package legacy
 import (
 	"fmt"
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -24,14 +24,14 @@ type mapWallFrame struct {
 	width, height int32
 }
 
-func writeMapWallFrame(region *[8]int32) mapWallFrame {
+func writeMapWallFrame(region *ntype.MapRegionCorners) mapWallFrame {
 	minX, minY := memmap.PtrUint32(0x5D4594, mapWallMinXOffset_689584), memmap.PtrUint32(0x5D4594, mapWallMinYOffset_68958C)
 	maxX := &legacyAddressableWords.mapWallMaxX_689580
 	maxY := &legacyAddressableWords.mapWallMaxY_689588
 	if region != nil {
-		bounds := mapWallRegionBounds_428170(region)
-		*minX, *minY = uint32(bounds[0]/wall.GridStep), uint32(bounds[1]/wall.GridStep)
-		*maxX, *maxY = uint32(bounds[2]/wall.GridStep), uint32(bounds[3]/wall.GridStep)
+		bounds := MapRegionBoundsForCorners_428170(region)
+		*minX, *minY = uint32(bounds.Min.X/wall.GridStep), uint32(bounds.Min.Y/wall.GridStep)
+		*maxX, *maxY = uint32(bounds.Max.X/wall.GridStep), uint32(bounds.Max.Y/wall.GridStep)
 	} else {
 		*minX, *minY = server.WallGridSize, server.WallGridSize
 		*maxX, *maxY = 0, 0
@@ -43,7 +43,7 @@ func writeMapWallFrame(region *[8]int32) mapWallFrame {
 	return mapWallFrame{int32(*minX), int32(*minY), int32(*maxX - *minX + 1), int32(*maxY - *minY + 1)}
 }
 
-func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFrame, offsetX, offsetY int32, err error) {
+func mapWallFrameIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) (frame mapWallFrame, offsetX, offsetY int32, err error) {
 	if !cf.ReadOnly() {
 		frame = writeMapWallFrame(region)
 	}
@@ -56,8 +56,8 @@ func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFra
 	}
 	if cf.ReadOnly() {
 		if region != nil {
-			bounds := mapWallRegionBounds_428170(region)
-			x, y := bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
+			bounds := MapRegionBoundsForCorners_428170(region)
+			x, y := bounds.Min.X/wall.GridStep, bounds.Min.Y/wall.GridStep
 			offsetX, offsetY = x-frame.x, y-frame.y
 			frame.x, frame.y = x, y
 		}
@@ -191,7 +191,7 @@ func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) e
 	return cf.WriteU8(explored)
 }
 
-func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, sparse bool) error {
+func mapWallGridIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, version int16, sparse bool) error {
 	frame, offsetX, offsetY, err := mapWallFrameIO(cf, region)
 	if err != nil {
 		return err
@@ -267,7 +267,7 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 	return nil
 }
 
-func mapRWWallGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
+func mapRWWallGrid(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -290,6 +290,6 @@ func mapRWWallGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 	return mapWallGridIO(cf, region, int16(version), int16(version) >= 6)
 }
 
-func ReadWriteMapWallGrid_429B20(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWWallGrid(cf, (*[8]int32)(region))
+func ReadWriteMapWallGrid_429B20(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return mapRWWallGrid(cf, region)
 }

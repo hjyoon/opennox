@@ -8,6 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -94,7 +95,7 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		want []byte
-		save func(*cryptfile.CryptFile, floorMapGrid, *[8]int32) error
+		save func(*cryptfile.CryptFile, floorMapGrid, *ntype.MapRegionCorners) error
 	}{
 		{"dense-v3", denseWant, writeDenseFloorMap_422C36},
 		{"sparse-v4", sparseWant, writeSparseFloorMap_42228B},

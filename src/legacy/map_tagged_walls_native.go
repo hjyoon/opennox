@@ -35,14 +35,14 @@ var (
 	mapSecretWalls    = mapTaggedWallSection{wall.FlagSecret, 2, mapSecretWallCountOffset_689578}
 )
 
-func mapTaggedWallOffset(region *[8]int32) ntype.Point32 {
+func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
 	if region == nil {
 		return ntype.Point32{}
 	}
-	bounds := mapWallRegionBounds_428170(region)
+	bounds := MapRegionBoundsForCorners_428170(region)
 	return ntype.Point32{
-		X: bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
-		Y: bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024),
+		X: bounds.Min.X/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
+		Y: bounds.Min.Y/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024),
 	}
 }
 
@@ -156,7 +156,7 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 	return nil
 }
 
-func readMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection, version int16) error {
+func readMapTaggedWalls(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapTaggedWallSection, version int16) error {
 	encodedCount, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -188,7 +188,7 @@ func readMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTa
 	return nil
 }
 
-func writeMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection) error {
+func writeMapTaggedWalls(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapTaggedWallSection) error {
 	var walls []*server.Wall
 	GetServer().S().Walls.EachMapWall_410640(func(w *server.Wall) bool {
 		if !w.WallFlags.Has(section.flag) {
@@ -230,7 +230,7 @@ func writeMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapT
 	return nil
 }
 
-func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection) error {
+func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapTaggedWallSection) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -250,14 +250,14 @@ func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTagg
 	return writeMapTaggedWalls(cf, region, section)
 }
 
-func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapSecretWalls)
+func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return mapRWTaggedWalls(cf, region, mapSecretWalls)
 }
 
-func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapBreakableWalls)
+func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return mapRWTaggedWalls(cf, region, mapBreakableWalls)
 }
 
-func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapWindowWalls)
+func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return mapRWTaggedWalls(cf, region, mapWindowWalls)
 }

@@ -6,12 +6,12 @@ import (
 	"io"
 	"path/filepath"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/libs/maps"
 	"github.com/opennox/noxcrypt"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -24,19 +24,19 @@ func TestMapSection426EA0RootBinding(t *testing.T) {
 	if ok, err := legacy.ReadMapSection_426EA0(nil, "__missing_section__"); ok || err != nil {
 		t.Fatalf("unknown section = %v, %v; want false, nil", ok, err)
 	}
-	var context byte = 0x5a
+	context := ntype.MapRegionCorners{North: ntype.Point32{X: 0x5a}}
 	seen := false
 	section := mapSection{Name: "__map_section_426ea0_probe__"}
-	section.Transfer = func(_ *cryptfile.CryptFile, region unsafe.Pointer) error {
+	section.Transfer = func(_ *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 		seen = true
-		if region != unsafe.Pointer(&context) || *(*byte)(region) != 0x5a {
+		if region != &context || region.North.X != 0x5a {
 			t.Fatalf("section context = %p; want %p", region, &context)
 		}
 		return nil
 	}
 	mapSectionByName[section.Name] = &section
 	defer delete(mapSectionByName, section.Name)
-	if ok, err := legacy.ReadMapSection_426EA0(unsafe.Pointer(&context), section.Name); !ok || err != nil || !seen {
+	if ok, err := legacy.ReadMapSection_426EA0(&context, section.Name); !ok || err != nil || !seen {
 		t.Fatalf("known section = %v, %v, seen=%v; want true, nil, true", ok, err, seen)
 	}
 	if ok, err := legacy.ReadMapSection_426EA0(nil, "__MAP_SECTION_426EA0_PROBE__"); ok || err != nil {
@@ -49,7 +49,7 @@ func TestMapSection426EA0FailureClosesActiveStream(t *testing.T) {
 	transferErr := errors.New("fixture transfer failure")
 	mapSectionByName[sectionName] = &mapSection{
 		Name: sectionName,
-		Transfer: func(*cryptfile.CryptFile, unsafe.Pointer) error {
+		Transfer: func(*cryptfile.CryptFile, *ntype.MapRegionCorners) error {
 			return transferErr
 		},
 	}
@@ -128,7 +128,7 @@ func TestMapReaderRejectsTruncatedSectionLength(t *testing.T) {
 	transferred := false
 	mapSectionByName[sectionName] = &mapSection{
 		Name: sectionName,
-		Transfer: func(*cryptfile.CryptFile, unsafe.Pointer) error {
+		Transfer: func(*cryptfile.CryptFile, *ntype.MapRegionCorners) error {
 			transferred = true
 			return nil
 		},
@@ -182,7 +182,7 @@ func TestVersionOnlyFloorMapKeepsFollowingSection(t *testing.T) {
 			loadedNext := 0
 			mapSectionByName[nextSectionName] = &mapSection{
 				Name: nextSectionName,
-				Transfer: func(file *cryptfile.CryptFile, _ unsafe.Pointer) error {
+				Transfer: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 					value, err := file.ReadU32()
 					if err != nil || value != nextValue {
 						t.Fatalf("following section payload = %#x, %v", value, err)
@@ -265,7 +265,7 @@ func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
 	})
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: "LengthPatchProbe",
-		Transfer: func(section *cryptfile.CryptFile, _ unsafe.Pointer) error {
+		Transfer: func(section *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 			return section.File.File.File.Close()
 		},
 	}}

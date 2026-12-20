@@ -19,6 +19,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -158,19 +159,24 @@ func floorReadNativeRegionR300(t *testing.T, version uint16) {
 	}()
 	type regionBox struct {
 		Prefix [4]uint32
-		Region [8]uint32
+		Region ntype.MapRegionCorners
 		Suffix [4]uint32
 	}
 	box, free := alloc.NewHigh(regionBox{})
 	defer free()
 	*box = regionBox{
 		Prefix: [4]uint32{0x11223344, 0x55667788, 0x99aabbcc, 0xddeeff00},
-		Region: [8]uint32{0x13243546, 23, 46, 0x24354657, 92, 0x35465768, 0x46576879, 115},
+		Region: ntype.MapRegionCorners{
+			North: ntype.Point32{X: 0x13243546, Y: 23},
+			West:  ntype.Point32{X: 46, Y: 0x24354657},
+			East:  ntype.Point32{X: 92, Y: 0x35465768},
+			South: ntype.Point32{X: 0x46576879, Y: 115},
+		},
 		Suffix: [4]uint32{0xa7b8c9da, 0x1b2c3d4e, 0x5f607182, 0x93a4b5c6},
 	}
 	before := *box
-	region := unsafe.Pointer(&box.Region[0])
-	if uintptr(region) <= math.MaxUint32 {
+	region := &box.Region
+	if uintptr(unsafe.Pointer(region)) <= math.MaxUint32 {
 		t.Fatalf("C allocation did not exercise a pointer above 4GiB: %p", region)
 	}
 	if err := Nox_server_mapRWFloorMap_422230(cf, region); err != nil {

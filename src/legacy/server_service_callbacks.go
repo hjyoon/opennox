@@ -49,8 +49,8 @@ var (
 	StartOptionsMenuSlideOut_4AA9C0                       func() int
 	Nox_xxx_mapGenMakeInfo_4D5DB0                         func(mapgenInfo unsafe.Pointer)
 	Nox_common_checkMapFile                               func(name string) error
-	ReadMapSection_426EA0                                 func(region unsafe.Pointer, sectionName string) (bool, error)
-	WriteMapSections_426E20                               func(region unsafe.Pointer) int
+	ReadMapSection_426EA0                                 func(region *ntype.MapRegionCorners, sectionName string) (bool, error)
+	WriteMapSections_426E20                               func(region *ntype.MapRegionCorners) int
 	InitCharacterClothingColors_4A5E90                    func()
 	ApplyFireRingModifier_4E05B0                          func(effect unsafe.Pointer, weapon, owner, target *server.Object)
 	ApplyBlueFireRingModifier_4E05F0                      func(effect unsafe.Pointer, weapon, owner, target *server.Object)

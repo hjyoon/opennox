@@ -10,21 +10,22 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 //export nox_server_mapRWWindowWalls_4292C0
 func nox_server_mapRWWindowWalls_4292C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapWindowWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapWindowWalls) == nil))
 }
 
 //export nox_server_mapRWDestructableWalls_429530
 func nox_server_mapRWDestructableWalls_429530(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapBreakableWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapBreakableWalls) == nil))
 }
 
 //export nox_server_mapRWSecretWalls_4297C0
 func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapSecretWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapSecretWalls) == nil))
 }
 
 //export nox_xxx_wallBreakableCounterClear_429520

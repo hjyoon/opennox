@@ -40,7 +40,7 @@ type mapSection struct {
 	Transfer mapSectionFunc
 }
 
-type mapSectionFunc func(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error
+type mapSectionFunc func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) error
 
 var (
 	// GAME.EXE 00598218 (PE32 file offset 0x198218) contains 16 ordered
@@ -59,13 +59,11 @@ var (
 		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
 		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
-		{Name: "ScriptData", Transfer: func(mapFile *cryptfile.CryptFile, _ unsafe.Pointer) error {
+		{Name: "ScriptData", Transfer: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
 			return noxServer.ReadWriteMapScriptData_504F90(mapFile)
 		}},
 		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Transfer: func(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {
-			return transferServerMapObjectData_504CF0(mapFile, (*ntype.MapRegionCorners)(region))
-		}},
+		{Name: "ObjectData", Transfer: transferServerMapObjectData_504CF0},
 	}
 	mapSectionByName = make(map[string]*mapSection)
 )
@@ -88,7 +86,7 @@ func setCurrentMapCRC_409B10(mapCRC uint32) {
 	}
 }
 
-func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ unsafe.Pointer) (resultErr error) {
+func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) (resultErr error) {
 	defer func() {
 		if resultErr != nil {
 			log.Printf("nox_server_mapRWScriptObject_505A40: %v (%s)", resultErr, caller(1))
@@ -359,7 +357,7 @@ func closeMapReadStream_4269F0(mapFile *cryptfile.CryptFile) {
 
 // dispatchMapSection_426EA0 calls the transfer function for a case-sensitive
 // section name. GAME.EXE PE32 offset 0x26EA0 closes the file on a handler error.
-func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region unsafe.Pointer, sectionName string, sectionPayloadSize uint32) (bool, error) {
+func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32) (bool, error) {
 	section, ok := mapSectionByName[sectionName]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", sectionName)
@@ -381,7 +379,7 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region unsafe.Point
 }
 
 // writeMapSections_426E20 writes sections in table order (PE32 file offset 0x26E20).
-func writeMapSections_426E20(region unsafe.Pointer) int {
+func writeMapSections_426E20(region *ntype.MapRegionCorners) int {
 	mapFile := cryptfile.Global()
 	for _, section := range mapSectionTransfers_598218 {
 		if err := writeMapSection_426E38(mapFile, region, section); err != nil {
@@ -394,7 +392,7 @@ func writeMapSections_426E20(region unsafe.Pointer) int {
 
 // writeMapSection_426E38 preserves the separate CRC items for the length byte
 // and NUL-terminated name. GAME.EXE PE32 file offset 0x26E38.
-func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region unsafe.Pointer, section mapSection) error {
+func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapSection) error {
 	sectionName := append([]byte(section.Name), 0)
 	if err := mapFile.WriteU8(byte(len(sectionName))); err != nil {
 		return err

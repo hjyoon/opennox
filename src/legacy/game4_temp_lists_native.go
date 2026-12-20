@@ -6,8 +6,11 @@ package legacy
 import "C"
 
 import (
-	"github.com/opennox/libs/types"
 	"unsafe"
+
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 func game4WallHead() *C.nox_map_wall_list_node_504290 {
@@ -85,6 +88,6 @@ func nox_mapgen_adjust_waypoint_506260(bounds unsafe.Pointer, position *C.float2
 	if bounds == nil || position == nil {
 		return
 	}
-	pos := adjustMapWaypointPosition_50651D((*[8]int32)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
+	pos := adjustMapWaypointPosition_50651D((*ntype.MapRegionCorners)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
 	position.field_0, position.field_4 = C.float(pos.X), C.float(pos.Y)
 }

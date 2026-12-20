@@ -31,7 +31,7 @@ func placeMapgenTile_51D5E0(position *mapgenWorldPoint) int32 {
 	return emitMapgenTile(position, mapgenTileEmissionAccess{
 		fixCoordinates: mapgenFixWorldCoords_4D3D90,
 		paint:          paintMapgenTile,
-		rebuildWalls:   rebuildMapgenWallsAt,
+		rebuildWalls:   rebuildMapgenWallsAt_527380,
 	})
 }
 

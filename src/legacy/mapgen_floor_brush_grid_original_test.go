@@ -43,10 +43,11 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 		t.Fatalf("original brush/flood case counts = %d/%d, want 114/12", len(original.Brush), len(original.Flood))
 	}
 	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
-	tile, variation := *selected, legacyWords.mapgenSelectedVariant_97CB68
+	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
+	oldTile, oldVariant := *selected, *variant
 	mode, edge, edgeVariation := floorEditorState.brushMode, floorEditorState.edgeTile, floorEditorState.edgeVariation
 	t.Cleanup(func() {
-		*selected, legacyWords.mapgenSelectedVariant_97CB68 = tile, variation
+		*selected, *variant = oldTile, oldVariant
 		floorEditorState.brushMode, floorEditorState.edgeTile, floorEditorState.edgeVariation = mode, edge, edgeVariation
 	})
 	for i, sample := range original.Brush {
@@ -54,7 +55,7 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 			if sample.Control != 0x0e3f {
 				t.Fatalf("x87 control word = %04x", sample.Control)
 			}
-			*selected, legacyWords.mapgenSelectedVariant_97CB68 = sample.Tile, 3
+			*selected, *variant = sample.Tile, 3
 			floorEditorState.brushMode, floorEditorState.edgeTile, floorEditorState.edgeVariation = sample.InitialMode, 9, 5
 			input := mapgenWorldPoint{x: math.Float32frombits(sample.Position[0]), y: math.Float32frombits(sample.Position[1])}
 			visits, paints := 0, 0

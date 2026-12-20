@@ -34,20 +34,19 @@ type legacyAddressableWordState struct {
 	startupMusicPaused_611CDC               uint32
 	timedPauseDeadline_611CF4               uint32
 	importantRecipientMask_85B404           uint32
-	gameSettingsDirty_62F180                uint32 // GAME.EXE 0x416236 marks a changed settings record for publication.
-	displayModeCount_9753A0                 uint32 // GAME.EXE 0047FD50 writes the number of display mode records.
-	mapgenSelectedObjectTypeIndex_97CB90    uint32 // GAME.EXE 0x527957 stores the selected type for generation.
-	mapgenNextObjectExtent_97CB94           uint32 // GAME.EXE 0x503DA4 stores the next object extent.
-	mapWallMaxX_689580                      uint32 // GAME.EXE 0x42A118 accumulates the wall bounds.
-	mapWallMaxY_689588                      uint32 // GAME.EXE 0x42A144 accumulates the wall bounds.
-	statsRandomWriteIndex_6896A4            uint32 // GAME.EXE 0042ABD6 uses this index for the table write.
-	statsRandomSubtractIndex_6896A8         uint32 // GAME.EXE 0042ABB8 uses this index for the subtrahend.
-	wolKickedNoticePending_69B58C           uint32 // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.
-	wolTimeoutNoticePending_69B590          uint32 // GAME.EXE 0x43B7AF saves the timeout notice until the browser window exists.
-	briefingScrollYBits_69F4C0              uint32 // GAME.EXE 0044E700 stores the current briefing text Y as float bits.
-	questWinStatLabelWidth_69F970           uint32 // GAME.EXE 0045093C caps the score label width at 85 pixels.
-	questStageEndSoundPending_69F974        uint32 // GAME.EXE 00450A05 requests the sound played at 0044E823.
-	fadeObjects_59ABC4                      uint32 // PE32 file offset 0x19ABC4. GAME.EXE 0047560F reads FadeObjects.
+	gameSettingsDirty_62F180                uint32    // GAME.EXE 0x416236 marks a changed settings record for publication.
+	displayModeCount_9753A0                 uint32    // GAME.EXE 0047FD50 writes the number of display mode records.
+	_                                       [2]uint32 // Former mapgen object-type and extent slots. Keeps later word offsets.
+	mapWallMaxX_689580                      uint32    // GAME.EXE 0x42A118 accumulates the wall bounds.
+	mapWallMaxY_689588                      uint32    // GAME.EXE 0x42A144 accumulates the wall bounds.
+	statsRandomWriteIndex_6896A4            uint32    // GAME.EXE 0042ABD6 uses this index for the table write.
+	statsRandomSubtractIndex_6896A8         uint32    // GAME.EXE 0042ABB8 uses this index for the subtrahend.
+	wolKickedNoticePending_69B58C           uint32    // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.
+	wolTimeoutNoticePending_69B590          uint32    // GAME.EXE 0x43B7AF saves the timeout notice until the browser window exists.
+	briefingScrollYBits_69F4C0              uint32    // GAME.EXE 0044E700 stores the current briefing text Y as float bits.
+	questWinStatLabelWidth_69F970           uint32    // GAME.EXE 0045093C caps the score label width at 85 pixels.
+	questStageEndSoundPending_69F974        uint32    // GAME.EXE 00450A05 requests the sound played at 0044E823.
+	fadeObjects_59ABC4                      uint32    // PE32 file offset 0x19ABC4. GAME.EXE 0047560F reads FadeObjects.
 	nox_client_highResFloors_154952         uint32
 	nox_client_highResFrontWalls_80820      uint32
 	nox_client_translucentFrontWalls_805844 uint32

@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"strings"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
@@ -82,18 +81,18 @@ func mapgenObjectPlacementProductionAccess() mapgenObjectPlacementAccess {
 }
 
 func selectMapgenObjectType(name string) {
-	selected := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90))
+	selected := &mapgenTileState_97CB60().selectedObjectType
 	mapgenSelectObjectType(name, selected, func() int32 {
 		return int32(GetServer().S().Types.IndByID(name))
 	})
 }
 
 func spawnMapgenObject(point *mapgenWorldPoint) *server.Object {
-	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenNextObjectExtent_97CB94))
-	return mapgenPlaceObject(point, uint32(legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90), extent, mapgenObjectPlacementProductionAccess())
+	state := mapgenTileState_97CB60()
+	return mapgenPlaceObject(point, state.selectedObjectType, &state.nextObjectExtent, mapgenObjectPlacementProductionAccess())
 }
 
 func moveMapgenObject(object *server.Object, point *mapgenWorldPoint) *server.Object {
-	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenNextObjectExtent_97CB94))
+	extent := &mapgenTileState_97CB60().nextObjectExtent
 	return mapgenMoveObject(object, point, extent, mapgenObjectPlacementProductionAccess())
 }

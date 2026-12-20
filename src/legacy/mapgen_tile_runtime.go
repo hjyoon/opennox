@@ -1,7 +1,5 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/common/memmap"
-
 type mapgenTileEmissionAccess struct {
 	fixCoordinates func(*mapgenWorldPoint, *mapgenWorldPoint) bool
 	paint          func(*mapgenWorldPoint) int32
@@ -12,7 +10,8 @@ func emitMapgenTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess)
 	if position == nil {
 		return 0
 	}
-	if memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60) == emptyFloorPaintIndex {
+	state := mapgenTileState_97CB60()
+	if state.selectedTile == emptyFloorPaintIndex {
 		return 1
 	}
 	var fixed mapgenWorldPoint
@@ -21,7 +20,7 @@ func emitMapgenTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess)
 		return 0
 	}
 	// GAME.EXE 0051D61B reads the wall mode after painting the tile.
-	if legacyWords.mapgenWallRebuildMode_97CB78 == 1 && !access.rebuildWalls(&fixed) {
+	if state.wallRebuildMode == 1 && !access.rebuildWalls(&fixed) {
 		return 0
 	}
 	return 1

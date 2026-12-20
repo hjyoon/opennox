@@ -56,11 +56,12 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 	copy(table, stock[mapgenFloorEdgeMergeOffset_5CC070:][:tableSize])
 	mode := memmap.PtrUint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64)
 	oldRows, oldBrushMode := worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.brushMode
-	oldMode, oldVariant := *mode, legacyWords.mapgenSelectedVariant_97CB68
+	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
+	oldMode, oldVariant := *mode, *variant
 	oldCacheValid, oldPool := floorCache.valid, floorEditorState.freeSubtiles
 	t.Cleanup(func() {
 		worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.brushMode = oldRows, oldBrushMode
-		*mode, legacyWords.mapgenSelectedVariant_97CB68 = oldMode, oldVariant
+		*mode, *variant = oldMode, oldVariant
 		floorCache.valid, floorEditorState.freeSubtiles = oldCacheValid, oldPool
 	})
 	worldOwnerStorage.floorTileRows_85B7C0 = unsafe.Pointer(&rows[0])
@@ -117,7 +118,7 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			}
 			floorCache.valid = true
 			floorEditorState.brushMode, *mode = sample.Mode, sample.VariantMode
-			legacyWords.mapgenSelectedVariant_97CB68 = legacyUint32(sample.ForcedVariant)
+			*variant = uint32(sample.ForcedVariant)
 			result := applyMapgenFloorBrush_51DA70(x, y, brush, sample.Layer, sample.Merge)
 			if result != sample.Result {
 				t.Errorf("result = %d, want %d", result, sample.Result)

@@ -110,8 +110,6 @@ var legacyWords = struct {
 	viewportClipLeft_975D38             legacyUint32
 	viewportClipBottom_975D44           legacyUint32
 	mapgenPlacementOrdinal_97CB44       legacyUint32 // Prefab placement ordinal used in the group name at 00504781.
-	mapgenSelectedVariant_97CB68        legacyUint32
-	mapgenWallRebuildMode_97CB78        legacyUint32 // GAME.EXE 0x51D61B checks for wall rebuilding.
 	wolReconnectScheduled_655510        legacyUint32 // GAME.EXE 0x41E43C marks the reconnect process as scheduled.
 	wolReconnectLoginInProgress_655514  legacyUint32 // GAME.EXE 0x41E3F1 marks the login attempt after restoring the record.
 	wolReconnectAttemptFrame_655518     legacyUint32 // GAME.EXE 0x41E463 stores the scheduled attempt frame.

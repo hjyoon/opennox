@@ -32,17 +32,18 @@ func TestMapgenFloorSelectionAgainstGameEXE(t *testing.T) {
 	}
 	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	mode := memmap.PtrUint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64)
+	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
 	edgeCount := thingEdgeCountCell411850()
 	noneExtent := memmap.Slice(0x85B3FC, mapgenNoneTileExtentOffset_866ED8)[:2]
 	getSelection := func() [6]int32 {
 		return [6]int32{
-			int32(*selected), int32(*mode), int32(legacyWords.mapgenSelectedVariant_97CB68),
+			int32(*selected), int32(*mode), int32(*variant),
 			int32(floorEditorState.edgeSelectionActive_8341F0), int32(floorEditorState.edgeTile), int32(floorEditorState.edgeVariation),
 		}
 	}
 	setSelection := func(state [6]int32) {
 		*selected, *mode = uint32(state[0]), uint32(state[1])
-		legacyWords.mapgenSelectedVariant_97CB68 = legacyUint32(state[2])
+		*variant = uint32(state[2])
 		floorEditorState.edgeSelectionActive_8341F0 = uint32(state[3])
 		floorEditorState.edgeTile, floorEditorState.edgeVariation = uint32(state[4]), uint32(state[5])
 	}

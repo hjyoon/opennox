@@ -55,13 +55,9 @@ func encodeMapgenTileWordsForTest(words [18]uint32) (image [72]byte) {
 
 func setMapgenTileWordsForTest(words [18]uint32) {
 	*mapgenTileInitState() = encodeMapgenTileWordsForTest(words)
-	legacyWords.mapgenSelectedVariant_97CB68 = legacyUint32(words[2])
 	floorEditorState.brushMode = words[3]
 	floorEditorState.edgeTile, floorEditorState.edgeVariation = words[4], words[5]
-	legacyWords.mapgenWallRebuildMode_97CB78 = legacyUint32(words[6])
 	mapArchive.mergeWalls, mapArchive.repeatWalls = words[7], words[8]
-	legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90 = words[12]
-	legacyAddressableWords.mapgenNextObjectExtent_97CB94 = words[13]
 	mapArchive.selectedArchiveIndex = words[14]
 }
 
@@ -71,13 +67,9 @@ func liveMapgenTileWordsForTest() (words [18]uint32) {
 		words[i] = binary.LittleEndian.Uint32(raw[4*i:])
 	}
 	// Read the live owners directly to check them independently of the snapshot.
-	words[2] = uint32(legacyWords.mapgenSelectedVariant_97CB68)
 	words[3] = floorEditorState.brushMode
 	words[4], words[5] = floorEditorState.edgeTile, floorEditorState.edgeVariation
-	words[6] = uint32(legacyWords.mapgenWallRebuildMode_97CB78)
 	words[7], words[8] = mapArchive.mergeWalls, mapArchive.repeatWalls
-	words[12] = legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90
-	words[13] = legacyAddressableWords.mapgenNextObjectExtent_97CB94
 	words[14] = mapArchive.selectedArchiveIndex
 	return words
 }

@@ -45,8 +45,9 @@ func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer 
 	if variantRow < 0 {
 		variantRow += height
 	}
-	if memmap.Uint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64) == 1 {
-		return int32(legacyWords.mapgenSelectedVariant_97CB68)
+	state := mapgenTileState_97CB60()
+	if state.variantMode == 1 {
+		return int32(state.selectedVariant)
 	}
 	return variantColumn + variantRow*width
 }

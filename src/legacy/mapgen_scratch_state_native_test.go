@@ -40,6 +40,10 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 	if got := binary.LittleEndian.Uint32(cfixture.MapgenTileStateC()[20:]); got != 7 {
 		t.Fatalf("C snapshot edge variation = %d, want 7", got)
 	}
+	live := cfixture.MapgenTileStateC()
+	if setMapgenWallMode(1) != 1 || binary.LittleEndian.Uint32(live[0x18:]) != 1 {
+		t.Fatal("wall mode did not change in the tile state already returned to C")
+	}
 }
 
 func TestMapgenTileRestoreAgainstGameEXENativeC(t *testing.T) {

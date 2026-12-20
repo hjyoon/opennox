@@ -6,10 +6,7 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/server"
-)
+import "github.com/opennox/opennox/v1/server"
 
 //export sub_51D0F0
 func sub_51D0F0(kind C.char) C.int {
@@ -47,7 +44,7 @@ func nox_mapgenWaypointLinkNative_51D300(from, to *C.nox_waypoint_t, kind C.ucha
 
 //export sub_51D2C0
 func sub_51D2C0(from, to C.int) C.int {
-	return sub_51D300(from, to, C.char(memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)))
+	return sub_51D300(from, to, C.char(mapgenTileState_97CB60().waypointKind))
 }
 
 //export sub_51D300

@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "unsafe"
 
 type mapgenFloorBrush struct {
 	tileID      uint32 // PE32 +0x00.
@@ -86,7 +82,7 @@ func mapgenPlaceTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
 }
 
 func paintMapgenTile(position *mapgenWorldPoint) int32 {
-	tileID := memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
-	variation := uint32(legacyWords.mapgenSelectedVariant_97CB68)
+	state := mapgenTileState_97CB60()
+	tileID, variation := state.selectedTile, state.selectedVariant
 	return mapgenReadTileCoordinate(position, tileID, variation, mapgenPlaceTileQuarter)
 }

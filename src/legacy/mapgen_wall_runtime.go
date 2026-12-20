@@ -5,13 +5,11 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/wall"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 const (
-	mapgenWallCoordinateScale    = 0x1.642c86p-5
-	mapgenWallBrushOffset_97CB84 = 0x97CB84 - mapgenTileStateBase
-	mapgenNoWallTile             = 0xff
+	mapgenWallCoordinateScale = 0x1.642c86p-5
+	mapgenNoWallTile          = 0xff
 )
 
 // GAME.EXE 004D3A56 through 004D3A62 reset these three PE32 DWORDs.
@@ -24,7 +22,7 @@ type mapgenWallBrush struct {
 var _ [12]byte = [unsafe.Sizeof(mapgenWallBrush{})]byte{}
 
 func mapgenWallBrush_97CB84() *mapgenWallBrush {
-	return memmap.PtrT[mapgenWallBrush](mapgenTileStateBase, mapgenWallBrushOffset_97CB84)
+	return &mapgenTileState_97CB60().wallBrush
 }
 
 // SelectMapgenWallDefinition_526CA0 uses the last matching wall definition.

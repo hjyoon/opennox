@@ -109,13 +109,14 @@ func TestMapgenTileFillAndEmissionAgainstGameEXE(t *testing.T) {
 	}
 
 	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
-	previousTile, previousWallMode := *selected, legacyWords.mapgenWallRebuildMode_97CB78
+	wallMode := memmap.PtrUint32(mapgenTileStateBase, 0x97CB78-mapgenTileStateBase)
+	previousTile, previousWallMode := *selected, *wallMode
 	t.Cleanup(func() {
-		*selected, legacyWords.mapgenWallRebuildMode_97CB78 = previousTile, previousWallMode
+		*selected, *wallMode = previousTile, previousWallMode
 	})
 	for _, sample := range original.Emissions {
 		t.Run(sample.Name, func(t *testing.T) {
-			*selected, legacyWords.mapgenWallRebuildMode_97CB78 = sample.Tile, legacyUint32(sample.Mode)
+			*selected, *wallMode = sample.Tile, uint32(sample.Mode)
 			p := pointFromBits(sample.Point)
 			input := &p
 			if sample.Null {
@@ -142,7 +143,7 @@ func TestMapgenTileFillAndEmissionAgainstGameEXE(t *testing.T) {
 				paint: func(at *mapgenWorldPoint) int32 {
 					recordPlacement("tile", at)
 					if sample.Reload != nil {
-						legacyWords.mapgenWallRebuildMode_97CB78 = legacyUint32(*sample.Reload)
+						*wallMode = uint32(*sample.Reload)
 					}
 					return sample.PaintResult
 				},

@@ -188,9 +188,9 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		fixupPendingObjects: func(bounds ntype.MapRegionBounds) {
 			origin := [2]uint32{uint32(bounds.Min.X), uint32(bounds.Min.Y)}
 			next := interestingXferNative4D0010(
-				&origin, int32(legacyAddressableWords.mapgenNextObjectExtent_97CB94), interestingXferRuntimeDeps4D0010(),
+				&origin, int32(mapgenTileState_97CB60().nextObjectExtent), interestingXferRuntimeDeps4D0010(),
 			)
-			legacyAddressableWords.mapgenNextObjectExtent_97CB94 = uint32(next)
+			mapgenTileState_97CB60().nextObjectExtent = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
 			return GetServer().PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0

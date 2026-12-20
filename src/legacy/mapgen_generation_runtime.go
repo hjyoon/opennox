@@ -53,7 +53,7 @@ func setMapgenWallMode(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	legacyWords.mapgenWallRebuildMode_97CB78 = legacyUint32(mode)
+	mapgenTileState_97CB60().wallRebuildMode = uint32(mode)
 	return 1
 }
 
@@ -67,6 +67,6 @@ func setMapgenWaypointAutoLink(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	*memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0) = uint32(mode)
+	mapgenTileState_97CB60().waypointAutoLink = uint32(mode)
 	return 1
 }

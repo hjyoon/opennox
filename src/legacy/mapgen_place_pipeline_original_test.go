@@ -106,7 +106,8 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 		world.WPs.Pending, world.Objs.Pending = &waypoints[0], &objects[0]
 	}
 
-	ordinal, extent := &legacyWords.mapgenPlacementOrdinal_97CB44, &legacyAddressableWords.mapgenNextObjectExtent_97CB94
+	ordinal := &legacyWords.mapgenPlacementOrdinal_97CB44
+	extent := memmap.PtrUint32(mapgenTileStateBase, 0x97CB94-mapgenTileStateBase)
 	originalOrdinal, originalExtent := *ordinal, *extent
 	origin, corners := stagedMapWallOrigin_75AD90(), stagedMapBounds_75ADA0()
 	originalOrigin, originalCorners := *origin, *corners

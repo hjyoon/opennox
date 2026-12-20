@@ -5,7 +5,6 @@ import (
 
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -60,7 +59,7 @@ func findMapgenWaypoint_51D1A0(position *mapgenWaypointPoint) *server.Waypoint {
 }
 
 func setMapgenWaypointKind(kind byte) {
-	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C) = kind
+	mapgenTileState_97CB60().waypointKind = kind
 }
 
 // GAME.EXE 0051D120 publishes the new waypoint, adds optional links, then
@@ -75,11 +74,12 @@ func createMapgenWaypoint_51D120(position *mapgenWaypointPoint) *server.Waypoint
 		return nil
 	}
 	previous := (*server.Waypoint)(*mapgenLastWaypoint_833960)
-	if previous != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0) == 1 {
-		forwardKind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
+	state := mapgenTileState_97CB60()
+	if previous != nil && state.waypointAutoLink == 1 {
+		forwardKind := state.waypointKind
 		appendMapgenWaypointLink_51D300(previous, created, forwardKind)
 		// 0051D17C reloads the kind before 0051D182 reloads the previous point.
-		reverseKind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
+		reverseKind := state.waypointKind
 		previous = (*server.Waypoint)(*mapgenLastWaypoint_833960)
 		appendMapgenWaypointLink_51D300(created, previous, reverseKind)
 	}
@@ -99,7 +99,7 @@ func linkMapgenWaypointPositions_51D3F0(from, to *mapgenWaypointPoint) bool {
 	if target == nil {
 		return false
 	}
-	kind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
+	kind := mapgenTileState_97CB60().waypointKind
 	return appendMapgenWaypointLink_51D300(source, target, kind)
 }
 

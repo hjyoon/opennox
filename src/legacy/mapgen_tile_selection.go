@@ -36,7 +36,7 @@ func equalMapgenResourceNames_407B00(a, b string) bool {
 }
 
 func selectMapgenTileByName_51D4D0(name *byte) int32 {
-	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
+	selected := &mapgenTileState_97CB60().selectedTile
 	if name == nil {
 		*selected = 0
 		return 0
@@ -62,7 +62,7 @@ func selectMapgenTileByName_51D4D0(name *byte) int32 {
 }
 
 func selectMapgenTile_51D540(index int32) int32 {
-	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
+	selected := &mapgenTileState_97CB60().selectedTile
 	if index < 0 || index >= int32(len(floorTileStorage.definitions)) {
 		*selected = 0
 		return 0
@@ -72,12 +72,12 @@ func selectMapgenTile_51D540(index int32) int32 {
 }
 
 func selectMapgenTileVariant_51D570(variation int32) int32 {
-	index := memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
-	if count, ok := mapgenTileVariantCount(index); ok && variation < count {
-		legacyWords.mapgenSelectedVariant_97CB68 = legacyUint32(variation)
+	state := mapgenTileState_97CB60()
+	if count, ok := mapgenTileVariantCount(state.selectedTile); ok && variation < count {
+		state.selectedVariant = uint32(variation)
 		return 1
 	}
-	legacyWords.mapgenSelectedVariant_97CB68 = 0
+	state.selectedVariant = 0
 	return 0
 }
 
@@ -100,7 +100,7 @@ func setMapgenVariantMode_51D5C0(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	*memmap.PtrUint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64) = uint32(mode)
+	mapgenTileState_97CB60().variantMode = uint32(mode)
 	return 1
 }
 

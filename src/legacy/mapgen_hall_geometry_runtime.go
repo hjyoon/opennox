@@ -80,50 +80,58 @@ func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint)
 }
 
 func mapgenShortenHall(hall, target *mapgenRoomGeometry) bool {
+	const (
+		cellSize  = float32(mapgenCellSize)
+		tolerance = float32(0.1) // GAME.EXE 00583BB0
+	)
 	axis, across := 0, 1
 	if hall.kind == 2 || hall.kind == 3 {
 		axis, across = 1, 0
 	}
-	asFloat := func(bits legacyUint32) float64 { return float64(math.Float32frombits(uint32(bits))) }
-	if asFloat(hall.bounds[across]) < asFloat(target.bounds[across]) ||
-		asFloat(hall.bounds[across+2]) > asFloat(target.bounds[across+2]) {
+	if !(mapgenRoomFloat(hall.bounds[across]) >= mapgenRoomFloat(target.bounds[across])) ||
+		mapgenRoomFloat(hall.bounds[across+2]) > mapgenRoomFloat(target.bounds[across+2]) {
 		return false
 	}
-	pos := asFloat(hall.position[axis])
-	minimum, maximum := asFloat(target.bounds[axis]), asFloat(target.bounds[axis+2])
+	position := [2]float32{float32(mapgenRoomFloat(hall.position[0])), float32(mapgenRoomFloat(hall.position[1]))}
+	minimum := float64(mapgenRoomFloat(target.bounds[axis]))
+	maximum := float64(mapgenRoomFloat(target.bounds[axis+2]))
+	moveOrigin := hall.kind == 2 || hall.kind == 5
+	// The moving origin remains in an x87 register across iterations.
+	origin := loadX87Float32(position[axis])
 	for hall.cellDimensions[axis] > 1 {
-		size := asFloat(hall.dimensions[axis]) - mapgenHallCellSize
-		hall.cellDimensions[axis]--
-		hall.dimensions[axis] = legacyUint32(math.Float32bits(float32(size)))
-		var keepShrinking bool
-		switch hall.kind {
-		case 2, 5:
-			pos += mapgenHallCellSize
-			keepShrinking = pos+0.1 <= maximum
-		case 3:
-			keepShrinking = !(size+pos-0.1 < minimum)
-		case 4:
-			keepShrinking = size+pos-0.1 >= minimum
+		if moveOrigin {
+			origin = addX87Float32Memory(origin, cellSize)
 		}
-		if !keepShrinking {
+		size := addX87Float32Memory(loadX87Float32(float32(mapgenRoomFloat(hall.dimensions[axis]))), -cellSize)
+		hall.cellDimensions[axis]--
+		hall.dimensions[axis] = legacyUint32(math.Float32bits(storeFloat32TowardZero(size)))
+		if moveOrigin {
+			if addX87Float32Memory(origin, tolerance) > maximum {
+				break
+			}
+			continue
+		}
+		// The other two directions compare the extent still on the x87 stack.
+		end := addX87Float32Memory(size, position[axis])
+		if !(addX87Float32Memory(end, -tolerance) >= minimum) {
 			break
 		}
 	}
-	newPos := hall.position
-	newPos[axis] = legacyUint32(math.Float32bits(float32(pos)))
-	setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), (*mapgenWaypointPoint)(unsafe.Pointer(&newPos[0])))
+	if moveOrigin {
+		position[axis] = storeFloat32TowardZero(origin)
+	}
+	setMapgenRoomPosition(hall, &position)
 	return true
 }
 
-func mapgenAdjustHall(room *mapgenDecorByte, target *mapgenDecorFloat) legacyInt32 {
-	if room == nil || target == nil {
-		return 0
+func mapgenAdjustHall(room, target *mapgenRoomGeometry) bool {
+	if room == nil {
+		return false
 	}
-	hall := (*mapgenRoomGeometry)(unsafe.Pointer(room))
-	if mapgenIsHall(uint32(hall.kind)) && !mapgenShortenHall(hall, (*mapgenRoomGeometry)(unsafe.Pointer(target))) {
-		return 0
+	if mapgenIsHall(uint32(room.kind)) && (target == nil || !mapgenShortenHall(room, target)) {
+		return false
 	}
-	return legacyInt32(bool2int(findMapgenRoomAt(room) == nil))
+	return mapgenFindRoomOccupant(room, mapgenCurrentGrid().at) == 0
 }
 
 func mapGenRoomOffset521B00(room, other *mapgenRoomGeometry, axis int, attach bool, roll func(int32, int32) int32) float64 {

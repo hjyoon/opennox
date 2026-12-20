@@ -75,18 +75,19 @@ func mapgenFinishHall(hall, parent, avoid *mapgenDecorByte, depth, hallDepth, wi
 	raw := unsafe.Pointer(hall)
 	existing := (*mapgenRankedRoom)(findMapgenRoomAt(hall))
 	if existing != nil {
+		geometry := (*mapgenRoomGeometry)(raw)
 		validKind := existing.kind == 1
 		if fromRoom {
 			validKind = !mapgenIsHall(uint32(existing.kind))
 		}
 		if !validKind || existing.flags&2 != 0 || unsafe.Pointer(existing) == unsafe.Pointer(avoid) ||
 			rollMapgenRange(1, 100) > legacyInt32(memmap.Int32(0x5D4594, mapgenThemeOffset_74EB78+4*mapgenThemeMergeRateIndex)) ||
-			mapgenAdjustHall(hall, (*mapgenDecorFloat)(unsafe.Pointer(existing))) == 0 {
+			!mapgenAdjustHall(geometry, &existing.mapgenRoomGeometry) {
 			freeMapgenRoom(raw)
 			return false
 		}
 		mapgenListRoom((*legacyUint32)(raw))
-		direction := mapgenHallDirection(legacyInt32((*mapgenRoomGeometry)(raw).kind))
+		direction := mapgenHallDirection(legacyInt32(geometry.kind))
 		mapgenLinkRoomBoth(hall, (*mapgenDecorByte)(unsafe.Pointer(existing)), direction)
 		return true
 	}

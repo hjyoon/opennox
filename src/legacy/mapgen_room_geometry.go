@@ -23,9 +23,9 @@ func mapgenGridCoordinate(value float32) int64 {
 }
 
 func mapgenRoomBoundBits(dimension, position legacyUint32) legacyUint32 {
-	size := float64(math.Float32frombits(uint32(dimension)))
-	coord := float64(math.Float32frombits(uint32(position)))
-	return legacyUint32(math.Float32bits(storeFloat32TowardZero(addFloat64TowardZero(size, coord))))
+	size := float32(mapgenRoomFloat(dimension))
+	coord := float32(mapgenRoomFloat(position))
+	return legacyUint32(math.Float32bits(addX87Float32MemoryAndStore(size, coord)))
 }
 
 type mapgenRoomGeometry struct {

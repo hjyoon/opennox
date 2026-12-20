@@ -48,7 +48,8 @@ func sub_523D30(room, point *C.float) *C.float {
 
 //export nox_mapgenAdjustHallNative_523A10
 func nox_mapgenAdjustHallNative_523A10(room *C.uint8_t, target *C.nox_mapgen_readonly_float_t) C.int {
-	return mapgenAdjustHall(room, target)
+	accepted := mapgenAdjustHall((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*mapgenRoomGeometry)(unsafe.Pointer(target)))
+	return C.int(bool2int(accepted))
 }
 
 //export sub_523A10

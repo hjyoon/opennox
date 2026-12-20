@@ -60,12 +60,18 @@ func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
 	return 1
 }
 
-func placeMapgenStagedWaypoints(deltaX, deltaY int32) int32 {
-	x, y := float32(deltaX), float32(deltaY)
-	for node := mapStaging.waypointHead; node != nil; node = node.next {
-		node.waypoint.WorldPosition.X += x
-		node.waypoint.WorldPosition.Y += y
-		GetServer().S().StageWaypoint_579E90(node.waypoint)
+func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY int32, stage func(*server.Waypoint)) int32 {
+	delta := mapgenStagedTranslation(deltaX, deltaY)
+	for node := head; node != nil; node = node.next {
+		waypoint := node.waypoint
+		translateMapgenStagedPosition(&waypoint.WorldPosition, delta)
+		stage(waypoint)
 	}
 	return 1
+}
+
+func placeMapgenStagedWaypoints(deltaX, deltaY int32) int32 {
+	return mapgenPlaceStagedWaypoints504560(mapStaging.waypointHead, deltaX, deltaY, func(waypoint *server.Waypoint) {
+		GetServer().S().StageWaypoint_579E90(waypoint)
+	})
 }

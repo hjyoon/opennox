@@ -3,6 +3,8 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -39,18 +41,35 @@ func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bo
 	return true
 }
 
-func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
-	x, y := float32(deltaX), float32(deltaY)
-	for node := mapStaging.objectHead; node != nil; node = node.next {
-		object := node.object
-		object.WorldPosition.X += x
-		object = node.object
-		object.WorldPosition.Y += y
-		object = node.object
-		GetServer().CreateObjectAt(object, nil, object.WorldPosition)
-		node.object.ObjFlags |= 0x80000000
+func mapgenStagedTranslation(deltaX, deltaY int32) types.Pointf {
+	// GAME.EXE 0050491B and 0050456B store the integer deltas as binary32
+	// before adding them to the positions.
+	return types.Pointf{
+		X: storeFloat32TowardZero(float64(deltaX)),
+		Y: storeFloat32TowardZero(float64(deltaY)),
+	}
+}
+
+func translateMapgenStagedPosition(position *types.Pointf, delta types.Pointf) {
+	position.X = addX87Float32MemoryAndStore(delta.X, position.X)
+	position.Y = addX87Float32MemoryAndStore(delta.Y, position.Y)
+}
+
+func mapgenPlaceStagedObjects504910(head *mapStagedObject, deltaX, deltaY int32, create func(*server.Object, types.Pointf)) int32 {
+	delta := mapgenStagedTranslation(deltaX, deltaY)
+	for node := head; node != nil; node = node.next {
+		unit := node.object
+		translateMapgenStagedPosition(&unit.WorldPosition, delta)
+		create(unit, unit.WorldPosition)
+		node.object.ObjFlags |= object.FlagMarked
 	}
 	return 1
+}
+
+func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
+	return mapgenPlaceStagedObjects504910(mapStaging.objectHead, deltaX, deltaY, func(unit *server.Object, position types.Pointf) {
+		GetServer().CreateObjectAt(unit, nil, position)
+	})
 }
 
 func removeMapgenStagedObject(object *server.Object) bool {

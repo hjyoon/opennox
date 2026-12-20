@@ -6,7 +6,6 @@ import (
 	"math"
 	"os"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
@@ -77,7 +76,7 @@ func testMapgenPrefabPositionBuffer(t *testing.T, sample mapgenPrefabPositionSam
 	copy(archive.name[:], "archive")
 	binary.LittleEndian.PutUint32(archive.widthBits[:], sample.Dimensions[0])
 	binary.LittleEndian.PutUint32(archive.heightBits[:], sample.Dimensions[1])
-	mapArchive = &mapArchiveState{archiveRecords: unsafe.Pointer(&archive), archiveRecordCount: 1}
+	mapArchive = &mapArchiveState{archiveRecords: &archive, archiveRecordCount: 1}
 	mapStaging = &mapStagingState{}
 	units := make([]server.Object, len(sample.Objects))
 	for i, object := range sample.Objects {

@@ -1,14 +1,10 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
+import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 type mapArchiveState struct {
-	archiveRecords            unsafe.Pointer // GAME.EXE 0075ADEC. 00502B69 stores the 76-byte record table pointer.
-	archiveRecordCount        uint32         // GAME.EXE 0075AE00. 00502B20 resets it before indexing the archive.
+	archiveRecords            *mapgenArchiveRecord // GAME.EXE 0075ADEC. 00502B69 stores the 76-byte record table pointer.
+	archiveRecordCount        uint32               // GAME.EXE 0075AE00. 00502B20 resets it before indexing the archive.
 	compiledScriptSize_75AE30 uint32
 	selectedArchiveIndex      uint32 // GAME.EXE 0097CB98. 004D3A73 resets it to the missing-index sentinel.
 	mergeWalls                uint32 // GAME.EXE 0097CB7C.

@@ -87,7 +87,7 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			copy(markers, oldMarkers)
 		})
 		*mapArchive = mapArchiveState{
-			archiveRecords:     unsafe.Pointer(&source[0]),
+			archiveRecords:     &source[0],
 			archiveRecordCount: uint32(len(source)),
 		}
 		var allocation [3]uintptr

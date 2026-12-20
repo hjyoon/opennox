@@ -17,10 +17,10 @@ import (
 )
 
 func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
-	var wire [1 + 2*mapgenArchiveRecordBytes]byte
+	var wire [1 + 2*mapgenArchiveRecordBytes + 1]byte
 	// The records remain readable when an archive buffer starts off alignment.
 	first := wire[1 : 1+mapgenArchiveRecordBytes]
-	second := wire[1+mapgenArchiveRecordBytes:]
+	second := wire[1+mapgenArchiveRecordBytes : 1+2*mapgenArchiveRecordBytes]
 	copy(first, "Ash Hall")
 	copy(second, "Entry-Room")
 	binary.LittleEndian.PutUint32(first[0x40:], 0x3fc00000)
@@ -32,7 +32,7 @@ func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
 
 	oldArchive := *mapArchive
 	t.Cleanup(func() { *mapArchive = oldArchive })
-	mapArchive.archiveRecords = unsafe.Pointer(&wire[1])
+	mapArchive.archiveRecords = (*mapgenArchiveRecord)(unsafe.Pointer(&wire[1]))
 	mapArchive.archiveRecordCount = 2
 
 	for _, tc := range []struct {
@@ -67,6 +67,16 @@ func TestMapgenArchiveDimensionsAndNamesAgainstGameEXE(t *testing.T) {
 		record := mapgenArchiveRecordAt(uint32(i))
 		if got := binary.LittleEndian.Uint32(record.fileOffset[:]); got != want {
 			t.Errorf("area %d file offset = %d, want %d", i, got, want)
+		}
+	}
+	for _, tc := range []struct {
+		index int32
+		want  *byte
+	}{
+		{-1, nil}, {0, &first[0]}, {1, &second[0]}, {2, &wire[len(wire)-1]}, {3, nil},
+	} {
+		if got := mapgenArchiveNameAddress_5029F0(tc.index); got != tc.want {
+			t.Errorf("area %d name address = %p, want %p", tc.index, got, tc.want)
 		}
 	}
 }
@@ -195,7 +205,7 @@ func TestMapgenWorkspaceInitializesAndClosesArchive(t *testing.T) {
 	t.Cleanup(freeRecords)
 	t.Cleanup(freeArchivePath)
 	t.Cleanup(freeStagingPath)
-	mapArchive.archiveRecords = records
+	mapArchive.archiveRecords = (*mapgenArchiveRecord)(records)
 	mapStaging.archivePath, mapStaging.stagingPath = archivePath, stagingPath
 	PlatformTicks = func() uint64 { return 1<<32 + 7 }
 

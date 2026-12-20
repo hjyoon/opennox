@@ -31,15 +31,11 @@ func sub_5029A0(name *C.char) C.int {
 
 //export sub_5029F0
 func sub_5029F0(index C.int) *C.char {
-	// The inclusive upper bound is the current C contract (one-past record).
-	if index < 0 || int32(index) > int32(archiveAndMapgenStorage.archive_record_count) {
-		return nil
-	}
-	return (*C.char)(mapgenArchiveRecordAddress(mapArchive.archiveRecords, uint32(index)))
+	return (*C.char)(unsafe.Pointer(mapgenArchiveNameAddress_5029F0(int32(index))))
 }
 
 //export sub_502A20
-func sub_502A20() C.int { return C.int(int32(archiveAndMapgenStorage.archive_record_count)) }
+func sub_502A20() C.int { return C.int(int32(mapArchive.archiveRecordCount)) }
 
 //export sub_502A30
 func sub_502A30(name *C.char) C.int { return sub_502D70(sub_5029A0(name)) }

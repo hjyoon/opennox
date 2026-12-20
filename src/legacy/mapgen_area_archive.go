@@ -52,6 +52,7 @@ type mapgenArchiveRecord struct {
 }
 
 var _ [mapgenArchiveRecordBytes]byte = [unsafe.Sizeof(mapgenArchiveRecord{})]byte{}
+var _ [1]byte = [unsafe.Alignof(mapgenArchiveRecord{})]byte{}
 var _ [0x40]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.widthBits)]byte{}
 var _ [0x44]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.heightBits)]byte{}
 var _ [0x48]byte = [unsafe.Offsetof(mapgenArchiveRecord{}.fileOffset)]byte{}
@@ -64,12 +65,12 @@ func (r *mapgenArchiveRecord) height() float32 {
 	return math.Float32frombits(binary.LittleEndian.Uint32(r.heightBits[:]))
 }
 
-func mapgenArchiveRecordAddress(records unsafe.Pointer, index uint32) unsafe.Pointer {
-	return unsafe.Add(records, uintptr(index)*mapgenArchiveRecordBytes)
+func mapgenArchiveRecordAddress(index uint32) unsafe.Pointer {
+	return unsafe.Add(unsafe.Pointer(mapArchive.archiveRecords), uintptr(index)*mapgenArchiveRecordBytes)
 }
 
 func mapgenArchiveRecordAt(index uint32) *mapgenArchiveRecord {
-	return (*mapgenArchiveRecord)(mapgenArchiveRecordAddress(mapArchive.archiveRecords, index))
+	return (*mapgenArchiveRecord)(mapgenArchiveRecordAddress(index))
 }
 
 func CloseMapgenArchive_502DF0() { closeMapgenArchive_502DF0() }
@@ -157,7 +158,7 @@ func readMapgenArchiveIndex_502B10() int32 {
 		mapStaging.stagingPath = mapgenArchiveAllocate(1, mapgenPathBufferSize503140)
 	}
 	if mapArchive.archiveRecords == nil {
-		mapArchive.archiveRecords = mapgenArchiveAllocate(1, mapgenArchiveRecordCapacity*mapgenArchiveRecordBytes)
+		mapArchive.archiveRecords = (*mapgenArchiveRecord)(mapgenArchiveAllocate(1, mapgenArchiveRecordCapacity*mapgenArchiveRecordBytes))
 	}
 	if mapStaging.archivePath == nil || mapStaging.stagingPath == nil || mapArchive.archiveRecords == nil {
 		return 0
@@ -342,6 +343,15 @@ func lookupMapgenArchiveRecord_5029A0(name *byte) int32 {
 
 func mapgenArchiveIndexValid(index int32) bool {
 	return index >= 0 && index < int32(mapArchive.archiveRecordCount)
+}
+
+// mapgenArchiveNameAddress_5029F0 returns the name address, including one past
+// the last indexed record. Only a valid index has a name that can be read.
+func mapgenArchiveNameAddress_5029F0(index int32) *byte {
+	if index < 0 || index > int32(mapArchive.archiveRecordCount) {
+		return nil
+	}
+	return (*byte)(mapgenArchiveRecordAddress(uint32(index)))
 }
 
 // selectMapgenArchiveRecord_502D70 prepares the selected area.

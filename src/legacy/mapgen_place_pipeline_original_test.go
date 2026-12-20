@@ -7,7 +7,6 @@ import (
 	"os"
 	"slices"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -94,7 +93,7 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 		mapArchive, mapStaging, GetServer = priorArchive, priorStaging, priorServer
 	})
 	mapArchive = &mapArchiveState{
-		archiveRecords: unsafe.Pointer(&records[0]), archiveRecordCount: uint32(len(records)),
+		archiveRecords: &records[0], archiveRecordCount: uint32(len(records)),
 		selectedArchiveIndex: uint32(tc.Selected), compiledScriptSize_75AE30: tc.Script,
 	}
 	mapStaging = &mapStagingState{loadedArchiveIndex: uint32(tc.Loaded), placementFlag: tc.Placed}

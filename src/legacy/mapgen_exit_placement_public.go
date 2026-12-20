@@ -28,7 +28,7 @@ func nox_xxx_mapGenMakeExit_522A40(themeToken C.int) C.int {
 func nox_xxx_mapgen_522AD0(roomRef *C.float, definitionToken C.int) *C.float {
 	room := resolveMapgenPointer(uintptr(unsafe.Pointer(roomRef)))
 	definition := resolveMapgenPointer(uintptr(uint32(definitionToken)))
-	object := mapgenPlaceExitProduction((*mapgenExitRoom)(room), (*mapgenExitDefinition)(definition))
+	object := mapgenPlaceExitProduction((*mapgenRoomRecord)(room), (*mapgenExitDefinition)(definition))
 	return (*C.float)(unsafe.Pointer(object))
 }
 

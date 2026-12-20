@@ -81,7 +81,7 @@ func TestMapgenExitAgainstGameEXE(t *testing.T) {
 	for _, sample := range original.Placements {
 		t.Run(sample.Name, func(t *testing.T) {
 			reset()
-			room := mapgenExitRoom{}
+			room := mapgenRoomRecord{}
 			room.kind = 1
 			for i, value := range sample.Bounds {
 				room.bounds[i] = legacyUint32(value)
@@ -90,7 +90,7 @@ func TestMapgenExitAgainstGameEXE(t *testing.T) {
 				room.dimensions[i] = legacyUint32(value)
 			}
 			if sample.Blocked {
-				room.blocked[sample.Side] = 1
+				room.counts[sample.Side] = 1
 			}
 			definition := mapgenExitDefinition{side: sample.Side}
 			copy(definition.name[:], "ExitProbe")
@@ -116,7 +116,7 @@ func TestMapgenExitAgainstGameEXE(t *testing.T) {
 					}
 					return col, row
 				},
-				occupy: func(got *mapgenExitRoom, point *mapgenWorldPoint, width, height float32) {
+				occupy: func(got *mapgenRoomRecord, point *mapgenWorldPoint, width, height float32) {
 					if got != &room {
 						t.Fatal("different exit room")
 					}
@@ -135,16 +135,20 @@ func TestMapgenExitAgainstGameEXE(t *testing.T) {
 			var theme mapgenExitTheme
 			theme.exitCount = sample.Count
 			copy(theme.destination[:], "NextProbe")
-			rooms := make([]mapgenExitRoom, len(sample.Kinds))
-			next := make([]int, len(rooms))
-			roomsByAddress := map[*mapgenExitRoom]int{}
+			rooms := make([]mapgenRoomRecord, len(sample.Kinds))
+			tokens := make([]uint32, len(rooms))
+			roomsByAddress := map[*mapgenRoomRecord]int{}
 			defsByAddress := map[*mapgenExitDefinition]int{}
 			for i, kind := range sample.Kinds {
 				rooms[i].kind = legacyUint32(kind)
 				roomsByAddress[&rooms[i]] = i
-				next[i] = i + 1
-				if next[i] == len(rooms) {
-					next[i] = -1
+				t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&rooms[i])) })
+				tokens[i] = mapgenRoomToken(&rooms[i])
+				if tokens[i] == 0 {
+					t.Fatalf("could not register room %d", i)
+				}
+				if i > 0 {
+					rooms[i-1].sortedPrev = tokens[i]
 				}
 			}
 			for i := range theme.exits {
@@ -152,29 +156,25 @@ func TestMapgenExitAgainstGameEXE(t *testing.T) {
 			}
 			object := &server.Object{}
 			ok := mapgenMakeExit(&theme, mapgenMakeExitAccess{
-				farthest: func() *mapgenExitRoom {
+				farthest: func() *mapgenRoomRecord {
 					record("farthest")
 					if len(rooms) == 0 {
 						return nil
 					}
 					return &rooms[0]
 				},
-				previous: func(room *mapgenExitRoom) *mapgenExitRoom {
-					i := next[roomsByAddress[room]]
-					if i < 0 {
-						return nil
-					}
-					return &rooms[i]
-				},
-				place: func(room *mapgenExitRoom, def *mapgenExitDefinition) *server.Object {
+				place: func(room *mapgenRoomRecord, def *mapgenExitDefinition) *server.Object {
 					i, j := roomsByAddress[room], defsByAddress[def]
 					record("place", i, j)
 					if len(trace) == 2 {
 						if sample.CountAfterPlace != nil {
 							theme.exitCount = *sample.CountAfterPlace
 						}
-						if sample.PreviousAfterPlace != nil {
-							next[i] = *sample.PreviousAfterPlace
+						if previous := sample.PreviousAfterPlace; previous != nil {
+							room.sortedPrev = 0
+							if *previous >= 0 {
+								room.sortedPrev = tokens[*previous]
+							}
 						}
 					}
 					if sample.SuccessAt != nil && *sample.SuccessAt == [2]int{i, j} {

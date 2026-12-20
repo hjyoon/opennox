@@ -9,19 +9,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapgenExitRoom struct {
-	mapgenRoomGeometry
-	_       [216 - unsafe.Sizeof(mapgenRoomGeometry{})]byte
-	blocked [4]byte
-}
-
-var _ [216]byte = [unsafe.Offsetof(mapgenExitRoom{}.blocked)]byte{}
-
 type mapgenExitPlacementAccess struct {
 	selectType func(*byte)
 	spawn      func(*mapgenWorldPoint) *server.Object
 	round      func(*mapgenWorldPoint) (int32, int32)
-	occupy     func(*mapgenExitRoom, *mapgenWorldPoint, float32, float32)
+	occupy     func(*mapgenRoomRecord, *mapgenWorldPoint, float32, float32)
 }
 
 func mapgenExitCenter_522B02(dimension, edge float32) float32 {
@@ -30,12 +22,12 @@ func mapgenExitCenter_522B02(dimension, edge float32) float32 {
 	return storeFloat32TowardZero(addX87Float32Memory(center, 1))
 }
 
-func mapgenPlaceExit(room *mapgenExitRoom, definition *mapgenExitDefinition, access mapgenExitPlacementAccess) *server.Object {
+func mapgenPlaceExit(room *mapgenRoomRecord, definition *mapgenExitDefinition, access mapgenExitPlacementAccess) *server.Object {
 	if room == nil || definition == nil {
 		return nil
 	}
 	side := definition.side
-	if side >= uint32(len(room.blocked)) || room.blocked[side] != 0 {
+	if side >= uint32(len(room.counts)) || room.counts[side] != 0 {
 		return nil
 	}
 	left := math.Float32frombits(uint32(room.bounds[0]))
@@ -110,9 +102,8 @@ func mapgenSetExitDestination(object *server.Object, destination *byte, usesExit
 }
 
 type mapgenMakeExitAccess struct {
-	farthest       func() *mapgenExitRoom
-	previous       func(*mapgenExitRoom) *mapgenExitRoom
-	place          func(*mapgenExitRoom, *mapgenExitDefinition) *server.Object
+	farthest       func() *mapgenRoomRecord
+	place          func(*mapgenRoomRecord, *mapgenExitDefinition) *server.Object
 	setDestination func(*server.Object, *byte) bool
 }
 
@@ -120,7 +111,8 @@ func mapgenMakeExit(theme *mapgenExitTheme, access mapgenMakeExitAccess) bool {
 	if theme == nil || theme.exitCount == 0 {
 		return true
 	}
-	for room := access.farthest(); room != nil; room = access.previous(room) {
+	// 00522A9A reads the previous room after trying the exit definitions.
+	for room := access.farthest(); room != nil; room = mapgenPreviousSortedRoom(room) {
 		if room.kind != 1 {
 			continue
 		}
@@ -135,7 +127,7 @@ func mapgenMakeExit(theme *mapgenExitTheme, access mapgenMakeExitAccess) bool {
 	return false
 }
 
-func mapgenPlaceExitProduction(room *mapgenExitRoom, definition *mapgenExitDefinition) *server.Object {
+func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDefinition) *server.Object {
 	return mapgenPlaceExit(room, definition, mapgenExitPlacementAccess{
 		selectType: func(name *byte) {
 			selectMapgenObjectType(alloc.GoString(name))
@@ -144,8 +136,8 @@ func mapgenPlaceExitProduction(room *mapgenExitRoom, definition *mapgenExitDefin
 		round: func(position *mapgenWorldPoint) (int32, int32) {
 			return int32(mapgenGridCoordinate(position.x)), int32(mapgenGridCoordinate(position.y))
 		},
-		occupy: func(room *mapgenExitRoom, position *mapgenWorldPoint, width, height float32) {
-			addMapgenOccupiedRect((*mapgenRoomRecord)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(position)), width, height)
+		occupy: func(room *mapgenRoomRecord, position *mapgenWorldPoint, width, height float32) {
+			addMapgenOccupiedRect(room, (*types.Pointf)(unsafe.Pointer(position)), width, height)
 		},
 	})
 }
@@ -158,11 +150,8 @@ func mapgenSetExitDestinationProduction(object *server.Object, destination *byte
 
 func makeMapgenExit(theme *mapgenExitTheme) bool {
 	return mapgenMakeExit(theme, mapgenMakeExitAccess{
-		farthest: func() *mapgenExitRoom {
-			return (*mapgenExitRoom)(unsafe.Pointer(mapgenRoomRanking.farthest))
-		},
-		previous: func(room *mapgenExitRoom) *mapgenExitRoom {
-			return (*mapgenExitRoom)(unsafe.Pointer(mapgenPreviousSortedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))))
+		farthest: func() *mapgenRoomRecord {
+			return mapgenRoomRanking.farthest
 		},
 		place:          mapgenPlaceExitProduction,
 		setDestination: mapgenSetExitDestinationProduction,

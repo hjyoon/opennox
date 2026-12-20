@@ -44,7 +44,7 @@ func nox_xxx_mapGenDecorChkLimit_524220(raw *C.int, token C.int) C.char {
 
 //export nox_mapgenMakeRoomsNative_524310
 func nox_mapgenMakeRoomsNative_524310(theme *C.uint8_t) C.int {
-	return assignMapgenRoomDecor(theme)
+	return assignMapgenRoomDecor((*mapgenDecorTheme)(unsafe.Pointer(theme)))
 }
 
 //export nox_xxx_mapGenMakeRooms_524310

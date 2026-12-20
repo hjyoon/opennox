@@ -4,7 +4,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 type mapgenBackdropAccess struct {
@@ -66,10 +65,11 @@ func mapgenBuildRooms(algorithm *mapgenThemeAlgorithm) legacyInt32 {
 		return 0
 	}
 	rankMapgenStartingRooms_4D45D1()
-	if memmap.Uint32(0x5D4594, 1549980) != 0 {
+	decor := (*mapgenDecorTheme)(unsafe.Pointer(algorithm))
+	if decor.decorLists[mapgenDecorBackdropSlot].head != 0 {
 		mapgenGenerateBackdrop(theme)
 	}
-	if assignMapgenRoomDecor(theme) == 0 {
+	if assignMapgenRoomDecor(decor) == 0 {
 		return 2
 	}
 	for _, roomType := range [...]bool{true, false} {

@@ -36,7 +36,7 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 		case "WEAPON_SET":
 			result = mapgenReadItemSet((*mapgenDecorByte)(data), file, "WEAPON", 275)
 		case "DECOR":
-			result = mapgenReadDecor((*legacyUint32)(data), file)
+			result = mapgenReadDecor((*mapgenDecorTheme)(data), file)
 		}
 		if result == 0 {
 			return false
@@ -82,10 +82,12 @@ func mapgenReadTheme(record *legacyInt32, name *byte) legacyInt32 {
 	}
 	parsed := mapgenReadThemeSections(theme, file)
 	binfileClose408D90(file)
-	if !parsed || mapgenCheckDecorSettings(&theme[22]) == 0 || mapgenCheckDecorSettings(&theme[30]) == 0 {
+	decor := &(*mapgenDecorTheme)(data).decorLists
+	if !parsed || mapgenCheckDecorSettings(&decor[mapgenDecorRoomSlot]) == 0 ||
+		mapgenCheckDecorSettings(&decor[mapgenDecorHallSlot]) == 0 {
 		return 0
 	}
-	if theme[46] != 0 && mapgenCheckDecorSettings(&theme[46]) == 0 {
+	if backdrop := &decor[mapgenDecorBackdropSlot]; backdrop.head != 0 && mapgenCheckDecorSettings(backdrop) == 0 {
 		return 0
 	}
 	return 1

@@ -365,14 +365,13 @@ func mapgenReadDecorFill(surface *mapgenWallFloor, kind legacyInt32, file unsafe
 	return 1
 }
 
-func mapgenCheckDecorSettings(settings *legacyInt32) legacyInt32 {
+func mapgenCheckDecorSettings(settings *mapgenDecorSettings) legacyInt32 {
 	if settings == nil {
 		return 0
 	}
-	fields := (*mapgenDecorSettings)(unsafe.Pointer(settings))
-	totals := fields[2:]
+	totals := settings.bucketWeights[:]
 	clear(totals)
-	for def := mapgenResolveDecorDefinition(legacyUint32(fields[0])); def != nil; def = mapgenResolveDecorDefinition(def.next_token) {
+	for def := mapgenResolveDecorDefinition(settings.head); def != nil; def = mapgenResolveDecorDefinition(def.next_token) {
 		for i := range totals {
 			if def.constraint_mask == 0 || def.constraint_mask&(1<<i) != 0 {
 				totals[i] += legacyInt32(def.frequency)

@@ -5,11 +5,6 @@ import (
 	"unsafe"
 )
 
-func mapgenDecorSettingsAt(raw *mapgenDecorByte, index int) *mapgenDecorSettings {
-	theme := (*[mapgenThemeWordCount]legacyInt32)(unsafe.Pointer(raw))
-	return (*mapgenDecorSettings)(unsafe.Pointer(&theme[index]))
-}
-
 func mapgenDecorMatchesBucket(definition *mapgenDecorDefinition, room *mapgenRankedRoom) bool {
 	return definition != nil && room != nil &&
 		(definition.constraint_mask == 0 || room.bucket&uint32(definition.constraint_mask) != 0)
@@ -34,11 +29,11 @@ func mapgenConsumeDecorLimit(settings *mapgenDecorSettings, token legacyUint32) 
 	}
 	for bucket := 1; bucket <= 4; bucket++ {
 		if definition.constraint_mask&(1<<bucket) != 0 {
-			settings[2+bucket] -= legacyInt32(definition.frequency)
+			settings.bucketWeights[bucket] -= legacyInt32(definition.frequency)
 		}
 	}
 
-	head := (*legacyUint32)(unsafe.Pointer(&settings[0]))
+	head := &settings.head
 	link := head
 	for *link != 0 && *link != token {
 		node := mapgenResolveDecorDefinition(*link)
@@ -73,12 +68,12 @@ func mapgenSelectRoomDecor(room *mapgenRankedRoom, settings *mapgenDecorSettings
 		if bucket == 0 || bucket > 32 || bucket&(bucket-1) != 0 {
 			break
 		}
-		total := settings[2+bits.TrailingZeros32(bucket)]
+		total := settings.bucketWeights[bits.TrailingZeros32(bucket)]
 		if total <= 0 {
 			break
 		}
 		roll := rollMapgenRange(0, total)
-		for token := legacyUint32(settings[0]); token != 0; {
+		for token := settings.head; token != 0; {
 			definition := mapgenResolveDecorDefinition(token)
 			if definition == nil {
 				break
@@ -104,13 +99,14 @@ func selectMapgenBackdrop(raw, room *mapgenDecorByte) legacyInt32 {
 	if raw == nil || room == nil {
 		return 0
 	}
+	theme := (*mapgenDecorTheme)(unsafe.Pointer(raw))
 	record := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	record.decor = mapgenSelectRoomDecor(record, mapgenDecorSettingsAt(raw, 46))
+	record.decor = mapgenSelectRoomDecor(record, &theme.decorLists[mapgenDecorBackdropSlot])
 	return legacyInt32(bool2int(record.decor != 0))
 }
 
 func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
-	for token := legacyUint32(settings[0]); token != 0; {
+	for token := settings.head; token != 0; {
 		definition := mapgenResolveDecorDefinition(token)
 		if definition == nil {
 			return false
@@ -139,12 +135,12 @@ func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
 	return true
 }
 
-func assignMapgenRoomDecor(theme *mapgenDecorByte) legacyInt32 {
+func assignMapgenRoomDecor(theme *mapgenDecorTheme) legacyInt32 {
 	if theme == nil {
 		return 0
 	}
-	rooms := mapgenDecorSettingsAt(theme, 22)
-	halls := mapgenDecorSettingsAt(theme, 30)
+	rooms := &theme.decorLists[mapgenDecorRoomSlot]
+	halls := &theme.decorLists[mapgenDecorHallSlot]
 	if !mapgenAssignRequiredDecor(rooms, false) || !mapgenAssignRequiredDecor(halls, true) {
 		return 0
 	}

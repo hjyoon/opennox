@@ -11,5 +11,5 @@ import "unsafe"
 //export nox_xxx_genDecorReadCopy_520660
 func nox_xxx_genDecorReadCopy_520660(raw *C.uint32_t, definition *C.nox_cgo_const_char, file *C.FILE) C.int {
 	record := resolveMapgenPointer(uintptr(unsafe.Pointer(definition)))
-	return mapgenReadDecorCopy(raw, (*C.nox_mapgen_decor_definition_legacy)(record), unsafe.Pointer(file))
+	return mapgenReadDecorCopy((*mapgenDecorTheme)(unsafe.Pointer(raw)), (*C.nox_mapgen_decor_definition_legacy)(record), unsafe.Pointer(file))
 }

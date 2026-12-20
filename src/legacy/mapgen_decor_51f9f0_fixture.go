@@ -226,7 +226,7 @@ func mapgenConsumeDecorLimitFixture() (order [2]bool, totals [6]int32) {
 	limited.frequency = 13
 	limited.constraint_mask = 0x3F
 	limited.next_token = secondToken
-	settings := mapgenDecorSettings{C.int(firstToken), 2, 100, 100, 100, 100, 100, 100}
+	settings := [8]C.int{C.int(firstToken), 2, 100, 100, 100, 100, 100, 100}
 	C.nox_xxx_mapGenDecorChkLimit_524220(&settings[0], C.int(firstToken))
 	order[0] = limited.occur_limit == 1 && limited.exhausted == 0 &&
 		C.uint32_t(settings[0]) == firstToken && limited.next_token == secondToken && settings[3] == 100

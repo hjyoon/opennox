@@ -1,11 +1,37 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type mapgenDecorSettings [8]legacyInt32
+const (
+	mapgenDecorRoomSlot = iota
+	mapgenDecorHallSlot
+	mapgenDecorTemplateSlot
+	mapgenDecorBackdropSlot
+	mapgenDecorSlotCount
+)
+
+type mapgenDecorSettings struct {
+	head          legacyUint32   // +0x00
+	count         legacyUint32   // +0x04
+	bucketWeights [6]legacyInt32 // +0x08
+}
+
+type mapgenDecorTheme struct {
+	mapgenPrefabTheme
+	decorLists [mapgenDecorSlotCount]mapgenDecorSettings // +0x58, +0x78, +0x98, +0xB8
+}
+
+var (
+	_ [0x04]byte = [unsafe.Offsetof(mapgenDecorSettings{}.count)]byte{}
+	_ [0x08]byte = [unsafe.Offsetof(mapgenDecorSettings{}.bucketWeights)]byte{}
+	_ [0x20]byte = [unsafe.Sizeof(mapgenDecorSettings{})]byte{}
+	_ [0x58]byte = [unsafe.Offsetof(mapgenDecorTheme{}.decorLists)]byte{}
+	_ [0xD8]byte = [unsafe.Sizeof(mapgenDecorTheme{})]byte{}
+)
 
 func mapgenDecorString(text *mapgenDecorChar) string {
 	return alloc.GoString((*byte)(unsafe.Pointer(text)))
@@ -46,22 +72,21 @@ func mapgenFindNamedDecor(head *mapgenDecorDefinition, name string) *mapgenDecor
 	return nil
 }
 
-func mapgenReadDecorCopy(raw *legacyUint32, destination *mapgenDecorDefinition, file unsafe.Pointer) legacyInt32 {
+func mapgenReadDecorCopy(theme *mapgenDecorTheme, destination *mapgenDecorDefinition, file unsafe.Pointer) legacyInt32 {
 	scratch := mapgenTokenScratch()
-	if raw == nil || destination == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
+	if theme == nil || destination == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
 		return 0
 	}
-	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
 	var first *mapgenDecorDefinition
-	if destination.room_type < 3 {
-		first = mapgenResolveDecorDefinition(theme[22+8*int(destination.room_type)])
+	if destination.room_type < mapgenDecorBackdropSlot {
+		first = mapgenResolveDecorDefinition(theme.decorLists[destination.room_type].head)
 	} else {
 		first = mapgenResolveDecorDefinition(legacyUint32(registerMapgenPointer(unsafe.Pointer(destination))))
 	}
 	name := mapgenDecorStringPointer(unsafe.Pointer(scratch))
 	source := mapgenFindNamedDecor(first, name)
 	if source == nil {
-		source = mapgenFindNamedDecor(mapgenResolveDecorDefinition(theme[38]), name)
+		source = mapgenFindNamedDecor(mapgenResolveDecorDefinition(theme.decorLists[mapgenDecorTemplateSlot].head), name)
 	}
 	if source == nil {
 		return 0
@@ -206,11 +231,13 @@ func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
 	if raw == nil {
 		return nil
 	}
+	decor := (*mapgenDecorTheme)(unsafe.Pointer(raw))
 	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
 	// COPY shares entries with earlier definitions and with templates.
-	for _, index := range [...]int{22, 30, 46, 38} {
-		mapgenFreeDecorDefinitionList(theme[index])
-		theme[index], theme[index+1] = 0, 0
+	for _, slot := range [...]int{mapgenDecorRoomSlot, mapgenDecorHallSlot, mapgenDecorBackdropSlot, mapgenDecorTemplateSlot} {
+		settings := &decor.decorLists[slot]
+		mapgenFreeDecorDefinitionList(settings.head)
+		settings.head, settings.count = 0, 0
 	}
 	for _, index := range [...]int{275, 277} {
 		for item := mapgenResolveItemSetEntry(theme[index]); item != nil; {
@@ -220,19 +247,18 @@ func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
 		}
 		theme[index], theme[index+1] = 0, 0
 	}
-	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(raw))
-	for prefab := mapgenResolveThemePrefab(prefabTheme.prefabHead); prefab != nil; {
+	for prefab := mapgenResolveThemePrefab(decor.prefabHead); prefab != nil; {
 		next := mapgenResolveThemePrefab(prefab.next)
 		mapgenFreeForeachList(legacyUint32(prefab.foreach))
 		mapgenReleaseDecorRecord(unsafe.Pointer(prefab))
 		prefab = next
 	}
-	prefabTheme.prefabHead, prefabTheme.prefabCount = 0, 0
+	decor.prefabHead, decor.prefabCount = 0, 0
 	return nil
 }
 
-func mapgenReadDecor(raw *legacyUint32, file unsafe.Pointer) legacyInt32 {
-	if raw == nil || file == nil {
+func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {
+	if theme == nil || file == nil {
 		return 0
 	}
 	record, token := mapgenAllocateDecorRecord(unsafe.Sizeof(mapgenDecorDefinition{}))
@@ -255,13 +281,13 @@ func mapgenReadDecor(raw *legacyUint32, file unsafe.Pointer) legacyInt32 {
 	}
 	switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
 	case "ROOM":
-		definition.room_type = 0
+		definition.room_type = mapgenDecorRoomSlot
 	case "HALL":
-		definition.room_type = 1
+		definition.room_type = mapgenDecorHallSlot
 	case "TEMPLATE":
-		definition.room_type = 2
+		definition.room_type = mapgenDecorTemplateSlot
 	case "BACKDROP":
-		definition.room_type = 3
+		definition.room_type = mapgenDecorBackdropSlot
 	default:
 		return 0
 	}
@@ -272,11 +298,10 @@ func mapgenReadDecor(raw *legacyUint32, file unsafe.Pointer) legacyInt32 {
 		result := legacyInt32(1)
 		switch word {
 		case "END":
-			theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
-			index := 22 + 8*int(definition.room_type)
-			definition.next_token = theme[index]
-			theme[index] = token
-			theme[index+1]++
+			settings := &theme.decorLists[definition.room_type]
+			definition.next_token = settings.head
+			settings.head = token
+			settings.count++
 			published = true
 			return 1
 		case "WALL_FLOOR":
@@ -299,7 +324,7 @@ func mapgenReadDecor(raw *legacyUint32, file unsafe.Pointer) legacyInt32 {
 		case "ROOM_SIZE_CONSTRAINT":
 			result = mapgenReadDecorRoomSize(legacyInt32(token), file)
 		case "COPY":
-			result = mapgenReadDecorCopy(raw, definition, file)
+			result = mapgenReadDecorCopy(theme, definition, file)
 		case "DECOR_SET":
 			result = mapgenReadDecorSet(definition, file)
 		default:

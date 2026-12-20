@@ -31,5 +31,5 @@ func sub_51FEC0(surfaceToken, kind C.int, file *C.FILE) C.int {
 
 //export nox_xxx_mapgenCheckSettings_520AD0
 func nox_xxx_mapgenCheckSettings_520AD0(settings *C.int) C.int {
-	return mapgenCheckDecorSettings(settings)
+	return mapgenCheckDecorSettings((*mapgenDecorSettings)(unsafe.Pointer(settings)))
 }

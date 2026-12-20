@@ -68,40 +68,63 @@ func mapgenClosestPrefabRooms(marker mapgenPrefabExit5262F0, direction legacyInt
 	return closest[0].room
 }
 
-func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord) bool {
+type mapgenPrefabReplacementAccess struct {
+	remove   func(*mapgenRoomListNode) int32
+	release  func(*mapgenRoomListNode)
+	allocate func(int32, int32) *mapgenRankedRoom
+	position func(*legacyUint32, *mapgenWaypointPoint)
+	list     func(*legacyUint32)
+}
+
+func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefabReplacementAccess) bool {
 	old := mapgenRankedRoomByToken(prefab.room)
 	if old == nil {
 		return false
 	}
-	inset := float64(int32(prefab.maxMarkerCount)) * 65.053825
+	// 00526725 and 00526739 multiply a signed count by the binary32 distance at 00583D18.
+	inset := mulFloat64TowardZero(float64(int32(prefab.maxMarkerCount)), 2*mapgenCellSize)
+	x := float32(mapgenRoomFloat(old.position[0]))
+	y := float32(mapgenRoomFloat(old.position[1]))
 	position := mapgenWaypointPoint{
-		x: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[0])) + inset),
-		y: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[1])) + inset),
+		x: mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(inset, x))),
+		y: mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(inset, y))),
 	}
-	removeMapgenListedRoom((*mapgenRoomListNode)(unsafe.Pointer(old)))
-	freeMapgenRoom(unsafe.Pointer(old))
-	prefab.room = 0
+	node := (*mapgenRoomListNode)(unsafe.Pointer(old))
+	access.remove(node)
+	access.release(node)
 
-	raw := unsafe.Pointer(allocateMapgenRoom(
-		int32(mapgenPrefabRoomCells(prefab.width, 0)), int32(mapgenPrefabRoomCells(prefab.height, 0))))
-	if raw == nil {
+	// 0052679A publishes the replacement after allocation.
+	room := access.allocate(int32(mapgenPrefabRoomCells(prefab.width, 0)), int32(mapgenPrefabRoomCells(prefab.height, 0)))
+	if room == nil {
+		prefab.room = 0
 		return false
 	}
-	room := (*mapgenRankedRoom)(raw)
 	prefab.room = mapgenRankedRoomToken(room)
-	setMapgenRoomPosBits((*legacyUint32)(raw), &position)
-	mapgenListRoom((*legacyUint32)(raw))
+	raw := (*legacyUint32)(unsafe.Pointer(room))
+	access.position(raw, &position)
+	access.list(raw)
 	room.flags |= 2
 	return true
 }
 
 func mapgenConnectPrefabs(theme *mapgenDecorByte, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool) bool {
+	return mapgenConnectPlacedPrefabs(theme, mapgenPrefabReplacementAccess{
+		remove:   removeMapgenListedRoom,
+		release:  mapgenReleaseListedRoom,
+		allocate: allocateMapgenRoom,
+		position: setMapgenRoomPosBits,
+		list:     mapgenListRoom,
+	}, connect)
+}
+
+func mapgenConnectPlacedPrefabs(theme *mapgenDecorByte, replacement mapgenPrefabReplacementAccess,
+	connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool) bool {
 	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
 	for prefab := mapgenResolveThemePrefab(words[20]); prefab != nil; prefab = mapgenResolveThemePrefab(legacyUint32(prefab.next)) {
 		if prefab.placed == 0 {
 			continue
 		}
-		if !mapgenReplacePrefabRoom(prefab) {
+		if !mapgenReplacePrefabRoom(prefab, replacement) {
 			return false
 		}
 		for direction := range prefab.markers {

@@ -107,8 +107,8 @@ func popObjectMap4F4530[T any](values *[]T, fallback T) T {
 	return value
 }
 
-func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int] {
-	return mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int]{
+func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int, int] {
+	return mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int, int]{
 		mapObjectIDTransferDeps: mapObjectIDTransferDeps[*objectMapTestObject4F4530, int]{
 			readMode: func() int32 {
 				w.readOnlyCalls++

@@ -180,10 +180,10 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	var scriptCalls []triggerXferNativeScriptCall4F4E50
 	inventoryCalls := 0
 	deps := triggerXferNativeDeps4F4E50{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			scriptCalls = append(scriptCalls, triggerXferNativeScriptCall4F4E50{
 				callback: callback,
-				context:  context,
+				context:  unsafe.Pointer(context),
 			})
 			if len(scriptCalls) == 1 {
 				object.UpdateData = unsafe.Pointer(liveUpdate)
@@ -385,10 +385,10 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	var scriptCalls []triggerXferNativeScriptCall4F4E50
 	var inventoryCalls []triggerXferNativeInventoryCall4F4E50
 	deps := triggerXferNativeDeps4F4E50{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			scriptCalls = append(scriptCalls, triggerXferNativeScriptCall4F4E50{
 				callback: callback,
-				context:  context,
+				context:  unsafe.Pointer(context),
 			})
 			if len(scriptCalls) == 1 {
 				object.UpdateData = unsafe.Pointer(liveUpdate)

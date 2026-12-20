@@ -183,8 +183,8 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 				return nil
 			}
 		},
-		transferScript: func(handler *server.ScriptCallback, context unsafe.Pointer) int32 {
-			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: context})
+		transferScript: func(handler *server.ScriptCallback, context *server.MapScriptCallbackName) int32 {
+			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: unsafe.Pointer(context)})
 			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
 			handler.Func = transferMapInt32_426AC0(cf, handler.Func)
 			return 0
@@ -409,8 +409,8 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	var inventoryCalls []monsterGeneratorXferNativeInventoryCall4F7130
 	deps := monsterGeneratorXferNativeDeps4F7130{
 		loadTypeName: func(*server.Object) []byte { return nil },
-		transferScript: func(handler *server.ScriptCallback, context unsafe.Pointer) int32 {
-			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: context})
+		transferScript: func(handler *server.ScriptCallback, context *server.MapScriptCallbackName) int32 {
+			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: unsafe.Pointer(context)})
 			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
 			handler.Func = transferMapInt32_426AC0(cf, handler.Func)
 			return 0

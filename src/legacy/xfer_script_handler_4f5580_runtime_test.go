@@ -32,17 +32,17 @@ func TestScriptHandlerXferNativeLayout4F5580(t *testing.T) {
 
 func TestScriptHandlerXferExport4F5580PreservesNativePointersAndResult(t *testing.T) {
 	handler := new(server.ScriptCallback)
-	context := append([]byte("native-context"), 0)
-	contextPtr := unsafe.Pointer(&context[0])
+	context := new(server.MapScriptCallbackName)
+	copy(context[:], "native-context")
 	var pin runtime.Pinner
 	pin.Pin(handler)
-	pin.Pin(&context[0])
+	pin.Pin(context)
 	defer pin.Unpin()
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{
 			"handler": unsafe.Pointer(handler),
-			"context": contextPtr,
+			"context": unsafe.Pointer(context),
 		} {
 			if uintptr(pointer) <= math.MaxUint32 {
 				t.Fatalf("%s pointer = %p, want address above PE32 range", name, pointer)
@@ -55,17 +55,17 @@ func TestScriptHandlerXferExport4F5580PreservesNativePointersAndResult(t *testin
 	calls := 0
 	scriptHandlerXferCall4F5580 = func(
 		gotHandler *server.ScriptCallback,
-		gotContext unsafe.Pointer,
+		gotContext *server.MapScriptCallbackName,
 	) int32 {
 		calls++
-		if gotHandler != handler || gotContext != contextPtr {
+		if gotHandler != handler || gotContext != context {
 			t.Fatalf("pointers = %p/%p, want %p/%p",
-				gotHandler, gotContext, handler, contextPtr)
+				gotHandler, gotContext, handler, context)
 		}
 		return math.MinInt32
 	}
 
-	if got := scriptHandlerXferExportCall4F5580(handler, contextPtr); got != math.MinInt32 {
+	if got := scriptHandlerXferExportCall4F5580(handler, context); got != math.MinInt32 {
 		t.Fatalf("result = %d, want %d", got, int32(math.MinInt32))
 	}
 	if calls != 1 {
@@ -90,8 +90,9 @@ func setScriptHandlerXferRuntimeGlobals4F5580(t *testing.T, cf *cryptfile.CryptF
 }
 
 func TestScriptHandlerXferRuntimeWrite4F5580PreservesWire(t *testing.T) {
-	context, freeContext := alloc.CStringHigh("wide-context")
+	context, freeContext := alloc.NewHigh(server.MapScriptCallbackName{})
 	defer freeContext()
+	copy(context[:], "wide-context\x00")
 	handler, freeHandler := alloc.NewHigh(server.ScriptCallback{})
 	defer freeHandler()
 	handler.Flags = 0xa1b2c3d4
@@ -104,7 +105,7 @@ func TestScriptHandlerXferRuntimeWrite4F5580PreservesWire(t *testing.T) {
 	}
 	setScriptHandlerXferRuntimeGlobals4F5580(t, cf)
 
-	if got := scriptHandlerXferRuntime4F5580(handler, unsafe.Pointer(context)); got != 1 {
+	if got := scriptHandlerXferRuntime4F5580(handler, context); got != 1 {
 		_ = cf.Close()
 		t.Fatalf("result = %d, want 1", got)
 	}
@@ -146,14 +147,14 @@ func TestScriptHandlerXferRuntimeRead4F5580RestoresContextAndFlags(t *testing.T)
 		t.Fatal(err)
 	}
 	setScriptHandlerXferRuntimeGlobals4F5580(t, cf)
-	context, freeContext := alloc.MakeHigh([]byte{}, 64)
+	context, freeContext := alloc.NewHigh(server.MapScriptCallbackName{})
 	defer freeContext()
 	handler, freeHandler := alloc.NewHigh(server.ScriptCallback{})
 	defer freeHandler()
 	handler.Flags = 0xffffffff
 	handler.Func = 17
 
-	if got := scriptHandlerXferRuntime4F5580(handler, unsafe.Pointer(&context[0])); got != 1 {
+	if got := scriptHandlerXferRuntime4F5580(handler, context); got != 1 {
 		_ = cf.Close()
 		t.Fatalf("result = %d, want 1", got)
 	}

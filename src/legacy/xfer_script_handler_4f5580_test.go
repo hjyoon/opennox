@@ -83,9 +83,10 @@ func (w *scriptHandlerXferTestWorld4F5580) deps() scriptHandlerXferDeps4F5580[
 			w.event(fmt.Sprintf("game-flag:%#x", flag))
 			return w.gameFlag
 		},
-		storeContext: func(context *scriptHandlerXferTestContext4F5580, name []byte) {
+		storeContext: func(context *scriptHandlerXferTestContext4F5580, name []byte) bool {
 			w.event("store-context")
 			context.name = append(append(context.name[:0], name...), 0)
+			return true
 		},
 		indexByName: func(name []byte) int32 {
 			w.event("index-by-name")
@@ -100,10 +101,10 @@ func (w *scriptHandlerXferTestWorld4F5580) deps() scriptHandlerXferDeps4F5580[
 			w.event("load-func")
 			return handler.fn
 		},
-		loadContextName: func(context *scriptHandlerXferTestContext4F5580) []byte {
+		loadContextName: func(context *scriptHandlerXferTestContext4F5580) ([]byte, bool) {
 			w.event("load-context-name")
 			w.contextLoads++
-			return context.name
+			return context.name, true
 		},
 		callbackName: func(function int32) []byte {
 			w.event("callback-name")

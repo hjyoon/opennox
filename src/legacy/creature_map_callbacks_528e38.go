@@ -3,8 +3,6 @@ package legacy
 import (
 	"encoding/binary"
 	"fmt"
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -95,7 +93,7 @@ func transferCreatureMapCallbacks528E61(
 			scriptCallbackInitFile4F5540(cf, field.cb)
 			continue
 		}
-		if scriptHandlerXferNative4F5580(field.cb, unsafe.Pointer(names.Entry(field.slot)), scriptHandlerXferRuntimeDeps4F5580(cf)) == 0 {
+		if scriptHandlerXferNative4F5580(field.cb, names.Entry(field.slot), scriptHandlerXferRuntimeDeps4F5580(cf)) == 0 {
 			return fmt.Errorf("%s callback: script handler transfer failed", field.name)
 		}
 	}

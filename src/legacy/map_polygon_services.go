@@ -35,7 +35,7 @@ func mapPolygonNext(index uint32) *mapPolygonRecord {
 	return nil
 }
 
-func setMapPolygonScriptData(polygon, data unsafe.Pointer) {
+func setMapPolygonScriptData(polygon unsafe.Pointer, data *mapPolygonScriptNames) {
 	if index, ok := mapPolygonIndex(polygon); ok {
 		mapPolygonScriptData[index] = data
 		(*mapPolygonRecord)(polygon).DataMarker = 0
@@ -49,7 +49,7 @@ func setMapPolygonVertices(polygon unsafe.Pointer, vertices *uint32) {
 	}
 }
 
-func mapPolygonScript(polygon unsafe.Pointer) unsafe.Pointer {
+func mapPolygonScript(polygon unsafe.Pointer) *mapPolygonScriptNames {
 	if index, ok := mapPolygonIndex(polygon); ok {
 		return mapPolygonScriptData[index]
 	}
@@ -133,11 +133,11 @@ func newMapPolygon() *mapPolygonRecord {
 	setMapPolygonScriptData(raw, nil)
 	setMapPolygonVertices(raw, nil)
 	if noxflags.HasGame(noxflags.GameMapEditor) {
-		data, _ := alloc.Calloc(1, 256)
+		data, _ := alloc.Calloc(1, unsafe.Sizeof(mapPolygonScriptNames{}))
 		if data == nil {
 			return nil
 		}
-		setMapPolygonScriptData(raw, data)
+		setMapPolygonScriptData(raw, (*mapPolygonScriptNames)(data))
 	}
 	polygon.Index = index
 	digits := strconv.AppendUint(polygon.Name[:0], uint64(index), 10)
@@ -164,7 +164,7 @@ func Nox_xxx_polygonGetVertexIndicesNative(polygon *Nox_player_polygon_check_dat
 }
 
 func Nox_xxx_polygonGetDataNative(polygon *Nox_player_polygon_check_data) unsafe.Pointer {
-	return mapPolygonScript(unsafe.Pointer(polygon))
+	return unsafe.Pointer(mapPolygonScript(unsafe.Pointer(polygon)))
 }
 
 func MapPolygonVertex_421030(index uint32) *Nox_polygon_angle_data {

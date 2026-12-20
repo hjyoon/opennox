@@ -1,20 +1,18 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type holeXferNativeDeps4F51D0 struct {
-	transferScript    func(*server.ScriptCallback, unsafe.Pointer)
+	transferScript    func(*server.ScriptCallback, *server.MapScriptCallbackName)
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
 func holeXferRuntimeDeps4F51D0() holeXferNativeDeps4F51D0 {
 	return holeXferNativeDeps4F51D0{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			// GAME.EXE ignores the script-handler transfer result here.
 			_ = scriptHandlerXferRuntime4F5580(callback, context)
 		},
@@ -45,7 +43,7 @@ func holeXferNative4F51D0(
 				data.Activated = value
 			},
 			transferScript: func(data *server.HoleCollideData, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) {
-				deps.transferScript(&data.Script, unsafe.Pointer(scriptData.Entry(nameSlot)))
+				deps.transferScript(&data.Script, scriptData.Entry(nameSlot))
 			},
 			rwDestinationXY: func(data *server.HoleCollideData) {
 				data.DestinationX, data.DestinationY = transferMapInt32Pair_426AC0(cf, data.DestinationX, data.DestinationY)

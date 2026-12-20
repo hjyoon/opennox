@@ -122,7 +122,7 @@ func clearMapPolygonRecords() unsafe.Pointer {
 		data, vertices := mapPolygonScript(address), mapPolygonVertices(address)
 		result = unsafe.Pointer(vertices)
 		if release {
-			alloc.FreeWithCRT(data)
+			alloc.FreeWithCRT(unsafe.Pointer(data))
 			alloc.FreeWithCRT(result)
 		}
 		setMapPolygonScriptData(address, nil)

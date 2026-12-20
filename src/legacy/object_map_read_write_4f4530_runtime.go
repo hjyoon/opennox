@@ -48,7 +48,7 @@ func transferMapObjectRecordRuntime_4F4530(
 	objectRecordVersion int32,
 ) int32 {
 	return transferMapObjectRecord_4F4530(object, objectRecordVersion,
-		mapObjectRecordDeps_4F4530[*server.Object, unsafe.Pointer]{
+		mapObjectRecordDeps_4F4530[*server.Object, unsafe.Pointer, *server.MapScriptCallbackName]{
 			mapObjectIDTransferDeps: mapObjectIDTransferRuntimeDeps_4F4713(cf),
 			loadStateFrame: func(object *server.Object) uint32 {
 				return object.StateFrame
@@ -164,10 +164,10 @@ func transferMapObjectRecordRuntime_4F4530(
 			setStatus: func(object *server.Object, status uint32) {
 				object.SetXStatus(status)
 			},
-			loadPickupScriptName: func(object *server.Object) unsafe.Pointer {
-				return unsafe.Pointer(object.MapScriptCallbackNames().Entry(server.MapScriptNamePickup))
+			loadPickupScriptName: func(object *server.Object) *server.MapScriptCallbackName {
+				return object.MapScriptCallbackNames().Entry(server.MapScriptNamePickup)
 			},
-			transferPickupScript: func(object *server.Object, context unsafe.Pointer) int32 {
+			transferPickupScript: func(object *server.Object, context *server.MapScriptCallbackName) int32 {
 				return transferMapPickupScript_4F4919(object, context)
 			},
 			gameFrame: gameFrameHook,
@@ -177,6 +177,6 @@ func transferMapObjectRecordRuntime_4F4530(
 		})
 }
 
-func transferMapPickupScript_4F4919(object *server.Object, context unsafe.Pointer) int32 {
+func transferMapPickupScript_4F4919(object *server.Object, context *server.MapScriptCallbackName) int32 {
 	return scriptHandlerXferRuntime4F5580(&object.ScriptPickup, context)
 }

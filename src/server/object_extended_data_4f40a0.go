@@ -48,11 +48,14 @@ const (
 // MapScriptCallbackNameSize includes room for the C-string terminator.
 const MapScriptCallbackNameSize = 128
 
+// MapScriptCallbackName holds one fixed-width name in a map record.
+type MapScriptCallbackName [MapScriptCallbackNameSize]byte
+
 // MapScriptCallbackNames holds the callback names before the drawable light data.
-type MapScriptCallbackNames [mapScriptNameSlotCount][MapScriptCallbackNameSize]byte
+type MapScriptCallbackNames [mapScriptNameSlotCount]MapScriptCallbackName
 
 // Entry returns a nil name context when the object has no extended map data.
-func (names *MapScriptCallbackNames) Entry(slot MapScriptCallbackNameSlot) *[MapScriptCallbackNameSize]byte {
+func (names *MapScriptCallbackNames) Entry(slot MapScriptCallbackNameSlot) *MapScriptCallbackName {
 	if names == nil {
 		return nil
 	}

@@ -159,10 +159,10 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	var scriptCalls []holeXferNativeScriptCall4F51D0
 	inventoryCalls := 0
 	deps := holeXferNativeDeps4F51D0{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			scriptCalls = append(scriptCalls, holeXferNativeScriptCall4F51D0{
 				callback: callback,
-				context:  context,
+				context:  unsafe.Pointer(context),
 			})
 			object.CollideData = unsafe.Pointer(liveData)
 			object.ExtendedMapData = liveScriptData
@@ -341,10 +341,10 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	var scriptCalls []holeXferNativeScriptCall4F51D0
 	var inventoryCalls []holeXferNativeInventoryCall4F51D0
 	deps := holeXferNativeDeps4F51D0{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			scriptCalls = append(scriptCalls, holeXferNativeScriptCall4F51D0{
 				callback: callback,
-				context:  context,
+				context:  unsafe.Pointer(context),
 			})
 			callback.Flags = 0x01020304
 			callback.Func = -9

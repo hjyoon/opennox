@@ -1,15 +1,13 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type monsterGeneratorXferNativeDeps4F7130 struct {
 	loadTypeName        func(*server.Object) []byte
-	transferScript      func(*server.ScriptCallback, unsafe.Pointer) int32
+	transferScript      func(*server.ScriptCallback, *server.MapScriptCallbackName) int32
 	saveObject          func(*server.Object) int32
 	newObjectByTypeName func([]byte) *server.Object
 	callObjectXfer      func(*server.Object) int32
@@ -25,7 +23,7 @@ func monsterGeneratorXferRuntimeDeps4F7130(
 		loadTypeName: func(object *server.Object) []byte {
 			return []byte(s.Types.ByInd(int(uint16(object.TypeInd))).ID())
 		},
-		transferScript: func(handler *server.ScriptCallback, context unsafe.Pointer) int32 {
+		transferScript: func(handler *server.ScriptCallback, context *server.MapScriptCallbackName) int32 {
 			return scriptHandlerXferNative4F5580(handler, context, scriptDeps)
 		},
 		saveObject: func(object *server.Object) int32 {
@@ -106,7 +104,7 @@ func monsterGeneratorXferNative4F7130(
 			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) int32 {
 				return deps.transferScript(
 					monsterGeneratorScriptHandler4F7130(data, slot),
-					unsafe.Pointer(scriptData.Entry(nameSlot)),
+					scriptData.Entry(nameSlot),
 				)
 			},
 			rwPrototypeGroupCount: func(value uint8) uint8 {

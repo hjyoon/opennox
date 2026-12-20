@@ -42,7 +42,10 @@ const (
 	mapPolygonVersion        = 4
 	mapPolygonVertexCapacity = (MapPolygonTableOffset_65B2B8 - mapPolygonVertexTableOffset_6572B8) / 16
 	mapPolygonCapacity       = 255
+	mapPolygonHandlerCount   = 2
 )
+
+type mapPolygonScriptNames [mapPolygonHandlerCount]server.MapScriptCallbackName
 
 // The map polygon table keeps its fixed-width records. Data and vertex
 // allocations live in the existing native sidecars keyed by record address.
@@ -54,10 +57,10 @@ type mapPolygonRecord struct {
 	Bounds         [4]int32 // PE32 offset 0x58. 00421F55 addresses the rectangle.
 	Color          [3]byte  // PE32 offset 0x68. 00421C47 reads a color byte.
 	_              byte
-	VertexMarker   uint32                   // PE32 offset 0x6C. 004216A4 reads the vertex index array pointer.
-	Handlers       [2]server.ScriptCallback // PE32 offsets 0x70 and 0x78. Enter and exit callbacks.
-	VertexCount    uint16                   // PE32 offset 0x80. 004216DB loads the edge loop's vertex count.
-	AudioZone      byte                     // PE32 offset 0x82. 00421E6F reads the zone.
+	VertexMarker   uint32                                        // PE32 offset 0x6C. 004216A4 reads the vertex index array pointer.
+	Handlers       [mapPolygonHandlerCount]server.ScriptCallback // PE32 offsets 0x70 and 0x78. Enter and exit callbacks.
+	VertexCount    uint16                                        // PE32 offset 0x80. 004216DB loads the edge loop's vertex count.
+	AudioZone      byte                                          // PE32 offset 0x82. 00421E6F reads the zone.
 	_              byte
 	Flags          uint32 // PE32 offset 0x84. 00421DA4 tests the secret flag.
 	VisitedPlayers uint32 // PE32 offset 0x88. 00421E4E stores the visited slots.
@@ -71,7 +74,7 @@ const (
 )
 
 var (
-	mapPolygonScriptData [mapPolygonCapacity]unsafe.Pointer
+	mapPolygonScriptData [mapPolygonCapacity]*mapPolygonScriptNames
 	mapPolygonVertexData [mapPolygonCapacity]*uint32
 )
 

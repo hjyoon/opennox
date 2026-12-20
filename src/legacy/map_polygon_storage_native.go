@@ -13,12 +13,12 @@ import (
 
 //export nox_xxx_polygonGetDataNative
 func nox_xxx_polygonGetDataNative(polygon unsafe.Pointer) unsafe.Pointer {
-	return mapPolygonScript(polygon)
+	return unsafe.Pointer(mapPolygonScript(polygon))
 }
 
 //export nox_xxx_polygonSetDataNative
 func nox_xxx_polygonSetDataNative(polygon, data unsafe.Pointer) {
-	setMapPolygonScriptData(polygon, data)
+	setMapPolygonScriptData(polygon, (*mapPolygonScriptNames)(data))
 }
 
 //export nox_xxx_polygonGetVertexIndicesNative

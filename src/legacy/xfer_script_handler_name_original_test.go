@@ -4,15 +4,13 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
-	"os"
-	"path/filepath"
-	"testing"
-	"unsafe"
-
 	"github.com/opennox/noxscript/ns/asm"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
+	"os"
+	"path/filepath"
+	"testing"
 )
 
 func scriptHandlerNameTestProgram() []byte {
@@ -86,14 +84,15 @@ func TestOriginalMapScriptHandlerName4F5580(t *testing.T) {
 			}
 			defer cf.Close()
 			handler := server.ScriptCallback{Func: 55, Flags: 0x99aabbcc}
-			context := bytes.Clone(row.BeforeName)
-			if got := scriptHandlerXferNative4F5580(&handler, unsafe.Pointer(&context[0]), scriptHandlerXferRuntimeDeps4F5580(cf)); got != 1 {
+			var context server.MapScriptCallbackName
+			copy(context[:], row.BeforeName)
+			if got := scriptHandlerXferNative4F5580(&handler, &context, scriptHandlerXferRuntimeDeps4F5580(cf)); got != 1 {
 				t.Fatalf("callback result = %d, want 1", got)
 			}
 			if got, err := monsterRWU32(cf, 0); err != nil || got != marker {
 				t.Errorf("DWORD after callback = %#x, err %v", got, err)
 			}
-			if handler.Func != row.Function || handler.Flags != row.Flags || !bytes.Equal(context, row.Context) {
+			if handler.Func != row.Function || handler.Flags != row.Flags || !bytes.Equal(context[:], row.Context) {
 				t.Errorf("callback = {%#x, %d}, context = %q; want {%#x, %d}, context = %q",
 					handler.Flags, handler.Func, context, row.Flags, row.Function, row.Context)
 			}

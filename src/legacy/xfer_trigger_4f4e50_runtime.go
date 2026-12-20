@@ -2,22 +2,20 @@ package legacy
 
 import (
 	"encoding/binary"
-	"io"
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
+	"io"
 )
 
 type triggerXferNativeDeps4F4E50 struct {
-	transferScript    func(*server.ScriptCallback, unsafe.Pointer)
+	transferScript    func(*server.ScriptCallback, *server.MapScriptCallbackName)
 	initLegacyScript  func(*server.ScriptCallback)
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
 func triggerXferRuntimeDeps4F4E50() triggerXferNativeDeps4F4E50 {
 	return triggerXferNativeDeps4F4E50{
-		transferScript: func(callback *server.ScriptCallback, context unsafe.Pointer) {
+		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			// GAME.EXE ignores the handler transfer result in TriggerXfer.
 			_ = scriptHandlerXferRuntime4F5580(callback, context)
 		},
@@ -99,7 +97,7 @@ func triggerXferNative4F4E50(
 			transferScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50, scriptData *server.MapScriptCallbackNames, nameSlot server.MapScriptCallbackNameSlot) {
 				deps.transferScript(
 					triggerXferCallbackNative4F4E50(update, callback),
-					unsafe.Pointer(scriptData.Entry(nameSlot)),
+					scriptData.Entry(nameSlot),
 				)
 			},
 			initLegacyScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50) {

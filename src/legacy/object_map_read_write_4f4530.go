@@ -62,7 +62,7 @@ func transferMapObjectID_4F4713[O comparable, P comparable](object O, deps mapOb
 
 // mapObjectRecordDeps_4F4530 represents GAME.EXE's object-map accesses at
 // native pointer widths. readMode models the global at 00974E38.
-type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
+type mapObjectRecordDeps_4F4530[O, P comparable, N any] struct {
 	mapObjectIDTransferDeps[O, P]
 	loadStateFrame       func(O) uint32
 	transferUint16       func(uint16) uint16
@@ -107,16 +107,16 @@ type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
 	unsetStatus      func(O, uint32)
 	setStatus        func(O, uint32)
 
-	loadPickupScriptName      func(O) P
-	transferPickupScript      func(O, P) int32
+	loadPickupScriptName      func(O) N
+	transferPickupScript      func(O, N) int32
 	gameFrame                 func() uint32
 	stageRemainingDecayFrames func(O, uint32)
 }
 
 // GAME.EXE 004F4803..004F4819 checks the destroy flag and type icon.
-func shouldTransferOwnedMapObject_4F4803[O comparable, P comparable](
+func shouldTransferOwnedMapObject_4F4803[O, P comparable, N any](
 	ownedObject O,
-	deps mapObjectRecordDeps_4F4530[O, P],
+	deps mapObjectRecordDeps_4F4530[O, P, N],
 ) bool {
 	if deps.loadFlags(ownedObject)&objectMapOwnedSkipFlag4F4530 != 0 {
 		return false
@@ -127,10 +127,10 @@ func shouldTransferOwnedMapObject_4F4803[O comparable, P comparable](
 // transferMapObjectRecord_4F4530 reads or writes the shared base record of an
 // object. GAME.EXE PE32 file offset 0xF4530. The mode checks preserve the
 // original exact-one and any-nonzero comparisons.
-func transferMapObjectRecord_4F4530[O comparable, P comparable](
+func transferMapObjectRecord_4F4530[O, P comparable, N any](
 	object O,
 	objectRecordVersion int32,
-	deps mapObjectRecordDeps_4F4530[O, P],
+	deps mapObjectRecordDeps_4F4530[O, P, N],
 ) int32 {
 	savedStateFrame := deps.loadStateFrame(object)
 

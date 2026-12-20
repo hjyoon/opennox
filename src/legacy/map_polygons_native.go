@@ -70,27 +70,28 @@ func mapPolygonBounds(vertices []uint32) ([4]int32, error) {
 	return bounds, nil
 }
 
-func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, context unsafe.Pointer) error {
+func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *mapPolygonScriptNames) error {
 	deps := scriptHandlerXferRuntimeDeps4F5580(cf)
 	var contextErr error
-	deps.storeContext = func(dst unsafe.Pointer, name []byte) {
-		if dst == nil || len(name) >= 128 {
+	storeContext := deps.storeContext
+	deps.storeContext = func(dst *server.MapScriptCallbackName, name []byte) bool {
+		if !storeContext(dst, name) {
 			contextErr = fmt.Errorf("invalid map polygon script context for %d-byte name", len(name))
-			return
+			return false
 		}
-		buf := unsafe.Slice((*byte)(dst), len(name)+1)
-		copy(buf, name)
-		buf[len(name)] = 0
+		return true
 	}
 	for i := range poly.Handlers {
-		if scriptHandlerXferNative4F5580(&poly.Handlers[i], context, deps) == 0 {
-			return fmt.Errorf("invalid map polygon script handler %d", i+1)
+		var context *server.MapScriptCallbackName
+		if names != nil {
+			context = &names[i]
 		}
+		result := scriptHandlerXferNative4F5580(&poly.Handlers[i], context, deps)
 		if contextErr != nil {
 			return contextErr
 		}
-		if context != nil {
-			context = unsafe.Add(context, 128)
+		if result == 0 {
+			return fmt.Errorf("invalid map polygon script handler %d", i+1)
 		}
 	}
 	return nil

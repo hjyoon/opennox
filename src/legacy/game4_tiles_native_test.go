@@ -96,11 +96,13 @@ func TestGame4TilesNativeInit504150ReferenceOrder(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b.Seed(tc.shape, tc.definitions, tc.cached)
-			wantResult, wantCached := cfixture.Game4TilesInit(16777217, math.MinInt32, true)
+			// Compare the C ABI and callback order at exact coordinates.
+			// TestMapgenStagedTilePaintAgainstGameEXE covers x87 rounding.
+			wantResult, wantCached := cfixture.Game4TilesInit(367, -1024, true)
 			want := b.Data()
 			b.Seed(tc.shape, tc.definitions, tc.cached)
 			runtime.GC()
-			gotResult, gotCached := cfixture.Game4TilesInit(16777217, math.MinInt32, false)
+			gotResult, gotCached := cfixture.Game4TilesInit(367, -1024, false)
 			if gotResult != wantResult || gotResult != 1 || gotCached != wantCached || !bytes.Equal(b.Data(), want) || !b.Canaries() {
 				t.Fatalf("ordered C callback/state comparison failed: return %d/%d cache %d/%d", gotResult, wantResult, gotCached, wantCached)
 			}

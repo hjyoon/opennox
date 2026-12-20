@@ -4,7 +4,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type game4TilesServices struct {
@@ -42,13 +41,12 @@ var game4TilesServiceFactory = game4TilesDefaultServices
 func placeMapgenStagedTiles(x, y int32) int32 {
 	services := game4TilesServiceFactory()
 	transparent := memmap.PtrInt32(0x587000, 229704)
-	if *transparent == -1 && floorTileStorage.count > 0 {
-		// The current C initializes v2 to zero, not -1. An absent
-		// TransparentFloor deliberately leaves the cache -1 and continues.
-		name := unsafe.Pointer(alloc.InternCString("TransparentFloor"))
-		for i := uint32(0); i < uint32(floorTileStorage.count); i++ {
-			if equalCStrings(unsafe.Pointer(&floorTileStorage.definitions[i].NameBuf[0]), name) {
-				*transparent = int32(i)
+	if *transparent == -1 {
+		// GAME.EXE 0050417E compares all 17 bytes, including the final NUL.
+		const name = "TransparentFloor\x00"
+		for i := int32(0); i < int32(floorTileStorage.count); i++ {
+			if string(floorTileStorage.definitions[i].NameBuf[:len(name)]) == name {
+				*transparent = i
 				break
 			}
 		}
@@ -56,9 +54,11 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 	state := services.snapshot()
 	entry := mapStaging.tileHead
 	if entry != nil {
-		baseX, baseY := float32(x), float32(y)
+		delta := mapgenStagedTranslation(x, y)
+		var at mapgenWaypointPoint
 		for entry != nil {
-			at := mapgenWaypointPoint{x: mapgenDecorFloat(baseX + float32(entry.x)), y: mapgenDecorFloat(baseY + float32(entry.y))}
+			at.x = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.X, entry.x))
+			at.y = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.Y, entry.y))
 			services.image(int32(entry.layer.fields[0]))
 			services.variation(int32(entry.layer.fields[1]))
 			services.mode(1)

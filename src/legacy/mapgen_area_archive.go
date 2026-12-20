@@ -277,19 +277,7 @@ func setMapgenWorkspacePath(offset uintptr, directory, suffix string) string {
 // the original edit defaults. GAME.EXE PE32 file offset 0xD39FA.
 func resetMapgenWorkspaceSettings_4D39FA() {
 	*memmap.PtrUint64(0x5D4594, mapgenWorkspaceStartTicksOffset_74EB60) = PlatformTicks()
-	// This PE32 block includes the wall brush at 0097CB84.
-	clear(mapgenTileInitState()[:])
-	legacyWords.mapgenSelectedVariant_97CB68 = 0
-	floorEditorState.brushMode = 0
-	floorEditorState.edgeTile = 255
-	floorEditorState.edgeVariation = 0
-	legacyWords.mapgenWallRebuildMode_97CB78 = 1
-	mapArchive.mergeWalls = 1
-	mapArchive.repeatWalls = 1
-	legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90 = 0
-	legacyAddressableWords.mapgenNextObjectExtent_97CB94 = 1
-	mapArchive.selectedArchiveIndex = ^uint32(0)
-	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C) = 2
+	resetMapgenTileState_4D3A04()
 	ClearLastGeneratedWaypoint_51D0E0()
 }
 

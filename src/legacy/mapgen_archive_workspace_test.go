@@ -2,9 +2,11 @@ package legacy
 
 import (
 	"encoding/binary"
+	"encoding/json"
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"unsafe"
 
@@ -86,15 +88,61 @@ func preserveMapgenWorkspaceSettings(t *testing.T) {
 	})
 }
 
-func TestMapgenWorkspaceResetKeepsFullClock(t *testing.T) {
+func TestMapgenWorkspaceResetAgainstGameEXE(t *testing.T) {
+	// Stop the original initializer at 004D3A95, before it uses the directory.
+	data, err := os.ReadFile("testdata/mapgen_workspace_reset_original.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var original struct {
+		Words [18]uint32
+		Cases []struct {
+			Ticks      uint64
+			Before     [18]uint32
+			Guards     [2]uint32
+			EdgeActive uint32
+		}
+	}
+	if err := json.Unmarshal(data, &original); err != nil {
+		t.Fatal(err)
+	}
+	if len(original.Cases) != 24 {
+		t.Fatalf("original capture has %d resets, want 24", len(original.Cases))
+	}
 	preserveMapgenWorkspaceSettings(t)
 	startedAt := memmap.PtrUint64(0x5D4594, mapgenWorkspaceStartTicksOffset_74EB60)
-	for _, millis := range []uint64{499, 1<<32 - 1, 1 << 32, 1<<32 + 37, 1<<48 + 19} {
-		PlatformTicks = func() uint64 { return millis }
-		resetMapgenWorkspaceSettings_4D39FA()
-		if got := *startedAt; got != millis {
-			t.Errorf("map generator start time = %#x, want %#x", got, millis)
-		}
+	raw := memmap.Slice(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60-4)[:80]
+	lowerGuard, upperGuard := binary.LittleEndian.Uint32(raw[:4]), binary.LittleEndian.Uint32(raw[76:])
+	t.Cleanup(func() {
+		binary.LittleEndian.PutUint32(raw[:4], lowerGuard)
+		binary.LittleEndian.PutUint32(raw[76:], upperGuard)
+	})
+	wantPacked := encodeMapgenTileWordsForTest(original.Words)
+	for i, sample := range original.Cases {
+		t.Run(strconv.Itoa(i), func(t *testing.T) {
+			setMapgenTileWordsForTest(sample.Before)
+			binary.LittleEndian.PutUint32(raw[:4], sample.Guards[0])
+			binary.LittleEndian.PutUint32(raw[76:], sample.Guards[1])
+			floorEditorState.edgeSelectionActive_8341F0 = sample.EdgeActive
+			storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), unsafe.Pointer(&raw[0]))
+			*startedAt = ^sample.Ticks
+			PlatformTicks = func() uint64 { return sample.Ticks }
+
+			resetMapgenWorkspaceSettings_4D39FA()
+			if got := liveMapgenTileWordsForTest(); got != original.Words {
+				t.Errorf("live defaults = %x, want %x", got, original.Words)
+			}
+			if got := *mapgenTileInitState(); got != wantPacked {
+				t.Errorf("packed defaults = %x, want %x", got, wantPacked)
+			}
+			if *startedAt != sample.Ticks || *mapgenLastWaypoint_833960 != nil || floorEditorState.edgeSelectionActive_8341F0 != sample.EdgeActive {
+				t.Errorf("clock, last waypoint or edge selection differs: got %x, %p, %x, want %x, nil, %x",
+					*startedAt, *mapgenLastWaypoint_833960, floorEditorState.edgeSelectionActive_8341F0, sample.Ticks, sample.EdgeActive)
+			}
+			if got := [2]uint32{binary.LittleEndian.Uint32(raw[:4]), binary.LittleEndian.Uint32(raw[76:])}; got != sample.Guards {
+				t.Errorf("workspace tile guards = %x, want %x", got, sample.Guards)
+			}
+		})
 	}
 }
 

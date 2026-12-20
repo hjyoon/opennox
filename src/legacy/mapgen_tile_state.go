@@ -53,3 +53,18 @@ func restoreMapgenTileState_4D3C50(state *[72]byte) {
 		*word.value = binary.LittleEndian.Uint32(current[word.offset:])
 	}
 }
+
+func resetMapgenTileState_4D3A04() {
+	const start = 0x97CB60
+	// GAME.EXE clears the 18 words, then writes the nonzero editor defaults.
+	state := [72]byte{
+		0x97CB70 - start: emptyFloorPaintIndex,
+		0x97CB78 - start: 1,
+		0x97CB7C - start: 1,
+		0x97CB80 - start: 1,
+		0x97CB94 - start: 1,
+		0x97CB9C - start: 2,
+	}
+	binary.LittleEndian.PutUint32(state[0x97CB98-start:], ^uint32(0))
+	restoreMapgenTileState_4D3C50(&state)
+}

@@ -7,15 +7,23 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+type mapgenRoomLinks struct {
+	links  [4][8]uint32
+	counts [4]uint8
+}
+
 type mapgenRoomLinkRecord struct {
 	kind          uint32
 	_             [80]byte
 	expansionNext uint32
-	links         [4][8]uint32
-	counts        [4]uint8
+	mapgenRoomLinks
 }
 
-var _ [84]byte = [unsafe.Offsetof(mapgenRoomLinkRecord{}.expansionNext)]byte{}
+var (
+	_ [84]byte  = [unsafe.Offsetof(mapgenRoomLinkRecord{}.expansionNext)]byte{}
+	_ [88]byte  = [unsafe.Offsetof(mapgenRoomLinkRecord{}.links)]byte{}
+	_ [216]byte = [unsafe.Offsetof(mapgenRoomLinkRecord{}.counts)]byte{}
+)
 
 func mapgenRoomHasTypeOneNeighbor(room *mapgenRoomLinkRecord, direction int, resolve func(uint32) *mapgenRoomLinkRecord) bool {
 	if room == nil || direction < 0 || direction >= len(room.links) {
@@ -71,8 +79,10 @@ func mapgenResolveRoomLinkRecord(token uint32) *mapgenRoomLinkRecord {
 	return (*mapgenRoomLinkRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
+const mapgenOppositeRoomDirectionOffset_5C53E8 = 0x5C53E8 - 0x587000
+
 func mapgenOppositeRoomDirection(direction int) int {
-	return int(int32(memmap.Uint32(0x587000, uintptr(254952+4*direction))))
+	return int(int32(memmap.Uint32(0x587000, uintptr(mapgenOppositeRoomDirectionOffset_5C53E8+4*direction))))
 }
 
 type mapgenRankedRoom struct {
@@ -81,16 +91,17 @@ type mapgenRankedRoom struct {
 	_                      [2]uint32
 	sortedNext, sortedPrev uint32
 	prefabNext             uint32
-	_                      [144]byte
-	visit                  uint8
-	_                      [3]byte
-	points                 [16]mapgenWaypointPoint
-	pointCount             uint8
-	_                      [3]byte
-	distance, normalized   float32
-	bucket                 uint32
-	_                      uint32
-	decor                  legacyUint32
+	_                      [12]byte
+	mapgenRoomLinks
+	visit                uint8
+	_                    [3]byte
+	points               [16]mapgenWaypointPoint
+	pointCount           uint8
+	_                    [3]byte
+	distance, normalized float32
+	bucket               uint32
+	_                    uint32
+	decor                legacyUint32
 }
 
 var (
@@ -98,6 +109,8 @@ var (
 	_ [64]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.sortedNext)]byte{}
 	_ [68]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.sortedPrev)]byte{}
 	_ [72]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.prefabNext)]byte{}
+	_ [88]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.links)]byte{}
+	_ [216]byte = [unsafe.Offsetof(mapgenRankedRoom{}.counts)]byte{}
 	_ [220]byte = [unsafe.Offsetof(mapgenRankedRoom{}.visit)]byte{}
 	_ [224]byte = [unsafe.Offsetof(mapgenRankedRoom{}.points)]byte{}
 	_ [352]byte = [unsafe.Offsetof(mapgenRankedRoom{}.pointCount)]byte{}
@@ -105,6 +118,7 @@ var (
 	_ [360]byte = [unsafe.Offsetof(mapgenRankedRoom{}.normalized)]byte{}
 	_ [364]byte = [unsafe.Offsetof(mapgenRankedRoom{}.bucket)]byte{}
 	_ [372]byte = [unsafe.Offsetof(mapgenRankedRoom{}.decor)]byte{}
+	_ [376]byte = [unsafe.Sizeof(mapgenRankedRoom{})]byte{}
 )
 
 var mapgenRoomRanking struct {
@@ -156,10 +170,9 @@ func mapgenPreviousSortedRoom(room *mapgenRankedRoom) *mapgenRankedRoom {
 }
 
 func (room *mapgenRankedRoom) eachNeighbor(visit func(*mapgenRankedRoom)) {
-	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(room))
-	for direction := range links.links {
-		row := &links.links[direction]
-		for _, token := range row[:min(int(links.counts[direction]), len(row))] {
+	for direction := range room.links {
+		row := &room.links[direction]
+		for _, token := range row[:min(int(room.counts[direction]), len(row))] {
 			if neighbor := mapgenRankedRoomByToken(token); neighbor != nil {
 				visit(neighbor)
 			}

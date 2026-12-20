@@ -2,62 +2,93 @@ package legacy
 
 import (
 	"image"
+	"unsafe"
 
+	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
-	for node := mapStaging.wallHead; node != nil; node = node.next {
-		source := node.wall
+type mapgenStagedWallServices struct {
+	find, create   func(image.Point) *server.Wall
+	mergeDirection func(byte, byte) byte
+	variationCount func(tile, direction byte) byte
+	removeSecret   func(*server.SecretWall)
+	addSecret      func(*server.SecretWall)
+	addBreakable   func(*server.Wall)
+}
+
+func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mergeWalls *uint32, services mapgenStagedWallServices) int32 {
+	for node := head; node != nil; node = node.next {
 		// Both operands remain signed DWORDs before truncating division.
-		x := (deltaX + 23*int32(source.GridX)) / 23
-		y := (deltaY + 23*int32(source.GridY)) / 23
-		walls := &GetServer().S().Walls
+		x := (deltaX + wall.GridStep*int32(node.wall.GridX)) / wall.GridStep
+		y := (deltaY + wall.GridStep*int32(node.wall.GridY)) / wall.GridStep
 		grid := image.Pt(int(x), int(y))
-		wall := walls.GetWallAtGrid(grid)
-		if wall != nil {
-			if mapArchive.mergeWalls != 0 {
-				wall.Direction = WallMergeDirections(wall.Direction, source.Direction)
-			} else {
-				wall.Direction = source.Direction
+		destination := services.find(grid)
+		// GAME.EXE rereads the staged wall after lookup, creation and callbacks.
+		if destination != nil {
+			direction := node.wall.Direction
+			if *mergeWalls != 0 {
+				direction = services.mergeDirection(destination.Direction, direction)
 			}
+			destination.Direction = direction
 		} else {
-			wall = walls.CreateAtGrid(grid)
-			if wall == nil {
+			destination = services.create(grid)
+			if destination == nil {
 				return 0
 			}
-			wall.Direction = source.Direction
+			destination.Direction = node.wall.Direction
 		}
-		wall.TileIndex, wall.Variation, wall.Health = source.TileIndex, source.Variation, source.Health
-		if source.WallFlags&0x80 != 0 {
-			wall.WallFlags |= 0x80
+		destination.TileIndex = node.wall.TileIndex
+		destination.Variation = node.wall.Variation
+		destination.Health = node.wall.Health
+		if node.wall.WallFlags.Has(wall.Flag8) {
+			destination.WallFlags |= wall.Flag8
 		}
-		if wall.Variation >= walls.DefByInd(int(wall.TileIndex)).Variations(int(wall.Direction), 0) {
-			wall.Variation = 0
+		if limit := services.variationCount(destination.TileIndex, destination.Direction); destination.Variation >= limit {
+			destination.Variation = 0
 		}
-		if wall.WallFlags&0x04 != 0 {
-			secretWallRemoveNative4107A0(wall.ServerAttachment)
-			wall.WallFlags &^= 0x04
-			wall.ServerAttachment = nil
+		if destination.WallFlags.Has(wall.FlagSecret) {
+			services.removeSecret(destination.Secret())
+			destination.WallFlags &^= wall.FlagSecret
+			destination.ServerAttachment = nil
 		}
-		if source.WallFlags&0x04 != 0 {
-			secret := (*server.SecretWall)(source.ServerAttachment)
+		if source := node.wall; source.WallFlags.Has(wall.FlagSecret) {
+			secret := source.Secret()
 			if secret != nil {
-				secret.Wall = wall
-				wall.AttachSecret(secret, source.ReplicationID)
+				secret.Wall = destination
+				destination.AttachSecret(secret, source.ReplicationID)
 			}
-			secretWallBlockNative410760(secret)
+			services.addSecret(secret)
 			source.ServerAttachment = nil
 		}
-		if source.WallFlags&0x08 != 0 && wall.WallFlags&0x08 == 0 {
-			wall.WallFlags |= 0x08
-			walls.AddBreakable(wall)
+		if node.wall.WallFlags.Has(wall.FlagBreakable) && !destination.WallFlags.Has(wall.FlagBreakable) {
+			destination.WallFlags |= wall.FlagBreakable
+			services.addBreakable(destination)
 		}
-		if source.WallFlags&0x40 != 0 {
-			wall.WallFlags |= 0x40
+		if node.wall.WallFlags.Has(wall.FlagWindow) {
+			destination.WallFlags |= wall.FlagWindow
 		}
 	}
 	return 1
+}
+
+func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
+	head := mapStaging.wallHead
+	if head == nil {
+		return 1
+	}
+	walls := &GetServer().S().Walls
+	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapArchive.mergeWalls, mapgenStagedWallServices{
+		find:           walls.GetWallAtGrid,
+		create:         walls.CreateAtGrid,
+		mergeDirection: WallMergeDirections,
+		variationCount: func(tile, direction byte) byte {
+			return walls.DefByInd(int(tile)).Variations(int(direction), 0)
+		},
+		removeSecret: func(secret *server.SecretWall) { secretWallRemoveNative4107A0(unsafe.Pointer(secret)) },
+		addSecret:    func(secret *server.SecretWall) { secretWallBlockNative410760(secret) },
+		addBreakable: walls.AddBreakable,
+	})
 }
 
 func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY int32, stage func(*server.Waypoint)) int32 {

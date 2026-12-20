@@ -95,7 +95,10 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		prefab.room = mapgenRankedRoomToken(old)
 	}
 	for index, marker := range sample.Markers {
-		prefab.markers[index] = mapgenPrefabExit5262F0{marker[0], marker[1], marker[2], marker[3]}
+		prefab.markers[index] = mapgenPrefabExit5262F0{
+			mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{x: marker[0], y: marker[1]},
+			count:                      marker[2], present: marker[3],
+		}
 	}
 	var theme mapgenThemeBounds
 	theme.radius = math.Float32frombits(sample.Radius)

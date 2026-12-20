@@ -66,7 +66,7 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 			for i := range rooms {
 				rooms[i].prefabNext = tokens[entry.Rooms[i].OldLink]
 			}
-			marker := mapgenPrefabExit5262F0{x: entry.Marker[0], y: entry.Marker[1]}
+			marker := mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{x: entry.Marker[0], y: entry.Marker[1]}}
 			first := mapgenClosestPrefabRooms(marker, legacyInt32(entry.Direction))
 			index, ok := byRoom[first]
 			if !ok {

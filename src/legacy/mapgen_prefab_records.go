@@ -29,8 +29,7 @@ type mapgenPrefabIntPoint5262F0 struct {
 }
 
 type mapgenPrefabExit5262F0 struct {
-	x       int32
-	y       int32
+	mapgenPrefabIntPoint5262F0
 	count   int32
 	present int32
 }
@@ -49,6 +48,7 @@ type mapgenThemePrefabRecord struct {
 }
 
 var (
+	_ [8]byte   = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.count)]byte{}
 	_ [160]byte = [unsafe.Sizeof(mapgenThemePrefabRecord{})]byte{}
 	_ [76]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.placed)]byte{}
 	_ [80]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.markers)]byte{}

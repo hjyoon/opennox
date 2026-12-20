@@ -102,8 +102,8 @@ func commitMapgenPrefabConnectors_54BA60(first, second uintptr, firstDirection, 
 	return 1
 }
 
-func game5ConnectVertical(first, second uintptr, a, b [2]int32, width int32) legacyInt32 {
-	dx := b[0] - a[0]
+func connectMapgenVerticalHall_54B810(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32) legacyInt32 {
+	dx := end.x - start.x
 	distance := dx
 	if distance < 0 {
 		distance = -distance
@@ -113,33 +113,35 @@ func game5ConnectVertical(first, second uintptr, a, b [2]int32, width int32) leg
 		if distance < 3 {
 			return 0
 		}
-		middle := a[1] - (a[1]-b[1])/2 - 1
-		room := game5ConnectorNew(2, width, a[1]-middle)
-		game5ConnectorPosition(room, a[0], middle)
+		middle := start.y - (start.y-end.y)/2 - 1
+		room := game5ConnectorNew(2, width, start.y-middle)
+		game5ConnectorPosition(room, start.x, middle)
 		*game5ConnectorCount()++
 		if dx <= 0 {
-			room = game5ConnectorNew(5, width, a[0]-b[0])
+			room = game5ConnectorNew(5, width, start.x-end.x)
+			x := end.x
 			game5ConnectorLink(0, 1, 3)
-			game5ConnectorPosition(room, b[0], middle)
+			game5ConnectorPosition(room, x, middle)
 		} else {
-			room = game5ConnectorNew(4, width, b[0]-a[0])
+			room = game5ConnectorNew(4, width, end.x-start.x)
+			x := width + start.x
 			game5ConnectorLink(0, 1, 2)
-			game5ConnectorPosition(room, width+a[0], middle)
+			game5ConnectorPosition(room, x, middle)
 		}
 		*game5ConnectorCount()++
-		room = game5ConnectorNew(2, width, middle-b[1]-1)
-		game5ConnectorPosition(room, b[0], b[1]+1)
+		room = game5ConnectorNew(2, width, middle-end.y-1)
+		game5ConnectorPosition(room, end.x, end.y+1)
 		game5ConnectorLink(1, 2, 0)
 	} else {
-		room := game5ConnectorNew(2, width, a[1]-b[1]-1)
-		game5ConnectorPosition(room, b[0], b[1]+1)
+		room := game5ConnectorNew(2, width, start.y-end.y-1)
+		game5ConnectorPosition(room, end.x, end.y+1)
 	}
 	*game5ConnectorCount()++
 	return game5ConnectorCommit(first, second, 0, 1)
 }
 
-func game5ConnectHorizontal(first, second uintptr, a, b [2]int32, width int32) legacyInt32 {
-	dy := b[1] - a[1]
+func connectMapgenHorizontalHall_54BB20(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32) legacyInt32 {
+	dy := end.y - start.y
 	distance := dy
 	if distance < 0 {
 		distance = -distance
@@ -149,60 +151,67 @@ func game5ConnectHorizontal(first, second uintptr, a, b [2]int32, width int32) l
 		if distance < 3 {
 			return 0
 		}
-		middle := a[0] + (b[0]-a[0])/2
-		room := game5ConnectorNew(4, width, middle-a[0]+width-1)
-		game5ConnectorPosition(room, a[0]+1, a[1])
+		middle := start.x + (end.x-start.x)/2
+		room := game5ConnectorNew(4, width, middle-start.x+width-1)
+		game5ConnectorPosition(room, start.x+1, start.y)
 		*game5ConnectorCount()++
 		if dy <= 0 {
-			room = game5ConnectorNew(2, width, a[1]-b[1])
+			room = game5ConnectorNew(2, width, start.y-end.y)
+			y := end.y
 			game5ConnectorLink(0, 1, 0)
-			game5ConnectorPosition(room, middle, b[1])
+			game5ConnectorPosition(room, middle, y)
 		} else {
-			room = game5ConnectorNew(3, width, b[1]-a[1])
+			room = game5ConnectorNew(3, width, end.y-start.y)
+			y := start.y + width
 			game5ConnectorLink(0, 1, 1)
-			game5ConnectorPosition(room, middle, a[1]+width)
+			game5ConnectorPosition(room, middle, y)
 		}
 		*game5ConnectorCount()++
-		room = game5ConnectorNew(4, width, b[0]-middle-width)
-		game5ConnectorPosition(room, width+middle, b[1])
+		room = game5ConnectorNew(4, width, end.x-middle-width)
+		game5ConnectorPosition(room, width+middle, end.y)
 		game5ConnectorLink(1, 2, 2)
 	} else {
-		room := game5ConnectorNew(4, width, b[0]-a[0]-1)
-		game5ConnectorPosition(room, a[0]+1, a[1])
+		room := game5ConnectorNew(4, width, end.x-start.x-1)
+		game5ConnectorPosition(room, start.x+1, start.y)
 	}
 	*game5ConnectorCount()++
 	return game5ConnectorCommit(first, second, 2, 3)
 }
 
-func game5ConnectElbow(first, second uintptr, a, b [2]int32, width int32, south bool) legacyInt32 {
+// The north and south elbows share the layout from GAME.EXE 0054BD90 and 0054BF20.
+func connectMapgenElbowHall(first, second uintptr, start, end *mapgenPrefabIntPoint5262F0, width int32, south bool) legacyInt32 {
 	if south {
-		if b[1] <= a[1] {
+		if end.y <= start.y {
 			return 0
 		}
-	} else if b[1] > a[1]-width {
+	} else if end.y > start.y-width {
 		return 0
 	}
+	// 0054BDC9 and 0054BF55 save the turn direction before the first allocation.
+	dx := end.x - start.x
 	*game5ConnectorCount() = 0
 	var room unsafe.Pointer
 	if south {
-		room = game5ConnectorNew(3, width, b[1]-a[1]+width-1)
-		game5ConnectorPosition(room, a[0], a[1]+1)
+		room = game5ConnectorNew(3, width, end.y-start.y+width-1)
+		game5ConnectorPosition(room, start.x, start.y+1)
 	} else {
-		room = game5ConnectorNew(2, width, a[1]-b[1])
-		game5ConnectorPosition(room, a[0], b[1])
+		room = game5ConnectorNew(2, width, start.y-end.y)
+		game5ConnectorPosition(room, start.x, end.y)
 	}
 	*game5ConnectorCount()++
 	direction := int32(2)
-	if b[0]-a[0] <= 0 {
-		room = game5ConnectorNew(5, width, a[0]-b[0]-1)
+	var bend mapgenPrefabIntPoint5262F0
+	if dx <= 0 {
+		room = game5ConnectorNew(5, width, start.x-end.x-1)
+		bend = mapgenPrefabIntPoint5262F0{x: end.x + 1, y: end.y}
 		game5ConnectorLink(0, 1, 3)
-		game5ConnectorPosition(room, b[0]+1, b[1])
 	} else {
-		room = game5ConnectorNew(4, width, b[0]-a[0]-width)
+		room = game5ConnectorNew(4, width, end.x-start.x-width)
+		bend = mapgenPrefabIntPoint5262F0{x: width + start.x, y: end.y}
 		game5ConnectorLink(0, 1, 2)
-		game5ConnectorPosition(room, width+a[0], b[1])
 		direction = 3
 	}
+	game5ConnectorPosition(room, bend.x, bend.y)
 	*game5ConnectorCount()++
 	if south {
 		return game5ConnectorCommit(first, second, 1, direction)
@@ -216,86 +225,86 @@ func connectMapgenPrefabToRoom_54B2D0(prefab *mapgenThemePrefabRecord, direction
 		return 0
 	}
 	marker := &prefab.markers[direction]
+	markerPosition := &marker.mapgenPrefabIntPoint5262F0
 	width := marker.count
 	candidateAddress := uintptr(unsafe.Pointer(candidate))
 	// The original reloads the prefab room before each attempt, for example
 	// at 0054B32E for straight halls and 0054B3B7 for elbow halls.
 	prefabRoomToken := func() uintptr { return uintptr(prefab.room) }
-	markerPosition := func() [2]int32 { return [2]int32{marker.x, marker.y} }
 	if direction == mapgenPrefabNorth5262F0 || direction == mapgenPrefabSouth5262F0 {
 		limit := int32(candidate.cellDimensions[0]) - width
-		point := [2]int32{int32(candidate.grid[0]) + int32(candidate.cellDimensions[0])/2, int32(candidate.grid[1])}
+		point := mapgenPrefabIntPoint5262F0{x: int32(candidate.grid[0]) + int32(candidate.cellDimensions[0])/2, y: int32(candidate.grid[1])}
 		if direction == mapgenPrefabNorth5262F0 {
-			point[1] += int32(candidate.cellDimensions[1]) - 1
+			point.y += int32(candidate.cellDimensions[1]) - 1
 		}
 		for i := int32(0); i <= limit; i++ {
 			var ok legacyInt32
 			if direction == mapgenPrefabNorth5262F0 {
-				ok = game5ConnectVertical(prefabRoomToken(), candidateAddress, markerPosition(), point, marker.count)
+				ok = connectMapgenVerticalHall_54B810(prefabRoomToken(), candidateAddress, markerPosition, &point, marker.count)
 			} else {
-				ok = game5ConnectVertical(candidateAddress, prefabRoomToken(), point, markerPosition(), marker.count)
+				ok = connectMapgenVerticalHall_54B810(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count)
 			}
 			if ok != 0 {
 				return 1
 			}
-			point[0]++
-			if point[0] > int32(candidate.grid[0])+limit {
-				point[0] = int32(candidate.grid[0])
+			point.x++
+			if point.x > int32(candidate.grid[0])+limit {
+				point.x = int32(candidate.grid[0])
 			}
 		}
 		limit = int32(candidate.cellDimensions[1]) - width
-		point[1] = int32(candidate.grid[1]) + int32(candidate.cellDimensions[1])/2
+		point.y = int32(candidate.grid[1]) + int32(candidate.cellDimensions[1])/2
 		south := direction == mapgenPrefabSouth5262F0
 		for i := int32(0); i <= limit; i++ {
-			point[0] = int32(candidate.grid[0])
-			if game5ConnectElbow(prefabRoomToken(), candidateAddress, markerPosition(), point, marker.count, south) != 0 {
+			point.x = int32(candidate.grid[0])
+			if connectMapgenElbowHall(prefabRoomToken(), candidateAddress, markerPosition, &point, marker.count, south) != 0 {
 				return 1
 			}
-			point[0] += int32(candidate.cellDimensions[0]) - 1
-			if game5ConnectElbow(prefabRoomToken(), candidateAddress, markerPosition(), point, marker.count, south) != 0 {
+			point.x += int32(candidate.cellDimensions[0]) - 1
+			if connectMapgenElbowHall(prefabRoomToken(), candidateAddress, markerPosition, &point, marker.count, south) != 0 {
 				return 1
 			}
-			point[1]++
-			if point[1] > int32(candidate.grid[1])+limit {
-				point[1] = int32(candidate.grid[1])
+			point.y++
+			if point.y > int32(candidate.grid[1])+limit {
+				point.y = int32(candidate.grid[1])
 			}
 		}
 		return 0
 	}
 	limit := int32(candidate.cellDimensions[0]) - width // Both attempts use the candidate width.
-	point := [2]int32{int32(candidate.grid[0]), int32(candidate.grid[1]) + int32(candidate.cellDimensions[1])/2}
+	point := mapgenPrefabIntPoint5262F0{x: int32(candidate.grid[0]), y: int32(candidate.grid[1]) + int32(candidate.cellDimensions[1])/2}
 	if direction == mapgenPrefabWest5262F0 {
-		point[0] += int32(candidate.cellDimensions[0]) - 1
+		point.x += int32(candidate.cellDimensions[0]) - 1
 	}
 	for i := int32(0); i <= limit; i++ {
 		var ok legacyInt32
 		if direction == mapgenPrefabEast5262F0 {
-			ok = game5ConnectHorizontal(prefabRoomToken(), candidateAddress, markerPosition(), point, marker.count)
+			ok = connectMapgenHorizontalHall_54BB20(prefabRoomToken(), candidateAddress, markerPosition, &point, marker.count)
 		} else {
-			ok = game5ConnectHorizontal(candidateAddress, prefabRoomToken(), point, markerPosition(), marker.count)
+			ok = connectMapgenHorizontalHall_54BB20(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count)
 		}
 		if ok != 0 {
 			return 1
 		}
-		point[1]++
-		if point[1] > int32(candidate.grid[1])+limit {
-			point[1] = int32(candidate.grid[1])
+		point.y++
+		if point.y > int32(candidate.grid[1])+limit {
+			point.y = int32(candidate.grid[1])
 		}
 	}
 	limit = int32(candidate.cellDimensions[0]) - width
-	point[0] = int32(candidate.grid[0]) + int32(candidate.cellDimensions[0])/2
+	point.x = int32(candidate.grid[0]) + int32(candidate.cellDimensions[0])/2
 	for i := int32(0); i <= limit; i++ {
-		point[1] = int32(candidate.grid[1])
-		if game5ConnectElbow(candidateAddress, prefabRoomToken(), point, markerPosition(), marker.count, false) != 0 {
+		point.y = int32(candidate.grid[1])
+		if connectMapgenElbowHall(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count, false) != 0 {
 			return 1
 		}
-		point[1] += int32(candidate.cellDimensions[1]) - 1
-		if game5ConnectElbow(candidateAddress, prefabRoomToken(), point, markerPosition(), marker.count, true) != 0 {
+		point.y += int32(candidate.cellDimensions[1]) - 1
+		if connectMapgenElbowHall(candidateAddress, prefabRoomToken(), &point, markerPosition, marker.count, true) != 0 {
 			return 1
 		}
-		point[0]++
-		if point[0] > int32(candidate.grid[0])+limit {
-			point[0] = int32(candidate.grid[0])
+		point.x++
+		if point.x > int32(candidate.grid[0])+limit {
+			point.x = int32(candidate.grid[0])
 		}
 	}
 	return 0

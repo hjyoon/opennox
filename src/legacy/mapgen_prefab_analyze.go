@@ -42,7 +42,7 @@ func mapgenPrefabStoreMarker5262F0[T comparable](
 ) {
 	exit := deps.loadExit(direction)
 	if exit.present == 0 {
-		exit = mapgenPrefabExit5262F0{x: point.x, y: point.y, count: 1, present: 1}
+		exit = mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0: point, count: 1, present: 1}
 		deps.storeExit(direction, exit)
 		return
 	}
@@ -207,8 +207,10 @@ func mapgenPrefabRuntimeDeps5262F0(
 		loadExit: func(direction int) mapgenPrefabExit5262F0 {
 			offset := exitOffset(direction)
 			return mapgenPrefabExit5262F0{
-				x:       mapgenPrefabReadInt325262F0(prefab, offset),
-				y:       mapgenPrefabReadInt325262F0(prefab, offset+4),
+				mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{
+					x: mapgenPrefabReadInt325262F0(prefab, offset),
+					y: mapgenPrefabReadInt325262F0(prefab, offset+4),
+				},
 				count:   mapgenPrefabReadInt325262F0(prefab, offset+8),
 				present: mapgenPrefabReadInt325262F0(prefab, offset+12),
 			}

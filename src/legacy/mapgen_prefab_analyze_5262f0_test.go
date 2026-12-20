@@ -126,10 +126,10 @@ func TestMapgenAnalyzePrefab5262F0VerticalAggregation(t *testing.T) {
 	if state.index != 7 || state.width != 64.5 || state.height != 96.25 {
 		t.Fatalf("metadata mismatch: %+v", state)
 	}
-	if got, want := state.exits[mapgenPrefabNorth5262F0], (mapgenPrefabExit5262F0{x: 6, y: 30, count: 2, present: 1}); got != want {
+	if got, want := state.exits[mapgenPrefabNorth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{6, 30}, 2, 1}); got != want {
 		t.Fatalf("north aggregation = %+v, want %+v", got, want)
 	}
-	if got, want := state.exits[mapgenPrefabSouth5262F0], (mapgenPrefabExit5262F0{x: 50, y: 60, count: 1, present: 1}); got != want {
+	if got, want := state.exits[mapgenPrefabSouth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{50, 60}, 1, 1}); got != want {
 		t.Fatalf("south aggregation = %+v, want %+v", got, want)
 	}
 	if state.max != 2 {
@@ -194,7 +194,7 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 				t.Fatalf("result = %v, want %v; state=%+v", got, test.want, state)
 			}
 			if test.name == "east and west" {
-				if got, want := state.exits[mapgenPrefabEast5262F0], (mapgenPrefabExit5262F0{x: 34, y: 19, count: 2, present: 1}); got != want {
+				if got, want := state.exits[mapgenPrefabEast5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{34, 19}, 2, 1}); got != want {
 					t.Fatalf("east aggregation = %+v, want %+v", got, want)
 				}
 			}
@@ -268,7 +268,8 @@ func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 	t.Run("signed count overflow does not raise maximum", func(t *testing.T) {
 		state := mapgenPrefabTestState5262F0{}
 		state.exits[mapgenPrefabNorth5262F0] = mapgenPrefabExit5262F0{
-			x: 1, y: 2, count: math.MaxInt32, present: 1,
+			mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{x: 1, y: 2},
+			count:                      math.MaxInt32, present: 1,
 		}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0(&state, []mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)

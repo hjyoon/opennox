@@ -12,11 +12,20 @@ type mapgenPrefabConnectorSample struct {
 	Name, Entry string
 	A, B        [2]int32
 	Width       int32
-	Blocker     *[2]int32
-	Result      int32
-	Count       uint32
-	Slots       [3]int
-	Halls       []struct {
+	Shared      bool
+	Edits       []struct {
+		At   int
+		A, B *[2]int32
+	}
+	Prefab *struct {
+		Side          int32
+		CandidateSize [2]int32
+	}
+	Blocker *[2]int32
+	Result  int32
+	Count   uint32
+	Slots   [3]int
+	Halls   []struct {
 		Kind     uint32
 		Cells    [2]int32
 		Position [2]uint32
@@ -29,7 +38,18 @@ type mapgenPrefabConnectorSample struct {
 func TestMapgenPrefabConnectorGeometryAgainstGameEXE(t *testing.T) {
 	// GAME.EXE 0054B810, 0054BB20, 0054BD90 and 0054BF20 place the
 	// halls. The reference runs 0054BA60 with controlled grid occupancy.
-	data, err := os.ReadFile("testdata/mapgen_prefab_connectors_original.json")
+	testMapgenPrefabConnectorsAgainstGameEXE(t, "mapgen_prefab_connectors_original.json", 210, 406, 4)
+}
+
+func TestMapgenPrefabConnectorLiveEndpointsAgainstGameEXE(t *testing.T) {
+	// The allocator updates the input coordinate records between the original
+	// hallway builders' reads. Two cases enter through 0054B2D0's marker.
+	testMapgenPrefabConnectorsAgainstGameEXE(t, "mapgen_connector_live_endpoints_original.json", 24, 44, 0)
+}
+
+func testMapgenPrefabConnectorsAgainstGameEXE(t *testing.T, fixture string, wantSamples, wantPositions, wantBlocked int) {
+	t.Helper()
+	data, err := os.ReadFile("testdata/" + fixture)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,8 +57,8 @@ func TestMapgenPrefabConnectorGeometryAgainstGameEXE(t *testing.T) {
 	if err := json.Unmarshal(data, &samples); err != nil {
 		t.Fatal(err)
 	}
-	if len(samples) != 210 {
-		t.Fatalf("original prefab connections = %d, want 210", len(samples))
+	if len(samples) != wantSamples {
+		t.Fatalf("original prefab connections = %d, want %d", len(samples), wantSamples)
 	}
 	InitBlobData()
 	positions, blocked := 0, 0
@@ -51,8 +71,8 @@ func TestMapgenPrefabConnectorGeometryAgainstGameEXE(t *testing.T) {
 			testMapgenPrefabConnectorSample(t, sample)
 		})
 	}
-	if positions != 406 || blocked != 4 {
-		t.Errorf("original placed positions=%d blocked=%d, want 406/4", positions, blocked)
+	if positions != wantPositions || blocked != wantBlocked {
+		t.Errorf("original placed positions=%d blocked=%d, want %d/%d", positions, blocked, wantPositions, wantBlocked)
 	}
 }
 
@@ -120,12 +140,40 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	if sample.Blocker != nil {
 		blockMapgenPrefabConnectorTestCell(t, *sample.Blocker, tokens[1])
 	}
+	a := mapgenPrefabIntPoint5262F0{x: sample.A[0], y: sample.A[1]}
+	b := mapgenPrefabIntPoint5262F0{x: sample.B[0], y: sample.B[1]}
+	firstPoint, secondPoint := &a, &b
+	if sample.Shared {
+		secondPoint = firstPoint
+	}
+	var prefab mapgenThemePrefabRecord
+	if sample.Prefab != nil {
+		prefab.room = tokens[0]
+		marker := &prefab.markers[sample.Prefab.Side]
+		*marker = mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0: a, count: sample.Width, present: 1}
+		firstPoint = &marker.mapgenPrefabIntPoint5262F0
+		for axis, coord := range sample.B {
+			rooms[1].grid[axis] = legacyUint32(coord)
+			rooms[1].cellDimensions[axis] = mapgenDimension(sample.Prefab.CandidateSize[axis])
+		}
+	}
 	allocations := 0
 	game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
 		if count != 1 || size != mapgenRoomRecordSize || allocations >= len(sample.Halls) {
 			t.Fatalf("unexpected hall allocation %d (%d × %d bytes)", allocations, count, size)
 		}
 		room := &rooms[2+allocations]
+		for _, edit := range sample.Edits {
+			if edit.At != allocations {
+				continue
+			}
+			if edit.A != nil {
+				*firstPoint = mapgenPrefabIntPoint5262F0{x: edit.A[0], y: edit.A[1]}
+			}
+			if edit.B != nil {
+				*secondPoint = mapgenPrefabIntPoint5262F0{x: edit.B[0], y: edit.B[1]}
+			}
+		}
 		allocations++
 		return unsafe.Pointer(room)
 	}
@@ -141,11 +189,13 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	var result legacyInt32
 	switch sample.Entry {
 	case "vertical":
-		result = game5ConnectVertical(first, second, sample.A, sample.B, sample.Width)
+		result = connectMapgenVerticalHall_54B810(first, second, firstPoint, secondPoint, sample.Width)
 	case "horizontal":
-		result = game5ConnectHorizontal(first, second, sample.A, sample.B, sample.Width)
+		result = connectMapgenHorizontalHall_54BB20(first, second, firstPoint, secondPoint, sample.Width)
 	case "north", "south":
-		result = game5ConnectElbow(first, second, sample.A, sample.B, sample.Width, sample.Entry == "south")
+		result = connectMapgenElbowHall(first, second, firstPoint, secondPoint, sample.Width, sample.Entry == "south")
+	case "prefab":
+		result = connectMapgenPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.Prefab.Side), &rooms[1])
 	default:
 		t.Fatalf("unexpected connector %q", sample.Entry)
 	}

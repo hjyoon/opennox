@@ -14,22 +14,26 @@ func sub_54BA60(first, second C.uintptr_t, d1, d2 C.int) C.int {
 
 //export sub_54B810
 func sub_54B810(first, second C.uintptr_t, a *C.int, b *C.int2, width C.int) C.int {
-	return game5ConnectVertical(uintptr(first), uintptr(second), *(*[2]int32)(unsafe.Pointer(a)), *(*[2]int32)(unsafe.Pointer(b)), int32(width))
+	return connectMapgenVerticalHall_54B810(uintptr(first), uintptr(second),
+		(*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(a)), (*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(b)), int32(width))
 }
 
 //export sub_54BB20
 func sub_54BB20(first, second C.uintptr_t, a *C.int, b *C.uint32_t, width C.int) C.int {
-	return game5ConnectHorizontal(uintptr(first), uintptr(second), *(*[2]int32)(unsafe.Pointer(a)), *(*[2]int32)(unsafe.Pointer(b)), int32(width))
+	return connectMapgenHorizontalHall_54BB20(uintptr(first), uintptr(second),
+		(*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(a)), (*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(b)), int32(width))
 }
 
 //export sub_54BD90
 func sub_54BD90(first, second C.uintptr_t, a, b *C.int, width C.int) C.int {
-	return game5ConnectElbow(uintptr(first), uintptr(second), *(*[2]int32)(unsafe.Pointer(a)), *(*[2]int32)(unsafe.Pointer(b)), int32(width), false)
+	return connectMapgenElbowHall(uintptr(first), uintptr(second),
+		(*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(a)), (*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(b)), int32(width), false)
 }
 
 //export sub_54BF20
 func sub_54BF20(first, second C.uintptr_t, a, b *C.int, width C.int) C.int {
-	return game5ConnectElbow(uintptr(first), uintptr(second), *(*[2]int32)(unsafe.Pointer(a)), *(*[2]int32)(unsafe.Pointer(b)), int32(width), true)
+	return connectMapgenElbowHall(uintptr(first), uintptr(second),
+		(*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(a)), (*mapgenPrefabIntPoint5262F0)(unsafe.Pointer(b)), int32(width), true)
 }
 
 //export sub_54B2D0

@@ -24,28 +24,43 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	type placementCase struct {
+		Name              string
+		Flags             uint32
+		FlagsOnSecondRoll *uint32
+		RoomCells         [2]int32
+		RoomBounds        [4]uint32
+		Extent            *[2]uint32
+		Rect              [7]uint32
+		Placed            bool
+		Rolls             [][2]int32
+		Calls             []string
+	}
 	var cases struct {
 		RecordCases []struct {
 			Name, Record             string
 			InputIndex, WrittenIndex int32
 		}
-		PlacementCases []struct {
-			Name              string
-			Flags             uint32
-			FlagsOnSecondRoll *uint32
-			RoomCells         [2]int32
-			RoomBounds        [4]uint32
-			Rect              [7]uint32
-			Placed            bool
-			Rolls             [][2]int32
-			Calls             []string
-		}
+		PlacementCases []placementCase
 	}
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
 	if len(cases.RecordCases) != 49 || len(cases.PlacementCases) != 35 {
 		t.Fatalf("reference coverage: %d names, %d placements", len(cases.RecordCases), len(cases.PlacementCases))
+	}
+	// These placements read the width and height from synthetic native
+	// archive records via GAME.EXE 00502E70 and 00502EA0.
+	extentData, err := os.ReadFile("testdata/mapgen_decor_extents_original.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var extents []placementCase
+	if err := json.Unmarshal(extentData, &extents); err != nil {
+		t.Fatal(err)
+	}
+	if len(extents) != 36 {
+		t.Fatalf("original comparison has %d extent placements, want 36", len(extents))
 	}
 
 	t.Run("record-bytes-and-lookup", func(t *testing.T) {
@@ -111,7 +126,7 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 		}
 	})
 
-	for _, entry := range cases.PlacementCases {
+	for _, entry := range append(cases.PlacementCases, extents...) {
 		t.Run(entry.Name, func(t *testing.T) {
 			var room mapgenRoomGeometry
 			for i, n := range entry.RoomCells {
@@ -127,6 +142,11 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 			var head uint32
 			var rect mapGenOccupiedRect5227B0
 			foreach := legacyUint32(0x123)
+			width, height := 46.0, 69.0
+			if entry.Extent != nil {
+				width = float64(math.Float32frombits(entry.Extent[0]))
+				height = float64(math.Float32frombits(entry.Extent[1]))
+			}
 			var rolls [][2]int32
 			calls := make([]string, 0, 6)
 			placed := mapGenPlaceDecorObject521CB0(&room, &head, &foreach, 0, mapGenDecorObjectPlacement{
@@ -135,8 +155,8 @@ func TestMapgenAreaDecorAgainstGameEXE(t *testing.T) {
 					return &rect, rectToken
 				},
 				release: func(*mapGenOccupiedRect5227B0) { calls = append(calls, "release") },
-				width:   func(int32) float64 { return 46 },
-				height:  func(int32) float64 { return 69 },
+				width:   func(int32) float64 { return width },
+				height:  func(int32) float64 { return height },
 				record:  func(int32) *mapgenDecorAreaRecord { return &record },
 				roll: func(minimum, maximum int32) int32 {
 					calls = append(calls, "roll")

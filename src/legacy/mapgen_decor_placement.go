@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
@@ -23,15 +22,11 @@ type mapGenDecorObjectPlacement struct {
 
 func mapGenDecorGridPosition(cells int32, roomEdge float32) float32 {
 	delta := mulFloat64TowardZero(float64(cells), mapgenCellSize)
-	return storeFloat32TowardZero(addFloat64TowardZero(delta, float64(roomEdge)))
+	return storeFloat32TowardZero(addX87Float32Memory(delta, roomEdge))
 }
 
 func mapGenDecorOppositeEdge(edge, extent float32) float32 {
-	// An x87 subtraction propagates the NaN operand with its original sign.
-	if !math.IsNaN(float64(extent)) {
-		extent = -extent
-	}
-	return storeFloat32TowardZero(addFloat64TowardZero(float64(edge), float64(extent)))
+	return subX87Float32MemoryAndStore(edge, extent)
 }
 
 func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreach *legacyUint32,
@@ -58,26 +53,26 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	if record == nil {
 		return false
 	}
-	edge := func(index int) float32 { return math.Float32frombits(uint32(room.bounds[index])) }
-	x := rt.roll(0, horizontal)
-	point := types.Pointf{X: mapGenDecorGridPosition(x, edge(0))}
-	y := rt.roll(0, vertical)
-	point.Y = mapGenDecorGridPosition(y, edge(1))
+	edge := func(index int) float32 { return float32(mapgenRoomFloat(room.bounds[index])) }
+	xCell := rt.roll(0, horizontal)
+	point := types.Pointf{X: mapGenDecorGridPosition(xCell, edge(mapgenBoundMinX))}
+	yCell := rt.roll(0, vertical)
+	point.Y = mapGenDecorGridPosition(yCell, edge(mapgenBoundMinY))
 	flags := record.attachmentFlags()
 	if flags&mapgenAttachNorth != 0 {
-		point.Y = edge(1)
+		point.Y = edge(mapgenBoundMinY)
 	} else if flags&mapgenAttachSouth != 0 {
-		point.Y = mapGenDecorOppositeEdge(edge(3), height)
+		point.Y = mapGenDecorOppositeEdge(edge(mapgenBoundMaxY), height)
 	}
 	if flags&mapgenAttachEast != 0 {
-		point.X = mapGenDecorOppositeEdge(edge(2), width)
+		point.X = mapGenDecorOppositeEdge(edge(mapgenBoundMaxX), width)
 	} else if flags&mapgenAttachWest != 0 {
-		point.X = edge(0)
+		point.X = edge(mapgenBoundMinX)
 	}
 	if flags&mapgenAttachCenter != 0 {
 		// Centering rereads the room dimensions after the two RNG calls.
-		point.X = mapGenDecorGridPosition((int32(room.cellDimensions[0])-widthCells)/2, edge(0))
-		point.Y = mapGenDecorGridPosition((int32(room.cellDimensions[1])-heightCells)/2, edge(1))
+		point.X = mapGenDecorGridPosition((int32(room.cellDimensions[0])-widthCells)/2, edge(mapgenBoundMinX))
+		point.Y = mapGenDecorGridPosition((int32(room.cellDimensions[1])-heightCells)/2, edge(mapgenBoundMinY))
 	}
 	rect.transient = 1
 	rect.bounds = mapgenRectBounds{

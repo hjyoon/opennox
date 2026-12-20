@@ -44,27 +44,41 @@ func writeMapWallFrame(region *ntype.MapRegionCorners) mapWallFrame {
 	}
 }
 
-func mapWallFrameIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) (frame mapWallFrame, offsetX, offsetY int32, err error) {
-	if !cf.ReadOnly() {
+type mapWallFrameStream interface {
+	ReadOnly() bool
+	ReadWriteU32(uint32) (uint32, error)
+}
+
+func mapWallFrameIO(cf mapWallFrameStream, region *ntype.MapRegionCorners, sparse bool) (frame mapWallFrame, offsetX, offsetY int32, err error) {
+	reading := cf.ReadOnly()
+	bounds := mapWallBounds_689580()
+	previousColumn, previousRow := bounds.minColumn, bounds.minRow
+	if !reading {
 		frame = writeMapWallFrame(region)
 	}
-	for _, field := range [...]*int32{&frame.x, &frame.y, &frame.width, &frame.height} {
+	// GAME.EXE 00429C92 and 0042A256 transfer the live column and row
+	// before transferring the two local dimensions.
+	for _, field := range [...]*int32{&bounds.minColumn, &bounds.minRow, &frame.width, &frame.height} {
 		raw, err := cf.ReadWriteU32(uint32(*field))
 		if err != nil {
+			if reading {
+				bounds.minColumn, bounds.minRow = previousColumn, previousRow
+			}
 			return frame, 0, 0, err
 		}
-		*field = int32(raw)
-	}
-	if cf.ReadOnly() {
-		if region != nil {
-			bounds := MapRegionBoundsForCorners_428170(region)
-			x, y := bounds.Min.X/wall.GridStep, bounds.Min.Y/wall.GridStep
-			offsetX, offsetY = x-frame.x, y-frame.y
-			frame.x, frame.y = x, y
+		if reading {
+			*field = int32(raw)
 		}
-		bounds := mapWallBounds_689580()
-		bounds.minColumn, bounds.minRow = frame.x, frame.y
 	}
+	if cf.ReadOnly() && region != nil {
+		regionBounds := MapRegionBoundsForCorners_428170(region)
+		column, row := regionBounds.Min.X/wall.GridStep, regionBounds.Min.Y/wall.GridStep
+		if sparse {
+			offsetX, offsetY = column-bounds.minColumn, row-bounds.minRow
+		}
+		bounds.minColumn, bounds.minRow = column, row
+	}
+	frame.x, frame.y = bounds.minColumn, bounds.minRow
 	return frame, offsetX, offsetY, nil
 }
 
@@ -193,7 +207,7 @@ func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) e
 }
 
 func mapWallGridIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, version int16, sparse bool) error {
-	frame, offsetX, offsetY, err := mapWallFrameIO(cf, region)
+	frame, offsetX, offsetY, err := mapWallFrameIO(cf, region, sparse)
 	if err != nil {
 		return err
 	}

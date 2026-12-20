@@ -123,35 +123,60 @@ func copyMapgenName(dst []byte, name string) bool {
 }
 
 func mapgenReadExit(raw unsafe.Pointer, file unsafe.Pointer) int32 {
-	theme := (*mapgenExitTheme)(raw)
 	token := mapgenTokenScratch()
-	read := func() bool { return mapgenReadToken(file, token) != 0 }
-	text := func() string { return alloc.GoString(token) }
-	for read() {
-		switch mapgenUppercaseToken(text()) {
+	return readMapgenExitSection_51F800((*mapgenExitTheme)(raw), func() (string, bool) {
+		if mapgenReadToken(file, token) == 0 {
+			return "", false
+		}
+		return alloc.GoString(token), true
+	})
+}
+
+func (theme *mapgenExitTheme) currentExitDefinition() *mapgenExitDefinition {
+	if index := uint32(theme.exitCount); index < uint32(len(theme.exits)) {
+		return &theme.exits[index]
+	}
+	return nil
+}
+
+func readMapgenExitSection_51F800(theme *mapgenExitTheme, next func() (string, bool)) int32 {
+	for keyword, ok := next(); ok; keyword, ok = next() {
+		switch mapgenUppercaseToken(keyword) {
 		case "END":
 			return 1
 		case "LINKDATA":
-			if !read() || !copyMapgenName(theme.destination[:], text()) {
+			destination, ok := next()
+			if !ok || !copyMapgenName(theme.destination[:], destination) {
 				return 0
 			}
 		case "OBJECT":
-			if !read() || uint32(theme.exitCount) >= uint32(len(theme.exits)) {
+			name, ok := next()
+			if !ok {
 				return 0
 			}
-			exit := &theme.exits[theme.exitCount]
-			if !copyMapgenName(exit.name[:], text()) || !read() {
+			definition := theme.currentExitDefinition()
+			if definition == nil || !copyMapgenName(definition.name[:], name) {
 				return 0
 			}
-			switch mapgenUppercaseToken(text()) {
+			direction, ok := next()
+			if !ok {
+				return 0
+			}
+			// GAME.EXE 0051F8CB and the other direction branches reload
+			// the count after reading the direction token.
+			definition = theme.currentExitDefinition()
+			if definition == nil {
+				return 0
+			}
+			switch mapgenUppercaseToken(direction) {
 			case "NORTH":
-				exit.side = 0
+				definition.side = 0
 			case "SOUTH":
-				exit.side = 1
+				definition.side = 1
 			case "EAST":
-				exit.side = 2
+				definition.side = 2
 			case "WEST":
-				exit.side = 3
+				definition.side = 3
 			}
 			theme.exitCount++
 		default:

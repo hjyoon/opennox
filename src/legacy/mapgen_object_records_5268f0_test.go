@@ -25,7 +25,7 @@ func TestMapgenAreaRecordNamesAndAttachmentFlags(t *testing.T) {
 	for i, name := range names {
 		alloc.StrCopy(mapgenArchiveRecordAt(uint32(i)).name[:], name)
 	}
-	markers := memmap.Slice(0x587000, 255032)[:6]
+	markers := memmap.Slice(0x587000, mapgenAttachmentMarkers_5C5438)[:6]
 	old := bytes.Clone(markers)
 	copy(markers, "NSEWC\x00")
 	t.Cleanup(func() { copy(markers, old) })
@@ -36,9 +36,9 @@ func TestMapgenAreaRecordNamesAndAttachmentFlags(t *testing.T) {
 	if got != uintptr(len(names)) {
 		t.Fatalf("area reader returned word %#x, want processed count %d", got, len(names))
 	}
-	for i, flags := range []uint32{11, 0, 'P'} {
+	for i, flags := range []mapgenAttachmentFlags{11, 0, 'P'} {
 		record := mapgenAreaRecordAt(int32(i))
-		if record == nil || record.flags != flags || mapgenFindAreaRecord(names[i]) != int32(i) {
+		if record == nil || record.attachmentFlags() != flags || mapgenFindAreaRecord(names[i]) != int32(i) {
 			t.Fatalf("area record %d did not preserve its name and marker flags %#x", i, flags)
 		}
 	}
@@ -68,6 +68,9 @@ func TestMapgenAreaRecordLoadOwnerAndFailure(t *testing.T) {
 	game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
 		if count != 1 || size != 64 {
 			t.Errorf("area allocation = (%d, %d), want (1, 64)", count, size)
+		}
+		if cursor := mapArchive.objectRecordCursor; cursor != 1 {
+			t.Errorf("area record count before allocation failure = %d, want 1", cursor)
 		}
 		return nil
 	}

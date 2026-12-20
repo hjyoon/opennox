@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"strings"
 	"unsafe"
 
@@ -8,27 +9,44 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const mapgenAreaRecordBytes = 64
+const (
+	mapgenAreaRecordBytes          = 64
+	mapgenAreaFlagsOffset_526A54   = 0x3c
+	mapgenAttachmentMarkers_5C5438 = 0x5C5438 - 0x587000
+)
 
-var _ [mapgenAreaRecordBytes]byte = [unsafe.Sizeof(mapGenDecorAreaFlags{})]byte{}
-var _ [60]byte = [unsafe.Offsetof(mapGenDecorAreaFlags{}.flags)]byte{}
+type mapgenAttachmentFlags uint32
 
-func mapgenAreaRecords() *mapGenDecorAreaFlags {
-	return (*mapGenDecorAreaFlags)(resolveMapgenPointer(uintptr(mapArchive.objectRecordHead)))
+const (
+	mapgenAttachNorth mapgenAttachmentFlags = 1 << iota
+	mapgenAttachSouth
+	mapgenAttachEast
+	mapgenAttachWest
+	mapgenAttachCenter
+)
+
+// The full name slot includes the DWORD at +0x3c. GAME.EXE 00526A54
+// ORs the parsed flags into that word after copying the NUL-terminated name.
+type mapgenDecorAreaRecord [mapgenAreaRecordBytes]byte
+
+func (r *mapgenDecorAreaRecord) attachmentFlags() mapgenAttachmentFlags {
+	return mapgenAttachmentFlags(binary.LittleEndian.Uint32(r[mapgenAreaFlagsOffset_526A54:]))
 }
 
-func mapgenAreaRecordName(record *mapGenDecorAreaFlags) []byte {
-	// The archive copies the whole 64-byte name slot. Its last word is
-	// also where the generator stores attachment flags.
-	return unsafe.Slice((*byte)(unsafe.Pointer(record)), mapgenAreaRecordBytes)
+func (r *mapgenDecorAreaRecord) addAttachmentFlags(flags mapgenAttachmentFlags) {
+	binary.LittleEndian.PutUint32(r[mapgenAreaFlagsOffset_526A54:], uint32(r.attachmentFlags()|flags))
 }
 
-func mapgenAreaRecordAt(index int32) *mapGenDecorAreaFlags {
+func mapgenAreaRecords() *mapgenDecorAreaRecord {
+	return (*mapgenDecorAreaRecord)(resolveMapgenPointer(uintptr(mapArchive.objectRecordHead)))
+}
+
+func mapgenAreaRecordAt(index int32) *mapgenDecorAreaRecord {
 	records := mapgenAreaRecords()
 	if records == nil || index < 0 || index > int32(mapArchive.objectRecordCursor) {
 		return nil
 	}
-	return (*mapGenDecorAreaFlags)(unsafe.Add(unsafe.Pointer(records), uintptr(index)*mapgenAreaRecordBytes))
+	return (*mapgenDecorAreaRecord)(unsafe.Add(unsafe.Pointer(records), uintptr(index)*mapgenAreaRecordBytes))
 }
 
 func mapgenFindAreaRecord(name string) int32 {
@@ -38,21 +56,21 @@ func mapgenFindAreaRecord(name string) int32 {
 	}
 	entries := unsafe.Slice(records, int(count))
 	for i := range entries {
-		if alloc.GoStringS(mapgenAreaRecordName(&entries[i])) == name {
+		if alloc.GoStringS(entries[i][:]) == name {
 			return int32(i)
 		}
 	}
 	return -1
 }
 
-func mapgenAreaAttachmentFlags(name string) uint32 {
+func mapgenAreaAttachmentFlags(name string) mapgenAttachmentFlags {
 	pieces := strings.FieldsFunc(name, func(r rune) bool { return r == '-' })
 	if len(pieces) < 3 {
 		return 0
 	}
-	var flags uint32
+	var flags mapgenAttachmentFlags
 	for i := uintptr(0); i < 32; i++ {
-		key := *memmap.PtrUint8(0x587000, 255032+i)
+		key := memmap.Uint8(0x587000, mapgenAttachmentMarkers_5C5438+i)
 		if key == 0 {
 			break
 		}
@@ -70,6 +88,8 @@ func allocateMapgenAreaRecords() uintptr {
 		mapArchive.objectRecordCursor = 0
 		return 0
 	}
+	// GAME.EXE 0052695F stores the count before calling calloc.
+	mapArchive.objectRecordCursor = uint32(count)
 	ptr := allocateMapgenMemory(uintptr(count), mapgenAreaRecordBytes)
 	if ptr == nil {
 		mapArchive.objectRecordCursor = 0
@@ -81,29 +101,23 @@ func allocateMapgenAreaRecords() uintptr {
 		mapArchive.objectRecordCursor = 0
 		return 0
 	}
-	records := unsafe.Slice((*mapGenDecorAreaFlags)(ptr), int(count))
+	records := unsafe.Slice((*mapgenDecorAreaRecord)(ptr), int(count))
 	for i := range records {
 		entry := mapgenArchiveRecordAt(uint32(i))
-		name := alloc.GoString((*byte)(unsafe.Pointer(entry)))
+		name := alloc.GoStringS(entry.name[:])
 		record := &records[i]
-		if !copyMapgenName(mapgenAreaRecordName(record), name) {
+		if !copyMapgenName(record[:], name) {
 			mapgenReleaseDecorRecord(ptr)
 			mapArchive.objectRecordCursor = 0
 			return 0
 		}
-		record.flags |= mapgenAreaAttachmentFlags(name)
+		record.addAttachmentFlags(mapgenAreaAttachmentFlags(name))
 	}
 	mapArchive.objectRecordHead = uint32(token)
-	mapArchive.objectRecordCursor = uint32(count)
 	if count == 0 {
 		return uintptr(ptr)
 	}
 	return uintptr(count)
-}
-
-type mapGenDecorAreaFlags struct {
-	_     [60]byte
-	flags uint32
 }
 
 func mapgenReleaseProcessRecords(slot *uint32, release func(uint32)) {
@@ -114,8 +128,6 @@ func mapgenReleaseProcessRecords(slot *uint32, release func(uint32)) {
 func freeMapgenAreaRecords() {
 	slot := &mapArchive.objectRecordHead
 	mapgenReleaseProcessRecords(slot, func(token uint32) {
-		records := resolveMapgenPointer(uintptr(token))
-		forgetMapgenPointer(records)
-		game4SupportReleaseMemory(records)
+		mapgenReleaseDecorRecord(resolveMapgenPointer(uintptr(token)))
 	})
 }

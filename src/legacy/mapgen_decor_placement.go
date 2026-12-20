@@ -12,7 +12,7 @@ type mapGenDecorObjectPlacement struct {
 	release  func(*mapGenOccupiedRect5227B0)
 	width    func(int32) float64
 	height   func(int32) float64
-	record   func(int32) *mapGenDecorAreaFlags
+	record   func(int32) *mapgenDecorAreaRecord
 	roll     func(int32, int32) int32
 	inside   func(*mapGenOccupiedRect5227B0) bool
 	overlaps func(*mapGenOccupiedRect5227B0) bool
@@ -63,18 +63,18 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	point := types.Pointf{X: mapGenDecorGridPosition(x, edge(0))}
 	y := rt.roll(0, vertical)
 	point.Y = mapGenDecorGridPosition(y, edge(1))
-	flags := record.flags
-	if flags&1 != 0 {
+	flags := record.attachmentFlags()
+	if flags&mapgenAttachNorth != 0 {
 		point.Y = edge(1)
-	} else if flags&2 != 0 {
+	} else if flags&mapgenAttachSouth != 0 {
 		point.Y = mapGenDecorOppositeEdge(edge(3), height)
 	}
-	if flags&4 != 0 {
+	if flags&mapgenAttachEast != 0 {
 		point.X = mapGenDecorOppositeEdge(edge(2), width)
-	} else if flags&8 != 0 {
+	} else if flags&mapgenAttachWest != 0 {
 		point.X = edge(0)
 	}
-	if flags&16 != 0 {
+	if flags&mapgenAttachCenter != 0 {
 		// Centering rereads the room dimensions after the two RNG calls.
 		point.X = mapGenDecorGridPosition((int32(room.cellDimensions[0])-widthCells)/2, edge(0))
 		point.Y = mapGenDecorGridPosition((int32(room.cellDimensions[1])-heightCells)/2, edge(1))

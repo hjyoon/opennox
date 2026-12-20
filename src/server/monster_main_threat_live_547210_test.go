@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
@@ -13,7 +14,7 @@ func TestMonsterMainThreatFlee547210LivePredicatesAndCachedEnemySpellRecord(t *t
 		t.Run(gate, func(t *testing.T) {
 			s, unit, cached, enemy := newMonsterMainFleeTest547210(t)
 			cached.Aggression = 0 // not the record used by 00534440
-			cached.StatusFlags, cached.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+			cached.StatusFlags, cached.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 1
 			live := new(MonsterUpdateData)
 			live.Aggression = 1
 			live.AIStack[0].Action = uint32(ai.ACTION_WAIT)

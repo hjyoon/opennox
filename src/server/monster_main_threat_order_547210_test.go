@@ -4,13 +4,14 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
 func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 	s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 	s.SetFrame(112)
-	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 1
 	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
@@ -53,7 +54,7 @@ func TestMonsterMainThreat547210FearStillPreemptsGuardAndBlink(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
 	s.SetFrame(112)
 	unit.Buffs = 1 << ENCHANT_AFRAID
-	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 1
 	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)

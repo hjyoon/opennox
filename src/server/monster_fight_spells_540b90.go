@@ -1,8 +1,6 @@
 package server
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 
@@ -17,11 +15,6 @@ const (
 	monsterFightLastSummonSpell540D20    = spell.ID(114)
 )
 
-const monsterFightSpellFlagSpan540B90 = uintptr(SpellsMax-2) * unsafe.Sizeof(uint32(0))
-
-var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportToMarkerFlags)-unsafe.Offsetof(MonsterUpdateData{}.SpellAnchorFlags)-monsterFightSpellFlagSpan540B90]
-var _ = [1]struct{}{}[unsafe.Offsetof(MonsterUpdateData{}.SpellAnchorFlags)+monsterFightSpellFlagSpan540B90-unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportToMarkerFlags)]
-
 type monsterFightSpellHooks540B90 struct {
 	frame        func() uint32
 	spellAllowed func(spell.ID) bool
@@ -35,7 +28,7 @@ func monsterFightSpellFlag540B90(update *MonsterUpdateData, id spell.ID) uint32 
 	if update == nil || id <= 0 || id >= spell.ID(SpellsMax) {
 		return 0
 	}
-	return unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(id)-1]
+	return update.SpellFlags[id]
 }
 
 func MonsterSpellIsSummon540D20(id spell.ID) bool {

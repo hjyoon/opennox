@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -85,7 +86,7 @@ func monsterThreatSpillFixture547210(t *testing.T) (*Server, *Object, *MonsterUp
 	*unit.HealthData = HealthData{Cur: 100, Max: 100}
 	*update = MonsterUpdateData{
 		AIStackIndex: 0, Aggression: 0.5, FleeRange: 65,
-		StatusFlags: object.MonStatusCanCastSpells, SpellBlinkFlags: 1,
+		StatusFlags: object.MonStatusCanCastSpells, SpellFlags: [SpellsMax]uint32{spell.SPELL_BLINK: 1},
 		RetreatSpellReadyFrame: s.Frame(), RetreatSpellCooldownMin: 5, RetreatSpellCooldownMax: 5,
 		CurrentEnemy: enemy, PreferredEnemy: enemy, MonsterDef: definition,
 	}
@@ -282,7 +283,7 @@ func TestMonsterMainThreatSpill547210NativePostCancelRange(t *testing.T) {
 	for _, word := range []uint32{0, 0x80000000, 1, 0x80000001, 0x33800000, 0xb3800000, 0x3f800001, 0xbf800001, 0x41800001, 0xc1800001, 0x42820000, 0xc1f00000, 0x4e800001, 0xce800001, 0x7f7fffff, 0xff7fffff, 0x7f800000, 0xff800000, 0x7fc12345, 0xffc12345} {
 		t.Run(fmt.Sprintf("range-%08x", word), func(t *testing.T) {
 			s, unit, update, enemy := monsterThreatSpillFixture547210(t)
-			update.StatusFlags, update.SpellBlinkFlags = 0, 0
+			update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = 0, 0
 			update.AIStack[0].Action, update.AIStack[0].Started = uint32(ai.ACTION_WAIT), 1
 			previous, existed := aiActions[ai.ACTION_WAIT]
 			t.Cleanup(func() {

@@ -52,7 +52,7 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 					update.AIStack[0] = AIStackItem{Action: uint32(ai.DEPENDENCY_UNINTERRUPTABLE)}
 					update.AIStackIndex = 1
 				}
-				unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(spell.SPELL_HASTE)-1] = mask
+				update.SpellFlags[spell.SPELL_HASTE] = mask
 				flee := &update.AIStack[update.AIStackIndex]
 				*flee = AIStackItem{Action: uint32(ai.ACTION_FLEE)}
 				flee.SetArgs(types.Ptf(-1, -2), uint32(0x12345678))

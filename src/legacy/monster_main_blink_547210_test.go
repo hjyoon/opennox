@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/unit/ai"
@@ -38,7 +39,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				// Center distance 90 exceeds FleeRange; surface distance 30 is
 				// strictly inside its Blink half-range, exercising real geometry.
 				update.CurrentEnemy, update.Aggression, update.FleeRange = enemy, 0.5, 65
-				update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 0x80000000
+				update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 0x80000000
 				update.MoveAttemptFrame, update.RetreatSpellReadyFrame = 0, 200
 				update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 7
 				var player *server.PlayerUpdateData

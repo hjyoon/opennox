@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
@@ -12,7 +13,7 @@ func TestMonsterMainBlink547210EntryCallsImmediateServiceBeforeExistingFlee(t *t
 		t.Run(map[bool]string{false: "fight", true: "already-fleeing"}[existingFlee], func(t *testing.T) {
 			s, unit, update, _ := newMonsterMainFleeTest547210(t)
 			update.StatusFlags = object.MonStatusCanCastSpells
-			update.SpellBlinkFlags = 0x80000000 // any nonzero spell slot qualifies
+			update.SpellFlags[spell.SPELL_BLINK] = 0x80000000 // any nonzero spell slot qualifies
 			update.RetreatSpellReadyFrame = s.Frame()
 			update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 7
 			if existingFlee {

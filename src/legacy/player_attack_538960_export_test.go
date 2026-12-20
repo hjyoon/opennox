@@ -129,7 +129,7 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	}
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
-		SpellSummonZombieFlags:     0xaabbcc00,
+		SpellFlags:                 [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0xaabbcc00},
 		WeaponEquipFlags:           uint32(object.WeaponStaffFireball),
 		EquippedWeaponPE32:         0xec213490,
 		UnarmedAttackAnimationWord: 0x11223344,
@@ -184,8 +184,8 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	if useCalls != 1 || useData.Charge != 1 {
 		t.Fatalf("NPC wand use = calls:%d charge:%d, want 1/1", useCalls, useData.Charge)
 	}
-	if update.AnimationFrame != 1 || update.SpellSummonZombieFlags != 0xaabbcc00 || update.UnarmedAttackAnimationWord != 0x11223344 {
-		t.Fatalf("NPC wand state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
+	if update.AnimationFrame != 1 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0xaabbcc00 || update.UnarmedAttackAnimationWord != 0x11223344 {
+		t.Fatalf("NPC wand state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord)
 	}
 	if weapon.WorldPosition != unit.WorldPosition || weapon.PreviousPosition != unit.WorldPosition {
 		t.Fatalf("NPC wand position = current:%+v previous:%+v, want %+v",
@@ -234,7 +234,7 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 	}
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
-		SpellSummonZombieFlags:     0x55667700,
+		SpellFlags:                 [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0x55667700},
 		WeaponEquipFlags:           uint32(object.WeaponStaffSulphorousFlare),
 		EquippedWeaponPE32:         0xec213490,
 		UnarmedAttackAnimationWord: 0xaabbcc44,
@@ -294,8 +294,8 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 		t.Fatalf("NPC exhausted wand equipment = flags:%#x field516:%#x, want 0/0",
 			update.WeaponEquipFlags, update.EquippedWeaponPE32)
 	}
-	if update.AnimationFrame != 1 || update.SpellSummonZombieFlags != 0x55667700 || update.UnarmedAttackAnimationWord != 0xaabbcc00 {
-		t.Fatalf("NPC exhausted wand state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
+	if update.AnimationFrame != 1 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x55667700 || update.UnarmedAttackAnimationWord != 0xaabbcc00 {
+		t.Fatalf("NPC exhausted wand state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -339,7 +339,7 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	unit.Shape.Circle.RadiusSquared = 25
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
-		SpellSummonZombieFlags:     0x55667701,
+		SpellFlags:                 [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0x55667701},
 		AnimationFrame:             1,
 		WeaponEquipFlags:           uint32(object.WeaponStaff),
 		EquippedWeaponPE32:         0xf6b88ee0,
@@ -377,8 +377,8 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	if got := playerAttackNativeEntry538960(unit); got != 1 {
 		t.Fatalf("NPC staff attack result = %d, want active middle frame", got)
 	}
-	if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x55667701 || update.UnarmedAttackAnimationWord != 0x99aabbcc {
-		t.Fatalf("NPC staff state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
+	if update.AnimationFrame != 2 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x55667701 || update.UnarmedAttackAnimationWord != 0x99aabbcc {
+		t.Fatalf("NPC staff state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord)
 	}
 	if bridge.wallDamageCalls != 1 || bridge.wallDamageAttacker != weapon {
 		t.Fatalf("NPC staff wall damage = calls:%d attacker:%p, want 1/%p",

@@ -424,7 +424,7 @@ func monsterXferEscortTargetName529125(cf *cryptfile.CryptFile, ud *server.Monst
 }
 
 func monsterXferDefinitionSpells528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int) error {
-	spells := unsafe.Slice(&ud.SpellInvalidFlags, server.SpellsMax)
+	spells := ud.SpellFlags[:]
 	if version < 34 {
 		var data [4 * server.SpellsMax]byte
 		if !cf.ReadOnly() {

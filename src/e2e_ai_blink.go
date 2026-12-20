@@ -116,7 +116,7 @@ func (f *e2eAIBlinkFixture) configure() {
 	// only; never select an enemy, inject an action/path/cast, move either unit,
 	// reset recent-move timers, or adjust duration/teleport output.
 	f.update.StatusFlags |= object.MonStatusCanCastSpells
-	f.update.SpellBlinkFlags = 1
+	f.update.SpellFlags[spell.SPELL_BLINK] = 1
 	f.update.RetreatSpellCooldownMin, f.update.RetreatSpellCooldownMax = 300, 300
 	f.update.FleeRange = float32(server.ObjectDistance4E6C00(target, host)*2 + 64)
 	f.castSound = noxServer.Spells.DefByInd(spell.SPELL_BLINK).GetCastSound()

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy"
@@ -68,7 +69,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			e2eError(fmt.Errorf("stock NPC animation data mismatch: %s count=%d duration=%d", item, frameCount, duration))
 			return
 		}
-		oldWord = f.enemy.UpdateDataMonster().SpellSummonZombieFlags
+		oldWord = f.enemy.UpdateDataMonster().SpellFlags[spell.SPELL_SUMMON_ZOMBIE]
 		previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.DamageFrame
 		active = true
 		noxServer.TickHook(func() {
@@ -94,7 +95,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			}
 			frame := noxServer.Frame() - 1
 			elapsed := frame - cycle.start
-			if update.SpellSummonZombieFlags != oldWord {
+			if update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != oldWord {
 				e2eError(fmt.Errorf("NPC %s animation wrote unrelated DWORD +1924", item))
 				return
 			}

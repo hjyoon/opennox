@@ -1,6 +1,10 @@
 package server
 
-import noxflags "github.com/opennox/opennox/v1/common/flags"
+import (
+	"github.com/opennox/libs/spell"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+)
 
 type monsterAutoSpellsKind54C0C0 uint8
 
@@ -35,16 +39,16 @@ func monsterAutoSpells54C0C0(
 	switch kind {
 	case monsterAutoSpellsUrchinShaman54C0C0:
 		update.SpellPower = 2
-		update.SpellInversionFlags = 0x08000000
+		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
 		update.InversionCooldownMin = 0
 		update.InversionCooldownMax = fps >> 1
-		update.SpellConfuseFlags = 0x20000000
+		update.SpellFlags[spell.SPELL_CONFUSE] = 0x20000000
 		update.OffensiveSpellCooldownMin = 3 * fps
 		update.RelatedSpellCooldownMin = 0
 		update.OffensiveSpellCooldownMax = 5 * fps
-		update.SpellPixieSwarmFlags = 0x40000000
-		update.SpellMeteorFlags = 0x40000000
-		update.SpellPushFlags = 0x80000000
+		update.SpellFlags[spell.SPELL_PIXIE_SWARM] = 0x40000000
+		update.SpellFlags[spell.SPELL_METEOR] = 0x40000000
+		update.SpellFlags[spell.SPELL_PUSH] = 0x80000000
 		update.RelatedSpellCooldownMax = 3 * fps
 		update.RetreatSpellCooldownMin = fps
 		ret = fps
@@ -53,69 +57,69 @@ func monsterAutoSpells54C0C0(
 		return ret
 	case monsterAutoSpellsWizard54C0C0:
 		update.SpellPower = 3
-		update.SpellCounterspellFlags = 0x08000000
-		update.SpellInversionFlags = 0x08000000
-		update.SpellInvisibilityFlags = 0x10000000
-		update.SpellSlowFlags = 0x20000000
-		update.SpellFireballFlags = 0x40000000
-		update.SpellMagicMissileFlags = 0x40000000
-		update.SpellChainLightningFlags = 0x40000000
-		update.SpellLightningFlags = 0x40000000
-		update.SpellBlinkFlags = 0x80000000
+		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
+		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
+		update.SpellFlags[spell.SPELL_INVISIBILITY] = 0x10000000
+		update.SpellFlags[spell.SPELL_SLOW] = 0x20000000
+		update.SpellFlags[spell.SPELL_FIREBALL] = 0x40000000
+		update.SpellFlags[spell.SPELL_MAGIC_MISSILE] = 0x40000000
+		update.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] = 0x40000000
+		update.SpellFlags[spell.SPELL_LIGHTNING] = 0x40000000
+		update.SpellFlags[spell.SPELL_BLINK] = 0x80000000
 		ret = 0
 	case monsterAutoSpellsBeholder54C0C0:
 		update.SpellPower = 3
-		update.SpellLightningFlags = 0x40000000
+		update.SpellFlags[spell.SPELL_LIGHTNING] = 0x40000000
 		if !quest {
-			update.SpellBlinkFlags = 0x80000000
+			update.SpellFlags[spell.SPELL_BLINK] = 0x80000000
 			ret = 0
 		} else {
 			ret = 1
 		}
 	case monsterAutoSpellsLich54C0C0:
 		update.SpellPower = 3
-		update.SpellCounterspellFlags = 0x08000000
-		update.SpellInversionFlags = 0x08000000
-		update.SpellShockFlags = 0x10000000
-		update.SpellSlowFlags = 0x20000000
-		update.SpellFumbleFlags = 0x20000000
-		update.SpellInvisibilityFlags = 0x80000000
-		update.SpellFireballFlags = 0x40000000
-		update.SpellChainLightningFlags = 0x40000000
-		update.SpellLightningFlags = 0x40000000
+		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
+		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
+		update.SpellFlags[spell.SPELL_SHOCK] = 0x10000000
+		update.SpellFlags[spell.SPELL_SLOW] = 0x20000000
+		update.SpellFlags[spell.SPELL_FUMBLE] = 0x20000000
+		update.SpellFlags[spell.SPELL_INVISIBILITY] = 0x80000000
+		update.SpellFlags[spell.SPELL_FIREBALL] = 0x40000000
+		update.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] = 0x40000000
+		update.SpellFlags[spell.SPELL_LIGHTNING] = 0x40000000
 		ret = 0
 	case monsterAutoSpellsLichLord54C0C0:
 		update.SpellPower = 3
-		update.SpellCounterspellFlags = 0x08000000
-		update.SpellInversionFlags = 0x08000000
-		update.SpellShockFlags = 0x10000000
+		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
+		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
+		update.SpellFlags[spell.SPELL_SHOCK] = 0x10000000
 		update.RelatedSpellCooldownMin = 3 * fps
-		update.SpellForceOfNatureFlags = 0x40000000
-		update.SpellInvisibilityFlags = 0x80000000
+		update.SpellFlags[spell.SPELL_FORCE_OF_NATURE] = 0x40000000
+		update.SpellFlags[spell.SPELL_INVISIBILITY] = 0x80000000
 		ret = fps
 		setMonsterAutoSpellsInitialized54C0C0(update)
 		update.RelatedSpellCooldownMax = 5 * fps
 		return ret
 	case monsterAutoSpellsDemon54C0C0:
 		update.SpellPower = 3
-		update.SpellCounterspellFlags = 0x08000000
-		update.SpellStunFlags = 0x20000000
-		update.SpellFireballFlags = 0x40000000
-		update.SpellCleansingFlameFlags = 0x40000000
-		update.SpellInvisibilityFlags = 0x80000000
+		update.SpellFlags[spell.SPELL_COUNTERSPELL] = 0x08000000
+		update.SpellFlags[spell.SPELL_STUN] = 0x20000000
+		update.SpellFlags[spell.SPELL_FIREBALL] = 0x40000000
+		update.SpellFlags[spell.SPELL_CLEANSING_FLAME] = 0x40000000
+		update.SpellFlags[spell.SPELL_INVISIBILITY] = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWizardGreen54C0C0:
 		update.SpellPower = 3
-		update.SpellInversionFlags = 0x08000000
-		update.SpellConfuseFlags = 0x20000000
-		update.SpellPixieSwarmFlags = 0x40000000
-		update.SpellPoisonFlags = 0x40000000
-		update.SpellMagicMissileFlags = 0x40000000
-		update.SpellBlinkFlags = 0x80000000
+		update.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
+		update.SpellFlags[spell.SPELL_CONFUSE] = 0x20000000
+		update.SpellFlags[spell.SPELL_PIXIE_SWARM] = 0x40000000
+		update.SpellFlags[spell.SPELL_POISON] = 0x40000000
+		update.SpellFlags[spell.SPELL_MAGIC_MISSILE] = 0x40000000
+		update.SpellFlags[spell.SPELL_BLINK] = 0x80000000
 		ret = 0
 	case monsterAutoSpellsWillOWisp54C0C0:
 		update.SpellPower = 3
-		update.SpellChainLightningFlags = 0x40000000
+		update.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] = 0x40000000
 	}
 	setMonsterAutoSpellsInitialized54C0C0(update)
 	return ret

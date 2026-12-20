@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -91,7 +92,7 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 	runtime.guardStimulusDone = true
 	// Missing services are not evidence that an optional Blink was skipped.
 	// The production runtime binds both; incomplete callers remain conservative.
-	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellBlinkFlags != 0 &&
+	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellFlags[spell.SPELL_BLINK] != 0 &&
 		!unit.HasEnchant(ENCHANT_ANTI_MAGIC) &&
 		(runtime.CastSpell == nil || runtime.RandomInt == nil && s.Rand.Logic == nil) {
 		return false

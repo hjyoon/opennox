@@ -89,9 +89,12 @@ func compareMonsterInversion5408D0(t *testing.T, in monsterInversionInput5408D0,
 	if in.CanCast {
 		update.StatusFlags = object.MonStatusCanCastSpells
 	}
-	flags := unsafe.Slice(&update.SpellInvalidFlags, server.SpellsMax+1)
 	for _, id := range in.Spells {
-		flags[id] = 0x08000000
+		if id == server.SpellsMax {
+			update.UseDefaultSpells = 0x08000000
+		} else {
+			update.SpellFlags[id] = 0x08000000
+		}
 	}
 	unit := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(12.5, -3.75),
 		UpdateData: unsafe.Pointer(update)})

@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
@@ -28,7 +29,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			u.RetreatSpellReadyFrame = 0x80000000
 		}, 20, flee},
 		{"no-cast-ability", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.StatusFlags = 0 }, 20, flee},
-		{"empty-blink-slot", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.SpellBlinkFlags = 0 }, 20, flee},
+		{"empty-blink-slot", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.SpellFlags[spell.SPELL_BLINK] = 0 }, 20, flee},
 		{"anti-magic-falls-back", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.Buffs = 1 << ENCHANT_ANTI_MAGIC }, 20, flee},
 		{"half-range-equality", nil, 32.5, flee},
 		// 005475D5 FSTS uses ToZero: the cached word is below 32.5.
@@ -74,7 +75,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 		{"no-enemy", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.CurrentEnemy = nil }, 20, reject},
 		{"existing-flee-blocks-only-fallback", func(_ *Server, _ *Object, u *MonsterUpdateData) {
 			u.AIStack[0].Action = uint32(ai.ACTION_FLEE)
-			u.SpellBlinkFlags = 0
+			u.SpellFlags[spell.SPELL_BLINK] = 0
 		}, 20, reject},
 		{"enabled-not-a-branch-gate", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.ObjFlags &^= object.FlagEnabled }, 20, blink},
 		{"destroyed-not-a-branch-gate", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.ObjFlags |= object.FlagDestroyed }, 20, blink},
@@ -83,7 +84,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, update, _ := newMonsterMainFleeTest547210(t)
-			update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 0x80000000
+			update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 0x80000000
 			update.RetreatSpellReadyFrame, update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = s.Frame(), 5, 5
 			if tc.setup != nil {
 				tc.setup(s, unit, update)
@@ -141,7 +142,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 
 func TestMonsterMainThreatFlee547210ChargesCachedCooldownAfterCastAndRandom(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
-	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 1
 	update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 1, 2
 	replacement := new(MonsterUpdateData)
 	replacement.RetreatSpellReadyFrame = 0x12345678
@@ -263,7 +264,7 @@ func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 
 func TestMonsterMainThreatFlee547210MissingImmediateServiceDoesNotScheduleFlee(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
-	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
+	update.StatusFlags, update.SpellFlags[spell.SPELL_BLINK] = object.MonStatusCanCastSpells, 1
 	stack, deadline := update.AIStack, update.RetreatSpellReadyFrame
 	if s.monsterMainThreatFlee547210(unit, update, nil, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 5 }}) ||
 		update.AIStack != stack || update.RetreatSpellReadyFrame != deadline {

@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/libs/spell"
+)
 
 // PlayerBotCreate4FA700 implements the raw public constructor. Cache the
 // player record before allocation and world lookups, which may replace the
@@ -62,49 +66,49 @@ func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint3
 		return class - 2
 	}
 	monster.FleeRange = 50
-	monster.SpellInversionFlags = 0x08000000
+	monster.SpellFlags[spell.SPELL_INVERSION] = 0x08000000
 	monster.StatusFlags |= 0x20
 	monster.InversionCooldownMin = 0
 	rate := rt.FPS()
 	if class == 2 {
-		monster.SpellPixieSwarmFlags = 0x10000000
+		monster.SpellFlags[spell.SPELL_PIXIE_SWARM] = 0x10000000
 	}
 	monster.InversionCooldownMax = uint16(rate >> 1)
 	monster.SelfBuffCooldownMin = 0
 	if class == 1 {
-		monster.SpellShieldFlags = 0x10000000
-		monster.SpellHasteFlags = 0x10000000
-		monster.SpellInvisibilityFlags = 0x10000000
+		monster.SpellFlags[spell.SPELL_SHIELD] = 0x10000000
+		monster.SpellFlags[spell.SPELL_HASTE] = 0x10000000
+		monster.SpellFlags[spell.SPELL_INVISIBILITY] = 0x10000000
 		monster.SelfBuffCooldownMax = uint16(rt.FPS())
-		monster.SpellConfuseFlags = 0x20000000
-		monster.SpellFumbleFlags = 0x20000000
+		monster.SpellFlags[spell.SPELL_CONFUSE] = 0x20000000
+		monster.SpellFlags[spell.SPELL_FUMBLE] = 0x20000000
 	} else {
 		monster.SelfBuffCooldownMax = 6 * uint16(rt.FPS())
-		monster.SpellPoisonFlags = 0x20000000
-		monster.SpellStunFlags = 0x20000000
+		monster.SpellFlags[spell.SPELL_POISON] = 0x20000000
+		monster.SpellFlags[spell.SPELL_STUN] = 0x20000000
 	}
 	monster.OffensiveSpellCooldownMin = 3 * uint16(rt.FPS())
 	monster.OffensiveSpellCooldownMax = 30 * uint16(rt.FPS())
 	if class == 1 {
 		switch chance := rt.Random(0, 100); {
 		case chance < 33:
-			monster.SpellFireballFlags = 0x40000000
+			monster.SpellFlags[spell.SPELL_FIREBALL] = 0x40000000
 		case chance < 66:
-			monster.SpellDeathRayFlags = 0x40000000
+			monster.SpellFlags[spell.SPELL_DEATH_RAY] = 0x40000000
 		default:
-			monster.SpellChainLightningFlags = 0x40000000
-			monster.SpellMagicMissileFlags = 0x40000000
+			monster.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] = 0x40000000
+			monster.SpellFlags[spell.SPELL_MAGIC_MISSILE] = 0x40000000
 		}
 	} else {
-		monster.SpellFistFlags = 0x40000000
-		monster.SpellMeteorFlags = 0x40000000
-		monster.SpellSummonEmberDemonFlags = 0x40000000
-		monster.SpellSummonEvilCherubFlags = 0x40000000
-		monster.SpellSummonOgreBruteFlags = 0x40000000
+		monster.SpellFlags[spell.SPELL_FIST] = 0x40000000
+		monster.SpellFlags[spell.SPELL_METEOR] = 0x40000000
+		monster.SpellFlags[spell.SPELL_SUMMON_EMBER_DEMON] = 0x40000000
+		monster.SpellFlags[spell.SPELL_SUMMON_EVIL_CHERUB] = 0x40000000
+		monster.SpellFlags[spell.SPELL_SUMMON_OGRE_BRUTE] = 0x40000000
 	}
 	monster.RelatedSpellCooldownMin = 0
 	rate = rt.FPS()
-	monster.SpellBlinkFlags = 0x80000000
+	monster.SpellFlags[spell.SPELL_BLINK] = 0x80000000
 	monster.RetreatSpellCooldownMin = 0
 	monster.RelatedSpellCooldownMax = 2 * uint16(rate)
 	result := rt.FPS()

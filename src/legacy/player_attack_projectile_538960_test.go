@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
@@ -101,7 +102,7 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 	unit.Shape.Circle.Radius = 6
 	update := &server.MonsterUpdateData{
 		NPCStrength:                25,
-		SpellSummonZombieFlags:     0xaabbcc01,
+		SpellFlags:                 [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0xaabbcc01},
 		AnimationFrame:             1,
 		WeaponEquipFlags:           uint32(object.WeaponChakram),
 		UnarmedAttackAnimationWord: 0x11223344,
@@ -195,8 +196,8 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 		t.Fatalf("round chakram state = reflections:%d owner:%+v return:%d",
 			projectileData.Reflections, projectileData.OwnerPos, projectileData.ReturnState)
 	}
-	if audio != sound.ID(891) || update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0xaabbcc01 || update.UnarmedAttackAnimationWord != 0x11223344 {
-		t.Fatalf("round chakram result state = audio:%d frame:%d unrelated:%#x animation:%#x", audio, update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
+	if audio != sound.ID(891) || update.AnimationFrame != 2 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0xaabbcc01 || update.UnarmedAttackAnimationWord != 0x11223344 {
+		t.Fatalf("round chakram result state = audio:%d frame:%d unrelated:%#x animation:%#x", audio, update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -244,10 +245,10 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 			unit.Shape.Kind = server.ShapeKindCircle
 			unit.Shape.Circle.Radius = 5
 			update := &server.MonsterUpdateData{
-				NPCStrength:            20,
-				SpellSummonZombieFlags: 0x33445500 | uint32(tc.previous),
-				AnimationFrame:         tc.previous,
-				WeaponEquipFlags:       uint32(tc.weaponFlag),
+				NPCStrength:      20,
+				SpellFlags:       [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0x33445500 | uint32(tc.previous)},
+				AnimationFrame:   tc.previous,
+				WeaponEquipFlags: uint32(tc.weaponFlag),
 			}
 			weaponAmmo := &server.AmmoUseData{}
 			weaponAttrs := &server.ModifierInitData{}
@@ -365,8 +366,8 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 			if quiverAmmo.RemainingCharges != 5 {
 				t.Fatalf("%s NPC quiver charge = %d, want unchanged 5", tc.name, quiverAmmo.RemainingCharges)
 			}
-			if update.AnimationFrame != tc.wantStored || update.SpellSummonZombieFlags != 0x33445500|uint32(tc.previous) {
-				t.Fatalf("%s stored frame/unrelated = %d/%#x, want %d/unchanged", tc.name, update.AnimationFrame, update.SpellSummonZombieFlags, tc.wantStored)
+			if update.AnimationFrame != tc.wantStored || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x33445500|uint32(tc.previous) {
+				t.Fatalf("%s stored frame/unrelated = %d/%#x, want %d/unchanged", tc.name, update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], tc.wantStored)
 			}
 			cosine, sine := server.SinCosDir(byte(unit.FacingDirection))
 			if projectile.HorizontalVelocity != types.Ptf(cosine*projectile.MovementSpeed, sine*projectile.MovementSpeed) ||
@@ -398,10 +399,10 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 8
 	update := &server.MonsterUpdateData{
-		NPCStrength:            30,
-		SpellSummonZombieFlags: 0x77889901,
-		AnimationFrame:         1,
-		WeaponEquipFlags:       uint32(object.WeaponShuriken),
+		NPCStrength:      30,
+		SpellFlags:       [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0x77889901},
+		AnimationFrame:   1,
+		WeaponEquipFlags: uint32(object.WeaponShuriken),
 	}
 	ammo := &server.AmmoUseData{RemainingCharges: 1}
 	weapon := &server.Object{
@@ -495,8 +496,8 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 		t.Fatalf("fan chakram result = trace:%d owner:%p delete:%p equip:%p charge:%d audio:%d",
 			traceFlags, collide.FiringOwner, deleted, equipped, ammo.RemainingCharges, audio)
 	}
-	if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x77889901 {
-		t.Fatalf("fan chakram stored frame/unrelated = %d/%#x, want 2/unchanged", update.AnimationFrame, update.SpellSummonZombieFlags)
+	if update.AnimationFrame != 2 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x77889901 {
+		t.Fatalf("fan chakram stored frame/unrelated = %d/%#x, want 2/unchanged", update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE])
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)

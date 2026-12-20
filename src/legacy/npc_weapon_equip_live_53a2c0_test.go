@@ -12,6 +12,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 
@@ -116,7 +117,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			}
 			update.WeaponEquipFlags, update.ArmorEquipFlags = 0x102, 0x89abcdef
 			update.EquippedWeaponPE32, update.UnarmedAttackAnimationWord = 0x2468ace0, 0x55667788
-			update.SpellSummonZombieFlags, update.ArmorAbsorptionBits = 0xcafebabe, 0x3f400000
+			update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.ArmorAbsorptionBits = 0xcafebabe, 0x3f400000
 			update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 0x91, 0x82, 0x73, 0x64
 
 			var items [4]*server.Object

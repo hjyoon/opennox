@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 )
 
@@ -37,19 +38,19 @@ func (s *Server) questNecroSpawnNativeHooks51A7A0(position *types.Pointf, r Ques
 			case 340:
 				update.InitialAction = value
 			case 411:
-				update.SpellInvisibilityFlags = value
+				update.SpellFlags[spell.SPELL_INVISIBILITY] = value
 			case 423:
-				update.SpellShieldFlags = value
+				update.SpellFlags[spell.SPELL_SHIELD] = value
 			case 326:
 				update.Aggression = math.Float32frombits(value)
 			case 510:
 				update.SpellPower = value
 			case 410:
-				update.SpellInversionFlags = value
+				update.SpellFlags[spell.SPELL_INVERSION] = value
 			case 444:
-				update.SpellSlowFlags = value
+				update.SpellFlags[spell.SPELL_SLOW] = value
 			case 415:
-				update.SpellChainLightningFlags = value
+				update.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] = value
 			default:
 				panic("invalid Quest necromancer AI field")
 			}

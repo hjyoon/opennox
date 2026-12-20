@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
@@ -42,7 +43,7 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 	if distance >= fleeRange {
 		return false
 	}
-	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellBlinkFlags != 0 &&
+	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellFlags[spell.SPELL_BLINK] != 0 &&
 		!unit.HasEnchant(ENCHANT_ANTI_MAGIC) && s.Frame() >= update.RetreatSpellReadyFrame &&
 		fleeRange*0.5 > spilledDistance {
 		random := runtime.RandomInt

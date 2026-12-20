@@ -94,7 +94,7 @@ func (f *e2eAIRetreatFixture) configure() {
 	// select an enemy, push an action, damage/heal a unit, reset a timer, change
 	// spell definitions or write the buff/network/animation result.
 	f.update.StatusFlags |= object.MonStatusCanCastSpells
-	*(*uint32)(unsafe.Add(unsafe.Pointer(&f.update.SpellInvalidFlags), 4*uintptr(e2eAIRetreatSpell))) |= 0x80000000
+	f.update.SpellFlags[e2eAIRetreatSpell] |= 0x80000000
 	f.update.RetreatSpellCooldownMin, f.update.RetreatSpellCooldownMax = 300, 300
 	asObjectS(target).SetRetreatLevel(0.98)
 	asObjectS(target).SetRegroupLevel(1)

@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
@@ -46,7 +45,7 @@ func TestMonsterXferNamedSpellsKeepOriginalInvalidSlot528DB0(t *testing.T) {
 	if err := monsterXferDefinitionSpells528DB0(cf, &data, 64); err != nil {
 		t.Fatal(err)
 	}
-	slots := unsafe.Slice(&data.SpellInvalidFlags, server.SpellsMax)
+	slots := data.SpellFlags[:]
 	if slots[0] != 0x65432102 || slots[spell.SPELL_SUMMON_LICH] != 0x65432101 {
 		t.Fatalf("spell slots zero=%#x lich=%#x", slots[0], slots[spell.SPELL_SUMMON_LICH])
 	}

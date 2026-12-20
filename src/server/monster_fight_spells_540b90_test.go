@@ -20,13 +20,21 @@ func monsterFightSpellTestUnit540B90(t *testing.T) (*Object, *MonsterUpdateData)
 }
 
 func monsterFightSetSpellFlag540B90(update *MonsterUpdateData, id spell.ID, mask uint32) {
-	unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(id)-1] = mask
+	update.SpellFlags[id] = mask
 }
 
 func TestMonsterFightSpellFlag540B90ExactFieldSpan(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.SpellAnchorFlags = 0x11111111
-	update.SpellTeleportToMarkerFlags = 0x88888888
+	start := unsafe.Offsetof(update.SpellFlags)
+	size := unsafe.Sizeof(update.SpellFlags)
+	if unsafe.Sizeof(uintptr(0)) == 4 && start != 0x5D0 {
+		t.Fatalf("PE32 spell table offset = %#x, want 0x5D0", start)
+	}
+	if next := unsafe.Offsetof(update.UseDefaultSpells); size != 0x224 || next != start+size {
+		t.Fatalf("spell table size = %#x, next field delta = %#x, want 0x224", size, next-start)
+	}
+	update.SpellFlags[spell.SPELL_ANCHOR] = 0x11111111
+	update.SpellFlags[spell.SPELL_TELEPORT_TO_MARKER] = 0x88888888
 	if got := monsterFightSpellFlag540B90(update, 1); got != 0x11111111 {
 		t.Fatalf("spell 1 flag = %#x", got)
 	}

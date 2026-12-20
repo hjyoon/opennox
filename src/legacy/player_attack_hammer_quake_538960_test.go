@@ -10,6 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
@@ -57,7 +58,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	unit.Shape.Circle.Radius = 5
 	unit.Shape.Circle.RadiusSquared = 25
 	update := &server.MonsterUpdateData{
-		NPCStrength: 37, SpellSummonZombieFlags: 0x55667701,
+		NPCStrength: 37, SpellFlags: [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0x55667701},
 		WeaponEquipFlags: 0x4000, EquippedWeaponPE32: 0xf6b88ee0, UnarmedAttackAnimationWord: 0x99aabbcc,
 	}
 	weapon := &server.Object{
@@ -128,13 +129,13 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		{"magnitude twenty", 200, [5]int{20, 14, 0, -1, -1}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			update.NPCStrength, update.SpellSummonZombieFlags = tc.strength, 0x55667701
+			update.NPCStrength, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] = tc.strength, 0x55667701
 			update.AnimationFrame = 1
 			if got := playerAttackNativeEntry538960(unit); got != 1 {
 				t.Fatalf("NPC hammer attack = %d, want active middle frame", got)
 			}
-			if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x55667701 || update.UnarmedAttackAnimationWord != 0x99aabbcc {
-				t.Fatalf("NPC hammer state = %d/%#x/%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
+			if update.AnimationFrame != 2 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x55667701 || update.UnarmedAttackAnimationWord != 0x99aabbcc {
+				t.Fatalf("NPC hammer state = %d/%#x/%#x", update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord)
 			}
 			for i, player := range players {
 				var want []byte
@@ -218,7 +219,7 @@ func TestPlayerAttackExport538960WarHammerTruncatesAllStrengthBytes(t *testing.T
 	playerUpdate.Player, player.PlayerUnit = player, playerUnit
 	player.ViewCenterPos = unit.WorldPosition
 	for strength := 0; strength <= math.MaxUint8; strength++ {
-		update.NPCStrength, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
+		update.NPCStrength, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] = uint32(strength), 0x55667701
 		update.AnimationFrame = 1
 		if got := playerAttackNativeEntry538960(unit); got != 1 {
 			t.Fatalf("strength %d attack = %d, want active middle frame", strength, got)
@@ -230,8 +231,8 @@ func TestPlayerAttackExport538960WarHammerTruncatesAllStrengthBytes(t *testing.T
 		if !bytes.Equal(got, want) {
 			t.Errorf("strength %d quake packet = % x, want % x", strength, got, want)
 		}
-		if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x55667701 {
-			t.Fatalf("strength %d frame/unrelated = %d/%#x", strength, update.AnimationFrame, update.SpellSummonZombieFlags)
+		if update.AnimationFrame != 2 || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0x55667701 {
+			t.Fatalf("strength %d frame/unrelated = %d/%#x", strength, update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE])
 		}
 	}
 	if bridge.wallDamageCalls != 256 || bridge.wallDamageAttacker != weapon {

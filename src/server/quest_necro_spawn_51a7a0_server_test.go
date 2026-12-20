@@ -6,13 +6,14 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 )
 
 func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	srv := new(Server)
 	definition := &MonsterDef{QuestHealth: 25}
-	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, SpellAimAccuracy: 0.75}
+	update := &MonsterUpdateData{MonsterDef: definition, SpellFlags: [SpellsMax]uint32{spell.SPELL_DEATH_RAY: 1234}, SpellAimAccuracy: 0.75}
 	health := &HealthData{Cur: 7, Max: 9, Baseline: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
@@ -73,9 +74,9 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	}
 	questNecroSpawn51A7A0(h)
 	if health.Cur != 37 || health.Max != 37 || health.Baseline != 0x1234 || update.MonsterDef != definition ||
-		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
-		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 1 || update.SpellInversionFlags != 0x08000000 ||
-		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.SpellAimAccuracy != 0.75 ||
+		update.InitialAction != 4 || update.SpellFlags[spell.SPELL_INVISIBILITY] != 0x10000000 || update.SpellFlags[spell.SPELL_SHIELD] != 0x10000000 ||
+		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 1 || update.SpellFlags[spell.SPELL_INVERSION] != 0x08000000 ||
+		update.SpellFlags[spell.SPELL_SLOW] != 0x20000000 || update.SpellFlags[spell.SPELL_CHAIN_LIGHTNING] != 0x40000000 || update.SpellFlags[spell.SPELL_DEATH_RAY] != 1234 || update.SpellAimAccuracy != 0.75 ||
 		(*MonsterUpdateData)(unit.UpdateData).InitialAction != 0 || !reflect.DeepEqual(trace, []string{"create", "stage", "reward", "inventory", "free"}) {
 		t.Fatalf("native fields health=%+v update=%+v trace=%v", health, update, trace)
 	}

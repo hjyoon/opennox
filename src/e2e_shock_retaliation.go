@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -116,7 +117,7 @@ func (f *e2eShockRetaliationFixture) prepare() {
 				e2eError(fmt.Errorf("Shock did not use the real NPC melee animation"))
 				return
 			}
-			e2eLog.Printf("SHOCK NPC MELEE FRAME: elapsed=%d stored-frame=%d weapon=%p", noxServer.Frame()-f.attacker.StateFrame, uint8(f.attacker.UpdateDataMonster().SpellSummonZombieFlags), f.weapon)
+			e2eLog.Printf("SHOCK NPC MELEE FRAME: elapsed=%d stored-frame=%d weapon=%p", noxServer.Frame()-f.attacker.StateFrame, uint8(f.attacker.UpdateDataMonster().SpellFlags[spell.SPELL_SUMMON_ZOMBIE]), f.weapon)
 		}
 	})
 	noxServer.TickHook(f.observe)

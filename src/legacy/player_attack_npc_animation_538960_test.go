@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
@@ -43,7 +44,7 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 				t.Cleanup(func() { GetServer, playerAnimFrames4F9F90 = oldServer, oldFrames })
 				unit := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), WorldPosition: types.Ptf(321, 654)}
 				unit.Shape.Kind, unit.Shape.Circle.Radius = server.ShapeKindCircle, 5
-				update := &server.MonsterUpdateData{NPCStrength: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, UnarmedAttackAnimationWord: 0x99aabbcc}
+				update := &server.MonsterUpdateData{NPCStrength: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellFlags: [server.SpellsMax]uint32{spell.SPELL_SUMMON_ZOMBIE: 0xdeadbeef}, UnarmedAttackAnimationWord: 0x99aabbcc}
 				weapon := &server.Object{TypeInd: 0x1234, ObjClass: weaponKind.class, ObjSubClass: object.SubClass(weaponKind.flag), ObjFlags: object.FlagEquipped, InvHolder: unit}
 				modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), RequiredStrength: 20, DamageCoefficientOrArmor: 1.5, Range: 40, MinimumDamage: 10}
 				unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon
@@ -67,8 +68,8 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 						// midpoint hit; the byte also feeds NPC network packets.
 						for repeat := 0; repeat < 2; repeat++ {
 							got := playerAttackNativeEntry538960(unit)
-							if got != wantResult || update.AnimationFrame != wantFrame || update.SpellSummonZombieFlags != 0xdeadbeef || update.UnarmedAttackAnimationWord != 0x99aabbcc {
-								t.Fatalf("cycle=%d tick=%d repeat=%d result=%d frame=%d unrelated=%#x animation=%#x want=%d/%d/unchanged", cycle, tick, repeat, got, update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord, wantResult, wantFrame)
+							if got != wantResult || update.AnimationFrame != wantFrame || update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE] != 0xdeadbeef || update.UnarmedAttackAnimationWord != 0x99aabbcc {
+								t.Fatalf("cycle=%d tick=%d repeat=%d result=%d frame=%d unrelated=%#x animation=%#x want=%d/%d/unchanged", cycle, tick, repeat, got, update.AnimationFrame, update.SpellFlags[spell.SPELL_SUMMON_ZOMBIE], update.UnarmedAttackAnimationWord, wantResult, wantFrame)
 							}
 						}
 					}

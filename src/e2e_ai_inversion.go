@@ -126,15 +126,15 @@ func (f *e2eAIInversionFixture) prepare() {
 func (f *e2eAIInversionFixture) begin() {
 	ud := f.defender.UpdateDataMonster()
 	if !e2eObjectInWorld(f.defender) || ud.MonsterDef == nil ||
-		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.SpellInversionFlags&0x08000000 == 0 ||
+		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.SpellFlags[spell.SPELL_INVERSION]&0x08000000 == 0 ||
 		f.defender.Buffs != 0 || !noxServer.S().IsEnemyTo(f.defender, f.host) ||
 		!noxServer.MapTraceRay(f.host.WorldPosition, f.defender.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.defender))) == nil {
-		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.SpellInversionFlags, f.defender.Buffs, ud.GetAIStack()))
+		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.SpellFlags[spell.SPELL_INVERSION], f.defender.Buffs, ud.GetAIStack()))
 		return
 	}
 	f.start, f.active = noxServer.Frame(), true
-	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.SpellInversionFlags, ud.InversionReadyFrame, ud.InversionCooldownMin, ud.InversionCooldownMax, ud.MonsterDef.MissileAttackFrame, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
+	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.SpellFlags[spell.SPELL_INVERSION], ud.InversionReadyFrame, ud.InversionCooldownMin, ud.InversionCooldownMax, ud.MonsterDef.MissileAttackFrame, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
 	f.fire()
 }
 

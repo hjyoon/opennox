@@ -1,6 +1,12 @@
 package server
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/spell"
+)
+
+const playerBotSpellFlagsOffset4FABC0 = unsafe.Offsetof(MonsterUpdateData{}.SpellFlags)
 
 // The original signed index addresses a word at 24*(index+23). Preserve
 // every read inside its 2200-byte monster record when native pointer fields
@@ -48,29 +54,29 @@ var playerBotActionWords4FABC0 = [92]struct {
 	59: {unsafe.Offsetof(MonsterUpdateData{}.EscortTargetName) + 52, false},
 	60: {unsafe.Offsetof(MonsterUpdateData{}.StatusFlags) + 0, false},
 	61: {unsafe.Offsetof(MonsterUpdateData{}.OffensiveSpellCooldownMin) + 0, false},
-	62: {unsafe.Offsetof(MonsterUpdateData{}.SpellInvalidFlags) + 0, false},
-	63: {unsafe.Offsetof(MonsterUpdateData{}.SpellCancelFlags) + 0, false},
-	64: {unsafe.Offsetof(MonsterUpdateData{}.SpellConfuseFlags) + 0, false},
-	65: {unsafe.Offsetof(MonsterUpdateData{}.SpellDetonateFlags) + 0, false},
-	66: {unsafe.Offsetof(MonsterUpdateData{}.SpellLightningFlags) + 0, false},
-	67: {unsafe.Offsetof(MonsterUpdateData{}.SpellForceFieldFlags) + 0, false},
-	68: {unsafe.Offsetof(MonsterUpdateData{}.SpellHasteFlags) + 0, false},
-	69: {unsafe.Offsetof(MonsterUpdateData{}.SpellLightFlags) + 0, false},
-	70: {unsafe.Offsetof(MonsterUpdateData{}.SpellMark3Flags) + 0, false},
-	71: {unsafe.Offsetof(MonsterUpdateData{}.SpellMoonglowFlags) + 0, false},
-	72: {unsafe.Offsetof(MonsterUpdateData{}.SpellPoisonFlags) + 0, false},
-	73: {unsafe.Offsetof(MonsterUpdateData{}.SpellPushFlags) + 0, false},
-	74: {unsafe.Offsetof(MonsterUpdateData{}.SpellSlowFlags) + 0, false},
-	75: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonBeholderFlags) + 0, false},
-	76: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonEmberDemonFlags) + 0, false},
-	77: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonMimicFlags) + 0, false},
-	78: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonSkeletonFlags) + 0, false},
-	79: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonTrollFlags) + 0, false},
-	80: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonWhiteWolfFlags) + 0, false},
-	81: {unsafe.Offsetof(MonsterUpdateData{}.SpellSummonUrchinShamanFlags) + 0, false},
-	82: {unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportOtherToMark4Flags) + 0, false},
-	83: {unsafe.Offsetof(MonsterUpdateData{}.SpellTeleportToTargetFlags) + 0, false},
-	84: {unsafe.Offsetof(MonsterUpdateData{}.SpellWallFlags) + 0, false},
+	62: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_INVALID), false},
+	63: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_CANCEL), false},
+	64: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_CONFUSE), false},
+	65: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_DETONATE), false},
+	66: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_LIGHTNING), false},
+	67: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_FORCE_FIELD), false},
+	68: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_HASTE), false},
+	69: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_LIGHT), false},
+	70: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_MARK_3), false},
+	71: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_MOONGLOW), false},
+	72: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_POISON), false},
+	73: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_PUSH), false},
+	74: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SLOW), false},
+	75: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_BEHOLDER), false},
+	76: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_EMBER_DEMON), false},
+	77: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_MIMIC), false},
+	78: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_SKELETON), false},
+	79: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_TROLL), false},
+	80: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_WHITE_WOLF), false},
+	81: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_SUMMON_URCHIN_SHAMAN), false},
+	82: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_TELEPORT_OTHER_TO_MARK_4), false},
+	83: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_TELEPORT_TO_TARGET), false},
+	84: {playerBotSpellFlagsOffset4FABC0 + 4*uintptr(spell.SPELL_WALL), false},
 	85: {unsafe.Offsetof(MonsterUpdateData{}.SpellPower) + 0, false},
 	86: {unsafe.Offsetof(MonsterUpdateData{}.EquippedWeaponPE32) + 0, false},
 	87: {unsafe.Offsetof(MonsterUpdateData{}.Color) + 12, false},

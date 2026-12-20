@@ -3,6 +3,8 @@ package server
 import (
 	"reflect"
 	"testing"
+
+	"github.com/opennox/libs/spell"
 )
 
 func TestMonsterAutoSpellsDefault54C0C0(t *testing.T) {
@@ -26,67 +28,134 @@ func TestMonsterAutoSpellsKinds54C0C0(t *testing.T) {
 		{
 			name: "UrchinShaman", kind: monsterAutoSpellsUrchinShaman54C0C0, ret: 30,
 			want: MonsterUpdateData{
-				SpellPower: 2, SpellInversionFlags: 0x08000000,
-				InversionCooldownMax: 15, SpellConfuseFlags: 0x20000000,
-				OffensiveSpellCooldownMin: 90, OffensiveSpellCooldownMax: 150,
-				RelatedSpellCooldownMax: 90, RetreatSpellCooldownMin: 30, RetreatSpellCooldownMax: 90,
-				SpellPixieSwarmFlags: 0x40000000, SpellMeteorFlags: 0x40000000, SpellPushFlags: 0x80000000,
-				UseDefaultSpells: 1,
+				SpellPower:                2,
+				InversionCooldownMax:      15,
+				OffensiveSpellCooldownMin: 90,
+				OffensiveSpellCooldownMax: 150,
+				RelatedSpellCooldownMax:   90,
+				RetreatSpellCooldownMin:   30,
+				RetreatSpellCooldownMax:   90,
+				UseDefaultSpells:          1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_INVERSION:   0x08000000,
+					spell.SPELL_CONFUSE:     0x20000000,
+					spell.SPELL_PIXIE_SWARM: 0x40000000,
+					spell.SPELL_METEOR:      0x40000000,
+					spell.SPELL_PUSH:        0x80000000,
+				},
 			},
 		},
 		{
 			name: "Wizard", kind: monsterAutoSpellsWizard54C0C0, ret: 0,
 			want: MonsterUpdateData{
-				SpellPower: 3, SpellCounterspellFlags: 0x08000000, SpellInversionFlags: 0x08000000,
-				SpellInvisibilityFlags: 0x10000000, SpellSlowFlags: 0x20000000,
-				SpellFireballFlags: 0x40000000, SpellMagicMissileFlags: 0x40000000, SpellChainLightningFlags: 0x40000000,
-				SpellLightningFlags: 0x40000000, SpellBlinkFlags: 0x80000000, UseDefaultSpells: 1,
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_COUNTERSPELL:    0x08000000,
+					spell.SPELL_INVERSION:       0x08000000,
+					spell.SPELL_INVISIBILITY:    0x10000000,
+					spell.SPELL_SLOW:            0x20000000,
+					spell.SPELL_FIREBALL:        0x40000000,
+					spell.SPELL_MAGIC_MISSILE:   0x40000000,
+					spell.SPELL_CHAIN_LIGHTNING: 0x40000000,
+					spell.SPELL_LIGHTNING:       0x40000000,
+					spell.SPELL_BLINK:           0x80000000,
+				},
 			},
 		},
 		{
 			name: "Beholder regular", kind: monsterAutoSpellsBeholder54C0C0, ret: 0,
-			want: MonsterUpdateData{SpellPower: 3, SpellLightningFlags: 0x40000000, SpellBlinkFlags: 0x80000000, UseDefaultSpells: 1},
+			want: MonsterUpdateData{
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_LIGHTNING: 0x40000000,
+					spell.SPELL_BLINK:     0x80000000,
+				},
+			},
 		},
 		{
 			name: "Beholder quest", kind: monsterAutoSpellsBeholder54C0C0, quest: true, ret: 1,
-			want: MonsterUpdateData{SpellPower: 3, SpellLightningFlags: 0x40000000, UseDefaultSpells: 1},
+			want: MonsterUpdateData{
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_LIGHTNING: 0x40000000,
+				},
+			},
 		},
 		{
 			name: "Lich", kind: monsterAutoSpellsLich54C0C0, ret: 0,
 			want: MonsterUpdateData{
-				SpellPower: 3, SpellCounterspellFlags: 0x08000000, SpellInversionFlags: 0x08000000,
-				SpellShockFlags: 0x10000000, SpellSlowFlags: 0x20000000, SpellFumbleFlags: 0x20000000,
-				SpellInvisibilityFlags: 0x80000000, SpellFireballFlags: 0x40000000, SpellChainLightningFlags: 0x40000000,
-				SpellLightningFlags: 0x40000000, UseDefaultSpells: 1,
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_COUNTERSPELL:    0x08000000,
+					spell.SPELL_INVERSION:       0x08000000,
+					spell.SPELL_SHOCK:           0x10000000,
+					spell.SPELL_SLOW:            0x20000000,
+					spell.SPELL_FUMBLE:          0x20000000,
+					spell.SPELL_INVISIBILITY:    0x80000000,
+					spell.SPELL_FIREBALL:        0x40000000,
+					spell.SPELL_CHAIN_LIGHTNING: 0x40000000,
+					spell.SPELL_LIGHTNING:       0x40000000,
+				},
 			},
 		},
 		{
 			name: "LichLord", kind: monsterAutoSpellsLichLord54C0C0, ret: 30,
 			want: MonsterUpdateData{
-				SpellPower: 3, SpellCounterspellFlags: 0x08000000, SpellInversionFlags: 0x08000000,
-				SpellShockFlags: 0x10000000, RelatedSpellCooldownMin: 90, RelatedSpellCooldownMax: 150,
-				SpellForceOfNatureFlags: 0x40000000, SpellInvisibilityFlags: 0x80000000, UseDefaultSpells: 1,
+				SpellPower:              3,
+				RelatedSpellCooldownMin: 90,
+				RelatedSpellCooldownMax: 150,
+				UseDefaultSpells:        1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_COUNTERSPELL:    0x08000000,
+					spell.SPELL_INVERSION:       0x08000000,
+					spell.SPELL_SHOCK:           0x10000000,
+					spell.SPELL_FORCE_OF_NATURE: 0x40000000,
+					spell.SPELL_INVISIBILITY:    0x80000000,
+				},
 			},
 		},
 		{
 			name: "Demon", kind: monsterAutoSpellsDemon54C0C0, ret: 0,
 			want: MonsterUpdateData{
-				SpellPower: 3, SpellCounterspellFlags: 0x08000000, SpellStunFlags: 0x20000000,
-				SpellFireballFlags: 0x40000000, SpellCleansingFlameFlags: 0x40000000,
-				SpellInvisibilityFlags: 0x80000000, UseDefaultSpells: 1,
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_COUNTERSPELL:    0x08000000,
+					spell.SPELL_STUN:            0x20000000,
+					spell.SPELL_FIREBALL:        0x40000000,
+					spell.SPELL_CLEANSING_FLAME: 0x40000000,
+					spell.SPELL_INVISIBILITY:    0x80000000,
+				},
 			},
 		},
 		{
 			name: "WizardGreen", kind: monsterAutoSpellsWizardGreen54C0C0, ret: 0,
 			want: MonsterUpdateData{
-				SpellPower: 3, SpellInversionFlags: 0x08000000, SpellConfuseFlags: 0x20000000,
-				SpellPixieSwarmFlags: 0x40000000, SpellPoisonFlags: 0x40000000, SpellMagicMissileFlags: 0x40000000,
-				SpellBlinkFlags: 0x80000000, UseDefaultSpells: 1,
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_INVERSION:     0x08000000,
+					spell.SPELL_CONFUSE:       0x20000000,
+					spell.SPELL_PIXIE_SWARM:   0x40000000,
+					spell.SPELL_POISON:        0x40000000,
+					spell.SPELL_MAGIC_MISSILE: 0x40000000,
+					spell.SPELL_BLINK:         0x80000000,
+				},
 			},
 		},
 		{
 			name: "WillOWisp", kind: monsterAutoSpellsWillOWisp54C0C0, ret: 0x1234,
-			want: MonsterUpdateData{SpellPower: 3, SpellChainLightningFlags: 0x40000000, UseDefaultSpells: 1},
+			want: MonsterUpdateData{
+				SpellPower:       3,
+				UseDefaultSpells: 1,
+				SpellFlags: [SpellsMax]uint32{
+					spell.SPELL_CHAIN_LIGHTNING: 0x40000000,
+				},
+			},
 		},
 	}
 	for _, test := range tests {

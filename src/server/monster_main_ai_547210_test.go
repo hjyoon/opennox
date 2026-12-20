@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -505,7 +506,7 @@ func TestMonsterMainNative547210FleeTransitionGates(t *testing.T) {
 		}},
 		{name: "eligible Blink without immediate service", setup: func(_ *Server, _ *Object, update *MonsterUpdateData, _ *Object) {
 			update.StatusFlags |= object.MonStatusCanCastSpells
-			update.SpellBlinkFlags = 1
+			update.SpellFlags[spell.SPELL_BLINK] = 1
 		}},
 		{name: "spell action", setup: func(_ *Server, _ *Object, update *MonsterUpdateData, _ *Object) {
 			update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)

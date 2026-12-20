@@ -10,5 +10,5 @@ import "unsafe"
 
 //export nox_mapgenPopulateDecorNative_522340
 func nox_mapgenPopulateDecorNative_522340(theme, room *C.uint8_t) {
-	populateMapgenRoomDecor((*mapgenThemeRecord)(unsafe.Pointer(theme)), room)
+	populateMapgenRoomDecor((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*mapgenRankedRoom)(unsafe.Pointer(room)))
 }

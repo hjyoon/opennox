@@ -172,7 +172,7 @@ func placeMapgenAdjacentPortals() {
 		selectObject: selectMapgenObjectType,
 		placeObject:  mapgenPlaceDoorObject,
 		reserve: func(room *mapgenRankedRoom, point *types.Pointf, width, height float32) {
-			addMapgenOccupiedRect(unsafe.Pointer(room), point, width, height)
+			addMapgenOccupiedRect(room, point, width, height)
 		},
 		ensureWaypoint: ensureMapgenWaypoint_522C80,
 		linkWaypoints:  linkMapgenWaypointPositions_51D3F0,

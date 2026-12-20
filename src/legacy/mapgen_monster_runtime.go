@@ -122,28 +122,28 @@ func mapGenOrientObject527C60(unit *server.Object, direction int32,
 	return true
 }
 
-func mapGenRoomBounds5226D0(room *mapgenDecorByte) mapgenRectBounds {
-	raw := (*mapgenRoomGeometry)(unsafe.Pointer(room)).bounds
+func mapGenRoomBounds5226D0(room *mapgenRoomGeometry) mapgenRectBounds {
+	raw := room.bounds
 	return mapgenRectBounds{
 		min: mapgenWorldPoint{x: math.Float32frombits(uint32(raw[0])), y: math.Float32frombits(uint32(raw[1]))},
 		max: mapgenWorldPoint{x: math.Float32frombits(uint32(raw[2])), y: math.Float32frombits(uint32(raw[3]))},
 	}
 }
 
-func mapGenRoomOccupied5227B0(room *mapgenDecorByte, point *types.Pointf) bool {
-	return mapGenPointOccupied5227B0(*mapgenRoomRectList(unsafe.Pointer(room)), point, mapGenResolveOccupiedRect)
+func mapGenRoomOccupied5227B0(room *mapgenRankedRoom, point *types.Pointf) bool {
+	return mapGenPointOccupied5227B0(room.occupiedRects, point, mapGenResolveOccupiedRect)
 }
 
-func mapgenFindRoomPoint(room *mapgenDecorByte, scale float32, point *types.Pointf) bool {
+func mapgenFindRoomPoint(room *mapgenRankedRoom, scale float32, point *types.Pointf) bool {
 	if room == nil || point == nil {
 		return false
 	}
-	return mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(room), scale, point, mapgenRandomFloat,
+	return mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), scale, point, mapgenRandomFloat,
 		func(point *types.Pointf) bool { return mapGenRoomOccupied5227B0(room, point) })
 }
 
-func spawnMapgenRoomMonster(room *mapgenDecorByte, name string) *server.Object {
-	return mapGenSpawnRoomMonster522810(mapGenRoomBounds5226D0(room), mapGenRoomMonsterRuntime522810{
+func spawnMapgenRoomMonster(room *mapgenRankedRoom, name string) *server.Object {
+	return mapGenSpawnRoomMonster522810(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), mapGenRoomMonsterRuntime522810{
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)
 		},

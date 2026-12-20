@@ -17,7 +17,7 @@ func nox_mapgenPointOccupiedNative_5227B0(room *C.uint8_t, point *C.float) C.int
 	if room == nil || point == nil {
 		return 0
 	}
-	return C.int(bool2int(mapGenRoomOccupied5227B0(room, (*types.Pointf)(unsafe.Pointer(point)))))
+	return C.int(bool2int(mapGenRoomOccupied5227B0((*mapgenRankedRoom)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(point)))))
 }
 
 //export sub_5227B0
@@ -27,7 +27,7 @@ func sub_5227B0(room *C.uint8_t, point *C.float) C.int {
 
 //export sub_5226D0
 func sub_5226D0(room *C.uint8_t, scale C.float, point *C.float2) C.int {
-	return C.int(bool2int(mapgenFindRoomPoint(room, float32(scale), (*types.Pointf)(unsafe.Pointer(point)))))
+	return C.int(bool2int(mapgenFindRoomPoint((*mapgenRankedRoom)(unsafe.Pointer(room)), float32(scale), (*types.Pointf)(unsafe.Pointer(point)))))
 }
 
 //export nox_xxx_mapGenMakeMonsterInRoom_522810
@@ -35,7 +35,7 @@ func nox_xxx_mapGenMakeMonsterInRoom_522810(room *C.uint8_t, name *C.char) *C.no
 	if room == nil || name == nil {
 		return nil
 	}
-	return asObjectC(spawnMapgenRoomMonster(room, GoString(name)))
+	return asObjectC(spawnMapgenRoomMonster((*mapgenRankedRoom)(unsafe.Pointer(room)), GoString(name)))
 }
 
 //export sub_4D3FF0

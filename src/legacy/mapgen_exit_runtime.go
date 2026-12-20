@@ -145,7 +145,7 @@ func mapgenPlaceExitProduction(room *mapgenExitRoom, definition *mapgenExitDefin
 			return int32(mapgenGridCoordinate(position.x)), int32(mapgenGridCoordinate(position.y))
 		},
 		occupy: func(room *mapgenExitRoom, position *mapgenWorldPoint, width, height float32) {
-			addMapgenOccupiedRect(unsafe.Pointer(room), (*types.Pointf)(unsafe.Pointer(position)), width, height)
+			addMapgenOccupiedRect((*mapgenRankedRoom)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(position)), width, height)
 		},
 	})
 }

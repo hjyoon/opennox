@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
@@ -54,7 +53,7 @@ func TestMapgenMonsterFacingAgainstGameEXE(t *testing.T) {
 			for i, value := range entry.Bounds {
 				room.bounds[i] = legacyUint32(value)
 			}
-			bounds := mapGenRoomBounds5226D0((*mapgenDecorByte)(unsafe.Pointer(&room)))
+			bounds := mapGenRoomBounds5226D0(&room.mapgenRoomGeometry)
 			unit := server.Object{ObjClass: object.Class(entry.Class)}
 			calls := make([]event, 0, len(entry.Calls))
 			got := mapGenSpawnRoomMonster522810(bounds, mapGenRoomMonsterRuntime522810{

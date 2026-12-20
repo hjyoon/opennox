@@ -60,14 +60,13 @@ func TestMapgenFreePointAgainstGameEXE(t *testing.T) {
 			for i, word := range entry.Bounds {
 				room.bounds[i] = legacyUint32(word)
 			}
-			raw := unsafe.Pointer(&room)
 			blocks := make([]mapGenOccupiedRect5227B0, len(entry.Blocks))
 			t.Cleanup(func() {
 				for i := range blocks {
 					forgetMapgenPointer(unsafe.Pointer(&blocks[i]))
 				}
 			})
-			head := mapgenRoomRectList(raw)
+			head := &room.occupiedRects
 			for i := len(blocks) - 1; i >= 0; i-- {
 				words := entry.Blocks[i]
 				blocks[i] = mapGenOccupiedRect5227B0{
@@ -87,13 +86,13 @@ func TestMapgenFreePointAgainstGameEXE(t *testing.T) {
 			var point types.Pointf
 			wantPoint := entry.Candidates[len(entry.Candidates)-1]
 			setSeed(entry.Seed)
-			ok := mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0((*mapgenDecorByte)(raw)), scale, &point,
+			ok := mapGenFindFreePoint5226D0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), scale, &point,
 				func(low, high float32) float64 {
 					intervals = append(intervals, [2]uint32{math.Float32bits(low), math.Float32bits(high)})
 					return mapgenRandomFloat(low, high)
 				}, func(p *types.Pointf) bool {
 					candidates = append(candidates, toBits(p))
-					return mapGenRoomOccupied5227B0((*mapgenDecorByte)(raw), p)
+					return mapGenRoomOccupied5227B0(&room, p)
 				})
 			if !slices.Equal(intervals, entry.Intervals) {
 				t.Errorf("intervals %08x, want %08x", intervals, entry.Intervals)
@@ -106,7 +105,7 @@ func TestMapgenFreePointAgainstGameEXE(t *testing.T) {
 			}
 
 			setSeed(entry.Seed)
-			ok = mapgenFindRoomPoint((*mapgenDecorByte)(raw), scale, &point)
+			ok = mapgenFindRoomPoint(&room, scale, &point)
 			if got, seed := toBits(&point), currentSeed(); got != wantPoint || ok != entry.Success || seed != entry.FinalSeed {
 				t.Errorf("entry point: coordinates %08x, success %t, seed %08x, want %08x, %t, %08x",
 					got, ok, seed, wantPoint, entry.Success, entry.FinalSeed)

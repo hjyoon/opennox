@@ -79,12 +79,12 @@ func mapgenReserveAdjacent(raw, other *mapgenDecorByte, direction legacyInt32) l
 	if raw == nil || other == nil {
 		return 0
 	}
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
 	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
-	return mapgenWalkAdjacentReservation(room, neighbor, direction,
+	return mapgenWalkAdjacentReservation(&room.mapgenRoomGeometry, neighbor, direction,
 		func(point *mapgenWaypointPoint, width, height float32) {
 			at := types.Pointf{X: float32(point.x), Y: float32(point.y)}
-			addMapgenOccupiedRect(unsafe.Pointer(raw), &at, width, height)
+			addMapgenOccupiedRect(room, &at, width, height)
 		}, mapgenRemoveWallStrip, mapgenWallJunction)
 }
 

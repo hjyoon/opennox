@@ -70,8 +70,8 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					t.Fatalf("unexpected backdrop pointer %p", room)
 				}
 			}
-			decorate := func(kind string) func(*mapgenThemeRecord, *mapgenDecorByte) {
-				return func(gotTheme *mapgenThemeRecord, room *mapgenDecorByte) {
+			decorate := func(kind string) func(*mapgenThemeRecord, *mapgenRankedRoom) {
+				return func(gotTheme *mapgenThemeRecord, room *mapgenRankedRoom) {
 					checkRoom(unsafe.Pointer(room))
 					if gotTheme != &theme {
 						t.Fatalf("%s got theme pointer %p", kind, gotTheme)
@@ -80,6 +80,7 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 				}
 			}
 			selectRoom := decorate("select")
+			generate := decorate("generate")
 			mapgenBuildBackdrop(&theme, mapgenBackdropAccess{
 				allocate: func(width, height int32) *mapgenRankedRoom {
 					calls = append(calls, call{Kind: "allocate", Cells: [2]int32{width, height}})
@@ -89,8 +90,8 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					checkRoom(unsafe.Pointer(room))
 					calls = append(calls, call{Kind: "position", Point: mapgenWaypointBits(*position)})
 				},
-				occupy: func(room unsafe.Pointer, point *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
-					checkRoom(room)
+				occupy: func(room *mapgenRankedRoom, point *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
+					checkRoom(unsafe.Pointer(room))
 					calls = append(calls, call{
 						Kind:  "occupied",
 						Point: [2]uint32{math.Float32bits(point.X), math.Float32bits(point.Y)},
@@ -99,10 +100,12 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					return nil
 				},
 				selectRoom: func(theme *mapgenThemeRecord, room *mapgenDecorByte) legacyInt32 {
-					selectRoom(theme, room)
+					selectRoom(theme, (*mapgenRankedRoom)(unsafe.Pointer(room)))
 					return 0
 				},
-				generate: decorate("generate"),
+				generate: func(theme *mapgenThemeRecord, room *mapgenDecorByte) {
+					generate(theme, (*mapgenRankedRoom)(unsafe.Pointer(room)))
+				},
 				populate: decorate("populate"),
 				release: func(room unsafe.Pointer) {
 					checkRoom(room)

@@ -81,11 +81,11 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 		legacyCRTRand.Unlock()
 		room := &rooms[i]
 		observed := 0
-		observe := func(gotTheme *mapgenThemeRecord, got *mapgenDecorByte) {
+		observe := func(gotTheme *mapgenThemeRecord, got *mapgenRankedRoom) {
 			if gotTheme != &theme {
 				t.Fatalf("backdrop received theme %p, want %p", gotTheme, &theme)
 			}
-			if unsafe.Pointer(got) != unsafe.Pointer(room) || room.decor != tokens[1] {
+			if got != room || room.decor != tokens[1] {
 				t.Fatalf("backdrop received room %p with decor %#x, want %p with %#x", got, room.decor, room, tokens[1])
 			}
 			observed++
@@ -97,9 +97,11 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 			},
 			position:   setMapgenRoomPosBits,
 			selectRoom: selectMapgenBackdrop,
-			generate:   observe,
-			populate:   observe,
-			release:    func(unsafe.Pointer) {},
+			generate: func(theme *mapgenThemeRecord, room *mapgenDecorByte) {
+				observe(theme, (*mapgenRankedRoom)(unsafe.Pointer(room)))
+			},
+			populate: observe,
+			release:  func(unsafe.Pointer) {},
 		})
 		if observed != 2 {
 			t.Errorf("backdrop generation and population received %d decor calls, want 2", observed)

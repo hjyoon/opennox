@@ -63,9 +63,9 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 		t.Run(sample.Name, func(t *testing.T) {
 			theme := mapgenPopulateTheme{ambientColor: original.Ambient}
 			theme.debug = sample.Crystal
-			rooms := make([]mapgenPopulateRoom, len(original.Rooms))
+			rooms := make([]mapgenRankedRoom, len(original.Rooms))
 			rects := make([]mapGenOccupiedRect5227B0, len(original.Rects))
-			roomIndices := make(map[*mapgenPopulateRoom]int, len(rooms))
+			roomIndices := make(map[*mapgenRankedRoom]int, len(rooms))
 			rectIndices := make(map[*mapGenOccupiedRect5227B0]int, len(rects))
 			nextRoom := make([]int, len(rooms))
 			for i, source := range original.Rooms {
@@ -76,7 +76,7 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 				for side, value := range bounds {
 					rooms[i].bounds[side] = legacyUint32(value)
 				}
-				rooms[i].flags, rooms[i].decor = source.Flags, uint32(source.Decor)
+				rooms[i].flags, rooms[i].decor = source.Flags, legacyUint32(source.Decor)
 				rooms[i].occupiedRects = uint32(source.Rect + 1)
 				roomIndices[&rooms[i]], nextRoom[i] = i, source.Next
 			}
@@ -112,18 +112,18 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 					add("print-message", 0)
 				},
 				maxRoomDistance: func() { add("max-distance") },
-				firstRoom: func() *mapgenPopulateRoom {
+				firstRoom: func() *mapgenRankedRoom {
 					add("first-room", int64(root))
 					return &rooms[root]
 				},
-				nextRoom: func(room *mapgenPopulateRoom) *mapgenPopulateRoom {
+				nextRoom: func(room *mapgenRankedRoom) *mapgenRankedRoom {
 					index := nextRoom[roomIndices[room]]
 					if index < 0 {
 						return nil
 					}
 					return &rooms[index]
 				},
-				decorate: func(got *mapgenPopulateTheme, room *mapgenPopulateRoom) {
+				decorate: func(got *mapgenPopulateTheme, room *mapgenRankedRoom) {
 					if got != &theme {
 						t.Fatal("decor received a different theme")
 					}

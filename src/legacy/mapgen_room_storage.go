@@ -128,7 +128,7 @@ func mapgenResolveListedRoom(token uint32) *mapgenRoomListNode {
 
 func mapgenReleaseListedRoom(room *mapgenRoomListNode) {
 	raw := unsafe.Pointer(room)
-	mapgenReleaseRoomRectangles(mapgenRoomRectList(raw), mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
+	mapgenReleaseRoomRectangles(&(*mapgenRankedRoom)(raw).occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 	forgetMapgenPointer(raw)
 	game4SupportReleaseMemory(raw)
 }
@@ -163,8 +163,6 @@ func occupyMapgenRoom(room *mapgenRoomGeometry) int32 {
 	}
 	return mapgenSetRoomCells(room, token, mapgenGridCellAt_520E60)
 }
-
-const mapGenOccupiedRectHeadOffset = 368
 
 type mapgenRectBounds struct {
 	min, max mapgenWorldPoint
@@ -265,10 +263,6 @@ func mapGenOccupiedRectsIntersect521F10(token uint32, candidate *mapGenOccupiedR
 	return nil
 }
 
-func mapgenRoomRectList(room unsafe.Pointer) *uint32 {
-	return (*uint32)(unsafe.Add(room, mapGenOccupiedRectHeadOffset))
-}
-
 func mapGenResolveOccupiedRect(token uint32) *mapGenOccupiedRect5227B0 {
 	return (*mapGenOccupiedRect5227B0)(resolveMapgenPointer(uintptr(token)))
 }
@@ -292,9 +286,9 @@ func mapGenReleaseOccupiedRect(rect *mapGenOccupiedRect5227B0) {
 	game4SupportReleaseMemory(raw)
 }
 
-func addMapgenOccupiedRect(room unsafe.Pointer, pos *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
+func addMapgenOccupiedRect(room *mapgenRankedRoom, pos *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
 	if room == nil || pos == nil {
 		return nil
 	}
-	return mapGenAddOccupiedRect521BC0(mapgenRoomRectList(room), pos, width, height, mapGenAllocateOccupiedRect)
+	return mapGenAddOccupiedRect521BC0(&room.occupiedRects, pos, width, height, mapGenAllocateOccupiedRect)
 }

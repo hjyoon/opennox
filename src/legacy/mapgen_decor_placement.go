@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/libs/types"
-)
+import "github.com/opennox/libs/types"
 
 type mapGenDecorObjectPlacement struct {
 	allocate func() (*mapGenOccupiedRect5227B0, uint32)
@@ -94,12 +90,12 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	return true
 }
 
-func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenDecorByte, entry *mapgenDecorEntry, index int32) bool {
+func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRankedRoom, entry *mapgenDecorEntry, index int32) bool {
 	if theme == nil || room == nil || entry == nil {
 		return false
 	}
-	head := mapgenRoomRectList(unsafe.Pointer(room))
-	return mapGenPlaceDecorObject521CB0((*mapgenRoomGeometry)(unsafe.Pointer(room)), head, &entry.foreach_token, index,
+	head := &room.occupiedRects
+	return mapGenPlaceDecorObject521CB0(&room.mapgenRoomGeometry, head, &entry.foreach_token, index,
 		mapGenDecorObjectPlacement{
 			allocate: mapGenAllocateOccupiedRect,
 			release:  mapGenReleaseOccupiedRect,
@@ -108,7 +104,7 @@ func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenDecorBy
 			record:   mapgenAreaRecordAt,
 			roll:     mapgenRandomRange,
 			inside: func(rect *mapGenOccupiedRect5227B0) bool {
-				return mapGenOccupiedRectInside521EB0(mapGenRoomBounds5226D0(room), rect.bounds)
+				return mapGenOccupiedRectInside521EB0(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), rect.bounds)
 			},
 			overlaps: func(rect *mapGenOccupiedRect5227B0) bool {
 				return mapGenOccupiedRectsIntersect521F10(*head, rect, mapGenResolveOccupiedRect) != nil

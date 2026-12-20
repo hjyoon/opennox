@@ -9,10 +9,10 @@ import (
 type mapgenBackdropAccess struct {
 	allocate   func(int32, int32) *mapgenRankedRoom
 	position   func(*legacyUint32, *mapgenWaypointPoint)
-	occupy     func(unsafe.Pointer, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
+	occupy     func(*mapgenRankedRoom, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
 	selectRoom func(*mapgenThemeRecord, *mapgenDecorByte) legacyInt32
 	generate   func(*mapgenThemeRecord, *mapgenDecorByte)
-	populate   func(*mapgenThemeRecord, *mapgenDecorByte)
+	populate   func(*mapgenThemeRecord, *mapgenRankedRoom)
 	release    func(unsafe.Pointer)
 }
 
@@ -31,12 +31,12 @@ func mapgenGenerateBackdrop(theme *mapgenThemeRecord) {
 func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) {
 	halfGrid := mapgenThemeHalfGrid_4D452F()
 	side := 2*halfGrid + 1
-	room := unsafe.Pointer(access.allocate(side, side))
+	room := access.allocate(side, side)
 	// GAME.EXE 004D4624 multiplies the negated cell count by the binary32
 	// cell length and stores each axis with x87 truncation toward zero.
 	origin := mapgenDecorFloat(storeFloat32TowardZero(mulFloat64TowardZero(float64(-halfGrid), mapgenCellSize)))
 	position := mapgenWaypointPoint{x: origin, y: origin}
-	access.position((*legacyUint32)(room), &position)
+	access.position((*legacyUint32)(unsafe.Pointer(room)), &position)
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 		other := (*mapgenRoomGeometry)(unsafe.Pointer(node))
 		point := (*types.Pointf)(unsafe.Pointer(&other.position[0]))
@@ -44,11 +44,11 @@ func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) 
 		height := float32(mapgenRoomFloat(other.dimensions[1]))
 		access.occupy(room, point, width, height)
 	}
-	raw := (*mapgenDecorByte)(room)
+	raw := (*mapgenDecorByte)(unsafe.Pointer(room))
 	access.selectRoom(theme, raw)
 	access.generate(theme, raw)
-	access.populate(theme, raw)
-	access.release(room)
+	access.populate(theme, room)
+	access.release(unsafe.Pointer(room))
 }
 
 func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {

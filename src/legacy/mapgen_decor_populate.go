@@ -147,12 +147,11 @@ func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgen
 	}
 }
 
-func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenDecorByte) {
+func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRankedRoom) {
 	if theme == nil || room == nil {
 		return
 	}
-	roomView := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(roomView.decor)))
+	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(room.decor)))
 	roll := mapgenRandomRange
 	resolveEntry := func(token uint32) *mapGenDecorEntry {
 		return (*mapGenDecorEntry)(resolveMapgenPointer(uintptr(token)))
@@ -172,7 +171,7 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenDecorByte) {
 			return placeMapgenDecorArchiveObject(theme, room, entry, index)
 		},
 		clear: func() {
-			mapGenClearTransientOccupiedRects521C10(mapgenRoomRectList(unsafe.Pointer(room)), mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
+			mapGenClearTransientOccupiedRects521C10(&room.occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 		},
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)
@@ -191,7 +190,7 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenDecorByte) {
 		return (*mapGenDecorSet)(resolveMapgenPointer(uintptr(token)))
 	}, func(set *mapGenDecorSet) {
 		mapGenPopulateDecorSet522370(set, roll, resolveEntry, func(entry *mapGenDecorEntry) {
-			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &theme.itemSets, place)
+			mapGenPopulateDecorEntry5224B0(entry, &room.cellDimensions, &theme.itemSets, place)
 		})
 	})
 }

@@ -11,13 +11,9 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-func mapGenOccupiedRectHead(room *C.uint8_t) *uint32 {
-	return mapgenRoomRectList(unsafe.Pointer(room))
-}
-
 //export nox_mapgenAddOccupiedRectNative_521BC0
 func nox_mapgenAddOccupiedRectNative_521BC0(room *C.uint8_t, pos *C.float2, width, height C.float) *C.nox_mapgen_occupied_rect_legacy {
-	rect := addMapgenOccupiedRect(unsafe.Pointer(room), (*types.Pointf)(unsafe.Pointer(pos)), float32(width), float32(height))
+	rect := addMapgenOccupiedRect((*mapgenRankedRoom)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(pos)), float32(width), float32(height))
 	return (*C.nox_mapgen_occupied_rect_legacy)(unsafe.Pointer(rect))
 }
 
@@ -30,7 +26,7 @@ func sub_521BC0(roomToken C.int, pos *C.float2, width, height C.float) *C.float 
 //export nox_mapgenClearTransientOccupiedRectsNative_521C10
 func nox_mapgenClearTransientOccupiedRectsNative_521C10(room *C.uint8_t) *C.uint32_t {
 	if room != nil {
-		mapGenClearTransientOccupiedRects521C10(mapgenRoomRectList(unsafe.Pointer(room)), mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
+		mapGenClearTransientOccupiedRects521C10(&(*mapgenRankedRoom)(unsafe.Pointer(room)).occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 	}
 	return nil
 }
@@ -46,7 +42,7 @@ func sub_521EB0(room *C.uint8_t, rect *C.nox_mapgen_occupied_rect_legacy) C.int 
 	if room == nil || rect == nil {
 		return 0
 	}
-	return C.int(bool2int(mapGenOccupiedRectInside521EB0(mapGenRoomBounds5226D0(room),
+	return C.int(bool2int(mapGenOccupiedRectInside521EB0(mapGenRoomBounds5226D0((*mapgenRoomGeometry)(unsafe.Pointer(room))),
 		(*mapGenOccupiedRect5227B0)(unsafe.Pointer(rect)).bounds)))
 }
 
@@ -55,7 +51,7 @@ func nox_mapgenOccupiedRectsIntersectNative_521F10(room *C.uint8_t, rect *C.nox_
 	if room == nil || rect == nil {
 		return nil
 	}
-	match := mapGenOccupiedRectsIntersect521F10(*mapgenRoomRectList(unsafe.Pointer(room)),
+	match := mapGenOccupiedRectsIntersect521F10((*mapgenRankedRoom)(unsafe.Pointer(room)).occupiedRects,
 		(*mapGenOccupiedRect5227B0)(unsafe.Pointer(rect)), mapGenResolveOccupiedRect)
 	return (*C.nox_mapgen_occupied_rect_legacy)(unsafe.Pointer(match))
 }

@@ -2,23 +2,8 @@ package legacy
 
 import (
 	"math"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-type mapgenPopulateRoom struct {
-	mapgenRoomGeometry
-	flags         uint32
-	_             [mapGenOccupiedRectHeadOffset - unsafe.Sizeof(mapgenRoomGeometry{}) - 4]byte
-	occupiedRects uint32
-	decor         uint32
-}
-
-var (
-	_ [52]byte  = [unsafe.Offsetof(mapgenPopulateRoom{}.flags)]byte{}
-	_ [368]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.occupiedRects)]byte{}
-	_ [372]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.decor)]byte{}
 )
 
 type mapgenFinishPopulateAccess struct {
@@ -26,9 +11,9 @@ type mapgenFinishPopulateAccess struct {
 	makeExit        func(*mapgenPopulateTheme) bool
 	printNoExit     func(int32)
 	maxRoomDistance func()
-	firstRoom       func() *mapgenPopulateRoom
-	nextRoom        func(*mapgenPopulateRoom) *mapgenPopulateRoom
-	decorate        func(*mapgenPopulateTheme, *mapgenPopulateRoom)
+	firstRoom       func() *mapgenRankedRoom
+	nextRoom        func(*mapgenRankedRoom) *mapgenRankedRoom
+	decorate        func(*mapgenPopulateTheme, *mapgenRankedRoom)
 	resolveRect     func(uint32) *mapGenOccupiedRect5227B0
 	selectCrystal   func(blue bool)
 	fillCrystal     func(*mapGenOccupiedRect5227B0, int32, int32)
@@ -107,14 +92,12 @@ func finishMapgenPopulation(theme *mapgenThemeRecord) {
 			broadcastFormattedPlayerText(0, text, formatArguments{})
 		},
 		maxRoomDistance: func() { _ = mapgenRoomRanking.maxDistance },
-		firstRoom: func() *mapgenPopulateRoom {
-			return (*mapgenPopulateRoom)(resolveMapgenPointer(uintptr(mapArchive.startingRoomToken_74EFD8)))
+		firstRoom: func() *mapgenRankedRoom {
+			return mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8)
 		},
-		nextRoom: func(room *mapgenPopulateRoom) *mapgenPopulateRoom {
-			return (*mapgenPopulateRoom)(unsafe.Pointer(mapgenNextSortedRoom((*mapgenRankedRoom)(unsafe.Pointer(room)))))
-		},
-		decorate: func(_ *mapgenPopulateTheme, room *mapgenPopulateRoom) {
-			populateMapgenRoomDecor(theme, (*mapgenDecorByte)(unsafe.Pointer(room)))
+		nextRoom: mapgenNextSortedRoom,
+		decorate: func(_ *mapgenPopulateTheme, room *mapgenRankedRoom) {
+			populateMapgenRoomDecor(theme, room)
 		},
 		resolveRect: mapGenResolveOccupiedRect,
 		selectCrystal: func(blue bool) {

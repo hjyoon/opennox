@@ -100,7 +100,7 @@ type mapgenRankedRoom struct {
 	_                    [3]byte
 	distance, normalized float32
 	bucket               uint32
-	_                    uint32
+	occupiedRects        uint32
 	decor                legacyUint32
 }
 
@@ -117,6 +117,7 @@ var (
 	_ [356]byte = [unsafe.Offsetof(mapgenRankedRoom{}.distance)]byte{}
 	_ [360]byte = [unsafe.Offsetof(mapgenRankedRoom{}.normalized)]byte{}
 	_ [364]byte = [unsafe.Offsetof(mapgenRankedRoom{}.bucket)]byte{}
+	_ [368]byte = [unsafe.Offsetof(mapgenRankedRoom{}.occupiedRects)]byte{}
 	_ [372]byte = [unsafe.Offsetof(mapgenRankedRoom{}.decor)]byte{}
 	_ [376]byte = [unsafe.Sizeof(mapgenRankedRoom{})]byte{}
 )

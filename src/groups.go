@@ -46,7 +46,7 @@ func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32, readPlace
 					member.IndexOrWallXWord = object.Extent
 				}
 			case server.MapGroupWaypoints:
-				if waypoint := s.WPs.PendingByOriginalIndex(member.IndexOrWallXWord); waypoint != nil {
+				if waypoint := s.WPs.PendingByOriginalIndex_579C60(member.IndexOrWallXWord); waypoint != nil {
 					member.IndexOrWallXWord = waypoint.Index
 				}
 			case server.MapGroupWalls:

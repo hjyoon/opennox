@@ -135,8 +135,9 @@ func (s *serverWaypoints) PendingByInd(waypointIndex int) *Waypoint { // GAME.EX
 	return nil
 }
 
-// PendingByOriginalIndex resolves a saved index at GAME.EXE 00579C60.
-func (s *serverWaypoints) PendingByOriginalIndex(originalIndex uint32) *Waypoint {
+// PendingByOriginalIndex_579C60 resolves a saved index by pending list order.
+// GAME.EXE PE32 file offset 0x179C60.
+func (s *serverWaypoints) PendingByOriginalIndex_579C60(originalIndex uint32) *Waypoint {
 	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
 		if waypoint.OriginalIndex == originalIndex {
 			return waypoint
@@ -150,21 +151,22 @@ func (s *serverWaypoints) PendingByOriginalIndex(originalIndex uint32) *Waypoint
 func (s *serverWaypoints) RenumberAndLinkPendingWaypoints_579D20() {
 	nextIndex := s.NextWaypointIndex_5798C0()
 	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
-		waypoint.OriginalIndex = waypoint.Index
+		savedIndex := waypoint.Index
 		waypoint.Index = nextIndex
+		waypoint.OriginalIndex = savedIndex
 		nextIndex++
 	}
 	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
-		resolvedCount := 0
-		for _, targetIndex := range waypoint.PendingLinkIndices[:waypoint.LinkCount] {
-			link := &waypoint.Links[resolvedCount]
+		destinationSlot := 0
+		for savedSlot := 0; savedSlot < int(waypoint.LinkCount); savedSlot++ {
+			target := s.PendingByOriginalIndex_579C60(waypoint.PendingLinkIndices[savedSlot])
 			// 00579D7A compacts the pointers and retains the masks in their slots.
-			link.Waypoint = s.PendingByOriginalIndex(targetIndex)
-			if link.Waypoint != nil {
-				resolvedCount++
+			waypoint.Links[destinationSlot].Waypoint = target
+			if target != nil {
+				destinationSlot++
 			}
 		}
-		waypoint.LinkCount = uint8(resolvedCount)
+		waypoint.LinkCount = uint8(destinationSlot)
 	}
 }
 
@@ -175,8 +177,8 @@ func (s *serverWaypoints) ResolvePendingWaypointLinks_579CA0() int32 {
 		waypoint.OriginalIndex = waypoint.Index
 	}
 	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
-		for slot, targetIndex := range waypoint.PendingLinkIndices[:waypoint.LinkCount] {
-			destination := s.PendingByOriginalIndex(targetIndex)
+		for slot := 0; slot < int(waypoint.LinkCount); slot++ {
+			destination := s.PendingByOriginalIndex_579C60(waypoint.PendingLinkIndices[slot])
 			waypoint.Links[slot].Waypoint = destination
 			if destination == nil {
 				return 0

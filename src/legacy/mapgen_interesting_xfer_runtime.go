@@ -175,7 +175,7 @@ func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
 		findPendingObject: func(scriptID uint32) *server.Object {
 			return s.Objs.PendingByScriptID(int(int32(scriptID)))
 		},
-		findPendingWaypoint: s.WPs.PendingByOriginalIndex,
+		findPendingWaypoint: s.WPs.PendingByOriginalIndex_579C60,
 		mapWallOrigin:       mapWallGridOrigin_426A70,
 		setElevatorLink: func(obj *server.Object, data unsafe.Pointer, target *server.Object) {
 			obj.SetElevatorLinkFor(data, target)

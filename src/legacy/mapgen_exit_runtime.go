@@ -145,7 +145,7 @@ func mapgenPlaceExitProduction(room *mapgenExitRoom, definition *mapgenExitDefin
 			return int32(mapgenGridCoordinate(position.x)), int32(mapgenGridCoordinate(position.y))
 		},
 		occupy: func(room *mapgenExitRoom, position *mapgenWorldPoint, width, height float32) {
-			addMapgenOccupiedRect((*mapgenRankedRoom)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(position)), width, height)
+			addMapgenOccupiedRect((*mapgenRoomRecord)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(position)), width, height)
 		},
 	})
 }
@@ -162,7 +162,7 @@ func makeMapgenExit(theme *mapgenExitTheme) bool {
 			return (*mapgenExitRoom)(unsafe.Pointer(mapgenRoomRanking.farthest))
 		},
 		previous: func(room *mapgenExitRoom) *mapgenExitRoom {
-			return (*mapgenExitRoom)(unsafe.Pointer(mapgenPreviousSortedRoom((*mapgenRankedRoom)(unsafe.Pointer(room)))))
+			return (*mapgenExitRoom)(unsafe.Pointer(mapgenPreviousSortedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))))
 		},
 		place:          mapgenPlaceExitProduction,
 		setDestination: mapgenSetExitDestinationProduction,

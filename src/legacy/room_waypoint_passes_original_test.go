@@ -76,7 +76,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			kind := memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
 			previousMode, previousKind := *mode, *kind
 			host, editor := noxflags.HasGame(noxflags.GameHost), noxflags.HasGame(noxflags.GameMapEditor)
-			rooms := make([]mapgenRankedRoom, len(sample.Rooms))
+			rooms := make([]mapgenRoomRecord, len(sample.Rooms))
 			t.Cleanup(func() {
 				mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C = previousRooms, previousRoomHead
 				GetServer = previousServer
@@ -106,7 +106,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			}
 			mapgenRooms = mapgenRoomList{}
 			if len(rooms) != 0 {
-				mapgenRooms.head = (*mapgenRoomListNode)(unsafe.Pointer(&rooms[0]))
+				mapgenRooms.head = &rooms[0]
 				mapgenRooms.token = tokens[1]
 			}
 			legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(tokens[1])
@@ -119,8 +119,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 				for j, bound := range spec.Bounds {
 					room.bounds[j] = legacyUint32(bound)
 				}
-				entry := (*mapgenRoomListNode)(unsafe.Pointer(room))
-				entry.prev, entry.next = tokens[i], tokens[i+2]
+				room.listPrev, room.listNext = tokens[i], tokens[i+2]
 				for direction, neighbors := range spec.Sides {
 					room.counts[direction] = uint8(len(neighbors))
 					for slot, neighbor := range neighbors {

@@ -7,9 +7,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenScanAdjacentPortals(room *mapgenRankedRoom, direction int,
-	lookup func([2]int32) *mapgenRankedRoom,
-	place func(*mapgenRankedRoom, int32, bool),
+func mapgenScanAdjacentPortals(room *mapgenRoomRecord, direction int,
+	lookup func([2]int32) *mapgenRoomRecord,
+	place func(*mapgenRoomRecord, int32, bool),
 ) {
 	axis := direction / 2
 	normal := 1 - axis
@@ -19,7 +19,7 @@ func mapgenScanAdjacentPortals(room *mapgenRankedRoom, direction int,
 	} else {
 		cell[normal]--
 	}
-	var previous *mapgenRankedRoom
+	var previous *mapgenRoomRecord
 	var first, count int32
 	// 004D4790 reads the signed edge length after each grid lookup and placement.
 	for i := int32(0); i < int32(room.cellDimensions[axis]); i++ {
@@ -45,15 +45,15 @@ type mapgenPortalPlacementAccess struct {
 	removeWall     func(*mapgenWaypointPoint) legacyInt32
 	selectObject   func(string)
 	placeObject    func(*mapgenWaypointPoint, legacyInt32)
-	reserve        func(*mapgenRankedRoom, *types.Pointf, float32, float32)
+	reserve        func(*mapgenRoomRecord, *types.Pointf, float32, float32)
 	ensureWaypoint func(*mapgenWaypointPoint) *server.Waypoint
 	linkWaypoints  func(*mapgenWaypointPoint, *mapgenWaypointPoint) bool
-	addRoomPoint   func(*mapgenRankedRoom, *mapgenWaypointPoint)
-	linkRooms      func(*mapgenRankedRoom, *mapgenRankedRoom, legacyInt32)
+	addRoomPoint   func(*mapgenRoomRecord, *mapgenWaypointPoint)
+	linkRooms      func(*mapgenRoomRecord, *mapgenRoomRecord, legacyInt32)
 }
 
-func mapgenReservePortalCells(room, neighbor *mapgenRankedRoom, point mapgenWaypointPoint, normal int, insideNegative bool,
-	reserve func(*mapgenRankedRoom, *types.Pointf, float32, float32)) {
+func mapgenReservePortalCells(room, neighbor *mapgenRoomRecord, point mapgenWaypointPoint, normal int, insideNegative bool,
+	reserve func(*mapgenRoomRecord, *types.Pointf, float32, float32)) {
 	const cellSize = float32(mapgenCellSize)
 	at := types.Pointf{X: float32(point.x), Y: float32(point.y)}
 	across := [...]*float32{&at.X, &at.Y}[normal]
@@ -73,7 +73,7 @@ func mapgenReservePortalCells(room, neighbor *mapgenRankedRoom, point mapgenWayp
 	reserve(neighbor, &at, cellSize, cellSize)
 }
 
-func mapgenPlaceAdjacentPortal(room, neighbor *mapgenRankedRoom, direction int, midpoint int32, double bool, access mapgenPortalPlacementAccess) {
+func mapgenPlaceAdjacentPortal(room, neighbor *mapgenRoomRecord, direction int, midpoint int32, double bool, access mapgenPortalPlacementAccess) {
 	const (
 		cellSize = float32(mapgenCellSize)
 		halfCell = cellSize / 2 // 00583B9C
@@ -147,11 +147,11 @@ type mapgenPortalScanAccess struct {
 	progress  func(byte)
 	roll      func(legacyInt32, legacyInt32) legacyInt32
 	threshold func() legacyInt32
-	lookup    func([2]int32) *mapgenRankedRoom
+	lookup    func([2]int32) *mapgenRoomRecord
 	placement mapgenPortalPlacementAccess
 }
 
-func mapgenWalkRoomPortals(room *mapgenRankedRoom, access mapgenPortalScanAccess) {
+func mapgenWalkRoomPortals(room *mapgenRoomRecord, access mapgenPortalScanAccess) {
 	if room.kind != 1 {
 		return
 	}
@@ -160,7 +160,7 @@ func mapgenWalkRoomPortals(room *mapgenRankedRoom, access mapgenPortalScanAccess
 		if room.counts[direction] != 0 || access.roll(1, 100) > access.threshold() {
 			continue
 		}
-		mapgenScanAdjacentPortals(room, direction, access.lookup, func(neighbor *mapgenRankedRoom, midpoint int32, double bool) {
+		mapgenScanAdjacentPortals(room, direction, access.lookup, func(neighbor *mapgenRoomRecord, midpoint int32, double bool) {
 			mapgenPlaceAdjacentPortal(room, neighbor, direction, midpoint, double, access.placement)
 		})
 	}
@@ -171,16 +171,16 @@ func placeMapgenAdjacentPortals() {
 		removeWall:   removeMapgenWall,
 		selectObject: selectMapgenObjectType,
 		placeObject:  mapgenPlaceDoorObject,
-		reserve: func(room *mapgenRankedRoom, point *types.Pointf, width, height float32) {
+		reserve: func(room *mapgenRoomRecord, point *types.Pointf, width, height float32) {
 			addMapgenOccupiedRect(room, point, width, height)
 		},
 		ensureWaypoint: ensureMapgenWaypoint_522C80,
 		linkWaypoints:  linkMapgenWaypointPositions_51D3F0,
-		addRoomPoint: func(room *mapgenRankedRoom, point *mapgenWaypointPoint) {
+		addRoomPoint: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 			addMapgenRoomPoint_522CA0(room, point)
 		},
-		linkRooms: func(room, neighbor *mapgenRankedRoom, direction legacyInt32) {
-			mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(room)), (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
+		linkRooms: func(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
+			mapgenAddRoomLink(room, neighbor, int(direction), mapgenRoomToken)
 		},
 	}
 	scan := mapgenPortalScanAccess{
@@ -190,13 +190,13 @@ func placeMapgenAdjacentPortals() {
 			// 004D47E4 reads this field after drawing for each open direction.
 			return legacyInt32(activeMapgenThemeAlgorithm_74EB78().adjacentPortalRate)
 		},
-		lookup: func(cell [2]int32) *mapgenRankedRoom {
-			return (*mapgenRankedRoom)(mapgenRoomAtCell(cell[0], cell[1]))
+		lookup: func(cell [2]int32) *mapgenRoomRecord {
+			return (*mapgenRoomRecord)(mapgenRoomAtCell(cell[0], cell[1]))
 		},
 		placement: placement,
 	}
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-		mapgenWalkRoomPortals((*mapgenRankedRoom)(unsafe.Pointer(node)), scan)
+	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
+		mapgenWalkRoomPortals(node, scan)
 	}
 }
 

@@ -55,8 +55,8 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			legacyCRTRand.state = entry.Seed
 			legacyCRTRand.Unlock()
 
-			var previous mapgenRankedRoom
-			rooms := make([]mapgenRankedRoom, len(entry.Rooms))
+			var previous mapgenRoomRecord
+			rooms := make([]mapgenRoomRecord, len(entry.Rooms))
 			t.Cleanup(func() {
 				mapgenRooms, mapgenGrid = priorList, priorGrid
 				legacyWords.mapgenRoomListHeadToken_833A9C = priorHeadWord
@@ -70,8 +70,8 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 					forgetMapgenPointer(unsafe.Pointer(&rooms[i]))
 				}
 			})
-			previousNode := (*mapgenRoomListNode)(unsafe.Pointer(&previous))
-			previousToken := mapgenRegisterListedRoom(previousNode)
+			previousNode := &previous
+			previousToken := mapgenRoomToken(previousNode)
 			if previousToken == 0 {
 				t.Fatal("could not register previous room")
 			}
@@ -129,7 +129,7 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 				Root:         identifyRef(mapArchive.startingRoomToken_74EFD8),
 				Track:        identifyRef(mapArchive.hallTrackingHead),
 				Head:         identify(unsafe.Pointer(mapgenRooms.head)),
-				PreviousBack: identifyRef(previousNode.prev),
+				PreviousBack: identifyRef(previousNode.listPrev),
 				Result:       identify(unsafe.Pointer(result)),
 				Allocations:  allocations,
 				FinalSeed:    finalSeed,
@@ -140,12 +140,12 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			for i, want := range entry.Rooms {
 				room := &rooms[i]
 				raw := unsafe.Pointer(room)
-				node := (*mapgenRoomListNode)(raw)
-				record := (*mapgenRoomLinkRecord)(raw)
+				node := (*mapgenRoomRecord)(raw)
+				record := (*mapgenRoomRecord)(raw)
 				got := hall{
 					Kind:      uint32(room.kind),
-					Next:      identifyRef(node.next),
-					Previous:  identifyRef(node.prev),
+					Next:      identifyRef(node.listNext),
+					Previous:  identifyRef(node.listPrev),
 					Expansion: identifyRef(record.expansionNext),
 				}
 				for axis := range got.Point {

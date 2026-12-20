@@ -19,7 +19,7 @@ func nox_mapgenClosestRoomsNative_526550(raw *C.uint8_t, direction C.int) *C.uin
 //export sub_526550
 func sub_526550(prefab, direction C.int) C.int {
 	first := nox_mapgenClosestRoomsNative_526550(mapgenThemeByToken(prefab), direction)
-	return C.int(mapgenRankedRoomToken((*mapgenRankedRoom)(unsafe.Pointer(first))))
+	return C.int(mapgenRoomToken((*mapgenRoomRecord)(unsafe.Pointer(first))))
 }
 
 //export nox_mapgenConnectPrefabsWithCallback_5266F0
@@ -28,7 +28,7 @@ func nox_mapgenConnectPrefabsWithCallback_5266F0(theme *C.uint8_t, callback C.no
 		return 0
 	}
 	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
-	return C.int(bool2int(mapgenConnectPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord, side C.int, candidate *mapgenRankedRoom) bool {
+	return C.int(bool2int(mapgenConnectPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord, side C.int, candidate *mapgenRoomRecord) bool {
 		return callPrefabConnector(callback, (*C.uint8_t)(unsafe.Pointer(prefab)), side,
 			(*C.uint8_t)(unsafe.Pointer(candidate))) != 0
 	})))

@@ -9,7 +9,7 @@ func TestMapgenClosestPrefabRoomsKeepsSixAndStableTies(t *testing.T) {
 	old := mapgenRooms
 	mapgenRooms = mapgenRoomList{}
 	locations := [...][2]int32{{0, -9}, {0, -5}, {0, -3}, {3, -4}, {0, -10}, {0, -2}, {0, -8}, {0, -1}, {8, -5}, {0, 10}, {0, -1}, {0, 0}}
-	var nodes [len(locations)]*mapgenRankedRoom
+	var nodes [len(locations)]*mapgenRoomRecord
 	t.Cleanup(func() {
 		mapgenRooms = old
 		for _, room := range nodes {
@@ -23,14 +23,14 @@ func TestMapgenClosestPrefabRoomsKeepsSixAndStableTies(t *testing.T) {
 		if raw == nil {
 			t.Fatal("could not allocate closest room fixture")
 		}
-		room := (*mapgenRankedRoom)(raw)
+		room := (*mapgenRoomRecord)(raw)
 		nodes[i] = room
 		room.kind = 1
 		if i == 10 {
 			room.kind = 2
 		}
 		*(*[2]int32)(unsafe.Pointer(&room.grid)) = locations[i]
-		if !mapgenRooms.add((*mapgenRoomListNode)(raw), mapgenRegisterListedRoom) {
+		if !mapgenRooms.add((*mapgenRoomRecord)(raw)) {
 			t.Fatal("could not register closest room fixture")
 		}
 	}
@@ -41,7 +41,7 @@ func TestMapgenClosestPrefabRoomsKeepsSixAndStableTies(t *testing.T) {
 		if room != nodes[original] {
 			t.Fatalf("candidate %d = %p, want original room %d at %p", idx, room, original, nodes[original])
 		}
-		room = mapgenRankedRoomByToken(room.prefabNext)
+		room = mapgenRoomByToken(room.prefabNext)
 	}
 	if room != nil {
 		t.Fatalf("candidate chain continued past its six slots at %p", room)

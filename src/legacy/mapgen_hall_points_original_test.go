@@ -35,16 +35,16 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 		t.Fatalf("original comparison has %d rooms, want 172", len(cases))
 	}
 
-	room, freeRoom := alloc.New(mapgenRankedRoom{})
+	room, freeRoom := alloc.New(mapgenRoomRecord{})
 	defer freeRoom()
 	raw := unsafe.Pointer(room)
 	roomToken := registerMapgenPointer(raw)
 	defer forgetMapgenPointer(raw)
-	neighbors, freeNeighbors := alloc.New([2]mapgenRoomLinkRecord{})
+	neighbors, freeNeighbors := alloc.New([2]mapgenRoomRecord{})
 	defer freeNeighbors()
 	var neighborTokens [2]uint32
 	for i := range *neighbors {
-		neighborTokens[i] = mapgenRegisterRoomLinkRecord(&neighbors[i])
+		neighborTokens[i] = mapgenRoomToken(&neighbors[i])
 		defer forgetMapgenPointer(unsafe.Pointer(&neighbors[i]))
 	}
 
@@ -52,10 +52,10 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 		name := fmt.Sprintf("%s-kind-%d-links-%d-%d-out-%02x", entry.Name, entry.Kind, entry.Links[0], entry.Links[1], entry.Alias)
 		t.Run(name, func(t *testing.T) {
 			for i, neighborKind := range entry.Links {
-				neighbors[i].kind = neighborKind
+				neighbors[i].kind = legacyUint32(neighborKind)
 			}
 			for operation, want := range entry.Points {
-				*room = mapgenRankedRoom{}
+				*room = mapgenRoomRecord{}
 				room.kind = legacyUint32(entry.Kind)
 				for i, bits := range entry.Bounds {
 					room.bounds[i] = legacyUint32(bits)
@@ -67,7 +67,7 @@ func TestMapgenHallPointsAgainstGameEXE(t *testing.T) {
 				if entry.Kind == 2 || entry.Kind == 3 {
 					direction = 0
 				}
-				links := (*mapgenRoomLinkRecord)(raw)
+				links := (*mapgenRoomRecord)(raw)
 				for i, neighborKind := range entry.Links {
 					if neighborKind != 0 {
 						links.links[direction+i][0] = neighborTokens[i]

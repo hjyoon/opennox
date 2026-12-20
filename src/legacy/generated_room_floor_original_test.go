@@ -42,12 +42,12 @@ func TestGeneratedRoomFloorAgainstGameEXE(t *testing.T) {
 	if len(cases) != 152 {
 		t.Fatalf("original floor cases = %d, want 152", len(cases))
 	}
-	var neighbors [2]mapgenRankedRoom
+	var neighbors [2]mapgenRoomRecord
 	neighborTokens := [3]uint32{}
 	for i := range neighbors {
 		neighbor := &neighbors[i]
 		neighbor.kind = legacyUint32(i + 1)
-		neighborTokens[i+1] = mapgenRankedRoomToken(neighbor)
+		neighborTokens[i+1] = mapgenRoomToken(neighbor)
 		t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(neighbor)) })
 	}
 	sides := [6][2]int{{}, {}, {0, 1}, {1, 0}, {2, 3}, {3, 2}}
@@ -57,7 +57,7 @@ func TestGeneratedRoomFloorAgainstGameEXE(t *testing.T) {
 			if sample.Control != 0x0e3f {
 				t.Fatalf("original x87 control word = %#04x", sample.Control)
 			}
-			var room mapgenRankedRoom
+			var room mapgenRoomRecord
 			room.kind = legacyUint32(sample.Kind)
 			for axis, position := range sample.Position {
 				room.position[axis] = legacyUint32(position)

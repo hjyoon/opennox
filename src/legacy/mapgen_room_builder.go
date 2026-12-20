@@ -7,12 +7,12 @@ import (
 )
 
 type mapgenBackdropAccess struct {
-	allocate   func(int32, int32) *mapgenRankedRoom
+	allocate   func(int32, int32) *mapgenRoomRecord
 	position   func(*legacyUint32, *mapgenWaypointPoint)
-	occupy     func(*mapgenRankedRoom, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
+	occupy     func(*mapgenRoomRecord, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
 	selectRoom func(*mapgenThemeRecord, *mapgenDecorByte) legacyInt32
 	generate   func(*mapgenThemeRecord, *mapgenDecorByte)
-	populate   func(*mapgenThemeRecord, *mapgenRankedRoom)
+	populate   func(*mapgenThemeRecord, *mapgenRoomRecord)
 	release    func(unsafe.Pointer)
 }
 
@@ -37,8 +37,8 @@ func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) 
 	origin := mapgenDecorFloat(storeFloat32TowardZero(mulFloat64TowardZero(float64(-halfGrid), mapgenCellSize)))
 	position := mapgenWaypointPoint{x: origin, y: origin}
 	access.position((*legacyUint32)(unsafe.Pointer(room)), &position)
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-		other := (*mapgenRoomGeometry)(unsafe.Pointer(node))
+	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
+		other := &node.mapgenRoomGeometry
 		point := (*types.Pointf)(unsafe.Pointer(&other.position[0]))
 		width := float32(mapgenRoomFloat(other.dimensions[0]))
 		height := float32(mapgenRoomFloat(other.dimensions[1]))
@@ -71,11 +71,10 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 		return 2
 	}
 	for _, roomType := range [...]bool{true, false} {
-		for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-			room := unsafe.Pointer(node)
-			if mapgenIsHall(uint32((*mapgenRoomGeometry)(room).kind)) == roomType {
+		for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
+			if mapgenIsHall(uint32(node.kind)) == roomType {
 				setMapgenProgress(0x9c)
-				generateMapgenRoom_524E00(theme, (*mapgenDecorByte)(room))
+				generateMapgenRoom_524E00(theme, (*mapgenDecorByte)(unsafe.Pointer(node)))
 			}
 		}
 	}
@@ -87,7 +86,7 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 }
 
 func rankMapgenStartingRooms_4D45D1() {
-	mapgenComputeRoomDistances(mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8), nil, 0)
+	mapgenComputeRoomDistances(mapgenRoomByToken(mapArchive.startingRoomToken_74EFD8), nil, 0)
 	// GAME.EXE 004D45E1 reloads the starting room after calculating distances.
-	mapgenClassifyRooms(mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8))
+	mapgenClassifyRooms(mapgenRoomByToken(mapArchive.startingRoomToken_74EFD8))
 }

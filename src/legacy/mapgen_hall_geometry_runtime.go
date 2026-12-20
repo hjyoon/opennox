@@ -50,13 +50,13 @@ func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, fa
 }
 
 func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint) {
-	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(hall))
+	links := (*mapgenRoomRecord)(unsafe.Pointer(hall))
 	direction := 2
 	if hall.kind == 2 || hall.kind == 3 {
 		direction = 0
 	}
-	first := mapgenResolveRoomLinkRecord(links.links[direction][0])
-	second := mapgenResolveRoomLinkRecord(links.links[direction+1][0])
+	first := mapgenRoomByToken(links.links[direction][0])
+	second := mapgenRoomByToken(links.links[direction+1][0])
 	if first != nil && second != nil && first.kind == 1 && second.kind == 1 {
 		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
 		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])

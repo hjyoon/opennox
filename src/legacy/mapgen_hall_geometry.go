@@ -14,7 +14,7 @@ func nox_mapgenConnectionPointNearNative_523C30(room *C.uint8_t, point *C.float2
 
 //export sub_523C30
 func sub_523C30(room, point C.int) C.int {
-	raw := mapgenResolveListedRoom(uint32(room))
+	raw := mapgenRoomByToken(uint32(room))
 	output := resolveMapgenPointer(uintptr(uint32(point)))
 	return nox_mapgenConnectionPointNearNative_523C30((*C.uint8_t)(unsafe.Pointer(raw)), (*C.float2)(output))
 }
@@ -26,7 +26,7 @@ func nox_mapgenConnectionPointFarNative_523CB0(room *C.uint8_t, point *C.float2)
 
 //export sub_523CB0
 func sub_523CB0(room, point C.int) C.int {
-	raw := mapgenResolveListedRoom(uint32(room))
+	raw := mapgenRoomByToken(uint32(room))
 	output := resolveMapgenPointer(uintptr(uint32(point)))
 	return nox_mapgenConnectionPointFarNative_523CB0((*C.uint8_t)(unsafe.Pointer(raw)), (*C.float2)(output))
 }
@@ -54,6 +54,6 @@ func nox_mapgenAdjustHallNative_523A10(room *C.uint8_t, target *C.nox_mapgen_rea
 
 //export sub_523A10
 func sub_523A10(room C.int, target *C.float) C.int {
-	raw := mapgenResolveListedRoom(uint32(room))
+	raw := mapgenRoomByToken(uint32(room))
 	return nox_mapgenAdjustHallNative_523A10((*C.uint8_t)(unsafe.Pointer(raw)), (*C.nox_mapgen_readonly_float_t)(unsafe.Pointer(target)))
 }

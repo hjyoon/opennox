@@ -27,7 +27,7 @@ func mapgenPrepareRoomDimensions(theme *mapgenThemeAlgorithm, between func(int32
 	return width, height
 }
 
-func allocateMapgenRoom(width, height int32) *mapgenRankedRoom {
+func allocateMapgenRoom(width, height int32) *mapgenRoomRecord {
 	raw := allocateMapgenMemory(1, mapgenRoomRecordSize)
 	if raw == nil {
 		return nil
@@ -36,12 +36,12 @@ func allocateMapgenRoom(width, height int32) *mapgenRankedRoom {
 		game4SupportReleaseMemory(raw)
 		return nil
 	}
-	room := (*mapgenRankedRoom)(raw)
+	room := (*mapgenRoomRecord)(raw)
 	mapgenInitRoomGeometry(&room.mapgenRoomGeometry, width, height)
 	return room
 }
 
-func prepareMapgenRoom(theme *mapgenThemeAlgorithm) *mapgenRankedRoom {
+func prepareMapgenRoom(theme *mapgenThemeAlgorithm) *mapgenRoomRecord {
 	if theme == nil {
 		return nil
 	}
@@ -51,56 +51,51 @@ func prepareMapgenRoom(theme *mapgenThemeAlgorithm) *mapgenRankedRoom {
 	return allocateMapgenRoom(width, height)
 }
 
-type mapgenRoomListNode struct {
-	_          [56]byte
-	next, prev uint32
-}
-
 type mapgenRoomList struct {
-	head  *mapgenRoomListNode
+	head  *mapgenRoomRecord
 	token uint32
 }
 
 var mapgenRooms mapgenRoomList
 
-func mapgenNextListedRoom(room *mapgenRoomListNode, resolve func(uint32) *mapgenRoomListNode) *mapgenRoomListNode {
+func mapgenNextListedRoom(room *mapgenRoomRecord) *mapgenRoomRecord {
 	if room == nil {
 		return nil
 	}
-	return resolve(room.next)
+	return mapgenRoomByToken(room.listNext)
 }
 
-func (list *mapgenRoomList) add(room *mapgenRoomListNode, register func(*mapgenRoomListNode) uint32) bool {
-	token := register(room)
-	oldHead := register(list.head)
+func (list *mapgenRoomList) add(room *mapgenRoomRecord) bool {
+	token := mapgenRoomToken(room)
+	oldHead := mapgenRoomToken(list.head)
 	if token == 0 {
 		return false
 	}
-	room.prev = 0
-	room.next = oldHead
+	room.listPrev = 0
+	room.listNext = oldHead
 	if list.head != nil {
-		list.head.prev = token
+		list.head.listPrev = token
 	}
 	list.head, list.token = room, token
 	return true
 }
 
-func (list *mapgenRoomList) remove(room *mapgenRoomListNode, resolve func(uint32) *mapgenRoomListNode, register func(*mapgenRoomListNode) uint32) {
-	if prev := resolve(room.prev); prev != nil {
-		prev.next = room.next
+func (list *mapgenRoomList) remove(room *mapgenRoomRecord) {
+	if prev := mapgenRoomByToken(room.listPrev); prev != nil {
+		prev.listNext = room.listNext
 	} else {
-		list.head = mapgenNextListedRoom(room, resolve)
-		list.token = register(list.head)
+		list.head = mapgenNextListedRoom(room)
+		list.token = mapgenRoomToken(list.head)
 	}
-	if next := mapgenNextListedRoom(room, resolve); next != nil {
-		next.prev = room.prev
+	if next := mapgenNextListedRoom(room); next != nil {
+		next.listPrev = room.listPrev
 	}
 }
 
-func (list *mapgenRoomList) releaseAll(resolve func(uint32) *mapgenRoomListNode, release func(*mapgenRoomListNode)) {
+func (list *mapgenRoomList) releaseAll() {
 	for room := list.head; room != nil; {
-		next := mapgenNextListedRoom(room, resolve)
-		release(room)
+		next := mapgenNextListedRoom(room)
+		mapgenReleaseListedRoom(room)
 		room = next
 	}
 	*list = mapgenRoomList{}
@@ -118,40 +113,32 @@ func mapgenReleaseRoomRectangles(head *uint32, resolve func(uint32) *mapGenOccup
 	*head = 0
 }
 
-func mapgenRegisterListedRoom(room *mapgenRoomListNode) uint32 {
-	return registerMapgenPointer(unsafe.Pointer(room))
-}
-
-func mapgenResolveListedRoom(token uint32) *mapgenRoomListNode {
-	return (*mapgenRoomListNode)(resolveMapgenPointer(uintptr(token)))
-}
-
-func mapgenReleaseListedRoom(room *mapgenRoomListNode) {
+func mapgenReleaseListedRoom(room *mapgenRoomRecord) {
 	raw := unsafe.Pointer(room)
-	mapgenReleaseRoomRectangles(&(*mapgenRankedRoom)(raw).occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
+	mapgenReleaseRoomRectangles(&room.occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 	forgetMapgenPointer(raw)
 	game4SupportReleaseMemory(raw)
 }
 
-func addMapgenListedRoom(room *mapgenRoomListNode) int32 {
-	if !mapgenRooms.add(room, mapgenRegisterListedRoom) {
+func addMapgenListedRoom(room *mapgenRoomRecord) int32 {
+	if !mapgenRooms.add(room) {
 		return 0
 	}
 	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
-	return occupyMapgenRoom((*mapgenRoomGeometry)(unsafe.Pointer(room)))
+	return occupyMapgenRoom(&room.mapgenRoomGeometry)
 }
 
-func removeMapgenListedRoom(room *mapgenRoomListNode) int32 {
+func removeMapgenListedRoom(room *mapgenRoomRecord) int32 {
 	if room == nil {
 		return 0
 	}
-	mapgenRooms.remove(room, mapgenResolveListedRoom, mapgenRegisterListedRoom)
+	mapgenRooms.remove(room)
 	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
-	return mapgenSetRoomCells((*mapgenRoomGeometry)(unsafe.Pointer(room)), 0, mapgenGridCellAt_520E60)
+	return mapgenSetRoomCells(&room.mapgenRoomGeometry, 0, mapgenGridCellAt_520E60)
 }
 
 func releaseMapgenRoomList() {
-	mapgenRooms.releaseAll(mapgenResolveListedRoom, mapgenReleaseListedRoom)
+	mapgenRooms.releaseAll()
 	legacyWords.mapgenRoomListHeadToken_833A9C = 0
 	resetMapgenRoomRanking()
 }
@@ -286,7 +273,7 @@ func mapGenReleaseOccupiedRect(rect *mapGenOccupiedRect5227B0) {
 	game4SupportReleaseMemory(raw)
 }
 
-func addMapgenOccupiedRect(room *mapgenRankedRoom, pos *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
+func addMapgenOccupiedRect(room *mapgenRoomRecord, pos *types.Pointf, width, height float32) *mapGenOccupiedRect5227B0 {
 	if room == nil || pos == nil {
 		return nil
 	}

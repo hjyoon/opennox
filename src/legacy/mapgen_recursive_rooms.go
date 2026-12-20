@@ -16,9 +16,9 @@ const (
 )
 
 func mapgenTrackExpansionRoom(room *mapgenDecorFloat) {
-	record := (*mapgenRoomLinkRecord)(unsafe.Pointer(room))
+	record := (*mapgenRoomRecord)(unsafe.Pointer(room))
 	record.expansionNext = uint32(mapArchive.hallTrackingHead)
-	mapArchive.hallTrackingHead = mapgenRegisterRoomLinkRecord(record)
+	mapArchive.hallTrackingHead = mapgenRoomToken(record)
 }
 
 func mapgenPlaceStartingRoom(room *mapgenDecorFloat, position *mapgenWaypointPoint) {
@@ -119,7 +119,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 	for i := rollMapgenRange(0, stride); i < legacyInt32(count); i += rollMapgenRange(1, stride) {
 		mapgenTrackExpansionRoom(rooms[i])
 	}
-	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(previous)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken((*mapgenRoomRecord)(unsafe.Pointer(previous)))
 	return previous
 }
 
@@ -136,7 +136,7 @@ func makeMapgenStartingRoom(theme *mapgenThemeAlgorithm) *mapgenDecorFloat {
 	return buildMapgenStartingRoom(theme, prepareMapgenRoom)
 }
 
-func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRankedRoom) *mapgenDecorFloat {
+func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRoomRecord) *mapgenDecorFloat {
 	mapArchive.hallTrackingHead = 0
 	if theme == nil {
 		return nil
@@ -145,7 +145,7 @@ func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenTh
 		return mapgenBuildHallRing()
 	}
 	room := prepare(theme)
-	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken(room)
 	if room == nil {
 		return nil
 	}
@@ -158,9 +158,9 @@ func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenTh
 }
 
 func mapgenExpandStartingRooms() {
-	for room := mapgenResolveRoomLinkRecord(uint32(mapArchive.hallTrackingHead)); room != nil; room = mapgenResolveRoomLinkRecord(room.expansionNext) {
+	for room := mapgenRoomByToken(uint32(mapArchive.hallTrackingHead)); room != nil; room = mapgenRoomByToken(room.expansionNext) {
 		raw := (*mapgenDecorByte)(unsafe.Pointer(room))
-		size := (*mapgenRoomGeometry)(unsafe.Pointer(room)).cellDimensions
+		size := room.cellDimensions
 		switch room.kind {
 		case 1:
 			mapgenExpandRoom(raw, 0, 0, 0, nil)

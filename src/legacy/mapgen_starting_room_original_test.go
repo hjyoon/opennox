@@ -39,7 +39,7 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			savedList := mapgenRooms
 			savedListWord := legacyWords.mapgenRoomListHeadToken_833A9C
 			savedRoot, savedTracking := mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead
-			var previous, room mapgenRankedRoom
+			var previous, room mapgenRoomRecord
 			t.Cleanup(func() {
 				mapgenRooms = savedList
 				legacyWords.mapgenRoomListHeadToken_833A9C = savedListWord
@@ -47,8 +47,8 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 				forgetMapgenPointer(unsafe.Pointer(&previous))
 				forgetMapgenPointer(unsafe.Pointer(&room))
 			})
-			previousNode := (*mapgenRoomListNode)(unsafe.Pointer(&previous))
-			previousToken := mapgenRegisterListedRoom(previousNode)
+			previousNode := &previous
+			previousToken := mapgenRoomToken(previousNode)
 			if previousToken == 0 {
 				t.Fatal("could not register previous room")
 			}
@@ -60,12 +60,12 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			room.kind = 1
 			room.dimensions = [2]legacyUint32{0x42821b8f, legacyUint32(entry.Height)}
 			raw := unsafe.Pointer(&room)
-			record := (*mapgenRoomLinkRecord)(raw)
+			record := (*mapgenRoomRecord)(raw)
 			record.expansionNext = previousToken
 			theme := mapgenThemeAlgorithm{skeleton: uint32(entry.Mode), gridHalf: uint32(entry.Cell)}
 			preparations := 0
 			placed := buildMapgenStartingRoom(&theme,
-				func(fields *mapgenThemeAlgorithm) *mapgenRankedRoom {
+				func(fields *mapgenThemeAlgorithm) *mapgenRoomRecord {
 					preparations++
 					if fields != &theme {
 						t.Fatalf("prepared a different theme at %p", fields)
@@ -109,8 +109,8 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 				Root:          identify(mapArchive.startingRoomToken_74EFD8),
 				Tracking:      identify(mapArchive.hallTrackingHead),
 				List:          identify(mapgenRooms.token),
-				RoomNext:      identify((*mapgenRoomListNode)(raw).next),
-				PreviousBack:  identify(previousNode.prev),
+				RoomNext:      identify((*mapgenRoomRecord)(raw).listNext),
+				PreviousBack:  identify(previousNode.listPrev),
 				ExpansionNext: identify(record.expansionNext),
 			}
 			for axis := range got.Point {

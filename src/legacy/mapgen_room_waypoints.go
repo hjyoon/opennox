@@ -9,7 +9,7 @@ import "unsafe"
 
 //export nox_mapgenAddRoomPointNative_522CA0
 func nox_mapgenAddRoomPointNative_522CA0(raw *C.uint8_t, source *C.nox_mapgen_readonly_point_t) C.char {
-	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
+	room := (*mapgenRoomRecord)(unsafe.Pointer(raw))
 	return C.char(addMapgenRoomPoint_522CA0(room, (*mapgenWaypointPoint)(unsafe.Pointer(source))))
 }
 

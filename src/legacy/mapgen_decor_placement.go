@@ -90,7 +90,7 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	return true
 }
 
-func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRankedRoom, entry *mapgenDecorEntry, index int32) bool {
+func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRoomRecord, entry *mapgenDecorEntry, index int32) bool {
 	if theme == nil || room == nil || entry == nil {
 		return false
 	}

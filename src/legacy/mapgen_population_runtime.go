@@ -11,9 +11,9 @@ type mapgenFinishPopulateAccess struct {
 	makeExit        func(*mapgenPopulateTheme) bool
 	printNoExit     func(int32)
 	maxRoomDistance func()
-	firstRoom       func() *mapgenRankedRoom
-	nextRoom        func(*mapgenRankedRoom) *mapgenRankedRoom
-	decorate        func(*mapgenPopulateTheme, *mapgenRankedRoom)
+	firstRoom       func() *mapgenRoomRecord
+	nextRoom        func(*mapgenRoomRecord) *mapgenRoomRecord
+	decorate        func(*mapgenPopulateTheme, *mapgenRoomRecord)
 	resolveRect     func(uint32) *mapGenOccupiedRect5227B0
 	selectCrystal   func(blue bool)
 	fillCrystal     func(*mapGenOccupiedRect5227B0, int32, int32)
@@ -92,11 +92,11 @@ func finishMapgenPopulation(theme *mapgenThemeRecord) {
 			broadcastFormattedPlayerText(0, text, formatArguments{})
 		},
 		maxRoomDistance: func() { _ = mapgenRoomRanking.maxDistance },
-		firstRoom: func() *mapgenRankedRoom {
-			return mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8)
+		firstRoom: func() *mapgenRoomRecord {
+			return mapgenRoomByToken(mapArchive.startingRoomToken_74EFD8)
 		},
 		nextRoom: mapgenNextSortedRoom,
-		decorate: func(_ *mapgenPopulateTheme, room *mapgenRankedRoom) {
+		decorate: func(_ *mapgenPopulateTheme, room *mapgenRoomRecord) {
 			populateMapgenRoomDecor(theme, room)
 		},
 		resolveRect: mapGenResolveOccupiedRect,

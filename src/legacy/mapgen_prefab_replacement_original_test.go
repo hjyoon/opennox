@@ -37,9 +37,9 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 	}
 	for _, entry := range cases {
 		t.Run(entry.Name, func(t *testing.T) {
-			old, next := &mapgenRankedRoom{}, &mapgenRankedRoom{}
+			old, next := &mapgenRoomRecord{}, &mapgenRoomRecord{}
 			old.position = [2]legacyUint32{legacyUint32(entry.Input[0]), legacyUint32(entry.Input[1])}
-			oldToken, nextToken := mapgenRankedRoomToken(old), mapgenRankedRoomToken(next)
+			oldToken, nextToken := mapgenRoomToken(old), mapgenRoomToken(next)
 			prefab := &mapgenThemePrefabRecord{
 				width: math.Float32frombits(entry.Size[0]), height: math.Float32frombits(entry.Size[1]),
 				room: oldToken, maxMarkerCount: entry.Markers,
@@ -58,18 +58,18 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 
 			var calls []replacementCall
 			result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
-				remove: func(room *mapgenRoomListNode) int32 {
+				remove: func(room *mapgenRoomRecord) int32 {
 					calls = append(calls, replacementCall{Kind: "remove", Room: pointers[unsafe.Pointer(room)]})
 					return 1
 				},
-				release: func(room *mapgenRoomListNode) {
+				release: func(room *mapgenRoomRecord) {
 					calls = append(calls, replacementCall{Kind: "release", Room: pointers[unsafe.Pointer(room)]})
 					forgetMapgenPointer(unsafe.Pointer(room))
 					if size := entry.AfterReleaseSize; size != nil {
 						prefab.width, prefab.height = math.Float32frombits(size[0]), math.Float32frombits(size[1])
 					}
 				},
-				allocate: func(width, height int32) *mapgenRankedRoom {
+				allocate: func(width, height int32) *mapgenRoomRecord {
 					calls = append(calls, replacementCall{Kind: "allocate", Cells: [2]int32{width, height}, PrefabRoom: tokens[prefab.room]})
 					return next
 				},
@@ -82,7 +82,7 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 				list: func(room *legacyUint32) {
 					calls = append(calls, replacementCall{Kind: "list", Room: pointers[unsafe.Pointer(room)], PrefabRoom: tokens[prefab.room]})
 				},
-			}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool {
+			}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool {
 				t.Fatal("fixture attempted to connect a room without an exit marker")
 				return false
 			})
@@ -102,17 +102,17 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 }
 
 func TestMapgenPrefabReplacementClearsRoomAfterAllocationFailure(t *testing.T) {
-	old := &mapgenRankedRoom{}
-	prefab := mapgenThemePrefabRecord{room: mapgenRankedRoomToken(old)}
+	old := &mapgenRoomRecord{}
+	prefab := mapgenThemePrefabRecord{room: mapgenRoomToken(old)}
 	t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(old)) })
 	released := false
 	result := mapgenReplacePrefabRoom(&prefab, mapgenPrefabReplacementAccess{
-		remove: func(*mapgenRoomListNode) int32 { return 1 },
-		release: func(room *mapgenRoomListNode) {
+		remove: func(*mapgenRoomRecord) int32 { return 1 },
+		release: func(room *mapgenRoomRecord) {
 			released = true
 			forgetMapgenPointer(unsafe.Pointer(room))
 		},
-		allocate: func(int32, int32) *mapgenRankedRoom { return nil },
+		allocate: func(int32, int32) *mapgenRoomRecord { return nil },
 	})
 	if result || !released || prefab.room != 0 {
 		t.Fatalf("result %t, released %t, prefab room %#x; want failure, release and no room", result, released, prefab.room)

@@ -13,7 +13,7 @@ import (
 
 //export nox_mapgenAddOccupiedRectNative_521BC0
 func nox_mapgenAddOccupiedRectNative_521BC0(room *C.uint8_t, pos *C.float2, width, height C.float) *C.nox_mapgen_occupied_rect_legacy {
-	rect := addMapgenOccupiedRect((*mapgenRankedRoom)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(pos)), float32(width), float32(height))
+	rect := addMapgenOccupiedRect((*mapgenRoomRecord)(unsafe.Pointer(room)), (*types.Pointf)(unsafe.Pointer(pos)), float32(width), float32(height))
 	return (*C.nox_mapgen_occupied_rect_legacy)(unsafe.Pointer(rect))
 }
 
@@ -26,7 +26,7 @@ func sub_521BC0(roomToken C.int, pos *C.float2, width, height C.float) *C.float 
 //export nox_mapgenClearTransientOccupiedRectsNative_521C10
 func nox_mapgenClearTransientOccupiedRectsNative_521C10(room *C.uint8_t) *C.uint32_t {
 	if room != nil {
-		mapGenClearTransientOccupiedRects521C10(&(*mapgenRankedRoom)(unsafe.Pointer(room)).occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
+		mapGenClearTransientOccupiedRects521C10(&(*mapgenRoomRecord)(unsafe.Pointer(room)).occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)
 	}
 	return nil
 }
@@ -51,7 +51,7 @@ func nox_mapgenOccupiedRectsIntersectNative_521F10(room *C.uint8_t, rect *C.nox_
 	if room == nil || rect == nil {
 		return nil
 	}
-	match := mapGenOccupiedRectsIntersect521F10((*mapgenRankedRoom)(unsafe.Pointer(room)).occupiedRects,
+	match := mapGenOccupiedRectsIntersect521F10((*mapgenRoomRecord)(unsafe.Pointer(room)).occupiedRects,
 		(*mapGenOccupiedRect5227B0)(unsafe.Pointer(rect)), mapGenResolveOccupiedRect)
 	return (*C.nox_mapgen_occupied_rect_legacy)(unsafe.Pointer(match))
 }

@@ -38,7 +38,7 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 		t.Run(fmt.Sprintf("%s-direction-%d", entry.Name, entry.Direction), func(t *testing.T) {
 			list := mapgenRooms
 			mapgenRooms = mapgenRoomList{}
-			rooms := make([]mapgenRankedRoom, len(entry.Rooms))
+			rooms := make([]mapgenRoomRecord, len(entry.Rooms))
 			t.Cleanup(func() {
 				mapgenRooms = list
 				for i := range rooms {
@@ -47,7 +47,7 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 			})
 			tokens := make([]uint32, len(rooms))
 			byToken := map[uint32]int{0: -1}
-			byRoom := map[*mapgenRankedRoom]int{nil: -1}
+			byRoom := map[*mapgenRoomRecord]int{nil: -1}
 			for i := len(rooms) - 1; i >= 0; i-- {
 				input := entry.Rooms[i]
 				room := &rooms[i]
@@ -56,10 +56,10 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 					room.grid[axis] = legacyUint32(input.Grid[axis])
 					room.cellDimensions[axis] = mapgenDimension(input.Size[axis])
 				}
-				if !mapgenRooms.add((*mapgenRoomListNode)(unsafe.Pointer(room)), mapgenRegisterListedRoom) {
+				if !mapgenRooms.add(room) {
 					t.Fatal("could not register candidate room")
 				}
-				token := mapgenRankedRoomToken(room)
+				token := mapgenRoomToken(room)
 				tokens[i] = token
 				byToken[token], byRoom[room] = i, i
 			}

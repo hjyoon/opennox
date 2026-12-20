@@ -41,11 +41,11 @@ func TestMapgenStartingRoomRereadAgainstGameEXE(t *testing.T) {
 		{"changes-during-distance-calculation", true, 1, [2]uint8{1, 2}},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
-			var rooms [2]mapgenRankedRoom
+			var rooms [2]mapgenRoomRecord
 			var tokens [2]uint32
 			for i := range rooms {
 				rooms[i].kind = 1
-				tokens[i] = mapgenRankedRoomToken(&rooms[i])
+				tokens[i] = mapgenRoomToken(&rooms[i])
 				if tokens[i] == 0 {
 					t.Fatal("failed to register test room")
 				}

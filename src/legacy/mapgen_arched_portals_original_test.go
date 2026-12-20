@@ -61,7 +61,7 @@ func TestMapgenArchedPortalsAgainstGameEXE(t *testing.T) {
 
 	for _, entry := range cases {
 		t.Run(fmt.Sprintf("%s-direction-%d", entry.Name, entry.Direction), func(t *testing.T) {
-			room, neighbor, other := &mapgenRankedRoom{}, &mapgenRankedRoom{}, &mapgenRankedRoom{}
+			room, neighbor, other := &mapgenRoomRecord{}, &mapgenRoomRecord{}, &mapgenRoomRecord{}
 			room.kind = 1
 			if entry.HeadKind != nil {
 				room.kind = legacyUint32(*entry.HeadKind)
@@ -86,9 +86,9 @@ func TestMapgenArchedPortalsAgainstGameEXE(t *testing.T) {
 			if !entry.Linked {
 				room.counts[entry.Direction] = 0
 			}
-			byCell := [...]*mapgenRankedRoom{nil, neighbor, other}
-			owners := map[*mapgenRankedRoom]int32{room: 0, neighbor: 1, other: 2}
-			owner := func(candidate *mapgenRankedRoom) int32 {
+			byCell := [...]*mapgenRoomRecord{nil, neighbor, other}
+			owners := map[*mapgenRoomRecord]int32{room: 0, neighbor: 1, other: 2}
+			owner := func(candidate *mapgenRoomRecord) int32 {
 				id, ok := owners[candidate]
 				if !ok {
 					t.Fatalf("unexpected room %p", candidate)
@@ -116,7 +116,7 @@ func TestMapgenArchedPortalsAgainstGameEXE(t *testing.T) {
 					}
 					spawns++
 				},
-				reserve: func(room *mapgenRankedRoom, point *types.Pointf, width, height float32) {
+				reserve: func(room *mapgenRoomRecord, point *types.Pointf, width, height float32) {
 					calls = append(calls, portalCall{
 						Kind: "reserve", Owner: owner(room),
 						Point: [2]uint32{math.Float32bits(point.X), math.Float32bits(point.Y)},
@@ -131,10 +131,10 @@ func TestMapgenArchedPortalsAgainstGameEXE(t *testing.T) {
 					calls = append(calls, portalCall{Kind: "waypoint-link", Point: mapgenWaypointBits(*from), Dest: mapgenWaypointBits(*to)})
 					return true
 				},
-				addRoomPoint: func(room *mapgenRankedRoom, point *mapgenWaypointPoint) {
+				addRoomPoint: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 					calls = append(calls, portalCall{Kind: "room-point", Owner: owner(room), Point: mapgenWaypointBits(*point)})
 				},
-				linkRooms: func(from, to *mapgenRankedRoom, direction legacyInt32) {
+				linkRooms: func(from, to *mapgenRoomRecord, direction legacyInt32) {
 					calls = append(calls, portalCall{Kind: "room-link", Owner: owner(from), To: owner(to), Arg: int32(direction)})
 				},
 			}
@@ -151,7 +151,7 @@ func TestMapgenArchedPortalsAgainstGameEXE(t *testing.T) {
 					return legacyInt32(entry.Roll)
 				},
 				threshold: func() legacyInt32 { return threshold },
-				lookup: func(cell [2]int32) *mapgenRankedRoom {
+				lookup: func(cell [2]int32) *mapgenRoomRecord {
 					if lookups >= len(entry.Cells) {
 						t.Fatalf("unexpected lookup %d at %v", lookups, cell)
 					}

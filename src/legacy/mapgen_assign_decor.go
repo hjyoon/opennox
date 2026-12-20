@@ -5,12 +5,12 @@ import (
 	"unsafe"
 )
 
-func mapgenDecorMatchesBucket(definition *mapgenDecorDefinition, room *mapgenRankedRoom) bool {
+func mapgenDecorMatchesBucket(definition *mapgenDecorDefinition, room *mapgenRoomRecord) bool {
 	return definition != nil && room != nil &&
 		(definition.constraint_mask == 0 || room.bucket&uint32(definition.constraint_mask) != 0)
 }
 
-func mapgenDecorFitsRoom(definition *mapgenDecorDefinition, room *mapgenRankedRoom) bool {
+func mapgenDecorFitsRoom(definition *mapgenDecorDefinition, room *mapgenRoomRecord) bool {
 	if definition == nil || room == nil {
 		return false
 	}
@@ -59,7 +59,7 @@ func mapgenConsumeDecorLimit(settings *mapgenDecorSettings, token legacyUint32) 
 	*link = token
 }
 
-func mapgenSelectRoomDecor(room *mapgenRankedRoom, settings *mapgenDecorSettings) legacyUint32 {
+func mapgenSelectRoomDecor(room *mapgenRoomRecord, settings *mapgenDecorSettings) legacyUint32 {
 	if room == nil || settings == nil {
 		return 0
 	}
@@ -91,7 +91,7 @@ func mapgenSelectRoomDecor(room *mapgenRankedRoom, settings *mapgenDecorSettings
 			token = definition.next_token
 		}
 	}
-	mapgenRankedRoomToken(room)
+	mapgenRoomToken(room)
 	return 0
 }
 
@@ -99,7 +99,7 @@ func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenDecorByte) legac
 	if theme == nil || room == nil {
 		return 0
 	}
-	record := (*mapgenRankedRoom)(unsafe.Pointer(room))
+	record := (*mapgenRoomRecord)(unsafe.Pointer(room))
 	settings := &theme.decorLists[mapgenDecorBackdropSlot]
 	if record.bucket == 0 {
 		record.decor = mapgenSelectUnclassifiedBackdrop(record, settings, rollMapgenBackdropWeight)
@@ -109,14 +109,14 @@ func selectMapgenBackdrop(theme *mapgenThemeRecord, room *mapgenDecorByte) legac
 	return legacyInt32(record.decor)
 }
 
-func mapgenBackdropDecorWeight(room *mapgenRankedRoom, definition *mapgenDecorDefinition) uint64 {
+func mapgenBackdropDecorWeight(room *mapgenRoomRecord, definition *mapgenDecorDefinition) uint64 {
 	if definition.exhausted != 0 || !mapgenDecorMatchesBucket(definition, room) || !mapgenDecorFitsRoom(definition, room) {
 		return 0
 	}
 	return uint64(definition.frequency)
 }
 
-func mapgenSelectUnclassifiedBackdrop(room *mapgenRankedRoom, settings *mapgenDecorSettings, roll func(uint64) uint64) legacyUint32 {
+func mapgenSelectUnclassifiedBackdrop(room *mapgenRoomRecord, settings *mapgenDecorSettings, roll func(uint64) uint64) legacyUint32 {
 	// The original 00524090 uses the unclassified room's address as the
 	// random upper bound. Use the eligible backdrop weights with the same
 	// seeded stream so selection is independent of the allocation address.
@@ -169,8 +169,7 @@ func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
 		next := definition.next_token
 		if definition.must_occur != 0 && definition.occurred == 0 {
 			found := false
-			for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-				room := (*mapgenRankedRoom)(unsafe.Pointer(node))
+			for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 				if room.decor != 0 || mapgenIsHall(uint32(room.kind)) != hall || definition.exhausted != 0 ||
 					!mapgenDecorMatchesBucket(definition, room) || !mapgenDecorFitsRoom(definition, room) {
 					continue
@@ -199,8 +198,7 @@ func assignMapgenRoomDecor(theme *mapgenDecorTheme) legacyInt32 {
 	if !mapgenAssignRequiredDecor(rooms, false) || !mapgenAssignRequiredDecor(halls, true) {
 		return 0
 	}
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-		room := (*mapgenRankedRoom)(unsafe.Pointer(node))
+	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		if room.decor != 0 {
 			continue
 		}

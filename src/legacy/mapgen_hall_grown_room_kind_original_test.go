@@ -66,14 +66,14 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 		recursionLimit: 1,
 	}, sample.Seed)
 
-	var parent mapgenRankedRoom
+	var parent mapgenRoomRecord
 	parent.kind = legacyUint32(sample.Parent.Kind)
 	for axis := range sample.Parent.Point {
 		parent.position[axis] = legacyUint32(sample.Parent.Point[axis])
 		parent.dimensions[axis] = legacyUint32(sample.Parent.Extent[axis])
 		parent.cellDimensions[axis] = mapgenDimension(sample.Parent.Cells[axis])
 	}
-	rooms := make([]mapgenRankedRoom, len(sample.AllocationKinds))
+	rooms := make([]mapgenRoomRecord, len(sample.AllocationKinds))
 	addresses := map[unsafe.Pointer]int{unsafe.Pointer(&parent): -1}
 	t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&parent)) })
 	for i := range rooms {
@@ -114,7 +114,7 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 		attempts[index-1].Room = capture(index)
 		released = append(released, index)
 	}
-	readLinks := func(room *mapgenRankedRoom, expected [4][]int) {
+	readLinks := func(room *mapgenRoomRecord, expected [4][]int) {
 		for direction, row := range room.links {
 			var got []int
 			for _, token := range row[:room.counts[direction]] {
@@ -128,7 +128,7 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 	result := mapgenExpandHall((*mapgenDecorByte)(unsafe.Pointer(&parent)), 0, 0, 3, nil)
 	if head := mapgenRooms.head; head != nil {
 		index := addresses[unsafe.Pointer(head)]
-		if index <= 0 || head.next != 0 {
+		if index <= 0 || head.listNext != 0 {
 			t.Fatal("published an unexpected room list")
 		}
 		published = append(published, index)

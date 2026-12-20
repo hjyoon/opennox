@@ -47,7 +47,7 @@ func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, runtime mapgenPrefabF
 			object = next
 		}
 		runtime.applyChoices(uintptr(prefab.foreach))
-		if room := mapgenRankedRoomByToken(prefab.room); room != nil {
+		if room := mapgenRoomByToken(prefab.room); room != nil {
 			runtime.place(float32(mapgenRoomFloat(room.position[0])), float32(mapgenRoomFloat(room.position[1])))
 		}
 	})

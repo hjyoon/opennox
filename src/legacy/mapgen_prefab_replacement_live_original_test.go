@@ -70,14 +70,14 @@ func TestMapgenPrefabReplacementRereadsRoomAgainstGameEXE(t *testing.T) {
 
 func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacementRoomCase) {
 	t.Helper()
-	var rooms [5]mapgenRankedRoom
+	var rooms [5]mapgenRoomRecord
 	var tokens [6]uint32
 	ids := map[uint32]uint32{0: 0}
 	addresses := make(map[unsafe.Pointer]uint32, len(rooms))
 	for i := range rooms {
 		r := &rooms[i]
 		id := uint32(i + 1)
-		token := mapgenRankedRoomToken(r)
+		token := mapgenRoomToken(r)
 		tokens[id] = token
 		ids[token] = id
 		addresses[unsafe.Pointer(r)] = id
@@ -105,14 +105,14 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 		}
 	}
 	result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
-		remove: func(room *mapgenRoomListNode) int32 {
+		remove: func(room *mapgenRoomRecord) int32 {
 			record(mapgenPrefabReplacementEvent{Kind: "remove", Room: addresses[unsafe.Pointer(room)]})
 			return 1
 		},
-		release: func(room *mapgenRoomListNode) {
+		release: func(room *mapgenRoomRecord) {
 			record(mapgenPrefabReplacementEvent{Kind: "release", Room: addresses[unsafe.Pointer(room)]})
 		},
-		allocate: func(width, height int32) *mapgenRankedRoom {
+		allocate: func(width, height int32) *mapgenRoomRecord {
 			record(mapgenPrefabReplacementEvent{Kind: "allocate", Cells: [2]int32{width, height}})
 			return &rooms[1]
 		},
@@ -122,7 +122,7 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 		list: func(room *legacyUint32) {
 			record(mapgenPrefabReplacementEvent{Kind: "list", Room: addresses[unsafe.Pointer(room)]})
 		},
-	}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool {
+	}, func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool {
 		t.Fatal("replacement attempted to connect a room without any exit marker")
 		return false
 	})

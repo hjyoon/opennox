@@ -59,8 +59,8 @@ func TestMapgenRoomDistancesAgainstGameEXE(t *testing.T) {
 	prepareMapgenDistanceTestProgress(t)
 	for _, sample := range original.Arithmetic {
 		t.Run(sample.Name, func(t *testing.T) {
-			room := mapgenRankedRoom{distance: math.Float32frombits(sample.Previous), visit: sample.Visited}
-			parent := &mapgenRankedRoom{}
+			room := mapgenRoomRecord{distance: math.Float32frombits(sample.Previous), visit: sample.Visited}
+			parent := &mapgenRoomRecord{}
 			parent.kind = legacyUint32(sample.Kind)
 			parent.dimensions = [2]legacyUint32{legacyUint32(sample.Width), legacyUint32(sample.Height)}
 			if sample.Kind == 255 {
@@ -75,7 +75,7 @@ func TestMapgenRoomDistancesAgainstGameEXE(t *testing.T) {
 	t.Run("diagonal-distance-digest", func(t *testing.T) {
 		// Use the same inputs as the former nearest-rounding C fixture.
 		digest := sha256.New()
-		parent := mapgenRankedRoom{}
+		parent := mapgenRoomRecord{}
 		parent.kind = 1
 		var bits [4]byte
 		for i := uint32(0); i < 4096; i++ {
@@ -83,7 +83,7 @@ func TestMapgenRoomDistancesAgainstGameEXE(t *testing.T) {
 			parent.dimensions[1] = legacyUint32(0x41800000 + (0x965e6217*i)&0x3ffffff)
 			accumulated := 0x41800000 + (0x3f5cbe47*i)&0x3ffffff
 			for _, incoming := range [2]uint32{0, accumulated} {
-				room := mapgenRankedRoom{}
+				room := mapgenRoomRecord{}
 				mapgenComputeRoomDistances(&room, &parent, math.Float32frombits(incoming))
 				binary.LittleEndian.PutUint32(bits[:], math.Float32bits(room.distance))
 				digest.Write(bits[:])
@@ -163,12 +163,12 @@ func prepareMapgenDistanceTestProgress(t *testing.T) {
 	PlatformTicks = func() uint64 { return 0 }
 }
 
-func registerMapgenDistanceTestRooms(t *testing.T) (*[6]mapgenRankedRoom, [6]uint32) {
+func registerMapgenDistanceTestRooms(t *testing.T) (*[6]mapgenRoomRecord, [6]uint32) {
 	t.Helper()
-	rooms := new([6]mapgenRankedRoom)
+	rooms := new([6]mapgenRoomRecord)
 	var tokens [6]uint32
 	for i := range rooms {
-		tokens[i] = mapgenRankedRoomToken(&rooms[i])
+		tokens[i] = mapgenRoomToken(&rooms[i])
 		if tokens[i] == 0 {
 			t.Fatalf("failed to register room %d", i)
 		}
@@ -177,7 +177,7 @@ func registerMapgenDistanceTestRooms(t *testing.T) (*[6]mapgenRankedRoom, [6]uin
 	return rooms, tokens
 }
 
-func checkMapgenDistanceTestState(t *testing.T, rooms *[6]mapgenRankedRoom, want originalMapgenDistanceWalk) {
+func checkMapgenDistanceTestState(t *testing.T, rooms *[6]mapgenRoomRecord, want originalMapgenDistanceWalk) {
 	t.Helper()
 	for i, room := range rooms {
 		if distance := math.Float32bits(room.distance); distance != want.Distances[i] || room.visit != want.Visits[i] {

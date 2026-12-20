@@ -123,7 +123,7 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	isolateMapgenPrefabConnectorTestState(t)
 	*game5ConnectorCount() = 7
 
-	var rooms [5]mapgenRankedRoom
+	var rooms [5]mapgenRoomRecord
 	t.Cleanup(func() {
 		for i := range rooms {
 			forgetMapgenPointer(unsafe.Pointer(&rooms[i]))
@@ -248,10 +248,10 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	}
 	listed := mapgenRooms.head
 	for _, id := range slices.Backward(sample.Published) {
-		if listed != (*mapgenRoomListNode)(unsafe.Pointer(&rooms[id])) {
+		if listed != &rooms[id] {
 			t.Fatalf("room %d is out of order in the list", id)
 		}
-		listed = mapgenNextListedRoom(listed, mapgenResolveListedRoom)
+		listed = mapgenNextListedRoom(listed)
 	}
 	if listed != nil {
 		t.Error("unexpected room in the published list")
@@ -274,8 +274,8 @@ func TestMapgenPrefabConnectionRereadsRoomBetweenAttempts(t *testing.T) {
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			isolateMapgenPrefabConnectorTestState(t)
-			var prefabRoom, replacement, candidate mapgenRankedRoom
-			var halls [4]mapgenRankedRoom
+			var prefabRoom, replacement, candidate mapgenRoomRecord
+			var halls [4]mapgenRoomRecord
 			t.Cleanup(func() {
 				forgetMapgenPointer(unsafe.Pointer(&prefabRoom))
 				forgetMapgenPointer(unsafe.Pointer(&replacement))
@@ -287,10 +287,10 @@ func TestMapgenPrefabConnectionRereadsRoomBetweenAttempts(t *testing.T) {
 			prefabRoom.kind, replacement.kind = 1, 1
 			mapgenInitRoomGeometry(&candidate.mapgenRoomGeometry, sample.size[0], sample.size[1])
 			candidate.grid = [2]legacyUint32{legacyUint32(sample.origin[0]), legacyUint32(sample.origin[1])}
-			prefab := mapgenThemePrefabRecord{room: mapgenRankedRoomToken(&prefabRoom)}
+			prefab := mapgenThemePrefabRecord{room: mapgenRoomToken(&prefabRoom)}
 			prefab.markers[sample.side] = mapgenPrefabExit5262F0{count: 1, present: 1}
-			replacementToken := mapgenRankedRoomToken(&replacement)
-			blockMapgenPrefabConnectorTestCell(t, sample.blocked, mapgenRankedRoomToken(&candidate))
+			replacementToken := mapgenRoomToken(&replacement)
+			blockMapgenPrefabConnectorTestCell(t, sample.blocked, mapgenRoomToken(&candidate))
 
 			allocations := 0
 			game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {

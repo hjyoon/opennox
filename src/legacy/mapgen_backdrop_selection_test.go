@@ -16,7 +16,7 @@ func TestMapgenBackdropUsesEligibleWeights(t *testing.T) {
 		{max_room_size: 99},
 	}
 	settings, tokens := registerMapgenBackdropTestDecor(t, definitions)
-	room := mapgenRankedRoom{}
+	room := mapgenRoomRecord{}
 	mapgenInitRoomGeometry(&room.mapgenRoomGeometry, 25, 25)
 
 	for _, sample := range []struct {
@@ -74,14 +74,14 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 	})
 	theme := mapgenThemeRecord{}
 	theme.decorLists[mapgenDecorBackdropSlot] = settings
-	var rooms [2]mapgenRankedRoom
+	var rooms [2]mapgenRoomRecord
 	for i := range rooms {
 		legacyCRTRand.Lock()
 		legacyCRTRand.state = 1
 		legacyCRTRand.Unlock()
 		room := &rooms[i]
 		observed := 0
-		observe := func(gotTheme *mapgenThemeRecord, got *mapgenRankedRoom) {
+		observe := func(gotTheme *mapgenThemeRecord, got *mapgenRoomRecord) {
 			if gotTheme != &theme {
 				t.Fatalf("backdrop received theme %p, want %p", gotTheme, &theme)
 			}
@@ -91,14 +91,14 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 			observed++
 		}
 		mapgenBuildBackdrop(&theme, mapgenBackdropAccess{
-			allocate: func(width, height int32) *mapgenRankedRoom {
+			allocate: func(width, height int32) *mapgenRoomRecord {
 				mapgenInitRoomGeometry(&room.mapgenRoomGeometry, width, height)
 				return room
 			},
 			position:   setMapgenRoomPosBits,
 			selectRoom: selectMapgenBackdrop,
 			generate: func(theme *mapgenThemeRecord, room *mapgenDecorByte) {
-				observe(theme, (*mapgenRankedRoom)(unsafe.Pointer(room)))
+				observe(theme, (*mapgenRoomRecord)(unsafe.Pointer(room)))
 			},
 			populate: observe,
 			release:  func(unsafe.Pointer) {},

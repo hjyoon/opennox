@@ -60,7 +60,7 @@ func testMapgenHallTurnLiveKind(t *testing.T, sample mapgenHallTurnSample) {
 		radius:         4096,
 		recursionLimit: 2,
 	}, sample.Seed)
-	var parent mapgenRankedRoom
+	var parent mapgenRoomRecord
 	parent.kind = legacyUint32(sample.Parent.Kind)
 	for axis := range sample.Parent.Cells {
 		parent.cellDimensions[axis] = mapgenDimension(sample.Parent.Cells[axis])
@@ -68,7 +68,7 @@ func testMapgenHallTurnLiveKind(t *testing.T, sample mapgenHallTurnSample) {
 		parent.dimensions[axis] = legacyUint32(sample.Parent.Extent[axis])
 	}
 
-	rooms := make([]mapgenRankedRoom, len(sample.Edits))
+	rooms := make([]mapgenRoomRecord, len(sample.Edits))
 	ids := map[unsafe.Pointer]int{unsafe.Pointer(&parent): -1}
 	t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&parent)) })
 	for i := range rooms {
@@ -94,7 +94,7 @@ func testMapgenHallTurnLiveKind(t *testing.T, sample mapgenHallTurnSample) {
 
 	result := mapgenExpandHall((*mapgenDecorByte)(unsafe.Pointer(&parent)), 0, 0, 3, nil)
 	var listed []int
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room, mapgenResolveListedRoom) {
+	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		listed = append(listed, ids[unsafe.Pointer(room)])
 	}
 	if int32(result) != sample.Result || !slices.Equal(listed, sample.Listed) || !slices.Equal(allocations, sample.AllocationKinds) {

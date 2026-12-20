@@ -79,7 +79,7 @@ func mapgenReserveAdjacent(raw, other *mapgenDecorByte, direction legacyInt32) l
 	if raw == nil || other == nil {
 		return 0
 	}
-	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
+	room := (*mapgenRoomRecord)(unsafe.Pointer(raw))
 	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
 	return mapgenWalkAdjacentReservation(&room.mapgenRoomGeometry, neighbor, direction,
 		func(point *mapgenWaypointPoint, width, height float32) {
@@ -145,7 +145,7 @@ func mapgenPlaceRoomDoor(raw *mapgenDecorByte, point *mapgenWaypointPoint, span 
 	if raw == nil {
 		return 0
 	}
-	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
+	room := (*mapgenRoomRecord)(unsafe.Pointer(raw))
 	return mapgenPlaceDecoratedDoor(point, span, axis, double, mapgenDoorPlacementAccess{
 		name: func() *mapgenDecorChar {
 			definition := mapgenResolveDecorDefinition(room.decor)
@@ -237,8 +237,8 @@ func generateMapgenRoomDoors_525510(theme *mapgenThemeRecord, room *mapgenDecorB
 	if theme == nil || room == nil {
 		return
 	}
-	ranked := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRankedRoom, direction legacyInt32) {
+	ranked := (*mapgenRoomRecord)(unsafe.Pointer(room))
+	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
 		mapgenPlaceDoorBetweenRooms(room, (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
 	})
 }

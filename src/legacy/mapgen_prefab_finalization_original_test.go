@@ -58,7 +58,7 @@ func TestMapgenPrefabFinalizationAgainstGameEXE(t *testing.T) {
 				t.Cleanup(func() { forgetMapgenPointer(pointer) })
 				return registerMapgenPointer(pointer)
 			}
-			rooms, freeRooms := alloc.Make[mapgenRankedRoom](nil, len(sample.Rooms))
+			rooms, freeRooms := alloc.Make[mapgenRoomRecord](nil, len(sample.Rooms))
 			t.Cleanup(freeRooms)
 			roomTokens := make([]uint32, len(rooms)+1)
 			for i, point := range sample.Rooms {

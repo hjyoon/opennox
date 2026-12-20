@@ -56,7 +56,7 @@ func TestMapgenFreePointAgainstGameEXE(t *testing.T) {
 	for _, entry := range cases {
 		checks += len(entry.Candidates)
 		t.Run(entry.Name, func(t *testing.T) {
-			room := mapgenRankedRoom{}
+			room := mapgenRoomRecord{}
 			for i, word := range entry.Bounds {
 				room.bounds[i] = legacyUint32(word)
 			}

@@ -37,9 +37,9 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 	})
 	for _, sample := range cases {
 		t.Run(sample.Name, func(t *testing.T) {
-			rooms := make([]mapgenRankedRoom, len(sample.Distances))
+			rooms := make([]mapgenRoomRecord, len(sample.Distances))
 			tokens := make([]uint32, len(rooms))
-			indices := map[*mapgenRankedRoom]int{nil: -1}
+			indices := map[*mapgenRoomRecord]int{nil: -1}
 			tokenIndices := map[uint32]int{0: -1}
 			for i := range rooms {
 				room := &rooms[i]
@@ -47,7 +47,7 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 				room.distance = math.Float32frombits(sample.Distances[i])
 				room.normalized = math.Float32frombits(0xdeadbeef)
 				room.flags, room.bucket = 0x10, 0x22334455
-				tokens[i] = mapgenRankedRoomToken(room)
+				tokens[i] = mapgenRoomToken(room)
 				if tokens[i] == 0 {
 					t.Fatalf("failed to register room %d", i)
 				}
@@ -55,14 +55,14 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 				t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(room)) })
 			}
 			first := sample.Order[0]
-			mapgenRooms = mapgenRoomList{head: (*mapgenRoomListNode)(unsafe.Pointer(&rooms[first])), token: tokens[first]}
+			mapgenRooms = mapgenRoomList{head: &rooms[first], token: tokens[first]}
 			for rank, i := range sample.Order {
-				node := (*mapgenRoomListNode)(unsafe.Pointer(&rooms[i]))
+				node := &rooms[i]
 				if rank > 0 {
-					node.prev = tokens[sample.Order[rank-1]]
+					node.listPrev = tokens[sample.Order[rank-1]]
 				}
 				if rank+1 < len(rooms) {
-					node.next = tokens[sample.Order[rank+1]]
+					node.listNext = tokens[sample.Order[rank+1]]
 				}
 			}
 			previous := sample.Root

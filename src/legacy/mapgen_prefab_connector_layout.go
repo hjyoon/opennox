@@ -220,7 +220,7 @@ func connectMapgenElbowHall(first, second uintptr, start, end *mapgenPrefabIntPo
 	return game5ConnectorCommit(first, second, 0, direction)
 }
 
-func connectMapgenPrefabToRoom_54B2D0(prefab *mapgenThemePrefabRecord, direction legacyInt32, candidate *mapgenRankedRoom) legacyInt32 {
+func connectMapgenPrefabToRoom_54B2D0(prefab *mapgenThemePrefabRecord, direction legacyInt32, candidate *mapgenRoomRecord) legacyInt32 {
 	// Invalid side values have no native room-link operation.
 	if direction < 0 || direction >= mapgenPrefabDirections5262F0 {
 		return 0

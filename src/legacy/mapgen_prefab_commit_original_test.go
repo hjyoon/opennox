@@ -89,7 +89,7 @@ func TestMapgenPrefabCommitKeepsValidSlotForEmptyCount(t *testing.T) {
 func testMapgenPrefabCommitCase(t *testing.T, sample mapgenPrefabCommitCase) {
 	t.Helper()
 	isolateMapgenPrefabConnectorTestState(t)
-	var rooms [5]mapgenRankedRoom
+	var rooms [5]mapgenRoomRecord
 	var tokens [5]uint32
 	roomIDs := make(map[unsafe.Pointer]int, len(rooms))
 	for index := range rooms {

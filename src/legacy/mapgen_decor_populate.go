@@ -147,7 +147,7 @@ func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgen
 	}
 }
 
-func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRankedRoom) {
+func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
 	if theme == nil || room == nil {
 		return
 	}

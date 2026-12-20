@@ -3,18 +3,18 @@ package legacy
 import "testing"
 
 func TestMapgenAdjacentPortalScanUsesSignedCells(t *testing.T) {
-	room := &mapgenRankedRoom{}
+	room := &mapgenRoomRecord{}
 	room.grid[0], room.grid[1] = 0xfffffff9, 19
 	room.cellDimensions[0], room.cellDimensions[1] = 7, 7
 
-	prefab, hall, ordinary := &mapgenRankedRoom{flags: 2}, &mapgenRankedRoom{flags: 2}, &mapgenRankedRoom{}
+	prefab, hall, ordinary := &mapgenRoomRecord{flags: 2}, &mapgenRoomRecord{flags: 2}, &mapgenRoomRecord{}
 	prefab.kind, hall.kind, ordinary.kind = 1, 5, 1
 
 	for _, tc := range []struct {
 		name         string
 		direction    int
 		start, step  [2]int32
-		neighbor     *mapgenRankedRoom
+		neighbor     *mapgenRoomRecord
 		from, to     int
 		midpoint     int32
 		double, want bool
@@ -27,7 +27,7 @@ func TestMapgenAdjacentPortalScanUsesSignedCells(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			visited, placed := 0, 0
-			mapgenScanAdjacentPortals(room, tc.direction, func(cell [2]int32) *mapgenRankedRoom {
+			mapgenScanAdjacentPortals(room, tc.direction, func(cell [2]int32) *mapgenRoomRecord {
 				i := int32(visited)
 				want := [2]int32{tc.start[0] + i*tc.step[0], tc.start[1] + i*tc.step[1]}
 				if cell != want {
@@ -38,7 +38,7 @@ func TestMapgenAdjacentPortalScanUsesSignedCells(t *testing.T) {
 					return tc.neighbor
 				}
 				return nil
-			}, func(neighbor *mapgenRankedRoom, midpoint int32, double bool) {
+			}, func(neighbor *mapgenRoomRecord, midpoint int32, double bool) {
 				placed++
 				if neighbor != tc.neighbor || midpoint != tc.midpoint || double != tc.double {
 					t.Fatalf("portal position %d, two leaves = %v, want %d and %v", midpoint, double, tc.midpoint, tc.double)

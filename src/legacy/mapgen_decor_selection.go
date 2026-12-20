@@ -15,25 +15,25 @@ func nox_mapgenSelectBackdropNative_524070(raw, room *C.uint8_t) C.int {
 //export sub_524070
 func sub_524070(theme, room C.int) C.int {
 	return nox_mapgenSelectBackdropNative_524070(mapgenThemeByToken(theme),
-		(*C.uint8_t)(unsafe.Pointer(mapgenRankedRoomByToken(uint32(room)))))
+		(*C.uint8_t)(unsafe.Pointer(mapgenRoomByToken(uint32(room)))))
 }
 
 //export sub_524090
 func sub_524090(room C.int, raw *C.int) C.int {
 	settings := (*mapgenDecorSettings)(unsafe.Pointer(raw))
-	return C.int(mapgenSelectRoomDecor(mapgenRankedRoomByToken(uint32(room)), settings))
+	return C.int(mapgenSelectRoomDecor(mapgenRoomByToken(uint32(room)), settings))
 }
 
 //export nox_xxx_mapGenDecorChkConstaint_5241C0
 func nox_xxx_mapGenDecorChkConstaint_5241C0(definition, room C.int) C.int {
 	return C.int(bool2int(mapgenDecorMatchesBucket(mapgenResolveDecorDefinition(C.uint32_t(definition)),
-		mapgenRankedRoomByToken(uint32(room)))))
+		mapgenRoomByToken(uint32(room)))))
 }
 
 //export nox_xxx_mapGenChkDecorFillsRoom_5241F0
 func nox_xxx_mapGenChkDecorFillsRoom_5241F0(definition, room C.int) C.int {
 	return C.int(bool2int(mapgenDecorFitsRoom(mapgenResolveDecorDefinition(C.uint32_t(definition)),
-		mapgenRankedRoomByToken(uint32(room)))))
+		mapgenRoomByToken(uint32(room)))))
 }
 
 //export nox_xxx_mapGenDecorChkLimit_524220

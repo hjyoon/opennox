@@ -56,23 +56,23 @@ func setMapgenRoomPosBits(room *legacyUint32, position *mapgenWaypointPoint) {
 }
 
 func mapgenListRoom(room *legacyUint32) {
-	addMapgenListedRoom((*mapgenRoomListNode)(unsafe.Pointer(room)))
+	addMapgenListedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
 }
 
 func mapgenUnlistRoom(room *mapgenDecorByte) {
-	removeMapgenListedRoom((*mapgenRoomListNode)(unsafe.Pointer(room)))
+	removeMapgenListedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
 }
 
 func mapgenLinkRoom(room, neighbor *mapgenDecorByte, direction legacyInt32) {
-	mapgenAddRoomLink((*mapgenRoomLinkRecord)(unsafe.Pointer(room)), (*mapgenRoomLinkRecord)(unsafe.Pointer(neighbor)), int(direction), mapgenRegisterRoomLinkRecord)
+	mapgenAddRoomLink((*mapgenRoomRecord)(unsafe.Pointer(room)), (*mapgenRoomRecord)(unsafe.Pointer(neighbor)), int(direction), mapgenRoomToken)
 }
 
 func mapgenLinkRoomBoth(room, neighbor *mapgenDecorByte, direction legacyInt32) {
-	mapgenLinkRoomsBoth((*mapgenRoomLinkRecord)(unsafe.Pointer(room)), (*mapgenRoomLinkRecord)(unsafe.Pointer(neighbor)), int(direction), mapgenRegisterRoomLinkRecord, mapgenOppositeRoomDirection)
+	mapgenLinkRoomsBoth((*mapgenRoomRecord)(unsafe.Pointer(room)), (*mapgenRoomRecord)(unsafe.Pointer(neighbor)), int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
 }
 
 func mapgenHasTypeOneNeighbor(room *mapgenDecorByte, direction legacyInt32) legacyInt32 {
-	return legacyInt32(bool2int(mapgenRoomHasTypeOneNeighbor((*mapgenRoomLinkRecord)(unsafe.Pointer(room)), int(direction), mapgenResolveRoomLinkRecord)))
+	return legacyInt32(bool2int(mapgenRoomHasTypeOneNeighbor((*mapgenRoomRecord)(unsafe.Pointer(room)), int(direction), mapgenRoomByToken)))
 }
 
 func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {
@@ -85,6 +85,6 @@ func rollMapgenRange(low, high legacyInt32) legacyInt32 {
 
 func freeMapgenRoom(raw unsafe.Pointer) {
 	if raw != nil {
-		mapgenReleaseListedRoom((*mapgenRoomListNode)(raw))
+		mapgenReleaseListedRoom((*mapgenRoomRecord)(raw))
 	}
 }

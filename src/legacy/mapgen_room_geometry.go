@@ -152,12 +152,12 @@ func mapgenFindRoomOccupant(room *mapgenRoomGeometry, at func(int32, int32) *map
 	return token
 }
 
-func findMapgenRoomAt_521200(room *mapgenRoomGeometry) *mapgenRankedRoom {
+func findMapgenRoomAt_521200(room *mapgenRoomGeometry) *mapgenRoomRecord {
 	token := mapgenFindRoomOccupant(room, mapgenGridCellAt_520E60)
 	if token == 0 {
 		return nil
 	}
-	return mapgenRankedRoomByToken(token)
+	return mapgenRoomByToken(token)
 }
 
 func mapgenRoomWithinTheme(room *mapgenRoomGeometry, radius float32) bool {

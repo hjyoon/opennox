@@ -63,9 +63,9 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 		t.Run(sample.Name, func(t *testing.T) {
 			theme := mapgenPopulateTheme{ambientColor: original.Ambient}
 			theme.debug = sample.Crystal
-			rooms := make([]mapgenRankedRoom, len(original.Rooms))
+			rooms := make([]mapgenRoomRecord, len(original.Rooms))
 			rects := make([]mapGenOccupiedRect5227B0, len(original.Rects))
-			roomIndices := make(map[*mapgenRankedRoom]int, len(rooms))
+			roomIndices := make(map[*mapgenRoomRecord]int, len(rooms))
 			rectIndices := make(map[*mapGenOccupiedRect5227B0]int, len(rects))
 			nextRoom := make([]int, len(rooms))
 			for i, source := range original.Rooms {
@@ -112,18 +112,18 @@ func TestMapgenFinishPopulationAgainstGameEXE(t *testing.T) {
 					add("print-message", 0)
 				},
 				maxRoomDistance: func() { add("max-distance") },
-				firstRoom: func() *mapgenRankedRoom {
+				firstRoom: func() *mapgenRoomRecord {
 					add("first-room", int64(root))
 					return &rooms[root]
 				},
-				nextRoom: func(room *mapgenRankedRoom) *mapgenRankedRoom {
+				nextRoom: func(room *mapgenRoomRecord) *mapgenRoomRecord {
 					index := nextRoom[roomIndices[room]]
 					if index < 0 {
 						return nil
 					}
 					return &rooms[index]
 				},
-				decorate: func(got *mapgenPopulateTheme, room *mapgenRankedRoom) {
+				decorate: func(got *mapgenPopulateTheme, room *mapgenRoomRecord) {
 					if got != &theme {
 						t.Fatal("decor received a different theme")
 					}

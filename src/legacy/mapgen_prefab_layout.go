@@ -226,7 +226,7 @@ func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThem
 	height := mapgenPrefabRoomCells(prefab.height, prefab.maxMarkerCount)
 	room := allocateMapgenRoom(int32(width), int32(height))
 	// GAME.EXE 00526166 publishes the allocation result, including zero.
-	prefab.room = mapgenRankedRoomToken(room)
+	prefab.room = mapgenRoomToken(room)
 	if room == nil {
 		return 0
 	}
@@ -237,14 +237,13 @@ func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThem
 
 	blocker := findMapgenRoomAt_521200(geometry)
 	canPlace := blocker == nil || shiftMapgenPrefabRoom(geometry, &blocker.mapgenRoomGeometry)
-	node := (*mapgenRoomListNode)(unsafe.Pointer(room))
 	if !mapgenRoomWithinTheme(geometry, theme.radius) || !canPlace {
-		mapgenReleaseListedRoom(node)
+		mapgenReleaseListedRoom(room)
 		prefab.room = 0
 		return 0
 	}
 
-	addMapgenListedRoom(node)
+	addMapgenListedRoom(room)
 	room.flags |= 2
 	relative := 2 * prefab.maxMarkerCount
 	for i := range prefab.markers {

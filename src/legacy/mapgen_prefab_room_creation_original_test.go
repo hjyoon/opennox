@@ -72,10 +72,10 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		*cursor, *firstOrder, *positions[0], *positions[1] = savedCursor, savedOrder, savedX, savedY
 	})
 
-	room, old, blocker := &mapgenRankedRoom{}, &mapgenRankedRoom{}, &mapgenRankedRoom{}
+	room, old, blocker := &mapgenRoomRecord{}, &mapgenRoomRecord{}, &mapgenRoomRecord{}
 	tokens := map[uint32]uint32{0: 0}
-	for index, fixture := range [...]*mapgenRankedRoom{room, old, blocker} {
-		token := mapgenRankedRoomToken(fixture)
+	for index, fixture := range [...]*mapgenRoomRecord{room, old, blocker} {
+		token := mapgenRoomToken(fixture)
 		tokens[token] = uint32(index + 1)
 		t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(fixture)) })
 	}
@@ -92,7 +92,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		maxMarkerCount: sample.MarkerCount,
 	}
 	if sample.PriorRoom {
-		prefab.room = mapgenRankedRoomToken(old)
+		prefab.room = mapgenRoomToken(old)
 	}
 	for index, marker := range sample.Markers {
 		prefab.markers[index] = mapgenPrefabExit5262F0{
@@ -116,7 +116,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 	mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C = mapgenRoomList{}, 0
 	if sample.Obstacle {
 		mapgenInitRoomGeometry(&blocker.mapgenRoomGeometry, 3, 3)
-		addMapgenListedRoom((*mapgenRoomListNode)(unsafe.Pointer(blocker)))
+		addMapgenListedRoom(blocker)
 	}
 
 	var events []mapgenPrefabRoomCreationEvent
@@ -132,7 +132,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 			Kind: "allocate", Room: roomID(prefab.room), Arguments: [2]uint32{uint32(count), uint32(size)},
 		})
 		if sample.AllocatorChangesRoom {
-			prefab.room = mapgenRankedRoomToken(blocker)
+			prefab.room = mapgenRoomToken(blocker)
 		}
 		if !sample.Allocate {
 			return nil
@@ -157,10 +157,9 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		t.Errorf("prefab room=%d, want %d", id, sample.Room)
 	}
 	head := uint32(legacyWords.mapgenRoomListHeadToken_833A9C)
-	blockerNode := (*mapgenRoomListNode)(unsafe.Pointer(blocker))
-	if roomID(head) != sample.Head || head != mapgenRooms.token || mapgenResolveListedRoom(head) != mapgenRooms.head ||
-		roomID(blockerNode.prev) != sample.BlockerPrev || *cursor != sample.Cursor {
-		t.Errorf("head=%d, blocker previous=%d, cursor=%d, want %d/%d/%d", roomID(head), roomID(blockerNode.prev), *cursor,
+	if roomID(head) != sample.Head || head != mapgenRooms.token || mapgenRoomByToken(head) != mapgenRooms.head ||
+		roomID(blocker.listPrev) != sample.BlockerPrev || *cursor != sample.Cursor {
+		t.Errorf("head=%d, blocker previous=%d, cursor=%d, want %d/%d/%d", roomID(head), roomID(blocker.listPrev), *cursor,
 			sample.Head, sample.BlockerPrev, sample.Cursor)
 	}
 	words := *(*[mapgenRoomRecordSize / 4]uint32)(unsafe.Pointer(room))

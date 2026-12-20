@@ -225,7 +225,7 @@ func mapgenRoomExpansionFixture() (int32, [4]uint8) {
 	C.nox_mapgenRoomLinkNative_521900(room, (*C.uint8_t)(neighbor), 0)
 	nox_platform_srand(1)
 	result := C.nox_xxx_mapGenFillRoom_4D53B0(room, 0, 0, 0, nil)
-	return int32(result), (*mapgenRoomLinkRecord)(root).counts
+	return int32(result), (*mapgenRoomRecord)(root).counts
 }
 
 func mapgenHallRecordFixture(kind, width, depth int32) [9]uint32 {
@@ -375,6 +375,6 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	if joined {
 		hallLength = int32((*mapgenRoomGeometry)(unsafe.Pointer(hall)).cellDimensions[0])
 	}
-	targetLinks = (*mapgenRoomLinkRecord)(unsafe.Pointer(target)).counts[3]
+	targetLinks = (*mapgenRoomRecord)(unsafe.Pointer(target)).counts[3]
 	return
 }

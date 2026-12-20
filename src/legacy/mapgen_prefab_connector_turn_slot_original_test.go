@@ -50,7 +50,7 @@ func TestMapgenPrefabConnectorTurnSlotAgainstGameEXE(t *testing.T) {
 func testMapgenPrefabConnectorTurn(t *testing.T, sample mapgenPrefabConnectorTurnCase) {
 	t.Helper()
 	isolateMapgenPrefabConnectorTestState(t)
-	var rooms [7]mapgenRankedRoom
+	var rooms [7]mapgenRoomRecord
 	var tokens [7]uint32
 	for index := 1; index < len(rooms); index++ {
 		raw := unsafe.Pointer(&rooms[index])

@@ -22,7 +22,7 @@ func selectMapgenRoomSurface(token legacyUint32) legacyUint32 {
 	return ref
 }
 
-func mapgenHallFloorLength(origin *float32, length legacyInt32, start, end *mapgenRoomLinkRecord, fromLow bool) legacyInt32 {
+func mapgenHallFloorLength(origin *float32, length legacyInt32, start, end *mapgenRoomRecord, fromLow bool) legacyInt32 {
 	if start == nil || start.kind == 1 {
 		length--
 		if fromLow {
@@ -49,9 +49,9 @@ func mapgenHallFloorLength(origin *float32, length legacyInt32, start, end *mapg
 // GAME.EXE 005246BD chooses the inset for the room type. Each shifted
 // coordinate is stored as binary32 under the game startup x87 control word.
 func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]legacyInt32) {
-	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(room))
-	neighbor := func(direction int) *mapgenRoomLinkRecord {
-		return mapgenResolveRoomLinkRecord(links.links[direction][0])
+	links := (*mapgenRoomRecord)(unsafe.Pointer(room))
+	neighbor := func(direction int) *mapgenRoomRecord {
+		return mapgenRoomByToken(links.links[direction][0])
 	}
 	x := math.Float32frombits(uint32(room.position[0]))
 	y := math.Float32frombits(uint32(room.position[1]))
@@ -124,7 +124,7 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, raw *mapgenDecorByte) {
 	if theme == nil || raw == nil {
 		return
 	}
-	ranked := (*mapgenRankedRoom)(unsafe.Pointer(raw))
+	ranked := (*mapgenRoomRecord)(unsafe.Pointer(raw))
 	if ranked.flags&2 != 0 {
 		return
 	}
@@ -137,7 +137,7 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, raw *mapgenDecorByte) {
 	mapgenPlaceRoomBoundary((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
 
 	setMapgenWallMergeMode(0)
-	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRankedRoom, direction legacyInt32) {
+	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
 		mapgenReserveAdjacent(raw, (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
 	})
 	setMapgenWallMergeMode(1)

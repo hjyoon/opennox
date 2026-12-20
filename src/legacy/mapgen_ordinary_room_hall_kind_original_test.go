@@ -69,14 +69,14 @@ func testMapgenOrdinaryRoomHallKind(t *testing.T, sample mapgenOrdinaryHallCase)
 		radius:         4096,
 		recursionLimit: 3,
 	}, sample.Seed)
-	var root, blocker, hall, child mapgenRankedRoom
+	var root, blocker, hall, child mapgenRoomRecord
 	root.kind, blocker.kind = 1, 1
 	for axis := range sample.RootPoint {
 		root.position[axis] = legacyUint32(sample.RootPoint[axis])
 		root.dimensions[axis] = legacyUint32(sample.RootExtent[axis])
 		root.cellDimensions[axis] = 10
 	}
-	blockerToken := mapgenRankedRoomToken(&blocker)
+	blockerToken := mapgenRoomToken(&blocker)
 	for direction := range root.links {
 		if direction != sample.InitialDirection {
 			root.counts[direction] = 1
@@ -97,7 +97,7 @@ func testMapgenOrdinaryRoomHallKind(t *testing.T, sample mapgenOrdinaryHallCase)
 	}
 	readList := func() []int {
 		var list []int
-		for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room, mapgenResolveListedRoom) {
+		for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 			list = append(list, ids[unsafe.Pointer(room)])
 		}
 		return list
@@ -153,7 +153,7 @@ func testMapgenOrdinaryRoomHallKind(t *testing.T, sample mapgenOrdinaryHallCase)
 	checkMapgenExpansionRoom(t, &child, sample.Child, ids)
 }
 
-func checkMapgenExpansionLinks(t *testing.T, room *mapgenRankedRoom, want [4][]int, ids map[unsafe.Pointer]int) {
+func checkMapgenExpansionLinks(t *testing.T, room *mapgenRoomRecord, want [4][]int, ids map[unsafe.Pointer]int) {
 	t.Helper()
 	for direction := range room.links {
 		var got []int
@@ -166,7 +166,7 @@ func checkMapgenExpansionLinks(t *testing.T, room *mapgenRankedRoom, want [4][]i
 	}
 }
 
-func checkMapgenExpansionRoom(t *testing.T, room *mapgenRankedRoom, want mapgenExpansionRoomSnapshot, ids map[unsafe.Pointer]int) {
+func checkMapgenExpansionRoom(t *testing.T, room *mapgenRoomRecord, want mapgenExpansionRoomSnapshot, ids map[unsafe.Pointer]int) {
 	t.Helper()
 	position := [2]uint32{uint32(room.position[0]), uint32(room.position[1])}
 	grid := [2]int32{int32(room.grid[0]), int32(room.grid[1])}

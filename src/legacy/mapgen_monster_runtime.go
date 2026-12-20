@@ -130,11 +130,11 @@ func mapGenRoomBounds5226D0(room *mapgenRoomGeometry) mapgenRectBounds {
 	}
 }
 
-func mapGenRoomOccupied5227B0(room *mapgenRankedRoom, point *types.Pointf) bool {
+func mapGenRoomOccupied5227B0(room *mapgenRoomRecord, point *types.Pointf) bool {
 	return mapGenPointOccupied5227B0(room.occupiedRects, point, mapGenResolveOccupiedRect)
 }
 
-func mapgenFindRoomPoint(room *mapgenRankedRoom, scale float32, point *types.Pointf) bool {
+func mapgenFindRoomPoint(room *mapgenRoomRecord, scale float32, point *types.Pointf) bool {
 	if room == nil || point == nil {
 		return false
 	}
@@ -142,7 +142,7 @@ func mapgenFindRoomPoint(room *mapgenRankedRoom, scale float32, point *types.Poi
 		func(point *types.Pointf) bool { return mapGenRoomOccupied5227B0(room, point) })
 }
 
-func spawnMapgenRoomMonster(room *mapgenRankedRoom, name string) *server.Object {
+func spawnMapgenRoomMonster(room *mapgenRoomRecord, name string) *server.Object {
 	return mapGenSpawnRoomMonster522810(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), mapGenRoomMonsterRuntime522810{
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)

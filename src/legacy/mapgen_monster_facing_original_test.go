@@ -49,7 +49,7 @@ func TestMapgenMonsterFacingAgainstGameEXE(t *testing.T) {
 	for _, entry := range cases {
 		totalCalls += len(entry.Calls)
 		t.Run(entry.Name, func(t *testing.T) {
-			var room mapgenRankedRoom
+			var room mapgenRoomRecord
 			for i, value := range entry.Bounds {
 				room.bounds[i] = legacyUint32(value)
 			}

@@ -36,10 +36,10 @@ func TestRoomWallDoorNeighborsAgainstGameEXE(t *testing.T) {
 				Want [][2]int
 			}{{"wall reservation", sample.Reservation}, {"door placement", sample.Doors}} {
 				t.Run(callSite.Name, func(t *testing.T) {
-					var room mapgenRankedRoom
+					var room mapgenRoomRecord
 					room.kind, room.counts = legacyUint32(sample.Kind), sample.Counts
-					neighbors := make(map[int]*mapgenRankedRoom)
-					ordinals := make(map[*mapgenRankedRoom]int)
+					neighbors := make(map[int]*mapgenRoomRecord)
+					ordinals := make(map[*mapgenRoomRecord]int)
 					t.Cleanup(func() {
 						for _, neighbor := range neighbors {
 							forgetMapgenPointer(unsafe.Pointer(neighbor))
@@ -49,16 +49,16 @@ func TestRoomWallDoorNeighborsAgainstGameEXE(t *testing.T) {
 						for slot, number := range slots {
 							neighbor := neighbors[number]
 							if neighbor == nil {
-								neighbor = &mapgenRankedRoom{}
+								neighbor = &mapgenRoomRecord{}
 								neighbor.kind = 1
 								neighbors[number] = neighbor
 								ordinals[neighbor] = number
 							}
-							room.links[side][slot] = mapgenRankedRoomToken(neighbor)
+							room.links[side][slot] = mapgenRoomToken(neighbor)
 						}
 					}
 					var calls [][2]int
-					mapgenVisitRoomNeighbors(&room, false, func(neighbor *mapgenRankedRoom, direction legacyInt32) {
+					mapgenVisitRoomNeighbors(&room, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
 						calls = append(calls, [2]int{int(direction), ordinals[neighbor]})
 						if len(calls) == 1 && sample.Change != nil {
 							change := *sample.Change

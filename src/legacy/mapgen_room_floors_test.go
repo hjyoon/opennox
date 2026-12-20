@@ -21,7 +21,7 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 	*(*uint32)(ordinary) = 1
 	*(*uint32)(hall) = 2
 	room := (*mapgenRoomGeometry)(raw)
-	links := (*mapgenRoomLinkRecord)(raw)
+	links := (*mapgenRoomRecord)(raw)
 	*(*[2]int32)(unsafe.Pointer(&room.cellDimensions)) = [2]int32{6, 9}
 	origin := [2]float32{-234.25, 111.5}
 	*(*[2]float32)(unsafe.Pointer(&room.position)) = origin
@@ -58,7 +58,7 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 		{4, 2, 3, 0, false},
 		{5, 3, 2, 0, true},
 	} {
-		links.kind = tc.kind
+		links.kind = legacyUint32(tc.kind)
 		links.links = [4][8]uint32{}
 		for first, firstToken := range tokens {
 			for last, lastToken := range tokens {

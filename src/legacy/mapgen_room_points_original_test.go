@@ -51,7 +51,7 @@ func TestMapgenRoomPointsAgainstGameEXE(t *testing.T) {
 	}
 	for _, entry := range original.Additions {
 		t.Run(entry.Name, func(t *testing.T) {
-			room := mapgenRankedRoom{pointCount: entry.Count}
+			room := mapgenRoomRecord{pointCount: entry.Count}
 			for i, point := range entry.Initial {
 				room.points[i] = fromBits(point)
 			}

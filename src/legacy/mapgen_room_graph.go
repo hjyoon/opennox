@@ -12,20 +12,7 @@ type mapgenRoomLinks struct {
 	counts [4]uint8
 }
 
-type mapgenRoomLinkRecord struct {
-	kind          uint32
-	_             [80]byte
-	expansionNext uint32
-	mapgenRoomLinks
-}
-
-var (
-	_ [84]byte  = [unsafe.Offsetof(mapgenRoomLinkRecord{}.expansionNext)]byte{}
-	_ [88]byte  = [unsafe.Offsetof(mapgenRoomLinkRecord{}.links)]byte{}
-	_ [216]byte = [unsafe.Offsetof(mapgenRoomLinkRecord{}.counts)]byte{}
-)
-
-func mapgenRoomHasTypeOneNeighbor(room *mapgenRoomLinkRecord, direction int, resolve func(uint32) *mapgenRoomLinkRecord) bool {
+func mapgenRoomHasTypeOneNeighbor(room *mapgenRoomRecord, direction int, resolve func(uint32) *mapgenRoomRecord) bool {
 	if room == nil || direction < 0 || direction >= len(room.links) {
 		return false
 	}
@@ -42,7 +29,7 @@ func mapgenRoomHasTypeOneNeighbor(room *mapgenRoomLinkRecord, direction int, res
 	return false
 }
 
-func mapgenAddRoomLink(room, neighbor *mapgenRoomLinkRecord, direction int, register func(*mapgenRoomLinkRecord) uint32) bool {
+func mapgenAddRoomLink(room, neighbor *mapgenRoomRecord, direction int, register func(*mapgenRoomRecord) uint32) bool {
 	if room == nil || direction < 0 || direction >= len(room.links) {
 		return false
 	}
@@ -63,20 +50,12 @@ func mapgenAddRoomLink(room, neighbor *mapgenRoomLinkRecord, direction int, regi
 	return true
 }
 
-func mapgenLinkRoomsBoth(room, neighbor *mapgenRoomLinkRecord, direction int, register func(*mapgenRoomLinkRecord) uint32, opposite func(int) int) bool {
+func mapgenLinkRoomsBoth(room, neighbor *mapgenRoomRecord, direction int, register func(*mapgenRoomRecord) uint32, opposite func(int) int) bool {
 	if room == nil || neighbor == nil || direction < 0 || direction >= len(room.links) {
 		return false
 	}
 	mapgenAddRoomLink(room, neighbor, direction, register)
 	return mapgenAddRoomLink(neighbor, room, opposite(direction), register)
-}
-
-func mapgenRegisterRoomLinkRecord(room *mapgenRoomLinkRecord) uint32 {
-	return registerMapgenPointer(unsafe.Pointer(room))
-}
-
-func mapgenResolveRoomLinkRecord(token uint32) *mapgenRoomLinkRecord {
-	return (*mapgenRoomLinkRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
 const mapgenOppositeRoomDirectionOffset_5C53E8 = 0x5C53E8 - 0x587000
@@ -85,13 +64,14 @@ func mapgenOppositeRoomDirection(direction int) int {
 	return int(int32(memmap.Uint32(0x587000, uintptr(mapgenOppositeRoomDirectionOffset_5C53E8+4*direction))))
 }
 
-type mapgenRankedRoom struct {
+type mapgenRoomRecord struct {
 	mapgenRoomGeometry
 	flags                  uint32
-	_                      [2]uint32
+	listNext, listPrev     uint32
 	sortedNext, sortedPrev uint32
 	prefabNext             uint32
-	_                      [12]byte
+	_                      [2]uint32
+	expansionNext          uint32
 	mapgenRoomLinks
 	visit                uint8
 	_                    [3]byte
@@ -105,34 +85,37 @@ type mapgenRankedRoom struct {
 }
 
 var (
-	_ [52]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.flags)]byte{}
-	_ [64]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.sortedNext)]byte{}
-	_ [68]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.sortedPrev)]byte{}
-	_ [72]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.prefabNext)]byte{}
-	_ [88]byte  = [unsafe.Offsetof(mapgenRankedRoom{}.links)]byte{}
-	_ [216]byte = [unsafe.Offsetof(mapgenRankedRoom{}.counts)]byte{}
-	_ [220]byte = [unsafe.Offsetof(mapgenRankedRoom{}.visit)]byte{}
-	_ [224]byte = [unsafe.Offsetof(mapgenRankedRoom{}.points)]byte{}
-	_ [352]byte = [unsafe.Offsetof(mapgenRankedRoom{}.pointCount)]byte{}
-	_ [356]byte = [unsafe.Offsetof(mapgenRankedRoom{}.distance)]byte{}
-	_ [360]byte = [unsafe.Offsetof(mapgenRankedRoom{}.normalized)]byte{}
-	_ [364]byte = [unsafe.Offsetof(mapgenRankedRoom{}.bucket)]byte{}
-	_ [368]byte = [unsafe.Offsetof(mapgenRankedRoom{}.occupiedRects)]byte{}
-	_ [372]byte = [unsafe.Offsetof(mapgenRankedRoom{}.decor)]byte{}
-	_ [376]byte = [unsafe.Sizeof(mapgenRankedRoom{})]byte{}
+	_ [52]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.flags)]byte{}
+	_ [56]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.listNext)]byte{}
+	_ [60]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.listPrev)]byte{}
+	_ [64]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.sortedNext)]byte{}
+	_ [68]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.sortedPrev)]byte{}
+	_ [72]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.prefabNext)]byte{}
+	_ [84]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.expansionNext)]byte{}
+	_ [88]byte                   = [unsafe.Offsetof(mapgenRoomRecord{}.links)]byte{}
+	_ [216]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.counts)]byte{}
+	_ [220]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.visit)]byte{}
+	_ [224]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.points)]byte{}
+	_ [352]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.pointCount)]byte{}
+	_ [356]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.distance)]byte{}
+	_ [360]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.normalized)]byte{}
+	_ [364]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.bucket)]byte{}
+	_ [368]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.occupiedRects)]byte{}
+	_ [372]byte                  = [unsafe.Offsetof(mapgenRoomRecord{}.decor)]byte{}
+	_ [mapgenRoomRecordSize]byte = [unsafe.Sizeof(mapgenRoomRecord{})]byte{}
 )
 
 var mapgenRoomRanking struct {
-	farthest, head *mapgenRankedRoom
+	farthest, head *mapgenRoomRecord
 	maxDistance    float32
 }
 
-func mapgenRankedRoomToken(room *mapgenRankedRoom) uint32 {
-	return mapgenRegisterListedRoom((*mapgenRoomListNode)(unsafe.Pointer(room)))
+func mapgenRoomToken(room *mapgenRoomRecord) uint32 {
+	return registerMapgenPointer(unsafe.Pointer(room))
 }
 
-func mapgenRankedRoomByToken(token uint32) *mapgenRankedRoom {
-	return (*mapgenRankedRoom)(unsafe.Pointer(mapgenResolveListedRoom(token)))
+func mapgenRoomByToken(token uint32) *mapgenRoomRecord {
+	return (*mapgenRoomRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
 func mapgenSetMaximumRoomDistance(distance float32) {
@@ -140,14 +123,14 @@ func mapgenSetMaximumRoomDistance(distance float32) {
 	legacyWords.mapgenMaximumRoomDistanceBits_833AB0 = legacyUint32(math.Float32bits(distance))
 }
 
-func mapgenSetFarthestRoom(room *mapgenRankedRoom) {
+func mapgenSetFarthestRoom(room *mapgenRoomRecord) {
 	mapgenRoomRanking.farthest = room
-	mapArchive.farthestRoom = mapgenRankedRoomToken(room)
+	mapArchive.farthestRoom = mapgenRoomToken(room)
 }
 
-func mapgenSetSortedRoomHead(room *mapgenRankedRoom) {
+func mapgenSetSortedRoomHead(room *mapgenRoomRecord) {
 	mapgenRoomRanking.head = room
-	mapArchive.roomRankWord = mapgenRankedRoomToken(room)
+	mapArchive.roomRankWord = mapgenRoomToken(room)
 }
 
 func resetMapgenRoomRanking() {
@@ -156,26 +139,26 @@ func resetMapgenRoomRanking() {
 	mapgenSetMaximumRoomDistance(0)
 }
 
-func mapgenNextSortedRoom(room *mapgenRankedRoom) *mapgenRankedRoom {
+func mapgenNextSortedRoom(room *mapgenRoomRecord) *mapgenRoomRecord {
 	if room == nil {
 		return nil
 	}
-	return mapgenRankedRoomByToken(room.sortedNext)
+	return mapgenRoomByToken(room.sortedNext)
 }
 
-func mapgenPreviousSortedRoom(room *mapgenRankedRoom) *mapgenRankedRoom {
+func mapgenPreviousSortedRoom(room *mapgenRoomRecord) *mapgenRoomRecord {
 	if room == nil {
 		return nil
 	}
-	return mapgenRankedRoomByToken(room.sortedPrev)
+	return mapgenRoomByToken(room.sortedPrev)
 }
 
-func (room *mapgenRankedRoom) eachNeighbor(visit func(*mapgenRankedRoom)) {
+func (room *mapgenRoomRecord) eachNeighbor(visit func(*mapgenRoomRecord)) {
 	for direction := range room.links {
 		row := &room.links[direction]
 		// 00525AB6 and 00525C65 reload the current count after visiting a neighbor.
 		for slot := 0; slot < min(int(room.counts[direction]), len(row)); slot++ {
-			if neighbor := mapgenRankedRoomByToken(row[slot]); neighbor != nil {
+			if neighbor := mapgenRoomByToken(row[slot]); neighbor != nil {
 				visit(neighbor)
 			}
 		}
@@ -193,7 +176,7 @@ func mapgenRoomDiagonal_525A26(width, height float32) float64 {
 	return sqrtFloat64TowardZero(addFloat64TowardZero(w*w, h*h))
 }
 
-func mapgenRoomEdgeDistance(parent *mapgenRankedRoom, accumulated float32) float64 {
+func mapgenRoomEdgeDistance(parent *mapgenRoomRecord, accumulated float32) float64 {
 	if parent == nil {
 		return 0
 	}
@@ -211,16 +194,16 @@ func mapgenRoomEdgeDistance(parent *mapgenRankedRoom, accumulated float32) float
 	}
 }
 
-func mapgenComputeRoomDistances(room, parent *mapgenRankedRoom, distance float32) {
+func mapgenComputeRoomDistances(room, parent *mapgenRoomRecord, distance float32) {
 	walkMapgenRoomDistances_5259F0(room, parent, distance, nil)
 }
 
 type mapgenNaNDistanceVisit struct {
-	room     *mapgenRankedRoom
+	room     *mapgenRoomRecord
 	previous *mapgenNaNDistanceVisit
 }
 
-func walkMapgenRoomDistances_5259F0(room, parent *mapgenRankedRoom, distance float32, nanPath *mapgenNaNDistanceVisit) {
+func walkMapgenRoomDistances_5259F0(room, parent *mapgenRoomRecord, distance float32, nanPath *mapgenNaNDistanceVisit) {
 	if room == nil {
 		return
 	}
@@ -242,12 +225,12 @@ func walkMapgenRoomDistances_5259F0(room, parent *mapgenRankedRoom, distance flo
 		nanPath = &mapgenNaNDistanceVisit{room: room, previous: nanPath}
 	}
 	room.distance, room.visit = candidate, 1
-	room.eachNeighbor(func(neighbor *mapgenRankedRoom) {
+	room.eachNeighbor(func(neighbor *mapgenRoomRecord) {
 		walkMapgenRoomDistances_5259F0(neighbor, room, candidate, nanPath)
 	})
 }
 
-func mapgenFindFarthestRoom(room *mapgenRankedRoom) {
+func mapgenFindFarthestRoom(room *mapgenRoomRecord) {
 	if room == nil || room.visit == 2 {
 		return
 	}
@@ -260,25 +243,24 @@ func mapgenFindFarthestRoom(room *mapgenRankedRoom) {
 	room.eachNeighbor(mapgenFindFarthestRoom)
 }
 
-func mapgenSortRooms() *mapgenRankedRoom {
+func mapgenSortRooms() *mapgenRoomRecord {
 	mapgenSetSortedRoomHead(nil)
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
-		room := (*mapgenRankedRoom)(unsafe.Pointer(node))
-		var previous *mapgenRankedRoom
+	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+		var previous *mapgenRoomRecord
 		current := mapgenRoomRanking.head
 		// 00525CD0 inserts before the current room for less or unordered.
 		for current != nil && room.distance >= current.distance {
 			previous = current
 			current = mapgenNextSortedRoom(current)
 		}
-		token := mapgenRankedRoomToken(room)
+		token := mapgenRoomToken(room)
 		if previous == nil {
 			mapgenSetSortedRoomHead(room)
 		} else {
 			previous.sortedNext = token
 		}
-		room.sortedPrev = mapgenRankedRoomToken(previous)
-		room.sortedNext = mapgenRankedRoomToken(current)
+		room.sortedPrev = mapgenRoomToken(previous)
+		room.sortedNext = mapgenRoomToken(current)
 		if current != nil {
 			current.sortedPrev = token
 		}
@@ -286,7 +268,7 @@ func mapgenSortRooms() *mapgenRankedRoom {
 	return mapgenRoomRanking.head
 }
 
-func mapgenClassifyRooms(root *mapgenRankedRoom) *mapgenRankedRoom {
+func mapgenClassifyRooms(root *mapgenRoomRecord) *mapgenRoomRecord {
 	if root == nil {
 		resetMapgenRoomRanking()
 		return nil
@@ -298,9 +280,8 @@ func mapgenClassifyRooms(root *mapgenRankedRoom) *mapgenRankedRoom {
 	farthest.flags |= 1
 
 	count := int32(0)
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
+	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		count++
-		room := (*mapgenRankedRoom)(unsafe.Pointer(node))
 		// 00525B22 divides by a binary32 operand before the x87 store.
 		distance := loadX87Float32(room.distance)
 		room.normalized = storeFloat32TowardZero(divX87Float32Memory(distance, mapgenRoomRanking.maxDistance))

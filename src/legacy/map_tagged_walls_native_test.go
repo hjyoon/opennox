@@ -123,6 +123,12 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	}
 	checkWritten(mapWindowWalls, encode(2, 12, 12))
 
+	truncated = encode(1, 9, 12)
+	binary.LittleEndian.PutUint16(truncated[2:4], 2)
+	if err := readSection(mapBreakableWalls, truncated); err == nil || center.WallFlags.Has(wall.FlagBreakable) ||
+		srv.Walls.FirstBreakable() != nil || mapTaggedWallCounters_68956C().nextBreakableID != 0 {
+		t.Fatalf("truncated breakable section changed a wall or registered a breakable: %v", err)
+	}
 	read(mapBreakableWalls, encode(1, 9, 12))
 	breakable := srv.Walls.FirstBreakable()
 	if !center.WallFlags.Has(wall.FlagBreakable) || center.ReplicationID != 0 ||
@@ -132,6 +138,12 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	checkWritten(mapBreakableWalls, encode(1, 12, 12))
 
 	secretV1 := binary.LittleEndian.AppendUint32(encode(1, 9, 12), openWait)
+	truncated = append(bytes.Clone(secretV1), 8)
+	binary.LittleEndian.PutUint16(truncated[2:4], 2)
+	if err := readSection(mapSecretWalls, truncated); err == nil || center.Secret() != nil ||
+		*secretHead != savedHead || mapTaggedWallCounters_68956C().nextSecretID != 0 {
+		t.Fatalf("truncated secret section changed a wall or registered a secret: %v", err)
+	}
 	read(mapSecretWalls, append(secretV1, 8))
 	secret := center.Secret()
 	if secret == nil {

@@ -213,28 +213,40 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 	if err != nil {
 		return err
 	}
-	*section.countField() = encodedCount
+	countField := section.countField()
+	*countField = encodedCount
 	// All three original sections enter the loop only for a positive signed WORD.
 	count := int(int16(encodedCount))
 	if count <= 0 {
 		return nil
 	}
-	records := make([]mapTaggedWallRecord, count)
-	offset := mapTaggedWallOffset(region)
-	for i := range records {
-		record := &records[i]
+	type taggedWallPlacement struct {
+		record    mapTaggedWallRecord
+		target    *server.Wall
+		temporary bool
+	}
+	placements := make([]taggedWallPlacement, 0, count)
+	// Original 00429427, 004296BB and 004299D9 reload the count after each
+	// record. Resolve its destination with the origin and mode at that point.
+	for i := 0; i < int(int16(*countField)); i++ {
+		var record mapTaggedWallRecord
 		if err := record.read(cf, section, version); err != nil {
 			return err
 		}
+		offset := mapTaggedWallOffset(region)
 		record.position.X += offset.X
 		record.position.Y += offset.Y
-	}
-	temporary := noxflags.HasGame(noxflags.GameMapGeneration)
-	for _, record := range records {
+		temporary := noxflags.HasGame(noxflags.GameMapGeneration)
 		if w := mapTaggedWallAt(record.position, temporary); w != nil {
-			if err := record.apply(w, section, version, temporary); err != nil {
-				return err
-			}
+			placements = append(placements, taggedWallPlacement{record: record, target: w, temporary: temporary})
+		}
+	}
+	// Publish the state after reading the whole section so a truncated file
+	// leaves both the walls and their replication lists intact.
+	for i := range placements {
+		p := &placements[i]
+		if err := p.record.apply(p.target, section, version, p.temporary); err != nil {
+			return err
 		}
 	}
 	return nil

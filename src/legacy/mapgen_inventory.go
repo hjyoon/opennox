@@ -27,8 +27,8 @@ func mapGenAttachInventory522300(holder, item *server.Object) *server.Object {
 	return item
 }
 
-func mapGenApplyChoice521FE0(modifiers *[2]mapGenDecorModifierSet, holder *server.Object, choice *mapGenChoiceRecord, services mapGenChoiceServices) {
-	if modifiers == nil || holder == nil || choice == nil {
+func mapGenApplyChoice521FE0(itemSets *[mapgenItemSetSlotCount]mapgenItemSet, holder *server.Object, choice *mapGenChoiceRecord, services mapGenChoiceServices) {
+	if itemSets == nil || holder == nil || choice == nil {
 		return
 	}
 	roll := services.roll(1, 100)
@@ -52,8 +52,8 @@ func mapGenApplyChoice521FE0(modifiers *[2]mapGenDecorModifierSet, holder *serve
 		case 0:
 			item = services.newObject(name)
 		case 3, 4:
-			pool := modifiers[kind-3]
-			item = services.enchant(name, pool.choices, pool.count)
+			set := itemSets[kind-3]
+			item = services.enchant(name, uint32(set.head), set.count)
 		case 5:
 			item = services.spellbook(name)
 		}
@@ -95,12 +95,12 @@ func mapGenApplyForeach521C60(
 }
 
 func applyMapgenInventoryChoice(theme unsafe.Pointer, holder *server.Object, choices uintptr) {
-	var modifiers *[2]mapGenDecorModifierSet
+	var itemSets *[mapgenItemSetSlotCount]mapgenItemSet
 	if theme != nil {
-		modifiers = &(*mapgenDecorPopulationTheme)(theme).modifiers
+		itemSets = &(*mapgenDecorPopulationTheme)(theme).itemSets
 	}
 	choice := mapgenResolveDecorChoice(mapgenDecorAddress(choices))
-	mapGenApplyChoice521FE0(modifiers, holder, choice, mapGenChoiceServices{
+	mapGenApplyChoice521FE0(itemSets, holder, choice, mapGenChoiceServices{
 		roll:      mapgenRandomRange,
 		next:      func(next uint32) *mapGenChoiceRecord { return mapgenResolveDecorChoice(mapgenDecorAddress(next)) },
 		newObject: func(name *byte) *server.Object { return GetServer().S().NewObjectByTypeID(alloc.GoString(name)) },

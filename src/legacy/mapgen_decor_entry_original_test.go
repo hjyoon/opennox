@@ -44,10 +44,10 @@ func TestMapgenDecorEntryAgainstGameEXE(t *testing.T) {
 	if len(cases) != 48 {
 		t.Fatalf("original comparison has %d entries, want 48", len(cases))
 	}
-	modifierSets := func(words [4]uint32) [2]mapGenDecorModifierSet {
-		return [2]mapGenDecorModifierSet{
-			{choices: words[0], count: int32(words[1])},
-			{choices: words[2], count: int32(words[3])},
+	modifierSets := func(words [4]uint32) [mapgenItemSetSlotCount]mapgenItemSet {
+		return [mapgenItemSetSlotCount]mapgenItemSet{
+			{head: legacyUint32(words[0]), count: int32(words[1])},
+			{head: legacyUint32(words[2]), count: int32(words[3])},
 		}
 	}
 	totalCalls := 0
@@ -117,8 +117,8 @@ func TestMapgenDecorEntryAgainstGameEXE(t *testing.T) {
 					}
 					return sample.Found
 				},
-				enchanted: func(_ *mapGenDecorEntry, modifiers mapGenDecorModifierSet) *server.Object {
-					record("enchanted", int64(modifiers.choices), int64(modifiers.count))
+				enchanted: func(_ *mapGenDecorEntry, set mapgenItemSet) *server.Object {
+					record("enchanted", int64(set.head), int64(set.count))
 					if sample.Created {
 						return unit
 					}

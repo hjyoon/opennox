@@ -80,22 +80,18 @@ func mapGenPopulateDecorSet522370(set *mapGenDecorSet, roll func(int32, int32) i
 	}
 }
 
-type mapGenDecorModifierSet struct {
-	choices uint32
-	count   int32
-}
-
 type mapgenDecorPopulationTheme struct {
 	_          [0x224]byte
-	spellIDs   [137]uint32 // 0x224
-	spellCount uint32      // 0x448
-	modifiers  [2]mapGenDecorModifierSet
+	spellIDs   [137]uint32                           // 0x224
+	spellCount uint32                                // 0x448
+	itemSets   [mapgenItemSetSlotCount]mapgenItemSet // weapons +0x44C, armor +0x454
 }
 
 var (
 	_ [0x224]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellIDs)]byte{}
 	_ [0x448]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellCount)]byte{}
-	_ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.modifiers)]byte{}
+	_ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.itemSets)]byte{}
+	_ [0x45C]byte = [unsafe.Sizeof(mapgenDecorPopulationTheme{})]byte{}
 )
 
 type mapGenDecorPlacement struct {
@@ -106,13 +102,13 @@ type mapGenDecorPlacement struct {
 	tryObject func(*mapGenDecorEntry, int32) bool
 	clear     func()
 	find      func(float32, *types.Pointf) bool
-	enchanted func(*mapGenDecorEntry, mapGenDecorModifierSet) *server.Object
+	enchanted func(*mapGenDecorEntry, mapgenItemSet) *server.Object
 	book      func(*mapGenDecorEntry) *server.Object
 	move      func(*server.Object, *types.Pointf)
 }
 
 func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgenDimension,
-	modifiers *[2]mapGenDecorModifierSet, place mapGenDecorPlacement) {
+	itemSets *[mapgenItemSetSlotCount]mapgenItemSet, place mapGenDecorPlacement) {
 	low, high := int32(entry.min_count), int32(entry.max_count)
 	var count int32
 	if entry.density_enabled == 0 {
@@ -157,7 +153,7 @@ func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgen
 		if kind == 5 {
 			unit = place.book(entry)
 		} else {
-			unit = place.enchanted(entry, modifiers[kind-3])
+			unit = place.enchanted(entry, itemSets[kind-3])
 		}
 		if unit != nil {
 			place.move(unit, &point)
@@ -196,8 +192,8 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)
 		},
-		enchanted: func(entry *mapGenDecorEntry, modifiers mapGenDecorModifierSet) *server.Object {
-			return makeMapgenEnchantedItem(&entry.name[0], mapgenDecorAddress(modifiers.choices), legacyInt32(modifiers.count))
+		enchanted: func(entry *mapGenDecorEntry, set mapgenItemSet) *server.Object {
+			return makeMapgenEnchantedItem(&entry.name[0], mapgenDecorAddress(set.head), legacyInt32(set.count))
 		},
 		book: func(entry *mapGenDecorEntry) *server.Object {
 			return makeMapgenSpellbook(unsafe.Pointer(theme), (*byte)(unsafe.Pointer(&entry.name[0])))
@@ -210,7 +206,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 		return (*mapGenDecorSet)(resolveMapgenPointer(uintptr(token)))
 	}, func(set *mapGenDecorSet) {
 		mapGenPopulateDecorSet522370(set, roll, resolveEntry, func(entry *mapGenDecorEntry) {
-			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &themeView.modifiers, place)
+			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &themeView.itemSets, place)
 		})
 	})
 }

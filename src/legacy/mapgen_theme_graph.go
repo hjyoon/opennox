@@ -232,20 +232,21 @@ func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
 		return nil
 	}
 	decor := (*mapgenDecorTheme)(unsafe.Pointer(raw))
-	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
+	itemSets := &(*mapgenDecorPopulationTheme)(unsafe.Pointer(raw)).itemSets
 	// COPY shares entries with earlier definitions and with templates.
 	for _, slot := range [...]int{mapgenDecorRoomSlot, mapgenDecorHallSlot, mapgenDecorBackdropSlot, mapgenDecorTemplateSlot} {
 		settings := &decor.decorLists[slot]
 		mapgenFreeDecorDefinitionList(settings.head)
 		settings.head, settings.count = 0, 0
 	}
-	for _, index := range [...]int{275, 277} {
-		for item := mapgenResolveItemSetEntry(theme[index]); item != nil; {
+	for slot := range itemSets {
+		set := &itemSets[slot]
+		for item := mapgenResolveItemSetEntry(set.head); item != nil; {
 			next := mapgenResolveItemSetEntry(item.next_token)
 			mapgenFreeItemSetEntry(item)
 			item = next
 		}
-		theme[index], theme[index+1] = 0, 0
+		*set = mapgenItemSet{}
 	}
 	for prefab := mapgenResolveThemePrefab(decor.prefabHead); prefab != nil; {
 		next := mapgenResolveThemePrefab(prefab.next)

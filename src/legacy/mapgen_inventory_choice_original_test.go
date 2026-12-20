@@ -48,10 +48,10 @@ func TestMapgenInventoryChoiceAgainstGameEXE(t *testing.T) {
 		t.Fatalf("original comparison has %d inventory choices, want 32", len(cases))
 	}
 
-	choiceSetup := func(words [4]int32) [2]mapGenDecorModifierSet {
-		return [2]mapGenDecorModifierSet{
-			{choices: uint32(words[0]), count: words[1]},
-			{choices: uint32(words[2]), count: words[3]},
+	choiceSetup := func(words [4]int32) [mapgenItemSetSlotCount]mapgenItemSet {
+		return [mapgenItemSetSlotCount]mapgenItemSet{
+			{head: legacyUint32(words[0]), count: words[1]},
+			{head: legacyUint32(words[2]), count: words[3]},
 		}
 	}
 	totalCalls, totalLinks := 0, 0
@@ -176,7 +176,7 @@ func TestMapgenInventorySkipsRoomDirectives(t *testing.T) {
 	holder := &server.Object{}
 	choice := &mapGenChoiceRecord{weight: 100, count: 2}
 	choice.items[0].kind, choice.items[1].kind = 1, 2
-	mapGenApplyChoice521FE0(&[2]mapGenDecorModifierSet{}, holder, choice, mapGenChoiceServices{
+	mapGenApplyChoice521FE0(&[mapgenItemSetSlotCount]mapgenItemSet{}, holder, choice, mapGenChoiceServices{
 		roll: func(int32, int32) int32 { return 1 },
 		attach: func(*server.Object, *server.Object) {
 			t.Fatal("room directive attached an inventory item")

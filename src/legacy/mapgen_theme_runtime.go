@@ -32,9 +32,9 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 		case "SPELL_SET":
 			result = legacyInt32(mapgenReadSpellSet(data, file))
 		case "ARMOR_SET":
-			result = mapgenReadItemSet((*mapgenDecorByte)(data), file, "ARMOR", 277)
+			result = mapgenReadItemSet((*mapgenDecorPopulationTheme)(data), file, mapgenArmorSetSlot)
 		case "WEAPON_SET":
-			result = mapgenReadItemSet((*mapgenDecorByte)(data), file, "WEAPON", 275)
+			result = mapgenReadItemSet((*mapgenDecorPopulationTheme)(data), file, mapgenWeaponSetSlot)
 		case "DECOR":
 			result = mapgenReadDecor((*mapgenDecorTheme)(data), file)
 		}

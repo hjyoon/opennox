@@ -1,11 +1,28 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const mapgenMaxItemModifiers = 256
+
+const (
+	mapgenWeaponSetSlot = iota
+	mapgenArmorSetSlot
+	mapgenItemSetSlotCount
+)
+
+type mapgenItemSet struct {
+	head  legacyUint32 // +0x00
+	count int32        // +0x04
+}
+
+var (
+	_ [0x04]byte = [unsafe.Offsetof(mapgenItemSet{}.count)]byte{}
+	_ [0x08]byte = [unsafe.Sizeof(mapgenItemSet{})]byte{}
+)
 
 type mapgenItemModifierName [60]byte
 
@@ -156,11 +173,12 @@ func mapgenReadItemModifiers(entry *mapgenItemSetEntry, file unsafe.Pointer) leg
 	return 0
 }
 
-func mapgenReadItemSet(raw *mapgenDecorByte, file unsafe.Pointer, section string, index int) legacyInt32 {
-	if raw == nil || file == nil {
+func mapgenReadItemSet(theme *mapgenDecorPopulationTheme, file unsafe.Pointer, slot int) legacyInt32 {
+	if theme == nil || file == nil {
 		return 0
 	}
-	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
+	section := [...]string{mapgenWeaponSetSlot: "WEAPON", mapgenArmorSetSlot: "ARMOR"}[slot]
+	set := &theme.itemSets[slot]
 	mapgenClearItemSetTemplate()
 	defer mapgenClearItemSetTemplate()
 	scratch := mapgenTokenScratch()
@@ -193,12 +211,12 @@ func mapgenReadItemSet(raw *mapgenDecorByte, file unsafe.Pointer, section string
 			mapArchive.itemSetTemplate = uint32(token)
 			continue
 		}
-		link := &theme[index]
+		link := &set.head
 		for *link != 0 {
 			link = &mapgenResolveItemSetEntry(*link).next_token
 		}
 		*link = token
-		theme[index+1]++
+		set.count++
 	}
 	return 0
 }

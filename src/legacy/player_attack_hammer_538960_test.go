@@ -223,7 +223,8 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 			if tc.targets {
 				wantHits = [6]int{1, 1}
 			}
-			if hits != wantHits || !bytes.Equal(f.quake, []byte{0x97, 4}) ||
+			// GAME.EXE 00539767 truncates the quake to 3 when strength is 37.
+			if hits != wantHits || !bytes.Equal(f.quake, []byte{0x97, 3}) ||
 				f.bridge.wallPos != types.Ptf(356, 654) || f.bridge.wallRadius != 65 || f.bridge.wallDamage != wantDamage ||
 				f.bridge.wallType != object.DamageCrush || f.bridge.wallDamageAttacker != f.weapon {
 				t.Fatalf("hammer outcome = hits:%v quake:% x wall:%v/%g/%d/%d/%p", hits, f.quake, f.bridge.wallPos, f.bridge.wallRadius, f.bridge.wallDamage, f.bridge.wallType, f.bridge.wallDamageAttacker)

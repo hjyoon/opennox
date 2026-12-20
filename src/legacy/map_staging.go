@@ -170,7 +170,7 @@ func FreeMapObjectListNode5048A0(node unsafe.Pointer) {
 	game4SupportFree(node)
 }
 
-func mapStageWall(x, y int8) *mapStagedWall {
+func mapStageWall504290(x, y int8) *mapStagedWall {
 	node := (*mapStagedWall)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedWall{})))
 	if node == nil {
 		return nil
@@ -181,6 +181,8 @@ func mapStageWall(x, y int8) *mapStagedWall {
 		return nil
 	}
 	node.wall.GridX, node.wall.GridY = byte(x), byte(y)
+	// Publish only a node with an allocated wall.
+	node.previous = nil
 	node.next = mapStaging.wallHead
 	if node.next != nil {
 		node.next.previous = node
@@ -189,7 +191,7 @@ func mapStageWall(x, y int8) *mapStagedWall {
 	return node
 }
 
-func mapStagedWallAt(x, y int32) *mapStagedWall {
+func mapStagedWallAt5042F0(x, y int32) *mapStagedWall {
 	for node := mapStaging.wallHead; node != nil; node = node.next {
 		if int32(node.wall.GridX) == x && int32(node.wall.GridY) == y {
 			return node
@@ -198,16 +200,17 @@ func mapStagedWallAt(x, y int32) *mapStagedWall {
 	return nil
 }
 
-func mapStageWaypoint(index int32, pos types.Pointf) *mapStagedWaypoint {
+func mapStageWaypoint5044B0(index int32, pos types.Pointf, allocate func() *server.Waypoint) *mapStagedWaypoint {
 	node := (*mapStagedWaypoint)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedWaypoint{})))
 	if node == nil {
 		return nil
 	}
-	node.waypoint = allocateMapgenWaypoint()
+	node.waypoint = allocate()
 	if node.waypoint == nil {
 		game4SupportFree(unsafe.Pointer(node))
 		return nil
 	}
+	node.previous = nil
 	node.next = mapStaging.waypointHead
 	if node.next != nil {
 		node.next.previous = node

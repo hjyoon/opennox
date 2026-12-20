@@ -70,7 +70,7 @@ func mapWallFrameIO(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) (fr
 func mapWallForRead(x, y int32, direction byte, mergeDirections, staged bool) *server.Wall {
 	var wallTile *server.Wall
 	if staged {
-		if node := mapStageWall(int8(x), int8(y)); node != nil {
+		if node := mapStageWall504290(int8(x), int8(y)); node != nil {
 			wallTile = node.wall
 		}
 	} else {

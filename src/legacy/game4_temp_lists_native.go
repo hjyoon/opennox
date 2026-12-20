@@ -28,12 +28,12 @@ func game4SetWaypointHead(node *C.nox_map_waypoint_list_node_5044B0) {
 
 //export sub_504290
 func sub_504290(x, y C.int8_t) *C.nox_map_wall_list_node_504290 {
-	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStageWall(int8(x), int8(y))))
+	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStageWall504290(int8(x), int8(y))))
 }
 
 //export nox_xxx_cliWallGet_5042F0
 func nox_xxx_cliWallGet_5042F0(x, y C.int32_t) *C.nox_map_wall_list_node_504290 {
-	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStagedWallAt(int32(x), int32(y))))
+	return (*C.nox_map_wall_list_node_504290)(unsafe.Pointer(mapStagedWallAt5042F0(int32(x), int32(y))))
 }
 
 //export sub_504330
@@ -43,7 +43,7 @@ func sub_504330(deltaX, deltaY C.int32_t) C.int32_t {
 
 //export sub_5044B0
 func sub_5044B0(index C.int32_t, x, y C.float) *C.nox_map_waypoint_list_node_5044B0 {
-	node := mapStageWaypoint(int32(index), types.Ptf(float32(x), float32(y)))
+	node := mapStageWaypoint5044B0(int32(index), types.Ptf(float32(x), float32(y)), allocateMapgenWaypoint)
 	return (*C.nox_map_waypoint_list_node_5044B0)(unsafe.Pointer(node))
 }
 

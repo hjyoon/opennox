@@ -40,7 +40,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.Map
 	hooks := mapWaypointReadHooks_506427{
 		newWaypoint: func(waypointIndex int, pos types.Pointf) *server.Waypoint {
 			if noxflags.HasGame(noxflags.GameMapGeneration) {
-				if node := mapStageWaypoint(int32(waypointIndex), pos); node != nil {
+				if node := mapStageWaypoint5044B0(int32(waypointIndex), pos, allocateMapgenWaypoint); node != nil {
 					return node.waypoint
 				}
 				return nil

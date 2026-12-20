@@ -48,7 +48,7 @@ func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
 
 func mapTaggedWallAt(pos ntype.Point32, temporary bool) *server.Wall {
 	if temporary {
-		if node := mapStagedWallAt(pos.X, pos.Y); node != nil {
+		if node := mapStagedWallAt5042F0(pos.X, pos.Y); node != nil {
 			return node.wall
 		}
 		return nil

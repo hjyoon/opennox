@@ -158,7 +158,7 @@ func TestWallMapWritePayloadAgainstOriginal(t *testing.T) {
 				}
 				region = &ntype.MapRegionCorners{North: corner(c[0]), West: corner(c[1]), East: corner(c[2]), South: corner(c[3])}
 			}
-			writeErr := mapWallGridIO(cf, region, version, sample.Sparse)
+			writeErr := mapWallGridIO(cf, region, version, sample.Sparse, false)
 			closeErr := cf.Close()
 			if writeErr != nil || closeErr != nil {
 				t.Fatalf("write wall grid = %v, close = %v", writeErr, closeErr)

@@ -7,9 +7,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenVisitPlacedPrefabs(theme *mapgenDecorByte, finish func(*mapgenThemePrefabRecord)) {
-	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
-	for prefab := mapgenResolveThemePrefab(words[20]); prefab != nil; prefab = mapgenResolveThemePrefab(legacyUint32(prefab.next)) {
+func mapgenVisitPlacedPrefabs(theme *mapgenPrefabTheme, finish func(*mapgenThemePrefabRecord)) {
+	for prefab := mapgenResolveThemePrefab(theme.prefabHead); prefab != nil; prefab = mapgenResolveThemePrefab(prefab.next) {
 		if prefab.placed != 0 {
 			finish(prefab)
 		}
@@ -36,7 +35,7 @@ type mapgenPrefabFinalization struct {
 	place         func(float32, float32) bool
 }
 
-func mapgenFinalizePrefabs526830(theme *mapgenDecorByte, runtime mapgenPrefabFinalization) bool {
+func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, runtime mapgenPrefabFinalization) bool {
 	if theme == nil {
 		return false
 	}
@@ -58,7 +57,8 @@ func mapgenFinalizePrefabs526830(theme *mapgenDecorByte, runtime mapgenPrefabFin
 }
 
 func placeMapgenPrefabs(theme *mapgenDecorByte) bool {
-	return mapgenFinalizePrefabs526830(theme, mapgenPrefabFinalization{
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	return mapgenFinalizePrefabs526830(prefabTheme, mapgenPrefabFinalization{
 		selectArchive: selectMapgenArchiveRecord_502D70,
 		firstObject:   firstMapgenStagedObject,
 		nextObject:    nextMapgenStagedObject,

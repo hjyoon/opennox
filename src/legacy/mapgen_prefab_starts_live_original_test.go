@@ -113,7 +113,7 @@ func TestMapgenPrefabStartDrawOrderAgainstGameEXE(t *testing.T) {
 					}
 				}
 			}
-			var theme mapgenPrefabStartTheme
+			var theme mapgenPrefabTheme
 			theme.prefabCount, theme.radius = sample.ThemeCount, math.Float32frombits(sample.Radius)
 			prepareMapgenPrefabStarts_525DF0(&theme,
 				func(low, high int32) int32 {

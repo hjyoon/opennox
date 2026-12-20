@@ -6,5 +6,9 @@ package legacy
 */
 import "C"
 
+import "unsafe"
+
 //export sub_525DF0
-func sub_525DF0(raw *C.uint8_t) { prepareMapgenPrefabStarts(raw) }
+func sub_525DF0(raw *C.uint8_t) {
+	prepareMapgenPrefabStarts((*mapgenPrefabTheme)(unsafe.Pointer(raw)))
+}

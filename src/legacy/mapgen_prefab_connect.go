@@ -123,7 +123,7 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 	return true
 }
 
-func mapgenConnectPrefabs(theme *mapgenDecorByte, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool) bool {
+func mapgenConnectPrefabs(theme *mapgenPrefabTheme, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool) bool {
 	return mapgenConnectPlacedPrefabs(theme, mapgenPrefabReplacementAccess{
 		remove:   removeMapgenListedRoom,
 		release:  mapgenReleaseListedRoom,
@@ -133,10 +133,9 @@ func mapgenConnectPrefabs(theme *mapgenDecorByte, connect func(*mapgenThemePrefa
 	}, connect)
 }
 
-func mapgenConnectPlacedPrefabs(theme *mapgenDecorByte, replacement mapgenPrefabReplacementAccess,
+func mapgenConnectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPrefabReplacementAccess,
 	connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRankedRoom) bool) bool {
-	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
-	for prefab := mapgenResolveThemePrefab(words[20]); prefab != nil; prefab = mapgenResolveThemePrefab(legacyUint32(prefab.next)) {
+	for prefab := mapgenResolveThemePrefab(theme.prefabHead); prefab != nil; prefab = mapgenResolveThemePrefab(prefab.next) {
 		if prefab.placed == 0 {
 			continue
 		}
@@ -165,7 +164,8 @@ func connectMapgenPrefabs(theme *mapgenDecorByte) bool {
 	if theme == nil {
 		return false
 	}
-	return mapgenConnectPrefabs(theme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRankedRoom) bool {
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	return mapgenConnectPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRankedRoom) bool {
 		return connectMapgenPrefabToRoom_54B2D0(prefab, side, candidate) != 0
 	})
 }

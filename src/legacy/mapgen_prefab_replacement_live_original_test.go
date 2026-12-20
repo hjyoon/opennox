@@ -93,8 +93,7 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 		width: math.Float32frombits(sample.Size[0]), height: math.Float32frombits(sample.Size[1]),
 		placed: 1, maxMarkerCount: 3, room: tokens[1],
 	}
-	var theme [mapgenThemeWordCount]legacyUint32
-	theme[20] = legacyUint32(registerMapgenPointer(unsafe.Pointer(&prefab)))
+	theme := mapgenPrefabTheme{prefabHead: registerMapgenPointer(unsafe.Pointer(&prefab))}
 	t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&prefab)) })
 
 	var events []mapgenPrefabReplacementEvent
@@ -105,7 +104,7 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 			prefab.room = tokens[next]
 		}
 	}
-	result := mapgenConnectPlacedPrefabs((*mapgenDecorByte)(unsafe.Pointer(&theme)), mapgenPrefabReplacementAccess{
+	result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
 		remove: func(room *mapgenRoomListNode) int32 {
 			record(mapgenPrefabReplacementEvent{Kind: "remove", Room: addresses[unsafe.Pointer(room)]})
 			return 1

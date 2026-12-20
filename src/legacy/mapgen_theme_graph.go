@@ -220,13 +220,14 @@ func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
 		}
 		theme[index], theme[index+1] = 0, 0
 	}
-	for prefab := mapgenResolveThemePrefab(theme[20]); prefab != nil; {
-		next := mapgenResolveThemePrefab(legacyUint32(prefab.next))
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(raw))
+	for prefab := mapgenResolveThemePrefab(prefabTheme.prefabHead); prefab != nil; {
+		next := mapgenResolveThemePrefab(prefab.next)
 		mapgenFreeForeachList(legacyUint32(prefab.foreach))
 		mapgenReleaseDecorRecord(unsafe.Pointer(prefab))
 		prefab = next
 	}
-	theme[20], theme[21] = 0, 0
+	prefabTheme.prefabHead, prefabTheme.prefabCount = 0, 0
 	return nil
 }
 

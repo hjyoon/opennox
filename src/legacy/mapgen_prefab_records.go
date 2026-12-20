@@ -29,6 +29,13 @@ type mapgenPrefabExit5262F0 struct {
 	present int32
 }
 
+type mapgenPrefabTheme struct {
+	mapgenThemeBounds
+	_           [8]byte
+	prefabHead  uint32 // +0x50
+	prefabCount int32  // +0x54
+}
+
 type mapgenThemePrefabRecord struct {
 	name           [60]byte // +0x00
 	width          float32  // +0x3C
@@ -44,24 +51,27 @@ type mapgenThemePrefabRecord struct {
 }
 
 var (
-	_ [8]byte   = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.count)]byte{}
-	_ [12]byte  = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.present)]byte{}
-	_ [16]byte  = [unsafe.Sizeof(mapgenPrefabExit5262F0{})]byte{}
-	_ [160]byte = [unsafe.Sizeof(mapgenThemePrefabRecord{})]byte{}
-	_ [60]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.width)]byte{}
-	_ [64]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.height)]byte{}
-	_ [68]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.areaIndex)]byte{}
-	_ [76]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.placed)]byte{}
-	_ [80]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.markers)]byte{}
-	_ [144]byte = [unsafe.Offsetof(mapgenThemePrefabRecord{}.maxMarkerCount)]byte{}
-	_ [148]byte = [unsafe.Offsetof(mapgenThemePrefabRecord{}.room)]byte{}
+	_ [0x50]byte = [unsafe.Offsetof(mapgenPrefabTheme{}.prefabHead)]byte{}
+	_ [0x54]byte = [unsafe.Offsetof(mapgenPrefabTheme{}.prefabCount)]byte{}
+	_ [0x58]byte = [unsafe.Sizeof(mapgenPrefabTheme{})]byte{}
+	_ [8]byte    = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.count)]byte{}
+	_ [12]byte   = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.present)]byte{}
+	_ [16]byte   = [unsafe.Sizeof(mapgenPrefabExit5262F0{})]byte{}
+	_ [160]byte  = [unsafe.Sizeof(mapgenThemePrefabRecord{})]byte{}
+	_ [60]byte   = [unsafe.Offsetof(mapgenThemePrefabRecord{}.width)]byte{}
+	_ [64]byte   = [unsafe.Offsetof(mapgenThemePrefabRecord{}.height)]byte{}
+	_ [68]byte   = [unsafe.Offsetof(mapgenThemePrefabRecord{}.areaIndex)]byte{}
+	_ [76]byte   = [unsafe.Offsetof(mapgenThemePrefabRecord{}.placed)]byte{}
+	_ [80]byte   = [unsafe.Offsetof(mapgenThemePrefabRecord{}.markers)]byte{}
+	_ [144]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.maxMarkerCount)]byte{}
+	_ [148]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.room)]byte{}
 )
 
-func mapgenResolveThemePrefab(token legacyUint32) *mapgenThemePrefabRecord {
+func mapgenResolveThemePrefab(token uint32) *mapgenThemePrefabRecord {
 	return (*mapgenThemePrefabRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
-func mapgenReadThemePrefabEntry(theme *[mapgenThemeWordCount]legacyUint32, file unsafe.Pointer) *mapgenThemePrefabRecord {
+func mapgenReadThemePrefabEntry(theme *mapgenPrefabTheme, file unsafe.Pointer) *mapgenThemePrefabRecord {
 	scratch := mapgenTokenScratch()
 	if theme == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
 		return nil
@@ -75,17 +85,16 @@ func mapgenReadThemePrefabEntry(theme *[mapgenThemeWordCount]legacyUint32, file 
 		mapgenReleaseDecorRecord(record)
 		return nil
 	}
-	prefab.next = uint32(theme[20])
-	theme[20] = token
-	theme[21]++
+	prefab.next = theme.prefabHead
+	theme.prefabHead = uint32(token)
+	theme.prefabCount++
 	return prefab
 }
 
-func mapgenReadThemePrefab(raw *mapgenDecorByte, file unsafe.Pointer) legacyInt32 {
-	if raw == nil || file == nil {
+func mapgenReadThemePrefab(theme *mapgenPrefabTheme, file unsafe.Pointer) legacyInt32 {
+	if theme == nil || file == nil {
 		return 0
 	}
-	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
 	scratch := mapgenTokenScratch()
 	var current *mapgenThemePrefabRecord
 	required := false

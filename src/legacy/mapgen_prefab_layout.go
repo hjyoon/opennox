@@ -155,19 +155,11 @@ func mapgenShufflePrefabStarts(order *[5]uint32, liveCount *legacyUint32, random
 	}
 }
 
-type mapgenPrefabStartTheme struct {
-	mapgenThemeBounds
-	_           [12]byte
-	prefabCount int32 // 0x54
+func prepareMapgenPrefabStarts(theme *mapgenPrefabTheme) {
+	prepareMapgenPrefabStarts_525DF0(theme, mapgenRandomRange, mapgenRandomFloat)
 }
 
-var _ [0x54]byte = [unsafe.Offsetof(mapgenPrefabStartTheme{}.prefabCount)]byte{}
-
-func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
-	prepareMapgenPrefabStarts_525DF0((*mapgenPrefabStartTheme)(unsafe.Pointer(raw)), mapgenRandomRange, mapgenRandomFloat)
-}
-
-func prepareMapgenPrefabStarts_525DF0(theme *mapgenPrefabStartTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
+func prepareMapgenPrefabStarts_525DF0(theme *mapgenPrefabTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
 	count := min(theme.prefabCount, 5)
 	// GAME.EXE 00525DF9 stores the halved radius before selecting starts.
 	size := storeFloat32TowardZero(loadX87Float32(theme.radius) * 0.5)
@@ -275,14 +267,14 @@ func mapgenInitializePrefabExitTypes() {
 	}
 }
 
-func mapgenInitialPrefabs(theme *mapgenDecorByte, place func(*mapgenThemePrefabRecord) bool) bool {
+func mapgenInitialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefabRecord) bool) bool {
 	mapgenInitializePrefabExitTypes()
 	prepareMapgenPrefabStarts(theme)
-	words := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(theme))
 	const maxInitialPrefabs = 5
 	placed := 0
 	for _, required := range [...]bool{true, false} {
-		for record := mapgenResolveThemePrefab(words[20]); record != nil; record = mapgenResolveThemePrefab(legacyUint32(record.next)) {
+		// 00525D78 and 00525DAF each read the current list head.
+		for record := mapgenResolveThemePrefab(theme.prefabHead); record != nil; record = mapgenResolveThemePrefab(record.next) {
 			if (record.required != 0) != required {
 				continue
 			}
@@ -303,8 +295,8 @@ func placeMapgenInitialPrefabs(theme *mapgenDecorByte) bool {
 	if theme == nil {
 		return false
 	}
-	bounds := (*mapgenThemeBounds)(unsafe.Pointer(theme))
-	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom_526100(bounds, prefab) != 0
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	return mapgenInitialPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord) bool {
+		return makeMapgenPrefabRoom_526100(&prefabTheme.mapgenThemeBounds, prefab) != 0
 	})
 }

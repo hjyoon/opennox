@@ -6,7 +6,6 @@ import (
 	"math"
 	"os"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -98,9 +97,9 @@ func TestMapgenPrefabStartsAgainstGameEXE(t *testing.T) {
 			legacyCRTRand.Lock()
 			legacyCRTRand.state = entry.Seed
 			legacyCRTRand.Unlock()
-			var theme [mapgenThemeWordCount]legacyUint32
-			theme[16], theme[21] = legacyUint32(entry.Radius), legacyUint32(entry.Count)
-			prepareMapgenPrefabStarts((*mapgenDecorByte)(unsafe.Pointer(&theme)))
+			theme := mapgenPrefabTheme{prefabCount: entry.Count}
+			theme.radius = math.Float32frombits(entry.Radius)
+			prepareMapgenPrefabStarts(&theme)
 			legacyCRTRand.Lock()
 			finalSeed := legacyCRTRand.state
 			legacyCRTRand.Unlock()

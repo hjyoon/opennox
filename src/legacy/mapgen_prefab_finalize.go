@@ -17,7 +17,8 @@ func nox_mapgenPlacePrefabsWithCallback_526830(theme *C.uint8_t, callback C.nox_
 	if theme == nil || callback == nil {
 		return 0
 	}
-	mapgenVisitPlacedPrefabs(theme, func(prefab *mapgenThemePrefabRecord) {
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	mapgenVisitPlacedPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord) {
 		foreach := resolveMapgenPointer(uintptr(prefab.foreach))
 		room := mapgenRankedRoomByToken(prefab.room)
 		ccall.CallVoidPtr4(unsafe.Pointer(callback), unsafe.Pointer(theme), unsafe.Pointer(prefab),

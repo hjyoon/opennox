@@ -17,7 +17,8 @@ func nox_mapgenInitialPrefabsWithCallback_525D20(theme *C.uint8_t, callback C.no
 	if theme == nil || callback == nil {
 		return 0
 	}
-	return C.int(bool2int(mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	return C.int(bool2int(mapgenInitialPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord) bool {
 		return ccall.CallIntPtr2(unsafe.Pointer(callback), unsafe.Pointer(theme), unsafe.Pointer(prefab)) != 0
 	})))
 }

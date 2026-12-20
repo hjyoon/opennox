@@ -90,9 +90,9 @@ func TestMapgenPrefabFinalizationAgainstGameEXE(t *testing.T) {
 				prefab.next = prefabTokens[record.Next]
 				byArea[record.Area] = prefab
 			}
-			var theme [mapgenThemeWordCount]legacyUint32
+			var theme mapgenPrefabTheme
 			if len(sample.Prefabs) != 0 {
-				theme[20] = legacyUint32(prefabTokens[1])
+				theme.prefabHead = prefabTokens[1]
 			}
 
 			markers := [4]*uint32{
@@ -137,7 +137,7 @@ func TestMapgenPrefabFinalizationAgainstGameEXE(t *testing.T) {
 					}
 				}
 			}
-			got := mapgenFinalizePrefabs526830((*mapgenDecorByte)(unsafe.Pointer(&theme)), mapgenPrefabFinalization{
+			got := mapgenFinalizePrefabs526830(&theme, mapgenPrefabFinalization{
 				selectArchive: func(index int32) int32 {
 					current = byArea[index]
 					for i := 0; i+1 < len(objects); i++ {

@@ -27,7 +27,8 @@ func nox_mapgenConnectPrefabsWithCallback_5266F0(theme *C.uint8_t, callback C.no
 	if theme == nil || callback == nil {
 		return 0
 	}
-	return C.int(bool2int(mapgenConnectPrefabs(theme, func(prefab *mapgenThemePrefabRecord, side C.int, candidate *mapgenRankedRoom) bool {
+	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
+	return C.int(bool2int(mapgenConnectPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord, side C.int, candidate *mapgenRankedRoom) bool {
 		return callPrefabConnector(callback, (*C.uint8_t)(unsafe.Pointer(prefab)), side,
 			(*C.uint8_t)(unsafe.Pointer(candidate))) != 0
 	})))

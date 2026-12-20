@@ -19,7 +19,7 @@ func mapgenReadThemeSections(theme *[mapgenThemeWordCount]legacyInt32, file unsa
 		case "EXIT":
 			result = legacyInt32(mapgenReadExit(data, file))
 		case "PREFAB":
-			result = mapgenReadThemePrefab((*mapgenDecorByte)(data), file)
+			result = mapgenReadThemePrefab((*mapgenPrefabTheme)(data), file)
 		case "AMBIENT_LIGHT":
 			for i := 134; i <= 136; i++ {
 				if mapgenReadToken(file, buf) == 0 {

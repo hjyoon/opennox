@@ -47,8 +47,7 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 			if entry.Placed {
 				prefab.placed = 1
 			}
-			var theme [mapgenThemeWordCount]legacyUint32
-			theme[20] = legacyUint32(registerMapgenPointer(unsafe.Pointer(prefab)))
+			theme := mapgenPrefabTheme{prefabHead: registerMapgenPointer(unsafe.Pointer(prefab))}
 			t.Cleanup(func() {
 				forgetMapgenPointer(unsafe.Pointer(prefab))
 				forgetMapgenPointer(unsafe.Pointer(old))
@@ -58,7 +57,7 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 			tokens := map[uint32]string{oldToken: "old", nextToken: "new"}
 
 			var calls []replacementCall
-			result := mapgenConnectPlacedPrefabs((*mapgenDecorByte)(unsafe.Pointer(&theme[0])), mapgenPrefabReplacementAccess{
+			result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
 				remove: func(room *mapgenRoomListNode) int32 {
 					calls = append(calls, replacementCall{Kind: "remove", Room: pointers[unsafe.Pointer(room)]})
 					return 1

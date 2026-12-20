@@ -335,7 +335,7 @@ func TestMapLoadPlaceTranslatedCoordinate4F3F50WrapsProductAsSignedDword(t *test
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got := translateMapObjectCoordinate_4F3FC2(test.position, test.wallCount, test.translation)
+			got := translateMapCoordinateFromWallOrigin_4F3FC2(test.position, test.wallCount, test.translation)
 			if bits := math.Float32bits(got); bits != test.wantBits {
 				t.Fatalf("result bits = %#08x (%v), want %#08x", bits, got, test.wantBits)
 			}

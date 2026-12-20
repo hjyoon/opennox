@@ -50,7 +50,8 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.Map
 	}
 	if region != nil {
 		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			return adjustMapWaypointPosition_50651D(region, pos)
+			adjustMapWaypointPosition_50651D(region, &pos)
+			return pos
 		}
 	}
 	return readMapWaypoints_506427(cf, hooks)

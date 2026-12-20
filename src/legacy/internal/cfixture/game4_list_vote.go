@@ -68,6 +68,10 @@ func SetMapWallOriginCABI(source unsafe.Pointer) unsafe.Pointer {
 	return unsafe.Pointer(C.nox_xxx_mapGetWallSize_426A70())
 }
 
+func RebaseMapWaypointCABI(corners, position unsafe.Pointer) {
+	C.nox_mapgen_adjust_waypoint_506260(corners, (*C.float2)(position))
+}
+
 func (f Game4SupportServices) guarded(size uintptr) (unsafe.Pointer, unsafe.Pointer, func() bool) {
 	base := f.Allocate(1, size+64)
 	if base == nil {

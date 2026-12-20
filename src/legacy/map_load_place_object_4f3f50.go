@@ -35,10 +35,10 @@ type loadedMapObjectPlacementDeps_4F3F50[T comparable, W any] struct {
 // GAME.EXE PE32 file offset 0xF3FC2. The wall origin is scaled in a DWORD
 // before FILD reads it as signed. The original x87 mode is 53-bit precision
 // toward zero, with one binary32 store at 004F3FD1 or 004F3FF3.
-func translateMapObjectCoordinate_4F3FC2(position float32, wallOrigin uint32, placementOrigin int32) float32 {
-	wallOffset := int32(uint32(wall.GridStep) * wallOrigin)
-	translated := addFloat64TowardZero(float64(position), -float64(wallOffset))
-	translated = addFloat64TowardZero(translated, float64(placementOrigin))
+func translateMapCoordinateFromWallOrigin_4F3FC2(position float32, sourceCell uint32, destinationOrigin int32) float32 {
+	wallOffset := int32(uint32(wall.GridStep) * sourceCell)
+	translated := addX87Float32Memory(-float64(wallOffset), position)
+	translated = addFloat64TowardZero(translated, float64(destinationOrigin))
 	return storeFloat32TowardZero(addFloat64TowardZero(translated, -11.0))
 }
 
@@ -80,12 +80,12 @@ func placeLoadedMapObject_4F3F50[T comparable, W any](
 		wallOriginX := deps.loadWallOriginX(wallOrigin)
 		positionX := deps.loadPositionX(object)
 		placementOriginX := deps.loadPlacementOriginX()
-		deps.storePositionX(object, translateMapObjectCoordinate_4F3FC2(positionX, wallOriginX, placementOriginX))
+		deps.storePositionX(object, translateMapCoordinateFromWallOrigin_4F3FC2(positionX, wallOriginX, placementOriginX))
 
 		wallOriginY := deps.loadWallOriginY(wallOrigin)
 		positionY := deps.loadPositionY(object)
 		placementOriginY := deps.loadPlacementOriginY()
-		deps.storePositionY(object, translateMapObjectCoordinate_4F3FC2(positionY, wallOriginY, placementOriginY))
+		deps.storePositionY(object, translateMapCoordinateFromWallOrigin_4F3FC2(positionY, wallOriginY, placementOriginY))
 	}
 
 	if deps.checkMapGeneration() != 0 {

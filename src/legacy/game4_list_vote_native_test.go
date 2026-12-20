@@ -13,6 +13,8 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
@@ -60,6 +62,12 @@ func TestGame4TempListsNativeCReferenceFreeOrder(t *testing.T) {
 func TestGame4MapWallOriginCABI(t *testing.T) {
 	runMapWallOriginOriginalCases(t, func(source *mapWallGridOriginPE32) *mapWallGridOriginPE32 {
 		return (*mapWallGridOriginPE32)(cfixture.SetMapWallOriginCABI(unsafe.Pointer(source)))
+	})
+}
+
+func TestGame4MapWaypointRegionRebaseCABI(t *testing.T) {
+	runMapWaypointRegionRebaseCases(t, func(corners *ntype.MapRegionCorners, position *types.Pointf) {
+		cfixture.RebaseMapWaypointCABI(unsafe.Pointer(corners), unsafe.Pointer(position))
 	})
 }
 

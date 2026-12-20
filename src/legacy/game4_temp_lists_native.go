@@ -83,11 +83,13 @@ func nox_mapgen_free_wall_list_503F40(freePayloads C.int32_t) {
 	FreeMapgenWallList503F40(freePayloads != 0)
 }
 
+var _ [C.sizeof_float2]byte = [unsafe.Sizeof(types.Pointf{})]byte{}
+var _ [4]byte = [unsafe.Offsetof(types.Pointf{}.Y)]byte{}
+
 //export nox_mapgen_adjust_waypoint_506260
 func nox_mapgen_adjust_waypoint_506260(bounds unsafe.Pointer, position *C.float2) {
 	if bounds == nil || position == nil {
 		return
 	}
-	pos := adjustMapWaypointPosition_50651D((*ntype.MapRegionCorners)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
-	position.field_0, position.field_4 = C.float(pos.X), C.float(pos.Y)
+	adjustMapWaypointPosition_50651D((*ntype.MapRegionCorners)(bounds), (*types.Pointf)(unsafe.Pointer(position)))
 }

@@ -78,15 +78,20 @@ func mapgenFinishPopulate(theme *mapgenPopulateTheme, access mapgenFinishPopulat
 	}
 	// The original reads the root again after decor and crystal placement.
 	if root := access.firstRoom(); root != nil {
-		center := func(axis int) float32 {
-			minimum := float64(math.Float32frombits(uint32(root.bounds[axis])))
-			maximum := float64(math.Float32frombits(uint32(root.bounds[axis+2])))
-			return storeFloat32TowardZero(addFloat64TowardZero(maximum, minimum) * 0.5)
-		}
-		access.playerStart(mapgenWorldPoint{x: center(0), y: center(1)})
+		access.playerStart(mapgenWorldPoint{
+			x: mapgenPlayerStartCoordinate_5229ED(root.bounds[0], root.bounds[2]),
+			y: mapgenPlayerStartCoordinate_5229ED(root.bounds[1], root.bounds[3]),
+		})
 	}
 	access.setAmbientColor(&theme.ambientColor)
 	access.cleanup()
+}
+
+func mapgenPlayerStartCoordinate_5229ED(minimum, maximum legacyUint32) float32 {
+	// GAME.EXE loads the maximum, then adds the minimum as a memory operand.
+	upper := loadX87Float32(math.Float32frombits(uint32(maximum)))
+	sum := addX87Float32Memory(upper, math.Float32frombits(uint32(minimum)))
+	return storeFloat32TowardZero(mulX87Float32Memory(sum, 0.5))
 }
 
 func mapgenCrystalTileCount(minimum, maximum float32) int32 {

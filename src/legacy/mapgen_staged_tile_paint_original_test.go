@@ -81,7 +81,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			layers := make([]mapStagedFloorLayer, len(test.Points))
 			tiles := make([]mapStagedFloorTile, len(test.Points))
 			for i, pair := range test.Points {
-				layers[i].fields[0], layers[i].fields[1] = uint32(i+1), uint32(100+i)
+				layers[i].fields = floorTileFields{tileIndex: int32(i + 1), tileVariant: int32(100 + i)}
 				if test.Edges && i != 1 {
 					layers[i].subtiles = &edges[0]
 				}

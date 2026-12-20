@@ -7,15 +7,15 @@ func mapgenFloorCellState(column, row int32) *worldTileCell411160 {
 }
 
 type mapgenFloorPaintLayer struct {
-	tileIndex, tileVariant *int32
-	subtiles               **tileListNativeNode411350
+	fields   *floorTileFields
+	subtiles **tileListNativeNode411350
 }
 
 func mapgenFloorLayerForPaint(cell *worldTileCell411160, layer int32) mapgenFloorPaintLayer {
 	if layer == floorMapLowerLayer {
-		return mapgenFloorPaintLayer{tileIndex: &cell.LowerTileIndex, tileVariant: &cell.LowerVariantIndex, subtiles: &cell.LowerEdges}
+		return mapgenFloorPaintLayer{fields: &cell.lower, subtiles: &cell.LowerEdges}
 	}
-	return mapgenFloorPaintLayer{tileIndex: &cell.UpperTileIndex, tileVariant: &cell.UpperVariantIndex, subtiles: &cell.UpperEdges}
+	return mapgenFloorPaintLayer{fields: &cell.upper, subtiles: &cell.UpperEdges}
 }
 
 func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer int32) int32 {
@@ -61,25 +61,25 @@ func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, me
 		return 0
 	}
 	cell := mapgenFloorCellState(x, y)
-	fields := mapgenFloorLayerForPaint(cell, layer)
+	paintLayer := mapgenFloorLayerForPaint(cell, layer)
 	if floorEditorState.brushMode == 1 {
 		paint := mapgenFloorSubtilePaint{tileIndex: tileIndex, tileVariant: tileVariant, edgeIndex: emptyFloorPaintIndex}
 		if brush != nil {
 			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)
 		}
-		changed := editMapgenFloorSubtiles_543C50(*fields.tileIndex, fields.subtiles, paint, merge != 0)
+		changed := editMapgenFloorSubtiles_543C50(paintLayer.fields.tileIndex, paintLayer.subtiles, paint, merge != 0)
 		if changed != 0 {
 			floorCache.valid = false
 		}
 		return changed
 	}
-	if *fields.tileIndex == tileIndex && *fields.tileVariant == tileVariant {
+	if paintLayer.fields.tileIndex == tileIndex && paintLayer.fields.tileVariant == tileVariant {
 		return 0
 	}
 	floorCache.valid = false
-	*fields.tileIndex, *fields.tileVariant = tileIndex, tileVariant
+	paintLayer.fields.tileIndex, paintLayer.fields.tileVariant = tileIndex, tileVariant
 	if tileIndex == emptyFloorPaintIndex {
-		freeFloorSubtiles(fields.subtiles)
+		freeFloorSubtiles(paintLayer.subtiles)
 	}
 	bit := uint8(layer)
 	if brush != nil {

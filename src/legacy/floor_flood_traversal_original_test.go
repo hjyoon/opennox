@@ -66,15 +66,15 @@ func TestMapgenFloorFloodTraversalAgainstGameEXE(t *testing.T) {
 			}
 			clear(grid)
 			for i := range grid {
-				grid[i].UpperTileIndex = sample.DefaultTile
-				grid[i].LowerTileIndex = sample.DefaultTile
+				grid[i].upper.tileIndex = sample.DefaultTile
+				grid[i].lower.tileIndex = sample.DefaultTile
 			}
 			for _, override := range sample.Overrides {
 				cell := &grid[int(override[0])*side+int(override[1])]
 				if override[2] == 1 {
-					cell.UpperTileIndex = override[3]
+					cell.upper.tileIndex = override[3]
 				} else {
-					cell.LowerTileIndex = override[3]
+					cell.lower.tileIndex = override[3]
 				}
 			}
 			clear(scratch)

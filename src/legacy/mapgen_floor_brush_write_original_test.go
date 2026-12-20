@@ -79,13 +79,11 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			before := sample.Before
 			*cell = worldTileCell411160{
 				LayerFlags: byte(before.Header), Reserved: byte(before.Header >> 8), ReservedWord: uint16(before.Header >> 16),
-				UpperTileIndex: before.Upper[0], UpperVariantIndex: before.Upper[1],
-				UpperEdgeIndex: before.Upper[2], UpperEdgeVariant: before.Upper[3],
-				LowerTileIndex: before.Lower[0], LowerVariantIndex: before.Lower[1],
-				LowerEdgeIndex: before.Lower[2], LowerEdgeVariant: before.Lower[3],
+				upper: floorTileFields{tileIndex: before.Upper[0], tileVariant: before.Upper[1], edgeIndex: before.Upper[2], edgeVariant: before.Upper[3]},
+				lower: floorTileFields{tileIndex: before.Lower[0], tileVariant: before.Lower[1], edgeIndex: before.Lower[2], edgeVariant: before.Lower[3]},
 			}
 			const adjacentMarker = 195
-			row[y+1] = worldTileCell411160{LayerFlags: adjacentMarker, UpperTileIndex: -251, LowerTileIndex: 73}
+			row[y+1] = worldTileCell411160{LayerFlags: adjacentMarker, upper: floorTileFields{tileIndex: -251}, lower: floorTileFields{tileIndex: 73}}
 			neighbor := row[y+1]
 			nodes, freeNodes := alloc.Make([]tileListNativeNode411350(nil), 6)
 			t.Cleanup(freeNodes)
@@ -139,8 +137,8 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			}
 
 			header := uint32(cell.LayerFlags) | uint32(cell.Reserved)<<8 | uint32(cell.ReservedWord)<<16
-			upper := [4]int32{cell.UpperTileIndex, cell.UpperVariantIndex, cell.UpperEdgeIndex, cell.UpperEdgeVariant}
-			lower := [4]int32{cell.LowerTileIndex, cell.LowerVariantIndex, cell.LowerEdgeIndex, cell.LowerEdgeVariant}
+			upper := [4]int32{cell.upper.tileIndex, cell.upper.tileVariant, cell.upper.edgeIndex, cell.upper.edgeVariant}
+			lower := [4]int32{cell.lower.tileIndex, cell.lower.tileVariant, cell.lower.edgeIndex, cell.lower.edgeVariant}
 			want := sample.After
 			if header != want.Header || upper != want.Upper || lower != want.Lower {
 				t.Errorf("cell values = %08x %v %v, want %08x %v %v", header, upper, lower, want.Header, want.Upper, want.Lower)

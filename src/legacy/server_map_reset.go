@@ -77,8 +77,8 @@ func ResetMapFloorTiles_4D14DD() {
 		for _, rowStart := range floorRows {
 			tile := (*worldTileCell411160)(unsafe.Add(unsafe.Pointer(rowStart), columnOffset))
 			tile.LayerFlags = 0
-			tile.UpperTileIndex = emptyTileIndex_4D14DF
-			tile.LowerTileIndex = emptyTileIndex_4D14DF
+			tile.upper.tileIndex = emptyTileIndex_4D14DF
+			tile.lower.tileIndex = emptyTileIndex_4D14DF
 			freeFloorSubtiles(&tile.UpperEdges)
 			freeFloorSubtiles(&tile.LowerEdges)
 		}

@@ -272,15 +272,9 @@ func netReportStatusNative417630(player *server.Player) int32 {
 type worldTileCell411160 struct {
 	LayerFlags, Reserved byte                      // PE32 offsets 0x00 and 0x01. Low flag bits mark the upper and lower layers.
 	ReservedWord         uint16                    // PE32 offset 0x02.
-	UpperTileIndex       int32                     // PE32 +0x04.
-	UpperVariantIndex    int32                     // PE32 +0x08.
-	UpperEdgeIndex       int32                     // PE32 +0x0C. Third field transferred by 00422A92.
-	UpperEdgeVariant     int32                     // PE32 +0x10. Fourth field transferred by 00422AB2.
+	upper                floorTileFields           // PE32 +0x04.
 	UpperEdges           *tileListNativeNode411350 // PE32 offset 0x14.
-	LowerTileIndex       int32                     // PE32 +0x18.
-	LowerVariantIndex    int32                     // PE32 +0x1C.
-	LowerEdgeIndex       int32                     // PE32 +0x20. Lower layer uses the same wire fields.
-	LowerEdgeVariant     int32                     // PE32 +0x24.
+	lower                floorTileFields           // PE32 +0x18.
 	LowerEdges           *tileListNativeNode411350 // PE32 offset 0x28.
 }
 
@@ -354,20 +348,20 @@ func tileFromPointNative411160(point *types.Pointf) int32 {
 	if dx <= dy {
 		if 46-dx <= dy {
 			cell = worldTileCellInRow(row, j)
-			initial, list = cell.LowerTileIndex, cell.LowerEdges
+			initial, list = cell.lower.tileIndex, cell.LowerEdges
 			xy = [2]int32{dx, dy - 23}
 		} else {
 			cell = worldTileCellInRow(previous, j)
-			initial, list = cell.UpperTileIndex, cell.UpperEdges
+			initial, list = cell.upper.tileIndex, cell.UpperEdges
 			xy = [2]int32{dx + 23, dy}
 		}
 	} else if 46-dx <= dy {
 		cell = worldTileCellInRow(row, j)
-		initial, list = cell.UpperTileIndex, cell.UpperEdges
+		initial, list = cell.upper.tileIndex, cell.UpperEdges
 		xy = [2]int32{dx - 23, dy}
 	} else {
 		cell = worldTileCellInRow(row, j-1)
-		initial, list = cell.LowerTileIndex, cell.LowerEdges
+		initial, list = cell.lower.tileIndex, cell.LowerEdges
 		xy = [2]int32{dx, dy + 23}
 	}
 	if list != nil {

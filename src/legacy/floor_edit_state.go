@@ -20,7 +20,7 @@ type floorEditStorage struct {
 var floorEditorState, _ = alloc.New(floorEditStorage{})
 
 type mapStagedFloorLayer struct {
-	fields   [4]uint32
+	fields   floorTileFields // PE32 +0x00. The subtile list follows at +0x10.
 	subtiles *tileListNativeNode411350
 }
 

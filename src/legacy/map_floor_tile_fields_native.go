@@ -4,35 +4,51 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
-func transferCompactFloorFields_422A40(cf *cryptfile.CryptFile, fields [4]uint32) ([4]uint32, error) {
-	tileIndex, err := cf.ReadWriteU8(byte(fields[0]))
+// floorTileFields is the four-DWORD prefix of each floor layer record.
+// Keep its alignment independent of the native pointer that follows it.
+type floorTileFields struct {
+	tileIndex   int32 // PE32 +0x00.
+	tileVariant int32 // PE32 +0x04.
+	edgeIndex   int32 // PE32 +0x08.
+	edgeVariant int32 // PE32 +0x0C.
+}
+
+var _ [16]byte = [unsafe.Sizeof(floorTileFields{})]byte{}
+
+func transferCompactFloorFields_422A40(cf *cryptfile.CryptFile, fields floorTileFields) (floorTileFields, error) {
+	tileIndex, err := cf.ReadWriteU8(byte(fields.tileIndex))
 	if err != nil {
 		return fields, err
 	}
-	tileVariant, err := cf.ReadWriteU16(uint16(fields[1]))
+	tileVariant, err := cf.ReadWriteU16(uint16(fields.tileVariant))
 	if err != nil {
 		return fields, err
 	}
-	edgeIndex, err := cf.ReadWriteU8(byte(fields[2]))
+	edgeIndex, err := cf.ReadWriteU8(byte(fields.edgeIndex))
 	if err != nil {
 		return fields, err
 	}
-	edgeVariant, err := cf.ReadWriteU8(byte(fields[3]))
+	edgeVariant, err := cf.ReadWriteU8(byte(fields.edgeVariant))
 	if err != nil {
 		return fields, err
 	}
-	return [4]uint32{uint32(tileIndex), uint32(int32(int16(tileVariant))), uint32(edgeIndex), uint32(edgeVariant)}, nil
+	return floorTileFields{
+		tileIndex: int32(tileIndex), tileVariant: int32(int16(tileVariant)),
+		edgeIndex: int32(edgeIndex), edgeVariant: int32(edgeVariant),
+	}, nil
 }
 
 // Version 3 transfers four complete DWORDs and excludes the following link.
-func transferDenseFloorFields(cf *cryptfile.CryptFile, fields [4]uint32) ([4]uint32, error) {
+func transferDenseFloorFields(cf *cryptfile.CryptFile, fields floorTileFields) (floorTileFields, error) {
 	var raw [16]byte
-	for i, value := range fields {
-		binary.LittleEndian.PutUint32(raw[i*4:], value)
+	words := [...]*int32{&fields.tileIndex, &fields.tileVariant, &fields.edgeIndex, &fields.edgeVariant}
+	for i, word := range words {
+		binary.LittleEndian.PutUint32(raw[i*4:], uint32(*word))
 	}
 	n, err := cf.ReadWrite(raw[:])
 	if err != nil {
@@ -44,15 +60,15 @@ func transferDenseFloorFields(cf *cryptfile.CryptFile, fields [4]uint32) ([4]uin
 		}
 		return fields, io.ErrShortWrite
 	}
-	for i := range fields {
-		fields[i] = binary.LittleEndian.Uint32(raw[i*4:])
+	for i, word := range words {
+		*word = int32(binary.LittleEndian.Uint32(raw[i*4:]))
 	}
 	return fields, nil
 }
 
 // transferFloorLayer_422A40 transfers a layer followed by its counted subtile list.
 // GAME.EXE PE32 file offset 0x22A40 is the compact version.
-func transferFloorLayer_422A40(cf *cryptfile.CryptFile, fields *[4]uint32, subtiles **tileListNativeNode411350, dense bool) error {
+func transferFloorLayer_422A40(cf *cryptfile.CryptFile, fields *floorTileFields, subtiles **tileListNativeNode411350, dense bool) error {
 	transfer := transferCompactFloorFields_422A40
 	if dense {
 		transfer = transferDenseFloorFields
@@ -81,19 +97,19 @@ func transferFloorLayer_422A40(cf *cryptfile.CryptFile, fields *[4]uint32, subti
 			if node == nil {
 				return fmt.Errorf("allocate floor subtile")
 			}
-			row, err := transfer(cf, [4]uint32{})
+			row, err := transfer(cf, floorTileFields{})
 			if err != nil {
 				freeFloorSubtile(node)
 				return err
 			}
-			node.TileIndex, node.TileVariant, node.EdgeIndex, node.EdgeVariant = int32(row[0]), int32(row[1]), int32(row[2]), int32(row[3])
+			node.TileIndex, node.TileVariant, node.EdgeIndex, node.EdgeVariant = row.tileIndex, row.tileVariant, row.edgeIndex, row.edgeVariant
 			*tail = node
 			tail = &node.Next
 		}
 		return nil
 	}
 	for node := *subtiles; node != nil; node = node.Next {
-		row := [4]uint32{uint32(node.TileIndex), uint32(node.TileVariant), uint32(node.EdgeIndex), uint32(node.EdgeVariant)}
+		row := floorTileFields{tileIndex: node.TileIndex, tileVariant: node.TileVariant, edgeIndex: node.EdgeIndex, edgeVariant: node.EdgeVariant}
 		if _, err := transfer(cf, row); err != nil {
 			return err
 		}

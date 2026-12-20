@@ -124,11 +124,11 @@ func drawFloorCellLayer_482800(tilePosition *image.Point, tileIndex uint16, vari
 func drawFloorCell_4827EF(cell *worldTileCell411160, cellWorldX, cellWorldY int32) {
 	if cell.LayerFlags&2 != 0 {
 		lowerPosition := image.Pt(int(cellWorldX), int(cellWorldY+floorHalfGridStep))
-		drawFloorCellLayer_482800(&lowerPosition, uint16(cell.LowerTileIndex), cell.LowerVariantIndex, cell.LowerEdges)
+		drawFloorCellLayer_482800(&lowerPosition, uint16(cell.lower.tileIndex), cell.lower.tileVariant, cell.LowerEdges)
 	}
 	if cell.LayerFlags&1 != 0 {
 		upperPosition := image.Pt(int(cellWorldX+floorHalfGridStep), int(cellWorldY))
-		drawFloorCellLayer_482800(&upperPosition, uint16(cell.UpperTileIndex), cell.UpperVariantIndex, cell.UpperEdges)
+		drawFloorCellLayer_482800(&upperPosition, uint16(cell.upper.tileIndex), cell.upper.tileVariant, cell.UpperEdges)
 	}
 }
 
@@ -183,8 +183,8 @@ func VisibleFloorRequiresTextures_482570(viewport *noxrender.Viewport) int {
 	for row := max(0, cells.top); row < cells.bottom; row++ {
 		for column := max(0, cells.left); column < cells.right; column++ {
 			cell := mapgenFloorCellState(column, row)
-			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures_482634(cell.UpperTileIndex)) ||
-				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures_482634(cell.LowerTileIndex)) {
+			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures_482634(cell.upper.tileIndex)) ||
+				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures_482634(cell.lower.tileIndex)) {
 				return 1
 			}
 		}

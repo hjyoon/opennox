@@ -54,7 +54,8 @@ func TestMapgenStagedFloorAllocationAgainstGameEXE(t *testing.T) {
 			})
 			previous := mapStagedFloorTile{}
 			entry := mapStagedFloorTile{}
-			payload := [4]uint32{0xab091000, 0xab091001, 0xab091002, 0xab091003}
+			const payloadBase = -0x54f6f000 // PE32 bits 0xab091000.
+			payload := floorTileFields{tileIndex: payloadBase, tileVariant: payloadBase + 1, edgeIndex: payloadBase + 2, edgeVariant: payloadBase + 3}
 			layer := mapStagedFloorLayer{fields: payload}
 			*count, mapStaging.tileHead = test.Count, nil
 			if test.Prior {

@@ -154,7 +154,7 @@ func mapgenFloorWallLayers(x, y int32) (int32, int32) {
 		return emptyFloorPaintIndex, emptyFloorPaintIndex
 	}
 	cells := unsafe.Slice((*worldTileCell411160)(row), worldTileCapacity411160())
-	return cells[y].UpperTileIndex, cells[y].LowerTileIndex
+	return cells[y].upper.tileIndex, cells[y].lower.tileIndex
 }
 
 func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {

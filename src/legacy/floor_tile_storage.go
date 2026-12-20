@@ -26,17 +26,27 @@ var (
 	_ [unsafe.Offsetof(floorTileState{}.definitions) - unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions)]struct{}
 )
 
+const (
+	worldUpperFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.upper)
+	worldLowerFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.lower)
+)
+
 var (
-	_ [unsafe.Sizeof(floorEditStorage{})]byte                       = [C.sizeof_nox_floor_edit_state_t]byte{}
-	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte                     = [C.sizeof_nox_tile_coord_entry_t]byte{}
-	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte                    = [C.sizeof_nox_tile_layer_t]byte{}
-	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte               = [C.sizeof_nox_tile_list_node_t]byte{}
-	_ [unsafe.Sizeof(worldTileCell411160{})]byte                    = [C.sizeof_obj_5D4594_2650668_t]byte{}
-	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte              = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdges)]byte       = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdges)]byte       = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_3)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_4)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_8)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_9)]byte{}
+	_ [unsafe.Sizeof(floorEditStorage{})]byte                                            = [C.sizeof_nox_floor_edit_state_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte                                          = [C.sizeof_nox_tile_coord_entry_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte                                         = [C.sizeof_nox_tile_layer_t]byte{}
+	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte                                    = [C.sizeof_nox_tile_list_node_t]byte{}
+	_ [unsafe.Sizeof(worldTileCell411160{})]byte                                         = [C.sizeof_obj_5D4594_2650668_t]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte                                   = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdges)]byte                            = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdges)]byte                            = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorLayer{}.subtiles)]byte                              = [unsafe.Offsetof(C.nox_tile_layer_t{}.subtiles)]byte{}
+	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.tileIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_1)]byte{}
+	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.tileVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_2)]byte{}
+	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.edgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_3)]byte{}
+	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.edgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_4)]byte{}
+	_ [worldLowerFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.tileIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_6)]byte{}
+	_ [worldLowerFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.tileVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_7)]byte{}
+	_ [worldLowerFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.edgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_8)]byte{}
+	_ [worldLowerFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.edgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_9)]byte{}
 )

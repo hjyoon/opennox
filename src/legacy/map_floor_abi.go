@@ -32,6 +32,6 @@ func nox_xxx_tileReadOne_422A40(_ C.int, fields *C.uint32_t, subtiles **C.nox_ti
 	if cf == nil {
 		return 0
 	}
-	err := transferFloorLayer_422A40(cf, (*[4]uint32)(unsafe.Pointer(fields)), (**tileListNativeNode411350)(unsafe.Pointer(subtiles)), false)
+	err := transferFloorLayer_422A40(cf, (*floorTileFields)(unsafe.Pointer(fields)), (**tileListNativeNode411350)(unsafe.Pointer(subtiles)), false)
 	return C.uchar(bool2int(err == nil))
 }

@@ -83,9 +83,9 @@ func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer 
 		tile.LayerFlags |= layer
 	}
 	if layer == floorMapUpperLayer {
-		return transferFloorLayer_422A40(cf, (*[4]uint32)(unsafe.Pointer(&tile.UpperTileIndex)), &tile.UpperEdges, dense)
+		return transferFloorLayer_422A40(cf, &tile.upper, &tile.UpperEdges, dense)
 	}
-	return transferFloorLayer_422A40(cf, (*[4]uint32)(unsafe.Pointer(&tile.LowerTileIndex)), &tile.LowerEdges, dense)
+	return transferFloorLayer_422A40(cf, &tile.lower, &tile.LowerEdges, dense)
 }
 
 func floorCellFromRegionPosition_4228E1(regionColumn, regionRow int32) (column, row int32, layer byte) {

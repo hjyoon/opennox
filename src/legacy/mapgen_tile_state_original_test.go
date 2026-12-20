@@ -113,7 +113,7 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 			mapStaging.tileHead = nil
 			link := &mapStaging.tileHead
 			for _, entry := range sample.Entries {
-				layer := &mapStagedFloorLayer{fields: [4]uint32{entry.Tile, entry.Variation}}
+				layer := &mapStagedFloorLayer{fields: floorTileFields{tileIndex: int32(entry.Tile), tileVariant: int32(entry.Variation)}}
 				if edge := entry.Edge; edge != nil {
 					layer.subtiles = &tileListNativeNode411350{
 						TileIndex: edge[0], TileVariant: edge[1], EdgeIndex: edge[2], EdgeVariant: edge[3],

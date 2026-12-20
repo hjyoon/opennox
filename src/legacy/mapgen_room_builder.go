@@ -1,31 +1,55 @@
 package legacy
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+type mapgenBackdropAccess struct {
+	allocate   func(int32, int32) *mapgenRankedRoom
+	position   func(*legacyUint32, *mapgenWaypointPoint)
+	occupy     func(unsafe.Pointer, *types.Pointf, float32, float32) *mapGenOccupiedRect5227B0
+	selectRoom func(*mapgenDecorByte, *mapgenDecorByte) legacyInt32
+	generate   func(*mapgenDecorByte, *mapgenDecorByte)
+	populate   func(*mapgenDecorByte, *mapgenDecorByte)
+	release    func(unsafe.Pointer)
+}
+
 func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
-	half := mapgenThemeHalfGrid_4D452F()
-	size := legacyInt32(2*half + 1)
-	room := unsafe.Pointer(allocateMapgenRoom(int32(size), int32(size)))
-	start := mapgenDecorFloat(float64(-half) * 32.526913)
-	pos := mapgenWaypointPoint{x: start, y: start}
-	setMapgenRoomPosBits((*legacyUint32)(room), &pos)
+	mapgenBuildBackdrop(theme, mapgenBackdropAccess{
+		allocate:   allocateMapgenRoom,
+		position:   setMapgenRoomPosBits,
+		occupy:     addMapgenOccupiedRect,
+		selectRoom: selectMapgenBackdrop,
+		generate:   generateMapgenRoom,
+		populate:   populateMapgenRoomDecor,
+		release:    freeMapgenRoom,
+	})
+}
+
+func mapgenBuildBackdrop(theme *mapgenDecorByte, access mapgenBackdropAccess) {
+	halfGrid := mapgenThemeHalfGrid_4D452F()
+	side := 2*halfGrid + 1
+	room := unsafe.Pointer(access.allocate(side, side))
+	// GAME.EXE 004D4624 multiplies the negated cell count by the binary32
+	// cell length and stores each axis with x87 truncation toward zero.
+	origin := mapgenDecorFloat(storeFloat32TowardZero(mulFloat64TowardZero(float64(-halfGrid), mapgenCellSize)))
+	position := mapgenWaypointPoint{x: origin, y: origin}
+	access.position((*legacyUint32)(room), &position)
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 		other := (*mapgenRoomGeometry)(unsafe.Pointer(node))
-		position := (*types.Pointf)(unsafe.Pointer(&other.position[0]))
-		width := mapgenDecorFloat(math.Float32frombits(uint32(other.dimensions[0])))
-		height := mapgenDecorFloat(math.Float32frombits(uint32(other.dimensions[1])))
-		addMapgenOccupiedRect(room, position, float32(width), float32(height))
+		point := (*types.Pointf)(unsafe.Pointer(&other.position[0]))
+		width := float32(mapgenRoomFloat(other.dimensions[0]))
+		height := float32(mapgenRoomFloat(other.dimensions[1]))
+		access.occupy(room, point, width, height)
 	}
-	selectMapgenBackdrop(theme, (*mapgenDecorByte)(room))
-	generateMapgenRoom(theme, (*mapgenDecorByte)(room))
-	populateMapgenRoomDecor(theme, (*mapgenDecorByte)(room))
-	freeMapgenRoom(room)
+	raw := (*mapgenDecorByte)(room)
+	access.selectRoom(theme, raw)
+	access.generate(theme, raw)
+	access.populate(theme, raw)
+	access.release(room)
 }
 
 func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {

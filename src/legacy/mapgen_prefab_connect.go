@@ -7,20 +7,20 @@ import (
 )
 
 type mapgenPrefabCandidate struct {
-	room     *mapgenRankedRoom
-	distance uint64
+	room            *mapgenRankedRoom
+	squaredDistance int32
 }
 
-func mapgenRoomOnPrefabSide(dx, dy int64, direction legacyInt32) bool {
+func mapgenRoomOnPrefabSide(deltaX, deltaY int32, direction legacyInt32) bool {
 	switch direction {
 	case mapgenPrefabNorth5262F0:
-		return dy < 0
+		return deltaY < 0
 	case mapgenPrefabSouth5262F0:
-		return dy > 0
+		return deltaY > 0
 	case mapgenPrefabEast5262F0:
-		return dx > 0
+		return deltaX > 0
 	case mapgenPrefabWest5262F0:
-		return dx < 0
+		return deltaX < 0
 	default:
 		return false
 	}
@@ -34,12 +34,13 @@ func mapgenClosestPrefabRooms(marker mapgenPrefabExit5262F0, direction legacyInt
 		if mapgenIsHall(uint32(room.kind)) {
 			continue
 		}
-		dx := int64(int32(room.grid[0])) + int64(room.cellDimensions[0]/2) - int64(marker.x)
-		dy := int64(int32(room.grid[1])) + int64(room.cellDimensions[1]/2) - int64(marker.y)
-		if !mapgenRoomOnPrefabSide(dx, dy, direction) {
+		// 005265A2 through 005265F8 compute the center offsets and squared distance in 32 bits.
+		deltaX := int32(room.grid[0]) + int32(room.cellDimensions[0])/2 - marker.x
+		deltaY := int32(room.grid[1]) + int32(room.cellDimensions[1])/2 - marker.y
+		if !mapgenRoomOnPrefabSide(deltaX, deltaY, direction) {
 			continue
 		}
-		candidate := mapgenPrefabCandidate{room: room, distance: uint64(dx*dx + dy*dy)}
+		candidate := mapgenPrefabCandidate{room: room, squaredDistance: deltaX*deltaX + deltaY*deltaY}
 		if count < len(closest) {
 			closest[count] = candidate
 			count++
@@ -47,16 +48,16 @@ func mapgenClosestPrefabRooms(marker mapgenPrefabExit5262F0, direction legacyInt
 		}
 		farthest := 0
 		for i := 1; i < count; i++ {
-			if closest[i].distance > closest[farthest].distance {
+			if closest[i].squaredDistance > closest[farthest].squaredDistance {
 				farthest = i
 			}
 		}
-		if candidate.distance < closest[farthest].distance {
+		if candidate.squaredDistance < closest[farthest].squaredDistance {
 			closest[farthest] = candidate
 		}
 	}
 	slices.SortStableFunc(closest[:count], func(a, b mapgenPrefabCandidate) int {
-		return cmp.Compare(a.distance, b.distance)
+		return cmp.Compare(a.squaredDistance, b.squaredDistance)
 	})
 	for i, candidate := range closest[:count] {
 		var next uint32

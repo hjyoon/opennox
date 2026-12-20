@@ -7,7 +7,7 @@ import "C"
 
 //export nox_mapgenGenerateDoorsNative_525510
 func nox_mapgenGenerateDoorsNative_525510(theme, room *C.uint8_t) {
-	generateMapgenRoomDoors(theme, room)
+	generateMapgenRoomDoors_525510(theme, room)
 }
 
 //export nox_xxx_mapgen_525510

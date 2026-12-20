@@ -233,11 +233,12 @@ func mapgenWalkAdjacentDoor(room, neighbor *mapgenRoomGeometry, direction legacy
 	}
 }
 
-func generateMapgenRoomDoors(theme, room *mapgenDecorByte) {
+func generateMapgenRoomDoors_525510(theme, room *mapgenDecorByte) {
 	if theme == nil || room == nil {
 		return
 	}
-	mapgenVisitRoomNeighbors(room, func(neighbor *mapgenDecorByte, direction legacyInt32) {
-		mapgenPlaceDoorBetweenRooms(room, neighbor, direction)
+	ranked := (*mapgenRankedRoom)(unsafe.Pointer(room))
+	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRankedRoom, direction legacyInt32) {
+		mapgenPlaceDoorBetweenRooms(room, (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
 	})
 }

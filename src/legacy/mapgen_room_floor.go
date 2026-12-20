@@ -112,7 +112,7 @@ func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFlo
 	return dimensions[0]
 }
 
-func generateMapgenRoom(theme, raw *mapgenDecorByte) {
+func generateMapgenRoom_524E00(theme, raw *mapgenDecorByte) {
 	if theme == nil || raw == nil {
 		return
 	}
@@ -129,9 +129,9 @@ func generateMapgenRoom(theme, raw *mapgenDecorByte) {
 	mapgenPlaceRoomBoundary((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
 
 	setMapgenWallMergeMode(0)
-	mapgenVisitRoomNeighbors(raw, func(neighbor *mapgenDecorByte, direction legacyInt32) {
-		mapgenReserveAdjacent(raw, neighbor, direction)
+	mapgenVisitRoomNeighbors(ranked, false, func(neighbor *mapgenRankedRoom, direction legacyInt32) {
+		mapgenReserveAdjacent(raw, (*mapgenDecorByte)(unsafe.Pointer(neighbor)), direction)
 	})
 	setMapgenWallMergeMode(1)
-	generateMapgenRoomDoors(theme, raw)
+	generateMapgenRoomDoors_525510(theme, raw)
 }

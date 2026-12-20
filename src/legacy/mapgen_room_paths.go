@@ -34,14 +34,18 @@ func mapgenRoomSideBlocked(room *legacyUint32, direction legacyInt32) bool {
 	}
 }
 
-func mapgenVisitRoomNeighbors(raw *mapgenDecorByte, visit func(*mapgenDecorByte, legacyInt32)) {
-	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(raw))
-	for direction := range links.links {
-		count := min(int(links.counts[direction]), len(links.links[direction]))
-		for _, token := range links.links[direction][:count] {
-			neighbor := mapgenResolveRoomLinkRecord(token)
-			if neighbor != nil {
-				visit((*mapgenDecorByte)(unsafe.Pointer(neighbor)), legacyInt32(direction))
+// 00522E10, 00524F64 and 00525543 reread the side's count after a visit.
+// Only the hall waypoint pass checks for a blocked side at 00522E55.
+func mapgenVisitRoomNeighbors(room *mapgenRankedRoom, checkBlockedSide bool, visit func(*mapgenRankedRoom, legacyInt32)) {
+	for side := range room.links {
+		direction := legacyInt32(side)
+		if checkBlockedSide && mapgenRoomSideBlocked(&room.kind, direction) {
+			continue
+		}
+		links := &room.links[side]
+		for slot := 0; slot < len(links) && slot < int(room.counts[side]); slot++ {
+			if neighbor := mapgenRankedRoomByToken(links[slot]); neighbor != nil {
+				visit(neighbor, direction)
 			}
 		}
 	}
@@ -88,26 +92,8 @@ func mapgenConnectRoomWaypointPair(theme *mapgenDecorByte, from, to *mapgenWaypo
 	}
 }
 
-// The waypoint pass checks a hall's entrance once per side at 00522E55,
-// and rereads the side's count after visiting each neighbor.
-func mapgenVisitWaypointNeighbors(room *mapgenRankedRoom, visit func(*mapgenRankedRoom, legacyInt32)) {
-	checkBlockedSide := room.kind != 1
-	for side := range room.links {
-		direction := legacyInt32(side)
-		if checkBlockedSide && mapgenRoomSideBlocked(&room.kind, direction) {
-			continue
-		}
-		links := &room.links[side]
-		for slot := 0; slot < len(links) && slot < int(room.counts[side]); slot++ {
-			if neighbor := mapgenRankedRoomByToken(links[slot]); neighbor != nil {
-				visit(neighbor, direction)
-			}
-		}
-	}
-}
-
 func mapgenConnectRoomHallWaypoints(theme *mapgenDecorByte, room *mapgenRankedRoom) {
-	mapgenVisitWaypointNeighbors(room, func(neighbor *mapgenRankedRoom, side legacyInt32) {
+	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRankedRoom, side legacyInt32) {
 		kind := neighbor.kind
 		if !mapgenIsHall(uint32(kind)) || mapgenHallDirection(legacyInt32(kind)) != side {
 			return
@@ -123,7 +109,7 @@ func mapgenConnectRoomHallWaypoints(theme *mapgenDecorByte, room *mapgenRankedRo
 func mapgenConnectHallWaypoints(theme *mapgenDecorByte, hall *mapgenRankedRoom) {
 	var from mapgenWaypointPoint
 	mapgenHallPointCenter(&hall.mapgenRoomGeometry, &from)
-	mapgenVisitWaypointNeighbors(hall, func(neighbor *mapgenRankedRoom, _ legacyInt32) {
+	mapgenVisitRoomNeighbors(hall, true, func(neighbor *mapgenRankedRoom, _ legacyInt32) {
 		var to mapgenWaypointPoint
 		if mapgenIsHall(uint32(neighbor.kind)) {
 			mapgenHallPointCenter(&neighbor.mapgenRoomGeometry, &to)

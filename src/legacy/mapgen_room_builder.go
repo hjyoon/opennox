@@ -23,7 +23,7 @@ func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
 		position:   setMapgenRoomPosBits,
 		occupy:     addMapgenOccupiedRect,
 		selectRoom: selectMapgenBackdrop,
-		generate:   generateMapgenRoom,
+		generate:   generateMapgenRoom_524E00,
 		populate:   populateMapgenRoomDecor,
 		release:    freeMapgenRoom,
 	})
@@ -78,7 +78,7 @@ func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
 			room := unsafe.Pointer(node)
 			if mapgenIsHall(uint32((*mapgenRoomGeometry)(room).kind)) == roomType {
 				setMapgenProgress(0x9c)
-				generateMapgenRoom(theme, (*mapgenDecorByte)(room))
+				generateMapgenRoom_524E00(theme, (*mapgenDecorByte)(room))
 			}
 		}
 	}

@@ -8,7 +8,7 @@ import "unsafe"
 
 //export nox_mapgenGenerateRoomNative_524E00
 func nox_mapgenGenerateRoomNative_524E00(theme, room *C.uint8_t) {
-	generateMapgenRoom(theme, room)
+	generateMapgenRoom_524E00(theme, room)
 }
 
 //export nox_xxx_gen_524E00

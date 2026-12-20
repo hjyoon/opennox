@@ -108,6 +108,18 @@ func mulX87Float32Memory(loaded float64, memory float32) float64 {
 	return mulFloat64TowardZero(loaded, operand)
 }
 
+// FDIV m32fp widens a binary32 memory operand before division.
+func divX87Float32Memory(loaded float64, memory float32) float64 {
+	if result, ok := x87Float32MemoryNaN(loaded, memory); ok {
+		return result
+	}
+	operand := float64(memory)
+	if loaded == 0 && operand == 0 || math.IsInf(loaded, 0) && math.IsInf(operand, 0) {
+		return math.Float64frombits(x87IndefiniteFloat64Bits)
+	}
+	return divFloat64TowardZero(loaded, operand)
+}
+
 // Invalid FISTP produces INT64_MIN. The upper bound is exclusive because
 // float64(MaxInt64) rounds up to 2^63.
 func x87TruncQword(value float64) int64 {

@@ -222,7 +222,8 @@ func mapgenFindFarthestRoom(room *mapgenRankedRoom) {
 	if room == nil || room.visit == 2 {
 		return
 	}
-	if room.kind == 1 && mapgenRoomRanking.maxDistance < room.distance {
+	// 00525C13 tests x87 C0, which is also set by an unordered comparison.
+	if room.kind == 1 && !(mapgenRoomRanking.maxDistance >= room.distance) {
 		mapgenSetFarthestRoom(room)
 		mapgenSetMaximumRoomDistance(room.distance)
 	}
@@ -236,7 +237,8 @@ func mapgenSortRooms() *mapgenRankedRoom {
 		room := (*mapgenRankedRoom)(unsafe.Pointer(node))
 		var previous *mapgenRankedRoom
 		current := mapgenRoomRanking.head
-		for current != nil && !(room.distance < current.distance) {
+		// 00525CD0 inserts before the current room for less or unordered.
+		for current != nil && room.distance >= current.distance {
 			previous = current
 			current = mapgenNextSortedRoom(current)
 		}
@@ -270,7 +272,9 @@ func mapgenClassifyRooms(root *mapgenRankedRoom) *mapgenRankedRoom {
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 		count++
 		room := (*mapgenRankedRoom)(unsafe.Pointer(node))
-		room.normalized = room.distance / mapgenRoomRanking.maxDistance
+		// 00525B22 divides by a binary32 operand before the x87 store.
+		distance := loadX87Float32(room.distance)
+		room.normalized = storeFloat32TowardZero(divX87Float32Memory(distance, mapgenRoomRanking.maxDistance))
 	}
 	mapgenSortRooms()
 

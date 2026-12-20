@@ -191,7 +191,7 @@ func TestMapScriptDataChecksumsGlobalsAsOneItem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Nox_server_mapRWScriptData_504F90(output, nil); err != nil {
+	if err := s.ReadWriteMapScriptData_504F90(output); err != nil {
 		t.Fatal(err)
 	}
 	if err := output.WriteChecksum_4268F0(checksumOffset); err != nil {

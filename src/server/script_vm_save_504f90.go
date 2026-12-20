@@ -6,15 +6,16 @@ import (
 	"fmt"
 	"io"
 	"slices"
-	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
-// Nox_server_mapRWScriptData_504F90 handles map ScriptData at GAME.EXE
+const mapScriptDataVersion_504F90 = 1
+
+// ReadWriteMapScriptData_504F90 handles map ScriptData at GAME.EXE
 // 00504F90, PE32 file offset 0x104F90.
-func (s *Server) Nox_server_mapRWScriptData_504F90(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
+func (s *Server) ReadWriteMapScriptData_504F90(cf *cryptfile.CryptFile) error {
 	if cf.ReadOnly() {
 		return s.readMapScriptData_504F90(cf)
 	}
@@ -24,7 +25,7 @@ func (s *Server) Nox_server_mapRWScriptData_504F90(cf *cryptfile.CryptFile, _ un
 func (s *Server) readMapScriptData_504F90(cf *cryptfile.CryptFile) error {
 	if version, err := cf.ReadU16(); err != nil {
 		return err
-	} else if int16(version) > 1 {
+	} else if int16(version) > mapScriptDataVersion_504F90 {
 		return fmt.Errorf("unsupported script data version: %d", version)
 	}
 	if hasScriptData, err := cf.ReadU8(); err != nil {
@@ -32,11 +33,11 @@ func (s *Server) readMapScriptData_504F90(cf *cryptfile.CryptFile) error {
 	} else if hasScriptData == 0 {
 		return nil
 	}
-	scripts := s.NoxScriptVM.Funcs()
-	if len(scripts) < 2 {
+	globals := s.NoxScriptVM.compiledFunctionAt(globalScriptVariableDescriptor)
+	if globals == nil {
 		return errors.New("map script data has no global script function")
 	}
-	globalValues := scripts[1].AllLocals()
+	globalValues := globals.AllLocals()
 	// 00505011 transfers the entire global-variable array as one crypt item.
 	savedValues := make([]byte, 4*len(globalValues))
 	if err := readScriptDataItem(cf, savedValues); err != nil {
@@ -56,17 +57,17 @@ func (s *Server) readMapScriptData_504F90(cf *cryptfile.CryptFile) error {
 }
 
 func (s *Server) writeMapScriptData_504F90(cf *cryptfile.CryptFile) error {
-	if err := cf.WriteU16(1); err != nil {
+	if err := cf.WriteU16(mapScriptDataVersion_504F90); err != nil {
 		return err
 	}
-	scripts := s.NoxScriptVM.Funcs()
-	if len(scripts) < 2 || !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameMapGeneration) {
+	globals := s.NoxScriptVM.compiledFunctionAt(globalScriptVariableDescriptor)
+	if globals == nil || !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameMapGeneration) {
 		return cf.WriteU8(0)
 	}
 	if err := cf.WriteU8(1); err != nil {
 		return err
 	}
-	globalValues := scripts[1].AllLocals()
+	globalValues := globals.AllLocals()
 	savedValues := make([]byte, 0, 4*len(globalValues))
 	for _, value := range globalValues {
 		savedValues = binary.LittleEndian.AppendUint32(savedValues, value)

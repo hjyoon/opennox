@@ -33,6 +33,13 @@ type ActivatorArgs struct {
 	Caller   *Object // PE32 +0x14 after object binding.
 }
 
+const scriptTimerSaveVersion_51AEA0 = 1
+
+type scriptTimerWriter interface {
+	WriteU16(uint16) error
+	WriteU32(uint32) error
+}
+
 // GAME.EXE 0051AD20, PE32 file offset 0x11AD20.
 func nextScriptTimerID_51AD20(lastTimerID uint32) uint32 {
 	nextTimerID := lastTimerID + 1
@@ -124,37 +131,45 @@ func (s *serverActivators) ResolveObjs(resolve func(id int) *Object) {
 	}
 }
 
+func scriptTimerObjectID(object *Object, savedScriptID uint32) uint32 {
+	if object != nil {
+		return uint32(object.ScriptIDVal)
+	}
+	return savedScriptID
+}
+
 // GAME.EXE 0051AEA0, PE32 file offset 0x11AEA0.
-func (s *serverActivators) writeTimers_51AEA0(currentFrame uint32, cf *cryptfile.CryptFile) error {
-	if err := cf.WriteU16(1); err != nil {
+func (s *serverActivators) writeTimers_51AEA0(currentFrame func() uint32, writer scriptTimerWriter) error {
+	if err := writer.WriteU16(scriptTimerSaveVersion_51AEA0); err != nil {
 		return err
 	}
-	if err := cf.WriteU32(currentFrame); err != nil {
+	if err := writer.WriteU32(currentFrame()); err != nil {
 		return err
 	}
 	var timerCount uint32
 	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
 		timerCount++
 	}
-	if err := cf.WriteU32(timerCount); err != nil {
+	if err := writer.WriteU32(timerCount); err != nil {
 		return err
 	}
 	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
-		triggerScriptID := timer.savedTriggerScriptID
-		if trigger := timer.args.Trigger; trigger != nil {
-			triggerScriptID = uint32(trigger.ScriptIDVal)
+		// The original reads each field at its own transfer. It resolves
+		// the trigger after the argument, and the caller after the trigger.
+		if err := writer.WriteU32(timer.deadlineFrame); err != nil {
+			return err
 		}
-		callerScriptID := timer.savedCallerScriptID
-		if caller := timer.args.Caller; caller != nil {
-			callerScriptID = uint32(caller.ScriptIDVal)
+		if err := writer.WriteU32(uint32(timer.args.Callback)); err != nil {
+			return err
 		}
-		// Each DWORD is its own crypt item and checksum update.
-		for _, word := range [...]uint32{
-			timer.deadlineFrame, uint32(timer.args.Callback), timer.args.Arg, triggerScriptID, callerScriptID,
-		} {
-			if err := cf.WriteU32(word); err != nil {
-				return err
-			}
+		if err := writer.WriteU32(timer.args.Arg); err != nil {
+			return err
+		}
+		if err := writer.WriteU32(scriptTimerObjectID(timer.args.Trigger, timer.savedTriggerScriptID)); err != nil {
+			return err
+		}
+		if err := writer.WriteU32(scriptTimerObjectID(timer.args.Caller, timer.savedCallerScriptID)); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -185,7 +200,7 @@ func (s *serverActivators) readTimers_51AF80(currentFrame func() uint32, cf *cry
 	if err != nil {
 		return err
 	}
-	if version != 1 {
+	if version != scriptTimerSaveVersion_51AEA0 {
 		return fmt.Errorf("unsupported activators version: %d", version)
 	}
 	savedFrame, err := readScriptDataWord(cf)
@@ -200,22 +215,22 @@ func (s *serverActivators) readTimers_51AF80(currentFrame func() uint32, cf *cry
 	lastTimerID := s.lastTimerID_5C4BC4
 	var first, last *scriptTimer
 	for i := uint32(0); i < timerCount; i++ {
-		var words [5]uint32
-		for field := range words {
+		var savedDeadline, callbackIndex, argument, triggerScriptID, callerScriptID uint32
+		for _, field := range [...]*uint32{&savedDeadline, &callbackIndex, &argument, &triggerScriptID, &callerScriptID} {
 			word, err := readScriptDataWord(cf)
 			if err != nil {
 				return fmt.Errorf("read activator %d: %w", i, err)
 			}
-			words[field] = word
+			*field = word
 		}
-		deadline := currentFrame() - savedFrame + words[0] // GAME.EXE 0051B02D reads the frame for each timer.
+		deadline := currentFrame() - savedFrame + savedDeadline // GAME.EXE 0051B02D reads the frame for each timer.
 		lastTimerID = nextScriptTimerID_51AD20(lastTimerID)
 		timer := &scriptTimer{
 			deadlineFrame:        deadline,
 			timerID:              lastTimerID,
-			args:                 ActivatorArgs{Callback: int(int32(words[1])), Arg: words[2]},
-			savedTriggerScriptID: words[3],
-			savedCallerScriptID:  words[4],
+			args:                 ActivatorArgs{Callback: int(int32(callbackIndex)), Arg: argument},
+			savedTriggerScriptID: triggerScriptID,
+			savedCallerScriptID:  callerScriptID,
 			previousTimer:        last,
 		}
 		if last == nil {
@@ -262,7 +277,7 @@ func (s *Server) NewTimer(delayFrames int, callback int, argument uint32) uint32
 }
 
 func (s *Server) SaveActivators(cf *cryptfile.CryptFile) error {
-	return s.Activators.writeTimers_51AEA0(s.Frame(), cf)
+	return s.Activators.writeTimers_51AEA0(s.Frame, cf)
 }
 
 func (s *Server) LoadActivators(cf *cryptfile.CryptFile) error {

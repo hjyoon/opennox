@@ -59,8 +59,8 @@ var (
 		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
 		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
-		{Name: "ScriptData", Transfer: func(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {
-			return noxServer.Nox_server_mapRWScriptData_504F90(mapFile, region)
+		{Name: "ScriptData", Transfer: func(mapFile *cryptfile.CryptFile, _ unsafe.Pointer) error {
+			return noxServer.ReadWriteMapScriptData_504F90(mapFile)
 		}},
 		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
 		{Name: "ObjectData", Transfer: func(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {

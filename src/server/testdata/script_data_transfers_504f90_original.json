@@ -1,0 +1,14 @@
+[
+{"Name": "empty-queue","Mode": "timer","Sizes": [2,4,4],"Wire": "AQBGAAAAAAAAAA=="},
+{"Name": "two-timers","Mode": "timer","Sizes": [2,4,4,4,4,4,4,4,4,4,4,4,4],"Wire": "AQBGAAAAAgAAAF4AAAALAAAAIwAAADMBAAC9AgAAdQAAAAwAAAAAAAAAAAAAAL0CAAA="},
+{"Name": "live-during-write","Mode": "timer","Sizes": [2,4,4,4,4,4,4,4],"Wire": "AQBqAAAAAQAAAF4AAAATAAAATQAAAPUBAACFAwAA"},
+{"Name": "host-script-data","Mode": "map","Sizes": [2,1,12,2,4,4,4,4,4,4,4,4,4,4,4,4],"Wire": "AQABeFY0Eu/Nq4kHAAAAAQBGAAAAAgAAAF4AAAALAAAAIwAAADMBAAC9AgAAdQAAAAwAAAAAAAAAAAAAAL0CAAA="},
+{"Name": "global-descriptor-empty","Mode": "map","Sizes": [2,1,0,2,4,4],"Wire": "AQABAQBGAAAAAAAAAA=="},
+{"Name": "no-function-table","Mode": "map","Sizes": [2,1],"Wire": "AQAA"},
+{"Name": "non-host-script-data","Mode": "map","Sizes": [2,1],"Wire": "AQAA"},
+{"Name": "generating-map-script-data","Mode": "map","Sizes": [2,1],"Wire": "AQAA"},
+{"Name": "absent-script-data","Mode": "read","Sizes": [2,1],"Wire": "AQAA","Result": 1,"Globals": [305419896,2309737967,7],"Timers": [[1005,13,77,1,0,0]],"LastID": 31999},
+{"Name": "present-script-data-no-timers","Mode": "read","Sizes": [2,1,12,2,4,4],"Wire": "AQABKgAAAGdFI/ENAAAAAQBkAAAAAAAAAA==","Result": 1,"Globals": [42,4045620583,13],"Timers": [[1005,13,77,1,0,0]],"LastID": 31999},
+{"Name": "signed-version","Mode": "read","Sizes": [2,1,12,2,4,4,4,4,4,4,4,4,4,4,4,4],"Wire": "//8DKgAAAGdFI/ENAAAAAQBkAAAAAgAAAKAAAAALAAAAIwAAADMBAAC9AgAArwAAAA4AAAAHAAAAAAAAAAAAAAA=","Result": 1,"Globals": [42,4045620583,13],"Timers": [[1005,13,77,1,0,0],[1060,11,35,32000,307,701],[1075,14,7,1,0,0]],"LastID": 1},
+{"Name": "live-clock","Mode": "read","Sizes": [2,1,12,2,4,4,4,4,4,4,4,4,4,4,4,4],"Wire": "AQABKgAAAGdFI/ENAAAAAQBkAAAAAgAAAKAAAAALAAAAIwAAADMBAAC9AgAArwAAAA4AAAAHAAAAAAAAAAAAAAA=","Result": 1,"Globals": [42,4045620583,13],"Timers": [[1005,13,77,1,0,0],[1060,11,35,32000,307,701],[1085,14,7,1,0,0]],"LastID": 1}
+]

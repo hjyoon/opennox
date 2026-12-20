@@ -186,9 +186,9 @@ INVALID_DECOR_RULE
 			got.templateWallAddress, got.backdropWallAddress,
 			got.templateSetAddress, got.backdropSetAddress)
 	}
-	if got.selectedToken != got.backdropToken || got.selectedAddress != got.backdropAddress {
-		t.Fatalf("selection token=%#x address=%#x, want backdrop %#x/%#x",
-			got.selectedToken, got.selectedAddress, got.backdropToken, got.backdropAddress)
+	if got.selectedReturn != got.backdropToken || got.selectedToken != got.backdropToken || got.selectedAddress != got.backdropAddress {
+		t.Fatalf("selection returned=%#x token=%#x address=%#x, want backdrop %#x/%#x",
+			got.selectedReturn, got.selectedToken, got.selectedAddress, got.backdropToken, got.backdropAddress)
 	}
 
 	tokens := map[string]uint32{

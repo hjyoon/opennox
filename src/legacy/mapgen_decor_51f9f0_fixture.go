@@ -261,6 +261,7 @@ type mapgenDecorResult51F9F0 struct {
 	backdropWallToken        uint32
 	templateSetToken         uint32
 	backdropSetToken         uint32
+	selectedReturn           uint32
 	selectedToken            uint32
 	templateWallCount        uint32
 	backdropWallCount        uint32
@@ -315,6 +316,7 @@ func mapgenDecorFixture51F9F0(templatePath, backdropPath, rejectedPath string) m
 		backdropWallToken:        uint32(value.backdrop_wall_token),
 		templateSetToken:         uint32(value.template_set_token),
 		backdropSetToken:         uint32(value.backdrop_set_token),
+		selectedReturn:           uint32(value.selected),
 		selectedToken:            uint32(value.selected_token),
 		templateWallCount:        uint32(value.template_wall_count),
 		backdropWallCount:        uint32(value.backdrop_wall_count),

@@ -101,8 +101,64 @@ func selectMapgenBackdrop(raw, room *mapgenDecorByte) legacyInt32 {
 	}
 	theme := (*mapgenDecorTheme)(unsafe.Pointer(raw))
 	record := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	record.decor = mapgenSelectRoomDecor(record, &theme.decorLists[mapgenDecorBackdropSlot])
-	return legacyInt32(bool2int(record.decor != 0))
+	settings := &theme.decorLists[mapgenDecorBackdropSlot]
+	if record.bucket == 0 {
+		record.decor = mapgenSelectUnclassifiedBackdrop(record, settings, rollMapgenBackdropWeight)
+	} else {
+		record.decor = mapgenSelectRoomDecor(record, settings)
+	}
+	return legacyInt32(record.decor)
+}
+
+func mapgenBackdropDecorWeight(room *mapgenRankedRoom, definition *mapgenDecorDefinition) uint64 {
+	if definition.exhausted != 0 || !mapgenDecorMatchesBucket(definition, room) || !mapgenDecorFitsRoom(definition, room) {
+		return 0
+	}
+	return uint64(definition.frequency)
+}
+
+func mapgenSelectUnclassifiedBackdrop(room *mapgenRankedRoom, settings *mapgenDecorSettings, roll func(uint64) uint64) legacyUint32 {
+	// The original 00524090 uses the unclassified room's address as the
+	// random upper bound. Use the eligible backdrop weights with the same
+	// seeded stream so selection is independent of the allocation address.
+	var total uint64
+	for definition := mapgenResolveDecorDefinition(settings.head); definition != nil; definition = mapgenResolveDecorDefinition(definition.next_token) {
+		total += mapgenBackdropDecorWeight(room, definition)
+	}
+	if total == 0 {
+		return 0
+	}
+	remaining := roll(total)
+	for token := settings.head; token != 0; {
+		definition := mapgenResolveDecorDefinition(token)
+		if definition == nil {
+			break
+		}
+		weight := mapgenBackdropDecorWeight(room, definition)
+		if remaining < weight {
+			mapgenConsumeDecorLimit(settings, token)
+			return token
+		}
+		remaining -= weight
+		token = definition.next_token
+	}
+	return 0
+}
+
+func rollMapgenBackdropWeight(total uint64) uint64 {
+	const randomBits = 15
+	width := bits.Len64(total - 1)
+	mask := (uint64(1) << width) - 1
+	for {
+		value := uint64(legacyCRTNextRand())
+		for read := randomBits; read < width; read += randomBits {
+			value = value<<randomBits | uint64(legacyCRTNextRand())
+		}
+		value &= mask
+		if value < total {
+			return value
+		}
+	}
 }
 
 func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {

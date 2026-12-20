@@ -40,7 +40,8 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 	}
 	check([2]float32{}, [2]int32{}, 0, 0)
 	links.kind = 1
-	check([2]float32{origin[0] + cellSize, origin[1] + cellSize}, [2]int32{4, 7}, 0, 0)
+	check([2]float32{addX87Float32MemoryAndStore(origin[0], cellSize),
+		addX87Float32MemoryAndStore(origin[1], cellSize)}, [2]int32{4, 7}, 0, 0)
 
 	// The first and last neighbors are indexed as missing, room, and hall.
 	tokens := [3]uint32{0, roomToken, hallToken}
@@ -65,13 +66,13 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 				links.links[tc.last][0] = lastToken
 				point, cells := origin, [2]int32{6, 9}
 				cross := 1 - tc.axis
-				point[cross] += cellSize
+				point[cross] = addX87Float32MemoryAndStore(point[cross], cellSize)
 				cells[cross] -= 2
 				cells[tc.axis] += lengthChange[first][last]
 				if tc.startsAtLowerBound {
-					point[tc.axis] += nearShift[first]
+					point[tc.axis] = addX87Float32MemoryAndStore(point[tc.axis], nearShift[first])
 				} else {
-					point[tc.axis] += farShift[last]
+					point[tc.axis] = addX87Float32MemoryAndStore(point[tc.axis], farShift[last])
 				}
 				check(point, cells, first, last)
 			}

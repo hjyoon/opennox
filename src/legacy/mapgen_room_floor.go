@@ -22,11 +22,11 @@ func selectMapgenRoomSurface(token legacyUint32) legacyUint32 {
 	return ref
 }
 
-func mapgenHallFloorLength(origin *mapgenDecorFloat, length legacyInt32, start, end *mapgenRoomLinkRecord, fromLow bool) legacyInt32 {
+func mapgenHallFloorLength(origin *float32, length legacyInt32, start, end *mapgenRoomLinkRecord, fromLow bool) legacyInt32 {
 	if start == nil || start.kind == 1 {
 		length--
 		if fromLow {
-			*origin += mapgenCellSize
+			*origin = addX87Float32MemoryAndStore(*origin, mapgenCellSize)
 		}
 	}
 	if end == nil {
@@ -35,54 +35,56 @@ func mapgenHallFloorLength(origin *mapgenDecorFloat, length legacyInt32, start, 
 	if end.kind == 1 {
 		length--
 		if !fromLow {
-			*origin += mapgenCellSize
+			*origin = addX87Float32MemoryAndStore(*origin, mapgenCellSize)
 		}
 	} else {
 		length++
 		if !fromLow {
-			*origin -= mapgenCellSize
+			*origin = addX87Float32MemoryAndStore(*origin, -mapgenCellSize)
 		}
 	}
 	return length
 }
 
+// GAME.EXE 005246BD chooses the inset for the room type. Each shifted
+// coordinate is stored as binary32 under the game startup x87 control word.
 func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]legacyInt32) {
 	links := (*mapgenRoomLinkRecord)(unsafe.Pointer(room))
 	neighbor := func(direction int) *mapgenRoomLinkRecord {
 		return mapgenResolveRoomLinkRecord(links.links[direction][0])
 	}
-	x := mapgenDecorFloat(math.Float32frombits(uint32(room.position[0])))
-	y := mapgenDecorFloat(math.Float32frombits(uint32(room.position[1])))
+	x := math.Float32frombits(uint32(room.position[0]))
+	y := math.Float32frombits(uint32(room.position[1]))
 	width := legacyInt32(room.cellDimensions[0])
 	height := legacyInt32(room.cellDimensions[1])
 	switch room.kind {
 	case 1:
-		x += mapgenCellSize
-		y += mapgenCellSize
+		x = addX87Float32MemoryAndStore(x, mapgenCellSize)
+		y = addX87Float32MemoryAndStore(y, mapgenCellSize)
 		width, height = width-2, height-2
 	case 2:
-		x += mapgenCellSize
+		x = addX87Float32MemoryAndStore(x, mapgenCellSize)
 		width -= 2
 		height = mapgenHallFloorLength(&y, height, neighbor(0), neighbor(1), true)
 	case 3:
-		x += mapgenCellSize
+		x = addX87Float32MemoryAndStore(x, mapgenCellSize)
 		width -= 2
 		height = mapgenHallFloorLength(&y, height, neighbor(1), neighbor(0), false)
 	case 4:
-		y += mapgenCellSize
+		y = addX87Float32MemoryAndStore(y, mapgenCellSize)
 		height -= 2
 		width = mapgenHallFloorLength(&x, width, neighbor(2), neighbor(3), false)
 	case 5:
-		y += mapgenCellSize
+		y = addX87Float32MemoryAndStore(y, mapgenCellSize)
 		height -= 2
 		width = mapgenHallFloorLength(&x, width, neighbor(3), neighbor(2), true)
 	default:
 		return mapgenWaypointPoint{}, [2]legacyInt32{}
 	}
-	return mapgenWaypointPoint{x: x, y: y}, [2]legacyInt32{width, height}
+	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}, [2]legacyInt32{width, height}
 }
 
-func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
+func generateMapgenRoomFloor_524680(theme, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
 	if theme == nil || raw == nil || surface == nil {
 		return 0
 	}
@@ -92,24 +94,30 @@ func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFlo
 		int32(room.cellDimensions[0]), int32(room.cellDimensions[1]), mapgenPlaceFillTile)
 
 	origin, dimensions := mapgenRoomFloorInterior(room)
-	for token := surface.fills_token; token != 0 && dimensions[0] > 0 && dimensions[1] > 0; {
+	area := mapgenFloorFillArea{
+		origin: mapgenWorldPoint{x: float32(origin.x), y: float32(origin.y)},
+		width:  int32(dimensions[0]),
+		height: int32(dimensions[1]),
+	}
+	return placeMapgenRoomFloorLayers_52489E(surface.fills_token, area, mapgenPlaceFloorFill)
+}
+
+func placeMapgenRoomFloorLayers_52489E(token legacyUint32, area mapgenFloorFillArea,
+	place func(*mapgenDecorFill, mapgenFloorFillArea, uint32) int32,
+) legacyInt32 {
+	for token != 0 && area.width > 0 && area.height > 0 {
 		fill := mapgenResolveDecorFill(token)
 		if fill == nil {
 			break
 		}
-		area := mapgenFloorFillArea{
-			origin: mapgenWorldPoint{x: float32(origin.x), y: float32(origin.y)},
-			width:  int32(dimensions[0]),
-			height: int32(dimensions[1]),
-		}
-		mapgenPlaceFloorFill(fill, area, uint32(fill._type))
-		dimensions[0] -= 2
-		dimensions[1] -= 2
-		origin.x += mapgenCellSize
-		origin.y += mapgenCellSize
+		place(fill, area, uint32(fill._type))
+		area.width -= 2
+		area.height -= 2
+		area.origin.x = addX87Float32MemoryAndStore(area.origin.x, mapgenCellSize)
+		area.origin.y = addX87Float32MemoryAndStore(area.origin.y, mapgenCellSize)
 		token = fill.next_token
 	}
-	return dimensions[0]
+	return legacyInt32(area.width)
 }
 
 func generateMapgenRoom_524E00(theme, raw *mapgenDecorByte) {
@@ -124,7 +132,7 @@ func generateMapgenRoom_524E00(theme, raw *mapgenDecorByte) {
 	if surface == nil {
 		return
 	}
-	generateMapgenRoomFloor(theme, raw, surface)
+	generateMapgenRoomFloor_524680(theme, raw, surface)
 	SelectMapgenWallDefinition_526CA0(mapgenDecorString(&surface.wall_name[0]))
 	mapgenPlaceRoomBoundary((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
 

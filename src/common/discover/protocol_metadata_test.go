@@ -383,7 +383,13 @@ func TestListServersKeepsWestwoodRulesWithoutUDPReply(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer local.Close()
-	lobbyListing := discoveryLobbyRecord(netip.MustParseAddrPort("127.0.0.1:18590"))
+	// Reserve a silent endpoint even when a local Nox host is running.
+	peer, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	lobbyListing := discoveryLobbyRecord(peer.LocalAddr().(*net.UDPAddr).AddrPort())
 	lobbyListing.Source, lobbyListing.Priority, lobbyListing.NoPing = lobbyBackend, priorityLobby, true
 	westwood := lobbyListing
 	westwood.Source, westwood.Priority = xwisBackend, priorityXWIS

@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
+	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -424,11 +425,11 @@ func monsterXferEscortTargetName529125(cf *cryptfile.CryptFile, ud *server.Monst
 }
 
 func monsterXferDefinitionSpells528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int) error {
-	spells := ud.SpellFlags[:]
+	flags := ud.SpellFlags[:]
 	if version < 34 {
 		var data [4 * server.SpellsMax]byte
 		if !cf.ReadOnly() {
-			for i, value := range spells {
+			for i, value := range flags {
 				binary.LittleEndian.PutUint32(data[4*i:], value)
 			}
 		}
@@ -436,63 +437,68 @@ func monsterXferDefinitionSpells528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 			return fmt.Errorf("legacy spell table: %w", err)
 		}
 		if cf.ReadOnly() {
-			for i := range spells {
-				spells[i] = binary.LittleEndian.Uint32(data[4*i:])
+			for i := range flags {
+				flags[i] = binary.LittleEndian.Uint32(data[4*i:])
 			}
 		}
 		return nil
 	}
-	var err error
 	if cf.ReadOnly() {
-		clear(spells)
-	}
-	count := uint32(0)
-	if !cf.ReadOnly() {
-		for _, value := range spells {
-			if value != 0 {
-				count++
-			}
+		clear(flags)
+		// 00529256 and 0052B36F skip the entries when the signed count is nonpositive.
+		count, err := monsterRWI32(cf, 0)
+		if err != nil {
+			return fmt.Errorf("spell count: %w", err)
 		}
-	}
-	if count, err = monsterRWU32(cf, count); err != nil {
-		return fmt.Errorf("spell count: %w", err)
-	}
-	if count > server.SpellsMax {
-		return fmt.Errorf("spell count %d exceeds %d", count, server.SpellsMax)
-	}
-	if cf.ReadOnly() {
-		for i := uint32(0); i < count; i++ {
+		if count > int32(len(flags)) {
+			return fmt.Errorf("spell count %d exceeds %d", count, len(flags))
+		}
+		for i := int32(0); i < count; i++ {
 			spellName, e := monsterRWString8(cf, "")
 			if e != nil {
 				return fmt.Errorf("spell[%d] name: %w", i, e)
 			}
-			// GAME.EXE uses the case-sensitive lookup result as the slot,
-			// including slot zero for an unknown name.
-			id := spell.ParseID(spellName)
-			if int(id) >= len(spells) {
-				return fmt.Errorf("spell[%d] id %d exceeds %d", i, id, len(spells)-1)
+			id := monsterMapSpellID4243F0(spellName)
+			if int(id) >= len(flags) {
+				return fmt.Errorf("spell[%d] id %d exceeds %d", i, id, len(flags)-1)
 			}
 			value, e := monsterRWU32(cf, 0)
 			if e != nil {
 				return fmt.Errorf("spell[%d] value: %w", i, e)
 			}
-			spells[id] = value
+			flags[id] = value
 		}
-	} else {
-		for id, value := range spells {
-			if value == 0 {
-				continue
-			}
-			if _, err = monsterRWString8(cf, spell.ID(id).String()); err != nil {
-				return fmt.Errorf("spell[%d] name: %w", id, err)
-			}
-			if _, err = monsterRWU32(cf, value); err != nil {
-				return fmt.Errorf("spell[%d] value: %w", id, err)
-			}
+		return nil
+	}
+	var count uint32
+	for _, value := range flags {
+		if value != 0 {
+			count++
+		}
+	}
+	if _, err := monsterRWU32(cf, count); err != nil {
+		return fmt.Errorf("spell count: %w", err)
+	}
+	for id, value := range flags {
+		if value == 0 {
+			continue
+		}
+		if _, err := monsterRWString8(cf, spell.ID(id).String()); err != nil {
+			return fmt.Errorf("spell[%d] name: %w", id, err)
+		}
+		if _, err := monsterRWU32(cf, value); err != nil {
+			return fmt.Errorf("spell[%d] value: %w", id, err)
 		}
 	}
 
 	return nil
+}
+
+// 004243F0 looks up a NUL-terminated, case-sensitive name and uses slot zero
+// when the name is missing from the original table.
+func monsterMapSpellID4243F0(recordName string) spell.ID {
+	name, _, _ := strings.Cut(recordName, "\x00")
+	return spell.ParseID(name)
 }
 
 func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int, npc bool) error {
@@ -540,7 +546,7 @@ func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.Mons
 			return fmt.Errorf("auto spell[%d]: %w", i, e)
 		}
 		if cf.ReadOnly() {
-			*p = uint32(spell.ParseID(value))
+			*p = uint32(monsterMapSpellID4243F0(value))
 		}
 	}
 	return nil

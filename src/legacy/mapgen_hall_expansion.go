@@ -150,15 +150,17 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 			return 0
 		}
 		hallGeometry := (*mapgenRoomGeometry)(unsafe.Pointer(hall))
-		positioned := positionMapgenRoomAndHall_4D54A7(kind, geometry, hallGeometry, false, mapgenRandomRange)
+		positioned := positionMapgenRoomAndHall_4D54A7(hallGeometry.kind, geometry, hallGeometry, false, mapgenRandomRange)
 		setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), &positioned)
 		if mapgenThemeContainsRoom(theme, hall) == 0 {
 			freeMapgenRoom(unsafe.Pointer(hall))
 			continue
 		}
-		edge := mapgenHallDirection(legacyInt32(kind))
-		mapgenLinkRoom(hall, room, mapgenReverseHallDirection(edge))
+		back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(hallGeometry.kind)))
+		mapgenLinkRoom(hall, room, back)
 		if mapgenFinishHall(hall, room, avoid, depth, 1, width, true) {
+			// 004D559D reads the hall kind again after the expansion succeeds.
+			edge := mapgenHallDirection(legacyInt32(hallGeometry.kind))
 			mapgenLinkRoom(room, hall, edge)
 		}
 	}

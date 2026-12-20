@@ -25,7 +25,8 @@ func sub_543680(position *C.float) C.int {
 
 //export sub_5437E0
 func sub_5437E0(position *C.int, brush *C.nox_floor_brush_t, step C.int) C.int {
-	return C.int(floodMapgenFloorEdge((*int32)(unsafe.Pointer(position)), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(step)))
+	point := *(*[2]int32)(unsafe.Pointer(position))
+	return C.int(floodMapgenFloorEdge_5437E0(point, (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(step), paintMapgenFloodTile))
 }
 
 //export sub_543BC0

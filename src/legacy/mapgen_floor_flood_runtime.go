@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "github.com/opennox/opennox/v1/common/memmap"
 
 const (
 	floorFloodWorklistOffset = 16200
@@ -14,6 +10,39 @@ const (
 
 type floorFloodEntry struct {
 	x, y, layer uint32
+}
+
+type floorFloodOffset struct {
+	dx, dy        int32
+	edgeVariation int32
+}
+
+type floorFloodBoundary struct {
+	layer, oppositeLayer int32
+	adjacent             [4]floorFloodOffset
+}
+
+// GAME.EXE 00543939 and 00543A0A visit the opposite layer in this order.
+// Painting then visits the offsets on the entry's own layer.
+var (
+	floorFloodFromUpper = floorFloodBoundary{layer: 1, oppositeLayer: 2, adjacent: [4]floorFloodOffset{
+		{1, 0, 4}, {1, -1, 1}, {0, 0, 6}, {0, -1, 3},
+	}}
+	floorFloodFromLower = floorFloodBoundary{layer: 2, oppositeLayer: 1, adjacent: [4]floorFloodOffset{
+		{0, 0, 1}, {0, 1, 4}, {-1, 0, 3}, {-1, 1, 6},
+	}}
+	floorFloodSameLayer = [4]floorFloodOffset{{0, -1, 0}, {1, 0, 2}, {-1, 0, 5}, {0, 1, 7}}
+)
+
+func floorFloodBoundaryFor(layer uint32) *floorFloodBoundary {
+	switch {
+	case layer&2 != 0:
+		return &floorFloodFromLower
+	case layer&1 != 0:
+		return &floorFloodFromUpper
+	default:
+		return nil
+	}
 }
 
 func floorFloodWorklistEntry(index int32) *floorFloodEntry {
@@ -87,14 +116,14 @@ func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
 	brush := selectedFloorEdgeBrush()
 	point := [2]int32{int32(x87TruncQwordLow(float64(fixed.x))), int32(x87TruncQwordLow(float64(fixed.y)))}
 	floorEditorState.brushMode = 1
-	result := floodMapgenFloorEdge(&point[0], &brush, 46)
+	result := floodMapgenFloorEdge_5437E0(point, &brush, 46, paintMapgenFloodTile)
 	floorEditorState.brushMode = 0
 	return result
 }
 
-func floodMapgenFloorEdge(position *int32, brush *mapgenFloorBrush, step int32) int32 {
-	point := unsafe.Slice(position, 2)
-	x, y, dx, dy := mapgenTileGridPosition(float64(point[0]), float64(point[1]))
+func floodMapgenFloorEdge_5437E0(position [2]int32, brush *mapgenFloorBrush, step int32,
+	paint func(int32, int32, int32, int32, *mapgenFloorBrush, int32)) int32 {
+	x, y, dx, dy := mapgenTileGridPosition(float64(position[0]), float64(position[1]))
 	*floorFloodOverflow() = 0
 	floorEditorState.floodCount = 0
 	tile := step
@@ -120,40 +149,27 @@ func floodMapgenFloorEdge(position *int32, brush *mapgenFloorBrush, step int32) 
 
 	for i := int32(0); i < int32(floorEditorState.floodCount); i++ {
 		entry := floorFloodWorklistEntry(i)
+		boundary := floorFloodBoundaryFor(entry.layer)
+		if boundary == nil {
+			continue
+		}
 		x, y := int32(entry.x), int32(entry.y)
-		if entry.layer&2 != 0 {
-			queueMapgenFloodTile(x, y, 1, tile)
-			queueMapgenFloodTile(x, y+1, 1, tile)
-			queueMapgenFloodTile(x-1, y, 1, tile)
-			queueMapgenFloodTile(x-1, y+1, 1, tile)
-		} else if entry.layer&1 != 0 {
-			queueMapgenFloodTile(x+1, y, 2, tile)
-			queueMapgenFloodTile(x+1, y-1, 2, tile)
-			queueMapgenFloodTile(x, y, 2, tile)
-			queueMapgenFloodTile(x, y-1, 2, tile)
+		for _, offset := range boundary.adjacent {
+			queueMapgenFloodTile(x+offset.dx, y+offset.dy, boundary.oppositeLayer, tile)
 		}
 	}
 	var queueX, queueY, layer uint32
 	for popMapgenFloodTile(&queueX, &queueY, &layer) != 0 {
+		boundary := floorFloodBoundaryFor(layer)
+		if boundary == nil {
+			continue
+		}
 		x, y := int32(queueX), int32(queueY)
-		if layer&2 != 0 {
-			paintMapgenFloodTile(x, y, 1, tile, brush, 1)
-			paintMapgenFloodTile(x, y+1, 1, tile, brush, 4)
-			paintMapgenFloodTile(x-1, y, 1, tile, brush, 3)
-			paintMapgenFloodTile(x-1, y+1, 1, tile, brush, 6)
-			paintMapgenFloodTile(x, y-1, 2, tile, brush, 0)
-			paintMapgenFloodTile(x+1, y, 2, tile, brush, 2)
-			paintMapgenFloodTile(x-1, y, 2, tile, brush, 5)
-			paintMapgenFloodTile(x, y+1, 2, tile, brush, 7)
-		} else if layer&1 != 0 {
-			paintMapgenFloodTile(x+1, y, 2, tile, brush, 4)
-			paintMapgenFloodTile(x+1, y-1, 2, tile, brush, 1)
-			paintMapgenFloodTile(x, y, 2, tile, brush, 6)
-			paintMapgenFloodTile(x, y-1, 2, tile, brush, 3)
-			paintMapgenFloodTile(x, y-1, 1, tile, brush, 0)
-			paintMapgenFloodTile(x+1, y, 1, tile, brush, 2)
-			paintMapgenFloodTile(x-1, y, 1, tile, brush, 5)
-			paintMapgenFloodTile(x, y+1, 1, tile, brush, 7)
+		for _, offset := range boundary.adjacent {
+			paint(x+offset.dx, y+offset.dy, boundary.oppositeLayer, tile, brush, offset.edgeVariation)
+		}
+		for _, offset := range floorFloodSameLayer {
+			paint(x+offset.dx, y+offset.dy, boundary.layer, tile, brush, offset.edgeVariation)
 		}
 	}
 	return int32(bool2int(*floorFloodOverflow() == 0))

@@ -99,8 +99,8 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 				t.Fatalf("room %p released during ring construction", room)
 			}
 
-			theme := mapgenStartingRoomTheme{mode: 1}
-			result := makeMapgenStartingRoom((*mapgenDecorByte)(unsafe.Pointer(&theme)))
+			theme := mapgenThemeAlgorithm{skeleton: 1}
+			result := makeMapgenStartingRoom(&theme)
 			byAddress := map[unsafe.Pointer]int{nil: 0, unsafe.Pointer(previousNode): -1}
 			for i := range rooms {
 				byAddress[unsafe.Pointer(&rooms[i])] = i + 1

@@ -10,7 +10,7 @@ import "unsafe"
 
 //export sub_520EA0
 func sub_520EA0(rawTheme *C.uint8_t) C.int {
-	return C.int(bool2int(allocateMapgenGrid_520EA0((*mapgenThemeBounds)(unsafe.Pointer(rawTheme)))))
+	return C.int(bool2int(allocateMapgenGrid_520EA0((*mapgenThemeAlgorithm)(unsafe.Pointer(rawTheme)))))
 }
 
 //export sub_520F80

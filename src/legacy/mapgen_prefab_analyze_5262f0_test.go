@@ -82,7 +82,7 @@ func TestMapgenAnalyzePrefab5262F0VerticalAggregation(t *testing.T) {
 		{position: mapgenWorldPoint{x: 51.5, y: 61.5}, extent: 202},
 		{position: mapgenWorldPoint{x: 99.5, y: 101.5}, extent: 999},
 	}
-	if !mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeBounds{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(objects, &trace)) {
+	if !mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeAlgorithm{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(objects, &trace)) {
 		t.Fatal("vertical north/south prefab should be accepted")
 	}
 	if prefab.areaIndex != 7 || prefab.width != 64.5 || prefab.height != 96.25 {
@@ -154,7 +154,7 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			prefab := mapgenThemePrefabRecord{}
 			trace := []string{}
-			got := mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeBounds{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(test.objects, &trace))
+			got := mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeAlgorithm{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(test.objects, &trace))
 			if got != test.want {
 				t.Fatalf("result = %v, want %v; state=%+v", got, test.want, prefab)
 			}
@@ -169,7 +169,7 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 
 func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 	t.Run("dimension calls reload stored index", func(t *testing.T) {
-		var theme mapgenThemeBounds
+		var theme mapgenThemeAlgorithm
 		prefab := mapgenThemePrefabRecord{}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0(nil, &trace)
@@ -203,7 +203,7 @@ func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 	})
 
 	t.Run("lookup failure stores only index", func(t *testing.T) {
-		var theme mapgenThemeBounds
+		var theme mapgenThemeAlgorithm
 		prefab := mapgenThemePrefabRecord{areaIndex: 99, width: 12, height: 13, maxMarkerCount: 14}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0(nil, &trace)
@@ -223,7 +223,7 @@ func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 		prefab := mapgenThemePrefabRecord{maxMarkerCount: 7}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		theme := mapgenThemeBounds{midHallWidth: 3, hallWidthVariance: 3}
+		theme := mapgenThemeAlgorithm{midHallWidth: 3, hallWidthVariance: 3}
 		if mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("preserved maximum 7 must exceed capacity 6")
 		}
@@ -236,7 +236,7 @@ func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 		prefab := mapgenThemePrefabRecord{}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		theme := mapgenThemeBounds{midHallWidth: math.MaxInt32, hallWidthVariance: 1}
+		theme := mapgenThemeAlgorithm{midHallWidth: math.MaxInt32, hallWidthVariance: 1}
 		if mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("count 1 must be greater than wrapped signed capacity MinInt32")
 		}
@@ -250,7 +250,7 @@ func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 		}
 		trace := []string{}
 		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		var theme mapgenThemeBounds
+		var theme mapgenThemeAlgorithm
 		if !mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("wrapped negative count with maximum 0 should pass signed comparison")
 		}
@@ -267,7 +267,7 @@ func TestMapgenAnalyzePrefabEntry5262F0NativePointers(t *testing.T) {
 	var themeAddress uintptr
 	var prefabAddress uintptr
 	var calls int
-	mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) bool {
+	mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) bool {
 		calls++
 		themeAddress = uintptr(unsafe.Pointer(theme))
 		prefabAddress = uintptr(unsafe.Pointer(prefab))

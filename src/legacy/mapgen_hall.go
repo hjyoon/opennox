@@ -5,6 +5,8 @@ package legacy
 */
 import "C"
 
+import "unsafe"
+
 //export nox_xxx_mapGenCheckRoomType_5238F0
 func nox_xxx_mapGenCheckRoomType_5238F0(kind *C.int) C.int {
 	return C.int(bool2int(mapgenIsHall(uint32(*kind))))
@@ -37,10 +39,10 @@ func sub_523E30(kind, width, depth C.int) *C.float {
 
 //export nox_mapgenMakeHallNative_523EC0
 func nox_mapgenMakeHallNative_523EC0(raw *C.uint8_t, kind, size C.int) *C.float {
-	return makeMapgenHall(raw, kind, size)
+	return makeMapgenHall((*mapgenThemeAlgorithm)(unsafe.Pointer(raw)), kind, size)
 }
 
 //export nox_xxx_mapGenMakeHall_523EC0
 func nox_xxx_mapGenMakeHall_523EC0(theme, kind, size C.int) *C.float {
-	return makeMapgenHall(mapgenThemeByToken(theme), kind, size)
+	return nox_mapgenMakeHallNative_523EC0(mapgenThemeByToken(theme), kind, size)
 }

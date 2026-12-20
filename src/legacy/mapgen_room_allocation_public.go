@@ -14,5 +14,5 @@ func nox_xxx_mapGenMakeRoomStruct_521940(width, height C.int) *C.float {
 
 //export nox_mapgenPrepareRoomNative_521990
 func nox_mapgenPrepareRoomNative_521990(theme *C.uint8_t) *C.float {
-	return (*C.float)(unsafe.Pointer(prepareMapgenRoom((*mapgenRoomThemeDimensions)(unsafe.Pointer(theme)))))
+	return (*C.float)(unsafe.Pointer(prepareMapgenRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))))
 }

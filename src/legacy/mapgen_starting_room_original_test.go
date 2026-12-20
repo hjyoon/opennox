@@ -62,12 +62,12 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			raw := unsafe.Pointer(&room)
 			record := (*mapgenRoomLinkRecord)(raw)
 			record.expansionNext = previousToken
-			theme := mapgenStartingRoomTheme{mode: legacyInt32(entry.Mode), anchorCellY: legacyInt32(entry.Cell)}
+			theme := mapgenThemeAlgorithm{skeleton: uint32(entry.Mode), gridHalf: uint32(entry.Cell)}
 			preparations := 0
-			placed := buildMapgenStartingRoom((*mapgenDecorByte)(unsafe.Pointer(&theme)),
-				func(fields *mapgenRoomThemeDimensions) *mapgenRankedRoom {
+			placed := buildMapgenStartingRoom(&theme,
+				func(fields *mapgenThemeAlgorithm) *mapgenRankedRoom {
 					preparations++
-					if unsafe.Pointer(fields) != unsafe.Pointer(&theme) {
+					if fields != &theme {
 						t.Fatalf("prepared a different theme at %p", fields)
 					}
 					if mapArchive.hallTrackingHead != 0 || mapArchive.startingRoomToken_74EFD8 != previousToken ||

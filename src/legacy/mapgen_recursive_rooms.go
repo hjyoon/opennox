@@ -132,34 +132,25 @@ func mapgenStartingRoomY(cell int32, height float32) mapgenDecorFloat {
 	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(position, margin_583BAC)))
 }
 
-type mapgenStartingRoomTheme struct {
-	mode        legacyInt32
-	_           [16]legacyInt32
-	anchorCellY legacyInt32 // 0x44
-}
-
-var _ [0x44]byte = [unsafe.Offsetof(mapgenStartingRoomTheme{}.anchorCellY)]byte{}
-
-func makeMapgenStartingRoom(theme *mapgenDecorByte) *mapgenDecorFloat {
+func makeMapgenStartingRoom(theme *mapgenThemeAlgorithm) *mapgenDecorFloat {
 	return buildMapgenStartingRoom(theme, prepareMapgenRoom)
 }
 
-func buildMapgenStartingRoom(raw *mapgenDecorByte, prepare func(*mapgenRoomThemeDimensions) *mapgenRankedRoom) *mapgenDecorFloat {
+func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRankedRoom) *mapgenDecorFloat {
 	mapArchive.hallTrackingHead = 0
-	if raw == nil {
+	if theme == nil {
 		return nil
 	}
-	theme := (*mapgenStartingRoomTheme)(unsafe.Pointer(raw))
-	if theme.mode == 1 {
+	if theme.skeleton == 1 {
 		return mapgenBuildHallRing()
 	}
-	room := prepare((*mapgenRoomThemeDimensions)(unsafe.Pointer(raw)))
+	room := prepare(theme)
 	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
 	if room == nil {
 		return nil
 	}
 	height := float32(mapgenRoomFloat(room.dimensions[1]))
-	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(theme.anchorCellY), height)}
+	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(theme.gridHalf), height)}
 	placed := (*mapgenDecorFloat)(unsafe.Pointer(room))
 	mapgenPlaceStartingRoom(placed, &position)
 	mapgenTrackExpansionRoom(placed)
@@ -183,7 +174,7 @@ func mapgenExpandStartingRooms() {
 
 func mapgenExpandRoom(room *mapgenDecorByte, depth, hallDepth, hallSize legacyInt32, avoid *mapgenDecorByte) legacyInt32 {
 	depth++
-	if depth >= legacyInt32(memmap.Int32(0x5D4594, 1549868)) {
+	if int32(depth) >= activeMapgenThemeAlgorithm_74EB78().recursionLimit {
 		return 0
 	}
 	setMapgenProgress(0x9b)
@@ -193,7 +184,7 @@ func mapgenExpandRoom(room *mapgenDecorByte, depth, hallDepth, hallSize legacyIn
 	return mapgenExpandHall(room, depth, hallDepth, hallSize, avoid)
 }
 
-func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry) legacyInt32 {
+func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry, theme *mapgenThemeAlgorithm) legacyInt32 {
 	// 004D5D38 and 004D5D48 use signed comparisons before drawing.
 	width, height := int32(room.cellDimensions[0]), int32(room.cellDimensions[1])
 	if room.kind == 2 || room.kind == 3 {
@@ -203,11 +194,13 @@ func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry) legacyInt32 {
 	} else if height >= width {
 		return 1
 	}
-	if rollMapgenRange(1, 100) <= legacyInt32(memmap.Int32(0x5D4594, 1549820)) {
+	branchDraw := mapgenRandomRange(1, 100)
+	if branchDraw <= theme.hallBranchRate {
 		rollMapgenRange(1, 100)
 		return 32
 	}
-	if rollMapgenRange(1, 100) <= legacyInt32(memmap.Int32(0x5D4594, 1549824)) {
+	roomDraw := mapgenRandomRange(1, 100)
+	if roomDraw <= theme.hallRoomRate {
 		return 1
 	}
 	if rollMapgenRange(1, 100) >= 50 {

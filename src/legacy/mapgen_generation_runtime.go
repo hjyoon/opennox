@@ -7,25 +7,26 @@ import (
 )
 
 const (
-	mapgenThemeOffset_74EB78                 = 0x74EB78 - 0x5D4594
-	mapgenThemeRadiusOffset_74EBB8           = 0x74EBB8 - 0x5D4594
-	mapgenThemeHalfGridOffset_74EBBC         = 0x74EBBC - 0x5D4594
-	mapgenThemeSeedOffset_74EBC4             = 0x74EBC4 - 0x5D4594
-	mapgenWorldToGridScale_583B98    float32 = 0x1.f7b4bap-6
-	mapgenDebugThemeKey_5B766C               = "theme"
+	mapgenThemeOffset_74EB78              = 0x74EB78 - 0x5D4594
+	mapgenWorldToGridScale_583B98 float32 = 0x1.f7b4bap-6
+	mapgenDebugThemeKey_5B766C            = "theme"
 )
+
+func activeMapgenThemeAlgorithm_74EB78() *mapgenThemeAlgorithm {
+	return (*mapgenThemeAlgorithm)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
+}
 
 // mapgenThemeHalfGrid_4D452F multiplies the two original binary32 operands
 // before truncating the x87 result. GAME.EXE PE32 file offset 0xD452F.
 func mapgenThemeHalfGrid_4D452F() int32 {
-	radius := memmap.Float32(0x5D4594, mapgenThemeRadiusOffset_74EBB8)
+	radius := activeMapgenThemeAlgorithm_74EB78().radius
 	return x87TruncQwordLow(float64(radius) * float64(mapgenWorldToGridScale_583B98))
 }
 
 // generateMapAttempt_4D44E0 loads the theme and runs one generation attempt.
 // GAME.EXE PE32 file offset 0xD44E0.
 func generateMapAttempt_4D44E0() int {
-	theme := (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
+	theme := activeMapgenThemeAlgorithm_74EB78()
 	mapArchive.startingRoomToken_74EFD8 = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
 	setMapgenWallMode(0)
@@ -34,11 +35,11 @@ func generateMapAttempt_4D44E0() int {
 	if mapgenReadTheme((*legacyInt32)(unsafe.Pointer(theme)), mapgenAreaName_5B74E4()) == 0 {
 		return 0
 	}
-	*memmap.PtrUint32(0x5D4594, mapgenThemeHalfGridOffset_74EBBC) = uint32(mapgenThemeHalfGrid_4D452F())
-	seedMapgenRandom(memmap.Uint32(0x5D4594, mapgenThemeSeedOffset_74EBC4))
+	theme.gridHalf = uint32(mapgenThemeHalfGrid_4D452F())
+	seedMapgenRandom(theme.seed)
 	allocateMapgenAreaRecords()
 	defer freeMapgenAreaRecords()
-	if !prepareMapgenWorkspace((*mapgenThemeBounds)(unsafe.Pointer(theme))) {
+	if !prepareMapgenWorkspace(theme) {
 		return 0
 	}
 	result := mapgenBuildRooms(theme)

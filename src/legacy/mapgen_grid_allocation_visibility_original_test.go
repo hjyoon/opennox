@@ -197,7 +197,7 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 		}
 		releases = append(releases, index)
 	}
-	result := allocateMapgenGrid_520EA0(&mapgenThemeBounds{gridHalf: sample.Half})
+	result := allocateMapgenGrid_520EA0(&mapgenThemeAlgorithm{gridHalf: sample.Half})
 	if result != (sample.Result != 0) {
 		t.Fatalf("allocated=%t, want %t", result, sample.Result != 0)
 	}

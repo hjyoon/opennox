@@ -218,7 +218,7 @@ func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
 	return legacyInt32(4*maxMarkerCount + uint32(grid))
 }
 
-func makeMapgenPrefabRoom_526100(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) legacyInt32 {
+func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) legacyInt32 {
 	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(theme, prefab) {
 		return 0
 	}
@@ -297,6 +297,6 @@ func placeMapgenInitialPrefabs(theme *mapgenDecorByte) bool {
 	}
 	prefabTheme := (*mapgenPrefabTheme)(unsafe.Pointer(theme))
 	return mapgenInitialPrefabs(prefabTheme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom_526100(&prefabTheme.mapgenThemeBounds, prefab) != 0
+		return makeMapgenPrefabRoom_526100(&prefabTheme.mapgenThemeAlgorithm, prefab) != 0
 	})
 }

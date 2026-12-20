@@ -17,7 +17,7 @@ func sub_5262F0(theme, prefab *C.uint8_t) C.int {
 	if theme == nil || prefab == nil {
 		return 0
 	}
-	themeRecord := (*mapgenThemeBounds)(unsafe.Pointer(theme))
+	themeRecord := (*mapgenThemeAlgorithm)(unsafe.Pointer(theme))
 	prefabRecord := (*mapgenThemePrefabRecord)(unsafe.Pointer(prefab))
 	return C.int(bool2int(mapgenPrefabAnalyzeEntry5262F0(themeRecord, prefabRecord)))
 }

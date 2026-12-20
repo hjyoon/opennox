@@ -43,12 +43,11 @@ func allocateMapgenHall(kind, width, depth legacyInt32) *mapgenDecorFloat {
 	return (*mapgenDecorFloat)(raw)
 }
 
-func makeMapgenHall(raw *mapgenDecorByte, kind, size legacyInt32) *mapgenDecorFloat {
-	if raw == nil {
+func makeMapgenHall(theme *mapgenThemeAlgorithm, kind, size legacyInt32) *mapgenDecorFloat {
+	if theme == nil {
 		return nil
 	}
-	theme := (*[mapgenThemeWordCount]legacyInt32)(unsafe.Pointer(raw))
-	depth := rollMapgenCentered(theme[1], theme[2])
+	depth := legacyInt32(mapgenRandomCentered(theme.midHallLength, theme.hallLengthVariance))
 	return allocateMapgenHall(kind, size, depth)
 }
 
@@ -80,24 +79,8 @@ func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {
 	return legacyInt32(mapgenOppositeRoomDirection(int(direction)))
 }
 
-func prepareMapgenRoomWords(theme *mapgenDecorByte) *mapgenDecorFloat {
-	return (*mapgenDecorFloat)(unsafe.Pointer(prepareMapgenRoom((*mapgenRoomThemeDimensions)(unsafe.Pointer(theme)))))
-}
-
 func rollMapgenRange(low, high legacyInt32) legacyInt32 {
 	return legacyInt32(mapgenRandomRange(int32(low), int32(high)))
-}
-
-func rollMapgenCentered(center, spread legacyInt32) legacyInt32 {
-	return legacyInt32(mapgenRandomCentered(int32(center), int32(spread)))
-}
-
-func mapgenThemeContainsRoom(theme, room *mapgenDecorByte) legacyInt32 {
-	return legacyInt32(bool2int(mapgenRoomWithinTheme((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*mapgenThemeBounds)(unsafe.Pointer(theme)).radius)))
-}
-
-func mapgenRoomFitsTheme(theme, room *mapgenDecorByte) legacyInt32 {
-	return legacyInt32(bool2int(mapgenRoomFits((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*mapgenThemeBounds)(unsafe.Pointer(theme)).radius, mapgenGridCellAt_520E60)))
 }
 
 func freeMapgenRoom(raw unsafe.Pointer) {

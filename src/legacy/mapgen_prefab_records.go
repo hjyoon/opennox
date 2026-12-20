@@ -30,8 +30,7 @@ type mapgenPrefabExit5262F0 struct {
 }
 
 type mapgenPrefabTheme struct {
-	mapgenThemeBounds
-	_           [8]byte
+	mapgenThemeAlgorithm
 	prefabHead  uint32 // +0x50
 	prefabCount int32  // +0x54
 }

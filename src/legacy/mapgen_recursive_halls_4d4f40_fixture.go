@@ -197,7 +197,7 @@ func mapgenHallExpansionKindFixture(seed, kind uint32, width, height int32) int3
 func mapgenRoomExpansionFixture() (int32, [4]uint8) {
 	restore := mapgenHighFixtureMemory()
 	defer restore()
-	theme := mapgenExpansionTheme()
+	theme := (*C.uint8_t)(unsafe.Pointer(activeMapgenThemeAlgorithm_74EB78()))
 	words := (*[mapgenThemeWordCount]C.uint32_t)(unsafe.Pointer(theme))
 	saved := *words
 	defer func() { *words = saved }()
@@ -338,7 +338,8 @@ func mapgenRecursiveHallsFixture4D4F40() mapgenRecursiveHallsResult4D4F40 {
 func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targetLinks uint8) {
 	restore := mapgenHighFixtureMemory()
 	defer restore()
-	theme := mapgenExpansionTheme()
+	algorithm := activeMapgenThemeAlgorithm_74EB78()
+	theme := (*C.uint8_t)(unsafe.Pointer(algorithm))
 	words := (*[mapgenThemeWordCount]C.uint32_t)(unsafe.Pointer(theme))
 	saved := *words
 	defer func() { *words = saved }()
@@ -370,7 +371,7 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	origin := C.float2{field_0: C.float(5 * mapgenCellSize), field_4: C.float(mapgenCellSize)}
 	nox_xxx_mapGenSetRoomPos_521880((*C.uint32_t)(unsafe.Pointer(hall)), &origin)
 	nox_platform_srand(1)
-	joined = mapgenFinishHall(raw, (*C.uint8_t)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
+	joined = mapgenFinishHall(algorithm, raw, (*C.uint8_t)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
 	if joined {
 		hallLength = int32((*mapgenRoomGeometry)(unsafe.Pointer(hall)).cellDimensions[0])
 	}

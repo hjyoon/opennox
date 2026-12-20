@@ -48,7 +48,7 @@ func (grid mapgenGridStorage) release() {
 	game4SupportReleaseMemory(grid.table)
 }
 
-func allocateMapgenGrid_520EA0(theme *mapgenThemeBounds) (complete bool) {
+func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 	half := uint32(theme.gridHalf)
 	side := 2*half + 1
 
@@ -163,7 +163,7 @@ func freeMapgenBuffer() {
 	legacyWords.mapgenScratchBufferToken_833A98 = 0
 }
 
-func prepareMapgenWorkspace(theme *mapgenThemeBounds) bool {
+func prepareMapgenWorkspace(theme *mapgenThemeAlgorithm) bool {
 	if !allocateMapgenBuffer() {
 		releaseMapgenGrid()
 		return false

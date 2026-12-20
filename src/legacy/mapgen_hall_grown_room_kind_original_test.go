@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"encoding/json"
+	"math"
 	"os"
 	"reflect"
 	"slices"
@@ -59,7 +60,11 @@ func TestMapgenHallGrownRoomKindAgainstGameEXE(t *testing.T) {
 
 func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 	t.Helper()
-	isolateMapgenHallExpansionTest(t, [mapgenThemeWordCount]legacyInt32{8: 6, 16: legacyInt32(sample.Radius), 18: 1}, sample.Seed)
+	isolateMapgenHallExpansionTest(t, mapgenThemeAlgorithm{
+		midRoomSize:    6,
+		radius:         math.Float32frombits(sample.Radius),
+		recursionLimit: 1,
+	}, sample.Seed)
 
 	var parent mapgenRankedRoom
 	parent.kind = legacyUint32(sample.Parent.Kind)
@@ -153,9 +158,9 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 	}
 }
 
-func isolateMapgenHallExpansionTest(t *testing.T, themeValues [mapgenThemeWordCount]legacyInt32, seed uint32) {
+func isolateMapgenHallExpansionTest(t *testing.T, themeValues mapgenThemeAlgorithm, seed uint32) {
 	t.Helper()
-	theme := (*[mapgenThemeWordCount]legacyInt32)(unsafe.Pointer(mapgenExpansionTheme()))
+	theme := activeMapgenThemeAlgorithm_74EB78()
 	savedTheme := *theme
 	*theme = themeValues
 	savedRooms, savedGrid := mapgenRooms, mapgenGrid

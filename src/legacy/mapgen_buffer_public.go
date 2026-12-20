@@ -16,5 +16,5 @@ func nox_xxx_mapgenFreeBuffer_521400() { freeMapgenBuffer() }
 
 //export nox_mapgenPrepareWorkspaceNative
 func nox_mapgenPrepareWorkspaceNative(theme *C.uint8_t) C.int {
-	return C.int(bool2int(prepareMapgenWorkspace((*mapgenThemeBounds)(unsafe.Pointer(theme)))))
+	return C.int(bool2int(prepareMapgenWorkspace((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))))
 }

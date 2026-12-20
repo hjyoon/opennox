@@ -11,7 +11,7 @@ import (
 )
 
 func TestMapgenThemeHalfGridUsesOriginalFloat32Scale(t *testing.T) {
-	radius := memmap.PtrFloat32(0x5D4594, mapgenThemeRadiusOffset_74EBB8)
+	radius := memmap.PtrFloat32(0x5D4594, 0x74EBB8-0x5D4594)
 	previous := *radius
 	t.Cleanup(func() { *radius = previous })
 	*radius = math.Float32frombits(0x44d77da5)

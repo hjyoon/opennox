@@ -178,23 +178,6 @@ func mapgenRoomWithinTheme(room *mapgenRoomGeometry, radius float32) bool {
 	return true
 }
 
-type mapgenThemeBounds struct {
-	_                 [12]byte
-	midHallWidth      int32 // +0x0C
-	hallWidthVariance int32 // +0x10
-	_                 [44]byte
-	radius            float32 // +0x40
-	gridHalf          uint32  // +0x44
-}
-
-var (
-	_ [0x0C]byte = [unsafe.Offsetof(mapgenThemeBounds{}.midHallWidth)]byte{}
-	_ [0x10]byte = [unsafe.Offsetof(mapgenThemeBounds{}.hallWidthVariance)]byte{}
-	_ [0x40]byte = [unsafe.Offsetof(mapgenThemeBounds{}.radius)]byte{}
-	_ [0x44]byte = [unsafe.Offsetof(mapgenThemeBounds{}.gridHalf)]byte{}
-	_ [0x48]byte = [unsafe.Sizeof(mapgenThemeBounds{})]byte{}
-)
-
 func mapgenRoomFits(room *mapgenRoomGeometry, radius float32, at func(int32, int32) *mapgenGridCell) bool {
 	return mapgenRoomWithinTheme(room, radius) && mapgenFindRoomOccupant(room, at) == 0
 }

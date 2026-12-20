@@ -52,8 +52,9 @@ func mapgenBuildBackdrop(theme *mapgenDecorByte, access mapgenBackdropAccess) {
 	access.release(room)
 }
 
-func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
-	makeMapgenStartingRoom(theme)
+func mapgenBuildRooms(algorithm *mapgenThemeAlgorithm) legacyInt32 {
+	makeMapgenStartingRoom(algorithm)
+	theme := (*mapgenDecorByte)(unsafe.Pointer(algorithm))
 	if !placeMapgenInitialPrefabs(theme) {
 		return 2
 	}

@@ -57,7 +57,7 @@ func TestMapgenHallExpansionChoiceAgainstGameEXE(t *testing.T) {
 					mapgenDimension(sample.Cells[0]), mapgenDimension(sample.Cells[1]),
 				},
 			}
-			result := int32(chooseMapgenHallExpansion_4D5D20(&room))
+			result := int32(chooseMapgenHallExpansion_4D5D20(&room, activeMapgenThemeAlgorithm_74EB78()))
 			legacyCRTRand.Lock()
 			finalSeed := legacyCRTRand.state
 			legacyCRTRand.Unlock()

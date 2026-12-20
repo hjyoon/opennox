@@ -12,6 +12,53 @@ import (
 
 const mapgenThemeWordCount = 0x45c / 4
 
+// The algorithm fields are the first 0x50 bytes of the original theme record.
+type mapgenThemeAlgorithm struct {
+	skeleton           uint32  // +0x00
+	midHallLength      int32   // +0x04
+	hallLengthVariance int32   // +0x08
+	midHallWidth       int32   // +0x0C
+	hallWidthVariance  int32   // +0x10
+	hallLimit          int32   // +0x14
+	hallBranchRate     int32   // +0x18
+	hallRoomRate       int32   // +0x1C
+	midRoomSize        int32   // +0x20
+	roomVariance       int32   // +0x24
+	irregularRoomRate  int32   // +0x28
+	emptyRoomRate      int32   // +0x2C
+	mergeRate          int32   // +0x30
+	adjacentPortalRate int32   // +0x34
+	useDoors           uint32  // +0x38
+	debug              uint32  // +0x3C
+	radius             float32 // +0x40
+	gridHalf           uint32  // +0x44
+	recursionLimit     int32   // +0x48
+	seed               uint32  // +0x4C
+}
+
+var (
+	_ [0x04]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.midHallLength)]byte{}
+	_ [0x08]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.hallLengthVariance)]byte{}
+	_ [0x0C]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.midHallWidth)]byte{}
+	_ [0x10]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.hallWidthVariance)]byte{}
+	_ [0x14]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.hallLimit)]byte{}
+	_ [0x18]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.hallBranchRate)]byte{}
+	_ [0x1C]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.hallRoomRate)]byte{}
+	_ [0x20]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.midRoomSize)]byte{}
+	_ [0x24]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.roomVariance)]byte{}
+	_ [0x28]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.irregularRoomRate)]byte{}
+	_ [0x2C]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.emptyRoomRate)]byte{}
+	_ [0x30]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.mergeRate)]byte{}
+	_ [0x34]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.adjacentPortalRate)]byte{}
+	_ [0x38]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.useDoors)]byte{}
+	_ [0x3C]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.debug)]byte{}
+	_ [0x40]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.radius)]byte{}
+	_ [0x44]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.gridHalf)]byte{}
+	_ [0x48]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.recursionLimit)]byte{}
+	_ [0x4C]byte = [unsafe.Offsetof(mapgenThemeAlgorithm{}.seed)]byte{}
+	_ [0x50]byte = [unsafe.Sizeof(mapgenThemeAlgorithm{})]byte{}
+)
+
 func mapgenSpellIDByName(name string) int32 {
 	id := spell.ParseID("SPELL_" + mapgenUppercaseToken(name))
 	if id <= 0 {

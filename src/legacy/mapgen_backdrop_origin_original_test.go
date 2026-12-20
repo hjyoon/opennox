@@ -35,7 +35,7 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 	if len(cases) != 39 {
 		t.Fatalf("original comparison has %d backdrop branches, want 39", len(cases))
 	}
-	radius := memmap.PtrUint32(0x5D4594, mapgenThemeRadiusOffset_74EBB8)
+	radius := memmap.PtrUint32(0x5D4594, 0x74EBB8-0x5D4594)
 	previousRadius := *radius
 	t.Cleanup(func() { *radius = previousRadius })
 	callCount := 0

@@ -100,7 +100,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 			count:                      marker[2], present: marker[3],
 		}
 	}
-	var theme mapgenThemeBounds
+	var theme mapgenThemeAlgorithm
 	theme.radius = math.Float32frombits(sample.Radius)
 
 	const half = 12
@@ -120,7 +120,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 	}
 
 	var events []mapgenPrefabRoomCreationEvent
-	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer *mapgenThemeBounds, prefabPointer *mapgenThemePrefabRecord) bool {
+	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer *mapgenThemeAlgorithm, prefabPointer *mapgenThemePrefabRecord) bool {
 		if themePointer != &theme || prefabPointer != &prefab {
 			t.Fatal("prefab analysis received a different theme or prefab")
 		}

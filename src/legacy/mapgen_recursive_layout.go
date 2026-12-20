@@ -12,7 +12,7 @@ import "unsafe"
 
 //export nox_xxx_mapGenMkSmallRoom_4D4F40
 func nox_xxx_mapGenMkSmallRoom_4D4F40(theme *C.uint8_t) *C.float {
-	return makeMapgenStartingRoom(theme)
+	return makeMapgenStartingRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))
 }
 
 //export sub_4D52F0
@@ -27,5 +27,5 @@ func sub_4D5350(room *C.uint8_t, depth, hallDepth, hallSize C.int, avoid *C.uint
 
 //export sub_4D5D20
 func sub_4D5D20(raw *C.nox_cgo_const_uint32) C.int {
-	return chooseMapgenHallExpansion_4D5D20((*mapgenRoomGeometry)(unsafe.Pointer(raw)))
+	return chooseMapgenHallExpansion_4D5D20((*mapgenRoomGeometry)(unsafe.Pointer(raw)), activeMapgenThemeAlgorithm_74EB78())
 }

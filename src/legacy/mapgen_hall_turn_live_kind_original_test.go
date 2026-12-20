@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/json"
-	"math"
 	"os"
 	"slices"
 	"testing"
@@ -52,8 +51,14 @@ func TestMapgenHallTurnLiveKindAgainstGameEXE(t *testing.T) {
 
 func testMapgenHallTurnLiveKind(t *testing.T, sample mapgenHallTurnSample) {
 	t.Helper()
-	isolateMapgenHallExpansionTest(t, [mapgenThemeWordCount]legacyInt32{
-		1: 6, 3: 3, 5: 1, 6: 100, 8: 6, 16: legacyInt32(math.Float32bits(4096)), 18: 2,
+	isolateMapgenHallExpansionTest(t, mapgenThemeAlgorithm{
+		midHallLength:  6,
+		midHallWidth:   3,
+		hallLimit:      1,
+		hallBranchRate: 100,
+		midRoomSize:    6,
+		radius:         4096,
+		recursionLimit: 2,
 	}, sample.Seed)
 	var parent mapgenRankedRoom
 	parent.kind = legacyUint32(sample.Parent.Kind)

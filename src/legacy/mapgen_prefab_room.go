@@ -15,7 +15,7 @@ func sub_526260(raw *C.uint8_t, destination *C.float) C.longlong {
 
 //export nox_xxx_mapGenPrefabMkRoom_526100
 func nox_xxx_mapGenPrefabMkRoom_526100(theme, raw *C.uint8_t) C.int {
-	bounds := (*mapgenThemeBounds)(unsafe.Pointer(theme))
+	bounds := (*mapgenThemeAlgorithm)(unsafe.Pointer(theme))
 	prefab := (*mapgenThemePrefabRecord)(unsafe.Pointer(raw))
 	return makeMapgenPrefabRoom_526100(bounds, prefab)
 }

@@ -8,26 +8,20 @@ import (
 
 const mapgenRoomRecordSize = 0x178
 
-type mapgenRoomThemeDimensions struct {
-	_          [32]byte
-	sizeBounds [2]mapgenDimension
-	_          [16]byte
-	extraDraw  legacyUint32
-}
-
 func mapgenInitRoomGeometry(room *mapgenRoomGeometry, width, height int32) {
 	room.kind = 1
 	room.cellDimensions = [2]mapgenDimension{mapgenDimension(width), mapgenDimension(height)}
 	setMapgenRoomWorldDimensions(room)
 }
 
-func mapgenPrepareRoomDimensions(theme *mapgenRoomThemeDimensions, between func(int32, int32) int32, draw func(int32, int32)) (int32, int32) {
-	first, second := int32(theme.sizeBounds[0]), int32(theme.sizeBounds[1])
+func mapgenPrepareRoomDimensions(theme *mapgenThemeAlgorithm, between func(int32, int32) int32, draw func(int32, int32)) (int32, int32) {
+	first, second := theme.midRoomSize, theme.roomVariance
 	minimumHeight := first - second
 	width := max(5, between(first, second))
 	heightBound := int32(mulFloat64TowardZero(float64(width), 0x1.333334p-2))
 	height := max(minimumHeight, 5, between(width, heightBound))
-	if theme.extraDraw != 0 {
+	// 005219EB consumes a separate draw when USEDOORS is set.
+	if theme.useDoors != 0 {
 		draw(0, 2)
 	}
 	return width, height
@@ -47,7 +41,7 @@ func allocateMapgenRoom(width, height int32) *mapgenRankedRoom {
 	return room
 }
 
-func prepareMapgenRoom(theme *mapgenRoomThemeDimensions) *mapgenRankedRoom {
+func prepareMapgenRoom(theme *mapgenThemeAlgorithm) *mapgenRankedRoom {
 	if theme == nil {
 		return nil
 	}

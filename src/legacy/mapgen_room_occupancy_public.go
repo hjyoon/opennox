@@ -31,12 +31,14 @@ func nox_mapgenRoomAtNative_521200(raw *C.uint8_t) unsafe.Pointer {
 
 //export nox_mapgenRoomWithinThemeNative_5217A0
 func nox_mapgenRoomWithinThemeNative_5217A0(rawTheme, rawRoom *C.uint8_t) C.int {
-	theme := (*mapgenThemeBounds)(unsafe.Pointer(rawTheme))
+	theme := (*mapgenThemeAlgorithm)(unsafe.Pointer(rawTheme))
 	room := (*mapgenRoomGeometry)(unsafe.Pointer(rawRoom))
 	return C.int(bool2int(mapgenRoomWithinTheme(room, theme.radius)))
 }
 
 //export nox_mapgenRoomFitsNative_521820
 func nox_mapgenRoomFitsNative_521820(rawTheme, rawRoom *C.uint8_t) C.int {
-	return mapgenRoomFitsTheme(rawTheme, rawRoom)
+	theme := (*mapgenThemeAlgorithm)(unsafe.Pointer(rawTheme))
+	room := (*mapgenRoomGeometry)(unsafe.Pointer(rawRoom))
+	return C.int(bool2int(mapgenRoomFits(room, theme.radius, mapgenGridCellAt_520E60)))
 }

@@ -44,7 +44,7 @@ func mapgenPrefabStoreMarker5262F0(direction int, point mapgenPrefabIntPoint5262
 // order and signed 32-bit comparisons. The original reads only the low word
 // of each temporary object's PE32 extent before comparing it with the four
 // 32-bit marker IDs; the native object field is deliberately narrowed here.
-func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord, deps mapgenPrefabAnalyzeDeps5262F0) bool {
+func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, deps mapgenPrefabAnalyzeDeps5262F0) bool {
 	index := deps.lookup(&prefab.name[0])
 	prefab.areaIndex = index
 	if index == -1 {
@@ -131,6 +131,6 @@ func mapgenPrefabRuntimeDeps5262F0() mapgenPrefabAnalyzeDeps5262F0 {
 	}
 }
 
-var mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) bool {
+var mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) bool {
 	return mapgenAnalyzePrefabWithDeps5262F0(theme, prefab, mapgenPrefabRuntimeDeps5262F0())
 }

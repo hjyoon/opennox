@@ -296,8 +296,11 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 
 	grid := &GetServer().S().Walls
 	magicWallTileIndex := memmap.PtrUint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
-	for y := frame.y; y <= frame.y+frame.height; y++ {
-		for x := frame.x; x <= frame.x+frame.width; x++ {
+	bounds := mapWallBounds_689580()
+	// GAME.EXE 00429E61 and 0042A3E4 add the fixed dimensions to the
+	// current origin when checking the next cell and when starting each row.
+	for y := bounds.minRow; y <= bounds.minRow+frame.height; y++ {
+		for x := bounds.minColumn; x <= bounds.minColumn+frame.width; x++ {
 			wallTile := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
 			if sparse && (wallTile == nil || wallTile.TileIndex == *magicWallTileIndex) {
 				continue

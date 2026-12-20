@@ -153,7 +153,7 @@ func removeMapgenListedRoom(room *mapgenRoomListNode) int32 {
 	}
 	mapgenRooms.remove(room, mapgenResolveListedRoom, mapgenRegisterListedRoom)
 	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
-	return mapgenSetRoomCells((*mapgenRoomGeometry)(unsafe.Pointer(room)), 0, mapgenCurrentGrid().at)
+	return mapgenSetRoomCells((*mapgenRoomGeometry)(unsafe.Pointer(room)), 0, mapgenGridCellAt_520E60)
 }
 
 func releaseMapgenRoomList() {
@@ -167,7 +167,7 @@ func occupyMapgenRoom(room *mapgenRoomGeometry) int32 {
 	if token == 0 {
 		return 0
 	}
-	return mapgenSetRoomCells(room, token, mapgenCurrentGrid().at)
+	return mapgenSetRoomCells(room, token, mapgenGridCellAt_520E60)
 }
 
 const mapGenOccupiedRectHeadOffset = 368

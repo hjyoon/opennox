@@ -203,7 +203,7 @@ func placeMapgenAdjacentPortals() {
 }
 
 func mapgenRoomAtCell(x, y int32) unsafe.Pointer {
-	cell := mapgenCurrentGrid().at(x, y)
+	cell := mapgenGridCellAt_520E60(x, y)
 	if cell == nil || cell.room == 0 {
 		return nil
 	}

@@ -134,7 +134,7 @@ func mapgenAdjustHall(room, target *mapgenRoomGeometry) bool {
 	if mapgenIsHall(uint32(room.kind)) && (target == nil || !mapgenShortenHall(room, target)) {
 		return false
 	}
-	return mapgenFindRoomOccupant(room, mapgenCurrentGrid().at) == 0
+	return mapgenFindRoomOccupant(room, mapgenGridCellAt_520E60) == 0
 }
 
 func mapGenRoomOffset521B00(room, other *mapgenRoomGeometry, axis int, attach bool, roll func(int32, int32) int32) float64 {

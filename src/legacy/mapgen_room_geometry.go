@@ -108,16 +108,19 @@ func (grid mapgenGridView) at(x, y int32) *mapgenGridCell {
 	return &unsafe.Slice(row, side)[y]
 }
 
-func mapgenCurrentGrid() mapgenGridView {
-	return mapgenGrid.mapgenGridView
+func mapgenGridCellAt_520E60(x, y int32) *mapgenGridCell {
+	// GAME.EXE 00520E64–00520E89 read the active grid on each lookup.
+	return mapgenGrid.at(x, y)
 }
 
 func mapgenWalkRoomCells(room *mapgenRoomGeometry, visit func(int32, int32) bool) {
-	x0 := int32(mapgenGridCoordinate(math.Float32frombits(uint32(room.position[0]))))
-	y0 := int32(mapgenGridCoordinate(math.Float32frombits(uint32(room.position[1]))))
-	for y := int32(0); y < int32(room.cellDimensions[1]); y++ {
-		for x := int32(0); x < int32(room.cellDimensions[0]); x++ {
-			if visit(x0+x, y0+y) {
+	position := mapgenWaypointPoint{x: mapgenRoomFloat(room.position[0]), y: mapgenRoomFloat(room.position[1])}
+	var gridOrigin [2]legacyUint32
+	roundMapgenGridPoint_520DF0(&position, &gridOrigin)
+	originX, originY := int32(gridOrigin[0]), int32(gridOrigin[1])
+	for row := int32(0); row < int32(room.cellDimensions[1]); row++ {
+		for column := int32(0); column < int32(room.cellDimensions[0]); column++ {
+			if visit(originX+column, originY+row) {
 				return
 			}
 		}

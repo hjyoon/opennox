@@ -83,58 +83,68 @@ func mapgenPrefabStartCells() [10]*uint32 {
 	}
 }
 
-func mapgenStorePrefabStartPositions(positions [][2]float32) {
-	cells := mapgenPrefabStartCells()
-	for index, point := range positions {
-		*cells[2*index] = math.Float32bits(point[0])
-		*cells[2*index+1] = math.Float32bits(point[1])
-	}
-}
-
-func mapgenPrefabStarts(count int, size float32, roll func() int, coordinate func() float32) [5][2]float32 {
-	var positions [5][2]float32
+func mapgenWritePrefabStarts(count int32, size float32, roll func() int32, coordinate func() float32, write func(int, float32)) {
 	switch count {
 	case 1:
-		positions[0] = [2]float32{coordinate(), coordinate()}
+		write(0, coordinate())
+		write(1, coordinate())
 	case 2:
 		if roll() >= 50 {
-			positions[0] = [2]float32{-size, coordinate()}
-			positions[1] = [2]float32{size, coordinate()}
+			write(0, -size)
+			write(1, coordinate())
+			write(2, size)
+			write(3, coordinate())
 		} else {
-			positions[0] = [2]float32{coordinate(), -size}
-			positions[1] = [2]float32{coordinate(), size}
+			write(0, coordinate())
+			write(1, -size)
+			write(2, coordinate())
+			write(3, size)
 		}
 	case 3:
+		var positions [6]float32
 		switch roll := roll(); {
 		case roll < 25:
-			positions = [5][2]float32{{-size, -size}, {size, -size}, {0, size}}
+			positions = [6]float32{-size, -size, size, -size, 0, size}
 		case roll < 50:
-			positions = [5][2]float32{{-size, size}, {size, size}, {0, -size}}
+			positions = [6]float32{-size, size, size, size, 0, -size}
 		case roll < 75:
-			positions = [5][2]float32{{size, -size}, {size, size}, {-size, 0}}
+			positions = [6]float32{size, -size, size, size, -size, 0}
 		default:
-			positions = [5][2]float32{{-size, -size}, {-size, size}, {size, 0}}
+			positions = [6]float32{-size, -size, -size, size, size, 0}
 		}
-	default:
-		positions = [5][2]float32{{-size, -size}, {size, -size}, {-size, size}, {size, size}}
+		for index, value := range positions {
+			write(index, value)
+		}
+	case 4, 5:
+		for index, value := range [...]float32{-size, -size, size, -size, -size, size, size, size, 0, 0} {
+			write(index, value)
+		}
 	}
-	return positions
 }
 
-func mapgenShufflePrefabStarts(order []uint32, random func(int, int) int) {
-	for i := range order {
-		order[i] = uint32(i)
-	}
-	switch count := len(order); {
-	case count < 2:
+func mapgenShufflePrefabStarts(order *[5]uint32, liveCount *legacyUint32, random func(int32, int32) int32) {
+	count := int32(*liveCount)
+	switch {
+	case count <= 0 || count > int32(len(order)):
+		return
+	case count == 1:
+		order[0] = 0
 	case count == 2:
+		// 00525ED6 draws before either entry is written.
 		if random(0, 100) >= 50 {
-			order[0], order[1] = order[1], order[0]
+			order[0], order[1] = 1, 0
+		} else {
+			order[0], order[1] = 0, 1
 		}
 	default:
-		for range order {
+		for i := range order[:count] {
+			order[i] = uint32(i)
+		}
+		for i := int32(0); i < count && count <= int32(len(order)); i++ {
 			index := random(0, count-2)
 			order[index], order[index+1] = order[index+1], order[index]
+			// 00525E7C rereads the count before the next draw.
+			count = int32(*liveCount)
 		}
 	}
 }
@@ -148,28 +158,26 @@ type mapgenPrefabStartTheme struct {
 var _ [0x54]byte = [unsafe.Offsetof(mapgenPrefabStartTheme{}.prefabCount)]byte{}
 
 func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
-	theme := (*mapgenPrefabStartTheme)(unsafe.Pointer(raw))
-	count := min(int(theme.prefabCount), 5)
+	prepareMapgenPrefabStarts_525DF0((*mapgenPrefabStartTheme)(unsafe.Pointer(raw)), mapgenRandomRange, mapgenRandomFloat)
+}
+
+func prepareMapgenPrefabStarts_525DF0(theme *mapgenPrefabStartTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
+	count := min(theme.prefabCount, 5)
 	// GAME.EXE 00525DF9 stores the halved radius before selecting starts.
 	size := storeFloat32TowardZero(loadX87Float32(theme.radius) * 0.5)
 	*memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC) = 0
-	legacyWords.mapgenPrefabStartCount_833AF8 = legacyUint32(count)
+	liveCount := &legacyWords.mapgenPrefabStartCount_833AF8
+	*liveCount = legacyUint32(count)
 	if count <= 0 {
 		return
 	}
 	order := (*[5]uint32)(memmap.PtrOff(0x5D4594, mapgenPrefabStartOrderOffset_833AB8))
-	random := func(low, high int) int {
-		return int(mapgenRandomRange(int32(low), int32(high)))
-	}
-	mapgenShufflePrefabStarts(order[:count], random)
-	positions := mapgenPrefabStarts(count, size, func() int { return random(0, 100) }, func() float32 {
-		return storeFloat32TowardZero(mapgenRandomFloat(-size, size))
-	})
-	written := count
-	if count >= 4 {
-		written = 5
-	}
-	mapgenStorePrefabStartPositions(positions[:written])
+	mapgenShufflePrefabStarts(order, liveCount, rangeDraw)
+	cells := mapgenPrefabStartCells()
+	mapgenWritePrefabStarts(int32(*liveCount), size,
+		func() int32 { return rangeDraw(0, 100) },
+		func() float32 { return storeFloat32TowardZero(coordDraw(-size, size)) },
+		func(index int, value float32) { *cells[index] = math.Float32bits(value) })
 }
 
 // mapgenPositionPrefabRoom copies and snaps the next shuffled start. GAME.EXE 00526260.

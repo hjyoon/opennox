@@ -35,9 +35,9 @@ func TestMapgenPrefabStartConsumesWrittenPositions(t *testing.T) {
 		}
 	})
 
-	mapgenStorePrefabStartPositions([][2]float32{
-		{90, 140}, {123, -456}, {999, -275}, {-950, 470}, {-72, -91},
-	})
+	for i, value := range [...]float32{90, 140, 123, -456, 999, -275, -950, 470, -72, -91} {
+		*slots[i] = math.Float32bits(value)
+	}
 	*order = [5]uint32{1, 2, 3, 4, 0}
 	*cursor = 0
 	// GAME.EXE 00526260 results for these consecutive slots.

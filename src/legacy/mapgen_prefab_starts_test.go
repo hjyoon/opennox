@@ -8,7 +8,7 @@ import (
 func TestMapgenPrefabStartLayouts(t *testing.T) {
 	const size = 100
 	for _, tc := range []struct {
-		count, roll int
+		count, roll int32
 		samples     []float32
 		want        [][2]float32
 	}{
@@ -23,7 +23,8 @@ func TestMapgenPrefabStartLayouts(t *testing.T) {
 		{5, -1, nil, [][2]float32{{-size, -size}, {size, -size}, {-size, size}, {size, size}, {0, 0}}},
 	} {
 		samples, rolls := tc.samples, 0
-		got := mapgenPrefabStarts(tc.count, size, func() int {
+		var got [5][2]float32
+		mapgenWritePrefabStarts(tc.count, size, func() int32 {
 			rolls++
 			return tc.roll
 		}, func() float32 {
@@ -33,7 +34,7 @@ func TestMapgenPrefabStartLayouts(t *testing.T) {
 			value := samples[0]
 			samples = samples[1:]
 			return value
-		})
+		}, func(index int, value float32) { got[index/2][index%2] = value })
 		wantRolls := 0
 		if tc.roll >= 0 {
 			wantRolls = 1
@@ -47,21 +48,22 @@ func TestMapgenPrefabStartLayouts(t *testing.T) {
 
 func TestMapgenPrefabStartShuffle(t *testing.T) {
 	for _, tc := range []struct {
-		count int
-		rolls []int
+		count int32
+		rolls []int32
 		want  [5]uint32
 	}{
 		{0, nil, [5]uint32{9, 9, 9, 9, 9}},
 		{1, nil, [5]uint32{0, 9, 9, 9, 9}},
-		{2, []int{49}, [5]uint32{0, 1, 9, 9, 9}},
-		{2, []int{50}, [5]uint32{1, 0, 9, 9, 9}},
-		{3, []int{1, 0, 1}, [5]uint32{2, 1, 0, 9, 9}},
-		{4, []int{0, 2, 1, 0}, [5]uint32{3, 1, 0, 2, 9}},
-		{5, []int{3, 3, 1, 0, 2}, [5]uint32{2, 0, 3, 1, 4}},
+		{2, []int32{49}, [5]uint32{0, 1, 9, 9, 9}},
+		{2, []int32{50}, [5]uint32{1, 0, 9, 9, 9}},
+		{3, []int32{1, 0, 1}, [5]uint32{2, 1, 0, 9, 9}},
+		{4, []int32{0, 2, 1, 0}, [5]uint32{3, 1, 0, 2, 9}},
+		{5, []int32{3, 3, 1, 0, 2}, [5]uint32{2, 0, 3, 1, 4}},
 	} {
 		order := [5]uint32{9, 9, 9, 9, 9}
 		rolls := tc.rolls
-		mapgenShufflePrefabStarts(order[:tc.count], func(lo, hi int) int {
+		count := legacyUint32(tc.count)
+		mapgenShufflePrefabStarts(&order, &count, func(lo, hi int32) int32 {
 			wantHi := tc.count - 2
 			if tc.count == 2 {
 				wantHi = 100
@@ -77,4 +79,18 @@ func TestMapgenPrefabStartShuffle(t *testing.T) {
 			t.Fatalf("count %d: order = %v, want %v, rolls remaining = %d", tc.count, order, tc.want, len(rolls))
 		}
 	}
+	t.Run("changed count exceeds the table", func(t *testing.T) {
+		count := legacyUint32(3)
+		order := [5]uint32{9, 9, 9, 9, 9}
+		mapgenShufflePrefabStarts(&order, &count, func(lo, hi int32) int32 {
+			if hi != 1 {
+				t.Fatalf("unexpected shuffle range [%d,%d]", lo, hi)
+			}
+			count = 6
+			return 1
+		})
+		if want := [5]uint32{0, 2, 1, 9, 9}; order != want {
+			t.Errorf("order=%v, want %v", order, want)
+		}
+	})
 }

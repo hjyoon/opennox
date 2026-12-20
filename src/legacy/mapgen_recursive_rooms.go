@@ -1,10 +1,10 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/common/memmap"
 	"math"
-	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 const (
@@ -117,39 +117,46 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 }
 
 func mapgenStartingRoomY(cell int32, height float32) mapgenDecorFloat {
-	const margin = float32(97.580734)
-	width := float32(cell)
-	if mapgenFloatEvalMethod > 0 {
-		return mapgenDecorFloat(float64(width)*mapgenCellSize - float64(height) + float64(margin))
-	}
-	scaled := float32(width * mapgenCellSize)
-	relative := scaled - height
-	// The ARM64 C compiler contracts the product and subtraction.
-	if runtime.GOARCH == "arm64" {
-		relative = float32(math.FMA(float64(width), mapgenCellSize, -float64(height)))
-	}
-	return mapgenDecorFloat(relative + margin)
+	// GAME.EXE 004D4F74 loads the signed cell directly into x87 and
+	// stores the position once, after subtracting the height and adding the margin.
+	const margin_583BAC float32 = 0x1.8652acp+6
+	anchor := mulFloat64TowardZero(float64(cell), mapgenCellSize)
+	position := subX87Float32Memory(anchor, height)
+	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(position, margin_583BAC)))
 }
 
+type mapgenStartingRoomTheme struct {
+	mode        legacyInt32
+	_           [16]legacyInt32
+	anchorCellY legacyInt32 // 0x44
+}
+
+var _ [0x44]byte = [unsafe.Offsetof(mapgenStartingRoomTheme{}.anchorCellY)]byte{}
+
 func makeMapgenStartingRoom(theme *mapgenDecorByte) *mapgenDecorFloat {
+	return buildMapgenStartingRoom(theme, prepareMapgenRoom)
+}
+
+func buildMapgenStartingRoom(raw *mapgenDecorByte, prepare func(*mapgenRoomThemeDimensions) *mapgenRankedRoom) *mapgenDecorFloat {
 	mapArchive.hallTrackingHead = 0
-	if theme == nil {
+	if raw == nil {
 		return nil
 	}
-	words := (*[mapgenThemeWordCount]legacyInt32)(unsafe.Pointer(theme))
-	if words[0] == 1 {
+	theme := (*mapgenStartingRoomTheme)(unsafe.Pointer(raw))
+	if theme.mode == 1 {
 		return mapgenBuildHallRing()
 	}
-	room := prepareMapgenRoomWords(theme)
+	room := prepare((*mapgenRoomThemeDimensions)(unsafe.Pointer(raw)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
 	if room == nil {
 		return nil
 	}
-	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
-	size := (*mapgenRoomGeometry)(unsafe.Pointer(room)).dimensions[1]
-	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(words[17]), math.Float32frombits(uint32(size)))}
-	mapgenPlaceStartingRoom(room, &position)
-	mapgenTrackExpansionRoom(room)
-	return room
+	height := float32(mapgenRoomFloat(room.dimensions[1]))
+	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(theme.anchorCellY), height)}
+	placed := (*mapgenDecorFloat)(unsafe.Pointer(room))
+	mapgenPlaceStartingRoom(placed, &position)
+	mapgenTrackExpansionRoom(placed)
+	return placed
 }
 
 func mapgenExpandStartingRooms() {

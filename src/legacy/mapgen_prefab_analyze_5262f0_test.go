@@ -10,7 +10,7 @@ import (
 )
 
 type mapgenPrefabTestObject5262F0 struct {
-	position mapgenPrefabFloatPoint5262F0
+	position mapgenWorldPoint
 	extent   uint32
 }
 
@@ -74,11 +74,12 @@ func mapgenPrefabTestDeps5262F0(
 			}
 			return object + 1
 		},
-		position: func(object int) mapgenPrefabFloatPoint5262F0 {
+		position: func(object int, out *mapgenWorldPoint) bool {
 			*trace = append(*trace, "position")
-			return objects[object-1].position
+			*out = objects[object-1].position
+			return true
 		},
-		round: func(point mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0 {
+		round: func(point mapgenWorldPoint) mapgenPrefabIntPoint5262F0 {
 			*trace = append(*trace, "round")
 			return mapgenPrefabIntPoint5262F0{x: int32(point.x), y: int32(point.y)}
 		},
@@ -115,10 +116,10 @@ func TestMapgenAnalyzePrefab5262F0VerticalAggregation(t *testing.T) {
 	state := mapgenPrefabTestState5262F0{}
 	trace := []string{}
 	objects := []mapgenPrefabTestObject5262F0{
-		{position: mapgenPrefabFloatPoint5262F0{x: 11.75, y: 21.5}, extent: 0xCAFE0065},
-		{position: mapgenPrefabFloatPoint5262F0{x: 7.25, y: 31.5}, extent: 101},
-		{position: mapgenPrefabFloatPoint5262F0{x: 51.5, y: 61.5}, extent: 202},
-		{position: mapgenPrefabFloatPoint5262F0{x: 99.5, y: 101.5}, extent: 999},
+		{position: mapgenWorldPoint{x: 11.75, y: 21.5}, extent: 0xCAFE0065},
+		{position: mapgenWorldPoint{x: 7.25, y: 31.5}, extent: 101},
+		{position: mapgenWorldPoint{x: 51.5, y: 61.5}, extent: 202},
+		{position: mapgenWorldPoint{x: 99.5, y: 101.5}, extent: 999},
 	}
 	if !mapgenAnalyzePrefabWithDeps5262F0(mapgenPrefabTestDeps5262F0(&state, objects, &trace)) {
 		t.Fatal("vertical north/south prefab should be accepted")
@@ -161,26 +162,26 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 		{
 			name: "east and west",
 			objects: []mapgenPrefabTestObject5262F0{
-				{position: mapgenPrefabFloatPoint5262F0{x: 15, y: 25}, extent: 303},
-				{position: mapgenPrefabFloatPoint5262F0{x: 35, y: 20}, extent: 303},
-				{position: mapgenPrefabFloatPoint5262F0{x: 45, y: 55}, extent: 404},
+				{position: mapgenWorldPoint{x: 15, y: 25}, extent: 303},
+				{position: mapgenWorldPoint{x: 35, y: 20}, extent: 303},
+				{position: mapgenWorldPoint{x: 45, y: 55}, extent: 404},
 			},
 			want: true,
 		},
 		{
 			name: "mixed vertical and horizontal",
 			objects: []mapgenPrefabTestObject5262F0{
-				{position: mapgenPrefabFloatPoint5262F0{x: 15, y: 25}, extent: 101},
-				{position: mapgenPrefabFloatPoint5262F0{x: 35, y: 20}, extent: 303},
+				{position: mapgenWorldPoint{x: 15, y: 25}, extent: 101},
+				{position: mapgenWorldPoint{x: 35, y: 20}, extent: 303},
 			},
 			want: false,
 		},
 		{
 			name: "three populated directions",
 			objects: []mapgenPrefabTestObject5262F0{
-				{position: mapgenPrefabFloatPoint5262F0{x: 15, y: 25}, extent: 101},
-				{position: mapgenPrefabFloatPoint5262F0{x: 35, y: 20}, extent: 202},
-				{position: mapgenPrefabFloatPoint5262F0{x: 45, y: 55}, extent: 404},
+				{position: mapgenWorldPoint{x: 15, y: 25}, extent: 101},
+				{position: mapgenWorldPoint{x: 35, y: 20}, extent: 202},
+				{position: mapgenWorldPoint{x: 45, y: 55}, extent: 404},
 			},
 			want: false,
 		},

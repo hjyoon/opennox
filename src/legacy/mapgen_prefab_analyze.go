@@ -19,8 +19,8 @@ type mapgenPrefabAnalyzeDeps5262F0[T comparable] struct {
 
 	firstObject func() T
 	nextObject  func(T) T
-	position    func(T) mapgenPrefabFloatPoint5262F0
-	round       func(mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0
+	position    func(T, *mapgenWorldPoint) bool
+	round       func(mapgenWorldPoint) mapgenPrefabIntPoint5262F0
 	extent      func(T) uint32
 	markerID    [mapgenPrefabDirections5262F0]func() uint32
 
@@ -80,10 +80,13 @@ func mapgenAnalyzePrefabWithDeps5262F0[T comparable](deps mapgenPrefabAnalyzeDep
 	deps.storeHeight(deps.height(heightIndex))
 
 	var zero T
+	// 00526345 passes the same position pair to 00503EC0 on every visit.
+	// A failed lookup leaves the preceding coordinates in that pair.
+	var position mapgenWorldPoint
 	for object := deps.firstObject(); object != zero; object = deps.nextObject(object) {
-		position := deps.position(object)
+		deps.position(object, &position)
 		// 00526364 and 00526372 store each offset toward zero before the grid conversion.
-		point := deps.round(mapgenPrefabFloatPoint5262F0{
+		point := deps.round(mapgenWorldPoint{
 			x: subX87Float32MemoryAndStore(position.x, 1),
 			y: subX87Float32MemoryAndStore(position.y, 1),
 		})
@@ -150,11 +153,11 @@ func mapgenPrefabWriteFloat325262F0(base unsafe.Pointer, offset uintptr, value f
 func mapgenPrefabRuntimeDeps5262F0(
 	theme unsafe.Pointer,
 	prefab unsafe.Pointer,
-) mapgenPrefabAnalyzeDeps5262F0[unsafe.Pointer] {
+) mapgenPrefabAnalyzeDeps5262F0[*server.Object] {
 	exitOffset := func(direction int) uintptr {
 		return uintptr(80 + direction*16)
 	}
-	return mapgenPrefabAnalyzeDeps5262F0[unsafe.Pointer]{
+	return mapgenPrefabAnalyzeDeps5262F0[*server.Object]{
 		lookup: func() int32 {
 			return lookupMapgenArchiveRecord_5029A0((*byte)(prefab))
 		},
@@ -179,24 +182,16 @@ func mapgenPrefabRuntimeDeps5262F0(
 		storeHeight: func(height float32) {
 			mapgenPrefabWriteFloat325262F0(prefab, 64, height)
 		},
-		firstObject: func() unsafe.Pointer {
-			return unsafe.Pointer(firstMapgenStagedObject())
-		},
-		nextObject: func(object unsafe.Pointer) unsafe.Pointer {
-			return unsafe.Pointer(nextMapgenStagedObject((*server.Object)(object)))
-		},
-		position: func(object unsafe.Pointer) mapgenPrefabFloatPoint5262F0 {
-			var position mapgenWorldPoint
-			positionMapgenStagedObject503EC0((*server.Object)(object), &position)
-			return mapgenPrefabFloatPoint5262F0{x: position.x, y: position.y}
-		},
-		round: func(point mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0 {
+		firstObject: firstMapgenStagedObject,
+		nextObject:  nextMapgenStagedObject,
+		position:    positionMapgenStagedObject503EC0,
+		round: func(point mapgenWorldPoint) mapgenPrefabIntPoint5262F0 {
 			var grid [2]legacyUint32
 			roundMapgenGridPoint_520DF0(&mapgenWaypointPoint{x: mapgenDecorFloat(point.x), y: mapgenDecorFloat(point.y)}, &grid)
 			return mapgenPrefabIntPoint5262F0{x: int32(grid[0]), y: int32(grid[1])}
 		},
-		extent: func(object unsafe.Pointer) uint32 {
-			return (*server.Object)(object).Extent
+		extent: func(object *server.Object) uint32 {
+			return object.Extent
 		},
 		markerID: [mapgenPrefabDirections5262F0]func() uint32{
 			func() uint32 { return mapArchive.northPrefab },

@@ -18,11 +18,6 @@ const (
 	mapgenPrefabWestMarkerTypeOffset_833B08  = 0x833B08 - 0x5D4594
 )
 
-type mapgenPrefabFloatPoint5262F0 struct {
-	x float32
-	y float32
-}
-
 type mapgenPrefabIntPoint5262F0 struct {
 	x int32
 	y int32

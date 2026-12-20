@@ -7,6 +7,8 @@ import (
 	"os"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMapgenPrefabMarkerCoordinatesAgainstGameEXE(t *testing.T) {
@@ -38,19 +40,18 @@ func TestMapgenPrefabMarkerCoordinatesAgainstGameEXE(t *testing.T) {
 			deps.load = func(int32) {}
 			deps.width = func(int32) float32 { return 64.5 }
 			deps.height = func(int32) float32 { return 96.25 }
-			markerExtent := uint32(0xCAFE0000) | markerIDs[sample.Direction]
-			deps.firstObject = func() unsafe.Pointer { return unsafe.Pointer(&markerExtent) }
-			deps.nextObject = func(unsafe.Pointer) unsafe.Pointer { return nil }
-			deps.position = func(unsafe.Pointer) mapgenPrefabFloatPoint5262F0 {
-				return mapgenPrefabFloatPoint5262F0{x: math.Float32frombits(sample.Input[0]), y: math.Float32frombits(sample.Input[1])}
+			object := server.Object{Extent: uint32(0xCAFE0000) | markerIDs[sample.Direction]}
+			deps.firstObject = func() *server.Object { return &object }
+			deps.position = func(_ *server.Object, out *mapgenWorldPoint) bool {
+				*out = mapgenWorldPoint{x: math.Float32frombits(sample.Input[0]), y: math.Float32frombits(sample.Input[1])}
+				return true
 			}
-			deps.extent = func(unsafe.Pointer) uint32 { return markerExtent }
 			for direction, id := range markerIDs {
 				deps.markerID[direction] = func() uint32 { return id }
 			}
 			round := deps.round
 			rounds := 0
-			deps.round = func(point mapgenPrefabFloatPoint5262F0) mapgenPrefabIntPoint5262F0 {
+			deps.round = func(point mapgenWorldPoint) mapgenPrefabIntPoint5262F0 {
 				rounds++
 				if shifted := [2]uint32{math.Float32bits(point.x), math.Float32bits(point.y)}; shifted != sample.Shifted {
 					t.Errorf("shifted point=%08x, want %08x for input %08x", shifted, sample.Shifted, sample.Input)

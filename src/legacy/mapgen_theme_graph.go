@@ -227,20 +227,18 @@ func mapgenFreeDecorDefinitionList(ref legacyUint32) {
 	}
 }
 
-func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
-	if raw == nil {
-		return nil
+func mapgenFreeTheme(theme *mapgenThemeRecord) {
+	if theme == nil {
+		return
 	}
-	decor := (*mapgenDecorTheme)(unsafe.Pointer(raw))
-	itemSets := &(*mapgenDecorPopulationTheme)(unsafe.Pointer(raw)).itemSets
 	// COPY shares entries with earlier definitions and with templates.
 	for _, slot := range [...]int{mapgenDecorRoomSlot, mapgenDecorHallSlot, mapgenDecorBackdropSlot, mapgenDecorTemplateSlot} {
-		settings := &decor.decorLists[slot]
+		settings := &theme.decorLists[slot]
 		mapgenFreeDecorDefinitionList(settings.head)
 		settings.head, settings.count = 0, 0
 	}
-	for slot := range itemSets {
-		set := &itemSets[slot]
+	for slot := range theme.itemSets {
+		set := &theme.itemSets[slot]
 		for item := mapgenResolveItemSetEntry(set.head); item != nil; {
 			next := mapgenResolveItemSetEntry(item.next_token)
 			mapgenFreeItemSetEntry(item)
@@ -248,14 +246,13 @@ func mapgenFreeTheme(raw *legacyUint32) *legacyUint32 {
 		}
 		*set = mapgenItemSet{}
 	}
-	for prefab := mapgenResolveThemePrefab(decor.prefabHead); prefab != nil; {
+	for prefab := mapgenResolveThemePrefab(theme.prefabHead); prefab != nil; {
 		next := mapgenResolveThemePrefab(prefab.next)
 		mapgenFreeForeachList(legacyUint32(prefab.foreach))
 		mapgenReleaseDecorRecord(unsafe.Pointer(prefab))
 		prefab = next
 	}
-	decor.prefabHead, decor.prefabCount = 0, 0
-	return nil
+	theme.prefabHead, theme.prefabCount = 0, 0
 }
 
 func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {

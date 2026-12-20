@@ -54,7 +54,7 @@ func TestMapgenThemeAmbientAgainstGameEXE(t *testing.T) {
 				expected[0x218/4+i] = legacyInt32(value)
 			}
 			*line = 0
-			if got := mapgenReadThemeSections(&words, file); got != sample.Accepted {
+			if got := mapgenReadThemeSections((*mapgenThemeRecord)(unsafe.Pointer(&words[0])), file); got != sample.Accepted {
 				t.Errorf("accepted input = %t, want %t", got, sample.Accepted)
 			}
 			if got, want := *line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {

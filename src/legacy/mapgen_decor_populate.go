@@ -80,20 +80,6 @@ func mapGenPopulateDecorSet522370(set *mapGenDecorSet, roll func(int32, int32) i
 	}
 }
 
-type mapgenDecorPopulationTheme struct {
-	_          [0x224]byte
-	spellIDs   [137]uint32                           // 0x224
-	spellCount uint32                                // 0x448
-	itemSets   [mapgenItemSetSlotCount]mapgenItemSet // weapons +0x44C, armor +0x454
-}
-
-var (
-	_ [0x224]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellIDs)]byte{}
-	_ [0x448]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellCount)]byte{}
-	_ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.itemSets)]byte{}
-	_ [0x45C]byte = [unsafe.Sizeof(mapgenDecorPopulationTheme{})]byte{}
-)
-
 type mapGenDecorPlacement struct {
 	roll      func(int32, int32) int32
 	spawn     func(*mapGenDecorEntry) *server.Object
@@ -166,7 +152,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 		return
 	}
 	roomView := (*mapgenRankedRoom)(unsafe.Pointer(room))
-	themeView := (*mapgenDecorPopulationTheme)(unsafe.Pointer(theme))
+	themeView := (*mapgenThemeRecord)(unsafe.Pointer(theme))
 	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(roomView.decor)))
 	roll := mapgenRandomRange
 	resolveEntry := func(token uint32) *mapGenDecorEntry {
@@ -178,7 +164,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 			return spawnMapgenRoomMonster(room, mapgenDecorString(&entry.name[0]))
 		},
 		give: func(unit *server.Object, token uint32) {
-			applyMapgenInventoryChoice(unsafe.Pointer(theme), unit, uintptr(token))
+			applyMapgenInventoryChoice(themeView, unit, uintptr(token))
 		},
 		lookup: func(entry *mapGenDecorEntry) int32 {
 			return mapgenFindAreaRecord(mapgenDecorString(&entry.name[0]))
@@ -196,7 +182,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 			return makeMapgenEnchantedItem(&entry.name[0], mapgenDecorAddress(set.head), legacyInt32(set.count))
 		},
 		book: func(entry *mapGenDecorEntry) *server.Object {
-			return makeMapgenSpellbook(unsafe.Pointer(theme), (*byte)(unsafe.Pointer(&entry.name[0])))
+			return makeMapgenSpellbook(themeView, (*byte)(unsafe.Pointer(&entry.name[0])))
 		},
 		move: func(unit *server.Object, point *types.Pointf) {
 			moveMapgenObject(unit, (*mapgenWorldPoint)(unsafe.Pointer(point)))

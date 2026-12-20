@@ -7,12 +7,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type mapgenPopulateTheme struct {
-	mapgenThemeAlgorithm
-	_            [0x218 - unsafe.Sizeof(mapgenThemeAlgorithm{})]byte
-	ambientColor [3]uint32 // +0x218
-}
-
 type mapgenPopulateRoom struct {
 	mapgenRoomGeometry
 	flags         uint32
@@ -22,11 +16,9 @@ type mapgenPopulateRoom struct {
 }
 
 var (
-	_ [0x218]byte = [unsafe.Offsetof(mapgenPopulateTheme{}.ambientColor)]byte{}
-	_ [0x224]byte = [unsafe.Sizeof(mapgenPopulateTheme{})]byte{}
-	_ [52]byte    = [unsafe.Offsetof(mapgenPopulateRoom{}.flags)]byte{}
-	_ [368]byte   = [unsafe.Offsetof(mapgenPopulateRoom{}.occupiedRects)]byte{}
-	_ [372]byte   = [unsafe.Offsetof(mapgenPopulateRoom{}.decor)]byte{}
+	_ [52]byte  = [unsafe.Offsetof(mapgenPopulateRoom{}.flags)]byte{}
+	_ [368]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.occupiedRects)]byte{}
+	_ [372]byte = [unsafe.Offsetof(mapgenPopulateRoom{}.decor)]byte{}
 )
 
 type mapgenFinishPopulateAccess struct {
@@ -105,7 +97,7 @@ func finishMapgenPopulation(theme *mapgenPopulateTheme) {
 	mapgenFinishPopulate(theme, mapgenFinishPopulateAccess{
 		setFlags: func() { setMapgenProgress(0x9d) },
 		makeExit: func(theme *mapgenPopulateTheme) bool {
-			return makeMapgenExit((*mapgenExitTheme)(unsafe.Pointer(theme)))
+			return makeMapgenExit(&theme.mapgenExitTheme)
 		},
 		printNoExit: func(_ int32) {
 			text := loadLocalizedString("NoExit", `C:\NoxPost\src\Server\MapGen\Generate\populate.c`)

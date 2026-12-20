@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "github.com/opennox/opennox/v1/common/memmap"
 
 const (
 	mapgenThemeOffset_74EB78              = 0x74EB78 - 0x5D4594
@@ -12,8 +8,12 @@ const (
 	mapgenDebugThemeKey_5B766C            = "theme"
 )
 
+func activeMapgenTheme_74EB78() *mapgenThemeRecord {
+	return (*mapgenThemeRecord)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
+}
+
 func activeMapgenThemeAlgorithm_74EB78() *mapgenThemeAlgorithm {
-	return (*mapgenThemeAlgorithm)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
+	return &activeMapgenTheme_74EB78().mapgenThemeAlgorithm
 }
 
 // mapgenThemeHalfGrid_4D452F multiplies the two original binary32 operands
@@ -26,20 +26,20 @@ func mapgenThemeHalfGrid_4D452F() int32 {
 // generateMapAttempt_4D44E0 loads the theme and runs one generation attempt.
 // GAME.EXE PE32 file offset 0xD44E0.
 func generateMapAttempt_4D44E0() int {
-	theme := activeMapgenThemeAlgorithm_74EB78()
+	theme := activeMapgenTheme_74EB78()
 	mapArchive.startingRoomToken_74EFD8 = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
 	setMapgenWallMode(0)
 	setMapgenWaypointAutoLink(0)
-	defer mapgenFreeTheme((*legacyUint32)(unsafe.Pointer(theme)))
-	if mapgenReadTheme((*legacyInt32)(unsafe.Pointer(theme)), mapgenAreaName_5B74E4()) == 0 {
+	defer mapgenFreeTheme(theme)
+	if mapgenReadTheme(theme, mapgenAreaName_5B74E4()) == 0 {
 		return 0
 	}
 	theme.gridHalf = uint32(mapgenThemeHalfGrid_4D452F())
 	seedMapgenRandom(theme.seed)
 	allocateMapgenAreaRecords()
 	defer freeMapgenAreaRecords()
-	if !prepareMapgenWorkspace(theme) {
+	if !prepareMapgenWorkspace(&theme.mapgenThemeAlgorithm) {
 		return 0
 	}
 	result := mapgenBuildRooms(theme)

@@ -9,7 +9,10 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const mapgenThemeWordCount = 0x45c / 4
+const (
+	mapgenThemeSize      = 0x45C
+	mapgenThemeWordCount = mapgenThemeSize / 4
+)
 
 // The algorithm fields are the first 0x50 bytes of the original theme record.
 type mapgenThemeAlgorithm struct {
@@ -72,16 +75,35 @@ type mapgenExitDefinition struct {
 }
 
 type mapgenExitTheme struct {
-	_           [216]byte
-	exits       [4]mapgenExitDefinition
-	exitCount   int32
-	destination [60]byte
+	mapgenDecorTheme
+	exits       [4]mapgenExitDefinition // +0xD8
+	exitCount   int32                   // +0x1D8
+	destination [60]byte                // +0x1DC
+}
+
+type mapgenPopulateTheme struct {
+	mapgenExitTheme
+	ambientColor [3]uint32 // +0x218
+}
+
+// mapgenThemeRecord is the complete PE32 theme at 0074EB78.
+type mapgenThemeRecord struct {
+	mapgenPopulateTheme
+	spellIDs   [137]uint32                           // +0x224
+	spellCount uint32                                // +0x448
+	itemSets   [mapgenItemSetSlotCount]mapgenItemSet // weapons +0x44C, armor +0x454
 }
 
 var (
-	_ [64]byte  = [unsafe.Sizeof(mapgenExitDefinition{})]byte{}
-	_ [472]byte = [unsafe.Offsetof(mapgenExitTheme{}.exitCount)]byte{}
-	_ [476]byte = [unsafe.Offsetof(mapgenExitTheme{}.destination)]byte{}
+	_ [0x40]byte            = [unsafe.Sizeof(mapgenExitDefinition{})]byte{}
+	_ [0xD8]byte            = [unsafe.Offsetof(mapgenExitTheme{}.exits)]byte{}
+	_ [0x1D8]byte           = [unsafe.Offsetof(mapgenExitTheme{}.exitCount)]byte{}
+	_ [0x1DC]byte           = [unsafe.Offsetof(mapgenExitTheme{}.destination)]byte{}
+	_ [0x218]byte           = [unsafe.Offsetof(mapgenPopulateTheme{}.ambientColor)]byte{}
+	_ [0x224]byte           = [unsafe.Offsetof(mapgenThemeRecord{}.spellIDs)]byte{}
+	_ [0x448]byte           = [unsafe.Offsetof(mapgenThemeRecord{}.spellCount)]byte{}
+	_ [0x44C]byte           = [unsafe.Offsetof(mapgenThemeRecord{}.itemSets)]byte{}
+	_ [mapgenThemeSize]byte = [unsafe.Sizeof(mapgenThemeRecord{})]byte{}
 )
 
 func mapgenReadAlgorithmValue(file unsafe.Pointer) []byte {
@@ -175,8 +197,7 @@ func writeMapgenAlgorithmValue(theme *mapgenThemeAlgorithm, key, value string) {
 	*field = mapgenParseDecimal(value)
 }
 
-func mapgenReadSpellSet(raw unsafe.Pointer, file unsafe.Pointer) int32 {
-	theme := (*mapgenDecorPopulationTheme)(raw)
+func mapgenReadSpellSet(theme *mapgenThemeRecord, file unsafe.Pointer) int32 {
 	token := mapgenTokenScratch()
 	for mapgenReadToken(file, token) != 0 {
 		if mapgenUppercaseToken(alloc.GoString(token)) == "END" || theme.spellCount >= uint32(len(theme.spellIDs)) {
@@ -198,9 +219,9 @@ func copyMapgenName(dst []byte, name string) bool {
 	return true
 }
 
-func mapgenReadExit(raw unsafe.Pointer, file unsafe.Pointer) int32 {
+func mapgenReadExit(theme *mapgenExitTheme, file unsafe.Pointer) int32 {
 	token := mapgenTokenScratch()
-	return readMapgenExitSection_51F800((*mapgenExitTheme)(raw), func() (string, bool) {
+	return readMapgenExitSection_51F800(theme, func() (string, bool) {
 		if mapgenReadToken(file, token) == 0 {
 			return "", false
 		}

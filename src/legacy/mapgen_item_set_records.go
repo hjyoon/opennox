@@ -173,7 +173,7 @@ func mapgenReadItemModifiers(entry *mapgenItemSetEntry, file unsafe.Pointer) leg
 	return 0
 }
 
-func mapgenReadItemSet(theme *mapgenDecorPopulationTheme, file unsafe.Pointer, slot int) legacyInt32 {
+func mapgenReadItemSet(theme *mapgenThemeRecord, file unsafe.Pointer, slot int) legacyInt32 {
 	if theme == nil || file == nil {
 		return 0
 	}

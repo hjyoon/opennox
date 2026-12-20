@@ -21,10 +21,10 @@ func sub_51F230(raw *C.uint8_t, file *C.FILE) C.int {
 
 //export nox_xxx_genReadWeaponSet_51F030
 func nox_xxx_genReadWeaponSet_51F030(raw *C.uint8_t, file *C.FILE) C.int {
-	return mapgenReadItemSet((*mapgenDecorPopulationTheme)(unsafe.Pointer(raw)), unsafe.Pointer(file), mapgenWeaponSetSlot)
+	return mapgenReadItemSet((*mapgenThemeRecord)(unsafe.Pointer(raw)), unsafe.Pointer(file), mapgenWeaponSetSlot)
 }
 
 //export nox_xxx_genReadArmorSet_51F640
 func nox_xxx_genReadArmorSet_51F640(raw *C.uint8_t, file *C.FILE) C.int {
-	return mapgenReadItemSet((*mapgenDecorPopulationTheme)(unsafe.Pointer(raw)), unsafe.Pointer(file), mapgenArmorSetSlot)
+	return mapgenReadItemSet((*mapgenThemeRecord)(unsafe.Pointer(raw)), unsafe.Pointer(file), mapgenArmorSetSlot)
 }

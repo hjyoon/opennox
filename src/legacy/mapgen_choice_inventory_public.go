@@ -14,7 +14,7 @@ func sub_522300(holder, item *C.nox_object_t) *C.nox_object_t {
 
 //export nox_xxx_mapgen_521FE0
 func nox_xxx_mapgen_521FE0(theme *C.uint8_t, holder *C.nox_object_t, choices C.uintptr_t) {
-	applyMapgenInventoryChoice(unsafe.Pointer(theme), asObjectS(holder), uintptr(choices))
+	applyMapgenInventoryChoice((*mapgenThemeRecord)(unsafe.Pointer(theme)), asObjectS(holder), uintptr(choices))
 }
 
 //export nox_mapgenFindForeachChoicesNative_521C60
@@ -33,6 +33,6 @@ func nox_mapgenApplyForeachNative_521C60(theme *C.uint8_t, foreachRef C.uintptr_
 
 //export nox_xxx_mapgen_521C60
 func nox_xxx_mapgen_521C60(theme *C.uint8_t, foreachRef C.uintptr_t) C.int {
-	applyMapgenPrefabChoices(unsafe.Pointer(theme), uintptr(foreachRef))
+	applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), uintptr(foreachRef))
 	return 0
 }

@@ -55,7 +55,7 @@ func TestMapgenSpellbookAgainstGameEXE(t *testing.T) {
 			book := &server.Object{}
 			book.UseData.Ptr = unsafe.Pointer(&use[0])
 			var calls []event
-			got := mapGenMakeSpellbook5220E0((*mapgenDecorPopulationTheme)(unsafe.Pointer(&theme)), func() string { return expression }, mapGenSpellbookRuntime5220E0{
+			got := mapGenMakeSpellbook5220E0((*mapgenThemeRecord)(unsafe.Pointer(&theme)), func() string { return expression }, mapGenSpellbookRuntime5220E0{
 				allocate: func() *server.Object {
 					calls = append(calls, event{Kind: "allocate", Name: "SpellBook"})
 					if sample.Replacement != nil {

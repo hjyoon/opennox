@@ -10,7 +10,7 @@ import "unsafe"
 
 //export nox_xxx_mapGenMakeSpellbook_5220E0
 func nox_xxx_mapGenMakeSpellbook_5220E0(theme *C.uint8_t, name *C.nox_mapgen_spell_name_t) *nox_object_t {
-	return asObjectC(makeMapgenSpellbook(unsafe.Pointer(theme), (*byte)(unsafe.Pointer(name))))
+	return asObjectC(makeMapgenSpellbook((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*byte)(unsafe.Pointer(name))))
 }
 
 //export nox_xxx_mapGenFinishSpellbook_527DB0

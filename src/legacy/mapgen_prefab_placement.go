@@ -63,7 +63,7 @@ func placeMapgenPrefabs(theme *mapgenDecorByte) bool {
 		firstObject:   firstMapgenStagedObject,
 		nextObject:    nextMapgenStagedObject,
 		removeObject:  removeMapgenStagedObject,
-		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(unsafe.Pointer(theme), ref) },
+		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), ref) },
 		place:         func(x, y float32) bool { return mapgenPlaceEntry503B30(x, y) },
 	})
 }

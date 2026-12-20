@@ -15,7 +15,7 @@ type mapGenSpellbookRuntime5220E0 struct {
 	finish   func(*server.Object, byte)
 }
 
-func mapGenMakeSpellbook5220E0(theme *mapgenDecorPopulationTheme, name func() string, runtime mapGenSpellbookRuntime5220E0) *server.Object {
+func mapGenMakeSpellbook5220E0(theme *mapgenThemeRecord, name func() string, runtime mapGenSpellbookRuntime5220E0) *server.Object {
 	if theme.spellCount == 0 {
 		return nil
 	}
@@ -50,9 +50,9 @@ func mapGenFinishSpellbook527DB0(unit *server.Object, id byte, transfersSpellRew
 	return true
 }
 
-func makeMapgenSpellbook(theme unsafe.Pointer, name *byte) *server.Object {
+func makeMapgenSpellbook(theme *mapgenThemeRecord, name *byte) *server.Object {
 	binding := GetServer().S()
-	return mapGenMakeSpellbook5220E0((*mapgenDecorPopulationTheme)(theme), func() string { return alloc.GoString(name) }, mapGenSpellbookRuntime5220E0{
+	return mapGenMakeSpellbook5220E0(theme, func() string { return alloc.GoString(name) }, mapGenSpellbookRuntime5220E0{
 		allocate: func() *server.Object { return binding.NewObjectByTypeID("SpellBook") },
 		release:  func(unit *server.Object) { binding.Objs.FreeObject(unit) },
 		random:   mapgenRandomRange,

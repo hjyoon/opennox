@@ -25,7 +25,7 @@ func nox_mapgenReadAlgDataNative_51EBB0(raw *C.uint8_t, file *C.FILE) C.int {
 
 //export nox_mapgenReadSpellSetNative_51EFB0
 func nox_mapgenReadSpellSetNative_51EFB0(raw *C.uint8_t, file *C.FILE) C.int {
-	return C.int(mapgenReadSpellSet(unsafe.Pointer(raw), unsafe.Pointer(file)))
+	return C.int(mapgenReadSpellSet((*mapgenThemeRecord)(unsafe.Pointer(raw)), unsafe.Pointer(file)))
 }
 
 //export nox_xxx_genReadSpellSet_51EFB0
@@ -35,7 +35,7 @@ func nox_xxx_genReadSpellSet_51EFB0(token C.int, file *C.FILE) C.int {
 
 //export nox_mapgenReadExitNative_51F800
 func nox_mapgenReadExitNative_51F800(raw *C.uint8_t, file *C.FILE) C.int {
-	return C.int(mapgenReadExit(unsafe.Pointer(raw), unsafe.Pointer(file)))
+	return C.int(mapgenReadExit((*mapgenExitTheme)(unsafe.Pointer(raw)), unsafe.Pointer(file)))
 }
 
 //export nox_xxx_genReadExit_51F800

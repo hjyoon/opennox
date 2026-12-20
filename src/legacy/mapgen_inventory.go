@@ -94,10 +94,10 @@ func mapGenApplyForeach521C60(
 	}
 }
 
-func applyMapgenInventoryChoice(theme unsafe.Pointer, holder *server.Object, choices uintptr) {
+func applyMapgenInventoryChoice(theme *mapgenThemeRecord, holder *server.Object, choices uintptr) {
 	var itemSets *[mapgenItemSetSlotCount]mapgenItemSet
 	if theme != nil {
-		itemSets = &(*mapgenDecorPopulationTheme)(theme).itemSets
+		itemSets = &theme.itemSets
 	}
 	choice := mapgenResolveDecorChoice(mapgenDecorAddress(choices))
 	mapGenApplyChoice521FE0(itemSets, holder, choice, mapGenChoiceServices{
@@ -112,7 +112,7 @@ func applyMapgenInventoryChoice(theme unsafe.Pointer, holder *server.Object, cho
 	})
 }
 
-func applyMapgenPrefabChoices(theme unsafe.Pointer, foreachRef uintptr) {
+func applyMapgenPrefabChoices(theme *mapgenThemeRecord, foreachRef uintptr) {
 	mapGenApplyForeach521C60(firstMapgenStagedObject, nextMapgenStagedObject, mapGenForeachLookup,
 		func(object *server.Object, choice uint32) {
 			applyMapgenInventoryChoice(theme, object, uintptr(choice))

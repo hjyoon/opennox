@@ -59,7 +59,7 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 		name := []byte("missing-algorithm-test-theme\x00")
 		t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&record[1])) })
 		before := time.Now().Unix()
-		if got := mapgenReadTheme(&record[1], &name[0]); got != 0 {
+		if got := mapgenReadTheme((*mapgenThemeRecord)(unsafe.Pointer(&record[1])), &name[0]); got != 0 {
 			t.Fatalf("missing theme returned %d, want 0", got)
 		}
 		after := time.Now().Unix()

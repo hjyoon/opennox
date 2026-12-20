@@ -83,8 +83,9 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 			for i := range words[:itemListsOffset] {
 				words[i] = legacyInt32(0x96000000 + uint32(i))
 			}
+			theme := (*mapgenThemeRecord)(unsafe.Pointer(&words[0]))
 			*line = 0
-			if got := mapgenReadThemeSections(&words, file); got != sample.Accepted {
+			if got := mapgenReadThemeSections(theme, file); got != sample.Accepted {
 				t.Errorf("accepted = %t, want %t", got, sample.Accepted)
 			}
 			if got, want := *line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
@@ -146,7 +147,7 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 				t.Errorf("%d live allocations, want %d published allocations", len(live), owned)
 			}
 			clear(words[:itemListsOffset])
-			mapgenFreeTheme((*legacyUint32)(unsafe.Pointer(&words[0])))
+			mapgenFreeTheme(theme)
 			if len(live) != 0 {
 				t.Errorf("theme cleanup left %d allocations", len(live))
 			}

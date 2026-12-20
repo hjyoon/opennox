@@ -197,8 +197,9 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 	}
 	return 1
 }
-func mapgenWallJunction(raw *mapgenDecorFloat) legacyInt32 {
-	return mapgenDrawWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)), func(point *mapgenWaypointPoint) bool {
+
+func mapgenWallJunction(source *mapgenWaypointPoint) legacyInt32 {
+	return mapgenDrawWallJunction(source, func(point *mapgenWaypointPoint) bool {
 		var wall unsafe.Pointer
 		return lookupMapgenWall(point, &wall) != 0
 	}, func(point *mapgenWaypointPoint, direction legacyInt32) legacyInt32 {

@@ -56,37 +56,50 @@ func mapgenWalkRoomBoundary(room *mapgenRoomGeometry, corner func(*mapgenWaypoin
 	}
 }
 
-func mapgenAdjacentRoomEdge(room, neighbor *mapgenRoomGeometry, direction legacyInt32) (start [2]mapgenDecorFloat, axis int, far bool) {
+func mapgenAdjacentRoomEdge(room, neighbor *mapgenRoomGeometry, direction legacyInt32) (start [2]mapgenDecorFloat, axis, crossBound int) {
 	axis = int(direction / 2)
-	cross := 1 - axis
-	edge := cross
-	far = direction == 1 || direction == 2
-	if far {
-		edge += 2
+	crossAxis := 1 - axis
+	crossBound = crossAxis
+	if direction == 1 || direction == 2 {
+		crossBound += mapgenBoundMaxX
 	}
 
-	start[cross] = mapgenRoomFloat(room.bounds[edge])
-	start[axis] = mapgenRoomFloat(room.bounds[axis])
-	if candidate := mapgenRoomFloat(neighbor.bounds[axis]); candidate >= start[axis] {
-		start[axis] = candidate
+	start[crossAxis] = mapgenRoomFloat(room.bounds[crossBound])
+	near := float32(mapgenRoomFloat(room.bounds[axis]))
+	if candidate := float32(mapgenRoomFloat(neighbor.bounds[axis])); candidate >= near {
+		near = candidate
 	}
-	return start, axis, far
+	// 00524FB0 and 00525570 copy the cross bound as a DWORD and the
+	// selected near bound through FLD/FSTPS.
+	start[axis] = mapgenDecorFloat(loadX87Float32(near))
+	return start, axis, crossBound
 }
 
 func mapgenReserveAdjacent(raw, other *mapgenDecorByte, direction legacyInt32) legacyInt32 {
 	if raw == nil || other == nil {
 		return 0
 	}
+	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
+	return mapgenWalkAdjacentReservation(room, neighbor, direction,
+		func(point *mapgenWaypointPoint, width, height float32) {
+			at := types.Pointf{X: float32(point.x), Y: float32(point.y)}
+			addMapgenOccupiedRect(unsafe.Pointer(raw), &at, width, height)
+		}, mapgenRemoveWallStrip, mapgenWallJunction)
+}
+
+func mapgenWalkAdjacentReservation(room, neighbor *mapgenRoomGeometry, direction legacyInt32,
+	reserve func(*mapgenWaypointPoint, float32, float32), removeStrip func(*mapgenWaypointPoint, legacyInt32, int),
+	junction func(*mapgenWaypointPoint) legacyInt32) legacyInt32 {
 	if direction < 0 || direction > 3 {
 		return direction
 	}
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
-	start, axis, far := mapgenAdjacentRoomEdge(room, neighbor, direction)
+	const cellSize = float32(mapgenCellSize)
+	start, axis, crossBound := mapgenAdjacentRoomEdge(room, neighbor, direction)
+	crossAxis := 1 - axis
 	reserved := start
-	if far {
-		cross := 1 - axis
-		reserved[cross] = mapgenDecorFloat(float64(reserved[cross]) - mapgenHallCellSize)
+	if crossBound >= mapgenBoundMaxX {
+		reserved[crossAxis] = mapgenDecorFloat(subX87Float32MemoryAndStore(float32(reserved[crossAxis]), cellSize))
 	}
 	short := neighbor
 	if room.cellDimensions[axis] < neighbor.cellDimensions[axis] {
@@ -94,19 +107,24 @@ func mapgenReserveAdjacent(raw, other *mapgenDecorByte, direction legacyInt32) l
 	}
 	size := [2]mapgenDecorFloat{mapgenCellSize, mapgenCellSize}
 	size[axis] = mapgenRoomFloat(short.dimensions[axis])
-	addMapgenOccupiedRect(unsafe.Pointer(raw), (*types.Pointf)(unsafe.Pointer(&reserved)), float32(size[0]), float32(size[1]))
+	span := legacyInt32(short.cellDimensions[axis])
+	reserve(&mapgenWaypointPoint{x: reserved[0], y: reserved[1]}, float32(size[0]), float32(size[1]))
 
 	middle := start
-	middle[axis] = mapgenDecorFloat(float64(middle[axis]) + mapgenHallCellSize)
-	mapgenRemoveWallStrip((*mapgenWaypointPoint)(unsafe.Pointer(&middle)), legacyInt32(short.cellDimensions[axis]-1), axis)
-	mapgenWallJunction(&start[0])
+	middle[axis] = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(middle[axis]), cellSize))
+	removeStrip(&mapgenWaypointPoint{x: middle[0], y: middle[1]}, span-1, axis)
+	junction(&mapgenWaypointPoint{x: start[0], y: start[1]})
 
-	end := start
-	end[axis] = mapgenRoomFloat(room.bounds[axis+2])
-	if candidate := mapgenRoomFloat(neighbor.bounds[axis+2]); candidate <= end[axis] {
-		end[axis] = candidate
+	// Read the live cross bound and both upper bounds after the first junction.
+	// The x87 compare selects the neighbor when the upper bounds are equal or unordered.
+	upper := float32(mapgenRoomFloat(room.bounds[axis+mapgenBoundMaxX]))
+	if candidate := float32(mapgenRoomFloat(neighbor.bounds[axis+mapgenBoundMaxX])); !(candidate > upper) {
+		upper = candidate
 	}
-	return mapgenWallJunction(&end[0])
+	var end [2]mapgenDecorFloat
+	end[axis] = mapgenDecorFloat(loadX87Float32(upper))
+	end[crossAxis] = mapgenRoomFloat(room.bounds[crossBound])
+	return junction(&mapgenWaypointPoint{x: end[0], y: end[1]})
 }
 
 func mapgenPlaceDoorObject(position *mapgenWaypointPoint, direction legacyInt32) {
@@ -156,19 +174,29 @@ func mapgenPlaceRoomDoor(raw *mapgenDecorByte, point *mapgenWaypointPoint, span 
 }
 
 func mapgenPlaceDoorBetweenRooms(raw, other *mapgenDecorByte, direction legacyInt32) {
-	if raw == nil || other == nil || direction < 0 || direction > 3 {
+	if raw == nil || other == nil {
 		return
 	}
 	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
 	neighbor := (*mapgenRoomGeometry)(unsafe.Pointer(other))
+	mapgenWalkAdjacentDoor(room, neighbor, direction, func(point *mapgenWaypointPoint, span legacyInt32, axis int, double bool) legacyInt32 {
+		return mapgenPlaceRoomDoor(raw, point, span, axis, double)
+	})
+}
+
+func mapgenWalkAdjacentDoor(room, neighbor *mapgenRoomGeometry, direction legacyInt32,
+	place func(*mapgenWaypointPoint, legacyInt32, int, bool) legacyInt32) {
+	if direction < 0 || direction > 3 {
+		return
+	}
 	start, axis, _ := mapgenAdjacentRoomEdge(room, neighbor, direction)
 	span := legacyInt32(min(room.cellDimensions[axis], neighbor.cellDimensions[axis]))
 	if span < 2 {
 		return
 	}
-	point := (*mapgenWaypointPoint)(unsafe.Pointer(&start))
-	if span == 2 || mapgenPlaceRoomDoor(raw, point, span, axis, true) == 0 {
-		mapgenPlaceRoomDoor(raw, point, span, axis, false)
+	point := mapgenWaypointPoint{x: start[0], y: start[1]}
+	if span == 2 || place(&point, span, axis, true) == 0 {
+		place(&point, span, axis, false)
 	}
 }
 

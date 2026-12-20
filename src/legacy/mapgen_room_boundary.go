@@ -4,6 +4,7 @@ package legacy
 #include "GAME4_2.h"
 */
 import "C"
+import "unsafe"
 
 //export nox_mapgenGenerateRoomNative_524E00
 func nox_mapgenGenerateRoomNative_524E00(theme, room *C.uint8_t) {
@@ -27,5 +28,5 @@ func sub_524FB0(room, neighbor, direction C.int) C.int {
 
 //export sub_5253B0
 func sub_5253B0(raw *C.float) C.int {
-	return mapgenWallJunction(raw)
+	return mapgenWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)))
 }

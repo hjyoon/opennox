@@ -5,6 +5,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 00529C40 preserves these per-monster flags when merging defaults.
+const monsterSavedStatus529C40 = object.MonStatusHoldYourGround | object.MonStatusCanSeeFriends |
+	object.MonStatusCanHealSelf | object.MonStatusCanHealOthers | object.MonStatusAlwaysRun | object.MonStatusNeverRun
+
 func monsterOnSpawnNative529BC0(obj *server.Object, getServer func() *server.Server) {
 	if obj == nil {
 		return
@@ -26,11 +30,11 @@ func monsterOnSpawnNative529BC0(obj *server.Object, getServer func() *server.Ser
 	if byte(ud.DefinitionLoadOptions) == 1 {
 		ud.StatusFlags = def.DefaultStatusFlags
 	} else {
-		const mutable = object.MonsterStatus((1<<22)-1) &^ object.MonsterStatus(0x19c40)
-		ud.StatusFlags = ud.StatusFlags&^mutable | def.DefaultStatusFlags&mutable
+		const inherited = ((object.MonStatusFrustrated << 1) - 1) &^ monsterSavedStatus529C40
+		ud.StatusFlags = ud.StatusFlags&^inherited | def.DefaultStatusFlags&inherited
 	}
-	if ud.StatusFlags&0x20 == 0 {
-		ud.StatusFlags &^= 0x1800
+	if !ud.StatusFlags.Has(object.MonStatusCanCastSpells) {
+		ud.StatusFlags &^= object.MonStatusCanHealSelf | object.MonStatusCanHealOthers
 	}
 	if byte(ud.UseDefaultRetreatLevel) == 1 {
 		ud.RetreatLevel = def.RetreatHealthRatio

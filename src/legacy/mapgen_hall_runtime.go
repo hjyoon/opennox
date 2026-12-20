@@ -2,8 +2,6 @@ package legacy
 
 import "unsafe"
 
-const mapgenHallCellSize = 32.526913
-
 func mapgenIsHall(kind uint32) bool {
 	return kind >= 2 && kind <= 5
 }

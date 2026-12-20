@@ -4,10 +4,13 @@ package legacy
 #include "GAME4_2.h"
 */
 import "C"
+import "unsafe"
 
 //export sub_526260
 func sub_526260(raw *C.uint8_t, destination *C.float) C.longlong {
-	return C.longlong(mapgenPositionPrefabRoom(raw, destination))
+	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+	point := (*mapgenWaypointPoint)(unsafe.Pointer(destination))
+	return C.longlong(mapgenPositionPrefabRoom(room, point))
 }
 
 //export nox_xxx_mapGenPrefabMkRoom_526100

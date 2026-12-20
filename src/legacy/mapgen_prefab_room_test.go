@@ -3,6 +3,7 @@
 package legacy
 
 import (
+	"math"
 	"testing"
 	"unsafe"
 
@@ -39,13 +40,23 @@ func TestMapgenPrefabStartConsumesWrittenPositions(t *testing.T) {
 	})
 	*order = [5]uint32{1, 2, 3, 4, 0}
 	*cursor = 0
-	for step, want := range [5][2]int32{{2, -15}, {29, -9}, {-30, 13}, {-3, -4}, {1, 3}} {
+	// GAME.EXE 00526260 results for these consecutive slots.
+	want := [...]struct {
+		world [2]uint32
+		yCell int64
+	}{
+		{[2]uint32{0x42821b8f, 0xc3f3f3ac}, -15},
+		{[2]uint32{0x446bd1f3, 0xc3925f00}, -9},
+		{[2]uint32{0xc473f3ac, 0x43d36cc8}, 13},
+		{[2]uint32{0xc2c32956, 0xc3021b8f}, -4},
+		{[2]uint32{0x42021b8f, 0x42c32956}, 3},
+	}
+	for step, expected := range want {
 		world, y := mapgenPrefabRoomStartFixture(raw)
-		const cell = 32.526913
-		expected := [2]float32{float32(float64(want[0]) * cell), float32(float64(want[1]) * cell)}
-		if world != expected || y != int64(want[1]) || *cursor != uint32(step+1) {
-			t.Fatalf("step %d: origin %v, Y cell %d, cursor %d, want %v, %d, %d",
-				step, world, y, *cursor, expected, want[1], step+1)
+		origin := [2]uint32{math.Float32bits(world[0]), math.Float32bits(world[1])}
+		if origin != expected.world || y != expected.yCell || *cursor != uint32(step+1) {
+			t.Fatalf("step %d: origin %08x, Y cell %d, cursor %d, want %08x, %d, %d",
+				step, origin, y, *cursor, expected.world, expected.yCell, step+1)
 		}
 	}
 }

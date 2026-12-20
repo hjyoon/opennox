@@ -159,26 +159,44 @@ func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
 	}
 	mapgenStorePrefabStartPositions(positions[:written])
 }
-func mapgenPositionPrefabRoom(raw *mapgenDecorByte, destination *mapgenDecorFloat) int64 {
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+
+// mapgenPositionPrefabRoom copies and snaps the next shuffled start. GAME.EXE 00526260.
+func mapgenPositionPrefabRoom(room *mapgenRoomGeometry, destination *mapgenWaypointPoint) int64 {
 	next := memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC)
 	index := memmap.Uint32(0x5D4594, mapgenPrefabStartOrderOffset_833AB8+4*uintptr(*next))
 	slots := mapgenPrefabStartCells()
-	start := [2]float32{math.Float32frombits(*slots[2*index]), math.Float32frombits(*slots[2*index+1])}
+	// The output can share storage with a start coordinate or the room dimensions.
+	destination.x = mapgenRoomFloat(legacyUint32(*slots[2*index]))
+	destination.y = mapgenRoomFloat(legacyUint32(*slots[2*index+1]))
 	*next++
-	output := (*[2]mapgenDecorFloat)(unsafe.Pointer(destination))
-	var cell int64
-	for axis, position := range start {
-		extent := float64(mapgenRoomFloat(room.dimensions[axis]))
-		centered := float32(float64(position) - 0.5*extent)
-		cell = x87TruncQword(float64(centered) * 0.030743772)
-		output[axis] = mapgenDecorFloat(float64(int32(cell)) * mapgenHallCellSize)
+	destination.x = mapgenCenterPrefabCoordinate(destination.x, mapgenRoomFloat(room.dimensions[0]))
+	destination.y = mapgenCenterPrefabCoordinate(destination.y, mapgenRoomFloat(room.dimensions[1]))
+	destination.x, _ = mapgenSnapPrefabCoordinate(destination.x)
+	var yCell int64
+	destination.y, yCell = mapgenSnapPrefabCoordinate(destination.y)
+	return yCell
+}
+
+func mapgenCenterPrefabCoordinate(start, extent mapgenDecorFloat) mapgenDecorFloat {
+	half := mulFloat64TowardZero(loadX87Float32(float32(extent)), 0.5)
+	// FSUBR computes start minus half of the extent and preserves a NaN's sign.
+	if !math.IsNaN(half) {
+		half = -half
 	}
-	return cell
+	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(half, float32(start))))
+}
+
+func mapgenSnapPrefabCoordinate(center mapgenDecorFloat) (mapgenDecorFloat, int64) {
+	scaled := mulFloat64TowardZero(loadX87Float32(float32(center)), mapgenWorldToCellScale)
+	cell := x87TruncQword(scaled)
+	// 005262C0 and 005262DE load only the signed low 32 bits for the world coordinate.
+	world := mulFloat64TowardZero(float64(int32(cell)), mapgenCellSize)
+	return mapgenDecorFloat(storeFloat32TowardZero(world)), cell
 }
 
 func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
-	grid := x87TruncQwordLow(float64(size)*0.030743772 + 0.5)
+	scaled := mulFloat64TowardZero(loadX87Float32(size), mapgenWorldToCellScale)
+	grid := x87TruncQwordLow(addX87Float32Memory(scaled, 0.5))
 	return legacyInt32(4*maxMarkerCount + uint32(grid))
 }
 
@@ -196,7 +214,7 @@ func makeMapgenPrefabRoom(theme, raw *mapgenDecorByte) legacyInt32 {
 	prefab.room = mapgenRegisterListedRoom((*mapgenRoomListNode)(room))
 	native := (*mapgenDecorByte)(room)
 	var position mapgenWaypointPoint
-	mapgenPositionPrefabRoom(native, &position.x)
+	mapgenPositionPrefabRoom((*mapgenRoomGeometry)(room), &position)
 	setMapgenRoomPosBits((*legacyUint32)(room), &position)
 
 	blocker := findMapgenRoomAt(native)

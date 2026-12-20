@@ -172,19 +172,24 @@ func mapgenPreviousSortedRoom(room *mapgenRankedRoom) *mapgenRankedRoom {
 func (room *mapgenRankedRoom) eachNeighbor(visit func(*mapgenRankedRoom)) {
 	for direction := range room.links {
 		row := &room.links[direction]
-		for _, token := range row[:min(int(room.counts[direction]), len(row))] {
-			if neighbor := mapgenRankedRoomByToken(token); neighbor != nil {
+		// 00525AB6 and 00525C65 reload the current count after visiting a neighbor.
+		for slot := 0; slot < min(int(room.counts[direction]), len(row)); slot++ {
+			if neighbor := mapgenRankedRoomByToken(row[slot]); neighbor != nil {
 				visit(neighbor)
 			}
 		}
 	}
 }
 
-// GAME.EXE computes the diagonal on the x87 stack and stores a float
-// only after adding the accumulated distance.
-func mapgenRoomDiagonal(width, height float32) float64 {
-	w, h := float64(width), float64(height)
-	return math.Sqrt(w*w + h*h)
+// 00525A26 widens both dimensions before squaring and taking the square root.
+func mapgenRoomDiagonal_525A26(width, height float32) float64 {
+	w, h := loadX87Float32(width), loadX87Float32(height)
+	if math.IsNaN(w) || math.IsNaN(h) {
+		// Both operands have already been quieted by the native FLD operations.
+		value, _ := x87Float32MemoryNaN(w, float32(h))
+		return value
+	}
+	return sqrtFloat64TowardZero(addFloat64TowardZero(w*w, h*h))
 }
 
 func mapgenRoomEdgeDistance(parent *mapgenRankedRoom, accumulated float32) float64 {
@@ -193,28 +198,51 @@ func mapgenRoomEdgeDistance(parent *mapgenRankedRoom, accumulated float32) float
 	}
 	switch parent.kind {
 	case 1:
-		return mapgenRoomDiagonal(math.Float32frombits(uint32(parent.dimensions[0])), math.Float32frombits(uint32(parent.dimensions[1])))
+		width := math.Float32frombits(uint32(parent.dimensions[0]))
+		height := math.Float32frombits(uint32(parent.dimensions[1]))
+		return mapgenRoomDiagonal_525A26(width, height)
 	case 2, 3:
-		return float64(math.Float32frombits(uint32(parent.dimensions[1])))
+		return loadX87Float32(math.Float32frombits(uint32(parent.dimensions[1])))
 	case 4, 5:
-		return float64(math.Float32frombits(uint32(parent.dimensions[0])))
+		return loadX87Float32(math.Float32frombits(uint32(parent.dimensions[0])))
 	default:
-		return float64(accumulated)
+		return loadX87Float32(accumulated)
 	}
 }
 
 func mapgenComputeRoomDistances(room, parent *mapgenRankedRoom, distance float32) {
+	walkMapgenRoomDistances_5259F0(room, parent, distance, nil)
+}
+
+type mapgenNaNDistanceVisit struct {
+	room     *mapgenRankedRoom
+	previous *mapgenNaNDistanceVisit
+}
+
+func walkMapgenRoomDistances_5259F0(room, parent *mapgenRankedRoom, distance float32, nanPath *mapgenNaNDistanceVisit) {
 	if room == nil {
 		return
 	}
 	setMapgenProgress(0x9C)
-	candidate := float32(mapgenRoomEdgeDistance(parent, distance) + float64(distance))
-	if room.visit == 1 && !(candidate < room.distance) {
+	// 00525A42 adds the single-precision input before the store at 00525A53.
+	candidate := storeFloat32TowardZero(addX87Float32Memory(mapgenRoomEdgeDistance(parent, distance), distance))
+	// 00525A67 also updates the room on an unordered comparison.
+	if room.visit == 1 && candidate >= room.distance {
 		return
+	}
+	if math.IsNaN(float64(candidate)) {
+		// A NaN propagates along the path. Stop the branch when it would
+		// process the same room again with a NaN in the current traversal.
+		for visit := nanPath; visit != nil; visit = visit.previous {
+			if visit.room == room {
+				return
+			}
+		}
+		nanPath = &mapgenNaNDistanceVisit{room: room, previous: nanPath}
 	}
 	room.distance, room.visit = candidate, 1
 	room.eachNeighbor(func(neighbor *mapgenRankedRoom) {
-		mapgenComputeRoomDistances(neighbor, room, candidate)
+		walkMapgenRoomDistances_5259F0(neighbor, room, candidate, nanPath)
 	})
 }
 

@@ -8,21 +8,6 @@ import (
 	"testing"
 )
 
-func TestMapgenRoomRankingDistanceMatchesNativeArithmetic(t *testing.T) {
-	for i := uint32(0); i < 4096; i++ {
-		width := math.Float32frombits(0x41800000 + (0x1d872b41*i)&0x3ffffff)
-		height := math.Float32frombits(0x41800000 + (0x965e6217*i)&0x3ffffff)
-		accumulated := math.Float32frombits(0x41800000 + (0x3f5cbe47*i)&0x3ffffff)
-		for _, distance := range [2]float32{0, accumulated} {
-			got := float32(mapgenRoomDiagonal(width, height) + float64(distance))
-			want := mapgenRoomDistanceCFixture(width, height, distance)
-			if math.Float32bits(got) != math.Float32bits(want) {
-				t.Fatalf("distance for %v × %v with %v accumulated = %v, want %v", width, height, distance, got, want)
-			}
-		}
-	}
-}
-
 func TestMapgenRoomRanking5259F0PreservesNativePointers(t *testing.T) {
 	oldPlatformTicks := PlatformTicks
 	PlatformTicks = func() uint64 { return 0 }

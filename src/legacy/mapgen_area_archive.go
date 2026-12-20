@@ -352,20 +352,29 @@ func lookupMapgenArchiveRecord_5029A0(name *byte) int32 {
 	}
 }
 
+func mapgenArchiveIndexValid(index int32) bool {
+	return index >= 0 && index < int32(mapArchive.archiveRecordCount)
+}
+
 // selectMapgenArchiveRecord_502D70 prepares the selected area.
 // GAME.EXE PE32 file offset 0x102D70.
 func selectMapgenArchiveRecord_502D70(index int32) int32 {
-	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	return selectMapgenArchiveRecordWithLoader_502D70(index, loadMapgenAreaRecord)
+}
+
+func selectMapgenArchiveRecordWithLoader_502D70(index int32, load func(int32) int32) int32 {
+	if !mapgenArchiveIndexValid(index) {
 		return 0
 	}
 	mapArchive.selectedArchiveIndex = uint32(index)
-	return int32(bool2int(loadMapgenAreaRecord(index) == 0))
+	// The original selection entry returns 1 when a valid selection fails to load.
+	return int32(bool2int(load(index) == 0))
 }
 
 // seekMapgenArchiveRecord_502E10 seeks using the file offset at record +0x48.
 // GAME.EXE PE32 file offset 0x102E10.
 func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
-	if mapStaging.archiveHandle == nil || index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	if mapStaging.archiveHandle == nil || !mapgenArchiveIndexValid(index) {
 		return nil
 	}
 	record := mapgenArchiveRecordAt(uint32(index))
@@ -375,33 +384,51 @@ func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
 }
 
 func mapgenArchiveWidth_502E70(index int32) float64 {
-	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	if !mapgenArchiveIndexValid(index) {
 		return -1
 	}
 	return float64(mapgenArchiveRecordAt(uint32(index)).width())
 }
 
 func mapgenArchiveHeight_502EA0(index int32) float64 {
-	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	if !mapgenArchiveIndexValid(index) {
 		return -1
 	}
 	return float64(mapgenArchiveRecordAt(uint32(index)).height())
 }
 
+type mapgenAreaLoadOps503830 struct {
+	freeStaging func()
+	open        func() bool
+	seek        func(int32) bool
+	read        func() bool
+	close       func()
+}
+
 func loadMapgenAreaRecord(index int32) int32 {
-	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	return loadMapgenAreaRecordWithOps_503830(index, mapgenAreaLoadOps503830{
+		freeStaging: func() { GetServer().FreeMapStaging_503F40() },
+		open:        func() bool { return openMapgenArchive_502DA0((*byte)(mapStaging.archivePath)) != 0 },
+		seek:        func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
+		read:        mapgenLoadCurrent503830,
+		close:       func() { closeMapgenArchive_502DF0() },
+	})
+}
+
+func loadMapgenAreaRecordWithOps_503830(index int32, ops mapgenAreaLoadOps503830) int32 {
+	if !mapgenArchiveIndexValid(index) {
 		return 0
 	}
-	GetServer().FreeMapStaging_503F40()
+	ops.freeStaging()
 	resetStagedMapLoadSentinel_75ADE8()
 	mapArchive.compiledScriptSize_75AE30 = 0
-	if openMapgenArchive_502DA0((*byte)(mapStaging.archivePath)) == 0 || seekMapgenArchiveRecord_502E10(index) == nil || !mapgenLoadCurrent503830() {
-		closeMapgenArchive_502DF0()
-		return 0
+	var loaded int32
+	if ops.open() && ops.seek(index) && ops.read() {
+		mapStaging.loadedArchiveIndex = uint32(index)
+		mapStaging.placementFlag = 0
+		mapArchive.selectedArchiveIndex = uint32(index)
+		loaded = 1
 	}
-	mapStaging.loadedArchiveIndex = uint32(index)
-	mapStaging.placementFlag = 0
-	mapArchive.selectedArchiveIndex = uint32(index)
-	closeMapgenArchive_502DF0()
-	return 1
+	ops.close()
+	return loaded
 }

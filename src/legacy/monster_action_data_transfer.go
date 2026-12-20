@@ -10,7 +10,6 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
@@ -348,17 +347,18 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 		return fmt.Errorf("action name: %w", err)
 	}
 	if cf.ReadOnly() {
-		item.Action = uint32(monsterActionByName528DB0(actionName, 72, ai.ACTION_IDLE))
+		item.Action = uint32(monsterActionByName528DB0(actionName, monsterSavedActionCount, ai.ACTION_IDLE))
 		if actionName == "" {
 			item.Action = 39
 		}
 		item.Args = [4]uintptr{}
 	}
-	action := int(item.Action)
-	if action < 0 || action >= 72 {
+	action := item.Action
+	if action >= monsterSavedActionCount {
 		return fmt.Errorf("invalid action %d", action)
 	}
-	argCount := int(memmap.Uint8(0x587000, uintptr(255604+16*action)))
+	args := monsterSavedActionArgs[action]
+	argCount := len(args)
 	storedCount, err := monsterRWU8(cf, byte(argCount))
 	if err != nil {
 		return fmt.Errorf("argument count: %w", err)
@@ -366,14 +366,13 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 	if cf.ReadOnly() && int(storedCount) != argCount {
 		return fmt.Errorf("action %d argument count %d, want %d", action, storedCount, argCount)
 	}
-	if argCount > 2 {
+	if argCount > len(item.Args)/2 {
 		return fmt.Errorf("action %d argument count %d exceeds native slots", action, argCount)
 	}
-	for i := 0; i < argCount; i++ {
+	for i, kind := range args {
 		slot := 2 * i
-		kind := memmap.Uint32(0x587000, uintptr(255608+4*(i+4*action)))
 		switch kind {
-		case 0:
+		case monsterActionArgPoint:
 			// A PE32 vector is one eight-byte I/O/CRC item, not two
 			// scalar items or two native-width uintptrs.
 			var buf [8]byte
@@ -402,7 +401,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 			}
 			item.Args[slot] = uintptr(binary.LittleEndian.Uint32(buf[:4]))
 			item.Args[slot+1] = uintptr(binary.LittleEndian.Uint32(buf[4:]))
-		case 1:
+		case monsterActionArgObject:
 			id := int32(0)
 			if !cf.ReadOnly() {
 				if target := item.ArgObj(slot); target != nil {
@@ -417,7 +416,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 				objectIDs[i] = id
 				item.Args[slot] = 0
 			}
-		case 2:
+		case monsterActionArgWaypoint:
 			ind := uint32(0)
 			if !cf.ReadOnly() && item.Args[slot] != 0 {
 				ind = legacyActionWaypointIndex(item.Args[slot])
@@ -430,13 +429,13 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 				waypointIDs[i] = ind
 				item.Args[slot] = 0
 			}
-		case 3, 4, 6:
+		case monsterActionArgNumber, monsterActionArgDistance, monsterActionArgWord32:
 			value, e := monsterRWU32(cf, uint32(item.Args[slot]))
 			if e != nil {
 				return fmt.Errorf("argument %d kind %d: %w", i, kind, e)
 			}
 			item.Args[slot] = uintptr(value)
-		case 5:
+		case monsterActionArgFrame:
 			value, e := monsterRWU32(cf, uint32(item.Args[slot]))
 			if e != nil {
 				return fmt.Errorf("frame argument %d: %w", i, e)
@@ -445,7 +444,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 				value = monsterShiftFrame528DB0(value, delta)
 			}
 			item.Args[slot] = uintptr(value)
-		case 7:
+		case monsterActionArgByte:
 			value, e := monsterRWU8(cf, byte(item.Args[slot]))
 			if e != nil {
 				return fmt.Errorf("byte argument %d: %w", i, e)

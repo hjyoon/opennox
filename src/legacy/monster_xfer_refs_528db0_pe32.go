@@ -3,7 +3,7 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -22,23 +22,18 @@ func resolveLegacyMonsterRefs528DB0(obj *server.Object) {
 	for i := 0; i < int(ud.PathTraversalCount) && i < len(refs.TraversalScriptIDs); i++ {
 		refs.TraversalScriptIDs[i] = int32(ud.PathTraversalNetCodes[i])
 	}
-	if int32(obj.ObjFlags) >= 0 && ud.AIStackIndex >= 0 {
+	if !obj.ObjFlags.Has(object.FlagMarked) && ud.AIStackIndex >= 0 {
 		for i := 0; i <= int(ud.AIStackIndex) && i < len(refs.AIObjects); i++ {
 			item := &ud.AIStack[i]
-			action := int(item.Action)
-			if action < 0 || action >= 72 {
+			if item.Action >= monsterSavedActionCount {
 				continue
 			}
-			argCount := int(memmap.Uint8(0x587000, uintptr(255604+16*action)))
-			if argCount > 2 {
-				argCount = 2
-			}
-			for j := 0; j < argCount; j++ {
+			for j, kind := range monsterSavedActionArgs[item.Action] {
 				slot := 2 * j
-				switch memmap.Uint32(0x587000, uintptr(255608+4*(j+4*action))) {
-				case 1:
+				switch kind {
+				case monsterActionArgObject:
 					refs.AIObjects[i][j] = int32(item.Args[slot])
-				case 2:
+				case monsterActionArgWaypoint:
 					refs.AIWaypoints[i][j] = uint32(item.Args[slot])
 				}
 			}

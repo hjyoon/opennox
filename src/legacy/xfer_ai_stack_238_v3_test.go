@@ -4,7 +4,6 @@ package legacy
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -18,7 +17,6 @@ import (
 	"unsafe"
 
 	crypt "github.com/opennox/noxcrypt"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -31,45 +29,13 @@ var stackPatterns238 = [3][4]uint32{
 	{0x7fc12345, 0x80000000, 0xff812345, 1},
 }
 
-func setupStackMetadata238(t *testing.T) {
-	t.Helper()
-	// Unit tests do not run the game's blobdata.Init startup. Load only
-	// its integer argument metadata, then restore the exact prior bytes.
-	data, err := os.ReadFile(filepath.Join("..", "common", "memmap", "nox", "blobdata", "blob_587000.dat"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	const offset, size = 255600, 72 * 16
-	if len(data) < offset+size {
-		t.Fatal("shipped argument metadata is truncated")
-	}
-	table := data[offset : offset+size]
-	if fmt.Sprintf("%x", sha256.Sum256(table)) != "ef279ed82cc7e33ded38130998e24b6a3df1e75c2066bcef3c446346a6cc17fd" {
-		t.Fatal("shipped argument metadata differs from the original PE table")
-	}
-	destination := unsafe.Slice((*byte)(memmap.PtrOff(0x587000, offset)), size)
-	previous := append([]byte(nil), destination...)
-	t.Cleanup(func() { copy(destination, previous) })
-	copy(destination, table)
-}
-
-func stackKinds238(action uint32) []uint32 {
-	n := int(memmap.Uint8(0x587000, uintptr(255604+16*action)))
-	out := make([]uint32, n)
-	for i := range out {
-		out[i] = memmap.Uint32(0x587000, uintptr(255608+4*(i+4*int(action))))
-	}
-	return out
-}
-
-func stackChunks238(action uint32, pattern int, refs bool) ([][]byte, int, int) {
+func stackChunks238(action uint32, kinds []uint32, pattern int, refs bool) ([][]byte, int, int) {
 	name := ai.ActionType(action).String()
 	if action == 39 {
 		// The original stack name table has an unnamed slot at 39. Keep
 		// this wire representation separate from String's diagnostic text.
 		name = ""
 	}
-	kinds := stackKinds238(action)
 	out := append(xferStringChunks237(name, true), []byte{byte(len(kinds))})
 	vectorIndex, vectorOffset := -1, -1
 	for i, kind := range kinds {
@@ -102,12 +68,12 @@ func stackChunks238(action uint32, pattern int, refs bool) ([][]byte, int, int) 
 	return out, vectorIndex, vectorOffset
 }
 
-func stackWriteItem238(action uint32, pattern int, refs bool, obj *server.Object, wp *server.Waypoint) server.AIStackItem {
+func stackWriteItem238(action uint32, kinds []uint32, pattern int, refs bool, obj *server.Object, wp *server.Waypoint) server.AIStackItem {
 	item := server.AIStackItem{Action: action, Started: 0xabcddcba}
 	for i, value := range stackPatterns238[pattern] {
 		item.Args[i] = uintptr(value) | uintptr(0xaabbccdd)<<32
 	}
-	for i, kind := range stackKinds238(action) {
+	for i, kind := range kinds {
 		switch kind {
 		case 1:
 			item.Args[2*i] = 0
@@ -124,11 +90,11 @@ func stackWriteItem238(action uint32, pattern int, refs bool, obj *server.Object
 	return item
 }
 
-func stackExpectedRead238(action uint32, pattern int, refs bool, beforeArgument int) (server.AIStackItem, [2]int32, [2]uint32) {
+func stackExpectedRead238(action uint32, kinds []uint32, pattern int, refs bool, beforeArgument int) (server.AIStackItem, [2]int32, [2]uint32) {
 	item := server.AIStackItem{Action: action, Started: 0xabcddcba}
 	var objects [2]int32
 	var waypoints [2]uint32
-	for i, kind := range stackKinds238(action) {
+	for i, kind := range kinds {
 		if beforeArgument >= 0 && i >= beforeArgument {
 			break
 		}
@@ -214,7 +180,7 @@ func logStackRead238(t *testing.T, payload []byte, crc uint32) {
 }
 
 func TestMonsterAIStackItems238(t *testing.T) {
-	setupStackMetadata238(t)
+	args := originalMonsterActionArguments(t)
 	obj, freeObject := alloc.NewHigh(server.Object{ScriptIDVal: 0x11223344})
 	wp, freeWaypoint := alloc.NewHigh(server.Waypoint{Index: 0x55667788})
 	// alloc.New's value specifies only the allocation's type and size.
@@ -226,14 +192,16 @@ func TestMonsterAIStackItems238(t *testing.T) {
 		t.Fatal("references must exercise native-width pointers")
 	}
 	for action := uint32(0); action < 72; action++ {
+		kinds := args[action]
 		for pattern := range stackPatterns238 {
 			for _, refs := range []bool{false, true} {
 				for _, xor := range []bool{false, true} {
 					for _, mode := range []string{"read", "write"} {
 						t.Run(fmt.Sprintf("mode=%s/action=%d/pattern=%d/refs=%t/xor=%t", mode, action, pattern, refs, xor), func(t *testing.T) {
-							chunks, _, _ := stackChunks238(action, pattern, refs)
+							chunks, _, _ := stackChunks238(action, kinds, pattern, refs)
 							if mode == "write" {
-								item := stackWriteItem238(action, pattern, refs, obj, wp)
+								item := stackWriteItem238(action, kinds, pattern, refs, obj, wp)
+								before := item
 								// The following byte exercises a real next-field CRC
 								// boundary; the original audit applies that same call.
 								chunks = append(chunks, []byte{0x5a})
@@ -243,8 +211,8 @@ func TestMonsterAIStackItems238(t *testing.T) {
 									if err := monsterXferAIStackItem52A440(cf, &item, &objects, &waypoints, 7); err != nil {
 										return err
 									}
-									for i, kind := range stackKinds238(action) {
-										if (kind == 1 || kind == 2) && item.Args[2*i] != stackWriteItem238(action, pattern, refs, obj, wp).Args[2*i] {
+									for i, kind := range kinds {
+										if (kind == 1 || kind == 2) && item.Args[2*i] != before.Args[2*i] {
 											t.Fatal("write truncated a native reference")
 										}
 									}
@@ -269,7 +237,7 @@ func TestMonsterAIStackItems238(t *testing.T) {
 							if err := monsterXferAIStackItem52A440(cf, &item, &objects, &waypoints, 7); err != nil {
 								t.Fatal(err)
 							}
-							wantItem, wantObjects, wantWaypoints := stackExpectedRead238(action, pattern, refs, -1)
+							wantItem, wantObjects, wantWaypoints := stackExpectedRead238(action, kinds, pattern, refs, -1)
 							if item != wantItem || objects != wantObjects || waypoints != wantWaypoints {
 								t.Errorf("decoded = %v/%v/%v; want %v/%v/%v", item, objects, waypoints, wantItem, wantObjects, wantWaypoints)
 							}
@@ -299,10 +267,11 @@ func TestMonsterAIStackItems238(t *testing.T) {
 }
 
 func TestMonsterAIStackPartialVector238(t *testing.T) {
-	setupStackMetadata238(t)
+	args := originalMonsterActionArguments(t)
 	for action := uint32(0); action < 72; action++ {
+		kinds := args[action]
 		for pattern := range stackPatterns238 {
-			chunks, vectorIndex, vectorOffset := stackChunks238(action, pattern, false)
+			chunks, vectorIndex, vectorOffset := stackChunks238(action, kinds, pattern, false)
 			if vectorIndex < 0 {
 				continue
 			}
@@ -335,7 +304,7 @@ func TestMonsterAIStackPartialVector238(t *testing.T) {
 						if !errors.Is(err, cause) || !strings.Contains(fmt.Sprint(err), fmt.Sprintf("argument %d.%d:", vectorIndex, word)) {
 							t.Errorf("partial error = %v; want argument %d.%d wrapping %v", err, vectorIndex, word, cause)
 						}
-						wantItem, wantObjects, wantWaypoints := stackExpectedRead238(action, pattern, false, vectorIndex)
+						wantItem, wantObjects, wantWaypoints := stackExpectedRead238(action, kinds, pattern, false, vectorIndex)
 						wantItem.Started = 0xfeedface
 						if available >= 4 {
 							wantItem.Args[2*vectorIndex] = uintptr(stackPatterns238[pattern][2*vectorIndex])

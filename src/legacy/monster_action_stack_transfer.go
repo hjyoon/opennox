@@ -10,7 +10,6 @@ import (
 	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
@@ -47,31 +46,34 @@ func sub_52A440(_ C.int, record unsafe.Pointer, delta C.int) C.int {
 	if end := bytes.IndexByte(storedName, 0); end >= 0 {
 		storedName = storedName[:end]
 	}
-	item.Action = uint32(monsterActionByName528DB0(string(storedName), 72, ai.ACTION_IDLE))
-	base := 255604 + 16*uintptr(item.Action)
-	count := [1]byte{memmap.Uint8(0x587000, base)}
+	item.Action = uint32(monsterActionByName528DB0(string(storedName), monsterSavedActionCount, ai.ACTION_IDLE))
+	// As in the PE32 table, unused argument kinds have value zero (point).
+	// This compatibility entry uses the count read from the stream.
+	var kinds [len(item.Args) / 2]monsterActionArgKind
+	args := monsterSavedActionArgs[item.Action]
+	copy(kinds[:], args)
+	count := [1]byte{byte(len(args))}
 	legacyActionTransferBytes(count[:])
-	if int(count[0]) > len(item.Args)/2 {
+	if int(count[0]) > len(kinds) {
 		return 0
 	}
-	for i := 0; i < int(count[0]); i++ {
+	for i, kind := range kinds[:count[0]] {
 		slot := i * 2
-		kind := memmap.Uint32(0x587000, base+4+4*uintptr(i))
 		value := uint32(item.Args[slot])
 		width := 4
 		switch kind {
-		case 0:
+		case monsterActionArgPoint:
 			width = 8
-		case 1:
+		case monsterActionArgObject:
 			if !reading && item.Args[slot] != 0 {
 				value = uint32(item.ArgObj(slot).ScriptIDVal)
 			}
-		case 2:
+		case monsterActionArgWaypoint:
 			if !reading && item.Args[slot] != 0 {
 				value = legacyActionWaypointIndex(item.Args[slot])
 			}
-		case 3, 4, 5, 6:
-		case 7:
+		case monsterActionArgNumber, monsterActionArgDistance, monsterActionArgFrame, monsterActionArgWord32:
+		case monsterActionArgByte:
 			width = 1
 		default:
 			return C.int(kind)
@@ -84,7 +86,7 @@ func sub_52A440(_ C.int, record unsafe.Pointer, delta C.int) C.int {
 			continue
 		}
 		value = binary.LittleEndian.Uint32(data[:4])
-		if kind == 5 {
+		if kind == monsterActionArgFrame {
 			value = uint32(max(shiftedMonsterActionFrame(value, int32(delta)), 1))
 		}
 		item.Args[slot] = uintptr(value)

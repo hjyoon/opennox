@@ -3,7 +3,7 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -33,7 +33,7 @@ func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRe
 		}
 	}
 	ud.CurrentEnemy = srv.ObjectByScriptID4ECF10(refs.Current)
-	if int32(obj.ObjFlags) >= 0 {
+	if !obj.ObjFlags.Has(object.FlagMarked) {
 		resolveMonsterActionRefs52BAF0(obj, refs)
 	}
 	if target := srv.ObjectByScriptID4ECF10(refs.HeardSourceScriptID); target != nil {
@@ -63,15 +63,13 @@ func resolveMonsterActionRefs52BAF0(obj *server.Object, refs *server.MonsterActi
 	srv := obj.Server()
 	for i := 0; i <= int(update.AIStackIndex) && i < len(update.AIStack); i++ {
 		item := &update.AIStack[i]
-		if item.Action >= 72 {
+		if item.Action >= monsterSavedActionCount {
 			continue
 		}
-		descriptor := 16 * uintptr(item.Action)
-		argCount := int32(memmap.Uint32(0x587000, 255604+descriptor))
-		for j := 0; j < int(argCount) && j < len(item.Args)/2; j++ {
+		for j, kind := range monsterSavedActionArgs[item.Action] {
 			slot := 2 * j
-			switch memmap.Uint32(0x587000, 255608+descriptor+4*uintptr(j)) {
-			case 1:
+			switch kind {
+			case monsterActionArgObject:
 				id := int32(item.Args[slot])
 				if refs != nil {
 					id = refs.AIObjects[i][j]
@@ -80,7 +78,7 @@ func resolveMonsterActionRefs52BAF0(obj *server.Object, refs *server.MonsterActi
 				if id != 0 {
 					item.Args[slot] = uintptr(unsafe.Pointer(srv.ObjectByScriptID4ECF10(id)))
 				}
-			case 2:
+			case monsterActionArgWaypoint:
 				index := uint32(item.Args[slot])
 				if refs != nil {
 					index = refs.AIWaypoints[i][j]

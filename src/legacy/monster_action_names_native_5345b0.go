@@ -12,7 +12,7 @@ func monsterSelectedActionNameNative5345B0(action uint32) string {
 }
 
 func monsterActionNameNative534650(action uint32) (string, bool) {
-	if action >= 72 {
+	if action >= monsterSavedActionCount {
 		return "", false
 	}
 	// GAME.EXE's slot 39 points at an empty BSS string. String() retains

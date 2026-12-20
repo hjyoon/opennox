@@ -13,6 +13,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -90,6 +91,9 @@ LINKDATA
 Gate42
 END
 SPELL_SET
+fiReBall
+UnrecognizedMapgenSpell
+hasTe
 END
 PREFAB
 IGNORED
@@ -147,9 +151,12 @@ END
 			addresses := map[string]uintptr{"theme": got.themeAddress, "name": got.nameAddress}
 			if tc.wantSuccess {
 				if got.words[0] != 1 || got.words[1] != 17 || got.words[14] != 1 || got.words[15] != 0 || got.words[16] != 0x40300000 || got.words[18] != 9 ||
-					got.words[134] != 12 || got.words[135] != 34 || got.words[136] != 56 || got.words[118] != 1 || got.words[69] != 0 || got.words[274] != 0 ||
+					got.words[134] != 12 || got.words[135] != 34 || got.words[136] != 56 || got.words[118] != 1 || got.words[69] != 0 ||
 					got.words[23] != 1 || got.words[31] != 1 || got.roomName != "RoomBase" || got.hallName != "HallBase" || got.exitName != "ExitN" || got.linkData != "Gate42" {
 					t.Fatalf("encrypted theme fields/graph changed: %+v", got)
+				}
+				if got.words[274] != 2 || got.words[137] != uint32(spell.SPELL_FIREBALL) || got.words[138] != uint32(spell.SPELL_HASTE) {
+					t.Fatalf("spell set count=%d IDs=%v", got.words[274], got.words[137:139])
 				}
 				if got.words[21] != 2 || got.prefabNames != [2]string{"OptionalPrefab", "RequiredPrefab"} || got.prefabRequired != [2]uint32{0, 1} {
 					t.Fatalf("prefab list count=%d names=%q required=%v", got.words[21], got.prefabNames, got.prefabRequired)

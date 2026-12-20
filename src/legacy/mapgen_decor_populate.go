@@ -86,11 +86,17 @@ type mapGenDecorModifierSet struct {
 }
 
 type mapgenDecorPopulationTheme struct {
-	_         [0x44C]byte
-	modifiers [2]mapGenDecorModifierSet
+	_          [0x224]byte
+	spellIDs   [137]uint32 // 0x224
+	spellCount uint32      // 0x448
+	modifiers  [2]mapGenDecorModifierSet
 }
 
-var _ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.modifiers)]byte{}
+var (
+	_ [0x224]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellIDs)]byte{}
+	_ [0x448]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.spellCount)]byte{}
+	_ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.modifiers)]byte{}
+)
 
 type mapGenDecorPlacement struct {
 	roll      func(int32, int32) int32

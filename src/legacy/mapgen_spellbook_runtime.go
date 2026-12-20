@@ -15,9 +15,8 @@ type mapGenSpellbookRuntime5220E0 struct {
 	finish   func(*server.Object, byte)
 }
 
-func mapGenMakeSpellbook5220E0(theme unsafe.Pointer, name func() string, runtime mapGenSpellbookRuntime5220E0) *server.Object {
-	count := (*uint32)(unsafe.Add(theme, mapGenThemeSpellCountOffset5220E0))
-	if *count == 0 {
+func mapGenMakeSpellbook5220E0(theme *mapgenDecorPopulationTheme, name func() string, runtime mapGenSpellbookRuntime5220E0) *server.Object {
+	if theme.spellCount == 0 {
 		return nil
 	}
 	book := runtime.allocate()
@@ -29,8 +28,9 @@ func mapGenMakeSpellbook5220E0(theme unsafe.Pointer, name func() string, runtime
 	if name() == "*" {
 		// The allocator can replace the count. The original reads it again
 		// before calling the signed-range map RNG.
-		index := runtime.random(0, int32(*count-1))
-		id = *(*byte)(unsafe.Add(theme, mapGenThemeSpellIDsOffset5220E0+int(index)*mapGenThemeSpellStride5220E0))
+		index := runtime.random(0, int32(theme.spellCount-1))
+		// GAME.EXE 00522153 reads the first byte of the selected DWORD.
+		id = *(*byte)(unsafe.Add(unsafe.Pointer(&theme.spellIDs[0]), int(index)*int(unsafe.Sizeof(theme.spellIDs[0]))))
 	} else {
 		id = byte(runtime.spellID())
 		if id == 0 {
@@ -52,7 +52,7 @@ func mapGenFinishSpellbook527DB0(unit *server.Object, id byte, transfersSpellRew
 
 func makeMapgenSpellbook(theme unsafe.Pointer, name *byte) *server.Object {
 	binding := GetServer().S()
-	return mapGenMakeSpellbook5220E0(theme, func() string { return alloc.GoString(name) }, mapGenSpellbookRuntime5220E0{
+	return mapGenMakeSpellbook5220E0((*mapgenDecorPopulationTheme)(theme), func() string { return alloc.GoString(name) }, mapGenSpellbookRuntime5220E0{
 		allocate: func() *server.Object { return binding.NewObjectByTypeID("SpellBook") },
 		release:  func(unit *server.Object) { binding.Objs.FreeObject(unit) },
 		random:   mapgenRandomRange,

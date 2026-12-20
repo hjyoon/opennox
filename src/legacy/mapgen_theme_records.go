@@ -20,12 +20,6 @@ func mapgenSpellIDByName(name string) int32 {
 	return int32(id)
 }
 
-const (
-	mapGenThemeSpellCountOffset5220E0 = 1096
-	mapGenThemeSpellIDsOffset5220E0   = 548
-	mapGenThemeSpellStride5220E0      = 4
-)
-
 type mapgenExitDefinition struct {
 	name [60]byte
 	side uint32
@@ -106,17 +100,15 @@ func mapgenReadAlgorithm(raw unsafe.Pointer, file unsafe.Pointer) int32 {
 }
 
 func mapgenReadSpellSet(raw unsafe.Pointer, file unsafe.Pointer) int32 {
-	const maxSpells = 137
-	count := (*uint32)(unsafe.Add(raw, mapGenThemeSpellCountOffset5220E0))
-	list := (*[maxSpells]uint32)(unsafe.Add(raw, mapGenThemeSpellIDsOffset5220E0))
+	theme := (*mapgenDecorPopulationTheme)(raw)
 	token := mapgenTokenScratch()
 	for mapgenReadToken(file, token) != 0 {
-		if mapgenUppercaseToken(alloc.GoString(token)) == "END" || *count >= maxSpells {
+		if mapgenUppercaseToken(alloc.GoString(token)) == "END" || theme.spellCount >= uint32(len(theme.spellIDs)) {
 			return 1
 		}
 		if id := mapgenSpellIDByName(alloc.GoString(token)); id != 0 {
-			list[*count] = uint32(id)
-			*count++
+			theme.spellIDs[theme.spellCount] = uint32(id)
+			theme.spellCount++
 		}
 	}
 	return 0

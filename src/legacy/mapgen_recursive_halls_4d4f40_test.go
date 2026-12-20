@@ -82,8 +82,8 @@ func TestMapgenHallConnectionPointsNative(t *testing.T) {
 	}{
 		{2, [3]float32{30, 30, 30}, [3]float32{20, 80, 23}, [2]float32{20, 80}},
 		{3, [3]float32{30, 30, 30}, [3]float32{80, 20, 77}, [2]float32{}},
-		{4, [3]float32{50, 10, 46}, [3]float32{50, 50, 50}, [2]float32{50, 10}},
-		{5, [3]float32{10, 50, 14}, [3]float32{50, 50, 50}, [2]float32{10, 50}},
+		{4, [3]float32{50, 10, 46}, [3]float32{50, 50, 50}, [2]float32{}},
+		{5, [3]float32{10, 50, 14}, [3]float32{50, 50, 50}, [2]float32{}},
 	} {
 		for _, linked := range []bool{false, true} {
 			got, words, token := mapgenHallPointsFixture(tc.kind, linked)
@@ -92,7 +92,7 @@ func TestMapgenHallConnectionPointsNative(t *testing.T) {
 				want[2] = [2]float32{30, 50}
 			}
 			returns := [2]uint32{math.Float32bits(tc.edges[0]), math.Float32bits(tc.edges[1])}
-			if tc.kind == 3 {
+			if tc.kind != 2 {
 				returns = [2]uint32{token, token}
 			}
 			if token == 0 || got != want || words != returns {

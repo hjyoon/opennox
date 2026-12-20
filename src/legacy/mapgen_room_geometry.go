@@ -37,6 +37,13 @@ type mapgenRoomGeometry struct {
 	bounds         [4]legacyUint32
 }
 
+const (
+	mapgenBoundMinX = iota
+	mapgenBoundMinY
+	mapgenBoundMaxX
+	mapgenBoundMaxY
+)
+
 func updateMapgenRoomRect(room *mapgenRoomGeometry) {
 	maximumX := mapgenRoomBoundBits(room.dimensions[0], room.position[0])
 	room.bounds[0], room.bounds[1] = room.position[0], room.position[1]

@@ -33,32 +33,46 @@ func storeFloat32TowardZero(value float64) float32 {
 	return narrow
 }
 
-// addX87Float32MemoryAndStore performs FLD m32fp, FADD m32fp, and FSTP m32fp.
-func addX87Float32MemoryAndStore(loaded, memory float32) float32 {
-	const (
-		signBit  = 0x80000000
-		infinity = 0x7f800000
-		quietBit = 0x00400000
-	)
-	loadedBits, memoryBits := math.Float32bits(loaded), math.Float32bits(memory)
-	loadedMagnitude, memoryMagnitude := loadedBits&^signBit, memoryBits&^signBit
-	if loadedMagnitude > infinity {
-		// FLD quiets a signaling NaN before FADD sees the memory operand.
-		// Two quiet NaNs use the larger significand and prefer a positive sign on a tie.
-		loadedBits |= quietBit
-		loadedMagnitude |= quietBit
-		if memoryMagnitude < infinity|quietBit || loadedMagnitude > memoryMagnitude ||
-			loadedMagnitude == memoryMagnitude && loadedBits < memoryBits {
-			return math.Float32frombits(loadedBits)
+// FLD m32fp quiets a signaling NaN as it widens the value.
+func loadX87Float32(value float32) float64 {
+	bits := math.Float32bits(value)
+	if bits&0x7fffffff > 0x7f800000 {
+		value = math.Float32frombits(bits | 0x00400000)
+	}
+	return float64(value)
+}
+
+// FADD m32fp combines the loaded value with a binary32 memory operand.
+func addX87Float32Memory(loaded float64, memory float32) float64 {
+	const magnitudeMask = 0x7fffffffffffffff
+	loadedBits := math.Float64bits(loaded)
+	loadedMagnitude := loadedBits & magnitudeMask
+	memoryMagnitude := math.Float32bits(memory) & 0x7fffffff
+	if loadedMagnitude > 0x7ff0000000000000 {
+		if memoryMagnitude < 0x7fc00000 {
+			return loaded
 		}
+		// Two quiet NaNs use the larger significand and prefer a positive sign on a tie.
+		operand := loadX87Float32(memory)
+		operandBits := math.Float64bits(operand)
+		operandMagnitude := operandBits & magnitudeMask
+		if operandMagnitude > loadedMagnitude || operandMagnitude == loadedMagnitude && operandBits < loadedBits {
+			return operand
+		}
+		return loaded
 	}
-	if memoryMagnitude > infinity {
-		return math.Float32frombits(memoryBits | quietBit)
+	if memoryMagnitude > 0x7f800000 {
+		return loadX87Float32(memory)
 	}
-	if loadedMagnitude == infinity && loadedBits^memoryBits == signBit {
-		return math.Float32frombits(signBit | infinity | quietBit)
+	operand := float64(memory)
+	if loadedMagnitude == 0x7ff0000000000000 && loaded == -operand {
+		return math.Float64frombits(0xfff8000000000000)
 	}
-	return storeFloat32TowardZero(addFloat64TowardZero(float64(loaded), float64(memory)))
+	return addFloat64TowardZero(loaded, operand)
+}
+
+func addX87Float32MemoryAndStore(loaded, memory float32) float32 {
+	return storeFloat32TowardZero(addX87Float32Memory(loadX87Float32(loaded), memory))
 }
 
 // Invalid FISTP produces INT64_MIN. The upper bound is exclusive because

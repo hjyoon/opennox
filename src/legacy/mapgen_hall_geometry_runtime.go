@@ -6,10 +6,20 @@ import (
 )
 
 func mapgenHallMidpoint(first, last legacyUint32) mapgenDecorFloat {
-	sum := float32(math.Float32frombits(uint32(last)) + math.Float32frombits(uint32(first)))
-	return mapgenDecorFloat(float64(sum) * 0.5)
+	sum := addX87Float32Memory(loadX87Float32(float32(mapgenRoomFloat(last))), float32(mapgenRoomFloat(first)))
+	return mapgenDecorFloat(storeFloat32TowardZero(sum * 0.5))
 }
 
+func mapgenHallHalfWidthOffset(edge, width legacyUint32, subtract bool) mapgenDecorFloat {
+	halfWidth := loadX87Float32(float32(mapgenRoomFloat(width))) * 0.5
+	// FSUBR preserves the input NaN's sign.
+	if subtract && !math.IsNaN(halfWidth) {
+		halfWidth = -halfWidth
+	}
+	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(halfWidth, float32(mapgenRoomFloat(edge)))))
+}
+
+// GAME.EXE 00523C30 and 00523CB0 return an edge word only for hall kind 2.
 func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, far bool) legacyInt32 {
 	result := legacyInt32(registerMapgenPointer(unsafe.Pointer(room)))
 	if room == nil || point == nil {
@@ -18,23 +28,23 @@ func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, fa
 	hall := (*mapgenRoomGeometry)(unsafe.Pointer(room))
 	switch hall.kind {
 	case 2, 3:
-		edge := 1
+		edge := mapgenBoundMinY
 		if far && hall.kind == 2 || !far && hall.kind == 3 {
-			edge = 3
+			edge = mapgenBoundMaxY
 		}
-		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.y = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
+		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
+		edgeBits := hall.bounds[edge]
+		point.y = mapgenRoomFloat(edgeBits)
 		if hall.kind == 2 {
-			result = legacyInt32(hall.bounds[edge])
+			return legacyInt32(edgeBits)
 		}
 	case 4, 5:
-		edge := 0
+		edge := mapgenBoundMinX
 		if far && hall.kind == 5 || !far && hall.kind == 4 {
-			edge = 2
+			edge = mapgenBoundMaxX
 		}
-		point.x = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
-		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
-		result = legacyInt32(hall.bounds[edge])
+		point.x = mapgenRoomFloat(hall.bounds[edge])
+		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])
 	}
 	return result
 }
@@ -48,26 +58,24 @@ func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint)
 	first := mapgenResolveRoomLinkRecord(links.links[direction][0])
 	second := mapgenResolveRoomLinkRecord(links.links[direction+1][0])
 	if first != nil && second != nil && first.kind == 1 && second.kind == 1 {
-		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
+		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])
 		return
 	}
 
-	bound := func(index int) float64 { return float64(math.Float32frombits(uint32(hall.bounds[index]))) }
-	width := func(index int) float64 { return float64(math.Float32frombits(uint32(hall.dimensions[index]))) }
 	switch hall.kind {
 	case 2:
-		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.y = mapgenDecorFloat(bound(1) + width(0)*0.5)
+		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
+		point.y = mapgenHallHalfWidthOffset(hall.bounds[mapgenBoundMinY], hall.dimensions[0], false)
 	case 3:
-		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.y = mapgenDecorFloat(bound(3) - width(0)*0.5)
+		point.x = mapgenHallMidpoint(hall.bounds[mapgenBoundMinX], hall.bounds[mapgenBoundMaxX])
+		point.y = mapgenHallHalfWidthOffset(hall.bounds[mapgenBoundMaxY], hall.dimensions[0], true)
 	case 4:
-		point.x = mapgenDecorFloat(bound(2) - width(1)*0.5)
-		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenHallHalfWidthOffset(hall.bounds[mapgenBoundMaxX], hall.dimensions[1], true)
+		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])
 	case 5:
-		point.x = mapgenDecorFloat(bound(0) + width(1)*0.5)
-		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenHallHalfWidthOffset(hall.bounds[mapgenBoundMinX], hall.dimensions[1], false)
+		point.y = mapgenHallMidpoint(hall.bounds[mapgenBoundMinY], hall.bounds[mapgenBoundMaxY])
 	}
 }
 

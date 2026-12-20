@@ -157,6 +157,11 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 	grid := image.Pt(int(x), int(y))
 	walls := &GetServer().S().Walls
 	target := walls.GetWallAtGrid(grid)
+	tile := byte(brush.tileIndex)
+	definition := walls.DefinitionSlot_410D40(int(tile))
+	if definition == nil {
+		return 0
+	}
 	exists := target != nil
 	if !exists {
 		target = walls.CreateAtGrid(grid)
@@ -165,14 +170,13 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 		}
 	}
 
-	target.TileIndex = byte(brush.tileIndex)
+	target.TileIndex = tile
 	direction := byte(brush.direction)
 	if exists && mapArchive.mergeWalls == 1 {
 		direction = WallMergeDirections(direction, target.Direction)
 	}
 	target.Direction = direction
 
-	definition := walls.DefByInd(int(target.TileIndex))
 	var variation byte
 	if mapArchive.repeatWalls == 0 {
 		variation = byte(brush.variation)

@@ -149,7 +149,7 @@ func TestMapgenWallRebuildAgainstGameEXE(t *testing.T) {
 				release: func(p unsafe.Pointer) {
 					trace = append(trace, [3]int32{releaseAttachmentCall, attachmentIDs[p], 0})
 				},
-				variations: func(tile byte) byte {
+				variationPeriod: func(tile byte) byte {
 					trace = append(trace, [3]int32{wallVariationPeriodCall, int32(tile), 0})
 					return c.Period
 				},

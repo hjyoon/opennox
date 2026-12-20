@@ -15,13 +15,14 @@ import (
 )
 
 const (
-	WallGridSize   = 256
-	wallsPerBucket = WallGridSize
+	WallGridSize            = 256
+	WallDefinitionSlotCount = 80 // GAME.EXE PE32 rows at 00865C20.
+	wallsPerBucket          = WallGridSize
 )
 
 type serverWalls struct {
-	definitions_865C20     [80]WallDef // GAME.EXE PE32 rows at 00865C20.
-	definitionCount_611C28 int         // GAME.EXE advances this at 00410D30.
+	definitions_865C20     [WallDefinitionSlotCount]WallDef
+	definitionCount_611C28 int // GAME.EXE advances this at 00410D30.
 
 	fast struct {
 		magicSysUse int

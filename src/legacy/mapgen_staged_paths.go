@@ -19,6 +19,9 @@ type mapgenStagedWallServices struct {
 
 func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mergeWalls *uint32, services mapgenStagedWallServices) int32 {
 	for node := head; node != nil; node = node.next {
+		if node.wall.TileIndex >= server.WallDefinitionSlotCount {
+			return 0
+		}
 		// Both operands remain signed DWORDs before truncating division.
 		x := (deltaX + wall.GridStep*int32(node.wall.GridX)) / wall.GridStep
 		y := (deltaY + wall.GridStep*int32(node.wall.GridY)) / wall.GridStep
@@ -38,7 +41,11 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 			}
 			destination.Direction = node.wall.Direction
 		}
-		destination.TileIndex = node.wall.TileIndex
+		tile := node.wall.TileIndex
+		if tile >= server.WallDefinitionSlotCount {
+			return 0
+		}
+		destination.TileIndex = tile
 		destination.Variation = node.wall.Variation
 		destination.Health = node.wall.Health
 		if node.wall.WallFlags.Has(wall.Flag8) {
@@ -83,7 +90,7 @@ func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
 		create:         walls.CreateAtGrid,
 		mergeDirection: WallMergeDirections,
 		variationCount: func(tile, direction byte) byte {
-			return walls.DefByInd(int(tile)).Variations(int(direction), 0)
+			return walls.DefinitionSlot_410D40(int(tile)).Variations(int(direction), 0)
 		},
 		removeSecret: func(secret *server.SecretWall) { secretWallRemoveNative4107A0(unsafe.Pointer(secret)) },
 		addSecret:    func(secret *server.SecretWall) { secretWallBlockNative410760(secret) },

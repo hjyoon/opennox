@@ -13,7 +13,7 @@ import (
 
 func TestMapTraceRay535250NativeGridWords(t *testing.T) {
 	s := newMapgenTestWallGrid(t)
-	readEmptyWallTestDefinition(t, s)
+	readEmptyWallTestDefinitions(t, s, 1)
 	cell := image.Pt(10, 12)
 	if wall := s.Walls.CreateAtGrid(cell); wall == nil {
 		t.Fatal("native wall insertion failed")

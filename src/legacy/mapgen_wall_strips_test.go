@@ -3,14 +3,10 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"image"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -19,26 +15,13 @@ func newMapgenWallTestState(t *testing.T) (*server.Server, *uint32) {
 	t.Helper()
 	InitBlobData()
 	srv := newMapgenTestWallGrid(t)
-	readEmptyWallTestDefinition(t, srv)
+	readEmptyWallTestDefinitions(t, srv, 1)
 	tile, direction := memmap.PtrUint32(0x973F18, 35948), memmap.PtrUint32(0x973F18, 35952)
 	previousTile, previousDirection := *tile, *direction
 	t.Cleanup(func() { *tile, *direction = previousTile, previousDirection })
 	*tile = 0
 	t.Cleanup(cfixture.DisableMapgenWallFixtureModes())
 	return srv, direction
-}
-
-func readEmptyWallTestDefinition(t *testing.T, srv *server.Server) {
-	t.Helper()
-	// An empty wall definition has a 40-byte aligned header and zero sprites per direction.
-	size := 40 + 8*int(server.WallDirLeftHalfArrowUp-server.WallDirUp+1)
-	data, _ := alloc.Make([]byte{}, size+4)
-	binary.LittleEndian.PutUint32(data[size:], 0x454e4420)
-	file := binfile.NewMemFile(unsafe.Pointer(&data[0]), len(data))
-	t.Cleanup(file.Free)
-	if err := srv.Walls.ReadWall(file); err != nil {
-		t.Fatal(err)
-	}
 }
 
 func TestMapgenWallStripsNative(t *testing.T) {

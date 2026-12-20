@@ -14,14 +14,14 @@ const (
 )
 
 type mapgenWallRebuildAccess struct {
-	floorLayers func(x, y int32) (upper, lower int32)
-	direction   func(mask int) uint32
-	style       func() uint32
-	lookup      func(image.Point) *server.Wall
-	create      func(image.Point) *server.Wall
-	remove      func(image.Point)
-	release     func(unsafe.Pointer)
-	variations  func(tile byte) byte
+	floorLayers     func(x, y int32) (upper, lower int32)
+	direction       func(mask int) uint32
+	style           func() uint32
+	lookup          func(image.Point) *server.Wall
+	create          func(image.Point) *server.Wall
+	remove          func(image.Point)
+	release         func(unsafe.Pointer)
+	variationPeriod func(tile byte) byte
 }
 
 func mapgenWallRebuildOrigin(grid int32) int32 {
@@ -125,8 +125,8 @@ func (access mapgenWallRebuildAccess) rebuildWall(grid image.Point, mask int) {
 		wall.TileIndex = byte(access.style())
 	}
 	if direction <= 1 {
-		if count := access.variations(wall.TileIndex); count != 0 {
-			wall.Variation = wall.GridX % count
+		if period := access.variationPeriod(wall.TileIndex); period != 0 {
+			wall.Variation = wall.GridX % period
 		}
 	}
 }
@@ -169,8 +169,8 @@ func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
 		create:  walls.CreateAtGrid,
 		remove:  walls.DeleteAtGrid,
 		release: func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) },
-		variations: func(tile byte) byte {
-			if def := walls.DefByInd(int(tile)); def != nil {
+		variationPeriod: func(tile byte) byte {
+			if def := walls.DefinitionSlot_410D40(int(tile)); def != nil {
 				return def.VariationPeriod
 			}
 			return 0

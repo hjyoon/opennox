@@ -77,9 +77,10 @@ func mapGenSpawnRoomMonster522810(bounds mapgenRectBounds, rt mapGenRoomMonsterR
 	rt.selectType()
 	spawned := rt.place(&point)
 	if spawned != nil && spawned.Class().Has(object.ClassMonster) {
+		// GAME.EXE 00522876–0052288F subtracts the final point and stores both axes.
 		direction := types.Pointf{
-			X: storeFloat32TowardZero(addFloat64TowardZero(float64(centerX), -float64(point.X))),
-			Y: storeFloat32TowardZero(addFloat64TowardZero(float64(centerY), -float64(point.Y))),
+			X: subX87Float32MemoryAndStore(centerX, point.X),
+			Y: subX87Float32MemoryAndStore(centerY, point.Y),
 		}
 		rt.orient(spawned, rt.directionIndex(rt.angle(&direction)))
 	}

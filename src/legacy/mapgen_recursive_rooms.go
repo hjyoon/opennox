@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "github.com/opennox/opennox/v1/common/memmap"
 
 const (
 	mapgenRingDirectionOffset_5B7524         = 0x5B7524 - 0x587000
@@ -154,26 +150,25 @@ func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenTh
 
 func mapgenExpandStartingRooms() {
 	for room := mapgenRoomByToken(mapArchive.hallTrackingHead); room != nil; room = mapgenRoomByToken(room.expansionNext) {
-		raw := (*mapgenDecorByte)(unsafe.Pointer(room))
 		size := room.cellDimensions
 		switch room.kind {
 		case 1:
-			mapgenExpandRoom(raw, 0, 0, 0, nil)
+			mapgenExpandRoom(room, 0, 0, 0, nil)
 		case 2, 3:
-			mapgenExpandRoom(raw, 0, 0, legacyInt32(size[0]), nil)
+			mapgenExpandRoom(room, 0, 0, legacyInt32(size[0]), nil)
 		case 4, 5:
-			mapgenExpandRoom(raw, 0, 0, legacyInt32(size[1]), nil)
+			mapgenExpandRoom(room, 0, 0, legacyInt32(size[1]), nil)
 		}
 	}
 }
 
-func mapgenExpandRoom(room *mapgenDecorByte, depth, hallDepth, hallSize legacyInt32, avoid *mapgenDecorByte) legacyInt32 {
+func mapgenExpandRoom(room *mapgenRoomRecord, depth, hallDepth, hallSize legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	depth++
 	if int32(depth) >= activeMapgenThemeAlgorithm_74EB78().recursionLimit {
 		return 0
 	}
 	setMapgenProgress(0x9b)
-	if (*mapgenRoomGeometry)(unsafe.Pointer(room)).kind == 1 {
+	if room.kind == 1 {
 		return mapgenExpandOrdinaryRoom(room, depth, hallDepth, hallSize, avoid)
 	}
 	return mapgenExpandHall(room, depth, hallDepth, hallSize, avoid)

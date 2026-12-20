@@ -125,7 +125,7 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 			}
 		}
 	}
-	result := mapgenExpandHall((*mapgenDecorByte)(unsafe.Pointer(&parent)), 0, 0, 3, nil)
+	result := mapgenExpandHall(&parent, 0, 0, 3, nil)
 	if head := mapgenRooms.head; head != nil {
 		index := addresses[unsafe.Pointer(head)]
 		if index <= 0 || head.listNext != 0 {

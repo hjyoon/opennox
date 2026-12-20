@@ -367,11 +367,10 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	if hall == nil {
 		return
 	}
-	raw := (*C.uint8_t)(unsafe.Pointer(hall))
 	origin := C.float2{field_0: C.float(5 * mapgenCellSize), field_4: C.float(mapgenCellSize)}
 	nox_xxx_mapGenSetRoomPos_521880((*C.uint32_t)(unsafe.Pointer(hall)), &origin)
 	nox_platform_srand(1)
-	joined = mapgenFinishHall(algorithm, raw, (*C.uint8_t)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
+	joined = mapgenFinishHall(algorithm, (*mapgenRoomRecord)(unsafe.Pointer(hall)), (*mapgenRoomRecord)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
 	if joined {
 		hallLength = int32((*mapgenRoomGeometry)(unsafe.Pointer(hall)).cellDimensions[0])
 	}

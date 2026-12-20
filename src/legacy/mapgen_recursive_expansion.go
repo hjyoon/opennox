@@ -7,12 +7,14 @@ package legacy
 */
 import "C"
 
+import "unsafe"
+
 //export nox_xxx_mapGenFillRoom_4D53B0
 func nox_xxx_mapGenFillRoom_4D53B0(room *C.uint8_t, depth, hallDepth, hallWidth C.int, avoid *C.uint8_t) C.int {
-	return mapgenExpandOrdinaryRoom(room, depth, hallDepth, hallWidth, avoid)
+	return mapgenExpandOrdinaryRoom((*mapgenRoomRecord)(unsafe.Pointer(room)), depth, hallDepth, hallWidth, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
 }
 
 //export sub_4D5630
 func sub_4D5630(parent *C.uint8_t, depth, hallDepth, width C.int, avoid *C.uint8_t) C.int {
-	return mapgenExpandHall(parent, depth, hallDepth, width, avoid)
+	return mapgenExpandHall((*mapgenRoomRecord)(unsafe.Pointer(parent)), depth, hallDepth, width, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
 }

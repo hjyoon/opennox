@@ -73,9 +73,9 @@ func mapgenPositionAlongSide(kind legacyUint32, parent, hall *mapgenRoomGeometry
 
 func mapgenFinishHall(hall, parent, avoid *mapgenDecorByte, depth, hallDepth, width legacyInt32, fromRoom bool) bool {
 	raw := unsafe.Pointer(hall)
-	existing := (*mapgenRankedRoom)(findMapgenRoomAt(hall))
+	geometry := (*mapgenRoomGeometry)(raw)
+	existing := findMapgenRoomAt_521200(geometry)
 	if existing != nil {
-		geometry := (*mapgenRoomGeometry)(raw)
 		validKind := existing.kind == 1
 		if fromRoom {
 			validKind = !mapgenIsHall(uint32(existing.kind))

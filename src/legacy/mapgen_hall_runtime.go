@@ -100,15 +100,6 @@ func mapgenRoomFitsTheme(theme, room *mapgenDecorByte) legacyInt32 {
 	return legacyInt32(bool2int(mapgenRoomFits((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*mapgenThemeBounds)(unsafe.Pointer(theme)).radius, mapgenGridCellAt_520E60)))
 }
 
-func findMapgenRoomAt(raw *mapgenDecorByte) unsafe.Pointer {
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	token := mapgenFindRoomOccupant(room, mapgenGridCellAt_520E60)
-	if token == 0 {
-		return nil
-	}
-	return resolveMapgenPointer(uintptr(token))
-}
-
 func freeMapgenRoom(raw unsafe.Pointer) {
 	if raw != nil {
 		mapgenReleaseListedRoom((*mapgenRoomListNode)(raw))

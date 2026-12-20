@@ -152,6 +152,14 @@ func mapgenFindRoomOccupant(room *mapgenRoomGeometry, at func(int32, int32) *map
 	return token
 }
 
+func findMapgenRoomAt_521200(room *mapgenRoomGeometry) *mapgenRankedRoom {
+	token := mapgenFindRoomOccupant(room, mapgenGridCellAt_520E60)
+	if token == 0 {
+		return nil
+	}
+	return mapgenRankedRoomByToken(token)
+}
+
 func mapgenRoomWithinTheme(room *mapgenRoomGeometry, radius float32) bool {
 	width, height := int32(room.cellDimensions[0]), int32(room.cellDimensions[1])
 	startX := float64(math.Float32frombits(uint32(room.position[0])))

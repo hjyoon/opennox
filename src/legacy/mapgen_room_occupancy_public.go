@@ -25,7 +25,8 @@ func nox_mapgenRoomVacateNative_521180(raw *C.uint8_t) C.int {
 
 //export nox_mapgenRoomAtNative_521200
 func nox_mapgenRoomAtNative_521200(raw *C.uint8_t) unsafe.Pointer {
-	return findMapgenRoomAt(raw)
+	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+	return unsafe.Pointer(findMapgenRoomAt_521200(room))
 }
 
 //export nox_mapgenRoomWithinThemeNative_5217A0

@@ -69,7 +69,11 @@ func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
 			x: mapgenRoomFloat(legacyUint32(coordinates[0])),
 			y: mapgenRoomFloat(legacyUint32(coordinates[1])),
 		})
-		return (*mapgenRoomGeometry)(findMapgenRoomAt((*mapgenDecorByte)(unsafe.Pointer(room))))
+		blocker := findMapgenRoomAt_521200(room)
+		if blocker == nil {
+			return nil
+		}
+		return &blocker.mapgenRoomGeometry
 	})
 }
 func mapgenPrefabStartCells() [10]*uint32 {
@@ -220,44 +224,45 @@ func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
 	return legacyInt32(4*maxMarkerCount + uint32(grid))
 }
 
-func makeMapgenPrefabRoom(theme, raw *mapgenDecorByte) legacyInt32 {
-	if theme == nil || raw == nil || !mapgenPrefabAnalyzeEntry5262F0(unsafe.Pointer(theme), unsafe.Pointer(raw)) {
+func makeMapgenPrefabRoom_526100(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) legacyInt32 {
+	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(unsafe.Pointer(theme), unsafe.Pointer(prefab)) {
 		return 0
 	}
-	prefab := (*mapgenThemePrefabRecord)(unsafe.Pointer(raw))
 	width := mapgenPrefabRoomCells(prefab.width, prefab.maxMarkerCount)
 	height := mapgenPrefabRoomCells(prefab.height, prefab.maxMarkerCount)
-	room := unsafe.Pointer(allocateMapgenRoom(int32(width), int32(height)))
+	room := allocateMapgenRoom(int32(width), int32(height))
+	// GAME.EXE 00526166 publishes the allocation result, including zero.
+	prefab.room = mapgenRankedRoomToken(room)
 	if room == nil {
 		return 0
 	}
-	prefab.room = mapgenRegisterListedRoom((*mapgenRoomListNode)(room))
-	native := (*mapgenDecorByte)(room)
+	geometry := &room.mapgenRoomGeometry
 	var position mapgenWaypointPoint
-	mapgenPositionPrefabRoom((*mapgenRoomGeometry)(room), &position)
-	setMapgenRoomPosBits((*legacyUint32)(room), &position)
+	mapgenPositionPrefabRoom(geometry, &position)
+	setMapgenRoomPosition_521880(geometry, &position)
 
-	blocker := findMapgenRoomAt(native)
-	canPlace := blocker == nil || shiftMapgenPrefabRoom((*mapgenRoomGeometry)(room), (*mapgenRoomGeometry)(blocker))
-	if mapgenThemeContainsRoom(theme, native) == 0 || !canPlace {
-		freeMapgenRoom(room)
+	blocker := findMapgenRoomAt_521200(geometry)
+	canPlace := blocker == nil || shiftMapgenPrefabRoom(geometry, &blocker.mapgenRoomGeometry)
+	node := (*mapgenRoomListNode)(unsafe.Pointer(room))
+	if !mapgenRoomWithinTheme(geometry, theme.radius) || !canPlace {
+		mapgenReleaseListedRoom(node)
 		prefab.room = 0
 		return 0
 	}
 
-	mapgenListRoom((*legacyUint32)(room))
-	record := (*mapgenRankedRoom)(room)
-	record.flags |= 2
+	addMapgenListedRoom(node)
+	room.flags |= 2
 	relative := 2 * prefab.maxMarkerCount
 	for i := range prefab.markers {
 		marker := &prefab.markers[i]
 		if marker.present != 0 {
-			marker.x += int32(relative + uint32(record.grid[0]))
-			marker.y += int32(relative + uint32(record.grid[1]))
+			marker.x += int32(relative + uint32(geometry.grid[0]))
+			marker.y += int32(relative + uint32(geometry.grid[1]))
 		}
 	}
 	return 1
 }
+
 func mapgenInitializePrefabExitTypes() {
 	if mapArchive.northPrefab != 0 {
 		return
@@ -296,7 +301,8 @@ func placeMapgenInitialPrefabs(theme *mapgenDecorByte) bool {
 	if theme == nil {
 		return false
 	}
+	bounds := (*mapgenThemeBounds)(unsafe.Pointer(theme))
 	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom(theme, (*mapgenDecorByte)(unsafe.Pointer(prefab))) != 0
+		return makeMapgenPrefabRoom_526100(bounds, prefab) != 0
 	})
 }

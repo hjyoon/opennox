@@ -47,10 +47,13 @@ type mapgenPrefabConnectorCommitAccess struct {
 
 func game5ConnectorCommit(first, second uintptr, d1, d2 int32) legacyInt32 {
 	return commitMapgenPrefabConnectors_54BA60(first, second, d1, d2, mapgenPrefabConnectorCommitAccess{
-		findOccupant: findMapgenRoomAt,
-		publish:      mapgenListRoom,
-		release:      freeMapgenRoom,
-		link:         mapgenLinkRoomBoth,
+		findOccupant: func(raw *mapgenDecorByte) unsafe.Pointer {
+			room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
+			return unsafe.Pointer(findMapgenRoomAt_521200(room))
+		},
+		publish: mapgenListRoom,
+		release: freeMapgenRoom,
+		link:    mapgenLinkRoomBoth,
 	})
 }
 

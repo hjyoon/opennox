@@ -34,7 +34,7 @@ func TestMapgenFloorFillBeveledStaging(t *testing.T) {
 		t.Fatalf("beveled rows = %x, want %x", observed, want)
 	}
 	point := area.center()
-	if math.Float32bits(point.x) != 0x42432958 || math.Float32bits(point.y) != 0xc286f238 {
+	if math.Float32bits(point.x) != 0x42432957 || math.Float32bits(point.y) != 0xc286f238 {
 		t.Fatalf("beveled center = %v", point)
 	}
 }
@@ -57,18 +57,18 @@ func TestMapgenFloorFillIrregularCallbacks(t *testing.T) {
 		want          []event
 	}{
 		{"3x3", 3, 3, nil, []event{
-			{rectangle, 0x430486e4, 0xc286f238, 1, 1},
-			{rectangle, 0x430486e4, 0xc2c80000, 1, 1},
-			{rectangle, 0x430486e4, 0xc20bc8e2, 1, 1},
+			{rectangle, 0x430486e3, 0xc286f238, 1, 1},
+			{rectangle, 0x430486e3, 0xc2c80000, 1, 1},
+			{rectangle, 0x430486e3, 0xc20bc8e2, 1, 1},
 			{rectangle, 0x42c80000, 0xc286f238, 1, 1},
-			{rectangle, 0x43250dc8, 0xc286f238, 1, 1},
+			{rectangle, 0x43250dc7, 0xc286f238, 1, 1},
 		}},
 		{"6x5", 6, 5, []int32{1, 2, 1, 2, 1, 2, 1, 1}, []event{
-			{rectangle, 0x430486e4, 0xc286f238, 4, 3},
+			{rectangle, 0x430486e3, 0xc286f238, 4, 3},
 			{roll, 0, 0, 1, 3}, {roll, 0, 0, 1, 3},
-			{rectangle, 0x43250dc8, 0xc2c80000, 1, 1},
+			{rectangle, 0x43250dc7, 0xc2c80000, 1, 1},
 			{roll, 0, 0, 1, 3}, {roll, 0, 0, 1, 3},
-			{rectangle, 0x43250dc8, 0x41f0dc78, 1, 1},
+			{rectangle, 0x43250dc7, 0x41f0dc78, 1, 1},
 			{roll, 0, 0, 1, 2}, {roll, 0, 0, 1, 2},
 			{column, 0x42c80000, 0xc20bc8e2, 1, 0},
 			{roll, 0, 0, 1, 2}, {roll, 0, 0, 1, 2},

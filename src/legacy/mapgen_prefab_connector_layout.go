@@ -19,53 +19,56 @@ func game5ConnectorCount() *uint32 {
 func game5ConnectorToken(index uint32) *uint32 {
 	return memmap.PtrUint32(0x5D4594, mapgenPrefabConnectorListOffset_834A70+4*uintptr(index))
 }
-func game5ConnectorRoom(i uint32) *mapgenDecorByte {
-	return (*mapgenDecorByte)(resolveMapgenPointer(uintptr(*game5ConnectorToken(i))))
+func game5ConnectorRoom(i uint32) *mapgenRoomRecord {
+	return mapgenRoomByToken(*game5ConnectorToken(i))
 }
-func game5ConnectorNew(kind, width, length int32) unsafe.Pointer {
-	room := unsafe.Pointer(allocateMapgenHall(legacyInt32(kind), legacyInt32(width), legacyInt32(length)))
-	*game5ConnectorToken(*game5ConnectorCount()) = registerMapgenPointer(room)
+
+func game5ConnectorNew(kind, width, length int32) *mapgenRoomRecord {
+	room := allocateMapgenHall(legacyInt32(kind), legacyInt32(width), legacyInt32(length))
+	*game5ConnectorToken(*game5ConnectorCount()) = mapgenRoomToken(room)
 	return room
 }
-func game5ConnectorPosition(room unsafe.Pointer, x, y int32) {
+
+func game5ConnectorPosition(room *mapgenRoomRecord, x, y int32) {
 	// The hall builders use the binary32 cell length at 00583B94 and x87
 	// stores, for example at 0054B86B and 0054B872.
-	setMapgenRoomPosition_521880((*mapgenRoomGeometry)(room), &mapgenWaypointPoint{
+	position := mapgenWaypointPoint{
 		x: mapgenDecorFloat(mapgenCellToWorld(x)),
 		y: mapgenDecorFloat(mapgenCellToWorld(y)),
-	})
+	}
+	setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, &position)
 }
+
 func game5ConnectorLink(first, second uint32, direction int32) {
 	mapgenLinkRoomBoth(game5ConnectorRoom(first), game5ConnectorRoom(second), legacyInt32(direction))
 }
 
-func placeMapgenConnectorTurn(allocated unsafe.Pointer, x, y, direction int32, link func(uint32, uint32, int32)) {
+func placeMapgenConnectorTurn(allocated *mapgenRoomRecord, x, y, direction int32, link func(uint32, uint32, int32)) {
 	link(0, 1, direction)
 	// 0054B9BA, 0054BCE2, 0054BEE2 and 0054C07C read the active slot here.
 	// Keep the allocated hall if the current builder slot has no room.
 	if slot := *game5ConnectorCount(); slot < mapgenPrefabConnectorHallLimit {
 		if room := game5ConnectorRoom(slot); room != nil {
-			allocated = unsafe.Pointer(room)
+			allocated = room
 		}
 	}
 	game5ConnectorPosition(allocated, x, y)
 }
 
 type mapgenPrefabConnectorCommitAccess struct {
-	findOccupant func(*mapgenDecorByte) unsafe.Pointer
-	publish      func(*legacyUint32)
-	release      func(unsafe.Pointer)
-	link         func(*mapgenDecorByte, *mapgenDecorByte, legacyInt32)
+	findOccupant func(*mapgenRoomRecord) *mapgenRoomRecord
+	publish      func(*mapgenRoomRecord)
+	release      func(*mapgenRoomRecord)
+	link         func(*mapgenRoomRecord, *mapgenRoomRecord, legacyInt32)
 }
 
 func game5ConnectorCommit(first, second uintptr, d1, d2 int32) legacyInt32 {
 	return commitMapgenPrefabConnectors_54BA60(first, second, d1, d2, mapgenPrefabConnectorCommitAccess{
-		findOccupant: func(raw *mapgenDecorByte) unsafe.Pointer {
-			room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-			return unsafe.Pointer(findMapgenRoomAt_521200(room))
+		findOccupant: func(room *mapgenRoomRecord) *mapgenRoomRecord {
+			return findMapgenRoomAt_521200(&room.mapgenRoomGeometry)
 		},
-		publish: mapgenListRoom,
-		release: freeMapgenRoom,
+		publish: func(room *mapgenRoomRecord) { addMapgenListedRoom(room) },
+		release: mapgenReleaseListedRoom,
 		link:    mapgenLinkRoomBoth,
 	})
 }
@@ -87,7 +90,7 @@ func commitMapgenPrefabConnectors_54BA60(first, second uintptr, firstDirection, 
 			for releasedSlot := int32(0); releasedSlot < releaseLimit; releasedSlot++ {
 				index := uint32(releasedSlot)
 				if allocated := game5ConnectorRoom(index); allocated != nil {
-					access.release(unsafe.Pointer(allocated))
+					access.release(allocated)
 				}
 				*game5ConnectorToken(index) = 0
 				releaseLimit = max(releaseLimit, int32(*countWord))
@@ -98,20 +101,20 @@ func commitMapgenPrefabConnectors_54BA60(first, second uintptr, firstDirection, 
 	}
 	for slot := int32(0); slot < count; slot++ {
 		if room := game5ConnectorRoom(uint32(slot)); room != nil {
-			access.publish((*legacyUint32)(unsafe.Pointer(room)))
+			access.publish(room)
 		}
 		count = int32(*countWord) // 0054BAA1
 	}
 	if count <= 0 {
 		return 0
 	}
-	access.link((*mapgenDecorByte)(resolveMapgenPointer(first)), game5ConnectorRoom(0), legacyInt32(firstDirection))
+	access.link((*mapgenRoomRecord)(resolveMapgenPointer(first)), game5ConnectorRoom(0), legacyInt32(firstDirection))
 	// 0054BAC7 reloads the count before selecting the trailing hall. Keep
 	// the previous valid index if the callback empties the list.
 	if linkedCount := int32(*countWord); linkedCount > 0 {
 		count = linkedCount
 	}
-	access.link((*mapgenDecorByte)(resolveMapgenPointer(second)), game5ConnectorRoom(uint32(count-1)), legacyInt32(secondDirection))
+	access.link((*mapgenRoomRecord)(resolveMapgenPointer(second)), game5ConnectorRoom(uint32(count-1)), legacyInt32(secondDirection))
 	return 1
 }
 
@@ -195,7 +198,7 @@ func connectMapgenElbowHall(first, second uintptr, start, end *mapgenPrefabIntPo
 	// 0054BDC9 and 0054BF55 save the turn direction before the first allocation.
 	dx := end.x - start.x
 	*game5ConnectorCount() = 0
-	var room unsafe.Pointer
+	var room *mapgenRoomRecord
 	if south {
 		room = game5ConnectorNew(3, width, end.y-start.y+width-1)
 		game5ConnectorPosition(room, start.x, start.y+1)

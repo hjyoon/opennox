@@ -91,14 +91,14 @@ func testMapgenPrefabCommitCase(t *testing.T, sample mapgenPrefabCommitCase) {
 	isolateMapgenPrefabConnectorTestState(t)
 	var rooms [5]mapgenRoomRecord
 	var tokens [5]uint32
-	roomIDs := make(map[unsafe.Pointer]int, len(rooms))
+	roomIDs := make(map[*mapgenRoomRecord]int, len(rooms))
 	for index := range rooms {
-		room := unsafe.Pointer(&rooms[index])
-		tokens[index] = registerMapgenPointer(room)
+		room := &rooms[index]
+		tokens[index] = mapgenRoomToken(room)
 		roomIDs[room] = index
-		t.Cleanup(func() { forgetMapgenPointer(room) })
+		t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(room)) })
 	}
-	identify := func(room unsafe.Pointer) int {
+	identify := func(room *mapgenRoomRecord) int {
 		index, ok := roomIDs[room]
 		if !ok {
 			t.Fatalf("unexpected room %p", room)
@@ -128,24 +128,24 @@ func testMapgenPrefabCommitCase(t *testing.T, sample mapgenPrefabCommitCase) {
 		}
 	}
 	access := mapgenPrefabConnectorCommitAccess{
-		findOccupant: func(room *mapgenDecorByte) unsafe.Pointer {
-			id := identify(unsafe.Pointer(room))
+		findOccupant: func(room *mapgenRoomRecord) *mapgenRoomRecord {
+			id := identify(room)
 			record(mapgenPrefabCommitEvent{Step: "occupant", Room: id})
 			if id == sample.Blocked {
-				return unsafe.Pointer(&rooms[1])
+				return &rooms[1]
 			}
 			return nil
 		},
-		publish: func(room *legacyUint32) {
-			record(mapgenPrefabCommitEvent{Step: "publish", Room: identify(unsafe.Pointer(room))})
+		publish: func(room *mapgenRoomRecord) {
+			record(mapgenPrefabCommitEvent{Step: "publish", Room: identify(room)})
 		},
-		release: func(room unsafe.Pointer) {
+		release: func(room *mapgenRoomRecord) {
 			record(mapgenPrefabCommitEvent{Step: "release", Room: identify(room)})
 		},
-		link: func(room, neighbor *mapgenDecorByte, direction legacyInt32) {
+		link: func(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
 			record(mapgenPrefabCommitEvent{
-				Step: "link", Room: identify(unsafe.Pointer(room)),
-				Neighbor: identify(unsafe.Pointer(neighbor)), Direction: int32(direction),
+				Step: "link", Room: identify(room),
+				Neighbor: identify(neighbor), Direction: int32(direction),
 			})
 		},
 	}

@@ -58,8 +58,8 @@ func mapgenListRoom(room *legacyUint32) {
 	addMapgenListedRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
 }
 
-func mapgenLinkRoomBoth(room, neighbor *mapgenDecorByte, direction legacyInt32) {
-	mapgenLinkRoomsBoth((*mapgenRoomRecord)(unsafe.Pointer(room)), (*mapgenRoomRecord)(unsafe.Pointer(neighbor)), int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
+func mapgenLinkRoomBoth(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
+	mapgenLinkRoomsBoth(room, neighbor, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
 }
 
 func mapgenReverseHallDirection(direction legacyInt32) legacyInt32 {

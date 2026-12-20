@@ -105,7 +105,7 @@ func mapgenFinishHall(theme *mapgenThemeAlgorithm, hall, parent, avoid *mapgenRo
 		}
 		addMapgenListedRoom(hall)
 		direction := mapgenHallDirection(legacyInt32(geometry.kind))
-		mapgenLinkRoomsBoth(hall, existing, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
+		mapgenLinkRoomBoth(hall, existing, direction)
 		return true
 	}
 
@@ -180,7 +180,7 @@ func growMapgenRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, hall *mapgenRoomRe
 		addMapgenListedRoom(room)
 		// 004D571E reads the kind again after publishing the room.
 		direction := mapgenHallDirection(legacyInt32(hall.kind))
-		mapgenLinkRoomsBoth(hall, room, int(direction), mapgenRoomToken, mapgenOppositeRoomDirection)
+		mapgenLinkRoomBoth(hall, room, direction)
 		mapgenExpandRoom(room, depth, 0, 0, room)
 		return true
 	}

@@ -62,12 +62,12 @@ func testMapgenPrefabConnectorTurn(t *testing.T, sample mapgenPrefabConnectorTur
 		*game5ConnectorToken(uint32(slot)) = tokens[room]
 	}
 	links := 0
-	allocated := unsafe.Pointer(&rooms[sample.BeforeSlots[sample.BeforeCount]])
+	allocated := &rooms[sample.BeforeSlots[sample.BeforeCount]]
 	placeMapgenConnectorTurn(allocated, sample.Cell[0], sample.Cell[1], sample.Direction,
 		func(first, second uint32, direction int32) {
 			links++
-			if game5ConnectorRoom(first) != (*mapgenDecorByte)(unsafe.Pointer(&rooms[sample.First])) ||
-				game5ConnectorRoom(second) != (*mapgenDecorByte)(unsafe.Pointer(&rooms[sample.Second])) ||
+			if game5ConnectorRoom(first) != &rooms[sample.First] ||
+				game5ConnectorRoom(second) != &rooms[sample.Second] ||
 				direction != sample.Direction {
 				t.Fatal("turn linked a different pair of halls or used another direction")
 			}

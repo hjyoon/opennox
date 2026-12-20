@@ -6,7 +6,6 @@ import (
 	"math"
 	"os"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -32,14 +31,13 @@ func TestMapgenPrefabMarkerCoordinatesAgainstGameEXE(t *testing.T) {
 	markerIDs := [mapgenPrefabDirections5262F0]uint32{101, 202, 303, 404}
 	for i, sample := range samples {
 		t.Run(fmt.Sprintf("marker-%03d", i), func(t *testing.T) {
-			var theme [mapgenThemeWordCount]legacyUint32
-			theme[3], theme[4] = 2, 2
+			theme := mapgenThemeBounds{midHallWidth: 2, hallWidthVariance: 2}
 			var prefab mapgenThemePrefabRecord
-			deps := mapgenPrefabRuntimeDeps5262F0(unsafe.Pointer(&theme), unsafe.Pointer(&prefab))
-			deps.lookup = func() int32 { return 7 }
-			deps.load = func(int32) {}
-			deps.width = func(int32) float32 { return 64.5 }
-			deps.height = func(int32) float32 { return 96.25 }
+			deps := mapgenPrefabRuntimeDeps5262F0()
+			deps.lookup = func(*byte) int32 { return 7 }
+			deps.load = func(int32) int32 { return 1 }
+			deps.width = func(int32) float64 { return 64.5 }
+			deps.height = func(int32) float64 { return 96.25 }
 			object := server.Object{Extent: uint32(0xCAFE0000) | markerIDs[sample.Direction]}
 			deps.firstObject = func() *server.Object { return &object }
 			deps.position = func(_ *server.Object, out *mapgenWorldPoint) bool {
@@ -62,7 +60,7 @@ func TestMapgenPrefabMarkerCoordinatesAgainstGameEXE(t *testing.T) {
 				}
 				return grid
 			}
-			if !mapgenAnalyzePrefabWithDeps5262F0(deps) || rounds != 1 {
+			if !mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) || rounds != 1 {
 				t.Fatalf("archive marker was not analyzed once, coordinate conversions=%d", rounds)
 			}
 			for direction, marker := range prefab.markers {

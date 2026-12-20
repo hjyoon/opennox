@@ -120,8 +120,8 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 	}
 
 	var events []mapgenPrefabRoomCreationEvent
-	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer, prefabPointer unsafe.Pointer) bool {
-		if themePointer != unsafe.Pointer(&theme) || prefabPointer != unsafe.Pointer(&prefab) {
+	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer *mapgenThemeBounds, prefabPointer *mapgenThemePrefabRecord) bool {
+		if themePointer != &theme || prefabPointer != &prefab {
 			t.Fatal("prefab analysis received a different theme or prefab")
 		}
 		events = append(events, mapgenPrefabRoomCreationEvent{Kind: "analyze", Room: roomID(prefab.room)})

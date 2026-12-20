@@ -1,49 +1,28 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapgenPrefabAnalyzeDeps5262F0[T comparable] struct {
-	lookup      func() int32
-	storeIndex  func(int32)
-	loadIndex   func() int32
-	load        func(int32)
-	width       func(int32) float32
-	storeWidth  func(float32)
-	height      func(int32) float32
-	storeHeight func(float32)
+type mapgenPrefabAnalyzeDeps5262F0 struct {
+	lookup func(*byte) int32
+	load   func(int32) int32
+	width  func(int32) float64
+	height func(int32) float64
 
-	firstObject func() T
-	nextObject  func(T) T
-	position    func(T, *mapgenWorldPoint) bool
+	firstObject func() *server.Object
+	nextObject  func(*server.Object) *server.Object
+	position    func(*server.Object, *mapgenWorldPoint) bool
 	round       func(mapgenWorldPoint) mapgenPrefabIntPoint5262F0
-	extent      func(T) uint32
 	markerID    [mapgenPrefabDirections5262F0]func() uint32
-
-	loadExit  func(int) mapgenPrefabExit5262F0
-	storeExit func(int, mapgenPrefabExit5262F0)
-	capacity  func() (int32, int32)
-	loadMax   func() int32
-	storeMax  func(int32)
 }
 
-func mapgenPrefabIncrement5262F0(value int32) int32 {
-	return int32(uint32(value) + 1)
-}
-
-func mapgenPrefabStoreMarker5262F0[T comparable](
-	direction int,
-	point mapgenPrefabIntPoint5262F0,
-	deps mapgenPrefabAnalyzeDeps5262F0[T],
-) {
-	exit := deps.loadExit(direction)
+func mapgenPrefabStoreMarker5262F0(direction int, point mapgenPrefabIntPoint5262F0, exit *mapgenPrefabExit5262F0) {
 	if exit.present == 0 {
-		exit = mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0: point, count: 1, present: 1}
-		deps.storeExit(direction, exit)
+		exit.present = 1
+		exit.mapgenPrefabIntPoint5262F0 = point
+		exit.count = 1
 		return
 	}
 
@@ -58,39 +37,37 @@ func mapgenPrefabStoreMarker5262F0[T comparable](
 		}
 		exit.x = point.x
 	}
-	exit.count = mapgenPrefabIncrement5262F0(exit.count)
-	deps.storeExit(direction, exit)
+	exit.count++
 }
 
 // mapgenAnalyzePrefabWithDeps5262F0 preserves GAME.EXE 005262F0's write
 // order and signed 32-bit comparisons. The original reads only the low word
 // of each temporary object's PE32 extent before comparing it with the four
 // 32-bit marker IDs; the native object field is deliberately narrowed here.
-func mapgenAnalyzePrefabWithDeps5262F0[T comparable](deps mapgenPrefabAnalyzeDeps5262F0[T]) bool {
-	index := deps.lookup()
-	deps.storeIndex(index)
+func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord, deps mapgenPrefabAnalyzeDeps5262F0) bool {
+	index := deps.lookup(&prefab.name[0])
+	prefab.areaIndex = index
 	if index == -1 {
 		return false
 	}
 
 	deps.load(index)
-	width := deps.width(deps.loadIndex())
-	heightIndex := deps.loadIndex()
-	deps.storeWidth(width)
-	deps.storeHeight(deps.height(heightIndex))
+	width := deps.width(prefab.areaIndex)
+	heightIndex := prefab.areaIndex
+	prefab.width = float32(width)
+	prefab.height = float32(deps.height(heightIndex))
 
-	var zero T
 	// 00526345 passes the same position pair to 00503EC0 on every visit.
 	// A failed lookup leaves the preceding coordinates in that pair.
 	var position mapgenWorldPoint
-	for object := deps.firstObject(); object != zero; object = deps.nextObject(object) {
+	for object := deps.firstObject(); object != nil; object = deps.nextObject(object) {
 		deps.position(object, &position)
 		// 00526364 and 00526372 store each offset toward zero before the grid conversion.
 		point := deps.round(mapgenWorldPoint{
 			x: subX87Float32MemoryAndStore(position.x, 1),
 			y: subX87Float32MemoryAndStore(position.y, 1),
 		})
-		extent := uint32(uint16(deps.extent(object)))
+		extent := uint32(uint16(object.Extent))
 
 		direction := -1
 		if extent == deps.markerID[mapgenPrefabNorth5262F0]() {
@@ -103,85 +80,40 @@ func mapgenAnalyzePrefabWithDeps5262F0[T comparable](deps mapgenPrefabAnalyzeDep
 			direction = mapgenPrefabEast5262F0
 		}
 		if direction >= 0 {
-			mapgenPrefabStoreMarker5262F0(direction, point, deps)
+			mapgenPrefabStoreMarker5262F0(direction, point, &prefab.markers[direction])
 		}
 	}
 
-	capacityA, capacityB := deps.capacity()
-	capacity := int32(uint32(capacityA) + uint32(capacityB))
+	capacity := theme.midHallWidth + theme.hallWidthVariance
 	groups := int32(0)
-	for direction := 0; direction < mapgenPrefabDirections5262F0; direction++ {
-		exit := deps.loadExit(direction)
+	for direction := range prefab.markers {
+		exit := &prefab.markers[direction]
 		if exit.present == 0 {
 			continue
 		}
-		if exit.count > deps.loadMax() {
-			deps.storeMax(exit.count)
+		if exit.count > int32(prefab.maxMarkerCount) {
+			prefab.maxMarkerCount = uint32(exit.count)
 		}
 		groups++
 	}
 
-	if deps.loadMax() > capacity || groups > 2 {
+	if int32(prefab.maxMarkerCount) > capacity || groups > 2 {
 		return false
 	}
-	vertical := deps.loadExit(mapgenPrefabNorth5262F0).present != 0
-	if !vertical {
-		vertical = deps.loadExit(mapgenPrefabSouth5262F0).present != 0
-	}
+	vertical := prefab.markers[mapgenPrefabNorth5262F0].present != 0 || prefab.markers[mapgenPrefabSouth5262F0].present != 0
 	if !vertical {
 		return true
 	}
-	horizontal := deps.loadExit(mapgenPrefabEast5262F0).present != 0
-	if !horizontal {
-		horizontal = deps.loadExit(mapgenPrefabWest5262F0).present != 0
-	}
+	horizontal := prefab.markers[mapgenPrefabEast5262F0].present != 0 || prefab.markers[mapgenPrefabWest5262F0].present != 0
 	return !horizontal
 }
 
-func mapgenPrefabReadInt325262F0(base unsafe.Pointer, offset uintptr) int32 {
-	return *(*int32)(unsafe.Add(base, offset))
-}
-
-func mapgenPrefabWriteInt325262F0(base unsafe.Pointer, offset uintptr, value int32) {
-	*(*int32)(unsafe.Add(base, offset)) = value
-}
-
-func mapgenPrefabWriteFloat325262F0(base unsafe.Pointer, offset uintptr, value float32) {
-	*(*float32)(unsafe.Add(base, offset)) = value
-}
-
-func mapgenPrefabRuntimeDeps5262F0(
-	theme unsafe.Pointer,
-	prefab unsafe.Pointer,
-) mapgenPrefabAnalyzeDeps5262F0[*server.Object] {
-	exitOffset := func(direction int) uintptr {
-		return uintptr(80 + direction*16)
-	}
-	return mapgenPrefabAnalyzeDeps5262F0[*server.Object]{
-		lookup: func() int32 {
-			return lookupMapgenArchiveRecord_5029A0((*byte)(prefab))
-		},
-		storeIndex: func(index int32) {
-			mapgenPrefabWriteInt325262F0(prefab, 68, index)
-		},
-		loadIndex: func() int32 {
-			return mapgenPrefabReadInt325262F0(prefab, 68)
-		},
-		load: func(index int32) {
-			selectMapgenArchiveRecord_502D70(index)
-		},
-		width: func(index int32) float32 {
-			return float32(mapgenArchiveWidth_502E70(index))
-		},
-		storeWidth: func(width float32) {
-			mapgenPrefabWriteFloat325262F0(prefab, 60, width)
-		},
-		height: func(index int32) float32 {
-			return float32(mapgenArchiveHeight_502EA0(index))
-		},
-		storeHeight: func(height float32) {
-			mapgenPrefabWriteFloat325262F0(prefab, 64, height)
-		},
+func mapgenPrefabRuntimeDeps5262F0() mapgenPrefabAnalyzeDeps5262F0 {
+	return mapgenPrefabAnalyzeDeps5262F0{
+		lookup:      lookupMapgenArchiveRecord_5029A0,
+		load:        selectMapgenArchiveRecord_502D70,
+		width:       mapgenArchiveWidth_502E70,
+		height:      mapgenArchiveHeight_502EA0,
 		firstObject: firstMapgenStagedObject,
 		nextObject:  nextMapgenStagedObject,
 		position:    positionMapgenStagedObject503EC0,
@@ -190,45 +122,15 @@ func mapgenPrefabRuntimeDeps5262F0(
 			roundMapgenGridPoint_520DF0(&mapgenWaypointPoint{x: mapgenDecorFloat(point.x), y: mapgenDecorFloat(point.y)}, &grid)
 			return mapgenPrefabIntPoint5262F0{x: int32(grid[0]), y: int32(grid[1])}
 		},
-		extent: func(object *server.Object) uint32 {
-			return object.Extent
-		},
 		markerID: [mapgenPrefabDirections5262F0]func() uint32{
 			func() uint32 { return mapArchive.northPrefab },
 			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabSouthMarkerTypeOffset_833B00) },
 			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabEastMarkerTypeOffset_833B04) },
 			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabWestMarkerTypeOffset_833B08) },
 		},
-		loadExit: func(direction int) mapgenPrefabExit5262F0 {
-			offset := exitOffset(direction)
-			return mapgenPrefabExit5262F0{
-				mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{
-					x: mapgenPrefabReadInt325262F0(prefab, offset),
-					y: mapgenPrefabReadInt325262F0(prefab, offset+4),
-				},
-				count:   mapgenPrefabReadInt325262F0(prefab, offset+8),
-				present: mapgenPrefabReadInt325262F0(prefab, offset+12),
-			}
-		},
-		storeExit: func(direction int, exit mapgenPrefabExit5262F0) {
-			offset := exitOffset(direction)
-			mapgenPrefabWriteInt325262F0(prefab, offset, exit.x)
-			mapgenPrefabWriteInt325262F0(prefab, offset+4, exit.y)
-			mapgenPrefabWriteInt325262F0(prefab, offset+8, exit.count)
-			mapgenPrefabWriteInt325262F0(prefab, offset+12, exit.present)
-		},
-		capacity: func() (int32, int32) {
-			return mapgenPrefabReadInt325262F0(theme, 12), mapgenPrefabReadInt325262F0(theme, 16)
-		},
-		loadMax: func() int32 {
-			return mapgenPrefabReadInt325262F0(prefab, 144)
-		},
-		storeMax: func(maximum int32) {
-			mapgenPrefabWriteInt325262F0(prefab, 144, maximum)
-		},
 	}
 }
 
-var mapgenPrefabAnalyzeEntry5262F0 = func(theme, prefab unsafe.Pointer) bool {
-	return mapgenAnalyzePrefabWithDeps5262F0(mapgenPrefabRuntimeDeps5262F0(theme, prefab))
+var mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) bool {
+	return mapgenAnalyzePrefabWithDeps5262F0(theme, prefab, mapgenPrefabRuntimeDeps5262F0())
 }

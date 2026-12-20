@@ -30,13 +30,14 @@ type mapgenPrefabExit5262F0 struct {
 }
 
 type mapgenThemePrefabRecord struct {
-	name           [60]byte
-	width, height  float32
-	areaIndex      int32
+	name           [60]byte // +0x00
+	width          float32  // +0x3C
+	height         float32  // +0x40
+	areaIndex      int32    // +0x44
 	required       uint32
 	placed         uint32
-	markers        [mapgenPrefabDirections5262F0]mapgenPrefabExit5262F0
-	maxMarkerCount uint32
+	markers        [mapgenPrefabDirections5262F0]mapgenPrefabExit5262F0 // +0x50
+	maxMarkerCount uint32                                               // +0x90
 	room           uint32
 	foreach        uint32
 	next           uint32
@@ -44,7 +45,12 @@ type mapgenThemePrefabRecord struct {
 
 var (
 	_ [8]byte   = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.count)]byte{}
+	_ [12]byte  = [unsafe.Offsetof(mapgenPrefabExit5262F0{}.present)]byte{}
+	_ [16]byte  = [unsafe.Sizeof(mapgenPrefabExit5262F0{})]byte{}
 	_ [160]byte = [unsafe.Sizeof(mapgenThemePrefabRecord{})]byte{}
+	_ [60]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.width)]byte{}
+	_ [64]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.height)]byte{}
+	_ [68]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.areaIndex)]byte{}
 	_ [76]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.placed)]byte{}
 	_ [80]byte  = [unsafe.Offsetof(mapgenThemePrefabRecord{}.markers)]byte{}
 	_ [144]byte = [unsafe.Offsetof(mapgenThemePrefabRecord{}.maxMarkerCount)]byte{}

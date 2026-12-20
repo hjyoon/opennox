@@ -7,6 +7,9 @@ import (
 	"reflect"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenPrefabTestObject5262F0 struct {
@@ -14,78 +17,52 @@ type mapgenPrefabTestObject5262F0 struct {
 	extent   uint32
 }
 
-type mapgenPrefabTestState5262F0 struct {
-	index  int32
-	width  float32
-	height float32
-	exits  [mapgenPrefabDirections5262F0]mapgenPrefabExit5262F0
-	max    int32
-}
-
-func mapgenPrefabTestDeps5262F0(
-	state *mapgenPrefabTestState5262F0,
-	objects []mapgenPrefabTestObject5262F0,
-	trace *[]string,
-) mapgenPrefabAnalyzeDeps5262F0[int] {
+func mapgenPrefabTestDeps5262F0(fixture []mapgenPrefabTestObject5262F0, trace *[]string) mapgenPrefabAnalyzeDeps5262F0 {
+	units := make([]server.Object, len(fixture))
+	for index, sample := range fixture {
+		units[index].Extent = sample.extent
+		units[index].WorldPosition = types.Pointf{X: sample.position.x, Y: sample.position.y}
+		if index+1 < len(units) {
+			units[index].ObjNext = &units[index+1]
+		}
+	}
 	markerIDs := [mapgenPrefabDirections5262F0]uint32{101, 202, 303, 404}
-	return mapgenPrefabAnalyzeDeps5262F0[int]{
-		lookup: func() int32 {
+	return mapgenPrefabAnalyzeDeps5262F0{
+		lookup: func(*byte) int32 {
 			*trace = append(*trace, "lookup")
 			return 7
 		},
-		storeIndex: func(index int32) {
-			state.index = index
-			*trace = append(*trace, "index")
-		},
-		loadIndex: func() int32 {
-			*trace = append(*trace, "load-index")
-			return state.index
-		},
-		load: func(index int32) {
+		load: func(int32) int32 {
 			*trace = append(*trace, "load")
+			return 1
 		},
-		width: func(index int32) float32 {
+		width: func(int32) float64 {
 			*trace = append(*trace, "width")
 			return 64.5
 		},
-		storeWidth: func(width float32) {
-			state.width = width
-			*trace = append(*trace, "store-width")
-		},
-		height: func(index int32) float32 {
+		height: func(int32) float64 {
 			*trace = append(*trace, "height")
 			return 96.25
 		},
-		storeHeight: func(height float32) {
-			state.height = height
-			*trace = append(*trace, "store-height")
-		},
-		firstObject: func() int {
+		firstObject: func() *server.Object {
 			*trace = append(*trace, "first")
-			if len(objects) == 0 {
-				return 0
+			if len(units) == 0 {
+				return nil
 			}
-			return 1
+			return &units[0]
 		},
-		nextObject: func(object int) int {
+		nextObject: func(unit *server.Object) *server.Object {
 			*trace = append(*trace, "next")
-			if object >= len(objects) {
-				return 0
-			}
-			return object + 1
+			return unit.ObjNext
 		},
-		position: func(object int, out *mapgenWorldPoint) bool {
+		position: func(unit *server.Object, out *mapgenWorldPoint) bool {
 			*trace = append(*trace, "position")
-			*out = objects[object-1].position
+			*out = mapgenWorldPoint{x: unit.WorldPosition.X, y: unit.WorldPosition.Y}
 			return true
 		},
 		round: func(point mapgenWorldPoint) mapgenPrefabIntPoint5262F0 {
 			*trace = append(*trace, "round")
 			return mapgenPrefabIntPoint5262F0{x: int32(point.x), y: int32(point.y)}
-		},
-		extent: func(object int) uint32 {
-			*trace = append(*trace, "extent")
-			return objects[object-1].extent
 		},
 		markerID: [mapgenPrefabDirections5262F0]func() uint32{
 			func() uint32 { *trace = append(*trace, "north-id"); return markerIDs[0] },
@@ -93,27 +70,11 @@ func mapgenPrefabTestDeps5262F0(
 			func() uint32 { *trace = append(*trace, "east-id"); return markerIDs[2] },
 			func() uint32 { *trace = append(*trace, "west-id"); return markerIDs[3] },
 		},
-		loadExit: func(direction int) mapgenPrefabExit5262F0 {
-			return state.exits[direction]
-		},
-		storeExit: func(direction int, exit mapgenPrefabExit5262F0) {
-			state.exits[direction] = exit
-		},
-		capacity: func() (int32, int32) {
-			*trace = append(*trace, "capacity")
-			return 1, 3
-		},
-		loadMax: func() int32 {
-			return state.max
-		},
-		storeMax: func(maximum int32) {
-			state.max = maximum
-		},
 	}
 }
 
 func TestMapgenAnalyzePrefab5262F0VerticalAggregation(t *testing.T) {
-	state := mapgenPrefabTestState5262F0{}
+	prefab := mapgenThemePrefabRecord{}
 	trace := []string{}
 	objects := []mapgenPrefabTestObject5262F0{
 		{position: mapgenWorldPoint{x: 11.75, y: 21.5}, extent: 0xCAFE0065},
@@ -121,34 +82,37 @@ func TestMapgenAnalyzePrefab5262F0VerticalAggregation(t *testing.T) {
 		{position: mapgenWorldPoint{x: 51.5, y: 61.5}, extent: 202},
 		{position: mapgenWorldPoint{x: 99.5, y: 101.5}, extent: 999},
 	}
-	if !mapgenAnalyzePrefabWithDeps5262F0(mapgenPrefabTestDeps5262F0(&state, objects, &trace)) {
+	if !mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeBounds{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(objects, &trace)) {
 		t.Fatal("vertical north/south prefab should be accepted")
 	}
-	if state.index != 7 || state.width != 64.5 || state.height != 96.25 {
-		t.Fatalf("metadata mismatch: %+v", state)
+	if prefab.areaIndex != 7 || prefab.width != 64.5 || prefab.height != 96.25 {
+		t.Fatalf("metadata mismatch: %+v", prefab)
 	}
-	if got, want := state.exits[mapgenPrefabNorth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{6, 30}, 2, 1}); got != want {
+	if got, want := prefab.markers[mapgenPrefabNorth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{6, 30}, 2, 1}); got != want {
 		t.Fatalf("north aggregation = %+v, want %+v", got, want)
 	}
-	if got, want := state.exits[mapgenPrefabSouth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{50, 60}, 1, 1}); got != want {
+	if got, want := prefab.markers[mapgenPrefabSouth5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{50, 60}, 1, 1}); got != want {
 		t.Fatalf("south aggregation = %+v, want %+v", got, want)
 	}
-	if state.max != 2 {
-		t.Fatalf("maximum marker count = %d, want 2", state.max)
+	if prefab.maxMarkerCount != 2 {
+		t.Fatalf("maximum marker count = %d, want 2", prefab.maxMarkerCount)
 	}
-	if got := len(trace); got == 0 || trace[0] != "lookup" || trace[1] != "index" {
+	if want := []string{"lookup", "load", "width", "height", "first"}; len(trace) < len(want) || !reflect.DeepEqual(trace[:len(want)], want) {
 		t.Fatalf("unexpected leading call order: %v", trace)
 	}
 	if rounded := countStrings5262F0(trace, "round"); rounded != len(objects) {
 		t.Fatalf("round calls = %d, want %d including unknown markers", rounded, len(objects))
 	}
-	firstExtent := indexString5262F0(trace, "extent")
-	firstNext := indexString5262F0(trace[firstExtent+1:], "next")
-	if firstExtent < 0 || firstNext < 0 {
+	firstPosition := indexString5262F0(trace, "position")
+	if firstPosition < 0 {
+		t.Fatalf("missing first object: %v", trace)
+	}
+	firstNext := indexString5262F0(trace[firstPosition:], "next")
+	if firstNext < 0 {
 		t.Fatalf("missing first-object trace boundary: %v", trace)
 	}
-	firstObjectTrace := trace[firstExtent : firstExtent+firstNext+2]
-	if want := []string{"extent", "north-id", "next"}; !reflect.DeepEqual(firstObjectTrace, want) {
+	firstObjectTrace := trace[firstPosition : firstPosition+firstNext+1]
+	if want := []string{"position", "round", "north-id", "next"}; !reflect.DeepEqual(firstObjectTrace, want) {
 		t.Fatalf("north match trace = %v, want %v", firstObjectTrace, want)
 	}
 }
@@ -188,14 +152,14 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			state := mapgenPrefabTestState5262F0{}
+			prefab := mapgenThemePrefabRecord{}
 			trace := []string{}
-			got := mapgenAnalyzePrefabWithDeps5262F0(mapgenPrefabTestDeps5262F0(&state, test.objects, &trace))
+			got := mapgenAnalyzePrefabWithDeps5262F0(&mapgenThemeBounds{midHallWidth: 1, hallWidthVariance: 3}, &prefab, mapgenPrefabTestDeps5262F0(test.objects, &trace))
 			if got != test.want {
-				t.Fatalf("result = %v, want %v; state=%+v", got, test.want, state)
+				t.Fatalf("result = %v, want %v; state=%+v", got, test.want, prefab)
 			}
 			if test.name == "east and west" {
-				if got, want := state.exits[mapgenPrefabEast5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{34, 19}, 2, 1}); got != want {
+				if got, want := prefab.markers[mapgenPrefabEast5262F0], (mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0{34, 19}, 2, 1}); got != want {
 					t.Fatalf("east aggregation = %+v, want %+v", got, want)
 				}
 			}
@@ -205,81 +169,93 @@ func TestMapgenAnalyzePrefab5262F0HorizontalAndMixedAxes(t *testing.T) {
 
 func TestMapgenAnalyzePrefab5262F0FailureAndSignedArithmetic(t *testing.T) {
 	t.Run("dimension calls reload stored index", func(t *testing.T) {
-		state := mapgenPrefabTestState5262F0{}
+		var theme mapgenThemeBounds
+		prefab := mapgenThemePrefabRecord{}
 		trace := []string{}
-		deps := mapgenPrefabTestDeps5262F0(&state, nil, &trace)
+		deps := mapgenPrefabTestDeps5262F0(nil, &trace)
 		var widthIndex int32
 		var heightIndex int32
-		deps.width = func(index int32) float32 {
+		deps.load = func(index int32) int32 {
+			if index != 7 || prefab.areaIndex != 7 {
+				t.Fatalf("loader input index=%d stored index=%d, want 7/7", index, prefab.areaIndex)
+			}
+			prefab.areaIndex = 8
+			return 1
+		}
+		deps.width = func(index int32) float64 {
 			widthIndex = index
-			state.index = 9
+			prefab.areaIndex = 9
 			return 64.5
 		}
-		deps.height = func(index int32) float32 {
+		deps.height = func(index int32) float64 {
 			heightIndex = index
+			if prefab.width != 64.5 {
+				t.Errorf("width at height lookup=%v, want 64.5", prefab.width)
+			}
 			return 96.25
 		}
-		if !mapgenAnalyzePrefabWithDeps5262F0(deps) {
+		if !mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("empty prefab with sufficient capacity should pass")
 		}
-		if widthIndex != 7 || heightIndex != 9 {
-			t.Fatalf("dimension indices = %d/%d, want 7/9", widthIndex, heightIndex)
+		if widthIndex != 8 || heightIndex != 9 {
+			t.Fatalf("dimension indices = %d/%d, want 8/9", widthIndex, heightIndex)
 		}
 	})
 
 	t.Run("lookup failure stores only index", func(t *testing.T) {
-		state := mapgenPrefabTestState5262F0{index: 99, width: 12, height: 13, max: 14}
+		var theme mapgenThemeBounds
+		prefab := mapgenThemePrefabRecord{areaIndex: 99, width: 12, height: 13, maxMarkerCount: 14}
 		trace := []string{}
-		deps := mapgenPrefabTestDeps5262F0(&state, nil, &trace)
-		deps.lookup = func() int32 { trace = append(trace, "lookup"); return -1 }
-		if mapgenAnalyzePrefabWithDeps5262F0(deps) {
+		deps := mapgenPrefabTestDeps5262F0(nil, &trace)
+		deps.lookup = func(*byte) int32 { trace = append(trace, "lookup"); return -1 }
+		if mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("missing AreaMap record should fail")
 		}
-		if state.index != -1 || state.width != 12 || state.height != 13 || state.max != 14 {
-			t.Fatalf("unexpected partial state: %+v", state)
+		if prefab.areaIndex != -1 || prefab.width != 12 || prefab.height != 13 || prefab.maxMarkerCount != 14 {
+			t.Fatalf("unexpected partial state: %+v", prefab)
 		}
-		if want := []string{"lookup", "index"}; !reflect.DeepEqual(trace, want) {
+		if want := []string{"lookup"}; !reflect.DeepEqual(trace, want) {
 			t.Fatalf("trace = %v, want %v", trace, want)
 		}
 	})
 
 	t.Run("existing maximum is not cleared", func(t *testing.T) {
-		state := mapgenPrefabTestState5262F0{max: 7}
+		prefab := mapgenThemePrefabRecord{maxMarkerCount: 7}
 		trace := []string{}
-		deps := mapgenPrefabTestDeps5262F0(&state, []mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		deps.capacity = func() (int32, int32) { return 3, 3 }
-		if mapgenAnalyzePrefabWithDeps5262F0(deps) {
+		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
+		theme := mapgenThemeBounds{midHallWidth: 3, hallWidthVariance: 3}
+		if mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("preserved maximum 7 must exceed capacity 6")
 		}
-		if state.max != 7 {
-			t.Fatalf("maximum = %d, want preserved 7", state.max)
+		if prefab.maxMarkerCount != 7 {
+			t.Fatalf("maximum = %d, want preserved 7", prefab.maxMarkerCount)
 		}
 	})
 
 	t.Run("signed capacity overflow", func(t *testing.T) {
-		state := mapgenPrefabTestState5262F0{}
+		prefab := mapgenThemePrefabRecord{}
 		trace := []string{}
-		deps := mapgenPrefabTestDeps5262F0(&state, []mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		deps.capacity = func() (int32, int32) { return math.MaxInt32, 1 }
-		if mapgenAnalyzePrefabWithDeps5262F0(deps) {
+		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
+		theme := mapgenThemeBounds{midHallWidth: math.MaxInt32, hallWidthVariance: 1}
+		if mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("count 1 must be greater than wrapped signed capacity MinInt32")
 		}
 	})
 
 	t.Run("signed count overflow does not raise maximum", func(t *testing.T) {
-		state := mapgenPrefabTestState5262F0{}
-		state.exits[mapgenPrefabNorth5262F0] = mapgenPrefabExit5262F0{
+		prefab := mapgenThemePrefabRecord{}
+		prefab.markers[mapgenPrefabNorth5262F0] = mapgenPrefabExit5262F0{
 			mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{x: 1, y: 2},
 			count:                      math.MaxInt32, present: 1,
 		}
 		trace := []string{}
-		deps := mapgenPrefabTestDeps5262F0(&state, []mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
-		deps.capacity = func() (int32, int32) { return 0, 0 }
-		if !mapgenAnalyzePrefabWithDeps5262F0(deps) {
+		deps := mapgenPrefabTestDeps5262F0([]mapgenPrefabTestObject5262F0{{extent: 101}}, &trace)
+		var theme mapgenThemeBounds
+		if !mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps) {
 			t.Fatal("wrapped negative count with maximum 0 should pass signed comparison")
 		}
-		if state.exits[mapgenPrefabNorth5262F0].count != math.MinInt32 || state.max != 0 {
-			t.Fatalf("signed wrap state = %+v, max=%d", state.exits[0], state.max)
+		if prefab.markers[mapgenPrefabNorth5262F0].count != math.MinInt32 || prefab.maxMarkerCount != 0 {
+			t.Fatalf("signed wrap state = %+v, max=%d", prefab.markers[0], prefab.maxMarkerCount)
 		}
 	})
 }
@@ -291,10 +267,15 @@ func TestMapgenAnalyzePrefabEntry5262F0NativePointers(t *testing.T) {
 	var themeAddress uintptr
 	var prefabAddress uintptr
 	var calls int
-	mapgenPrefabAnalyzeEntry5262F0 = func(theme, prefab unsafe.Pointer) bool {
+	mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) bool {
 		calls++
-		themeAddress = uintptr(theme)
-		prefabAddress = uintptr(prefab)
+		themeAddress = uintptr(unsafe.Pointer(theme))
+		prefabAddress = uintptr(unsafe.Pointer(prefab))
+		if theme.midHallWidth != math.MaxInt32 || theme.hallWidthVariance != -3 || prefab.areaIndex != 123 {
+			t.Errorf("native theme width=%d variance=%d prefab index=%d, want %d, -3, 123",
+				theme.midHallWidth, theme.hallWidthVariance, prefab.areaIndex, math.MaxInt32)
+		}
+		prefab.areaIndex = -1
 		return true
 	}
 	result := mapgenPrefabEntryFixture5262F0()
@@ -303,6 +284,9 @@ func TestMapgenAnalyzePrefabEntry5262F0NativePointers(t *testing.T) {
 	}
 	if calls != 1 {
 		t.Fatalf("native entry calls = %d, want 1", calls)
+	}
+	if result.areaIndex != -1 {
+		t.Fatalf("native area index=%d after update, want -1", result.areaIndex)
 	}
 	if themeAddress != result.themeAddress || prefabAddress != result.prefabAddress {
 		t.Fatalf("pointer round trip = %#x/%#x, want %#x/%#x", themeAddress, prefabAddress, result.themeAddress, result.prefabAddress)

@@ -227,7 +227,7 @@ func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
 }
 
 func makeMapgenPrefabRoom_526100(theme *mapgenThemeBounds, prefab *mapgenThemePrefabRecord) legacyInt32 {
-	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(unsafe.Pointer(theme), unsafe.Pointer(prefab)) {
+	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(theme, prefab) {
 		return 0
 	}
 	width := mapgenPrefabRoomCells(prefab.width, prefab.maxMarkerCount)

@@ -93,12 +93,12 @@ func testMapgenPrefabPositionBuffer(t *testing.T, sample mapgenPrefabPositionSam
 		mapStaging.objectHead = &mapStagedObject{object: &units[0]}
 	}
 
-	theme := [mapgenThemeWordCount]legacyUint32{3: legacyUint32(sample.Capacity[0]), 4: legacyUint32(sample.Capacity[1])}
+	theme := mapgenThemeBounds{midHallWidth: sample.Capacity[0], hallWidthVariance: sample.Capacity[1]}
 	prefab := mapgenThemePrefabRecord{areaIndex: 123}
 	copy(prefab.name[:], "archive")
-	deps := mapgenPrefabRuntimeDeps5262F0(unsafe.Pointer(&theme), unsafe.Pointer(&prefab))
-	deps.load = func(index int32) {
-		selectMapgenArchiveRecordWithLoader_502D70(index, func(index int32) int32 {
+	deps := mapgenPrefabRuntimeDeps5262F0()
+	deps.load = func(index int32) int32 {
+		return selectMapgenArchiveRecordWithLoader_502D70(index, func(index int32) int32 {
 			mapStaging.loadedArchiveIndex = uint32(index)
 			return 1
 		})
@@ -145,7 +145,7 @@ func testMapgenPrefabPositionBuffer(t *testing.T, sample mapgenPrefabPositionSam
 		visits++
 		return grid
 	}
-	if passed := mapgenAnalyzePrefabWithDeps5262F0(deps); passed != sample.Accepted || visits != len(units) {
+	if passed := mapgenAnalyzePrefabWithDeps5262F0(&theme, &prefab, deps); passed != sample.Accepted || visits != len(units) {
 		t.Errorf("accepted=%t, processed=%d, want %t and %d", passed, visits, sample.Accepted, len(units))
 	}
 	if got := [2]uint32{math.Float32bits(prefab.width), math.Float32bits(prefab.height)}; got != sample.Dimensions ||

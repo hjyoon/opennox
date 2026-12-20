@@ -1,7 +1,7 @@
 package opennox
 
 import (
-	"fmt"
+	"strconv"
 	"unsafe"
 
 	"github.com/opennox/libs/common"
@@ -17,8 +17,11 @@ var _ = [1]struct{}{}[mapGroupNativeSize-unsafe.Sizeof(server.MapGroup{})]
 // PublishStagedMapGroups_504720 relocates every staged record before linking
 // the batch into the registered list. GAME.EXE PE32 file offset 0x104720.
 func (s *Server) PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32 {
-	placementOrdinal := int32(legacy.MapgenPlacementOrdinal_97CB44())
-	s.relocateStagedMapGroups_504760(deltaX, deltaY, placementOrdinal)
+	return s.publishStagedMapGroups(deltaX, deltaY, legacy.MapgenPlacementOrdinal_97CB44)
+}
+
+func (s *Server) publishStagedMapGroups(deltaX, deltaY uint32, readPlacementOrdinal func() int) int32 {
+	s.relocateStagedMapGroups_504760(deltaX, deltaY, readPlacementOrdinal)
 	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
 		s.MapGroups.RegisterMapGroup_57C3B0(ref.Group)
 	}
@@ -27,14 +30,15 @@ func (s *Server) PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32 {
 
 // relocateStagedMapGroups_504760 qualifies names and rebases indices and wall
 // coordinates for the generated map. GAME.EXE PE32 file offset 0x104760.
-func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32, placementOrdinal int32) {
+func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32, readPlacementOrdinal func() int) {
 	indexOffset := s.MapGroups.NextMapGroupIndex()
 	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
 		group := ref.Group
-		group.SetID(fmt.Sprintf("%s%%%d", group.ID(), placementOrdinal))
+		ordinal := int32(readPlacementOrdinal()) // GAME.EXE 00504781 reads the current ordinal for each group.
+		kind := group.GroupType()
+		group.SetID(group.ID() + "%" + strconv.FormatInt(int64(ordinal), 10))
 		group.GroupIndex += indexOffset
 
-		kind := group.GroupType()
 		for member := group.First(); member != nil; member = member.Next() {
 			switch kind {
 			case server.MapGroupObjects:

@@ -114,10 +114,10 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 	return placeMapgenFloorFill(fill, area, kind, mapgenFloorFillOps{
 		selectTile: selectMapgenTileByName_51D4D0,
 		rectangle: func(point mapgenWorldPoint, width, height int32) {
-			mapgenFillTileRectangle(&point, width, height, mapgenPlaceFillTile)
+			fillMapgenTileRectangle_5245A0(&point, width, height, mapgenPlaceFillTile)
 		},
 		column: func(point mapgenWorldPoint, height int32) {
-			mapgenFillTileColumn(&point, height, mapgenPlaceFillTile)
+			fillMapgenTileColumn_524610(&point, height, mapgenPlaceFillTile)
 		},
 		random:     mapgenRandomRange,
 		selectEdge: selectMapgenFloorEdgeByName_544020,

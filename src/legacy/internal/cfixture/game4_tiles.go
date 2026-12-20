@@ -332,3 +332,11 @@ func Game4TilesApplySubtile(x, y float32) int32 {
 	point := C.float2{field_0: C.float(x), field_4: C.float(y)}
 	return int32(C.nox_xxx_tileSubtile_544310(&point))
 }
+
+func Game4TilesFillRectangle(origin *[2]float32, columns, rows int32) uintptr {
+	return uintptr(C.sub_5245A0(0, (*C.float)(unsafe.Pointer(origin)), C.int(columns), C.int(rows)))
+}
+
+func Game4TilesFillColumn(origin *[2]float32, rows int32) uintptr {
+	return uintptr(C.sub_524610(0, (*C.float)(unsafe.Pointer(origin)), C.int(rows)))
+}

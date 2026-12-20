@@ -61,9 +61,9 @@ func TestFloorBrushProducerPointsOriginalR304(t *testing.T) {
 			}
 			var got, want uintptr
 			if tc.column {
-				got = mapgenFillTileColumn(&record.point, tc.rows, place)
+				got = fillMapgenTileColumn_524610(&record.point, tc.rows, place)
 			} else {
-				got = mapgenFillTileRectangle(&record.point, tc.columns, tc.rows, place)
+				got = fillMapgenTileRectangle_5245A0(&record.point, tc.columns, tc.rows, place)
 				want = uintptr(int64(tc.rows))
 			}
 			if len(tc.points) != 0 {

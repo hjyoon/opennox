@@ -10,8 +10,36 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
+
+func TestMapgenFloorFillNativeCABI(t *testing.T) {
+	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
+	previous := *selected
+	t.Cleanup(func() { *selected = previous })
+	*selected = emptyFloorPaintIndex
+	origin := [2]float32{12, 95}
+	wantOrigin := uintptr(unsafe.Pointer(&origin))
+	for _, rows := range []int32{0, -3} {
+		if got := cfixture.Game4TilesFillColumn(&origin, rows); got != wantOrigin {
+			t.Errorf("column height %d returned %#x, want the full input pointer %#x", rows, got, wantOrigin)
+		}
+	}
+	rows := int32(-2)
+	if got := cfixture.Game4TilesFillRectangle(&origin, 3, rows); got != uintptr(int64(rows)) {
+		t.Errorf("rectangle height %d returned %#x, want %#x", rows, got, uintptr(int64(rows)))
+	}
+	if got := cfixture.Game4TilesFillRectangle(&origin, 0, 3); got != 3 {
+		t.Errorf("zero-width rectangle returned %d, want its height", got)
+	}
+	if got := cfixture.Game4TilesFillRectangle(&origin, 2, 3); got != 1 {
+		t.Errorf("rectangle with NONE selected returned %d, want 1", got)
+	}
+	if got := cfixture.Game4TilesFillColumn(&origin, 3); got != 1 {
+		t.Errorf("column with NONE selected returned %d, want 1", got)
+	}
+}
 
 func TestGame4TilesNativeAllocation5040A0(t *testing.T) {
 	b := game4TilesTestBegin()

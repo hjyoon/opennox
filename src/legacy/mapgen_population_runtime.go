@@ -124,7 +124,7 @@ func finishMapgenPopulation(theme *mapgenPopulateTheme) {
 			selectMapgenTileByName_51D4D0(alloc.InternCString(name))
 		},
 		fillCrystal: func(rect *mapGenOccupiedRect5227B0, cols, rows int32) {
-			mapgenFillTileRectangle(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)
+			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)
 		},
 		playerStart: func(position mapgenWorldPoint) {
 			selectMapgenObjectType("PlayerStart")

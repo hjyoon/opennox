@@ -133,42 +133,75 @@ func mapgenPlaceDoorObject(position *mapgenWaypointPoint, direction legacyInt32)
 	}
 }
 
+type mapgenDoorPlacementAccess struct {
+	name         func() *mapgenDecorChar
+	placeStrip   func(*mapgenWaypointPoint, legacyInt32, int) legacyInt32
+	removeWall   func(*mapgenWaypointPoint) legacyInt32
+	selectObject func(string)
+	placeObject  func(*mapgenWaypointPoint, legacyInt32)
+}
+
 func mapgenPlaceRoomDoor(raw *mapgenDecorByte, point *mapgenWaypointPoint, span legacyInt32, axis int, double bool) legacyInt32 {
 	if raw == nil {
 		return 0
 	}
 	room := (*mapgenRankedRoom)(unsafe.Pointer(raw))
-	definition := mapgenResolveDecorDefinition(room.decor)
-	if definition == nil {
-		return 0
-	}
-	name := &definition.door_name[0]
-	if double {
-		name = &definition.double_door_name[0]
-	}
-	if *name == 0 {
+	return mapgenPlaceDecoratedDoor(point, span, axis, double, mapgenDoorPlacementAccess{
+		name: func() *mapgenDecorChar {
+			definition := mapgenResolveDecorDefinition(room.decor)
+			if definition == nil {
+				return nil
+			}
+			if double {
+				return &definition.double_door_name[0]
+			}
+			return &definition.door_name[0]
+		},
+		placeStrip:   mapgenPlaceWallStrip,
+		removeWall:   removeMapgenWall,
+		selectObject: selectMapgenObjectType,
+		placeObject:  mapgenPlaceDoorObject,
+	})
+}
+
+func mapgenPlaceDecoratedDoor(point *mapgenWaypointPoint, span legacyInt32, axis int, double bool, access mapgenDoorPlacementAccess) legacyInt32 {
+	name := access.name()
+	if name == nil || *name == 0 {
 		return 0
 	}
 
-	mapgenPlaceWallStrip(point, span+1, axis)
-	coordinates := *(*[2]mapgenDecorFloat)(unsafe.Pointer(point))
-	coordinates[axis] = mapgenDecorFloat(float64(span/2)*mapgenHallCellSize + float64(coordinates[axis]))
-	position := (*mapgenWaypointPoint)(unsafe.Pointer(&coordinates))
-	removeMapgenWall(position)
+	const (
+		cellSize        = float32(mapgenCellSize)
+		singleDoorInset = cellSize / 2  // 00583B9C
+		doubleDoorInset = 0x1.8652acp+5 // 00583D1C
+		doorPairSpacing = 2 * cellSize  // 00583D18
+	)
+	// GAME.EXE 00525690 through 005259BC keep the product in x87 precision
+	// until storing the wall coordinate. Each later shift reads the stored coordinate.
+	access.placeStrip(point, span+1, axis)
+	position := *point
+	coordinate := [...]*mapgenDecorFloat{&position.x, &position.y}[axis]
+	distance := mulFloat64TowardZero(float64(span/2), mapgenCellSize)
+	*coordinate = mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(distance, float32(*coordinate))))
+	access.removeWall(&position)
+	inset := singleDoorInset
 	if double {
-		coordinates[axis] += mapgenCellSize
-		removeMapgenWall(position)
-		coordinates[axis] -= 48.790367
-	} else {
-		coordinates[axis] -= 16.263456
+		*coordinate = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(*coordinate), cellSize))
+		access.removeWall(&position)
+		inset = doubleDoorInset
 	}
+	*coordinate = mapgenDecorFloat(subX87Float32MemoryAndStore(float32(*coordinate), inset))
 
 	directions := [...][2]legacyInt32{{5, 3}, {7, 1}}[axis]
-	selectMapgenObjectType(mapgenDecorString(name))
-	mapgenPlaceDoorObject(position, directions[0])
+	// The original re-reads the room's decor pointer after removing the wall.
+	if current := access.name(); current != nil {
+		name = current
+	}
+	access.selectObject(mapgenDecorString(name))
+	access.placeObject(&position, directions[0])
 	if double {
-		coordinates[axis] += 65.053825
-		mapgenPlaceDoorObject(position, directions[1])
+		*coordinate = mapgenDecorFloat(addX87Float32MemoryAndStore(float32(*coordinate), doorPairSpacing))
+		access.placeObject(&position, directions[1])
 	}
 	return 1
 }

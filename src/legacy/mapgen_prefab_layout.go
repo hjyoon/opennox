@@ -65,7 +65,10 @@ func mapgenDisplaceRoom(room, blocker *mapgenRoomGeometry, move func(*mapgenRoom
 
 func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
 	return mapgenDisplaceRoom(room, blocker, func(room *mapgenRoomGeometry, coordinates [2]uint32) *mapgenRoomGeometry {
-		setMapgenRoomPosition(room, (*[2]float32)(unsafe.Pointer(&coordinates[0])))
+		setMapgenRoomPosition_521880(room, &mapgenWaypointPoint{
+			x: mapgenRoomFloat(legacyUint32(coordinates[0])),
+			y: mapgenRoomFloat(legacyUint32(coordinates[1])),
+		})
 		return (*mapgenRoomGeometry)(findMapgenRoomAt((*mapgenDecorByte)(unsafe.Pointer(room))))
 	})
 }

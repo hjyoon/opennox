@@ -120,7 +120,10 @@ func mapgenShortenHall(hall, target *mapgenRoomGeometry) bool {
 	if moveOrigin {
 		position[axis] = storeFloat32TowardZero(origin)
 	}
-	setMapgenRoomPosition(hall, &position)
+	setMapgenRoomPosition_521880(hall, &mapgenWaypointPoint{
+		x: mapgenDecorFloat(position[0]),
+		y: mapgenDecorFloat(position[1]),
+	})
 	return true
 }
 

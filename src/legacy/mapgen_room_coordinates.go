@@ -19,25 +19,21 @@ var (
 )
 
 //export nox_xxx_mapGenRoundFloatToPtr_520DF0
-func nox_xxx_mapGenRoundFloatToPtr_520DF0(pos *C.float2, destination *C.uint32_t) C.longlong {
-	cell := unsafe.Slice(destination, 2)
-	point := asMapgenWaypointPoint(pos)
-	cell[0] = C.uint32_t(mapgenGridCoordinate(float32(point.x)))
-	y := mapgenGridCoordinate(float32(point.y))
-	cell[1] = C.uint32_t(y)
-	return C.longlong(y)
+func nox_xxx_mapGenRoundFloatToPtr_520DF0(position *C.float2, destination *C.uint32_t) C.longlong {
+	grid := (*[2]legacyUint32)(unsafe.Pointer(destination))
+	return C.longlong(roundMapgenGridPoint_520DF0(asMapgenWaypointPoint(position), grid))
 }
 
 //export nox_xxx_mapGenUpdateRoomRect_521850
 func nox_xxx_mapGenUpdateRoomRect_521850(room *C.uint8_t) *C.uint8_t {
-	updateMapgenRoomRect((*mapgenRoomGeometry)(unsafe.Pointer(room)))
-	return room
+	geometry := updateMapgenRoomBounds_521850((*mapgenRoomGeometry)(unsafe.Pointer(room)))
+	return (*C.uint8_t)(unsafe.Pointer(geometry))
 }
 
 //export nox_xxx_mapGenSetRoomPos_521880
-func nox_xxx_mapGenSetRoomPos_521880(room *C.uint32_t, pos *C.float2) *C.uint32_t {
-	setMapgenRoomPosition((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*[2]float32)(unsafe.Pointer(pos)))
-	return room
+func nox_xxx_mapGenSetRoomPos_521880(room *C.uint32_t, position *C.float2) *C.uint32_t {
+	geometry := setMapgenRoomPosition_521880((*mapgenRoomGeometry)(unsafe.Pointer(room)), asMapgenWaypointPoint(position))
+	return (*C.uint32_t)(unsafe.Pointer(geometry))
 }
 
 //export sub_521AA0

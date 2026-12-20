@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -18,8 +17,10 @@ func game5ConnectorNew(kind, width, length int32) unsafe.Pointer {
 	return room
 }
 func game5ConnectorPosition(room unsafe.Pointer, x, y int32) {
-	p := types.Ptf(float32(float64(x)*32.526913), float32(float64(y)*32.526913))
-	setMapgenRoomPosition((*mapgenRoomGeometry)(room), (*[2]float32)(unsafe.Pointer(&p)))
+	setMapgenRoomPosition_521880((*mapgenRoomGeometry)(room), &mapgenWaypointPoint{
+		x: mapgenDecorFloat(float64(x) * 32.526913),
+		y: mapgenDecorFloat(float64(y) * 32.526913),
+	})
 }
 func game5ConnectorLink(first, second uint32, direction int32) {
 	mapgenLinkRoomBoth(game5ConnectorRoom(first), game5ConnectorRoom(second), legacyInt32(direction))

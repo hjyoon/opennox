@@ -22,6 +22,14 @@ func mapgenGridCoordinate(value float32) int64 {
 	return int64(scaled)
 }
 
+func roundMapgenGridPoint_520DF0(position *mapgenWaypointPoint, grid *[2]legacyUint32) int64 {
+	grid[0] = legacyUint32(mapgenGridCoordinate(float32(position.x)))
+	// 00520E28 stores X before reading Y, including when the pairs overlap.
+	y := mapgenGridCoordinate(float32(position.y))
+	grid[1] = legacyUint32(y)
+	return y
+}
+
 func mapgenRoomBoundBits(dimension, position legacyUint32) legacyUint32 {
 	size := float32(mapgenRoomFloat(dimension))
 	coord := float32(mapgenRoomFloat(position))
@@ -53,11 +61,13 @@ func setMapgenRoomWorldDimensions(room *mapgenRoomGeometry) {
 	}
 }
 
-func updateMapgenRoomRect(room *mapgenRoomGeometry) {
+func updateMapgenRoomBounds_521850(room *mapgenRoomGeometry) *mapgenRoomGeometry {
 	maximumX := mapgenRoomBoundBits(room.dimensions[0], room.position[0])
-	room.bounds[0], room.bounds[1] = room.position[0], room.position[1]
-	room.bounds[2] = maximumX
-	room.bounds[3] = mapgenRoomBoundBits(room.dimensions[1], room.position[1])
+	room.bounds[mapgenBoundMinX] = room.position[0]
+	room.bounds[mapgenBoundMinY] = room.position[1]
+	room.bounds[mapgenBoundMaxX] = maximumX
+	room.bounds[mapgenBoundMaxY] = mapgenRoomBoundBits(room.dimensions[1], room.position[1])
+	return room
 }
 
 type mapgenGridCell struct {
@@ -160,10 +170,10 @@ func mapgenRoomFits(room *mapgenRoomGeometry, radius float32, at func(int32, int
 	return mapgenRoomWithinTheme(room, radius) && mapgenFindRoomOccupant(room, at) == 0
 }
 
-func setMapgenRoomPosition(room *mapgenRoomGeometry, pos *[2]float32) {
-	room.position[0] = legacyUint32(math.Float32bits(pos[0]))
-	room.position[1] = legacyUint32(math.Float32bits(pos[1]))
-	room.grid[0] = legacyUint32(mapgenGridCoordinate(pos[0]))
-	room.grid[1] = legacyUint32(mapgenGridCoordinate(pos[1]))
-	updateMapgenRoomRect(room)
+func setMapgenRoomPosition_521880(room *mapgenRoomGeometry, position *mapgenWaypointPoint) *mapgenRoomGeometry {
+	room.position[0] = legacyUint32(math.Float32bits(float32(position.x)))
+	room.position[1] = legacyUint32(math.Float32bits(float32(position.y)))
+	// 00521899 passes the original position address after copying both words.
+	roundMapgenGridPoint_520DF0(position, &room.grid)
+	return updateMapgenRoomBounds_521850(room)
 }

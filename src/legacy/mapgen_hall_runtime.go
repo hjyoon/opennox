@@ -52,8 +52,8 @@ func makeMapgenHall(raw *mapgenDecorByte, kind, size legacyInt32) *mapgenDecorFl
 	return allocateMapgenHall(kind, size, depth)
 }
 
-func setMapgenRoomPosBits(room *legacyUint32, pos *mapgenWaypointPoint) {
-	setMapgenRoomPosition((*mapgenRoomGeometry)(unsafe.Pointer(room)), (*[2]float32)(unsafe.Pointer(pos)))
+func setMapgenRoomPosBits(room *legacyUint32, position *mapgenWaypointPoint) {
+	setMapgenRoomPosition_521880((*mapgenRoomGeometry)(unsafe.Pointer(room)), position)
 }
 
 func mapgenListRoom(room *legacyUint32) {

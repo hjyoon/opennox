@@ -157,9 +157,11 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	if cf.ReadOnly() {
 		obj.TakeMonsterActionRefs()
 	}
-	ud := obj.UpdateDataMonster()
-	refs := new(server.MonsterActionRefs)
 	savedStateFrame := obj.StateFrame
+	update := obj.UpdateDataMonster()
+	if srv := obj.Server(); srv != nil {
+		srv.Types.InitMonsterMapGlyphType_833B20()
+	}
 
 	version, err := transferCreatureMapVersion(cf, monsterXferVersion528DB0)
 	if err != nil {
@@ -171,9 +173,10 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	if err := monsterXferDirectionAndCallbacks528DB0(cf, obj, version, false); err != nil {
 		return err
 	}
-	if err := monsterXferDefinition528DB0(cf, ud, version); err != nil {
+	if err := monsterXferDefinition528DB0(cf, update, version); err != nil {
 		return err
 	}
+	refs := new(server.MonsterActionRefs)
 	if version >= 41 {
 		if err := monsterXferActionData529CE0(cf, obj, refs); err != nil {
 			return err
@@ -182,22 +185,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	if err := monsterXferTail528DB0(cf, obj, version); err != nil {
 		return err
 	}
-
-	if cf.ReadOnly() {
-		obj.StoreMonsterActionRefs(refs)
-		if obj.StateFrame != 0 {
-			if err := monsterXferInventory4F3E30(cf, obj, version, obj.StateFrame); err != nil {
-				obj.TakeMonsterActionRefs()
-				return err
-			}
-		}
-		if noxflags.HasGame(noxflags.GameMapEditor) || !RestoreSoloMapPending_4DB240() {
-			monsterOnSpawnNative529BC0(obj, obj.Server)
-		}
-		restoreMonsterMapGlyph529AE3(obj, ud)
-	}
-	obj.StateFrame = savedStateFrame
-	return nil
+	return finishMonsterMapTransfer529A6E(cf, obj, update, version, refs, savedStateFrame)
 }
 
 func monsterXferDirectionAndCallbacks528DB0(cf *cryptfile.CryptFile, obj *server.Object, version int, npc bool) error {
@@ -813,36 +801,4 @@ func monsterXferVoice528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateDat
 		ud.SoundSet = getDefaultSoundSet(name)
 	}
 	return nil
-}
-
-func restoreMonsterMapGlyph529AE3(obj *server.Object, update *server.MonsterUpdateData) {
-	if obj == nil || !obj.Class().Has(object.ClassMonster) || !obj.MonsterClass().Has(object.MonsterBomber) {
-		return
-	}
-	srv := obj.Server()
-	glyphType := srv.Types.GlyphID()
-	hasGlyph := false
-	for item := obj.InvFirstItem; item != nil; item = item.InvNextItem {
-		if int(item.TypeInd) == glyphType {
-			hasGlyph = true
-		}
-	}
-	count := update.BomberGlyphSpells().Count()
-	if hasGlyph || count == 0 {
-		return
-	}
-	glyph := srv.NewObjectByTypeID("Glyph")
-	if glyph != nil {
-		if glyph.InitData == nil {
-			return
-		}
-		data := glyph.InitDataGlyph()
-		// 00529B72 reads the live slots after allocation and copies the
-		// prefix of the length counted before allocation.
-		spells := update.BomberGlyphSpells()
-		copy(data.Spells[:count], spells[:count])
-		data.SetSpellCount(count)
-		data.SpellArg = server.SpellAcceptArg{Pos: obj.Pos()}
-	}
-	PutInventoryItem_4F3070(obj, glyph, 1)
 }

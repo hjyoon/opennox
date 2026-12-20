@@ -66,6 +66,7 @@ type serverObjTypes struct {
 		bomber                         int
 		glyph                          int
 		scriptBomberGlyphType_81B16C   uint32 // 00516A96 stores the type used to find the bomber's existing glyph.
+		monsterMapGlyphType_833B20     uint32 // 00528DE9 stores the inventory Glyph type before checking the map version.
 		silverKey                      int
 		goldTypeIndex_750714           int
 		questGoldPileTypeIndex_750718  int
@@ -257,6 +258,17 @@ func (s *serverObjTypes) BomberID() int {
 
 func (s *serverObjTypes) GlyphID() int {
 	return s.cacheObjectTypeID(&s.fast.glyph, "Glyph")
+}
+
+// InitMonsterMapGlyphType_833B20 runs before the monster reads or writes its map version.
+func (s *serverObjTypes) InitMonsterMapGlyphType_833B20() {
+	if s.fast.monsterMapGlyphType_833B20 == 0 {
+		s.fast.monsterMapGlyphType_833B20 = uint32(s.IndByID("Glyph"))
+	}
+}
+
+func (s *serverObjTypes) MonsterMapGlyphType_833B20() uint32 {
+	return s.fast.monsterMapGlyphType_833B20
 }
 
 // ScriptBomberGlyphType_81B16C resolves the Glyph inventory type at 00516A80.

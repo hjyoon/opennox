@@ -143,6 +143,7 @@ func runOriginalBomberGlyphCase(t *testing.T, row originalBomberGlyphCase) {
 			return &playerAttackLegacyServer538960{srv: world}
 		}
 		t.Cleanup(func() { GetServer = old })
+		world.Types.InitMonsterMapGlyphType_833B20()
 		restoreMonsterMapGlyph529AE3(bomber, update)
 	}
 	wantTrace := row.Trace

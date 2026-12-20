@@ -1421,6 +1421,7 @@ var noxMemmap = []struct {
 	{0x973F18, 2356, 4, "nox_backbuffer_width"},            // 0x97484C
 	{0x973F18, 2360, 4, "nox_backbuffer_height"},           // 0x974850
 	{0x973F18, 2372, 4, "nox_backbuffer_width32"},          // 0x97485C
+	// The packed tile state at 0x97CB60..0x97CBA7 is used by 004D3C50/004D3C70.
 	// Material channel expansion still reads the 0x974860 flag from this blob.
 	{0x973F18, 2380, 4, "nox_backbuffer_pitch_3801808"}, // 0x974864
 	{0x973F18, 3872, 4, "dword_973f18_3872"},
@@ -1449,16 +1450,6 @@ var noxMemmap = []struct {
 	{0x973F18, 22568, 4096, "scriptOperandWords_979740"},     // 0x979740
 	{0x973F18, 31784, 4096, "scriptStringTable_97BB40"},      // 0x97BB40
 	{0x973F18, 35884, 4, "dword_5d4594_3835312"},             // 0x97CB44
-	{0x973F18, 35920, 4, "dword_5d4594_3835348"},             // 0x97CB68
-	{0x973F18, 35924, 4, "dword_5d4594_3835352"},             // 0x97CB6C
-	{0x973F18, 35928, 4, "dword_5d4594_3835356"},             // 0x97CB70
-	{0x973F18, 35932, 4, "dword_5d4594_3835360"},             // 0x97CB74
-	{0x973F18, 35936, 4, "dword_5d4594_3835364"},             // 0x97CB78
-	{0x973F18, 35940, 4, "dword_5d4594_3835368"},             // 0x97CB7C
-	{0x973F18, 35944, 4, "dword_5d4594_3835372"},             // 0x97CB80
-	{0x973F18, 35960, 4, "dword_5d4594_3835388"},             // 0x97CB90
-	{0x973F18, 35964, 4, "dword_5d4594_3835392"},             // 0x97CB94
-	{0x973F18, 35968, 4, "dword_5d4594_3835396"},             // 0x97CB98
 	{0x973F18, 44200, 4, "nox_xxx_host_player_unit_3843628"}, // 0x97EBC0
 	{0x973F18, 44204, 4, "dword_5d4594_3843632"},             // 0x97EBC4
 	{0x973F18, 44360, 512, "nox_net_struct_arr"},             // 0x97EC60

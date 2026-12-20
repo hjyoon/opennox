@@ -15,12 +15,15 @@ import (
 
 //export nox_xxx_tileInitdataClear_4D3C50
 func nox_xxx_tileInitdataClear_4D3C50(state *C.nox_cgo_const_void) {
-	*mapgenTileInitState() = *(*[72]byte)(unsafe.Pointer(state))
+	restoreMapgenTileState_4D3C50((*[72]byte)(unsafe.Pointer(state)))
 }
 
 //export sub_4D3C70
 func sub_4D3C70() *C.uchar {
-	return (*C.uchar)(unsafe.Pointer(mapgenTileInitState()))
+	// The original callers copy this block immediately after getting its address.
+	packed := mapgenTileInitState()
+	*packed = snapshotMapgenTileState_4D3C70()
+	return (*C.uchar)(unsafe.Pointer(packed))
 }
 
 //export sub_4D42E0

@@ -20,10 +20,8 @@ type game4TilesServices struct {
 
 func game4TilesDefaultServices() game4TilesServices {
 	return game4TilesServices{
-		snapshot: func() [72]byte {
-			return *mapgenTileInitState()
-		},
-		restore:   func(state *[72]byte) { *mapgenTileInitState() = *state },
+		snapshot:  snapshotMapgenTileState_4D3C70,
+		restore:   restoreMapgenTileState_4D3C50,
 		image:     func(value int32) { selectMapgenTile_51D540(value) },
 		variation: func(value int32) { selectMapgenTileVariant_51D570(value) },
 		mode:      func(value int32) { setMapgenVariantMode_51D5C0(value) },
@@ -77,10 +75,6 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 	}
 	services.restore(&state)
 	return 1
-}
-
-func mapgenTileInitState() *[72]byte {
-	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 }
 
 func equalCStrings(first, second unsafe.Pointer) bool {

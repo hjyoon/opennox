@@ -27,6 +27,24 @@ func mapgenPositionBeyond(kind legacyUint32, parent, child *mapgenRoomGeometry) 
 	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}
 }
 
+func positionMapgenRoomAndHall_4D54A7(kind legacyUint32, parent, child *mapgenRoomGeometry, attachingRoom bool,
+	roll func(int32, int32) int32,
+) mapgenWaypointPoint {
+	room, other := parent, child
+	if attachingRoom {
+		room, other = child, parent
+	}
+	// The branches at 004D54A7 and 004D5693 store X before computing Y.
+	if kind == 2 || kind == 3 {
+		x := mapgenRoomOffset(room, other, 0, attachingRoom, roll)
+		y := mapgenPositionBeyond(kind, parent, child).y
+		return mapgenWaypointPoint{x: x, y: y}
+	}
+	x := mapgenPositionBeyond(kind, parent, child).x
+	y := mapgenRoomOffset(room, other, 1, attachingRoom, roll)
+	return mapgenWaypointPoint{x: x, y: y}
+}
+
 func mapgenAlignEnd(origin, size, childSize float32) float32 {
 	// The turn branches keep the far edge in x87 across FADD and FSUB.
 	edge := addX87Float32Memory(loadX87Float32(size), origin)
@@ -131,12 +149,8 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 		if hall == nil {
 			return 0
 		}
-		positioned := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)))
-		if kind == 2 || kind == 3 {
-			positioned.x = mapgenRoomOffset(room, hall, 0, false)
-		} else {
-			positioned.y = mapgenRoomOffset(room, hall, 1, false)
-		}
+		hallGeometry := (*mapgenRoomGeometry)(unsafe.Pointer(hall))
+		positioned := positionMapgenRoomAndHall_4D54A7(kind, geometry, hallGeometry, false, mapgenRandomRange)
 		setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), &positioned)
 		if mapgenThemeContainsRoom(theme, hall) == 0 {
 			freeMapgenRoom(unsafe.Pointer(hall))
@@ -158,13 +172,8 @@ func mapgenGrowRoomAtHall(theme, hall *mapgenDecorByte, kind legacyUint32, depth
 		if room == nil {
 			return false
 		}
-		point := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(room)))
-		if kind == 2 || kind == 3 {
-			point.x = mapgenRoomOffset(room, hall, 0, true)
-		} else {
-			point.y = mapgenRoomOffset(room, hall, 1, true)
-		}
 		raw := unsafe.Pointer(room)
+		point := positionMapgenRoomAndHall_4D54A7(kind, geometry, (*mapgenRoomGeometry)(raw), true, mapgenRandomRange)
 		setMapgenRoomPosBits((*legacyUint32)(raw), &point)
 		if mapgenRoomFitsTheme(theme, room) == 0 {
 			freeMapgenRoom(raw)

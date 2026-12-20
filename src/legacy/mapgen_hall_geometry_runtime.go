@@ -149,8 +149,7 @@ func mapGenRoomOffset521B00(room, other *mapgenRoomGeometry, axis int, attach bo
 	return addFloat64TowardZero(delta, float64(edge))
 }
 
-func mapgenRoomOffset(room, other *mapgenDecorByte, axis int, attach bool) mapgenDecorFloat {
-	value := mapGenRoomOffset521B00((*mapgenRoomGeometry)(unsafe.Pointer(room)),
-		(*mapgenRoomGeometry)(unsafe.Pointer(other)), axis, attach, mapgenRandomRange)
+func mapgenRoomOffset(room, other *mapgenRoomGeometry, axis int, attach bool, roll func(int32, int32) int32) mapgenDecorFloat {
+	value := mapGenRoomOffset521B00(room, other, axis, attach, roll)
 	return mapgenDecorFloat(storeFloat32TowardZero(value))
 }

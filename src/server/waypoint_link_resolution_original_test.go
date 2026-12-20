@@ -76,10 +76,9 @@ func TestMapWaypointLinkResolutionAgainstGameEXE(t *testing.T) {
 			}
 			beforePublished, beforePending := points.List, points.Pending
 			if tc.Generated {
-				if tc.Success != 1 {
-					t.Fatalf("original generated-waypoint path returned %d", tc.Success)
+				if got := points.RenumberAndLinkPendingWaypoints_579D20(); got != tc.Success {
+					t.Errorf("generated waypoint link resolution returned %d, want %d", got, tc.Success)
 				}
-				points.RenumberAndLinkPendingWaypoints_579D20()
 			} else if got := points.ResolvePendingWaypointLinks_579CA0(); got != tc.Success {
 				t.Errorf("link resolution returned %d, want %d", got, tc.Success)
 			}

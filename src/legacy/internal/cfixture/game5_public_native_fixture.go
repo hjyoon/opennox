@@ -5,7 +5,6 @@ package cfixture
 #include <limits.h>
 #include <string.h>
 #include "GAME5_2.h"
-extern void sub_579D20(void);
 static size_t game5_public_player_flags_offset(void) { return offsetof(nox_playerInfo, field_3680); }
 static int game5_public_can_talk(void *player) { return nox_xxx_playerCanTalkMB_57A160(player); }
 static uintptr_t game5_public_reflect(void *normal, void *velocity) {
@@ -62,8 +61,8 @@ func Game5PendingWaypointBySavedIndexC(savedIndex uint32) unsafe.Pointer {
 	return unsafe.Pointer(C.sub_579C60(C.uint(savedIndex)))
 }
 
-func Game5RenumberPendingWaypointsC() {
-	C.sub_579D20()
+func Game5RenumberPendingWaypointsC() int32 {
+	return int32(C.sub_579D20())
 }
 
 func Game5PublicPlayerLayoutC() (uintptr, uintptr) {

@@ -147,8 +147,9 @@ func (s *serverWaypoints) PendingByOriginalIndex_579C60(originalIndex uint32) *W
 }
 
 // RenumberAndLinkPendingWaypoints_579D20 assigns generated waypoints fresh
-// indices and resolves internal links. GAME.EXE PE32 file offset 0x179D20.
-func (s *serverWaypoints) RenumberAndLinkPendingWaypoints_579D20() {
+// indices, resolves internal links and returns success. GAME.EXE PE32 file
+// offset 0x179D20.
+func (s *serverWaypoints) RenumberAndLinkPendingWaypoints_579D20() int32 {
 	nextIndex := s.NextWaypointIndex_5798C0()
 	for waypoint := s.FirstPendingWaypoint_579890(); waypoint != nil; waypoint = waypoint.Next() {
 		savedIndex := waypoint.Index
@@ -168,6 +169,8 @@ func (s *serverWaypoints) RenumberAndLinkPendingWaypoints_579D20() {
 		}
 		waypoint.LinkCount = uint8(destinationSlot)
 	}
+	// 00579DB4 and 00579DBC both return 1, including an empty list.
+	return 1
 }
 
 // ResolvePendingWaypointLinks_579CA0 keeps original indices for a loaded map.

@@ -84,8 +84,8 @@ func nox_xxx_waypointNewNotMap_579970(ind_cgo int32, x, y float32) *nox_waypoint
 }
 
 //export sub_579D20
-func sub_579D20() {
-	GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20()
+func sub_579D20() C.int32_t {
+	return C.int32_t(GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20())
 }
 
 //export nox_xxx_waypoint_5799C0

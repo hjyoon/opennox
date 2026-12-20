@@ -18,6 +18,9 @@ func TestGame5PendingWaypointLinkResolutionCABI(t *testing.T) {
 	oldGet := GetServer
 	GetServer = func() Server { return waypointSectionReadTestServer506260{world: &world} }
 	t.Cleanup(func() { GetServer = oldGet })
+	if got := cfixture.Game5RenumberPendingWaypointsC(); got != 1 {
+		t.Fatalf("C renumbering an empty pending list returned %d, want 1", got)
+	}
 
 	duplicateIndex := uint32(0xf0000001)
 	tail := world.WPs.AllocatePendingWaypoint_579970(0, types.Pointf{})
@@ -44,7 +47,9 @@ func TestGame5PendingWaypointLinkResolutionCABI(t *testing.T) {
 	head.LinkCount = 3
 	head.PendingLinkIndices[0], head.PendingLinkIndices[1], head.PendingLinkIndices[2] = 99, 0, duplicateIndex
 	head.Links[0].LinkFlags, head.Links[1].LinkFlags, head.Links[2].LinkFlags = 0x11, 0x22, 0x44
-	cfixture.Game5RenumberPendingWaypointsC()
+	if got := cfixture.Game5RenumberPendingWaypointsC(); got != 1 {
+		t.Fatalf("C renumbering a populated pending list returned %d, want 1", got)
+	}
 	if head.Index != 1 || duplicate.Index != 2 || tail.Index != 3 ||
 		head.OriginalIndex != duplicateIndex || duplicate.OriginalIndex != duplicateIndex || tail.OriginalIndex != 0 {
 		t.Fatal("the C renumbering entry changed saved index identity or pending list order")

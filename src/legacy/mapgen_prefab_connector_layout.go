@@ -9,6 +9,7 @@ import (
 const (
 	mapgenPrefabConnectorCountOffset_834A6C = 0x834A6C - 0x5D4594
 	mapgenPrefabConnectorListOffset_834A70  = 0x834A70 - 0x5D4594
+	mapgenPrefabConnectorHallLimit          = 3
 )
 
 func game5ConnectorCount() *uint32 {
@@ -36,6 +37,18 @@ func game5ConnectorPosition(room unsafe.Pointer, x, y int32) {
 }
 func game5ConnectorLink(first, second uint32, direction int32) {
 	mapgenLinkRoomBoth(game5ConnectorRoom(first), game5ConnectorRoom(second), legacyInt32(direction))
+}
+
+func placeMapgenConnectorTurn(allocated unsafe.Pointer, x, y, direction int32, link func(uint32, uint32, int32)) {
+	link(0, 1, direction)
+	// 0054B9BA, 0054BCE2, 0054BEE2 and 0054C07C read the active slot here.
+	// Keep the allocated hall if the current builder slot has no room.
+	if slot := *game5ConnectorCount(); slot < mapgenPrefabConnectorHallLimit {
+		if room := game5ConnectorRoom(slot); room != nil {
+			allocated = unsafe.Pointer(room)
+		}
+	}
+	game5ConnectorPosition(allocated, x, y)
 }
 
 type mapgenPrefabConnectorCommitAccess struct {
@@ -119,14 +132,10 @@ func connectMapgenVerticalHall_54B810(first, second uintptr, start, end *mapgenP
 		*game5ConnectorCount()++
 		if dx <= 0 {
 			room = game5ConnectorNew(5, width, start.x-end.x)
-			x := end.x
-			game5ConnectorLink(0, 1, 3)
-			game5ConnectorPosition(room, x, middle)
+			placeMapgenConnectorTurn(room, end.x, middle, 3, game5ConnectorLink)
 		} else {
 			room = game5ConnectorNew(4, width, end.x-start.x)
-			x := width + start.x
-			game5ConnectorLink(0, 1, 2)
-			game5ConnectorPosition(room, x, middle)
+			placeMapgenConnectorTurn(room, width+start.x, middle, 2, game5ConnectorLink)
 		}
 		*game5ConnectorCount()++
 		room = game5ConnectorNew(2, width, middle-end.y-1)
@@ -157,14 +166,10 @@ func connectMapgenHorizontalHall_54BB20(first, second uintptr, start, end *mapge
 		*game5ConnectorCount()++
 		if dy <= 0 {
 			room = game5ConnectorNew(2, width, start.y-end.y)
-			y := end.y
-			game5ConnectorLink(0, 1, 0)
-			game5ConnectorPosition(room, middle, y)
+			placeMapgenConnectorTurn(room, middle, end.y, 0, game5ConnectorLink)
 		} else {
 			room = game5ConnectorNew(3, width, end.y-start.y)
-			y := start.y + width
-			game5ConnectorLink(0, 1, 1)
-			game5ConnectorPosition(room, middle, y)
+			placeMapgenConnectorTurn(room, middle, start.y+width, 1, game5ConnectorLink)
 		}
 		*game5ConnectorCount()++
 		room = game5ConnectorNew(4, width, end.x-middle-width)
@@ -200,18 +205,14 @@ func connectMapgenElbowHall(first, second uintptr, start, end *mapgenPrefabIntPo
 	}
 	*game5ConnectorCount()++
 	direction := int32(2)
-	var bend mapgenPrefabIntPoint5262F0
 	if dx <= 0 {
 		room = game5ConnectorNew(5, width, start.x-end.x-1)
-		bend = mapgenPrefabIntPoint5262F0{x: end.x + 1, y: end.y}
-		game5ConnectorLink(0, 1, 3)
+		placeMapgenConnectorTurn(room, end.x+1, end.y, 3, game5ConnectorLink)
 	} else {
 		room = game5ConnectorNew(4, width, end.x-start.x-width)
-		bend = mapgenPrefabIntPoint5262F0{x: width + start.x, y: end.y}
-		game5ConnectorLink(0, 1, 2)
+		placeMapgenConnectorTurn(room, width+start.x, end.y, 2, game5ConnectorLink)
 		direction = 3
 	}
-	game5ConnectorPosition(room, bend.x, bend.y)
 	*game5ConnectorCount()++
 	if south {
 		return game5ConnectorCommit(first, second, 1, direction)

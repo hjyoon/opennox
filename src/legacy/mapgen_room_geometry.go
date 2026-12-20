@@ -44,6 +44,15 @@ const (
 	mapgenBoundMaxY
 )
 
+// GAME.EXE 00521940 and 00523E30 multiply signed cell counts by the same
+// binary32 constant and store the world dimensions with x87 chop.
+func setMapgenRoomWorldDimensions(room *mapgenRoomGeometry) {
+	for axis, cells := range room.cellDimensions {
+		size := mulFloat64TowardZero(float64(cells), mapgenCellSize)
+		room.dimensions[axis] = legacyUint32(math.Float32bits(storeFloat32TowardZero(size)))
+	}
+}
+
 func updateMapgenRoomRect(room *mapgenRoomGeometry) {
 	maximumX := mapgenRoomBoundBits(room.dimensions[0], room.position[0])
 	room.bounds[0], room.bounds[1] = room.position[0], room.position[1]

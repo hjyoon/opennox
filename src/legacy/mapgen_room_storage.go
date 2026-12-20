@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
@@ -19,10 +18,7 @@ type mapgenRoomThemeDimensions struct {
 func mapgenInitRoomGeometry(room *mapgenRoomGeometry, width, height int32) {
 	room.kind = 1
 	room.cellDimensions = [2]mapgenDimension{mapgenDimension(width), mapgenDimension(height)}
-	for i, cells := range room.cellDimensions {
-		size := mulFloat64TowardZero(float64(cells), mapgenCellSize)
-		room.dimensions[i] = legacyUint32(math.Float32bits(storeFloat32TowardZero(size)))
-	}
+	setMapgenRoomWorldDimensions(room)
 }
 
 func mapgenPrepareRoomDimensions(theme *mapgenRoomThemeDimensions, between func(int32, int32) int32, draw func(int32, int32)) (int32, int32) {

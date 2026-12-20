@@ -1,9 +1,6 @@
 package legacy
 
-import (
-	"math"
-	"unsafe"
-)
+import "unsafe"
 
 const mapgenHallCellSize = 32.526913
 
@@ -44,10 +41,7 @@ func allocateMapgenHall(kind, width, depth legacyInt32) *mapgenDecorFloat {
 	case 4, 5:
 		room.cellDimensions = [2]mapgenDimension{mapgenDimension(depth), mapgenDimension(max(width, 1))}
 	}
-	for i, cells := range room.cellDimensions {
-		world := float32(float64(cells) * mapgenHallCellSize)
-		room.dimensions[i] = legacyUint32(math.Float32bits(world))
-	}
+	setMapgenRoomWorldDimensions(room)
 	return (*mapgenDecorFloat)(raw)
 }
 

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"strings"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
@@ -171,7 +170,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	if transferMapObjectRecordRuntime_4F4530(cf, obj, int32(version)) == 0 {
 		return fmt.Errorf("base object transfer failed")
 	}
-	if err := monsterXferDirectionAndCallbacks528DB0(cf, obj, version, false); err != nil {
+	if err := transferCreatureMapPrelude528E38(cf, obj, update, nil, version, false); err != nil {
 		return err
 	}
 	if err := monsterXferDefinition528DB0(cf, update, version); err != nil {
@@ -187,96 +186,6 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 		return err
 	}
 	return finishMonsterMapTransfer529A6E(cf, obj, update, version, refs, savedStateFrame)
-}
-
-func monsterXferDirectionAndCallbacks528DB0(cf *cryptfile.CryptFile, obj *server.Object, version int, npc bool) error {
-	var direction [8]byte
-	if !cf.ReadOnly() {
-		var indexed server.IndexedDirectionVector509E20
-		server.IndexedDirection509E20(int32(obj.FacingDirection), &indexed)
-		binary.LittleEndian.PutUint32(direction[0:4], uint32(indexed.X))
-		binary.LittleEndian.PutUint32(direction[4:8], uint32(indexed.Y))
-	}
-	// The original transfers the two direction components as one CRC item.
-	if err := monsterRWBytes528DB0(cf, direction[:]); err != nil {
-		return fmt.Errorf("direction: %w", err)
-	}
-	if err := monsterXferCallbacks528DB0(cf, obj, version, npc); err != nil {
-		return err
-	}
-	if cf.ReadOnly() {
-		angle := server.Dir16(server.DirectionToAngle509E00(&server.DirectionInitData{
-			X: int32(binary.LittleEndian.Uint32(direction[0:4])),
-			Y: int32(binary.LittleEndian.Uint32(direction[4:8])),
-		}))
-		obj.FacingDirection = angle
-		obj.NextFacingDirection = angle
-	}
-	if npc || !cf.ReadOnly() || version >= 11 {
-		if _, err := monsterRWU32(cf, 0); err != nil {
-			return fmt.Errorf("direction scratch: %w", err)
-		}
-	}
-	return nil
-}
-
-func monsterXferCallbacks528DB0(cf *cryptfile.CryptFile, obj *server.Object, version int, npc bool) error {
-	ud := obj.UpdateDataMonster()
-	callbacks := [...]struct {
-		name string
-		cb   *server.ScriptCallback
-		off  uintptr
-	}{
-		{"enemy sighted", &ud.ScriptEnemySighted, 640},
-		{"death", &ud.ScriptDeath, 896},
-		{"looking for enemy", &ud.ScriptLookingForEnemy, 768},
-		{"change focus", &ud.ScriptChangeFocus, 1024},
-		{"is hit", &ud.ScriptIsHit, 1152},
-		{"retreat", &ud.ScriptRetreat, 1280},
-		{"collision", &ud.ScriptCollision, 1408},
-		{"hear enemy", &ud.ScriptHearEnemy, 1536},
-		{"end waypoint", &ud.ScriptEndOfWaypoint, 1664},
-		{"lost enemy", &ud.ScriptLostEnemy, 1792},
-	}
-	expanded, lostEnemy := 31, 52
-	if npc {
-		expanded, lostEnemy = 32, 50
-	}
-	count := 3
-	if version >= expanded {
-		count = 9
-	}
-	if version >= lostEnemy {
-		count = len(callbacks)
-	}
-	for i, it := range callbacks[:count] {
-		if i == 2 {
-			low, err := monsterRWU16(cf, uint16(ud.IdleCallbackDelayFrames))
-			if err != nil {
-				return fmt.Errorf("callback field305: %w", err)
-			}
-			ud.IdleCallbackDelayFrames = ud.IdleCallbackDelayFrames&0xffff0000 | uint32(low)
-		}
-		if !npc && version < 3 {
-			scriptCallbackInitRuntime4F5540(it.cb)
-			continue
-		}
-		if err := monsterXferScriptCallback528DB0(cf, obj, it.cb, it.off); err != nil {
-			return fmt.Errorf("%s callback: %w", it.name, err)
-		}
-	}
-	return nil
-}
-
-func monsterXferScriptCallback528DB0(cf *cryptfile.CryptFile, obj *server.Object, cb *server.ScriptCallback, contextOff uintptr) error {
-	var context unsafe.Pointer
-	if obj.ExtendedMapData != nil {
-		context = unsafe.Add(obj.ExtendedMapData, contextOff)
-	}
-	if scriptHandlerXferNative4F5580(cb, context, scriptHandlerXferRuntimeDeps4F5580(cf)) == 0 {
-		return fmt.Errorf("script handler transfer failed")
-	}
-	return nil
 }
 
 func monsterXferDefinition528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version int) error {

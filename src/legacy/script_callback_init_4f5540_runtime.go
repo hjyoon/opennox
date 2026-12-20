@@ -16,10 +16,10 @@ type scriptCallbackInitNativeDeps4F5540 struct {
 	storeFunc     func(*server.ScriptCallback, int32)
 }
 
-func scriptCallbackInitRuntimeDeps4F5540() scriptCallbackInitNativeDeps4F5540 {
+func scriptCallbackInitRuntimeDeps4F5540(cf *cryptfile.CryptFile) scriptCallbackInitNativeDeps4F5540 {
 	return scriptCallbackInitNativeDeps4F5540{
-		readOnly:   scriptReadOnly4F5540,
-		mapgenFile: scriptFile4F5540,
+		readOnly:   func() int32 { return int32(bool2int(cf.ReadOnly())) },
+		mapgenFile: func() unsafe.Pointer { return newNativeFileHandle(cf.File.File) },
 		makeScript: mapgenMakeScript502790,
 		gameFlagCheck: func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {
@@ -50,7 +50,11 @@ func scriptCallbackInitNative4F5540(
 }
 
 func scriptCallbackInitRuntime4F5540(handler *server.ScriptCallback) int32 {
-	return scriptCallbackInitNative4F5540(handler, scriptCallbackInitRuntimeDeps4F5540())
+	return scriptCallbackInitFile4F5540(cryptfile.Global(), handler)
+}
+
+func scriptCallbackInitFile4F5540(cf *cryptfile.CryptFile, handler *server.ScriptCallback) int32 {
+	return scriptCallbackInitNative4F5540(handler, scriptCallbackInitRuntimeDeps4F5540(cf))
 }
 
 func scriptReadOnly4F5540() int32 {

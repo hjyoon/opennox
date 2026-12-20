@@ -29,8 +29,10 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if cf.ReadOnly() {
 		obj.TakeMonsterActionRefs()
 	}
-	ud := obj.UpdateDataMonster()
 	savedStateFrame := obj.StateFrame
+	ud := obj.UpdateDataMonster()
+	// 0052AE01 captures the callback names before the map header and base object.
+	callbackNames := (*creatureMapCallbackNames)(obj.ExtendedMapData)
 
 	version, err := transferCreatureMapVersion(cf, npcXferVersion52ADE0)
 	if err != nil {
@@ -46,7 +48,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	if transferMapObjectRecordRuntime_4F4530(cf, obj, int32(version)) == 0 {
 		return fmt.Errorf("base object transfer failed")
 	}
-	if err := monsterXferDirectionAndCallbacks528DB0(cf, obj, version, true); err != nil {
+	if err := transferCreatureMapPrelude528E38(cf, obj, ud, callbackNames, version, true); err != nil {
 		return err
 	}
 	if err := npcXferColors52ADE0(cf, obj); err != nil {

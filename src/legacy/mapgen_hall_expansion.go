@@ -7,6 +7,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	mapgenLeftTurnKindOffset_5B74B4  = 0x5B74B4 - 0x587000
+	mapgenRightTurnKindOffset_5B74CC = 0x5B74CC - 0x587000
+)
+
 func mapgenExpansionTheme() *mapgenDecorByte {
 	return (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
 }
@@ -191,8 +196,7 @@ func growMapgenRoomAtHall_4D5669(theme, hall *mapgenDecorByte, depth legacyInt32
 	return false
 }
 
-func mapgenExtendHall(theme, parent, hall, avoid *mapgenDecorByte, position mapgenWaypointPoint, backEdge, depth, hallDepth, width legacyInt32) bool {
-	setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), &position)
+func mapgenExtendHall(theme, parent, hall, avoid *mapgenDecorByte, backEdge, depth, hallDepth, width legacyInt32) bool {
 	mapgenLinkRoom(hall, parent, backEdge)
 	if mapgenThemeContainsRoom(theme, hall) == 0 {
 		freeMapgenRoom(unsafe.Pointer(hall))
@@ -207,7 +211,6 @@ func mapgenExtendHall(theme, parent, hall, avoid *mapgenDecorByte, position mapg
 
 func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt32, avoid *mapgenDecorByte) legacyInt32 {
 	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(parent))
-	kind := geometry.kind
 	theme := mapgenExpansionTheme()
 	if hallDepth >= legacyInt32(memmap.Int32(0x5D4594, 1549816)) {
 		return legacyInt32(bool2int(growMapgenRoomAtHall_4D5669(theme, parent, depth)))
@@ -219,28 +222,32 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 
 	anyTurn := false
 	for _, turn := range [...]struct {
-		left     bool
-		active   legacyInt32
-		required legacyInt32
-		kinds    uintptr
+		left            bool
+		active          legacyInt32
+		required        legacyInt32
+		kindTableOffset uintptr
 	}{
-		{true, 2 | 8 | 32 | 64, 2 | 8, 197812},
-		{false, 4 | 16 | 32 | 64, 4 | 16, 197836},
+		{true, 2 | 8 | 32 | 64, 2 | 8, mapgenLeftTurnKindOffset_5B74B4},
+		{false, 4 | 16 | 32 | 64, 4 | 16, mapgenRightTurnKindOffset_5B74CC},
 	} {
 		if expansion&turn.active == 0 {
 			continue
 		}
-		turnKind := legacyInt32(memmap.Int32(0x587000, turn.kinds+4*uintptr(kind)))
+		turnKind := legacyInt32(memmap.Int32(0x587000, turn.kindTableOffset+4*uintptr(geometry.kind)))
 		hall := (*mapgenDecorByte)(unsafe.Pointer(makeMapgenHall(theme, turnKind, width)))
 		if hall == nil {
 			return 0
 		}
-		back := mapgenHallTurnBack(legacyInt32(kind))
+		// 004D578C and 004D596B read the parent kind after allocation.
+		rawHall := unsafe.Pointer(hall)
+		position := mapgenPositionAlongSide(geometry.kind, geometry, (*mapgenRoomGeometry)(rawHall), turn.left)
+		setMapgenRoomPosBits((*legacyUint32)(rawHall), &position)
+		// 004D57F6 and 004D59D2 read it again before linking the hall.
+		back := mapgenHallTurnBack(legacyInt32(geometry.kind))
 		if turn.left {
 			back = mapgenReverseHallDirection(back)
 		}
-		position := mapgenPositionAlongSide(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)), turn.left)
-		connected := mapgenExtendHall(theme, parent, hall, avoid, position, back, depth, hallDepth+1, width)
+		connected := mapgenExtendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
 		if !connected && expansion&turn.required != 0 {
 			return 0
 		}
@@ -252,12 +259,14 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 	if expansion&(8|16|32) == 0 {
 		return 1
 	}
-	hall := (*mapgenDecorByte)(unsafe.Pointer(makeMapgenHall(theme, legacyInt32(kind), width)))
+	hall := (*mapgenDecorByte)(unsafe.Pointer(makeMapgenHall(theme, legacyInt32(geometry.kind), width)))
 	if hall == nil {
 		return 0
 	}
-	position := mapgenPositionBeyond(kind, geometry, (*mapgenRoomGeometry)(unsafe.Pointer(hall)))
-	back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(kind)))
-	mapgenExtendHall(theme, parent, hall, avoid, position, back, depth, hallDepth+1, width)
+	rawHall := unsafe.Pointer(hall)
+	position := mapgenPositionBeyond(geometry.kind, geometry, (*mapgenRoomGeometry)(rawHall))
+	setMapgenRoomPosBits((*legacyUint32)(rawHall), &position)
+	back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(geometry.kind)))
+	mapgenExtendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
 	return 1
 }

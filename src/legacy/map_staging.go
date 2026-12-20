@@ -138,7 +138,7 @@ func FreeMapStaging_503F40(srv *server.Server) {
 	ResetMapStaging_5028E0(groups)
 }
 
-func mapObjectListAdd5048A0(object *server.Object) unsafe.Pointer {
+func mapObjectListAdd5048A0(object *server.Object) *mapStagedObject {
 	node := (*mapStagedObject)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedObject{})))
 	if node == nil {
 		return nil
@@ -155,7 +155,7 @@ func mapObjectListAdd5048A0(object *server.Object) unsafe.Pointer {
 	} else {
 		object.ObjNext = nil
 	}
-	return unsafe.Pointer(node)
+	return node
 }
 
 func MapObjectListNodeObject5048A0(node unsafe.Pointer) *server.Object {

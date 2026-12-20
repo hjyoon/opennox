@@ -16,7 +16,7 @@ func game4SetMapObjectHead(node *C.nox_map_object_list_node_5048A0) {
 
 //export nox_xxx_unitAddToList_5048A0
 func nox_xxx_unitAddToList_5048A0(object *C.nox_object_t) *C.nox_map_object_list_node_5048A0 {
-	return (*C.nox_map_object_list_node_5048A0)(mapObjectListAdd5048A0(asObjectS(object)))
+	return (*C.nox_map_object_list_node_5048A0)(unsafe.Pointer(mapObjectListAdd5048A0(asObjectS(object))))
 }
 
 //export sub_504910

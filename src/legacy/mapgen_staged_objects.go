@@ -80,6 +80,12 @@ func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
 }
 
 func removeMapgenStagedObject(object *server.Object) bool {
+	return mapgenRemoveStagedObject504A10(object, func(unit *server.Object) {
+		GetServer().S().Objs.FreeObject(unit)
+	})
+}
+
+func mapgenRemoveStagedObject504A10(object *server.Object, releaseObject func(*server.Object)) bool {
 	if object == nil {
 		return false
 	}
@@ -90,22 +96,23 @@ func removeMapgenStagedObject(object *server.Object) bool {
 	if node == nil {
 		return false
 	}
-	if node.next != nil {
-		node.next.previous = node.previous
+	if next := node.next; next != nil {
+		next.previous = node.previous
 	}
-	if node.previous != nil {
-		node.previous.next = node.next
+	if previous := node.previous; previous != nil {
+		previous.next = node.next
 	}
 	if node == mapStaging.objectHead {
 		mapStaging.objectHead = node.next
 	}
-	if object.ObjNext != nil {
-		object.ObjNext.ObjPrev = object.ObjPrev
+	// The object links and the staged node links can differ.
+	if next := object.ObjNext; next != nil {
+		next.ObjPrev = object.ObjPrev
 	}
-	if object.ObjPrev != nil {
-		object.ObjPrev.ObjNext = object.ObjNext
+	if previous := object.ObjPrev; previous != nil {
+		previous.ObjNext = object.ObjNext
 	}
-	GetServer().S().Objs.FreeObject(object)
+	releaseObject(object)
 	game4SupportFree(unsafe.Pointer(node))
 	return true
 }

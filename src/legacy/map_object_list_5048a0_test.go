@@ -25,7 +25,7 @@ func TestMapObjectList5048A0PreservesNativePointersAndBothLinkSets(t *testing.T)
 		freeFirst()
 	})
 
-	firstNode := mapObjectListAdd5048A0(first)
+	firstNode := unsafe.Pointer(mapObjectListAdd5048A0(first))
 	if firstNode == nil || GetStagedMapObjectHead_75ADC8() != firstNode {
 		t.Fatalf("first node/head = %p/%p", firstNode, GetStagedMapObjectHead_75ADC8())
 	}
@@ -39,7 +39,7 @@ func TestMapObjectList5048A0PreservesNativePointersAndBothLinkSets(t *testing.T)
 		t.Fatalf("first object links = %p/%p, want nil/nil", first.ObjNext, first.ObjPrev)
 	}
 
-	secondNode := mapObjectListAdd5048A0(second)
+	secondNode := unsafe.Pointer(mapObjectListAdd5048A0(second))
 	if secondNode == nil || GetStagedMapObjectHead_75ADC8() != secondNode {
 		t.Fatalf("second node/head = %p/%p", secondNode, GetStagedMapObjectHead_75ADC8())
 	}

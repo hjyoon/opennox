@@ -475,13 +475,8 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 			return fmt.Errorf("%s: %w", it.name, err)
 		}
 	}
-	heardSourceScriptID := int32(0)
-	if !cf.ReadOnly() {
-		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.HeardSourceNetCode); target != nil {
-			heardSourceScriptID = target.ScriptIDVal
-		}
-	}
-	if heardSourceScriptID, err = monsterRWI32(cf, heardSourceScriptID); err != nil {
+	heardSourceScriptID, err := transferMonsterNetCodeRef52A1F0(cf, obj.Server(), ud.HeardSourceNetCode)
+	if err != nil {
 		return fmt.Errorf("field98 reference: %w", err)
 	}
 	if cf.ReadOnly() {
@@ -515,13 +510,8 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 	if ud.Stamina, err = monsterRWU8(cf, ud.Stamina); err != nil {
 		return fmt.Errorf("field282.0: %w", err)
 	}
-	previousEnemyScriptID := int32(0)
-	if !cf.ReadOnly() {
-		if target := monsterObjectByNetCode528DB0(obj.Server(), ud.PreviousEnemyNetCode); target != nil {
-			previousEnemyScriptID = target.ScriptIDVal
-		}
-	}
-	if previousEnemyScriptID, err = monsterRWI32(cf, previousEnemyScriptID); err != nil {
+	previousEnemyScriptID, err := transferMonsterNetCodeRef52A1F0(cf, obj.Server(), ud.PreviousEnemyNetCode)
+	if err != nil {
 		return fmt.Errorf("field300 reference: %w", err)
 	}
 	if cf.ReadOnly() {
@@ -554,13 +544,7 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		return fmt.Errorf("field535 reference count %d exceeds %d", ud.PathTraversalCount, len(ud.PathTraversalNetCodes))
 	}
 	for i := 0; i < int(ud.PathTraversalCount); i++ {
-		id := int32(0)
-		if !cf.ReadOnly() {
-			if target := monsterObjectByNetCode528DB0(obj.Server(), ud.PathTraversalNetCodes[i]); target != nil {
-				id = target.ScriptIDVal
-			}
-		}
-		id, err = monsterRWI32(cf, id)
+		id, err := transferMonsterNetCodeRef52A1F0(cf, obj.Server(), ud.PathTraversalNetCodes[i])
 		if err != nil {
 			return fmt.Errorf("field535 reference[%d]: %w", i, err)
 		}
@@ -572,11 +556,14 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 	return nil
 }
 
-func monsterObjectByNetCode528DB0(srv *server.Server, code uint32) *server.Object {
-	if code == 0 {
-		return nil
+// GAME.EXE looks up the full network code before the four-byte transfer
+// in both modes. A match can populate the object cache.
+func transferMonsterNetCodeRef52A1F0(cf *cryptfile.CryptFile, srv *server.Server, netCode uint32) (int32, error) {
+	var scriptID int32
+	if target := srv.ObjectFromNetCode4ECCB0(netCode); target != nil {
+		scriptID = target.ScriptIDVal
 	}
-	return srv.ObjectFromNetCode4ECCB0(code)
+	return monsterRWI32(cf, scriptID)
 }
 
 func monsterShiftFrame528DB0(value uint32, delta int32) uint32 {

@@ -193,9 +193,9 @@ func mapgenExpandRoom(room *mapgenDecorByte, depth, hallDepth, hallSize legacyIn
 	return mapgenExpandHall(room, depth, hallDepth, hallSize, avoid)
 }
 
-func mapgenChooseHallExpansion(raw *legacyUint32) legacyInt32 {
-	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	width, height := uint32(room.cellDimensions[0]), uint32(room.cellDimensions[1])
+func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry) legacyInt32 {
+	// 004D5D38 and 004D5D48 use signed comparisons before drawing.
+	width, height := int32(room.cellDimensions[0]), int32(room.cellDimensions[1])
 	if room.kind == 2 || room.kind == 3 {
 		if width >= height {
 			return 1

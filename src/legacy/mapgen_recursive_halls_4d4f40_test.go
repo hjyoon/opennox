@@ -25,7 +25,7 @@ func TestMapgenHallExpansionKindKeepsRandomDrawOrder(t *testing.T) {
 		want, nextDraw int32
 	}{
 		{"square", 2, 5, 5, 100, 100, 1, 1, 41},
-		{"negative width as unsigned", 2, -1, 5, 100, 100, 1, 1, 41},
+		{"negative width uses signed comparison", 2, -1, 5, 100, 100, 1, 32, 6334},
 		{"vertical branch", 2, 3, 9, 1, 0, 1, 32, 6334},
 		{"horizontal room", 4, 9, 3, 0, 57, 1, 1, 6334},
 		{"straight", 2, 3, 9, 0, 56, 1, 2, 26500},

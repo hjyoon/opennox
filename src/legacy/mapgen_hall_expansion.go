@@ -199,7 +199,7 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 	if hallDepth >= legacyInt32(memmap.Int32(0x5D4594, 1549816)) {
 		return legacyInt32(bool2int(mapgenGrowRoomAtHall(theme, parent, kind, depth)))
 	}
-	expansion := mapgenChooseHallExpansion((*legacyUint32)(unsafe.Pointer(parent)))
+	expansion := chooseMapgenHallExpansion_4D5D20(geometry)
 	if expansion == 1 {
 		return legacyInt32(bool2int(mapgenGrowRoomAtHall(theme, parent, kind, depth)))
 	}

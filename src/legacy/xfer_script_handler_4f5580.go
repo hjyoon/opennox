@@ -1,6 +1,10 @@
 package legacy
 
-import noxflags "github.com/opennox/opennox/v1/common/flags"
+import (
+	"bytes"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+)
 
 const (
 	scriptHandlerXferVersion4F5580   = uint16(1)
@@ -46,6 +50,10 @@ func scriptHandlerXfer4F5580[H any, C comparable](
 		name := make([]byte, int(nameLength))
 		deps.rwNameBytes(name)
 		if nameLength != 0 {
+			// The original copies and looks up a C string after consuming the whole record name.
+			if end := bytes.IndexByte(name, 0); end >= 0 {
+				name = name[:end]
+			}
 			if deps.gameFlagCheck(scriptHandlerMapBuildMask_4F5580) != 0 {
 				deps.storeContext(context, name)
 			} else {

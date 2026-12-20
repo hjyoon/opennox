@@ -53,8 +53,9 @@ type nsCallback struct {
 }
 
 const (
-	scriptOperandWordLimit_507235 = 1024
-	scriptStringSlotLimit_512E45  = 1024
+	scriptOperandWordLimit_507235  = 1024
+	scriptStringSlotLimit_512E45   = 1024
+	scriptFunctionNameLimit_5054D7 = 1024
 )
 
 // ErrStopClassicScript is the builtin status 1 at GAME.EXE 005089E2.
@@ -128,6 +129,7 @@ func (s *NoxScriptVM) FuncByPref(name string) (*ScriptFunc, int) {
 // FuncByName finds the first case-sensitive match in the compiled table.
 // GAME.EXE 005071D0, PE32 file offset 0x1071D0.
 func (s *NoxScriptVM) FuncByName(functionName string) (*ScriptFunc, int) {
+	functionName = classicScriptCString(functionName)
 	functions := s.Funcs()
 	for functionIndex := range functions {
 		function := &functions[functionIndex]
@@ -351,8 +353,7 @@ func (s *NoxScriptVM) NewString(value string) uint32 {
 	return uint32(slot)
 }
 
-// The compiled string loader appends a NUL and the runtime registry uses
-// strdup. Both expose only the bytes through the first NUL to the VM.
+// classicScriptCString keeps the bytes visible to the native NoxScript VM.
 func classicScriptCString(value string) string {
 	if end := strings.IndexByte(value, 0); end >= 0 {
 		return strings.Clone(value[:end])
@@ -486,10 +487,12 @@ func (s *NoxScriptVM) ReadScript(reader io.Reader) error {
 		s.vm.funcs = make([]ScriptFunc, 0, len(compiled.Funcs))
 	}
 	for _, definition := range compiled.Funcs {
-		function := ScriptFunc{FuncDef: definition}
-		if len(definition.Name) >= 1024 {
+		// 005054D7 checks the name after the complete wire field has been read.
+		definition.Name = classicScriptCString(definition.Name)
+		if len(definition.Name) >= scriptFunctionNameLimit_5054D7 {
 			return fmt.Errorf("function name too long: %d", len(definition.Name))
 		}
+		function := ScriptFunc{FuncDef: definition}
 		if suffix, offset, complete := scriptFunctionQualifier505360(definition.Name); complete {
 			function.NamePref, function.PosOff = suffix, offset
 		}

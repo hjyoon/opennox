@@ -9,9 +9,6 @@ import (
 // 00505360 keeps the full name and tokenizes a separate copy with CRT strtok.
 // The ordinal stays a string; the two offsets are separate signed dwords.
 func scriptFunctionQualifier505360(name string) (string, image.Point, bool) {
-	if end := strings.IndexByte(name, 0); end >= 0 {
-		name = name[:end]
-	}
 	if name != "" && !strings.ContainsRune(name, '%') {
 		return "", image.Point{}, true
 	}

@@ -37,31 +37,65 @@ func game5ConnectorPosition(room unsafe.Pointer, x, y int32) {
 func game5ConnectorLink(first, second uint32, direction int32) {
 	mapgenLinkRoomBoth(game5ConnectorRoom(first), game5ConnectorRoom(second), legacyInt32(direction))
 }
+
+type mapgenPrefabConnectorCommitAccess struct {
+	findOccupant func(*mapgenDecorByte) unsafe.Pointer
+	publish      func(*legacyUint32)
+	release      func(unsafe.Pointer)
+	link         func(*mapgenDecorByte, *mapgenDecorByte, legacyInt32)
+}
+
 func game5ConnectorCommit(first, second uintptr, d1, d2 int32) legacyInt32 {
-	count := int32(*game5ConnectorCount())
-	for i := int32(0); i < count; i++ {
-		room := game5ConnectorRoom(uint32(i))
-		if room != nil && findMapgenRoomAt(room) != nil {
-			for j := int32(0); j < count; j++ {
-				if allocated := game5ConnectorRoom(uint32(j)); allocated != nil {
-					freeMapgenRoom(unsafe.Pointer(allocated))
+	return commitMapgenPrefabConnectors_54BA60(first, second, d1, d2, mapgenPrefabConnectorCommitAccess{
+		findOccupant: findMapgenRoomAt,
+		publish:      mapgenListRoom,
+		release:      freeMapgenRoom,
+		link:         mapgenLinkRoomBoth,
+	})
+}
+
+func commitMapgenPrefabConnectors_54BA60(first, second uintptr, firstDirection, secondDirection int32,
+	access mapgenPrefabConnectorCommitAccess,
+) legacyInt32 {
+	countWord := game5ConnectorCount()
+	count := int32(*countWord)
+	releaseLimit := count
+	for slot := int32(0); slot < count; slot++ {
+		room := game5ConnectorRoom(uint32(slot))
+		occupied := room != nil && access.findOccupant(room) != nil
+		// 0054BA81 and 0054BAEF reload the count after the occupancy check.
+		count = int32(*countWord)
+		releaseLimit = max(releaseLimit, count)
+		if occupied {
+			// Keep the whole extent owned by this attempt in the cleanup.
+			for releasedSlot := int32(0); releasedSlot < releaseLimit; releasedSlot++ {
+				index := uint32(releasedSlot)
+				if allocated := game5ConnectorRoom(index); allocated != nil {
+					access.release(unsafe.Pointer(allocated))
 				}
-				*game5ConnectorToken(uint32(j)) = 0
+				*game5ConnectorToken(index) = 0
+				releaseLimit = max(releaseLimit, int32(*countWord))
 			}
-			*game5ConnectorCount() = 0
+			*countWord = 0
 			return 0
 		}
 	}
-	for i := int32(0); i < count; i++ {
-		if room := game5ConnectorRoom(uint32(i)); room != nil {
-			mapgenListRoom((*legacyUint32)(unsafe.Pointer(room)))
+	for slot := int32(0); slot < count; slot++ {
+		if room := game5ConnectorRoom(uint32(slot)); room != nil {
+			access.publish((*legacyUint32)(unsafe.Pointer(room)))
 		}
+		count = int32(*countWord) // 0054BAA1
 	}
 	if count <= 0 {
 		return 0
 	}
-	mapgenLinkRoomBoth((*mapgenDecorByte)(resolveMapgenPointer(uintptr(first))), game5ConnectorRoom(0), legacyInt32(d1))
-	mapgenLinkRoomBoth((*mapgenDecorByte)(resolveMapgenPointer(uintptr(second))), game5ConnectorRoom(uint32(count-1)), legacyInt32(d2))
+	access.link((*mapgenDecorByte)(resolveMapgenPointer(first)), game5ConnectorRoom(0), legacyInt32(firstDirection))
+	// 0054BAC7 reloads the count before selecting the trailing hall. Keep
+	// the previous valid index if the callback empties the list.
+	if linkedCount := int32(*countWord); linkedCount > 0 {
+		count = linkedCount
+	}
+	access.link((*mapgenDecorByte)(resolveMapgenPointer(second)), game5ConnectorRoom(uint32(count-1)), legacyInt32(secondDirection))
 	return 1
 }
 

@@ -3,92 +3,50 @@ package legacy
 import (
 	"encoding/binary"
 	"math"
-	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-type mapgenPlaceCorner struct {
-	x, y uint32
+const (
+	mapgenPrefabWidthOffset  = 0x40
+	mapgenPrefabHeightOffset = 0x44
+)
+
+// x87 stores the offset coordinates to binary32 before 004D3D90 reads them.
+func mapgenAddCornerExtent_503BB8(coordinate, extent float32) float32 {
+	return storeFloat32TowardZero(addFloat64TowardZero(float64(extent), float64(coordinate)))
 }
 
-func orderMapgenPlaceCorners(corners *[4]mapgenPlaceCorner) {
-	a, b, c, d := corners[0], corners[1], corners[2], corners[3]
-
-	// The C entry mixes signed temporaries and unsigned array comparisons.
-	top, left, right, bottom := a, b, c, d
-	if int32(b.y) < int32(top.y) {
-		top = b
-	}
-	if c.y < top.y {
-		top = c
-	}
-	if d.y < top.y {
-		top = d
-	}
-
-	if a.x < left.x {
-		left = a
-	}
-	if c.x < left.x {
-		left = c
-	}
-	if int32(d.x) < int32(left.x) {
-		left = d
-	}
-
-	if a.x > right.x {
-		right = a
-	}
-	if b.x > right.x {
-		right = b
-	}
-	if int32(d.x) > int32(right.x) {
-		right = d
-	}
-
-	if a.y > bottom.y {
-		bottom = a
-	}
-	if int32(b.y) > int32(bottom.y) {
-		bottom = b
-	}
-	if c.y > bottom.y {
-		bottom = c
-	}
-	*corners = [4]mapgenPlaceCorner{top, left, right, bottom}
-}
-
-func buildMapgenPlaceBounds(at, fixedAt *mapgenWorldPoint, recordRaw unsafe.Pointer, cornerBuffer *[8]int32, bounds *[4]int32) {
-	record := unsafe.Slice((*byte)(recordRaw), game4MapRecordBytes)
-	width := math.Float32frombits(binary.LittleEndian.Uint32(record[64:]))
-	height := math.Float32frombits(binary.LittleEndian.Uint32(record[68:]))
-	corners := cornerBuffer
+// buildMapgenPlaceBounds_503B8A follows GAME.EXE 00503B8A–00503C9C.
+func buildMapgenPlaceBounds_503B8A(at, fixedAt *mapgenWorldPoint, record *[game4MapRecordBytes]byte, corners *ntype.MapRegionCorners) ntype.MapRegionBounds {
+	width := math.Float32frombits(binary.LittleEndian.Uint32(record[mapgenPrefabWidthOffset:]))
+	height := math.Float32frombits(binary.LittleEndian.Uint32(record[mapgenPrefabHeightOffset:]))
 	var corner, fixed mapgenWorldPoint
 
-	corners[2] = x87TruncQwordLow(float64(fixedAt.x))
-	corners[3] = x87TruncQwordLow(float64(fixedAt.y))
-	corner.x = width + at.x
-	corner.y = height + at.y
+	corners.West.X = x87TruncQwordLow(float64(fixedAt.x))
+	corners.West.Y = x87TruncQwordLow(float64(fixedAt.y))
+	corner.x = mapgenAddCornerExtent_503BB8(at.x, width)
+	corner.y = mapgenAddCornerExtent_503BB8(at.y, height)
 	mapgenFixWorldCoords(&corner, &fixed)
-	corners[4] = x87TruncQwordLow(float64(fixed.x))
-	corners[5] = x87TruncQwordLow(float64(fixed.y))
+	corners.East = ntype.Point32{X: x87TruncQwordLow(float64(fixed.x)), Y: x87TruncQwordLow(float64(fixed.y))}
+
 	corner.y = at.y
 	mapgenFixWorldCoords(&corner, &fixed)
-	corners[0] = x87TruncQwordLow(float64(fixed.x))
-	corners[1] = x87TruncQwordLow(float64(fixed.y))
+	corners.North = ntype.Point32{X: x87TruncQwordLow(float64(fixed.x)), Y: x87TruncQwordLow(float64(fixed.y))}
+
 	corner.x = at.x
-	corner.y = height + at.y
+	corner.y = mapgenAddCornerExtent_503BB8(at.y, height)
 	mapgenFixWorldCoords(&corner, &fixed)
-	corners[6] = x87TruncQwordLow(float64(fixed.x))
-	corners[7] = x87TruncQwordLow(float64(fixed.y))
-	// Order the corners before reading them into the rectangle. They may alias.
-	orderMapgenPlaceCorners((*[4]mapgenPlaceCorner)(unsafe.Pointer(cornerBuffer)))
-	*bounds = mapWallRegionBounds_428170(cornerBuffer)
+	corners.South = ntype.Point32{X: x87TruncQwordLow(float64(fixed.x)), Y: x87TruncQwordLow(float64(fixed.y))}
+
+	orderMapRegionCorners_4D3C80(corners)
+	return MapRegionBoundsForCorners_428170(corners)
 }
 
 func mapgenPlaceOffset(coordinate float32, origin int32) int32 {
-	return x87TruncQwordLow(float64(coordinate) - float64(origin))
+	return x87TruncQwordLow(addFloat64TowardZero(float64(coordinate), -float64(origin)))
 }
 
 func mapgenWallSpan(count uint32) float32 {
-	return float32(int32(count * 23))
+	return storeFloat32TowardZero(float64(int32(count * 23)))
 }

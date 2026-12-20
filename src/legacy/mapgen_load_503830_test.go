@@ -178,7 +178,7 @@ func TestMapgenOrderCorners503830PreservesOriginalTieOrder(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := tc.in
-			mapgenOrderCorners503830(&got)
+			orderMapRegionCorners_4D3C80(&got)
 			if got != tc.want {
 				t.Fatalf("ordered corners = %v, want %v", got, tc.want)
 			}

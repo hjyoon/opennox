@@ -1,12 +1,10 @@
-//go:build cgo
-
 package legacy
 
 import (
-	"runtime"
 	"slices"
 	"testing"
-	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 type mapgenPlaceTrace503B30 struct {
@@ -15,11 +13,11 @@ type mapgenPlaceTrace503B30 struct {
 	ready         bool
 	scriptPayload bool
 	geometry      mapgenPlaceGeometry503B30
-	seenAt        mapgenPlacePoint503B30
-	seenFixed     mapgenPlacePoint503B30
+	seenAt        mapgenWorldPoint
+	seenFixed     mapgenWorldPoint
 	seenGeometry  mapgenPlaceGeometry503B30
 	seenDelta     [2]int32
-	seenBounds    [4]int32
+	seenBounds    ntype.MapRegionBounds
 }
 
 func (tr *mapgenPlaceTrace503B30) call(name string) bool {
@@ -29,16 +27,16 @@ func (tr *mapgenPlaceTrace503B30) call(name string) bool {
 
 func (tr *mapgenPlaceTrace503B30) deps() mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
-		fixCoords: func(at mapgenPlacePoint503B30) (mapgenPlacePoint503B30, bool) {
+		fixCoords: func(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 			tr.seenAt = at
-			return mapgenPlacePoint503B30{x: 123.5, y: -456.25}, tr.call("fix")
+			return mapgenWorldPoint{x: 123.5, y: -456.25}, tr.call("fix")
 		},
 		placementReady: func() bool {
 			tr.call("ready")
 			return tr.ready
 		},
 		loadSelected: func() bool { return tr.call("load") },
-		geometry: func(at, fixed mapgenPlacePoint503B30) (mapgenPlaceGeometry503B30, bool) {
+		geometry: func(at, fixed mapgenWorldPoint) (mapgenPlaceGeometry503B30, bool) {
 			tr.seenAt = at
 			tr.seenFixed = fixed
 			return tr.geometry, tr.call("geometry")
@@ -65,7 +63,7 @@ func (tr *mapgenPlaceTrace503B30) deps() mapgenPlaceDeps503B30 {
 		},
 		prepareWaypoints:     func() { tr.call("prepare-waypoints") },
 		markPendingWaypoints: func() { tr.call("mark-waypoints") },
-		fixupPendingObjects: func(bounds [4]int32) {
+		fixupPendingObjects: func(bounds ntype.MapRegionBounds) {
 			tr.seenBounds = bounds
 			tr.call("fixup-objects")
 		},
@@ -109,7 +107,7 @@ func mapgenPlaceSuccessCalls503B30(withLoad, withScript bool) []string {
 
 func TestMapgenPlacePipeline503B30PreservesSuccessOrderAndArguments(t *testing.T) {
 	geometry := mapgenPlaceGeometry503B30{
-		bounds:     [4]int32{-12, 34, 567, 890},
+		bounds:     ntype.MapRegionBounds{Min: ntype.Point32{X: -12, Y: 34}, Max: ntype.Point32{X: 567, Y: 890}},
 		delta:      [2]int32{111, -222},
 		wallOrigin: stagedMapWallOriginPE32{grid: [2]uint32{19, 23}, world: [2]float32{437, 529}},
 	}
@@ -126,7 +124,7 @@ func TestMapgenPlacePipeline503B30PreservesSuccessOrderAndArguments(t *testing.T
 			tr := &mapgenPlaceTrace503B30{
 				ready: tc.ready, scriptPayload: tc.scriptPayload, geometry: geometry,
 			}
-			at := mapgenPlacePoint503B30{x: 17.25, y: 81.5}
+			at := mapgenWorldPoint{x: 17.25, y: 81.5}
 			if !mapgenPlaceWithDeps503B30(at, tr.deps()) {
 				t.Fatal("placement failed")
 			}
@@ -137,7 +135,7 @@ func TestMapgenPlacePipeline503B30PreservesSuccessOrderAndArguments(t *testing.T
 			if tr.seenAt != at {
 				t.Fatalf("input = %+v, want %+v", tr.seenAt, at)
 			}
-			if want := (mapgenPlacePoint503B30{x: 123.5, y: -456.25}); tr.seenFixed != want {
+			if want := (mapgenWorldPoint{x: 123.5, y: -456.25}); tr.seenFixed != want {
 				t.Fatalf("fixed = %+v, want %+v", tr.seenFixed, want)
 			}
 			if tr.seenGeometry != geometry || tr.seenDelta != geometry.delta || tr.seenBounds != geometry.bounds {
@@ -154,10 +152,10 @@ func TestMapgenPlacePipeline503B30PreservesFailurePrefixes(t *testing.T) {
 			tr := &mapgenPlaceTrace503B30{
 				fail: stage,
 				geometry: mapgenPlaceGeometry503B30{
-					bounds: [4]int32{1, 2, 3, 4}, delta: [2]int32{5, 6},
+					bounds: ntype.MapRegionBounds{Min: ntype.Point32{X: 1, Y: 2}, Max: ntype.Point32{X: 3, Y: 4}}, delta: [2]int32{5, 6},
 				},
 			}
-			if mapgenPlaceWithDeps503B30(mapgenPlacePoint503B30{}, tr.deps()) {
+			if mapgenPlaceWithDeps503B30(mapgenWorldPoint{}, tr.deps()) {
 				t.Fatal("placement unexpectedly succeeded")
 			}
 			end := slices.Index(full, stage)
@@ -169,26 +167,5 @@ func TestMapgenPlacePipeline503B30PreservesFailurePrefixes(t *testing.T) {
 				t.Fatalf("calls = %v, want failure prefix %v", tr.calls, want)
 			}
 		})
-	}
-}
-
-func TestMapgenPlaceCEntry503B30ForwardsValuesWithoutPE32Pointer(t *testing.T) {
-	old := mapgenPlaceEntry503B30
-	t.Cleanup(func() { mapgenPlaceEntry503B30 = old })
-	var got mapgenPlacePoint503B30
-	mapgenPlaceEntry503B30 = func(x, y float32) bool {
-		got = mapgenPlacePoint503B30{x: x, y: y}
-		return true
-	}
-
-	result := mapgenPlaceEntryFixture503B30(123.25, -456.5)
-	if !result.result || result.nullResult {
-		t.Fatalf("entry results = (%t, %t), want (true, false)", result.result, result.nullResult)
-	}
-	if want := (mapgenPlacePoint503B30{x: 123.25, y: -456.5}); got != want {
-		t.Fatalf("forwarded point = %+v, want %+v", got, want)
-	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && runtime.GOOS != "windows" && result.address <= 0xffffffff {
-		t.Fatalf("entry pointer = %#x, want above 4 GiB", result.address)
 	}
 }

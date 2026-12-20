@@ -13,6 +13,8 @@ import "C"
 
 import (
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 //export nox_mapgenClearPendingScriptIDs_503B30
@@ -22,14 +24,18 @@ func nox_mapgenClearPendingScriptIDs_503B30(first *C.nox_object_t) {
 
 //export sub_4D3C80
 func sub_4D3C80(words *C.uint32_t) *C.uint32_t {
-	orderMapgenPlaceCorners((*[4]mapgenPlaceCorner)(unsafe.Pointer(words)))
+	orderMapRegionCorners_4D3C80((*ntype.MapRegionCorners)(unsafe.Pointer(words)))
 	return words
 }
 
 //export nox_mapgenBuildPlaceBounds_503B30
 func nox_mapgenBuildPlaceBounds_503B30(at, fixedAt *C.nox_const_float2, recordRaw *C.nox_cgo_const_void, cornerBuffer *C.int32_t, bounds *C.int4) {
-	buildMapgenPlaceBounds((*mapgenWorldPoint)(unsafe.Pointer(at)), (*mapgenWorldPoint)(unsafe.Pointer(fixedAt)), unsafe.Pointer(recordRaw),
-		(*[8]int32)(unsafe.Pointer(cornerBuffer)), (*[4]int32)(unsafe.Pointer(bounds)))
+	rectangle := buildMapgenPlaceBounds_503B8A(
+		(*mapgenWorldPoint)(unsafe.Pointer(at)), (*mapgenWorldPoint)(unsafe.Pointer(fixedAt)),
+		(*[game4MapRecordBytes]byte)(unsafe.Pointer(recordRaw)), (*ntype.MapRegionCorners)(unsafe.Pointer(cornerBuffer)),
+	)
+	// The caller may use overlapping corner and rectangle buffers.
+	*(*ntype.MapRegionBounds)(unsafe.Pointer(bounds)) = rectangle
 }
 
 //export nox_mapgenPlaceOffset_503B30

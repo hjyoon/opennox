@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -42,11 +40,25 @@ func mapWallRegionContains_427F30(worldX, worldY int32, corners *ntype.MapRegion
 	return column >= firstColumn && column <= lastColumn
 }
 
-// mapWallRegionBounds_428170 returns min X, min Y, max X and max Y.
-// GAME.EXE PE32 file offset 0x28170.
-func mapWallRegionBounds_428170(corners *[8]int32) [4]int32 {
-	bounds := MapRegionBoundsForCorners_428170((*ntype.MapRegionCorners)(unsafe.Pointer(corners)))
-	return [4]int32{bounds.Min.X, bounds.Min.Y, bounds.Max.X, bounds.Max.Y}
+// orderMapRegionCorners_4D3C80 uses signed comparisons on every coordinate.
+// A tie retains the original candidate for that direction.
+func orderMapRegionCorners_4D3C80(corners *ntype.MapRegionCorners) {
+	north, west, east, south := corners.North, corners.West, corners.East, corners.South
+	for _, corner := range [...]ntype.Point32{corners.North, corners.West, corners.East, corners.South} {
+		if corner.Y < north.Y {
+			north = corner
+		}
+		if corner.X < west.X {
+			west = corner
+		}
+		if corner.X > east.X {
+			east = corner
+		}
+		if corner.Y > south.Y {
+			south = corner
+		}
+	}
+	*corners = ntype.MapRegionCorners{North: north, West: west, East: east, South: south}
 }
 
 // MapRegionBoundsForCorners_428170 keeps the original signed coordinate

@@ -66,26 +66,6 @@ func mapgenCString503830(buf []byte) string {
 	return string(buf)
 }
 
-func mapgenOrderCorners503830(corners *ntype.MapRegionCorners) {
-	// Strict comparisons retain the starting corner when coordinates tie.
-	north, west, east, south := corners.North, corners.West, corners.East, corners.South
-	for _, corner := range [...]ntype.Point32{corners.North, corners.West, corners.East, corners.South} {
-		if corner.Y < north.Y {
-			north = corner
-		}
-		if corner.X < west.X {
-			west = corner
-		}
-		if corner.X > east.X {
-			east = corner
-		}
-		if corner.Y > south.Y {
-			south = corner
-		}
-	}
-	*corners = ntype.MapRegionCorners{North: north, West: west, East: east, South: south}
-}
-
 // mapgenLoadCurrent503830 restores the body of GAME.EXE 00503830 after the
 // compatibility wrapper has selected and opened an AreaMap record. Parsing
 // and all transient pointers stay native-width in Go; the legacy C symbol is
@@ -172,7 +152,7 @@ func mapgenLoadCurrent503830() bool {
 		}
 		*corner = ntype.Point32{X: int32(x), Y: int32(y)}
 	}
-	mapgenOrderCorners503830(&corners)
+	orderMapRegionCorners_4D3C80(&corners)
 	*stagedMapBounds_75ADA0() = corners
 	bounds := MapRegionBoundsForCorners_428170(&corners)
 

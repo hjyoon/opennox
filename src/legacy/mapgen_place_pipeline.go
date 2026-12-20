@@ -6,26 +6,22 @@ import (
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapgenPlacePoint503B30 struct {
-	x float32
-	y float32
-}
-
 type mapgenPlaceGeometry503B30 struct {
-	bounds     [4]int32
+	bounds     ntype.MapRegionBounds
 	delta      [2]int32
 	wallOrigin stagedMapWallOriginPE32
 }
 
 type mapgenPlaceDeps503B30 struct {
-	fixCoords              func(mapgenPlacePoint503B30) (mapgenPlacePoint503B30, bool)
+	fixCoords              func(mapgenWorldPoint) (mapgenWorldPoint, bool)
 	placementReady         func() bool
 	loadSelected           func() bool
-	geometry               func(mapgenPlacePoint503B30, mapgenPlacePoint503B30) (mapgenPlaceGeometry503B30, bool)
+	geometry               func(mapgenWorldPoint, mapgenWorldPoint) (mapgenPlaceGeometry503B30, bool)
 	storeGeometry          func(mapgenPlaceGeometry503B30)
 	placeTiles             func([2]int32) bool
 	placeWalls             func([2]int32) bool
@@ -33,7 +29,7 @@ type mapgenPlaceDeps503B30 struct {
 	placeObjects           func([2]int32) bool
 	prepareWaypoints       func()
 	markPendingWaypoints   func()
-	fixupPendingObjects    func([4]int32)
+	fixupPendingObjects    func(ntype.MapRegionBounds)
 	placeGroups            func([2]int32) bool
 	clearWaypointTempIDs   func()
 	clearObjectScriptIDs   func()
@@ -48,7 +44,7 @@ type mapgenPlaceDeps503B30 struct {
 // mapgenPlaceWithDeps503B30 preserves GAME.EXE 00503B30's partial-commit
 // order. A failed placement deliberately leaves every successful earlier
 // stage applied, just as the original nested call chain did.
-func mapgenPlaceWithDeps503B30(at mapgenPlacePoint503B30, deps mapgenPlaceDeps503B30) bool {
+func mapgenPlaceWithDeps503B30(at mapgenWorldPoint, deps mapgenPlaceDeps503B30) bool {
 	fixed, ok := deps.fixCoords(at)
 	if !ok {
 		return false
@@ -93,18 +89,17 @@ func mapgenPlaceWithDeps503B30(at mapgenPlacePoint503B30, deps mapgenPlaceDeps50
 }
 
 func mapgenPlaceRuntimeGeometry503B30(
-	at mapgenPlacePoint503B30,
-	fixed mapgenPlacePoint503B30,
+	at mapgenWorldPoint,
+	fixed mapgenWorldPoint,
 ) (mapgenPlaceGeometry503B30, bool) {
 	selected := mapArchive.selectedArchiveIndex
 	records := mapArchive.archiveRecords
 	if records == nil || selected >= mapArchive.archiveRecordCount {
 		return mapgenPlaceGeometry503B30{}, false
 	}
-	record := unsafe.Add(records, uintptr(selected)*game4MapRecordBytes)
-	var bounds [4]int32
-	var corners [8]int32
-	buildMapgenPlaceBounds(&mapgenWorldPoint{x: at.x, y: at.y}, &mapgenWorldPoint{x: fixed.x, y: fixed.y}, record, &corners, &bounds)
+	record := (*[game4MapRecordBytes]byte)(unsafe.Add(records, uintptr(selected)*game4MapRecordBytes))
+	var corners ntype.MapRegionCorners
+	bounds := buildMapgenPlaceBounds_503B8A(&at, &fixed, record, &corners)
 	stagedBounds := stagedMapBounds_75ADA0()
 	delta := [2]int32{
 		mapgenPlaceOffset(fixed.x, stagedBounds.West.X),
@@ -145,10 +140,10 @@ func mapgenFinishScriptPayload503B30(delta [2]int32) {
 
 func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
-		fixCoords: func(at mapgenPlacePoint503B30) (mapgenPlacePoint503B30, bool) {
+		fixCoords: func(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 			var fixed mapgenWorldPoint
-			ok := mapgenFixWorldCoords(&mapgenWorldPoint{x: at.x, y: at.y}, &fixed)
-			return mapgenPlacePoint503B30{x: fixed.x, y: fixed.y}, ok
+			ok := mapgenFixWorldCoords(&at, &fixed)
+			return fixed, ok
 		},
 		placementReady: func() bool {
 			loaded := mapStaging.loadedArchiveIndex
@@ -182,8 +177,8 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 				wp.Flags |= 0x80000000
 			}
 		},
-		fixupPendingObjects: func(bounds [4]int32) {
-			origin := [2]uint32{uint32(bounds[0]), uint32(bounds[1])}
+		fixupPendingObjects: func(bounds ntype.MapRegionBounds) {
+			origin := [2]uint32{uint32(bounds.Min.X), uint32(bounds.Min.Y)}
 			next := interestingXferNative4D0010(
 				&origin, int32(legacyAddressableWords.mapgenNextObjectExtent_97CB94), interestingXferRuntimeDeps4D0010(),
 			)
@@ -221,7 +216,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 
 var mapgenPlaceEntry503B30 = func(x, y float32) bool {
 	return mapgenPlaceWithDeps503B30(
-		mapgenPlacePoint503B30{x: x, y: y}, mapgenPlaceRuntimeDeps503B30(),
+		mapgenWorldPoint{x: x, y: y}, mapgenPlaceRuntimeDeps503B30(),
 	)
 }
 

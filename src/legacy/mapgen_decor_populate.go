@@ -7,11 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	mapGenRoomDecorationTokenOffset            = 372
-	mapGenThemeDecorModifierSetsOffset         = 1100
-	mapGenDecorFreePointScale          float32 = 0.9
-)
+const mapGenDecorFreePointScale float32 = 0.9
 
 type mapGenDecorEntry = mapgenDecorEntry
 type mapGenDecorSet = mapgenDecorSet
@@ -52,15 +48,15 @@ func mapGenPopulateDecorSet522370(set *mapGenDecorSet, roll func(int32, int32) i
 		if entry == nil {
 			break
 		}
-		nearTail := roll(1, 100) >= 50
-		secondDraw := roll(1, 100) >= 50
+		useTail := roll(1, 100) >= 50
+		insertAfter := roll(1, 100) >= 50
 		var before, after legacyUint32
 		switch {
-		case !nearTail && !secondDraw:
+		case !useTail && !insertAfter:
 			after = headToken
-		case !nearTail:
+		case !useTail:
 			before, after = headToken, head.shuffle_next_token
-		case !secondDraw:
+		case !insertAfter:
 			before, after = tail.shuffle_prev_token, tailToken
 		default:
 			before = tailToken
@@ -88,6 +84,13 @@ type mapGenDecorModifierSet struct {
 	choices uint32
 	count   int32
 }
+
+type mapgenDecorPopulationTheme struct {
+	_         [0x44C]byte
+	modifiers [2]mapGenDecorModifierSet
+}
+
+var _ [0x44C]byte = [unsafe.Offsetof(mapgenDecorPopulationTheme{}.modifiers)]byte{}
 
 type mapGenDecorPlacement struct {
 	roll      func(int32, int32) int32
@@ -160,11 +163,9 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 	if theme == nil || room == nil {
 		return
 	}
-	roomPointer := unsafe.Pointer(room)
-	token := *(*legacyUint32)(unsafe.Add(roomPointer, mapGenRoomDecorationTokenOffset))
-	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(token)))
-	roomSize := &(*mapgenRoomGeometry)(roomPointer).cellDimensions
-	modifiers := (*[2]mapGenDecorModifierSet)(unsafe.Add(unsafe.Pointer(theme), mapGenThemeDecorModifierSetsOffset))
+	roomView := (*mapgenRankedRoom)(unsafe.Pointer(room))
+	themeView := (*mapgenDecorPopulationTheme)(unsafe.Pointer(theme))
+	definition := (*mapGenDecorDefinition)(resolveMapgenPointer(uintptr(roomView.decor)))
 	roll := mapgenRandomRange
 	resolveEntry := func(token uint32) *mapGenDecorEntry {
 		return (*mapGenDecorEntry)(resolveMapgenPointer(uintptr(token)))
@@ -203,7 +204,7 @@ func populateMapgenRoomDecor(theme, room *mapgenDecorByte) {
 		return (*mapGenDecorSet)(resolveMapgenPointer(uintptr(token)))
 	}, func(set *mapGenDecorSet) {
 		mapGenPopulateDecorSet522370(set, roll, resolveEntry, func(entry *mapGenDecorEntry) {
-			mapGenPopulateDecorEntry5224B0(entry, roomSize, modifiers, place)
+			mapGenPopulateDecorEntry5224B0(entry, &roomView.cellDimensions, &themeView.modifiers, place)
 		})
 	})
 }

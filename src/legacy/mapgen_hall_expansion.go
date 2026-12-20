@@ -165,7 +165,7 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 	return 1
 }
 
-func mapgenGrowRoomAtHall(theme, hall *mapgenDecorByte, kind legacyUint32, depth legacyInt32) bool {
+func growMapgenRoomAtHall_4D5669(theme, hall *mapgenDecorByte, depth legacyInt32) bool {
 	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(hall))
 	for range 10 {
 		room := (*mapgenDecorByte)(unsafe.Pointer(prepareMapgenRoomWords(theme)))
@@ -173,14 +173,16 @@ func mapgenGrowRoomAtHall(theme, hall *mapgenDecorByte, kind legacyUint32, depth
 			return false
 		}
 		raw := unsafe.Pointer(room)
-		point := positionMapgenRoomAndHall_4D54A7(kind, geometry, (*mapgenRoomGeometry)(raw), true, mapgenRandomRange)
+		// 004D5682 reads the parent hall kind after each room allocation.
+		point := positionMapgenRoomAndHall_4D54A7(geometry.kind, geometry, (*mapgenRoomGeometry)(raw), true, mapgenRandomRange)
 		setMapgenRoomPosBits((*legacyUint32)(raw), &point)
 		if mapgenRoomFitsTheme(theme, room) == 0 {
 			freeMapgenRoom(raw)
 			continue
 		}
 		mapgenListRoom((*legacyUint32)(raw))
-		mapgenLinkRoomBoth(hall, room, mapgenHallDirection(legacyInt32(kind)))
+		// 004D571E reads the kind again after publishing the room.
+		mapgenLinkRoomBoth(hall, room, mapgenHallDirection(legacyInt32(geometry.kind)))
 		mapgenExpandRoom(room, depth, 0, 0, room)
 		return true
 	}
@@ -206,11 +208,11 @@ func mapgenExpandHall(parent *mapgenDecorByte, depth, hallDepth, width legacyInt
 	kind := geometry.kind
 	theme := mapgenExpansionTheme()
 	if hallDepth >= legacyInt32(memmap.Int32(0x5D4594, 1549816)) {
-		return legacyInt32(bool2int(mapgenGrowRoomAtHall(theme, parent, kind, depth)))
+		return legacyInt32(bool2int(growMapgenRoomAtHall_4D5669(theme, parent, depth)))
 	}
 	expansion := chooseMapgenHallExpansion_4D5D20(geometry)
 	if expansion == 1 {
-		return legacyInt32(bool2int(mapgenGrowRoomAtHall(theme, parent, kind, depth)))
+		return legacyInt32(bool2int(growMapgenRoomAtHall_4D5669(theme, parent, depth)))
 	}
 
 	anyTurn := false

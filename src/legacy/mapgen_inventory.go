@@ -7,13 +7,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapGenChoiceSetup struct {
-	weaponRef   uint32
-	weaponCount int32
-	armorRef    uint32
-	armorCount  int32
-}
-
 type mapGenChoiceServices struct {
 	roll      func(int32, int32) int32
 	next      func(uint32) *mapGenChoiceRecord
@@ -34,8 +27,8 @@ func mapGenAttachInventory522300(holder, item *server.Object) *server.Object {
 	return item
 }
 
-func mapGenApplyChoice521FE0(setup *mapGenChoiceSetup, holder *server.Object, choice *mapGenChoiceRecord, services mapGenChoiceServices) {
-	if setup == nil || holder == nil || choice == nil {
+func mapGenApplyChoice521FE0(modifiers *[2]mapGenDecorModifierSet, holder *server.Object, choice *mapGenChoiceRecord, services mapGenChoiceServices) {
+	if modifiers == nil || holder == nil || choice == nil {
 		return
 	}
 	roll := services.roll(1, 100)
@@ -54,13 +47,13 @@ func mapGenApplyChoice521FE0(setup *mapGenChoiceSetup, holder *server.Object, ch
 		name := &entry.name[0]
 		var item *server.Object
 		// Room placement directives have no inventory item.
-		switch entry.kind {
+		kind := entry.kind
+		switch kind {
 		case 0:
 			item = services.newObject(name)
-		case 3:
-			item = services.enchant(name, setup.weaponRef, setup.weaponCount)
-		case 4:
-			item = services.enchant(name, setup.armorRef, setup.armorCount)
+		case 3, 4:
+			pool := modifiers[kind-3]
+			item = services.enchant(name, pool.choices, pool.count)
 		case 5:
 			item = services.spellbook(name)
 		}
@@ -94,12 +87,12 @@ func mapGenApplyForeach521C60(
 }
 
 func applyMapgenInventoryChoice(theme unsafe.Pointer, holder *server.Object, choices uintptr) {
-	var setup *mapGenChoiceSetup
+	var modifiers *[2]mapGenDecorModifierSet
 	if theme != nil {
-		setup = (*mapGenChoiceSetup)(unsafe.Add(theme, 1100))
+		modifiers = &(*mapgenDecorPopulationTheme)(theme).modifiers
 	}
 	choice := mapgenResolveDecorChoice(mapgenDecorAddress(choices))
-	mapGenApplyChoice521FE0(setup, holder, choice, mapGenChoiceServices{
+	mapGenApplyChoice521FE0(modifiers, holder, choice, mapGenChoiceServices{
 		roll:      mapgenRandomRange,
 		next:      func(next uint32) *mapGenChoiceRecord { return mapgenResolveDecorChoice(mapgenDecorAddress(next)) },
 		newObject: func(name *byte) *server.Object { return GetServer().S().NewObjectByTypeID(alloc.GoString(name)) },

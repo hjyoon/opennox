@@ -103,7 +103,7 @@ func mapgenReadThemePrefab(raw *mapgenDecorByte, file unsafe.Pointer) legacyInt3
 			if entry == nil {
 				return 0
 			}
-			entry.next = current.foreach
+			entry.nextToken = current.foreach
 			current.foreach = uint32(token)
 		}
 	}

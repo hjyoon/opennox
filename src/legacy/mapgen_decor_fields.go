@@ -246,7 +246,7 @@ func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) 
 			if foreach == nil {
 				return 0
 			}
-			foreach.next = uint32(current.foreach_token)
+			foreach.nextToken = uint32(current.foreach_token)
 			current.foreach_token = foreachToken
 		case "CONTAINS":
 			if current == nil || current._type != 0 {

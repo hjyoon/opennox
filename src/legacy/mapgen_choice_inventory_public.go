@@ -19,11 +19,11 @@ func nox_xxx_mapgen_521FE0(theme *C.uint8_t, holder *C.nox_object_t, choices C.u
 
 //export nox_mapgenFindForeachChoicesNative_521C60
 func nox_mapgenFindForeachChoicesNative_521C60(foreachRef C.uintptr_t, typeID C.uint16_t) *C.uint32_t {
-	entry := mapGenFindForeach521C60(uintptr(foreachRef), uint32(typeID), mapGenForeachLookup)
+	entry := mapGenFindForeach521C60(uintptr(foreachRef), uint16(typeID), mapGenForeachLookup)
 	if entry == nil {
 		return nil
 	}
-	return (*C.uint32_t)(resolveMapgenPointer(uintptr(entry.choices)))
+	return (*C.uint32_t)(resolveMapgenPointer(uintptr(entry.choiceToken)))
 }
 
 //export nox_mapgenApplyForeachNative_521C60

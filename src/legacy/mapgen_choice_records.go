@@ -19,18 +19,20 @@ type mapGenChoiceRecord struct {
 }
 
 type mapGenForeachRecord struct {
-	typeID  uint32
-	choices uint32
-	next    uint32
+	objectType  uint32 // PE32 +0x00.
+	choiceToken uint32 // PE32 +0x04.
+	nextToken   uint32 // PE32 +0x08.
 }
 
 var (
 	_ [2060]byte = [unsafe.Sizeof(mapGenChoiceRecord{})]byte{}
 	_ [12]byte   = [unsafe.Sizeof(mapGenForeachRecord{})]byte{}
+	_ [4]byte    = [unsafe.Offsetof(mapGenForeachRecord{}.choiceToken)]byte{}
+	_ [8]byte    = [unsafe.Offsetof(mapGenForeachRecord{}.nextToken)]byte{}
 )
 
 func mapGenForeachLookup(ref uintptr) *mapGenForeachRecord {
-	return (*mapGenForeachRecord)(resolveMapgenPointer(uintptr(ref)))
+	return (*mapGenForeachRecord)(resolveMapgenPointer(ref))
 }
 
 func mapgenReadChoiceItems(file unsafe.Pointer, choice *mapGenChoiceRecord) string {
@@ -122,13 +124,13 @@ func mapgenReadForeach(file unsafe.Pointer) (*mapGenForeachRecord, legacyUint32)
 	}
 	entry := (*mapGenForeachRecord)(record)
 	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
-	entry.typeID = uint32(int32(GetServer().S().Types.IndByID(mapgenDecorString(text))))
+	entry.objectType = uint32(int32(GetServer().S().Types.IndByID(mapgenDecorString(text))))
 	if mapgenReadToken(file, scratch) == 0 || mapgenUppercaseToken(mapgenDecorString(text)) != "CONTAINS" {
 		mapgenReleaseDecorRecord(record)
 		return nil, 0
 	}
-	entry.choices = uint32(mapgenReadChoices(file))
-	if entry.choices == 0 {
+	entry.choiceToken = uint32(mapgenReadChoices(file))
+	if entry.choiceToken == 0 {
 		mapgenReleaseDecorRecord(record)
 		return nil, 0
 	}

@@ -135,8 +135,8 @@ func mapgenFreeChoiceList(ref legacyUint32) {
 
 func mapgenFreeForeachList(ref legacyUint32) {
 	for node := mapGenForeachLookup(uintptr(ref)); node != nil; {
-		next := mapGenForeachLookup(uintptr(node.next))
-		mapgenFreeChoiceList(legacyUint32(node.choices))
+		next := mapGenForeachLookup(uintptr(node.nextToken))
+		mapgenFreeChoiceList(legacyUint32(node.choiceToken))
 		mapgenReleaseDecorRecord(unsafe.Pointer(node))
 		node = next
 	}

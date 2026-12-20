@@ -63,11 +63,16 @@ func mapGenApplyChoice521FE0(modifiers *[2]mapGenDecorModifierSet, holder *serve
 	}
 }
 
-func mapGenFindForeach521C60(ref uintptr, typeID uint32, lookup func(uintptr) *mapGenForeachRecord) *mapGenForeachRecord {
-	for entry := lookup(ref); entry != nil; entry = lookup(uintptr(entry.next)) {
-		if entry.typeID == typeID {
+func mapGenFindForeach521C60(ref uintptr, typeID uint16, lookup func(uintptr) *mapGenForeachRecord) *mapGenForeachRecord {
+	for ref != 0 {
+		entry := lookup(ref)
+		if entry == nil {
+			return nil
+		}
+		if entry.objectType == uint32(typeID) {
 			return entry
 		}
+		ref = uintptr(entry.nextToken)
 	}
 	return nil
 }
@@ -80,8 +85,11 @@ func mapGenApplyForeach521C60(
 	foreachRef uintptr,
 ) {
 	for object := first(); object != nil; object = next(object) {
-		if entry := mapGenFindForeach521C60(foreachRef, uint32(object.TypeInd), lookup); entry != nil {
-			apply(object, entry.choices)
+		if foreachRef == 0 {
+			continue
+		}
+		if entry := mapGenFindForeach521C60(foreachRef, object.TypeInd, lookup); entry != nil {
+			apply(object, entry.choiceToken)
 		}
 	}
 }

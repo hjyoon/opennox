@@ -24,23 +24,29 @@ var (
 	_ [24]byte = [unsafe.Offsetof(mapgenFloorBrush{}.edgeID)]byte{}
 )
 
-func mapgenReadTileCoordinate(position *mapgenWorldPoint, tileID, variation uint32,
-	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
-	if position == nil {
-		return 0
-	}
+// GAME.EXE 0051D94F, 0054380E, and 00544384 spill only Y before
+// its remainder. Both cell indices use the wider values.
+func mapgenTileGridPosition(x, y float64) (col, row, dx, dy int32) {
 	const (
 		halfTile = 11.5
 		cellSize = 46
 		scale    = mapgenWallCoordinateScale / 2
 	)
-	x := addFloat64TowardZero(float64(position.x), halfTile)
-	y := addFloat64TowardZero(float64(position.y), halfTile)
-	cellX := x87TruncQwordLow(mulFloat64TowardZero(x, scale))
-	cellY := x87TruncQwordLow(mulFloat64TowardZero(y, scale))
-	dx := x87TruncQwordLow(x) % cellSize
-	// The original spills only Y before converting the remainder.
-	dy := x87TruncQwordLow(float64(storeFloat32TowardZero(y))) % cellSize
+	x = addX87Float32Memory(x, halfTile)
+	y = addX87Float32Memory(y, halfTile)
+	col = x87TruncQwordLow(mulX87Float32Memory(x, scale))
+	row = x87TruncQwordLow(mulX87Float32Memory(y, scale))
+	dx = x87TruncQwordLow(x) % cellSize
+	dy = x87TruncQwordLow(loadX87Float32(storeFloat32TowardZero(y))) % cellSize
+	return col, row, dx, dy
+}
+
+func mapgenReadTileCoordinate(position *mapgenWorldPoint, tileID, variation uint32,
+	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
+	if position == nil {
+		return 0
+	}
+	cellX, cellY, dx, dy := mapgenTileGridPosition(loadX87Float32(position.x), loadX87Float32(position.y))
 	if tileID == 255 {
 		return place(cellX, cellY, dx, dy, nil)
 	}

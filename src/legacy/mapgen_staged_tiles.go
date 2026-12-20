@@ -30,7 +30,7 @@ func game4TilesDefaultServices() game4TilesServices {
 		base:      func(at *mapgenWaypointPoint) { paintMapgenTile((*mapgenWorldPoint)(unsafe.Pointer(at))) },
 		byte3:     func(value int32) { selectMapgenFloorEdge_544070(value) },
 		byte4:     func(value int32) { selectMapgenFloorEdgeVariant_5440A0(value) },
-		subtile:   func(at *mapgenWaypointPoint) { paintMapgenSubtile(at) },
+		subtile:   func(at *mapgenWaypointPoint) { paintMapgenSubtile_544310(at, mapgenPlaceTileQuarter) },
 	}
 }
 

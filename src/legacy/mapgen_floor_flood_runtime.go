@@ -92,18 +92,9 @@ func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
 	return result
 }
 
-func floorBrushGridPosition(x, y float64) (col, row, dx, dy int32) {
-	const scale = mapgenWallCoordinateScale / 2
-	x = float64(x + 11.5)
-	y = float64(y + 11.5)
-	// The legacy coordinate calculation stores Y as a float for the remainder.
-	return int32(x87TruncQwordLow(x * scale)), int32(x87TruncQwordLow(y * scale)),
-		int32(x87TruncQwordLow(x) % 46), int32(int64(float32(y)) % 46)
-}
-
 func floodMapgenFloorEdge(position *int32, brush *mapgenFloorBrush, step int32) int32 {
 	point := unsafe.Slice(position, 2)
-	x, y, dx, dy := floorBrushGridPosition(float64(point[0]), float64(point[1]))
+	x, y, dx, dy := mapgenTileGridPosition(float64(point[0]), float64(point[1]))
 	*floorFloodOverflow() = 0
 	floorEditorState.floodCount = 0
 	tile := step
@@ -182,16 +173,17 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 	}
 }
 
-func paintMapgenSubtile(position *mapgenWaypointPoint) int32 {
+func paintMapgenSubtile_544310(position *mapgenWaypointPoint,
+	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
 	floorEditorState.brushMode = 1
-	x, y, dx, dy := floorBrushGridPosition(float64(position.x), float64(position.y))
 	brush := selectedFloorEdgeBrush()
 	brush.anchorX, brush.anchorY = -1, -1
+	x, y, dx, dy := mapgenTileGridPosition(loadX87Float32(float32(position.x)), loadX87Float32(float32(position.y)))
 	var selected *mapgenFloorBrush
 	if brush.tileID != 255 {
 		selected = &brush
 	}
-	result := mapgenPlaceTileQuarter(x, y, dx, dy, selected)
+	result := place(x, y, dx, dy, selected)
 	floorEditorState.brushMode = 0
 	return result
 }

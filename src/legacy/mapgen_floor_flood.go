@@ -35,5 +35,5 @@ func sub_543BC0(x, y, layer, tile C.int, brush *C.nox_floor_brush_t, edgeVariati
 
 //export nox_xxx_tileSubtile_544310
 func nox_xxx_tileSubtile_544310(position *C.float2) C.int {
-	return C.int(paintMapgenSubtile((*mapgenWaypointPoint)(unsafe.Pointer(position))))
+	return C.int(paintMapgenSubtile_544310((*mapgenWaypointPoint)(unsafe.Pointer(position)), mapgenPlaceTileQuarter))
 }

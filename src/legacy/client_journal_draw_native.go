@@ -7,7 +7,7 @@ import "C"
 
 //export nox_xxx_cliBuildJournalString_469BC0
 func nox_xxx_cliBuildJournalString_469BC0() {
-	Nox_xxx_cliBuildJournalString_469BC0()
+	RebuildClientJournalHeight_469BC0()
 }
 
 //export nox_xxx_guiDrawJournal_469D40

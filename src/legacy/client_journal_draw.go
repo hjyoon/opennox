@@ -34,13 +34,14 @@ func drawClientJournal_469D40(left, top, scroll int32) {
 		entry = entry.Next
 	}
 	fontHeight := int32(render.FontHeight(nil))
-	sm := GetServer().S().Strings()
 	drawY := top - scroll
 	textX := left + clientJournalTextInset
 	for ; entry != nil; entry = entry.Prev {
+		key := journalEntryKey_469BFC(entry)
+		kind := entry.EntryType
 		// GAME.EXE reads the entry color before loading and measuring its text.
-		color := clientJournalTextColor_469E10(entry.EntryType)
-		text := clientJournalText(sm, entry)
+		color := clientJournalTextColor_469E10(kind)
+		text := journalEntryText_469C44(key, kind)
 		bottom := drawY + int32(render.GetStringSizeWrapped(nil, text, clientJournalTextWidth).Y)
 		if bottom > top {
 			render.Data().SetTextColorPacked(color)

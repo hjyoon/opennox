@@ -37,7 +37,7 @@ func (s noxScriptNS) JournalEntry(obj ns.Obj, msg ns.StringID, typ ns.EntryType)
 			}
 		}
 		if rebuild {
-			legacy.Nox_xxx_cliBuildJournalString_469BC0()
+			legacy.RebuildClientJournalHeight_469BC0()
 		}
 		return
 	}
@@ -55,7 +55,7 @@ func (s noxScriptNS) JournalEntry(obj ns.Obj, msg ns.StringID, typ ns.EntryType)
 // insertion, as at GAME.EXE 00427545. PE32 file offset 0x027500.
 func (s *Server) addPlayerJournalEntry_427500(unit *server.Object, message string, entryType uint16) {
 	if entry := s.JournalEntryAdd427500(unit, message, entryType); entry != nil && journalHostObjectNS(unit) {
-		legacy.Nox_xxx_cliBuildJournalString_469BC0()
+		legacy.RebuildClientJournalHeight_469BC0()
 	}
 }
 
@@ -69,12 +69,12 @@ func (s noxScriptNS) JournalEdit(obj ns.Obj, message ns.StringID, typ ns.EntryTy
 
 func (s noxScriptNS) JournalDelete(obj ns.Obj, message ns.StringID) {
 	if obj == nil {
-		s.s.JournalEntryRemoveAll427680(string(message), legacy.Nox_xxx_cliBuildJournalString_469BC0)
+		s.s.JournalEntryRemoveAll427680(string(message), legacy.RebuildClientJournalHeight_469BC0)
 		return
 	}
 	unit := journalObjectNS(obj)
 	if s.s.JournalEntryRemove427630(unit, string(message)) && journalHostObjectNS(unit) {
-		legacy.Nox_xxx_cliBuildJournalString_469BC0()
+		legacy.RebuildClientJournalHeight_469BC0()
 	}
 }
 

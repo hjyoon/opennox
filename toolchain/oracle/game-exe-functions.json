@@ -5103,6 +5103,13 @@
       "purpose": "Interpolate the four light cells using signed DWORD deltas and products, preserve truncating division, and return a fixed white record outside the sampled grid or with soft lighting disabled. PE32 file offset 0x069920."
     },
     {
+      "name": "rebuildClientJournalHeight_469BC0",
+      "address": "0x00469BC0",
+      "size": 372,
+      "sha256": "5db85a055e35d985b7ebf973ff4eda11aa5b6d28fd5a0ffcd902730fa6dda6f4",
+      "purpose": "Compose each journal entry from its original localized label and body, measure at width 240 in list order, and publish the clamped signed DWORD height. PE32 file offset 0x069BC0."
+    },
+    {
       "name": "drawClientJournal_469D40",
       "address": "0x00469D40",
       "size": 566,

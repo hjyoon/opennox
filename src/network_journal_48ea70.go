@@ -84,6 +84,6 @@ func (c *Client) handleJournalPacketNative48EA70(data []byte) int {
 		update: func(player *server.Player, message string, entryType uint16) {
 			server.JournalEntryUpdate4276B0(player, message, entryType)
 		},
-		rebuild: legacy.Nox_xxx_cliBuildJournalString_469BC0,
+		rebuild: legacy.RebuildClientJournalHeight_469BC0,
 	})
 }

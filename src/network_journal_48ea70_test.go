@@ -3,6 +3,10 @@ package opennox
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 	"unsafe"
@@ -137,22 +141,62 @@ func TestHandleJournalPacketNative48EA70MutatesNativeList(t *testing.T) {
 	}
 }
 
-func TestHandleJournalPacketNative48EA70NilPlayerRebuildParity(t *testing.T) {
-	var mutations, rebuilds int
-	hooks := journalPacketHooks48EA70{
-		connected:   func() bool { return true },
-		localPlayer: func() *server.Player { return nil },
-		add:         func(*server.Player, string, uint16) { mutations++ },
-		remove:      func(*server.Player, string) { mutations++ },
-		update:      func(*server.Player, string, uint16) { mutations++ },
-		rebuild:     func() { rebuilds++ },
+func TestHandleJournalPacketNative48EA70MatchesGAMEEXE493733(t *testing.T) {
+	type journalPacketEvent struct {
+		Event, Message string
+		EntryType      uint16
 	}
-	for action := byte(1); action <= 3; action++ {
-		if got := handleJournalPacketNative48EA70(journalPacket48EA70(action, "entry", 1), hooks); got != 68 {
-			t.Fatalf("action %d returned %d", action, got)
+	var original struct {
+		ExecutableSHA256 string
+		PacketCases      []struct {
+			Action             byte
+			Connected, Present bool
+			Consumed           int
+			Trace              []journalPacketEvent
 		}
 	}
-	if mutations != 0 || rebuilds != 2 {
-		t.Fatalf("nil-player calls = mutations:%d rebuilds:%d, want 0/2", mutations, rebuilds)
+	data, err := os.ReadFile("legacy/testdata/journal_text_original_469bc0_469d40.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &original); err != nil {
+		t.Fatal(err)
+	}
+	if original.ExecutableSHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" ||
+		len(original.PacketCases) != 12 {
+		t.Fatal("unexpected GAME.EXE journal packet reference")
+	}
+	for _, tc := range original.PacketCases {
+		t.Run(fmt.Sprintf("action-%d-connected-%t-player-%t", tc.Action, tc.Connected, tc.Present), func(t *testing.T) {
+			var player *server.Player
+			if tc.Present {
+				player = new(server.Player)
+			}
+			var trace []journalPacketEvent
+			record := func(event string, target *server.Player, key string, kind uint16) {
+				if target != player {
+					t.Fatal("journal action used a different player")
+				}
+				trace = append(trace, journalPacketEvent{event, key, kind})
+			}
+			hooks := journalPacketHooks48EA70{
+				connected:   func() bool { return tc.Connected },
+				localPlayer: func() *server.Player { return player },
+				add: func(target *server.Player, key string, kind uint16) {
+					record("add", target, key, kind)
+				},
+				remove: func(target *server.Player, key string) {
+					record("remove", target, key, 0)
+				},
+				update: func(target *server.Player, key string, kind uint16) {
+					record("update", target, key, kind)
+				},
+				rebuild: func() { trace = append(trace, journalPacketEvent{Event: "rebuild"}) },
+			}
+			got := handleJournalPacketNative48EA70(journalPacket48EA70(tc.Action, "Entry0", 4), hooks)
+			if got != tc.Consumed || !slices.Equal(trace, tc.Trace) {
+				t.Errorf("consumed %d bytes with %v, GAME.EXE consumed %d with %v", got, trace, tc.Consumed, tc.Trace)
+			}
+		})
 	}
 }

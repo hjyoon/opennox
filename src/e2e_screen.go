@@ -39,6 +39,23 @@ func imageDiff(pix1, pix2 []byte) []byte {
 	return out
 }
 
+// Sound selection advances the same cosmetic random stream as flickering lights.
+func e2eScreenSoundEffects() string {
+	if legacy.EffectsAudioEnabled_453070() == 0 {
+		return e2eSoundEffectsInactive
+	}
+	nativeAudioFX.mu.Lock()
+	available := nativeAudioFX.bank != nil && len(nativeAudioFX.voices) != 0
+	nativeAudioFX.mu.Unlock()
+	if !available {
+		return e2eSoundEffectsInactive
+	}
+	if os.Getenv("NOX_E2E_AUDIO") == "openal" {
+		return e2eSoundEffectsOpenAL
+	}
+	return e2eSoundEffectsMock
+}
+
 func (sc *e2eScenario) Screen(name string) {
 	sc.add(0, name, func() {
 		var serverNetCode uint32
@@ -101,10 +118,11 @@ func (sc *e2eScenario) Screen(name string) {
 			Height:              img.Rect.Dy(),
 			Language:            noxServer.Strings().Lang(),
 			OriginalEnglishFont: noxClient.language.originalEnglishFontLoaded,
+			SoundEffects:        e2eScreenSoundEffects(),
 		}
 		hash := e2eScreenDigest(img)
-		e2eLog.Printf("SCREEN CAPTURE: name=%q sha256=%s map=%q frame=%d size=%dx%d language=%d original-english-font=%t",
-			name, hash, environment.Map, noxServer.Frame(), environment.Width, environment.Height, environment.Language, environment.OriginalEnglishFont)
+		e2eLog.Printf("SCREEN CAPTURE: name=%q sha256=%s map=%q frame=%d size=%dx%d language=%d original-english-font=%t sound-effects=%s",
+			name, hash, environment.Map, noxServer.Frame(), environment.Width, environment.Height, environment.Language, environment.OriginalEnglishFont, environment.SoundEffects)
 		want, err := sc.screenReferences.expectedFrame(name, noxServer.Strings(), environment)
 		if err != nil {
 			if writeErr := os.WriteFile(gotName, ibuf.Bytes(), 0644); writeErr != nil {
@@ -118,9 +136,9 @@ func (sc *e2eScenario) Screen(name string) {
 				if err := os.WriteFile(gotName, ibuf.Bytes(), 0644); err != nil {
 					panic(err)
 				}
-				e2eError(fmt.Errorf("screen %q pixel SHA-256 %s differs from reference %s (map %q, frame %d, size %v, language %d, original English font %t, %s)",
+				e2eError(fmt.Errorf("screen %q pixel SHA-256 %s differs from reference %s (map %q, frame %d, size %v, language %d, original English font %t, sound effects %s, %s)",
 					name, hash, want, legacy.CurrentMapFilename_409B30(), noxServer.Frame(), img.Rect.Size(),
-					noxServer.Strings().Lang(), noxClient.language.originalEnglishFontLoaded, gotName))
+					environment.Language, environment.OriginalEnglishFont, environment.SoundEffects, gotName))
 				return
 			}
 			e2eLog.Printf("SCREEN MATCH: %s", name)

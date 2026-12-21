@@ -92,6 +92,35 @@ func TestE2EScreenReferencePrefersMatchingEnvironment(t *testing.T) {
 	if got, err := (e2eScreenReferences{&specific}).expectedFrame("opening", messages, changedFont); got != "" || err == nil {
 		t.Fatalf("specific reference accepted a different font: %q, %v", got, err)
 	}
+
+	mockEnvironment, inactiveEnvironment := environment, environment
+	mockEnvironment.SoundEffects = e2eSoundEffectsMock
+	inactiveEnvironment.SoundEffects = e2eSoundEffectsInactive
+	mock, inactive := specific, specific
+	mock.Environment, inactive.Environment = &mockEnvironment, &inactiveEnvironment
+	mock.Frames = map[string]string{"opening": "mock effects hash"}
+	inactive.Frames = map[string]string{"opening": "effects inactive hash"}
+	references = append(references, &mock, &inactive)
+	for _, tc := range []struct {
+		context e2eScreenEnvironment
+		hash    string
+	}{
+		{mockEnvironment, "mock effects hash"},
+		{inactiveEnvironment, "effects inactive hash"},
+		{environment, "environment hash"},
+		{changedFont, "text-only hash"},
+	} {
+		if got, err := references.expectedFrame("opening", messages, tc.context); got != tc.hash || err != nil {
+			t.Errorf("reference for %+v = %q, %v, want %q", tc.context, got, err, tc.hash)
+		}
+	}
+	openALEnvironment := environment
+	openALEnvironment.SoundEffects = e2eSoundEffectsOpenAL
+	for _, context := range []e2eScreenEnvironment{inactiveEnvironment, openALEnvironment} {
+		if got, err := (e2eScreenReferences{&mock}).expectedFrame("opening", messages, context); got != "" || err == nil {
+			t.Errorf("mock effects reference accepted %+v: %q, %v", context, got, err)
+		}
+	}
 }
 
 func TestE2EScreenDigestIncludesDimensionsAndPixels(t *testing.T) {

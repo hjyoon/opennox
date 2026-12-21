@@ -63,8 +63,11 @@ captures.
 
 A screen reference can also specify an `environment` with `map`, `width`,
 `height`, `language`, and `original-english-font`. Matching environment
-references take priority over text-only references. `SCREEN CAPTURE` in the
-headless log records those inputs, the simulation frame, and the pixel digest.
+references take priority over text-only references. An environment can specify
+`sound-effects` as `inactive`, `mock`, or `openal` to distinguish runs whose
+sound playback affects the frame. A matching sound-effects reference takes
+priority over an otherwise matching environment. `SCREEN CAPTURE` records
+these inputs, the simulation frame, and the pixel digest.
 
 ## Native fault comparisons on macOS
 

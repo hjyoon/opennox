@@ -23,19 +23,33 @@ type e2eScreenEnvironment struct {
 	Height              int    `yaml:"height"`
 	Language            int    `yaml:"language"`
 	OriginalEnglishFont bool   `yaml:"original-english-font"`
+	SoundEffects        string `yaml:"sound-effects,omitempty"`
+}
+
+const (
+	e2eSoundEffectsInactive = "inactive"
+	e2eSoundEffectsMock     = "mock"
+	e2eSoundEffectsOpenAL   = "openal"
+)
+
+func (reference e2eScreenEnvironment) matches(actual e2eScreenEnvironment) bool {
+	if reference.SoundEffects == "" {
+		actual.SoundEffects = ""
+	}
+	return reference == actual
 }
 
 type e2eScreenReferences []*e2eScreenReference
 
 func (refs e2eScreenReferences) expectedFrame(name string, messages *strman.StringManager, environment e2eScreenEnvironment) (string, error) {
 	hasReference := false
-	var textOnlyReference string
+	var environmentReference, textOnlyReference string
 	for _, ref := range refs {
 		if ref == nil || ref.Frames[name] == "" {
 			continue
 		}
 		hasReference = true
-		if ref.Environment != nil && *ref.Environment != environment {
+		if ref.Environment != nil && !ref.Environment.matches(environment) {
 			continue
 		}
 		entry, ok := messages.Get(ref.TextID)
@@ -46,12 +60,19 @@ func (refs e2eScreenReferences) expectedFrame(name string, messages *strman.Stri
 		if hex.EncodeToString(digest[:]) != ref.TextSHA256 {
 			continue
 		}
-		if ref.Environment != nil {
+		switch {
+		case ref.Environment != nil && ref.Environment.SoundEffects != "":
 			return ref.Frames[name], nil
-		}
-		if textOnlyReference == "" {
+		case ref.Environment != nil:
+			if environmentReference == "" {
+				environmentReference = ref.Frames[name]
+			}
+		case textOnlyReference == "":
 			textOnlyReference = ref.Frames[name]
 		}
+	}
+	if environmentReference != "" {
+		return environmentReference, nil
 	}
 	if textOnlyReference != "" {
 		return textOnlyReference, nil

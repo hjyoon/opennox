@@ -56,7 +56,28 @@ screen-references:
       original-english-font: false
     frames:
       "Quest sequence stage 5 score": 7eb774f96ba62ca3cb166c6c94a4fe0a99c09cea34e3f9824a7c89d2c0e96215
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_forest
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+      sound-effects: mock
+    frames:
       "Quest sequence stage 5 gameplay": d4b7297e116ed3bc98ca743db0f31db45cacb818e5e77ae8330651394590b06b
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_forest
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+      sound-effects: inactive
+    frames:
+      "Quest sequence stage 5 gameplay": 3ff5ddbfe89ee292c8b71d526935f472b5a2554fe185df316c190e8dc0c8e913
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -65,8 +86,20 @@ screen-references:
       height: 768
       language: 8
       original-english-font: false
+      sound-effects: mock
     frames:
       "Quest sequence stage 6 gameplay": d6a1e20561298831314c46e63d49c1578a4eb00694716c9b0b3c9cbc3ed14ba5
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_lotdd
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+      sound-effects: inactive
+    frames:
+      "Quest sequence stage 6 gameplay": f8aeae9d7cb7c704ceb601c966f65bd80a57b73f0c84b59246c878d86f38df6f
 
 steps:
   - action: observe-quest-map-selection

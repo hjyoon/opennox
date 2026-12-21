@@ -1,17 +1,11 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func inventoryAskInfoWide(drawable *client.Drawable) *uint16 {
-	return clientItemTooltipWide_4BF050(drawable, clientItemTooltipDepsFactory_4BF050())
-}
 
 func inventoryToggleTooltip() int32 {
 	if Nox_client_inventoryAnimationState() == 2 {
@@ -26,13 +20,13 @@ func inventoryAlternateTooltip() int32 {
 	weapon, shield := inventoryAlternateWeaponDrawable(), InventoryAlternateShieldDrawable()
 	switch {
 	case weapon != nil && shield != nil:
-		weaponName := alloc.GoString16(inventoryAskInfoWide(weapon))
-		shieldName := alloc.GoString16(inventoryAskInfoWide(shield))
+		weaponName := ClientItemTooltip_4BF050(weapon)
+		shieldName := ClientItemTooltip_4BF050(shield)
 		SetCursorTooltip_4776B0(weaponName + " / " + shieldName)
 	case weapon != nil:
-		SetCursorTooltipUTF16_4776B0(inventoryAskInfoWide(weapon))
+		SetCursorTooltipUTF16_4776B0(ClientItemTooltipUTF16_4BF050(weapon))
 	case shield != nil:
-		SetCursorTooltipUTF16_4776B0(inventoryAskInfoWide(shield))
+		SetCursorTooltipUTF16_4776B0(ClientItemTooltipUTF16_4BF050(shield))
 	default:
 		SetCursorTooltipUTF16_4776B0(inventoryLocalizedString("ToolTipWeapon2Area"))
 	}
@@ -55,7 +49,7 @@ func inventoryTooltipText(point *ntype.Point32) *uint16 {
 			return inventoryLocalizedString("DollRegionError")
 		}
 		if drawable := inventoryStateNativeHeads()[slot]; drawable != nil {
-			return inventoryAskInfoWide(drawable)
+			return ClientItemTooltipUTF16_4BF050(drawable)
 		}
 		return inventoryLocalizedString("ToolTipDrag")
 	}
@@ -77,7 +71,7 @@ func inventoryTooltipText(point *ntype.Point32) *uint16 {
 	if inventoryStateBounds464B40(column, row) != 0 {
 		drawable := inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 		if drawable != nil {
-			return inventoryAskInfoWide(drawable)
+			return ClientItemTooltipUTF16_4BF050(drawable)
 		}
 	}
 	return nil

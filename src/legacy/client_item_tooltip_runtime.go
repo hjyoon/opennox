@@ -11,12 +11,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	itemTooltipScratchOffset_715E1C = 0x715E1C - 0x5D4594
+	itemTooltipInitialOffset_71661C = 0x71661C - 0x5D4594
+	itemTooltipSourceFile_5B312C    = `C:\NoxPost\src\client\Gui\ToolTip.c`
+	tooltipNoCatalogText_58D65C     = "***FATAL*** String Manager failed to initilaized properly"
+)
+
 // The factory is a test seam for exercising the real C entry without replacing
 // its native pointer ABI. Dependencies are resolved only on the selected branch.
 var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 	return clientItemTooltipDeps_4BF050{
-		scratch:      (*uint16)(memmap.PtrOff(0x5D4594, 1317000)),
-		initial:      (*uint16)(memmap.PtrOff(0x5D4594, 1319048)),
+		scratch:      memmap.PtrUint16(0x5D4594, itemTooltipScratchOffset_715E1C),
+		initial:      memmap.PtrUint16(0x5D4594, itemTooltipInitialOffset_71661C),
 		space:        alloc.InternCString16(" "),
 		prefixFormat: alloc.InternCString16("%s "),
 		copyText:     copyLegacyWide,
@@ -43,10 +50,8 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 		armorDef: func(id uint32) *server.Modifier {
 			return GetServer().S().Modif.ArmorDefinitionByType_413270(int(int32(id)))
 		},
-		language: func() int { return int(GetServer().S().Strings().Lang()) },
-		loadString: func(id string, _ int) *uint16 {
-			return alloc.InternCString16(GetServer().S().Strings().GetStringInFile(strman.ID(id), `C:\NoxPost\src\client\Gui\ToolTip.c`))
-		},
+		language:   func() int { return GetServer().S().Strings().Lang() },
+		loadString: loadItemTooltipString_40F1D0,
 		spellTitle: func(id uint32) *uint16 {
 			return spellTitleWide(int(int32(id)))
 		},
@@ -54,13 +59,25 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 			return fieldGuideNameWide(int(int32(id)))
 		},
 		abilityName: func(id uint32) *uint16 {
-			return alloc.InternCString16(AbilityDisplayName_425260(int(int32(id))))
+			return bookAbilityTitleWide(int(int32(id)))
 		},
 		unitCode: func(drawable *client.Drawable) uint16 {
 			return uint16(objectFieldDrawableCode578B00(drawable))
 		},
 		send: Nox_xxx_netClientSend2_4E53C0,
 	}
+}
+
+func loadItemTooltipString_40F1D0(key string, _ int) *uint16 {
+	world := GetServer().S()
+	if !world.Strings().Loaded() {
+		return alloc.InternCString16(tooltipNoCatalogText_58D65C)
+	}
+	if variant, ok := world.LocalizedVariant_40F1D0(strman.ID(key), itemTooltipSourceFile_5B312C); ok {
+		return alloc.InternCString16(variant.Str)
+	}
+	// The missing-label path in GAME.EXE 0040F2C2 returns the original key.
+	return alloc.InternCString16(key)
 }
 
 // ClientItemTooltip_4BF050 formats the tooltip for a drawable item.

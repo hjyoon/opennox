@@ -4,8 +4,16 @@ import (
 	"encoding/binary"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/server"
+)
+
+const (
+	tooltipWeaponDefinitionClasses_4BF091 = object.ClassFlag | object.ClassWeapon | object.ClassWand
+	tooltipEquipmentClasses_4BF080        = tooltipWeaponDefinitionClasses_4BF091 | object.ClassArmor
+	tooltipOblivionWeapons_4BF10A         = object.WeaponStaffOblivionHalberd | object.WeaponStaffOblivionHeart |
+		object.WeaponStaffOblivionWierdling | object.WeaponStaffOblivionOrb
 )
 
 type clientItemTooltipDeps_4BF050 struct {
@@ -31,75 +39,86 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 	if drawable == nil {
 		return deps.scratch
 	}
-	class := uint32(drawable.ObjClass)
-	appendText := func(p *uint16) { deps.appendText(deps.scratch, p) }
-	if class&0x13001000 == 0 {
-		if class&0x100 == 0 {
-			if p := deps.prettyName(drawable.TypeIDVal); p != nil {
-				return p
-			}
-			return deps.scratch
-		}
-		subclass := uint32(drawable.ObjSubClass)
-		var kind byte
-		var pending uint32
-		var title func(uint32) *uint16
-		switch {
-		case subclass&1 != 0:
-			kind, pending, title = 1, 137, deps.spellTitle
-		case subclass&2 != 0:
-			kind, pending, title = 2, 41, deps.creatureName
-		case subclass&4 != 0:
-			kind, pending, title = 4, 6, deps.abilityName
-		default:
-			if p := deps.prettyName(drawable.TypeIDVal); p != nil {
-				return p
-			}
-			return deps.scratch
-		}
-		entryID := *drawable.BookEntryIDWord()
-		if entryID == 0 {
-			packet := [4]byte{0xE2, 0, 0, kind}
-			binary.LittleEndian.PutUint16(packet[1:3], deps.unitCode(drawable))
-			// Publish the pending sentinel before the network callback. The
-			// callback may synchronously replace it with the server's reply.
-			*drawable.BookEntryIDWord() = pending
-			deps.send(31, packet[:], nil, 1)
-			return deps.scratch
-		}
-		if entryID == pending {
-			return deps.scratch
-		}
-		lang := deps.language()
-		if kind == 2 {
-			if lang == 3 || lang == 5 {
-				appendText(deps.loadString("LoreScroll", 313))
-				appendText(deps.space)
-				appendText(title(*drawable.BookEntryIDWord()))
-			} else {
-				deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(title(entryID)))
-				appendText(deps.loadString("LoreScroll", 320))
-			}
-		} else if lang == 6 {
-			appendText(title(entryID))
-			appendText(deps.space)
-			line := 288
-			if kind == 4 {
-				line = 342
-			}
-			appendText(deps.loadString("BookOf", line))
-		} else {
-			line := 292
-			if kind == 4 {
-				line = 346
-			}
-			deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(deps.loadString("BookOf", line)))
-			appendText(title(*drawable.BookEntryIDWord()))
-		}
+	class := drawable.Class()
+	switch {
+	case class.HasAny(tooltipEquipmentClasses_4BF080):
+		return equipmentTooltip_4BF08B(drawable, class, deps)
+	case class.Has(object.ClassInfoBook):
+		return informationBookTooltip_4BF4E8(drawable, deps)
+	default:
+		return prettyNameTooltip_4BF76F(drawable, deps)
+	}
+}
+
+func prettyNameTooltip_4BF76F(drawable *client.Drawable, deps clientItemTooltipDeps_4BF050) *uint16 {
+	if name := deps.prettyName(drawable.TypeIDVal); name != nil {
+		return name
+	}
+	return deps.scratch
+}
+
+func informationBookTooltip_4BF4E8(drawable *client.Drawable, deps clientItemTooltipDeps_4BF050) *uint16 {
+	bookClass := drawable.SubClass().AsBook()
+	var kind object.BookClass
+	var pendingID uint32
+	var title func(uint32) *uint16
+	switch {
+	case bookClass.Has(object.BookSpell):
+		kind, pendingID, title = object.BookSpell, 137, deps.spellTitle
+	case bookClass.Has(object.BookFieldGuide):
+		kind, pendingID, title = object.BookFieldGuide, 41, deps.creatureName
+	case bookClass.Has(object.BookAbility):
+		kind, pendingID, title = object.BookAbility, 6, deps.abilityName
+	default:
+		return prettyNameTooltip_4BF76F(drawable, deps)
+	}
+	entry := drawable.BookEntryIDWord()
+	entryID := *entry
+	if entryID == 0 {
+		packet := [4]byte{0xE2, 0, 0, byte(kind)}
+		binary.LittleEndian.PutUint16(packet[1:3], deps.unitCode(drawable))
+		// The network callback can synchronously replace the pending ID.
+		*entry = pendingID
+		deps.send(31, packet[:], nil, 1)
 		return deps.scratch
 	}
+	if entryID == pendingID {
+		return deps.scratch
+	}
+	appendText := func(p *uint16) { deps.appendText(deps.scratch, p) }
+	language := deps.language()
+	// Prefix-first branches reload the entry ID after the string lookup.
+	if kind == object.BookFieldGuide {
+		if language == 3 || language == 5 {
+			appendText(deps.loadString("LoreScroll", 313))
+			appendText(deps.space)
+			appendText(title(*entry))
+		} else {
+			deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(title(entryID)))
+			appendText(deps.loadString("LoreScroll", 320))
+		}
+	} else if language == 6 {
+		appendText(title(entryID))
+		appendText(deps.space)
+		line := 288
+		if kind == object.BookAbility {
+			line = 342
+		}
+		appendText(deps.loadString("BookOf", line))
+	} else {
+		line := 292
+		if kind == object.BookAbility {
+			line = 346
+		}
+		deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(deps.loadString("BookOf", line)))
+		appendText(title(*entry))
+	}
+	return deps.scratch
+}
+
+func equipmentTooltip_4BF08B(drawable *client.Drawable, class object.Class, deps clientItemTooltipDeps_4BF050) *uint16 {
 	var def *server.Modifier
-	if class&0x11001000 != 0 {
+	if class.HasAny(tooltipWeaponDefinitionClasses_4BF091) {
 		def = deps.weaponDef(drawable.TypeIDVal)
 	} else {
 		def = deps.armorDef(drawable.TypeIDVal)
@@ -110,30 +129,31 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 		deps.formatText(deps.scratch, format, unsafe.Pointer(name))
 		return deps.scratch
 	}
-	var mods [4]*uint16
-	weapon := uint32(drawable.ObjClass)&0x1000000 != 0
+	var effectiveness, material, firstEnchantment, secondEnchantment *uint16
+	weapon := drawable.Class().Has(object.ClassWeapon)
 	// The entry class was already selected above. The definition callback may
 	// change the live class; GAME.EXE does not add another class-validity guard.
 	item := (*client.DrawableUnionItem)(unsafe.Pointer(&drawable.Union))
-	if !weapon || uint32(drawable.ObjSubClass)&0x7800000 == 0 {
+	if !weapon || !drawable.SubClass().AsWeapon().HasAny(tooltipOblivionWeapons_4BF10A) {
 		if m := (*server.ModifierEff)(item.EffectivenessModifier); m != nil {
-			mods[0] = m.Description16()
+			effectiveness = m.Description16()
 		}
 		if m := (*server.ModifierEff)(item.MaterialModifier); m != nil {
-			mods[1] = m.Description16()
+			material = m.Description16()
 		}
 	}
 	base := def.Description16()
-	if !weapon || uint32(drawable.ObjSubClass)&0x7800000 == 0 {
+	if !weapon || !drawable.SubClass().AsWeapon().HasAny(tooltipOblivionWeapons_4BF10A) {
 		if m := (*server.ModifierEff)(item.FirstEnchantment); m != nil {
-			mods[2] = m.Description16()
+			firstEnchantment = m.Description16()
 		}
 		if m := (*server.ModifierEff)(item.SecondEnchantment); m != nil {
-			mods[3] = m.SecondaryDescription16()
+			secondEnchantment = m.SecondaryDescription16()
 		}
 	}
 	// Presence means a non-null UTF-16 pointer, not a nonempty decoded Go
 	// string. Empty descriptions still contribute GAME.EXE's exact spaces.
+	appendText := func(p *uint16) { deps.appendText(deps.scratch, p) }
 	prefix := func(p *uint16) {
 		if p != nil {
 			appendText(p)
@@ -149,34 +169,34 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 	switch deps.language() {
 	case 2:
 		appendText(base)
-		suffix(mods[2])
-		suffix(mods[3])
-		prefix(mods[1])
-		suffix(mods[0])
+		suffix(firstEnchantment)
+		suffix(secondEnchantment)
+		prefix(material)
+		suffix(effectiveness)
 	case 3:
-		prefix(mods[0])
+		prefix(effectiveness)
 		appendText(base)
-		suffix(mods[1])
-		suffix(mods[2])
-		suffix(mods[3])
+		suffix(material)
+		suffix(firstEnchantment)
+		suffix(secondEnchantment)
 	case 5:
 		appendText(base)
-		suffix(mods[1])
-		suffix(mods[0])
-		suffix(mods[2])
-		suffix(mods[3])
+		suffix(material)
+		suffix(effectiveness)
+		suffix(firstEnchantment)
+		suffix(secondEnchantment)
 	case 6:
-		prefix(mods[0])
-		prefix(mods[2])
-		prefix(mods[3])
-		suffix(mods[1])
+		prefix(effectiveness)
+		prefix(firstEnchantment)
+		prefix(secondEnchantment)
+		suffix(material)
 		appendText(base)
 	default:
-		prefix(mods[0])
-		prefix(mods[1])
+		prefix(effectiveness)
+		prefix(material)
 		appendText(base)
-		suffix(mods[2])
-		suffix(mods[3])
+		suffix(firstEnchantment)
+		suffix(secondEnchantment)
 	}
 	return deps.scratch
 }

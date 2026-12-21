@@ -74,7 +74,7 @@ func equippedWeaponMeterTooltip_4710B0() int32 {
 		return 1
 	}
 	text := memmap.PtrUint16(0x5D4594, equippedWeaponTooltipOffset_6DEF14)
-	copyLegacyWide(text, inventoryAskInfoWide(current))
+	copyLegacyWide(text, ClientItemTooltipUTF16_4BF050(current))
 	if current.ObjSubClass.AsWeapon().HasAny(object.WeaponBow | object.WeaponCrossbow) {
 		quiverType := memmap.PtrUint32(0x5D4594, quiverTooltipTypeOffset_6DFFF8)
 		if *quiverType == 0 {
@@ -82,7 +82,7 @@ func equippedWeaponMeterTooltip_4710B0() int32 {
 		}
 		if quiver := inventoryStateFindType461600(*quiverType); quiver != nil {
 			appendLegacyWide(text, alloc.InternCString16("\n"))
-			appendLegacyWide(text, inventoryAskInfoWide(quiver))
+			appendLegacyWide(text, ClientItemTooltipUTF16_4BF050(quiver))
 		}
 	}
 	SetCursorTooltipUTF16_4776B0(text)

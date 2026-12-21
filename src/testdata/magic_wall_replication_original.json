@@ -1,0 +1,316 @@
+{
+  "Base": [1, 4, 3, 6, 0, 20, 22, 77],
+  "Active": [
+    [2, 4, 0, 6, 0, 20, 22, 77],
+    [1, 1, 3, 0, 8, 32, 34, 20]
+  ],
+  "Steps": [
+    {
+      "Name": "first participant",
+      "Operation": "replicate",
+      "Player": 3,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": [
+        {
+          "Player": 3,
+          "Data": [61, 4, 2, 0, 20, 22]
+        },
+        {
+          "Player": 3,
+          "Data": [61, 1, 1, 3, 32, 34]
+        }
+      ]
+    },
+    {
+      "Name": "late participant has not loaded the map",
+      "Operation": "replicate",
+      "Player": 11,
+      "Status": 0,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": []
+    },
+    {
+      "Name": "local host",
+      "Operation": "replicate",
+      "Player": 31,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": []
+    },
+    {
+      "Name": "duplicate world update",
+      "Operation": "replicate",
+      "Player": 3,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": []
+    },
+    {
+      "Name": "late participant is ready",
+      "Operation": "replicate",
+      "Player": 11,
+      "Status": 2147483664,
+      "Record": 0,
+      "Masks": [2056, 2056],
+      "Packets": [
+        {
+          "Player": 11,
+          "Data": [61, 4, 2, 0, 20, 22]
+        },
+        {
+          "Player": 11,
+          "Data": [61, 1, 1, 3, 32, 34]
+        }
+      ]
+    },
+    {
+      "Name": "first participant disconnects",
+      "Operation": "clear",
+      "Player": 3,
+      "Status": 0,
+      "Record": 0,
+      "Masks": [2048, 2048],
+      "Packets": []
+    },
+    {
+      "Name": "first slot reconnects",
+      "Operation": "replicate",
+      "Player": 3,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [2056, 2056],
+      "Packets": [
+        {
+          "Player": 3,
+          "Data": [61, 4, 2, 0, 20, 22]
+        },
+        {
+          "Player": 3,
+          "Data": [61, 1, 1, 3, 32, 34]
+        }
+      ]
+    },
+    {
+      "Name": "overlaid wall expires",
+      "Operation": "expire",
+      "Player": 0,
+      "Status": 0,
+      "Record": 0,
+      "Masks": [2056, 2056],
+      "Packets": [
+        {
+          "Player": 3,
+          "Data": [61, 4, 1, 3, 20, 22]
+        },
+        {
+          "Player": 11,
+          "Data": [61, 4, 1, 3, 20, 22]
+        }
+      ]
+    },
+    {
+      "Name": "conjured wall expires",
+      "Operation": "expire",
+      "Player": 0,
+      "Status": 0,
+      "Record": 1,
+      "Masks": [2056, 2056],
+      "Packets": [
+        {
+          "Player": 3,
+          "Data": [62, 32, 34]
+        },
+        {
+          "Player": 11,
+          "Data": [62, 32, 34]
+        }
+      ]
+    }
+  ],
+  "WideSlot": [
+    {
+      "Name": "byte slot shift uses five low bits",
+      "Operation": "replicate",
+      "Player": 35,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": [
+        {
+          "Player": 35,
+          "Data": [61, 4, 2, 0, 20, 22]
+        },
+        {
+          "Player": 35,
+          "Data": [61, 1, 1, 3, 32, 34]
+        }
+      ]
+    },
+    {
+      "Name": "wide byte slot is deduplicated",
+      "Operation": "replicate",
+      "Player": 35,
+      "Status": 16,
+      "Record": 0,
+      "Masks": [8, 8],
+      "Packets": []
+    }
+  ],
+  "Clients": [
+    {
+      "Player": 3,
+      "Frames": [
+        {
+          "Advances": [6, 12],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        },
+        {
+          "Advances": [6, 12],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [6],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [3],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        }
+      ]
+    },
+    {
+      "Player": 11,
+      "Frames": [
+        {
+          "Advances": [],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        },
+        {
+          "Advances": [6, 12],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [],
+          "Walls": [
+            [2, 4, 0, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [6],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            [1, 1, 3, 0, 0, 32, 34, 0]
+          ]
+        },
+        {
+          "Advances": [3],
+          "Walls": [
+            [1, 4, 3, 6, 0, 20, 22, 77],
+            []
+          ]
+        }
+      ]
+    }
+  ],
+  "Disconnected": {
+    "Advances": [6, 12],
+    "Walls": [
+      [1, 4, 3, 6, 0, 20, 22, 77],
+      []
+    ]
+  },
+  "Reloaded": {
+    "Packet": [61, 4, 2, 1, 24, 26],
+    "PacketAfter": [61, 1, 0, 3, 36, 38],
+    "Create": [36, 38],
+    "Advances": [6],
+    "Wall": [0, 1, 3, 0, 0, 36, 38, 0]
+  }
+}

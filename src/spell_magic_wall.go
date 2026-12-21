@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/common"
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/wall"
@@ -113,27 +112,20 @@ func (sp *spellWall) removeMagicWall_4FF870(record *server.MagicWall) {
 }
 
 func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWall) {
-	for i := 0; i < common.MaxPlayers; i++ {
-		if record.ReplicatedPlayers&(1<<i) != 0 {
-			if record.OverlaysExistingWall != 0 {
-				wallTile := record.Wall
-				var buf [6]byte
-				buf[0] = byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC)
-				buf[1] = record.RestoreTileIndex
-				buf[2] = record.RestoreDirection
-				buf[3] = record.RestoreVariation
-				buf[4] = wallTile.GridX
-				buf[5] = wallTile.GridY
-				sp.s.QueueUnsequencedImportantPacket_4E5420(i, buf[:6], nil, 1)
-			} else {
-				wallTile := record.Wall
-				var buf [3]byte
-				buf[0] = byte(netmsg.MSG_REMOVE_WALL_MAGIC)
-				buf[1] = wallTile.GridX
-				buf[2] = wallTile.GridY
-				sp.s.QueueUnsequencedImportantPacket_4E5420(i, buf[:3], nil, 1)
-			}
+	for playerIndex := range common.MaxPlayers {
+		if record.ReplicatedPlayers&(1<<playerIndex) == 0 {
+			continue
 		}
+		if record.OverlaysExistingWall != 0 {
+			wallTile := record.Wall
+			packet := newMagicWallChangePacket(
+				record.RestoreTileIndex, record.RestoreDirection, record.RestoreVariation, wallTile.GridX, wallTile.GridY)
+			sp.s.QueueUnsequencedImportantPacket_4E5420(playerIndex, packet[:], nil, 1)
+			continue
+		}
+		wallTile := record.Wall
+		packet := newMagicWallRemovePacket(wallTile.GridX, wallTile.GridY)
+		sp.s.QueueUnsequencedImportantPacket_4E5420(playerIndex, packet[:], nil, 1)
 	}
 }
 
@@ -184,22 +176,16 @@ func (sp *spellWall) replicateMagicWallsToPlayer_4FF7B0(player *server.Player) {
 	if player.PlayerInd == server.HostPlayerIndex {
 		return
 	}
-	recipientBit := uint32(1) << player.PlayerInd
+	// GAME.EXE 004FF7C5 uses the low five bits of the slot as the shift count.
+	recipientBit := uint32(1) << (player.PlayerInd & 31)
 	for record := sp.activeMagicWalls_75396C; record != nil; record = record.Next {
-		if player.StatusFlags&0x10 != 0 {
-			if record.ReplicatedPlayers&recipientBit == 0 {
-				wallTile := record.Wall
-				var buf [6]byte
-				buf[0] = byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC)
-				buf[1] = wallTile.TileIndex
-				buf[2] = wallTile.Direction
-				buf[3] = wallTile.Variation
-				buf[4] = wallTile.GridX
-				buf[5] = wallTile.GridY
-				sp.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), buf[:6], nil, 1)
-				record.ReplicatedPlayers |= recipientBit
-			}
+		if player.StatusFlags&server.PlayerStatusMapReady == 0 || record.ReplicatedPlayers&recipientBit != 0 {
+			continue
 		}
+		wallTile := record.Wall
+		packet := newMagicWallChangePacket(wallTile.TileIndex, wallTile.Direction, wallTile.Variation, wallTile.GridX, wallTile.GridY)
+		sp.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
+		record.ReplicatedPlayers |= recipientBit
 	}
 }
 

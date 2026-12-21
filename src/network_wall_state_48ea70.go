@@ -10,6 +10,50 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	magicWallChangeTileIndex = iota + 1
+	magicWallChangeDirection
+	magicWallChangeVariation
+	magicWallChangeGridX
+	magicWallChangeGridY
+	magicWallChangeSize
+)
+
+// GAME.EXE 004FF7B0 and 004FF900 emit the format read at 0048FB90.
+type magicWallChangePacket [magicWallChangeSize]byte
+
+func newMagicWallChangePacket(tileIndex, direction, variation, gridX, gridY byte) magicWallChangePacket {
+	return magicWallChangePacket{
+		0:                        byte(netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC),
+		magicWallChangeTileIndex: tileIndex,
+		magicWallChangeDirection: direction,
+		magicWallChangeVariation: variation,
+		magicWallChangeGridX:     gridX,
+		magicWallChangeGridY:     gridY,
+	}
+}
+
+func (packet *magicWallChangePacket) gridPos() image.Point {
+	return image.Pt(int(packet[magicWallChangeGridX]), int(packet[magicWallChangeGridY]))
+}
+
+const (
+	magicWallRemoveGridX = iota + 1
+	magicWallRemoveGridY
+	magicWallRemoveSize
+)
+
+// GAME.EXE 004FF955 emits the format read at 0048FBE8.
+type magicWallRemovePacket [magicWallRemoveSize]byte
+
+func newMagicWallRemovePacket(gridX, gridY byte) magicWallRemovePacket {
+	return magicWallRemovePacket{
+		0:                    byte(netmsg.MSG_REMOVE_WALL_MAGIC),
+		magicWallRemoveGridX: gridX,
+		magicWallRemoveGridY: gridY,
+	}
+}
+
 type wallStateHooks48EA70 struct {
 	connected    func() bool
 	host         func() bool
@@ -57,37 +101,38 @@ func handleWallStateNative48EA70(op netmsg.Op, data []byte, hooks wallStateHooks
 		return size
 
 	case netmsg.MSG_CHANGE_OR_ADD_WALL_MAGIC:
-		const size = 6
-		if len(data) < size {
+		if len(data) < magicWallChangeSize {
 			return -1
 		}
 		if !hooks.connected() {
-			return size
+			return magicWallChangeSize
 		}
-		pos := image.Pt(int(data[4]), int(data[5]))
-		wl := hooks.wallAtGrid(pos)
-		if wl == nil {
-			wl = hooks.createAtGrid(pos)
+		packet := (*magicWallChangePacket)(data)
+		wallTile := hooks.wallAtGrid(packet.gridPos())
+		if wallTile == nil {
+			// GAME.EXE 0048FBB5 rereads the datagram after the failed lookup.
+			wallTile = hooks.createAtGrid(packet.gridPos())
 		}
-		if wl != nil {
-			wl.TileIndex = data[1]
-			wl.Direction = data[2]
-			wl.Variation = data[3]
+		if wallTile != nil {
+			wallTile.TileIndex = packet[magicWallChangeTileIndex]
+			wallTile.Direction = packet[magicWallChangeDirection]
+			wallTile.Variation = packet[magicWallChangeVariation]
 		}
-		return size
+		return magicWallChangeSize
 
 	case netmsg.MSG_REMOVE_WALL_MAGIC:
-		const size = 3
-		if len(data) < size {
+		if len(data) < magicWallRemoveSize {
 			return -1
 		}
 		if !hooks.connected() {
-			return size
+			return magicWallRemoveSize
 		}
-		if wl := hooks.wallAtGrid(image.Pt(int(data[1]), int(data[2]))); wl != nil {
-			hooks.deleteAtGrid(wl.GridPos())
+		packet := (*magicWallRemovePacket)(data)
+		pos := image.Pt(int(packet[magicWallRemoveGridX]), int(packet[magicWallRemoveGridY]))
+		if wallTile := hooks.wallAtGrid(pos); wallTile != nil {
+			hooks.deleteAtGrid(wallTile.GridPos())
 		}
-		return size
+		return magicWallRemoveSize
 	default:
 		return -1
 	}

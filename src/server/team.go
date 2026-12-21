@@ -20,8 +20,7 @@ type TeamDef struct {
 
 type serverTeams struct {
 	highAddresses       bool
-	sm                  *strman.StringManager
-	pr                  console.Printer
+	server              *Server
 	defs                map[TeamColor]*TeamDef
 	Arr                 []Team
 	freeNative          func()
@@ -53,9 +52,8 @@ const (
 	TeamOrange = TeamColor(9)
 )
 
-func (s *serverTeams) init(sm *strman.StringManager, pr console.Printer) {
-	s.sm = sm
-	s.pr = pr
+func (s *serverTeams) init(srv *Server) {
+	s.server = srv
 	s.defs = map[TeamColor]*TeamDef{
 		TeamNone:   {Name: "advserv.wnd:None", Color: nox_color_white_2523948},
 		TeamRed:    {Name: "modifier.db:MaterialTeamRedDesc", Color: defaultLightRed_84C9E4},
@@ -93,16 +91,17 @@ func (s *serverTeams) free() {
 }
 
 func (s *serverTeams) reloadTeamTitles_417C94() {
-	if s.sm == nil {
+	if s.server == nil || s.server.Strings() == nil {
 		return
 	}
+	sm := s.server.Strings()
 	for color := TeamNone; color <= TeamOrange; color++ {
 		if team := s.defs[color]; team != nil {
-			team.Title = s.sm.GetStringInFile(team.Name, "team.c")
+			team.Title = sm.GetStringInFile(team.Name, "team.c")
 		}
 	}
 	// The Go server is constructed before the translation table is loaded.
-	s.titlesLoaded_654D64 = s.sm.Loaded()
+	s.titlesLoaded_654D64 = sm.Loaded()
 }
 
 // RefreshLocalizedText updates text cached by loaded game definitions.
@@ -394,14 +393,14 @@ func (s *serverTeams) TeamTitle(color TeamColor) string {
 }
 
 // TeamTitle_418C20 matches a complete material index against the DWORD
-// keys at 00594548 and uses the localized NoTeam title for a miss.
+// keys at 00594548. A miss runs the original lookup for NoTeam at 00418C4B.
 // GAME.EXE PE32 file offset 0x018C20.
 func (s *serverTeams) TeamTitle_418C20(materialIndex uint32) string {
 	color := TeamColor(materialIndex)
 	if definition := s.defs[color]; definition != nil && uint32(color) == materialIndex {
 		return definition.Title
 	}
-	return s.sm.GetStringInFile("NoTeam", "team.c")
+	return s.server.OriginalLocalizedText_40F1D0("NoTeam", "team.c")
 }
 
 func (s *serverTeams) Count() int {
@@ -502,16 +501,16 @@ func (s *serverTeams) GetOrCreate(id TeamID) *Team {
 
 func (s *serverTeams) Create(id TeamID) *Team {
 	if s.Count() >= s.Max() {
-		text := s.sm.GetStringInFile("teamexceed", "team.c")
-		s.pr.Print(console.ColorRed, text)
+		text := s.server.Strings().GetStringInFile("teamexceed", "team.c")
+		s.server.Print(console.ColorRed, text)
 		return nil
 	}
 	t := s.create(id)
 	s.ActiveCnt++
 	s.HookCreateOrRemove()
 	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
-		text := s.sm.GetStringInFile("teamcreate", "team.c")
-		s.pr.Print(console.ColorRed, text)
+		text := s.server.Strings().GetStringInFile("teamcreate", "team.c")
+		s.server.Print(console.ColorRed, text)
 	}
 	return t
 }

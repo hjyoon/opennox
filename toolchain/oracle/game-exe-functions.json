@@ -36512,6 +36512,13 @@
       "purpose": "Compares and applies the five spell-allowance words and both equipment masks, then snapshots exactly 58 settings bytes. PE32 file offset 0x08F468."
     },
     {
+      "name": "receiveServerGUISettings_48F576",
+      "address": "0x0048F576",
+      "size": 238,
+      "sha256": "003c6af3d8f8c55ac594acedcdd00f13578569b118a138bd106e056d39808b17",
+      "purpose": "Receives a 58-byte settings record and processes the pending name change when acquiring chat settings. PE32 file offset 0x08F576."
+    },
+    {
       "name": "setSpellAllowanceBit_453FA0",
       "address": "0x00453FA0",
       "size": 85,

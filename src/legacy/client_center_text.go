@@ -59,6 +59,11 @@ func printLocalizedCenterMessage(key, file string) {
 	printCenteredTextFromSource_445490(loadLocalizedString(key, file), translation)
 }
 
+func printOriginalLocalizedCenterMessage_445490(key, file string) {
+	translation := centerMessageTranslation{id: strman.ID(key), file: file}
+	printCenteredTextFromSource_445490(loadOriginalLocalizedString_40F1D0(key, file), translation)
+}
+
 // printCenteredTextFromSource_445490 advances the three-slot notification ring
 // and echoes the original text to the console. GAME.EXE PE32 offset 0x045490.
 func printCenteredTextFromSource_445490(text *uint16, translation centerMessageTranslation) {

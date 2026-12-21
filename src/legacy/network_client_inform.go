@@ -67,7 +67,7 @@ var informConditionNoticeKeys = [...]string{
 
 func printFormattedInformNotice(key string, firstText, secondText *uint16) {
 	var text [256]uint16
-	template := loadLocalizedString(key, informStringsFile_5B44D8)
+	template := loadOriginalLocalizedString_40F1D0(key, informStringsFile_5B44D8)
 	formatWideStringArgs(text[:], template, firstText, secondText)
 	printCenteredText445490(&text[0])
 }
@@ -158,15 +158,15 @@ func receiveClientInform_4C9BF0(packet []byte) int {
 			printFormattedInformNotice("drop.c:DropTeamCrown", &player.NameFinal[0], team.NameUTF16())
 		}
 	case server.InformObservationMode:
-		printLocalizedCenterMessage("Netserv.c:InObservationMode", informStringsFile_5B44D8)
+		printOriginalLocalizedCenterMessage_445490("Netserv.c:InObservationMode", informStringsFile_5B44D8)
 		showJumpPrompt := readWordAt(server.InformFirstValueOffset) != 0
 		if showJumpPrompt {
-			printLocalizedCenterMessage("Netserv.c:PressJump", informStringsFile_5B44D8)
+			printOriginalLocalizedCenterMessage_445490("Netserv.c:PressJump", informStringsFile_5B44D8)
 		}
 	case server.InformPlayerCondition:
 		condition := readWordAt(server.InformFirstValueOffset)
 		if condition < uint32(len(informConditionNoticeKeys)) {
-			printLocalizedCenterMessage(informConditionNoticeKeys[condition], informStringsFile_5B44D8)
+			printOriginalLocalizedCenterMessage_445490(informConditionNoticeKeys[condition], informStringsFile_5B44D8)
 		}
 	case server.InformPlayerDeath:
 		addDeathFeedMessage_495210(packet[:packetSize])
@@ -175,13 +175,13 @@ func receiveClientInform_4C9BF0(packet []byte) int {
 		flagTitle := teamMaterialTitleWide_418C20(flagMaterialIndex)
 		printFormattedInformNotice("pickup.c:WrongTeam", flagTitle, nil)
 	case server.InformClassChanged:
-		message := loadLocalizedString("Noxworld.c:ErrChangedClass", informStringsFile_5B44D8)
-		title := loadLocalizedString("guiserv.c:Notice", informStringsFile_5B44D8)
+		message := loadOriginalLocalizedString_40F1D0("Noxworld.c:ErrChangedClass", informStringsFile_5B44D8)
+		title := loadOriginalLocalizedString_40F1D0("guiserv.c:Notice", informStringsFile_5B44D8)
 		flags := gui.DialogOKButton | gui.DialogCloseOnResponse // 004C9CD5.
 		OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), flags, nil, nil)
 	case server.InformQuestStage:
 		targetStage := int32(readWordAt(server.InformFirstValueOffset))
-		stageTemplate := loadLocalizedString("GeneralPrint:AdvanceToStage1", informStringsFile_5B44D8)
+		stageTemplate := loadOriginalLocalizedString_40F1D0("GeneralPrint:AdvanceToStage1", informStringsFile_5B44D8)
 		var text [256]uint16
 		values := [...]formatValue{{number: targetStage}}
 		formatWithArgs(&text[0], uintptr(len(text)-1), stageTemplate, formatArguments{values: values[:]})
@@ -207,9 +207,9 @@ func receiveSignInformNotice_4CA42F(packet []byte) int {
 	if GameGetPlayState() == activePlayState {
 		key := string(keyField[:keyLength])
 		if packet[server.InformSignSpeakerOffset] == 0 {
-			printLocalizedCenterMessage(key, informStringsFile_5B44D8)
+			printOriginalLocalizedCenterMessage_445490(key, informStringsFile_5B44D8)
 		} else {
-			signText := loadLocalizedString(key, informStringsFile_5B44D8)
+			signText := loadOriginalLocalizedString_40F1D0(key, informStringsFile_5B44D8)
 			printFormattedInformNotice("use.c:SignSays", signText, nil)
 		}
 	}

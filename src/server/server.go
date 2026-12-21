@@ -82,7 +82,7 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 	s.rewardDefinitions.init()
 	s.Players.init(s)
 	s.Teams.highAddresses = highAddresses
-	s.Teams.init(sm, pr)
+	s.Teams.init(s)
 	s.Abils.init(s)
 	s.Spells.init(s)
 	s.Storage.init()

@@ -112,7 +112,7 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	}
 	copy(previousSettings, settings)
 	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {
-		printLocalizedCenterMessage("OptionsChanged", clientDecodeStringsFile)
+		printOriginalLocalizedCenterMessage_445490("OptionsChanged", clientDecodeStringsFile)
 		Nox_xxx_clientPlaySoundSpecial_452D80(310, 100)
 	}
 }
@@ -136,7 +136,7 @@ func receiveServerGUISettings_48F576(data []byte) {
 				if legacyWords.clientNameChangeNoticePending_6F9854 != 0 {
 					player := LocalClientPlayer_853BB0()
 					var text [128]uint16
-					formatWideStringArgs(text[:], loadLocalizedString("NameChange", clientDecodeStringsFile), &player.NameFinal[0], nil)
+					formatWideStringArgs(text[:], clientDecodeLocalizedText_40F1D0("NameChange"), &player.NameFinal[0], nil)
 					printCenteredText445490(&text[0])
 					legacyWords.clientNameChangeNoticePending_6F9854 = 0
 				}

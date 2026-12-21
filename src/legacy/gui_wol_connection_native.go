@@ -63,9 +63,7 @@ func sub_43A810() {
 func sub_43B630() *C.uint32_t { ShowWOLConnectingDialog_43B630(); return nil }
 
 //export sub_43B6E0
-func sub_43B6E0() {
-	wolDisconnectedNotice("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
-}
+func sub_43B6E0() { notifyWOLKick_43B6E0() }
 
 //export sub_43B750
 func sub_43B750() { notifyWOLTimeout_43B750() }

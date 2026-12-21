@@ -3,7 +3,6 @@ package legacy
 import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 // GAME.EXE 0043886E and 00438873 store the reply deadline's low and high words.
@@ -52,7 +51,26 @@ func LobbyServerMapWindow_69B51C() *gui.Window {
 }
 
 func LobbyBrowserWindow_69B518() *gui.Window {
-	return wolWindowStorage.root
+	root := wolWindowStorage.root
+	if root != nil && root.Flags.Has(gui.StatusDestroyed) {
+		return nil
+	}
+	return root
+}
+
+// BindLobbyBrowser_69B518 publishes the browser and its detached details window
+// to the connection state and clears them when the browser is released.
+func BindLobbyBrowser_69B518(root, info *gui.Window) {
+	previous := wolWindowStorage.root
+	wolWindowStorage.root, wolWindowStorage.serverInfo = root, info
+	if root == nil || root == previous {
+		return
+	}
+	root.AddCleanup(func() {
+		if wolWindowStorage.root == root {
+			wolWindowStorage.root, wolWindowStorage.serverInfo = nil, nil
+		}
+	})
 }
 
 func LobbyServerDetailsList_69B530() *gui.Window {
@@ -63,27 +81,47 @@ func SetLobbyConnectDeadline_69B500(deadline uint64) {
 	lobbyConnectDeadline_69B500 = deadline
 }
 
-func wolDisconnectedNotice(id string, pending *uint32) {
-	if wolWindowStorage.root == nil {
+func notifyWOLDisconnected(id string, pending *uint32) {
+	if LobbyBrowserWindow_69B518() == nil {
 		*pending = 1
 		return
 	}
-	const source = `C:\NoxPost\src\client\shell\noxworld.c`
-	message := alloc.GoString16(loadLocalizedString(id, source))
-	title := alloc.GoString16(loadLocalizedString("Notification", source))
-	OpenModalDialog_449A10(nil, title, message, gui.DialogFlags(33), nil, nil)
+	showWOLDisconnectedNotice(id, pending)
+}
+
+const wolDisconnectStringsFile = "noxworld.c"
+
+func showWOLDisconnectedNotice(id string, pending *uint32) {
+	world := GetServer().S()
+	message := world.OriginalLocalizedText_40F1D0(id, wolDisconnectStringsFile)
+	title := world.OriginalLocalizedText_40F1D0("Notification", wolDisconnectStringsFile)
+	OpenModalDialogWithText_449A10(nil, &title, &message, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 	SetModalDialogFont_44A360(1)
 	*pending = 0
 }
 
+// GAME.EXE 0043B6E0 (PE32 file offset 0x3B6E0) shows or defers the kick notice.
+func notifyWOLKick_43B6E0() {
+	notifyWOLDisconnected("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
+}
+
 // GAME.EXE 0043B750 (PE32 file offset 0x3B750) shows or defers the WOL timeout notice.
 func notifyWOLTimeout_43B750() {
-	wolDisconnectedNotice("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
+	notifyWOLDisconnected("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
+}
+
+// ShowPendingWOLDisconnectNotice_43806B displays one notice when a new browser
+// opens. A pending kick precedes a pending timeout.
+func ShowPendingWOLDisconnectNotice_43806B() {
+	if pending := &legacyAddressableWords.wolKickedNoticePending_69B58C; *pending != 0 {
+		showWOLDisconnectedNotice("Kicked", pending)
+	} else if pending := &legacyAddressableWords.wolTimeoutNoticePending_69B590; *pending != 0 {
+		showWOLDisconnectedNotice("Timeout", pending)
+	}
 }
 
 func ShowWOLConnectingDialog_43B630() {
 	wolWindowStorage.serverInfo.StackPop()
-	const source = `C:\NoxPost\src\client\shell\noxworld.c`
-	message := alloc.GoString16(loadLocalizedString("AttemptingConn", source))
-	OpenModalDialog_449A10(wolWindowStorage.root, "", message, gui.DialogFlags(34), nil, nil)
+	message := GetServer().S().OriginalLocalizedText_40F1D0("AttemptingConn", wolDisconnectStringsFile)
+	OpenModalDialogWithText_449A10(LobbyBrowserWindow_69B518(), nil, &message, gui.DialogCancelButton|gui.DialogCloseOnResponse, nil, nil)
 }

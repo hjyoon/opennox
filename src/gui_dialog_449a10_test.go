@@ -3,6 +3,7 @@ package opennox
 import (
 	"testing"
 
+	"github.com/opennox/libs/strman"
 	"github.com/stretchr/testify/require"
 
 	"github.com/opennox/opennox/v1/client"
@@ -18,6 +19,52 @@ func TestModalDialogResource449AAEOriginalLanguagesAndFontHeight(t *testing.T) {
 		require.Equal(t, want, modalDialogResource_449AAE(language, 10), "language %d", language)
 		require.Equal(t, "ldlg.wnd", modalDialogResource_449AAE(language, 11), "language %d", language)
 	}
+}
+
+func TestModalDialog449A10DistinguishesEmptyAndMissingText(t *testing.T) {
+	oldClient, oldStrings := noxClient, strMan
+	oldDialog, oldOwner := activeModalDialog_69F0A4, modalDialogOwner_69F0A8
+	oldFocus := modalDialogDismissFocus_69F0AC
+	oldConfirm, oldCancel := modalDialogConfirm_69F0A0, modalDialogCancel_69F09C
+	flags := memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4)
+	oldFlags := *flags
+	t.Cleanup(func() {
+		noxClient, strMan = oldClient, oldStrings
+		activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = oldDialog, oldOwner
+		modalDialogDismissFocus_69F0AC = oldFocus
+		modalDialogConfirm_69F0A0, modalDialogCancel_69F09C = oldConfirm, oldCancel
+		*flags = oldFlags
+	})
+
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	noxClient = &Client{Client: &client.Client{GUI: g}}
+	strMan = strman.New()
+	dialog := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 48, 36, nil)
+	activeModalDialog_69F0A4, modalDialogCancel_69F09C = dialog, nil
+	*flags = 0
+
+	var writes []uint
+	for _, id := range []uint{guiDialogTitleID, guiDialogTextID} {
+		label := g.NewWindowRaw(dialog, gui.StatusEnabled, 0, 0, 24, 12, nil)
+		label.SetID(id)
+		label.SetMessageProc(func(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+			if set, ok := event.(*gui.StaticTextSetText); ok {
+				require.Empty(t, set.Str)
+				writes = append(writes, win.ID())
+			}
+			return nil
+		})
+	}
+
+	empty := ""
+	openModalDialogWithText_449A10(nil, nil, &empty, 0, nil, nil)
+	require.Equal(t, []uint{guiDialogTextID}, writes)
+	openModalDialogWithText_449A10(nil, &empty, nil, 0, nil, nil)
+	require.Equal(t, []uint{guiDialogTextID, guiDialogTitleID}, writes)
+	NewDialogWindow(nil, "", "", 0, nil, nil)
+	require.Equal(t, []uint{guiDialogTextID, guiDialogTitleID}, writes)
+	require.Same(t, dialog, activeModalDialog_69F0A4)
 }
 
 func TestModalDialog449CA0ReadsCallbackAfterOwnerAndCloseFlagAfterCallback(t *testing.T) {

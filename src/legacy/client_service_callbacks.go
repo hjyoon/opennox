@@ -34,6 +34,7 @@ var (
 	Nox_gui_console_Hide_4512B0              func() int
 	HasModalDialog_44A4A0                    func() int
 	OpenModalDialog_449A10                   func(owner *gui.Window, title, text string, flags gui.DialogFlags, confirm, cancel func())
+	OpenModalDialogWithText_449A10           func(owner *gui.Window, title, text *string, flags gui.DialogFlags, confirm, cancel func())
 	SetModalDialogTitle_449E00               func(title string) int
 	SetModalDialogText_449E30                func(text string) int
 	ModalDialogEntryTextPointer_449E60       func(entrySelector int8) uintptr

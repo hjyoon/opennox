@@ -332,7 +332,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			t.Fatal("retry did not run after original one-second delay")
 		}
 	case "cancel-retry":
-		serverBrowserWindow_69B518 = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil)
+		legacy.BindLobbyBrowser_69B518(g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil), nil)
 		noxWorldJoinDialogCancel()
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinBrowsing ||
@@ -418,7 +418,8 @@ func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Serv
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	st := &noxWorldNativeState{root: root}
 	noxClient.GameAddStateCode(client.StateServerList)
-	serverBrowserWindow_69B518, noxWorldNative = root, st
+	legacy.BindLobbyBrowser_69B518(root, nil)
+	noxWorldNative = st
 	st.startSlideIn()
 	err := st.beginNoxWorldJoin(room)
 	if pickerFailure {

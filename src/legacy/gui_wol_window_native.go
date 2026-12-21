@@ -166,7 +166,7 @@ func nox_game_showGameSel_4379F0() C.int {
 		return 1
 	}
 	root := nox_new_window_from_file(internCStr("noxworld.wnd"), C.nox_xxx_windowMultiplayerSub_439E70)
-	wolWindows.root = root
+	BindLobbyBrowser_69B518(asWindow(root), nil)
 	if root == nil {
 		return 0
 	}
@@ -211,11 +211,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	Nox_xxx_loadLook_415D50()
 	sub_430C30_set_video_max(C.NOX_MAX_WIDTH, C.NOX_MAX_HEIGHT)
 	C.nox_client_setCursorType_477610(0)
-	if legacyAddressableWords.wolKickedNoticePending_69B58C != 0 {
-		wolDisconnectedNotice("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
-	} else if legacyAddressableWords.wolTimeoutNoticePending_69B590 != 0 {
-		wolDisconnectedNotice("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
-	}
+	ShowPendingWOLDisconnectNotice_43806B()
 	sub_43DE40(C.sub_438770)
 	if sub_44A4A0() != 0 {
 		sub_44A4B0()

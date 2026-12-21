@@ -45,7 +45,6 @@ var (
 	lobbyBroadcast                *net.UDPConn
 	discoverDone                  = make(chan []discover.Server, 1)
 	lobbyDiscoveryComplete_69B568 int
-	serverBrowserWindow_69B518    *gui.Window
 	noxWorldNative                *noxWorldNativeState
 	noxWorldSelected              *legacy.Nox_gui_server_ent_t
 	noxWorldSelectedFree          func()
@@ -876,10 +875,13 @@ func closeNoxWorldNativeState() {
 
 func leaveNoxWorldForPlayerSelection() {
 	closeNoxWorldNativeState()
-	if serverBrowserWindow_69B518 != nil {
-		serverBrowserWindow_69B518.Destroy()
-		serverBrowserWindow_69B518 = nil
-	}
+	destroyServerBrowserWindow_69B518()
+}
+
+func destroyServerBrowserWindow_69B518() {
+	browser := legacy.LobbyBrowserWindow_69B518()
+	legacy.BindLobbyBrowser_69B518(nil, nil)
+	browser.Destroy()
 }
 
 func showNoxWorldPlayerSelection(quest bool) error {
@@ -1008,8 +1010,8 @@ func showServerBrowser_4379F0() int {
 
 	noxClient.westwoodJoin.leave()
 	legacy.ResetLobbyJoin()
-	if serverBrowserWindow_69B518 != nil && !serverBrowserWindow_69B518.GetFlags().Has(gui.StatusDestroyed) {
-		serverBrowserWindow_69B518.ShowModal()
+	if browser := legacy.LobbyBrowserWindow_69B518(); browser != nil {
+		browser.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
 			gui.SetAnimGlobalState(gui.AnimInDone)
 		} else if state := st.anim.State(); state == gui.AnimOut || state == gui.AnimOutDone {
@@ -1022,25 +1024,23 @@ func showServerBrowser_4379F0() int {
 	if win == nil {
 		return 0
 	}
-	serverBrowserWindow_69B518 = win
+	legacy.BindLobbyBrowser_69B518(win, nil)
 	win.SetInputProc(noxWorldWindowProc)
 	if win.ShowModal() != 0 {
-		win.Destroy()
-		serverBrowserWindow_69B518 = nil
+		destroyServerBrowserWindow_69B518()
 		return 0
 	}
 	noxWorldNative = newNoxWorldNativeState(win, noxServer.Announce)
 	if noxWorldNative == nil {
 		noxClient.Log.Error("cannot initialize native Nox World controls")
-		win.Destroy()
-		serverBrowserWindow_69B518 = nil
+		destroyServerBrowserWindow_69B518()
 		return 0
 	}
 	st := noxWorldNative
+	legacy.BindLobbyBrowser_69B518(win, st.info)
 	win.AddCleanup(func() {
 		if noxWorldNative == st {
 			closeNoxWorldNativeState()
-			serverBrowserWindow_69B518 = nil
 		}
 	})
 	if !st.online {
@@ -1059,17 +1059,20 @@ func showServerBrowser_4379F0() int {
 	if err := openLobbyDiscoverySocket_554B40(0); err != nil {
 		noxClient.Log.Error("cannot create Nox World socket", "err", err)
 		closeNoxWorldNativeState()
-		win.Destroy()
-		serverBrowserWindow_69B518 = nil
+		destroyServerBrowserWindow_69B518()
 		return 0
 	}
-	noxServer.SetUpdateFunc2(noxWorldPoll)
 	videoSetMaxSize(defaultVideoMaxSize()) // GAME.EXE 00438060 resets the cap on opening the browser.
 
 	noxClient.GameAddStateCode(client.StateServerList)
 	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
+	st.startSlideIn()
+	noxClient.Nox_client_setCursorType(gui.CursorSelect)
+	legacy.ShowPendingWOLDisconnectNotice_43806B()
+	noxServer.SetUpdateFunc2(noxWorldPoll)
+	restoreModalDialog_44A4B0()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
 	// performs those same steps and chooses the Quest character picker.
@@ -1079,9 +1082,7 @@ func showServerBrowser_4379F0() int {
 			noxClient.Log.Error("cannot enter Solo Quest character selection", "err", err)
 			return 0
 		}
-		return 1
 	}
-	noxWorldNative.startSlideIn()
 	return 1
 }
 
@@ -1233,10 +1234,7 @@ func closeNoxWorldMenu() {
 	noxClient.westwoodJoin.leave()
 	closeNoxWorldNativeState()
 	legacy.ResetLobbyJoin()
-	if serverBrowserWindow_69B518 != nil {
-		serverBrowserWindow_69B518.Destroy()
-		serverBrowserWindow_69B518 = nil
-	}
+	destroyServerBrowserWindow_69B518()
 	if noxClient.GameGetStateCode() == client.StateServerList {
 		noxClient.GamePopState()
 	}

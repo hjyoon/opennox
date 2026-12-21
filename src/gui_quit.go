@@ -60,10 +60,11 @@ func serverQuitPendingAckCount(players int, dedicated bool) int {
 
 func startShutdown_446190() {
 	s := noxServer
+	const stringsFile = `C:\NoxPost\src\client\Gui\guiquit.c`
 	shutdownRequested_69DF38 = false
 	if noxflags.HasGame(noxflags.GameHost) {
-		str := strMan.GetStringInFile("ServerManualShutdown", "guiquit.c")
-		netstr.Log.Println(str)
+		message := s.OriginalLocalizedText_40F1D0("ServerManualShutdown", stringsFile)
+		netstr.Log.Println(message)
 	}
 	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		noxClient.returnToWestwoodLogin_43C260()
@@ -92,9 +93,9 @@ func startShutdown_446190() {
 			if serverQuitPendingAcks_69DF2C > 0 {
 				s.NetSendServerQuit()
 				if !isDedicatedServer {
-					shutdownMessage := strMan.GetStringInFile("ShuttingDown", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
-					waitTitle := strMan.GetStringInFile("Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
-					NewDialogWindow(nil, waitTitle, shutdownMessage, 0, nil, nil)
+					shutdownMessage := s.OriginalLocalizedText_40F1D0("ShuttingDown", stringsFile)
+					waitTitle := s.OriginalLocalizedText_40F1D0("Wolchat.c:PleaseWait", stringsFile)
+					openModalDialogWithText_449A10(nil, &waitTitle, &shutdownMessage, 0, nil, nil)
 					setModalDialogFont_44A360(1)
 				}
 				goto checkWOLLobbyShutdown

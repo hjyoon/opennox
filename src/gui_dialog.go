@@ -67,16 +67,29 @@ func winNewDialogID(win *gui.Window, id strman.ID, file string) {
 
 // NewDialogWindow opens or updates the modal dialog from GAME.EXE 00449A10.
 func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.DialogFlags, confirm, cancel func()) {
+	openModalDialogWithText_449A10(owner, optionalDialogText(title), optionalDialogText(text), flags, confirm, cancel)
+}
+
+func optionalDialogText(text string) *string {
+	if text == "" {
+		return nil
+	}
+	return &text
+}
+
+// openModalDialogWithText_449A10 preserves the distinction between a missing
+// text pointer and a supplied empty string in the original modal API.
+func openModalDialogWithText_449A10(owner *gui.Window, title, text *string, flags gui.DialogFlags, confirm, cancel func()) {
 	var body gui.WindowEvent
-	if text != "" {
-		body = &gui.StaticTextSetText{Str: text, Val: -1}
+	if text != nil {
+		body = &gui.StaticTextSetText{Str: *text, Val: -1}
 	}
 	newDialogWindow_449A10(owner, title, body, flags, confirm, cancel)
 }
 
 // newDialogWindow_449A10 accepts a caption event for an existing native buffer.
 // GAME.EXE PE32 file offset 0x049A10.
-func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEvent, flags gui.DialogFlags, confirm, cancel func()) {
+func newDialogWindow_449A10(owner *gui.Window, title *string, body gui.WindowEvent, flags gui.DialogFlags, confirm, cancel func()) {
 	// The original saves the language before invoking the previous cancel handler.
 	language := strMan.Lang()
 	dialogGUI := owner.GUI()
@@ -92,8 +105,8 @@ func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEven
 	modalDialogCancel_69F09C = cancel
 	if activeModalDialog_69F0A4 != nil {
 		setModalDialogFlags_449EA0(flags)
-		if title != "" {
-			setModalDialogTitle_449E00(title)
+		if title != nil {
+			setModalDialogTitle_449E00(*title)
 		}
 		if body != nil {
 			activeModalDialog_69F0A4.ChildByID(guiDialogTextID).DispatchWindowMessage(body)
@@ -110,8 +123,8 @@ func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEven
 	dialog.SetInputProc(handleModalDialogKey_449BE0)
 	dialog.ChildByID(guiDialogTextEntry1ID).SetInputProc(handleModalDialogEntry_449C30)
 	dialog.ChildByID(guiDialogTextEntry2ID).SetInputProc(handleModalDialogEntry_449C30)
-	if title != "" {
-		dialog.ChildByID(guiDialogTitleID).DispatchWindowMessage(&gui.StaticTextSetText{Str: title, Val: -1})
+	if title != nil {
+		dialog.ChildByID(guiDialogTitleID).DispatchWindowMessage(&gui.StaticTextSetText{Str: *title, Val: -1})
 	}
 	if body != nil {
 		dialog.ChildByID(guiDialogTextID).DispatchWindowMessage(body)

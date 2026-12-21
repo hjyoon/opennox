@@ -44,6 +44,7 @@ func init() {
 	legacy.Nox_xxx_gLoadImg = loadNamedImage_42F970
 	legacy.Nox_xxx_gLoadAnim = findImageResource_42FA20
 	legacy.OpenModalDialog_449A10 = NewDialogWindow
+	legacy.OpenModalDialogWithText_449A10 = openModalDialogWithText_449A10
 	legacy.SetModalDialogTitle_449E00 = setModalDialogTitle_449E00
 	legacy.SetModalDialogText_449E30 = setModalDialogText_449E30
 	legacy.ModalDialogEntryTextPointer_449E60 = modalDialogEntryTextPointer_449E60

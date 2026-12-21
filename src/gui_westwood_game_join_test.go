@@ -104,7 +104,7 @@ func testWestwoodNoxWorldJoin(t *testing.T, mode string, core *server.Server, ga
 
 	switch mode {
 	case "westwood-cancel":
-		serverBrowserWindow_69B518 = noxClient.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil)
+		legacy.BindLobbyBrowser_69B518(noxClient.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil), nil)
 		noxWorldJoinDialogCancel()
 		expect("PART #Host's_game\r\n")
 		write(":TestNox!u@relay JOIN :0,0 #Host's_game\r\n")

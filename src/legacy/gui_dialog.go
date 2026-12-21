@@ -30,7 +30,16 @@ func nox_xxx_dialogMsgBoxCreate_449A10(owner *nox_window, title, text *wchar2_t,
 			ccall.CallVoidVoid(onCancel)
 		}
 	}
-	OpenModalDialog_449A10(asWindow(owner), GoWString(title), GoWString(text), gui.DialogFlags(flags), confirm, cancel)
+	var caption, body *string
+	if title != nil {
+		value := GoWString(title)
+		caption = &value
+	}
+	if text != nil {
+		value := GoWString(text)
+		body = &value
+	}
+	OpenModalDialogWithText_449A10(asWindow(owner), caption, body, gui.DialogFlags(flags), confirm, cancel)
 	return nil
 }
 

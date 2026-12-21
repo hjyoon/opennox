@@ -57,7 +57,7 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 	case netmsg.MSG_OUTGOING_CLIENT:
 		return size, true
 	case netmsg.MSG_KICK_NOTIFICATION:
-		wolDisconnectedNotice("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
+		notifyWOLKick_43B6E0()
 		return size, true
 	case netmsg.MSG_TIMEOUT_NOTIFICATION:
 		notifyWOLTimeout_43B750()

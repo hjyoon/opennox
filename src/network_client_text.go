@@ -38,7 +38,7 @@ func (c *Client) receiveClientTextPacket_48EA70(data []byte) int {
 		if units[0] != 0 {
 			body = gui.AsWindowPointerEvent(gui.EventStaticTextSetText, unsafe.Pointer(&units[0]), ^uintptr(0))
 		}
-		newDialogWindow_449A10(nil, title, body, gui.DialogCloseOnResponse|gui.DialogOKButton, nil, nil)
+		newDialogWindow_449A10(nil, optionalDialogText(title), body, gui.DialogCloseOnResponse|gui.DialogOKButton, nil, nil)
 		return msz
 	}
 	if netcode == 0 { // From server

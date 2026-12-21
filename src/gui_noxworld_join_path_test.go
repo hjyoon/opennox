@@ -15,7 +15,7 @@ import (
 
 func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 	oldClient, oldServer := noxClient, noxServer
-	oldRoot, oldBrowser, oldBG := serverBrowserWindow_69B518, noxWorldNative, gui.MainBg
+	oldRoot, oldInfo, oldBrowser, oldBG := legacy.LobbyBrowserWindow_69B518(), legacy.LobbyServerInfoWindow_69B52C(), noxWorldNative, gui.MainBg
 	oldState, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
 	oldGate, oldDial := legacy.LobbyJoinPending_69B558(), legacy.ClientJoinState_43AF80()
 	oldCreate := legacy.LobbyHostSelectionActive_69B55C()
@@ -23,7 +23,8 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 	oldQuestConnection := int(memmap.Int32(0x5D4594, 1556164))
 	t.Cleanup(func() {
 		noxClient, noxServer = oldClient, oldServer
-		serverBrowserWindow_69B518, noxWorldNative, gui.MainBg = oldRoot, oldBrowser, oldBG
+		legacy.BindLobbyBrowser_69B518(oldRoot, oldInfo)
+		noxWorldNative, gui.MainBg = oldBrowser, oldBG
 		gui.AnimSpeed = oldSpeed
 		gui.SetAnimGlobalState(oldState)
 		legacy.SetLobbyJoinPending_69B558(oldGate)
@@ -49,7 +50,8 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 		root: root, info: info,
 		rows: []noxWorldServerRow{{name: "Remote Game"}}, generation: 1,
 	}
-	serverBrowserWindow_69B518, noxWorldNative = root, st
+	legacy.BindLobbyBrowser_69B518(root, info)
+	noxWorldNative = st
 	st.startSlideIn()
 	for range 24 {
 		gui.AnimTick()
@@ -90,7 +92,7 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 			} else if showServerBrowser_4379F0() == 0 {
 				t.Fatal("picker did not reopen the server list")
 			}
-			if serverBrowserWindow_69B518 != root || root.Flags.IsHidden() || legacy.ClientJoinState_43AF80() != 0 || legacy.LobbyJoinPending_69B558() != 0 {
+			if legacy.LobbyBrowserWindow_69B518() != root || root.Flags.IsHidden() || legacy.ClientJoinState_43AF80() != 0 || legacy.LobbyJoinPending_69B558() != 0 {
 				t.Fatal("return must show the retained browser and reset the attempt")
 			}
 			if legacy.LobbyHostSelectionActive_69B55C() != 0 {

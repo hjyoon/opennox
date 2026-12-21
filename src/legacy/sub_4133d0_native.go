@@ -53,7 +53,7 @@ func material7Observe4133D0(event material7Operand4133D0) {
 	}
 }
 func material7Offsets4133D0() [3]uintptr {
-	return [3]uintptr{unsafe.Offsetof(server.Object{}.InitData), unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.ModifierInitData{}.Modifiers) + unsafe.Sizeof((*server.ModifierEff)(nil))}
+	return [3]uintptr{unsafe.Offsetof(server.Object{}.InitData), unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.ModifierInitData{}.Modifiers) + server.MaterialModifierSlot*unsafe.Sizeof((*server.ModifierEff)(nil))}
 }
 func material7ReadPointer4133D0(base unsafe.Pointer, offset uintptr, site uint32, field int) unsafe.Pointer {
 	address := base

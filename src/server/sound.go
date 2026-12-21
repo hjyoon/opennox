@@ -127,6 +127,29 @@ func (s *Server) PlayBreakableWallHit_533010(wallMaterial uint16, emitter *Objec
 	return 1
 }
 
+// PlayPlayerDamageSound_5328B0 follows the inventory order used by GAME.EXE
+// 005328B0, including breastplates that are in the inventory without being
+// equipped.
+func PlayPlayerDamageSound_5328B0(player, source *Object) int {
+	if source == nil {
+		return 1
+	}
+	s := player.Server()
+	material := uint16(object.MaterialFlesh)
+	for armor := player.InvFirstItem; armor != nil; armor = armor.InvNextItem {
+		if !armor.Class().Has(object.ClassArmor) || !armor.SubClass().AsArmor().Has(object.ArmorBreastplate) {
+			continue
+		}
+		if s.Modif.ItemHasMaterial7Modifier_4133D0(armor) {
+			material = uint16(object.MaterialDiamond)
+		} else if armor.Material > material {
+			material = armor.Material
+		}
+	}
+	s.PlayMaterialImpact_532930(player, material, source.Material)
+	return 1
+}
+
 func Nox_xxx_soundDefaultDamageSound_532E20(target *Object, source *Object) int {
 	if target != nil && target.Class().HasAny(object.ClassWeapon|object.ClassWand) && target.InvHolder != nil {
 		return 1

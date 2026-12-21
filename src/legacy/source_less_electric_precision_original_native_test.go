@@ -90,6 +90,12 @@ func observeSourceLessElectricOriginalNative(t *testing.T, s *server.Server, c s
 	// ModifierEff's canonical first member is a native name pointer. All
 	// fixture memory and the string are C-owned, including this private field.
 	*(*unsafe.Pointer)(effect.C()) = unsafe.Pointer(name)
+	// The original contexts use this canonical descriptor, including when a
+	// particular item's material slot is empty.
+	cache := s.Modif.Material7CacheCell4133D0()
+	previousCachedEffect := *cache
+	*cache = effect
+	defer func() { *cache = previousCachedEffect }()
 	var lastItem *server.Object
 	var firstDef, lastDef *server.Modifier
 	for i, in := range c.Items {

@@ -1,0 +1,166 @@
+{
+  "OriginalSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "Special": 1041865114,
+  "Cases": [
+    {
+      "Name": "canonical cold lookup",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "separate record with the same name",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": -1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 851, "SoundCache": 1, "Electric": 1066611507, "ElectricCache": 1}
+    },
+    {
+      "Name": "warm identity with a different name",
+      "Definitions": [{"Slot": 1, "Name": "Material6", "Index": 9, "Category": -1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 1,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "missing definition and empty slot",
+      "Definitions": [],
+      "Items": [{"Slot": 0, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 0, "Sound": 868, "SoundCache": 0, "Electric": 1065353216, "ElectricCache": 0}
+    },
+    {
+      "Name": "missing definition and named slot",
+      "Definitions": [{"Slot": 2, "Name": "Material7", "Index": 21, "Category": -1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 0, "Sound": 851, "SoundCache": 0, "Electric": 1066611507, "ElectricCache": 0}
+    },
+    {
+      "Name": "first category wins a duplicate name",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 0}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": 1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 851, "SoundCache": 1, "Electric": 1066611507, "ElectricCache": 1}
+    },
+    {
+      "Name": "index resolves to an earlier different name",
+      "Definitions": [{"Slot": 1, "Name": "Material6", "Index": 9, "Category": 0}, {"Slot": 2, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "matching name with reserved index",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 255, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 0, "Sound": 851, "SoundCache": 0, "Electric": 1066611507, "ElectricCache": 0}
+    },
+    {
+      "Name": "case sensitive lookup",
+      "Definitions": [{"Slot": 1, "Name": "material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 0, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 0, "Sound": 868, "SoundCache": 0, "Electric": 1065353216, "ElectricCache": 0}
+    },
+    {
+      "Name": "material in primary slot",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 0, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 1}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 851, "SoundCache": 1, "Electric": 1066611507, "ElectricCache": 1}
+    },
+    {
+      "Name": "other class still performs the cold lookup",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 2, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 852, "SoundCache": 0, "Electric": 1065353216, "ElectricCache": 0}
+    },
+    {
+      "Name": "electric armor without a breastplate",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": -1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554432, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 852, "SoundCache": 0, "Electric": 1066611507, "ElectricCache": 1}
+    },
+    {
+      "Name": "unworn breastplate still affects hit sound",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": false, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 0}
+    },
+    {
+      "Name": "nonmetal armor plays material7 sound",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 8, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 0}
+    },
+    {
+      "Name": "later higher material replaces diamond",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}, {"Slot": 0, "Material": 16384, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [1, 0], "DirectCache": 1, "Sound": 0, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "later diamond replaces an earlier higher material",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 0, "Material": 16384, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}, {"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0, 1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "two metal breastplates with distinct descriptor identities",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": -1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}, {"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}, {"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0, 1, 0], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1067869798, "ElectricCache": 1}
+    },
+    {
+      "Name": "no sound source leaves the descriptor cold",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}],
+      "Items": [{"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": false,
+      "Result": {"Direct": [1], "DirectCache": 1, "Sound": 0, "SoundCache": 0, "Electric": 1065353216, "ElectricCache": 1}
+    },
+    {
+      "Name": "armor class and material mask may contain extra bits",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": 1}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": -1}],
+      "Items": [{"Slot": 2, "Material": 24, "Class": 33554944, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 0,
+      "Source": true,
+      "Result": {"Direct": [0], "DirectCache": 1, "Sound": 0, "SoundCache": 1, "Electric": 1066611507, "ElectricCache": 1}
+    },
+    {
+      "Name": "warm record may outlive the active catalog",
+      "Definitions": [{"Slot": 1, "Name": "Material7", "Index": 9, "Category": -1}, {"Slot": 2, "Name": "Material7", "Index": 21, "Category": 1}],
+      "Items": [{"Slot": 2, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}, {"Slot": 1, "Material": 16, "Class": 33554432, "Subclass": 33554436, "Equipped": true, "Primary": 0}],
+      "Warm": 1,
+      "Source": true,
+      "Result": {"Direct": [0, 1], "DirectCache": 1, "Sound": 868, "SoundCache": 1, "Electric": 1066611507, "ElectricCache": 1}
+    }
+  ]
+}

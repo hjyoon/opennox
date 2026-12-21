@@ -86,6 +86,8 @@ func TestPlayerDamageGuardFrozenOriginal4E2220(t *testing.T) {
 	if material.Name() != "Material7" {
 		t.Fatal("material fixture does not use the native name slot")
 	}
+	var modifierServer server.Server
+	*modifierServer.Modif.Material7CacheCell4133D0() = &material
 	for _, row := range stock.Rows {
 		in := row.Input
 		t.Run(in.Name, func(t *testing.T) {
@@ -128,7 +130,7 @@ func TestPlayerDamageGuardFrozenOriginal4E2220(t *testing.T) {
 				var lookups []int
 				result := server.PlayerDamageElectricArmorScale4E2220(&target, func() float32 {
 					return math.Float32frombits(in.Special)
-				}, server.ItemHasMaterial7Modifier4133D0, func(item *server.Object) float32 {
+				}, modifierServer.Modif.ItemHasMaterial7Modifier_4133D0, func(item *server.Object) float32 {
 					i := int(item.TypeInd)
 					lookups = append(lookups, i)
 					return math.Float32frombits(in.Chain[i].Coefficient)
@@ -249,16 +251,22 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 	if scale != 0.75 || blockedWeapon != 0 || blockedArmor != 0 || *item != before {
 		t.Fatalf("public C guard result = %g/%d/%d, item mutated=%t", scale, blockedWeapon, blockedArmor, *item != before)
 	}
-	if scale := playerDamageElectricArmorScale4E2220(srv, target); scale != 1 {
-		t.Fatalf("ordinary armor material-name path returned %g, want 1", scale)
+	if scale := playerDamageElectricArmorScale4E2220(srv, target); scale != 0.75 {
+		t.Fatalf("ordinary armor distinguished identity result %g, original 0.75", scale)
 	}
 	attrs.Modifiers[1] = cache
 	if scale, _, _ := cfixture.PlayerDamageGuard4E2220(target, source, weapon); scale != 1 {
 		t.Fatalf("raw armor material identity path returned %g, want 1", scale)
 	}
+	if scale := playerDamageElectricArmorScale4E2220(srv, target); scale != 1 {
+		t.Fatalf("ordinary armor cached identity result %g, original 1", scale)
+	}
 	attrs.Modifiers[1] = sameName
 	item.ObjSubClass, item.TypeInd = 2, 75
-	def := &server.Modifier{DamageCoefficientOrArmor: -0.125}
+	def := &server.Modifier{TypeInd: 75, DamageCoefficientOrArmor: -0.125}
+	previousDefs := srv.Modif.ArmorDefinitions_611C6C
+	srv.Modif.ArmorDefinitions_611C6C = def
+	t.Cleanup(func() { srv.Modif.ArmorDefinitions_611C6C = previousDefs })
 	lookups := 0
 	restore := pushArmorCoefficientObserver415BD0(&armorCoefficientObserver415BD0{Lookup: func(index uint16) unsafe.Pointer {
 		if index != 75 {
@@ -270,5 +278,8 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 	defer restore()
 	if scale, _, _ := cfixture.PlayerDamageGuard4E2220(target, source, weapon); scale != 0.875 || lookups != 1 {
 		t.Fatalf("raw armor coefficient result %g with %d lookups", scale, lookups)
+	}
+	if scale := playerDamageElectricArmorScale4E2220(srv, target); scale != 0.875 {
+		t.Fatalf("ordinary armor coefficient result %g, original 0.875", scale)
 	}
 }

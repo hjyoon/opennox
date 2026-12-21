@@ -26,16 +26,32 @@ type ModifierInitData struct {
 	TrailingWord uint32          // PE32 +0x10. 004E4A0C copies this DWORD with the four slots.
 }
 
-// ItemHasMaterial7Modifier4133D0 preserves sub_4133D0 without reading the
-// legacy 32-bit pointer stored at object offset 692. Modifier slot one is the
-// material slot in ModifierInitData.
+// MaterialModifierSlot selects the descriptor at PE32 +0x04.
+const MaterialModifierSlot = 1
+
+// ItemHasMaterial7Modifier4133D0 uses the item's owning server for its lookup.
 func ItemHasMaterial7Modifier4133D0(item *Object) bool {
-	if item == nil || item.InitData == nil ||
-		!item.Class().HasAny(object.ClassFlag|object.ClassWeapon|object.ClassArmor|object.ClassWand) {
+	s := item.Server()
+	return s != nil && s.Modif.ItemHasMaterial7Modifier_4133D0(item)
+}
+
+// ItemHasMaterial7Modifier_4133D0 resolves the cached descriptor at PE32
+// 00611C78 before checking the item class and then compares the material slot
+// by identity. A missing definition leaves the cache eligible for a retry.
+func (s *serverModifiers) ItemHasMaterial7Modifier_4133D0(item *Object) bool {
+	if item == nil {
 		return false
 	}
-	material := item.InitDataModifier().Modifiers[1]
-	return material != nil && material.Name() == "Material7"
+	effect := s.material7Effect_611C78
+	if effect == nil {
+		effect = s.ModifierEffectByIndex_413330(s.ModifierEffectIndexByName_413290("Material7"))
+		s.material7Effect_611C78 = effect
+	}
+	if !item.Class().HasAny(object.ClassFlag|object.ClassWeapon|object.ClassArmor|object.ClassWand) ||
+		item.InitData == nil {
+		return false
+	}
+	return item.InitDataModifier().Modifiers[MaterialModifierSlot] == effect
 }
 
 func (p *ModifierInitData) HasModifiers() bool {
@@ -139,7 +155,7 @@ func callModifierEngageEffect(fnc unsafe.Pointer, effect *ModifierEff, owner, it
 }
 
 type serverModifiers struct {
-	material7Cache4133D0             *ModifierEff
+	material7Effect_611C78           *ModifierEff // Cached descriptor at PE32 00611C78.
 	strings                          *strman.StringManager
 	effectsByCategory_611C54         [3]*ModifierEff // PE32 globals 00611C54, 00611C58, and 00611C5C hold effectiveness, material, and enchantment.
 	descriptions                     map[**uint16]*modifierDescription
@@ -158,9 +174,9 @@ type modifierDescription struct {
 }
 
 // Material7CacheCell4133D0 is a typed native pointer cell owned by this server.
-// A nil value is not memoized: the raw caller retries its named resolver.
+// Both gameplay and the raw caller retry resolution while this cell is nil.
 func (s *serverModifiers) Material7CacheCell4133D0() **ModifierEff {
-	return &s.material7Cache4133D0
+	return &s.material7Effect_611C78
 }
 
 func (s *serverModifiers) init(sm *strman.StringManager) {
@@ -534,7 +550,7 @@ func (s *serverModifiers) loadModifierEffectDefinitions_412AE0(category int, rec
 }
 
 func (s *serverModifiers) LoadModifierDefinitions_412930(fileName string) error {
-	s.material7Cache4133D0 = nil
+	s.material7Effect_611C78 = nil
 	s.effectsByCategory_611C54[0] = nil
 	s.effectsByCategory_611C54[1] = nil
 	s.effectsByCategory_611C54[2] = nil
@@ -685,7 +701,7 @@ func (s *serverModifiers) FreeModifierDefinitions_413060() {
 		}
 	}
 	clear(s.descriptions)
-	s.material7Cache4133D0 = nil
+	s.material7Effect_611C78 = nil
 	freeWeaponDefinitions_4130C0(s.WeaponDefinitions_611C64)
 	s.WeaponDefinitions_611C64 = nil
 	freeArmorDefinitions_413100(s.ArmorDefinitions_611C6C)

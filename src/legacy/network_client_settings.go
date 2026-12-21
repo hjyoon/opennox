@@ -136,7 +136,8 @@ func receiveServerGUISettings_48F576(data []byte) {
 				if legacyWords.clientNameChangeNoticePending_6F9854 != 0 {
 					player := LocalClientPlayer_853BB0()
 					var text [128]uint16
-					formatWideStringArgs(text[:], clientDecodeLocalizedText_40F1D0("NameChange"), &player.NameFinal[0], nil)
+					format := GetServer().S().OriginalLocalizedText_40F1D0("NameChange", clientDecodeStringsFile)
+					FormatPlayerRosterNotice_40202F(text[:], format, player.NameFinal[:])
 					printCenteredText445490(&text[0])
 					legacyWords.clientNameChangeNoticePending_6F9854 = 0
 				}

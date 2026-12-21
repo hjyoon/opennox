@@ -126,7 +126,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_NEW_PLAYER:
 		return c.receiveNewPlayerAnnouncement_491D3C(data)
 	case netmsg.MSG_PLAYER_QUIT:
-		return c.receivePlayerQuit_48EA70(data)
+		return c.receivePlayerQuit_491ED1(data)
 	case netmsg.MSG_REPORT_SPELL_START:
 		if len(data) < 2 {
 			return -1

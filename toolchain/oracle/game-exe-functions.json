@@ -896,6 +896,13 @@
       "purpose": "the exact ten NOP bytes separating team attachment from team removal at 00419570"
     },
     {
+      "name": "removeObjectTeamMembership_419570",
+      "address": "0x00419570",
+      "size": 343,
+      "sha256": "43e8faa5ccb6e9da9c7694bf74ec1570b296a40871660222e726d5c7e96b2885",
+      "purpose": "Removes one object-team link and decrements the published count. The remote departure probe executes the unlink with a preexisting team. PE32 file offset 0x019570."
+    },
+    {
       "name": "sendRosterTeamJoinRequest_419900",
       "address": "0x00419900",
       "size": 83,
@@ -7768,6 +7775,13 @@
       "size": 405,
       "sha256": "a008f0b57460198a1b8df3c0ee89fdd95b6ce7f4c6152b73b7b41b528f19a8b3",
       "purpose": "Finds or allocates the announced player, stores the sign-extended score and zero-extended deaths on remote clients, updates the roster and advances by 129 bytes. PE32 file offset 0x091D3C."
+    },
+    {
+      "name": "receivePlayerQuit_491ED1",
+      "address": "0x00491ED1",
+      "size": 224,
+      "sha256": "1503b972a9be2eab17f9da1e5aa4c0dc5fa17ae19ace641e5a7c3117e7f790ec",
+      "purpose": "Original dispatcher arm for a three-byte player departure. Removes roster entries, formats the announcement, clears the slot before detaching the member and publishes only in play state three. PE32 file offset 0x091ED1."
     },
     {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
@@ -36559,6 +36573,13 @@
       "size": 238,
       "sha256": "003c6af3d8f8c55ac594acedcdd00f13578569b118a138bd106e056d39808b17",
       "purpose": "Receives a 58-byte settings record and processes the pending name change when acquiring chat settings. PE32 file offset 0x08F576."
+    },
+    {
+      "name": "receiveLocalPlayerJoinIdentity_48F664",
+      "address": "0x0048F664",
+      "size": 120,
+      "sha256": "c6a5de12dcfd86b5a81d6e473b78fcc27b692d742a254ffcbedb8c0de09f039b",
+      "purpose": "Original seven-byte join identity arm that sets the masked code and optional local player, clears remote aliases, and resets receive timing and pending settings state. PE32 file offset 0x08F664."
     },
     {
       "name": "setSpellAllowanceBit_453FA0",

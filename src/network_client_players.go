@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"encoding/binary"
-	"fmt"
 
 	"github.com/opennox/libs/noxnet"
 
@@ -12,6 +11,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+const playerRosterStringsFile = "cdecode.c"
 
 // receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
 func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
@@ -75,9 +76,13 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	}
 	legacy.AddServerRosterPlayer_457140(int(playerNetCode), &player.NameFinal[0])
 	legacy.AddServerAccessUser_455920(&player.NameFinal[0])
+	// 00491E6F selects and formats the notice even while loading. Only
+	// publishing the text depends on the play state.
+	format := c.srv.OriginalLocalizedText_40F1D0("PlayerJoined", playerRosterStringsFile)
+	var notice [512]uint16
+	legacy.FormatPlayerRosterNotice_40202F(notice[:], format, player.NameFinal[:])
 	if gameGetPlayState() == 3 {
-		format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
-		printCenteredMessage_445490(fmt.Sprintf(format, player.Name()))
+		legacy.PrintCenteredMessageUTF16_445490(&notice[0], "")
 	}
 	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && !player.NameMatches(clientPlayerInfo().NameBuf[:]) {
 		legacy.SetClientNameChangeNoticePending_6F9854(1)
@@ -85,9 +90,8 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	return server.NewPlayerPacketSize
 }
 
-// receivePlayerQuit_48EA70 applies a departure from the original client
-// packet dispatcher (GAME.EXE PE32 offset 0x08EA70).
-func (c *Client) receivePlayerQuit_48EA70(data []byte) int {
+// receivePlayerQuit_491ED1 handles MSG_PLAYER_QUIT at PE32 file offset 0x91ED1.
+func (c *Client) receivePlayerQuit_491ED1(data []byte) int {
 	if len(data) < 3 {
 		return -1
 	}
@@ -95,25 +99,29 @@ func (c *Client) receivePlayerQuit_48EA70(data []byte) int {
 		return 3
 	}
 
-	playerID := netCodeWithoutHighBit_578B30(binary.LittleEndian.Uint16(data[1:]))
-	pl := c.srv.Players.ByID(int(playerID))
-	var msg string
-	if pl != nil {
-		legacy.RemoveServerRosterPlayer_456DF0(int(playerID))
-		legacy.RemoveServerAccessUser_455950(&pl.NameFinal[0])
-		format := c.Strings().GetStringInFile("PlayerLeft", "cdecode.c")
-		msg = fmt.Sprintf(format, pl.Name())
+	playerNetCode := netCodeWithoutHighBit_578B30(binary.LittleEndian.Uint16(data[1:]))
+	player := c.srv.Players.ByNetCode_417040(uint32(playerNetCode))
+	key := "UnknownLeft"
+	var names [][]uint16
+	if player != nil {
+		legacy.RemoveServerRosterPlayer_456DF0(int(playerNetCode))
+		legacy.RemoveServerAccessUser_455950(&player.NameFinal[0])
+		key = "PlayerLeft"
+		names = [][]uint16{player.NameFinal[:]}
+	}
+	format := c.srv.OriginalLocalizedText_40F1D0(key, playerRosterStringsFile)
+	var notice [512]uint16
+	legacy.FormatPlayerRosterNotice_40202F(notice[:], format, names...)
 
-		pl.ClearActiveSlot_4DE85E() // GAME.EXE 00491F39 clears the same DWORD.
-		tobj := teamMembershipByNetCode_418C80(int(playerID))
-		if tobj != nil && tobj.Has() {
-			legacy.Nox_xxx_netChangeTeamMb_419570(tobj, uint32(playerID))
+	if player != nil {
+		player.ClearActiveSlot_4DE85E() // GAME.EXE 00491F39 clears the same DWORD.
+		member := teamMembershipByNetCode_418C80(int(playerNetCode))
+		if member != nil && member.Has() {
+			legacy.RemoveObjectTeamMembership_419570(member, uint32(playerNetCode))
 		}
-	} else {
-		msg = c.Strings().GetStringInFile("UnknownLeft", "cdecode.c")
 	}
 	if gameGetPlayState() == 3 {
-		printCenteredMessage_445490(msg)
+		legacy.PrintCenteredMessageUTF16_445490(&notice[0], "")
 	}
 	return 3
 }

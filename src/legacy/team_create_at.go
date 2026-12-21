@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -34,17 +32,16 @@ func teamMemberJoined(team *server.Team, player *server.Player) {
 		return
 	}
 	const source = `C:\NoxPost\src\common\System\team.c`
-	key := "NewMember"
-	var name *uint16
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		key = "GeneralPrint:PlayerJoinQuest"
-	} else {
-		name = team.NameUTF16()
-	}
-	format := loadLocalizedString(key, source)
 	var text [128]uint16
-	values := [...]formatValue{{text: unsafe.Pointer(&player.NameFinal[0])}, {text: unsafe.Pointer(name)}}
-	formatWithArgs(&text[0], uintptr(len(text)-1), format, formatArguments{values: values[:]})
+	world := GetServer().S()
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		format := world.OriginalLocalizedText_40F1D0("GeneralPrint:PlayerJoinQuest", source)
+		FormatPlayerRosterNotice_40202F(text[:], format, player.NameFinal[:])
+	} else {
+		format := world.OriginalLocalizedText_40F1D0("NewMember", source)
+		teamName := team.NameCodeUnits()
+		FormatPlayerRosterNotice_40202F(text[:], format, player.NameFinal[:], teamName[:])
+	}
 	printCenteredText445490(&text[0])
 }
 

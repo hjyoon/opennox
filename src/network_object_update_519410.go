@@ -159,16 +159,7 @@ func (s *Server) netSendReportNPCNative4D93A0(ind ntype.PlayerInd, obj *server.O
 	if obj.UpdateData == nil || !obj.Class().Has(object.ClassMonster) {
 		return
 	}
-	var packet [21]byte
-	packet[0] = byte(netmsg.MSG_REPORT_NPC)
-	code := uint16(s.GetUnitNetCode(obj))
-	if obj.PoisonLevel != 0 {
-		code |= 0x8000
-	}
-	binary.LittleEndian.PutUint16(packet[1:], code)
-	for i, col := range obj.UpdateDataMonster().Color {
-		copy(packet[3+3*i:], []byte{col.R, col.G, col.B})
-	}
+	packet := server.NPCAppearancePayload_4D93A0(obj.NetCode, obj.PoisonLevel, obj.UpdateDataMonster().Color)
 	s.QueueSequencedImportantPacket_4E5390(int(ind), packet[:], nil, 1)
 
 	// The NPC report resets the client-side NPC record. GAME.EXE immediately

@@ -2,6 +2,9 @@ package opennox
 
 import (
 	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
 	"reflect"
 	"testing"
 	"unsafe"
@@ -11,6 +14,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -393,6 +397,100 @@ func TestNetSendReportNPCNative4D93A0ReplaysEquippedInventory(t *testing.T) {
 			t.Fatalf("equipment packet %d = recipient:%d data:% x remove:%d sequence:%d; want 3/% x/0/1",
 				i, got.recipient, got.data, got.remove, got.sequence, want)
 		}
+	}
+}
+
+func TestNPCAppearanceReportMatchesGAMEEXE(t *testing.T) {
+	type queuedPacket struct {
+		Bytes  string
+		Remove int
+	}
+	var reference struct {
+		OriginalSHA string         `json:"original_sha256"`
+		Entries     map[string]int `json:"entry_counts"`
+		RGBHex      string         `json:"rgb_hex"`
+		Rows        []struct {
+			Name        string
+			ObjectClass object.Class `json:"object_class"`
+			NetCode     uint32       `json:"net_code"`
+			Extent      uint32
+			Poison      byte
+			Inventory   string
+			Packets     []queuedPacket
+		}
+	}
+	data, err := os.ReadFile("testdata/npc_appearance_report_original_4d93a0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &reference); err != nil {
+		t.Fatal(err)
+	}
+	if reference.OriginalSHA != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" ||
+		len(reference.Rows) != 13 || reference.Entries["0x4d93a0"] != 13 || reference.Entries["0x4e5390"] != 35 {
+		t.Fatal("missing original NPC report cases")
+	}
+	rgb, err := hex.DecodeString(reference.RGBHex)
+	if err != nil || len(rgb) != 6*3 {
+		t.Fatalf("invalid reference colors %q: %v", reference.RGBHex, err)
+	}
+	update := new(server.MonsterUpdateData)
+	for i := range update.Color {
+		update.Color[i] = server.Color3{R: rgb[3*i], G: rgb[3*i+1], B: rgb[3*i+2]}
+	}
+
+	const swordType, plateLeggingsType = 7, 14
+	base := &server.Server{}
+	base.Types.ClientTypeByID = func(name string) int {
+		switch name {
+		case "Sword":
+			return swordType
+		case "PlateLeggings":
+			return plateLeggingsType
+		default:
+			return 1
+		}
+	}
+	const lookupFlags = noxflags.GameHost | noxflags.GameMapEditor
+	previousLookupFlags := noxflags.GetGame() & lookupFlags
+	noxflags.UnsetGame(lookupFlags)
+	t.Cleanup(func() { noxflags.SetGame(previousLookupFlags) })
+	base.InitializeWeaponTypeTable_4157C0()
+	base.InitializeArmorTypeTable_415AB0()
+	game := &Server{Server: base}
+
+	for _, tc := range reference.Rows {
+		t.Run(tc.Name, func(t *testing.T) {
+			npc := &server.Object{ObjClass: tc.ObjectClass, NetCode: tc.NetCode, Extent: tc.Extent,
+				PoisonLevel: tc.Poison, UpdateData: unsafe.Pointer(update)}
+			modifiers := new(server.ModifierInitData)
+			weapon := &server.Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagEquipped,
+				TypeInd: swordType, InvHolder: npc, InitData: unsafe.Pointer(modifiers)}
+			armor := &server.Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
+				TypeInd: plateLeggingsType, InvHolder: npc, InitData: unsafe.Pointer(modifiers)}
+			weapon.InvNextItem = &server.Object{ObjClass: object.ClassArmor, InvHolder: npc, InvNextItem: armor}
+			if tc.Inventory != "empty" && tc.Inventory != "publish-after-report" {
+				npc.InvFirstItem = weapon
+			}
+			var packets []queuedPacket
+			base.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, remove, sequence int) int {
+				if recipient != 3 || sequence != server.ImportantPacketSequenced || related != nil {
+					t.Errorf("unexpected queue arguments recipient=%d sequence=%d related=%p", recipient, sequence, related)
+				}
+				packets = append(packets, queuedPacket{Bytes: hex.EncodeToString(packet), Remove: remove})
+				switch {
+				case tc.Inventory == "publish-after-report" && netmsg.Op(packet[0]) == netmsg.MSG_REPORT_NPC:
+					npc.InvFirstItem = armor
+				case tc.Inventory == "truncate-after-weapon" && netmsg.Op(packet[0]) == netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP:
+					weapon.InvNextItem = nil
+				}
+				return 0x1234
+			}
+			game.netSendReportNPCNative4D93A0(3, npc)
+			if !reflect.DeepEqual(packets, tc.Packets) {
+				t.Errorf("queued NPC packets = %+v, want original %+v", packets, tc.Packets)
+			}
+		})
 	}
 }
 

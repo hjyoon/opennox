@@ -1,0 +1,28 @@
+{
+  "original_sha256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "range_sha256": {
+    "0x4d93a0": "a71303550ef2ae1b25c76eb298e8b2dcf7b418d34e3882faf966d04cf6451325",
+    "0x4d82f0": "01b18079e9f1e51cdbcea46046055bb544dad09da18a94244e1710f9474870f7"
+  },
+  "entry_counts": {
+    "0x4d93a0": 13,
+    "0x4e5390": 35,
+    "0x4d82f0": 22
+  },
+  "rgb_hex": "a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2",
+  "rows": [
+    {"name": "dynamic", "object_class": 2, "net_code": 4660, "extent": 87, "poison": 0, "inventory": "standard", "packets": [{"bytes": "693412a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50341200010000", "remove": 0}, {"bytes": "4f341200020000", "remove": 0}]},
+    {"name": "poison marker one", "object_class": 2, "net_code": 28963, "extent": 87, "poison": 1, "inventory": "standard", "packets": [{"bytes": "6923f1a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50237100010000", "remove": 0}, {"bytes": "4f237100020000", "remove": 0}]},
+    {"name": "poison marker high byte", "object_class": 2, "net_code": 32767, "extent": 32, "poison": 128, "inventory": "standard", "packets": [{"bytes": "69ffffa1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50ff7f00010000", "remove": 0}, {"bytes": "4fff7f00020000", "remove": 0}]},
+    {"name": "no equipment", "object_class": 2, "net_code": 274, "extent": 1, "poison": 0, "inventory": "empty", "packets": [{"bytes": "691201a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}]},
+    {"name": "publish inventory after report", "object_class": 2, "net_code": 386, "extent": 2, "poison": 0, "inventory": "publish-after-report", "packets": [{"bytes": "698201a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "4f820100020000", "remove": 0}]},
+    {"name": "reload next item after equipment", "object_class": 2, "net_code": 356, "extent": 3, "poison": 0, "inventory": "truncate-after-weapon", "packets": [{"bytes": "696401a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50640100010000", "remove": 0}]},
+    {"name": "persistent class", "object_class": 536870914, "net_code": 4964, "extent": 792, "poison": 0, "inventory": "standard", "packets": [{"bytes": "696413a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50641300010000", "remove": 0}, {"bytes": "4f641300020000", "remove": 0}]},
+    {"name": "persistent class poisoned", "object_class": 536870914, "net_code": 5989, "extent": 38, "poison": 255, "inventory": "standard", "packets": [{"bytes": "696597a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50651700010000", "remove": 0}, {"bytes": "4f651700020000", "remove": 0}]},
+    {"name": "immobile class", "object_class": 4194306, "net_code": 4432, "extent": 16722, "poison": 0, "inventory": "standard", "packets": [{"bytes": "695011a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50501100010000", "remove": 0}, {"bytes": "4f501100020000", "remove": 0}]},
+    {"name": "immobile class poisoned", "object_class": 4194306, "net_code": 9233, "extent": 50, "poison": 1, "inventory": "standard", "packets": [{"bytes": "6911a4a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50112400010000", "remove": 0}, {"bytes": "4f112400020000", "remove": 0}]},
+    {"name": "wide extent", "object_class": 2, "net_code": 9040, "extent": 35073, "poison": 0, "inventory": "standard", "packets": [{"bytes": "695023a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50502300010000", "remove": 0}, {"bytes": "4f502300020000", "remove": 0}]},
+    {"name": "wide network word", "object_class": 2, "net_code": 65540, "extent": 118, "poison": 0, "inventory": "standard", "packets": [{"bytes": "690400a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50040000010000", "remove": 0}, {"bytes": "4f040000020000", "remove": 0}]},
+    {"name": "network word with high bit", "object_class": 2, "net_code": 34134, "extent": 153, "poison": 0, "inventory": "standard", "packets": [{"bytes": "695685a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2", "remove": 1}, {"bytes": "50568500010000", "remove": 0}, {"bytes": "4f568500020000", "remove": 0}]}
+  ]
+}

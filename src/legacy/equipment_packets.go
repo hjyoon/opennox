@@ -112,17 +112,8 @@ func reportInventoryDequip4D8590(recipient int32, item *server.Object) int32 {
 }
 
 func reportNPCEquipment4D93A0(recipient int32, unit *server.Object) uintptr {
-	payload := [21]byte{byte(netmsg.MSG_REPORT_NPC)}
-	code := uint16(unit.NetCode)
-	if unit.PoisonLevel != 0 {
-		code |= 0x8000
-	}
-	binary.LittleEndian.PutUint16(payload[1:], code)
 	update := (*server.MonsterUpdateData)(unit.UpdateData)
-	for i, color := range update.Color {
-		pos := 3 + i*3
-		payload[pos], payload[pos+1], payload[pos+2] = color.R, color.G, color.B
-	}
+	payload := server.NPCAppearancePayload_4D93A0(unit.NetCode, unit.PoisonLevel, update.Color)
 	result := uintptr(sendEquipmentPacket(recipient, payload[:], 1))
 	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
 		if item.Flags().Has(object.FlagEquipped) {

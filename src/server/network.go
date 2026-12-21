@@ -225,6 +225,22 @@ const (
 	ImportantExcludedIndexMask  = 0x7F // GAME.EXE 004E5214 removes the exclusion bit.
 )
 
+// NPCAppearancePayload_4D93A0 uses the raw NetCode WORD from 004D93B0.
+// GAME.EXE 004D93C9 sets bit 15 on a nonzero poison level.
+func NPCAppearancePayload_4D93A0(netCode uint32, poisonLevel byte, colors [6]Color3) [21]byte {
+	payload := [21]byte{byte(netmsg.MSG_REPORT_NPC)}
+	code := uint16(netCode)
+	if poisonLevel != 0 {
+		code |= 0x8000
+	}
+	binary.LittleEndian.PutUint16(payload[1:3], code)
+	for i, color := range colors {
+		pos := 3 + 3*i
+		payload[pos], payload[pos+1], payload[pos+2] = color.R, color.G, color.B
+	}
+	return payload
+}
+
 // QueueImportantPacket_4E5030 dispatches to the installed important packet queue.
 func (s *Server) QueueImportantPacket_4E5030(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected, sequenceMode int) int {
 	return s.NetSendPacketXxx(recipient, packet, relatedObject, removeIfDisconnected, sequenceMode)

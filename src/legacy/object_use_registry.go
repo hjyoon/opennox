@@ -114,7 +114,7 @@ func Get_nox_xxx_useAbilityReward_53FAE0() unsafe.Pointer {
 	return objectUseIDs.AbilityReward
 }
 
-func Get_sub_53F930() unsafe.Pointer {
+func FieldGuideUseCallback_53F930() unsafe.Pointer {
 	return objectUseIDs.FieldGuide
 }
 
@@ -150,4 +150,9 @@ func useAbilityRewardLegacy53FAE0(owner, item *server.Object) int32 {
 
 func useFieldGuideLegacy53F930(owner, item *server.Object) int32 {
 	return GetServer().UseFieldGuide53F930(owner, item)
+}
+
+// Deprecated: Use FieldGuideUseCallback_53F930.
+func Get_sub_53F930() unsafe.Pointer {
+	return FieldGuideUseCallback_53F930()
 }

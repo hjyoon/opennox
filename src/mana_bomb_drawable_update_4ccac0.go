@@ -106,7 +106,7 @@ func spawnManaBombOrb_499520(typ int, route *[4]uint16, direction uint16, revers
 	effect.OrbitParameters = uint32(length) | uint32(byte(direction))<<16 | uint32(reverse)<<24
 	radius := byte(runtime.random(3, 10))
 	effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(radius) | uint32(fadeInterval)<<8 | uint32(fadeInterval)<<16
-	orb.ClientUpdateFuncPtr = legacy.Get_sub_4CA720()
+	orb.ClientUpdateFuncPtr = legacy.ManaBombOrbUpdateCallback_4CA720()
 	orb.EffectDirectionWord = orb.EffectDirectionWord&0xffff0000 | uint32(direction)
 	runtime.activate(orb)
 }

@@ -32,7 +32,7 @@ func (c *Client) cloudDrawableHooks4CE200() cloudDrawableHooks4CE200 {
 		random:       c.srv.Rand.Other.Int,
 		spawn:        c.LoadAndLinkDrawable_45A360,
 		activate:     c.Objs.LinkEvictableDrawable_45A110,
-		riseUpdate:   legacy.Get_sub_4CE340(),
+		riseUpdate:   legacy.CloudParticleRiseCallback_4CE340(),
 		decay:        c.Objs.ScheduleDrawableExpiry_49B950,
 		updateList:   c.Objs.LinkUpdatingDrawable_49BC80,
 		sightDestroy: c.Objs.LinkOffscreenCleanupDrawable_49BAB0,

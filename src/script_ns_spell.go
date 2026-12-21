@@ -163,7 +163,7 @@ func (s noxScriptNS) NewSpellUseItem(typ ns4.ObjTypeName, pos ns4.Positioner, na
 func (s noxScriptNS) NewFieldGuide(pos ns4.Positioner, creature string) ns4.Obj {
 	var data server.FieldGuideUseData
 	data.SetCreature(creature)
-	return newUseItem(s, "FieldGuide", pos, legacy.Get_sub_53F930(), false, data)
+	return newUseItem(s, "FieldGuide", pos, legacy.FieldGuideUseCallback_53F930(), false, data)
 }
 
 func (obj nsObj) AwardSpell(name nsp.Spell) bool {

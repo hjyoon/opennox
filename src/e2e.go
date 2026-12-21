@@ -6589,7 +6589,7 @@ func (sc *e2eScenario) AcquireFieldGuideFixture(creature, name string) {
 			e2eError(fmt.Errorf("field-guide fixture cannot create FieldGuide"))
 			return
 		}
-		if item.Use.Ptr != legacy.Get_sub_53F930() || item.UseData.Ptr == nil {
+		if item.Use.Ptr != legacy.FieldGuideUseCallback_53F930() || item.UseData.Ptr == nil {
 			e2eError(fmt.Errorf("field-guide fixture callbacks are unavailable: item=%p use=%p data=%p", item, item.Use.Ptr, item.UseData.Ptr))
 			return
 		}

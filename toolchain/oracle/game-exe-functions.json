@@ -3976,6 +3976,13 @@
       "purpose": "the exact one-byte NOP following the Quest preview initializer"
     },
     {
+      "name": "loadBriefingResources_44E410",
+      "address": "0x0044E410",
+      "size": 329,
+      "sha256": "52e8aec620317c97feba5b3f307265bc2d2a3b1b78ce64574834edcd562981ef",
+      "purpose": "Builds the chapter beginning and loss keys, writes the image, text, narration and music slots, and returns the stored credits text."
+    },
+    {
       "name": "sub_44E560",
       "address": "0x0044E560",
       "size": 208,
@@ -6186,6 +6193,13 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "the exact nine NOP bytes after the shop-table reset"
+    },
+    {
+      "name": "openClientShop_478FD0",
+      "address": "0x00478FD0",
+      "size": 279,
+      "sha256": "caf2b02afbed31a79daefc71db736b929222660992eee4769d3168c9cd0c1bd2",
+      "purpose": "Clears both shop greeting slots for an empty input key, otherwise stores the matched or fallback text and checks the separate voice reference after the portrait callback."
     },
     {
       "name": "sub_479300",
@@ -34900,6 +34914,13 @@
       "size": 39,
       "sha256": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c",
       "purpose": "temporarily select x87 truncate-toward-zero mode, store ST0 as a signed qword, restore the original control word, and return its EDX:EAX bits including integer-indefinite on invalid conversion"
+    },
+    {
+      "name": "tokenizeNPCDialogWideText_56755D",
+      "address": "0x0056755D",
+      "size": 167,
+      "sha256": "29d6e51ad24aa564048e4d9cd05e0a50eefaa5d60d0147157fba343a4ee965b9",
+      "purpose": "Tokenizes the original UTF-16 dialog body using the supplied CR and LF delimiters and the CRT thread record cursor."
     },
     {
       "name": "formatWideBuffer_5677C0",

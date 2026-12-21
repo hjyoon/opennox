@@ -28,9 +28,9 @@ func clientTradeStartShop(data []byte) {
 	for i := 0; i < len(title)-1; i++ {
 		title[i] = binary.LittleEndian.Uint16(data[4+2*i : 6+2*i])
 	}
-	intro := alloc.GoStringS(data[54:86])
+	introKey := alloc.GoStringS(data[54:86])
 	kind := int32(binary.LittleEndian.Uint16(data[2:4]))
-	openClientShop(&title[0], intro, kind)
+	openClientShop_478FD0(&title[0], introKey, kind)
 }
 
 func clientTradePacket(data []byte) int {

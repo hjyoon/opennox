@@ -44,6 +44,7 @@ type VoiceKey struct {
 	label    ID
 	variant  int
 	language int
+	present  bool
 }
 
 func (v Variant) VoiceKey() VoiceKey { return v.voiceKey }
@@ -160,8 +161,9 @@ func (tab *stringTable) indexEntries() {
 			tab.byID[id] = e
 		}
 		for j := range e.Vals {
-			if e.Vals[j].Str2 != "" {
-				e.Vals[j].voiceKey = VoiceKey{label: id, variant: j, language: tab.lang}
+			variant := &e.Vals[j]
+			if variant.Str2 != "" || variant.voiceKey.present {
+				variant.voiceKey = VoiceKey{label: id, variant: j, language: tab.lang, present: true}
 			}
 		}
 	}

@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -118,7 +117,7 @@ func openShopBuy(point ntype.Point32) {
 		clientShopItemAttrs(item), quantity, 0, shopBuyAction, itemAmountAction{})
 }
 
-func openClientShop(name *uint16, intro string, typeID int32) int32 {
+func openClientShop_478FD0(name *uint16, introKey string, typeID int32) int32 {
 	root := shopWindow
 	label := legacyWindowChildByID(root, 3810)
 	HideEscapeMenu_445C20()
@@ -135,8 +134,8 @@ func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	title := memmap.PtrUint16(0x5D4594, 1097300)
 	copyLegacyWide(title, name)
 	ownedServerWindowText(label, 16385, unsafe.Pointer(title), 0)
-	if intro != "" {
-		variant, _ := loadLocalizedVariant(strman.ID(intro), shopSource)
+	if introKey != "" {
+		variant := loadOriginalLocalizedVariant_40F1D0(introKey, shopSource)
 		shopDialogText.buy, shopDialogText.file = alloc.InternCString16(variant.Str), DialogFileRef_40F2A9(variant)
 	} else {
 		shopDialogText.buy, shopDialogText.file = nil, nil

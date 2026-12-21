@@ -17,7 +17,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
-func TestNPCDialogTextRows47A020(t *testing.T) {
+func newNPCDialogTestGUI(t *testing.T) (*noxrender.NoxRender, *gui.GUI) {
+	t.Helper()
 	// Each WCHAR advances two pixels, including the fallback glyph.
 	glyph := &noxfont.Bitmap{Rect: image.Rect(0, 0, 1, 8), Stride: 1, Pix: make([]byte, 8)}
 	bitmapFont := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: '?', EndChar: '?', Glyphs: []*noxfont.Bitmap{glyph}}}}
@@ -44,7 +45,11 @@ func TestNPCDialogTextRows47A020(t *testing.T) {
 	render.SetTabWidth(8)
 	g := gui.NewHigh(render)
 	t.Cleanup(g.DestroyAll)
+	return render, g
+}
 
+func TestNPCDialogTextRows47A020(t *testing.T) {
+	render, g := newNPCDialogTestGUI(t)
 	for _, tc := range []struct {
 		name, text string
 		width      int

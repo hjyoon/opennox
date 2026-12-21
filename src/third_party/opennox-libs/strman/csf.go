@@ -129,6 +129,9 @@ func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) er
 					if _, err := io.ReadFull(f, str); err != nil {
 						return err
 					}
+					// 0040FABA allocates a voice reference for a nonzero length,
+					// even if the first filename byte is the terminator.
+					r.voiceKey.present = true
 					r.Str2, _, _ = strings.Cut(string(str), "\x00")
 				}
 			}

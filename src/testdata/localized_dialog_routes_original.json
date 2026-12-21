@@ -1,0 +1,1641 @@
+{
+  "executableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "emptyVoiceRecordsDistinct": true,
+  "catalogs": {
+    "configured": "IEZTQwMAAAAQAAAAFQAAAAAAAAAIAAAAIExCTAEAAAANAAAAUm91dGVzOlNpbmdsZVdydFMHAAAAkP+R/5r/3/+N/5D/iP8LAAAAU2hhcmVkVm9pY2UgTEJMAwAAAAsAAABSb3V0ZXM6TWFueSBydFMVAAAAmf+W/43/jP+L/9//jf+Q/4j/8v/1/5n/lv+N/4z/i//f/4v/nv+W/5P/V3J0UwkAAACnSwc23//7NvX/G02zON//+zYLAAAAU2Vjb25kVm9pY2VXUlRTDAAAAHQAaABpAHIAZAAAAGgAaQBkAGQAZQBuABIAAABTaGFyZWRWb2ljZQBzdWZmaXggTEJMAQAAABAAAABSb3V0ZXM6RW1wdHlUZXh0V3J0UwAAAAANAAAAVGV4dGxlc3NWb2ljZSBMQkwBAAAAEAAAAFJvdXRlczpaZXJvVm9pY2VXcnRTBgAAAJH/kP/f/5z/iv+a/wAAAAAgTEJMAQAAABEAAABSb3V0ZXM6RW1wdHlWb2ljZVdydFMgAAAAmv+S/4//i/+G/9//j/+e/4v/l//f/4z/i/+W/5P/k//f/5f/nv+M/9//nv/f/43/mv+Z/5r/jf+a/5H/nP+a/wcAAAAAc3VmZml4IExCTAEAAAAWAAAAUm91dGVzOkVtcHR5Vm9pY2VPdGhlcldydFMTAAAAm/+W/5n/mf+a/43/mv+R/4v/3/+N/5r/mf+a/43/mv+R/5z/mv8HAAAAAHN1ZmZpeCBMQkwBAAAADgAAAEdVSURsZy5jOkxvY2FsV3J0UwwAAACx/6//vP/S/4z/j/+a/5z/lv+Z/5b/nP8IAAAATlBDVm9pY2UgTEJMAQAAAA8AAABHVUlTaG9wLmM6TG9jYWxXcnRTDQAAAIz/l/+Q/4//0v+M/4//mv+c/5b/mf+W/5z/CQAAAFNob3BWb2ljZSBMQkwBAAAACgAAAEdVSVNob3AuYzpXcnRTIQAAAJr/kv+P/4v/hv/f/5T/mv+G/9//kv+K/4z/i//f/53/hv+P/57/jP+M/9//jP+X/5D/j//f/5P/kP+Q/5T/iv+P/wkAAABTa2lwVm9pY2UgTEJMAgAAAA8AAABEaWFsb2cud25kOkRvbmVXcnRTBwAAAJP/nv+d/5r/k//S/7v/FQAAAE5ldmVyUXVldWVCdXR0b25Wb2ljZVdydFMIAAAAk/+e/53/mv+T/9L/u//N/xUAAABOZXZlclF1ZXVlQnV0dG9uVm9pY2UgTEJMAgAAAA8AAABEaWFsb2cud25kOk5leHQgcnRTBwAAAJP/nv+d/5r/k//S/7H/IHJ0UwgAAACT/57/nf+a/5P/0v+x/83/IExCTAIAAAAdAAAAQnJpZWZpbmc6V2FycmlvckNoYXB0ZXJCZWdpbjFXcnRTCQAAAKj/nv+N/43/lv+Q/43/3/++/wgAAABDaGFwdGVyQVdydFMJAAAAqP+e/43/jf+W/5D/jf/f/73/CAAAAENoYXB0ZXJCIExCTAEAAAAcAAAAQnJpZWZpbmc6V2FycmlvckNoYXB0ZXJMb3NzMVdydFMMAAAAqP+e/43/jf+W/5D/jf/f/5P/kP+M/4v/AAAAACBMQkwBAAAAHgAAAEJyaWVmaW5nOkNvbmp1cmVyQ2hhcHRlckJlZ2luMVdydFMGAAAAjP+K/5L/kv+Q/5H/AQAAAAAgTEJMAQAAABsAAABCcmllZmluZzpXaXphcmRDaGFwdGVyTG9zczIgcnRTCwAAAKj/lv+F/57/jf+b/9//k/+Q/4z/jP8gTEJMAQAAAAsAAABOb3g6Q3JlZGl0c1dydFMDAAAAmv+R/5v/EgAAAFVudXNlZENyZWRpdHNWb2ljZQ==",
+    "no buttons": "IEZTQwMAAAAOAAAAEQAAAAAAAAAIAAAAIExCTAEAAAANAAAAUm91dGVzOlNpbmdsZVdydFMHAAAAkP+R/5r/3/+N/5D/iP8LAAAAU2hhcmVkVm9pY2UgTEJMAwAAAAsAAABSb3V0ZXM6TWFueSBydFMVAAAAmf+W/43/jP+L/9//jf+Q/4j/8v/1/5n/lv+N/4z/i//f/4v/nv+W/5P/V3J0UwkAAACnSwc23//7NvX/G02zON//+zYLAAAAU2Vjb25kVm9pY2VXUlRTDAAAAHQAaABpAHIAZAAAAGgAaQBkAGQAZQBuABIAAABTaGFyZWRWb2ljZQBzdWZmaXggTEJMAQAAABAAAABSb3V0ZXM6RW1wdHlUZXh0V3J0UwAAAAANAAAAVGV4dGxlc3NWb2ljZSBMQkwBAAAAEAAAAFJvdXRlczpaZXJvVm9pY2VXcnRTBgAAAJH/kP/f/5z/iv+a/wAAAAAgTEJMAQAAABEAAABSb3V0ZXM6RW1wdHlWb2ljZVdydFMgAAAAmv+S/4//i/+G/9//j/+e/4v/l//f/4z/i/+W/5P/k//f/5f/nv+M/9//nv/f/43/mv+Z/5r/jf+a/5H/nP+a/wcAAAAAc3VmZml4IExCTAEAAAAWAAAAUm91dGVzOkVtcHR5Vm9pY2VPdGhlcldydFMTAAAAm/+W/5n/mf+a/43/mv+R/4v/3/+N/5r/mf+a/43/mv+R/5z/mv8HAAAAAHN1ZmZpeCBMQkwBAAAADgAAAEdVSURsZy5jOkxvY2FsV3J0UwwAAACx/6//vP/S/4z/j/+a/5z/lv+Z/5b/nP8IAAAATlBDVm9pY2UgTEJMAQAAAA8AAABHVUlTaG9wLmM6TG9jYWxXcnRTDQAAAIz/l/+Q/4//0v+M/4//mv+c/5b/mf+W/5z/CQAAAFNob3BWb2ljZSBMQkwBAAAACgAAAEdVSVNob3AuYzpXcnRTIQAAAJr/kv+P/4v/hv/f/5T/mv+G/9//kv+K/4z/i//f/53/hv+P/57/jP+M/9//jP+X/5D/j//f/5P/kP+Q/5T/iv+P/wkAAABTa2lwVm9pY2UgTEJMAgAAAB0AAABCcmllZmluZzpXYXJyaW9yQ2hhcHRlckJlZ2luMVdydFMJAAAAqP+e/43/jf+W/5D/jf/f/77/CAAAAENoYXB0ZXJBV3J0UwkAAACo/57/jf+N/5b/kP+N/9//vf8IAAAAQ2hhcHRlckIgTEJMAQAAABwAAABCcmllZmluZzpXYXJyaW9yQ2hhcHRlckxvc3MxV3J0UwwAAACo/57/jf+N/5b/kP+N/9//k/+Q/4z/i/8AAAAAIExCTAEAAAAeAAAAQnJpZWZpbmc6Q29uanVyZXJDaGFwdGVyQmVnaW4xV3J0UwYAAACM/4r/kv+S/5D/kf8BAAAAACBMQkwBAAAAGwAAAEJyaWVmaW5nOldpemFyZENoYXB0ZXJMb3NzMiBydFMLAAAAqP+W/4X/nv+N/5v/3/+T/5D/jP+M/yBMQkwBAAAACwAAAE5veDpDcmVkaXRzV3J0UwMAAACa/5H/m/8SAAAAVW51c2VkQ3JlZGl0c1ZvaWNl"
+  },
+  "npc": [
+    {
+      "catalog": "configured",
+      "key": "Routes:Single",
+      "flags": 0,
+      "seed": 14,
+      "body": "one row",
+      "rows": [
+        "one row"
+      ],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 15,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Many",
+      "flags": 1,
+      "seed": 0,
+      "body": "third",
+      "rows": [
+        "third"
+      ],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 2,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Many",
+      "flags": 3,
+      "seed": 127,
+      "body": "first row\r\nfirst tail",
+      "rows": [
+        "first row",
+        "first tail"
+      ],
+      "buttons": [
+        "label-D2",
+        "label-N"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 130,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Many",
+      "flags": 2,
+      "seed": 5,
+      "body": "둘째 줄\n다음 줄",
+      "rows": [
+        "둘째 줄",
+        "다음 줄"
+      ],
+      "buttons": [
+        "label-D2",
+        "label-N2"
+      ],
+      "voice": "SecondVoice",
+      "queued": [
+        [
+          "SecondVoice",
+          100
+        ]
+      ],
+      "nextRNG": 8,
+      "request": "SecondVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Many",
+      "flags": 2,
+      "seed": 4095,
+      "body": "third",
+      "rows": [
+        "third"
+      ],
+      "buttons": [
+        "label-D",
+        "label-N"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 2,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyText",
+      "flags": 3,
+      "seed": 1,
+      "body": "",
+      "rows": [],
+      "buttons": [
+        "label-D",
+        "label-N2"
+      ],
+      "voice": "TextlessVoice",
+      "queued": [
+        [
+          "TextlessVoice",
+          100
+        ]
+      ],
+      "nextRNG": 3,
+      "request": "TextlessVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:ZeroVoice",
+      "flags": 1,
+      "seed": 0,
+      "body": "no cue",
+      "rows": [
+        "no cue"
+      ],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 1,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyVoice",
+      "flags": 2,
+      "seed": 14,
+      "body": "empty path still has a reference",
+      "rows": [
+        "empty path still has a reference"
+      ],
+      "buttons": [
+        "label-D",
+        "label-N2"
+      ],
+      "voice": "",
+      "queued": [
+        [
+          "",
+          100
+        ]
+      ],
+      "nextRNG": 16,
+      "request": "",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyVoiceOther",
+      "flags": 3,
+      "seed": 14,
+      "body": "different reference",
+      "rows": [
+        "different reference"
+      ],
+      "buttons": [
+        "label-D",
+        "label-N2"
+      ],
+      "voice": "",
+      "queued": [
+        [
+          "",
+          100
+        ]
+      ],
+      "nextRNG": 16,
+      "request": "",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Local",
+      "flags": 0,
+      "seed": 127,
+      "body": "NPC-specific",
+      "rows": [
+        "NPC-specific"
+      ],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": "NPCVoice",
+      "queued": [
+        [
+          "NPCVoice",
+          100
+        ]
+      ],
+      "nextRNG": 128,
+      "request": "NPCVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "BareMissing",
+      "flags": 3,
+      "seed": 4095,
+      "body": "BareMissing",
+      "rows": [
+        "BareMissing"
+      ],
+      "buttons": [
+        "label-D",
+        "label-N"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 1,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Missing",
+      "flags": 2,
+      "seed": 4095,
+      "body": "Routes:Missing",
+      "rows": [
+        "Routes:Missing"
+      ],
+      "buttons": [
+        "label-D",
+        "label-N"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 1,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "",
+      "flags": 1,
+      "seed": 1,
+      "body": "",
+      "rows": [],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 2,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Single\u0000next",
+      "flags": 0,
+      "seed": 1,
+      "body": "one row",
+      "rows": [
+        "one row"
+      ],
+      "buttons": [
+        "label-D"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 2,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "no buttons",
+      "key": "Routes:Many",
+      "flags": 0,
+      "seed": 1,
+      "body": "third",
+      "rows": [
+        "third"
+      ],
+      "buttons": [
+        "Dialog.wnd:Done"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 2,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "no buttons",
+      "key": "Routes:Many",
+      "flags": 3,
+      "seed": 4095,
+      "body": "third",
+      "rows": [
+        "third"
+      ],
+      "buttons": [
+        "Dialog.wnd:Done",
+        "Dialog.wnd:Next"
+      ],
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 0,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "unloaded",
+      "key": "Routes:Many",
+      "flags": 0,
+      "seed": 0,
+      "body": "***FATAL*** String Manager failed to initilaized properly",
+      "rows": [
+        "***FATAL*** String Manager failed to initilaized properly"
+      ],
+      "buttons": [
+        "***FATAL*** String Manager failed to initilaized properly"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 0,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "unloaded",
+      "key": "",
+      "flags": 3,
+      "seed": 0,
+      "body": "***FATAL*** String Manager failed to initilaized properly",
+      "rows": [
+        "***FATAL*** String Manager failed to initilaized properly"
+      ],
+      "buttons": [
+        "***FATAL*** String Manager failed to initilaized properly",
+        "***FATAL*** String Manager failed to initilaized properly"
+      ],
+      "voice": null,
+      "queued": [
+        [
+          null,
+          100
+        ]
+      ],
+      "nextRNG": 0,
+      "request": "PreviousVoice",
+      "volume": 81
+    }
+  ],
+  "shop": [
+    {
+      "catalog": "configured",
+      "key": "",
+      "seed": 127,
+      "text": null,
+      "voice": null,
+      "queued": [],
+      "nextRNG": 127,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "\u0000Routes:Single",
+      "seed": 4095,
+      "text": null,
+      "voice": null,
+      "queued": [],
+      "nextRNG": 4095,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Single",
+      "seed": 127,
+      "text": "one row",
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 127,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Many",
+      "seed": 4095,
+      "text": "third",
+      "voice": "SharedVoice",
+      "queued": [
+        [
+          "SharedVoice",
+          100
+        ]
+      ],
+      "nextRNG": 0,
+      "request": "SharedVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyText",
+      "seed": 127,
+      "text": "",
+      "voice": "TextlessVoice",
+      "queued": [
+        [
+          "TextlessVoice",
+          100
+        ]
+      ],
+      "nextRNG": 127,
+      "request": "TextlessVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:ZeroVoice",
+      "seed": 4095,
+      "text": "no cue",
+      "voice": null,
+      "queued": [],
+      "nextRNG": 4095,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyVoice",
+      "seed": 127,
+      "text": "empty path still has a reference",
+      "voice": "",
+      "queued": [
+        [
+          "",
+          100
+        ]
+      ],
+      "nextRNG": 127,
+      "request": "",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:EmptyVoiceOther",
+      "seed": 4095,
+      "text": "different reference",
+      "voice": "",
+      "queued": [
+        [
+          "",
+          100
+        ]
+      ],
+      "nextRNG": 4095,
+      "request": "",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "Local",
+      "seed": 127,
+      "text": "shop-specific",
+      "voice": "ShopVoice",
+      "queued": [
+        [
+          "ShopVoice",
+          100
+        ]
+      ],
+      "nextRNG": 127,
+      "request": "ShopVoice",
+      "volume": 100
+    },
+    {
+      "catalog": "configured",
+      "key": "BareMissing",
+      "seed": 4095,
+      "text": "BareMissing",
+      "voice": null,
+      "queued": [],
+      "nextRNG": 4095,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "key": "Routes:Missing",
+      "seed": 127,
+      "text": "Routes:Missing",
+      "voice": null,
+      "queued": [],
+      "nextRNG": 127,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "unloaded",
+      "key": "",
+      "seed": 127,
+      "text": null,
+      "voice": null,
+      "queued": [],
+      "nextRNG": 127,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "unloaded",
+      "key": "Routes:Single",
+      "seed": 4095,
+      "text": "***FATAL*** String Manager failed to initilaized properly",
+      "voice": null,
+      "queued": [],
+      "nextRNG": 4095,
+      "request": "PreviousVoice",
+      "volume": 81
+    }
+  ],
+  "briefing": [
+    {
+      "catalog": "configured",
+      "seed": 14,
+      "records": [
+        {
+          "key": "Briefing:WarriorChapterBegin1",
+          "text": "Warrior A",
+          "voice": "ChapterA"
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss1",
+          "text": "Warrior lost",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin1",
+          "text": "Briefing:WizardChapterBegin1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss1",
+          "text": "Briefing:WizardChapterLoss1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin1",
+          "text": "summon",
+          "voice": ""
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss1",
+          "text": "Briefing:ConjurerChapterLoss1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin2",
+          "text": "Briefing:WarriorChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss2",
+          "text": "Briefing:WarriorChapterLoss2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin2",
+          "text": "Briefing:WizardChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss2",
+          "text": "Wizard loss",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin2",
+          "text": "Briefing:ConjurerChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss2",
+          "text": "Briefing:ConjurerChapterLoss2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin3",
+          "text": "Briefing:WarriorChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss3",
+          "text": "Briefing:WarriorChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin3",
+          "text": "Briefing:WizardChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss3",
+          "text": "Briefing:WizardChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin3",
+          "text": "Briefing:ConjurerChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss3",
+          "text": "Briefing:ConjurerChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin4",
+          "text": "Briefing:WarriorChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss4",
+          "text": "Briefing:WarriorChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin4",
+          "text": "Briefing:WizardChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss4",
+          "text": "Briefing:WizardChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin4",
+          "text": "Briefing:ConjurerChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss4",
+          "text": "Briefing:ConjurerChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin5",
+          "text": "Briefing:WarriorChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss5",
+          "text": "Briefing:WarriorChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin5",
+          "text": "Briefing:WizardChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss5",
+          "text": "Briefing:WizardChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin5",
+          "text": "Briefing:ConjurerChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss5",
+          "text": "Briefing:ConjurerChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin6",
+          "text": "Briefing:WarriorChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss6",
+          "text": "Briefing:WarriorChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin6",
+          "text": "Briefing:WizardChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss6",
+          "text": "Briefing:WizardChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin6",
+          "text": "Briefing:ConjurerChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss6",
+          "text": "Briefing:ConjurerChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin7",
+          "text": "Briefing:WarriorChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss7",
+          "text": "Briefing:WarriorChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin7",
+          "text": "Briefing:WizardChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss7",
+          "text": "Briefing:WizardChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin7",
+          "text": "Briefing:ConjurerChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss7",
+          "text": "Briefing:ConjurerChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin8",
+          "text": "Briefing:WarriorChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss8",
+          "text": "Briefing:WarriorChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin8",
+          "text": "Briefing:WizardChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss8",
+          "text": "Briefing:WizardChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin8",
+          "text": "Briefing:ConjurerChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss8",
+          "text": "Briefing:ConjurerChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin9",
+          "text": "Briefing:WarriorChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss9",
+          "text": "Briefing:WarriorChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin9",
+          "text": "Briefing:WizardChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss9",
+          "text": "Briefing:WizardChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin9",
+          "text": "Briefing:ConjurerChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss9",
+          "text": "Briefing:ConjurerChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin10",
+          "text": "Briefing:WarriorChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss10",
+          "text": "Briefing:WarriorChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin10",
+          "text": "Briefing:WizardChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss10",
+          "text": "Briefing:WizardChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin10",
+          "text": "Briefing:ConjurerChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss10",
+          "text": "Briefing:ConjurerChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin11",
+          "text": "Briefing:WarriorChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss11",
+          "text": "Briefing:WarriorChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin11",
+          "text": "Briefing:WizardChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss11",
+          "text": "Briefing:WizardChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin11",
+          "text": "Briefing:ConjurerChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss11",
+          "text": "Briefing:ConjurerChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Nox:Credits",
+          "text": "end",
+          "voice": "UnusedCreditsVoice"
+        }
+      ],
+      "nextRNG": 15,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "configured",
+      "seed": 4095,
+      "records": [
+        {
+          "key": "Briefing:WarriorChapterBegin1",
+          "text": "Warrior A",
+          "voice": "ChapterA"
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss1",
+          "text": "Warrior lost",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin1",
+          "text": "Briefing:WizardChapterBegin1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss1",
+          "text": "Briefing:WizardChapterLoss1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin1",
+          "text": "summon",
+          "voice": ""
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss1",
+          "text": "Briefing:ConjurerChapterLoss1",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin2",
+          "text": "Briefing:WarriorChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss2",
+          "text": "Briefing:WarriorChapterLoss2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin2",
+          "text": "Briefing:WizardChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss2",
+          "text": "Wizard loss",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin2",
+          "text": "Briefing:ConjurerChapterBegin2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss2",
+          "text": "Briefing:ConjurerChapterLoss2",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin3",
+          "text": "Briefing:WarriorChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss3",
+          "text": "Briefing:WarriorChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin3",
+          "text": "Briefing:WizardChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss3",
+          "text": "Briefing:WizardChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin3",
+          "text": "Briefing:ConjurerChapterBegin3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss3",
+          "text": "Briefing:ConjurerChapterLoss3",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin4",
+          "text": "Briefing:WarriorChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss4",
+          "text": "Briefing:WarriorChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin4",
+          "text": "Briefing:WizardChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss4",
+          "text": "Briefing:WizardChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin4",
+          "text": "Briefing:ConjurerChapterBegin4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss4",
+          "text": "Briefing:ConjurerChapterLoss4",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin5",
+          "text": "Briefing:WarriorChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss5",
+          "text": "Briefing:WarriorChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin5",
+          "text": "Briefing:WizardChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss5",
+          "text": "Briefing:WizardChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin5",
+          "text": "Briefing:ConjurerChapterBegin5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss5",
+          "text": "Briefing:ConjurerChapterLoss5",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin6",
+          "text": "Briefing:WarriorChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss6",
+          "text": "Briefing:WarriorChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin6",
+          "text": "Briefing:WizardChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss6",
+          "text": "Briefing:WizardChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin6",
+          "text": "Briefing:ConjurerChapterBegin6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss6",
+          "text": "Briefing:ConjurerChapterLoss6",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin7",
+          "text": "Briefing:WarriorChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss7",
+          "text": "Briefing:WarriorChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin7",
+          "text": "Briefing:WizardChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss7",
+          "text": "Briefing:WizardChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin7",
+          "text": "Briefing:ConjurerChapterBegin7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss7",
+          "text": "Briefing:ConjurerChapterLoss7",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin8",
+          "text": "Briefing:WarriorChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss8",
+          "text": "Briefing:WarriorChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin8",
+          "text": "Briefing:WizardChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss8",
+          "text": "Briefing:WizardChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin8",
+          "text": "Briefing:ConjurerChapterBegin8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss8",
+          "text": "Briefing:ConjurerChapterLoss8",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin9",
+          "text": "Briefing:WarriorChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss9",
+          "text": "Briefing:WarriorChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin9",
+          "text": "Briefing:WizardChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss9",
+          "text": "Briefing:WizardChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin9",
+          "text": "Briefing:ConjurerChapterBegin9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss9",
+          "text": "Briefing:ConjurerChapterLoss9",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin10",
+          "text": "Briefing:WarriorChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss10",
+          "text": "Briefing:WarriorChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin10",
+          "text": "Briefing:WizardChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss10",
+          "text": "Briefing:WizardChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin10",
+          "text": "Briefing:ConjurerChapterBegin10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss10",
+          "text": "Briefing:ConjurerChapterLoss10",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin11",
+          "text": "Briefing:WarriorChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss11",
+          "text": "Briefing:WarriorChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin11",
+          "text": "Briefing:WizardChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss11",
+          "text": "Briefing:WizardChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin11",
+          "text": "Briefing:ConjurerChapterBegin11",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss11",
+          "text": "Briefing:ConjurerChapterLoss11",
+          "voice": null
+        },
+        {
+          "key": "Nox:Credits",
+          "text": "end",
+          "voice": "UnusedCreditsVoice"
+        }
+      ],
+      "nextRNG": 0,
+      "request": "PreviousVoice",
+      "volume": 81
+    },
+    {
+      "catalog": "unloaded",
+      "seed": 127,
+      "records": [
+        {
+          "key": "Briefing:WarriorChapterBegin1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss1",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss2",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss3",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss4",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss5",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss6",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss7",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss8",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss9",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss10",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterBegin11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WarriorChapterLoss11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterBegin11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:WizardChapterLoss11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterBegin11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Briefing:ConjurerChapterLoss11",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        },
+        {
+          "key": "Nox:Credits",
+          "text": "***FATAL*** String Manager failed to initilaized properly",
+          "voice": null
+        }
+      ],
+      "nextRNG": 127,
+      "request": "PreviousVoice",
+      "volume": 81
+    }
+  ]
+}

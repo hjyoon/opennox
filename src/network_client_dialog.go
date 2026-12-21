@@ -3,8 +3,6 @@ package opennox
 import (
 	"encoding/binary"
 
-	"github.com/opennox/libs/strman"
-
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -24,12 +22,12 @@ func receiveClientDialogPacket_48EA70(data []byte) int {
 			return -1
 		}
 		if nox_client_isConnected() {
-			str := strman.ID(alloc.GoStringS(data[2:34]))
+			textKey := alloc.GoStringS(data[2:34])
 			title := alloc.GoString16B(data[34:98])
 			snd := sound.ID(binary.LittleEndian.Uint32(data[98:]))
 			pic := alloc.GoStringS(data[102:134])
 			flags := server.DialogFlags(data[134])
-			guiOpenNPCDialogID(title, snd, str, pic, flags)
+			showNPCDialog_479D30(title, snd, textKey, pic, flags)
 			if pl := getCurPlayer(); pl != nil {
 				legacy.SetPlayerStatus_4174F0(pl, 512)
 			}

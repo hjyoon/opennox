@@ -1,7 +1,8 @@
 package legacy
 
 import (
-	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 	"unsafe"
 
@@ -23,7 +24,15 @@ func TestBriefingResources44E410ReadClassNameForEachVariant(t *testing.T) {
 	const creditsImage = 0x69F4B4 - 0x5D4594
 	const dataBase = 0x587000
 	const stateBase = 0x5D4594
-	world := server.NewHigh(nil, nil, strman.New())
+	strings := strman.New()
+	path := filepath.Join(t.TempDir(), "briefing.csf.json")
+	if err := os.WriteFile(path, []byte(`{"entries":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := strings.ReadJSON(path); err != nil {
+		t.Fatal(err)
+	}
+	world := server.NewHigh(nil, nil, strings)
 	t.Cleanup(world.Close)
 	markers, free := alloc.NewHigh([67]byte{})
 	t.Cleanup(free)
@@ -87,7 +96,7 @@ func TestBriefingResources44E410ReadClassNameForEachVariant(t *testing.T) {
 			for variant := range 2 {
 				index := 6*(chapter-1) + 2*class + variant
 				offset := recordBase + uintptr(32*(11*class+chapter-1)+16*variant)
-				wantText := fmt.Sprintf("MISSING:'Briefing:%s'", images[index])
+				wantText := "Briefing:" + images[index]
 				if got := readText(offset + 4); got != wantText {
 					t.Errorf("briefing record %#x text = %q, want %q", offset, got, wantText)
 				}
@@ -100,12 +109,12 @@ func TestBriefingResources44E410ReadClassNameForEachVariant(t *testing.T) {
 			}
 		}
 	}
-	if got := readText(creditsImage + 4); got != "MISSING:'Nox:Credits'" {
+	if got := readText(creditsImage + 4); got != "Nox:Credits" {
 		t.Errorf("credits text = %q", got)
 	}
 	*firstName = unsafe.Pointer(alloc.InternCString("Epsilon"))
 	loadBriefingResources_44E410(false)
-	if len(images) != 67 || readText(recordBase+4) != "MISSING:'Briefing:EpsilonChapterBegin1'" ||
+	if len(images) != 67 || readText(recordBase+4) != "Briefing:EpsilonChapterBegin1" ||
 		*memmap.PtrPtr(stateBase, recordBase) != unsafe.Pointer(&markers[0]) || memmap.Uint32(stateBase, recordBase+12) != 1 {
 		t.Error("refreshing the briefing text must retain cached art and music")
 	}

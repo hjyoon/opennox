@@ -40,6 +40,7 @@ const (
 	modalDialogFlagsOffset_69F0B4  = 830240
 	npcDialogSavedHUDOffset_5AC75C = 153436
 	npcDialogSoundIDOffset_6E6A5C  = 1123528
+	npcDialogStringsFile_5AC834    = `C:\NoxPost\src\client\Gui\GUIDlg.c`
 )
 
 var (
@@ -349,15 +350,7 @@ func closeNPCDialog_47A1F0() {
 	}
 }
 
-func guiOpenNPCDialogID(title string, voiceSound sound.ID, textID strman.ID, portraitName string, flags server.DialogFlags) {
-	showNPCDialog_479D30(title, voiceSound, portraitName, flags, func() string {
-		variant, _ := noxClient.Server.LocalizedVariant_40F1D0(textID, "GUIDlg.c")
-		*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant))
-		return variant.Str
-	})
-}
-
-func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string, flags server.DialogFlags, loadText func() string) {
+func showNPCDialog_479D30(title string, voiceSound sound.ID, textKey, portraitName string, flags server.DialogFlags) {
 	c := noxClient
 	root := legacy.NPCDialogWindow_6E6A58()
 	textList := root.ChildByID(gui.NPCDialogTextListID)
@@ -368,7 +361,11 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	// 00479DAF fills the text before loading the portrait.
 	root = legacy.NPCDialogWindow_6E6A58()
 	root.SetPos(videoCanvasSize().Sub(root.Size()))
-	appendNPCDialogTextRows_47A020(c.r.NoxRender, root.ChildByID(gui.NPCDialogTextListID), loadText)
+	appendNPCDialogTextRows_47A020(c.r.NoxRender, root.ChildByID(gui.NPCDialogTextListID), func() string {
+		variant := c.Server.OriginalLocalizedVariant_40F1D0(textKey, npcDialogStringsFile_5AC834)
+		*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(legacy.DialogFileRef_40F2A9(variant))
+		return variant.Str
+	})
 	portrait := loadNamedImage_42F970(portraitName)
 	legacy.NPCDialogWindow_6E6A58().ChildByID(npcDialogPortraitID).DrawData().SetBackgroundImage(portrait)
 	titleControl.DispatchWindowMessage(&gui.StaticTextSetText{Str: title})
@@ -392,7 +389,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 		noButton.Hide()
 	}
 	doneButton := root.ChildByID(gui.NPCDialogDoneButtonID)
-	doneLabel := c.Strings().GetStringInFile("Dialog.wnd:Done", "GUIDlg.c")
+	doneLabel := c.Server.OriginalLocalizedText_40F1D0("Dialog.wnd:Done", npcDialogStringsFile_5AC834)
 	setWindowText_46AEE0(doneButton, doneLabel)
 	doneButton.SetEnabled(true)
 	doneButton.Show()
@@ -403,7 +400,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	setNPCDialogWindowY479D30(repeatButton, 65)
 	if flags&server.DialogNext != 0 {
 		nextButton := root.ChildByID(gui.NPCDialogDoneButtonID)
-		nextLabel := c.Strings().GetStringInFile("Dialog.wnd:Next", "GUIDlg.c")
+		nextLabel := c.Server.OriginalLocalizedText_40F1D0("Dialog.wnd:Next", npcDialogStringsFile_5AC834)
 		setWindowText_46AEE0(nextButton, nextLabel)
 	}
 	legacy.CloseInventoryTray_467C10()

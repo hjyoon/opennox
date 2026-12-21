@@ -18,3 +18,7 @@ func loadLocalizedVariant(id strman.ID, source string) (strman.Variant, bool) {
 func loadOriginalLocalizedString_40F1D0(key, source string) *uint16 {
 	return alloc.InternCString16(GetServer().S().OriginalLocalizedText_40F1D0(key, source))
 }
+
+func loadOriginalLocalizedVariant_40F1D0(key, source string) strman.Variant {
+	return GetServer().S().OriginalLocalizedVariant_40F1D0(key, source)
+}

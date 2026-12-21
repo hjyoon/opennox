@@ -5,8 +5,6 @@ import (
 	"image"
 	"unsafe"
 
-	"github.com/opennox/libs/strman"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -78,8 +76,8 @@ func loadBriefingImage(name string) unsafe.Pointer {
 	return unsafe.Pointer(Nox_xxx_gLoadImg(name).C())
 }
 
-func loadBriefingTextVariant(key string, textOffset uintptr) *uint16 {
-	variant, _ := loadLocalizedVariant(strman.ID(key), briefingStringsFile)
+func loadBriefingTextAndVoice_44E4A7(key string, textOffset uintptr) *uint16 {
+	variant := loadOriginalLocalizedVariant_40F1D0(key, briefingStringsFile)
 	text := alloc.InternCString16(variant.Str)
 	*memmap.PtrPtr(0x5D4594, textOffset) = unsafe.Pointer(text)
 	*memmap.PtrPtr(0x5D4594, textOffset+briefingTextNarrationPathField) = unsafe.Pointer(DialogFileRef_40F2A9(variant))
@@ -90,7 +88,7 @@ func loadChapterBriefing(name string, variantOffset uintptr, musicTrack uint32, 
 	if loadArt {
 		*memmap.PtrPtr(0x5D4594, variantOffset) = loadBriefingImage(name)
 	}
-	loadBriefingTextVariant("Briefing:"+name, variantOffset+briefingVariantTextField)
+	loadBriefingTextAndVoice_44E4A7("Briefing:"+name, variantOffset+briefingVariantTextField)
 	if loadArt {
 		*memmap.PtrUint32(0x5D4594, variantOffset+briefingVariantMusicTrackField) = musicTrack
 	}
@@ -124,7 +122,7 @@ func loadBriefingResources_44E410(loadArt bool) *uint16 {
 	if loadArt {
 		*memmap.PtrPtr(0x5D4594, briefingCreditsImageOffset_69F4B4) = loadBriefingImage("CreditsImage")
 	}
-	return loadBriefingTextVariant("Nox:Credits", briefingCreditsTextOffset_69F4B8)
+	return loadBriefingTextAndVoice_44E4A7("Nox:Credits", briefingCreditsTextOffset_69F4B8)
 }
 
 // RefreshLocalizedBriefing updates the cached chapters and the open campaign page.

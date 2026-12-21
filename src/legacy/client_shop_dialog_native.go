@@ -48,7 +48,7 @@ func sub_478BC0(pos *C.int) *wchar2_t {
 
 //export nox_xxx_cliStartShopDlg_478FD0
 func nox_xxx_cliStartShopDlg_478FD0(name *C.nox_shop_const_wchar2_t, intro *C.char, typeID C.int) C.int {
-	return C.int(openClientShop((*uint16)(unsafe.Pointer(name)), GoString(intro), int32(typeID)))
+	return C.int(openClientShop_478FD0((*uint16)(unsafe.Pointer(name)), GoString(intro), int32(typeID)))
 }
 
 //export sub_479520

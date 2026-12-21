@@ -21,11 +21,11 @@ var voiceFileRefs = struct {
 // voice record. GAME.EXE 0040FAD4 stores a separate allocation for each
 // variant, and 0044D4C7 compares those addresses during playback.
 func VoiceFileRef_40F2A9(variant strman.Variant) *byte {
-	if variant.Str2 == "" {
-		return nil
-	}
 	key := voiceFileKey{variant: variant.VoiceKey(), filename: variant.Str2}
 	if key.variant == (strman.VoiceKey{}) {
+		if key.filename == "" {
+			return nil
+		}
 		return alloc.InternCString(key.filename)
 	}
 	voiceFileRefs.Lock()

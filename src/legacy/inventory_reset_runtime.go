@@ -1,9 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -64,31 +61,17 @@ func resetClientInventory_467980() int32 {
 	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = 0
 	clientUIWords.localPlayerGold_6D7C2C = 0
 	refreshQuickPotionItems()
+	return resetInventoryPane_467A1F()
+}
+
+func resetInventoryPane_467A1F() int32 {
 	legacyWords.inventoryTrayOffsetY_5A83F8 = ^legacyUint32(224) // -225, the closed tray offset.
 	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 0
 	*memmap.PtrUint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) = 0
 	legacyWords.inventorySavedGridScrollY_6D7C08 = 0
 	legacyWords.inventorySavedJournalScrollY_6D7C0C = 0
 	legacyWords.inventoryPanelScrollY_6D7C04 = 0
-	scroll := inventoryWindowOwner.slider
-	if scroll != nil && scroll.WidgetData != nil {
-		slider := (*gui.SliderData)(scroll.WidgetData)
-		scroll.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, 850))
-		scroll.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.inventoryPanelScrollY_6D7C04)), 0))
-	}
-	journal := inventoryWindowOwner.journal
-	windowFieldImage(journal, nil, 1)
-	windowFieldImage(journal, unsafe.Pointer(inventoryImageHandles[inventoryImageJournalLit]), 3)
-	journal.SetID(9105)
-	*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
-	stats := inventoryWindowOwner.stats
-	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStats]), 1)
-	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStatsLit]), 3)
-	stats.SetID(9107)
-	weapon := inventoryWindowOwner.weapon
-	if weapon == nil {
-		return -2
-	}
-	weapon.Show()
-	return 0
+	changeInventoryScrollRange(inventoryGridScrollMax_46633E)
+	setInventoryJournalButton_466384()
+	return showInventoryDoll_4664CE()
 }

@@ -43,12 +43,12 @@ func sub_466620(control, _ C.int, packed C.uint) C.int {
 
 //export sub_466BA0
 func sub_466BA0(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
-	return C.int(inventoryThumbPointer(asWindow(win), int(event), uintptr(eventData), uintptr(eventValue)))
+	return C.int(inventoryThumbPointer_466BA0(asWindow(win), int(event), uintptr(eventData), uintptr(eventValue)))
 }
 
 //export sub_466BF0
 func sub_466BF0(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
-	return C.int(inventorySliderPointer(asWindow(win), int(event), uintptr(eventData), uintptr(eventValue)))
+	return C.int(inventorySliderPointer_466BF0(asWindow(win), int(event), uintptr(eventData), uintptr(eventValue)))
 }
 
 //export sub_466F50

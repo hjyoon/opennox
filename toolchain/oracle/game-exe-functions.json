@@ -4928,6 +4928,13 @@
       "purpose": "Resolve inventory hover text in spell, equipped-item enchantment, Quest life and shared-key order. The shared-key mode is compared to one."
     },
     {
+      "name": "createInventoryScrollControls_466950",
+      "address": "0x00466950",
+      "size": 577,
+      "sha256": "32300a7104e048008f6d17b72fb29e3e415cfa86705c07f38aefc2250f6bea83",
+      "purpose": "Construct the stock arrows and 850-unit vertical slider, bind the original input callbacks, and set the 16 by 16 thumb with its original image offset."
+    },
+    {
       "name": "handleInventoryThumbInput_466BA0",
       "address": "0x00466BA0",
       "size": 67,
@@ -5040,6 +5047,13 @@
       "purpose": "an exact decoded direct rel32 call from inventory selection handling to the inventory-identify closer at 00462740"
     },
     {
+      "name": "resetInventoryPane_467A1F",
+      "address": "0x00467A1F",
+      "size": 219,
+      "sha256": "6a042f11dbcaa14a0fd74380eb24f0ad896e29b912f1184acec4576e5c3cc7c5",
+      "purpose": "The inventory reset tail that clears both saved offsets, sets the track range, reloads the active slider and restores bag and paper-doll controls."
+    },
+    {
       "name": "sub_467B00_inventory_capacity",
       "address": "0x00467B00",
       "size": 166,
@@ -5094,6 +5108,13 @@
       "size": 566,
       "sha256": "875f9c7a17dcff345d4a39d823e1cc3ab28fe6e58dd9f30d39bbb03dab15e774",
       "purpose": "Fills the journal background, scans entries from oldest to newest, reads the text color first, then measures and draws the visible entries. PE32 file offset 0x069D40."
+    },
+    {
+      "name": "readJournalContentHeight_469FA0",
+      "address": "0x00469FA0",
+      "size": 6,
+      "sha256": "f1ee703c437d2d7056f11fc63a7113d7ae5eacbb5ff60a0a8be4d57b96753bfe",
+      "purpose": "Read the DWORD measured journal height used by the original inventory panel."
     },
     {
       "name": "wallDirectionByName_469FB0",
@@ -39502,6 +39523,14 @@
     }
   ],
   "data": [
+    {
+      "name": "inventoryPanelControlDispatch_466520",
+      "address": "0x00466520",
+      "size": 40,
+      "sha256": "ddfba2696dbf219da6295f9cea89096fa63e05a7dc47ebefcbb15e5a7e2e873b",
+      "purpose": "Ten original dispatch destinations for panel control IDs 9102 through 9111.",
+      "executable_section": true
+    },
     {
       "name": "inventoryPanelButtonDispatch_466EAC",
       "address": "0x00466EAC",

@@ -60,7 +60,7 @@ func drawInventoryWindow_463430(win *gui.Window) int {
 			drawInventoryPlayerTitle_4636BB(render, x, y)
 		}
 	}
-	clientInventoryAdvanceAnimation()
+	advanceInventoryTraySlide_46370E()
 	if inventoryTrayOpen() && Nox_xxx_playerAnimCheck_4372B0() != 0 {
 		CloseInventoryTray_467C10()
 	}

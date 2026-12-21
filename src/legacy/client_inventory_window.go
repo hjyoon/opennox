@@ -104,7 +104,7 @@ func newInventoryWindow() *gui.Window {
 	)
 	alternate.DrawData().Style |= 0x100
 
-	if !createInventoryScroll(inventory) || !createInventoryPanelButtons(inventory) || !createInventoryIdentifyWindow(inventory) {
+	if !createInventoryScroll_466950(inventory) || !createInventoryPanelButtons(inventory) || !createInventoryIdentifyWindow(inventory) {
 		return nil
 	}
 	hud := g.NewWindowRaw(nil, 0x408|0x40, -1, height-127, 111, 127, nil)
@@ -124,7 +124,7 @@ func newInventoryWindow() *gui.Window {
 	hideClientCharges()
 	toggle := g.NewWindowRaw(hud, 8, 5, 11, 28, 29, nil)
 	setInventoryCallbacks(toggle, abi.toggle, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		return gui.RawEventResp(handleInventoryToggle(ev.EventCode()))
+		return gui.RawEventResp(handleInventoryToggle_466550(ev.EventCode()))
 	}, drawBlankInventoryWindow, func(*gui.Window, *gui.WindowData, uintptr) { inventoryToggleTooltip_466160() })
 	clientInventoryInitializeReservedCells()
 	return inventory
@@ -140,17 +140,17 @@ func inventoryPointerEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRes
 func inventoryPanelControlEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	a, b := ev.EventArgsC()
 	var control *gui.Window
-	if ev.EventCode() == 16391 {
+	if ev.EventCode() == gui.EventControlActivated {
 		if value, ok := ev.(interface{ EventArg1Pointer() unsafe.Pointer }); ok {
 			control = AsWindowP(value.EventArg1Pointer())
 		} else {
 			control = AsWindowP(alloc.PointerFromNativeWord(a))
 		}
 	}
-	return gui.RawEventResp(handleInventoryPanelControl(ev.EventCode(), control, b))
+	return gui.RawEventResp(handleInventoryPanelControl_466220(ev.EventCode(), control, b))
 }
 
-func handleInventoryToggle(event int) int32 {
+func handleInventoryToggle_466550(event int) int32 {
 	switch event {
 	case 5, 6:
 		return 1
@@ -180,7 +180,7 @@ func drawInventoryHUD_466580(win *gui.Window, draw *gui.WindowData) int {
 	return 1
 }
 
-func inventoryThumbPointer(win *gui.Window, event int, a, b uintptr) int32 {
+func inventoryThumbPointer_466BA0(win *gui.Window, event int, a, b uintptr) int32 {
 	if clientInventoryDragged != nil {
 		return handleInventoryPointer(event, a)
 	}
@@ -188,14 +188,14 @@ func inventoryThumbPointer(win *gui.Window, event int, a, b uintptr) int32 {
 	return int32(gui.EventRespInt(gui.HandleButtonInput_4A7F50(win, ev)))
 }
 
-func inventorySliderPointer(win *gui.Window, event int, a, b uintptr) int32 {
+func inventorySliderPointer_466BF0(win *gui.Window, event int, a, b uintptr) int32 {
 	if clientInventoryDragged != nil {
 		return handleInventoryPointer(event, a)
 	}
 	return game3SliderInput(win, true, event, a, b)
 }
 
-func createInventoryScroll(parent *gui.Window) bool {
+func createInventoryScroll_466950(parent *gui.Window) bool {
 	draw := gui.WindowData{Style: 1, Window: parent, TextColorVal: 0x80000000}
 	for _, item := range [...]struct {
 		out         **gui.Window
@@ -218,7 +218,7 @@ func createInventoryScroll(parent *gui.Window) bool {
 	}
 	draw = gui.WindowData{Style: 8, Window: parent, BgColorVal: 0x80000000, EnColorVal: 0x80000000,
 		HlColorVal: 0x80000000, DisColorVal: 0x80000000, SelColorVal: 0x80000000}
-	values := game3SliderData{Max: 850}
+	values := game3SliderData{Max: inventoryGridScrollMax_46633E}
 	slider := newGame3Slider(parent, 1033, 524, 42, 16, 91, &draw, &values)
 	inventoryWindowOwner.slider = slider
 	if slider == nil {
@@ -231,11 +231,11 @@ func createInventoryScroll(parent *gui.Window) bool {
 	} else {
 		slider.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			a, b := ev.EventArgsC()
-			return gui.RawEventResp(inventorySliderPointer(win, ev.EventCode(), a, b))
+			return gui.RawEventResp(inventorySliderPointer_466BF0(win, ev.EventCode(), a, b))
 		})
 		thumb.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			a, b := ev.EventArgsC()
-			return gui.RawEventResp(inventoryThumbPointer(win, ev.EventCode(), a, b))
+			return gui.RawEventResp(inventoryThumbPointer_466BA0(win, ev.EventCode(), a, b))
 		})
 	}
 	thumb.SizeVal = image.Pt(16, 16)

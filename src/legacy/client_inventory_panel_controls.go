@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	inventoryImageInventory    = 18
-	inventoryImageInventoryLit = 19
-	inventoryImageDollLit      = 20
+	inventoryImageInventory       = 18
+	inventoryImageInventoryLit    = 19
+	inventoryImageDollLit         = 20
+	inventoryGridScrollMax_46633E = 850
 )
 
 func inventoryPanelSlider(win *gui.Window) *gui.SliderData {
@@ -21,17 +22,17 @@ func inventoryPanelSlider(win *gui.Window) *gui.SliderData {
 	return (*gui.SliderData)(win.WidgetData)
 }
 
-func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) uintptr {
-	scroll := inventoryWindowOwner.slider
+func handleInventoryPanelControl_466220(event int, control *gui.Window, value uintptr) uintptr {
 	switch event {
-	case 16393:
-		if slider := inventoryPanelSlider(scroll); slider != nil {
-			legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(uintptr(slider.Max) - value)
+	case gui.EventSliderChanged:
+		if slider := inventoryPanelSlider(inventoryWindowOwner.slider); slider != nil {
+			legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(slider.Max - uint32(value))
 		}
-	case 16391:
+	case gui.EventControlActivated:
 		id := control.ID()
 		switch id {
 		case 9102, 9103:
+			scroll := inventoryWindowOwner.slider
 			slider := inventoryPanelSlider(scroll)
 			if slider == nil {
 				return 0
@@ -41,14 +42,17 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 				value = max(0, value-25) / 50 * 50
 			} else {
 				value += 50
-				if value <= int32(slider.Max) {
+				// GAME.EXE 004662D3 stores the next position before reading the maximum.
+				legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(value)
+				maximum := int32(slider.Max)
+				if value <= maximum {
 					value -= value % 50
 				} else {
-					value = int32(slider.Max)
+					value = maximum
 				}
 			}
 			legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(value)
-			syncInventoryPanelScroll(scroll, slider)
+			syncInventoryPanelScroll(scroll)
 			Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		case 9105:
 			height := inventoryJournalScrollLimit()
@@ -58,14 +62,14 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 			*memmap.PtrUint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) = 1
 			legacyWords.inventorySavedGridScrollY_6D7C08 = legacyWords.inventoryPanelScrollY_6D7C04
 			legacyWords.inventoryPanelScrollY_6D7C04 = legacyWords.inventorySavedJournalScrollY_6D7C0C
-			changeInventoryScrollRange(scroll, uintptr(height))
+			changeInventoryScrollRange(height)
 			setInventoryPanelButton(inventoryWindowOwner.journal, inventoryImageHandles[inventoryImageInventory], inventoryImageHandles[inventoryImageInventoryLit], 9106)
 		case 9106:
 			*memmap.PtrUint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) = 0
 			legacyWords.inventorySavedJournalScrollY_6D7C0C = legacyWords.inventoryPanelScrollY_6D7C04
 			legacyWords.inventoryPanelScrollY_6D7C04 = legacyWords.inventorySavedGridScrollY_6D7C08
-			changeInventoryScrollRange(scroll, 850)
-			setInventoryPanelButton(inventoryWindowOwner.journal, nil, inventoryImageHandles[inventoryImageJournalLit], 9105)
+			changeInventoryScrollRange(inventoryGridScrollMax_46633E)
+			setInventoryJournalButton_466384()
 		case 9107:
 			if inventoryOwner.interactionMode_6D4A9C != inventoryIdentifyMode {
 				*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 1
@@ -74,9 +78,7 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 			}
 		case 9108:
 			if inventoryOwner.interactionMode_6D4A9C != inventoryIdentifyMode {
-				*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
-				setInventoryPanelButton(inventoryWindowOwner.stats, inventoryImageHandles[inventoryImageStats], inventoryImageHandles[inventoryImageStatsLit], 9107)
-				inventoryWindowOwner.weapon.Show()
+				showInventoryDoll_4664CE()
 			}
 		case 9111:
 			CloseInventoryTray_467C10()
@@ -96,22 +98,25 @@ func refreshInventoryJournalScroll() {
 	if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) == 1 {
 		current := int32(legacyWords.inventoryPanelScrollY_6D7C04)
 		legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(min(max(0, current), limit))
-		changeInventoryScrollRange(inventoryWindowOwner.slider, uintptr(limit))
+		changeInventoryScrollRange(limit)
 	}
 }
 
-func changeInventoryScrollRange(win *gui.Window, height uintptr) {
-	slider := inventoryPanelSlider(win)
-	if slider == nil {
+func changeInventoryScrollRange(maximum int32) {
+	win := inventoryWindowOwner.slider
+	if inventoryPanelSlider(win) == nil {
 		return
 	}
-	win.DispatchWindowMessage(gui.AsWindowEvent(16395, 0, height))
-	syncInventoryPanelScroll(win, slider)
+	win.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, uintptr(uint32(maximum))))
+	// GAME.EXE 00466363 reloads the active slider and its widget data after dispatch.
+	syncInventoryPanelScroll(inventoryWindowOwner.slider)
 }
 
-func syncInventoryPanelScroll(win *gui.Window, slider *gui.SliderData) {
-	value := uint32(slider.Max) - uint32(legacyWords.inventoryPanelScrollY_6D7C04)
-	win.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(value), 0))
+func syncInventoryPanelScroll(win *gui.Window) {
+	if slider := inventoryPanelSlider(win); slider != nil {
+		value := slider.Max - uint32(legacyWords.inventoryPanelScrollY_6D7C04)
+		win.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetValue, uintptr(value), 0))
+	}
 }
 
 func setInventoryPanelButton(win *gui.Window, image, selected noxrender.ImageHandle, id int32) {
@@ -120,7 +125,22 @@ func setInventoryPanelButton(win *gui.Window, image, selected noxrender.ImageHan
 	win.SetID(uint(id))
 }
 
-func clientInventoryAdvanceAnimation() {
+func setInventoryJournalButton_466384() {
+	setInventoryPanelButton(inventoryWindowOwner.journal, nil, inventoryImageHandles[inventoryImageJournalLit], 9105)
+}
+
+func showInventoryDoll_4664CE() int32 {
+	*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
+	setInventoryPanelButton(inventoryWindowOwner.stats, inventoryImageHandles[inventoryImageStats], inventoryImageHandles[inventoryImageStatsLit], 9107)
+	weapon := inventoryWindowOwner.weapon
+	if weapon == nil {
+		return -2
+	}
+	weapon.Show()
+	return 0
+}
+
+func advanceInventoryTraySlide_46370E() {
 	state := memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0)
 	offset := int32(legacyWords.inventoryTrayOffsetY_5A83F8)
 	switch *state {
@@ -148,10 +168,8 @@ func clientInventoryAdvanceAnimation() {
 		}
 		*journal = 0
 		legacyWords.inventoryPanelScrollY_6D7C04 = legacyWords.inventorySavedGridScrollY_6D7C08
-		changeInventoryScrollRange(inventoryWindowOwner.slider, 850)
-		setInventoryPanelButton(inventoryWindowOwner.journal, nil, inventoryImageHandles[inventoryImageJournalLit], 9105)
-		*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
-		setInventoryPanelButton(inventoryWindowOwner.stats, inventoryImageHandles[inventoryImageStats], inventoryImageHandles[inventoryImageStatsLit], 9107)
-		inventoryWindowOwner.weapon.Show()
+		changeInventoryScrollRange(inventoryGridScrollMax_46633E)
+		setInventoryJournalButton_466384()
+		showInventoryDoll_4664CE()
 	}
 }

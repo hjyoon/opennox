@@ -311,7 +311,8 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
 	}
-	if !sp.s.MapTraceRayThroughNearbyWindows_5374B0(spl.CastOrigin, spl.AimPos) {
+	origin, aim := spl.CastOrigin, spl.AimPos
+	if !sp.s.MapTraceRayThroughNearbyWindows_5374B0(origin, aim) {
 		if !caster.Class().Has(object.ClassPlayer) {
 			return 1
 		}
@@ -319,34 +320,26 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 		sp.s.NetInformTextMsg(ud.Player.PlayerIndex(), 0, 2)
 		return 1
 	}
-	dpos := spl.AimPos.Sub(spl.CastOrigin)
-	aimAngle := legacy.Nox_xxx_math_509ED0(dpos)
-	aimDirection := legacy.Nox_xxx_math_509EA0(aimAngle)
-	x1 := int(spl.AimPos.X) / common.GridStep
-	y1 := int(spl.AimPos.Y) / common.GridStep
-	if ((x1 + y1) & 1) == 1 {
-		x1++
+	// GAME.EXE 004FFB3F and 004FFB4B spill both deltas toward zero before the angle lookup.
+	aimAngle := server.ScriptSpellAimDirection_514F67(origin, aim)
+	aimDirection := int(server.DirectionOctant509EA0(int32(aimAngle)))
+	centerX := int(server.X87TruncateSignedQwordLow_566DCC(float64(spl.AimPos.X)) / common.GridStep)
+	centerY := int(server.X87TruncateSignedQwordLow_566DCC(float64(spl.AimPos.Y)) / common.GridStep)
+	if (centerX+centerY)&1 != 0 {
+		centerX++
 	}
-	centerX := x1
-	centerY := y1
 	centerWallDirection := wallDirectionFromAim_4FFA40(aimDirection)
-	if sp.placeMagicWallSegment_4FFD00(spl, x1, y1, centerWallDirection) != 0 {
-		for i := 0; i < sp.halfSpanByLevel_5BC2F4[spl.Level]; i++ {
-			x1 = stepMagicWallX_4FFEF0(aimDirection, centerX, x1, false)
-			y1 = stepMagicWallY_4FFFB0(aimDirection, centerY, y1, false)
-			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x1, y1)
-			if sp.placeMagicWallSegment_4FFD00(spl, x1, y1, wallDirection) == 0 {
-				break
-			}
-		}
-		x2 := centerX
-		y2 := centerY
-		for j := 0; j < sp.halfSpanByLevel_5BC2F4[spl.Level]; j++ {
-			x2 = stepMagicWallX_4FFEF0(aimDirection, centerX, x2, true)
-			y2 = stepMagicWallY_4FFFB0(aimDirection, centerY, y2, true)
-			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x2, y2)
-			if sp.placeMagicWallSegment_4FFD00(spl, x2, y2, wallDirection) == 0 {
-				break
+	if sp.placeMagicWallSegment_4FFD00(spl, centerX, centerY, centerWallDirection) != 0 {
+		for _, oppositeSide := range [2]bool{false, true} {
+			x, y := centerX, centerY
+			for i := 0; i < sp.halfSpanByLevel_5BC2F4[spl.Level]; i++ {
+				// GAME.EXE 004FFBF7/004FFC14 and 004FFC87/004FFC99 keep the low coordinate byte.
+				x = int(byte(stepMagicWallX_4FFEF0(aimDirection, centerX, x, oppositeSide)))
+				y = int(byte(stepMagicWallY_4FFFB0(aimDirection, centerY, y, oppositeSide)))
+				wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x, y)
+				if sp.placeMagicWallSegment_4FFD00(spl, x, y, wallDirection) == 0 {
+					break
+				}
 			}
 		}
 	}

@@ -73,19 +73,9 @@ func installMagicWallFixture(t *testing.T, s *Server, grid image.Point, fields [
 	w.SightSegments, w.WallFlags, w.Health = fields[3], wall.Flags(fields[4]), fields[7]
 }
 
-func TestMagicWallOverlayLifecycleAgainstGAMEEXE(t *testing.T) {
-	var cases []magicWallOverlayOriginalCase
-	if err := json.Unmarshal(magicWallOverlayLifecycleOriginal, &cases); err != nil {
-		t.Fatal(err)
-	}
-	if len(cases) != 12 {
-		t.Fatalf("original lifecycle cases = %d, want 12", len(cases))
-	}
+func newMagicWallFixtureServer(t *testing.T) (*Server, *spellWall) {
+	t.Helper()
 	legacy.InitBlobData()
-	if !noxflags.HasGame(noxflags.GameHost) {
-		noxflags.SetGame(noxflags.GameHost)
-		t.Cleanup(func() { noxflags.UnsetGame(noxflags.GameHost) })
-	}
 	s := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(s.Server.Close)
 	if s.Walls.InitHigh() == 0 {
@@ -100,6 +90,22 @@ func TestMagicWallOverlayLifecycleAgainstGAMEEXE(t *testing.T) {
 	sp := &s.spells.walls
 	sp.initializeMagicWallPool_4FF730(s)
 	t.Cleanup(sp.releaseMagicWallPool_4FF770)
+	return s, sp
+}
+
+func TestMagicWallOverlayLifecycleAgainstGAMEEXE(t *testing.T) {
+	var cases []magicWallOverlayOriginalCase
+	if err := json.Unmarshal(magicWallOverlayLifecycleOriginal, &cases); err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) != 12 {
+		t.Fatalf("original lifecycle cases = %d, want 12", len(cases))
+	}
+	if !noxflags.HasGame(noxflags.GameHost) {
+		noxflags.SetGame(noxflags.GameHost)
+		t.Cleanup(func() { noxflags.UnsetGame(noxflags.GameHost) })
+	}
+	s, sp := newMagicWallFixtureServer(t)
 
 	for _, sample := range cases {
 		t.Run(sample.Name, func(t *testing.T) {

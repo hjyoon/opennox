@@ -38,14 +38,14 @@ func TestMapgenFloorSelectionAgainstGameEXE(t *testing.T) {
 	getSelection := func() [6]int32 {
 		return [6]int32{
 			int32(*selected), int32(*mode), int32(*variant),
-			int32(floorEditorState.edgeSelectionActive_8341F0), int32(floorEditorState.edgeTile), int32(floorEditorState.edgeVariation),
+			int32(floorEditorState.edgeSelectionActive_8341F0), int32(mapgenTileState_97CB60().edgeTile), int32(mapgenTileState_97CB60().edgeVariation),
 		}
 	}
 	setSelection := func(state [6]int32) {
 		*selected, *mode = uint32(state[0]), uint32(state[1])
 		*variant = uint32(state[2])
 		floorEditorState.edgeSelectionActive_8341F0 = uint32(state[3])
-		floorEditorState.edgeTile, floorEditorState.edgeVariation = uint32(state[4]), uint32(state[5])
+		mapgenTileState_97CB60().edgeTile, mapgenTileState_97CB60().edgeVariation = uint32(state[4]), uint32(state[5])
 	}
 	previousDefinitions, previousCount, previousSelection := floorTileStorage.definitions, *edgeCount, getSelection()
 	previousNoneExtent := [2]byte(noneExtent)

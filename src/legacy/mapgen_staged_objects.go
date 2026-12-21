@@ -10,11 +10,11 @@ import (
 
 func mapgenStagedArchiveReady() bool {
 	loaded := mapStaging.loadedArchiveIndex
-	return loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
+	return loaded == mapgenTileState_97CB60().selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
 }
 
 func firstMapgenStagedObject() *server.Object {
-	if !mapgenStagedArchiveReady() && loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) == 0 {
+	if !mapgenStagedArchiveReady() && loadMapgenAreaRecord(int32(mapgenTileState_97CB60().selectedArchiveIndex)) == 0 {
 		return nil
 	}
 	if node := mapStaging.objectHead; node != nil {

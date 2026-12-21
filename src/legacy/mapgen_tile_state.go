@@ -32,9 +32,15 @@ type mapgenTileStatePE32 struct {
 var (
 	_ [72]byte   = [unsafe.Sizeof(mapgenTileStatePE32{})]byte{}
 	_ [0x04]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.variantMode)]byte{}
+	_ [0x0C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.brushMode)]byte{}
+	_ [0x10]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.edgeTile)]byte{}
+	_ [0x14]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.edgeVariation)]byte{}
 	_ [0x18]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.wallRebuildMode)]byte{}
+	_ [0x1C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.mergeWalls)]byte{}
+	_ [0x20]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.repeatWalls)]byte{}
 	_ [0x24]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.wallBrush)]byte{}
 	_ [0x30]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.selectedObjectType)]byte{}
+	_ [0x38]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.selectedArchiveIndex)]byte{}
 	_ [0x3C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.waypointKind)]byte{}
 	_ [0x40]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.waypointAutoLink)]byte{}
 )
@@ -47,42 +53,17 @@ func (s *mapgenTileStatePE32) bytes() *[72]byte { return (*[72]byte)(unsafe.Poin
 
 func mapgenTileInitState() *[72]byte { return mapgenTileState_97CB60().bytes() }
 
-type mapgenTileStateMirror struct {
-	packed *uint32
-	live   *uint32
-}
-
-// The floor edit and archive C ABI storage share these words with the editor.
-func mapgenTileStateMirrors(s *mapgenTileStatePE32) [6]mapgenTileStateMirror {
-	return [6]mapgenTileStateMirror{
-		{&s.brushMode, &floorEditorState.brushMode},
-		{&s.edgeTile, &floorEditorState.edgeTile},
-		{&s.edgeVariation, &floorEditorState.edgeVariation},
-		{&s.mergeWalls, &mapArchive.mergeWalls},
-		{&s.repeatWalls, &mapArchive.repeatWalls},
-		{&s.selectedArchiveIndex, &mapArchive.selectedArchiveIndex},
-	}
-}
-
 func snapshotMapgenTileState_4D3C70() [72]byte {
-	state := *mapgenTileState_97CB60()
-	for _, word := range mapgenTileStateMirrors(&state) {
-		*word.packed = *word.live
-	}
-	return *state.bytes()
+	return *mapgenTileInitState()
 }
 
 func restoreMapgenTileState_4D3C50(state *[72]byte) {
-	live := mapgenTileState_97CB60()
-	current := live.bytes()
+	current := mapgenTileInitState()
 	// GAME.EXE uses forward REP MOVSD. If the source overlaps the packed
 	// block, each read sees the words already written by earlier iterations.
 	for offset := 0; offset < len(current); offset += 4 {
 		value := binary.LittleEndian.Uint32(state[offset:])
 		binary.LittleEndian.PutUint32(current[offset:], value)
-	}
-	for _, word := range mapgenTileStateMirrors(live) {
-		*word.live = *word.packed
 	}
 }
 

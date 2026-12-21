@@ -7,9 +7,7 @@
 typedef struct {
 	void* brush_nodes;
 	uint32_t selected_edge;
-	uint32_t edge_tile;
-	uint32_t edge_variation;
-	uint32_t brush_mode;
+	uint32_t reserved_editor_words[3];
 	uint32_t flood_count;
 } nox_floor_edit_state_t;
 _Static_assert(offsetof(nox_floor_edit_state_t, selected_edge) == sizeof(void*), "floor editing word offset");

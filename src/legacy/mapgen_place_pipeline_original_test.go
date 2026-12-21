@@ -89,13 +89,17 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 		binary.LittleEndian.PutUint32(records[i].heightBits[:], math.Float32bits(dimensions[1]))
 	}
 	priorArchive, priorStaging, priorServer := mapArchive, mapStaging, GetServer
+	selection := &mapgenTileState_97CB60().selectedArchiveIndex
+	priorSelection := *selection
 	t.Cleanup(func() {
 		mapArchive, mapStaging, GetServer = priorArchive, priorStaging, priorServer
+		*selection = priorSelection
 	})
 	mapArchive = &mapArchiveState{
 		archiveRecords: &records[0], archiveRecordCount: uint32(len(records)),
-		selectedArchiveIndex: uint32(tc.Selected), compiledScriptSize_75AE30: tc.Script,
+		compiledScriptSize_75AE30: tc.Script,
 	}
+	*selection = uint32(tc.Selected)
 	mapStaging = &mapStagingState{loadedArchiveIndex: uint32(tc.Loaded), placementFlag: tc.Placed}
 	world := new(server.Server)
 	GetServer = func() Server { return &mapgenWallTestServer{srv: world} }
@@ -155,14 +159,14 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 		fixed, ok := fixMapgenPlaceCoords503B30(point)
 		transformCount++
 		if (transformCount == 2 && tc.Switch == "east") || (transformCount == 3 && tc.Switch == "north") {
-			mapArchive.selectedArchiveIndex = 1
+			*selection = 1
 		}
 		return fixed, ok
 	}
 	deps.loadSelected = func() bool {
-		record("load", int64(int32(mapArchive.selectedArchiveIndex)))
+		record("load", int64(int32(*selection)))
 		if tc.Reload {
-			mapArchive.selectedArchiveIndex = tc.ReloadSelected
+			*selection = tc.ReloadSelected
 			mapStaging.loadedArchiveIndex, mapStaging.placementFlag = tc.ReloadSelected, 0
 		}
 		return tc.Reload
@@ -203,7 +207,7 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 	ok := mapgenPlaceWithDeps503B30(mapgenWorldPoint{x: 172.375, y: -125.625}, deps)
 	return calls, mapgenPlaceOriginalState{
 		Placed: mapStaging.placementFlag, Ordinal: uint32(*ordinal), ScriptCount: *scriptCount, MergeStarted: *mergeStarted,
-		Extent: *extent, Selected: mapArchive.selectedArchiveIndex, ScriptSize: mapArchive.compiledScriptSize_75AE30,
+		Extent: *extent, Selected: *selection, ScriptSize: mapArchive.compiledScriptSize_75AE30,
 		WallOrigin:            [4]uint32{origin.grid[0], origin.grid[1], math.Float32bits(origin.world[0]), math.Float32bits(origin.world[1])},
 		WaypointFlags:         [2]uint32{waypoints[0].Flags, waypoints[1].Flags},
 		WaypointOriginalIndex: [2]uint32{waypoints[0].OriginalIndex, waypoints[1].OriginalIndex},

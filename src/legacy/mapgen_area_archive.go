@@ -353,7 +353,7 @@ func selectMapgenArchiveRecordWithLoader_502D70(index int32, load func(int32) in
 	if !mapgenArchiveIndexValid(index) {
 		return 0
 	}
-	mapArchive.selectedArchiveIndex = uint32(index)
+	mapgenTileState_97CB60().selectedArchiveIndex = uint32(index)
 	// The original selection entry returns 1 when a valid selection fails to load.
 	return int32(bool2int(load(index) == 0))
 }
@@ -413,7 +413,7 @@ func loadMapgenAreaRecordWithOps_503830(index int32, ops mapgenAreaLoadOps503830
 	if ops.open() && ops.seek(index) && ops.read() {
 		mapStaging.loadedArchiveIndex = uint32(index)
 		mapStaging.placementFlag = 0
-		mapArchive.selectedArchiveIndex = uint32(index)
+		mapgenTileState_97CB60().selectedArchiveIndex = uint32(index)
 		loaded = 1
 	}
 	ops.close()

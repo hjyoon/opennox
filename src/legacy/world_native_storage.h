@@ -9,9 +9,7 @@ typedef struct {
 	char * archive_records;
 	uint32_t archive_record_count;
 	uint32_t objects_placed;
-	uint32_t selected_archive_index;
-	uint32_t merge_walls;
-	uint32_t repeat_walls;
+	uint32_t reserved_editor_words[3];
 	uint32_t item_set_template;
 	uint32_t hall_tracking_head;
 	uint32_t room_head;
@@ -23,6 +21,31 @@ typedef struct {
 } nox_archive_mapgen_state_t;
 _Static_assert(offsetof(nox_archive_mapgen_state_t, archive_record_count) == sizeof(void*), "archive count offset");
 nox_archive_mapgen_state_t* nox_archive_mapgen_storage(void);
+
+// The editor words shared with the fixture entry points live at GAME.EXE 0097CB60.
+typedef struct {
+	uint32_t tile_selection[3];
+	uint32_t brush_mode;
+	uint32_t edge_tile;
+	uint32_t edge_variation;
+	uint32_t wall_rebuild_mode;
+	uint32_t merge_walls;
+	uint32_t repeat_walls;
+	uint32_t wall_brush_and_objects[5];
+	uint32_t selected_archive_index;
+	uint32_t waypoint_and_reserved[3];
+} nox_mapgen_editor_words_t;
+_Static_assert(sizeof(nox_mapgen_editor_words_t) == 72, "map editor state size");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, brush_mode) == 0x0C, "brush mode offset");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, edge_tile) == 0x10, "edge tile offset");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, edge_variation) == 0x14, "edge variation offset");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, merge_walls) == 0x1C, "wall merge offset");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, repeat_walls) == 0x20, "wall repeat offset");
+_Static_assert(offsetof(nox_mapgen_editor_words_t, selected_archive_index) == 0x38, "archive selection offset");
+unsigned char* sub_4D3C70(void);
+static inline nox_mapgen_editor_words_t* nox_mapgen_editor_words(void) {
+	return (nox_mapgen_editor_words_t*)sub_4D3C70();
+}
 
 typedef struct {
 	obj_5D4594_2650668_t ** tile_coordinates;

@@ -55,10 +55,6 @@ func encodeMapgenTileWordsForTest(words [18]uint32) (image [72]byte) {
 
 func setMapgenTileWordsForTest(words [18]uint32) {
 	*mapgenTileInitState() = encodeMapgenTileWordsForTest(words)
-	floorEditorState.brushMode = words[3]
-	floorEditorState.edgeTile, floorEditorState.edgeVariation = words[4], words[5]
-	mapArchive.mergeWalls, mapArchive.repeatWalls = words[7], words[8]
-	mapArchive.selectedArchiveIndex = words[14]
 }
 
 func liveMapgenTileWordsForTest() (words [18]uint32) {
@@ -66,12 +62,40 @@ func liveMapgenTileWordsForTest() (words [18]uint32) {
 	for i := range words {
 		words[i] = binary.LittleEndian.Uint32(raw[4*i:])
 	}
-	// Read the live owners directly to check them independently of the snapshot.
-	words[3] = floorEditorState.brushMode
-	words[4], words[5] = floorEditorState.edgeTile, floorEditorState.edgeVariation
-	words[7], words[8] = mapArchive.mergeWalls, mapArchive.repeatWalls
-	words[14] = mapArchive.selectedArchiveIndex
 	return words
+}
+
+func TestMapgenTileSnapshotReadsLiveEditorWords(t *testing.T) {
+	// The GAME.EXE 004D3C70 pointer returned the same edited word on the
+	// next call, without rewriting any of the other 17 DWORDs or its guards.
+	preserveMapgenWorkspaceSettings(t)
+	var initial [18]uint32
+	for i := range initial {
+		initial[i] = 0x11001000 + 17*uint32(i)
+	}
+	for _, sample := range []struct {
+		name          string
+		index         int
+		written, read uint32
+	}{
+		{"brush mode", 3, 1, 1},
+		{"edge tile", 4, 12, 12},
+		{"edge variation", 5, 6, 6},
+		{"merge walls", 7, 0, 0},
+		{"repeat walls", 8, 1, 1},
+		{"selected archive index", 14, 19, 19},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			setMapgenTileWordsForTest(initial)
+			live := mapgenTileInitState()
+			binary.LittleEndian.PutUint32(live[sample.index*4:], sample.written)
+			expected := initial
+			expected[sample.index] = sample.read
+			if snapshot := snapshotMapgenTileState_4D3C70(); snapshot != encodeMapgenTileWordsForTest(expected) {
+				t.Fatalf("edited word = %08x, want %08x", binary.LittleEndian.Uint32(snapshot[sample.index*4:]), sample.read)
+			}
+		})
+	}
 }
 
 func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {

@@ -52,7 +52,7 @@ func setMapgenWallMergeMode(mode legacyInt32) legacyInt32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	mapArchive.mergeWalls = uint32(mode)
+	mapgenTileState_97CB60().mergeWalls = uint32(mode)
 	return 1
 }
 
@@ -142,7 +142,8 @@ func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
 // placeMapgenWall_526E60 places the current brush on an even grid cell.
 // GAME.EXE PE32 file offset 0x125E60.
 func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
-	brush := mapgenWallBrush_97CB84()
+	state := mapgenTileState_97CB60()
+	brush := &state.wallBrush
 	if brush.tileIndex == mapgenNoWallTile {
 		return 1
 	}
@@ -172,13 +173,13 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 
 	target.TileIndex = tile
 	direction := byte(brush.direction)
-	if exists && mapArchive.mergeWalls == 1 {
+	if exists && state.mergeWalls == 1 {
 		direction = WallMergeDirections(direction, target.Direction)
 	}
 	target.Direction = direction
 
 	var variation byte
-	if mapArchive.repeatWalls == 0 {
+	if state.repeatWalls == 0 {
 		variation = byte(brush.variation)
 	} else if period := definition.VariationPeriod; period != 0 {
 		column := byte(x) // 00526F3C uses the input grid column for a new wall.

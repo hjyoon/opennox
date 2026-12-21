@@ -2,7 +2,7 @@ package legacy
 
 /*
 #include "world_native_storage.h"
-#define dword_5d4594_3835396 (nox_archive_mapgen_storage()->selected_archive_index)
+#define dword_5d4594_3835396 (nox_mapgen_editor_words()->selected_archive_index)
 #include <stdint.h>
 #include "internal/cfixture/game4_mapgen_storage_fixture.h"
 #include <string.h>

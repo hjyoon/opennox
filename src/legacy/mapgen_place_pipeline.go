@@ -96,7 +96,7 @@ func fixMapgenPlaceCoords503B30(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 }
 
 func mapgenSelectedPlaceExtents503B30() (width, height float32, ok bool) {
-	selected := mapArchive.selectedArchiveIndex
+	selected := mapgenTileState_97CB60().selectedArchiveIndex
 	if mapArchive.archiveRecords == nil || selected >= mapArchive.archiveRecordCount {
 		return 0, 0, false
 	}
@@ -159,7 +159,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		fixCoords:      fixMapgenPlaceCoords503B30,
 		placementReady: mapgenStagedArchiveReady,
 		loadSelected: func() bool {
-			return loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) != 0
+			return loadMapgenAreaRecord(int32(mapgenTileState_97CB60().selectedArchiveIndex)) != 0
 		},
 		geometry: mapgenPlaceRuntimeGeometry503B30,
 		storeGeometry: func(geometry mapgenPlaceGeometry503B30) {

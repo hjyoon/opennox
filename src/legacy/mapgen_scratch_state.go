@@ -20,10 +20,7 @@ func nox_xxx_tileInitdataClear_4D3C50(state *C.nox_cgo_const_void) {
 
 //export sub_4D3C70
 func sub_4D3C70() *C.uchar {
-	// The original callers copy this block immediately after getting its address.
-	packed := mapgenTileInitState()
-	*packed = snapshotMapgenTileState_4D3C70()
-	return (*C.uchar)(unsafe.Pointer(packed))
+	return (*C.uchar)(unsafe.Pointer(mapgenTileInitState()))
 }
 
 //export sub_4D42E0

@@ -77,7 +77,7 @@ func TestMapgenWallDefinitionSlotsAgainstGAMEEXE(t *testing.T) {
 			definition.VariationPeriod = sample.Period
 			definition.VariationCounts[0][0] = sample.Limit
 			brush.tileIndex, brush.direction, brush.variation = uint32(sample.Index), 0, 11
-			mapArchive.mergeWalls, mapArchive.repeatWalls = 0, 1
+			mapgenTileState_97CB60().mergeWalls, mapgenTileState_97CB60().repeatWalls = 0, 1
 			grid := image.Pt(sample.Grid[0], sample.Grid[1])
 			if sample.Existing {
 				w := world.Walls.CreateAtGrid(grid)

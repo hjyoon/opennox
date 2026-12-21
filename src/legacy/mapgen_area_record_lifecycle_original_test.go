@@ -43,19 +43,20 @@ func TestMapgenAreaRecordLifecycleAgainstGameEXE(t *testing.T) {
 		t.Run(tc.Name, func(t *testing.T) {
 			oldArchive, oldStaging := mapArchive, mapStaging
 			sentinel := memmap.PtrUint32(0x5D4594, stagedMapLoadSentinelOffset_75ADE8)
-			oldSentinel := *sentinel
+			selection := &mapgenTileState_97CB60().selectedArchiveIndex
+			oldSentinel, oldSelection := *sentinel, *selection
 			t.Cleanup(func() {
 				mapArchive, mapStaging = oldArchive, oldStaging
-				*sentinel = oldSentinel
+				*sentinel, *selection = oldSentinel, oldSelection
 			})
-			mapArchive = &mapArchiveState{archiveRecordCount: tc.Count, selectedArchiveIndex: 3, compiledScriptSize_75AE30: 88}
+			mapArchive = &mapArchiveState{archiveRecordCount: tc.Count, compiledScriptSize_75AE30: 88}
 			mapStaging = &mapStagingState{loadedArchiveIndex: 1, placementFlag: 1}
-			*sentinel = 9
+			*sentinel, *selection = 9, 3
 
 			var opened bool
 			readState := func() snapshot {
 				return snapshot{
-					Selected: mapArchive.selectedArchiveIndex, Loaded: mapStaging.loadedArchiveIndex,
+					Selected: *selection, Loaded: mapStaging.loadedArchiveIndex,
 					Placement: mapStaging.placementFlag, Sentinel: *sentinel, ScriptSize: mapArchive.compiledScriptSize_75AE30,
 					Open: opened,
 				}
@@ -84,7 +85,7 @@ func TestMapgenAreaRecordLifecycleAgainstGameEXE(t *testing.T) {
 					record("read", 0)
 					mapArchive.compiledScriptSize_75AE30 = 52
 					if tc.SelectionDuringRead != nil {
-						mapArchive.selectedArchiveIndex = *tc.SelectionDuringRead
+						*selection = *tc.SelectionDuringRead
 					}
 					return tc.Read == "ok"
 				},

@@ -36,13 +36,23 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 	if snapshot != initial || *cfixture.MapgenTileStateC() != later || data[72] != 0xa9 {
 		t.Fatal("renderer snapshot or restore changed the tile state contract")
 	}
-	floorEditorState.edgeVariation = 7
+	mapgenTileState_97CB60().edgeVariation = 7
 	if got := binary.LittleEndian.Uint32(cfixture.MapgenTileStateC()[20:]); got != 7 {
 		t.Fatalf("C snapshot edge variation = %d, want 7", got)
 	}
 	live := cfixture.MapgenTileStateC()
 	if setMapgenWallMode(1) != 1 || binary.LittleEndian.Uint32(live[0x18:]) != 1 {
 		t.Fatal("wall mode did not change in the tile state already returned to C")
+	}
+	if setMapgenWallMergeMode(1) != 1 || binary.LittleEndian.Uint32(live[0x1C:]) != 1 {
+		t.Fatal("wall merge mode did not change in the tile state already returned to C")
+	}
+	priorStaging := mapStaging
+	t.Cleanup(func() { mapStaging = priorStaging })
+	mapStaging = &mapStagingState{loadedArchiveIndex: 31}
+	binary.LittleEndian.PutUint32(live[0x38:], 31)
+	if !mapgenStagedArchiveReady() {
+		t.Fatal("the selected archive word written through the C entry is stale in Go")
 	}
 }
 

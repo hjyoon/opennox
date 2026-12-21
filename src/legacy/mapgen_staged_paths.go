@@ -85,7 +85,7 @@ func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
 		return 1
 	}
 	walls := &GetServer().S().Walls
-	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapArchive.mergeWalls, mapgenStagedWallServices{
+	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapgenTileState_97CB60().mergeWalls, mapgenStagedWallServices{
 		find:           walls.GetWallAtGrid,
 		create:         walls.CreateAtGrid,
 		mergeDirection: WallMergeDirections,

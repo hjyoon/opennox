@@ -77,13 +77,19 @@ func TestMapgenForeachAgainstGameEXE(t *testing.T) {
 			}
 
 			priorStaging, priorArchive := mapStaging, mapArchive
-			t.Cleanup(func() { mapStaging, mapArchive = priorStaging, priorArchive })
+			selection := &mapgenTileState_97CB60().selectedArchiveIndex
+			priorSelection := *selection
+			t.Cleanup(func() {
+				mapStaging, mapArchive = priorStaging, priorArchive
+				*selection = priorSelection
+			})
 			mapStaging = &mapStagingState{loadedArchiveIndex: uint32(sample.Loaded), placementFlag: sample.Placed}
 			if head := objectAt(sample.Head); head != nil {
 				mapStaging.objectHead = &mapStagedObject{object: head}
 			}
 			// Reload attempts stop at an empty archive's index check.
-			mapArchive = &mapArchiveState{selectedArchiveIndex: uint32(sample.Selected)}
+			mapArchive = &mapArchiveState{}
+			*selection = uint32(sample.Selected)
 			var events []event
 			mapGenApplyForeach521C60(
 				func() *server.Object {

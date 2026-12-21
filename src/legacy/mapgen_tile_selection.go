@@ -122,7 +122,7 @@ func findMapgenFloorEdge_543FB0(name *byte) int32 {
 func selectMapgenFloorEdgeByName_544020(name *byte) int32 {
 	floorEditorState.edgeSelectionActive_8341F0 = 0
 	if compareLegacyStringBytes(unsafe.Pointer(alloc.InternCString("NONE")), unsafe.Pointer(name), -1) == 0 {
-		floorEditorState.edgeTile = emptyFloorPaintIndex
+		mapgenTileState_97CB60().edgeTile = emptyFloorPaintIndex
 		return 1
 	}
 	return selectMapgenFloorEdge_544070(findMapgenFloorEdge_543FB0(name))
@@ -132,7 +132,7 @@ func selectMapgenFloorEdge_544070(index int32) int32 {
 	if index < 0 || index >= int32(*thingEdgeCountCell411850()) {
 		return 0
 	}
-	floorEditorState.edgeTile = uint32(index)
+	mapgenTileState_97CB60().edgeTile = uint32(index)
 	floorEditorState.edgeSelectionActive_8341F0 = 1
 	return 1
 }
@@ -141,7 +141,7 @@ func selectMapgenFloorEdgeVariant_5440A0(variation int32) int32 {
 	if floorEditorState.edgeSelectionActive_8341F0 == 0 {
 		return 1
 	}
-	if int32(floorEditorState.edgeTile) == -1 || variation < 0 {
+	if int32(mapgenTileState_97CB60().edgeTile) == -1 || variation < 0 {
 		return 0
 	}
 	// The original indexes the variation limit with the incoming value.
@@ -149,6 +149,6 @@ func selectMapgenFloorEdgeVariant_5440A0(variation int32) int32 {
 	if variation >= int32(count) {
 		return 0
 	}
-	floorEditorState.edgeVariation = uint32(variation)
+	mapgenTileState_97CB60().edgeVariation = uint32(variation)
 	return 1
 }

@@ -13,6 +13,7 @@ extern void* game4_fixture_calloc_go(size_t count, size_t size);
 extern void game4_fixture_release_go(void* p);
 
 #include "floor_tile_storage.h"
+#include "world_native_storage.h"
 #define nox_tile_def_cnt (nox_floor_tile_storage()->count)
 #define nox_tile_defs_arr (nox_floor_tile_storage()->definitions)
 
@@ -277,8 +278,8 @@ func (b *Game4TilesBank) Existing(index uint32) Game4TilesAllocation {
 }
 
 func Game4TilesEdgeWords() (selected, edge, variation *uint32) {
-	state := C.nox_floor_edit_storage()
-	return (*uint32)(&state.selected_edge), (*uint32)(&state.edge_tile), (*uint32)(&state.edge_variation)
+	editor := C.nox_mapgen_editor_words()
+	return (*uint32)(&C.nox_floor_edit_storage().selected_edge), (*uint32)(&editor.edge_tile), (*uint32)(&editor.edge_variation)
 }
 
 func Game4TilesSelectEdge(name string) int {
@@ -288,8 +289,7 @@ func Game4TilesSelectEdge(name string) int {
 }
 
 func Game4TilesBrushState() (*unsafe.Pointer, *uint32) {
-	state := C.nox_floor_edit_storage()
-	return &state.brush_nodes, (*uint32)(&state.brush_mode)
+	return &C.nox_floor_edit_storage().brush_nodes, (*uint32)(&C.nox_mapgen_editor_words().brush_mode)
 }
 
 func Game4TilesApplyBrush(x, y, layer, merge int32, brush unsafe.Pointer) int32 {

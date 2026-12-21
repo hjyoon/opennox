@@ -10,10 +10,8 @@ import (
 
 type floorEditStorage struct {
 	freeSubtiles               *tileListNativeNode411350
-	edgeSelectionActive_8341F0 uint32 // GAME.EXE 008341F0.
-	edgeTile                   uint32 // GAME.EXE 0097CB70. 004D3A31 selects the empty edge tile.
-	edgeVariation              uint32 // GAME.EXE 0097CB74.
-	brushMode                  uint32 // GAME.EXE 0097CB6C.
+	edgeSelectionActive_8341F0 uint32    // GAME.EXE 008341F0.
+	_                          [3]uint32 // Reserved to retain the C storage offsets.
 	floodCount                 uint32
 }
 

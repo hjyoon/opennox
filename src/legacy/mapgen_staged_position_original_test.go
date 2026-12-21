@@ -33,15 +33,16 @@ func TestMapgenStagedPositionAgainstGameEXE(t *testing.T) {
 	}
 	for _, sample := range cases {
 		t.Run(sample.Name, func(t *testing.T) {
-			priorStaging, priorArchive := mapStaging, mapArchive
+			priorStaging := mapStaging
+			selection := &mapgenTileState_97CB60().selectedArchiveIndex
 			corners := stagedMapBounds_75ADA0()
-			priorCorners := *corners
+			priorCorners, priorSelection := *corners, *selection
 			t.Cleanup(func() {
-				mapStaging, mapArchive = priorStaging, priorArchive
-				*corners = priorCorners
+				mapStaging = priorStaging
+				*corners, *selection = priorCorners, priorSelection
 			})
 			mapStaging = &mapStagingState{loadedArchiveIndex: uint32(sample.Loaded), placementFlag: uint32(sample.Placed)}
-			mapArchive = &mapArchiveState{selectedArchiveIndex: uint32(sample.Selected)}
+			*selection = uint32(sample.Selected)
 			corners.West.X, corners.West.Y = sample.West[0], sample.West[1]
 
 			unit := server.Object{WorldPosition: types.Pointf{

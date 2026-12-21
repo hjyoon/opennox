@@ -112,13 +112,13 @@ func testMapgenPrefabPositionBuffer(t *testing.T, sample mapgenPrefabPositionSam
 			t.Fatalf("unexpected staged object at visit %d", visits)
 		}
 		target := sample.Objects[visits]
-		mapStaging.loadedArchiveIndex, mapArchive.selectedArchiveIndex, mapStaging.placementFlag = 0, 0, 0
+		mapStaging.loadedArchiveIndex, mapgenTileState_97CB60().selectedArchiveIndex, mapStaging.placementFlag = 0, 0, 0
 		switch target.State {
 		case "ready":
 		case "mismatched":
 			mapStaging.loadedArchiveIndex = 1
 		case "invalid":
-			mapStaging.loadedArchiveIndex, mapArchive.selectedArchiveIndex = math.MaxUint32, math.MaxUint32
+			mapStaging.loadedArchiveIndex, mapgenTileState_97CB60().selectedArchiveIndex = math.MaxUint32, math.MaxUint32
 		case "placed":
 			mapStaging.placementFlag = 1
 		case "other-flag":

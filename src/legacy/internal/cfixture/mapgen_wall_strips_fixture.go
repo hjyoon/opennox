@@ -10,13 +10,11 @@ import "C"
 import "unsafe"
 
 func DisableMapgenWallFixtureModes() func() {
-	merge := C.nox_archive_mapgen_storage().merge_walls
-	repeat := C.nox_archive_mapgen_storage().repeat_walls
-	C.nox_archive_mapgen_storage().merge_walls = 0
-	C.nox_archive_mapgen_storage().repeat_walls = 0
+	editor := C.nox_mapgen_editor_words()
+	merge, repeat := editor.merge_walls, editor.repeat_walls
+	editor.merge_walls, editor.repeat_walls = 0, 0
 	return func() {
-		C.nox_archive_mapgen_storage().merge_walls = merge
-		C.nox_archive_mapgen_storage().repeat_walls = repeat
+		editor.merge_walls, editor.repeat_walls = merge, repeat
 	}
 }
 
@@ -39,5 +37,5 @@ func MapgenWallPlacementFixture(x, y float32) int32 {
 }
 
 func EnableMapgenWallFixtureRepeat() {
-	C.nox_archive_mapgen_storage().repeat_walls = 1
+	C.nox_mapgen_editor_words().repeat_walls = 1
 }

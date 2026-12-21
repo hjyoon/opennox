@@ -63,7 +63,7 @@ func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, me
 	}
 	cell := mapgenFloorCellState(x, y)
 	paintLayer := mapgenFloorLayerForPaint(cell, layer)
-	if floorEditorState.brushMode == 1 {
+	if mapgenTileState_97CB60().brushMode == 1 {
 		paint := mapgenFloorSubtilePaint{tileIndex: tileIndex, tileVariant: tileVariant, edgeIndex: emptyFloorPaintIndex}
 		if brush != nil {
 			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)

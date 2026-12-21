@@ -101,13 +101,14 @@ func selectedFloorEdgeBrush() mapgenFloorBrush {
 	return mapgenFloorBrush{
 		tileID:      state.selectedTile,
 		tileVariant: state.selectedVariant,
-		edgeID:      floorEditorState.edgeTile,
-		edgeVariant: floorEditorState.edgeVariation,
+		edgeID:      state.edgeTile,
+		edgeVariant: state.edgeVariation,
 	}
 }
 
 func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
-	if floorEditorState.edgeTile == 255 {
+	state := mapgenTileState_97CB60()
+	if state.edgeTile == 255 {
 		return 1
 	}
 	var fixed mapgenWorldPoint
@@ -116,9 +117,9 @@ func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
 	}
 	brush := selectedFloorEdgeBrush()
 	point := [2]int32{int32(x87TruncQwordLow(float64(fixed.x))), int32(x87TruncQwordLow(float64(fixed.y)))}
-	floorEditorState.brushMode = 1
+	state.brushMode = 1
 	result := floodMapgenFloorEdge_5437E0(point, &brush, 46, paintMapgenFloodTile)
-	floorEditorState.brushMode = 0
+	state.brushMode = 0
 	return result
 }
 
@@ -188,7 +189,8 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 
 func paintMapgenSubtile_544310(position *mapgenWaypointPoint,
 	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
-	floorEditorState.brushMode = 1
+	state := mapgenTileState_97CB60()
+	state.brushMode = 1
 	brush := selectedFloorEdgeBrush()
 	brush.anchorX, brush.anchorY = -1, -1
 	x, y, dx, dy := mapgenTileGridPosition(loadX87Float32(float32(position.x)), loadX87Float32(float32(position.y)))
@@ -197,6 +199,6 @@ func paintMapgenSubtile_544310(position *mapgenWaypointPoint,
 		selected = &brush
 	}
 	result := place(x, y, dx, dy, selected)
-	floorEditorState.brushMode = 0
+	state.brushMode = 0
 	return result
 }

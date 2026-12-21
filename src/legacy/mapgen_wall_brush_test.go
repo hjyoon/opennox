@@ -37,8 +37,8 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 	*fields = [3]uint32{0xAB000002, 0x55000001, 0xFF000006}
 	PlatformTicks = func() uint64 { return 983 }
 	resetMapgenWorkspaceSettings_4D39FA()
-	if *fields != ([3]uint32{}) || mapArchive.repeatWalls != 1 || mapArchive.mergeWalls != 1 {
-		t.Fatalf("reset brush = %#x, repeat = %d, merge = %d", *fields, mapArchive.repeatWalls, mapArchive.mergeWalls)
+	if *fields != ([3]uint32{}) || mapgenTileState_97CB60().repeatWalls != 1 || mapgenTileState_97CB60().mergeWalls != 1 {
+		t.Fatalf("reset brush = %#x, repeat = %d, merge = %d", *fields, mapgenTileState_97CB60().repeatWalls, mapgenTileState_97CB60().mergeWalls)
 	}
 	for _, tc := range []struct {
 		name  string
@@ -94,7 +94,7 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 				w.Direction, w.TileIndex, w.Variation, w.WallFlags = 0, 9, 9, 0x03
 			}
 			*fields = [3]uint32{0xAB000002, 0x55000000 | tc.selected, 0xFF000000 | tc.manual}
-			mapArchive.repeatWalls, mapArchive.mergeWalls = tc.repeat, tc.merge
+			mapgenTileState_97CB60().repeatWalls, mapgenTileState_97CB60().mergeWalls = tc.repeat, tc.merge
 			definition.VariationPeriod = tc.period
 			definition.VariationCounts[0][tc.direction] = tc.count
 			result := placeMapgenWall_526E60(&at.point.x)

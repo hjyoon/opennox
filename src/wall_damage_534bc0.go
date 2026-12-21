@@ -18,7 +18,10 @@ import (
 func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, _ object.DamageType, source *server.Object) int {
 	gridPosition := image.Pt(gridX, gridY)
 	wallTile := s.Walls.GetWallAtGrid(gridPosition)
-	magicWallIndex := s.Walls.MagicWallSystemUseOnlyInd() // Original hit cache at 00833E80.
+	magicWalls := &s.spells.walls
+	if magicWalls.damageTileIndex_833E80 == 0 {
+		magicWalls.damageTileIndex_833E80 = int32(s.Walls.DefIndByName(magicWallDefinitionName))
+	}
 	if wallTile == nil || wallTile.WallFlags.Has(wall.FlagBroken) {
 		return 0
 	}
@@ -29,7 +32,7 @@ func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, _ object.Dama
 
 	effectiveDamage := int32(damage)
 	// GAME.EXE 00534C35 checks MagicWallSystemUseOnly before following the owner chain.
-	if noxflags.HasGame(noxflags.GameModeQuest) && source != nil && int(wallTile.TileIndex) == magicWallIndex {
+	if noxflags.HasGame(noxflags.GameModeQuest) && source != nil && int32(wallTile.TileIndex) == magicWalls.damageTileIndex_833E80 {
 		if owner := source.FindOwnerChainPlayer(); owner != nil && owner.Class().Has(object.ClassPlayer) {
 			effectiveDamage = 99_999_999 // Immediate magic-wall destruction at 00534C4A.
 		}
@@ -58,7 +61,10 @@ func (s *Server) DamageWallAt_534BC0(gridX, gridY int, damage int, _ object.Dama
 // GAME.EXE 00534DA0, PE32 offset 0x133DA0.
 func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 	wallTile := s.Walls.GetWallAtGrid(gridPosition)
-	magicWallIndex := s.Walls.MagicWallSystemUseOnlyInd() // Original destruction cache at 00833E84.
+	magicWalls := &s.spells.walls
+	if magicWalls.destroyTileIndex_833E84 == 0 {
+		magicWalls.destroyTileIndex_833E84 = int32(s.Walls.DefIndByName(magicWallDefinitionName))
+	}
 	if wallTile == nil || !wallTile.WallFlags.Has(wall.FlagBreakable) || wallTile.WallFlags.Has(wall.FlagBroken) {
 		return 0
 	}
@@ -71,8 +77,9 @@ func (s *Server) destroyBreakableWall_534DA0(gridPosition image.Point) int {
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		s.scatterWallDebris_534E61(wallTile, wallCenter)
 	}
-	if int(wallTile.TileIndex) == magicWallIndex {
-		s.spells.walls.removeMagicWallAt_4FF840(wallTile)
+	// GAME.EXE 00534F6B reads the destruction cache after the effects.
+	if int32(wallTile.TileIndex) == magicWalls.destroyTileIndex_833E84 {
+		magicWalls.removeMagicWallAt_4FF840(wallTile)
 	} else {
 		s.Walls.BreakByID(wallTile.ReplicationID)
 		s.SendDestroyedWall_4DF0A0(wallTile, server.WallDestroyBroadcastRecipient_4DF0B3)

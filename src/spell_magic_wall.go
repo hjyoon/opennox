@@ -19,12 +19,17 @@ import (
 // GAME.EXE 00500330 allows fifteen records in the staging array at 00753978.
 const maxStagedMagicWalls_753978 = 15
 
+const magicWallDefinitionName = "MagicWallSystemUseOnly"
+
 type spellWall struct {
 	s                       *Server
 	magicWallPool_753968    alloc.ClassT[server.MagicWall]
 	activeMagicWalls_75396C *server.MagicWall
 	halfSpanByLevel_5BC2F4  []int                  // GAME.EXE PE32 file offset 0x1BC2F4.
 	savedMagicWalls_753978  []server.MagicWallSave // Original count at 00753970.
+	// GAME.EXE keeps these caches across wall definition and map reloads.
+	damageTileIndex_833E80  int32
+	destroyTileIndex_833E84 int32
 	placementTiles_753A68   struct {
 		magic             byte // GAME.EXE 00753A68.
 		invisible         byte // GAME.EXE 00753A69.
@@ -466,7 +471,7 @@ func (sp *spellWall) placeMagicWallSegment_4FFD00(spl *server.DurSpell, x, y int
 	tiles := &sp.placementTiles_753A68
 	if tiles.magic == 0 {
 		// GAME.EXE 004FFD03–004FFD49 resolves all three indexes when the magic tile is zero.
-		tiles.magic = byte(walls.DefIndByName("MagicWallSystemUseOnly"))
+		tiles.magic = byte(walls.DefIndByName(magicWallDefinitionName))
 		tiles.invisible = byte(walls.DefIndByName("InvisibleWallSet"))
 		tiles.invisibleBlocking = byte(walls.DefIndByName("InvisibleBlockingWallSet"))
 	}

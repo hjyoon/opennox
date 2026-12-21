@@ -1,0 +1,248 @@
+{
+  "Grid": [50, 62],
+  "Cases": [
+    {
+      "Name": "zero row is looked up again",
+      "Steps": [
+        {
+          "Action": "definitions",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "definitions",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "place",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [2, 1, 0, 0, 8, 50, 62, 20],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 1,
+          "Wall": [],
+          "DefinitionCache": [1, 1],
+          "Packets": []
+        }
+      ]
+    },
+    {
+      "Name": "a hit does not initialize destruction",
+      "Steps": [
+        {
+          "Action": "definitions",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [1, 0],
+          "Packets": []
+        },
+        {
+          "Action": "definitions",
+          "Tile": 2,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [1, 0],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [1, 2],
+          "Packets": []
+        },
+        {
+          "Action": "place",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [2, 1, 0, 0, 8, 50, 62, 20],
+          "DefinitionCache": [1, 2],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 1,
+          "Wall": [2, 1, 0, 0, 40, 50, 62, 0],
+          "DefinitionCache": [1, 2],
+          "Packets": [
+            {
+              "Player": 3,
+              "Data": [58, 17, 0]
+            }
+          ]
+        },
+        {
+          "Action": "place",
+          "Tile": 2,
+          "Returned": 0,
+          "Wall": [2, 2, 0, 0, 8, 50, 62, 20],
+          "DefinitionCache": [1, 2],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 1,
+          "Wall": [],
+          "DefinitionCache": [1, 2],
+          "Packets": []
+        }
+      ]
+    },
+    {
+      "Name": "missing names stay cached after definitions load",
+      "Steps": [
+        {
+          "Action": "definitions",
+          "Tile": -1,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [-1, 0],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [-1, -1],
+          "Packets": []
+        },
+        {
+          "Action": "definitions",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [-1, -1],
+          "Packets": []
+        },
+        {
+          "Action": "place",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [2, 1, 0, 0, 8, 50, 62, 20],
+          "DefinitionCache": [-1, -1],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [2, 1, 0, 0, 8, 50, 62, 19],
+          "DefinitionCache": [-1, -1],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 1,
+          "Wall": [2, 1, 0, 0, 40, 50, 62, 0],
+          "DefinitionCache": [-1, -1],
+          "Packets": [
+            {
+              "Player": 3,
+              "Data": [58, 17, 0]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "destruction does not initialize a hit",
+      "Steps": [
+        {
+          "Action": "definitions",
+          "Tile": 1,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 0],
+          "Packets": []
+        },
+        {
+          "Action": "destroy",
+          "Tile": 0,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 1],
+          "Packets": []
+        },
+        {
+          "Action": "definitions",
+          "Tile": 2,
+          "Returned": 0,
+          "Wall": [],
+          "DefinitionCache": [0, 1],
+          "Packets": []
+        },
+        {
+          "Action": "place",
+          "Tile": 2,
+          "Returned": 0,
+          "Wall": [2, 2, 0, 0, 8, 50, 62, 20],
+          "DefinitionCache": [0, 1],
+          "Packets": []
+        },
+        {
+          "Action": "hit",
+          "Tile": 0,
+          "Returned": 1,
+          "Wall": [2, 2, 0, 0, 40, 50, 62, 0],
+          "DefinitionCache": [2, 1],
+          "Packets": [
+            {
+              "Player": 3,
+              "Data": [58, 17, 0]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

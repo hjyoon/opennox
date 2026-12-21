@@ -25,7 +25,7 @@ func sub_471250(win *C.nox_window, _ *C.nox_window_data) C.int {
 
 //export sub_471450
 func sub_471450(win *C.nox_window, _ *C.nox_window_data) C.int {
-	return C.int(drawWeaponChargeNumber(asWindow(win), nil))
+	return C.int(drawWeaponChargeNumber_471450(asWindow(win), nil))
 }
 
 //export nox_xxx_guiBottleSlotDrawFn_471A80

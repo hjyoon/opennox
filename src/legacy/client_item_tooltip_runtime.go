@@ -3,8 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/strman"
-
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -15,7 +13,6 @@ const (
 	itemTooltipScratchOffset_715E1C = 0x715E1C - 0x5D4594
 	itemTooltipInitialOffset_71661C = 0x71661C - 0x5D4594
 	itemTooltipSourceFile_5B312C    = `C:\NoxPost\src\client\Gui\ToolTip.c`
-	tooltipNoCatalogText_58D65C     = "***FATAL*** String Manager failed to initilaized properly"
 )
 
 // The factory is a test seam for exercising the real C entry without replacing
@@ -69,15 +66,7 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 }
 
 func loadItemTooltipString_40F1D0(key string, _ int) *uint16 {
-	world := GetServer().S()
-	if !world.Strings().Loaded() {
-		return alloc.InternCString16(tooltipNoCatalogText_58D65C)
-	}
-	if variant, ok := world.LocalizedVariant_40F1D0(strman.ID(key), itemTooltipSourceFile_5B312C); ok {
-		return alloc.InternCString16(variant.Str)
-	}
-	// The missing-label path in GAME.EXE 0040F2C2 returns the original key.
-	return alloc.InternCString16(key)
+	return loadOriginalLocalizedString_40F1D0(key, itemTooltipSourceFile_5B312C)
 }
 
 // ClientItemTooltip_4BF050 formats the tooltip for a drawable item.

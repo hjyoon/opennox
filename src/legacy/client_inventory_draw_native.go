@@ -22,7 +22,7 @@ var (
 
 //export sub_465D50_draw
 func sub_465D50_draw(win *C.nox_window) C.int {
-	return C.int(drawInventoryCurrentWeapon(asWindow(win)))
+	return C.int(drawInventoryCurrentWeapon_465D50(asWindow(win)))
 }
 
 //export sub_465DE0

@@ -18,10 +18,13 @@ type inventoryRuntimeOwner struct {
 }
 
 const (
-	inventoryBrowseMode      = 0
-	inventoryWorldTargetMode = 4 // Set at 00461A59 before the world-target prompt.
-	inventoryIdentifyMode    = 5 // Set at 00465CAF when Identify is opened.
-	inventoryShopMode        = 6 // Set at 00467657 while the shop owns inventory input.
+	inventoryBrowseMode               = 0
+	inventoryWorldTargetMode          = 4 // Set at 00461A59 before the world-target prompt.
+	inventoryIdentifyMode             = 5 // Set at 00465CAF when Identify is opened.
+	inventoryShopMode                 = 6 // Set at 00467657 while the shop owns inventory input.
+	primaryWeaponInventorySlot_6D4AC0 = 7
+	bowOrShieldInventorySlot_6D4AC4   = 8
+	inventoryBowTypeOffset_6D806C     = 0x6D806C - 0x5D4594
 )
 
 var inventoryOwner, _ = alloc.New(inventoryRuntimeOwner{})
@@ -48,7 +51,7 @@ func inventoryStateNativeHeads() *[9]*client.Drawable {
 	return &inventoryOwner.equipped
 }
 
-func inventoryStateFindType461600(thingType uint32) *client.Drawable {
+func findEquippedDrawableByType_461600(thingType uint32) *client.Drawable {
 	for _, head := range inventoryStateNativeHeads() {
 		for drawable := head; drawable != nil; drawable = drawable.NextDrawable {
 			if drawable.TypeIDVal == thingType {
@@ -152,22 +155,24 @@ func InventoryWindow_4676A0() *gui.Window {
 	return inventoryOwner.root
 }
 
-func inventoryEquippedWeaponDrawable() *client.Drawable {
-	bow := memmap.PtrUint32(0x5D4594, 1063640)
-	if *bow == 0 {
-		*bow = uint32(GetClient().Cli().Things.IndByID("Bow"))
+func inventoryCurrentWeapon_4615C0() *client.Drawable {
+	bowType := memmap.PtrUint32(0x5D4594, inventoryBowTypeOffset_6D806C)
+	if *bowType == 0 {
+		*bowType = uint32(GetClient().Cli().Things.IndByID("Bow"))
 	}
-	equipped := inventoryStateNativeHeads()
-	for item := equipped[8]; item != nil; item = item.NextDrawable {
-		if item.TypeIDVal == *bow {
-			return equipped[8]
+	slots := inventoryStateNativeHeads()
+	bowOrShield := slots[bowOrShieldInventorySlot_6D4AC4]
+	for item := bowOrShield; item != nil; item = item.NextDrawable {
+		if item.TypeIDVal == *bowType {
+			// The original returns the slot head after finding a Bow in its list.
+			return bowOrShield
 		}
 	}
-	return equipped[7]
+	return slots[primaryWeaponInventorySlot_6D4AC0]
 }
 
 func inventoryEquippedShieldDrawable() *client.Drawable {
-	for item := inventoryStateNativeHeads()[8]; item != nil; item = item.NextDrawable {
+	for item := inventoryStateNativeHeads()[bowOrShieldInventorySlot_6D4AC4]; item != nil; item = item.NextDrawable {
 		if inventoryShieldDrawable(item) {
 			return item
 		}
@@ -275,7 +280,7 @@ func InventoryWeaponWindow(alternate bool) *gui.Window {
 
 func InventoryWeaponDrawable(alternate bool) *client.Drawable {
 	if !alternate {
-		return inventoryEquippedWeaponDrawable()
+		return inventoryCurrentWeapon_4615C0()
 	}
 	return inventoryAlternateWeaponDrawable()
 }

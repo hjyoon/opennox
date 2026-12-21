@@ -332,7 +332,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		case shield:
 			selectInventoryAlternateShield(dragged.NetCode32)
 		case weapon && inventoryAlternateHands.pending == nil:
-			if dragged == inventoryEquippedWeaponDrawable() {
+			if dragged == inventoryCurrentWeapon_4615C0() {
 				if cell, index := findInventoryCode(dragged.NetCode32); cell != nil {
 					selectInventoryAlternateWeapon(cell, index)
 				}
@@ -366,8 +366,8 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 			placeInventoryDrawable_4649B0(dragged, column, row)
 			return true
 		}
-		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(4)))
-		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(8)))
+		ammo4 := findEquippedDrawableByType_461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(4)))
+		ammo8 := findEquippedDrawableByType_461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(8)))
 		if ammo4 == nil && ammo8 == nil {
 			placeInventoryDrawable_4649B0(dragged, column, row)
 			return false

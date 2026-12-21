@@ -11,7 +11,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
@@ -60,8 +59,8 @@ func createMeterWindow(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 		win.SetAllFuncs(event, draw, nil)
 	}
 	if tooltip != "" {
-		text := loadLocalizedString(tooltip, clientMeterSource)
-		win.DrawData().SetTooltip(front.Strings(), alloc.GoString16(text))
+		text := loadOriginalLocalizedString_40F1D0(tooltip, clientMeterSource)
+		win.DrawData().SetTooltipUTF16(front.Strings(), text)
 	}
 	// GAME.EXE 00471676 stores the meter index in the widget-data word at +0x20.
 	*(*uintptr)(unsafe.Pointer(&win.WidgetData)) = uintptr(index)

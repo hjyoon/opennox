@@ -4487,6 +4487,20 @@
       "purpose": "Sets the empty-slot tooltip from the original WCHAR buffer at 006D4A08. PE32 file offset 0x05FFDB."
     },
     {
+      "name": "inventoryCurrentWeapon_4615C0",
+      "address": "0x004615C0",
+      "size": 63,
+      "sha256": "781333e57cf687bb40422fce26dc7ca74259cf44ff4d8809fec06e1ecb1ce34c",
+      "purpose": "Caches the client Bow type and returns the off-hand list head when that list contains a Bow, or the primary weapon head otherwise."
+    },
+    {
+      "name": "findEquippedDrawableByType_461600",
+      "address": "0x00461600",
+      "size": 44,
+      "sha256": "8838b043ae633d157e68d8d61da91ef4c88f1d29d552ec61e147cee5d5510dc7",
+      "purpose": "Searches the nine equipped drawable lists in slot and link order for a matching type DWORD."
+    },
+    {
       "name": "sub_4625D0",
       "address": "0x004625D0",
       "size": 232,
@@ -5563,6 +5577,13 @@
       "size": 27,
       "sha256": "5261840f090ad39f4b2ff5c17f721375c3c0fdb7cae9b1b7a6f93236172a29dd",
       "purpose": "Checks the presence of the rank window and a nonzero view number. PE32 file offset 0x0706A0."
+    },
+    {
+      "name": "equippedWeaponMeterTooltip_4710B0",
+      "address": "0x004710B0",
+      "size": 174,
+      "sha256": "72dcb02d233da6517a53fb890ad9e9f1a739944ab3bd11f7060526e9692da4e4",
+      "purpose": "Formats the current weapon and optional equipped Quiver with the original line break, or loads the idle weapon caption."
     },
     {
       "name": "drawWeaponCharges_471250",

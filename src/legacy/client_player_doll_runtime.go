@@ -61,7 +61,7 @@ func inventoryDollImage(offset uintptr, layer int32) noxrender.ImageHandle {
 }
 
 func drawInventoryDollEquipment(typeID, x, y int32, offset uintptr, layer int32, cloak bool) int16 {
-	item := inventoryStateFindType461600(uint32(typeID))
+	item := findEquippedDrawableByType_461600(uint32(typeID))
 	if item == nil {
 		return 0
 	}

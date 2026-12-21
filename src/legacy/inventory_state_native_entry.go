@@ -15,7 +15,7 @@ import (
 
 //export sub_461600
 func sub_461600(thingType C.int) *C.nox_drawable {
-	return (*C.nox_drawable)(inventoryStateFindType461600(uint32(thingType)).C())
+	return (*C.nox_drawable)(findEquippedDrawableByType_461600(uint32(thingType)).C())
 }
 
 //export sub_461930

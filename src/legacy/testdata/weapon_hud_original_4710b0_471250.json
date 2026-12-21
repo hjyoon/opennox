@@ -1,0 +1,598 @@
+{
+  "executableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "routineSHA256": {
+    "00471250": "d7ba07a144778e201808fd386994455a7ef6dffc9d55cf5de9b876486c925431",
+    "004710B0": "72dcb02d233da6517a53fb890ad9e9f1a739944ab3bd11f7060526e9692da4e4",
+    "004615C0": "781333e57cf687bb40422fce26dc7ca74259cf44ff4d8809fec06e1ecb1ce34c",
+    "00461600": "8838b043ae633d157e68d8d61da91ef4c88f1d29d552ec61e147cee5d5510dc7",
+    "004776B0": "a380603a7a82745a69d4d6e7fd8e5e0d8e3b9a2884f18b0d81642575b8978434",
+    "00565C79": "bf1f026adfe3a80251c25e8478eda8b0c0c08c5b0671444dd925290d4d10a238",
+    "0040F1D0": "a9ea338d916b90de42888d061544104fc8db5c5b64e35978cd5e6df98d9e50cf",
+    "00980F6A": "e35d55d1398076beee41e28a2be8e37171b6212dfd2197804696b6f9a4ad0ff4"
+  },
+  "rows": [
+    [
+      4,
+      7,
+      6
+    ],
+    [
+      5,
+      8,
+      8
+    ],
+    [
+      6,
+      9,
+      8
+    ],
+    [
+      7,
+      10,
+      8
+    ],
+    [
+      8,
+      11,
+      7
+    ],
+    [
+      8,
+      12,
+      8
+    ],
+    [
+      9,
+      13,
+      8
+    ],
+    [
+      10,
+      14,
+      7
+    ],
+    [
+      11,
+      15,
+      7
+    ],
+    [
+      11,
+      16,
+      7
+    ],
+    [
+      12,
+      17,
+      7
+    ],
+    [
+      12,
+      18,
+      7
+    ],
+    [
+      13,
+      19,
+      7
+    ],
+    [
+      13,
+      20,
+      7
+    ],
+    [
+      14,
+      21,
+      6
+    ],
+    [
+      14,
+      22,
+      7
+    ],
+    [
+      14,
+      23,
+      7
+    ],
+    [
+      15,
+      24,
+      6
+    ],
+    [
+      15,
+      25,
+      7
+    ],
+    [
+      15,
+      26,
+      7
+    ],
+    [
+      15,
+      27,
+      7
+    ],
+    [
+      16,
+      28,
+      6
+    ],
+    [
+      16,
+      29,
+      7
+    ],
+    [
+      16,
+      30,
+      7
+    ],
+    [
+      16,
+      31,
+      7
+    ],
+    [
+      16,
+      32,
+      7
+    ],
+    [
+      16,
+      33,
+      7
+    ],
+    [
+      17,
+      34,
+      6
+    ],
+    [
+      17,
+      35,
+      6
+    ],
+    [
+      17,
+      36,
+      6
+    ],
+    [
+      17,
+      37,
+      6
+    ],
+    [
+      17,
+      38,
+      6
+    ],
+    [
+      17,
+      39,
+      6
+    ],
+    [
+      17,
+      40,
+      6
+    ],
+    [
+      17,
+      41,
+      6
+    ],
+    [
+      16,
+      42,
+      7
+    ],
+    [
+      16,
+      43,
+      7
+    ],
+    [
+      16,
+      44,
+      7
+    ],
+    [
+      16,
+      45,
+      7
+    ],
+    [
+      16,
+      46,
+      6
+    ],
+    [
+      15,
+      47,
+      7
+    ],
+    [
+      15,
+      48,
+      7
+    ],
+    [
+      15,
+      49,
+      7
+    ],
+    [
+      15,
+      50,
+      6
+    ],
+    [
+      14,
+      51,
+      7
+    ],
+    [
+      14,
+      52,
+      7
+    ],
+    [
+      14,
+      53,
+      6
+    ],
+    [
+      13,
+      54,
+      7
+    ],
+    [
+      13,
+      55,
+      7
+    ],
+    [
+      12,
+      56,
+      7
+    ],
+    [
+      12,
+      57,
+      7
+    ],
+    [
+      11,
+      58,
+      7
+    ],
+    [
+      10,
+      59,
+      8
+    ],
+    [
+      10,
+      60,
+      7
+    ],
+    [
+      9,
+      61,
+      8
+    ],
+    [
+      8,
+      62,
+      8
+    ],
+    [
+      7,
+      63,
+      8
+    ],
+    [
+      7,
+      64,
+      7
+    ],
+    [
+      6,
+      65,
+      8
+    ],
+    [
+      5,
+      66,
+      7
+    ],
+    [
+      4,
+      67,
+      5
+    ]
+  ],
+  "gauges": [
+    {"maximum": 1, "level": 0, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "7188f60b49704391dc327b11829d881e5f0d8e5e21b2179e92819ef1ec1a3733", "fraction": 0},
+    {"maximum": 2, "level": 1, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 60, "digest": "d8b1cd7a5bc027e4c7c4877fa62c74a687a2fee24cf796b9751c2a6c110aa4e2", "fraction": 0},
+    {"maximum": 3, "level": 1, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 59, "digest": "8d7ac12892b76d72396887a35eda8ce188e8647284d69e315a83bfd52bd18dbf", "fraction": 1059760810, "phaseWords": [[1059777587, 1059777587], [1068157806, 1051405752], [1065361603, 981666816]]},
+    {"maximum": 4, "level": 2, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 58, "digest": "bbff16ae19feda7e191bf0f11b2960e8a51ec5952d6eefd1629de16945fc4e8a", "fraction": 1056964608, "phaseWords": [[1056981385, 1056981385], [1065361604, 981667840], [1056981384, 1056981384], [1065361604, 981667840]]},
+    {"maximum": 5, "level": 2, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 57, "digest": "f4f32ad808f9cf8a65aa2d3ccd56eba8f595e21384518b98f8d24389c93fb8d9", "fraction": 1053609164},
+    {"maximum": 6, "level": 3, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 56, "digest": "50761fd93c8d4813ffee6692a78338d024f17cc6ef27edaafe2a317dc8666bab", "fraction": 1051372202},
+    {"maximum": 7, "level": 3, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 55, "digest": "e673e2ad3ff6f9802bfd9a46f29d2a497d424db53ddbe4eacfa165115058e015", "fraction": 1062956470},
+    {"maximum": 8, "level": 4, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 54, "digest": "755e5b266af30f229ee5923f0c4fbacc50b93fce126047d05d107933579bfe8e", "fraction": 1061158912},
+    {"maximum": 9, "level": 4, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 53, "digest": "b6b911adb6609bd3bbf125179edd0e630c4f2def40c36af210d3e1087669107b", "fraction": 1063489080},
+    {"maximum": 10, "level": 5, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 52, "digest": "2d32d41aefdab55bd8b58f98996dbf4cac85ec8ea1623d9b923568d1a856a0cf", "fraction": 1045220556},
+    {"maximum": 11, "level": 5, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 51, "digest": "d617b15c454c8e8fc25a69197c525278c092d2776ee210ede5064238ed2f6e23", "fraction": 1059252410},
+    {"maximum": 12, "level": 6, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 50, "digest": "8458495816f60f792daadb28687dcdbfe623ae389be9c07816e5790b5cc805e2", "fraction": 1042983594},
+    {"maximum": 13, "level": 6, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 49, "digest": "1c0d1386fc9da0bddd4b795246548fe85bc158bf6e84edb84df56508814611b4", "fraction": 1061481550},
+    {"maximum": 14, "level": 7, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 48, "digest": "7478ae8262ee1472dd07a9c5dc3b2cd2588c83a083f638aa277a9fd30a075498", "fraction": 1054567862},
+    {"maximum": 15, "level": 7, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 47, "digest": "51dbddfe573032881f99a5571a491eee919f4c2f4d09affe442d156d97b3a237", "fraction": 1040746632},
+    {"maximum": 16, "level": 8, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 46, "digest": "766727462982ccf5da0be9ab49c031804be7c89263198ec12df637ae0c169fdc", "fraction": 1063256064},
+    {"maximum": 17, "level": 8, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 45, "digest": "b3d6c8648196d3515851e90c250cacff0438e0e61f075da064fbace68d92b6e7", "fraction": 1059431845},
+    {"maximum": 18, "level": 9, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 44, "digest": "422523246e097e153f5e20de8cb7ebdb30d8d9c882a29f63019793f2d6d3c3e0", "fraction": 1055100472},
+    {"maximum": 19, "level": 9, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 43, "digest": "5711186098b30dc64108abd0bde6eeb9ff59d54b619b2bb9c80d72af55091d8e", "fraction": 1049017505},
+    {"maximum": 20, "level": 10, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 42, "digest": "dfeef0e9680d67cee7ee627deefa77d3de08370a1c143a238ab6ac5aef3780cf", "fraction": 1036831948},
+    {"maximum": 21, "level": 10, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 41, "digest": "7f4fab135bd4bce30f7a20eb7ea69f554affba5d9da2d7ba2aea66f584310b8a", "fraction": 1064554300},
+    {"maximum": 22, "level": 11, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 40, "digest": "f33abf6f03db9ff27e95e5d991156fc51dcae2fe390925748c670d0a37dce3b8", "fraction": 1062302813},
+    {"maximum": 23, "level": 11, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 39, "digest": "6882b5954c062d62e601009523ea4e5e8f41c67ef2effae756bf846d43705e3b", "fraction": 1060247106},
+    {"maximum": 24, "level": 12, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 38, "digest": "fcd8301bda73ec7fe72ea4f41b201310f4dccdd268ccd45c8d0dad395a209354", "fraction": 1058362709},
+    {"maximum": 25, "level": 12, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 37, "digest": "1addee2ceba99a606c80d9305ab9adefb9cc80c2e65dbe6ce57eca449b140a1e", "fraction": 1056293519},
+    {"maximum": 26, "level": 13, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 36, "digest": "bfc04f8459c9070d20b89f6aca5bbd3f9f23a2abac4b8dc9cb09c489df72364a", "fraction": 1053092942},
+    {"maximum": 27, "level": 13, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 35, "digest": "6e8fb144fae3c47672d9cd25bb6bc6c5fd82ab1b6693ad6efc190df671dc5168", "fraction": 1050129445},
+    {"maximum": 28, "level": 14, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 34, "digest": "016b204670ee4e605ed52bcced46a8edd6761b9acfb763998ce4396261e7dbed", "fraction": 1046179254},
+    {"maximum": 29, "level": 14, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 33, "digest": "38ed867c9ee31c5dd6eb6390a5c84c394737a3d23d6a74a3422d898f098589a0", "fraction": 1041055179, "phaseWords": [[1041122287, 1041122287], [1049477341, 1049477341], [1054105538, 1054105538], [1057849171, 1057849171]]},
+    {"maximum": 30, "level": 15, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 32, "digest": "2090aa654e655590501b4f04fb31fcb5a1ba24450dfeecfa00c616b2045e8cc2", "fraction": 1032358024, "phaseWords": [[1032492241, 1032492241], [1040813740, 1040813740], [1045287664, 1045287664], [1049168794, 1049168794]]},
+    {"maximum": 31, "level": 15, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "9720cb601cf973cb8e597d58a769906b9f80cf1f544e534caf2cdd3dffce8531", "fraction": 1064812015, "phaseWords": [[1064828792, 1064828792], [1073209011, 1064287590], [1072938410, 1063746388], [1072667809, 1063205186]]},
+    {"maximum": 32, "level": 16, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "b733f8f6006619c47154ea2557f3f59c24d7fe604403cc9f2acc408fedf38ae7", "fraction": 1063780352},
+    {"maximum": 33, "level": 16, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "b6d391e0767454aa50c23afc9e61a43859ea1f30118b9ad0872c24a16431b367", "fraction": 1062811213},
+    {"maximum": 34, "level": 17, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "9894764bcc485e9967914a02f9a05b390193e01da1c34effacfda1208368f2dc", "fraction": 1061899083},
+    {"maximum": 35, "level": 17, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "ca595494a4d653e1586d83626caabbe303674b9e01d623c8ee403bc9421775b6", "fraction": 1061039074},
+    {"maximum": 36, "level": 18, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "9fdc2b7043baffbcb401569ce3f7115d0fce283fe7ba61ccdba8a4d7481ffc44", "fraction": 1060226844},
+    {"maximum": 37, "level": 18, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "6f56ac3cf8015994d611fac16edbb3e4238c5ce80bfe14baa95b51b2a71f94b8", "fraction": 1059458518},
+    {"maximum": 38, "level": 19, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "b214e918f4ce50a8be0e8c4e93b2dfc21c38e3876eac3d9460a186d910d67969", "fraction": 1058730630},
+    {"maximum": 39, "level": 19, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "3e4d1f7be58d857830eb717c34d4587ebb22ff54a60711a64a9ee46ac5b6c1f3", "fraction": 1058040070},
+    {"maximum": 40, "level": 20, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "99525caba3a6c6a7333d7fc91dad38dd1f44a06c85938f3eaee40ddb375ca374", "fraction": 1057384038},
+    {"maximum": 41, "level": 20, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "3b0eb298b194bba4ee4deff5e7053aa9b7a94df7fb87de45579e0ffdd9af8827", "fraction": 1056555407},
+    {"maximum": 42, "level": 21, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "a389e148e4465b9a619b41cbe26871eb554461c378dcafa541034f7fe9531bce", "fraction": 1055366777},
+    {"maximum": 43, "level": 21, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "7fbf2a52d9d00691af9b06f43233c945867be2eeaca5810e28c8224dc059175d", "fraction": 1054233433},
+    {"maximum": 44, "level": 22, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "cb32810fa201410e8cacf6ce7c1e7f4e067c9c71b415d563cca18ad055710a11", "fraction": 1053151604},
+    {"maximum": 45, "level": 22, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "0954220b427a418eb9525a44d055ea5e8f32ff332bb408c8a018feb1ddd58a07", "fraction": 1052117856},
+    {"maximum": 46, "level": 23, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "d899d1c731c1c430c868dba66f57623634470911bb65dbb08f97bb64298c8f16", "fraction": 1051129054},
+    {"maximum": 47, "level": 23, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "fe702d5fc520493fa1cae6a43d0bfd384334993aa1400bb99728d42a50be1cf4", "fraction": 1050182329},
+    {"maximum": 48, "level": 24, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "a7fea2df13c3c97a5e751ae63090b30b679c45bbc998c21585de1236d3a73c40", "fraction": 1049275050},
+    {"maximum": 49, "level": 24, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "96199c890c9c37c2b8d7820c9e15d329d9f7f98d3ab328bff4f2bc91106db119", "fraction": 1048233607},
+    {"maximum": 50, "level": 25, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "9bee4358c93947fe52b48498f223d13dd9d42931a60b3da4031f066eb07c97a3", "fraction": 1046562734},
+    {"maximum": 51, "level": 25, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "3413dd2322981445db8b71dc6aeb80af2d9a825e76469fb374d5ec78fbccabfa", "fraction": 1044957384},
+    {"maximum": 52, "level": 26, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "8a3db442b5fdf9d9f3c11b622f080a1bd63a088f59f3d3e9ace65faa6ad338e4", "fraction": 1043413779},
+    {"maximum": 53, "level": 26, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "b2d05b1af79627ea25d22926c93fb93e21691e177a43b4dc8f1431a9fbee8c0c", "fraction": 1041928423},
+    {"maximum": 54, "level": 27, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "011ee6041c3f271c292cd436bd5c41fecdd538f643794badd2a204c35d3645e2", "fraction": 1040498081},
+    {"maximum": 55, "level": 27, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "b9119a7bbec65fa5de7b638f90b715df15147ccd768e2681790ef1adab9f33a5", "fraction": 1038052109},
+    {"maximum": 56, "level": 28, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "93b1fc9a479a87b7a68bf9937da5a574a4057c5e8e9a7d81781dc2c313aff0df", "fraction": 1035393901},
+    {"maximum": 57, "level": 28, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "2c00c2a62e334724479bb729ab009b88eac576ad016f2615308b61a3faa9c166", "fraction": 1032828963},
+    {"maximum": 58, "level": 29, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "4967cedbe29c414dab84ab5df76f18f8286112c329fe4fa0b133b34f1b0bd1b3", "fraction": 1028906160},
+    {"maximum": 59, "level": 29, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "a0ba4194b6b6a355cf845c365cd7c3e8ff8b325316d992d18d28b2176939c01d", "fraction": 1024121074},
+    {"maximum": 60, "level": 30, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "5971f1b196d1b5ec923abd27c1f09ecc6b5af32953e3bf0075192e9ed9b8655f", "fraction": 1015580808},
+    {"maximum": 61, "level": 30, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 0, "phaseWords": [[981668463, 981668463], [981668463, 981668463], [981668463, 981668463], [981668463, 981668463]]},
+    {"maximum": 62, "level": 31, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1065082615},
+    {"maximum": 63, "level": 31, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1064820605},
+    {"maximum": 64, "level": 32, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1064566784},
+    {"maximum": 65, "level": 32, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1064320771, "phaseWords": [[1064337548, 1064337548], [1072717767, 1063305102], [1072201544, 1062272656], [1071685321, 1061240210]]},
+    {"maximum": 66, "level": 33, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1064082214},
+    {"maximum": 67, "level": 33, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1063850778},
+    {"maximum": 68, "level": 34, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1063626149},
+    {"maximum": 69, "level": 34, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1063408031},
+    {"maximum": 70, "level": 35, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1063196145},
+    {"maximum": 71, "level": 35, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062990227},
+    {"maximum": 72, "level": 36, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062790030},
+    {"maximum": 73, "level": 36, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062595317},
+    {"maximum": 74, "level": 37, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062405867},
+    {"maximum": 75, "level": 37, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062221469},
+    {"maximum": 76, "level": 38, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1062041923},
+    {"maximum": 77, "level": 38, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061867041},
+    {"maximum": 78, "level": 39, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061696643},
+    {"maximum": 79, "level": 39, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061530559},
+    {"maximum": 80, "level": 40, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061368627},
+    {"maximum": 81, "level": 40, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061210693},
+    {"maximum": 82, "level": 41, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1061056611},
+    {"maximum": 83, "level": 41, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060906243},
+    {"maximum": 84, "level": 42, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060759454},
+    {"maximum": 85, "level": 42, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060616119},
+    {"maximum": 86, "level": 43, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060476118},
+    {"maximum": 87, "level": 43, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060339335},
+    {"maximum": 88, "level": 44, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060205661},
+    {"maximum": 89, "level": 44, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1060074990},
+    {"maximum": 90, "level": 45, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059947224},
+    {"maximum": 91, "level": 45, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059822265},
+    {"maximum": 92, "level": 46, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059700023},
+    {"maximum": 93, "level": 46, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059580410},
+    {"maximum": 94, "level": 47, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059463342},
+    {"maximum": 95, "level": 47, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059348738},
+    {"maximum": 96, "level": 48, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059236522},
+    {"maximum": 97, "level": 48, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059126620},
+    {"maximum": 98, "level": 49, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1059018960},
+    {"maximum": 99, "level": 49, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058913476},
+    {"maximum": 100, "level": 50, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058810101},
+    {"maximum": 101, "level": 50, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058708774},
+    {"maximum": 102, "level": 51, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058609433},
+    {"maximum": 103, "level": 51, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058512021},
+    {"maximum": 104, "level": 52, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058416482},
+    {"maximum": 105, "level": 52, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058322763},
+    {"maximum": 106, "level": 53, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058230812},
+    {"maximum": 107, "level": 53, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058140581},
+    {"maximum": 108, "level": 54, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1058052020},
+    {"maximum": 109, "level": 54, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057965084},
+    {"maximum": 110, "level": 55, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057879728},
+    {"maximum": 111, "level": 55, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057795911},
+    {"maximum": 112, "level": 56, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057713590},
+    {"maximum": 113, "level": 56, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057632727},
+    {"maximum": 114, "level": 57, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057553282},
+    {"maximum": 115, "level": 57, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057475218},
+    {"maximum": 116, "level": 58, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057398501},
+    {"maximum": 117, "level": 58, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057323095},
+    {"maximum": 118, "level": 59, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057248967},
+    {"maximum": 119, "level": 59, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057176085},
+    {"maximum": 120, "level": 60, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057104418},
+    {"maximum": 121, "level": 60, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1057033935},
+    {"maximum": 122, "level": 61, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056964608},
+    {"maximum": 123, "level": 61, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056828207},
+    {"maximum": 124, "level": 62, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056694007},
+    {"maximum": 125, "level": 62, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056561954},
+    {"maximum": 126, "level": 63, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056431997},
+    {"maximum": 127, "level": 63, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056304087},
+    {"maximum": 128, "level": 64, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056178176},
+    {"maximum": 129, "level": 64, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1056054216},
+    {"maximum": 130, "level": 65, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055932163},
+    {"maximum": 131, "level": 65, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055811974},
+    {"maximum": 132, "level": 66, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055693606},
+    {"maximum": 133, "level": 66, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055577018},
+    {"maximum": 134, "level": 67, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055462170},
+    {"maximum": 135, "level": 67, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055349024},
+    {"maximum": 136, "level": 68, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055237541},
+    {"maximum": 137, "level": 68, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055127686},
+    {"maximum": 138, "level": 69, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1055019423},
+    {"maximum": 139, "level": 69, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054912718},
+    {"maximum": 140, "level": 70, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054807537},
+    {"maximum": 141, "level": 70, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054703848},
+    {"maximum": 142, "level": 71, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054601619},
+    {"maximum": 143, "level": 71, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054500821},
+    {"maximum": 144, "level": 72, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054401422},
+    {"maximum": 145, "level": 72, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054303394},
+    {"maximum": 146, "level": 73, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054206709},
+    {"maximum": 147, "level": 73, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054111339},
+    {"maximum": 148, "level": 74, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1054017259},
+    {"maximum": 149, "level": 74, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053924441},
+    {"maximum": 150, "level": 75, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053832861},
+    {"maximum": 151, "level": 75, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053742493},
+    {"maximum": 152, "level": 76, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053653315},
+    {"maximum": 153, "level": 76, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053565302},
+    {"maximum": 154, "level": 77, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053478433},
+    {"maximum": 155, "level": 77, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053392684},
+    {"maximum": 156, "level": 78, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053308035},
+    {"maximum": 157, "level": 78, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053224464},
+    {"maximum": 158, "level": 79, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053141951},
+    {"maximum": 159, "level": 79, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1053060475},
+    {"maximum": 160, "level": 80, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052980019},
+    {"maximum": 161, "level": 80, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052900561},
+    {"maximum": 162, "level": 81, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052822085},
+    {"maximum": 163, "level": 81, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052744572},
+    {"maximum": 164, "level": 82, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052668003},
+    {"maximum": 165, "level": 82, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052592363},
+    {"maximum": 166, "level": 83, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052517635},
+    {"maximum": 167, "level": 83, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052443801},
+    {"maximum": 168, "level": 84, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052370846},
+    {"maximum": 169, "level": 84, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052298755},
+    {"maximum": 170, "level": 85, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052227511},
+    {"maximum": 171, "level": 85, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052157101},
+    {"maximum": 172, "level": 86, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052087510},
+    {"maximum": 173, "level": 86, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1052018723},
+    {"maximum": 174, "level": 87, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051950727},
+    {"maximum": 175, "level": 87, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051883508},
+    {"maximum": 176, "level": 88, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051817053},
+    {"maximum": 177, "level": 88, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051751348},
+    {"maximum": 178, "level": 89, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051686382},
+    {"maximum": 179, "level": 89, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051622142},
+    {"maximum": 180, "level": 90, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051558616},
+    {"maximum": 181, "level": 90, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051495791},
+    {"maximum": 182, "level": 91, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051433657},
+    {"maximum": 183, "level": 91, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051372202},
+    {"maximum": 184, "level": 92, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051311415},
+    {"maximum": 185, "level": 92, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051251285},
+    {"maximum": 186, "level": 93, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051191802},
+    {"maximum": 187, "level": 93, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051132955},
+    {"maximum": 188, "level": 94, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051074734},
+    {"maximum": 189, "level": 94, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1051017129},
+    {"maximum": 190, "level": 95, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050960130},
+    {"maximum": 191, "level": 95, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050903728},
+    {"maximum": 192, "level": 96, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050847914},
+    {"maximum": 193, "level": 96, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050792678},
+    {"maximum": 194, "level": 97, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050738012},
+    {"maximum": 195, "level": 97, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050683906},
+    {"maximum": 196, "level": 98, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050630352},
+    {"maximum": 197, "level": 98, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050577343},
+    {"maximum": 198, "level": 99, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050524868},
+    {"maximum": 199, "level": 99, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050472921},
+    {"maximum": 200, "level": 100, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050421493},
+    {"maximum": 201, "level": 100, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050370577},
+    {"maximum": 202, "level": 101, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050320166},
+    {"maximum": 203, "level": 101, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050270250},
+    {"maximum": 204, "level": 102, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050220825},
+    {"maximum": 205, "level": 102, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050171881},
+    {"maximum": 206, "level": 103, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050123413},
+    {"maximum": 207, "level": 103, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050075413},
+    {"maximum": 208, "level": 104, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1050027874},
+    {"maximum": 209, "level": 104, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049980790},
+    {"maximum": 210, "level": 105, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049934155},
+    {"maximum": 211, "level": 105, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049887962},
+    {"maximum": 212, "level": 106, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049842204},
+    {"maximum": 213, "level": 106, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049796877},
+    {"maximum": 214, "level": 107, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049751973},
+    {"maximum": 215, "level": 107, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049707486},
+    {"maximum": 216, "level": 108, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049663412},
+    {"maximum": 217, "level": 108, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049619743},
+    {"maximum": 218, "level": 109, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049576476},
+    {"maximum": 219, "level": 109, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049533603},
+    {"maximum": 220, "level": 110, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049491120},
+    {"maximum": 221, "level": 110, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049449022},
+    {"maximum": 222, "level": 111, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049407303},
+    {"maximum": 223, "level": 111, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049365958},
+    {"maximum": 224, "level": 112, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049324982},
+    {"maximum": 225, "level": 112, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049284371},
+    {"maximum": 226, "level": 113, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049244119},
+    {"maximum": 227, "level": 113, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049204221},
+    {"maximum": 228, "level": 114, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049164674},
+    {"maximum": 229, "level": 114, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049125472},
+    {"maximum": 230, "level": 115, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049086610},
+    {"maximum": 231, "level": 115, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049048086},
+    {"maximum": 232, "level": 116, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1049009893},
+    {"maximum": 233, "level": 116, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048972028},
+    {"maximum": 234, "level": 117, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048934487},
+    {"maximum": 235, "level": 117, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048897265},
+    {"maximum": 236, "level": 118, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048860359},
+    {"maximum": 237, "level": 118, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048823764},
+    {"maximum": 238, "level": 119, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048787477},
+    {"maximum": 239, "level": 119, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048751493},
+    {"maximum": 240, "level": 120, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048715810},
+    {"maximum": 241, "level": 120, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048680422},
+    {"maximum": 242, "level": 121, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048645327},
+    {"maximum": 243, "level": 121, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048610521},
+    {"maximum": 244, "level": 122, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048576000},
+    {"maximum": 245, "level": 122, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048507521},
+    {"maximum": 246, "level": 123, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048439599},
+    {"maximum": 247, "level": 123, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048372228},
+    {"maximum": 248, "level": 124, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048305399},
+    {"maximum": 249, "level": 124, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048239108},
+    {"maximum": 250, "level": 125, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048173346},
+    {"maximum": 251, "level": 125, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048108109},
+    {"maximum": 252, "level": 126, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1048043389},
+    {"maximum": 253, "level": 126, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1047979182},
+    {"maximum": 254, "level": 127, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1047915479},
+    {"maximum": 255, "level": 127, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "65d62cc59fc4c2042db0be73bf013679d3c916dc180945574af71db1c5e2259e", "fraction": 1047852276, "phaseWords": [[1047919384, 1047919384], [1056274438, 1056274438], [1060632896, 1060632896], [1064646269, 1064646269]]},
+    {"maximum": 0, "level": 0, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "f1ca3f803687f2e94f5c747bcfebcfc2dab5973885a490f44b3a2702252fe886", "fraction": null},
+    {"maximum": -1, "level": 0, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "f1ca3f803687f2e94f5c747bcfebcfc2dab5973885a490f44b3a2702252fe886", "fraction": null},
+    {"maximum": 4, "level": -1, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 58, "digest": "6b7929f804e9d031183433c5c6867cd53038f54b231ae44697441710edbb5c78", "fraction": 1056964608, "phaseWords": [[1056981385, 1056981385], [1065361604, 981667840], [1056981384, 1056981384], [1065361604, 981667840]]},
+    {"maximum": 11, "level": 5, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 4, "rectangles": 38, "digest": "93f3c0413e025b63e94c14ddeec582edf064abed1441c2da6e3fea281a680921", "fraction": 1059252410},
+    {"maximum": 10, "level": 5, "x": 17, "y": 23, "sequence": 0, "stampedEvery": 0, "rectangles": 0, "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "fraction": 1045220556},
+    {"maximum": 65, "level": 25, "x": 2147483646, "y": 2147483610, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "d216dda5ec4641676f6d266dd7acb224a79989678bf2692f261f55e468165480", "fraction": 1064320771, "phaseWords": [[1064337548, 1064337548], [1072717767, 1063305102], [1072201544, 1062272656], [1071685321, 1061240210]]},
+    {"maximum": 0, "level": 0, "x": 2147483646, "y": 2147483610, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "d58b856a49283530659a8304da6c780a87b9ae269fd4dabb7f135f4020b85063", "fraction": null},
+    {"maximum": 999, "level": 131, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "f7a0f47e6e573bd0c1bd8f580b9306a3022378b09e1b5ace17fa3bb99eaf758b", "fraction": 1031412521, "phaseWords": [[1031680956, 1031680956], [1039935346, 1039935346], [1044159107, 1044159107], [1048256845, 1048256845]]},
+    {"maximum": 1001, "level": 361, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 61, "digest": "09bbaa939f5f995925c24b09a2494de141f92e583c0b3fbd50f7359591150409", "fraction": 1031379772, "phaseWords": [[1031648207, 1031648207], [1039902597, 1039902597], [1044134545, 1044134545], [1048224096, 1048224096]]},
+    {"maximum": 32767, "level": 32767, "x": 17, "y": 23, "sequence": 51, "stampedEvery": 0, "rectangles": 60, "digest": "43c2b93524c8d66c8494b46833c117ee8218d68183a403172ae0c059ef7772a8", "fraction": 989069800, "phaseWords": [[993757739, 993757739], [999998863, 999998863], [1003996681, 1003996681], [1007313729, 1007313729]]}
+  ],
+  "tooltips": [
+    {"name": "no weapon", "main": null, "off": null, "ammo": null, "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": false, "text": "Current Weapon", "lookups": ["client:Bow", "caption"], "endingBowCache": 41, "endingQuiverCache": 0},
+    {"name": "no weapon or caption", "main": null, "off": null, "ammo": null, "bowCache": 0, "quiverCache": 0, "catalog": "missing", "flipSubclass": false, "text": "ToolTipCurWeapon", "lookups": ["client:Bow", "caption"], "endingBowCache": 41, "endingQuiverCache": 0},
+    {"name": "no weapon and no catalog", "main": null, "off": null, "ammo": null, "bowCache": 0, "quiverCache": 0, "catalog": "unloaded", "flipSubclass": false, "text": "***FATAL*** String Manager failed to initilaized properly", "lookups": ["client:Bow"], "endingBowCache": 41, "endingQuiverCache": 0},
+    {"name": "sword ignores equipped quiver", "main": [52, 256], "off": null, "ammo": [77, 2], "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": false, "text": "selected", "lookups": ["client:Bow", "selected"], "endingBowCache": 41, "endingQuiverCache": 0},
+    {"name": "bow in off-hand list", "main": null, "off": [41, 4], "ammo": [77, 2], "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": false, "text": "offhand\nquiver", "lookups": ["client:Bow", "offhand", "server:Quiver", "quiver"], "endingBowCache": 41, "endingQuiverCache": 77},
+    {"name": "bow found below shield", "main": null, "off": [83, 2, 41], "ammo": [77, 2], "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": false, "text": "offhand", "lookups": ["client:Bow", "offhand"], "endingBowCache": 41, "endingQuiverCache": 0},
+    {"name": "crossbow and previously cached quiver", "main": [45, 8], "off": null, "ammo": [77, 2], "bowCache": 41, "quiverCache": 77, "catalog": "loaded", "flipSubclass": false, "text": "selected\nquiver", "lookups": ["selected", "quiver"], "endingBowCache": 41, "endingQuiverCache": 77},
+    {"name": "bow and no quiver", "main": null, "off": [41, 4], "ammo": null, "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": false, "text": "offhand", "lookups": ["client:Bow", "offhand", "server:Quiver"], "endingBowCache": 41, "endingQuiverCache": 77},
+    {"name": "subclass changed while joining tooltip", "main": [52, 256], "off": null, "ammo": [77, 2], "bowCache": 0, "quiverCache": 0, "catalog": "loaded", "flipSubclass": true, "text": "selected\nquiver", "lookups": ["client:Bow", "selected", "server:Quiver", "quiver"], "endingBowCache": 41, "endingQuiverCache": 77}
+  ]
+}

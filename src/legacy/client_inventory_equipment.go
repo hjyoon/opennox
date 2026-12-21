@@ -52,19 +52,19 @@ func inventoryEquipmentSlot(drawable *client.Drawable) int {
 		case secondary&0x20 != 0:
 			return 4
 		case secondary&2 != 0:
-			return 8
+			return bowOrShieldInventorySlot_6D4AC4
 		case secondary&8 != 0:
 			return 5
 		}
 	}
 	if primary&0x1000000 != 0 {
 		if secondary&4 != 0 {
-			return 8
+			return bowOrShieldInventorySlot_6D4AC4
 		}
-		return 7
+		return primaryWeaponInventorySlot_6D4AC0
 	}
 	if primary&0x1000 != 0 {
-		return 7
+		return primaryWeaponInventorySlot_6D4AC0
 	}
 	return 9
 }

@@ -135,7 +135,7 @@ func selectInventoryAlternateShield(code uint32) {
 
 func inventoryCurrentHandCodes() inventoryHandCodes {
 	var current inventoryHandCodes
-	if weapon := inventoryEquippedWeaponDrawable(); weapon != nil && weapon.Class().HasAny(equipmentWeaponClasses) {
+	if weapon := inventoryCurrentWeapon_4615C0(); weapon != nil && weapon.Class().HasAny(equipmentWeaponClasses) {
 		current[inventoryWeaponHand] = weapon.NetCode32
 	}
 	if shield := inventoryEquippedShieldDrawable(); shield != nil {
@@ -154,7 +154,7 @@ func switchInventoryAlternateHands(current inventoryHandCodes, cell *inventoryCe
 	if cell != nil && cell.count != 0 && cell.drawable != nil {
 		target[inventoryWeaponHand] = cell.codes[0]
 		switchWeapon = true
-	} else if switchWeapon || target[inventoryShieldHand] != 0 && inventoryWeaponBlocksShield(inventoryEquippedWeaponDrawable()) {
+	} else if switchWeapon || target[inventoryShieldHand] != 0 && inventoryWeaponBlocksShield(inventoryCurrentWeapon_4615C0()) {
 		target[inventoryWeaponHand] = 0
 		switchWeapon = true
 	}

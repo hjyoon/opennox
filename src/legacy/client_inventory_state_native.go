@@ -65,7 +65,7 @@ func sub_461520() *C.char {
 
 //export sub_4615C0
 func sub_4615C0() *nox_drawable {
-	return (*nox_drawable)(inventoryEquippedWeaponDrawable().C())
+	return (*nox_drawable)(inventoryCurrentWeapon_4615C0().C())
 }
 
 //export nox_xxx_send2ServInvenFail_461630

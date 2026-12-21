@@ -43,7 +43,7 @@ func InventoryDrawWeapon(alternate bool) bool {
 		return win != nil && drawInventoryAlternateWeapon(win) != 0
 	}
 	win := clientTubeMeters[equippedWeaponTube].win
-	return win != nil && drawInventoryCurrentWeapon(win) != 0
+	return win != nil && drawInventoryCurrentWeapon_465D50(win) != 0
 }
 
 func drawInventoryImage(render Render2, index int, x, y int32) {
@@ -51,13 +51,13 @@ func drawInventoryImage(render Render2, index int, x, y int32) {
 	render.DrawImageAt(img, image.Pt(int(x), int(y)))
 }
 
-func drawInventoryCurrentWeapon(win *gui.Window) int {
+func drawInventoryCurrentWeapon_465D50(win *gui.Window) int {
 	if win == nil || win.Parent() == nil {
 		return 1
 	}
 	at := win.Parent().GlobalPos()
 	x, y := int32(at.X), int32(at.Y)
-	if item := inventoryEquippedWeaponDrawable(); item != nil {
+	if item := inventoryCurrentWeapon_4615C0(); item != nil {
 		item.WorldPosition = image.Pt(int(x+51), int(y+81))
 		if item.DrawFuncPtr != nil {
 			item.CallDrawUnchecked(inventoryViewportNative())

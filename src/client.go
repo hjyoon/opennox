@@ -88,9 +88,6 @@ type Client struct {
 	pendingGameResolution         image.Point
 	language                      gameLanguage
 	frameCallbackActive_699144    bool // Global cleared by GAME.EXE 00430215 and 00435FE7.
-	draggedSpellID_6E037C         uint32
-	draggedSpellKind_6E0380       int
-	draggedInventoryItem_6E0378   *client.Drawable // GAME.EXE writes VA 0x6E0378 at file offset 0x077694.
 	cursorTooltipOffset_6E0388    image.Point
 	cursorDrawOrigin_6E0390       image.Point
 	drawingCursor_973C5C          bool

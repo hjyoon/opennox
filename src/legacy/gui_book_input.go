@@ -170,7 +170,7 @@ func handleBookTab(id, event uint32) int32 {
 			setBookWidgetHidden(bookDetailStorage.pageIcon, 1)
 			setBookWidgetHidden(bookDetailStorage.rightArrow, 0)
 			bookWindowStorage.list.Capture(false)
-			Nox_xxx_bookSpellDnDclear_477660()
+			GetClient().Cli().ClearDraggedSpell_477660()
 		}
 		return 1
 	}
@@ -204,7 +204,7 @@ func handleBookTab(id, event uint32) int32 {
 	setBookWidgetHidden(bookDetailStorage.pageIcon, 1)
 	setBookWidgetHidden(bookDetailStorage.rightArrow, 0)
 	bookWindowStorage.list.Capture(false)
-	Nox_xxx_bookSpellDnDclear_477660()
+	GetClient().Cli().ClearDraggedSpell_477660()
 	return 1
 }
 
@@ -277,7 +277,7 @@ func handleBookList(win *gui.Window, event, pos uint32) int32 {
 			}
 			state.listDragID = uint32(game2BookID(index) + 74)
 		}
-		Nox_xxx_bookSaveSpellForDragDrop_477640(int(int32(state.listDragID)), 1)
+		GetClient().Cli().StoreDraggedSpell_477640(state.listDragID, 1)
 		playBookSound(793)
 		return 1
 	case 6, 7:
@@ -302,7 +302,7 @@ func handleBookList(win *gui.Window, event, pos uint32) int32 {
 		if GetClient().Cli().GUI.Captured() != nil {
 			win.Capture(false)
 		}
-		Nox_xxx_bookSpellDnDclear_477660()
+		GetClient().Cli().ClearDraggedSpell_477660()
 		return 1
 	case 8:
 		return 1
@@ -365,7 +365,7 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 	}
 	drag := func(id uint32) {
 		state.pageDragID = uint32(id)
-		Nox_xxx_bookSaveSpellForDragDrop_477640(int(int32(id)), 1)
+		GetClient().Cli().StoreDraggedSpell_477640(id, 1)
 		win.Capture(true)
 		playBookSound(793)
 	}
@@ -374,7 +374,7 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 			state.pageDragID = 0
 			win.Capture(false)
 		}
-		Nox_xxx_bookSpellDnDclear_477660()
+		GetClient().Cli().ClearDraggedSpell_477660()
 	}
 	switch event {
 	case 5:

@@ -95,6 +95,10 @@ type Client struct {
 	CursorPrev gui.Cursor
 	state      gui.State
 
+	draggedItem_6E0378        *Drawable // GAME.EXE stores the drawable pointer at 00477694.
+	draggedSpellID_6E037C     uint32    // GAME.EXE stores the spell or ability ID at 00477648.
+	draggedSpellSource_6E0380 int32     // GAME.EXE stores the drag source DWORD at 0047764D.
+
 	Conn *netstr.Client
 
 	DrawableQueue     []*Drawable // GAME.EXE world queue pointer 006E00A4 and count 006E00A8.

@@ -37,7 +37,7 @@ func SwapAlternateEquipment_4672C0() {
 	dragOrigin := memmap.PtrT[ntype.Point32](0x5D4594, inventoryDragOriginOffset_6D7C40)
 	bounds := memmap.PtrT[[4]int32](0x587000, inventoryDollBoundsOffset_5A8490)
 	if guiGeometryPointInRect4281F0(dragOrigin, bounds) == 1 {
-		Nox_xxx_cursorSetDraggedItem_477690(nil)
+		GetClient().Cli().SetDraggedItem_477690(nil)
 	}
 	alternateCell := savedAlternateWeaponCell()
 	alternate := inventoryAlternateWeaponDrawable()

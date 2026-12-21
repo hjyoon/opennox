@@ -35,7 +35,7 @@ func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointe
 			}
 			if slot >= 0 && row != nil {
 				v := flags
-				if Nox_xxx_bookGetSpellDnDType_477670() == 1 {
+				if GetClient().Cli().DraggedSpellSource_477670() == 1 {
 					v = byte(quickbarSpellHasFlags(uint32(spell), 0x600))
 				}
 				*quickbarByteAt(row, uintptr(8*slot+4)) = v
@@ -232,14 +232,14 @@ func g2qDragSave(spell uint32, kind int32) {
 		h.DragSave(spell, kind)
 		return
 	}
-	Nox_xxx_bookSaveSpellForDragDrop_477640(int(int32(spell)), int(kind))
+	GetClient().Cli().StoreDraggedSpell_477640(spell, kind)
 }
 func g2qDragClear() {
 	if h := game2QuickbarTestHooks; h != nil && h.DragClear != nil {
 		h.DragClear()
 		return
 	}
-	Nox_xxx_bookSpellDnDclear_477660()
+	GetClient().Cli().ClearDraggedSpell_477660()
 }
 func g2qBlocked() int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.Blocked != nil {

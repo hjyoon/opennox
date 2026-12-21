@@ -16,5 +16,5 @@ func sub_467980() C.int { return C.int(resetClientInventory_467980()) }
 
 //export sub_467CD0
 func sub_467CD0() C.int {
-	return C.int(bool2int(cancelInventoryDrag()))
+	return C.int(bool2int(cancelInventoryDrag_467CD0()))
 }

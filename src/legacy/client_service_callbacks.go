@@ -112,10 +112,4 @@ var (
 	Nox_getBackbufferPitch                   func() int
 	Nox_client_clearScreen_440900            func()
 	Nox_draw_setCutSize_476700               func(percent, relativeDelta int)
-	Nox_xxx_bookSaveSpellForDragDrop_477640  func(spellID, spellKind int)
-	Nox_xxx_bookSpellDnDclear_477660         func()
-	Nox_xxx_bookGetSpellDnDType_477670       func() int
-	Nox_xxx_cursorSetDraggedItem_477690      func(item *client.Drawable)
-	Nox_xxx_cursorResetDraggedItem_4776A0    func()
-	CancelInventoryAndSpellDrag_478000       func() int
 )

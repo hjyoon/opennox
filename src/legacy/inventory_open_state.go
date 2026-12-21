@@ -101,7 +101,7 @@ func closeInventoryTray() bool {
 	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		closeInventoryIdentify_462740()
 	}
-	cancelInventoryDrag()
+	cancelInventoryDrag_467CD0()
 	return true
 }
 
@@ -123,31 +123,49 @@ func closeInventoryIdentify_462740() bool {
 	return true
 }
 
-func CancelInventoryDrag_467CD0() { cancelInventoryDrag() }
+func CancelInventoryDrag_467CD0() { cancelInventoryDrag_467CD0() }
 
-func cancelInventoryDrag() bool {
+func cancelInventoryDrag_467CD0() bool {
 	dragged := clientInventoryDragged
 	if dragged != nil {
 		column := int32(legacyWords.inventoryClickColumn_6D4A58)
 		row := int32(legacyWords.inventoryClickRow_6D4A5C)
 		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 && !placeInventoryDrawable_4649B0(dragged, column, row) {
-			data := inventoryDrawableItemData(dragged)
+			// 00467D0E reloads the dragged drawable after a failed placement.
+			restoreItem := clientInventoryDragged
+			data := inventoryDrawableItemData(restoreItem)
 			attrs := itemAmountAttributes{
 				modifiers:     [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
 				packedCharges: uint32(uint16(data.CurrentCharges)) | uint32(uint16(data.MaxCharges))<<16,
 			}
-			pickupInventoryItem(dragged.NetCode32, dragged.TypeIDVal, &attrs)
-			if cell, _ := findInventoryCode(dragged.NetCode32); cell != nil {
-				markInventoryEquipped(cell, dragged.NetCode32)
+			pickupInventoryItem(restoreItem.NetCode32, restoreItem.TypeIDVal, &attrs)
+			// 00467D2A reads the current item again before looking up its cell.
+			code := clientInventoryDragged.NetCode32
+			if cell, _ := findInventoryCode(code); cell != nil {
+				markInventoryEquipped(cell, code)
 			}
 		}
 		setInventoryDragged(nil)
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
-		Nox_xxx_cursorResetDraggedItem_4776A0()
+		GetClient().Cli().ClearDraggedItem_4776A0()
 	}
 	capture := GetClient().Cli().GUI.Captured()
 	if inventoryOwner.root.IsChild(capture) {
 		capture.Capture(false)
 	}
 	return dragged != nil
+}
+
+// CancelInventoryAndSpellDrag_478000 cancels inventory first, then releases
+// the remaining capture when the original spell drag source is nonzero.
+var CancelInventoryAndSpellDrag_478000 = cancelInventoryAndSpellDrag_478000
+
+func cancelInventoryAndSpellDrag_478000() int {
+	cancelInventoryDrag_467CD0()
+	cli := GetClient().Cli()
+	if cli.DraggedSpellSource_477670() != 0 {
+		cli.GUI.Captured().Capture(false)
+		cli.ClearDraggedSpell_477660()
+	}
+	return 0
 }

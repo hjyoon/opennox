@@ -11,7 +11,6 @@ import (
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -615,45 +614,6 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = previousRecordPosition
 }
 
-// GAME.EXE VA 0x477640, PE32 file offset 0x077640.
-func storeDraggedSpell_477640(spellID, spellKind int) {
-	noxClient.setDraggedSpell(uint32(spellID), spellKind)
-}
-
-// GAME.EXE VA 0x477660, PE32 file offset 0x077660.
-func clearDraggedSpell_477660() {
-	noxClient.clearDraggedSpell()
-}
-
-// GAME.EXE VA 0x477670, PE32 file offset 0x077670.
-func draggedSpellKind_477670() int {
-	return noxClient.draggedSpellKind_6E0380
-}
-
-func (c *Client) setDraggedSpell(spellID uint32, kind int) {
-	c.draggedSpellID_6E037C = spellID
-	c.draggedSpellKind_6E0380 = kind
-}
-
-func (c *Client) clearDraggedSpell() {
-	c.draggedSpellID_6E037C = 0
-	c.draggedSpellKind_6E0380 = 0
-}
-
-func (c *Client) draggedInventoryItem() *client.Drawable {
-	return c.draggedInventoryItem_6E0378
-}
-
-// GAME.EXE VA 0x477690, PE32 file offset 0x077690.
-func setDraggedInventoryItem_477690(item *client.Drawable) {
-	noxClient.draggedInventoryItem_6E0378 = item
-}
-
-// GAME.EXE VA 0x4776A0, PE32 file offset 0x0776A0.
-func clearDraggedInventoryItem_4776A0() {
-	noxClient.draggedInventoryItem_6E0378 = nil
-}
-
 func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 	if noxCursors.Select == nil {
 		loadCursorImages_477710()
@@ -666,19 +626,19 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 	vp.Size = image.Pt(nox_win_width, nox_win_height)
 	c.cursorTooltipOffset_6E0388.X = 0
 	c.cursorTooltipOffset_6E0388.Y = c.r.FontHeight(nil) + 4
-	if c.draggedInventoryItem_6E0378 != nil { // Dragging item
-		c.draggedInventoryItem_6E0378.SetPos(mpos)
-		legacy.CallDrawFunc(c.draggedInventoryItem_6E0378, vp)
+	if item := c.DraggedItem_477680(); item != nil {
+		item.SetPos(mpos)
+		legacy.CallDrawFunc(item, vp)
 	}
-	if c.draggedSpellID_6E037C != 0 { // Player is dragging spell or ability
+	if c.DraggedSpellID() != 0 {
 		pl := c.srv.Players.ByID(legacy.ClientPlayerNetCode())
 		if pl == nil || pl.PlayerClass() != player.Warrior {
-			sp := c.srv.Spells.DefByInd(spell.ID(c.draggedSpellID_6E037C)) // Spell icon
+			sp := c.srv.Spells.DefByInd(spell.ID(c.DraggedSpellID())) // Spell icon
 			if sp != nil && sp.Icon != nil {
 				c.r.DrawImageAt((*noxrender.Image)(sp.Icon), mpos.Sub(image.Point{X: 15, Y: 15}))
 			}
 		} else {
-			img := c.srv.abilities.icon(server.Ability(c.draggedSpellID_6E037C), 0) // Ability icon
+			img := c.srv.abilities.icon(server.Ability(c.DraggedSpellID()), 0) // Ability icon
 			if img != nil {
 				c.r.DrawImageAt(img, mpos.Sub(image.Point{X: 15, Y: 15}))
 			}
@@ -749,14 +709,4 @@ func (c *Client) freeClientRenderResources_444C50() {
 			*memmap.PtrUint32(0x5D4594, legacyRenderLockInitializedOffset_69D778) = 0
 		}
 	}
-}
-
-func cancelInventoryAndSpellDrag_478000() int {
-	c := noxClient
-	legacy.CancelInventoryDrag_467CD0()
-	if c.draggedSpellKind_6E0380 != 0 {
-		c.GUI.Captured().Capture(false)
-		clearDraggedSpell_477660()
-	}
-	return 0
 }

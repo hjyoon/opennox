@@ -29,15 +29,17 @@ func TestTradeRelease4C0630UsesLiveOfferAfterTimeCheck(t *testing.T) {
 	storage := clientItemStorageNative
 	oldRoot, oldOrigin, oldSide := tradeWindow_716D80, *origin, *side
 	oldDragged, oldSource := storage.tradeDragged, storage.tradeSource
-	oldServer, oldFPS, oldElapsed, oldReset := GetServer, gameFPSHook, LegacyInputSlotElapsed_4160F0, Nox_xxx_cursorResetDraggedItem_4776A0
+	front := &cursorDragTestClient{}
+	oldClient, oldServer, oldFPS, oldElapsed := GetClient, GetServer, gameFPSHook, LegacyInputSlotElapsed_4160F0
 	var pin runtime.Pinner
 	t.Cleanup(func() {
 		tradeWindow_716D80, *origin, *side = oldRoot, oldOrigin, oldSide
 		storage.tradeDragged, storage.tradeSource = oldDragged, oldSource
-		GetServer, gameFPSHook, LegacyInputSlotElapsed_4160F0, Nox_xxx_cursorResetDraggedItem_4776A0 = oldServer, oldFPS, oldElapsed, oldReset
+		GetClient, GetServer, gameFPSHook, LegacyInputSlotElapsed_4160F0 = oldClient, oldServer, oldFPS, oldElapsed
 		pin.Unpin()
 	})
 	tradeWindow_716D80 = root
+	GetClient = func() Client { return front }
 	GetServer = func() Server { return &netClientSendTestServer{srv: &server.Server{NetList: list}} }
 	gameFPSHook = func() uint32 { return 30 }
 
@@ -62,7 +64,8 @@ func TestTradeRelease4C0630UsesLiveOfferAfterTimeCheck(t *testing.T) {
 			pin.Pin(offer)
 			*origin, *side = tc.origin, tc.side
 			storage.tradeDragged, storage.tradeSource = unsafe.Pointer(original), unsafe.Pointer(offer)
-			timerCalls, resets := 0, 0
+			front.core.SetDraggedItem_477690(original)
+			timerCalls := 0
 			LegacyInputSlotElapsed_4160F0 = func(timer byte, frames uint32) bool {
 				timerCalls++
 				if timer != tc.timer || frames != 10 {
@@ -71,15 +74,13 @@ func TestTradeRelease4C0630UsesLiveOfferAfterTimeCheck(t *testing.T) {
 				storage.tradeDragged = unsafe.Pointer(replacement)
 				return false
 			}
-			Nox_xxx_cursorResetDraggedItem_4776A0 = func() { resets++ }
-
 			finishTradeDrag(tc.release)
 			wantItem := original
 			if tc.timer != 0 {
 				wantItem = replacement
 			}
-			if timerCalls != bool2int(tc.timer != 0) || resets != 1 || storage.tradeDragged != nil || storage.tradeSource != nil {
-				t.Fatalf("drag cleanup = timer %d, resets %d, pointers %p %p", timerCalls, resets, storage.tradeDragged, storage.tradeSource)
+			if cursorItem := front.core.DraggedItem_477680(); timerCalls != bool2int(tc.timer != 0) || cursorItem != nil || storage.tradeDragged != nil || storage.tradeSource != nil {
+				t.Fatalf("drag cleanup = timer %d, cursor item %p, pointers %p %p", timerCalls, cursorItem, storage.tradeDragged, storage.tradeSource)
 			}
 			if offer.itemCount != 1 || offer.displayDrawable != wantItem || offer.itemNetCodes[0] != wantItem.NetCode32 {
 				t.Fatalf("released offer was restored with the wrong item: %+v", offer)

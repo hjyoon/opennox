@@ -110,7 +110,7 @@ func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
 	storeForeignPointer(unsafe.Pointer(&storage.tradeDragged), unsafe.Pointer(item))
 	item.NetCode32 = slot.itemNetCodes[slot.itemCount-1]
 	slot.itemNetCodes[slot.itemCount-1] = 0
-	Nox_xxx_cursorSetDraggedItem_477690(item)
+	GetClient().Cli().SetDraggedItem_477690(item)
 	slot.itemCount--
 	if slot.itemCount == 0 {
 		slot.displayDrawable = nil
@@ -146,7 +146,7 @@ func finishTradeDrag(point ntype.Point32) {
 	if slot.itemCount == 1 {
 		slot.displayDrawable = item
 	}
-	Nox_xxx_cursorResetDraggedItem_4776A0()
+	GetClient().Cli().ClearDraggedItem_4776A0()
 	storage.tradeDragged, storage.tradeSource = nil, nil
 }
 

@@ -339,7 +339,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	}
 	completedLeftTap := false
 	if pointerInWorld && mouseStates[input.NOX_MOUSE_LEFT] == int(input.NOX_MOUSE_LEFT_DOWN) &&
-		c.ClientPlayerUnit() != nil && c.draggedInventoryItem() == nil {
+		c.ClientPlayerUnit() != nil && c.DraggedItem_477680() == nil {
 		completedLeftTap = c.Inp.CompleteWorldLeftTap()
 	}
 	// A press and its pointer movement can arrive in the same input batch.
@@ -375,7 +375,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		showWorldTooltip = showWorldTooltip || inventoryPassThrough
 
 		distanceSquared := worldCursorDistanceSquared_46BFC9(c.Viewport().World.Max, target.Pos())
-		if !target.Class().Has(object.ClassPickup) || c.draggedInventoryItem() != nil {
+		if !target.Class().Has(object.ClassPickup) || c.DraggedItem_477680() != nil {
 			if distanceSquared < worldCursorNPCInteractionRange_46C068*worldCursorNPCInteractionRange_46C068 {
 				if localPlayer := getCurPlayer(); localPlayer != nil {
 					if localPlayer.StatusFlags&worldCursorNPCBlockedStatus_46C07F == 0 && legacy.ShopWindowActive_478030() == 0 {

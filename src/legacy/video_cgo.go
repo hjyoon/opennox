@@ -75,25 +75,23 @@ func nox_draw_setCutSize_476700(percent C.int, relativeDelta32 int32) {
 }
 
 //export nox_xxx_bookSaveSpellForDragDrop_477640
-func nox_xxx_bookSaveSpellForDragDrop_477640(spellID32, spellKind32 int32) {
-	spellID := int(spellID32)
-	spellKind := int(spellKind32)
-	Nox_xxx_bookSaveSpellForDragDrop_477640(spellID, spellKind)
+func nox_xxx_bookSaveSpellForDragDrop_477640(spellID, source int32) {
+	GetClient().Cli().StoreDraggedSpell_477640(uint32(spellID), source)
 }
 
 //export nox_xxx_bookSpellDnDclear_477660
-func nox_xxx_bookSpellDnDclear_477660() { Nox_xxx_bookSpellDnDclear_477660() }
+func nox_xxx_bookSpellDnDclear_477660() { GetClient().Cli().ClearDraggedSpell_477660() }
 
 //export nox_xxx_bookGetSpellDnDType_477670
-func nox_xxx_bookGetSpellDnDType_477670() int32 { return int32(Nox_xxx_bookGetSpellDnDType_477670()) }
+func nox_xxx_bookGetSpellDnDType_477670() int32 { return GetClient().Cli().DraggedSpellSource_477670() }
 
 //export nox_xxx_cursorSetDraggedItem_477690
 func nox_xxx_cursorSetDraggedItem_477690(item *nox_drawable) {
-	Nox_xxx_cursorSetDraggedItem_477690(asDrawable(item))
+	GetClient().Cli().SetDraggedItem_477690(asDrawable(item))
 }
 
 //export nox_xxx_cursorResetDraggedItem_4776A0
-func nox_xxx_cursorResetDraggedItem_4776A0() { Nox_xxx_cursorResetDraggedItem_4776A0() }
+func nox_xxx_cursorResetDraggedItem_4776A0() { GetClient().Cli().ClearDraggedItem_4776A0() }
 
 //export sub_478000
 func sub_478000() int32 { return int32(CancelInventoryAndSpellDrag_478000()) }

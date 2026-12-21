@@ -84,8 +84,8 @@ func Nox_xxx_bookHideMB_45ACA0(animate int) int {
 		state.listPage = 0
 		bookDetailStorage.pageIcon.Hide()
 	}
-	if int32(Nox_xxx_bookGetSpellDnDType_477670()) == 1 {
-		Nox_xxx_bookSpellDnDclear_477660()
+	if GetClient().Cli().DraggedSpellSource_477670() == 1 {
+		GetClient().Cli().ClearDraggedSpell_477660()
 	}
 	return 1
 }

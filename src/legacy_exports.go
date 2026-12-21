@@ -140,12 +140,6 @@ func init() {
 	legacy.Nox_getBackbufferPitch = nox_getBackbufferPitch
 	legacy.Nox_client_clearScreen_440900 = nox_client_clearScreen_440900
 	legacy.Nox_draw_setCutSize_476700 = resizeGameplayViewport_476700
-	legacy.Nox_xxx_bookSaveSpellForDragDrop_477640 = storeDraggedSpell_477640
-	legacy.Nox_xxx_bookSpellDnDclear_477660 = clearDraggedSpell_477660
-	legacy.Nox_xxx_bookGetSpellDnDType_477670 = draggedSpellKind_477670
-	legacy.Nox_xxx_cursorSetDraggedItem_477690 = setDraggedInventoryItem_477690
-	legacy.Nox_xxx_cursorResetDraggedItem_4776A0 = clearDraggedInventoryItem_4776A0
-	legacy.CancelInventoryAndSpellDrag_478000 = cancelInventoryAndSpellDrag_478000
 	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500

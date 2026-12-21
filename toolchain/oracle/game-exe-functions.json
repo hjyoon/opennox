@@ -4998,6 +4998,13 @@
       "purpose": "an exact decoded direct rel32 call from inventory mode handling to the inventory-identify closer at 00462740"
     },
     {
+      "name": "cancelInventoryDrag_467CD0",
+      "address": "0x00467CD0",
+      "size": 287,
+      "sha256": "9b418820360b3a1495eb9fe80c331154649e0aa599eabfab0e2324378dea50e4",
+      "purpose": "Restores an unequipped dragged item, reloads its current identity after placement and pickup, clears the item cursor, then releases capture owned by an inventory descendant."
+    },
+    {
       "name": "resetClientNPCBankForMap_467E36",
       "address": "0x00467E36",
       "size": 5,
@@ -5131,6 +5138,20 @@
       "purpose": "Visit the five image slots of an image-backed window before hiding."
     },
     {
+      "name": "clearMouseCapture_46ADE0",
+      "address": "0x0046ADE0",
+      "size": 27,
+      "sha256": "2bcf8ceaa8de0af3de7268e6dae28c343d13f2b170cbe7656888afb4ec76992d",
+      "purpose": "Releases mouse capture when the window matches the captured pointer."
+    },
+    {
+      "name": "capturedMouseWindow_46AE00",
+      "address": "0x0046AE00",
+      "size": 6,
+      "sha256": "cd539f869de2c0820e6d8ed6f819ac47cb4ec76f9ddb1bd127089f6e5c666fdf",
+      "purpose": "Returns the current mouse capture pointer at 006D855C."
+    },
+    {
       "name": "storeWindowBackgroundColor_46AFE0",
       "address": "0x0046AFE0",
       "size": 24,
@@ -5143,6 +5164,13 @@
       "size": 102,
       "sha256": "509601f5ad5de1201f9b9d7983b900fc5fc9fef1533b76db9b3400980e3e409d",
       "purpose": "Clears or copies the inline WCHAR tooltip at draw data +0xCC (Window +0xF0). Loads TooltipTooLong when the input reaches 64 code units. PE32 file offset 0x06B000."
+    },
+    {
+      "name": "windowIsDescendant_46B250",
+      "address": "0x0046B250",
+      "size": 39,
+      "sha256": "be6e4fd09a4379df0434649fe5f9223803e242888d2a8e3362d67b3c4b597a53",
+      "purpose": "Checks the captured window parent chain starting from its first parent."
     },
     {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
@@ -5838,6 +5866,48 @@
       "purpose": "Returns the HUD visibility word at 006E0174. PE32 file offset 0x077600."
     },
     {
+      "name": "storeDraggedSpell_477640",
+      "address": "0x00477640",
+      "size": 20,
+      "sha256": "b8c95342490a097f8630692aed559c009635fff540516eeeb8fe3a1a1dd215a4",
+      "purpose": "Stores the original spell or ability ID and the drag source as DWORDs at 006E037C and 006E0380."
+    },
+    {
+      "name": "clearDraggedSpell_477660",
+      "address": "0x00477660",
+      "size": 13,
+      "sha256": "89231fa5dbab95b144189b274fdd0068ccd4aacb071baf05c961ab63d3712600",
+      "purpose": "Clears both the dragged spell ID and source DWORDs."
+    },
+    {
+      "name": "draggedSpellSource_477670",
+      "address": "0x00477670",
+      "size": 6,
+      "sha256": "c83ddc7ec33ed966b9cb02cfa6ae639bba273d3b142cbe4690356ae230cf619a",
+      "purpose": "Returns the original spell drag source DWORD at 006E0380."
+    },
+    {
+      "name": "draggedItem_477680",
+      "address": "0x00477680",
+      "size": 6,
+      "sha256": "c74fb91583dff2f2b557f843b5fe7effafc70280ba22d16b0ff0ada1d64f4fe6",
+      "purpose": "Returns the drawable displayed at the item cursor."
+    },
+    {
+      "name": "setDraggedItem_477690",
+      "address": "0x00477690",
+      "size": 10,
+      "sha256": "f6006fbde2c83bbc23a3c8cd96a249e59cda42b1b363aa8798b6e6d27ef8404e",
+      "purpose": "Stores the drawable pointer displayed at the item cursor at 006E0378."
+    },
+    {
+      "name": "clearDraggedItem_4776A0",
+      "address": "0x004776A0",
+      "size": 11,
+      "sha256": "d170de6dc6680170e09dd76d53cb842f7a8c100a401ccaad57bedbaf9d5e4b06",
+      "purpose": "Clears the drawable pointer displayed at the item cursor."
+    },
+    {
       "name": "copyCursorTooltip_4776B0",
       "address": "0x004776B0",
       "size": 82,
@@ -5850,6 +5920,13 @@
       "size": 245,
       "sha256": "cc2fb63889b0ac85c2673bb396e4763a7057cd4f5c72766a17df78e3f483d3a2",
       "purpose": "Measures and draws the cursor tooltip from 006E0178. Adds four pixels to the background size and uses the unpadded text width for right-edge repositioning. PE32 file offset 0x077932."
+    },
+    {
+      "name": "cancelInventoryAndSpellDrag_478000",
+      "address": "0x00478000",
+      "size": 34,
+      "sha256": "5d0416501849b207637f466a208616eb3224c5b57dc0c86c07e8ba4b33252093",
+      "purpose": "Cancels inventory drag before checking the current spell drag source and releasing mouse capture."
     },
     {
       "name": "sub_478080",

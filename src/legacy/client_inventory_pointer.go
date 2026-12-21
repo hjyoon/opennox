@@ -127,7 +127,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			beginInventoryPointerDrag(local)
 		}
 		if dragged := clientInventoryDragged; dragged != nil {
-			Nox_xxx_cursorSetDraggedItem_477690(dragged)
+			GetClient().Cli().SetDraggedItem_477690(dragged)
 			MarkLegacyInputSlotFrame_4160D0(0)
 			*memmap.PtrT[ntype.Point32](0x5D4594, inventoryDragOriginOffset_6D7C40) = *local
 			Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
@@ -380,7 +380,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 }
 
 func clientInventoryFinishDrag(dragged *client.Drawable) {
-	Nox_xxx_cursorResetDraggedItem_4776A0()
+	GetClient().Cli().ClearDraggedItem_4776A0()
 	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 		GetClient().FreeDrawable_45A4B0(dragged)
 	}

@@ -397,7 +397,7 @@ func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, wor
 				} else {
 					cell.WallFlags |= wall.FlagFront
 				}
-				if definition.Flags&server.WallDefOmitFromRenderQueue != 0 {
+				if definition.Flags&server.WallDefDepthSorted != 0 {
 					queueWall(cell)
 				}
 			} else {

@@ -413,7 +413,7 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 // queueWorldWall_475B3D applies the definition and layer checks at GAME.EXE
 // 00475B3D. Each wall layer has its own 256-entry limit.
 func (c *Client) queueWorldWall_475B3D(wl *server.Wall, definition *server.WallDef) {
-	if definition.Flags&server.WallDefOmitFromRenderQueue != 0 {
+	if definition == nil || definition.Flags&server.WallDefDepthSorted != 0 {
 		return
 	}
 	queue := &c.BackWalls

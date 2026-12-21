@@ -78,7 +78,11 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 	}
 	variation := int(wallCell.Variation)
 	definition := GetServer().S().Walls.DefinitionSlot_410D40(int(wallCell.TileIndex))
-	drawTranslucent := frontWall && allowTranslucentFrontWall && definition.Flags&server.WallDefOmitFromRenderQueue == 0
+	if definition == nil {
+		wallCell.ClearDrawPass_4745A5()
+		return
+	}
+	drawTranslucent := frontWall && allowTranslucentFrontWall && definition.Flags&server.WallDefDepthSorted == 0
 
 	front := GetClient()
 	gradientLighting := memmap.Uint32(0x587000, WallGradientLightingOffset_59ABB0) != 0

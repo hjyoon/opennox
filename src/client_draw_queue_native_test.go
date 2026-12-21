@@ -226,6 +226,91 @@ func TestWorldWallQueueLimitsMatchGAMEEXE_475B3D(t *testing.T) {
 	}
 }
 
+func TestWorldWallQueuesUseFixedDefinitions_475B3D(t *testing.T) {
+	world := &Server{Server: server.New(nil, console.NewMultiPrinter(), strman.New())}
+	t.Cleanup(world.Server.Close)
+	if world.Walls.InitHigh() == 0 {
+		t.Fatal("cannot initialize the wall grid")
+	}
+	t.Cleanup(world.Walls.Free)
+	const front = wall.FlagFront
+	// GAME.EXE 00475B3D–00475BA5 with no registered definitions. Each pair
+	// contains the back and front queue counts before or after checking the wall.
+	for _, sample := range []struct {
+		name       string
+		index      byte
+		definition uint32
+		wall       wall.Flags
+		before     [2]int
+		after      [2]int
+	}{
+		{"back entry", 0, 0, 0, [2]int{0, 0}, [2]int{1, 0}},
+		{"front entry at limit", 79, 0, front, [2]int{0, 255}, [2]int{0, 256}},
+		{"depth-sorted back wall", 2, 4, 0, [2]int{8, 9}, [2]int{8, 9}},
+		{"depth-sorted front wall", 79, 4, front, [2]int{8, 9}, [2]int{8, 9}},
+		{"blocking and depth-sorted wall", 17, 5, front, [2]int{1, 2}, [2]int{1, 2}},
+		{"full back queue", 2, 1, 0, [2]int{256, 0}, [2]int{256, 0}},
+		{"full front queue", 17, 1, front, [2]int{0, 256}, [2]int{0, 256}},
+		{"blocking regular wall", 79, 1, 0, [2]int{255, 256}, [2]int{256, 256}},
+		// An index outside the original table must not enter either queue.
+		{"invalid definition", server.WallDefinitionSlotCount, 0, front, [2]int{0, 0}, [2]int{0, 0}},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			world.Walls.Reset()
+			grid := image.Pt(14, 14)
+			cell := world.Walls.CreateAtGrid(grid)
+			if cell == nil {
+				t.Fatal("cannot create the test wall")
+			}
+			cell.TileIndex, cell.WallFlags = sample.index, sample.wall
+			if definition := world.Walls.DefinitionSlot_410D40(int(sample.index)); definition != nil {
+				definition.Flags = sample.definition
+			}
+			c := &Client{Client: &client.Client{}, srv: world}
+			c.BackWalls = make([]*server.Wall, sample.before[0])
+			c.FrontWalls = make([]*server.Wall, sample.before[1])
+			c.queueWorldWalls_475810(&noxrender.Viewport{}, grid.X, grid.Y)
+			if got := [2]int{len(c.BackWalls), len(c.FrontWalls)}; got != sample.after {
+				t.Fatalf("back and front queue counts = %v, want %v", got, sample.after)
+			}
+			for i, queue := range [2][]*server.Wall{c.BackWalls, c.FrontWalls} {
+				if len(queue) > sample.before[i] && queue[len(queue)-1] != cell {
+					t.Fatalf("queue %d ends with a different wall", i)
+				}
+			}
+		})
+	}
+}
+
+func TestWallSpriteIgnoresDefinitionOutsideFixedTable(t *testing.T) {
+	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
+		blobdata.InitData()
+	}
+	world := &Server{Server: server.New(nil, console.NewMultiPrinter(), strman.New())}
+	t.Cleanup(world.Server.Close)
+	oldServer := legacy.GetServer
+	legacy.GetServer = func() legacy.Server { return world }
+	t.Cleanup(func() { legacy.GetServer = oldServer })
+	clip := memmap.PtrUint32(0x587000, legacy.WallAndDoorSightClippingOffset_59ABA8)
+	oldClip := *clip
+	*clip = 0
+	t.Cleanup(func() { *clip = oldClip })
+	translucent := legacy.Get_nox_client_translucentFrontWalls_805844_ptr()
+	oldTranslucent := *translucent
+	*translucent = 1
+	t.Cleanup(func() { *translucent = oldTranslucent })
+
+	cell := &server.Wall{
+		TileIndex:     server.WallDefinitionSlotCount,
+		WallFlags:     server.WallFlagDrawThisPass | wall.FlagFront | wall.FlagWindow,
+		SightSegments: 9,
+	}
+	legacy.DrawWallSprite_473C10(&noxrender.Viewport{}, cell)
+	if cell.WallFlags != wall.FlagWindow || cell.SightSegments != 0 || cell.Explored != 0 {
+		t.Fatalf("invalid wall flags, segments, explored = %#x, %d, %d", cell.WallFlags, cell.SightSegments, cell.Explored)
+	}
+}
+
 func TestGroundCrownWorldDraw(t *testing.T) {
 	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
 		blobdata.InitData()

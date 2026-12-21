@@ -640,8 +640,11 @@ const (
 	WallDefBlocksSight uint32 = 0x01
 	// wallDefSkipRayTrace bypasses wall intersections at GAME.EXE 0057CAB1.
 	wallDefSkipRayTrace uint32 = 0x02
-	// WallDefOmitFromRenderQueue skips this definition at GAME.EXE 00475B50.
-	WallDefOmitFromRenderQueue uint32 = 0x04
+	// WallDefDepthSorted sends non-occluding walls to the depth-sorted queue
+	// at GAME.EXE 004962FF and bypasses the layer queues at 00475B50.
+	WallDefDepthSorted uint32 = 0x04
+	// Deprecated: use WallDefDepthSorted.
+	WallDefOmitFromRenderQueue = WallDefDepthSorted
 )
 
 // WallDef uses the GAME.EXE record at 00865C20 with a PE32 stride of 12332 bytes.

@@ -66,7 +66,7 @@ func encodeUnitScoreReport_4D8EF0(unit *server.Object) [server.PlayerScoreReport
 	return server.EncodePlayerScoreReport_4D8EF0(uint16(unit.NetCode), player.Score, player.DeathCount)
 }
 
-func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.ModifierEff, item *server.Object, value *float32) {
+func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.ModifierEff, item *server.Object, value *float32, allowForeign bool) {
 	if applyModifierDefendScalar(callback, effect, value) {
 		return
 	}
@@ -76,7 +76,9 @@ func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.Modifie
 	case modifierPredicatesCallback4E03D0(1):
 		modifierPredicateNative4E03D0(unsafe.Pointer(effect), (*int32)(unsafe.Pointer(value)), false)
 	default:
-		worldPlayerForeignDefend415C00(callback, effect, item, value)
+		if allowForeign {
+			worldPlayerForeignDefend415C00(callback, effect, item, value)
+		}
 	}
 	runtime.KeepAlive(effect)
 	runtime.KeepAlive(item)

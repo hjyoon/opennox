@@ -5,7 +5,9 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
@@ -144,7 +146,11 @@ func checkPauseNative413A50() int32 {
 	return int32(worldPlayerRuntimeCurrent40A830().GameFlag(0x40000))
 }
 func itemDefendNative415C00(item *server.Object) float64 {
-	if item == nil || uint32(item.ObjClass)&0x02000000 == 0 {
+	return itemArmorValue415C00(item, true)
+}
+
+func itemArmorValue415C00(item *server.Object, allowForeign bool) float64 {
+	if item == nil || !item.ObjClass.Has(object.ClassArmor) {
 		return 0
 	}
 	attributes := (*server.ModifierInitData)(item.InitData)
@@ -158,7 +164,7 @@ func itemDefendNative415C00(item *server.Object) float64 {
 		effect = attributes.Modifiers[0]
 	}
 	if effect != nil && effect.Defend.Callback != nil {
-		worldPlayerCallDefend415C00(effect.Defend.Callback, effect, item, &value)
+		worldPlayerCallDefend415C00(effect.Defend.Callback, effect, item, &value, allowForeign)
 	}
 	runtime.KeepAlive(definition)
 	runtime.KeepAlive(item)

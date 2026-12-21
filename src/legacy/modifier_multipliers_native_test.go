@@ -159,8 +159,8 @@ func TestModifierNativeMultipliersKeepUnpinnedStorage(t *testing.T) {
 	}
 	defend := playerDamageLateDefendFunctionsNative4E1320()
 	armor, durability := float32(4), float32(4)
-	worldPlayerCallDefend415C00(defend.armorMultiplier, &effect, nil, &armor)
-	worldPlayerCallDefend415C00(defend.durabilityMultiplier, &effect, nil, &durability)
+	worldPlayerCallDefend415C00(defend.armorMultiplier, &effect, nil, &armor, true)
+	worldPlayerCallDefend415C00(defend.durabilityMultiplier, &effect, nil, &durability, true)
 	if armor != 1 || durability != 7 {
 		t.Fatalf("defend multipliers returned armor %g and durability %g, want 1 and 7", armor, durability)
 	}

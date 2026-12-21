@@ -1,18 +1,29 @@
 package legacy
 
 import (
-	"unsafe"
+	"math"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const npcArmorSpecialFlag53E520 = object.Flags(0x10000000)
-
 func recalculateEquipmentArmor53E300(owner *server.Object) {
+	recalculateArmorValue53E300(owner, itemDefendNative415C00)
+}
+
+func recalculateArmorValue53E300(owner *server.Object, defense func(*server.Object) float64) {
 	// The original double at 0x583978 (581450 + 9512) is 1.0.
-	value := server.EquippedArmorValue53E300(owner, itemDefendNative415C00, 1)
-	npcSetArmorValueNative53E300(owner, value)
+	value := server.EquippedArmorValue53E300(owner, defense, 1)
+	if owner.UpdateData == nil {
+		return
+	}
+	bits := math.Float32bits(value)
+	switch {
+	case owner.Class().Has(object.ClassPlayer):
+		owner.UpdateDataPlayer().ArmorAbsorptionBits = bits
+	case owner.Class().Has(object.ClassMonster):
+		owner.UpdateDataMonster().ArmorAbsorptionBits = bits
+	}
 }
 
 func playerArmorDequip53E430(owner, item *server.Object, report, broadcast int32) int {
@@ -45,8 +56,8 @@ func dequipShieldConflictingWeapons53E600(owner *server.Object) {
 		return
 	}
 	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Flags().Has(object.FlagEquipped) && item.ObjClass.HasAny(equipmentWeaponClasses) &&
-			uint32(equipmentWeaponFlags(item))&shieldConflictingWeaponMask != 0 {
+		if item.Flags().Has(object.FlagEquipped) && item.ObjClass.HasAny(object.ClassWeapon|object.ClassWand) &&
+			equipmentWeaponFlags(item)&shieldConflictingWeaponMask != 0 {
 			playerDequipWeapon53A140(owner, item, 1, 1)
 		}
 	}
@@ -92,72 +103,49 @@ func playerArmorEquip53E650(owner, item *server.Object, report int32, playSound 
 	return 1
 }
 
-func npcSetArmorValueNative53E300(owner *server.Object, value float32) {
+func npcArmorEquipNative53E520(owner, item *server.Object) int {
 	if owner == nil || owner.UpdateData == nil {
-		return
+		return 0
 	}
-	if owner.Class().Has(object.ClassPlayer) {
-		*(*float32)(unsafe.Pointer(&owner.UpdateDataPlayer().ArmorAbsorptionBits)) = value
-		return
-	}
-	if owner.Class().Has(object.ClassMonster) {
-		*(*float32)(unsafe.Pointer(&owner.UpdateDataMonster().ArmorAbsorptionBits)) = value
-	}
+	return npcArmorEquip53E520(owner, item, recalculateNPCArmor53E300, dequipShieldConflictingWeapons53E600)
+}
+
+func recalculateNPCArmor53E300(owner *server.Object) {
+	allowForeign := legacyItemDurabilityDefendSupported4E1560()
+	recalculateArmorValue53E300(owner, func(item *server.Object) float64 {
+		return itemArmorValue415C00(item, allowForeign)
+	})
 }
 
 func npcArmorDequip53E3A0(owner, item *server.Object, recalculate func(*server.Object)) int {
-	if owner == nil || item == nil || uint32(item.ObjClass)&0x2000000 == 0 ||
-		!item.Flags().Has(object.FlagEquipped) {
-		return 0
-	}
-	found := false
-	for candidate := owner.FirstItem(); candidate != nil; candidate = candidate.NextItem() {
-		if candidate == item {
-			found = true
-			break
-		}
-	}
-	if !found {
+	if owner == nil || item == nil || !item.ObjClass.Has(object.ClassArmor) ||
+		!item.Flags().Has(object.FlagEquipped) || !inventoryHasEquipment(owner, item) {
 		return 0
 	}
 	item.ObjFlags &^= object.FlagEquipped
 	if uint8(owner.ObjSubClass)&0x10 != 0 {
 		owner.SetNPCItemEquipFlags(item, false, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
 	}
-	item.ObjFlags &^= npcArmorSpecialFlag53E520
+	item.ObjFlags &^= object.FlagNoAutoDrop
 	recalculate(owner)
 	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
 	return 1
 }
 
 func npcArmorEquip53E520(owner, item *server.Object, recalculate, dequipConflicts func(*server.Object)) int {
-	if owner == nil || item == nil ||
-		uint32(item.ObjClass)&0x2000000 == 0 || item.Flags().Has(object.FlagEquipped) {
+	if owner == nil || item == nil || !item.ObjClass.Has(object.ClassArmor) ||
+		item.Flags().Has(object.FlagEquipped) || !inventoryHasEquipment(owner, item) {
 		return 0
 	}
-	found := false
-	for candidate := owner.FirstItem(); candidate != nil; candidate = candidate.NextItem() {
-		if candidate == item {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return 0
-	}
-	for equipped := owner.FirstItem(); equipped != nil; equipped = equipped.NextItem() {
-		if equipped != item && uint32(equipped.ObjClass)&0x2000000 != 0 &&
-			equipped.Flags().Has(object.FlagEquipped) && equipped.ObjSubClass == item.ObjSubClass {
-			npcArmorDequip53E3A0(owner, equipped, recalculate)
-			break
-		}
+	if equipped := objectFieldSameArmor53E7B0(owner, item); equipped != nil {
+		npcArmorDequip53E3A0(owner, equipped, recalculate)
 	}
 	item.ObjFlags |= object.FlagEquipped
 	if uint8(owner.ObjSubClass)&0x10 != 0 {
 		owner.SetNPCItemEquipFlags(item, true, objectNPCWeaponEquipFlags, objectNPCArmorEquipFlags)
 	}
-	if GetServer().S().Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)&0xC0D != 0 {
-		item.ObjFlags |= npcArmorSpecialFlag53E520
+	if !armorAutoDropAllowed53E2D0(item) {
+		item.ObjFlags |= object.FlagNoAutoDrop
 	}
 	recalculate(owner)
 	Nox_xxx_itemApplyEngageEffect_4F2FF0(item, owner)
@@ -169,7 +157,7 @@ func npcArmorEquip53E520(owner, item *server.Object, recalculate, dequipConflict
 
 func objectFieldSameArmor53E7B0(owner, item *server.Object) *server.Object {
 	for it := owner.InvFirstItem; it != nil; it = it.InvNextItem {
-		if uint32(it.ObjFlags)&0x100 != 0 && uint32(it.ObjClass)&0x2000000 != 0 && it.ObjSubClass == item.ObjSubClass {
+		if it.Flags().Has(object.FlagEquipped) && it.ObjClass.Has(object.ClassArmor) && it.ObjSubClass == item.ObjSubClass {
 			return it
 		}
 	}

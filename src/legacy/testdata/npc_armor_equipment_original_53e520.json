@@ -1,0 +1,61 @@
+{
+  "OriginalSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "Cases": [
+    {
+      "Name": "decimal armor sum",
+      "Items": [{"Class": 33554432, "Subclass": 4, "Equipped": true, "Armor": 1036831949, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": true, "Armor": 1036831949, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 16, "Equipped": false, "Armor": 1036831949, "Effectiveness": null, "Material": null}],
+      "Target": 3,
+      "Relink": false,
+      "Result": {"Armor": 1050253721, "UnarmedWord": 1437217621, "Flags": [256, 256, 256], "Next": [2, 3, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "value", "Item": 2, "Armor": 0}, {"Action": "value", "Item": 3, "Armor": 0}, {"Action": "engage", "Item": 3, "Armor": 1050253721}]}
+    },
+    {
+      "Name": "subtotal near exact half",
+      "Items": [{"Class": 33554432, "Subclass": 4, "Equipped": true, "Armor": 1056964608, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": false, "Armor": 2759852032, "Effectiveness": null, "Material": null}],
+      "Target": 2,
+      "Relink": false,
+      "Result": {"Armor": 1056964607, "UnarmedWord": 1437217621, "Flags": [256, 256], "Next": [2, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "value", "Item": 2, "Armor": 0}, {"Action": "engage", "Item": 2, "Armor": 1056964607}]}
+    },
+    {
+      "Name": "sum clamps above one",
+      "Items": [{"Class": 33554432, "Subclass": 4, "Equipped": true, "Armor": 1060320051, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": false, "Armor": 1060320051, "Effectiveness": null, "Material": null}],
+      "Target": 2,
+      "Relink": false,
+      "Result": {"Armor": 1065353216, "UnarmedWord": 1437217621, "Flags": [256, 256], "Next": [2, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "value", "Item": 2, "Armor": 0}, {"Action": "engage", "Item": 2, "Armor": 1065353216}]}
+    },
+    {
+      "Name": "replacement recalculates before disengage",
+      "Items": [{"Class": 33554432, "Subclass": 4, "Equipped": true, "Armor": 1053609165, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": true, "Armor": 1036831949, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 4, "Equipped": false, "Armor": 1045220557, "Effectiveness": null, "Material": null}],
+      "Target": 3,
+      "Relink": false,
+      "Result": {"Armor": 1050253721, "UnarmedWord": 1437217621, "Flags": [0, 256, 256], "Next": [2, 3, 0], "Events": [{"Action": "value", "Item": 2, "Armor": 0}, {"Action": "disengage", "Item": 1, "Armor": 1036831949}, {"Action": "value", "Item": 2, "Armor": 0}, {"Action": "value", "Item": 3, "Armor": 0}, {"Action": "engage", "Item": 3, "Armor": 1050253721}]}
+    },
+    {
+      "Name": "only equipped armor is included",
+      "Items": [{"Class": 16777216, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": false, "Armor": 1061997773, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 16, "Equipped": true, "Armor": 1040187392, "Effectiveness": null, "Material": null}, {"Class": 33554432, "Subclass": 32, "Equipped": false, "Armor": null, "Effectiveness": null, "Material": null}],
+      "Target": 4,
+      "Relink": false,
+      "Result": {"Armor": 1040187392, "UnarmedWord": 1437217621, "Flags": [256, 0, 256, 256], "Next": [2, 3, 4, 0], "Events": [{"Action": "value", "Item": 3, "Armor": 0}, {"Action": "value", "Item": 4, "Armor": 0}, {"Action": "engage", "Item": 4, "Armor": 1040187392}]}
+    },
+    {
+      "Name": "effectiveness slot changes the base value",
+      "Items": [{"Class": 33554432, "Subclass": 4, "Equipped": true, "Armor": 1050253722, "Effectiveness": 1060320051, "Material": null}, {"Class": 33554432, "Subclass": 8, "Equipped": false, "Armor": 1039516303, "Effectiveness": null, "Material": 1056964608}],
+      "Target": 2,
+      "Relink": false,
+      "Result": {"Armor": 1051260354, "UnarmedWord": 1437217621, "Flags": [256, 256], "Next": [2, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "value", "Item": 2, "Armor": 0}, {"Action": "engage", "Item": 2, "Armor": 1051260354}]}
+    },
+    {
+      "Name": "shield conflict follows the live weapon link",
+      "Items": [{"Class": 33554432, "Subclass": 2, "Equipped": false, "Armor": 1045220557, "Effectiveness": null, "Material": null}, {"Class": 16777216, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}, {"Class": 16777216, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}, {"Class": 16777216, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}],
+      "Target": 1,
+      "Relink": true,
+      "Result": {"Armor": 1045220557, "UnarmedWord": 1437217536, "Flags": [256, 0, 256, 0], "Next": [3, 4, 2, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "engage", "Item": 1, "Armor": 1045220557}, {"Action": "disengage", "Item": 2, "Armor": 1045220557}, {"Action": "disengage", "Item": 4, "Armor": 1045220557}]}
+    },
+    {
+      "Name": "shield conflict leaves equipment outside its class mask",
+      "Items": [{"Class": 33554432, "Subclass": 2, "Equipped": false, "Armor": 1045220557, "Effectiveness": null, "Material": null}, {"Class": 268435456, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}, {"Class": 16777216, "Subclass": 2, "Equipped": true, "Armor": null, "Effectiveness": null, "Material": null}],
+      "Target": 1,
+      "Relink": false,
+      "Result": {"Armor": 1045220557, "UnarmedWord": 1437217536, "Flags": [256, 256, 0], "Next": [2, 3, 0], "Events": [{"Action": "value", "Item": 1, "Armor": 0}, {"Action": "engage", "Item": 1, "Armor": 1045220557}, {"Action": "disengage", "Item": 3, "Armor": 1045220557}]}
+    }
+  ]
+}

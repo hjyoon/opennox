@@ -5,7 +5,6 @@ package legacy
 import (
 	"bytes"
 	"fmt"
-	"image"
 	"math"
 	"runtime"
 	"slices"
@@ -49,12 +48,12 @@ type playerAttackHammerServer538960 struct {
 	order      []string
 }
 
-func (s *playerAttackHammerServer538960) DamageWallsInArea_534FC0(
-	_ image.Rectangle, pos types.Pointf, radius float32, damage int, typ object.DamageType, who *server.Object,
+func (s *playerAttackHammerServer538960) DamageWallsInAreaNative_534FC0(
+	_ *ntype.MapRegionBounds, pos *types.Pointf, radius float32, damage int32, typ object.DamageType, who *server.Object,
 ) bool {
 	s.wallDamageCalls++
 	s.wallDamageAttacker = who
-	s.wallPos, s.wallRadius, s.wallDamage, s.wallType = pos, radius, damage, typ
+	s.wallPos, s.wallRadius, s.wallDamage, s.wallType = *pos, radius, int(damage), typ
 	s.order = append(s.order, "wall")
 	return false
 }

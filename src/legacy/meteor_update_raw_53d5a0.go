@@ -16,6 +16,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -57,9 +58,8 @@ var meteorRawRuntime53D6E0 = func() server.MeteorRawRuntime53D6E0 {
 			mapDamageUnitsAround4E25B0(p, a, b, int32(d), typ, o, nil)
 		},
 		DamageWalls: func(r image.Rectangle, p *types.Pointf, a float32, d int, typ object.DamageType, o *server.Object) {
-			// Preserve the original signed bounds; the older C export's
-			// image.Rect conversion would reorder a reversed raw interval.
-			GetServer().DamageWallsInArea_534FC0(r, *p, a, d, typ, o)
+			bounds := ntype.MapRegionBoundsFromRectangle(r)
+			GetServer().DamageWallsInAreaNative_534FC0(&bounds, p, a, int32(d), typ, o)
 		},
 		DelayedDelete: func(o *server.Object) { GetServer().DelayedDelete(o) },
 	}

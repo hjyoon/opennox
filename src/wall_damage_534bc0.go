@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/libs/wall"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -109,13 +110,19 @@ func (s *Server) scatterWallDebris_534E61(wallTile *server.Wall, wallCenter type
 	}
 }
 
-// DamageWallsInArea_534FC0 selects walls before applying any damage, then hits
-// them in grid order. GAME.EXE 00534FC0, PE32 offset 0x134FC0.
+// DamageWallsInArea_534FC0 applies area damage for callers with value inputs.
 func (s *Server) DamageWallsInArea_534FC0(gridBounds image.Rectangle, origin types.Pointf, radius float32, damage int, damageType object.DamageType, source *server.Object) bool {
+	bounds := ntype.MapRegionBoundsFromRectangle(gridBounds)
+	return s.DamageWallsInAreaNative_534FC0(&bounds, &origin, radius, int32(damage), damageType, source)
+}
+
+// DamageWallsInAreaNative_534FC0 selects all targets before applying damage in
+// grid order. GAME.EXE 00534FC0, PE32 offset 0x134FC0.
+func (s *Server) DamageWallsInAreaNative_534FC0(bounds *ntype.MapRegionBounds, origin *types.Pointf, radius float32, damage int32, damageType object.DamageType, source *server.Object) bool {
 	var targets [server.WallDamageTargetLimit_5351A8]image.Point
-	count := s.SelectWallDamageTargets_534FC0(gridBounds, origin, radius, source, &targets)
+	count := s.SelectWallDamageTargetsNative_534FC0(bounds, origin, radius, source, &targets)
 	for _, cell := range targets[:count] {
-		s.DamageWallAt_534BC0(cell.X, cell.Y, damage, damageType, source)
+		s.DamageWallAt_534BC0(cell.X, cell.Y, int(damage), damageType, source)
 	}
 	return count != 0
 }

@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"image"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -9,6 +8,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -44,11 +44,11 @@ func playerAttackTraceRuntime538330() server.PlayerAttackTraceRuntime538330 {
 			applyForceExport52DF80(target, unsafe.Pointer(origin), force)
 		},
 		Walls: func(bounds [4]int32, center *types.Pointf, radius float32, damage int32, damageType uint8, source *server.Object) {
-			rect := image.Rectangle{
-				Min: image.Pt(int(bounds[0]), int(bounds[1])),
-				Max: image.Pt(int(bounds[2]), int(bounds[3])),
+			rect := ntype.MapRegionBounds{
+				Min: ntype.Point32{X: bounds[0], Y: bounds[1]},
+				Max: ntype.Point32{X: bounds[2], Y: bounds[3]},
 			}
-			srv.DamageWallsInArea_534FC0(rect, *center, radius, int(damage), object.DamageType(damageType), source)
+			srv.DamageWallsInAreaNative_534FC0(&rect, center, radius, damage, object.DamageType(damageType), source)
 		},
 		ItemDamage: func() float64 { return s.Balance.Float("ItemDamagePercentage") },
 		WeaponDamage: func(weapon, owner, source, effective *server.Object, damage float32, damageType uint8) {

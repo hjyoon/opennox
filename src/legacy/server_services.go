@@ -103,6 +103,7 @@ type Server interface {
 	ShopCancelSessionNative510DC0(session *server.TradeSession) bool
 	ClearQuestShopSessionNative510E20(playerIndex int) bool
 	DamageWallsInArea_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool
+	DamageWallsInAreaNative_534FC0(bounds *ntype.MapRegionBounds, origin *types.Pointf, radius float32, damage int32, damageType object.DamageType, source *server.Object) bool
 	DamageWallAt_534BC0(gx, gy int, dmg int, dtyp object.DamageType, who *server.Object) int
 	SendWallAndDoorState_4DF1E0(recipient int)
 }

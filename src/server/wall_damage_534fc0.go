@@ -1,12 +1,16 @@
 package server
 
 import (
+	"encoding/binary"
 	"image"
+	"math"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
@@ -61,29 +65,75 @@ func wallDamageFacingUnit_535001(source *Object) *Object {
 	return nil
 }
 
-// SelectWallDamageTargets_534FC0 visits inclusive bounds in row order and
-// keeps tracing after the 32nd target. GAME.EXE PE32 offset 0x134FC0.
+type wallDamageDirection_53502F struct {
+	entry        []byte
+	cosine, sine float32
+}
+
+func wallDamageDirectionEntry_53502F(direction Dir16) wallDamageDirection_53502F {
+	// MOVSX selects the two binary32 components through a signed WORD index.
+	slot := int32(int16(direction))
+	address := uintptr(0x5B6658 + 8*slot)
+	if blob := memmap.BlobByAddr(address); blob != nil {
+		offset := address - blob.Addr
+		if offset+8 <= uintptr(len(blob.Data)) {
+			return wallDamageDirection_53502F{entry: blob.Data[offset : offset+8]}
+		}
+	}
+	if slot == -1 {
+		return wallDamageDirection_53502F{cosine: directionVectorComponent_5B6658(-2), sine: directionVectorComponent_5B6658(-1)}
+	}
+	cosine, sine := SinCosDir(byte(direction))
+	return wallDamageDirection_53502F{cosine: cosine, sine: sine}
+}
+
+func (direction *wallDamageDirection_53502F) components() (cosine, sine float32) {
+	if entry := direction.entry; entry != nil {
+		return math.Float32frombits(binary.LittleEndian.Uint32(entry[:4])), math.Float32frombits(binary.LittleEndian.Uint32(entry[4:]))
+	}
+	return direction.cosine, direction.sine
+}
+
+// SelectWallDamageTargets_534FC0 selects walls for callers with value inputs.
 func (s *Server) SelectWallDamageTargets_534FC0(bounds image.Rectangle, origin types.Pointf, radius float32, source *Object, targets *[WallDamageTargetLimit_5351A8]image.Point) int {
+	nativeBounds := ntype.MapRegionBoundsFromRectangle(bounds)
+	return s.SelectWallDamageTargetsNative_534FC0(&nativeBounds, &origin, radius, source, targets)
+}
+
+// SelectWallDamageTargetsNative_534FC0 keeps the input records alive through
+// the row scan. GAME.EXE 00534FC0 continues tracing after the 32nd target.
+func (s *Server) SelectWallDamageTargetsNative_534FC0(bounds *ntype.MapRegionBounds, origin *types.Pointf, radius float32, source *Object, targets *[WallDamageTargetLimit_5351A8]image.Point) int {
+	return selectWallDamageTargetsNative_534FC0(bounds, origin, radius, source, targets, s.Walls.GetWallAtGrid, s.MapTraceRayAt)
+}
+
+func selectWallDamageTargetsNative_534FC0(
+	bounds *ntype.MapRegionBounds, origin *types.Pointf, radius float32, source *Object,
+	targets *[WallDamageTargetLimit_5351A8]image.Point,
+	wallAtGrid func(image.Point) *Wall,
+	traceRay func(types.Pointf, types.Pointf, *types.Pointf, *image.Point, MapTraceFlags) bool,
+) int {
+	if bounds == nil || origin == nil {
+		return 0
+	}
 	center := origin
-	facingUnit := wallDamageFacingUnit_535001(source)
-	var cosine, sine float32
-	if facingUnit != nil {
-		center = source.WorldPosition
-		// Valid Direction16 angles index the table at GAME.EXE 005B6658.
-		cosine, sine = SinCosDir(byte(facingUnit.FacingDirection))
+	var direction *wallDamageDirection_53502F
+	if facingUnit := wallDamageFacingUnit_535001(source); facingUnit != nil {
+		center = &source.WorldPosition
+		entry := wallDamageDirectionEntry_53502F(facingUnit.FacingDirection)
+		direction = &entry
 	}
 	radius53 := objectForceMemory32_52DF80(radius)
 	radiusSquared := experienceSpill32TowardZero(objectForceMul53_52DF80(radius53, radius53))
-	minX, maxX := int64(int32(bounds.Min.X)), int64(int32(bounds.Max.X))
-	minY, maxY := int64(int32(bounds.Min.Y)), int64(int32(bounds.Max.Y))
 	count := 0
-	for y := minY; y <= maxY; y++ {
-		for x := minX; x <= maxX; x++ {
+	// GAME.EXE 005351C8 and 005351DE reread the upper bounds after a cell
+	// or row. The next row starts with the current minimum column.
+	for y := int64(bounds.Min.Y); y <= int64(bounds.Max.Y); y++ {
+		for x := int64(bounds.Min.X); x <= int64(bounds.Max.X); x++ {
 			cell := image.Pt(int(x), int(y))
-			if s.Walls.GetWallAtGrid(cell) == nil {
+			if wallAtGrid(cell) == nil {
 				continue
 			}
-			if !wallWithinDamageRange_53509F(cell, center, radiusSquared, facingUnit != nil, cosine, sine) {
+			if !wallWithinDamageRange_53509F(cell, *center, radiusSquared, direction) {
 				continue
 			}
 
@@ -95,7 +145,7 @@ func (s *Server) SelectWallDamageTargets_534FC0(bounds image.Rectangle, origin t
 				experienceSpill32TowardZero(wallDamageAxisCenter_5350A7(float64(traceY))),
 			)
 			var blockingCell image.Point
-			clear := s.MapTraceRayAt(origin, end, nil, &blockingCell, MapTraceIncludeDoors)
+			clear := traceRay(*origin, end, nil, &blockingCell, MapTraceIncludeDoors)
 			if (clear || blockingCell == cell) && count < len(targets) {
 				targets[count] = cell
 				count++
@@ -105,7 +155,7 @@ func (s *Server) SelectWallDamageTargets_534FC0(bounds image.Rectangle, origin t
 	return count
 }
 
-func wallWithinDamageRange_53509F(cell image.Point, center types.Pointf, radiusSquared float32, directional bool, cosine, sine float32) bool {
+func wallWithinDamageRange_53509F(cell image.Point, center types.Pointf, radiusSquared float32, direction *wallDamageDirection_53502F) bool {
 	dx := objectForceSub53_52DF80(wallDamageAxisCenter_5350A7(float64(cell.X)), objectForceMemory32_52DF80(center.X))
 	dy := objectForceSub53_52DF80(wallDamageAxisCenter_5350A7(float64(cell.Y)), objectForceMemory32_52DF80(center.Y))
 	dx32 := float64(experienceSpill32TowardZero(dx))
@@ -118,10 +168,11 @@ func wallWithinDamageRange_53509F(cell image.Point, center types.Pointf, radiusS
 		return false
 	}
 	square32 := experienceSpill32TowardZero(square)
-	if directional && square32 > 0 {
+	if direction != nil && square32 > 0 {
 		length := objectForceAdd53_52DF80(monsterMoveForceSqrtChop53_50D50C(float64(square32)), 0.5)
 		facingX := experienceSpill32TowardZero(objectForceDiv53_52DF80(dx32, length))
 		facingY := objectForceDiv53_52DF80(dy32, length)
+		cosine, sine := direction.components()
 		dot := objectForceAdd53_52DF80(
 			objectForceMul53_52DF80(facingY, float64(sine)),
 			objectForceMul53_52DF80(float64(facingX), float64(cosine)),

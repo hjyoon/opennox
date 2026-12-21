@@ -30,3 +30,11 @@ type MapRegionBounds struct {
 	Min Point32 // PE32 +0x00.
 	Max Point32 // PE32 +0x08.
 }
+
+// MapRegionBoundsFromRectangle copies the endpoints in their supplied order.
+func MapRegionBoundsFromRectangle(bounds image.Rectangle) MapRegionBounds {
+	return MapRegionBounds{
+		Min: Point32{X: int32(bounds.Min.X), Y: int32(bounds.Min.Y)},
+		Max: Point32{X: int32(bounds.Max.X), Y: int32(bounds.Max.Y)},
+	}
+}

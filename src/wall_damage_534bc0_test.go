@@ -6,7 +6,9 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"unsafe"
 
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
@@ -152,5 +154,50 @@ func TestQuestWallDamage534BC0AndOcclusion534FC0(t *testing.T) {
 	s.Walls.DeleteAtGrid(blocker)
 	if hit := s.DamageWallsInArea_534FC0(bounds, origin, 100, 19, 0, nil); !hit || stone.Health != 0 || !stone.WallFlags.Has(wall.FlagBroken) {
 		t.Fatalf("visible wall hit: hit %t, health %d, flags %v", hit, stone.Health, stone.WallFlags)
+	}
+}
+
+func TestWallDamageAreaRetainsSelectedCells534FC0(t *testing.T) {
+	s, _ := newMagicWallFixtureServer(t)
+	t.Cleanup(s.Walls.ClearBreakable)
+	flags := (noxflags.GameModeQuest | noxflags.GameHost) &^ noxflags.GetGame()
+	noxflags.SetGame(flags)
+	t.Cleanup(func() { noxflags.UnsetGame(flags) })
+	player := s.Players.ResetInd(3)
+	update := &server.PlayerUpdateData{Player: player}
+	player.PlayerUnit = &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+
+	place := func(cell image.Point, id uint16, health byte) *server.Wall {
+		t.Helper()
+		tile := s.Walls.CreateAtGrid(cell)
+		if tile == nil {
+			t.Fatalf("cannot create wall at %v", cell)
+		}
+		tile.Direction = byte(server.WallDirCross)
+		tile.Health, tile.ReplicationID, tile.WallFlags = health, id, wall.FlagBreakable
+		s.Walls.AddBreakable(tile)
+		return tile
+	}
+	firstCell, secondCell, lateCell := image.Pt(48, 62), image.Pt(54, 62), image.Pt(50, 64)
+	first := place(firstCell, 35, 1)
+	second := place(secondCell, 36, 20)
+	var late *server.Wall
+	s.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, mode int) int {
+		want := []byte{byte(netmsg.MSG_DESTROY_WALL), 35, 0}
+		if index != player.Index() || !slices.Equal(packet, want) || related != nil ||
+			remove != 1 || mode != server.ImportantPacketUnsequenced {
+			t.Fatalf("wall destruction packet = %v to %d", packet, index)
+		}
+		second.Health = 10
+		late = place(lateCell, 37, 20)
+		return 1
+	}
+	bounds := image.Rectangle{Min: firstCell, Max: image.Pt(secondCell.X, lateCell.Y)}
+	origin := server.WallDamageCellCenter_534C83(image.Pt(51, 57))
+	if !s.DamageWallsInArea_534FC0(bounds, origin, 300, 1, object.DamageCrush, nil) {
+		t.Fatal("area did not select any walls")
+	}
+	if !first.WallFlags.Has(wall.FlagBroken) || second.Health != 9 || late == nil || late.Health != 20 {
+		t.Fatalf("first wall flags = %v, second health = %d, late wall = %+v", first.WallFlags, second.Health, late)
 	}
 }

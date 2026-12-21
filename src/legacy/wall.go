@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -20,6 +21,9 @@ import (
 const wallDefNativeSize = 12332 + 2881*(cgoABIPointerSize-4)
 
 var _ = [1]struct{}{}[wallDefNativeSize-unsafe.Sizeof(server.WallDef{})]
+
+var _ [unsafe.Sizeof(C.int4{})]byte = [unsafe.Sizeof(ntype.MapRegionBounds{})]byte{}
+var _ [unsafe.Offsetof(C.int4{}.field_8)]byte = [unsafe.Offsetof(ntype.MapRegionBounds{}.Max)]byte{}
 
 //export nox_xxx_wall_42A6C0
 func nox_xxx_wall_42A6C0(first, second C.uchar) C.uchar {
@@ -262,13 +266,9 @@ func nox_xxx_mapDamageToWalls_534FC0(gridBounds *C.int4, center unsafe.Pointer, 
 	if gridBounds == nil || center == nil {
 		return false
 	}
-	damage := int(damage32)
-	damageType := int(damageType32)
-	bounds := image.Rectangle{
-		Min: image.Pt(int(gridBounds.field_0), int(gridBounds.field_4)),
-		Max: image.Pt(int(gridBounds.field_8), int(gridBounds.field_C)),
-	}
-	return C.bool(GetServer().DamageWallsInArea_534FC0(bounds, *(*types.Pointf)(center), float32(radius), damage, object.DamageType(damageType), AsObjectP(source)))
+	bounds := (*ntype.MapRegionBounds)(unsafe.Pointer(gridBounds))
+	return C.bool(GetServer().DamageWallsInAreaNative_534FC0(bounds, (*types.Pointf)(center),
+		float32(radius), damage32, object.DamageType(damageType32), AsObjectP(source)))
 }
 
 //export nox_xxx_damageToMap_534BC0

@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -47,8 +48,9 @@ func meteorUpdateNative53D6E0(source *server.Object) {
 				position, outerRadius, innerRadius, damage, damageType, source, excluded, damageWalls,
 			)
 		},
-		DamageWalls: func(rect image.Rectangle, position types.Pointf, radius float32, damage int, damageType object.DamageType, source *server.Object) {
-			outer.DamageWallsInArea_534FC0(rect, position, radius, damage, damageType, source)
+		DamageWalls: func(rect image.Rectangle, _ types.Pointf, radius float32, damage int, damageType object.DamageType, source *server.Object) {
+			bounds := ntype.MapRegionBoundsFromRectangle(rect)
+			outer.DamageWallsInAreaNative_534FC0(&bounds, &source.WorldPosition, radius, int32(damage), damageType, source)
 		},
 		DamageSource:  GetDoDamageWalls,
 		DelayedDelete: outer.DelayedDelete,

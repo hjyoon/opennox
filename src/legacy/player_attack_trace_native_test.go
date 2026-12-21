@@ -13,12 +13,14 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type playerAttackTraceWallServer538330 struct {
 	*playerReportPacketServer
 	bounds image.Rectangle
+	origin *types.Pointf
 	source *server.Object
 }
 
@@ -65,10 +67,12 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 	}
 }
 
-func (s *playerAttackTraceWallServer538330) DamageWallsInArea_534FC0(
-	bounds image.Rectangle, _ types.Pointf, _ float32, _ int, _ object.DamageType, source *server.Object,
+func (s *playerAttackTraceWallServer538330) DamageWallsInAreaNative_534FC0(
+	bounds *ntype.MapRegionBounds, origin *types.Pointf, _ float32, _ int32, _ object.DamageType, source *server.Object,
 ) bool {
-	s.bounds, s.source = bounds, source
+	s.bounds = image.Rectangle{Min: bounds.Min.Point(), Max: bounds.Max.Point()}
+	s.origin = origin
+	s.source = source
 	return false
 }
 
@@ -151,8 +155,9 @@ func TestPlayerAttackTraceNativeCABI538330(t *testing.T) {
 		publicAttackTrace538330.Closest != candidate || publicAttackTrace538330.Distance != 25 {
 		t.Fatalf("public C root returned %d, damage calls=%d, scratch=%+v", result, hits, publicAttackTrace538330)
 	}
-	if host.source != owner || host.bounds != image.Rect(41, 41, 45, 45) {
-		t.Fatalf("positive-radius wall dispatch source=%p bounds=%v", host.source, host.bounds)
+	if host.source != owner || host.bounds != image.Rect(41, 41, 45, 45) || host.origin != &attack.Position {
+		t.Fatalf("positive-radius wall dispatch source=%p bounds=%v origin=%p, want origin %p",
+			host.source, host.bounds, host.origin, &attack.Position)
 	}
 	attack.Radius = -35
 	if result := callAttackTraceC538330(owner, attack, false); result != 0 || hits != 2 ||

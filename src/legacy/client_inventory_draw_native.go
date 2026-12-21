@@ -38,7 +38,7 @@ func nox_xxx_inventoryDrawProc_466580(win *C.nox_window, draw *C.nox_window_data
 
 //export sub_466620
 func sub_466620(control, _ C.int, packed C.uint) C.int {
-	return C.int(inventoryPanelTooltip(uint32(packed)))
+	return C.int(inventoryPanelTooltip_466620(uint32(packed)))
 }
 
 //export sub_466BA0

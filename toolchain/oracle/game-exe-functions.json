@@ -497,6 +497,13 @@
       "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
     },
     {
+      "name": "pointInClosedRectangle_4281F0",
+      "address": "0x004281F0",
+      "size": 48,
+      "sha256": "5d0f3a029bde7d756ce503738f8a04cebe2cf2188d0a0c16e13a1a6f3a469bfa",
+      "purpose": "Compare both signed DWORD point coordinates against inclusive rectangle limits. Called by the inventory hover selector and Quest status icons."
+    },
+    {
       "name": "setPackedMaterial_4341D0",
       "address": "0x004341D0",
       "size": 332,
@@ -4746,6 +4753,13 @@
       "purpose": "the exact five NOP bytes after the inventory-tray renderer"
     },
     {
+      "name": "inventoryCellBounds_464B40",
+      "address": "0x00464B40",
+      "size": 35,
+      "sha256": "5787fbf7bf9263c81997b2db93deb7278c84814dcd3a7c2bc681b425f3fa9b89",
+      "purpose": "Validate signed column and row bounds before selecting the 0x94-byte inventory cell."
+    },
+    {
       "name": "sub_462740_call_464C43",
       "address": "0x00464C43",
       "size": 5,
@@ -4802,6 +4816,13 @@
       "purpose": "the exact seven NOP bytes after the client sell-quote request sender"
     },
     {
+      "name": "inventoryEquippedZone_465990",
+      "address": "0x00465990",
+      "size": 159,
+      "sha256": "befcdd3253c5bd7a17950eb56cf6f4847527b5ce5b019840a3a2a99787d45de8",
+      "purpose": "Test the paper doll regions in table order. The disputed hand area uses the live off-hand list and the shield subclass test."
+    },
+    {
       "name": "sub_465CD0",
       "address": "0x00465CD0",
       "size": 122,
@@ -4851,6 +4872,13 @@
       "purpose": "the exact thirteen NOP bytes after the inventory-window constructor"
     },
     {
+      "name": "inventoryAlternateTooltip_4661D0",
+      "address": "0x004661D0",
+      "size": 69,
+      "sha256": "207b8b316136d20a40fc6ca830e5c3c9ca7160cd9ba010ac681a711713145a9f",
+      "purpose": "Read the selected cell drawable without testing its count and pass it to 004BF050. With no selected cell, use the localized alternate-slot caption."
+    },
+    {
       "name": "handleInventoryPanelControl_466220",
       "address": "0x00466220",
       "size": 768,
@@ -4872,6 +4900,13 @@
       "purpose": "Draws the correct inventory HUD image for the animation state and writes the white color word. Emits a text draw only when the inventory binding exists. PE32 file offset 0x066580."
     },
     {
+      "name": "inventoryPanelTooltip_466620",
+      "address": "0x00466620",
+      "size": 56,
+      "sha256": "213c9723508c6c5f64e5b5052c359b3805a29c6d2dbde55a6d38586967b96ade",
+      "purpose": "Unpack mouse X and Y as unsigned WORDs and pass the inventory panel selection to the cursor tooltip setter."
+    },
+    {
       "name": "sub_466660_inventory_tooltip",
       "address": "0x00466660",
       "size": 383,
@@ -4884,6 +4919,13 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one NOP byte after inventory tooltip selection"
+    },
+    {
+      "name": "inventoryStatusTooltip_4667E0",
+      "address": "0x004667E0",
+      "size": 361,
+      "sha256": "43f0d716ebc8ceab685a180ef99c8b610ea0bfc5aa89c15d33e1b1739f12a7c4",
+      "purpose": "Resolve inventory hover text in spell, equipped-item enchantment, Quest life and shared-key order. The shared-key mode is compared to one."
     },
     {
       "name": "handleInventoryThumbInput_466BA0",
@@ -4905,6 +4947,13 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "the exact thirteen NOP bytes after the inventory slider event wrapper"
+    },
+    {
+      "name": "inventoryPanelButtonTooltip_466E20",
+      "address": "0x00466E20",
+      "size": 139,
+      "sha256": "d56db1e9e0a6d3abb466958ff593653f77a82cdf48088e9adca41325a25372dc",
+      "purpose": "Read the control ID and use the seven-entry dispatch table to select the inventory panel label. Unrecognized controls keep the cursor text."
     },
     {
       "name": "sub_466F50",
@@ -39453,6 +39502,14 @@
     }
   ],
   "data": [
+    {
+      "name": "inventoryPanelButtonDispatch_466EAC",
+      "address": "0x00466EAC",
+      "size": 28,
+      "sha256": "fd4d838794446e2842f96326903578ac1a335139ac76cbacc1c8e13839df7f4e",
+      "purpose": "Seven original jump-table destinations for control IDs 9105 through 9111, held in the executable section.",
+      "executable_section": true
+    },
     {
       "name": "shieldBalanceKeys_5C6A48",
       "address": "0x005C6A48",

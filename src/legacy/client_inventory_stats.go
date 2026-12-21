@@ -32,7 +32,7 @@ func ClientItemEnchantments_467430() byte {
 }
 
 func inventoryLocalizedString(id string) *uint16 {
-	return loadLocalizedString(id, `C:\NoxPost\src\Client\Gui\guiinv.c`)
+	return loadLocalizedString(id, inventoryStringSource_5A9108)
 }
 
 // sumInventoryWeight_46425B scans twenty storage rows at the 21-row column

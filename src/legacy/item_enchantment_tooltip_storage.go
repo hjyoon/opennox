@@ -8,7 +8,7 @@ import (
 )
 
 var itemEnchantmentTooltipLoad413480 = func(key *byte, source string, line int32) unsafe.Pointer {
-	return unsafe.Pointer(loadLocalizedString(alloc.GoString(key), source))
+	return unsafe.Pointer(loadOriginalLocalizedString_40F1D0(alloc.GoString(key), source))
 }
 
 func itemEnchantmentTooltipNativeHooks413480() itemEnchantmentTooltipHooks413480 {

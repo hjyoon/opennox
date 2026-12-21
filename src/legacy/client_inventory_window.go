@@ -71,7 +71,7 @@ func newInventoryWindow() *gui.Window {
 	setInventoryCallbacks(hover, abi.hover,
 		func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(0) },
 		drawBlankInventoryWindow,
-		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryStatusTooltip(uint32(packed)) },
+		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryStatusTooltip_4667E0(uint32(packed)) },
 	)
 
 	inventory := g.NewWindowRaw(root, 40, 0, 0, 563, 224, nil)
@@ -87,7 +87,7 @@ func newInventoryWindow() *gui.Window {
 	}
 	setInventoryCallbacks(inventory, abi.panel, inventoryPointerEvent,
 		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryWindow_463430(win) },
-		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryPanelTooltip(uint32(packed)) },
+		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryPanelTooltip_466620(uint32(packed)) },
 	)
 	inventory.DrawData().Style |= 0x100
 	overlay := g.NewWindowRaw(root, 40, 0, 0, 1, 1, nil)
@@ -100,7 +100,7 @@ func newInventoryWindow() *gui.Window {
 			return gui.RawEventResp(handleInventoryAlternatePointer(ev.EventCode(), packed))
 		},
 		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryAlternateWeapon(win) },
-		func(*gui.Window, *gui.WindowData, uintptr) { inventoryAlternateTooltip() },
+		func(*gui.Window, *gui.WindowData, uintptr) { inventoryAlternateTooltip_4661D0() },
 	)
 	alternate.DrawData().Style |= 0x100
 
@@ -125,7 +125,7 @@ func newInventoryWindow() *gui.Window {
 	toggle := g.NewWindowRaw(hud, 8, 5, 11, 28, 29, nil)
 	setInventoryCallbacks(toggle, abi.toggle, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(handleInventoryToggle(ev.EventCode()))
-	}, drawBlankInventoryWindow, func(*gui.Window, *gui.WindowData, uintptr) { inventoryToggleTooltip() })
+	}, drawBlankInventoryWindow, func(*gui.Window, *gui.WindowData, uintptr) { inventoryToggleTooltip_466160() })
 	clientInventoryInitializeReservedCells()
 	return inventory
 }
@@ -268,7 +268,9 @@ func createInventoryPanelButtons(parent *gui.Window) bool {
 		if inventoryWindowABI.buttonTooltip != nil {
 			button.SetTooltipFunc(inventoryWindowABI.buttonTooltip)
 		} else {
-			button.SetTooltip(func(win *gui.Window, _ *gui.WindowData, _ uintptr) { inventoryPanelButtonTooltip(uint32(win.ID())) })
+			button.SetTooltip(func(win *gui.Window, _ *gui.WindowData, _ uintptr) {
+				inventoryPanelButtonTooltip_466E20(uint32(win.ID()))
+			})
 		}
 	}
 	return true

@@ -19,10 +19,10 @@ func sub_462740() C.int {
 }
 
 //export sub_466160
-func sub_466160() C.int { return C.int(inventoryToggleTooltip()) }
+func sub_466160() C.int { return C.int(inventoryToggleTooltip_466160()) }
 
 //export sub_4661D0
-func sub_4661D0() C.int { return C.int(inventoryAlternateTooltip()) }
+func sub_4661D0() C.int { return C.int(inventoryAlternateTooltip_4661D0()) }
 
 //export nox_inventory_prepare_tooltip_drawable_466660
 func nox_inventory_prepare_tooltip_drawable_466660(cell *C.nox_inventory_cell_t) *C.nox_drawable {
@@ -31,17 +31,17 @@ func nox_inventory_prepare_tooltip_drawable_466660(cell *C.nox_inventory_cell_t)
 
 //export sub_466660
 func sub_466660(_ C.int, point *C.int2) *C.wchar2_t {
-	return (*C.wchar2_t)(unsafe.Pointer(inventoryTooltipText((*ntype.Point32)(unsafe.Pointer(point)))))
+	return (*C.wchar2_t)(unsafe.Pointer(inventoryTooltipText_466660((*ntype.Point32)(unsafe.Pointer(point)))))
 }
 
 //export nox_xxx_inventroryOnHovewerSub_4667E0
 func nox_xxx_inventroryOnHovewerSub_4667E0(control, event C.int, packed C.uint) C.int {
-	return C.int(inventoryStatusTooltip(uint32(packed)))
+	return C.int(inventoryStatusTooltip_4667E0(uint32(packed)))
 }
 
 //export sub_466E20
 func sub_466E20(id *C.uint32_t) C.int {
-	return C.int(inventoryPanelButtonTooltip(uint32(*id)))
+	return C.int(inventoryPanelButtonTooltip_466E20(uint32(*id)))
 }
 
 //export nox_xxx_inventoryNameSignInit_4671E0

@@ -26,7 +26,7 @@ type mapgenTileStatePE32 struct {
 	waypointKind         byte            // +0x3C
 	waypointKindHigh     [3]byte         // +0x3D through +0x3F
 	waypointAutoLink     uint32          // +0x40
-	word_97CBA4          uint32          // +0x44
+	scratchFlag_97CBA4   uint32          // +0x44. Cleared at 004D3A8A and set at 004D3F70.
 }
 
 var (
@@ -43,15 +43,16 @@ var (
 	_ [0x38]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.selectedArchiveIndex)]byte{}
 	_ [0x3C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.waypointKind)]byte{}
 	_ [0x40]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.waypointAutoLink)]byte{}
+	_ [0x44]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.scratchFlag_97CBA4)]byte{}
 )
 
 func mapgenTileState_97CB60() *mapgenTileStatePE32 {
 	return memmap.PtrT[mapgenTileStatePE32](mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 }
 
-func (s *mapgenTileStatePE32) bytes() *[72]byte { return (*[72]byte)(unsafe.Pointer(s)) }
-
-func mapgenTileInitState() *[72]byte { return mapgenTileState_97CB60().bytes() }
+func mapgenTileInitState() *[72]byte {
+	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
+}
 
 func snapshotMapgenTileState_4D3C70() [72]byte {
 	return *mapgenTileInitState()
@@ -69,7 +70,7 @@ func restoreMapgenTileState_4D3C50(state *[72]byte) {
 
 func resetMapgenTileState_4D3A04() {
 	// GAME.EXE clears the 18 words, then writes the nonzero editor defaults.
-	state := mapgenTileStatePE32{
+	*mapgenTileState_97CB60() = mapgenTileStatePE32{
 		edgeTile:             emptyFloorPaintIndex,
 		wallRebuildMode:      1,
 		mergeWalls:           1,
@@ -78,5 +79,4 @@ func resetMapgenTileState_4D3A04() {
 		selectedArchiveIndex: math.MaxUint32,
 		waypointKind:         2,
 	}
-	restoreMapgenTileState_4D3C50(state.bytes())
 }

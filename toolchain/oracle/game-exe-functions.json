@@ -13706,6 +13706,20 @@
       "purpose": "Release map generator staging, clear its last waypoint, and close the area archive before returning a platform clock sample."
     },
     {
+      "name": "restoreMapgenTileState_4D3C50",
+      "address": "0x004D3C50",
+      "size": 21,
+      "sha256": "c22ee8032e81c7c040fc1566e6d41f3977cf958d79a9d26d8c4330e68b4eae4d",
+      "purpose": "Copies 18 DWORDs to the live editor block in increasing address order, including overlapping source ranges."
+    },
+    {
+      "name": "mapgenTileStatePointer_4D3C70",
+      "address": "0x004D3C70",
+      "size": 6,
+      "sha256": "6131824c761c669151979146b23faca4cd51c4ed6ab3f101a3e863bcb7c2545f",
+      "purpose": "Returns the address of all 72 live editor settings bytes, including the last scratch flag."
+    },
+    {
       "name": "sub_4D3C80",
       "address": "0x004D3C80",
       "size": 258,
@@ -13725,6 +13739,13 @@
       "size": 160,
       "sha256": "de2b1bdd6acefc566da8bd80c7c4edde60c5eaca362f5be5109ea9900c4d1328",
       "purpose": "rotate and clamp generated-map coordinates before the four-corner placement calculation"
+    },
+    {
+      "name": "setMapgenScratchFlag_4D3F60",
+      "address": "0x004D3F60",
+      "size": 32,
+      "sha256": "6091f397761e794bbc3ed042660ff2ff7b0749a04d9bcafa89f8e99cad232d46",
+      "purpose": "Accepts only arguments zero and one, sets the DWORD at 0097CBA4 to one, and otherwise returns zero without a write."
     },
     {
       "name": "nox_xxx_mapGenStart_4D4320",

@@ -84,6 +84,7 @@ func TestMapgenTileSnapshotReadsLiveEditorWords(t *testing.T) {
 		{"merge walls", 7, 0, 0},
 		{"repeat walls", 8, 1, 1},
 		{"selected archive index", 14, 19, 19},
+		{"editor scratch flag", 17, 1, 1},
 	} {
 		t.Run(sample.name, func(t *testing.T) {
 			setMapgenTileWordsForTest(initial)

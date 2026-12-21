@@ -23,6 +23,11 @@ type spellWall struct {
 	activeMagicWalls_75396C *server.MagicWall
 	halfSpanByLevel_5BC2F4  []int                  // GAME.EXE PE32 file offset 0x1BC2F4.
 	savedMagicWalls_753978  []server.MagicWallSave // Original count at 00753970.
+	placementTiles_753A68   struct {
+		magic             byte // GAME.EXE 00753A68.
+		invisible         byte // GAME.EXE 00753A69.
+		invisibleBlocking byte // GAME.EXE 00753A6A.
+	}
 }
 
 func (sp *spellWall) createSavedMagicWallSpell_5002D0(playerUnit *server.Object) {
@@ -471,35 +476,45 @@ func stepMagicWallY_4FFFB0(aimDirection int, centerY, cellY int, oppositeSide bo
 }
 
 func (sp *spellWall) placeMagicWallSegment_4FFD00(spl *server.DurSpell, x, y int, dir uint8) int32 {
-	wallTile := sp.s.Walls.GetWallAtGrid(image.Pt(x, y))
-	if wallTile != nil {
-		if sp.s.Walls.IsSysUse(wallTile) || sp.s.Walls.IsInvisible(wallTile) {
+	walls := &sp.s.Walls
+	tiles := &sp.placementTiles_753A68
+	if tiles.magic == 0 {
+		// GAME.EXE 004FFD03–004FFD49 resolves all three indexes when the magic tile is zero.
+		tiles.magic = byte(walls.DefIndByName("MagicWallSystemUseOnly"))
+		tiles.invisible = byte(walls.DefIndByName("InvisibleWallSet"))
+		tiles.invisibleBlocking = byte(walls.DefIndByName("InvisibleBlockingWallSet"))
+	}
+	grid := image.Pt(x, y)
+	if wallTile := walls.GetWallAtGrid(grid); wallTile != nil {
+		if tile := wallTile.TileIndex; tile == tiles.magic || tile == tiles.invisible || tile == tiles.invisibleBlocking {
 			return 0
 		}
 		if wallTile.WallFlags.HasAny(wall.FlagDoor | wall.FlagSecret | wall.FlagBreakable) {
 			return 0
 		}
-		wallTile.Direction = legacy.WallMergeDirections(wallTile.Direction, dir)
+		// GAME.EXE 004FFDB0–004FFDC1 saves the base shape before merging the segment.
+		restoreTile, restoreDirection, restoreVariation := wallTile.TileIndex, wallTile.Direction, wallTile.Variation
+		wallTile.Direction = legacy.WallMergeDirections(restoreDirection, dir)
 		wallTile.Variation = 0
-		sp.allocateMagicWall_4FFE80(spl, wallTile, 1, wallTile.TileIndex, wallTile.Direction, wallTile.Variation)
+		sp.allocateMagicWall_4FFE80(spl, wallTile, 1, restoreTile, restoreDirection, restoreVariation)
 		return 0
-	} else {
-		wallTile = sp.s.Walls.CreateAtGrid(image.Pt(x, y))
-		if wallTile == nil {
-			return 0
-		}
-		wallTile.TileIndex = byte(sp.s.Walls.MagicWallSystemUseOnlyInd())
-		wallTile.Direction = dir
-		if int32(dir) == 0 || int32(dir) == 1 {
-			wallTile.Variation = uint8(int8(int32(wallTile.GridX) % int32(int16(sp.s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).VariationPeriod))))
-		} else {
-			wallTile.Variation = 0
-		}
-		wallTile.WallFlags |= wall.FlagBreakable
-		wallTile.Health = sp.s.Walls.DefinitionSlot_410D40(int(wallTile.TileIndex)).Health
-		sp.allocateMagicWall_4FFE80(spl, wallTile, 0, 0, 0, 0)
-		return 1
 	}
+	wallTile := walls.CreateAtGrid(grid)
+	if wallTile == nil {
+		return 0
+	}
+	wallTile.TileIndex = tiles.magic
+	wallTile.Direction = dir
+	definition := walls.DefinitionSlot_410D40(int(wallTile.TileIndex))
+	if dir == byte(server.WallDirUp) || dir == byte(server.WallDirDown) {
+		wallTile.Variation = wallTile.GridX % definition.VariationPeriod
+	} else {
+		wallTile.Variation = 0
+	}
+	wallTile.WallFlags |= wall.FlagBreakable
+	wallTile.Health = definition.Health
+	sp.allocateMagicWall_4FFE80(spl, wallTile, 0, 0, 0, 0)
+	return 1
 }
 
 // Update corresponds to the original duration spell callback at 00500070.

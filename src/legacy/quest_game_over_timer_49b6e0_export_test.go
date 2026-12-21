@@ -3,7 +3,6 @@
 package legacy
 
 import (
-	"fmt"
 	"math"
 	"testing"
 	"unsafe"
@@ -115,7 +114,7 @@ func TestQuestGameOverTimer49B6E0NativeHost(t *testing.T) {
 	}
 	gameFrameHook = func() uint32 { *startSlot = 201; return 100 }
 	before := *player
-	wantText := fmt.Sprintf("%s - 33", srv.Strings().GetStringInFile("Rules.c:Time", `C:\NoxPost\src\client\Gui\GUIGGOvr.c`))
+	wantText := srv.OriginalLocalizedText_40F1D0(questGameOverTimerKey49B6E0, questGameOverStringsFile) + " - 33"
 	if got := questGameOverTimerCEntry49B6E0(); got != 0 || calls != 2 || gotText != wantText || fpsCalls != 1 || *player != before {
 		t.Fatalf("non-host return=%d calls=%d text=%q FPS calls=%d", got, calls, gotText, fpsCalls)
 	}

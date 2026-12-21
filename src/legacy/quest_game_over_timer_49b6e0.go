@@ -3,7 +3,7 @@ package legacy
 import "github.com/opennox/opennox/v1/server"
 
 const (
-	questGameOverTimerSource49B6E0 = `C:\NoxPost\src\client\Gui\GUIGGOvr.c`
+	questGameOverStringsFile       = `C:\NoxPost\src\client\Gui\GUIGGOvr.c`
 	questGameOverTimerKey49B6E0    = "Rules.c:Time"
 	questGameOverTimerFormat49B6E0 = "%s - %d"
 )
@@ -50,7 +50,7 @@ func questGameOverTimer49B6E0[W, P comparable, T any](h questGameOverTimerHooks4
 	} else {
 		// Zero FPS faults here, before the string lookup, exactly as DIV ECX.
 		seconds := uint32(remaining) / fps
-		text := h.loadText(questGameOverTimerKey49B6E0, questGameOverTimerSource49B6E0, 265)
+		text := h.loadText(questGameOverTimerKey49B6E0, questGameOverStringsFile, 265)
 		h.format(text, int32(seconds))
 	}
 	return h.setText(h.child(h.root(), questGameOverCountdownID))

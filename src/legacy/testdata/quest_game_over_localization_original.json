@@ -1,0 +1,476 @@
+{
+    "executableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+    "catalogs": {
+        "quest": "IEZTQwMAAAAEAAAABwAAAAAAAAAIAAAAIExCTAIAAAAeAAAAR0dPdmVyLnduZDpHZW5lcmF0b3JzRGVzdHJveWVkV3J0Uw8AAAC4/5r/kf+a/43/nv+L/5D/jf+M/9//vv/f/9r/iv8IAAAASWdub3JlZEFXcnRTBgAAAONDIj/PUd//2v+K/wgAAABJZ25vcmVkQiBMQkwBAAAAGgAAAEdHT3Zlci53bmQ6TnVtU2VjcmV0c0ZvdW5kIHJ0UwwAAACs/5r/nP+N/5r/i/+M/9//2v/P/8v/m/8gTEJMAgAAABAAAABHR092ZXIud25kOktpbGxzV3J0UwgAAAC0/5b/k/+T/4z/3//a/4r/CAAAAElnbm9yZWRBV3J0UwUAAABnM6cx3//a/4r/CAAAAElnbm9yZWRCIExCTAIAAAAMAAAAUnVsZXMuYzpUaW1lV3J0UwcAAACr/5b/kv+a/43/3/++/wgAAABJZ25vcmVkQVdydFMEAAAAIz37U9//vf8IAAAASWdub3JlZEI=",
+        "questPartial": "IEZTQwMAAAABAAAAAQAAAAAAAAAIAAAAIExCTAEAAAAQAAAAR0dPdmVyLnduZDpLaWxscyBydFMAAAAA"
+    },
+    "cases": [
+        {
+            "name": "results",
+            "catalog": "quest",
+            "seed": 5,
+            "counts": [
+                65535,
+                32768,
+                1,
+                999
+            ],
+            "frame": 4294967294,
+            "result": 4294967294,
+            "shownFrame": 4294967294,
+            "nextRNG": 7,
+            "keys": [
+                [
+                    "GGOver.wnd:GeneratorsDestroyed",
+                    178
+                ],
+                [
+                    "GGOver.wnd:NumSecretsFound",
+                    181
+                ],
+                [
+                    "GGOver.wnd:Kills",
+                    183
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10710,
+                    "color": 0,
+                    "text": "발생기 65535"
+                },
+                {
+                    "id": 10705,
+                    "color": 0,
+                    "text": "Current"
+                },
+                {
+                    "id": 10706,
+                    "color": 0,
+                    "text": "Record"
+                },
+                {
+                    "id": 10707,
+                    "color": 0,
+                    "text": "Secrets 32768"
+                },
+                {
+                    "id": 10708,
+                    "color": 0,
+                    "text": "처치 1"
+                },
+                {
+                    "id": 10711,
+                    "color": 0,
+                    "text": "%"
+                }
+            ],
+            "shown": [
+                [
+                    0,
+                    true
+                ]
+            ],
+            "sound": [
+                [
+                    1007,
+                    100
+                ]
+            ],
+            "position": [
+                126,
+                135
+            ]
+        },
+        {
+            "name": "results",
+            "catalog": "quest",
+            "seed": 14,
+            "counts": [
+                4,
+                1,
+                10,
+                1
+            ],
+            "frame": 309,
+            "result": 309,
+            "shownFrame": 309,
+            "nextRNG": 16,
+            "keys": [
+                [
+                    "GGOver.wnd:GeneratorsDestroyed",
+                    178
+                ],
+                [
+                    "GGOver.wnd:NumSecretsFound",
+                    181
+                ],
+                [
+                    "GGOver.wnd:Kills",
+                    183
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10710,
+                    "color": 0,
+                    "text": "Generators A 4"
+                },
+                {
+                    "id": 10705,
+                    "color": 0,
+                    "text": "Current"
+                },
+                {
+                    "id": 10706,
+                    "color": 0,
+                    "text": "Record"
+                },
+                {
+                    "id": 10707,
+                    "color": 0,
+                    "text": "Secrets 0001"
+                },
+                {
+                    "id": 10708,
+                    "color": 0,
+                    "text": "처치 10"
+                },
+                {
+                    "id": 10711,
+                    "color": 0,
+                    "text": "%"
+                }
+            ],
+            "shown": [
+                [
+                    0,
+                    true
+                ]
+            ],
+            "sound": [
+                [
+                    1007,
+                    100
+                ]
+            ],
+            "position": [
+                126,
+                135
+            ]
+        },
+        {
+            "name": "results",
+            "catalog": "questPartial",
+            "seed": 127,
+            "counts": [
+                0,
+                19,
+                3,
+                13
+            ],
+            "frame": 0,
+            "result": 0,
+            "shownFrame": 0,
+            "nextRNG": 127,
+            "keys": [
+                [
+                    "GGOver.wnd:GeneratorsDestroyed",
+                    178
+                ],
+                [
+                    "GGOver.wnd:NumSecretsFound",
+                    181
+                ],
+                [
+                    "GGOver.wnd:Kills",
+                    183
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10710,
+                    "color": 0,
+                    "text": "GGOver.wnd:GeneratorsDestroyed"
+                },
+                {
+                    "id": 10705,
+                    "color": 0,
+                    "text": "Current"
+                },
+                {
+                    "id": 10706,
+                    "color": 0,
+                    "text": "Record"
+                },
+                {
+                    "id": 10707,
+                    "color": 0,
+                    "text": "GGOver.wnd:NumSecretsFound"
+                },
+                {
+                    "id": 10708,
+                    "color": 0,
+                    "text": ""
+                },
+                {
+                    "id": 10711,
+                    "color": 0,
+                    "text": "%"
+                }
+            ],
+            "shown": [
+                [
+                    0,
+                    true
+                ]
+            ],
+            "sound": [
+                [
+                    1007,
+                    100
+                ]
+            ],
+            "position": [
+                126,
+                135
+            ]
+        },
+        {
+            "name": "results",
+            "catalog": "unloaded",
+            "seed": 4095,
+            "counts": [
+                1,
+                91,
+                31,
+                3
+            ],
+            "frame": 4294967295,
+            "result": 4294967295,
+            "shownFrame": 4294967295,
+            "nextRNG": 4095,
+            "keys": [
+                [
+                    "GGOver.wnd:GeneratorsDestroyed",
+                    178
+                ],
+                [
+                    "GGOver.wnd:NumSecretsFound",
+                    181
+                ],
+                [
+                    "GGOver.wnd:Kills",
+                    183
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10710,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 10705,
+                    "color": 0,
+                    "text": "Current"
+                },
+                {
+                    "id": 10706,
+                    "color": 0,
+                    "text": "Record"
+                },
+                {
+                    "id": 10707,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 10708,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 10711,
+                    "color": 0,
+                    "text": "%"
+                }
+            ],
+            "shown": [
+                [
+                    0,
+                    true
+                ]
+            ],
+            "sound": [
+                [
+                    1007,
+                    100
+                ]
+            ],
+            "position": [
+                126,
+                135
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "quest",
+            "seed": 5,
+            "player": 0,
+            "fps": 30,
+            "start": 101,
+            "frame": 100,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 6,
+            "keys": [
+                [
+                    "Rules.c:Time",
+                    265
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": "시간 B - 30"
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "quest",
+            "seed": 14,
+            "player": 2,
+            "fps": 24,
+            "start": 120,
+            "frame": 139,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 15,
+            "keys": [
+                [
+                    "Rules.c:Time",
+                    265
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": "Timer A - 29"
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "quest",
+            "seed": 128,
+            "player": -1,
+            "fps": 60,
+            "start": 10,
+            "frame": 3000,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 129,
+            "keys": [
+                [
+                    "Rules.c:Time",
+                    265
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": "시간 B - 0"
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "questPartial",
+            "seed": 7,
+            "player": 2,
+            "fps": 30,
+            "start": 100,
+            "frame": 100,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 7,
+            "keys": [
+                [
+                    "Rules.c:Time",
+                    265
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": "Rules.c:Time - 30"
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "unloaded",
+            "seed": 4095,
+            "player": 30,
+            "fps": 30,
+            "start": 35,
+            "frame": 120,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 4095,
+            "keys": [
+                [
+                    "Rules.c:Time",
+                    265
+                ]
+            ],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly - 27"
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "unloaded",
+            "seed": 40,
+            "player": 31,
+            "fps": 0,
+            "start": 35,
+            "frame": 120,
+            "hidden": false,
+            "result": 0,
+            "nextRNG": 40,
+            "keys": [],
+            "text": [
+                {
+                    "id": 10712,
+                    "color": 0,
+                    "text": ""
+                }
+            ]
+        },
+        {
+            "name": "timer",
+            "catalog": "quest",
+            "seed": 5,
+            "player": 0,
+            "fps": 0,
+            "start": 0,
+            "frame": 0,
+            "hidden": true,
+            "result": 1,
+            "nextRNG": 5,
+            "keys": [],
+            "text": []
+        }
+    ]
+}

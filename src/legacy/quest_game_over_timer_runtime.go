@@ -28,7 +28,7 @@ func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Wi
 			copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(questStateBase_5D4594, questGameOverEmptyCountdownOffset_71293C))
 		},
 		loadText: func(key, source string, _ int32) unsafe.Pointer {
-			return unsafe.Pointer(loadLocalizedString(key, source))
+			return unsafe.Pointer(loadOriginalLocalizedString_40F1D0(key, source))
 		},
 		format: func(title unsafe.Pointer, seconds int32) {
 			formatWithArgs(questGameOverTimerBuffer49B6E0(), 0x3fffffff, alloc.InternCString16(questGameOverTimerFormat49B6E0),

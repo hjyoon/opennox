@@ -117,7 +117,7 @@ func showQuestGameOverResults_49B4B0(resultPacket *byte) int32 {
 	}
 	for _, count := range counts {
 		number := int32(binary.LittleEndian.Uint16(packet[count.packetOffset:]))
-		text := loadLocalizedString(count.stringKey, questGameOverTimerSource49B6E0)
+		text := loadOriginalLocalizedString_40F1D0(count.stringKey, questGameOverStringsFile)
 		formatWithArgs(memmap.PtrUint16(questStateBase_5D4594, count.textOffset), 0x3fffffff, text,
 			formatArguments{values: []formatValue{{number: number}}})
 	}

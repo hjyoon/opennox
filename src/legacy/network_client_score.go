@@ -65,7 +65,7 @@ func receiveScavengerTreasureReport_490CED(packet []byte) {
 
 func appendScoreReportText(resultText []uint16, key string, name *uint16) {
 	textEnd := alloc.StrLenS(resultText)
-	formatWideStringArgs(resultText[textEnd:], loadLocalizedString(key, clientDecodeStringsFile), name, nil)
+	formatWideStringArgs(resultText[textEnd:], clientDecodeLocalizedText_40F1D0(key), name, nil)
 }
 
 const (
@@ -84,7 +84,7 @@ func formatPlayerRoundResult_490FCB(text []uint16, encodedWinnerCode uint16, rou
 		}
 		appendScoreReportText(text, "HL_Header", nil)
 		if int(winnerNetCode) == ClientPlayerNetCode() {
-			you := loadLocalizedString("HL_You", clientDecodeStringsFile)
+			you := clientDecodeLocalizedText_40F1D0("HL_You")
 			appendScoreReportText(text, "HL_Victory", you)
 			return roundEndVictoryOrTieBackground
 		}
@@ -163,15 +163,18 @@ func formatTeamDeathmatchRoundResult_4912A6(text []uint16, winningTeam *server.T
 		}
 		return roundEndVictoryOrTieBackground
 	}
+	if elimination {
+		// The title is formatted at 0049130B before the membership test at 0049132A.
+		appendScoreReportText(text, "HL_Header", nil)
+	}
 	localTeamWon := Nox_xxx_teamCompare2_419180(localMembership, winningTeam.ID()) != 0
 	if elimination {
-		appendScoreReportText(text, "HL_Header", nil)
 		if localTeamWon {
-			yourTeam := loadLocalizedString("HL_YourTeam", clientDecodeStringsFile)
+			yourTeam := clientDecodeLocalizedText_40F1D0("HL_YourTeam")
 			appendScoreReportText(text, "HL_Victory", yourTeam)
 		} else {
 			var victoryTemplate [256]uint16
-			teamLabel := loadLocalizedString("Team", clientDecodeStringsFile)
+			teamLabel := clientDecodeLocalizedText_40F1D0("Team")
 			appendScoreReportText(victoryTemplate[:], "HL_Victory", teamLabel)
 			formatWideStringArgs(text[alloc.StrLenS(text):], &victoryTemplate[0], winningTeam.NameUTF16(), nil)
 		}

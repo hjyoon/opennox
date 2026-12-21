@@ -7917,6 +7917,13 @@
       "purpose": "Derived ability reward-arm subinterval of the formal 0048EA70 dispatcher, not a whole function: retain full string pointers for self/other varargs, live player-name lookup and original announcement order"
     },
     {
+      "name": "receiveQuestKeyNotice_4941C7",
+      "address": "0x004941C7",
+      "size": 161,
+      "sha256": "f716568ea7123b7e33bb30d3d64f3f70ad0c210f80733895408432170796025d",
+      "purpose": "Connected Quest key notice arm of the client packet dispatcher. Looks up the indexed key title before the packet-supplied format and publishes the center notice. PE32 file offset 0x0941C7."
+    },
+    {
       "name": "receiveClientVoteReport_494268",
       "address": "0x00494268",
       "size": 40,

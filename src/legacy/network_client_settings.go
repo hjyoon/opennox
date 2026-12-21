@@ -15,6 +15,10 @@ import (
 const clientPreviousGameSettingsOffset_6F97D8 = 0x6F97D8 - 0x5D4594
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
 
+func clientDecodeLocalizedText_40F1D0(key string) *uint16 {
+	return loadOriginalLocalizedString_40F1D0(key, clientDecodeStringsFile)
+}
+
 func clientSettingsRecordBytes(index byte) []byte {
 	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
 }

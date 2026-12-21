@@ -77,7 +77,7 @@ func printCenteredTextFromSource_445490(text *uint16, translation centerMessageT
 	slot.expirationFrame = frame + 5*framesPerSecond
 	slot.reserved = 0
 
-	format := loadLocalizedString("systemmsg", centerMessageConsoleStringsFile)
+	format := loadOriginalLocalizedString_40F1D0("systemmsg", centerMessageConsoleStringsFile)
 	var message [512]uint16
 	values := [...]formatValue{{text: unsafe.Pointer(text)}}
 	formatWithArgs(&message[0], uintptr(len(message)-1), format, formatArguments{values: values[:]})

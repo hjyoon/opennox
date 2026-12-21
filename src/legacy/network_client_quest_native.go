@@ -36,7 +36,7 @@ func clientQuestPacket(data []byte) int {
 		}
 		return size
 	case 30, 31, 32:
-		clientQuestAwardNotice(data)
+		receiveQuestAwardNotice_493F8C(data)
 		return size
 	case 16:
 		clientQuestGreenZap_493D68(data)
@@ -120,7 +120,7 @@ func clientQuestPacket(data []byte) int {
 	case 29:
 		updateInventoryPlayerLevel(int32(word(2)))
 	case 33:
-		clientQuestKeyNotice(data)
+		receiveQuestKeyNotice_4941C7(data)
 	}
 	return size
 }

@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -45,8 +46,8 @@ func TestGlyphDrawStateInfravision4B9C70(t *testing.T) {
 
 func TestGlyphDrawDispatch4B9C70HighAddress(t *testing.T) {
 	fn := legacy.Get_nox_thing_glyph_draw()
-	if fn == nil {
-		t.Fatal("glyph callback pointer is nil")
+	if fn == nil || !client.IsRegisteredDrawFunc(fn) {
+		t.Fatal("glyph callback is missing from the DRAW registry")
 	}
 	dr := &client.Drawable{DrawFuncPtr: fn}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
@@ -56,7 +57,7 @@ func TestGlyphDrawDispatch4B9C70HighAddress(t *testing.T) {
 		t.Fatal("glyph callback pointer was not retained at native width")
 	}
 	dr.DrawFuncPtr = nil
-	if got, ok := (*Client)(nil).callGlyphDraw4B9C70(dr, nil); ok || got != 0 {
-		t.Fatalf("non-glyph dispatch = (%d, %t)", got, ok)
+	if got := dr.CallDraw(&noxrender.Viewport{}); got != 0 {
+		t.Fatalf("nil callback dispatch = %d", got)
 	}
 }

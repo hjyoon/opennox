@@ -101,13 +101,13 @@ func applySpriteFade_4C4770(vp *noxrender.Viewport, drawable *client.Drawable) {
 	if drawable.FadingFromSight != 0 {
 		alpha := spriteFadeAlpha_4C4AE8(gameFrame()-drawable.LastVisibleDrawFrame, int32(gameFPS()))
 		if ghost {
-			alpha = min(alpha, ghostVisibility4C4EC0(vp, drawable))
+			alpha = min(alpha, ghostCameraAlpha_4C4EC0(vp, drawable))
 		} else if drawable.Flags().Has(object.FlagTranslucent) {
 			alpha >>= 1
 		}
 		drawObjectSetAlpha(alpha)
 	} else if ghost {
-		drawObjectSetAlpha(ghostVisibility4C4EC0(vp, drawable))
+		drawObjectSetAlpha(ghostCameraAlpha_4C4EC0(vp, drawable))
 	} else if drawable.Flags().Has(object.FlagTranslucent) {
 		drawObjectSetAlpha(0x80)
 	}

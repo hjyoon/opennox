@@ -5,6 +5,7 @@ import (
 	"image"
 	"unsafe"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
 
@@ -105,27 +106,7 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 		return 1
 	}
 	drawResult := 1
-	if int(drawable.TypeIDVal) == c.Things.IndByID("Ghost") {
-		var offsetFromViewer image.Point
-		if !noxflags.HasGame(noxflags.GameMapEditor) {
-			offsetFromViewer = drawable.WorldPosition.Sub(c.ClientPlayerUnit().WorldPosition)
-		}
-		if c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) {
-			c.r.Data().SetColorization_434600(1)
-			c.r.SetColorMultAndIntensity(nox_color_green)
-			c.r.Data().SetAlphaEnabled(true)
-			c.r.Data().SetAlpha(255)
-			c.advanceMonsterIdleLook_4BC490(drawable)
-			drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
-			c.r.Data().SetColorization_434600(0)
-		} else if offsetFromViewer.X*offsetFromViewer.X+offsetFromViewer.Y*offsetFromViewer.Y < ghostDrawRangeSquared_4BC2CA {
-			c.r.Data().SetAlphaEnabled(true)
-			c.r.Data().SetAlpha(0)
-			c.advanceMonsterIdleLook_4BC490(drawable)
-			drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
-			c.r.Data().SetColorization_434600(0)
-		}
-	} else {
+	if int(drawable.TypeIDVal) != c.Things.IndByID("Ghost") || c.prepareGhostBodyDraw_4BC243(drawable) {
 		c.advanceMonsterIdleLook_4BC490(drawable)
 		drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
 		c.r.Data().SetColorization_434600(0)
@@ -161,6 +142,30 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 	}
 	c.r.Data().SetAlphaEnabled(false)
 	return drawResult
+}
+
+// prepareGhostBodyDraw_4BC243 uses the viewer for the range test and the live
+// client palette for Infravision. The sprite draw computes the camera fade.
+func (c *Client) prepareGhostBodyDraw_4BC243(drawable *client.Drawable) bool {
+	viewer := c.ClientPlayerUnit()
+	var distanceSquared int32
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
+		dx := int32(drawable.WorldPosition.X) - int32(viewer.WorldPosition.X)
+		dy := int32(drawable.WorldPosition.Y) - int32(viewer.WorldPosition.Y)
+		distanceSquared = dx*dx + dy*dy // GAME.EXE 004BC2C8 adds and compares signed DWORDs.
+	}
+	data := c.r.Data()
+	var alpha byte
+	if viewer.HasEnchant(server.ENCHANT_INFRAVISION) {
+		data.SetColorization_434600(1)
+		c.r.SetColorMultAndIntensity(noxcolor.RGBA5551(legacy.ClientHighlightColor_853BAC()))
+		alpha = 255 // The game backbuffer is RGB555.
+	} else if distanceSquared >= ghostDrawRangeSquared_4BC2CA {
+		return false
+	}
+	data.SetAlphaEnabled(true)
+	data.SetAlpha(alpha)
+	return true
 }
 
 // monsterAllyMarkerPosition_4BC428 subtracts the signed elevation and twice the

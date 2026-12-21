@@ -111,9 +111,6 @@ func (c *Client) callDrawableDraw4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	if result, ok := c.callMagicDrawableDraw4B98A0(dr, vp); ok {
 		return result
 	}
-	if result, ok := c.callGlyphDraw4B9C70(dr, vp); ok {
-		return result
-	}
 	if result, ok := c.callRainDrawableDraw4B7310(dr, vp); ok {
 		return result
 	}

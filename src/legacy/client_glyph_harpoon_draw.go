@@ -31,6 +31,11 @@ type GlyphDrawState struct {
 	Colorize bool
 }
 
+const (
+	glyphDrawRangeSquared_4B9D0A = 150 * 150
+	glyphNearAlpha_4B9D26        = 200
+)
+
 func GlyphDrawStateFor(dr, local *client.Drawable, gameClient bool, backbufferDepth uint32) GlyphDrawState {
 	if dr == nil {
 		return GlyphDrawState{}
@@ -46,27 +51,28 @@ func GlyphDrawStateFor(dr, local *client.Drawable, gameClient bool, backbufferDe
 	}
 	if local.HasEnchant(server.ENCHANT_INFRAVISION) {
 		state.Colorize = true
-		if backbufferDepth >= 16 {
+		if int32(backbufferDepth) >= 16 {
 			state.Alpha = 255
 		} else {
 			state.Alpha = 128
 		}
 		return state
 	}
-	dx := int64(dr.WorldPosition.X) - int64(local.WorldPosition.X)
-	dy := int64(dr.WorldPosition.Y) - int64(local.WorldPosition.Y)
-	dist2 := dx*dx + dy*dy
-	if dist2 >= 22500 {
+	dx := int32(dr.WorldPosition.X) - int32(local.WorldPosition.X)
+	dy := int32(dr.WorldPosition.Y) - int32(local.WorldPosition.Y)
+	distanceSquared := dx*dx + dy*dy
+	if distanceSquared >= glyphDrawRangeSquared_4B9D0A {
 		state.Visible = false
 		return state
 	}
-	state.Alpha = byte(-56 - 200*dist2/22500)
+	// GAME.EXE 004B9D1C truncates the scaled distance to a signed DWORD.
+	state.Alpha = byte(glyphNearAlpha_4B9D26 - glyphNearAlpha_4B9D26*distanceSquared/glyphDrawRangeSquared_4B9D0A)
 	return state
 }
 
 func drawGlyphThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	state := GlyphDrawStateFor(drawable, local, noxflags.HasGame(noxflags.GameClient), 32)
+	state := GlyphDrawStateFor(drawable, local, noxflags.HasGame(noxflags.GameClient), 16)
 	if !state.Visible {
 		return 1
 	}

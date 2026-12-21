@@ -6,162 +6,123 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
+type materialImpactGroup uint8
+
+const (
+	impactUnknown materialImpactGroup = iota
+	impactFlesh
+	impactWood
+	impactMetal
+	impactStone
+	impactEarth
+	impactDiamond
+	impactGroupCount
+)
+
+// The rows are the material being hit and the columns are the source material.
+// GAME.EXE 00532930 compares each material as a complete WORD.
+var materialImpactSounds_532930 = [impactGroupCount][impactGroupCount]sound.ID{
+	impactFlesh: {
+		impactFlesh:   sound.SoundFleshHitFlesh,
+		impactWood:    sound.SoundWoodHitFlesh,
+		impactMetal:   sound.SoundMetalHitFlesh,
+		impactStone:   sound.SoundStoneHitFlesh,
+		impactDiamond: sound.SoundDiamondHitFlesh,
+	},
+	impactWood: {
+		impactFlesh:   sound.SoundFleshHitWood,
+		impactWood:    sound.SoundWoodHitWood,
+		impactMetal:   sound.SoundMetalHitWood,
+		impactStone:   sound.SoundStoneHitWood,
+		impactDiamond: sound.SoundDiamondHitWood,
+	},
+	impactMetal: {
+		impactFlesh:   sound.SoundFleshHitMetal,
+		impactWood:    sound.SoundWoodHitMetal,
+		impactMetal:   sound.SoundMetalHitMetal,
+		impactStone:   sound.SoundStoneHitMetal,
+		impactDiamond: sound.SoundDiamondHitMetal,
+	},
+	impactStone: {
+		impactFlesh:   sound.SoundFleshHitStone,
+		impactWood:    sound.SoundWoodHitStone,
+		impactMetal:   sound.SoundMetalHitStone,
+		impactStone:   sound.SoundStoneHitStone,
+		impactDiamond: sound.SoundDiamondHitStone,
+	},
+	impactEarth: {
+		impactFlesh:   sound.SoundFleshHitEarth,
+		impactWood:    sound.SoundWoodHitEarth,
+		impactMetal:   sound.SoundMetalHitEarth,
+		impactStone:   sound.SoundStoneHitEarth,
+		impactDiamond: sound.SoundDiamondHitEarth,
+	},
+	impactDiamond: {
+		impactFlesh: sound.SoundDiamondHitFlesh,
+		impactWood:  sound.SoundDiamondHitWood,
+		impactMetal: sound.SoundDiamondHitMetal,
+		impactStone: sound.SoundDiamondHitStone,
+		// The original also plays the metal sample for diamond on diamond.
+		impactDiamond: sound.SoundDiamondHitMetal,
+	},
+}
+
+func materialImpactGroup_532930(material uint16) materialImpactGroup {
+	switch object.Material(material) {
+	case object.MaterialFlesh, object.MaterialCloth, object.MaterialAnimalHide:
+		return impactFlesh
+	case object.MaterialWood:
+		return impactWood
+	case object.MaterialMetal:
+		return impactMetal
+	case object.MaterialStone:
+		return impactStone
+	case object.MaterialEarth, object.MaterialSnow:
+		return impactEarth
+	case object.MaterialDiamond:
+		return impactDiamond
+	default:
+		return impactUnknown
+	}
+}
+
+func (s *Server) PlayMaterialImpact_532930(emitter *Object, targetMaterial, sourceMaterial uint16) {
+	target := materialImpactGroup_532930(targetMaterial)
+	source := materialImpactGroup_532930(sourceMaterial)
+	if id := materialImpactSounds_532930[target][source]; id != sound.SoundNone {
+		s.Audio.EventObj(id, emitter, 0, 0)
+	}
+}
+
 func (s *Server) playBreakableMaterialHit_532EC0(emitter *Object, material uint16) {
-	switch material {
-	case 0x8:
-		s.Audio.EventObj(sound.SoundHitWoodBreakable, emitter, 0, 0)
-	case 0x10:
-		s.Audio.EventObj(sound.SoundHitMetalBreakable, emitter, 0, 0)
-	case 0x20:
-		s.Audio.EventObj(sound.SoundHitStoneBreakable, emitter, 0, 0)
-	case 0x40:
-		s.Audio.EventObj(sound.SoundHitEarthBreakable, emitter, 0, 0)
-	case 0x400:
-		s.Audio.EventObj(sound.SoundHitEarthBreakable, emitter, 0, 0)
-	case 0x1000:
-		s.Audio.EventObj(sound.SoundHitMagicBreakable, emitter, 0, 0)
-	}
-}
-func (s *Server) PlayBreakableWallHit_533010(wallMaterial uint16, emitter *Object) int {
-	if emitter != nil {
-		s.playBreakableMaterialHit_532EC0(emitter, wallMaterial)
-	}
-	return 1
-}
-func (s *Server) PlayMaterialImpact_532930(emitter *Object, targetMaterial uint16, sourceMaterial uint16) {
-	if int32(targetMaterial) <= 32 {
-		if int32(targetMaterial) == 32 {
-			if int32(sourceMaterial) > 16 {
-				if int32(sourceMaterial) == 32 {
-					s.Audio.EventObj(848, emitter, 0, 0)
-				} else if int32(sourceMaterial) == 0x2000 {
-					s.Audio.EventObj(868, emitter, 0, 0)
-				}
-			} else if int32(sourceMaterial) == 16 {
-				s.Audio.EventObj(858, emitter, 0, 0)
-			} else {
-				switch sourceMaterial {
-				case 1, 2, 4:
-					s.Audio.EventObj(863, emitter, 0, 0)
-				case 8:
-					s.Audio.EventObj(853, emitter, 0, 0)
-				default:
-					return
-				}
-			}
-		} else {
-			switch targetMaterial {
-			case 1, 2, 4:
-				if int32(sourceMaterial) > 16 {
-					if int32(sourceMaterial) == 32 {
-						s.Audio.EventObj(852, emitter, 0, 0)
-					} else if int32(sourceMaterial) == 0x2000 {
-						s.Audio.EventObj(872, emitter, 0, 0)
-					}
-				} else if int32(sourceMaterial) == 16 {
-					s.Audio.EventObj(862, emitter, 0, 0)
-				} else {
-					switch sourceMaterial {
-					case 1, 2, 4:
-						s.Audio.EventObj(867, emitter, 0, 0)
-					case 8:
-						s.Audio.EventObj(857, emitter, 0, 0)
-					default:
-						return
-					}
-				}
-			case 8:
-				if int32(sourceMaterial) > 16 {
-					if int32(sourceMaterial) == 32 {
-						s.Audio.EventObj(850, emitter, 0, 0)
-					} else if int32(sourceMaterial) == 0x2000 {
-						s.Audio.EventObj(870, emitter, 0, 0)
-					}
-				} else if int32(sourceMaterial) == 16 {
-					s.Audio.EventObj(860, emitter, 0, 0)
-				} else {
-					switch sourceMaterial {
-					case 1, 2, 4:
-						s.Audio.EventObj(865, emitter, 0, 0)
-					case 8:
-						s.Audio.EventObj(855, emitter, 0, 0)
-					default:
-						return
-					}
-				}
-			case 0x10:
-				if int32(sourceMaterial) > 16 {
-					if int32(sourceMaterial) == 32 {
-						s.Audio.EventObj(851, emitter, 0, 0)
-					} else if int32(sourceMaterial) == 0x2000 {
-						s.Audio.EventObj(871, emitter, 0, 0)
-					}
-				} else if int32(sourceMaterial) == 16 {
-					s.Audio.EventObj(861, emitter, 0, 0)
-				} else {
-					switch sourceMaterial {
-					case 1, 2, 4:
-						s.Audio.EventObj(866, emitter, 0, 0)
-					case 8:
-						s.Audio.EventObj(856, emitter, 0, 0)
-					default:
-						return
-					}
-				}
-			default:
-				return
-			}
-		}
+	var id sound.ID
+	switch object.Material(material) {
+	case object.MaterialWood:
+		id = sound.SoundHitWoodBreakable
+	case object.MaterialMetal:
+		id = sound.SoundHitMetalBreakable
+	case object.MaterialStone:
+		id = sound.SoundHitStoneBreakable
+	case object.MaterialEarth, object.MaterialSnow:
+		id = sound.SoundHitEarthBreakable
+	case object.MaterialMagic:
+		id = sound.SoundHitMagicBreakable
+	default:
 		return
 	}
-	if int32(targetMaterial) != 64 && int32(targetMaterial) != 1024 {
-		if int32(targetMaterial) != 0x2000 {
-			return
-		}
-		if int32(sourceMaterial) > 16 {
-			if int32(sourceMaterial) == 32 {
-				s.Audio.EventObj(868, emitter, 0, 0)
-				return
-			}
-			if int32(sourceMaterial) != 0x2000 {
-				return
-			}
-		} else if int32(sourceMaterial) != 16 {
-			switch sourceMaterial {
-			case 1, 2, 4:
-				s.Audio.EventObj(872, emitter, 0, 0)
-			case 8:
-				s.Audio.EventObj(870, emitter, 0, 0)
-			default:
-				return
-			}
-			return
-		}
-		s.Audio.EventObj(871, emitter, 0, 0)
-		return
-	}
-	if int32(sourceMaterial) > 16 {
-		if int32(sourceMaterial) == 32 {
-			s.Audio.EventObj(849, emitter, 0, 0)
-		} else if int32(sourceMaterial) == 0x2000 {
-			s.Audio.EventObj(869, emitter, 0, 0)
-		}
-	} else if int32(sourceMaterial) == 16 {
-		s.Audio.EventObj(859, emitter, 0, 0)
-	} else {
-		switch sourceMaterial {
-		case 1, 2, 4:
-			s.Audio.EventObj(864, emitter, 0, 0)
-		case 8:
-			s.Audio.EventObj(854, emitter, 0, 0)
-		default:
-			return
-		}
-	}
+	s.Audio.EventObj(id, emitter, 0, 0)
 }
+
 func (s *Server) PlaySolidWallHit_532FE0(wallMaterial uint16, emitter *Object) int {
 	if emitter != nil {
 		s.PlayMaterialImpact_532930(emitter, wallMaterial, emitter.Material)
+	}
+	return 1
+}
+
+func (s *Server) PlayBreakableWallHit_533010(wallMaterial uint16, emitter *Object) int {
+	if emitter != nil {
+		s.playBreakableMaterialHit_532EC0(emitter, wallMaterial)
 	}
 	return 1
 }
@@ -170,12 +131,13 @@ func Nox_xxx_soundDefaultDamageSound_532E20(target *Object, source *Object) int 
 	if target != nil && target.Class().HasAny(object.ClassWeapon|object.ClassWand) && target.InvHolder != nil {
 		return 1
 	}
-	s := target.Server()
-	if !(source != nil && source.Material != 0x4000 && usesMaterialDamageSound_532F70(int32(target.DamageType)) != 0) {
+	if source == nil || source.Material == uint16(object.MaterialNone) ||
+		!usesMaterialDamageSound_532F70(object.DamageType(target.DamageType)) {
 		return 1
 	}
+	s := target.Server()
 	health := target.HealthData
-	if health != nil && health.Max != 0 && usesBreakableMaterialHit_532FB0(target.Material) != 0 {
+	if health != nil && health.Max != 0 && usesBreakableObjectHit_532FB0(target.Material) {
 		s.playBreakableMaterialHit_532EC0(target, target.Material)
 		return 1
 	}
@@ -183,20 +145,20 @@ func Nox_xxx_soundDefaultDamageSound_532E20(target *Object, source *Object) int 
 	return 1
 }
 
-func usesMaterialDamageSound_532F70(damageType int32) int32 {
+func usesMaterialDamageSound_532F70(damageType object.DamageType) bool {
 	switch damageType {
-	case 0, 2, 3, 10, 11:
-		return 1
+	case object.DamageBlade, object.DamageCrush, object.DamageImpale, object.DamageClaw, object.DamageImpact:
+		return true
 	default:
-		return 0
+		return false
 	}
 }
 
-func usesBreakableMaterialHit_532FB0(material uint16) int32 {
-	switch material {
-	case 8, 32, 64:
-		return 1
+func usesBreakableObjectHit_532FB0(material uint16) bool {
+	switch object.Material(material) {
+	case object.MaterialWood, object.MaterialStone, object.MaterialEarth:
+		return true
 	default:
-		return 0
+		return false
 	}
 }

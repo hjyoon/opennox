@@ -125,13 +125,6 @@ func (sp *SpellsDuration) Unlink(record *DurSpell) {
 	sp.SpellDurationUnlink4FE900(record)
 }
 
-// Sub4FEE50 provides the boolean view of the original 004FEE50 predicate.
-//
-// Deprecated: Use SpellDurationDuplicate4FEE50.
-func (sp *SpellsDuration) Sub4FEE50(spellID spell.ID, caster *Object) bool {
-	return sp.SpellDurationDuplicate4FEE50(int32(spellID), caster) != 0
-}
-
 func (sp *SpellsDuration) CancelOffensiveFor(caster *Object) {
 	sp.SpellDurationCancelOffensive4FF310(caster)
 }

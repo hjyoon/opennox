@@ -11,7 +11,11 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -113,6 +117,47 @@ func TestGame5SecretWallPublicCStateAndAudio(t *testing.T) {
 		if n != 1 {
 			t.Fatal("repeated contact sound count", n)
 		}
+	}
+}
+
+func TestGame5PickupCursor57B450KeepsPublicCIntegerResult(t *testing.T) {
+	pickupGlyphType := memmap.PtrUint32(0x5D4594, pickupGlyphTypeOffset_83C87C)
+	localDrawable := memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980)
+	oldType, oldDrawable, oldPlayer := *pickupGlyphType, *localDrawable, LocalClientPlayer_853BB0()
+	oldMask, oldCheat := ItemAllowedClassMask_57B370, cheatEquipAll.Load()
+	drawable, freeDrawable := alloc.NewHigh(client.Drawable{})
+	t.Cleanup(freeDrawable)
+	localPlayer, freePlayer := alloc.NewHigh(server.Player{})
+	t.Cleanup(freePlayer)
+	t.Cleanup(func() {
+		*pickupGlyphType, *localDrawable = oldType, oldDrawable
+		SetLocalClientPlayer_853BB0(oldPlayer)
+		ItemAllowedClassMask_57B370 = oldMask
+		CheatEquipAll(oldCheat)
+	})
+
+	*pickupGlyphType, *localDrawable = 1, unsafe.Pointer(drawable)
+	SetLocalClientPlayer_853BB0(localPlayer)
+	CheatEquipAll(false)
+	drawable.TypeIDVal, drawable.ObjClass, drawable.ObjSubClass = 0x8000002a, object.ClassArmor, 0x18
+	maskCalls := 0
+	ItemAllowedClassMask_57B370 = func(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte {
+		if itemClass != drawable.ObjClass || itemSubclass != drawable.ObjSubClass || typeIndex != int(int32(drawable.TypeIDVal)) {
+			t.Errorf("definition lookup arguments %#x, %#x, %#x", itemClass, itemSubclass, typeIndex)
+		}
+		maskCalls++
+		return 1 << player.Wizard
+	}
+	if got := cfixture.Game5PickupCursorC(nil); got != 0 || maskCalls != 0 {
+		t.Fatalf("missing drawable = %d after %d class lookups", got, maskCalls)
+	}
+	localPlayer.Info().SetPlayerClass(player.Warrior)
+	if got := cfixture.Game5PickupCursorC(unsafe.Pointer(drawable)); got != 0 {
+		t.Fatalf("warrior pickup cursor = %d, want 0", got)
+	}
+	localPlayer.Info().SetPlayerClass(player.Wizard)
+	if got := cfixture.Game5PickupCursorC(unsafe.Pointer(drawable)); got != 1 || maskCalls != 2 {
+		t.Fatalf("wizard pickup cursor = %d after %d class lookups, want 1 after 2 lookups", got, maskCalls)
 	}
 }
 

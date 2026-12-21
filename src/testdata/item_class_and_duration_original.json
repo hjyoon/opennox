@@ -1,0 +1,3046 @@
+{
+  "executableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "weaponDefinitions": [
+    [
+      27,
+      65
+    ],
+    [
+      9,
+      3
+    ],
+    [
+      2147483690,
+      165
+    ],
+    [
+      9,
+      255
+    ]
+  ],
+  "armorDefinitions": [
+    [
+      28,
+      8
+    ],
+    [
+      9,
+      132
+    ],
+    [
+      2147483690,
+      6
+    ],
+    [
+      9,
+      255
+    ]
+  ],
+  "pickup": [
+    {
+      "name": "unrestricted/cold",
+      "flags": 2147483648,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 0,
+      "seedAccess": 0,
+      "afterPickup": 1,
+      "mask": 255,
+      "pickupResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "mana potion",
+      "flags": 2147483664,
+      "subclass": 32,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 254,
+      "pickupResults": "AAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "mana marker on an unrelated class",
+      "flags": 2147483648,
+      "subclass": 32,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 255,
+      "pickupResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "non-mana food",
+      "flags": 2147483664,
+      "subclass": 2147483648,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 255,
+      "pickupResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "weapon and duplicate type",
+      "flags": 2164260864,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 3,
+      "pickupResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "wand and armor use weapon list",
+      "flags": 2181042192,
+      "subclass": 32,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 3,
+      "pickupResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "armor and duplicate type",
+      "flags": 2181038096,
+      "subclass": 32,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 132,
+      "pickupResults": "AAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "weapon with high DWORD id",
+      "flags": 2164260864,
+      "subclass": 0,
+      "typeIndex": 2147483690,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 165,
+      "pickupResults": "AQABAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAQAAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAABAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAEAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "armor with high DWORD id",
+      "flags": 2181038080,
+      "subclass": 0,
+      "typeIndex": 2147483690,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 6,
+      "pickupResults": "AAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "no matching definition",
+      "flags": 2164260864,
+      "subclass": 0,
+      "typeIndex": 34,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 0,
+      "pickupResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "glyph cold cache",
+      "flags": 2147483648,
+      "subclass": 0,
+      "typeIndex": 1,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 0,
+      "seedAccess": 0,
+      "afterPickup": 1,
+      "mask": 255,
+      "pickupResults": "AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "distinct pickup and interaction caches",
+      "flags": 2147483648,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 9,
+      "seedAccess": 1,
+      "afterPickup": 9,
+      "mask": 255,
+      "pickupResults": "AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "missing player with cold caches",
+      "flags": 2164260864,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": true,
+      "player": false,
+      "glyphAvailable": true,
+      "seedPickup": 0,
+      "seedAccess": 0,
+      "afterPickup": 1,
+      "mask": 3,
+      "pickupResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "missing local drawable",
+      "flags": 2164260864,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": true,
+      "localDrawable": false,
+      "player": true,
+      "glyphAvailable": true,
+      "seedPickup": 1,
+      "seedAccess": 1,
+      "afterPickup": 1,
+      "mask": 3,
+      "pickupResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "missing target with cold caches and no player",
+      "flags": 2147483648,
+      "subclass": 0,
+      "typeIndex": 9,
+      "target": false,
+      "localDrawable": true,
+      "player": false,
+      "glyphAvailable": true,
+      "seedPickup": 0,
+      "seedAccess": 0,
+      "afterPickup": 1,
+      "mask": 255,
+      "pickupResults": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    {
+      "name": "no glyph in the loaded type table",
+      "flags": 2147483648,
+      "subclass": 0,
+      "typeIndex": 0,
+      "target": true,
+      "localDrawable": true,
+      "player": true,
+      "glyphAvailable": false,
+      "seedPickup": 0,
+      "seedAccess": 0,
+      "afterPickup": 0,
+      "mask": 255,
+      "pickupResults": "AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "serverResults": "AQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    }
+  ],
+  "duration": [
+    {
+      "name": "empty",
+      "spell": 31,
+      "caster": 1,
+      "records": [],
+      "result": 0
+    },
+    {
+      "name": "exact read order",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          256,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4294967169
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4294967168
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "nil caster and high state byte",
+      "spell": 43,
+      "caster": 0,
+      "records": [
+        [
+          43,
+          0,
+          0,
+          2147483648
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 00",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          4294967291,
+          0,
+          0,
+          4353
+        ],
+        [
+          4294967291,
+          0,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 01",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967291,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          0
+        ],
+        [
+          4294967291,
+          1,
+          256,
+          128
+        ],
+        [
+          4294967291,
+          0,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 02",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967035,
+          1,
+          0,
+          256
+        ],
+        [
+          4294967035,
+          2,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 03",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967291,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          4294967291,
+          0,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 04",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          0,
+          2,
+          1,
+          256
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          256
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 05",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          1,
+          1,
+          256
+        ],
+        [
+          287,
+          1,
+          0,
+          256
+        ],
+        [
+          287,
+          0,
+          0,
+          256
+        ],
+        [
+          31,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 06",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 07",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 08",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 09",
+      "spell": 43,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4353
+        ],
+        [
+          299,
+          1,
+          0,
+          256
+        ],
+        [
+          299,
+          0,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 10",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          1,
+          4353
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 11",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          0,
+          1,
+          0,
+          4353
+        ],
+        [
+          0,
+          2,
+          1,
+          1
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 12",
+      "spell": 2147483648,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          1,
+          1,
+          256
+        ],
+        [
+          2147483904,
+          2,
+          0,
+          1
+        ],
+        [
+          2147483904,
+          0,
+          1,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 13",
+      "spell": 31,
+      "caster": 1,
+      "records": [
+        [
+          31,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 14",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          287,
+          1,
+          1,
+          0
+        ],
+        [
+          287,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          4353
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 15",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 16",
+      "spell": 43,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          43,
+          1,
+          256,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 17",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          0,
+          1,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          4353
+        ],
+        [
+          0,
+          2,
+          256,
+          4294967294
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          128
+        ],
+        [
+          256,
+          1,
+          1,
+          256
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 18",
+      "spell": 43,
+      "caster": 2,
+      "records": [
+        [
+          43,
+          0,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 19",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ],
+        [
+          2147483904,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          0,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 20",
+      "spell": 4294967291,
+      "caster": 2,
+      "records": [
+        [
+          4294967291,
+          0,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 21",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          287,
+          1,
+          0,
+          128
+        ],
+        [
+          31,
+          1,
+          0,
+          1
+        ],
+        [
+          31,
+          2,
+          256,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 22",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          1,
+          4294967294
+        ],
+        [
+          2147483904,
+          1,
+          1,
+          1
+        ],
+        [
+          2147483904,
+          1,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483904,
+          1,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 23",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          256,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 24",
+      "spell": 31,
+      "caster": 1,
+      "records": [
+        [
+          287,
+          2,
+          1,
+          4353
+        ],
+        [
+          287,
+          0,
+          256,
+          4353
+        ],
+        [
+          31,
+          1,
+          0,
+          1
+        ],
+        [
+          31,
+          2,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          128
+        ],
+        [
+          31,
+          0,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 25",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483904,
+          2,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 26",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          287,
+          1,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 27",
+      "spell": 59,
+      "caster": 1,
+      "records": [
+        [
+          59,
+          2,
+          1,
+          0
+        ],
+        [
+          59,
+          2,
+          0,
+          1
+        ],
+        [
+          315,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          1
+        ],
+        [
+          315,
+          2,
+          0,
+          128
+        ],
+        [
+          59,
+          2,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 28",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          0,
+          256,
+          256
+        ],
+        [
+          31,
+          2,
+          1,
+          128
+        ],
+        [
+          287,
+          2,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          128
+        ],
+        [
+          31,
+          0,
+          1,
+          1
+        ],
+        [
+          31,
+          2,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 29",
+      "spell": 43,
+      "caster": 0,
+      "records": [
+        [
+          43,
+          2,
+          1,
+          1
+        ],
+        [
+          43,
+          2,
+          1,
+          0
+        ],
+        [
+          43,
+          1,
+          0,
+          0
+        ],
+        [
+          43,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 30",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          0,
+          256
+        ],
+        [
+          0,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 31",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          0,
+          2,
+          0,
+          128
+        ],
+        [
+          256,
+          0,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          2,
+          1,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 32",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          59,
+          2,
+          0,
+          256
+        ],
+        [
+          59,
+          0,
+          0,
+          256
+        ],
+        [
+          315,
+          1,
+          0,
+          1
+        ],
+        [
+          315,
+          1,
+          1,
+          256
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 33",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          0,
+          2,
+          0,
+          4353
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 34",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967291,
+          1,
+          0,
+          4353
+        ],
+        [
+          4294967035,
+          0,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 35",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          0,
+          1,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 36",
+      "spell": 31,
+      "caster": 1,
+      "records": [
+        [
+          31,
+          2,
+          1,
+          0
+        ],
+        [
+          31,
+          0,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 37",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          59,
+          2,
+          256,
+          256
+        ],
+        [
+          2147483648,
+          0,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 38",
+      "spell": 59,
+      "caster": 0,
+      "records": [
+        [
+          315,
+          0,
+          0,
+          256
+        ],
+        [
+          59,
+          2,
+          256,
+          0
+        ],
+        [
+          59,
+          1,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 39",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          1,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 40",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          0,
+          1,
+          256,
+          4353
+        ],
+        [
+          0,
+          2,
+          256,
+          256
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          256,
+          0,
+          256,
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 41",
+      "spell": 43,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          1,
+          256,
+          128
+        ],
+        [
+          43,
+          2,
+          0,
+          1
+        ],
+        [
+          299,
+          1,
+          0,
+          128
+        ],
+        [
+          299,
+          0,
+          1,
+          256
+        ],
+        [
+          43,
+          2,
+          0,
+          128
+        ],
+        [
+          43,
+          0,
+          1,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 42",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          4294967035,
+          2,
+          1,
+          0
+        ],
+        [
+          4294967291,
+          2,
+          0,
+          1
+        ],
+        [
+          4294967035,
+          1,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 43",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          287,
+          2,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          128
+        ],
+        [
+          287,
+          0,
+          0,
+          0
+        ],
+        [
+          31,
+          0,
+          1,
+          256
+        ],
+        [
+          31,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 44",
+      "spell": 2147483648,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          2,
+          256,
+          0
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          0
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 45",
+      "spell": 2147483648,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          1,
+          256
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          4353
+        ],
+        [
+          2147483904,
+          1,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 46",
+      "spell": 59,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          1,
+          0
+        ],
+        [
+          315,
+          0,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 47",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          31,
+          0,
+          1,
+          1
+        ],
+        [
+          31,
+          2,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 48",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          256,
+          0,
+          256,
+          1
+        ],
+        [
+          0,
+          2,
+          256,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          256
+        ],
+        [
+          0,
+          0,
+          0,
+          128
+        ],
+        [
+          0,
+          1,
+          256,
+          4353
+        ],
+        [
+          0,
+          0,
+          256,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 49",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 50",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          287,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          0
+        ],
+        [
+          31,
+          2,
+          0,
+          128
+        ],
+        [
+          31,
+          2,
+          256,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 51",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          31,
+          0,
+          256,
+          128
+        ],
+        [
+          287,
+          2,
+          0,
+          128
+        ],
+        [
+          287,
+          0,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 52",
+      "spell": 43,
+      "caster": 0,
+      "records": [
+        [
+          43,
+          1,
+          256,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 53",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          31,
+          0,
+          256,
+          0
+        ],
+        [
+          287,
+          1,
+          1,
+          0
+        ],
+        [
+          287,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          31,
+          0,
+          256,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 54",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          256,
+          2,
+          0,
+          128
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          256,
+          4294967294
+        ],
+        [
+          256,
+          2,
+          256,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 55",
+      "spell": 2147483648,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          2,
+          1,
+          1
+        ],
+        [
+          2147483904,
+          1,
+          256,
+          0
+        ],
+        [
+          2147483904,
+          2,
+          1,
+          256
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          4294967294
+        ],
+        [
+          2147483648,
+          2,
+          1,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 56",
+      "spell": 2147483648,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483904,
+          2,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 57",
+      "spell": 31,
+      "caster": 1,
+      "records": [
+        [
+          31,
+          0,
+          0,
+          4353
+        ],
+        [
+          31,
+          0,
+          256,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 58",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          0,
+          0,
+          0,
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          256,
+          1
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 59",
+      "spell": 2147483648,
+      "caster": 0,
+      "records": [
+        [
+          2147483904,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 60",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          287,
+          0,
+          0,
+          256
+        ],
+        [
+          31,
+          2,
+          256,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 61",
+      "spell": 59,
+      "caster": 0,
+      "records": [
+        [
+          315,
+          2,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 62",
+      "spell": 43,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          1
+        ],
+        [
+          43,
+          2,
+          0,
+          1
+        ],
+        [
+          299,
+          2,
+          1,
+          128
+        ],
+        [
+          43,
+          0,
+          256,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 63",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          4294967035,
+          2,
+          0,
+          256
+        ],
+        [
+          4294967291,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          4294967291,
+          2,
+          1,
+          4294967294
+        ],
+        [
+          4294967291,
+          0,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 64",
+      "spell": 43,
+      "caster": 1,
+      "records": [
+        [
+          299,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          4353
+        ],
+        [
+          299,
+          1,
+          256,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 65",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          59,
+          0,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 66",
+      "spell": 4294967291,
+      "caster": 2,
+      "records": [
+        [
+          4294967291,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 67",
+      "spell": 59,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ],
+        [
+          59,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 68",
+      "spell": 31,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          256,
+          1
+        ],
+        [
+          31,
+          1,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 69",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          1
+        ],
+        [
+          0,
+          2,
+          256,
+          128
+        ],
+        [
+          0,
+          1,
+          256,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 70",
+      "spell": 2147483648,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          0,
+          256,
+          128
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 71",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          59,
+          2,
+          0,
+          128
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 72",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          0,
+          256,
+          0
+        ],
+        [
+          2147483904,
+          2,
+          0,
+          4353
+        ],
+        [
+          2147483904,
+          1,
+          256,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          256,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 73",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          59,
+          2,
+          256,
+          256
+        ],
+        [
+          59,
+          1,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          4294967294
+        ],
+        [
+          59,
+          2,
+          1,
+          4294967294
+        ],
+        [
+          315,
+          0,
+          1,
+          4353
+        ],
+        [
+          59,
+          0,
+          0,
+          0
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 74",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          31,
+          0,
+          0,
+          1
+        ],
+        [
+          287,
+          1,
+          0,
+          0
+        ],
+        [
+          31,
+          1,
+          0,
+          0
+        ],
+        [
+          31,
+          2,
+          0,
+          1
+        ],
+        [
+          287,
+          0,
+          0,
+          1
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 75",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          2147483648,
+          1,
+          0,
+          256
+        ],
+        [
+          0,
+          0,
+          256,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          128
+        ],
+        [
+          0,
+          0,
+          0,
+          4353
+        ],
+        [
+          2147483648,
+          0,
+          1,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 76",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          256,
+          0,
+          1,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4353
+        ],
+        [
+          256,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          4353
+        ],
+        [
+          0,
+          0,
+          0,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 77",
+      "spell": 59,
+      "caster": 0,
+      "records": [
+        [
+          59,
+          2,
+          1,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          256,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 78",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          31,
+          2,
+          0,
+          128
+        ],
+        [
+          287,
+          0,
+          256,
+          4294967294
+        ],
+        [
+          31,
+          1,
+          1,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 79",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          2,
+          1,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 80",
+      "spell": 0,
+      "caster": 2,
+      "records": [
+        [
+          0,
+          1,
+          256,
+          128
+        ],
+        [
+          256,
+          0,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 81",
+      "spell": 43,
+      "caster": 0,
+      "records": [
+        [
+          299,
+          0,
+          0,
+          1
+        ],
+        [
+          43,
+          2,
+          0,
+          1
+        ],
+        [
+          43,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 82",
+      "spell": 59,
+      "caster": 2,
+      "records": [
+        [
+          315,
+          0,
+          1,
+          128
+        ],
+        [
+          2147483648,
+          2,
+          256,
+          4294967294
+        ],
+        [
+          59,
+          0,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 83",
+      "spell": 43,
+      "caster": 1,
+      "records": [
+        [
+          43,
+          2,
+          0,
+          4353
+        ],
+        [
+          299,
+          0,
+          0,
+          4353
+        ],
+        [
+          43,
+          0,
+          0,
+          4294967294
+        ],
+        [
+          43,
+          0,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          0,
+          1,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 84",
+      "spell": 59,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          4294967294
+        ],
+        [
+          315,
+          2,
+          256,
+          256
+        ],
+        [
+          2147483648,
+          2,
+          0,
+          256
+        ],
+        [
+          315,
+          1,
+          0,
+          128
+        ],
+        [
+          59,
+          2,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 85",
+      "spell": 0,
+      "caster": 0,
+      "records": [
+        [
+          2147483648,
+          2,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          128
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 86",
+      "spell": 4294967291,
+      "caster": 2,
+      "records": [
+        [
+          4294967291,
+          2,
+          256,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          1,
+          4353
+        ],
+        [
+          4294967291,
+          2,
+          0,
+          256
+        ],
+        [
+          4294967291,
+          2,
+          0,
+          256
+        ],
+        [
+          4294967291,
+          0,
+          1,
+          256
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          4353
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 87",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967035,
+          1,
+          0,
+          4353
+        ],
+        [
+          4294967035,
+          1,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 88",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          4294967294
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          128
+        ],
+        [
+          0,
+          0,
+          256,
+          1
+        ],
+        [
+          2147483648,
+          0,
+          256,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 89",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          31,
+          2,
+          0,
+          1
+        ],
+        [
+          31,
+          1,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          256,
+          4353
+        ],
+        [
+          31,
+          0,
+          0,
+          4294967294
+        ],
+        [
+          31,
+          0,
+          0,
+          4294967294
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 90",
+      "spell": 31,
+      "caster": 0,
+      "records": [
+        [
+          287,
+          0,
+          0,
+          128
+        ],
+        [
+          2147483648,
+          1,
+          0,
+          256
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          256
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 91",
+      "spell": 4294967291,
+      "caster": 0,
+      "records": [
+        [
+          4294967291,
+          1,
+          0,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 92",
+      "spell": 4294967291,
+      "caster": 1,
+      "records": [
+        [
+          4294967291,
+          0,
+          1,
+          4353
+        ],
+        [
+          4294967035,
+          0,
+          0,
+          4294967294
+        ],
+        [
+          2147483648,
+          0,
+          0,
+          0
+        ],
+        [
+          2147483648,
+          0,
+          256,
+          4353
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 93",
+      "spell": 0,
+      "caster": 1,
+      "records": [
+        [
+          256,
+          0,
+          0,
+          256
+        ],
+        [
+          0,
+          1,
+          0,
+          256
+        ]
+      ],
+      "result": 1
+    },
+    {
+      "name": "matrix 94",
+      "spell": 31,
+      "caster": 2,
+      "records": [
+        [
+          287,
+          1,
+          256,
+          1
+        ],
+        [
+          31,
+          2,
+          1,
+          1
+        ],
+        [
+          287,
+          2,
+          256,
+          1
+        ]
+      ],
+      "result": 0
+    },
+    {
+      "name": "matrix 95",
+      "spell": 2147483648,
+      "caster": 1,
+      "records": [
+        [
+          2147483648,
+          1,
+          256,
+          0
+        ],
+        [
+          2147483904,
+          0,
+          1,
+          1
+        ]
+      ],
+      "result": 0
+    }
+  ]
+}

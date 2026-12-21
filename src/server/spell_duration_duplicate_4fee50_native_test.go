@@ -6,8 +6,6 @@ import (
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"github.com/opennox/libs/spell"
 )
 
 func requireSpellDurationDuplicateNativePointers4FEE50(t *testing.T, values ...unsafe.Pointer) {
@@ -131,7 +129,7 @@ func TestSpellDurationDuplicateNative4FEE50PreservesPointersAndShortCircuitOrder
 	runtime.KeepAlive(recordC)
 }
 
-func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T) {
+func TestSpellDurationDuplicate4FEE50ServerAndCreateBindings(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
 	recordA := &DurSpell{Spell: 59, Caster: caster, StateFlags: 0x12345601}
@@ -147,9 +145,6 @@ func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T
 
 	if got := durations.SpellDurationDuplicate4FEE50(59, caster); got != 1 {
 		t.Fatalf("server result = %d, want canonical one", got)
-	}
-	if !durations.Sub4FEE50(spell.ID(59), caster) {
-		t.Fatal("compatibility binding did not use restored predicate")
 	}
 	if got := durations.SpellDurationDuplicate4FEE50(59, new(Object)); got != 0 {
 		t.Fatalf("different caster result = %d, want canonical zero", got)

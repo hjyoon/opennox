@@ -75,6 +75,9 @@ func Game5PublicPlayerLayoutC() (uintptr, uintptr) {
 func Game5PublicCanTalkC(player unsafe.Pointer) int32 {
 	return int32(C.game5_public_can_talk(player))
 }
+func Game5PickupCursorC(drawable unsafe.Pointer) int32 {
+	return int32(C.sub_57B450((*C.nox_drawable)(drawable)))
+}
 func Game5PublicReflectC(normal, velocity unsafe.Pointer) uintptr {
 	return uintptr(C.game5_public_reflect(normal, velocity))
 }

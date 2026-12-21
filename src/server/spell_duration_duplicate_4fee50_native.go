@@ -30,8 +30,16 @@ func spellDurationDuplicateNative4FEE50(
 	})
 }
 
-func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDuplicateNativeDeps4FEE50 {
-	return spellDurationDuplicateNativeDeps4FEE50{
+// SpellDurationDuplicate4FEE50 binds GAME.EXE 004FEE50 to native-width
+// *DurSpell links and *Object caster identities. Spell and GlyphCastMode remain exact
+// dwords, while only the low StateFlags byte is observed. Empty and exhausted
+// paths return canonical zero, and a matching live record returns canonical
+// one before reading its Next link. Both production callers are Go-owned, so
+// no independent C/CGo ABI is retained.
+//
+//go:noinline
+func (sp *SpellsDuration) SpellDurationDuplicate4FEE50(requestedSpell int32, caster *Object) int32 {
+	return spellDurationDuplicateNative4FEE50(requestedSpell, caster, spellDurationDuplicateNativeDeps4FEE50{
 		loadHead: func() *DurSpell {
 			return sp.ListHead_753954
 		},
@@ -48,21 +56,5 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next
 		},
-	}
-}
-
-// SpellDurationDuplicate4FEE50 binds GAME.EXE 004FEE50 to native-width
-// *DurSpell links and *Object caster identities. Spell and GlyphCastMode remain exact
-// dwords, while only the low StateFlags byte is observed. Empty and exhausted
-// paths return canonical zero, and a matching live record returns canonical
-// one before reading its Next link. Both production callers are Go-owned, so
-// no independent C/CGo ABI is retained.
-//
-//go:noinline
-func (sp *SpellsDuration) SpellDurationDuplicate4FEE50(requestedSpell int32, caster *Object) int32 {
-	return spellDurationDuplicateNative4FEE50(
-		requestedSpell,
-		caster,
-		spellDurationDuplicateServerDeps4FEE50(sp),
-	)
+	})
 }

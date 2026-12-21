@@ -3801,6 +3801,13 @@
       "purpose": "Checks the client type index against the stored count before indexing the original type table. PE32 file offset 0x04CF10."
     },
     {
+      "name": "lookupClientThingIndex_44CFC0",
+      "address": "0x0044CFC0",
+      "size": 14,
+      "sha256": "7faa1db22e07e77509131e2af01e08abf74fcc16ce721f9593b8e1b431db76a2",
+      "purpose": "Client glyph caches call this entry to resolve the original type name to its assigned index."
+    },
+    {
       "name": "clientThingIndexByName_44CFD0",
       "address": "0x0044CFD0",
       "size": 75,
@@ -5514,6 +5521,13 @@
       "size": 5,
       "sha256": "88da8d999631669f54248deb0e93fad84b72bdca1e9e342e89995ba18095c8a8",
       "purpose": "the second decoded direct cursor-update call to the window hidden-ancestor predicate at 0046C2A0"
+    },
+    {
+      "name": "selectPickupCursorFromClass_46C008",
+      "address": "0x0046C008",
+      "size": 46,
+      "sha256": "a0ce543c034156dbf5551f426e7fb4aa5307b7f871323554da0b8f16ddbe6b48",
+      "purpose": "Cooperative and Quest games select the pickup cursor directly. The ordinary branch uses the class verdict and selects either the pickup or caution cursor."
     },
     {
       "name": "nox_xxx_clientPickup_46C140",
@@ -20557,6 +20571,13 @@
       "size": 717,
       "sha256": "8c44ba89134168a8f9914ee3403c6e6cb7291dd364266f447b4668de7ed24ada",
       "purpose": "finish idle normalization, iterate control records through the state dispatch tables, compute animation progress, and execute walking and running movement setup up to the state-one attack call"
+    },
+    {
+      "name": "checkForceOfNatureDuration_4F857C",
+      "address": "0x004F857C",
+      "size": 12,
+      "sha256": "7b129423bb59c1d647376202e1a106cc9f00c5f9b1dba54dd555d949982c6bdf",
+      "purpose": "Player input checks spell 31 for the same caster and saves the original active-duration predicate result."
     },
     {
       "name": "nox_xxx_playerAttack_538960_call_4F8808",
@@ -37420,6 +37441,13 @@
       "size": 576,
       "sha256": "cfd60ad34d72aee77b4171f12974f25eff53ee72fa60b9bd3f0db9ea08b3eb9f",
       "purpose": "Appends a 0x3C-byte floor edge row at 008623E0 using the counter at 00611C48, computes twice the extent sum and checks the section end after skipping image references. PE32 file offset 0x011850."
+    },
+    {
+      "name": "weaponDefinitionByType_413250",
+      "address": "0x00413250",
+      "size": 28,
+      "sha256": "7f2d57cd1bf4f278bca957879ea57d519ca9b2e6c1595cf9e53e1c2c0c2d5a59",
+      "purpose": "Finds the first weapon or wand definition whose full type DWORD matches and returns null when the list is exhausted."
     },
     {
       "name": "original_source_less_electric_precision_413270_28",

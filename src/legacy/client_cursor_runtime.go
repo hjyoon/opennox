@@ -208,35 +208,30 @@ func cachedClientGlyphTypeIndex(offset uintptr) uint32 {
 	return *cache
 }
 
-// DrawablePickupAllowed_57B450 checks the local player's pickup indicator class mask.
+// CanShowPickupCursor_57B450 checks whether the local class gets the pickup cursor.
 // GAME.EXE 0057B450 is at PE32 file offset 0x17B450.
-func DrawablePickupAllowed_57B450(drawable *client.Drawable) int {
+func CanShowPickupCursor_57B450(drawable *client.Drawable) bool {
 	glyphTypeIndex := cachedClientGlyphTypeIndex(pickupGlyphTypeOffset_83C87C)
-	if drawable == nil || *memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980) == nil {
-		return 0
+	if drawable == nil || localPlayerDrawable_852980() == nil {
+		return false
 	}
 	localPlayer := LocalClientPlayer_853BB0()
 	if localPlayer == nil || (drawable.TypeIDVal == glyphTypeIndex && localPlayer.PlayerClass() != player.Wizard) {
-		return 0
+		return false
 	}
 	if cheatEquipAll.Load() {
-		return 1
+		return true
 	}
 	// The original x86 byte shift uses the low five bits of the class.
 	playerClassBit := byte(1 << (localPlayer.PlayerClass() & 31))
 	allowedClassMask := ItemAllowedClassMask_57B370(drawable.ObjClass, drawable.ObjSubClass, int(int32(drawable.TypeIDVal)))
-	return bool2int(playerClassBit&allowedClassMask != 0)
+	return playerClassBit&allowedClassMask != 0
 }
 
 var cheatEquipAll atomic.Bool
 
 func CheatEquipAll(v bool) {
 	cheatEquipAll.Store(v)
-}
-
-// Deprecated: Use DrawablePickupAllowed_57B450.
-func Sub_57B450(drawable *client.Drawable) int {
-	return DrawablePickupAllowed_57B450(drawable)
 }
 
 // GAME.EXE 0057B400 (PE32 file offset 0x17B400) permits only wizards to target a glyph for interaction.

@@ -394,7 +394,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			if distanceSquared >= worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 {
 				c.Nox_client_setCursorType(gui.CursorPickupFar)
 			} else {
-				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.DrawablePickupAllowed_57B450(target) != 0 {
+				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.CanShowPickupCursor_57B450(target) {
 					c.Nox_client_setCursorType(gui.CursorPickup)
 				} else {
 					c.Nox_client_setCursorType(gui.CursorCaution)

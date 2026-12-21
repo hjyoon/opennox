@@ -193,9 +193,7 @@ func spellDurationCreateServerDeps4FEBA0(
 		storeGlyphCache: func(value uint32) {
 			sp.s.Types.fast.glyph = int(value)
 		},
-		findDuplicate: func(spellID int32, caster *Object) int32 {
-			return sp.SpellDurationDuplicate4FEE50(spellID, caster)
-		},
+		findDuplicate: sp.SpellDurationDuplicate4FEE50,
 		cancelFor: func(spellID int32, caster *Object) {
 			sp.SpellCancelDurSpell4FEB10(spellID, caster)
 		},

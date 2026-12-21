@@ -1,6 +1,10 @@
 package server
 
-import "github.com/opennox/libs/strman"
+import (
+	"strings"
+
+	"github.com/opennox/libs/strman"
+)
 
 const originalNoCatalogText_58D65C = "***FATAL*** String Manager failed to initilaized properly"
 
@@ -22,11 +26,17 @@ func (s *Server) LocalizedString_40F1D0(id strman.ID, source string) string {
 // OriginalLocalizedText_40F1D0 keeps the original missing-label and unloaded
 // catalog results for callers that display the returned text directly.
 func (s *Server) OriginalLocalizedText_40F1D0(key, source string) string {
+	return s.OriginalLocalizedVariant_40F1D0(key, source).Str
+}
+
+// OriginalLocalizedVariant_40F1D0 also returns the selected voice filename.
+func (s *Server) OriginalLocalizedVariant_40F1D0(key, source string) strman.Variant {
 	if !s.Strings().Loaded() {
-		return originalNoCatalogText_58D65C
+		return strman.Variant{Str: originalNoCatalogText_58D65C}
 	}
 	if variant, ok := s.LocalizedVariant_40F1D0(strman.ID(key), source); ok {
-		return variant.Str
+		return variant
 	}
-	return key
+	key, _, _ = strings.Cut(key, "\x00")
+	return strman.Variant{Str: key}
 }

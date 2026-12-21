@@ -245,11 +245,39 @@
       "purpose": "Returns the text pointer at the selected variant index whether or not the caller requested the parallel voice pointer."
     },
     {
+      "name": "loadLocalizedCatalog_40F300",
+      "address": "0x0040F300",
+      "size": 465,
+      "sha256": "035994c587f02328219d3eb022a1826643cc8b32fbd51080214128ac44748fd9",
+      "purpose": "Opens the CSF catalog, allocates the label and variant tables, and sorts the full label table with the original case-insensitive comparator at 0040F4C1. PE32 file offset 0x00F300."
+    },
+    {
+      "name": "readCSFHeader_40F7A0",
+      "address": "0x0040F7A0",
+      "size": 138,
+      "sha256": "7a0bbf824ec02e3afd109436881991748427357251aeac2442451903e3934577",
+      "purpose": "Reads the catalog version, count of labels and alternatives, and language word. PE32 file offset 0x00F7A0."
+    },
+    {
+      "name": "readCSFEntries_40F830",
+      "address": "0x0040F830",
+      "size": 806,
+      "sha256": "24c5cbcb8312d40cab06234d2928562ba7dec00f3d7407cfcac2df15ed54dcae",
+      "purpose": "Reads label entries and text/voice alternatives in file order. Decodes the scrambled tags while retaining plaintext tags, and preserves the terminating zeroes. PE32 file offset 0x00F830."
+    },
+    {
       "name": "allocateLocalizedVoiceReference_40FABA",
       "address": "0x0040FABA",
       "size": 62,
       "sha256": "b8717ce1ae86effb23c7b2cd7e2f12e5bce696a2118e7eb2f19de281d76f3264",
       "purpose": "Allocates the byte filename for this CSF record and publishes it at the corresponding variant index."
+    },
+    {
+      "name": "normalizeCSFSpaces_40FB60",
+      "address": "0x0040FB60",
+      "size": 118,
+      "sha256": "9b2da5c115ccba002de79dbd950ab24753f18d1c6e88d6328b1e426763da918e",
+      "purpose": "Collapses spaces within CSF text, trims them at line boundaries, preserves LF and TAB, and stops at the first UTF-16 zero. PE32 file offset 0x00FB60."
     },
     {
       "name": "markBreakableWallBrokenByID_410520",

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/opennox/libs/legacycrt"
 	"github.com/opennox/libs/log"
 )
 
@@ -86,7 +87,7 @@ func (tab *stringTable) get(id ID) (Entry, bool) {
 	if tab == nil {
 		return Entry{}, false
 	}
-	id = ID(strings.ToLower(string(id)))
+	id = ID(legacycrt.ASCIINameKey_407B00(string(id)))
 	ent := tab.byID[id]
 	if ent == nil {
 		return Entry{}, false
@@ -95,13 +96,16 @@ func (tab *stringTable) get(id ID) (Entry, bool) {
 }
 
 func fileID(file string, id ID) ID {
-	if strings.IndexByte(string(id), ':') < 0 {
-		if i := strings.LastIndexAny(file, `\/`); i >= 0 {
-			file = file[i+1:]
-		}
-		id = ID(strings.Join([]string{file, string(id)}, ":"))
+	label, _, _ := strings.Cut(string(id), "\x00")
+	if strings.ContainsRune(label, ':') {
+		return ID(label)
 	}
-	return id
+	file, _, _ = strings.Cut(file, "\x00")
+	separator := strings.LastIndexByte(file, '\\')
+	if separator < 0 {
+		separator = strings.LastIndexByte(file, '/')
+	}
+	return ID(file[separator+1:] + ":" + label)
 }
 
 func (sm *StringManager) GetInFile(id ID, file string) (Entry, bool) {
@@ -142,18 +146,27 @@ func (sm *StringManager) GetStringInFile(id ID, file string) string {
 
 func (tab *stringTable) indexEntries() {
 	tab.byID = make(map[ID]*Entry, len(tab.entries))
-	for i, e := range tab.entries {
-		id := ID(strings.ToLower(string(e.ID)))
+	var duplicates map[ID]struct{}
+	for i := range tab.entries {
+		e := &tab.entries[i]
+		id := ID(legacycrt.ASCIINameKey_407B00(string(e.ID)))
 		if e2, ok := tab.byID[id]; ok {
-			log.Printf("duplicate strings entry %q:\n%q\nvs\n%q", e.ID, e.Vals, e2.Vals)
-			continue
+			log.Printf("duplicate string labels %q and %q", e2.ID, e.ID)
+			if duplicates == nil {
+				duplicates = make(map[ID]struct{})
+			}
+			duplicates[id] = struct{}{}
+		} else {
+			tab.byID[id] = e
 		}
 		for j := range e.Vals {
 			if e.Vals[j].Str2 != "" {
 				e.Vals[j].voiceKey = VoiceKey{label: id, variant: j, language: tab.lang}
 			}
 		}
-		tab.byID[id] = &tab.entries[i]
+	}
+	if len(duplicates) != 0 {
+		tab.indexDuplicateLabels_40F4C1(duplicates)
 	}
 }
 

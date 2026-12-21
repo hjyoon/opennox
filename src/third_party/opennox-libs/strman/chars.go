@@ -1,43 +1,36 @@
 package strman
 
-import (
-	"encoding/binary"
-	"math"
-)
+import "encoding/binary"
 
-func filterSpaces(b []uint16) []uint16 {
-	out := b
-	j := 0
-	v4 := true
-	prev := uint16(math.MaxUint16)
-	for i := 0; i < len(b); i++ {
-		c := b[i]
-		if c == ' ' {
-			if prev != ' ' && !v4 {
-				prev = c
-				out[j] = c
-				j++
-				v4 = false
-			}
-		} else if c == '\n' || c == '\t' {
-			if prev == ' ' {
-				j--
-			}
-			prev = c
-			out[j] = c
-			j++
-			v4 = true
-		} else {
-			prev = c
-			out[j] = c
-			j++
-			v4 = false
+func normalizeCSFSpaces_40FB60(text []uint16) []uint16 {
+	written := 0
+	atLineStart := true
+	var previous uint16
+	for _, word := range text {
+		if word == 0 {
+			break
 		}
+		switch word {
+		case ' ':
+			if atLineStart || previous == ' ' {
+				continue
+			}
+		case '\n', '\t':
+			if previous == ' ' {
+				written--
+			}
+			atLineStart = true
+		default:
+			atLineStart = false
+		}
+		text[written] = word
+		written++
+		previous = word
 	}
-	if prev == ' ' {
-		j--
+	if previous == ' ' {
+		written--
 	}
-	return out[:j]
+	return text[:written]
 }
 
 func bytes2utf16(b []byte) []uint16 {
@@ -51,9 +44,12 @@ func bytes2utf16(b []byte) []uint16 {
 	return buf
 }
 
-func invertUTF16(b []uint16) {
-	for i, c := range b {
-		b[i] = ^c
+func decodeScrambledCSFText_40FA0A(text []uint16) {
+	for i, word := range text {
+		if word == 0 {
+			break
+		}
+		text[i] = ^word
 	}
 }
 

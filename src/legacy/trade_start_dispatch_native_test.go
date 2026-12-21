@@ -198,9 +198,12 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 			}
 		case 0x0d:
 			event.Kind = "shop_packet"
-			p := server.BuildShopStartPacket50F0F0(units[1-party].TypeInd, "MISSING:'NPC:'", []byte("shop dialogue"))
+			// This world has no loaded catalog. GAME.EXE 0040F1EF returns
+			// the original diagnostic before looking up the merchant's label.
+			const unloadedCatalog = "***FATAL*** String Manager failed to initilaized properly"
+			p := server.BuildShopStartPacket50F0F0(units[1-party].TypeInd, unloadedCatalog, []byte("shop dialogue"))
 			if !bytes.Equal(packet, p[:]) {
-				t.Fatal("shop packet did not use merchant data")
+				t.Fatalf("shop packet = %x, want %x", packet, p)
 			}
 		case 0x08:
 			event.Kind = "stock_packet"

@@ -87,18 +87,19 @@ func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) er
 			}
 		}
 		i := len(tab.entries)
-		tab.entries = append(tab.entries, Entry{ID: ID(name)})
+		label, _, _ := strings.Cut(string(name), "\x00")
+		tab.entries = append(tab.entries, Entry{ID: ID(label)})
 		ent := &tab.entries[i]
 		vi := len(variants)
 		for j := 0; j < varN; j++ {
 			if _, err := io.ReadFull(f, buf[:8]); err != nil {
 				return err
 			}
-			sect := strings.ToLower(reverse4s(buf[:4]))
+			sect := reverse4s(buf[:4])
 			switch sect {
+			case "STR ", "STRW", "Str ", "StrW":
 			default:
 				return fmt.Errorf("invalid section: %q", sect)
-			case "str ", "strw":
 			}
 			var wstr []byte
 			if wsz := binary.LittleEndian.Uint32(buf[4:8]); wsz > 0 {
@@ -108,8 +109,10 @@ func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) er
 				}
 			}
 			str := bytes2utf16(wstr)
-			invertUTF16(str)
-			str = filterSpaces(str)
+			if sect == "Str " || sect == "StrW" {
+				decodeScrambledCSFText_40FA0A(str)
+			}
+			str = normalizeCSFSpaces_40FB60(str)
 			var s string
 			if conv != nil {
 				s = conv(str)
@@ -117,7 +120,7 @@ func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) er
 				s = string(utf16.Decode(str))
 			}
 			r := Variant{Str: s}
-			if sect == "strw" {
+			if sect == "STRW" || sect == "StrW" {
 				if _, err := io.ReadFull(f, buf[:4]); err != nil {
 					return err
 				}
@@ -126,7 +129,7 @@ func (tab *stringTable) readCSF(path string, conv func(data []uint16) string) er
 					if _, err := io.ReadFull(f, str); err != nil {
 						return err
 					}
-					r.Str2 = string(str)
+					r.Str2, _, _ = strings.Cut(string(str), "\x00")
 				}
 			}
 			variants = append(variants, r)

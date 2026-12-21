@@ -4,7 +4,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/libs/legacycrt"
 )
 
 // TypeNameKey folds the ASCII letters compared at GAME.EXE 00407B00.
@@ -90,16 +90,11 @@ type typeNameEntry[T any] struct {
 // GAME.EXE 0056641D starts at the lower middle entry for an even count
 // and returns immediately when the probe compares equal.
 func findTypeName_56641D[T any](entries []typeNameEntry[T], key string) *T {
-	for len(entries) != 0 {
-		middle := (len(entries) - 1) / 2
-		switch strings.Compare(key, entries[middle].key) {
-		case -1:
-			entries = entries[:middle]
-		case 1:
-			entries = entries[middle+1:]
-		default:
-			return entries[middle].typ
-		}
+	entry := legacycrt.Search_56641D(entries, func(entry *typeNameEntry[T]) int {
+		return strings.Compare(key, entry.key)
+	})
+	if entry != nil {
+		return entry.typ
 	}
 	return nil
 }

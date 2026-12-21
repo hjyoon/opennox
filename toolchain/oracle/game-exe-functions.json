@@ -5481,6 +5481,13 @@
       "purpose": "Passes the UTF-16 row and zero-extended color byte to list message 0x400D. PE32 file offset 0x06DC00."
     },
     {
+      "name": "addRankLabel_46DC60",
+      "address": "0x0046DC60",
+      "size": 77,
+      "sha256": "03dea13188e56b9a89a8679abfec08bafb1b8b378265403d8e0e003703490955",
+      "purpose": "Appends a supplied UTF-16 label or uses the original InternalError lookup before dispatching to the rank list."
+    },
+    {
       "name": "refreshClientRankRows_46DCC0",
       "address": "0x0046DCC0",
       "size": 41,
@@ -5586,11 +5593,39 @@
       "purpose": "Samples the current frame once for the unsigned throttle and last-refresh stamp, then marks the viewport and rebuilds the rank rows. PE32 file offset 0x06F173."
     },
     {
+      "name": "clientRankDisplayTeams_46F224",
+      "address": "0x0046F224",
+      "size": 423,
+      "sha256": "811f203814c48a10fad026aac5764e4e3f92cf1df87901a19e0c2cd14669438e",
+      "purpose": "Inlined team heading, colored team rows and trailing separator. The team and score labels are localized before loading their column windows."
+    },
+    {
+      "name": "updateClientRankTitleAndPosition_46F66A",
+      "address": "0x0046F66A",
+      "size": 583,
+      "sha256": "cbf94a4739034a8cda940236609db8987a3850c5682b9a320554dc44d43e1512",
+      "purpose": "Inlined rank title and position updates. The Quest stage and rank counts are sampled before localization and formatting."
+    },
+    {
+      "name": "addRankColumnHeadings_46F8F0",
+      "address": "0x0046F8F0",
+      "size": 493,
+      "sha256": "75fb89f76cbcdbf18bb7406b2cb2b627fd0332be61369845a835acb963570356",
+      "purpose": "Appends optional padding and the five rank headings, sampling the current rank view after dispatch of the preceding label."
+    },
+    {
       "name": "drawLocalPlayerRankMarker_46FAE0",
       "address": "0x0046FAE0",
       "size": 112,
       "sha256": "4828044d55aad50c98eb3c6b4e7a95c636591be9fc0982c16dd3fd552358c65d",
       "purpose": "Reads the highlighted player page and row to place the marker from that column's line height and window position. PE32 file offset 0x06FAE0."
+    },
+    {
+      "name": "rankObjectiveLabel_46FB50",
+      "address": "0x0046FB50",
+      "size": 253,
+      "sha256": "a473d0f2f822ac65e54bde824fb14e02c9e62065b030761169c4bce9e88527fa",
+      "purpose": "Looks up and formats a crown, flag or ball marker, stores its color, and returns the fixed empty marker for other codes."
     },
     {
       "name": "updateRankTimeRemaining_46FC50",

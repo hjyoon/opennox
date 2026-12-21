@@ -1,0 +1,2149 @@
+{
+    "executableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+    "catalogs": {
+        "rank": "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",
+        "rankPartial": "IEZTQwMAAAACAAAAAgAAAAAAAAAIAAAAIExCTAEAAAAQAAAAZ3VpcmFuay5jOnBsYXllciBydFMAAAAAIExCTAEAAAAPAAAAZ3VpcmFuay5jOmNsYXNzIHJ0UwEAAAC8/w=="
+    },
+    "cases": [
+        {
+            "name": "layout",
+            "catalog": "rank",
+            "seed": 5,
+            "internet": false,
+            "widths": [
+                80,
+                69,
+                97,
+                42,
+                57
+            ],
+            "classes": [
+                "전사",
+                "마법사",
+                "소환술사"
+            ],
+            "nextRNG": 19,
+            "keys": [
+                [
+                    "Warrior",
+                    167
+                ],
+                [
+                    "Wizard",
+                    167
+                ],
+                [
+                    "Conjurer",
+                    167
+                ],
+                [
+                    "Flag",
+                    1641
+                ],
+                [
+                    "Score",
+                    1649
+                ],
+                [
+                    "HealthHeading",
+                    1650
+                ],
+                [
+                    "Ping",
+                    1657
+                ],
+                [
+                    "Class",
+                    1667
+                ],
+                [
+                    "Warrior",
+                    1668
+                ],
+                [
+                    "Wizard",
+                    1671
+                ],
+                [
+                    "Conjurer",
+                    1674
+                ],
+                [
+                    "LivesHeading",
+                    1677
+                ],
+                [
+                    "yourrank",
+                    1772
+                ],
+                [
+                    "WindowDir:Empty",
+                    1782
+                ],
+                [
+                    "WindowDir:Empty",
+                    1790
+                ],
+                [
+                    "TeamPlayerRank",
+                    1798
+                ]
+            ],
+            "measure": [
+                "Flag banner",
+                "Score A",
+                "체력",
+                "Ping AB",
+                "8888888888",
+                "직업",
+                "전사",
+                "A wizard",
+                "소환술사",
+                "Lives Long Heading"
+            ],
+            "labels": [
+                {
+                    "bounds": [
+                        0,
+                        11,
+                        345,
+                        12
+                    ],
+                    "text": "순위"
+                },
+                {
+                    "bounds": [
+                        0,
+                        22,
+                        345,
+                        12
+                    ],
+                    "text": ""
+                },
+                {
+                    "bounds": [
+                        0,
+                        33,
+                        345,
+                        12
+                    ],
+                    "text": ""
+                },
+                {
+                    "bounds": [
+                        0,
+                        0,
+                        345,
+                        12
+                    ],
+                    "text": "랭킹"
+                }
+            ],
+            "lists": [
+                [
+                    0,
+                    34,
+                    345,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    69,
+                    404
+                ],
+                [
+                    149,
+                    22,
+                    97,
+                    404
+                ],
+                [
+                    246,
+                    22,
+                    42,
+                    404
+                ],
+                [
+                    288,
+                    22,
+                    57,
+                    404
+                ],
+                [
+                    345,
+                    34,
+                    345,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    69,
+                    404
+                ],
+                [
+                    149,
+                    22,
+                    97,
+                    404
+                ],
+                [
+                    246,
+                    22,
+                    42,
+                    404
+                ],
+                [
+                    288,
+                    22,
+                    57,
+                    404
+                ]
+            ]
+        },
+        {
+            "name": "layout",
+            "catalog": "rank",
+            "seed": 7,
+            "internet": true,
+            "widths": [
+                80,
+                69,
+                82,
+                92,
+                57
+            ],
+            "classes": [
+                "전사",
+                "A wizard",
+                "Longer conjurer"
+            ],
+            "nextRNG": 20,
+            "keys": [
+                [
+                    "Warrior",
+                    167
+                ],
+                [
+                    "Wizard",
+                    167
+                ],
+                [
+                    "Conjurer",
+                    167
+                ],
+                [
+                    "Score",
+                    1649
+                ],
+                [
+                    "HealthHeading",
+                    1650
+                ],
+                [
+                    "Ping",
+                    1657
+                ],
+                [
+                    "Class",
+                    1667
+                ],
+                [
+                    "Warrior",
+                    1668
+                ],
+                [
+                    "Wizard",
+                    1671
+                ],
+                [
+                    "Conjurer",
+                    1674
+                ],
+                [
+                    "LivesHeading",
+                    1677
+                ],
+                [
+                    "yourrank",
+                    1772
+                ],
+                [
+                    "WindowDir:Empty",
+                    1782
+                ],
+                [
+                    "WindowDir:Empty",
+                    1790
+                ],
+                [
+                    "TeamPlayerRank",
+                    1798
+                ]
+            ],
+            "measure": [
+                "(wwwwwwwww)",
+                "점수 B",
+                "Health percentage",
+                "핑",
+                "8888888888",
+                "직업",
+                "One warrior",
+                "마법사",
+                "Longer conjurer",
+                "목숨"
+            ],
+            "labels": [
+                {
+                    "bounds": [
+                        0,
+                        11,
+                        380,
+                        12
+                    ],
+                    "text": "순위"
+                },
+                {
+                    "bounds": [
+                        0,
+                        22,
+                        380,
+                        12
+                    ],
+                    "text": ""
+                },
+                {
+                    "bounds": [
+                        0,
+                        33,
+                        380,
+                        12
+                    ],
+                    "text": ""
+                },
+                {
+                    "bounds": [
+                        0,
+                        0,
+                        380,
+                        12
+                    ],
+                    "text": "랭킹"
+                }
+            ],
+            "lists": [
+                [
+                    0,
+                    34,
+                    380,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    69,
+                    404
+                ],
+                [
+                    149,
+                    22,
+                    82,
+                    404
+                ],
+                [
+                    231,
+                    22,
+                    92,
+                    404
+                ],
+                [
+                    323,
+                    22,
+                    57,
+                    404
+                ],
+                [
+                    380,
+                    34,
+                    380,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    69,
+                    404
+                ],
+                [
+                    149,
+                    22,
+                    82,
+                    404
+                ],
+                [
+                    231,
+                    22,
+                    92,
+                    404
+                ],
+                [
+                    323,
+                    22,
+                    57,
+                    404
+                ]
+            ]
+        },
+        {
+            "name": "layout",
+            "catalog": "rankPartial",
+            "seed": 14,
+            "internet": false,
+            "widths": [
+                80,
+                34,
+                67,
+                72,
+                57
+            ],
+            "classes": [
+                "Warrior",
+                "Wizard",
+                "Conjurer"
+            ],
+            "nextRNG": 14,
+            "keys": [
+                [
+                    "Warrior",
+                    167
+                ],
+                [
+                    "Wizard",
+                    167
+                ],
+                [
+                    "Conjurer",
+                    167
+                ],
+                [
+                    "Flag",
+                    1641
+                ],
+                [
+                    "Score",
+                    1649
+                ],
+                [
+                    "HealthHeading",
+                    1650
+                ],
+                [
+                    "Ping",
+                    1657
+                ],
+                [
+                    "Class",
+                    1667
+                ],
+                [
+                    "Warrior",
+                    1668
+                ],
+                [
+                    "Wizard",
+                    1671
+                ],
+                [
+                    "Conjurer",
+                    1674
+                ],
+                [
+                    "LivesHeading",
+                    1677
+                ],
+                [
+                    "yourrank",
+                    1772
+                ],
+                [
+                    "WindowDir:Empty",
+                    1782
+                ],
+                [
+                    "WindowDir:Empty",
+                    1790
+                ],
+                [
+                    "TeamPlayerRank",
+                    1798
+                ]
+            ],
+            "measure": [
+                "Flag",
+                "Score",
+                "HealthHeading",
+                "Ping",
+                "8888888888",
+                "C",
+                "Warrior",
+                "Wizard",
+                "Conjurer",
+                "LivesHeading"
+            ],
+            "labels": [
+                {
+                    "bounds": [
+                        0,
+                        11,
+                        310,
+                        12
+                    ],
+                    "text": "yourrank"
+                },
+                {
+                    "bounds": [
+                        0,
+                        22,
+                        310,
+                        12
+                    ],
+                    "text": "WindowDir:Empty"
+                },
+                {
+                    "bounds": [
+                        0,
+                        33,
+                        310,
+                        12
+                    ],
+                    "text": "WindowDir:Empty"
+                },
+                {
+                    "bounds": [
+                        0,
+                        0,
+                        310,
+                        12
+                    ],
+                    "text": "TeamPlayerRank"
+                }
+            ],
+            "lists": [
+                [
+                    0,
+                    34,
+                    310,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    34,
+                    404
+                ],
+                [
+                    114,
+                    22,
+                    67,
+                    404
+                ],
+                [
+                    181,
+                    22,
+                    72,
+                    404
+                ],
+                [
+                    253,
+                    22,
+                    57,
+                    404
+                ],
+                [
+                    310,
+                    34,
+                    310,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    34,
+                    404
+                ],
+                [
+                    114,
+                    22,
+                    67,
+                    404
+                ],
+                [
+                    181,
+                    22,
+                    72,
+                    404
+                ],
+                [
+                    253,
+                    22,
+                    57,
+                    404
+                ]
+            ]
+        },
+        {
+            "name": "layout",
+            "catalog": "unloaded",
+            "seed": 15,
+            "internet": false,
+            "widths": [
+                80,
+                299,
+                292,
+                292,
+                292
+            ],
+            "classes": [
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly"
+            ],
+            "nextRNG": 15,
+            "keys": [
+                [
+                    "Warrior",
+                    167
+                ],
+                [
+                    "Wizard",
+                    167
+                ],
+                [
+                    "Conjurer",
+                    167
+                ],
+                [
+                    "Flag",
+                    1641
+                ],
+                [
+                    "Score",
+                    1649
+                ],
+                [
+                    "HealthHeading",
+                    1650
+                ],
+                [
+                    "Ping",
+                    1657
+                ],
+                [
+                    "Class",
+                    1667
+                ],
+                [
+                    "Warrior",
+                    1668
+                ],
+                [
+                    "Wizard",
+                    1671
+                ],
+                [
+                    "Conjurer",
+                    1674
+                ],
+                [
+                    "LivesHeading",
+                    1677
+                ],
+                [
+                    "yourrank",
+                    1772
+                ],
+                [
+                    "WindowDir:Empty",
+                    1782
+                ],
+                [
+                    "WindowDir:Empty",
+                    1790
+                ],
+                [
+                    "TeamPlayerRank",
+                    1798
+                ]
+            ],
+            "measure": [
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "8888888888",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly",
+                "***FATAL*** String Manager failed to initilaized properly"
+            ],
+            "labels": [
+                {
+                    "bounds": [
+                        0,
+                        11,
+                        1255,
+                        12
+                    ],
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "bounds": [
+                        0,
+                        22,
+                        1255,
+                        12
+                    ],
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "bounds": [
+                        0,
+                        33,
+                        1255,
+                        12
+                    ],
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "bounds": [
+                        0,
+                        0,
+                        1255,
+                        12
+                    ],
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                }
+            ],
+            "lists": [
+                [
+                    0,
+                    34,
+                    1255,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    299,
+                    404
+                ],
+                [
+                    379,
+                    22,
+                    292,
+                    404
+                ],
+                [
+                    671,
+                    22,
+                    292,
+                    404
+                ],
+                [
+                    963,
+                    22,
+                    292,
+                    404
+                ],
+                [
+                    1255,
+                    34,
+                    1255,
+                    404
+                ],
+                [
+                    0,
+                    22,
+                    80,
+                    404
+                ],
+                [
+                    80,
+                    22,
+                    299,
+                    404
+                ],
+                [
+                    379,
+                    22,
+                    292,
+                    404
+                ],
+                [
+                    671,
+                    22,
+                    292,
+                    404
+                ],
+                [
+                    963,
+                    22,
+                    292,
+                    404
+                ]
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "rank",
+            "seed": 5,
+            "mode": 1,
+            "page": 0,
+            "padding": 0,
+            "modes": [],
+            "result": 1,
+            "nextRNG": 9,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "LivesHeading",
+                    193
+                ],
+                [
+                    "HealthHeading",
+                    201
+                ],
+                [
+                    "class",
+                    207
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "플레이어"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "목숨"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "체력"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "Class abc"
+                }
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "rank",
+            "seed": 7,
+            "mode": 5,
+            "page": 1,
+            "padding": 1,
+            "modes": [],
+            "result": 1,
+            "nextRNG": 10,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "class",
+                    195
+                ],
+                [
+                    "rank",
+                    199
+                ],
+                [
+                    "ping",
+                    209
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "플레이어"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "Class abc"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "Ladder score"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "Ping AB"
+                }
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "rank",
+            "seed": 14,
+            "mode": 2,
+            "page": 0,
+            "padding": 0,
+            "modes": [],
+            "result": 1,
+            "nextRNG": 18,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "class",
+                    195
+                ],
+                [
+                    "score",
+                    203
+                ],
+                [
+                    "ping",
+                    209
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "Player Long"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "직업"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "Score A"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "핑"
+                }
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "rank",
+            "seed": 15,
+            "mode": 1,
+            "page": 0,
+            "padding": 0,
+            "modes": [
+                5,
+                2
+            ],
+            "result": 1,
+            "nextRNG": 18,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "LivesHeading",
+                    193
+                ],
+                [
+                    "rank",
+                    199
+                ],
+                [
+                    "ping",
+                    209
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "플레이어"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "Lives Long Heading"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "Ladder score"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "핑"
+                }
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "rankPartial",
+            "seed": 4095,
+            "mode": 1,
+            "page": 1,
+            "padding": 0,
+            "modes": [],
+            "result": 1,
+            "nextRNG": 4095,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "LivesHeading",
+                    193
+                ],
+                [
+                    "HealthHeading",
+                    201
+                ],
+                [
+                    "class",
+                    207
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": ""
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "LivesHeading"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "HealthHeading"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "C"
+                }
+            ]
+        },
+        {
+            "name": "headings",
+            "catalog": "unloaded",
+            "seed": 7,
+            "mode": 5,
+            "page": 0,
+            "padding": 0,
+            "modes": [],
+            "result": 1,
+            "nextRNG": 7,
+            "keys": [
+                [
+                    "player",
+                    189
+                ],
+                [
+                    "class",
+                    195
+                ],
+                [
+                    "rank",
+                    199
+                ],
+                [
+                    "ping",
+                    209
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                }
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "rank",
+            "seed": 5,
+            "kind": 1,
+            "color": 4,
+            "label": "<Crown",
+            "originalNeighborChanged": false,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "King",
+                    250
+                ]
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "rank",
+            "seed": 7,
+            "kind": 2,
+            "color": 7,
+            "label": "<깃발",
+            "originalNeighborChanged": false,
+            "nextRNG": 8,
+            "keys": [
+                [
+                    "Flag",
+                    256
+                ]
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "rank",
+            "seed": 14,
+            "kind": 3,
+            "color": 13,
+            "label": "<Flag banner",
+            "originalNeighborChanged": true,
+            "nextRNG": 15,
+            "keys": [
+                [
+                    "Flag",
+                    262
+                ]
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "rank",
+            "seed": 15,
+            "kind": 4,
+            "color": 4,
+            "label": "<공",
+            "originalNeighborChanged": false,
+            "nextRNG": 16,
+            "keys": [
+                [
+                    "Ball",
+                    244
+                ]
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "rank",
+            "seed": 4095,
+            "kind": 0,
+            "color": 4,
+            "label": "\n",
+            "originalNeighborChanged": false,
+            "nextRNG": 4095,
+            "keys": []
+        },
+        {
+            "name": "marker",
+            "catalog": "rankPartial",
+            "seed": 5,
+            "kind": 2,
+            "color": 7,
+            "label": "<Flag",
+            "originalNeighborChanged": false,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "Flag",
+                    256
+                ]
+            ]
+        },
+        {
+            "name": "marker",
+            "catalog": "unloaded",
+            "seed": 5,
+            "kind": 4,
+            "color": 4,
+            "label": "<***FATAL*** String Manager failed to initilaized properly",
+            "originalNeighborChanged": true,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "Ball",
+                    244
+                ]
+            ]
+        },
+        {
+            "name": "addEmptyRow",
+            "catalog": "rank",
+            "seed": 5,
+            "result": 1,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "InternalError",
+                    1050
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "Test internal error"
+                }
+            ]
+        },
+        {
+            "name": "addEmptyRow",
+            "catalog": "rankPartial",
+            "seed": 5,
+            "result": 1,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "InternalError",
+                    1050
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "InternalError"
+                }
+            ]
+        },
+        {
+            "name": "teamColumns",
+            "catalog": "rank",
+            "seed": 7,
+            "nextRNG": 8,
+            "keys": [
+                [
+                    "team",
+                    1338
+                ],
+                [
+                    "score",
+                    1341
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "Team label"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "점수 B"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 0,
+                    "color": 10,
+                    "text": "North"
+                },
+                {
+                    "id": 1,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 10,
+                    "text": "-12"
+                },
+                {
+                    "id": 4,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 0,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 1,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 4,
+                    "color": 10,
+                    "text": "\n"
+                }
+            ]
+        },
+        {
+            "name": "teamColumns",
+            "catalog": "rankPartial",
+            "seed": 8,
+            "nextRNG": 8,
+            "keys": [
+                [
+                    "team",
+                    1338
+                ],
+                [
+                    "score",
+                    1341
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 9,
+                    "text": "team"
+                },
+                {
+                    "id": 1,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 9,
+                    "text": "score"
+                },
+                {
+                    "id": 4,
+                    "color": 9,
+                    "text": "\n"
+                },
+                {
+                    "id": 0,
+                    "color": 10,
+                    "text": "North"
+                },
+                {
+                    "id": 1,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 10,
+                    "text": "-12"
+                },
+                {
+                    "id": 4,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 0,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 1,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 2,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 3,
+                    "color": 10,
+                    "text": "\n"
+                },
+                {
+                    "id": 4,
+                    "color": 10,
+                    "text": "\n"
+                }
+            ]
+        },
+        {
+            "name": "clock",
+            "catalog": "rank",
+            "seed": 5,
+            "number": 83000,
+            "mode": 0,
+            "replace": true,
+            "result": 42,
+            "originalNeighborChanged": false,
+            "nextRNG": 6,
+            "keys": [
+                [
+                    "TimeRemaining",
+                    352
+                ]
+            ],
+            "text": [
+                {
+                    "id": 9,
+                    "color": 0,
+                    "text": "시간 1:23"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "clock",
+            "catalog": "rank",
+            "seed": 14,
+            "number": -3000,
+            "mode": 0,
+            "replace": false,
+            "result": 42,
+            "originalNeighborChanged": false,
+            "nextRNG": 15,
+            "keys": [
+                [
+                    "TimeRemaining",
+                    352
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "Clock 0:-3"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "clock",
+            "catalog": "rankPartial",
+            "seed": 5,
+            "number": 83000,
+            "mode": 0,
+            "replace": false,
+            "result": 42,
+            "originalNeighborChanged": false,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "TimeRemaining",
+                    352
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "TimeRemaining"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "clock",
+            "catalog": "unloaded",
+            "seed": 5,
+            "number": 2147483647,
+            "mode": 0,
+            "replace": false,
+            "result": 42,
+            "originalNeighborChanged": true,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "TimeRemaining",
+                    352
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "lessonLimit",
+            "catalog": "rank",
+            "seed": 5,
+            "number": 65535,
+            "mode": 0,
+            "replace": true,
+            "result": 42,
+            "originalNeighborChanged": false,
+            "nextRNG": 6,
+            "keys": [
+                [
+                    "LessonLimit",
+                    390
+                ]
+            ],
+            "text": [
+                {
+                    "id": 9,
+                    "color": 0,
+                    "text": "제한 65535"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 1,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "lessonLimit",
+            "catalog": "rankPartial",
+            "seed": 5,
+            "number": 23,
+            "mode": 0,
+            "replace": false,
+            "result": 42,
+            "originalNeighborChanged": false,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "LessonLimit",
+                    390
+                ]
+            ],
+            "text": [
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "LessonLimit"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 1,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "lessonLimit",
+            "catalog": "unloaded",
+            "seed": 5,
+            "number": 23,
+            "mode": 0,
+            "replace": false,
+            "result": 42,
+            "originalNeighborChanged": true,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "LessonLimit",
+                    390
+                ]
+            ],
+            "text": [
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 1,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "lessonLimit",
+            "catalog": "rank",
+            "seed": 5,
+            "number": 13,
+            "mode": 4096,
+            "replace": false,
+            "result": 1,
+            "originalNeighborChanged": false,
+            "nextRNG": 5,
+            "keys": [],
+            "text": [],
+            "shown": []
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 5,
+            "view": 1,
+            "stage": 17,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 7,
+            "keys": [
+                [
+                    "Noxworld.c:Quest",
+                    1487
+                ],
+                [
+                    "Noxworld.c:Stage",
+                    1499
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "단계 B 17"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "퀘스트 B"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 14,
+            "view": 1,
+            "stage": 7,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": true,
+            "nextRNG": 16,
+            "keys": [
+                [
+                    "Noxworld.c:Quest",
+                    1487
+                ],
+                [
+                    "Noxworld.c:Stage",
+                    1499
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "단계 B 7"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "Quest A"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rankPartial",
+            "seed": 7,
+            "view": 1,
+            "stage": 4294967295,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 7,
+            "keys": [
+                [
+                    "Noxworld.c:Quest",
+                    1487
+                ],
+                [
+                    "Noxworld.c:Stage",
+                    1499
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "Noxworld.c:Stage -1"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "Noxworld.c:Quest"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "unloaded",
+            "seed": 4095,
+            "view": 1,
+            "stage": 0,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 4095,
+            "keys": [
+                [
+                    "Noxworld.c:Quest",
+                    1487
+                ],
+                [
+                    "Noxworld.c:Stage",
+                    1499
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly 0"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "***FATAL*** String Manager failed to initilaized properly"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 5,
+            "view": 1,
+            "stage": 17,
+            "show": true,
+            "host": true,
+            "noDraw": true,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 6,
+            "keys": [
+                [
+                    "Noxworld.c:Quest",
+                    1487
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "previous"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "퀘스트 B"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 7,
+            "view": 2,
+            "stage": 17,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 9,
+            "keys": [
+                [
+                    "TeamPlayerRank",
+                    1475
+                ],
+                [
+                    "yourrank",
+                    1501
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "Position A 2 / 9"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "랭킹"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 5,
+            "view": 3,
+            "stage": 17,
+            "show": false,
+            "host": false,
+            "noDraw": false,
+            "team": true,
+            "mutate": false,
+            "nextRNG": 5,
+            "keys": [
+                [
+                    "Teams",
+                    1519
+                ],
+                [
+                    "yourteamrank",
+                    1525
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "Team position 4 / 7"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "Teams title"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 7,
+            "view": 4,
+            "stage": 17,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 8,
+            "keys": [
+                [
+                    "Top3",
+                    1479
+                ],
+                [
+                    "yourrank",
+                    1501
+                ]
+            ],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "순위 2 / 9"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "Top title"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 14,
+            "view": 5,
+            "stage": 17,
+            "show": false,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 16,
+            "keys": [
+                [
+                    "WolRank",
+                    1483
+                ],
+                [
+                    "yourrank",
+                    1501
+                ]
+            ],
+            "text": [
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "WOL title"
+                }
+            ],
+            "shown": []
+        },
+        {
+            "name": "title",
+            "catalog": "rank",
+            "seed": 31,
+            "view": 0,
+            "stage": 17,
+            "show": true,
+            "host": false,
+            "noDraw": false,
+            "team": false,
+            "mutate": false,
+            "nextRNG": 31,
+            "keys": [],
+            "text": [
+                {
+                    "id": 0,
+                    "color": 0,
+                    "text": "previous"
+                },
+                {
+                    "id": 1,
+                    "color": 0,
+                    "text": "\n"
+                }
+            ],
+            "shown": [
+                {
+                    "id": 0,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"fmt"
 	"image"
 	"math"
 	"unsafe"
@@ -70,11 +69,10 @@ type rankWindowLayout struct {
 }
 
 type rankLabelLayout struct {
-	offset     int
-	y          int
-	color      uint32
-	textID     string
-	sourceLine int32
+	offset int
+	y      int
+	color  uint32
+	textID string
 }
 
 func clientRankWindow(offset int) *gui.Window {
@@ -116,7 +114,7 @@ func clientRankClassName(class uint32) *uint16 {
 	if class < uint32(len(clientRankClassNames_6DD02C)) && clientRankClassNames_6DD02C[class] != nil {
 		return clientRankClassNames_6DD02C[class]
 	}
-	return clientRankLocalized("InternalError", 1050)
+	return rankLocalizedText_40F1D0("InternalError")
 }
 
 func loadRankClassNames_46F030() *uint16 {
@@ -124,7 +122,7 @@ func loadRankClassNames_46F030() *uint16 {
 
 	for class := range clientRankClassNames_6DD02C {
 		id := GoStringP(*memmap.PtrPtr(0x587000, rankClassNameKeysOffset_5AA90C+4*uintptr(class)))
-		name = clientRankLocalized(id, 167)
+		name = rankLocalizedText_40F1D0(id)
 		clientRankClassNames_6DD02C[class] = name
 	}
 	return name
@@ -175,7 +173,7 @@ func createRankWindow_46E870() *gui.Window {
 	textData := gui.StaticTextData{}
 	for _, label := range layout.labels {
 		draw.TextColorVal = label.color
-		textData.Text = clientRankLocalized(label.textID, label.sourceLine)
+		textData.Text = rankLocalizedText_40F1D0(label.textID)
 		win := g.NewStaticTextRaw(root, 1088, 0, label.y, layout.labelSize.X, layout.labelSize.Y, &draw, &textData)
 		clientRankStoreWindow(label.offset, win)
 	}
@@ -203,10 +201,10 @@ func measureRankWindowLayout() rankWindowLayout {
 	}
 	layout.labelSize = image.Pt(width, height+1)
 	layout.labels = [...]rankLabelLayout{
-		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
-		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
-		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, memmap.Uint32(0x85B3FC, rankTimeLabelColorOffset_85B7A8), "WindowDir:Empty", 1790},
-		{rankTitleWindowOffset_6DE7CC, 0, worldWordStorage.clientHighlightColor_853BAC, "TeamPlayerRank", 1798},
+		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank"},
+		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty"},
+		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, memmap.Uint32(0x85B3FC, rankTimeLabelColorOffset_85B7A8), "WindowDir:Empty"},
+		{rankTitleWindowOffset_6DE7CC, 0, worldWordStorage.clientHighlightColor_853BAC, "TeamPlayerRank"},
 	}
 	return layout
 }
@@ -267,17 +265,17 @@ func clientRankMeasureColumns() *[5]int32 {
 	if InternetGameFlag_85B7B0() != 0 || GetServer().S().Announce {
 		secondary = alloc.InternCString16("(wwwwwwwww)")
 	} else {
-		secondary = clientRankLocalized("Flag", 1641)
+		secondary = rankLocalizedText_40F1D0("Flag")
 	}
 	columns[1] = max(18, measure(secondary)) + 14
-	columns[3] = max(measure(clientRankLocalized("Score", 1649)), measure(clientRankLocalized("HealthHeading", 1650))) + 7
-	columns[4] = max(measure(clientRankLocalized("Ping", 1657)), measure(clientRankStockText(145972))) + 7
+	columns[3] = max(measure(rankLocalizedText_40F1D0("Score")), measure(rankLocalizedText_40F1D0("HealthHeading"))) + 7
+	columns[4] = max(measure(rankLocalizedText_40F1D0("Ping")), measure(clientRankStockText(145972))) + 7
 	columns[2] = max(
-		measure(clientRankLocalized("Class", 1667)),
-		measure(clientRankLocalized("Warrior", 1668)),
-		measure(clientRankLocalized("Wizard", 1671)),
-		measure(clientRankLocalized("Conjurer", 1674)),
-		measure(clientRankLocalized("LivesHeading", 1677)),
+		measure(rankLocalizedText_40F1D0("Class")),
+		measure(rankLocalizedText_40F1D0("Warrior")),
+		measure(rankLocalizedText_40F1D0("Wizard")),
+		measure(rankLocalizedText_40F1D0("Conjurer")),
+		measure(rankLocalizedText_40F1D0("LivesHeading")),
 	) + 7
 	return columns
 }
@@ -299,11 +297,11 @@ func updateRankTimeRemaining_46FC50() byte {
 	}
 	remainingMillis := matchTimerRemainingMillisNative_40A230()
 	minutes, seconds := remainingMillis/60_000, remainingMillis%60_000/1_000
-	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
+	format := rankLocalizedText_40F1D0("TimeRemaining")
 	textBuffer := memmap.PtrT[[rankLabelBufferUnits]uint16](rankStateBase, rankTimeRemainingTextOffset_6DD038)
-	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, minutes, seconds))
+	text := formatRankNumberLabel_40202F(textBuffer, format, formatValue{number: minutes}, formatValue{number: seconds})
 	// 0046FD32 reloads the label after reading the clock and formatting its text.
-	return byte(clientRankSetText(clientRankWindow(labelOffset), &textBuffer[0]))
+	return byte(clientRankSetText(clientRankWindow(labelOffset), text))
 }
 
 func rankTimeRemainingApplicable() bool {
@@ -324,10 +322,23 @@ func updateRankLessonLimit_46FD80() int32 {
 	}
 	// GAME.EXE reads the limit at 0046FDF0 or 0046FE0D before localizing the label.
 	limit := scoreLimitForRoundResult(noxflags.HasGame(noxflags.GameHost))
-	format := alloc.GoString16(clientRankLocalized("LessonLimit", 390))
+	format := rankLocalizedText_40F1D0("LessonLimit")
 	textBuffer := memmap.PtrT[[rankLabelBufferUnits]uint16](rankStateBase, rankLessonLimitTextOffset_6DCFD8)
-	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, limit))
-	return int32(clientRankSetText(clientRankWindow(labelOffset), &textBuffer[0]))
+	text := formatRankNumberLabel_40202F(textBuffer, format, formatValue{number: limit})
+	return int32(clientRankSetText(clientRankWindow(labelOffset), text))
+}
+
+func formatRankNumberLabel_40202F(buffer *[rankLabelBufferUnits]uint16, format *uint16, values ...formatValue) *uint16 {
+	args := formatArguments{values: values}
+	length := formatWithArgs(&buffer[0], uintptr(len(buffer)), format, args)
+	if int(length) < len(buffer) {
+		return &buffer[0]
+	}
+	// Keep adjacent PE32 fields intact and give the widget the full text.
+	buffer[len(buffer)-1] = 0
+	text := make([]uint16, int(length)+1)
+	formatWithArgs(&text[0], uintptr(len(text)), format, args)
+	return &text[0]
 }
 
 func clientRankHideLabel(win *gui.Window) int32 {

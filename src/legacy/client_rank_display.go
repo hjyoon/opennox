@@ -90,7 +90,7 @@ func fillClientRankColumns_46F204(limit int32) {
 	playerCount := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 	mode = activeRankView_6DE7DC
 	if playerCount != 0 && (mode == RankViewTeamsAndPlayers || mode == RankViewTopThree || mode == RankViewLadder) {
-		clientRankAddHeadings(0, 0)
+		addRankColumnHeadings_46F8F0(0, 0)
 		// 0046F406 samples the mode and roster count after the heading events.
 		playerCount = memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 		if activeRankView_6DE7DC == RankViewTopThree {
@@ -98,12 +98,12 @@ func fillClientRankColumns_46F204(limit int32) {
 		}
 		for i := range playerCount {
 			if i == rankPlayersPerPage {
-				clientRankAddHeadings(1, secondPagePadding)
+				addRankColumnHeadings_46F8F0(1, secondPagePadding)
 			}
 			clientRankDisplayPlayer_46F46E(limit, int(i)/rankPlayersPerPage, clientRankPlayerAt(i))
 		}
 	} else if mode == RankViewQuest {
-		clientRankDisplayQuest()
+		displayQuestRank_46FFD0()
 	}
 }
 
@@ -111,35 +111,42 @@ func fillClientRankColumns_46F204(limit int32) {
 // and the local rank or stage after the columns have been populated.
 func updateClientRankTitleAndPosition_46F66A(team *server.Team, showRank bool) {
 	title := clientRankStockText(147724)
-	switch activeRankView_6DE7DC {
+	view := activeRankView_6DE7DC
+	var teamPosition uint8
+	switch view {
 	case RankViewQuest:
-		title = clientRankLocalized("Noxworld.c:Quest", 1487)
+		title = rankLocalizedText_40F1D0("Noxworld.c:Quest")
 	case RankViewTeamsAndPlayers:
-		title = clientRankLocalized("TeamPlayerRank", 1475)
+		title = rankLocalizedText_40F1D0("TeamPlayerRank")
 	case RankViewTeams:
-		title = clientRankLocalized("Teams", 1519)
-		showRank = showRank || team != nil
+		if team != nil {
+			teamPosition = uint8(teamRankPlaceForScore_46FF70(int32(team.Score)))
+			showRank = true
+		}
+		title = rankLocalizedText_40F1D0("Teams")
 	case RankViewTopThree:
-		title = clientRankLocalized("Top3", 1479)
+		title = rankLocalizedText_40F1D0("Top3")
 	case RankViewLadder:
-		title = clientRankLocalized("WolRank", 1483)
+		title = rankLocalizedText_40F1D0("WolRank")
 	}
 	label := memmap.PtrT[[256]uint16](rankStateBase, rankPositionTextOffset_6DDA78)
 	if !noxflags.HasGame(noxflags.GameHost) || !noxflags.HasEngine(noxflags.EngineNoRendering) {
-		switch activeRankView_6DE7DC {
-		case RankViewQuest:
-			text := alloc.GoString16(clientRankLocalized("Noxworld.c:Stage", 1499))
-			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d", text, int32(memmap.Uint32(0x5D4594, questBriefingStageOffset_69F968))))
-		case RankViewTeams:
-			var position uint8
-			if team != nil {
-				position = uint8(teamRankPlaceForScore_46FF70(int32(team.Score)))
+		switch view {
+		case RankViewQuest, RankViewTeamsAndPlayers, RankViewTopThree, RankViewLadder:
+			if activeRankView_6DE7DC == RankViewQuest {
+				stage := int32(memmap.Uint32(rankStateBase, questBriefingStageOffset_69F968))
+				text := alloc.GoString16(rankLocalizedText_40F1D0("Noxworld.c:Stage"))
+				alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d", text, stage))
+			} else {
+				count := memmap.Uint8(rankStateBase, rankCompetitorCountOffset_6DE7DA)
+				position := localPlayerRankPlace_46FEE0()
+				text := alloc.GoString16(rankLocalizedText_40F1D0("yourrank"))
+				alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, position, count))
 			}
-			text := alloc.GoString16(clientRankLocalized("yourteamrank", 1525))
-			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, position, memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8)))
-		case RankViewTeamsAndPlayers, RankViewTopThree, RankViewLadder:
-			text := alloc.GoString16(clientRankLocalized("yourrank", 1501))
-			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, uint8(localPlayerRankPlace_46FEE0()), memmap.Uint8(rankStateBase, rankCompetitorCountOffset_6DE7DA)))
+		case RankViewTeams:
+			count := memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8)
+			text := alloc.GoString16(rankLocalizedText_40F1D0("yourteamrank"))
+			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, teamPosition, count))
 		}
 	}
 	labelWindow := clientRankWindow(playerRankLabelOffset_6DE7C8)
@@ -167,11 +174,13 @@ func clientRankSetText(win *gui.Window, text *uint16) uintptr {
 }
 
 func clientRankDisplayTeams_46F224() {
-	clientRankAddLabel(clientRankWindow(rankNameColumnWindowOffset_6DE7A0), 9, (*uint16)(clientRankLocalized("team", 1338)))
-	clientRankAddLabel(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), 9, (*uint16)(clientRankStockText(146512)))
-	clientRankAddLabel(clientRankWindow(rankClassColumnWindowOffset_6DE7B0), 9, (*uint16)(clientRankStockText(146516)))
-	clientRankAddLabel(clientRankWindow(rankScoreColumnWindowOffset_6DE7B8), 9, (*uint16)(clientRankLocalized("score", 1341)))
-	clientRankAddLabel(clientRankWindow(rankPingColumnWindowOffset_6DE7C0), 9, (*uint16)(clientRankStockText(146564)))
+	team := rankLocalizedText_40F1D0("team")
+	addRankLabel_46DC60(clientRankWindow(rankNameColumnWindowOffset_6DE7A0), 9, team)
+	addRankLabel_46DC60(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), 9, clientRankStockText(146512))
+	addRankLabel_46DC60(clientRankWindow(rankClassColumnWindowOffset_6DE7B0), 9, clientRankStockText(146516))
+	score := rankLocalizedText_40F1D0("score")
+	addRankLabel_46DC60(clientRankWindow(rankScoreColumnWindowOffset_6DE7B8), 9, score)
+	addRankLabel_46DC60(clientRankWindow(rankPingColumnWindowOffset_6DE7C0), 9, clientRankStockText(146564))
 	color := byte(9)
 	count := memmap.PtrUint8(rankStateBase, rankTeamCountOffset_6DE7D8)
 	for i := byte(0); i < *count; i++ {
@@ -234,7 +243,7 @@ func clientRankDisplayPlayer_46F46E(limit int32, page int, row *clientRankPlayer
 		}
 	} else {
 		var markerColor byte
-		marker := clientRankObjectiveLabel(int32(row.ObjectiveMarker), &markerColor)
-		clientRankAddLabel(clientRankWindow(start+8), byte(markerColor), (*uint16)(marker))
+		marker := rankObjectiveLabel_46FB50(int32(row.ObjectiveMarker), &markerColor)
+		addRankLabel_46DC60(clientRankWindow(start+8), markerColor, marker)
 	}
 }

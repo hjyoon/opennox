@@ -4,7 +4,6 @@ import (
 	"image"
 	"math"
 	"strconv"
-	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
 
@@ -14,8 +13,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func clientRankLocalized(id string, _ int32) *uint16 {
-	return loadLocalizedString(id, `C:\NoxPost\src\client\Gui\guirank.c`)
+const (
+	rankStringsFile                = `C:\NoxPost\src\client\Gui\guirank.c`
+	rankObjectiveTextOffset_6DE77C = 0x6DE77C - rankStateBase
+	rankObjectiveTextUnits         = (0x6DE78C - 0x6DE77C) / 2 // The original page width follows this buffer.
+)
+
+func rankLocalizedText_40F1D0(key string) *uint16 {
+	return loadOriginalLocalizedString_40F1D0(key, rankStringsFile)
 }
 
 func clientRankStockText(offset uintptr) *uint16 {
@@ -30,9 +35,9 @@ func clientRankList(offset int) *gui.ScrollListBoxData {
 	return (*gui.ScrollListBoxData)(win.WidgetData)
 }
 
-func clientRankAddLabel(win *gui.Window, color byte, text *uint16) int32 {
+func addRankLabel_46DC60(win *gui.Window, color byte, text *uint16) int32 {
 	if text == nil {
-		text = (*uint16)(clientRankLocalized("InternalError", 1050))
+		text = rankLocalizedText_40F1D0("InternalError")
 	}
 	return appendRankListRow_46DC00(win, color, text)
 }
@@ -50,60 +55,77 @@ func clientRankWriteNumberCell(offset int, color byte, number int32, suffix stri
 	return appendRankListRow_46DC00(clientRankWindow(offset), color, (*uint16)(&buf[0]))
 }
 
-func clientRankAddHeadings(page, emptyRows int32) int32 {
-	start := rankColumnWindowOffset(int(page), 0)
-	blank := [5]uintptr{147124, 147128, 147132, 147136, 147140}
+func addRankColumnHeadings_46F8F0(page, emptyRows int32) int32 {
+	window := func(column int) *gui.Window {
+		return clientRankWindow(rankColumnWindowOffset(int(page), column))
+	}
+	addHeading := func(column int, key string) int32 {
+		text := rankLocalizedText_40F1D0(key)
+		return addRankLabel_46DC60(window(column), 9, text)
+	}
+	blank := [rankColumnCount]uintptr{147124, 147128, 147132, 147136, 147140}
 	for row := int32(0); row < emptyRows; row++ {
 		for column, offset := range blank {
-			clientRankAddLabel(clientRankWindow(start+8*column), 9, (*uint16)(clientRankStockText(offset)))
+			addRankLabel_46DC60(window(column), 9, clientRankStockText(offset))
 		}
 	}
-	clientRankAddLabel(clientRankWindow(start), 9, (*uint16)(clientRankLocalized("player", 189)))
-	clientRankAddLabel(clientRankWindow(start+8), 9, (*uint16)(clientRankStockText(147188)))
-	mode := activeRankView_6DE7DC
-	classID, classLine := "class", int32(195)
-	scoreID, scoreLine := "score", int32(203)
-	lastID, lastLine := "ping", int32(209)
-	if mode == RankViewQuest {
-		classID, classLine = "LivesHeading", 193
-		scoreID, scoreLine = "HealthHeading", 201
-		lastID, lastLine = "class", 207
-	} else if mode == RankViewLadder {
-		scoreID, scoreLine = "rank", 199
+	addHeading(0, "player")
+	addRankLabel_46DC60(window(1), 9, clientRankStockText(147188))
+	// 0046F9A2, 0046F9FC and 0046FA79 read the live mode after each row event.
+	class := "class"
+	if activeRankView_6DE7DC == RankViewQuest {
+		class = "LivesHeading"
 	}
-	clientRankAddLabel(clientRankWindow(start+16), 9, (*uint16)(clientRankLocalized(classID, classLine)))
-	clientRankAddLabel(clientRankWindow(start+24), 9, (*uint16)(clientRankLocalized(scoreID, scoreLine)))
-	return clientRankAddLabel(clientRankWindow(start+32), 9, (*uint16)(clientRankLocalized(lastID, lastLine)))
+	addHeading(2, class)
+	score := "score"
+	switch activeRankView_6DE7DC {
+	case RankViewQuest:
+		score = "HealthHeading"
+	case RankViewLadder:
+		score = "rank"
+	}
+	addHeading(3, score)
+	last := "ping"
+	if activeRankView_6DE7DC == RankViewQuest {
+		last = "class"
+	}
+	return addHeading(4, last)
 }
 
-func clientRankObjectiveLabel(objective int32, color *byte) *uint16 {
-	id, line := "", int32(0)
+func rankObjectiveLabel_46FB50(objective int32, color *byte) *uint16 {
+	var key string
 	markerColor := byte(4)
 	switch objective {
 	case 1:
-		id, line = "King", 250
+		key = "King"
 	case 2:
-		id, line, markerColor = "Flag", 256, 7
+		key, markerColor = "Flag", 7
 	case 3:
-		id, line, markerColor = "Flag", 262, 13
+		key, markerColor = "Flag", 13
 	case 4:
-		id, line = "Ball", 244
+		key = "Ball"
 	default:
 		*color = 4
 		return clientRankStockText(147724)
 	}
-	name := clientRankLocalized(id, line)
-	output := (*uint16)(memmap.PtrOff(0x5D4594, 1090024))
-	buf := unsafe.Slice(output, alloc.StrLen(name)+2)
-	buf[0] = '<'
-	alloc.StrCopyZero16P(buf[1:], name)
+	name := rankLocalizedText_40F1D0(key)
+	buf := memmap.PtrT[[rankObjectiveTextUnits]uint16](rankStateBase, rankObjectiveTextOffset_6DE77C)
+	var output *uint16
+	if alloc.StrLen(name)+2 <= len(buf) {
+		buf[0] = '<'
+		alloc.StrCopyZero16P(buf[1:], name)
+		output = &buf[0]
+	} else {
+		// The marker's return address can be passed to a native ABI caller.
+		output = alloc.InternCString16("<" + alloc.GoString16(name))
+	}
 	*color = markerColor
 	return output
 }
 
-func clientRankDisplayQuest() byte {
+func displayQuestRank_46FFD0() byte {
 	clearRankListRows_46DB80()
-	clientRankAddHeadings(0, 0)
+	addRankColumnHeadings_46F8F0(0, 0)
 	count := memmap.PtrUint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 	displayRow := int32(1)
 	var playerIndex byte
@@ -147,8 +169,8 @@ func clientRankDisplayQuest() byte {
 		clientRankWriteWideCell(rankPingColumnWindowOffset_6DE7C0, color, clientRankClassName(uint32(row.PlayerClass)))
 
 		var markerColor byte
-		marker := clientRankObjectiveLabel(int32(row.ObjectiveMarker), &markerColor)
-		clientRankAddLabel(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), byte(markerColor), (*uint16)(marker))
+		marker := rankObjectiveLabel_46FB50(int32(row.ObjectiveMarker), &markerColor)
+		addRankLabel_46DC60(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), markerColor, marker)
 		clientRankDrawQuestKeys_47016E(displayRow, player)
 		displayRow++
 	}

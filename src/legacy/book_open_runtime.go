@@ -1,13 +1,15 @@
 package legacy
 
 import (
+	"unsafe"
+
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/things"
-	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -158,24 +160,23 @@ func openBook(force int32) {
 		state.openRequested = 1
 		state.pageMode = uint32(bool2int(state.guideMode != 0))
 		bookWindowStorage.list.ShowModal()
-		Nox_xxx_clientPlaySoundSpecial_452D80(786, 100)
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundBookOpen, 100)
 	}
 }
 
 func Nox_xxx_bookShowMB_45AD70(force int) {
-	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 {
 		return
 	}
 	if Nox_xxx_playerAnimCheck_4372B0() != 0 && noxflags.HasGame(noxflags.GameModeCoop) {
 		return
 	}
-	if player == nil || sortBookEntries(int32(player.PlayerClass())) != 0 {
+	if player := LocalClientPlayer_853BB0(); player == nil || sortBookEntries(int32(player.PlayerClass())) != 0 {
 		openBook(int32(force))
 		return
 	}
-	printLocalizedCenterMessage("EmptyBook", bookStringsFile)
-	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+	printOriginalLocalizedCenterMessage_445490("EmptyBook", bookStringsFile)
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundNoCanDo, 100)
 }
 
 func playerCheckSpellClass57AEA0(class, id int32) int32 {

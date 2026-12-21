@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -17,7 +18,7 @@ func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointe
 	trap := trapQuickbarData_6D4318()
 	root := quickbarRoot(trap)
 	shown := root != nil && root.GetFlags().IsHidden()
-	if (shown || putQuickbarSpellInBox(trap, spell, x, y) == 0) && source != trap {
+	if (shown || putQuickbarSpellInBox_45DEB0(trap, spell, x, y) == 0) && source != trap {
 		first := 4
 		if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) != 0 {
 			first = 0
@@ -30,7 +31,7 @@ func quickbarDropSpell(spell int32, flags byte, x, y int32, source unsafe.Pointe
 				oldSpell = *(*uint16)(unsafe.Add(row, uintptr(8*slot)))
 				oldFlags = *quickbarByteAt(row, uintptr(8*slot+4))
 			}
-			if putQuickbarSpellInBox(data, spell, x, y) == 0 {
+			if putQuickbarSpellInBox_45DEB0(data, spell, x, y) == 0 {
 				continue
 			}
 			if slot >= 0 && row != nil {
@@ -57,9 +58,9 @@ func quickbarSlotAtPoint(data unsafe.Pointer, x, y int32) int32 {
 	return -1
 }
 
-func setQuickbarSpellCursor(spell int32, flags byte) int32 {
+func setQuickbarSpellCursor_45DF60(spell int32, flags byte) int32 {
 	if spell != 0 {
-		playQuickbarSound(766, 100)
+		playQuickbarSound(int32(sound.SoundButtonPress), 100)
 		if flags&1 == 0 || quickbarSpellHasFlags(uint32(spell), 0x2000) != 0 {
 			*memmap.PtrUint32(0x5D4594, quickbarTargetSpellOffset_6D4198) = uint32(spell)
 			*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 1
@@ -72,7 +73,7 @@ func setQuickbarSpellCursor(spell int32, flags byte) int32 {
 	return 0
 }
 
-func setQuickbarAbilityCursor(ability int32) int32 {
+func setQuickbarAbilityCursor_45DFC0(ability int32) int32 {
 	if ability == 0 {
 		quickbarControlStorage.targetingAbility = 0
 		quickbarControlStorage.ability = 0
@@ -84,12 +85,12 @@ func setQuickbarAbilityCursor(ability int32) int32 {
 		quickbarControlStorage.targetingAbility = 0
 		quickbarControlStorage.ability = 0
 		sendQuickbarAbility_45DAF0(ability)
-		playQuickbarSound(766, 100)
+		playQuickbarSound(int32(sound.SoundButtonPress), 100)
 		return int32(castImmediately)
 	}
 	quickbarControlStorage.targetingAbility = 1
 	quickbarControlStorage.ability = memmap.Uint32(0x5D4594, abilityOffset)
-	playQuickbarSound(766, 100)
+	playQuickbarSound(int32(sound.SoundButtonPress), 100)
 	return 0
 }
 
@@ -290,13 +291,13 @@ func g2qAbility(spell uint32) int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.AbilityCursor != nil {
 		return int32(h.AbilityCursor(spell))
 	}
-	return setQuickbarAbilityCursor(int32(spell))
+	return setQuickbarAbilityCursor_45DFC0(int32(spell))
 }
 func g2qCursor(spell uint32, flag byte) int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.SpellCursor != nil {
 		return int32(h.SpellCursor(spell, flag))
 	}
-	return setQuickbarSpellCursor(int32(spell), flag)
+	return setQuickbarSpellCursor_45DF60(int32(spell), flag)
 }
 func g2qEventSwap(data unsafe.Pointer, a, b int32) {
 	if h := game2QuickbarTestHooks; h != nil && h.EventSwap != nil {
@@ -321,7 +322,7 @@ func g2qCancelAbility() {
 	cancelQuickbarAbilityTarget()
 }
 
-func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
+func putQuickbarSpellInBox_45DEB0(data unsafe.Pointer, spell, x, y int32) int32 {
 	slot := quickbarSlotAtPoint(data, x, y)
 	if slot < 0 {
 		return 0
@@ -331,12 +332,12 @@ func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
 			quickbarTrapError("RestrictedTrapSpell")
 			return 0
 		}
-		row := quickbarSelectedRow(data)
+		row := (*[5]quickbarSpellSlot)(quickbarSelectedRow(data))
 		if row == nil {
 			return 0
 		}
-		for i := range 3 {
-			if *quickbarWordAt(row, 8*uintptr(i)) == uint32(spell) {
+		for _, candidate := range row[:quickbarTrapSpellSlots] {
+			if candidate.actionID == uint32(spell) {
 				quickbarTrapError("OneSpellPerTrap")
 				return 0
 			}
@@ -347,8 +348,8 @@ func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
 }
 
 func quickbarTrapError(key string) {
-	printLocalizedCenterMessage(key, quickbarStringsFile)
-	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+	printOriginalLocalizedCenterMessage_445490(key, quickbarStringsFile)
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundNoCanDo, 100)
 }
 
 func quickbarWindowContains(win *gui.Window, x, y int32) bool {

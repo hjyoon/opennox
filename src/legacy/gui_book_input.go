@@ -418,26 +418,26 @@ func handleBookPageIcon(win *gui.Window, event int, pos uint32) int32 {
 		}
 		if player.PlayerClass() != 0 {
 			if QuickbarSpellTargeting_460650() != 0 {
-				setQuickbarSpellCursor(0, 0)
+				setQuickbarSpellCursor_45DF60(0, 0)
 				finish(true)
 				return 1
 			}
 			if !bookSpellHasFlags(id, 0x600) {
-				setQuickbarSpellCursor(id, 0)
+				setQuickbarSpellCursor_45DF60(id, 0)
 				finish(false)
 				return 1
 			}
-			if setQuickbarSpellCursor(id, 1) != 0 {
+			if setQuickbarSpellCursor_45DF60(id, 1) != 0 {
 				finish(true)
 				return 1
 			}
 		} else {
 			if quickbarControlStorage.targetingAbility != 0 {
-				setQuickbarAbilityCursor(0)
+				setQuickbarAbilityCursor_45DFC0(0)
 				finish(true)
 				return 1
 			}
-			if setQuickbarAbilityCursor(id) != 0 {
+			if setQuickbarAbilityCursor_45DFC0(id) != 0 {
 				finish(true)
 				return 1
 			}

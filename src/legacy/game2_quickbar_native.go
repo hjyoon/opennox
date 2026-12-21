@@ -198,12 +198,12 @@ func nox_xxx_spellBoxPointToWnd_45DE60(data unsafe.Pointer, x, y C.int) C.int {
 
 //export nox_xxx_guiSpellSetCursor_45DF60
 func nox_xxx_guiSpellSetCursor_45DF60(spell C.int, flags C.char) C.int {
-	return C.int(setQuickbarSpellCursor(int32(spell), byte(flags)))
+	return C.int(setQuickbarSpellCursor_45DF60(int32(spell), byte(flags)))
 }
 
 //export sub_45DFC0
 func sub_45DFC0(ability C.int) C.int {
-	return C.int(setQuickbarAbilityCursor(int32(ability)))
+	return C.int(setQuickbarAbilityCursor_45DFC0(int32(ability)))
 }
 
 //export nox_xxx_clientUpdateButtonRow_45E110

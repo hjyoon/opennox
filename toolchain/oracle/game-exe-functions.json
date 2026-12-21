@@ -4396,6 +4396,20 @@
       "purpose": "Returns two for a closed options window and zero for an open window. PE32 file offset 0x059D70."
     },
     {
+      "name": "showSpellbook_45AD70",
+      "address": "0x0045AD70",
+      "size": 120,
+      "sha256": "d865d6a579fd13515727801e6e7242aefc410bd890ddeecae6801f27f779b906",
+      "purpose": "Checks the HUD and player animation before reading the current player and either opening the book or publishing EmptyBook. PE32 file offset 0x05AD70."
+    },
+    {
+      "name": "openBook_45B010",
+      "address": "0x0045B010",
+      "size": 91,
+      "sha256": "14bf958d229726a1a556172cb6de209647a21195938ae4196820bc37899c8043",
+      "purpose": "Gates the modal on the existing menus and pause state, sets page mode, and plays the book opening sound. PE32 file offset 0x05B010."
+    },
+    {
       "name": "startBookPageAnimation_45B159",
       "address": "0x0045B159",
       "size": 17,
@@ -4429,6 +4443,34 @@
       "size": 1008,
       "sha256": "610c56d756c1f718223d0da7b5b0a18dec096013fc606e18ae2107540ed5f212",
       "purpose": "Draws the spell title, mana cost, properties, power and description. Captures property flags first and reloads the selection for the later lookups. PE32 file offset 0x05C39D."
+    },
+    {
+      "name": "putQuickbarSpellInBox_45DEB0",
+      "address": "0x0045DEB0",
+      "size": 165,
+      "sha256": "dbce4803d2bc195fa1d368ac35e0a792e88b8c8dd2273f5039514f8b200cbb42",
+      "purpose": "Finds the destination slot, rejects prohibited or duplicate trap spells, and reports the rejection before the sound. PE32 file offset 0x05DEB0."
+    },
+    {
+      "name": "setQuickbarSpellCursor_45DF60",
+      "address": "0x0045DF60",
+      "size": 96,
+      "sha256": "821a3734536b1cce88deeb2ffe14fe47e497bc1d48a811144290577b5da94c73",
+      "purpose": "Clears, queues or starts spell targeting using the cast flag and summon property. PE32 file offset 0x05DF60."
+    },
+    {
+      "name": "setQuickbarAbilityCursor_45DFC0",
+      "address": "0x0045DFC0",
+      "size": 122,
+      "sha256": "6770ad18e296602b42844ec91349289fbfba70e7c9f05fac6e1abce77142af55",
+      "purpose": "Clears, targets or sends a warrior ability, and plays selection audio after the state update. PE32 file offset 0x05DFC0."
+    },
+    {
+      "name": "buildTrap_45E040",
+      "address": "0x0045E040",
+      "size": 206,
+      "sha256": "9d6228d362f375d89a5b432857a8a2c24f74ed2c69c3d1c4e6556253c9fb4750",
+      "purpose": "Reports an empty learned trap or packs the nonempty selected spells followed by Glyph, then clears the pending words. PE32 file offset 0x05E040."
     },
     {
       "name": "applyTrapActivateTooltip_45E4F1",
@@ -36559,6 +36601,13 @@
       "size": 21,
       "sha256": "3ba9d214f82759b988540d933008565362d3950e51cb407a2c9d608ae482bd1d",
       "purpose": "Writes 0 to a spell's enabled DWORD, leaving its 80-byte record offset in EAX. PE32 file offset 0x024BB0."
+    },
+    {
+      "name": "spellCanUseInTrap_424BF0",
+      "address": "0x00424BF0",
+      "size": 65,
+      "sha256": "8b5efbb1172e4d6ca5b6db4ff45a7900c97c767c7850ecdb62c628c4c1ca2c81",
+      "purpose": "Checks signed spell-number bounds, rejects Blink in Quest and tests the no-trap bit of an 80-byte spell record. PE32 file offset 0x024BF0."
     },
     {
       "name": "writeImmediateUnreliableDatagram_552805",

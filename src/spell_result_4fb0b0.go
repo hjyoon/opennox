@@ -1,6 +1,6 @@
 package opennox
 
-import "github.com/opennox/libs/strman"
+import "github.com/opennox/opennox/v1/legacy"
 
 const spellResultSourcePath4FB0B0 = `C:\NoxPost\src\Server\Magic\plyrspel.c`
 
@@ -49,9 +49,7 @@ func spellResult4FB0B0(status uint32, hooks spellResultHooks4FB0B0) bool {
 // model of GAME.EXE 004FB0B0.
 func (c *Client) SpellResult4FB0B0(status uint32) bool {
 	return spellResult4FB0B0(status, spellResultHooks4FB0B0{
-		loadString: func(key, source string) string {
-			return c.Server.LocalizedString_40F1D0(strman.ID(key), source)
-		},
-		printCentered: printCenteredMessage_445490,
+		loadString:    c.Server.OriginalLocalizedText_40F1D0,
+		printCentered: legacy.Nox_xxx_printCentered_445490,
 	})
 }

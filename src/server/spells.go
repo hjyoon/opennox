@@ -289,15 +289,15 @@ func (sp *serverSpells) Phoneme(spellID spell.ID, phonemeIndex int) spell.Phonem
 	return sequence[phonemeIndex]
 }
 
+// CanUseInTraps follows the spell-number bounds and flag check at GAME.EXE 00424BF0.
 func (sp *serverSpells) CanUseInTraps(ind spell.ID) bool {
-	spl := sp.DefByInd(ind)
-	if sp == nil {
+	if sp == nil || ind <= 0 || ind >= SpellsMax {
 		return false
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && ind == spell.SPELL_BLINK {
 		return false
 	}
-	return !spl.Def.Flags.Has(things.SpellNoTrap)
+	return !sp.HasFlags(ind, things.SpellNoTrap)
 }
 
 func (sp *serverSpells) Price(ind spell.ID) int {

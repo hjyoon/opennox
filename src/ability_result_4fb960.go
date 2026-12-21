@@ -1,6 +1,6 @@
 package opennox
 
-import "github.com/opennox/libs/strman"
+import "github.com/opennox/opennox/v1/legacy"
 
 const abilityResultSourcePath4FB960 = `C:\NoxPost\src\Server\Ability\Ability.c`
 
@@ -39,9 +39,7 @@ func abilityResult4FB960(status uint32, hooks abilityResultHooks4FB960) bool {
 // model of GAME.EXE 004FB960.
 func (c *Client) AbilityResult4FB960(status uint32) bool {
 	return abilityResult4FB960(status, abilityResultHooks4FB960{
-		loadString: func(key, source string) string {
-			return c.Server.LocalizedString_40F1D0(strman.ID(key), source)
-		},
-		printCentered: printCenteredMessage_445490,
+		loadString:    c.Server.OriginalLocalizedText_40F1D0,
+		printCentered: legacy.Nox_xxx_printCentered_445490,
 	})
 }

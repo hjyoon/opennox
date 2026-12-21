@@ -12,7 +12,7 @@ import (
 
 //export nox_xxx_spellPutInBox_45DEB0
 func nox_xxx_spellPutInBox_45DEB0(data unsafe.Pointer, spell, x, y C.int) C.int {
-	return C.int(putQuickbarSpellInBox(data, int32(spell), int32(x), int32(y)))
+	return C.int(putQuickbarSpellInBox_45DEB0(data, int32(spell), int32(x), int32(y)))
 }
 
 //export nox_client_buildTrap_45E040

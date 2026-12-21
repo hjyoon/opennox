@@ -1,6 +1,6 @@
 package legacy
 
-const questStartBriefingSource450A30 = `C:\NoxPost\src\client\Gui\GUIBrief.c`
+const questStartBriefingSource450A30 = briefingStringsFile
 
 type questStartBriefingHooks450A30[P, I, T any] struct {
 	storeState     func(uint32)

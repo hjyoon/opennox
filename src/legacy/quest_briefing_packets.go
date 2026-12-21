@@ -37,7 +37,7 @@ func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, 
 		// Preserve the original unbounded NUL scan, not a capped 32-byte field.
 		stringLength: func(key *byte) uintptr { return uintptr(alloc.StrLen(key)) },
 		loadText: func(key *byte, source string, _ int32) unsafe.Pointer {
-			return unsafe.Pointer(loadLocalizedString(alloc.GoString(key), source))
+			return unsafe.Pointer(loadOriginalLocalizedString_40F1D0(alloc.GoString(key), source))
 		},
 		// This is the address of an inline empty UTF-16 string, not a pointer slot.
 		emptyText: func() unsafe.Pointer { return memmap.Ptr(0x5D4594 + 832548) },
@@ -108,7 +108,7 @@ func questWinNativeHooks450770() questWinHooks450770[*byte, *server.Player, *gui
 			return legacyWindowChildByID(briefingStorage.panel, id)
 		},
 		loadText: func(key, source string, _ int32) *uint16 {
-			return loadLocalizedString(key, source)
+			return loadOriginalLocalizedString_40F1D0(key, source)
 		},
 		font: func(w *gui.Window) unsafe.Pointer { return w.DrawData().FontC() },
 		measure: func(font unsafe.Pointer, text *uint16) int32 {

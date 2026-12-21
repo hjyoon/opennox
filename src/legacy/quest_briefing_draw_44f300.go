@@ -1,6 +1,6 @@
 package legacy
 
-const questBriefingDrawSource44F300 = `C:\NoxPost\src\client\Gui\GUIBrief.c`
+const questBriefingDrawSource44F300 = briefingStringsFile
 
 type questBriefingColor44F300 uint8
 

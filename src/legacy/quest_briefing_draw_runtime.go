@@ -26,7 +26,7 @@ func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawH
 			return int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
 		},
 		loadText: func(key, source string, _ int32) *uint16 {
-			return loadLocalizedString(key, source)
+			return loadOriginalLocalizedString_40F1D0(key, source)
 		},
 		titleFont:  func() unsafe.Pointer { return draw.FontC() },
 		normalFont: func() unsafe.Pointer { return *questPreviewFontSlot44E110() },

@@ -2,7 +2,7 @@ package legacy
 
 import "github.com/opennox/opennox/v1/internal/questwire"
 
-const questWinSource450770 = `C:\NoxPost\src\client\Gui\GUIBrief.c`
+const questWinSource450770 = briefingStringsFile
 
 type questWinField450770 uint8
 

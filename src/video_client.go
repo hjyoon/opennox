@@ -24,7 +24,7 @@ func (c *Client) DrawGeneral(escapeOnly bool) error {
 	moviePlaybackActive_714A54 = true
 	*memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50) = uint32(bool2int(escapeOnly))
 	videoLog.Println("DrawGeneralStart")
-	if noxflags.HasEngine(noxflags.EngineNoRendering) {
+	if c.skipMoviePlaybackAtStart_4B035E() {
 		videoLog.Println("DrawGeneralSkip")
 		finishMoviePlayback_4B05D0()
 		return nil
@@ -45,6 +45,22 @@ func (c *Client) DrawGeneral(escapeOnly bool) error {
 	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
 	finishMoviePlayback_4B05D0()
 	return nil
+}
+
+const videoTargetSkipMovies_974840 = 0x10
+
+// skipMoviePlaybackAtStart_4B035E samples the held Shift key before testing the playback modes.
+func (c *Client) skipMoviePlaybackAtStart_4B035E() bool {
+	var shiftHeld bool
+	if c.Client != nil {
+		if keyboard, ok := c.Seat.(interface{ ShiftHeld() bool }); ok {
+			shiftHeld = keyboard.ShiftHeld()
+		} else if c.Inp != nil {
+			shiftHeld = c.Inp.KeyModShift()
+		}
+	}
+	return noxflags.HasEngine(noxflags.EngineWindowed|noxflags.EngineNoRendering) ||
+		shiftHeld || nox_video_renderTargetFlags&videoTargetSkipMovies_974840 != 0
 }
 
 // playQueuedMovies_4B04C6 visits each path in slot order and decrements the

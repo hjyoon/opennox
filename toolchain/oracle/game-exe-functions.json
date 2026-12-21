@@ -11004,11 +11004,25 @@
       "purpose": "Appends an original path to one of two 260-byte queue slots at 00714A58 and increments the live count. PE32 file offset 0x0B0300."
     },
     {
+      "name": "skipMoviePlaybackAtStart_4B035E",
+      "address": "0x004B0340",
+      "size": 91,
+      "sha256": "1c856e14975282387e56d776da61a2a224cec503df4376a1130c7cf33c386c3e",
+      "purpose": "Marks playback active, samples the high bit of GetAsyncKeyState for Shift, and checks the engine 0x200 and render target 0x10 words before playback. PE32 file offset 0x0B0340."
+    },
+    {
       "name": "playQueuedMovies_4B04C6",
       "address": "0x004B04C6",
       "size": 76,
       "sha256": "2e112cdbd72cbeb50aaa97699983b098dd85c494572cbd0582b61b426a6ee09d",
       "purpose": "Starting at slot zero, calls the movie decoder for each queued path and decrements the live count after every call without inspecting the decoder result. PE32 file offset 0x0B04C6."
+    },
+    {
+      "name": "finishMoviePlayback_4B05D0",
+      "address": "0x004B05D0",
+      "size": 60,
+      "sha256": "67f99dc442397dbe725e47b12e8aa36798edfc28c8534d9ed28aed272ad86d01",
+      "purpose": "Stops the decoder, clears movie-active and queue count, and clears the screen before calling the pending completion callback. PE32 file offset 0x0B05D0."
     },
     {
       "name": "movieSkipPermitted_4B0610",

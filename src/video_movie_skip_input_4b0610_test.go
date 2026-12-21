@@ -3,14 +3,104 @@
 package opennox
 
 import (
+	"image"
+	"log/slog"
 	"testing"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 
+	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/seat/headless"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 )
+
+type movieShiftSeat struct {
+	seat.Seat
+	held bool
+}
+
+func (s movieShiftSeat) ShiftHeld() bool { return s.held }
+
+func TestGameMovieStartupAdmission_4B035E(t *testing.T) {
+	previousClient, flags, target := noxClient, noxflags.GetEngine(), nox_video_renderTargetFlags
+	active, count, complete := moviePlaybackActive_714A54, queuedMovieCount_714A4C, movieCompletionCallback_714A48
+	escapeOnly := memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50)
+	oldMode := *escapeOnly
+	t.Cleanup(func() {
+		noxClient, nox_video_renderTargetFlags = previousClient, target
+		noxflags.ResetEngine()
+		noxflags.SetEngine(flags)
+		moviePlaybackActive_714A54, queuedMovieCount_714A4C, movieCompletionCallback_714A48 = active, count, complete
+		*escapeOnly = oldMode
+	})
+
+	c := newWorldBackgroundTestClient(t)
+	noxClient = c
+	for _, tc := range []struct {
+		name   string
+		flags  noxflags.EngineFlag
+		target int
+		held   bool
+		skip   bool
+	}{
+		{name: "normal"},
+		{name: "unrelated flags", flags: noxflags.EngineFlag(0x100), target: 0x1020},
+		{name: "held Shift", held: true, skip: true},
+		{name: "engine safe-mode flag", flags: noxflags.EngineWindowed, skip: true},
+		{name: "render target flag", target: 0x110, skip: true},
+		{name: "existing no-rendering mode", flags: noxflags.EngineNoRendering, skip: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c.Seat = movieShiftSeat{held: tc.held}
+			noxflags.ResetEngine()
+			noxflags.SetEngine(tc.flags)
+			nox_video_renderTargetFlags = tc.target
+			if got := c.skipMoviePlaybackAtStart_4B035E(); got != tc.skip {
+				t.Fatalf("startup skips = %t, want %t", got, tc.skip)
+			}
+			if !tc.skip {
+				return
+			}
+			for _, mode := range []bool{false, true} {
+				queuedMovieCount_714A4C = 2
+				calls := 0
+				setMovieCompletionCallback_4B0640(func() {
+					calls++
+					if moviePlaybackActive_714A54 || queuedMovieCount_714A4C != 0 || *escapeOnly != uint32(bool2int(mode)) {
+						t.Error("movie state was not finalized before the completion callback")
+					}
+				})
+				if err := c.DrawGeneral(mode); err != nil {
+					t.Fatal(err)
+				}
+				if calls != 1 {
+					t.Fatalf("completion callback ran %d times, want 1", calls)
+				}
+			}
+		})
+	}
+
+	noxflags.ResetEngine()
+	nox_video_renderTargetFlags = 0
+	keys := headless.New(image.Pt(640, 480))
+	c.Seat = keys
+	c.Inp = input.New(slog.Default(), keys, false, 8)
+	for _, key := range []keybind.Key{keybind.KeyLShift, keybind.KeyRShift} {
+		keys.QueueInput(&seat.KeyboardEvent{Key: key, Pressed: true})
+		c.Inp.Tick()
+		if !c.skipMoviePlaybackAtStart_4B035E() {
+			t.Errorf("pressed Shift key %v did not skip the movie", key)
+		}
+		keys.QueueInput(&seat.KeyboardEvent{Key: key, Pressed: false})
+		c.Inp.Tick()
+		if c.skipMoviePlaybackAtStart_4B035E() {
+			t.Errorf("released Shift key %v still skipped the movie", key)
+		}
+	}
+}
 
 func TestGameMovieSkipInput_4B0610(t *testing.T) {
 	escapeOnly := memmap.PtrUint32(0x5D4594, movieEscapeOnlyOffset_714A50)

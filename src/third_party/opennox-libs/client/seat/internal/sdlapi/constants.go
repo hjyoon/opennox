@@ -32,6 +32,7 @@ const (
 	INIT_VIDEO                         = 0x20
 	KEYDOWN                            = 0x300
 	KEYUP                              = 0x301
+	KMOD_SHIFT                         = 0x3
 	KMOD_CTRL                          = 0xc0
 	KMOD_CAPS                          = 0x2000
 	MOUSEBUTTONDOWN                    = 0x401

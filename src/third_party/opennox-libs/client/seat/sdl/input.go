@@ -27,6 +27,12 @@ func (win *Window) CapsLockActive() bool {
 	return sdl.GetModState()&sdl.KMOD_CAPS != 0
 }
 
+// ShiftHeld updates the platform keyboard state ahead of movie playback.
+func (win *Window) ShiftHeld() bool {
+	sdl.PumpEvents()
+	return sdl.GetModState()&sdl.KMOD_SHIFT != 0
+}
+
 // EnableMouseTiming attaches the SDL timestamp to mouse button events.
 func (win *Window) EnableMouseTiming() {
 	win.mouseTiming = true

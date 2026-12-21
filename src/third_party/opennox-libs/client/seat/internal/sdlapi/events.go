@@ -159,6 +159,7 @@ func bytesCutNUL(data []byte) []byte {
 
 func StartTextInput()     { sdl.StartTextInput() }
 func StopTextInput()      { sdl.StopTextInput() }
+func PumpEvents()         { sdl.PumpEvents() }
 func GetModState() uint16 { return uint16(sdl.GetModState()) }
 func GetTicks() uint32    { return sdl.GetTicks() }
 

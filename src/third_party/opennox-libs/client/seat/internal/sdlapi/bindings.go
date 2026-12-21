@@ -50,6 +50,7 @@ var sdl struct {
 	GL_GetDrawableSize    func(unsafe.Pointer, *int32, *int32)
 	StartTextInput        func()
 	StopTextInput         func()
+	PumpEvents            func()
 	PollEvent             func(unsafe.Pointer) int32
 	HasEvents             func(uint32, uint32) int32
 	GetTicks              func() uint32

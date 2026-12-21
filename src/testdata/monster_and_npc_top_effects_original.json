@@ -1,0 +1,53 @@
+{
+  "original_sha256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "range_sha256": {
+    "0x4bc180": "dbd62ac93e8762f520268c8c5108403c24cadee1c98bfc4343fe997c28c01266",
+    "0x4b9050": "f5d3eb7b66c8b8cec76784cf0b1f1e1e3d34a075491a57511650bbe387ac545c",
+    "0x4356c0": "d8515a3695dfc963218bd0e2866318fc9e49021a065464a125579b75696c827c",
+    "0x437250": "5ed6bee719b37b1dc7f27017a0096424d282ed4097010e6d3bff67ef5ef5d73d",
+    "0x495020": "3d2f7cd967916f1c535d013f01b650152446714d50fdd894c5397bde86d4a39c",
+    "0x495180": "c9e29333df68ea425f423dfe57db48350b148a7d3fd09cd613d223d73136dde6",
+    "0x4951f0": "6559a9990348ed1ff3aea34c4131bde5aa0913611b3414398b26489e3bd575f5",
+    "0x49a4b0": "3bf81663f7ae797be8f0a4c5e2fd6d4aae6840bc552d9e4b1a144c1d506031d6",
+    "0x4b8960": "64b312d53fe26c231586adfc0102bc8c29e0edfab80cfeea523f78a657cc3082",
+    "0x4b8d40": "8a61f4edbbc2f5d9d10aa9d5fce30aa76b17e6252761eb112aa63c79c79ba306",
+    "0x4bc490": "bb5c151068c72a9eaaacb835de7ada169981d4b76fe63a07ffae5ec3f22e157f",
+    "0x4bc5d0": "d6aa80c50ce3c18375bf9d6c4708febf5e7b90d6205be38386250fc52fbb4f66",
+    "0x4bc6b0": "7ba860323f9e7f015014966f6fbb0fa0a3bae6c5018b9ca90de81c2d23a4eb49"
+  },
+  "entry_counts": {
+    "0x4bc180": 12,
+    "0x4bc6b0": 8,
+    "0x4951f0": 16,
+    "0x495180": 8,
+    "0x4b9050": 12,
+    "0x4356c0": 56,
+    "0x49a4b0": 12
+  },
+  "rows": [
+    {"name": "monster/frame/plain", "draw": "monster", "buffs": 0, "frames": 1, "tracked": false, "events": ["body"], "result": 1},
+    {"name": "monster/frame/death", "draw": "monster", "buffs": 65536, "frames": 1, "tracked": false, "events": ["body"], "result": 1},
+    {"name": "monster/frame/crown", "draw": "monster", "buffs": 1073741824, "frames": 1, "tracked": false, "events": ["body"], "result": 1},
+    {"name": "monster/frame/both", "draw": "monster", "buffs": 1073807360, "frames": 1, "tracked": false, "events": ["body"], "result": 1},
+    {"name": "monster/ally/plain", "draw": "monster", "buffs": 0, "frames": 1, "tracked": true, "events": ["body", "health"], "result": 1},
+    {"name": "monster/ally/death", "draw": "monster", "buffs": 65536, "frames": 1, "tracked": true, "events": ["body", "health"], "result": 1},
+    {"name": "monster/ally/crown", "draw": "monster", "buffs": 1073741824, "frames": 1, "tracked": true, "events": ["body", "health"], "result": 1},
+    {"name": "monster/ally/both", "draw": "monster", "buffs": 1073807360, "frames": 1, "tracked": true, "events": ["body", "health"], "result": 1},
+    {"name": "monster/empty/plain", "draw": "monster", "buffs": 0, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "monster/empty/death", "draw": "monster", "buffs": 65536, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "monster/empty/crown", "draw": "monster", "buffs": 1073741824, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "monster/empty/both", "draw": "monster", "buffs": 1073807360, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "npc/frame/plain", "draw": "npc", "buffs": 0, "frames": 1, "tracked": false, "events": ["body"], "result": 1},
+    {"name": "npc/frame/death", "draw": "npc", "buffs": 65536, "frames": 1, "tracked": false, "events": ["body", "skull"], "result": 1},
+    {"name": "npc/frame/crown", "draw": "npc", "buffs": 1073741824, "frames": 1, "tracked": false, "events": ["body", "crown"], "result": 1},
+    {"name": "npc/frame/both", "draw": "npc", "buffs": 1073807360, "frames": 1, "tracked": false, "events": ["body", "skull", "crown"], "result": 1},
+    {"name": "npc/ally/plain", "draw": "npc", "buffs": 0, "frames": 1, "tracked": true, "events": ["body", "health"], "result": 1},
+    {"name": "npc/ally/death", "draw": "npc", "buffs": 65536, "frames": 1, "tracked": true, "events": ["body", "skull", "health"], "result": 1},
+    {"name": "npc/ally/crown", "draw": "npc", "buffs": 1073741824, "frames": 1, "tracked": true, "events": ["body", "crown", "health"], "result": 1},
+    {"name": "npc/ally/both", "draw": "npc", "buffs": 1073807360, "frames": 1, "tracked": true, "events": ["body", "skull", "crown", "health"], "result": 1},
+    {"name": "npc/empty/plain", "draw": "npc", "buffs": 0, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "npc/empty/death", "draw": "npc", "buffs": 65536, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "npc/empty/crown", "draw": "npc", "buffs": 1073741824, "frames": 0, "tracked": true, "events": [], "result": 1},
+    {"name": "npc/empty/both", "draw": "npc", "buffs": 1073807360, "frames": 0, "tracked": true, "events": [], "result": 1}
+  ]
+}

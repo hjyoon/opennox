@@ -135,7 +135,7 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 		monsterTeam = c.Server.Teams.ByID(teamLink.ID)
 	}
 	c.DrawObjectName(viewport, drawable, monsterTeam, "")
-	c.DrawEnchantsTop(viewport, drawable)
+	// GAME.EXE 004BC30C proceeds from the body to the ally health bar.
 	c.DrawMonsterHP(viewport, drawable)
 	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) && (c.ClientPlayerUnit() == nil || !c.ClientPlayerUnit().TeamPtr().Has()) {
 		c.r.Data().SetAlphaEnabled(false)

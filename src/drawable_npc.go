@@ -33,7 +33,6 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if drawData == nil || npc == nil {
 		return 1
 	}
-	// TODO: call DrawFlagOn to support bots taking the flag
 	c.setSpriteBodyMaterials(dr, npc.PoisonFlag == 1, npc.MaterialColors)
 	animationIndex := c.selectNPCAnimation_49A4B0(dr, npc.WeaponEquipMask, npc.ArmorEquipMask)
 	animation := &drawData.Anim[animationIndex]
@@ -59,6 +58,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		team = c.Server.Teams.ByID(membership.ID)
 	}
 	c.DrawObjectName(vp, dr, team, "")
+	// GAME.EXE 004B92F3 draws the NPC's head effects before its ally health bar.
 	c.DrawEnchantsTop(vp, dr)
 	c.DrawMonsterHP(vp, dr)
 	// GAME.EXE 4B9442 resets slots 0..5 only after the top effects and HP.

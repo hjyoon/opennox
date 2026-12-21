@@ -17,6 +17,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 00500330 allows fifteen records in the staging array at 00753978.
+const maxStagedMagicWalls_753978 = 15
+
 type spellWall struct {
 	s                       *Server
 	magicWallPool_753968    alloc.ClassT[server.MagicWall]
@@ -211,7 +214,7 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 			return 1
 		}
 		sp.createSavedMagicWallSpell_5002D0(playerUnit)
-		sp.savedMagicWalls_753978 = nil
+		sp.savedMagicWalls_753978 = make([]server.MagicWallSave, 0, min(int(wallCount), maxStagedMagicWalls_753978))
 		for i := 0; i < int(wallCount); i++ {
 			overlaysExistingWall, _ := file.ReadU32()
 			x, _ := file.ReadU8()
@@ -223,6 +226,10 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 			variation, _ := file.ReadU8()
 			direction, _ := file.ReadU8()
 			health, _ := file.ReadU8()
+			// The transfer consumes every record before 00500330 checks the staging count.
+			if len(sp.savedMagicWalls_753978) == maxStagedMagicWalls_753978 {
+				continue
+			}
 			sp.savedMagicWalls_753978 = append(sp.savedMagicWalls_753978, server.MagicWallSave{
 				GridX: x, GridY: y,
 				OverlaysExistingWall: overlaysExistingWall,

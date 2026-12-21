@@ -26075,6 +26075,13 @@
       "purpose": "the exact five NOP bytes after shop start-packet transmission before the next routine at 0050F1A0"
     },
     {
+      "name": "sendTradeStart_50F1A0",
+      "address": "0x0050F1A0",
+      "size": 211,
+      "sha256": "6899c0de49594995d500da1308966017b002e18bfcd562fbc4c106fa564be2f2",
+      "purpose": "Send the 52-byte C9/0C trade start. Both non-player name branches resolve the second participant at 004E39F0 and copy up to 24 UTF-16 code units. PE32 file offset 0x10F1A0."
+    },
+    {
       "name": "nox_xxx_servSendShopItems_50F280",
       "address": "0x0050F280",
       "size": 37,
@@ -36482,6 +36489,13 @@
       "size": 10,
       "sha256": "d1e041f8e949fe35a5699682cbe2a7e3c1318e298ce0290aeb705050d0f14ec1",
       "purpose": "Stores the low argument byte at 0083A1A4. PE32 file offset 0x155500."
+    },
+    {
+      "name": "findLastByteInCString_565C00",
+      "address": "0x00565C00",
+      "size": 39,
+      "sha256": "61e62304347e294cb52e76f3b5cc064b748e44dd24d48e3550c00e35746640a3",
+      "purpose": "Search backward through the original object's ID for its last namespace separator before constructing its localization key. PE32 file offset 0x165C00."
     },
     {
       "name": "appendTerminatedWideText_565C79",

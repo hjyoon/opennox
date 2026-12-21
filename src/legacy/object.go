@@ -539,12 +539,13 @@ func Nox_xxx_script_forcedialog_548CD0(obj, obj2 *server.Object) {
 }
 
 //export sub_4E39F0_obj_db
-func sub_4E39F0_obj_db(obj *nox_object_t) *wchar2_t {
-	return internWStr(Sub_4E39F0_obj_db(asObjectS(obj)))
+func sub_4E39F0_obj_db(target *nox_object_t) *wchar2_t {
+	return internWStr(GetServer().S().LocalizedObjectDisplayName_4E39F0(asObjectS(target)))
 }
 
-func Sub_4E39F0_obj_db(obj *server.Object) string {
-	return GetServer().S().ShopObjectName4E39F0(obj)
+// Deprecated: use Server.LocalizedObjectDisplayName_4E39F0.
+func Sub_4E39F0_obj_db(target *server.Object) string {
+	return GetServer().S().LocalizedObjectDisplayName_4E39F0(target)
 }
 
 func Nox_xxx_monsterCanCast_534300(obj *server.Object) bool {

@@ -37,7 +37,7 @@ func (s *Server) tradeStartPacket50F1A0(recipient *Object, session *TradeSession
 		name = other.UpdateDataPlayer().Player.Name()
 	} else {
 		// Both original object-name branches resolve the second participant.
-		name = s.ShopObjectName4E39F0(session.SecondTrader)
+		name = s.LocalizedObjectDisplayName_4E39F0(session.SecondTrader)
 	}
 	return BuildTradeP2PStartPacket50F1A0(name)
 }

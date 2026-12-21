@@ -2,6 +2,8 @@ package server
 
 import "github.com/opennox/libs/strman"
 
+const originalNoCatalogText_58D65C = "***FATAL*** String Manager failed to initilaized properly"
+
 // LocalizedVariant_40F1D0 uses the game logic random stream at GAME.EXE
 // 0040F288 and returns the text and voice from the same catalog variant.
 func (s *Server) LocalizedVariant_40F1D0(id strman.ID, source string) (strman.Variant, bool) {
@@ -15,4 +17,16 @@ func (s *Server) LocalizedVariant_40F1D0(id strman.ID, source string) (strman.Va
 func (s *Server) LocalizedString_40F1D0(id strman.ID, source string) string {
 	variant, _ := s.LocalizedVariant_40F1D0(id, source)
 	return variant.Str
+}
+
+// OriginalLocalizedText_40F1D0 keeps the original missing-label and unloaded
+// catalog results for callers that display the returned text directly.
+func (s *Server) OriginalLocalizedText_40F1D0(key, source string) string {
+	if !s.Strings().Loaded() {
+		return originalNoCatalogText_58D65C
+	}
+	if variant, ok := s.LocalizedVariant_40F1D0(strman.ID(key), source); ok {
+		return variant.Str
+	}
+	return key
 }

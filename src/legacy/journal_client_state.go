@@ -25,7 +25,8 @@ func journalEntryKey_469BFC(entry *server.PlayerJournal) string {
 }
 
 func journalLocalizedText_40F1D0(key string) string {
-	text, _, _ := strings.Cut(originalLocalizedText_40F1D0(key, journalStringSource_5A9C40), "\x00")
+	text := GetServer().S().OriginalLocalizedText_40F1D0(key, journalStringSource_5A9C40)
+	text, _, _ = strings.Cut(text, "\x00")
 	return text
 }
 

@@ -2,13 +2,11 @@ package server
 
 import (
 	"encoding/binary"
-	"strings"
 	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/strman"
 )
 
 const (
@@ -1530,38 +1528,13 @@ func BuildShopItemHealthPacket4D87A0(item *Object) [ShopItemHealthPacketSize4D87
 	return packet
 }
 
-func shopObjectNameKey4E39F0(objectID, typeID string) string {
-	id := objectID
-	if id == "" {
-		id = typeID
-	}
-	if i := strings.LastIndexByte(id, ':'); i >= 0 {
-		id = id[i+1:]
-	}
-	return "NPC:" + strings.ReplaceAll(id, "_", "")
-}
-
-// ShopObjectName4E39F0 reproduces the original object database display-name
-// lookup without passing a native-width Object pointer through the PE32 helper.
-func (s *Server) ShopObjectName4E39F0(obj *Object) string {
-	if obj == nil {
-		return ""
-	}
-	typeID := ""
-	if typ := s.Types.ByInd(int(obj.TypeInd)); typ != nil {
-		typeID = typ.ID()
-	}
-	key := shopObjectNameKey4E39F0(obj.ID(), typeID)
-	return s.Strings().GetStringInFile(strman.ID(key), "C:\\NoxPost\\src\\Server\\DBase\\objdb.c")
-}
-
 func (s *Server) SendShopStartNative50F0F0(session *TradeSession) int {
 	merchant, recipient := session.FirstTrader, session.SecondTrader
 	if merchant.Class().Has(object.ClassPlayer) {
 		merchant, recipient = recipient, merchant
 	}
 	data := merchant.InitDataShopkeeper()
-	packet := BuildShopStartPacket50F0F0(merchant.TypeInd, s.ShopObjectName4E39F0(merchant), data.ShopText[:])
+	packet := BuildShopStartPacket50F0F0(merchant.TypeInd, s.LocalizedObjectDisplayName_4E39F0(merchant), data.ShopText[:])
 	update := (*PlayerUpdateData)(recipient.UpdateData)
 	return s.QueueSequencedImportantPacket_4E5390(int(update.Player.PlayerInd), packet[:], nil, 1)
 }

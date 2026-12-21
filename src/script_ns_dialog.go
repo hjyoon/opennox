@@ -104,7 +104,7 @@ func (s *Server) sendScriptStoryDialog_548DE0(player, npc *server.Object, voice 
 	packet[0] = byte(netmsg.MSG_DIALOG)
 	packet[1] = 3
 	copy(packet[2:34], story)
-	titleWords := utf16.Encode([]rune(s.ShopObjectName4E39F0(npc)))
+	titleWords := utf16.Encode([]rune(s.LocalizedObjectDisplayName_4E39F0(npc)))
 	for i, word := range titleWords[:min(len(titleWords), 31)] {
 		binary.LittleEndian.PutUint16(packet[34+2*i:], word)
 	}

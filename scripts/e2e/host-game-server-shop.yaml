@@ -10,13 +10,13 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game server shop": 7aee00bfb0e72b657f3c5ad19d1a000c86da7373f647bac09031ef458df15b6c
-      "host game server shop buy mode": 65a36a2aa90abaeb136425c2bf94bb46277c2178a0a78a790b8a803a363bd8e7
-      "host game server shop purchased": 42af72f6e105e82f37e774d78d15fcb5500220b266b3012669276963d1113b48
-      "host game server shop sell quote": 70dfd02f091e76f570e4dfff12786598f2bce6f09101fffab7542b8d5cfee848
-      "host game server shop sold": c96f01f7b5e090ca200a3d483b6ce6f21c0bc61b57e98a27fbd24fec2d883f11
-      "host game server shop repair quote": c95b43a78e2bedb262b535762b8b79f154e22b97ae7ddc69dda2d2bd748ac73f
-      "host game server shop repaired": e021db66d081280f86e31c8034a162a65375549806ea955fc8f0c38509a60a10
+      "host game server shop": 523061076176b94446a9580bbff7b1db0988a87ca98a2ec970e6ac7e4726a0bd
+      "host game server shop buy mode": 68701f5ed79002c778f35ea4cbec7f206ad885a25066614323a4aab6aecfdaed
+      "host game server shop purchased": 63088b83f7ea624be51f00cfe0a6bcf2190bed67c371e2e4a769e9bc6c8752a6
+      "host game server shop sell quote": 1516d887fc89b5abed1b891956b4496a7d90a663c900ddff13ff017b473d6498
+      "host game server shop sold": 9d58904768515d3dff6f5c2b7939a4b1bcc84923c44122179840c145733e6dde
+      "host game server shop repair quote": 740e287cbecc43e49685bd977dcaddccbb2c858f1ecd6b0e81877a7c413a04e9
+      "host game server shop repaired": d86f55e6b43962301f10872037a61875a7ae14639277c60edcc79413841698e8
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -26,34 +26,13 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game server shop": 8d2f9fc80f8f46836e2aa8e02a3a5a005a0587feb07b8d0be67fcfddede9b1c4
-      "host game server shop buy mode": c235d3f99f80ccd15ad2db965d200bdcca015ed252a39027e91c9e016d0a0896
-      "host game server shop purchased": 5f0846fbcaa8756c3223389c6b3e22acb458af6f2f4c4c92e73e6907b2943b09
-      "host game server shop sell quote": 616f56b19b2377aa1d38c738e9fdf82110346bfff9f0df64d71fb4558638bf92
-      "host game server shop sold": 7be5a5e5d02d05e9cab0f5c3cb23bde0e6b38c29eed9b1a65dbf54e68dbd2c62
-      "host game server shop repair quote": 953882557d68f0f2cf937874ac936798ac3ea54a32e65c2f2db21996075582cd
-      "host game server shop repaired": 553edecec2b69ad4cbe5c07526ac414b20cacebcb1932a2b30878d9bbffa2a7d
-# Earlier text-only references.
-  - text-id: Briefing:WarriorChapterBegin1
-    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
-    frames:
-      "host game server shop": 614e365f384223cb698004cd1ac651184e8f790df2cbdd9ef3b7bd84b01f68cb
-      "host game server shop buy mode": 8b2764b07cbe88b3cc7db8cfea44f31173bac5809345a6009c7d56b49b294765
-      "host game server shop purchased": adec3e1fa8778a9b2eb4ebc24f94cbb82250dc06dc56a0166adae791c516a543
-      "host game server shop sell quote": 91804ca73a4b5a65a95781166f37df03845395b44c9d18f4394bea062e1841b1
-      "host game server shop sold": facdd0a8c1e6ea4eb4428d0ae2ece2b2a2ceeca6bd0c22e203f4d2cb924399fa
-      "host game server shop repair quote": 7b0337704a7210988a687f65a682de12750a742178ca69046e20b70b990e2ecf
-      "host game server shop repaired": 9acc475e44c3f4b14312bf1df119095f0e00f7beaf493d4e75462a69fa51705f
-  - text-id: Briefing:WarriorChapterBegin1
-    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
-    frames:
-      "host game server shop": ce20c9b5e77d6e322d2ebecbeb9098a8a873cb123c8d2230157d6c81b0494e7e
-      "host game server shop buy mode": 51abc7b22cd6349dfd7006aa567e9751e5fbe0245eb0499c8de466f380d183d8
-      "host game server shop purchased": 8c00e9cc04db458b9a774562b7798a769054c87cc02ae0277cb09b143277281b
-      "host game server shop sell quote": bf29da1b6c5c561e203c0ed0066cfd7d0928d3744bf18b61ea00fcf82846b8c9
-      "host game server shop sold": 754f97624c6ae3af039f5d7d33fcf7dd9de50b7d90cf98f1e38fb8e85d51cc29
-      "host game server shop repair quote": 7a7084d283094efe4b2ef2c599a52eb5833515c1fed59058c976655c752d4529
-      "host game server shop repaired": bba9c930d945b34c532d08a0f719914857082587208d1bd996e2d01086efb532
+      "host game server shop": 2f49b34696200b7de9b944ecc1c4a7a857463186ea5a1e4916d5fa02d7aca592
+      "host game server shop buy mode": 86ed57f3b40af94f08b20cc24633bfef0dfa5c4a36b4fac68dbbd5ca3bf501fa
+      "host game server shop purchased": ee1194eaf543b97aa72c30b1fa388019e286b8bbca51fd3e5456cc4271a11718
+      "host game server shop sell quote": c0cf37891af32564373b3a70092269aee66443f6241f80de14031633c16a985a
+      "host game server shop sold": 7927125b5733687d5e4c9c547b615529bff45d9cf5d4f07b052abf6ddc5e5653
+      "host game server shop repair quote": 35774e91beb56623c24e2e8f113be70f1132dd7c73adcc93844d5691d9d7e0af
+      "host game server shop repaired": d978e1199aacec28e657274a4fce653ee79812c4f84c1a5a8b4ab52232bdd527
 
 steps:
   - action: slow

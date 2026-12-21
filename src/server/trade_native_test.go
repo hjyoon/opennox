@@ -168,24 +168,22 @@ func TestShopkeeperInitDataLayout50E970(t *testing.T) {
 	}
 }
 
-func TestShopObjectNameKey4E39F0(t *testing.T) {
+func TestObjectDisplayNameKey_4E3A07(t *testing.T) {
 	tests := []struct {
-		objectID string
-		typeID   string
-		want     string
+		id, want string
 	}{
-		{objectID: "MapGroup:Inn_Keeper", typeID: "Shopkeeper", want: "NPC:InnKeeper"},
-		{objectID: "Inn_Keeper", typeID: "Shopkeeper", want: "NPC:InnKeeper"},
-		{typeID: "Shop_keeper", want: "NPC:Shopkeeper"},
+		{id: "MapGroup:Inn_Keeper", want: "NPC:InnKeeper"},
+		{id: "Inn_Keeper", want: "NPC:InnKeeper"},
+		{id: "Shop_keeper", want: "NPC:Shopkeeper"},
 	}
 	for _, tc := range tests {
-		if got := shopObjectNameKey4E39F0(tc.objectID, tc.typeID); got != tc.want {
-			t.Errorf("shopObjectNameKey4E39F0(%q, %q) = %q, want %q", tc.objectID, tc.typeID, got, tc.want)
+		if got := objectDisplayNameKey_4E3A07(tc.id); got != tc.want {
+			t.Errorf("objectDisplayNameKey_4E3A07(%q) = %q, want %q", tc.id, got, tc.want)
 		}
 	}
 }
 
-func TestShopObjectNameKey4E39F0KeepsNativePointer(t *testing.T) {
+func TestObjectDisplayNameKey_4E3A07KeepsNativePointer(t *testing.T) {
 	id, freeID := alloc.CStringHigh("MapGroup:Inn_Keeper")
 	defer freeID()
 	obj, freeObj := alloc.NewHigh(Object{})
@@ -194,7 +192,7 @@ func TestShopObjectNameKey4E39F0KeepsNativePointer(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= uintptr(^uint32(0)) {
 		t.Fatalf("test object address = %#x, want native high address", uintptr(unsafe.Pointer(obj)))
 	}
-	if got := shopObjectNameKey4E39F0(obj.ID(), "ignored"); got != "NPC:InnKeeper" {
+	if got := objectDisplayNameKey_4E3A07(obj.ID()); got != "NPC:InnKeeper" {
 		t.Fatalf("native object name key = %q, want NPC:InnKeeper", got)
 	}
 }

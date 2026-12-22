@@ -166,7 +166,7 @@ func TestParticleRegistrationOriginal4B01B0HeadlessRealType1(t *testing.T) {
 					if seed == 0x8000 {
 						initial = [7][3]int32{{48, 60, -24585}, {107, 1, -24669}, {-164, 95, -25091}, {-25, 49, -30230}, {-101, 58, -27270}, {-121, 9, -27571}, {-251, 67, -24897}}
 					}
-					owner.newPartfxT1(&packetParticleFx{dr: dr, cnt: count, max: 128})
+					owner.spawnRisingWhiteParticles_4AEF80(&spriteParticleEffect{drawable: dr, count: count, limit: 128})
 					if len(owner.byHandle) != count {
 						t.Fatalf("actual type-1 emitter created %d active slots, original count=%d; no forced C() registration", len(owner.byHandle), count)
 					}

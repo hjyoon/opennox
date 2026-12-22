@@ -135,15 +135,6 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_REPORT_INVENTORY_LOADED:
 		legacy.ResetInventoryScrollWhenClosed_467CA0()
 		return 1
-	case netmsg.MSG_FX_PARTICLEFX:
-		if len(data) < 14 {
-			return -1
-		}
-		if nox_client_isConnected() {
-			dr := c.Objs.ByNetCode(binary.LittleEndian.Uint16(data[8:]))
-			c.r.partfx.onParticleFx(data[1], dr, int(binary.LittleEndian.Uint16(data[2:])), binary.LittleEndian.Uint16(data[4:]) != 0, int(binary.LittleEndian.Uint16(data[6:])))
-		}
-		return 14
 	case netmsg.MSG_IMPORTANT:
 		return c.acknowledgeServerImportantPacket_48FA25(ind, data, timestamps.reconstructedFrame)
 	case netmsg.MSG_MAP_SEND_START:

@@ -509,13 +509,13 @@ func (pfx *partFXes) emitFadingParticle_4AF600(t *particleEmitter) bool {
 
 // sampleSourcePixels_4AF690 counts the opaque runs, then samples them in row
 // order. GAME.EXE reads four DWORDs and skips one byte at PE32 0x0AF6B2–0x0AF6DB.
-func (fx *packetParticleFx) sampleSourcePixels_4AF690(emit func(image.Point)) {
+func (fx *spriteParticleEffect) sampleSourcePixels_4AF690(emit func(image.Point)) {
 	const spriteHeaderBytes = 17
-	pixels := fx.img.Pixdata()
+	pixels := fx.sourceImage.Pixdata()
 	if len(pixels) < spriteHeaderBytes {
 		return
 	}
-	offset, size, _ := fx.img.Meta()
+	offset, size, _ := fx.sourceImage.Meta()
 	if size.X <= 0 || size.Y <= 0 {
 		return
 	}
@@ -526,8 +526,8 @@ func (fx *packetParticleFx) sampleSourcePixels_4AF690(emit func(image.Point)) {
 	}) {
 		return
 	}
-	originX, originY := int32(fx.pos.X)+int32(offset.X), int32(fx.pos.Y)+int32(offset.Y)
-	requested := int32(fx.cnt)
+	originX, originY := int32(fx.imageOrigin.X)+int32(offset.X), int32(fx.imageOrigin.Y)+int32(offset.Y)
+	requested := int32(fx.count)
 	accumulator := requested
 	walkParticleSpriteRuns_4AF6F5(runs, size, func(x, y, count int) {
 		for pixel := range count {
@@ -576,54 +576,50 @@ func walkParticleSpriteRuns_4AF6F5(runs []byte, size image.Point, visit func(x, 
 	return true
 }
 
-type packetParticleFx struct {
-	dr   *client.Drawable    // 0
-	img  *noxrender.Image    // 1
-	vp   *noxrender.Viewport // 2
-	pos  image.Point         // 3
-	cnt  int                 // 5
-	flag bool                // 6
-	max  int                 // 7
+type spriteParticleEffect struct {
+	drawable     *client.Drawable    // PE32 +0x00.
+	sourceImage  *noxrender.Image    // PE32 +0x04.
+	viewport     *noxrender.Viewport // PE32 +0x08.
+	imageOrigin  image.Point         // PE32 +0x0C.
+	count        int                 // PE32 +0x14.
+	paletteIndex uint16              // PE32 +0x18, widened from the packet WORD.
+	limit        int                 // PE32 +0x1C. Lifetime or spawn limit, depending on the effect.
 }
 
-func (pfx *partFXes) onParticleFx(code byte, dr *client.Drawable, cnt int, flag bool, max int) {
-	fx := &packetParticleFx{
-		dr:   dr,
-		cnt:  cnt,
-		flag: flag,
-		max:  max,
-	}
+// spawnSpriteParticleEffect_492599 follows the seven effect targets in the
+// GAME.EXE dispatch table at 00494614.
+func (pfx *partFXes) spawnSpriteParticleEffect_492599(code byte, effect spriteParticleEffect) {
 	switch code {
 	case 0:
-		pfx.newPartfxT0(fx)
+		pfx.spawnSampledOrangeGlows_4AEEA0(&effect)
 	case 1:
-		pfx.newPartfxT1(fx)
+		pfx.spawnRisingWhiteParticles_4AEF80(&effect)
 	case 2:
-		pfx.newPartfxT2(fx)
+		pfx.spawnWhiteAndYellowParticles_4AF0F0(&effect)
 	case 3:
-		pfx.newPartfxT3(fx)
+		pfx.spawnConvergingSpriteGlows_4AF2A0(&effect)
 	case 4:
-		pfx.newPartfxT4(fx)
+		pfx.spawnSampledWhiteParticles_4AF3D0(&effect)
 	case 5:
-		pfx.newPartfxT5(fx)
+		pfx.startYellowParticleTrail_4AF450(&effect)
 	case 6:
-		pfx.newPartfxT6(fx)
+		pfx.startFadingParticleTrail_4AF5A0(&effect)
 	}
 }
 
-func (fx *packetParticleFx) loadSourceImage_4AF8C0() {
-	fx.img = noxClient.r.Bag.AsImage(noxrender.ImageHandle(fx.dr.LastDrawnImage))
+func (fx *spriteParticleEffect) loadSourceImage_4AF8C0(bag *noxrender.RenderSprites) {
+	fx.sourceImage = bag.AsImage(noxrender.ImageHandle(fx.drawable.LastDrawnImage))
 }
 
 // setSourceImagePosition_4AF890 subtracts the anchor bytes at drawable +0x00
 // and +0x01 and the signed offsets at +0x68 and +0x6A. GAME.EXE PE32
 // file offset 0x0AF890.
-func (fx *packetParticleFx) setSourceImagePosition_4AF890() {
-	dr := fx.dr
+func (fx *spriteParticleEffect) setSourceImagePosition_4AF890() {
+	dr := fx.drawable
 	anchor := dr.ImageAnchorAndBoundsFlag
 	anchorX, anchorY := int32(byte(anchor)), int32(byte(anchor>>8))
 	pos := dr.Pos()
-	fx.pos = image.Pt(
+	fx.imageOrigin = image.Pt(
 		int(int32(pos.X)-anchorX),
 		int(int32(pos.Y)-anchorY-int32(int16(dr.SpriteZOffset))-int32(dr.Z())),
 	)
@@ -660,10 +656,10 @@ func (pfx *partFXes) particleRandInt_48C5E0(minimum, maximum int) int {
 	return int(int32(low + uint32((uint64(span)*uint64(state))>>32)))
 }
 
-func (pfx *partFXes) newPartfxT0(fx *packetParticleFx) {
+func (pfx *partFXes) spawnSampledOrangeGlows_4AEEA0(fx *spriteParticleEffect) {
 	r := pfx.r
-	fx.loadSourceImage_4AF8C0()
-	if fx.img == nil {
+	fx.loadSourceImage_4AF8C0(&r.Bag)
+	if fx.sourceImage == nil {
 		return
 	}
 	fx.setSourceImagePosition_4AF890()
@@ -674,13 +670,13 @@ func (pfx *partFXes) newPartfxT0(fx *packetParticleFx) {
 		r.Data().SetParticleRadius_434080(pfx.particleRandInt_48C5E0(2, 3))
 		rp := r.GetOrCreateParticle_4B0680(0, 0xFF)
 		z := pfx.particleRandInt_48C5E0(0, 40)
-		dur := pfx.particleRandInt_48C5E0(0, fx.max)
+		dur := pfx.particleRandInt_48C5E0(0, fx.limit)
 		p := pfx.newParticleEffect_4AF990(image.Pt(pt.X, pt.Y+z), z, dur, nil)
 		if p == nil {
 			return
 		}
 		p.rendPart = rp
-		p.setFollowDrawable_4AFB10(fx.dr)
+		p.setFollowDrawable_4AFB10(fx.drawable)
 		p.delayTicks = 50
 		p.velocityX16 = int(pfx.particleRandU16_48C610())
 		p.verticalAcceleration16 = math.MinInt16
@@ -703,11 +699,11 @@ func (pfx *partFXes) randPoint(minAngle, maxAngle, distance int, origin image.Po
 	return particleOffsetAtAngle_4AEDA0(pfx.particleRandInt_48C5E0(minAngle, maxAngle), distance).Add(origin)
 }
 
-func (pfx *partFXes) newPartfxT1(fx *packetParticleFx) {
-	dr := fx.dr
+func (pfx *partFXes) spawnRisingWhiteParticles_4AEF80(fx *spriteParticleEffect) {
+	dr := fx.drawable
 	pos := dr.Pos()
 	pfx.r.Data().SetColor2(nox_color_white_2523948)
-	for i := 0; i < fx.cnt; i++ {
+	for i := 0; i < fx.count; i++ {
 		p := pfx.newParticleEffect_4AF990(pos, 0, 128, nil)
 		if p == nil {
 			continue
@@ -747,16 +743,16 @@ func (pfx *partFXes) newPartfxT1(fx *packetParticleFx) {
 	}
 }
 
-func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
-	fx.loadSourceImage_4AF8C0()
-	if fx.img == nil {
+func (pfx *partFXes) spawnWhiteAndYellowParticles_4AF0F0(fx *spriteParticleEffect) {
+	fx.loadSourceImage_4AF8C0(&pfx.r.Bag)
+	if fx.sourceImage == nil {
 		return
 	}
 	fx.setSourceImagePosition_4AF890()
-	off, sz, _ := fx.img.Meta()
-	pos := fx.pos.Add(off)
+	off, sz, _ := fx.sourceImage.Meta()
+	pos := fx.imageOrigin.Add(off)
 	data := pfx.r.Data()
-	for remaining := fx.cnt - 1; remaining >= 0; remaining-- {
+	for remaining := fx.count - 1; remaining >= 0; remaining-- {
 		if remaining%2 != 0 {
 			data.SetColor2Packed(legacy.Get_nox_color_white_2523948())
 		} else {
@@ -764,12 +760,12 @@ func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
 		}
 		y := pos.Y + pfx.particleRandInt_48C5E0(-8, -2)
 		x := pfx.particleRandInt_48C5E0(pos.X+sz.X/2, pos.X+sz.X)
-		p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 0, fx.max, nil)
+		p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 0, fx.limit, nil)
 		if p == nil {
 			continue
 		}
 		p.pointSize = 2
-		p.setFollowDrawable_4AFB10(fx.dr)
+		p.setFollowDrawable_4AFB10(fx.drawable)
 		p.horizontalOffset = pfx.particleRandInt_48C5E0(-sz.X/2, sz.X/2)
 		p.horizontalVelocity = 0
 		p.updateFunc = func(fx *particleFx) bool {
@@ -804,26 +800,26 @@ func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
 	}
 }
 
-func (p *particleFx) updateRelPos(pt image.Point) {
+func (p *particleFx) setVelocityToward_4AFC90(pt image.Point) {
 	if p.ticksTotal != 0 {
 		p.velocityX16 = ((pt.X - p.pos.X) << 16) / p.ticksTotal
 		p.velocityY16 = ((pt.Y - p.pos.Y) << 16) / p.ticksTotal
 	}
 }
 
-func (pfx *partFXes) newPartfxT3(fx *packetParticleFx) {
-	fx.loadSourceImage_4AF8C0()
-	if fx.img == nil {
+func (pfx *partFXes) spawnConvergingSpriteGlows_4AF2A0(fx *spriteParticleEffect) {
+	r := pfx.r
+	fx.loadSourceImage_4AF8C0(&r.Bag)
+	if fx.sourceImage == nil {
 		return
 	}
 	fx.setSourceImagePosition_4AF890()
-	r := pfx.r
-	cl1 := noxcolor.RGB5551Color(64, 200, 64)
-	cl2 := noxcolor.RGB5551Color(64, 64, 255)
+	green := noxcolor.RGB5551Color(64, 200, 64)
+	blue := noxcolor.RGB5551Color(64, 64, 255)
 	fx.sampleSourcePixels_4AF690(func(pt image.Point) {
-		cl := cl1
-		if fx.flag {
-			cl = cl2
+		cl := green
+		if fx.paletteIndex != 0 {
+			cl = blue
 		}
 		c := noxrender.SplitColor(cl)
 		r.Data().SetParticleColor_433F10(noxrender.RGB{
@@ -832,18 +828,18 @@ func (pfx *partFXes) newPartfxT3(fx *packetParticleFx) {
 		r.Data().SetParticleRadius_434080(pfx.particleRandInt_48C5E0(2, 5))
 		rp := r.GetOrCreateParticle_4B0680(0, 0xFF)
 		pt2 := pfx.randPoint(0, 256, 120, pt)
-		p := pfx.newParticleEffect_4AF990(pt2, 0, pfx.particleRandInt_48C5E0(1, fx.max), nil)
+		p := pfx.newParticleEffect_4AF990(pt2, 0, pfx.particleRandInt_48C5E0(1, fx.limit), nil)
 		if p == nil {
 			return
 		}
 		p.attachParticleDrawable_4AFE20(particlefxObjName)
-		p.setFollowDrawable_4AFB10(fx.dr)
+		p.setFollowDrawable_4AFB10(fx.drawable)
 		p.rendPart = rp
-		p.updateRelPos(pt)
+		p.setVelocityToward_4AFC90(pt)
 	})
 }
 
-func (pfx *partFXes) newPartfxT4(fx *packetParticleFx) {
+func (pfx *partFXes) spawnSampledWhiteParticles_4AF3D0(fx *spriteParticleEffect) {
 	pfx.r.Data().SetColor2(nox_color_white_2523948)
 	fx.sampleSourcePixels_4AF690(func(pt image.Point) {
 		p := pfx.newParticleEffect_4AF990(pt, 0, pfx.particleRandInt_48C5E0(0, 100), nil)
@@ -853,7 +849,7 @@ func (pfx *partFXes) newPartfxT4(fx *packetParticleFx) {
 	})
 }
 
-func (pfx *partFXes) newPartfxT5(fx *packetParticleFx) {
+func (pfx *partFXes) startYellowParticleTrail_4AF450(fx *spriteParticleEffect) {
 	r := pfx.r
 	r.Data().SetParticleColor_433F10(noxrender.RGB{
 		R: 0x32, G: 0x32, B: 0x32,
@@ -864,18 +860,18 @@ func (pfx *partFXes) newPartfxT5(fx *packetParticleFx) {
 	if p == nil {
 		return
 	}
-	p.setFollowDrawable_4AFB10(fx.dr)
+	p.setFollowDrawable_4AFB10(fx.drawable)
 	p.rendPart = rp
-	pfx.registerParticleEmitter_4AFCF0(pfx.emitYellowTrailParticle_4AF4C0, p, 1, fx.max)
+	pfx.registerParticleEmitter_4AFCF0(pfx.emitYellowTrailParticle_4AF4C0, p, 1, fx.limit)
 }
 
-func (pfx *partFXes) newPartfxT6(fx *packetParticleFx) {
+func (pfx *partFXes) startFadingParticleTrail_4AF5A0(fx *spriteParticleEffect) {
 	p := pfx.newParticleEffect_4AF990(image.Point{}, 0, math.MaxInt32, nil)
 	if p == nil {
 		return
 	}
-	p.spriteViewport = fx.vp
-	p.setFollowDrawable_4AFB10(fx.dr)
+	p.spriteViewport = fx.viewport
+	p.setFollowDrawable_4AFB10(fx.drawable)
 	p.drawFunc = nil
 	p.updateFunc = nil
 	pfx.registerParticleEmitter_4AFCF0(pfx.emitFadingParticle_4AF600, p, 1, 500)

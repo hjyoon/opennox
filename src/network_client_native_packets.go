@@ -71,6 +71,8 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 		return c.handleDrawableElevationPacket_48EA70(data, true), true
 	case netmsg.MSG_CLIENT_PREDICT_LINEAR:
 		return c.handleClientPredictLinearPacketNative48EA70(data), true
+	case netmsg.MSG_FX_PARTICLEFX:
+		return c.receiveSpriteParticleFX_49251C(data), true
 	case netmsg.MSG_FX_PLASMA,
 		netmsg.MSG_FX_LIGHTNING,
 		netmsg.MSG_FX_ENERGY_BOLT,

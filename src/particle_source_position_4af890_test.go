@@ -28,10 +28,10 @@ func TestParticleSourcePosition4AF890(t *testing.T) {
 				Elevation:                uint16(tc.z),
 				SpriteZOffset:            uint16(tc.spriteZ),
 			}
-			fx := &packetParticleFx{dr: drawable}
+			fx := &spriteParticleEffect{drawable: drawable}
 			fx.setSourceImagePosition_4AF890()
-			if fx.pos != tc.want {
-				t.Errorf("origin = %v, want %v", fx.pos, tc.want)
+			if fx.imageOrigin != tc.want {
+				t.Errorf("origin = %v, want %v", fx.imageOrigin, tc.want)
 			}
 		})
 	}

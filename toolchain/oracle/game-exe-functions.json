@@ -48519,6 +48519,14 @@
       "executable_section": true
     },
     {
+      "name": "clientSpriteParticleDispatch_494614",
+      "address": "0x00494614",
+      "size": 28,
+      "sha256": "79671dd97a89f720dcba6128efae81dd4445706159d3257efd0ba836d70d6afe",
+      "purpose": "Seven effect destinations selected by MSG_FX_PARTICLEFX at packet offset 1. PE32 file offset 0x094614.",
+      "executable_section": true
+    },
+    {
       "name": "clientTeamMessageDispatch_494690",
       "address": "0x00494690",
       "size": 52,

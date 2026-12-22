@@ -43,7 +43,7 @@ func TestParticleSourcePixels4AF690(t *testing.T) {
 			data = append(data, tc.runs...)
 			sprite := noxrender.NewRawImage(3, data)
 			t.Cleanup(sprite.Free)
-			fx := packetParticleFx{img: sprite, pos: tc.origin, cnt: tc.count}
+			fx := spriteParticleEffect{sourceImage: sprite, imageOrigin: tc.origin, count: tc.count}
 			var got []image.Point
 			fx.sampleSourcePixels_4AF690(func(point image.Point) { got = append(got, point) })
 			if !slices.Equal(got, tc.points) {

@@ -162,7 +162,9 @@ func TestParticleRNG16Original48C610RealType1Consumption(t *testing.T) {
 					word = particleRNG16Word48C610(word)
 					dword = particleRNG32Word48C5E0(particleRNG32Word48C5E0(dword))
 				}
-				if !particleRNG16Recover48C610(t, func() { pfx.newPartfxT1(&packetParticleFx{dr: dr, cnt: count, max: 128}) }) {
+				if !particleRNG16Recover48C610(t, func() {
+					pfx.spawnRisingWhiteParticles_4AEF80(&spriteParticleEffect{drawable: dr, count: count, limit: 128})
+				}) {
 					return
 				}
 				if pfx.rand.u16 != word || pfx.rand.u32 != dword {

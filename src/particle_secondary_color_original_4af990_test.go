@@ -81,23 +81,23 @@ func TestParticleSecondaryColorOriginal4AF990(t *testing.T) {
 			const priorColor = 0x001f001f
 			data.SetColor2Packed(priorColor)
 			drawable := &client.Drawable{WorldPosition: image.Pt(80, 71)}
-			fx := &packetParticleFx{dr: drawable, pos: drawable.Pos(), cnt: tc.Count, max: 30}
+			fx := &spriteParticleEffect{drawable: drawable, imageOrigin: drawable.Pos(), count: tc.Count, limit: 30}
 			if tc.Image && (tc.Kind == "alternate" || tc.Kind == "sample") {
 				sprite := pfx.r.Bag.LoadExternalImage(3, spriteName)
 				if offset, size, ok := sprite.Meta(); !ok || offset != image.Pt(1, 0) || size != image.Pt(6, 1) {
 					t.Fatalf("source sprite offset=%v size=%v ok=%t", offset, size, ok)
 				}
-				fx.img = sprite
+				fx.sourceImage = sprite
 				drawable.LastDrawnImage = unsafe.Pointer(sprite.C())
 			}
 
 			switch tc.Kind {
 			case "once":
-				pfx.newPartfxT1(fx)
+				pfx.spawnRisingWhiteParticles_4AEF80(fx)
 			case "alternate":
-				pfx.newPartfxT2(fx)
+				pfx.spawnWhiteAndYellowParticles_4AF0F0(fx)
 			case "sample":
-				pfx.newPartfxT4(fx)
+				pfx.spawnSampledWhiteParticles_4AF3D0(fx)
 			case "trail":
 				emitter := &particleEmitter{controller: &particleFx{followDrawable: drawable}}
 				if !pfx.emitYellowTrailParticle_4AF4C0(emitter) {

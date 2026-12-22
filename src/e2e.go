@@ -4785,12 +4785,13 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 				e2eError(fmt.Errorf("Vampirism orb %d position = %v, outside target radius around %v", i, orb.WorldPosition, target))
 				return
 			}
-			payload := unsafe.Slice((*byte)(unsafe.Pointer(&orb.Union)), 15)
-			if binary.LittleEndian.Uint16(payload[0:2]) != uint16(origin.X) ||
-				binary.LittleEndian.Uint16(payload[2:4]) != uint16(origin.Y) ||
-				payload[11] < 6 || payload[11] > 12 || payload[12] < 3 || payload[12] > 10 ||
-				payload[13] != 0 || payload[14] != 0 {
-				e2eError(fmt.Errorf("Vampirism orb %d payload = %x, want destination %v and valid timing", i, payload, origin))
+			payload := orb.UnionGlowOrb()
+			destination := uint32(uint16(origin.X)) | uint32(uint16(origin.Y))<<16
+			travelSpeed := byte(payload.TravelSpeedWord >> 24)
+			glowRadius := byte(payload.RadiusAndFade)
+			if payload.DestinationXY != destination || travelSpeed < 6 || travelSpeed > 12 ||
+				glowRadius < 3 || glowRadius > 10 || payload.RadiusAndFade&0x00ffff00 != 0 {
+				e2eError(fmt.Errorf("Vampirism orb %d payload = %+v, want destination %v and valid timing", i, payload, origin))
 				return
 			}
 		}

@@ -7854,6 +7854,13 @@
       "purpose": "The client kick and timeout packet arms each call the corresponding notice and consume one byte."
     },
     {
+      "name": "handleVampirismFX_49213E",
+      "address": "0x0049213E",
+      "size": 181,
+      "sha256": "f62acf2bf4f6b7624064635b4f8458b7b394cc08ff624009def5c9c2156ff10b",
+      "purpose": "The eleven-byte Vampirism receiver arm resolves the HealOrb cache, counts orbs from the unsigned healed amount, and rereads the type and packed endpoints for the traveling-orb constructor. PE32 file offset 0x09213E."
+    },
+    {
       "name": "handleDeathRayFX_492820",
       "address": "0x00492820",
       "size": 420,

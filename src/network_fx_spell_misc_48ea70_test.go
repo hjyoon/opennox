@@ -37,29 +37,16 @@ func TestDecodeMiscSpellFXPackets48EA70(t *testing.T) {
 			}
 		}
 	})
-
-	t.Run("Vampirism", func(t *testing.T) {
-		data := []byte{0xa2, 0xff, 0xff, 0x00, 0x80, 0x34, 0x12, 0x78, 0x56, 0xcd, 0xab, 0xcc}
-		state, ok := decodeVampirismFXState48EA70(data)
-		if !ok || state.From != image.Pt(65535, 32768) || state.To != image.Pt(0x1234, 0x5678) || state.Amount != 0xabcd {
-			t.Fatalf("decoded state = %+v, ok=%t", state, ok)
-		}
-		for n := 0; n < 11; n++ {
-			if _, ok := decodeVampirismFXState48EA70(data[:n]); ok {
-				t.Fatalf("%d-byte Vampirism packet was accepted", n)
-			}
-		}
-	})
 }
 
-func TestVampirismFXOrbCount48EA70(t *testing.T) {
+func TestVampirismFXOrbCount_492166(t *testing.T) {
 	for _, tc := range []struct {
 		amount uint16
 		want   int
 	}{
 		{0, 1}, {3, 1}, {4, 2}, {27, 7}, {28, 8}, {31, 8}, {32, 8}, {math.MaxUint16, 8},
 	} {
-		if got := vampirismFXOrbCount48EA70(tc.amount); got != tc.want {
+		if got := vampirismFXOrbCount_492166(tc.amount); got != tc.want {
 			t.Errorf("amount %d produced %d orbs, want %d", tc.amount, got, tc.want)
 		}
 	}
@@ -220,7 +207,7 @@ func TestHandleArrowTrapFXNative48EA70Gates(t *testing.T) {
 	}
 }
 
-func TestHandleVampirismFXNative48EA70HighAddresses(t *testing.T) {
+func TestVampirismFXHighAddresses_49213E(t *testing.T) {
 	drawables := []*client.Drawable{new(client.Drawable), new(client.Drawable), new(client.Drawable)}
 	for _, dr := range drawables {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
@@ -249,10 +236,14 @@ func TestHandleVampirismFXNative48EA70HighAddresses(t *testing.T) {
 	}
 	data := []byte{0xa2, 100, 0, 200, 0, 44, 1, 144, 1, 8, 0, 0xcc}
 	before := append([]byte(nil), data...)
-	if got := handleVampirismFXNative48EA70(data, vampirismFXHooks48EA70{
+	var orbType int32
+	if got := handleVampirismFX_49213E(data, vampirismFXHooks49213E{
 		connected: func() bool { return true },
-		typeID:    func() int { return 77 },
-		random:    random,
+		orbType:   &orbType,
+		lookupType: func() int32 {
+			return 77
+		},
+		random: random,
 		spawn: func(typ int, pos image.Point) *client.Drawable {
 			if typ != 77 || pos != image.Pt(303, 398) {
 				t.Fatalf("spawn %d = type %d at %v, want type 77 at (303,398)", spawned, typ, pos)
@@ -287,17 +278,19 @@ func TestHandleVampirismFXNative48EA70HighAddresses(t *testing.T) {
 	}
 }
 
-func TestHandleVampirismFXNative48EA70GatesAndFailedSpawn(t *testing.T) {
+func TestVampirismFXGatesAndFailedSpawn_49213E(t *testing.T) {
 	data := []byte{0xa2, 1, 0, 2, 0, 3, 0, 4, 0, 0, 0}
-	for n := 0; n < 11; n++ {
-		if got := handleVampirismFXNative48EA70(data[:n], vampirismFXHooks48EA70{}); got != -1 {
+	for n := 0; n < vampirismFXPacketSize49213E; n++ {
+		if got := handleVampirismFX_49213E(data[:n], vampirismFXHooks49213E{}); got != -1 {
 			t.Fatalf("%d-byte packet consumed %d bytes, want -1", n, got)
 		}
 	}
 	called := false
-	if got := handleVampirismFXNative48EA70(data, vampirismFXHooks48EA70{
+	var orbType int32
+	if got := handleVampirismFX_49213E(data, vampirismFXHooks49213E{
 		connected: func() bool { return false },
-		typeID: func() int {
+		orbType:   &orbType,
+		lookupType: func() int32 {
 			called = true
 			return 0
 		},
@@ -305,9 +298,12 @@ func TestHandleVampirismFXNative48EA70GatesAndFailedSpawn(t *testing.T) {
 		t.Fatalf("disconnected result/callback = %d/%t, want 11/false", got, called)
 	}
 	var randomCalls [][2]int
-	if got := handleVampirismFXNative48EA70(data, vampirismFXHooks48EA70{
+	if got := handleVampirismFX_49213E(data, vampirismFXHooks49213E{
 		connected: func() bool { return true },
-		typeID:    func() int { return 1 },
+		orbType:   &orbType,
+		lookupType: func() int32 {
+			return 1
+		},
 		random: func(min, max int) int {
 			randomCalls = append(randomCalls, [2]int{min, max})
 			return min

@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"image"
 	"math"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 )
@@ -100,78 +99,6 @@ func handleArrowTrapFXNative48EA70(data []byte, hooks arrowTrapFXHooks48EA70) in
 	return 6
 }
 
-type vampirismFXState48EA70 struct {
-	From   image.Point
-	To     image.Point
-	Amount uint16
-}
-
-type vampirismFXHooks48EA70 struct {
-	connected func() bool
-	typeID    func() int
-	random    func(int, int) int
-	spawn     func(int, image.Point) *client.Drawable
-	activate  func(*client.Drawable)
-}
-
-func decodeVampirismFXState48EA70(data []byte) (vampirismFXState48EA70, bool) {
-	if len(data) < 11 {
-		return vampirismFXState48EA70{}, false
-	}
-	return vampirismFXState48EA70{
-		From: image.Pt(
-			int(binary.LittleEndian.Uint16(data[1:3])),
-			int(binary.LittleEndian.Uint16(data[3:5])),
-		),
-		To: image.Pt(
-			int(binary.LittleEndian.Uint16(data[5:7])),
-			int(binary.LittleEndian.Uint16(data[7:9])),
-		),
-		Amount: binary.LittleEndian.Uint16(data[9:11]),
-	}, true
-}
-
-func vampirismFXOrbCount48EA70(amount uint16) int {
-	count := int(amount >> 2)
-	if count > 7 {
-		count = 7
-	}
-	return count + 1
-}
-
-func setOrbFXPayloadNative48EA70(dr *client.Drawable, destination image.Point, radius, fade, mode byte) {
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&dr.Union)), 15)
-	binary.LittleEndian.PutUint16(payload[0:2], uint16(destination.X))
-	binary.LittleEndian.PutUint16(payload[2:4], uint16(destination.Y))
-	payload[11] = radius
-	payload[12] = fade
-	payload[13] = mode
-	payload[14] = mode
-}
-
-func handleVampirismFXNative48EA70(data []byte, hooks vampirismFXHooks48EA70) int {
-	state, ok := decodeVampirismFXState48EA70(data)
-	if !ok {
-		return -1
-	}
-	if !hooks.connected() {
-		return 11
-	}
-	typ := hooks.typeID()
-	for range vampirismFXOrbCount48EA70(state.Amount) {
-		radius := byte(hooks.random(6, 12))
-		dy := hooks.random(-20, 20)
-		dx := hooks.random(-20, 20)
-		dr := hooks.spawn(typ, state.To.Add(image.Pt(dx, dy)))
-		if dr == nil {
-			continue
-		}
-		setOrbFXPayloadNative48EA70(dr, state.From, radius, byte(hooks.random(3, 10)), 0)
-		hooks.activate(dr)
-	}
-	return 11
-}
-
 func (c *Client) handleDeltaZFXPacketNative48EA70(data []byte) int {
 	return handleDeltaZFXNative48EA70(data, deltaZFXHooks48EA70{
 		connected: nox_client_isConnected,
@@ -190,20 +117,6 @@ func (c *Client) handleArrowTrapFXPacketNative48EA70(data []byte) int {
 			}
 			return c.fxArrowTrapTypes
 		},
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
-	})
-}
-
-func (c *Client) handleVampirismFXPacketNative48EA70(data []byte) int {
-	return handleVampirismFXNative48EA70(data, vampirismFXHooks48EA70{
-		connected: nox_client_isConnected,
-		typeID: func() int {
-			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxVampirismType, "HealOrb", c.Things.IndByID,
-			)
-		},
-		random:   c.srv.Rand.Other.Int,
 		spawn:    c.LoadAndLinkDrawable_45A360,
 		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})

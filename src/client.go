@@ -107,7 +107,7 @@ type Client struct {
 	projectileTrailTypes          projectileTrailTypeCache
 	cloudParticleTypes            cloudParticleTypes
 	vortexSourceCache             vortexSourceCache
-	fxVampirismType               int
+	vampirismOrbType_6F9864       int32
 	fxDurationRayTypes            [7]int
 	durationRayTypes_712CB4       [12]int // GAME.EXE 0049C172 guards initialization of the constructor cache.
 	fxTurnUndeadType              int

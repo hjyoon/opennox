@@ -48,6 +48,14 @@ func game3EffectsRuntime() game3EffectServices {
 
 var game3EffectsFactory = game3EffectsRuntime
 
+// ResolveSummonBlueSparkType_715160 serves both summon drawing and cancellation.
+func ResolveSummonBlueSparkType_715160(lookup func(string) uint32) uint32 {
+	if worldWordStorage.summonBlueSparkTypeIndex_715160 == 0 {
+		worldWordStorage.summonBlueSparkTypeIndex_715160 = lookup("BlueSpark")
+	}
+	return worldWordStorage.summonBlueSparkTypeIndex_715160
+}
+
 // updateSparkBounce_4B69F0 applies the signed altitude and velocity update.
 func updateSparkBounce_4B69F0(d *client.Drawable, frame func() uint32) int16 {
 	v := d.VerticalSpeed

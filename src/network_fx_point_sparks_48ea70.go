@@ -50,7 +50,8 @@ func handlePointSparkFXNative48EA70(op netmsg.Op, data []byte, hooks pointSparkF
 	if !hooks.connected() {
 		return 5
 	}
-	spawnPointSparkFXNative48EA70(spec, readSignedProjectileFXPoint(data[1:5]), hooks)
+	pos := readSignedProjectileFXPoint(data[1:5])
+	spawnPointSparkFXNative48EA70(spec, hooks.typeID(spec), pos, hooks)
 	return 5
 }
 
@@ -63,11 +64,9 @@ func setSparkFrames_4996A5(effect *client.DrawableUnionSpark, minLife, maxLife i
 	effect.StartFrame = frame()
 }
 
-// spawnPointSparkFXNative48EA70 is shared by wire FX packets and local
-// effects such as SummonEffect. The legacy helper writes drawable state by
-// PE32 byte offsets, so all callers stay on this native-width path.
-func spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, pos image.Point, hooks pointSparkFXHooks48EA70) {
-	typ := hooks.typeID(spec)
+// spawnPointSparkFXNative48EA70 accepts the type selected by each caller
+// and writes the original 00499610 effect through native-width drawables.
+func spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, typ int, pos image.Point, hooks pointSparkFXHooks48EA70) {
 	for range spec.count {
 		dr := hooks.spawn(typ, pos)
 		if dr == nil {
@@ -90,7 +89,8 @@ func (c *Client) handlePointSparkFXPacketNative48EA70(op netmsg.Op, data []byte)
 }
 
 func (c *Client) spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, pos image.Point) {
-	spawnPointSparkFXNative48EA70(spec, pos, c.pointSparkFXHooksNative48EA70())
+	hooks := c.pointSparkFXHooksNative48EA70()
+	spawnPointSparkFXNative48EA70(spec, hooks.typeID(spec), pos, hooks)
 }
 
 func (c *Client) pointSparkFXHooksNative48EA70() pointSparkFXHooks48EA70 {

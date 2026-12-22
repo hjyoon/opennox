@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -21,9 +22,12 @@ func init() {
 
 type summonEffectDrawHooks4B7D00 struct {
 	frame       func() uint32
+	sparkType   func() uint32
 	animate     func(*client.Drawable) int
-	drawChild   func(*client.Drawable, byte) int
-	pointSpark  func(image.Point)
+	enableAlpha func(bool)
+	setAlpha    func(byte)
+	drawChild   func(*client.Drawable) int
+	pointSpark  func(uint32, image.Point)
 	trig        func(int) image.Point
 	deleteChild func(*client.Drawable)
 	deleteSelf  func(*client.Drawable)
@@ -33,9 +37,11 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 	if dr == nil {
 		return 0
 	}
-	now := hooks.frame()
+	originalPos, originalFrame := dr.WorldPosition, dr.AnimationFrame
+	anim := (*summonAnimateDrawData4B7D00)(dr.DrawData)
+	sparkType := hooks.sparkType()
 	data := dr.UnionSummon()
-	elapsed := now - dr.AnimationStartFrame
+	elapsed := hooks.frame() - dr.AnimationStartFrame
 	lifetime := uint32(data.Lifetime)
 	if elapsed >= lifetime {
 		if data.Child != nil {
@@ -46,24 +52,24 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 		return 0
 	}
 	if elapsed >= lifetime-1 {
-		hooks.pointSpark(dr.WorldPosition)
+		hooks.pointSpark(sparkType, dr.WorldPosition)
 	}
 
 	_ = hooks.animate(dr)
-	anim := (*summonAnimateDrawData4B7D00)(dr.DrawData)
 	if anim != nil && anim.frameCount != 0 {
-		originalPos := dr.WorldPosition
-		originalFrame := dr.AnimationFrame
 		phase := uint32(0)
 		for i := 0; i < 26; i++ {
 			if phase >= uint32(anim.frameCount) {
 				phase = 0
 			}
-			frame := (phase + now + dr.NetCode32) / (uint32(anim.frameDelay) + 1)
+			frame := (dr.NetCode32 + hooks.frame() + phase) / (uint32(anim.frameDelay) + 1)
 			dr.AnimationFrame = frame % uint32(anim.frameCount)
 			anim.animationKind = 5
 			off := hooks.trig(i)
-			dr.WorldPosition = originalPos.Add(image.Pt(2*off.X, 2*off.Y))
+			dr.WorldPosition = image.Pt(
+				int(int32(originalPos.X)+2*int32(off.X)),
+				int(int32(originalPos.Y)+2*int32(off.Y)),
+			)
 			if dr.WorldPosition.X >= 0 && dr.WorldPosition.X < 5888 && dr.WorldPosition.Y >= 0 && dr.WorldPosition.Y < 5888 {
 				_ = hooks.animate(dr)
 			}
@@ -75,8 +81,15 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 	}
 
 	if data.Child != nil {
-		alpha := byte(elapsed * 255 / lifetime)
-		_ = hooks.drawChild(data.Child, alpha)
+		hooks.enableAlpha(true)
+		// At 004B7E6C the x87 calculation reloads the frame and both
+		// animation inputs, then truncates after the division and scale.
+		delta := float64(hooks.frame()) - float64(dr.AnimationStartFrame)
+		ratio := legacycrt.Div53TowardZero(delta, float64(data.Lifetime))
+		alpha := byte(legacycrt.TruncateSignedQWORDLow(legacycrt.Mul53TowardZero(ratio, 255)))
+		hooks.setAlpha(alpha)
+		_ = hooks.drawChild(data.Child)
+		hooks.enableAlpha(false)
 	}
 	return 1
 }
@@ -84,20 +97,24 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewport) int {
 	return drawSummonEffect4B7D00(dr, summonEffectDrawHooks4B7D00{
 		frame: c.srv.Frame,
+		sparkType: func() uint32 {
+			return legacy.ResolveSummonBlueSparkType_715160(func(name string) uint32 {
+				return uint32(c.Things.IndByID(name))
+			})
+		},
 		animate: func(got *client.Drawable) int {
 			return legacy.Nox_thing_animate_draw(vp, got)
 		},
-		drawChild: func(child *client.Drawable, alpha byte) int {
-			draw := c.r.Data()
-			draw.SetAlphaEnabled(true)
-			draw.SetAlpha(alpha)
-			res := c.callDrawableDraw4B6B80(child, vp)
-			draw.SetAlphaEnabled(false)
-			return res
+		enableAlpha: func(enabled bool) {
+			c.r.Data().SetAlphaEnabled(enabled)
 		},
-		pointSpark: func(pos image.Point) {
-			c.spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, pos)
+		setAlpha: func(alpha byte) {
+			c.r.Data().SetAlpha(alpha)
 		},
+		drawChild: func(child *client.Drawable) int {
+			return c.callDrawableDraw4B6B80(child, vp)
+		},
+		pointSpark: c.spawnSummonBlueSparks_4B7D93,
 		trig: func(i int) image.Point {
 			off := uintptr(192092 + 80*i)
 			return image.Pt(
@@ -110,6 +127,10 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 		},
 		deleteSelf: c.DeleteDrawable_45A4E0,
 	})
+}
+
+func (c *Client) spawnSummonBlueSparks_4B7D93(typ uint32, pos image.Point) {
+	spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, int(int32(typ)), pos, c.pointSparkFXHooksNative48EA70())
 }
 
 func (c *Client) callSummonEffectDraw4B7D00(dr *client.Drawable, vp *noxrender.Viewport) (int, bool) {

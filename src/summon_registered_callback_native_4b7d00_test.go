@@ -30,7 +30,7 @@ import (
 
 const registeredSummonChild4B7D00 = "OPENNOX_TEST_REGISTERED_SUMMON_R178"
 
-var registeredSummonStyles4B7D00 = []string{"first", "half", "last", "expired", "zero-life", "frame-wrap", "clip", "outside"}
+var registeredSummonStyles4B7D00 = []string{"first", "one-third", "half", "last", "expired", "zero-life", "frame-wrap", "clip", "outside"}
 
 // The registered C entry must perform the same native image rendering and
 // lifecycle as the existing world dispatcher. Neither route's raster, pool,
@@ -220,18 +220,21 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	}
 	t.Cleanup(output.Close)
 	start, elapsed, lifetime := uint32(100), uint32(0), uint16(10)
+	var wantAlpha byte
 	pos := image.Pt(72, 72)
 	switch style {
+	case "one-third":
+		elapsed, lifetime, wantAlpha = 1, 3, 84
 	case "half":
-		elapsed = 5
+		elapsed, wantAlpha = 5, 127
 	case "last":
-		elapsed = 9
+		elapsed, wantAlpha = 9, 229
 	case "expired":
 		elapsed = 10
 	case "zero-life":
 		lifetime = 0
 	case "frame-wrap":
-		start, elapsed = 0xfffffffd, 5
+		start, elapsed, wantAlpha = 0xfffffffd, 5, 128
 	case "clip":
 		pos = image.Pt(0, 0)
 	case "outside":
@@ -292,7 +295,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		got := observation{Returned: result, Count: cl.Objs.Count, ListLength: len(cl.Objs.AllDrawables()), Pixels: slices.Clone(pix.Pix), Alpha: d.Alpha(), Data: registeredEffectBytes4B7540(anim), Draw: registeredEffectBytes4B7540(d), OtherRNG: int(s.Rand.Other.Index())}
 		live := elapsed < uint32(lifetime)
 		if live {
-			if result != 1 || parent.WorldPosition != pos || parent.AnimationFrame != 17 || anim.animationKind != 2 || parent.UnionSummon().Child != child || d.IsAlphaEnabled() || d.Alpha() != byte(elapsed*255/uint32(lifetime)) {
+			if result != 1 || parent.WorldPosition != pos || parent.AnimationFrame != 17 || anim.animationKind != 2 || parent.UnionSummon().Child != child || d.IsAlphaEnabled() || d.Alpha() != wantAlpha {
 				t.Fatal("live summon lost restored fields/child/alpha")
 			}
 			got.Graph = registeredSummonGraph4B7D00(t, c, parent, child)

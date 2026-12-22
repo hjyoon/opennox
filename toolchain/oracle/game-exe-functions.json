@@ -11487,6 +11487,13 @@
       "purpose": "Uses the same signed trail threshold, allocation and drawable ordering for WeakArrowTailLink and its own type cache. PE32 file offset 0x0B79D0."
     },
     {
+      "name": "drawSummonEffect_4B7D00",
+      "address": "0x004B7D00",
+      "size": 480,
+      "sha256": "498fb2bf3237c73d603b6e33450dc612fc778db4f988ece81acbceeaff5ef78b",
+      "purpose": "Draws the summon animation from the entry position, rereads the frame for each ring draw and computes child alpha with the x87 division and scale after enabling alpha. PE32 file offset 0x0B7D00."
+    },
+    {
       "name": "client_shield_type_cache_4B7F90",
       "address": "0x004B7F90",
       "size": 144,

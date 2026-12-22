@@ -30,7 +30,8 @@ func TestDrawSummonEffect4B7D00HighAddress(t *testing.T) {
 	animateCalls := 0
 	var childAlpha byte
 	got := drawSummonEffect4B7D00(parent, summonEffectDrawHooks4B7D00{
-		frame: func() uint32 { return 100 },
+		frame:     func() uint32 { return 100 },
+		sparkType: func() uint32 { return 7 },
 		animate: func(dr *client.Drawable) int {
 			animateCalls++
 			if dr != parent {
@@ -41,14 +42,15 @@ func TestDrawSummonEffect4B7D00HighAddress(t *testing.T) {
 			}
 			return 1
 		},
-		drawChild: func(dr *client.Drawable, alpha byte) int {
+		enableAlpha: func(bool) {},
+		setAlpha:    func(alpha byte) { childAlpha = alpha },
+		drawChild: func(dr *client.Drawable) int {
 			if dr != child {
 				t.Fatalf("draw child = %p, want %p", dr, child)
 			}
-			childAlpha = alpha
 			return 1
 		},
-		pointSpark: func(image.Point) { t.Fatal("non-final frame emitted sparks") },
+		pointSpark: func(uint32, image.Point) { t.Fatal("non-final frame emitted sparks") },
 		trig: func(i int) image.Point {
 			return image.Pt(i%3-1, 1-i%3)
 		},
@@ -72,20 +74,24 @@ func TestDrawSummonEffect4B7D00FinalAndExpired(t *testing.T) {
 	parent.UnionSummon().Child = child
 	parent.UnionSummon().Lifetime = 10
 	sparks, childDraws := 0, 0
+	var childAlpha byte
 	hooks := summonEffectDrawHooks4B7D00{
-		frame:   func() uint32 { return 109 },
-		animate: func(*client.Drawable) int { return 1 },
-		drawChild: func(got *client.Drawable, alpha byte) int {
+		frame:       func() uint32 { return 109 },
+		sparkType:   func() uint32 { return 7 },
+		animate:     func(*client.Drawable) int { return 1 },
+		enableAlpha: func(bool) {},
+		setAlpha:    func(alpha byte) { childAlpha = alpha },
+		drawChild: func(got *client.Drawable) int {
 			childDraws++
-			if got != child || alpha != 229 {
-				t.Fatalf("final child draw = %p alpha %d", got, alpha)
+			if got != child || childAlpha != 229 {
+				t.Fatalf("final child draw = %p alpha %d", got, childAlpha)
 			}
 			return 1
 		},
-		pointSpark: func(pos image.Point) {
+		pointSpark: func(typ uint32, pos image.Point) {
 			sparks++
-			if pos != image.Pt(20, 30) {
-				t.Fatalf("spark position = %v", pos)
+			if typ != 7 || pos != image.Pt(20, 30) {
+				t.Fatalf("spark type and position = %d at %v", typ, pos)
 			}
 		},
 		trig:        func(int) image.Point { return image.Point{} },
@@ -98,9 +104,9 @@ func TestDrawSummonEffect4B7D00FinalAndExpired(t *testing.T) {
 
 	deletedChild, deletedSelf := 0, 0
 	hooks.frame = func() uint32 { return 110 }
-	hooks.pointSpark = func(image.Point) { t.Fatal("expired frame emitted sparks") }
+	hooks.pointSpark = func(uint32, image.Point) { t.Fatal("expired frame emitted sparks") }
 	hooks.animate = func(*client.Drawable) int { t.Fatal("expired frame animated"); return 0 }
-	hooks.drawChild = func(*client.Drawable, byte) int { t.Fatal("expired frame drew child"); return 0 }
+	hooks.drawChild = func(*client.Drawable) int { t.Fatal("expired frame drew child"); return 0 }
 	hooks.deleteChild = func(got *client.Drawable) {
 		deletedChild++
 		if got != child {

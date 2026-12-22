@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"image"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -58,11 +57,10 @@ func handlePointSpriteFXNative48EA70(op netmsg.Op, data []byte, hooks pointSprit
 	if !hooks.connected() {
 		return 5
 	}
-	pos := image.Pt(
-		int(int16(binary.LittleEndian.Uint16(data[1:3]))),
-		int(int16(binary.LittleEndian.Uint16(data[3:5])))+spec.yoff,
-	)
-	if dr := hooks.spawn(hooks.typeID(spec), pos); dr != nil {
+	typ := hooks.typeID(spec)
+	pos := readSignedProjectileFXPoint(data[1:5])
+	pos.Y += spec.yoff
+	if dr := hooks.spawn(typ, pos); dr != nil {
 		hooks.activate(dr)
 	}
 	return 5
@@ -73,7 +71,7 @@ func (c *Client) handlePointSpriteFXPacketNative48EA70(op netmsg.Op, data []byte
 		connected: nox_client_isConnected,
 		typeID: func(spec pointSpriteFXSpec48EA70) int {
 			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxPointSpriteTypes[spec.cache],
+				&c.pointSpriteTypes_6F987C[spec.cache],
 				spec.name,
 				c.Things.IndByID,
 			)

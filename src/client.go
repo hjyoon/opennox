@@ -95,9 +95,8 @@ type Client struct {
 	previousQualityViewY_6E0104   int32 // GAME.EXE 00476673 saves the viewport Y as a DWORD.
 	savedHighResFloors_6E008C     int
 	savedHighResFrontWalls_6E0090 int
-	fxSmokeBlastSmokeType         int
-	fxSmokeBlastPuffType          int
-	fxPointSpriteTypes            [pointSpriteFXTypeCount48EA70]int
+	smokeBlastTypes               smokeBlastFXTypes
+	pointSpriteTypes_6F987C       [pointSpriteFXTypeCount48EA70]int
 	sparkExplosionTypes           sparkExplosionFXTypes
 	fxManaBombCancelType          int
 	greenBoltType_6F9860          int

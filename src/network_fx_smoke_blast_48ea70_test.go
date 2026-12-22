@@ -10,21 +10,8 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func TestDecodeSmokeBlastState48EA70PacketWidth(t *testing.T) {
-	data := []byte{0x8a, 0x00, 0x80, 0xff, 0x7f, 0xaa, 0xbb}
-	state, ok := decodeSmokeBlastState48EA70(data)
-	if !ok || state.Pos != image.Pt(-32768, 32767) {
-		t.Fatalf("decoded state = %+v, ok=%t", state, ok)
-	}
-	for n := 0; n < 5; n++ {
-		if _, ok := decodeSmokeBlastState48EA70(data[:n]); ok {
-			t.Fatalf("%d-byte smoke-blast packet was accepted", n)
-		}
-	}
-}
-
 func TestResolveSmokeBlastTypesNative48EA70Cache(t *testing.T) {
-	var smoke, puff int
+	var types smokeBlastFXTypes
 	var calls []string
 	lookup := func(name string) int {
 		calls = append(calls, name)
@@ -33,11 +20,14 @@ func TestResolveSmokeBlastTypesNative48EA70Cache(t *testing.T) {
 		}
 		return 42
 	}
-	if gotSmoke, gotPuff := resolveSmokeBlastTypesNative48EA70(&smoke, &puff, lookup); gotSmoke != 41 || gotPuff != 42 {
-		t.Fatalf("resolved types = (%d, %d), want (41, 42)", gotSmoke, gotPuff)
+	wantTypes := smokeBlastFXTypes{smokeType_6F9898: 41, puffType_6F9894: 42}
+	types.resolve_492D39(lookup)
+	if types != wantTypes {
+		t.Fatalf("resolved types = %+v, want %+v", types, wantTypes)
 	}
-	if gotSmoke, gotPuff := resolveSmokeBlastTypesNative48EA70(&smoke, &puff, lookup); gotSmoke != 41 || gotPuff != 42 {
-		t.Fatalf("cached types = (%d, %d), want (41, 42)", gotSmoke, gotPuff)
+	types.resolve_492D39(lookup)
+	if types != wantTypes {
+		t.Fatalf("cached types = %+v, want %+v", types, wantTypes)
 	}
 	if want := []string{"Smoke", "Puff"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("type lookups = %v, want %v", calls, want)
@@ -45,7 +35,8 @@ func TestResolveSmokeBlastTypesNative48EA70Cache(t *testing.T) {
 }
 
 func TestResolveSmokeBlastTypesNative48EA70RetriesZeroSmoke(t *testing.T) {
-	var smoke, puff, calls int
+	var types smokeBlastFXTypes
+	var calls int
 	lookup := func(name string) int {
 		calls++
 		if name == "Puff" {
@@ -53,8 +44,8 @@ func TestResolveSmokeBlastTypesNative48EA70RetriesZeroSmoke(t *testing.T) {
 		}
 		return 0
 	}
-	resolveSmokeBlastTypesNative48EA70(&smoke, &puff, lookup)
-	resolveSmokeBlastTypesNative48EA70(&smoke, &puff, lookup)
+	types.resolve_492D39(lookup)
+	types.resolve_492D39(lookup)
 	if calls != 4 {
 		t.Fatalf("type lookups = %d, want 4 when Smoke remains unresolved", calls)
 	}
@@ -67,12 +58,13 @@ func TestHandleSmokeBlastNative48EA70Disconnected(t *testing.T) {
 			calls = append(calls, "connected")
 			return false
 		},
-		types: func() (int, int) {
-			calls = append(calls, "types")
-			return 0, 0
+		lookup: func(name string) int {
+			calls = append(calls, "lookup:"+name)
+			return 0
 		},
 	}
-	if got := handleSmokeBlastNative48EA70([]byte{0x8a, 1, 0, 2, 0, 0x99}, hooks); got != 5 {
+	var types smokeBlastFXTypes
+	if got := handleSmokeBlastNative48EA70([]byte{0x8a, 1, 0, 2, 0, 0x99}, &types, hooks); got != 5 {
 		t.Fatalf("consumed bytes = %d, want 5", got)
 	}
 	if want := []string{"connected"}; !reflect.DeepEqual(calls, want) {
@@ -85,16 +77,16 @@ func TestHandleSmokeBlastNative48EA70HighAddress(t *testing.T) {
 		smokeType = 41
 		puffType  = 42
 	)
-	base := image.Pt(-123, 321)
+	base := image.Pt(-32768, 32767)
 	randomValues := []int{1, -2, 5, 3, -4, 6, 5, -6, 7, 7, -8, 8, 9, -10, 9, 11, -12, 10}
 	wantPos := []image.Point{
 		base,
-		image.Pt(-125, 322),
-		image.Pt(-127, 324),
-		image.Pt(-129, 326),
-		image.Pt(-131, 328),
-		image.Pt(-133, 330),
-		image.Pt(-135, 332),
+		base.Add(image.Pt(-2, 1)),
+		base.Add(image.Pt(-4, 3)),
+		base.Add(image.Pt(-6, 5)),
+		base.Add(image.Pt(-8, 7)),
+		base.Add(image.Pt(-10, 9)),
+		base.Add(image.Pt(-12, 11)),
 	}
 	drawables := make([]*client.Drawable, len(wantPos))
 	indices := make(map[*client.Drawable]int, len(wantPos))
@@ -115,9 +107,12 @@ func TestHandleSmokeBlastNative48EA70HighAddress(t *testing.T) {
 			calls = append(calls, "connected")
 			return true
 		},
-		types: func() (int, int) {
-			calls = append(calls, "types")
-			return smokeType, puffType
+		lookup: func(name string) int {
+			calls = append(calls, "lookup:"+name)
+			if name == "Smoke" {
+				return smokeType
+			}
+			return puffType
 		},
 		spawn: func(typ int, pos image.Point) *client.Drawable {
 			calls = append(calls, fmt.Sprintf("spawn:%d:%d:%d", typ, pos.X, pos.Y))
@@ -154,9 +149,10 @@ func TestHandleSmokeBlastNative48EA70HighAddress(t *testing.T) {
 		},
 	}
 
-	data := []byte{0x8a, 0x85, 0xff, 0x41, 0x01, 0xaa, 0xbb}
+	data := []byte{0x8a, 0x00, 0x80, 0xff, 0x7f, 0xaa, 0xbb}
 	before := append([]byte(nil), data...)
-	if got := handleSmokeBlastNative48EA70(data, hooks); got != 5 {
+	var types smokeBlastFXTypes
+	if got := handleSmokeBlastNative48EA70(data, &types, hooks); got != 5 {
 		t.Fatalf("consumed bytes = %d, want 5", got)
 	}
 	if spawnIndex != len(drawables) || randomIndex != len(randomValues) {
@@ -178,7 +174,7 @@ func TestHandleSmokeBlastNative48EA70HighAddress(t *testing.T) {
 		t.Fatalf("packet mutated: got %x, want %x", data, before)
 	}
 
-	wantCalls := []string{"connected", "types", "spawn:41:-123:321", "activate:0"}
+	wantCalls := []string{"connected", "lookup:Smoke", "lookup:Puff", "spawn:41:-32768:32767", "activate:0"}
 	for i := 1; i < len(drawables); i++ {
 		wantCalls = append(wantCalls,
 			"random:-15:15",
@@ -200,7 +196,6 @@ func TestHandleSmokeBlastNative48EA70NilPuffsSkipZRandom(t *testing.T) {
 	activateCalls := 0
 	hooks := smokeBlastHooks48EA70{
 		connected: func() bool { return true },
-		types:     func() (int, int) { return 41, 42 },
 		spawn: func(int, image.Point) *client.Drawable {
 			spawnCalls++
 			if spawnCalls == 1 {
@@ -222,7 +217,8 @@ func TestHandleSmokeBlastNative48EA70NilPuffsSkipZRandom(t *testing.T) {
 			}
 		},
 	}
-	if got := handleSmokeBlastNative48EA70([]byte{0x8a, 1, 0, 2, 0}, hooks); got != 5 {
+	types := smokeBlastFXTypes{smokeType_6F9898: 41, puffType_6F9894: 42}
+	if got := handleSmokeBlastNative48EA70([]byte{0x8a, 1, 0, 2, 0}, &types, hooks); got != 5 {
 		t.Fatalf("consumed bytes = %d, want 5", got)
 	}
 	if spawnCalls != 7 || randomCalls != 12 || activateCalls != 1 {
@@ -233,7 +229,7 @@ func TestHandleSmokeBlastNative48EA70NilPuffsSkipZRandom(t *testing.T) {
 func TestHandleSmokeBlastNative48EA70RejectsShortPacket(t *testing.T) {
 	data := []byte{0x8a, 1, 0, 2}
 	for n := 0; n <= len(data); n++ {
-		if got := handleSmokeBlastNative48EA70(data[:n], smokeBlastHooks48EA70{}); got != -1 {
+		if got := handleSmokeBlastNative48EA70(data[:n], nil, smokeBlastHooks48EA70{}); got != -1 {
 			t.Fatalf("%d-byte packet consumed bytes = %d, want -1", n, got)
 		}
 	}

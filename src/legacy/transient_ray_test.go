@@ -46,7 +46,7 @@ func TestTransientRayOrbSamplesYBeforeX(t *testing.T) {
 	GetServer = func() Server { return gameServer }
 	*orbType = 106
 
-	route := [4]uint16{89, 105, 20, 40}
+	route := [8]byte{89, 0, 105, 0, 20, 0, 40, 0}
 	maybeSpawnRayEndpointOrb_49BF33(healOrbTypeOffset_712CA8, &route, 8)
 	if want := image.Pt(39, 52); gameClient.spawn != want {
 		t.Fatalf("spawn position = %v, want original %v", gameClient.spawn, want)

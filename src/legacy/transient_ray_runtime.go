@@ -110,22 +110,41 @@ type TravelingOrbRuntime struct {
 // SpawnTravelingOrb_499490 creates an orb at the route's second point plus
 // the signed jitter and sends it toward the first point. GAME.EXE file offset 0x099490.
 func SpawnTravelingOrb_499490(typeID int, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte, runtime TravelingOrbRuntime) {
-	spawnPosition := image.Pt(int(offsetX+int32(route[2])), int(offsetY+int32(route[3])))
+	spawnTravelingOrbFromRoute_499490(typeID, func(index int) uint16 {
+		return route[index]
+	}, offsetX, offsetY, travelSpeed, fadeInterval, runtime)
+}
+
+// SpawnTravelingOrbFromPackedRoute_499490 reads the coordinates from their
+// unaligned little-endian representation in a ray packet.
+func SpawnTravelingOrbFromPackedRoute_499490(typeID int, route *[8]byte, offsetX, offsetY int32, travelSpeed, fadeInterval byte, runtime TravelingOrbRuntime) {
+	spawnTravelingOrbFromRoute_499490(typeID, func(index int) uint16 {
+		return binary.LittleEndian.Uint16(route[2*index:])
+	}, offsetX, offsetY, travelSpeed, fadeInterval, runtime)
+}
+
+func spawnTravelingOrbFromRoute_499490(typeID int, readCoordinate func(int) uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte, runtime TravelingOrbRuntime) {
+	spawnPosition := image.Pt(int(offsetX+int32(readCoordinate(2))), int(offsetY+int32(readCoordinate(3))))
 	if drawable := runtime.Spawn(typeID, spawnPosition); drawable != nil {
-		orb := initializeTravelingOrb_4994C3(drawable, (*[2]uint16)(route[:2]), travelSpeed)
+		destination := [2]uint16{readCoordinate(0), readCoordinate(1)}
+		orb := initializeTravelingOrb_4994C3(drawable, &destination, travelSpeed)
 		setTravelingOrbGlow_4994F5(orb, runtime.Radius(), fadeInterval)
 		runtime.Activate(drawable)
 	}
 }
 
 func spawnTravelingOrb_499490(typeID int32, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte) {
-	SpawnTravelingOrb_499490(int(typeID), route, offsetX, offsetY, travelSpeed, fadeInterval, TravelingOrbRuntime{
+	SpawnTravelingOrb_499490(int(typeID), route, offsetX, offsetY, travelSpeed, fadeInterval, clientTravelingOrbRuntime())
+}
+
+func clientTravelingOrbRuntime() TravelingOrbRuntime {
+	return TravelingOrbRuntime{
 		Spawn:  GetClient().LoadAndLinkDrawable_45A360,
 		Radius: func() byte { return byte(commonRandomIntMinMax(3, 10)) },
 		Activate: func(drawable *client.Drawable) {
 			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
 		},
-	})
+	}
 }
 
 func transientRayType(slot uintptr) uint32 {
@@ -167,13 +186,14 @@ func loadTransientRayTypes_49BDE5() {
 // maybeSpawnRayEndpointOrb_49BF33 rolls the spawn chance and draws the Y
 // offset before the X offset. GAME.EXE file offsets 0x09BF33, 0x09BF97,
 // 0x09C010 and 0x09C08E.
-func maybeSpawnRayEndpointOrb_49BF33(typeSlot uintptr, endpoints *[4]uint16, travelSpeed byte) {
+func maybeSpawnRayEndpointOrb_49BF33(typeSlot uintptr, route *[8]byte, travelSpeed byte) {
 	if commonRandomIntMinMax(0, 100) >= 50 {
 		return
 	}
 	offsetY := commonRandomIntMinMax(-20, 20)
 	offsetX := commonRandomIntMinMax(-20, 20)
-	spawnTravelingOrb_499490(int32(transientRayType(typeSlot)), endpoints, offsetX, offsetY, travelSpeed, 0)
+	typeID := int(int32(transientRayType(typeSlot)))
+	SpawnTravelingOrbFromPackedRoute_499490(typeID, route, offsetX, offsetY, travelSpeed, 0, clientTravelingOrbRuntime())
 }
 
 // spawnTransientRayFromPacket_49BDD0 decodes world endpoints and registers
@@ -183,12 +203,11 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 		return nil
 	}
 	loadTransientRayTypes_49BDE5()
-	var endpoints [4]uint16
-	for i := range endpoints {
-		endpoints[i] = binary.LittleEndian.Uint16(packet[1+2*i:])
-	}
-	startX, startY := int32(endpoints[0]), int32(endpoints[1])
-	endX, endY := int32(endpoints[2]), int32(endpoints[3])
+	route := (*[8]byte)(packet[1:])
+	startX := int32(binary.LittleEndian.Uint16(route[0:2]))
+	startY := int32(binary.LittleEndian.Uint16(route[2:4]))
+	endX := int32(binary.LittleEndian.Uint16(route[4:6]))
+	endY := int32(binary.LittleEndian.Uint16(route[6:8]))
 	midpointX, midpointY := startX+(endX-startX)/2, startY+(endY-startY)/2
 	var typeID int32
 	opcode := netmsg.Op(packet[0])
@@ -205,9 +224,12 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 		travelSpeed := byte(commonRandomIntMinMax(6, 12))
 		typeID = int32(transientRayType(orbRayTypeOffset_712C9C))
 		typeSlot := [...]uintptr{drainManaOrbTypeOffset_712CA4, charmOrbTypeOffset_712CAC, healOrbTypeOffset_712CA8}[opcode-netmsg.MSG_FX_DRAIN_MANA]
-		maybeSpawnRayEndpointOrb_49BF33(typeSlot, &endpoints, travelSpeed)
+		maybeSpawnRayEndpointOrb_49BF33(typeSlot, route, travelSpeed)
 		if opcode == netmsg.MSG_FX_CHARM {
-			reversed := [4]uint16{endpoints[2], endpoints[3], endpoints[0], endpoints[1]}
+			// 0049BF7F snapshots the reversed route after the first orb attempt.
+			var reversed [8]byte
+			copy(reversed[:4], route[4:])
+			copy(reversed[4:], route[:4])
 			maybeSpawnRayEndpointOrb_49BF33(typeSlot, &reversed, travelSpeed)
 		}
 	default:
@@ -217,7 +239,7 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 	if ray == nil {
 		return nil
 	}
-	setTransientRayPayload_49C0F3(ray, (*[8]byte)(packet[1:]))
+	setTransientRayPayload_49C0F3(ray, route)
 	if !appendTransientRay_49C10B(ray) {
 		GetClient().DeleteDrawable_45A4E0(ray)
 		return nil

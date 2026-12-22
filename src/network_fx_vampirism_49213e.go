@@ -37,17 +37,9 @@ func handleVampirismFX_49213E(packet []byte, hooks vampirismFXHooks49213E) int {
 	}
 
 	count := vampirismFXOrbCount_492166(binary.LittleEndian.Uint16(packet[9:11]))
-	var route [4]uint16
+	route := (*[8]byte)(packet[1:9])
 	orbRuntime := legacy.TravelingOrbRuntime{
-		Spawn: func(typeID int, position image.Point) *client.Drawable {
-			drawable := hooks.spawn(typeID, position)
-			if drawable != nil {
-				// 004994C3 reads the destination from the packet after allocation.
-				route[0] = binary.LittleEndian.Uint16(packet[1:3])
-				route[1] = binary.LittleEndian.Uint16(packet[3:5])
-			}
-			return drawable
-		},
+		Spawn:    hooks.spawn,
 		Radius:   func() byte { return byte(hooks.random(3, 10)) },
 		Activate: hooks.activate,
 	}
@@ -56,9 +48,7 @@ func handleVampirismFX_49213E(packet []byte, hooks vampirismFXHooks49213E) int {
 		offsetY := int32(hooks.random(-20, 20))
 		offsetX := int32(hooks.random(-20, 20))
 		typeID := int(*hooks.orbType)
-		route[2] = binary.LittleEndian.Uint16(packet[5:7])
-		route[3] = binary.LittleEndian.Uint16(packet[7:9])
-		legacy.SpawnTravelingOrb_499490(typeID, &route, offsetX, offsetY, travelSpeed, 0, orbRuntime)
+		legacy.SpawnTravelingOrbFromPackedRoute_499490(typeID, route, offsetX, offsetY, travelSpeed, 0, orbRuntime)
 	}
 	return vampirismFXPacketSize49213E
 }

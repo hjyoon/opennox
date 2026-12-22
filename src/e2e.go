@@ -4795,12 +4795,62 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 				return
 			}
 		}
+		if err := e2eCheckTransientCharm_49BDD0(origin, target, baseline); err != nil {
+			e2eError(err)
+			return
+		}
 		e2eLog.Printf("MISC SPELL FX DECODED: DeltaZ=%p ArrowTrap=%p/%p Vampirism=%d origin=%v target=%v pointers=native",
 			player, first[0], second[0], len(orbs), origin, target)
 	})
 	sc.add(12, name+" render", func() {
 		e2eLog.Printf("MISC SPELL FX RENDERED: frames=12 crash=false")
 	})
+}
+
+func e2eCheckTransientCharm_49BDD0(origin, target image.Point, baseline map[*client.Drawable]struct{}) error {
+	rayType := uint32(noxClient.Things.IndByID("OrbRay"))
+	orbType := uint32(noxClient.Things.IndByID("CharmOrb"))
+	if rayType == 0 || orbType == 0 {
+		return fmt.Errorf("transient Charm types unavailable: ray=%d orb=%d", rayType, orbType)
+	}
+	sourceXY := uint32(uint16(origin.X)) | uint32(uint16(origin.Y))<<16
+	targetXY := uint32(uint16(target.X)) | uint32(uint16(target.Y))<<16
+	packet := [rayFXPacketSize48EA70]byte{byte(netmsg.MSG_FX_CHARM)}
+	binary.LittleEndian.PutUint32(packet[1:5], sourceXY)
+	binary.LittleEndian.PutUint32(packet[5:9], targetXY)
+	random := noxServer.Rand.Other
+	previousIndex := random.Index()
+	// The original table at index zero produces a Charm orb in each direction.
+	random.Reset(0)
+	got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:])
+	random.Reset(previousIndex)
+	if got != 1 {
+		return fmt.Errorf("transient Charm packet loop returned %d, want 1", got)
+	}
+	rayCount := 0
+	orbDestinations := make(map[uint32]int, 2)
+	for drawable := noxClient.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
+		if _, existed := baseline[drawable]; existed {
+			continue
+		}
+		switch drawable.TypeIDVal {
+		case rayType:
+			ray := drawable.UnionRay()
+			if !legacy.ClientTransientRayContains(drawable) || ray.UsesNetCodes != 0 ||
+				binary.LittleEndian.Uint32(ray.SourceEndpoint[:]) != sourceXY ||
+				binary.LittleEndian.Uint32(ray.TargetEndpoint[:]) != targetXY {
+				return fmt.Errorf("transient Charm ray registration or endpoints differ: %+v", ray)
+			}
+			rayCount++
+		case orbType:
+			orbDestinations[drawable.UnionGlowOrb().DestinationXY]++
+		}
+	}
+	if rayCount != 1 || len(orbDestinations) != 2 || orbDestinations[sourceXY] != 1 || orbDestinations[targetXY] != 1 {
+		return fmt.Errorf("transient Charm drawables = %d rays with orb destinations %v, want one ray and one orb toward each endpoint", rayCount, orbDestinations)
+	}
+	e2eLog.Printf("TRANSIENT CHARM DECODED: ray=%d orbs=%d origin=%v target=%v", rayCount, len(orbDestinations), origin, target)
+	return nil
 }
 
 func e2eStockObjectDeath54E010(typeID, handler string) (*server.Object, *server.CreateSpawnObjectDeathData54E010, error) {

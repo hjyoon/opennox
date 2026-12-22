@@ -65,8 +65,10 @@ func TestHandleGauntletGreenZapNative48EA70HighAddress(t *testing.T) {
 	data[12] = 0xcc
 	before := append([]byte(nil), data...)
 	var calls []string
+	var cache int
 	got, handled := handleGauntletPacketNative48EA70(data, gauntletPacketHooks48EA70{
-		typeID: func() int {
+		greenZapType: &cache,
+		lookupType: func(string) int {
 			calls = append(calls, "type")
 			return 77
 		},
@@ -130,8 +132,10 @@ func TestHandleGauntletPacketNative48EA70Gates(t *testing.T) {
 	}
 
 	var calls []string
+	var cache int
 	if got, handled := handleGauntletPacketNative48EA70(green, gauntletPacketHooks48EA70{
-		typeID: func() int {
+		greenZapType: &cache,
+		lookupType: func(string) int {
 			calls = append(calls, "type")
 			return 1
 		},

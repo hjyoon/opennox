@@ -101,8 +101,9 @@ type Client struct {
 	fxPointSparkTypes             [violetPointSparkTypeIndex]int
 	fxSparkExplosionTypes         [3]int
 	fxManaBombCancelType          int
-	fxGreenBoltType               int
-	fxGauntletGreenZapType        int
+	greenBoltType_6F9860          int
+	ricochetSparkType_6F9870      int
+	questGreenZapType_6F989C      int
 	arrowTrapSmokeTypes_6F9874    [2]int32
 	projectileTrailTypes          projectileTrailTypeCache
 	cloudParticleTypes            cloudParticleTypes

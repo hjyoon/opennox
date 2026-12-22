@@ -40,14 +40,28 @@ func TestDecodeProjectileFXPackets48EA70(t *testing.T) {
 
 	t.Run("green bolt", func(t *testing.T) {
 		data := []byte{0x98, 0xff, 0xff, 0x00, 0x80, 0x34, 0x12, 0x78, 0x56, 0xcd, 0xab, 0xcc}
-		state, ok := decodeGreenBoltFXState48EA70(data)
-		if !ok || state.From != image.Pt(65535, 32768) || state.To != image.Pt(0x1234, 0x5678) || state.Duration != 0xabcd {
-			t.Fatalf("decoded state = %+v, ok=%t", state, ok)
-		}
 		for n := 0; n < 11; n++ {
-			if _, ok := decodeGreenBoltFXState48EA70(data[:n]); ok {
+			if got := handleGreenBoltFXNative48EA70(data[:n], nil, greenBoltFXHooks48EA70{}); got != -1 {
 				t.Fatalf("%d-byte green-bolt packet was accepted", n)
 			}
+		}
+		drawable := new(client.Drawable)
+		var cache int
+		got := handleGreenBoltFXNative48EA70(data, &cache, greenBoltFXHooks48EA70{
+			connected: func() bool { return true },
+			lookup:    func(string) int { return 149 },
+			spawn: func(typ int, at image.Point) *client.Drawable {
+				if typ != 149 || at != image.Pt(35098, 27452) {
+					t.Fatalf("spawn = %d at %v", typ, at)
+				}
+				return drawable
+			},
+		})
+		ray := drawable.UnionRay()
+		if got != 11 || binary.LittleEndian.Uint32(ray.SourceEndpoint[:]) != 0x8000ffff ||
+			binary.LittleEndian.Uint32(ray.TargetEndpoint[:]) != 0x56781234 ||
+			binary.LittleEndian.Uint32(ray.EffectParameter[:]) != 0xabcd {
+			t.Fatalf("GreenZap result=%d payload=%+v", got, ray)
 		}
 	})
 }
@@ -195,9 +209,10 @@ func TestHandleRicochetFXNative48EA70HighAddress(t *testing.T) {
 	var activated []*client.Drawable
 	data := []byte{0x96, 0x00, 0x80, 0xff, 0x7f, 0xcc}
 	before := append([]byte(nil), data...)
-	if got := handleRicochetFXNative48EA70(data, ricochetFXHooks48EA70{
+	var cache int
+	if got := handleRicochetFXNative48EA70(data, &cache, ricochetFXHooks48EA70{
 		connected: func() bool { return true },
-		typeID:    func() int { return 88 },
+		lookup:    func(string) int { return 88 },
 		spawn: func(typ int, at image.Point) *client.Drawable {
 			if typ != 88 || at != pos {
 				t.Fatalf("spawn %d = %d/%v, want 88/%v", spawnIndex, typ, at, pos)
@@ -240,13 +255,13 @@ func TestHandleRicochetFXNative48EA70HighAddress(t *testing.T) {
 
 func TestHandleRicochetFXNative48EA70Gates(t *testing.T) {
 	data := []byte{0x96, 1, 0, 2, 0}
-	if got := handleRicochetFXNative48EA70(data[:4], ricochetFXHooks48EA70{}); got != -1 {
+	if got := handleRicochetFXNative48EA70(data[:4], nil, ricochetFXHooks48EA70{}); got != -1 {
 		t.Fatalf("short packet result = %d, want -1", got)
 	}
-	typeCalls := 0
-	if got := handleRicochetFXNative48EA70(data, ricochetFXHooks48EA70{
+	var cache, typeCalls int
+	if got := handleRicochetFXNative48EA70(data, &cache, ricochetFXHooks48EA70{
 		connected: func() bool { return false },
-		typeID: func() int {
+		lookup: func(string) int {
 			typeCalls++
 			return 0
 		},
@@ -256,9 +271,9 @@ func TestHandleRicochetFXNative48EA70Gates(t *testing.T) {
 
 	spawnCalls := 0
 	randomCalls := 0
-	if got := handleRicochetFXNative48EA70(data, ricochetFXHooks48EA70{
+	if got := handleRicochetFXNative48EA70(data, &cache, ricochetFXHooks48EA70{
 		connected: func() bool { return true },
-		typeID:    func() int { return 1 },
+		lookup:    func(string) int { return 1 },
 		spawn: func(int, image.Point) *client.Drawable {
 			spawnCalls++
 			return nil
@@ -287,9 +302,10 @@ func TestHandleGreenBoltFXNative48EA70HighAddress(t *testing.T) {
 	before := append([]byte(nil), data...)
 	typeCalls := 0
 	spawnCalls := 0
-	if got := handleGreenBoltFXNative48EA70(data, greenBoltFXHooks48EA70{
+	var cache int
+	if got := handleGreenBoltFXNative48EA70(data, &cache, greenBoltFXHooks48EA70{
 		connected: func() bool { return true },
-		typeID: func() int {
+		lookup: func(string) int {
 			typeCalls++
 			return 99
 		},
@@ -327,16 +343,13 @@ func TestHandleGreenBoltFXNative48EA70GatesAndMidpoint(t *testing.T) {
 	binary.LittleEndian.PutUint16(data[3:5], 11)
 	binary.LittleEndian.PutUint16(data[5:7], 5)
 	binary.LittleEndian.PutUint16(data[7:9], 4)
-	state, ok := decodeGreenBoltFXState48EA70(data)
-	if !ok || greenBoltFXMidpoint48EA70(state) != image.Pt(8, 8) {
-		t.Fatalf("descending midpoint = %v, ok=%t, want (8,8)/true", greenBoltFXMidpoint48EA70(state), ok)
-	}
-	if got := handleGreenBoltFXNative48EA70(data[:10], greenBoltFXHooks48EA70{}); got != -1 {
+	if got := handleGreenBoltFXNative48EA70(data[:10], nil, greenBoltFXHooks48EA70{}); got != -1 {
 		t.Fatalf("short packet result = %d, want -1", got)
 	}
 	var calls []string
-	if got := handleGreenBoltFXNative48EA70(data, greenBoltFXHooks48EA70{
-		typeID: func() int {
+	var cache int
+	if got := handleGreenBoltFXNative48EA70(data, &cache, greenBoltFXHooks48EA70{
+		lookup: func(string) int {
 			calls = append(calls, "type")
 			return 7
 		},
@@ -353,5 +366,17 @@ func TestHandleGreenBoltFXNative48EA70GatesAndMidpoint(t *testing.T) {
 	}
 	if want := []string{"type", "connected"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)
+	}
+	if got := handleGreenBoltFXNative48EA70(data, &cache, greenBoltFXHooks48EA70{
+		connected: func() bool { return true },
+		spawn: func(typ int, at image.Point) *client.Drawable {
+			calls = append(calls, "spawn")
+			if typ != 7 || at != image.Pt(8, 8) {
+				t.Fatalf("spawn = %d at %v, want 7 at (8,8)", typ, at)
+			}
+			return nil
+		},
+	}); got != 11 || len(calls) != 3 {
+		t.Fatalf("failed allocation consumed %d bytes, callbacks %v", got, calls)
 	}
 }

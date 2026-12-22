@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"image"
 	"math"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -34,31 +33,58 @@ func decodeSentryRayFXState48EA70(data []byte) (sentryRayFXState48EA70, bool) {
 		return sentryRayFXState48EA70{}, false
 	}
 	return sentryRayFXState48EA70{
-		From: image.Pt(
-			int(binary.LittleEndian.Uint16(data[1:3])),
-			int(binary.LittleEndian.Uint16(data[3:5])),
-		),
-		To: image.Pt(
-			int(binary.LittleEndian.Uint16(data[5:7])),
-			int(binary.LittleEndian.Uint16(data[7:9])),
-		),
+		From: readProjectileFXPoint(data[1:5]),
+		To:   readProjectileFXPoint(data[5:9]),
 	}, true
 }
 
+func readProjectileFXPoint(data []byte) image.Point {
+	return image.Pt(int(binary.LittleEndian.Uint16(data[:2])), int(binary.LittleEndian.Uint16(data[2:4])))
+}
+
+func sentryRayDistance_492254(delta image.Point) int {
+	dx, dy := int64(delta.X), int64(delta.Y)
+	return int(math.Sqrt(float64(dx*dx + dy*dy)))
+}
+
+type projectileImpactSparkSpec struct {
+	minSpeed, maxSpeed int
+	elevation          uint16
+	verticalJitter     int
+}
+
+// initializeProjectileImpactSpark_492355 follows the Sentry and Ricochet
+// writes. GAME.EXE 00492390 and 004927CD roll the lifetime before reading the frame.
+func initializeProjectileImpactSpark_492355(drawable *client.Drawable, position image.Point, spec projectileImpactSparkSpec,
+	random func(min, max int) int, frame func() uint32,
+) {
+	effect := drawable.UnionSpark()
+	effect.PositionXFixed12 = uint32(position.X) << 12
+	effect.PositionYFixed12 = uint32(position.Y) << 12
+	drawable.AngleOrIdleState = byte(random(0, 255))
+	effect.Speed = uint32(random(spec.minSpeed, spec.maxSpeed))
+	lifetime := uint32(random(5, 20))
+	effect.ExpireFrame = frame() + lifetime
+	effect.StartFrame = frame()
+	drawable.Elevation = spec.elevation
+	drawable.VerticalSpeed = int8(random(-spec.verticalJitter, spec.verticalJitter))
+}
+
+// handleSentryRayFXNative48EA70 enters GAME.EXE's Sentry arm at 004921F3.
 func handleSentryRayFXNative48EA70(data []byte, hooks sentryRayFXHooks48EA70) int {
-	state, ok := decodeSentryRayFXState48EA70(data)
-	if !ok {
+	if len(data) < 9 {
 		return -1
 	}
 	if !hooks.connected() {
 		return 9
 	}
 
+	state, _ := decodeSentryRayFXState48EA70(data)
 	hooks.queueRay(state.From, state.To)
 	if hooks.random(0, 100) < 25 {
 		if player, ok := hooks.playerPos(); ok {
-			delta := state.To.Sub(player)
-			distance := int(math.Sqrt(float64(int64(delta.X)*int64(delta.X) + int64(delta.Y)*int64(delta.Y))))
+			target := readProjectileFXPoint(data[5:9])
+			distance := sentryRayDistance_492254(target.Sub(player))
 			if distance < 600 {
 				hooks.playSound(sound.SoundSentryRayHitWall, 100*(600-distance)/600)
 			}
@@ -68,8 +94,9 @@ func handleSentryRayFXNative48EA70(data []byte, hooks sentryRayFXHooks48EA70) in
 		return 9
 	}
 
+	state, _ = decodeSentryRayFXState48EA70(data)
 	delta := state.To.Sub(state.From)
-	distance := int(math.Sqrt(float64(int64(delta.X)*int64(delta.X) + int64(delta.Y)*int64(delta.Y))))
+	distance := sentryRayDistance_492254(delta)
 	if distance == 0 {
 		distance = 1
 	}
@@ -81,22 +108,16 @@ func handleSentryRayFXNative48EA70(data []byte, hooks sentryRayFXHooks48EA70) in
 	if dr == nil {
 		return 9
 	}
-	effect := dr.UnionSpark()
-	effect.PositionXFixed12 = uint32(pos.X) << 12
-	effect.PositionYFixed12 = uint32(pos.Y) << 12
-	dr.AngleOrIdleState = byte(hooks.random(0, 255))
-	effect.Speed = uint32(hooks.random(1, 1500))
-	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
-	effect.StartFrame = hooks.frame()
-	dr.Elevation = 22
-	dr.VerticalSpeed = int8(hooks.random(-4, 4))
+	initializeProjectileImpactSpark_492355(dr, pos, projectileImpactSparkSpec{
+		minSpeed: 1, maxSpeed: 1500, elevation: 22, verticalJitter: 4,
+	}, hooks.random, hooks.frame)
 	hooks.activate(dr)
 	return 9
 }
 
 type ricochetFXHooks48EA70 struct {
 	connected func() bool
-	typeID    func() int
+	lookup    func(string) int
 	spawn     func(typ int, pos image.Point) *client.Drawable
 	random    func(min, max int) int
 	frame     func() uint32
@@ -113,92 +134,48 @@ func decodeRicochetFXPosition48EA70(data []byte) (image.Point, bool) {
 	), true
 }
 
-func handleRicochetFXNative48EA70(data []byte, hooks ricochetFXHooks48EA70) int {
-	pos, ok := decodeRicochetFXPosition48EA70(data)
-	if !ok {
+// handleRicochetFXNative48EA70 follows the original loop at 00492749.
+func handleRicochetFXNative48EA70(data []byte, cachedType *int, hooks ricochetFXHooks48EA70) int {
+	if len(data) < 5 {
 		return -1
 	}
 	if !hooks.connected() {
 		return 5
 	}
-	typ := hooks.typeID()
+	resolvePointSpriteFXTypeNative48EA70(cachedType, "BlueSpark", hooks.lookup)
 	for range 5 {
-		dr := hooks.spawn(typ, pos)
+		pos, _ := decodeRicochetFXPosition48EA70(data)
+		dr := hooks.spawn(*cachedType, pos)
 		if dr == nil {
 			continue
 		}
-		effect := dr.UnionSpark()
-		effect.PositionXFixed12 = uint32(dr.WorldPosition.X) << 12
-		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
-		dr.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Speed = uint32(hooks.random(1333, 4000))
-		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
-		effect.StartFrame = hooks.frame()
-		dr.Elevation = 20
-		dr.VerticalSpeed = int8(hooks.random(-5, 5))
+		initializeProjectileImpactSpark_492355(dr, dr.WorldPosition, projectileImpactSparkSpec{
+			minSpeed: 1333, maxSpeed: 4000, elevation: 20, verticalJitter: 5,
+		}, hooks.random, hooks.frame)
 		hooks.activate(dr)
 	}
 	return 5
 }
 
-type greenBoltFXState48EA70 struct {
-	From     image.Point
-	To       image.Point
-	Duration uint16
-}
-
 type greenBoltFXHooks48EA70 struct {
 	connected func() bool
-	typeID    func() int
+	lookup    func(string) int
 	spawn     func(typ int, pos image.Point) *client.Drawable
 }
 
-func decodeGreenBoltFXState48EA70(data []byte) (greenBoltFXState48EA70, bool) {
+// handleGreenBoltFXNative48EA70 follows GAME.EXE 0049200C. It uses the
+// packet's current endpoints for creation and reads the packed effect after it.
+func handleGreenBoltFXNative48EA70(data []byte, cachedType *int, hooks greenBoltFXHooks48EA70) int {
 	if len(data) < 11 {
-		return greenBoltFXState48EA70{}, false
-	}
-	return greenBoltFXState48EA70{
-		From: image.Pt(
-			int(binary.LittleEndian.Uint16(data[1:3])),
-			int(binary.LittleEndian.Uint16(data[3:5])),
-		),
-		To: image.Pt(
-			int(binary.LittleEndian.Uint16(data[5:7])),
-			int(binary.LittleEndian.Uint16(data[7:9])),
-		),
-		Duration: binary.LittleEndian.Uint16(data[9:11]),
-	}, true
-}
-
-func greenBoltFXMidpoint48EA70(state greenBoltFXState48EA70) image.Point {
-	return image.Pt(
-		state.From.X+(state.To.X-state.From.X)/2,
-		state.From.Y+(state.To.Y-state.From.Y)/2,
-	)
-}
-
-func setGreenBoltFXPayloadNative48EA70(dr *client.Drawable, state greenBoltFXState48EA70) {
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&dr.Union)), 13)
-	payload[0] = 0
-	binary.LittleEndian.PutUint32(payload[1:5], uint32(state.Duration))
-	binary.LittleEndian.PutUint16(payload[5:7], uint16(state.From.X))
-	binary.LittleEndian.PutUint16(payload[7:9], uint16(state.From.Y))
-	binary.LittleEndian.PutUint16(payload[9:11], uint16(state.To.X))
-	binary.LittleEndian.PutUint16(payload[11:13], uint16(state.To.Y))
-}
-
-func handleGreenBoltFXNative48EA70(data []byte, hooks greenBoltFXHooks48EA70) int {
-	state, ok := decodeGreenBoltFXState48EA70(data)
-	if !ok {
 		return -1
 	}
-	// Vanilla resolves GreenZap before checking the connection state.
-	typ := hooks.typeID()
+	resolvePointSpriteFXTypeNative48EA70(cachedType, "GreenZap", hooks.lookup)
 	if !hooks.connected() {
 		return 11
 	}
-	if dr := hooks.spawn(typ, greenBoltFXMidpoint48EA70(state)); dr != nil {
-		setGreenBoltFXPayloadNative48EA70(dr, state)
+	from, to := readProjectileFXPoint(data[1:5]), readProjectileFXPoint(data[5:9])
+	if dr := hooks.spawn(*cachedType, durationRayMidpoint_49C2AE(from, to)); dr != nil {
+		dr.SetGreenZapPayload_492074((*[10]byte)(data[1:]))
 	}
 	return 11
 }
@@ -225,28 +202,20 @@ func (c *Client) handleSentryRayFXPacketNative48EA70(data []byte) int {
 }
 
 func (c *Client) handleRicochetFXPacketNative48EA70(data []byte) int {
-	return handleRicochetFXNative48EA70(data, ricochetFXHooks48EA70{
+	return handleRicochetFXNative48EA70(data, &c.ricochetSparkType_6F9870, ricochetFXHooks48EA70{
 		connected: nox_client_isConnected,
-		typeID: func() int {
-			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxPointSparkTypes[0], "BlueSpark", c.Things.IndByID,
-			)
-		},
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
+		lookup:    c.Things.IndByID,
+		spawn:     c.LoadAndLinkDrawable_45A360,
+		random:    c.srv.Rand.Other.Int,
+		frame:     c.srv.Frame,
+		activate:  c.Objs.LinkEvictableDrawable_45A110,
 	})
 }
 
 func (c *Client) handleGreenBoltFXPacketNative48EA70(data []byte) int {
-	return handleGreenBoltFXNative48EA70(data, greenBoltFXHooks48EA70{
+	return handleGreenBoltFXNative48EA70(data, &c.greenBoltType_6F9860, greenBoltFXHooks48EA70{
 		connected: nox_client_isConnected,
-		typeID: func() int {
-			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxGreenBoltType, "GreenZap", c.Things.IndByID,
-			)
-		},
-		spawn: c.LoadAndLinkDrawable_45A360,
+		lookup:    c.Things.IndByID,
+		spawn:     c.LoadAndLinkDrawable_45A360,
 	})
 }

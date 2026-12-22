@@ -11,10 +11,6 @@ const (
 	questGreenZapTypeOffset_6F989C   = 0x6F989C - 0x5D4594
 	questGreenSparkTypeOffset_6F98A0 = 0x6F98A0 - 0x5D4594
 	questFireBoomTypeOffset_6F98A4   = 0x6F98A4 - 0x5D4594
-
-	questGreenZapDrawablePhase     = 0 // PE32 drawable +0x1B0, written at 00493DA8.
-	questGreenZapDrawableLifetime  = 1 // PE32 drawable +0x1B1, written at 00493DC8.
-	questGreenZapDrawableEndpoints = 5 // PE32 drawable +0x1B5, written at 00493DB1 and 00493DBC.
 )
 
 // clientQuestGreenZap_493D68 handles Quest subtype 16 at PE32 file offset 0x093D68.
@@ -33,12 +29,8 @@ func clientQuestGreenZap_493D68(packet []byte) {
 	if drawable == nil {
 		return
 	}
-	payload := drawableEffectBytes(drawable)
-	payload[questGreenZapDrawablePhase] = 0
-	copy(payload[questGreenZapDrawableEndpoints:], packet[2:10])
-	lifetime := packet[10:12]
-	binary.LittleEndian.PutUint32(payload[questGreenZapDrawableLifetime:], uint32(binary.LittleEndian.Uint16(lifetime)))
-	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(drawable, int(binary.LittleEndian.Uint16(lifetime)))
+	drawable.SetGreenZapPayload_492074((*[10]byte)(packet[2:]))
+	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(drawable, int(binary.LittleEndian.Uint16(packet[10:12])))
 }
 
 func questFireBurstOrigin(packet []byte) image.Point {

@@ -1,6 +1,7 @@
 package client
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"image"
 	"unsafe"
@@ -904,6 +905,16 @@ func (s *Drawable) UnionGlowOrb() *DrawableUnionGlowOrb {
 
 func (s *Drawable) UnionRay() *DrawableUnionRay {
 	return (*DrawableUnionRay)(unsafe.Pointer(&s.Union))
+}
+
+// SetGreenZapPayload_492074 stores point endpoints before the lifetime.
+// The Quest variant writes the same packed fields at GAME.EXE 00493DA8.
+func (s *Drawable) SetGreenZapPayload_492074(data *[10]byte) {
+	ray := s.UnionRay()
+	ray.UsesNetCodes = 0
+	copy(ray.SourceEndpoint[:], data[:4])
+	copy(ray.TargetEndpoint[:], data[4:8])
+	binary.LittleEndian.PutUint32(ray.EffectParameter[:], uint32(binary.LittleEndian.Uint16(data[8:10])))
 }
 
 func (s *Drawable) UnionManaBombOrb() *DrawableUnionManaBombOrb {

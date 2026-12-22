@@ -4621,7 +4621,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			}
 		}
 		greenBolt = green[0]
-		if want := greenBoltFXMidpoint48EA70(greenBoltFXState48EA70{From: from, To: to}); greenBolt.WorldPosition != want {
+		if want := image.Pt(from.X+(to.X-from.X)/2, from.Y+(to.Y-from.Y)/2); greenBolt.WorldPosition != want {
 			e2eError(fmt.Errorf("GreenZap position = %v, want %v", greenBolt.WorldPosition, want))
 			return
 		}

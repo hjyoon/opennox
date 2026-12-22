@@ -32,7 +32,8 @@ var gauntletQuestItemKeys48EA70 = [...]string{
 type gauntletPacketHooks48EA70 struct {
 	connected    func() bool
 	lookupStatic func(code uint16) *client.Drawable
-	typeID       func() int
+	greenZapType *int
+	lookupType   func(string) int
 	spawn        func(typ int, pos image.Point) *client.Drawable
 	decay        func(dr *client.Drawable, lifetime int)
 	loadString   func(key, source string) string
@@ -61,24 +62,13 @@ func handleGauntletPacketNative48EA70(data []byte, hooks gauntletPacketHooks48EA
 		if len(data) < 12 {
 			return -1, true
 		}
-		typ := hooks.typeID()
+		resolvePointSpriteFXTypeNative48EA70(hooks.greenZapType, "GreenZap", hooks.lookupType)
 		if !hooks.connected() {
 			return 12, true
 		}
-		state := greenBoltFXState48EA70{
-			From: image.Pt(
-				int(binary.LittleEndian.Uint16(data[2:4])),
-				int(binary.LittleEndian.Uint16(data[4:6])),
-			),
-			To: image.Pt(
-				int(binary.LittleEndian.Uint16(data[6:8])),
-				int(binary.LittleEndian.Uint16(data[8:10])),
-			),
-			Duration: binary.LittleEndian.Uint16(data[10:12]),
-		}
-		if dr := hooks.spawn(typ, state.To); dr != nil {
-			setGreenBoltFXPayloadNative48EA70(dr, state)
-			hooks.decay(dr, int(state.Duration))
+		if dr := hooks.spawn(*hooks.greenZapType, readProjectileFXPoint(data[6:10])); dr != nil {
+			dr.SetGreenZapPayload_492074((*[10]byte)(data[2:]))
+			hooks.decay(dr, int(binary.LittleEndian.Uint16(data[10:12])))
 		}
 		return 12, true
 	case gauntletQuestMessage48EA70:
@@ -105,13 +95,10 @@ func (c *Client) handleGauntletPacketNative48EA70(data []byte) (int, bool) {
 	return handleGauntletPacketNative48EA70(data, gauntletPacketHooks48EA70{
 		connected:    nox_client_isConnected,
 		lookupStatic: func(code uint16) *client.Drawable { return c.Objs.ByNetCodeStatic(int(code)) },
-		typeID: func() int {
-			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxGauntletGreenZapType, "GreenZap", c.Things.IndByID,
-			)
-		},
-		spawn: c.LoadAndLinkDrawable_45A360,
-		decay: c.Objs.ScheduleDrawableExpiry_49B950,
+		greenZapType: &c.questGreenZapType_6F989C,
+		lookupType:   c.Things.IndByID,
+		spawn:        c.LoadAndLinkDrawable_45A360,
+		decay:        c.Objs.ScheduleDrawableExpiry_49B950,
 		loadString: func(key, source string) string {
 			return c.Strings().GetStringInFile(strman.ID(key), source)
 		},

@@ -96,7 +96,7 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 			return res
 		},
 		pointSpark: func(pos image.Point) {
-			c.spawnPointSparkFXNative48EA70(pointSparkFXSpec48EA70{cache: 0, name: "BlueSpark", count: 50, speed: 1000, minLife: 30}, pos)
+			c.spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, pos)
 		},
 		trig: func(i int) image.Point {
 			off := uintptr(192092 + 80*i)

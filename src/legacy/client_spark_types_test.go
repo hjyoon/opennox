@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func TestLoadClientSparkTypesStoresFireballTiers(t *testing.T) {
+func TestLoadClientSparkTypesStoresSparkColorsAndFireballTiers(t *testing.T) {
 	const memoryBase = 0x5D4594
 	for index := 0; index < 6; index++ {
 		slot := memmap.PtrUint32(memoryBase, sparkTypeTableOffset_6F9818+4*uintptr(index))
@@ -37,8 +37,12 @@ func TestLoadClientSparkTypesStoresFireballTiers(t *testing.T) {
 	if !slices.Equal(lookedUp, wantNames) {
 		t.Fatalf("type lookup order = %v, want %v", lookedUp, wantNames)
 	}
-	if got := ClientVioletSparkType_6F9830(); got != len(wantNames) {
-		t.Errorf("startup VioletSpark type = %d, want %d", got, len(wantNames))
+	for color, wantID := range map[PointSparkColor]int{
+		PointSparkBlue: 2, PointSparkYellow: 3, PointSparkCyan: 4, PointSparkViolet: len(wantNames),
+	} {
+		if got := ClientPointSparkType_6F981C(color); got != wantID {
+			t.Errorf("startup spark color %d type = %d, want %d", color, got, wantID)
+		}
 	}
 	for tier, wantID := range []uint32{7, 8, 9, 10, 11} {
 		id := memmap.Uint32(memoryBase, fireballTypeTableOffset_6F9840+4*uintptr(tier))

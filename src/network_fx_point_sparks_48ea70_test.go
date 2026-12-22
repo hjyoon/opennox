@@ -7,20 +7,22 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 	for _, tc := range []struct {
 		op      netmsg.Op
 		name    string
+		color   legacy.PointSparkColor
 		count   int
 		speed   int
 		minLife int
 	}{
-		{netmsg.MSG_FX_BLUE_SPARKS, "BlueSpark", 50, 1000, 30},
-		{netmsg.MSG_FX_YELLOW_SPARKS, "YellowSpark", 25, 500, 25},
-		{netmsg.MSG_FX_CYAN_SPARKS, "CyanSpark", 25, 500, 25},
-		{netmsg.MSG_FX_VIOLET_SPARKS, "VioletSpark", 25, 500, 25},
+		{netmsg.MSG_FX_BLUE_SPARKS, "BlueSpark", legacy.PointSparkBlue, 50, 1000, 30},
+		{netmsg.MSG_FX_YELLOW_SPARKS, "YellowSpark", legacy.PointSparkYellow, 25, 500, 25},
+		{netmsg.MSG_FX_CYAN_SPARKS, "CyanSpark", legacy.PointSparkCyan, 25, 500, 25},
+		{netmsg.MSG_FX_VIOLET_SPARKS, "VioletSpark", legacy.PointSparkViolet, 25, 500, 25},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := []byte{byte(tc.op), 0x34, 0x12, 0xfe, 0xff}
@@ -30,7 +32,7 @@ func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 			got := handlePointSparkFXNative48EA70(tc.op, data, pointSparkFXHooks48EA70{
 				connected: func() bool { return true },
 				typeID: func(spec pointSparkFXSpec48EA70) int {
-					if spec.name != tc.name || spec.count != tc.count || spec.speed != tc.speed || spec.minLife != tc.minLife {
+					if spec.color != tc.color || spec.count != tc.count || spec.speed != tc.speed || spec.minLife != tc.minLife {
 						t.Fatalf("spec = %+v", spec)
 					}
 					return 77

@@ -23,16 +23,16 @@ func TestDecodeSparkExplosionFXState48EA70PacketWidth(t *testing.T) {
 }
 
 func TestResolveSparkExplosionFXTypesNative48EA70Cache(t *testing.T) {
-	var types [3]int
+	var types sparkExplosionFXTypes
 	var calls []string
 	lookup := func(name string) int {
 		calls = append(calls, name)
 		return len(calls) + 40
 	}
 	for range 2 {
-		spark, medium, fire := resolveSparkExplosionFXTypesNative48EA70(&types, lookup)
-		if spark != 41 || medium != 42 || fire != 43 {
-			t.Fatalf("resolved types = (%d, %d, %d), want (41, 42, 43)", spark, medium, fire)
+		types.resolve_492456(lookup)
+		if types != (sparkExplosionFXTypes{41, 42, 43}) {
+			t.Fatalf("resolved types = %+v, want (41, 42, 43)", types)
 		}
 	}
 	if want := []string{"Spark", "MediumFireBoom", "FireBoom"}; !reflect.DeepEqual(calls, want) {
@@ -41,7 +41,7 @@ func TestResolveSparkExplosionFXTypesNative48EA70Cache(t *testing.T) {
 }
 
 func TestResolveSparkExplosionFXTypesNative48EA70RetriesZeroSpark(t *testing.T) {
-	var types [3]int
+	var types sparkExplosionFXTypes
 	var calls int
 	lookup := func(name string) int {
 		calls++
@@ -50,8 +50,8 @@ func TestResolveSparkExplosionFXTypesNative48EA70RetriesZeroSpark(t *testing.T) 
 		}
 		return calls
 	}
-	resolveSparkExplosionFXTypesNative48EA70(&types, lookup)
-	resolveSparkExplosionFXTypesNative48EA70(&types, lookup)
+	types.resolve_492456(lookup)
+	types.resolve_492456(lookup)
 	if calls != 6 {
 		t.Fatalf("type lookups = %d, want 6 when Spark remains unresolved", calls)
 	}
@@ -81,10 +81,11 @@ func TestSparkExplosionFXParamsAndBoomBoundary48EA70(t *testing.T) {
 
 func TestHandleSparkExplosionFXNative48EA70Disconnected(t *testing.T) {
 	var calls []string
+	var types sparkExplosionFXTypes
 	hooks := sparkExplosionFXHooks48EA70{
-		types: func() (int, int, int) {
-			calls = append(calls, "types")
-			return 41, 42, 43
+		lookup: func(name string) int {
+			calls = append(calls, name)
+			return 40 + len(calls)
 		},
 		connected: func() bool {
 			calls = append(calls, "connected")
@@ -95,10 +96,10 @@ func TestHandleSparkExplosionFXNative48EA70Disconnected(t *testing.T) {
 			return nil
 		},
 	}
-	if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 255}, hooks); got != 6 {
+	if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 255}, &types, hooks); got != 6 {
 		t.Fatalf("consumed bytes = %d, want 6", got)
 	}
-	if want := []string{"types", "connected"}; !reflect.DeepEqual(calls, want) {
+	if want := []string{"Spark", "MediumFireBoom", "FireBoom", "connected"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)
 	}
 }
@@ -122,9 +123,9 @@ func TestHandleSparkExplosionFXNative48EA70HighAddress(t *testing.T) {
 	randomIndex := 0
 	frameCalls := 0
 	var activated []*client.Drawable
+	types := sparkExplosionFXTypes{sparkType, mediumBoomType, fireBoomType}
 	hooks := sparkExplosionFXHooks48EA70{
 		connected: func() bool { return true },
-		types:     func() (int, int, int) { return sparkType, mediumBoomType, fireBoomType },
 		random: func(min, max int) int {
 			want := [][2]int{{0, 255}, {1, 200}, {5, 96}, {5, 15}, {0, 8}}[randomIndex%5]
 			if min != want[0] || max != want[1] {
@@ -157,7 +158,7 @@ func TestHandleSparkExplosionFXNative48EA70HighAddress(t *testing.T) {
 
 	data := []byte{0x93, 0x00, 0x80, 0xff, 0x7f, 0x00, 0xcc}
 	before := append([]byte(nil), data...)
-	if got := handleSparkExplosionFXNative48EA70(data, hooks); got != 6 {
+	if got := handleSparkExplosionFXNative48EA70(data, &types, hooks); got != 6 {
 		t.Fatalf("consumed bytes = %d, want 6", got)
 	}
 	if spawnIndex != 11 || randomIndex != 50 || frameCalls != 20 {
@@ -184,9 +185,9 @@ func TestHandleSparkExplosionFXNative48EA70NilSpawnsAndInvalidPacket(t *testing.
 	randomCalls := 0
 	frameCalls := 0
 	activateCalls := 0
+	types := sparkExplosionFXTypes{41, 42, 43}
 	hooks := sparkExplosionFXHooks48EA70{
 		connected: func() bool { return true },
-		types:     func() (int, int, int) { return 41, 42, 43 },
 		random: func(int, int) int {
 			randomCalls++
 			return 0
@@ -201,7 +202,7 @@ func TestHandleSparkExplosionFXNative48EA70NilSpawnsAndInvalidPacket(t *testing.
 		},
 		activate: func(*client.Drawable) { activateCalls++ },
 	}
-	if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 0}, hooks); got != 6 {
+	if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 0}, &types, hooks); got != 6 {
 		t.Fatalf("nil-spawn consumed bytes = %d, want 6", got)
 	}
 	if spawnCalls != 11 || randomCalls != 0 || frameCalls != 0 || activateCalls != 0 {
@@ -209,7 +210,7 @@ func TestHandleSparkExplosionFXNative48EA70NilSpawnsAndInvalidPacket(t *testing.
 			spawnCalls, randomCalls, frameCalls, activateCalls)
 	}
 	for n := 0; n < 6; n++ {
-		if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 0}[:n], sparkExplosionFXHooks48EA70{}); got != -1 {
+		if got := handleSparkExplosionFXNative48EA70([]byte{0x93, 1, 0, 2, 0, 0}[:n], nil, sparkExplosionFXHooks48EA70{}); got != -1 {
 			t.Fatalf("%d-byte packet consumed bytes = %d, want -1", n, got)
 		}
 	}

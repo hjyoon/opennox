@@ -39891,6 +39891,13 @@
       "size": 144,
       "sha256": "44dcd94f3c3ef2de78c4b234b4eec5ddc3a183a762d35689190373e5914b1d54",
       "purpose": "Samples the recovery threshold once and reloads the player from the entry update record after assigning a team."
+    },
+    {
+      "name": "spawnSparkExplosionParticles_49A150",
+      "address": "0x0049A150",
+      "size": 353,
+      "sha256": "1e1f0ec6b37f1fa36f1bc5f24f2457da3494d4e80e920498d418b271e2b2ffd2",
+      "purpose": "Spark Explosion particle emitter with intensity scaling, allocation, effect writes and render registration."
     }
   ],
   "data": [

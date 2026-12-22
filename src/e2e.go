@@ -3,6 +3,7 @@ package opennox
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"image"
 	"math"
@@ -4799,12 +4800,74 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			e2eError(err)
 			return
 		}
+		if err := e2eCheckPointAndBurstSparks(origin); err != nil {
+			e2eError(err)
+			return
+		}
 		e2eLog.Printf("MISC SPELL FX DECODED: DeltaZ=%p ArrowTrap=%p/%p Vampirism=%d origin=%v target=%v pointers=native",
 			player, first[0], second[0], len(orbs), origin, target)
 	})
 	sc.add(12, name+" render", func() {
 		e2eLog.Printf("MISC SPELL FX RENDERED: frames=12 crash=false")
 	})
+}
+
+func e2eCheckPointAndBurstSparks(origin image.Point) error {
+	tests := [...]struct {
+		op    netmsg.Op
+		name  string
+		count int
+	}{
+		{netmsg.MSG_FX_BLUE_SPARKS, "BlueSpark", 50},
+		{netmsg.MSG_FX_YELLOW_SPARKS, "YellowSpark", 25},
+		{netmsg.MSG_FX_CYAN_SPARKS, "CyanSpark", 25},
+		{netmsg.MSG_FX_VIOLET_SPARKS, "VioletSpark", 25},
+		{netmsg.MSG_FX_SPARK_EXPLOSION, "Spark", 10},
+	}
+	boomType := uint32(noxClient.Things.IndByID("MediumFireBoom"))
+	if boomType == 0 {
+		return errors.New("spark FX type MediumFireBoom is unavailable")
+	}
+	baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
+	for drawable := noxClient.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
+		baseline[drawable] = struct{}{}
+	}
+	expected := map[uint32]int{boomType: 1}
+	for _, effect := range tests {
+		typ := uint32(noxClient.Things.IndByID(effect.name))
+		if typ == 0 {
+			return fmt.Errorf("spark FX type %s is unavailable", effect.name)
+		}
+		expected[typ] = effect.count
+		packet := [6]byte{byte(effect.op)}
+		binary.LittleEndian.PutUint16(packet[1:3], uint16(origin.X))
+		binary.LittleEndian.PutUint16(packet[3:5], uint16(origin.Y))
+		length := 5
+		if effect.op == netmsg.MSG_FX_SPARK_EXPLOSION {
+			length = 6
+		}
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:length]); got != 1 {
+			return fmt.Errorf("%s production packet loop returned %d, want 1", effect.op, got)
+		}
+	}
+	counts := make(map[uint32]int, len(expected))
+	for drawable := noxClient.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
+		typ := drawable.TypeIDVal
+		if _, presentBefore := baseline[drawable]; presentBefore || expected[typ] == 0 {
+			continue
+		}
+		if uint32(drawable.Flags())&0x400000 == 0 {
+			return fmt.Errorf("spark FX type %d was not registered on the transient render list", typ)
+		}
+		counts[typ]++
+	}
+	for typ, want := range expected {
+		if counts[typ] != want {
+			return fmt.Errorf("spark FX type %d produced %d drawables, want %d", typ, counts[typ], want)
+		}
+	}
+	e2eLog.Printf("POINT AND BURST SPARKS DECODED: blue=50 yellow=25 cyan=25 violet=25 burst=10 fire=1")
+	return nil
 }
 
 func e2eCheckTransientCharm_49BDD0(origin, target image.Point, baseline map[*client.Drawable]struct{}) error {

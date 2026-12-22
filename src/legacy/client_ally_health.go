@@ -86,6 +86,32 @@ func LoadClientSparkTypes_494F00() int {
 	return loadClientSparkAndFireballTypes_494F00(GetClient().Cli().Things.IndByID)
 }
 
+type PointSparkColor uint8
+
+const (
+	PointSparkBlue PointSparkColor = iota
+	PointSparkYellow
+	PointSparkCyan
+	PointSparkViolet
+)
+
+// ClientPointSparkType_6F981C reads the type published by 00494F00.
+// GAME.EXE 0049265D through 004926FA select these slots for point sparks.
+func ClientPointSparkType_6F981C(color PointSparkColor) int {
+	switch color {
+	case PointSparkBlue:
+		return int(int32(legacyWords.blueSparkType_6F981C))
+	case PointSparkYellow:
+		return int(memmap.Int32(0x5D4594, sparkTypeTableOffset_6F9818+8))
+	case PointSparkCyan:
+		return int(memmap.Int32(0x5D4594, sparkTypeTableOffset_6F9818+12))
+	case PointSparkViolet:
+		return ClientVioletSparkType_6F9830()
+	default:
+		return 0
+	}
+}
+
 // ClientVioletSparkType_6F9830 returns the type resolved at client startup.
 func ClientVioletSparkType_6F9830() int {
 	return int(int32(legacyWords.violetSparkType_6F9830))

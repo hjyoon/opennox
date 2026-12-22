@@ -99,7 +99,7 @@ func (c *Client) summonFXHooksNative48EA70() summonFXHooks48EA70 {
 			}
 		},
 		pointSpark: func(pos image.Point) {
-			c.spawnPointSparkFXNative48EA70(pointSparkFXSpec48EA70{cache: 0, name: "BlueSpark", count: 50, speed: 1000, minLife: 30}, pos)
+			c.spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, pos)
 		},
 		deleteChild: func(child *client.Drawable) {
 			c.FreeDrawable_45A4B0(child)

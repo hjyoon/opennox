@@ -42,6 +42,10 @@ func readProjectileFXPoint(data []byte) image.Point {
 	return image.Pt(int(binary.LittleEndian.Uint16(data[:2])), int(binary.LittleEndian.Uint16(data[2:4])))
 }
 
+func readSignedProjectileFXPoint(data []byte) image.Point {
+	return image.Pt(int(int16(binary.LittleEndian.Uint16(data[:2]))), int(int16(binary.LittleEndian.Uint16(data[2:4]))))
+}
+
 func sentryRayDistance_492254(delta image.Point) int {
 	dx, dy := int64(delta.X), int64(delta.Y)
 	return int(math.Sqrt(float64(dx*dx + dy*dy)))
@@ -63,9 +67,7 @@ func initializeProjectileImpactSpark_492355(drawable *client.Drawable, position 
 	effect.PositionYFixed12 = uint32(position.Y) << 12
 	drawable.AngleOrIdleState = byte(random(0, 255))
 	effect.Speed = uint32(random(spec.minSpeed, spec.maxSpeed))
-	lifetime := uint32(random(5, 20))
-	effect.ExpireFrame = frame() + lifetime
-	effect.StartFrame = frame()
+	setSparkFrames_4996A5(effect, 5, 20, random, frame)
 	drawable.Elevation = spec.elevation
 	drawable.VerticalSpeed = int8(random(-spec.verticalJitter, spec.verticalJitter))
 }
@@ -128,10 +130,7 @@ func decodeRicochetFXPosition48EA70(data []byte) (image.Point, bool) {
 	if len(data) < 5 {
 		return image.Point{}, false
 	}
-	return image.Pt(
-		int(int16(binary.LittleEndian.Uint16(data[1:3]))),
-		int(int16(binary.LittleEndian.Uint16(data[3:5]))),
-	), true
+	return readSignedProjectileFXPoint(data[1:5]), true
 }
 
 // handleRicochetFXNative48EA70 follows the original loop at 00492749.

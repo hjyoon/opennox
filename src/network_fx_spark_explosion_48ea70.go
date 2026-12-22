@@ -1,17 +1,16 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"image"
 
 	"github.com/opennox/opennox/v1/client"
 )
 
-const (
-	sparkExplosionSparkType48EA70 = iota
-	sparkExplosionMediumBoomType48EA70
-	sparkExplosionFireBoomType48EA70
-)
+type sparkExplosionFXTypes struct {
+	spark_6F9868          int
+	mediumFireBoom_6F986C int
+	fireBoom_6F8AD8       int
+}
 
 type sparkExplosionFXState48EA70 struct {
 	Pos      image.Point
@@ -20,7 +19,7 @@ type sparkExplosionFXState48EA70 struct {
 
 type sparkExplosionFXHooks48EA70 struct {
 	connected func() bool
-	types     func() (spark, mediumBoom, fireBoom int)
+	lookup    func(string) int
 	random    func(min, max int) int
 	frame     func() uint32
 	spawn     func(typ int, pos image.Point) *client.Drawable
@@ -32,23 +31,17 @@ func decodeSparkExplosionFXState48EA70(data []byte) (sparkExplosionFXState48EA70
 		return sparkExplosionFXState48EA70{}, false
 	}
 	return sparkExplosionFXState48EA70{
-		Pos: image.Pt(
-			int(int16(binary.LittleEndian.Uint16(data[1:3]))),
-			int(int16(binary.LittleEndian.Uint16(data[3:5]))),
-		),
+		Pos:      readSignedProjectileFXPoint(data[1:5]),
 		Strength: data[5],
 	}, true
 }
 
-func resolveSparkExplosionFXTypesNative48EA70(types *[3]int, lookup func(string) int) (spark, mediumBoom, fireBoom int) {
-	if types[sparkExplosionSparkType48EA70] == 0 {
-		types[sparkExplosionSparkType48EA70] = lookup("Spark")
-		types[sparkExplosionMediumBoomType48EA70] = lookup("MediumFireBoom")
-		types[sparkExplosionFireBoomType48EA70] = lookup("FireBoom")
+func (types *sparkExplosionFXTypes) resolve_492456(lookup func(string) int) {
+	if types.spark_6F9868 == 0 {
+		types.spark_6F9868 = lookup("Spark")
+		types.mediumFireBoom_6F986C = lookup("MediumFireBoom")
+		types.fireBoom_6F8AD8 = lookup("FireBoom")
 	}
-	return types[sparkExplosionSparkType48EA70],
-		types[sparkExplosionMediumBoomType48EA70],
-		types[sparkExplosionFireBoomType48EA70]
 }
 
 func sparkExplosionFXParams48EA70(strength byte) (count, speed, minLife int) {
@@ -63,21 +56,22 @@ func sparkExplosionBoomType48EA70(strength byte, mediumBoom, fireBoom int) int {
 	return fireBoom
 }
 
-func handleSparkExplosionFXNative48EA70(data []byte, hooks sparkExplosionFXHooks48EA70) int {
-	state, ok := decodeSparkExplosionFXState48EA70(data)
-	if !ok {
+func handleSparkExplosionFXNative48EA70(data []byte, types *sparkExplosionFXTypes, hooks sparkExplosionFXHooks48EA70) int {
+	if len(data) < 6 {
 		return -1
 	}
 
 	// The original client resolves all three types before its connection gate.
-	sparkType, mediumBoomType, fireBoomType := hooks.types()
+	types.resolve_492456(hooks.lookup)
 	if !hooks.connected() {
 		return 6
 	}
 
-	count, speed, minLife := sparkExplosionFXParams48EA70(state.Strength)
+	burst, _ := decodeSparkExplosionFXState48EA70(data)
+	sparkType := types.spark_6F9868
+	count, speed, minLife := sparkExplosionFXParams48EA70(burst.Strength)
 	for range count {
-		dr := hooks.spawn(sparkType, state.Pos)
+		dr := hooks.spawn(sparkType, burst.Pos)
 		if dr == nil {
 			continue
 		}
@@ -86,33 +80,29 @@ func handleSparkExplosionFXNative48EA70(data []byte, hooks sparkExplosionFXHooks
 		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
 		dr.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Speed = uint32(hooks.random(1, speed))
-		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(minLife, 96))
-		effect.StartFrame = hooks.frame()
+		setSparkFrames_4996A5(effect, minLife, 96, hooks.random, hooks.frame)
 		dr.Elevation = uint16(hooks.random(5, 15))
 		dr.SpriteZOffset = 0
 		dr.VerticalSpeed = int8(hooks.random(0, 8))
 		hooks.activate(dr)
 	}
 
-	boomType := sparkExplosionBoomType48EA70(state.Strength, mediumBoomType, fireBoomType)
-	if dr := hooks.spawn(boomType, state.Pos); dr != nil {
+	// GAME.EXE 004924C1 reloads the packet and the boom types after making the sparks.
+	boom, _ := decodeSparkExplosionFXState48EA70(data)
+	boomType := sparkExplosionBoomType48EA70(boom.Strength, types.mediumFireBoom_6F986C, types.fireBoom_6F8AD8)
+	if dr := hooks.spawn(boomType, boom.Pos); dr != nil {
 		hooks.activate(dr)
 	}
 	return 6
 }
 
 func (c *Client) handleSparkExplosionFXPacketNative48EA70(data []byte) int {
-	return handleSparkExplosionFXNative48EA70(data, sparkExplosionFXHooks48EA70{
+	return handleSparkExplosionFXNative48EA70(data, &c.sparkExplosionTypes, sparkExplosionFXHooks48EA70{
 		connected: nox_client_isConnected,
-		types: func() (int, int, int) {
-			return resolveSparkExplosionFXTypesNative48EA70(
-				&c.fxSparkExplosionTypes,
-				c.Things.IndByID,
-			)
-		},
-		random:   c.srv.Rand.Other.Int,
-		frame:    c.srv.Frame,
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
+		lookup:    c.Things.IndByID,
+		random:    c.srv.Rand.Other.Int,
+		frame:     c.srv.Frame,
+		spawn:     c.LoadAndLinkDrawable_45A360,
+		activate:  c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

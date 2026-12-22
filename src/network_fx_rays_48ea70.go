@@ -9,20 +9,17 @@ import (
 
 const rayFXPacketSize48EA70 = 9
 
-type rayFXState48EA70 struct {
-	Op       netmsg.Op
-	From, To image.Point
-	Packet   [rayFXPacketSize48EA70]byte
-}
-
-type rayFXHooks48EA70 struct {
+type rayFXHooks492094 struct {
 	connected       func() bool
-	drawRay         func([rayFXPacketSize48EA70]byte)
+	drawRay         func(*[rayFXPacketSize48EA70]byte)
 	lightningSparks func(from, to image.Point)
 	plasmaEndSparks func(to image.Point)
 }
 
-func isRayFXOp48EA70(op netmsg.Op) bool {
+func validRayFXPacket48EA70(op netmsg.Op, packet []byte) bool {
+	if len(packet) < rayFXPacketSize48EA70 || netmsg.Op(packet[0]) != op {
+		return false
+	}
 	switch op {
 	case netmsg.MSG_FX_PLASMA,
 		netmsg.MSG_FX_LIGHTNING,
@@ -37,40 +34,29 @@ func isRayFXOp48EA70(op netmsg.Op) bool {
 	}
 }
 
-func decodeRayFXState48EA70(op netmsg.Op, data []byte) (rayFXState48EA70, bool) {
-	if !isRayFXOp48EA70(op) || len(data) < rayFXPacketSize48EA70 || netmsg.Op(data[0]) != op {
-		return rayFXState48EA70{}, false
-	}
-	state := rayFXState48EA70{
-		Op: op,
-		From: image.Pt(
-			int(binary.LittleEndian.Uint16(data[1:3])),
-			int(binary.LittleEndian.Uint16(data[3:5])),
-		),
-		To: image.Pt(
-			int(binary.LittleEndian.Uint16(data[5:7])),
-			int(binary.LittleEndian.Uint16(data[7:9])),
-		),
-	}
-	copy(state.Packet[:], data[:rayFXPacketSize48EA70])
-	return state, true
-}
-
-func handleRayFXNative48EA70(op netmsg.Op, data []byte, hooks rayFXHooks48EA70) int {
-	state, ok := decodeRayFXState48EA70(op, data)
-	if !ok {
+// handleRayFX_492094 creates the main ray and then checks for endpoint sparks.
+// GAME.EXE PE32 offsets 0x092094 and 0x092124.
+func handleRayFX_492094(op netmsg.Op, packet []byte, hooks rayFXHooks492094) int {
+	if !validRayFXPacket48EA70(op, packet) {
 		return -1
 	}
 	if !hooks.connected() {
 		return rayFXPacketSize48EA70
 	}
 
-	hooks.drawRay(state.Packet)
+	hooks.drawRay((*[rayFXPacketSize48EA70]byte)(packet))
 	switch op {
+	case netmsg.MSG_FX_DRAIN_MANA, netmsg.MSG_FX_CHARM, netmsg.MSG_FX_GREATER_HEAL:
+		// The 00492124 arm finishes after drawing the ray.
+		return rayFXPacketSize48EA70
+	}
+	to := image.Pt(int(binary.LittleEndian.Uint16(packet[5:7])), int(binary.LittleEndian.Uint16(packet[7:9])))
+	switch netmsg.Op(packet[0]) {
 	case netmsg.MSG_FX_LIGHTNING, netmsg.MSG_FX_CHAIN_LIGHTNING_BOLT:
-		hooks.lightningSparks(state.From, state.To)
+		from := image.Pt(int(binary.LittleEndian.Uint16(packet[1:3])), int(binary.LittleEndian.Uint16(packet[3:5])))
+		hooks.lightningSparks(from, to)
 	case netmsg.MSG_FX_PLASMA:
-		hooks.plasmaEndSparks(state.To)
+		hooks.plasmaEndSparks(to)
 	}
 	return rayFXPacketSize48EA70
 }

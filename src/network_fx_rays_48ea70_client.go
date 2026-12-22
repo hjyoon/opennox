@@ -9,7 +9,7 @@ import (
 )
 
 func (c *Client) handleRayFXPacketNative48EA70(op netmsg.Op, data []byte) int {
-	return handleRayFXNative48EA70(op, data, rayFXHooks48EA70{
+	return handleRayFX_492094(op, data, rayFXHooks492094{
 		connected:       nox_client_isConnected,
 		drawRay:         legacy.SpawnTransientRayFromPacket_49BDD0,
 		lightningSparks: legacy.SpawnPacketLightningSparks_492103,

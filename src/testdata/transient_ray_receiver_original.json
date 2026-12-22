@@ -1,0 +1,23 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "sparksEntry": "0x00492094",
+  "drawOnlyEntry": "0x00492124",
+  "cases": [
+    {"input":{"name":"plasma","op":125,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":125},"draw":[[125,65535,310,32768,520]],"lightning":[],"plasma":[[73,32768,520,10]],"consumed":9},
+    {"input":{"name":"lightning","op":140,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":140},"draw":[[140,65535,310,32768,520]],"lightning":[[73,65535,310,32768,520]],"plasma":[],"consumed":9},
+    {"input":{"name":"energy bolt","op":141,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":141},"draw":[[141,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"chain lightning","op":142,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":142},"draw":[[142,65535,310,32768,520]],"lightning":[[73,65535,310,32768,520]],"plasma":[],"consumed":9},
+    {"input":{"name":"drain mana","op":143,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":143},"draw":[[143,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"charm","op":144,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":144},"draw":[[144,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"greater heal","op":145,"route":[65535,310,32768,520],"connected":true,"edit":"","editedOp":145},"draw":[[145,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"plasma disconnected","op":125,"route":[65535,310,32768,520],"connected":false,"edit":"","editedOp":125},"draw":[],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"heal disconnected","op":145,"route":[65535,310,32768,520],"connected":false,"edit":"","editedOp":145},"draw":[],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"lightning route changed by connection check","op":140,"route":[65535,310,32768,520],"connected":true,"edit":"connection","editedOp":140},"draw":[[140,60,50,400,500]],"lightning":[[73,60,50,400,500]],"plasma":[],"consumed":9},
+    {"input":{"name":"plasma route changed by draw","op":125,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":125},"draw":[[125,65535,310,32768,520]],"lightning":[],"plasma":[[73,600,4000,10]],"consumed":9},
+    {"input":{"name":"chain route changed by draw","op":142,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":142},"draw":[[142,65535,310,32768,520]],"lightning":[[73,55,101,600,4000]],"plasma":[],"consumed":9},
+    {"input":{"name":"energy bolt to plasma","op":141,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":125},"draw":[[141,65535,310,32768,520]],"lightning":[],"plasma":[[73,600,4000,10]],"consumed":9},
+    {"input":{"name":"plasma to chain","op":125,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":142},"draw":[[125,65535,310,32768,520]],"lightning":[[73,55,101,600,4000]],"plasma":[],"consumed":9},
+    {"input":{"name":"lightning to energy bolt","op":140,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":141},"draw":[[140,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9},
+    {"input":{"name":"draw-only arm to plasma","op":144,"route":[65535,310,32768,520],"connected":true,"edit":"draw","editedOp":125},"draw":[[144,65535,310,32768,520]],"lightning":[],"plasma":[],"consumed":9}
+  ]
+}

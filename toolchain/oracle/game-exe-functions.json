@@ -7854,6 +7854,20 @@
       "purpose": "The client kick and timeout packet arms each call the corresponding notice and consume one byte."
     },
     {
+      "name": "handleRayFX_492094",
+      "address": "0x00492094",
+      "size": 144,
+      "sha256": "1f45f0539809b19570e1770d9cd7db8cf3ac5549d2fdbf7982ba20dfaea73f3e",
+      "purpose": "Draw the transient ray from the live packet before rereading endpoints and opcode for Lightning, Chain Lightning, and Plasma spark placement. PE32 file offset 0x092094."
+    },
+    {
+      "name": "handleRayFXDrawOnly_492124",
+      "address": "0x00492124",
+      "size": 26,
+      "sha256": "6b98a4431dccc435142d7a543482f202cdfe25db638d56df39aac90e6a280a80",
+      "purpose": "Draw the Drain Mana, Charm, or Greater Heal ray and consume the packet without a second spark dispatch. PE32 file offset 0x092124."
+    },
+    {
       "name": "handleVampirismFX_49213E",
       "address": "0x0049213E",
       "size": 181,

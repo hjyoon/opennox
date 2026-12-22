@@ -225,6 +225,6 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 	return ray
 }
 
-func SpawnTransientRayFromPacket_49BDD0(packet [9]byte) {
-	spawnTransientRayFromPacket_49BDD0(&packet)
+func SpawnTransientRayFromPacket_49BDD0(packet *[9]byte) {
+	spawnTransientRayFromPacket_49BDD0(packet)
 }

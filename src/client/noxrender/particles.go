@@ -28,10 +28,10 @@ func (r *renderParticles) Free() {
 }
 
 type particleOpt struct {
-	radius          int // Original prototype PE32 offset 0.
-	edgeIntensity   int // Original prototype PE32 offset 4.
-	centerIntensity int // Original prototype PE32 offset 8.
-	color           RGB // Original prototype PE32 offset 48.
+	radius          int   // Original prototype PE32 offset 0.
+	edgeIntensity   uint8 // Low byte stored as a DWORD at PE32 offset 4.
+	centerIntensity uint8 // Low byte stored as a DWORD at PE32 offset 8.
+	color           RGB   // Original prototype PE32 offset 48.
 }
 
 // Particle represents a particle prototype that can be drawn multiple times at different positions.
@@ -54,8 +54,8 @@ func (r *NoxRender) GetOrCreateParticle_4B0680(edgeIntensity, centerIntensity in
 	radius := int(r.Data().ParticleRadius())
 	opt := particleOpt{
 		radius:          radius,
-		edgeIntensity:   edgeIntensity,
-		centerIntensity: centerIntensity,
+		edgeIntensity:   uint8(edgeIntensity),
+		centerIntensity: uint8(centerIntensity),
 		color:           r.Data().ParticleColor(),
 	}
 	if p := r.Part.byOpts[opt]; p != nil {
@@ -63,70 +63,61 @@ func (r *NoxRender) GetOrCreateParticle_4B0680(edgeIntensity, centerIntensity in
 	}
 	p := &Particle{r: r, opt: opt}
 	r.Part.byOpts[opt] = p
-	p.img = genParticle(p.opt)
+	p.img = generateParticleSprite_4B0870(p.opt)
 	p.data = p.img.raw
 	return p
 }
 
-func genParticle(opt particleOpt) *Image {
+// particleChannelGradient_4B08AF computes the edge value and signed row step
+// in 16.16, including a falling gradient when the center is darker.
+func particleChannelGradient_4B08AF(channel int, edgeIntensity, centerIntensity uint8, radius int32) (edge16, rowStep int32) {
+	edge := int32(byte(int32(edgeIntensity) * int32(channel) >> 8))
+	center := int32(byte(int32(centerIntensity) * int32(channel) >> 8))
+	return edge << 16, ((center - edge) << 16) / radius
+}
+
+// generateParticleSprite_4B0870 writes the RGB565 runs consumed by image type 8.
+func generateParticleSprite_4B0870(opt particleOpt) *Image {
 	radius := opt.radius
-	size := 2*(22*radius*(radius+1)/7+6*radius) + 17
+	size := 2*(22*radius*(radius+1)/7+6*radius) + imagePixelHeaderSize
 	spriteBytes, _ := alloc.Make([]byte{}, size)
-	remaining := spriteBytes
-	edgeIntensity := opt.edgeIntensity
-	centerIntensity := opt.centerIntensity
+	binary.LittleEndian.PutUint32(spriteBytes[0:4], 2*uint32(radius))  // Width.
+	binary.LittleEndian.PutUint32(spriteBytes[4:8], 2*uint32(radius))  // Height.
+	binary.LittleEndian.PutUint32(spriteBytes[8:12], uint32(-radius))  // X offset.
+	binary.LittleEndian.PutUint32(spriteBytes[12:16], uint32(-radius)) // Y offset.
+	remaining := spriteBytes[imagePixelHeaderSize:]
 
-	binary.LittleEndian.PutUint32(remaining[:4], 2*uint32(radius)) // width
-	remaining = remaining[4:]
-	binary.LittleEndian.PutUint32(remaining[:4], 2*uint32(radius)) // height
-	remaining = remaining[4:]
-	binary.LittleEndian.PutUint32(remaining[:4], uint32(-radius)) // X offs
-	remaining = remaining[4:]
-	binary.LittleEndian.PutUint32(remaining[:4], uint32(-radius)) // Y offs
-	remaining = remaining[4:]
-	remaining = remaining[1:] // skip
-
-	edgeRed := uint32((edgeIntensity*opt.color.R)&0xffff) >> 8
-	edgeGreen := uint32((edgeIntensity*opt.color.G)&0xffff) >> 8
-	edgeBlue := uint32((edgeIntensity*opt.color.B)&0xffff) >> 8
-	edgeRedFixed := edgeRed << 16
+	edgeRedFixed, redRowStep := particleChannelGradient_4B08AF(opt.color.R, opt.edgeIntensity, opt.centerIntensity, int32(radius))
+	edgeGreenFixed, greenRowStep := particleChannelGradient_4B08AF(opt.color.G, opt.edgeIntensity, opt.centerIntensity, int32(radius))
+	edgeBlueFixed, blueRowStep := particleChannelGradient_4B08AF(opt.color.B, opt.edgeIntensity, opt.centerIntensity, int32(radius))
 	rowRed := edgeRedFixed
-	redRowStep := int((((uint32(centerIntensity*opt.color.R)>>8)&0xFF)-edgeRed)<<16) / radius
-	edgeGreenFixed := edgeGreen << 16
 	rowGreen := edgeGreenFixed
-	greenRowStep := int((((uint32(centerIntensity*opt.color.G)>>8)&0xFF)-edgeGreen)<<16) / radius
-	edgeBlueFixed := edgeBlue << 16
 	rowBlue := edgeBlueFixed
-	blueRowStep := int((((uint32(centerIntensity*opt.color.B)>>8)&0xFF)-edgeBlue)<<16) / radius
-	if radius == 0 {
-		return NewRawImage(8, spriteBytes)
-	}
 
-	for i := 0; i < 2*radius; i++ {
-		offsetY := -radius + i
+	for offsetY := -radius; offsetY < radius; offsetY++ {
 		halfWidth := int(math.Sqrt(float64(radius*radius - offsetY*offsetY)))
 		if halfWidth < radius {
-			remaining[0] = 1
+			remaining[0] = imageRunTransparent
 			remaining[1] = byte(radius - halfWidth)
 			remaining = remaining[2:]
 		}
 		if halfWidth != 0 {
-			remaining[0] = 7
+			remaining[0] = imageRunPackedColorAlt
 			remaining[1] = byte(2 * halfWidth)
 			remaining = remaining[2:]
 
-			redPixelStep := rowRed / uint32(halfWidth)
-			greenPixelStep := rowGreen / uint32(halfWidth)
-			bluePixelStep := rowBlue / uint32(halfWidth)
+			redPixelStep := rowRed / int32(halfWidth)
+			greenPixelStep := rowGreen / int32(halfWidth)
+			bluePixelStep := rowBlue / int32(halfWidth)
 
 			red := edgeRedFixed
 			green := edgeGreenFixed
 			blue := edgeBlueFixed
-			for j := 0; j < 2*halfWidth; j++ {
-				col := uint16((blue>>19)&0x1F | (8 * ((green>>16)&0xFC | (32 * ((red >> 16) & 0xFFF8)))))
+			for offsetX := -halfWidth; offsetX < halfWidth; offsetX++ {
+				col := uint16((red>>16&0xFFF8)<<8 | (green>>16&0xFC)<<3 | blue>>19&0x1F)
 				binary.LittleEndian.PutUint16(remaining[:2], col)
 				remaining = remaining[2:]
-				if offsetX := -halfWidth + j; offsetX >= 0 {
+				if offsetX >= 0 {
 					red -= redPixelStep
 					green -= greenPixelStep
 					blue -= bluePixelStep
@@ -138,18 +129,18 @@ func genParticle(opt particleOpt) *Image {
 			}
 		}
 		if halfWidth < radius {
-			remaining[0] = 1
+			remaining[0] = imageRunTransparent
 			remaining[1] = byte(radius - halfWidth)
 			remaining = remaining[2:]
 		}
 		if offsetY >= 0 {
-			rowGreen -= uint32(greenRowStep)
-			rowRed -= uint32(redRowStep)
-			rowBlue -= uint32(blueRowStep)
+			rowGreen -= greenRowStep
+			rowRed -= redRowStep
+			rowBlue -= blueRowStep
 		} else {
-			rowGreen += uint32(greenRowStep)
-			rowRed += uint32(redRowStep)
-			rowBlue += uint32(blueRowStep)
+			rowGreen += greenRowStep
+			rowRed += redRowStep
+			rowBlue += blueRowStep
 		}
 	}
 	return NewRawImage(8, spriteBytes)

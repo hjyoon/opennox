@@ -67,7 +67,7 @@ func TestDrawParticle(t *testing.T) {
 	}
 	for _, c := range particleCases {
 		t.Run(c.name, func(t *testing.T) {
-			img := genParticle(c.opt)
+			img := generateParticleSprite_4B0870(c.opt)
 			off, sz, _ := img.Meta()
 			csz := image.Point{
 				X: (sz.X + off.X) * 2,

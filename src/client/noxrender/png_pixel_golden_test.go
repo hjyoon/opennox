@@ -70,7 +70,7 @@ func requireRasterPNGGolden(t *testing.T, originalMD5 string, encoded []byte) {
 
 func TestRasterPNGGoldenDetectsNativePixelChange(t *testing.T) {
 	c := particleCases[0]
-	img := genParticle(c.opt)
+	img := generateParticleSprite_4B0870(c.opt)
 	off, size, _ := img.Meta()
 	canvas := image.Pt(2*(size.X+off.X), 2*(size.Y+off.Y))
 	pix := newBlack16(canvas.X, canvas.Y)

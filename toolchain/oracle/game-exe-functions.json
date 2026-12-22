@@ -532,6 +532,13 @@
       "purpose": "Compare both signed DWORD point coordinates against inclusive rectangle limits. Called by the inventory hover selector and Quest status icons."
     },
     {
+      "name": "setParticleColor_433F10",
+      "address": "0x00433F10",
+      "size": 302,
+      "sha256": "3a03a60a6dc2f145847a26931c1d688b1c7f45f37137b89954c484710afdb2b8",
+      "purpose": "Stores the low byte of each particle RGB argument in the current renderer and updates the optional SIMD color lanes."
+    },
+    {
       "name": "setPackedMaterial_4341D0",
       "address": "0x004341D0",
       "size": 332,
@@ -11142,6 +11149,20 @@
       "size": 34,
       "sha256": "474b36963a81bbf37746d02763edd6bb92b3b95d23c67cdacd34c098925561de",
       "purpose": "Requests decoder stop while a movie is active. The Escape-only word admits only selector one when it is nonzero. PE32 file offset 0x0B0610."
+    },
+    {
+      "name": "getOrCreateParticle_4B0680",
+      "address": "0x004B0680",
+      "size": 333,
+      "sha256": "a647cdf68efa3aabe28429e0545cad437a34df52ee83a7308c8eea258ba107c1",
+      "purpose": "Matches the radius, low-byte edge and center intensities, and current renderer RGB when reusing or allocating a particle prototype."
+    },
+    {
+      "name": "generateParticleSprite_4B0870",
+      "address": "0x004B0870",
+      "size": 673,
+      "sha256": "9cd7da7d88c1be09b909d3d2b0a38d4b2b59f3065c734eb083347e75827bced8",
+      "purpose": "Writes the type-8 sprite header and RGB565 runs with signed 16.16 gradients and truncated square-root row widths."
     },
     {
       "name": "sub_4B4860_horizontal_slider_event_cluster",

@@ -288,7 +288,7 @@ func (p *RenderData) ParticleColor() RGB {
 }
 
 func (p *RenderData) SetParticleColor_433F10(color RGB) { // nox_draw_set54RGB_433F10
-	p.particleColor = color
+	p.particleColor = RGB{R: color.R & 0xff, G: color.G & 0xff, B: color.B & 0xff}
 }
 
 func (p *RenderData) BgColor() color.Color {

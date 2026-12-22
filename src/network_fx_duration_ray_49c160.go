@@ -22,6 +22,13 @@ var durationRayThingNames_5AF1F8 = [...]string{
 // positions in the constructor cache.
 var durationRayTypeBySelector_49C3BC = [...]int{4, 7, 1, 2, 5, 6, 11}
 
+type durationRayConstructor49C160 struct {
+	lookupType func(string) int
+	byCode     func(uint16) *client.Drawable
+	spawn      func(int, image.Point) *client.Drawable
+	discard    func(*client.Drawable)
+}
+
 // durationRayMidpoint_49C2AE averages the endpoints with signed PE32
 // subtraction and division toward zero. GAME.EXE file offset 0x09C2AE.
 func durationRayMidpoint_49C2AE(source, target image.Point) image.Point {
@@ -42,21 +49,24 @@ func firstFreeDurationRaySlot_49C36E(slots *[96]clientDurationRay48EA70) *client
 
 // createDurationRay_49C160 implements the original constructor entry,
 // including the lookup cache and special selector 0x8c. GAME.EXE file offset 0x09C160.
-func createDurationRay_49C160(packet [7]byte, slots *[96]clientDurationRay48EA70, cachedThingTypes *[12]int, count int32,
-	lookup func(string) int, byCode func(uint16) *client.Drawable, spawn func(int, image.Point) *client.Drawable,
+func createDurationRay_49C160(packet *[7]byte, slots *[96]clientDurationRay48EA70, cachedThingTypes *[12]int, count int32,
+	hooks durationRayConstructor49C160,
 ) *client.Drawable {
-	// The PE32 entry checks the count before looking up any sprite types.
-	if count >= int32(len(slots)) {
+	if count >= int32(len(slots)) || firstFreeDurationRaySlot_49C36E(slots) == nil {
 		return nil
 	}
 	if cachedThingTypes[0] == 0 {
 		for i, name := range durationRayThingNames_5AF1F8 {
-			cachedThingTypes[i] = lookup(name)
+			cachedThingTypes[i] = hooks.lookupType(name)
 		}
 	}
-	source := binary.LittleEndian.Uint16(packet[3:])
-	target := binary.LittleEndian.Uint16(packet[5:])
-	from, to := byCode(source), byCode(target)
+	// 0049C236 saves both endpoint IDs. The target's static bit is read
+	// after resolving the source.
+	const staticCodeBit = 0x8000
+	sourceID := binary.LittleEndian.Uint16(packet[3:5]) &^ staticCodeBit
+	targetID := binary.LittleEndian.Uint16(packet[5:7]) &^ staticCodeBit
+	from := hooks.byCode(sourceID | (binary.LittleEndian.Uint16(packet[3:5]) & staticCodeBit))
+	to := hooks.byCode(targetID | (binary.LittleEndian.Uint16(packet[5:7]) & staticCodeBit))
 	if from == nil || to == nil {
 		return nil
 	}
@@ -70,24 +80,34 @@ func createDurationRay_49C160(packet [7]byte, slots *[96]clientDurationRay48EA70
 	default:
 		return nil
 	}
-	drawable := spawn(cachedThingTypes[index], durationRayMidpoint_49C2AE(from.Pos(), to.Pos()))
+	drawable := hooks.spawn(cachedThingTypes[index], durationRayMidpoint_49C2AE(from.Pos(), to.Pos()))
 	if drawable == nil {
 		return nil
 	}
+	// 0049C34B starts reading the live payload again after creation.
+	source := binary.LittleEndian.Uint16(packet[3:5])
+	target := binary.LittleEndian.Uint16(packet[5:7])
 	setDurationRayPayload_49C342(drawable, packet[2], source, target)
-	// The stock entry assigns the first free slot after creating the sprite.
-	if freeSlot := firstFreeDurationRaySlot_49C36E(slots); freeSlot != nil {
-		*freeSlot = clientDurationRay48EA70{drawable: drawable, source: source, target: target, kind: kind}
+	freeSlot := firstFreeDurationRaySlot_49C36E(slots)
+	if freeSlot == nil {
+		hooks.discard(drawable)
+		return nil
 	}
+	*freeSlot = clientDurationRay48EA70{drawable: drawable, source: source, target: target, kind: kind}
 	return drawable
 }
 
-func (c *Client) AddLegacyDurationRay(packet [7]byte) *client.Drawable {
-	if c == nil || c.Client == nil {
+func (c *Client) AddDurationRay_49C160(packet *[7]byte) *client.Drawable {
+	if c == nil || c.Client == nil || packet == nil {
 		return nil
 	}
-	return createDurationRay_49C160(packet, &c.durationRays_712B08, &c.durationRayTypes_712CB4, memmap.Int32(0x5D4594, durationRayCountOffset_712C8C),
-		c.Things.IndByID, c.Objs.ByNetCode, c.LoadAndLinkDrawable_45A360)
+	count := memmap.Int32(0x5D4594, durationRayCountOffset_712C8C)
+	return createDurationRay_49C160(packet, &c.durationRays_712B08, &c.durationRayTypes_712CB4, count, durationRayConstructor49C160{
+		lookupType: c.Things.IndByID,
+		byCode:     c.Objs.ByNetCode,
+		spawn:      c.LoadAndLinkDrawable_45A360,
+		discard:    c.DeleteDrawable_45A4E0,
+	})
 }
 
 // removeDurationRay_49C450 deletes the first entry with matching stored

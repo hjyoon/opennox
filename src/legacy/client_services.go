@@ -52,7 +52,7 @@ type Client interface {
 	DeleteAllDrawables_45A5E0(preservePlayers bool)
 	DrawableInSight_4984B0(dr *client.Drawable) bool
 	CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int) *client.Drawable
-	AddLegacyDurationRay(packet [7]byte) *client.Drawable
+	AddDurationRay_49C160(packet *[7]byte) *client.Drawable
 	RemoveLegacyDurationRay(packet [7]byte)
 	ClearDurationRays()
 	IsDurationRayDrawable(dr *client.Drawable) bool

@@ -13,7 +13,7 @@ func nox_xxx_clientAddRayEffect_49C160(packet *C.uint8_t) *C.nox_drawable {
 		return nil
 	}
 	if cli := GetClient(); cli != nil {
-		dr := cli.AddLegacyDurationRay(*(*[7]byte)(unsafe.Pointer(packet)))
+		dr := cli.AddDurationRay_49C160((*[7]byte)(unsafe.Pointer(packet)))
 		return (*C.nox_drawable)(dr.C())
 	}
 	return nil

@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"encoding/binary"
-	"image"
 
 	"github.com/opennox/opennox/v1/client"
 )
@@ -20,16 +19,9 @@ const (
 	durationRayGreaterHealKind = 6
 )
 
-var clientDurationRayNames48EA70 = [...]string{
-	"PlasmaRay", "CharmRay", "DynamicChainLightning", "DynamicEnergyBolt",
-	"DrainManaRay", "HealRay", "HarpoonRope",
-}
-
 type durationRayHooks48EA70 struct {
 	connected func() bool
-	byCode    func(uint16) *client.Drawable
-	typeID    func(int, string) int
-	spawn     func(int, image.Point) *client.Drawable
+	start     func(*[7]byte) *client.Drawable
 	remove    func(*client.Drawable)
 }
 
@@ -74,56 +66,37 @@ func handleDurationRayNative48EA70(data []byte, slots *[96]clientDurationRay48EA
 	if !hooks.connected() {
 		return 7
 	}
+	if kind <= durationRayStopKindOffset {
+		hooks.start((*[7]byte)(data))
+		return 7
+	}
 	source := binary.LittleEndian.Uint16(data[3:])
 	target := binary.LittleEndian.Uint16(data[5:])
-	if kind > durationRayStopKindOffset {
-		spellKind := kind - durationRayStopKindOffset
-		// The ordinary GAME.EXE stop senders at 004FEF90 reverse the start
-		// codes. Greater Heal sends target then caster for both start and stop.
-		reverseFirst := spellKind != durationRayGreaterHealKind
-		for _, reversed := range [...]bool{reverseFirst, !reverseFirst} {
-			startSource, startTarget := source, target
-			if reversed {
-				startSource, startTarget = target, source
-			}
-			for i := range slots {
-				slot := &slots[i]
-				if slot.drawable != nil && slot.kind == spellKind && slot.source == startSource && slot.target == startTarget {
-					hooks.remove(slot.drawable)
-					*slot = clientDurationRay48EA70{}
-					return 7
-				}
+	spellKind := kind - durationRayStopKindOffset
+	// The ordinary GAME.EXE stop senders at 004FEF90 reverse the start
+	// codes. Greater Heal sends target then caster for both start and stop.
+	reverseFirst := spellKind != durationRayGreaterHealKind
+	for _, reversed := range [...]bool{reverseFirst, !reverseFirst} {
+		startSource, startTarget := source, target
+		if reversed {
+			startSource, startTarget = target, source
+		}
+		for i := range slots {
+			slot := &slots[i]
+			if slot.drawable != nil && slot.kind == spellKind && slot.source == startSource && slot.target == startTarget {
+				hooks.remove(slot.drawable)
+				*slot = clientDurationRay48EA70{}
+				return 7
 			}
 		}
-		return 7
 	}
-	freeSlot := firstFreeDurationRaySlot_49C36E(slots)
-	if freeSlot == nil {
-		return 7
-	}
-	from, to := hooks.byCode(source), hooks.byCode(target)
-	if from == nil || to == nil {
-		return 7
-	}
-	midpoint := durationRayMidpoint_49C2AE(from.Pos(), to.Pos())
-	index := int(kind - 1)
-	drawable := hooks.spawn(hooks.typeID(index, clientDurationRayNames48EA70[index]), midpoint)
-	if drawable == nil {
-		return 7
-	}
-	setDurationRayPayload_49C342(drawable, data[2], source, target)
-	*freeSlot = clientDurationRay48EA70{drawable: drawable, source: source, target: target, kind: kind}
 	return 7
 }
 
 func (c *Client) handleDurationRayPacketNative48EA70(data []byte) int {
 	return handleDurationRayNative48EA70(data, &c.durationRays_712B08, durationRayHooks48EA70{
 		connected: nox_client_isConnected,
-		byCode:    c.Objs.ByNetCode,
-		typeID: func(index int, name string) int {
-			return resolvePointSpriteFXTypeNative48EA70(&c.fxDurationRayTypes[index], name, c.Things.IndByID)
-		},
-		spawn:  c.LoadAndLinkDrawable_45A360,
-		remove: c.DeleteDrawable_45A4E0,
+		start:     c.AddDurationRay_49C160,
+		remove:    c.DeleteDrawable_45A4E0,
 	})
 }

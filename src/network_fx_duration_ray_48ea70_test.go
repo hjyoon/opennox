@@ -9,6 +9,13 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
+func testDurationRayStart_49C160(slots *[96]clientDurationRay48EA70, hooks durationRayConstructor49C160) func(*[7]byte) *client.Drawable {
+	var cache [12]int
+	return func(packet *[7]byte) *client.Drawable {
+		return createDurationRay_49C160(packet, slots, &cache, 0, hooks)
+	}
+}
+
 // Independently decoded from GAME.EXE 0049C160's jump table, not copied
 // from the production array. In particular wire kind 2 is CharmRay; OrbRay
 // has a different updater and cannot display the CharmCreature stream.
@@ -19,8 +26,7 @@ func TestDurationRayNative48EA70AllWireKinds(t *testing.T) {
 			from, to, ray := new(client.Drawable), new(client.Drawable), new(client.Drawable)
 			var slots [96]clientDurationRay48EA70
 			spawned := false
-			hooks := durationRayHooks48EA70{
-				connected: func() bool { return true },
+			start := testDurationRayStart_49C160(&slots, durationRayConstructor49C160{
 				byCode: func(code uint16) *client.Drawable {
 					if code == 0x1234 {
 						return from
@@ -31,11 +37,11 @@ func TestDurationRayNative48EA70AllWireKinds(t *testing.T) {
 					t.Fatalf("unexpected endpoint %#x", code)
 					return nil
 				},
-				typeID: func(i int, name string) int {
-					if i != index || name != expected {
-						t.Fatalf("wire kind %d resolved %d/%q; want %q", index+1, i, name, expected)
+				lookupType: func(name string) int {
+					if name == expected {
+						return 100 + index
 					}
-					return 100 + index
+					return 1
 				},
 				spawn: func(typ int, pos image.Point) *client.Drawable {
 					if typ != 100+index {
@@ -44,7 +50,8 @@ func TestDurationRayNative48EA70AllWireKinds(t *testing.T) {
 					spawned = true
 					return ray
 				},
-			}
+			})
+			hooks := durationRayHooks48EA70{connected: func() bool { return true }, start: start}
 			if n := handleDurationRayNative48EA70([]byte{0x9e, byte(index + 1), 3, 0x34, 0x12, 0x34, 0x92}, &slots, hooks); n != 7 || !spawned || slots[0].drawable != ray {
 				t.Fatalf("wire ray not registered: consumed=%d spawned=%t slot=%+v", n, spawned, slots[0])
 			}
@@ -65,8 +72,7 @@ func TestDurationRayNative48EA70HighAddressLifecycle(t *testing.T) {
 	}
 	var slots [96]clientDurationRay48EA70
 	var removed *client.Drawable
-	hooks := durationRayHooks48EA70{
-		connected: func() bool { return true },
+	startRay := testDurationRayStart_49C160(&slots, durationRayConstructor49C160{
 		byCode: func(code uint16) *client.Drawable {
 			switch code {
 			case 0x1234:
@@ -78,11 +84,11 @@ func TestDurationRayNative48EA70HighAddressLifecycle(t *testing.T) {
 				return nil
 			}
 		},
-		typeID: func(index int, name string) int {
-			if index != 2 || name != "DynamicChainLightning" {
-				t.Fatalf("ray type = %d/%q", index, name)
+		lookupType: func(name string) int {
+			if name == "DynamicChainLightning" {
+				return 77
 			}
-			return 77
+			return 1
 		},
 		spawn: func(typ int, pos image.Point) *client.Drawable {
 			if typ != 77 || pos != (image.Pt(30, 40)) {
@@ -90,7 +96,11 @@ func TestDurationRayNative48EA70HighAddressLifecycle(t *testing.T) {
 			}
 			return ray
 		},
-		remove: func(dr *client.Drawable) { removed = dr },
+	})
+	hooks := durationRayHooks48EA70{
+		connected: func() bool { return true },
+		start:     startRay,
+		remove:    func(dr *client.Drawable) { removed = dr },
 	}
 	start := []byte{0x9e, 3, 5, 0x34, 0x12, 0x34, 0x92}
 	if got := handleDurationRayNative48EA70(start, &slots, hooks); got != 7 {
@@ -184,10 +194,14 @@ func TestDurationRayNative48EA70PacketGuards(t *testing.T) {
 		t.Fatalf("disconnected packet consumed %d bytes", got)
 	}
 	spawned := 0
+	start := testDurationRayStart_49C160(&slots, durationRayConstructor49C160{
+		lookupType: func(string) int { return 1 },
+		byCode:     func(uint16) *client.Drawable { return nil },
+		spawn:      func(int, image.Point) *client.Drawable { spawned++; return nil },
+	})
 	hooks := durationRayHooks48EA70{
 		connected: func() bool { return true },
-		byCode:    func(uint16) *client.Drawable { return nil },
-		spawn:     func(int, image.Point) *client.Drawable { spawned++; return nil },
+		start:     start,
 	}
 	if got := handleDurationRayNative48EA70(packet, &slots, hooks); got != 7 || spawned != 0 {
 		t.Fatalf("missing endpoints consumed %d bytes and spawned %d rays", got, spawned)
@@ -197,5 +211,32 @@ func TestDurationRayNative48EA70PacketGuards(t *testing.T) {
 	}
 	if got := handleDurationRayNative48EA70(packet, &slots, hooks); got != 7 || spawned != 0 {
 		t.Fatalf("full list consumed %d bytes and spawned %d rays", got, spawned)
+	}
+}
+
+func TestDurationRayConstructor49C160ReleasesUnregisteredDrawable(t *testing.T) {
+	var slots [96]clientDurationRay48EA70
+	for i := range slots[:95] {
+		slots[i].drawable = new(client.Drawable)
+	}
+	endpoint := new(client.Drawable)
+	nestedRay := new(client.Drawable)
+	ray := new(client.Drawable)
+	var discarded []*client.Drawable
+	start := testDurationRayStart_49C160(&slots, durationRayConstructor49C160{
+		lookupType: func(string) int { return 1 },
+		byCode:     func(uint16) *client.Drawable { return endpoint },
+		spawn: func(int, image.Point) *client.Drawable {
+			slots[95].drawable = nestedRay
+			return ray
+		},
+		discard: func(drawable *client.Drawable) { discarded = append(discarded, drawable) },
+	})
+	packet := [7]byte{0x9e, 3, 1, 1, 0, 2, 0}
+	if got := start(&packet); got != nil || len(discarded) != 1 || discarded[0] != ray {
+		t.Fatalf("returned %p, discarded %p; want nil and only the unregistered drawable %p", got, discarded, ray)
+	}
+	if slots[95].drawable != nestedRay || durationRayContainsDrawable_49C525(&slots, ray) {
+		t.Fatal("full registry did not keep the drawable created by the nested call")
 	}
 }

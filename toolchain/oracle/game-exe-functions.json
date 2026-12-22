@@ -11494,6 +11494,13 @@
       "purpose": "Draws the summon animation from the entry position, rereads the frame for each ring draw and computes child alpha with the x87 division and scale after enabling alpha. PE32 file offset 0x0B7D00."
     },
     {
+      "name": "cancelClientSummonEffect_4B7EE0",
+      "address": "0x004B7EE0",
+      "size": 164,
+      "sha256": "eca0ba9f7c167bb78e84e493811d372a7a4e259662ee13f0eb6c3803de331ce7",
+      "purpose": "Resolves the summon and spark types before scanning drawables, emits from the first matching summon and reads the child after the sparks before releasing both drawables. PE32 file offset 0x0B7EE0."
+    },
+    {
       "name": "client_shield_type_cache_4B7F90",
       "address": "0x004B7F90",
       "size": 144,

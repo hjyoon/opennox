@@ -1,0 +1,15 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "entry": "0x00492414",
+  "cancel": "0x004B7EE0",
+  "rows": [
+    {"input":{"connected":false,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[[77,48879]],"name":"disconnected"},"events":["connected"],"sparks":[],"effectCache":0,"blueCache":0},
+    {"input":{"connected":true,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[[77,48879]],"name":"cold_type_then_particle_then_list"},"events":["connected","type SummonEffect","type BlueSpark","first","sparks","free child 1","free parent 1"],"sparks":[47,50,1000,30,400,500],"effectCache":77,"blueCache":47},
+    {"input":{"connected":true,"effect":88,"blue":66,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[[88,48879]],"name":"registered_types_survive_lookup_changes"},"events":["connected","first","sparks","free child 1","free parent 1"],"sparks":[66,50,1000,30,400,500],"effectCache":88,"blueCache":66},
+    {"input":{"connected":true,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[],"name":"resolves_types_for_empty_list"},"events":["connected","type SummonEffect","type BlueSpark","first"],"sparks":[],"effectCache":77,"blueCache":47},
+    {"input":{"connected":true,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[[90,48879],[77,65521],[77,48879],[77,48879]],"name":"finds_first_matching_id_and_type"},"events":["connected","type SummonEffect","type BlueSpark","first","next 1","next 2","sparks","free child 3","free parent 3"],"sparks":[47,50,1000,30,430,526],"effectCache":77,"blueCache":47},
+    {"input":{"connected":true,"effect":77,"blue":66,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"first","sprites":[[89,48879]],"name":"cached_type_read_after_list_service"},"events":["connected","first","sparks","free child 1","free parent 1"],"sparks":[83,50,1000,30,400,500],"effectCache":89,"blueCache":83},
+    {"input":{"connected":true,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"sparks","sprites":[[77,48879]],"name":"reads_child_again_after_sparks"},"events":["connected","type SummonEffect","type BlueSpark","first","sparks","free child 7","free parent 1"],"sparks":[47,50,1000,30,400,500],"effectCache":77,"blueCache":47},
+    {"input":{"connected":true,"effect":0,"blue":0,"resolveEffect":77,"resolveBlue":47,"id":48879,"edit":"","sprites":[[77,65530]],"name":"does_not_delete_mismatched_id"},"events":["connected","type SummonEffect","type BlueSpark","first","next 1"],"sparks":[],"effectCache":77,"blueCache":47}
+  ]
+}

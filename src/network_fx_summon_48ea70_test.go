@@ -8,6 +8,8 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestHandleSummonFXNative48EA70HighAddress(t *testing.T) {
@@ -72,28 +74,35 @@ func TestHandleSummonCancelFXNative48EA70HighAddress(t *testing.T) {
 	child := &client.Drawable{}
 	parent.UnionSummon().ID = 0xabcd
 	parent.UnionSummon().Child = child
+	decoy.NextDrawable = parent
+	typeCache := memmap.PtrUint32(0x5D4594, 0x715164-0x5D4594)
+	oldType := *typeCache
+	t.Cleanup(func() { *typeCache = oldType })
+	*typeCache = 0
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(child)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low child address: %p", child)
 	}
 	var spark image.Point
 	var deletedChild, deletedParent *client.Drawable
-	got := handleSummonCancelFXNative48EA70([]byte{byte(netmsg.MSG_FX_SUMMON_CANCEL), 0xcd, 0xab}, summonFXHooks48EA70{
-		connected: func() bool { return true },
-		typeID: func(name string) int {
-			if name != "SummonEffect" {
+	packet := []byte{byte(netmsg.MSG_FX_SUMMON_CANCEL), 0xcd, 0xab}
+	got := handleSummonCancelFXNative48EA70(packet, func() bool { return true }, legacy.SummonCancelHooks4B7EE0{
+		TypeID: func(name string) uint32 {
+			switch name {
+			case "SummonEffect":
+				return 77
+			case "BlueSpark":
+				return 47
+			default:
 				t.Fatalf("type name = %q", name)
+				return 0
 			}
-			return 77
 		},
-		each: func(fnc func(*client.Drawable)) {
-			fnc(decoy)
-			fnc(parent)
-		},
-		pointSpark:   func(pos image.Point) { spark = pos },
-		deleteChild:  func(dr *client.Drawable) { deletedChild = dr },
-		deleteParent: func(dr *client.Drawable) { deletedParent = dr },
+		First:        func() *client.Drawable { return decoy },
+		PointSpark:   func(_ uint32, pos image.Point) { spark = pos },
+		DeleteChild:  func(dr *client.Drawable) { deletedChild = dr },
+		DeleteParent: func(dr *client.Drawable) { deletedParent = dr },
 	})
-	if got != 3 || spark != image.Pt(44, 55) || deletedChild != child || deletedParent != parent || parent.UnionSummon().Child != nil {
+	if got != 3 || spark != image.Pt(44, 55) || deletedChild != child || deletedParent != parent || parent.UnionSummon().Child != child {
 		t.Fatalf("cancel result=%d spark=%v child=%p parent=%p remaining=%p", got, spark, deletedChild, deletedParent, parent.UnionSummon().Child)
 	}
 }
@@ -102,13 +111,13 @@ func TestHandleSummonFXNative48EA70Guards(t *testing.T) {
 	if got := handleSummonFXNative48EA70(make([]byte, 11), summonFXHooks48EA70{}); got != -1 {
 		t.Fatalf("short summon consumed %d", got)
 	}
-	if got := handleSummonCancelFXNative48EA70(make([]byte, 2), summonFXHooks48EA70{}); got != -1 {
+	if got := handleSummonCancelFXNative48EA70(make([]byte, 2), nil, legacy.SummonCancelHooks4B7EE0{}); got != -1 {
 		t.Fatalf("short cancel consumed %d", got)
 	}
 	if got := handleSummonFXNative48EA70(make([]byte, 12), summonFXHooks48EA70{connected: func() bool { return false }}); got != 12 {
 		t.Fatalf("disconnected summon consumed %d", got)
 	}
-	if got := handleSummonCancelFXNative48EA70(make([]byte, 3), summonFXHooks48EA70{connected: func() bool { return false }}); got != 3 {
+	if got := handleSummonCancelFXNative48EA70(make([]byte, 3), func() bool { return false }, legacy.SummonCancelHooks4B7EE0{}); got != 3 {
 		t.Fatalf("disconnected cancel consumed %d", got)
 	}
 }

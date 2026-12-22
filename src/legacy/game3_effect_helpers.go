@@ -69,7 +69,6 @@ func nox_xxx_netHandleSummonPacket_4B7C40(id C.short, xy *C.ushort, thing C.usho
 }
 
 const (
-	summonEffectTypeOffset_715164               = 1313744 // GAME.EXE 004B7EF6 caches the SummonEffect drawable type.
 	sphericalShieldTypeTableOffset_715168       = 1313748 // GAME.EXE 004B7F9F starts the nine direction slots.
 	sphericalShieldUnusedDirectionOffset_715178 = 1313764 // GAME.EXE 004B800B clears the direction without a shield sprite.
 	sphericalShieldTypesLoadedOffset_71518C     = 1313784 // GAME.EXE 004B8015 marks the direction table initialized.
@@ -78,21 +77,13 @@ const (
 //export sub_4B7EE0
 func sub_4B7EE0(id C.short) {
 	h := game3EffectsFactory()
-	p := memmap.PtrUint32(0x5D4594, summonEffectTypeOffset_715164)
-	if *p == 0 {
-		*p = h.typeID("SummonEffect")
-	}
-	if worldWordStorage.summonBlueSparkTypeIndex_715160 == 0 {
-		worldWordStorage.summonBlueSparkTypeIndex_715160 = h.typeID("BlueSpark")
-	}
-	for d := h.first(); d != nil; d = d.Next() {
-		if d.TypeIDVal == *p && d.UnionSummon().ID == uint16(id) {
-			h.pointFX(uint32(worldWordStorage.summonBlueSparkTypeIndex_715160), d.WorldPosition)
-			h.deleteChild(d.UnionSummon().Child)
-			h.deleteSelf(d)
-			return
-		}
-	}
+	CancelClientSummonEffect_4B7EE0(uint16(id), SummonCancelHooks4B7EE0{
+		TypeID:       h.typeID,
+		First:        h.first,
+		PointSpark:   h.pointFX,
+		DeleteChild:  h.deleteChild,
+		DeleteParent: h.deleteSelf,
+	})
 }
 
 //export nox_xxx_spriteShieldLoad_4B7F90

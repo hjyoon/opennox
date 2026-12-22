@@ -114,7 +114,7 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 		drawChild: func(child *client.Drawable) int {
 			return c.callDrawableDraw4B6B80(child, vp)
 		},
-		pointSpark: c.spawnSummonBlueSparks_4B7D93,
+		pointSpark: c.spawnSummonBlueSparks_499610,
 		trig: func(i int) image.Point {
 			off := uintptr(192092 + 80*i)
 			return image.Pt(
@@ -127,10 +127,6 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 		},
 		deleteSelf: c.DeleteDrawable_45A4E0,
 	})
-}
-
-func (c *Client) spawnSummonBlueSparks_4B7D93(typ uint32, pos image.Point) {
-	spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, int(int32(typ)), pos, c.pointSparkFXHooksNative48EA70())
 }
 
 func (c *Client) callSummonEffectDraw4B7D00(dr *client.Drawable, vp *noxrender.Viewport) (int, bool) {

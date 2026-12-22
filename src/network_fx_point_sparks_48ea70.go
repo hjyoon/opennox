@@ -88,9 +88,8 @@ func (c *Client) handlePointSparkFXPacketNative48EA70(op netmsg.Op, data []byte)
 	return handlePointSparkFXNative48EA70(op, data, c.pointSparkFXHooksNative48EA70())
 }
 
-func (c *Client) spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, pos image.Point) {
-	hooks := c.pointSparkFXHooksNative48EA70()
-	spawnPointSparkFXNative48EA70(spec, hooks.typeID(spec), pos, hooks)
+func (c *Client) spawnSummonBlueSparks_499610(typ uint32, pos image.Point) {
+	spawnPointSparkFXNative48EA70(bluePointSparkFXSpec_492648, int(int32(typ)), pos, c.pointSparkFXHooksNative48EA70())
 }
 
 func (c *Client) pointSparkFXHooksNative48EA70() pointSparkFXHooks48EA70 {

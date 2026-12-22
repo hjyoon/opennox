@@ -30,7 +30,7 @@ import (
 
 const registeredSummonChild4B7D00 = "OPENNOX_TEST_REGISTERED_SUMMON_R178"
 
-var registeredSummonStyles4B7D00 = []string{"first", "one-third", "half", "last", "expired", "zero-life", "frame-wrap", "clip", "outside"}
+var registeredSummonStyles4B7D00 = []string{"first", "one-third", "half", "last", "expired", "zero-life", "frame-wrap", "clip", "outside", "cancel"}
 
 // The registered C entry must perform the same native image rendering and
 // lifecycle as the existing world dispatcher. Neither route's raster, pool,
@@ -197,7 +197,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	parentType := registeredSummonType4B7D00(t, c, "SummonEffect", "SummonEffectDraw")
 	childType := registeredSummonType4B7D00(t, c, "SummonChild", "StaticDraw")
-	registeredSummonType4B7D00(t, c, "BlueSpark", "BlueSparkDraw")
+	sparkType := registeredSummonType4B7D00(t, c, "BlueSpark", "BlueSparkDraw")
 	if parentType.DrawFunc != legacy.Get_nox_thing_summon_effect_draw() {
 		t.Fatal("SummonEffect parser selected a different callback")
 	}
@@ -247,6 +247,31 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	packet = binary.LittleEndian.AppendUint16(packet, uint16(childType.Index()))
 	packet = append(packet, 0)
 	packet = binary.LittleEndian.AppendUint16(packet, lifetime)
+	if style == "cancel" {
+		s.SetFrame(start)
+		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet); got != 1 || cl.Objs.Count != 2 {
+			t.Fatalf("summon packet result=%d drawables=%d, want 1 and 2", got, cl.Objs.Count)
+		}
+		cancel := []byte{0x7f, packet[5], packet[6]} // MSG_FX_SUMMON_CANCEL
+		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, cancel); got != 1 {
+			t.Fatalf("summon cancel packet result=%d, want 1", got)
+		}
+		count := 0
+		for d := cl.Objs.FirstDrawable_45A060(); d != nil; d = d.Next() {
+			if d.TypeIDVal != uint32(sparkType.Index()) || d.WorldPosition != pos {
+				t.Fatalf("unexpected drawable after cancellation: type=%d pos=%v", d.TypeIDVal, d.WorldPosition)
+			}
+			count++
+		}
+		if count != 50 || cl.Objs.Count != count {
+			t.Fatalf("summon cancel left %d sparks and %d drawables, want 50 sparks", count, cl.Objs.Count)
+		}
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
+		}
+		fmt.Println("REGISTERED SUMMON CALLBACK PASS: " + style)
+		return
+	}
 	type observation struct {
 		Returned, Count, ListLength int
 		Data, Draw                  []byte

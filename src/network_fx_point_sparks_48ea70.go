@@ -7,7 +7,10 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/legacy"
 )
+
+const violetPointSparkTypeIndex = 3
 
 type pointSparkFXSpec48EA70 struct {
 	cache   int
@@ -35,7 +38,7 @@ func pointSparkFXSpecForOp48EA70(op netmsg.Op) (pointSparkFXSpec48EA70, bool) {
 	case netmsg.MSG_FX_CYAN_SPARKS:
 		return pointSparkFXSpec48EA70{2, "CyanSpark", 25, 500, 25}, true
 	case netmsg.MSG_FX_VIOLET_SPARKS:
-		return pointSparkFXSpec48EA70{3, "VioletSpark", 25, 500, 25}, true
+		return pointSparkFXSpec48EA70{violetPointSparkTypeIndex, "VioletSpark", 25, 500, 25}, true
 	default:
 		return pointSparkFXSpec48EA70{}, false
 	}
@@ -92,6 +95,9 @@ func (c *Client) pointSparkFXHooksNative48EA70() pointSparkFXHooks48EA70 {
 	return pointSparkFXHooks48EA70{
 		connected: nox_client_isConnected,
 		typeID: func(spec pointSparkFXSpec48EA70) int {
+			if spec.cache == violetPointSparkTypeIndex {
+				return legacy.ClientVioletSparkType_6F9830()
+			}
 			return resolvePointSpriteFXTypeNative48EA70(
 				&c.fxPointSparkTypes[spec.cache], spec.name, c.Things.IndByID,
 			)

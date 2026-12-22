@@ -37,6 +37,9 @@ func TestLoadClientSparkTypesStoresFireballTiers(t *testing.T) {
 	if !slices.Equal(lookedUp, wantNames) {
 		t.Fatalf("type lookup order = %v, want %v", lookedUp, wantNames)
 	}
+	if got := ClientVioletSparkType_6F9830(); got != len(wantNames) {
+		t.Errorf("startup VioletSpark type = %d, want %d", got, len(wantNames))
+	}
 	for tier, wantID := range []uint32{7, 8, 9, 10, 11} {
 		id := memmap.Uint32(memoryBase, fireballTypeTableOffset_6F9840+4*uintptr(tier))
 		if id != wantID {

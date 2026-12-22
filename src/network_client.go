@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"image"
 	"unsafe"
 
 	"github.com/opennox/libs/binenc"
@@ -136,16 +135,6 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_REPORT_INVENTORY_LOADED:
 		legacy.ResetInventoryScrollWhenClosed_467CA0()
 		return 1
-	case netmsg.MSG_FX_DEATH_RAY:
-		if len(data) < 9 {
-			return -1
-		}
-		p1x := binary.LittleEndian.Uint16(data[1:])
-		p1y := binary.LittleEndian.Uint16(data[3:])
-		p2x := binary.LittleEndian.Uint16(data[5:])
-		p2y := binary.LittleEndian.Uint16(data[7:])
-		c.clientFXDeathRay(image.Pt(int(p1x), int(p1y)), image.Pt(int(p2x), int(p2y)))
-		return 9
 	case netmsg.MSG_FX_PARTICLEFX:
 		if len(data) < 14 {
 			return -1

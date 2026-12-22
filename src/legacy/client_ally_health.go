@@ -86,6 +86,11 @@ func LoadClientSparkTypes_494F00() int {
 	return loadClientSparkAndFireballTypes_494F00(GetClient().Cli().Things.IndByID)
 }
 
+// ClientVioletSparkType_6F9830 returns the type resolved at client startup.
+func ClientVioletSparkType_6F9830() int {
+	return int(int32(legacyWords.violetSparkType_6F9830))
+}
+
 func loadClientSparkAndFireballTypes_494F00(lookupTypeID func(string) int) int {
 	sparkNames := [...]string{"Spark", "BlueSpark", "YellowSpark", "CyanSpark", "GreenSpark", "Puff"}
 	for index, name := range sparkNames {

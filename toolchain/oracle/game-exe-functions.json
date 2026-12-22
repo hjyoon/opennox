@@ -7854,6 +7854,13 @@
       "purpose": "The client kick and timeout packet arms each call the corresponding notice and consume one byte."
     },
     {
+      "name": "handleDeathRayFX_492820",
+      "address": "0x00492820",
+      "size": 420,
+      "sha256": "4234f1330b73f9a79b5a22ccf1b10ffd251e2c51b39d68cb992584f6c231a0f4",
+      "purpose": "Original nine-byte Death Ray receiver arm. Preserves signed DWORD motion arithmetic, live origin and VioletSpark type reads, cosmetic random and game frame ordering, and the failed-allocation boundary. PE32 file offset 0x092820."
+    },
+    {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
       "address": "0x00492B09",
       "size": 319,

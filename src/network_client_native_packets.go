@@ -95,6 +95,8 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 		return c.handleSmokeBlastPacketNative48EA70(data), true
 	case netmsg.MSG_FX_SPARK_EXPLOSION:
 		return c.handleSparkExplosionFXPacketNative48EA70(data), true
+	case netmsg.MSG_FX_DEATH_RAY:
+		return c.receiveDeathRayFX_492820(data), true
 	case netmsg.MSG_FX_SENTRY_RAY:
 		return c.handleSentryRayFXPacketNative48EA70(data), true
 	case netmsg.MSG_FX_RICOCHET:

@@ -98,7 +98,7 @@ type Client struct {
 	fxSmokeBlastSmokeType         int
 	fxSmokeBlastPuffType          int
 	fxPointSpriteTypes            [pointSpriteFXTypeCount48EA70]int
-	fxPointSparkTypes             [4]int
+	fxPointSparkTypes             [violetPointSparkTypeIndex]int
 	fxSparkExplosionTypes         [3]int
 	fxManaBombCancelType          int
 	fxGreenBoltType               int

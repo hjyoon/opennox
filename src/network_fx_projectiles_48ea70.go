@@ -217,14 +217,10 @@ func (c *Client) handleSentryRayFXPacketNative48EA70(data []byte) int {
 		},
 		playSound: clientPlaySoundSpecial,
 		paused:    isGamePaused_413A50,
-		typeID: func() int {
-			return resolvePointSpriteFXTypeNative48EA70(
-				&c.fxPointSparkTypes[3], "VioletSpark", c.Things.IndByID,
-			)
-		},
-		spawn:    c.LoadAndLinkDrawable_45A360,
-		frame:    c.srv.Frame,
-		activate: c.Objs.LinkEvictableDrawable_45A110,
+		typeID:    legacy.ClientVioletSparkType_6F9830,
+		spawn:     c.LoadAndLinkDrawable_45A360,
+		frame:     c.srv.Frame,
+		activate:  c.Objs.LinkEvictableDrawable_45A110,
 	})
 }
 

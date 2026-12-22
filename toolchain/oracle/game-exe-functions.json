@@ -9044,6 +9044,13 @@
       "purpose": "Resolves the selected shield at 006FD950 and calls its draw slot at +0x12C with the same viewport. PE32 file offset 0x099859."
     },
     {
+      "name": "spawnTurnUndeadEffect_499880",
+      "address": "0x00499880",
+      "size": 199,
+      "sha256": "fc123cb705eb6e47353e9fb2a8adb3d52ad4eacaa51001117cb540b239101548",
+      "purpose": "Resolves the UndeadKiller type, reads the current packet coordinates and cache for every direction, and rereads the reference coordinates after allocation and the frame read. PE32 file offset 0x099880."
+    },
+    {
       "name": "spawnLightningSparks_4999D0",
       "address": "0x004999D0",
       "size": 411,

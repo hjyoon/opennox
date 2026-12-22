@@ -9,8 +9,6 @@ import "C"
 import (
 	"image"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_loadReflSheild_499360
@@ -39,20 +37,16 @@ func sub_499F60(typeID, x, y C.int, z C.short, radius, interval, mode, fade, ext
 //export nox_xxx_fxDrawTurnUndead_499880
 func nox_xxx_fxDrawTurnUndead_499880(point *C.short) *C.uint32_t {
 	coords := (*[2]C.short)(unsafe.Pointer(point))
-	pos := image.Pt(int(coords[0]), int(coords[1]))
-	typeID := g2ServerWord(1217508)
-	if *typeID == 0 {
-		*typeID = uint32(nox_xxx_getTTByNameSpriteMB_44CFC0(internCStr("UndeadKiller")))
-	}
-	var last *nox_drawable
-	for direction := 0; direction < 256; direction += 6 {
-		last = nox_xxx_spriteLoadAdd_45A360_drawable(int32(*typeID), int32(pos.X), int32(pos.Y))
-		if last != nil {
-			cosine, sine := server.SinCosDir(byte(direction))
-			asDrawable(last).SetTurnUndeadEffect(byte(direction), pos, cosine, sine, gameFrame(), Get_nox_xxx_sprite_4CA540())
-			nox_xxx_spriteToList_49BC80_drawable(last)
-			nox_xxx_spriteToSightDestroyList_49BAB0_drawable(last)
-		}
-	}
-	return (*C.uint32_t)(unsafe.Pointer(last))
+	front := GetClient()
+	cli := front.Cli()
+	drawable := SpawnTurnUndeadEffect_499880(func() image.Point {
+		return image.Pt(int(coords[0]), int(coords[1]))
+	}, TurnUndeadEffectHooks499880{
+		Lookup:       cli.Things.IndByID,
+		Spawn:        front.LoadAndLinkDrawable_45A360,
+		Frame:        gameFrame,
+		Activate:     cli.Objs.LinkUpdatingDrawable_49BC80,
+		SightDestroy: cli.Objs.LinkOffscreenCleanupDrawable_49BAB0,
+	})
+	return (*C.uint32_t)(drawable.C())
 }

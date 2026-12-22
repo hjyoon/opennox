@@ -1,10 +1,6 @@
 package client
 
-import (
-	"image"
-	"math"
-	"unsafe"
-)
+import "unsafe"
 
 const (
 	DrawableEffectSpriteTrail = 1 // GAME.EXE 00495F9D stores the sprite trail kind.
@@ -26,14 +22,4 @@ type DrawableFX struct {
 
 func (fx *DrawableFX) C() unsafe.Pointer {
 	return unsafe.Pointer(fx)
-}
-
-func (d *Drawable) SetTurnUndeadEffect(direction byte, pos image.Point, cosine, sine float32, frame uint32, update unsafe.Pointer) {
-	d.EffectDirectionWord = d.EffectDirectionWord&0xffff0000 | uint32(direction)
-	d.PredictionVelocityXBits = math.Float32bits(cosine * 4)
-	d.PredictionVelocityYBits = math.Float32bits(sine * 4)
-	d.PredictionDampingBits = 0
-	d.AnimationStartFrame = frame
-	d.EffectReferenceX, d.EffectReferenceY = uint32(pos.X), uint32(pos.Y)
-	d.SecondaryClientUpdateFuncPtr = update
 }

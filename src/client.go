@@ -107,8 +107,7 @@ type Client struct {
 	cloudParticleTypes            cloudParticleTypes
 	vortexSourceCache             vortexSourceCache
 	vampirismOrbType_6F9864       int32
-	durationRayTypes_712CB4       [12]int // GAME.EXE 0049C172 guards initialization of the constructor cache.
-	fxTurnUndeadType              int
+	durationRayTypes_712CB4       [12]int                     // GAME.EXE 0049C172 guards initialization of the constructor cache.
 	durationRays_712B08           [96]clientDurationRay48EA70 // GAME.EXE 0049C389 publishes the ray in the first free slot.
 	summonEffectType_6D3DE0       int
 

@@ -17,6 +17,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
+func writeParticleSourcePCX(t *testing.T) string {
+	t.Helper()
+	previousData := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(previousData) })
+	if err := os.Mkdir(datapath.Data("auxdir"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	// The first pixel is the PCX transparency key. The six opaque pixels
+	// produce the same (6,1) dimensions and (1,0) offset as the capture.
+	const palette = 128 + 8
+	pcx := make([]byte, palette+1+768)
+	copy(pcx, []byte{10, 5, 1, 8})
+	binary.LittleEndian.PutUint16(pcx[8:], 6)
+	pcx[65] = 1
+	binary.LittleEndian.PutUint16(pcx[66:], 8)
+	copy(pcx[129:], []byte{1, 1, 1, 1, 1, 1})
+	pcx[palette], pcx[palette+4] = 0x0c, 248
+	const spriteName = "particle-color-source.pcx"
+	if err := os.WriteFile(datapath.Data("auxdir", spriteName), pcx, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return spriteName
+}
+
 func TestParticleSecondaryColorOriginal4AF990(t *testing.T) {
 	// GAME.EXE ran the constructors, RNG, slot allocator, and default draw
 	// dispatcher. The capture supplied sprite pixels and observed plot calls.
@@ -39,27 +64,7 @@ func TestParticleSecondaryColorOriginal4AF990(t *testing.T) {
 	if len(cases) == 0 {
 		t.Fatal("missing GAME.EXE particle color cases")
 	}
-
-	previousData := datapath.Data()
-	datapath.SetData(t.TempDir())
-	t.Cleanup(func() { datapath.SetData(previousData) })
-	if err := os.Mkdir(datapath.Data("auxdir"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	// The first pixel is the PCX transparency key. The six opaque pixels
-	// produce the same (6,1) dimensions and (1,0) offset as the capture.
-	const palette = 128 + 8
-	pcx := make([]byte, palette+1+768)
-	copy(pcx, []byte{10, 5, 1, 8})
-	binary.LittleEndian.PutUint16(pcx[8:], 6)
-	pcx[65] = 1
-	binary.LittleEndian.PutUint16(pcx[66:], 8)
-	copy(pcx[129:], []byte{1, 1, 1, 1, 1, 1})
-	pcx[palette], pcx[palette+4] = 0x0c, 248
-	const spriteName = "particle-color-source.pcx"
-	if err := os.WriteFile(datapath.Data("auxdir", spriteName), pcx, 0600); err != nil {
-		t.Fatal(err)
-	}
+	spriteName := writeParticleSourcePCX(t)
 
 	oldWhite, oldYellow := legacy.Get_nox_color_white_2523948(), legacy.Get_nox_color_yellow_2589772()
 	legacy.Set_nox_color_white_2523948(0x7fff7fff)

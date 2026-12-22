@@ -11053,6 +11053,13 @@
       "purpose": "Selects the live white or yellow secondary color by remaining count before the position draws and allocation."
     },
     {
+      "name": "updateOscillatingParticle_4AF200",
+      "address": "0x004AF200",
+      "size": 158,
+      "sha256": "db7d4c8685793a5ffa89b6a1e303365a41bbfcc890a0f51f729eeb6aceb8bfb7",
+      "purpose": "Updates the source position using signed DWORD displacement, advances the horizontal oscillation and writes the live 16.16 position after decrementing the lifetime."
+    },
+    {
       "name": "newPartfxT4_4AF3D0",
       "address": "0x004AF3D0",
       "size": 39,
@@ -11086,6 +11093,13 @@
       "size": 358,
       "sha256": "ca5be3206c9728dc4c91982a463b74d2da8e3d47a6326490a5982308926098be",
       "purpose": "Publishes the slot color before plotting nonzero point sizes, following the image and sprite draw callbacks."
+    },
+    {
+      "name": "updateDefaultParticle_4B0020",
+      "address": "0x004B0020",
+      "size": 384,
+      "sha256": "3b84f4fb48fe4f60524a5b78ecaeb94a02687728e4c6194cd19395932bd8f575",
+      "purpose": "Integrates signed 16.16 particle position and velocity, applies source movement and bounce damping, and writes the result only while the particle remains live."
     },
     {
       "name": "resetMoviePlayback_4B02D0",

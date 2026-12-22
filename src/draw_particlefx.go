@@ -18,6 +18,8 @@ import (
 
 const (
 	particlefxObjName       = "Particle"
+	particleBounces         = 0x02 // PE32 slot +0x38, tested by 004B00B7.
+	particleFollowsDrawable = 0x04 // PE32 slot +0x38, set by 004AFB10.
 	particleDrawViaDrawable = 0x08 // PE32 0x0AFD82 tests the low byte at slot +0x38.
 )
 
@@ -241,12 +243,23 @@ func (pfx *partFXes) allocateParticleSlot_4B01B0() *particleFx {
 
 func (p *particleFx) setFollowDrawable_4AFB10(dr *client.Drawable) {
 	if dr != nil {
-		p.flags |= 4
+		p.flags |= particleFollowsDrawable
 		p.followDrawable = dr
 	} else {
-		p.flags &= 0xFFFFFFFB
+		p.flags &^= particleFollowsDrawable
 		p.followDrawable = nil
 	}
+}
+
+// followDrawableDisplacement uses the signed DWORD subtraction at 004AF236
+// and 004B0066, including when the previous coordinate is below zero.
+func (p *particleFx) followDrawableDisplacement() (x, y int32) {
+	dr := p.followDrawable
+	if p.flags&particleFollowsDrawable == 0 || dr == nil {
+		return 0, 0
+	}
+	pos := dr.Pos()
+	return int32(pos.X) - int32(dr.PreviousPositionX), int32(pos.Y) - int32(dr.PreviousPositionY)
 }
 
 func (pfx *partFXes) newParticleEffect_4AF990(pos image.Point, z, dur int, cl color.Color) *particleFx {
@@ -273,9 +286,9 @@ func (pfx *partFXes) newParticleEffect_4AF990(pos image.Point, z, dur int, cl co
 	p.ticksTotal = dur
 	p.flags = 0
 	p.pointSize = 0
-	p.x16 = pos.X << 16
-	p.y16 = pos.Y << 16
-	p.z16 = z << 16
+	p.x16 = int(int32(pos.X) << 16)
+	p.y16 = int(int32(pos.Y) << 16)
+	p.z16 = int(int32(z) << 16)
 	p.velocityX16 = 0
 	p.velocityY16 = 0
 	p.velocityZ16 = 0
@@ -363,45 +376,35 @@ func muldiv(a, b, c int) int {
 	return result
 }
 
-func cfshl(x, y int) int {
-	panic("TODO")
-}
-
 func updateDefaultParticle_4B0020(p *particleFx) bool {
-	if p.ticksLeft < 0 {
+	ticksLeft := int32(p.ticksLeft)
+	if ticksLeft < 0 {
 		return false
 	}
-	p.ageTicks++
-	xx := p.x16
-	yy := p.y16
-	zz := p.z16
-	if p.flags&4 != 0 {
-		if dr := p.followDrawable; dr != nil {
-			pos := dr.Pos()
-			pt8 := dr.PreviousPosition()
-			xx += (pos.X - pt8.X) << 16
-			yy += (pos.Y - pt8.Y) << 16
-		}
-	}
-	if p.delayTicks != 0 {
-		p.delayTicks--
+	p.ageTicks = int(int32(p.ageTicks) + 1)
+	dx, dy := p.followDrawableDisplacement()
+	x16 := int32(p.x16) + (dx << 16)
+	y16 := int32(p.y16) + (dy << 16)
+	z16 := int32(p.z16)
+	if delay := int32(p.delayTicks); delay != 0 {
+		p.delayTicks = int(delay - 1)
 		return true
 	}
-	velocityX16 := p.velocityX16
-	velocityY16 := p.velocityY16
-	velocityZ16 := p.velocityZ16
-	x16 := velocityX16 + xx
-	y16 := velocityY16 + yy
-	z16 := velocityZ16 + zz
-	const md = 0x10000
+	velocityX16 := int32(p.velocityX16)
+	velocityY16 := int32(p.velocityY16)
+	velocityZ16 := int32(p.velocityZ16)
+	x16 += velocityX16
+	y16 += velocityY16
+	z16 += velocityZ16
+	const fixedPointOne = 1 << 16
 	if z16 < 0 {
-		if p.flags&2 != 0 {
+		if p.flags&particleBounces != 0 {
 			z16 -= velocityZ16
 			velocityZ16 = -velocityZ16
 			if p.bounceDamping != 0 {
-				velocityX16 = muldiv(velocityX16, p.bounceDamping, md)
-				velocityY16 = muldiv(velocityY16, p.bounceDamping, md)
-				velocityZ16 = muldiv(velocityZ16, p.bounceDamping, md)
+				velocityX16 = int32(muldiv(int(velocityX16), p.bounceDamping, fixedPointOne))
+				velocityY16 = int32(muldiv(int(velocityY16), p.bounceDamping, fixedPointOne))
+				velocityZ16 = int32(muldiv(int(velocityZ16), p.bounceDamping, fixedPointOne))
 			}
 		} else {
 			z16 = 0
@@ -410,32 +413,30 @@ func updateDefaultParticle_4B0020(p *particleFx) bool {
 	}
 
 	if p.velocityScaleX != 0 {
-		velocityX16 = muldiv(velocityX16, p.velocityScaleX, md)
+		velocityX16 = int32(muldiv(int(velocityX16), p.velocityScaleX, fixedPointOne))
 	}
 	if p.velocityScaleY != 0 {
-		velocityY16 = muldiv(velocityY16, p.velocityScaleY, md)
+		velocityY16 = int32(muldiv(int(velocityY16), p.velocityScaleY, fixedPointOne))
 	}
 	if p.velocityScaleZ != 0 {
-		velocityZ16 = muldiv(velocityZ16, p.velocityScaleZ, md)
+		velocityZ16 = int32(muldiv(int(velocityZ16), p.velocityScaleZ, fixedPointOne))
 	}
-	p.ticksLeft--
-	if p.ticksLeft < 0 {
+	ticksLeft--
+	p.ticksLeft = int(ticksLeft)
+	if ticksLeft < 0 {
 		return false
 	}
-	p.x16 = x16
-	p.y16 = y16
-	p.z16 = z16
-	p.velocityX16 = velocityX16
-	p.velocityY16 = velocityY16
-	p.velocityZ16 = p.verticalAcceleration16 + velocityZ16
+	p.x16, p.y16, p.z16 = int(x16), int(y16), int(z16)
+	p.velocityX16, p.velocityY16 = int(velocityX16), int(velocityY16)
+	p.velocityZ16 = int(int32(p.verticalAcceleration16) + velocityZ16)
 	return true
 }
 
 func (p *particleFx) setParticleBounce_4AFC60(damping int, enabled bool) {
 	if enabled {
-		p.flags |= 2
+		p.flags |= particleBounces
 	} else {
-		p.flags &= 0xFFFFFFFD
+		p.flags &^= particleBounces
 	}
 	p.bounceDamping = damping
 }
@@ -768,36 +769,39 @@ func (pfx *partFXes) spawnWhiteAndYellowParticles_4AF0F0(fx *spriteParticleEffec
 		p.setFollowDrawable_4AFB10(fx.drawable)
 		p.horizontalOffset = pfx.particleRandInt_48C5E0(-sz.X/2, sz.X/2)
 		p.horizontalVelocity = 0
-		p.updateFunc = func(fx *particleFx) bool {
-			if fx.ticksLeft < 0 {
-				return false
-			}
-			fx.ageTicks++
-			if fx.delayTicks != 0 {
-				fx.delayTicks--
-				return true
-			}
-			if fx.flags&4 != 0 {
-				if dr := fx.followDrawable; dr != nil {
-					p1, p2 := dr.Pos(), dr.PreviousPosition()
-					fx.pos = fx.pos.Sub(p2).Add(p1)
-				}
-			}
-			if fx.horizontalOffset >= 0 {
-				fx.horizontalVelocity -= 1
-			} else {
-				fx.horizontalVelocity += 1
-			}
-			fx.horizontalOffset += fx.horizontalVelocity
-			fx.ticksLeft--
-			if fx.ticksLeft < 0 {
-				return false
-			}
-			fx.x16 = (fx.horizontalOffset + fx.pos.X) << 16
-			fx.y16 = fx.pos.Y << 16
-			return true
-		}
+		p.updateFunc = updateOscillatingParticle_4AF200
 	}
+}
+
+func updateOscillatingParticle_4AF200(p *particleFx) bool {
+	ticksLeft := int32(p.ticksLeft)
+	if ticksLeft < 0 {
+		return false
+	}
+	p.ageTicks = int(int32(p.ageTicks) + 1)
+	if delay := int32(p.delayTicks); delay != 0 {
+		p.delayTicks = int(delay - 1)
+		return true
+	}
+	dx, dy := p.followDrawableDisplacement()
+	x, y := int32(p.pos.X)+dx, int32(p.pos.Y)+dy
+	p.pos = image.Pt(int(x), int(y))
+	offset, velocity := int32(p.horizontalOffset), int32(p.horizontalVelocity)
+	if offset >= 0 {
+		velocity--
+	} else {
+		velocity++
+	}
+	offset += velocity
+	p.horizontalOffset, p.horizontalVelocity = int(offset), int(velocity)
+	ticksLeft--
+	p.ticksLeft = int(ticksLeft)
+	if ticksLeft < 0 {
+		return false
+	}
+	p.x16 = int((x + offset) << 16)
+	p.y16 = int(y << 16)
+	return true
 }
 
 func (p *particleFx) setVelocityToward_4AFC90(pt image.Point) {

@@ -97,6 +97,7 @@ type Client struct {
 	savedHighResFrontWalls_6E0090 int
 	smokeBlastTypes               smokeBlastFXTypes
 	pointSpriteTypes_6F987C       [pointSpriteFXTypeCount48EA70]int
+	sphericalShieldTypes          sphericalShieldFXTypes
 	sparkExplosionTypes           sparkExplosionFXTypes
 	greenBoltType_6F9860          int
 	ricochetSparkType_6F9870      int

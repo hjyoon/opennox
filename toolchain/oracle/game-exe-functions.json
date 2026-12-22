@@ -11480,6 +11480,34 @@
       "purpose": "Uses the same signed trail threshold, allocation and drawable ordering for WeakArrowTailLink and its own type cache. PE32 file offset 0x0B79D0."
     },
     {
+      "name": "client_shield_type_cache_4B7F90",
+      "address": "0x004B7F90",
+      "size": 144,
+      "sha256": "f6a4311caa95b4d57f2acec061294dc42ddccfe40bcb931964434f5a218e0815",
+      "purpose": "Stores the eight directional shield type IDs, clears the center slot and sets the initialized word. PE32 file offset 0x0B7F90."
+    },
+    {
+      "name": "client_shield_create_4B8090",
+      "address": "0x004B8090",
+      "size": 287,
+      "sha256": "ab77fb6b19d0af12fa78e722aaa21ad18515ea8b18f17225ab071a8f3ebd89f8",
+      "purpose": "Resolves the direction before the owner, scans whole cells using inclusive plus or minus 10 bounds and creates the cached shield sprite for the original network code. PE32 file offset 0x0B8090."
+    },
+    {
+      "name": "client_shield_direction_jump_table_4B81B0",
+      "address": "0x004B81B0",
+      "size": 36,
+      "sha256": "8e760ebd877ebb4c27374bd31c9a422437f92bf68b60bba9dd678bcdd88c334d",
+      "purpose": "Nine executable-section table entries selecting the eight shield direction names and the center branch. PE32 file offset 0x0B81B0."
+    },
+    {
+      "name": "client_shield_match_cell_4B81E0",
+      "address": "0x004B81E0",
+      "size": 59,
+      "sha256": "6ef6e5252b9dd9bc204e1934840fee72796b44df51ada87eb28167686c1bc1ba",
+      "purpose": "Marks an existing shield by cached type ID and full stored owner code for each drawable in a visited cell. PE32 file offset 0x0B81E0."
+    },
+    {
       "name": "resolveVisiblePlayerMembership_4B82F1",
       "address": "0x004B82F1",
       "size": 64,

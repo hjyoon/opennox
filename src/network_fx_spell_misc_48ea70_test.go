@@ -11,21 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func TestDecodeMiscSpellFXPackets48EA70(t *testing.T) {
-	t.Run("Delta-Z", func(t *testing.T) {
-		data := []byte{0x9f, 0x34, 0x92, 0xff, 0x80, 0x7f, 0xcc}
-		state, ok := decodeDeltaZFXState48EA70(data)
-		if !ok || state.Code != 0x9234 || state.Height != 0xff || state.Velocity != -128 || state.BounceScale != 0x7f {
-			t.Fatalf("decoded state = %+v, ok=%t", state, ok)
-		}
-		for n := 0; n < 6; n++ {
-			if _, ok := decodeDeltaZFXState48EA70(data[:n]); ok {
-				t.Fatalf("%d-byte Delta-Z packet was accepted", n)
-			}
-		}
-	})
-}
-
 func TestVampirismFXOrbCount_492166(t *testing.T) {
 	for _, tc := range []struct {
 		amount uint16
@@ -39,13 +24,13 @@ func TestVampirismFXOrbCount_492166(t *testing.T) {
 	}
 }
 
-func TestHandleDeltaZFXNative48EA70HighAddress(t *testing.T) {
+func TestDeltaZFXHighAddress_493998(t *testing.T) {
 	dr := new(client.Drawable)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
 	var calls []string
-	hooks := deltaZFXHooks48EA70{
+	hooks := deltaZFXHooks493998{
 		connected: func() bool {
 			calls = append(calls, "connected")
 			return true
@@ -64,7 +49,7 @@ func TestHandleDeltaZFXNative48EA70HighAddress(t *testing.T) {
 	}
 	data := []byte{0x9f, 0x34, 0x92, 0xfe, 0x80, 0x7d, 0xcc}
 	before := append([]byte(nil), data...)
-	if got := handleDeltaZFXNative48EA70(data, hooks); got != 6 {
+	if got := handleDeltaZFX_493998(data, hooks); got != 6 {
 		t.Fatalf("consumed bytes = %d, want 6", got)
 	}
 	effect := dr.UnionVerticalMotion()
@@ -82,15 +67,15 @@ func TestHandleDeltaZFXNative48EA70HighAddress(t *testing.T) {
 	}
 }
 
-func TestHandleDeltaZFXNative48EA70Gates(t *testing.T) {
+func TestDeltaZFXGates_493998(t *testing.T) {
 	data := []byte{0x9f, 1, 0, 2, 3, 4}
-	for n := 0; n < 6; n++ {
-		if got := handleDeltaZFXNative48EA70(data[:n], deltaZFXHooks48EA70{}); got != -1 {
+	for n := 0; n < deltaZFXPacketSize493998; n++ {
+		if got := handleDeltaZFX_493998(data[:n], deltaZFXHooks493998{}); got != -1 {
 			t.Fatalf("%d-byte packet consumed %d bytes, want -1", n, got)
 		}
 	}
 	called := false
-	if got := handleDeltaZFXNative48EA70(data, deltaZFXHooks48EA70{
+	if got := handleDeltaZFX_493998(data, deltaZFXHooks493998{
 		connected: func() bool { return false },
 		byCode: func(uint16) *client.Drawable {
 			called = true
@@ -99,7 +84,7 @@ func TestHandleDeltaZFXNative48EA70Gates(t *testing.T) {
 	}); got != 6 || called {
 		t.Fatalf("disconnected result/callback = %d/%t, want 6/false", got, called)
 	}
-	if got := handleDeltaZFXNative48EA70(data, deltaZFXHooks48EA70{
+	if got := handleDeltaZFX_493998(data, deltaZFXHooks493998{
 		connected: func() bool { return true },
 		byCode:    func(uint16) *client.Drawable { return nil },
 		frame: func() uint32 {

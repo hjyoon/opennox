@@ -8022,6 +8022,13 @@
       "purpose": "the exact decoded direct rel32 call from the client journal packet decoder to PE32 journal-entry removal"
     },
     {
+      "name": "handleDeltaZFX_493998",
+      "address": "0x00493998",
+      "size": 133,
+      "sha256": "568b72b83d6fd471cc8659e041779908d88355638a181432c8e9778e757174a1",
+      "purpose": "Original six-byte Delta-Z arm reads the drawable ID before the connection gate and its static flag after it. A successful lookup stores the live server frame, signed velocity, unsigned height, and unsigned rebound scale. PE32 file offset 0x093998."
+    },
+    {
       "name": "dispatchDurationRayPacket_493A20",
       "address": "0x00493A20",
       "size": 85,

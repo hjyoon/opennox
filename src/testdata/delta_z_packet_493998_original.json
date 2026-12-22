@@ -1,0 +1,18 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "entry": "0x00493998",
+  "cases": [
+    {"input":{"name":"disconnected","connected":false,"code":4660,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":false,"edit":""},"lookups":[],"frameReads":0,"consumed":6,"motion":[287454020,1432778632,2578103244,3723427584]},
+    {"input":{"name":"dynamic positive limits","connected":true,"code":4660,"height":255,"velocity":127,"bounce":255,"frame":270544960,"miss":false,"edit":""},"lookups":[[0,4660]],"frameReads":1,"consumed":6,"motion":[270544960,1132396544,1123942400,1132396544]},
+    {"input":{"name":"dynamic negative limit","connected":true,"code":4660,"height":42,"velocity":-128,"bounce":9,"frame":270544960,"miss":false,"edit":""},"lookups":[[0,4660]],"frameReads":1,"consumed":6,"motion":[270544960,1109917696,3271557120,1091567616]},
+    {"input":{"name":"static positive","connected":true,"code":37428,"height":11,"velocity":21,"bounce":34,"frame":270544960,"miss":false,"edit":""},"lookups":[[1,4660]],"frameReads":1,"consumed":6,"motion":[270544960,1093664768,1101529088,1107820544]},
+    {"input":{"name":"static negative","connected":true,"code":65535,"height":254,"velocity":-128,"bounce":125,"frame":270544960,"miss":false,"edit":""},"lookups":[[1,32767]],"frameReads":1,"consumed":6,"motion":[270544960,1132331008,3271557120,1123680256]},
+    {"input":{"name":"dynamic id zero","connected":true,"code":0,"height":0,"velocity":0,"bounce":0,"frame":270544960,"miss":false,"edit":""},"lookups":[[0,0]],"frameReads":1,"consumed":6,"motion":[270544960,0,0,0]},
+    {"input":{"name":"static id zero","connected":true,"code":32768,"height":0,"velocity":0,"bounce":0,"frame":270544960,"miss":false,"edit":""},"lookups":[[1,0]],"frameReads":1,"consumed":6,"motion":[270544960,0,0,0]},
+    {"input":{"name":"missing dynamic drawable","connected":true,"code":4660,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":true,"edit":""},"lookups":[[0,4660]],"frameReads":0,"consumed":6,"motion":[287454020,1432778632,2578103244,3723427584]},
+    {"input":{"name":"missing static drawable","connected":true,"code":37428,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":true,"edit":""},"lookups":[[1,4660]],"frameReads":0,"consumed":6,"motion":[287454020,1432778632,2578103244,3723427584]},
+    {"input":{"name":"connection check changes raw code","connected":true,"code":291,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":false,"edit":"connection"},"lookups":[[1,291]],"frameReads":1,"consumed":6,"motion":[270544960,1098907648,3245342720,1096810496]},
+    {"input":{"name":"lookup changes motion words","connected":true,"code":4660,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":false,"edit":"lookup"},"lookups":[[0,4660]],"frameReads":1,"consumed":6,"motion":[270544960,1090519040,3271426048,1132396544]},
+    {"input":{"name":"frame read changes motion words","connected":true,"code":4660,"height":42,"velocity":-7,"bounce":9,"frame":270544960,"miss":false,"edit":"frame"},"lookups":[[0,4660]],"frameReads":1,"consumed":6,"motion":[270544960,1132331008,3271557120,1123680256]}
+  ]
+}

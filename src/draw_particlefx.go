@@ -49,7 +49,8 @@ type particleFx struct {
 	spriteDrawable *client.Drawable    // PE32 +0x0C. Sprite created for the particle by 004AFE20.
 	spriteViewport *noxrender.Viewport // PE32 +0x10. Set by 004AFB40 before drawing the particle's sprite.
 	emitter        *particleEmitter    // PE32 +0x14. Backlink stored by 004AFD19.
-	color          color.Color         // 6, 24
+	colorWord      uint32              // PE32 +0x18. Packed secondary primitive color.
+	colorOverride  color.Color         // Explicit Go color supplied by the caller.
 	pos            image.Point         // 7, 28
 	z              int                 // 9, 36
 	ageTicks       int                 // PE32 +0x28. Incremented by the update callbacks.
@@ -258,7 +259,12 @@ func (pfx *partFXes) newParticleEffect_4AF990(pos image.Point, z, dur int, cl co
 	p.spriteDrawable = nil
 	p.spriteViewport = nil
 	p.emitter = nil
-	p.color = cl
+	p.colorWord = 0
+	p.colorOverride = cl
+	if cl == nil {
+		// 004AF9B8 snapshots the current draw color after allocating a slot.
+		p.colorWord = pfx.r.Data().Color2Packed()
+	}
 	p.pos = pos
 	p.z = z
 	p.ageTicks = 0
@@ -300,25 +306,34 @@ func drawDefaultParticle_4AFEB0(p *particleFx) {
 		legacy.CallDrawFunc(dr, p.spriteViewport)
 		dr.SetPos(prev)
 	}
-	if p.pointSize != 0 {
-		cl := p.color
-		switch p.pointSize {
-		case 1:
-			r.DrawPixel(pos2, cl)
-		case 2:
-			r.DrawPixel(pos2.Add(image.Pt(0, 0)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(1, 0)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(0, 1)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(1, 1)), cl)
-		case 3:
-			r.DrawPixel(pos2.Add(image.Pt(1, 0)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(0, 1)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(1, 1)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(2, 1)), cl)
-			r.DrawPixel(pos2.Add(image.Pt(1, 2)), cl)
-		default:
-			r.DrawPointRad(pos2, p.pointSize/2, cl)
+	if p.pointSize == 0 {
+		return
+	}
+	cl, word := p.colorOverride, p.colorWord
+	plot := func(at image.Point) { r.DrawPixel(at, cl) }
+	if cl == nil {
+		r.Data().SetColor2Packed(word) // 004AFF6D
+		plot = func(at image.Point) { r.DrawPixelPacked(at, word) }
+	}
+	switch p.pointSize {
+	case 1:
+		plot(pos2)
+	case 2:
+		plot(pos2)
+		plot(pos2.Add(image.Pt(1, 0)))
+		plot(pos2.Add(image.Pt(0, 1)))
+		plot(pos2.Add(image.Pt(1, 1)))
+	case 3:
+		plot(pos2.Add(image.Pt(1, 0)))
+		plot(pos2.Add(image.Pt(0, 1)))
+		plot(pos2.Add(image.Pt(1, 1)))
+		plot(pos2.Add(image.Pt(2, 1)))
+		plot(pos2.Add(image.Pt(1, 2)))
+	default:
+		if cl == nil {
+			cl = noxcolor.RGBA5551(word)
 		}
+		r.DrawPointRad(pos2, p.pointSize/2, cl)
 	}
 }
 
@@ -428,9 +443,10 @@ func (p *particleFx) setParticleBounce_4AFC60(damping int, enabled bool) {
 func (pfx *partFXes) emitYellowTrailParticle_4AF4C0(t *particleEmitter) bool {
 	dr := t.controller.followDrawable
 	pos := dr.Pos()
+	pfx.r.Data().SetColor2Packed(legacy.Get_nox_color_yellow_2589772())
 	y := pfx.particleRandInt_48C5E0(pos.Y-2, pos.Y+2)
 	x := pfx.particleRandInt_48C5E0(pos.X-2, pos.X+2)
-	p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 2, 10, nox_color_yellow_2589772)
+	p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 2, 10, nil)
 	if p == nil {
 		return false
 	}
@@ -475,7 +491,7 @@ func drawParticleDrawable_4AFE80(_ *noxrender.Viewport, dr *client.Drawable) int
 }
 
 func (pfx *partFXes) emitFadingParticle_4AF600(t *particleEmitter) bool {
-	p := pfx.newParticleEffect_4AF990(image.Pt(0, 0), 0, 5, pfx.r.Data().Color2())
+	p := pfx.newParticleEffect_4AF990(image.Point{}, 0, 5, nil)
 	if p == nil {
 		return false
 	}
@@ -659,7 +675,7 @@ func (pfx *partFXes) newPartfxT0(fx *packetParticleFx) {
 		rp := r.GetOrCreateParticle_4B0680(0, 0xFF)
 		z := pfx.particleRandInt_48C5E0(0, 40)
 		dur := pfx.particleRandInt_48C5E0(0, fx.max)
-		p := pfx.newParticleEffect_4AF990(image.Pt(pt.X, pt.Y+z), z, dur, r.Data().Color2())
+		p := pfx.newParticleEffect_4AF990(image.Pt(pt.X, pt.Y+z), z, dur, nil)
 		if p == nil {
 			return
 		}
@@ -690,9 +706,9 @@ func (pfx *partFXes) randPoint(minAngle, maxAngle, distance int, origin image.Po
 func (pfx *partFXes) newPartfxT1(fx *packetParticleFx) {
 	dr := fx.dr
 	pos := dr.Pos()
-	cl := color.White
+	pfx.r.Data().SetColor2(nox_color_white_2523948)
 	for i := 0; i < fx.cnt; i++ {
-		p := pfx.newParticleEffect_4AF990(pos, 0, 128, cl)
+		p := pfx.newParticleEffect_4AF990(pos, 0, 128, nil)
 		if p == nil {
 			continue
 		}
@@ -739,16 +755,16 @@ func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
 	fx.setSourceImagePosition_4AF890()
 	off, sz, _ := fx.img.Meta()
 	pos := fx.pos.Add(off)
+	data := pfx.r.Data()
 	for remaining := fx.cnt - 1; remaining >= 0; remaining-- {
-		var cl color.Color
 		if remaining%2 != 0 {
-			cl = nox_color_white_2523948
+			data.SetColor2Packed(legacy.Get_nox_color_white_2523948())
 		} else {
-			cl = nox_color_yellow_2589772
+			data.SetColor2Packed(legacy.Get_nox_color_yellow_2589772())
 		}
 		y := pos.Y + pfx.particleRandInt_48C5E0(-8, -2)
 		x := pfx.particleRandInt_48C5E0(pos.X+sz.X/2, pos.X+sz.X)
-		p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 0, fx.max, cl)
+		p := pfx.newParticleEffect_4AF990(image.Pt(x, y), 0, fx.max, nil)
 		if p == nil {
 			continue
 		}
@@ -816,7 +832,7 @@ func (pfx *partFXes) newPartfxT3(fx *packetParticleFx) {
 		r.Data().SetParticleRadius_434080(pfx.particleRandInt_48C5E0(2, 5))
 		rp := r.GetOrCreateParticle_4B0680(0, 0xFF)
 		pt2 := pfx.randPoint(0, 256, 120, pt)
-		p := pfx.newParticleEffect_4AF990(pt2, 0, pfx.particleRandInt_48C5E0(1, fx.max), r.Data().Color2())
+		p := pfx.newParticleEffect_4AF990(pt2, 0, pfx.particleRandInt_48C5E0(1, fx.max), nil)
 		if p == nil {
 			return
 		}
@@ -828,8 +844,9 @@ func (pfx *partFXes) newPartfxT3(fx *packetParticleFx) {
 }
 
 func (pfx *partFXes) newPartfxT4(fx *packetParticleFx) {
+	pfx.r.Data().SetColor2(nox_color_white_2523948)
 	fx.sampleSourcePixels_4AF690(func(pt image.Point) {
-		p := pfx.newParticleEffect_4AF990(pt, 0, pfx.particleRandInt_48C5E0(0, 100), color.White)
+		p := pfx.newParticleEffect_4AF990(pt, 0, pfx.particleRandInt_48C5E0(0, 100), nil)
 		p.pointSize = 1
 		p.delayTicks = pfx.particleRandInt_48C5E0(0, 64)
 		p.velocityY16 = int(pfx.particleRandU16_48C610()) - 6553
@@ -843,7 +860,7 @@ func (pfx *partFXes) newPartfxT5(fx *packetParticleFx) {
 	})
 	r.Data().SetParticleRadius_434080(10)
 	rp := r.GetOrCreateParticle_4B0680(0, 0xFF)
-	p := pfx.newParticleEffect_4AF990(image.Pt(0, 0), 0, math.MaxInt32, r.Data().Color2())
+	p := pfx.newParticleEffect_4AF990(image.Point{}, 0, math.MaxInt32, nil)
 	if p == nil {
 		return
 	}
@@ -853,7 +870,7 @@ func (pfx *partFXes) newPartfxT5(fx *packetParticleFx) {
 }
 
 func (pfx *partFXes) newPartfxT6(fx *packetParticleFx) {
-	p := pfx.newParticleEffect_4AF990(image.Pt(0, 0), 0, math.MaxInt32, pfx.r.Data().Color2())
+	p := pfx.newParticleEffect_4AF990(image.Point{}, 0, math.MaxInt32, nil)
 	if p == nil {
 		return
 	}

@@ -10,6 +10,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -151,7 +152,9 @@ func TestParticleRNG16Original48C610RealType1Consumption(t *testing.T) {
 		for _, count := range []int{-1, 0, 1, 3, 7} {
 			t.Run(fmt.Sprintf("seed-%04x/count-%d", seed, count), func(t *testing.T) {
 				pfx := partFXes{}
-				pfx.Init(nil)
+				renderer := new(noxrender.NoxRender)
+				renderer.SetData(new(noxrender.RenderData))
+				pfx.Init(&NoxRender{NoxRender: renderer})
 				defer pfx.Free()
 				pfx.rand.u16 = seed
 				word, dword := seed, uint32(0x13527438)

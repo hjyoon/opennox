@@ -56,8 +56,8 @@ func particleCallbacksMayMutate4AFD40(p *particleFx, drawPC, updatePC uintptr) b
 	if p.pointSize < 1 || p.pointSize > 3 {
 		return true
 	}
-	switch p.color.(type) {
-	case noxcolor.RGBA5551, noxcolor.RGB555,
+	switch p.colorOverride.(type) {
+	case nil, noxcolor.RGBA5551, noxcolor.RGB555,
 		color.RGBA, color.NRGBA, color.Gray, color.Gray16, color.Alpha, color.Alpha16:
 		return false
 	default:
@@ -76,9 +76,9 @@ func (pfx *partFXes) drawSparseParticles4AFD40(after unsafe.Pointer) {
 			return
 		}
 	}
-	// All remaining callbacks are the audited local-only default paths.
-	// They cannot create/reactivate/change future slots; only self-free is
-	// possible. Unknown color/image/C callbacks never use this snapshot.
+	// The remaining callbacks can draw and change the renderer color, but can
+	// only remove their own slot. Unknown color/image/C callbacks use the
+	// live cursor above.
 	keys := pfx.particleKeysAfter4AFD40(after, make([]unsafe.Pointer, 0, len(pfx.byHandle)))
 	for i := 0; i < len(keys); {
 		handle := keys[i]

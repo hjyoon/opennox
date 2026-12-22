@@ -32,17 +32,28 @@ func fillPackedPixelPairs(dst []uint16, word uint32) {
 	}
 }
 
-func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
+func (r *NoxRender) primitivePixelInBounds(pos image.Point) bool {
 	data := r.Data()
-	if data.Clip() {
-		// GAME.EXE 0049F010 uses inclusive primitive bounds on all four sides.
-		clip := data.PrimitiveClipBounds()
-		if pos.X < clip.Min.X || pos.X > clip.Max.X || pos.Y < clip.Min.Y || pos.Y > clip.Max.Y {
-			return
-		}
+	if !data.Clip() {
+		return true
 	}
-	cl16 := noxcolor.ToRGBA5551Color(cl)
-	r.PixBuffer().SetRGBA5551(pos.X, pos.Y, cl16)
+	// GAME.EXE 0049F010 uses inclusive primitive bounds on all four sides.
+	clip := data.PrimitiveClipBounds()
+	return pos.X >= clip.Min.X && pos.X <= clip.Max.X && pos.Y >= clip.Min.Y && pos.Y <= clip.Max.Y
+}
+
+func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
+	if r.primitivePixelInBounds(pos) {
+		pixel := noxcolor.ToRGBA5551Color(cl)
+		r.PixBuffer().SetRGBA5551(pos.X, pos.Y, pixel)
+	}
+}
+
+// DrawPixelPacked uses the low word of the original primitive color at 0049EFA0.
+func (r *NoxRender) DrawPixelPacked(pos image.Point, word uint32) {
+	if r.primitivePixelInBounds(pos) {
+		r.PixBuffer().SetRGBA5551(pos.X, pos.Y, noxcolor.RGBA5551(word))
+	}
 }
 
 func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {

@@ -11039,6 +11039,55 @@
       "purpose": "the exact decoded direct rel32 call from the PE32 window-options procedure to the options dialog-cycle routine"
     },
     {
+      "name": "newPartfxT1_4AEF80",
+      "address": "0x004AEF80",
+      "size": 210,
+      "sha256": "dc56faf63597e97ddd58fdee43e2e8934282c74660a30aab50324bb88aa6926e",
+      "purpose": "Sets white secondary color before the count check and creates the vertically moving particles."
+    },
+    {
+      "name": "newPartfxT2_4AF0F0",
+      "address": "0x004AF0F0",
+      "size": 270,
+      "sha256": "7584fd58f374468a8dd24d31aab25a2ae3fe9c244e64a0d4d6962dfe7277b471",
+      "purpose": "Selects the live white or yellow secondary color by remaining count before the position draws and allocation."
+    },
+    {
+      "name": "newPartfxT4_4AF3D0",
+      "address": "0x004AF3D0",
+      "size": 39,
+      "sha256": "a7726d9243faaede5f7b927fa1c72221d6bb93e5b94cbc8086690ce6e09ab716",
+      "purpose": "Sets white secondary color before checking or sampling the sprite pixels."
+    },
+    {
+      "name": "newSampledWhiteParticle_4AF400",
+      "address": "0x004AF400",
+      "size": 80,
+      "sha256": "e870e6e56cc35e5522c8ce328e59ad46c49c6e1bc69ff8532c74582e00f2e625",
+      "purpose": "Allocates one white particle from the sampled screen position, then attaches draw and movement parameters."
+    },
+    {
+      "name": "emitYellowTrailParticle_4AF4C0",
+      "address": "0x004AF4C0",
+      "size": 213,
+      "sha256": "19efd09890f953972c21601f565fe0f549633265e9b3a1a27a5a1fb2f7a4dea3",
+      "purpose": "Sets the live yellow secondary color before the two position draws and particle allocation."
+    },
+    {
+      "name": "newParticleEffect_4AF990",
+      "address": "0x004AF990",
+      "size": 163,
+      "sha256": "a5a11109c3ba1553905b9825ab0b0fe9d9a7796d6df6ba8aa6b2e6d5ffd0b110",
+      "purpose": "Copies the full secondary primitive color into the new slot after allocation succeeds."
+    },
+    {
+      "name": "drawDefaultParticle_4AFEB0",
+      "address": "0x004AFEB0",
+      "size": 358,
+      "sha256": "ca5be3206c9728dc4c91982a463b74d2da8e3d47a6326490a5982308926098be",
+      "purpose": "Publishes the slot color before plotting nonzero point sizes, following the image and sprite draw callbacks."
+    },
+    {
       "name": "resetMoviePlayback_4B02D0",
       "address": "0x004B02D0",
       "size": 28,

@@ -1,11 +1,11 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"image"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 const manaBombCancelSparkCount48EA70 = 150
@@ -26,13 +26,6 @@ func manaBombCancelRadius48EA70(balance float64) int32 {
 	return legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance))
 }
 
-func resolveManaBombCancelTypeNative48EA70(cache *int, lookup func(string) int) int {
-	if *cache == 0 {
-		*cache = lookup("CyanSpark")
-	}
-	return *cache
-}
-
 func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA70) int {
 	if len(data) < 5 {
 		return -1
@@ -41,14 +34,9 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 		return 5
 	}
 
-	center := image.Pt(
-		int(int16(binary.LittleEndian.Uint16(data[1:3]))),
-		int(int16(binary.LittleEndian.Uint16(data[3:5]))),
-	)
 	radius := hooks.radius()
 	// The PE32 routine stores the conversion in unsigned v252 before shifting.
 	innerRadius := int32(uint32(radius) >> 2)
-	typeID := hooks.typeID()
 	for range manaBombCancelSparkCount48EA70 {
 		distance := innerRadius + int32(hooks.random(0, int(radius)))
 		if distance > radius {
@@ -56,11 +44,13 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 		}
 		angle := uint8(hooks.random(0, 255))
 		dir := sincosTable16[angle]
+		// GAME.EXE 00492B87 reads the center and 00492BA3 reads the startup type.
+		center := readSignedProjectileFXPoint(data[1:5])
 		pos := image.Pt(
 			int(int32(center.X)+distance*int32(dir.X)/16),
 			int(int32(center.Y)+distance*int32(dir.Y)/16),
 		)
-		dr := hooks.spawn(typeID, pos)
+		dr := hooks.spawn(hooks.typeID(), pos)
 		if dr == nil {
 			continue
 		}
@@ -70,9 +60,7 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
 		dr.AngleOrIdleState = 0
 		effect.Speed = 0
-		lifetime := hooks.random(30, 40)
-		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
-		effect.StartFrame = hooks.frame()
+		setSparkFrames_4996A5(effect, 30, 40, hooks.random, hooks.frame)
 		dr.Elevation = 0
 		dr.VerticalSpeed = int8(hooks.random(4, 10))
 		hooks.activate(dr)
@@ -87,10 +75,7 @@ func (c *Client) handleManaBombCancelPacketNative48EA70(data []byte) int {
 			return manaBombCancelRadius48EA70(c.srv.Balance.Float("ManaBombOutRadius"))
 		},
 		typeID: func() int {
-			return resolveManaBombCancelTypeNative48EA70(
-				&c.fxManaBombCancelType,
-				c.Things.IndByID,
-			)
+			return legacy.ClientPointSparkType_6F981C(legacy.PointSparkCyan)
 		},
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,

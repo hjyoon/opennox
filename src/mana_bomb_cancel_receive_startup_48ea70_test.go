@@ -48,6 +48,9 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 	oldConnected := *connected
 	*connected = 1
 	t.Cleanup(func() { *connected = oldConnected })
+	cyanType := memmap.PtrUint32(0x5D4594, 0x6F9824-0x5D4594)
+	oldCyanType := *cyanType
+	t.Cleanup(func() { *cyanType = oldCyanType })
 	for _, row := range fixture.Rows {
 		if row.Mode != "actual-startup-inherited" {
 			continue
@@ -71,8 +74,9 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 				t.Fatal(err)
 			}
 			file.Free()
-			if cli.Things.IndByID("CyanSpark") != 1 {
-				t.Fatal("actual parsed native type")
+			*cyanType = uint32(cli.Things.IndByID("CyanSpark"))
+			if *cyanType != 1 {
+				t.Fatal("actual parsed native type in the startup cache")
 			}
 			c := &Client{Client: cli, srv: &Server{Server: base}}
 			if err := os.WriteFile(filepath.Join(data, "gamedata.yml"), []byte("ManaBombOutRadius: "+strconv.FormatFloat(row.Radius, 'g', -1, 64)+"\n"), 0600); err != nil {
@@ -93,6 +97,9 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 			}
 			var positions [][2]int
 			for dr := cli.Objs.DrawableHead_6D3DC0; dr != nil; dr = dr.NextDrawable {
+				if dr.TypeIDVal != *cyanType {
+					t.Fatalf("created type %d, want startup type %d", dr.TypeIDVal, *cyanType)
+				}
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 					t.Fatal("native drawable did not exceed4GiB")
 				}

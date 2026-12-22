@@ -37,36 +37,6 @@ func TestManaBombCancelRadius48EA70(t *testing.T) {
 	}
 }
 
-func TestResolveManaBombCancelTypeNative48EA70(t *testing.T) {
-	var cache int
-	var calls []string
-	lookup := func(name string) int {
-		calls = append(calls, name)
-		return 83
-	}
-	for range 2 {
-		if got := resolveManaBombCancelTypeNative48EA70(&cache, lookup); got != 83 {
-			t.Fatalf("resolved type = %d, want 83", got)
-		}
-	}
-	if want := []string{"CyanSpark"}; !reflect.DeepEqual(calls, want) {
-		t.Fatalf("type lookups = %v, want %v", calls, want)
-	}
-}
-
-func TestResolveManaBombCancelTypeNative48EA70RetriesZero(t *testing.T) {
-	var cache, calls int
-	lookup := func(string) int {
-		calls++
-		return 0
-	}
-	resolveManaBombCancelTypeNative48EA70(&cache, lookup)
-	resolveManaBombCancelTypeNative48EA70(&cache, lookup)
-	if calls != 2 {
-		t.Fatalf("type lookups = %d, want 2 when CyanSpark remains unresolved", calls)
-	}
-}
-
 func TestHandleManaBombCancelNative48EA70Disconnected(t *testing.T) {
 	var calls []string
 	hooks := manaBombCancelHooks48EA70{
@@ -104,6 +74,7 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 	var calls []string
 	spawned := 0
 	activated := 0
+	typeReads := 0
 	radiusRandom := 0
 	angleRandom := 0
 	expiryRandom := 0
@@ -119,7 +90,10 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 			return radius
 		},
 		typeID: func() int {
-			calls = append(calls, "type")
+			typeReads++
+			if radiusRandom != typeReads || angleRandom != typeReads {
+				t.Fatalf("type read %d follows %d radius and %d angle rolls", typeReads, radiusRandom, angleRandom)
+			}
 			return typeID
 		},
 		random: func(min, max int) int {
@@ -200,14 +174,14 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 	if got := handleManaBombCancelNative48EA70(data, hooks); got != 5 {
 		t.Fatalf("consumed bytes = %d, want 5", got)
 	}
-	if want := []string{"connected", "radius", "type"}; !reflect.DeepEqual(calls, want) {
+	if want := []string{"connected", "radius"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("initial callback order = %v, want %v", calls, want)
 	}
 	if !reflect.DeepEqual(data, before) {
 		t.Fatalf("packet mutated: got %x, want %x", data, before)
 	}
-	if spawned != manaBombCancelSparkCount48EA70 || activated != manaBombCancelSparkCount48EA70 {
-		t.Fatalf("spark calls = spawn:%d activate:%d, want %d each", spawned, activated, manaBombCancelSparkCount48EA70)
+	if spawned != manaBombCancelSparkCount48EA70 || activated != manaBombCancelSparkCount48EA70 || typeReads != manaBombCancelSparkCount48EA70 {
+		t.Fatalf("spark calls = type:%d spawn:%d activate:%d, want %d each", typeReads, spawned, activated, manaBombCancelSparkCount48EA70)
 	}
 	if radiusRandom != manaBombCancelSparkCount48EA70 || angleRandom != manaBombCancelSparkCount48EA70 ||
 		expiryRandom != manaBombCancelSparkCount48EA70 || velocityRandom != manaBombCancelSparkCount48EA70 ||

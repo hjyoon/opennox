@@ -98,7 +98,6 @@ type Client struct {
 	smokeBlastTypes               smokeBlastFXTypes
 	pointSpriteTypes_6F987C       [pointSpriteFXTypeCount48EA70]int
 	sparkExplosionTypes           sparkExplosionFXTypes
-	fxManaBombCancelType          int
 	greenBoltType_6F9860          int
 	ricochetSparkType_6F9870      int
 	questGreenZapType_6F989C      int

@@ -1,0 +1,238 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "dispatcher": "0x00492ADE",
+  "sparkTypeAddress": "0x006F9824",
+  "cases": [
+    {
+      "input": {
+        "name": "disconnected",
+        "edit": "connected",
+        "connected": false,
+        "cyan": 37,
+        "successAt": [],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 0,
+      "random": 0,
+      "activation": [],
+      "spawnRuns": []
+    },
+    {
+      "input": {
+        "name": "unmodified_packet",
+        "edit": "",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          1,
+          150
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 304,
+      "activation": [
+        1,
+        150
+      ],
+      "spawnRuns": [
+        [
+          150,
+          37,
+          4,
+          231
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "connection_confirms_new_origin",
+        "edit": "connected",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          1
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 302,
+      "activation": [
+        1
+      ],
+      "spawnRuns": [
+        [
+          150,
+          40,
+          128,
+          -238
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "balance_reads_before_first_particle",
+        "edit": "balance",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          1
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 302,
+      "activation": [
+        1
+      ],
+      "spawnRuns": [
+        [
+          150,
+          41,
+          159,
+          293
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "both_rolls_precede_live_reads",
+        "edit": "rolls",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          1
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 302,
+      "activation": [
+        1
+      ],
+      "spawnRuns": [
+        [
+          150,
+          47,
+          -194,
+          460
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "failed_allocation_still_refreshes_inputs",
+        "edit": "failed-allocation",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          2,
+          150
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 304,
+      "activation": [
+        2,
+        150
+      ],
+      "spawnRuns": [
+        [
+          1,
+          37,
+          4,
+          231
+        ],
+        [
+          149,
+          52,
+          70,
+          109
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "new_cache_value_after_first_attempt",
+        "edit": "publish-cyan",
+        "connected": true,
+        "cyan": 0,
+        "successAt": [
+          2,
+          150
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 304,
+      "activation": [
+        2,
+        150
+      ],
+      "spawnRuns": [
+        [
+          1,
+          0,
+          4,
+          231
+        ],
+        [
+          149,
+          55,
+          4,
+          231
+        ]
+      ]
+    },
+    {
+      "input": {
+        "name": "registration_does_not_freeze_inputs",
+        "edit": "activation",
+        "connected": true,
+        "cyan": 37,
+        "successAt": [
+          1,
+          150
+        ],
+        "x": -12,
+        "y": 231
+      },
+      "connections": 1,
+      "balance": 1,
+      "random": 304,
+      "activation": [
+        1,
+        150
+      ],
+      "spawnRuns": [
+        [
+          1,
+          37,
+          4,
+          231
+        ],
+        [
+          149,
+          63,
+          83,
+          141
+        ]
+      ]
+    }
+  ]
+}

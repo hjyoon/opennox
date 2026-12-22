@@ -24,19 +24,6 @@ func TestDecodeMiscSpellFXPackets48EA70(t *testing.T) {
 			}
 		}
 	})
-
-	t.Run("arrow trap", func(t *testing.T) {
-		data := []byte{0xa1, 0x00, 0x80, 0xff, 0x7f, 2, 0xcc}
-		state, ok := decodeArrowTrapFXState48EA70(data)
-		if !ok || state.Position != image.Pt(-32768, 32767) || state.Variant != 2 {
-			t.Fatalf("decoded state = %+v, ok=%t", state, ok)
-		}
-		for n := 0; n < 6; n++ {
-			if _, ok := decodeArrowTrapFXState48EA70(data[:n]); ok {
-				t.Fatalf("%d-byte arrow-trap packet was accepted", n)
-			}
-		}
-	})
 }
 
 func TestVampirismFXOrbCount_492166(t *testing.T) {
@@ -124,7 +111,7 @@ func TestHandleDeltaZFXNative48EA70Gates(t *testing.T) {
 	}
 }
 
-func TestHandleArrowTrapFXNative48EA70Variants(t *testing.T) {
+func TestArrowTrapFXVariants_492A3F(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
 		variant byte
@@ -146,14 +133,18 @@ func TestHandleArrowTrapFXNative48EA70Variants(t *testing.T) {
 			binary.LittleEndian.PutUint16(packet[1:3], 0xff9c)
 			binary.LittleEndian.PutUint16(packet[3:5], 200)
 			packet[5] = tc.variant
-			if got := handleArrowTrapFXNative48EA70(packet[:], arrowTrapFXHooks48EA70{
+			if got := handleArrowTrapFX_492A3F(packet[:], arrowTrapFXHooks492A3F{
 				connected: func() bool {
 					calls = append(calls, "connected")
 					return true
 				},
-				typeIDs: func() [2]int {
-					calls = append(calls, "types")
-					return [2]int{41, 42}
+				smokeTypes: new([2]int32),
+				lookupType: func(name string) int {
+					calls = append(calls, name)
+					if name == "ArrowTrap1Smoke" {
+						return 41
+					}
+					return 42
 				},
 				spawn: func(typ int, pos image.Point) *client.Drawable {
 					calls = append(calls, "spawn")
@@ -171,34 +162,35 @@ func TestHandleArrowTrapFXNative48EA70Variants(t *testing.T) {
 			}); got != 6 {
 				t.Fatalf("consumed bytes = %d, want 6", got)
 			}
-			if want := []string{"connected", "types", "spawn", "activate"}; !reflect.DeepEqual(calls, want) {
+			if want := []string{"connected", "ArrowTrap1Smoke", "ArrowTrap2Smoke", "spawn", "activate"}; !reflect.DeepEqual(calls, want) {
 				t.Fatalf("callback order = %v, want %v", calls, want)
 			}
 		})
 	}
 }
 
-func TestHandleArrowTrapFXNative48EA70Gates(t *testing.T) {
+func TestArrowTrapFXGates_492A3F(t *testing.T) {
 	data := []byte{0xa1, 1, 0, 2, 0, 1}
-	for n := 0; n < 6; n++ {
-		if got := handleArrowTrapFXNative48EA70(data[:n], arrowTrapFXHooks48EA70{}); got != -1 {
+	for n := 0; n < arrowTrapFXPacketSize492A3F; n++ {
+		if got := handleArrowTrapFX_492A3F(data[:n], arrowTrapFXHooks492A3F{}); got != -1 {
 			t.Fatalf("%d-byte packet consumed %d bytes, want -1", n, got)
 		}
 	}
 	called := false
-	if got := handleArrowTrapFXNative48EA70(data, arrowTrapFXHooks48EA70{
-		connected: func() bool { return false },
-		typeIDs: func() [2]int {
+	if got := handleArrowTrapFX_492A3F(data, arrowTrapFXHooks492A3F{
+		connected:  func() bool { return false },
+		smokeTypes: new([2]int32),
+		lookupType: func(string) int {
 			called = true
-			return [2]int{}
+			return 0
 		},
 	}); got != 6 || called {
 		t.Fatalf("disconnected result/callback = %d/%t, want 6/false", got, called)
 	}
-	if got := handleArrowTrapFXNative48EA70(data, arrowTrapFXHooks48EA70{
-		connected: func() bool { return true },
-		typeIDs:   func() [2]int { return [2]int{1, 2} },
-		spawn:     func(int, image.Point) *client.Drawable { return nil },
+	if got := handleArrowTrapFX_492A3F(data, arrowTrapFXHooks492A3F{
+		connected:  func() bool { return true },
+		smokeTypes: &[2]int32{1, 2},
+		spawn:      func(int, image.Point) *client.Drawable { return nil },
 		activate: func(*client.Drawable) {
 			called = true
 		},

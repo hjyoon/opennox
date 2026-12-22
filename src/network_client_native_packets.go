@@ -106,7 +106,7 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 	case netmsg.MSG_FX_DELTAZ_SPELL_START:
 		return c.handleDeltaZFXPacketNative48EA70(data), true
 	case netmsg.MSG_FX_ARROW_TRAP:
-		return c.handleArrowTrapFXPacketNative48EA70(data), true
+		return c.receiveArrowTrapFX_492A3F(data), true
 	case netmsg.MSG_FX_VAMPIRISM:
 		return c.receiveVampirismFX_49213E(data), true
 	case netmsg.MSG_FX_MANA_BOMB_CANCEL:

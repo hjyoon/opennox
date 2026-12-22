@@ -7868,6 +7868,13 @@
       "purpose": "Original nine-byte Death Ray receiver arm. Preserves signed DWORD motion arithmetic, live origin and VioletSpark type reads, cosmetic random and game frame ordering, and the failed-allocation boundary. PE32 file offset 0x092820."
     },
     {
+      "name": "handleArrowTrapFX_492A3F",
+      "address": "0x00492A3F",
+      "size": 159,
+      "sha256": "8e5ccf590641a9f846526b79feab848328c32f3acdd74f54bbd7614edb28fdf6",
+      "purpose": "Original six-byte Arrow Trap smoke arm. Resolves both cached types before loading the live variant and signed coordinates, and links a drawable only on successful creation. PE32 file offset 0x092A3F."
+    },
+    {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
       "address": "0x00492B09",
       "size": 319,

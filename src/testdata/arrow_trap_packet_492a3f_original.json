@@ -1,0 +1,18 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "entry": "0x00492A3F",
+  "cases": [
+    {"input":{"name":"disconnected","connected":false,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[],"spawn":[],"activations":0,"consumed":6,"finalCache":[0,0]},
+    {"input":{"name":"first, cold cache","connected":true,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[[0,0],[61,0]],"spawn":[[61,-85,200]],"activations":1,"consumed":6,"finalCache":[61,62]},
+    {"input":{"name":"second, cold cache","connected":true,"x":-100,"y":200,"variant":2,"cache":[0,0],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[[0,0],[61,0]],"spawn":[[62,-103,200]],"activations":1,"consumed":6,"finalCache":[61,62]},
+    {"input":{"name":"alternate first, warm cache","connected":true,"x":-32768,"y":32767,"variant":1,"cache":[81,82],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[],"spawn":[[81,-32753,32767]],"activations":1,"consumed":6,"finalCache":[81,82]},
+    {"input":{"name":"alternate second, warm cache","connected":true,"x":-32768,"y":-32768,"variant":0,"cache":[81,82],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[],"spawn":[[82,-32771,-32768]],"activations":1,"consumed":6,"finalCache":[81,82]},
+    {"input":{"name":"unknown variant, warm cache","connected":true,"x":32767,"y":-1,"variant":255,"cache":[81,82],"lookupTypes":[61,62],"miss":false,"edit":""},"lookups":[],"spawn":[[82,32764,-1]],"activations":1,"consumed":6,"finalCache":[81,82]},
+    {"input":{"name":"second lookup returns zero","connected":true,"x":-100,"y":200,"variant":2,"cache":[0,0],"lookupTypes":[61,0],"miss":false,"edit":""},"lookups":[[0,0],[61,0]],"spawn":[[0,-103,200]],"activations":1,"consumed":6,"finalCache":[61,0]},
+    {"input":{"name":"first lookup returns zero","connected":true,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[0,62],"miss":false,"edit":""},"lookups":[[0,0],[0,0]],"spawn":[[0,-85,200]],"activations":1,"consumed":6,"finalCache":[0,62]},
+    {"input":{"name":"first allocation misses","connected":true,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[61,62],"miss":true,"edit":""},"lookups":[[0,0],[61,0]],"spawn":[[61,-85,200]],"activations":0,"consumed":6,"finalCache":[61,62]},
+    {"input":{"name":"second allocation misses","connected":true,"x":-100,"y":200,"variant":2,"cache":[0,0],"lookupTypes":[61,62],"miss":true,"edit":""},"lookups":[[0,0],[61,0]],"spawn":[[62,-103,200]],"activations":0,"consumed":6,"finalCache":[61,62]},
+    {"input":{"name":"connection check changes packet","connected":true,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[61,62],"miss":false,"edit":"connection"},"lookups":[[0,0],[61,0]],"spawn":[[62,-153,55]],"activations":1,"consumed":6,"finalCache":[61,62]},
+    {"input":{"name":"type lookup changes packet","connected":true,"x":-100,"y":200,"variant":1,"cache":[0,0],"lookupTypes":[61,62],"miss":false,"edit":"types"},"lookups":[[0,0],[61,0]],"spawn":[[62,167,-60]],"activations":1,"consumed":6,"finalCache":[61,62]}
+  ]
+}

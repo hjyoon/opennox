@@ -103,7 +103,7 @@ type Client struct {
 	fxManaBombCancelType          int
 	fxGreenBoltType               int
 	fxGauntletGreenZapType        int
-	fxArrowTrapTypes              [2]int
+	arrowTrapSmokeTypes_6F9874    [2]int32
 	projectileTrailTypes          projectileTrailTypeCache
 	cloudParticleTypes            cloudParticleTypes
 	vortexSourceCache             vortexSourceCache

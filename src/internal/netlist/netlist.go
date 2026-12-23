@@ -14,8 +14,8 @@ const (
 	maxPackets = 512
 	hostIndex  = common.MaxPlayers - 1
 
-	// GAME.EXE 0040EF0B checks the queued wire bytes before the 2048-byte store.
-	serverUpdateQueueLimit_40EF0B = 0x7f0
+	// GAME.EXE 0040EAF8, 0040EB95 and 0040EF0B check queued bytes before allocating storage.
+	packetQueueByteLimit = 0x7f0
 )
 
 type Kind byte
@@ -43,6 +43,8 @@ func New() *List {
 type List struct {
 	buffersList [3][]buffer
 	messageList [3][common.MaxPlayers]*MsgList
+
+	packedServerUpdateBytes_752044 int // GAME.EXE 0040EB88 reads the size before the important messages.
 }
 
 // PacketBuffer holds one packed batch of queued packets.
@@ -73,27 +75,18 @@ func (s *List) Free() {
 	}
 }
 
-func (s *List) checkSizesA(ind ntype.PlayerInd, kind Kind, sz int) bool {
+func (s *List) fitsClientSendQueue_40EAC0(ind ntype.PlayerInd, kind Kind, size int) bool {
+	queue := s.ByInd(ind, kind)
+	queuedBytes := queue.Size()
 	if kind == Kind1 {
-		psz := s.ByInd(ind, Kind1).Size()
-		if psz+sz+s.ByInd(ind, Kind2).Size() > bufSize {
-			return false
-		}
-	} else {
-		if sz+s.ByInd(ind, kind).Size() > bufSize {
-			return false
-		}
+		queuedBytes += s.ByInd(ind, Kind2).Size()
 	}
-	return s.ByInd(ind, kind).Count() < maxPackets
+	return queuedBytes+size <= packetQueueByteLimit && queue.Count() < maxPackets
 }
 
-func (s *List) checkSizesB(ind ntype.PlayerInd, kind Kind, sz, sz2 int) bool {
-	l := s.ByInd(ind, kind)
-	psz := l.Size()
-	if psz+sz+sz2 > bufSize {
-		return false
-	}
-	return l.Count() < maxPackets
+func (s *List) fitsAfterServerUpdate_40EB60(ind ntype.PlayerInd, kind Kind, size int) bool {
+	queue := s.ByInd(ind, kind)
+	return queue.Size()+size+s.packedServerUpdateBytes_752044 <= packetQueueByteLimit && queue.Count() < maxPackets
 }
 
 func (s *List) ResetByInd(ind ntype.PlayerInd, kind Kind) {
@@ -162,7 +155,7 @@ func (s *List) AddToMsgListCli(ind ntype.PlayerInd, kind Kind, buf []byte) bool 
 	if len(buf) == 0 {
 		return true
 	}
-	if !s.checkSizesA(ind, kind, len(buf)) {
+	if !s.fitsClientSendQueue_40EAC0(ind, kind, len(buf)) {
 		return false
 	}
 	out := s.allocBuffer(ind, kind, buf)
@@ -260,12 +253,20 @@ func (s *List) CopyPacketsB(ind ntype.PlayerInd) []byte {
 	return sbuf[:cnt]
 }
 
-func (s *List) ClientSend0(ind ntype.PlayerInd, kind Kind, buf []byte, sz2 int) bool {
+// SetPackedServerUpdateBytes records the output size before important packets
+// are appended. GAME.EXE 004DF65D clears it and 004DF760 publishes it.
+func (s *List) SetPackedServerUpdateBytes(size int) {
+	s.packedServerUpdateBytes_752044 = size
+}
+
+// QueueAfterServerUpdate_40ECA0 admits a message using the bytes already packed
+// into the outgoing server update, plus the bytes still in this queue.
+func (s *List) QueueAfterServerUpdate_40ECA0(ind ntype.PlayerInd, kind Kind, buf []byte) bool {
 	l := s.ByInd(ind, kind)
 	if len(buf) == 0 {
 		return true
 	}
-	if !s.checkSizesB(ind, kind, len(buf), sz2) {
+	if !s.fitsAfterServerUpdate_40EB60(ind, kind, len(buf)) {
 		return false
 	}
 	out := s.allocBuffer(ind, kind, buf)
@@ -286,7 +287,7 @@ func (s *List) AddToMsgListSrv(ind ntype.PlayerInd, buf []byte, flush func(ind n
 		return false
 	}
 	updates := s.ByInd(ind, Kind2)
-	if updates.Size()+len(buf) <= serverUpdateQueueLimit_40EF0B && updates.Count() < maxPackets {
+	if updates.Size()+len(buf) <= packetQueueByteLimit && updates.Count() < maxPackets {
 		if stored := s.allocBuffer0(ind, buf); stored != nil {
 			return updates.add(stored, true)
 		}

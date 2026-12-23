@@ -175,19 +175,13 @@ type serverUpdateStream4DF630 struct {
 	previousY uint16                                    // 0x752034. GAME.EXE 004DFAA2 saves the next vertical origin.
 }
 
-var serverUpdateBytesWritten_752044 int // GAME.EXE 004DF760 saves the size before important packets.
-
-func getServerUpdateBytesWritten_4DFB20() int {
-	return serverUpdateBytesWritten_752044
-}
-
 // writeServerUpdate_4DF630 packs the timestamp, camera stream and other
 // queued updates. GAME.EXE PE32 file offset 0xDF630.
 func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) int {
 	recipient := conn.Player()
 	player := s.Players.ByInd(recipient)
 	*memmap.PtrUint32(0x5D4594, serverUpdateResetWordOffset_752040) = 0
-	serverUpdateBytesWritten_752044 = 0
+	s.NetList.SetPackedServerUpdateBytes(0)
 	stream := serverUpdateStream4DF630{aliases: &player.ObjectAliases}
 	timestampPacket := s.NetList.ByInd(recipient, netlist.Kind2).Get()
 	var written int
@@ -227,7 +221,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 			written += packetBytes
 		}
 	}
-	serverUpdateBytesWritten_752044 = written
+	s.NetList.SetPackedServerUpdateBytes(written)
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 		legacy.FlushImportantPackets_4E5770(byte(recipient), int(netlist.Kind1))
 		for packet := s.NetList.ByInd(recipient, netlist.Kind1).Get(); len(packet) != 0; packet = s.NetList.ByInd(recipient, netlist.Kind1).Get() {

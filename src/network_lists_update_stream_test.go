@@ -75,8 +75,6 @@ type updateStreamTestRecipient struct {
 func (recipient updateStreamTestRecipient) Player() ntype.PlayerInd { return recipient.index }
 
 func TestWriteServerUpdateKeepsCompleteStreamTerminator4DF630(t *testing.T) {
-	previousBytesWritten := getServerUpdateBytesWritten_4DFB20()
-	t.Cleanup(func() { serverUpdateBytesWritten_752044 = previousBytesWritten })
 	srv := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(srv.Server.Close)
 	srv.NetList.Init()

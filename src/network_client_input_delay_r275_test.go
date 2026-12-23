@@ -175,7 +175,7 @@ func TestClientInputHostLongPrefixTailAndBackpressureR275(t *testing.T) {
 	if parts := inputFrameEventsR273(t, prepared); len(parts) != 3 || len(prepared) != 518 {
 		t.Fatalf("long ready prefix must retain three complete bounded envelopes, got %d bytes", len(prepared))
 	}
-	filler := bytes.Repeat([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, 2048)
+	filler := bytes.Repeat([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, originalInputQueueByteLimit)
 	if !c.srv.NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, filler) {
 		t.Fatal("could not fill existing legitimate message queue")
 	}

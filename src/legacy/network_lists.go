@@ -15,19 +15,21 @@ import (
 )
 
 //export nox_netlist_addToMsgListCli_40EBC0
-func nox_netlist_addToMsgListCli_40EBC0(ind1_cgo, ind2_cgo int32, buf *C.uchar, sz_cgo int32) int32 {
-	ind1 := int(ind1_cgo)
-	ind2 := int(ind2_cgo)
-	sz := int(sz_cgo)
-	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(ind1), netlist.Kind(ind2), unsafe.Slice((*byte)(unsafe.Pointer(buf)), sz))))
+func nox_netlist_addToMsgListCli_40EBC0(playerIndex, queueKind int32, packet *C.uchar, size int32) int32 {
+	if size <= 0 {
+		return 1
+	}
+	data := unsafe.Slice((*byte)(unsafe.Pointer(packet)), int(size))
+	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(playerIndex), netlist.Kind(queueKind), data)))
 }
 
 //export nox_netlist_clientSendWrap_40ECA0
-func nox_netlist_clientSendWrap_40ECA0(ind1_cgo, ind2_cgo int32, buf *C.uchar, sz_cgo int32) int32 {
-	ind1 := int(ind1_cgo)
-	ind2 := int(ind2_cgo)
-	sz := int(sz_cgo)
-	return int32(bool2int(GetServer().S().NetList.ClientSend0(ntype.PlayerInd(ind1), netlist.Kind(ind2), unsafe.Slice((*byte)(unsafe.Pointer(buf)), sz), GetServerUpdateBytesWritten_4DFB20())))
+func nox_netlist_clientSendWrap_40ECA0(playerIndex, queueKind int32, packet *C.uchar, size int32) int32 {
+	if size <= 0 {
+		return 1
+	}
+	data := unsafe.Slice((*byte)(unsafe.Pointer(packet)), int(size))
+	return int32(bool2int(GetServer().S().NetList.QueueAfterServerUpdate_40ECA0(ntype.PlayerInd(playerIndex), netlist.Kind(queueKind), data)))
 }
 
 //export nox_netlist_addToMsgListSrv_40EF40

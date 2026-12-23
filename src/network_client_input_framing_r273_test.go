@@ -406,6 +406,8 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 	}
 }
 
+const originalInputQueueByteLimit = 0x7f0 // GAME.EXE 0040EB25 checks the queued client byte count.
+
 func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	inputHostModeR273(t, false)
 	c := inputClientFixtureR273(t)
@@ -419,8 +421,9 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	for _, spec := range []struct {
 		nodes, bytes int
 		accept       bool
-	}{{511, 511, true}, {512, 512, false}, {1, 2048 - len(prepared), true},
-		{1, 2049 - len(prepared), false}, {1, 2047, false}, {1, 2048, false}} {
+	}{{511, 511, true}, {512, 512, false}, {1, originalInputQueueByteLimit - len(prepared), true},
+		{1, originalInputQueueByteLimit + 1 - len(prepared), false},
+		{1, originalInputQueueByteLimit - 1, false}, {1, originalInputQueueByteLimit, false}} {
 		c.srv.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 		var existing []byte
 		for i := 0; i < spec.nodes; i++ {
@@ -461,13 +464,15 @@ func TestClientInputFramingQueueCapacityAtomicR273(t *testing.T) {
 	// Removing nodes directly does not rewind NetList's byte arena. Exercise
 	// the allocation failure after its count/size checks have both succeeded.
 	c.srv.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	filler := bytes.Repeat([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, 2048)
-	if !c.srv.NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, filler) {
-		t.Fatal("cannot fill the complete queue byte arena")
-	}
 	list := c.srv.NetList.ByInd(server.HostPlayerIndex, netlist.Kind0)
-	if got := list.Get(); !bytes.Equal(got, filler) || list.Count() != 0 || list.Size() != 0 {
-		t.Fatal("direct node drain did not preserve the full arena fixture")
+	for _, size := range []int{originalInputQueueByteLimit, len(netlist.PacketBuffer{}) - originalInputQueueByteLimit} {
+		filler := bytes.Repeat([]byte{byte(netmsg.MSG_KEEP_ALIVE)}, size)
+		if !c.srv.NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, filler) {
+			t.Fatal("cannot fill the queue byte arena")
+		}
+		if got := list.Get(); !bytes.Equal(got, filler) || list.Count() != 0 || list.Size() != 0 {
+			t.Fatal("direct node drain did not preserve the full arena fixture")
+		}
 	}
 	before := *c.ctrl
 	if c.clientSendInput(server.HostPlayerIndex) || list.Count() != 0 || list.Size() != 0 || len(list.Get()) != 0 ||
@@ -519,7 +524,8 @@ func TestClientInputFramingQueueFailureAtomicR273(t *testing.T) {
 	for _, spec := range []struct {
 		nodes, bytes int
 		accept       bool
-	}{{511, 511, true}, {512, 512, false}, {1, 2044, false}, {1, 2048 - len(wantMessage), true}} {
+	}{{511, 511, true}, {512, 512, false}, {1, originalInputQueueByteLimit - 4, false},
+		{1, originalInputQueueByteLimit - len(wantMessage), true}} {
 		c.srv.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 		var existing []byte
 		for i := 0; i < spec.nodes; i++ {

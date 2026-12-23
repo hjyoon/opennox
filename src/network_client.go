@@ -173,7 +173,9 @@ func (c *Client) HandleMessage(ind ntype.PlayerInd, msg netmsg.Message) int {
 // GAME.EXE PE32 file offset 0x8EA70.
 func (c *Client) receiveClientDatagram_48EA70(playerIndex ntype.PlayerInd, data []byte) int {
 	datagram := data
-	var decodedPackets [][]byte
+	// Only the overflow diagnostic needs the boundaries of decoded messages.
+	var packetSizes [32]int
+	decodedSizes := packetSizes[:0]
 	c.guiFPS.noteReceivedPacket_470A80()
 	var timestamps clientDatagramTimestamps48EA70
 	for len(data) > 0 {
@@ -192,15 +194,17 @@ func (c *Client) receiveClientDatagram_48EA70(playerIndex ntype.PlayerInd, data 
 			buf.WriteString(hex.EncodeToString(datagram))
 			buf.WriteString("\n")
 			buf.WriteString("SPLIT:\n")
-			for _, packet := range decodedPackets {
-				buf.WriteString(hex.EncodeToString(packet))
+			rest := datagram
+			for _, size := range decodedSizes {
+				buf.WriteString(hex.EncodeToString(rest[:size]))
 				buf.WriteString("\n")
+				rest = rest[size:]
 			}
 			buf.WriteString(hex.EncodeToString(data))
 			buf.WriteString("\n")
 			panic(errors.New(buf.String()))
 		}
-		decodedPackets = append(decodedPackets, data[:consumed])
+		decodedSizes = append(decodedSizes, consumed)
 		noxOnCliPacketDebug(op, data[:consumed])
 		data = data[consumed:]
 	}

@@ -13244,6 +13244,20 @@
       "purpose": "Unchanged original color-light direction checkpoint: rotate; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
+      "name": "openServerRuleList_4CEBA0",
+      "address": "0x004CEBA0",
+      "size": 411,
+      "sha256": "e4a3b0e7c1008674f7fa7d9ea7c7669d3b10556bb7e49c2014502615868b100c",
+      "purpose": "Creates rulelist.wnd, records the list and action controls by ID, binds the scrollbar and refreshes the list."
+    },
+    {
+      "name": "drawServerRuleList_4CEED0",
+      "address": "0x004CEED0",
+      "size": 387,
+      "sha256": "72e75b53afa82360bb4244a229556c0861bc16f0d45cecf590cbca34ff67679e",
+      "purpose": "Uses the live packed color for the background fill or calls the sprite wrapper. Reads selection before updating the row actions and checks title focus before updating Save."
+    },
+    {
       "name": "loadServerMapFile_4CF5F0",
       "address": "0x004CF5F0",
       "size": 901,

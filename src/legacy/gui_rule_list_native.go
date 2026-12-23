@@ -21,7 +21,7 @@ func init() {
 
 //export sub_4CEBA0
 func sub_4CEBA0(parent *nox_window, mapName *C.char) *nox_window {
-	return (*nox_window)(openServerRuleList(asWindow(parent), (*byte)(unsafe.Pointer(mapName))).C())
+	return (*nox_window)(openServerRuleList_4CEBA0(asWindow(parent), (*byte)(unsafe.Pointer(mapName))).C())
 }
 
 //export sub_4CED40
@@ -31,7 +31,7 @@ func sub_4CED40(mapName *C.char) C.int {
 
 //export sub_4CEED0
 func sub_4CEED0(win *nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawServerRuleList(asWindow(win), asWindowData(draw)))
+	return C.int(drawServerRuleList_4CEED0(asWindow(win), asWindowData(draw)))
 }
 
 func ruleListFilename(title *wchar2_t, suffixOffset uintptr) (*C.nox_cgo_const_char, func()) {

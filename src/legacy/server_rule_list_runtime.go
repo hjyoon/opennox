@@ -5,11 +5,25 @@ import (
 	"strings"
 	"unsafe"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
+)
+
+const (
+	ruleListEntriesID    = 10170
+	ruleListTitleID      = 10171
+	ruleListSaveID       = 10172
+	ruleListReplaceID    = 10173
+	ruleListLoadID       = 10174
+	ruleListRemoveID     = 10175
+	ruleListBackgroundID = 10176
+	ruleListScrollUpID   = 10177
+	ruleListScrollDownID = 10178
+	ruleListScrollbarID  = 10179
 )
 
 type ruleListControls struct {
@@ -19,7 +33,7 @@ type ruleListControls struct {
 var ruleListWindows ruleListControls
 var ruleListProcC, ruleListDrawC unsafe.Pointer
 
-func openServerRuleList(parent *gui.Window, mapName *byte) *gui.Window {
+func openServerRuleList_4CEBA0(parent *gui.Window, mapName *byte) *gui.Window {
 	ruleListWindows = ruleListControls{}
 	initializer := serverRuleListEvent
 	if ruleListProcC != nil {
@@ -34,10 +48,11 @@ func openServerRuleList(parent *gui.Window, mapName *byte) *gui.Window {
 		root.SetMessageProcC(ruleListProcC)
 	}
 	s := &ruleListWindows
-	s.list, s.name = root.ChildByID(10170), root.ChildByID(10171)
-	s.save, s.replace, s.load, s.remove = root.ChildByID(10172), root.ChildByID(10173), root.ChildByID(10174), root.ChildByID(10175)
-	background, thumb := root.ChildByID(10176), root.ChildByID(10179)
-	up, down := root.ChildByID(10177), root.ChildByID(10178)
+	s.list, s.name = root.ChildByID(ruleListEntriesID), root.ChildByID(ruleListTitleID)
+	s.save, s.replace = root.ChildByID(ruleListSaveID), root.ChildByID(ruleListReplaceID)
+	s.load, s.remove = root.ChildByID(ruleListLoadID), root.ChildByID(ruleListRemoveID)
+	background, thumb := root.ChildByID(ruleListBackgroundID), root.ChildByID(ruleListScrollbarID)
+	up, down := root.ChildByID(ruleListScrollUpID), root.ChildByID(ruleListScrollDownID)
 	if s.list == nil || s.name == nil || s.save == nil || s.replace == nil || s.load == nil || s.remove == nil ||
 		background == nil || thumb == nil || up == nil || down == nil || s.list.WidgetData == nil || thumb.LastChild() == nil {
 		ruleListWindows = ruleListControls{}
@@ -52,11 +67,11 @@ func openServerRuleList(parent *gui.Window, mapName *byte) *gui.Window {
 	if ruleListDrawC != nil {
 		background.SetDrawC(ruleListDrawC)
 	} else {
-		background.SetDraw(drawServerRuleList)
+		background.SetDraw(drawServerRuleList_4CEED0)
 	}
 	root.SetParent(parent)
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
-	configureServerListScrollbar(root, s.list, 10179, 10177, 10178, slider, lit)
+	configureServerListScrollbar(root, s.list, ruleListScrollbarID, ruleListScrollUpID, ruleListScrollDownID, slider, lit)
 	refreshServerRuleList(mapName)
 	return ruleListWindows.root
 }
@@ -66,7 +81,7 @@ func refreshServerRuleList(mapName *byte) int {
 	if mapName == nil || list == nil {
 		return -1
 	}
-	ownedServerWindowEvent(list, 16399, 0, 0)
+	ownedServerWindowEvent(list, gui.EventListClear, 0, 0)
 	name := alloc.GoString(mapName)
 	const separator = "\\"
 	path, free := alloc.CString("maps" + separator + name + separator + "*.rul")
@@ -84,7 +99,7 @@ func refreshServerRuleList(mapName *byte) int {
 				for i := range len(title) {
 					wide[i] = uint16(title[i])
 				}
-				ownedServerWindowText(list, 16397, unsafe.Pointer(&wide[0]), ^uintptr(0))
+				ownedServerWindowText(list, gui.EventListAddText, unsafe.Pointer(&wide[0]), ^uintptr(0))
 				free()
 			}
 		}
@@ -127,7 +142,7 @@ func setRuleListEnabled(win *gui.Window, enabled bool) {
 	}
 }
 
-func drawServerRuleList(win *gui.Window, draw *gui.WindowData) int {
+func drawServerRuleList_4CEED0(win *gui.Window, draw *gui.WindowData) int {
 	s := &ruleListWindows
 	if win == nil || draw == nil || s.list == nil || s.name == nil || s.save == nil || s.replace == nil || s.load == nil || s.remove == nil {
 		return 1
@@ -135,19 +150,19 @@ func drawServerRuleList(win *gui.Window, draw *gui.WindowData) int {
 	render := GetClient().R2()
 	pos := win.GlobalPos()
 	pos = image.Pt(int(int32(pos.X)), int(int32(pos.Y)))
-	if !win.Flags.Has(gui.StatusImage) {
-		if draw.BgColorVal != 0x80000000 {
-			render.DrawRectFilledOpaque(pos.X, pos.Y, int(int32(win.SizeVal.X)), int(int32(win.SizeVal.Y)), render.Data().Color2())
-		}
-	} else if draw.BgImageHnd != nil {
+	if win.Flags.Has(gui.StatusImage) {
 		render.DrawImageAt(render.GetBag().AsImage(draw.BgImageHnd), pos)
+	} else if draw.BgColorVal != noxcolor.Transparent32RGBA5551 {
+		size := win.SizeVal
+		render.DrawRectFilledOpaquePacked(pos.X, pos.Y, int(int32(size.X)), int(int32(size.Y)), render.Data().Color2Packed())
 	}
-	selected := int32(ownedServerWindowEvent(s.list, 16404, 0, 0)) >= 0
+	selected := int32(ownedServerWindowEvent(s.list, gui.EventListGetSelection, 0, 0)) >= 0
 	setRuleListEnabled(s.replace, selected)
+	// Keep Load unavailable across transitions into a ladder mode.
 	setRuleListEnabled(s.load, selected && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder))
 	setRuleListEnabled(s.remove, selected)
 	text := accessInputText(s.name)
-	if focus := GetClient().Cli().GUI.Focused(); focus != nil && focus.ID() == 10171 {
+	if focus := GetClient().Cli().GUI.Focused(); focus != nil && focus.ID() == ruleListTitleID {
 		setRuleListEnabled(s.save, text != nil && *text != 0)
 	}
 	return 1
@@ -168,35 +183,35 @@ func serverRuleListEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRe
 }
 
 func handleRuleListEvent(event int, control, arg uintptr) int {
-	if event > 0x4007 {
-		if event == 16400 && control > 1 {
+	if event > gui.EventControlActivated {
+		if event == gui.EventListSelection && control > 1 {
 			AsWindowP(alloc.PointerFromNativeWord(control)).ID()
 		}
 		return 1
 	}
-	if event == 16387 {
+	if event == gui.EventControlFocusChanged {
 		return editServerRuleListTitle(control, uint(int32(arg)))
 	}
 	s := &ruleListWindows
-	if event != 16391 || control <= 1 || s.list == nil || s.name == nil {
+	if event != gui.EventControlActivated || control <= 1 || s.list == nil || s.name == nil {
 		return 1
 	}
 	id := AsWindowP(alloc.PointerFromNativeWord(control)).ID()
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	if id == 10172 {
+	if id == ruleListSaveID {
 		saveServerRuleListEntry(s)
 		return 1
 	}
 	switch id {
-	case 10173, 10174, 10175:
+	case ruleListReplaceID, ruleListLoadID, ruleListRemoveID:
 	default:
 		return 1
 	}
-	if id != 10175 {
+	if id != ruleListRemoveID {
 		activeGameSettingsIndex_416580()
 	}
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	index := int32(ownedServerWindowEvent(s.list, 16404, 0, 0))
+	index := int32(ownedServerWindowEvent(s.list, gui.EventListGetSelection, 0, 0))
 	if index < 0 || settings == nil {
 		return 1
 	}
@@ -205,28 +220,28 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		return 1
 	}
 	switch id {
-	case 10173:
+	case ruleListReplaceID:
 		name := encodeRuleListFilename(title, 191592)
 		readServerGUISettings_459AA0(settings)
 		saveMapRuleFile_57AAA0(name, settings, nil)
-		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
-	case 10174:
+		ownedServerWindowEvent(s.list, gui.EventListSetSelection, ^uintptr(0), 0)
+	case ruleListLoadID:
 		name := alloc.InternCString(encodeRuleListFilename(title, 191608))
 		loadMapRuleDefaults_57A1E0(settings, name, nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
 		applyServerFilterSettings(settings)
 		applyServerOptionLabels_459880(settings)
-		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
+		ownedServerWindowEvent(s.list, gui.EventListSetSelection, ^uintptr(0), 0)
 		SetServerOptionsDirty_459D50(1)
-	case 10175:
+	case ruleListRemoveID:
 		name := encodeRuleListFilename(title, 191624)
 		removeMapRuleFile_57A9F0(settings.MapName(), name)
-		ownedServerWindowEvent(s.list, 16398, uintptr(index), 0)
+		ownedServerWindowEvent(s.list, gui.EventListDeleteItem, uintptr(index), 0)
 	}
 	return 1
 }
 
 func ruleListRow(list *gui.Window, index uintptr) *uint16 {
-	return (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, 16406, index, 0)))
+	return (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(list, gui.EventListGetItemText, index, 0)))
 }
 
 func saveServerRuleListEntry(s *ruleListControls) {
@@ -247,7 +262,7 @@ func saveServerRuleListEntry(s *ruleListControls) {
 			}
 		}
 	}
-	ownedServerWindowText(s.list, 16397, unsafe.Pointer(title), ^uintptr(0))
+	ownedServerWindowText(s.list, gui.EventListAddText, unsafe.Pointer(title), ^uintptr(0))
 	ownedServerWindowText(s.name, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1523056), 0)
 	setRuleListEnabled(s.save, false)
 }
@@ -262,7 +277,7 @@ func editServerRuleListTitle(control uintptr, id uint) int {
 		return 0
 	}
 	text := accessInputText(edit)
-	if id == 10171 && text != nil && *text != 0 && s.save != nil {
+	if id == ruleListTitleID && text != nil && *text != 0 && s.save != nil {
 		name := alloc.GoString((*byte)(activeGameSettingsRecord_4165B0()))
 		wide, free := alloc.Make([]uint16{}, len(name)+1)
 		defer free()

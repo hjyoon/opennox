@@ -1,0 +1,524 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "width": 48,
+  "height": 40,
+  "cases": [
+    {
+      "name": "unselected_disables_row_actions",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "selected_enables_row_actions",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 0,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "focused_named_enables_save",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 10171,
+      "nameText": "Tour",
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "focused_empty_disables_save",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 10171,
+      "nameText": "",
+      "initial": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "focused_missing_text_disables_save",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 10171,
+      "nameText": null,
+      "initial": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "different_focus_preserves_save",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 10103,
+      "nameText": "",
+      "initial": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "transparent_panel_leaves_pixels",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 2147483648,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 2,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "zero_size_callback",
+      "x": 7,
+      "y": 8,
+      "width": 0,
+      "height": 0,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 2,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "packed_background_clipped_odd_stride",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 49,
+      "clip": [
+        9,
+        10,
+        20,
+        23
+      ],
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": true,
+      "alpha": 0,
+      "selection": 3,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "86bceec0ec9f1b2c791207c35abb67563f5006879f1764fa0bb5b1ec7d0a87e9",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "packed_background_clipped_outside",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": [
+        34,
+        2,
+        47,
+        36
+      ],
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "missing_background_image_still_calls_renderer",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": true,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 1,
+      "focus": 10171,
+      "nameText": "Match",
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 0,
+      "imagePosition": [
+        7,
+        8
+      ],
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "image",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "ladder_selected_unavailable_load_remains_unavailable",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 3,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "ladderFlags": 16384,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "ladder_selected_previously_enabled_load",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": 3,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "ladderFlags": 32768,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "ladder_without_selection_disables_load",
+      "x": 7,
+      "y": 8,
+      "width": 22,
+      "height": 13,
+      "stride": 48,
+      "clip": null,
+      "image": false,
+      "colorWord": 65043456,
+      "panelColor": 739138697,
+      "alphaEnabled": false,
+      "alpha": 79,
+      "selection": -1,
+      "focus": 0,
+      "nameText": null,
+      "initial": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "ladderFlags": 32768,
+      "frameSHA256": "299c6340eaf6ebe6131c245df58b14b8fb4e8a2aa0ee20a4f2ba735661470c33",
+      "calls": [
+        "fill",
+        "16404",
+        "16413"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}

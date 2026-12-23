@@ -71,7 +71,7 @@ func openAdvancedServerTab() int {
 	var tab *gui.Window
 	switch advancedServerTabIndex {
 	case 0:
-		tab = openServerRuleList(root, (*byte)(activeGameSettingsRecord_4165B0()))
+		tab = openServerRuleList_4CEBA0(root, (*byte)(activeGameSettingsRecord_4165B0()))
 	case 1:
 		tab = openServerSpellFilter(root)
 	case 2:

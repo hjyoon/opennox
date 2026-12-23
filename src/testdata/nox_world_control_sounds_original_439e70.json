@@ -1,0 +1,194 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "hover over Host Game",
+      "event": 16389,
+      "control": 10002,
+      "response": 0,
+      "steps": []
+    },
+    {
+      "name": "click Join",
+      "event": 16391,
+      "control": 10001,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "join"
+        }
+      ]
+    },
+    {
+      "name": "click Host Game",
+      "event": 16391,
+      "control": 10002,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "host game"
+        }
+      ]
+    },
+    {
+      "name": "click Host Quest",
+      "event": 16391,
+      "control": 10003,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "host quest"
+        }
+      ]
+    },
+    {
+      "name": "click List",
+      "event": 16391,
+      "control": 10004,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "list"
+        }
+      ]
+    },
+    {
+      "name": "click Filters",
+      "event": 16391,
+      "control": 10005,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "filters"
+        }
+      ]
+    },
+    {
+      "name": "click Refresh",
+      "event": 16391,
+      "control": 10006,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "refresh"
+        }
+      ]
+    },
+    {
+      "name": "click room name sort",
+      "event": 16391,
+      "control": 10047,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "sort"
+        }
+      ]
+    },
+    {
+      "name": "click Back",
+      "event": 16391,
+      "control": 10010,
+      "response": 0,
+      "steps": [
+        {
+          "sound": 766,
+          "volume": 100
+        },
+        {
+          "action": "slide out"
+        },
+        {
+          "sound": 923,
+          "volume": 100
+        },
+        {
+          "sound": 231,
+          "volume": 100
+        }
+      ]
+    },
+    {
+      "name": "press Escape",
+      "event": 21,
+      "control": 1,
+      "response": 1,
+      "steps": [
+        {
+          "action": "slide out"
+        },
+        {
+          "sound": 923,
+          "volume": 100
+        },
+        {
+          "sound": 231,
+          "volume": 100
+        }
+      ]
+    },
+    {
+      "name": "click info up arrow",
+      "event": 16391,
+      "control": 10035,
+      "response": 0,
+      "steps": []
+    },
+    {
+      "name": "click info down arrow",
+      "event": 16391,
+      "control": 10036,
+      "response": 0,
+      "steps": []
+    },
+    {
+      "name": "click list up arrow",
+      "event": 16391,
+      "control": 10043,
+      "response": 0,
+      "steps": []
+    },
+    {
+      "name": "click list down arrow",
+      "event": 16391,
+      "control": 10044,
+      "response": 0,
+      "steps": []
+    },
+    {
+      "name": "hold list down arrow",
+      "event": 16384,
+      "control": 10044,
+      "response": 0,
+      "steps": []
+    }
+  ]
+}

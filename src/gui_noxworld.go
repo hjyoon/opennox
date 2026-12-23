@@ -809,7 +809,7 @@ func (st *noxWorldNativeState) startSlideOut(done func()) {
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(done)
-	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
+	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSlideOut, 100)
 }
 
 func (st *noxWorldNativeState) suspendForPlayerSelection() {
@@ -1238,14 +1238,18 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case gui.WindowFocus:
 		return gui.RawEventResp(1)
-	case *WindowControlMouseEnter:
-		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		return gui.RawEventResp(1)
 	case *WindowControlActivated:
 		if ev.Control == nil {
 			return nil
 		}
-		switch ev.Control.ID() {
+		id := ev.Control.ID()
+		switch id {
+		case 10035, 10036, 10043, 10044:
+			return nil
+		}
+		// GAME.EXE 00439EE7 plays the button sound before dispatching the action.
+		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
+		switch id {
 		case 10001: // Join selected game
 			if noxWorldNative != nil {
 				if err := noxWorldNative.joinSelected(); err != nil {
@@ -1253,7 +1257,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					noxWorldNative.setStatus(err.Error())
 				}
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10002: // Host Game
 			if noxWorldNative != nil {
 				if err := noxWorldNative.host(false); err != nil {
@@ -1261,7 +1264,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					noxWorldNative.setStatus(err.Error())
 				}
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10003: // Host Quest
 			if noxWorldNative != nil {
 				if err := noxWorldNative.host(true); err != nil {
@@ -1269,18 +1271,15 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 					noxWorldNative.setStatus(err.Error())
 				}
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10004: // List
 			if st := noxWorldNative; st != nil {
 				st.setFilterVisible(false)
 				st.startRefresh()
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10005: // Filters
 			if st := noxWorldNative; st != nil {
 				st.setFilterVisible(true)
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10010: // Back
 			closeNoxWorldToPreviousMenu()
 		case 10006: // Refresh
@@ -1288,19 +1287,14 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				legacy.SetLobbyHostSelectionActive_69B55C(0)
 				noxWorldNative.startRefresh()
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10047, 10048, 10049, 10050, 10051:
 			if noxWorldNative != nil {
 				noxWorldNative.clearSelection()
-				noxWorldNative.sorting = noxWorldNextSorting(noxWorldNative.sorting, int(ev.Control.ID()))
+				noxWorldNative.sorting = noxWorldNextSorting(noxWorldNative.sorting, int(id))
 				noxWorldSortRows(noxWorldNative.rows, noxWorldNative.sorting)
 				noxWorldNative.renderRows()
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		default:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		}
-		return gui.RawEventResp(1)
 	}
 	return nil
 }
@@ -1312,13 +1306,13 @@ func closeNoxWorldToPreviousMenu() {
 			return
 		case gui.AnimInDone:
 			st.startSlideOut(closeNoxWorldToPreviousMenu)
+			legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundPermanentFizzle, 100) // GAME.EXE 004375B3
 			return
 		}
 	}
 	closeNoxWorldMenu()
 	if noxClient.GameGetStateCode() == westwoodLobbyState {
 		if noxClient.GameStateSwitch() {
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return
 		}
 		closeWestwoodLobby()
@@ -1326,20 +1320,17 @@ func closeNoxWorldToPreviousMenu() {
 	}
 	if noxClient.GameGetStateCode() == westwoodOnlineState {
 		if noxClient.GameStateSwitch() {
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return
 		}
 		noxClient.GamePopState()
 	}
 	if noxClient.GameGetStateCode() == connectionState4AA270 {
 		if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) != 2 && noxClient.GameStateSwitch() {
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return
 		}
 		noxClient.GamePopState()
 	}
 	showMainMenuLegacy_4A1C00()
-	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 }
 
 func closeNoxWorldMenu() {

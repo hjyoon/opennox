@@ -2471,6 +2471,13 @@
       "purpose": "Returns the PE32 viewport at 0069A5D0 used by the original drawable sight query. PE32 file offset 0x037250."
     },
     {
+      "name": "backFromServerBrowser_4373A0",
+      "address": "0x004373A0",
+      "size": 541,
+      "sha256": "f01dae8a56d270c5e1475537f6a64ffd1f594c77610606dccf7e80bf16148fa3",
+      "purpose": "Nox World Back with info popup cleanup, list and map paths, host selection cancellation, and the PermanentFizzle cue"
+    },
+    {
       "name": "nox_client_refreshServerList_4378B0",
       "address": "0x004378B0",
       "size": 262,
@@ -2504,6 +2511,20 @@
       "size": 201,
       "sha256": "5695978aecc9b8dbb849c1349763306d8e333dcf2c879bef8b5f61e3b791183e",
       "purpose": "New server browser checks kick then timeout, installs its poll callback and restores the active dialog."
+    },
+    {
+      "name": "finishNoxWorldSlideOut_438330",
+      "address": "0x00438330",
+      "size": 50,
+      "sha256": "70799194ae38de0c4868525765abfa4acd67a7e3fdd99ee825bc67e700274b83",
+      "purpose": "Releases the browser animation, cleans up the browser when appropriate, and calls the next menu after slide-out"
+    },
+    {
+      "name": "startNoxWorldSlideOut_438370",
+      "address": "0x00438370",
+      "size": 48,
+      "sha256": "4408e09760dd3cfc1bd81f4dfda41e262389e07e043f6a978de69323d19b0bef",
+      "purpose": "Moves the browser animation into state 2 before requesting ShellSlideOut"
     },
     {
       "name": "sub_4383A0",
@@ -2629,7 +2650,7 @@
       "address": "0x00439E70",
       "size": 2464,
       "sha256": "8fd255512b233a03ca18b22abde912aa714b00c75f878a3bf223994bbf8076e3",
-      "purpose": "the exact PE32 NoxWorld controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons 10047 through 10051, list-mode selection, and Back dispatch"
+      "purpose": "Nox World controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons, list-mode selection, and ButtonPress before activation except for four scroll arrows"
     },
     {
       "name": "submitLobbyJoinPassword_43A09D",
@@ -2763,6 +2784,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP alignment bytes after the PE32 localized game-mode mapper"
+    },
+    {
+      "name": "returnToPreviousMenu_43C1E0",
+      "address": "0x0043C1E0",
+      "size": 54,
+      "sha256": "497d66b615acbc20a8abd51997460688e8be3607c01331d757ca88dd9cf38b0e",
+      "purpose": "Starts the current menu's slide-out, installs the previous-menu callback, and pops the current state"
     },
     {
       "name": "record_server_timestamp_interval_43C650",

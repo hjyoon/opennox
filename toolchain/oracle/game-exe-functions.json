@@ -4393,7 +4393,7 @@
       "address": "0x00458230",
       "size": 713,
       "sha256": "2c83ad332f8c3f8ed16ea81b8d8eb63dc0b1aa721e218f576cb2f18c5923442e",
-      "purpose": "Clears and filters the catalog, records the full game mode at 006D3DAC, formats and tints eligible rows, restores the requested row or scrolls to zero, and optionally applies the selection. PE32 file offset 0x58230."
+      "purpose": "Clears the list before publishing the game mode at 006D3DAC, then filters the catalog and formats eligible rows. Reloads the active list before each add, select, scroll and read operation. Optionally writes the chosen map and rules to the captured settings record. PE32 file offset 0x58230."
     },
     {
       "name": "filterServerOptionMapEntry_45827D",

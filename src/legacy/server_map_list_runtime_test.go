@@ -27,14 +27,17 @@ func TestServerOptionMapSelectionUsesSignedPE32Index(t *testing.T) {
 			return nil
 		}
 	})
+	previous := serverOptionChildren.mapList_6D3D74
+	serverOptionChildren.mapList_6D3D74 = list
+	t.Cleanup(func() { serverOptionChildren.mapList_6D3D74 = previous })
 	for _, word := range []uint32{0xffffffff, 0x80000000} {
 		selection = uintptr(word)
-		if name := selectedServerOptionMapName_458454(list); name != "" || reads != 0 {
+		if name := selectedServerOptionMapName_458454(); name != "" || reads != 0 {
 			t.Fatalf("selection %#08x read %d rows and returned %q", word, reads, name)
 		}
 	}
 	selection = 4
-	if name := selectedServerOptionMapName_458454(list); name != "castle" || requestedRow != 4 || reads != 1 {
+	if name := selectedServerOptionMapName_458454(); name != "castle" || requestedRow != 4 || reads != 1 {
 		t.Fatalf("selection read %d rows, requested row %d, name %q", reads, requestedRow, name)
 	}
 }

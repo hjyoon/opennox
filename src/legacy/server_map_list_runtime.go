@@ -76,7 +76,7 @@ func refreshServerOptionMapRowsText(list *gui.Window) {
 	for row := uintptr(0); row < uintptr(data.ItemCount); row++ {
 		name := readServerOptionMapName_458485(serverOptionListRow(list, row))
 		if entry := maps[name]; entry != nil {
-			format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
+			format := loadOriginalLocalizedString_40F1D0("RecPlayers", serverOptionsStringsFile)
 			formatServerOptionMapRow_458357(&title, format, entry)
 			serverOptionText(list, gui.EventListSetItemText, unsafe.Pointer(&title[0]), row)
 		}
@@ -86,8 +86,7 @@ func refreshServerOptionMapRowsText(list *gui.Window) {
 // rebuildServerOptionMapList_458230 restores the requested row after filtering
 // the catalog and optionally applies the selection. GAME.EXE offset 0x58230.
 func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, applySelection bool) {
-	list := serverOptionChildren.mapList_6D3D74
-	serverOptionEvent(list, gui.EventListClear, 0, 0)
+	serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListClear, 0, 0)
 	*memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC) = uint32(gameMode)
 	matched := false
 	row := uintptr(0)
@@ -98,45 +97,46 @@ func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, app
 			continue
 		}
 		color := serverOptionMapRuleColor_458299(&lookup, alloc.GoStringS(entry.Name[:]), uint16(gameMode))
-		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
+		format := loadOriginalLocalizedString_40F1D0("RecPlayers", serverOptionsStringsFile)
 		formatServerOptionMapRow_458357(&title, format, entry)
-		serverOptionText(list, gui.EventListAddText, unsafe.Pointer(&title[0]), color)
+		// 0045838B reloads the map list after rendering each row.
+		serverOptionText(serverOptionChildren.mapList_6D3D74, gui.EventListAddText, unsafe.Pointer(&title[0]), color)
 		if compareLegacyStringBytes(unsafe.Pointer(currentMapName), unsafe.Pointer(&entry.Name[0]), -1) == 0 {
 			matched = true
-			selectServerOptionMapRow_4583BE(list, row)
+			selectServerOptionMapRow_4583BE(row)
 		}
 		row++
 	}
 	if !matched {
-		selectServerOptionMapRow_4583BE(list, 0)
+		selectServerOptionMapRow_4583BE(0)
 	}
 	if applySelection {
-		applyServerOptionMapSelection_45844F(list, &lookup, uint16(gameMode))
+		applyServerOptionMapSelection_45844F(&lookup, uint16(gameMode))
 	}
 }
 
 // selectServerOptionMapRow_4583BE selects the row and scrolls it into view.
 // GAME.EXE PE32 file offset 0x583BE.
-func selectServerOptionMapRow_4583BE(list *gui.Window, row uintptr) {
-	serverOptionEvent(list, gui.EventListSetSelection, row, 0)
-	serverOptionEvent(list, gui.EventListScrollToRow, row, 0)
+func selectServerOptionMapRow_4583BE(row uintptr) {
+	serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListSetSelection, row, 0)
+	serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListScrollToRow, row, 0)
 }
 
 // selectedServerOptionMapName_458454 interprets the selection as a signed
 // PE32 row index. GAME.EXE PE32 file offset 0x58454.
-func selectedServerOptionMapName_458454(list *gui.Window) string {
-	row := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+func selectedServerOptionMapName_458454() string {
+	row := int32(serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListGetSelection, 0, 0))
 	if row < 0 {
 		return ""
 	}
-	return readServerOptionMapName_458485(serverOptionListRow(list, uintptr(row)))
+	return readServerOptionMapName_458485(serverOptionListRow(serverOptionChildren.mapList_6D3D74, uintptr(row)))
 }
 
 // applyServerOptionMapSelection_45844F stores the chosen name before loading
 // rules and refreshing the settings labels. GAME.EXE PE32 file offset 0x5844F.
-func applyServerOptionMapSelection_45844F(list *gui.Window, lookup *ifs.PathLookup, gameMode uint16) {
+func applyServerOptionMapSelection_45844F(lookup *ifs.PathLookup, gameMode uint16) {
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	settings.SetMapName(selectedServerOptionMapName_458454(list))
+	settings.SetMapName(selectedServerOptionMapName_458454())
 	loadMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, gameMode)
 	applyServerOptionLabels_459880(settings)
 }

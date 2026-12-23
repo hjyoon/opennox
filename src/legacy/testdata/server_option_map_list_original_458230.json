@@ -1,0 +1,236 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "catalog": [
+    {
+      "name": "arena",
+      "available": 1,
+      "flags": 4,
+      "minimum": 2,
+      "maximum": 8
+    },
+    {
+      "name": "castle",
+      "available": 1,
+      "flags": 12,
+      "minimum": 3,
+      "maximum": 180
+    },
+    {
+      "name": "closed",
+      "available": 0,
+      "flags": 4,
+      "minimum": 5,
+      "maximum": 8
+    },
+    {
+      "name": "duel",
+      "available": 1,
+      "flags": 8,
+      "minimum": 6,
+      "maximum": 10
+    },
+    {
+      "name": "hidden",
+      "available": 1,
+      "flags": 2147483648,
+      "minimum": 0,
+      "maximum": 0
+    }
+  ],
+  "strings": {
+    "guiserv.c:RecPlayers": [
+      "%S\tPlayers %u-%u"
+    ],
+    "guiserv.c:SettingsMsg": [
+      "Map"
+    ]
+  },
+  "cases": [
+    {
+      "name": "default to first arena map",
+      "mode": 256,
+      "requested": "missing",
+      "apply": false,
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:select:0",
+        "a:scroll:0"
+      ],
+      "settings0": "6c6173746f6c64005a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "case folded requested map",
+      "mode": 257,
+      "requested": "CASTLE",
+      "apply": true,
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:select:1",
+        "a:scroll:1",
+        "a:selection",
+        "a:row:1",
+        "labels"
+      ],
+      "settings0": "636173746c6500005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "clear callback replaces list",
+      "mode": 256,
+      "requested": "arena",
+      "apply": true,
+      "switchOn": "a:clear",
+      "events": [
+        "a:clear",
+        "b:add:ffffffff:arena\tPlayers 2-8",
+        "b:select:0",
+        "b:scroll:0",
+        "b:add:ffffffff:castle\tPlayers 3-180",
+        "b:selection",
+        "b:row:0",
+        "labels"
+      ],
+      "settings0": "64726966740064005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "add callback replaces list",
+      "mode": 256,
+      "requested": "arena",
+      "apply": true,
+      "switchOn": "a:add",
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "b:select:0",
+        "b:scroll:0",
+        "b:add:ffffffff:castle\tPlayers 3-180",
+        "b:selection",
+        "b:row:0",
+        "labels"
+      ],
+      "settings0": "64726966740064005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "select callback replaces list before scroll",
+      "mode": 256,
+      "requested": "castlE",
+      "apply": true,
+      "switchOn": "a:select",
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:select:1",
+        "b:scroll:1",
+        "b:selection",
+        "b:row:0",
+        "labels"
+      ],
+      "settings0": "64726966740064005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "read selection then recheck list",
+      "mode": 256,
+      "requested": "castle",
+      "apply": true,
+      "switchOn": "a:selection",
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:select:1",
+        "a:scroll:1",
+        "a:selection",
+        "b:row:1",
+        "labels"
+      ],
+      "settings0": "636f7665006c64005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "active record changes during selection",
+      "mode": 256,
+      "requested": "castle",
+      "apply": true,
+      "switchRecord": true,
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:arena\tPlayers 2-8",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:select:1",
+        "a:scroll:1",
+        "a:selection",
+        "a:row:1",
+        "labels"
+      ],
+      "settings0": "636173746c6500005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 1
+    },
+    {
+      "name": "mode filters all maps",
+      "mode": 64,
+      "requested": "arena",
+      "apply": true,
+      "events": [
+        "a:clear",
+        "a:select:0",
+        "a:scroll:0",
+        "a:selection",
+        "labels"
+      ],
+      "settings0": "006173746f6c64005a000000000000000000000000000000ffffffffffffffffffffffffffffffffefffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "mode filters capture maps",
+      "mode": 32,
+      "requested": "DUEL",
+      "apply": true,
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:castle\tPlayers 3-180",
+        "a:add:ffffffff:duel\tPlayers 6-10",
+        "a:select:1",
+        "a:scroll:1",
+        "a:selection",
+        "a:row:1",
+        "labels"
+      ],
+      "settings0": "6475656c006c64005a000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    },
+    {
+      "name": "missing localized row format falls back to key",
+      "mode": 128,
+      "requested": "hidden",
+      "apply": false,
+      "missingFormat": true,
+      "events": [
+        "a:clear",
+        "a:add:ffffffff:RecPlayers",
+        "a:select:0",
+        "a:scroll:0"
+      ],
+      "settings0": "6c6173746f6c64005a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "settings1": "6261636b757000585900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "active": 0
+    }
+  ]
+}

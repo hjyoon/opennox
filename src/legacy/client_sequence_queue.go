@@ -4,16 +4,13 @@ import (
 	"bytes"
 	"container/list"
 	"encoding/binary"
-	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	clientSequenceReplayWindow          = 10_000              // GAME.EXE 0048D4F7.
-	clientSequenceGapTimeoutMillis      = 30_000              // GAME.EXE 0048D694 waits through this value.
-	expectedClientSequenceOffset_6F8AC4 = 0x6F8AC4 - 0x5D4594 // GAME.EXE 0048D6A0 and 0048D70C update the expected word.
+	clientSequenceReplayWindow     = 10_000 // GAME.EXE 0048D4F7.
+	clientSequenceGapTimeoutMillis = 30_000 // GAME.EXE 0048D694 waits through this value.
 )
 
 type clientSequencePacket struct {
@@ -26,14 +23,11 @@ type clientSequenceQueue struct {
 	packets     list.List     // PE32 list sentinel at 006F8AB0.
 	readyHead   *list.Element // PE32 006F8ABC. The first packet whose sequence matches.
 	waitingHead *list.Element // PE32 006F8AC0. The packet at the gap after a dispatch pass.
+	expected    uint16        // PE32 006F8AC4, updated at 0048D6A0 and 0048D70C.
 	generation  uint64
 }
 
 var clientSequences clientSequenceQueue
-
-func expectedClientSequence_6F8AC4() *uint16 {
-	return memmap.PtrUint16(0x5D4594, expectedClientSequenceOffset_6F8AC4)
-}
 
 // clientSequenceAlreadyPassed_48D4F0 identifies retries of recently dispatched
 // packets. GAME.EXE PE32 file offset 0x8D4F0.
@@ -56,7 +50,8 @@ func (q *clientSequenceQueue) find(sequence uint16) (before *list.Element, index
 	return before, index
 }
 
-func (q *clientSequenceQueue) add(expected, sequence uint16, data []byte) int {
+func (q *clientSequenceQueue) add(sequence uint16, data []byte) int {
+	expected := q.expected
 	if clientSequenceAlreadyPassed_48D4F0(expected, sequence) {
 		return 1
 	}
@@ -77,13 +72,13 @@ func (q *clientSequenceQueue) add(expected, sequence uint16, data []byte) int {
 	return index
 }
 
-func (q *clientSequenceQueue) drain(expected *uint16, deliver func([]byte)) int32 {
+func (q *clientSequenceQueue) drain(deliver func([]byte)) int32 {
 	var result uint64
 	if q.readyHead == nil && q.waitingHead != nil {
 		packet := q.waitingHead.Value.(clientSequencePacket)
 		result = PlatformTicks() - packet.receivedAtMillis
 		if result > clientSequenceGapTimeoutMillis {
-			*expected = packet.sequence
+			q.expected = packet.sequence
 			q.readyHead = q.waitingHead
 			q.waitingHead = q.waitingHead.Next()
 		}
@@ -94,7 +89,7 @@ func (q *clientSequenceQueue) drain(expected *uint16, deliver func([]byte)) int3
 	for entry != nil {
 		packet := entry.Value.(clientSequencePacket)
 		result = uint64(packet.sequence)
-		if packet.sequence != *expected {
+		if packet.sequence != q.expected {
 			break
 		}
 		next := entry.Next()
@@ -108,7 +103,7 @@ func (q *clientSequenceQueue) drain(expected *uint16, deliver func([]byte)) int3
 		if q.generation != generation {
 			return int32(result)
 		}
-		*expected++
+		q.expected++
 		q.packets.Remove(entry)
 		entry = next
 	}
@@ -117,15 +112,15 @@ func (q *clientSequenceQueue) drain(expected *uint16, deliver func([]byte)) int3
 	return int32(result)
 }
 
-func resetClientSequencePackets() {
-	clientSequences.packets.Init()
-	clientSequences.readyHead, clientSequences.waitingHead = nil, nil
-	clientSequences.generation++
-	*expectedClientSequence_6F8AC4() = 0
+func (q *clientSequenceQueue) reset() {
+	q.packets.Init()
+	q.readyHead, q.waitingHead = nil, nil
+	q.generation++
+	q.expected = 0
 }
 
 func queueClientSequencePacket(data []byte) int {
-	return clientSequences.add(*expectedClientSequence_6F8AC4(), binary.LittleEndian.Uint16(data[1:3]), data[4:])
+	return clientSequences.add(binary.LittleEndian.Uint16(data[1:3]), data[4:])
 }
 
 // QueueClientSequencePacket_48D5A0 handles a complete MSG_SEQ_IMPORTANT envelope.
@@ -145,8 +140,8 @@ func QueueClientSequencePacket_48D5A0(data []byte, connected bool) int {
 }
 
 func dispatchClientSequencePackets_48D660() int32 {
-	return clientSequences.drain(expectedClientSequence_6F8AC4(), func(data []byte) {
-		Nox_xxx_netOnPacketRecvCli_48EA70(server.HostPlayerIndex, unsafe.SliceData(data), len(data))
+	return clientSequences.drain(func(data []byte) {
+		ReceiveClientDatagram_48EA70(server.HostPlayerIndex, data[:len(data):len(data)])
 	})
 }
 
@@ -159,11 +154,11 @@ func DispatchClientSequencePackets_48D660() {
 // InitClientSequenceQueue_48D740 initializes the receive queue and expected
 // sequence. GAME.EXE PE32 file offset 0x8D740.
 func InitClientSequenceQueue_48D740() {
-	resetClientSequencePackets()
+	clientSequences.reset()
 }
 
 // ReleaseClientSequenceQueue_48D760 clears the receive queue at disconnect.
 // GAME.EXE PE32 file offset 0x8D760.
 func ReleaseClientSequenceQueue_48D760() {
-	resetClientSequencePackets()
+	clientSequences.reset()
 }

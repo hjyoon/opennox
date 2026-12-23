@@ -72,8 +72,7 @@ func TestImportantSequencesMatchGAMEEXE4E4F30(t *testing.T) {
 
 	for _, tc := range native.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
-			var queue clientSequenceQueue
-			expected := tc.InitialSequence
+			queue := clientSequenceQueue{expected: tc.InitialSequence}
 			for _, raw := range tc.Wire {
 				data, err := hex.DecodeString(raw)
 				if err != nil || len(data) == 0 {
@@ -85,12 +84,12 @@ func TestImportantSequencesMatchGAMEEXE4E4F30(t *testing.T) {
 				if len(data) < 4 || netmsg.Op(data[0]) != netmsg.MSG_SEQ_IMPORTANT || len(data) != 4+int(data[3]) {
 					t.Fatalf("unexpected original sequence envelope %q", raw)
 				}
-				queue.add(expected, binary.LittleEndian.Uint16(data[1:3]), data[4:])
+				queue.add(binary.LittleEndian.Uint16(data[1:3]), data[4:])
 			}
 			var delivered []string
-			queue.drain(&expected, func(body []byte) { delivered = append(delivered, hex.EncodeToString(body)) })
-			if expected != tc.Expected || !slices.Equal(delivered, tc.Delivered) {
-				t.Fatalf("next sequence=%d and delivered %v, want %d and %v", expected, delivered, tc.Expected, tc.Delivered)
+			queue.drain(func(body []byte) { delivered = append(delivered, hex.EncodeToString(body)) })
+			if queue.expected != tc.Expected || !slices.Equal(delivered, tc.Delivered) {
+				t.Fatalf("next sequence=%d and delivered %v, want %d and %v", queue.expected, delivered, tc.Expected, tc.Delivered)
 			}
 		})
 	}

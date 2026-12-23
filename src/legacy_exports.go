@@ -315,7 +315,9 @@ func init() {
 		return noxServer.SendPlayerStatMultipliers_4D9C20(playerUnit)
 	}
 	legacy.PlayerLatency_554240 = playerLatency_554240
-	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = dispatchClientDatagram_48EA70
+	legacy.ReceiveClientDatagram_48EA70 = func(playerIndex ntype.PlayerInd, packet []byte) int {
+		return noxClient.receiveClientDatagram_48EA70(playerIndex, packet)
+	}
 	legacy.DecodeNativeClientPacket = func(op netmsg.Op, data []byte) int {
 		if noxClient != nil {
 			if used, handled := noxClient.handleNativeClientPacket(op, data); handled {

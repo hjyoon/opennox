@@ -101,7 +101,7 @@ func nox_xxx_net_getIP_554200(index int32) uint32 { return connectionIPWord55420
 func nox_xxx_netOnPacketRecvCli_48EA70(playerIndex32 int32, packet *byte, size32 int32) int32 {
 	playerIndex := int(playerIndex32)
 	size := int(size32)
-	return int32(Nox_xxx_netOnPacketRecvCli_48EA70(ntype.PlayerInd(playerIndex), packet, size))
+	return int32(ReceiveClientDatagram_48EA70(ntype.PlayerInd(playerIndex), unsafe.Slice(packet, size)))
 }
 
 //export sub_43C6E0

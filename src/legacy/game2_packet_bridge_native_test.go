@@ -5,16 +5,17 @@ package legacy
 import (
 	"bytes"
 	"fmt"
-	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"runtime"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func TestGame2PacketBridgeConsumesOneNativeMessage(t *testing.T) {
-	old := Nox_xxx_netOnPacketRecvCli_48EA70
-	defer func() { Nox_xxx_netOnPacketRecvCli_48EA70 = old }()
+	old := ReceiveClientDatagram_48EA70
+	defer func() { ReceiveClientDatagram_48EA70 = old }()
 	for _, tc := range []struct{ op, length int32 }{{47, 9}, {48, 11}, {195, 12}} {
 		for _, viaSwitch := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%d/switch_%t", tc.op, viaSwitch), func(t *testing.T) {
@@ -30,13 +31,13 @@ func TestGame2PacketBridgeConsumesOneNativeMessage(t *testing.T) {
 				buf[0] = byte(tc.op)
 				before := bytes.Clone(buf)
 				calls := 0
-				Nox_xxx_netOnPacketRecvCli_48EA70 = func(player ntype.PlayerInd, data *byte, size int) int {
+				ReceiveClientDatagram_48EA70 = func(player ntype.PlayerInd, data []byte) int {
 					calls++
-					if player != 3 || unsafe.Pointer(data) != p || size != int(tc.length) {
+					if player != 3 || unsafe.Pointer(unsafe.SliceData(data)) != p || len(data) != int(tc.length) || cap(data) != len(data) {
 						t.Fatal("native identity or one-message framing changed")
 					}
 					runtime.GC()
-					if !bytes.Equal(unsafe.Slice(data, size), before[:size]) {
+					if !bytes.Equal(data, before[:len(data)]) {
 						t.Fatal("native packet bytes changed")
 					}
 					return 1
@@ -55,8 +56,8 @@ func TestGame2PacketBridgeConsumesOneNativeMessage(t *testing.T) {
 	}
 }
 func TestGame2PacketBridgeRejectsIncompleteAndUnregistered(t *testing.T) {
-	old := Nox_xxx_netOnPacketRecvCli_48EA70
-	defer func() { Nox_xxx_netOnPacketRecvCli_48EA70 = old }()
+	old := ReceiveClientDatagram_48EA70
+	defer func() { ReceiveClientDatagram_48EA70 = old }()
 	p := accessListNativeFixtureAlloc416720(32)
 	if p == nil {
 		t.Fatal("C packet")
@@ -65,7 +66,7 @@ func TestGame2PacketBridgeRejectsIncompleteAndUnregistered(t *testing.T) {
 	for _, tc := range []struct{ op, length int32 }{{47, 9}, {48, 11}, {195, 12}} {
 		*(*byte)(p) = byte(tc.op)
 		calls := 0
-		Nox_xxx_netOnPacketRecvCli_48EA70 = func(ntype.PlayerInd, *byte, int) int { calls++; return 1 }
+		ReceiveClientDatagram_48EA70 = func(ntype.PlayerInd, []byte) int { calls++; return 1 }
 		for _, sz := range []int32{-1, 0, tc.length - 1} {
 			if cfixture.Game2PacketBridgeFixture(0, tc.op, p, sz, false) != -1 {
 				t.Fatal("incomplete message accepted")
@@ -79,12 +80,12 @@ func TestGame2PacketBridgeRejectsIncompleteAndUnregistered(t *testing.T) {
 			t.Fatal("opcode mismatch executed")
 		}
 		*(*byte)(p) = byte(tc.op)
-		Nox_xxx_netOnPacketRecvCli_48EA70 = nil
+		ReceiveClientDatagram_48EA70 = nil
 		if cfixture.Game2PacketBridgeFixture(0, tc.op, p, tc.length, false) != -1 {
 			t.Fatal("unregistered native handler")
 		}
 		for _, result := range []int{0, -1, 2} {
-			Nox_xxx_netOnPacketRecvCli_48EA70 = func(ntype.PlayerInd, *byte, int) int { return result }
+			ReceiveClientDatagram_48EA70 = func(ntype.PlayerInd, []byte) int { return result }
 			if cfixture.Game2PacketBridgeFixture(0, tc.op, p, tc.length, false) != -1 {
 				t.Fatal("failure interpreted as consumed bytes")
 			}

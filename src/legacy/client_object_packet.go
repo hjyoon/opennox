@@ -20,10 +20,10 @@ func clientNativeObjectPacket(player ntype.PlayerInd, op netmsg.Op, data []byte)
 	default:
 		return -1
 	}
-	if len(data) < size || data[0] != byte(op) || Nox_xxx_netOnPacketRecvCli_48EA70 == nil {
+	if len(data) < size || data[0] != byte(op) || ReceiveClientDatagram_48EA70 == nil {
 		return -1
 	}
-	if Nox_xxx_netOnPacketRecvCli_48EA70(player, &data[0], size) != 1 {
+	if ReceiveClientDatagram_48EA70(player, data[:size:size]) != 1 {
 		return -1
 	}
 	return size

@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"unsafe"
 
 	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/noxnet"
@@ -17,11 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 )
-
-// GAME.EXE VA 0x48EA70, PE32 file offset 0x08EA70.
-func dispatchClientDatagram_48EA70(senderIndex ntype.PlayerInd, packet *byte, length int) int {
-	return noxClient.receiveClientDatagram_48EA70(senderIndex, unsafe.Slice(packet, length))
-}
 
 const (
 	mapAnnouncementFilenameOffset_491A26 = 0x01

@@ -157,7 +157,6 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 	team.SetNameAndMode_418800("Harbor", 0)
 	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	acquired := memmap.PtrUint32(0x5D4594, 0x62F18C-0x5D4594)
-	rejected := memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)
 	aliases := memmap.Slice(0x5D4594, clientObjectAliasTableOffset_6F8D58-1)[:netalias.TableSize+2]
 	otherRNG := world.Rand.Other.Index()
 
@@ -176,7 +175,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			legacy.SetInternetGameFlag_85B7B0(bool2int(tc.Ladder))
 			legacy.SetMapChangeFrame_6F9838(73)
 			noxPerfmon.serverFrameGapCount_853BA8 = 29
-			*rejected = 5
+			noxPerfmon.rejectedServerTimestamps_85B474 = 5
 			noxPerfmon.clientRoundTripTime_85298C = 11 * time.Millisecond
 			for i := range aliases {
 				aliases[i] = 0xa7
@@ -325,7 +324,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			reset := [4]uint32{
 				uint32(legacy.MapChangeFrame_6F9838()),
 				uint32(noxPerfmon.serverFrameGapCount_853BA8),
-				*rejected,
+				uint32(noxPerfmon.rejectedServerTimestamps_85B474),
 				uint32(noxPerfmon.clientRoundTripTime_85298C / time.Millisecond),
 			}
 			if reset != tc.ResetWords {

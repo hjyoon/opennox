@@ -30,11 +30,10 @@ import (
 )
 
 var (
-	mapAnnouncementFrame_5D5350 int // GAME.EXE 0040A364 stores the announced server frame.
+	mapAnnouncementFrame_5D5350 uint32 // GAME.EXE 0040A364 stores the announced server frame.
+	clientUDPBindPort_5D535C    uint32 // GAME.EXE 0040A414 stores the local UDP port.
 	noxServerHost               = "localhost"
 )
-
-const clientNetworkPortOffset_5D535C = 3528 // GAME.EXE 0040A414 stores the local UDP port.
 
 func networkLogPrint(str string) {
 	if !noxflags.HasGame(noxflags.GameLobbySession) {
@@ -63,24 +62,24 @@ func selectedLobbyUDPPort() uint16 {
 }
 
 func clientNetworkPort_40A420() int {
-	return int(memmap.Uint32(0x5D4594, clientNetworkPortOffset_5D535C))
+	return int(clientUDPBindPort_5D535C)
 }
 
 func setClientNetworkPort_40A410(port int) {
-	*memmap.PtrUint32(0x5D4594, clientNetworkPortOffset_5D535C) = uint32(port)
+	clientUDPBindPort_5D535C = uint32(port)
 }
 
 // mapAnnouncementFrame_40A370 returns the frame used to finish joining.
 // GAME.EXE PE32 file offset 0xA370.
-func mapAnnouncementFrame_40A370() int {
+func mapAnnouncementFrame_40A370() uint32 {
 	return mapAnnouncementFrame_5D5350
 }
 
 // setMapAnnouncementFrame_40A360 stores the frame from MSG_USE_MAP.
 // GAME.EXE PE32 file offset 0xA360.
-func setMapAnnouncementFrame_40A360(frame int) {
+func setMapAnnouncementFrame_40A360(frame uint32) {
 	if noxServer.NetStr.Debug {
-		netstr.Log.Printf("use map frame: %d", frame)
+		netstr.Log.Printf("use map frame: %d", int(frame))
 	}
 	mapAnnouncementFrame_5D5350 = frame
 }

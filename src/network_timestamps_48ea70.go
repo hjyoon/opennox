@@ -7,7 +7,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
@@ -15,12 +14,11 @@ import (
 )
 
 const (
-	shortServerTimestampQuarterShift          = 14                  // GAME.EXE 0048EAF5 and 0048EB5D.
-	shortServerTimestampQuarterMask           = 3                   // GAME.EXE 0048EB65.
-	shortServerTimestampCycleFrames           = 1 << 16             // GAME.EXE 0048EB75.
-	simulatedTimestampPacketSize              = 5                   // GAME.EXE 0048EC03.
-	rejectedServerTimestampCountOffset_85B474 = 0x85B474 - 0x85B3FC // GAME.EXE 004942B0.
-	importantAcknowledgmentPacketSize_48FA66  = 1 + 4
+	shortServerTimestampQuarterShift         = 14      // GAME.EXE 0048EAF5 and 0048EB5D.
+	shortServerTimestampQuarterMask          = 3       // GAME.EXE 0048EB65.
+	shortServerTimestampCycleFrames          = 1 << 16 // GAME.EXE 0048EB75.
+	simulatedTimestampPacketSize             = 5       // GAME.EXE 0048EC03.
+	importantAcknowledgmentPacketSize_48FA66 = 1 + 4
 )
 
 var receivedServerFrameInterval_59D6E4 uint32 = 1 // GAME.EXE 0049046D updates this word from MSG_RATE_CHANGE.
@@ -119,15 +117,15 @@ func (c *Client) receiveShortServerTimestamp_48EB1E(packet []byte, timestamps *c
 	timestamps.reconstructedFrame = timestampFrame
 	if !noxflags.HasGame(noxflags.GameHost) {
 		if !validTimestamp {
-			noxPerfmon.serverFrameGapCount_853BA8 = int(int32(noxPerfmon.serverFrameGapCount_853BA8) - 1)
-			*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)++
+			noxPerfmon.serverFrameGapCount_853BA8--
+			noxPerfmon.rejectedServerTimestamps_85B474++
 			return 0 // GAME.EXE 0049429D counts the rejection and ends the datagram.
 		}
 		c.srv.SetFrame(timestampFrame)
 		c.lastAppliedServerTimestamp_6F9834 = timestampFrame
 	}
 	if currentFrame := c.srv.Frame(); currentFrame > previousFrame+1 {
-		noxPerfmon.serverFrameGapCount_853BA8 = int(int32(noxPerfmon.serverFrameGapCount_853BA8) + int32(currentFrame-previousFrame))
+		noxPerfmon.serverFrameGapCount_853BA8 += int32(currentFrame - previousFrame)
 	}
 	legacy.RecordServerTimestampInterval_43C650()
 	return 1 + read

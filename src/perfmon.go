@@ -32,8 +32,9 @@ type Perfmon struct {
 	transfer     [common.MaxPlayers]uint32
 	transferTick [common.MaxPlayers]time.Duration
 
-	lastServerDatagramBytes_69B7F4 int // GAME.EXE 0043C86A records the callback's byte count.
-	serverFrameGapCount_853BA8     int // GAME.EXE 0048EBD4 adds the frame gap and 004942AA counts a rejection.
+	lastServerDatagramBytes_69B7F4  int   // GAME.EXE 0043C86A records the callback's byte count.
+	serverFrameGapCount_853BA8      int32 // GAME.EXE 0048EBD4 adds the frame gap and 004942AA counts a rejection.
+	rejectedServerTimestamps_85B474 int32 // GAME.EXE 004942B0 increments it and 0043677D reads it for LatePackets.
 
 	logger      *log.Logger
 	loggerHdr   bool

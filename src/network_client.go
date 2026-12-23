@@ -42,7 +42,7 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 	}
 	mapFilename := binenc.CString(packet[mapAnnouncementFilenameOffset_491A26:mapAnnouncementCRCOffset_491A2F])
 	mapCRC := binary.LittleEndian.Uint32(packet[mapAnnouncementCRCOffset_491A2F:])
-	setMapAnnouncementFrame_40A360(int(announcedFrame))
+	setMapAnnouncementFrame_40A360(announcedFrame)
 	c.clearClientMapState_467DF0(true)
 	c.srv.setCurrentMapFilename_409D70(mapFilename)
 	setCurrentMapCRC_409B10(mapCRC)

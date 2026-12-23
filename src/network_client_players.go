@@ -36,7 +36,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	}
 	legacy.SetMapChangeFrame_6F9838(0)
 	noxPerfmon.serverFrameGapCount_853BA8 = 0
-	*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474) = 0
+	noxPerfmon.rejectedServerTimestamps_85B474 = 0
 	noxPerfmon.clientRoundTripTime_85298C = 0
 	legacy.SetClientNameChangeNoticePending_6F9854(0)
 	legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)

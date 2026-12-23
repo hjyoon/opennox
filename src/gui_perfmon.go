@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/libs/platform"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -51,9 +50,8 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	c.r.DrawString(nil, fmt.Sprintf(format, c.Objs.Count), image.Pt(x, y))
 	y += 10
 
-	rejectedTimestamps := *memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)
 	format = c.Strings().GetStringInFile("LatePackets", "client.c")
-	c.r.DrawString(nil, fmt.Sprintf(format, m.serverFrameGapCount_853BA8, rejectedTimestamps), image.Pt(x, y))
+	c.r.DrawString(nil, fmt.Sprintf(format, m.serverFrameGapCount_853BA8, m.rejectedServerTimestamps_85B474), image.Pt(x, y))
 	y += 10
 
 	format = c.Strings().GetStringInFile("Latency", "client.c")

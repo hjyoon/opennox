@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/types"
 
@@ -51,8 +50,8 @@ func BroadcastGameSettings_4DEF00() int32 {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const remoteRecipients = int32(server.ImportantExcludeRecipient | server.HostPlayerIndex)
-	enqueueImportantPacket_4E5030(remoteRecipients, unsafe.Pointer(&primary[0]), int32(len(primary)), nil, 0, server.ImportantPacketSequenced)
-	return enqueueImportantPacket_4E5030(remoteRecipients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
+	enqueueImportantPacket_4E5030(remoteRecipients, primary[:], nil, 0, server.ImportantPacketSequenced)
+	return enqueueImportantPacket_4E5030(remoteRecipients, details[:], nil, 0, server.ImportantPacketSequenced)
 }
 
 // Deprecated: Use ResetPlayersAtRoundExit_4D23C0.

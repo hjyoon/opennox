@@ -13,9 +13,8 @@ import (
 )
 
 func sendImportantPacketBytes(recipient C.int, packet []byte, removeIfDisconnected, sequenced bool) C.int {
-	payload := C.nox_important_payload_t(unsafe.Pointer(unsafe.SliceData(packet)))
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, C.int(len(packet)), nil,
-		C.int(bool2int(removeIfDisconnected)), C.char(bool2int(sequenced)))
+	return C.int(enqueueImportantPacket_4E5030(int32(recipient), packet, nil,
+		int32(bool2int(removeIfDisconnected)), uint8(bool2int(sequenced))))
 }
 
 //export nox_xxx_netSendPacket1_4E5390
@@ -60,13 +59,24 @@ var (
 func nox_xxx_netSendPacket_4E5030(recipient C.int, payload C.nox_important_payload_t, size C.int,
 	related *C.nox_object_t, removeIfDisconnected C.int, sequenceMode C.char,
 ) C.int {
-	return C.int(enqueueImportantPacket_4E5030(int32(recipient), unsafe.Pointer(payload), int32(size),
+	if size < 0 || size > importantPacketPayloadLimit_4E505E || (size != 0 && payload == nil) {
+		// GAME.EXE 004E5058 skips an empty exclusion before checking the payload.
+		_, noRecipients := importantRecipientExclusion_4E5035(int32(recipient))
+		return C.int(bool2int(noRecipients))
+	}
+	packet := unsafe.Slice((*byte)(unsafe.Pointer(payload)), int(size))
+	return C.int(enqueueImportantPacket_4E5030(int32(recipient), packet,
 		asObjectS(related), int32(removeIfDisconnected), uint8(sequenceMode)))
 }
 
 //export sub_4E5450
 func sub_4E5450(recipient C.int, payload C.nox_important_payload_t, size C.int, related *C.nox_object_t, remove C.int) C.int {
-	return C.int(replaceQueuedImportantPacket_4E5450(int32(recipient), unsafe.Pointer(payload), int32(size), asObjectS(related), int32(remove)))
+	if payload == nil {
+		return 0
+	}
+	// GAME.EXE 004E545A reads the opcode before 004E54C2 submits the replacement.
+	supersedeImportantPackets_4E5460(int32(recipient), *(*byte)(unsafe.Pointer(payload)))
+	return nox_xxx_netSendPacket0_4E5420(recipient, payload, size, related, remove)
 }
 
 //export sub_4E54D0

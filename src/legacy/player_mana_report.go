@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
@@ -37,5 +36,5 @@ func netReportManaNative(s *server.Server, recipient int, unit *server.Object, i
 		packet[0] = byte(netmsg.MSG_REPORT_TOTAL_MANA)
 		binary.LittleEndian.PutUint16(packet[5:], update.ManaMax)
 	}
-	return int(replaceQueuedImportantPacket_4E5450(int32(recipient), unsafe.Pointer(&packet[0]), int32(length), nil, 1)), true
+	return int(replaceQueuedImportantPacket_4E5450(int32(recipient), packet[:length], nil, 1)), true
 }

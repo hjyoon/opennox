@@ -9,15 +9,20 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func importantRecipientExclusion_4E5035(recipient int32) (excludesPlayer, noRecipients bool) {
+	excludesPlayer = recipient != server.ImportantBroadcastRecipient && recipient&server.ImportantExcludeRecipient != 0
+	return excludesPlayer, excludesPlayer && importantRecipientMaskC()&^(1<<(uint32(recipient)&31)) == 0
+}
+
 func enqueueImportantPacket_4E5030(
-	recipient int32, payload unsafe.Pointer, size int32,
+	recipient int32, payload []byte,
 	relatedObject *server.Object, removeIfDisconnected int32, sequenceMode uint8,
 ) int32 {
-	excludesPlayer := recipient != server.ImportantBroadcastRecipient && recipient&server.ImportantExcludeRecipient != 0
-	if excludesPlayer && importantRecipientMaskC()&^(1<<(uint32(recipient)&31)) == 0 {
+	excludesPlayer, noRecipients := importantRecipientExclusion_4E5035(recipient)
+	if noRecipients {
 		return 1
 	}
-	if size < 0 || size > int32(len(importantPacket{}.payload)) || (size != 0 && payload == nil) {
+	if len(payload) > importantPacketPayloadLimit_4E505E {
 		return 0
 	}
 	if sequenceMode != server.ImportantPacketUnsequenced && recipient != server.ImportantBroadcastRecipient && !excludesPlayer &&
@@ -53,9 +58,8 @@ func enqueueImportantPacket_4E5030(
 		}
 	}
 
-	destination := packet.payload[:size]
-	copy(destination, unsafe.Slice((*byte)(payload), int(size)))
-	packet.payloadSize = uint8(size)
+	copy(packet.payload[:], payload)
+	packet.payloadSize = uint8(len(payload))
 	setImportantRelatedObject(packet, relatedObject)
 	packet.recipient = int8(recipient)
 	packet.removeIfDisconnected = uint32(removeIfDisconnected)
@@ -130,16 +134,20 @@ func recoverImportantPacketQueueSpace_4E52B0() int32 {
 }
 
 func replaceQueuedImportantPacket_4E5450(
-	recipient int32, payload unsafe.Pointer, size int32,
+	recipient int32, payload []byte,
 	related *server.Object, removeIfDisconnected int32,
 ) int32 {
-	if payload == nil {
+	if len(payload) == 0 {
 		return 0
 	}
-	kind := *(*uint8)(payload)
+	supersedeImportantPackets_4E5460(recipient, payload[0])
+	return enqueueImportantPacket_4E5030(recipient, payload, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
+}
+
+func supersedeImportantPackets_4E5460(recipient int32, opcode byte) {
 	for packet := importantQueue.first; packet != nil; {
 		next := packet.next
-		if kind == packet.payload[0] {
+		if opcode == packet.payload[0] {
 			if recipient == server.ImportantBroadcastRecipient || recipient&server.ImportantExcludeRecipient != 0 {
 				removeImportantPacket(packet)
 			} else {
@@ -149,7 +157,6 @@ func replaceQueuedImportantPacket_4E5450(
 		}
 		packet = next
 	}
-	return enqueueImportantPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
 }
 
 func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
@@ -200,7 +207,7 @@ func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
 
 func QueueImportantPacket_4E5030(recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected, sequenceMode int) int {
 	return int(enqueueImportantPacket_4E5030(
-		int32(recipient), unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), relatedObject, int32(removeIfDisconnected), uint8(sequenceMode),
+		int32(recipient), packet, relatedObject, int32(removeIfDisconnected), uint8(sequenceMode),
 	))
 }
 

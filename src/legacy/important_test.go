@@ -1131,6 +1131,9 @@ func TestImportantPacketCreationMatchesGAMEEXEContract(t *testing.T) {
 	if got := sendImportantPacketC(0x82, []byte{0x31}, nil, 0, true); got != 1 {
 		t.Errorf("excluded-only return value: got %d, want 1", got)
 	}
+	if got := sendImportantPacketC(0x82, make([]byte, 151), nil, 0, true); got != 1 {
+		t.Errorf("excluded-only send must return before the payload check: got %d, want 1", got)
+	}
 	if importantAllocClassC() != nil {
 		t.Fatal("excluded-only send allocated a packet class")
 	}

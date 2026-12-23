@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"runtime"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -60,9 +59,7 @@ func queueVotePacket_4E5390(recipient int32, packet []byte) int32 {
 	if votePacketObserver != nil {
 		return votePacketObserver(recipient, packet)
 	}
-	result := enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), nil, 1, server.ImportantPacketSequenced)
-	runtime.KeepAlive(packet)
-	return result
+	return enqueueImportantPacket_4E5030(recipient, packet, nil, 1, server.ImportantPacketSequenced)
 }
 
 func newGame4SupportClass(name string, size uintptr, count int) unsafe.Pointer {

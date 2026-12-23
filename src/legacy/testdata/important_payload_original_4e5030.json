@@ -1,0 +1,21 @@
+{
+  "sha256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {"name":"plain single","recipient":7,"mask":2147483781,"size":1,"mode":0,"has_head":false,"accepted":true,"allocated":true,"sequence":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[]},
+    {"name":"sequenced single","recipient":7,"mask":2147483781,"size":17,"mode":1,"has_head":true,"accepted":true,"allocated":true,"sequence":[0,0,0,0,0,0,0,65535,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[7]},
+    {"name":"undefined nonzero sequence byte","recipient":2,"mask":2147483781,"size":17,"mode":2,"has_head":false,"accepted":true,"allocated":true,"sequence":[0,0,65533,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[2]},
+    {"name":"zero-length single","recipient":7,"mask":2147483781,"size":0,"mode":1,"has_head":false,"accepted":true,"allocated":true,"sequence":[0,0,0,0,0,0,0,65535,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[7]},
+    {"name":"plain empty","recipient":7,"mask":2147483781,"size":0,"mode":0,"has_head":true,"accepted":true,"allocated":true,"sequence":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[]},
+    {"name":"broadcast at limit","recipient":255,"mask":2147483781,"size":150,"mode":1,"has_head":true,"accepted":true,"allocated":true,"sequence":[65535,0,65533,0,0,0,0,65535,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65504],"increments":[0,2,7,31]},
+    {"name":"broadcast with no recipients","recipient":255,"mask":0,"size":4,"mode":1,"has_head":false,"accepted":true,"allocated":true,"sequence":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[]},
+    {"name":"broadcast oversized","recipient":255,"mask":2147483781,"size":151,"mode":0,"has_head":false,"accepted":false,"allocated":false},
+    {"name":"exclude one","recipient":130,"mask":2147483781,"size":5,"mode":1,"has_head":true,"accepted":true,"allocated":true,"sequence":[65535,0,0,0,0,0,0,65535,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,65504],"increments":[0,7,31]},
+    {"name":"excluded recipient is alone","recipient":130,"mask":4,"size":5,"mode":1,"has_head":false,"accepted":true,"allocated":false},
+    {"name":"excluded-only oversized","recipient":130,"mask":4,"size":151,"mode":0,"has_head":false,"accepted":true,"allocated":false},
+    {"name":"sequence counters wrapping","recipient":255,"mask":132,"size":15,"mode":1,"has_head":false,"accepted":true,"allocated":true,"sequence":[0,0,65533,0,0,0,0,65535,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"increments":[2,7]}
+  ],
+  "replacement": [
+    {"name":"replace a single recipient","size":5,"result":1,"allocated":true,"old_ack":128,"unrelated_ack":0,"head_is_replacement":true},
+    {"name":"oversized replacement","size":151,"result":0,"allocated":false,"old_ack":128,"unrelated_ack":0,"head_is_replacement":false}
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "ordinary class Escape",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": false,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 0,
+      "actions": [
+        {
+          "action": "previous",
+          "request": 0
+        }
+      ]
+    },
+    {
+      "name": "Solo Quest class Escape",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 2,
+      "actions": [
+        {
+          "action": "previous",
+          "request": 1
+        }
+      ]
+    },
+    {
+      "name": "browser Escape",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": false,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 10000,
+      "response": 1,
+      "request": 0,
+      "actions": [
+        {
+          "action": "browser",
+          "request": 0
+        }
+      ]
+    },
+    {
+      "name": "Escape release",
+      "event": 21,
+      "key": 1,
+      "transition": 1,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape with zero transition",
+      "event": 21,
+      "key": 1,
+      "transition": 0,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape with unknown transition",
+      "event": 21,
+      "key": 1,
+      "transition": 3,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape with high transition bits",
+      "event": 21,
+      "key": 1,
+      "transition": 65538,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "unknown transition during Solo Quest entrance",
+      "event": 21,
+      "key": 1,
+      "transition": 7,
+      "solo": true,
+      "phase": 3,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "another key",
+      "event": 21,
+      "key": 28,
+      "transition": 2,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 0,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "mouse input",
+      "event": 5,
+      "key": 0,
+      "transition": 0,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 0,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape during Solo Quest entrance",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": true,
+      "phase": 3,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 2,
+      "actions": []
+    },
+    {
+      "name": "Escape during an ordinary slide-out",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": false,
+      "phase": 2,
+      "dialog": false,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 0,
+      "actions": []
+    },
+    {
+      "name": "Escape with a modal dialog",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": true,
+      "phase": 0,
+      "dialog": true,
+      "briefing": false,
+      "menu": 600,
+      "response": 0,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape with a modal during a Solo Quest slide",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": true,
+      "phase": 2,
+      "dialog": true,
+      "briefing": false,
+      "menu": 600,
+      "response": 1,
+      "request": 2,
+      "actions": []
+    },
+    {
+      "name": "input during a briefing",
+      "event": 5,
+      "key": 0,
+      "transition": 0,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": true,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    },
+    {
+      "name": "Escape during a briefing",
+      "event": 21,
+      "key": 1,
+      "transition": 2,
+      "solo": true,
+      "phase": 0,
+      "dialog": false,
+      "briefing": true,
+      "menu": 600,
+      "response": 1,
+      "request": 1,
+      "actions": []
+    }
+  ]
+}

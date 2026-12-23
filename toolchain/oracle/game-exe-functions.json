@@ -10388,6 +10388,13 @@
       "purpose": "the exact eight NOP alignment bytes after the PE32 server duplicate guard"
     },
     {
+      "name": "handleMenuEscape_4A18E0",
+      "address": "0x004A18E0",
+      "size": 229,
+      "sha256": "4ea0f8e633865bc1d91ade80193525f063db2fd7dfdcb595f5de2d8674c49114",
+      "purpose": "Consumes shell Escape, runs its action for the exact press word, and preserves briefing, animation, modal, and Solo Quest cancellation gates"
+    },
+    {
       "name": "nox_xxx_wndListboxProcWithoutData10_4A28E0",
       "address": "0x004A28E0",
       "size": 1072,

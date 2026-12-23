@@ -429,7 +429,8 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 		if ev.Key != keybind.KeyEsc {
 			return nil
 		}
-		if !ev.Pressed {
+		_, transition := ev.EventArgsC()
+		if uint32(transition) != gui.KeyPressWord {
 			return gui.RawEventResp(1)
 		}
 		if gui.AnimGlobalState() != gui.AnimInDone {

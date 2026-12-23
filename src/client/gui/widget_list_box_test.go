@@ -75,12 +75,12 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 		t.Fatalf("replacement string pointer = %p, want native address above 4 GiB", replacement)
 	}
 	win.DispatchWindowMessage(AsWindowEvent(0x4017, uintptr(unsafe.Pointer(replacement)), 1))
-	if got := alloc.GoString16(&scrollListBoxItems(d)[1].Text[0]); got != "gamma" {
+	if got := alloc.GoString16(&d.AllocatedRows()[1].Text[0]); got != "gamma" {
 		t.Fatalf("updated item text = %q, want gamma", got)
 	}
 	shorter := [...]uint16{'A', 0xd800, 0}
 	win.DispatchWindowMessage(AsWindowPointerEvent(EventListSetItemText, unsafe.Pointer(&shorter[0]), 1))
-	rowText := &scrollListBoxItems(d)[1].Text
+	rowText := &d.AllocatedRows()[1].Text
 	if rowText[0] != shorter[0] || rowText[1] != shorter[1] {
 		t.Fatalf("row buffer changed the original UTF-16 words: %04x", rowText[:2])
 	}
@@ -136,7 +136,7 @@ func TestScrollListBoxAddTextKeepsNativeCodeUnits(t *testing.T) {
 	if response := list.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, unsafe.Pointer(&units[0]), ^uintptr(0))); !EventRespBool(response) {
 		t.Fatal("native add message failed")
 	}
-	items := scrollListBoxItems(scrollListBoxData(list))
+	items := scrollListBoxData(list).AllocatedRows()
 	want := [256]uint16{0xd801, 'A', 0xdfff}
 	if got := items[0].Text; got != want {
 		t.Fatalf("inserted text starts with %x, want %x", got[:5], want[:5])
@@ -210,7 +210,7 @@ func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {
 		t.Fatalf("add message returned %d, want 1", got)
 	}
 	data := scrollListBoxData(list)
-	items := scrollListBoxItems(data)
+	items := data.AllocatedRows()
 	for row, want := range []string{"three", "four", " "} {
 		if got := alloc.GoString16S(items[row].Text[:]); got != want {
 			t.Fatalf("row %d = %q, want %q", row, got, want)
@@ -864,7 +864,7 @@ func TestScrollListBoxTextWheelPreservesReadingPosition(t *testing.T) {
 	if got := d.ScrollOffset; got != 0 {
 		t.Fatalf("adding a line at capacity should keep row two in view, offset = %d", got)
 	}
-	if got := alloc.GoString16S(scrollListBoxItems(d)[5].Text[:]); got != "seven" || d.ItemCount != 6 {
+	if got := alloc.GoString16S(d.AllocatedRows()[5].Text[:]); got != "seven" || d.ItemCount != 6 {
 		t.Fatalf("newest line = %q, count = %d", got, d.ItemCount)
 	}
 	list.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN, Wheel: -10})

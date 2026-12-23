@@ -44,7 +44,7 @@ func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 		if first <= 0 {
 			d.ScrollOffset = 0
 		} else {
-			d.ScrollOffset = uint16(scrollListItems(d)[first-1].ContentBottom + 1)
+			d.ScrollOffset = uint16(d.AllocatedRows()[first-1].ContentBottom + 1)
 		}
 	}
 	slider := (*C.nox_window)(d.ScrollSlider)
@@ -77,7 +77,7 @@ func nox_xxx_wndListBox_4A3A70(w *C.nox_window) C.int {
 		return 0
 	}
 	var total uint32
-	items := scrollListItems(d)
+	items := d.AllocatedRows()
 	for i := 0; i < int(d.ItemCount); i++ {
 		total += uint32(uint8(items[i].LineHeight)) + 1
 		items[i].ContentBottom = total
@@ -92,7 +92,7 @@ func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_wi
 	if d == nil || d.Items == nil || d.InsertIndex >= d.Capacity || d.ItemCount >= d.Capacity {
 		return 0
 	}
-	item := &scrollListItems(d)[d.InsertIndex]
+	item := &d.AllocatedRows()[d.InsertIndex]
 	item.TextColor = uint32(w.draw_data.text_color)
 	if packed, ok := DefaultListBoxColor_85B480(int(color)); ok {
 		item.TextColor = packed
@@ -194,7 +194,7 @@ func game3ListDraw(w *C.nox_window, d *C.nox_window_data, image bool) C.int {
 	if data == nil || data.ItemCount > data.Capacity {
 		return 1
 	}
-	items := scrollListItems(data)
+	items := data.AllocatedRows()
 	saved := make([]uint32, int(data.ItemCount))
 	for i := range saved {
 		saved[i] = items[i].LineHeight

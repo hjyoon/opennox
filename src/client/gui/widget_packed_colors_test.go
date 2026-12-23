@@ -174,7 +174,7 @@ func TestPackedWidgetColorsAgainstGameEXE(t *testing.T) {
 			list := scrollListBoxData(win)
 			list.ItemCount, list.ViewportHeight = 2, height
 			list.ContentHeight = 16
-			items := scrollListBoxItems(list)
+			items := list.AllocatedRows()
 			for i, char := range []uint16{'A', 'Z'} {
 				items[i].Text[0], items[i].TextColor = char, tc.Palette[6+i]
 				items[i].LineHeight, items[i].ContentBottom = 7, uint32((i+1)*8)

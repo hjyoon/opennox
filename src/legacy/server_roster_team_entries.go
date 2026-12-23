@@ -209,7 +209,7 @@ func colorServerRosterPlayer_4571A0(playerNetCode, teamID uint32) int {
 	}
 	color := serverRosterRowColor_457208(colorIndex)
 	// GAME.EXE 00457220 colors the allocated row indexed by the roster record.
-	rows := g2ServerItems(data)
+	rows := data.AllocatedRows()
 	if index >= len(rows) {
 		return 0
 	}

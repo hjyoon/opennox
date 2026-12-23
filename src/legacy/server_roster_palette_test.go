@@ -83,7 +83,7 @@ func TestServerRoster4571A0AndListRowsShareTheLivePalette(t *testing.T) {
 	*replacement = 0x12345678
 	ownedServerWindowText(list, 16397, nil, 8)
 	ownedServerWindowText(list, 16397, nil, ^uintptr(0))
-	items := g2ServerItems(data)
+	items := data.AllocatedRows()
 	if data.ItemCount != 3 || items[1].TextColor != *replacement || items[2].TextColor != 0xDEADBEEF {
 		t.Fatalf("inserted colors = %#x and %#x, row count = %d", items[1].TextColor, items[2].TextColor, data.ItemCount)
 	}

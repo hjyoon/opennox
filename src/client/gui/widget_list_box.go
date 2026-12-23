@@ -67,6 +67,15 @@ func (d *ScrollListBoxData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 
+// AllocatedRows returns the current item storage, including unpopulated slots.
+// The slice aliases Items and uses Capacity for its length.
+func (d *ScrollListBoxData) AllocatedRows() []ScrollListBoxItem {
+	if d == nil || d.Items == nil || d.Capacity == 0 {
+		return nil
+	}
+	return unsafe.Slice(d.Items, int(d.Capacity))
+}
+
 type scrollListBoxExt struct {
 	selection     int
 	textOnly      bool
@@ -335,13 +344,6 @@ func AddScrollListBoxLineColor(win *Window, text string, colorIndex int) {
 	insertScrollListBoxLine_4A34B8(win, text, colorIndex)
 }
 
-func scrollListBoxItems(d *ScrollListBoxData) []ScrollListBoxItem {
-	if d == nil || d.Items == nil || d.Capacity == 0 {
-		return nil
-	}
-	return unsafe.Slice(d.Items, int(d.Capacity))
-}
-
 // ScrollListBoxSelection reads the stored single-selection row. InputCfg
 // reads this field directly at GAME.EXE 004C3DAF and 004CC03F.
 func ScrollListBoxSelection(win *Window) int {
@@ -461,7 +463,7 @@ func scrollListBoxRowAtY_4A2A9E(win *Window, d *ScrollListBoxData, screenY uint1
 	scrollOffset := int32(int16(d.ScrollOffset))
 	contentY := int32(screenY) - rowsTop + scrollOffset
 	lastVisibleY := scrollOffset + int32(int16(d.ViewportHeight))
-	items := scrollListBoxItems(d)
+	items := d.AllocatedRows()
 	for row := range min(int(d.ItemCount), len(items)) {
 		bottom := int32(items[row].ContentBottom)
 		if bottom > contentY {
@@ -531,7 +533,7 @@ func applyListBoxSliderValue_4A3663(win *Window, list *ScrollListBoxData, report
 }
 
 func listBoxScrollOffsetForRowStep(list *ScrollListBoxData, rowDelta, rowCount int32) uint32 {
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	row := FirstVisibleListRow_4A4800(list) + rowDelta
 	row = min(max(row, 0), min(rowCount, int32(len(items)))-1)
 	if row <= 0 {
@@ -609,7 +611,7 @@ func FirstVisibleListRow_4A4800(list *ScrollListBoxData) int32 {
 	if list == nil {
 		return 0
 	}
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	rowCount := int(int16(list.ItemCount))
 	if rowCount <= 0 || rowCount > len(items) {
 		return 0
@@ -638,7 +640,7 @@ func reflowScrollListBox_4A3A70(win *Window, alignToRow bool) {
 	if list == nil {
 		return
 	}
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	textOnly := scrollListBoxIsText(win)
 	rowCount := int(int16(list.ItemCount))
 	if textOnly {
@@ -682,7 +684,7 @@ func (g *GUI) RefreshFontLayout() {
 		fontHeight := r.FontHeight(face)
 		list.LineHeight = uint16(max(ext.minLineHeight, fontHeight, 1))
 		wrapWidth := scrollListBoxWrapWidth(win, list)
-		items := scrollListBoxItems(list)
+		items := list.AllocatedRows()
 		for i := range min(int(list.ItemCount), len(items)) {
 			item := &items[i]
 			height := fontHeight
@@ -736,7 +738,7 @@ func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bo
 // GAME.EXE PE32 file offset 0x0A34B8.
 func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, colorIndex int) bool {
 	list := scrollListBoxData(win)
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	if len(items) == 0 || int(list.ItemCount) > len(items) {
 		return false
 	}
@@ -773,7 +775,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 		if win.ext() != windowState || win.isNilOrDead() || scrollListBoxData(win) != list {
 			return false
 		}
-		items = scrollListBoxItems(list)
+		items = list.AllocatedRows()
 		if int(list.ItemCount) >= len(items) {
 			return false
 		}
@@ -888,7 +890,7 @@ func shiftListBoxSelectionAfterInsert_4A3619(win *Window, list *ScrollListBoxDat
 // trimFirstListBoxRows_4A38D4 compacts the row records and adjusts selection
 // before measuring the remaining rows. PE32 file offset 0x0A38D4.
 func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int) bool {
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	count := int(list.ItemCount)
 	if trim < 0 || trim > count || count > len(items) {
 		return false
@@ -927,7 +929,7 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 // deleteScrollListBoxRow_4A33C1 moves later items into the deleted row and
 // updates selection indices before reflow. GAME.EXE PE32 file offset 0x0A33C1.
 func deleteScrollListBoxRow_4A33C1(win *Window, list *ScrollListBoxData, row int) {
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	count := int(list.ItemCount)
 	if row < 0 || row >= count || count > len(items) {
 		return
@@ -981,7 +983,7 @@ func deleteScrollListBoxRow_4A33C1(win *Window, list *ScrollListBoxData, row int
 // The original reflow aligns the empty list to offset zero for every flag.
 // GAME.EXE PE32 file offset 0x0A332F.
 func clearScrollListBoxRows_4A332F(win *Window, list *ScrollListBoxData) {
-	clear(scrollListBoxItems(list))
+	clear(list.AllocatedRows())
 	list.ItemCount, list.InsertIndex = 0, 0
 	scrollListBoxClearSelection(list, win)
 	list.ScrollOffset = 0
@@ -1008,7 +1010,7 @@ func releaseScrollListBoxStorage_4A3153(win *Window) {
 }
 
 func listBoxItemAtIndex(list *ScrollListBoxData, row int) *ScrollListBoxItem {
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	if row < 0 || row >= min(int(list.ItemCount), len(items)) {
 		return nil
 	}
@@ -1071,7 +1073,7 @@ func selectListBoxRow_4A37E3(win *Window, list *ScrollListBoxData, row int) {
 // scrollListBoxToRow_4A39C7 positions and aligns the first visible row against
 // the content height. GAME.EXE PE32 file offset 0x0A39C7.
 func scrollListBoxToRow_4A39C7(list *ScrollListBoxData, row int) {
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	rowCount := min(int(int16(list.ItemCount)), len(items))
 	offset := int32(0)
 	if row > 0 && row <= rowCount {
@@ -1192,7 +1194,7 @@ func ScrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 // moveSingleListBoxSelection_4A2956 handles the two arrow and wheel directions
 // in the original single-selection procedure. PE32 file offset 0x0A2956.
 func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step int) {
-	items := scrollListBoxItems(d)
+	items := d.AllocatedRows()
 	rowCount := min(int(d.ItemCount), len(items))
 	if rowCount == 0 {
 		return
@@ -1402,7 +1404,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		drawListBoxRows_4A3DCF(win, draw, d, rowArea)
 		return 1
 	}
-	items := scrollListBoxItems(d)
+	items := d.AllocatedRows()
 	for i := range min(int(d.ItemCount), len(items)) {
 		item := &items[i]
 		end := int(item.ContentBottom)
@@ -1433,7 +1435,7 @@ func drawListBoxRows_4A3DCF(win *Window, draw *WindowData, list *ScrollListBoxDa
 	r := win.GUI().Render()
 	data := r.Data()
 	face := draw.Font()
-	items := scrollListBoxItems(list)
+	items := list.AllocatedRows()
 	offset := int32(int16(list.ScrollOffset))
 	lastVisible := offset + int32(int16(list.ViewportHeight))
 	rowY := area.Min.Y - int(offset)

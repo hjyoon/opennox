@@ -40,13 +40,6 @@ var serverFilterCallbacks = map[unsafe.Pointer]func() int32{
 	serverSpellFilterID:  refreshServerSpellFilter_454120,
 }
 
-func g2ServerItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
-	if d == nil || d.Items == nil {
-		return nil
-	}
-	return unsafe.Slice(d.Items, int(d.Capacity))
-}
-
 func serverEquipmentFilterBitEnabled_453080(bit int8) int32 {
 	mask := uint32(1) << (uint8(bit) & 31)
 	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
@@ -121,7 +114,7 @@ func refreshServerSpellFilter_454120() int32 {
 			continue
 		}
 		index := firstRow + row
-		items := g2ServerItems(data)
+		items := data.AllocatedRows()
 		hasTitle := index < len(items) && items[index].Text[0] != 0
 		var spellID spell.ID
 		if hasTitle {

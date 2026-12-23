@@ -88,7 +88,7 @@ func TestBitmapWidgetsKeepNativeUTF16(t *testing.T) {
 			}
 			win.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, unsafe.Pointer(&raw[0]), ^uintptr(0)))
 			list := scrollListBoxData(win)
-			item := &scrollListBoxItems(list)[0]
+			item := &list.AllocatedRows()[0]
 			if !slices.Equal(item.Text[:len(raw)], raw[:]) || item.LineHeight != 6 {
 				t.Errorf("text mode %t stored %#x at height %d, want %#x at height 6",
 					textOnly, item.Text[:len(raw)], item.LineHeight, raw)

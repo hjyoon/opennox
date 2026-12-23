@@ -583,13 +583,6 @@ func dispatchInputBindingRootEvent(handleEvent func(int, int, unsafe.Pointer, in
 	return int32(handleEvent(int(uintptr(window.C())), int(eventCode), sender, int(eventData)))
 }
 
-func scrollListItems(list *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
-	if list == nil || list.Items == nil {
-		return nil
-	}
-	return unsafe.Slice(list.Items, int(list.Capacity))
-}
-
 func GameInputActionList_716EA8() *gui.Window {
 	return gameInputBindings.scrollOwner
 }

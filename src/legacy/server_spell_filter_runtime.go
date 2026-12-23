@@ -124,7 +124,7 @@ func setAllServerSpellFilters_453C50(names *gui.Window, enabled bool) {
 	mask := serverSpellFilterMask_6D3984()
 	// GAME.EXE 00453C6B reloads the row storage and 00453CC3 reads the signed capacity.
 	for row := 0; data != nil && row < int(int16(data.Capacity)); row++ {
-		items := g2ServerItems(data)
+		items := data.AllocatedRows()
 		if items == nil {
 			break
 		}
@@ -157,7 +157,7 @@ func serverSpellFilterNotice(control *gui.Window, key string) {
 func setServerSpellFilter_453D39(names, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	index := int(gui.FirstVisibleListRow_4A4800(data)) + row
-	items := g2ServerItems(data)
+	items := data.AllocatedRows()
 	if index < 0 || index >= len(items) {
 		SetServerOptionsDirty_459D50(1)
 		return

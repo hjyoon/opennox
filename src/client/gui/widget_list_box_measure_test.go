@@ -46,7 +46,7 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 					t.Fatal("cannot add line")
 				}
 				d := scrollListBoxData(win)
-				item := scrollListBoxItems(d)[i]
+				item := d.AllocatedRows()[i]
 				if item.LineHeight != uint32(want) || item.ContentBottom != uint32((i+1)*(want+1)) || d.ContentHeight != item.ContentBottom {
 					t.Errorf("scrollbar=%t oneLine=%t row=%d height=%d bottom=%d total=%d; want height=%d bottom=%d for width=%d", scrollbar, oneLine, i, item.LineHeight, item.ContentBottom, d.ContentHeight, want, (i+1)*(want+1), wrapWidth)
 				}

@@ -48,7 +48,7 @@ func TestScrollListBoxColorsMatchOriginal4A3AC0(t *testing.T) {
 			if EventRespInt(win.DispatchWindowMessage(AsWindowEvent(0x400D, uintptr(unsafe.Pointer(text)), uintptr(uint32(int32(row.Index)))))) != 1 {
 				t.Fatal("native add-line event failed")
 			}
-			item := scrollListBoxItems(scrollListBoxData(win))[0]
+			item := scrollListBoxData(win).AllocatedRows()[0]
 			if item.TextColor != row.Color {
 				t.Fatalf("row color=%08x, original=%08x", item.TextColor, row.Color)
 			}

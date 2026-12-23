@@ -4235,6 +4235,13 @@
       "purpose": "Applies the same image and dim rectangle dispatch as the equipment filter background at 00453350."
     },
     {
+      "name": "setAllServerSpellFilters_453C50",
+      "address": "0x00453C50",
+      "size": 208,
+      "sha256": "95f338117702710363d40e6fd03c26c6cd6ada3965774fa94e18fd5a1fb5be41",
+      "purpose": "Processes all allocated spell rows, reading the current row storage and signed capacity between title lookups. Applies FlagBall and Internet rules before refreshing the filters and marking the settings dirty."
+    },
+    {
       "name": "setServerSpellFilter_453D39",
       "address": "0x00453D39",
       "size": 377,

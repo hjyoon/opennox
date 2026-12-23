@@ -1,0 +1,366 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "capacity": 8,
+  "cases": [
+    {
+      "name": "enable visible lists on a local server",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Unknown",
+        "",
+        "Fireball"
+      ],
+      "initial": [
+        2
+      ],
+      "mask": [
+        134217732,
+        0,
+        0,
+        0,
+        16
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Unknown",
+        "spell:Fireball",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Unknown",
+        "",
+        "Fireball",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "skip Wall in a live FlagBall game",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Fireball"
+      ],
+      "initial": [],
+      "game": 64,
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "draft FlagBall leaves an already allowed Wall bit set",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Fireball"
+      ],
+      "initial": [
+        132
+      ],
+      "draft": 64,
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        16
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "disable visible rows even when FlagBall is selected",
+      "enable": false,
+      "names": [
+        "Wall",
+        "Fireball"
+      ],
+      "initial": [
+        2,
+        27,
+        132
+      ],
+      "game": 64,
+      "mask": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "Internet rules intersect all words after enabling",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Fireball"
+      ],
+      "initial": [
+        2
+      ],
+      "online": [
+        27
+      ],
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "Internet rules",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "Internet rules intersect all words after disabling",
+      "enable": false,
+      "names": [
+        "Wall"
+      ],
+      "initial": [
+        2,
+        27,
+        132
+      ],
+      "online": [
+        27,
+        132
+      ],
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "events": [
+        "spell:Wall",
+        "Internet rules",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "current row storage can change during the first title lookup",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Wall",
+        "Wall"
+      ],
+      "initial": [],
+      "replacement": [
+        "Fireball",
+        "Fireball",
+        "Unknown"
+      ],
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        16
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "spell:Unknown",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "Unknown",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "the allocated row limit can change after a lookup",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Fireball",
+        "Wall"
+      ],
+      "initial": [],
+      "replacement": [
+        "Wall",
+        "Fireball",
+        "Wall"
+      ],
+      "limitAfterLookup": 1,
+      "mask": [
+        0,
+        0,
+        0,
+        0,
+        16
+      ],
+      "events": [
+        "spell:Wall",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall"
+      ]
+    },
+    {
+      "name": "allocated row with a title beyond the populated count",
+      "enable": true,
+      "names": [
+        "Wall",
+        "Fireball"
+      ],
+      "initial": [],
+      "rowCount": 1,
+      "mask": [
+        134217728,
+        0,
+        0,
+        0,
+        16
+      ],
+      "events": [
+        "spell:Wall",
+        "spell:Fireball",
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "Wall",
+        "Fireball",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "an allocated empty title resolves to a spell with an empty title",
+      "enable": true,
+      "names": [],
+      "initial": [],
+      "emptyTitleSpell": 2,
+      "mask": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "events": [
+        "refresh",
+        "dirty",
+        "click"
+      ],
+      "lookups": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

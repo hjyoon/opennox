@@ -118,19 +118,20 @@ func serverSpellUnavailableInFlagBall(settings *server.GameSettingsRecord, id sp
 		settings != nil && noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeFlagBall))
 }
 
-func setAllServerSpellFilters(names *gui.Window, enabled bool) {
+func setAllServerSpellFilters_453C50(names *gui.Window, enabled bool) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	mask := serverSpellFilterMask_6D3984()
-	if items := g2ServerItems(data); items != nil {
-		for i := range int(data.ItemCount) {
-			if items[i].Text[0] == 0 {
-				continue
-			}
-			id := GetServer().S().Spells.ByTitle(alloc.GoString16(&items[i].Text[0]))
-			if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
-				mask.SetAllowed(id, enabled)
-			}
+	// GAME.EXE 00453C6B reloads the row storage and 00453CC3 reads the signed capacity.
+	for row := 0; data != nil && row < int(int16(data.Capacity)); row++ {
+		items := g2ServerItems(data)
+		if items == nil {
+			break
+		}
+		title := alloc.GoString16(&items[row].Text[0])
+		id := GetServer().S().Spells.ByTitle(title)
+		if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
+			mask.SetAllowed(id, enabled)
 		}
 	}
 	if internetGameFlag_85B7B0 != 0 {
@@ -207,7 +208,7 @@ func handleServerSpellFilter_453C00(event int, control *gui.Window) {
 			scrollServerSpellFilter_453EB2(control)
 			return
 		case 1115, 1116:
-			setAllServerSpellFilters(names, id == 1115)
+			setAllServerSpellFilters_453C50(names, id == 1115)
 		default:
 			if id >= 1120 && id <= 1133 {
 				setServerSpellFilter_453D39(names, control, int(id-1120))

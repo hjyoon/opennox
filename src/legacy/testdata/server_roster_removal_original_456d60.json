@@ -1,0 +1,541 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "remove_first_dword_match",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 305419896,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": -1072548784,
+      "events": [
+        "release:player0:2:4",
+        "delete:a:0"
+      ],
+      "remainingPlayers": [
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": "a"
+    },
+    {
+      "name": "remove_other_high_bit_dword",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": -1072548784,
+      "events": [
+        "release:player1:2:4",
+        "delete:a:1"
+      ],
+      "remainingPlayers": [
+        305419896,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": "a"
+    },
+    {
+      "name": "missing_player",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 875845240,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": -1,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": "a"
+    },
+    {
+      "name": "closed_roster_skips_record_removal",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": false,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": 0,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": ""
+    },
+    {
+      "name": "missing_control_still_removes_record",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": false,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": 0,
+      "events": [
+        "release:player1:2:4"
+      ],
+      "remainingPlayers": [
+        305419896,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": "a"
+    },
+    {
+      "name": "release_switches_active_roster",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "b",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": -1072548783,
+      "events": [
+        "release:player1:2:4",
+        "delete:b:1"
+      ],
+      "remainingPlayers": [
+        305419896,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": "b"
+    },
+    {
+      "name": "release_clears_root_uses_gui_window_lookup",
+      "op": "remove",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "clear",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": -1072548783,
+      "events": [
+        "release:player1:2:4",
+        "delete:b:1"
+      ],
+      "remainingPlayers": [
+        305419896,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "root": ""
+    },
+    {
+      "name": "close_clears_players_then_teams",
+      "op": "close",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 0,
+      "newID": 0,
+      "result": null,
+      "events": [
+        "release:player0:2:4",
+        "release:player1:1:4",
+        "release:player2:0:4",
+        "release:team0:0:3",
+        "release:team1:0:2",
+        "release:team2:0:1",
+        "release:team3:0:0"
+      ],
+      "remainingPlayers": [],
+      "remainingTeams": [],
+      "root": ""
+    },
+    {
+      "name": "close_destroys_before_release",
+      "op": "close",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": true,
+      "oldID": 0,
+      "newID": 0,
+      "result": null,
+      "events": [
+        "destroy:a:3:4",
+        "release:player0:2:4",
+        "release:player1:1:4",
+        "release:player2:0:4",
+        "release:team0:0:3",
+        "release:team1:0:2",
+        "release:team2:0:1",
+        "release:team3:0:0"
+      ],
+      "remainingPlayers": [],
+      "remainingTeams": [],
+      "root": ""
+    },
+    {
+      "name": "close_no_window_still_releases_records",
+      "op": "close",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": false,
+      "listA": true,
+      "listB": true,
+      "destroy": true,
+      "oldID": 0,
+      "newID": 0,
+      "result": null,
+      "events": [
+        "release:player0:2:4",
+        "release:player1:1:4",
+        "release:player2:0:4",
+        "release:team0:0:3",
+        "release:team1:0:2",
+        "release:team2:0:1",
+        "release:team3:0:0"
+      ],
+      "remainingPlayers": [],
+      "remainingTeams": [],
+      "root": ""
+    },
+    {
+      "name": "close_empty_lists",
+      "op": "close",
+      "players": [],
+      "teams": [],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": true,
+      "oldID": 0,
+      "newID": 0,
+      "result": null,
+      "events": [
+        "destroy:a:0:0"
+      ],
+      "remainingPlayers": [],
+      "remainingTeams": [],
+      "root": ""
+    },
+    {
+      "name": "remap_compares_full_stored_dword",
+      "op": "remap",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 257,
+      "newID": 510,
+      "result": null,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        254,
+        257,
+        254,
+        254
+      ],
+      "root": "a"
+    },
+    {
+      "name": "remap_accepts_signed_argument_bits",
+      "op": "remap",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": -2,
+      "newID": -1,
+      "result": null,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        1,
+        257,
+        255,
+        1
+      ],
+      "root": "a"
+    },
+    {
+      "name": "remap_empty_list",
+      "op": "remap",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": true,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 1,
+      "newID": 7,
+      "result": null,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [],
+      "root": "a"
+    },
+    {
+      "name": "remap_does_not_require_roster_window",
+      "op": "remap",
+      "players": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "teams": [
+        1,
+        257,
+        254,
+        1
+      ],
+      "lookup": 2452903544,
+      "swap": "",
+      "active": false,
+      "listA": true,
+      "listB": true,
+      "destroy": false,
+      "oldID": 1,
+      "newID": 7,
+      "result": null,
+      "events": [],
+      "remainingPlayers": [
+        305419896,
+        2452903544,
+        305419896
+      ],
+      "remainingTeams": [
+        7,
+        257,
+        254,
+        7
+      ],
+      "root": ""
+    }
+  ]
+}

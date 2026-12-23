@@ -26,7 +26,7 @@ func selectServerOptionTab_4593B0(tab int32) int {
 		general.DrawData().BgImageHnd = serverOptionsTabImage3
 		players.DrawData().BgImageHnd = serverOptionsTabImage2
 		if serverOptionChildren.playersTab != nil {
-			clearServerRosterWindows(true)
+			closeServerRoster_456D60(true)
 			serverOptionChildren.playersTab = nil
 		}
 		if serverOptionChildren.generalTab != nil {
@@ -60,7 +60,7 @@ func selectServerOptionTab_4593B0(tab int32) int {
 		}
 		players.DrawData().BgImageHnd = serverOptionsTabImage2
 		if serverOptionChildren.playersTab != nil {
-			clearServerRosterWindows(true)
+			closeServerRoster_456D60(true)
 			serverOptionChildren.playersTab = nil
 		} else if serverOptionChildren.accessTab != nil {
 			clearServerAccessWindows(1)
@@ -98,7 +98,7 @@ func switchServerOptionPanel(tab *gui.Window, showServer bool) {
 		return
 	}
 	if serverOptionChildren.playersTab != nil {
-		clearServerRosterWindows(true)
+		closeServerRoster_456D60(true)
 		serverOptionChildren.playersTab = nil
 	}
 	if serverOptionChildren.accessTab != nil {

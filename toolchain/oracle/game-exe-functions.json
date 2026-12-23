@@ -4235,6 +4235,27 @@
       "purpose": "Reads the selected UTF-16 row from the current roster and returns the leading team-name token."
     },
     {
+      "name": "closeServerRoster_456D60",
+      "address": "0x00456D60",
+      "size": 137,
+      "sha256": "b216ea01839b1c85c5eb59f3faf207160d3dce39a1ea1fd3ca376207fb05d611",
+      "purpose": "Optionally destroys the roster window, releases player records before team records, and clears the roster root."
+    },
+    {
+      "name": "removeServerRosterPlayer_456DF0",
+      "address": "0x00456DF0",
+      "size": 68,
+      "sha256": "64b66e4abe2f0cdbe0d8941607e77eb32142bfb43c1fc540446363d877d0b1ff",
+      "purpose": "Removes the player record and reloads the current roster before dispatching deletion for the corresponding display row."
+    },
+    {
+      "name": "findServerRosterPlayer_456E40",
+      "address": "0x00456E40",
+      "size": 85,
+      "sha256": "69bf24713c0f4c810944b8346c9f695803bd717afcd6acb7ba254cf193c095b3",
+      "purpose": "Returns the first record matching the full player net-code DWORD and optionally unlinks and releases it before returning."
+    },
+    {
       "name": "removeServerRosterTeam_456EA0",
       "address": "0x00456EA0",
       "size": 97,
@@ -4268,6 +4289,13 @@
       "size": 273,
       "sha256": "3d7302494def1bc870922fe9393ef0266867cf7ad156f4875b702b2ea66e2592",
       "purpose": "Adds a 0x48-byte roster record containing the ID, material index, resolved color and UTF-16 name. PE32 file offset 0x057230."
+    },
+    {
+      "name": "remapServerRosterTeamID_457350",
+      "address": "0x00457350",
+      "size": 65,
+      "sha256": "c94e95bfe6f035c289512a4ed2ce495b24d0519e7fde7f7624089e8c5ff22885",
+      "purpose": "Replaces matching stored team ID DWORDs with the new ID byte after narrowing both input arguments to bytes."
     },
     {
       "name": "serverOptionModeTitle_4573C0",

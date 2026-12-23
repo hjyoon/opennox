@@ -26,16 +26,6 @@ var (
 //export nox_gui_server_players_storage
 func nox_gui_server_players_storage() *C.nox_gui_server_players_state { return serverPlayersState }
 
-func g2ServerFirst(head *C.nox_list_item_t) unsafe.Pointer {
-	return unsafe.Pointer(accessListNativeNext416720((*accessListNode416720)(unsafe.Pointer(head))))
-}
-func g2ServerNext(p unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer(accessListNativeNext416720((*accessListNode416720)(p)))
-}
-func g2ServerClearList(head *C.nox_list_item_t) {
-	clearServerRosterList((*accessListNode416720)(unsafe.Pointer(head)))
-}
-
 //export sub_456500
 func sub_456500() C.int { return C.int(refreshServerRoster_456500()) }
 
@@ -55,7 +45,7 @@ func sub_456D00(index C.int, out *C.wchar2_t) *C.wchar2_t {
 
 //export sub_456D60
 func sub_456D60(destroy C.int) *C.int {
-	clearServerRosterWindows(destroy != 0)
+	closeServerRoster_456D60(destroy != 0)
 	return nil
 }
 
@@ -97,13 +87,7 @@ func sub_4571A0(playerID, teamID C.int) C.int {
 
 //export sub_457350
 func sub_457350(oldID, newID C.int) {
-	old := uint32(uint8(oldID))
-	for p := g2ServerFirst(&serverPlayersState.teams); p != nil; p = g2ServerNext(p) {
-		team := (*C.nox_gui_server_team_entry)(p)
-		if uint32(team.team_id) == old {
-			team.team_id = C.uint32_t(uint8(newID))
-		}
-	}
+	remapServerRosterTeamID_457350(uint32(oldID), uint32(newID))
 }
 
 //export sub_4573A0

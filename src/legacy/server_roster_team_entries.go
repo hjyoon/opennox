@@ -218,3 +218,15 @@ func serverRosterRowColor_457208(index int) uint32 {
 	color, _ := DefaultListBoxColor_85B480(serverRosterUnassignedRowColorIndex)
 	return color
 }
+
+// GAME.EXE 0045736B and 00457378 narrow the arguments, while 00457371
+// compares the full stored team ID.
+func remapServerRosterTeamID_457350(oldID, newID uint32) {
+	oldID, newID = uint32(uint8(oldID)), uint32(uint8(newID))
+	for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
+		entry := (*serverRosterTeamEntry)(unsafe.Pointer(node))
+		if entry.teamID == oldID {
+			entry.teamID = newID
+		}
+	}
+}

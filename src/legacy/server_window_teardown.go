@@ -76,7 +76,7 @@ func clearServerRosterList(head *accessListNode416720) {
 	accessListNativeClear416720(head)
 }
 
-func clearServerRosterWindows(destroy bool) {
+func closeServerRoster_456D60(destroy bool) {
 	if destroy && serverWindows.players != nil {
 		destroyClientWindow(serverWindows.players)
 	}
@@ -104,7 +104,7 @@ func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
 		}
 		destroyClientWindow(root)
 		serverWindows.options = nil
-		clearServerRosterWindows(false)
+		closeServerRoster_456D60(false)
 		CloseServerPerformanceOptions_4BE610()
 		serverOptionChildren.playersTab = nil
 		clearServerAccessWindows(0)

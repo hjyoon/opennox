@@ -48,11 +48,12 @@ func TestServerSpellScrollOriginal453EB2(t *testing.T) {
 			GetClient = func() Client { return clientMeterWindowTestClient{front: &client.Client{GUI: g}} }
 			rows, freeRows := alloc.Make([]gui.ScrollListBoxItem{}, 14)
 			rows[0].ContentBottom = 10
-			listData, freeList := alloc.New(gui.ScrollListBoxData{
+			listData, freeList := alloc.New(gui.ScrollListBoxData{})
+			*listData = gui.ScrollListBoxData{
 				Capacity:  uint16(len(rows)),
 				Items:     &rows[0],
 				ItemCount: uint16(len(rows)),
-			})
+			}
 			t.Cleanup(freeRows)
 			t.Cleanup(freeList)
 			t.Cleanup(g.DestroyAll)

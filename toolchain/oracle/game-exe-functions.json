@@ -4536,6 +4536,41 @@
       "purpose": "the contiguous PE32 server-options tab selector and reparenting cluster covering native-window image state, Access/Players/General window construction and destruction, and the three tab-parent transitions through the trailing NOPs at 0045964F"
     },
     {
+      "name": "closeServerOptionsWindow_4597E0",
+      "address": "0x004597E0",
+      "size": 139,
+      "sha256": "a14013b52020688579ca7ad5063842bc6ead1cdf1662ec3738daf7c08016a543",
+      "purpose": "Clears focus for descendants, reloads the current window before destroying it, closes its child panels and optionally releases the map-rule notes."
+    },
+    {
+      "name": "tryCloseServerOptions_4574D0",
+      "address": "0x004574D0",
+      "size": 38,
+      "sha256": "3524f592866a4aae388601e5df59caf1565154f655fde3d57f9949338d499a02",
+      "purpose": "Closes Gameplay Controls when active, clears the root after callbacks, and reports whether the window was active."
+    },
+    {
+      "name": "closeServerAccess_4557D0",
+      "address": "0x004557D0",
+      "size": 37,
+      "sha256": "e0b71781877f1eb635e55951148e79b72e26008ccff10e4b01b0678482873945",
+      "purpose": "Clears the Access panel root and optionally destroys the window first."
+    },
+    {
+      "name": "closeServerGeneral_4AD820",
+      "address": "0x004AD820",
+      "size": 29,
+      "sha256": "59319e17bd8d2a5cfd79d3d614ee38e8da10c91259559ac1611f0a670f30460d",
+      "purpose": "Destroys the General panel, clears its root, and closes Performance Options."
+    },
+    {
+      "name": "CloseServerPerformanceOptions_4BE610",
+      "address": "0x004BE610",
+      "size": 47,
+      "sha256": "245bc4b28ad0fabe29f5b033731569ddf5eb41157a6f249ddd9527631f04aa27",
+      "purpose": "Pops Performance Options from the modal stack, destroys the active window and clears focus."
+    },
+    {
       "name": "readServerGUISettings_459AA0",
       "address": "0x00459AA0",
       "size": 363,

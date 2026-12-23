@@ -15,7 +15,7 @@ func CloseServerPerformanceOptions_4BE610() {
 	}
 }
 
-func closeServerGeneralWindow() {
+func closeServerGeneral_4AD820() {
 	if serverGeneralWindow != nil {
 		destroyClientWindow(serverGeneralWindow)
 	}

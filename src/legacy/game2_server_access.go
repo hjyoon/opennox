@@ -44,7 +44,7 @@ func sub_455770() C.int { return C.int(bool2int(serverAccessHasRemoteSelection()
 
 //export sub_4557D0
 func sub_4557D0(destroy C.int) C.int {
-	return C.int(clearServerAccessWindows(int32(destroy)))
+	return C.int(closeServerAccess_4557D0(int32(destroy)))
 }
 
 //export sub_455800

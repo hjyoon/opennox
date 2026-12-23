@@ -1,0 +1,379 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "closed_without_save",
+      "active": false,
+      "save": false,
+      "tryHide": false,
+      "focus": "",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "closed_with_save",
+      "active": false,
+      "save": true,
+      "tryHide": false,
+      "focus": "",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [],
+      "notesAfter": false,
+      "needInitAfter": 1,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "close_open_without_focus",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "focus_offered_to_sibling_window",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "outside",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [],
+      "result": null,
+      "root": "",
+      "focused": "outside",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "root_focus_is_cleared_during_destruction",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "a",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:a:a:1"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "child_loses_focus_before_destruction",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "entry",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:entry:a:0"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "focus_callback_changes_active_window",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "entry",
+      "swap": "b",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:entry:a:0"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "b"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "focus_callback_already_clears_active_window",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "entry",
+      "swap": "clear",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:entry:a:0"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "destroy_nested_children_and_performance",
+      "active": true,
+      "save": true,
+      "tryHide": false,
+      "focus": "performance",
+      "swap": "",
+      "performance": true,
+      "children": true,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "release:player::1",
+        "release:team::1",
+        "focus:performance::1"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry",
+        "roster",
+        "access",
+        "general",
+        "performance"
+      ],
+      "notesAfter": false,
+      "needInitAfter": 1,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "close_performance_also_clears_outside_focus",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "outside",
+      "swap": "",
+      "performance": true,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:outside::0"
+      ],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry",
+        "performance"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "late_focus_callback_reopens_direct_close",
+      "active": true,
+      "save": false,
+      "tryHide": false,
+      "focus": "outside",
+      "swap": "b",
+      "performance": true,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:outside::0"
+      ],
+      "result": null,
+      "root": "b",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry",
+        "performance"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "try_hide_closed_returns_zero",
+      "active": false,
+      "save": false,
+      "tryHide": true,
+      "focus": "",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [],
+      "result": 0,
+      "root": "",
+      "focused": "",
+      "destroyed": [],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "try_hide_open_returns_one",
+      "active": true,
+      "save": false,
+      "tryHide": true,
+      "focus": "entry",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:entry:a:0"
+      ],
+      "result": 1,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "try_hide_clears_root_again_after_late_focus_callback",
+      "active": true,
+      "save": false,
+      "tryHide": true,
+      "focus": "outside",
+      "swap": "b",
+      "performance": true,
+      "children": false,
+      "notes": true,
+      "needInit": 7,
+      "events": [
+        "focus:outside::0"
+      ],
+      "result": 1,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry",
+        "performance"
+      ],
+      "notesAfter": true,
+      "needInitAfter": 7,
+      "performanceAfter": false,
+      "modalAfter": false
+    },
+    {
+      "name": "save_without_rule_notes",
+      "active": true,
+      "save": true,
+      "tryHide": false,
+      "focus": "",
+      "swap": "",
+      "performance": false,
+      "children": false,
+      "notes": false,
+      "needInit": 7,
+      "events": [],
+      "result": null,
+      "root": "",
+      "focused": "",
+      "destroyed": [
+        "a",
+        "entry"
+      ],
+      "notesAfter": false,
+      "needInitAfter": 1,
+      "performanceAfter": false,
+      "modalAfter": false
+    }
+  ]
+}

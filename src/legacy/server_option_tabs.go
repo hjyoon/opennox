@@ -30,7 +30,7 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			serverOptionChildren.playersTab = nil
 		}
 		if serverOptionChildren.generalTab != nil {
-			closeServerGeneralWindow()
+			closeServerGeneral_4AD820()
 			serverOptionChildren.generalTab = nil
 		}
 		serverOptionChildren.accessTab = openServerAccess_4541D0(root)
@@ -43,11 +43,11 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			access.DrawData().DisImageHnd = serverOptionsTabImage3
 		}
 		if serverOptionChildren.accessTab != nil {
-			clearServerAccessWindows(1)
+			closeServerAccess_4557D0(1)
 			serverOptionChildren.accessTab = nil
 		}
 		if serverOptionChildren.generalTab != nil {
-			closeServerGeneralWindow()
+			closeServerGeneral_4AD820()
 			serverOptionChildren.generalTab = nil
 		}
 		serverOptionChildren.playersTab = openServerRoster_456270(root)
@@ -63,7 +63,7 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			closeServerRoster_456D60(true)
 			serverOptionChildren.playersTab = nil
 		} else if serverOptionChildren.accessTab != nil {
-			clearServerAccessWindows(1)
+			closeServerAccess_4557D0(1)
 			serverOptionChildren.accessTab = nil
 		}
 		if serverOptionChildren.generalTab == nil {
@@ -102,11 +102,11 @@ func switchServerOptionPanel(tab *gui.Window, showServer bool) {
 		serverOptionChildren.playersTab = nil
 	}
 	if serverOptionChildren.accessTab != nil {
-		clearServerAccessWindows(1)
+		closeServerAccess_4557D0(1)
 		serverOptionChildren.accessTab = nil
 	}
 	if serverOptionChildren.generalGameOptionsPanel_6D3D9C != nil {
-		closeServerGeneralWindow()
+		closeServerGeneral_4AD820()
 		serverOptionChildren.generalTab = nil
 	}
 	hideServerOptionRange(root, 10161, 10163, true)

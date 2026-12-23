@@ -56,7 +56,7 @@ type serverOptionWindowChildren struct {
 var serverOptionChildren serverOptionWindowChildren
 var serverOptionsNameEntry_6D3D84 *gui.Window
 
-func clearServerAccessWindows(destroy int32) int32 {
+func closeServerAccess_4557D0(destroy int32) int32 {
 	root := serverAccessWindows.root
 	result := destroy
 	if destroy != 0 && root != nil {
@@ -97,19 +97,22 @@ func Nox_xxx_guiServerOptionsTryHide_4574D0() int {
 }
 
 func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
-	if root := serverWindows.options; root != nil {
+	if serverWindows.options != nil {
 		g := GetClient().Cli().GUI
-		if root.IsChild(g.Focused()) {
+		if serverWindows.options.IsChild(g.Focused()) {
 			g.Focus(nil)
 		}
-		destroyClientWindow(root)
+		// 0045980D reloads the window after the focus-loss callback.
+		if root := serverWindows.options; root != nil {
+			destroyClientWindow(root)
+		}
 		serverWindows.options = nil
 		closeServerRoster_456D60(false)
 		CloseServerPerformanceOptions_4BE610()
 		serverOptionChildren.playersTab = nil
-		clearServerAccessWindows(0)
+		closeServerAccess_4557D0(0)
 		serverOptionChildren.accessTab = nil
-		closeServerGeneralWindow()
+		closeServerGeneral_4AD820()
 		serverOptionChildren = serverOptionWindowChildren{}
 		serverOptionsNameEntry_6D3D84 = nil
 	}

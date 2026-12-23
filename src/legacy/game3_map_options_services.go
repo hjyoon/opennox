@@ -88,7 +88,7 @@ func nox_xxx_windowServerOptionsGeneralProc_4AD5D0(win *C.nox_window, event C.in
 
 //export sub_4AD820
 func sub_4AD820() C.int {
-	closeServerGeneralWindow()
+	closeServerGeneral_4AD820()
 	return 0
 }
 

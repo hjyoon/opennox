@@ -33,9 +33,12 @@ const (
 
 // Values of the original Westwood state word at 00565408.
 const (
-	westwoodPhaseLogin = 1
-	westwoodPhaseChat  = 7
-	westwoodPhaseGames = 8
+	westwoodPhaseLogin       = 1
+	westwoodPhaseChatConnect = 3
+	westwoodPhaseChat        = 7
+	westwoodPhaseGames       = 8
+	westwoodPhaseDisconnect  = 9
+	westwoodPhaseError       = 11
 )
 
 var (

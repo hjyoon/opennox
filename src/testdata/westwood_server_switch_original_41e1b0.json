@@ -1,0 +1,15 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "confirm new server", "phase": 3, "queue": [3], "actions": [["select server"], ["show dialog", 0, "wolchat.c:PleaseWait", "Noxworld.c:ConChatServ", 288], ["sound", 921, 100]]},
+  {"name": "process server request", "phase": 3, "queue": [], "actions": [["select server"], ["show dialog", 0, "wolchat.c:PleaseWait", "Noxworld.c:ConChatServ", 288], ["sound", 921, 100], ["login to selected server"]]},
+  {"name": "successful server switch", "phase": 3, "queue": [7], "actions": [["animation state", 2], ["sound", 923, 100]], "animation": 2, "reopenLobby": true, "dialogDuringSlide": true},
+  {"name": "return to chat state", "phase": 7, "queue": [], "actions": [["transition view", 3]]},
+  {"name": "disconnect while switching", "phase": 9, "queue": [8], "actions": [["slide lobby out", true], ["clear dialog flags", 256], ["close dialog"]]},
+  {"name": "name in use", "phase": 11, "queue": [5, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "NickInUse", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x80040064"},
+  {"name": "invalid password", "phase": 11, "queue": [6, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "InvalidPass", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x80040065"},
+  {"name": "network down", "phase": 11, "queue": [5, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "ConnectionNetDown", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x80040067"},
+  {"name": "name lookup failed", "phase": 11, "queue": [5, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "ConnectionLookupError", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x80040068"},
+  {"name": "connection failed", "phase": 11, "queue": [5, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "ConnectionError", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x80040069"},
+  {"name": "connection timeout", "phase": 11, "queue": [5, 9], "actions": [["disable old service"], ["close dialog"], ["show dialog", 0, "WolApiError", "Timeout", 33], ["transition view", 1], ["slide lobby out", true]], "status": "0x8004006a"}
+ ]
+}

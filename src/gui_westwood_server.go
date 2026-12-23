@@ -3,6 +3,8 @@ package opennox
 import (
 	"context"
 	"errors"
+	"net"
+	"syscall"
 	"time"
 
 	"github.com/opennox/libs/strman"
@@ -12,6 +14,8 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 )
+
+const westwoodServerConnectText = "Noxworld.c:ConChatServ"
 
 type westwoodServerList struct {
 	window, list, ok *gui.Window
@@ -129,53 +133,66 @@ func (st *westwoodLobbyScreen) switchServer(selected xwis.LobbyServer) {
 	country, options := st.profiles.Country, st.profiles.Chat
 	st.closeDialog()
 	var replacement westwoodLoginResult
-	var rooms []xwis.Room
-	if st.run("Noxworld.c:ConChatServ", func(ctx context.Context) westwoodLobbyResult {
+	if st.run(westwoodServerConnectText, func(ctx context.Context) westwoodLobbyResult {
 		_ = old.Close()
-		login := authenticateWestwoodLogin(ctx, selected, profile, country, options)
-		if login.err != nil {
-			return westwoodLobbyResult{err: login.err}
-		}
-		cli := login.client
-		var err error
-		rooms, err = cli.ListRooms(ctx)
-		if err != nil {
-			_ = cli.Close()
-			return westwoodLobbyResult{err: err}
-		}
-		replacement = login
-		return westwoodLobbyResult{client: cli}
+		replacement = authenticateWestwoodLogin(ctx, selected, profile, country, options)
+		return westwoodLobbyResult{client: replacement.client, err: replacement.err}
 	}, func(err error) {
 		if err == nil {
-			st.replaceServer(replacement, rooms)
+			st.replaceServer(replacement)
 			return
 		}
-		id := strman.ID("Wol.c:Connectionerror")
-		if errors.Is(err, xwis.ErrLoginRejected) {
-			id = "Wol.c:InvalidPass"
-		}
-		st.slideOut(func() { returnFromWestwoodLobby(id) })
+		// GAME.EXE 0041E1B0 handles the error modal before returning to Login.
+		changeWOLState_41E300(westwoodPhaseError)
+		st.closeWait()
+		NewDialogWindow(nil, westwoodChatText("Wol.c:WolApierror"), westwoodChatText(westwoodServerSwitchErrorID(err)),
+			gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+		st.slideOut(func() { returnFromWestwoodLobby("") })
 	}) {
+		// GAME.EXE 0044990F enters the connecting phase on server confirmation.
+		changeWOLState_41E300(westwoodPhaseChatConnect)
 		st.request.reconnect = true
 	}
 }
 
-func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult, rooms []xwis.Room) {
+func westwoodServerSwitchErrorID(err error) strman.ID {
+	// GAME.EXE 0041D1D0 selects the body from the WOL status. XWIS exposes
+	// login rejections and the Go networking error from the relay instead.
+	const winsockNetworkDown = syscall.Errno(10050)
+	var netError net.Error
+	var dnsError *net.DNSError
+	switch {
+	case errors.Is(err, xwis.ErrLoginRejected):
+		return westwoodLoginErrorID(err)
+	case errors.As(err, &netError) && netError.Timeout():
+		return "Wol.c:TimeOut"
+	case errors.As(err, &dnsError):
+		return "Wol.c:ConnectionLookuperror"
+	case errors.Is(err, syscall.ENETDOWN), errors.Is(err, winsockNetworkDown):
+		return "Wol.c:ConnectionNetDown"
+	default:
+		return "Wol.c:Connectionerror"
+	}
+}
+
+func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult) {
 	legacy.CancelWOLLadderRequests()
 	cli := session.client
 	st.client, st.chat = cli, cli.Chat()
 	st.ladderAddr = session.ladderAddr
 	st.gameServices = session.gameServices
 	st.disconnected = false
-	st.channel, st.users, st.rosterResetRevision = "", nil, 0
-	st.revision, st.lastLine = ^uint64(0), 0
-	st.rooms = chatRooms(rooms)
-	st.roomUsers = nil
-	for _, id := range []uint{1907, westwoodLobbyUsers} {
-		st.root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	}
-	st.showRooms()
-	st.setChannelTitle()
-	st.addMessageOfTheDay()
-	st.joinDefaultRoom()
+	st.rooms, st.roomUsers = nil, nil
+	changeWOLState_41E300(westwoodPhaseChat)
+	// The success callback at GAME.EXE 0040CB33 slides out the old lobby
+	// and runs 00447620 again, including the channel download.
+	st.slideOut(func() {
+		if !st.show() {
+			returnFromWestwoodLobby("")
+			return
+		}
+		if st.request != nil {
+			st.showWait(st.request.wait)
+		}
+	})
 }

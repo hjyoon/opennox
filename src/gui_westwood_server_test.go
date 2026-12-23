@@ -1,10 +1,16 @@
 package opennox
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"image"
 	"log/slog"
+	"net"
 	"os"
+	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/opennox/xwis"
@@ -135,4 +141,48 @@ END
 			require.Equal(t, tc.Open, g.StackHead() == view.window)
 		})
 	}
+}
+
+func TestWestwoodServerSwitchErrorMatchesOriginal41E1B0(t *testing.T) {
+	var original struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name    string
+			Status  string
+			Actions [][]any
+		}
+	}
+	raw, err := os.ReadFile("testdata/westwood_server_switch_original_41e1b0.json")
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(raw, &original))
+	require.Equal(t, "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a", original.GameExeSHA256)
+	failures := map[string][]error{
+		"0x80040064": {xwis.ErrNicknameInUse},
+		"0x80040065": {xwis.ErrLoginRejected},
+		"0x80040067": {&net.OpError{Op: "dial", Net: "tcp", Err: syscall.ENETDOWN}},
+		"0x80040068": {&net.DNSError{IsNotFound: true}},
+		"0x80040069": {errors.New("relay disconnected")},
+		"0x8004006a": {context.DeadlineExceeded, &net.DNSError{IsTimeout: true}},
+	}
+	checked := 0
+	for _, tc := range original.Cases {
+		if tc.Status == "" {
+			continue
+		}
+		t.Run(tc.Name, func(t *testing.T) {
+			require.NotEmpty(t, failures[tc.Status])
+			for _, action := range tc.Actions {
+				if action[0] == "show dialog" {
+					for _, err := range failures[tc.Status] {
+						got := westwoodServerSwitchErrorID(fmt.Errorf("switch server: %w", err))
+						require.True(t, strings.EqualFold("Wol.c:"+action[3].(string), string(got)), "%v: %s", err, got)
+					}
+					return
+				}
+			}
+			t.Fatal("original error dialog missing from the trace")
+		})
+		checked++
+	}
+	require.Equal(t, len(failures), checked)
 }

@@ -529,7 +529,11 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	// GAME.EXE 41F3A0 and 446A20 show the stock Disconnect button while
 	// downloading the channel list and joining the selected channel.
 	st.closeRosterMenu()
-	NewDialogWindow(st.root, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(id),
+	owner := st.root
+	if id == westwoodServerConnectText {
+		owner = nil // The server picker at 00449990 opens an ownerless wait.
+	}
+	NewDialogWindow(owner, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(id),
 		gui.DialogDisconnectButton|gui.DialogCloseOnResponse, nil, nil)
 	st.wait = activeModalDialog_69F0A4
 	if st.wait == nil {
@@ -537,8 +541,10 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	}
 	st.wait.SetMessageProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if click, ok := ev.(*WindowControlActivated); ok && click.Control.ID() == guiDialogDisconnectID {
+			// GAME.EXE 00449D99 starts returning to Login before clearing the wait.
+			changeWOLState_41E300(westwoodPhaseDisconnect)
+			st.startSlideOut(func() { returnFromWestwoodLobby("") })
 			st.cancelRequest()
-			backFromWestwoodLobby()
 			return gui.RawEventResp(1)
 		}
 		return handleModalDialogEvent_449CA0(win, ev)
@@ -633,6 +639,10 @@ func (st *westwoodLobbyScreen) poll() {
 				}
 			} else {
 				closeWestwoodAccount(result.client)
+			}
+			if request.reconnect && st.anim.State() == gui.AnimOut {
+				// The server-switch dialog stays visible until the old lobby leaves.
+				return
 			}
 			if next := st.request; next == nil || next.wait == "" {
 				st.closeWait()

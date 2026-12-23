@@ -63,6 +63,18 @@ type stringTable struct {
 	byID    map[ID]*Entry
 }
 
+// CatalogSnapshot refers to one published string table. Snapshots can be
+// compared to detect a catalog change even when the language ID is the same.
+type CatalogSnapshot struct {
+	table *stringTable
+}
+
+func (sm *StringManager) Snapshot() CatalogSnapshot {
+	return CatalogSnapshot{table: sm.table.Load()}
+}
+
+func (c CatalogSnapshot) Loaded() bool { return c.table != nil }
+
 // ReplaceWith shares the other manager's loaded table with existing readers.
 func (sm *StringManager) ReplaceWith(other *StringManager) {
 	sm.table.Store(other.table.Load())
@@ -114,11 +126,11 @@ func (sm *StringManager) GetInFile(id ID, file string) (Entry, bool) {
 }
 
 func (sm *StringManager) GetVariant(id ID) (Variant, bool) {
-	return sm.selectVariant(id, rand.Intn)
+	return sm.table.Load().selectVariant(id, rand.Intn)
 }
 
-func (sm *StringManager) selectVariant(id ID, chooseIndex func(count int) int) (Variant, bool) {
-	e, ok := sm.Get(id)
+func (tab *stringTable) selectVariant(id ID, chooseIndex func(count int) int) (Variant, bool) {
+	e, ok := tab.get(id)
 	if !ok || len(e.Vals) == 0 {
 		return Variant{Str: fmt.Sprintf("MISSING:'%s'", id)}, false
 	}
@@ -137,7 +149,12 @@ func (sm *StringManager) GetVariantInFile(id ID, file string) (Variant, bool) {
 // SelectVariantInFile calls chooseIndex once only when the entry has multiple
 // variants. The caller supplies an index below the given variant count.
 func (sm *StringManager) SelectVariantInFile(id ID, file string, chooseIndex func(count int) int) (Variant, bool) {
-	return sm.selectVariant(fileID(file, id), chooseIndex)
+	return sm.Snapshot().SelectVariantInFile(id, file, chooseIndex)
+}
+
+// SelectVariantInFile uses the snapshot even after the active catalog changes.
+func (c CatalogSnapshot) SelectVariantInFile(id ID, file string, chooseIndex func(count int) int) (Variant, bool) {
+	return c.table.selectVariant(fileID(file, id), chooseIndex)
 }
 
 func (sm *StringManager) GetStringInFile(id ID, file string) string {

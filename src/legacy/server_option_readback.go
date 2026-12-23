@@ -22,8 +22,12 @@ func serverOptionEvent(win *gui.Window, event int, a, b uintptr) uintptr {
 // serverOptionModeForTitle_459650 compares the full UTF-16 title against the
 // table. GAME.EXE PE32 file offset 0x59650.
 func serverOptionModeForTitle_459650(title *uint16) uint16 {
-	for _, mode := range serverOptionModeChoices_5A6A80 {
-		if equalLegacyWide(mode.localizedTitle(), title) {
+	titles := serverOptionModeTitlesForCatalog(false)
+	for i, mode := range serverOptionModeChoices_5A6A80 {
+		if titles[i] == nil {
+			break
+		}
+		if equalLegacyWide(titles[i], title) {
 			return uint16(mode.gameModeFlag)
 		}
 	}

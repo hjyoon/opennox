@@ -1,0 +1,371 @@
+{
+  "catalogs": {
+    "variants": {
+      "guiserv.c:CTF": [
+        "Banners",
+        "Carry the Flags"
+      ],
+      "guiserv.c:Arena": [
+        "The Arena",
+        "Skirmish",
+        "Arena Duel"
+      ],
+      "guiserv.c:Highlander": [
+        "Elimination"
+      ],
+      "guiserv.c:KotR": [
+        "Crown Alpha",
+        "Crown Beta"
+      ],
+      "guiserv.c:Flagball": [
+        "Ball Carry",
+        "Ball Toss",
+        "Ball Run"
+      ],
+      "guiserv.c:Quest": [
+        "A very long quest name for the hidden list item",
+        "A hidden adventure with a longer title"
+      ],
+      "Noxworld.c:Chat": [
+        "Chatting",
+        "Social"
+      ]
+    },
+    "sparse": {
+      "guiserv.c:CTF": [
+        "Shared title"
+      ],
+      "guiserv.c:Arena": [
+        "Shared title"
+      ],
+      "Noxworld.c:Chat": [
+        "Chat"
+      ]
+    },
+    "unloaded": {}
+  },
+  "cases": [
+    {
+      "name": "lazy load and drop-down",
+      "catalog": "variants",
+      "seed": 0,
+      "expected": [
+        {
+          "op": "reverse",
+          "input": "Banners",
+          "mode": 0,
+          "next": 0
+        },
+        {
+          "op": "fill",
+          "rows": [],
+          "next": 0
+        },
+        {
+          "op": "title",
+          "flags": 256,
+          "title": "Arena Duel",
+          "next": 6
+        },
+        {
+          "op": "fill",
+          "rows": [
+            "Banners",
+            "Arena Duel",
+            "Elimination",
+            "Crown Beta",
+            "Ball Carry",
+            "Social"
+          ],
+          "next": 6
+        },
+        {
+          "op": "reverse_row",
+          "row": 1,
+          "mode": 256,
+          "next": 6
+        },
+        {
+          "op": "size",
+          "geometry": [
+            273,
+            74,
+            -143,
+            82
+          ],
+          "next": 6
+        },
+        {
+          "op": "title",
+          "flags": 256,
+          "title": "Arena Duel",
+          "next": 6
+        },
+        {
+          "op": "init",
+          "next": 6
+        }
+      ]
+    },
+    {
+      "name": "explicit initialization and masking",
+      "catalog": "variants",
+      "seed": 14,
+      "expected": [
+        {
+          "op": "init",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 33,
+          "title": "Banners",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 65600,
+          "title": "Ball Carry",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 4608,
+          "title": "Arena Duel",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 1024,
+          "title": "Elimination",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 16,
+          "title": "Crown Alpha",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 128,
+          "title": "Social",
+          "next": 20
+        },
+        {
+          "op": "title",
+          "flags": 4096,
+          "title": "A hidden adventure with a longer title",
+          "next": 20
+        },
+        {
+          "op": "fill",
+          "rows": [
+            "Banners",
+            "Arena Duel",
+            "Elimination",
+            "Crown Alpha",
+            "Ball Carry",
+            "Social"
+          ],
+          "next": 20
+        },
+        {
+          "op": "reverse_row",
+          "row": 0,
+          "mode": 32,
+          "next": 20
+        },
+        {
+          "op": "reverse_row",
+          "row": 5,
+          "mode": 128,
+          "next": 20
+        },
+        {
+          "op": "reverse",
+          "input": "arena",
+          "mode": 0,
+          "next": 20
+        },
+        {
+          "op": "size",
+          "geometry": [
+            273,
+            74,
+            -143,
+            82
+          ],
+          "next": 20
+        }
+      ]
+    },
+    {
+      "name": "first catalog entry wins a duplicate",
+      "catalog": "sparse",
+      "seed": 2047,
+      "expected": [
+        {
+          "op": "title",
+          "flags": 256,
+          "title": "Shared title",
+          "next": 2047
+        },
+        {
+          "op": "reverse",
+          "input": "Shared title",
+          "mode": 32,
+          "next": 2047
+        },
+        {
+          "op": "title",
+          "flags": 64,
+          "title": "Flagball",
+          "next": 2047
+        },
+        {
+          "op": "reverse",
+          "input": "Flagball",
+          "mode": 64,
+          "next": 2047
+        },
+        {
+          "op": "reverse",
+          "input": "flagball",
+          "mode": 0,
+          "next": 2047
+        },
+        {
+          "op": "reverse",
+          "input": "Flag",
+          "mode": 0,
+          "next": 2047
+        },
+        {
+          "op": "fill",
+          "rows": [
+            "Shared title",
+            "Shared title",
+            "Highlander",
+            "KotR",
+            "Flagball",
+            "Chat"
+          ],
+          "next": 2047
+        },
+        {
+          "op": "size",
+          "geometry": [
+            91,
+            74,
+            39,
+            82
+          ],
+          "next": 2047
+        }
+      ]
+    },
+    {
+      "name": "logic stream wraps only on initialization",
+      "catalog": "variants",
+      "seed": 4095,
+      "expected": [
+        {
+          "op": "title",
+          "flags": 16,
+          "title": "Crown Alpha",
+          "next": 5
+        },
+        {
+          "op": "reverse",
+          "input": "Crown Alpha",
+          "mode": 16,
+          "next": 5
+        },
+        {
+          "op": "init",
+          "next": 5
+        },
+        {
+          "op": "title",
+          "flags": 16,
+          "title": "Crown Alpha",
+          "next": 5
+        },
+        {
+          "op": "fill",
+          "rows": [
+            "Banners",
+            "Arena Duel",
+            "Elimination",
+            "Crown Alpha",
+            "Ball Carry",
+            "Social"
+          ],
+          "next": 5
+        },
+        {
+          "op": "size",
+          "geometry": [
+            336,
+            74,
+            -206,
+            82
+          ],
+          "next": 5
+        }
+      ]
+    },
+    {
+      "name": "strings not loaded",
+      "catalog": "unloaded",
+      "seed": 30,
+      "expected": [
+        {
+          "op": "init",
+          "next": 30
+        },
+        {
+          "op": "title",
+          "flags": 256,
+          "title": "***FATAL*** String Manager failed to initilaized properly",
+          "next": 30
+        },
+        {
+          "op": "title",
+          "flags": 4096,
+          "title": "***FATAL*** String Manager failed to initilaized properly",
+          "next": 30
+        },
+        {
+          "op": "fill",
+          "rows": [
+            "***FATAL*** String Manager failed to initilaized properly",
+            "***FATAL*** String Manager failed to initilaized properly",
+            "***FATAL*** String Manager failed to initilaized properly",
+            "***FATAL*** String Manager failed to initilaized properly",
+            "***FATAL*** String Manager failed to initilaized properly",
+            "***FATAL*** String Manager failed to initilaized properly"
+          ],
+          "next": 30
+        },
+        {
+          "op": "reverse_row",
+          "row": 5,
+          "mode": 32,
+          "next": 30
+        },
+        {
+          "op": "size",
+          "geometry": [
+            406,
+            74,
+            -276,
+            82
+          ],
+          "next": 30
+        }
+      ]
+    }
+  ]
+}

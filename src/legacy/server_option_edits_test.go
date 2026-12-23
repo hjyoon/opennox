@@ -242,6 +242,7 @@ func TestServerOptionModeListMeasuresHiddenQuestTitle(t *testing.T) {
 	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 20, 8, 110, 33,
 		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 8, LineHeight: 11})
 	list.SetID(serverOptionModeListID)
+	loadServerOptionModeTitles_457410()
 	sizeServerOptionModeList_457A10()
 	fillServerOptionModeList_4596A0()
 	if size := list.Size(); size != image.Pt(7*len(questTitle)+7, 74) || list.EndPos.X != 130 {

@@ -117,6 +117,7 @@ func openServerOptionsWindow_457500() int {
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
 	}
+	loadServerOptionModeTitles_457410()
 	refreshServerOptionControls_457B60(settings)
 	sizeServerOptionModeList_457A10()
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -173,13 +174,14 @@ func RefreshLocalizedServerOptionLists() {
 		return
 	}
 	if modes := root.ChildByID(serverOptionModeListID); modes != nil {
+		titles := loadServerOptionModeTitles_457410()
 		sizeServerOptionModeList_457A10()
 		var row uintptr
-		for _, mode := range serverOptionModeChoices_5A6A80 {
+		for i, mode := range serverOptionModeChoices_5A6A80 {
 			if mode.hiddenFromList {
 				continue
 			}
-			serverOptionText(modes, gui.EventListSetItemText, unsafe.Pointer(mode.localizedTitle()), row)
+			serverOptionText(modes, gui.EventListSetItemText, unsafe.Pointer(titles[i]), row)
 			row++
 		}
 	}

@@ -1,6 +1,10 @@
 package legacy
 
 import (
+	"sync"
+
+	"github.com/opennox/libs/strman"
+
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -26,28 +30,57 @@ var serverOptionModeChoices_5A6A80 = [...]serverOptionMode{
 	{localizationKey: "Noxworld.c:Chat", gameModeFlag: noxflags.GameModeChat},
 }
 
-func (m serverOptionMode) localizedTitle() *uint16 {
-	return loadLocalizedString(m.localizationKey, serverOptionsStringsFile)
+type serverOptionModeTitles [len(serverOptionModeChoices_5A6A80)]*uint16
+
+var serverOptionModeTitleCache_6D3DA8 struct {
+	sync.Mutex
+	catalog strman.CatalogSnapshot
+	titles  serverOptionModeTitles
 }
 
-// loadServerOptionModeTitles_457410 resolves the mode keys against the active
-// locale. GAME.EXE PE32 offset 0x57410.
-func loadServerOptionModeTitles_457410() {
-	for _, mode := range serverOptionModeChoices_5A6A80 {
-		mode.localizedTitle()
+// GAME.EXE initializes all titles together and then reuses them. Resolve a
+// fresh set when OpenNox switches to a different catalog during play.
+func serverOptionModeTitlesForCatalog(initialize bool) serverOptionModeTitles {
+	cache := &serverOptionModeTitleCache_6D3DA8
+	cache.Lock()
+	defer cache.Unlock()
+	if !initialize && (cache.titles[0] == nil || GetServer == nil) {
+		return serverOptionModeTitles{}
 	}
+	world := GetServer().S()
+	catalog := world.Strings().Snapshot()
+	if cache.titles[0] != nil && cache.catalog == catalog {
+		return cache.titles
+	}
+	if !initialize {
+		return serverOptionModeTitles{}
+	}
+	var titles serverOptionModeTitles
+	for i, mode := range serverOptionModeChoices_5A6A80 {
+		variant := world.OriginalCatalogVariant_40F1D0(catalog, mode.localizationKey, serverOptionsStringsFile)
+		titles[i] = alloc.InternCString16(variant.Str)
+	}
+	cache.catalog, cache.titles = catalog, titles
+	return titles
+}
+
+// loadServerOptionModeTitles_457410 initializes the cache for the active
+// catalog. GAME.EXE PE32 offset 0x57410.
+func loadServerOptionModeTitles_457410() serverOptionModeTitles {
+	return serverOptionModeTitlesForCatalog(true)
 }
 
 // serverOptionModeTitle_4573C0 selects the title using the mode bits and uses
 // Arena as the default. GAME.EXE PE32 offset 0x573C0.
 func serverOptionModeTitle_4573C0(gameFlags noxflags.GameFlag) *uint16 {
+	titles := loadServerOptionModeTitles_457410()
 	modeFlags := noxflags.GameFlag(uint16(gameFlags)) & noxflags.GameModeMask
-	for _, choice := range serverOptionModeChoices_5A6A80 {
+	for i, choice := range serverOptionModeChoices_5A6A80 {
 		if choice.gameModeFlag == modeFlags {
-			return choice.localizedTitle()
+			return titles[i]
 		}
 	}
-	return serverOptionModeChoices_5A6A80[1].localizedTitle()
+	return titles[1]
 }
 
 // Nox_xxx_guiServerOptionsGetGametypeName_4573C0 resolves the mode in the active locale.

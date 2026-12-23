@@ -148,8 +148,8 @@ func sizeServerOptionModeList_457A10() {
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(win.DrawData().FontC())
 	var widest int
-	for _, mode := range serverOptionModeChoices_5A6A80 {
-		title := alloc.String16Units(mode.localizedTitle())
+	for _, text := range serverOptionModeTitlesForCatalog(false) {
+		title := alloc.String16Units(text)
 		size := measureWrappedUTF16_43F840(render, font, title, 0, noxrender.TextPlain)
 		widest = max(widest, size.X)
 	}

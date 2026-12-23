@@ -54,9 +54,13 @@ func fillServerOptionModeList_4596A0() {
 		return
 	}
 	serverOptionEvent(list, gui.EventListClear, 0, 0)
-	for _, mode := range serverOptionModeChoices_5A6A80 {
+	titles := serverOptionModeTitlesForCatalog(false)
+	for i, mode := range serverOptionModeChoices_5A6A80 {
+		if titles[i] == nil {
+			break
+		}
 		if !mode.hiddenFromList {
-			serverOptionText(list, gui.EventListAddText, unsafe.Pointer(mode.localizedTitle()), ^uintptr(0))
+			serverOptionText(list, gui.EventListAddText, unsafe.Pointer(titles[i]), ^uintptr(0))
 		}
 	}
 }

@@ -78,6 +78,7 @@ type noxWorldHostPlan struct {
 
 type noxWorldServerRow struct {
 	server      discover.Server
+	endpoint    netip.AddrPort
 	name        string
 	nameSortKey string
 	players     string
@@ -390,6 +391,7 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 
 		rows = append(rows, noxWorldServerRow{
 			server:      srv,
+			endpoint:    endpoint,
 			name:        name,
 			nameSortKey: legacycrt.ASCIINameKey_407B00(recordName),
 			players:     fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()),
@@ -770,6 +772,27 @@ func (st *noxWorldNativeState) renderRows() {
 		return
 	}
 	st.clearList()
+	st.appendListRows_43B98F()
+}
+
+func (st *noxWorldNativeState) sortGameList_43A4D4(buttonID int) {
+	st.clearList()
+	var selected netip.AddrPort
+	if st.selected >= 0 && st.selected < len(st.rows) {
+		selected = st.rows[st.selected].endpoint
+	}
+	st.sorting = noxWorldNextSorting(st.sorting, buttonID)
+	noxWorldSortRows(st.rows, st.sorting)
+	if selected.IsValid() {
+		// Sorting clears the list highlight, but the open popup still joins the original room.
+		st.selected = slices.IndexFunc(st.rows, func(row noxWorldServerRow) bool {
+			return row.endpoint == selected
+		})
+	}
+	st.appendListRows_43B98F()
+}
+
+func (st *noxWorldNativeState) appendListRows_43B98F() {
 	// 0043B98F adds a space to the master list before filling the five columns.
 	spacer := &WindowListAddText{Text: " ", ColorIndex: 4}
 	var nameWidth func([]uint16) int
@@ -1339,10 +1362,7 @@ func handleNoxWorldBrowserMessage_439E70(ev gui.WindowEvent) gui.WindowEventResp
 			}
 		case 10047, 10048, 10049, 10050, 10051:
 			if noxWorldNative != nil {
-				noxWorldNative.clearSelection()
-				noxWorldNative.sorting = noxWorldNextSorting(noxWorldNative.sorting, int(id))
-				noxWorldSortRows(noxWorldNative.rows, noxWorldNative.sorting)
-				noxWorldNative.renderRows()
+				noxWorldNative.sortGameList_43A4D4(int(id))
 			}
 		}
 	}

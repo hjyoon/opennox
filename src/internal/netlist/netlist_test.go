@@ -142,19 +142,31 @@ func TestTracedPlayerInputMarksFollowBytesAndQueueLifetime(t *testing.T) {
 	if !list.AddTracedPlayerInput(ind, second, marks) {
 		t.Fatal("could not queue the second control")
 	}
-	list.HandlePacketsAWithTrace(ind, Kind0, func(data []byte, got []inputtrace.ControlMark) {
+	var scratch PacketBuffer
+	list.HandlePacketsAIntoWithTrace(ind, Kind0, &scratch, func(data []byte, got []inputtrace.ControlMark) {
 		if want := slices.Concat(prefix, first, second); !bytes.Equal(data, want) {
 			t.Fatalf("trace metadata changed the wire bytes: %v, want %v", data, want)
+		}
+		if &data[0] != &scratch[0] {
+			t.Fatal("input was not packed in the supplied buffer")
 		}
 		want := []inputtrace.ControlMark{{Offset: 4, ID: 10}, {Offset: 6, ID: 11}}
 		if !slices.Equal(got, want) {
 			t.Fatalf("trace marks = %v, want %v", got, want)
 		}
+		if list.buffersList[Kind0+1][ind].cur != len(data) {
+			t.Fatal("input storage was cleared before the handler returned")
+		}
+		if !list.AddToMsgListCli(ind, Kind0, prefix) {
+			t.Fatal("could not enqueue during host receive")
+		}
 	})
+	if list.ByInd(ind, Kind0).Count() != 0 || list.buffersList[Kind0+1][ind].cur != 0 {
+		t.Fatal("input queued by the handler was not cleared after it returned")
+	}
 	if !list.AddToMsgListCli(ind, Kind0, second) {
 		t.Fatal("could not enqueue after host receive")
 	}
-	var scratch PacketBuffer
 	data, got := list.CopyPacketsAIntoWithTrace(ind, Kind0, &scratch)
 	if len(got) != 0 || !bytes.Equal(data, second) {
 		t.Fatalf("reused queue retained trace state: bytes=%v trace=%v", data, got)

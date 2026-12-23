@@ -1446,9 +1446,16 @@ func (s *Server) receiveHostClientPackets_4DEB50() {
 		s.playReplayFrame_4D3580(replayPassPackets)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	} else if noxflags.HasGame(noxflags.GameClient) && !isDedicatedServer {
-		s.NetList.HandlePacketsAWithTrace(server.HostPlayerIndex, netlist.Kind0, func(data []byte, marks []inputtrace.ControlMark) {
+		buffer := s.localHostInputBuffer
+		if buffer == nil {
+			buffer = new(netlist.PacketBuffer)
+		}
+		// A packet handler can receive input again before the current batch returns.
+		s.localHostInputBuffer = nil
+		defer func() { s.localHostInputBuffer = buffer }()
+		s.NetList.HandlePacketsAIntoWithTrace(server.HostPlayerIndex, netlist.Kind0, buffer, func(data []byte, marks []inputtrace.ControlMark) {
 			// The original parser refreshes the host's last packet frame even for an empty queue.
-			s.processClientPacketWithTrace(server.HostPlayerIndex, data, player.InputWireOpenNox, marks)
+			s.processClientPacketWithTrace(server.HostPlayerIndex, data[:len(data):len(data)], player.InputWireOpenNox, marks)
 		})
 	}
 }

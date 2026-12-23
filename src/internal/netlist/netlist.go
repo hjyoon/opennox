@@ -205,7 +205,13 @@ func (s *List) HandlePacketsA(ind ntype.PlayerInd, kind Kind, fnc func(data []by
 }
 
 func (s *List) HandlePacketsAWithTrace(ind ntype.PlayerInd, kind Kind, fnc func([]byte, []inputtrace.ControlMark)) {
-	out, marks := s.ByInd(ind, kind).drain(make([]byte, 0, bufSize))
+	s.HandlePacketsAIntoWithTrace(ind, kind, new(PacketBuffer), fnc)
+}
+
+// HandlePacketsAIntoWithTrace lends the packed bytes to fnc until it returns.
+// GAME.EXE 004DEBAC resets the queue only after the handler returns.
+func (s *List) HandlePacketsAIntoWithTrace(ind ntype.PlayerInd, kind Kind, dst *PacketBuffer, fnc func([]byte, []inputtrace.ControlMark)) {
+	out, marks := s.ByInd(ind, kind).drain(dst[:0])
 	fnc(out, marks)
 	s.ResetByInd(ind, kind)
 }

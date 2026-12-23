@@ -160,4 +160,59 @@ func TestLocalHostEmptyQueueRefreshesLastPacketFrame(t *testing.T) {
 	if player.LastPacketFrame != s.Frame() || s.playerConnectionTimedOut_4DECA1(player) {
 		t.Fatalf("empty local queue left last packet frame at %d, want %d", player.LastPacketFrame, s.Frame())
 	}
+	if allocs := testing.AllocsPerRun(100, s.receiveHostClientPackets_4DEB50); allocs != 0 {
+		t.Fatalf("local input with an empty queue allocated %.2f times per call", allocs)
+	}
+}
+
+type localInputReplayWriterFunc func([]byte) (int, error)
+
+func (f localInputReplayWriterFunc) Write(data []byte) (int, error) {
+	return f(data)
+}
+
+func TestNestedLocalHostInputPreservesOuterReplayPacket4DEB50(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("a dedicated server has no local client")
+	}
+	const ind = server.HostPlayerIndex
+	gameFlags := noxflags.GameHost | noxflags.GameClient
+	addedGame := gameFlags &^ noxflags.GetGame()
+	noxflags.SetGame(gameFlags)
+	engineFlags := noxflags.EngineReplayRead | noxflags.EngineReplayWrite
+	oldEngine := noxflags.GetEngine() & engineFlags
+	noxflags.UnsetEngine(noxflags.EngineReplayRead)
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	oldWriter := replay.recordingWriter
+	t.Cleanup(func() {
+		replay.recordingWriter = oldWriter
+		noxflags.UnsetGame(addedGame)
+		noxflags.UnsetEngine(engineFlags)
+		noxflags.SetEngine(oldEngine)
+	})
+
+	list := netlist.New()
+	list.Init()
+	t.Cleanup(list.Free)
+	s := &Server{Server: &server.Server{NetList: list}}
+	outer := []byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
+	nested := []byte{byte(netmsg.MSG_CODE37)}
+	var writes [][]byte
+	replay.recordingWriter = localInputReplayWriterFunc(func(data []byte) (int, error) {
+		writes = append(writes, bytes.Clone(data))
+		if len(writes) == 1 {
+			if !list.AddToMsgListCli(ind, netlist.Kind0, nested) {
+				t.Fatal("could not queue nested input")
+			}
+			s.receiveHostClientPackets_4DEB50()
+		}
+		return len(data), nil
+	})
+	if !list.AddToMsgListCli(ind, netlist.Kind0, outer) {
+		t.Fatal("could not queue outer input")
+	}
+	s.receiveHostClientPackets_4DEB50()
+	if len(writes) != 4 || !bytes.Equal(writes[2], nested) || !bytes.Equal(writes[3], outer) {
+		t.Fatalf("nested receive changed the recorded input: %x", writes)
+	}
 }

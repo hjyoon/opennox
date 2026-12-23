@@ -78,20 +78,7 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 	case serverOptionGeneralTabID:
 		selectServerOptionTab_4593B0(serverOptionGeneralTab)
 	case 10330:
-		panel := serverOptionChildren.teamSettingsPanel_6D3D80
-		if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-			Nox_xxx_toggleAllTeamFlags_418690(0)
-			GetServer().TeamsRemoveActive(true)
-			enableServerOptionRange(panel, 10331, 10333, false)
-		} else {
-			Nox_xxx_wndGuiTeamCreate_4185B0()
-			if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
-				TeamAutoAssign4181F0(false)
-			} else {
-				Nox_xxx_toggleAllTeamFlags_418690(1)
-			}
-			enableServerOptionRange(panel, 10331, 10333, true)
-		}
+		toggleServerOptionUseTeams_458C3E()
 	case 10331:
 		if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 			noxflags.UnsetGamePlay(noxflags.GameplayAutoAssignTeams)
@@ -109,6 +96,23 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 			noxflags.SetGamePlay(noxflags.GameplayTeamDamage)
 		}
 	}
+}
+
+func toggleServerOptionUseTeams_458C3E() {
+	enabling := !noxflags.HasGamePlay(noxflags.GameplayUseTeams)
+	if enabling {
+		Nox_xxx_wndGuiTeamCreate_4185B0()
+		if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
+			TeamAutoAssign4181F0(false)
+		} else {
+			Nox_xxx_toggleAllTeamFlags_418690(1)
+		}
+	} else {
+		Nox_xxx_toggleAllTeamFlags_418690(0)
+		GetServer().TeamsRemoveActive(true)
+	}
+	// GAME.EXE 00458C5A and 00458CA8 read the panel after the team updates.
+	enableServerOptionRange(serverOptionChildren.teamSettingsPanel_6D3D80, 10331, 10333, enabling)
 }
 
 func refreshServerOptionsFromRecord_459C30() int32 {

@@ -4529,6 +4529,13 @@
       "purpose": "Copies the draft to the live record and checks team counts. Builds the confirmation or warning from original localized text and reads the parent after the lookups."
     },
     {
+      "name": "toggleServerOptionUseTeams_458C3E",
+      "address": "0x00458C3E",
+      "size": 151,
+      "sha256": "aae323ccc203075ba0303e7297425c9d1e8fd6783a8b3464ecece9bd35855575",
+      "purpose": "Creates or removes teams first, then reads the current panel to enable or disable controls 10331 through 10333."
+    },
+    {
       "name": "openServerOptionModeList_458D7D",
       "address": "0x00458D7D",
       "size": 63,

@@ -670,8 +670,14 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	st := &noxWorldNativeState{root: root, info: info, selected: -1, rows: []noxWorldServerRow{{
 		server: discover.Server{Game: lobby.Game{Name: "Local game", Address: "127.0.0.1", Port: 18590}},
 	}}}
+	st.list = gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 80, 60,
+		&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
+		&gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
+	st.list.SetID(10037)
+	st.list.SetMessageProc(st.gameListMessage_439050)
+	gui.AddScrollListBoxLine(st.list, " ")
 	for i := range st.columns {
-		st.columns[i] = gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 80, 60,
+		st.columns[i] = gui.NewScrollListBoxRaw(g, st.list, gui.StatusEnabled, 0, 0, 80, 60,
 			&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
 			&gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
 		gui.AddScrollListBoxLine(st.columns[i], "Local game")

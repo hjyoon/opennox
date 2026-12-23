@@ -1,0 +1,128 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "viewport": 30,
+  "count": 8,
+  "initialSelection": 3,
+  "initialOffset": 12,
+  "cases": [
+    {
+      "name": "focus gain does not enter listbox handler",
+      "event": 23,
+      "argument": 1,
+      "detail": 0,
+      "response": 1,
+      "listStates": [[8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12]],
+      "insertPositions": [8, 8, 8, 8, 8, 8],
+      "messages": [
+      ]
+    },
+    {
+      "name": "focus loss does not enter listbox handler",
+      "event": 23,
+      "argument": 0,
+      "detail": 0,
+      "response": 1,
+      "listStates": [[8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12]],
+      "insertPositions": [8, 8, 8, 8, 8, 8],
+      "messages": [
+      ]
+    },
+    {
+      "name": "delete row from all six lists",
+      "event": 16398,
+      "argument": 2,
+      "detail": 305419896,
+      "response": 0,
+      "listStates": [[7, 2, 12], [7, 2, 12], [7, 2, 12], [7, 2, 12], [7, 2, 12], [7, 2, 12]],
+      "insertPositions": [7, 7, 7, 7, 7, 7],
+      "messages": [
+        {"window": 10038, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]},
+        {"window": 10039, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]},
+        {"window": 10040, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]},
+        {"window": 10041, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]},
+        {"window": 10042, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]},
+        {"window": 10037, "event": 16398, "argument": 2, "detail": 305419896, "masterBefore": [8, 3, 12]}
+      ]
+    },
+    {
+      "name": "clear all lists",
+      "event": 16399,
+      "argument": 4660,
+      "detail": 22136,
+      "response": 0,
+      "listStates": [[0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0]],
+      "insertPositions": [0, 0, 0, 0, 0, 0],
+      "messages": [
+        {"window": 10038, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]},
+        {"window": 10039, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]},
+        {"window": 10040, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]},
+        {"window": 10041, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]},
+        {"window": 10042, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]},
+        {"window": 10037, "event": 16399, "argument": 4660, "detail": 22136, "masterBefore": [8, 3, 12]}
+      ]
+    },
+    {
+      "name": "set a selection with a reserved word",
+      "event": 16403,
+      "argument": 1,
+      "detail": 22136,
+      "response": 0,
+      "listStates": [[8, 1, 12], [8, 1, 12], [8, 1, 12], [8, 1, 12], [8, 1, 12], [8, 1, 12]],
+      "insertPositions": [8, 8, 8, 8, 8, 8],
+      "messages": [
+        {"window": 10038, "event": 16403, "argument": 1, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10039, "event": 16403, "argument": 1, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10040, "event": 16403, "argument": 1, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10041, "event": 16403, "argument": 1, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10042, "event": 16403, "argument": 1, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10037, "event": 16403, "argument": 1, "detail": 22136, "masterBefore": [8, 3, 12]}
+      ]
+    },
+    {
+      "name": "clear the selection",
+      "event": 16403,
+      "argument": 4294967295,
+      "detail": 4660,
+      "response": 0,
+      "listStates": [[8, -1, 12], [8, -1, 12], [8, -1, 12], [8, -1, 12], [8, -1, 12], [8, -1, 12]],
+      "insertPositions": [8, 8, 8, 8, 8, 8],
+      "messages": [
+        {"window": 10038, "event": 16403, "argument": 4294967295, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10039, "event": 16403, "argument": 4294967295, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10040, "event": 16403, "argument": 4294967295, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10041, "event": 16403, "argument": 4294967295, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10042, "event": 16403, "argument": 4294967295, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10037, "event": 16403, "argument": 4294967295, "detail": 4660, "masterBefore": [8, 3, 12]}
+      ]
+    },
+    {
+      "name": "scroll all lists to row",
+      "event": 16412,
+      "argument": 4,
+      "detail": 4660,
+      "response": 0,
+      "listStates": [[8, 3, 45], [8, 3, 45], [8, 3, 45], [8, 3, 45], [8, 3, 45], [8, 3, 45]],
+      "insertPositions": [8, 8, 8, 8, 8, 8],
+      "messages": [
+        {"window": 10038, "event": 16412, "argument": 4, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10039, "event": 16412, "argument": 4, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10040, "event": 16412, "argument": 4, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10041, "event": 16412, "argument": 4, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10042, "event": 16412, "argument": 4, "detail": 0, "masterBefore": [8, 3, 12]},
+        {"window": 10037, "event": 16412, "argument": 4, "detail": 4660, "masterBefore": [8, 3, 12]}
+      ]
+    },
+    {
+      "name": "insert position applies to the master only",
+      "event": 16402,
+      "argument": 2,
+      "detail": 22136,
+      "response": 0,
+      "listStates": [[8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12], [8, 3, 12]],
+      "insertPositions": [2, 8, 8, 8, 8, 8],
+      "messages": [
+        {"window": 10037, "event": 16402, "argument": 2, "detail": 22136, "masterBefore": [8, 3, 12]}
+      ]
+    }
+  ]
+}

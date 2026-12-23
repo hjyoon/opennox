@@ -565,22 +565,35 @@ func (st *noxWorldNativeState) bindGameListControls_437F09() {
 }
 
 func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st.scrollControlInputBlocked(ev.EventCode()) {
+	code := ev.EventCode()
+	if st.scrollControlInputBlocked(code) {
 		return gui.RawEventResp(1)
+	}
+	switch code {
+	case gui.EventWindowFocus:
+		return gui.RawEventResp(1)
+	case gui.EventListDeleteItem, gui.EventListClear:
+		st.dispatchGameListColumns(ev)
+	case gui.EventListSetSelection, gui.EventListScrollToRow:
+		row, _ := ev.EventArgsC()
+		st.dispatchGameListColumns(gui.AsWindowEvent(code, row, 0))
 	}
 	switch ev := ev.(type) {
 	case *WindowControlHeld:
 		if ev.Control != nil && (ev.Control == win.ChildByID(10043) || ev.Control == win.ChildByID(10044)) {
 			// 00439157 repeats into the columns with a zero mouse-position word.
-			repeat := &WindowControlHeld{Control: ev.Control}
-			for i := range st.columns {
-				st.columns[i].DispatchWindowMessage(repeat)
-			}
+			st.dispatchGameListColumns(&WindowControlHeld{Control: ev.Control})
 		}
 	case *WindowSliderChanged:
 		return st.syncGameListScroll_4390A9(win, ev)
 	}
 	return gui.ScrollListBoxProcPre(win, ev)
+}
+
+func (st *noxWorldNativeState) dispatchGameListColumns(ev gui.WindowEvent) {
+	for i := range st.columns {
+		st.columns[i].DispatchWindowMessage(ev)
+	}
 }
 
 func (st *noxWorldNativeState) gameListArrowInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -600,10 +613,7 @@ func (st *noxWorldNativeState) gameListArrowInput(win *gui.Window, ev gui.Window
 	if shortClick && gui.EventRespBool(response) {
 		// A quick activation still moves the visible OpenNox columns once.
 		position, _ := ev.EventArgsC()
-		activate := &WindowControlActivated{Control: win, PackedMousePosition: position}
-		for i := range st.columns {
-			st.columns[i].DispatchWindowMessage(activate)
-		}
+		st.dispatchGameListColumns(&WindowControlActivated{Control: win, PackedMousePosition: position})
 	}
 	return response
 }
@@ -644,14 +654,9 @@ func (st *noxWorldNativeState) setStatus(text string) {
 }
 
 func (st *noxWorldNativeState) clearList() {
-	if st == nil {
-		return
+	if st != nil {
+		st.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	}
-	event := gui.AsWindowEvent(gui.EventListClear, 0, 0)
-	for _, col := range st.columns {
-		col.DispatchWindowMessage(event)
-	}
-	st.list.DispatchWindowMessage(event)
 }
 
 func (st *noxWorldNativeState) clearSelection() {
@@ -659,19 +664,17 @@ func (st *noxWorldNativeState) clearSelection() {
 		return
 	}
 	st.hideInfo()
-	st.setRowSelection(-1)
+	st.selected = -1
+	st.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(^uint32(0)), 0))
 	if st.infoList != nil {
-		st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+		st.infoList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	}
 	noxWorldClearSelectedServer()
 }
 
 func (st *noxWorldNativeState) setRowSelection(index int) {
 	st.selected = index
-	event := gui.AsWindowEvent(0x4013, uintptr(index), 0)
-	for _, col := range st.columns {
-		col.DispatchWindowMessage(event)
-	}
+	st.dispatchGameListColumns(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(index), 0))
 }
 
 func (st *noxWorldNativeState) hideInfo() {
@@ -781,10 +784,7 @@ func (st *noxWorldNativeState) syncGameListScroll_4390A9(win *gui.Window, ev *Wi
 	data := (*gui.ScrollListBoxData)(win.WidgetData)
 	gui.ScrollListBoxProcPre(win, ev)
 	row := gui.FirstVisibleListRow_4A4800(data)
-	alignColumn := gui.AsWindowEvent(gui.EventListScrollToRow, uintptr(row), 0)
-	for i := range st.columns {
-		st.columns[i].DispatchWindowMessage(alignColumn)
-	}
+	st.dispatchGameListColumns(gui.AsWindowEvent(gui.EventListScrollToRow, uintptr(row), 0))
 	// The columns share the slider. The final master dispatch restores its range.
 	return gui.ScrollListBoxProcPre(win, ev)
 }

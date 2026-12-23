@@ -15,5 +15,5 @@ func init() {
 
 //export nox_xxx_guiObjlistLoad_4530C0
 func nox_xxx_guiObjlistLoad_4530C0(parent *C.nox_window, classMask C.int) *C.nox_window {
-	return (*C.nox_window)(openServerObjectFilters(asWindow(parent), int32(classMask)).C())
+	return (*C.nox_window)(openServerObjectFilters_4530C0(asWindow(parent), int32(classMask)).C())
 }

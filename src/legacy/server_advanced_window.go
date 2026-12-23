@@ -74,9 +74,9 @@ func openAdvancedServerTab_4BDD10() int {
 	case 1:
 		advancedServerTab = openServerSpellFilter_453850(advancedServerWindow)
 	case 2:
-		advancedServerTab = openServerObjectFilters(advancedServerWindow, 0x1000000)
+		advancedServerTab = openServerObjectFilters_4530C0(advancedServerWindow, 0x1000000)
 	case 3:
-		advancedServerTab = openServerObjectFilters(advancedServerWindow, 0x2000000)
+		advancedServerTab = openServerObjectFilters_4530C0(advancedServerWindow, 0x2000000)
 	}
 	// GAME.EXE 004BDD37 and 004BDD84 pass the current tab even when it is nil.
 	GetClient().Cli().GUI.Focus(advancedServerTab)

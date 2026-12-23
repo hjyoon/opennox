@@ -4172,6 +4172,13 @@
       "purpose": "the contiguous PE32 server-options weapon and armor object-list GUI cluster covering construction, draw and event callbacks, list geometry, selection masks, visibility refresh, and trailing alignment through 0045384F"
     },
     {
+      "name": "openServerObjectFilters_4530C0",
+      "address": "0x004530C0",
+      "size": 533,
+      "sha256": "b5a47cb0c1c1b769e62adfd3b1c028470caec759e834e39935f111eabba7c7ec",
+      "purpose": "Populates the equipment list in mask order, sends each row and caption to the current list, and connects the current scroll buttons before storing the row count and setting read-only controls."
+    },
+    {
       "name": "drawServerEquipmentFilter_453350",
       "address": "0x00453350",
       "size": 119,

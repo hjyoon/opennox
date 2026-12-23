@@ -15,7 +15,7 @@ const serverObjectFilterStrings = `C:\NoxPost\src\client\Gui\ServOpts\objlst.c`
 
 var serverObjectFilterProcC, serverObjectFilterDrawC unsafe.Pointer
 
-func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
+func openServerObjectFilters_4530C0(parent *gui.Window, classMask int32) *gui.Window {
 	initializer := serverObjectFilterEvent
 	if serverObjectFilterProcC != nil {
 		initializer = gui.WrapFuncC(serverObjectFilterProcC)
@@ -51,34 +51,39 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 		return nil
 	}
 	layoutServerObjectFilters()
-	ownedServerWindowEvent(list, 16399, 0, 0)
-	var title [66]uint16
+	ownedServerWindowEvent(list, gui.EventListClear, 0, 0)
+	var title *uint16
 	domain, mask, count := titleWeapon415960, uint32(0), 0
 	switch classMask {
 	case 0x1000000:
 		legacyWords.serverEquipmentFilterArmorSelected_6D3968 = 0
-		copyLegacyWide(&title[0], loadLocalizedString("Weapons", serverObjectFilterStrings))
+		title = loadOriginalLocalizedString_40F1D0("Weapons", serverObjectFilterStrings)
 		mask, count = 4, 25
 	case 0x2000000:
 		legacyWords.serverEquipmentFilterArmorSelected_6D3968 = 1
-		copyLegacyWide(&title[0], loadLocalizedString("servopts.wnd:Armor", serverObjectFilterStrings))
+		title = loadOriginalLocalizedString_40F1D0("servopts.wnd:Armor", serverObjectFilterStrings)
 		domain, mask, count = titleArmor415960, 1, 26
+	default:
+		title = alloc.InternCString16("")
 	}
 	var rows uint32
 	for range count {
 		if name := titleFromMask415960(domain, mask); name != nil {
-			ownedServerWindowText(list, 16397, name, ^uintptr(0))
+			ownedServerWindowText(serverWindows.objectList, gui.EventListAddText, name, ^uintptr(0))
 			rows++
 		}
 		mask *= 2
 	}
-	ownedServerWindowText(list, gui.EventStaticTextSetText, unsafe.Pointer(&title[0]), 0)
-	ownedServerWindowText(list, gui.EventListSetScrollUpButton, root.ChildByID(1513).C(), 0)
-	ownedServerWindowText(list, gui.EventListSetScrollDownButton, root.ChildByID(1514).C(), 0)
+	ownedServerWindowText(serverWindows.objectList, gui.EventStaticTextSetText, unsafe.Pointer(title), 0)
+	up := serverOptionChild(serverWindows.objectFilter, 1513)
+	ownedServerWindowText(serverWindows.objectList, gui.EventListSetScrollUpButton, up.C(), 0)
+	// GAME.EXE 00453254 reloads the panel after wiring the up button.
+	down := serverOptionChild(serverWindows.objectFilter, 1514)
+	ownedServerWindowText(serverWindows.objectList, gui.EventListSetScrollDownButton, down.C(), 0)
 	*memmap.PtrUint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)) = rows
 	refreshServerObjectFilter453750()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
-		enableServerOptionRange(root, 1515, 1533, false)
+		enableServerOptionRange(serverWindows.objectFilter, 1515, 1533, false)
 	}
 	return serverWindows.objectFilter
 }

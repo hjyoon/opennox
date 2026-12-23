@@ -1,0 +1,307 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "objlst.c:Weapons": [
+      "Weapon choices"
+    ],
+    "servopts.wnd:Armor": [
+      "Armor choices"
+    ]
+  },
+  "weapons": {
+    "4": "Sword",
+    "8": "Bow",
+    "512": "Mace"
+  },
+  "armor": {
+    "1": "Robe",
+    "4": "Helmet",
+    "64": "Boots"
+  },
+  "cases": [
+    {
+      "name": "host weapons with sparse choices",
+      "game": 1,
+      "armor": false,
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:Weapons",
+        "add:list-a:Sword",
+        "add:list-a:Bow",
+        "add:list-a:Mace",
+        "title:list-a:Weapon choices",
+        "wire:list-a:up-a",
+        "wire:list-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        3,
+        108
+      ],
+      "kind": 0
+    },
+    {
+      "name": "guest armor with sparse choices",
+      "game": 0,
+      "armor": true,
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:servopts.wnd:Armor",
+        "add:list-a:Robe",
+        "add:list-a:Helmet",
+        "add:list-a:Boots",
+        "title:list-a:Armor choices",
+        "wire:list-a:up-a",
+        "wire:list-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          false,
+          false,
+          false
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        107,
+        3
+      ],
+      "kind": 1
+    },
+    {
+      "name": "weapons category missing from the catalog",
+      "game": 1,
+      "armor": false,
+      "missing": "objlst.c:Weapons",
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:Weapons",
+        "add:list-a:Sword",
+        "add:list-a:Bow",
+        "add:list-a:Mace",
+        "title:list-a:Weapons",
+        "wire:list-a:up-a",
+        "wire:list-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        3,
+        108
+      ],
+      "kind": 0
+    },
+    {
+      "name": "armor category missing from the catalog",
+      "game": 32769,
+      "armor": true,
+      "missing": "servopts.wnd:Armor",
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:servopts.wnd:Armor",
+        "add:list-a:Robe",
+        "add:list-a:Helmet",
+        "add:list-a:Boots",
+        "title:list-a:servopts.wnd:Armor",
+        "wire:list-a:up-a",
+        "wire:list-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          false,
+          false,
+          false
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        107,
+        3
+      ],
+      "kind": 1
+    },
+    {
+      "name": "clearing replaces the equipment list",
+      "game": 1,
+      "armor": true,
+      "changeAt": "clear:list-a",
+      "replace": [
+        "list"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:servopts.wnd:Armor",
+        "add:list-b:Robe",
+        "add:list-b:Helmet",
+        "add:list-b:Boots",
+        "title:list-b:Armor choices",
+        "wire:list-b:up-a",
+        "wire:list-b:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        107,
+        3
+      ],
+      "kind": 1
+    },
+    {
+      "name": "adding equipment replaces the list and panel",
+      "game": 0,
+      "armor": false,
+      "changeAt": "add:list-a:Sword",
+      "replace": [
+        "list",
+        "panel"
+      ],
+      "result": "panel-b",
+      "events": [
+        "clear:list-a",
+        "lookup:Weapons",
+        "add:list-a:Sword",
+        "add:list-b:Bow",
+        "add:list-b:Mace",
+        "title:list-b:Weapon choices",
+        "wire:list-b:up-b",
+        "wire:list-b:down-b"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          false,
+          false,
+          false
+        ]
+      },
+      "counts": [
+        3,
+        108
+      ],
+      "kind": 0
+    },
+    {
+      "name": "up-button callback replaces the panel",
+      "game": 16385,
+      "armor": false,
+      "changeAt": "wire:list-a:up-a",
+      "replace": [
+        "list",
+        "panel"
+      ],
+      "result": "panel-b",
+      "events": [
+        "clear:list-a",
+        "lookup:Weapons",
+        "add:list-a:Sword",
+        "add:list-a:Bow",
+        "add:list-a:Mace",
+        "title:list-a:Weapon choices",
+        "wire:list-a:up-a",
+        "wire:list-b:down-b"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          false,
+          false,
+          false
+        ]
+      },
+      "counts": [
+        3,
+        108
+      ],
+      "kind": 0
+    },
+    {
+      "name": "row count uses the current equipment kind",
+      "game": 1,
+      "armor": false,
+      "changeAt": "wire:list-a:down-a",
+      "replace": [
+        "kind"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:list-a",
+        "lookup:Weapons",
+        "add:list-a:Sword",
+        "add:list-a:Bow",
+        "add:list-a:Mace",
+        "title:list-a:Weapon choices",
+        "wire:list-a:up-a",
+        "wire:list-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        107,
+        3
+      ],
+      "kind": 1
+    }
+  ]
+}

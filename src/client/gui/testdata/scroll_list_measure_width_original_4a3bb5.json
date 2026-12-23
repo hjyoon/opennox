@@ -1,0 +1,119 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "fontHeight": 11,
+  "glyphAdvance": 7,
+  "cases": [
+    {
+      "name": "zero without scrollbar",
+      "windowWidth": 7,
+      "ownsScrollbar": false,
+      "oneLine": false,
+      "wrappedWidth": 0,
+      "glyphPositions": [
+        0,
+        1
+      ],
+      "height": 11
+    },
+    {
+      "name": "zero with scrollbar",
+      "windowWidth": 17,
+      "ownsScrollbar": true,
+      "oneLine": false,
+      "wrappedWidth": 0,
+      "glyphPositions": [
+        0,
+        1
+      ],
+      "height": 11
+    },
+    {
+      "name": "negative without scrollbar",
+      "windowWidth": 6,
+      "ownsScrollbar": false,
+      "oneLine": false,
+      "wrappedWidth": -1,
+      "glyphPositions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatsFirstGlyph": true
+    },
+    {
+      "name": "negative with scrollbar",
+      "windowWidth": 16,
+      "ownsScrollbar": true,
+      "oneLine": false,
+      "wrappedWidth": -1,
+      "glyphPositions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatsFirstGlyph": true
+    },
+    {
+      "name": "positive but narrower than glyph",
+      "windowWidth": 13,
+      "ownsScrollbar": false,
+      "oneLine": false,
+      "wrappedWidth": 6,
+      "glyphPositions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeatsFirstGlyph": true
+    },
+    {
+      "name": "one full glyph fits",
+      "windowWidth": 14,
+      "ownsScrollbar": false,
+      "oneLine": false,
+      "wrappedWidth": 7,
+      "glyphPositions": [
+        0,
+        1,
+        1
+      ],
+      "height": 22
+    },
+    {
+      "name": "two full glyphs fit",
+      "windowWidth": 21,
+      "ownsScrollbar": false,
+      "oneLine": false,
+      "wrappedWidth": 14,
+      "glyphPositions": [
+        0,
+        1
+      ],
+      "height": 11
+    },
+    {
+      "name": "one-line mode ignores the narrow width",
+      "windowWidth": 16,
+      "ownsScrollbar": true,
+      "oneLine": true,
+      "wrappedWidth": null,
+      "glyphPositions": [],
+      "height": 11
+    }
+  ]
+}

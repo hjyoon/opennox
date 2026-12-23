@@ -10651,7 +10651,7 @@
       "address": "0x004A3BB5",
       "size": 41,
       "sha256": "97fbab1de73f4a108eb5e094c059c8fb54f55fd111a7d823947817a55141255d",
-      "purpose": "Measures the stored row text at the content width and takes the measured height directly from the renderer output word. PE32 file offset 0x0A3BB5."
+      "purpose": "Passes the stored text and unmodified content width to 0043F840 and reads the renderer output height. The renderer bypasses automatic wrapping for width zero. PE32 file offset 0x0A3BB5."
     },
     {
       "name": "storeListBoxWrappedHeight_4A3BDE",

@@ -94,6 +94,16 @@ func (d *ScrollListBoxData) ReflowRows_4A3A70(textOnly bool) {
 	d.ContentHeight = contentHeight
 }
 
+// RowWrapWidth_4A3ACD deducts the original text and owned-scrollbar padding.
+// GAME.EXE PE32 file offset 0x0A3ACD.
+func (d *ScrollListBoxData) RowWrapWidth_4A3ACD(windowWidth int) int {
+	width := windowWidth - 7
+	if d.OwnsScrollbar != 0 {
+		width -= 10
+	}
+	return width
+}
+
 type scrollListBoxExt struct {
 	selection     int
 	textOnly      bool
@@ -717,7 +727,7 @@ func (g *GUI) RefreshFontLayout() {
 		face := win.DrawData().Font()
 		fontHeight := r.FontHeight(face)
 		list.LineHeight = uint16(max(ext.minLineHeight, fontHeight, 1))
-		wrapWidth := scrollListBoxWrapWidth(win, list)
+		wrapWidth := scrollListBoxWrapWidth(win, list, textOnly)
 		items := list.AllocatedRows()
 		for i := range min(int(list.ItemCount), len(items)) {
 			item := &items[i]
@@ -746,12 +756,12 @@ func (g *GUI) RefreshFontLayout() {
 	}
 }
 
-func scrollListBoxWrapWidth(win *Window, list *ScrollListBoxData) int {
-	width := win.Size().X - 7
-	if list.OwnsScrollbar != 0 {
-		width -= 10
+func scrollListBoxWrapWidth(win *Window, list *ScrollListBoxData, textOnly bool) int {
+	width := list.RowWrapWidth_4A3ACD(win.Size().X)
+	if textOnly || width < 0 {
+		return max(width, 1)
 	}
-	return max(width, 1)
+	return width
 }
 
 func setScrollListBoxItemHeight(item *ScrollListBoxItem, height int, textOnly bool) {
@@ -844,7 +854,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	height := int(list.LineHeight)
 	if r := win.GUI().Render(); r != nil {
 		face := win.DrawData().Font()
-		wrapWidth := scrollListBoxWrapWidth(win, list)
+		wrapWidth := scrollListBoxWrapWidth(win, list, textOnly)
 		switch {
 		case win.Flags.Has(StatusOneLine):
 			height = r.FontHeight(face)

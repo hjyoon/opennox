@@ -63,10 +63,7 @@ func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_wi
 	if uint32(w.flags)&0x4000 != 0 {
 		height = C.int(nox_xxx_guiFontHeightMB_43F320(w.draw_data.font))
 	} else {
-		width := int32(w.width) - 7
-		if d.OwnsScrollbar != 0 {
-			width = int32(w.width) - 17
-		}
+		width := d.RowWrapWidth_4A3ACD(int(w.width))
 		nox_xxx_drawGetStringSize_43F840(w.draw_data.font, (*C.wchar2_t)(unsafe.Pointer(&item.Text[0])), nil, &height, int32(width))
 	}
 	item.LineHeight = (item.LineHeight & 0xffffff00) | uint32(uint8(height))

@@ -607,30 +607,28 @@ func drawColorSliderTrack(win *Window, draw *WindowData, vertical bool) int {
 	x, y := int32(position.X), int32(position.Y)
 	width, height := int32(size.X), int32(size.Y)
 	background, line := draw.BgColorVal, draw.EnColorVal
+	data := r.Data()
 	if !win.Flags.IsEnabled() {
 		background = draw.DisColorVal
 	} else if draw.StateFlags&0x2 != 0 {
 		if vertical {
 			line = draw.SelColorVal
 		}
-		if draw.HlColorVal != noxcolor.Transparent32RGBA5551 {
-			border := noxcolor.RGBA5551(draw.HlColorVal)
-			r.Data().SetColor2(border)
-			r.DrawBorder(int(x), int(y), int(width), int(height), border)
+		if border := draw.HlColorVal; border != noxcolor.Transparent32RGBA5551 {
+			data.SetColor2Packed(border)
+			r.DrawBorderPacked(int(x), int(y), int(width), int(height), border)
 		}
 	}
 	if background != noxcolor.Transparent32RGBA5551 {
-		color := noxcolor.RGBA5551(background)
-		r.Data().SetColor2(color)
-		r.DrawRectFilledOpaque(int(x+1), int(y+1), int(width-2), int(height-2), color)
+		data.SetColor2Packed(background)
+		r.DrawRectFilledOpaquePacked(int(x+1), int(y+1), int(width-2), int(height-2), background)
 	}
 	if line != noxcolor.Transparent32RGBA5551 {
-		color := noxcolor.RGBA5551(line)
-		r.Data().SetColor2(color)
+		data.SetColor2Packed(line)
 		if vertical {
-			r.DrawRectFilledOpaque(int(x+width/2-1), int(y+4), 3, int(height-8), color)
+			r.DrawRectFilledOpaquePacked(int(x+width/2-1), int(y+4), 3, int(height-8), line)
 		} else {
-			r.DrawRectFilledOpaque(int(x), int(y+height/2-1), int(width), 3, color)
+			r.DrawRectFilledOpaquePacked(int(x), int(y+height/2-1), int(width), 3, line)
 		}
 	}
 	return 1

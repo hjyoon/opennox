@@ -11312,14 +11312,14 @@
       "purpose": "Installs the horizontal event callback and takes the image or color track callback from the window image bit. PE32 file offset 0x0B51A0."
     },
     {
-      "name": "sub_4B51E0_horizontal_slider_color_draw",
+      "name": "drawHorizontalColorSliderTrack_4B51E0",
       "address": "0x004B51E0",
       "size": 213,
       "sha256": "12581bdf8b1f52a334ee0c698f79f332ebde328fafe746d4120ecd4434d8f028",
-      "purpose": "Draws the focus border, inset background and three-pixel horizontal track in that order. PE32 file offset 0x0B51E0."
+      "purpose": "Stores the full color word before drawing the opaque focus border, inset background and three-pixel horizontal track in that order. PE32 file offset 0x0B51E0."
     },
     {
-      "name": "sub_4B51E0_horizontal_slider_color_draw_padding",
+      "name": "drawHorizontalColorSliderTrack_4B51E0_padding",
       "address": "0x004B52B5",
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
@@ -11400,7 +11400,7 @@
       "address": "0x004B5540",
       "size": 222,
       "sha256": "29dd3d9f39dda1c9f34db74ea9cb2ef5eff45772209903fe17ae24166fc1d59d",
-      "purpose": "Uses the selected track color on focus, draws the optional highlight border, draws the inset background and paints the vertical line. PE32 file offset 0x0B5540."
+      "purpose": "Uses the selected track color on focus and stores the full color word for the optional opaque highlight border, inset background and vertical line. PE32 file offset 0x0B5540."
     },
     {
       "name": "drawVerticalImageSliderTrack_4B5620",

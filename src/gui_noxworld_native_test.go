@@ -102,7 +102,8 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	g := gui.New(nil)
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, noxWorldWindowProc)
-	master := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 100, 60, nil)
+	master := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 100, 60,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{})
 	st := &noxWorldNativeState{root: root, list: master, selected: -1}
 	previous := noxWorldNative
 	noxWorldNative = st
@@ -112,14 +113,14 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	st.up.SetID(10043)
 	st.down.SetID(10044)
 	master.SetInputProc(st.listInput)
+	st.bindGameListScrollbar(master)
 	for i := range st.columns {
 		draw := gui.WindowData{Window: root, Style: gui.StyleScrollListBox}
 		data := gui.ScrollListBoxData{Capacity: 10, LineHeight: 10}
 		col := gui.NewScrollListBoxRaw(g, master, gui.StatusEnabled, i*15, 0, 15, 60, &draw, &data)
 		col.SetID(uint(10038 + i))
 		col.SetInputProc(st.listInput)
-		col.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
-		col.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
+		st.bindGameListScrollbar(col)
 		for range 10 {
 			gui.AddScrollListBoxLine(col, "row")
 		}
@@ -149,6 +150,14 @@ func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 		}
 		if st.selected != -1 {
 			t.Fatal("the wheel selected a server")
+		}
+	}
+
+	st.hostSelection = func() error { return nil }
+	st.columns[0].DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_WHEEL_DOWN})
+	for _, col := range st.columns {
+		if got := (*gui.ScrollListBoxData)(col.WidgetData).ScrollOffset; got != 0 {
+			t.Errorf("wheel moved column %d during host selection to %d", col.ID(), got)
 		}
 	}
 }

@@ -476,6 +476,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		st.info == nil || st.infoList == nil || st.infoSlider == nil || st.infoUp == nil || st.infoDown == nil || st.join == nil {
 		return nil
 	}
+	st.bindGameListScrollbar(st.list)
 	for _, col := range st.columns {
 		if col == nil {
 			return nil
@@ -484,9 +485,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		// Preserve the widget's structural parent, but route notifications to
 		// the native-width controller instead of the legacy master list proc.
 		col.DrawData().Window = win
-		col.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
-		col.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
-		col.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
+		st.bindGameListScrollbar(col)
 	}
 	// The browser starts with an empty list and a shared zero-range slider.
 	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
@@ -536,17 +535,33 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	return st
 }
 
+func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
+	list.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
+	list.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
+	list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
+}
+
+func (st *noxWorldNativeState) inputBlocked() bool {
+	return st.hostSelection != nil || st.anim != nil && st.anim.State() != gui.AnimInDone
+}
+
 func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	var arrow *gui.Window
-	switch ev.EventCode() {
-	case int(input.NOX_MOUSE_WHEEL_UP):
-		arrow = st.up
-	case int(input.NOX_MOUSE_WHEEL_DOWN):
-		arrow = st.down
-	default:
+	code := ev.EventCode()
+	if code != int(input.NOX_MOUSE_WHEEL_UP) && code != int(input.NOX_MOUSE_WHEEL_DOWN) {
 		return gui.ScrollListBoxInput_4A28E0(win, ev, false)
 	}
-	st.root.DispatchWindowMessage(&WindowControlActivated{Control: arrow})
+	if st.inputBlocked() || win == nil || win.WidgetData == nil {
+		return nil
+	}
+	data := (*gui.ScrollListBoxData)(win.WidgetData)
+	arrow := &data.ScrollUpButton
+	if code == int(input.NOX_MOUSE_WHEEL_DOWN) {
+		arrow = &data.ScrollDownButton
+	}
+	st.list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventControlActivated, *arrow, 0))
+	for i := range st.columns {
+		st.columns[i].DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventControlActivated, *arrow, 0))
+	}
 	// GAME.EXE 438EF0 lets the event reach the master list after the column.
 	return nil
 }
@@ -1087,10 +1102,8 @@ func showServerBrowser_4379F0() int {
 }
 
 func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st := noxWorldNative; st != nil {
-		if st.hostSelection != nil || st.anim != nil && st.anim.State() != gui.AnimInDone {
-			return gui.RawEventResp(1)
-		}
+	if st := noxWorldNative; st != nil && st.inputBlocked() {
+		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {
 	case *WindowControlMouseEnter:

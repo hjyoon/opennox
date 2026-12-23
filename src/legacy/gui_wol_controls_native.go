@@ -71,12 +71,14 @@ func sub_438EF0(win *nox_window, event C.int, eventData, eventValue C.uintptr_t)
 	if data == nil {
 		return 0
 	}
-	control := uintptr(data.ScrollUpButton)
+	control := &data.ScrollUpButton
 	if event == 20 {
-		control = uintptr(data.ScrollDownButton)
+		control = &data.ScrollDownButton
 	}
-	nox_window_call_field_94_fnc(wolWindows.gameList, 16391, control, 0, nil, 0)
-	wolGameColumnsSend(16391, control, 0)
+	nox_window_call_field_94_fnc(wolWindows.gameList, gui.EventControlActivated, uintptr(*control), 0, nil, 0)
+	for i := range wolWindows.gameColumns {
+		nox_window_call_field_94_fnc(wolWindows.gameColumns[i], gui.EventControlActivated, uintptr(*control), 0, nil, 0)
+	}
 	return 0
 }
 

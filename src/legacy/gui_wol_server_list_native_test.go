@@ -4,12 +4,63 @@ package legacy
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestWOLNativeWheelReloadsSender438EF0(t *testing.T) {
+	// In the original wheel-down case at 00438F1D the master receives the old
+	// arrow, then each column receives the arrow installed during that call.
+	g := newWidgetCallbackGUI(t)
+	t.Cleanup(g.DestroyAll)
+	saved := wolWindows
+	t.Cleanup(func() { wolWindows = saved })
+	source := gui.NewScrollListBoxRaw(g, nil, gui.StatusEnabled, 0, 0, 100, 60,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{})
+	if source == nil {
+		t.Fatal("could not create source list")
+	}
+	data := (*gui.ScrollListBoxData)(source.WidgetData)
+	oldArrow := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
+	newArrow := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
+	data.ScrollDownButton = oldArrow.C()
+	var calls [][2]uintptr
+	for i := range 1 + len(wolWindows.gameColumns) {
+		win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+			if event.EventCode() == gui.EventControlActivated {
+				arrow, detail := event.EventArgsC()
+				if detail != 0 {
+					t.Errorf("wheel forwarded detail %d, want zero", detail)
+				}
+				calls = append(calls, [2]uintptr{uintptr(i), arrow})
+				if i == 0 {
+					data.ScrollDownButton = newArrow.C()
+				}
+			}
+			return nil
+		})
+		if i == 0 {
+			wolWindows.gameList = (*nox_window)(win.C())
+		} else {
+			wolWindows.gameColumns[i-1] = (*nox_window)(win.C())
+		}
+	}
+	if got := sub_438EF0((*nox_window)(source.C()), 20, 0, 0); got != 0 {
+		t.Errorf("wheel response %d, want 0", got)
+	}
+	want := [][2]uintptr{{0, uintptr(oldArrow.C())}}
+	for i := range wolWindows.gameColumns {
+		want = append(want, [2]uintptr{uintptr(i + 1), uintptr(newArrow.C())})
+	}
+	if !slices.Equal(calls, want) {
+		t.Errorf("wheel dispatches %v, want %v", calls, want)
+	}
+}
 
 func TestWOLServerListKeepsPackedRecordsAndNativeRows(t *testing.T) {
 	head := wolServerHead()

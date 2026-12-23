@@ -2559,7 +2559,7 @@
       "address": "0x00438EF0",
       "size": 351,
       "sha256": "d7a18b52770e4566cd4a4da6e486f6702145051e7ffc0e8996878d7db95ceb7e",
-      "purpose": "Handles wheel events for the games list and columns. For other events, calls the single-selection input at 004A28E0 with both payload words. PE32 file offset 0x038EF0."
+      "purpose": "Sends wheel activations to the master games list and then the five columns, reloading the arrow from the input list data before each call. For other events, calls the single-selection input at 004A28E0 with both payload words. PE32 file offset 0x038EF0."
     },
     {
       "name": "handleLobbyGameListEvent_439050",

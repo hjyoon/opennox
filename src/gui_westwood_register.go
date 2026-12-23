@@ -35,6 +35,9 @@ var westwoodCountryIDs = [...]strman.ID{
 	"Japan", "SouthKorea", "China", "Singapore", "Taiwan", "Malaysia", "Australia", "NewZealand",
 }
 
+// The profile's zero value represents an unset country. Unknown sends locale 0.
+const westwoodCountryUnknown = len(westwoodCountryIDs) + 2
+
 type westwoodCountry struct {
 	id   int
 	name string
@@ -46,6 +49,7 @@ func (st *westwoodOnlineScreen) withCountry(next func()) {
 		return
 	}
 	st.dialog = newWestwoodCountryDialog(st.closeAccountDialog, func(country int) {
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		st.profiles.Country = country
 		st.saveProfiles()
 		next()
@@ -65,26 +69,27 @@ func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 	list := dialog.ChildByID(1981)
 	dialog.SetPos(image.Pt(245, 163))
 	westwoodScrollbar(dialog, list, 1983, 1984, 1982)
-	var countries []westwoodCountry
+	countries := make([]westwoodCountry, 0, len(westwoodCountryIDs)+2)
 	for i, id := range westwoodCountryIDs {
 		countries = append(countries, westwoodCountry{i + 2, strMan.GetStringInFile("locale.c:"+id, localeFile)})
 	}
 	sort.SliceStable(countries, func(i, j int) bool { return countries[i].name < countries[j].name })
-	countries = append(countries, westwoodCountry{1, strMan.GetStringInFile("locale.c:Other", localeFile)})
+	countries = append(countries,
+		westwoodCountry{1, strMan.GetStringInFile("locale.c:Other", localeFile)},
+		westwoodCountry{westwoodCountryUnknown, strMan.GetStringInFile("locale.c:Unknown", localeFile)},
+	)
+	// locale.wnd provides 26 slots for a 27-entry directory.
+	gui.ReserveScrollListBoxRows(list, uint16(len(countries)))
 	for _, country := range countries {
 		gui.AddScrollListBoxLine(list, country.name)
 	}
-	list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
+	list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
 	dialog.SetInputProc(westwoodDialogKey(close))
 	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		switch ev := ev.(type) {
-		case *WindowControlMouseEnter:
-			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowControlActivated:
+		if ev, ok := ev.(*WindowControlActivated); ok {
 			if ev.Control.ID() == 1985 {
-				i := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
+				i := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListGetSelection, 0, 0)))
 				if i >= 0 && i < len(countries) {
-					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					close()
 					choose(countries[i].id)
 				}
@@ -92,7 +97,7 @@ func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 		}
 		return nil
 	})
-	list.Focus()
+	dialog.Focus()
 	return dialog
 }
 

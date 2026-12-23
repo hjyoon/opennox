@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"image"
-
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/strman"
 
@@ -32,9 +30,10 @@ func closeWestwoodModal(dialog *gui.Window) {
 	dialog.Destroy()
 }
 
-func centerWestwoodModal(dialog *gui.Window) {
-	size := dialog.Size()
-	dialog.SetPos(image.Pt((640-size.X)/2, (480-size.Y)/2))
+func centerWestwoodModalHorizontally(dialog *gui.Window, width int) {
+	pos := dialog.Offs()
+	pos.X = (width - dialog.Size().X) / 2
+	dialog.SetPos(pos)
 }
 
 func westwoodDialogKey(close func()) gui.WindowFunc {

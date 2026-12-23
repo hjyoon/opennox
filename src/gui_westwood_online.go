@@ -557,12 +557,20 @@ func authenticateWestwoodLogin(ctx context.Context, server xwis.LobbyServer, pro
 }
 
 func setWestwoodChatOptions(ctx context.Context, cli *xwis.Client, country int, options westwoodChatOptions) error {
-	if country > 0 && country <= len(westwoodCountryIDs)+1 {
-		if err := cli.SetLocale(ctx, country); err != nil {
-			return err
-		}
+	if err := setWestwoodChatLocale(ctx, cli, country); err != nil {
+		return err
 	}
 	return cli.Chat().SetFindPage(ctx, !options.HideFromFind, !options.IgnorePages)
+}
+
+func setWestwoodChatLocale(ctx context.Context, cli *xwis.Client, country int) error {
+	if country == westwoodCountryUnknown {
+		return cli.SetLocale(ctx, 0)
+	}
+	if country > 0 && country <= len(westwoodCountryIDs)+1 {
+		return cli.SetLocale(ctx, country)
+	}
+	return nil
 }
 
 func closeWestwoodAccount(cli *xwis.Client) {

@@ -85,6 +85,31 @@ func (d *ScrollListBoxData) SelectionSlots() []uint32 {
 	return unsafe.Slice(d.SelectedIndices, int(d.Capacity))
 }
 
+// ReserveScrollListBoxRows grows the row bank without changing its contents or selection.
+func ReserveScrollListBoxRows(win *Window, capacity uint16) {
+	list := scrollListBoxData(win)
+	if list == nil || capacity <= list.Capacity {
+		return
+	}
+	rows, _ := makeGUIData(win.GUI(), list.AllocatedRows(), int(capacity))
+	if list.Items != nil {
+		alloc.Free(list.Items)
+	}
+	list.Items = &rows[0]
+	if list.MultiSelect != 0 {
+		oldSelection := list.SelectionSlots()
+		selected, _ := makeGUIData(win.GUI(), oldSelection, int(capacity)+1)
+		for i := len(oldSelection); i < len(selected); i++ {
+			selected[i] = ^uint32(0)
+		}
+		if list.SelectedIndices != nil {
+			alloc.Free(list.SelectedIndices)
+		}
+		list.SelectedIndices = &selected[0]
+	}
+	list.Capacity = capacity
+}
+
 // ReflowRows_4A3A70 rebuilds the cumulative row bottoms and content height.
 // Stock lists read the row count as a signed word and use the stored height
 // byte. Text-only lists use the full count and height.

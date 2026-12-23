@@ -16,6 +16,15 @@ var (
 
 // SetFindPage sets the incoming Find and Page permissions on the chat server.
 func (ch *Chat) SetFindPage(ctx context.Context, find, page bool) error {
+	return ch.client.writeCommands(ctx, findPageCommand(find, page))
+}
+
+// UpdateFindPage applies the two checkbox setters in GAME.EXE 004494A0 order.
+func (ch *Chat) UpdateFindPage(ctx context.Context, find, page, previousPage bool) error {
+	return ch.client.writeCommands(ctx, findPageCommand(find, previousPage), findPageCommand(find, page))
+}
+
+func findPageCommand(find, page bool) string {
 	a, b := 16, 32
 	if find {
 		a++
@@ -23,7 +32,7 @@ func (ch *Chat) SetFindPage(ctx context.Context, find, page bool) error {
 	if page {
 		b++
 	}
-	return ch.client.writeCommands(ctx, fmt.Sprintf("SETOPT %d,%d", a, b))
+	return fmt.Sprintf("SETOPT %d,%d", a, b)
 }
 
 // FindUser returns the WOL channel ID reported for a nickname.

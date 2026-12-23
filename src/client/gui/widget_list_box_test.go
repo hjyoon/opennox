@@ -13,6 +13,31 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+func TestScrollListBoxReserveRowsPreservesSelection(t *testing.T) {
+	g := New(nil)
+	t.Cleanup(g.DestroyAll)
+	win := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 120, 40,
+		&WindowData{Style: StyleScrollListBox},
+		&ScrollListBoxData{Capacity: 1, LineHeight: 10, MultiSelect: 1})
+	AddScrollListBoxLine(win, "first")
+	win.DispatchWindowMessage(AsWindowEvent(EventListSetSelection, 0, 0))
+
+	ReserveScrollListBoxRows(win, 2)
+	AddScrollListBoxLine(win, "second")
+	d := scrollListBoxData(win)
+	if d.Capacity != 2 || d.ItemCount != 2 {
+		t.Fatalf("capacity and count = %d, %d, want 2, 2", d.Capacity, d.ItemCount)
+	}
+	if got := d.SelectionSlots(); !slices.Equal(got, []uint32{0, ^uint32(0)}) {
+		t.Fatalf("selection = %v, want only the first row", got)
+	}
+	for i, want := range []string{"first", "second"} {
+		if got := alloc.GoString16S(d.AllocatedRows()[i].Text[:]); got != want {
+			t.Fatalf("row %d = %q, want %q", i, got, want)
+		}
+	}
+}
+
 func TestScrollListBoxNativeEvents(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

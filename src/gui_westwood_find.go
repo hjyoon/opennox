@@ -63,9 +63,7 @@ func (st *westwoodLobbyScreen) showFindPage() {
 	if dialog == nil {
 		return
 	}
-	pos := dialog.Offs()
-	pos.X = (st.root.Size().X - dialog.Size().X) / 2
-	dialog.SetPos(pos)
+	centerWestwoodModalHorizontally(dialog, st.root.Size().X)
 
 	findPage := &westwoodFindPage{
 		lobby: st,

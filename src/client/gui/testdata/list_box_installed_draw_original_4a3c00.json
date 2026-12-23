@@ -1,0 +1,127 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "position": [
+    10,
+    15
+  ],
+  "size": [
+    52,
+    29
+  ],
+  "colors": [
+    65012704,
+    2080406528
+  ],
+  "cases": [
+    {
+      "name": "plain remains plain with image bit set",
+      "flags": 8,
+      "flagsAfter": 136,
+      "disabledSprite": 2,
+      "drawEntry": "004a3c50",
+      "fills": [
+        {
+          "color": 65012704,
+          "rect": [
+            10,
+            15,
+            52,
+            29
+          ]
+        }
+      ],
+      "sprites": []
+    },
+    {
+      "name": "image remains image with image bit cleared",
+      "flags": 136,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "drawEntry": "004a3fc0",
+      "fills": [],
+      "sprites": [
+        [
+          1,
+          10,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "image reads enabled bit after install",
+      "flags": 136,
+      "flagsAfter": 0,
+      "disabledSprite": 2,
+      "drawEntry": "004a3fc0",
+      "fills": [],
+      "sprites": [
+        [
+          2,
+          10,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "install again switches to image",
+      "flags": 8,
+      "flagsAfter": 136,
+      "disabledSprite": 2,
+      "reinstall": true,
+      "drawEntry": "004a3fc0",
+      "fills": [],
+      "sprites": [
+        [
+          1,
+          10,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "install again switches to plain",
+      "flags": 136,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "reinstall": true,
+      "drawEntry": "004a3c50",
+      "fills": [
+        {
+          "color": 65012704,
+          "rect": [
+            10,
+            15,
+            52,
+            29
+          ]
+        }
+      ],
+      "sprites": []
+    },
+    {
+      "name": "image stays fixed across clip callback",
+      "flags": 136,
+      "flagsAfter": 136,
+      "disabledSprite": 2,
+      "flagsAtClipSave": 0,
+      "drawEntry": "004a3fc0",
+      "fills": [],
+      "sprites": [
+        [
+          2,
+          10,
+          15
+        ]
+      ]
+    },
+    {
+      "name": "empty disabled slot skips sprite",
+      "flags": 136,
+      "flagsAfter": 0,
+      "disabledSprite": 0,
+      "drawEntry": "004a3fc0",
+      "fills": [],
+      "sprites": []
+    }
+  ]
+}

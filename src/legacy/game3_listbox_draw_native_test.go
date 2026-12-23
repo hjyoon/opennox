@@ -153,7 +153,7 @@ func TestGame3ListBoxDrawTextViewportUsesLegacyHeightByte(t *testing.T) {
 	item.Text[0] = 'A'
 	win.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
 
-	gui.ScrollListBoxDraw(win, win.DrawData())
+	win.Draw()
 	const x, beforeShortRow, withinShortRow = 13, 20, 28
 	const selectedColor = 0x001f
 	if got := frame.Pix[frame.PixOffset(x, beforeShortRow)]; got != selectedColor {

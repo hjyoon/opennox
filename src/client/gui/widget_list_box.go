@@ -1389,11 +1389,14 @@ const (
 	drawListBoxImage
 )
 
-func scrollListBoxDraw(win *Window, draw *WindowData) int {
-	return drawScrollListBox(win, draw, drawListBoxByFlags)
+func listBoxDrawModeForImage(imageBacked bool) listBoxDrawMode {
+	if imageBacked {
+		return drawListBoxImage
+	}
+	return drawListBoxPlain
 }
 
-func drawScrollListBox(win *Window, draw *WindowData, mode listBoxDrawMode) int {
+func drawScrollListBox(win *Window, draw *WindowData, mode listBoxDrawMode, fullTextHeight bool) int {
 	g := win.GUI()
 	r := g.Render()
 	if r == nil {
@@ -1475,7 +1478,7 @@ func drawScrollListBox(win *Window, draw *WindowData, mode listBoxDrawMode) int 
 	for i := range min(int(d.ItemCount), len(items)) {
 		item := &items[i]
 		end := int(item.ContentBottom)
-		lineH := int(item.renderedHeight(mode == drawListBoxByFlags)) + 1
+		lineH := int(item.renderedHeight(fullTextHeight)) + 1
 		start := end - lineH
 		if end <= int(d.ScrollOffset) || start > int(d.ScrollOffset)+int(d.ViewportHeight) {
 			continue
@@ -1547,19 +1550,15 @@ func fitListBoxSingleLine_4A3EEF(r *noxrender.NoxRender, face font.Face, units [
 	return nil
 }
 
-// ScrollListBoxDraw is the native-width list-box renderer.
+// ScrollListBoxDraw renders a list box directly using its current image flag.
 func ScrollListBoxDraw(win *Window, draw *WindowData) int {
-	return scrollListBoxDraw(win, draw)
+	return drawScrollListBox(win, draw, drawListBoxByFlags, true)
 }
 
 // ScrollListBoxDrawLegacy uses the selected PE32 drawing entry and byte-sized
 // row heights. GAME.EXE PE32 file offsets 0x0A3C50 and 0x0A3FC0.
 func ScrollListBoxDrawLegacy(win *Window, draw *WindowData, imageBacked bool) int {
-	mode := drawListBoxPlain
-	if imageBacked {
-		mode = drawListBoxImage
-	}
-	return drawScrollListBox(win, draw, mode)
+	return drawScrollListBox(win, draw, listBoxDrawModeForImage(imageBacked), false)
 }
 
 // ScrollListBoxInit restores the native-width callbacks on a list box. A few
@@ -1578,6 +1577,9 @@ func ScrollListBoxInit(win *Window) {
 // installListBoxCallbacks_4A3C00 enables the scroll-list input and draw paths.
 // GAME.EXE PE32 file offset 0x0A3C00.
 func installListBoxCallbacks_4A3C00(win *Window) {
+	mode := listBoxDrawModeForImage(win.Flags.Has(StatusImage))
 	win.SetInputProc(scrollListBoxProc)
-	win.SetDraw(scrollListBoxDraw)
+	win.SetDraw(func(win *Window, draw *WindowData) int {
+		return drawScrollListBox(win, draw, mode, true)
+	})
 }

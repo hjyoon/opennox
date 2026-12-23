@@ -10672,7 +10672,7 @@
       "address": "0x004A3C00",
       "size": 80,
       "sha256": "5ce59a949a8c8300e3c73a3becd19d735fbc4b44115dd10d72d5cc70ee7681a0",
-      "purpose": "Installs the image or plain rendering callback and the input callback for the selected single or multiple selection mode. PE32 file offset 0x0A3C00."
+      "purpose": "Registers a specific plain or image rendering callback using the current window image flag, and a specific input callback using the supplied options' selection field. The registered callback addresses remain until they are set again. PE32 file offset 0x0A3C00."
     },
     {
       "name": "nox_xxx_wndListboxDrawNoImage_4A3C50",

@@ -19,7 +19,7 @@ func addServerRosterPlayer_457140(netCode uint32, name *uint16) int32 {
 	if root == nil || name == nil {
 		return 0
 	}
-	list := serverOptionChild(root, 10501)
+	list := serverOptionChild(root, serverRosterPlayerListID)
 	if list == nil {
 		return 0
 	}
@@ -47,7 +47,7 @@ func removeServerRosterPlayer_456DF0(netCode uint32) int32 {
 	if index < 0 {
 		return -1
 	}
-	list := serverOptionChild(root, 10501)
+	list := serverOptionChild(root, serverRosterPlayerListID)
 	return int32(ownedServerWindowEvent(list, 16398, uintptr(index), 0))
 }
 

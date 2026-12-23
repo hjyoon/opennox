@@ -10,6 +10,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	serverRosterPlayerListID = 10501
+	serverRosterTeamListID   = 10502
+	serverRosterAssignTeamID = 10503
+	serverRosterJoinTeamID   = 10507
+	serverRosterRenameTeamID = 10509
+)
+
 var serverRosterProcC, serverRosterDrawC unsafe.Pointer
 
 func openServerRoster(parent *gui.Window) *gui.Window {
@@ -37,8 +45,8 @@ func openServerRoster(parent *gui.Window) *gui.Window {
 	if serverRosterProcC != nil {
 		root.SetMessageProcC(serverRosterProcC)
 	}
-	serverWindows.removeTeam = root.ChildByID(10507)
-	serverWindows.renameTeam = root.ChildByID(10509)
+	serverWindows.joinTeam = root.ChildByID(serverRosterJoinTeamID)
+	serverWindows.renameTeam = root.ChildByID(serverRosterRenameTeamID)
 	root.SetParent(parent)
 	if serverRosterDrawC != nil {
 		root.SetDrawC(serverRosterDrawC)
@@ -48,8 +56,8 @@ func openServerRoster(parent *gui.Window) *gui.Window {
 	accessListNativeClear416720(&serverRoster.players)
 	accessListNativeClear416720(&serverRoster.teams)
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
-	configureServerListScrollbar(root, root.ChildByID(10501), 10517, 10515, 10516, slider, lit)
-	configureServerListScrollbar(root, root.ChildByID(10502), 10520, 10518, 10519, slider, lit)
+	configureServerListScrollbar(root, root.ChildByID(serverRosterPlayerListID), 10517, 10515, 10516, slider, lit)
+	configureServerListScrollbar(root, root.ChildByID(serverRosterTeamListID), 10520, 10518, 10519, slider, lit)
 	refreshServerRoster_456500()
 	if title := root.ChildByID(10504); title != nil && noxflags.HasGame(noxflags.GameModeChat) {
 		text := loadLocalizedString("Title1", serverPlayersStringsFile)
@@ -63,7 +71,7 @@ func serverRosterSelectedName(index int32, out *uint16) *uint16 {
 	if out == nil || root == nil || index < 0 {
 		return nil
 	}
-	view := root.ChildByID(10502)
+	view := root.ChildByID(serverRosterTeamListID)
 	row := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(view, 16406, uintptr(index), 0)))
 	if row == nil {
 		return nil
@@ -90,18 +98,18 @@ func selectedServerRosterTeam(index int32) (*server.Team, bool) {
 func updateServerRosterButtons(teams *gui.Window) {
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	selected := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
-	remove, rename := serverWindows.removeTeam, serverWindows.renameTeam
+	join, rename := serverWindows.joinTeam, serverWindows.renameTeam
 	if selected < 0 || noxflags.HasGame(noxflags.GameClanLadder) || settings == nil || int16(settings.GameFlags) < 0 {
-		remove.SetEnabled(false)
+		join.SetEnabled(false)
 		rename.SetEnabled(false)
 	} else {
 		if noxflags.HasGame(noxflags.GameHost) {
 			rename.SetEnabled(true)
 		}
-		remove.SetEnabled(noxflags.HasGame(noxflags.GameModeChat) || memmap.Uint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54) == 0)
+		join.SetEnabled(noxflags.HasGame(noxflags.GameModeChat) || memmap.Uint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54) == 0)
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) {
-		remove.SetEnabled(false)
+		join.SetEnabled(false)
 	}
 }
 
@@ -115,7 +123,7 @@ func assignServerRosterPlayers(root, teams *gui.Window) {
 		if !ok {
 			return
 		}
-		players := root.ChildByID(10501)
+		players := root.ChildByID(serverRosterPlayerListID)
 		if players == nil {
 			return
 		}
@@ -140,7 +148,7 @@ func assignServerRosterPlayers(root, teams *gui.Window) {
 		}
 	}
 	ownedServerWindowEvent(teams, 16403, ^uintptr(0), 0)
-	ownedServerWindowEvent(root.ChildByID(10501), 16403, ^uintptr(0), 0)
+	ownedServerWindowEvent(root.ChildByID(serverRosterPlayerListID), gui.EventListSetSelection, ^uintptr(0), 0)
 }
 
 func serverRosterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -156,7 +164,7 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 	if root == nil || sender == nil {
 		return
 	}
-	if event == 16400 && sender.ID() == 10502 {
+	if event == gui.EventListSelection && sender.ID() == serverRosterTeamListID {
 		updateServerRosterButtons(sender)
 	}
 	if event != 16391 && event != 16400 {
@@ -165,12 +173,12 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 	id := sender.ID()
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
-	case 10509:
+	case serverRosterRenameTeamID:
 		prompt := alloc.GoString16(loadLocalizedString("NewName", serverPlayersStringsFile))
 		title := alloc.GoString16(loadLocalizedString("Rename", serverPlayersStringsFile))
 		OpenModalDialog_449A10(root, title, prompt, gui.DialogFlags(163), nil, nil)
-	case 10507, 4001:
-		teams := root.ChildByID(10502)
+	case serverRosterJoinTeamID, 4001:
+		teams := root.ChildByID(serverRosterTeamListID)
 		if teams == nil {
 			return
 		}
@@ -179,7 +187,7 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 		if !ok {
 			return
 		}
-		if id == 10507 {
+		if id == serverRosterJoinTeamID {
 			if team != nil {
 				joinServerRosterTeam_456BB0(team)
 			}
@@ -189,7 +197,7 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 				renameServerRosterTeam_418CD0(team, name)
 			}
 		}
-	case 10503:
-		assignServerRosterPlayers(root, root.ChildByID(10502))
+	case serverRosterAssignTeamID:
+		assignServerRosterPlayers(root, root.ChildByID(serverRosterTeamListID))
 	}
 }

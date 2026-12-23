@@ -44,27 +44,28 @@ func drawServerTabBackground(win *gui.Window, data *gui.WindowData, requireImage
 }
 
 func drawServerRoster_456640(win *gui.Window, draw *gui.WindowData) int {
-	root := serverWindows.players
-	if win == nil || draw == nil || root == nil {
+	if win == nil || draw == nil || serverWindows.players == nil {
 		return 0
 	}
-	drawServerTabBackground(win, draw, true)
+	drawServerTabBackground(win, draw, false)
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameClanLadder) && privateChatTeamsEnabled_40A740() == 0 {
-		teams, assign := root.ChildByID(10502), root.ChildByID(10503)
-		if teams == nil || assign == nil {
+		teams := serverWindows.players.ChildByID(serverRosterTeamListID)
+		if teams == nil {
 			return 1
 		}
-		if int32(ownedServerWindowEvent(teams, 16404, 0, 0)) < 0 {
-			assign.SetEnabled(false)
-		} else {
-			players := root.ChildByID(10501)
-			selected := (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, 16404, 0, 0)))
-			assign.SetEnabled(selected != nil && *selected >= 0)
+		// GAME.EXE reads the live roster after each selection callback.
+		var selectedPlayers *int32
+		if int32(ownedServerWindowEvent(teams, gui.EventListGetSelection, 0, 0)) >= 0 {
+			players := serverWindows.players.ChildByID(serverRosterPlayerListID)
+			selectedPlayers = (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, gui.EventListGetSelection, 0, 0)))
+		}
+		if assign := serverWindows.players.ChildByID(serverRosterAssignTeamID); assign != nil {
+			assign.SetEnabled(selectedPlayers != nil && *selectedPlayers >= 0)
 		}
 	}
-	teams := root.ChildByID(10502)
-	if teams != nil && int32(ownedServerWindowEvent(teams, 16404, 0, 0)) < 0 {
-		serverWindows.removeTeam.SetEnabled(false)
+	teams := serverWindows.players.ChildByID(serverRosterTeamListID)
+	if teams != nil && int32(ownedServerWindowEvent(teams, gui.EventListGetSelection, 0, 0)) < 0 {
+		serverWindows.joinTeam.SetEnabled(false)
 		serverWindows.renameTeam.SetEnabled(false)
 	}
 	return 1

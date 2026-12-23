@@ -58,7 +58,7 @@ func addServerRosterTeam_457230(name *uint16) uintptr {
 	if root == nil || name == nil {
 		return 0
 	}
-	list := serverOptionChild(root, 10502)
+	list := serverOptionChild(root, serverRosterTeamListID)
 	if list == nil {
 		return 0
 	}
@@ -88,7 +88,7 @@ func removeServerRosterTeam_456EA0(name *uint16) int {
 	if root == nil {
 		return 0
 	}
-	list := serverOptionChild(root, 10502)
+	list := serverOptionChild(root, serverRosterTeamListID)
 	if list == nil {
 		return 0
 	}
@@ -124,7 +124,7 @@ func resetServerRosterTeams_456FA0() int {
 		return 0
 	}
 	clearServerRosterList(&serverRoster.teams)
-	serverWindows.removeTeam.SetEnabled(false)
+	serverWindows.joinTeam.SetEnabled(false)
 	serverWindows.renameTeam.SetEnabled(false)
 	return refreshServerRoster_456500()
 }
@@ -134,7 +134,7 @@ func refreshServerRoster_456500() int {
 	if root == nil {
 		return 0
 	}
-	players, teams := serverOptionChild(root, 10501), serverOptionChild(root, 10502)
+	players, teams := serverOptionChild(root, serverRosterPlayerListID), serverOptionChild(root, serverRosterTeamListID)
 	if players == nil || teams == nil {
 		return 0
 	}
@@ -142,7 +142,7 @@ func refreshServerRoster_456500() int {
 	ownedServerWindowEvent(teams, 16399, 0, 0)
 	clearServerRosterList(&serverRoster.players)
 	clearServerRosterList(&serverRoster.teams)
-	serverWindows.removeTeam.SetEnabled(false)
+	serverWindows.joinTeam.SetEnabled(false)
 	serverWindows.renameTeam.SetEnabled(false)
 	world := GetServer().S()
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
@@ -168,7 +168,7 @@ func colorServerRosterPlayer_4571A0(playerNetCode, teamID uint32) int {
 		return 0
 	}
 	var data *gui.ScrollListBoxData
-	if list := serverOptionChild(root, 10501); list != nil {
+	if list := serverOptionChild(root, serverRosterPlayerListID); list != nil {
 		data = (*gui.ScrollListBoxData)(list.WidgetData)
 	}
 	index := findServerRosterPlayer_456E40(playerNetCode, false)

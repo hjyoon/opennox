@@ -25,9 +25,9 @@ type serverWindowState struct {
 	spellFilter  *gui.Window
 	spellNames   *gui.Window
 	spellClasses *gui.Window
-	players      *gui.Window
-	removeTeam   *gui.Window
-	renameTeam   *gui.Window
+	players      *gui.Window // GAME.EXE 006D3A48.
+	joinTeam     *gui.Window // GAME.EXE 006D3A4C.
+	renameTeam   *gui.Window // GAME.EXE 006D3A50.
 	options      *gui.Window // GAME.EXE 006D3D70, assigned at 00457596.
 	ctfHUD       *gui.Window // GAME.EXE 006D39F8, read at 00455A11.
 	flagballHUD  *gui.Window // GAME.EXE 006D3A18, read at 00455F21.

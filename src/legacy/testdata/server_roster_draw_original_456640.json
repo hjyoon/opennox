@@ -1,0 +1,662 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "width": 48,
+  "height": 40,
+  "cases": [
+    {
+      "name": "host_selected_team_and_player",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "team_without_player_disables_assign",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": -1,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 553918724,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "809a815669dabb4fa9b4d75baeb1b8973c22b9cb11e01d3eb0923e8f4b630050",
+      "events": [
+        "dim",
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "no_team_disables_all_team_actions",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        -1,
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "team_a"
+      ],
+      "after": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "first_selection_negative_second_positive",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        -1,
+        2
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "team_a"
+      ],
+      "after": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "first_selection_positive_second_negative",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        2,
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "client_read_keeps_assign",
+      "gameFlags": 2,
+      "privateChat": false,
+      "teamA": [
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "clan_ladder_skips_assignment",
+      "gameFlags": 32769,
+      "privateChat": false,
+      "teamA": [
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "individual_ladder_reads_assignment",
+      "gameFlags": 16385,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "private_chat_skips_assignment",
+      "gameFlags": 129,
+      "privateChat": true,
+      "teamA": [
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "missing_image_still_dispatches",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": true,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "imagePosition": [
+        7,
+        8
+      ],
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "image",
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "clipped_dimmed_panel",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 637535336,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": true,
+      "stride": 49,
+      "clip": [
+        12,
+        8,
+        23,
+        18
+      ],
+      "frameSHA256": "0ad4e043f23d4c085d3b4fd22856963a471b106cf3db4308cec8bf8d4dd0401c",
+      "events": [
+        "dim",
+        "team_a",
+        "player_a",
+        "team_a"
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "team_selection_switches_to_live_roster",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        -1
+      ],
+      "playerA": -1,
+      "playerB": 4,
+      "swapOn": "team_a",
+      "initial": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "player_b",
+        "team_b"
+      ],
+      "after": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "player_selection_switches_assign_and_final_team",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        0,
+        0
+      ],
+      "teamB": [
+        -1
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "player_a",
+      "initial": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "player_a",
+        "team_b"
+      ],
+      "after": [
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "negative_team_selection_switches_assign",
+      "gameFlags": 1,
+      "privateChat": false,
+      "teamA": [
+        -1
+      ],
+      "teamB": [
+        0,
+        0
+      ],
+      "playerA": 3,
+      "playerB": 4,
+      "swapOn": "team_a",
+      "initial": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "image": false,
+      "panelColor": 2147483648,
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "alphaEnabled": false,
+      "stride": 48,
+      "clip": null,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "events": [
+        "team_a",
+        "team_b"
+      ],
+      "after": [
+        true,
+        false,
+        true,
+        true
+      ]
+    }
+  ]
+}

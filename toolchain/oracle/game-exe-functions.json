@@ -4186,6 +4186,13 @@
       "purpose": "the contiguous PE32 server-player GUI cluster covering window and callback setup, two adjacent 12-byte list heads, player and team 72-byte records, draw and event handlers, local assignment, list mutation, color updates, the no-op 00457340 stub, team-ID remapping, and refresh through 004573AF"
     },
     {
+      "name": "drawServerRoster_456640",
+      "address": "0x00456640",
+      "size": 381,
+      "sha256": "6766fd2585a55e42f63ccfd267c64a294f1066b6625d02a5f0edaf4140846418",
+      "purpose": "Dispatches the roster background and re-reads the active roster after each selection callback before updating Assign, Join and Rename."
+    },
+    {
       "name": "serverRosterTeamColor_457120",
       "address": "0x00457120",
       "size": 25,

@@ -34,7 +34,7 @@ func updateServerRosterTeamName_457010(team *server.Team, name *uint16) int32 {
 		}
 	}
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	teams := serverOptionChild(root, 10502)
+	teams := serverOptionChild(root, serverRosterTeamListID)
 	if teams == nil {
 		return 0
 	}

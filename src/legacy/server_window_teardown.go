@@ -82,7 +82,7 @@ func clearServerRosterWindows(destroy bool) {
 	}
 	clearServerRosterList(&serverRoster.players)
 	clearServerRosterList(&serverRoster.teams)
-	serverWindows.players, serverWindows.removeTeam, serverWindows.renameTeam = nil, nil, nil
+	serverWindows.players, serverWindows.joinTeam, serverWindows.renameTeam = nil, nil, nil
 }
 
 func Nox_xxx_guiServerOptionsHide_4597E0(save int) { closeServerOptionsWindow_4597E0(int32(save) != 0) }

@@ -2559,7 +2559,7 @@
       "address": "0x00438EF0",
       "size": 351,
       "sha256": "d7a18b52770e4566cd4a4da6e486f6702145051e7ffc0e8996878d7db95ceb7e",
-      "purpose": "Handles mouse wheel events for the games list and columns, and forwards both event payload words to the original list box input procedure for other pointer events. PE32 file offset 0x038EF0."
+      "purpose": "Handles wheel events for the games list and columns. For other events, calls the single-selection input at 004A28E0 with both payload words. PE32 file offset 0x038EF0."
     },
     {
       "name": "handleLobbyGameListEvent_439050",
@@ -12639,7 +12639,7 @@
       "address": "0x004C3A60",
       "size": 48,
       "sha256": "a9969b4238ec1cb44069f0e7d2faaa684de062e90139ad9b82d778c03c886fb2",
-      "purpose": "the in-game input-config binding-list window procedure, which suppresses events 19 and 20 and forwards the remaining callback words, plus its NOP alignment"
+      "purpose": "The in-game key column input and its padding. Wheel events 19 and 20 return unhandled for the parent. Other inputs call the single-selection entry at 004A28E0."
     },
     {
       "name": "sub_4C3A90_event_cluster",
@@ -13234,7 +13234,7 @@
       "address": "0x004CC140",
       "size": 48,
       "sha256": "747eba0aa5100d8b5bad7d4a5b3d3ef7cdf28474c0f8277c97a8df7bff83837e",
-      "purpose": "the shell input-config binding-list window procedure, which suppresses events 19 and 20 and forwards the remaining callback words, plus its NOP alignment"
+      "purpose": "The shell key column input and its padding. Wheel events 19 and 20 return unhandled for the parent. Other inputs call the single-selection entry at 004A28E0."
     },
     {
       "name": "sub_4CC170_event_cluster",

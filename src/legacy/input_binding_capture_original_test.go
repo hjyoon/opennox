@@ -13,6 +13,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -31,6 +32,86 @@ type inputCaptureTestServer struct {
 }
 
 func (s inputCaptureTestServer) S() *server.Server { return s.core }
+
+func TestBindingKeyColumnPassesOriginalSingleInput4C3A60(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name, Address string
+			MultiSelect   uint32
+			Response      int
+			Selection     int
+			Notifications [][2]int
+		}
+	}
+	raw, err := os.ReadFile("../testdata/lobby_list_input_original_438ef0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original {
+		t.Fatal("missing original binding list input fixture")
+	}
+
+	tested := 0
+	for _, tc := range fixture.Cases {
+		var callback unsafe.Pointer
+		switch tc.Address {
+		case "004c3a60":
+			callback = inputBindingABI.gameKeyColumnProc_4C3A60
+		case "004cc140":
+			callback = inputBindingABI.shellKeyColumnProc_4CC140
+		default:
+			continue
+		}
+		tested++
+		t.Run(tc.Name, func(t *testing.T) {
+			g := gui.NewHigh(nil)
+			t.Cleanup(g.DestroyAll)
+			var column *gui.Window
+			var notifications [][2]int
+			owner := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 200, 100, func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
+				if e.EventCode() == gui.EventListSelection {
+					window, row := e.EventArgsC()
+					if window != uintptr(column.C()) {
+						t.Errorf("notification sent column %#x, want %p", window, column.C())
+					}
+					notifications = append(notifications, [2]int{e.EventCode(), int(int32(row))})
+				}
+				return nil
+			})
+			draw := gui.WindowData{Style: gui.StyleScrollListBox, Window: owner}
+			column = gui.NewScrollListBoxRaw(g, owner, gui.StatusEnabled, 10, 15, 52, 21, &draw,
+				&gui.ScrollListBoxData{Capacity: 4, LineHeight: 9})
+			if column == nil {
+				t.Fatal("could not create binding key column")
+			}
+			for range 3 {
+				gui.AddScrollListBoxLine(column, "row")
+			}
+			column.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
+			column.SetInputProcC(callback)
+			data := (*gui.ScrollListBoxData)(column.WidgetData)
+			data.MultiSelect = tc.MultiSelect
+			for _, wheel := range []input.MouseStateCode{input.NOX_MOUSE_WHEEL_UP, input.NOX_MOUSE_WHEEL_DOWN} {
+				if got := gui.EventRespInt(column.DispatchInputEvent(&gui.WindowMouseState{State: wheel})); got != 0 {
+					t.Errorf("column consumed wheel event %d with response %d", wheel, got)
+				}
+			}
+			got := gui.EventRespInt(column.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyDown, Pressed: true}))
+			if got != tc.Response || gui.ScrollListBoxSelection(column) != tc.Selection || !slices.Equal(notifications, tc.Notifications) {
+				t.Errorf("response %d, selection %d and notifications %v, want %d, %d and %v",
+					got, gui.ScrollListBoxSelection(column), notifications, tc.Response, tc.Selection, tc.Notifications)
+			}
+		})
+	}
+	if tested != 2 {
+		t.Fatalf("tested %d binding key columns, want 2", tested)
+	}
+}
 
 func TestInputBindingCaptureUsesOriginalListState(t *testing.T) {
 	type open struct {

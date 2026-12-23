@@ -1,0 +1,65 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "network room list",
+      "address": "00438ef0",
+      "multiSelect": 1,
+      "response": 1,
+      "selection": 1,
+      "notifications": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "in-game binding key column",
+      "address": "004c3a60",
+      "multiSelect": 1,
+      "response": 1,
+      "selection": 1,
+      "notifications": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "shell binding key column",
+      "address": "004cc140",
+      "multiSelect": 1,
+      "response": 1,
+      "selection": 1,
+      "notifications": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Westwood lobby reads single mode",
+      "address": "00447bf0",
+      "multiSelect": 0,
+      "response": 1,
+      "selection": 1,
+      "notifications": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Westwood lobby reads multiple mode",
+      "address": "00447bf0",
+      "multiSelect": 1,
+      "response": 0,
+      "selection": null,
+      "notifications": []
+    }
+  ]
+}

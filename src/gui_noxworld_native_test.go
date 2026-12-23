@@ -1,13 +1,16 @@
 package opennox
 
 import (
+	"encoding/json"
 	"fmt"
 	"image"
 	"net/netip"
+	"os"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/lobby"
 
 	"github.com/opennox/opennox/v1/client"
@@ -19,6 +22,81 @@ import (
 )
 
 func noxWorldTestLocalize(id string) string { return "[" + id + "]" }
+
+func TestNoxWorldAndWestwoodListInputMatchesOriginal438EF0(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name, Address string
+			MultiSelect   uint32
+			Response      int
+			Selection     *int
+			Notifications [][2]int
+		}
+	}
+	raw, err := os.ReadFile("testdata/lobby_list_input_original_438ef0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original {
+		t.Fatal("missing original lobby list input fixture")
+	}
+
+	tested := 0
+	for _, tc := range fixture.Cases {
+		if tc.Address != "00438ef0" && tc.Address != "00447bf0" {
+			continue
+		}
+		tested++
+		t.Run(tc.Name, func(t *testing.T) {
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			var list *gui.Window
+			var notifications [][2]int
+			owner := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 200, 100, func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
+				if e.EventCode() == gui.EventListSelection {
+					window, row := e.EventArgsC()
+					if window != uintptr(list.C()) {
+						t.Errorf("notification sent list %#x, want %p", window, list.C())
+					}
+					notifications = append(notifications, [2]int{e.EventCode(), int(int32(row))})
+				}
+				return nil
+			})
+			draw := gui.WindowData{Style: gui.StyleScrollListBox, Window: owner}
+			list = gui.NewScrollListBoxRaw(g, owner, gui.StatusEnabled, 10, 15, 52, 21, &draw,
+				&gui.ScrollListBoxData{Capacity: 4, LineHeight: 9})
+			if list == nil {
+				t.Fatal("could not create list box")
+			}
+			for range 3 {
+				gui.AddScrollListBoxLine(list, "row")
+			}
+			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
+			if tc.Address == "00438ef0" {
+				st := &noxWorldNativeState{root: owner, list: list}
+				list.SetInputProc(st.listInput)
+			} else {
+				list.SetInputProc(westwoodLobbyListInput)
+			}
+			(*gui.ScrollListBoxData)(list.WidgetData).MultiSelect = tc.MultiSelect
+			got := gui.EventRespInt(list.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyDown, Pressed: true}))
+			if got != tc.Response || !slices.Equal(notifications, tc.Notifications) {
+				t.Errorf("response %d and notifications %v, want %d and %v", got, notifications, tc.Response, tc.Notifications)
+			}
+			if tc.Selection != nil && gui.ScrollListBoxSelection(list) != *tc.Selection {
+				t.Errorf("selected row %d, want %d", gui.ScrollListBoxSelection(list), *tc.Selection)
+			}
+		})
+	}
+	if tested != 3 {
+		t.Fatalf("tested %d lobby list inputs, want 3", tested)
+	}
+}
 
 func TestNoxWorldWheelScrollsAllColumns(t *testing.T) {
 	g := gui.New(nil)

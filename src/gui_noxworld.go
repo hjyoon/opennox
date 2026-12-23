@@ -544,7 +544,7 @@ func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gu
 	case int(input.NOX_MOUSE_WHEEL_DOWN):
 		arrow = st.down
 	default:
-		return gui.ScrollListBoxProc(win, ev)
+		return gui.ScrollListBoxInput_4A28E0(win, ev, false)
 	}
 	st.root.DispatchWindowMessage(&WindowControlActivated{Control: arrow})
 	// GAME.EXE 438EF0 lets the event reach the master list after the column.

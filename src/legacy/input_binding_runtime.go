@@ -572,7 +572,8 @@ func handleBindingKeyColumn(column *gui.Window, eventCode int32, valueWord, deta
 	if eventCode == int32(input.NOX_MOUSE_WHEEL_UP) || eventCode == int32(input.NOX_MOUSE_WHEEL_DOWN) {
 		return 0
 	}
-	return int32(gui.EventRespInt(gui.ScrollListBoxProc(column, gui.AsWindowEvent(int(eventCode), valueWord, detailWord))))
+	event := gui.AsWindowEvent(int(eventCode), valueWord, detailWord)
+	return int32(gui.EventRespInt(gui.ScrollListBoxInput_4A28E0(column, event, false)))
 }
 
 func dispatchInputBindingRootEvent(handleEvent func(int, int, unsafe.Pointer, int) int, window *gui.Window, eventCode int32, senderWord, eventData uintptr) int32 {

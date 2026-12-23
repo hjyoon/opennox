@@ -76,6 +76,24 @@ func (d *ScrollListBoxData) AllocatedRows() []ScrollListBoxItem {
 	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 
+// ReflowRows_4A3A70 rebuilds the cumulative row bottoms and content height.
+// Stock lists read the row count as a signed word and use the stored height
+// byte. Text-only lists use the full count and height.
+// GAME.EXE PE32 file offset 0x0A3A70.
+func (d *ScrollListBoxData) ReflowRows_4A3A70(textOnly bool) {
+	items := d.AllocatedRows()
+	rowCount := int(int16(d.ItemCount))
+	if textOnly {
+		rowCount = int(d.ItemCount)
+	}
+	var contentHeight uint32
+	for row := range min(rowCount, len(items)) {
+		contentHeight += items[row].renderedHeight(textOnly) + 1
+		items[row].ContentBottom = contentHeight
+	}
+	d.ContentHeight = contentHeight
+}
+
 type scrollListBoxExt struct {
 	selection     int
 	textOnly      bool
@@ -667,25 +685,14 @@ func reflowScrollListBox_4A3A70(win *Window, alignToRow bool) {
 	if list == nil {
 		return
 	}
-	items := list.AllocatedRows()
-	textOnly := scrollListBoxIsText(win)
-	rowCount := int(int16(list.ItemCount))
-	if textOnly {
-		rowCount = int(list.ItemCount)
-	}
-	var total uint32
-	for row := range min(rowCount, len(items)) {
-		total += items[row].renderedHeight(textOnly) + 1
-		items[row].ContentBottom = total
-	}
-	list.ContentHeight = total
+	list.ReflowRows_4A3A70(scrollListBoxIsText(win))
 	if alignToRow {
 		UpdateListBoxScroll_4A2D10(list, 0, true)
 		return
 	}
 	// Text viewports and resizes keep a bounded pixel offset.
 	if slider := scrollListBoxWindow(list.ScrollSlider); slider != nil {
-		maximum := max(int(total)-int(list.ViewportHeight)+3, 0)
+		maximum := max(int(list.ContentHeight)-int(list.ViewportHeight)+3, 0)
 		slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetRange, 0, uintptr(maximum)))
 	}
 	scrollListBoxSetScroll(win, int(list.ScrollOffset))

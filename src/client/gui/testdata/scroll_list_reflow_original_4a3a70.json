@@ -1,0 +1,212 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "measure stored low-byte heights",
+      "heights": [
+        2702250247,
+        3139576334,
+        4277075989,
+        284
+      ],
+      "initialBottoms": [
+        4,
+        12,
+        20,
+        40
+      ],
+      "itemCount": 4,
+      "offset": 0,
+      "viewport": 21,
+      "content": 40,
+      "result": {
+        "offset": 0,
+        "content": 74,
+        "count": 4,
+        "maximum": 56,
+        "scaleBits": 1070446299,
+        "sliderValues": [
+          56
+        ],
+        "thumbY": 0,
+        "value": 56,
+        "bottoms": [
+          8,
+          23,
+          45,
+          74
+        ]
+      }
+    },
+    {
+      "name": "align using the new cumulative heights",
+      "heights": [
+        3,
+        7,
+        9,
+        10
+      ],
+      "initialBottoms": [
+        5,
+        16,
+        32,
+        64
+      ],
+      "itemCount": 4,
+      "offset": 21,
+      "viewport": 13,
+      "content": 64,
+      "result": {
+        "offset": 13,
+        "content": 33,
+        "count": 4,
+        "maximum": 23,
+        "scaleBits": 1081765709,
+        "sliderValues": [
+          10
+        ],
+        "thumbY": 50,
+        "value": 10,
+        "bottoms": [
+          4,
+          12,
+          22,
+          33
+        ]
+      }
+    },
+    {
+      "name": "empty list resets content and scroll",
+      "heights": [
+        3,
+        7
+      ],
+      "initialBottoms": [
+        5,
+        16
+      ],
+      "itemCount": 0,
+      "offset": 17,
+      "viewport": 13,
+      "content": 45,
+      "result": {
+        "offset": 0,
+        "content": 0,
+        "count": 0,
+        "maximum": 0,
+        "scaleBits": 2139095040,
+        "sliderValues": [
+          0
+        ],
+        "thumbY": 0,
+        "value": 0,
+        "bottoms": [
+          5,
+          16
+        ]
+      }
+    },
+    {
+      "name": "high bit of row count prevents measuring rows",
+      "heights": [
+        3,
+        7
+      ],
+      "initialBottoms": [
+        5,
+        16
+      ],
+      "itemCount": 32768,
+      "capacity": 32768,
+      "offset": 17,
+      "viewport": 13,
+      "content": 45,
+      "result": {
+        "offset": 0,
+        "content": 0,
+        "count": 32768,
+        "maximum": 0,
+        "scaleBits": 2139095040,
+        "sliderValues": [
+          0
+        ],
+        "thumbY": 0,
+        "value": 0,
+        "bottoms": [
+          5,
+          16
+        ]
+      }
+    },
+    {
+      "name": "measure only populated rows",
+      "heights": [
+        511,
+        65408,
+        4288788992,
+        7
+      ],
+      "initialBottoms": [
+        5,
+        16,
+        32,
+        64
+      ],
+      "itemCount": 3,
+      "offset": 0,
+      "viewport": 21,
+      "content": 64,
+      "result": {
+        "offset": 0,
+        "content": 386,
+        "count": 3,
+        "maximum": 368,
+        "scaleBits": 1048211277,
+        "sliderValues": [
+          368
+        ],
+        "thumbY": 0,
+        "value": 368,
+        "bottoms": [
+          256,
+          385,
+          386,
+          64
+        ]
+      }
+    },
+    {
+      "name": "align measured rows with no slider",
+      "heights": [
+        5,
+        10,
+        15
+      ],
+      "initialBottoms": [
+        4,
+        8,
+        12
+      ],
+      "itemCount": 3,
+      "offset": 7,
+      "viewport": 21,
+      "content": 12,
+      "noSlider": true,
+      "result": {
+        "offset": 7,
+        "content": 33,
+        "count": 3,
+        "maximum": 0,
+        "scaleBits": 0,
+        "sliderValues": [],
+        "thumbY": 7,
+        "value": 0,
+        "bottoms": [
+          6,
+          17,
+          33
+        ]
+      }
+    }
+  ]
+}

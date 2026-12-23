@@ -10616,7 +10616,7 @@
       "address": "0x004A3A70",
       "size": 78,
       "sha256": "2fd3e5fc7b195af6f053152c1f1ac3dc91a771c6abc7a30d3bf1c53dd28710bc",
-      "purpose": "Adds each row height byte at PE32 item offset 0x208 and one pixel of spacing. Updates the cumulative row bottoms and content height, then calls 004A2D10 with delta zero and viewport alignment enabled. PE32 file offset 0x0A3A70."
+      "purpose": "Reads the populated row count as a signed word and adds each row height byte at PE32 item offset 0x208 and one pixel of spacing. Updates the cumulative row bottoms and content height, then calls 004A2D10 with delta zero and viewport alignment enabled. PE32 file offset 0x0A3A70."
     },
     {
       "name": "nox_xxx_wndListBoxAddLine_4A3AC0",

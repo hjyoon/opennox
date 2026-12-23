@@ -43,13 +43,7 @@ func nox_xxx_wndListBox_4A3A70(w *C.nox_window) C.int {
 	if d == nil || d.Items == nil || d.ItemCount > d.Capacity {
 		return 0
 	}
-	var total uint32
-	items := d.AllocatedRows()
-	for i := 0; i < int(d.ItemCount); i++ {
-		total += uint32(uint8(items[i].LineHeight)) + 1
-		items[i].ContentBottom = total
-	}
-	d.ContentHeight = total
+	d.ReflowRows_4A3A70(false)
 	return nox_xxx_wndListBox_4A2D10(w, 0, 1)
 }
 

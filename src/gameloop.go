@@ -495,30 +495,19 @@ func (c *Client) runClientFrame(timing *frameTiming) bool {
 			timing.reset()
 		}
 		c.resetClientFramePacing()
-		if done, err := c.pollMapDownload_4AB609(false); !done {
-			return true
-		} else if err != nil {
-			log.Println(err)
-			mainloopContinue = false
-			menuOrHostLoopEnabled_59DC10 = false
-			if debugMainloop {
-				log.Println("mapDownloadLoop exit")
-			}
-			return false
-		}
-	} else if err := c.changeClientMap_43DEB0(); err != nil {
-		if err != ErrMapDownload {
-			gameLog.Println("change game map:", err)
-		}
-		if c.mapsend.Downloading() {
-			return true
-		}
+	}
+	mapReady, err := c.changeClientMap_43DEB0()
+	if err != nil {
+		gameLog.Println("change game map:", err)
 		mainloopContinue = false
 		menuOrHostLoopEnabled_59DC10 = false
 		if debugMainloop {
 			log.Println("nox_xxx_gameChangeMap_43DEB0 exit")
 		}
 		return false
+	}
+	if !mapReady {
+		return true
 	}
 	c.prepareFrameLimit()
 	c.processInput()

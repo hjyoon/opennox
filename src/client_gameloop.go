@@ -33,14 +33,13 @@ func (c *Client) drawAndPresent() {
 
 // beginClientMapDownload_4AB5E0 opens the progress dialog and starts the
 // transfer loop. GAME.EXE PE32 file offset 0xAB5E0.
-func (c *Client) beginClientMapDownload_4AB5E0() {
+func (c *Client) beginClientMapDownload_4AB5E0() (bool, error) {
 	c.clearClientMapState_467DF0(true)
 	c.ShowMapDownloadDialog_4CC770()
+	c.mapsend.useUDPTransfer = true
 	c.mapsend.setDownloadInProgress_4AB560(true)
 	c.mapsend.setCanLoadDownloadedMap_4AB570(true)
-	if _, err := c.pollMapDownload_4AB609(true); err != nil {
-		c.mapsend.log.Error("download failed", "err", err)
-	}
+	return c.pollMapDownload_4AB609(true)
 }
 
 const (
@@ -52,14 +51,14 @@ const (
 // GAME.EXE PE32 file offset 0xAB609.
 func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	if !c.mapsend.Downloading() {
-		return true, c.finishClientMapDownload_4AB6C5()
+		return c.finishClientMapDownload_4AB6C5(nil)
 	}
 
 	c.srv.SetRateLimit(mapDownloadFrameRate_4AB609)
 	c.processInput()
 	processClientNetworkFrame_43CCA0()
 
-	if firstFrame {
+	if firstFrame && c.mapsend.Downloading() {
 		c.beginMapDownloadTransport()
 	}
 
@@ -73,13 +72,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 		}
 	} else {
 		if done, err := c.mapsend.pollHTTPMapDownload(); done {
-			if err != nil {
-				return true, err
-			}
-			return true, c.finishClientMapDownload_4AB6C5()
-		}
-		if !c.mapsend.Downloading() {
-			return true, c.finishClientMapDownload_4AB6C5()
+			return c.finishClientMapDownload_4AB6C5(err)
 		}
 	}
 
@@ -90,7 +83,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	c.copyPixBuffer()
 
 	if !c.mapsend.Downloading() {
-		return true, c.finishClientMapDownload_4AB6C5()
+		return c.finishClientMapDownload_4AB6C5(nil)
 	}
 	// continue
 	return false, nil

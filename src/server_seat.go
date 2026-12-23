@@ -3,6 +3,7 @@
 package opennox
 
 import (
+	"errors"
 	"image"
 
 	"github.com/opennox/libs/log"
@@ -35,7 +36,9 @@ func (c *Client) clientDraw() bool { return true }
 
 func (c *Client) drawAndPresent() {}
 
-func (c *Client) beginClientMapDownload_4AB5E0() {}
+func (c *Client) beginClientMapDownload_4AB5E0() (bool, error) {
+	return false, errors.New("client map downloads are unavailable in the dedicated server")
+}
 
 func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	return true, nil

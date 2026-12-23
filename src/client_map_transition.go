@@ -11,22 +11,22 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var ErrMapDownload = errors.New("map download started")
-
-// changeClientMap_43DEB0 validates and loads the announced map or begins a
-// transfer. GAME.EXE PE32 file offset 0x3DEB0.
-func (c *Client) changeClientMap_43DEB0() error {
+// changeClientMap_43DEB0 advances the map handoff before the gameplay frame.
+// A pending transfer returns false with no error. GAME.EXE PE32 offset 0x3DEB0.
+func (c *Client) changeClientMap_43DEB0() (ready bool, err error) {
+	if c.mapsend.Downloading() {
+		return c.pollMapDownload_4AB609(false)
+	}
 	if noxflags.HasGame(noxflags.GameMapChangePending) {
 		if err := c.loadAnnouncedClientMap_43DECE(); err != nil {
-			return err
+			return false, err
 		}
 	}
 	if noxflags.HasGame(noxflags.GameMapDownloadPending) {
-		c.beginClientMapDownload_4AB5E0()
-		return ErrMapDownload
+		return c.beginClientMapDownload_4AB5E0()
 	}
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-	return nil
+	return true, nil
 }
 
 // loadAnnouncedClientMap_43DECE checks local availability and advances the map
@@ -152,22 +152,26 @@ func cancelMapOverwrite_43E200() {
 // finishClientMapDownload_4AB6C5 exits the transfer dialog and loads the
 // downloaded map. GAME.EXE 004AB6C5 (PE32 file offset 0xAB6C5) closes the
 // dialog and 0043E011 runs the transfer before loading the map.
-func (c *Client) finishClientMapDownload_4AB6C5() error {
+func (c *Client) finishClientMapDownload_4AB6C5(transferErr error) (bool, error) {
 	c.mapsend.closeMapDownloadDialog_4CC930()
 	c.mapsend.cancelHTTPMapDownload()
-	if c.mapsend.canLoadDownloadedMap_5B1514 {
-		if mode := c.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
-			mode.X = noxDefaultWidth
-			mode.Y = noxDefaultHeight
-			videoUpdateGameMode(mode)
+	if transferErr != nil || !c.mapsend.canLoadDownloadedMap_5B1514 {
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		if transferErr != nil {
+			return false, fmt.Errorf("map download failed: %w", transferErr)
 		}
+		return false, errors.New("map download failed")
 	}
 
-	if !c.mapsend.canLoadDownloadedMap_5B1514 {
-		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-		return errors.New("map download failed")
+	if mode := c.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
+		mode.X = noxDefaultWidth
+		mode.Y = noxDefaultHeight
+		videoUpdateGameMode(mode)
 	}
-	return c.loadDownloadedClientMap_43E011()
+	if err := c.loadDownloadedClientMap_43E011(); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // loadDownloadedClientMap_43E011 installs the downloaded map before sending
@@ -184,10 +188,9 @@ func (c *Client) loadDownloadedClientMap_43E011() error {
 		err = loadClientMap_4AC2B0(path)
 	}
 	if err != nil {
-		gameLog.Println("read downloaded map:", err)
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		c.MarkDrawableLoadError_4356E0()
-		return errors.New("map download failed")
+		return fmt.Errorf("load downloaded map: %w", err)
 	}
 	c.completeClientMapLoad_43DF4B()
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)

@@ -119,7 +119,7 @@ func refreshServerOptionsFromRecord_459C30() int32 {
 	}
 	applyServerOptionLabels_459880(settings)
 	refreshOpenAdvancedServerOptions(settings)
-	rebuildServerOptionMapList_458230(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
+	rebuildServerOptionMapListFromRecord(int32(settings.GameFlags), settings, false)
 	applyServerOptionLimits_457460(settings)
 	if ConnectionMode_43AF70() == 1 {
 		updateServerLadderLabel_457FE0()

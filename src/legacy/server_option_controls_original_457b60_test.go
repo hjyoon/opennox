@@ -7,6 +7,7 @@ import (
 	"os"
 	"slices"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -22,16 +23,21 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 		GameExeSHA256 string
 		Strings       map[string][]string
 		ModeRules     [6]uint32
-		Cases         []struct {
-			Name, SwapOn, Settings string
-			Flags                  noxflags.GameFlag
-			Gameplay               noxflags.GameplayFlag
-			Connection             int
-			GameMode               uint16
-			Private                bool
-			Result                 int32
-			Events                 []string
-			State                  map[string]uint32
+		MapCatalog    []struct {
+			Name             string
+			Minimum, Maximum uint8
+			Flags            uint32
+		}
+		Cases []struct {
+			Name, SwapOn, Settings, ReplaceMapOn, ReplacementMap string
+			Flags                                                noxflags.GameFlag
+			Gameplay                                             noxflags.GameplayFlag
+			Connection                                           int
+			GameMode                                             uint16
+			Private, ReplaceOptions, PacketRefresh               bool
+			Result                                               int32
+			Events                                               []string
+			State                                                map[string]uint32
 		}
 	}
 	raw, err := os.ReadFile("testdata/server_option_controls_original_457b60.json")
@@ -50,8 +56,11 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 
 	rootBefore, childrenBefore, nameEntryBefore := serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84
 	headBefore := mapListHead_748308
+	mapToFlagsBefore := Nox_mapToGameFlags
 	head, releaseHead := alloc.NewHigh(intrusiveListNode425760{})
 	t.Cleanup(releaseHead)
+	empty, releaseEmpty := alloc.NewHigh(intrusiveListNode425760{})
+	t.Cleanup(releaseEmpty)
 	flagsBefore, gameplayBefore := noxflags.GetGame(), noxflags.GetGamePlay()
 	connectionBefore, internetBefore := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
 	mapMode := memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC)
@@ -69,6 +78,7 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 	t.Cleanup(func() {
 		serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84 = rootBefore, childrenBefore, nameEntryBefore
 		mapListHead_748308 = headBefore
+		Nox_mapToGameFlags = mapToFlagsBefore
 		SetConnectionMode_43AF50(int(connectionBefore))
 		SetInternetGameFlag_85B7B0(internetBefore)
 		noxflags.ResetGame()
@@ -82,6 +92,24 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 	})
 	mapListHead_748308 = head
 	intrusiveListClear425760(mapListHead_748308)
+	intrusiveListClear425760(empty)
+	for _, item := range fixture.MapCatalog {
+		entry, release := alloc.NewHigh(Nox_map_list_item{})
+		*entry = Nox_map_list_item{
+			Available: 1, MapModeFlags: item.Flags,
+			MinRecommendedPlayers: item.Minimum, MaxRecommendedPlayers: item.Maximum,
+		}
+		t.Cleanup(release)
+		alloc.StrCopyZero(entry.Name[:], item.Name)
+		InitMapListEntry_425770(entry)
+		InsertMapListEntry_4D0760(entry)
+	}
+	Nox_mapToGameFlags = func(flags int) noxflags.GameFlag {
+		if flags != 0x0c {
+			t.Errorf("unexpected catalog map flags %#x", flags)
+		}
+		return noxflags.GameModeArena | noxflags.GameModeCTF
+	}
 	*score, *time = [6]uint16{61, 62, 63, 64, 65, 66}, [6]uint8{11, 12, 13, 14, 15, 16}
 	*modeRules = fixture.ModeRules
 	alloc.StrCopyZero(serverName[:], "Lobby Host")
@@ -112,11 +140,18 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 			}
 			options.SetMapName("arena")
 			options.GameFlags = uint16(noxflags.GameModeCTF)
+			traceMapSelection := tc.ReplaceMapOn != ""
+			mapListHead_748308 = empty
+			if traceMapSelection {
+				mapListHead_748308 = head
+			}
 
 			g := gui.NewHigh(nil)
 			t.Cleanup(g.DestroyAll)
 			windows := make(map[string]map[uint]*gui.Window)
 			var events []string
+			var rows []string
+			selected := int32(-1)
 			for _, role := range []string{"a", "b"} {
 				controls := make(map[uint]*gui.Window)
 				windows[role] = controls
@@ -126,30 +161,62 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 						flags |= gui.StatusHidden
 					}
 					win := g.NewWindowRaw(controls[parent], flags, 0, 0, 50, 50, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-						var phase, entry string
+						word, _ := ev.EventArgsC()
+						var phase, detail string
+						var reply gui.WindowEventResp
 						switch ev.EventCode() {
-						case gui.EventListGetSelection:
-							return gui.RawEventResp(^uintptr(0))
 						case gui.EventListClear:
-							phase = role + ":clear"
-							entry = phase
-						case gui.EventEntrySetText, gui.EventStaticTextSetText:
-							label := observed[id]
-							if label == "" {
-								return nil
+							phase = "clear"
+							rows, selected = nil, -1
+						case gui.EventListAddText:
+							phase = fmt.Sprintf("add-%d", len(rows))
+							row := alloc.GoString16((*uint16)(alloc.PointerFromNativeWord(word)))
+							rows = append(rows, row)
+							detail = ":" + row
+						case gui.EventListSetSelection:
+							if word < uintptr(len(rows)) {
+								selected = int32(word)
 							}
-							phase = role + ":" + label
-							word, _ := ev.EventArgsC()
-							entry = phase + ":" + alloc.GoString16((*uint16)(alloc.PointerFromNativeWord(word)))
-						default:
-							return nil
+							if traceMapSelection {
+								phase = fmt.Sprintf("select-%d", word)
+							}
+						case gui.EventListScrollToRow:
+							if traceMapSelection {
+								phase = fmt.Sprintf("scroll-%d", word)
+							}
+						case gui.EventListGetSelection:
+							if traceMapSelection {
+								phase = "selection"
+							}
+							reply = gui.RawEventResp(uintptr(uint32(selected)))
+						case gui.EventListGetItemText:
+							if word >= uintptr(len(rows)) {
+								t.Fatalf("row %d outside list of %d entries", word, len(rows))
+							}
+							phase = fmt.Sprintf("row-%d", word)
+							reply = gui.RawEventResp(uintptr(unsafe.Pointer(alloc.InternCString16(rows[word]))))
+						case gui.EventEntrySetText, gui.EventStaticTextSetText:
+							phase = observed[id]
+							if phase != "" {
+								detail = ":" + alloc.GoString16((*uint16)(alloc.PointerFromNativeWord(word)))
+							}
 						}
-						events = append(events, entry)
-						if phase == tc.SwapOn {
+						if phase == "" {
+							return reply
+						}
+						events = append(events, role+":"+phase+detail)
+						if phase == tc.ReplaceMapOn {
+							target := settings
+							if tc.ReplaceOptions {
+								target = options
+							}
+							target.SetMapName(tc.ReplacementMap)
+						}
+						if role+":"+phase == tc.SwapOn {
 							serverWindows.options = windows["b"][0]
 							serverOptionChildren.teamSettingsPanel_6D3D80 = windows["b"][10199]
 						}
-						return nil
+						return reply
 					})
 					win.SetID(id)
 					controls[id] = win
@@ -174,7 +241,13 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 				scoreLimitEntry_6D3D88: first[serverOptionScoreLimitID], timeLimitEntry_6D3D8C: first[serverOptionTimeLimitID],
 				generalGameOptionsPanel_6D3D9C: first[10153],
 			}
-			if result := refreshServerOptionControls_457B60(settings); result != tc.Result {
+			var result int32
+			if tc.PacketRefresh {
+				result = refreshServerOptionsFromRecord_459C30()
+			} else {
+				result = refreshServerOptionControls_457B60(settings)
+			}
+			if result != tc.Result {
 				t.Errorf("refresh returned %d, want %d", result, tc.Result)
 			}
 			if !slices.Equal(events, tc.Events) {

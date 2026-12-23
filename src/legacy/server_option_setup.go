@@ -50,9 +50,9 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 	if noxflags.HasGame(noxflags.GameHost) {
 		children.teamSettingsPanel_6D3D80.SetEnabled(true)
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			source := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1))
+			source := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 			mode := source.GameFlags & 0x17f0
-			rebuildServerOptionMapList_458230(int32(mode), alloc.InternCString(source.MapName()), true)
+			rebuildServerOptionMapListFromRecord(int32(mode), source, true)
 			data = (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
 			// GAME.EXE 00457C58 reads the team pane after the map messages.
@@ -71,7 +71,7 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 				enableServerOptionRange(children.teamSettingsPanel_6D3D80, 10330, 10333, false)
 			}
 			data = input
-			rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
+			rebuildServerOptionMapListFromRecord(int32(data.GameFlags), data, false)
 		}
 		serverOptionIntText(children.scoreLimitEntry_6D3D88, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
 		serverOptionIntText(children.timeLimitEntry_6D3D8C, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
@@ -84,7 +84,7 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 		enableServerOptionRange(children.matchSettingsPanel_6D3D7C, serverOptionScoreLimitID, serverOptionTimeLimitID, false)
 		serverOptionChild(serverWindows.options, serverOptionResetRulesButtonID).Hide()
 		data = input
-		rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
+		rebuildServerOptionMapListFromRecord(int32(data.GameFlags), data, false)
 		applyServerOptionLimits_457460(data)
 		// GAME.EXE 00457E62 shows the ladder label only in Westwood mode.
 		if ConnectionMode_43AF70() == 1 {

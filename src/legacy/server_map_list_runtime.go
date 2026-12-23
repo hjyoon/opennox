@@ -83,9 +83,22 @@ func refreshServerOptionMapRowsText(list *gui.Window) {
 	}
 }
 
-// rebuildServerOptionMapList_458230 restores the requested row after filtering
-// the catalog and optionally applies the selection. GAME.EXE offset 0x58230.
+// rebuildServerOptionMapList_458230 accepts the raw name buffer used by the
+// mode dropdown and the native ABI. GAME.EXE PE32 file offset 0x58230.
 func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, applySelection bool) {
+	rebuildServerOptionMapList(gameMode, func() *byte { return currentMapName }, applySelection)
+}
+
+func rebuildServerOptionMapListFromRecord(gameMode int32, settings *server.GameSettingsRecord, applySelection bool) {
+	// Keep the name terminated within its field even for a full-width name.
+	var name [server.SettingsMapNameSize + 1]byte
+	rebuildServerOptionMapList(gameMode, func() *byte {
+		copy(name[:], settings.MapAndServerName[:server.SettingsMapNameSize])
+		return &name[0]
+	}, applySelection)
+}
+
+func rebuildServerOptionMapList(gameMode int32, currentMapName func() *byte, applySelection bool) {
 	serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListClear, 0, 0)
 	*memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC) = uint32(gameMode)
 	matched := false
@@ -101,7 +114,8 @@ func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, app
 		formatServerOptionMapRow_458357(&title, format, entry)
 		// 0045838B reloads the map list after rendering each row.
 		serverOptionText(serverOptionChildren.mapList_6D3D74, gui.EventListAddText, unsafe.Pointer(&title[0]), color)
-		if compareLegacyStringBytes(unsafe.Pointer(currentMapName), unsafe.Pointer(&entry.Name[0]), -1) == 0 {
+		// 004583A5 reads the name after sending the row's add message.
+		if compareLegacyStringBytes(unsafe.Pointer(currentMapName()), unsafe.Pointer(&entry.Name[0]), -1) == 0 {
 			matched = true
 			selectServerOptionMapRow_4583BE(row)
 		}

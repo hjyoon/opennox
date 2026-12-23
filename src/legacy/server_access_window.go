@@ -60,7 +60,7 @@ func openServerAccess_4541D0(parent *gui.Window) *gui.Window {
 	configureServerListScrollbar(root, s.bannedUsers_6D39AC, 10187, 10185, 10186, slider, lit)
 	configureServerListScrollbar(root, s.connectedUsers_6D39B4, 10203, 10201, 10202, slider, lit)
 	initializeServerAccessSettings()
-	sizeServerAccessClassList()
+	sizeServerAccessClassList_454640()
 	if noxflags.HasGame(noxflags.GameHost) {
 		if serverAccessDrawC != nil {
 			root.SetDrawC(serverAccessDrawC)

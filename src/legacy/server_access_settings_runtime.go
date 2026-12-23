@@ -2,9 +2,11 @@ package legacy
 
 import (
 	"encoding/binary"
+	"math"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -17,24 +19,54 @@ const noServerAccessPingLimit = 0xffff
 
 var serverAccessClassLabels = [...]string{"WARRIOR", "WIZARD", "CONJURER"}
 
-func sizeServerAccessClassList() int32 {
+// sizeServerAccessClassList_454640 measures the class labels and writes the list bounds.
+// GAME.EXE PE32 file offset 0x054640.
+func sizeServerAccessClassList_454640() int32 {
 	list := serverAccessWindows.restrictedClasses_6D39C4
 	if list == nil {
 		return 0
 	}
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(list.DrawData().FontC())
-	list.SizeVal.Y = int(4*(int32(render.FontHeight(font))+1) + 2)
-	list.EndPos.Y = list.Off.Y + list.SizeVal.Y
-	var widest int32
+	height := 4*(int32(render.FontHeight(font))+1) + 2
+	list.SizeVal.Y = int(height)
+	list.EndPos.Y = int(int32(list.Off.Y) + height)
+	widest := int32(math.MinInt32)
 	for _, label := range serverAccessClassLabels {
-		text := alloc.GoString16(loadLocalizedString(label, serverAccessStrings))
-		sz := render.GetStringSizeWrapped(font, text, 0)
-		widest = max(widest, int32(sz.X))
+		units := alloc.String16Units(loadLocalizedString(label, serverAccessStrings))
+		size := measureWrappedUTF16_43F840(render, font, units, 0, noxrender.TextPlain)
+		widest = max(widest, int32(size.X))
 	}
-	list.SizeVal.X = int(widest) + 7
-	list.EndPos.X = list.Off.X + list.SizeVal.X
-	return int32(list.EndPos.X)
+	width := widest + 7
+	right := int32(list.Off.X) + width
+	list.SizeVal.X, list.EndPos.X = int(width), int(right)
+	return right
+}
+
+// initializeServerAccessClassSelection_4549B4 stores the restricted classes in
+// display order. GAME.EXE PE32 file offset 0x0549B4.
+func initializeServerAccessClassSelection_4549B4(win *gui.Window, flags server.ServerFlags) {
+	if win == nil || !flags.Has(server.ServerRestrictClasses) {
+		return
+	}
+	slots := (*gui.ScrollListBoxData)(win.WidgetData).SelectionSlots()
+	if len(slots) == 0 {
+		return
+	}
+	// Go-owned lists reserve a separate terminator when all slots are used.
+	count := 0
+	for class := range serverAccessClassLabels {
+		if count == len(slots) {
+			break
+		}
+		if flags.Has(server.ServerFlags(1 << class)) {
+			slots[count] = uint32(class)
+			count++
+		}
+	}
+	if count < len(slots) {
+		slots[count] = ^uint32(0)
+	}
 }
 
 func setServerAccessLatency(control, checkbox *gui.Window, value uint16) {
@@ -75,19 +107,7 @@ func initializeServerAccessSettings() {
 		text := loadLocalizedString(label, serverAccessStrings)
 		ownedServerWindowText(s.restrictedClasses_6D39C4, 16397, unsafe.Pointer(text), ^uintptr(0))
 	}
-	if accessFlags := settings.AccessFlags; accessFlags != 0 {
-		if data := (*gui.ScrollListBoxData)(s.restrictedClasses_6D39C4.WidgetData); data != nil && data.SelectedIndices != nil {
-			selected := unsafe.Slice(data.SelectedIndices, 4)
-			n := 0
-			for i := range serverAccessClassLabels {
-				if accessFlags.Has(server.ServerFlags(1 << i)) {
-					selected[n] = uint32(i)
-					n++
-					selected[n] = ^uint32(0)
-				}
-			}
-		}
-	}
+	initializeServerAccessClassSelection_4549B4(s.restrictedClasses_6D39C4, settings.AccessFlags)
 	serverOptionIntText(s.maxPlayersEntry_6D39EC, int32(settings.MaxPlayerCount), 0)
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {

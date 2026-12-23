@@ -1,0 +1,201 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "warrior is widest",
+      "offset": [
+        130,
+        5
+      ],
+      "fontHeight": 10,
+      "widths": [
+        63,
+        41,
+        52
+      ],
+      "result": {
+        "size": [
+          70,
+          46
+        ],
+        "end": [
+          200,
+          51
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "wizard is widest",
+      "offset": [
+        -10,
+        3
+      ],
+      "fontHeight": 8,
+      "widths": [
+        28,
+        47,
+        33
+      ],
+      "result": {
+        "size": [
+          54,
+          38
+        ],
+        "end": [
+          44,
+          41
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "conjurer is widest",
+      "offset": [
+        130,
+        5
+      ],
+      "fontHeight": 16,
+      "widths": [
+        42,
+        38,
+        72
+      ],
+      "result": {
+        "size": [
+          79,
+          70
+        ],
+        "end": [
+          209,
+          75
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "empty measurements",
+      "offset": [
+        0,
+        0
+      ],
+      "fontHeight": 0,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "size": [
+          7,
+          6
+        ],
+        "end": [
+          7,
+          6
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "signed position wrap",
+      "offset": [
+        2147483640,
+        2147483632
+      ],
+      "fontHeight": 11,
+      "widths": [
+        31,
+        19,
+        55
+      ],
+      "result": {
+        "size": [
+          62,
+          50
+        ],
+        "end": [
+          -2147483594,
+          -2147483614
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "signed width wrap",
+      "offset": [
+        8,
+        -9
+      ],
+      "fontHeight": 12,
+      "widths": [
+        2147483644,
+        20,
+        18
+      ],
+      "result": {
+        "size": [
+          -2147483645,
+          54
+        ],
+        "end": [
+          -2147483637,
+          45
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    },
+    {
+      "name": "signed maximum of injected measurements",
+      "offset": [
+        5,
+        6
+      ],
+      "fontHeight": 1,
+      "widths": [
+        -8,
+        -4,
+        -6
+      ],
+      "result": {
+        "size": [
+          3,
+          10
+        ],
+        "end": [
+          8,
+          16
+        ],
+        "labels": [
+          "WARRIOR",
+          "WIZARD",
+          "CONJURER"
+        ]
+      }
+    }
+  ]
+}

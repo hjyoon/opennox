@@ -6,7 +6,7 @@ package legacy
 import "C"
 
 //export sub_454640
-func sub_454640() C.int { return C.int(sizeServerAccessClassList()) }
+func sub_454640() C.int { return C.int(sizeServerAccessClassList_454640()) }
 
 //export sub_454740
 func sub_454740() *C.int { initializeServerAccessSettings(); return nil }

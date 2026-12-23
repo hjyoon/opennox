@@ -37100,6 +37100,20 @@
       "purpose": "Clears the closed-game bit in the published access flags and returns the same record."
     },
     {
+      "name": "sizeServerAccessClassList_454640",
+      "address": "0x00454640",
+      "size": 256,
+      "sha256": "ee5d62d61e7deb4726305962e0143ee1218f51f3791d9a63b6379849650c7fcd",
+      "purpose": "Measures the three Access class labels as UTF-16 at width zero. Sets the height to four lines with spacing, selects the largest signed width plus seven pixels, and returns the right edge computed with PE32 arithmetic. PE32 file offset 0x054640."
+    },
+    {
+      "name": "initializeServerAccessClassSelection_4549B4",
+      "address": "0x004549B4",
+      "size": 89,
+      "sha256": "a8d711f004ee625c6867602397ad482be398b1dd2ebc4362116c3069a65a74c3",
+      "purpose": "Stores the three restricted-class bits as compact row indices in display order, followed by -1. Leaves the selection words untouched when none of the class bits is set. PE32 file offset 0x0549B4."
+    },
+    {
       "name": "toggleServerRestrictedClass_454C37",
       "address": "0x00454C37",
       "size": 31,

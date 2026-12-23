@@ -8,14 +8,6 @@ import "C"
 
 import "unsafe"
 
-func init() {
-	serverOptionProcC = unsafe.Pointer(C.nox_xxx_guiServerOptionsProcPre_4585D0)
-	serverOptionKeyC = unsafe.Pointer(C.nox_xxx_guiServerOptionsProc_458590)
-	serverOptionDrawC = unsafe.Pointer(C.nox_xxx_windowServerOptionsDrawProc_458500)
-	serverOptionsAutoAssignTipC = unsafe.Pointer(C.nox_xxx_options_457AA0)
-	serverOptionsTeamDamageTipC = unsafe.Pointer(C.nox_xxx_options_457B00)
-}
-
 type serverOptionsChildWindows struct {
 	mapList_6D3D74                 *nox_window
 	mapListPanel_6D3D78            *nox_window

@@ -38,20 +38,12 @@ func nox_xxx_windowServerOptionsFillGametypeList_4596A0() { fillServerOptionMode
 
 //export nox_xxx_options_457AA0
 func nox_xxx_options_457AA0(_ C.int, flags *C.uint8_t) C.int {
-	if *flags&4 != 0 {
-		nox_xxx_cursorSetTooltip_4776B0(g2ServerLoad("AutoAssignOnTT", serverOptionsStringsFile, 446))
-	} else {
-		nox_xxx_cursorSetTooltip_4776B0(g2ServerLoad("AutoAssignOffTT", serverOptionsStringsFile, 450))
-	}
+	showServerAutoAssignTooltip_457AA0(uint32(*flags))
 	return 1
 }
 
 //export nox_xxx_options_457B00
 func nox_xxx_options_457B00(_ C.int, flags *C.uint8_t) C.int {
-	if *flags&4 != 0 {
-		nox_xxx_cursorSetTooltip_4776B0(g2ServerLoad("TeamDamageOnTT", serverOptionsStringsFile, 465))
-	} else {
-		nox_xxx_cursorSetTooltip_4776B0(g2ServerLoad("TeamDamageOffTT", serverOptionsStringsFile, 469))
-	}
+	showServerTeamDamageTooltip_457B00(uint32(*flags))
 	return 1
 }

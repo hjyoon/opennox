@@ -1,0 +1,558 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "frames": [
+    {
+      "name": "cursor stays inside",
+      "initial": [
+        48,
+        54
+      ],
+      "after": [
+        48,
+        54
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "old"
+    },
+    {
+      "name": "cursor leaves during drawing",
+      "initial": [
+        48,
+        54
+      ],
+      "after": [
+        200,
+        200
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": true,
+      "hiddenNew": false,
+      "captured": ""
+    },
+    {
+      "name": "cursor enters during drawing",
+      "initial": [
+        200,
+        200
+      ],
+      "after": [
+        48,
+        54
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "old"
+    },
+    {
+      "name": "inclusive top left",
+      "initial": [
+        41,
+        45
+      ],
+      "after": [
+        41,
+        45
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "old"
+    },
+    {
+      "name": "inclusive right bottom",
+      "initial": [
+        81,
+        69
+      ],
+      "after": [
+        81,
+        69
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "old"
+    },
+    {
+      "name": "one pixel past right edge",
+      "initial": [
+        82,
+        69
+      ],
+      "after": [
+        82,
+        69
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": true,
+      "hiddenNew": false,
+      "captured": ""
+    },
+    {
+      "name": "hidden list preserves capture",
+      "initial": [
+        300,
+        300
+      ],
+      "after": [
+        300,
+        300
+      ],
+      "swap": false,
+      "hidden": true,
+      "missing": false,
+      "capture": "old",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": true,
+      "hiddenNew": true,
+      "captured": "old"
+    },
+    {
+      "name": "outside leaves unrelated capture",
+      "initial": [
+        -20,
+        -30
+      ],
+      "after": [
+        -20,
+        -30
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": false,
+      "capture": "other",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": true,
+      "hiddenNew": false,
+      "captured": "other"
+    },
+    {
+      "name": "draw swaps the active root",
+      "initial": [
+        48,
+        54
+      ],
+      "after": [
+        48,
+        54
+      ],
+      "swap": true,
+      "hidden": false,
+      "missing": false,
+      "capture": "new",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": true,
+      "captured": ""
+    },
+    {
+      "name": "draw swaps root with cursor over new list",
+      "initial": [
+        48,
+        54
+      ],
+      "after": [
+        49,
+        123
+      ],
+      "swap": true,
+      "hidden": false,
+      "missing": false,
+      "capture": "new",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "new"
+    },
+    {
+      "name": "absent list does not clear capture",
+      "initial": [
+        400,
+        400
+      ],
+      "after": [
+        400,
+        400
+      ],
+      "swap": false,
+      "hidden": false,
+      "missing": true,
+      "capture": "other",
+      "result": 1,
+      "rect": [
+        35,
+        66,
+        210,
+        107
+      ],
+      "hiddenOld": false,
+      "hiddenNew": false,
+      "captured": "other"
+    }
+  ],
+  "keys": [
+    {
+      "name": "escape pressed",
+      "event": 21,
+      "key": 1,
+      "word": 2,
+      "result": 1,
+      "sound": [
+        231,
+        100
+      ],
+      "closed": true
+    },
+    {
+      "name": "escape released",
+      "event": 21,
+      "key": 1,
+      "word": 1,
+      "result": 1,
+      "sound": [],
+      "closed": false
+    },
+    {
+      "name": "escape unknown transition",
+      "event": 21,
+      "key": 1,
+      "word": 7,
+      "result": 1,
+      "sound": [],
+      "closed": false
+    },
+    {
+      "name": "other key",
+      "event": 21,
+      "key": 30,
+      "word": 2,
+      "result": 0,
+      "sound": [],
+      "closed": false
+    },
+    {
+      "name": "non-key event",
+      "event": 5,
+      "key": 1,
+      "word": 2,
+      "result": 1,
+      "sound": [],
+      "closed": false
+    },
+    {
+      "name": "native DWORD width for event",
+      "event": 4294967317,
+      "key": 1,
+      "word": 2,
+      "result": 1,
+      "sound": [
+        231,
+        100
+      ],
+      "closed": true
+    },
+    {
+      "name": "native DWORD width for key",
+      "event": 21,
+      "key": 4294967297,
+      "word": 2,
+      "result": 1,
+      "sound": [
+        231,
+        100
+      ],
+      "closed": true
+    },
+    {
+      "name": "native DWORD width for transition",
+      "event": 21,
+      "key": 1,
+      "word": 4294967298,
+      "result": 1,
+      "sound": [
+        231,
+        100
+      ],
+      "closed": true
+    }
+  ],
+  "catalogs": {
+    "full": {
+      "guiserv.c:AutoAssignOnTT": [
+        "Assign automatically"
+      ],
+      "guiserv.c:AutoAssignOffTT": [
+        "Assign by hand"
+      ],
+      "guiserv.c:TeamDamageOnTT": [
+        "Team hits do damage"
+      ],
+      "guiserv.c:TeamDamageOffTT": [
+        "Team hits are safe"
+      ]
+    },
+    "sparse": {
+      "guiserv.c:AutoAssignOffTT": [
+        "Do not allocate teams"
+      ]
+    }
+  },
+  "tooltips": [
+    {
+      "catalog": "full",
+      "control": "auto",
+      "flags": 0,
+      "result": 1,
+      "text": "Assign by hand",
+      "key": "AutoAssignOffTT",
+      "line": 450
+    },
+    {
+      "catalog": "full",
+      "control": "auto",
+      "flags": 4,
+      "result": 1,
+      "text": "Assign automatically",
+      "key": "AutoAssignOnTT",
+      "line": 446
+    },
+    {
+      "catalog": "full",
+      "control": "auto",
+      "flags": 2147483648,
+      "result": 1,
+      "text": "Assign by hand",
+      "key": "AutoAssignOffTT",
+      "line": 450
+    },
+    {
+      "catalog": "full",
+      "control": "auto",
+      "flags": 2147483660,
+      "result": 1,
+      "text": "Assign automatically",
+      "key": "AutoAssignOnTT",
+      "line": 446
+    },
+    {
+      "catalog": "full",
+      "control": "team",
+      "flags": 0,
+      "result": 1,
+      "text": "Team hits are safe",
+      "key": "TeamDamageOffTT",
+      "line": 469
+    },
+    {
+      "catalog": "full",
+      "control": "team",
+      "flags": 4,
+      "result": 1,
+      "text": "Team hits do damage",
+      "key": "TeamDamageOnTT",
+      "line": 465
+    },
+    {
+      "catalog": "full",
+      "control": "team",
+      "flags": 2147483648,
+      "result": 1,
+      "text": "Team hits are safe",
+      "key": "TeamDamageOffTT",
+      "line": 469
+    },
+    {
+      "catalog": "full",
+      "control": "team",
+      "flags": 2147483660,
+      "result": 1,
+      "text": "Team hits do damage",
+      "key": "TeamDamageOnTT",
+      "line": 465
+    },
+    {
+      "catalog": "sparse",
+      "control": "auto",
+      "flags": 0,
+      "result": 1,
+      "text": "Do not allocate teams",
+      "key": "AutoAssignOffTT",
+      "line": 450
+    },
+    {
+      "catalog": "sparse",
+      "control": "auto",
+      "flags": 4,
+      "result": 1,
+      "text": "AutoAssignOnTT",
+      "key": "AutoAssignOnTT",
+      "line": 446
+    },
+    {
+      "catalog": "sparse",
+      "control": "auto",
+      "flags": 2147483648,
+      "result": 1,
+      "text": "Do not allocate teams",
+      "key": "AutoAssignOffTT",
+      "line": 450
+    },
+    {
+      "catalog": "sparse",
+      "control": "auto",
+      "flags": 2147483660,
+      "result": 1,
+      "text": "AutoAssignOnTT",
+      "key": "AutoAssignOnTT",
+      "line": 446
+    },
+    {
+      "catalog": "sparse",
+      "control": "team",
+      "flags": 0,
+      "result": 1,
+      "text": "TeamDamageOffTT",
+      "key": "TeamDamageOffTT",
+      "line": 469
+    },
+    {
+      "catalog": "sparse",
+      "control": "team",
+      "flags": 4,
+      "result": 1,
+      "text": "TeamDamageOnTT",
+      "key": "TeamDamageOnTT",
+      "line": 465
+    },
+    {
+      "catalog": "sparse",
+      "control": "team",
+      "flags": 2147483648,
+      "result": 1,
+      "text": "TeamDamageOffTT",
+      "key": "TeamDamageOffTT",
+      "line": 469
+    },
+    {
+      "catalog": "sparse",
+      "control": "team",
+      "flags": 2147483660,
+      "result": 1,
+      "text": "TeamDamageOnTT",
+      "key": "TeamDamageOnTT",
+      "line": 465
+    }
+  ],
+  "bindings": {
+    "displayWidth": 640,
+    "fontHeight": 10,
+    "size": [
+      210,
+      132
+    ],
+    "resource": "servopts.wnd",
+    "tabWidth": 100,
+    "position": [
+      420,
+      0
+    ],
+    "panels": [
+      10183,
+      10197,
+      10199,
+      10150,
+      10153
+    ],
+    "tooltipIDs": [
+      10331,
+      10333
+    ]
+  }
+}

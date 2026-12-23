@@ -4319,6 +4319,13 @@
       "purpose": "Sends the unsigned score word at PE32 settings offset 0x36 and time byte at 0x38 as decimal UTF-16 to entries 006D3D88 and 006D3D8C. PE32 file offset 0x57460."
     },
     {
+      "name": "serverOptionWindowCallbackSetup_457500",
+      "address": "0x00457500",
+      "size": 689,
+      "sha256": "eef2280a31874496e86db2f3058744b2d4da50f4777ff0afb97121fdfea7dbe6",
+      "purpose": "Opens and positions Gameplay Controls, then binds the root input and draw handlers, the two team tooltips and the panel message handlers before loading the tab images."
+    },
+    {
       "name": "selectGameplayControlsWindowFile_457564",
       "address": "0x00457564",
       "size": 48,
@@ -4338,6 +4345,20 @@
       "size": 54,
       "sha256": "7c8e198a5a0f3eb1a869c54feaf44ec1355c6526e050b353a86ce4181147729f",
       "purpose": "Measures the original wide title pointer at offset four of each mode table entry until the sentinel. PE32 file offset 0x057A56."
+    },
+    {
+      "name": "showServerAutoAssignTooltip_457AA0",
+      "address": "0x00457AA0",
+      "size": 83,
+      "sha256": "052637be7ef90a3941910d4b02fdadc928683108b35fc5ea462960ca13c0fab5",
+      "purpose": "Selects the Auto-Assign tooltip using bit 2 of the control state and copies the resolved UTF-16 text into the cursor tooltip."
+    },
+    {
+      "name": "showServerTeamDamageTooltip_457B00",
+      "address": "0x00457B00",
+      "size": 83,
+      "sha256": "2b9efbe64ced968e83d2534f61070f8b3da2ac07d05c4507017a361c16a33a08",
+      "purpose": "Selects the Team Damage tooltip using bit 2 of the control state and copies the resolved UTF-16 text into the cursor tooltip."
     },
     {
       "name": "refreshServerOptionControls_457B60",
@@ -4422,6 +4443,20 @@
       "size": 80,
       "sha256": "7ca5cd84b0c7ad3cd4ab6ee362b8564987689e5ec994539bb991bd565989963c",
       "purpose": "Converts item text to narrow bytes, takes the first tab-delimited token, and copies the NUL-terminated map name. The negative selection branch clears the name. PE32 file offset 0x58485."
+    },
+    {
+      "name": "drawServerOptionsFrame_458500",
+      "address": "0x00458500",
+      "size": 140,
+      "sha256": "7f47d49fe794c008a02d9fd3298686b1b24bb73bbf3c5bbd57a5857f3b375abb",
+      "purpose": "Dims the pane below its 25-pixel header, then reads the current window and cursor. A visible mode list releases its capture and hides when the cursor is outside its inclusive bounds."
+    },
+    {
+      "name": "serverOptionWindowKey_458590",
+      "address": "0x00458590",
+      "size": 52,
+      "sha256": "12e7edff7c381cb4f65c3f8b434580006dcfa58e0138e7a3080b582d357859ac",
+      "purpose": "Checks three DWORDs for event 21, Escape key 1 and press state 2. It plays sound 231 before closing Gameplay Controls when Escape is pressed."
     },
     {
       "name": "handleServerOptionEvent_4585D0",

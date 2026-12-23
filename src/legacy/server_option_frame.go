@@ -8,12 +8,14 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-func drawServerOptionsFrame(win *gui.Window, _ *gui.WindowData) int {
+// drawServerOptionsFrame_458500 dims the lower pane and dismisses the mode list
+// when the cursor is outside. GAME.EXE PE32 file offset 0x058500.
+func drawServerOptionsFrame_458500(win *gui.Window, _ *gui.WindowData) int {
 	cli := GetClient()
-	mouse := cli.GetMousePos()
 	pos, size := win.GlobalPos(), win.Size()
 	cli.R2().DrawRectFilledAlpha(int(int32(pos.X)), int(int32(pos.Y)+25), int(int32(size.X)), int(int32(size.Y)-25))
-	dismissServerOptionListOutside(serverOptionChild(serverWindows.options, serverOptionModeListID), mouse)
+	// GAME.EXE 0045855C reads the cursor coordinates after the dim operation.
+	dismissServerOptionListOutside(serverOptionChild(serverWindows.options, serverOptionModeListID), cli.GetMousePos())
 	return 1
 }
 
@@ -30,17 +32,40 @@ func dismissServerOptionListOutside(list *gui.Window, mouse image.Point) {
 	}
 }
 
-func serverOptionWindowKey(event int, key, state uintptr) int {
-	if event == (gui.WindowKeyPress{}).EventCode() {
-		if key != uintptr(keybind.KeyEsc) {
-			return 0
-		}
-		if state == 2 {
-			Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
-			closeServerOptionsWindow_4597E0(false)
-		}
+func serverOptionWindowInput(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	key, state := event.EventArgsC()
+	return gui.RawEventResp(serverOptionWindowKey_458590(event.EventCode(), key, state))
+}
+
+// GAME.EXE 00458590 compares the key event, key and transition as DWORDs.
+func serverOptionWindowKey_458590(event int, key, state uintptr) int {
+	if int32(event) != gui.EventKeyPress {
+		return 1
+	}
+	if uint32(key) != uint32(keybind.KeyEsc) {
+		return 0
+	}
+	if uint32(state) == gui.KeyPressWord {
+		Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
+		closeServerOptionsWindow_4597E0(false)
 	}
 	return 1
+}
+
+func showServerAutoAssignTooltip_457AA0(flags uint32) {
+	showServerOptionTooltip(flags, "AutoAssignOnTT", "AutoAssignOffTT")
+}
+
+func showServerTeamDamageTooltip_457B00(flags uint32) {
+	showServerOptionTooltip(flags, "TeamDamageOnTT", "TeamDamageOffTT")
+}
+
+func showServerOptionTooltip(flags uint32, on, off string) {
+	key := off
+	if flags&4 != 0 {
+		key = on
+	}
+	SetCursorTooltipUTF16_4776B0(loadOriginalLocalizedString_40F1D0(key, serverOptionsStringsFile))
 }
 
 func orderServerOptionTabs_459560(id int32) int {

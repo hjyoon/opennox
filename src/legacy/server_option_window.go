@@ -23,9 +23,6 @@ const (
 	serverOptionResetRulesButtonID = 10141
 )
 
-var serverOptionProcC, serverOptionKeyC, serverOptionDrawC unsafe.Pointer
-var serverOptionsAutoAssignTipC, serverOptionsTeamDamageTipC unsafe.Pointer
-
 var serverOptionsWindowFiles_5A6AE0 = serverOptionWindowFiles{regular: "servopts.wnd", tall: "lservopt.wnd"}
 
 func Nox_xxx_guiServerOptsLoad_457500() { openServerOptionsWindow_457500() }
@@ -49,33 +46,15 @@ func openServerOptionsWindow_457500() int {
 	if resource == "" {
 		resource = serverOptionsWindowFiles_5A6AE0.regular
 	}
-	initializer := serverOptionEventCallback
-	if serverOptionProcC != nil {
-		initializer = gui.WrapFuncC(serverOptionProcC)
-	}
-	root := Nox_new_window_from_file(resource, initializer)
-	if root != nil && serverOptionProcC != nil {
-		root.SetMessageProcC(serverOptionProcC)
-	}
+	root := Nox_new_window_from_file(resource, serverOptionEventCallback)
 	serverWindows.options = root
 	if root == nil {
 		return 0
 	}
 	GetClient().R2().SetTabWidth(100)
 	root.SetPos(image.Pt(int(int32(clientDisplayStorageNative.width)-int32(root.SizeVal.X)-10), 0))
-	if serverOptionKeyC != nil {
-		root.SetInputProcC(serverOptionKeyC)
-	} else {
-		root.SetInputProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-			first, second := event.EventArgsC()
-			return gui.RawEventResp(serverOptionWindowKey(event.EventCode(), first, second))
-		})
-	}
-	if serverOptionDrawC != nil {
-		root.SetDrawC(serverOptionDrawC)
-	} else {
-		root.SetDraw(drawServerOptionsFrame)
-	}
+	root.SetInputProc(serverOptionWindowInput)
+	root.SetDraw(drawServerOptionsFrame_458500)
 	serverOptionsNameEntry_6D3D84 = root.ChildByID(serverOptionNameEntryID)
 	children := &serverOptionChildren
 	children.mapList_6D3D74 = root.ChildByID(serverOptionMapListID)
@@ -86,8 +65,8 @@ func openServerOptionsWindow_457500() int {
 	children.scoreLimitEntry_6D3D88 = root.ChildByID(serverOptionScoreLimitID)
 	children.timeLimitEntry_6D3D8C = root.ChildByID(serverOptionTimeLimitID)
 	children.generalGameOptionsPanel_6D3D9C = root.ChildByID(10153)
-	installServerOptionTooltip(root.ChildByID(10331), serverOptionsAutoAssignTipC, "AutoAssignOnTT", "AutoAssignOffTT")
-	installServerOptionTooltip(root.ChildByID(10333), serverOptionsTeamDamageTipC, "TeamDamageOnTT", "TeamDamageOffTT")
+	installServerOptionTooltip(root.ChildByID(10331), showServerAutoAssignTooltip_457AA0)
+	installServerOptionTooltip(root.ChildByID(10333), showServerTeamDamageTooltip_457B00)
 
 	panels := [...]*gui.Window{children.gamePanel_6D3D90, children.playersTab, children.generalGameOptionsPanel_6D3D9C,
 		children.mapListPanel_6D3D78, children.matchSettingsPanel_6D3D7C, children.teamSettingsPanel_6D3D80}
@@ -97,14 +76,7 @@ func openServerOptionsWindow_457500() int {
 		}
 	}
 	for _, panel := range panels {
-		if panel == nil {
-			continue
-		}
-		if serverOptionProcC != nil {
-			panel.SetMessageProcC(serverOptionProcC)
-		} else {
-			panel.SetMessageProc(serverOptionEventCallback)
-		}
+		panel.SetMessageProc(serverOptionEventCallback)
 	}
 	*memmap.PtrPtr(0x5D4594, serverOptionsTabImage1Offset_6D3CE4) = unsafe.Pointer(Nox_xxx_gLoadImg("UITabs1").C())
 	serverOptionsTabImage2 = Nox_xxx_gLoadImg("UITabs2").C()
@@ -149,20 +121,9 @@ func openServerOptionsWindow_457500() int {
 	return 1
 }
 
-func installServerOptionTooltip(win *gui.Window, callback unsafe.Pointer, active, inactive string) {
-	if win == nil {
-		return
-	}
-	if callback != nil {
-		win.SetTooltipFunc(callback)
-		return
-	}
+func installServerOptionTooltip(win *gui.Window, show func(flags uint32)) {
 	win.SetTooltip(func(_ *gui.Window, draw *gui.WindowData, _ uintptr) {
-		key := inactive
-		if draw.StateFlags&4 != 0 {
-			key = active
-		}
-		SetCursorTooltipUTF16_4776B0(loadLocalizedString(key, serverOptionsStringsFile))
+		show(draw.StateFlags)
 	})
 }
 

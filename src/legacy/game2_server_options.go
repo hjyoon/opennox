@@ -39,12 +39,12 @@ func sub_457F30(value C.int) C.int {
 
 //export nox_xxx_windowServerOptionsDrawProc_458500
 func nox_xxx_windowServerOptionsDrawProc_458500(w *C.nox_window, unused1 C.int) C.int {
-	return C.int(drawServerOptionsFrame(asWindow(w), nil))
+	return C.int(drawServerOptionsFrame_458500(asWindow(w), nil))
 }
 
 //export nox_xxx_guiServerOptionsProc_458590
 func nox_xxx_guiServerOptionsProc_458590(unused1 *C.nox_window, event C.int, a, b C.uintptr_t) C.int {
-	return C.int(serverOptionWindowKey(int(event), uintptr(a), uintptr(b)))
+	return C.int(serverOptionWindowKey_458590(int(event), uintptr(a), uintptr(b)))
 }
 
 //export sub_459150

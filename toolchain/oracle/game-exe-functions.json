@@ -2566,7 +2566,7 @@
       "address": "0x00439050",
       "size": 792,
       "sha256": "b7896fe76428346e3008588df45839444b11b7d2ab51ae28bbce0f8af86189e4",
-      "purpose": "Dispatches games-list events. Applies a slider change to the master, sends its first visible row to the five columns, then applies the original slider message to the master again. PE32 file offset 0x039050."
+      "purpose": "Dispatches games-list events. Forwards a held scroll arrow to the five columns before the master. Applies slider input to the master, aligns the columns to its first visible row, then applies the original slider message to the master again. PE32 file offset 0x039050."
     },
     {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",

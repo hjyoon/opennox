@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -30,10 +31,14 @@ func newNoxWorldScrollbarTestState(t *testing.T, rowCapacity, viewport int) *nox
 		&gui.WindowData{Style: gui.StyleVertSlider, Window: st.root}, &gui.SliderData{Max: 61})
 	st.slider.SetID(10053)
 	st.slider.LastChild().SetSize(image.Pt(16, 12))
-	st.up = g.NewWindowRaw(st.list, gui.StatusEnabled, 0, 0, 10, 10, nil)
-	st.down = g.NewWindowRaw(st.list, gui.StatusEnabled, 0, 0, 10, 10, nil)
-	st.up.SetID(10043)
-	st.down.SetID(10044)
+	newArrow := func(id uint) *gui.Window {
+		button := gui.NewButtonRaw(g, st.list, gui.StatusEnabled|gui.StatusNoFocus, 0, 0, 10, 10,
+			&gui.WindowData{Style: gui.StylePushButton | gui.StyleMouseTrack})
+		button.SetID(id)
+		return button
+	}
+	st.up, st.down = newArrow(10043), newArrow(10044)
+	st.bindGameListArrows()
 	st.bindGameListScrollbar(st.list)
 	for i := range st.columns {
 		st.columns[i] = newList(st.list, uint(10038+i))
@@ -138,9 +143,18 @@ func TestNoxWorldRenderRowsPopulatesAndClearsMasterList(t *testing.T) {
 			}
 		}
 	}
-	st.root.DispatchWindowMessage(&WindowControlActivated{Control: st.down})
+	st.down.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN})
+	st.down.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
 	if master.ScrollOffset == 0 || gui.FirstVisibleListRow_4A4800(master) != gui.FirstVisibleListRow_4A4800(names) {
 		t.Errorf("arrow click left master and name offsets at %d and %d", master.ScrollOffset, names.ScrollOffset)
+	}
+	st.hostSelection = func() error { return nil }
+	masterOffset, nameOffset := master.ScrollOffset, names.ScrollOffset
+	for _, state := range []input.MouseStateCode{input.NOX_MOUSE_LEFT_DOWN, input.NOX_MOUSE_LEFT_PRESSED, input.NOX_MOUSE_LEFT_UP} {
+		st.down.DispatchInputEvent(&gui.WindowMouseState{State: state})
+	}
+	if master.ScrollOffset != masterOffset || names.ScrollOffset != nameOffset {
+		t.Errorf("arrow hold moved offsets to %d and %d during host selection", master.ScrollOffset, names.ScrollOffset)
 	}
 	st.clearList()
 	if master.ItemCount != 0 || names.ItemCount != 0 || master.ScrollOffset != 0 || names.ScrollOffset != 0 {

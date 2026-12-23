@@ -123,6 +123,7 @@ type noxWorldNativeState struct {
 	nextRefresh        uint64
 	hostSelection      func() error
 	hostCursorPending  bool
+	heldGameListArrow  *gui.Window
 }
 
 func noxWorldLocalizedString(id string) string {
@@ -491,8 +492,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
 	st.list.SetInputProc(st.listInput)
 	st.slider.DrawData().Window = win
-	st.up.DrawData().Window = win
-	st.down.DrawData().Window = win
+	st.bindGameListArrows()
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.infoUp})
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.infoDown})
 	st.infoList.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.infoSlider.C(), 0))
@@ -539,6 +539,55 @@ func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
 	list.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
 	list.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
 	list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
+}
+
+func (st *noxWorldNativeState) bindGameListArrows() {
+	st.list.SetMessageProc(st.gameListMessage_439050)
+	for _, arrow := range [2]*gui.Window{st.up, st.down} {
+		arrow.DrawData().Window = st.list
+		arrow.SetInputProc(st.gameListArrowInput)
+	}
+}
+
+func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	code := ev.EventCode()
+	if (code == gui.EventControlHeld || code == gui.EventControlActivated) && st.inputBlocked() {
+		return gui.RawEventResp(1)
+	}
+	if held, ok := ev.(*WindowControlHeld); ok && held.Control != nil &&
+		(held.Control == win.ChildByID(10043) || held.Control == win.ChildByID(10044)) {
+		// 00439157 repeats into the columns with a zero mouse-position word.
+		repeat := &WindowControlHeld{Control: held.Control}
+		for i := range st.columns {
+			st.columns[i].DispatchWindowMessage(repeat)
+		}
+	}
+	return gui.ScrollListBoxProcPre(win, ev)
+}
+
+func (st *noxWorldNativeState) gameListArrowInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	var shortClick bool
+	if mouse, ok := ev.(*gui.WindowMouseState); ok {
+		switch mouse.State {
+		case input.NOX_MOUSE_LEFT_DOWN:
+			st.heldGameListArrow = nil
+		case input.NOX_MOUSE_LEFT_PRESSED:
+			st.heldGameListArrow = win
+		case input.NOX_MOUSE_LEFT_UP, input.NOX_MOUSE_LEFT_DRAG_END:
+			shortClick = st.heldGameListArrow != win && !st.inputBlocked()
+			st.heldGameListArrow = nil
+		}
+	}
+	response := gui.HandleButtonInput_4A7F50(win, ev)
+	if shortClick && gui.EventRespBool(response) {
+		// A quick activation still moves the visible OpenNox columns once.
+		position, _ := ev.EventArgsC()
+		activate := &WindowControlActivated{Control: win, PackedMousePosition: position}
+		for i := range st.columns {
+			st.columns[i].DispatchWindowMessage(activate)
+		}
+	}
+	return response
 }
 
 func (st *noxWorldNativeState) inputBlocked() bool {
@@ -1177,13 +1226,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				noxWorldNative.startRefresh()
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		case 10043, 10044: // shared server-list up/down buttons
-			if st := noxWorldNative; st != nil {
-				st.list.DispatchWindowMessage(ev)
-				for _, col := range st.columns {
-					col.DispatchWindowMessage(ev)
-				}
-			}
 		case 10035, 10036: // server-info up/down buttons
 			if noxWorldNative != nil {
 				noxWorldNative.infoList.DispatchWindowMessage(ev)

@@ -1,0 +1,76 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "viewport": 30,
+  "count": 8,
+  "coordinate": 13828409,
+  "cases": [
+    {
+      "name": "quick click down",
+      "control": 10044,
+      "startOffset": 0,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [0, 0, 0, 0, 0, 0], "response": 1},
+        {"input": 7, "calls": [[10037, 16391, 10044, 13828409]], "offsets": [12, 0, 0, 0, 0, 0], "response": 1}
+      ]
+    },
+    {
+      "name": "quick click up",
+      "control": 10043,
+      "startOffset": 45,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [45, 45, 45, 45, 45, 45], "response": 1},
+        {"input": 7, "calls": [[10037, 16391, 10043, 13828409]], "offsets": [34, 45, 45, 45, 45, 45], "response": 1}
+      ]
+    },
+    {
+      "name": "hover the game list arrow",
+      "control": 10044,
+      "startOffset": 12,
+      "trace": [
+        {"input": 17, "calls": [[10037, 16389, 10044, 13828409]], "offsets": [12, 12, 12, 12, 12, 12], "response": 1},
+        {"input": 18, "calls": [[10037, 16390, 10044, 13828409]], "offsets": [12, 12, 12, 12, 12, 12], "response": 1}
+      ]
+    },
+    {
+      "name": "hold down twice and release",
+      "control": 10044,
+      "startOffset": 0,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [0, 0, 0, 0, 0, 0], "response": 1},
+        {"input": 8, "calls": [[10037, 16384, 10044, 13828409], [10038, 16384, 10044, 0], [10039, 16384, 10044, 0], [10040, 16384, 10044, 0], [10041, 16384, 10044, 0], [10042, 16384, 10044, 0]], "offsets": [12, 12, 12, 12, 12, 12], "response": 1},
+        {"input": 8, "calls": [[10037, 16384, 10044, 13828409], [10038, 16384, 10044, 0], [10039, 16384, 10044, 0], [10040, 16384, 10044, 0], [10041, 16384, 10044, 0], [10042, 16384, 10044, 0]], "offsets": [23, 23, 23, 23, 23, 23], "response": 1},
+        {"input": 7, "calls": [[10037, 16391, 10044, 13828409]], "offsets": [34, 23, 23, 23, 23, 23], "response": 1}
+      ]
+    },
+    {
+      "name": "hold up and release",
+      "control": 10043,
+      "startOffset": 45,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [45, 45, 45, 45, 45, 45], "response": 1},
+        {"input": 8, "calls": [[10037, 16384, 10043, 13828409], [10038, 16384, 10043, 0], [10039, 16384, 10043, 0], [10040, 16384, 10043, 0], [10041, 16384, 10043, 0], [10042, 16384, 10043, 0]], "offsets": [34, 34, 34, 34, 34, 34], "response": 1},
+        {"input": 7, "calls": [[10037, 16391, 10043, 13828409]], "offsets": [23, 34, 34, 34, 34, 34], "response": 1}
+      ]
+    },
+    {
+      "name": "drag end after holding down",
+      "control": 10044,
+      "startOffset": 12,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [12, 12, 12, 12, 12, 12], "response": 1},
+        {"input": 8, "calls": [[10037, 16384, 10044, 13828409], [10038, 16384, 10044, 0], [10039, 16384, 10044, 0], [10040, 16384, 10044, 0], [10041, 16384, 10044, 0], [10042, 16384, 10044, 0]], "offsets": [23, 23, 23, 23, 23, 23], "response": 1},
+        {"input": 6, "calls": [[10037, 16391, 10044, 13828409]], "offsets": [34, 23, 23, 23, 23, 23], "response": 1}
+      ]
+    },
+    {
+      "name": "unrelated control held",
+      "control": 10100,
+      "startOffset": 12,
+      "trace": [
+        {"input": 5, "calls": [], "offsets": [12, 12, 12, 12, 12, 12], "response": 1},
+        {"input": 8, "calls": [[10037, 16384, 10100, 13828409]], "offsets": [12, 12, 12, 12, 12, 12], "response": 1},
+        {"input": 7, "calls": [[10037, 16391, 10100, 13828409]], "offsets": [12, 12, 12, 12, 12, 12], "response": 1}
+      ]
+    }
+  ]
+}

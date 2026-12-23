@@ -28,7 +28,7 @@ type serverAccessWindowState struct {
 	maxPingEntry_6D39E8          *gui.Window // access.wnd control 10132
 	maxPlayersEntry_6D39EC       *gui.Window // access.wnd control 10133
 	connectedUsers_6D39B4        *gui.Window // access.wnd control 10200
-	selectedAccessList_6D39F0    *gui.Window // GAME.EXE 0x45490F selects the displayed access list.
+	selectedAccessList_6D39F0    *gui.Window // Active edit list. GAME.EXE 0045490F initializes it to Banned List.
 }
 
 var serverAccessWindows, _ = alloc.New(serverAccessWindowState{})

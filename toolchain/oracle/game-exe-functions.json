@@ -37107,6 +37107,13 @@
       "purpose": "Measures the three Access class labels as UTF-16 at width zero. Sets the height to four lines with spacing, selects the largest signed width plus seven pixels, and returns the right edge computed with PE32 arithmetic. PE32 file offset 0x054640."
     },
     {
+      "name": "initializeServerAccessListDisplay_45487D",
+      "address": "0x0045487D",
+      "size": 311,
+      "sha256": "624c996b340f0e1f82e505487f1e3537f35f122ea1fdbd0b407bd4405f7deee6",
+      "purpose": "Sets the Closed Game control and highlights the Banned List radio. Stores the banned list as the active list before applying visibility based on the closed flag. PE32 file offset 0x05487D."
+    },
+    {
       "name": "initializeServerAccessClassSelection_4549B4",
       "address": "0x004549B4",
       "size": 89,
@@ -37119,6 +37126,27 @@
       "size": 31,
       "sha256": "5f4cb40db84a3271d926720cbaf4792e36c6efb001754c7a8e59c489434e74c6",
       "purpose": "Toggles the bit selected by the restricted-class list in the published access flags."
+    },
+    {
+      "name": "selectServerAccessBannedList_454EFC",
+      "address": "0x00454EFC",
+      "size": 99,
+      "sha256": "96f2f8475af19301240b44313cc807ba0deebc9cd11d16a36ca073b3087e5ab1",
+      "purpose": "Shows the banned list and its scrollbar, hides the allowed list and its scrollbar, and stores the banned list as the active list. PE32 file offset 0x054EFC."
+    },
+    {
+      "name": "addServerAccessEntry_45505C",
+      "address": "0x0045505C",
+      "size": 102,
+      "sha256": "d3ed37e90d4877350567b01be2fa04e45cc7dbf4cb5e5034f2929948378a49ed",
+      "purpose": "Reads the entry text, adds it to the allowed list when the banned list is hidden or to the banned list when visible, and clears the name entry. PE32 file offset 0x05505C."
+    },
+    {
+      "name": "deleteServerAccessEntry_4550C2",
+      "address": "0x004550C2",
+      "size": 130,
+      "sha256": "3fd876337a7d15d2928d45113bebb300f2935fe73772767008bc428b1069e42a",
+      "purpose": "Uses the Closed Game checkbox state to select the allowed or banned list, queries that list's selection and forwards the index to the list and backend removal. PE32 file offset 0x0550C2."
     },
     {
       "name": "storeServerAccessPassword_4555E9",

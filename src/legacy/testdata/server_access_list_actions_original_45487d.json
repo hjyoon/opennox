@@ -1,0 +1,76 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "closed": false,
+      "quest": 0,
+      "result": {
+        "addList": "banned",
+        "delList": "banned",
+        "deleteRowArgument": 1,
+        "allowedVisible": false,
+        "bannedVisible": true,
+        "route": "banned",
+        "allowedRadioSelected": false,
+        "bannedRadioSelected": true
+      }
+    },
+    {
+      "closed": false,
+      "quest": 1,
+      "result": {
+        "addList": "banned",
+        "delList": "banned",
+        "deleteRowArgument": 1,
+        "allowedVisible": false,
+        "bannedVisible": true,
+        "route": "banned",
+        "allowedRadioSelected": false,
+        "bannedRadioSelected": true
+      }
+    },
+    {
+      "closed": true,
+      "quest": 0,
+      "result": {
+        "addList": "allowed",
+        "delList": "allowed",
+        "deleteRowArgument": 1,
+        "allowedVisible": true,
+        "bannedVisible": false,
+        "route": "banned",
+        "allowedRadioSelected": false,
+        "bannedRadioSelected": true
+      }
+    },
+    {
+      "closed": true,
+      "quest": 1,
+      "result": {
+        "addList": "allowed",
+        "delList": "banned",
+        "deleteRowArgument": 4294967295,
+        "allowedVisible": true,
+        "bannedVisible": false,
+        "route": "banned",
+        "allowedRadioSelected": false,
+        "bannedRadioSelected": true
+      }
+    },
+    {
+      "closed": true,
+      "quest": 0,
+      "chooseBanned": true,
+      "result": {
+        "addList": "banned",
+        "delList": "allowed",
+        "deleteRowArgument": 4294967295,
+        "allowedVisible": false,
+        "bannedVisible": true,
+        "route": "banned",
+        "allowedRadioSelected": false,
+        "bannedRadioSelected": true
+      }
+    }
+  ]
+}

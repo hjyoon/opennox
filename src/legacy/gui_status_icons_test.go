@@ -72,11 +72,6 @@ func TestStatusIconsAndVoteReports(t *testing.T) {
 	oldDisplay, oldLocal := *clientDisplayStorageNative, LocalClientPlayer_853BB0()
 	mode := memmap.PtrUint32(0x5D4594, voteIndicatorModeOffset_6F8A8C)
 	oldMode, oldReset, oldPrevious := *mode, legacyWords.questResetVoteSelected_6F8AA8, legacyWords.previousQuestResetVote_6F8AAC
-	for _, offset := range []uintptr{chatStatusImageOffset_69DF28, observerStatusImageOffset_6F7C88, voteIndicatorImageOffset_716E98} {
-		icon := memmap.PtrPtr(0x5D4594, offset)
-		old := *icon
-		t.Cleanup(func() { *icon = old })
-	}
 	oldChat, oldObserver, oldVote := chatStatusIcon, observerStatusIcon, voteIndicatorWindow_716E94
 	t.Cleanup(func() {
 		windows.DestroyAll()

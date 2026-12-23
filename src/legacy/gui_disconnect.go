@@ -2,61 +2,36 @@ package legacy
 
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 var (
 	disconnectDialog_7141C8    *gui.Window // GAME.EXE 004AB2D2 stores the discon.wnd root.
 	disconnectIndicator_7141D0 *gui.Window // GAME.EXE 004AB29F stores the connection icon window.
-
-	disconnectDialogKeysC_4AB340     unsafe.Pointer
-	disconnectDialogMessagesC_4AB390 unsafe.Pointer
-	disconnectIndicatorDrawC_4AB420  unsafe.Pointer
 )
 
 const (
-	disconnectIconOffset_7141CC = 0x7141CC - 0x5D4594 // GAME.EXE 004AB26B stores the DisconnectIcon handle.
-	disconnectWaitButtonID      = 576                 // discon.wnd Wait button, handled at 004AB407.
-	disconnectExitButtonID      = 577                 // discon.wnd Exit button, handled at 004AB3B7.
+	disconnectWaitButtonID = 576 // discon.wnd Wait button, handled at 004AB407.
+	disconnectExitButtonID = 577 // discon.wnd Exit button, handled at 004AB3B7.
 )
 
 // CreateDisconnectWindows_4AB260 initializes the icon and the modal dialog.
 // GAME.EXE PE32 file offset 0xAB260.
 func CreateDisconnectWindows_4AB260() int {
-	icon := unsafe.Pointer(Nox_xxx_gLoadImg("DisconnectIcon").C())
-	*memmap.PtrPtr(0x5D4594, disconnectIconOffset_7141CC) = icon
-	displayWidth, displayHeight := clientDisplayStorageNative.width, clientDisplayStorageNative.height
-	windows := GetClient().Cli().GUI
-	indicator := windows.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage, int(displayWidth-50), int(displayHeight/2+3), 50, 50, nil)
-	indicator.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
-	disconnectIndicator_7141D0 = indicator
-	windowFieldImage(indicator, *memmap.PtrPtr(0x5D4594, disconnectIconOffset_7141CC), 1)
-	indicator.SetInputProc(nil)
-	if disconnectIndicatorDrawC_4AB420 != nil {
-		indicator.SetDrawC(disconnectIndicatorDrawC_4AB420)
-	} else {
-		indicator.SetDraw(drawDisconnectIndicator_4AB420)
-	}
-	indicator.SetTooltipFunc(nil)
+	// GAME.EXE 004AB26B stores the image handle at 007141CC.
+	clientStatusIcon(&disconnectIndicator_7141D0, "DisconnectIcon", 3, drawDisconnectIndicator_4AB420)
 	dialog := Nox_new_window_from_file("discon.wnd", disconnectDialogMessageProc_4AB390)
-	disconnectDialog_7141C8 = dialog
-	if disconnectDialogMessagesC_4AB390 != nil {
-		dialog.SetMessageProcC(disconnectDialogMessagesC_4AB390)
-		dialog.SetInputProcC(disconnectDialogKeysC_4AB340)
-	} else {
-		dialog.SetInputProc(disconnectDialogKeyProc_4AB340)
-	}
+	storeGUIWindowReference(&disconnectDialog_7141C8, dialog)
+	dialog.SetInputProc(disconnectDialogKeyProc_4AB340)
 	dialog.SetParent(nil)
-	dialogEnd := dialog.EndPos
-	dialogX := int32(int64(displayWidth)/2 - int64(dialogEnd.X)/2)
-	dialogY := int32(int64(displayHeight)/2 - int64(dialogEnd.Y)/2)
+	// 004AB2F5 uses the dialog's end coordinates, including its authored offset.
+	display := clientDisplayStorageNative
+	dialogX := display.width/2 - int32(dialog.EndPos.X)/2
+	dialogY := display.height/2 - int32(dialog.EndPos.Y)/2
 	dialog.SetPos(image.Pt(int(dialogX), int(dialogY)))
 	dialog.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)
 	return 1
@@ -65,11 +40,7 @@ func CreateDisconnectWindows_4AB260() int {
 // drawDisconnectIndicator_4AB420 draws the icon at the window's image offset.
 // GAME.EXE PE32 file offset 0xAB420.
 func drawDisconnectIndicator_4AB420(indicator *gui.Window, _ *gui.WindowData) int {
-	origin, drawData := indicator.GlobalPos(), indicator.DrawData()
-	imageX := int32(int64(uint32(origin.X)) + int64(drawData.ImgPtVal.X))
-	imageY := int32(int64(uint32(origin.Y)) + int64(drawData.ImgPtVal.Y))
-	renderer := GetClient().R2()
-	renderer.DrawImageAt(renderer.GetBag().AsImage(drawData.BgImageHnd), image.Pt(int(imageX), int(imageY)))
+	drawStatusImage(indicator, statusIconImagePosition(indicator))
 	return 1
 }
 
@@ -98,11 +69,11 @@ func disconnectDialogKeyProc_4AB340(dialog *gui.Window, ev gui.WindowEvent) gui.
 	return nil
 }
 
-func disconnectDialogMessageProc_4AB390(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func disconnectDialogMessageProc_4AB390(dialog *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	var sender *gui.Window
 	if ev.EventCode() == gui.EventControlActivated {
 		senderWord, _ := ev.EventArgsC()
-		sender = (*gui.Window)(alloc.PointerFromNativeWord(senderWord))
+		sender = dialog.GUI().ResolveLegacyWindow(senderWord)
 	}
 	if handleDisconnectDialog_4AB390(int32(ev.EventCode()), sender) != 0 {
 		return gui.RawEventResp(1)
@@ -140,11 +111,7 @@ func WOLConnectionLostNotice_69F0D4() bool { return legacyWords.wolLostConnectio
 
 // GAME.EXE PE32 file offset 0xAB4A0.
 func setDisconnectIndicatorVisible_4AB4A0(show bool) int32 {
-	if disconnectIndicator_7141D0 == nil {
-		return -2
-	}
-	disconnectIndicator_7141D0.SetHidden(!show)
-	return 0
+	return setStatusHidden(disconnectIndicator_7141D0, !show)
 }
 
 func ShowDisconnectIndicator_4AB4A0(show int) { setDisconnectIndicatorVisible_4AB4A0(int32(show) != 0) }

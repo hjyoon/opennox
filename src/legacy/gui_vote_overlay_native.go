@@ -7,8 +7,6 @@ import "C"
 
 import "unsafe"
 
-func init() { voteIndicatorDrawProcC_4C3410 = unsafe.Pointer(C.sub_4C3410) }
-
 //export sub_4C3390
 func sub_4C3390() C.int { return C.int(InitVoteIndicator_4C3390()) }
 

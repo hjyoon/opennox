@@ -11,9 +11,6 @@ import "C"
 
 import "unsafe"
 
-var chatStatusDrawID = unsafe.Pointer(C.nox_xxx_guiChatMode_4456E0)
-var observerStatusDrawID = unsafe.Pointer(C.sub_48C9F0)
-
 //export nox_xxx_guiChatIconLoad_445650
 func nox_xxx_guiChatIconLoad_445650() C.int {
 	return C.int(Nox_xxx_guiChatIconLoad_445650())

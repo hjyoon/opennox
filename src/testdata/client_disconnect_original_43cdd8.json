@@ -1,0 +1,211 @@
+{
+  "ExecutableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "States": [
+    {
+      "Name": "no first packet",
+      "Action": "poll",
+      "Tick": 100,
+      "IndicatorFlags": 152,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": true
+    },
+    {
+      "Name": "initial ping",
+      "Action": "ping",
+      "Tick": 100,
+      "IndicatorFlags": 152,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": true
+    },
+    {
+      "Name": "exactly two seconds",
+      "Action": "poll",
+      "Tick": 2100,
+      "IndicatorFlags": 152,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": true
+    },
+    {
+      "Name": "warning shows after two seconds",
+      "Action": "poll",
+      "Tick": 2101,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": false
+    },
+    {
+      "Name": "only last packet age exceeds twenty seconds",
+      "Action": "poll",
+      "Tick": 20101,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": false
+    },
+    {
+      "Name": "exactly twenty seconds past warning",
+      "Action": "poll",
+      "Tick": 22101,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4144,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 0,
+      "Responsive": false
+    },
+    {
+      "Name": "modal opens after warning delay",
+      "Action": "poll",
+      "Tick": 22102,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4137,
+      "ChildFlags": 136,
+      "Focused": true,
+      "Modal": true,
+      "FocusEvents": [
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "FadeStops": 1,
+      "Responsive": false
+    },
+    {
+      "Name": "open modal persists",
+      "Action": "poll",
+      "Tick": 22103,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4137,
+      "ChildFlags": 136,
+      "Focused": true,
+      "Modal": true,
+      "FocusEvents": [],
+      "FadeStops": 1,
+      "Responsive": false
+    },
+    {
+      "Name": "Wait hides the modal",
+      "Action": "wait",
+      "Tick": 22200,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4145,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [
+        [
+          false,
+          true,
+          false
+        ]
+      ],
+      "FadeStops": 1,
+      "Responsive": false
+    },
+    {
+      "Name": "exactly twenty seconds after Wait",
+      "Action": "poll",
+      "Tick": 42200,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4145,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 1,
+      "Responsive": false
+    },
+    {
+      "Name": "modal reopens after Wait",
+      "Action": "poll",
+      "Tick": 42201,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4137,
+      "ChildFlags": 136,
+      "Focused": true,
+      "Modal": true,
+      "FocusEvents": [
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      "FadeStops": 2,
+      "Responsive": false
+    },
+    {
+      "Name": "packet hides both",
+      "Action": "ping",
+      "Tick": 42202,
+      "IndicatorFlags": 152,
+      "DialogFlags": 4145,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [
+        [
+          false,
+          true,
+          false
+        ]
+      ],
+      "FadeStops": 2,
+      "Responsive": true
+    },
+    {
+      "Name": "link remains responsive",
+      "Action": "poll",
+      "Tick": 44202,
+      "IndicatorFlags": 152,
+      "DialogFlags": 4145,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 2,
+      "Responsive": true
+    },
+    {
+      "Name": "64-bit tick in the warning delay",
+      "Action": "poll",
+      "Tick": 4294967297,
+      "IndicatorFlags": 136,
+      "DialogFlags": 4145,
+      "ChildFlags": 128,
+      "Focused": false,
+      "Modal": false,
+      "FocusEvents": [],
+      "FadeStops": 2,
+      "Responsive": false
+    }
+  ]
+}

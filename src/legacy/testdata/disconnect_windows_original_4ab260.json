@@ -1,0 +1,242 @@
+{
+  "ExecutableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "Creation": [
+    {
+      "Name": "stock window",
+      "InitialCanvas": [
+        640,
+        480
+      ],
+      "FileCanvas": [
+        640,
+        480
+      ],
+      "Template": [
+        0,
+        0,
+        150,
+        140
+      ],
+      "Indicator": [
+        590,
+        243,
+        50,
+        50
+      ],
+      "IndicatorFlags": 136,
+      "Dialog": [
+        245,
+        170
+      ],
+      "Result": 1,
+      "Offset": [
+        -9,
+        13
+      ],
+      "IconDraw": [
+        581,
+        256
+      ]
+    },
+    {
+      "Name": "odd canvas and offset window",
+      "InitialCanvas": [
+        801,
+        601
+      ],
+      "FileCanvas": [
+        801,
+        601
+      ],
+      "Template": [
+        17,
+        -7,
+        150,
+        140
+      ],
+      "Indicator": [
+        751,
+        303,
+        50,
+        50
+      ],
+      "IndicatorFlags": 136,
+      "Dialog": [
+        317,
+        234
+      ],
+      "Result": 1,
+      "Offset": [
+        -9,
+        13
+      ],
+      "IconDraw": [
+        742,
+        316
+      ]
+    },
+    {
+      "Name": "canvas changes while loading dialog",
+      "InitialCanvas": [
+        640,
+        480
+      ],
+      "FileCanvas": [
+        1024,
+        769
+      ],
+      "Template": [
+        -9,
+        13,
+        151,
+        141
+      ],
+      "Indicator": [
+        590,
+        243,
+        50,
+        50
+      ],
+      "IndicatorFlags": 136,
+      "Dialog": [
+        441,
+        307
+      ],
+      "Result": 1,
+      "Offset": [
+        -9,
+        13
+      ],
+      "IconDraw": [
+        581,
+        256
+      ]
+    }
+  ],
+  "Keys": [
+    {
+      "Name": "Escape press",
+      "Event": 21,
+      "Key": 1,
+      "State": 2,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 1,
+      "Mouse": null
+    },
+    {
+      "Name": "Escape release",
+      "Event": 21,
+      "Key": 1,
+      "State": 1,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 1,
+      "Mouse": null
+    },
+    {
+      "Name": "Space press",
+      "Event": 21,
+      "Key": 57,
+      "State": 2,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 0,
+      "Mouse": [
+        5,
+        14418332,
+        0
+      ]
+    },
+    {
+      "Name": "Space release",
+      "Event": 21,
+      "Key": 57,
+      "State": 1,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 0,
+      "Mouse": [
+        5,
+        14418332,
+        0
+      ]
+    },
+    {
+      "Name": "Return",
+      "Event": 21,
+      "Key": 28,
+      "State": 2,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 0,
+      "Mouse": null
+    },
+    {
+      "Name": "Space word uses all 32 bits",
+      "Event": 21,
+      "Key": 65593,
+      "State": 2,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 0,
+      "Mouse": null
+    },
+    {
+      "Name": "Negative cursor X",
+      "Event": 21,
+      "Key": 57,
+      "State": 2,
+      "Cursor": [
+        -7,
+        220
+      ],
+      "Result": 0,
+      "Mouse": [
+        5,
+        4294967289,
+        0
+      ]
+    },
+    {
+      "Name": "Cursor exceeding the low word",
+      "Event": 21,
+      "Key": 57,
+      "State": 2,
+      "Cursor": [
+        65568,
+        2
+      ],
+      "Result": 0,
+      "Mouse": [
+        5,
+        196640,
+        0
+      ]
+    },
+    {
+      "Name": "Other event",
+      "Event": 17,
+      "Key": 57,
+      "State": 2,
+      "Cursor": [
+        412,
+        220
+      ],
+      "Result": 0,
+      "Mouse": null
+    }
+  ]
+}

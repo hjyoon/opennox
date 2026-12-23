@@ -2,16 +2,9 @@ package legacy
 
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-)
-
-const (
-	chatStatusImageOffset_69DF28     = 825748
-	observerStatusImageOffset_6F7C88 = 1193716
 )
 
 var (
@@ -19,31 +12,24 @@ var (
 	observerStatusIcon *gui.Window // PE32 006F7C84. Stored at 0048C9BE.
 )
 
-func init() {
-	gui.RegisterWindowDrawC(chatStatusDrawID, drawChatStatusIcon)
-	gui.RegisterWindowDrawC(observerStatusDrawID, drawObserverStatusIcon)
-}
-
-func clientStatusIcon(slot **gui.Window, name string, imageOffset uintptr, aboveCenter int32) *gui.Window {
-	icon := memmap.PtrPtr(0x5D4594, imageOffset)
-	*icon = unsafe.Pointer(Nox_xxx_gLoadImg(name).C())
+func clientStatusIcon(slot **gui.Window, name string, verticalOffset int32, draw gui.WindowDrawFunc) *gui.Window {
+	icon := Nox_xxx_gLoadImg(name)
 	display := clientDisplayStorageNative
 	win := GetClient().Cli().GUI.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage,
-		int(display.width-50), int(display.height/2-aboveCenter), 50, 50, nil)
+		int(display.width-50), int(display.height/2+verticalOffset), 50, 50, nil)
 	win.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
 	storeGUIWindowReference(slot, win)
-	windowFieldImage(win, *icon, 1)
-	win.SetInputProc(nil)
-	win.SetTooltipFunc(nil)
+	win.DrawData().SetBackgroundImage(icon)
+	win.SetAllFuncs(nil, draw, nil)
 	return win
 }
 
 func Nox_xxx_guiChatIconLoad_445650() int {
-	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", chatStatusImageOffset_69DF28, 50)
+	// GAME.EXE 0044565A stores the image handle at 0069DF28 before creating the window.
+	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", -50, drawChatStatusIcon)
 	if win == nil {
 		return 0
 	}
-	win.SetDrawC(chatStatusDrawID)
 	const source = `C:\\NoxPost\\src\\client\\Gui\\chaticon.c`
 	text := alloc.GoString16(loadLocalizedString("chatmode", source))
 	win.DrawData().SetTooltip(GetClient().Cli().Strings(), text)
@@ -81,8 +67,8 @@ func destroyChatStatusIcon_445770() int32 {
 }
 
 func LoadObserverStatusIcon_48C980() int {
-	win := clientStatusIcon(&observerStatusIcon, "ObserverIcon", observerStatusImageOffset_6F7C88, 100)
-	win.SetDrawC(observerStatusDrawID)
+	// GAME.EXE 0048C98A stores the image handle at 006F7C88.
+	win := clientStatusIcon(&observerStatusIcon, "ObserverIcon", -100, drawObserverStatusIcon)
 	return bool2int(win != nil)
 }
 

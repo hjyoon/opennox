@@ -207,12 +207,6 @@ func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uint
 //export sub_4AB0C0
 func sub_4AB0C0() C.int { return C.int(shellOptionsKeyboardOut()) }
 
-func init() {
-	disconnectDialogKeysC_4AB340 = C.sub_4AB340
-	disconnectDialogMessagesC_4AB390 = C.sub_4AB390
-	disconnectIndicatorDrawC_4AB420 = C.sub_4AB420
-}
-
 //export sub_4AB260
 func sub_4AB260() C.int { return C.int(CreateDisconnectWindows_4AB260()) }
 

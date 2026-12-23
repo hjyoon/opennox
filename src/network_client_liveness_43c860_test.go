@@ -1,16 +1,141 @@
 package opennox
 
 import (
+	"encoding/json"
+	"image"
+	"os"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/platform"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 type clientLinkTestClock struct {
 	platform.Platform
 	tick time.Duration
+}
+
+type disconnectLivenessTestClient struct {
+	legacy.Client
+	front     *client.Client
+	fadeStops int
+}
+
+func (c *disconnectLivenessTestClient) Cli() *client.Client { return c.front }
+func (c *disconnectLivenessTestClient) Nox_video_stopAllFades44E040() {
+	c.fadeStops++
+}
+
+func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
+	var original struct {
+		ExecutableSHA256 string
+		States           []struct {
+			Name, Action                            string
+			Tick                                    uint64
+			IndicatorFlags, DialogFlags, ChildFlags gui.StatusFlags
+			Focused, Modal, Responsive              bool
+			FocusEvents                             [][3]bool
+			FadeStops                               int
+		}
+	}
+	data, err := os.ReadFile("testdata/client_disconnect_original_43cdd8.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &original); err != nil {
+		t.Fatal(err)
+	}
+	if original.ExecutableSHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || len(original.States) != 14 {
+		t.Fatal("unexpected GAME.EXE reference")
+	}
+
+	windows := gui.NewHigh(nil)
+	c := &disconnectLivenessTestClient{front: &client.Client{GUI: windows}}
+	oldClient, oldWindow, oldImage := legacy.GetClient, legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg
+	oldClock, oldPlayer := platform.Get(), legacy.LocalClientPlayer_853BB0()
+	oldArrival, oldDelay := lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808
+	oldWarning, oldDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
+	oldBytes, oldPing := noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C
+	t.Cleanup(func() {
+		legacy.DestroyDisconnectWindows_4AB470()
+		windows.DestroyAll()
+		legacy.GetClient, legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg = oldClient, oldWindow, oldImage
+		legacy.SetLocalClientPlayer_853BB0(oldPlayer)
+		platform.Set(oldClock)
+		lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = oldArrival, oldDelay
+		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = oldWarning, oldDialog
+		noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C = oldBytes, oldPing
+	})
+	lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = 0, 0
+	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
+	legacy.GetClient = func() legacy.Client { return c }
+	legacy.SetLocalClientPlayer_853BB0(nil)
+	legacy.Nox_xxx_gLoadImg = func(string) *noxrender.Image { return nil }
+	var indicator, dialog, wait, exit *gui.Window
+	var focusEvents [][3]bool
+	legacy.Nox_new_window_from_file = func(name string, proc gui.WindowFunc) *gui.Window {
+		if name != "discon.wnd" {
+			t.Fatalf("opened %q, want discon.wnd", name)
+		}
+		indicator = windows.Last()
+		dialog = windows.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusAbove|gui.StatusBorder, 0, 0, 150, 140,
+			func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				if event, ok := ev.(gui.WindowFocus); ok {
+					focusEvents = append(focusEvents, [3]bool{event.Focused(), win.GetFlags().IsEnabled(), windows.StackHead() == win})
+				}
+				return proc(win, ev)
+			})
+		flags := gui.StatusEnabled | gui.StatusImage
+		wait = gui.NewButtonRaw(windows, dialog, flags, 15, 110, 55, 20, &gui.WindowData{Window: dialog})
+		wait.SetID(576)
+		exit = gui.NewButtonRaw(windows, dialog, flags, 80, 110, 55, 20, &gui.WindowData{Window: dialog})
+		exit.SetID(577)
+		return dialog
+	}
+	legacy.CreateDisconnectWindows_4AB260()
+	legacy.ShowDisconnectIndicator_4AB4A0(0)
+	legacy.ShowDisconnectDialog_4AB4D0(0)
+
+	for _, tc := range original.States {
+		t.Run(tc.Name, func(t *testing.T) {
+			focusEvents = focusEvents[:0]
+			platform.Set(clientLinkTestClock{Platform: oldClock, tick: time.Duration(tc.Tick) * time.Millisecond})
+			switch tc.Action {
+			case "poll":
+				pollClientDisconnectState_43CDD8()
+			case "ping":
+				report := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
+				if got := receiveServerStreamDatagram_43C860(nil, report); got != 1 {
+					t.Fatalf("valid ping report returned %d", got)
+				}
+			case "wait":
+				pos := wait.GlobalPos().Add(image.Pt(1, 1))
+				wait.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: pos})
+				wait.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
+			default:
+				t.Fatalf("unknown disconnect action %q", tc.Action)
+			}
+			if indicator.GetFlags() != tc.IndicatorFlags || dialog.GetFlags() != tc.DialogFlags ||
+				wait.GetFlags() != tc.ChildFlags || exit.GetFlags() != tc.ChildFlags {
+				t.Fatalf("indicator %v, dialog %v, buttons %v/%v, want %v, %v, %v",
+					indicator.GetFlags(), dialog.GetFlags(), wait.GetFlags(), exit.GetFlags(), tc.IndicatorFlags, tc.DialogFlags, tc.ChildFlags)
+			}
+			focused, modal := windows.Focused() == dialog, windows.StackHead() == dialog
+			if focused != tc.Focused || modal != tc.Modal || c.fadeStops != tc.FadeStops ||
+				!slices.Equal(focusEvents, tc.FocusEvents) || (clientConnectionResponsive_43C6E0() != 0) != tc.Responsive {
+				t.Fatalf("focused=%t modal=%t fade stops=%d focus events=%v responsive=%d, GAME.EXE %+v",
+					focused, modal, c.fadeStops, focusEvents, clientConnectionResponsive_43C6E0(), tc)
+			}
+		})
+	}
 }
 
 func (clock clientLinkTestClock) Ticks() time.Duration { return clock.tick }

@@ -36,8 +36,8 @@ type serverWindowState struct {
 var serverWindows, _ = alloc.New(serverWindowState{})
 
 var serverFilterCallbacks = map[unsafe.Pointer]func() int32{
-	serverObjectFilterID: refreshServerObjectFilter453750,
-	serverSpellFilterID:  refreshServerSpellFilter454120,
+	serverObjectFilterID: refreshServerObjectFilter_453750,
+	serverSpellFilterID:  refreshServerSpellFilter_454120,
 }
 
 func g2ServerItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
@@ -46,19 +46,7 @@ func g2ServerItems(d *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
 	}
 	return unsafe.Slice(d.Items, int(d.Capacity))
 }
-func g2ServerFirstVisible(d *gui.ScrollListBoxData) int {
-	if d == nil || d.Items == nil || d.ItemCount == 0 {
-		return 0
-	}
-	items := g2ServerItems(d)
-	scroll := int(d.ScrollOffset)
-	for i := 0; i < int(d.ItemCount); i++ {
-		if int(int32(items[i].ContentBottom)) > scroll {
-			return i
-		}
-	}
-	return 0
-}
+
 func serverEquipmentFilterBitEnabled_453080(bit int8) int32 {
 	mask := uint32(1) << (uint8(bit) & 31)
 	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
@@ -87,69 +75,64 @@ func serverArmorFilterMask_6D3964() *uint32 {
 	return memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 }
 
-func refreshServerObjectFilter453750() int32 {
-	w, root := serverWindows.objectList, serverWindows.objectFilter
-	if w == nil || root == nil {
+func refreshServerObjectFilter_453750() int32 {
+	list := serverWindows.objectList
+	if list == nil || serverWindows.objectFilter == nil {
 		return 0
 	}
-	index := g2ServerFirstVisible((*gui.ScrollListBoxData)(w.WidgetData))
-	count := int32(memmap.Uint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)))
+	data := (*gui.ScrollListBoxData)(list.WidgetData)
+	bitIndex := int(gui.FirstVisibleListRow_4A4800(data))
 	var result int32
-	for id := 1520; id <= 1533; id++ {
-		box := root.ChildByID(uint(id))
-		for index >= 0 && index < 32 && (uint32(1)<<uint(index))&0x33 != 0 {
-			index++
+	for id := uint(1520); id <= 1533; id, bitIndex = id+1, bitIndex+1 {
+		box := serverWindows.objectFilter.ChildByID(id)
+		for bitIndex < 32 && (uint32(1)<<uint(bitIndex))&0x33 != 0 {
+			bitIndex++
 		}
 		if box == nil {
-			index++
 			continue
 		}
-		if index < 0 || index >= int(count) || index >= 32 {
+		// GAME.EXE 00453799 reads the current equipment kind and row count for each control.
+		count := int32(memmap.Uint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)))
+		if bitIndex >= int(count) || bitIndex >= 32 {
 			box.SetHidden(true)
 			result = 0
-		} else {
-			box.SetHidden(false)
-			if serverEquipmentFilterBitEnabled_453080(int8(index)) != 0 {
-				box.DrawData().StateFlags |= 4
-			} else {
-				box.DrawData().StateFlags &^= 4
-			}
-			result = int32(box.DrawData().StateFlags)
+			continue
 		}
-		index++
+		box.SetHidden(false)
+		state := box.DrawData()
+		state.SetStateFlags(4, serverEquipmentFilterBitEnabled_453080(int8(bitIndex)) != 0)
+		result = int32(state.StateFlags)
 	}
 	return result
 }
 
-func refreshServerSpellFilter454120() int32 {
-	w, root := serverWindows.spellNames, serverWindows.spellFilter
-	if w == nil || root == nil {
+func refreshServerSpellFilter_454120() int32 {
+	list := serverWindows.spellNames
+	if list == nil || serverWindows.spellFilter == nil {
 		return 0
 	}
-	d := (*gui.ScrollListBoxData)(w.WidgetData)
-	index := g2ServerFirstVisible(d)
+	data := (*gui.ScrollListBoxData)(list.WidgetData)
+	firstRow := int(gui.FirstVisibleListRow_4A4800(data))
 	mask := serverSpellFilterMask_6D3984()
 	var result int32
-	for id := 1120; id <= 1133; id++ {
-		box := root.ChildByID(uint(id))
+	for row := range 14 {
+		box := serverWindows.spellFilter.ChildByID(1120 + uint(row))
 		if box == nil {
-			index++
 			continue
 		}
+		index := firstRow + row
+		items := g2ServerItems(data)
+		hasTitle := index < len(items) && index < int(data.ItemCount) && items[index].Text[0] != 0
 		var spellID spell.ID
-		if d != nil && d.Items != nil && index >= 0 && index < int(d.ItemCount) && g2ServerItems(d)[index].Text[0] != 0 {
-			spellID = GetServer().S().Spells.ByTitle(alloc.GoString16(&g2ServerItems(d)[index].Text[0]))
-			box.SetHidden(false)
-		} else {
-			box.SetHidden(true)
+		if hasTitle {
+			// GAME.EXE 00454175 supplies this row's title before the lookup.
+			title := alloc.GoString16(&items[index].Text[0])
+			spellID = GetServer().S().Spells.ByTitle(title)
 		}
-		if spellID != 0 && mask.Allows(spellID) {
-			box.DrawData().StateFlags |= 4
-		} else {
-			box.DrawData().StateFlags &^= 4
-		}
-		result = int32(box.DrawData().StateFlags)
-		index++
+		box.SetHidden(!hasTitle)
+		state := box.DrawData()
+		state.SetStateFlags(4, spellID != 0 && mask.Allows(spellID))
+		result = int32(state.StateFlags)
 	}
 	return result
 }

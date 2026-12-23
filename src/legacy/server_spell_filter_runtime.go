@@ -63,7 +63,7 @@ func openServerSpellFilter_453850(parent *gui.Window) *gui.Window {
 	ownedServerWindowText(serverWindows.spellNames, gui.EventListSetScrollDownButton, down.C(), 0)
 	ownedServerWindowText(serverWindows.spellClasses, gui.EventListSetScrollDownButton, down.C(), 0)
 	gameSettingsSpellMask454040(serverSpellFilterMask_6D3984())
-	refreshServerSpellFilter454120()
+	refreshServerSpellFilter_454120()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(serverWindows.spellFilter, 1115, 1133, false)
 	}
@@ -106,7 +106,7 @@ func scrollServerSpellFilter_453EB2(control *gui.Window) {
 	ownedServerWindowText(serverWindows.spellNames, gui.EventControlHeld, control.C(), 0)
 	// GAME.EXE 00453EC6 and 00453F1D read the class list after the names message.
 	ownedServerWindowText(serverWindows.spellClasses, gui.EventControlHeld, control.C(), 0)
-	refreshServerSpellFilter454120()
+	refreshServerSpellFilter_454120()
 }
 
 func serverSpellFilterMask_6D3984() *server.SpellAllowanceMask {
@@ -140,7 +140,7 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 			mask.Words[i] &= online.AllowedSpellMask.Words[i]
 		}
 	}
-	refreshServerSpellFilter454120()
+	refreshServerSpellFilter_454120()
 	SetServerOptionsDirty_459D50(1)
 }
 
@@ -155,7 +155,7 @@ func serverSpellFilterNotice(control *gui.Window, key string) {
 
 func setServerSpellFilter_453D39(names, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
-	index := g2ServerFirstVisible(data) + row
+	index := int(gui.FirstVisibleListRow_4A4800(data)) + row
 	items := g2ServerItems(data)
 	if data == nil || items == nil || index < 0 || index >= int(data.ItemCount) || items[index].Text[0] == 0 {
 		SetServerOptionsDirty_459D50(1)

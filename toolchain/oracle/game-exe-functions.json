@@ -4200,6 +4200,13 @@
       "purpose": "Requests the visible row text using event 0x4016 and resolves its equipment title. Reads the current checkbox and equipment kind after the lookup, then updates the allowance and marks the settings dirty."
     },
     {
+      "name": "refreshServerObjectFilter_453750",
+      "address": "0x00453750",
+      "size": 151,
+      "sha256": "d8bff23884ddfb439681bcdcad93947ad30f6d77dfba1c406ef7a0ebba98ac00",
+      "purpose": "Uses the shared first visible row function, skips the reserved bits of 0x33, and applies the current equipment kind and count for each checkbox. Hiding a checkbox leaves its selection bit intact."
+    },
+    {
       "name": "gui_server_spell_list_453850_4541CF",
       "address": "0x00453850",
       "size": 2432,
@@ -4242,11 +4249,11 @@
       "purpose": "Sends a scroll-button message to the spell names, reads the current class list before its message, then refreshes the checkboxes. Held events check the actual arrow window."
     },
     {
-      "name": "refreshServerSpellFilter454120",
+      "name": "refreshServerSpellFilter_454120",
       "address": "0x00454120",
       "size": 174,
       "sha256": "3d8c94b9923e73d51493d9c5ce8812c87fa7a8917fa02ffcbf79ceeccea49ba1",
-      "purpose": "Determines the top visible spell row, finds each checkbox in the current filter panel, and updates its visibility and selected bit."
+      "purpose": "Uses the shared first visible row function, re-reads the current filter panel and row storage for each checkbox, and updates visibility and selection from the row title and spell mask."
     },
     {
       "name": "gui_server_players_456270_4573AF",

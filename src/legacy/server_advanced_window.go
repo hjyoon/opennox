@@ -143,9 +143,9 @@ func refreshAdvancedServerOptions(settings *server.GameSettingsRecord) int32 {
 	applyServerFilterSettings(settings)
 	switch advancedServerTabIndex {
 	case 1:
-		return refreshServerSpellFilter454120()
+		return refreshServerSpellFilter_454120()
 	case 2, 3:
-		return refreshServerObjectFilter453750()
+		return refreshServerObjectFilter_453750()
 	default:
 		return 0
 	}

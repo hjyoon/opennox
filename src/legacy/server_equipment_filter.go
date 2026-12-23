@@ -81,7 +81,7 @@ func openServerObjectFilters_4530C0(parent *gui.Window, classMask int32) *gui.Wi
 	down := serverOptionChild(serverWindows.objectFilter, 1514)
 	ownedServerWindowText(serverWindows.objectList, gui.EventListSetScrollDownButton, down.C(), 0)
 	*memmap.PtrUint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)) = rows
-	refreshServerObjectFilter453750()
+	refreshServerObjectFilter_453750()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(serverWindows.objectFilter, 1515, 1533, false)
 	}
@@ -141,7 +141,7 @@ func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 	if event == gui.EventControlHeld {
 		if control == root.ChildByID(1513) || control == root.ChildByID(1514) {
 			ownedServerWindowText(list, gui.EventControlHeld, control.C(), 0)
-			refreshServerObjectFilter453750()
+			refreshServerObjectFilter_453750()
 		}
 		return
 	}
@@ -151,7 +151,7 @@ func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 	switch id {
 	case 1513, 1514:
 		ownedServerWindowText(list, gui.EventControlHeld, control.C(), 0)
-		refreshServerObjectFilter453750()
+		refreshServerObjectFilter_453750()
 		return
 	case 1515, 1516:
 		var mask uint32
@@ -163,7 +163,7 @@ func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 		} else {
 			*serverWeaponFilterMask_6D3960() = server.WeaponAllowanceMaskFromWord(mask)
 		}
-		refreshServerObjectFilter453750()
+		refreshServerObjectFilter_453750()
 		SetServerOptionsDirty_459D50(1)
 	default:
 		if id >= 1520 && id <= 1533 {
@@ -175,7 +175,7 @@ func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 
 func toggleServerObjectFilter_453476(list, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
-	index := g2ServerFirstVisible(data) + row
+	index := int(gui.FirstVisibleListRow_4A4800(data)) + row
 	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return
 	}

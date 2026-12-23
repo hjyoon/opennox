@@ -53,15 +53,15 @@ func TestGame2ServerNativeLayoutAndFirstVisible(t *testing.T) {
 	list = gui.ScrollListBoxData{Capacity: 4, Items: &items[0], ItemCount: 4}
 	for _, scroll := range []uint16{0, 10, 11, 22, 32, 33, 44, 65535} {
 		list.ScrollOffset = scroll
-		if got, want := g2ServerFirstVisible(&list), game2ServerFixtureFirstVisible(unsafe.Pointer(&list)); got != want {
+		if got, want := int(gui.FirstVisibleListRow_4A4800(&list)), game2ServerFixtureFirstVisible(unsafe.Pointer(&list)); got != want {
 			t.Fatalf("first visible at scroll%d got%d current-C%d", scroll, got, want)
 		}
 	}
-	if g2ServerFirstVisible(nil) != 0 {
+	if gui.FirstVisibleListRow_4A4800(nil) != 0 {
 		t.Fatal("nil list")
 	}
 	list.Items = nil
-	if g2ServerFirstVisible(&list) != 0 {
+	if gui.FirstVisibleListRow_4A4800(&list) != 0 {
 		t.Fatal("missing native item owner")
 	}
 }

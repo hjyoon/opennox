@@ -34,40 +34,7 @@ func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 	if d == nil || d.Items == nil || d.ItemCount > d.Capacity {
 		return 0
 	}
-	first := gui.FirstVisibleListRow_4A4800(d) + int32(delta)
-	if first < 0 {
-		first = 0
-	} else if first >= int32(d.ItemCount) {
-		first = int32(d.ItemCount) - 1
-	}
-	if update != 0 {
-		if first <= 0 {
-			d.ScrollOffset = 0
-		} else {
-			d.ScrollOffset = uint16(d.AllocatedRows()[first-1].ContentBottom + 1)
-		}
-	}
-	slider := (*C.nox_window)(d.ScrollSlider)
-	if slider == nil || slider.widget_data == nil {
-		return 0
-	}
-	s := (*game3SliderData)(slider.widget_data)
-	s.Max = int32(d.ContentHeight) - int32(d.ViewportHeight) + 3
-	if s.Max < 0 {
-		s.Max = 0
-	}
-	var thumb int32
-	if slider.field_100 != nil {
-		thumb = int32(slider.field_100.height)
-	}
-	s.Scale = 0
-	if s.Max != 0 {
-		s.Scale = float32(int32(slider.height)-thumb) / float32(s.Max)
-	}
-	if update != 0 {
-		return C.int(game3WidgetEvent(slider, 16394, uintptr(int32(s.Max-int32(d.ScrollOffset))), 0))
-	}
-	return 0
+	return C.int(gui.EventRespInt(gui.UpdateListBoxScroll_4A2D10(d, int32(delta), update != 0)))
 }
 
 //export nox_xxx_wndListBox_4A3A70

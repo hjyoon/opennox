@@ -372,7 +372,8 @@ func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent) WindowEven
 			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(state.Value)))
 		}
 	case EventSliderSetValue:
-		SetSliderValue_4B5167(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord))
+		_, alignedByList := event.(listBoxSliderAlignment)
+		SetSliderValue_4B5167(win, sliderVertical(win), !alignedByList && sliderUsesLiveThumbTravel(win), int32(firstWord))
 	case EventSliderSetRange:
 		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord), int32(secondWord))
 	case EventWindowResized:

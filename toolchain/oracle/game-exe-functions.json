@@ -10399,7 +10399,7 @@
       "address": "0x004A2D6E",
       "size": 68,
       "sha256": "3249a7fdb5f4c2711c33cf092c2f0cd09930e60036de5b60454ed2aefc2f065e",
-      "purpose": "Sets the maximum from signed content height minus viewport plus three, clamps it at zero and stores the x87 ratio of vertical thumb travel to the maximum. The optional thumb update follows this range. PE32 file offset 0x0A2D6E."
+      "purpose": "Sets the maximum from signed content height minus signed viewport height plus three and clamps it at zero. Stores the signed track-minus-thumb travel divided by the maximum, including the masked x87 zero-divisor results. The optional thumb update uses the stored ratio. PE32 file offset 0x0A2D6E."
     },
     {
       "name": "nox_xxx_wndListboxProcWithData10_4A2DE0",

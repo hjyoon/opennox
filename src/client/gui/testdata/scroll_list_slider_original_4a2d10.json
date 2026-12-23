@@ -1,0 +1,437 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "align one row forward",
+      "bottoms": [
+        10,
+        21,
+        33,
+        46
+      ],
+      "offset": 11,
+      "rowDelta": 1,
+      "align": true,
+      "content": 70,
+      "viewport": 41,
+      "sliderHeight": 60,
+      "thumbHeight": 12,
+      "results": {
+        "nearest": {
+          "offset": 22,
+          "maximum": 32,
+          "scaleBits": 1069547520,
+          "sliderValues": [
+            10
+          ],
+          "thumbY": 33,
+          "value": 10
+        },
+        "towardZero": {
+          "offset": 22,
+          "maximum": 32,
+          "scaleBits": 1069547520,
+          "sliderValues": [
+            10
+          ],
+          "thumbY": 33,
+          "value": 10
+        }
+      }
+    },
+    {
+      "name": "truncate a fractional thumb position",
+      "bottoms": [
+        7,
+        14,
+        21,
+        28
+      ],
+      "offset": 0,
+      "rowDelta": 1,
+      "align": true,
+      "content": 35,
+      "viewport": 17,
+      "sliderHeight": 49,
+      "thumbHeight": 10,
+      "results": {
+        "nearest": {
+          "offset": 8,
+          "maximum": 21,
+          "scaleBits": 1072543451,
+          "sliderValues": [
+            13
+          ],
+          "thumbY": 14,
+          "value": 13
+        },
+        "towardZero": {
+          "offset": 8,
+          "maximum": 21,
+          "scaleBits": 1072543451,
+          "sliderValues": [
+            13
+          ],
+          "thumbY": 14,
+          "value": 13
+        }
+      }
+    },
+    {
+      "name": "recompute range without aligning or sending a slider event",
+      "bottoms": [
+        12,
+        25,
+        38,
+        51
+      ],
+      "offset": 13,
+      "rowDelta": 2,
+      "align": false,
+      "content": 94,
+      "viewport": 62,
+      "sliderHeight": 100,
+      "thumbHeight": 11,
+      "results": {
+        "nearest": {
+          "offset": 13,
+          "maximum": 35,
+          "scaleBits": 1076018732,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 13,
+          "maximum": 35,
+          "scaleBits": 1076018731,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "round a fractional slider scale",
+      "bottoms": [
+        10,
+        20,
+        30
+      ],
+      "offset": 0,
+      "rowDelta": 0,
+      "align": true,
+      "content": 406,
+      "viewport": 68,
+      "sliderHeight": 110,
+      "thumbHeight": 11,
+      "results": {
+        "nearest": {
+          "offset": 0,
+          "maximum": 341,
+          "scaleBits": 1049929001,
+          "sliderValues": [
+            341
+          ],
+          "thumbY": 0,
+          "value": 341
+        },
+        "towardZero": {
+          "offset": 0,
+          "maximum": 341,
+          "scaleBits": 1049929001,
+          "sliderValues": [
+            341
+          ],
+          "thumbY": 0,
+          "value": 341
+        }
+      }
+    },
+    {
+      "name": "zero slider range with positive travel",
+      "bottoms": [
+        10,
+        20
+      ],
+      "offset": 0,
+      "rowDelta": 0,
+      "align": true,
+      "content": 20,
+      "viewport": 40,
+      "sliderHeight": 32,
+      "thumbHeight": 12,
+      "results": {
+        "nearest": {
+          "offset": 0,
+          "maximum": 0,
+          "scaleBits": 2139095040,
+          "sliderValues": [
+            0
+          ],
+          "thumbY": 0,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 0,
+          "maximum": 0,
+          "scaleBits": 2139095040,
+          "sliderValues": [
+            0
+          ],
+          "thumbY": 0,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "zero slider range with zero travel",
+      "bottoms": [
+        10,
+        20
+      ],
+      "offset": 0,
+      "rowDelta": 0,
+      "align": false,
+      "content": 20,
+      "viewport": 40,
+      "sliderHeight": 12,
+      "thumbHeight": 12,
+      "results": {
+        "nearest": {
+          "offset": 0,
+          "maximum": 0,
+          "scaleBits": 4290772992,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 0,
+          "maximum": 0,
+          "scaleBits": 4290772992,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "thumb taller than the slider",
+      "bottoms": [
+        10,
+        20,
+        30
+      ],
+      "offset": 0,
+      "rowDelta": 0,
+      "align": false,
+      "content": 50,
+      "viewport": 33,
+      "sliderHeight": 12,
+      "thumbHeight": 45,
+      "results": {
+        "nearest": {
+          "offset": 0,
+          "maximum": 20,
+          "scaleBits": 3218289459,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 0,
+          "maximum": 20,
+          "scaleBits": 3218289459,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "negative travel during thumb alignment",
+      "bottoms": [
+        10,
+        20,
+        30
+      ],
+      "offset": 0,
+      "rowDelta": 1,
+      "align": true,
+      "content": 50,
+      "viewport": 33,
+      "sliderHeight": 12,
+      "thumbHeight": 45,
+      "results": {
+        "nearest": {
+          "offset": 11,
+          "maximum": 20,
+          "scaleBits": 3218289459,
+          "sliderValues": [
+            9
+          ],
+          "thumbY": -18,
+          "value": 9
+        },
+        "towardZero": {
+          "offset": 11,
+          "maximum": 20,
+          "scaleBits": 3218289459,
+          "sliderValues": [
+            9
+          ],
+          "thumbY": -18,
+          "value": 9
+        }
+      }
+    },
+    {
+      "name": "signed slider value with the top bit set in the stored scroll offset",
+      "bottoms": [
+        32760,
+        33000,
+        34000
+      ],
+      "offset": 32760,
+      "rowDelta": 1,
+      "align": true,
+      "content": 34000,
+      "viewport": 400,
+      "sliderHeight": 90,
+      "thumbHeight": 10,
+      "results": {
+        "nearest": {
+          "offset": 33001,
+          "maximum": 33603,
+          "scaleBits": 991692336,
+          "sliderValues": [
+            66138
+          ],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 33001,
+          "maximum": 33603,
+          "scaleBits": 991692335,
+          "sliderValues": [
+            66138
+          ],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "scroll geometry used by the C compatibility test",
+      "bottoms": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "offset": 8,
+      "rowDelta": 1,
+      "align": true,
+      "content": 32,
+      "viewport": 21,
+      "sliderHeight": 100,
+      "thumbHeight": 10,
+      "results": {
+        "nearest": {
+          "offset": 17,
+          "maximum": 14,
+          "scaleBits": 1087223515,
+          "sliderValues": [
+            -3
+          ],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 17,
+          "maximum": 14,
+          "scaleBits": 1087223515,
+          "sliderValues": [
+            -3
+          ],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    },
+    {
+      "name": "reflow geometry used by the C compatibility test",
+      "bottoms": [
+        8,
+        23,
+        45,
+        74
+      ],
+      "offset": 0,
+      "rowDelta": 0,
+      "align": true,
+      "content": 74,
+      "viewport": 21,
+      "sliderHeight": 100,
+      "thumbHeight": 10,
+      "results": {
+        "nearest": {
+          "offset": 0,
+          "maximum": 56,
+          "scaleBits": 1070446299,
+          "sliderValues": [
+            56
+          ],
+          "thumbY": 0,
+          "value": 56
+        },
+        "towardZero": {
+          "offset": 0,
+          "maximum": 56,
+          "scaleBits": 1070446299,
+          "sliderValues": [
+            56
+          ],
+          "thumbY": 0,
+          "value": 56
+        }
+      }
+    },
+    {
+      "name": "align rows without a scrollbar",
+      "bottoms": [
+        10,
+        20,
+        30
+      ],
+      "offset": 0,
+      "rowDelta": 1,
+      "align": true,
+      "content": 50,
+      "viewport": 30,
+      "sliderHeight": 0,
+      "thumbHeight": 0,
+      "noSlider": true,
+      "results": {
+        "nearest": {
+          "offset": 11,
+          "maximum": 0,
+          "scaleBits": 0,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        },
+        "towardZero": {
+          "offset": 11,
+          "maximum": 0,
+          "scaleBits": 0,
+          "sliderValues": [],
+          "thumbY": 7,
+          "value": 0
+        }
+      }
+    }
+  ]
+}

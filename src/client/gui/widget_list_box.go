@@ -529,7 +529,7 @@ func applyListBoxSliderValue_4A3663(win *Window, list *ScrollListBoxData, report
 		offset = int16(limit)
 	}
 	list.ScrollOffset = uint16(max(offset, 0))
-	updateListBoxScroll_4A2D10(list, 0, false)
+	UpdateListBoxScroll_4A2D10(list, 0, false)
 }
 
 func listBoxScrollOffsetForRowStep(list *ScrollListBoxData, rowDelta, rowCount int32) uint32 {
@@ -542,17 +542,20 @@ func listBoxScrollOffsetForRowStep(list *ScrollListBoxData, rowDelta, rowCount i
 	return items[row-1].ContentBottom + 1
 }
 
-// updateListBoxScroll_4A2D10 refreshes the slider range. When alignViewport
+// UpdateListBoxScroll_4A2D10 refreshes the slider range. When alignViewport
 // is set it also aligns the first visible row and positions the thumb.
 // GAME.EXE PE32 file offset 0x0A2D10.
-func updateListBoxScroll_4A2D10(list *ScrollListBoxData, rowDelta int32, alignViewport bool) {
+func UpdateListBoxScroll_4A2D10(list *ScrollListBoxData, rowDelta int32, alignViewport bool) WindowEventResp {
+	if list == nil {
+		return nil
+	}
 	if alignViewport {
 		list.ScrollOffset = uint16(listBoxScrollOffsetForRowStep(list, rowDelta, int32(int16(list.ItemCount))))
 	}
 	slider := scrollListBoxWindow(list.ScrollSlider)
 	state := sliderData(slider)
 	if state == nil {
-		return
+		return nil
 	}
 
 	// 004A2D6E allows two spare pixels for the thumb to reach the track end.
@@ -561,13 +564,37 @@ func updateListBoxScroll_4A2D10(list *ScrollListBoxData, rowDelta int32, alignVi
 	if thumb := slider.LastChild(); thumb != nil {
 		thumbHeight = thumb.Size().Y
 	}
-	travel := max(int32(slider.Size().Y)-int32(thumbHeight), 0)
-	state.Max = uint32(maximum)
-	state.PixelsPerValueBits = math.Float32bits(sliderRangeScale_4B514C(travel, maximum))
-	if alignViewport {
-		value := maximum - int32(int16(list.ScrollOffset))
-		slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetValue, uintptr(value), 0))
+	travel := int32(slider.Size().Y) - int32(thumbHeight)
+	textOnly := scrollListBoxIsText(slider.DrawData().Window)
+	if textOnly {
+		travel = max(travel, 0)
 	}
+	scale := sliderRangeScale_4B514C(travel, maximum)
+	if maximum == 0 && !textOnly {
+		// The masked x87 division stores indefinite for 0/0 and signed infinity otherwise.
+		scale = math.Float32frombits(0xffc00000)
+		if travel != 0 {
+			scale = float32(math.Inf(int(travel)))
+		}
+	}
+	state.Max = uint32(maximum)
+	state.PixelsPerValueBits = math.Float32bits(scale)
+	if !alignViewport {
+		return nil
+	}
+	value := maximum - int32(int16(list.ScrollOffset))
+	if textOnly {
+		return slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetValue, uintptr(value), 0))
+	}
+	return slider.DispatchWindowMessage(listBoxSliderAlignment(value))
+}
+
+// listBoxSliderAlignment delivers 0x400A using the scale stored by 004A2DAD.
+type listBoxSliderAlignment int32
+
+func (v listBoxSliderAlignment) EventCode() int { return EventSliderSetValue }
+func (v listBoxSliderAlignment) EventArgsC() (uintptr, uintptr) {
+	return uintptr(v), 0
 }
 
 // moveListBoxWithArrow_4A3182 handles a click or hold on a registered scroll
@@ -601,7 +628,7 @@ func moveListBoxWithArrow_4A3182(win *Window, list *ScrollListBoxData, button un
 		scrollListBoxApplyScroll(list, int(start), true)
 		return
 	}
-	updateListBoxScroll_4A2D10(list, rowDelta, true)
+	UpdateListBoxScroll_4A2D10(list, rowDelta, true)
 }
 
 // FirstVisibleListRow_4A4800 looks for the first bottom past the scroll offset.
@@ -653,7 +680,7 @@ func reflowScrollListBox_4A3A70(win *Window, alignToRow bool) {
 	}
 	list.ContentHeight = total
 	if alignToRow {
-		updateListBoxScroll_4A2D10(list, 0, true)
+		UpdateListBoxScroll_4A2D10(list, 0, true)
 		return
 	}
 	// Text viewports and resizes keep a bounded pixel offset.
@@ -834,7 +861,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	if list.KeepInsertedLineVisible != 0 {
 		for int(item.ContentBottom) >= int(list.ScrollOffset)+int(list.ViewportHeight) {
 			previousOffset := list.ScrollOffset
-			updateListBoxScroll_4A2D10(list, 1, true)
+			UpdateListBoxScroll_4A2D10(list, 1, true)
 			if previousOffset == list.ScrollOffset {
 				break
 			}
@@ -919,7 +946,7 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 		}
 	}
 	if int16(list.ScrollOffset) > 0 {
-		updateListBoxScroll_4A2D10(list, -int32(trim), true)
+		UpdateListBoxScroll_4A2D10(list, -int32(trim), true)
 	}
 	reflowScrollListBox_4A3A70(win, true)
 	clear(items[remaining:count])
@@ -1066,7 +1093,7 @@ func selectListBoxRow_4A37E3(win *Window, list *ScrollListBoxData, row int) {
 		if row > 0 {
 			list.ScrollOffset = uint16(bottom - viewport)
 		}
-		updateListBoxScroll_4A2D10(list, 0, true)
+		UpdateListBoxScroll_4A2D10(list, 0, true)
 	}
 }
 
@@ -1085,7 +1112,7 @@ func scrollListBoxToRow_4A39C7(list *ScrollListBoxData, row int) {
 		offset = content - viewport
 	}
 	list.ScrollOffset = uint16(offset)
-	updateListBoxScroll_4A2D10(list, 0, true)
+	UpdateListBoxScroll_4A2D10(list, 0, true)
 }
 
 // setListBoxFocus_4A311C updates the focus bit before notifying the draw owner.
@@ -1209,11 +1236,11 @@ func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step i
 	bottom := int32(items[row].ContentBottom)
 	switch {
 	case previous < 0:
-		updateListBoxScroll_4A2D10(d, 0, true)
+		UpdateListBoxScroll_4A2D10(d, 0, true)
 	case row < previous && bottom < offset:
-		updateListBoxScroll_4A2D10(d, -1, true)
+		UpdateListBoxScroll_4A2D10(d, -1, true)
 	case row > previous && bottom > offset+int32(int16(d.ViewportHeight)):
-		updateListBoxScroll_4A2D10(d, 1, true)
+		UpdateListBoxScroll_4A2D10(d, 1, true)
 	}
 	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
 }
@@ -1306,7 +1333,7 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 					moveSingleListBoxSelection_4A2956(win, d, step)
 				} else if offset := int32(int16(d.ScrollOffset)); (step < 0 && d.ScrollUpButton != nil && offset > 0) ||
 					(step > 0 && d.ScrollDownButton != nil && offset+int32(int16(d.ViewportHeight)) <= int32(d.ContentHeight)) {
-					updateListBoxScroll_4A2D10(d, int32(step), true)
+					UpdateListBoxScroll_4A2D10(d, int32(step), true)
 				}
 			}
 			return RawEventResp(1)

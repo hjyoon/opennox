@@ -4193,6 +4193,20 @@
       "purpose": "Applies the same image and dim rectangle dispatch as the equipment filter background at 00453350."
     },
     {
+      "name": "scrollServerSpellFilter_453EB2",
+      "address": "0x00453EB2",
+      "size": 145,
+      "sha256": "8af17cc457af239d2022939e556fb4eb52dcff4b99fdd4ee4671a671ce3608d4",
+      "purpose": "Sends a scroll-button message to the spell names, reads the current class list before its message, then refreshes the checkboxes. Held events check the actual arrow window."
+    },
+    {
+      "name": "refreshServerSpellFilter454120",
+      "address": "0x00454120",
+      "size": 174,
+      "sha256": "3d8c94b9923e73d51493d9c5ce8812c87fa7a8917fa02ffcbf79ceeccea49ba1",
+      "purpose": "Determines the top visible spell row, finds each checkbox in the current filter panel, and updates its visibility and selected bit."
+    },
+    {
       "name": "gui_server_players_456270_4573AF",
       "address": "0x00456270",
       "size": 4416,

@@ -1,0 +1,117 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "held up button scrolls both lists",
+      "event": 16384,
+      "control": "up",
+      "result": 0,
+      "messages": [
+        "names:up",
+        "classes-a:up"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "held down button uses the current class list",
+      "event": 16384,
+      "control": "down",
+      "newClasses": "classes-b",
+      "result": 0,
+      "messages": [
+        "names:down",
+        "classes-b:down"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "activated up button uses the current class list",
+      "event": 16391,
+      "control": "up",
+      "newClasses": "classes-b",
+      "result": 0,
+      "messages": [
+        "names:up",
+        "classes-b:up"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "activated down button skips a removed class list",
+      "event": 16391,
+      "control": "down",
+      "newClasses": "",
+      "result": 0,
+      "messages": [
+        "names:down"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "held copy of the button is ignored",
+      "event": 16384,
+      "control": "copy-up",
+      "result": 0,
+      "messages": [],
+      "refreshed": []
+    },
+    {
+      "name": "activated copy is dispatched by ID",
+      "event": 16391,
+      "control": "copy-up",
+      "result": 0,
+      "messages": [
+        "names:copy-up",
+        "classes-a:copy-up"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "refresh reaches the panel replaced during the class message",
+      "event": 16391,
+      "control": "up",
+      "newPanel": true,
+      "result": 0,
+      "messages": [
+        "names:up",
+        "classes-a:up"
+      ],
+      "refreshed": [
+        "b"
+      ]
+    },
+    {
+      "name": "spell names scroll with no class list yet",
+      "event": 16384,
+      "control": "up",
+      "noClasses": true,
+      "result": 0,
+      "messages": [
+        "names:up"
+      ],
+      "refreshed": [
+        "a"
+      ]
+    },
+    {
+      "name": "unmapped control plays activation sound",
+      "event": 16391,
+      "control": "other",
+      "result": 0,
+      "messages": [
+        "sound:766:100"
+      ],
+      "refreshed": []
+    }
+  ]
+}

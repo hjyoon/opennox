@@ -111,9 +111,10 @@ func layoutServerSpellFilter() *gui.Window {
 	return layoutServerFilterLists(root, names, classes, 1120)
 }
 
-func scrollServerSpellFilter(names, classes, control *gui.Window) {
-	ownedServerWindowText(names, 0x4000, control.C(), 0)
-	ownedServerWindowText(classes, 0x4000, control.C(), 0)
+func scrollServerSpellFilter_453EB2(control *gui.Window) {
+	ownedServerWindowText(serverWindows.spellNames, gui.EventControlHeld, control.C(), 0)
+	// GAME.EXE 00453EC6 and 00453F1D read the class list after the names message.
+	ownedServerWindowText(serverWindows.spellClasses, gui.EventControlHeld, control.C(), 0)
 	refreshServerSpellFilter454120()
 }
 
@@ -190,28 +191,28 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 }
 
 func serverSpellFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if code := event.EventCode(); code == 0x4000 || code == 16391 {
+	if code := event.EventCode(); code == gui.EventControlHeld || code == gui.EventControlActivated {
 		first, _ := event.EventArgsC()
-		handleServerSpellFilter(code, AsWindowP(alloc.PointerFromNativeWord(first)))
+		handleServerSpellFilter_453C00(code, AsWindowP(alloc.PointerFromNativeWord(first)))
 	}
 	return gui.RawEventResp(0)
 }
 
-func handleServerSpellFilter(event int, control *gui.Window) {
-	root, names, classes := serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses
-	if root == nil || names == nil || classes == nil || control == nil {
+func handleServerSpellFilter_453C00(event int, control *gui.Window) {
+	root, names := serverWindows.spellFilter, serverWindows.spellNames
+	if root == nil || names == nil || control == nil {
 		return
 	}
 	switch event {
-	case 0x4000:
+	case gui.EventControlHeld:
 		if control == root.ChildByID(1113) || control == root.ChildByID(1114) {
-			scrollServerSpellFilter(names, classes, control)
+			scrollServerSpellFilter_453EB2(control)
 		}
-	case 16391:
+	case gui.EventControlActivated:
 		id := control.ID()
 		switch id {
 		case 1113, 1114:
-			scrollServerSpellFilter(names, classes, control)
+			scrollServerSpellFilter_453EB2(control)
 			return
 		case 1115, 1116:
 			setAllServerSpellFilters(names, id == 1115)

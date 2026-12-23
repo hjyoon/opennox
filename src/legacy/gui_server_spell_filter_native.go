@@ -20,6 +20,6 @@ func nox_xxx_guiSpelllistLoad_453850(parent *C.nox_window) *C.nox_window {
 
 //export sub_453C00
 func sub_453C00(window *C.nox_window, event C.int, control *C.nox_window, arg C.uintptr_t) C.int {
-	handleServerSpellFilter(int(event), asWindow(control))
+	handleServerSpellFilter_453C00(int(event), asWindow(control))
 	return 0
 }

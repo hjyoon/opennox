@@ -26,6 +26,7 @@ const (
 	westwoodLobbyFind     = 1902
 	westwoodLobbyOpts     = 1904
 	westwoodLobbyGames    = 1905
+	westwoodLobbyUsers    = 1909
 	westwoodLobbyEntry    = 1910
 	westwoodLobbyServer   = 1914
 	westwoodLobbyClans    = 1926
@@ -59,11 +60,12 @@ type westwoodLobbyScreen struct {
 	roomUsers                  map[string]int
 	previousTabWidth           int
 
-	channel, lastChannel, recipient string
-	users                           []string
-	revision, lastLine              uint64
-	request                         *westwoodLobbyRequest
-	disconnected                    bool
+	channel, lastChannel string
+	users                []westwoodRosterMember
+	rosterResetRevision  uint64
+	revision, lastLine   uint64
+	request              *westwoodLobbyRequest
+	disconnected         bool
 }
 
 type westwoodLobbyRequest struct {
@@ -140,7 +142,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	if root == nil {
 		return false
 	}
-	for _, id := range []uint{1903, westwoodLobbyFind, westwoodLobbyOpts, westwoodLobbyGames, 1906, 1907, 1908, 1909, westwoodLobbyEntry, 1913, westwoodLobbyServer, 1916} {
+	for _, id := range []uint{1903, westwoodLobbyFind, westwoodLobbyOpts, westwoodLobbyGames, 1906, 1907, 1908, westwoodLobbyUsers, westwoodLobbyEntry, 1913, westwoodLobbyServer, 1916} {
 		if root.ChildByID(id) == nil {
 			root.Destroy()
 			return false
@@ -165,15 +167,15 @@ func (st *westwoodLobbyScreen) show() bool {
 	})
 	westwoodScrollbar(root, root.ChildByID(1907), 1918, 1919, 1917)
 	westwoodScrollbar(root, root.ChildByID(1908), 1921, 1922, 1920)
-	westwoodScrollbar(root, root.ChildByID(1909), 1924, 1925, 1923)
+	westwoodScrollbar(root, root.ChildByID(westwoodLobbyUsers), 1924, 1925, 1923)
 	gui.SetScrollListBoxTextMode(root.ChildByID(1907))
-	for _, id := range []uint{1908, 1909} {
+	for _, id := range []uint{1908, westwoodLobbyUsers} {
 		root.ChildByID(id).SetInputProc(westwoodLobbyListInput)
 	}
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyServer).SetEnabled(st.client != nil)
-	st.channel, st.recipient, st.users = "", "", nil
+	st.channel, st.users, st.rosterResetRevision = "", nil, 0
 	st.showRooms()
 	st.revision = ^uint64(0)
 	st.lastLine = 0
@@ -357,7 +359,7 @@ func (st *westwoodLobbyScreen) applyChatSnapshot(snap xwis.ChatSnapshot) {
 		if st.channel != "" {
 			st.addChatLine(westwoodChatText("WolChat.c:Left", st.channelName()), westwoodNoticeColor)
 		}
-		st.channel, st.recipient = snap.Channel, ""
+		st.channel = snap.Channel
 	}
 	st.updateRoomRows(snap.RoomUsers, channelChanged)
 	st.roomUsers = snap.RoomUsers
@@ -368,19 +370,7 @@ func (st *westwoodLobbyScreen) applyChatSnapshot(snap xwis.ChatSnapshot) {
 			st.addChatLine(westwoodChatText("WolChat.c:Joined", st.channelName()), westwoodNoticeColor)
 		}
 	}
-	if !slices.Equal(st.users, snap.Users) {
-		st.users = snap.Users
-		list := st.root.ChildByID(1909)
-		list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-		for _, name := range st.users {
-			gui.AddScrollListBoxLineColor(list, name, westwoodNameColor)
-		}
-		if i := slices.Index(st.users, st.recipient); i >= 0 {
-			list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
-		} else {
-			st.recipient = ""
-		}
-	}
+	st.updateRoster(snap, channelChanged)
 	for _, line := range snap.Messages {
 		if line.Sequence > st.lastLine {
 			if !line.Page || !st.profiles.Chat.IgnorePages {
@@ -497,7 +487,7 @@ func (st *westwoodLobbyScreen) games() {
 
 func (st *westwoodLobbyScreen) send(action bool) {
 	entry := st.root.ChildByID(westwoodLobbyEntry)
-	message, recipient := gui.EntryFieldValue(entry), st.recipient
+	message := gui.EntryFieldValue(entry)
 	if message == "" || st.chat == nil {
 		return
 	}
@@ -506,9 +496,21 @@ func (st *westwoodLobbyScreen) send(action bool) {
 		gui.SetEntryFieldValue(entry, "")
 		return
 	}
+	// GAME.EXE 446F80 and 447090 send once per marked user in selection order.
+	recipients := st.selectedChatUsers()
+	if len(recipients) == 0 {
+		recipients = []string{""}
+	}
 	chat := st.chat
 	if st.run("", func(ctx context.Context) westwoodLobbyResult {
-		return westwoodLobbyResult{err: chat.Send(ctx, recipient, message, action)}
+		var err error
+		for _, recipient := range recipients {
+			sendErr := chat.Send(ctx, recipient, message, action)
+			if err == nil {
+				err = sendErr
+			}
+		}
+		return westwoodLobbyResult{err: err}
 	}, nil) {
 		gui.SetEntryFieldValue(entry, "")
 		entry.Focus()
@@ -669,8 +671,8 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		case 1908:
 			st.chooseChannel_447DA5(ev.List, ev.RowIndex)
 			return nil
-		case 1909:
-			st.chooseRecipient(int(ev.RowIndex))
+		case westwoodLobbyUsers:
+			return nil // The roster widget already toggled the user in its selection bank.
 		}
 	default:
 		if ev.EventCode() == gui.EventEntryCommit { // text entry committed with Enter
@@ -692,16 +694,6 @@ func (st *westwoodLobbyScreen) chooseChannel_447DA5(list *gui.Window, row uintpt
 		}
 	}
 	st.root.ChildByID(westwoodLobbyEntry).Focus()
-}
-
-func (st *westwoodLobbyScreen) chooseRecipient(index int) {
-	if index < 0 || index >= len(st.users) || st.users[index] == st.recipient {
-		index = -1
-		st.recipient = ""
-	} else {
-		st.recipient = st.users[index]
-	}
-	st.root.ChildByID(1909).DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(index), 0))
 }
 
 func (st *westwoodLobbyScreen) releaseWindow() {

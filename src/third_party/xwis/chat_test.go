@@ -121,6 +121,42 @@ func TestAccountChatAcrossRoomListAndChannelSwitch(t *testing.T) {
 	}
 }
 
+func TestChatRosterReportsResetsAndOperators(t *testing.T) {
+	ch := &Chat{client: &Client{login: "TestNox"}}
+	receive := func(line string) ChatSnapshot {
+		t.Helper()
+		ch.receive(irc.MustParseMessage(line))
+		snap, _ := ch.Snapshot(^uint64(0))
+		return snap
+	}
+	joined := receive(":TestNox!user@local JOIN #Brin")
+	arrived := receive(":Alice!user@local JOIN #Brin")
+	require.Equal(t, joined.RosterResetRevision, arrived.RosterResetRevision)
+	require.Equal(t, []string{"Alice", "TestNox"}, arrived.Users)
+
+	ch.newNames = true
+	foreign := receive(":relay 353 TestNox = #Ix :@Wrong")
+	require.Equal(t, arrived.RosterResetRevision, foreign.RosterResetRevision)
+	reloaded := receive(":relay 353 TestNox = #Brin :@zMod,0,0 TestNox")
+	require.Greater(t, reloaded.RosterResetRevision, arrived.RosterResetRevision)
+	require.Equal(t, []string{"TestNox", "zMod"}, reloaded.Users)
+	require.Equal(t, map[string]bool{"zmod": true}, reloaded.Operators)
+	chunk := receive(":relay 353 TestNox = #Brin :+Alice")
+	require.Equal(t, reloaded.RosterResetRevision, chunk.RosterResetRevision)
+	require.Equal(t, []string{"Alice", "TestNox", "zMod"}, chunk.Users)
+	require.Equal(t, reloaded.Operators, chunk.Operators)
+	end := receive(":relay 366 TestNox #Brin :End")
+	require.Equal(t, reloaded.RosterResetRevision, end.RosterResetRevision)
+	newName := receive(":zMod!user@local NICK :zOther")
+	require.Equal(t, map[string]bool{"zother": true}, newName.Operators)
+
+	ch.newNames = true
+	empty := receive(":relay 366 TestNox #Brin :End")
+	require.Greater(t, empty.RosterResetRevision, end.RosterResetRevision)
+	require.Equal(t, []string{"TestNox"}, empty.Users)
+	require.Empty(t, empty.Operators)
+}
+
 func TestChatRoomUserCountsFollowListAndMembership(t *testing.T) {
 	ch := &Chat{client: &Client{login: "TestNox"}}
 	receive := func(lines ...string) {

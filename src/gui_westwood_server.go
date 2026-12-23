@@ -155,11 +155,11 @@ func (st *westwoodLobbyScreen) replaceServer(session westwoodLoginResult, rooms 
 	st.ladderAddr = session.ladderAddr
 	st.gameServices = session.gameServices
 	st.disconnected = false
-	st.channel, st.recipient, st.users = "", "", nil
+	st.channel, st.users, st.rosterResetRevision = "", nil, 0
 	st.revision, st.lastLine = ^uint64(0), 0
 	st.rooms = chatRooms(rooms)
 	st.roomUsers = nil
-	for _, id := range []uint{1907, 1909} {
+	for _, id := range []uint{1907, westwoodLobbyUsers} {
 		st.root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
 	}
 	st.showRooms()

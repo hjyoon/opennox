@@ -25,15 +25,21 @@ type Chat struct {
 	client *Client
 	mu     sync.Mutex
 
-	revision    uint64
-	sequence    uint64
-	channel     string
-	users       map[string]string
-	roomUsers   map[string]int
-	listedUsers map[string]int // counts from the in-progress LIST reply
-	messages    []ChatMessage
-	newNames    bool
-	queries     map[string]chan *irc.Message
+	revision            uint64
+	rosterResetRevision uint64
+	sequence            uint64
+	channel             string
+	users               map[string]chatMember
+	roomUsers           map[string]int
+	listedUsers         map[string]int // counts from the in-progress LIST reply
+	messages            []ChatMessage
+	newNames            bool
+	queries             map[string]chan *irc.Message
+}
+
+type chatMember struct {
+	name     string
+	operator bool
 }
 
 type ChatMessage struct {
@@ -46,11 +52,13 @@ type ChatMessage struct {
 }
 
 type ChatSnapshot struct {
-	Revision  uint64
-	Channel   string
-	Users     []string
-	RoomUsers map[string]int // keyed by lowercase channel ID
-	Messages  []ChatMessage
+	Revision            uint64
+	RosterResetRevision uint64 // changes when replacing the roster or leaving the channel
+	Channel             string
+	Users               []string
+	Operators           map[string]bool // keyed by lowercase nickname
+	RoomUsers           map[string]int  // keyed by lowercase channel ID
+	Messages            []ChatMessage
 }
 
 // Chat returns the channel controller for a lobby connection.
@@ -68,14 +76,22 @@ func (ch *Chat) Snapshot(after uint64) (ChatSnapshot, bool) {
 		return ChatSnapshot{}, false
 	}
 	users := make([]string, 0, len(ch.users))
-	for _, name := range ch.users {
-		users = append(users, name)
+	var operators map[string]bool
+	for key, member := range ch.users {
+		users = append(users, member.name)
+		if member.operator {
+			if operators == nil {
+				operators = make(map[string]bool)
+			}
+			operators[key] = true
+		}
 	}
 	slices.SortFunc(users, func(a, b string) int {
 		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
 	})
 	return ChatSnapshot{
-		Revision: ch.revision, Channel: ch.channel, Users: users,
+		Revision: ch.revision, RosterResetRevision: ch.rosterResetRevision,
+		Channel: ch.channel, Users: users, Operators: operators,
 		RoomUsers: maps.Clone(ch.roomUsers), Messages: slices.Clone(ch.messages),
 	}, true
 }
@@ -278,7 +294,7 @@ func (ch *Chat) receive(msg *irc.Message) {
 		if own && !strings.EqualFold(joinRoom, ch.channel) {
 			ch.setChannel(joinRoom)
 		}
-		if strings.EqualFold(joinRoom, ch.channel) && ch.addUser(name) && !own {
+		if strings.EqualFold(joinRoom, ch.channel) && ch.addUser(name, ch.users[strings.ToLower(name)].operator) && !own {
 			ch.adjustRoomUsers(joinRoom, 1)
 		}
 	case "PART", "KICK":
@@ -306,17 +322,21 @@ func (ch *Chat) receive(msg *irc.Message) {
 			ch.adjustRoomUsers(ch.channel, -1)
 		}
 	case "NICK":
-		if _, ok := ch.users[strings.ToLower(name)]; ok && len(msg.Params) > 0 {
+		if member, ok := ch.users[strings.ToLower(name)]; ok && len(msg.Params) > 0 {
 			ch.removeUser(name)
-			ch.addUser(msg.Params[0])
+			ch.addUser(msg.Params[0], member.operator)
 		}
 	case "353":
-		if ch.channel == "" || len(msg.Params) < 2 || !strings.EqualFold(ircChannel(msg.Params[:len(msg.Params)-1]), ch.channel) {
+		if ch.channel == "" || len(msg.Params) < 3 || !strings.EqualFold(ircChannel(msg.Params[:len(msg.Params)-1]), ch.channel) {
 			return
 		}
 		ch.resetNames()
 		for _, user := range strings.Fields(msg.Params[len(msg.Params)-1]) {
-			ch.addUser(ircRosterNickname(user))
+			ch.addUser(ircRosterNickname(user), user[0] == '@')
+		}
+	case "366":
+		if ch.channel != "" && strings.EqualFold(ircChannel(msg.Params), ch.channel) {
+			ch.resetNames() // An empty roster may have no preceding 353.
 		}
 	case "389", "398", "421", "461":
 		ch.receiveQuery(msg)
@@ -358,6 +378,7 @@ func (ch *Chat) setChannel(channel string) {
 	ch.adjustRoomUsers(channel, 1)
 	ch.newNames = false
 	ch.revision++
+	ch.rosterResetRevision = ch.revision
 }
 
 func (ch *Chat) adjustRoomUsers(channel string, delta int) {
@@ -380,23 +401,25 @@ func (ch *Chat) resetNames() {
 		ch.users = nil
 		ch.newNames = false
 		ch.revision++
-		ch.addUser(ch.client.login)
+		ch.rosterResetRevision = ch.revision
+		ch.addUser(ch.client.login, false)
 	}
 }
 
-func (ch *Chat) addUser(name string) bool {
+func (ch *Chat) addUser(name string, operator bool) bool {
 	if !ValidLoginName(name) {
 		return false
 	}
 	key := strings.ToLower(name)
 	previous, exists := ch.users[key]
-	if previous == name || len(ch.users) >= 512 {
+	member := chatMember{name: name, operator: operator}
+	if previous == member || !exists && len(ch.users) >= 512 {
 		return false
 	}
 	if ch.users == nil {
-		ch.users = make(map[string]string)
+		ch.users = make(map[string]chatMember)
 	}
-	ch.users[key] = name
+	ch.users[key] = member
 	ch.revision++
 	return !exists
 }

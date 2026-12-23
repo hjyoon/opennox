@@ -153,15 +153,16 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 	SetServerOptionsDirty_459D50(1)
 }
 
-func serverSpellFilterNotice(root, control *gui.Window, key string) {
+func serverSpellFilterNotice(control *gui.Window, key string) {
 	control.DrawData().StateFlags ^= 4
-	message := alloc.GoString16(loadLocalizedString(key, serverSpellFilterStrings))
-	caption := alloc.GoString16(loadLocalizedString("Notice", serverSpellFilterStrings))
-	OpenModalDialog_449A10(root, caption, message, gui.DialogFlags(33), nil, nil)
+	message := GetServer().S().OriginalLocalizedText_40F1D0(key, serverSpellFilterStrings)
+	caption := GetServer().S().OriginalLocalizedText_40F1D0("Notice", serverSpellFilterStrings)
+	// GAME.EXE 00453DE9 and 00453E64 read the parent after both lookups.
+	OpenModalDialog_449A10(serverWindows.spellFilter, caption, message, gui.DialogFlags(33), nil, nil)
 	SetModalDialogFont_44A360(1)
 }
 
-func setServerSpellFilter(root, names, control *gui.Window, row int) {
+func setServerSpellFilter_453D39(names, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	index := g2ServerFirstVisible(data) + row
 	items := g2ServerItems(data)
@@ -178,12 +179,12 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		var online server.GameSettingsRecord
 		loadMapRuleDefaults_57A1E0(&online, nil, nil, MapRulesFromInternet, 6128)
 		if !online.AllowedSpellMask.Allows(id) {
-			serverSpellFilterNotice(root, control, "NotInternet")
+			serverSpellFilterNotice(control, "NotInternet")
 			return
 		}
 	}
 	if serverSpellUnavailableInFlagBall((*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0()), id) {
-		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
+		serverSpellFilterNotice(control, "plyrspel.c:Illegal")
 		return
 	}
 	serverSpellFilterMask_6D3984().SetAllowed(id, control.DrawData().StateFlags&4 == 0)
@@ -218,7 +219,7 @@ func handleServerSpellFilter_453C00(event int, control *gui.Window) {
 			setAllServerSpellFilters(names, id == 1115)
 		default:
 			if id >= 1120 && id <= 1133 {
-				setServerSpellFilter(root, names, control, int(id-1120))
+				setServerSpellFilter_453D39(names, control, int(id-1120))
 			}
 		}
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)

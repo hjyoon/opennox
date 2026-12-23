@@ -4193,6 +4193,13 @@
       "purpose": "Applies the same image and dim rectangle dispatch as the equipment filter background at 00453350."
     },
     {
+      "name": "setServerSpellFilter_453D39",
+      "address": "0x00453D39",
+      "size": 377,
+      "sha256": "0ef2fa15f39c801e9d9b1e14eed5c8701e0f8d1029af2e45e111b4c51fe1f194",
+      "purpose": "Checks the Internet allowance before the FlagBall restriction. Restores the checkbox on rejection and reads the parent after localizing the notice. Accepted changes update the spell mask."
+    },
+    {
       "name": "scrollServerSpellFilter_453EB2",
       "address": "0x00453EB2",
       "size": 145,

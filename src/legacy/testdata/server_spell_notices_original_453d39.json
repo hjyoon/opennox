@@ -1,0 +1,424 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "spelllst.c:NotInternet": [
+      "Unavailable online"
+    ],
+    "spelllst.c:Notice": [
+      "Rules notice"
+    ],
+    "plyrspel.c:Illegal": [
+      "This spell is disabled in FlagBall"
+    ]
+  },
+  "cases": [
+    {
+      "name": "allowed spell is enabled when unchecked",
+      "mode": 0,
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        16
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "allowed checked spell is disabled",
+      "mode": 0,
+      "checked": true,
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "FlagBall game prevents activating Wall",
+      "mode": 64,
+      "checked": true,
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "This spell is disabled in FlagBall",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "lookup:plyrspel.c:Illegal",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        16
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "FlagBall draft prevents activating Wall",
+      "mode": 0,
+      "draft": 64,
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "This spell is disabled in FlagBall",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "lookup:plyrspel.c:Illegal",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "FlagBall notice uses the current parent",
+      "mode": 64,
+      "replaceAt": "plyrspel.c:Illegal",
+      "modal": {
+        "parent": "b",
+        "title": "Rules notice",
+        "message": "This spell is disabled in FlagBall",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "lookup:plyrspel.c:Illegal",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "FlagBall notice with missing message",
+      "mode": 64,
+      "missing": "plyrspel.c:Illegal",
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "plyrspel.c:Illegal",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "lookup:plyrspel.c:Illegal",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "FlagBall notice with missing caption",
+      "mode": 64,
+      "missing": "spelllst.c:Notice",
+      "modal": {
+        "parent": "a",
+        "title": "Notice",
+        "message": "This spell is disabled in FlagBall",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "lookup:plyrspel.c:Illegal",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "online rule blocks first",
+      "mode": 64,
+      "internet": true,
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "Unavailable online",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "online notice uses the current parent",
+      "mode": 0,
+      "internet": true,
+      "replaceAt": "Notice",
+      "modal": {
+        "parent": "b",
+        "title": "Rules notice",
+        "message": "Unavailable online",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "online notice with missing translation",
+      "mode": 0,
+      "internet": true,
+      "missing": "spelllst.c:NotInternet",
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "NotInternet",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "Wall stays restricted online in FlagBall after an allow rule",
+      "mode": 64,
+      "internet": true,
+      "onlineAllowed": true,
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "Unavailable online",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "Wall stays restricted online outside FlagBall after an allow rule",
+      "mode": 0,
+      "internet": true,
+      "onlineAllowed": true,
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "Unavailable online",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Wall",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "online rule blocks another spell",
+      "mode": 0,
+      "internet": true,
+      "spell": "Fireball",
+      "modal": {
+        "parent": "a",
+        "title": "Rules notice",
+        "message": "Unavailable online",
+        "flags": 33
+      },
+      "result": 0,
+      "events": [
+        "spell:Fireball",
+        "internet rules",
+        "lookup:NotInternet",
+        "lookup:Notice",
+        "dialog",
+        "font:1",
+        "sound:766:100"
+      ],
+      "checkedAfter": true,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 0
+    },
+    {
+      "name": "online rule permits another spell",
+      "mode": 0,
+      "internet": true,
+      "onlineAllowed": true,
+      "spell": "Fireball",
+      "result": 0,
+      "events": [
+        "spell:Fireball",
+        "internet rules",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "FlagBall permits another spell",
+      "mode": 64,
+      "spell": "Fireball",
+      "result": 0,
+      "events": [
+        "spell:Fireball",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    }
+  ]
+}

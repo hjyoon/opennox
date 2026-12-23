@@ -455,7 +455,7 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 		st.message(st.root, "Wol.c:Unknownerror")
 		return
 	}
-	attempt.serverList.fill(result.servers, xwis.DefaultAddress)
+	attempt.serverList.fill(result.servers)
 }
 
 func (attempt *westwoodLoginAttempt) closeLegacyDialog() {

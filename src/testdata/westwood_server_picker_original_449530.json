@@ -1,0 +1,12 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name":"empty directory","rows":[],"position":[190,140],"focus":0,"enabled":false,"selected":-1,"open":true,"actions":[]},
+  {"name":"first server selected on login","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":0,"open":true,"actions":[]},
+  {"name":"first server selected in lobby","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":0,"open":true,"actions":[]},
+  {"name":"select second server","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":1,"open":true,"actions":[]},
+  {"name":"click selected server again","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":false,"selected":-1,"open":true,"actions":[]},
+  {"name":"choose second from lobby","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":1,"open":false,"actions":[["save server","XWIS"],["set phase",3],["transition",3,3],["connect window",288],["sound",921,100]]},
+  {"name":"cancel from login","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":0,"open":false,"actions":[["cancel login"],["sound",921,100]]},
+  {"name":"cancel from lobby","rows":["Local Test","XWIS"],"position":[190,140],"focus":0,"enabled":true,"selected":0,"open":false,"actions":[["sound",921,100]]}
+ ]
+}

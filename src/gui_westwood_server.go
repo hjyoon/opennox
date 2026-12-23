@@ -3,8 +3,6 @@ package opennox
 import (
 	"context"
 	"errors"
-	"slices"
-	"strings"
 	"time"
 
 	"github.com/opennox/libs/strman"
@@ -36,7 +34,7 @@ func requestWestwoodServerList(load func(context.Context) ([]xwis.LobbyServer, e
 }
 
 func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwoodServerList {
-	// GAME.EXE 449530 opens servlist.wnd during login and from the lobby.
+	// GAME.EXE 00449530 opens servlist.wnd at its layout position in both flows.
 	const (
 		listID   = 1961
 		okID     = 1962
@@ -46,7 +44,6 @@ func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwo
 	if dialog == nil {
 		return nil
 	}
-	centerWestwoodModal(dialog)
 	view := &westwoodServerList{window: dialog, list: dialog.ChildByID(listID), ok: dialog.ChildByID(okID)}
 	westwoodScrollbar(dialog, view.list, 1965, 1966, 1964)
 	view.ok.SetEnabled(false)
@@ -61,30 +58,45 @@ func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwo
 		case *WindowControlActivated:
 			switch ev.Control.ID() {
 			case okID:
-				i := gui.EventRespInt(view.list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0)))
-				if i >= 0 && i < len(view.servers) {
+				if server, ok := view.selected(); ok {
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					choose(view.servers[i])
+					choose(server)
 				}
 			case cancelID:
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				cancel()
 			}
+		case *WindowListSelection:
+			if ev.List == view.list {
+				// GAME.EXE 00449804 also disables OK on a deselection.
+				_, ok := view.selected()
+				view.ok.SetEnabled(ok)
+			}
 		}
 		return nil
 	})
-	view.list.Focus()
+	dialog.Focus()
 	return view
 }
 
-func (view *westwoodServerList) fill(servers []xwis.LobbyServer, current string) {
+func (view *westwoodServerList) selected() (xwis.LobbyServer, bool) {
+	index := gui.EventRespInt(view.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListGetSelection, 0, 0)))
+	if index < 0 || index >= len(view.servers) {
+		return xwis.LobbyServer{}, false
+	}
+	return view.servers[index], true
+}
+
+func (view *westwoodServerList) fill(servers []xwis.LobbyServer) {
 	view.servers = servers[:min(len(servers), 16)] // Stock servlist.wnd holds 16 entries.
-	view.list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	view.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	for _, server := range view.servers {
 		gui.AddScrollListBoxLine(view.list, server.Name)
 	}
-	i := slices.IndexFunc(view.servers, func(s xwis.LobbyServer) bool { return strings.EqualFold(s.Addr, current) })
-	view.list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(max(0, i)), 0))
+	if len(view.servers) != 0 {
+		// GAME.EXE 00449688 selects the first advertised chat server.
+		view.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, 0, 0))
+	}
 	view.ok.SetEnabled(len(view.servers) != 0)
 }
 
@@ -108,7 +120,7 @@ func (st *westwoodLobbyScreen) showServers() {
 			st.dialogMessage("Wol.c:Connectionerror")
 			return
 		}
-		view.fill(servers, st.client.Address())
+		view.fill(servers)
 	})
 }
 

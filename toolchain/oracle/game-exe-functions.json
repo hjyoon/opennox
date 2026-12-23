@@ -38644,7 +38644,7 @@
       "address": "0x00459714",
       "size": 138,
       "sha256": "3a5a8476344e6a6d77bbcb8a0159b4c62a8d13cc8f0bce109c4e31be3884a8d5",
-      "purpose": "Copies the selected row into a 256-unit wide buffer before deleting, reinserting and selecting the row with its default color. PE32 file offset 0x59714."
+      "purpose": "Copies the selected row into a 256-unit wide buffer. Reloads the current list before retrieving the text, deleting the row, setting the insertion index, adding the default-color row and restoring selection. PE32 file offset 0x59714."
     },
     {
       "name": "applyServerOptionLabels_459880",

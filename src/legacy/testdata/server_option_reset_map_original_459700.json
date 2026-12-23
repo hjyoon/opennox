@@ -1,0 +1,169 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "rows": {
+    "a": [
+      "arena\tPlayers 2-4",
+      "castle\tPlayers 3-8"
+    ],
+    "b": [
+      "duel\tPlayers 6-12",
+      "crypt\tPlayers 2-8"
+    ]
+  },
+  "cases": [
+    {
+      "name": "restore selected map default color",
+      "selected": 1,
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:1",
+        "a:delete:1",
+        "a:insert:1",
+        "a:add:castle\tPlayers 3-8",
+        "a:select:1",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "current list changes after selection query",
+      "selected": 1,
+      "switchOn": "a:selection",
+      "result": 1,
+      "events": [
+        "a:selection",
+        "b:row:1",
+        "b:delete:1",
+        "b:insert:1",
+        "b:add:crypt\tPlayers 2-8",
+        "b:select:1",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "copy row before deleting on the current list",
+      "selected": 0,
+      "switchOn": "a:row",
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:0",
+        "b:delete:0",
+        "b:insert:0",
+        "b:add:arena\tPlayers 2-4",
+        "b:select:0",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "current list changes after deletion",
+      "selected": 1,
+      "switchOn": "a:delete",
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:1",
+        "a:delete:1",
+        "b:insert:1",
+        "b:add:castle\tPlayers 3-8",
+        "b:select:1",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "current list changes after opening insertion slot",
+      "selected": 0,
+      "switchOn": "a:insert",
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:0",
+        "a:delete:0",
+        "a:insert:0",
+        "b:add:arena\tPlayers 2-4",
+        "b:select:0",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "current list changes after insertion",
+      "selected": 1,
+      "switchOn": "a:add",
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:1",
+        "a:delete:1",
+        "a:insert:1",
+        "a:add:castle\tPlayers 3-8",
+        "b:select:1",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 0,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    },
+    {
+      "name": "original settings stay selected during list changes",
+      "selected": 0,
+      "switchOn": "a:row",
+      "switchRecord": true,
+      "result": 1,
+      "events": [
+        "a:selection",
+        "a:row:0",
+        "b:delete:0",
+        "b:insert:0",
+        "b:add:arena\tPlayers 2-4",
+        "b:select:0",
+        "labels"
+      ],
+      "removed": [
+        "castle"
+      ],
+      "dirty": 1,
+      "active": 1,
+      "settings0": "636173746c65005859000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff000100000000",
+      "settings1": "6475656c0047484a4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000"
+    }
+  ]
+}

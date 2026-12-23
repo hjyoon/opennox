@@ -125,7 +125,8 @@ func TestServerPerformanceRefreshPreservesRadioState4BE120(t *testing.T) {
 	}
 }
 
-func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
+func newServerOptionResetTestWindow(t *testing.T) (*gui.GUI, *gui.Window, *server.GameSettingsRecord) {
+	t.Helper()
 	t.Chdir(t.TempDir())
 	useServerOptionEditTestStrings(t, strman.New())
 	gameFlags := noxflags.GetGame()
@@ -139,15 +140,6 @@ func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
 	t.Cleanup(release)
 	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))
 	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(0))
-	settings.SetMapName("castle")
-	mapDir := filepath.Join("maps", "castle")
-	if err := os.MkdirAll(mapDir, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	rules := filepath.Join(mapDir, "user.rul")
-	if err := os.WriteFile(rules, nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
 
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
@@ -157,14 +149,10 @@ func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
 	t.Cleanup(func() {
 		serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84 = previousRoot, previousChildren, previousName
 	})
-	children := serverOptionWindowChildren{}
+	serverOptionChildren = serverOptionWindowChildren{}
 	for _, id := range []uint{10121, 10118, 10117, 10122} {
 		g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 10, 10, nil).SetID(id)
 	}
-	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 50, 40,
-		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
-	children.mapList_6D3D74 = list
-	serverOptionChildren = children
 	oldDirty := ServerOptionsDirty_459D60()
 	oldInternet := internetGameFlag_85B7B0
 	SetServerOptionsDirty_459D50(0)
@@ -178,7 +166,29 @@ func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
 		internetGameFlag_85B7B0 = oldInternet
 		*spellMask, *weaponMask, *armorMask = oldSpells, oldWeapons, oldArmor
 	})
+	return g, root, settings
+}
 
+func writeTestMapRuleOverride(t *testing.T, mapName string) string {
+	t.Helper()
+	mapDir := filepath.Join("maps", mapName)
+	if err := os.MkdirAll(mapDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	rules := filepath.Join(mapDir, "user.rul")
+	if err := os.WriteFile(rules, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return rules
+}
+
+func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
+	g, root, settings := newServerOptionResetTestWindow(t)
+	settings.SetMapName("castle")
+	rules := writeTestMapRuleOverride(t, "castle")
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 50, 40,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
+	serverOptionChildren.mapList_6D3D74 = list
 	resetSelectedServerMapRules_459700()
 	if count := (*gui.ScrollListBoxData)(list.WidgetData).ItemCount; count != 0 {
 		t.Fatalf("rule reset inserted %d rows without a selected map row", count)

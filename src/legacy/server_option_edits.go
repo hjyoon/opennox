@@ -26,17 +26,17 @@ func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
 func resetSelectedServerMapRules_459700() int32 {
 	activeGameSettingsIndex_416580()
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	list := serverOptionChildren.mapList_6D3D74
-	selected := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+	selected := int32(serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListGetSelection, 0, 0))
 	if selected >= 0 {
 		row := uintptr(selected)
-		if rowText := serverOptionListRow(list, row); rowText != nil {
+		// GAME.EXE reloads the current list after each message.
+		if rowText := serverOptionListRow(serverOptionChildren.mapList_6D3D74, row); rowText != nil {
 			var text [256]uint16
 			copyLegacyCString(text[:], rowText)
-			serverOptionEvent(list, gui.EventListDeleteItem, row, 0)
-			serverOptionEvent(list, gui.EventListSetInsertIndex, row, 0)
-			serverOptionText(list, gui.EventListAddText, unsafe.Pointer(&text[0]), ^uintptr(0))
-			serverOptionEvent(list, gui.EventListSetSelection, row, 0)
+			serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListDeleteItem, row, 0)
+			serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListSetInsertIndex, row, 0)
+			serverOptionText(serverOptionChildren.mapList_6D3D74, gui.EventListAddText, unsafe.Pointer(&text[0]), ^uintptr(0))
+			serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListSetSelection, row, 0)
 		}
 	}
 	removeMapRuleFile_57A9F0(settings.MapName(), "user.rul")

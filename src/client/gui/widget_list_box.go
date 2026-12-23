@@ -381,6 +381,26 @@ func AddScrollListBoxLineColor(win *Window, text string, colorIndex int) {
 	insertScrollListBoxLine_4A34B8(win, text, colorIndex)
 }
 
+// SetScrollListBoxLineColor changes a row's text palette without moving it.
+func SetScrollListBoxLineColor(win *Window, row, colorIndex int) {
+	if data := scrollListBoxData(win); data != nil {
+		if item := listBoxItemAtIndex(data, row); item != nil {
+			item.TextColor = scrollListBoxRowColor(win, colorIndex)
+		}
+	}
+}
+
+func scrollListBoxRowColor(win *Window, colorIndex int) uint32 {
+	if lookup := win.GUI().listBoxColor; lookup != nil {
+		if color, ok := lookup(colorIndex); ok {
+			return color
+		}
+	} else if colorIndex >= 0 && colorIndex < len(scrollListBoxColors) {
+		return scrollListBoxColors[colorIndex].Color32()
+	}
+	return win.DrawData().TextColorVal
+}
+
 // ScrollListBoxSelection reads the stored single-selection row. InputCfg
 // reads this field directly at GAME.EXE 004C3DAF and 004CC03F.
 func ScrollListBoxSelection(win *Window) int {
@@ -849,14 +869,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	} else {
 		StoreInsertedListBoxText_4A3B43(item, goText, source)
 	}
-	item.TextColor = win.DrawData().TextColorVal
-	if lookup := win.GUI().listBoxColor; lookup != nil {
-		if color, ok := lookup(colorIndex); ok {
-			item.TextColor = color
-		}
-	} else if colorIndex >= 0 && colorIndex < len(scrollListBoxColors) {
-		item.TextColor = scrollListBoxColors[colorIndex].Color32()
-	}
+	item.TextColor = scrollListBoxRowColor(win, colorIndex)
 	height := int(list.LineHeight)
 	if r := win.GUI().Render(); r != nil {
 		face := win.DrawData().Font()

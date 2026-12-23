@@ -55,6 +55,9 @@ func init() {
 			RowIndex: rowIndexWord,
 		}
 	})
+	gui.RegisterWindowPointerEvent(&WindowListSecondaryClick{}, func(listPtr unsafe.Pointer, rowIndexWord uintptr) gui.WindowEvent {
+		return &WindowListSecondaryClick{WindowListSelection{List: legacy.AsWindowP(listPtr), RowIndex: rowIndexWord}}
+	})
 	gui.RegisterWindowEvent(&WindowListGetItemText{}, func(rowIndexWord, forwardedWord uintptr) gui.WindowEvent {
 		return &WindowListGetItemText{
 			RowIndex: int(rowIndexWord),
@@ -203,6 +206,10 @@ func (ev *WindowListSelection) EventArgsC() (uintptr, uintptr) {
 func (ev *WindowListSelection) EventArg1Pointer() unsafe.Pointer {
 	return ev.List.C()
 }
+
+type WindowListSecondaryClick struct{ WindowListSelection }
+
+func (*WindowListSecondaryClick) EventCode() int { return gui.EventListSecondaryClick }
 
 var _ gui.WindowEvent = &WindowListGetItemText{}
 

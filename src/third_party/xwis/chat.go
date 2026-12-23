@@ -30,6 +30,7 @@ type Chat struct {
 	sequence            uint64
 	channel             string
 	users               map[string]chatMember
+	ignored             map[string]bool
 	roomUsers           map[string]int
 	listedUsers         map[string]int // counts from the in-progress LIST reply
 	messages            []ChatMessage
@@ -57,6 +58,7 @@ type ChatSnapshot struct {
 	Channel             string
 	Users               []string
 	Operators           map[string]bool // keyed by lowercase nickname
+	Ignored             map[string]bool // keyed by lowercase nickname
 	RoomUsers           map[string]int  // keyed by lowercase channel ID
 	Messages            []ChatMessage
 }
@@ -91,9 +93,29 @@ func (ch *Chat) Snapshot(after uint64) (ChatSnapshot, bool) {
 	})
 	return ChatSnapshot{
 		Revision: ch.revision, RosterResetRevision: ch.rosterResetRevision,
-		Channel: ch.channel, Users: users, Operators: operators,
+		Channel: ch.channel, Users: users, Operators: operators, Ignored: maps.Clone(ch.ignored),
 		RoomUsers: maps.Clone(ch.roomUsers), Messages: slices.Clone(ch.messages),
 	}, true
+}
+
+// ToggleIgnore changes the local chat filter for a nickname, as WOLAPI does
+// at 21008B38. The filter belongs to the connection and covers all its rooms.
+func (ch *Chat) ToggleIgnore(name string) {
+	if !ValidLoginName(name) || strings.EqualFold(name, ch.client.login) {
+		return
+	}
+	key := strings.ToLower(name)
+	ch.mu.Lock()
+	defer ch.mu.Unlock()
+	if ch.ignored[key] {
+		delete(ch.ignored, key)
+	} else {
+		if ch.ignored == nil {
+			ch.ignored = make(map[string]bool)
+		}
+		ch.ignored[key] = true
+	}
+	ch.revision++
 }
 
 func validChatChannel(id string) bool {
@@ -254,7 +276,9 @@ func (ch *Chat) Send(ctx context.Context, recipient, text string, action bool) e
 	}
 	ch.mu.Lock()
 	defer ch.mu.Unlock()
-	ch.appendMessage(ChatMessage{From: ch.client.login, To: recipient, Text: text, Action: action})
+	if !ch.ignored[strings.ToLower(recipient)] {
+		ch.appendMessage(ChatMessage{From: ch.client.login, To: recipient, Text: text, Action: action})
+	}
 	return nil
 }
 
@@ -341,7 +365,7 @@ func (ch *Chat) receive(msg *irc.Message) {
 	case "389", "398", "421", "461":
 		ch.receiveQuery(msg)
 	case "PAGE":
-		if own || !ValidLoginName(name) || len(msg.Params) == 0 {
+		if own || !ValidLoginName(name) || ch.ignored[strings.ToLower(name)] || len(msg.Params) == 0 {
 			return
 		}
 		text := msg.Params[len(msg.Params)-1]
@@ -349,7 +373,7 @@ func (ch *Chat) receive(msg *irc.Message) {
 			ch.appendMessage(ChatMessage{From: name, Text: strings.ToValidUTF8(text, "\uFFFD"), Page: true})
 		}
 	case "PRIVMSG":
-		if own || !ValidLoginName(name) || len(msg.Params) < 2 {
+		if own || !ValidLoginName(name) || ch.ignored[strings.ToLower(name)] || len(msg.Params) < 2 {
 			return
 		}
 		target, text := msg.Params[0], msg.Params[1]

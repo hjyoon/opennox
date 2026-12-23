@@ -48,6 +48,7 @@ var winWestwoodLobby *westwoodLobbyScreen
 
 type westwoodLobbyScreen struct {
 	root, dialog, locale, wait *gui.Window
+	rosterMenu                 *gui.Window
 	anim                       *gui.Anim
 	client                     *xwis.Client
 	ladderAddr                 string
@@ -373,7 +374,11 @@ func (st *westwoodLobbyScreen) applyChatSnapshot(snap xwis.ChatSnapshot) {
 	st.updateRoster(snap, channelChanged)
 	for _, line := range snap.Messages {
 		if line.Sequence > st.lastLine {
-			if !line.Page || !st.profiles.Chat.IgnorePages {
+			name := line.From
+			if strings.EqualFold(name, st.profile.Name) {
+				name = line.To
+			}
+			if !snap.Ignored[strings.ToLower(name)] && (!line.Page || !st.profiles.Chat.IgnorePages) {
 				st.addChatLine(st.formatMessage(line))
 			}
 			st.lastLine = line.Sequence
@@ -520,6 +525,7 @@ func (st *westwoodLobbyScreen) send(action bool) {
 func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	// GAME.EXE 41F3A0 and 446A20 show the stock Disconnect button while
 	// downloading the channel list and joining the selected channel.
+	st.closeRosterMenu()
 	NewDialogWindow(st.root, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(id),
 		gui.DialogDisconnectButton|gui.DialogCloseOnResponse, nil, nil)
 	st.wait = activeModalDialog_69F0A4
@@ -569,6 +575,9 @@ func (st *westwoodLobbyScreen) reportRequestError(err error) {
 func (st *westwoodLobbyScreen) poll() {
 	if st == nil {
 		return
+	}
+	if st.rosterMenu != nil && noxClient != nil && noxClient.Client != nil && noxClient.Inp != nil {
+		st.dismissRosterMenuOutside(noxClient.Inp.GetMousePos())
 	}
 	if st.client != nil {
 		select {
@@ -674,6 +683,15 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		case westwoodLobbyUsers:
 			return nil // The roster widget already toggled the user in its selection bank.
 		}
+	case *WindowListSecondaryClick:
+		if ev.List.ID() == westwoodLobbyUsers {
+			pos := ev.List.GlobalPos().Add(ev.List.Size().Div(2))
+			if noxClient != nil && noxClient.Client != nil && noxClient.Inp != nil {
+				pos = noxClient.Inp.GetMousePos()
+			}
+			st.openRosterMenu_447E22(ev.RowIndex, pos)
+		}
+		return nil
 	default:
 		if ev.EventCode() == gui.EventEntryCommit { // text entry committed with Enter
 			st.send(false)
@@ -697,6 +715,7 @@ func (st *westwoodLobbyScreen) chooseChannel_447DA5(list *gui.Window, row uintpt
 }
 
 func (st *westwoodLobbyScreen) releaseWindow() {
+	st.closeRosterMenu()
 	st.closeWait()
 	st.closeDialog()
 	if render := st.root.GUI().Render(); render != nil {
@@ -747,6 +766,7 @@ func (st *westwoodLobbyScreen) slideOut(next func()) {
 }
 
 func (st *westwoodLobbyScreen) startSlideOut(next func()) {
+	st.closeRosterMenu()
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(func() {

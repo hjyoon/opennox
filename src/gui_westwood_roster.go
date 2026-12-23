@@ -12,6 +12,7 @@ import (
 type westwoodRosterMember struct {
 	name     string
 	operator bool
+	ignored  bool
 }
 
 func (m westwoodRosterMember) label() string {
@@ -20,6 +21,14 @@ func (m westwoodRosterMember) label() string {
 		return "@" + m.name
 	}
 	return " " + m.name
+}
+
+func (m westwoodRosterMember) color() int {
+	// GAME.EXE 446C10 uses roster palette entry 2 while ignoring this user.
+	if m.ignored {
+		return 2
+	}
+	return westwoodNameColor
 }
 
 func compareWestwoodRosterMembers_41F460(a, b westwoodRosterMember) int {
@@ -70,8 +79,9 @@ func (st *westwoodLobbyScreen) updateRoster(snap xwis.ChatSnapshot, channelChang
 	// The snapshot already orders names case-insensitively within each group.
 	for _, operator := range []bool{true, false} {
 		for _, name := range snap.Users {
-			if snap.Operators[strings.ToLower(name)] == operator {
-				users = append(users, westwoodRosterMember{name: name, operator: operator})
+			key := strings.ToLower(name)
+			if snap.Operators[key] == operator {
+				users = append(users, westwoodRosterMember{name: name, operator: operator, ignored: snap.Ignored[key]})
 			}
 		}
 	}
@@ -80,7 +90,7 @@ func (st *westwoodLobbyScreen) updateRoster(snap xwis.ChatSnapshot, channelChang
 		// GAME.EXE 446EB0 clears the roster and its selection before appending.
 		list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 		for _, user := range users {
-			gui.AddScrollListBoxLineColor(list, user.label(), westwoodNameColor)
+			gui.AddScrollListBoxLineColor(list, user.label(), user.color())
 		}
 		st.users = users
 		return
@@ -99,9 +109,14 @@ func (st *westwoodLobbyScreen) updateRoster(snap xwis.ChatSnapshot, channelChang
 	for i, user := range users {
 		if old, ok := slices.BinarySearchFunc(st.users, user, compareWestwoodRosterMembers_41F460); !ok {
 			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetInsertIndex, uintptr(i), 0))
-			gui.AddScrollListBoxLineColor(list, user.label(), westwoodNameColor)
-		} else if st.users[old] != user {
-			list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: i, Text: user.label()})
+			gui.AddScrollListBoxLineColor(list, user.label(), user.color())
+		} else {
+			if st.users[old].name != user.name {
+				list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: i, Text: user.label()})
+			}
+			if st.users[old].ignored != user.ignored {
+				gui.SetScrollListBoxLineColor(list, i, user.color())
+			}
 		}
 	}
 	st.users = users

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/opennox/xwis"
+	"github.com/stretchr/testify/require"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
@@ -108,6 +109,7 @@ func TestWestwoodLobbyRosterRowsMatchGameEXE(t *testing.T) {
 			InitialOffset, Offset int
 			Changed               *member
 			Rows, Recipients      []string
+			Colors                []uint32
 		}
 	}
 	raw, err := os.ReadFile("testdata/westwood_roster_rows_original_41f520.json")
@@ -122,11 +124,14 @@ func TestWestwoodLobbyRosterRowsMatchGameEXE(t *testing.T) {
 	}
 	const channel = "#brin"
 	snapshot := func(roster []member, reset uint64) xwis.ChatSnapshot {
-		snap := xwis.ChatSnapshot{RosterResetRevision: reset, Channel: channel, Operators: make(map[string]bool)}
+		snap := xwis.ChatSnapshot{RosterResetRevision: reset, Channel: channel, Operators: make(map[string]bool), Ignored: make(map[string]bool)}
 		for _, user := range roster {
 			snap.Users = append(snap.Users, user.Name)
 			if user.Flags&1 != 0 {
 				snap.Operators[strings.ToLower(user.Name)] = true
+			}
+			if user.Flags&4 != 0 {
+				snap.Ignored[strings.ToLower(user.Name)] = true
 			}
 		}
 		slices.SortFunc(snap.Users, func(a, b string) int { return strings.Compare(strings.ToLower(a), strings.ToLower(b)) })
@@ -135,6 +140,7 @@ func TestWestwoodLobbyRosterRowsMatchGameEXE(t *testing.T) {
 	for _, tc := range fixture.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
 			st, list, _ := newWestwoodRosterTestScreen(t)
+			list.GUI().SetListBoxColorLookup(func(index int) (uint32, bool) { return uint32(index), true })
 			st.channel = channel
 			st.applyChatSnapshot(snapshot(tc.InitialUsers, 1))
 			for _, index := range tc.InitialSelection {
@@ -163,8 +169,116 @@ func TestWestwoodLobbyRosterRowsMatchGameEXE(t *testing.T) {
 			if got := westwoodRosterTestLabels(list); !slices.Equal(got, tc.Rows) {
 				t.Fatalf("roster rows %q, want %q", got, tc.Rows)
 			}
+			for i, row := range data.AllocatedRows()[:data.ItemCount] {
+				if row.TextColor != tc.Colors[i] {
+					t.Fatalf("row %d palette %d, want %d", i, row.TextColor, tc.Colors[i])
+				}
+			}
 			if got := st.selectedChatUsers(); !slices.Equal(got, want) || data.ScrollOffset != uint16(tc.Offset) {
 				t.Fatalf("selection %q, offset %d; want %q, %d", got, data.ScrollOffset, want, tc.Offset)
+			}
+		})
+	}
+}
+
+func TestWestwoodLobbyRosterMenuMatchesGameEXE(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name, Command         string
+			Row                   int
+			InitialIgnored, Shown bool
+			Visible               bool
+			Flags                 []int
+			Colors                []uint32
+			Selected              []int
+			Actions               [][]any
+		}
+	}
+	raw, err := os.ReadFile("testdata/westwood_roster_ignore_original_446ae0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.GameExeSHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || len(fixture.Cases) != 5 {
+		t.Fatal("missing GAME.EXE roster menu cases")
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			cli, expectCommand := startWestwoodLobbyTestRelay(t, ctx, "Bob")
+			const channel = "#brin"
+			if err := cli.Chat().Join(ctx, channel); err != nil {
+				t.Fatal(err)
+			}
+			expectCommand("JOIN " + channel)
+			expectCommand("NAMES " + channel)
+			require.Eventually(t, func() bool {
+				snap, _ := cli.Chat().Snapshot(^uint64(0))
+				return slices.Equal(snap.Users, []string{"Bob", "TestNox"})
+			}, time.Second, time.Millisecond)
+			st, list, entry := newWestwoodRosterTestScreen(t)
+			st.client, st.chat, st.channel = cli, cli.Chat(), channel
+			st.profile.Name = "TestNox"
+			list.GUI().SetListBoxColorLookup(func(index int) (uint32, bool) { return uint32(index), true })
+			if tc.InitialIgnored {
+				st.chat.ToggleIgnore("Bob")
+			}
+			st.updateChat()
+			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListToggleSelection, 1, 0))
+
+			y := tc.Row*11 + 4
+			if tc.Row < 0 {
+				y = 26 // Empty space inside the roster, below its two populated rows.
+			}
+			right := list.GlobalPos().Add(image.Pt(12, y))
+			list.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_RIGHT_UP, Pos: right})
+			if shown := st.rosterMenu != nil; shown != tc.Shown {
+				t.Fatalf("menu opened = %t, want %t", shown, tc.Shown)
+			}
+			switch tc.Command {
+			case "choose":
+				button := st.rosterMenu.LastChild()
+				pos := button.GlobalPos().Add(image.Pt(8, 8))
+				button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: pos})
+				button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
+			case "leave":
+				st.dismissRosterMenuOutside(st.rosterMenu.GlobalPos())
+				if st.rosterMenu == nil {
+					t.Fatal("menu closed before the mouse left")
+				}
+				st.dismissRosterMenuOutside(image.Pt(0, 0))
+			}
+			if visible := st.rosterMenu != nil; visible != tc.Visible {
+				t.Fatalf("menu remains open = %t, want %t", visible, tc.Visible)
+			}
+			if tc.Shown && !tc.Visible && st.root.GUI().Focused() != entry {
+				t.Fatal("closing the roster menu did not refocus the entry")
+			}
+			snap, _ := st.chat.Snapshot(^uint64(0))
+			data := (*gui.ScrollListBoxData)(list.WidgetData)
+			for i, name := range snap.Users {
+				if ignored := snap.Ignored[strings.ToLower(name)]; ignored != (tc.Flags[i]&4 != 0) {
+					t.Fatalf("%s ignored = %t, want %t", name, ignored, tc.Flags[i]&4 != 0)
+				}
+				if color := data.AllocatedRows()[i].TextColor; color != tc.Colors[i] {
+					t.Fatalf("row %d palette %d, want %d", i, color, tc.Colors[i])
+				}
+			}
+			var selected []string
+			for _, i := range tc.Selected {
+				selected = append(selected, snap.Users[i])
+			}
+			if got := st.selectedChatUsers(); !slices.Equal(got, selected) {
+				t.Fatalf("selected %q, want %q", got, selected)
+			}
+			wantNotice := slices.ContainsFunc(tc.Actions, func(action []any) bool { return action[0] == "notice" })
+			log := (*gui.ScrollListBoxData)(st.root.ChildByID(1907).WidgetData)
+			if notice := log.ItemCount != 0; notice != wantNotice {
+				t.Fatalf("notice shown = %t, want %t", notice, wantNotice)
 			}
 		})
 	}
@@ -208,10 +322,13 @@ func newWestwoodRosterTestScreen(t *testing.T) (*westwoodLobbyScreen, *gui.Windo
 	g := gui.New(nil)
 	t.Cleanup(g.DestroyAll)
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	chat := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 38, 30, 350, 300,
+		&gui.WindowData{Window: root, Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 16, LineHeight: 10})
+	chat.SetID(1907)
 	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 404, 168, 195, 30,
 		&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
 		&gui.ScrollListBoxData{Capacity: 16, LineHeight: 10, MultiSelect: 1})
-	list.SetID(1909)
+	list.SetID(westwoodLobbyUsers)
 	list.SetInputProc(westwoodLobbyListInput)
 	entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 32, 410, 350, 15,
 		&gui.WindowData{Window: root, Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 80})

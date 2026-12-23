@@ -157,6 +157,63 @@ func TestChatRosterReportsResetsAndOperators(t *testing.T) {
 	require.Empty(t, empty.Operators)
 }
 
+func TestChatIgnoreFiltersNicknamesLocally(t *testing.T) {
+	ch := &Chat{client: &Client{login: "TestNox"}}
+	receive := func(lines ...string) {
+		for _, line := range lines {
+			ch.receive(irc.MustParseMessage(line))
+		}
+	}
+	receive(":TestNox!user@local JOIN #Brin", ":Bob!user@local JOIN #Brin")
+	ch.ToggleIgnore("bOB")
+	ch.ToggleIgnore("testnox")
+	receive(":Bob!user@local PRIVMSG #Brin :public message",
+		":BOB!user@local PRIVMSG TestNox :private message",
+		":bob!user@local PRIVMSG #Brin :\x01ACTION waves\x01",
+		":Bob!user@local PAGE TestNox :private page",
+		":Carol!user@local PRIVMSG #Brin :another user")
+	snap, _ := ch.Snapshot(^uint64(0))
+	require.Equal(t, map[string]bool{"bob": true}, snap.Ignored)
+	require.Equal(t, []string{"Bob", "TestNox"}, snap.Users)
+	require.Equal(t, []ChatMessage{{Sequence: 1, From: "Carol", Text: "another user"}}, snap.Messages)
+
+	receive(":TestNox!user@local PART #Brin", ":TestNox!user@local JOIN #Ix", ":Bob!user@local JOIN #Ix",
+		":Bob!user@local PRIVMSG #Ix :still ignored")
+	snap, _ = ch.Snapshot(^uint64(0))
+	require.Equal(t, map[string]bool{"bob": true}, snap.Ignored)
+	require.Empty(t, snap.Messages)
+	ch.ToggleIgnore("Bob")
+	receive(":Bob!user@local PAGE TestNox :page after unmuting")
+	snap, _ = ch.Snapshot(^uint64(0))
+	require.Empty(t, snap.Ignored)
+	require.Equal(t, []ChatMessage{{Sequence: 2, From: "Bob", Text: "page after unmuting", Page: true}}, snap.Messages)
+}
+
+func TestChatIgnorePreservesOutgoingPrivateMessage(t *testing.T) {
+	conn, peer := net.Pipe()
+	defer conn.Close()
+	defer peer.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	commands := make(chan string, 1)
+	go func() {
+		command, _ := bufio.NewReader(peer).ReadString('\n')
+		commands <- command
+	}()
+	cli := &Client{login: "TestNox", c: conn, w: newWriter(conn), stop: make(chan struct{}), done: make(chan struct{})}
+	ch := &Chat{client: cli, channel: "#Brin"}
+	ch.ToggleIgnore("Bob")
+	require.NoError(t, ch.Send(ctx, "Bob", "outbound", false))
+	select {
+	case got := <-commands:
+		require.Equal(t, "PRIVMSG Bob :outbound\n", got)
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	snap, _ := ch.Snapshot(^uint64(0))
+	require.Empty(t, snap.Messages)
+}
+
 func TestChatRoomUserCountsFollowListAndMembership(t *testing.T) {
 	ch := &Chat{client: &Client{login: "TestNox"}}
 	receive := func(lines ...string) {

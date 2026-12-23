@@ -109,7 +109,7 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 	}
 }
 
-func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context) (*xwis.Client, func(string)) {
+func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context, users ...string) (*xwis.Client, func(string)) {
 	t.Helper()
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
@@ -117,7 +117,8 @@ func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context) (*xwis.Clien
 	}
 	t.Cleanup(func() { _ = listener.Close() })
 	commands := make(chan string, 8)
-	go serveWestwoodLobbyTestRelay(listener, ctx, commands)
+	names := strings.Join(append([]string{"TestNox"}, users...), " ")
+	go serveWestwoodLobbyTestRelay(listener, ctx, commands, names)
 	cli, err := xwis.NewAccountClientWithAddress(ctx, listener.Addr().String(), "TestNox", "akMcGcIk")
 	if err != nil {
 		t.Fatal(err)
@@ -136,7 +137,7 @@ func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context) (*xwis.Clien
 	}
 }
 
-func serveWestwoodLobbyTestRelay(listener net.Listener, ctx context.Context, commands chan<- string) {
+func serveWestwoodLobbyTestRelay(listener net.Listener, ctx context.Context, commands chan<- string, names string) {
 	peer, err := listener.Accept()
 	if err != nil {
 		return
@@ -162,7 +163,7 @@ func serveWestwoodLobbyTestRelay(listener net.Listener, ctx context.Context, com
 		case "PART", "JOIN":
 			_, err = fmt.Fprintf(peer, ":TestNox!u@h %s :%s\r\n", verb, target)
 		case "NAMES":
-			_, err = fmt.Fprintf(peer, ":wol 353 TestNox = %s :TestNox\r\n:wol 366 TestNox %s :End\r\n", target, target)
+			_, err = fmt.Fprintf(peer, ":wol 353 TestNox = %s :%s\r\n:wol 366 TestNox %s :End\r\n", target, names, target)
 		case "QUIT":
 			return
 		}

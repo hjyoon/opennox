@@ -1,0 +1,359 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:CTF": [
+      "Flags"
+    ],
+    "guiserv.c:Arena": [
+      "Arena"
+    ],
+    "guiserv.c:Highlander": [
+      "Elimination"
+    ],
+    "guiserv.c:KotR": [
+      "King"
+    ],
+    "guiserv.c:Flagball": [
+      "Flagball"
+    ],
+    "guiserv.c:Quest": [
+      "Quest"
+    ],
+    "Noxworld.c:Chat": [
+      "Chat"
+    ],
+    "guiserv.c:SettingsMsg": [
+      "Map"
+    ],
+    "guiserv.c:GameType": [
+      "Game Type"
+    ],
+    "guiserv.c:GameTypeIs": [
+      "Mode %s"
+    ],
+    "guiserv.c:GoMessage": [
+      "Go"
+    ],
+    "guiserv.c:OptsMessage": [
+      "Options"
+    ],
+    "guiserv.c:NumTeamsMsg": [
+      "Teams %u"
+    ],
+    "Servopts.wnd:KillLimit": [
+      "Kill Limit"
+    ],
+    "Servopts.wnd:CaptureLimit": [
+      "Capture Limit"
+    ],
+    "Servopts.wnd:DeathLimit": [
+      "Death Limit"
+    ],
+    "Servopts.wnd:Ladder": [
+      "Ladder"
+    ],
+    "Servopts.wnd:Individual": [
+      "Individual"
+    ],
+    "Servopts.wnd:Clan": [
+      "Clan"
+    ],
+    "WindowDir:Empty": [
+      ""
+    ]
+  },
+  "initialRecord": "6f6c642d6d6170005159595959595959595959595959595900000000000000000000000000000000000000000000000000000000000059004d00",
+  "masks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+  "cases": [
+    {
+      "name": "selected map",
+      "selection": 1,
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "a:row:1"
+      ],
+      "record": "636173746c65000051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "list replaced by selection callback",
+      "selection": 1,
+      "nextList": "b",
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "b:row:1"
+      ],
+      "record": "666f72657374000051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "zero index uses the replacement list",
+      "selection": 0,
+      "nextList": "b",
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "b:row:0"
+      ],
+      "record": "666f72657374000051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "list cleared by selection callback",
+      "selection": 1,
+      "nextList": "",
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "286e756c6c29000051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "negative selection exits with the signed index",
+      "selection": -2147483648,
+      "nextList": "b",
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -2147483648,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "empty row has no map token",
+      "selection": 2,
+      "serverName": "Home Host",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "\t\t",
+        "b": "\t\t"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "a:row:2"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "tab prefixes and full server name",
+      "selection": 4,
+      "serverName": "123456789abcdefg",
+      "score": "34",
+      "time": "9",
+      "newGame": true,
+      "rows": {
+        "a": "\tcrypt\t2-4",
+        "b": "\tcrypt\t2-4"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "a:row:4"
+      ],
+      "record": "6372797074007000513132333435363738396162636465660102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000122000901"
+    },
+    {
+      "name": "empty input fields preserve limits",
+      "selection": -1,
+      "score": "",
+      "time": "",
+      "newGame": false,
+      "serverName": "Home Host",
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000159004d00"
+    },
+    {
+      "name": "overflowing and signed inputs",
+      "selection": 5,
+      "score": "  +2147483648x",
+      "time": "-257",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "cove\t1-8",
+        "b": "cove\t1-8"
+      },
+      "result": 0,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select",
+        "a:row:5"
+      ],
+      "record": "636f76650061700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c0001ffffff01"
+    },
+    {
+      "name": "positive overflow",
+      "selection": -1,
+      "score": "2147483648",
+      "time": "4294967296",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c0001ffffff01"
+    },
+    {
+      "name": "negative overflow",
+      "selection": -1,
+      "score": "-2147483649",
+      "time": "-4294967298",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000100000001"
+    },
+    {
+      "name": "signed boundaries",
+      "selection": -1,
+      "score": "-2147483648",
+      "time": "2147483647",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c00010000ff01"
+    },
+    {
+      "name": "ordinary narrow fields",
+      "selection": -1,
+      "score": "  +65537x",
+      "time": "257",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000101000101"
+    },
+    {
+      "name": "invalid text parses as zero",
+      "selection": -1,
+      "score": "+no digits",
+      "time": "word",
+      "serverName": "Home Host",
+      "newGame": true,
+      "rows": {
+        "a": "castle\t2-4",
+        "b": "forest\t2-6"
+      },
+      "result": -1,
+      "events": [
+        "a:name",
+        "a:score",
+        "a:time",
+        "a:select"
+      ],
+      "record": "006c642d6d61700051486f6d6520486f73740000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c000100000001"
+    }
+  ]
+}

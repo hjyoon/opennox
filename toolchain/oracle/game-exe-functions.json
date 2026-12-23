@@ -4645,7 +4645,7 @@
       "address": "0x00459AA0",
       "size": 363,
       "sha256": "f87f6077985fcf2eade844691afb29f8c59795bd108b2ee37f608a48fa69c935",
-      "purpose": "Reads the server controls into the 58-byte settings record, using the original wide long parser for nonempty limits and preserving the signed map selection result. PE32 file offset 0x059AA0."
+      "purpose": "Reads the server controls into the 58-byte settings record, using the wide long parser for nonempty limits and preserving the signed map selection result. Reloads the map list at 00459BA1 before reading the selected row. PE32 file offset 0x059AA0."
     },
     {
       "name": "refreshServerOptionsFromRecord_459C30",

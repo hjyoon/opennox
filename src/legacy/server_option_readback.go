@@ -74,13 +74,13 @@ func readServerGUISettings_459AA0(settings *server.GameSettingsRecord) int32 {
 		settings.TimeLimitMinutes = byte(readServerOptionDecimal_56782E(text))
 	}
 	settings.NewGame = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
-	list := serverOptionChildren.mapList_6D3D74
-	result := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+	result := int32(serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListGetSelection, 0, 0))
 	if result < 0 {
 		settings.MapAndServerName[0] = 0
 		return result
 	}
-	text = serverOptionListRow(list, uintptr(result))
+	// 00459BA1 reloads the map list after the selection message.
+	text = serverOptionListRow(serverOptionChildren.mapList_6D3D74, uintptr(result))
 	copyLegacyCString(narrow, text)
 	tokens := legacyByteTokens{next: &narrow[0]}
 	if token := tokens.take("\t"); token != nil {

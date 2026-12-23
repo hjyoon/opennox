@@ -112,7 +112,7 @@ func openServerOptionsWindow_457500() int {
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
 	configureServerListScrollbar(children.mapListPanel_6D3D78, children.mapList_6D3D74, 10182, 10180, 10181, slider, lit)
 
-	root.ChildByID(10160).DrawData().StateFlags |= 4
+	root.ChildByID(serverOptionGameTabID).DrawData().StateFlags |= 4
 	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(0))
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
@@ -123,7 +123,7 @@ func openServerOptionsWindow_457500() int {
 		copyGameSettingsRecord_4165F0(0, 1)
 		selectGameSettingsRecord_4165D0(1)
 	} else {
-		team := root.ChildByID(10159)
+		team := root.ChildByID(serverOptionServerTabID)
 		team.SetLocalizedText(func() string {
 			return alloc.GoString16(loadLocalizedString("servopts.wnd:teams", serverOptionsStringsFile))
 		})

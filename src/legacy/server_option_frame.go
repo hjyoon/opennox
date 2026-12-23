@@ -43,7 +43,7 @@ func serverOptionWindowKey(event int, key, state uintptr) int {
 	return 1
 }
 
-func orderServerOptionTabs(id int32) int {
+func orderServerOptionTabs_459560(id int32) int {
 	root := serverWindows.options
 	if root == nil {
 		return 0
@@ -55,12 +55,12 @@ func orderServerOptionTabs(id int32) int {
 	parent := selected.Parent()
 	var firstID, secondID int32
 	switch id {
-	case 10161:
-		firstID, secondID = 10163, 10162
-	case 10162:
-		firstID, secondID = 10163, 10161
-	case 10163:
-		firstID, secondID = 10162, 10161
+	case serverOptionAccessTabID:
+		firstID, secondID = serverOptionGeneralTabID, serverOptionPlayersTabID
+	case serverOptionPlayersTabID:
+		firstID, secondID = serverOptionGeneralTabID, serverOptionAccessTabID
+	case serverOptionGeneralTabID:
+		firstID, secondID = serverOptionPlayersTabID, serverOptionAccessTabID
 	default:
 		return 0
 	}

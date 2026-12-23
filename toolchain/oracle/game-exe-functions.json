@@ -4466,6 +4466,20 @@
       "purpose": "Obtains the activating control ID and plays sound 766 at volume 100 before jumping to the selected control action. PE32 file offset 0x5878B."
     },
     {
+      "name": "switchServerOptionPanel_4587E9",
+      "address": "0x004587E9",
+      "size": 314,
+      "sha256": "3113ccd13ee565560c151ceccafb445888dadb0769d6be777c70d6def3147072",
+      "purpose": "Opens the host Server options or client Players pane and updates the active window's selected tabs and Reset Rules control."
+    },
+    {
+      "name": "switchToServerOptionGamePanel_458923",
+      "address": "0x00458923",
+      "size": 213,
+      "sha256": "b2cb046e93d3f2d8f101f3738dc3ffb9113723d9fa04609d41ac870d91981af4",
+      "purpose": "Closes the active server pane before hiding the server tab controls and restoring the Game panel."
+    },
+    {
       "name": "openServerOptionModeList_458D7D",
       "address": "0x00458D7D",
       "size": 63,
@@ -4534,6 +4548,20 @@
       "size": 672,
       "sha256": "8f2667631428c337f85781619166e8f4a07ff55bf2d073d61ca21fd174608920",
       "purpose": "the contiguous PE32 server-options tab selector and reparenting cluster covering native-window image state, Access/Players/General window construction and destruction, and the three tab-parent transitions through the trailing NOPs at 0045964F"
+    },
+    {
+      "name": "selectServerOptionTab_4593B0",
+      "address": "0x004593B0",
+      "size": 430,
+      "sha256": "17553448df63142516988acc818540087d38ae74836f78389d8f22c3a1e78dfe",
+      "purpose": "Updates the tab artwork, closes the previous pane, rereads the active options window for the new pane's parent and orders the tab controls."
+    },
+    {
+      "name": "orderServerOptionTabs_459560",
+      "address": "0x00459560",
+      "size": 236,
+      "sha256": "06624d06441b4caf33b5af716587b326d70c3e25b328184ca5bb34a65966ca0f",
+      "purpose": "Reinserts the two other tab controls before reinserting the selected control under its original parent."
     },
     {
       "name": "closeServerOptionsWindow_4597E0",

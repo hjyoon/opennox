@@ -8,6 +8,18 @@ import (
 
 const (
 	serverOptionsTabImage1Offset_6D3CE4 = 1046352 // GAME.EXE 0x4577C0 caches the first tab image handle.
+	serverOptionServerTabID             = 10159
+	serverOptionGameTabID               = 10160
+	serverOptionAccessTabID             = 10161
+	serverOptionPlayersTabID            = 10162
+	serverOptionGeneralTabID            = 10163
+	serverOptionGameBorderID            = 10196
+)
+
+const (
+	serverOptionGeneralTab = iota
+	serverOptionAccessTab
+	serverOptionPlayersTab
 )
 
 var serverOptionsTabImage2, serverOptionsTabImage3 noxrender.ImageHandle
@@ -17,12 +29,12 @@ func selectServerOptionTab_4593B0(tab int32) int {
 	if root == nil {
 		return 0
 	}
-	general, access, players := root.ChildByID(10163), root.ChildByID(10161), root.ChildByID(10162)
+	general, access, players := root.ChildByID(serverOptionGeneralTabID), root.ChildByID(serverOptionAccessTabID), root.ChildByID(serverOptionPlayersTabID)
 	if general == nil || access == nil || players == nil {
 		return 0
 	}
 	switch tab {
-	case 1:
+	case serverOptionAccessTab:
 		general.DrawData().BgImageHnd = serverOptionsTabImage3
 		players.DrawData().BgImageHnd = serverOptionsTabImage2
 		if serverOptionChildren.playersTab != nil {
@@ -33,9 +45,10 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			closeServerGeneral_4AD820()
 			serverOptionChildren.generalTab = nil
 		}
-		serverOptionChildren.accessTab = openServerAccess_4541D0(root)
-		return orderServerOptionTabs(10161)
-	case 2:
+		// 004594BC reads the active options window after closing the old tab.
+		serverOptionChildren.accessTab = openServerAccess_4541D0(serverWindows.options)
+		return orderServerOptionTabs_459560(serverOptionAccessTabID)
+	case serverOptionPlayersTab:
 		general.DrawData().BgImageHnd = serverOptionsTabImage3
 		if noxflags.HasGame(noxflags.GameHost) {
 			access.DrawData().BgImageHnd = serverOptionsTabImage3
@@ -50,9 +63,9 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			closeServerGeneral_4AD820()
 			serverOptionChildren.generalTab = nil
 		}
-		serverOptionChildren.playersTab = openServerRoster_456270(root)
-		return orderServerOptionTabs(10162)
-	case 0:
+		serverOptionChildren.playersTab = openServerRoster_456270(serverWindows.options)
+		return orderServerOptionTabs_459560(serverOptionPlayersTabID)
+	case serverOptionGeneralTab:
 		if noxflags.HasGame(noxflags.GameHost) {
 			access.DrawData().BgImageHnd = serverOptionsTabImage2
 		} else {
@@ -67,33 +80,35 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			serverOptionChildren.accessTab = nil
 		}
 		if serverOptionChildren.generalTab == nil {
-			serverOptionChildren.generalTab = openServerGeneral(root)
+			serverOptionChildren.generalTab = openServerGeneral(serverWindows.options)
 		}
-		return orderServerOptionTabs(10163)
+		return orderServerOptionTabs_459560(serverOptionGeneralTabID)
 	default:
-		return int(tab - 2)
+		return int(tab - serverOptionPlayersTab)
 	}
 }
 
-func switchServerOptionPanel(tab *gui.Window, showServer bool) {
-	root := serverWindows.options
+// 004587E9 opens the Server panel. 00458923 switches back to the Game panel.
+func switchServerOptionPanel_4587E9(tab *gui.Window, showServer bool) {
 	parent := tab.Parent()
 	tab.SetParent(nil)
 	tab.SetParent(parent)
 	if showServer {
+		root := serverWindows.options
 		if noxflags.HasGame(noxflags.GameHost) {
-			serverOptionChild(root, 10196).SetHidden(false)
-			hideServerOptionRange(root, 10161, 10163, false)
-			enableServerOptionRange(root, 10161, 10163, true)
-			selectServerOptionTab_4593B0(0)
-			setOptionRadio(serverOptionChild(root, 10163), true)
-			setOptionRadio(serverOptionChild(root, 10161), false)
-			setOptionRadio(serverOptionChild(root, 10162), false)
+			serverOptionChild(root, serverOptionGameBorderID).SetHidden(false)
+			hideServerOptionRange(root, serverOptionAccessTabID, serverOptionGeneralTabID, false)
+			enableServerOptionRange(root, serverOptionAccessTabID, serverOptionGeneralTabID, true)
+			selectServerOptionTab_4593B0(serverOptionGeneralTab)
+			root = serverWindows.options
+			setOptionRadio(serverOptionChild(root, serverOptionGeneralTabID), true)
+			setOptionRadio(serverOptionChild(root, serverOptionAccessTabID), false)
+			setOptionRadio(serverOptionChild(root, serverOptionPlayersTabID), false)
 		} else {
-			serverOptionChild(root, 10196).SetHidden(true)
-			serverOptionChildren.playersTab = openServerRoster_456270(root)
+			serverOptionChild(root, serverOptionGameBorderID).SetHidden(true)
+			serverOptionChildren.playersTab = openServerRoster_456270(serverWindows.options)
 		}
-		serverOptionChild(root, 10141).SetHidden(true)
+		serverOptionChild(serverWindows.options, serverOptionResetRulesButtonID).SetHidden(true)
 		serverOptionChildren.gamePanel_6D3D90.SetHidden(true)
 		return
 	}
@@ -109,10 +124,11 @@ func switchServerOptionPanel(tab *gui.Window, showServer bool) {
 		closeServerGeneral_4AD820()
 		serverOptionChildren.generalTab = nil
 	}
-	hideServerOptionRange(root, 10161, 10163, true)
+	root := serverWindows.options
+	hideServerOptionRange(root, serverOptionAccessTabID, serverOptionGeneralTabID, true)
 	if noxflags.HasGame(noxflags.GameHost) {
-		serverOptionChild(root, 10141).SetHidden(false)
+		serverOptionChild(root, serverOptionResetRulesButtonID).SetHidden(false)
 	}
-	serverOptionChild(root, 10196).SetHidden(true)
+	serverOptionChild(root, serverOptionGameBorderID).SetHidden(true)
 	serverOptionChildren.gamePanel_6D3D90.SetHidden(false)
 }

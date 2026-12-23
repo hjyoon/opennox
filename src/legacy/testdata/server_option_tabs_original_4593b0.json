@@ -1,0 +1,776 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "players_closes_general",
+      "button": 10162,
+      "host": true,
+      "oldPanel": "general",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:players:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10162, 10161, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "new",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "new",
+        ""
+      ]
+    },
+    {
+      "name": "players_closes_access",
+      "button": 10162,
+      "host": true,
+      "oldPanel": "access",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:players:a"
+      ],
+      "states": [
+        [
+          [1, 0, 1, 3, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10162, 10161, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "new",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "new",
+        ""
+      ]
+    },
+    {
+      "name": "access_closes_players",
+      "button": 10161,
+      "host": true,
+      "oldPanel": "players",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:access:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10161, 10162, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "new",
+        "",
+        ""
+      ],
+      "trackedPanels": [
+        "new",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "access_closes_general",
+      "button": 10161,
+      "host": true,
+      "oldPanel": "general",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:access:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 2, 4],
+          [1, 0, 1, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10161, 10162, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "new",
+        "",
+        ""
+      ],
+      "trackedPanels": [
+        "new",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "general_closes_players",
+      "button": 10163,
+      "host": true,
+      "oldPanel": "players",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:general:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 2, 4],
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10161, 10162],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "",
+        "new"
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        "new"
+      ]
+    },
+    {
+      "name": "general_closes_access",
+      "button": 10163,
+      "host": true,
+      "oldPanel": "access",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:general:a"
+      ],
+      "states": [
+        [
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 2, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10161, 10162],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "",
+        "new"
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        "new"
+      ]
+    },
+    {
+      "name": "general_again_reuses_owner_but_clears_tab_slot",
+      "button": 10163,
+      "host": true,
+      "oldPanel": "general",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 2, 4],
+          [1, 0, 0, 2, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10161, 10162],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": false,
+      "newParent": "",
+      "activePanels": [
+        "",
+        "",
+        "old"
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "access_after_reselecting_general_leaves_general_open",
+      "button": 10163,
+      "host": true,
+      "oldPanel": "general",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 10161,
+      "events": [
+        "sound",
+        "sound",
+        "load:access:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 2, 4],
+          [1, 0, 0, 2, 4],
+          [1, 0, 1, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10161, 10162, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": false,
+      "newParent": "a",
+      "activePanels": [
+        "new",
+        "",
+        "old"
+      ],
+      "trackedPanels": [
+        "new",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "client_players_uses_disabled_access_image",
+      "button": 10162,
+      "host": false,
+      "oldPanel": "",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:players:a"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 1, 3],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10162, 10161, 10163],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": false,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "new",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "new",
+        ""
+      ]
+    },
+    {
+      "name": "players_uses_live_parent_after_closing_access",
+      "button": 10162,
+      "host": true,
+      "oldPanel": "access",
+      "focusSwap": true,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "focus:old",
+        "load:players:b"
+      ],
+      "states": [
+        [
+          [1, 0, 1, 3, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10162, 10161, 10163]
+      ],
+      "active": "b",
+      "oldDestroyed": true,
+      "newParent": "b",
+      "activePanels": [
+        "",
+        "new",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "new",
+        ""
+      ]
+    },
+    {
+      "name": "access_uses_live_parent_after_closing_players",
+      "button": 10161,
+      "host": true,
+      "oldPanel": "players",
+      "focusSwap": true,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "focus:old",
+        "load:access:b"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 3, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10161, 10162, 10163]
+      ],
+      "active": "b",
+      "oldDestroyed": true,
+      "newParent": "b",
+      "activePanels": [
+        "new",
+        "",
+        ""
+      ],
+      "trackedPanels": [
+        "new",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "general_uses_live_parent_after_closing_players",
+      "button": 10163,
+      "host": true,
+      "oldPanel": "players",
+      "focusSwap": true,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "focus:old",
+        "load:general:b"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 2, 4],
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10163, 10161, 10162]
+      ],
+      "active": "b",
+      "oldDestroyed": true,
+      "newParent": "b",
+      "activePanels": [
+        "",
+        "",
+        "new"
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        "new"
+      ]
+    },
+    {
+      "name": "game_tab_updates_current_root_after_child_close",
+      "button": 10160,
+      "host": true,
+      "oldPanel": "players",
+      "focusSwap": true,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "focus:old"
+      ],
+      "states": [
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 1, 0, 1, 4],
+          [1, 1, 1, 1, 4],
+          [1, 1, 0, 1, 4],
+          [1, 1, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10163, 10162, 10161]
+      ],
+      "active": "b",
+      "oldDestroyed": true,
+      "newParent": "",
+      "activePanels": [
+        "",
+        "",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "name": "host_server_tab_updates_active_radio_after_close",
+      "button": 10159,
+      "host": true,
+      "oldPanel": "access",
+      "focusSwap": true,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "focus:old",
+        "load:general:b"
+      ],
+      "states": [
+        [
+          [1, 0, 1, 2, 4],
+          [1, 0, 0, 2, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [0, 1, 0, 1, 4],
+          [0, 1, 0, 1, 4],
+          [0, 1, 1, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 1, 0, 0, 0],
+          [1, 1, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10163, 10161, 10162]
+      ],
+      "active": "b",
+      "oldDestroyed": true,
+      "newParent": "b",
+      "activePanels": [
+        "",
+        "",
+        "new"
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        "new"
+      ]
+    },
+    {
+      "name": "client_teams_uses_live_rules_after_load",
+      "button": 10159,
+      "host": false,
+      "oldPanel": "",
+      "focusSwap": false,
+      "loadSwap": true,
+      "nextButton": 0,
+      "events": [
+        "sound",
+        "load:players:a"
+      ],
+      "states": [
+        [
+          [0, 1, 0, 1, 4],
+          [0, 1, 0, 1, 4],
+          [0, 1, 0, 1, 4],
+          [1, 1, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [0, 1, 0, 1, 4],
+          [0, 1, 0, 1, 4],
+          [0, 1, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 1, 0, 0, 0],
+          [1, 1, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10163, 10162, 10161]
+      ],
+      "active": "b",
+      "oldDestroyed": false,
+      "newParent": "a",
+      "activePanels": [
+        "",
+        "new",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "new",
+        ""
+      ]
+    },
+    {
+      "name": "client_switches_back_to_game",
+      "button": 10160,
+      "host": false,
+      "oldPanel": "players",
+      "focusSwap": false,
+      "loadSwap": false,
+      "nextButton": 0,
+      "events": [
+        "sound"
+      ],
+      "states": [
+        [
+          [1, 1, 0, 1, 4],
+          [1, 1, 1, 1, 4],
+          [1, 1, 0, 1, 4],
+          [1, 1, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ],
+        [
+          [1, 0, 0, 1, 4],
+          [1, 0, 1, 1, 4],
+          [1, 0, 0, 1, 4],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      ],
+      "tabOrder": [
+        [10163, 10162, 10161],
+        [10163, 10162, 10161]
+      ],
+      "active": "a",
+      "oldDestroyed": true,
+      "newParent": "",
+      "activePanels": [
+        "",
+        "",
+        ""
+      ],
+      "trackedPanels": [
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

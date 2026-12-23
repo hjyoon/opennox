@@ -71,12 +71,12 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 		closeServerOptionsWindow_4597E0(false)
 	case 10152:
 		openAdvancedServerOptions((*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1)))
-	case 10159, 10160:
-		switchServerOptionPanel(button, id == 10159)
-	case 10161, 10162:
-		selectServerOptionTab_4593B0(int32(id - 10160))
-	case 10163:
-		selectServerOptionTab_4593B0(0)
+	case serverOptionServerTabID, serverOptionGameTabID:
+		switchServerOptionPanel_4587E9(button, id == serverOptionServerTabID)
+	case serverOptionAccessTabID, serverOptionPlayersTabID:
+		selectServerOptionTab_4593B0(int32(id - serverOptionGameTabID))
+	case serverOptionGeneralTabID:
+		selectServerOptionTab_4593B0(serverOptionGeneralTab)
 	case 10330:
 		panel := serverOptionChildren.teamSettingsPanel_6D3D80
 		if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {

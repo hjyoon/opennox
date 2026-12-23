@@ -54,7 +54,7 @@ func sub_459150() C.char { return C.char(finishServerOptionApply_459150()) }
 func sub_4593B0(tab C.int) C.int { return C.int(selectServerOptionTab_4593B0(int32(tab))) }
 
 //export sub_459560
-func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs(int32(id))) }
+func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs_459560(int32(id))) }
 
 //export sub_459700
 func sub_459700() C.int { return C.int(resetSelectedServerMapRules_459700()) }

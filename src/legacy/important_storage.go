@@ -39,6 +39,17 @@ type importantPacket struct {
 	next, prev           *importantPacket                    // PE32 +0x198 and +0x19C, linked at 004E5260.
 }
 
+func (p *importantPacket) targetsPlayer(index uint8) bool {
+	recipient := uint8(p.recipient)
+	if recipient == server.ImportantBroadcastRecipient {
+		return true
+	}
+	if recipient&server.ImportantExcludeRecipient != 0 {
+		return recipient&server.ImportantExcludedIndexMask != index
+	}
+	return recipient == index
+}
+
 // The C-facing test helpers exercise the same records through the typed ABI.
 type importantPacketC = importantPacket
 
@@ -55,10 +66,11 @@ type importantRateControls [32]importantRateEntry
 type importantCounters [32]uint16
 
 var importantQueue struct {
-	pool         unsafe.Pointer
-	first, last  *importantPacket
-	capacity     uint32
-	sendCounters importantCounters // GAME.EXE 007528E8 stores the next WORD for each player.
+	pool           unsafe.Pointer
+	first, last    *importantPacket
+	capacity       uint32
+	sendCounters   importantCounters                                                             // GAME.EXE 007528E8 stores the next WORD for each player.
+	sequenceBuffer [importantSequenceHeaderSize_4E599E + importantPacketPayloadLimit_4E505E]byte // GAME.EXE 007526B8 holds one outgoing sequence envelope.
 }
 
 var (

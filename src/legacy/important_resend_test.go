@@ -41,7 +41,7 @@ func setupImportantResendContract(
 	preserveImportantPacketState(t)
 
 	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
-	scratch := memmap.PtrT[[154]byte](0x5D4594, 1564964)
+	scratch := &importantQueue.sequenceBuffer
 	scratchBefore := memmap.PtrUint8(0x5D4594, 1564963)
 	scratchAfter := memmap.PtrUint8(0x5D4594, 1565118)
 	oldRecords := *records

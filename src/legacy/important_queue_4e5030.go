@@ -168,12 +168,7 @@ func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
 	var pending int32
 	importantPlayerByIndHook(ntype.PlayerInd(playerIndex))
 	for packet := importantQueue.last; packet != nil; packet = packet.prev {
-		if packet.acknowledgedMask&clientMask != 0 {
-			continue
-		}
-		recipient := uint8(packet.recipient)
-		if recipient == server.ImportantBroadcastRecipient || (recipient&server.ImportantExcludeRecipient == 0 && recipient == uint8(playerIndex)) ||
-			(recipient&server.ImportantExcludeRecipient != 0 && recipient&server.ImportantExcludedIndexMask != uint8(playerIndex)) {
+		if packet.acknowledgedMask&clientMask == 0 && packet.targetsPlayer(playerIndex) {
 			pending++
 		}
 	}

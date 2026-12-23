@@ -4365,7 +4365,7 @@
       "address": "0x00457B60",
       "size": 973,
       "sha256": "985f2d617432f16d78c5a5eb9ebd375b49fbc999df747cb70915b94e0415ba36",
-      "purpose": "Loads the server name, map list, team toggles and limits using the host, chat or remote client path. Publishes the mode caption and rules before applying the Quest control state. PE32 file offset 0x57B60."
+      "purpose": "Loads the server name, map list, team toggles and limits using the host, chat or remote client path. Rereads the team pane and root after widget messages before updating the toggles, ladder visibility and mode caption. Applies rules before the Quest control state. PE32 file offset 0x57B60."
     },
     {
       "name": "showServerOptionQuestControls_457F30",

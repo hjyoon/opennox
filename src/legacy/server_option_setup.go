@@ -39,23 +39,24 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 	copyLegacyCString(name, (*byte)(serverNamePtr_40A4C0()))
 	serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&name[0]), 0)
 	updateServerTeamCountLabel_459CD0()
-	root := serverWindows.options
+	children := &serverOptionChildren
 	id := uint(serverOptionModeButtonID)
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		id = 10122
 	}
-	serverOptionChild(root, id).Hide()
+	serverOptionChild(serverWindows.options, id).Hide()
 
 	var data *server.GameSettingsRecord
-	pane := serverOptionChildren.teamSettingsPanel_6D3D80
 	if noxflags.HasGame(noxflags.GameHost) {
-		pane.SetEnabled(true)
+		children.teamSettingsPanel_6D3D80.SetEnabled(true)
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			source := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1))
 			mode := source.GameFlags & 0x17f0
 			rebuildServerOptionMapList_458230(int32(mode), alloc.InternCString(source.MapName()), true)
 			data = (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
+			// GAME.EXE 00457C58 reads the team pane after the map messages.
+			pane := children.teamSettingsPanel_6D3D80
 			if privateChatTeamsEnabled_40A740() != 0 {
 				pane.SetEnabled(false)
 			} else if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
@@ -65,39 +66,39 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 			}
 		} else {
 			if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-				enableServerOptionRange(pane, 10330, 10331, false)
+				enableServerOptionRange(children.teamSettingsPanel_6D3D80, 10330, 10331, false)
 			} else {
-				enableServerOptionRange(pane, 10330, 10333, false)
+				enableServerOptionRange(children.teamSettingsPanel_6D3D80, 10330, 10333, false)
 			}
 			data = input
 			rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		}
-		serverOptionIntText(serverOptionChildren.scoreLimitEntry_6D3D88, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
-		serverOptionIntText(serverOptionChildren.timeLimitEntry_6D3D8C, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
+		serverOptionIntText(children.scoreLimitEntry_6D3D88, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
+		serverOptionIntText(children.timeLimitEntry_6D3D8C, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
 		updateServerSettingsLabels_4580E0(alloc.InternCString(data.MapName()))
 	} else {
-		serverOptionChild(root, 10161).SetEnabled(false)
-		serverOptionChildren.generalGameOptionsPanel_6D3D9C.SetEnabled(false)
-		serverOptionChildren.generalGameOptionsPanel_6D3D9C.Flags |= 8
-		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(true)
-		enableServerOptionRange(serverOptionChildren.matchSettingsPanel_6D3D7C, serverOptionScoreLimitID, serverOptionTimeLimitID, false)
-		serverOptionChild(root, serverOptionResetRulesButtonID).Hide()
+		serverOptionChild(serverWindows.options, 10161).SetEnabled(false)
+		children.generalGameOptionsPanel_6D3D9C.SetEnabled(false)
+		children.generalGameOptionsPanel_6D3D9C.Flags |= 8
+		children.matchSettingsPanel_6D3D7C.SetEnabled(true)
+		enableServerOptionRange(children.matchSettingsPanel_6D3D7C, serverOptionScoreLimitID, serverOptionTimeLimitID, false)
+		serverOptionChild(serverWindows.options, serverOptionResetRulesButtonID).Hide()
 		data = input
 		rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		applyServerOptionLimits_457460(data)
 		// GAME.EXE 00457E62 shows the ladder label only in Westwood mode.
 		if ConnectionMode_43AF70() == 1 {
-			serverOptionChild(root, serverOptionLadderLabelID).Show()
+			serverOptionChild(serverWindows.options, serverOptionLadderLabelID).Show()
 			updateServerLadderLabel_457FE0()
 		}
 	}
 	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
-		serverOptionChild(pane, 10331).DrawData().StateFlags |= 4
+		serverOptionChild(children.teamSettingsPanel_6D3D80, 10331).DrawData().StateFlags |= 4
 	}
 	if noxflags.HasGamePlay(noxflags.GameplayTeamDamage) {
-		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
+		serverOptionChild(children.teamSettingsPanel_6D3D80, 10333).DrawData().StateFlags |= 4
 	}
-	setServerOptionModeCaption(serverOptionChild(root, serverOptionModeButtonID), noxflags.GameFlag(data.GameFlags), 0)
+	setServerOptionModeCaption(serverOptionChild(serverWindows.options, serverOptionModeButtonID), noxflags.GameFlag(data.GameFlags), 0)
 	applyServerOptionLabels_459880(data)
 	return showServerOptionQuestControls_457F30(int32(data.GameFlags >> 12 & 1))
 }

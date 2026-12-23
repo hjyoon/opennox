@@ -66,7 +66,8 @@ func TestNoxWorldViewControlsMatchOriginal439E70(t *testing.T) {
 			g := gui.New(nil)
 			t.Cleanup(g.DestroyAll)
 			noxClient = &Client{Client: &client.Client{GUI: g, Server: s, Log: slog.Default()}}
-			legacy.SetConnectionMode_43AF50(tc.Mode)
+			// Both browsers use the native game transport, including from a signed-in Westwood lobby.
+			legacy.SetConnectionMode_43AF50(0)
 			legacy.SetLobbyListMode_59C570(tc.Initial.ListMode)
 			legacy.SetLobbySelectedRegion_59C574(tc.Initial.Region)
 			legacy.SetLobbyHostSelectionActive_69B55C(bool2int(tc.Initial.Hosting))
@@ -92,7 +93,10 @@ func TestNoxWorldViewControlsMatchOriginal439E70(t *testing.T) {
 				ping.SetID(10031)
 				return filter
 			}
-			st := &noxWorldNativeState{root: root, list: root.ChildByID(10037), status: root.ChildByID(10011), info: root.ChildByID(10033), selected: -1}
+			st := &noxWorldNativeState{
+				root: root, list: root.ChildByID(10037), status: root.ChildByID(10011),
+				info: root.ChildByID(10033), selected: -1, online: tc.Mode == 1,
+			}
 			noxWorldNative = st
 			if tc.HaveFilter {
 				st.filter = legacy.NewWOLFilter(root, tc.Mode == 1)

@@ -31,6 +31,13 @@ const (
 	westwoodSavedMask   = "********"
 )
 
+// Values of the original Westwood state word at 00565408.
+const (
+	westwoodPhaseLogin = 1
+	westwoodPhaseChat  = 7
+	westwoodPhaseGames = 8
+)
+
 var (
 	winWestwoodOnline                *westwoodOnlineScreen
 	showWestwoodLoginCallback_44A560 unsafe.Pointer
@@ -85,7 +92,9 @@ func showWestwoodOnline() bool {
 		// GAME.EXE 0044A56A–0044A578 restores the login's mode before showing it.
 		noxflags.SetGame(noxflags.GameLobbySession)
 		legacy.SetConnectionMode_43AF50(1)
-		changeWOLState_41E300(1)
+	}
+	changeWOLState_41E300(westwoodPhaseLogin)
+	if directLaunch {
 		closeWestwoodLobby()
 		if st := winWestwoodOnline; st != nil {
 			st.root.SetEnabled(true)
@@ -613,6 +622,7 @@ func backFromWestwoodOnline() {
 }
 
 func openWestwoodOnlineServers() {
+	changeWOLState_41E300(westwoodPhaseGames)
 	legacy.SetConnectionMode_43AF50(0)
 	noxServer.Announce = true
 	if showServerBrowser_4379F0() == 0 && !noxClient.GameStateSwitch() {

@@ -1,0 +1,9 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "login after Disconnect", "initial": 9, "state": 1, "mode": 1, "internet": true, "calls": [["enable lobby"], ["mode", 1], ["state", 1]]},
+  {"name": "successful sign-in", "initial": 5, "state": 7, "mode": 1, "internet": true, "calls": [["set message of the day"], ["state", 7]]},
+  {"name": "Games from Westwood chat", "initial": 7, "state": 8, "mode": 1, "internet": true, "calls": [["leave channel"], ["state", 8]]},
+  {"name": "Back to Westwood chat", "initial": 8, "state": 7, "mode": 1, "internet": true, "calls": [["return to previous menu"], ["clear map geometry"], ["state", 7], ["lobby continuation", 4], ["leave channel"]]},
+  {"name": "Back from Network", "initial": 7, "state": 7, "mode": 0, "internet": false, "calls": [["return to previous menu"], ["clear map geometry"]]}
+ ]
+}

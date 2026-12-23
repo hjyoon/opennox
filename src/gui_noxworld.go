@@ -1698,6 +1698,9 @@ func (st *noxWorldNativeState) backFromList_4373A0() {
 			noxClient.GamePopState()
 		}
 		legacy.ClearLobbyMapGeometry_49FF20()
+		if st.online {
+			changeWOLState_41E300(westwoodPhaseChat)
+		}
 	}
 	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundPermanentFizzle, 100)
 }

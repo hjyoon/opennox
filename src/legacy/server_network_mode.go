@@ -14,9 +14,9 @@ func SetConnectionMode_43AF50(mode int) {
 }
 
 // SetLobbyListViewState_438450 selects list mode and clears the Westwood region selection.
-func SetLobbyListViewState_438450() {
+func SetLobbyListViewState_438450(internet bool) {
 	SetLobbyListMode_59C570(1)
-	if ConnectionMode_43AF70() == 1 {
+	if internet {
 		SetLobbySelectedRegion_59C574(-1)
 	}
 }

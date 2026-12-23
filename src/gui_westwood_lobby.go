@@ -135,6 +135,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	if st.anim != nil {
 		return true
 	}
+	changeWOLState_41E300(westwoodPhaseChat)
 	root := nox_new_window_from_file("wolchat.wnd", nil)
 	if root == nil {
 		return false
@@ -435,7 +436,10 @@ func (st *westwoodLobbyScreen) joinDefaultRoom() {
 }
 
 func (st *westwoodLobbyScreen) games() {
-	next := func() { st.slideOut(openWestwoodOnlineServers) }
+	next := func() {
+		changeWOLState_41E300(westwoodPhaseGames)
+		st.slideOut(openWestwoodOnlineServers)
+	}
 	if st.chat == nil {
 		next()
 		return

@@ -1,7 +1,11 @@
 package opennox
 
 import (
+	"encoding/json"
+	"image"
 	"log/slog"
+	"os"
+	"os/exec"
 	"testing"
 
 	"github.com/opennox/opennox/v1/client"
@@ -75,5 +79,80 @@ func TestWestwoodDirectShutdownOverridesConnectionSlide(t *testing.T) {
 	gui.AnimTick()
 	if f.next != 1 || len(f.routes) != 0 || winConnection4AA270 != nil {
 		t.Fatal("the implicit selector route overrode the explicit continuation")
+	}
+}
+
+func TestWestwoodBrowserPhasesMatchOriginal(t *testing.T) {
+	const child = "OPENNOX_TEST_WESTWOOD_BROWSER_PHASES"
+	if os.Getenv(child) == "" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestWestwoodBrowserPhasesMatchOriginal$")
+		cmd.Env = append(os.Environ(), child+"=1")
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("Westwood phase comparison failed: %v\n%s", err, output)
+		}
+		return
+	}
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name           string
+			Initial, State int
+		}
+	}
+	data, err := os.ReadFile("testdata/westwood_browser_phases_original.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) != 5 {
+		t.Fatal("missing original Westwood browser phase cases")
+	}
+	t.Chdir(t.TempDir())
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			noxClient = &Client{Client: &client.Client{GUI: g, Log: slog.Default()}}
+			legacy.SetConnectionMode_43AF50(0)
+			legacy.SetWOLStateWord_655408(tc.Initial)
+			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			anim := gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 20), image.Pt(0, -40))
+			anim.SetState(gui.AnimInDone)
+			t.Cleanup(anim.Free)
+			switch tc.Name {
+			case "login after Disconnect":
+				// The original changes phase before attempting to load the login window.
+				if showWestwoodOnline() {
+					t.Fatal("unexpected Westwood login resource in the test directory")
+				}
+			case "successful sign-in":
+				if openWestwoodLobby(westwoodProfile{}, westwoodProfiles{}, "", westwoodLoginResult{}) {
+					t.Fatal("unexpected lobby resource in the test directory")
+				}
+			case "Games from Westwood chat":
+				screen := &westwoodLobbyScreen{root: root, anim: anim}
+				games := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 40, 20, nil)
+				games.SetID(westwoodLobbyGames)
+				screen.proc(root, &WindowControlActivated{Control: games})
+				if anim.State() != gui.AnimOut {
+					t.Error("Games did not start the lobby slide out")
+				}
+			case "Back to Westwood chat", "Back from Network":
+				noxClient.GameAddStateCode(client.StateServerList)
+				st := &noxWorldNativeState{root: root, anim: anim, online: tc.Name == "Back to Westwood chat"}
+				st.backFromList_4373A0()
+				if anim.State() != gui.AnimOut {
+					t.Error("Back did not start the game browser slide out")
+				}
+			default:
+				t.Fatalf("unexpected original case %q", tc.Name)
+			}
+			if got := legacy.WOLState_41E2F0(); got != tc.State {
+				t.Errorf("Westwood phase = %d, want %d", got, tc.State)
+			}
+		})
 	}
 }

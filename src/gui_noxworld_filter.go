@@ -15,7 +15,7 @@ func (st *noxWorldNativeState) showGameList_4383A0() {
 	st.hideWorldMapViews()
 	st.showGameListControls(true)
 	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
-	legacy.SetLobbyListViewState_438450()
+	legacy.SetLobbyListViewState_438450(st.online)
 }
 
 // showGameFilters_43A2FB switches views while leaving any room selection to the pointer handler.

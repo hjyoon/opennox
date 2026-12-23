@@ -4207,6 +4207,20 @@
       "purpose": "Dispatches the roster background and re-reads the active roster after each selection callback before updating Assign, Join and Rename."
     },
     {
+      "name": "handleServerRosterEvent_4567C0",
+      "address": "0x004567C0",
+      "size": 997,
+      "sha256": "a45db7dba0292f49b9fa636cdece61ca1a10019d638f1e2a3ea854a00936c561",
+      "purpose": "Dispatches roster actions after the button press sound, resolves the current roster, clears both selections after Assign, and gates Rename confirmation on the resolved team."
+    },
+    {
+      "name": "serverRosterSelectedName_456D00",
+      "address": "0x00456D00",
+      "size": 84,
+      "sha256": "8718dfaeefbb9bfb50517b1797f0dcf3689df50bee7bb0f571029fa6f3171d13",
+      "purpose": "Reads the selected UTF-16 row from the current roster and returns the leading team-name token."
+    },
+    {
       "name": "serverRosterTeamColor_457120",
       "address": "0x00457120",
       "size": 25,

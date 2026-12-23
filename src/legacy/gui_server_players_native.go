@@ -30,7 +30,7 @@ func nox_xxx_guiServerPlayersLoad_456270(parent *C.nox_window) *C.nox_window {
 
 //export sub_4567C0
 func sub_4567C0(unusedWindow *C.nox_window, event C.int, window *C.nox_window, unusedArg C.uintptr_t) C.int {
-	handleServerRosterEvent(int(event), asWindow(window))
+	handleServerRosterEvent_4567C0(int(event), asWindow(window))
 	return 0
 }
 

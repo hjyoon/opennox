@@ -49,7 +49,7 @@ func sub_456BB0(team *C.nox_team_t) { joinServerRosterTeam_456BB0(asTeam(team)) 
 
 //export sub_456D00
 func sub_456D00(index C.int, out *C.wchar2_t) *C.wchar2_t {
-	name := serverRosterSelectedName(int32(index), (*uint16)(unsafe.Pointer(out)))
+	name := serverRosterSelectedName_456D00(int32(index), (*uint16)(unsafe.Pointer(out)))
 	return (*C.wchar2_t)(unsafe.Pointer(name))
 }
 

@@ -1,0 +1,814 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "assign_unselected_team",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": -1,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:clear",
+        "player_a:clear"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_unknown_team",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "Retired\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "team_a:clear",
+        "player_a:clear"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_team_without_players",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "player_a:selection",
+        "team_a:clear",
+        "player_a:clear"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_existing_new_and_ineligible_players",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "player_a:selection",
+        "player_a:row:0",
+        "player_a:row:1",
+        "player_a:row:2",
+        "player_a:row:3",
+        "player_a:row:4",
+        "player_a:row:5",
+        "team_a:clear",
+        "player_a:clear"
+      ],
+      "memberIDs": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_reads_active_team_after_sound",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "sound:766:100",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        1,
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_b:selection",
+        "team_b:row:1",
+        "player_b:selection",
+        "player_b:row:1",
+        "team_b:clear",
+        "player_b:clear"
+      ],
+      "memberIDs": [
+        11,
+        11,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_row_reads_active_team_after_selection",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "team_a:selection",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        0,
+        -1
+      ],
+      "playersB": [
+        1,
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_b:row:0",
+        "player_b:selection",
+        "player_b:row:1",
+        "team_b:clear",
+        "player_b:clear"
+      ],
+      "memberIDs": [
+        11,
+        11,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_reads_active_players_after_team_row",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "team_a:row:0",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        0,
+        -1
+      ],
+      "playersB": [
+        1,
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "player_b:selection",
+        "player_b:row:1",
+        "team_b:clear",
+        "player_b:clear"
+      ],
+      "memberIDs": [
+        11,
+        7,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_iterates_original_player_list_until_clear",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "player_a:row:0",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        0,
+        1,
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "player_a:selection",
+        "player_a:row:0",
+        "player_a:row:1",
+        "team_b:clear",
+        "player_b:clear"
+      ],
+      "memberIDs": [
+        7,
+        7,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "assign_clears_live_players_after_team_clear",
+      "sender": 10503,
+      "event": 16391,
+      "swapOn": "team_a:clear",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "player_a:selection",
+        "team_a:clear",
+        "player_b:clear"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "join_existing_team_as_host",
+      "sender": 10507,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 11,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        7
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 1
+    },
+    {
+      "name": "join_reads_active_team_after_sound",
+      "sender": 10507,
+      "event": 16391,
+      "swapOn": "sound:766:100",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_b:selection",
+        "team_b:row:1"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        11
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 1
+    },
+    {
+      "name": "join_missing_team",
+      "sender": 10507,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "Retired\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "join_ineligible_player",
+      "sender": 10507,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": true,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_open",
+      "sender": 10509,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "dialog:a:163"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_open_reads_active_owner_after_sound",
+      "sender": 10509,
+      "event": 16391,
+      "swapOn": "sound:766:100",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "dialog:b:163"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_confirmation_reads_second_entry",
+      "sender": 4001,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "entry_2",
+        "team_a:selection",
+        "team_a:delete:0",
+        "team_a:insert_at:0",
+        "team_a:insert:Gold:7",
+        "team_a:select:0"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Gold",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_confirmation_rejects_duplicate",
+      "sender": 4001,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "BLUE",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0",
+        "entry_2"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_missing_team_skips_entry",
+      "sender": 4001,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "Retired\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_a:selection",
+        "team_a:row:0"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "rename_confirmation_reads_active_team_after_sound",
+      "sender": 4001,
+      "event": 16391,
+      "swapOn": "sound:766:100",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100",
+        "team_b:selection",
+        "team_b:row:1",
+        "entry_2",
+        "team_b:selection",
+        "team_b:delete:1",
+        "team_b:insert_at:1",
+        "team_b:insert:Gold:7",
+        "team_b:select:1"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Gold"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "unhandled_control_still_plays_sound",
+      "sender": 10504,
+      "event": 16391,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [
+        "sound:766:100"
+      ],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    },
+    {
+      "name": "unhandled_event",
+      "sender": 10503,
+      "event": 16392,
+      "swapOn": "",
+      "teamARow": "RED\tflag",
+      "teamBRow": "Blue\nscore",
+      "teamAIndex": 0,
+      "teamBIndex": 1,
+      "playersA": [
+        -1
+      ],
+      "playersB": [
+        -1
+      ],
+      "entry": "Gold",
+      "localTeam": 0,
+      "localBlocked": false,
+      "events": [],
+      "memberIDs": [
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "teamNames": [
+        "Red",
+        "Blue"
+      ],
+      "joinCount": 0
+    }
+  ]
+}

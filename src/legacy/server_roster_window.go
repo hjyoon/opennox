@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -16,6 +17,10 @@ const (
 	serverRosterAssignTeamID = 10503
 	serverRosterJoinTeamID   = 10507
 	serverRosterRenameTeamID = 10509
+	serverRosterRenameOKID   = 4001
+
+	// GAME.EXE 00456ACF passes 4008. 00449E60 checks bit 7 of its low byte.
+	serverRosterRenameEntrySelector int8 = -88
 )
 
 var serverRosterProcC, serverRosterDrawC unsafe.Pointer
@@ -66,13 +71,13 @@ func openServerRoster(parent *gui.Window) *gui.Window {
 	return serverWindows.players
 }
 
-func serverRosterSelectedName(index int32, out *uint16) *uint16 {
+func serverRosterSelectedName_456D00(index int32, out *uint16) *uint16 {
 	root := serverWindows.players
 	if out == nil || root == nil || index < 0 {
 		return nil
 	}
 	view := root.ChildByID(serverRosterTeamListID)
-	row := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(view, 16406, uintptr(index), 0)))
+	row := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(view, gui.EventListGetItemText, uintptr(index), 0)))
 	if row == nil {
 		return nil
 	}
@@ -87,17 +92,22 @@ func serverRosterSelectedName(index int32, out *uint16) *uint16 {
 	return out
 }
 
-func selectedServerRosterTeam(index int32) (*server.Team, bool) {
-	var name [56]uint16
-	if serverRosterSelectedName(index, &name[0]) == nil {
-		return nil, false
+func selectedServerRosterTeam() *server.Team {
+	teams := serverWindows.players.ChildByID(serverRosterTeamListID)
+	if teams == nil {
+		return nil
 	}
-	return serverRosterTeamByName_418A40(&name[0]), true
+	index := int32(ownedServerWindowEvent(teams, gui.EventListGetSelection, 0, 0))
+	var name [56]uint16
+	if serverRosterSelectedName_456D00(index, &name[0]) == nil {
+		return nil
+	}
+	return serverRosterTeamByName_418A40(&name[0])
 }
 
 func updateServerRosterButtons(teams *gui.Window) {
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
-	selected := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
+	selected := int32(ownedServerWindowEvent(teams, gui.EventListGetSelection, 0, 0))
 	join, rename := serverWindows.joinTeam, serverWindows.renameTeam
 	if selected < 0 || noxflags.HasGame(noxflags.GameClanLadder) || settings == nil || int16(settings.GameFlags) < 0 {
 		join.SetEnabled(false)
@@ -113,91 +123,71 @@ func updateServerRosterButtons(teams *gui.Window) {
 	}
 }
 
-func assignServerRosterPlayers(root, teams *gui.Window) {
-	if teams == nil {
-		return
-	}
-	index := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
-	if index >= 0 {
-		team, ok := selectedServerRosterTeam(index)
-		if !ok {
-			return
-		}
-		players := root.ChildByID(serverRosterPlayerListID)
-		if players == nil {
-			return
-		}
-		selections := (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, 16404, 0, 0)))
-		if team != nil {
-			for sel := selections; sel != nil && *sel >= 0; sel = (*int32)(unsafe.Add(unsafe.Pointer(sel), 4)) {
-				name := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, 16406, uintptr(*sel), 0)))
-				player := serverAccessPlayerByName(name)
-				if player == nil || player.StatusFlags&1 != 0 || player.WeaponEquip&1 != 0 {
-					continue
-				}
-				member := teamObjectByNetCode418C80(player.NetCodeVal)
-				if member == nil {
-					continue
-				}
-				if member.Has() {
-					changeTeamMembership_4196D0(member, team, player.NetCodeVal, 1)
-				} else {
-					createTeamAt4191D0(team.ID(), member, 1, player.NetCodeVal, 1)
-				}
+// assignServerRosterPlayers_456930 implements the Assign branch of 004567C0.
+func assignServerRosterPlayers_456930() {
+	if team := selectedServerRosterTeam(); team != nil {
+		players := serverWindows.players.ChildByID(serverRosterPlayerListID)
+		selections := (*int32)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, gui.EventListGetSelection, 0, 0)))
+		for sel := selections; sel != nil && *sel >= 0; sel = (*int32)(unsafe.Add(unsafe.Pointer(sel), 4)) {
+			name := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, gui.EventListGetItemText, uintptr(*sel), 0)))
+			player := serverAccessPlayerByName(name)
+			if player == nil || player.StatusFlags&1 != 0 || player.WeaponEquip&1 != 0 {
+				continue
+			}
+			member := teamObjectByNetCode418C80(player.NetCodeVal)
+			if member == nil {
+				continue
+			}
+			if member.Has() {
+				changeTeamMembership_4196D0(member, team, player.NetCodeVal, 1)
+			} else {
+				createTeamAt4191D0(team.ID(), member, 1, player.NetCodeVal, 1)
 			}
 		}
 	}
-	ownedServerWindowEvent(teams, 16403, ^uintptr(0), 0)
-	ownedServerWindowEvent(root.ChildByID(serverRosterPlayerListID), gui.EventListSetSelection, ^uintptr(0), 0)
+	// 00456A43 clears both selections and reloads the roster between events.
+	ownedServerWindowEvent(serverWindows.players.ChildByID(serverRosterTeamListID), gui.EventListSetSelection, ^uintptr(0), 0)
+	ownedServerWindowEvent(serverWindows.players.ChildByID(serverRosterPlayerListID), gui.EventListSetSelection, ^uintptr(0), 0)
 }
 
 func serverRosterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if code := event.EventCode(); code == 16391 || code == 16400 {
+	if code := event.EventCode(); code == gui.EventControlActivated || code == gui.EventListSelection {
 		first, _ := event.EventArgsC()
-		handleServerRosterEvent(code, AsWindowP(alloc.PointerFromNativeWord(first)))
+		handleServerRosterEvent_4567C0(code, AsWindowP(alloc.PointerFromNativeWord(first)))
 	}
 	return gui.RawEventResp(0)
 }
 
-func handleServerRosterEvent(event int, sender *gui.Window) {
-	root := serverWindows.players
-	if root == nil || sender == nil {
+func handleServerRosterEvent_4567C0(event int, sender *gui.Window) {
+	if serverWindows.players == nil || sender == nil {
 		return
 	}
 	if event == gui.EventListSelection && sender.ID() == serverRosterTeamListID {
 		updateServerRosterButtons(sender)
 	}
-	if event != 16391 && event != 16400 {
+	if event != gui.EventControlActivated && event != gui.EventListSelection {
 		return
 	}
 	id := sender.ID()
-	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
 	switch id {
 	case serverRosterRenameTeamID:
 		prompt := alloc.GoString16(loadLocalizedString("NewName", serverPlayersStringsFile))
 		title := alloc.GoString16(loadLocalizedString("Rename", serverPlayersStringsFile))
-		OpenModalDialog_449A10(root, title, prompt, gui.DialogFlags(163), nil, nil)
-	case serverRosterJoinTeamID, 4001:
-		teams := root.ChildByID(serverRosterTeamListID)
-		if teams == nil {
-			return
+		flags := gui.DialogOKButton | gui.DialogCancelButton | gui.DialogCloseOnResponse | gui.DialogTextEntry2
+		OpenModalDialog_449A10(serverWindows.players, title, prompt, flags, nil, nil)
+	case serverRosterJoinTeamID:
+		if team := selectedServerRosterTeam(); team != nil {
+			joinServerRosterTeam_456BB0(team)
 		}
-		index := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
-		team, ok := selectedServerRosterTeam(index)
-		if !ok {
-			return
-		}
-		if id == serverRosterJoinTeamID {
-			if team != nil {
-				joinServerRosterTeam_456BB0(team)
-			}
-		} else {
-			name := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(-88)))
-			if team != nil && name != nil && serverRosterTeamByName_418A40(name) == nil {
+	case serverRosterRenameOKID:
+		if team := selectedServerRosterTeam(); team != nil {
+			name := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(serverRosterRenameEntrySelector)))
+			if name != nil && serverRosterTeamByName_418A40(name) == nil {
 				renameServerRosterTeam_418CD0(team, name)
 			}
 		}
 	case serverRosterAssignTeamID:
-		assignServerRosterPlayers(root, root.ChildByID(serverRosterTeamListID))
+		assignServerRosterPlayers_456930()
 	}
 }

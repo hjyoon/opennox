@@ -57,7 +57,7 @@ func clearImportantPacketRecipient_4E55F0(playerIndex uint8) int32 {
 }
 
 func readImportantRateControl_4E5630(playerIndex uint8, threshold, interval, resends *uint32) uint32 {
-	rate := &importantRateTable_752758()[playerIndex]
+	rate := &importantQueue.rateControls[playerIndex]
 	*threshold = rate.threshold
 	*interval = uint32(rate.resendInterval)
 	*resends = uint32(rate.resendsPerUpdate)

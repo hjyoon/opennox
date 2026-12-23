@@ -160,7 +160,7 @@ func supersedeImportantPackets_4E5460(recipient int32, opcode byte) {
 }
 
 func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
-	rates := importantRateTable_752758()
+	rates := &importantQueue.rateControls
 	if int(playerIndex) >= len(rates) {
 		return 0
 	}

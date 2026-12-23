@@ -70,6 +70,7 @@ var importantQueue struct {
 	first, last    *importantPacket
 	capacity       uint32
 	sendCounters   importantCounters                                                             // GAME.EXE 007528E8 stores the next WORD for each player.
+	rateControls   importantRateControls                                                         // GAME.EXE 00752758 stores one 12-byte record per player.
 	sequenceBuffer [importantSequenceHeaderSize_4E599E + importantPacketPayloadLimit_4E505E]byte // GAME.EXE 007526B8 holds one outgoing sequence envelope.
 }
 

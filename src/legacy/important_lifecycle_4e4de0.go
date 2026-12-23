@@ -4,13 +4,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
-
-func importantRateTable_752758() *importantRateControls {
-	return memmap.PtrT[importantRateControls](0x5D4594, 0x752758-0x5D4594)
-}
 
 func resetImportantPacketQueue_4E4DE0() int32 {
 	if pool := importantQueue.pool; pool != nil {
@@ -18,11 +13,10 @@ func resetImportantPacketQueue_4E4DE0() int32 {
 	}
 	setImportantAllocClassC(nil)
 	resetImportantSendCounters_4E4ED0()
-	rates := importantRateTable_752758()
-	clear(rates[:])
+	clear(importantQueue.rateControls[:])
 	setImportantFirst(nil)
 	setImportantLast(nil)
-	return initializeImportantRates4E4EF0(rates)
+	return initializeImportantRates4E4EF0()
 }
 
 func updateImportantRateControl_4E4E50(index int32) int32 {
@@ -31,7 +25,7 @@ func updateImportantRateControl_4E4E50(index int32) int32 {
 		divisor = ServerUpdateRate_40A6C0()
 	}
 
-	rate := &importantRateTable_752758()[index]
+	rate := &importantQueue.rateControls[index]
 	interval := uint32(rate.resendInterval)
 	if interval > 2 {
 		frames := gameFPS() / divisor
@@ -50,14 +44,13 @@ func resetImportantSendCounters_4E4ED0() int32 {
 }
 
 func resetImportantRateControls_4E4EF0() int32 {
-	rates := importantRateTable_752758()
-	clear(rates[:])
-	return initializeImportantRates4E4EF0(rates)
+	clear(importantQueue.rateControls[:])
+	return initializeImportantRates4E4EF0()
 }
 
-func initializeImportantRates4E4EF0(rates *importantRateControls) int32 {
+func initializeImportantRates4E4EF0() int32 {
 	var result int32
-	for index := range rates {
+	for index := range importantQueue.rateControls {
 		result = resetImportantPlayerRate_4E4F40(int32(index))
 	}
 	return result
@@ -69,7 +62,7 @@ func resetImportantPlayerCounter_4E4F30(index int32) int32 {
 }
 
 func resetImportantPlayerRate_4E4F40(index int32) int32 {
-	rate := &importantRateTable_752758()[index]
+	rate := &importantQueue.rateControls[index]
 	rate.resendInterval = 2
 	rate.resendsPerUpdate = 1
 	rate.updateRate = uint8(ServerUpdateRate_40A6C0())

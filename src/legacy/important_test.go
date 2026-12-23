@@ -24,6 +24,10 @@ type importantRateControl struct {
 	LowerThreshold   uint32
 }
 
+func importantRateControlABIView() *[32]importantRateControl {
+	return (*[32]importantRateControl)(unsafe.Pointer(&importantQueue.rateControls))
+}
+
 type importantPacketLegacy struct {
 	CreatedFrame         uint32
 	LastSendFrame        [32]uint32
@@ -130,7 +134,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 	oldRate := serverUpdateRate_588278
 	oldFirst, oldLast := importantListHeadsC()
 	oldNativeFirst, oldNativeLast := importantNativeListC()
-	oldRecords := *memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	oldRecords := *importantRateControlABIView()
 	oldCounters := importantQueue.sendCounters
 	oldCapacity := *memmap.PtrUint32(0x5D4594, 1565520)
 	oldBefore := *memmap.PtrUint8(0x5D4594, 1565123)
@@ -141,7 +145,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 		serverUpdateRate_588278 = oldRate
 		setImportantNativeListC(oldNativeFirst, oldNativeLast)
 		setImportantListHeadsC(oldFirst, oldLast)
-		*memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124) = oldRecords
+		*importantRateControlABIView() = oldRecords
 		importantQueue.sendCounters = oldCounters
 		*memmap.PtrUint32(0x5D4594, 1565520) = oldCapacity
 		*memmap.PtrUint8(0x5D4594, 1565123) = oldBefore
@@ -160,7 +164,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 		{name: "rate-limited", mode: 1, threshold: 20},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+			records := importantRateControlABIView()
 			for i := range records {
 				records[i] = importantRateControl{
 					ResendsPerUpdate: 0xA1,
@@ -252,12 +256,12 @@ func TestImportantRateThresholdsMatchGAMEEXEContract(t *testing.T) {
 	oldFPS := gameFPSHook
 	oldMode := InternetGameFlag_85B7B0()
 	oldRate := serverUpdateRate_588278
-	oldRecords := *memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	oldRecords := *importantRateControlABIView()
 	t.Cleanup(func() {
 		gameFPSHook = oldFPS
 		SetInternetGameFlag_85B7B0(oldMode)
 		serverUpdateRate_588278 = oldRate
-		*memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124) = oldRecords
+		*importantRateControlABIView() = oldRecords
 	})
 
 	tests := []struct {
@@ -283,7 +287,7 @@ func TestImportantRateThresholdsMatchGAMEEXEContract(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+			records := importantRateControlABIView()
 			for i := range records {
 				records[i] = importantRateControl{
 					ResendsPerUpdate: byte(0x40 + i),
@@ -330,7 +334,7 @@ func TestImportantRateThresholdsMatchGAMEEXEContract(t *testing.T) {
 }
 
 func TestImportantRateControlReadMatchesGAMEEXEContract(t *testing.T) {
-	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	records := importantRateControlABIView()
 	beforeGuard := memmap.PtrUint8(0x5D4594, 1565123)
 	afterGuard := memmap.PtrUint8(0x5D4594, 1565508)
 	oldRecords := *records
@@ -396,7 +400,7 @@ func TestImportantRateControlReadMatchesGAMEEXEContract(t *testing.T) {
 }
 
 func TestImportantRateControlReadUsesLiveAliasedBytes(t *testing.T) {
-	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	records := importantRateControlABIView()
 	const index = 15
 	rate := &records[index]
 	saved := *rate
@@ -427,7 +431,7 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 		t.Helper()
 		preserveImportantPacketState(t)
 
-		records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+		records := importantRateControlABIView()
 		beforeGuard := memmap.PtrUint8(0x5D4594, 1565123)
 		afterGuard := memmap.PtrUint8(0x5D4594, 1565508)
 		rateValue := &serverUpdateRate_588278
@@ -734,7 +738,7 @@ func TestImportantRateControlsResetMatchesGAMEEXEContract(t *testing.T) {
 	oldMode := InternetGameFlag_85B7B0()
 	rateValue := &serverUpdateRate_588278
 	oldRate := *rateValue
-	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	records := importantRateControlABIView()
 	oldRecords := *records
 	before := memmap.PtrUint8(0x5D4594, 1565123)
 	after := memmap.PtrUint8(0x5D4594, 1565508)
@@ -859,7 +863,7 @@ func TestImportantPlayerRateControlResetMatchesGAMEEXEContract(t *testing.T) {
 	oldMode := InternetGameFlag_85B7B0()
 	rateValue := &serverUpdateRate_588278
 	oldRate := *rateValue
-	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
+	records := importantRateControlABIView()
 	oldRecords := *records
 	before := memmap.PtrUint8(0x5D4594, 1565123)
 	after := memmap.PtrUint8(0x5D4594, 1565508)

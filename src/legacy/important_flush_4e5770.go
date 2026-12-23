@@ -13,7 +13,7 @@ import (
 const importantSequenceHeaderSize_4E599E = 4
 
 func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
-	rates := importantRateTable_752758()
+	rates := &importantQueue.rateControls
 	if int(playerIndex) >= len(rates) {
 		return
 	}

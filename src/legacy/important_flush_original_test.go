@@ -74,7 +74,7 @@ func TestImportantFlushMatchesGAMEEXE4E5770(t *testing.T) {
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
 	scratch := &importantQueue.sequenceBuffer
-	oldQueue, oldRates, oldScratch := importantQueue, *importantRateTable_752758(), *scratch
+	oldQueue := importantQueue
 	oldMask := importantRecipientMaskC()
 	oldFrame, oldFPS := gameFrameHook, gameFPSHook
 	oldPlayer, oldHost := importantPlayerByIndHook, importantGameHostHook
@@ -82,8 +82,6 @@ func TestImportantFlushMatchesGAMEEXE4E5770(t *testing.T) {
 	oldSend, oldReplay := importantNetSendHook, importantReplayReadHook
 	t.Cleanup(func() {
 		importantQueue = oldQueue
-		*importantRateTable_752758() = oldRates
-		*scratch = oldScratch
 		setImportantAllocClassC(oldQueue.pool)
 		setImportantFirst(oldQueue.first)
 		setImportantLast(oldQueue.last)
@@ -96,7 +94,7 @@ func TestImportantFlushMatchesGAMEEXE4E5770(t *testing.T) {
 
 	for _, tc := range native.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
-			rate := &importantRateTable_752758()[tc.Player]
+			rate := &importantQueue.rateControls[tc.Player]
 			rate.resendInterval, rate.resendsPerUpdate = tc.Interval, tc.Cap
 			gameFrameHook = func() uint32 { return tc.Frame }
 			gameFPSHook = func() uint32 { return tc.FPS }

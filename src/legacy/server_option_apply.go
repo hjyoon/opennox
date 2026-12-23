@@ -57,8 +57,7 @@ func finishServerOptionApply_459150() int8 {
 	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 	settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 	setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
-	mode := settings.GameFlags
-	if mode&uint16(noxflags.GameModeQuest) == 0 {
+	if mode := settings.GameFlags; mode&uint16(noxflags.GameModeQuest) == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
 		GetServer().SetGameModeTimeLimitMinutes_40A040(int(mode), int(settings.TimeLimitMinutes))
 	}
@@ -71,7 +70,8 @@ func finishServerOptionApply_459150() int8 {
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		const optionFlags = noxflags.GameIndividualLadder | noxflags.GameClanLadder
 		noxflags.UnsetGame(optionFlags)
-		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
+		// GAME.EXE 004592A6 reads the ladder bits after the callbacks.
+		noxflags.SetGame(noxflags.GameFlag(settings.GameFlags) & optionFlags)
 	}
 	settings.NewGame = 0
 	if changingMap {

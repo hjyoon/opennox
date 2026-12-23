@@ -1,0 +1,113 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "original clan value remains current",
+      "connection": 2,
+      "game": 16513,
+      "flagsAtSwitch": 32897,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000812d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 32897,
+      "activeAfter": 1
+    },
+    {
+      "name": "time update changes clan to individual",
+      "connection": 2,
+      "game": 16513,
+      "afterTime": 16640,
+      "flagsAtSwitch": 16513,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000412d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 16513,
+      "activeAfter": 1
+    },
+    {
+      "name": "time update clears the ladder bits",
+      "connection": 2,
+      "game": 16513,
+      "afterTime": 256,
+      "flagsAtSwitch": 129,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000012d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 129,
+      "activeAfter": 1
+    },
+    {
+      "name": "Westwood listing changes clan to individual",
+      "connection": 1,
+      "game": 16513,
+      "afterListing": 16640,
+      "flagsAtSwitch": 16513,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000412d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "listing",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 16513,
+      "activeAfter": 1
+    },
+    {
+      "name": "Westwood listing publishes both bits after timing",
+      "connection": 1,
+      "game": 16513,
+      "afterTime": 16640,
+      "afterListing": 49408,
+      "flagsAtSwitch": 49281,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000c12d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "listing",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 49281,
+      "activeAfter": 1
+    },
+    {
+      "name": "new game skips listing and uses the pending map",
+      "connection": 1,
+      "game": 16513,
+      "newGame": 1,
+      "afterTime": 16640,
+      "flagsAtSwitch": 16513,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000412d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "switch:pending.map"
+      ],
+      "flagsAfter": 16513,
+      "activeAfter": 1
+    },
+    {
+      "name": "non-Chat games preserve existing game flags",
+      "connection": 2,
+      "game": 16641,
+      "afterTime": 256,
+      "flagsAtSwitch": 16641,
+      "recordAtSwitch": "666f726573740000004e65787420486f73740000000000000000000000000000000000000000000000000000000000000000000000012d000500",
+      "result": 0,
+      "events": [
+        "time:0x8100:5",
+        "switch:forest.map"
+      ],
+      "flagsAfter": 16641,
+      "activeAfter": 1
+    }
+  ]
+}

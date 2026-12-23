@@ -1,6 +1,10 @@
 package opennox
 
 import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"slices"
 	"testing"
 
 	"github.com/opennox/xwis"
@@ -33,9 +37,89 @@ func TestWestwoodLobbyChannelCountRows(t *testing.T) {
 		if got := alloc.GoString16S(data.Items.Text[:]); got != tc.want {
 			t.Errorf("channel row = %q, want %q", got, tc.want)
 		}
-		if got := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); got != 0 {
-			t.Errorf("selected row = %d, want 0", got)
+		if got := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListGetSelection, 0, 0))); got != -1 {
+			t.Errorf("selected row = %d after rebuilding the directory, want -1", got)
 		}
+	}
+}
+
+func TestWestwoodLobbyChannelRowsMatchOriginal41F230(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Viewport      int
+		Labels        []string
+		Cases         []struct {
+			Name, Kind                              string
+			Joined, InitialSelection, InitialOffset int
+			Change, Selection, Offset               int
+			Rows                                    []string
+		}
+	}
+	data, err := os.ReadFile("testdata/westwood_room_list_original_41f230.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.GameExeSHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || len(fixture.Cases) != 6 {
+		t.Fatal("missing GAME.EXE channel list cases")
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			for _, id := range []uint{1907, 1908, 1909} {
+				list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 195, fixture.Viewport,
+					&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
+					&gui.ScrollListBoxData{Capacity: 16, LineHeight: 10, OwnsScrollbar: 1})
+				list.SetID(id)
+			}
+			for _, id := range []uint{1903, 1913, 1916} {
+				g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 100, 20, nil).SetID(id)
+			}
+			rooms := make([]xwis.Room, len(fixture.Labels))
+			for i, label := range fixture.Labels {
+				rooms[i] = xwis.Room{ID: fmt.Sprintf("#lobby_%d", i), Name: label, Users: i + 1}
+			}
+			st := westwoodLobbyScreen{root: root, rooms: rooms, channel: rooms[tc.Joined].ID}
+			st.showRooms()
+			list := root.ChildByID(1908)
+			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(tc.InitialSelection), 0))
+			listData := (*gui.ScrollListBoxData)(list.WidgetData)
+			listData.ScrollOffset = uint16(tc.InitialOffset)
+
+			wantRows, wantSelection, wantOffset := tc.Rows, tc.Selection, tc.Offset
+			if tc.Kind == "directory" {
+				st.showRooms()
+			} else {
+				snapshot := xwis.ChatSnapshot{Channel: st.channel, RoomUsers: make(map[string]int)}
+				changed := tc.Joined
+				if tc.Kind == "replace neighbor" {
+					// An independent count from the relay keeps the current selection and viewport.
+					changed--
+					wantSelection, wantOffset = tc.InitialSelection, tc.InitialOffset
+				}
+				count := rooms[changed].Users + tc.Change
+				snapshot.RoomUsers[rooms[changed].ID] = count
+				if count == 0 {
+					// Preserve the empty channel while the relay continues advertising it.
+					snapshot.Channel = ""
+					wantRows = slices.Insert(slices.Clone(tc.Rows), changed, rooms[changed].Name+"\t0")
+					wantOffset = tc.InitialOffset
+				}
+				st.applyChatSnapshot(snapshot)
+			}
+			var rows []string
+			for _, item := range listData.AllocatedRows()[:listData.ItemCount] {
+				rows = append(rows, alloc.GoString16S(item.Text[:]))
+			}
+			selected := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListGetSelection, 0, 0)))
+			if !slices.Equal(rows, wantRows) || selected != wantSelection || int(listData.ScrollOffset) != wantOffset {
+				t.Fatalf("rows %q, selection %d, offset %d; want %q, %d, %d", rows, selected, listData.ScrollOffset, wantRows, wantSelection, wantOffset)
+			}
+		})
 	}
 }
 

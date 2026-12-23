@@ -209,17 +209,52 @@ func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEvent
 
 func (st *westwoodLobbyScreen) showRooms() {
 	list := st.root.ChildByID(1908)
-	list.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	// GAME.EXE 446E60 clears the directory and appends without selecting a row.
+	list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
+	for _, room := range st.rooms {
+		gui.AddScrollListBoxLineColor(list, westwoodRoomRow(room, westwoodRoomCount(room, st.roomUsers)), westwoodNameColor)
+	}
+}
+
+func westwoodRoomCount(room xwis.Room, counts map[string]int) int {
+	if count, ok := counts[strings.ToLower(room.ID)]; ok {
+		return count
+	}
+	return room.Users
+}
+
+func westwoodRoomRow(room xwis.Room, count int) string {
+	// GAME.EXE 41F330 formats the label with a tab before the count.
+	return fmt.Sprintf("%s\t%d", westwoodRoomName(room), count)
+}
+
+func (st *westwoodLobbyScreen) updateRoomRows(counts map[string]int, channelChanged bool) {
+	if !channelChanged && maps.Equal(st.roomUsers, counts) {
+		return
+	}
+	list := st.root.ChildByID(1908)
+	if channelChanged {
+		// GAME.EXE 446CC0 clears the choice when leaving a channel.
+		list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, ^uintptr(0), 0))
+	}
 	for i, room := range st.rooms {
-		count, ok := st.roomUsers[strings.ToLower(room.ID)]
-		if !ok {
-			count = room.Users
+		count := westwoodRoomCount(room, counts)
+		changed := count != westwoodRoomCount(room, st.roomUsers)
+		joined := strings.EqualFold(st.channel, room.ID)
+		if changed {
+			label := westwoodRoomRow(room, count)
+			if joined {
+				// GAME.EXE 41F230 replaces the joined row before selecting it again.
+				list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListDeleteItem, uintptr(i), 0))
+				list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetInsertIndex, uintptr(i), 0))
+				gui.AddScrollListBoxLineColor(list, label, westwoodNameColor)
+			} else {
+				// Keep independent relay counts, including advertised empty channels, in place.
+				list.DispatchWindowMessage(&WindowListSetItemText{RowIndex: i, Text: label})
+			}
 		}
-		// GAME.EXE 41F330 formats this row with a tab before the count.
-		label := fmt.Sprintf("%s\t%d", westwoodRoomName(room), count)
-		gui.AddScrollListBoxLineColor(list, label, westwoodNameColor)
-		if strings.EqualFold(st.channel, room.ID) {
-			list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, uintptr(i), 0))
+		if joined && (changed || channelChanged) {
+			list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(i), 0))
 		}
 	}
 }
@@ -310,25 +345,28 @@ func (st *westwoodLobbyScreen) updateChat() {
 		return
 	}
 	snap, changed := st.chat.Snapshot(st.revision)
-	if !changed {
-		return
+	if changed {
+		st.applyChatSnapshot(snap)
 	}
+}
+
+func (st *westwoodLobbyScreen) applyChatSnapshot(snap xwis.ChatSnapshot) {
 	st.revision = snap.Revision
-	countsChanged := !maps.Equal(st.roomUsers, snap.RoomUsers)
-	st.roomUsers = snap.RoomUsers
-	if !strings.EqualFold(st.channel, snap.Channel) {
+	channelChanged := !strings.EqualFold(st.channel, snap.Channel)
+	if channelChanged {
 		if st.channel != "" {
 			st.addChatLine(westwoodChatText("WolChat.c:Left", st.channelName()), westwoodNoticeColor)
 		}
 		st.channel, st.recipient = snap.Channel, ""
-		st.showRooms()
+	}
+	st.updateRoomRows(snap.RoomUsers, channelChanged)
+	st.roomUsers = snap.RoomUsers
+	if channelChanged {
 		st.setChannelTitle()
 		if snap.Channel != "" {
 			st.lastChannel = snap.Channel
 			st.addChatLine(westwoodChatText("WolChat.c:Joined", st.channelName()), westwoodNoticeColor)
 		}
-	} else if countsChanged {
-		st.showRooms()
 	}
 	if !slices.Equal(st.users, snap.Users) {
 		st.users = snap.Users
@@ -556,6 +594,13 @@ func (st *westwoodLobbyScreen) poll() {
 			st.request = nil
 			if result.refreshed {
 				st.rooms = chatRooms(result.rooms)
+				if st.chat != nil {
+					if snap, changed := st.chat.Snapshot(st.revision); changed {
+						// Draw the directory with live counts. Leave the snapshot available
+						// for channel, roster and message updates below.
+						st.roomUsers = snap.RoomUsers
+					}
+				}
 				if st.root != nil {
 					st.showRooms()
 					st.setChannelTitle()

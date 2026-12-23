@@ -34,7 +34,9 @@ const (
 // Values of the original Westwood state word at 00565408.
 const (
 	westwoodPhaseLogin       = 1
+	westwoodPhaseDirectory   = 2
 	westwoodPhaseChatConnect = 3
+	westwoodPhaseSignIn      = 5
 	westwoodPhaseChat        = 7
 	westwoodPhaseGames       = 8
 	westwoodPhaseDisconnect  = 9
@@ -76,7 +78,6 @@ type westwoodLoginAttempt struct {
 	result       <-chan westwoodLoginResult
 	progress     *gui.Window
 	legacyDialog *gui.Window
-	connected    *westwoodLoginResult
 	presented    bool
 	connect      func(xwis.LobbyServer)
 	finish       func(westwoodLoginResult)
@@ -101,7 +102,7 @@ func showWestwoodOnline() bool {
 		closeWestwoodLobby()
 		if st := winWestwoodOnline; st != nil {
 			st.root.SetEnabled(true)
-			enableWestwoodLoginControls_44A57D()
+			st.enableLoginControls_44A57D()
 			return finishDirectWestwoodLogin_44A8F6()
 		}
 	}
@@ -159,17 +160,20 @@ func showWestwoodOnline() bool {
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)
-	enableWestwoodLoginControls_44A57D()
+	st.enableLoginControls_44A57D()
 	return !directLaunch || finishDirectWestwoodLogin_44A8F6()
 }
 
-func enableWestwoodLoginControls_44A57D() {
+func (st *westwoodOnlineScreen) enableLoginControls_44A57D() {
 	// OptsBack.wnd draws above the login panel. GAME.EXE 44A560 enables
 	// the shared buttons and then disables Options for this screen.
 	setOptionsBackEnabled_4A1BE0(1)
 	setOptionsButtonEnabled_4A1A40(0)
 	setBackButtonLabel_4A19F0("OptsBack.wnd:Back")
-	gui.FocusMainBg()
+	// GAME.EXE 0044A9BE hands focus to Login Name when no dialog covers it.
+	if !hasModalDialog_44A4A0() {
+		st.name.Focus()
+	}
 }
 
 // GAME.EXE 0044A8F6 logs the lost connection before ending a direct launch.
@@ -274,7 +278,9 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 		return gui.RawEventResp(1)
 	case *WindowListSelection:
 		if ev.List == st.list && ev.RowIndex < uintptr(len(st.profiles.Saved)) {
-			st.selectLogin(st.profiles.Saved[ev.RowIndex])
+			profile := st.profiles.Saved[ev.RowIndex]
+			st.profiles.Selected = profile.Name
+			st.selectLogin(profile)
 			return gui.RawEventResp(1)
 		}
 	}
@@ -385,35 +391,36 @@ func (st *westwoodOnlineScreen) message(parent *gui.Window, id strman.ID) {
 		strMan.GetStringInFile(id, "wollogin.c"), gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 }
 
-func westwoodLoginErrorID(err error) strman.ID {
-	switch {
-	case errors.Is(err, xwis.ErrNicknameInUse):
-		return "Wol.c:NickInUse"
-	case errors.Is(err, xwis.ErrLoginRejected):
-		return "Wol.c:InvalidPass"
-	default:
-		return "Wol.c:Connectionerror"
-	}
-}
-
 func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address string, done func(westwoodLoginResult)) {
 	if st.attempt != nil {
 		return
 	}
 	attempt := &westwoodLoginAttempt{}
-	showLegacyProgress := func(id strman.ID) {
+	showProgressDialog := func(id strman.ID) {
 		NewDialogWindow(st.root, "", strMan.GetStringInFile(id, "wollogin.c"),
 			gui.DialogCancelButton|gui.DialogCloseOnResponse, nil, st.cancelLogin)
 		attempt.legacyDialog = activeModalDialog_69F0A4
+		attempt.legacyDialog.SetInputProc(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+			if handled := st.loginProgressKey(win, ev); handled != nil {
+				return handled
+			}
+			return handleModalDialogKey_449BE0(win, ev)
+		})
+		attempt.legacyDialog.Focus()
 	}
 	st.attempt = attempt
+	// GAME.EXE 0044AF2A–0044AF43 leaves both panes visible and disables their controls.
+	legacy.SetWOLServiceCallsDisabled_5D707C(0)
+	st.root.SetEnabled(false)
+	setOptionsBackEnabled_4A1BE0(0)
 	attempt.connect = func(server xwis.LobbyServer) {
+		changeWOLState_41E300(westwoodPhaseSignIn)
 		if attempt.progress != nil {
-			showWestwoodProgressStage(attempt.progress.ChildByID(1802))
+			showWestwoodProgressStage(attempt.progress.ChildByID(westwoodProgressConnecting))
 			attempt.progress.Focus()
 			attempt.presented = false
 		} else {
-			showLegacyProgress("WolProg.wnd:Connecting")
+			showProgressDialog("WolProg.wnd:Connecting")
 		}
 		authenticate, country, options := st.authenticate, st.profiles.Country, st.profiles.Chat
 		attempt.cancel, attempt.result = requestWestwoodLogin(func(ctx context.Context) westwoodLoginResult {
@@ -421,20 +428,24 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address stri
 		})
 	}
 	attempt.finish = func(result westwoodLoginResult) {
-		if result.err == nil {
-			done(result)
-		} else {
-			st.message(st.root, westwoodLoginErrorID(result.err))
+		if result.err != nil {
+			st.showConnectionError(result.err)
+			return
 		}
+		// GAME.EXE 0040CAE6 returns to the chat phase and starts the slide out.
+		changeWOLState_41E300(westwoodPhaseChat)
+		done(result)
 	}
-	attempt.progress = st.showLoginProgress(address == "")
 	if address != "" {
+		attempt.progress = st.showLoginProgress(false)
 		attempt.connect(xwis.LobbyServer{Addr: address})
 		return
 	}
-	// GAME.EXE 41D530 requests the directory before 41DBE4 opens servlist.wnd.
+	// GAME.EXE 0044AF0E enters the directory phase before 0041DBE4 opens servlist.wnd.
+	changeWOLState_41E300(westwoodPhaseDirectory)
+	attempt.progress = st.showLoginProgress(true)
 	if attempt.progress == nil {
-		showLegacyProgress("WolProg.wnd:Checkingforupdates")
+		showProgressDialog("WolProg.wnd:Checkingforupdates")
 	}
 	attempt.cancel, attempt.directory = requestWestwoodServerList(st.listServers)
 }
@@ -443,9 +454,8 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 	attempt.cancel()
 	attempt.cancel, attempt.directory = nil, nil
 	attempt.closeLegacyDialog()
-	if result.err != nil || len(result.servers) == 0 {
-		st.cancelLogin()
-		st.message(st.root, "Wol.c:Connectionerror")
+	if result.err != nil {
+		st.finishLogin(westwoodLoginResult{err: result.err})
 		return
 	}
 	attempt.serverList = newWestwoodServerList(st.cancelLogin, func(server xwis.LobbyServer) {
@@ -469,6 +479,37 @@ func (attempt *westwoodLoginAttempt) closeLegacyDialog() {
 }
 
 func (st *westwoodOnlineScreen) cancelLogin() {
+	if st.attempt == nil {
+		return
+	}
+	st.closeLoginAttempt()
+	st.restoreLogin()
+	disableWOLServiceCalls_40E0A0()
+}
+
+// restoreLogin re-enables the existing Login pane after 00468020 or 0041E1B0.
+func (st *westwoodOnlineScreen) restoreLogin() {
+	changeWOLState_41E300(westwoodPhaseLogin)
+	st.root.SetEnabled(true)
+	st.save.DrawData().SetStateFlags(4, false)
+	st.refreshLogins()
+	st.enableLoginControls_44A57D()
+}
+
+func (st *westwoodOnlineScreen) showConnectionError(err error) {
+	changeWOLState_41E300(westwoodPhaseError)
+	// GAME.EXE 0044AFB0 attaches authentication rejection to Login. The
+	// network status path at 0041D3DC opens the same error without an owner.
+	var owner *gui.Window
+	if errors.Is(err, xwis.ErrLoginRejected) {
+		owner = st.root
+	}
+	NewDialogWindow(owner, westwoodChatText("Wol.c:WolApierror"), westwoodChatText(westwoodLoginErrorID(err)),
+		gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+	st.restoreLogin()
+}
+
+func (st *westwoodOnlineScreen) closeLoginAttempt() {
 	attempt := st.attempt
 	if attempt == nil {
 		return
@@ -477,17 +518,11 @@ func (st *westwoodOnlineScreen) cancelLogin() {
 	if attempt.cancel != nil {
 		attempt.cancel()
 	}
-	if attempt.connected != nil {
-		closeWestwoodAccount(attempt.connected.client)
-	}
 	if attempt.serverList != nil {
 		closeWestwoodModal(attempt.serverList.window)
 	}
 	attempt.closeLegacyDialog()
 	closeWestwoodModal(attempt.progress)
-	if attempt.progress != nil || attempt.serverList != nil {
-		gui.FocusMainBg()
-	}
 }
 
 func (st *westwoodOnlineScreen) pollLogin() {
@@ -499,28 +534,19 @@ func (st *westwoodOnlineScreen) pollLogin() {
 		attempt.presented = true
 		return
 	}
-	if attempt.connected != nil {
-		st.finishLogin(attempt, *attempt.connected)
-		return
-	}
 	select {
 	case result := <-attempt.directory:
 		st.chooseLoginServer(attempt, result)
 	case result := <-attempt.result:
-		if result.err == nil && attempt.progress != nil {
-			showWestwoodProgressStage(attempt.progress.ChildByID(1803))
-			attempt.connected = &result
-			return
-		}
-		st.finishLogin(attempt, result)
+		st.finishLogin(result)
 	default:
 	}
 }
 
-func (st *westwoodOnlineScreen) finishLogin(attempt *westwoodLoginAttempt, result westwoodLoginResult) {
-	attempt.connected = nil // result now owns the connection
-	st.cancelLogin()
-	attempt.finish(result)
+func (st *westwoodOnlineScreen) finishLogin(result westwoodLoginResult) {
+	finish := st.attempt.finish
+	st.closeLoginAttempt()
+	finish(result)
 }
 
 func requestWestwoodLogin(request func(context.Context) westwoodLoginResult) (context.CancelFunc, <-chan westwoodLoginResult) {
@@ -583,7 +609,7 @@ func closeWestwoodAccount(cli *xwis.Client) {
 }
 
 func (st *westwoodOnlineScreen) release() {
-	st.cancelLogin()
+	st.closeLoginAttempt()
 	closeWestwoodModal(st.dialog)
 	st.dialog = nil
 	st.anim.Free()

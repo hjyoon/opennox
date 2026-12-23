@@ -7,14 +7,20 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
+const (
+	westwoodProgressChecking   = 1801
+	westwoodProgressConnecting = 1802
+	westwoodProgressCancel     = 1806
+)
+
 func (st *westwoodOnlineScreen) showLoginProgress(checkForUpdates bool) *gui.Window {
 	// GAME.EXE 467F30 opens wolProg.wnd over the login screen's right panel.
 	win := nox_new_window_from_file("wolProg.wnd", nil)
 	if win == nil {
 		return nil
 	}
-	update, connecting, connected := win.ChildByID(1801), win.ChildByID(1802), win.ChildByID(1803)
-	if update == nil || connecting == nil || connected == nil || win.ChildByID(1806) == nil ||
+	update := win.ChildByID(westwoodProgressChecking)
+	if update == nil || win.ChildByID(westwoodProgressConnecting) == nil || win.ChildByID(westwoodProgressCancel) == nil ||
 		win.ShowModal() != 0 || win.StackPush() != 0 {
 		win.Destroy()
 		return nil
@@ -32,29 +38,32 @@ func (st *westwoodOnlineScreen) showLoginProgress(checkForUpdates bool) *gui.Win
 			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 			return gui.RawEventResp(1)
 		case *WindowControlActivated:
-			if ev.Control.ID() == 1806 {
-				clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			if ev.Control.ID() == westwoodProgressCancel {
 				st.cancelLogin()
+				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				return gui.RawEventResp(1)
 			}
 		}
 		return nil
 	})
-	win.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if ev, ok := ev.(gui.WindowKeyPress); ok && ev.Key == keybind.KeyEsc {
-			if ev.Pressed {
-				st.cancelLogin()
-			}
-			return gui.RawEventResp(1)
-		}
-		return nil
-	})
+	win.SetInputProc(st.loginProgressKey)
 	win.Focus()
 	return win
 }
 
+func (st *westwoodOnlineScreen) loginProgressKey(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	if key, ok := event.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
+		if key.Pressed {
+			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
+			st.cancelLogin()
+		}
+		return gui.RawEventResp(1)
+	}
+	return nil
+}
+
 func showWestwoodProgressStage(win *gui.Window) {
+	// GAME.EXE 00468080 and 004680B0 show and check the read-only indicators.
 	win.Show()
-	win.Flags |= gui.StatusEnabled
 	win.DrawData().SetStateFlags(4, true)
 }

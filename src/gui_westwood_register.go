@@ -230,7 +230,7 @@ func (reg *westwoodRegistration) key(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 
 func (reg *westwoodRegistration) back() {
 	if reg.online.attempt != nil {
-		reg.online.cancelLogin()
+		reg.online.closeLoginAttempt()
 		reg.window.SetEnabled(true)
 	}
 	switch reg.stage {

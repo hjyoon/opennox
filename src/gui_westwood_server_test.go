@@ -174,7 +174,7 @@ func TestWestwoodServerSwitchErrorMatchesOriginal41E1B0(t *testing.T) {
 			for _, action := range tc.Actions {
 				if action[0] == "show dialog" {
 					for _, err := range failures[tc.Status] {
-						got := westwoodServerSwitchErrorID(fmt.Errorf("switch server: %w", err))
+						got := westwoodLoginErrorID(fmt.Errorf("switch server: %w", err))
 						require.True(t, strings.EqualFold("Wol.c:"+action[3].(string), string(got)), "%v: %s", err, got)
 					}
 					return

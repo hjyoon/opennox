@@ -63,12 +63,12 @@ func newWestwoodServerList(cancel func(), choose func(xwis.LobbyServer)) *westwo
 			switch ev.Control.ID() {
 			case okID:
 				if server, ok := view.selected(); ok {
-					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					choose(server)
+					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				}
 			case cancelID:
-				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				cancel()
+				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			}
 		case *WindowListSelection:
 			if ev.List == view.list {
@@ -145,7 +145,7 @@ func (st *westwoodLobbyScreen) switchServer(selected xwis.LobbyServer) {
 		// GAME.EXE 0041E1B0 handles the error modal before returning to Login.
 		changeWOLState_41E300(westwoodPhaseError)
 		st.closeWait()
-		NewDialogWindow(nil, westwoodChatText("Wol.c:WolApierror"), westwoodChatText(westwoodServerSwitchErrorID(err)),
+		NewDialogWindow(nil, westwoodChatText("Wol.c:WolApierror"), westwoodChatText(westwoodLoginErrorID(err)),
 			gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 		st.slideOut(func() { returnFromWestwoodLobby("") })
 	}) {
@@ -155,15 +155,17 @@ func (st *westwoodLobbyScreen) switchServer(selected xwis.LobbyServer) {
 	}
 }
 
-func westwoodServerSwitchErrorID(err error) strman.ID {
+func westwoodLoginErrorID(err error) strman.ID {
 	// GAME.EXE 0041D1D0 selects the body from the WOL status. XWIS exposes
 	// login rejections and the Go networking error from the relay instead.
 	const winsockNetworkDown = syscall.Errno(10050)
 	var netError net.Error
 	var dnsError *net.DNSError
 	switch {
+	case errors.Is(err, xwis.ErrNicknameInUse):
+		return "Wol.c:NickInUse"
 	case errors.Is(err, xwis.ErrLoginRejected):
-		return westwoodLoginErrorID(err)
+		return "Wol.c:InvalidPass"
 	case errors.As(err, &netError) && netError.Timeout():
 		return "Wol.c:TimeOut"
 	case errors.As(err, &dnsError):

@@ -25,9 +25,9 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "charge an enemy GameBall carrier attempt 1 dropped ball": abb0968b98543b55b4b336f619ce1f9d11dc90a12d6464951d353414b3947ff5
-      "charge an enemy GameBall carrier attempt 2 dropped ball": 325ff864d7773f8f29583e26e3c71f87f9761fde6523448beacda38f9caf2e07
-      "FlagBall charge ready": 469267424fca3de9a6553a39afa77282ebd3eb983b70077c91773ad9d00b11b2
+      "charge an enemy GameBall carrier attempt 1 dropped ball": cab3122e2c6695234359a2a1611c0f0229081a42fca003549c17758a3b023811
+      "charge an enemy GameBall carrier attempt 2 dropped ball": 2d3be2dfbfaa6bf3733ef0e79b4941f331ffa6e79c58b20ae96d653367382031
+      "FlagBall charge ready": 9746731ad4e3820478826b7f03cbfa97e4ee68b1dc9926684dc2266a9777345a
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -37,9 +37,9 @@ screen-references:
       language: 8
       original-english-font: true
     frames:
-      "charge an enemy GameBall carrier attempt 1 dropped ball": 52561b17ccc870ee3f6731c461183effcdf173c283cabb917db358a4e546e4e7
-      "charge an enemy GameBall carrier attempt 2 dropped ball": 2e76ca69b24020685a082f8d79c377bdd8235dc1ac4ed2e01c9df8f339f716ec
-      "FlagBall charge ready": f50fd71ce37c8fa2bf273b88705fe32c7725d77c0a3a2eb32bef9918d0a82180
+      "charge an enemy GameBall carrier attempt 1 dropped ball": 1235e9d0d5dab545b1fd963817218be0371d5182cd1e9feb5af716d201b105f1
+      "charge an enemy GameBall carrier attempt 2 dropped ball": 6f2beedcbfec1cf98ae3cf180fa7173f0f8aba18e0b9f94cf51ae0c4144d9034
+      "FlagBall charge ready": b438850f3e3b49bc5bcd035acf68e4138c3299269d7a29750c6a734673fed291
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -49,9 +49,9 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "charge an enemy GameBall carrier attempt 1 dropped ball": 835ba18d5196a21988d3196e3b3ff29b5abaef69fa004f3a3f6eb5e76ee702da
-      "charge an enemy GameBall carrier attempt 2 dropped ball": 2c7ed5cb11016bb469aeeb3d1f194c03c2c0222d2b7c6748e91f234634b6220c
-      "FlagBall charge ready": 12dacb01c96d3e8a799483c01d514e81c56466f7b9db41ccfa42e28cb8e43f86
+      "charge an enemy GameBall carrier attempt 1 dropped ball": 4765b893e256cd690612e7d77ad360f1aeb1d35f8bc201cb4198bdd32a935b06
+      "charge an enemy GameBall carrier attempt 2 dropped ball": 7b4399654bef2f0885e1c9d2591e410deb191e540573ce2db04782ee42beb73e
+      "FlagBall charge ready": b3d24cdf8745d8f03a6df4fee382e5529ee26c0d297c54b13c86ae81ac84bc1e
 
 steps:
   - action: slow

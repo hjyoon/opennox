@@ -22,9 +22,9 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game inventory open": df1991e0dc557e6808f9bc7423d7290bd9784a4c346e676514b39aeac8ac1060
-      "host game inventory dragging": f02e224d173375bc9abb58d37650214995cf3125b4722eed2b6bf7ccf7f8dff7
-      "host game inventory dropped": a996a9064accd6617320d6e15a55db314c3d15ade235cb70b3ae96963817aaee
+      "host game inventory open": dfcf3dc3daee43dd64a9613ce3bb5dcff693be222eb92732de9fa2488bbd2ec4
+      "host game inventory dragging": c1ff04884c564aadbb72ad23b2b2e362104f460b991ad9028b178758840fd53f
+      "host game inventory dropped": 1c15c1d01370b231c8f02ddf25fa0eeda32378dfa1ef215793612c40ba91c256
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -34,9 +34,9 @@ screen-references:
       language: 8
       original-english-font: true
     frames:
-      "host game inventory open": 620c8fc44763b763ec8f7f6e239e6272c7d3af91ddc75644bd8944f15a154a44
-      "host game inventory dragging": f430f4148d57d24377a32befcfc11b866137170cdbf123e0b758bb9b7ced70a3
-      "host game inventory dropped": 8de194cdcc5dcd172b8cc39f8cd67956123c16eaa4313ca8747a16f67fdb6e41
+      "host game inventory open": 6ac0aa6b73744674c19a7ce470f758aec0a750101ed23cc2b95361c61b07fa16
+      "host game inventory dragging": 766afb569943fbbc0b309eca9568e19faf86430ebbb340b26518c962356c041f
+      "host game inventory dropped": da39eea0de2538269b1bc7338ca94f20b4a065991a034f31fd2dff424d60e846
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -46,9 +46,9 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game inventory open": fc9faf3df6cdf41db75c31d124543a1fada23db2f925f0c12db63c255f2c3c91
-      "host game inventory dragging": 00e1113ed8f908563a71de6265fd17fafa42f868e6cc75d353405190e7b5d108
-      "host game inventory dropped": 834f8d18f9ef937605e5e3b8da8119f7e2008a2e869d7cb553111ca7cbfb07e5
+      "host game inventory open": b5e9ac9ff3bb05bf4e85832ad30ab2e0a76d89c86b13332ef5613c802c624d85
+      "host game inventory dragging": 5b2929a8f669e328b8a2caeab147114dce3fbd71cd6932318d994663ed854cd4
+      "host game inventory dropped": 3226237c9c0ac93cd37c59f97e29d317f3e8883567e841a39d2b1c22817fb74c
 
 steps:
   - action: slow

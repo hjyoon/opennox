@@ -18,7 +18,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
@@ -55,8 +54,7 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 	t.Cleanup(cli.GUI.DestroyAll)
 	GetClient = func() Client { return &questGameOverTimerClient49B6E0{cli: cli} }
 	GetServer = func() Server { return &questGameOverTimerServer49B6E0{srv: srv} }
-	connected := memmap.PtrUint32(0x5D4594, ClientConnectedFlagOffset_69B828)
-	*connected = 1
+	SwapClientConnectionWord_69B828(1)
 	if got := nox_client_isConnected_43C700(); got != 1 {
 		t.Fatalf("connection ABI = %d, want 1", got)
 	}
@@ -70,14 +68,15 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 	binary.LittleEndian.PutUint16(packet[6:8], 1)
 	binary.LittleEndian.PutUint16(packet[8:10], 999)
 	wantPacket := packet
-	*connected = 0x80000001
-	if got := uint32(nox_client_isConnected_43C700()); got != *connected {
-		t.Fatalf("connection ABI = %#x, want %#x", got, *connected)
+	const connectedWord = 0x80000001
+	SwapClientConnectionWord_69B828(connectedWord)
+	if got := uint32(nox_client_isConnected_43C700()); got != connectedWord {
+		t.Fatalf("connection ABI = %#x, want %#x", got, connectedWord)
 	}
 	if used := cfixture.Game2PacketBridgeFixture(0, int32(op), unsafe.Pointer(&packet[0]), int32(len(packet)), true); used != int32(len(packet)) {
-		t.Fatalf("C packet dispatch consumed %d bytes with connection word %#x", used, *connected)
+		t.Fatalf("C packet dispatch consumed %d bytes with connection word %#x", used, connectedWord)
 	}
-	*connected = 1
+	SwapClientConnectionWord_69B828(1)
 	for _, route := range []string{"legacy ABI", "Go client", "window replaced during callbacks"} {
 		t.Run(route, func(t *testing.T) {
 			root := cli.GUI.NewWindowRaw(nil, gui.StatusHidden, 19, 29, 421, 251, nil)

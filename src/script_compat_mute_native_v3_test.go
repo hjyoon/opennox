@@ -15,7 +15,6 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -152,9 +151,8 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 										legacy.SetChatBubbleAllocator_6F8AC8(nil)
 										pool.Free()
 									})
-									oldConnected := *memmap.PtrUint32(0x5d4594, 815764)
-									*memmap.PtrUint32(0x5d4594, 815764) = uint32(bool2int(connected))
-									t.Cleanup(func() { *memmap.PtrUint32(0x5d4594, 815764) = oldConnected })
+									oldConnected := legacy.SwapClientConnectionWord_69B828(uint32(bool2int(connected)))
+									t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 									var game script.Game = noxScriptImpl{s}
 									target, ok := game.ObjectByID("native_mute_target").(script.Chatty)
 									if !ok {

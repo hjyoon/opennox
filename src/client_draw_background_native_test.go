@@ -98,20 +98,23 @@ func TestWorldFloorFallbackUsesBackground_475AC8(t *testing.T) {
 }
 
 func TestSceneWithoutConnectedPlayerSelectsBlack_43635F(t *testing.T) {
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	player := memmap.PtrPtr(0x852978, 8)
-	previousConnected, previousPlayer := *connected, *player
-	t.Cleanup(func() { *connected, *player = previousConnected, previousPlayer })
+	previousConnected, previousPlayer := legacy.ClientConnectionWord_43C700(), *player
+	t.Cleanup(func() {
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
+		*player = previousPlayer
+	})
 
 	t.Run("missing player", func(t *testing.T) {
 		c := newWorldBackgroundTestClient(t)
-		*connected, *player = 1, nil
+		legacy.SwapClientConnectionWord_69B828(1)
+		*player = nil
 		c.drawWorldOrBlank_436339(nil)
 		requireSceneBlack(t, c)
 	})
 	t.Run("disconnected", func(t *testing.T) {
 		c := newWorldBackgroundTestClient(t)
-		*connected = 0
+		legacy.SwapClientConnectionWord_69B828(0)
 		c.setClientPlayerUnit(new(client.Drawable))
 		c.drawWorldOrBlank_436339(nil)
 		requireSceneBlack(t, c)

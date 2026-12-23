@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -122,9 +121,11 @@ func TestSpriteParticlePacketOriginal49251C(t *testing.T) {
 
 func TestSpriteParticleDatagramRoutes49251C(t *testing.T) {
 	const spriteID = 0x1234
-	flag := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	oldFlag, oldClient, oldServer := *flag, noxClient, noxServer
-	t.Cleanup(func() { *flag, noxClient, noxServer = oldFlag, oldClient, oldServer })
+	oldFlag, oldClient, oldServer := legacy.ClientConnectionWord_43C700(), noxClient, noxServer
+	t.Cleanup(func() {
+		legacy.SwapClientConnectionWord_69B828(oldFlag)
+		noxClient, noxServer = oldClient, oldServer
+	})
 	noxServer = &Server{Server: &server.Server{NetStr: &netstr.Streams{}}}
 
 	for _, legacyRoute := range []bool{false, true} {
@@ -154,12 +155,12 @@ func TestSpriteParticleDatagramRoutes49251C(t *testing.T) {
 					t.Fatalf("normal receiver returned %d, want 1", got)
 				}
 			}
-			*flag = 0
+			legacy.SwapClientConnectionWord_69B828(0)
 			receive()
 			if len(pfx.byHandle) != 0 {
 				t.Fatal("disconnected receiver created particles")
 			}
-			*flag = 1
+			legacy.SwapClientConnectionWord_69B828(1)
 			receive()
 			counts := map[*client.Drawable]int{}
 			for _, p := range pfx.byHandle {

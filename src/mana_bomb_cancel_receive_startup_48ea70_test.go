@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -44,10 +45,8 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 	oldData := datapath.Data()
 	datapath.SetData(data)
 	t.Cleanup(func() { datapath.SetData(oldData) })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	*connected = 1
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.SwapClientConnectionWord_69B828(1)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	cyanType := memmap.PtrUint32(0x5D4594, 0x6F9824-0x5D4594)
 	oldCyanType := *cyanType
 	t.Cleanup(func() { *cyanType = oldCyanType })

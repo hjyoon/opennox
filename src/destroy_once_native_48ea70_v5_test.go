@@ -21,7 +21,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -194,9 +193,8 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	fade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
@@ -250,9 +248,9 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		payload := []byte{p.Opcode, byte(code), byte(code >> 8)}
 		beforePacket, beforeData, beforeType := slices.Clone(payload), bytes.Clone(unsafe.Slice((*byte)(typ.DrawData), int(unsafe.Sizeof(summonAnimateDrawData4B7D00{})))), registeredEffectBytes4B7540(typ)
 		beforeDR, beforeVP := registeredEffectBytes4B7540(dr), registeredEffectBytes4B7540(vp)
-		*connected = 0
+		legacy.SwapClientConnectionWord_69B828(0)
 		if p.Connected {
-			*connected = 1
+			legacy.SwapClientConnectionWord_69B828(1)
 		}
 		s.SetFrame(p.Start)
 		logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()

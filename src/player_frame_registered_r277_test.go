@@ -15,7 +15,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -63,10 +62,8 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	previousConnected := *connected
-	*connected = 0
-	t.Cleanup(func() { *connected = previousConnected })
+	previousConnected := legacy.SwapClientConnectionWord_69B828(0)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 	previousFade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(previousFade) })

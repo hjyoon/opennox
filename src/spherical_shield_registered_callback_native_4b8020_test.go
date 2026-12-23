@@ -22,7 +22,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -210,9 +209,8 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	fade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
@@ -258,9 +256,9 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		d.SetClip(true)
 		d.SetImageClipBounds(vp.Screen)
 		d.SetPrimitiveClipBounds(vp.Screen)
-		*connected = 1
+		legacy.SwapClientConnectionWord_69B828(1)
 		if style == "disconnected" {
-			*connected = 0
+			legacy.SwapClientConnectionWord_69B828(0)
 		}
 		pos := image.Pt(164, 280)
 		switch style {

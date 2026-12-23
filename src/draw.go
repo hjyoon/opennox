@@ -975,25 +975,3 @@ func (r *NoxRender) DrawCircleSegment(centerX, centerY, radius, angle int, fill 
 		}
 	}
 }
-
-// GAME.EXE 0043C700 reads the client connection flag set at 0043C733.
-const clientConnectedFlagOffset_69B828 = legacy.ClientConnectedFlagOffset_69B828
-
-func nox_client_isConnected() bool {
-	return legacy.ClientConnectionWord_43C700() != 0
-}
-
-func setClientConnected_43C720(connected bool) {
-	connectionUnchanged := nox_client_isConnected() == connected
-	callerName := caller(1)
-	if connected {
-		gameLog.Printf("client connected: %s", callerName)
-	} else {
-		gameLog.Printf("client not connected: %s", callerName)
-	}
-	*memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828) = uint32(bool2int(connected))
-	if !connectionUnchanged && !connected {
-		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
-		legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
-	}
-}

@@ -2863,6 +2863,13 @@
       "purpose": "Reads the client connection state used by the MSG_TEAM_MSG operation arms. PE32 file offset 0x03C700."
     },
     {
+      "name": "setClientConnectionWord_43C720",
+      "address": "0x0043C720",
+      "size": 47,
+      "sha256": "b693f575dcf39cb08f88595d056b535936ffaffb6ee88f804a79ae9a96536858",
+      "purpose": "stores the full connection DWORD, then closes Gameplay Controls and clears the acquired-settings flag when the value changes to zero"
+    },
+    {
       "name": "original_send_client_map_ready_43C9F0",
       "address": "0x0043C9F0",
       "size": 36,

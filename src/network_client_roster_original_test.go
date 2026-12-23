@@ -155,7 +155,6 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 	const localCode, remoteCode, teamID = 0x1234, 0x1235, 3
 	team := world.Teams.Create(teamID)
 	team.SetNameAndMode_418800("Harbor", 0)
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	acquired := memmap.PtrUint32(0x5D4594, 0x62F18C-0x5D4594)
 	seedAlias := netalias.Entry{Code: 0xa7a7, TypeID: 0xa7a7, Deadline: 0xa7a7a7a7}
 	otherRNG := world.Rand.Other.Index()
@@ -180,7 +179,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			for i := range clientObjectAliases_6F8D58 {
 				clientObjectAliases_6F8D58[i] = seedAlias
 			}
-			*connected = uint32(bool2int(tc.Connected == nil || *tc.Connected))
+			legacy.SwapClientConnectionWord_69B828(uint32(bool2int(tc.Connected == nil || *tc.Connected)))
 			nox_game_playState_811372 = 3
 			if tc.PlayState != nil {
 				nox_game_playState_811372 = *tc.PlayState

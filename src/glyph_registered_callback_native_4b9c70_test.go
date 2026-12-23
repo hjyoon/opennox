@@ -167,10 +167,8 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	oldGreen := legacy.ClientHighlightColor_853BAC()
 	legacy.SetClientHighlightColor_853BAC(nox_color_green.Color32())
 	t.Cleanup(func() { legacy.SetClientHighlightColor_853BAC(oldGreen) })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	*connected = 1
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.SwapClientConnectionWord_69B828(1)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	fade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })

@@ -63,20 +63,20 @@ func TestNPCDialogLocalizedRoute479D30(t *testing.T) {
 	oldClient, oldHUD, oldAudio := noxClient, renderGUIEnabled_59ABBC, legacy.Dialogs
 	oldWindow, oldImage := legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg
 	oldPlayer := legacy.LocalClientPlayer_853BB0()
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	file := memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44)
 	npcSound := memmap.PtrUint32(0x5D4594, npcDialogSoundIDOffset_6E6A5C)
 	savedHUD := memmap.PtrUint32(0x587000, npcDialogSavedHUDOffset_5AC75C)
-	oldConnected, oldFile, oldSound, oldSavedHUD := *connected, *file, *npcSound, *savedHUD
+	oldConnected, oldFile, oldSound, oldSavedHUD := legacy.ClientConnectionWord_43C700(), *file, *npcSound, *savedHUD
 	t.Cleanup(func() {
 		noxClient, renderGUIEnabled_59ABBC, legacy.Dialogs = oldClient, oldHUD, oldAudio
 		legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg = oldWindow, oldImage
 		legacy.SetLocalClientPlayer_853BB0(oldPlayer)
-		*connected, *file, *npcSound, *savedHUD = oldConnected, oldFile, oldSound, oldSavedHUD
+		legacy.SwapClientConnectionWord_69B828(oldConnected)
+		*file, *npcSound, *savedHUD = oldFile, oldSound, oldSavedHUD
 	})
 	noxClient = &Client{Client: &client.Client{Server: world, GUI: g}, r: &NoxRender{NoxRender: render}}
 	legacy.SetLocalClientPlayer_853BB0(nil)
-	*connected = 1
+	legacy.SwapClientConnectionWord_69B828(1)
 	enabled := uint32(1)
 	legacy.Dialogs = dialog.NewDialog("dialog", &enabled, nil, nil, nil, nil, nil,
 		nil, nil, nil, nil, nil, nil, nil,

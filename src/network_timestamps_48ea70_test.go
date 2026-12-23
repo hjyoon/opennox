@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -25,19 +24,18 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	previousServer := noxServer
 	noxServer = world
 	t.Cleanup(func() { noxServer = previousServer })
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	previousConnected, previousRejected := *connected, noxPerfmon.rejectedServerTimestamps_85B474
+	previousConnected, previousRejected := legacy.ClientConnectionWord_43C700(), noxPerfmon.rejectedServerTimestamps_85B474
 	previousGapCount := noxPerfmon.serverFrameGapCount_853BA8
 	previousInterval := receivedServerUpdateInterval_43C790()
 	previousClock := legacy.PlatformTicks
 	t.Cleanup(func() {
-		*connected = previousConnected
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
 		noxPerfmon.rejectedServerTimestamps_85B474 = previousRejected
 		noxPerfmon.serverFrameGapCount_853BA8 = previousGapCount
 		setReceivedServerUpdateInterval_43C7A0(previousInterval)
 		legacy.PlatformTicks = previousClock
 	})
-	*connected = 1
+	legacy.SwapClientConnectionWord_69B828(1)
 	legacy.PlatformTicks = func() uint64 {
 		t.Error("an unusable timestamp recorded an arrival sample")
 		return 0

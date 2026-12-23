@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/libs/platform"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -162,14 +162,13 @@ func TestMainloopFrameLimitLegacySimulationDeadline(t *testing.T) {
 func TestMainloopFrameLimitPlayingLocalHost(t *testing.T) {
 	c, clock := frameLimitTestClient(t)
 	playState, guiFlag := nox_game_playState_811372, menuShellActive_69B5B0
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	previousConnected := *connected
+	previousConnected := legacy.ClientConnectionWord_43C700()
 	t.Cleanup(func() {
 		nox_game_playState_811372, menuShellActive_69B5B0 = playState, guiFlag
-		*connected = previousConnected
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
 	})
 	nox_game_playState_811372, menuShellActive_69B5B0 = 3, 0
-	*connected = 1
+	legacy.SwapClientConnectionWord_69B828(1)
 	c.prepareFrameLimit()
 	if want := clock.now + gameFrameInterval; c.hostFramePacing.deadline != want {
 		t.Fatalf("local host deadline = %s, want %s", c.hostFramePacing.deadline, want)
@@ -275,10 +274,9 @@ func TestLocalHostFramePacingAllowsTimeForUpload(t *testing.T) {
 func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	c, clock := frameLimitTestClient(t)
 	noxflags.UnsetGame(noxflags.GameHost)
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	previousConnected := *connected
-	t.Cleanup(func() { *connected = previousConnected })
-	*connected = 1
+	previousConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
+	legacy.SwapClientConnectionWord_69B828(1)
 
 	c.prepareFrameLimit()
 	first := clock.now + gameFrameInterval
@@ -308,7 +306,7 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	if c.joinedFrameDeadline != clock.now+gameFrameInterval {
 		t.Fatal("re-enabling the limiter must start a new deadline")
 	}
-	*connected = 0
+	legacy.SwapClientConnectionWord_69B828(0)
 	c.prepareFrameLimit()
 	if c.joinedFrameDeadline != 0 {
 		t.Fatal("disconnecting must discard the joined game deadline")

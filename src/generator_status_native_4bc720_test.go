@@ -20,7 +20,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -209,9 +208,8 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	vp := cl.Viewport()
 	vp.Screen, vp.World, vp.Size = pix.Rect, pix.Rect, pix.Size()
 	sc := headless.New(pix.Size())
@@ -262,9 +260,9 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 		payload = binary.LittleEndian.AppendUint32(payload, p.New)
 		beforePacket, beforeDR, beforeType, beforeVP := slices.Clone(payload), registeredEffectBytes4B7540(dr), registeredEffectBytes4B7540(typ), registeredEffectBytes4B7540(vp)
 		beforeData := bytes.Clone(unsafe.Slice((*byte)(typ.DrawData), int(unsafe.Sizeof(generatorParserData4BC720{}))))
-		*connected = 0
+		legacy.SwapClientConnectionWord_69B828(0)
 		if p.Connected {
-			*connected = 1
+			legacy.SwapClientConnectionWord_69B828(1)
 		}
 		s.SetFrame(100)
 		logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()

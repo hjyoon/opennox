@@ -219,10 +219,8 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)
 	})
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	previousConnected := *connected
-	*connected = 0
-	t.Cleanup(func() { *connected = previousConnected })
+	previousConnected := legacy.SwapClientConnectionWord_69B828(0)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 	previousFade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(previousFade) })

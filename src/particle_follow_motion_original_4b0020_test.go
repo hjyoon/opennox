@@ -10,7 +10,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -50,12 +49,11 @@ func TestParticleFollowMotionOriginal4B0020(t *testing.T) {
 	}
 
 	spriteName := writeParticleSourcePCX(t)
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	oldConnection, oldYellow := *connected, legacy.Get_nox_color_yellow_2589772()
-	*connected = 1
+	oldConnection, oldYellow := legacy.ClientConnectionWord_43C700(), legacy.Get_nox_color_yellow_2589772()
+	legacy.SwapClientConnectionWord_69B828(1)
 	legacy.Set_nox_color_yellow_2589772(0x7fe07fe0)
 	t.Cleanup(func() {
-		*connected = oldConnection
+		legacy.SwapClientConnectionWord_69B828(oldConnection)
 		legacy.Set_nox_color_yellow_2589772(oldYellow)
 	})
 

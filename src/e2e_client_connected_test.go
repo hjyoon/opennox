@@ -13,11 +13,11 @@ import (
 func TestE2EWaitClientConnectedRejectsIncompleteBinding(t *testing.T) {
 	unit, free := alloc.NewHigh(client.Drawable{})
 	*unit = client.Drawable{}
-	connected := memmap.PtrUint32(0x5D4594, 815764)
 	drawable := memmap.PtrPtr(0x852978, 8)
-	oldClient, oldConnected, oldDrawable, oldCode := noxClient, *connected, *drawable, legacy.ClientPlayerNetCode()
+	oldClient, oldConnected, oldDrawable, oldCode := noxClient, legacy.ClientConnectionWord_43C700(), *drawable, legacy.ClientPlayerNetCode()
 	t.Cleanup(func() {
-		noxClient, *connected, *drawable = oldClient, oldConnected, oldDrawable
+		noxClient, *drawable = oldClient, oldDrawable
+		legacy.SwapClientConnectionWord_69B828(oldConnected)
 		legacy.ClientSetPlayerNetCode(oldCode)
 		free()
 	})
@@ -40,7 +40,8 @@ func TestE2EWaitClientConnectedRejectsIncompleteBinding(t *testing.T) {
 		{name: "matching native binding", connected: 1, code: 185, drawableCode: 185, want: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			noxClient, *connected, *drawable = &Client{}, tc.connected, unit.C()
+			noxClient, *drawable = &Client{}, unit.C()
+			legacy.SwapClientConnectionWord_69B828(tc.connected)
 			if tc.missingClient {
 				noxClient = nil
 			}

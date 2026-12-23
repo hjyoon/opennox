@@ -206,10 +206,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	*connected = 0
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.SwapClientConnectionWord_69B828(0)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	fade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })

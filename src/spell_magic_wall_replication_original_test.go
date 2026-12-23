@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/noxnet/netmsg"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -72,9 +72,8 @@ func TestMagicWallReplicationAgainstGAMEEXE(t *testing.T) {
 	previousServer := noxServer
 	noxServer = s
 	t.Cleanup(func() { noxServer = previousServer })
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	previousConnected := *connected
-	t.Cleanup(func() { *connected = previousConnected })
+	previousConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 
 	var record [2]server.MagicWall
 	var grid [2]image.Point
@@ -147,7 +146,7 @@ func TestMagicWallReplicationAgainstGAMEEXE(t *testing.T) {
 		t.Run(fmt.Sprintf("recipient_%d", replay.Player), func(t *testing.T) {
 			remote, _ := newMagicWallFixtureServer(t)
 			client := &Client{srv: remote}
-			*connected = 1
+			legacy.SwapClientConnectionWord_69B828(1)
 			installMagicWallFixture(t, remote, grid[0], fixture.Base)
 			for i, step := range fixture.Steps {
 				t.Run(step.Name, func(t *testing.T) {
@@ -173,7 +172,7 @@ func TestMagicWallReplicationAgainstGAMEEXE(t *testing.T) {
 		for _, packet := range transmissions[0] {
 			payload = append(payload, packet.Data...)
 		}
-		*connected = 0
+		legacy.SwapClientConnectionWord_69B828(0)
 		verifyFrame(t, &Client{srv: remote}, payload, fixture.Disconnected)
 	})
 }

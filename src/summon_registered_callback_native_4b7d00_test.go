@@ -20,7 +20,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -188,10 +187,8 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = c, c.srv
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
-	connected := memmap.PtrUint32(0x5D4594, 815764)
-	oldConnected := *connected
-	*connected = 1
-	t.Cleanup(func() { *connected = oldConnected })
+	oldConnected := legacy.SwapClientConnectionWord_69B828(1)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(oldConnected) })
 	fade := legacy.FadeObjects_59ABC4()
 	legacy.SetFadeObjects_59ABC4(0)
 	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })

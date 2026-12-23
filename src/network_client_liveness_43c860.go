@@ -26,6 +26,20 @@ var (
 	disconnectDialogDelayStart_69B808 uint64 // GAME.EXE 0043CE32 and 0043CF47 start the dialog delay.
 )
 
+func nox_client_isConnected() bool {
+	return legacy.ClientConnectionWord_43C700() != 0
+}
+
+func setClientConnected_43C720(connected bool) {
+	callerName := caller(1)
+	if connected {
+		gameLog.Printf("client connected: %s", callerName)
+	} else {
+		gameLog.Printf("client not connected: %s", callerName)
+	}
+	legacy.SetClientConnectionWord_43C720(uint32(bool2int(connected)))
+}
+
 // receiveServerStreamDatagram_43C860 handles the stream's receive callback.
 // GAME.EXE PE32 file offset 0x3C860.
 func receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram []byte) int {

@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
@@ -41,13 +40,14 @@ func localHostPacketTestClient(t *testing.T) *Client {
 	srv := &Server{Server: &server.Server{NetList: list, NetStr: new(netstr.Streams)}}
 	oldServer := noxServer
 	oldInterval := receivedServerUpdateInterval_43C790()
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	oldConnected := *connected
-	noxServer, *connected = srv, 1
+	oldConnected := legacy.ClientConnectionWord_43C700()
+	noxServer = srv
+	legacy.SwapClientConnectionWord_69B828(1)
 	legacy.InitClientSequenceQueue_48D740()
 	t.Cleanup(func() {
 		legacy.ReleaseClientSequenceQueue_48D760()
-		noxServer, *connected = oldServer, oldConnected
+		noxServer = oldServer
+		legacy.SwapClientConnectionWord_69B828(oldConnected)
 		setReceivedServerUpdateInterval_43C7A0(oldInterval)
 	})
 	return &Client{Client: &client.Client{}, srv: srv}

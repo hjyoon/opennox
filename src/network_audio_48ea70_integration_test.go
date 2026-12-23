@@ -20,7 +20,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -100,7 +99,7 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 	if fx == nil || legacy.EffectsAudioEnabled_453070() != 1 {
 		t.Fatal("FX group and enabled flag were not initialized")
 	}
-	*memmap.PtrUint32(0x5D4594, 815764) = 1
+	legacy.SwapClientConnectionWord_69B828(1)
 	c := &Client{Client: &client.Client{}}
 	var timestamps clientDatagramTimestamps48EA70
 	for _, op := range []netmsg.Op{netmsg.MSG_AUDIO_EVENT, netmsg.MSG_AUDIO_PLAYER_EVENT} {
@@ -232,14 +231,14 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	// submission. Empty and truncated public-switch inputs must also be safe.
 	for _, op := range []netmsg.Op{netmsg.MSG_AUDIO_EVENT, netmsg.MSG_AUDIO_PLAYER_EVENT} {
 		for _, mode := range []string{"disconnected", "disabled", "zero-volume", "zero-id", "undefined-id"} {
-			*memmap.PtrUint32(0x5D4594, 815764) = 1
+			legacy.SwapClientConnectionWord_69B828(1)
 			setEnabled(true)
 			*fx = timer.TimerGroup{}
 			fx.Timers[0].SetRaw(VolumeMax)
 			id, volume := sound.SoundRunOnStone, 100
 			switch mode {
 			case "disconnected":
-				*memmap.PtrUint32(0x5D4594, 815764) = 0
+				legacy.SwapClientConnectionWord_69B828(0)
 			case "disabled":
 				setEnabled(false)
 			case "zero-volume":
@@ -263,7 +262,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				t.Fatalf("%s %s changed the real native source or submitted a buffer", op, mode)
 			}
 		}
-		*memmap.PtrUint32(0x5D4594, 815764) = 1
+		legacy.SwapClientConnectionWord_69B828(1)
 		setEnabled(true)
 		for size := 0; size < 4; size++ {
 			want := -1

@@ -9,15 +9,13 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func TestClientDialogAndDeparturePacketWidths48EA70(t *testing.T) {
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	previousConnected := *connected
-	*connected = 0
-	t.Cleanup(func() { *connected = previousConnected })
+	previousConnected := legacy.SwapClientConnectionWord_69B828(0)
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 	c := &Client{Client: new(client.Client)}
 
 	dialog := byte(netmsg.MSG_DIALOG)
@@ -50,18 +48,19 @@ func TestClientDialogAndDeparturePacketWidths48EA70(t *testing.T) {
 func TestClientDepartureClearsActiveSlot491F39(t *testing.T) {
 	world := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(world.Server.Close)
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	oldServer, oldFlags := noxServer, noxflags.GetGame()
-	oldConnected, oldPlayState := *connected, nox_game_playState_811372
+	oldConnected, oldPlayState := legacy.ClientConnectionWord_43C700(), nox_game_playState_811372
 	t.Cleanup(func() {
 		noxServer = oldServer
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		*connected, nox_game_playState_811372 = oldConnected, oldPlayState
+		legacy.SwapClientConnectionWord_69B828(oldConnected)
+		nox_game_playState_811372 = oldPlayState
 	})
 	noxServer = world
 	noxflags.SetGame(noxflags.GameHost)
-	*connected, nox_game_playState_811372 = 1, 0
+	legacy.SwapClientConnectionWord_69B828(1)
+	nox_game_playState_811372 = 0
 	c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
 
 	player := world.Players.ResetInd(0)

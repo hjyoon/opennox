@@ -126,7 +126,7 @@ func mapGenActualChild201(t *testing.T, mode string, lang int) {
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRender })
 	*legacy.Get_nox_color_white_2523948_ptr() = 0x7fff
 	*memmap.PtrUint32(0x852978, 4) = 0x03e0
-	*memmap.PtrUint32(0x5D4594, 815764) = 1
+	legacy.SwapClientConnectionWord_69B828(1)
 	var sounds [][2]int
 	oldSound := legacy.ClientPlaySoundSpecial
 	legacy.ClientPlaySoundSpecial = func(id sound.ID, volume int) { sounds = append(sounds, [2]int{int(id), volume}) }

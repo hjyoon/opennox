@@ -15,7 +15,6 @@ import (
 	"github.com/opennox/libs/env"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/prand"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -473,9 +472,8 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		nativeAudioFX.defs[hurt] = def
 		def.voicePriorityClass = 2
 		nativeAudioFX.defs[world], nativeAudioFX.defs[death] = def, def
-		connected := memmap.PtrUint32(0x5D4594, 815764)
-		*connected = 1
-		t.Cleanup(func() { *connected = 0 })
+		legacy.SwapClientConnectionWord_69B828(1)
+		t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(0) })
 		c := &Client{}
 		send := func(op netmsg.Op, id sound.ID, volume uint16) {
 			packet := [4]byte{byte(op), 0, 0, 0}
@@ -526,19 +524,18 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		previousServer, previousTimeouts := noxServer, legacyInputSlotFrames_62EFD8
 		previousPlay := legacy.ClientPlaySoundSpecial
 		previousNetCode := legacy.ClientPlayerNetCode()
-		connected := memmap.PtrUint32(0x5D4594, 815764)
-		previousConnection := *connected
+		previousConnection := legacy.ClientConnectionWord_43C700()
 		t.Cleanup(func() {
 			noxServer, legacyInputSlotFrames_62EFD8 = previousServer, previousTimeouts
 			legacy.ClientPlaySoundSpecial = previousPlay
 			legacy.ClientSetPlayerNetCode(previousNetCode)
-			*connected = previousConnection
+			legacy.SwapClientConnectionWord_69B828(previousConnection)
 		})
 		noxServer = &Server{Server: new(server.Server)}
 		noxServer.SetTickRate(30)
 		clear(legacyInputSlotFrames_62EFD8[:])
 		legacy.ClientSetPlayerNetCode(2)
-		*connected = 1
+		legacy.SwapClientConnectionWord_69B828(1)
 		var beats []int
 		legacy.ClientPlaySoundSpecial = func(id sound.ID, volume int) {
 			if id != sound.SoundHeartBeat {

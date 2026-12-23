@@ -6,7 +6,6 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -15,9 +14,8 @@ import (
 
 func TestServerImportantAcknowledgment_48FA25(t *testing.T) {
 	consoleCommandTestFlags(t)
-	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
-	previousConnected := *connected
-	t.Cleanup(func() { *connected = previousConnected })
+	previousConnected := legacy.ClientConnectionWord_43C700()
+	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 
 	queue := netlist.New()
 	queue.Init()
@@ -41,7 +39,7 @@ func TestServerImportantAcknowledgment_48FA25(t *testing.T) {
 			if tc.role == "host" {
 				noxflags.SetGame(noxflags.GameHost)
 			}
-			*connected = tc.connected
+			legacy.SwapClientConnectionWord_69B828(tc.connected)
 			queue.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 			timestamps := clientDatagramTimestamps48EA70{reconstructedFrame: 0x01020304}
 			if size := c.decodeClientPacket_48EA70(server.HostPlayerIndex, netmsg.MSG_IMPORTANT, tc.packet, &timestamps); size != tc.wantSize {

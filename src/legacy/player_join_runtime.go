@@ -38,7 +38,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 			ResetQuestPlayerStats_4D6000(player.PlayerUnit)
 		}
 	}
-	ClearObjectAliasTable_57B920(unsafe.Pointer(&player.ObjectAliases[0]))
+	clear(player.ObjectAliases[:]) // GAME.EXE 004DDFCD resets the joining player's table.
 	unit := player.PlayerUnit
 	setImportantRecipientMaskC(importantRecipientMaskC() | (uint32(1) << (uint32(index) & 31)))
 	position := unit.WorldPosition

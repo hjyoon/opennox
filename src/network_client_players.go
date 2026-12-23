@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/noxnet"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -32,7 +31,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 		c.Log.Error("cannot set player", "netcode", playerNetCode)
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		legacy.ClearObjectAliasTable_57B920(memmap.PtrOff(0x5D4594, clientObjectAliasTableOffset_6F8D58))
+		clear(clientObjectAliases_6F8D58[:]) // GAME.EXE 0048F6A5 resets remote aliases.
 	}
 	legacy.SetMapChangeFrame_6F9838(0)
 	noxPerfmon.serverFrameGapCount_853BA8 = 0

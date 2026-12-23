@@ -157,7 +157,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 	team.SetNameAndMode_418800("Harbor", 0)
 	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
 	acquired := memmap.PtrUint32(0x5D4594, 0x62F18C-0x5D4594)
-	aliases := memmap.Slice(0x5D4594, clientObjectAliasTableOffset_6F8D58-1)[:netalias.TableSize+2]
+	seedAlias := netalias.Entry{Code: 0xa7a7, TypeID: 0xa7a7, Deadline: 0xa7a7a7a7}
 	otherRNG := world.Rand.Other.Index()
 
 	for _, tc := range original.Cases {
@@ -177,8 +177,8 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			noxPerfmon.serverFrameGapCount_853BA8 = 29
 			noxPerfmon.rejectedServerTimestamps_85B474 = 5
 			noxPerfmon.clientRoundTripTime_85298C = 11 * time.Millisecond
-			for i := range aliases {
-				aliases[i] = 0xa7
+			for i := range clientObjectAliases_6F8D58 {
+				clientObjectAliases_6F8D58[i] = seedAlias
 			}
 			*connected = uint32(bool2int(tc.Connected == nil || *tc.Connected))
 			nox_game_playState_811372 = 3
@@ -330,13 +330,14 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			if reset != tc.ResetWords {
 				t.Errorf("map/gap/rejected/RTT = %v, want %v", reset, tc.ResetWords)
 			}
-			aliasByte := byte(0xa7)
+			wantAlias := seedAlias
 			if tc.Route == "identity" && !tc.Host {
-				aliasByte = 0
+				wantAlias = netalias.Entry{}
 			}
-			if aliases[0] != 0xa7 || aliases[len(aliases)-1] != 0xa7 ||
-				!bytes.Equal(aliases[1:len(aliases)-1], bytes.Repeat([]byte{aliasByte}, netalias.TableSize)) {
-				t.Error("join identity alias clear touched the wrong bytes")
+			for i, alias := range clientObjectAliases_6F8D58 {
+				if alias != wantAlias {
+					t.Fatalf("join identity left alias %d as %+v, want %+v", i, alias, wantAlias)
+				}
 			}
 		})
 	}

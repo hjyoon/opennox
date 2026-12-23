@@ -7,7 +7,6 @@ import (
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netalias"
 	"github.com/opennox/opennox/v1/internal/netlist"
@@ -259,19 +258,18 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 	}
 }
 
-// GAME.EXE 00494B16 and 00494B1D read the code and type from the PE32 alias table.
-const clientObjectAliasTableOffset_6F8D58 = 0x6F8D58 - 0x5D4594
-
-func updateStreamRuntimeAliasTable494A60() netalias.Table {
-	return memmap.Slice(0x5D4594, clientObjectAliasTableOffset_6F8D58)[:netalias.TableSize]
-}
+// GAME.EXE 00494B16 and 00494D28 resolve received object aliases from this table.
+var clientObjectAliases_6F8D58 [netalias.Count]netalias.Entry
 
 func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data []byte) int {
-	table := updateStreamRuntimeAliasTable494A60()
 	return handleUpdateStreamNative494A60(data, updateStreamHooks494A60{
-		frame:       c.Server.Frame,
-		lookupAlias: table.Lookup,
-		storeAlias:  table.Store,
+		frame: c.Server.Frame,
+		lookupAlias: func(alias byte) netalias.Entry {
+			return clientObjectAliases_6F8D58[alias]
+		},
+		storeAlias: func(alias byte, entry netalias.Entry) {
+			clientObjectAliases_6F8D58[alias] = entry
+		},
 		sendAlias: func(alias byte, entry netalias.Entry) {
 			var packet [10]byte
 			packet[0] = byte(netmsg.MSG_NEW_ALIAS)

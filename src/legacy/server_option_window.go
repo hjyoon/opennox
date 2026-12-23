@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -21,6 +20,10 @@ const (
 	serverOptionScoreLimitID       = 10134
 	serverOptionTimeLimitID        = 10135
 	serverOptionResetRulesButtonID = 10141
+	serverOptionGoButtonID         = 10145
+	serverOptionCancelButtonID     = 10146
+	serverOptionOKButtonID         = 10149
+	serverOptionTeamPanelID        = 10199
 )
 
 var serverOptionsWindowFiles_5A6AE0 = serverOptionWindowFiles{regular: "servopts.wnd", tall: "lservopt.wnd"}
@@ -60,7 +63,7 @@ func openServerOptionsWindow_457500() int {
 	children.mapList_6D3D74 = root.ChildByID(serverOptionMapListID)
 	children.mapListPanel_6D3D78 = root.ChildByID(10183)
 	children.matchSettingsPanel_6D3D7C = root.ChildByID(10197)
-	children.teamSettingsPanel_6D3D80 = root.ChildByID(10199)
+	children.teamSettingsPanel_6D3D80 = root.ChildByID(serverOptionTeamPanelID)
 	children.gamePanel_6D3D90 = root.ChildByID(10150)
 	children.scoreLimitEntry_6D3D88 = root.ChildByID(serverOptionScoreLimitID)
 	children.timeLimitEntry_6D3D8C = root.ChildByID(serverOptionTimeLimitID)
@@ -96,19 +99,7 @@ func openServerOptionsWindow_457500() int {
 		copyGameSettingsRecord_4165F0(0, 1)
 		selectGameSettingsRecord_4165D0(1)
 	} else {
-		team := root.ChildByID(serverOptionServerTabID)
-		team.SetLocalizedText(func() string {
-			return alloc.GoString16(loadLocalizedString("servopts.wnd:teams", serverOptionsStringsFile))
-		})
-		teamTooltip := func() string {
-			return alloc.GoString16(loadLocalizedString("servopts.wnd:TeamTT", serverOptionsStringsFile))
-		}
-		sm := GetClient().Cli().Strings()
-		team.DrawData().SetTooltip(sm, teamTooltip())
-		team.TrackTextSources(sm, gui.TextSources{Tooltip: teamTooltip})
-		root.ChildByID(10149).SetHidden(false)
-		children.teamSettingsPanel_6D3D80.SetHidden(true)
-		hideServerOptionRange(root, 10145, 10146, true)
+		configureGuestServerOptionControls_45790D()
 	}
 	if legacyWords.serverOptionRulesNeedInit_5A6A78 != 0 {
 		if SoloQuestSelectionWord_4D6F30() != 0 || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
@@ -119,6 +110,26 @@ func openServerOptionsWindow_457500() int {
 	}
 	legacyWords.serverOptionRulesNeedInit_5A6A78 = 0
 	return 1
+}
+
+// configureGuestServerOptionControls_45790D labels the Teams tab, then shows
+// the guest buttons in the current options window. GAME.EXE PE32 offset 0x5790D.
+func configureGuestServerOptionControls_45790D() {
+	tab := serverOptionChild(serverWindows.options, serverOptionServerTabID)
+	caption := func() string {
+		return GetServer().S().OriginalLocalizedText_40F1D0("servopts.wnd:teams", serverOptionsStringsFile)
+	}
+	tab.DispatchWindowMessage(&gui.StaticTextSetText{Str: caption(), Val: -1})
+	tooltip := func() string {
+		return GetServer().S().OriginalLocalizedText_40F1D0("servopts.wnd:TeamTT", serverOptionsStringsFile)
+	}
+	text := tooltip()
+	catalog := GetClient().Cli().Strings()
+	tab.DrawData().SetTooltip(catalog, text)
+	tab.TrackTextSources(catalog, gui.TextSources{Caption: caption, Tooltip: tooltip})
+	serverOptionChild(serverWindows.options, serverOptionOKButtonID).Show()
+	serverOptionChildren.teamSettingsPanel_6D3D80.Hide()
+	hideServerOptionRange(serverWindows.options, serverOptionGoButtonID, serverOptionCancelButtonID, true)
 }
 
 func installServerOptionTooltip(win *gui.Window, show func(flags uint32)) {

@@ -1,0 +1,306 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:CTF": [
+      "Flags"
+    ],
+    "guiserv.c:Arena": [
+      "Arena"
+    ],
+    "guiserv.c:Highlander": [
+      "Elimination"
+    ],
+    "guiserv.c:KotR": [
+      "King"
+    ],
+    "guiserv.c:Flagball": [
+      "Flagball"
+    ],
+    "guiserv.c:Quest": [
+      "Quest"
+    ],
+    "Noxworld.c:Chat": [
+      "Chat"
+    ],
+    "guiserv.c:SettingsMsg": [
+      "Map"
+    ],
+    "guiserv.c:GameType": [
+      "Game Type"
+    ],
+    "guiserv.c:GameTypeIs": [
+      "Mode %s"
+    ],
+    "guiserv.c:GoMessage": [
+      "Go"
+    ],
+    "guiserv.c:OptsMessage": [
+      "Options"
+    ],
+    "guiserv.c:NumTeamsMsg": [
+      "Teams %u"
+    ],
+    "Servopts.wnd:KillLimit": [
+      "Kill Limit"
+    ],
+    "Servopts.wnd:CaptureLimit": [
+      "Capture Limit"
+    ],
+    "Servopts.wnd:DeathLimit": [
+      "Death Limit"
+    ],
+    "Servopts.wnd:Ladder": [
+      "Ladder"
+    ],
+    "Servopts.wnd:Individual": [
+      "Individual"
+    ],
+    "Servopts.wnd:Clan": [
+      "Clan"
+    ],
+    "WindowDir:Empty": [
+      ""
+    ],
+    "servopts.wnd:teams": [
+      "Teams"
+    ],
+    "servopts.wnd:TeamTT": [
+      "See the teams currently in the game"
+    ],
+    "gamewin.c:TooltipTooLong": [
+      "Short tooltip"
+    ]
+  },
+  "cases": [
+    {
+      "name": "regular guest controls",
+      "fontHeight": 10,
+      "connection": 2,
+      "resource": "servopts.wnd",
+      "result": 1,
+      "catalogOverrides": {},
+      "missingStrings": [],
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "a",
+      "state": {
+        "a": {
+          "title": "Teams",
+          "tooltip": "See the teams currently in the game",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        },
+        "b": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10149
+          ]
+        }
+      }
+    },
+    {
+      "name": "root changes during map refresh",
+      "fontHeight": 10,
+      "connection": 2,
+      "swapOn": "a:clear",
+      "resource": "servopts.wnd",
+      "result": 1,
+      "catalogOverrides": {},
+      "missingStrings": [],
+      "messages": [
+        {
+          "window": "b",
+          "text": "Teams",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "b",
+      "state": {
+        "a": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10149
+          ]
+        },
+        "b": {
+          "title": "Teams",
+          "tooltip": "See the teams currently in the game",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        }
+      }
+    },
+    {
+      "name": "root changes during Teams caption",
+      "fontHeight": 10,
+      "connection": 1,
+      "swapOn": "a:teams",
+      "resource": "servopts.wnd",
+      "result": 1,
+      "catalogOverrides": {},
+      "missingStrings": [],
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "b",
+      "state": {
+        "a": {
+          "title": "Teams",
+          "tooltip": "See the teams currently in the game",
+          "hidden": [
+            10149
+          ]
+        },
+        "b": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing Teams translations use their original keys",
+      "fontHeight": 10,
+      "connection": 2,
+      "missing": true,
+      "resource": "servopts.wnd",
+      "result": 1,
+      "catalogOverrides": {},
+      "missingStrings": [
+        "servopts.wnd:teams",
+        "servopts.wnd:TeamTT"
+      ],
+      "messages": [
+        {
+          "window": "a",
+          "text": "servopts.wnd:teams",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "a",
+      "state": {
+        "a": {
+          "title": "servopts.wnd:teams",
+          "tooltip": "servopts.wnd:TeamTT",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        },
+        "b": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10149
+          ]
+        }
+      }
+    },
+    {
+      "name": "wide layout keeps a 63-unit tooltip",
+      "fontHeight": 14,
+      "connection": 2,
+      "tooltipSize": 63,
+      "resource": "lservopt.wnd",
+      "result": 1,
+      "catalogOverrides": {
+        "servopts.wnd:TeamTT": [
+          "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        ]
+      },
+      "missingStrings": [],
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "a",
+      "state": {
+        "a": {
+          "title": "Teams",
+          "tooltip": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        },
+        "b": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10149
+          ]
+        }
+      }
+    },
+    {
+      "name": "caption truncates and overlong tooltip uses fallback",
+      "fontHeight": 14,
+      "connection": 2,
+      "tooltipSize": 64,
+      "longCaption": true,
+      "resource": "lservopt.wnd",
+      "result": 1,
+      "catalogOverrides": {
+        "servopts.wnd:teams": [
+          "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+        ],
+        "servopts.wnd:TeamTT": [
+          "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+        ]
+      },
+      "missingStrings": [],
+      "messages": [
+        {
+          "window": "a",
+          "text": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+          "value": 4294967295
+        }
+      ],
+      "currentRoot": "a",
+      "state": {
+        "a": {
+          "title": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+          "tooltip": "Short tooltip",
+          "hidden": [
+            10145,
+            10146,
+            10199
+          ]
+        },
+        "b": {
+          "title": "Server",
+          "tooltip": "Server setup",
+          "hidden": [
+            10149
+          ]
+        }
+      }
+    }
+  ]
+}

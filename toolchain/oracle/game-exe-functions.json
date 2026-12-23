@@ -4333,6 +4333,13 @@
       "purpose": "Selects the Gameplay Controls window file by language and the default font height before calling the WND loader."
     },
     {
+      "name": "configureGuestServerOptionControls_45790D",
+      "address": "0x0045790D",
+      "size": 161,
+      "sha256": "bc3df4d8aee9dd0c65df872712edc38735bb664131d77ed8db4f55d6fe7eb9cd",
+      "purpose": "Sends the Teams caption to the current guest tab and sets its tooltip. Reloads the current root to show OK and hide Go and Cancel, and hides the current team settings panel. PE32 file offset 0x5790D."
+    },
+    {
       "name": "sizeServerOptionModeList_457A10",
       "address": "0x00457A10",
       "size": 142,

@@ -56,9 +56,9 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 		SetServerOptionsDirty_459D50(1)
 	case serverOptionResetRulesButtonID:
 		resetSelectedServerMapRules_459700()
-	case 10145:
+	case serverOptionGoButtonID:
 		applyServerOptionsFromWindow()
-	case 10146:
+	case serverOptionCancelButtonID:
 		settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			if int16(settings.GameFlags) < 0 {
@@ -67,7 +67,7 @@ func pressServerOptionButton_45878B(button *gui.Window) {
 			settings.GameFlags &= 0x3fff
 		}
 		closeServerOptionsWindow_4597E0(false)
-	case 10149:
+	case serverOptionOKButtonID:
 		closeServerOptionsWindow_4597E0(false)
 	case 10152:
 		openAdvancedServerOptions((*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(1)))

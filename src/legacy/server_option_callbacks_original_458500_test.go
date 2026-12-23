@@ -49,6 +49,12 @@ type serverOptionWindowBindings struct {
 	Panels, TooltipIDs                 []uint
 }
 
+type serverOptionWindowTestGUI struct {
+	gui      *gui.GUI
+	tabWidth int
+	dim      [4]int
+}
+
 func TestServerOptionCallbacksOriginal458500(t *testing.T) {
 	// The original capture executes frame positioning, hit testing, capture
 	// release, Escape dispatch and the two cursor tooltip callbacks.
@@ -188,6 +194,43 @@ func TestServerOptionCallbacksOriginal458500(t *testing.T) {
 
 func testServerOptionWindowBindings(t *testing.T, fixture serverOptionWindowBindings, catalog map[string][]string) {
 	t.Helper()
+	state := setupServerOptionWindowTest(t, fixture, catalog)
+	if result := openServerOptionsWindow_457500(); result != 1 || serverWindows.options == nil {
+		t.Fatalf("opening Gameplay Controls returned %d without a window", result)
+	}
+	root := serverWindows.options
+	if got, want := root.Offs(), image.Pt(fixture.Position[0], fixture.Position[1]); got != want || state.tabWidth != fixture.TabWidth {
+		t.Errorf("window position and tab width = %v, %d, want %v, %d", got, state.tabWidth, want, fixture.TabWidth)
+	}
+	for _, id := range append([]uint{root.ID()}, fixture.Panels...) {
+		win := root
+		if id != root.ID() {
+			win = root.ChildByID(id)
+			if win.DrawData().Window != root {
+				t.Errorf("panel %d has the wrong message owner", id)
+			}
+		}
+		if reply := win.DispatchWindowMessage(gui.WindowInit{}); reply == nil || reply.EventRespC() != 1 {
+			t.Errorf("control %d did not dispatch its options message", id)
+		}
+	}
+	for _, id := range fixture.TooltipIDs {
+		win := root.ChildByID(id)
+		if !win.HasTooltip() || win.TooltipFuncPtr != nil {
+			t.Errorf("control %d does not have a direct Go tooltip", id)
+		}
+	}
+	root.Draw()
+	if want := [4]int{fixture.Position[0], fixture.Position[1] + 25, fixture.Size[0], fixture.Size[1] - 25}; state.dim != want {
+		t.Errorf("draw callback dim area = %v, want %v", state.dim, want)
+	}
+	if reply := root.DispatchInputEvent(gui.AsWindowEvent(gui.EventKeyPress, 1, gui.KeyReleaseWord)); reply == nil || reply.EventRespC() != 1 {
+		t.Error("Escape release did not reach the window input callback")
+	}
+}
+
+func setupServerOptionWindowTest(t *testing.T, fixture serverOptionWindowBindings, catalog map[string][]string) *serverOptionWindowTestGUI {
+	t.Helper()
 	world := useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, catalog))
 	oldClient, oldLoader, oldImage := GetClient, Nox_new_window_from_file, Nox_xxx_gLoadImg
 	oldWindows, oldChildren, oldName := *serverWindows, serverOptionChildren, serverOptionsNameEntry_6D3D84
@@ -224,11 +267,10 @@ func testServerOptionWindowBindings(t *testing.T, fixture serverOptionWindowBind
 
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
-	var tabWidth int
-	var dim [4]int
+	state := &serverOptionWindowTestGUI{gui: g}
 	mouse := image.Point{}
-	render := serverOptionCallbackTestRender{fontHeight: fixture.FontHeight, tabWidth: &tabWidth, dim: func(x, y, w, h int) {
-		dim = [4]int{x, y, w, h}
+	render := serverOptionCallbackTestRender{fontHeight: fixture.FontHeight, tabWidth: &state.tabWidth, dim: func(x, y, w, h int) {
+		state.dim = [4]int{x, y, w, h}
 	}}
 	GetClient = func() Client {
 		return serverOptionCallbackTestClient{clientMeterWindowTestClient{front: &client.Client{GUI: g, Server: world}, render: render}, &mouse}
@@ -246,36 +288,5 @@ func testServerOptionWindowBindings(t *testing.T, fixture serverOptionWindowBind
 		}
 		return root
 	}
-	if result := openServerOptionsWindow_457500(); result != 1 || serverWindows.options == nil {
-		t.Fatalf("opening Gameplay Controls returned %d without a window", result)
-	}
-	root := serverWindows.options
-	if got, want := root.Offs(), image.Pt(fixture.Position[0], fixture.Position[1]); got != want || tabWidth != fixture.TabWidth {
-		t.Errorf("window position and tab width = %v, %d, want %v, %d", got, tabWidth, want, fixture.TabWidth)
-	}
-	for _, id := range append([]uint{root.ID()}, fixture.Panels...) {
-		win := root
-		if id != root.ID() {
-			win = root.ChildByID(id)
-			if win.DrawData().Window != root {
-				t.Errorf("panel %d has the wrong message owner", id)
-			}
-		}
-		if reply := win.DispatchWindowMessage(gui.WindowInit{}); reply == nil || reply.EventRespC() != 1 {
-			t.Errorf("control %d did not dispatch its options message", id)
-		}
-	}
-	for _, id := range fixture.TooltipIDs {
-		win := root.ChildByID(id)
-		if !win.HasTooltip() || win.TooltipFuncPtr != nil {
-			t.Errorf("control %d does not have a direct Go tooltip", id)
-		}
-	}
-	root.Draw()
-	if want := [4]int{fixture.Position[0], fixture.Position[1] + 25, fixture.Size[0], fixture.Size[1] - 25}; dim != want {
-		t.Errorf("draw callback dim area = %v, want %v", dim, want)
-	}
-	if reply := root.DispatchInputEvent(gui.AsWindowEvent(gui.EventKeyPress, 1, gui.KeyReleaseWord)); reply == nil || reply.EventRespC() != 1 {
-		t.Error("Escape release did not reach the window input callback")
-	}
+	return state
 }

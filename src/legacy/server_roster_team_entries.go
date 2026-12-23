@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"slices"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -93,8 +94,8 @@ func removeServerRosterTeam_456EA0(name *uint16) int {
 		return 0
 	}
 	if index := findServerRosterTeam_456F10(name, true); index >= 0 {
-		ownedServerWindowEvent(list, 16404, 0, 0)
-		ownedServerWindowEvent(list, 16398, uintptr(index), 0)
+		ownedServerWindowEvent(list, gui.EventListGetSelection, 0, 0)
+		ownedServerWindowEvent(list, gui.EventListDeleteItem, uintptr(index), 0)
 	}
 	return refreshServerRoster_456500()
 }
@@ -105,7 +106,8 @@ func findServerRosterTeam_456F10(name *uint16, remove bool) int {
 	}
 	index := 0
 	for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
-		if entry := (*serverRosterTeamEntry)(unsafe.Pointer(node)); compareLegacyStringWide(&entry.teamName[0], name) == 0 {
+		entry := (*serverRosterTeamEntry)(unsafe.Pointer(node))
+		if matchesServerRosterTeamName_456F32(entry.teamName[:], name) {
 			if remove {
 				accessListNativeRemove416720(node)
 				g2ServerRelease(unsafe.Pointer(node))
@@ -115,6 +117,26 @@ func findServerRosterTeam_456F10(name *uint16, remove bool) int {
 		index++
 	}
 	return -1
+}
+
+// 00456F32 tokenizes only the stored name. The incoming lookup name stays whole.
+func matchesServerRosterTeamName_456F32(stored []uint16, name *uint16) bool {
+	isSeparator := func(unit uint16) bool {
+		return unit == ' ' || unit == '\t' || unit == '\n' || unit == '\r'
+	}
+	stored = stored[:alloc.StrLenS(stored)]
+	for len(stored) != 0 && isSeparator(stored[0]) {
+		stored = stored[1:]
+	}
+	if len(stored) == 0 {
+		return false
+	}
+	if end := slices.IndexFunc(stored, isSeparator); end >= 0 {
+		stored = stored[:end]
+	}
+	var token [len(serverRosterTeamEntry{}.teamName) + 1]uint16
+	copy(token[:], stored)
+	return compareLegacyStringWide(&token[0], name) == 0
 }
 
 func ResetServerRosterTeams_456FA0() { resetServerRosterTeams_456FA0() }
@@ -138,8 +160,10 @@ func refreshServerRoster_456500() int {
 	if players == nil || teams == nil {
 		return 0
 	}
-	ownedServerWindowEvent(players, 16399, 0, 0)
-	ownedServerWindowEvent(teams, 16399, 0, 0)
+	ownedServerWindowEvent(players, gui.EventListClear, 0, 0)
+	ownedServerWindowEvent(teams, gui.EventListClear, 0, 0)
+	// GAME.EXE clears the visible lists here. Clear the backing lists too so
+	// repeated refreshes keep one record per displayed entry.
 	clearServerRosterList(&serverRoster.players)
 	clearServerRosterList(&serverRoster.teams)
 	serverWindows.joinTeam.SetEnabled(false)

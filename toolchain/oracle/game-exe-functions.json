@@ -4200,6 +4200,13 @@
       "purpose": "the contiguous PE32 server-player GUI cluster covering window and callback setup, two adjacent 12-byte list heads, player and team 72-byte records, draw and event handlers, local assignment, list mutation, color updates, the no-op 00457340 stub, team-ID remapping, and refresh through 004573AF"
     },
     {
+      "name": "refreshServerRoster_456500",
+      "address": "0x00456500",
+      "size": 311,
+      "sha256": "b88754a8e1a18d779212431964ff5ac66034796b1acc745cbac37b62787910e6",
+      "purpose": "Clears the visible lists, disables the team actions, appends current team and player rows, skips the dedicated host, and sets list availability for Quest."
+    },
+    {
       "name": "drawServerRoster_456640",
       "address": "0x00456640",
       "size": 381,
@@ -4219,6 +4226,27 @@
       "size": 84,
       "sha256": "8718dfaeefbb9bfb50517b1797f0dcf3689df50bee7bb0f571029fa6f3171d13",
       "purpose": "Reads the selected UTF-16 row from the current roster and returns the leading team-name token."
+    },
+    {
+      "name": "removeServerRosterTeam_456EA0",
+      "address": "0x00456EA0",
+      "size": 97,
+      "sha256": "a1f86240490dc5ac6818bb2abd5078c6ec76cd502efeee1a641ef0cee838e26f",
+      "purpose": "Deletes the row for a matching cached team name and refreshes the roster even when the lookup does not find a match."
+    },
+    {
+      "name": "findServerRosterTeam_456F10",
+      "address": "0x00456F10",
+      "size": 138,
+      "sha256": "8500cb83fbf6cac323c58d2aff02b62c5affc03749e5ea180a9a8032985da168",
+      "purpose": "Compares the first whitespace-delimited token of each cached UTF-16 team name with the full lookup name and can remove the first matching record."
+    },
+    {
+      "name": "updateServerRosterTeamName_457010",
+      "address": "0x00457010",
+      "size": 260,
+      "sha256": "80f8bf5cb2788ee1d8924c1151a452f0291ea81d2160dcb4bdb8423ba0e46629",
+      "purpose": "Reads the selected team row and replaces and reselects it without changing the cached roster record."
     },
     {
       "name": "serverRosterTeamColor_457120",

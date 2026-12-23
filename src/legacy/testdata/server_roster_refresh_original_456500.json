@@ -1,0 +1,641 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "refresh_twice",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 2,
+      "query": "",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3",
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "result": null,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue",
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "quest_roster_is_disabled",
+      "gameFlags": 4097,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": null,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "dedicated_host_is_skipped",
+      "gameFlags": 1,
+      "noRendering": true,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          1,
+          2
+        ]
+      ],
+      "result": null,
+      "playerNames": [
+        "Tanner"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "search_single_word",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "bLUE",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 1,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "search_uses_first_cached_word",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "rED",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 0,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "search_does_not_tokenize_query",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "rED Guard",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": -1,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "search_skips_leading_delimiters",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        " \tRed\nGuard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "red",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add: \tRed\nGuard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 0,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        " \tRed\nGuard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        " \tRed\nGuard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "search_splits_tabs",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red\tGuard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "red",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red\tGuard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 0,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red\tGuard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red\tGuard",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "find_first_duplicate_prefix",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Red Watch"
+      ],
+      "refreshes": 1,
+      "query": "red",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Red Watch:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 0,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Red Watch"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Red Watch"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "renamed_team_keeps_original_cached_lookup",
+      "gameFlags": 0,
+      "noRendering": false,
+      "worldNames": [
+        "Red",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "Gold",
+      "removeQuery": false,
+      "removedTeam": 0,
+      "rename": "Gold",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3",
+        "teams:selection",
+        "teams:delete:0",
+        "teams:insert_at:0",
+        "teams:add:Gold:7",
+        "teams:select:0"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": -1,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Gold",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "remove_cached_name_only",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "blue",
+      "removeQuery": true,
+      "removedTeam": 0,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": 1,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "remove_named_team_after_retirement",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "blue",
+      "removeQuery": false,
+      "removedTeam": 11,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3",
+        "teams:selection",
+        "teams:delete:1",
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": null,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Red Guard"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Red Guard"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "remove_multiword_team_relies_on_refresh",
+      "gameFlags": 1,
+      "noRendering": false,
+      "worldNames": [
+        "Red Guard",
+        "Blue"
+      ],
+      "refreshes": 1,
+      "query": "Red Guard",
+      "removeQuery": false,
+      "removedTeam": 7,
+      "rename": "",
+      "events": [
+        "players:clear",
+        "teams:clear",
+        "teams:add:Red Guard:7",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3",
+        "players:clear",
+        "teams:clear",
+        "teams:add:Blue:7",
+        "players:add:Tanner:3",
+        "players:add:Dedicated host:3"
+      ],
+      "countsAfterRefresh": [
+        [
+          2,
+          2
+        ]
+      ],
+      "result": null,
+      "playerNames": [
+        "Tanner",
+        "Dedicated host"
+      ],
+      "teamNames": [
+        "Blue"
+      ],
+      "cachedTeamNames": [
+        "Red Guard",
+        "Blue",
+        "Blue"
+      ],
+      "enabled": [
+        true,
+        true,
+        false,
+        false
+      ]
+    }
+  ]
+}

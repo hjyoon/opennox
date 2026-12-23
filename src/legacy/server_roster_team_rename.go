@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -27,28 +28,23 @@ func updateServerRosterTeamName_457010(team *server.Team, name *uint16) int32 {
 	if root == nil || team == nil || name == nil {
 		return 0
 	}
-	for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
-		if entry := (*serverRosterTeamEntry)(unsafe.Pointer(node)); entry.teamID == uint32(team.ID()) {
-			copyLegacyWide(&entry.teamName[0], name)
-			break
-		}
-	}
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	teams := serverOptionChild(root, serverRosterTeamListID)
 	if teams == nil {
 		return 0
 	}
-	selected := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
+	selected := int32(ownedServerWindowEvent(teams, gui.EventListGetSelection, 0, 0))
 	if selected < 0 {
 		return 0
 	}
 	var line [56]uint16
 	formatServerRosterTeamName(&line[0], name, team, settings)
 	row := uintptr(selected)
-	ownedServerWindowEvent(teams, 16398, row, 0)
-	ownedServerWindowEvent(teams, 16402, row, 0)
-	ownedServerWindowText(teams, 16397, unsafe.Pointer(&line[0]), uintptr(serverRosterTeamColor_457120(team)))
-	return int32(ownedServerWindowEvent(teams, 16403, row, 0))
+	// 00457010 updates the displayed row. 00456500 rebuilds the backing list.
+	ownedServerWindowEvent(teams, gui.EventListDeleteItem, row, 0)
+	ownedServerWindowEvent(teams, gui.EventListSetInsertIndex, row, 0)
+	ownedServerWindowText(teams, gui.EventListAddText, unsafe.Pointer(&line[0]), uintptr(serverRosterTeamColor_457120(team)))
+	return int32(ownedServerWindowEvent(teams, gui.EventListSetSelection, row, 0))
 }
 
 func renameServerRosterTeam_418CD0(team *server.Team, name *uint16) {

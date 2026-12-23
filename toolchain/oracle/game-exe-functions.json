@@ -12068,6 +12068,27 @@
       "purpose": "the contiguous PE32 advanced server-options host covering window construction, page selection, child-panel switching, event dispatch, teardown, and refresh through 004BDFCF"
     },
     {
+      "name": "initializeAdvancedServerOptions_4BDC70",
+      "address": "0x004BDC70",
+      "size": 160,
+      "sha256": "220fbe2781165c57be90631bae6e44155d37bbc7b804fe233e73163b3aae2646",
+      "purpose": "Selects the Rules tab for a host or disables Rules and selects Spells for a guest, copies the three allowance masks, then opens the selected tab."
+    },
+    {
+      "name": "openAdvancedServerTab_4BDD10",
+      "address": "0x004BDD10",
+      "size": 123,
+      "sha256": "1bf2178633bc4e84a80e5dd061aa1852b3799e25e47723745b3ca91075295ab5",
+      "purpose": "Opens the selected Rules, Spells, Weapons or Armor tab. Offers focus to the stored tab even when it is nil or the index does not select a new tab."
+    },
+    {
+      "name": "handleAdvancedServerOptionsEvent_4BDDB0",
+      "address": "0x004BDDB0",
+      "size": 334,
+      "sha256": "63f3d6cea29546bd93a041e4391accb7bf7aaea4b02c10bc1b2eaae14bc88160",
+      "purpose": "Plays the activation sound before dispatching by control ID. Destroys the previous tab before opening another and copies the filter masks when accepting the dialog."
+    },
+    {
       "name": "selectServerPerformanceWindowFile_4BDFD0",
       "address": "0x004BDFD0",
       "size": 76,

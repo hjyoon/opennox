@@ -1,0 +1,382 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "inputMasks": [
+    270544960,
+    2171757396,
+    305419896,
+    4294967295,
+    240,
+    1073807876,
+    33570817
+  ],
+  "cases": [
+    {
+      "name": "host initialization with unavailable Rules tab",
+      "action": "initialize",
+      "gameHost": true,
+      "result": 0,
+      "events": [
+        "load:rulelist.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 0,
+      "rulesEnabled": true,
+      "selected": [
+        true,
+        false
+      ],
+      "masks": [
+        270544960,
+        2171757396,
+        305419896,
+        4294967295,
+        240,
+        1073807876,
+        33570817
+      ]
+    },
+    {
+      "name": "guest initialization with unavailable Spells tab",
+      "action": "initialize",
+      "result": 0,
+      "events": [
+        "load:spelllst.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 1,
+      "rulesEnabled": false,
+      "selected": [
+        false,
+        true
+      ],
+      "masks": [
+        270544960,
+        2171757396,
+        305419896,
+        4294967295,
+        240,
+        1073807876,
+        33570817
+      ]
+    },
+    {
+      "name": "guest initialization with available Spells tab",
+      "action": "initialize",
+      "spellPanel": true,
+      "result": 0,
+      "events": [
+        "load:spelllst.wnd",
+        "focus:advanced:0",
+        "focus:spells:1",
+        "focus:advanced:1"
+      ],
+      "focus": "spells",
+      "panel": "spells",
+      "tabIndex": 1,
+      "rulesEnabled": false,
+      "selected": [
+        false,
+        true
+      ],
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        1073807876,
+        33570817
+      ]
+    },
+    {
+      "name": "Spells succeeds after replacing the prior tab",
+      "action": "activate",
+      "control": 10164,
+      "startTab": 2,
+      "oldPanel": true,
+      "spellPanel": true,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "destroy:old",
+        "load:spelllst.wnd",
+        "focus:advanced:0",
+        "focus:spells:1",
+        "focus:advanced:1"
+      ],
+      "focus": "spells",
+      "panel": "spells",
+      "tabIndex": 1,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "failed Spells tab clears focus after replacement",
+      "action": "activate",
+      "control": 10164,
+      "startTab": 3,
+      "oldPanel": true,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "destroy:old",
+        "load:spelllst.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 1,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "failed Weapons tab clears focus",
+      "action": "activate",
+      "control": 10165,
+      "startTab": 1,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "load:objlst.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 2,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "failed Armor tab clears focus",
+      "action": "activate",
+      "control": 10166,
+      "startTab": 2,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "load:objlst.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 3,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "failed Rules tab clears focus",
+      "action": "activate",
+      "control": 10167,
+      "startTab": 1,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "load:rulelist.wnd",
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 0,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "activation with no control still plays its sound",
+      "action": "activate",
+      "startTab": 1,
+      "oldPanel": true,
+      "result": 1,
+      "events": [
+        "sound:766:100"
+      ],
+      "focus": "advanced",
+      "panel": "old",
+      "tabIndex": 1,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "unmapped control plays sound without replacing the tab",
+      "action": "activate",
+      "control": 10163,
+      "startTab": 3,
+      "oldPanel": true,
+      "result": 1,
+      "events": [
+        "sound:766:100"
+      ],
+      "focus": "advanced",
+      "panel": "old",
+      "tabIndex": 3,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "focus event leaves the current tab",
+      "action": "focusEvent",
+      "startTab": 1,
+      "oldPanel": true,
+      "result": 1,
+      "events": [],
+      "focus": "advanced",
+      "panel": "old",
+      "tabIndex": 1,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "unknown tab index offers focus to existing panel",
+      "action": "openTab",
+      "startTab": 4,
+      "oldPanel": true,
+      "result": 0,
+      "events": [
+        "focus:advanced:0",
+        "focus:old:1"
+      ],
+      "focus": "old",
+      "panel": "old",
+      "tabIndex": 4,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "unknown tab with no panel clears focus",
+      "action": "openTab",
+      "startTab": 5,
+      "result": 0,
+      "events": [
+        "focus:advanced:0"
+      ],
+      "focus": "",
+      "panel": "",
+      "tabIndex": 5,
+      "rulesEnabled": true,
+      "selected": [
+        false,
+        false
+      ],
+      "masks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

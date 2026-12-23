@@ -43,10 +43,10 @@ func openAdvancedServerOptions(settings *server.GameSettingsRecord) int {
 		root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
 	}
 	GetClient().Cli().GUI.Focus(root)
-	return initializeAdvancedServerOptions(settings)
+	return initializeAdvancedServerOptions_4BDC70(settings)
 }
 
-func initializeAdvancedServerOptions(settings *server.GameSettingsRecord) int {
+func initializeAdvancedServerOptions_4BDC70(settings *server.GameSettingsRecord) int {
 	root := advancedServerWindow
 	if root == nil || settings == nil {
 		return 0
@@ -60,46 +60,42 @@ func initializeAdvancedServerOptions(settings *server.GameSettingsRecord) int {
 		advancedServerTabIndex = 1
 	}
 	applyServerFilterSettings(settings)
-	return openAdvancedServerTab()
+	return openAdvancedServerTab_4BDD10()
 }
 
-func openAdvancedServerTab() int {
-	root := advancedServerWindow
-	if root == nil {
+func openAdvancedServerTab_4BDD10() int {
+	if advancedServerWindow == nil {
 		return 0
 	}
-	var tab *gui.Window
 	switch advancedServerTabIndex {
 	case 0:
-		tab = openServerRuleList_4CEBA0(root, (*byte)(activeGameSettingsRecord_4165B0()))
+		settings := (*byte)(activeGameSettingsRecord_4165B0())
+		advancedServerTab = openServerRuleList_4CEBA0(advancedServerWindow, settings)
 	case 1:
-		tab = openServerSpellFilter(root)
+		advancedServerTab = openServerSpellFilter(advancedServerWindow)
 	case 2:
-		tab = openServerObjectFilters(root, 0x1000000)
+		advancedServerTab = openServerObjectFilters(advancedServerWindow, 0x1000000)
 	case 3:
-		tab = openServerObjectFilters(root, 0x2000000)
-	default:
-		return 0
+		advancedServerTab = openServerObjectFilters(advancedServerWindow, 0x2000000)
 	}
-	advancedServerTab = tab
-	if tab != nil {
-		GetClient().Cli().GUI.Focus(tab)
-	}
+	// GAME.EXE 004BDD37 and 004BDD84 pass the current tab even when it is nil.
+	GetClient().Cli().GUI.Focus(advancedServerTab)
 	return 0
 }
 
 func advancedServerOptionsEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if event.EventCode() != 16391 {
+	if event.EventCode() != gui.EventControlActivated {
 		return gui.RawEventResp(1)
 	}
 	first, _ := event.EventArgsC()
-	return gui.RawEventResp(handleAdvancedServerOptionsEvent(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(first))))
+	return gui.RawEventResp(handleAdvancedServerOptionsEvent_4BDDB0(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(first))))
 }
 
-func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
-	if event != 16391 || control == nil {
+func handleAdvancedServerOptionsEvent_4BDDB0(event int, control *gui.Window) int {
+	if event != gui.EventControlActivated {
 		return 1
 	}
+	// The native ID lookup treats a nil control as an unmatched ID.
 	id := control.ID()
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch {
@@ -116,7 +112,7 @@ func handleAdvancedServerOptionsEvent(event int, control *gui.Window) int {
 			advancedServerTab = nil
 		}
 		advancedServerTabIndex = uint32((id - 10163) % 4)
-		openAdvancedServerTab()
+		openAdvancedServerTab_4BDD10()
 	}
 	return 1
 }

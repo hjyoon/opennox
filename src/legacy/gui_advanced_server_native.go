@@ -21,11 +21,11 @@ func nox_xxx_loadAdvancedWnd_4BDC10(settings *C.int) C.int {
 
 //export sub_4BDC70
 func sub_4BDC70(settings *C.int) C.int {
-	return C.int(initializeAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
+	return C.int(initializeAdvancedServerOptions_4BDC70((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 //export sub_4BDD10
-func sub_4BDD10() C.int { return C.int(openAdvancedServerTab()) }
+func sub_4BDD10() C.int { return C.int(openAdvancedServerTab_4BDD10()) }
 
 //export sub_4BDDA0
 func sub_4BDDA0(win *nox_window, event C.int, control *nox_window, eventArg C.uintptr_t) C.int {
@@ -34,7 +34,7 @@ func sub_4BDDA0(win *nox_window, event C.int, control *nox_window, eventArg C.ui
 
 //export nox_xxx_windowAdvancedServProc_4BDDB0
 func nox_xxx_windowAdvancedServProc_4BDDB0(win *nox_window, event C.int, control *nox_window, eventArg C.uintptr_t) C.int {
-	return C.int(handleAdvancedServerOptionsEvent(int(event), asWindow(control)))
+	return C.int(handleAdvancedServerOptionsEvent_4BDDB0(int(event), asWindow(control)))
 }
 
 //export sub_4BDF30

@@ -2576,6 +2576,13 @@
       "purpose": "the exact five NOP alignment bytes after the join request sender"
     },
     {
+      "name": "handleNoxWorldPopupPointer_438C80",
+      "address": "0x00438C80",
+      "size": 329,
+      "sha256": "67ba12470006d7c87fb920fa4dcef65804789f28a8ad3a71effb8416082eb5b1",
+      "purpose": "Nox World draw callback with the expanded info popup hit bounds, selection cleanup, stack and focus order, adjacent popup handling, and host cursor selection"
+    },
+    {
       "name": "handleLobbyGameListPointer_438EF0",
       "address": "0x00438EF0",
       "size": 351,

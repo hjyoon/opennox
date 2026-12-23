@@ -699,7 +699,12 @@ func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
 	lo := origin.Sub(margin)
 	hi := origin.Add(info.Size()).Add(margin)
 	if mouse.X < lo.X || mouse.X > hi.X || mouse.Y < lo.Y || mouse.Y > hi.Y {
-		st.clearSelection()
+		info.Hide()
+		// GAME.EXE 00438D2A clears the selection while the hidden popup is still stacked.
+		st.list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(^uint32(0)), 0))
+		st.selected = -1
+		noxWorldClearSelectedServer()
+		info.StackPop()
 		st.root.Focus()
 	}
 }

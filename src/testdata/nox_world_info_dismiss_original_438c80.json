@@ -1,0 +1,232 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "x": 105,
+  "y": 77,
+  "width": 130,
+  "height": 120,
+  "port": 18590,
+  "cases": [
+    {
+      "name": "center",
+      "dx": 65,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "inclusive left margin",
+      "dx": -32,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "inclusive right margin",
+      "dx": 162,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "inclusive top margin",
+      "dx": 65,
+      "dy": -32,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "inclusive bottom margin",
+      "dx": 65,
+      "dy": 152,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "outside left",
+      "dx": -33,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [
+        {
+          "hidden": true,
+          "stacked": true,
+          "port": 18590
+        }
+      ],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": false,
+        "port": 0,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "outside right",
+      "dx": 163,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [
+        {
+          "hidden": true,
+          "stacked": true,
+          "port": 18590
+        }
+      ],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": false,
+        "port": 0,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "outside top",
+      "dx": 65,
+      "dy": -33,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [
+        {
+          "hidden": true,
+          "stacked": true,
+          "port": 18590
+        }
+      ],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": false,
+        "port": 0,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "outside bottom",
+      "dx": 65,
+      "dy": 153,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [
+        {
+          "hidden": true,
+          "stacked": true,
+          "port": 18590
+        }
+      ],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": false,
+        "port": 0,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "selection while joining",
+      "dx": 163,
+      "dy": 60,
+      "joining": true,
+      "initiallyHidden": false,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": false,
+        "stacked": true,
+        "focused": false,
+        "port": 18590,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "popup already hidden",
+      "dx": 163,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": true,
+      "rootFocusable": false,
+      "commands": [],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": false,
+        "port": 0,
+        "recordRetained": true
+      }
+    },
+    {
+      "name": "outside with a focusable root",
+      "dx": 163,
+      "dy": 60,
+      "joining": false,
+      "initiallyHidden": false,
+      "rootFocusable": true,
+      "commands": [
+        {
+          "hidden": true,
+          "stacked": true,
+          "port": 18590
+        }
+      ],
+      "final": {
+        "hidden": true,
+        "stacked": false,
+        "focused": true,
+        "port": 0,
+        "recordRetained": true
+      }
+    }
+  ]
+}

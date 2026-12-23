@@ -4,6 +4,7 @@ package cfixture
 #include <stdint.h>
 #include <stdlib.h>
 #include "GAME1.h"
+#include "GAME1_1.h"
 #include "native_fixture_alloc.h"
 _Static_assert(sizeof(int)==4 && sizeof(short)==2, "settings scalar ABI");
 typedef char* (*settings_index_fn)(int);
@@ -16,6 +17,7 @@ static int32_t game_settings_fixture_word(int entry,int32_t a,int32_t b){
  case 0x416580:return sub_416580();case 0x4165f0:return sub_4165F0(a,b);
  case 0x416650:return sub_416650();case 0x416690:sub_416690();return 0;
  case 0x4169c0:return sub_4169C0();
+ case 0x41d650:return sub_41D650();
  }abort();
 }
 static void* game_settings_fixture_pointer(int entry,int32_t a){

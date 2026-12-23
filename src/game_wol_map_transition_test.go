@@ -28,6 +28,7 @@ func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 	oldCycle := legacy.MapCycleEnabled_4D0D70()
 	settings := memmap.Slice(0x5D4594, legacy.GameSettingsRecordTableOffset_62F048)[:0x62F18C-0x62F048]
 	oldSettings := bytes.Clone(settings)
+	oldIndex, oldListing := legacy.ActiveGameSettingsIndex_416580(), legacy.WOLGameListingUpdatePending_416650()
 	questSelected := memmap.PtrUint32(0x5D4594, legacy.QuestModeSelectionOffset_750454)
 	oldQuestSelected := *questSelected
 	const arena = uint16(noxflags.GameModeArena)
@@ -46,6 +47,8 @@ func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 		copy(settings, oldSettings)
+		legacy.SetActiveGameSettingsIndex_62F17C(oldIndex)
+		legacy.SetWOLGameListingUpdatePending_62F188(int32(oldListing))
 		*questSelected = oldQuestSelected
 	})
 
@@ -55,7 +58,7 @@ func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameOnline | noxflags.GameModeArena | noxflags.GameSuddenDeath)
 	*questSelected = 0
-	setActiveGameSettingsIndex_62F17C(0)
+	legacy.SetActiveGameSettingsIndex_62F17C(0)
 	legacy.SetGameModeScoreLimit_409FB0(arena, 17)
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "user.rul"), []byte("[DEATHMATCH]\nCHANGE_SCORE_LIMIT\n"), 0600); err != nil {

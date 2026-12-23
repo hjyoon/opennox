@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -27,6 +28,48 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func checkWestwoodListingRepliesAgainstGAMEEXE(t *testing.T, account *xwis.Client) {
+	t.Helper()
+	var fixture struct {
+		SHA256  string `json:"game_exe_sha256"`
+		Replies []struct {
+			Before, Status, After uint32
+			ReplyID               uint32 `json:"reply_id"`
+			IDAfter               uint32 `json:"id_after"`
+		}
+	}
+	data, err := os.ReadFile("legacy/testdata/wol_game_settings_metadata_original.json")
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(data, &fixture))
+	require.Equal(t, "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a", fixture.SHA256)
+	require.Len(t, fixture.Replies, 45)
+
+	oldPending, oldID := legacy.WOLGameListingUpdatePending_416650(), getServerSettings().WOLGameID
+	t.Cleanup(func() {
+		legacy.ApplyWOLGameID_416670(oldID)
+		legacy.SetWOLGameListingUpdatePending_62F188(int32(oldPending))
+	})
+	for _, tc := range fixture.Replies {
+		legacy.ApplyWOLGameID_416670(0x2468ace1)
+		legacy.SetWOLGameListingUpdatePending_62F188(int32(tc.Before))
+		reply := discover.WestwoodRoundStartResult{ID: tc.ReplyID}
+		if tc.Status != 0 {
+			reply.Err = errors.New("test relay rejected STARTG")
+		}
+		result := make(chan discover.WestwoodRoundStartResult, 1)
+		result <- reply
+		s := &Server{srvReg: srvReg{westwood: westwoodMatch{account: account, pending: tc.Before != 0, reply: result}}}
+		s.receiveWestwoodRoundStart_40C670()
+		if pending, id := uint32(legacy.WOLGameListingUpdatePending_416650()), getServerSettings().WOLGameID; pending != tc.After || id != tc.IDAfter {
+			t.Fatalf("reply %#x/%#x with pending %#x produced %#x and ID %#x; original %#x and %#x",
+				tc.Status, tc.ReplyID, tc.Before, pending, id, tc.After, tc.IDAfter)
+		}
+		require.Nil(t, s.srvReg.westwood.reply)
+		require.Equal(t, tc.After != 0, s.srvReg.westwood.pending)
+		require.Equal(t, tc.Status == 0, s.srvReg.westwood.confirmedID)
+	}
+}
 
 func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 	if isDedicatedServer {
@@ -70,14 +113,13 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			oldAddress, oldServer, oldFlags := discover.LobbyServer, noxServer, noxflags.GetGame()
 			oldMode, oldID, oldSlots := legacy.ConnectionMode_43AF70(), getServerSettings().WOLGameID, legacyInputSlotFrames_62EFD8
 			oldLobby, oldXWIS := winWestwoodLobby, useXWIS
-			pending := memmap.PtrUint32(0x5D4594, 0x62F188-0x5D4594)
-			oldPending := *pending
+			oldPending := legacy.WOLGameListingUpdatePending_416650()
 			t.Cleanup(func() {
 				discover.LobbyServer, noxServer, legacyInputSlotFrames_62EFD8 = oldAddress, oldServer, oldSlots
 				winWestwoodLobby, useXWIS = oldLobby, oldXWIS
 				legacy.SetConnectionMode_43AF50(int(oldMode))
 				legacy.ApplyWOLGameID_416670(oldID)
-				*pending = oldPending
+				legacy.SetWOLGameListingUpdatePending_62F188(int32(oldPending))
 				noxflags.ResetGame()
 				noxflags.SetGame(oldFlags)
 			})
@@ -92,6 +134,11 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			}, westwoodProfile{Name: "TestNox", Token: "akMcGcIk"}, 0, westwoodChatOptions{})
 			require.NoError(t, session.err)
 			defer session.client.Close()
+			if tc.mode == noxflags.GameModeArena {
+				t.Run("original listing replies", func(t *testing.T) {
+					checkWestwoodListingRepliesAgainstGAMEEXE(t, session.client)
+				})
+			}
 			world := server.NewHigh(nil, nil, strman.New())
 			defer world.Close()
 			s := &Server{Server: world}
@@ -108,8 +155,9 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			require.NotNil(t, s.srvReg.srv)
 			legacy.ApplyWOLGameID_416670(17)
 			legacy.RequestWOLMapStart_41D650(1)
-			require.Zero(t, *pending)
+			require.Zero(t, legacy.WOLGameListingUpdatePending_416650())
 			legacy.RequestWOLMapStart_41D650(0)
+			require.Equal(t, 1, legacy.WOLGameListingUpdatePending_416650())
 			s.updateWOLMapTransitionState_4D29CF()
 			select {
 			case <-startSeen:
@@ -129,7 +177,7 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 				time.Sleep(time.Millisecond)
 			}
 			require.False(t, s.srvReg.westwood.pending, "did not receive STARTG")
-			require.Zero(t, *pending)
+			require.Zero(t, legacy.WOLGameListingUpdatePending_416650())
 			require.Equal(t, tc.id, getServerSettings().WOLGameID)
 			require.Equal(t, tc.id, memmap.Uint32(0x5D4594, tc.headerID-0x5D4594))
 			require.Equal(t, uint32(xwis.NoxProductSKU), memmap.Uint32(0x5D4594, tc.headerID+4-0x5D4594))

@@ -25,6 +25,11 @@ func (s *serverOptionsMapTestServer) SwitchMap(name string) { s.switchMap(name) 
 
 func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 	setGameSettingsFixtureConnectionMode(t)
+	oldIndex, oldListing := ActiveGameSettingsIndex_416580(), WOLGameListingUpdatePending_416650()
+	t.Cleanup(func() {
+		SetActiveGameSettingsIndex_62F17C(oldIndex)
+		SetWOLGameListingUpdatePending_62F188(int32(oldListing))
+	})
 	region, free := alloc.MakeHigh([]byte{}, 320)
 	defer free()
 	defer pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
@@ -92,7 +97,7 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 		if name != "war03d.map" {
 			t.Errorf("map callback got %q, want war03d.map", name)
 		}
-		if !slices.Equal(active, pending) || gameSettingsDWORD4161E0(371688) != 0 {
+		if !slices.Equal(active, pending) || ActiveGameSettingsIndex_416580() != 0 {
 			t.Error("map callback must see the applied settings")
 		}
 		if GoStringP(serverNamePtr_40A4C0()) != "Rules Host" {
@@ -104,8 +109,8 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 	}}
 	GetServer = func() Server { return bridge }
 
-	if result := sub_459150(); result != 0 || calls != 1 || gameSettingsDWORD4161E0(371688) != 1 {
-		t.Errorf("apply result=%d, map switches=%d, settings index=%d", result, calls, gameSettingsDWORD4161E0(371688))
+	if result := sub_459150(); result != 0 || calls != 1 || ActiveGameSettingsIndex_416580() != 1 {
+		t.Errorf("apply result=%d, map switches=%d, settings index=%d", result, calls, ActiveGameSettingsIndex_416580())
 	}
 	if statsSlot != 91 {
 		t.Fatal("an unrelated connection mode reset the Westwood input slot")

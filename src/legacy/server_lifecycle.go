@@ -75,7 +75,6 @@ func RefreshGameSettings_4161E0() { refreshGameSettings_4161E0() }
 func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
 	copyGameSettingsRecord_4165F0(int32(sourceIndex), int32(destinationIndex))
 }
-func WOLGameListingUpdatePending_416650() int { return int(wolGameListingUpdatePending_416650()) }
 func ResetServerSessionLatch_4D15C0() {
 	*memmap.PtrUint32(0x5d4594, serverSessionLatchOffset_74E670) = 0
 }

@@ -63,17 +63,17 @@ func TestTwoSettingsPointerDefaultInfo40A740(t *testing.T) {
 				}
 				twoSettingsPointerExtraSaveFlags40A740(t)
 				info := memmap.Slice(0x5d4594, 371380)[:58]
-				index := (*uint32)(memmap.PtrOff(0x5d4594, 371688))
-				saved, savedIndex := bytes.Clone(info), *index
-				defer func() { copy(info, saved); *index = savedIndex }()
-				*index, info[53] = 0, c.value
+				saved, savedIndex := bytes.Clone(info), ActiveGameSettingsIndex_416580()
+				defer func() { copy(info, saved); SetActiveGameSettingsIndex_62F17C(savedIndex) }()
+				SetActiveGameSettingsIndex_62F17C(0)
+				info[53] = c.value
 				noxflags.SetGame(c.flags)
 				before := bytes.Clone(info)
 				w := twoSettingsPointerFixturePointerWitness40A740(unsafe.Pointer(&info[0]))
 				if !w.Above4GiB || !w.Low32LosesBits || w.Native != uintptr(unsafe.Pointer(&info[0])) {
 					t.Fatal("actual C info blob has full native pointer identity")
 				}
-				if got := twoSettingsPointerExtraCall40A740(t, backend, 0x40a740); got != c.result || *index != 0 || !bytes.Equal(info, before) {
+				if got := twoSettingsPointerExtraCall40A740(t, backend, 0x40a740); got != c.result || ActiveGameSettingsIndex_416580() != 0 || !bytes.Equal(info, before) {
 					t.Fatalf("actual default InfoGetter/GameFlags got=%d want=%d", got, c.result)
 				}
 				t.Logf("TWO_SETTINGS_POINTER_DEFAULT_INFO_OK backend=%s control=%s observer=nil actual-info-cell=true actual-gameflags=true native-high=true helper-original-body-credit=0", backend, c.name)

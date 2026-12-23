@@ -106,7 +106,7 @@ func TestServerOptionApplyReadsMapBufferAtTransition459150(t *testing.T) {
 					},
 					switchMap: func(filename string) {
 						gotMap = filename
-						if index := activeGameSettingsIndex_416580(); index != 0 || live.NewGame != 0 {
+						if index := ActiveGameSettingsIndex_416580(); index != 0 || live.NewGame != 0 {
 							t.Errorf("map switch ran with settings index %d and New Game flag %d", index, live.NewGame)
 						}
 					},
@@ -119,10 +119,10 @@ func TestServerOptionApplyReadsMapBufferAtTransition459150(t *testing.T) {
 				t.Errorf("map switch received %q, want %q", gotMap, tc.wantMap)
 			}
 			if tc.wantMap == "" {
-				if timerCalls != 0 || activeGameSettingsIndex_416580() != tc.index || live.MapName() != "crypt" {
+				if timerCalls != 0 || ActiveGameSettingsIndex_416580() != tc.index || live.MapName() != "crypt" {
 					t.Fatal("applying an empty map changed the live options")
 				}
-			} else if timerCalls != 1 || activeGameSettingsIndex_416580() != 1 || live.MapName() != "inferno" {
+			} else if timerCalls != 1 || ActiveGameSettingsIndex_416580() != 1 || live.MapName() != "inferno" {
 				t.Fatal("the live record and timer were not applied before returning to the options record")
 			}
 		})

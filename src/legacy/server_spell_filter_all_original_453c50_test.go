@@ -79,7 +79,7 @@ func TestServerSpellFilterAllOriginal453C50(t *testing.T) {
 	probe := GetServer()
 	oldWindows, oldSound := *serverWindows, ClientPlaySoundSpecial
 	oldFlags, oldInternet, oldDirty := noxflags.GetGame(), InternetGameFlag_85B7B0(), ServerOptionsDirty_459D60()
-	oldRuleMode, oldIndex := legacyWords.mapRuleSectionMode_83C808, activeGameSettingsIndex_416580()
+	oldRuleMode, oldIndex := legacyWords.mapRuleSectionMode_83C808, ActiveGameSettingsIndex_416580()
 	live := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 	mask := serverSpellFilterMask_6D3984()
 	oldGameFlags, oldMask := live.GameFlags, *mask

@@ -148,7 +148,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 		clearGameSettingsDirty_4164F0()
 		return 0, nil
 	case 0x416580:
-		return uint32(activeGameSettingsIndex_416580()), nil
+		return uint32(ActiveGameSettingsIndex_416580()), nil
 	case 0x4165b0:
 		return 0, activeGameSettingsRecord_4165B0()
 	case 0x4165d0:
@@ -160,7 +160,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 	case 0x416640:
 		return 0, serverSettingsAddress_416640()
 	case 0x416650:
-		return uint32(wolGameListingUpdatePending_416650()), nil
+		return uint32(WOLGameListingUpdatePending_416650()), nil
 	case 0x416690:
 		PublishUpdatedWOLRules_416690()
 		return 0, nil
@@ -190,8 +190,16 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 		t.Fatal("initial512")
 	}
 	copy(window, initial)
+	// The captured C window starts at offset 371300 in the legacy blob.
+	const activeIndexOffset, listingPendingOffset = 371688 - 371300, 371700 - 371300
+	oldIndex, oldPending := ActiveGameSettingsIndex_416580(), WOLGameListingUpdatePending_416650()
+	t.Cleanup(func() {
+		SetActiveGameSettingsIndex_62F17C(oldIndex)
+		SetWOLGameListingUpdatePending_62F188(int32(oldPending))
+	})
+	SetActiveGameSettingsIndex_62F17C(int32(binary.LittleEndian.Uint32(initial[activeIndexOffset:])))
+	SetWOLGameListingUpdatePending_62F188(int32(binary.LittleEndian.Uint32(initial[listingPendingOffset:])))
 	if in.Entry == 0x4169c0 {
-		// The captured C region starts at offset 371300 in the legacy blob.
 		const acquiredOffset = 371704 - 371300
 		old := ClientGameSettingsAcquired_4169C0()
 		t.Cleanup(func() { SetClientGameSettingsAcquired_4169D0(old) })
@@ -290,6 +298,13 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 			}
 		}
 	}
+	if wantIndex := int32(binary.LittleEndian.Uint32(after[activeIndexOffset:])); ActiveGameSettingsIndex_416580() != wantIndex {
+		t.Fatalf("selected index %#x, original %#x", uint32(ActiveGameSettingsIndex_416580()), uint32(wantIndex))
+	}
+	if wantPending := int32(binary.LittleEndian.Uint32(after[listingPendingOffset:])); int32(WOLGameListingUpdatePending_416650()) != wantPending {
+		t.Fatalf("listing pending %#x, original %#x", uint32(WOLGameListingUpdatePending_416650()), uint32(wantPending))
+	}
+	copy(after[activeIndexOffset:activeIndexOffset+4], initial[activeIndexOffset:activeIndexOffset+4])
 	if !bytes.Equal(window, after) || binary.LittleEndian.Uint32(db[16:20]) != want.Dirty || !reflect.DeepEqual(trace, want.Trace) {
 		t.Fatalf("full-window/dirty/service order mismatch\ntrace %v\nwant %v", trace, want.Trace)
 	}
@@ -345,10 +360,13 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 	cell := (*uint32)(gameSettingsActualDirtyCell4161E0())
 	old := *cell
 	oldAcquired := ClientGameSettingsAcquired_4169C0()
+	oldIndex, oldPending := ActiveGameSettingsIndex_416580(), WOLGameListingUpdatePending_416650()
 	t.Cleanup(func() {
 		copy(window, before)
 		*cell = old
 		SetClientGameSettingsAcquired_4169D0(oldAcquired)
+		SetActiveGameSettingsIndex_62F17C(oldIndex)
+		SetWOLGameListingUpdatePending_62F188(int32(oldPending))
 	})
 	if unsafe.Pointer(cell) == memmap.PtrOff(0x5d4594, 371692) {
 		t.Fatal("C dirty owner replaced by memmap shadow")
@@ -360,13 +378,16 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 			if *cell != 0 {
 				t.Fatal("actual C dirty owner clear")
 			}
+			shadow := memmap.PtrUint32(0x5d4594, 371688)
+			*shadow = 0x5aa11370
 			_, p := gameSettingsCall4161E0(backend, gameSettingsInput4161E0{Entry: 0x4165d0, Args: [2]int32{1, 0}, ReturnKind: "pointer"})
-			if p != memmap.PtrOff(0x5d4594, 371438) || *memmap.PtrUint32(0x5d4594, 371688) != 1 {
+			if p != memmap.PtrOff(0x5d4594, 371438) || ActiveGameSettingsIndex_416580() != 1 || *shadow != 0x5aa11370 {
 				t.Fatal("actual index58 and pointer")
 			}
-			gameSettingsPutDWORD4161E0(371700, 0x80000100)
+			pending := uint32(0x80000100)
+			SetWOLGameListingUpdatePending_62F188(int32(pending))
 			w, _ := gameSettingsCall4161E0(backend, gameSettingsInput4161E0{Entry: 0x416650})
-			if w != 0x80000100 {
+			if w != pending {
 				t.Fatal("full DWORD getter")
 			}
 			SetClientGameSettingsAcquired_4169D0(0xffffffff)
@@ -392,9 +413,18 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 		})
 	}
 }
+
+func TestWOLListingRequestNativeReturn41D650(t *testing.T) {
+	checkWOLListingRequestsAgainstGAMEEXE(t, func() int {
+		return int(cfixture.GameSettingsFixtureWord4161E0(0x41d650, 0, 0))
+	})
+}
+
 func TestGameSettingsNativePinnedGoHeap4161E0(t *testing.T) {
 	for _, backend := range []string{"Go", "C"} {
 		t.Run(backend, func(t *testing.T) {
+			oldIndex := ActiveGameSettingsIndex_416580()
+			t.Cleanup(func() { SetActiveGameSettingsIndex_62F17C(oldIndex) })
 			block := new([640]byte)
 			dirty := new([12]uint32)
 			name := new([32]byte)
@@ -425,7 +455,7 @@ func TestGameSettingsNativePinnedGoHeap4161E0(t *testing.T) {
 			if p != unsafe.Pointer(&block[202]) {
 				t.Fatal("pinned full native interior return")
 			}
-			if binary.LittleEndian.Uint32(block[452:456]) != 1 {
+			if ActiveGameSettingsIndex_416580() != 1 || binary.LittleEndian.Uint32(block[452:456]) != 0 {
 				t.Fatal("pinned active index DWORD")
 			}
 			for i, v := range block {

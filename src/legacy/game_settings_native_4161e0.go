@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	ActiveGameSettingsIndexOffset_62F17C      = 371688 // GAME.EXE 0x4165D4 stores the selected settings index.
 	activeGameSettingsServerNameOffset_62F051 = 371389 // GAME.EXE 0x416330 addresses the active record's server name.
 	activeGameSettingsSpellMaskOffset_62F060  = 371404 // GAME.EXE 0x416438 compares the five spell allowance words.
 	activeGameSettingsWeaponMaskOffset_62F074 = 371424 // GAME.EXE 0x4164A4 reads the copied weapon allowance bytes.
@@ -27,6 +26,8 @@ const (
 
 const GameSettingsRecordTableOffset_62F048 = uintptr(0x62F048 - 0x5D4594)
 const GameSettingsRecordSizePE32 = uintptr(server.SettingsRecordSizePE32)
+
+var activeGameSettingsIndex_62F17C int32
 
 // GAME.EXE 00416262 (PE32 file offset 0x16262) masks bit 4 for the publication change check.
 const publishedResolutionCompareMask_416262 = 0xEF
@@ -250,22 +251,38 @@ func refreshGameSettings_4161E0() int32 {
 	return 1
 }
 func clearGameSettingsDirty_4164F0() { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
-func activeGameSettingsIndex_416580() int32 {
-	return int32(gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C))
+func ActiveGameSettingsIndex_416580() int32 {
+	return activeGameSettingsIndex_62F17C
 }
 
-// Unsigned index math wraps in uint32. Signed overflow has no C-defined
-// equivalence claim; deterministic int32 offsets never narrow native pointers.
+func SetActiveGameSettingsIndex_62F17C(index int32) {
+	activeGameSettingsIndex_62F17C = index
+}
+
+// GAME.EXE 00416590 multiplies the index by the 58-byte stride in 32 bits.
+func gameSettingsRecordOffset_416590(index int32) uintptr {
+	offset := uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*uint32(index)
+	return uintptr(int64(int32(offset)))
+}
+
+func gameSettingsRecordPointer_416590(index int32) unsafe.Pointer {
+	return memmap.PtrOff(0x5D4594, gameSettingsRecordOffset_416590(index))
+}
+
+// GameSettingsRecord_416590 resolves a PE32 table index with native pointer width.
+func GameSettingsRecord_416590(index int32) *server.GameSettingsRecord {
+	return memmap.PtrT[server.GameSettingsRecord](0x5D4594, gameSettingsRecordOffset_416590(index))
+}
+
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	index := gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C)
-	return gameSettingsAddress4161E0(uintptr(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*index))
+	offset := uint32(gameSettingsRecordOffset_416590(ActiveGameSettingsIndex_416580()))
+	return gameSettingsAddress4161E0(uintptr(offset))
 }
 func indexedGameSettingsRecord_416590(index int32) unsafe.Pointer {
-	off := int32(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*uint32(index))
-	return gameSettingsAddress4161E0(uintptr(int64(off)))
+	return gameSettingsAddress4161E0(gameSettingsRecordOffset_416590(index))
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
-	gameSettingsPutDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C, uint32(index))
+	SetActiveGameSettingsIndex_62F17C(index)
 	return indexedGameSettingsRecord_416590(index)
 }
 func copyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int32) int32 {
@@ -284,10 +301,6 @@ func PublishedServerSettings_416640() *server.Settings {
 func serverSettingsAddress_416640() unsafe.Pointer {
 	return unsafe.Pointer(PublishedServerSettings_416640())
 }
-func wolGameListingUpdatePending_416650() int32 {
-	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
-}
-
 func clearServerClosed_4169F0() unsafe.Pointer {
 	settings := PublishedServerSettings_416640()
 	settings.AccessFlags &^= server.ServerClosed

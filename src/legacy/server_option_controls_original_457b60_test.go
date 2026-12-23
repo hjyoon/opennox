@@ -71,7 +71,7 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 	modeRules := memmap.PtrT[[6]uint32](0x587000, 0x588260-0x587000)
 	serverName := (*[serverNameBufferBytes_40A487]byte)(serverNamePtr_40A4C0())
 	scoreBefore, timeBefore, modeRulesBefore, serverNameBefore := *score, *time, *modeRules, *serverName
-	activeBefore := activeGameSettingsIndex_416580()
+	activeBefore := ActiveGameSettingsIndex_416580()
 	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	settingsBefore, optionsBefore := *settings, *options

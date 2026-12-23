@@ -35,7 +35,7 @@ func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
 }
 
 //export sub_41D650
-func sub_41D650() C.int { RequestWOLGameListingUpdate_41D650(); return 0 }
+func sub_41D650() C.int { return C.int(bool2int(RequestWOLGameListingUpdate_41D650())) }
 
 //export sub_41D670
 func sub_41D670(name *C.char) C.int {

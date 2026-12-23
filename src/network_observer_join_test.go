@@ -18,6 +18,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netstr"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 	"github.com/opennox/opennox/v1/server/netlib"
@@ -44,7 +45,7 @@ func TestObserverReplacementReleasesLiveSeat(t *testing.T) {
 	noxServer = world
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeChat | noxflags.GameClanLadder)
-	setActiveGameSettingsIndex_62F17C(0)
+	legacy.SetActiveGameSettingsIndex_62F17C(0)
 	gameSettingsRecord_416590(0).GameFlags = uint16(noxflags.GameClanLadder | noxflags.GameModeChat)
 	*getServerSettings() = server.Settings{
 		PrivateTeamLimit:         2,

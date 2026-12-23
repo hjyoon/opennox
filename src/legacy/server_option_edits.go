@@ -24,7 +24,7 @@ func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
 // resetSelectedServerMapRules_459700 restores the selected row's default color
 // and removes its override before reloading the map rules. GAME.EXE PE32 offset 0x59700.
 func resetSelectedServerMapRules_459700() int32 {
-	activeGameSettingsIndex_416580()
+	ActiveGameSettingsIndex_416580()
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	selected := int32(serverOptionEvent(serverOptionChildren.mapList_6D3D74, gui.EventListGetSelection, 0, 0))
 	if selected >= 0 {

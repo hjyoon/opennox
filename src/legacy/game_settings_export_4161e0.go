@@ -13,7 +13,7 @@ func sub_4161E0() C.int { return C.int(refreshGameSettings_4161E0()) }
 func sub_4164F0() { clearGameSettingsDirty_4164F0() }
 
 //export sub_416580
-func sub_416580() C.int { return C.int(activeGameSettingsIndex_416580()) }
+func sub_416580() C.int { return C.int(ActiveGameSettingsIndex_416580()) }
 
 //export sub_4165B0
 func sub_4165B0() *C.char { return (*C.char)(activeGameSettingsRecord_4165B0()) }
@@ -33,7 +33,7 @@ func sub_416630() *C.char { return (*C.char)(serverAccessFlagsAddress_416630()) 
 func sub_416640() unsafe.Pointer { return serverSettingsAddress_416640() }
 
 //export sub_416650
-func sub_416650() C.int { return C.int(wolGameListingUpdatePending_416650()) }
+func sub_416650() C.int { return C.int(WOLGameListingUpdatePending_416650()) }
 
 //export sub_416690
 func sub_416690() { PublishUpdatedWOLRules_416690() }

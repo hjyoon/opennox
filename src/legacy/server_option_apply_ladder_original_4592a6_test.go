@@ -46,6 +46,7 @@ func TestServerOptionApplyLadderOriginal4592A6(t *testing.T) {
 	oldQueue, oldGameres, oldRecords := QueueWestwoodRoundStart, ActiveWestwoodGameresServer, wolGameRecords_656254
 	oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
 	oldFlags, oldDirty := noxflags.GetGame(), serverSettingsDirty_40A680()
+	oldIndex, oldListing := ActiveGameSettingsIndex_416580(), WOLGameListingUpdatePending_416650()
 	currentMap := (*[currentMapNameBufferBytes_85B420]byte)(currentMapNamePtr_409B40())
 	pendingMap := (*[0x5D531C - 0x5D5310]byte)(pendingMapStemPointer_409B80())
 	serverName := (*[serverNameBufferBytes_40A487]byte)(serverNamePtr_40A4C0())
@@ -61,6 +62,8 @@ func TestServerOptionApplyLadderOriginal4592A6(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 		setServerSettingsDirty_5D5360(oldDirty)
+		SetActiveGameSettingsIndex_62F17C(oldIndex)
+		SetWOLGameListingUpdatePending_62F188(int32(oldListing))
 		*currentMap, *pendingMap, *serverName, *suffix, *questSelection, *scoreTable = oldCurrent, oldPending, oldName, oldSuffix, oldQuest, oldScores
 	})
 	serverWindows.options, ActiveWestwoodGameresServer, wolGameRecords_656254 = nil, nil, nil
@@ -149,9 +152,9 @@ func TestServerOptionApplyLadderOriginal4592A6(t *testing.T) {
 			if !slices.Equal(events, tc.Events) {
 				t.Errorf("map transition events = %q, want %q", events, tc.Events)
 			}
-			if got := noxflags.GetGame(); got != tc.FlagsAfter || activeGameSettingsIndex_416580() != tc.ActiveAfter {
+			if got := noxflags.GetGame(); got != tc.FlagsAfter || ActiveGameSettingsIndex_416580() != tc.ActiveAfter {
 				t.Errorf("final flags and settings index = %#x, %d, want %#x, %d", uint32(got),
-					activeGameSettingsIndex_416580(), uint32(tc.FlagsAfter), tc.ActiveAfter)
+					ActiveGameSettingsIndex_416580(), uint32(tc.FlagsAfter), tc.ActiveAfter)
 			}
 		})
 	}

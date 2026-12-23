@@ -52,7 +52,7 @@ func loadMapRuleFileWith(open func(string) (*os.File, error), path string, setti
 }
 
 func parseMapRuleLine_57A4D0(line []uint16, settings *server.GameSettingsRecord, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
-	activeGameSettingsIndex_416580()
+	ActiveGameSettingsIndex_416580()
 	tokens := splitMapRuleLine(line)
 	if len(tokens) == 0 || applyMapRuleTokens_57A620(tokens, settings, mode) || notes == nil {
 		return

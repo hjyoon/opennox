@@ -848,20 +848,14 @@ var _ = [1]struct{}{}[60-unsafe.Sizeof(server.GameSettingsRecord{})]
 
 var _ = [1]struct{}{}[168-unsafe.Sizeof(server.Settings{})]
 
-func activeGameSettingsIndex_416580() int {
-	return int(memmap.Int32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C))
-}
-func setActiveGameSettingsIndex_62F17C(index int) {
-	*memmap.PtrInt32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C) = int32(index)
-}
 func gameSettingsRecord_416590(index int) *server.GameSettingsRecord {
-	return memmap.PtrT[server.GameSettingsRecord](0x5D4594, legacy.GameSettingsRecordTableOffset_62F048+uintptr(index)*legacy.GameSettingsRecordSizePE32)
+	return legacy.GameSettingsRecord_416590(int32(index))
 }
 func activeGameSettingsRecord_4165B0() *server.GameSettingsRecord {
-	return gameSettingsRecord_416590(activeGameSettingsIndex_416580())
+	return legacy.GameSettingsRecord_416590(legacy.ActiveGameSettingsIndex_416580())
 }
 func selectGameSettingsRecord_4165D0(index int) *server.GameSettingsRecord {
-	setActiveGameSettingsIndex_62F17C(index)
+	legacy.SetActiveGameSettingsIndex_62F17C(int32(index))
 	return gameSettingsRecord_416590(index)
 }
 

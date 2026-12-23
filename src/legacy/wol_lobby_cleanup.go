@@ -8,10 +8,9 @@ import (
 )
 
 const (
-	wolStateQueuePointerOffset_595314        = 58132  // GAME.EXE 0x41DA18 loads the event buffer pointer indexed by state.
-	wolStateQueueStridePE32                  = 16     // GAME.EXE 0x41DA15 multiplies the state index by the PE32 entry stride.
-	wolGameRecordNameOffsetPE32              = 36     // GAME.EXE 0x41F7AB addresses the game name at +0x24.
-	wolGameListingUpdatePendingOffset_62F188 = 371700 // GAME.EXE 0x416660 signals the requested game listing update.
+	wolStateQueuePointerOffset_595314 = 58132 // GAME.EXE 0x41DA18 loads the event buffer pointer indexed by state.
+	wolStateQueueStridePE32           = 16    // GAME.EXE 0x41DA15 multiplies the state index by the PE32 entry stride.
+	wolGameRecordNameOffsetPE32       = 36    // GAME.EXE 0x41F7AB addresses the game name at +0x24.
 )
 
 // The original 32-bit lists use the same field order with four-byte pointers.
@@ -104,36 +103,6 @@ func FinishWOLLobbyShutdown_44632D() bool {
 	FreeMOTD_446490(0)
 	MarkWOLConnectionLost_44B000()
 	return true
-}
-
-// QueueWestwoodRoundStart schedules STARTG on the signed-in Go game channel.
-var QueueWestwoodRoundStart func() bool
-
-func RequestWOLGameListingUpdate_41D650() {
-	wolGameRecordByName_41F800(wolLoginNameBuffer_656E78())
-	if QueueWestwoodRoundStart != nil {
-		QueueWestwoodRoundStart()
-	}
-	gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 1)
-}
-
-// RequestWOLMapStart_41D650 applies the shared conditions at 00459249 and 004D26A1.
-func RequestWOLMapStart_41D650(newGame byte) {
-	if newGame != 0 {
-		return
-	}
-	if ConnectionMode_43AF70() == 1 {
-		RequestWOLGameListingUpdate_41D650()
-	} else if QueueWestwoodRoundStart != nil && QueueWestwoodRoundStart() {
-		gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 1)
-	}
-}
-
-// ApplyWOLGameID_416670 is called on the game thread after a successful STARTG
-// response. GAME.EXE 0040C670 passes the server's DWORD even when it is zero.
-func ApplyWOLGameID_416670(id uint32) {
-	gameSettingsPutDWORD4161E0(wolGameListingUpdatePendingOffset_62F188, 0)
-	PublishedServerSettings_416640().WOLGameID = id
 }
 
 func ResetWOLStateQueue_41DA10(state int) { resetWOLStateQueue_41DA10(int32(state)) }

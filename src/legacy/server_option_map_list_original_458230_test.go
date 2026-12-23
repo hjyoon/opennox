@@ -185,7 +185,7 @@ func TestServerOptionMapListOriginal458230(t *testing.T) {
 			if got0, got1 := hex.EncodeToString(firstBytes[:]), hex.EncodeToString(secondBytes[:]); got0 != tc.Settings0 || got1 != tc.Settings1 {
 				t.Errorf("settings records = %s and %s, want %s and %s", got0, got1, tc.Settings0, tc.Settings1)
 			}
-			if active := activeGameSettingsIndex_416580(); active != tc.Active || *mapMode != uint32(tc.Mode) {
+			if active := ActiveGameSettingsIndex_416580(); active != tc.Active || *mapMode != uint32(tc.Mode) {
 				t.Errorf("active record and list mode = %d, %#x, want %d, %#x", active, *mapMode, tc.Active, tc.Mode)
 			}
 		})

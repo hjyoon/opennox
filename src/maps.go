@@ -709,7 +709,7 @@ func resetServerSettingsDefaults_416500() {
 	*sinfo = server.Settings{}
 
 	*memmap.PtrUint8(0x5D4594, 371684) = 0
-	setActiveGameSettingsIndex_62F17C(server.GameSettingsLiveRecordIndex)
+	legacy.SetActiveGameSettingsIndex_62F17C(server.GameSettingsLiveRecordIndex)
 
 	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMin[:], server.NoPingLimit)
 	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMax[:], server.NoPingLimit)

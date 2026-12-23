@@ -154,6 +154,20 @@
       "purpose": "Searches the sorted sound names and returns the original sound ID, or zero for a miss. PE32 file offset 0x00AF50."
     },
     {
+      "name": "receiveWestwoodRoundStart_40C670",
+      "address": "0x0040C670",
+      "size": 26,
+      "sha256": "120b6b67685f4215b773f142c60907f5e635e4077b1fd996f3cb4de5ff2876d5",
+      "purpose": "Applies the entire STARTG game ID when the callback status is zero, and preserves the pending state on failure."
+    },
+    {
+      "name": "dispatchWestwoodListingStart_40D530",
+      "address": "0x0040D530",
+      "size": 38,
+      "sha256": "2d632f3b90d7e1e0a851c92d5b9040e41e15e46ed3145e3a5a1ddb5434541976",
+      "purpose": "Dispatches the listed game to the active Westwood service and returns one for a nonnegative transport result."
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -511,11 +525,32 @@
       "purpose": "Stores the packed defaults for gesture broadcast, skeletons, latency mode and delay, and audio threshold."
     },
     {
+      "name": "ActiveGameSettingsIndex_416580",
+      "address": "0x00416580",
+      "size": 6,
+      "sha256": "599bdd18f8f89b573107b35e16318ffffe5bafe295a87536d05a1880571ee2d1",
+      "purpose": "Returns the full settings selector at 0062F17C."
+    },
+    {
       "name": "gameSettingsRecordPointer_416590",
       "address": "0x00416590",
       "size": 24,
       "sha256": "b056864d2e2e2d135e9d94959660782630119df1bf9768d535993da815460a2f",
       "purpose": "Indexes the 0x3A-byte settings records at 0062F048. The result handlers read the synchronized limit word at record +0x36. PE32 file offset 0x016590."
+    },
+    {
+      "name": "activeGameSettingsRecord_4165B0",
+      "address": "0x004165B0",
+      "size": 25,
+      "sha256": "de63948d663ec258c677007cb6c050deeecfb927fb279fbed8fc49a9896d6a6a",
+      "purpose": "Finds the selected settings record using 32-bit index arithmetic and a 58-byte stride."
+    },
+    {
+      "name": "selectGameSettingsRecord_4165D0",
+      "address": "0x004165D0",
+      "size": 29,
+      "sha256": "d4113d0e2d46ec8da26db886e1ad9e118788fffd10ac548527c6dc267a94d71a",
+      "purpose": "Stores all 32 index bits before computing the selected settings record."
     },
     {
       "name": "copyUpdatedPublishedWOLRules_4166B8",
@@ -1377,6 +1412,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP bytes after GUI selection-state transfer"
+    },
+    {
+      "name": "RequestWOLGameListingUpdate_41D650",
+      "address": "0x0041D650",
+      "size": 32,
+      "sha256": "0d4c3d077556b6af0b28ae37f651dbbc55d374d8ef19541a79aa50318498f37a",
+      "purpose": "Looks up the current user's listing, returns the dispatch outcome, and marks the listing pending after the dispatch attempt."
     },
     {
       "name": "sub_4210E0",
@@ -37238,6 +37280,27 @@
       "size": 6,
       "sha256": "97cbdc014d5781a2db698589623f5c2d6e25ca303cfdcb081f0bc1a55e3d269c",
       "purpose": "Returns the published settings record at PE32 address 0x62F0D0."
+    },
+    {
+      "name": "WOLGameListingUpdatePending_416650",
+      "address": "0x00416650",
+      "size": 6,
+      "sha256": "db3209325dc1385281089395f804070f16a63df499dfd55a07b3f98920b2005a",
+      "purpose": "Returns all 32 bits of the pending listing word at 0062F188."
+    },
+    {
+      "name": "markWOLGameListingPending_416660",
+      "address": "0x00416660",
+      "size": 11,
+      "sha256": "3102ea39602bd5290d45a5efade17b63c21bb2746f5882b9e7515c5b1be91ff3",
+      "purpose": "Writes one to the pending listing word and preserves the request result in EAX."
+    },
+    {
+      "name": "ApplyWOLGameID_416670",
+      "address": "0x00416670",
+      "size": 20,
+      "sha256": "0a93f6000f1d4293c7eaf6ec73b509cff21700d43a5c039785da91a096474e8e",
+      "purpose": "Clears the pending listing word before storing the full Westwood game ID at 0062F0F8."
     },
     {
       "name": "ClientGameSettingsAcquired_4169C0",

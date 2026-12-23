@@ -124,7 +124,7 @@ func TestServerOptionResetMapOriginal459700(t *testing.T) {
 			if got0, got1 := hex.EncodeToString(firstBytes[:]), hex.EncodeToString(secondBytes[:]); got0 != tc.Settings0 || got1 != tc.Settings1 {
 				t.Errorf("settings records = %s and %s, want %s and %s", got0, got1, tc.Settings0, tc.Settings1)
 			}
-			if active, dirty := activeGameSettingsIndex_416580(), ServerOptionsDirty_459D60(); active != tc.Active || dirty != tc.Dirty {
+			if active, dirty := ActiveGameSettingsIndex_416580(), ServerOptionsDirty_459D60(); active != tc.Active || dirty != tc.Dirty {
 				t.Errorf("active record and dirty flag = %d, %d, want %d, %d", active, dirty, tc.Active, tc.Dirty)
 			}
 		})

@@ -51,7 +51,7 @@ func TestAdvancedServerTabsOriginal4BDD10(t *testing.T) {
 	savedRoot, savedTab, savedTabIndex := advancedServerWindow, advancedServerTab, advancedServerTabIndex
 	savedWindows, savedRuleList := *serverWindows, ruleListWindows
 	savedSpellProc, savedSpellDraw := serverSpellFilterProcC, serverSpellFilterDrawC
-	savedFlags, savedRecord := noxflags.GetGame(), activeGameSettingsIndex_416580()
+	savedFlags, savedRecord := noxflags.GetGame(), ActiveGameSettingsIndex_416580()
 	spellMask, weaponMask, armorMask := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
 	savedSpell, savedWeapon, savedArmor := *spellMask, *weaponMask, *armorMask
 	t.Cleanup(func() {

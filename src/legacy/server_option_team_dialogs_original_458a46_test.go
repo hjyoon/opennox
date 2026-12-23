@@ -59,7 +59,7 @@ func TestServerOptionTeamDialogsOriginal458A46(t *testing.T) {
 	savedFlags, savedGameplay, savedDirty := noxflags.GetGame(), noxflags.GetGamePlay(), serverSettingsDirty_40A680()
 	options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	live := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
-	savedOptions, savedLive, savedIndex := *options, *live, activeGameSettingsIndex_416580()
+	savedOptions, savedLive, savedIndex := *options, *live, ActiveGameSettingsIndex_416580()
 	name := (*[serverNameBufferBytes_40A487]byte)(serverNamePtr_40A4C0())
 	currentMap := (*[currentMapNameBufferBytes_85B420]byte)(currentMapNamePtr_409B40())
 	suffix := memmap.PtrT[[5]byte](0x587000, 0x5A7254-0x587000)

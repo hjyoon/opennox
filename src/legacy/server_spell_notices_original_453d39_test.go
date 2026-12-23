@@ -78,7 +78,7 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 	}
 	savedWindows, savedModal, savedFont, savedSound := *serverWindows, OpenModalDialog_449A10, SetModalDialogFont_44A360, ClientPlaySoundSpecial
 	savedFlags, savedInternet, savedDirty := noxflags.GetGame(), InternetGameFlag_85B7B0(), ServerOptionsDirty_459D60()
-	savedRuleSection, savedIndex := legacyWords.mapRuleSectionMode_83C808, activeGameSettingsIndex_416580()
+	savedRuleSection, savedIndex := legacyWords.mapRuleSectionMode_83C808, ActiveGameSettingsIndex_416580()
 	live := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 	mask := serverSpellFilterMask_6D3984()
 	savedLive, savedMask := *live, *mask

@@ -110,7 +110,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 	const unpublished = 0x19
 	rulesFrame := &s.NextServerRulesPublishFrame_69BAA4
 	*rulesFrame = unpublished
-	setActiveGameSettingsIndex_62F17C(2)
+	legacy.SetActiveGameSettingsIndex_62F17C(2)
 
 	var stages []string
 	mode := noxflags.GameModeArena
@@ -133,7 +133,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 			}
 			const size = server.SettingsRecordSizePE32
 			live := memmap.Slice(0x5D4594, legacy.GameSettingsRecordTableOffset_62F048)
-			if activeGameSettingsIndex_416580() != 1 || !bytes.Equal(live[:size], live[size:2*size]) ||
+			if legacy.ActiveGameSettingsIndex_416580() != 1 || !bytes.Equal(live[:size], live[size:2*size]) ||
 				!noxflags.GameFlag(gameSettingsRecord_416590(1).GameFlags).Has(mode) {
 				t.Fatal("startup command ran before copying and selecting the current server settings")
 			}
@@ -200,7 +200,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 						t.Fatal("unmarked dedicated recording lost its OpenNox input format")
 					}
 				}
-				if legacy.LobbyHostSelectionActive_69B55C() != 1 || activeGameSettingsIndex_416580() != 2 {
+				if legacy.LobbyHostSelectionActive_69B55C() != 1 || legacy.ActiveGameSettingsIndex_416580() != 2 {
 					t.Fatal("host settings were published before loading the first map")
 				}
 				if tc.failAt == "first map" {

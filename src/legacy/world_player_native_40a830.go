@@ -172,17 +172,6 @@ func itemArmorValue415C00(item *server.Object, allowForeign bool) float64 {
 	return float64(value)
 }
 
-// GAME.EXE 00416590 (PE32 file offset 0x16590) indexes the records at 0062F048.
-func gameSettingsRecordOffset_416590(index int32) uintptr {
-	// Preserve the 32-bit offset arithmetic before computing a native pointer.
-	off := int32(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*uint32(index))
-	return uintptr(int64(off))
-}
-
-func gameSettingsRecordPointer_416590(index int32) unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, gameSettingsRecordOffset_416590(index))
-}
-
 // GAME.EXE 00416E50 (PE32 file offset 0x16E50) clears each player's score and deaths.
 func resetPlayerScores_416E50(reportScores int32) unsafe.Pointer {
 	runtime := worldPlayerRuntimeCurrent40A830()

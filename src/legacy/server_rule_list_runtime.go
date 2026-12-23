@@ -208,7 +208,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		return 1
 	}
 	if id != ruleListRemoveID {
-		activeGameSettingsIndex_416580()
+		ActiveGameSettingsIndex_416580()
 	}
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	index := int32(ownedServerWindowEvent(s.list, gui.EventListGetSelection, 0, 0))
@@ -245,7 +245,7 @@ func ruleListRow(list *gui.Window, index uintptr) *uint16 {
 }
 
 func saveServerRuleListEntry(s *ruleListControls) {
-	activeGameSettingsIndex_416580()
+	ActiveGameSettingsIndex_416580()
 	title := accessInputText(s.name)
 	settings := (*server.GameSettingsRecord)(activeGameSettingsRecord_4165B0())
 	if title == nil || *title == 0 || settings == nil {

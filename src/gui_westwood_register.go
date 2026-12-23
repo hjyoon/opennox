@@ -15,6 +15,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func westwoodScrollbar(root, list *gui.Window, upID, downID, sliderID uint) {
@@ -152,6 +153,8 @@ func (st *westwoodOnlineScreen) showRegistration() {
 	}
 	reg := &westwoodRegistration{online: st, window: window}
 	st.dialog = window
+	changeWOLState_41E300(westwoodPhaseRegister)
+	legacy.SetWOLServiceCallsDisabled_5D707C(0)
 	st.root.SetEnabled(false)
 	setOptionsBackEnabled_4A1BE0(0)
 
@@ -209,7 +212,6 @@ func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.Win
 				reg.submitAccount()
 			case registrationComplete:
 				reg.close()
-				reg.online.refreshLogins()
 			}
 		}
 		return gui.RawEventResp(1)
@@ -220,7 +222,7 @@ func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.Win
 func (reg *westwoodRegistration) key(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
 		if key.Pressed && !hasModalDialog_44A4A0() {
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100) // GAME.EXE 004684A2.
 			reg.back()
 		}
 		return gui.RawEventResp(1)
@@ -230,6 +232,7 @@ func (reg *westwoodRegistration) key(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 
 func (reg *westwoodRegistration) back() {
 	if reg.online.attempt != nil {
+		// A canceled registration reply must not complete a later attempt.
 		reg.online.closeLoginAttempt()
 		reg.window.SetEnabled(true)
 	}
@@ -244,10 +247,20 @@ func (reg *westwoodRegistration) back() {
 }
 
 func (reg *westwoodRegistration) close() {
-	reg.online.closeAccountDialog()
-	reg.online.root.SetEnabled(true)
+	st := reg.online
+	changeWOLState_41E300(westwoodPhaseSignIn)
+	st.closeAccountDialog()
+	if reg.stage == registrationComplete {
+		// GAME.EXE 004687F8 reloads the Login screen with the saved account.
+		st.restoreLogin()
+		return
+	}
+	st.root.SetEnabled(true)
 	setOptionsBackEnabled_4A1BE0(1)
-	setOptionsButtonEnabled_4A1A40(0)
+	// The consent screen's Back branch at 00468591 enables both shared
+	// buttons. Back from the birthdate form disables Options at 00468506.
+	setOptionsButtonEnabled_4A1A40(bool2int(reg.stage == registrationConsent))
+	st.name.Focus()
 }
 
 func (reg *westwoodRegistration) setStage(stage westwoodRegistrationStage) {
@@ -257,6 +270,8 @@ func (reg *westwoodRegistration) setStage(stage westwoodRegistrationStage) {
 	win.ChildByID(registrationAccountPane).SetHidden(stage != registrationAccount)
 	win.ChildByID(registrationMessagePane).SetHidden(stage == registrationAge || stage == registrationAccount)
 	win.ChildByID(registrationOK).SetEnabled(stage != registrationConsent)
+	// GAME.EXE 00468EFB removes Back on the successful confirmation.
+	win.ChildByID(registrationBack).SetHidden(stage == registrationComplete)
 	switch stage {
 	case registrationAge:
 		win.ChildByID(registrationEmail).Focus()
@@ -372,13 +387,9 @@ func (reg *westwoodRegistration) submitAccount() {
 	profile := westwoodProfile{Name: name, Token: token}
 	win.SetEnabled(false)
 	win.Focus()
+	registerAccount := reg.online.registerAccount
 	cancel, result := requestWestwoodLogin(func(ctx context.Context) westwoodLoginResult {
-		// XWIS accepts a new nickname through the account login handshake.
-		client, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
-		if client != nil {
-			_ = client.Close()
-		}
-		return westwoodLoginResult{err: err}
+		return westwoodLoginResult{err: registerAccount(ctx, profile)}
 	})
 	reg.online.attempt = &westwoodLoginAttempt{
 		cancel: cancel,
@@ -402,6 +413,15 @@ func (reg *westwoodRegistration) submitAccount() {
 			})
 		},
 	}
+}
+
+func registerWestwoodAccount(ctx context.Context, profile westwoodProfile) error {
+	// XWIS accepts a new nickname through the account login handshake.
+	cli, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
+	if cli != nil {
+		_ = cli.Close()
+	}
+	return err
 }
 
 func (st *westwoodOnlineScreen) closeAccountDialog() {

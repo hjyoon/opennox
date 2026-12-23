@@ -37,6 +37,7 @@ const (
 	westwoodPhaseDirectory   = 2
 	westwoodPhaseChatConnect = 3
 	westwoodPhaseSignIn      = 5
+	westwoodPhaseRegister    = 6
 	westwoodPhaseChat        = 7
 	westwoodPhaseGames       = 8
 	westwoodPhaseDisconnect  = 9
@@ -60,6 +61,7 @@ type westwoodOnlineScreen struct {
 	attempt                    *westwoodLoginAttempt
 	listServers                func(context.Context) ([]xwis.LobbyServer, error)
 	authenticate               westwoodAuthenticator
+	registerAccount            func(context.Context, westwoodProfile) error
 }
 
 type westwoodAuthenticator func(context.Context, xwis.LobbyServer, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult
@@ -112,14 +114,15 @@ func showWestwoodOnline() bool {
 		return false
 	}
 	st := &westwoodOnlineScreen{
-		root:         root,
-		name:         root.ChildByID(westwoodLoginName),
-		password:     root.ChildByID(westwoodPassword),
-		save:         root.ChildByID(westwoodSaveLogin),
-		list:         root.ChildByID(westwoodLoginList),
-		profilePath:  westwoodProfilesPath(),
-		listServers:  xwis.ListLobbyServers,
-		authenticate: authenticateWestwoodLogin,
+		root:            root,
+		name:            root.ChildByID(westwoodLoginName),
+		password:        root.ChildByID(westwoodPassword),
+		save:            root.ChildByID(westwoodSaveLogin),
+		list:            root.ChildByID(westwoodLoginList),
+		profilePath:     westwoodProfilesPath(),
+		listServers:     xwis.ListLobbyServers,
+		authenticate:    authenticateWestwoodLogin,
+		registerAccount: registerWestwoodAccount,
 	}
 	login := root.ChildByID(westwoodOnlineLogin)
 	if st.name == nil || st.password == nil || st.save == nil || st.list == nil ||

@@ -50,7 +50,7 @@ func selectServerOptionTab_4593B0(tab int32) int {
 			closeServerGeneralWindow()
 			serverOptionChildren.generalTab = nil
 		}
-		serverOptionChildren.playersTab = openServerRoster(root)
+		serverOptionChildren.playersTab = openServerRoster_456270(root)
 		return orderServerOptionTabs(10162)
 	case 0:
 		if noxflags.HasGame(noxflags.GameHost) {
@@ -91,7 +91,7 @@ func switchServerOptionPanel(tab *gui.Window, showServer bool) {
 			setOptionRadio(serverOptionChild(root, 10162), false)
 		} else {
 			serverOptionChild(root, 10196).SetHidden(true)
-			serverOptionChildren.playersTab = openServerRoster(root)
+			serverOptionChildren.playersTab = openServerRoster_456270(root)
 		}
 		serverOptionChild(root, 10141).SetHidden(true)
 		serverOptionChildren.gamePanel_6D3D90.SetHidden(true)

@@ -23,41 +23,26 @@ const (
 	serverRosterRenameEntrySelector int8 = -88
 )
 
-var serverRosterProcC, serverRosterDrawC unsafe.Pointer
+var serverRosterWindowFiles_5A6818 = serverOptionWindowFiles{regular: "players.wnd", tall: "lplayers.wnd"}
 
-func openServerRoster(parent *gui.Window) *gui.Window {
-	language := int32(GetServer().S().Strings().Lang())
-	render := GetClient().R2()
-	if render.FontHeight(render.GetFonts().AsFont(nil)) > 10 {
-		language = 2
-	}
+func openServerRoster_456270(parent *gui.Window) *gui.Window {
+	language := serverOptionWindowLanguage()
 	if serverWindows.players != nil {
 		return nil
 	}
-	if language < 0 || language >= 9 {
-		language = 0
+	resource := serverRosterWindowFiles_5A6818.forLanguage(language)
+	if resource == "" {
+		resource = serverRosterWindowFiles_5A6818.regular
 	}
-	resource := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 129048+4*uintptr(language))))
-	initializer := serverRosterEvent
-	if serverRosterProcC != nil {
-		initializer = gui.WrapFuncC(serverRosterProcC)
-	}
-	root := Nox_new_window_from_file(resource, initializer)
+	root := Nox_new_window_from_file(resource, serverRosterEvent)
 	serverWindows.players = root
 	if root == nil {
 		return nil
 	}
-	if serverRosterProcC != nil {
-		root.SetMessageProcC(serverRosterProcC)
-	}
 	serverWindows.joinTeam = root.ChildByID(serverRosterJoinTeamID)
 	serverWindows.renameTeam = root.ChildByID(serverRosterRenameTeamID)
 	root.SetParent(parent)
-	if serverRosterDrawC != nil {
-		root.SetDrawC(serverRosterDrawC)
-	} else {
-		root.SetDraw(drawServerRoster_456640)
-	}
+	root.SetDraw(drawServerRoster_456640)
 	accessListNativeClear416720(&serverRoster.players)
 	accessListNativeClear416720(&serverRoster.teams)
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()

@@ -1,0 +1,115 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "language": 0,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 1,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 2,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 3,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 4,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 5,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 6,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 7,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "players.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 8,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 9,
+      "fontHeight": 10,
+      "existing": false,
+      "resource": "",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 0,
+      "fontHeight": 11,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 6,
+      "fontHeight": 11,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 9,
+      "fontHeight": 11,
+      "existing": false,
+      "resource": "lplayers.wnd",
+      "callback": "4567C0",
+      "loads": true
+    },
+    {
+      "language": 0,
+      "fontHeight": 10,
+      "existing": true,
+      "loads": false
+    }
+  ]
+}

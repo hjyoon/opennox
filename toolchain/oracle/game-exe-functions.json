@@ -4200,6 +4200,13 @@
       "purpose": "the contiguous PE32 server-player GUI cluster covering window and callback setup, two adjacent 12-byte list heads, player and team 72-byte records, draw and event handlers, local assignment, list mutation, color updates, the no-op 00457340 stub, team-ID remapping, and refresh through 004573AF"
     },
     {
+      "name": "openServerRoster_456270",
+      "address": "0x00456270",
+      "size": 643,
+      "sha256": "428efcb78f16286085baf032039b6da2764806f4ef8ad9336b1c644c3f72c5b2",
+      "purpose": "Selects the roster window file by language and default font height, initializes both list boxes, and binds the roster draw and message callbacks."
+    },
+    {
       "name": "refreshServerRoster_456500",
       "address": "0x00456500",
       "size": 311,
@@ -41533,6 +41540,13 @@
       "size": 80,
       "sha256": "545967102d1eda1bca498e242cc50cb3af6ea1e1c960d2721b5d13c2fd6bbdf0",
       "purpose": "Ten eight-byte roster entries selected by the team's material color. The first byte is passed to the roster list. PE32 file offset 0x1A67C8."
+    },
+    {
+      "name": "serverRosterWindowFiles_5A6818",
+      "address": "0x005A6818",
+      "size": 157,
+      "sha256": "13617a79fc1f485d6ba6e9cac3640651158e000849414d465e70b02f35a5e1d6",
+      "purpose": "The roster's nine language pointers, null terminator, and original players.wnd and lplayers.wnd resource strings."
     },
     {
       "name": "serverOptionModeChoices_5A6A80",

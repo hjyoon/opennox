@@ -13,11 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
-func init() {
-	serverRosterProcC = unsafe.Pointer(C.sub_4567C0)
-	serverRosterDrawC = unsafe.Pointer(C.sub_456640)
-}
-
 func attachServerListScrollbar(root, list *nox_window, thumbID, upID, downID int32, slider, lit unsafe.Pointer) {
 	configureServerListScrollbar(asWindow(root), asWindow(list), uint(thumbID), uint(upID), uint(downID),
 		noxrender.ImageHandle(slider), noxrender.ImageHandle(lit))
@@ -25,7 +20,7 @@ func attachServerListScrollbar(root, list *nox_window, thumbID, upID, downID int
 
 //export nox_xxx_guiServerPlayersLoad_456270
 func nox_xxx_guiServerPlayersLoad_456270(parent *C.nox_window) *C.nox_window {
-	return (*C.nox_window)(openServerRoster(asWindow(parent)).C())
+	return (*C.nox_window)(openServerRoster_456270(asWindow(parent)).C())
 }
 
 //export sub_4567C0

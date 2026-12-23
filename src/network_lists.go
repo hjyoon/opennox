@@ -54,7 +54,7 @@ func (c *Client) nox_netlist_receiveCli_494E90() int {
 // writeNextObjectUpdate_4DF8F0 finds the next queued position using the
 // expanding search at PE32 file offset 0xDF8F0. The absolute-position
 // marker and its record are published together.
-func (s *Server) writeNextObjectUpdate_4DF8F0(recipient ntype.PlayerInd, output []byte) int {
+func (s *Server) writeNextObjectUpdate_4DF8F0(recipient ntype.PlayerInd, output []byte, stream *serverUpdateStream4DF630) int {
 	const (
 		maxRelativeDistance = 127  // GAME.EXE 004DF923 and 004DF934.
 		maxSearchDistance   = 4064 // GAME.EXE 004DF937.
@@ -64,7 +64,7 @@ func (s *Server) writeNextObjectUpdate_4DF8F0(recipient ntype.PlayerInd, output 
 		var objectPacket []byte
 		distanceLimit := maxRelativeDistance
 		for ; distanceLimit <= maxSearchDistance; distanceLimit += maxRelativeDistance {
-			objectPacket = s.findQueuedObjectPosition_4DF5E0(recipient, distanceLimit)
+			objectPacket = s.findQueuedObjectPosition_4DF5E0(recipient, distanceLimit, stream)
 			if objectPacket != nil {
 				break
 			}
@@ -80,7 +80,7 @@ func (s *Server) writeNextObjectUpdate_4DF8F0(recipient ntype.PlayerInd, output 
 		if len(output) < markerSize {
 			return 0
 		}
-		recordSize := s.writeObjectUpdateRecord_4DF9B0(output[markerSize:], objectPacket, absolutePosition)
+		recordSize := s.writeObjectUpdateRecord_4DF9B0(output[markerSize:], objectPacket, absolutePosition, stream)
 		if recordSize < 0 {
 			return 0
 		}
@@ -98,9 +98,9 @@ func (s *Server) writeNextObjectUpdate_4DF8F0(recipient ntype.PlayerInd, output 
 
 // findQueuedObjectPosition_4DF5E0 uses the first packet within both strict
 // distance limits, as in the queue callback at 004DF580.
-func (s *Server) findQueuedObjectPosition_4DF5E0(recipient ntype.PlayerInd, distanceLimit int) []byte {
-	previousX := int(outgoingUpdatePreviousX_752030)
-	previousY := int(outgoingUpdatePreviousY_752034)
+func (s *Server) findQueuedObjectPosition_4DF5E0(recipient ntype.PlayerInd, distanceLimit int, stream *serverUpdateStream4DF630) []byte {
+	previousX := int(stream.previousX)
+	previousY := int(stream.previousY)
 	var matchingPacket []byte
 	s.NetList.ByInd(recipient, netlist.Kind2).Each(func(objectPacket []byte) bool {
 		if len(objectPacket) < 9 {
@@ -169,12 +169,13 @@ func writeUpdateStreamTerminator_4DF8C0(output []byte) int {
 	return updateStreamTerminatorSize
 }
 
-var (
-	outgoingObjectAliases_75203C    *[netalias.Count]server.PlayerObjectAlias // 004DF663 selects the recipient table.
-	serverUpdateBytesWritten_752044 int                                       // 004DF760 saves the size before important packets.
-	outgoingUpdatePreviousX_752030  uint16                                    // 004DFA99 saves the next delta origin.
-	outgoingUpdatePreviousY_752034  uint16                                    // 004DFAA2 saves the next delta origin.
-)
+type serverUpdateStream4DF630 struct {
+	aliases   *[netalias.Count]server.PlayerObjectAlias // 0x75203C. GAME.EXE 004DF663 selects the recipient table.
+	previousX uint16                                    // 0x752030. GAME.EXE 004DFA99 saves the next horizontal origin.
+	previousY uint16                                    // 0x752034. GAME.EXE 004DFAA2 saves the next vertical origin.
+}
+
+var serverUpdateBytesWritten_752044 int // GAME.EXE 004DF760 saves the size before important packets.
 
 func getServerUpdateBytesWritten_4DFB20() int {
 	return serverUpdateBytesWritten_752044
@@ -187,7 +188,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 	player := s.Players.ByInd(recipient)
 	*memmap.PtrUint32(0x5D4594, serverUpdateResetWordOffset_752040) = 0
 	serverUpdateBytesWritten_752044 = 0
-	outgoingObjectAliases_75203C = &player.ObjectAliases
+	stream := serverUpdateStream4DF630{aliases: &player.ObjectAliases}
 	timestampPacket := s.NetList.ByInd(recipient, netlist.Kind2).Get()
 	var written int
 	if isUpdateTimestamp_4DF7F0(timestampPacket) {
@@ -199,7 +200,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 			if written == len(output) {
 				return written
 			}
-			packetBytes := s.writePlayerUpdateStreamStart_4DF810(output[written+1:], playerPacket)
+			packetBytes := s.writePlayerUpdateStreamStart_4DF810(output[written+1:], playerPacket, &stream)
 			if packetBytes == 0 {
 				return written
 			}
@@ -208,7 +209,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 			// Reserve the terminator before allowing a queued object to consume the tail.
 			recordsEnd := len(output) - updateStreamTerminatorSize
 			for {
-				packetBytes := s.writeNextObjectUpdate_4DF8F0(recipient, output[written:recordsEnd])
+				packetBytes := s.writeNextObjectUpdate_4DF8F0(recipient, output[written:recordsEnd], &stream)
 				if packetBytes == 0 {
 					break
 				}
@@ -242,7 +243,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 
 // writePlayerUpdateStreamStart_4DF810 writes the camera anchor and seeds the
 // two delta coordinates. GAME.EXE PE32 file offset 0xDF810.
-func (s *Server) writePlayerUpdateStreamStart_4DF810(output, playerPacket []byte) int {
+func (s *Server) writePlayerUpdateStreamStart_4DF810(output, playerPacket []byte, stream *serverUpdateStream4DF630) int {
 	if len(output) < 16 || len(playerPacket) < server.PlayerObjectPacketSize ||
 		playerPacket[0] != byte(netmsg.MSG_PLAYER_OBJ) {
 		return 0
@@ -255,7 +256,7 @@ func (s *Server) writePlayerUpdateStreamStart_4DF810(output, playerPacket []byte
 	worldY &^= 1
 	binary.LittleEndian.PutUint16(playerPacket[5:], worldX)
 	binary.LittleEndian.PutUint16(playerPacket[7:], worldY)
-	alias := findObjectAlias_57B930(outgoingObjectAliases_75203C, netCode, typeID, s.Frame())
+	alias := findObjectAlias_57B930(stream.aliases, netCode, typeID, s.Frame())
 	output[0] = alias
 	written := 1
 	if alias == netalias.NoAlias {
@@ -265,14 +266,13 @@ func (s *Server) writePlayerUpdateStreamStart_4DF810(output, playerPacket []byte
 	written += writeUpdateStreamAnimation(output[written:], playerPacket[9], playerPacket[10])
 	output[written] = playerPacket[11]
 	written++
-	outgoingUpdatePreviousX_752030 = worldX
-	outgoingUpdatePreviousY_752034 = worldY
+	stream.previousX, stream.previousY = worldX, worldY
 	return written
 }
 
 // writeObjectUpdateRecord_4DF9B0 writes the alias, coordinates and optional
 // animation. Its caller retains a queued record when the output is full.
-func (s *Server) writeObjectUpdateRecord_4DF9B0(output, objectPacket []byte, absolutePosition bool) int {
+func (s *Server) writeObjectUpdateRecord_4DF9B0(output, objectPacket []byte, absolutePosition bool, stream *serverUpdateStream4DF630) int {
 	if len(output) < 8 || absolutePosition && len(output) < 10 {
 		return -1
 	}
@@ -286,7 +286,7 @@ func (s *Server) writeObjectUpdateRecord_4DF9B0(output, objectPacket []byte, abs
 	if absolutePosition && (worldX > updateStreamCoordinateMaximum || worldY > updateStreamCoordinateMaximum) {
 		return 0
 	}
-	alias := findObjectAlias_57B930(outgoingObjectAliases_75203C, netCode, typeID, s.Frame())
+	alias := findObjectAlias_57B930(stream.aliases, netCode, typeID, s.Frame())
 	identitySize := 1
 	if alias == netalias.NoAlias {
 		identitySize += 4
@@ -323,12 +323,11 @@ func (s *Server) writeObjectUpdateRecord_4DF9B0(output, objectPacket []byte, abs
 		binary.LittleEndian.PutUint16(output[written+0:], worldX)
 		binary.LittleEndian.PutUint16(output[written+2:], worldY)
 	} else {
-		output[written+0] = byte(int(worldX) - int(outgoingUpdatePreviousX_752030))
-		output[written+1] = byte(int(worldY) - int(outgoingUpdatePreviousY_752034))
+		output[written+0] = byte(int(worldX) - int(stream.previousX))
+		output[written+1] = byte(int(worldY) - int(stream.previousY))
 	}
 	written += coordinatesSize
-	outgoingUpdatePreviousX_752030 = worldX
-	outgoingUpdatePreviousY_752034 = worldY
+	stream.previousX, stream.previousY = worldX, worldY
 	if hasAnimation {
 		written += writeUpdateStreamAnimation(output[written:], objectPacket[9], objectPacket[10])
 		if playerObject {

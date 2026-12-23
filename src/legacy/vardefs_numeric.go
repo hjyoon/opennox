@@ -66,7 +66,6 @@ var legacyWords = struct {
 	lightningSubdivisionDepth_715C20          legacyUint32
 	summonImmobilePlantType_716E8C            legacyUint32 // GAME.EXE 004C2809 caches the CarnivorousPlant type for command availability.
 	drawGhostType_716FC4                      legacyUint32 // GAME.EXE 004C4797 caches the Ghost drawable type.
-	mapTransitionPending_74E680               legacyUint32
 	questRegionCount_750434                   legacyUint32 // GAME.EXE 004D72DE stores the loaded map's Quest region count.
 	questExitCountdownStart_75043C            legacyUint32 // GAME.EXE 004D71E4 stores the frame read by the exit timeout.
 	questObserverRecoveryAfterFrame_750444    legacyUint32 // GAME.EXE 004D7144 sets the earliest recovery frame checked by 004D7150.

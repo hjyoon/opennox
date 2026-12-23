@@ -1,10 +1,11 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+var questDefaultItemFlags_748314 int32
 
 func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 	outer := GetServer()
@@ -40,7 +41,7 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 			*nativeAttrs = *attrs
 			return playerRespawnItemCall4EF750(unit, typeID, nativeAttrs, pickupReport, equipReport)
 		},
-		QuestDefaultsReady: questDefaultItemFlags_4CFE00,
+		QuestDefaultsReady: QuestDefaultItemFlags_4CFE00,
 	}
 }
 
@@ -53,8 +54,9 @@ func playerMakeDefItemsCall4EF7D0(unit *server.Object, restoreStats, keepItems i
 	)
 }
 
-// questDefaultItemFlags_4CFE00 reads the flags at GAME.EXE VA 00748314.
+// SetQuestDefaultItemFlags_4CFDF0 records the next map's default item flags.
+func SetQuestDefaultItemFlags_4CFDF0(flags int) { questDefaultItemFlags_748314 = int32(flags) }
+
+// QuestDefaultItemFlags_4CFE00 reads the flags at GAME.EXE VA 00748314.
 // The reader is at PE32 file offset 0xCFE00.
-func questDefaultItemFlags_4CFE00() int32 {
-	return memmap.Int32(0x5d4594, questDefaultItemFlagsOffset_748314)
-}
+func QuestDefaultItemFlags_4CFE00() int32 { return questDefaultItemFlags_748314 }

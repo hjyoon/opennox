@@ -117,7 +117,7 @@ func ResetPlayersForMapChange_4D22B0() {
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
 			const preserveInventoryFlag = 0x2
-			keepItems := questDefaultItemFlags_4CFE00()&preserveInventoryFlag != 0
+			keepItems := QuestDefaultItemFlags_4CFE00()&preserveInventoryFlag != 0
 			restoreStats := !RestoreSoloMapPending_4DB240()
 			MakePlayerDefaultItems_4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(bool2int(keepItems)))
 		}

@@ -822,7 +822,7 @@ func (s *Server) tickServer_4D2580() bool {
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		s.tickRoundIntermission_4D2670(wolListingUpdatePending)
-	} else if legacy.MapTransitionPending_74E680() == 0 {
+	} else if !s.mapTransitionPending() {
 		if !s.tickRunningMatch_4D2A43(tickTime) {
 			return true
 		}
@@ -1263,7 +1263,7 @@ func (s *Server) applyMapDebugObjects_4D1CBF() {
 // restoreMapEntryState_4D1DD0 restores saved objects, schedules map scripts
 // and applies the requested entry waypoint. GAME.EXE PE32 offset 0xD1DD0.
 func (s *Server) restoreMapEntryState_4D1DD0() {
-	legacy.SetMapTransitionPending_74E680(0)
+	s.mapTransitionPending_74E680 = 0
 	legacy.SetQuestJournalMapName_500510(s.getServerMap())
 	if !restoreSoloMap_4DB240() {
 		s.SetMapInitState4FC570(1)
@@ -1274,18 +1274,25 @@ func (s *Server) restoreMapEntryState_4D1DD0() {
 	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	s.SetMapEntryState4FC580(1)
+	s.applyMapEntryWaypoint_4D1E2C()
+}
 
-	if waypointName := s.mapEntryWaypointName_74E68C; waypointName != "" {
-		if waypoint := s.WPs.ByID(waypointName); waypoint != nil {
-			gameLog.Printf("moving player to waypoint: %q", waypointName)
-			for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
-				asObjectS(playerUnit).SetPos(waypoint.Pos())
-			}
-		} else {
-			gameLog.Printf("cannot find map waypoint %q!", waypointName)
-		}
-		s.mapEntryWaypointName_74E68C = ""
+// applyMapEntryWaypoint_4D1E2C consumes the request after the player moves.
+// GAME.EXE 004D1E2C tests the separate pending word before looking up the name.
+func (s *Server) applyMapEntryWaypoint_4D1E2C() {
+	if !s.mapEntryWaypointPending_74E70C {
+		return
 	}
+	waypointName := s.mapEntryWaypointName_74E68C
+	if waypoint := s.WPs.ByID(waypointName); waypoint != nil {
+		gameLog.Printf("moving player to waypoint: %q", waypointName)
+		for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
+			asObjectS(playerUnit).SetPos(waypoint.Pos())
+		}
+	} else {
+		gameLog.Printf("cannot find map waypoint %q!", waypointName)
+	}
+	s.mapEntryWaypointPending_74E70C = false
 }
 
 // relocateMigratingMonsters_4D1E75 places each campaign companion near its

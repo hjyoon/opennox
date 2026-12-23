@@ -31,6 +31,20 @@ func TestScavengerTreasureGoalRetainsDWORD4D1600(t *testing.T) {
 	}
 }
 
+func TestQuestDefaultItemFlagsRetainDWORD4CFE00(t *testing.T) {
+	old := QuestDefaultItemFlags_4CFE00()
+	t.Cleanup(func() { SetQuestDefaultItemFlags_4CFDF0(int(old)) })
+	for _, word := range []int32{0, 0x12345678, -1, -1 << 31} {
+		SetQuestDefaultItemFlags_4CFDF0(int(word))
+		if QuestDefaultItemFlags_4CFE00() != word || int32(sub_4CFE00()) != word {
+			t.Fatalf("C and Go must preserve the flags at %#08x", uint32(word))
+		}
+	}
+	if sub_4CFDF0(-7) != -7 || QuestDefaultItemFlags_4CFE00() != -7 {
+		t.Fatal("the C setter must return and store its signed DWORD argument")
+	}
+}
+
 func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	objectStatusTestServer(t, 4)
 	setImportantRecipientMaskC((1 << server.HostPlayerIndex) | (1 << 6))

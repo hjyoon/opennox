@@ -121,7 +121,7 @@ func (sc *e2eScenario) CheckLevelUpControls(abilityReward bool) {
 			unit := noxServer.Players.HostUnit()
 			local := legacy.LocalClientPlayer_853BB0()
 			return unit != nil && unit.ControllingPlayer() != nil && local != nil && nox_client_isConnected() &&
-				legacy.CoopLoadPending_4DCC80() == 0 && legacy.MapTransitionPending_74E680() == 0 &&
+				legacy.CoopLoadPending_4DCC80() == 0 && !noxServer.mapTransitionPending() &&
 				unit.ControllingPlayer().Level == savedLevel && local.Level == savedLevel && unit.Experience == savedXP
 		}, func() {
 			restoredFrame = noxServer.Frame()

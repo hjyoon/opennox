@@ -108,14 +108,17 @@ type Server struct {
 	quest     questServer
 	springs   serverSprings
 
-	mapEntryWaypointName_74E68C string // GAME.EXE stores the name at 0074E68C and the pending flag at 0074E70C.
-	mapFileLoadFailed_74E67C    uint32 // GAME.EXE 004D15F0 marks a failed file load.
-	lastMapFlagStart_74E688     *server.Object
-	mapPlayerStartType_74E738   uint32
-	mapGameBallStartType_74E73C uint32
-	gameBallStartType_6552BC    uint32
-	characterSaveGeneration     [common.MaxPlayers]uint64
-	localHostInputBuffer        *netlist.PacketBuffer
+	mapEntryWaypointName_74E68C    string
+	mapEntryWaypointPending_74E70C bool
+	mapTransitionPending_74E680    uint32
+	roundEndDeadline_74E718        uint64
+	mapFileLoadFailed_74E67C       uint32 // GAME.EXE 004D15F0 marks a failed file load.
+	lastMapFlagStart_74E688        *server.Object
+	mapPlayerStartType_74E738      uint32
+	mapGameBallStartType_74E73C    uint32
+	gameBallStartType_6552BC       uint32
+	characterSaveGeneration        [common.MaxPlayers]uint64
+	localHostInputBuffer           *netlist.PacketBuffer
 
 	configUnbind []func()
 
@@ -134,6 +137,10 @@ func (s *Server) Close() {
 
 func (s *Server) S() *server.Server {
 	return s.Server
+}
+
+func (s *Server) mapTransitionPending() bool {
+	return s.mapTransitionPending_74E680 != 0
 }
 
 func (s *Server) EliminationObserverRulesApplied_74E734() bool {
@@ -910,18 +917,15 @@ func (s *Server) SwitchMap(mapPath string) {
 	_ = readNamedMapMetadata_4CFE10(mapLookupName)
 	legacy.SetQuestDefaultItemFlags_4CFDF0(int(currentMetadata.ModeFlags()))
 	*currentMetadata = previousMetadata
-	legacy.SetMapTransitionPending_74E680(1)
-	nextMapPath := mapPath
-	if i := strings.IndexByte(mapPath, ':'); i >= 0 {
-		s.mapEntryWaypointName_74E68C = nextMapPath[i+1:]
-		nextMapPath = nextMapPath[:i]
-	} else {
-		s.mapEntryWaypointName_74E68C = ""
+	s.mapTransitionPending_74E680 = 1
+	nextMapPath, waypoint, hasWaypoint := strings.Cut(mapPath, ":")
+	if hasWaypoint {
+		s.mapEntryWaypointName_74E68C = waypoint
 	}
+	s.mapEntryWaypointPending_74E70C = hasWaypoint
 	if s.MapSend.Active() != 0 {
 		s.MapSend.AbortAll(0)
 	}
-	nextMapPath = strings.ToLower(nextMapPath)
 	s.setCurrentMapFilename_409D70(nextMapPath)
 }
 

@@ -286,7 +286,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 	})
 	sc.addWhen(0, name+" wait for destination map", 2400, func() bool {
 		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == e2eTransitionPets.to &&
-			legacy.MapTransitionPending_74E680() == 0 && noxServer.Players.HostUnit() != nil &&
+			!noxServer.mapTransitionPending() && noxServer.Players.HostUnit() != nil &&
 			noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
 		e2eLog.Printf("PET TRANSITION MAP READY: %s frame=%d", e2eTransitionPets.to, noxServer.Frame())

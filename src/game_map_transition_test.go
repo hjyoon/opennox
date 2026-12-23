@@ -1,0 +1,186 @@
+package opennox
+
+import (
+	"runtime"
+	"testing"
+	"time"
+
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/maps"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/platform"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/types"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
+	oldData, oldName := datapath.Data(), legacy.CurrentMapFilename_409B30()
+	metadata := legacy.CurrentMapMetadata_974880()
+	oldMetadata, oldFlags, oldDirty := *metadata, legacy.QuestDefaultItemFlags_4CFE00(), legacy.ServerSettingsDirty_40A680()
+	t.Cleanup(func() {
+		datapath.SetData(oldData)
+		legacy.SetCurrentMapFilename_409D70(oldName)
+		*metadata = oldMetadata
+		legacy.SetQuestDefaultItemFlags_4CFDF0(int(oldFlags))
+		if oldDirty == 0 {
+			legacy.ClearServerSettingsDirty_40A690()
+		} else {
+			legacy.MarkServerSettingsDirty_40A670()
+		}
+	})
+	datapath.SetData(t.TempDir())
+	writeCatalogTestMap(t, "current", &maps.MapInfo{Format: 2, Flags: uint32(mapModeQuest)})
+	writeCatalogTestMap(t, "war01a", &maps.MapInfo{Format: 2, Flags: uint32(mapModeCampaign)})
+	legacy.SetCurrentMapFilename_409D70("current.map")
+	if err := readNamedMapMetadata_4CFE10("current"); err != nil {
+		t.Fatal(err)
+	}
+	currentMetadata := *metadata
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Server.Close)
+	s.mapEntryWaypointName_74E68C = "old"
+	s.mapEntryWaypointPending_74E70C = true
+	for _, tc := range []struct {
+		request, filename, waypoint string
+		pending                     bool
+	}{
+		{"War01A.map:Gate:East", "War01A.map", "Gate:East", true},
+		{"War01A.map:", "War01A.map", "", true},
+		{"War01A.map:West", "War01A.map", "West", true},
+		{"War01A.map", "War01A.map", "West", false},
+	} {
+		t.Run(tc.request, func(t *testing.T) {
+			s.mapTransitionPending_74E680 = 0
+			s.SwitchMap(tc.request)
+			if legacy.CurrentMapFilename_409B30() != tc.filename || !s.mapTransitionPending() ||
+				s.mapEntryWaypointName_74E68C != tc.waypoint || s.mapEntryWaypointPending_74E70C != tc.pending {
+				t.Fatalf("filename %q, map pending %t, waypoint %q/%t", legacy.CurrentMapFilename_409B30(),
+					s.mapTransitionPending(), s.mapEntryWaypointName_74E68C, s.mapEntryWaypointPending_74E70C)
+			}
+			if *metadata != currentMetadata || uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(mapModeCampaign) {
+				t.Fatal("switch must retain current MapInfo and publish the destination item flags")
+			}
+		})
+	}
+}
+
+func TestMapEntryWaypointConsumesAnEmptyName4D1E2C(t *testing.T) {
+	oldServer, oldFlags := noxServer, noxflags.GetGame()
+	t.Cleanup(func() {
+		noxServer = oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	noxflags.ResetGame()
+	s := NewServer(nil, nil, strman.New())
+	noxServer = s
+	t.Cleanup(s.Close)
+	if !s.Objs.Init(2) {
+		t.Fatal("could not initialize the object pool")
+	}
+	s.Map.Init()
+	t.Cleanup(s.Map.Free)
+	var units [2]*server.Object
+	var updates [2]*server.PlayerUpdateData
+	for i, slot := range []ntype.PlayerInd{0, 7} {
+		player := s.Players.ResetInd(slot)
+		fixture, update := playerObjectTestUnit518C30(server.PlayerStateIdle)
+		unit := s.Objs.NewObject(&server.ObjectType{})
+		unit.ObjClass, unit.UpdateData = object.ClassPlayer, fixture.UpdateData
+		update.Player, player.PlayerUnit = player, unit
+		units[i], updates[i] = unit, update
+	}
+	unnamed := &server.Waypoint{WorldPosition: types.Ptf(180, 190)}
+	gate := &server.Waypoint{WorldPosition: types.Ptf(300, 400), WpNext: unnamed}
+	gate.SetName("Gate")
+	s.WPs.List = gate
+	for _, tc := range []struct {
+		name    string
+		active  bool
+		arrival types.Pointf
+	}{
+		{"", false, types.Ptf(24, 24)},
+		{"", true, unnamed.Pos()},
+		{"Gate", true, gate.Pos()},
+		{"Missing", true, types.Ptf(24, 24)},
+	} {
+		for _, unit := range units {
+			unit.WorldPosition = types.Ptf(24, 24)
+		}
+		s.mapEntryWaypointName_74E68C, s.mapEntryWaypointPending_74E70C = tc.name, tc.active
+		s.applyMapEntryWaypoint_4D1E2C()
+		if s.mapEntryWaypointPending_74E70C || s.mapEntryWaypointName_74E68C != tc.name {
+			t.Errorf("using %q/%t left a pending request or changed its name", tc.name, tc.active)
+		}
+		for _, unit := range units {
+			if unit.WorldPosition != tc.arrival {
+				t.Errorf("using %q/%t put player at %v, want %v", tc.name, tc.active, unit.WorldPosition, tc.arrival)
+			}
+		}
+	}
+	runtime.KeepAlive(updates)
+}
+
+func TestRoundIntermissionUsesTheFullClockAndListingGate4D2670(t *testing.T) {
+	oldPlatform, oldServer := platform.Get(), noxServer
+	oldGame, oldEngine, oldMode := noxflags.GetGame(), noxflags.GetEngine(), legacy.ConnectionMode_43AF70()
+	oldInternet, oldInput := legacy.InternetGameFlag_85B7B0(), legacyInputSlotFrames_62EFD8[12]
+	t.Cleanup(func() {
+		platform.Set(oldPlatform)
+		noxServer = oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldGame)
+		noxflags.ResetEngine()
+		noxflags.SetEngine(oldEngine)
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+		legacyInputSlotFrames_62EFD8[12] = oldInput
+	})
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	noxServer = s
+	t.Cleanup(s.Server.Close)
+	s.NetList.Init()
+	t.Cleanup(s.NetList.Free)
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameRoundEnded | noxflags.GameModeCoopTeam)
+	noxflags.SetEngine(noxflags.EngineReplayRead)
+	legacy.SetConnectionMode_43AF50(2)
+	legacyInputSlotFrames_62EFD8[12] = 9
+	setClock := func(tick uint64) {
+		platform.Set(clientLinkTestClock{Platform: oldPlatform, tick: time.Duration(tick) * time.Millisecond})
+	}
+	const start uint64 = 1<<32 - 2
+	const deadline = start + 10_000
+	setClock(start)
+	s.beginRoundEndDelay_4D2670()
+	setClock(start + 500)
+	s.beginRoundEndDelay_4D2670()
+	if s.roundEndDeadline_74E718 != deadline {
+		t.Fatalf("round end deadline = %d, want %d", s.roundEndDeadline_74E718, deadline)
+	}
+	for _, tc := range []struct {
+		tick        uint64
+		waitListing bool
+	}{
+		{deadline - 1, false},
+		{deadline, false},
+		{deadline + 1, true},
+	} {
+		setClock(tc.tick)
+		s.waitForNextRound_4D26EE(tc.waitListing)
+		if s.roundEndDeadline_74E718 != deadline || s.mapTransitionPending() || !noxflags.HasGame(noxflags.GameRoundEnded) {
+			t.Fatalf("intermission changed at tick %d with listing pending %t", tc.tick, tc.waitListing)
+		}
+	}
+	setClock(deadline + 1)
+	s.waitForNextRound_4D26EE(false)
+	if s.roundEndDeadline_74E718 != 0 || !s.mapTransitionPending() ||
+		noxflags.HasGame(noxflags.GameRoundEnded) || legacyInputSlotFrames_62EFD8[12] != 0 {
+		t.Fatal("round restart must clear the deadline and input, and queue the next map")
+	}
+}

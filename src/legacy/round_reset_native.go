@@ -22,7 +22,7 @@ func sub_4CFDF0(value C.int) C.int {
 }
 
 //export sub_4CFE00
-func sub_4CFE00() C.int { return C.int(questDefaultItemFlags_4CFE00()) }
+func sub_4CFE00() C.int { return C.int(QuestDefaultItemFlags_4CFE00()) }
 
 //export sub_4D15C0
 func sub_4D15C0() { ResetServerSessionLatch_4D15C0() }

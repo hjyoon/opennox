@@ -218,10 +218,6 @@ func HorizontalSpriteClipPending_973F30() int {
 	return int(legacyWords.horizontalSpriteClipPending_973F30)
 }
 
-func MapTransitionPending_74E680() int {
-	return int(legacyWords.mapTransitionPending_74E680)
-}
-
 // QuestStartOverlayActive_750424 is the original screen flag read by the
 // GUI, minimap and world draws at 0043E70F, 004738E0 and 004759E5.
 func QuestStartOverlayActive_750424() int {
@@ -309,10 +305,6 @@ func SetFloorBufferDirty_6F7A78(v int) {
 
 func SetImportantRecipientMask_85B404(v uint32) {
 	legacyAddressableWords.importantRecipientMask_85B404 = uint32(v)
-}
-
-func SetMapTransitionPending_74E680(pending int) {
-	legacyWords.mapTransitionPending_74E680 = legacyUint32(pending)
 }
 
 // SetQuestStartOverlayActive_750424 sets the full DWORD used at Quest start

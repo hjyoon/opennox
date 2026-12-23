@@ -13,10 +13,9 @@ import (
 )
 
 const (
-	serverSessionLatchOffset_74E670    = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
-	questDefaultItemFlagsOffset_748314 = 1523072 // GAME.EXE 0x4CFDF4 stores the default item flags.
-	crownTypeIndexOffset_748318        = 0x748318 - 0x5D4594
-	collisionBucketsOffset_83462C      = 0x83462C - 0x5D4594 // GAME.EXE 005486D0 initializes the PE32 collision buckets.
+	serverSessionLatchOffset_74E670 = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
+	crownTypeIndexOffset_748318     = 0x748318 - 0x5D4594
+	collisionBucketsOffset_83462C   = 0x83462C - 0x5D4594 // GAME.EXE 005486D0 initializes the PE32 collision buckets.
 )
 const DeadWord = 0xacacacac
 
@@ -76,9 +75,6 @@ func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
 }
 func ResetServerSessionLatch_4D15C0() {
 	*memmap.PtrUint32(0x5d4594, serverSessionLatchOffset_74E670) = 0
-}
-func SetQuestDefaultItemFlags_4CFDF0(flags int) {
-	*memmap.PtrUint32(0x5d4594, questDefaultItemFlagsOffset_748314) = uint32(flags)
 }
 func ExpireQuestPlayerState_4D7A80() { questPlayerStateExpire4D7A80() }
 func ClearQuestPlayerState_4D7B40()  { questPlayerStateClear4D7B40() }

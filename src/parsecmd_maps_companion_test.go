@@ -112,7 +112,7 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 		// SwitchMap aborts the old transfer after setting the transition flag and
 		// before publishing the new filename or requesting a WOL listing update.
 		aborts++
-		if busy, transition := legacy.CoopLoadPending_4DCC80(), legacy.MapTransitionPending_74E680(); busy != 1 || transition != 1 {
+		if busy, transition := legacy.CoopLoadPending_4DCC80(), noxServer.mapTransitionPending_74E680; busy != 1 || transition != 1 {
 			t.Errorf("load/transition at transfer abort = %d/%d, want 1/1", busy, transition)
 		}
 		if coopExitMigrationPending_751F4C != wantPending {
@@ -125,7 +125,7 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 		if strings.HasSuffix(tc.mapName, maps.Ext) {
 			wantQuestDefaultItemFlags = mapLoadExtensionProbeModes
 		}
-		if got := memmap.Uint32(0x5D4594, 0x748314-0x5D4594); got != uint32(wantQuestDefaultItemFlags) {
+		if got := uint32(legacy.QuestDefaultItemFlags_4CFE00()); got != uint32(wantQuestDefaultItemFlags) {
 			t.Errorf("quest default item flags at transfer abort = %#x, want %#x", got, wantQuestDefaultItemFlags)
 		}
 		if got := memmap.Uint32(0x973F18, 0x974DF0-0x973F18); got != uint32(tc.mode) {
@@ -142,7 +142,7 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 	}
 	noxServer.Teams.OnCreateOrRemove(func() {
 		teamCreations++
-		if legacy.CoopLoadPending_4DCC80() != 0 || legacy.MapTransitionPending_74E680() != 0 {
+		if legacy.CoopLoadPending_4DCC80() != 0 || noxServer.mapTransitionPending_74E680 != 0 {
 			t.Error("team creation began after the load was queued")
 		}
 	})
@@ -165,7 +165,7 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 		t.Errorf("map filename = %q, want %q", name, wantMap)
 	}
 	wantFlag := bool2int(queued)
-	if busy, transition, listing := legacy.CoopLoadPending_4DCC80(), legacy.MapTransitionPending_74E680(), legacy.WOLGameListingUpdatePending_416650(); busy != wantFlag || transition != wantFlag || listing != wantFlag {
+	if busy, transition, listing := legacy.CoopLoadPending_4DCC80(), noxServer.mapTransitionPending_74E680, legacy.WOLGameListingUpdatePending_416650(); busy != wantFlag || transition != uint32(wantFlag) || listing != wantFlag {
 		t.Errorf("load/transition/listing = %d/%d/%d, want %d for each", busy, transition, listing, wantFlag)
 	}
 	if aborts != wantFlag || noxServer.MapSend.Active() != 1-wantFlag {

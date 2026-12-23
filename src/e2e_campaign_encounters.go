@@ -158,7 +158,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
 		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
-			legacy.MapTransitionPending_74E680() == 0
+			!noxServer.mapTransitionPending()
 	}, func() {
 		_, arrivalIndex := noxServer.S().NoxScriptVM.FuncByName("NecroInPosition")
 		_, startIndex := noxServer.S().NoxScriptVM.FuncByName("StartNecroPiece")
@@ -427,7 +427,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
 		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
-			legacy.MapTransitionPending_74E680() == 0
+			!noxServer.mapTransitionPending()
 	}, func() {
 		vm := &noxServer.S().NoxScriptVM
 		for _, function := range []string{
@@ -656,7 +656,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
-			legacy.MapTransitionPending_74E680() == 0
+			!noxServer.mapTransitionPending()
 	}, func() {
 		if got := strings.ToLower(legacy.CurrentMapName_409B40()); got != "war01a" {
 			e2eError(fmt.Errorf("War01a setpiece simulation is on map %q", got))
@@ -855,7 +855,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
-			legacy.MapTransitionPending_74E680() == 0
+			!noxServer.mapTransitionPending()
 	}, func() {
 		if got := strings.ToLower(legacy.CurrentMapName_409B40()); got != "con01a" {
 			e2eError(fmt.Errorf("Con01a bear setpiece simulation is on map %q", got))

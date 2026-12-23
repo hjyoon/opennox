@@ -13839,6 +13839,13 @@
       "purpose": "Continue reading after object placement and resolve waypoint and object links before publishing host map state."
     },
     {
+      "name": "SetQuestDefaultItemFlags_4CFDF0",
+      "address": "0x004CFDF0",
+      "size": 10,
+      "sha256": "7adc37261e65359c007bad26006ed284f2171a9b11927867ef70622e9c609c7f",
+      "purpose": "Stores and returns the full DWORD used by the Quest default inventory rules."
+    },
+    {
       "name": "original_quest_default_item_flags_4CFE00",
       "address": "0x004CFE00",
       "size": 6,
@@ -14154,6 +14161,13 @@
       "purpose": "the exact decoded direct rel32 call that stores one in the map-entry state after every completed map transition"
     },
     {
+      "name": "applyMapEntryWaypoint_4D1E2C",
+      "address": "0x004D1E2C",
+      "size": 73,
+      "sha256": "cdecea5b93eee8d016bcd844e0278310a2b15432a439525e9291d652da6c5126",
+      "purpose": "Checks the independent waypoint request word, looks up the name, moves the player units and clears the word."
+    },
+    {
       "name": "sub_4ED970_call_4D1EC9",
       "address": "0x004D1EC9",
       "size": 5,
@@ -14201,6 +14215,13 @@
       "size": 5,
       "sha256": "f63f321f6c11fd2214bde085b8286c09abf65b4941514dc9ecea27908b181bf1",
       "purpose": "the exact decoded direct rel32 call from post-map-load player traversal to default-player-item creation"
+    },
+    {
+      "name": "scheduleMapTransition_4D2450",
+      "address": "0x004D2450",
+      "size": 296,
+      "sha256": "d3a11c823e1f2bb01676ca91580d503fa1c0b9f773822a4c0c3c0848cd642161",
+      "purpose": "Probes the map metadata before setting the transition, records a colon-delimited waypoint, aborts active map transfers and publishes the filename."
     },
     {
       "name": "route_server_tick_4D2580",

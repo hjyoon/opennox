@@ -119,7 +119,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
 		legacy.ClearTransientRays_49C4B0()
-		if c.nox_netlist_receiveCli_494E90() == 0 {
+		if c.receiveLocalHostPackets_494E90() == 0 {
 			return true
 		}
 	} else {

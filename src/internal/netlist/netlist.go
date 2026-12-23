@@ -234,23 +234,25 @@ func (l *MsgList) drain(out []byte) ([]byte, []inputtrace.ControlMark) {
 }
 
 func (s *List) CopyPacketsB(ind ntype.PlayerInd) []byte {
-	l := s.ByInd(ind, Kind2)
-	cnt := 0
-	sbuf := make([]byte, bufSize)
+	return s.CopyWorldUpdatesInto_40F120(ind, new(PacketBuffer))
+}
+
+// CopyWorldUpdatesInto_40F120 packs world updates into the caller's buffer.
+// GAME.EXE 0040F195 restores the first record that does not fit to the front.
+func (s *List) CopyWorldUpdatesInto_40F120(ind ntype.PlayerInd, dst *PacketBuffer) []byte {
+	queue := s.ByInd(ind, Kind2)
+	out := dst[:0]
 	for {
-		src := l.Get()
-		if len(src) == 0 {
-			break // no more data
+		packet := queue.Get()
+		if len(packet) == 0 {
+			return out
 		}
-		if cnt+len(src) > len(sbuf) {
-			// we cannot store it, so put it back
-			l.add(src, false)
-			break
+		if len(out)+len(packet) > len(dst) {
+			queue.add(packet, false)
+			return out
 		}
-		copy(sbuf[cnt:], src)
-		cnt += len(src)
+		out = append(out, packet...)
 	}
-	return sbuf[:cnt]
 }
 
 // SetPackedServerUpdateBytes records the output size before important packets

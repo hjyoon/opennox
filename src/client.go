@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/server"
@@ -74,6 +75,8 @@ type Client struct {
 	wallDepths                    []worldDrawDepth[*server.Wall]
 	info                          clientDrawInfo
 	netPrevMouse                  image.Point
+	localHostPacketBuffer         netlist.PacketBuffer
+	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64
 	frameTiming                   *frameTiming

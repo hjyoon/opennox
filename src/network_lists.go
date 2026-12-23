@@ -25,7 +25,7 @@ func (s *Server) queueWorldUpdatePacket_40EF40(recipient ntype.PlayerInd, packet
 	return s.NetList.AddToMsgListSrv(recipient, packet, func(recipient ntype.PlayerInd) {
 		if recipient == server.HostPlayerIndex {
 			if client := noxClient; client != nil && client.srv == s {
-				client.nox_netlist_receiveCli_494E90()
+				client.receiveLocalHostPackets_494E90()
 			}
 		} else {
 			s.NetStr.ByPlayer(s.Players.ByInd(recipient)).FlushAndPoll()
@@ -33,12 +33,24 @@ func (s *Server) queueWorldUpdatePacket_40EF40(recipient ntype.PlayerInd, packet
 	})
 }
 
-func (c *Client) nox_netlist_receiveCli_494E90() int {
+// receiveLocalHostPackets_494E90 decodes the world batch before the ordinary
+// batch. GAME.EXE uses the same packing buffer at 00607208 for both calls.
+func (c *Client) receiveLocalHostPackets_494E90() int {
 	const ind = server.HostPlayerIndex
+	buffer := &c.localHostPacketBuffer
+	if c.receivingLocalHostPackets {
+		// A handler can flush another batch while the current one is being decoded.
+		buffer = new(netlist.PacketBuffer)
+	} else {
+		c.receivingLocalHostPackets = true
+		defer func() { c.receivingLocalHostPackets = false }()
+	}
 	// GAME.EXE decodes both queues even when empty. A successful empty
 	// update lets the host keep drawing during the round-end pause.
-	c.receiveClientDatagram_48EA70(ind, c.srv.NetList.CopyPacketsB(ind))
-	res := c.receiveClientDatagram_48EA70(ind, c.srv.NetList.CopyPacketsA(ind, netlist.Kind1))
+	world := c.srv.NetList.CopyWorldUpdatesInto_40F120(ind, buffer)
+	c.receiveClientDatagram_48EA70(ind, world[:len(world):len(world)])
+	messages := c.srv.NetList.CopyPacketsAInto(ind, netlist.Kind1, buffer)
+	res := c.receiveClientDatagram_48EA70(ind, messages[:len(messages):len(messages)])
 	if res != 0 {
 		legacy.DispatchClientSequencePackets_48D660()
 	}

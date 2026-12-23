@@ -937,7 +937,7 @@ func startLocalHostSession_435BCF(playerOptions *PlayerOpts) error {
 	}
 	setVersionCode(NOX_CLIENT_VERS_CODE)
 	if !isDedicatedServer {
-		noxClient.nox_netlist_receiveCli_494E90()
+		noxClient.receiveLocalHostPackets_494E90()
 	}
 	gameSetPlayState(2)
 	return nil

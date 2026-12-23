@@ -1,0 +1,402 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "new class cancel",
+      "request": 2,
+      "host": 1,
+      "picker": 600,
+      "suspended": true,
+      "entering": [
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 1
+        }
+      ],
+      "backs": [
+        {
+          "menu": 10000,
+          "host": 1,
+          "browserHidden": false
+        },
+        {
+          "menu": 10000,
+          "host": 0,
+          "browserHidden": false
+        }
+      ],
+      "bounds": [
+        [
+          0,
+          639,
+          0,
+          479
+        ]
+      ],
+      "resuming": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 1
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 1
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "browser": {
+        "menu": 400,
+        "phase": 2,
+        "host": 0,
+        "position": -480,
+        "ready": 0,
+        "browserHidden": false,
+        "infoHidden": true
+      },
+      "completing": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 921,
+          "volume": 100,
+          "menu": 100,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "main": [
+        100
+      ]
+    },
+    {
+      "name": "saved character cancel",
+      "request": 2,
+      "host": 1,
+      "picker": 500,
+      "suspended": true,
+      "entering": [
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 1
+        }
+      ],
+      "backs": [
+        {
+          "menu": 10000,
+          "host": 1,
+          "browserHidden": false
+        },
+        {
+          "menu": 10000,
+          "host": 0,
+          "browserHidden": false
+        }
+      ],
+      "bounds": [
+        [
+          0,
+          639,
+          0,
+          479
+        ]
+      ],
+      "resuming": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 1
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 1
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "browser": {
+        "menu": 400,
+        "phase": 2,
+        "host": 0,
+        "position": -480,
+        "ready": 0,
+        "browserHidden": false,
+        "infoHidden": true
+      },
+      "completing": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 921,
+          "volume": 100,
+          "menu": 100,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "main": [
+        100
+      ]
+    },
+    {
+      "name": "cancel after host cleared",
+      "request": 2,
+      "host": 0,
+      "picker": 600,
+      "suspended": true,
+      "entering": [
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "backs": [
+        {
+          "menu": 10000,
+          "host": 0,
+          "browserHidden": false
+        },
+        {
+          "menu": 400,
+          "host": 0,
+          "browserHidden": false
+        }
+      ],
+      "bounds": [],
+      "resuming": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 766,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 231,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "browser": {
+        "menu": 400,
+        "phase": 2,
+        "host": 0,
+        "position": -480,
+        "ready": 0,
+        "browserHidden": false,
+        "infoHidden": true
+      },
+      "completing": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 400,
+          "phase": 3,
+          "host": 0
+        },
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 400,
+          "phase": 2,
+          "host": 0
+        },
+        {
+          "sound": 921,
+          "volume": 100,
+          "menu": 100,
+          "phase": 2,
+          "host": 0
+        }
+      ],
+      "main": [
+        100
+      ]
+    },
+    {
+      "name": "ordinary browser resume",
+      "request": 0,
+      "host": 1,
+      "picker": 600,
+      "suspended": true,
+      "entering": [
+        {
+          "sound": 923,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 2,
+          "host": 1
+        }
+      ],
+      "backs": [],
+      "bounds": [],
+      "resuming": [
+        {
+          "sound": 922,
+          "volume": 100,
+          "menu": 10000,
+          "phase": 3,
+          "host": 0
+        }
+      ],
+      "browser": {
+        "menu": 10000,
+        "phase": 3,
+        "host": 0,
+        "position": -480,
+        "ready": 0,
+        "browserHidden": false,
+        "infoHidden": false
+      },
+      "completing": [],
+      "main": []
+    }
+  ]
+}

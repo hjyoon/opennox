@@ -2513,6 +2513,13 @@
       "purpose": "New server browser checks kick then timeout, installs its poll callback and restores the active dialog."
     },
     {
+      "name": "resumeNoxWorldBrowser_43823C",
+      "address": "0x0043823C",
+      "size": 237,
+      "sha256": "6516875ea273ef8a5d55023aad72a57159e64176b385b4a5c203d9de5ab6a593",
+      "purpose": "Resumes the retained browser, clears the pending join, and sends the Back control twice for Solo Quest cancellation request 2"
+    },
+    {
       "name": "finishNoxWorldSlideOut_438330",
       "address": "0x00438330",
       "size": 50,
@@ -2742,6 +2749,20 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP alignment bytes before the next PE32 NoxWorld connection routine"
+    },
+    {
+      "name": "suspendNoxWorldForPlayerSelection_43B460",
+      "address": "0x0043B460",
+      "size": 47,
+      "sha256": "f29924e315cb7729d21bfc8f649ad3ae652ad90d85d6378d1b29addfbae67dcf",
+      "purpose": "Starts the browser slide-out, installs its retained-window callback, removes the info popup from the stack, and disables the world map"
+    },
+    {
+      "name": "hideNoxWorldAfterPlayerSelectionSlide_43B490",
+      "address": "0x0043B490",
+      "size": 60,
+      "sha256": "3be47d691cb6ab1609c92656a15295a96a96188dfdb2cc1e1d7162ad7c288b58",
+      "purpose": "Keeps the browser and details hidden during player selection, restores the select cursor, and handles the Westwood Online exit"
     },
     {
       "name": "showWOLConnectingDialog_43B630",
@@ -11114,6 +11135,13 @@
       "size": 412,
       "sha256": "7b12d1b179130c5ebe4d2718cf3191476c6fe01af539113e6fe4488ea99f7540",
       "purpose": "Selects the first applicable style and computes entry-field and list box border bounds. PE32 file offset 0x0AA030."
+    },
+    {
+      "name": "exitConnectionSelectorOnSoloQuestCancel_4AA40A",
+      "address": "0x004AA40A",
+      "size": 58,
+      "sha256": "57cb69d3c75304aea61c5961cb3ca24ccfa8162d112aadea86fbbd3d4977e527",
+      "purpose": "Dispatches the shared Back control on Solo Quest request 2 when the connection selector is entered"
     },
     {
       "name": "sub_4AA650_options_dialog_cycle",

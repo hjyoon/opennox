@@ -52,9 +52,9 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 			t.Error("shared Escape can enter the unused legacy controller while the native browser is live")
 		}
 	})
-	t.Run("native owner cleanup", func(t *testing.T) {
-		if !ok || len(first.Body.List) < 1 || compact(first.Body.List[0]) != "closeNoxWorldToPreviousMenu()" {
-			t.Error("shared Back does not close the native discovery/socket/window owner")
+	t.Run("native list Back", func(t *testing.T) {
+		if !ok || len(first.Body.List) < 1 || compact(first.Body.List[0]) != "noxWorldNative.backFromList_4373A0()" {
+			t.Error("shared Back bypasses the native browser's host and slide-out handling")
 		}
 	})
 	t.Run("native Back keeps the loading label hidden", func(t *testing.T) {

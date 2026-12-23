@@ -22,7 +22,7 @@ func sub_453350(w *C.nox_window, d *C.nox_window_data) C.int {
 
 //export sub_4533D0
 func sub_4533D0(unused1 *C.nox_window, event C.int, control *C.nox_window, unused2 C.uintptr_t) C.int {
-	handleServerObjectFilter(int(event), asWindow(control))
+	handleServerObjectFilter_4533D0(int(event), asWindow(control))
 	return 0
 }
 

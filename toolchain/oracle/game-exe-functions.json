@@ -4186,6 +4186,13 @@
       "purpose": "Draws the weapon or armor filter background. Image mode always dispatches the sprite wrapper. A nontransparent color-only window uses the dim rectangle."
     },
     {
+      "name": "toggleServerObjectFilter_453476",
+      "address": "0x00453476",
+      "size": 224,
+      "sha256": "19c7502b6fb3185050ce71952146b2853d9451de8d8aa408dee6b7ddf03c5499",
+      "purpose": "Requests the visible row text using event 0x4016 and resolves its equipment title. Reads the current checkbox and equipment kind after the lookup, then updates the allowance and marks the settings dirty."
+    },
+    {
       "name": "gui_server_spell_list_453850_4541CF",
       "address": "0x00453850",
       "size": 2432,

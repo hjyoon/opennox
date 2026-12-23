@@ -1,0 +1,187 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "weapons": {
+    "4": "Sword",
+    "8": "Bow",
+    "512": "Mace",
+    "262144": "War hammer"
+  },
+  "armor": {
+    "1": "Robe",
+    "4": "Helmet",
+    "64": "Boots"
+  },
+  "cases": [
+    {
+      "name": "unchecked weapons row adds its mask bit",
+      "kind": 0,
+      "rows": [
+        "Sword",
+        "Bow"
+      ],
+      "controlRow": 1,
+      "result": 0,
+      "events": [
+        "row:1",
+        "lookup:weapons:Bow",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 8,
+      "armorAfter": 0,
+      "kindAfter": 0,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    },
+    {
+      "name": "checked high weapon bit is cleared",
+      "kind": 0,
+      "rows": [
+        "War hammer"
+      ],
+      "controlRow": 0,
+      "checked": true,
+      "initialWeapons": 262150,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:weapons:War hammer",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 6,
+      "armorAfter": 0,
+      "kindAfter": 0,
+      "dirtyAfter": 1,
+      "checkedAfter": true
+    },
+    {
+      "name": "scroll offset chooses the next armor row",
+      "kind": 1,
+      "rows": [
+        "Robe",
+        "Helmet",
+        "Boots"
+      ],
+      "controlRow": 1,
+      "scroll": 12,
+      "initialArmor": 4,
+      "result": 0,
+      "events": [
+        "row:2",
+        "lookup:armor:Boots",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 0,
+      "armorAfter": 68,
+      "kindAfter": 1,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    },
+    {
+      "name": "row text comes from the list message",
+      "kind": 0,
+      "rows": [
+        "Sword",
+        "Bow"
+      ],
+      "controlRow": 0,
+      "listTitle": "Mace",
+      "initialWeapons": 4,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:weapons:Mace",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 516,
+      "armorAfter": 0,
+      "kindAfter": 0,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    },
+    {
+      "name": "kind changes while reading the row",
+      "kind": 0,
+      "rows": [
+        "Sword"
+      ],
+      "controlRow": 0,
+      "listTitle": "Helmet",
+      "kindAfterRow": 1,
+      "initialWeapons": 8,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:armor:Helmet",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 8,
+      "armorAfter": 4,
+      "kindAfter": 1,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    },
+    {
+      "name": "checkbox is read after getting the row",
+      "kind": 0,
+      "rows": [
+        "Bow"
+      ],
+      "controlRow": 0,
+      "checkedAfterRow": true,
+      "initialWeapons": 12,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:weapons:Bow",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 4,
+      "armorAfter": 0,
+      "kindAfter": 0,
+      "dirtyAfter": 1,
+      "checkedAfter": true
+    },
+    {
+      "name": "kind is read again after title lookup",
+      "kind": 0,
+      "rows": [
+        "Bow"
+      ],
+      "controlRow": 0,
+      "kindAfterLookup": 1,
+      "initialArmor": 1,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:weapons:Bow",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 0,
+      "armorAfter": 9,
+      "kindAfter": 1,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    },
+    {
+      "name": "unlisted title leaves masks intact and marks them dirty",
+      "kind": 0,
+      "rows": [
+        "Unlisted gear"
+      ],
+      "controlRow": 0,
+      "initialWeapons": 6,
+      "initialArmor": 4,
+      "result": 0,
+      "events": [
+        "row:0",
+        "lookup:weapons:Unlisted gear",
+        "sound:766:100"
+      ],
+      "weaponsAfter": 6,
+      "armorAfter": 4,
+      "kindAfter": 0,
+      "dirtyAfter": 1,
+      "checkedAfter": false
+    }
+  ]
+}

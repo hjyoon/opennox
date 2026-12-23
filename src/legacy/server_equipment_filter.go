@@ -116,32 +116,32 @@ func layoutServerFilterLists(root, list, second *gui.Window, firstID uint) *gui.
 }
 
 func serverObjectFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	if code := event.EventCode(); code == 0x4000 || code == 16391 {
+	if code := event.EventCode(); code == gui.EventControlHeld || code == gui.EventControlActivated {
 		first, _ := event.EventArgsC()
-		handleServerObjectFilter(code, AsWindowP(alloc.PointerFromNativeWord(first)))
+		handleServerObjectFilter_4533D0(code, AsWindowP(alloc.PointerFromNativeWord(first)))
 	}
 	return gui.RawEventResp(0)
 }
 
-func handleServerObjectFilter(event int, control *gui.Window) {
+func handleServerObjectFilter_4533D0(event int, control *gui.Window) {
 	root, list := serverWindows.objectFilter, serverWindows.objectList
 	if root == nil || list == nil || control == nil {
 		return
 	}
 	id := control.ID()
-	if event == 0x4000 {
+	if event == gui.EventControlHeld {
 		if control == root.ChildByID(1513) || control == root.ChildByID(1514) {
-			ownedServerWindowText(list, 0x4000, control.C(), 0)
+			ownedServerWindowText(list, gui.EventControlHeld, control.C(), 0)
 			refreshServerObjectFilter453750()
 		}
 		return
 	}
-	if event != 16391 {
+	if event != gui.EventControlActivated {
 		return
 	}
 	switch id {
 	case 1513, 1514:
-		ownedServerWindowText(list, 0x4000, control.C(), 0)
+		ownedServerWindowText(list, gui.EventControlHeld, control.C(), 0)
 		refreshServerObjectFilter453750()
 		return
 	case 1515, 1516:
@@ -158,33 +158,30 @@ func handleServerObjectFilter(event int, control *gui.Window) {
 		SetServerOptionsDirty_459D50(1)
 	default:
 		if id >= 1520 && id <= 1533 {
-			toggleServerObjectFilter(list, control, int(id-1520))
+			toggleServerObjectFilter_453476(list, control, int(id-1520))
 		}
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 }
 
-func toggleServerObjectFilter(list, control *gui.Window, row int) {
+func toggleServerObjectFilter_453476(list, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	index := g2ServerFirstVisible(data) + row
 	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return
 	}
-	text := &g2ServerItems(data)[index].Text[0]
-	if *text == 0 {
+	text := serverOptionListRow(serverWindows.objectList, uintptr(index))
+	if text == nil {
 		return
 	}
-	armor := legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0
 	domain := titleWeapon415960
-	if armor {
+	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
 		domain = titleArmor415960
 	}
 	flag := titleToMask415960(domain, unsafe.Pointer(text))
-	if flag == 0 {
-		return
-	}
 	enabled := control.DrawData().StateFlags&4 == 0
-	if armor {
+	// GAME.EXE 004534C2 reads the equipment kind again after the title lookup.
+	if legacyWords.serverEquipmentFilterArmorSelected_6D3968 != 0 {
 		mask := serverArmorFilterMask_6D3964()
 		if enabled {
 			*mask |= flag

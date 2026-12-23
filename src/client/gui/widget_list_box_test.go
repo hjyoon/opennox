@@ -439,33 +439,6 @@ func TestSliderNativeRangeAndThumb(t *testing.T) {
 	g.FreeDestroyed()
 }
 
-func TestVerticalImageSliderDrawsOnlyMovingThumb(t *testing.T) {
-	g := New(nil)
-	defer g.alloc.Free()
-
-	verticalDraw := WindowData{Style: StyleVertSlider}
-	vertical := NewSliderRaw(g, nil, StatusEnabled|StatusImage, 0, 0, 10, 50, &verticalDraw, &SliderData{})
-	if vertical == nil {
-		t.Fatal("vertical image slider was not created")
-	}
-	if sliderDrawsImageTrack(vertical) {
-		t.Fatal("vertical image slider would draw a fixed duplicate thumb")
-	}
-
-	horizontalDraw := WindowData{Style: StyleHorizSlider}
-	horizontal := NewSliderRaw(g, nil, StatusEnabled|StatusImage, 0, 0, 50, 10, &horizontalDraw, &SliderData{})
-	if horizontal == nil {
-		t.Fatal("horizontal image slider was not created")
-	}
-	if !sliderDrawsImageTrack(horizontal) {
-		t.Fatal("horizontal image slider lost its background track")
-	}
-
-	vertical.Destroy()
-	horizontal.Destroy()
-	g.FreeDestroyed()
-}
-
 func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

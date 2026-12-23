@@ -1,0 +1,167 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "position": [
+    13,
+    18
+  ],
+  "size": [
+    31,
+    19
+  ],
+  "parentPosition": [
+    6,
+    -7
+  ],
+  "colors": [
+    65012704,
+    2031647,
+    2080406528
+  ],
+  "cases": [
+    {
+      "name": "horizontal color after image bit is set",
+      "style": 16,
+      "flags": 8,
+      "styleAfter": 16,
+      "flagsAfter": 136,
+      "disabledSprite": 2,
+      "fillCalls": [
+        [
+          65012704,
+          20,
+          12,
+          29,
+          17
+        ],
+        [
+          2031647,
+          19,
+          19,
+          31,
+          3
+        ]
+      ],
+      "spriteCalls": [],
+      "drawEntry": "004b51e0"
+    },
+    {
+      "name": "horizontal color after style is set to vertical",
+      "style": 16,
+      "flags": 8,
+      "styleAfter": 8,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "fillCalls": [
+        [
+          65012704,
+          20,
+          12,
+          29,
+          17
+        ],
+        [
+          2031647,
+          19,
+          19,
+          31,
+          3
+        ]
+      ],
+      "spriteCalls": [],
+      "drawEntry": "004b51e0"
+    },
+    {
+      "name": "vertical color after style is set to horizontal",
+      "style": 8,
+      "flags": 8,
+      "styleAfter": 16,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "fillCalls": [
+        [
+          65012704,
+          20,
+          12,
+          29,
+          17
+        ],
+        [
+          2031647,
+          33,
+          15,
+          3,
+          11
+        ]
+      ],
+      "spriteCalls": [],
+      "drawEntry": "004b5540"
+    },
+    {
+      "name": "horizontal image after image bit is cleared",
+      "style": 16,
+      "flags": 136,
+      "styleAfter": 16,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "fillCalls": [],
+      "spriteCalls": [
+        [
+          1,
+          19,
+          11
+        ]
+      ],
+      "drawEntry": "004b52c0"
+    },
+    {
+      "name": "horizontal image uses disabled slot after style flips",
+      "style": 16,
+      "flags": 136,
+      "styleAfter": 8,
+      "flagsAfter": 128,
+      "disabledSprite": 2,
+      "fillCalls": [],
+      "spriteCalls": [
+        [
+          2,
+          19,
+          11
+        ]
+      ],
+      "drawEntry": "004b52c0"
+    },
+    {
+      "name": "horizontal image with absent disabled slot",
+      "style": 16,
+      "flags": 136,
+      "styleAfter": 16,
+      "flagsAfter": 128,
+      "disabledSprite": 0,
+      "fillCalls": [],
+      "spriteCalls": [],
+      "drawEntry": "004b52c0"
+    },
+    {
+      "name": "vertical image after image bit is cleared",
+      "style": 8,
+      "flags": 136,
+      "styleAfter": 8,
+      "flagsAfter": 8,
+      "disabledSprite": 2,
+      "fillCalls": [],
+      "spriteCalls": [],
+      "drawEntry": "004b5620"
+    },
+    {
+      "name": "vertical image after style is set to horizontal",
+      "style": 8,
+      "flags": 136,
+      "styleAfter": 16,
+      "flagsAfter": 136,
+      "disabledSprite": 2,
+      "fillCalls": [],
+      "spriteCalls": [],
+      "drawEntry": "004b5620"
+    }
+  ]
+}

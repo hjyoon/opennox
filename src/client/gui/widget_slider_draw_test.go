@@ -1,12 +1,17 @@
 package gui
 
 import (
+	"encoding/json"
 	"image"
 	"image/color"
+	"os"
+	"slices"
 	"testing"
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
+
+	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
 func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
@@ -82,5 +87,85 @@ func TestSliderThumbStartsWithOwnDrawState(t *testing.T) {
 	thumb.DispatchInputEvent(&WindowMouseEnterLeave{Event: EventMouseEnter, Pos: thumb.GlobalPos()})
 	if draw.StateFlags != 0 {
 		t.Fatalf("hover on the thumb changed its draw state to %#x", draw.StateFlags)
+	}
+}
+
+func TestSliderTrackKeepsOriginalInstalledDraw4B51A0(t *testing.T) {
+	// The PE32 installer and draw entries ran unchanged. The fixture records
+	// calls at the primitive fill and sprite draw boundaries.
+	var fixture struct {
+		GameExeSHA256                  string
+		Position, Size, ParentPosition [2]int
+		Colors                         [3]uint32
+		Cases                          []struct {
+			Name, DrawEntry   string
+			Style, StyleAfter StyleFlags
+			Flags, FlagsAfter StatusFlags
+			DisabledSprite    int
+			FillCalls         [][5]int
+			SpriteCalls       [][3]int
+		}
+	}
+	raw, err := os.ReadFile("testdata/slider_track_install_original_4b51a0_4b5500.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) == 0 {
+		t.Fatal("missing original slider track cases")
+	}
+
+	render := listBoxTestRender(t)
+	images := loadControlImageTestSprites(t, render)
+	sprites := []*noxrender.Image{nil, images[0], images[1]}
+	g := New(render)
+	t.Cleanup(g.DestroyAll)
+	parentPosition := image.Pt(fixture.ParentPosition[0], fixture.ParentPosition[1])
+	parent := g.NewWindowRaw(nil, StatusEnabled, parentPosition.X, parentPosition.Y, 100, 100, nil)
+	frame := noximage.NewImage16(render.Data().RenderBounds())
+	render.SetPixBuffer(frame)
+	pos := image.Pt(fixture.Position[0], fixture.Position[1])
+	size := image.Pt(fixture.Size[0], fixture.Size[1])
+	origin := pos.Add(parentPosition)
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			clear(frame.Pix)
+			var drawn [][3]int
+			g.SetSpriteDrawer(func(img *noxrender.Image, pos image.Point) {
+				drawn = append(drawn, [3]int{slices.Index(sprites, img), pos.X, pos.Y})
+			})
+			draw := WindowData{
+				Style: tc.Style, BgImageHnd: sprites[1].C(), DisImageHnd: sprites[tc.DisabledSprite].C(),
+				BgColorVal: fixture.Colors[0], EnColorVal: fixture.Colors[1], DisColorVal: fixture.Colors[2],
+			}
+			win := NewSliderRaw(g, parent, tc.Flags, pos.X, pos.Y, size.X, size.Y, &draw, &SliderData{Max: 100})
+			if win == nil {
+				t.Fatal("slider constructor failed")
+			}
+			defer func() { win.Destroy(); g.FreeDestroyed() }()
+			win.Flags = win.Flags&^(StatusEnabled|StatusImage) | tc.FlagsAfter
+			win.DrawData().Style = tc.StyleAfter
+			win.Draw()
+			if !slices.Equal(drawn, tc.SpriteCalls) {
+				t.Errorf("sprite calls %v, want %v from %s", drawn, tc.SpriteCalls, tc.DrawEntry)
+			}
+			for y := origin.Y - 1; y <= origin.Y+size.Y; y++ {
+				for x := origin.X - 1; x <= origin.X+size.X; x++ {
+					var want uint16
+					for _, fill := range tc.FillCalls {
+						box := image.Rect(fill[1], fill[2], fill[1]+fill[3], fill[2]+fill[4])
+						if image.Pt(x, y).In(box) {
+							want = uint16(uint32(fill[0]) >> 16)
+						}
+					}
+					if got := frame.Pix[frame.PixOffset(x, y)]; got != want {
+						t.Fatalf("pixel at %d,%d is %#04x, want %#04x from %s", x, y, got, want, tc.DrawEntry)
+					}
+				}
+			}
+		})
 	}
 }

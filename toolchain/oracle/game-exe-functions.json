@@ -11610,7 +11610,7 @@
       "address": "0x004B51A0",
       "size": 58,
       "sha256": "a5f00f6896a92310b0818c529ae037925ac72217320059a1cc585ae8402ee41a",
-      "purpose": "Installs the horizontal event callback and takes the image or color track callback from the window image bit. PE32 file offset 0x0B51A0."
+      "purpose": "Installs the horizontal event callback and selects the draw callback once using the current window image bit. The installed draw callback does not read the image bit again. PE32 file offset 0x0B51A0."
     },
     {
       "name": "drawHorizontalColorSliderTrack_4B51E0",
@@ -11694,7 +11694,7 @@
       "address": "0x004B5500",
       "size": 58,
       "sha256": "6252f333f2f17714ae8c7636b06e0a7df2982ae7117e9f4a40dff8d7fde15745",
-      "purpose": "Installs the vertical event callback and takes the image or color track callback from the window image bit. PE32 file offset 0x0B5500."
+      "purpose": "Installs the vertical event callback and selects the draw callback once using the current window image bit. The image entry draws no track. PE32 file offset 0x0B5500."
     },
     {
       "name": "drawVerticalColorSliderTrack_4B5540",

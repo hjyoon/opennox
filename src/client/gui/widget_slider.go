@@ -34,7 +34,8 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 	if win == nil {
 		return nil
 	}
-	win.SetAllFuncs(sliderInput, sliderDraw, nil)
+	vertical := !draw.Style.IsHorizSlider()
+	win.SetAllFuncs(sliderInput, sliderTrackDrawFunc_4B51A0(win.Flags, vertical), nil)
 	if draw.Window == nil {
 		draw.Window = win
 	}
@@ -44,7 +45,7 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 		return nil
 	}
 	extent := width
-	if sliderVertical(win) {
+	if vertical {
 		extent = height
 	}
 	maximum, scale := InitialSliderRange_4B4F86(int32(options.Min), int32(options.Max), int32(extent))
@@ -117,11 +118,6 @@ func sliderVertical(win *Window) bool {
 	}
 	style := win.DrawData().Style
 	return style.IsVertSlider() && !style.IsHorizSlider()
-}
-
-func sliderDrawsImageTrack(win *Window) bool {
-	// GAME.EXE 004B5620 leaves the track blank so the child alone draws the thumb.
-	return win != nil && win.Flags.Has(StatusImage) && !sliderVertical(win)
 }
 
 func sliderTrackLength(win *Window) int {
@@ -556,17 +552,25 @@ func truncateSliderCoordinate_566DCC(value float64) int32 {
 	return int32(int64(value))
 }
 
-func sliderDraw(win *Window, draw *WindowData) int {
-	if win.Flags.Has(StatusImage) {
-		if sliderDrawsImageTrack(win) {
-			return drawHorizontalImageSliderTrack_4B52C0(win, draw)
+// sliderTrackDrawFunc_4B51A0 selects the callback once, like the PE32
+// installers at file offsets 0x0B51A0 and 0x0B5500.
+func sliderTrackDrawFunc_4B51A0(status StatusFlags, vertical bool) WindowDrawFunc {
+	if vertical {
+		if status.Has(StatusImage) {
+			return drawVerticalImageSliderTrack_4B5620
 		}
-		return 1
+		return DrawVerticalColorSliderTrack_4B5540
 	}
-	if sliderVertical(win) {
-		return DrawVerticalColorSliderTrack_4B5540(win, draw)
+	if status.Has(StatusImage) {
+		return drawHorizontalImageSliderTrack_4B52C0
 	}
-	return DrawHorizontalColorSliderTrack_4B51E0(win, draw)
+	return DrawHorizontalColorSliderTrack_4B51E0
+}
+
+// drawVerticalImageSliderTrack_4B5620 leaves drawing to the child thumb.
+// GAME.EXE PE32 file offset 0x0B5620.
+func drawVerticalImageSliderTrack_4B5620(*Window, *WindowData) int {
+	return 1
 }
 
 // drawHorizontalImageSliderTrack_4B52C0 paints the state image at the window

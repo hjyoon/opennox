@@ -1,0 +1,13 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "viewport": 30,
+  "count": 8,
+  "cases": [
+    {"name": "valid row from the first column", "sender": 10038, "inputRow": 2, "finalRow": 2, "initialPos": [315, 98], "moveMouse": false, "shrinkResults": false, "selected": [3, 2, 2, 2, 2, 2], "popupOpen": true, "opened": [{"row": 2, "point": [315, 98]}], "phases": ["column 10038", "column 10039", "column 10040", "column 10041", "column 10042", "mouse", "open"], "response": 0},
+    {"name": "mouse sampled after the last column", "sender": 10042, "inputRow": 5, "finalRow": 5, "initialPos": [315, 98], "moveMouse": true, "shrinkResults": false, "selected": [3, 5, 5, 5, 5, 5], "popupOpen": true, "opened": [{"row": 5, "point": [415, 133]}], "phases": ["column 10038", "column 10039", "column 10040", "column 10041", "column 10042", "mouse", "open"], "response": 0},
+    {"name": "result count sampled after the last column", "sender": 10039, "inputRow": 3, "finalRow": 1, "initialPos": [315, 98], "moveMouse": false, "shrinkResults": true, "selected": [3, 3, 3, 3, 3, 3], "popupOpen": true, "opened": [], "phases": ["column 10038", "column 10039", "column 10040", "column 10041", "column 10042"], "response": 0},
+    {"name": "row at the end of the results", "sender": 10040, "inputRow": 8, "finalRow": 1, "initialPos": [315, 98], "moveMouse": false, "shrinkResults": false, "selected": [3, 3, 3, 3, 3, 3], "popupOpen": true, "opened": [], "phases": ["column 10038", "column 10039", "column 10040", "column 10041", "column 10042"], "response": 0},
+    {"name": "empty row reports negative one", "sender": 10041, "inputRow": 4294967295, "finalRow": 1, "initialPos": [315, 98], "moveMouse": false, "shrinkResults": false, "selected": [3, -1, -1, -1, -1, -1], "popupOpen": true, "opened": [], "phases": ["column 10038", "column 10039", "column 10040", "column 10041", "column 10042"], "response": 0},
+    {"name": "master cannot select a server", "sender": 10037, "inputRow": 2, "finalRow": 1, "initialPos": [315, 98], "moveMouse": false, "shrinkResults": false, "selected": [3, 3, 3, 3, 3, 3], "popupOpen": true, "opened": [], "phases": [], "response": 0}
+  ]
+}

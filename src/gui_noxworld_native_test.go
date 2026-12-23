@@ -702,7 +702,7 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	} {
 		// Selecting the same row again must not stack a second copy of the popup.
 		for range 2 {
-			if err := st.selectServer(0, image.Pt(300, 40)); err != nil {
+			if err := st.selectGameListRow_439295(0, func() image.Point { return image.Pt(300, 40) }); err != nil {
 				t.Fatal(err)
 			}
 		}

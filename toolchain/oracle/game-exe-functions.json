@@ -2566,7 +2566,7 @@
       "address": "0x00439050",
       "size": 792,
       "sha256": "b7896fe76428346e3008588df45839444b11b7d2ab51ae28bbce0f8af86189e4",
-      "purpose": "Dispatches games-list events. Sends row deletion, clearing, selection and scroll commands to the five columns before applying them to the master. For a slider change, applies the value before and after aligning the columns. Acknowledges focus directly. PE32 file offset 0x039050."
+      "purpose": "Dispatches games-list events. Sends row commands to the five columns before applying them to the master and acknowledges focus directly. Column selection updates the five highlights before looking up the result count, mouse position, and selected server. PE32 file offset 0x039050."
     },
     {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",

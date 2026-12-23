@@ -42,7 +42,7 @@ func newNoxWorldScrollbarTestState(t *testing.T, rowCapacity, viewport int) *nox
 	st.bindGameListScrollbar(st.list)
 	for i := range st.columns {
 		st.columns[i] = newList(st.list, uint(10038+i))
-		st.bindGameListScrollbar(st.columns[i])
+		st.bindGameListColumn_438480(st.columns[i])
 	}
 	return st
 }

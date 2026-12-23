@@ -483,11 +483,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		if col == nil {
 			return nil
 		}
-		col.SetInputProc(st.listInput)
-		// Preserve the widget's structural parent, but route notifications to
-		// the native-width controller instead of the legacy master list proc.
-		col.DrawData().Window = win
-		st.bindGameListScrollbar(col)
+		st.bindGameListColumn_438480(col)
 	}
 	st.bindGameListControls_437F09()
 	// The browser starts with an empty list and a shared zero-range slider.
@@ -532,6 +528,12 @@ func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
 	list.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
 	list.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
 	list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
+}
+
+func (st *noxWorldNativeState) bindGameListColumn_438480(column *gui.Window) {
+	column.SetInputProc(st.listInput)
+	column.DrawData().Window = st.list
+	st.bindGameListScrollbar(column)
 }
 
 func (st *noxWorldNativeState) bindServerInfoScrollControls_437F9F() {
@@ -586,6 +588,15 @@ func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.Wi
 		}
 	case *WindowSliderChanged:
 		return st.syncGameListScroll_4390A9(win, ev)
+	case *WindowListSelection:
+		if st.inputBlocked() {
+			return gui.RawEventResp(1)
+		}
+		if ev.List != nil && ev.List.ID() >= 10038 && ev.List.ID() <= 10042 {
+			if err := st.selectGameListRow_439295(uint32(ev.RowIndex), noxClient.GetMousePos); err != nil {
+				st.setStatus(err.Error())
+			}
+		}
 	}
 	return gui.ScrollListBoxProcPre(win, ev)
 }
@@ -672,11 +683,6 @@ func (st *noxWorldNativeState) clearSelection() {
 	noxWorldClearSelectedServer()
 }
 
-func (st *noxWorldNativeState) setRowSelection(index int) {
-	st.selected = index
-	st.dispatchGameListColumns(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(index), 0))
-}
-
 func (st *noxWorldNativeState) hideInfo() {
 	st.info.Hide()
 	st.info.StackPop()
@@ -698,19 +704,19 @@ func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
 	}
 }
 
-func (st *noxWorldNativeState) selectServer(ind int, pos image.Point) error {
-	if st == nil || ind < 0 || ind >= len(st.rows) {
-		if st != nil {
-			st.clearSelection()
-		}
+func (st *noxWorldNativeState) selectGameListRow_439295(index uint32, mousePos func() image.Point) error {
+	st.dispatchGameListColumns(gui.AsWindowEvent(gui.EventListSetSelection, uintptr(index), 0))
+	if uint64(index) >= uint64(len(st.rows)) {
+		st.clearSelection()
 		return errors.New("no server selected")
 	}
-	row := st.rows[ind]
+	pos := mousePos()
+	row := st.rows[index]
 	if err := noxWorldSetSelectedServer(row.server); err != nil {
 		st.clearSelection()
 		return err
 	}
-	st.setRowSelection(ind)
+	st.selected = int(index)
 	if st.infoList != nil {
 		display := noxWorldServerDetailText(row.server, noxWorldSelected, st.online)
 		legacy.PopulateWOLServerDetails_4394D0(st.infoList, noxWorldSelected, display, noxWorldLocalizedString)
@@ -1270,13 +1276,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		default:
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		}
-		return gui.RawEventResp(1)
-	case *WindowListSelection:
-		if noxWorldNative != nil && ev.List != nil && ev.List.ID() >= 10038 && ev.List.ID() <= 10042 {
-			if err := noxWorldNative.selectServer(int(ev.RowIndex), noxClient.GetMousePos()); err != nil {
-				noxWorldNative.setStatus(err.Error())
-			}
 		}
 		return gui.RawEventResp(1)
 	case gui.WindowKeyPress:

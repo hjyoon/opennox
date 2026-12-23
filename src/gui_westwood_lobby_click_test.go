@@ -43,30 +43,7 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 		t.Run(tc.Name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
-			listener, err := net.Listen("tcp4", "127.0.0.1:0")
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer listener.Close()
-			commands := make(chan string, 8)
-			go serveWestwoodChannelClickRelay(listener, ctx, commands)
-			cli, err := xwis.NewAccountClientWithAddress(ctx, listener.Addr().String(), "TestNox", "akMcGcIk")
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer cli.Close()
-
-			expectCommand := func(want string) {
-				t.Helper()
-				select {
-				case got := <-commands:
-					if got != want {
-						t.Fatalf("relay received %q, want %q", got, want)
-					}
-				case <-ctx.Done():
-					t.Fatalf("relay did not receive %q: %v", want, ctx.Err())
-				}
-			}
+			cli, expectCommand := startWestwoodLobbyTestRelay(t, ctx)
 			g := gui.New(nil)
 			defer g.DestroyAll()
 			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
@@ -132,7 +109,34 @@ func TestWestwoodLobbyChannelClicksMatchOriginal447CC0(t *testing.T) {
 	}
 }
 
-func serveWestwoodChannelClickRelay(listener net.Listener, ctx context.Context, commands chan<- string) {
+func startWestwoodLobbyTestRelay(t *testing.T, ctx context.Context) (*xwis.Client, func(string)) {
+	t.Helper()
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	commands := make(chan string, 8)
+	go serveWestwoodLobbyTestRelay(listener, ctx, commands)
+	cli, err := xwis.NewAccountClientWithAddress(ctx, listener.Addr().String(), "TestNox", "akMcGcIk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cli.Close() })
+	return cli, func(want string) {
+		t.Helper()
+		select {
+		case got := <-commands:
+			if got != want {
+				t.Fatalf("relay received %q, want %q", got, want)
+			}
+		case <-ctx.Done():
+			t.Fatalf("relay did not receive %q: %v", want, ctx.Err())
+		}
+	}
+}
+
+func serveWestwoodLobbyTestRelay(listener net.Listener, ctx context.Context, commands chan<- string) {
 	peer, err := listener.Accept()
 	if err != nil {
 		return

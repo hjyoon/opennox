@@ -1,11 +1,14 @@
 package opennox
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"image"
 	"os"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/opennox/xwis"
 
@@ -152,6 +155,82 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 		if selected := gui.EventRespInt(list.DispatchWindowMessage(gui.AsWindowEvent(0x4014, 0, 0))); selected != 0 {
 			t.Fatalf("wheel %d changed selection to %d", step.event, selected)
 		}
+	}
+}
+
+func TestWestwoodLobbyPublicEntryMatchesOriginal446F80(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name, Entry, Text string
+			Selected          []int
+			Actions           [][]any
+		}
+	}
+	data, err := os.ReadFile("testdata/westwood_roster_original_446f80.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.GameExeSHA256 != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || len(fixture.Cases) != 9 {
+		t.Fatal("missing GAME.EXE roster and message cases")
+	}
+	for _, tc := range fixture.Cases {
+		if tc.Entry != "0x446f80" || len(tc.Selected) != 0 {
+			continue
+		}
+		t.Run(tc.Name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			cli, expectCommand := startWestwoodLobbyTestRelay(t, ctx)
+			const channel = "#brin"
+			if err := cli.Chat().Join(ctx, channel); err != nil {
+				t.Fatal(err)
+			}
+			expectCommand("JOIN " + channel)
+			expectCommand("NAMES " + channel)
+			g := gui.New(nil)
+			defer g.DestroyAll()
+			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 32, 410, 350, 15,
+				&gui.WindowData{Window: root, Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 40})
+			entry.SetID(westwoodLobbyEntry)
+			st := westwoodLobbyScreen{root: root, client: cli, chat: cli.Chat(), channel: channel}
+			st.anim = gui.NewAnim(root, image.Point{}, image.Point{}, image.Point{}, image.Point{})
+			defer st.anim.Free()
+			defer st.cancelRequest()
+			st.anim.SetState(gui.AnimInDone)
+			root.SetMessageProc(st.proc)
+			gui.SetEntryFieldValue(entry, tc.Text)
+			root.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryCommit, 0, 0))
+			if got := gui.EntryFieldValue(entry); got != "" {
+				t.Fatalf("entry after submitting %q = %q, want empty", tc.Text, got)
+			}
+
+			for _, action := range tc.Actions {
+				if action[0] != "public message" {
+					continue
+				}
+				if st.request == nil {
+					t.Fatalf("message %q was skipped", tc.Text)
+				}
+				select {
+				case result := <-st.request.result:
+					if result.err != nil {
+						t.Fatal(result.err)
+					}
+				case <-ctx.Done():
+					t.Fatal(ctx.Err())
+				}
+				expectCommand("PRIVMSG " + channel + " :" + action[1].(string))
+				return
+			}
+			if st.request != nil {
+				t.Fatalf("message %q started a request", tc.Text)
+			}
+		})
 	}
 }
 

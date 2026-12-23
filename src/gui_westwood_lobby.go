@@ -498,7 +498,12 @@ func (st *westwoodLobbyScreen) games() {
 func (st *westwoodLobbyScreen) send(action bool) {
 	entry := st.root.ChildByID(westwoodLobbyEntry)
 	message, recipient := gui.EntryFieldValue(entry), st.recipient
-	if strings.TrimSpace(message) == "" || st.chat == nil {
+	if message == "" || st.chat == nil {
+		return
+	}
+	// GAME.EXE 446F80 and 447090 ignore a leading line break but send spaces.
+	if message[0] == '\n' || message[0] == '\r' {
+		gui.SetEntryFieldValue(entry, "")
 		return
 	}
 	chat := st.chat

@@ -1,0 +1,13 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "broadcast", "entry": "0x446f80", "selected": [], "text": "hello", "actions": [[16404, 0, 0], ["public message", "hello"], ["echo message"]], "modal": false},
+  {"name": "private message, two selected users", "entry": "0x446f80", "selected": [2, 1], "text": "hello", "actions": [[16404, 0, 0], [16404, 0, 0], [16406, 2, 0], ["message to user", "Carol", "hello"], [16406, 1, 0], ["message to user", "Bob", "hello"]], "modal": false},
+  {"name": "private action, two selected users", "entry": "0x447090", "selected": [0, 2], "text": "waves", "actions": [[16404, 0, 0], [16404, 0, 0], [16406, 0, 0], ["action to user", "Alice", "waves"], [16406, 2, 0], ["action to user", "Carol", "waves"]], "modal": false},
+  {"name": "spaces", "entry": "0x446f80", "selected": [], "text": "   ", "actions": [[16404, 0, 0], ["public message", "   "], ["echo message"]], "modal": false},
+  {"name": "leading and trailing spaces", "entry": "0x446f80", "selected": [], "text": "  hello  ", "actions": [[16404, 0, 0], ["public message", "  hello  "], ["echo message"]], "modal": false},
+  {"name": "empty message", "entry": "0x446f80", "selected": [], "text": "", "actions": [], "modal": false},
+  {"name": "line feed at start", "entry": "0x446f80", "selected": [], "text": "\nhello", "actions": [], "modal": false},
+  {"name": "right-click roster entry", "entry": "0x447cc0", "selected": [], "text": "", "actions": [["create window", false, 460, 192, 80, 16], ["show popup"], ["create window", true, 0, 6, 80, 14]], "modal": true},
+  {"name": "left-click roster entry", "entry": "0x447cc0", "selected": [], "text": "", "actions": [], "modal": false}
+ ]
+}

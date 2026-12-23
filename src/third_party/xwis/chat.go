@@ -213,10 +213,9 @@ func validChatText(text string) bool {
 	return text != "" && len(text) <= 400 && !strings.ContainsAny(text, "\r\n\x00\x01")
 }
 
-// Send sends normal chat or a CTCP ACTION. A nonempty recipient selects a
-// private message to that nickname.
+// Send sends normal chat or a CTCP ACTION, preserving spaces in the message.
+// A nonempty recipient selects a private message to that nickname.
 func (ch *Chat) Send(ctx context.Context, recipient, text string, action bool) error {
-	text = strings.TrimSpace(text)
 	if !validChatText(text) {
 		return errors.New("invalid Westwood Online chat message")
 	}

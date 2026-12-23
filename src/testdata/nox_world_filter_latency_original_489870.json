@@ -1,0 +1,16 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "stock four-digit input", "setIndex": 0, "mode": 2, "text": "9999", "initial": 321, "stored": 9999},
+  {"name": "blank entry", "setIndex": 1, "mode": 2, "text": "", "initial": 321, "stored": 0},
+  {"name": "signed decimal prefix", "setIndex": 0, "mode": 2, "text": "\t +45 ms", "initial": 321, "stored": 45},
+  {"name": "minus one", "setIndex": 1, "mode": 2, "text": "-1", "initial": 321, "stored": 4294967295},
+  {"name": "maximum signed value", "setIndex": 0, "mode": 2, "text": "2147483647", "initial": 321, "stored": 2147483647},
+  {"name": "positive overflow by one", "setIndex": 1, "mode": 2, "text": "2147483648", "initial": 321, "stored": 2147483647},
+  {"name": "positive wrap at 32 bits", "setIndex": 0, "mode": 2, "text": "4294967296", "initial": 321, "stored": 2147483647},
+  {"name": "minimum signed value", "setIndex": 1, "mode": 2, "text": "-2147483648", "initial": 321, "stored": 2147483648},
+  {"name": "negative overflow by one", "setIndex": 0, "mode": 2, "text": "-2147483649", "initial": 321, "stored": 2147483648},
+  {"name": "negative wrap at 32 bits", "setIndex": 1, "mode": 2, "text": "-4294967298", "initial": 321, "stored": 2147483648},
+  {"name": "default filter leaves latency unchanged", "setIndex": 0, "mode": 1, "text": "2147483648", "initial": 321, "stored": 321},
+  {"name": "all rooms filter leaves latency unchanged", "setIndex": 1, "mode": 0, "text": "-2147483649", "initial": 321, "stored": 321}
+ ]
+}

@@ -54,8 +54,7 @@ func HideWOLFilter() int32 {
 		if pingText != nil {
 			text = (*uint16)(alloc.PointerFromNativeWord(pingText.EventRespC()))
 		}
-		latency, _, _ := scanLegacyLongWidth(text, 10, legacyLongPrefixes{}, nativeLongBits)
-		filter.MaxLatency = uint32(latency)
+		filter.MaxLatency = uint32(readServerOptionDecimal_56782E(text))
 		filter.ExcludeClosed = wolFilterSelected(child(10029))
 		filter.ExcludePrivate = wolFilterSelected(child(10030))
 		filter.ResolutionFilterSelection = 0

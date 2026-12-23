@@ -1,6 +1,8 @@
 package legacy
 
 import (
+	"encoding/json"
+	"os"
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -123,7 +125,7 @@ func TestWOLFilterWindowEditsOnlyItsBrowserProfile(t *testing.T) {
 			g.NewWindowRaw(options, gui.StatusEnabled, 0, 0, 20, 20, nil).SetID(id)
 		}
 		ping := gui.NewEntryFieldRaw(g, options, gui.StatusEnabled|gui.StatusOneLine,
-			0, 0, 20, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 8})
+			0, 0, 20, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 24})
 		ping.SetID(10031)
 		return root
 	}
@@ -146,5 +148,49 @@ func TestWOLFilterWindowEditsOnlyItsBrowserProfile(t *testing.T) {
 	}
 	if mode, got := ServerBrowserFilter_48A020(0); mode != 0 || got != lan {
 		t.Fatalf("LAN profile changed = (%d, %+v), want (0, %+v)", mode, got, lan)
+	}
+	t.Run("original latency readback", func(t *testing.T) {
+		testWOLFilterLatencyReadback(t, parent)
+	})
+}
+
+func testWOLFilterLatencyReadback(t *testing.T, parent *gui.Window) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name, Text      string
+			SetIndex, Mode  int32
+			Initial, Stored uint32
+		}
+	}
+	data, err := os.ReadFile("../testdata/nox_world_filter_latency_original_489870.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) != 12 {
+		t.Fatal("missing original Nox World latency cases")
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			const otherLatency = 5678
+			StoreServerBrowserFilter_489FF0(tc.SetIndex, tc.Mode, WOLServerFilter{MaxLatency: tc.Initial})
+			StoreServerBrowserFilter_489FF0(1-tc.SetIndex, 2, WOLServerFilter{MaxLatency: otherLatency})
+			win := NewWOLFilter(parent, tc.SetIndex == 1)
+			t.Cleanup(win.Destroy)
+			gui.SetEntryFieldValue(win.ChildByID(10031), tc.Text)
+			if status := HideWOLFilter(); status != 0 || !win.GetFlags().IsHidden() {
+				t.Errorf("filter hide returned %d with hidden flag %t", status, win.GetFlags().IsHidden())
+			}
+			if mode, filter := ServerBrowserFilter_48A020(tc.SetIndex); mode != tc.Mode || filter.MaxLatency != tc.Stored {
+				t.Errorf("saved %q as %d in mode %d, want %d in mode %d", tc.Text, filter.MaxLatency, mode, tc.Stored, tc.Mode)
+			}
+			if _, other := ServerBrowserFilter_48A020(1 - tc.SetIndex); other.MaxLatency != otherLatency {
+				t.Errorf("saved the active profile into the other profile: %+v", other)
+			}
+		})
 	}
 }

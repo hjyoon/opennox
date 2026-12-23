@@ -10266,7 +10266,7 @@
       "address": "0x004A0030",
       "size": 608,
       "sha256": "cf20ba45e54ea09af871a974f2484bdf689e5d113aac2f412e19af852143f3b1",
-      "purpose": "the exact PE32 copied-record insertion routine and ten-way name, player, localized-mode, ping, and status sorting table, including equal-key insertion before existing rows"
+      "purpose": "Inserts a copied server record by the selected sort key and places equal keys before existing rows. The name keys compare the recorded bytes at +0x78, including empty names. PE32 file offset 0x0A0030."
     },
     {
       "name": "nox_wol_servers_sortBtnHandler_4A0290",

@@ -347,14 +347,13 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		}
 		seen[endpoint] = struct{}{}
 
-		name := noxWorldTruncateServerName(srv.Name)
-		sortName := name
-		if srv.Name == "" {
+		record := noxWorldServerRecord(srv)
+		recordName := record.ServerName()
+		name := recordName
+		if name == "" {
 			name = endpoint.String()
-			sortName = noxWorldTruncateServerName(name)
 		}
 
-		record := noxWorldServerRecord(srv)
 		flags := record.Flags()
 		modeLabel := localize(legacy.WOLGameModeStringID(flags))
 		// GAME.EXE 004A017E compares the localized base mode before the stage is displayed.
@@ -391,7 +390,7 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		rows = append(rows, noxWorldServerRow{
 			server:      srv,
 			name:        name,
-			nameSortKey: legacycrt.ASCIINameKey_407B00(sortName),
+			nameSortKey: legacycrt.ASCIINameKey_407B00(recordName),
 			players:     fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()),
 			playerCount: record.CurrentPlayerCount,
 			mode:        mode,

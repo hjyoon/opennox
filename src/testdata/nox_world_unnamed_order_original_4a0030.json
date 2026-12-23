@@ -1,0 +1,110 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "rooms": {
+    "unnamed": {
+      "name": "",
+      "ip": "255.255.255.255",
+      "port": 65535
+    },
+    "named": {
+      "name": "!Arena",
+      "ip": "192.0.2.1",
+      "port": 18590
+    },
+    "another unnamed": {
+      "name": "",
+      "ip": "192.0.2.5",
+      "port": 18590
+    }
+  },
+  "cases": [
+    {
+      "sort": 0,
+      "arrivals": [
+        "named",
+        "unnamed"
+      ],
+      "order": [
+        "unnamed",
+        "named"
+      ]
+    },
+    {
+      "sort": 0,
+      "arrivals": [
+        "unnamed",
+        "named"
+      ],
+      "order": [
+        "unnamed",
+        "named"
+      ]
+    },
+    {
+      "sort": 1,
+      "arrivals": [
+        "named",
+        "unnamed"
+      ],
+      "order": [
+        "named",
+        "unnamed"
+      ]
+    },
+    {
+      "sort": 1,
+      "arrivals": [
+        "unnamed",
+        "named"
+      ],
+      "order": [
+        "named",
+        "unnamed"
+      ]
+    },
+    {
+      "sort": 0,
+      "arrivals": [
+        "unnamed",
+        "another unnamed"
+      ],
+      "order": [
+        "another unnamed",
+        "unnamed"
+      ]
+    },
+    {
+      "sort": 0,
+      "arrivals": [
+        "another unnamed",
+        "unnamed"
+      ],
+      "order": [
+        "unnamed",
+        "another unnamed"
+      ]
+    },
+    {
+      "sort": 1,
+      "arrivals": [
+        "unnamed",
+        "another unnamed"
+      ],
+      "order": [
+        "another unnamed",
+        "unnamed"
+      ]
+    },
+    {
+      "sort": 1,
+      "arrivals": [
+        "another unnamed",
+        "unnamed"
+      ],
+      "order": [
+        "unnamed",
+        "another unnamed"
+      ]
+    }
+  ]
+}

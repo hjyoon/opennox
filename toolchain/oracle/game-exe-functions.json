@@ -4386,7 +4386,7 @@
       "address": "0x004580E0",
       "size": 327,
       "sha256": "2113a3066b4e0d7c230e5adb3f0d6ec6cbe43d2ea9589c5d548793dae6c109f1",
-      "purpose": "Formats the map, game type and command hint labels into 006D3B64, 006D3BE4 and 006D3C64 and sends their text to the server options window. PE32 file offset 0x580E0."
+      "purpose": "Formats all three captions into 006D3B64, 006D3BE4 and 006D3C64 before sending the first caption. Reads the active Gameplay Controls window again for each send. PE32 file offset 0x580E0."
     },
     {
       "name": "rebuildServerOptionMapList_458230",

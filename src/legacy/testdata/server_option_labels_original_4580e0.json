@@ -1,0 +1,256 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "catalog": {
+    "guiserv.c:SettingsMsg": [
+      "Map settings"
+    ],
+    "guiserv.c:GameType": [
+      "Choose a mode"
+    ],
+    "guiserv.c:GameTypeIs": [
+      "Mode: %s"
+    ],
+    "guiserv.c:OptsMessage": [
+      "Guest hint"
+    ],
+    "guiserv.c:GoMessage": [
+      "Host hint"
+    ],
+    "guiserv.c:CTF": [
+      "Flags A",
+      "Flags B"
+    ],
+    "guiserv.c:Arena": [
+      "Arena A",
+      "Arena B"
+    ]
+  },
+  "cases": [
+    {
+      "name": "arena host",
+      "flags": 257,
+      "changeAt": 0,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Mode: Arena B"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Host hint"
+        }
+      ],
+      "next": 16
+    },
+    {
+      "name": "chat client",
+      "flags": 128,
+      "changeAt": 0,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Choose a mode"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Guest hint"
+        }
+      ],
+      "next": 14
+    },
+    {
+      "name": "chat host becomes arena guest",
+      "flags": 129,
+      "changeAt": 10121,
+      "newFlags": 256,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Choose a mode"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Host hint"
+        }
+      ],
+      "next": 14
+    },
+    {
+      "name": "arena client becomes chat host",
+      "flags": 256,
+      "changeAt": 10121,
+      "newFlags": 129,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Mode: Arena B"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Guest hint"
+        }
+      ],
+      "next": 16
+    },
+    {
+      "name": "map message activates a replacement",
+      "flags": 33,
+      "changeAt": 10121,
+      "newFlags": 128,
+      "newRoot": "b",
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "b",
+          "id": 10118,
+          "text": "Mode: Flags A"
+        },
+        {
+          "window": "b",
+          "id": 10117,
+          "text": "Host hint"
+        }
+      ],
+      "next": 16
+    },
+    {
+      "name": "map message clears active window",
+      "flags": 257,
+      "changeAt": 10121,
+      "newRoot": "",
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "b",
+          "id": 10118,
+          "text": "Mode: Arena B"
+        },
+        {
+          "window": "b",
+          "id": 10117,
+          "text": "Host hint"
+        }
+      ],
+      "next": 16
+    },
+    {
+      "name": "type message changes the host flag",
+      "flags": 256,
+      "changeAt": 10118,
+      "newFlags": 257,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Mode: Arena B"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Guest hint"
+        }
+      ],
+      "next": 16
+    },
+    {
+      "name": "map handler reuses another caption buffer",
+      "flags": 129,
+      "changeAt": 10121,
+      "overwrite": {
+        "10118": "Updated during map message"
+      },
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "Updated during map message"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Host hint"
+        }
+      ],
+      "next": 14
+    },
+    {
+      "name": "missing type format uses the original key",
+      "flags": 256,
+      "missing": "guiserv.c:GameTypeIs",
+      "changeAt": 0,
+      "result": 10194,
+      "notices": [
+        {
+          "window": "a",
+          "id": 10121,
+          "text": "Map settings"
+        },
+        {
+          "window": "a",
+          "id": 10118,
+          "text": "GameTypeIs"
+        },
+        {
+          "window": "a",
+          "id": 10117,
+          "text": "Guest hint"
+        }
+      ],
+      "next": 16
+    }
+  ]
+}

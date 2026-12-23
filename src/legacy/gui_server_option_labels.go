@@ -12,6 +12,9 @@ import (
 var serverLadderLabelFormat = alloc.InternCString16("%s %s")
 
 const (
+	serverOptionMapCaptionID                 = 10121
+	serverOptionGameTypeCaptionID            = 10118
+	serverOptionCommandHintID                = 10117
 	serverOptionMapCaptionOffset_6D3B64      = 0x6D3B64 - 0x5D4594
 	serverOptionGameTypeCaptionOffset_6D3BE4 = 0x6D3BE4 - 0x5D4594
 	serverOptionCommandHintOffset_6D3C64     = 0x6D3C64 - 0x5D4594
@@ -25,27 +28,18 @@ func formatServerOptionLabel(dst, format *uint16, values ...formatValue) {
 	formatWithArgs(dst, 0x3fffffff, format, formatArguments{values: values})
 }
 
-func putServerOptionsLabel(id uint, resolve func() *uint16) int32 {
-	root := serverWindows.options
-	var win *gui.Window
-	if root == nil {
-		win = GetClient().Cli().GUI.ChildByID(id)
-	} else {
-		win = root.ChildByID(id)
-	}
-	result := win.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(resolve()), ^uintptr(0)))
+func putServerOptionsLabel(win *gui.Window, text *uint16, resolve func() *uint16) int32 {
+	result := serverOptionText(win, gui.EventStaticTextSetText, unsafe.Pointer(text), ^uintptr(0))
 	win.TrackTextSources(nil, gui.TextSources{StaticText: func() string {
 		return alloc.GoString16(resolve())
 	}})
-	if result == nil {
-		return 0
-	}
-	return int32(result.EventRespC())
+	return int32(result)
 }
 
 // updateServerLadderLabel_457FE0 uses the current game flags to format the Westwood label.
 func updateServerLadderLabel_457FE0() int32 {
-	return putServerOptionsLabel(serverOptionLadderLabelID, func() *uint16 {
+	win := serverOptionChild(serverWindows.options, serverOptionLadderLabelID)
+	resolve := func() *uint16 {
 		const serverOptionLadderCaptionOffset_6D3A58 = 0x6D3A58 - 0x5D4594
 		text := serverOptionsTextBuffer(serverOptionLadderCaptionOffset_6D3A58)
 		switch {
@@ -61,7 +55,8 @@ func updateServerLadderLabel_457FE0() int32 {
 			formatServerOptionLabel(text, loadLocalizedString("WindowDir:Empty", serverOptionsStringsFile))
 		}
 		return text
-	})
+	}
+	return putServerOptionsLabel(win, resolve(), resolve)
 }
 
 // updateServerSettingsLabels_4580E0 formats the map, game type and command
@@ -71,38 +66,44 @@ func updateServerSettingsLabels_4580E0(name *byte) int32 {
 	if name != nil {
 		mapName = alloc.InternCString(alloc.GoString(name))
 	}
-	putServerOptionsLabel(10121, func() *uint16 {
+	resolveMap := func() *uint16 {
 		text := serverOptionsTextBuffer(serverOptionMapCaptionOffset_6D3B64)
-		formatServerOptionLabel(text, loadLocalizedString("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(mapName)})
+		formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(mapName)})
 		return text
-	})
-	putServerOptionsLabel(10118, func() *uint16 {
+	}
+	resolveMode := func() *uint16 {
 		text := serverOptionsTextBuffer(serverOptionGameTypeCaptionOffset_6D3BE4)
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			formatServerOptionLabel(text, loadLocalizedString("GameType", serverOptionsStringsFile))
+			formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("GameType", serverOptionsStringsFile))
 		} else {
 			title := serverOptionModeTitle_4573C0(noxflags.GetGame())
-			file := alloc.GoString((*byte)(memmap.PtrOff(0x587000, 131072)))
-			formatServerOptionLabel(text, loadLocalizedString("GameTypeIs", file), formatValue{text: unsafe.Pointer(title)})
+			formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("GameTypeIs", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(title)})
 		}
 		return text
-	})
-	return putServerOptionsLabel(10117, func() *uint16 {
+	}
+	resolveHint := func() *uint16 {
 		text := serverOptionsTextBuffer(serverOptionCommandHintOffset_6D3C64)
 		key := "OptsMessage"
 		if noxflags.HasGame(noxflags.GameHost) {
 			key = "GoMessage"
 		}
-		formatServerOptionLabel(text, loadLocalizedString(key, serverOptionsStringsFile))
+		formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0(key, serverOptionsStringsFile))
 		return text
-	})
+	}
+	// 004581B8 has formatted all three buffers when it looks up the first
+	// control. Each later send uses the live root and its current buffer.
+	mapLabel, modeLabel, hintLabel := resolveMap(), resolveMode(), resolveHint()
+	putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionMapCaptionID), mapLabel, resolveMap)
+	putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionGameTypeCaptionID), modeLabel, resolveMode)
+	return putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionCommandHintID), hintLabel, resolveHint)
 }
 
 func updateServerTeamCountLabel_459CD0() int32 {
 	if serverWindows.options == nil {
 		return 0
 	}
-	return putServerOptionsLabel(10110, func() *uint16 {
+	win := serverOptionChild(serverWindows.options, 10110)
+	resolve := func() *uint16 {
 		var count uint8
 		if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder) {
 			count = uint8(RegisteredTeamCount_417DE0())
@@ -112,7 +113,8 @@ func updateServerTeamCountLabel_459CD0() int32 {
 		text := serverOptionsTextBuffer(1046364)
 		formatServerOptionLabel(text, loadLocalizedString("NumTeamsMsg", serverOptionsStringsFile), formatValue{number: int32(count)})
 		return text
-	})
+	}
+	return putServerOptionsLabel(win, resolve(), resolve)
 }
 
 func RefreshServerTeamCountLabel_459CD0() { updateServerTeamCountLabel_459CD0() }

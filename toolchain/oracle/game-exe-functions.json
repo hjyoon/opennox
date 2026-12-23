@@ -4648,6 +4648,13 @@
       "purpose": "Copies the option masks and updates open controls. In connection mode one it refreshes the ladder caption after the limits and before the game mode caption. PE32 file offset 0x059C30."
     },
     {
+      "name": "updateServerTeamCountLabel_459CD0",
+      "address": "0x00459CD0",
+      "size": 127,
+      "sha256": "41c731384ae22b85e009fdc6674df097ad8033f1611e2b44f7746dcb209b625a",
+      "purpose": "Selects the active or registered team count and formats the NumTeamsMsg label before reading the current Gameplay Controls root at 00459D29. Returns the static text message result. PE32 file offset 0x59CD0."
+    },
+    {
       "name": "useStoredJoinSettings_459D70",
       "address": "0x00459D70",
       "size": 15,

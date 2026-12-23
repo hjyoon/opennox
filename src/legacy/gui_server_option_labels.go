@@ -15,9 +15,11 @@ const (
 	serverOptionMapCaptionID                 = 10121
 	serverOptionGameTypeCaptionID            = 10118
 	serverOptionCommandHintID                = 10117
+	serverOptionTeamCountCaptionID           = 10110
 	serverOptionMapCaptionOffset_6D3B64      = 0x6D3B64 - 0x5D4594
 	serverOptionGameTypeCaptionOffset_6D3BE4 = 0x6D3BE4 - 0x5D4594
 	serverOptionCommandHintOffset_6D3C64     = 0x6D3C64 - 0x5D4594
+	serverOptionTeamCountOffset_6D3CF0       = 0x6D3CF0 - 0x5D4594
 )
 
 func serverOptionsTextBuffer(offset uintptr) *uint16 {
@@ -98,11 +100,12 @@ func updateServerSettingsLabels_4580E0(name *byte) int32 {
 	return putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionCommandHintID), hintLabel, resolveHint)
 }
 
+// updateServerTeamCountLabel_459CD0 formats the team count before finding the
+// current label. GAME.EXE PE32 file offset 0x59CD0.
 func updateServerTeamCountLabel_459CD0() int32 {
 	if serverWindows.options == nil {
 		return 0
 	}
-	win := serverOptionChild(serverWindows.options, 10110)
 	resolve := func() *uint16 {
 		var count uint8
 		if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder) {
@@ -110,11 +113,12 @@ func updateServerTeamCountLabel_459CD0() int32 {
 		} else {
 			count = uint8(GetServer().S().Teams.Count())
 		}
-		text := serverOptionsTextBuffer(1046364)
-		formatServerOptionLabel(text, loadLocalizedString("NumTeamsMsg", serverOptionsStringsFile), formatValue{number: int32(count)})
+		text := serverOptionsTextBuffer(serverOptionTeamCountOffset_6D3CF0)
+		formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("NumTeamsMsg", serverOptionsStringsFile), formatValue{number: int32(count)})
 		return text
 	}
-	return putServerOptionsLabel(win, resolve(), resolve)
+	text := resolve()
+	return putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionTeamCountCaptionID), text, resolve)
 }
 
 func RefreshServerTeamCountLabel_459CD0() { updateServerTeamCountLabel_459CD0() }

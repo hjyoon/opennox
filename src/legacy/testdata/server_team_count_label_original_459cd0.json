@@ -1,0 +1,117 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:NumTeamsMsg": [
+      "Teams %u"
+    ],
+    "guiserv.c:Dummy": [
+      "Dummy"
+    ]
+  },
+  "teamIDs": [
+    0,
+    2147483648,
+    7,
+    0
+  ],
+  "cases": [
+    {
+      "name": "options closed",
+      "closed": true,
+      "active": 12,
+      "result": 0,
+      "messages": [],
+      "consumers": []
+    },
+    {
+      "name": "ordinary game uses active teams",
+      "active": 4,
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams 4"
+        }
+      ],
+      "consumers": [
+        "active"
+      ]
+    },
+    {
+      "name": "clan ladder uses registered teams",
+      "flags": 32768,
+      "active": 4,
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams 2"
+        }
+      ],
+      "consumers": [
+        "registered"
+      ]
+    },
+    {
+      "name": "private chat uses registered teams",
+      "flags": 128,
+      "recordFlags": 32768,
+      "active": 4,
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Teams 2"
+        }
+      ],
+      "consumers": [
+        "registered"
+      ]
+    },
+    {
+      "name": "window changes during count",
+      "active": 258,
+      "swapOn": "count",
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "b",
+          "text": "Teams 2"
+        }
+      ],
+      "consumers": [
+        "active"
+      ]
+    },
+    {
+      "name": "window changes during catalog lookup",
+      "active": 4,
+      "swapOn": "lookup",
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "b",
+          "text": "Teams 4"
+        }
+      ],
+      "consumers": [
+        "active"
+      ]
+    },
+    {
+      "name": "missing count format uses the original key",
+      "active": 4,
+      "missingFormat": true,
+      "result": 1985229328,
+      "messages": [
+        {
+          "window": "a",
+          "text": "NumTeamsMsg"
+        }
+      ],
+      "consumers": [
+        "active"
+      ]
+    }
+  ]
+}

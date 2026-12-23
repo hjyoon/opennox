@@ -132,49 +132,43 @@ func initializeOptionsBackWindow_4A1A60() bool {
 	return true
 }
 
-func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+// handleOptionsBackEvent_4A1AA0 dispatches the shared shell controls at PE32 file offset 0x0A1AA0.
+func handleOptionsBackEvent_4A1AA0(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowControlMouseEnter:
-		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
+		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowControlActivated:
-		if gui.AnimGlobalState() != gui.AnimOut && gui.AnimGlobalState() != gui.AnimIn || soloQuestSelected_4D6F30() {
-			buttonOffset := ev.Control.ID() - 151
-			if buttonOffset != 0 {
-				if buttonOffset == 1 {
-					if noxClient.GameGetStateCode() == client.StateMainMenu {
-						quitMessage := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-						quitTitle := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-						NewDialogWindow(optionsBackWindow_713830, quitTitle, quitMessage, 56, confirmMainMenuQuit_4A19D0, nil)
-					} else {
-						if noxClient.GameGetStateCode() == westwoodOnlineState {
-							backFromWestwoodOnline()
-							return gui.RawEventResp(1)
-						}
-						if soloQuestSelected_4D6F30() {
-							setSoloQuestMenuRequest_4D6F90(2)
-						}
-						if noxClient.GameGetStateCode() == client.StateOptions {
-							closeOptionsNative()
-							clientPlaySoundSpecial(sound.SoundShellClick, 100)
-							return gui.RawEventResp(1)
-						}
-						if noxClient.GameGetStateCode() == client.StateColorSelect {
-							legacy.SetColorSelectionUseDefaults_4A7A60(1)
-						}
-						noxClient.returnToPreviousMenu_43C1E0()
-					}
-				}
-			} else {
-				if noxClient.GameGetStateCode() == client.StateColorSelect {
-					legacy.SetColorSelectionUseDefaults_4A7A60(0)
-				}
-				noxClient.openOptionsAfterSlideOut_43C220()
-			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			return nil
+		phase := gui.AnimGlobalState()
+		if (phase == gui.AnimOut || phase == gui.AnimIn) && !soloQuestSelected_4D6F30() {
+			return gui.RawEventResp(1)
 		}
-		return gui.RawEventResp(1)
+		switch ev.Control.ID() {
+		case 151: // Options
+			if noxClient.GameGetStateCode() == client.StateColorSelect {
+				legacy.SetColorSelectionUseDefaults_4A7A60(0)
+			}
+			noxClient.openOptionsAfterSlideOut_43C220()
+		case 152: // Back or Quit
+			state := noxClient.GameGetStateCode()
+			if state == client.StateMainMenu {
+				showMainMenuQuitDialog()
+				break
+			}
+			if soloQuestSelected_4D6F30() {
+				setSoloQuestMenuRequest_4D6F90(2)
+			}
+			switch state {
+			case westwoodOnlineState:
+				backFromWestwoodOnline()
+			case client.StateColorSelect:
+				legacy.SetColorSelectionUseDefaults_4A7A60(1)
+				fallthrough
+			default:
+				noxClient.returnToPreviousMenu_43C1E0()
+			}
+		}
+		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellClick, 100)
 	}
 	return nil
 }
@@ -415,6 +409,14 @@ func confirmMainMenuQuit_4A19D0() {
 	menuShellActive_69B5B0 = 0
 }
 
+func showMainMenuQuitDialog() {
+	const source = "C:\\NoxPost\\src\\client\\shell\\OptsBack.c"
+	message := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", source)
+	title := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", source)
+	const flags = gui.DialogYesButton | gui.DialogNoButton | gui.DialogCloseOnResponse
+	NewDialogWindow(optionsBackWindow_713830, title, message, flags, confirmMainMenuQuit_4A19D0, nil)
+}
+
 func handleLegacyMenuEscape_4A18E0(window *gui.Window, event, first, second int) int {
 	res := handleMenuEscape_4A18E0(window, gui.AsWindowEvent(event, uintptr(first), uintptr(second)))
 	return gui.EventRespInt(res)
@@ -447,9 +449,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 			} else if noxClient.GameGetStateCode() == westwoodLobbyState {
 				backFromWestwoodLobby()
 			} else if noxClient.GameGetStateCode() == client.StateMainMenu {
-				quitMessage := strMan.GetStringInFile("GUIQuit.c:ReallyQuitMessage", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-				quitTitle := strMan.GetStringInFile("GUIQuit.c:ReallyQuitTitle", "C:\\NoxPost\\src\\client\\shell\\OptsBack.c")
-				NewDialogWindow(optionsBackWindow_713830, quitTitle, quitMessage, 56, confirmMainMenuQuit_4A19D0, nil)
+				showMainMenuQuitDialog()
 			} else {
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
 					legacy.SetColorSelectionUseDefaults_4A7A60(1)

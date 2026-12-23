@@ -582,7 +582,7 @@ func (st *westwoodOnlineScreen) slideOut(next func()) bool {
 		st.root.Destroy()
 		next()
 	})
-	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
+	legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSlideOut, 100)
 	return true
 }
 
@@ -599,13 +599,15 @@ func backFromWestwoodOnline() {
 		st.cancelLogin()
 		return
 	}
-	st.slideOut(func() {
-		noxClient.GamePopState()
+	if st.slideOut(func() {
 		if !noxClient.GameStateSwitch() {
 			noxClient.GamePopStateUntil(client.StateMainMenu)
 			showMainMenuLegacy_4A1C00()
 		}
-	})
+	}) {
+		// GAME.EXE 0043C20F pops the login before its slide has finished.
+		noxClient.GamePopState()
+	}
 }
 
 func openWestwoodOnlineServers() {

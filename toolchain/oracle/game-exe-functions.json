@@ -10395,6 +10395,13 @@
       "purpose": "Consumes shell Escape, runs its action for the exact press word, and preserves briefing, animation, modal, and Solo Quest cancellation gates"
     },
     {
+      "name": "handleOptionsBackEvent_4A1AA0",
+      "address": "0x004A1AA0",
+      "size": 290,
+      "sha256": "810a59d7ea4a723b909db958d71082022748edaf6d05aa9dafda0f277c0590e0",
+      "purpose": "Gates shared shell activations during slides, routes Options and Back or Quit, and requests the click sound after the action before returning zero"
+    },
+    {
       "name": "nox_xxx_wndListboxProcWithoutData10_4A28E0",
       "address": "0x004A28E0",
       "size": 1072,

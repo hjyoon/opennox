@@ -73,12 +73,6 @@ func noxGameShowOptionsNative() int {
 	return int(optionsShow4AA6B0(optionsShowNativeHooks4AA6B0()))
 }
 
-func closeOptionsNative() {
-	// The restored constructor owns an animation. Back must use its original
-	// state-switch callbacks instead of destroying a still-animated window.
-	noxClient.returnToPreviousMenu_43C1E0()
-}
-
 func getResolutionOptions() []image.Point {
 	if noxHighRes {
 		return []image.Point{

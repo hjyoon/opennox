@@ -1,0 +1,14 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {"name": "root accepts keyboard focus", "input": false, "event": 23, "first": 1, "detail": 0, "response": 1, "transitions": []},
+    {"name": "root accepts focus loss", "input": false, "event": 23, "first": 0, "detail": 0, "response": 1, "transitions": []},
+    {"name": "Escape press returns to the previous menu", "input": true, "event": 21, "first": 1, "detail": 2, "response": 1, "transitions": ["back"]},
+    {"name": "Escape release consumed without backing out", "input": true, "event": 21, "first": 1, "detail": 1, "response": 1, "transitions": []},
+    {"name": "Escape with zero transition word", "input": true, "event": 21, "first": 1, "detail": 0, "response": 1, "transitions": []},
+    {"name": "Escape with an unknown transition word", "input": true, "event": 21, "first": 1, "detail": 3, "response": 1, "transitions": []},
+    {"name": "Escape with high transition bits", "input": true, "event": 21, "first": 1, "detail": 65538, "response": 1, "transitions": []},
+    {"name": "Space does not close the root", "input": true, "event": 21, "first": 57, "detail": 2, "response": 0, "transitions": ["input 5"]},
+    {"name": "unrelated key is not captured", "input": true, "event": 21, "first": 21, "detail": 2, "response": 0, "transitions": []}
+  ]
+}

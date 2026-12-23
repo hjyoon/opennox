@@ -2604,6 +2604,13 @@
       "purpose": "the exact PE32 server-detail renderer containing name, address fallback, ping, game type, Quest stage, map, occupancy, resolution, and disabled-rule presentation contracts"
     },
     {
+      "name": "noxWorldBrowserInput_439D00",
+      "address": "0x00439D00",
+      "size": 144,
+      "sha256": "a4bad02f69d93e61ed89593720e447759369957d24690497e72b109232009db4",
+      "purpose": "Nox World keyboard and map input with exact Escape press matching and Space forwarding to the mouse input callback"
+    },
+    {
       "name": "sub_439D90_join_selected_server",
       "address": "0x00439D90",
       "size": 213,

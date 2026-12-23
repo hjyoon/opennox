@@ -1149,7 +1149,7 @@ func showServerBrowser_4379F0() int {
 		return 0
 	}
 	legacy.BindLobbyBrowser_69B518(win, nil)
-	win.SetInputProc(noxWorldWindowProc)
+	win.SetInputProc(noxWorldBrowserInput_439D00)
 	if win.ShowModal() != 0 {
 		destroyServerBrowserWindow_69B518()
 		return 0
@@ -1210,11 +1210,34 @@ func showServerBrowser_4379F0() int {
 	return 1
 }
 
+func noxWorldBrowserInput_439D00(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if st := noxWorldNative; st != nil && st.inputBlocked() {
+		return gui.RawEventResp(1)
+	}
+	key, ok := ev.(gui.WindowKeyPress)
+	if !ok {
+		return nil
+	}
+	switch key.Key {
+	case keybind.KeyEsc:
+		_, transition := key.EventArgsC()
+		if uint32(transition) == gui.KeyPressWord && !hasModalDialog_44A4A0() {
+			backFromServerBrowser_4373A0()
+		}
+		return gui.RawEventResp(1)
+	case keybind.KeySpace:
+		win.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: noxClient.GetMousePos()})
+	}
+	return nil
+}
+
 func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if st := noxWorldNative; st != nil && st.inputBlocked() {
 		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {
+	case gui.WindowFocus:
+		return gui.RawEventResp(1)
 	case *WindowControlMouseEnter:
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
@@ -1278,11 +1301,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		}
 		return gui.RawEventResp(1)
-	case gui.WindowKeyPress:
-		if ev.Key == keybind.KeyEsc && ev.Pressed {
-			closeNoxWorldToPreviousMenu()
-			return gui.RawEventResp(1)
-		}
 	}
 	return nil
 }

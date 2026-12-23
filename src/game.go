@@ -3,6 +3,7 @@ package opennox
 import (
 	"bufio"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"image"
@@ -333,7 +334,7 @@ func startServer() bool {
 		menuShellActive_69B5B0 = 0
 		return false
 	}
-	startHostOrJoinFromLobby_43B4D0()
+	startNetworkHostOrJoinFromLobby_43B4D0()
 	return true
 }
 
@@ -367,12 +368,23 @@ type srvReg struct {
 	westwood westwoodMatch
 }
 
-// startHostOrJoinFromLobby_43B4D0 dispatches the lobby selection after player
-// setup. GAME.EXE PE32 file offset 0x03B4D0.
-func startHostOrJoinFromLobby_43B4D0() {
+// GAME.EXE 0043B4D0 uses direct UDP and the Network host audio cutoff.
+func startNetworkHostOrJoinFromLobby_43B4D0() {
+	startLobbySessionAfterPlayerSelection(false)
+}
+
+// GAME.EXE 0043B670 uses the Westwood channel and the published audio cutoff.
+func startWestwoodHostOrJoinFromLobby_43B670() {
+	startLobbySessionAfterPlayerSelection(true)
+}
+
+func startLobbySessionAfterPlayerSelection(westwood bool) {
 	hostSelected := legacy.LobbyHostSelectionActive_69B55C() != 0
 	gameLog.Println("host:", hostSelected)
 	if hostSelected {
+		if westwood {
+			dismissActiveDialog_44A400()
+		}
 		if strings.TrimSpace(noxServer.getServerName()) == "" {
 			// The stock default.cfg supplies User_Game for a new host.
 			legacy.SetServerName_40A440("User Game")
@@ -380,10 +392,18 @@ func startHostOrJoinFromLobby_43B4D0() {
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.CloseLobbyBrowser_43A9D0()
 		destroyMenuShell_4A24A0()
-		noxServer.ai.setSoundFadeCutoff_501AC0(0)
+		cutoff := 0
+		if westwood {
+			cutoff = int(int32(binary.LittleEndian.Uint32(getServerSettings().AudioThreshold[:])))
+		}
+		noxServer.ai.setSoundFadeCutoff_501AC0(cutoff)
 	} else {
 		legacy.ShowWOLConnectingDialog_43B630()
-		startSelectedLobbyJoin()
+		if westwood {
+			startSelectedLobbyJoin()
+		} else {
+			joinSelectedLobbyServer_43B440()
+		}
 	}
 	legacy.ClearLobbyMapGeometry_49FF20()
 	if hostSelected {

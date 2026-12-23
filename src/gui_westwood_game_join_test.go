@@ -69,9 +69,7 @@ func testWestwoodNoxWorldJoin(t *testing.T, mode string, core *server.Server, ga
 	}
 	defer login.client.Close()
 	noxClient.westwoodJoin.selectChannel(login.client, "#Host's_game")
-	if err := startSelectedLobbyJoin(); err != nil {
-		t.Fatal(err)
-	}
+	finishNoxWorldTestPlayerSelection(t, true)
 	expect("JOINGAME #Host's_game 1 \r\n")
 
 	noUDP := func() {

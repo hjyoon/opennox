@@ -221,11 +221,7 @@ func colorSelectionDoneOut() int32 {
 	} else {
 		ResetScreenParticles_431510()
 		GetClient().Cli().GUI.Draw()
-		if !noxflags.HasGame(noxflags.GameOnline) {
-			Nox_client_guiXxxDestroy_4A24A0()
-			return 1
-		}
-		Nox_xxx_serverHost_43B4D0()
+		FinishPlayerSelection_4A5104()
 	}
 	return 1
 }

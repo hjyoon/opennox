@@ -74,6 +74,7 @@ var (
 	ChangeWOLState_41E300                    func(state int) int
 	StartCharacterSelectionSlideOut_4A50A0   func() int
 	FinishCharacterSelectionSlideOut_4A50D0  func() int
+	FinishPlayerSelection_4A5104             func()
 	ResetScreenParticles_431510              func()
 	HideCampaignSaveWindow_46D6F0            func() int
 	DismissActiveDialog_44A400               func()

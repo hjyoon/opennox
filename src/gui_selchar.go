@@ -100,19 +100,27 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	}
 	resetScreenParticles_431510()
 	noxClient.GUI.Draw()
+	finishPlayerSelection_4A5104()
+	return 1
+}
+
+// GAME.EXE 004A5104 and 004A6CC7 share this dispatch after the player pickers.
+func finishPlayerSelection_4A5104() {
 	if !noxflags.HasGame(noxflags.GameOnline) {
 		destroyMenuShell_4A24A0()
-		return 1
+		return
 	}
-	if true {
-		startHostOrJoinFromLobby_43B4D0()
-		return 1
+	mode := legacy.ConnectionMode_43AF70()
+	// The Go browser uses the UDP connection mode for Westwood listings too.
+	if mode == 0 && noxWorldNative != nil && noxWorldNative.online {
+		mode = 1
 	}
-	if false {
-		continueOnlineCharacterSelection_43B670()
-		return 1
+	switch mode {
+	case 0:
+		startNetworkHostOrJoinFromLobby_43B4D0()
+	case 1:
+		startWestwoodHostOrJoinFromLobby_43B670()
 	}
-	return 1
 }
 
 func initScreenParticles_431390() {
@@ -141,20 +149,6 @@ func resetScreenParticles_431510() {
 	legacy.SetScreenParticleHead_699234(nil)
 	legacy.SetScreenParticleTail_699238(nil)
 	legacy.LoadScreenParticlePalette_4313E0()
-}
-
-func continueOnlineCharacterSelection_43B670() {
-	sst := getServerSettings()
-	if legacy.LobbyHostSelectionActive_69B55C() != 0 {
-		dismissActiveDialog_44A400()
-		legacy.Nox_client_xxx_switchChatMap_43B510()
-		legacy.CloseLobbyBrowser_43A9D0()
-		destroyMenuShell_4A24A0()
-		noxServer.ai.setSoundFadeCutoff_501AC0(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
-	} else {
-		legacy.ShowWOLConnectingDialog_43B630()
-	}
-	legacy.ClearLobbyMapGeometry_49FF20()
 }
 
 func hideCampaignSaveWindow_46D6F0() int {

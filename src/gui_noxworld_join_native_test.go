@@ -218,6 +218,21 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			t.Fatal("pending request advanced")
 		}
 	case "accepted", "display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word":
+		if mode == "accepted" {
+			legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
+			finishNoxWorldTestPlayerSelection(t, false)
+			if err := peer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
+				t.Fatal(err)
+			}
+			var packet [100]byte
+			n, _, err := peer.ReadFromUDP(packet[:])
+			if n != len(packet) || err != nil || packet[2] != byte(netmsg.MSG_SERVER_TRY_JOIN) {
+				t.Fatalf("Network player selection join: bytes=%d opcode=%d err=%v", n, packet[2], err)
+			}
+			if got := legacy.ClientJoinState_43AF80(); got != legacy.LobbyJoinWaitingForReply {
+				t.Fatalf("Network player selection ended in state %d", got)
+			}
+		}
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if legacy.ClientJoinState_43AF80() != 7 {
 			t.Fatal("join approval was ignored")
@@ -374,6 +389,27 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		t.Fatal("unknown child mode")
 	}
 	t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
+}
+
+func finishNoxWorldTestPlayerSelection(t *testing.T, westwood bool) {
+	t.Helper()
+	browser := noxClient.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil)
+	legacy.BindLobbyBrowser_69B518(browser, nil)
+	noxWorldNative = &noxWorldNativeState{root: browser, online: westwood}
+	noxflags.SetGame(noxflags.GameOnline)
+	legacy.SetConnectionMode_43AF50(0)
+	shown := 0
+	legacy.OpenModalDialogWithText_449A10 = func(owner *gui.Window, title, text *string, flags gui.DialogFlags, confirm, cancel func()) {
+		shown++
+		want := noxClient.Server.OriginalLocalizedText_40F1D0("AttemptingConn", noxWorldStringsFile)
+		if owner != browser || title != nil || text == nil || *text != want || flags != gui.DialogCancelButton|gui.DialogCloseOnResponse {
+			t.Fatal("player selection did not open the original connecting dialog")
+		}
+	}
+	finishPlayerSelection_4A5104()
+	if shown != 1 {
+		t.Fatalf("connection dialog opened %d times", shown)
+	}
 }
 
 func testNoxWorldAdvertisedJoinMode(t *testing.T, g *gui.GUI, room discover.Server, quest, pickerFailure bool) {

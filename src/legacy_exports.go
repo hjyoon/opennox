@@ -144,7 +144,7 @@ func init() {
 	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500
-	legacy.Nox_xxx_serverHost_43B4D0 = startHostOrJoinFromLobby_43B4D0
+	legacy.Nox_xxx_serverHost_43B4D0 = startNetworkHostOrJoinFromLobby_43B4D0
 	legacy.Nox_xxx_netServerCmd_440950 = sendServerConsoleCommand_440950
 	legacy.ExecConsoleCmd = execConsoleCmd
 	legacy.UseSoloSaveMap_4DB250 = useSoloSaveMap_4DB250
@@ -296,6 +296,7 @@ func init() {
 	legacy.ChangeWOLState_41E300 = changeWOLState_41E300
 	legacy.StartCharacterSelectionSlideOut_4A50A0 = startCharacterSelectionSlideOut_4A50A0
 	legacy.FinishCharacterSelectionSlideOut_4A50D0 = finishCharacterSelectionSlideOut_4A50D0
+	legacy.FinishPlayerSelection_4A5104 = finishPlayerSelection_4A5104
 	legacy.ResetScreenParticles_431510 = resetScreenParticles_431510
 	legacy.HideCampaignSaveWindow_46D6F0 = hideCampaignSaveWindow_46D6F0
 	legacy.SetCoopPaused_413A00 = setCoopPaused_413A00

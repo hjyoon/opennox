@@ -13,7 +13,7 @@ import (
 )
 
 //export sub_4532E0
-func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilters().C()) }
+func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilters_4532E0().C()) }
 
 //export sub_453350
 func sub_453350(w *C.nox_window, d *C.nox_window_data) C.int {
@@ -83,7 +83,7 @@ func sub_4536B0(p *C.uint32_t) C.int {
 func sub_453710() C.int { return C.int(gameSettingsArmorMask453710()) }
 
 //export sub_453B00
-func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter().C()) }
+func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter_453B00().C()) }
 
 //export sub_453B80
 func sub_453B80(w *C.nox_window, d *C.nox_window_data) C.int {

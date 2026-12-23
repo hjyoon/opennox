@@ -81,8 +81,7 @@ func TestServerEquipmentRowsOriginal4530C0(t *testing.T) {
 			arrowNames := make(map[unsafe.Pointer]string)
 			buttons := make(map[string][3]*gui.Window)
 			var events []string
-			notify := func(event string) {
-				events = append(events, event)
+			applyChanges := func(event string) {
 				if event != tc.ChangeAt {
 					return
 				}
@@ -99,10 +98,16 @@ func TestServerEquipmentRowsOriginal4530C0(t *testing.T) {
 					}
 				}
 			}
+			notify := func(event string) {
+				events = append(events, event)
+				applyChanges(event)
+			}
 			watchList := func(role string) gui.WindowFunc {
 				return func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 					first, second := event.EventArgsC()
 					switch event.EventCode() {
+					case gui.EventWindowResized:
+						applyChanges("resize:" + role)
 					case gui.EventListClear:
 						if first != 0 || second != 0 {
 							t.Error("list clear has unexpected arguments")

@@ -302,6 +302,43 @@
         3
       ],
       "kind": 1
+    },
+    {
+      "name": "resize replaces the list before it is cleared",
+      "game": 1,
+      "armor": false,
+      "changeAt": "resize:list-a",
+      "replace": [
+        "list"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:list-b",
+        "lookup:Weapons",
+        "add:list-b:Sword",
+        "add:list-b:Bow",
+        "add:list-b:Mace",
+        "title:list-b:Weapon choices",
+        "wire:list-b:up-a",
+        "wire:list-b:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "counts": [
+        3,
+        108
+      ],
+      "kind": 0
     }
   ]
 }

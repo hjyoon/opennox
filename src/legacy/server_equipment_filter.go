@@ -50,8 +50,8 @@ func openServerObjectFilters_4530C0(parent *gui.Window, classMask int32) *gui.Wi
 		serverWindows.objectFilter, serverWindows.objectList = nil, nil
 		return nil
 	}
-	layoutServerObjectFilters()
-	ownedServerWindowEvent(list, gui.EventListClear, 0, 0)
+	layoutServerObjectFilters_4532E0()
+	ownedServerWindowEvent(serverWindows.objectList, gui.EventListClear, 0, 0)
 	var title *uint16
 	domain, mask, count := titleWeapon415960, uint32(0), 0
 	switch classMask {
@@ -88,29 +88,38 @@ func openServerObjectFilters_4530C0(parent *gui.Window, classMask int32) *gui.Wi
 	return serverWindows.objectFilter
 }
 
-func layoutServerObjectFilters() *gui.Window {
-	list, root := serverWindows.objectList, serverWindows.objectFilter
-	if list == nil || root == nil {
-		return nil
-	}
-	return layoutServerFilterLists(root, list, nil, 1520)
+func layoutServerObjectFilters_4532E0() *gui.Window {
+	return layoutServerFilterLists(&serverWindows.objectFilter, &serverWindows.objectList, nil, 1520)
 }
 
-func layoutServerFilterLists(root, list, second *gui.Window, firstID uint) *gui.Window {
-	render := GetClient().R2()
-	h := int32(render.FontHeight(render.GetFonts().AsFont(list.DrawData().FontC()))) + 1
-	list.SetSize(image.Pt(int(int32(list.SizeVal.X)), int(15*h+2)))
-	if second != nil {
-		second.SetSize(image.Pt(int(int32(second.SizeVal.X)), int(15*h+2)))
+func layoutServerFilterLists(panel, primary, secondary **gui.Window, firstID uint) *gui.Window {
+	list := *primary
+	if *panel == nil || list == nil || secondary != nil && *secondary == nil {
+		return nil
 	}
-	y := list.Off.Y + int(h) + 2
+	render := GetClient().R2()
+	lineHeight := int32(render.FontHeight(render.GetFonts().AsFont(list.DrawData().FontC()))) + 1
+	height := int(15*lineHeight + 2)
+
+	// The original reads each current list after measuring the font or dispatching a resize.
+	list = *primary
+	list.SetSize(image.Pt(list.Size().X, height))
+	if secondary != nil {
+		classes := *secondary
+		classes.SetSize(image.Pt(classes.Size().X, height))
+	}
+	list = *primary
+	if list == nil {
+		return nil
+	}
+	y := int32(list.Offs().Y) + lineHeight + 2
 	var last *gui.Window
 	for id := firstID; id < firstID+14; id++ {
-		last = root.ChildByID(id)
+		last = (*panel).ChildByID(id)
 		if last != nil {
-			last.Off.Y = y
+			last.Off.Y = int(y)
 		}
-		y += int(h)
+		y += lineHeight
 	}
 	return last
 }

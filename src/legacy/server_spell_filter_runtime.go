@@ -51,7 +51,7 @@ func openServerSpellFilter_453850(parent *gui.Window) *gui.Window {
 		serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses = nil, nil, nil
 		return nil
 	}
-	layoutServerSpellFilter()
+	layoutServerSpellFilter_453B00()
 	ownedServerWindowEvent(serverWindows.spellNames, gui.EventListClear, 0, 0)
 	ownedServerWindowEvent(serverWindows.spellClasses, gui.EventListClear, 0, 0)
 	appendServerSpellRows_4538F8()
@@ -98,12 +98,8 @@ func appendServerSpellRows_4538F8() {
 	}
 }
 
-func layoutServerSpellFilter() *gui.Window {
-	root, names, classes := serverWindows.spellFilter, serverWindows.spellNames, serverWindows.spellClasses
-	if root == nil || names == nil || classes == nil {
-		return nil
-	}
-	return layoutServerFilterLists(root, names, classes, 1120)
+func layoutServerSpellFilter_453B00() *gui.Window {
+	return layoutServerFilterLists(&serverWindows.spellFilter, &serverWindows.spellNames, &serverWindows.spellClasses, 1120)
 }
 
 func scrollServerSpellFilter_453EB2(control *gui.Window) {

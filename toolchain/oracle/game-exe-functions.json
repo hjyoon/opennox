@@ -4179,6 +4179,13 @@
       "purpose": "Populates the equipment list in mask order, sends each row and caption to the current list, and connects the current scroll buttons before storing the row count and setting read-only controls."
     },
     {
+      "name": "layoutServerObjectFilters_4532E0",
+      "address": "0x004532E0",
+      "size": 101,
+      "sha256": "d855333153e599f0ec550c359a5562072162ce8e2828b0310d36333d9108ce6e",
+      "purpose": "Measures the original list font, resizes the active equipment list, and reads the current panel and list offset before positioning the checkboxes."
+    },
+    {
       "name": "drawServerEquipmentFilter_453350",
       "address": "0x00453350",
       "size": 119,
@@ -4205,6 +4212,13 @@
       "size": 687,
       "sha256": "2f4a0dde273ed4c8d1cc12a9f2e95dace40892617e40cd301de36594ceb1ce5f",
       "purpose": "Opens the spell filter and populates the current class and name lists in spell ID order. Wires both scroll arrows and applies the read-only state to the active panel."
+    },
+    {
+      "name": "layoutServerSpellFilter_453B00",
+      "address": "0x00453B00",
+      "size": 117,
+      "sha256": "1a0bd154bcfd1d151a9dd548b59932bdd6e3502e17622513f3666b0ee5e7bcad",
+      "purpose": "Resizes the current spell name and class lists in order, using each list's own width and the measured name font height. Reads the active panel and name position for the checkboxes."
     },
     {
       "name": "drawServerSpellFilter_453B80",

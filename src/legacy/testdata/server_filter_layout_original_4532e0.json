@@ -1,0 +1,646 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "initial": {
+    "names-a": [
+      123,
+      42,
+      7,
+      31
+    ],
+    "names-b": [
+      231,
+      62,
+      19,
+      64
+    ],
+    "classes-a": [
+      59,
+      45,
+      139,
+      23
+    ],
+    "classes-b": [
+      66,
+      65,
+      213,
+      54
+    ]
+  },
+  "cases": [
+    {
+      "name": "equipment layout uses the font and list geometry",
+      "family": "equipment",
+      "fontHeight": 11,
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 182
+        }
+      ],
+      "offsets": {
+        "a": [
+          45,
+          57,
+          69,
+          81,
+          93,
+          105,
+          117,
+          129,
+          141,
+          153,
+          165,
+          177,
+          189,
+          201
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          182
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          45
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    },
+    {
+      "name": "equipment font lookup replaces its list",
+      "family": "equipment",
+      "fontHeight": 13,
+      "changeAt": "font",
+      "replace": [
+        "names"
+      ],
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-b",
+          "width": 231,
+          "height": 212
+        }
+      ],
+      "offsets": {
+        "a": [
+          80,
+          94,
+          108,
+          122,
+          136,
+          150,
+          164,
+          178,
+          192,
+          206,
+          220,
+          234,
+          248,
+          262
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          42
+        ],
+        "names-b": [
+          231,
+          212
+        ],
+        "classes-a": [
+          59,
+          45
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    },
+    {
+      "name": "equipment resize replaces list and panel",
+      "family": "equipment",
+      "fontHeight": 8,
+      "changeAt": "resize:names-a",
+      "replace": [
+        "names",
+        "panel"
+      ],
+      "resultPanel": "b",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 137
+        }
+      ],
+      "offsets": {
+        "a": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ],
+        "b": [
+          75,
+          84,
+          93,
+          102,
+          111,
+          120,
+          129,
+          138,
+          147,
+          156,
+          165,
+          174,
+          183,
+          192
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          137
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          45
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    },
+    {
+      "name": "spells lists keep their own widths and use a shared height",
+      "family": "spells",
+      "fontHeight": 11,
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 182
+        },
+        {
+          "message": "resize",
+          "window": "classes-a",
+          "width": 59,
+          "height": 182
+        }
+      ],
+      "offsets": {
+        "a": [
+          45,
+          57,
+          69,
+          81,
+          93,
+          105,
+          117,
+          129,
+          141,
+          153,
+          165,
+          177,
+          189,
+          201
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          182
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          182
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    },
+    {
+      "name": "spell font lookup replaces both lists",
+      "family": "spells",
+      "fontHeight": 10,
+      "changeAt": "font",
+      "replace": [
+        "names",
+        "classes"
+      ],
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-b",
+          "width": 231,
+          "height": 167
+        },
+        {
+          "message": "resize",
+          "window": "classes-b",
+          "width": 66,
+          "height": 167
+        }
+      ],
+      "offsets": {
+        "a": [
+          77,
+          88,
+          99,
+          110,
+          121,
+          132,
+          143,
+          154,
+          165,
+          176,
+          187,
+          198,
+          209,
+          220
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          42
+        ],
+        "names-b": [
+          231,
+          167
+        ],
+        "classes-a": [
+          59,
+          45
+        ],
+        "classes-b": [
+          66,
+          167
+        ]
+      }
+    },
+    {
+      "name": "spell name-list resize replaces the category list",
+      "family": "spells",
+      "fontHeight": 9,
+      "changeAt": "resize:names-a",
+      "replace": [
+        "classes"
+      ],
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 152
+        },
+        {
+          "message": "resize",
+          "window": "classes-b",
+          "width": 66,
+          "height": 152
+        }
+      ],
+      "offsets": {
+        "a": [
+          43,
+          53,
+          63,
+          73,
+          83,
+          93,
+          103,
+          113,
+          123,
+          133,
+          143,
+          153,
+          163,
+          173
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          152
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          45
+        ],
+        "classes-b": [
+          66,
+          152
+        ]
+      }
+    },
+    {
+      "name": "spell category resize replaces the active names and panel",
+      "family": "spells",
+      "fontHeight": 12,
+      "changeAt": "resize:classes-a",
+      "replace": [
+        "names",
+        "panel"
+      ],
+      "resultPanel": "b",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 197
+        },
+        {
+          "message": "resize",
+          "window": "classes-a",
+          "width": 59,
+          "height": 197
+        }
+      ],
+      "offsets": {
+        "a": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ],
+        "b": [
+          79,
+          92,
+          105,
+          118,
+          131,
+          144,
+          157,
+          170,
+          183,
+          196,
+          209,
+          222,
+          235,
+          248
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          197
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          197
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    },
+    {
+      "name": "spell layout reads the moved names-list position",
+      "family": "spells",
+      "fontHeight": 7,
+      "changeAt": "resize:classes-a",
+      "moveNamesY": 103,
+      "resultPanel": "a",
+      "events": [
+        {
+          "message": "font",
+          "window": "names-a"
+        },
+        {
+          "message": "resize",
+          "window": "names-a",
+          "width": 123,
+          "height": 122
+        },
+        {
+          "message": "resize",
+          "window": "classes-a",
+          "width": 59,
+          "height": 122
+        }
+      ],
+      "offsets": {
+        "a": [
+          113,
+          121,
+          129,
+          137,
+          145,
+          153,
+          161,
+          169,
+          177,
+          185,
+          193,
+          201,
+          209,
+          217
+        ],
+        "b": [
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123
+        ]
+      },
+      "sizes": {
+        "names-a": [
+          123,
+          122
+        ],
+        "names-b": [
+          231,
+          62
+        ],
+        "classes-a": [
+          59,
+          122
+        ],
+        "classes-b": [
+          66,
+          65
+        ]
+      }
+    }
+  ]
+}

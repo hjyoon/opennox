@@ -7,8 +7,9 @@ typedef const nox_scrollListBox_data nox_const_scroll_list_data;
 import "C"
 
 import (
-	"github.com/opennox/opennox/v1/client/gui"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
 )
 
 func game3ListData(w *C.nox_window) *gui.ScrollListBoxData {
@@ -82,17 +83,14 @@ func sub_4A3090(raw *C.short, index C.int) *C.short {
 	return raw
 }
 
-// These four entrypoints already delegate to these native Go algorithms in
-// the baseline. Preserve their extension/selection registry and callbacks.
-//
 //export nox_xxx_wndListboxProcWithoutData10_4A28E0
 func nox_xxx_wndListboxProcWithoutData10_4A28E0(w *C.nox_window, e C.int, a, b C.uintptr_t) C.int {
-	return C.int(guiEventRespC(gui.ScrollListBoxProc(asWindow(w), gui.AsWindowEvent(int(e), uintptr(a), uintptr(b)))))
+	return C.int(guiEventRespC(gui.ScrollListBoxInput_4A28E0(asWindow(w), gui.AsWindowEvent(int(e), uintptr(a), uintptr(b)), false)))
 }
 
 //export nox_xxx_wndListboxProcWithData10_4A2DE0
 func nox_xxx_wndListboxProcWithData10_4A2DE0(w *C.nox_window, e C.int, a, b C.uintptr_t) C.int {
-	return C.int(guiEventRespC(gui.ScrollListBoxProc(asWindow(w), gui.AsWindowEvent(int(e), uintptr(a), uintptr(b)))))
+	return C.int(guiEventRespC(gui.ScrollListBoxInput_4A28E0(asWindow(w), gui.AsWindowEvent(int(e), uintptr(a), uintptr(b)), true)))
 }
 
 //export nox_xxx_wndListboxProcPre_4A30D0
@@ -101,8 +99,16 @@ func nox_xxx_wndListboxProcPre_4A30D0(w *C.nox_window, e C.uint, a, b C.uintptr_
 }
 
 //export nox_xxx_wndListboxInit_4A3C00
-func nox_xxx_wndListboxInit_4A3C00(w *C.nox_window, _ *C.nox_scrollListBox_data) {
-	gui.ScrollListBoxInit(asWindow(w))
+func nox_xxx_wndListboxInit_4A3C00(w *C.nox_window, options *C.nox_scrollListBox_data) {
+	if w == nil {
+		return
+	}
+	win := asWindow(w)
+	if options != nil {
+		gui.ScrollListBoxInitWithSelectionMode(win, options.field_4 != 0)
+		return
+	}
+	gui.ScrollListBoxInit(win)
 }
 
 func game3ListDraw(w *C.nox_window, d *C.nox_window_data, imageBacked bool) C.int {

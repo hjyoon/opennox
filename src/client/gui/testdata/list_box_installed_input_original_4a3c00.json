@@ -1,0 +1,364 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "position": [
+    10,
+    15
+  ],
+  "size": [
+    52,
+    21
+  ],
+  "count": 3,
+  "initialSelected": 1,
+  "initialBank": [
+    1,
+    -1,
+    -1,
+    -1
+  ],
+  "cases": [
+    {
+      "name": "single keeps arrow selection",
+      "initialMode": 0,
+      "laterMode": 1,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 11,
+      "singleSelection": 2,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "multiple ignores arrows after mode word cleared",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "inputEntry": "004a2de0",
+      "response": 0,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "single keeps mouse selection",
+      "initialMode": 0,
+      "laterMode": 1,
+      "reinstall": false,
+      "event": 7,
+      "args": [
+        1114126,
+        0
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 0,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "multiple appends mouse selection",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 7,
+      "args": [
+        1114126,
+        0
+      ],
+      "inputEntry": "004a2de0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "multiple removes selected row",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 7,
+      "args": [
+        1769486,
+        0
+      ],
+      "inputEntry": "004a2de0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "single wheel selects the next row",
+      "initialMode": 0,
+      "laterMode": 1,
+      "reinstall": false,
+      "event": 20,
+      "args": [
+        0,
+        0
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 11,
+      "singleSelection": 2,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "multiple wheel only scrolls the viewport",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 20,
+      "args": [
+        0,
+        0
+      ],
+      "inputEntry": "004a2de0",
+      "response": 1,
+      "scrollOffset": 11,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "reinstall activates multiple mode",
+      "initialMode": 0,
+      "laterMode": 1,
+      "reinstall": true,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "inputEntry": "004a2de0",
+      "response": 0,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "reinstall activates single mode",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": true,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 11,
+      "singleSelection": 2,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "single arrow consumes unknown transition without selecting",
+      "initialMode": 0,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        208,
+        2147483650
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "single Return consumes a zero transition without notifying",
+      "initialMode": 0,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        28,
+        0
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "single Return release reports selected row",
+      "initialMode": 0,
+      "laterMode": 1,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        28,
+        1
+      ],
+      "inputEntry": "004a28e0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": [
+        [
+          16400,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "multiple does not accept Return after mode word cleared",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        28,
+        1
+      ],
+      "inputEntry": "004a2de0",
+      "response": 0,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    },
+    {
+      "name": "multiple consumes Tab",
+      "initialMode": 1,
+      "laterMode": 0,
+      "reinstall": false,
+      "event": 21,
+      "args": [
+        15,
+        2
+      ],
+      "inputEntry": "004a2de0",
+      "response": 1,
+      "scrollOffset": 0,
+      "singleSelection": 1,
+      "selectionBank": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "calls": []
+    }
+  ]
+}

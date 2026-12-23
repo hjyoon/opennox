@@ -148,7 +148,7 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, x, y, width
 	if win == nil {
 		return nil
 	}
-	installListBoxCallbacks_4A3C00(win)
+	installListBoxCallbacks_4A3C00(win, options.MultiSelect != 0)
 	if draw.Window == nil {
 		draw.Window = win
 	}
@@ -450,8 +450,8 @@ func scrollListBoxClearSelection(d *ScrollListBoxData, win *Window) {
 	}
 }
 
-func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int) {
-	if d.MultiSelect == 0 {
+func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int, multiSelect bool) {
+	if !multiSelect {
 		if ind == ScrollListBoxSelection(win) && d.RequireSelection == 0 {
 			ind = -1
 		}
@@ -1207,7 +1207,7 @@ func handleListBoxWindowMessage_4A30D0(win *Window, e WindowEvent) WindowEventRe
 			if row < 0 {
 				scrollListBoxClearSelection(d, win)
 			} else if selectableListBoxRow(d, row) != nil {
-				scrollListBoxToggleSelection(d, win, row)
+				scrollListBoxToggleSelection(d, win, row, true)
 			}
 		}
 	case EventListGetItemText:
@@ -1276,16 +1276,16 @@ func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step i
 // handleScrollListBoxKey_4A290A shares Tab handling with the multiple-selection
 // path at 004A2E0A. The single-selection path also accepts navigation and
 // reports the selected row on Return or Space release.
-func handleScrollListBoxKey_4A290A(win *Window, d *ScrollListBoxData, key WindowKeyPress, textOnly bool) WindowEventResp {
+func handleScrollListBoxKey_4A290A(win *Window, d *ScrollListBoxData, key WindowKeyPress, textOnly, multiSelect bool) WindowEventResp {
 	if key.Key == keybind.KeyTab || (textOnly && !key.Pressed) {
 		return RawEventResp(1)
 	}
-	if !textOnly && d.MultiSelect != 0 {
+	if !textOnly && multiSelect {
 		return RawEventResp(0)
 	}
 	switch key.Key {
 	case keybind.KeyUp, keybind.KeyDown:
-		if key.Pressed {
+		if key.pressWord() == KeyPressWord || textOnly && key.Pressed {
 			step := -1
 			if key.Key == keybind.KeyDown {
 				step = 1
@@ -1298,7 +1298,7 @@ func handleScrollListBoxKey_4A290A(win *Window, d *ScrollListBoxData, key Window
 		}
 		return RawEventResp(1)
 	case keybind.KeyEnter, keybind.KeySpace:
-		if !key.Pressed {
+		if key.pressWord() == KeyReleaseWord {
 			row := selectedListBoxRow(win, d)
 			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
 		}
@@ -1311,11 +1311,7 @@ func handleScrollListBoxKey_4A290A(win *Window, d *ScrollListBoxData, key Window
 	return RawEventResp(0)
 }
 
-func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
-	d := scrollListBoxData(win)
-	if d == nil {
-		return RawEventResp(0)
-	}
+func handleScrollListBoxInput(win *Window, d *ScrollListBoxData, e WindowEvent, multiSelect bool) WindowEventResp {
 	textOnly := scrollListBoxIsText(win)
 	switch e := e.(type) {
 	case *WindowMouseState:
@@ -1327,8 +1323,8 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 				return RawEventResp(1)
 			}
 			row := scrollListBoxRowAtY_4A2A9E(win, d, uint16(e.Pos.Y))
-			scrollListBoxToggleSelection(d, win, row)
-			if d.MultiSelect == 0 {
+			scrollListBoxToggleSelection(d, win, row, multiSelect)
+			if !multiSelect {
 				row = ScrollListBoxSelection(win)
 			}
 			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
@@ -1357,7 +1353,7 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 				step, steps = 1, -max(delta, -rows)
 			}
 			for range min(steps, rows) {
-				if d.MultiSelect == 0 {
+				if !multiSelect {
 					moveSingleListBoxSelection_4A2956(win, d, step)
 				} else if offset := int32(int16(d.ScrollOffset)); (step < 0 && d.ScrollUpButton != nil && offset > 0) ||
 					(step > 0 && d.ScrollDownButton != nil && offset+int32(int16(d.ViewportHeight)) <= int32(d.ContentHeight)) {
@@ -1371,14 +1367,28 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		}
 	case WindowKeyPress:
-		return handleScrollListBoxKey_4A290A(win, d, e, textOnly)
+		return handleScrollListBoxKey_4A290A(win, d, e, textOnly, multiSelect)
 	}
 	return RawEventResp(0)
 }
 
-// ScrollListBoxProc is the native-width list-box input procedure.
+// ScrollListBoxProc dispatches input using the current list configuration.
 func ScrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
-	return scrollListBoxProc(win, e)
+	d := scrollListBoxData(win)
+	if d == nil {
+		return RawEventResp(0)
+	}
+	return handleScrollListBoxInput(win, d, e, d.MultiSelect != 0)
+}
+
+// ScrollListBoxInput_4A28E0 uses the selected single or multiple input entry.
+// GAME.EXE PE32 file offsets 0x0A28E0 and 0x0A2DE0.
+func ScrollListBoxInput_4A28E0(win *Window, e WindowEvent, multiSelect bool) WindowEventResp {
+	d := scrollListBoxData(win)
+	if d == nil {
+		return RawEventResp(0)
+	}
+	return handleScrollListBoxInput(win, d, e, multiSelect)
 }
 
 type listBoxDrawMode uint8
@@ -1565,20 +1575,31 @@ func ScrollListBoxDrawLegacy(win *Window, draw *WindowData, imageBacked bool) in
 // legacy screens customize a list box after the WND parser constructs it and
 // used to reinstall the original PE32 callbacks at that point.
 func ScrollListBoxInit(win *Window) {
-	if scrollListBoxData(win) == nil {
+	if d := scrollListBoxData(win); d != nil {
+		ScrollListBoxInitWithSelectionMode(win, d.MultiSelect != 0)
+	}
+}
+
+// ScrollListBoxInitWithSelectionMode reinstalls callbacks using the caller's
+// options. GAME.EXE 004A3C00 accepts options before the row storage is attached.
+func ScrollListBoxInitWithSelectionMode(win *Window, multiSelect bool) {
+	if win.isNilOrDead() {
 		return
 	}
 	if scrollListBoxExts[win] == nil {
 		scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
+		win.AddCleanup(func() { delete(scrollListBoxExts, win) })
 	}
-	installListBoxCallbacks_4A3C00(win)
+	installListBoxCallbacks_4A3C00(win, multiSelect)
 }
 
 // installListBoxCallbacks_4A3C00 enables the scroll-list input and draw paths.
 // GAME.EXE PE32 file offset 0x0A3C00.
-func installListBoxCallbacks_4A3C00(win *Window) {
+func installListBoxCallbacks_4A3C00(win *Window, multiSelect bool) {
 	mode := listBoxDrawModeForImage(win.Flags.Has(StatusImage))
-	win.SetInputProc(scrollListBoxProc)
+	win.SetInputProc(func(win *Window, event WindowEvent) WindowEventResp {
+		return ScrollListBoxInput_4A28E0(win, event, multiSelect)
+	})
 	win.SetDraw(func(win *Window, draw *WindowData) int {
 		return drawScrollListBox(win, draw, mode, true)
 	})

@@ -139,10 +139,6 @@ static uintptr_t nox_test_listbox_pre_callback(nox_window* win, unsigned int eve
 	return nox_xxx_wndListboxProcPre_4A30D0(win, event, a3, a4);
 }
 
-static void nox_test_listbox_init_callback(nox_window* win) {
-	nox_xxx_wndListboxInit_4A3C00(win, (nox_scrollListBox_data*)win->widget_data);
-}
-
 static int nox_test_input_config_list_callback(nox_window* win, int shell, int event,
 		uintptr_t a3, uintptr_t a4) {
 	if (shell) {
@@ -235,8 +231,8 @@ func ListBoxPreCallbackC(win *gui.Window, event int, eventData, eventValue uintp
 	return uintptr(C.nox_test_listbox_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(eventData), C.uintptr_t(eventValue)))
 }
 
-func ListBoxInitCallbackC(win *gui.Window) {
-	C.nox_test_listbox_init_callback((*C.nox_window)(win.C()))
+func ListBoxInitCallbackC(win *gui.Window, options *gui.ScrollListBoxData) {
+	C.nox_xxx_wndListboxInit_4A3C00((*C.nox_window)(win.C()), (*C.nox_scrollListBox_data)(unsafe.Pointer(options)))
 }
 
 func InputConfigListCallbackC(win *gui.Window, shell bool, event int, eventData, eventValue uintptr) int {

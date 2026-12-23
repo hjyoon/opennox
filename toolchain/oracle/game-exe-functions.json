@@ -10329,7 +10329,7 @@
       "address": "0x004A28E0",
       "size": 1072,
       "sha256": "3bed9c2700c0a7c6f0900dfccc1c709809db12c7c91bb1624e75807a38e076b7",
-      "purpose": "the exact PE32 single-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the shared scroll helper"
+      "purpose": "Single-selection listbox callback with mouse and keyboard tables. The registered entry uses the scalar selection even when the data mode word changes. The arrow and activation keys use exact press and release words."
     },
     {
       "name": "dispatchSingleListBoxKey_4A290A",
@@ -10406,7 +10406,7 @@
       "address": "0x004A2DE0",
       "size": 688,
       "sha256": "846a694e268770cc1e4408e5e7c9940df4f383b5eb94c2117b4126ff99f5a583",
-      "purpose": "the exact PE32 multi-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the selected-index removal helper"
+      "purpose": "Multiple-selection listbox callback with mouse and keyboard tables. The registered entry toggles selection in the index bank and scrolls on wheel input without switching to single-selection navigation."
     },
     {
       "name": "dispatchMultipleListBoxKey_4A2E0A",

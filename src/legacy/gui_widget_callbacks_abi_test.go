@@ -10,6 +10,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
@@ -243,9 +244,49 @@ func TestListBoxCallbacksPreserveNativePointers(t *testing.T) {
 
 			// The legacy initializer used to reinstall PE32 draw and event
 			// callbacks. It must retain the native Go callbacks instead.
-			cfixture.ListBoxInitCallbackC(win)
+			cfixture.ListBoxInitCallbackC(win, &opts)
 			win.Draw()
 		})
+	}
+}
+
+func TestListBoxCInputUsesSuppliedMode4A3C00(t *testing.T) {
+	g := newWidgetCallbackGUI(t)
+	defer g.DestroyAll()
+	draw := gui.WindowData{Style: gui.StyleScrollListBox}
+	win := gui.NewScrollListBoxRaw(g, nil, gui.StatusEnabled, 10, 20, 120, 60, &draw,
+		&gui.ScrollListBoxData{Capacity: 4, LineHeight: 10, MultiSelect: 1})
+	if win == nil {
+		t.Fatal("could not create list box")
+	}
+	requireNativeWindowAddress(t, win)
+	gui.AddScrollListBoxLine(win, "a")
+	gui.AddScrollListBoxLine(win, "b")
+	data := (*gui.ScrollListBoxData)(win.WidgetData)
+	keyWord := uintptr(keybind.KeyDown)
+	event := gui.AsWindowEvent(gui.EventKeyPress, keyWord, gui.KeyPressWord)
+
+	cfixture.ListBoxInitCallbackC(win, &gui.ScrollListBoxData{})
+	if got := gui.EventRespInt(win.DispatchInputEvent(event)); got != 1 || gui.ScrollListBoxSelection(win) != 0 {
+		t.Errorf("initializer with single options: response %d, selected %d", got, gui.ScrollListBoxSelection(win))
+	}
+	if data.MultiSelect != 1 {
+		t.Error("initializer changed the attached list data")
+	}
+	if got := cfixture.ListBoxEventCallbackC(win, false, gui.EventKeyPress, keyWord, gui.KeyPressWord); got != 1 || gui.ScrollListBoxSelection(win) != 1 {
+		t.Errorf("named single callback: response %d, selected %d", got, gui.ScrollListBoxSelection(win))
+	}
+	data.MultiSelect = 0
+	if got := cfixture.ListBoxEventCallbackC(win, true, gui.EventKeyPress, keyWord, gui.KeyPressWord); got != 0 {
+		t.Errorf("named multiple callback returned %d, want 0", got)
+	}
+	cfixture.ListBoxInitCallbackC(win, &gui.ScrollListBoxData{MultiSelect: 0x80000000})
+	if got := gui.EventRespInt(win.DispatchInputEvent(event)); got != 0 {
+		t.Errorf("initializer with multiple options returned %d, want 0", got)
+	}
+	cfixture.ListBoxInitCallbackC(win, nil)
+	if got := gui.EventRespInt(win.DispatchInputEvent(event)); got != 1 {
+		t.Errorf("initializer with nil options returned %d, want 1 from the attached mode", got)
 	}
 }
 

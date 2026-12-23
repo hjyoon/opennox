@@ -13,6 +13,14 @@ func SetConnectionMode_43AF50(mode int) {
 	SetInternetGameFlag_85B7B0(bool2int(mode == 1))
 }
 
+// SetLobbyListViewState_438450 selects list mode and clears the Westwood region selection.
+func SetLobbyListViewState_438450() {
+	SetLobbyListMode_59C570(1)
+	if ConnectionMode_43AF70() == 1 {
+		SetLobbySelectedRegion_59C574(-1)
+	}
+}
+
 func InternetGameFlag_85B7B0() int { return int(internetGameFlag_85B7B0) }
 
 func SetInternetGameFlag_85B7B0(flag int) { internetGameFlag_85B7B0 = uint32(flag) }

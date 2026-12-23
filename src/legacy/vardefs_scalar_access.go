@@ -71,6 +71,10 @@ func LobbyListMode_59C570() int {
 	return int(legacyWords.lobbyListMode_59C570)
 }
 
+func SetLobbyListMode_59C570(mode int) {
+	legacyWords.lobbyListMode_59C570 = legacyUint32(mode)
+}
+
 func LobbyHostSelectionActive_69B55C() int {
 	return int(clientUIWords.lobbyHostSelectionActive_69B55C)
 }

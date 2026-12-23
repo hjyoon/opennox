@@ -5,27 +5,43 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func (st *noxWorldNativeState) setFilterVisible(show bool) {
-	if show && st.filter == nil {
+// showGameList_4383A0 closes and saves the filter before making the list visible.
+func (st *noxWorldNativeState) showGameList_4383A0() {
+	if st.filter != nil && !st.filter.GetFlags().IsHidden() {
+		st.filter.Hide()
+		legacy.HideWOLFilter()
+	}
+	st.list.Show()
+	st.hideWorldMapViews()
+	st.showGameListControls(true)
+	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
+	legacy.SetLobbyListViewState_438450()
+}
+
+// showGameFilters_43A2FB switches views while leaving any room selection to the pointer handler.
+func (st *noxWorldNativeState) showGameFilters_43A2FB() {
+	if st.filter == nil {
 		return
 	}
 	legacy.SetLobbyHostSelectionActive_69B55C(0)
-	st.clearSelection()
-	st.list.SetHidden(show)
+	st.list.Hide()
+	st.hideWorldMapViews()
+	st.filter.Show()
+	st.showGameListControls(false)
+	st.setStatus(noxWorldLocalizedString("FilterMsg"))
+}
+
+func (st *noxWorldNativeState) hideWorldMapViews() {
+	st.root.ChildByID(10020).Hide()
+	st.root.ChildByID(10021).Hide()
+}
+
+func (st *noxWorldNativeState) showGameListControls(show bool) {
 	for id := uint(10006); id <= 10007; id++ {
-		st.root.ChildByID(id).SetEnabled(!show)
+		st.root.ChildByID(id).SetEnabled(show)
 	}
 	for id := uint(10047); id <= 10051; id++ {
-		st.root.ChildByID(id).SetHidden(show)
-	}
-	if show {
-		st.filter.Show()
-		st.setStatus(noxWorldLocalizedString("FilterMsg"))
-	} else {
-		if st.filter != nil && !st.filter.GetFlags().IsHidden() {
-			legacy.HideWOLFilter()
-		}
-		st.setStatus(noxWorldLocalizedString("ListJoinServer"))
+		st.root.ChildByID(id).SetHidden(!show)
 	}
 }
 

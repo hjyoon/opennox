@@ -2702,6 +2702,13 @@
       "purpose": "stores the full one-second deferred refresh deadline when the modal dialogue is dismissed"
     },
     {
+      "name": "showGameFilters_43A2FB",
+      "address": "0x0043A2FB",
+      "size": 174,
+      "sha256": "8064a8679ea89c55f6802e662fb4fbd8dc95302db961d91defd6d3173ea36d93",
+      "purpose": "Closes host selection, switches from the list and map views to Filters, disables refresh controls, and sets the filter heading while keeping the selected room"
+    },
+    {
       "name": "resetLobbyJoinState_43A920",
       "address": "0x0043A920",
       "size": 86,

@@ -505,23 +505,20 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	st.filter = legacy.NewWOLFilter(win, st.online)
 
 	// The native controller opens directly in the original list-mode view.
-	for _, id := range [...]uint{10020, 10021} {
-		if child := win.ChildByID(id); child != nil {
-			child.Hide()
-		}
-	}
 	st.info.Hide()
-	st.list.Show()
+	st.showGameList_4383A0()
 	if button := win.ChildByID(10004); button != nil {
 		button.DrawData().StateFlags |= 0x4
 	}
 	if button := win.ChildByID(10005); button != nil {
 		button.DrawData().StateFlags &^= 0x4
+		if st.filter == nil {
+			button.SetEnabled(false)
+		}
 	}
 	if button := win.ChildByID(10002); button != nil {
 		button.SetEnabled(noxWorldRegularHostEnabled(noxflags.GetGame()))
 	}
-	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
 	return st
 }
 
@@ -1014,7 +1011,9 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
 	noxWorldSortRows(st.rows, st.sorting)
 	st.renderRows()
-	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
+	if st.list != nil && !st.list.GetFlags().IsHidden() {
+		st.setStatus(noxWorldLocalizedString("ListJoinServer"))
+	}
 	noxlog.WithSystem(noxClient.Log, "discover").Info("native server list updated", "servers", len(st.rows))
 }
 
@@ -1323,12 +1322,13 @@ func handleNoxWorldBrowserMessage_439E70(ev gui.WindowEvent) gui.WindowEventResp
 			}
 		case 10004: // List
 			if st := noxWorldNative; st != nil {
-				st.setFilterVisible(false)
+				legacy.SetLobbyHostSelectionActive_69B55C(0)
+				st.showGameList_4383A0()
 				st.startRefresh()
 			}
 		case 10005: // Filters
 			if st := noxWorldNative; st != nil {
-				st.setFilterVisible(true)
+				st.showGameFilters_43A2FB()
 			}
 		case 10010: // Back
 			backFromServerBrowser_4373A0()

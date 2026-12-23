@@ -35,7 +35,7 @@ func sub_4383A0() C.int {
 	sub_46AD20(wolWindows.root, 10006, 10007, 1)
 	sub_46ACE0(wolWindows.root, 10047, 10051, 0)
 	wolSetHeading(wolWindows.heading, wolWindowString("ListJoinServer", 418))
-	legacyWords.lobbyListMode_59C570 = 1
+	SetLobbyListViewState_438450()
 	return 0
 }
 

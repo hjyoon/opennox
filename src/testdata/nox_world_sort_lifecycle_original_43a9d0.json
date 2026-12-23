@@ -1,0 +1,7 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a", "rooms": [{"name": "Bravo", "port": 18590, "players": 4, "ping": 33, "access": 32}, {"name": "Echo", "port": 18591, "players": 3, "ping": 70, "access": 16}, {"name": "Zulu", "port": 18592, "players": 3, "ping": 1, "access": 0}, {"name": "Echo", "port": 18593, "players": 5, "ping": 33, "access": 48}],
+ "cases": [
+  {"name": "first Network browser", "connectionMode": 0, "control": 10050, "initialSort": 6, "initialOrder": [18592, 18593, 18590, 18591], "selectedSort": 7, "selectedOrder": [18591, 18590, 18593, 18592], "sortAfterClose": 7},
+  {"name": "reopened Network browser", "connectionMode": 0, "control": 10047, "initialSort": 7, "initialOrder": [18591, 18593, 18590, 18592], "selectedSort": 0, "selectedOrder": [18590, 18593, 18591, 18592], "sortAfterClose": 0},
+  {"name": "Westwood browser after Network", "connectionMode": 1, "control": 10047, "initialSort": 0, "initialOrder": [18590, 18593, 18591, 18592], "selectedSort": 1, "selectedOrder": [18592, 18591, 18593, 18590], "sortAfterClose": 1}
+ ]
+}

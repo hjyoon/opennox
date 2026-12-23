@@ -109,7 +109,6 @@ type noxWorldNativeState struct {
 	join       *gui.Window
 	rows       []noxWorldServerRow
 	selected   int
-	sorting    int
 	generation uint64
 	results    chan noxWorldDiscoveryResult
 	cancel     context.CancelFunc
@@ -410,14 +409,6 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 	return rows
 }
 
-func noxWorldNextSorting(current, buttonID int) int {
-	base := (buttonID - 10047) * 2
-	if current == base {
-		return base + 1
-	}
-	return base
-}
-
 func noxWorldSortRows(rows []noxWorldServerRow, sorting int) {
 	if sorting < 0 || sorting > 9 {
 		return
@@ -464,7 +455,6 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		infoDown:   win.ChildByID(10036),
 		join:       win.ChildByID(10001),
 		selected:   -1,
-		sorting:    0,
 		results:    make(chan noxWorldDiscoveryResult, 4),
 		discover:   discover.ListServers,
 		online:     online,
@@ -781,8 +771,7 @@ func (st *noxWorldNativeState) sortGameList_43A4D4(buttonID int) {
 	if st.selected >= 0 && st.selected < len(st.rows) {
 		selected = st.rows[st.selected].endpoint
 	}
-	st.sorting = noxWorldNextSorting(st.sorting, buttonID)
-	noxWorldSortRows(st.rows, st.sorting)
+	noxWorldSortRows(st.rows, legacy.SelectWOLServerSortMode_4A0290(buttonID))
 	if selected.IsValid() {
 		// Sorting clears the list highlight, but the open popup still joins the original room.
 		st.selected = slices.IndexFunc(st.rows, func(row noxWorldServerRow) bool {
@@ -1032,7 +1021,7 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 		return !noxWorldServerPassesFilter(srv, st.online)
 	})
 	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
-	noxWorldSortRows(st.rows, st.sorting)
+	noxWorldSortRows(st.rows, int(*legacy.WOLServerSortMode_5AFB30()))
 	st.renderRows()
 	if st.list != nil && !st.list.GetFlags().IsHidden() {
 		st.setStatus(noxWorldLocalizedString("ListJoinServer"))

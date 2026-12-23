@@ -290,6 +290,9 @@ func TestNoxWorldServerRowsUseTheJoinEndpoint(t *testing.T) {
 }
 
 func TestNoxWorldSortButtonsMatchGAMEEXEToggles(t *testing.T) {
+	sortMode := legacy.WOLServerSortMode_5AFB30()
+	previous := *sortMode
+	t.Cleanup(func() { *sortMode = previous })
 	for _, tc := range []struct {
 		button int
 		base   int
@@ -300,13 +303,14 @@ func TestNoxWorldSortButtonsMatchGAMEEXEToggles(t *testing.T) {
 		{10050, 6},
 		{10051, 8},
 	} {
-		if got := noxWorldNextSorting(-1, tc.button); got != tc.base {
+		*sortMode = ^uint32(0)
+		if got := legacy.SelectWOLServerSortMode_4A0290(tc.button); got != tc.base {
 			t.Errorf("button %d first sort = %d, want %d", tc.button, got, tc.base)
 		}
-		if got := noxWorldNextSorting(tc.base, tc.button); got != tc.base+1 {
+		if got := legacy.SelectWOLServerSortMode_4A0290(tc.button); got != tc.base+1 {
 			t.Errorf("button %d toggle sort = %d, want %d", tc.button, got, tc.base+1)
 		}
-		if got := noxWorldNextSorting(tc.base+1, tc.button); got != tc.base {
+		if got := legacy.SelectWOLServerSortMode_4A0290(tc.button); got != tc.base {
 			t.Errorf("button %d second toggle = %d, want %d", tc.button, got, tc.base)
 		}
 	}

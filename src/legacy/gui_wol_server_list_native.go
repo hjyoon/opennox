@@ -69,15 +69,7 @@ func nox_wol_servers_addResult_4A0030(record *C.nox_gui_server_ent_t) C.int {
 
 //export nox_wol_servers_sortBtnHandler_4A0290
 func nox_wol_servers_sortBtnHandler_4A0290(id C.int) {
-	column := id - 10047
-	if column < 0 || column >= 5 {
-		return
-	}
-	mode := uint32(2 * column)
-	if *wolServerSortMode() == mode {
-		mode++
-	}
-	*wolServerSortMode() = mode
+	SelectWOLServerSortMode_4A0290(int(id))
 }
 
 //export sub_4A0360

@@ -18,8 +18,23 @@ type wolServerListNode struct {
 
 var wolServerList intrusiveListNode425760
 
-func wolServerSortMode() *uint32 {
-	return &legacyAddressableWords.nox_wol_servers_sorting_166704
+// WOLServerSortMode_5AFB30 is shared by every browser opened in this process.
+func WOLServerSortMode_5AFB30() *uint32 {
+	return &legacyAddressableWords.wolServerSortMode_5AFB30
+}
+
+func SelectWOLServerSortMode_4A0290(buttonID int) int {
+	current := WOLServerSortMode_5AFB30()
+	column := buttonID - 10047
+	if column < 0 || column >= 5 {
+		return int(*current)
+	}
+	mode := uint32(2 * column)
+	if *current == mode {
+		mode++
+	}
+	*current = mode
+	return int(mode)
 }
 
 func ensureWOLServerList() {
@@ -95,7 +110,7 @@ func wolServerSortsBefore(a, b *Nox_gui_server_ent_t, mode uint32) bool {
 
 func insertWOLServerNode(node *intrusiveListNode425760) int32 {
 	record := &(*wolServerListNode)(unsafe.Pointer(node)).record
-	mode := *wolServerSortMode()
+	mode := *WOLServerSortMode_5AFB30()
 	assignWOLSortKey(record, mode)
 	var index int32
 	for item := intrusiveListFirstSafe425890(&wolServerList); item != nil; item = intrusiveListNextSafe4258A0(item) {

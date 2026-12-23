@@ -65,12 +65,13 @@ func TestWOLNativeWheelReloadsSender438EF0(t *testing.T) {
 func TestWOLServerListKeepsPackedRecordsAndNativeRows(t *testing.T) {
 	head := wolServerHead()
 	initialized := memmap.PtrUint32(0x5D4594, 1305808)
-	savedHead, savedInit, savedSort := *head, *initialized, *wolServerSortMode()
+	sortMode := WOLServerSortMode_5AFB30()
+	savedHead, savedInit, savedSort := *head, *initialized, *sortMode
 	nox_common_list_clear_425760(head)
-	*initialized, *wolServerSortMode() = 1, 0
+	*initialized, *sortMode = 1, 0
 	t.Cleanup(func() {
 		sub_49FFA0(0)
-		*head, *initialized, *wolServerSortMode() = savedHead, savedInit, savedSort
+		*head, *initialized, *sortMode = savedHead, savedInit, savedSort
 	})
 
 	makeRecord := func(id uint32, name string) *Nox_gui_server_ent_t {

@@ -3,30 +3,50 @@ package opennox
 import (
 	"encoding/json"
 	"image"
+	"log/slog"
 	"os"
+	"os/exec"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/lobby"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
+
+type noxWorldOriginalSortRoom struct {
+	Name                        string
+	Port, Players, Ping, Access int
+}
+
+func (room noxWorldOriginalSortRoom) server() discover.Server {
+	return discover.Server{
+		Game: lobby.Game{
+			Name: room.Name, Address: "192.0.2.5", Port: room.Port,
+			Players: lobby.PlayersInfo{Cur: room.Players, Max: 8},
+		},
+		Ping: time.Duration(room.Ping) * time.Millisecond,
+		FilterInfo: &discover.ServerFilterInfo{
+			Status: byte(room.Access), Flags: uint16(noxflags.GameModeArena),
+		},
+	}
+}
 
 func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 	var fixture struct {
 		GameExeSHA256 string
 		Viewport      int
-		Rooms         []struct {
-			Name                        string
-			Port, Players, Ping, Access int
-		}
-		Cases []struct {
+		Rooms         []noxWorldOriginalSortRoom
+		Cases         []struct {
 			Name                            string
 			Control                         uint
 			InitialSort, Sort, SelectedPort int
@@ -51,20 +71,14 @@ func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 	}
 	rooms := make(map[int]discover.Server, len(fixture.Rooms))
 	for _, room := range fixture.Rooms {
-		rooms[room.Port] = discover.Server{
-			Game: lobby.Game{
-				Name: room.Name, Address: "192.0.2.5", Port: room.Port,
-				Players: lobby.PlayersInfo{Cur: room.Players, Max: 8},
-			},
-			Ping: time.Duration(room.Ping) * time.Millisecond,
-			FilterInfo: &discover.ServerFilterInfo{
-				Status: byte(room.Access), Flags: uint16(noxflags.GameModeArena),
-			},
-		}
+		rooms[room.Port] = room.server()
 	}
 	oldSound, oldHost := legacy.ClientPlaySoundSpecial, noxServerHost
+	sortMode := legacy.WOLServerSortMode_5AFB30()
+	savedSortMode := *sortMode
 	t.Cleanup(func() {
 		legacy.ClientPlaySoundSpecial, noxServerHost = oldSound, oldHost
+		*sortMode = savedSortMode
 	})
 	for _, tc := range fixture.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
@@ -80,7 +94,7 @@ func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 				servers = append(servers, rooms[port])
 			}
 			st.rows = noxWorldServerRows(servers, func(id string) string { return id })
-			st.sorting = tc.InitialSort
+			*sortMode = uint32(tc.InitialSort)
 			st.renderRows()
 			if tc.PopupVisible {
 				st.selected = tc.Initial[1]
@@ -111,7 +125,7 @@ func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 					if event.EventCode() == gui.EventListClear {
 						clearWindows = append(clearWindows, win.ID())
 						cleared[i] = [3]int{int(listData.ItemCount), gui.ScrollListBoxSelection(win), int(listData.ScrollOffset)}
-						if st.sorting != tc.InitialSort || !slices.Equal(sounds, []sound.ID{sound.SoundButtonPress}) {
+						if int(*sortMode) != tc.InitialSort || !slices.Equal(sounds, []sound.ID{sound.SoundButtonPress}) {
 							t.Error("list must clear after the sound and before changing the sort order")
 						}
 					}
@@ -121,8 +135,8 @@ func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 			control := g.NewWindowRaw(st.root, gui.StatusEnabled, 0, 0, 20, 10, nil)
 			control.SetID(tc.Control)
 			response := gui.EventRespInt(st.root.DispatchWindowMessage(&WindowControlActivated{Control: control}))
-			if st.sorting != tc.Sort || response != tc.Response {
-				t.Errorf("sort and response are %d, %d; want %d, %d", st.sorting, response, tc.Sort, tc.Response)
+			if int(*sortMode) != tc.Sort || response != tc.Response {
+				t.Errorf("sort and response are %d, %d; want %d, %d", *sortMode, response, tc.Sort, tc.Response)
 			}
 			if !slices.Equal(clearWindows, tc.ClearWindows) || cleared != tc.Cleared {
 				t.Errorf("list clear sequence %v and states %v; want %v and %v", clearWindows, cleared, tc.ClearWindows, tc.Cleared)
@@ -163,6 +177,85 @@ func TestNoxWorldSortControlsMatchOriginal43A4D4(t *testing.T) {
 					t.Errorf("selected room is unavailable after sorting: %v", err)
 				}
 			}
+		})
+	}
+}
+
+func TestNoxWorldSortPersistsAcrossBrowsersLikeOriginal43A9D0(t *testing.T) {
+	const child = "OPENNOX_TEST_NOX_WORLD_SORT_LIFECYCLE"
+	if os.Getenv(child) == "" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestNoxWorldSortPersistsAcrossBrowsersLikeOriginal43A9D0$")
+		cmd.Env = append(os.Environ(), child+"=1")
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("Nox World sort lifecycle comparison failed: %v\n%s", err, output)
+		}
+		return
+	}
+	var fixture struct {
+		GameExeSHA256 string
+		Rooms         []noxWorldOriginalSortRoom
+		Cases         []struct {
+			Name                                      string
+			ConnectionMode                            int
+			Control                                   uint
+			InitialSort, SelectedSort, SortAfterClose int
+			InitialOrder, SelectedOrder               []int
+		}
+	}
+	data, err := os.ReadFile("testdata/nox_world_sort_lifecycle_original_43a9d0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) != 3 {
+		t.Fatal("missing original Nox World sort lifecycle cases")
+	}
+
+	log := slog.Default()
+	srv := server.New(log, nil, strman.New())
+	t.Cleanup(srv.Close)
+	noxServer = &Server{Server: srv}
+	checkMode := func(t *testing.T, want int) {
+		t.Helper()
+		if got := int(*legacy.WOLServerSortMode_5AFB30()); got != want {
+			t.Errorf("sort mode %d, want %d", got, want)
+		}
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			st := newNoxWorldScrollbarTestState(t, len(fixture.Rooms)+1, 30)
+			g := st.root.GUI()
+			noxClient = &Client{Client: &client.Client{Log: log, Server: srv, GUI: g}}
+			st.online = tc.ConnectionMode == 1
+			legacy.SetConnectionMode_43AF50(tc.ConnectionMode)
+			legacy.StoreServerBrowserFilter_489FF0(int32(tc.ConnectionMode), 0, legacy.WOLServerFilter{})
+			rooms := make([]discover.Server, 0, len(fixture.Rooms))
+			for _, room := range fixture.Rooms {
+				rooms = append(rooms, room.server())
+			}
+			checkOrder := func(want []int) {
+				t.Helper()
+				var ports []int
+				for _, row := range st.rows {
+					ports = append(ports, row.server.Port)
+				}
+				if !slices.Equal(ports, want) {
+					t.Errorf("server order by port %v, want %v", ports, want)
+				}
+			}
+			st.applyDiscoveryResult(noxWorldDiscoveryResult{servers: rooms})
+			checkMode(t, tc.InitialSort)
+			checkOrder(tc.InitialOrder)
+			header := g.NewWindowRaw(st.root, gui.StatusEnabled, 0, 0, 20, 10, nil)
+			header.SetID(tc.Control)
+			st.root.DispatchWindowMessage(&WindowControlActivated{Control: header})
+			checkMode(t, tc.SelectedSort)
+			checkOrder(tc.SelectedOrder)
+			closeNoxWorldNativeState()
+			checkMode(t, tc.SortAfterClose)
 		})
 	}
 }

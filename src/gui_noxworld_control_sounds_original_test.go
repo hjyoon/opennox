@@ -97,7 +97,11 @@ func TestNoxWorldControlSoundsMatchOriginal439E70(t *testing.T) {
 			case 10006:
 				action, actionStarted = "refresh", func() bool { return st.refreshDeferred }
 			case 10047:
-				action, actionStarted = "sort", func() bool { return st.sorting == 1 }
+				sortMode := legacy.WOLServerSortMode_5AFB30()
+				saved := *sortMode
+				*sortMode = 0
+				t.Cleanup(func() { *sortMode = saved })
+				action, actionStarted = "sort", func() bool { return *sortMode == 1 }
 			}
 			if tc.Control == 10004 || tc.Control == 10006 {
 				// Keep discovery deferred while observing the controller's dispatch.

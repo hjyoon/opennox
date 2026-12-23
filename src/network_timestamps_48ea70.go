@@ -23,6 +23,16 @@ const (
 	importantAcknowledgmentPacketSize_48FA66  = 1 + 4
 )
 
+var receivedServerFrameInterval_59D6E4 uint32 = 1 // GAME.EXE 0049046D updates this word from MSG_RATE_CHANGE.
+
+func receivedServerUpdateInterval_43C790() uint32 {
+	return receivedServerFrameInterval_59D6E4
+}
+
+func setReceivedServerUpdateInterval_43C7A0(frameInterval uint32) {
+	receivedServerFrameInterval_59D6E4 = frameInterval
+}
+
 type clientDatagramTimestamps48EA70 struct {
 	reconstructedFrame uint32 // 0048EA8F initializes this slot and 0048EBA6 updates it.
 	lastShortFrame     uint16 // 0048EB2C saves the timestamp packet read by 0048EBEA.

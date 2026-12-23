@@ -23,7 +23,7 @@ import (
 func g1sIsolate(t *testing.T) {
 	t.Helper()
 	var words [9]uint32
-	for i := range words {
+	for i := 1; i < len(words); i++ {
 		words[i] = g1sWord(i, 0, false)
 	}
 	ticks, hooks := PlatformTicks, game1SplitTestHooks
@@ -32,20 +32,15 @@ func g1sIsolate(t *testing.T) {
 		buffers[slot] = IncomingTransferBuffer_69E05C(slot)
 	}
 	backdrop := g1sBackdrop()
-	data := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 815220)), 1024)
-	copyData := append([]byte(nil), data...)
-	average := memmap.Uint64(0x587000, 91880)
 	t.Cleanup(func() {
-		for i, v := range words {
-			g1sWord(i, v, true)
+		for i := 1; i < len(words); i++ {
+			g1sWord(i, words[i], true)
 		}
 		PlatformTicks, game1SplitTestHooks = ticks, hooks
 		for slot, buffer := range buffers {
 			SetIncomingTransferBufferPointer_69E05C(slot, buffer)
 		}
 		g1sSwapBackdrop(backdrop)
-		copy(data, copyData)
-		*memmap.PtrUint64(0x587000, 91880) = average
 	})
 }
 
@@ -59,20 +54,13 @@ func TestGame1SplitOriginalScalarCorpusCABI(t *testing.T) {
 		t.Fatalf("sealed original fixture hash: %s", got)
 	}
 	var rows []struct {
-		Kind               string
-		Tick               uint32
-		Previous           uint64
-		Index, High, Count uint32
-		Ring               []uint64
-		Return             int64
-		Delta              uint64
-		NextIndex          uint64 `json:"next_index"`
-		Average            uint64
-		Fields             []uint32
-		Case, Offset       int
-		ReturnOffset       int `json:"return_offset"`
-		Bytes              []byte
-		Canary             byte
+		Kind string
+		originalServerTimestampSample
+		Fields       []uint32
+		Case, Offset int
+		ReturnOffset int `json:"return_offset"`
+		Bytes        []byte
+		Canary       byte
 	}
 	if err = json.Unmarshal(raw, &rows); err != nil {
 		t.Fatal(err)
@@ -91,32 +79,8 @@ func TestGame1SplitOriginalScalarCorpusCABI(t *testing.T) {
 		t.Run(fmt.Sprintf("%s/%03d", row.Kind, index), func(t *testing.T) {
 			switch row.Kind {
 			case "timer":
-				// The sealed scalar fixture supplies a zero high word for the input tick.
-				PlatformTicks = func() uint64 { return uint64(row.Tick) }
-				*memmap.PtrUint64(0x5D4594, 815740) = row.Previous
-				*memmap.PtrUint64(0x5D4594, 815756) = uint64(row.High)<<32 | uint64(row.Index)
-				for i, v := range row.Ring {
-					*memmap.PtrUint64(0x5D4594, 815220+uintptr(i)*8) = v
-				}
-				g1sWord(0, row.Count, true)
-				if got := uint32(g1sCall(0, 0, nil)); got != uint32(row.Return) {
-					t.Fatalf("counter return: %x != %x", got, row.Return)
-				}
-				if memmap.Uint64(0x5D4594, 815740) != uint64(row.Tick) || memmap.Uint64(0x5D4594, 815756) != row.NextIndex {
-					t.Fatal("arrival tick or 64-bit index carry/modulo")
-				}
-				for i, v := range row.Ring {
-					if uint32(i) == row.Index {
-						v = row.Delta
-					}
-					if memmap.Uint64(0x5D4594, 815220+uintptr(i)*8) != v {
-						t.Fatalf("ring slot %d", i)
-					}
-				}
-				g1sCall(1, 0, nil)
-				if got := memmap.Uint64(0x587000, 91880); got != row.Average {
-					t.Fatalf("average: %x != %x", got, row.Average)
-				}
+				checkOriginalServerTimestampSample(t, row.originalServerTimestampSample,
+					func() int32 { return g1sCall(0, 0, nil) }, func() { g1sCall(1, 0, nil) })
 			case "format":
 				formats[1], formats[3], formats[4] = row.Fields[0], row.Fields[1], row.Fields[2]
 				before := append([]uint32(nil), formats...)

@@ -4,7 +4,6 @@ package legacy
 #include "GAME1_3.h"
 #include <stddef.h>
 #include "client_native_storage.h"
-#define dword_5d4594_815748 (nox_client_item_storage()->frame_sample_count)
 #define dword_5d4594_815044 (nox_client_item_storage()->menu_word_815044)
 #define dword_5d4594_816368 (nox_client_audio_storage()->music_word_816368)
 #define dword_5d4594_816372 (nox_client_audio_storage()->music_word_816372)
@@ -13,7 +12,6 @@ package legacy
 #include "internal/cfixture/render_palette_reference.h"
 static uint32_t* g1s_word(int slot) {
  switch(slot) {
- case 0:return &dword_5d4594_815748;
  case 1:return &dword_5d4594_815044;
  case 2:return &dword_5d4594_816368;
  case 3:return &dword_5d4594_816372;

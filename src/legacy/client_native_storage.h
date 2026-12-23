@@ -50,7 +50,7 @@ typedef struct {
 	uint32_t shop_scroll;
 	uint32_t menu_word_815044;
 	uint32_t center_message_index;
-	uint32_t frame_sample_count;
+	uint32_t reserved;
 } nox_client_item_state_t;
 _Static_assert(offsetof(nox_client_item_state_t, secondary_previous) == 5 * sizeof(void*), "item words offset");
 nox_client_item_state_t* nox_client_item_storage(void);

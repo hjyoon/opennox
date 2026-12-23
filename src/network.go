@@ -34,10 +34,7 @@ var (
 	noxServerHost               = "localhost"
 )
 
-const (
-	clientNetworkPortOffset_5D535C            = 3528  // GAME.EXE 0040A414 stores the local UDP port.
-	receivedServerUpdateIntervalOffset_59D6E4 = 91876 // GAME.EXE 0049046D sets the interval from MSG_RATE_CHANGE.
-)
+const clientNetworkPortOffset_5D535C = 3528 // GAME.EXE 0040A414 stores the local UDP port.
 
 func networkLogPrint(str string) {
 	if !noxflags.HasGame(noxflags.GameLobbySession) {
@@ -423,14 +420,6 @@ func pingLimitDuration(milliseconds uint16) time.Duration {
 		return -1
 	}
 	return time.Duration(milliseconds) * time.Millisecond
-}
-
-func receivedServerUpdateInterval_43C790() uint32 {
-	return memmap.Uint32(0x587000, receivedServerUpdateIntervalOffset_59D6E4)
-}
-
-func setReceivedServerUpdateInterval_43C7A0(frameInterval uint32) {
-	*memmap.PtrUint32(0x587000, receivedServerUpdateIntervalOffset_59D6E4) = frameInterval
 }
 
 func getCurPlayer() *server.Player {

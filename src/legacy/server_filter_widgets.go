@@ -122,11 +122,11 @@ func refreshServerSpellFilter_454120() int32 {
 		}
 		index := firstRow + row
 		items := g2ServerItems(data)
-		hasTitle := index < len(items) && index < int(data.ItemCount) && items[index].Text[0] != 0
+		hasTitle := index < len(items) && items[index].Text[0] != 0
 		var spellID spell.ID
 		if hasTitle {
 			// GAME.EXE 00454175 supplies this row's title before the lookup.
-			title := alloc.GoString16(&items[index].Text[0])
+			title := alloc.GoString16S(items[index].Text[:])
 			spellID = GetServer().S().Spells.ByTitle(title)
 		}
 		box.SetHidden(!hasTitle)

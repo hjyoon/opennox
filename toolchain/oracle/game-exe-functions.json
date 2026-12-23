@@ -4246,7 +4246,7 @@
       "address": "0x00453D39",
       "size": 377,
       "sha256": "0ef2fa15f39c801e9d9b1e14eed5c8701e0f8d1029af2e45e111b4c51fe1f194",
-      "purpose": "Checks the Internet allowance before the FlagBall restriction. Restores the checkbox on rejection and reads the parent after localizing the notice. Accepted changes update the spell mask."
+      "purpose": "Resolves the allocated slot at the scrolled checkbox row. Checks the Internet allowance before the FlagBall restriction. Restores the checkbox on rejection and reads the parent after localizing the notice. Accepted changes update the spell mask."
     },
     {
       "name": "scrollServerSpellFilter_453EB2",
@@ -4260,7 +4260,7 @@
       "address": "0x00454120",
       "size": 174,
       "sha256": "3d8c94b9923e73d51493d9c5ce8812c87fa7a8917fa02ffcbf79ceeccea49ba1",
-      "purpose": "Uses the shared first visible row function, re-reads the current filter panel and row storage for each checkbox, and updates visibility and selection from the row title and spell mask."
+      "purpose": "Uses the shared first visible row function, re-reads the current filter panel and row storage for each checkbox, and updates visibility and selection from stored titles and the spell mask. A title after the populated count can still show a checkbox."
     },
     {
       "name": "gui_server_players_456270_4573AF",

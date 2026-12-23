@@ -419,6 +419,103 @@
         0
       ],
       "dirtyAfter": 1
+    },
+    {
+      "name": "scrolled checkbox adds its row offset",
+      "mode": 0,
+      "spell": "Fireball",
+      "rows": [
+        "Wall",
+        "Unknown",
+        "Fireball"
+      ],
+      "row": 1,
+      "scroll": 11,
+      "result": 0,
+      "events": [
+        "spell:Fireball",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "checkbox resolves a stored title at the first vacant row",
+      "mode": 0,
+      "spell": "Fireball",
+      "rows": [
+        "Wall",
+        "Unknown",
+        "Fireball"
+      ],
+      "rowCount": 2,
+      "scroll": 22,
+      "result": 0,
+      "events": [
+        "spell:Fireball",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        134217728,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "empty slot resolves a spell with an empty title",
+      "mode": 0,
+      "spell": "",
+      "rows": [
+        ""
+      ],
+      "emptyTitleSpell": 2,
+      "result": 0,
+      "events": [
+        "spell:",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
+    },
+    {
+      "name": "unrecognized row marks the server options dirty",
+      "mode": 0,
+      "spell": "Unknown",
+      "rows": [
+        "Unknown"
+      ],
+      "result": 0,
+      "events": [
+        "spell:Unknown",
+        "sound:766:100"
+      ],
+      "checkedAfter": false,
+      "maskAfter": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dirtyAfter": 1
     }
   ]
 }

@@ -128,7 +128,7 @@ func setAllServerSpellFilters_453C50(names *gui.Window, enabled bool) {
 		if items == nil {
 			break
 		}
-		title := alloc.GoString16(&items[row].Text[0])
+		title := alloc.GoString16S(items[row].Text[:])
 		id := GetServer().S().Spells.ByTitle(title)
 		if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
 			mask.SetAllowed(id, enabled)
@@ -158,11 +158,13 @@ func setServerSpellFilter_453D39(names, control *gui.Window, row int) {
 	data := (*gui.ScrollListBoxData)(names.WidgetData)
 	index := int(gui.FirstVisibleListRow_4A4800(data)) + row
 	items := g2ServerItems(data)
-	if data == nil || items == nil || index < 0 || index >= int(data.ItemCount) || items[index].Text[0] == 0 {
+	if index < 0 || index >= len(items) {
 		SetServerOptionsDirty_459D50(1)
 		return
 	}
-	id := GetServer().S().Spells.ByTitle(alloc.GoString16(&items[index].Text[0]))
+	// GAME.EXE 00453D68 looks up the title in this allocated slot even if it is empty.
+	title := alloc.GoString16S(items[index].Text[:])
+	id := GetServer().S().Spells.ByTitle(title)
 	if id == 0 {
 		SetServerOptionsDirty_459D50(1)
 		return

@@ -32,15 +32,21 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 		GameExeSHA256 string
 		Strings       map[string][]string
 		Cases         []struct {
-			Name, Spell, Missing, ReplaceAt string
-			Mode                            noxflags.GameFlag
-			Draft                           uint16
-			Internet, OnlineAllowed         bool
-			Checked, CheckedAfter           bool
-			MaskAfter                       [5]uint32
-			DirtyAfter, Result              int
-			Events                          []string
-			Modal                           *dialog
+			Name, Missing, ReplaceAt string
+			Spell                    *string
+			Rows                     []string
+			Row                      uint
+			RowCount                 *uint16
+			Scroll                   uint16
+			EmptyTitleSpell          spell.ID
+			Mode                     noxflags.GameFlag
+			Draft                    uint16
+			Internet, OnlineAllowed  bool
+			Checked, CheckedAfter    bool
+			MaskAfter                [5]uint32
+			DirtyAfter, Result       int
+			Events                   []string
+			Modal                    *dialog
 		}
 	}
 	raw, err := os.ReadFile("testdata/server_spell_notices_original_453d39.json")
@@ -63,6 +69,7 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 	datapath.SetData(dataDir)
 	t.Cleanup(func() { datapath.SetData(oldData) })
 	defs := []things.Spell{
+		{ID: spell.SPELL_ARACHNAPHOBIA.String(), Title: "ArachnophobiaTitle", Flags: things.SpellClassWizard},
 		{ID: spell.SPELL_WALL.String(), Title: "WallTitle", Flags: things.SpellClassWizard},
 		{ID: spell.SPELL_FIREBALL.String(), Title: "FireballTitle", Flags: things.SpellClassWizard},
 	}
@@ -90,6 +97,7 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 		t.Run(tc.Name, func(t *testing.T) {
 			catalog := maps.Clone(fixture.Strings)
 			delete(catalog, tc.Missing)
+			catalog["speltree.c:ArachnophobiaTitle"] = []string{"Arachnophobia"}
 			catalog["speltree.c:WallTitle"] = []string{"Wall"}
 			catalog["speltree.c:FireballTitle"] = []string{"Fireball"}
 			world := useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, catalog))
@@ -100,12 +108,19 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			title := tc.Spell
-			if title == "" {
-				title = "Wall"
+			if tc.EmptyTitleSpell != 0 {
+				def := world.Spells.DefByInd(tc.EmptyTitleSpell)
+				if def == nil {
+					t.Fatal("missing spell for the empty title")
+				}
+				def.Title = ""
+			}
+			title := "Wall"
+			if tc.Spell != nil {
+				title = *tc.Spell
 			}
 			spellID := world.Spells.ByTitle(title)
-			if spellID == 0 {
+			if spellID == 0 && (tc.Rows == nil || tc.Internet || tc.Checked) {
 				t.Fatalf("fixture spell %q is unavailable", title)
 			}
 			SetInternetGameFlag_85B7B0(0)
@@ -128,12 +143,22 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 			if tc.Checked {
 				mask.SetAllowed(spellID, true)
 			}
-			item, freeItem := alloc.New(gui.ScrollListBoxItem{})
-			item.ContentBottom = 20
-			alloc.StrCopy16(item.Text[:], title)
+			rows := tc.Rows
+			if rows == nil {
+				rows = []string{title}
+			}
+			items, freeItems := alloc.MakeHigh([]gui.ScrollListBoxItem{}, len(rows))
+			for i, text := range rows {
+				items[i].ContentBottom = uint32(11 * (i + 1))
+				alloc.StrCopy16(items[i].Text[:], text)
+			}
+			count := uint16(len(items))
+			if tc.RowCount != nil {
+				count = *tc.RowCount
+			}
 			listData, freeList := alloc.New(gui.ScrollListBoxData{})
-			*listData = gui.ScrollListBoxData{Items: item, Capacity: 1, ItemCount: 1}
-			t.Cleanup(freeItem)
+			*listData = gui.ScrollListBoxData{Items: &items[0], Capacity: uint16(len(items)), ItemCount: count, ScrollOffset: tc.Scroll}
+			t.Cleanup(freeItems)
 			t.Cleanup(freeList)
 			g := gui.NewHigh(nil)
 			t.Cleanup(g.DestroyAll)
@@ -143,7 +168,7 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 			names.WidgetData = listData.CWidgetData()
 			serverWindows.spellFilter, serverWindows.spellNames = root, names
 			control := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 20, 15, nil)
-			control.SetID(1120)
+			control.SetID(1120 + tc.Row)
 			const unrelatedDrawBit = 0x40
 			initialState := uint32(unrelatedDrawBit)
 			if tc.Checked {

@@ -1,0 +1,154 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "position": [
+    10,
+    15
+  ],
+  "size": [
+    52,
+    21
+  ],
+  "sliderSize": [
+    10,
+    57
+  ],
+  "cases": [
+    {
+      "name": "first keyboard selection",
+      "initialSelection": -1,
+      "initialOffset": 0,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "callbackSelection": 1,
+      "sliderCalls": [
+        [
+          0,
+          0,
+          12,
+          12
+        ]
+      ],
+      "notifications": [
+        1
+      ],
+      "selection": 1,
+      "offset": 0
+    },
+    {
+      "name": "keyboard down scrolls",
+      "initialSelection": 1,
+      "initialOffset": 0,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "callbackSelection": 0,
+      "sliderCalls": [
+        [
+          2,
+          11,
+          12,
+          1
+        ]
+      ],
+      "notifications": [
+        0
+      ],
+      "selection": 0,
+      "offset": 11
+    },
+    {
+      "name": "keyboard up scrolls",
+      "initialSelection": 2,
+      "initialOffset": 21,
+      "event": 21,
+      "args": [
+        200,
+        2
+      ],
+      "callbackSelection": 2,
+      "sliderCalls": [
+        [
+          1,
+          11,
+          12,
+          1
+        ]
+      ],
+      "notifications": [
+        2
+      ],
+      "selection": 2,
+      "offset": 11
+    },
+    {
+      "name": "wheel down scrolls",
+      "initialSelection": 1,
+      "initialOffset": 0,
+      "event": 20,
+      "args": [
+        0,
+        0
+      ],
+      "callbackSelection": 1,
+      "sliderCalls": [
+        [
+          2,
+          11,
+          12,
+          1
+        ]
+      ],
+      "notifications": [
+        1
+      ],
+      "selection": 1,
+      "offset": 11
+    },
+    {
+      "name": "wheel up clears selection in slider callback",
+      "initialSelection": 2,
+      "initialOffset": 21,
+      "event": 19,
+      "args": [
+        0,
+        0
+      ],
+      "callbackSelection": -1,
+      "sliderCalls": [
+        [
+          1,
+          11,
+          12,
+          1
+        ]
+      ],
+      "notifications": [
+        -1
+      ],
+      "selection": -1,
+      "offset": 11
+    },
+    {
+      "name": "visible row needs no slider callback",
+      "initialSelection": 0,
+      "initialOffset": 0,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "callbackSelection": 2,
+      "sliderCalls": [],
+      "notifications": [
+        1
+      ],
+      "selection": 1,
+      "offset": 0
+    }
+  ]
+}

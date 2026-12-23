@@ -10364,7 +10364,7 @@
       "address": "0x004A29D8",
       "size": 122,
       "sha256": "c3bdece3a16c60b2f32ad82dbc4797d7275295d6cb0bcbd58731bf9a24927a29",
-      "purpose": "Applies the selected row bounds, performs a row scroll when the selection crosses the viewport edge, and notifies the owner. PE32 file offset 0x0A29D8."
+      "purpose": "Applies the selected row bounds and scrolls when the selection crosses the viewport edge. Reloads the selected row after the scrollbar value callback before notifying the current owner. PE32 file offset 0x0A29D8."
     },
     {
       "name": "selectSingleListBoxRowAtPointer_4A2A52",

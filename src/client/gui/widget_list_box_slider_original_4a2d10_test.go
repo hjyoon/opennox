@@ -138,3 +138,96 @@ func TestTextScrollListKeepsLiveThumbAlignment(t *testing.T) {
 		t.Errorf("text scroll offset %d, thumb y %d, want 8 and 15", data.ScrollOffset, thumb.Offs().Y)
 	}
 }
+
+func TestListBoxNotifiesSelectionAfterSlider4A2956(t *testing.T) {
+	// GAME.EXE ran the list input and row alignment. The slider message
+	// boundary updates the current selection before the owner is notified.
+	var fixture struct {
+		GameExeSHA256              string
+		Position, Size, SliderSize [2]int
+		Cases                      []struct {
+			Name                                string
+			InitialSelection, CallbackSelection int
+			InitialOffset, Offset               uint16
+			Event, Selection                    int
+			Args                                [2]uint32
+			SliderCalls                         [][4]int
+			Notifications                       []int
+		}
+	}
+	raw, err := os.ReadFile("testdata/list_box_selection_notify_original_4a2956.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) == 0 {
+		t.Fatal("missing original list selection notification cases")
+	}
+
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			g := New(nil)
+			t.Cleanup(g.alloc.Free)
+			t.Cleanup(g.DestroyAll)
+			var list *Window
+			var notifications []int
+			owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 100, func(_ *Window, event WindowEvent) WindowEventResp {
+				if event.EventCode() == EventListSelection {
+					window, selected := event.EventArgsC()
+					if window != uintptr(list.C()) {
+						t.Errorf("selection notification carries %#x for list %p", window, list.C())
+					}
+					notifications = append(notifications, int(int32(selected)))
+				}
+				return nil
+			})
+			draw := WindowData{Window: owner, Style: StyleScrollListBox}
+			list = NewScrollListBoxRaw(g, owner, StatusEnabled, fixture.Position[0], fixture.Position[1],
+				fixture.Size[0], fixture.Size[1], &draw, &ScrollListBoxData{Capacity: 4, LineHeight: 9})
+			if list == nil {
+				t.Fatal("could not create list box")
+			}
+			data := scrollListBoxData(list)
+			data.ItemCount, data.InsertIndex, data.ContentHeight = 3, 3, 30
+			data.ScrollOffset = tc.InitialOffset
+			items := data.AllocatedRows()[:data.ItemCount]
+			for i := range items {
+				items[i].ContentBottom, items[i].LineHeight = uint32(i+1)*10, 9
+			}
+			scrollListBoxSetSelection(list, tc.InitialSelection)
+
+			var sliderCalls [][4]int
+			sliderDraw := WindowData{Window: list, Style: StyleVertSlider}
+			slider := NewSliderRaw(g, list, StatusEnabled, 0, 0, fixture.SliderSize[0], fixture.SliderSize[1],
+				&sliderDraw, &SliderData{Max: 100})
+			if slider == nil {
+				t.Fatal("could not create scrollbar")
+			}
+			data.ScrollSlider = slider.C()
+			slider.SetMessageProc(func(win *Window, event WindowEvent) WindowEventResp {
+				if event.EventCode() == EventSliderSetValue {
+					value, _ := event.EventArgsC()
+					sliderCalls = append(sliderCalls, [4]int{ScrollListBoxSelection(list), int(data.ScrollOffset),
+						int(sliderData(win).Max), int(int32(value))})
+					scrollListBoxSetSelection(list, tc.CallbackSelection)
+				}
+				return nil
+			})
+
+			event := AsWindowEvent(tc.Event, uintptr(tc.Args[0]), uintptr(tc.Args[1]))
+			if got := EventRespInt(list.DispatchInputEvent(event)); got != 1 {
+				t.Errorf("input returned %d, want 1", got)
+			}
+			if !slices.Equal(sliderCalls, tc.SliderCalls) || !slices.Equal(notifications, tc.Notifications) {
+				t.Errorf("slider calls %v and owner notifications %v, want %v and %v",
+					sliderCalls, notifications, tc.SliderCalls, tc.Notifications)
+			}
+			if selected := ScrollListBoxSelection(list); selected != tc.Selection || data.ScrollOffset != tc.Offset {
+				t.Errorf("selection %d and offset %d, want %d and %d", selected, data.ScrollOffset, tc.Selection, tc.Offset)
+			}
+		})
+	}
+}

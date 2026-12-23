@@ -1270,7 +1270,8 @@ func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step i
 	case row > previous && bottom > offset+int32(int16(d.ViewportHeight)):
 		UpdateListBoxScroll_4A2D10(d, 1, true)
 	}
-	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
+	// 004A2A32 reloads the selection after the scrollbar's value callback.
+	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(ScrollListBoxSelection(win))))
 }
 
 // handleScrollListBoxKey_4A290A shares Tab handling with the multiple-selection

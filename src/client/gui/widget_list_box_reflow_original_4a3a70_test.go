@@ -80,7 +80,7 @@ func TestScrollListReflowOriginal4A3A70(t *testing.T) {
 						value, _ := event.EventArgsC()
 						values = append(values, int32(value))
 					}
-					return handleSliderWindowMessage_4B5010(win, event, true)
+					return handleSliderWindowMessage_4B5010(win, event, true, true)
 				})
 				list.ScrollSlider = slider.C()
 			}

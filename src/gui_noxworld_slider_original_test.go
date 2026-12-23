@@ -2,8 +2,10 @@ package opennox
 
 import (
 	"encoding/json"
+	"image"
 	"os"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -120,6 +122,49 @@ func TestNoxWorldSliderSyncMatchesOriginal439050(t *testing.T) {
 			}
 			if thumbY := st.slider.LastChild().Offs().Y; int(slider.Max) != tc.SliderMax || thumbY != tc.ThumbY {
 				t.Errorf("slider maximum %d and thumb Y %d, want %d and %d", slider.Max, thumbY, tc.SliderMax, tc.ThumbY)
+			}
+		})
+	}
+}
+
+func TestNoxWorldSliderTrackClickMatchesOriginal4B535B(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256   string
+		Viewport, Count int
+		Cases           []struct {
+			Y, SliderValue, ThumbY, Response int
+			Offsets                          [6]int
+		}
+	}
+	raw, err := os.ReadFile("testdata/nox_world_slider_track_original_4b535b.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) == 0 {
+		t.Fatal("missing original Nox World slider track cases")
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(strconv.Itoa(tc.Y), func(t *testing.T) {
+			st := newNoxWorldScrollbarTestState(t, fixture.Count+1, fixture.Viewport)
+			st.rows = make([]noxWorldServerRow, fixture.Count)
+			st.renderRows()
+			cursor := image.Pt(0, tc.Y)
+			st.slider.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: cursor})
+			response := gui.EventRespInt(st.slider.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: cursor}))
+			lists := [6]*gui.Window{st.list, st.columns[0], st.columns[1], st.columns[2], st.columns[3], st.columns[4]}
+			var offsets [6]int
+			for i, list := range lists {
+				offsets[i] = int((*gui.ScrollListBoxData)(list.WidgetData).ScrollOffset)
+			}
+			value := int((*gui.SliderData)(st.slider.WidgetData).Value)
+			thumbY := st.slider.LastChild().Offs().Y
+			if offsets != tc.Offsets || value != tc.SliderValue || thumbY != tc.ThumbY || response != tc.Response {
+				t.Errorf("offsets %v, slider %d, thumb Y %d, response %d. Want %v, %d, %d, %d",
+					offsets, value, thumbY, response, tc.Offsets, tc.SliderValue, tc.ThumbY, tc.Response)
 			}
 		})
 	}

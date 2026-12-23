@@ -492,14 +492,7 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 	// The browser starts with an empty list and a shared zero-range slider.
 	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
 	st.list.SetInputProc(st.listInput)
-	st.infoList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.infoUp})
-	st.infoList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.infoDown})
-	st.infoList.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.infoSlider.C(), 0))
-	st.infoSlider.DrawData().Window = win
-	st.infoUp.DrawData().Window = win
-	st.infoDown.DrawData().Window = win
-	gui.SetScrollListBoxTextMode(st.infoList)
-	st.infoList.SetEnabled(true)
+	st.bindServerInfoScrollControls_437F9F()
 	st.join.DrawData().Window = win
 	// GAME.EXE sub_439370 detaches this popup before making it modal. As a
 	// sibling of the Nox World root it wins hit-testing over the list below.
@@ -540,9 +533,25 @@ func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
 	list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
 }
 
+func (st *noxWorldNativeState) bindServerInfoScrollControls_437F9F() {
+	gui.AttachScrollListBoxControls(st.infoList, st.infoUp, st.infoDown, st.infoSlider)
+	gui.UseOriginalVerticalTrackClick_4B535B(st.infoSlider)
+	st.infoList.SetMessageProc(st.serverInfoListMessage)
+	gui.SetScrollListBoxTextMode(st.infoList)
+	st.infoList.SetEnabled(true)
+}
+
+func (st *noxWorldNativeState) serverInfoListMessage(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if st.scrollControlInputBlocked(ev.EventCode()) {
+		return gui.RawEventResp(1)
+	}
+	return gui.ScrollListBoxProcPre(win, ev)
+}
+
 func (st *noxWorldNativeState) bindGameListControls_437F09() {
 	st.list.SetMessageProc(st.gameListMessage_439050)
 	st.slider.DrawData().Window = st.list
+	gui.UseOriginalVerticalTrackClick_4B535B(st.slider)
 	for _, arrow := range [2]*gui.Window{st.up, st.down} {
 		arrow.DrawData().Window = st.list
 		arrow.SetInputProc(st.gameListArrowInput)
@@ -555,8 +564,7 @@ func (st *noxWorldNativeState) bindGameListControls_437F09() {
 }
 
 func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	code := ev.EventCode()
-	if (code == gui.EventControlHeld || code == gui.EventControlActivated || code == gui.EventSliderChanged) && st.inputBlocked() {
+	if st.scrollControlInputBlocked(ev.EventCode()) {
 		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {
@@ -601,6 +609,10 @@ func (st *noxWorldNativeState) gameListArrowInput(win *gui.Window, ev gui.Window
 
 func (st *noxWorldNativeState) inputBlocked() bool {
 	return st.hostSelection != nil || st.anim != nil && st.anim.State() != gui.AnimInDone
+}
+
+func (st *noxWorldNativeState) scrollControlInputBlocked(code int) bool {
+	return (code == gui.EventControlHeld || code == gui.EventControlActivated || code == gui.EventSliderChanged) && st.inputBlocked()
 }
 
 func (st *noxWorldNativeState) listInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -1232,10 +1244,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				noxWorldNative.startRefresh()
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		case 10035, 10036: // server-info up/down buttons
-			if noxWorldNative != nil {
-				noxWorldNative.infoList.DispatchWindowMessage(ev)
-			}
 		case 10047, 10048, 10049, 10050, 10051:
 			if noxWorldNative != nil {
 				noxWorldNative.clearSelection()
@@ -1246,11 +1254,6 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		default:
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-		}
-		return gui.RawEventResp(1)
-	case *WindowSliderChanged:
-		if st := noxWorldNative; st != nil && ev.Slider != nil && ev.Slider.ID() == 10032 {
-			st.infoList.DispatchWindowMessage(ev)
 		}
 		return gui.RawEventResp(1)
 	case *WindowListSelection:

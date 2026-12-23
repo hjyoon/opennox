@@ -1,0 +1,49 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "viewport": 30,
+  "count": 8,
+  "cases": [
+    {
+      "y": 1,
+      "offsets": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sliderValue": 61,
+      "thumbY": 0,
+      "response": 1
+    },
+    {
+      "y": 20,
+      "offsets": [
+        27,
+        23,
+        23,
+        23,
+        23,
+        23
+      ],
+      "sliderValue": 38,
+      "thumbY": 16,
+      "response": 1
+    },
+    {
+      "y": 51,
+      "offsets": [
+        59,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "sliderValue": 5,
+      "thumbY": 41,
+      "response": 1
+    }
+  ]
+}

@@ -333,11 +333,20 @@ func sliderEventFromThumb(win *Window, ptr uintptr) bool {
 // file offset 0x0B5010 or 0x0B5320.
 func sliderWindowMessageFunc_4B5010(vertical bool) WindowFunc {
 	return func(win *Window, event WindowEvent) WindowEventResp {
-		return handleSliderWindowMessage_4B5010(win, event, vertical)
+		return handleSliderWindowMessage_4B5010(win, event, vertical, true)
 	}
 }
 
-func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent, vertical bool) WindowEventResp {
+// UseOriginalVerticalTrackClick_4B535B makes a vertical slider report clicks
+// from the cursor position, including when the slider is owned by a list.
+// GAME.EXE PE32 file offset 0x0B535B.
+func UseOriginalVerticalTrackClick_4B535B(slider *Window) {
+	slider.SetMessageProc(func(win *Window, event WindowEvent) WindowEventResp {
+		return handleSliderWindowMessage_4B5010(win, event, true, false)
+	})
+}
+
+func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent, vertical, centerTrackClicks bool) WindowEventResp {
 	state := sliderData(win)
 	if state == nil {
 		return RawEventResp(0)
@@ -355,7 +364,7 @@ func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent, vertical b
 	case EventControlHeld:
 		if sliderEventFromThumb(win, firstWord) {
 			sliderSetValue(win, vertical, sliderValueFromThumb(win, vertical), true)
-		} else if sliderUsesLiveThumbTravel(win, vertical) {
+		} else if centerTrackClicks && sliderUsesLiveThumbTravel(win, vertical) {
 			cursor := image.Pt(int(uint16(secondWord)), int(uint16(secondWord>>16)))
 			sliderSetValue(win, vertical, sliderValueAt(win, vertical, cursor), true)
 		} else {

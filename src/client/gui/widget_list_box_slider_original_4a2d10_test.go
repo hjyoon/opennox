@@ -82,7 +82,7 @@ func TestScrollListSliderOriginal4A2D10(t *testing.T) {
 						}
 						values = append(values, int32(value))
 					}
-					return handleSliderWindowMessage_4B5010(win, event, true)
+					return handleSliderWindowMessage_4B5010(win, event, true, true)
 				})
 				data.ScrollSlider = slider.C()
 			}

@@ -2489,7 +2489,7 @@
       "address": "0x004379F0",
       "size": 2480,
       "sha256": "b729c31a8b4094bd17aac4beeb553243630a0b3a0d51a150e55c2796b326dc0c",
-      "purpose": "Opens the Nox World browser for Multiplayer and Solo Quest. Its game-list setup at 00437F09 binds the slider and arrows to the master and initializes the 16-by-12 thumb with image offset (0, -15). PE32 file offset 0x0379F0."
+      "purpose": "Opens the Nox World browser for Multiplayer and Solo Quest. At 00437F09 the game list gets a 16-by-12 thumb with image offset (0, -15). At 00437F9F the server-details list becomes the owner of its slider and arrow buttons. PE32 file offset 0x0379F0."
     },
     {
       "name": "schedule_initial_browser_refresh_43800E",
@@ -11652,7 +11652,7 @@
       "address": "0x004B535B",
       "size": 165,
       "sha256": "9b19d5e1c1e839aa1ba2aca5e1cb638358e13bcf86a51bab27376ab138ba2ac6",
-      "purpose": "Uses the packed Y coordinate, subtracts the interior value from the maximum and notifies the draw owner. PE32 file offset 0x0B535B."
+      "purpose": "Uses the packed cursor Y relative to the track origin, subtracts the interior value from the maximum and notifies the draw owner. Unlike thumb placement, this calculation does not subtract half the thumb height. PE32 file offset 0x0B535B."
     },
     {
       "name": "divideVerticalSliderCursorByScale_4B53BF",

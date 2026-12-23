@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/strman"
@@ -32,9 +33,7 @@ const (
 
 var (
 	winWestwoodOnline                *westwoodOnlineScreen
-	showWestwoodLoginCallback_44A560 = gui.RegisterGoAnimationProc(func() int32 {
-		return int32(bool2int(showWestwoodOnline()))
-	})
+	showWestwoodLoginCallback_44A560 unsafe.Pointer
 )
 
 type westwoodOnlineScreen struct {
@@ -74,6 +73,9 @@ type westwoodLoginAttempt struct {
 }
 
 func init() {
+	showWestwoodLoginCallback_44A560 = gui.RegisterGoAnimationProc(func() int32 {
+		return int32(bool2int(showWestwoodOnline()))
+	})
 	gui.RegisterState(westwoodOnlineState, "Westwood Online", showWestwoodOnline)
 }
 

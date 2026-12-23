@@ -297,6 +297,10 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 		case guiDialogCancelID, guiDialogNoID: // Cancel or No
 			dispatchModalDialogChoice(ev, &modalDialogCancel_69F09C)
 		case guiDialogDisconnectID: // Disconnect
+			if st := noxWorldNative; st != nil && st.online && st.refreshDialog == window && activeModalDialog_69F0A4 == window {
+				st.disconnectRefresh_449D99()
+				return nil
+			}
 			changeWOLState_41E300(9)
 			lobbyState := legacy.WOLState_41E2F0()
 			legacy.EnqueueWOLStateEvent_41DA70(lobbyState, 8)

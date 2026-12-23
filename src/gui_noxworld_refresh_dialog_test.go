@@ -142,7 +142,7 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	wait := g.NewWindowRaw(nil, gui.StatusEnabled, 240, 160, 150, 155, nil)
 	wait.StackPush()
-	activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = wait, root
+	activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = wait, nil
 	modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = nil, nil
 
 	ctx, cancel := context.WithCancel(context.Background())

@@ -906,10 +906,18 @@ func (st *noxWorldNativeState) startRefresh() {
 	generation := st.generation
 	ctx, cancel := context.WithCancel(context.Background())
 	st.cancel = cancel
+	st.clearList()
 	st.clearSelection()
 	st.rows = nil
-	st.clearList()
-	winNewDialogID(st.root, "Wolchat.c:PleaseWait", noxWorldStringsFile)
+	if st.online {
+		// GAME.EXE 0041E101 opens the Internet progress dialog without a browser owner.
+		title := noxWorldLocalizedString("Wolchat.c:PleaseWait")
+		body := noxWorldLocalizedString("LoadingGames")
+		NewDialogWindow(nil, title, body, gui.DialogDisconnectButton|gui.DialogCloseOnResponse, nil, nil)
+		restoreModalDialog_44A4B0()
+	} else {
+		winNewDialogID(st.root, "Wolchat.c:PleaseWait", noxWorldStringsFile)
+	}
 	st.refreshDialog = activeModalDialog_69F0A4
 	st.refreshDrawPending = st.refreshDialog != nil
 
@@ -942,11 +950,33 @@ func (st *noxWorldNativeState) discoveryViewReady() bool {
 }
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
-	if st.refreshDialog != nil && st.refreshDialog == activeModalDialog_69F0A4 && modalDialogOwner_69F0A8 == st.root {
+	owner := st.root
+	if st.online {
+		owner = nil
+	}
+	if st.refreshDialog != nil && st.refreshDialog == activeModalDialog_69F0A4 && modalDialogOwner_69F0A8 == owner {
 		dismissActiveDialog_44A400()
 	}
 	st.refreshDialog = nil
 	st.refreshDrawPending = false
+}
+
+func (st *noxWorldNativeState) disconnectRefresh_449D99() {
+	dialog := st.refreshDialog
+	changeWOLState_41E300(9)
+	if st.cancel != nil {
+		st.cancel()
+		st.cancel = nil
+	}
+	// Keep the modal active while the login return starts the browser's slide out.
+	st.refreshDialog = nil
+	st.refreshDrawPending = false
+	noxClient.returnToWestwoodLogin_43C260()
+	if activeModalDialog_69F0A4 == dialog {
+		clearModalDialogFlags_44A200(gui.DialogDisconnectButton)
+		dismissActiveDialog_44A400()
+	}
+	closeWestwoodLobby()
 }
 
 // noxWorldPoll advances the browser from GAME.EXE 00438770 (PE32 0x038770).
@@ -1013,7 +1043,9 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 		st.cancel()
 		st.cancel = nil
 	}
-	st.closeRefreshDialog()
+	if !st.online {
+		st.closeRefreshDialog()
+	}
 	if result.err != nil && !isCtxTimeout(result.err) {
 		noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", result.err)
 	}
@@ -1022,7 +1054,13 @@ func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResu
 	})
 	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
 	noxWorldSortRows(st.rows, int(*legacy.WOLServerSortMode_5AFB30()))
-	st.renderRows()
+	if st.online {
+		// 0043AE94 publishes Internet results before dismissing their progress dialog.
+		st.appendListRows_43B98F()
+		st.closeRefreshDialog()
+	} else {
+		st.renderRows()
+	}
 	if st.list != nil && !st.list.GetFlags().IsHidden() {
 		st.setStatus(noxWorldLocalizedString("ListJoinServer"))
 	}

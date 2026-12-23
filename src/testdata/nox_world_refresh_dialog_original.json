@@ -1,0 +1,9 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "Network result", "online": false, "blocked": false, "sawRooms": true, "disconnect": false, "dialog": {"owner": 10000, "title": "", "body": "Wolchat.c:PleaseWait", "flags": 0}, "startup": [["clear", 10037], ["clear", 10034], ["free results"], ["UDP callback"], ["broadcast"], ["show"]], "completion": [["close"], ["clear", 10037], ["rows"]], "wolState": 8, "visible": false},
+  {"name": "Westwood result", "online": true, "blocked": false, "sawRooms": true, "disconnect": false, "dialog": {"owner": 0, "title": "Wolchat.c:PleaseWait", "body": "noxworld.c:LoadingGames", "flags": 288}, "startup": [["clear", 10037], ["clear", 10034], ["free results"], ["enqueue", 8, 12], ["show"], ["restore"], ["request LIST"]], "completion": [["rows"], ["close"]], "wolState": 8, "visible": false},
+  {"name": "empty Westwood result", "online": true, "blocked": false, "sawRooms": false, "disconnect": false, "dialog": {"owner": 0, "title": "Wolchat.c:PleaseWait", "body": "noxworld.c:LoadingGames", "flags": 288}, "startup": [["clear", 10037], ["clear", 10034], ["free results"], ["enqueue", 8, 12], ["show"], ["restore"], ["request LIST"]], "completion": [["close"]], "wolState": 8, "visible": false},
+  {"name": "Westwood Disconnect", "online": true, "blocked": false, "sawRooms": false, "disconnect": true, "dialog": {"owner": 0, "title": "Wolchat.c:PleaseWait", "body": "noxworld.c:LoadingGames", "flags": 288}, "startup": [["clear", 10037], ["clear", 10034], ["free results"], ["enqueue", 8, 12], ["show"], ["restore"], ["request LIST"]], "completion": [["state", 9], ["enqueue", 9, 8], ["login"], ["clear flags", 256], ["close"]], "wolState": 9, "visible": false},
+  {"name": "Westwood waits behind another modal", "online": true, "blocked": true, "sawRooms": false, "disconnect": false, "dialog": null, "startup": [], "completion": [], "wolState": 8, "visible": true}
+ ]
+}

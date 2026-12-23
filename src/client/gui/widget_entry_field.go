@@ -289,7 +289,8 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 		inp := win.GUI().inp
 		switch ev.Key {
 		case keybind.KeyEnter, keybind.KeyKpEnter:
-			if inp != nil && inp.GetTextEditBuf() != "" {
+			// GAME.EXE 00487DC5 commits only the original press word.
+			if ev.pressWord() != KeyPressWord || inp != nil && inp.GetTextEditBuf() != "" {
 				return RawEventResp(1)
 			}
 			// SDL sends committed text separately and never sends WM_CHAR's

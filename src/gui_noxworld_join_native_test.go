@@ -16,8 +16,11 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf16"
 	"unsafe"
 
+	"github.com/opennox/libs/client/keybind"
+	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -26,6 +29,8 @@ import (
 	"github.com/opennox/lobby"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
+	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -46,7 +51,7 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		return
 	}
 	for _, mode := range []string{
-		"pending", "accepted", "password", "error", "duplicate-serial", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
+		"pending", "accepted", "password", "password-ime", "error", "duplicate-serial", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking",
 		"westwood-success", "westwood-cancel", "westwood-full", "westwood-udp-error",
 		"display-limited", "display-unlimited", "display-unknown", "display-extended", "port-word",
 		"advertised-quest", "advertised-arena", "advertised-picker-failure",
@@ -264,7 +269,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 				t.Fatalf("approved room saved %q, want %q", got, endpoint)
 			}
 		}
-	case "password":
+	case "password", "password-ime":
 		receive(netmsg.MSG_PASSWORD_REQUIRED)
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 6 {
 			t.Fatal("password request did not enter state 6")
@@ -277,14 +282,25 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		for _, id := range []uint{4001, 4002, 4009, 4010, 4006, 4007, 4008} {
 			g.NewWindowRaw(root, gui.StatusEnabled|gui.StatusHidden, 0, 0, 10, 10, nil).SetID(id)
 		}
-		entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 40, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 64})
+		entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 40, 20,
+			&gui.WindowData{Window: root, Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 64})
 		entry.SetID(4003)
-		text, free := alloc.CString16High("abcdefghXYZ")
-		defer free()
-		entry.DispatchWindowMessage(gui.AsWindowEvent(0x401E, uintptr(unsafe.Pointer(text)), 0))
+		root.ChildByID(guiDialogOKID).Show()
+		root.ChildByID(guiDialogCancelID).Show()
 		activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = root, owner
 		*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 7
-		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(guiDialogOKID)})
+		wantPassword := "abcdefgh"
+		if mode == "password-ime" {
+			wantPassword = "abc한"
+			// The seat delivers the press, then the committed text, then the
+			// release. Only the subsequent plain Return should send a password.
+			testNoxWorldPasswordIME(t, g, entry, wantPassword)
+		} else {
+			text, free := alloc.CString16High("abcdefghXYZ")
+			defer free()
+			entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(unsafe.Pointer(text)), 0))
+			root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(guiDialogOKID)})
+		}
 		if err := peer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 			t.Fatal(err)
 		}
@@ -293,7 +309,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if err != nil || n != 22 || from.Port != conn.LocalAddr().(*net.UDPAddr).Port || wire[2] != byte(netmsg.MSG_SERVER_PASSWORD) {
 			t.Fatalf("password datagram n=%d from=%v err=%v", n, from, err)
 		}
-		if got := alloc.GoString16B(wire[4:22]); got != "abcdefgh" || binary.LittleEndian.Uint16(wire[20:22]) != 0 || legacy.ClientJoinState_43AF80() != 3 {
+		if got := alloc.GoString16B(wire[4:22]); got != wantPassword || binary.LittleEndian.Uint16(wire[20:22]) != 0 || legacy.ClientJoinState_43AF80() != 3 {
 			t.Fatalf("original eight-unit password/state lost: %q state=%d", got, legacy.ClientJoinState_43AF80())
 		}
 	case "error", "duplicate-serial":
@@ -389,6 +405,38 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		t.Fatal("unknown child mode")
 	}
 	t.Log("NATIVE NOXWORLD JOIN PASS: " + mode)
+}
+
+func testNoxWorldPasswordIME(t *testing.T, g *gui.GUI, entry *gui.Window, password string) {
+	t.Helper()
+	screen := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = screen.Close() })
+	inp := input.New(slog.Default(), screen, false, 6)
+	g.SetInput(inp)
+	noxClient.Inp = inp
+	inp.OnInputString(func(text string) {
+		for _, unit := range utf16.Encode([]rune(text)) {
+			gui.EntryFieldOnChar(g.Focused(), unit)
+		}
+	})
+	entry.SetInputProc(handleModalDialogEntry_449C30)
+	entry.Focus()
+	gui.SetEntryFieldValue(entry, "abc")
+	poll := func(events ...seat.InputEvent) {
+		screen.QueueInput(events...)
+		inp.Tick()
+		g.ProcessKeys(inp)
+	}
+	poll(&seat.TextEditEvent{Text: "ㅎ"}, &seat.KeyboardEvent{Key: keybind.KeyEnter, Pressed: true}, &seat.TextInputEvent{Text: "한"})
+	poll(&seat.KeyboardEvent{Key: keybind.KeyEnter})
+	if got := legacy.ClientJoinState_43AF80(); got != legacy.LobbyJoinEnteringPassword {
+		t.Fatalf("finishing the IME composition submitted the join form (state %d)", got)
+	}
+	if got := gui.EntryFieldValue(entry); got != password {
+		t.Fatalf("committed password = %q, want %q", got, password)
+	}
+	poll(&seat.KeyboardEvent{Key: keybind.KeyEnter, Pressed: true})
+	poll(&seat.KeyboardEvent{Key: keybind.KeyEnter})
 }
 
 func finishNoxWorldTestPlayerSelection(t *testing.T, westwood bool) {

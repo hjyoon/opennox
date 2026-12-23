@@ -1,0 +1,17 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "root Escape press", "target": "root", "code": 21, "arg": 1, "transition": 2, "okFlags": 8, "calls": [], "ret": 1},
+  {"name": "root Escape release", "target": "root", "code": 21, "arg": 1, "transition": 1, "okFlags": 8, "calls": [], "ret": 1},
+  {"name": "root Space press", "target": "root", "code": 21, "arg": 57, "transition": 2, "okFlags": 8, "calls": [{"kind": "left down", "x": 412, "y": 220}], "ret": 0},
+  {"name": "root Space release", "target": "root", "code": 21, "arg": 57, "transition": 1, "okFlags": 8, "calls": [{"kind": "left down", "x": 412, "y": 220}], "ret": 0},
+  {"name": "root Return release", "target": "root", "code": 21, "arg": 28, "transition": 1, "okFlags": 8, "calls": [], "ret": 0},
+  {"name": "root pointer down", "target": "root", "code": 5, "arg": 393218, "transition": 0, "okFlags": 8, "calls": [], "ret": 0},
+  {"name": "entry Return press", "target": "entry", "code": 21, "arg": 28, "transition": 2, "okFlags": 8, "calls": [{"kind": "activate OK"}, {"kind": "commit entry"}], "ret": 1},
+  {"name": "entry Return release", "target": "entry", "code": 21, "arg": 28, "transition": 1, "okFlags": 8, "calls": [{"kind": "activate OK"}], "ret": 1},
+  {"name": "entry Return with unusual transition", "target": "entry", "code": 21, "arg": 28, "transition": 3, "okFlags": 8, "calls": [{"kind": "activate OK"}], "ret": 1},
+  {"name": "entry Return disabled OK", "target": "entry", "code": 21, "arg": 28, "transition": 2, "okFlags": 0, "calls": [{"kind": "commit entry"}], "ret": 1},
+  {"name": "entry Return hidden OK", "target": "entry", "code": 21, "arg": 28, "transition": 2, "okFlags": 24, "calls": [{"kind": "commit entry"}], "ret": 1},
+  {"name": "entry NumPad Return", "target": "entry", "code": 21, "arg": 156, "transition": 2, "okFlags": 8, "calls": [{"kind": "commit entry"}], "ret": 1},
+  {"name": "entry Escape", "target": "entry", "code": 21, "arg": 1, "transition": 2, "okFlags": 8, "calls": [], "ret": 0}
+ ]
+}

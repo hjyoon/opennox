@@ -286,8 +286,9 @@ func (ev *WindowMouseEnterLeave) EventArgsC() (uintptr, uintptr) {
 var _ WindowEvent = WindowKeyPress{}
 
 type WindowKeyPress struct {
-	Key     keybind.Key
-	Pressed bool
+	Key               keybind.Key
+	Pressed           bool
+	IMEConfirmRelease bool // Seat metadata, outside the legacy input words.
 
 	// Some original widgets compare the incoming DWORD directly.
 	rawPressWord    uint32

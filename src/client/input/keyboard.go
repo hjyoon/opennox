@@ -16,12 +16,13 @@ const (
 
 // The PE32 event bank at 006948B0 uses an 8-byte stride at 00430727.
 type noxKeyEventInt struct {
-	code          keybind.Key // PE32 +0x00.
-	state         byte        // PE32 +0x01, written at 0047FAE2.
-	suppressed    bool        // PE32 +0x02, set for Alt+Tab or focus loss at 0043075D and 0043077C.
-	reserved      byte        // PE32 +0x03, between the suppression byte and the sequence.
-	eventSequence uint32      // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
-	freshPress    bool        // OpenNox tap tracking for gameplay shortcuts.
+	code              keybind.Key // PE32 +0x00.
+	state             byte        // PE32 +0x01, written at 0047FAE2.
+	suppressed        bool        // PE32 +0x02, set for Alt+Tab or focus loss at 0043075D and 0043077C.
+	reserved          byte        // PE32 +0x03, between the suppression byte and the sequence.
+	eventSequence     uint32      // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
+	freshPress        bool        // OpenNox tap tracking for gameplay shortcuts.
+	imeConfirmRelease bool
 }
 
 // KeyboardEvent is a polled event valid during a KeyboardEvents iteration.
@@ -32,6 +33,9 @@ type KeyboardEvent struct {
 
 func (ev KeyboardEvent) Key() keybind.Key { return ev.record.code }
 func (ev KeyboardEvent) Pressed() bool    { return ev.record.state == keyPressed }
+
+// IMEConfirmRelease reports the release of a Return owned by the text input method.
+func (ev KeyboardEvent) IMEConfirmRelease() bool { return ev.record.imeConfirmRelease }
 
 // SetHandled records the GUI result on both the event and the current key.
 func (ev KeyboardEvent) SetHandled(handled bool) {
@@ -47,9 +51,10 @@ type noxKeyState struct {
 }
 
 type noxKeyEvent struct {
-	Code    keybind.Key
-	Pressed bool
-	Seq     uint
+	Code              keybind.Key
+	Pressed           bool
+	Seq               uint
+	imeConfirmRelease bool
 }
 
 func newKeyboardHandler(log *slog.Logger, sequenceSource Sequencer, focusLost bool) *keyboardHandler {
@@ -69,6 +74,7 @@ type keyboardHandler struct {
 	focusLost              bool // PE32 focus-loss word at 0068C74C.
 	capsLock               bool // PE32 Caps Lock word at 006F7A40.
 	imeBuffer              string
+	imeReturnHeld          [keyboardScanCount]bool
 	keyBinding             *keybind.Binding
 	keyboardEventQueue     chan noxKeyEvent
 	keyStateByCode_6950B0  [keyboardScanCount]noxKeyState
@@ -91,6 +97,7 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 }
 
 func (h *keyboardHandler) resetKeyStates_430140() {
+	clear(h.imeReturnHeld[:])
 	for scan := range h.keyStateByCode_6950B0 {
 		h.keyStateByCode_6950B0[scan] = noxKeyState{state: keyReleased}
 	}
@@ -171,18 +178,26 @@ func (h *keyboardHandler) Keyboard(ev *seat.KeyboardEvent) {
 		}
 		return
 	}
-	// Apply IME ownership at arrival. A later SDL event in the same tick can
-	// finish composition before the GUI processes the keyboard queue.
-	if ev.Pressed && h.imeBuffer != "" {
-		switch ev.Key {
-		case keybind.KeyEnter, keybind.KeyKpEnter, keybind.KeyBackspace, keybind.KeyDel:
+	event := noxKeyEvent{Code: ev.Key, Pressed: ev.Pressed}
+	// The composition may end before the GUI polls the queue. Carry ownership
+	// through any repeat presses and mark the release so it still clears key state.
+	switch ev.Key {
+	case keybind.KeyEnter, keybind.KeyKpEnter:
+		if ev.Pressed {
+			if h.imeReturnHeld[ev.Key] || h.imeBuffer != "" {
+				h.imeReturnHeld[ev.Key] = true
+				return
+			}
+		} else {
+			event.imeConfirmRelease = h.imeReturnHeld[ev.Key]
+			h.imeReturnHeld[ev.Key] = false
+		}
+	case keybind.KeyBackspace, keybind.KeyDel:
+		if ev.Pressed && h.imeBuffer != "" {
 			return
 		}
 	}
-	h.pushKeyEvent(noxKeyEvent{
-		Code:    ev.Key,
-		Pressed: ev.Pressed,
-	})
+	h.pushKeyEvent(event)
 }
 
 func (h *keyboardHandler) TextInput(ev *seat.TextInputEvent) {
@@ -232,9 +247,10 @@ func (h *keyboardHandler) readQueuedKeyEvent_47FA80() (noxKeyEventInt, bool) {
 		state = keyPressed
 	}
 	return noxKeyEventInt{
-		code:          event.Code,
-		state:         state,
-		eventSequence: uint32(event.Seq),
+		code:              event.Code,
+		state:             state,
+		eventSequence:     uint32(event.Seq),
+		imeConfirmRelease: event.imeConfirmRelease,
 	}, true
 }
 
@@ -287,6 +303,7 @@ func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(now uint32, end int) bool {
 		event := &h.polledKeyEvents_6948B0[end]
 		event.code, event.state, event.suppressed = keybind.Key(scan), keyPressed, false
 		event.freshPress = false
+		event.imeConfirmRelease = false
 		if end+1 < len(h.polledKeyEvents_6948B0) {
 			h.polledKeyEvents_6948B0[end+1].code = 0
 		}

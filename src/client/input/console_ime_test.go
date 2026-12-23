@@ -32,13 +32,21 @@ func TestConsoleIMECommitReturnDoesNotBecomeCommandReturn(t *testing.T) {
 			if ev := h.nextKeyEvent(); ev != nil {
 				t.Fatalf("composition-confirming Return leaked into command queue: %+v", ev)
 			}
+			h.Keyboard(&seat.KeyboardEvent{Key: key, Pressed: true})
+			if ev := h.nextKeyEvent(); ev != nil {
+				t.Fatalf("held IME Return leaked into command queue after committing: %+v", ev)
+			}
 			h.Keyboard(&seat.KeyboardEvent{Key: key, Pressed: false})
-			if ev := h.nextKeyEvent(); ev == nil || ev.Pressed || ev.Code != key {
-				t.Fatal("ordinary key release was lost")
+			if ev, ok := h.readQueuedKeyEvent_47FA80(); !ok || ev.state != keyReleased || ev.code != key || !ev.imeConfirmRelease {
+				t.Fatal("key release lost its composition ownership")
 			}
 			h.Keyboard(&seat.KeyboardEvent{Key: key, Pressed: true})
 			if ev := h.nextKeyEvent(); ev == nil || !ev.Pressed || ev.Code != key {
 				t.Fatal("the next command Return was lost")
+			}
+			h.Keyboard(&seat.KeyboardEvent{Key: key, Pressed: false})
+			if ev, ok := h.readQueuedKeyEvent_47FA80(); !ok || ev.state != keyReleased || ev.code != key || ev.imeConfirmRelease {
+				t.Fatal("the next command Return release carried stale composition ownership")
 			}
 		})
 	}

@@ -273,7 +273,7 @@ func handleModalDialogKey_449BE0(win *gui.Window, ev gui.WindowEvent) gui.Window
 func handleModalDialogEntry_449C30(entry *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case gui.WindowKeyPress:
-		if ev.Key == keybind.KeyEnter {
+		if ev.Key == keybind.KeyEnter && !ev.IMEConfirmRelease {
 			dialog := activeModalDialog_69F0A4
 			okButton := dialog.ChildByID(guiDialogOKID)
 			if okButton.GetFlags().IsEnabled() && !okButton.GetFlags().IsHidden() {

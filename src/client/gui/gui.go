@@ -403,8 +403,9 @@ func (g *GUI) processKey_46B6B0(ev input.KeyboardEvent) {
 	if g.focused == nil {
 		return
 	}
+	key := WindowKeyPress{Key: ev.Key(), Pressed: ev.Pressed(), IMEConfirmRelease: ev.IMEConfirmRelease()}
 	for win := g.focused; win != nil; win = win.Parent() {
-		if EventRespBool(win.DispatchInputEvent(WindowKeyPress{Key: ev.Key(), Pressed: ev.Pressed()})) {
+		if EventRespBool(win.DispatchInputEvent(key)) {
 			ev.SetHandled(true)
 			return
 		}

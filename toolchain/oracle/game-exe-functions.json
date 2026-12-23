@@ -9821,6 +9821,13 @@
       "purpose": "Repeats the packed 32-bit color and uses a 16-bit store when the byte count leaves one RGB555 pixel. PE32 file offset 0x09E3C0."
     },
     {
+      "name": "selectPrimitiveRaster_49E3F0",
+      "address": "0x0049E3F0",
+      "size": 164,
+      "sha256": "df5a4a9082146b8569aeb222a45631f690166785ebe3f5a078dc921e60247e73",
+      "purpose": "Selects the indexed or 16-bit primitive callbacks. The 16-bit alpha span uses the half blender when MMX is available."
+    },
+    {
       "name": "drawPackedLineFromPoints_49E4B0",
       "address": "0x0049E4B0",
       "size": 10,
@@ -9868,6 +9875,13 @@
       "size": 140,
       "sha256": "abc18a528af3bfb426dc4ab76bda22b34aa6e317bc756c5ef6918077b30ac667",
       "purpose": "Aligns the RGB555 destination with one low word, writes color pairs, and finishes a remaining low word. PE32 file offset 0x09F180."
+    },
+    {
+      "name": "blendHalfHorizontalLine_49F210",
+      "address": "0x0049F210",
+      "size": 389,
+      "sha256": "d26993f69bf6a12eb5a0bad3ddf000fc1463d55b94362d2e4ba8dc0858d8a6de",
+      "purpose": "Clips the span to inclusive primitive bounds and blends both RGB555 words with fixed half opacity starting from the low word."
     },
     {
       "name": "drawPackedVerticalLine_49F420",
@@ -11165,6 +11179,13 @@
       "purpose": "Writes the type-8 sprite header and RGB565 runs with signed 16.16 gradients and truncated square-root row widths."
     },
     {
+      "name": "drawFilledDisc_4B0BC0",
+      "address": "0x004B0BC0",
+      "size": 361,
+      "sha256": "ed99acec3fd2dd2c1d3b880bbe9a061ec6fdd24f5ff7ff7d7df23a3ddf0eddc4",
+      "purpose": "Selects the opaque or alpha horizontal primitive and emits the cardinal and midpoint spans in order, including duplicates."
+    },
+    {
       "name": "sub_4B4860_horizontal_slider_event_cluster",
       "address": "0x004B4860",
       "size": 832,
@@ -11779,6 +11800,13 @@
       "size": 60,
       "sha256": "8fd3650cb568d6387855054ae0a61b9d3aeddb2d09d647e811ab79776f7e871b",
       "purpose": "Use signed PE32 elevation at +0x68 and the float32 difference and sum of the vertical bounds at +0x60 and +0x64. PE32 file offset 0x0BC0B3."
+    },
+    {
+      "name": "drawMonsterAllyMarker_4BC45D",
+      "address": "0x004BC45D",
+      "size": 27,
+      "sha256": "f74d46de6b99650898efcfa2f8f516a3f6e247e745435ce9c1f0b06f4d1c6227",
+      "purpose": "Writes the packed team color only if the lookup succeeded, then draws the radius-three disc using the active secondary color."
     },
     {
       "name": "nox_thing_monster_gen_draw_4BC750",

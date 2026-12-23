@@ -61,34 +61,31 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 	r.drawLineHorizontalPacked(x1, y, x2, pixel|(pixel<<16), r.Data().IsAlphaEnabled())
 }
 
-func (r *NoxRender) drawLineHorizontalPacked(x1, y, x2 int, word uint32, blend bool) {
-	xmin, xmax := x1, x2
+func (r *NoxRender) clipHorizontalPrimitiveSpan(x1, y, x2 int) (xmin, xmax int, visible bool) {
+	xmin, xmax = x1, x2
 	if xmin > xmax {
 		xmin, xmax = xmax, xmin
 	}
 	d := r.Data()
 	if d.Clip() {
 		rect := d.PrimitiveClipBounds()
-		if xmin > rect.Max.X {
-			return
+		if xmin > rect.Max.X || xmax < rect.Min.X || y < rect.Min.Y || y > rect.Max.Y {
+			return 0, 0, false
 		}
-		if xmax < rect.Min.X {
-			return
-		}
-		if y < rect.Min.Y || y > rect.Max.Y {
-			return
-		}
-		if xmin < rect.Min.X {
-			xmin = rect.Min.X
-		}
-		if xmax > rect.Max.X {
-			xmax = rect.Max.X
-		}
+		xmin, xmax = max(xmin, rect.Min.X), min(xmax, rect.Max.X)
+	}
+	return xmin, xmax, true
+}
+
+func (r *NoxRender) drawLineHorizontalPacked(x1, y, x2 int, word uint32, blend bool) {
+	xmin, xmax, visible := r.clipHorizontalPrimitiveSpan(x1, y, x2)
+	if !visible {
+		return
 	}
 	pix := r.PixBuffer()
 	if blend {
 		bc := SplitColor(noxcolor.RGBA5551(word))
-		alpha := uint16(d.Alpha())
+		alpha := uint16(r.Data().Alpha())
 		for x := xmin; x <= xmax; x++ {
 			ind := pix.PixOffset(x, y)
 			c := SplitColor16(pix.Pix[ind])
@@ -143,40 +140,63 @@ func (r *NoxRender) drawLineVertical(x, y1, y2 int, cl color.Color) {
 	}
 }
 
-func (r *NoxRender) DrawPointRad(p image.Point, rad int, cl color.Color) {
-	r.DrawLineHorizontal(p.X, p.Y+rad, p.X, cl)
-	r.DrawLineHorizontal(p.X-rad, p.Y, p.X+rad, cl)
-	r.DrawLineHorizontal(p.X-rad, p.Y, p.X+rad, cl)
-	r.DrawLineHorizontal(p.X, p.Y-rad, p.X, cl)
-	if rad <= 0 {
+// blendHalfHorizontalLine_49F210 starts each clipped span with the low word.
+func (r *NoxRender) blendHalfHorizontalLine_49F210(x1, y, x2 int, word uint32) {
+	xmin, xmax, visible := r.clipHorizontalPrimitiveSpan(x1, y, x2)
+	if !visible {
 		return
 	}
-	x2 := p.X
-	x1 := p.X
-	xr2 := p.X + rad
-	xr1 := p.X - rad
-	v := 1 - rad
-	dv1 := 5 - 2*rad
-	dv2 := 3
-	cr := rad
-	for i := 0; i < cr; i++ {
-		if v >= 0 {
-			v += dv1
-			dv1 += 4
-			cr--
-			xr2--
-			xr1++
-		} else {
-			v += dv2
-			dv1 += 2
+	pix := r.PixBuffer()
+	row := pix.Row(y)
+	first, last := max(xmin, pix.Rect.Min.X), min(xmax, pix.Rect.Max.X-1)
+	if len(row) == 0 || first > last {
+		return
+	}
+	if (first-xmin)&1 != 0 {
+		word = (word >> 16) | (word << 16)
+	}
+	blendHalfRGB555Span(row[first-pix.Rect.Min.X:last+1-pix.Rect.Min.X], word)
+}
+
+func (r *NoxRender) DrawPointRad(p image.Point, rad int, cl color.Color) {
+	pixel := uint32(noxcolor.ToRGBA5551Color(cl))
+	r.DrawPointRadPacked(p, rad, pixel|(pixel<<16))
+}
+
+// DrawPointRadPacked follows GAME.EXE 004B0BC0 in RGB555 mode. Its alpha
+// path uses a fixed half blend and applies overlapping spans in order.
+func (r *NoxRender) DrawPointRadPacked(center image.Point, radius int, word uint32) {
+	drawSpan := func(x1, y, x2 int) {
+		r.drawLineHorizontalPacked(x1, y, x2, word, false)
+	}
+	if r.Data().IsAlphaEnabled() {
+		drawSpan = func(x1, y, x2 int) {
+			r.blendHalfHorizontalLine_49F210(x1, y, x2, word)
 		}
-		x2++
-		x1--
-		dv2 += 2
-		r.DrawLineHorizontal(x1, p.Y+(xr2-p.X), x2, cl)
-		r.DrawLineHorizontal(xr1, p.Y+(x2-p.X), xr2, cl)
-		r.DrawLineHorizontal(xr1, p.Y+(x1-p.X), xr2, cl)
-		r.DrawLineHorizontal(x1, p.Y+(xr1-p.X), x2, cl)
+	}
+	x, y := center.X, center.Y
+	drawSpan(x, y+radius, x)
+	drawSpan(x-radius, y, x+radius)
+	drawSpan(x-radius, y, x+radius)
+	drawSpan(x, y-radius, x)
+
+	decision := 1 - radius
+	inwardStep, straightStep := 5-2*radius, 3
+	for inner, outer := 0, radius; inner < outer; {
+		if decision >= 0 {
+			decision += inwardStep
+			inwardStep += 4
+			outer--
+		} else {
+			decision += straightStep
+			inwardStep += 2
+		}
+		inner++
+		straightStep += 2
+		drawSpan(x-inner, y+outer, x+inner)
+		drawSpan(x-outer, y+inner, x+outer)
+		drawSpan(x-outer, y-inner, x+outer)
+		drawSpan(x-inner, y-outer, x+inner)
 	}
 }
 
@@ -522,23 +542,26 @@ func (r *NoxRender) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint32) {
 	pix := r.PixBuffer()
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
-	low, high := uint16(source), uint16(source>>16)
 	for y := rect.Min.Y; y < rect.Max.Y; y++ {
-		row := pix.Row(y)[first:end]
-		if low == high {
-			for x, destination := range row {
-				row[x] = blendHalfRGB555MMX(destination, low)
-			}
-			continue
+		blendHalfRGB555Span(pix.Row(y)[first:end], source)
+	}
+}
+
+func blendHalfRGB555Span(row []uint16, source uint32) {
+	low, high := uint16(source), uint16(source>>16)
+	if low == high {
+		for x, destination := range row {
+			row[x] = blendHalfRGB555MMX(destination, low)
 		}
-		pairs := len(row) &^ 1
-		for x := 0; x < pairs; x += 2 {
-			row[x] = blendHalfRGB555MMX(row[x], low)
-			row[x+1] = blendHalfRGB555MMX(row[x+1], high)
-		}
-		if pairs < len(row) {
-			row[pairs] = blendHalfRGB555MMX(row[pairs], low)
-		}
+		return
+	}
+	pairs := len(row) &^ 1
+	for x := 0; x < pairs; x += 2 {
+		row[x] = blendHalfRGB555MMX(row[x], low)
+		row[x+1] = blendHalfRGB555MMX(row[x+1], high)
+	}
+	if pairs < len(row) {
+		row[pairs] = blendHalfRGB555MMX(row[pairs], low)
 	}
 }
 
@@ -610,7 +633,7 @@ func (r *NoxRender) DrawPointPacked(pos image.Point, rad int, word uint32) {
 		r.DrawRectFilledOpaquePacked(pos.X-1, pos.Y+2, 4, 1, word)
 		r.DrawRectFilledOpaquePacked(pos.X, pos.Y+3, 2, 1, word)
 	default:
-		r.DrawPointRad(pos, rad/2, cl)
+		r.DrawPointRadPacked(pos, rad/2, word)
 	}
 }
 

@@ -343,10 +343,11 @@ func drawDefaultParticle_4AFEB0(p *particleFx) {
 		plot(pos2.Add(image.Pt(2, 1)))
 		plot(pos2.Add(image.Pt(1, 2)))
 	default:
-		if cl == nil {
-			cl = noxcolor.RGBA5551(word)
+		if cl != nil {
+			r.DrawPointRad(pos2, p.pointSize/2, cl)
+		} else {
+			r.DrawPointRadPacked(pos2, p.pointSize/2, word)
 		}
-		r.DrawPointRad(pos2, p.pointSize/2, cl)
 	}
 }
 

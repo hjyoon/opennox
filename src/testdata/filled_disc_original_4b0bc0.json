@@ -1,0 +1,473 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "width": 32,
+  "height": 24,
+  "cases": [
+    {
+      "name": "packed_opaque_even",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "b7d8a48a245bcc588a9f980b15c9f72f3f15e121b5772bbaa694ba3532cf9b52",
+      "centerRow": [
+        31744,
+        992,
+        31744,
+        992,
+        31744
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_opaque_odd",
+      "kind": "disc",
+      "x": 13,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "30fdb83fec8051e28a43dc4ed3e579a9737a0e5c20d4688ba39a7db467b54f76",
+      "centerRow": [
+        992,
+        31744,
+        992,
+        31744,
+        992
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_opaque_odd_pitch",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 33,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "70e6ea090614bedb45bde1810c405cf16d90b1bda9e6ff941adf2d0ddf0c637b",
+      "centerRow": [
+        992,
+        31744,
+        992,
+        31744,
+        992
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_opaque_clipped",
+      "kind": "disc",
+      "x": 6,
+      "y": 7,
+      "size": 5,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": [
+        5,
+        5,
+        13,
+        14
+      ],
+      "frameSHA256": "5b81fb5b3f23216d09903ffd00dbbca47c40dee69e82702ad985c26683ceca87",
+      "centerRow": [
+        11427,
+        31744,
+        31744,
+        992,
+        31744
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_opaque_outside",
+      "kind": "disc",
+      "x": 5,
+      "y": 11,
+      "size": 2,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": [
+        10,
+        6,
+        22,
+        18
+      ],
+      "frameSHA256": "c5995258a77e2ad3ca9e54c4b8673c3d1712cc6371fbf0c629f80e130532fab0",
+      "centerRow": [
+        16634,
+        16675,
+        16716,
+        16757,
+        16798
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "single_pixel_opaque",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 0,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "41ddc3f38df164a100955981b552ddcd4077c5a825fb59592d1a949a784e74a3",
+      "centerRow": [
+        16921,
+        16962,
+        31744,
+        17044,
+        17085
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "uniform_opaque",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 9,
+      "stride": 32,
+      "colorWord": 1313885776,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "5db62d5616d3861ae947c74c2111c97fd0584033cbb90833739bb4d96cbb9cff",
+      "centerRow": [
+        20048,
+        20048,
+        20048,
+        20048,
+        20048
+      ],
+      "colorAfter": 1313885776
+    },
+    {
+      "name": "packed_half_even",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "c1103bfa2f4155105586dab539561c707d410106fa98adc896d466e0bfd2615d",
+      "centerRow": [
+        7014,
+        31872,
+        7042,
+        31909,
+        7047
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_half_odd_and_odd_pitch",
+      "kind": "disc",
+      "x": 13,
+      "y": 11,
+      "size": 3,
+      "stride": 33,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 255,
+      "clip": null,
+      "frameSHA256": "b36627f8e1398787e0a18a40625c7e0600e64f216836ea76128b921f6cdef429",
+      "centerRow": [
+        6881,
+        29699,
+        6885,
+        27680,
+        6914
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_half_zero_alpha_byte",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 0,
+      "clip": null,
+      "frameSHA256": "c1103bfa2f4155105586dab539561c707d410106fa98adc896d466e0bfd2615d",
+      "centerRow": [
+        7014,
+        31872,
+        7042,
+        31909,
+        7047
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_half_clipped",
+      "kind": "disc",
+      "x": 6,
+      "y": 7,
+      "size": 5,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": [
+        5,
+        5,
+        13,
+        14
+      ],
+      "frameSHA256": "52ca60460e3ed31ec8bc8cf46bc3dc24e0fc9afd59a701f71a75761c7cbc2e96",
+      "centerRow": [
+        11427,
+        30755,
+        6949,
+        30791,
+        6945
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "packed_half_outside",
+      "kind": "disc",
+      "x": 5,
+      "y": 11,
+      "size": 2,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": [
+        10,
+        6,
+        22,
+        18
+      ],
+      "frameSHA256": "c5995258a77e2ad3ca9e54c4b8673c3d1712cc6371fbf0c629f80e130532fab0",
+      "centerRow": [
+        16634,
+        16675,
+        16716,
+        16757,
+        16798
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "single_pixel_half_repeats",
+      "kind": "disc",
+      "x": 12,
+      "y": 11,
+      "size": 0,
+      "stride": 32,
+      "colorWord": 2147427419,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "57839926a44062cbf45ee3720ae62573da4c20069eb8c66064958728a4804550",
+      "centerRow": [
+        16921,
+        16962,
+        9338,
+        17044,
+        17085
+      ],
+      "colorAfter": 2147427419
+    },
+    {
+      "name": "typed_uniform_half",
+      "kind": "typed",
+      "x": 12,
+      "y": 11,
+      "size": 9,
+      "stride": 32,
+      "colorWord": 692332868,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "0105b7cbcb6d05cdd518e2dec9b96d0f0b7a5ce06ed5c1613388f9aa9860ddba",
+      "centerRow": [
+        15721,
+        11651,
+        15749,
+        15752,
+        15754
+      ],
+      "colorAfter": 692332868
+    },
+    {
+      "name": "point_diameter_seven",
+      "kind": "point",
+      "x": 12,
+      "y": 11,
+      "size": 7,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "b7d8a48a245bcc588a9f980b15c9f72f3f15e121b5772bbaa694ba3532cf9b52",
+      "centerRow": [
+        31744,
+        992,
+        31744,
+        992,
+        31744
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "point_diameter_eight_half",
+      "kind": "point",
+      "x": 13,
+      "y": 11,
+      "size": 8,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "639272f2e33b0b2844480b1c29a1f021316857ee62779d8a49ecc949470e14cf",
+      "centerRow": [
+        31872,
+        7042,
+        31909,
+        7047,
+        31905
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "ally_marker_sets_team_color",
+      "kind": "marker",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 1208895502,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "c28cc95cef12a0b9ef92796aeb3ade7b9a1c0f35b717af89f746659209629567",
+      "centerRow": [
+        23696,
+        17547,
+        17549,
+        23727,
+        23729
+      ],
+      "colorAfter": 1208895502
+    },
+    {
+      "name": "ally_marker_without_team_color",
+      "kind": "marker_fallback",
+      "x": 12,
+      "y": 11,
+      "size": 3,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "b7d8a48a245bcc588a9f980b15c9f72f3f15e121b5772bbaa694ba3532cf9b52",
+      "centerRow": [
+        31744,
+        992,
+        31744,
+        992,
+        31744
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "particle_disc_opaque",
+      "kind": "particle",
+      "x": 12,
+      "y": 11,
+      "size": 6,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": false,
+      "alpha": 96,
+      "clip": null,
+      "frameSHA256": "b7d8a48a245bcc588a9f980b15c9f72f3f15e121b5772bbaa694ba3532cf9b52",
+      "centerRow": [
+        31744,
+        992,
+        31744,
+        992,
+        31744
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "particle_disc_half",
+      "kind": "particle",
+      "x": 13,
+      "y": 11,
+      "size": 9,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 187,
+      "clip": null,
+      "frameSHA256": "639272f2e33b0b2844480b1c29a1f021316857ee62779d8a49ecc949470e14cf",
+      "centerRow": [
+        31872,
+        7042,
+        31909,
+        7047,
+        31905
+      ],
+      "colorAfter": 65043456
+    },
+    {
+      "name": "particle_disc_half_clipped",
+      "kind": "particle",
+      "x": 8,
+      "y": 6,
+      "size": 8,
+      "stride": 32,
+      "colorWord": 65043456,
+      "alphaEnabled": true,
+      "alpha": 96,
+      "clip": [
+        7,
+        4,
+        19,
+        16
+      ],
+      "frameSHA256": "6559b264eaff90eb3cd4811c7f08577ec494292a54edb886ac3810bcc506737a",
+      "centerRow": [
+        10197,
+        29927,
+        6881,
+        29700,
+        6918
+      ],
+      "colorAfter": 65043456
+    }
+  ]
+}

@@ -77,6 +77,7 @@ type Render2 interface {
 	DrawBorderPacked(x, y, w, h int, word uint32)
 	DrawPixel(pos image.Point, cl color.Color)
 	DrawPointRad(p image.Point, rad int, cl color.Color)
+	DrawPointRadPacked(p image.Point, rad int, word uint32)
 	DrawPoint(pos image.Point, rad int, cl color.Color)
 	DrawPointPacked(pos image.Point, rad int, word uint32)
 	DrawCircle(x, y, rad int, cl color.Color)

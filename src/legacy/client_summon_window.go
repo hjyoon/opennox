@@ -320,7 +320,7 @@ func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
 		centerX, centerY := cellLeft+cellWidth/2, cellTop+cellHeight/2
 		setMeterColor(memmap.Uint32(0x85B3FC, summonMutedColorOffset_85B7B8))
 		renderer := GetClient().R2()
-		renderer.DrawPointRad(image.Pt(int(centerX), int(centerY)), 9, renderer.Data().Color2())
+		renderer.DrawPointRadPacked(image.Pt(int(centerX), int(centerY)), 9, renderer.Data().Color2Packed())
 		renderer.DrawCircle(int(centerX), int(centerY), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
 	}
 	// GAME.EXE 004C222D reads all three values before choosing the cage palette.

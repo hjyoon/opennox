@@ -314,7 +314,7 @@ func nox_client_drawPoint_4B0BC0(centerX32, centerY32, radius32 int32) {
 	centerY := int(centerY32)
 	radius := int(radius32)
 	r := GetClient().R2()
-	r.DrawPointRad(image.Pt(centerX, centerY), radius, r.Data().Color2())
+	r.DrawPointRadPacked(image.Pt(centerX, centerY), radius, r.Data().Color2Packed())
 }
 
 //export nox_xxx_drawPointMB_499B70

@@ -3,6 +3,7 @@ package opennox
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -136,12 +137,21 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 			drawAllyMarker = false
 		}
 		if drawAllyMarker {
-			markerColor := c.Server.Teams.GetTeamColor(viewerTeam)
-			c.r.DrawPointRad(monsterAllyMarkerPosition_4BC428(viewport, drawable), 3, markerColor)
+			c.drawMonsterAllyMarker_4BC45D(monsterAllyMarkerPosition_4BC428(viewport, drawable), c.Server.Teams.GetTeamColor(viewerTeam))
 		}
 	}
 	c.r.Data().SetAlphaEnabled(false)
 	return drawResult
+}
+
+// drawMonsterAllyMarker_4BC45D uses the live primitive color if the team
+// has no color entry. GAME.EXE 004BC464 only sets it after a valid lookup.
+func (c *Client) drawMonsterAllyMarker_4BC45D(center image.Point, teamColor color.Color) {
+	data := c.r.Data()
+	if teamColor != nil {
+		data.SetColor2(teamColor)
+	}
+	c.r.DrawPointRadPacked(center, 3, data.Color2Packed())
 }
 
 // prepareGhostBodyDraw_4BC243 uses the viewer for the range test and the live

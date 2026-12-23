@@ -15,7 +15,7 @@ func init() {
 
 //export nox_xxx_guiSpelllistLoad_453850
 func nox_xxx_guiSpelllistLoad_453850(parent *C.nox_window) *C.nox_window {
-	return (*C.nox_window)(openServerSpellFilter(asWindow(parent)).C())
+	return (*C.nox_window)(openServerSpellFilter_453850(asWindow(parent)).C())
 }
 
 //export sub_453C00

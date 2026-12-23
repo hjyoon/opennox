@@ -72,7 +72,7 @@ func openAdvancedServerTab_4BDD10() int {
 		settings := (*byte)(activeGameSettingsRecord_4165B0())
 		advancedServerTab = openServerRuleList_4CEBA0(advancedServerWindow, settings)
 	case 1:
-		advancedServerTab = openServerSpellFilter(advancedServerWindow)
+		advancedServerTab = openServerSpellFilter_453850(advancedServerWindow)
 	case 2:
 		advancedServerTab = openServerObjectFilters(advancedServerWindow, 0x1000000)
 	case 3:

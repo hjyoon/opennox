@@ -1,0 +1,418 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "spelllst.c:Common": [
+      "Shared"
+    ],
+    "spelllst.c:SpellWizard": [
+      "Wizard class"
+    ],
+    "spelllst.c:SpellConjurer": [
+      "Conjurer class"
+    ]
+  },
+  "spells": {
+    "5": {
+      "title": "Shared spell",
+      "flags": 16777216
+    },
+    "9": {
+      "title": "Both classes",
+      "flags": 100663296
+    },
+    "20": {
+      "title": "Wizard spell",
+      "flags": 33554432
+    },
+    "27": {
+      "title": "Conjurer spell",
+      "flags": 67108864
+    },
+    "28": {
+      "title": "Excluded spell",
+      "flags": 67112960
+    },
+    "29": {
+      "title": "No class",
+      "flags": 0
+    }
+  },
+  "cases": [
+    {
+      "name": "host rows with all class flags",
+      "game": 1,
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-a:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-a:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-a:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "guest rows with a missing Conjurer label",
+      "game": 0,
+      "missing": "spelllst.c:SpellConjurer",
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-a:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-a:SpellConjurer",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-a:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          false,
+          false,
+          false
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "ladder rows with a missing Shared label",
+      "game": 16385,
+      "missing": "spelllst.c:Common",
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Common",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Common",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-a:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-a:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-a:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          false,
+          false,
+          false
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "clearing names replaces class list",
+      "game": 1,
+      "changeAt": "clear:names-a",
+      "replace": [
+        "classes"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-b",
+        "lookup:Common",
+        "add:classes-b:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-b:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-b:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-b:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-b:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-b:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "resolving a category replaces its list",
+      "game": 1,
+      "changeAt": "lookup:SpellWizard",
+      "replace": [
+        "classes"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-b:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-b:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-b:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-b:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "adding a category replaces the names list",
+      "game": 1,
+      "changeAt": "add:classes-a:Wizard class",
+      "replace": [
+        "names"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-a:Wizard class",
+        "add:names-b:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-a:Conjurer class",
+        "add:names-b:Conjurer spell",
+        "wire:names-b:up-a",
+        "wire:classes-a:up-a",
+        "wire:names-b:down-a",
+        "wire:classes-a:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "wiring the up button replaces the panel",
+      "game": 0,
+      "changeAt": "wire:names-a:up-a",
+      "replace": [
+        "panel",
+        "names",
+        "classes"
+      ],
+      "result": "panel-b",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-a:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-a:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-b:up-a",
+        "wire:names-b:down-b",
+        "wire:classes-b:down-b"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          false,
+          false,
+          false
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    },
+    {
+      "name": "class rows before the name list and after its change",
+      "game": 1,
+      "changeAt": "add:names-a:Shared spell",
+      "replace": [
+        "classes"
+      ],
+      "result": "panel-a",
+      "events": [
+        "clear:names-a",
+        "clear:classes-a",
+        "lookup:Common",
+        "add:classes-a:Shared",
+        "add:names-a:Shared spell",
+        "lookup:Common",
+        "add:classes-b:Shared",
+        "add:names-a:Both classes",
+        "lookup:SpellWizard",
+        "add:classes-b:Wizard class",
+        "add:names-a:Wizard spell",
+        "lookup:SpellConjurer",
+        "add:classes-b:Conjurer class",
+        "add:names-a:Conjurer spell",
+        "wire:names-a:up-a",
+        "wire:classes-b:up-a",
+        "wire:names-a:down-a",
+        "wire:classes-b:down-a"
+      ],
+      "enabled": {
+        "a": [
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true
+        ]
+      },
+      "masks": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ]
+    }
+  ]
+}

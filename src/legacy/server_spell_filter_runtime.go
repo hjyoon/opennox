@@ -16,7 +16,7 @@ const serverSpellFilterStrings = `C:\NoxPost\src\client\Gui\ServOpts\spelllst.c`
 
 var serverSpellFilterProcC, serverSpellFilterDrawC unsafe.Pointer
 
-func openServerSpellFilter(parent *gui.Window) *gui.Window {
+func openServerSpellFilter_453850(parent *gui.Window) *gui.Window {
 	initializer := serverSpellFilterEvent
 	if serverSpellFilterProcC != nil {
 		initializer = gui.WrapFuncC(serverSpellFilterProcC)
@@ -52,25 +52,27 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 		return nil
 	}
 	layoutServerSpellFilter()
-	ownedServerWindowEvent(names, 16399, 0, 0)
-	ownedServerWindowEvent(classes, 16399, 0, 0)
-	appendServerSpellRows(names, classes)
-	up, down := root.ChildByID(1113), root.ChildByID(1114)
-	ownedServerWindowText(names, gui.EventListSetScrollUpButton, up.C(), 0)
-	ownedServerWindowText(classes, gui.EventListSetScrollUpButton, up.C(), 0)
-	ownedServerWindowText(names, gui.EventListSetScrollDownButton, down.C(), 0)
-	ownedServerWindowText(classes, gui.EventListSetScrollDownButton, down.C(), 0)
+	ownedServerWindowEvent(serverWindows.spellNames, gui.EventListClear, 0, 0)
+	ownedServerWindowEvent(serverWindows.spellClasses, gui.EventListClear, 0, 0)
+	appendServerSpellRows_4538F8()
+	up := serverOptionChild(serverWindows.spellFilter, 1113)
+	ownedServerWindowText(serverWindows.spellNames, gui.EventListSetScrollUpButton, up.C(), 0)
+	ownedServerWindowText(serverWindows.spellClasses, gui.EventListSetScrollUpButton, up.C(), 0)
+	// GAME.EXE 00453A6B finds the down arrow after wiring the up arrow to both lists.
+	down := serverOptionChild(serverWindows.spellFilter, 1114)
+	ownedServerWindowText(serverWindows.spellNames, gui.EventListSetScrollDownButton, down.C(), 0)
+	ownedServerWindowText(serverWindows.spellClasses, gui.EventListSetScrollDownButton, down.C(), 0)
 	gameSettingsSpellMask454040(serverSpellFilterMask_6D3984())
 	refreshServerSpellFilter454120()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
-		enableServerOptionRange(root, 1115, 1133, false)
+		enableServerOptionRange(serverWindows.spellFilter, 1115, 1133, false)
 	}
 	return serverWindows.spellFilter
 }
 
-func appendServerSpellRows(names, classes *gui.Window) {
+func appendServerSpellRows_4538F8() {
 	spells := &GetServer().S().Spells
-	for id := spell.ID(1); id < 137; id++ {
+	for id := spell.ID(1); id < server.SpellsMax; id++ {
 		if !spells.DefByInd(id).IsValid() {
 			continue
 		}
@@ -87,19 +89,12 @@ func appendServerSpellRows(names, classes *gui.Window) {
 		default:
 			key = "SpellConjurer"
 		}
+		classTitle := loadOriginalLocalizedString_40F1D0(key, serverSpellFilterStrings)
+		ownedServerWindowText(serverWindows.spellClasses, gui.EventListAddText, unsafe.Pointer(classTitle), ^uintptr(0))
+		spellTitle, _ := Nox_xxx_spellTitle_424930(int(id))
 		var title [64]uint16
-		appendLegacyWide(&title[0], loadLocalizedString(key, serverSpellFilterStrings))
-		ownedServerWindowText(classes, 16397, unsafe.Pointer(&title[0]), ^uintptr(0))
-		clear(title[:])
-		raw := spellTitleWide(int(id))
-		for i := 0; i < len(title)-1; i++ {
-			unit := *(*uint16)(unsafe.Add(unsafe.Pointer(raw), 2*uintptr(i)))
-			if unit == 0 {
-				break
-			}
-			title[i] = unit
-		}
-		ownedServerWindowText(names, 16397, unsafe.Pointer(&title[0]), ^uintptr(0))
+		alloc.StrCopyZero16(title[:], spellTitle)
+		ownedServerWindowText(serverWindows.spellNames, gui.EventListAddText, unsafe.Pointer(&title[0]), ^uintptr(0))
 	}
 }
 

@@ -4186,6 +4186,13 @@
       "purpose": "the contiguous PE32 server-options spell-list GUI cluster covering construction, draw and event callbacks, paired list geometry and scrolling, spell-mask mutation and refresh, and trailing alignment through 004541CF"
     },
     {
+      "name": "openServerSpellFilter_453850",
+      "address": "0x00453850",
+      "size": 687,
+      "sha256": "2f4a0dde273ed4c8d1cc12a9f2e95dace40892617e40cd301de36594ceb1ce5f",
+      "purpose": "Opens the spell filter and populates the current class and name lists in spell ID order. Wires both scroll arrows and applies the read-only state to the active panel."
+    },
+    {
       "name": "drawServerSpellFilter_453B80",
       "address": "0x00453B80",
       "size": 119,

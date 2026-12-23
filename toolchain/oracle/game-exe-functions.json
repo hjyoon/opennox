@@ -4519,7 +4519,7 @@
       "address": "0x00458D7D",
       "size": 63,
       "sha256": "52fd4f70e7d8a6040e1836ddfef4019e81f55b0f01ebb4f54c5ceeacaff26290",
-      "purpose": "Shows game-type list control 10120, captures it, brings it to the front, and fills its mode rows. PE32 file offset 0x58D7D."
+      "purpose": "Finds game-type list 10120 in the active window after the activation sound, shows it, attempts capture and fronting, and fills the game-mode rows. PE32 file offset 0x58D7D."
     },
     {
       "name": "dispatchServerOptionListSelection_458E26",

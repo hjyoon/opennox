@@ -1,0 +1,156 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:CTF": [
+      "Flags"
+    ],
+    "guiserv.c:Arena": [
+      "Arena"
+    ],
+    "guiserv.c:Highlander": [
+      "Elimination"
+    ],
+    "guiserv.c:KotR": [
+      "King"
+    ],
+    "guiserv.c:Flagball": [
+      "Flagball"
+    ],
+    "guiserv.c:Quest": [
+      "Quest"
+    ],
+    "Noxworld.c:Chat": [
+      "Chat"
+    ]
+  },
+  "cases": [
+    {
+      "name": "dropdown opens in original window",
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "a:clear",
+        "a:row:Flags",
+        "a:row:Arena",
+        "a:row:Elimination",
+        "a:row:King",
+        "a:row:Flagball",
+        "a:row:Chat"
+      ],
+      "captureAfter": "a",
+      "openA": true,
+      "openB": false,
+      "activeAfter": "a"
+    },
+    {
+      "name": "sound callback replaces options window",
+      "swapAtSound": "b",
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "b:clear",
+        "b:row:Flags",
+        "b:row:Arena",
+        "b:row:Elimination",
+        "b:row:King",
+        "b:row:Flagball",
+        "b:row:Chat"
+      ],
+      "captureAfter": "b",
+      "openA": false,
+      "openB": true,
+      "activeAfter": "b"
+    },
+    {
+      "name": "sound callback clears the options window",
+      "swapAtSound": "",
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "b:clear",
+        "b:row:Flags",
+        "b:row:Arena",
+        "b:row:Elimination",
+        "b:row:King",
+        "b:row:Flagball",
+        "b:row:Chat"
+      ],
+      "captureAfter": "b",
+      "openA": false,
+      "openB": true,
+      "activeAfter": ""
+    },
+    {
+      "name": "dropdown opens while another list holds capture",
+      "swapAtSound": "b",
+      "captured": "a",
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "b:clear",
+        "b:row:Flags",
+        "b:row:Arena",
+        "b:row:Elimination",
+        "b:row:King",
+        "b:row:Flagball",
+        "b:row:Chat"
+      ],
+      "captureAfter": "a",
+      "openA": false,
+      "openB": true,
+      "activeAfter": "b"
+    },
+    {
+      "name": "mode list clear replaces active window",
+      "switchAtClear": true,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "a:clear",
+        "a:row:Flags",
+        "a:row:Arena",
+        "a:row:Elimination",
+        "a:row:King",
+        "a:row:Flagball",
+        "a:row:Chat"
+      ],
+      "captureAfter": "a",
+      "openA": true,
+      "openB": false,
+      "activeAfter": "b"
+    },
+    {
+      "name": "control ID is read before playing sound",
+      "swapAtSound": "b",
+      "changeButton": 11000,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "b:clear",
+        "b:row:Flags",
+        "b:row:Arena",
+        "b:row:Elimination",
+        "b:row:King",
+        "b:row:Flagball",
+        "b:row:Chat"
+      ],
+      "captureAfter": "b",
+      "openA": false,
+      "openB": true,
+      "activeAfter": "b"
+    },
+    {
+      "name": "uninitialized title table leaves list empty",
+      "cold": true,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "a:clear"
+      ],
+      "captureAfter": "a",
+      "openA": true,
+      "openB": false,
+      "activeAfter": "a"
+    }
+  ]
+}

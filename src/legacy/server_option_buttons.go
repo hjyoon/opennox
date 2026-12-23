@@ -38,11 +38,11 @@ func handleServerOptionEvent_4585D0(event int, firstWord, secondWord uintptr) in
 // the control ID. GAME.EXE PE32 offset 0x5878B.
 func pressServerOptionButton_45878B(button *gui.Window) {
 	id := button.ID()
-	root := serverWindows.options
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
 	case serverOptionModeButtonID:
-		modes := serverOptionChild(root, serverOptionModeListID)
+		// 00458D7D reads the current options window after the sound call.
+		modes := serverOptionChild(serverWindows.options, serverOptionModeListID)
 		modes.SetHidden(false)
 		modes.Capture(true)
 		modes.ShowModal()

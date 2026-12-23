@@ -52,10 +52,10 @@ var (
 )
 
 const (
-	noxWorldMaxServers          = 2500
-	noxWorldStringsFile         = "C:\\NoxPost\\src\\client\\shell\\noxworld.c"
-	noxWorldInitialRefreshDelay = 1000   // milliseconds
-	noxWorldRefreshInterval     = 120000 // milliseconds
+	noxWorldMaxServers      = 2500
+	noxWorldStringsFile     = "C:\\NoxPost\\src\\client\\shell\\noxworld.c"
+	noxWorldRefreshDelay    = 1000   // milliseconds
+	noxWorldRefreshInterval = 120000 // milliseconds
 )
 
 type noxWorldDiscoverFunc func(context.Context, *slog.Logger) ([]discover.Server, error)
@@ -804,7 +804,7 @@ func (st *noxWorldNativeState) startSlideIn() {
 	// GAME.EXE 437AD8 creates the same vertical slide for both Games and Network.
 	st.anim = createMenuSlideAnimation_43C5B0(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.root.AddCleanup(st.freeAnimation)
-	st.nextRefresh = platformTicks() + noxWorldInitialRefreshDelay // GAME.EXE 438013
+	st.nextRefresh = platformTicks() + noxWorldRefreshDelay // GAME.EXE 438013
 }
 
 func (st *noxWorldNativeState) startSlideOut(done func()) {
@@ -1262,8 +1262,8 @@ func noxWorldBrowserInput_439D00(win *gui.Window, ev gui.WindowEvent) gui.Window
 	return nil
 }
 
-func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st := noxWorldNative; st != nil && st.inputBlocked() {
+func noxWorldWindowProc(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if st := noxWorldNative; st != nil && st.inputBlocked() && !isNoxWorldDialogChoice(win, ev) {
 		return gui.RawEventResp(1)
 	}
 	return handleNoxWorldBrowserMessage_439E70(ev)
@@ -1285,6 +1285,10 @@ func handleNoxWorldBrowserMessage_439E70(ev gui.WindowEvent) gui.WindowEventResp
 		// GAME.EXE 00439EE7 plays the button sound before dispatching the action.
 		legacy.Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundButtonPress, 100)
 		switch id {
+		case guiDialogOKID:
+			noxWorldJoinDialogOK()
+		case guiDialogCancelID:
+			noxWorldJoinDialogCancel()
 		case 10001: // Join selected game
 			if noxWorldNative != nil {
 				if err := noxWorldNative.joinSelected(); err != nil {

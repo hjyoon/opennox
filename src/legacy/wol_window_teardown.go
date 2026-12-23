@@ -5,7 +5,8 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func resetLobbyJoinState_43A920() {
+// ResetLobbyJoinState_43A920 restores focus and dismisses the dialog before clearing the join state.
+func ResetLobbyJoinState_43A920() {
 	GetClient().Cli().GUI.Focus(wolWindowStorage.root)
 	if MenuAnimationState_43BE30() == 0 || memmap.Uint32(0x5D4594, lobbyKeepDialogOnResetOffset_69B580) == 0 {
 		DismissActiveDialog_44A400()
@@ -28,7 +29,7 @@ func CloseLobbyBrowser_43A9D0() {
 		destroyClientWindow(win.root)
 	}
 	*win = wolWindowState{}
-	resetLobbyJoinState_43A920()
+	ResetLobbyJoinState_43A920()
 	GetClient().Cli().GUI.Focus(nil)
 	SetLobbyServerResultCount_69B584(0)
 	clearWOLServers(false)

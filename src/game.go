@@ -383,11 +383,6 @@ func startHostOrJoinFromLobby_43B4D0() {
 		noxServer.ai.setSoundFadeCutoff_501AC0(0)
 	} else {
 		legacy.ShowWOLConnectingDialog_43B630()
-		if noxWorldSelected != nil && legacy.LobbyJoinRequestPending_43B6D0() != 0 {
-			// The native browser owns password and Cancel while it is hidden.
-			modalDialogConfirm_69F0A0 = noxWorldJoinDialogOK
-			modalDialogCancel_69F09C = noxWorldJoinDialogCancel
-		}
 		startSelectedLobbyJoin()
 	}
 	legacy.ClearLobbyMapGeometry_49FF20()

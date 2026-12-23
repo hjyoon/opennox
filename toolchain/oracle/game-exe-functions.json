@@ -2667,6 +2667,13 @@
       "purpose": "Nox World controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons, list-mode selection, and ButtonPress before activation except for four scroll arrows"
     },
     {
+      "name": "cancelLobbyJoinDialog_43A07B",
+      "address": "0x0043A07B",
+      "size": 34,
+      "sha256": "847ece3cc6a542684ebcfb0bf19fbccb1770e1f1befeb66b54f382ea5bb28845",
+      "purpose": "Leaves the legacy Westwood match when applicable, resets the pending join, and reopens the server browser"
+    },
+    {
       "name": "submitLobbyJoinPassword_43A09D",
       "address": "0x0043A09D",
       "size": 69,
@@ -2686,6 +2693,13 @@
       "size": 34,
       "sha256": "50fbdcd4d981388dfd0b8aabb0e031b5c61970d41aeee1c5990e7aef2de2b78c",
       "purpose": "stores the full one-second deferred refresh deadline when the modal dialogue is dismissed"
+    },
+    {
+      "name": "resetLobbyJoinState_43A920",
+      "address": "0x0043A920",
+      "size": 86,
+      "sha256": "f946f93ff82403cac177fbdb833f224d3cc36bc08fac3cfacde9ede73aa406ec",
+      "purpose": "Offers focus to the browser, returns the Windows discovery loop to its prior mode, conditionally closes the modal, and clears the lobby join state and pending word"
     },
     {
       "name": "prepareWOLServerPostingHeadlessCounts_43AB6A",

@@ -37,6 +37,16 @@ func noxWorldPollJoin() bool {
 	return ok
 }
 
+// The retained browser still receives modal choices through 00449D04 and 00449D56.
+func isNoxWorldDialogChoice(owner *gui.Window, ev gui.WindowEvent) bool {
+	choice, ok := ev.(*WindowControlActivated)
+	if !ok || activeModalDialog_69F0A4 == nil || modalDialogOwner_69F0A8 != owner || choice.Control.Parent() != activeModalDialog_69F0A4 {
+		return false
+	}
+	id := choice.Control.ID()
+	return id == guiDialogOKID || id == guiDialogCancelID
+}
+
 func noxWorldJoinDialogOK() {
 	switch legacy.ClientJoinState_43AF80() {
 	case legacy.LobbyJoinEnteringPassword:
@@ -51,13 +61,20 @@ func noxWorldJoinDialogOK() {
 		setModalDialogFlags_449EA0(0)
 	case legacy.LobbyJoinResultShown:
 		noxWorldJoinDialogCancel()
+	case legacy.LobbyJoinUpdatePasswordButton:
+		// The Find control is hidden in OpenNox list mode.
+	default:
+		if st := noxWorldNative; st != nil && st.refreshDeferred {
+			// GAME.EXE 0043A1AC delays a refresh deferred by a modal notice.
+			st.refreshDeferred = false
+			st.nextRefresh = legacy.PlatformTicks() + noxWorldRefreshDelay
+		}
 	}
 }
 
 func noxWorldJoinDialogCancel() {
-	// GAME.EXE 43A07B closes the dialog and returns to the browser.
+	// GAME.EXE 0043A07B leaves the session, resets the join, and shows the browser.
 	noxClient.westwoodJoin.leave()
-	legacy.ResetLobbyJoin()
-	dismissActiveDialog_44A400()
+	legacy.ResetLobbyJoinState_43A920()
 	showServerBrowser_4379F0()
 }

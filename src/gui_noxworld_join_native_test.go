@@ -257,7 +257,8 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if want := []string{"title", "text", "buttons:7", "font:0"}; !reflect.DeepEqual(events, want) {
 			t.Fatalf("password service order=%v want=%v", events, want)
 		}
-		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil)
+		owner := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, noxWorldWindowProc)
+		root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, handleModalDialogEvent_449CA0)
 		for _, id := range []uint{4001, 4002, 4009, 4010, 4006, 4007, 4008} {
 			g.NewWindowRaw(root, gui.StatusEnabled|gui.StatusHidden, 0, 0, 10, 10, nil).SetID(id)
 		}
@@ -266,9 +267,9 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		text, free := alloc.CString16High("abcdefghXYZ")
 		defer free()
 		entry.DispatchWindowMessage(gui.AsWindowEvent(0x401E, uintptr(unsafe.Pointer(text)), 0))
-		activeModalDialog_69F0A4 = root
+		activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = root, owner
 		*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 7
-		noxWorldJoinDialogOK()
+		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(guiDialogOKID)})
 		if err := peer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 			t.Fatal(err)
 		}

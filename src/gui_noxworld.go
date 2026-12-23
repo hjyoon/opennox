@@ -30,6 +30,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -346,11 +347,12 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		}
 		seen[endpoint] = struct{}{}
 
-		name := srv.Name
-		if name == "" {
+		name := noxWorldTruncateServerName(srv.Name)
+		sortName := name
+		if srv.Name == "" {
 			name = endpoint.String()
+			sortName = noxWorldTruncateServerName(name)
 		}
-		name = noxWorldTruncateServerName(name)
 
 		record := noxWorldServerRecord(srv)
 		flags := record.Flags()
@@ -389,7 +391,7 @@ func noxWorldServerRows(servers []discover.Server, localize func(string) string)
 		rows = append(rows, noxWorldServerRow{
 			server:      srv,
 			name:        name,
-			nameSortKey: legacycrt.ASCIINameKey_407B00(name),
+			nameSortKey: legacycrt.ASCIINameKey_407B00(sortName),
 			players:     fmt.Sprintf("%d/%d", record.Players(), record.MaxPlayers()),
 			playerCount: record.CurrentPlayerCount,
 			mode:        mode,
@@ -740,10 +742,16 @@ func (st *noxWorldNativeState) host(quest bool) error {
 	return st.onHost(quest)
 }
 
-func noxWorldAddListLine(win *gui.Window, text string) {
+func noxWorldAddListLine(win *gui.Window, text string, measure func([]uint16) int) {
+	if win == nil {
+		return
+	}
 	cstr, free := alloc.CString16(text)
 	defer free()
-	win.DispatchWindowMessage(gui.AsWindowEvent(0x400D, uintptr(unsafe.Pointer(cstr)), 4))
+	if measure != nil {
+		legacy.ClipWOLRowLabel_43BC10(alloc.String16Units(cstr), 100, measure)
+	}
+	win.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListAddText, unsafe.Pointer(cstr), 4))
 }
 
 func (st *noxWorldNativeState) renderRows() {
@@ -753,10 +761,19 @@ func (st *noxWorldNativeState) renderRows() {
 	st.clearList()
 	// 0043B98F adds a space to the master list before filling the five columns.
 	spacer := &WindowListAddText{Text: " ", ColorIndex: 4}
+	var nameWidth func([]uint16) int
+	if names := st.columns[0]; names != nil {
+		if render := names.GUI().Render(); render != nil {
+			nameWidth = func(label []uint16) int {
+				return render.GetStringSizeWrappedUTF16(nil, label, 0, noxrender.TextPlain).X
+			}
+		}
+	}
 	for _, row := range st.rows {
 		st.list.DispatchWindowMessage(spacer)
-		for i, text := range [...]string{row.name, row.players, row.mode, row.ping, row.status} {
-			noxWorldAddListLine(st.columns[i], text)
+		noxWorldAddListLine(st.columns[0], row.name, nameWidth)
+		for i, text := range [...]string{row.players, row.mode, row.ping, row.status} {
+			noxWorldAddListLine(st.columns[i+1], text, nil)
 		}
 	}
 }

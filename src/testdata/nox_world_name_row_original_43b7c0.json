@@ -1,0 +1,73 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "widths": {
+    "W": 10,
+    "X": 1
+  },
+  "defaultWidth": 5,
+  "cases": [
+    {
+      "name": "visible name over width",
+      "input": "WWWWWWWWWX",
+      "ip": "192.0.2.1",
+      "port": 18590,
+      "output": "WWWWWWWWW",
+      "measurements": [
+        {
+          "text": "WWWWWWWWWX",
+          "width": 91
+        },
+        {
+          "text": "WWWWWWWWWX",
+          "width": 91
+        },
+        {
+          "text": "WWWWWWWWW",
+          "width": 90
+        }
+      ]
+    },
+    {
+      "name": "record truncates to 15 bytes",
+      "input": "abcdefghijklmnop",
+      "ip": "192.0.2.1",
+      "port": 18590,
+      "output": "abcdefghijklmno",
+      "measurements": [
+        {
+          "text": "abcdefghijklmno",
+          "width": 75
+        }
+      ]
+    },
+    {
+      "name": "unnamed room",
+      "input": "",
+      "ip": "255.255.255.255",
+      "port": 65535,
+      "output": "255.255.255.255:65",
+      "measurements": [
+        {
+          "text": "255.255.255.255:65535",
+          "width": 105
+        },
+        {
+          "text": "255.255.255.255:65535",
+          "width": 105
+        },
+        {
+          "text": "255.255.255.255:6553",
+          "width": 100
+        },
+        {
+          "text": "255.255.255.255:655",
+          "width": 95
+        },
+        {
+          "text": "255.255.255.255:65",
+          "width": 90
+        }
+      ]
+    }
+  ]
+}

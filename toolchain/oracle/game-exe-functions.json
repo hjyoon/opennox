@@ -2734,7 +2734,7 @@
       "address": "0x0043B7C0",
       "size": 1208,
       "sha256": "6720449ba230e8ee69529857595c03f931b3bd07a87e0482da1f53aefcf4a164",
-      "purpose": "Renders a server result. List mode inserts a UTF-16 space in the master before the five columns for name, player counts, mode, ping and status. PE32 file offset 0x03B7C0."
+      "purpose": "Renders a server result. List mode inserts a UTF-16 space in the master and lays out the five columns. The name column formats a missing name as address and port, then clips the default font text with a ten-pixel margin at 0043BC10. PE32 file offset 0x03B7C0."
     },
     {
       "name": "nox_gui_wol_newServerLine_43B7C0_padding",

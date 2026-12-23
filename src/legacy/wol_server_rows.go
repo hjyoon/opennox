@@ -37,13 +37,18 @@ func wolRowAddress(record *Nox_gui_server_ent_t) string {
 	return record.Addr() + ":" + strconv.Itoa(record.Port())
 }
 
-func shortenWOLRowName(text []uint16) {
-	for n := alloc.StrLenS(text); ; n-- {
-		width := clientRankTextWidth(&text[0], 0)
-		text[n] = 0
-		if width+5 <= 100 || n == 0 {
-			return
-		}
+// ClipWOLRowLabel_43BC10 shortens the UTF-16 units before the terminator in
+// a writable row label. GAME.EXE PE32 file offset 0x03BC10.
+func ClipWOLRowLabel_43BC10(text []uint16, columnWidth int, measure func([]uint16) int) {
+	limit := int(uint8(columnWidth)) - 10
+	if measure(text) <= limit {
+		return
+	}
+	// The first retry writes the existing terminator before measuring again.
+	for measure(text) > limit && len(text) != 0 {
+		end := len(text) - 1
+		text[end] = 0
+		text = text[:end]
 	}
 }
 
@@ -59,7 +64,10 @@ func wolAppendLANRow(record *Nox_gui_server_ent_t) {
 		label = wolRowAddress(record)
 	}
 	wolCopyBytesToWide(buffer[:], label)
-	shortenWOLRowName(buffer[:])
+	render := GetClient().R2()
+	ClipWOLRowLabel_43BC10(alloc.String16Units(text), 100, func(label []uint16) int {
+		return measureWrappedUTF16_43F840(render, nil, label, 0, noxrender.TextPlain).X
+	})
 	wolAppendListText(columns[0], text)
 
 	population := strconv.Itoa(record.Players()) + "/" + strconv.Itoa(record.MaxPlayers())

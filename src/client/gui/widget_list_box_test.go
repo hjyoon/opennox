@@ -461,7 +461,7 @@ func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	thumb.SetEnd(thumb.Offs().Add(thumb.Size()))
 	slider.DispatchWindowMessage(AsWindowEvent(0x400B, 0, 100))
 
-	if got := sliderTrackLength(slider); got != 90 {
+	if got := sliderTrackLength(slider, true); got != 90 {
 		t.Fatalf("track length = %d, want 90", got)
 	}
 	if got := thumb.Offs().Y; got != 90 {
@@ -492,7 +492,7 @@ func TestSliderDragUsesMovedThumbAndActualSize(t *testing.T) {
 	// A release may be the first event observed at the final mouse position.
 	// Synchronize from the already-moved thumb before sending completion.
 	thumb.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: cursorNearTop})
-	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
+	thumb.SetPos(image.Pt(0, sliderTrackLength(slider, true)))
 	thumb.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: cursorNearTop})
 	if got := sliderData(slider).Value; got != 0 {
 		t.Fatalf("value after release at bottom = %d, want 0", got)
@@ -536,8 +536,8 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	// first moves the draggable child, then the button forwards PRESSED to the
 	// slider. Keep the cursor off-center to catch unwanted drag jumps.
 	thumb := slider.LastChild()
-	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
-	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider)+1))
+	thumb.SetPos(image.Pt(0, sliderTrackLength(slider, true)))
+	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider, true)+1))
 	thumb.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: nearThumbTop})
 
 	if got := int(d.ScrollOffset); got != 51 {
@@ -546,7 +546,7 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	if got := sd.Value; got != sd.Min {
 		t.Fatalf("slider value after bottom drag = %d, want minimum %d", got, sd.Min)
 	}
-	if got, want := slider.LastChild().Offs().Y, sliderTrackLength(slider); got != want {
+	if got, want := slider.LastChild().Offs().Y, sliderTrackLength(slider, true); got != want {
 		t.Fatalf("thumb Y after bottom drag = %d, want %d", got, want)
 	}
 	thumbY := thumb.Offs().Y
@@ -612,7 +612,7 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	if sd == nil || sd.Max != 23 {
 		t.Fatalf("resized slider range = %+v, want maximum 23", sd)
 	}
-	if got := sliderTrackLength(slider); got != 60 {
+	if got := sliderTrackLength(slider, true); got != 60 {
 		t.Fatalf("resized slider track = %d, want 60", got)
 	}
 
@@ -635,14 +635,14 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	// Then drag the resized track to its lower endpoint. The list offset is
 	// clamped to content height while the thumb remains at the endpoint.
 	thumb := slider.LastChild()
-	thumb.SetPos(image.Pt(0, sliderTrackLength(slider)))
-	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider)+1))
+	thumb.SetPos(image.Pt(0, sliderTrackLength(slider, true)))
+	nearThumbTop := slider.GlobalPos().Add(image.Pt(slider.Size().X/2, sliderTrackLength(slider, true)+1))
 	thumb.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: nearThumbTop})
 	if got := d.ScrollOffset; got != 21 {
 		t.Fatalf("bottom offset after resize = %d, want 21", got)
 	}
-	if got := thumb.Offs().Y; got != sliderTrackLength(slider) {
-		t.Fatalf("thumb Y after resized drag = %d, want %d", got, sliderTrackLength(slider))
+	if got := thumb.Offs().Y; got != sliderTrackLength(slider, true) {
+		t.Fatalf("thumb Y after resized drag = %d, want %d", got, sliderTrackLength(slider, true))
 	}
 
 	parent.Destroy()

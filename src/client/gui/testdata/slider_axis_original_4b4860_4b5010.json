@@ -1,0 +1,436 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "size": [
+    91,
+    111
+  ],
+  "initialState": [
+    0,
+    100,
+    1056964608,
+    40
+  ],
+  "initialThumb": [
+    3,
+    4
+  ],
+  "cases": [
+    {
+      "name": "horizontal left",
+      "style": 16,
+      "styleAfter": 8,
+      "input": true,
+      "event": 21,
+      "args": [
+        203,
+        2
+      ],
+      "callback": "004b4860",
+      "state": [
+        0,
+        100,
+        1056964608,
+        42
+      ],
+      "thumb": [
+        21,
+        0
+      ],
+      "notifications": [
+        [
+          16393,
+          42,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "horizontal right",
+      "style": 16,
+      "styleAfter": 8,
+      "input": true,
+      "event": 21,
+      "args": [
+        205,
+        2
+      ],
+      "callback": "004b4860",
+      "state": [
+        0,
+        100,
+        1056964608,
+        38
+      ],
+      "thumb": [
+        19,
+        0
+      ],
+      "notifications": [
+        [
+          16393,
+          38,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "horizontal up",
+      "style": 16,
+      "styleAfter": 8,
+      "input": true,
+      "event": 21,
+      "args": [
+        200,
+        2
+      ],
+      "callback": "004b4860",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": []
+    },
+    {
+      "name": "horizontal down",
+      "style": 16,
+      "styleAfter": 8,
+      "input": true,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "callback": "004b4860",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": []
+    },
+    {
+      "name": "horizontal set value",
+      "style": 16,
+      "styleAfter": 8,
+      "input": false,
+      "event": 16394,
+      "args": [
+        60,
+        0
+      ],
+      "callback": "004b5010",
+      "state": [
+        0,
+        100,
+        1056964608,
+        60
+      ],
+      "thumb": [
+        30,
+        0
+      ],
+      "notifications": []
+    },
+    {
+      "name": "horizontal set range",
+      "style": 16,
+      "styleAfter": 8,
+      "input": false,
+      "event": 16395,
+      "args": [
+        5,
+        37
+      ],
+      "callback": "004b5010",
+      "state": [
+        5,
+        37,
+        1075970048,
+        5
+      ],
+      "thumb": [
+        0,
+        0
+      ],
+      "notifications": []
+    },
+    {
+      "name": "horizontal track held",
+      "style": 16,
+      "styleAfter": 8,
+      "input": false,
+      "event": 16384,
+      "args": [
+        0,
+        2228241
+      ],
+      "callback": "004b5010",
+      "state": [
+        0,
+        100,
+        1056964608,
+        34
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": [
+        [
+          16393,
+          34,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "horizontal activate",
+      "style": 16,
+      "styleAfter": 8,
+      "input": false,
+      "event": 16391,
+      "args": [
+        0,
+        0
+      ],
+      "callback": "004b5010",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": []
+    },
+    {
+      "name": "vertical left",
+      "style": 8,
+      "styleAfter": 16,
+      "input": true,
+      "event": 21,
+      "args": [
+        203,
+        2
+      ],
+      "callback": "004b4ba0",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": []
+    },
+    {
+      "name": "vertical right",
+      "style": 8,
+      "styleAfter": 16,
+      "input": true,
+      "event": 21,
+      "args": [
+        205,
+        2
+      ],
+      "callback": "004b4ba0",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": []
+    },
+    {
+      "name": "vertical up",
+      "style": 8,
+      "styleAfter": 16,
+      "input": true,
+      "event": 21,
+      "args": [
+        200,
+        2
+      ],
+      "callback": "004b4ba0",
+      "state": [
+        0,
+        100,
+        1056964608,
+        42
+      ],
+      "thumb": [
+        0,
+        29
+      ],
+      "notifications": [
+        [
+          16393,
+          42,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "vertical down",
+      "style": 8,
+      "styleAfter": 16,
+      "input": true,
+      "event": 21,
+      "args": [
+        208,
+        2
+      ],
+      "callback": "004b4ba0",
+      "state": [
+        0,
+        100,
+        1056964608,
+        38
+      ],
+      "thumb": [
+        0,
+        31
+      ],
+      "notifications": [
+        [
+          16393,
+          38,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "vertical set value",
+      "style": 8,
+      "styleAfter": 16,
+      "input": false,
+      "event": 16394,
+      "args": [
+        60,
+        0
+      ],
+      "callback": "004b5320",
+      "state": [
+        0,
+        100,
+        1056964608,
+        60
+      ],
+      "thumb": [
+        0,
+        20
+      ],
+      "notifications": []
+    },
+    {
+      "name": "vertical set range",
+      "style": 8,
+      "styleAfter": 16,
+      "input": false,
+      "event": 16395,
+      "args": [
+        5,
+        37
+      ],
+      "callback": "004b5320",
+      "state": [
+        5,
+        37,
+        1078591488,
+        5
+      ],
+      "thumb": [
+        0,
+        101
+      ],
+      "notifications": []
+    },
+    {
+      "name": "vertical track held",
+      "style": 8,
+      "styleAfter": 16,
+      "input": false,
+      "event": 16384,
+      "args": [
+        0,
+        2228241
+      ],
+      "callback": "004b5320",
+      "state": [
+        0,
+        100,
+        1056964608,
+        32
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": [
+        [
+          16393,
+          32,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "vertical activate",
+      "style": 8,
+      "styleAfter": 16,
+      "input": false,
+      "event": 16391,
+      "args": [
+        0,
+        0
+      ],
+      "callback": "004b5320",
+      "state": [
+        0,
+        100,
+        1056964608,
+        40
+      ],
+      "thumb": [
+        3,
+        4
+      ],
+      "notifications": [
+        [
+          16396,
+          40,
+          3,
+          4
+        ]
+      ]
+    }
+  ]
+}

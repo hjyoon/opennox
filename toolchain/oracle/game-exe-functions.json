@@ -11491,7 +11491,7 @@
       "address": "0x004B4860",
       "size": 832,
       "sha256": "cb2153e2b092fb65f3003b50ce6d7acd0d11dc1b2f179e69790387cd94496e4a",
-      "purpose": "Handles horizontal input using the event and key tables. Scene pointers stay native-width in Go. PE32 file offset 0x0B4860."
+      "purpose": "Handles horizontal input using the event and key tables. Its direction comes from the installed callback even when the draw style changes. Scene pointers stay native-width in Go. PE32 file offset 0x0B4860."
     },
     {
       "name": "handleHorizontalSliderMouseTracking_4B4889",
@@ -11519,7 +11519,7 @@
       "address": "0x004B4BA0",
       "size": 832,
       "sha256": "8e4c00d41a173f212df4afccd34604b63af2bc01ef84b8ec01c07acfac3abeb4",
-      "purpose": "Handles vertical input using the event and key tables. Scene pointers stay native-width in Go. PE32 file offset 0x0B4BA0."
+      "purpose": "Handles vertical input using the event and key tables. Its direction comes from the installed callback even when the draw style changes. Scene pointers stay native-width in Go. PE32 file offset 0x0B4BA0."
     },
     {
       "name": "handleVerticalSliderMouseTracking_4B4BC9",
@@ -11568,7 +11568,7 @@
       "address": "0x004B5010",
       "size": 396,
       "sha256": "5ba303b55c983fbca6e081715f672fa49c710584478c3f84c9d221e94c20f6b8",
-      "purpose": "Handles horizontal slider range, signed value changes, focus and track messages. PE32 file offset 0x0B5010."
+      "purpose": "Handles slider range, signed value changes, focus and track messages along the horizontal axis fixed by the constructor. PE32 file offset 0x0B5010."
     },
     {
       "name": "handleHorizontalSliderFocus_4B5038",
@@ -11645,7 +11645,7 @@
       "address": "0x004B5320",
       "size": 469,
       "sha256": "1148f75902ffc18dc0e4e9c7091ad20efe208fdffe724bb8c4f3ae22bf861239",
-      "purpose": "Handles vertical slider range, signed values, focus, commits and track messages. PE32 file offset 0x0B5320."
+      "purpose": "Handles slider range, signed values, focus, commits and track messages along the vertical axis fixed by the constructor. PE32 file offset 0x0B5320."
     },
     {
       "name": "evaluateVerticalSliderTrack_4B535B",

@@ -63,8 +63,8 @@ func TestControlFocusAgainstGameEXE(t *testing.T) {
 		"radio":             {proc: RadioButtonProcPre},
 		"entry":             {EntryFieldProcPre, &EntryFieldData{}},
 		"list":              {handleListBoxWindowMessage_4A30D0, &ScrollListBoxData{}},
-		"slider-horizontal": {handleSliderWindowMessage_4B5010, &SliderData{}},
-		"slider-vertical":   {handleSliderWindowMessage_4B5010, &SliderData{}},
+		"slider-horizontal": {sliderWindowMessageFunc_4B5010(false), &SliderData{}},
+		"slider-vertical":   {sliderWindowMessageFunc_4B5010(true), &SliderData{}},
 	}
 	g := New(nil)
 	defer func() { g.DestroyAll(); g.alloc.Free() }()

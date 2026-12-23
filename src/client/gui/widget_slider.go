@@ -30,12 +30,15 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 	if g == nil || draw == nil || options == nil || (!draw.Style.IsVertSlider() && !draw.Style.IsHorizSlider()) {
 		return nil
 	}
-	win := g.NewWindowRaw(parent, status|StatusTabStop, x, y, width, height, handleSliderWindowMessage_4B5010)
+	// GAME.EXE 004B4EE0 binds horizontal or vertical handlers at creation.
+	vertical := !draw.Style.IsHorizSlider()
+	win := g.NewWindowRaw(parent, status|StatusTabStop, x, y, width, height, sliderWindowMessageFunc_4B5010(vertical))
 	if win == nil {
 		return nil
 	}
-	vertical := !draw.Style.IsHorizSlider()
-	win.SetAllFuncs(sliderInput, sliderTrackDrawFunc_4B51A0(win.Flags, vertical), nil)
+	win.SetAllFuncs(func(win *Window, event WindowEvent) WindowEventResp {
+		return handleSliderInputEvent_4B4860(win, event, vertical)
+	}, sliderTrackDrawFunc_4B51A0(win.Flags, vertical), nil)
 	if draw.Window == nil {
 		draw.Window = win
 	}
@@ -60,11 +63,11 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 			release()
 		}
 	})
-	if sliderUsesLiveThumbTravel(win) {
+	if sliderUsesLiveThumbTravel(win, vertical) {
 		if int32(state.Value) < int32(state.Min) || int32(state.Value) > int32(state.Max) {
 			state.Value = state.Min
 		}
-		sliderRecalculate(win)
+		sliderRecalculate(win, vertical)
 	}
 	return win
 }
@@ -112,15 +115,7 @@ func sliderData(win *Window) *SliderData {
 	return (*SliderData)(win.WidgetData)
 }
 
-func sliderVertical(win *Window) bool {
-	if win == nil {
-		return false
-	}
-	style := win.DrawData().Style
-	return style.IsVertSlider() && !style.IsHorizSlider()
-}
-
-func sliderTrackLength(win *Window) int {
+func sliderTrackLength(win *Window, vertical bool) int {
 	if win == nil {
 		return 0
 	}
@@ -128,21 +123,21 @@ func sliderTrackLength(win *Window) int {
 	if thumb := win.LastChild(); thumb != nil {
 		thumbSize = thumb.Size()
 	}
-	if sliderVertical(win) {
+	if vertical {
 		return max(win.Size().Y-thumbSize.Y, 0)
 	}
 	return max(win.Size().X-thumbSize.X, 0)
 }
 
-func sliderUpdateScale(win *Window, d *SliderData) {
+func sliderUpdateScale(win *Window, d *SliderData, vertical bool) {
 	step := float32(0)
 	if d.Max != d.Min {
-		step = float32(sliderTrackLength(win)) / float32(d.Max-d.Min)
+		step = float32(sliderTrackLength(win, vertical)) / float32(d.Max-d.Min)
 	}
 	d.PixelsPerValueBits = math.Float32bits(step)
 }
 
-func sliderRecalculate(win *Window) {
+func sliderRecalculate(win *Window, vertical bool) {
 	d := sliderData(win)
 	if d == nil {
 		return
@@ -151,17 +146,17 @@ func sliderRecalculate(win *Window) {
 		d.Max = d.Min
 	}
 	d.Value = uint32(min(max(int32(d.Value), int32(d.Min)), int32(d.Max)))
-	sliderUpdateScale(win, d)
-	sliderPositionThumb(win)
+	sliderUpdateScale(win, d, vertical)
+	sliderPositionThumb(win, vertical)
 }
 
-func sliderUsesLiveThumbTravel(win *Window) bool {
+func sliderUsesLiveThumbTravel(win *Window, vertical bool) bool {
 	// The scroll list and resized thumbs use their current movement area.
 	if owner := win.DrawData().Window; owner != nil && owner.DrawData().Style.IsScrollListBox() {
 		return true
 	}
 	if thumb := win.LastChild(); thumb != nil {
-		if sliderVertical(win) {
+		if vertical {
 			return thumb.Size().Y != 10
 		}
 		return thumb.Size().X != 10
@@ -178,8 +173,8 @@ func SetSliderValue_4B5167(win *Window, vertical, liveThumbTravel bool, value in
 	}
 	state.Value = uint32(value)
 	if liveThumbTravel {
-		sliderUpdateScale(win, state)
-		sliderPositionThumb(win)
+		sliderUpdateScale(win, state, vertical)
+		sliderPositionThumb(win, vertical)
 		return
 	}
 	if vertical {
@@ -198,7 +193,7 @@ func SetSliderRange_4B5124(win *Window, vertical, liveThumbTravel bool, minimum,
 	}
 	state.Min, state.Max, state.Value = uint32(minimum), uint32(maximum), uint32(minimum)
 	if liveThumbTravel {
-		sliderRecalculate(win)
+		sliderRecalculate(win, vertical)
 		return
 	}
 	travel := int32(win.Size().X) - 10
@@ -240,7 +235,7 @@ func setSliderThumbAxisOffset(win *Window, vertical bool, offset int32) {
 	thumb.SetPos(image.Pt(int(x), int(y)))
 }
 
-func sliderPositionThumb(win *Window) {
+func sliderPositionThumb(win *Window, vertical bool) {
 	d := sliderData(win)
 	if d == nil {
 		return
@@ -250,12 +245,12 @@ func sliderPositionThumb(win *Window) {
 		return
 	}
 	step := math.Float32frombits(d.PixelsPerValueBits)
-	if sliderVertical(win) {
+	if vertical {
 		y := int(math.Round(float64(float32(d.Max-d.Value) * step)))
-		thumb.SetPos(image.Pt(0, min(max(y, 0), sliderTrackLength(win))))
+		thumb.SetPos(image.Pt(0, min(max(y, 0), sliderTrackLength(win, vertical))))
 	} else {
 		x := int(math.Round(float64(float32(d.Value-d.Min) * step)))
-		thumb.SetPos(image.Pt(min(max(x, 0), sliderTrackLength(win)), 0))
+		thumb.SetPos(image.Pt(min(max(x, 0), sliderTrackLength(win, vertical)), 0))
 	}
 }
 
@@ -263,7 +258,7 @@ func notifySliderOwner(win *Window, event WindowEvent) {
 	win.DrawData().Window.DispatchWindowMessage(event)
 }
 
-func sliderSetValue(win *Window, value uint32, notify bool) {
+func sliderSetValue(win *Window, vertical bool, value uint32, notify bool) {
 	d := sliderData(win)
 	if d == nil {
 		return
@@ -272,14 +267,14 @@ func sliderSetValue(win *Window, value uint32, notify bool) {
 		d.Max = d.Min
 	}
 	d.Value = uint32(min(max(int32(value), int32(d.Min)), int32(d.Max)))
-	sliderUpdateScale(win, d)
-	sliderPositionThumb(win)
+	sliderUpdateScale(win, d, vertical)
+	sliderPositionThumb(win, vertical)
 	if notify {
 		notifySliderOwner(win, AsWindowPointerEvent(EventSliderChanged, win.C(), uintptr(d.Value)))
 	}
 }
 
-func sliderValueAt(win *Window, pos image.Point) uint32 {
+func sliderValueAt(win *Window, vertical bool, pos image.Point) uint32 {
 	d := sliderData(win)
 	if d == nil {
 		return 0
@@ -290,31 +285,31 @@ func sliderValueAt(win *Window, pos image.Point) uint32 {
 	}
 	global := win.GlobalPos()
 	coord := pos.X - global.X - thumbSize.X/2
-	if sliderVertical(win) {
+	if vertical {
 		coord = pos.Y - global.Y - thumbSize.Y/2
 	}
-	return sliderValueForOffset(win, coord)
+	return sliderValueForOffset(win, vertical, coord)
 }
 
-func sliderValueForOffset(win *Window, offset int) uint32 {
+func sliderValueForOffset(win *Window, vertical bool, offset int) uint32 {
 	d := sliderData(win)
 	if d == nil {
 		return 0
 	}
-	track := sliderTrackLength(win)
+	track := sliderTrackLength(win, vertical)
 	if track <= 0 || int32(d.Max) <= int32(d.Min) {
 		return d.Min
 	}
 	offset = min(max(offset, 0), track)
 	rng := uint64(d.Max - d.Min)
 	delta := uint32((uint64(offset)*rng + uint64(track)/2) / uint64(track))
-	if sliderVertical(win) {
+	if vertical {
 		return d.Max - delta
 	}
 	return d.Min + delta
 }
 
-func sliderValueFromThumb(win *Window) uint32 {
+func sliderValueFromThumb(win *Window, vertical bool) uint32 {
 	thumb := win.LastChild()
 	if thumb == nil {
 		if d := sliderData(win); d != nil {
@@ -323,10 +318,10 @@ func sliderValueFromThumb(win *Window) uint32 {
 		return 0
 	}
 	offset := thumb.Offs().X
-	if sliderVertical(win) {
+	if vertical {
 		offset = thumb.Offs().Y
 	}
-	return sliderValueForOffset(win, offset)
+	return sliderValueForOffset(win, vertical, offset)
 }
 
 func sliderEventFromThumb(win *Window, ptr uintptr) bool {
@@ -334,9 +329,15 @@ func sliderEventFromThumb(win *Window, ptr uintptr) bool {
 	return thumb != nil && ptr == uintptr(thumb.C())
 }
 
-// handleSliderWindowMessage_4B5010 handles the PE32 window messages at
-// 0x0B5010 and 0x0B5320.
-func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent) WindowEventResp {
+// sliderWindowMessageFunc_4B5010 binds the PE32 message handler at
+// file offset 0x0B5010 or 0x0B5320.
+func sliderWindowMessageFunc_4B5010(vertical bool) WindowFunc {
+	return func(win *Window, event WindowEvent) WindowEventResp {
+		return handleSliderWindowMessage_4B5010(win, event, vertical)
+	}
+}
+
+func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent, vertical bool) WindowEventResp {
 	state := sliderData(win)
 	if state == nil {
 		return RawEventResp(0)
@@ -353,39 +354,39 @@ func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent) WindowEven
 		return HandleSliderFocus_4B5038(win, uint32(firstWord))
 	case EventControlHeld:
 		if sliderEventFromThumb(win, firstWord) {
-			sliderSetValue(win, sliderValueFromThumb(win), true)
-		} else if sliderUsesLiveThumbTravel(win) {
+			sliderSetValue(win, vertical, sliderValueFromThumb(win, vertical), true)
+		} else if sliderUsesLiveThumbTravel(win, vertical) {
 			cursor := image.Pt(int(uint16(secondWord)), int(uint16(secondWord>>16)))
-			sliderSetValue(win, sliderValueAt(win, cursor), true)
+			sliderSetValue(win, vertical, sliderValueAt(win, vertical, cursor), true)
 		} else {
-			HandleSliderTrackPosition_4B507B(win, sliderVertical(win), uint32(secondWord))
+			HandleSliderTrackPosition_4B507B(win, vertical, uint32(secondWord))
 		}
 	case EventControlActivated:
 		if sliderEventFromThumb(win, firstWord) {
-			sliderSetValue(win, sliderValueFromThumb(win), false)
+			sliderSetValue(win, vertical, sliderValueFromThumb(win, vertical), false)
 		}
-		if sliderVertical(win) {
+		if vertical {
 			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(state.Value)))
 		}
 	case EventSliderSetValue:
 		_, alignedByList := event.(listBoxSliderAlignment)
-		SetSliderValue_4B5167(win, sliderVertical(win), !alignedByList && sliderUsesLiveThumbTravel(win), int32(firstWord))
+		SetSliderValue_4B5167(win, vertical, !alignedByList && sliderUsesLiveThumbTravel(win, vertical), int32(firstWord))
 	case EventSliderSetRange:
-		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord), int32(secondWord))
+		SetSliderRange_4B5124(win, vertical, sliderUsesLiveThumbTravel(win, vertical), int32(firstWord), int32(secondWord))
 	case EventWindowResized:
 		// SetSize updates the bounds before this notification. Recompute the
 		// scale so resized tracks keep mapping their full range to both ends.
-		sliderRecalculate(win)
+		sliderRecalculate(win, vertical)
 	}
 	return RawEventResp(0)
 }
 
-func sliderInput(win *Window, event WindowEvent) WindowEventResp {
+func handleSliderInputEvent_4B4860(win *Window, event WindowEvent, vertical bool) WindowEventResp {
 	if event == nil {
 		return RawEventResp(0)
 	}
 	firstWord, secondWord := event.EventArgsC()
-	return HandleSliderInput_4B4860(win, sliderVertical(win), uint32(event.EventCode()), uint32(firstWord), uint32(secondWord))
+	return HandleSliderInput_4B4860(win, vertical, uint32(event.EventCode()), uint32(firstWord), uint32(secondWord))
 }
 
 // HandleSliderFocus_4B5038 sets the focus bit and notifies the draw owner.

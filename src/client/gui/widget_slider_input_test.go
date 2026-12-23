@@ -1,14 +1,97 @@
 package gui
 
 import (
+	"encoding/json"
 	"image"
 	"math"
+	"os"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/client/input"
 )
+
+func TestSliderInputAndMessagesKeepOriginalAxis4B4860(t *testing.T) {
+	// Only the owner message boundary was replaced in the original callbacks.
+	var fixture struct {
+		GameExeSHA256      string
+		Size, InitialThumb [2]int
+		InitialState       [4]uint32
+		Cases              []struct {
+			Name, Callback    string
+			Style, StyleAfter StyleFlags
+			Input             bool
+			Event             int
+			Args              [2]uint32
+			State             [4]uint32
+			Thumb             [2]int
+			Notifications     [][4]int
+		}
+	}
+	raw, err := os.ReadFile("testdata/slider_axis_original_4b4860_4b5010.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) == 0 {
+		t.Fatal("missing original slider input cases")
+	}
+
+	g := New(nil)
+	t.Cleanup(g.alloc.Free)
+	t.Cleanup(g.DestroyAll)
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			var win *Window
+			var notifications [][4]int
+			owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 200, func(_ *Window, event WindowEvent) WindowEventResp {
+				code := event.EventCode()
+				if code == EventSliderChanged || code == EventSliderCommitted {
+					pointer, value := event.EventArgsC()
+					if pointer != uintptr(win.C()) {
+						t.Errorf("owner received %#x for slider %p", pointer, win.C())
+					}
+					pos := win.LastChild().Offs()
+					notifications = append(notifications, [4]int{code, int(value), pos.X, pos.Y})
+				}
+				return nil
+			})
+			defer func() { owner.Destroy(); g.FreeDestroyed() }()
+			draw := WindowData{Window: owner, Style: tc.Style}
+			win = NewSliderRaw(g, owner, StatusEnabled, 0, 0, fixture.Size[0], fixture.Size[1], &draw, &SliderData{})
+			if win == nil || win.LastChild() == nil {
+				t.Fatal("slider constructor failed")
+			}
+			state := sliderData(win)
+			initial := fixture.InitialState
+			*state = SliderData{Min: initial[0], Max: initial[1], PixelsPerValueBits: initial[2], Value: initial[3]}
+			win.LastChild().SetPos(image.Pt(fixture.InitialThumb[0], fixture.InitialThumb[1]))
+			win.DrawData().Style = tc.StyleAfter
+			event := AsWindowEvent(tc.Event, uintptr(tc.Args[0]), uintptr(tc.Args[1]))
+			if tc.Input {
+				if got := EventRespInt(win.DispatchInputEvent(event)); got != 1 {
+					t.Errorf("input returned %d, want 1 from %s", got, tc.Callback)
+				}
+			} else {
+				win.DispatchWindowMessage(event)
+			}
+			if got := [4]uint32{state.Min, state.Max, state.PixelsPerValueBits, state.Value}; got != tc.State {
+				t.Errorf("range, ratio and value are %v, want %v from %s", got, tc.State, tc.Callback)
+			}
+			if got := win.LastChild().Offs(); got != image.Pt(tc.Thumb[0], tc.Thumb[1]) {
+				t.Errorf("thumb at %v, want %v from %s", got, tc.Thumb, tc.Callback)
+			}
+			if !slices.Equal(notifications, tc.Notifications) {
+				t.Errorf("owner notifications %v, want %v from %s", notifications, tc.Notifications, tc.Callback)
+			}
+		})
+	}
+}
 
 func TestSliderKeyNotifiesOwnerBeforeMovingThumb(t *testing.T) {
 	g := New(nil)

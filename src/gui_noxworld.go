@@ -837,11 +837,20 @@ func (st *noxWorldNativeState) resumeSlideIn_43823C() {
 }
 
 func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
-	noxWorldClearSelectedServer()
 	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	noxServer.setQuestModeSelection_4D6F60(0)
 	legacy.SetQuestJoinSelection_4D6F80(0)
 	st.resumeSlideIn_43823C()
+	hasSelectedRoom := st.selected >= 0 && st.selected < len(st.rows) &&
+		noxWorldSelected != nil && legacy.SelectedLobbyPort_43B320() != 0
+	if hasSelectedRoom {
+		// The original shows the retained details at 00438280 without stacking them again.
+		if st.info.ShowModal() != 0 {
+			st.info.Show()
+		}
+	} else {
+		st.clearSelection()
+	}
 	noxServer.SetUpdateFunc2(noxWorldPoll)
 	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)

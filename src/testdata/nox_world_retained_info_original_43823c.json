@@ -1,0 +1,101 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "valid room and pointer over details",
+      "origin": [
+        150,
+        90
+      ],
+      "pointer": [
+        212,
+        134
+      ],
+      "originalPort": 18590,
+      "resumed": {
+        "hidden": false,
+        "port": 18590,
+        "stacked": false,
+        "joinPending": 0
+      },
+      "drawn": {
+        "hidden": false,
+        "port": 18590,
+        "stacked": false,
+        "joinPending": 0
+      }
+    },
+    {
+      "name": "valid room and pointer outside details",
+      "origin": [
+        150,
+        90
+      ],
+      "pointer": [
+        420,
+        370
+      ],
+      "originalPort": 18590,
+      "resumed": {
+        "hidden": false,
+        "port": 18590,
+        "stacked": false,
+        "joinPending": 0
+      },
+      "drawn": {
+        "hidden": true,
+        "port": 0,
+        "stacked": false,
+        "joinPending": 0
+      }
+    },
+    {
+      "name": "empty details and pointer over its original origin",
+      "origin": [
+        0,
+        0
+      ],
+      "pointer": [
+        12,
+        6
+      ],
+      "originalPort": 0,
+      "resumed": {
+        "hidden": false,
+        "port": 0,
+        "stacked": false,
+        "joinPending": 0
+      },
+      "drawn": {
+        "hidden": false,
+        "port": 0,
+        "stacked": false,
+        "joinPending": 0
+      }
+    },
+    {
+      "name": "empty details and pointer outside its original origin",
+      "origin": [
+        0,
+        0
+      ],
+      "pointer": [
+        420,
+        370
+      ],
+      "originalPort": 0,
+      "resumed": {
+        "hidden": false,
+        "port": 0,
+        "stacked": false,
+        "joinPending": 0
+      },
+      "drawn": {
+        "hidden": true,
+        "port": 0,
+        "stacked": false,
+        "joinPending": 0
+      }
+    }
+  ]
+}

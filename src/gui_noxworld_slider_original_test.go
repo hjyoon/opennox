@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"encoding/json"
-	"image"
 	"os"
 	"slices"
 	"testing"
@@ -30,7 +29,6 @@ func newNoxWorldScrollbarTestState(t *testing.T, rowCapacity, viewport int) *nox
 	st.slider = gui.NewSliderRaw(g, st.list, gui.StatusEnabled, 0, 0, 16, 57,
 		&gui.WindowData{Style: gui.StyleVertSlider, Window: st.root}, &gui.SliderData{Max: 61})
 	st.slider.SetID(10053)
-	st.slider.LastChild().SetSize(image.Pt(16, 12))
 	newArrow := func(id uint) *gui.Window {
 		button := gui.NewButtonRaw(g, st.list, gui.StatusEnabled|gui.StatusNoFocus, 0, 0, 10, 10,
 			&gui.WindowData{Style: gui.StylePushButton | gui.StyleMouseTrack})
@@ -38,7 +36,7 @@ func newNoxWorldScrollbarTestState(t *testing.T, rowCapacity, viewport int) *nox
 		return button
 	}
 	st.up, st.down = newArrow(10043), newArrow(10044)
-	st.bindGameListArrows()
+	st.bindGameListControls_437F09()
 	st.bindGameListScrollbar(st.list)
 	for i := range st.columns {
 		st.columns[i] = newList(st.list, uint(10038+i))
@@ -109,7 +107,7 @@ func TestNoxWorldSliderSyncMatchesOriginal439050(t *testing.T) {
 				return gui.RawEventResp(0)
 			})
 
-			response := gui.EventRespInt(st.root.DispatchWindowMessage(&WindowSliderChanged{Slider: st.slider, Value: tc.Value}))
+			response := gui.EventRespInt(st.slider.DrawData().Window.DispatchWindowMessage(&WindowSliderChanged{Slider: st.slider, Value: tc.Value}))
 			if response != tc.Response || !slices.Equal(messages, tc.Messages) {
 				t.Errorf("response %d and row messages %v, want %d and %v", response, messages, tc.Response, tc.Messages)
 			}

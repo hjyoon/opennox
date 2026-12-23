@@ -488,11 +488,10 @@ func newNoxWorldNativeState(win *gui.Window, online bool) *noxWorldNativeState {
 		col.DrawData().Window = win
 		st.bindGameListScrollbar(col)
 	}
+	st.bindGameListControls_437F09()
 	// The browser starts with an empty list and a shared zero-range slider.
 	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
 	st.list.SetInputProc(st.listInput)
-	st.slider.DrawData().Window = win
-	st.bindGameListArrows()
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.infoUp})
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.infoDown})
 	st.infoList.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.infoSlider.C(), 0))
@@ -541,26 +540,36 @@ func (st *noxWorldNativeState) bindGameListScrollbar(list *gui.Window) {
 	list.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
 }
 
-func (st *noxWorldNativeState) bindGameListArrows() {
+func (st *noxWorldNativeState) bindGameListControls_437F09() {
 	st.list.SetMessageProc(st.gameListMessage_439050)
+	st.slider.DrawData().Window = st.list
 	for _, arrow := range [2]*gui.Window{st.up, st.down} {
 		arrow.DrawData().Window = st.list
 		arrow.SetInputProc(st.gameListArrowInput)
+	}
+	if thumb := st.slider.LastChild(); thumb != nil {
+		// 00437F3A writes the size. Slider motion later recomputes the bounds.
+		thumb.SizeVal = image.Pt(16, 12)
+		thumb.DrawData().SetImagePoint(image.Pt(0, -15))
 	}
 }
 
 func (st *noxWorldNativeState) gameListMessage_439050(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	code := ev.EventCode()
-	if (code == gui.EventControlHeld || code == gui.EventControlActivated) && st.inputBlocked() {
+	if (code == gui.EventControlHeld || code == gui.EventControlActivated || code == gui.EventSliderChanged) && st.inputBlocked() {
 		return gui.RawEventResp(1)
 	}
-	if held, ok := ev.(*WindowControlHeld); ok && held.Control != nil &&
-		(held.Control == win.ChildByID(10043) || held.Control == win.ChildByID(10044)) {
-		// 00439157 repeats into the columns with a zero mouse-position word.
-		repeat := &WindowControlHeld{Control: held.Control}
-		for i := range st.columns {
-			st.columns[i].DispatchWindowMessage(repeat)
+	switch ev := ev.(type) {
+	case *WindowControlHeld:
+		if ev.Control != nil && (ev.Control == win.ChildByID(10043) || ev.Control == win.ChildByID(10044)) {
+			// 00439157 repeats into the columns with a zero mouse-position word.
+			repeat := &WindowControlHeld{Control: ev.Control}
+			for i := range st.columns {
+				st.columns[i].DispatchWindowMessage(repeat)
+			}
 		}
+	case *WindowSliderChanged:
+		return st.syncGameListScroll_4390A9(win, ev)
 	}
 	return gui.ScrollListBoxProcPre(win, ev)
 }
@@ -740,19 +749,16 @@ func (st *noxWorldNativeState) renderRows() {
 	}
 }
 
-func (st *noxWorldNativeState) syncGameListScroll_4390A9(ev *WindowSliderChanged) gui.WindowEventResp {
-	if st.list == nil {
-		return nil
-	}
-	data := (*gui.ScrollListBoxData)(st.list.WidgetData)
-	st.list.DispatchWindowMessage(ev)
+func (st *noxWorldNativeState) syncGameListScroll_4390A9(win *gui.Window, ev *WindowSliderChanged) gui.WindowEventResp {
+	data := (*gui.ScrollListBoxData)(win.WidgetData)
+	gui.ScrollListBoxProcPre(win, ev)
 	row := gui.FirstVisibleListRow_4A4800(data)
 	alignColumn := gui.AsWindowEvent(gui.EventListScrollToRow, uintptr(row), 0)
 	for i := range st.columns {
 		st.columns[i].DispatchWindowMessage(alignColumn)
 	}
 	// The columns share the slider. The final master dispatch restores its range.
-	return st.list.DispatchWindowMessage(ev)
+	return gui.ScrollListBoxProcPre(win, ev)
 }
 
 func (st *noxWorldNativeState) startSlideIn() {
@@ -1243,12 +1249,8 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		}
 		return gui.RawEventResp(1)
 	case *WindowSliderChanged:
-		if st := noxWorldNative; st != nil {
-			if ev.Slider != nil && ev.Slider.ID() == 10032 {
-				st.infoList.DispatchWindowMessage(ev)
-			} else {
-				return st.syncGameListScroll_4390A9(ev)
-			}
+		if st := noxWorldNative; st != nil && ev.Slider != nil && ev.Slider.ID() == 10032 {
+			st.infoList.DispatchWindowMessage(ev)
 		}
 		return gui.RawEventResp(1)
 	case *WindowListSelection:

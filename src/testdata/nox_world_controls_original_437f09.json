@@ -1,0 +1,29 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "controlIds": [
+    10053,
+    10043,
+    10044
+  ],
+  "ownerIds": [
+    10037,
+    10037,
+    10037
+  ],
+  "thumbSize": [
+    16,
+    12
+  ],
+  "thumbPosition": [
+    0,
+    0
+  ],
+  "thumbImagePoint": [
+    0,
+    -15
+  ],
+  "initialThumbBoundsEnd": [
+    16,
+    10
+  ]
+}

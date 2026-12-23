@@ -13,7 +13,6 @@ import (
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -69,7 +68,7 @@ func TestGUISettingsPacketNativeCEntry4DD9B0(t *testing.T) {
 	})
 	setImportantNativeListC(nil, nil)
 	setImportantAllocClassC(nil)
-	seq := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	seq := &importantQueue.sendCounters
 	seq[6] = 0x1234
 	gameFrameHook = func() uint32 { return 87 }
 
@@ -149,7 +148,7 @@ func TestJoinRosterNativeCEntry4DE300(t *testing.T) {
 				p.Active, p.PlayerInd, p.NetCodeVal = 1, byte(i), uint32(0x100+i)
 				p.SetWOLLoginName("player")
 			}
-			(*memmap.PtrT[[32]uint16](0x5D4594, 1565524))[4] = 0x4321
+			importantQueue.sendCounters[4] = 0x4321
 			unit, freeUnit := alloc.NewHigh(server.Object{})
 			t.Cleanup(freeUnit)
 			unit.ObjClass, unit.NetCode = object.ClassPlayer, 0x321

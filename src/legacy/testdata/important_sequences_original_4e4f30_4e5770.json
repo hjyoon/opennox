@@ -1,0 +1,84 @@
+{
+  "sha256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "map fade before the player is registered",
+      "initial_sequence": 0,
+      "wire": [
+        "aa",
+        "cc000003e40001",
+        "cc000002ec03"
+      ],
+      "delivered": [
+        "e40001"
+      ],
+      "expected": 1,
+      "send_counter": 1
+    },
+    {
+      "name": "map fade after registration",
+      "initial_sequence": 0,
+      "wire": [
+        "aa",
+        "cc000002ec03",
+        "cc010003e40001"
+      ],
+      "delivered": [
+        "ec03",
+        "e40001"
+      ],
+      "expected": 2,
+      "send_counter": 2
+    },
+    {
+      "name": "existing member during a map fade",
+      "initial_sequence": 7,
+      "wire": [
+        "aa",
+        "cc070003e40001",
+        "cc080002ec03"
+      ],
+      "delivered": [
+        "e40001",
+        "ec03"
+      ],
+      "expected": 9,
+      "send_counter": 9
+    }
+  ],
+  "reset_player": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "reset_all": 0
+}

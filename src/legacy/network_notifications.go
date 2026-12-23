@@ -36,6 +36,11 @@ func Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex ntype.PlayerInd) int {
 	return int(resetImportantPlayerRate_4E4F40(int32(playerIndex)))
 }
 
+// ResetImportantPlayerCounter_4E4F30 starts the player slot's sequence at zero.
+func ResetImportantPlayerCounter_4E4F30(playerIndex ntype.PlayerInd) {
+	resetImportantPlayerCounter_4E4F30(int32(playerIndex))
+}
+
 func Nox_xxx_netReportPlayerStatus_417630(player *server.Player) {
 	netReportStatusNative417630(player)
 }

@@ -73,7 +73,7 @@ func enqueueImportantPacket_4E5030(
 	clear(packet.sequence[:])
 
 	if packet.sequenceMode != server.ImportantPacketUnsequenced {
-		counters := importantSendCounters_7528E8()
+		counters := &importantQueue.sendCounters
 		if recipient != server.ImportantBroadcastRecipient && !excludesPlayer {
 			packet.sequence[recipient] = counters[recipient]
 			counters[recipient]++

@@ -166,10 +166,6 @@ func encodeNewPlayerAnnouncement_4DDA90(packet []byte, player *server.Player) {
 	player.EncodeNewPlayerPacket(packet[:server.NewPlayerPacketSize])
 }
 
-func resetImportantPlayerCounter_4E4F30(playerIndex ntype.PlayerInd) {
-	*memmap.PtrUint16(0x5D4594, 1565524+2*uintptr(playerIndex)) = 0
-}
-
 var (
 	_ encoding.BinaryMarshaler   = &PlayerOpts{}
 	_ encoding.BinaryUnmarshaler = &PlayerOpts{}
@@ -279,7 +275,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	settings := getServerSettings()
 	s.NetList.ResetByInd(playerIndex, netlist.Kind1)
 	legacy.Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex)
-	resetImportantPlayerCounter_4E4F30(playerIndex)
+	legacy.ResetImportantPlayerCounter_4E4F30(playerIndex)
 
 	var playerType string
 	if opts.Info.IsFemale() {

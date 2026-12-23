@@ -12,10 +12,6 @@ func importantRateTable_752758() *importantRateControls {
 	return memmap.PtrT[importantRateControls](0x5D4594, 0x752758-0x5D4594)
 }
 
-func importantSendCounters_7528E8() *importantCounters {
-	return memmap.PtrT[importantCounters](0x5D4594, 0x7528E8-0x5D4594)
-}
-
 func resetImportantPacketQueue_4E4DE0() int32 {
 	if pool := importantQueue.pool; pool != nil {
 		alloc.AsClass(pool).Free()
@@ -49,7 +45,7 @@ func updateImportantRateControl_4E4E50(index int32) int32 {
 }
 
 func resetImportantSendCounters_4E4ED0() int32 {
-	clear(importantSendCounters_7528E8()[:])
+	clear(importantQueue.sendCounters[:])
 	return 0
 }
 
@@ -68,7 +64,7 @@ func initializeImportantRates4E4EF0(rates *importantRateControls) int32 {
 }
 
 func resetImportantPlayerCounter_4E4F30(index int32) int32 {
-	importantSendCounters_7528E8()[index] = 0
+	importantQueue.sendCounters[index] = 0
 	return index
 }
 

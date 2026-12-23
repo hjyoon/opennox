@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
@@ -23,7 +22,7 @@ func TestImportantPacketUnsequencedWrapperMatchesGAMEEXEContract(t *testing.T) {
 	pool := alloc.NewClassHigh("important-unsequenced-wrapper-contract", importantPacketSizeC(), 1)
 	setImportantAllocClassC(pool.UPtr())
 	setImportantRecipientMaskC(uint32(1) << 6)
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	for i := range counters {
 		counters[i] = uint16(0x2200 + i)
 	}
@@ -114,7 +113,7 @@ func TestNetClientSend2MatchesGAMEEXEContract(t *testing.T) {
 	pool := alloc.NewClassHigh("important-client-send-wrapper-contract", importantPacketSizeC(), 1)
 	setImportantAllocClassC(pool.UPtr())
 	setImportantRecipientMaskC(uint32(1) << 3)
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	for i := range counters {
 		counters[i] = uint16(0x3300 + i)
 	}

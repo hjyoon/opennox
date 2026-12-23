@@ -14,7 +14,6 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
@@ -100,7 +99,7 @@ func TestSecretWallStateActualCProduction4DF120(t *testing.T) {
 			}
 			return s.Frame() // Observe the real frame getter; do not supply a fake result.
 		}
-		counters := *memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+		counters := importantQueue.sendCounters
 		if got := secretWallOriginalC4DF120(entry, wall); got != 0 {
 			t.Fatal("terminating iterator return changed", got)
 		}
@@ -123,7 +122,7 @@ func TestSecretWallStateActualCProduction4DF120(t *testing.T) {
 		if !bytes.Equal(actualRecipients, wantRecipients) || previous != last || frames != len(wantRecipients) {
 			t.Fatal("actual live C traversal/queue recipients", actualRecipients, wantRecipients, previous, last, frames)
 		}
-		if *memmap.PtrT[[32]uint16](0x5D4594, 1565524) != counters || s.Frame() != 0x12345678 {
+		if importantQueue.sendCounters != counters || s.Frame() != 0x12345678 {
 			t.Fatal("unsequenced sender modified counters or the server frame")
 		}
 		for i, r := range records {

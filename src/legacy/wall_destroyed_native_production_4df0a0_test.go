@@ -11,7 +11,6 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
@@ -119,7 +118,7 @@ func TestWallDestroyedActualCProduction4DF0A0(t *testing.T) {
 			}
 			return s.Frame()
 		}
-		counters := *memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+		counters := importantQueue.sendCounters
 		if got := cfixture.WallDestroyedOriginalC4DF0A0(wall, recipient); got != wantReturn {
 			t.Fatal("actual direct-Send/broadcast return", got, wantReturn)
 		}
@@ -141,7 +140,7 @@ func TestWallDestroyedActualCProduction4DF0A0(t *testing.T) {
 		if !bytes.Equal(actualRecipients, wantRecipients) || previous != last || frames != len(wantRecipients) {
 			t.Fatal("actual C queue/traversal", actualRecipients, wantRecipients, previous, last, frames)
 		}
-		if *memmap.PtrT[[32]uint16](0x5D4594, 1565524) != counters || s.Frame() != 0x12345678 {
+		if importantQueue.sendCounters != counters || s.Frame() != 0x12345678 {
 			t.Fatal("unsequenced send modified counters or the real frame")
 		}
 		for i, r := range records {

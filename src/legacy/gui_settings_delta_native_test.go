@@ -74,7 +74,7 @@ func useServerGUISettingsTestQueue(t *testing.T) *server.Server {
 	t.Cleanup(pool.Free)
 
 	oldQueue, oldMask, oldFrameHook := importantQueue, importantRecipientMaskC(), gameFrameHook
-	counters := importantSendCounters_7528E8()
+	counters := &importantQueue.sendCounters
 	oldCounters := *counters
 	oldServer := GetServer
 	t.Cleanup(func() {

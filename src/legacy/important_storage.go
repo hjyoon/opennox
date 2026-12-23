@@ -55,9 +55,10 @@ type importantRateControls [32]importantRateEntry
 type importantCounters [32]uint16
 
 var importantQueue struct {
-	pool        unsafe.Pointer
-	first, last *importantPacket
-	capacity    uint32
+	pool         unsafe.Pointer
+	first, last  *importantPacket
+	capacity     uint32
+	sendCounters importantCounters // GAME.EXE 007528E8 stores the next WORD for each player.
 }
 
 var (

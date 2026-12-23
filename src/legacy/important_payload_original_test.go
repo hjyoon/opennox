@@ -69,7 +69,7 @@ func TestImportantPayloadSlicesMatchGAMEEXE4E5030(t *testing.T) {
 	newPool := func(t *testing.T) alloc.ClassT[importantPacket] {
 		pool := alloc.NewClassTHigh("important-payload-oracle", importantPacket{}, 3)
 		setImportantAllocClassC(pool.UPtr())
-		*importantSendCounters_7528E8() = initialCounters
+		importantQueue.sendCounters = initialCounters
 		t.Cleanup(func() {
 			setImportantFirst(nil)
 			setImportantLast(nil)
@@ -123,7 +123,7 @@ func TestImportantPayloadSlicesMatchGAMEEXE4E5030(t *testing.T) {
 			for _, i := range tc.Increments {
 				wantCounters[i]++
 			}
-			if got := *importantSendCounters_7528E8(); got != wantCounters {
+			if got := importantQueue.sendCounters; got != wantCounters {
 				t.Fatalf("sequence counters = %v, want %v", got, wantCounters)
 			}
 		})

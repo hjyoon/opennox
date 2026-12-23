@@ -82,7 +82,7 @@ func preserveImportantPacketState(t *testing.T) {
 	oldNativeFirst, oldNativeLast := importantNativeListC()
 	oldRawFirst, oldRawLast := importantListHeadsC()
 	oldRecipientMask := importantRecipientMaskC()
-	oldCounters := *memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	oldCounters := importantQueue.sendCounters
 	oldCapacity := importantCapacityC()
 	t.Cleanup(func() {
 		currentAlloc := importantAllocClassC()
@@ -97,7 +97,7 @@ func preserveImportantPacketState(t *testing.T) {
 		setImportantNativeListC(oldNativeFirst, oldNativeLast)
 		setImportantListHeadsC(oldRawFirst, oldRawLast)
 		setImportantRecipientMaskC(oldRecipientMask)
-		*memmap.PtrT[[32]uint16](0x5D4594, 1565524) = oldCounters
+		importantQueue.sendCounters = oldCounters
 		setImportantCapacityC(oldCapacity)
 		setImportantAllocClassC(oldAlloc)
 	})
@@ -131,7 +131,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 	oldFirst, oldLast := importantListHeadsC()
 	oldNativeFirst, oldNativeLast := importantNativeListC()
 	oldRecords := *memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
-	oldCounters := *memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	oldCounters := importantQueue.sendCounters
 	oldCapacity := *memmap.PtrUint32(0x5D4594, 1565520)
 	oldBefore := *memmap.PtrUint8(0x5D4594, 1565123)
 	oldAfter := *memmap.PtrUint8(0x5D4594, 1565588)
@@ -142,7 +142,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 		setImportantNativeListC(oldNativeFirst, oldNativeLast)
 		setImportantListHeadsC(oldFirst, oldLast)
 		*memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124) = oldRecords
-		*memmap.PtrT[[32]uint16](0x5D4594, 1565524) = oldCounters
+		importantQueue.sendCounters = oldCounters
 		*memmap.PtrUint32(0x5D4594, 1565520) = oldCapacity
 		*memmap.PtrUint8(0x5D4594, 1565123) = oldBefore
 		*memmap.PtrUint8(0x5D4594, 1565588) = oldAfter
@@ -171,7 +171,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 					LowerThreshold:   0xA6A6A6A6,
 				}
 			}
-			counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+			counters := &importantQueue.sendCounters
 			for i := range counters {
 				counters[i] = 0x5A5A
 			}
@@ -695,7 +695,7 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 }
 
 func TestImportantPlayerCountersResetMatchesGAMEEXEContract(t *testing.T) {
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	before := memmap.PtrUint8(0x5D4594, 1565523)
 	after := memmap.PtrUint8(0x5D4594, 1565588)
 	oldCounters := *counters
@@ -816,7 +816,7 @@ func TestImportantRateControlsResetMatchesGAMEEXEContract(t *testing.T) {
 }
 
 func TestImportantPlayerCounterResetMatchesGAMEEXEContract(t *testing.T) {
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	before := memmap.PtrUint8(0x5D4594, 1565523)
 	after := memmap.PtrUint8(0x5D4594, 1565588)
 	oldCounters := *counters
@@ -1154,7 +1154,7 @@ func TestImportantPacketCreationMatchesGAMEEXEContract(t *testing.T) {
 	setImportantAllocClassC(pool.UPtr())
 	mask := (uint32(1) << 0) | (uint32(1) << 2) | (uint32(1) << 31)
 	setImportantRecipientMaskC(mask)
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	for i := range counters {
 		counters[i] = uint16(0x1000 + i*0x10)
 	}
@@ -1326,7 +1326,7 @@ func TestImportantPacketSequenceWrapperMatchesGAMEEXEContract(t *testing.T) {
 	pool := alloc.NewClassHigh("important-sequence-wrapper-contract", importantPacketSizeC(), 1)
 	setImportantAllocClassC(pool.UPtr())
 	setImportantRecipientMaskC(uint32(1) << 3)
-	counters := memmap.PtrT[[32]uint16](0x5D4594, 1565524)
+	counters := &importantQueue.sendCounters
 	for i := range counters {
 		counters[i] = uint16(0x1100 + i)
 	}

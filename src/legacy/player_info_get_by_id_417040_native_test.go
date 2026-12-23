@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
@@ -133,7 +132,7 @@ func TestPlayerInfoGetByID417040ActualCTeamRemovalRefresh(t *testing.T) {
 			setImportantNativeListC(nil, nil)
 			setImportantAllocClassC(nil)
 			setImportantRecipientMaskC(1)
-			*memmap.PtrT[[32]uint16](0x5D4594, 1565524) = [32]uint16{}
+			importantQueue.sendCounters = [32]uint16{}
 			player := s.Players.NewRaw(int(raw))
 			if player == nil {
 				t.Fatal("real player registry allocation failed")

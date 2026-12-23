@@ -10,6 +10,6 @@ func Nox_xxx_netNotifyRate_4D7F10(player ntype.PlayerInd) {
 }
 
 func sendPlayerRate4D7F10(player int32) int32 {
-	packet := [2]byte{0xec, byte(serverUpdateRate_40A6C0())}
+	packet := [2]byte{0xec, byte(ServerUpdateRate_40A6C0())}
 	return enqueueImportantPacket_4E5030(player, packet[:], nil, 1, server.ImportantPacketSequenced)
 }

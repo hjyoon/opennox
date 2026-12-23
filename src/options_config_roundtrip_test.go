@@ -512,7 +512,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		t.Fatal(err)
 	}
 	read("nox.cfg", false)
-	if legacy.ServerConnectionType_5D53A0() != 2 || serverUpdateRate_40A6C0() != 4 {
+	if legacy.ServerConnectionType_5D53A0() != 2 || legacy.ServerUpdateRate_40A6C0() != 4 {
 		t.Fatal("connection type and data send rate did not round trip")
 	}
 	// The real startup uses the YAML size/filtering/stretch after legacy read.

@@ -23,7 +23,6 @@ const (
 	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594       // GAME.EXE 0040A630 returns the UTF-16 password buffer.
 	sysopPasswordBufferUnits_5D5368      = (0x5D537C - 0x5D5368) / 2 // The next legacy password starts at 005D537C.
 	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594       // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
-	serverUpdateRateOffset_588278        = 0x588278 - 0x587000       // GAME.EXE 0040A6FD stores the update rate DWORD.
 )
 
 func setServerSettingsDirty_5D5360(dirty int32) {
@@ -223,20 +222,27 @@ func setSysopPassword_40A610(src unsafe.Pointer) unsafe.Pointer {
 	runtime.KeepAlive(src)
 	return dst
 }
-func serverUpdateRate_40A6C0() int32 {
-	return *memmap.PtrInt32(0x587000, serverUpdateRateOffset_588278)
+
+const initialServerUpdateRate_588278 = 1
+
+var serverUpdateRate_588278 uint32 = initialServerUpdateRate_588278
+
+// ServerUpdateRate_40A6C0 reads the configured outgoing frame interval.
+// GAME.EXE 0040A6C0 reads this DWORD and 0040A6FD stores it after notification.
+func ServerUpdateRate_40A6C0() uint32 {
+	return serverUpdateRate_588278
 }
+
 func setServerUpdateRate_40A6D0(rate int32) int32 {
-	storedRate := memmap.PtrUint32(0x587000, serverUpdateRateOffset_588278)
-	result := int32(*storedRate)
-	if uint32(rate) != *storedRate {
+	result := int32(serverUpdateRate_588278)
+	if rate != result {
 		result = 0
 		if hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameInitialMapLoaded)) {
 			result = sendServerUpdateRatePacket_4D7F10(159)
 		}
 	}
-	// In particular, callbacks see the OLD rate and their mutation is then
-	// overwritten by the supplied DWORD exactly as in the prior C body.
-	*storedRate = uint32(rate)
+	// The original notification sees the previous interval. Store the
+	// requested value after it returns, even if the callback changed it.
+	serverUpdateRate_588278 = uint32(rate)
 	return result
 }

@@ -460,7 +460,7 @@ func (s *Server) tickPlayerConnections_4DEC80() error {
 		}
 		if player.PlayerUnit == s.Players.HostUnit() {
 			legacy.FlushImportantPackets_4E5770(byte(player.Index()), int(netlist.Kind1))
-		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
+		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 			s.NetStr.ByPlayer(player).FlushAndPoll()
 		}
 	}
@@ -497,7 +497,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			s.queueWorldUpdatePacket_40EF40(entryRecipientIndex, timestampPacket)
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
+	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0 {
 		if recipientUpdate.Player.StatusFlags&(server.PlayerStatusObserver|server.PlayerStatusObservingCreature) != 0 ||
 			noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.queueObserverCamera_519330(recipientUnit) {
@@ -539,7 +539,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 // serverUpdateIntervalDue_518F35 gates timestamps and post-view reports.
 // GAME.EXE reevaluates this condition at 005192C8 after the world callbacks.
 func (s *Server) serverUpdateIntervalDue_518F35() bool {
-	return legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded)
+	return legacy.InternetGameFlag_85B7B0() == 0 || s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0 || noxflags.HasGame(noxflags.GameRoundEnded)
 }
 
 // cullWorldObjectsOutsideView_5191B8 scans the world list, then the missile

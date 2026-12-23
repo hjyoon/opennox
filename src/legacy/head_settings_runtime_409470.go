@@ -37,7 +37,7 @@ func sendServerUpdateRatePacket_4D7F10(recipient int32) int32 {
 	if o := headSettingsObserved409470; o != nil && o.Notify != nil {
 		return o.Notify(recipient)
 	}
-	packet := [2]byte{byte(netmsg.MSG_RATE_CHANGE), byte(serverUpdateRate_40A6C0())}
+	packet := [2]byte{byte(netmsg.MSG_RATE_CHANGE), byte(ServerUpdateRate_40A6C0())}
 	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
 func compareSettingsCStringsIgnoreCase_407B00(left, right unsafe.Pointer) int32 {

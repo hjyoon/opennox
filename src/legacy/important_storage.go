@@ -64,9 +64,7 @@ var (
 	importantPlayerByIndHook = func(ind ntype.PlayerInd) *server.Player {
 		return GetServer().S().Players.ByInd(ind)
 	}
-	importantRateGetHook = func() uint32 {
-		return memmap.Uint32(0x587000, 4728)
-	}
+	importantRateGetHook             = ServerUpdateRate_40A6C0
 	importantPlayerPacketCleanupHook = func(ind uint8) {
 		clearImportantPacketRecipient_4E55F0(ind)
 	}

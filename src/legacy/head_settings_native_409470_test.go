@@ -26,16 +26,22 @@ var headSettingsRegions409470 = []struct {
 }{
 	{0x5d4594, 1320, 24}, {0x5d4594, 3450, 144},
 	{0x5d4594, 2598184, 88}, {0x85b3fc, 32, 88},
-	{0x587000, 4704, 36},
+	{0x587000, 4704, 24}, {0x587000, 4732, 8},
 }
 
 type headSettingsState409470 struct {
-	Regions         [][]byte
-	Subflags, Dirty uint32
+	Regions                   [][]byte
+	Subflags, Dirty           uint32
+	UpdateRate, ReferenceRate uint32
 }
 
 func headSettingsSnapshot409470() headSettingsState409470 {
-	v := headSettingsState409470{Subflags: *(*uint32)(settingFlagsNativeCell409E40(0)), Dirty: *(*uint32)(settingFlagsNativeCell409E40(1))}
+	v := headSettingsState409470{
+		Subflags:      *(*uint32)(settingFlagsNativeCell409E40(0)),
+		Dirty:         *(*uint32)(settingFlagsNativeCell409E40(1)),
+		UpdateRate:    ServerUpdateRate_40A6C0(),
+		ReferenceRate: memmap.Uint32(0x587000, 4728),
+	}
 	for _, r := range headSettingsRegions409470 {
 		v.Regions = append(v.Regions, bytes.Clone(unsafe.Slice((*byte)(memmap.PtrOff(r.base, r.off)), r.size)))
 	}
@@ -47,6 +53,8 @@ func headSettingsRestore409470(v headSettingsState409470) {
 	}
 	*(*uint32)(settingFlagsNativeCell409E40(0)) = v.Subflags
 	*(*uint32)(settingFlagsNativeCell409E40(1)) = v.Dirty
+	serverUpdateRate_588278 = v.UpdateRate
+	*memmap.PtrUint32(0x587000, 4728) = v.ReferenceRate
 }
 func headSettingsSetup409470(t *testing.T) headSettingsState409470 {
 	t.Helper()
@@ -67,6 +75,8 @@ func headSettingsSetup409470(t *testing.T) headSettingsState409470 {
 	}
 	*(*uint32)(settingFlagsNativeCell409E40(0)) = 0xfedcba98
 	*(*uint32)(settingFlagsNativeCell409E40(1)) = 0x11223344
+	serverUpdateRate_588278 = 0xa4a4a4a4
+	*memmap.PtrUint32(0x587000, 4728) = serverUpdateRate_588278
 	return headSettingsSnapshot409470()
 }
 func headSettingsHigh409470(t *testing.T, p unsafe.Pointer, label string) {
@@ -120,6 +130,10 @@ func TestHeadSettings21ActualCABIAndCurrentCReference(t *testing.T) {
 							results[backend] = cfixture.HeadSettingsWord(ref, entry, arg)
 						}()
 						states[backend] = headSettingsSnapshot409470()
+						if ref {
+							states[backend].UpdateRate = states[backend].ReferenceRate
+							states[backend].ReferenceRate = initial.ReferenceRate
+						}
 					}
 					if results[0] != results[1] || !reflect.DeepEqual(states[0], states[1]) || !reflect.DeepEqual(traces[0], traces[1]) {
 						t.Fatalf("current C comparison entry%x: result%v traces%v", entry, results, traces)
@@ -224,8 +238,11 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 
 func TestHeadSettingsRateServiceOrderingAndObserverReentry(t *testing.T) {
 	headSettingsSetup409470(t)
-	p := (*uint32)(memmap.PtrOff(0x587000, 4728))
 	for _, ref := range []bool{true, false} {
+		p := &serverUpdateRate_588278
+		if ref {
+			p = memmap.PtrUint32(0x587000, 4728)
+		}
 		*p = 0x13572468
 		var trace []string
 		outer := &headSettingsObserver409470{}

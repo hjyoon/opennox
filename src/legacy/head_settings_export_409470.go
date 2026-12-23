@@ -81,7 +81,7 @@ func nox_server_gameDoSwitchMap_40A680() C.int { return C.int(serverSettingsDirt
 func nox_server_gameUnsetMapLoad_40A690() { setServerSettingsDirty_5D5360(0) }
 
 //export nox_xxx_rateGet_40A6C0
-func nox_xxx_rateGet_40A6C0() C.int { return C.int(serverUpdateRate_40A6C0()) }
+func nox_xxx_rateGet_40A6C0() C.int { return C.int(ServerUpdateRate_40A6C0()) }
 
 //export nox_xxx_rateUpdate_40A6D0
 func nox_xxx_rateUpdate_40A6D0(rate C.int) C.int {

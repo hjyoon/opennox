@@ -100,6 +100,7 @@ func InitBlobData() {
 		MonsterDieUrchinShaman_54A850:           monsterCallbackIDs.dieUrchinShaman,
 		MonsterDieOgreWarlord_54A950:            monsterCallbackIDs.dieOgreWarlord,
 	})
+	serverUpdateRate_588278 = initialServerUpdateRate_588278
 	initMusic()
 	initDialog()
 	initAudioNativeGlobal()

@@ -71,7 +71,7 @@ func refreshServerGeneral4AD840() int32 {
 		kind.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(label), ^uintptr(0)))
 	}
 	if g.OwnsWindow(rate) {
-		if result := rate.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(int64(4-serverUpdateRate_40A6C0())), 0)); result != nil {
+		if result := rate.DispatchWindowMessage(gui.AsWindowEvent(16394, uintptr(int64(4-int32(ServerUpdateRate_40A6C0()))), 0)); result != nil {
 			return int32(result.EventRespC())
 		}
 	}
@@ -229,7 +229,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 	}
 	serverOptionEvent(kind, 16385, text, ^uintptr(0))
 	applyServerConnectionType(int(selected + 1))
-	serverOptionEvent(rate, 16394, uintptr(4-serverUpdateRate_40A6C0()), 0)
+	serverOptionEvent(rate, 16394, uintptr(4-int32(ServerUpdateRate_40A6C0())), 0)
 	sender.SetHidden(true)
 	sender.Capture(false)
 	return 0

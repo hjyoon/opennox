@@ -127,7 +127,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 
 	oldFPS := gameFPSHook
 	oldMode := InternetGameFlag_85B7B0()
-	oldRate := *memmap.PtrUint32(0x587000, 4728)
+	oldRate := serverUpdateRate_588278
 	oldFirst, oldLast := importantListHeadsC()
 	oldNativeFirst, oldNativeLast := importantNativeListC()
 	oldRecords := *memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
@@ -138,7 +138,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 	t.Cleanup(func() {
 		gameFPSHook = oldFPS
 		SetInternetGameFlag_85B7B0(oldMode)
-		*memmap.PtrUint32(0x587000, 4728) = oldRate
+		serverUpdateRate_588278 = oldRate
 		setImportantNativeListC(oldNativeFirst, oldNativeLast)
 		setImportantListHeadsC(oldFirst, oldLast)
 		*memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124) = oldRecords
@@ -149,7 +149,7 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 	})
 
 	gameFPSHook = func() uint32 { return 30 }
-	*memmap.PtrUint32(0x587000, 4728) = 3
+	serverUpdateRate_588278 = 3
 
 	for _, tc := range []struct {
 		name      string
@@ -251,12 +251,12 @@ func TestImportantStateInitMatchesGAMEEXEContract(t *testing.T) {
 func TestImportantRateThresholdsMatchGAMEEXEContract(t *testing.T) {
 	oldFPS := gameFPSHook
 	oldMode := InternetGameFlag_85B7B0()
-	oldRate := *memmap.PtrUint32(0x587000, 4728)
+	oldRate := serverUpdateRate_588278
 	oldRecords := *memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
 	t.Cleanup(func() {
 		gameFPSHook = oldFPS
 		SetInternetGameFlag_85B7B0(oldMode)
-		*memmap.PtrUint32(0x587000, 4728) = oldRate
+		serverUpdateRate_588278 = oldRate
 		*memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124) = oldRecords
 	})
 
@@ -298,7 +298,7 @@ func TestImportantRateThresholdsMatchGAMEEXEContract(t *testing.T) {
 			records[tc.index].ResendInterval = tc.interval
 			before := *records
 			SetInternetGameFlag_85B7B0(tc.mode)
-			*memmap.PtrUint32(0x587000, 4728) = tc.updateRate
+			serverUpdateRate_588278 = tc.updateRate
 			fpsCalls := 0
 			gameFPSHook = func() uint32 {
 				v := tc.fps[fpsCalls]
@@ -430,7 +430,7 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 		records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
 		beforeGuard := memmap.PtrUint8(0x5D4594, 1565123)
 		afterGuard := memmap.PtrUint8(0x5D4594, 1565508)
-		rateValue := memmap.PtrUint32(0x587000, 4728)
+		rateValue := &serverUpdateRate_588278
 		oldRecords := *records
 		oldBeforeGuard := *beforeGuard
 		oldAfterGuard := *afterGuard
@@ -732,7 +732,7 @@ func TestImportantPlayerCountersResetMatchesGAMEEXEContract(t *testing.T) {
 func TestImportantRateControlsResetMatchesGAMEEXEContract(t *testing.T) {
 	oldFPS := gameFPSHook
 	oldMode := InternetGameFlag_85B7B0()
-	rateValue := memmap.PtrUint32(0x587000, 4728)
+	rateValue := &serverUpdateRate_588278
 	oldRate := *rateValue
 	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
 	oldRecords := *records
@@ -857,7 +857,7 @@ func TestImportantPlayerCounterResetMatchesGAMEEXEContract(t *testing.T) {
 func TestImportantPlayerRateControlResetMatchesGAMEEXEContract(t *testing.T) {
 	oldFPS := gameFPSHook
 	oldMode := InternetGameFlag_85B7B0()
-	rateValue := memmap.PtrUint32(0x587000, 4728)
+	rateValue := &serverUpdateRate_588278
 	oldRate := *rateValue
 	records := memmap.PtrT[[32]importantRateControl](0x5D4594, 1565124)
 	oldRecords := *records

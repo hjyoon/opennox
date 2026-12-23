@@ -150,7 +150,7 @@ func applyLegacyServerScalar(key string, value int32) {
 	case "InternetUpdateRate":
 		legacy.SetServerUpdateRate_40A6D0(int(value))
 		// Persist the fourth setting offered by OpenNox's connection dialog.
-		if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
+		if rate := legacy.ServerUpdateRate_40A6C0(); rate == 0 || rate > 4 {
 			legacy.SetServerUpdateRate_40A6D0(1)
 		}
 	case "ConnectionType":
@@ -310,7 +310,7 @@ func writeLegacyServerConfig(sect *cfg.Section, settings *server.Settings) {
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))
 	sect.Set("MapCycle", strconv.Itoa(legacy.MapCycleEnabled_4D0D70()))
 	sect.Set("ConnectionType", strconv.Itoa(int(legacy.ServerConnectionType_5D53A0())))
-	sect.Set("InternetUpdateRate", strconv.Itoa(serverUpdateRate_40A6C0()))
+	sect.Set("InternetUpdateRate", strconv.Itoa(int(legacy.ServerUpdateRate_40A6C0())))
 	sect.Set("LessonLimit", formatLegacyConfigScoreLimits_4337B0())
 	sect.Set("TimeLimit", formatLegacyConfigTimeLimits_433820())
 	sect.Set("PlayerSkeletons", strconv.Itoa(int(binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]))))

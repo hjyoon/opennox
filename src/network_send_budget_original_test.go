@@ -12,7 +12,6 @@ import (
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
@@ -123,7 +122,7 @@ func TestPacketBuilderPublishesBudgetBeforeImportantMessages4DF630(t *testing.T)
 	noxServer = srv
 	t.Cleanup(srv.Server.Close)
 	srv.SetTickRate(30)
-	*memmap.PtrUint32(0x587000, serverUpdateIntervalOffset_588278) = 3
+	legacy.SetServerUpdateRate_40A6D0(3)
 	srv.NetList.Init()
 	t.Cleanup(srv.NetList.Free)
 	t.Cleanup(func() { legacy.ResetImportantPacketQueue_4E4DE0() })

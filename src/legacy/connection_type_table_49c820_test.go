@@ -53,12 +53,12 @@ func TestConnectionTypeAcceptRestoresOptionsBeforeReadingSelection49CA60(t *test
 	previousClient := GetClient
 	previousOptions, previousDialog := serverWindows.options, gameSetupWindows.connectionDialog_7131E8
 	previousFlags := noxflags.GetGame()
-	previousConnection, previousRate := ServerConnectionType_5D53A0(), serverUpdateRate_40A6C0()
+	previousConnection, previousRate := ServerConnectionType_5D53A0(), ServerUpdateRate_40A6C0()
 	t.Cleanup(func() {
 		GetClient = previousClient
 		serverWindows.options, gameSetupWindows.connectionDialog_7131E8 = previousOptions, previousDialog
 		SetServerConnectionType_5D53A0(previousConnection)
-		*memmap.PtrInt32(0x587000, serverUpdateRateOffset_588278) = previousRate
+		serverUpdateRate_588278 = previousRate
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)
 	})
@@ -86,7 +86,7 @@ func TestConnectionTypeAcceptRestoresOptionsBeforeReadingSelection49CA60(t *test
 	ok := g.NewWindowRaw(dialog, gui.StatusEnabled, 0, 30, 20, 10, nil)
 	ok.SetID(gameConnectionTypeAcceptID)
 	gameConnectionTypeEvent_49CA60(dialog, gui.AsWindowPointerEvent(gui.EventControlActivated, ok.C(), 0))
-	if ServerConnectionType_5D53A0() != 4 || serverUpdateRate_40A6C0() != 3 || gameSetupWindows.connectionDialog_7131E8 != nil {
+	if ServerConnectionType_5D53A0() != 4 || ServerUpdateRate_40A6C0() != 3 || gameSetupWindows.connectionDialog_7131E8 != nil {
 		t.Fatal("Modem selection did not apply its rate and clear the dialog owner")
 	}
 }

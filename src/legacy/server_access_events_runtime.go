@@ -24,7 +24,7 @@ func accessInputText(win *gui.Window) *uint16 {
 
 func drawServerAccessTab(win *gui.Window, draw *gui.WindowData) int {
 	s := serverAccessWindows
-	drawServerTabBackground(win, draw, false)
+	drawServerTabBackground(win, draw)
 	if s.accessNameEntry_6D39B8.Flags.Has(gui.StatusEnabled) {
 		p := accessInputText(s.accessNameEntry_6D39B8)
 		hasName := p != nil && *p != 0

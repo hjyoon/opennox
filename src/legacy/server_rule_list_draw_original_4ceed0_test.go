@@ -21,23 +21,28 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type ruleListDrawTestRenderer struct {
+type serverPanelDrawTestRenderer struct {
 	meterRasterTestRenderer
 	calls         []string
 	imagePosition *image.Point
 }
 
-func (r *ruleListDrawTestRenderer) DrawRectFilledOpaque(x, y, w, h int, fill color.Color) {
+func (r *serverPanelDrawTestRenderer) DrawRectFilledOpaque(x, y, w, h int, fill color.Color) {
 	r.calls = append(r.calls, "fill")
 	r.meterRasterTestRenderer.DrawRectFilledOpaque(x, y, w, h, fill)
 }
 
-func (r *ruleListDrawTestRenderer) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
+func (r *serverPanelDrawTestRenderer) DrawRectFilledOpaquePacked(x, y, w, h int, word uint32) {
 	r.calls = append(r.calls, "fill")
 	r.meterRasterTestRenderer.DrawRectFilledOpaquePacked(x, y, w, h, word)
 }
 
-func (r *ruleListDrawTestRenderer) DrawImageAt(_ *noxrender.Image, pos image.Point) {
+func (r *serverPanelDrawTestRenderer) DrawRectFilledAlpha(x, y, w, h int) {
+	r.calls = append(r.calls, "dim")
+	r.meterRasterTestRenderer.DrawRectFilledAlpha(x, y, w, h)
+}
+
+func (r *serverPanelDrawTestRenderer) DrawImageAt(_ *noxrender.Image, pos image.Point) {
 	r.calls = append(r.calls, "image")
 	r.imagePosition = &pos
 }
@@ -89,7 +94,7 @@ func TestServerRuleListDrawOriginal4CEED0(t *testing.T) {
 			data, freeData := noxrender.NewRenderDataHigh()
 			t.Cleanup(freeData)
 			r.SetData(data)
-			render := &ruleListDrawTestRenderer{meterRasterTestRenderer: meterRasterTestRenderer{r}}
+			render := &serverPanelDrawTestRenderer{meterRasterTestRenderer: meterRasterTestRenderer{r}}
 			g := gui.NewHigh(r)
 			t.Cleanup(g.DestroyAll)
 			testClient := clientMeterWindowTestClient{front: &client.Client{GUI: g}, render: render}

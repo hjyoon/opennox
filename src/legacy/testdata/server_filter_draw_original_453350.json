@@ -1,0 +1,185 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "entries": [
+    "0x453350",
+    "0x453b80"
+  ],
+  "width": 48,
+  "height": 40,
+  "cases": [
+    {
+      "name": "ordinary_dim",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": null,
+      "image": false,
+      "panelColor": 553918724,
+      "clip": null,
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "809a815669dabb4fa9b4d75baeb1b8973c22b9cb11e01d3eb0923e8f4b630050",
+      "calls": [
+        "dim"
+      ],
+      "imagePosition": null
+    },
+    {
+      "name": "transparent_color",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": null,
+      "image": false,
+      "panelColor": 2147483648,
+      "clip": null,
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [],
+      "imagePosition": null
+    },
+    {
+      "name": "missing_image",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": null,
+      "image": true,
+      "panelColor": 553918724,
+      "clip": null,
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "image"
+      ],
+      "imagePosition": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "missing_image_with_parent_and_transparent_color",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": [
+        4,
+        3
+      ],
+      "image": true,
+      "panelColor": 2147483648,
+      "clip": null,
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "image"
+      ],
+      "imagePosition": [
+        11,
+        11
+      ]
+    },
+    {
+      "name": "dim_clipping_and_odd_stride",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": null,
+      "image": false,
+      "panelColor": 553918724,
+      "clip": [
+        12,
+        8,
+        23,
+        18
+      ],
+      "stride": 49,
+      "alphaEnabled": true,
+      "frameSHA256": "0ad4e043f23d4c085d3b4fd22856963a471b106cf3db4308cec8bf8d4dd0401c",
+      "calls": [
+        "dim"
+      ],
+      "imagePosition": null
+    },
+    {
+      "name": "dim_outside_clip",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        22,
+        13
+      ],
+      "parent": [
+        3,
+        6
+      ],
+      "image": false,
+      "panelColor": 553918724,
+      "clip": [
+        37,
+        6,
+        46,
+        35
+      ],
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "dim"
+      ],
+      "imagePosition": null
+    },
+    {
+      "name": "zero_width",
+      "pos": [
+        7,
+        8
+      ],
+      "size": [
+        0,
+        13
+      ],
+      "parent": null,
+      "image": false,
+      "panelColor": 553918724,
+      "clip": null,
+      "stride": 48,
+      "alphaEnabled": false,
+      "frameSHA256": "f895f483583c4985144c3aa1a794f98f2fb77150a593b6bf429c634bb5d8efa0",
+      "calls": [
+        "dim"
+      ],
+      "imagePosition": null
+    }
+  ]
+}

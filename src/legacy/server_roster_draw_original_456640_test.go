@@ -20,15 +20,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type rosterDrawTestRenderer struct {
-	ruleListDrawTestRenderer
-}
-
-func (r *rosterDrawTestRenderer) DrawRectFilledAlpha(x, y, w, h int) {
-	r.calls = append(r.calls, "dim")
-	r.meterRasterTestRenderer.DrawRectFilledAlpha(x, y, w, h)
-}
-
 func TestServerRosterDrawOriginal456640(t *testing.T) {
 	// The capture executes the original window traversal, dimming, flag
 	// checks and button setters with controlled list replies.
@@ -79,7 +70,7 @@ func TestServerRosterDrawOriginal456640(t *testing.T) {
 			data, release := noxrender.NewRenderDataHigh()
 			t.Cleanup(release)
 			r.SetData(data)
-			render := &rosterDrawTestRenderer{ruleListDrawTestRenderer{meterRasterTestRenderer: meterRasterTestRenderer{r}}}
+			render := &serverPanelDrawTestRenderer{meterRasterTestRenderer: meterRasterTestRenderer{r}}
 			g := gui.NewHigh(r)
 			t.Cleanup(g.DestroyAll)
 			testClient := clientMeterWindowTestClient{front: &client.Client{GUI: g}, render: render}

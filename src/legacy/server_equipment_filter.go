@@ -36,7 +36,7 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 	if serverObjectFilterDrawC != nil {
 		root.SetDrawC(serverObjectFilterDrawC)
 	} else {
-		root.SetDraw(drawServerFilter)
+		root.SetDraw(drawServerTabBackground)
 	}
 	root.SetParent(parent)
 	root.DrawData().Window = parent
@@ -108,13 +108,6 @@ func layoutServerFilterLists(root, list, second *gui.Window, firstID uint) *gui.
 		y += int(h)
 	}
 	return last
-}
-
-func drawServerFilter(win *gui.Window, draw *gui.WindowData) int {
-	if win == nil || draw == nil {
-		return 0
-	}
-	return drawServerTabBackground(win, draw, true)
 }
 
 func serverObjectFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {

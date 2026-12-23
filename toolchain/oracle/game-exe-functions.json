@@ -4172,11 +4172,25 @@
       "purpose": "the contiguous PE32 server-options weapon and armor object-list GUI cluster covering construction, draw and event callbacks, list geometry, selection masks, visibility refresh, and trailing alignment through 0045384F"
     },
     {
+      "name": "drawServerEquipmentFilter_453350",
+      "address": "0x00453350",
+      "size": 119,
+      "sha256": "5a64c8ccb9af9645391066fb9197aa997e3126ec63874bb24d8b984ae69b1a12",
+      "purpose": "Draws the weapon or armor filter background. Image mode always dispatches the sprite wrapper. A nontransparent color-only window uses the dim rectangle."
+    },
+    {
       "name": "gui_server_spell_list_453850_4541CF",
       "address": "0x00453850",
       "size": 2432,
       "sha256": "8ae70a7e5f820d7462776c8bebf566f20d2cc25fc541653501bf021b3217981e",
       "purpose": "the contiguous PE32 server-options spell-list GUI cluster covering construction, draw and event callbacks, paired list geometry and scrolling, spell-mask mutation and refresh, and trailing alignment through 004541CF"
+    },
+    {
+      "name": "drawServerSpellFilter_453B80",
+      "address": "0x00453B80",
+      "size": 119,
+      "sha256": "6fdcd0c787125093c8c681ccde673d166258a6ec8beefde88cdaab53eb9b1102",
+      "purpose": "Applies the same image and dim rectangle dispatch as the equipment filter background at 00453350."
     },
     {
       "name": "gui_server_players_456270_4573AF",

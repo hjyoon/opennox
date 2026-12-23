@@ -37,7 +37,7 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 	if serverSpellFilterDrawC != nil {
 		root.SetDrawC(serverSpellFilterDrawC)
 	} else {
-		root.SetDraw(drawServerFilter)
+		root.SetDraw(drawServerTabBackground)
 	}
 	root.SetParent(parent)
 	root.DrawData().Window = parent

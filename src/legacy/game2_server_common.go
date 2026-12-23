@@ -68,6 +68,3 @@ func g2ServerLoad(key, path string, line int) *C.wchar2_t {
 func g2ServerPlayerByName(name *C.wchar2_t) *C.nox_playerInfo {
 	return (*C.nox_playerInfo)(serverAccessPlayerByName((*uint16)(unsafe.Pointer(name))).C())
 }
-func g2ServerDrawBackground(w *C.nox_window, d *C.nox_window_data, requireImage bool) C.int {
-	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d), requireImage))
-}

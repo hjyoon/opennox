@@ -17,7 +17,7 @@ func sub_4532E0() *C.nox_window { return (*C.nox_window)(layoutServerObjectFilte
 
 //export sub_453350
 func sub_453350(w *C.nox_window, d *C.nox_window_data) C.int {
-	return C.int(drawServerFilter(asWindow(w), asWindowData(d)))
+	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d)))
 }
 
 //export sub_4533D0
@@ -87,7 +87,7 @@ func sub_453B00() *C.nox_window { return (*C.nox_window)(layoutServerSpellFilter
 
 //export sub_453B80
 func sub_453B80(w *C.nox_window, d *C.nox_window_data) C.int {
-	return C.int(drawServerFilter(asWindow(w), asWindowData(d)))
+	return C.int(drawServerTabBackground(asWindow(w), asWindowData(d)))
 }
 
 //export sub_453F70

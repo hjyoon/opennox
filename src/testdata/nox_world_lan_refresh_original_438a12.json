@@ -1,0 +1,18 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "same tick as start", "start": 0, "now": 0, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "four hundred milliseconds", "start": 100, "now": 500, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "just before one second", "start": 100, "now": 1099, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "exactly one second", "start": 100, "now": 1100, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "first eligible millisecond", "start": 100, "now": 1101, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": ["close wait", "clear", "publish"], "completeAfter": true},
+  {"name": "one second across a DWORD carry", "start": 4294967096, "now": 4294968096, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "eligible across a DWORD carry", "start": 4294967096, "now": 4294968097, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": ["close wait", "clear", "publish"], "completeAfter": true},
+  {"name": "only filters visible", "start": 200, "now": 2500, "visible": false, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "room details visible", "start": 200, "now": 2500, "visible": true, "popup": true, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "host selection pending", "start": 200, "now": 2500, "visible": true, "popup": false, "hosting": true, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "join still pending", "start": 200, "now": 2500, "visible": true, "popup": false, "hosting": false, "joining": true, "complete": false, "recordReady": false, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "Westwood host record ready", "start": 200, "now": 2500, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": true, "response": 1, "calls": [], "completeAfter": false},
+  {"name": "already published", "start": 200, "now": 2500, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": true, "recordReady": false, "response": 1, "calls": [], "completeAfter": true},
+  {"name": "clock regressed by one tick", "start": 100, "now": 99, "visible": true, "popup": false, "hosting": false, "joining": false, "complete": false, "recordReady": false, "response": 1, "calls": ["close wait", "clear", "publish"], "completeAfter": true}
+ ]
+}

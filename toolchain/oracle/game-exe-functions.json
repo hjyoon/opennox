@@ -2555,6 +2555,13 @@
       "purpose": "dispatches the lobby join states and compares the full refresh, reply and retry clock deadlines"
     },
     {
+      "name": "publishLANBrowserResults_438A12",
+      "address": "0x00438A12",
+      "size": 77,
+      "sha256": "e3778f995b551348616be70f0298e048a85fe63cb93f807c5a07a7abc9395d5e",
+      "purpose": "Subtracts the full start clock and closes the wait dialog before publishing LAN results once more than one second has elapsed"
+    },
+    {
       "name": "update_server_browser_connection_alignment_438A69",
       "address": "0x00438A69",
       "size": 3,

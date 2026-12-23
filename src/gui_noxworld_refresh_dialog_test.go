@@ -2,13 +2,18 @@ package opennox
 
 import (
 	"context"
+	"encoding/json"
 	"image"
 	"log/slog"
+	"os"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/lobby"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/discover"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -144,7 +149,7 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	t.Cleanup(cancel)
 	st := &noxWorldNativeState{
 		root: root, generation: 2, results: make(chan noxWorldDiscoveryResult, 2),
-		cancel: cancel, refreshDialog: wait, refreshDrawPending: true,
+		cancel: cancel, refreshDialog: wait, refreshDrawPending: true, online: true,
 	}
 	noxWorldNative = st
 	st.results <- noxWorldDiscoveryResult{generation: 1}
@@ -172,5 +177,102 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	closeNoxWorldNativeState()
 	if g.StackHead() != other || activeModalDialog_69F0A4 != other {
 		t.Fatal("leaving the browser must preserve another owner's dialog")
+	}
+}
+
+func TestNoxWorldLANRefreshMatchesOriginal438A12(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256 string
+		Cases         []struct {
+			Name                             string
+			Start, Now                       uint64
+			Visible, Popup, Hosting, Joining bool
+			Complete, CompleteAfter          bool
+			RecordReady                      bool
+			Response                         int
+			Calls                            []string
+		}
+	}
+	data, err := os.ReadFile("testdata/nox_world_lan_refresh_original_438a12.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) != 14 {
+		t.Fatal("missing original LAN refresh cases")
+	}
+	s := server.New(slog.Default(), nil, strman.New())
+	t.Cleanup(s.Close)
+	oldClient, oldBrowser, oldClock := noxClient, noxWorldNative, legacy.PlatformTicks
+	oldDialog, oldOwner := activeModalDialog_69F0A4, modalDialogOwner_69F0A8
+	oldFocus, oldCapture := modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0
+	oldHost, oldJoin, oldReady := legacy.LobbyHostSelectionActive_69B55C(), legacy.LobbyJoinPending_69B558(), legacy.WOLServerRecordReady_43AF30()
+	oldFilterMode, oldFilter := legacy.ServerBrowserFilter_48A020(0)
+	t.Cleanup(func() {
+		noxClient, noxWorldNative, legacy.PlatformTicks = oldClient, oldBrowser, oldClock
+		activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = oldDialog, oldOwner
+		modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = oldFocus, oldCapture
+		legacy.SetLobbyHostSelectionActive_69B55C(oldHost)
+		legacy.SetLobbyJoinPending_69B558(oldJoin)
+		legacy.SetWOLServerRecordReady_69B560(oldReady)
+		legacy.StoreServerBrowserFilter_489FF0(0, oldFilterMode, oldFilter)
+	})
+	legacy.StoreServerBrowserFilter_489FF0(0, 0, legacy.WOLServerFilter{})
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			legacy.PlatformTicks = func() uint64 { return tc.Now }
+			legacy.SetLobbyHostSelectionActive_69B55C(bool2int(tc.Hosting))
+			legacy.SetLobbyJoinPending_69B558(bool2int(tc.Joining))
+			legacy.SetWOLServerRecordReady_69B560(uint32(bool2int(tc.RecordReady)))
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			noxClient = &Client{Client: &client.Client{GUI: g, Server: s, Log: slog.Default()}}
+			var calls []string
+			root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			list := g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 400, 300, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				switch ev.EventCode() {
+				case gui.EventListClear:
+					calls = append(calls, "clear")
+				case gui.EventListAddText:
+					calls = append(calls, "publish")
+				}
+				return nil
+			})
+			list.SetHidden(!tc.Visible)
+			info := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 150, 155, nil)
+			info.SetHidden(!tc.Popup)
+			probe := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 150, 155, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+				if focus, ok := ev.(gui.WindowFocus); ok && focus.Focused() {
+					calls = append(calls, "close wait")
+				}
+				return gui.RawEventResp(1)
+			})
+			st := &noxWorldNativeState{
+				root: root, list: list, info: info, generation: 2, refreshStartedAt: tc.Start,
+				nextRefresh: tc.Start + noxWorldRefreshInterval, results: make(chan noxWorldDiscoveryResult, 1),
+			}
+			noxWorldNative = st
+			activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = nil, nil
+			modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = probe, nil
+			if !tc.Complete {
+				wait := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 150, 155, nil)
+				wait.StackPush()
+				activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = wait, root
+				st.refreshDialog = wait
+				st.cancel = func() {}
+				room := discover.Server{Game: lobby.Game{Name: "LAN Fixture", Address: "127.0.0.1", Port: 18590}}
+				st.results <- noxWorldDiscoveryResult{generation: st.generation, servers: []discover.Server{room}}
+			}
+			response := bool2int(noxWorldPoll())
+			if response != tc.Response || (st.cancel == nil) != tc.CompleteAfter || !slices.Equal(calls, tc.Calls) {
+				t.Errorf("response=%d complete=%t calls=%v, want %d, %t, %v", response, st.cancel == nil, calls, tc.Response, tc.CompleteAfter, tc.Calls)
+			}
+			if (g.StackHead() == nil) != tc.CompleteAfter {
+				t.Error("wait dialog did not follow the original publication boundary")
+			}
+		})
 	}
 }

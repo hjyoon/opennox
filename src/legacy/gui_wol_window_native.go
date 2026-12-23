@@ -199,7 +199,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	sub_40A3C0(C.uint(nox_xxx_servGetPort_40A430()))
 	SetLobbyHostSelectionActive_69B55C(0)
 	SetLobbyJoinPending_69B558(0)
-	clientUIWords.wolServerRecordReady_69B560 = 0
+	SetWOLServerRecordReady_69B560(0)
 	sub_43AF90(0)
 	SetLobbyRefreshDeadline_69B570(PlatformTicks() + lobbyRefreshDelayMillis)
 	if LobbyListMode_59C570() == 1 {

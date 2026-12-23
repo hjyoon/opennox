@@ -121,6 +121,7 @@ type noxWorldNativeState struct {
 	refreshDialog      *gui.Window
 	refreshDeferred    bool
 	refreshDrawPending bool
+	refreshStartedAt   uint64
 	nextRefresh        uint64
 	hostSelection      func() error
 	hostCursorPending  bool
@@ -804,7 +805,7 @@ func (st *noxWorldNativeState) startSlideIn() {
 	// GAME.EXE 437AD8 creates the same vertical slide for both Games and Network.
 	st.anim = createMenuSlideAnimation_43C5B0(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.root.AddCleanup(st.freeAnimation)
-	st.nextRefresh = platformTicks() + noxWorldRefreshDelay // GAME.EXE 438013
+	st.nextRefresh = legacy.PlatformTicks() + noxWorldRefreshDelay // GAME.EXE 438013
 }
 
 func (st *noxWorldNativeState) startSlideOut(done func()) {
@@ -887,7 +888,8 @@ func (st *noxWorldNativeState) startRefresh() {
 		return
 	}
 	st.refreshDeferred = false
-	st.nextRefresh = platformTicks() + noxWorldRefreshInterval // GAME.EXE 437997
+	st.refreshStartedAt = legacy.PlatformTicks()
+	st.nextRefresh = st.refreshStartedAt + noxWorldRefreshInterval // GAME.EXE 437997
 	if st.cancel != nil {
 		st.cancel()
 	}
@@ -919,12 +921,15 @@ func (st *noxWorldNativeState) startRefresh() {
 }
 
 func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
-	// GAME.EXE 00438977 (PE32 0x038977) checks the list windows and pending
-	// selections. The deadline check at 00438A01 is strict.
-	return st.nextRefresh != 0 && now > st.nextRefresh && st.cancel == nil && !st.refreshDeferred &&
-		!st.root.GetFlags().IsHidden() && st.list != nil && !st.list.GetFlags().IsHidden() &&
+	// The GAME.EXE deadline check at 00438A01 is strict.
+	return st.nextRefresh != 0 && now > st.nextRefresh && st.cancel == nil && !st.refreshDeferred && st.discoveryViewReady()
+}
+
+func (st *noxWorldNativeState) discoveryViewReady() bool {
+	// GAME.EXE 00438977 checks the visible view, pending selections and host record.
+	return !st.root.GetFlags().IsHidden() && st.list != nil && !st.list.GetFlags().IsHidden() &&
 		(st.info == nil || st.info.GetFlags().IsHidden()) &&
-		legacy.LobbyHostSelectionActive_69B55C() == 0 && legacy.LobbyJoinPending_69B558() == 0
+		legacy.LobbyHostSelectionActive_69B55C() == 0 && legacy.LobbyJoinPending_69B558() == 0 && legacy.WOLServerRecordReady_43AF30() == 0
 }
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
@@ -974,6 +979,11 @@ func (st *noxWorldNativeState) pollDiscovery() {
 		st.refreshDrawPending = false
 		return
 	}
+	// GAME.EXE 00438A12 publishes LAN results after more than one second.
+	const responseMillis = uint64(discover.LANResponseWindow / time.Millisecond)
+	if st.cancel != nil && !st.online && (!st.discoveryViewReady() || legacy.PlatformTicks()-st.refreshStartedAt <= responseMillis) {
+		return
+	}
 	for {
 		select {
 		case result := <-st.results:
@@ -981,7 +991,7 @@ func (st *noxWorldNativeState) pollDiscovery() {
 				st.applyDiscoveryResult(result)
 			}
 		default:
-			if st.autoRefreshDue(platformTicks()) {
+			if st.autoRefreshDue(legacy.PlatformTicks()) {
 				st.startRefresh()
 			}
 			return
@@ -1210,6 +1220,7 @@ func showServerBrowser_4379F0() int {
 	}
 	noxWorldClearSelectedServer()
 	legacy.SetLobbyHostSelectionActive_69B55C(0)
+	legacy.SetWOLServerRecordReady_69B560(0)
 	if err := openLobbyDiscoverySocket_554B40(0); err != nil {
 		noxClient.Log.Error("cannot create Nox World socket", "err", err)
 		closeNoxWorldNativeState()

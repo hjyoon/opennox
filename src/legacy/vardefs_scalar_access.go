@@ -47,6 +47,10 @@ func WOLServerRecordReady_43AF30() uint32 {
 	return uint32(clientUIWords.wolServerRecordReady_69B560)
 }
 
+func SetWOLServerRecordReady_69B560(ready uint32) {
+	clientUIWords.wolServerRecordReady_69B560 = ready
+}
+
 func LobbyServerResultCount_69B584() int {
 	return int(legacyWords.lobbyServerResultCount_69B584)
 }

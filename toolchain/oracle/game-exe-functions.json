@@ -4323,7 +4323,7 @@
       "address": "0x00456E40",
       "size": 85,
       "sha256": "69bf24713c0f4c810944b8346c9f695803bd717afcd6acb7ba254cf193c095b3",
-      "purpose": "Returns the first record matching the full player net-code DWORD and optionally unlinks and releases it before returning."
+      "purpose": "Returns the index of the first roster record matching the full player net-code DWORD and optionally unlinks and releases that record."
     },
     {
       "name": "removeServerRosterTeam_456EA0",
@@ -4352,6 +4352,13 @@
       "size": 25,
       "sha256": "5c8aae2a29da695ba3c76605dbfbd179d8c4919a7f7e09473e48922203d6d59c",
       "purpose": "Uses the material byte from Team +0x38 modulo ten to select the first byte of an eight-byte table entry. PE32 file offset 0x057120."
+    },
+    {
+      "name": "colorServerRosterPlayer_4571A0",
+      "address": "0x004571A0",
+      "size": 138,
+      "sha256": "25e62df9c5e359dcaf488373abf574b197f6a6b806aa11c715c0787743649b2b",
+      "purpose": "Finds the player row by full net code, resolves the palette entry from the last matching team, and stores the current palette color at the corresponding allocated row."
     },
     {
       "name": "addServerRosterTeam_457230",

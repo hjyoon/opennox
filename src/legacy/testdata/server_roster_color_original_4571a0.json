@@ -1,0 +1,116 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "players": [
+    16777293,
+    77
+  ],
+  "teams": [
+    [
+      42,
+      5
+    ],
+    [
+      42,
+      8
+    ]
+  ],
+  "colors": [
+    287440896,
+    287441169,
+    287441442,
+    287441715,
+    287441988,
+    287442261,
+    287442534,
+    287442807,
+    287443080,
+    287443353,
+    287443626,
+    287443899,
+    287444172,
+    287444445,
+    287444718,
+    287444991,
+    287445264
+  ],
+  "initial": [
+    64,
+    65,
+    66
+  ],
+  "cases": [
+    {
+      "name": "populated player with the last matching team palette entry",
+      "count": 2,
+      "player": 77,
+      "team": 42,
+      "returnValue": "items",
+      "rows": [
+        64,
+        287443080,
+        66
+      ]
+    },
+    {
+      "name": "allocated player row after the populated count",
+      "count": 1,
+      "player": 77,
+      "team": 42,
+      "returnValue": "items",
+      "rows": [
+        64,
+        287443080,
+        66
+      ]
+    },
+    {
+      "name": "missing team uses the unassigned palette entry",
+      "count": 2,
+      "player": 77,
+      "team": 43,
+      "returnValue": "items",
+      "rows": [
+        64,
+        287441715,
+        66
+      ]
+    },
+    {
+      "name": "full-width player identity selects the first player",
+      "count": 2,
+      "player": 16777293,
+      "team": 0,
+      "returnValue": "items",
+      "rows": [
+        287441715,
+        65,
+        66
+      ]
+    },
+    {
+      "name": "missing player leaves rows untouched",
+      "count": 2,
+      "player": 78,
+      "team": 42,
+      "returnValue": "missing",
+      "rows": [
+        64,
+        65,
+        66
+      ]
+    },
+    {
+      "name": "closed roster leaves rows untouched",
+      "count": 2,
+      "player": 77,
+      "team": 42,
+      "closed": true,
+      "returnValue": "closed",
+      "rows": [
+        64,
+        65,
+        66
+      ]
+    }
+  ]
+}

@@ -196,18 +196,24 @@ func colorServerRosterPlayer_4571A0(playerNetCode, teamID uint32) int {
 		data = (*gui.ScrollListBoxData)(list.WidgetData)
 	}
 	index := findServerRosterPlayer_456E40(playerNetCode, false)
-	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
+	if data == nil || data.Items == nil || index < 0 {
 		return 0
 	}
-	color := serverRosterUnassignedRowColorIndex
+	colorIndex := serverRosterUnassignedRowColorIndex
 	if teamID != 0 {
 		for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
 			if team := (*serverRosterTeamEntry)(unsafe.Pointer(node)); team.teamID == teamID {
-				color = int(team.rowColorIndex)
+				colorIndex = int(team.rowColorIndex)
 			}
 		}
 	}
-	g2ServerItems(data)[index].TextColor = serverRosterRowColor_457208(color)
+	color := serverRosterRowColor_457208(colorIndex)
+	// GAME.EXE 00457220 colors the allocated row indexed by the roster record.
+	rows := g2ServerItems(data)
+	if index >= len(rows) {
+		return 0
+	}
+	rows[index].TextColor = color
 	return 1
 }
 

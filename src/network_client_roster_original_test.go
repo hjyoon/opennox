@@ -74,11 +74,11 @@ func (p rosterTestPrinter) Printf(color console.Color, format string, args ...an
 
 func TestPlayerRosterNoticeBounded40202F(t *testing.T) {
 	buffer := [6]uint16{0x1234, 1, 2, 3, 4, 0x5678}
-	legacy.FormatPlayerRosterNotice_40202F(buffer[1:5], "%99999999999999999999s", []uint16{'X'})
+	legacy.FormatWideStringNotice_40202F(buffer[1:5], "%99999999999999999999s", []uint16{'X'})
 	if want := [6]uint16{0x1234, ' ', ' ', ' ', 0, 0x5678}; buffer != want {
 		t.Fatalf("oversized width wrote %04x, want %04x", buffer, want)
 	}
-	legacy.FormatPlayerRosterNotice_40202F(buffer[1:5], "%ls")
+	legacy.FormatWideStringNotice_40202F(buffer[1:5], "%ls")
 	if want := [6]uint16{0x1234, '%', 'l', 's', 0, 0x5678}; buffer != want {
 		t.Fatalf("missing argument wrote %04x, want %04x", buffer, want)
 	}

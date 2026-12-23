@@ -80,7 +80,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	// publishing the text depends on the play state.
 	format := c.srv.OriginalLocalizedText_40F1D0("PlayerJoined", playerRosterStringsFile)
 	var notice [512]uint16
-	legacy.FormatPlayerRosterNotice_40202F(notice[:], format, player.NameFinal[:])
+	legacy.FormatWideStringNotice_40202F(notice[:], format, player.NameFinal[:])
 	if gameGetPlayState() == 3 {
 		legacy.PrintCenteredMessageUTF16_445490(&notice[0], "")
 	}
@@ -111,7 +111,7 @@ func (c *Client) receivePlayerQuit_491ED1(data []byte) int {
 	}
 	format := c.srv.OriginalLocalizedText_40F1D0(key, playerRosterStringsFile)
 	var notice [512]uint16
-	legacy.FormatPlayerRosterNotice_40202F(notice[:], format, names...)
+	legacy.FormatWideStringNotice_40202F(notice[:], format, names...)
 
 	if player != nil {
 		player.ClearActiveSlot_4DE85E() // GAME.EXE 00491F39 clears the same DWORD.

@@ -3,6 +3,7 @@ package legacy
 import (
 	"image"
 	"slices"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
@@ -21,6 +22,7 @@ const (
 	gameHelpLinesOffset_712DE4    = 0x712DE4 - 0x5D4594
 	gameHelpChatLineOffset_712CE4 = 0x712CE4 - 0x5D4594
 	gameHelpSource                = `C:\NoxPost\src\client\Gui\chathelp.c`
+	chatKeyHintString             = "cdecode.c:KeyToChat"
 )
 
 var gameHelpProcC unsafe.Pointer
@@ -63,7 +65,7 @@ func showClientGameHelp() {
 
 	chatKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventChat, 1)
 	chat := memmap.PtrT[[128]uint16](0x5D4594, gameHelpChatLineOffset_712CE4)
-	format = loadLocalizedString("cdecode.c:KeyToChat", gameHelpSource)
+	format = loadLocalizedString(chatKeyHintString, gameHelpSource)
 	formatWideStringArgs(chat[:], format, alloc.InternCString16(chatKey), nil)
 	if n := slices.Index(help[:], 0); n+1 < len(help) {
 		help[n] = ' '
@@ -80,6 +82,18 @@ func showClientGameHelp() {
 	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		closeClientGameHelp_49C7A0()
 	}
+}
+
+// ShowChatMapEntryMessages_43DF81 posts the two welcome notices after a local
+// copy of a chat map loads. GAME.EXE PE32 file offset 0x03DF81.
+func ShowChatMapEntryMessages_43DF81() {
+	const source = `C:\NoxPost\src\Client\System\gameloop.c`
+	printOriginalLocalizedCenterMessage_445490("cdecode.c:EnterChat", source)
+	chatKey := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.EventChat, 1)
+	format := GetServer().S().OriginalLocalizedText_40F1D0(chatKeyHintString, source)
+	var hint [centerMessageTextCapacity]uint16
+	FormatWideStringNotice_40202F(hint[:], format, utf16.Encode([]rune(chatKey)))
+	printCenteredText445490(&hint[0])
 }
 
 func showClientSetupDialog(win *gui.Window) {

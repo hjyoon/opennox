@@ -8,10 +8,10 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// FormatPlayerRosterNotice_40202F applies the wide-string substitutions used
-// by GAME.EXE player, team, and name-change announcements. The precision and
-// padding count UTF-16 code units. Nonempty destinations have a terminator.
-func FormatPlayerRosterNotice_40202F(dst []uint16, format string, names ...[]uint16) {
+// FormatWideStringNotice_40202F applies GAME.EXE's CRT wide-string substitutions
+// in chat, roster and team notices. Precision and padding count UTF-16 code
+// units. Nonempty destinations have a terminator.
+func FormatWideStringNotice_40202F(dst []uint16, format string, arguments ...[]uint16) {
 	if len(dst) == 0 {
 		return
 	}
@@ -38,27 +38,27 @@ func FormatPlayerRosterNotice_40202F(dst []uint16, format string, names ...[]uin
 		}
 		leftAlign := strings.HasPrefix(directive, "-")
 		body := strings.TrimPrefix(directive, "-")
-		width, body := readRosterNoticeDecimal(body)
+		width, body := readNoticeFormatDecimal(body)
 		precision := math.MaxInt32
 		if next, ok := strings.CutPrefix(body, "."); ok {
-			precision, body = readRosterNoticeDecimal(next)
+			precision, body = readNoticeFormatDecimal(next)
 		}
 		body = strings.TrimPrefix(body, "l")
 		tail, wideString := strings.CutPrefix(body, "s")
-		if !wideString || len(names) == 0 {
+		if !wideString || len(arguments) == 0 {
 			// Keep directives outside the announcement's wide-string substitutions.
 			text = append(text, '%')
 			format = directive
 			continue
 		}
-		name := names[0]
-		names = names[1:]
-		name = name[:min(alloc.StrLenS(name), precision)]
-		padding := max(0, width-len(name))
+		argument := arguments[0]
+		arguments = arguments[1:]
+		argument = argument[:min(alloc.StrLenS(argument), precision)]
+		padding := max(0, width-len(argument))
 		if !leftAlign {
 			pad(padding)
 		}
-		write(name)
+		write(argument)
 		if leftAlign {
 			pad(padding)
 		}
@@ -67,7 +67,7 @@ func FormatPlayerRosterNotice_40202F(dst []uint16, format string, names ...[]uin
 	dst[len(text)] = 0
 }
 
-func readRosterNoticeDecimal(text string) (int, string) {
+func readNoticeFormatDecimal(text string) (int, string) {
 	value, i := 0, 0
 	for ; i < len(text) && text[i] >= '0' && text[i] <= '9'; i++ {
 		digit := int(text[i] - '0')

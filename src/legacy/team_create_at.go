@@ -36,11 +36,11 @@ func teamMemberJoined(team *server.Team, player *server.Player) {
 	world := GetServer().S()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		format := world.OriginalLocalizedText_40F1D0("GeneralPrint:PlayerJoinQuest", source)
-		FormatPlayerRosterNotice_40202F(text[:], format, player.NameFinal[:])
+		FormatWideStringNotice_40202F(text[:], format, player.NameFinal[:])
 	} else {
 		format := world.OriginalLocalizedText_40F1D0("NewMember", source)
 		teamName := team.NameCodeUnits()
-		FormatPlayerRosterNotice_40202F(text[:], format, player.NameFinal[:], teamName[:])
+		FormatWideStringNotice_40202F(text[:], format, player.NameFinal[:], teamName[:])
 	}
 	printCenteredText445490(&text[0])
 }

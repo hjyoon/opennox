@@ -1,0 +1,220 @@
+{
+  "ExecutableSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "Cases": [
+    {
+      "Name": "normal chat entry",
+      "MapFlags": 2147483648,
+      "StartIndex": 0,
+      "Intro": "Welcome to chat.",
+      "Format": "Press %s to chat.",
+      "Key": "Enter",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 2,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "Text": [
+        "previous-0",
+        "Welcome to chat.",
+        "Press Enter to chat."
+      ],
+      "Expiration": [
+        714,
+        828,
+        828
+      ],
+      "Console": [
+        "System: Welcome to chat.",
+        "System: Press Enter to chat."
+      ]
+    },
+    {
+      "Name": "wide precision on a Korean binding",
+      "MapFlags": 2147483650,
+      "StartIndex": 1,
+      "Intro": "대화방입니다",
+      "Format": "[%4.2ls] 채팅",
+      "Key": "한글말",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 0,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          2
+        ]
+      ],
+      "Text": [
+        "[  한글] 채팅",
+        "previous-1",
+        "대화방입니다"
+      ],
+      "Expiration": [
+        828,
+        715,
+        828
+      ],
+      "Console": [
+        "System: 대화방입니다",
+        "System: [  한글] 채팅"
+      ]
+    },
+    {
+      "Name": "literal and escaped percent",
+      "MapFlags": 2147483648,
+      "StartIndex": 2,
+      "Intro": "Welcome",
+      "Format": "Chat help is 100%% ready.",
+      "Key": "Enter",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 1,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          0
+        ]
+      ],
+      "Text": [
+        "Welcome",
+        "Chat help is 100% ready.",
+        "previous-2"
+      ],
+      "Expiration": [
+        828,
+        828,
+        716
+      ],
+      "Console": [
+        "System: Welcome",
+        "System: Chat help is 100% ready."
+      ]
+    },
+    {
+      "Name": "unbound key",
+      "MapFlags": 2147483648,
+      "StartIndex": 0,
+      "Intro": "Welcome",
+      "Format": "Key: <%s>",
+      "Key": "",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 2,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          1
+        ]
+      ],
+      "Text": [
+        "previous-0",
+        "Welcome",
+        "Key: <>"
+      ],
+      "Expiration": [
+        714,
+        828,
+        828
+      ],
+      "Console": [
+        "System: Welcome",
+        "System: Key: <>"
+      ]
+    },
+    {
+      "Name": "empty but present catalog messages",
+      "MapFlags": 2147483648,
+      "StartIndex": 1,
+      "Intro": "",
+      "Format": "",
+      "Key": "Enter",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 0,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          2
+        ]
+      ],
+      "Text": [
+        "",
+        "previous-1",
+        ""
+      ],
+      "Expiration": [
+        828,
+        715,
+        828
+      ],
+      "Console": [
+        "System: ",
+        "System: "
+      ]
+    },
+    {
+      "Name": "missing catalog labels",
+      "MapFlags": 2147483648,
+      "StartIndex": 2,
+      "Intro": null,
+      "Format": null,
+      "Key": "Return",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 1,
+      "KeyCalls": [
+        [
+          8,
+          1,
+          0
+        ]
+      ],
+      "Text": [
+        "cdecode.c:EnterChat",
+        "cdecode.c:KeyToChat",
+        "previous-2"
+      ],
+      "Expiration": [
+        828,
+        828,
+        716
+      ],
+      "Console": [
+        "System: cdecode.c:EnterChat",
+        "System: cdecode.c:KeyToChat"
+      ]
+    },
+    {
+      "Name": "arena does not post chat tips",
+      "MapFlags": 256,
+      "StartIndex": 1,
+      "Intro": "Welcome",
+      "Format": "Press %s",
+      "Key": "Enter",
+      "Frame": 713,
+      "FPS": 23,
+      "EndIndex": 1,
+      "KeyCalls": [],
+      "Text": [
+        "previous-0",
+        "previous-1",
+        "previous-2"
+      ],
+      "Expiration": [
+        714,
+        715,
+        716
+      ],
+      "Console": []
+    }
+  ]
+}

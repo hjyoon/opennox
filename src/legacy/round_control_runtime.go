@@ -42,10 +42,6 @@ func ServerOptionsDirty_459D60() int {
 
 func ServerOptionsOpen_459DA0() int { return bool2int(serverWindows.options != nil) }
 
-func Nox_xxx_cliSetSettingsAcquired_4169D0(value int) {
-	settingsAcquiredNative4169D0(int32(value))
-}
-
 func RecordPlayerStatsDisconnect_425E90(player *server.Player, reason int8) {
 	updateStatsPlayerByte(player, byte(reason), statsDisconnectReasonOffset_666DE5)
 }

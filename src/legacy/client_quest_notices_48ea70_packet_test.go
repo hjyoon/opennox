@@ -146,12 +146,9 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 				}
 				settings[52], settings[58+52] = 0x1f, 0x1f
 				wantSettings := *settings
-				oldAcquired := *memmap.PtrUint32(0x5d4594, 371704)
-				t.Cleanup(func() { *memmap.PtrUint32(0x5d4594, 371704) = oldAcquired })
-				*memmap.PtrUint32(0x5d4594, 371704) = 0
-				if tc.acquired {
-					*memmap.PtrUint32(0x5d4594, 371704) = 1
-				}
+				oldAcquired := ClientGameSettingsAcquired_4169C0()
+				t.Cleanup(func() { SetClientGameSettingsAcquired_4169D0(oldAcquired) })
+				SetClientGameSettingsAcquired_4169D0(uint32(bool2int(tc.acquired)))
 				oldPending, oldHelp := questNoticeNamePending48EA70(), Get_nox_server_sanctuaryHelp_54276()
 				SetClientNameChangeNoticePending_6F9854(0)
 				if tc.pending {
@@ -239,7 +236,7 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 					if tc.pending && wantText == "" {
 						wantPending = 1
 					}
-					if *memmap.PtrUint32(0x5d4594, 371704) != 1 || questNoticeNamePending48EA70() != wantPending {
+					if ClientGameSettingsAcquired_4169C0() != 1 || questNoticeNamePending48EA70() != wantPending {
 						t.Fatal("settings acquisition/name flag differs")
 					}
 				}

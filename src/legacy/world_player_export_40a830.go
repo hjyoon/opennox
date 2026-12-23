@@ -85,11 +85,6 @@ func nox_xxx_cliGamedataGet_416590(index C.int) *C.char {
 	return (*C.char)(gameSettingsRecordPointer_416590(int32(index)))
 }
 
-//export nox_xxx_cliSetSettingsAcquired_4169D0
-func nox_xxx_cliSetSettingsAcquired_4169D0(value C.int) C.int {
-	return C.int(settingsAcquiredNative4169D0(int32(value)))
-}
-
 //export nox_xxx_playerForceSendLessons_416E50
 func nox_xxx_playerForceSendLessons_416E50(send C.int) *C.char {
 	return (*C.char)(resetPlayerScores_416E50(int32(send)))

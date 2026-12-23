@@ -11,7 +11,6 @@ import (
 
 const (
 	ActiveGameSettingsIndexOffset_62F17C      = 371688 // GAME.EXE 0x4165D4 stores the selected settings index.
-	clientGameSettingsAcquiredOffset_62F18C   = 371704 // GAME.EXE 0x4169D4 stores the received settings flag.
 	activeGameSettingsServerNameOffset_62F051 = 371389 // GAME.EXE 0x416330 addresses the active record's server name.
 	activeGameSettingsSpellMaskOffset_62F060  = 371404 // GAME.EXE 0x416438 compares the five spell allowance words.
 	activeGameSettingsWeaponMaskOffset_62F074 = 371424 // GAME.EXE 0x4164A4 reads the copied weapon allowance bytes.
@@ -289,9 +288,6 @@ func wolGameListingUpdatePending_416650() int32 {
 	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
 }
 
-func clientGameSettingsAcquired_4169C0() int32 {
-	return int32(gameSettingsDWORD4161E0(clientGameSettingsAcquiredOffset_62F18C))
-}
 func clearServerClosed_4169F0() unsafe.Pointer {
 	settings := PublishedServerSettings_416640()
 	settings.AccessFlags &^= server.ServerClosed

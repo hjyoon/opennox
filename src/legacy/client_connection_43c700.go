@@ -21,6 +21,6 @@ func SetClientConnectionWord_43C720(word uint32) {
 	previous := SwapClientConnectionWord_69B828(word)
 	if word == 0 && previous != 0 {
 		closeServerOptionsWindow_4597E0(false)
-		settingsAcquiredNative4169D0(0)
+		SetClientGameSettingsAcquired_4169D0(0)
 	}
 }

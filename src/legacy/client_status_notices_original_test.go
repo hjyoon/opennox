@@ -86,7 +86,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 	otherRNG := world.Rand.Other.Index()
 	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
 	options := clientSettingsRecordBytes(server.GameSettingsOptionsRecordIndex)
-	snapshot := memmap.Slice(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)[:server.SettingsRecordSizePE32]
+	snapshot := clientPreviousGameSettings_6F97D8[:]
 	deadlineLow := memmap.PtrUint32(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
 	deadlineHigh := memmap.PtrUint32(0x5D4594, matchTimerDeadlineMillisHighOffset_5D5324)
 
@@ -113,7 +113,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 
 			legacyWords.clientGameSettingsChanged_6F9814 = legacyUint32(tc.PendingRules)
 			legacyWords.clientNameChangeNoticePending_6F9854 = legacyUint32(tc.PendingName)
-			settingsAcquiredNative4169D0(int32(tc.Acquired))
+			SetClientGameSettingsAcquired_4169D0(tc.Acquired)
 			serverWindows.options = nil
 			if tc.OptionsOpen {
 				serverWindows.options = optionsWindow
@@ -186,7 +186,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 				t.Errorf("rules record %x/%x/%x; want %x/%x/%x", live, options, snapshot, tc.Live, tc.Options, tc.Snapshot)
 			}
 			rules, name := uint32(legacyWords.clientGameSettingsChanged_6F9814), uint32(legacyWords.clientNameChangeNoticePending_6F9854)
-			if acquired := uint32(clientGameSettingsAcquired_4169C0()); rules != tc.AfterRules || name != tc.AfterName || acquired != tc.AfterAcquired {
+			if acquired := ClientGameSettingsAcquired_4169C0(); rules != tc.AfterRules || name != tc.AfterName || acquired != tc.AfterAcquired {
 				t.Errorf("rules change %d, name change %d, acquired %d; want %d, %d, %d", rules, name, acquired, tc.AfterRules, tc.AfterName, tc.AfterAcquired)
 			}
 			if deadline, enabled := uint64(*deadlineHigh)<<32|uint64(*deadlineLow), uint32(matchTimerEnabledNative_40A220()); deadline != tc.Deadline || enabled != tc.Timer {

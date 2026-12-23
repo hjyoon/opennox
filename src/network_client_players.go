@@ -38,7 +38,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	noxPerfmon.rejectedServerTimestamps_85B474 = 0
 	noxPerfmon.clientRoundTripTime_85298C = 0
 	legacy.SetClientNameChangeNoticePending_6F9854(0)
-	legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
+	legacy.SetClientGameSettingsAcquired_4169D0(0)
 	return 1 + read
 }
 

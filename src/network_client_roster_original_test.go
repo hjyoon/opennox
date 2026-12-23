@@ -155,7 +155,6 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 	const localCode, remoteCode, teamID = 0x1234, 0x1235, 3
 	team := world.Teams.Create(teamID)
 	team.SetNameAndMode_418800("Harbor", 0)
-	acquired := memmap.PtrUint32(0x5D4594, 0x62F18C-0x5D4594)
 	seedAlias := netalias.Entry{Code: 0xa7a7, TypeID: 0xa7a7, Deadline: 0xa7a7a7a7}
 	otherRNG := world.Rand.Other.Index()
 
@@ -170,7 +169,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			legacy.ResetCenterMessages_445450()
 			legacy.ClientSetPlayerNetCode(localCode)
 			legacy.SetClientNameChangeNoticePending_6F9854(bool2int(tc.StartPending))
-			legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(bool2int(tc.StartAcquired))
+			legacy.SetClientGameSettingsAcquired_4169D0(uint32(bool2int(tc.StartAcquired)))
 			legacy.SetInternetGameFlag_85B7B0(bool2int(tc.Ladder))
 			legacy.SetMapChangeFrame_6F9838(73)
 			noxPerfmon.serverFrameGapCount_853BA8 = 29
@@ -314,8 +313,8 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			if drawable.TeamVal.ID != tc.MemberAfter || world.Teams.MemberCount(team) != int(tc.CountAfter) {
 				t.Errorf("team = %d with %d members, want %d with %d", drawable.TeamVal.ID, world.Teams.MemberCount(team), tc.MemberAfter, tc.CountAfter)
 			}
-			if *acquired != tc.Acquired || !slices.Equal(ladderRequests, tc.LadderRequests) {
-				t.Errorf("settings word %d and ladder requests %v, want %d and %v", *acquired, ladderRequests, tc.Acquired, tc.LadderRequests)
+			if acquired := legacy.ClientGameSettingsAcquired_4169C0(); acquired != tc.Acquired || !slices.Equal(ladderRequests, tc.LadderRequests) {
+				t.Errorf("settings word %d and ladder requests %v, want %d and %v", acquired, ladderRequests, tc.Acquired, tc.LadderRequests)
 			}
 			if world.Rand.Logic.Index() != tc.NextRNG || world.Rand.Other.Index() != otherRNG {
 				t.Errorf("logic RNG at %d, want %d with unchanged other RNG", world.Rand.Logic.Index(), tc.NextRNG)

@@ -165,7 +165,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 		PublishUpdatedWOLRules_416690()
 		return 0, nil
 	case 0x4169c0:
-		return uint32(clientGameSettingsAcquired_4169C0()), nil
+		return ClientGameSettingsAcquired_4169C0(), nil
 	case 0x4169f0:
 		return 0, clearServerClosed_4169F0()
 	}
@@ -190,6 +190,13 @@ func gameSettingsRunInput4161E0(t *testing.T, backend string, in gameSettingsInp
 		t.Fatal("initial512")
 	}
 	copy(window, initial)
+	if in.Entry == 0x4169c0 {
+		// The captured C region starts at offset 371300 in the legacy blob.
+		const acquiredOffset = 371704 - 371300
+		old := ClientGameSettingsAcquired_4169C0()
+		t.Cleanup(func() { SetClientGameSettingsAcquired_4169D0(old) })
+		SetClientGameSettingsAcquired_4169D0(binary.LittleEndian.Uint32(initial[acquiredOffset:]))
+	}
 	db := unsafe.Slice((*byte)(dirty), 48)
 	for i := range db {
 		db[i] = 0xce
@@ -337,7 +344,12 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 	before := append([]byte{}, window...)
 	cell := (*uint32)(gameSettingsActualDirtyCell4161E0())
 	old := *cell
-	t.Cleanup(func() { copy(window, before); *cell = old })
+	oldAcquired := ClientGameSettingsAcquired_4169C0()
+	t.Cleanup(func() {
+		copy(window, before)
+		*cell = old
+		SetClientGameSettingsAcquired_4169D0(oldAcquired)
+	})
 	if unsafe.Pointer(cell) == memmap.PtrOff(0x5d4594, 371692) {
 		t.Fatal("C dirty owner replaced by memmap shadow")
 	}
@@ -357,7 +369,7 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 			if w != 0x80000100 {
 				t.Fatal("full DWORD getter")
 			}
-			gameSettingsPutDWORD4161E0(371704, 0xffffffff)
+			SetClientGameSettingsAcquired_4169D0(0xffffffff)
 			w, _ = gameSettingsCall4161E0(backend, gameSettingsInput4161E0{Entry: 0x4169c0})
 			if w != 0xffffffff {
 				t.Fatal("acquired full DWORD")

@@ -182,10 +182,6 @@ func gameSettingsRecordOffset_416590(index int32) uintptr {
 func gameSettingsRecordPointer_416590(index int32) unsafe.Pointer {
 	return memmap.PtrOff(0x5D4594, gameSettingsRecordOffset_416590(index))
 }
-func settingsAcquiredNative4169D0(value int32) int32 {
-	*(*uint32)(memmap.PtrOff(0x5D4594, clientGameSettingsAcquiredOffset_62F18C)) = uint32(value)
-	return value
-}
 
 // GAME.EXE 00416E50 (PE32 file offset 0x16E50) clears each player's score and deaths.
 func resetPlayerScores_416E50(reportScores int32) unsafe.Pointer {

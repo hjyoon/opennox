@@ -11,9 +11,24 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// GAME.EXE 0048F528 (PE32 file offset 0x8F528) copies the record to this snapshot.
-const clientPreviousGameSettingsOffset_6F97D8 = 0x6F97D8 - 0x5D4594
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
+
+var (
+	clientGameSettingsAcquired_62F18C uint32
+	// GAME.EXE 0048F528 copies only the 58-byte settings record.
+	clientPreviousGameSettings_6F97D8 [server.SettingsRecordSizePE32]byte
+)
+
+// ClientGameSettingsAcquired_4169C0 returns the original settings-acquired DWORD.
+func ClientGameSettingsAcquired_4169C0() uint32 {
+	return clientGameSettingsAcquired_62F18C
+}
+
+// SetClientGameSettingsAcquired_4169D0 stores and returns the entire DWORD.
+func SetClientGameSettingsAcquired_4169D0(value uint32) uint32 {
+	clientGameSettingsAcquired_62F18C = value
+	return value
+}
 
 func clientDecodeLocalizedText_40F1D0(key string) *uint16 {
 	return loadOriginalLocalizedString_40F1D0(key, clientDecodeStringsFile)
@@ -92,7 +107,7 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	clear(serverName)
 	copy(serverName, wireName)
 
-	previousSettings := memmap.Slice(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)[:server.SettingsRecordSizePE32]
+	previousSettings := clientPreviousGameSettings_6F97D8[:]
 	wireMasks := data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsRemainingMillisOffset]
 	if !bytes.Equal(previousSettings[server.SettingsSpellMaskOffset:server.SettingsModeFlagsOffset], wireMasks) {
 		legacyWords.clientGameSettingsChanged_6F9814 = 1
@@ -127,7 +142,7 @@ func receiveServerGUISettings_48F576(data []byte) {
 	if (previousModeFlags^wireSettings[server.SettingsModeFlagsOffset])&byte(noxflags.GameModeCTF) != 0 {
 		refreshClientOptionRoster()
 	}
-	if clientGameSettingsAcquired_4169C0() == 0 {
+	if ClientGameSettingsAcquired_4169C0() == 0 {
 		if ServerOptionsOpen_459DA0() == 0 {
 			if recordIndex == server.GameSettingsOptionsRecordIndex {
 				copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
@@ -146,7 +161,7 @@ func receiveServerGUISettings_48F576(data []byte) {
 				}
 			}
 		}
-		Nox_xxx_cliSetSettingsAcquired_4169D0(1)
+		SetClientGameSettingsAcquired_4169D0(1)
 	}
 	refreshServerOptionsFromRecord_459C30()
 }

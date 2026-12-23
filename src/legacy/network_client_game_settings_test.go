@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -106,7 +105,7 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 
 func TestReceiveGameSettingsDetails48F468(t *testing.T) {
 	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
-	previous := memmap.Slice(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)[:server.SettingsRecordSizePE32]
+	previous := clientPreviousGameSettings_6F97D8[:]
 	oldLive, oldPrevious := bytes.Clone(live), bytes.Clone(previous)
 	oldFlags, oldTimer := noxflags.GetGame(), matchTimerEnabledNative_40A220()
 	oldChanged := legacyWords.clientGameSettingsChanged_6F9814

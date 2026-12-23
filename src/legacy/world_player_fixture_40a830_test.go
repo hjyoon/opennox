@@ -114,7 +114,7 @@ func worldPlayerFixtureWord40A830(backend string, entry int, p unsafe.Pointer, a
 	case 7:
 		return uint32(checkPauseNative413A50())
 	case 8:
-		return uint32(settingsAcquiredNative4169D0(int32(a)))
+		return SetClientGameSettingsAcquired_4169D0(a)
 	case 9:
 		return uint32(playerUnsetNative417530((*server.Player)(p), a))
 	case 10:

@@ -39,7 +39,12 @@ func sub_416650() C.int { return C.int(wolGameListingUpdatePending_416650()) }
 func sub_416690() { PublishUpdatedWOLRules_416690() }
 
 //export sub_4169C0
-func sub_4169C0() C.int { return C.int(clientGameSettingsAcquired_4169C0()) }
+func sub_4169C0() C.int { return C.int(int32(ClientGameSettingsAcquired_4169C0())) }
+
+//export nox_xxx_cliSetSettingsAcquired_4169D0
+func nox_xxx_cliSetSettingsAcquired_4169D0(value C.int) C.int {
+	return C.int(int32(SetClientGameSettingsAcquired_4169D0(uint32(value))))
+}
 
 //export sub_4169F0
 func sub_4169F0() *C.char { return (*C.char)(clearServerClosed_4169F0()) }

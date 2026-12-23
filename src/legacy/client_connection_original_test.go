@@ -33,7 +33,7 @@ func TestClientConnectionTransitionMatchesGAMEEXE43C720(t *testing.T) {
 		t.Fatal("unexpected GAME.EXE connection reference")
 	}
 
-	const acquired = int32(-2147483647)
+	const acquired = uint32(0x80000001)
 	for _, tc := range fixture.Cases {
 		name := fmt.Sprintf("%#x to %#x", tc.Before, tc.Requested)
 		if tc.DuringHide != nil {
@@ -41,20 +41,20 @@ func TestClientConnectionTransitionMatchesGAMEEXE43C720(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			oldWord := SwapClientConnectionWord_69B828(tc.Before)
-			oldAcquired := clientGameSettingsAcquired_4169C0()
+			oldAcquired := ClientGameSettingsAcquired_4169C0()
 			oldClient, oldWindows, oldChildren := GetClient, *serverWindows, serverOptionChildren
 			oldAccess, oldRoster, oldName := *serverAccessWindows, *serverRoster, serverOptionsNameEntry_6D3D84
 			oldGeneral, oldPerformance := serverGeneralWindow, serverPerformanceWindow
 			needInit := legacyWords.serverOptionRulesNeedInit_5A6A78
 			t.Cleanup(func() {
 				SwapClientConnectionWord_69B828(oldWord)
-				settingsAcquiredNative4169D0(oldAcquired)
+				SetClientGameSettingsAcquired_4169D0(oldAcquired)
 				GetClient, *serverWindows, serverOptionChildren = oldClient, oldWindows, oldChildren
 				*serverAccessWindows, *serverRoster, serverOptionsNameEntry_6D3D84 = oldAccess, oldRoster, oldName
 				serverGeneralWindow, serverPerformanceWindow = oldGeneral, oldPerformance
 				legacyWords.serverOptionRulesNeedInit_5A6A78 = needInit
 			})
-			settingsAcquiredNative4169D0(acquired)
+			SetClientGameSettingsAcquired_4169D0(acquired)
 			legacyWords.serverOptionRulesNeedInit_5A6A78 = 0
 			*serverWindows, serverOptionChildren, *serverAccessWindows = serverWindowState{}, serverOptionWindowChildren{}, serverAccessWindowState{}
 			serverGeneralWindow, serverPerformanceWindow = nil, nil
@@ -73,7 +73,7 @@ func TestClientConnectionTransitionMatchesGAMEEXE43C720(t *testing.T) {
 					return gui.RawEventResp(1)
 				case gui.WindowFocusLost:
 					seen = append(seen, ClientConnectionWord_43C700())
-					if clientGameSettingsAcquired_4169C0() != acquired {
+					if ClientGameSettingsAcquired_4169C0() != acquired {
 						t.Error("settings were cleared before the window lost focus")
 					}
 					if tc.DuringHide != nil {
@@ -117,8 +117,8 @@ func TestClientConnectionTransitionMatchesGAMEEXE43C720(t *testing.T) {
 				}
 				wantAcquired = 0
 			}
-			if got := clientGameSettingsAcquired_4169C0(); got != wantAcquired {
-				t.Errorf("settings acquired %#x, want %#x", uint32(got), uint32(wantAcquired))
+			if got := ClientGameSettingsAcquired_4169C0(); got != wantAcquired {
+				t.Errorf("settings acquired %#x, want %#x", got, wantAcquired)
 			}
 		})
 	}

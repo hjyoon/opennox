@@ -37212,6 +37212,20 @@
       "purpose": "Returns the published settings record at PE32 address 0x62F0D0."
     },
     {
+      "name": "ClientGameSettingsAcquired_4169C0",
+      "address": "0x004169C0",
+      "size": 6,
+      "sha256": "f3fc0ea25a246fb14902a3cdf50833785b87b6a1bf7a5fe04abf8f863332402e",
+      "purpose": "Returns all 32 bits of the received settings word at PE32 address 0x62F18C."
+    },
+    {
+      "name": "SetClientGameSettingsAcquired_4169D0",
+      "address": "0x004169D0",
+      "size": 10,
+      "sha256": "04055bda242d854995daed7572e16e05efc0eff18956fe8f8dc0a480e9d1d8a4",
+      "purpose": "Stores the received settings word and returns the same 32 bits."
+    },
+    {
       "name": "clearPublishedServerClosed_4169F0",
       "address": "0x004169F0",
       "size": 10,

@@ -276,7 +276,11 @@ func TestWorldPlayerNativeCurrentC40A830(t *testing.T) {
 func TestWorldPlayerNativeScalarOwners4100F0(t *testing.T) {
 	bank := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 371300)), 512)
 	saved := append([]byte(nil), bank...)
-	t.Cleanup(func() { copy(bank, saved) })
+	oldAcquired := ClientGameSettingsAcquired_4169C0()
+	t.Cleanup(func() {
+		copy(bank, saved)
+		SetClientGameSettingsAcquired_4169D0(oldAcquired)
+	})
 	cases := [][]uint16{{0}, {'A', 'z', 0}, {0x00ff, 0}, {0x0100, 0}, {'a', 0x8001, 0}, {0x00ff, 0x00fe, 0}}
 	for i, text := range cases {
 		var pin runtime.Pinner
@@ -303,11 +307,16 @@ func TestWorldPlayerNativeScalarOwners4100F0(t *testing.T) {
 	for _, value := range []uint32{0, 1, 0x80000000, 0xffffffff} {
 		for _, backend := range []string{"old", "go", "c"} {
 			copy(bank, saved)
-			before := append([]byte(nil), bank...)
+			SetClientGameSettingsAcquired_4169D0(^value)
+			expectedBank := bytes.Clone(bank)
+			expectedAcquired := value
+			if backend == "old" {
+				// The isolated C reference owns its original cell.
+				binary.LittleEndian.PutUint32(expectedBank[404:], value)
+				expectedAcquired = ^value
+			}
 			got := worldPlayerFixtureWord40A830(backend, 8, nil, value)
-			expected := append([]byte(nil), before...)
-			binary.LittleEndian.PutUint32(expected[404:], value)
-			if got != value || !bytes.Equal(bank, expected) {
+			if got != value || ClientGameSettingsAcquired_4169C0() != expectedAcquired || !bytes.Equal(bank, expectedBank) {
 				t.Fatalf("DWORD settings owner %s/%08x", backend, value)
 			}
 		}

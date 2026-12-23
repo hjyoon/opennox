@@ -2566,7 +2566,7 @@
       "address": "0x00439050",
       "size": 792,
       "sha256": "b7896fe76428346e3008588df45839444b11b7d2ab51ae28bbce0f8af86189e4",
-      "purpose": "Dispatches the games-list events by reading the sender or row from the event payload words and synchronizes the column widgets. PE32 file offset 0x039050."
+      "purpose": "Dispatches games-list events. Applies a slider change to the master, sends its first visible row to the five columns, then applies the original slider message to the master again. PE32 file offset 0x039050."
     },
     {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",
@@ -2734,7 +2734,7 @@
       "address": "0x0043B7C0",
       "size": 1208,
       "sha256": "6720449ba230e8ee69529857595c03f931b3bd07a87e0482da1f53aefcf4a164",
-      "purpose": "the exact PE32 renderer for a server result row, including 15-byte names, address fallback, player counts, localized mode, Quest stage, ping fallback, and access or capacity status"
+      "purpose": "Renders a server result. List mode inserts a UTF-16 space in the master before the five columns for name, player counts, mode, ping and status. PE32 file offset 0x03B7C0."
     },
     {
       "name": "nox_gui_wol_newServerLine_43B7C0_padding",

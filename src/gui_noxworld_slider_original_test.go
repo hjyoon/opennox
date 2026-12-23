@@ -1,0 +1,149 @@
+package opennox
+
+import (
+	"encoding/json"
+	"image"
+	"os"
+	"slices"
+	"testing"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func newNoxWorldScrollbarTestState(t *testing.T, rowCapacity, viewport int) *noxWorldNativeState {
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	st := &noxWorldNativeState{selected: -1}
+	st.root = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 200, 100, noxWorldWindowProc)
+	previous := noxWorldNative
+	noxWorldNative = st
+	t.Cleanup(func() { noxWorldNative = previous })
+	newList := func(parent *gui.Window, id uint) *gui.Window {
+		list := gui.NewScrollListBoxRaw(g, parent, gui.StatusEnabled, 0, 0, 100, viewport,
+			&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: uint16(rowCapacity), LineHeight: 10})
+		list.SetID(id)
+		return list
+	}
+	st.list = newList(st.root, 10037)
+	st.slider = gui.NewSliderRaw(g, st.list, gui.StatusEnabled, 0, 0, 16, 57,
+		&gui.WindowData{Style: gui.StyleVertSlider, Window: st.root}, &gui.SliderData{Max: 61})
+	st.slider.SetID(10053)
+	st.slider.LastChild().SetSize(image.Pt(16, 12))
+	st.up = g.NewWindowRaw(st.list, gui.StatusEnabled, 0, 0, 10, 10, nil)
+	st.down = g.NewWindowRaw(st.list, gui.StatusEnabled, 0, 0, 10, 10, nil)
+	st.up.SetID(10043)
+	st.down.SetID(10044)
+	st.bindGameListScrollbar(st.list)
+	for i := range st.columns {
+		st.columns[i] = newList(st.list, uint(10038+i))
+		st.bindGameListScrollbar(st.columns[i])
+	}
+	return st
+}
+
+func TestNoxWorldSliderSyncMatchesOriginal439050(t *testing.T) {
+	var fixture struct {
+		GameExeSHA256   string
+		Viewport, Count int
+		Cases           []struct {
+			Name                               string
+			Value, SliderMax, ThumbY, Response int
+			Heights, SliderValues, Offsets     []int
+			Messages                           [][3]int
+		}
+	}
+	raw, err := os.ReadFile("testdata/nox_world_slider_original_439050.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const original = "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a"
+	if fixture.GameExeSHA256 != original || len(fixture.Cases) == 0 {
+		t.Fatal("missing original Nox World slider cases")
+	}
+	for _, tc := range fixture.Cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			st := newNoxWorldScrollbarTestState(t, fixture.Count+1, fixture.Viewport)
+			lists := [6]*gui.Window{st.list, st.columns[0], st.columns[1], st.columns[2], st.columns[3], st.columns[4]}
+			var data [6]*gui.ScrollListBoxData
+			for i, list := range lists {
+				d := (*gui.ScrollListBoxData)(list.WidgetData)
+				data[i] = d
+				d.ItemCount, d.InsertIndex = uint16(fixture.Count), uint16(fixture.Count)
+				d.LineHeight = uint16(tc.Heights[i] - 1)
+				rows := d.AllocatedRows()[:fixture.Count]
+				for row := range rows {
+					rows[row].LineHeight = uint32(d.LineHeight)
+				}
+				d.ReflowRows_4A3A70(false)
+			}
+
+			var messages [][3]int
+			for _, col := range st.columns {
+				col.SetMessageProc(func(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+					if event.EventCode() == gui.EventListScrollToRow {
+						row, _ := event.EventArgsC()
+						messages = append(messages, [3]int{int(win.ID()), int(row), int(data[0].ScrollOffset)})
+					}
+					return gui.ScrollListBoxProcPre(win, event)
+				})
+			}
+			slider := (*gui.SliderData)(st.slider.WidgetData)
+			slider.Value = uint32(tc.Value)
+			var values []int
+			st.slider.SetMessageProc(func(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+				if event.EventCode() == gui.EventSliderSetValue {
+					value, _ := event.EventArgsC()
+					values = append(values, int(int32(value)))
+					// 004A2D10 positions the thumb with the ratio it just stored.
+					gui.SetSliderValue_4B5167(win, true, false, int32(value))
+				}
+				return gui.RawEventResp(0)
+			})
+
+			response := gui.EventRespInt(st.root.DispatchWindowMessage(&WindowSliderChanged{Slider: st.slider, Value: tc.Value}))
+			if response != tc.Response || !slices.Equal(messages, tc.Messages) {
+				t.Errorf("response %d and row messages %v, want %d and %v", response, messages, tc.Response, tc.Messages)
+			}
+			var offsets [6]int
+			for i, d := range data {
+				offsets[i] = int(d.ScrollOffset)
+			}
+			if !slices.Equal(offsets[:], tc.Offsets) || !slices.Equal(values, tc.SliderValues) {
+				t.Errorf("offsets %v and slider values %v, want %v and %v", offsets, values, tc.Offsets, tc.SliderValues)
+			}
+			if thumbY := st.slider.LastChild().Offs().Y; int(slider.Max) != tc.SliderMax || thumbY != tc.ThumbY {
+				t.Errorf("slider maximum %d and thumb Y %d, want %d and %d", slider.Max, thumbY, tc.SliderMax, tc.ThumbY)
+			}
+		})
+	}
+}
+
+func TestNoxWorldRenderRowsPopulatesAndClearsMasterList(t *testing.T) {
+	st := newNoxWorldScrollbarTestState(t, 10, 24)
+	st.rows = []noxWorldServerRow{{name: "First"}, {name: "Second"}, {name: "Third"}, {name: "Fourth"}}
+	master := (*gui.ScrollListBoxData)(st.list.WidgetData)
+	names := (*gui.ScrollListBoxData)(st.columns[0].WidgetData)
+	for range 2 {
+		st.renderRows()
+		if int(master.ItemCount) != len(st.rows) || int(names.ItemCount) != len(st.rows) {
+			t.Errorf("master and name counts are %d and %d, want %d each", master.ItemCount, names.ItemCount, len(st.rows))
+		}
+		for i, row := range st.rows {
+			if blank, name := alloc.GoString16S(master.AllocatedRows()[i].Text[:]), alloc.GoString16S(names.AllocatedRows()[i].Text[:]); blank != " " || name != row.name {
+				t.Errorf("row %d holds %q and %q, want a space and %q", i, blank, name, row.name)
+			}
+		}
+	}
+	st.root.DispatchWindowMessage(&WindowControlActivated{Control: st.down})
+	if master.ScrollOffset == 0 || gui.FirstVisibleListRow_4A4800(master) != gui.FirstVisibleListRow_4A4800(names) {
+		t.Errorf("arrow click left master and name offsets at %d and %d", master.ScrollOffset, names.ScrollOffset)
+	}
+	st.clearList()
+	if master.ItemCount != 0 || names.ItemCount != 0 || master.ScrollOffset != 0 || names.ScrollOffset != 0 {
+		t.Errorf("clear left master count/offset %d/%d and name %d/%d", master.ItemCount, master.ScrollOffset, names.ItemCount, names.ScrollOffset)
+	}
+}

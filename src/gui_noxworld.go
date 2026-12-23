@@ -576,9 +576,11 @@ func (st *noxWorldNativeState) clearList() {
 	if st == nil {
 		return
 	}
+	event := gui.AsWindowEvent(gui.EventListClear, 0, 0)
 	for _, col := range st.columns {
-		col.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+		col.DispatchWindowMessage(event)
 	}
+	st.list.DispatchWindowMessage(event)
 }
 
 func (st *noxWorldNativeState) clearSelection() {
@@ -679,11 +681,29 @@ func (st *noxWorldNativeState) renderRows() {
 		return
 	}
 	st.clearList()
+	// 0043B98F adds a space to the master list before filling the five columns.
+	spacer := &WindowListAddText{Text: " ", ColorIndex: 4}
 	for _, row := range st.rows {
+		st.list.DispatchWindowMessage(spacer)
 		for i, text := range [...]string{row.name, row.players, row.mode, row.ping, row.status} {
 			noxWorldAddListLine(st.columns[i], text)
 		}
 	}
+}
+
+func (st *noxWorldNativeState) syncGameListScroll_4390A9(ev *WindowSliderChanged) gui.WindowEventResp {
+	if st.list == nil {
+		return nil
+	}
+	data := (*gui.ScrollListBoxData)(st.list.WidgetData)
+	st.list.DispatchWindowMessage(ev)
+	row := gui.FirstVisibleListRow_4A4800(data)
+	alignColumn := gui.AsWindowEvent(gui.EventListScrollToRow, uintptr(row), 0)
+	for i := range st.columns {
+		st.columns[i].DispatchWindowMessage(alignColumn)
+	}
+	// The columns share the slider. The final master dispatch restores its range.
+	return st.list.DispatchWindowMessage(ev)
 }
 
 func (st *noxWorldNativeState) startSlideIn() {
@@ -1158,8 +1178,9 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 10043, 10044: // shared server-list up/down buttons
-			if noxWorldNative != nil {
-				for _, col := range noxWorldNative.columns {
+			if st := noxWorldNative; st != nil {
+				st.list.DispatchWindowMessage(ev)
+				for _, col := range st.columns {
 					col.DispatchWindowMessage(ev)
 				}
 			}
@@ -1180,13 +1201,11 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		}
 		return gui.RawEventResp(1)
 	case *WindowSliderChanged:
-		if noxWorldNative != nil {
+		if st := noxWorldNative; st != nil {
 			if ev.Slider != nil && ev.Slider.ID() == 10032 {
-				noxWorldNative.infoList.DispatchWindowMessage(ev)
+				st.infoList.DispatchWindowMessage(ev)
 			} else {
-				for _, col := range noxWorldNative.columns {
-					col.DispatchWindowMessage(ev)
-				}
+				return st.syncGameListScroll_4390A9(ev)
 			}
 		}
 		return gui.RawEventResp(1)

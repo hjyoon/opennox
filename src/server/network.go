@@ -190,15 +190,23 @@ func (s *Server) SendPlayerServerClose_4DEC50(playerIndex ntype.PlayerInd) {
 	s.NetStr.ConnByPlayerInd(playerIndex).SendServerClose()
 }
 
-func (s *Server) Nox_xxx_netSendBySock_4DDDC0(ind ntype.PlayerInd) {
-	if !noxflags.HasGame(noxflags.GameClient) || ind != HostPlayerIndex {
-		s.NetList.HandlePacketsA(ind, netlist.Kind1, func(data []byte) {
-			if len(data) == 0 {
-				return
-			}
-			s.NetStr.ConnByPlayerInd(ind).SendReliable(data)
-		})
+// FlushPlayerServerMessages_4DDDC0 sends ordinary messages before resetting
+// their storage. GAME.EXE 004DDE03 resets after the send attempt.
+func (s *Server) FlushPlayerServerMessages_4DDDC0(ind ntype.PlayerInd) {
+	if noxflags.HasGame(noxflags.GameClient) && ind == HostPlayerIndex {
+		return
 	}
+	var batch netlist.PacketBuffer
+	data := s.NetList.DrainServerMessagesInto_40ED60(ind, &batch)
+	if len(data) != 0 {
+		s.NetStr.ConnByPlayerInd(ind).SendReliable(data)
+	}
+	s.NetList.ResetByInd(ind, netlist.ServerMessageQueue)
+}
+
+// Deprecated: Use FlushPlayerServerMessages_4DDDC0.
+func (s *Server) Nox_xxx_netSendBySock_4DDDC0(ind ntype.PlayerInd) {
+	s.FlushPlayerServerMessages_4DDDC0(ind)
 }
 
 // ReceiveClientDatagrams_4DEB30 polls the server socket during live play.

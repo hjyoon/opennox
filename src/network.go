@@ -484,7 +484,7 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 		var announcement [server.NewPlayerPacketSize]byte
 		encodeNewPlayerAnnouncement_4DDA90(announcement[:], player)
 		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, announcement[:])
-		s.Nox_xxx_netSendBySock_4DDDC0(player.PlayerIndex())
+		s.FlushPlayerServerMessages_4DDDC0(player.PlayerIndex())
 	}
 	announcement := mapAnnouncementPacket_4DEE00(legacy.CurrentMapFilename_409B30(), currentMapCRC_409B00(), s.Frame())
 	s.NetStr.ByPlayer(player).SendReliable(announcement[:])
@@ -505,19 +505,18 @@ func mapAnnouncementPacket_4DEE00(mapFilename string, mapCRC uint32, serverFrame
 // announceMapToPlayers_4DEE00 queues the map and each recipient's player object.
 func (s *Server) announceMapToPlayers_4DEE00(mapFilename string, mapCRC uint32) {
 	announcement := mapAnnouncementPacket_4DEE00(mapFilename, mapCRC, s.Frame())
-	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		playerUnit := player.PlayerUnit
-		if playerUnit == nil {
+	var batch netlist.PacketBuffer
+	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
+		update := playerUnit.PlayerSlotUpdateData()
+		s.NetList.AddToMsgListCli(update.Player.PlayerIndex(), netlist.ServerMessageQueue, announcement[:])
+		s.netPlayerObjectSendNative518C30(playerUnit, playerUnit, false)
+		if noxflags.HasGame(noxflags.GameClient) && update.Player.PlayerIndex() == server.HostPlayerIndex {
 			continue
 		}
-		recipient := player.PlayerIndex()
-		s.NetList.AddToMsgListCli(recipient, netlist.Kind1, announcement[:])
-		s.netPlayerObjectSendNative518C30(playerUnit, playerUnit, false)
-		if !noxflags.HasGame(noxflags.GameClient) || recipient != server.HostPlayerIndex {
-			packets := s.NetList.CopyPacketsA(recipient, netlist.Kind1)
-			if len(packets) != 0 {
-				s.NetStr.ByPlayer(player).SendReliable(packets)
-			}
+		// GAME.EXE 004DEEB1 drains the queue. The server tick resets its storage.
+		packets := s.NetList.DrainServerMessagesInto_40ED60(update.Player.PlayerIndex(), &batch)
+		if len(packets) != 0 {
+			s.NetStr.ByPlayer(update.Player).SendReliable(packets)
 		}
 	}
 }

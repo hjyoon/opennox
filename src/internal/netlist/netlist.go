@@ -198,6 +198,13 @@ func (s *List) CopyPacketsAIntoWithTrace(ind ntype.PlayerInd, kind Kind, dst *Pa
 	return s.ByInd(ind, kind).drain(dst[:0])
 }
 
+// DrainServerMessagesInto_40ED60 packs ordinary server messages into dst.
+// The caller's next queue reset rewinds the storage cursor.
+func (s *List) DrainServerMessagesInto_40ED60(ind ntype.PlayerInd, dst *PacketBuffer) []byte {
+	data, _ := s.ByInd(ind, ServerMessageQueue).drain(dst[:0])
+	return data
+}
+
 func (s *List) HandlePacketsA(ind ntype.PlayerInd, kind Kind, fnc func(data []byte)) {
 	s.HandlePacketsAWithTrace(ind, kind, func(data []byte, _ []inputtrace.ControlMark) {
 		fnc(data)

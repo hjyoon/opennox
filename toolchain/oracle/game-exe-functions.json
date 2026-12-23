@@ -15288,6 +15288,13 @@
       "purpose": "Build and queue the joining player settings details, re-reading the live time limit for the remaining milliseconds."
     },
     {
+      "name": "FlushPlayerServerMessages_4DDDC0",
+      "address": "0x004DDDC0",
+      "size": 77,
+      "sha256": "41fdc7b823be63e0ca6576641c006d9694d21749dcd7bf497ad7e5dfca3b7bdd",
+      "purpose": "Skips the local host when the server has a client. Packs ordinary messages, attempts the reliable send, then resets the queue and cursor."
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DDEC5",
       "address": "0x004DDEC5",
       "size": 5,
@@ -37436,6 +37443,13 @@
       "purpose": "Refreshes the millisecond clock, takes a sweep after 1000ms and visits stream queues in slot order."
     },
     {
+      "name": "queueReliableStreamPayload_555130",
+      "address": "0x00555130",
+      "size": 180,
+      "sha256": "85a47211136f2dedd4e059a55264bcd0a219ffd5ef82275b2f9da779dc276696",
+      "purpose": "Copies the payload to a pending reliable datagram and advances the stream sequence, including when the payload length is zero."
+    },
+    {
       "name": "scheduleReliableStreamPackets_5551F0",
       "address": "0x005551F0",
       "size": 96,
@@ -37448,6 +37462,13 @@
       "size": 140,
       "sha256": "9ad6dcdeccfb756c6bb882c1742d9758af5f96744b8f783dfb10dd95e7186166",
       "purpose": "Visits the queue from newest to oldest in ready or sequence mode. Each attempt clears the send flag and schedules a new deadline 2000ms ahead."
+    },
+    {
+      "name": "announceMapToPlayers_4DEE00",
+      "address": "0x004DEE00",
+      "size": 246,
+      "sha256": "9ee55844f44f8a799e7f71ad93422940bc8e798f0bd03fb58124af48958d8190",
+      "purpose": "Queues the 41-byte map notification, reports each player unit and drains remote ordinary messages while leaving the cursors for the next reset."
     },
     {
       "name": "recordDepartureInWestwoodMode_4DE5FA",

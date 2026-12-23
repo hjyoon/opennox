@@ -24,6 +24,7 @@ func (g *Streams) MaybeSendReliable() {
 	g.lastRetrySweepAt = now
 }
 
+// SendReliable copies buf into the reliable send queue before returning.
 func (ns *Conn) SendReliable(buf []byte) (int, error) {
 	if ns == nil {
 		return -3, errors.New("no net struct")

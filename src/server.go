@@ -109,6 +109,10 @@ type Server struct {
 	springs   serverSprings
 
 	mapEntryWaypointName_74E68C string // GAME.EXE stores the name at 0074E68C and the pending flag at 0074E70C.
+	mapFileLoadFailed_74E67C    uint32 // GAME.EXE 004D15F0 marks a failed file load.
+	lastMapFlagStart_74E688     *server.Object
+	mapPlayerStartType_74E738   uint32
+	mapGameBallStartType_74E73C uint32
 	gameBallStartType_6552BC    uint32
 	characterSaveGeneration     [common.MaxPlayers]uint64
 	localHostInputBuffer        *netlist.PacketBuffer

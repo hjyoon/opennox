@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "github.com/opennox/opennox/v1/common/memmap"
 
 // MouseSparksDisabledOffset_69BAAC is relative to the original 0x5D4594 region.
 const MouseSparksDisabledOffset_69BAAC = 816408
@@ -19,7 +15,3 @@ const characterSelectionExtraPopOffset_713B9C = 1308168
 func SetCharacterSelectionExtraPop_4A7A70(value int) {
 	*memmap.PtrUint32(0x5D4594, characterSelectionExtraPopOffset_713B9C) = uint32(value)
 }
-
-var lastFlagStart_74E688 unsafe.Pointer
-
-func SetLastFlagStart_74E688(flag unsafe.Pointer) { lastFlagStart_74E688 = flag }

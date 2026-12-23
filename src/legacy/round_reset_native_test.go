@@ -16,6 +16,21 @@ type roundResetSettingsTestServer struct{ Server }
 
 func (roundResetSettingsTestServer) MatchCountdownOverrideActive_40A300() bool { return false }
 
+func TestScavengerTreasureGoalRetainsDWORD4D1600(t *testing.T) {
+	old := scavengerTreasureGoal_74E684
+	t.Cleanup(func() { scavengerTreasureGoal_74E684 = old })
+	for _, word := range []uint32{0, 0x81234567, 0xffffffff} {
+		scavengerTreasureGoal_74E684 = word
+		if got := uint32(nox_xxx_scavengerTreasureMax_4D1600()); got != word {
+			t.Fatalf("C treasure goal = %#08x, want %#08x", got, word)
+		}
+		sub_4D1610()
+		if got := ScavengerTreasureGoal_4D1600(); got != 0 {
+			t.Fatalf("treasure goal after C reset = %#08x, want zero", got)
+		}
+	}
+}
+
 func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	objectStatusTestServer(t, 4)
 	setImportantRecipientMaskC((1 << server.HostPlayerIndex) | (1 << 6))

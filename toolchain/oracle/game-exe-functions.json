@@ -14035,6 +14035,27 @@
       "purpose": "Set the server map file load failure DWORD at 0074E67C."
     },
     {
+      "name": "ScavengerTreasureGoal_4D1600",
+      "address": "0x004D1600",
+      "size": 6,
+      "sha256": "b6b7505d6c11710f487e0b8f959690861fa97b85b4eb88276de74bd0ffbdad5a",
+      "purpose": "Returns the DWORD used for the Scavenger treasure goal."
+    },
+    {
+      "name": "ResetScavengerTreasureGoal_4D1610",
+      "address": "0x004D1610",
+      "size": 11,
+      "sha256": "6a852e18a8bba0b9d6147071f0e1d1591108d38f5156e94e459f31f627fd028f",
+      "purpose": "Clears the Scavenger treasure goal during map cleanup."
+    },
+    {
+      "name": "lastMapFlagStartPosition_4D1620",
+      "address": "0x004D1620",
+      "size": 16,
+      "sha256": "c91df2420459e6c54fb476d10a3def0c8d31303daa75ab80aa3450b8742d2165",
+      "purpose": "Returns the position address of the last flag in the world scan or zero when no flag was recorded."
+    },
+    {
       "name": "startServerSession_4D1660",
       "address": "0x004D1660",
       "size": 387,
@@ -14084,6 +14105,13 @@
       "purpose": "Exit the old map, load the selected map, reposition players and validate objective markers, apply map setup records, restore saved state and migrating monsters, and start the new round."
     },
     {
+      "name": "checkServerMapFileLoadResult_4D1A6C",
+      "address": "0x004D1A6C",
+      "size": 19,
+      "sha256": "b4ba7a18d990b935d31e98779ed052d822844c8feddad4a8d8c1ae4219da321a",
+      "purpose": "Records file-load failure and returns zero. A successful load proceeds to the map setup."
+    },
+    {
       "name": "sub_4EF660_call_4D1AAA",
       "address": "0x004D1AAA",
       "size": 5,
@@ -14103,6 +14131,13 @@
       "size": 5,
       "sha256": "899468319b2d3ed0c7e4f3fb65cc70407389909f3eaab076dff2ecc8adddce21",
       "purpose": "the exact decoded direct rel32 call instruction targeting random reachable-point selection at 004ED970"
+    },
+    {
+      "name": "validateMapStarts_4D1B8F",
+      "address": "0x004D1B8F",
+      "size": 304,
+      "sha256": "9212c8ec3ded0796152fb76e06af3168cbd5a47f1b94a6421ddc83fe6f89daa3",
+      "purpose": "Caches the two start type indices, scans the world and checks required spawn and objective markers before the team score reset."
     },
     {
       "name": "nox_xxx_resetMapInit_4FC570_call_4D1DEF",

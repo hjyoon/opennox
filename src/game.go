@@ -794,14 +794,6 @@ func (s *Server) loadFirstServerMap_4D17F0() error {
 // InitialMapLoad starts the first map using the original server entry point.
 func (s *Server) InitialMapLoad() error { return s.loadFirstServerMap_4D17F0() }
 
-const (
-	// GAME.EXE 004D15F0 records a server map-load failure.
-	serverMapLoadFailureOffset_74E67C = 0x74E67C - 0x5D4594
-	// GAME.EXE 004D1BB7 and 004D1BD1 cache the two starting-point type indices.
-	playerStartTypeOffset_74E738   = 0x74E738 - 0x5D4594
-	gameBallStartTypeOffset_74E73C = 0x74E73C - 0x5D4594
-)
-
 // tickServer_4D2580 advances the live match or its round transition.
 // GAME.EXE PE32 file offset 0xD2580.
 func (s *Server) tickServer_4D2580() bool {
@@ -1048,8 +1040,7 @@ func (s *Server) findPlayerStartPosition_4F7AB0(playerUnit *server.Object) types
 func (s *Server) loadNextServerMap_4D1860() error {
 	s.prepareServerMapExit_4D1860()
 	if err := s.loadSelectedServerMap_4D1943(); err != nil {
-		// GAME.EXE 004D15F0 records the file load failure before returning.
-		*memmap.PtrUint32(0x5D4594, serverMapLoadFailureOffset_74E67C) = 1
+		s.mapFileLoadFailed_74E67C = 1
 		return err
 	}
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
@@ -1061,9 +1052,6 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	s.AI.Paths.IndexObjects()
 	if err := s.validateMapStarts_4D1B8F(); err != nil {
 		return err
-	}
-	if noxflags.HasGamePlay(noxflags.GameplayUseTeams) || noxflags.HasGame(noxflags.GameClanLadder) {
-		s.Teams.ResetScores()
 	}
 	s.applyMapDebugObjects_4D1CBF()
 	s.restoreMapEntryState_4D1DD0()
@@ -1195,31 +1183,29 @@ func (s *Server) respawnPlayersForMap_4D1A9A() {
 	}
 }
 
-// validateMapStarts_4D1B8F counts spawn and objective markers and reports the
-// first missing requirement. GAME.EXE PE32 file offsets 0xD1B8F to 0xD1C9A.
+// validateMapStarts_4D1B8F checks spawn and objective markers before resetting
+// team scores. GAME.EXE PE32 file offsets 0xD1B8F to 0xD1CBE.
 func (s *Server) validateMapStarts_4D1B8F() error {
-	*memmap.PtrUint32(0x5D4594, legacy.ScavengerTreasureGoalOffset_74E684) = 0
-	legacy.SetLastFlagStart_74E688(nil)
-	playerStartType := memmap.PtrUint32(0x5D4594, playerStartTypeOffset_74E738)
-	if *playerStartType == 0 {
-		*playerStartType = uint32(s.Types.IndByID("PlayerStart"))
+	legacy.ResetScavengerTreasureGoal_4D1610()
+	s.lastMapFlagStart_74E688 = nil
+	if s.mapPlayerStartType_74E738 == 0 {
+		s.mapPlayerStartType_74E738 = uint32(s.Types.IndByID("PlayerStart"))
 	}
-	gameBallStartType := memmap.PtrUint32(0x5D4594, gameBallStartTypeOffset_74E73C)
-	if *gameBallStartType == 0 {
-		*gameBallStartType = uint32(s.Types.IndByID("GameBallStart"))
+	if s.mapGameBallStartType_74E73C == 0 {
+		s.mapGameBallStartType_74E73C = uint32(s.Types.IndByID("GameBallStart"))
 	}
 	var playerStarts, teamFlags, ballStarts int
 	for mapObject := s.Objs.First(); mapObject != nil; mapObject = mapObject.Next() {
 		if mapObject.Class().Has(object.ClassFlag) {
 			mapObject.StateFrame = 0 // 004D1BE9 clears Object +0x88.
-			legacy.SetLastFlagStart_74E688(mapObject.CObj())
+			s.lastMapFlagStart_74E688 = mapObject
 			teamFlags++
 		}
 		typeIndex := uint32(mapObject.TypeInd)
-		if typeIndex == *gameBallStartType {
+		if typeIndex == s.mapGameBallStartType_74E73C {
 			ballStarts++
 		}
-		if typeIndex == *playerStartType {
+		if typeIndex == s.mapPlayerStartType_74E738 {
 			playerStarts++
 		}
 	}
@@ -1234,6 +1220,9 @@ func (s *Server) validateMapStarts_4D1B8F() error {
 	case noxflags.HasGame(noxflags.GameModeFlagBall) && ballStarts == 0:
 		legacy.PrintToPlayers(s.Strings().GetStringInFile("BallStartCountError", serverSourceFile))
 		return errors.New("invalid ball starting position(s)")
+	}
+	if noxflags.HasGamePlay(noxflags.GameplayUseTeams) || noxflags.HasGame(noxflags.GameClanLadder) {
+		s.ResetTeamScores_417D00()
 	}
 	return nil
 }

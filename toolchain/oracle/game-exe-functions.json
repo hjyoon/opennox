@@ -10637,7 +10637,7 @@
       "address": "0x004A3B43",
       "size": 56,
       "sha256": "960ad7e46a1f8b23c1fd34de65a3dbee08e0427e999418991b815b3ae3d8c0ce",
-      "purpose": "Stores a space and terminator for a null pointer and retains the rest of the row. Otherwise copies up to 255 UTF-16 units, terminates the buffer and removes a trailing line feed. PE32 file offset 0x0A3B43."
+      "purpose": "Stores a space and terminator for a null pointer and retains the rest of the row. Otherwise copies up to 255 UTF-16 units, terminates the buffer and clears a trailing line feed. For a non-null empty source, the line-feed test examines the high word of the row bottom immediately before the text. PE32 file offset 0x0A3B43."
     },
     {
       "name": "storeListBoxSingleLineHeight_4A3BAC",

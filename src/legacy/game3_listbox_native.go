@@ -58,31 +58,7 @@ func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_wi
 	if packed, ok := DefaultListBoxColor_85B480(int(color)); ok {
 		item.TextColor = packed
 	}
-	if text == nil {
-		item.Text[0] = 32
-		item.Text[1] = 0
-	} else {
-		// Match wcsncpy padding: bytes beyond the first terminator are zeroed only
-		// within the first255 code units. The final code unit is always terminated.
-		p := (*uint16)(unsafe.Pointer(text))
-		ended := false
-		for i := 0; i < 255; i++ {
-			var u uint16
-			if !ended {
-				u = *(*uint16)(unsafe.Add(unsafe.Pointer(p), uintptr(i)*2))
-				ended = u == 0
-			}
-			item.Text[i] = u
-		}
-		item.Text[255] = 0
-		n := 0
-		for n < 255 && item.Text[n] != 0 {
-			n++
-		}
-		if n > 0 && item.Text[n-1] == 10 {
-			item.Text[n-1] = 0
-		}
-	}
+	gui.StoreInsertedListBoxText_4A3B43(item, nil, (*uint16)(unsafe.Pointer(text)))
 	var height C.int
 	if uint32(w.flags)&0x4000 != 0 {
 		height = C.int(nox_xxx_guiFontHeightMB_43F320(w.draw_data.font))

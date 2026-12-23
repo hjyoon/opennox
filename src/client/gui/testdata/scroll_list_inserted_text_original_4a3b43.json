@@ -1,0 +1,118 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "null keeps the old tail and bottom",
+      "text": null,
+      "initialBottom": 660020,
+      "result": {
+        "textSHA256": "f3da76cfa5e020adb2fb14b879021bfa1232ec58397a1d0d7c6c01368dabbfa5",
+        "beforeReflow": 660020,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "empty clears a line feed in the pre-text word",
+      "text": [],
+      "initialBottom": 660020,
+      "result": {
+        "textSHA256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "beforeReflow": 4660,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "empty leaves a different pre-text word",
+      "text": [],
+      "initialBottom": 725556,
+      "result": {
+        "textSHA256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "beforeReflow": 725556,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "strip one trailing newline",
+      "text": [
+        65,
+        10,
+        10
+      ],
+      "result": {
+        "textSHA256": "3eaf3ebe9be293ac5d71101c3c45a0bce29f959b3bcb053130bb0f8c4be71974",
+        "beforeReflow": 0,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "newline alone leaves the pre-text word",
+      "text": [
+        10
+      ],
+      "initialBottom": 660020,
+      "result": {
+        "textSHA256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "beforeReflow": 660020,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "retain native code units before the first zero",
+      "text": [
+        55357,
+        44032,
+        0,
+        10
+      ],
+      "result": {
+        "textSHA256": "32c8d0783630304433d1f85a60e5b8525c88cfb3c7aacceed3f1ff43b93847ad",
+        "beforeReflow": 0,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "strip a newline at unit 255",
+      "text": [
+        10
+      ],
+      "repeat": 254,
+      "result": {
+        "textSHA256": "81147a02e23747b8a65b4cb20198c67f6a6e68eeccfba4ac046c73fd1e4d3cc8",
+        "beforeReflow": 0,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "truncate a newline beyond unit 255",
+      "text": [
+        10
+      ],
+      "repeat": 255,
+      "result": {
+        "textSHA256": "3470bc58c515d49dff3498b9dc4c9fef567f4c3e028aeb4b59e115f50433d40b",
+        "beforeReflow": 0,
+        "afterReflow": 17,
+        "itemCount": 2
+      }
+    },
+    {
+      "name": "direct append at signed reflow count boundary",
+      "text": [],
+      "initialBottom": 660020,
+      "itemCount": 32767,
+      "result": {
+        "textSHA256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "beforeReflow": 4660,
+        "afterReflow": 4660,
+        "itemCount": 32768
+      }
+    }
+  ]
+}

@@ -831,7 +831,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 			alloc.StrCopyZero16(item.Text[:], wrappedText)
 		}
 	} else {
-		storeInsertedListBoxText_4A3B43(item, goText, source)
+		StoreInsertedListBoxText_4A3B43(item, goText, source)
 	}
 	item.TextColor = win.DrawData().TextColorVal
 	if lookup := win.GUI().listBoxColor; lookup != nil {
@@ -878,22 +878,29 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	return true
 }
 
-// storeInsertedListBoxText_4A3B43 writes a space for a null address or copies
+// StoreInsertedListBoxText_4A3B43 writes a space for a null address or copies
 // and terminates the UTF-16 row before removing a trailing line feed.
 // GAME.EXE PE32 file offset 0x0A3B43.
-func storeInsertedListBoxText_4A3B43(item *ScrollListBoxItem, goText *string, source *uint16) {
+func StoreInsertedListBoxText_4A3B43(item *ScrollListBoxItem, goText *string, source *uint16) {
 	if goText == nil && source == nil {
 		item.Text[0], item.Text[1] = ' ', 0
 		return
 	}
+	var length int
 	if goText != nil {
 		text, _, _ := strings.Cut(*goText, "\x00")
-		length := alloc.StrCopyZero16(item.Text[:], text)
+		length = alloc.StrCopyZero16(item.Text[:], text)
 		clear(item.Text[length:])
 	} else {
-		replaceListBoxItemText_4A371C(item, source)
+		length = replaceListBoxItemText_4A371C(item, source)
 	}
-	if length := alloc.StrLenS(item.Text[:]); length > 0 && item.Text[length-1] == '\n' {
+	if length == 0 {
+		// For an empty buffer, GAME.EXE tests the word immediately
+		// preceding the text, which is the high half of ContentBottom.
+		if item.ContentBottom>>16 == '\n' {
+			item.ContentBottom &= 0xffff
+		}
+	} else if item.Text[length-1] == '\n' {
 		item.Text[length-1] = 0
 	}
 }
@@ -1060,11 +1067,13 @@ func selectableListBoxRow(list *ScrollListBoxData, row int) *ScrollListBoxItem {
 }
 
 // replaceListBoxItemText_4A371C stores the original UTF-16 words in the row
-// buffer at PE32 item offset 0x04. GAME.EXE PE32 file offset 0x0A371C.
-func replaceListBoxItemText_4A371C(item *ScrollListBoxItem, source *uint16) {
+// buffer at PE32 item offset 0x04 and returns the copied length.
+// GAME.EXE PE32 file offset 0x0A371C.
+func replaceListBoxItemText_4A371C(item *ScrollListBoxItem, source *uint16) int {
 	length := alloc.StrLenN(source, len(item.Text)-1)
 	copy(item.Text[:length], unsafe.Slice(source, length))
 	clear(item.Text[length:])
+	return length
 }
 
 // selectListBoxRow_4A37E3 handles the selection message, including the row

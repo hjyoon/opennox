@@ -1,0 +1,244 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:NeedTeams": [
+      "Need two teams"
+    ],
+    "guiserv.c:TooManyTeams": [
+      "Too many teams"
+    ],
+    "guiserv.c:Notice": [
+      "Notice"
+    ]
+  },
+  "cases": [
+    {
+      "name": "an objective game with one team asks for a second",
+      "flags": 129,
+      "mode": 32,
+      "count": 1,
+      "modal": {
+        "parent": "a",
+        "title": "Confirm teams",
+        "message": "Need two teams",
+        "flags": 56,
+        "callback": true
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:NeedTeams",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 32
+    },
+    {
+      "name": "FlagBall warns when three teams are present",
+      "flags": 129,
+      "mode": 64,
+      "count": 3,
+      "modal": {
+        "parent": "a",
+        "title": "Notice",
+        "message": "Too many teams",
+        "flags": 33,
+        "callback": false
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:TooManyTeams",
+        "lookup:Notice",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 64
+    },
+    {
+      "name": "a private CTF game with one team proceeds",
+      "flags": 129,
+      "mode": 32800,
+      "count": 1,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "apply"
+      ],
+      "copiedMode": 32800
+    },
+    {
+      "name": "public CTF with two teams applies normally",
+      "flags": 129,
+      "mode": 32,
+      "count": 2,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "apply"
+      ],
+      "copiedMode": 32
+    },
+    {
+      "name": "King mode with teams uses its warning",
+      "flags": 145,
+      "mode": 16,
+      "count": 3,
+      "gameplay": 4,
+      "modal": {
+        "parent": "a",
+        "title": "Notice",
+        "message": "Too many teams",
+        "flags": 33,
+        "callback": false
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:TooManyTeams",
+        "lookup:Notice",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 16
+    },
+    {
+      "name": "King mode without teams proceeds",
+      "flags": 145,
+      "mode": 16,
+      "count": 3,
+      "gameplay": 0,
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "apply"
+      ],
+      "copiedMode": 16
+    },
+    {
+      "name": "objective warning uses the window after lookup",
+      "flags": 129,
+      "mode": 32,
+      "count": 3,
+      "replaceAt": "TooManyTeams",
+      "modal": {
+        "parent": "b",
+        "title": "Notice",
+        "message": "Too many teams",
+        "flags": 33,
+        "callback": false
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:TooManyTeams",
+        "lookup:Notice",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 32
+    },
+    {
+      "name": "confirmation rereads parent after lookup",
+      "flags": 129,
+      "mode": 32,
+      "count": 1,
+      "replaceAt": "NeedTeams",
+      "modal": {
+        "parent": "b",
+        "title": "Confirm teams",
+        "message": "Need two teams",
+        "flags": 56,
+        "callback": true
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:NeedTeams",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 32
+    },
+    {
+      "name": "missing warning translation",
+      "flags": 145,
+      "mode": 16,
+      "count": 3,
+      "gameplay": 4,
+      "missing": "guiserv.c:TooManyTeams",
+      "modal": {
+        "parent": "a",
+        "title": "Notice",
+        "message": "TooManyTeams",
+        "flags": 33,
+        "callback": false
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:TooManyTeams",
+        "lookup:Notice",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 16
+    },
+    {
+      "name": "missing title translation",
+      "flags": 129,
+      "mode": 32,
+      "count": 3,
+      "missing": "guiserv.c:Notice",
+      "modal": {
+        "parent": "a",
+        "title": "Notice",
+        "message": "Too many teams",
+        "flags": 33,
+        "callback": false
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:TooManyTeams",
+        "lookup:Notice",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 32
+    },
+    {
+      "name": "missing confirmation translation",
+      "flags": 129,
+      "mode": 32,
+      "count": 1,
+      "missing": "guiserv.c:NeedTeams",
+      "modal": {
+        "parent": "a",
+        "title": "Confirm teams",
+        "message": "NeedTeams",
+        "flags": 56,
+        "callback": true
+      },
+      "result": 1,
+      "events": [
+        "sound:766:100",
+        "read settings",
+        "lookup:NeedTeams",
+        "show dialog",
+        "font:1"
+      ],
+      "copiedMode": 32
+    }
+  ]
+}

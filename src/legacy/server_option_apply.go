@@ -97,20 +97,23 @@ func finishServerOptionApply_459150() int8 {
 	return 0
 }
 
-func applyServerOptionsFromWindow() {
+const serverOptionNeedTeamsTitleOffset_6D3DB4 = 0x6D3DB4 - 0x5D4594
+
+// applyServerOptionsFromWindow_458A46 checks team counts after copying the options
+// record. GAME.EXE 00458AB4 and 00458B26 read the parent after localization.
+func applyServerOptionsFromWindow_458A46() {
 	record := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	readServerGUISettings_459AA0(record)
 	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 	count := int(uint8(GetServer().S().Teams.Count()))
-	root := serverWindows.options
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		mode := record.GameFlags
 		tooManyTeams := false
 		if mode&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
 			if int16(mode) >= 0 && count < 2 {
-				message := loadLocalizedString("NeedTeams", serverOptionsStringsFile)
-				title := memmapWideText(1046560)
-				OpenModalDialog_449A10(root, title, alloc.GoString16(message), gui.DialogFlags(56),
+				message := GetServer().S().OriginalLocalizedText_40F1D0("NeedTeams", serverOptionsStringsFile)
+				title := memmapWideText(serverOptionNeedTeamsTitleOffset_6D3DB4)
+				OpenModalDialog_449A10(serverWindows.options, title, message, gui.DialogFlags(56),
 					func() { finishServerOptionApply_459150() }, nil)
 				SetModalDialogFont_44A360(1)
 				return
@@ -120,9 +123,9 @@ func applyServerOptionsFromWindow() {
 			tooManyTeams = count > 2
 		}
 		if tooManyTeams {
-			message := loadLocalizedString("TooManyTeams", serverOptionsStringsFile)
-			title := loadLocalizedString("Notice", serverOptionsStringsFile)
-			OpenModalDialog_449A10(root, alloc.GoString16(title), alloc.GoString16(message), gui.DialogFlags(33), nil, nil)
+			message := GetServer().S().OriginalLocalizedText_40F1D0("TooManyTeams", serverOptionsStringsFile)
+			title := GetServer().S().OriginalLocalizedText_40F1D0("Notice", serverOptionsStringsFile)
+			OpenModalDialog_449A10(serverWindows.options, title, message, gui.DialogFlags(33), nil, nil)
 			SetModalDialogFont_44A360(1)
 			return
 		}

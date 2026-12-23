@@ -4522,6 +4522,13 @@
       "purpose": "Closes the active server pane before hiding the server tab controls and restoring the Game panel."
     },
     {
+      "name": "applyServerOptionsFromWindow_458A46",
+      "address": "0x00458A46",
+      "size": 432,
+      "sha256": "f86ab982d36564a14757b2ea6e732109f4136750f1ff8cd4cdbdb4d1d3a6a2c9",
+      "purpose": "Copies the draft to the live record and checks team counts. Builds the confirmation or warning from original localized text and reads the parent after the lookups."
+    },
+    {
       "name": "openServerOptionModeList_458D7D",
       "address": "0x00458D7D",
       "size": 63,

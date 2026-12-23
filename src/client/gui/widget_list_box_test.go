@@ -122,6 +122,13 @@ func TestScrollListBoxFullSelectionHasTerminator(t *testing.T) {
 	if !slices.Equal(selection, []uint32{1, 0, ^uint32(0)}) {
 		t.Fatalf("full selection buffer = %v, want two rows followed by a negative terminator", selection)
 	}
+	list.DispatchWindowMessage(AsWindowEvent(EventListToggleSelection, 1, 0))
+	if got := EventRespPtr(list.DispatchWindowMessage(AsWindowEvent(EventListGetSelection, 0, 0))); got != pointer {
+		t.Fatalf("removing a row returned selection pointer %p, want %p", got, pointer)
+	}
+	if !slices.Equal(selection, []uint32{0, ^uint32(0), ^uint32(0)}) {
+		t.Fatalf("selection after removing its first entry = %v, want the surviving row and both terminators", selection)
+	}
 }
 
 func TestScrollListBoxAddTextKeepsNativeCodeUnits(t *testing.T) {

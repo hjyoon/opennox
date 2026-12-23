@@ -1,0 +1,101 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "cases": [
+    {
+      "name": "remove head",
+      "rows": [
+        3,
+        7,
+        12,
+        19
+      ],
+      "remove": 0,
+      "result": [
+        7,
+        12,
+        19,
+        4294967295
+      ],
+      "terminalRead": {
+        "byteOffset": 16,
+        "size": 4
+      }
+    },
+    {
+      "name": "remove middle",
+      "rows": [
+        3,
+        7,
+        12,
+        19
+      ],
+      "remove": 1,
+      "result": [
+        3,
+        12,
+        19,
+        4294967295
+      ],
+      "terminalRead": {
+        "byteOffset": 16,
+        "size": 4
+      }
+    },
+    {
+      "name": "remove last",
+      "rows": [
+        3,
+        7,
+        12,
+        19
+      ],
+      "remove": 3,
+      "result": [
+        3,
+        7,
+        12,
+        4294967295
+      ],
+      "terminalRead": {
+        "byteOffset": 16,
+        "size": 4
+      }
+    },
+    {
+      "name": "only slot",
+      "rows": [
+        91
+      ],
+      "remove": 0,
+      "result": [
+        4294967295
+      ],
+      "terminalRead": {
+        "byteOffset": 4,
+        "size": 4
+      }
+    },
+    {
+      "name": "copy signed and sentinel words",
+      "rows": [
+        2,
+        4294967295,
+        2147483648,
+        8,
+        9
+      ],
+      "remove": 1,
+      "result": [
+        2,
+        2147483648,
+        8,
+        9,
+        4294967295
+      ],
+      "terminalRead": {
+        "byteOffset": 20,
+        "size": 4
+      }
+    }
+  ]
+}

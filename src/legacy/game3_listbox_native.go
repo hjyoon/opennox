@@ -78,12 +78,7 @@ func sub_4A3090(raw *C.short, index C.int) *C.short {
 	if d == nil || d.SelectedIndices == nil || index < 0 || int(index) >= int(d.Capacity) {
 		return raw
 	}
-	// The native owner allocates exactly Capacity entries. The original extra
-	// source word was copied into the last slot and immediately overwritten;
-	// omit that dead read while preserving every resulting logical entry.
-	a := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
-	copy(a[int(index):int(d.Capacity)-1], a[int(index)+1:int(d.Capacity)])
-	a[int(d.Capacity)-1] = ^uint32(0)
+	gui.RemoveListBoxSelectionEntry_4A3090(d.SelectionSlots(), int(index))
 	return raw
 }
 

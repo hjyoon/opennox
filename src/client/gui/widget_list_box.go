@@ -76,6 +76,15 @@ func (d *ScrollListBoxData) AllocatedRows() []ScrollListBoxItem {
 	return unsafe.Slice(d.Items, int(d.Capacity))
 }
 
+// SelectionSlots aliases the selection bank's Capacity usable entries.
+// Go-owned lists reserve a separate terminator after these slots.
+func (d *ScrollListBoxData) SelectionSlots() []uint32 {
+	if d == nil || d.SelectedIndices == nil || d.Capacity == 0 {
+		return nil
+	}
+	return unsafe.Slice(d.SelectedIndices, int(d.Capacity))
+}
+
 // ReflowRows_4A3A70 rebuilds the cumulative row bottoms and content height.
 // Stock lists read the row count as a signed word and use the stored height
 // byte. Text-only lists use the full count and height.
@@ -419,10 +428,7 @@ func scrollListBoxSelected(d *ScrollListBoxData, win *Window, ind int) bool {
 	if d.MultiSelect == 0 {
 		return ScrollListBoxSelection(win) == ind
 	}
-	if d.SelectedIndices == nil {
-		return false
-	}
-	for _, v := range unsafe.Slice(d.SelectedIndices, int(d.Capacity)) {
+	for _, v := range d.SelectionSlots() {
 		if int32(v) < 0 {
 			break
 		}
@@ -438,11 +444,9 @@ func scrollListBoxClearSelection(d *ScrollListBoxData, win *Window) {
 		scrollListBoxSetSelection(win, -1)
 		return
 	}
-	if d.SelectedIndices != nil {
-		selected := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
-		for i := range selected {
-			selected[i] = ^uint32(0)
-		}
+	selected := d.SelectionSlots()
+	for i := range selected {
+		selected[i] = ^uint32(0)
 	}
 }
 
@@ -457,28 +461,30 @@ func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int) {
 		scrollListBoxSetSelection(win, ind)
 		return
 	}
-	if d.SelectedIndices == nil || ind < 0 {
+	if ind < 0 {
 		return
 	}
-	sel := unsafe.Slice(d.SelectedIndices, int(d.Capacity))
-	for i, v := range sel {
+	selected := d.SelectionSlots()
+	for i, v := range selected {
 		if int32(v) < 0 {
-			sel[i] = uint32(ind)
-			if i+1 < len(sel) {
-				sel[i+1] = ^uint32(0)
+			selected[i] = uint32(ind)
+			if i+1 < len(selected) {
+				selected[i+1] = ^uint32(0)
 			}
 			return
 		}
 		if int(v) == ind {
-			removeListBoxSelectionEntry_4A3090(sel, i)
+			RemoveListBoxSelectionEntry_4A3090(selected, i)
 			return
 		}
 	}
 }
 
-// removeListBoxSelectionEntry_4A3090 compacts the remaining selection words.
-// PE32 file offset 0x0A3090.
-func removeListBoxSelectionEntry_4A3090(selected []uint32, position int) {
+// RemoveListBoxSelectionEntry_4A3090 compacts the remaining selection words.
+// The original copies one extra word into the final slot before replacing it
+// with the terminator. That slot can be set directly.
+// GAME.EXE PE32 file offset 0x0A3090.
+func RemoveListBoxSelectionEntry_4A3090(selected []uint32, position int) {
 	copy(selected[position:], selected[position+1:])
 	selected[len(selected)-1] = ^uint32(0)
 }
@@ -924,10 +930,7 @@ func shiftListBoxSelectionAfterInsert_4A3619(win *Window, list *ScrollListBoxDat
 		}
 		return
 	}
-	if list.SelectedIndices == nil {
-		return
-	}
-	selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+	selected := list.SelectionSlots()
 	for position, row := range selected {
 		if int32(row) < 0 {
 			break
@@ -952,8 +955,8 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 		if row := ScrollListBoxSelection(win); row > 0 {
 			scrollListBoxSetSelection(win, row-trim)
 		}
-	} else if list.SelectedIndices != nil {
-		selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+	} else {
+		selected := list.SelectionSlots()
 		// 004A3934 removes entries greater than the trim count. Subtracting the
 		// count from the remaining entries can produce a negative terminator.
 		for position := 0; position < len(selected); {
@@ -962,7 +965,7 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 				break
 			}
 			if row > trim {
-				removeListBoxSelectionEntry_4A3090(selected, position)
+				RemoveListBoxSelectionEntry_4A3090(selected, position)
 				continue
 			}
 			selected[position] = uint32(row - trim)
@@ -1010,15 +1013,15 @@ func deleteScrollListBoxRow_4A33C1(win *Window, list *ScrollListBoxData, row int
 		}
 	} else if textOnly {
 		scrollListBoxClearSelection(list, win)
-	} else if list.SelectedIndices != nil {
-		selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+	} else {
+		selected := list.SelectionSlots()
 		for position := 0; position < len(selected); {
 			selectedRow := int(int32(selected[position]))
 			if selectedRow < 0 {
 				break
 			}
 			if selectedRow == row {
-				removeListBoxSelectionEntry_4A3090(selected, position)
+				RemoveListBoxSelectionEntry_4A3090(selected, position)
 				continue
 			}
 			if selectedRow > row {
@@ -1098,8 +1101,7 @@ func selectListBoxRow_4A37E3(win *Window, list *ScrollListBoxData, row int) {
 		return
 	}
 	if list.MultiSelect != 0 {
-		if list.SelectedIndices != nil {
-			selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+		if selected := list.SelectionSlots(); len(selected) != 0 {
 			selected[0] = uint32(row)
 			if len(selected) > 1 {
 				selected[1] = ^uint32(0)

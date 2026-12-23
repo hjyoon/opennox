@@ -10448,7 +10448,7 @@
       "address": "0x004A3090",
       "size": 64,
       "sha256": "96561ecad2cbeae75d791e89a488f460885cdf68f0ed8815dd51e9d988bec539",
-      "purpose": "the exact PE32 multi-selection index removal helper and trailing alignment whose selected-index array pointer is native-width in the restored data layout"
+      "purpose": "Shifts selection words after the removed position and writes -1 to the final usable slot. The PE32 copy reads one extra word that is immediately overwritten by the terminator. Returns the input list data address. PE32 file offset 0x0A3090."
     },
     {
       "name": "nox_xxx_wndListboxProcPre_4A30D0",

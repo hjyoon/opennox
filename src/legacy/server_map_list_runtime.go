@@ -173,10 +173,15 @@ func applyServerOptionLabels_459880(settings *server.GameSettingsRecord) int32 {
 		serverOptionChildren.scoreLimitEntry_6D3D88.SetEnabled(true)
 		serverOptionChildren.timeLimitEntry_6D3D8C.SetEnabled(true)
 	}
-	serverOptionChildren.scoreLimitEntry_6D3D88.SetLocalizedText(func() string {
-		return alloc.GoString16(loadLocalizedString(labelKey, serverOptionsStringsFile))
-	})
-	updateServerSettingsLabels_4580E0(alloc.InternCString(settings.MapName()))
+	if serverOptionChildren.scoreLimitEntry_6D3D88 != nil {
+		resolve := func() string {
+			return GetServer().S().OriginalLocalizedText_40F1D0(labelKey, serverOptionsStringsFile)
+		}
+		caption := resolve()
+		// 0045997D reads the score entry after resolving its caption.
+		serverOptionChildren.scoreLimitEntry_6D3D88.SetLocalizedCaption(caption, resolve)
+	}
+	updateServerSettingsLabelsFromRecord(settings)
 	setServerOptionName_459A40(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		serverOptionChildren.mapListPanel_6D3D78.SetEnabled(settings.NewGame == 0)
@@ -188,11 +193,8 @@ func applyServerOptionLabels_459880(settings *server.GameSettingsRecord) int32 {
 	} else {
 		toggle.DrawData().StateFlags &^= 4
 	}
-	*serverSpellFilterMask_6D3984() = settings.AllowedSpellMask
-	*serverWeaponFilterMask_6D3960() = settings.AllowedWeaponMask
-	mask := settings.AllowedArmorMask
-	*serverArmorFilterMask_6D3964() = mask
-	return int32(mask)
+	applyServerFilterSettings(settings)
+	return int32(settings.AllowedArmorMask)
 }
 
 func serverOptionText(win *gui.Window, event int, text unsafe.Pointer, value uintptr) uintptr {

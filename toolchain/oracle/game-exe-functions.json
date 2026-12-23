@@ -4393,7 +4393,7 @@
       "address": "0x004580E0",
       "size": 327,
       "sha256": "2113a3066b4e0d7c230e5adb3f0d6ec6cbe43d2ea9589c5d548793dae6c109f1",
-      "purpose": "Formats all three captions into 006D3B64, 006D3BE4 and 006D3C64 before sending the first caption. Reads the active Gameplay Controls window again for each send. PE32 file offset 0x580E0."
+      "purpose": "Resolves SettingsMsg before formatting the supplied map name. Formats all three captions into 006D3B64, 006D3BE4 and 006D3C64 before sending the first caption. Reads the active Gameplay Controls window again for each send. PE32 file offset 0x580E0."
     },
     {
       "name": "rebuildServerOptionMapList_458230",
@@ -38665,7 +38665,7 @@
       "address": "0x00459880",
       "size": 440,
       "sha256": "2591dc40df7d38c6836083df36008b5abbe8ae9bf81ce0bb004177971da3c0bc",
-      "purpose": "Chooses the capture, death or kill limit label, applies the map, server name and control state, and publishes the spell, weapon and armor masks from PE32 record offsets 0x18, 0x2C and 0x30. PE32 file offset 0x59880."
+      "purpose": "Resolves the capture, death or kill limit label before loading the current score entry, then applies the map, server name and control state. Publishes the live spell, weapon and armor masks from PE32 record offsets 0x18, 0x2C and 0x30 after the window messages. PE32 file offset 0x59880."
     },
     {
       "name": "setServerOptionName_459A40",

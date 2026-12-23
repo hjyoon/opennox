@@ -57,6 +57,16 @@ func (win *Window) SetLocalizedText(resolve func() string) {
 	}
 }
 
+// SetLocalizedCaption assigns a resolved inline caption and keeps its source
+// for language changes.
+func (win *Window) SetLocalizedCaption(text string, resolve func() string) {
+	if win.isNilOrDead() {
+		return
+	}
+	win.DrawData().SetText(text)
+	win.TrackTextSources(nil, TextSources{Caption: resolve})
+}
+
 func (win *Window) staticText() string {
 	if !win.DrawData().Style.Has(StyleStaticText) || win.WidgetData == nil {
 		return ""

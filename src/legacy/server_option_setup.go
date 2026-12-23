@@ -75,7 +75,7 @@ func refreshServerOptionControls_457B60(input *server.GameSettingsRecord) int32 
 		}
 		serverOptionIntText(children.scoreLimitEntry_6D3D88, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
 		serverOptionIntText(children.timeLimitEntry_6D3D8C, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
-		updateServerSettingsLabels_4580E0(alloc.InternCString(data.MapName()))
+		updateServerSettingsLabelsFromRecord(data)
 	} else {
 		serverOptionChild(serverWindows.options, 10161).SetEnabled(false)
 		children.generalGameOptionsPanel_6D3D9C.SetEnabled(false)

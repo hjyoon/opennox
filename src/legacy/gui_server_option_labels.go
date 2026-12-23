@@ -7,6 +7,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var serverLadderLabelFormat = alloc.InternCString16("%s %s")
@@ -66,14 +67,36 @@ func updateServerLadderLabel_457FE0() int32 {
 // updateServerSettingsLabels_4580E0 formats the map, game type and command
 // hint labels. GAME.EXE PE32 file offset 0x580E0.
 func updateServerSettingsLabels_4580E0(name *byte) int32 {
-	var mapName *byte
-	if name != nil {
-		mapName = alloc.InternCString(alloc.GoString(name))
-	}
+	return updateServerSettingsLabels(func() *byte {
+		if name == nil {
+			return nil
+		}
+		return alloc.InternCString(alloc.GoString(name))
+	})
+}
+
+func updateServerSettingsLabelsFromRecord(settings *server.GameSettingsRecord) int32 {
+	return updateServerSettingsLabels(func() *byte {
+		return alloc.InternCString(settings.MapName())
+	})
+}
+
+// formatServerOptionMapCaption_458104 fills the map caption from its resolved
+// format and the name to display. GAME.EXE PE32 file offset 0x58104.
+func formatServerOptionMapCaption_458104(format *uint16, mapName *byte) *uint16 {
+	text := serverOptionsTextBuffer(serverOptionMapCaptionOffset_6D3B64)
+	formatServerOptionLabel(text, format, formatValue{text: unsafe.Pointer(mapName)})
+	return text
+}
+
+func updateServerSettingsLabels(readMapName func() *byte) int32 {
+	mapFormat := loadOriginalLocalizedString_40F1D0("SettingsMsg", serverOptionsStringsFile)
+	// 00458104 reads the name through the caller's pointer after localization.
+	// Keep that name for later language changes.
+	mapName := readMapName()
+	mapLabel := formatServerOptionMapCaption_458104(mapFormat, mapName)
 	resolveMap := func() *uint16 {
-		text := serverOptionsTextBuffer(serverOptionMapCaptionOffset_6D3B64)
-		formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(mapName)})
-		return text
+		return formatServerOptionMapCaption_458104(loadOriginalLocalizedString_40F1D0("SettingsMsg", serverOptionsStringsFile), mapName)
 	}
 	resolveMode := func() *uint16 {
 		text := serverOptionsTextBuffer(serverOptionGameTypeCaptionOffset_6D3BE4)
@@ -96,7 +119,7 @@ func updateServerSettingsLabels_4580E0(name *byte) int32 {
 	}
 	// 004581B8 has formatted all three buffers when it looks up the first
 	// control. Each later send uses the live root and its current buffer.
-	mapLabel, modeLabel, hintLabel := resolveMap(), resolveMode(), resolveHint()
+	modeLabel, hintLabel := resolveMode(), resolveHint()
 	putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionMapCaptionID), mapLabel, resolveMap)
 	putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionGameTypeCaptionID), modeLabel, resolveMode)
 	return putServerOptionsLabel(serverOptionChild(serverWindows.options, serverOptionCommandHintID), hintLabel, resolveHint)

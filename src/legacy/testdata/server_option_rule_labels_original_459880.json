@@ -1,0 +1,336 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "guiserv.c:CTF": [
+      "Flags"
+    ],
+    "guiserv.c:Arena": [
+      "Arena"
+    ],
+    "guiserv.c:Highlander": [
+      "Elimination"
+    ],
+    "guiserv.c:KotR": [
+      "King"
+    ],
+    "guiserv.c:Flagball": [
+      "Flagball"
+    ],
+    "guiserv.c:Quest": [
+      "Quest"
+    ],
+    "Noxworld.c:Chat": [
+      "Chat"
+    ],
+    "guiserv.c:SettingsMsg": [
+      "Map %S"
+    ],
+    "guiserv.c:GameType": [
+      "Game Type"
+    ],
+    "guiserv.c:GameTypeIs": [
+      "Mode %s"
+    ],
+    "guiserv.c:GoMessage": [
+      "Go"
+    ],
+    "guiserv.c:OptsMessage": [
+      "Options"
+    ],
+    "guiserv.c:NumTeamsMsg": [
+      "Teams %u"
+    ],
+    "Servopts.wnd:KillLimit": [
+      "Kill Limit"
+    ],
+    "Servopts.wnd:CaptureLimit": [
+      "Capture Limit"
+    ],
+    "Servopts.wnd:DeathLimit": [
+      "Death Limit"
+    ],
+    "Servopts.wnd:Ladder": [
+      "Ladder"
+    ],
+    "Servopts.wnd:Individual": [
+      "Individual"
+    ],
+    "Servopts.wnd:Clan": [
+      "Clan"
+    ],
+    "WindowDir:Empty": [
+      ""
+    ]
+  },
+  "initialMasks": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+  "recordMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+  "editedMasks": "8182838485868788898a8b8c8d8e8f909192939495969798999a9b9c",
+  "cases": [
+    {
+      "name": "ordinary arena",
+      "flags": 257,
+      "mode": 256,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Kill Limit",
+          "scoreEnabled": true,
+          "timeEnabled": true
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "unlocked ladder with CTF limit",
+      "flags": 16385,
+      "mode": 32,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Capture Limit",
+          "scoreEnabled": true,
+          "timeEnabled": true
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "arena ladder keeps limits disabled",
+      "flags": 32769,
+      "mode": 256,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Kill Limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "guest receives arena limits",
+      "flags": 256,
+      "mode": 256,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Kill Limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Options",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "locked elimination",
+      "flags": 1025,
+      "mode": 1024,
+      "newGame": 1,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Death Limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Elimination",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": false,
+      "matchPanelEnabled": false,
+      "newGameSelected": true,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "limit entry replaced during localization",
+      "flags": 257,
+      "mode": 256,
+      "swapAtLimit": true,
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Old limit",
+          "scoreEnabled": true,
+          "timeEnabled": true
+        },
+        "b": {
+          "label": "Kill Limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "missing limit label",
+      "flags": 257,
+      "mode": 256,
+      "missing": "Servopts.wnd:KillLimit",
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Servopts.wnd:KillLimit",
+          "scoreEnabled": true,
+          "timeEnabled": true
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "map name changes before formatting",
+      "flags": 257,
+      "mode": 256,
+      "replaceMap": "forest",
+      "result": 471538201,
+      "state": {
+        "a": {
+          "label": "Kill Limit",
+          "scoreEnabled": true,
+          "timeEnabled": true
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map forest",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "forest",
+      "mapPanelEnabled": true,
+      "matchPanelEnabled": true,
+      "newGameSelected": false,
+      "publishedMasks": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c"
+    },
+    {
+      "name": "name callback changes rules before publication",
+      "flags": 257,
+      "mode": 256,
+      "editNameCallback": true,
+      "result": -1667523943,
+      "state": {
+        "a": {
+          "label": "Kill Limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        },
+        "b": {
+          "label": "Old limit",
+          "scoreEnabled": false,
+          "timeEnabled": false
+        }
+      },
+      "events": [
+        "a:map:Map castle",
+        "a:type:Mode Arena",
+        "a:hint:Go",
+        "a:name:Game Host"
+      ],
+      "mapName": "castle",
+      "mapPanelEnabled": false,
+      "matchPanelEnabled": false,
+      "newGameSelected": true,
+      "publishedMasks": "8182838485868788898a8b8c8d8e8f909192939495969798999a9b9c"
+    }
+  ]
+}

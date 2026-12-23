@@ -177,27 +177,6 @@ func setCoopPaused_413A00(paused int) {
 	}
 }
 
-func dismissActiveDialog_44A400() {
-	c := noxClient
-	if dialog := activeModalDialog_69F0A4; dialog != nil {
-		g := dialog.GUI()
-		if previous := modalDialogPreviousCapture_69F0B0; g.OwnsWindow(previous) {
-			previous.Capture(true)
-		}
-		modalDialogPreviousCapture_69F0B0 = nil
-		dialog.StackPop()
-		dialog.Capture(false)
-		dialog.Destroy()
-		if previous := modalDialogDismissFocus_69F0AC; g.OwnsWindow(previous) && !previous.Flags.Has(gui.StatusDestroyed) {
-			g.Focus(previous)
-		}
-		activeModalDialog_69F0A4 = nil
-		modalDialogOwner_69F0A8 = nil
-		c.Nox_client_setCursorType(gui.CursorSelect)
-		c.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
-	}
-}
-
 func showCharacterSelectionLegacy_4A4DB0() int {
 	if showCharacterSelection_4A4DB0() {
 		return 1

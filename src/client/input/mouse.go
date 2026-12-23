@@ -434,24 +434,26 @@ func (h *mouseHandler) ChangeMousePos(p image.Point, isAbs bool) image.Point {
 }
 
 func (h *mouseHandler) changeMousePos(p image.Point, isAbs bool) {
+	// GAME.EXE 00430A00 adds the offset as signed DWORDs before clamping.
+	x, y := int32(p.X), int32(p.Y)
 	if !isAbs {
-		p = p.Add(h.getMousePos())
+		current := h.getMousePos()
+		x += int32(current.X)
+		y += int32(current.Y)
 	}
-	h.setMousePos(h.clampMousePos(p))
+	h.setMousePos(h.clampMousePos(image.Pt(int(x), int(y))))
 }
 
 func (h *mouseHandler) clampMousePos(p image.Point) image.Point {
 	if p.X > h.bounds.Max.X {
 		p.X = h.bounds.Max.X
-	}
-	if p.X < h.bounds.Min.X {
+	} else if p.X < h.bounds.Min.X {
 		p.X = h.bounds.Min.X
 	}
 
 	if p.Y > h.bounds.Max.Y {
 		p.Y = h.bounds.Max.Y
-	}
-	if p.Y < h.bounds.Min.Y {
+	} else if p.Y < h.bounds.Min.Y {
 		p.Y = h.bounds.Min.Y
 	}
 	return p

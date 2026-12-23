@@ -74,11 +74,10 @@ func nox_client_changeMousePos_430A00(x_cgo, y_cgo int32, isAbs C.bool) {
 
 //export nox_xxx_setMouseBounds_430A70
 func nox_xxx_setMouseBounds_430A70(xmin_cgo, xmax_cgo, ymin_cgo, ymax_cgo int32) {
-	xmin := int(xmin_cgo)
-	xmax := int(xmax_cgo)
-	ymin := int(ymin_cgo)
-	ymax := int(ymax_cgo)
-	GetClient().SetMouseBounds(image.Rect(xmin, ymin, xmax, ymax))
+	GetClient().SetMouseBounds(image.Rectangle{
+		Min: image.Pt(int(xmin_cgo), int(ymin_cgo)),
+		Max: image.Pt(int(xmax_cgo), int(ymax_cgo)),
+	})
 }
 
 //export nox_input_pollEvents_4453A0

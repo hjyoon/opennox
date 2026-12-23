@@ -186,72 +186,76 @@ func modalDialogEntryTextResponse_449E60(entrySelector int8) gui.WindowEventResp
 	return entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
 }
 
+// GAME.EXE 00449EA0 and 0044A200 visit these controls in the same order.
+var modalDialogControls = [...]struct {
+	flag gui.DialogFlags
+	id   uint
+}{
+	{gui.DialogOKButton, guiDialogOKID},
+	{gui.DialogCancelButton, guiDialogCancelID},
+	{gui.DialogDisconnectButton, guiDialogDisconnectID},
+	{gui.DialogHelpButton, guiDialogHelpID},
+	{gui.DialogYesButton, guiDialogYesID},
+	{gui.DialogNoButton, guiDialogNoID},
+	{gui.DialogTextEntry1, guiDialogTextEntry1ID},
+	{gui.DialogTextEntry2, guiDialogTextEntry2ID},
+}
+
+func modalCanvasMouseBounds() image.Rectangle {
+	return image.Rectangle{Max: videoCanvasSize().Sub(image.Pt(1, 1))}
+}
+
 func setModalDialogFlags_449EA0(flags gui.DialogFlags) {
-	changedFlags := flags ^ gui.DialogFlags(*memmap.PtrUint16(0x5D4594, modalDialogFlagsOffset_69F0B4))
-	if changedFlags.Has(gui.DialogOKButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogOKID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogCancelButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogCancelID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogDisconnectButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogDisconnectID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogHelpButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogHelpID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogYesButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogYesID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogNoButton) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogNoID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogTextEntry1) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry1ID).ToggleHidden()
-	}
-	if changedFlags.Has(gui.DialogTextEntry2) {
-		activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry2ID).ToggleHidden()
+	stored := memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4)
+	changedFlags := gui.DialogFlags(*stored ^ uint32(flags))
+	for _, control := range modalDialogControls {
+		if changedFlags.Has(control.flag) {
+			activeModalDialog_69F0A4.ChildByID(control.id).ToggleHidden()
+		}
 	}
 	if flags.Has(gui.DialogLockMouse) {
-		off := activeModalDialog_69F0A4.Offs()
-		end := activeModalDialog_69F0A4.End()
-		noxClient.SetMouseBounds(image.Rect(off.X, off.Y, end.X, end.Y))
+		dialog := activeModalDialog_69F0A4
+		// 0044A055 forwards the stored endpoints in order to 00430A70.
+		noxClient.SetMouseBounds(image.Rectangle{Min: dialog.Offs(), Max: dialog.End()})
 	} else {
-		sz := videoCanvasSize()
-		noxClient.SetMouseBounds(image.Rect(0, 0, sz.X-1, sz.Y-1))
+		noxClient.SetMouseBounds(modalCanvasMouseBounds())
 	}
-	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = uint32(flags)
+	*stored = uint32(flags)
 }
 
 func clearModalDialogFlags_44A200(flags gui.DialogFlags) {
-	if flags.Has(gui.DialogOKButton) {
-		activeModalDialog_69F0A4.ChildByID(4001).Hide()
-	}
-	if flags.Has(gui.DialogCancelButton) {
-		activeModalDialog_69F0A4.ChildByID(4002).Hide()
-	}
-	if flags.Has(gui.DialogDisconnectButton) {
-		activeModalDialog_69F0A4.ChildByID(4009).Hide()
-	}
-	if flags.Has(gui.DialogHelpButton) {
-		activeModalDialog_69F0A4.ChildByID(4010).Hide()
-	}
-	if flags.Has(gui.DialogYesButton) {
-		activeModalDialog_69F0A4.ChildByID(4007).Hide()
-	}
-	if flags.Has(gui.DialogNoButton) {
-		activeModalDialog_69F0A4.ChildByID(4006).Hide()
-	}
-	if flags.Has(gui.DialogTextEntry1) {
-		activeModalDialog_69F0A4.ChildByID(4003).Hide()
-	}
-	if flags.Has(gui.DialogTextEntry2) {
-		activeModalDialog_69F0A4.ChildByID(4008).Hide()
+	for _, control := range modalDialogControls {
+		if flags.Has(control.flag) {
+			activeModalDialog_69F0A4.ChildByID(control.id).Hide()
+		}
 	}
 	if flags.Has(gui.DialogLockMouse) {
-		noxClient.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
+		noxClient.SetMouseBounds(modalCanvasMouseBounds())
 	}
 	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) &^= uint32(flags)
+}
+
+func dismissActiveDialog_44A400() {
+	dialog := activeModalDialog_69F0A4
+	if dialog == nil {
+		return
+	}
+	c := noxClient
+	g := dialog.GUI()
+	if previous := modalDialogPreviousCapture_69F0B0; g.OwnsWindow(previous) {
+		previous.Capture(true)
+	}
+	modalDialogPreviousCapture_69F0B0 = nil
+	dialog.StackPop()
+	dialog.Capture(false)
+	dialog.Destroy()
+	if previous := modalDialogDismissFocus_69F0AC; g.OwnsWindow(previous) && !previous.Flags.Has(gui.StatusDestroyed) {
+		g.Focus(previous)
+	}
+	activeModalDialog_69F0A4 = nil
+	modalDialogOwner_69F0A8 = nil
+	c.Nox_client_setCursorType(gui.CursorSelect)
+	c.SetMouseBounds(modalCanvasMouseBounds())
 }
 
 func handleModalDialogKey_449BE0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

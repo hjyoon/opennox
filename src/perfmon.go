@@ -65,6 +65,25 @@ func (m *Perfmon) Toggle() {
 	m.enabled = !m.enabled
 }
 
+// sampleFPS_4365DF follows GAME.EXE's ten-frame millisecond sampling.
+func (m *Perfmon) sampleFPS_4365DF(clock func() time.Duration) {
+	if m.cnt < m.nextCnt {
+		return
+	}
+	sampleAt := m.nextCnt
+	m.nextCnt = m.cnt + 10
+	ticks := clock()
+	elapsed := (ticks - m.prevTicks) / time.Millisecond
+	if elapsed == 0 {
+		// At 00436607 the original divides by zero when the clock stays
+		// in the same millisecond. Keep this sample due for the next frame.
+		m.nextCnt = sampleAt
+		return
+	}
+	m.fps = int(10000 / uint64(elapsed))
+	m.prevTicks = ticks
+}
+
 func (m *Perfmon) LogBandwidth(s *server.Server, nets netlib.Streams) {
 	ticks := platform.Ticks()
 	if ticks-m.logBandLast <= time.Second {

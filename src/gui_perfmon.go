@@ -20,13 +20,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	wsz := videoCanvasSize()
 	x := wsz.X - 177
 	y := wsz.Y - 80
-	if m.cnt >= m.nextCnt {
-		m.nextCnt = m.cnt + 10
-		ticks := platform.Ticks()
-		dt := (ticks - m.prevTicks) / time.Millisecond
-		m.fps = int(10000 / uint64(dt))
-		m.prevTicks = ticks
-	}
+	m.sampleFPS_4365DF(platform.Ticks)
 
 	c.drawFPS(m)
 	c.drawProfile(m)

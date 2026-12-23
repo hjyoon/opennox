@@ -105,36 +105,15 @@ func nox_xxx_wndListboxInit_4A3C00(w *C.nox_window, _ *C.nox_scrollListBox_data)
 	gui.ScrollListBoxInit(asWindow(w))
 }
 
-func game3ListDraw(w *C.nox_window, d *C.nox_window_data, image bool) C.int {
+func game3ListDraw(w *C.nox_window, d *C.nox_window_data, imageBacked bool) C.int {
 	if w == nil || d == nil {
 		return 1
-	}
-	// Reuse the existing native renderer/selection owner and its independently
-	// covered clip restoration. The named ABI entry selects its image variant.
-	win := asWindow(w)
-	flags := win.Flags
-	defer func() { win.Flags = flags }()
-	if image {
-		win.Flags |= gui.StatusImage
-	} else {
-		win.Flags &^= gui.StatusImage
 	}
 	data := game3ListData(w)
 	if data == nil || data.ItemCount > data.Capacity {
 		return 1
 	}
-	items := data.AllocatedRows()
-	saved := make([]uint32, int(data.ItemCount))
-	for i := range saved {
-		saved[i] = items[i].LineHeight
-		items[i].LineHeight = uint32(uint8(items[i].LineHeight))
-	}
-	defer func() {
-		for i, h := range saved {
-			items[i].LineHeight = h
-		}
-	}()
-	return C.int(gui.ScrollListBoxDraw(win, asWindowData(d)))
+	return C.int(gui.ScrollListBoxDrawLegacy(asWindow(w), asWindowData(d), imageBacked))
 }
 
 //export nox_xxx_wndListboxDrawNoImage_4A3C50

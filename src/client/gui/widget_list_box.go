@@ -1381,7 +1381,19 @@ func ScrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 	return scrollListBoxProc(win, e)
 }
 
+type listBoxDrawMode uint8
+
+const (
+	drawListBoxByFlags listBoxDrawMode = iota
+	drawListBoxPlain
+	drawListBoxImage
+)
+
 func scrollListBoxDraw(win *Window, draw *WindowData) int {
+	return drawScrollListBox(win, draw, drawListBoxByFlags)
+}
+
+func drawScrollListBox(win *Window, draw *WindowData, mode listBoxDrawMode) int {
 	g := win.GUI()
 	r := g.Render()
 	if r == nil {
@@ -1403,7 +1415,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	}
 	defer g.preserveRenderClip()()
 	textOnly := scrollListBoxIsText(win)
-	imageBacked := win.Flags.Has(StatusImage)
+	imageBacked := mode == drawListBoxImage || mode == drawListBoxByFlags && win.Flags.Has(StatusImage)
 	if imageBacked {
 		// 004A4032 selects the background sprite from the enabled state.
 		background := draw.BgImageHnd
@@ -1463,7 +1475,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	for i := range min(int(d.ItemCount), len(items)) {
 		item := &items[i]
 		end := int(item.ContentBottom)
-		lineH := int(item.LineHeight) + 1
+		lineH := int(item.renderedHeight(mode == drawListBoxByFlags)) + 1
 		start := end - lineH
 		if end <= int(d.ScrollOffset) || start > int(d.ScrollOffset)+int(d.ViewportHeight) {
 			continue
@@ -1538,6 +1550,16 @@ func fitListBoxSingleLine_4A3EEF(r *noxrender.NoxRender, face font.Face, units [
 // ScrollListBoxDraw is the native-width list-box renderer.
 func ScrollListBoxDraw(win *Window, draw *WindowData) int {
 	return scrollListBoxDraw(win, draw)
+}
+
+// ScrollListBoxDrawLegacy uses the selected PE32 drawing entry and byte-sized
+// row heights. GAME.EXE PE32 file offsets 0x0A3C50 and 0x0A3FC0.
+func ScrollListBoxDrawLegacy(win *Window, draw *WindowData, imageBacked bool) int {
+	mode := drawListBoxPlain
+	if imageBacked {
+		mode = drawListBoxImage
+	}
+	return drawScrollListBox(win, draw, mode)
 }
 
 // ScrollListBoxInit restores the native-width callbacks on a list box. A few

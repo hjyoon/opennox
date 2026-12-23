@@ -1,0 +1,298 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "position": [
+    10,
+    15
+  ],
+  "size": [
+    52,
+    64
+  ],
+  "clipSaveNewHeightWord": 1432778504,
+  "cases": [
+    {
+      "name": "plain entry with image flag",
+      "image": false,
+      "flags": 136,
+      "offset": 0,
+      "result": {
+        "before": {
+          "flags": 136,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "atClipSave": {
+          "flags": 136,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "after": {
+          "flags": 136,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "fills": [
+          {
+            "color": 65012704,
+            "rect": [
+              10,
+              15,
+              52,
+              64
+            ]
+          },
+          {
+            "color": 2031647,
+            "rect": [
+              10,
+              15,
+              52,
+              9
+            ]
+          }
+        ],
+        "clip": [
+          10,
+          15,
+          52,
+          64
+        ],
+        "texts": [
+          {
+            "code": 65,
+            "rect": [
+              15,
+              17,
+              45,
+              9
+            ]
+          },
+          {
+            "code": 66,
+            "rect": [
+              15,
+              26,
+              45,
+              12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "image entry without image flag",
+      "image": true,
+      "flags": 8,
+      "offset": 2,
+      "result": {
+        "before": {
+          "flags": 8,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "atClipSave": {
+          "flags": 8,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "after": {
+          "flags": 8,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "fills": [
+          {
+            "color": 2031647,
+            "rect": [
+              10,
+              13,
+              52,
+              9
+            ]
+          }
+        ],
+        "clip": [
+          10,
+          15,
+          52,
+          64
+        ],
+        "texts": [
+          {
+            "code": 65,
+            "rect": [
+              15,
+              15,
+              45,
+              9
+            ]
+          },
+          {
+            "code": 66,
+            "rect": [
+              15,
+              24,
+              45,
+              12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "disabled plain entry",
+      "image": false,
+      "flags": 8320,
+      "offset": 1,
+      "ownsScrollbar": true,
+      "result": {
+        "before": {
+          "flags": 8320,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "atClipSave": {
+          "flags": 8320,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "after": {
+          "flags": 8320,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "fills": [
+          {
+            "color": 2080406528,
+            "rect": [
+              10,
+              15,
+              42,
+              64
+            ]
+          },
+          {
+            "color": 2031647,
+            "rect": [
+              10,
+              14,
+              42,
+              9
+            ]
+          }
+        ],
+        "clip": [
+          10,
+          15,
+          42,
+          64
+        ],
+        "texts": [
+          {
+            "code": 65,
+            "rect": [
+              15,
+              16,
+              35,
+              9
+            ]
+          },
+          {
+            "code": 66,
+            "rect": [
+              15,
+              25,
+              35,
+              12
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "callback edits survive the image entry",
+      "image": true,
+      "flags": 8,
+      "offset": 0,
+      "editAtClipSave": true,
+      "result": {
+        "before": {
+          "flags": 8,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "atClipSave": {
+          "flags": 8,
+          "heightWords": [
+            287453960,
+            574903563
+          ]
+        },
+        "after": {
+          "flags": 9,
+          "heightWords": [
+            1432778504,
+            574903563
+          ]
+        },
+        "fills": [
+          {
+            "color": 2031647,
+            "rect": [
+              10,
+              15,
+              52,
+              9
+            ]
+          }
+        ],
+        "clip": [
+          10,
+          15,
+          52,
+          64
+        ],
+        "texts": [
+          {
+            "code": 65,
+            "rect": [
+              15,
+              17,
+              45,
+              9
+            ]
+          },
+          {
+            "code": 66,
+            "rect": [
+              15,
+              26,
+              45,
+              12
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

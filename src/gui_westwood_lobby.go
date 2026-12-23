@@ -32,6 +32,8 @@ const (
 	westwoodLobbyClans    = 1926
 	westwoodLobbyLadder   = 1927
 	westwoodLobbyTabWidth = 150
+
+	westwoodNoxChannelPrefix = "#lob_37_"
 )
 
 // GAME.EXE 4471A0, 447250, 447310, 447380 and 4484D0 use these list box palette indices.
@@ -49,6 +51,7 @@ var winWestwoodLobby *westwoodLobbyScreen
 type westwoodLobbyScreen struct {
 	root, dialog, locale, wait *gui.Window
 	rosterMenu                 *gui.Window
+	findPage                   *westwoodFindPage
 	anim                       *gui.Anim
 	client                     *xwis.Client
 	ladderAddr                 string
@@ -272,7 +275,7 @@ func (st *westwoodLobbyScreen) channelName() string {
 }
 
 func westwoodRoomName(room xwis.Room) string {
-	if num, ok := strings.CutPrefix(strings.ToLower(room.ID), "#lob_37_"); ok {
+	if num, ok := strings.CutPrefix(strings.ToLower(room.ID), westwoodNoxChannelPrefix); ok {
 		if i, err := strconv.ParseUint(num, 10, 16); err == nil {
 			id := strman.ID(fmt.Sprintf("WolChat.c:Nox_Lobby_%d", i+1))
 			if name, found := strMan.GetVariant(id); found {
@@ -640,6 +643,9 @@ func (st *westwoodLobbyScreen) poll() {
 		}
 	}
 	if st.root != nil && st.anim.State() != gui.AnimOut {
+		if st.findPage != nil {
+			st.findPage.poll(time.Now())
+		}
 		st.updateChat()
 	}
 }

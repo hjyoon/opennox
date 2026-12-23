@@ -21,6 +21,7 @@ func (st *westwoodLobbyScreen) showOptions() {
 	if dialog == nil {
 		return
 	}
+	centerWestwoodModal(dialog)
 	filter, find, page := dialog.ChildByID(filterID), dialog.ChildByID(findID), dialog.ChildByID(pageID)
 	options := st.profiles.Chat
 	filter.DrawData().SetStateFlags(4, options.Filter)

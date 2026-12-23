@@ -48,8 +48,8 @@ func (ch *Chat) FindUser(ctx context.Context, name string) (string, error) {
 }
 
 // Page sends a private WOL page and waits for delivery status.
+// WOLAPI.dll 210091F4 passes the message to PAGE without trimming spaces.
 func (ch *Chat) Page(ctx context.Context, name, text string) error {
-	text = strings.TrimSpace(text)
 	if !ValidLoginName(name) || name == "0" || !validChatText(text) {
 		return ErrChatUserUnavailable
 	}

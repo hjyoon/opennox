@@ -61,7 +61,6 @@ func (st *westwoodLobbyScreen) openDialog(file string, controls ...uint) *gui.Wi
 	}
 	st.dialog = dialog
 	dialog.SetInputProc(westwoodDialogKey(st.closeDialog))
-	centerWestwoodModal(dialog)
 	return dialog
 }
 
@@ -76,13 +75,22 @@ func (st *westwoodLobbyScreen) closeDialog() {
 		return
 	}
 	st.cancelDialogRequest()
+	findPage := st.findPage
+	if findPage != nil {
+		findPage.cancelRequests()
+		st.findPage = nil
+	}
 	if st.locale != nil {
 		closeWestwoodModal(st.locale)
 		st.locale = nil
 	}
 	closeWestwoodModal(st.dialog)
 	st.dialog = nil
-	gui.FocusMainBg()
+	if findPage != nil {
+		st.root.ChildByID(westwoodLobbyEntry).Focus()
+	} else {
+		gui.FocusMainBg()
+	}
 }
 
 func (st *westwoodLobbyScreen) dialogMessage(id strman.ID) {

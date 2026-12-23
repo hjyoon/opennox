@@ -467,7 +467,7 @@ func (c *Client) beginClientLoopPhase() *frameTiming {
 	if timing != nil {
 		timing.reset()
 	}
-	c.srv.mainloopInit()
+	legacy.InitServerRulesPublishFrame_43E299(c.srv.Server)
 	c.mapsend.setDownloadInProgress_4AB560(false)
 	return timing
 }
@@ -538,10 +538,6 @@ func (c *Client) runClientFrame(timing *frameTiming) bool {
 
 	c.mainloopFrameLimit()
 	return mainloopContinue && !mainloopStopError
-}
-
-func (s *Server) mainloopInit() {
-	*memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) = s.SecToFrames(60)
 }
 
 func (s *Server) mainloopPre(readyOnly bool) {
@@ -639,7 +635,7 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 	legacy.PrepareWOLServerPosting_43AA70()
 	initDedicatedHostSettings(legacy.RefreshGameSettings_4161E0)
 	execGameStartupCommands(context.Background())
-	s.mainloopInit()
+	legacy.InitServerRulesPublishFrame_43E299(s.Server)
 	// Console exit and the normal server shutdown path clear this flag too.
 	// The dedicated loop must honor it just like the client-host loop does.
 	for mainloopContinue && !mainloopStopError {
@@ -1122,31 +1118,6 @@ func enterConnectedGameplay_4017F5() error {
 }
 
 func CONNECT_RESULT_OK() error { return enterConnectedGameplay_4017F5() }
-
-const nextServerRulesPublishFrameOffset_69BAA4 = 0x69BAA4 - 0x5D4594 // GAME.EXE 0043E446 schedules the next rules publish.
-
-func publishPendingServerSettings_43E3B5() {
-	if menuShellActive_69B5B0 != 0 {
-		return
-	}
-	if !noxflags.HasGame(noxflags.GameOnline) {
-		return
-	}
-	if legacy.ServerSettingsDirty_40A680() != 0 {
-		legacy.BroadcastGameSettings_4DEF00()
-		legacy.ClearServerSettingsDirty_40A690()
-	} else if legacy.ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
-		if legacy.ServerOptionsOpen_459DA0() != 0 {
-			legacy.PublishChangedServerGUISettings_4DF020()
-		}
-		legacy.SetServerOptionsDirty_459D50(0)
-	}
-	if noxServer.Frame() >= memmap.Uint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) {
-		legacy.RefreshGameSettings_4161E0()
-		legacy.PublishUpdatedWOLRules_416690()
-		*memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) = noxServer.Frame() + noxServer.SecToFrames(60)
-	}
-}
 
 // GAME.EXE 0043BFF1 reads this one-shot flag before switching the client state.
 const skipClientMenuStateSwitchOffset_59D6C0 = 0x59D6C0 - 0x587000

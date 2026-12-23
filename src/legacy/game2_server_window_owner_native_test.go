@@ -9,10 +9,32 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestGame2ServerNativeOptionsDirtyDWORD(t *testing.T) {
+	oldDirty := ServerOptionsDirty_459D60()
+	shadow := memmap.PtrUint32(0x5D4594, 0x6D3DA4-0x5D4594)
+	oldShadow := *shadow
+	t.Cleanup(func() {
+		SetServerOptionsDirty_459D50(oldDirty)
+		*shadow = oldShadow
+	})
+	const canary = 0xaa7e035b
+	*shadow = canary
+	for _, value := range []int32{0, 1, 0x100, -2147483648, -1} {
+		SetServerOptionsDirty_459D50(int(^value))
+		written := game2ServerFixtureCall(false, 0x459D50, nil, value, 0)
+		read := game2ServerFixtureCall(false, 0x459D60, nil, 0, 0)
+		if written != uintptr(value) || read != written || ServerOptionsDirty_459D60() != int(value) || *shadow != canary {
+			t.Fatalf("dirty value %d, C write %#x, C read %#x, Go read %d, original cell %#x",
+				value, written, read, ServerOptionsDirty_459D60(), *shadow)
+		}
+	}
+}
 
 func TestGame2ServerNativeRulesHead(t *testing.T) {
 	head := cfixture.Game2RulesHead()

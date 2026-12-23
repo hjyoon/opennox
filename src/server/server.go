@@ -112,6 +112,8 @@ type Server struct {
 	loopHooks              chan func()
 	ExtServer              unsafe.Pointer // populated by the caller of New
 
+	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
+
 	Rand                     serverRandom
 	Walls                    serverWalls
 	WPs                      serverWaypoints

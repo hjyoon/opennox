@@ -233,7 +233,7 @@ func (c *Client) Update() bool {
 		legacy.DrawDeathFeed_495430()
 	}
 	if noxflags.HasGame(noxflags.GameHost) && menuOrHostLoopEnabled_59DC10 && !mainloopStopError {
-		publishPendingServerSettings_43E3B5()
+		legacy.PublishPendingServerSettings_43E3B5(c.srv.Server, menuShellActive_69B5B0 != 0)
 	}
 	c.drawAndPresent()
 	return true

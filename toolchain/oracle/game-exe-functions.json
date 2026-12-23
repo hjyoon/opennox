@@ -2961,11 +2961,25 @@
       "purpose": "Default game tick returns success."
     },
     {
+      "name": "InitServerRulesPublishFrame_43E299",
+      "address": "0x0043E299",
+      "size": 40,
+      "sha256": "ea681fe611a85d55ce8ffce744a9b3fc1f5146d2077a934272f47d1f8b3abf69",
+      "purpose": "Sets the initial rules publication deadline to 60 seconds of simulation frames."
+    },
+    {
       "name": "gameplay_round_toward_zero_43E2C1",
       "address": "0x0043E2C1",
       "size": 18,
       "sha256": "a0c1982da2466215ded0b245fee13d1637c5e1733b570870715c77467633b17c",
       "purpose": "the main-loop prefix setting the x87 rounding-control mask to round toward zero before simulation"
+    },
+    {
+      "name": "PublishPendingServerSettings_43E3B5",
+      "address": "0x0043E3B5",
+      "size": 151,
+      "sha256": "559892fb44ba75118d0692ee2f7955695ff53523be71ea158bab50073300bf20",
+      "purpose": "Gates publication on the menu and online flags, prioritizes general settings, and advances the unsigned rules publication deadline."
     },
     {
       "name": "emitMenuMouseSparks_43E464",
@@ -4849,6 +4863,20 @@
       "size": 127,
       "sha256": "41c731384ae22b85e009fdc6674df097ad8033f1611e2b44f7746dcb209b625a",
       "purpose": "Selects the active or registered team count and formats the NumTeamsMsg label before reading the current Gameplay Controls root at 00459D29. Returns the static text message result. PE32 file offset 0x59CD0."
+    },
+    {
+      "name": "SetServerOptionsDirty_459D50",
+      "address": "0x00459D50",
+      "size": 10,
+      "sha256": "a34e685a49c84dc8959f2578501d2efdea40091dc9d7d3bd11d0cc0cfb9d6a3c",
+      "purpose": "Stores the pending server options DWORD at 0x6D3DA4 and returns the same word."
+    },
+    {
+      "name": "ServerOptionsDirty_459D60",
+      "address": "0x00459D60",
+      "size": 6,
+      "sha256": "7574d3d7097fbcfac305133522e02f88c3fb37084c4e80f3f60cf030ba82af1a",
+      "purpose": "Returns all 32 bits of the pending server options DWORD at 0x6D3DA4."
     },
     {
       "name": "useStoredJoinSettings_459D70",

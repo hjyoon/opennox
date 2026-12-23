@@ -108,7 +108,7 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 	noxflags.SetEngine(tc.replay)
 
 	const unpublished = 0x19
-	rulesFrame := memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4)
+	rulesFrame := &s.NextServerRulesPublishFrame_69BAA4
 	*rulesFrame = unpublished
 	setActiveGameSettingsIndex_62F17C(2)
 

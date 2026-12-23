@@ -1,14 +1,10 @@
 package legacy
 
 import (
-	"github.com/opennox/libs/noxnet/netmsg"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
-
-const serverOptionsDirtyOffset_6D3DA4 = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
 
 const questSaveTransferStatusOffset_6552FC = 527720 // GAME.EXE 0041D1A4 stores the client-side transfer status.
 
@@ -32,14 +28,6 @@ func SetGameModeScoreLimit_409FB0(mode, limit uint16) {
 	setGameModeScoreLimit_409FB0(int16(mode), limit)
 }
 
-func SetServerOptionsDirty_459D50(value int) {
-	*memmap.PtrUint32(0x5D4594, serverOptionsDirtyOffset_6D3DA4) = uint32(value)
-}
-
-func ServerOptionsDirty_459D60() int {
-	return int(memmap.Int32(0x5D4594, serverOptionsDirtyOffset_6D3DA4))
-}
-
 func ServerOptionsOpen_459DA0() int { return bool2int(serverWindows.options != nil) }
 
 func RecordPlayerStatsDisconnect_425E90(player *server.Player, reason int8) {
@@ -52,17 +40,6 @@ func TrackStatsPlayer_425F10(player *server.Player) {
 
 func ResetPlayerScores_416E50(reportScores int) {
 	resetPlayerScores_416E50(int32(reportScores))
-}
-
-func sendServerGUISettings_4DD9B0(recordIndex byte, record [server.SettingsRecordSizePE32]byte, recipient int) int {
-	packet := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS)}
-	packet[server.ServerGUISettingsIndexOffset] = recordIndex
-	copy(packet[server.ServerGUISettingsRecordOffset:], record[:])
-	return QueueImportantPacket_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced)
-}
-
-func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.GameSettingsRecord, recipient int) {
-	sendServerGUISettings_4DD9B0(byte(recordIndex), settings.PE32Bytes(), recipient)
 }
 
 func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {

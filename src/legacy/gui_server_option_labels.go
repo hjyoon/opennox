@@ -16,6 +16,7 @@ const (
 	serverOptionGameTypeCaptionID            = 10118
 	serverOptionCommandHintID                = 10117
 	serverOptionTeamCountCaptionID           = 10110
+	serverOptionLadderCaptionOffset_6D3A58   = 0x6D3A58 - 0x5D4594
 	serverOptionMapCaptionOffset_6D3B64      = 0x6D3B64 - 0x5D4594
 	serverOptionGameTypeCaptionOffset_6D3BE4 = 0x6D3BE4 - 0x5D4594
 	serverOptionCommandHintOffset_6D3C64     = 0x6D3C64 - 0x5D4594
@@ -38,24 +39,25 @@ func putServerOptionsLabel(win *gui.Window, text *uint16, resolve func() *uint16
 	return int32(result)
 }
 
-// updateServerLadderLabel_457FE0 uses the current game flags to format the Westwood label.
+// updateServerLadderLabel_457FE0 captures the Westwood label before loading
+// its strings. GAME.EXE PE32 file offset 0x57FE0.
 func updateServerLadderLabel_457FE0() int32 {
 	win := serverOptionChild(serverWindows.options, serverOptionLadderLabelID)
 	resolve := func() *uint16 {
-		const serverOptionLadderCaptionOffset_6D3A58 = 0x6D3A58 - 0x5D4594
 		text := serverOptionsTextBuffer(serverOptionLadderCaptionOffset_6D3A58)
+		var kindKey string
 		switch {
 		case noxflags.HasGame(noxflags.GameIndividualLadder):
-			kind := loadLocalizedString("Servopts.wnd:Individual", serverOptionsStringsFile)
-			ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
-			formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
+			kindKey = "Servopts.wnd:Individual"
 		case noxflags.HasGame(noxflags.GameClanLadder):
-			kind := loadLocalizedString("Servopts.wnd:Clan", serverOptionsStringsFile)
-			ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
-			formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
+			kindKey = "Servopts.wnd:Clan"
 		default:
-			formatServerOptionLabel(text, loadLocalizedString("WindowDir:Empty", serverOptionsStringsFile))
+			formatServerOptionLabel(text, loadOriginalLocalizedString_40F1D0("WindowDir:Empty", serverOptionsStringsFile))
+			return text
 		}
+		kind := loadOriginalLocalizedString_40F1D0(kindKey, serverOptionsStringsFile)
+		ladder := loadOriginalLocalizedString_40F1D0("Servopts.wnd:Ladder", serverOptionsStringsFile)
+		formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
 		return text
 	}
 	return putServerOptionsLabel(win, resolve(), resolve)

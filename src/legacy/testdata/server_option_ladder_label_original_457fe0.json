@@ -1,0 +1,202 @@
+{
+  "gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+  "strings": {
+    "Servopts.wnd:Individual": [
+      "Individual",
+      "Solo"
+    ],
+    "Servopts.wnd:Clan": [
+      "Clan",
+      "Guild"
+    ],
+    "Servopts.wnd:Ladder": [
+      "Ladder",
+      "Ranks",
+      "Standings"
+    ],
+    "WindowDir:Empty": [
+      ""
+    ]
+  },
+  "seed": 14,
+  "cases": [
+    {
+      "name": "individual ladder variants",
+      "flags": 16384,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Standings Individual",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 16,
+      "buffer": "Standings Individual",
+      "lookups": [
+        "Servopts.wnd:Individual",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "clan ladder variants",
+      "flags": 32768,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Standings Clan",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 16,
+      "buffer": "Standings Clan",
+      "lookups": [
+        "Servopts.wnd:Clan",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "individual takes precedence when both flags are set",
+      "flags": 49152,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Standings Individual",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 16,
+      "buffer": "Standings Individual",
+      "lookups": [
+        "Servopts.wnd:Individual",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "casual game clears the label",
+      "flags": 0,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 14,
+      "buffer": "",
+      "lookups": [
+        "WindowDir:Empty"
+      ]
+    },
+    {
+      "name": "missing individual name uses the original key",
+      "flags": 16384,
+      "missing": "Servopts.wnd:Individual",
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Standings Servopts.wnd:Individual",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 15,
+      "buffer": "Standings Servopts.wnd:Individual",
+      "lookups": [
+        "Servopts.wnd:Individual",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "missing ladder name uses the original key",
+      "flags": 32768,
+      "missing": "Servopts.wnd:Ladder",
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Servopts.wnd:Ladder Clan",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 15,
+      "buffer": "Servopts.wnd:Ladder Clan",
+      "lookups": [
+        "Servopts.wnd:Clan",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "missing empty label uses the original key",
+      "flags": 0,
+      "missing": "WindowDir:Empty",
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "WindowDir:Empty",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 14,
+      "buffer": "WindowDir:Empty",
+      "lookups": [
+        "WindowDir:Empty"
+      ]
+    },
+    {
+      "name": "caption keeps its recipient during lookup",
+      "flags": 16384,
+      "replaceRoot": true,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "Standings Individual",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 16,
+      "buffer": "Standings Individual",
+      "lookups": [
+        "Servopts.wnd:Individual",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "no label still formats the buffer",
+      "flags": 32768,
+      "noLabel": true,
+      "result": 0,
+      "messages": [],
+      "nextRNG": 16,
+      "buffer": "Standings Clan",
+      "lookups": [
+        "Servopts.wnd:Clan",
+        "Servopts.wnd:Ladder"
+      ]
+    },
+    {
+      "name": "unloaded catalog displays the original fallback",
+      "flags": 32768,
+      "unloaded": true,
+      "result": -2128394905,
+      "messages": [
+        {
+          "window": "a",
+          "text": "***FATAL*** String Manager failed to initilaized properly ***FATAL*** String Manager failed to initilaized properly",
+          "value": 4294967295
+        }
+      ],
+      "nextRNG": 14,
+      "buffer": "***FATAL*** String Manager failed to initilaized properly ***FATAL*** String Manager failed to initilaized properly",
+      "lookups": [
+        "Servopts.wnd:Clan",
+        "Servopts.wnd:Ladder"
+      ]
+    }
+  ]
+}

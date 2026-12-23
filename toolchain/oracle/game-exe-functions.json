@@ -4386,7 +4386,7 @@
       "address": "0x00457FE0",
       "size": 256,
       "sha256": "bd41abd05d2d7671faae4551477e0a91b2d18dc940ca57fa3a91f9fc1b3fcc62",
-      "purpose": "Uses the current individual and clan ladder game flags to format the Westwood label and sets static text control 10210. PE32 file offset 0x057FE0."
+      "purpose": "Looks up control 10210 before localization. Prefers the individual ladder flag, resolves the ladder kind before the ladder caption and uses WindowDir:Empty for other games. Passes the original catalog fallback through the label formatter. PE32 file offset 0x057FE0."
     },
     {
       "name": "updateServerSettingsLabels_4580E0",

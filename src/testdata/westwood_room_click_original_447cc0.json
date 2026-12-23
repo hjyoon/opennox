@@ -1,0 +1,10 @@
+{"gameExeSHA256": "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a",
+ "cases": [
+  {"name": "joined row", "joined": 1, "row": 1, "blank": false, "response": 0, "actions": [[16406, 1, 0], ["focus", 1910]], "modal": false, "part": false, "focus": true, "join": ""},
+  {"name": "another channel", "joined": 1, "row": 2, "blank": false, "response": 0, "actions": [[16406, 2, 0], ["part"], ["request channel", "Room 2"], ["join", "#lobby_2"], ["open modal", 288]], "modal": true, "part": true, "focus": false, "join": "#lobby_2"},
+  {"name": "no channel joined", "joined": -1, "row": 2, "blank": false, "response": 0, "actions": [[16406, 2, 0], ["request channel", null], ["open modal", 288]], "modal": true, "part": false, "focus": false, "join": ""},
+  {"name": "blank row", "joined": 1, "row": 2, "blank": true, "response": 0, "actions": [[16406, 2, 0], ["focus", 1910]], "modal": false, "part": false, "focus": true, "join": ""},
+  {"name": "row beyond directory", "joined": 1, "row": 8, "blank": false, "response": 0, "actions": [[16406, 8, 0], ["focus", 1910]], "modal": false, "part": false, "focus": true, "join": ""},
+  {"name": "click again on the highlighted row", "joined": 1, "row": -1, "blank": false, "response": 0, "actions": [[16400, 16793600, 4294967295], [16406, 4294967295, 0], ["focus", 1910]], "modal": false, "part": false, "focus": true, "join": ""}
+ ]
+}

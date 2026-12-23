@@ -425,9 +425,9 @@ func (st *westwoodLobbyScreen) run(wait strman.ID, fn func(context.Context) west
 	return true
 }
 
-func (st *westwoodLobbyScreen) join(id string) {
+func (st *westwoodLobbyScreen) join(id string) bool {
 	chat := st.chat
-	st.run("Wolchat.c:UpdatingChannels", func(ctx context.Context) westwoodLobbyResult {
+	return st.run("Wolchat.c:UpdatingChannels", func(ctx context.Context) westwoodLobbyResult {
 		return westwoodLobbyResult{err: chat.Join(ctx, id)}
 	}, nil)
 }
@@ -662,9 +662,8 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 	case *WindowListSelection:
 		switch ev.List.ID() {
 		case 1908:
-			if ev.RowIndex < uintptr(len(st.rooms)) && st.chat != nil {
-				st.join(st.rooms[ev.RowIndex].ID)
-			}
+			st.chooseChannel_447DA5(ev.List, ev.RowIndex)
+			return nil
 		case 1909:
 			st.chooseRecipient(int(ev.RowIndex))
 		}
@@ -676,6 +675,18 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 		return nil
 	}
 	return gui.RawEventResp(1)
+}
+
+func (st *westwoodLobbyScreen) chooseChannel_447DA5(list *gui.Window, row uintptr) {
+	if st.chat != nil && row < uintptr(len(st.rooms)) {
+		id := st.rooms[row].ID
+		label := list.DispatchWindowMessage(&WindowListGetItemText{RowIndex: int(row)})
+		text := (*uint16)(gui.EventRespPtr(label))
+		if text != nil && *text != 0 && !strings.EqualFold(st.channel, id) && st.join(id) {
+			return // The request dialog takes focus, then restores it to the entry.
+		}
+	}
+	st.root.ChildByID(westwoodLobbyEntry).Focus()
 }
 
 func (st *westwoodLobbyScreen) chooseRecipient(index int) {

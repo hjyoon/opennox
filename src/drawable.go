@@ -238,7 +238,7 @@ func (c *Client) DeleteDrawable_45A4E0(drawable *client.Drawable) {
 	if drawable.NextDrawable != nil {
 		drawable.NextDrawable.PreviousDrawable = drawable.PreviousDrawable
 	}
-	c.Objs.UnlinkDrawableSpatialCell_49A9B0(drawable, drawable.SetExt())
+	c.Objs.UnlinkDrawableSpatialCell_49A9B0(drawable)
 	c.clearDrawableCursorReferences_476F10(drawable)
 	if drawable.Flags().Has(object.FlagShadow) {
 		if drawable.PreviousSightOccluder != nil {

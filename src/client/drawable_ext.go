@@ -73,8 +73,7 @@ func (s *Drawable) SetExt() *DrawableExt {
 }
 
 type DrawableExt struct {
-	SpatialCellHeadSlot **Drawable // Go-backed cell head reference corresponding to PE32 drawable +0x18C.
-	Data                *DrawableExtData
+	Data *DrawableExtData
 }
 
 type DrawableExtData struct {

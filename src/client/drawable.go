@@ -116,6 +116,7 @@ type clientDrawables struct {
 	AmbientLoopListHead_6D3DC4  *Drawable     // GAME.EXE 00459F6A sets the head, 0045A090 reads it.
 	SpatialCells_7122AC         [][]*Drawable // PE32 grid pointer assigned by 0049A8F8. Indexed by column, then row.
 	SpatialGridSide_7122B0      int           // PE32 cells per axis set by 0049A8E6.
+	freeSpatialCellHeads        func()
 	LoadError                   bool
 }
 
@@ -167,10 +168,15 @@ func (c *Client) MarkDrawableLoadError_4356E0() {
 // initDrawableSpatialGrid_49A8E0 allocates one zeroed head per tile cell,
 // grouped by column. GAME.EXE PE32 file offset 0x09A8E0.
 func (c *clientDrawables) initDrawableSpatialGrid_49A8E0() {
-	c.SpatialGridSide_7122B0 = drawableSpatialGridSide
-	c.SpatialCells_7122AC = make([][]*Drawable, c.SpatialGridSide_7122B0)
+	const side = drawableSpatialGridSide
+	// Drawable records keep cell head addresses, so the heads live in native storage too.
+	heads, free := alloc.Make([]*Drawable(nil), side*side)
+	c.freeSpatialCellHeads = free
+	c.SpatialGridSide_7122B0 = side
+	c.SpatialCells_7122AC = make([][]*Drawable, side)
 	for column := range c.SpatialCells_7122AC {
-		c.SpatialCells_7122AC[column] = make([]*Drawable, c.SpatialGridSide_7122B0)
+		start, end := column*side, (column+1)*side
+		c.SpatialCells_7122AC[column] = heads[start:end:end]
 	}
 }
 
@@ -180,6 +186,10 @@ func (c *clientDrawables) initDrawableSpatialGrid_49A8E0() {
 func (c *clientDrawables) freeDrawableSpatialGrid_49A950() {
 	c.SpatialCells_7122AC = nil
 	c.SpatialGridSide_7122B0 = 0
+	if c.freeSpatialCellHeads != nil {
+		c.freeSpatialCellHeads()
+		c.freeSpatialCellHeads = nil
+	}
 }
 
 func (c *clientDrawables) FirstDrawable_45A060() *Drawable {
@@ -490,16 +500,16 @@ func (c *clientDrawables) UnlinkPlayerDrawable_459F00(drawable *Drawable) {
 
 // UnlinkDrawableSpatialCell_49A9B0 splices the drawable out and clears its
 // reference to the owning cell head. GAME.EXE PE32 file offset 0x09A9B0.
-func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(drawable *Drawable, extension *DrawableExt) {
+func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(drawable *Drawable) {
 	if previous := drawable.PreviousInSpatialCell; previous != nil {
 		previous.NextInSpatialCell = drawable.NextInSpatialCell
-	} else if extension.SpatialCellHeadSlot != nil {
-		*extension.SpatialCellHeadSlot = drawable.NextInSpatialCell
+	} else if drawable.SpatialCellHeadSlot != nil {
+		*drawable.SpatialCellHeadSlot = drawable.NextInSpatialCell
 	}
 	if next := drawable.NextInSpatialCell; next != nil {
 		next.PreviousInSpatialCell = drawable.PreviousInSpatialCell
 	}
-	extension.SpatialCellHeadSlot = nil
+	drawable.SpatialCellHeadSlot = nil
 }
 
 // UpdateDrawableSpatialCell_49AA00 prepends the drawable to the cell given by
@@ -509,9 +519,8 @@ func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(drawable *Drawable) {
 	column := position.X / DrawableSpatialCellSize
 	row := position.Y / DrawableSpatialCellSize
 
-	extension := drawable.SetExt()
-	if extension.SpatialCellHeadSlot != nil {
-		c.UnlinkDrawableSpatialCell_49A9B0(drawable, extension)
+	if drawable.SpatialCellHeadSlot != nil {
+		c.UnlinkDrawableSpatialCell_49A9B0(drawable)
 	}
 
 	drawable.PreviousInSpatialCell = nil
@@ -530,7 +539,7 @@ func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(drawable *Drawable) {
 		oldCellHead.PreviousInSpatialCell = drawable
 	}
 	*cellHeadSlot = drawable
-	extension.SpatialCellHeadSlot = cellHeadSlot
+	drawable.SpatialCellHeadSlot = cellHeadSlot
 }
 
 // ForEachDrawableInRect_49AB00 visits the cells intersected by the supplied

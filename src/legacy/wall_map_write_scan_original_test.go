@@ -107,7 +107,7 @@ func TestWallMapWriteScanAgainstOriginal(t *testing.T) {
 			if sample.Sparse {
 				version = 7
 			}
-			if err := mapWallGridIO(&stream, nil, version, sample.Sparse, false); err != nil {
+			if err := mapWallGridIO(&stream, nil, version, sample.Sparse, false, nil); err != nil {
 				t.Fatal(err)
 			}
 			if !slices.Equal(header, sample.Header) || !bytes.Equal(stream.data, sample.Payload) {

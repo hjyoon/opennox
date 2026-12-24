@@ -54,7 +54,7 @@ func TestWallMapReadsFixedDefinitionSlots(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer stream.Close()
-			err = mapWallGridIO(stream, nil, 5, false, false)
+			err = mapWallGridIO(stream, nil, 5, false, false, nil)
 			loaded := srv.Walls.GetWallAtGrid(image.Pt(12, 12))
 			if !test.ok {
 				if err == nil || (loaded != nil && loaded.TileIndex == test.tile) {

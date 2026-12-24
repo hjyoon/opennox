@@ -41,6 +41,9 @@ type serverWalls struct {
 
 	breakableList *BreakableWall
 
+	// MapMagicTileIndex_689590 caches the tile omitted by sparse map saves.
+	MapMagicTileIndex_689590 byte
+
 	// NoWallSounds is the nonzero gate at PE32 0081B12C for scripted motion.
 	NoWallSounds bool
 }
@@ -50,6 +53,7 @@ type serverWalls struct {
 func (s *serverWalls) ResetDefs() {
 	s.definitionCount_611C28 = 0
 	s.fast.magicSysUse = -1
+	s.MapMagicTileIndex_689590 = 0
 }
 
 func (s *serverWalls) Defs() []WallDef {

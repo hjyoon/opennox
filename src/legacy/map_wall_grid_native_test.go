@@ -83,7 +83,7 @@ func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer cf.Close()
-			if err := mapRWWallGrid(cf, tc.offset); err != nil {
+			if err := ReadWriteMapWallGrid_429B20(cf, tc.offset, nil); err != nil {
 				t.Fatal(err)
 			}
 			if w := srv.Walls.GetWallAtGrid(image.Pt(12, 12)); w == nil || w.Direction != 1 ||

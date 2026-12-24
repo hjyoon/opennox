@@ -58,7 +58,7 @@ func TestWallMapFrameWritesOriginalBounds(t *testing.T) {
 			t.Fatalf("could not place wall at %v", position)
 		}
 	}
-	if got, want := writeMapWallFrame(nil), (mapWallFrame{x: 8, y: 4, width: 7, height: 11}); got != want {
+	if got, want := writeMapWallFrame(nil, nil), (mapWallFrame{x: 8, y: 4, width: 7, height: 11}); got != want {
 		t.Fatalf("wall frame = %+v, want %+v", got, want)
 	}
 	if want := [6]int32{0x11223344, 14, 8, 14, 4, 0x55667788}; *words != want {

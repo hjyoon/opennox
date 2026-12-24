@@ -96,7 +96,7 @@ func TestWallMapFrameTransfersAgainstOriginal(t *testing.T) {
 				calls++
 				return value, nil
 			}
-			frame, offsetX, offsetY, err := mapWallFrameIO(stream, region, sample.Sparse)
+			frame, offsetX, offsetY, err := mapWallFrameIO(stream, region, sample.Sparse, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -131,7 +131,7 @@ func TestWallMapFrameReadErrorPreservesOrigin(t *testing.T) {
 		}
 		return 0, io.ErrUnexpectedEOF
 	}
-	if _, _, _, err := mapWallFrameIO(stream, nil, true); !errors.Is(err, io.ErrUnexpectedEOF) {
+	if _, _, _, err := mapWallFrameIO(stream, nil, true, nil); !errors.Is(err, io.ErrUnexpectedEOF) {
 		t.Fatalf("header read error = %v, want %v", err, io.ErrUnexpectedEOF)
 	}
 	if calls != 2 || *bounds != before {

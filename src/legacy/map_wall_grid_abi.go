@@ -16,7 +16,7 @@ import (
 
 //export nox_server_mapRWWallMap_429B20
 func nox_server_mapRWWallMap_429B20(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWWallGrid(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region))) == nil))
+	return C.int(bool2int(ReadWriteMapWallGrid_429B20(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), nil) == nil))
 }
 
 //export sub_42A150
@@ -25,10 +25,10 @@ func sub_42A150(version C.short, region *C.uint32_t) C.int {
 	if cf == nil {
 		return 0
 	}
-	return C.int(bool2int(mapWallGridIO(cf, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), int16(version), false, mapTransferMergesWalls()) == nil))
+	return C.int(bool2int(mapWallGridIO(cf, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), int16(version), false, mapTransferMergesWalls(), nil) == nil))
 }
 
 //export sub_42A650
 func sub_42A650(wallPtr *C.uchar) C.int {
-	return C.int(bool2int(applyLegacyWallVariation_42A650(asWallP(unsafe.Pointer(wallPtr)))))
+	return C.int(bool2int(applyLegacyWallVariation_42A650(asWallP(unsafe.Pointer(wallPtr)), nil)))
 }

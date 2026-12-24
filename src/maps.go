@@ -36,18 +36,26 @@ var (
 )
 
 type mapSection struct {
-	Name     string
-	Transfer mapSectionFunc
+	Name            string
+	Transfer        mapSectionFunc
+	TransferInWorld func(*cryptfile.CryptFile, *ntype.MapRegionCorners, *server.Server) error
 }
 
 type mapSectionFunc func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) error
+
+func (section mapSection) transfer(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
+	if section.TransferInWorld != nil {
+		return section.TransferInWorld(mapFile, region, world)
+	}
+	return section.Transfer(mapFile, region)
+}
 
 var (
 	// GAME.EXE 00598218 (PE32 file offset 0x198218) contains 16 ordered
 	// name and transfer-function pointer pairs followed by a null entry.
 	mapSectionTransfers_598218 = []mapSection{
 		{Name: "MapInfo", Transfer: legacy.Nox_server_mapRWMapInfo_42A6E0},
-		{Name: "WallMap", Transfer: legacy.ReadWriteMapWallGrid_429B20},
+		{Name: "WallMap", TransferInWorld: legacy.ReadWriteMapWallGrid_429B20},
 		{Name: "FloorMap", Transfer: legacy.ReadWriteMapFloor_422230},
 		{Name: "SecretWalls", Transfer: legacy.Nox_server_mapRWSecretWalls_4297C0},
 		{Name: "DestructableWalls", Transfer: legacy.Nox_server_mapRWDestructableWalls_429530},
@@ -316,7 +324,7 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 		}
 		sectionName := section.name
 		mapLog.Printf("section: %q", sectionName)
-		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName, section.payloadSize, nil)
+		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName, section.payloadSize, s.Server, nil)
 		if err != nil {
 			return err
 		}
@@ -357,7 +365,7 @@ func closeMapReadStream_4269F0(mapFile *cryptfile.CryptFile) {
 
 // dispatchMapSection_426EA0 calls the transfer function for a case-sensitive
 // section name. GAME.EXE PE32 offset 0x26EA0 closes the file on a handler error.
-func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32, receiving *Client) (bool, error) {
+func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32, world *server.Server, receiving *Client) (bool, error) {
 	section, ok := mapSectionByName[sectionName]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", sectionName)
@@ -374,7 +382,10 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 	case sectionName == "ObjectTOC" && receiving != nil:
 		transferErr = legacy.ReadWriteMapObjectTypeTOC_428B30(mapFile, receiving.Client)
 	default:
-		transferErr = section.Transfer(mapFile, region)
+		if section.TransferInWorld != nil && receiving != nil {
+			world = receiving.srv.Server
+		}
+		transferErr = section.transfer(mapFile, region, world)
 	}
 	if transferErr != nil {
 		closeMapReadStream_4269F0(mapFile)
@@ -386,8 +397,12 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 // writeMapSections_426E20 writes sections in table order (PE32 file offset 0x26E20).
 func writeMapSections_426E20(region *ntype.MapRegionCorners) int {
 	mapFile := cryptfile.Global()
+	var world *server.Server
+	if noxServer != nil {
+		world = noxServer.Server
+	}
 	for _, section := range mapSectionTransfers_598218 {
-		if err := writeMapSection_426E38(mapFile, region, section); err != nil {
+		if err := writeMapSection_426E38(mapFile, region, section, world); err != nil {
 			gameLog.Printf("failed to write section: %q: %v", section.Name, err)
 			return 0
 		}
@@ -397,7 +412,7 @@ func writeMapSections_426E20(region *ntype.MapRegionCorners) int {
 
 // writeMapSection_426E38 preserves the separate CRC items for the length byte
 // and NUL-terminated name. GAME.EXE PE32 file offset 0x26E38.
-func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapSection) error {
+func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapSection, world *server.Server) error {
 	sectionName := append([]byte(section.Name), 0)
 	if err := mapFile.WriteU8(byte(len(sectionName))); err != nil {
 		return err
@@ -408,7 +423,7 @@ func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region *ntype.MapRegio
 	if err := mapFile.BeginSection_426C90(); err != nil {
 		return err
 	}
-	if err := section.Transfer(mapFile, region); err != nil {
+	if err := section.transfer(mapFile, region, world); err != nil {
 		return err
 	}
 	return mapFile.EndSection_426D40()
@@ -480,7 +495,7 @@ func (c *Client) readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, secti
 		}
 		return nil
 	default:
-		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize, c)
+		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize, nil, c)
 		return err
 	}
 }

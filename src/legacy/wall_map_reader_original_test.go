@@ -140,7 +140,7 @@ func TestWallMapReaderStateAgainstOriginal(t *testing.T) {
 					}
 				}
 			}}
-			if err := transferMapWallGrid(&cf, nil); err != nil {
+			if err := transferMapWallGrid(&cf, nil, nil); err != nil {
 				t.Fatal(err)
 			}
 			var got []wallMapReadSnapshot

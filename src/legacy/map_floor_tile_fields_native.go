@@ -69,7 +69,7 @@ func transferDenseFloorFields(cf floorLayerStream, source, destination *floorTil
 
 // transferFloorLayer_422A40 transfers a layer followed by its counted subtile list.
 // GAME.EXE PE32 file offset 0x22A40 is the compact version.
-func transferFloorLayer_422A40(cf floorLayerStream, fields *floorTileFields, subtiles **tileListNativeNode411350, dense bool) error {
+func transferFloorLayer_422A40(cf floorLayerStream, fields *floorTileFields, subtiles **tileListNativeNode411350, dense bool, world *server.Server) error {
 	transfer := transferCompactFloorFields_422A40
 	if dense {
 		transfer = transferDenseFloorFields
@@ -96,13 +96,13 @@ func transferFloorLayer_422A40(cf floorLayerStream, fields *floorTileFields, sub
 		*subtiles = nil
 		tail := subtiles
 		for range subtileCount {
-			node := newFloorSubtile(0, 0, 0, 0)
+			node := newFloorSubtileInWorld(world, floorTileFields{})
 			if node == nil {
 				return fmt.Errorf("allocate floor subtile")
 			}
 			if err := transfer(cf, &node.FloorTileFields, &node.FloorTileFields); err != nil {
 				node.FloorTileFields = floorTileFields{}
-				freeFloorSubtile(node)
+				floorSubtileFreeListInWorld(world).Put(node)
 				return err
 			}
 			*tail = node

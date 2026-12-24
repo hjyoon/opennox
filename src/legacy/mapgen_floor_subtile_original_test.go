@@ -75,9 +75,9 @@ func TestMapgenFloorSubtilesAgainstGameEXE(t *testing.T) {
 			spare := &nodes[len(nodes)-1]
 			const unusedTile = -1
 			spare.TileIndex = unusedTile
-			previousPool := floorEditorState.freeSubtiles
-			t.Cleanup(func() { floorEditorState.freeSubtiles = previousPool })
-			floorEditorState.freeSubtiles = spare
+			previousPool := floorEditorState.freeSubtiles_663EC8.Head
+			t.Cleanup(func() { floorEditorState.freeSubtiles_663EC8.Head = previousPool })
+			floorEditorState.freeSubtiles_663EC8.Head = spare
 
 			draw := originalFloorSubtileRandom(t, sample.Random)
 			resolve := func(edgeIndex, selector int32) int32 {
@@ -116,7 +116,7 @@ func TestMapgenFloorSubtilesAgainstGameEXE(t *testing.T) {
 				t.Errorf("allocated = %v, want %v", allocated, sample.Allocated)
 			}
 			var pool []int32
-			for node := floorEditorState.freeSubtiles; node != nil; node = node.Next {
+			for node := floorEditorState.freeSubtiles_663EC8.Head; node != nil; node = node.Next {
 				if len(pool) == len(nodes) || identities[node] == 0 {
 					t.Fatal("unexpected node in the recycled list")
 				}

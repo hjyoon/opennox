@@ -1526,6 +1526,20 @@
       "purpose": "allocate a subtile node from the PE32 pool, initialize its four scalar DWORDs, and terminate its native-converted next link"
     },
     {
+      "name": "putFloorSubtile_4221E0",
+      "address": "0x004221E0",
+      "size": 19,
+      "sha256": "ad655449286d84e950f9d8c0741d22adb591449d5db633dcca18bd934829ab9c",
+      "purpose": "Pushes the exact node onto the free list at 00663EC8, changes only its link at +0x10 and returns the node. PE32 file offset 0x0221E0."
+    },
+    {
+      "name": "putFloorSubtileLayerList_422200",
+      "address": "0x00422200",
+      "size": 46,
+      "sha256": "e0f94f8d1dc95995d3600943f6ea00e595ef1f63c9515255a7131c4bc166f709",
+      "purpose": "Visits the subtile list at layer offset +0x10 in forward order, pushes its nodes onto the free list and clears the layer's head. PE32 file offset 0x022200."
+    },
+    {
       "name": "FloorMap_dispatch_code_interval_422230",
       "address": "0x00422230",
       "size": 2053,

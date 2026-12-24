@@ -6,10 +6,11 @@ import (
 	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type floorEditStorage struct {
-	freeSubtiles               *tileListNativeNode411350
+	freeSubtiles_663EC8        server.FloorSubtileFreeList
 	edgeSelectionActive_8341F0 uint32    // GAME.EXE 008341F0.
 	_                          [3]uint32 // Reserved to retain the C storage offsets.
 	floodCount                 uint32
@@ -74,38 +75,29 @@ func FreeMapgenTileList503F40() {
 	mapStaging.tileHead = nil
 }
 
-func newFloorSubtile(tile, variation, edge, edgeVariation int32) *tileListNativeNode411350 {
-	node := floorEditorState.freeSubtiles
-	if node == nil {
-		const batch = 10
-		node = allocateFloorSubtileBatch(batch)
-		if node == nil {
-			return nil
-		}
-		nodes := unsafe.Slice(node, batch)
-		for i := range nodes[:batch-1] {
-			nodes[i].Next = &nodes[i+1]
-		}
+func floorSubtileFreeListInWorld(world *server.Server) *server.FloorSubtileFreeList {
+	if world != nil {
+		return world.Floor.SubtileFreeList()
 	}
-	floorEditorState.freeSubtiles = node.Next
-	node.TileIndex, node.TileVariant, node.EdgeIndex, node.EdgeVariant = tile, variation, edge, edgeVariation
-	node.Next = nil
-	return node
+	return &floorEditorState.freeSubtiles_663EC8
+}
+
+func newFloorSubtileInWorld(world *server.Server, fields floorTileFields) *tileListNativeNode411350 {
+	if world != nil {
+		return world.Floor.NewSubtile(fields)
+	}
+	return floorEditorState.freeSubtiles_663EC8.Take(fields, func() *[server.FloorSubtileBatchSize]tileListNativeNode411350 {
+		return (*[server.FloorSubtileBatchSize]tileListNativeNode411350)(unsafe.Pointer(allocateFloorSubtileBatch(server.FloorSubtileBatchSize)))
+	})
 }
 
 func freeFloorSubtile(node *tileListNativeNode411350) *tileListNativeNode411350 {
-	node.Next = floorEditorState.freeSubtiles
-	floorEditorState.freeSubtiles = node
+	floorEditorState.freeSubtiles_663EC8.Put(node)
 	return node
 }
 
 func freeFloorSubtiles(head **tileListNativeNode411350) {
-	for node := *head; node != nil; {
-		next := node.Next
-		freeFloorSubtile(node)
-		node = next
-	}
-	*head = nil
+	floorEditorState.freeSubtiles_663EC8.PutList(head)
 }
 
 func Nox_xxx_tileFreeTileOne_4221E0(ptr unsafe.Pointer) {

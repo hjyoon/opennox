@@ -94,7 +94,7 @@ func applyMapgenFloorBrushInWorld_51DA70(x, y int32, brush *mapgenFloorBrush, la
 	floorCache.valid = false
 	paintLayer.fields.TileIndex, paintLayer.fields.TileVariant = tileIndex, tileVariant
 	if tileIndex == emptyFloorPaintIndex {
-		freeFloorSubtiles(paintLayer.subtiles)
+		floorSubtileFreeListInWorld(world).PutList(paintLayer.subtiles)
 	}
 	bit := uint8(layer)
 	if brush != nil {
@@ -138,7 +138,7 @@ func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, pa
 			link = &(*link).Next
 		}
 		if *link != nil {
-			freeFloorSubtile(*link)
+			floorSubtileFreeListInWorld(world).Put(*link)
 			*link = nil
 		}
 		return 1
@@ -168,7 +168,10 @@ func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, pa
 	if mergeEdges {
 		paint.edgeVariant = resolveVariant(paint.edgeIndex, paint.edgeVariant)
 	}
-	*link = newFloorSubtile(paint.tileIndex, paint.tileVariant, paint.edgeIndex, paint.edgeVariant)
+	*link = newFloorSubtileInWorld(world, floorTileFields{
+		TileIndex: paint.tileIndex, TileVariant: paint.tileVariant,
+		EdgeIndex: paint.edgeIndex, EdgeVariant: paint.edgeVariant,
+	})
 	return 1
 }
 
@@ -185,7 +188,7 @@ func coalesceMapgenFloorSubtiles(head **tileListNativeNode411350, paint mapgenFl
 				if paint.matches(other) && mergeEdge(node, floorEdgeSelectorInWorld_411490(world, other.EdgeIndex, other.EdgeVariant)) {
 					removed = true
 					*link = other.Next
-					freeFloorSubtile(other)
+					floorSubtileFreeListInWorld(world).Put(other)
 				} else {
 					link = &other.Next
 				}

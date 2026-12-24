@@ -33,6 +33,7 @@ const (
 
 var (
 	_ [unsafe.Sizeof(floorEditStorage{})]byte                                            = [C.sizeof_nox_floor_edit_state_t]byte{}
+	_ [unsafe.Offsetof(floorEditStorage{}.freeSubtiles_663EC8)]byte                      = [unsafe.Offsetof(C.nox_floor_edit_state_t{}.brush_nodes)]byte{}
 	_ [unsafe.Offsetof(floorEditStorage{}.floodCount)]byte                               = [unsafe.Offsetof(C.nox_floor_edit_state_t{}.flood_count)]byte{}
 	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte                                          = [C.sizeof_nox_tile_coord_entry_t]byte{}
 	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte                                         = [C.sizeof_nox_tile_layer_t]byte{}

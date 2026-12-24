@@ -33,12 +33,12 @@ func TestResetMapFloorTiles4D14DDKeepsOriginalReleaseOrder(t *testing.T) {
 	for x := range columns {
 		columns[x] = &cells[x*worldTileCapacity]
 	}
-	priorRows, priorPool, priorValid := worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.freeSubtiles, floorCache.valid
+	priorRows, priorPool, priorValid := worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.freeSubtiles_663EC8.Head, floorCache.valid
 	t.Cleanup(func() {
-		worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.freeSubtiles, floorCache.valid = priorRows, priorPool, priorValid
+		worldOwnerStorage.floorTileRows_85B7C0, floorEditorState.freeSubtiles_663EC8.Head, floorCache.valid = priorRows, priorPool, priorValid
 	})
 	worldOwnerStorage.floorTileRows_85B7C0 = unsafe.Pointer(unsafe.SliceData(columns))
-	floorEditorState.freeSubtiles = &nodes[0]
+	floorEditorState.freeSubtiles_663EC8.Head = &nodes[0]
 	floorCache.valid = true
 	grid := liveFloorMapGrid()
 	first, last := grid.cell(1, 0), grid.cell(0, 1)
@@ -47,7 +47,7 @@ func TestResetMapFloorTiles4D14DDKeepsOriginalReleaseOrder(t *testing.T) {
 	last.Upper.EdgeVariant = 17
 
 	ResetMapFloorTiles_4D14DD()
-	if floorEditorState.freeSubtiles != &nodes[3] || nodes[3].Next != &nodes[2] ||
+	if floorEditorState.freeSubtiles_663EC8.Head != &nodes[3] || nodes[3].Next != &nodes[2] ||
 		nodes[2].Next != &nodes[1] || nodes[1].Next != &nodes[0] || nodes[0].Next != nil {
 		t.Fatal("floor edges were not released in original row and layer order")
 	}

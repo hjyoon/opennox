@@ -58,11 +58,11 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 	oldRows, oldBrushMode := worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().brushMode
 	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
 	oldMode, oldVariant := *mode, *variant
-	oldCacheValid, oldPool := floorCache.valid, floorEditorState.freeSubtiles
+	oldCacheValid, oldPool := floorCache.valid, floorEditorState.freeSubtiles_663EC8.Head
 	t.Cleanup(func() {
 		worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().brushMode = oldRows, oldBrushMode
 		*mode, *variant = oldMode, oldVariant
-		floorCache.valid, floorEditorState.freeSubtiles = oldCacheValid, oldPool
+		floorCache.valid, floorEditorState.freeSubtiles_663EC8.Head = oldCacheValid, oldPool
 	})
 	worldOwnerStorage.floorTileRows_85B7C0 = unsafe.Pointer(&rows[0])
 	for _, sample := range cases {
@@ -88,8 +88,8 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			neighbor := row[y+1]
 			nodes, freeNodes := alloc.Make([]tileListNativeNode411350(nil), 6)
 			t.Cleanup(freeNodes)
-			previousPool := floorEditorState.freeSubtiles
-			t.Cleanup(func() { floorEditorState.freeSubtiles = previousPool })
+			previousPool := floorEditorState.freeSubtiles_663EC8.Head
+			t.Cleanup(func() { floorEditorState.freeSubtiles_663EC8.Head = previousPool })
 			identities := make(map[*tileListNativeNode411350]int32, len(nodes))
 			for i := range nodes {
 				identities[&nodes[i]] = int32(i + 1)
@@ -104,7 +104,7 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			loadEdges(&cell.UpperEdges, before.UpperEdges)
 			loadEdges(&cell.LowerEdges, before.LowerEdges)
 			nodes[4].Next = &nodes[5]
-			floorEditorState.freeSubtiles = &nodes[4]
+			floorEditorState.freeSubtiles_663EC8.Head = &nodes[4]
 
 			var brush *mapgenFloorBrush
 			if fields := sample.Brush; fields != nil {
@@ -161,7 +161,7 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 				t.Errorf("lower edge list = %v, want %v", got, want.LowerEdges)
 			}
 			var pool []int32
-			for _, fields := range readList(floorEditorState.freeSubtiles) {
+			for _, fields := range readList(floorEditorState.freeSubtiles_663EC8.Head) {
 				pool = append(pool, fields[0])
 			}
 			if !slices.Equal(pool, sample.Pool) {

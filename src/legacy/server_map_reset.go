@@ -78,6 +78,7 @@ func ResetMapFloorTilesInWorld_4D14DD(world *server.Server) {
 	if world == nil {
 		grid = grid[:worldTileCapacity]
 	}
+	subtiles := floorSubtileFreeListInWorld(world)
 	// The original advances through columns at the same row before moving down.
 	for row := range grid {
 		for _, column := range grid {
@@ -85,8 +86,8 @@ func ResetMapFloorTilesInWorld_4D14DD(world *server.Server) {
 			tile.LayerFlags = 0
 			tile.Upper.TileIndex = emptyTileIndex_4D14DF
 			tile.Lower.TileIndex = emptyTileIndex_4D14DF
-			freeFloorSubtiles(&tile.UpperEdges)
-			freeFloorSubtiles(&tile.LowerEdges)
+			subtiles.PutList(&tile.UpperEdges)
+			subtiles.PutList(&tile.LowerEdges)
 		}
 	}
 }

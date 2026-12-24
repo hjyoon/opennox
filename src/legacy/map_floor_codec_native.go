@@ -91,14 +91,14 @@ func (grid floorMapGrid) writeBounds(region *ntype.MapRegionCorners) (firstColum
 	return bounds.Min.X / wall.GridStep, bounds.Min.Y / wall.GridStep, bounds.Max.X / wall.GridStep, bounds.Max.Y / wall.GridStep
 }
 
-func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer byte, dense bool) error {
+func floorGridLayerIO(cf *cryptfile.CryptFile, tile *worldTileCell411160, layer byte, dense bool, world *server.Server) error {
 	if cf.ReadOnly() {
 		tile.LayerFlags |= layer
 	}
 	if layer == floorMapUpperLayer {
-		return transferFloorLayer_422A40(cf, &tile.Upper, &tile.UpperEdges, dense)
+		return transferFloorLayer_422A40(cf, &tile.Upper, &tile.UpperEdges, dense, world)
 	}
-	return transferFloorLayer_422A40(cf, &tile.Lower, &tile.LowerEdges, dense)
+	return transferFloorLayer_422A40(cf, &tile.Lower, &tile.LowerEdges, dense, world)
 }
 
 func floorCellFromRegionPosition_4228E1(regionColumn, regionRow int32) (column, row int32, layer byte) {
@@ -109,20 +109,21 @@ func floorCellFromRegionPosition_4228E1(regionColumn, regionRow int32) (column, 
 	return wall.GridStep * regionColumn / (2 * wall.GridStep), wall.GridStep * regionRow / (2 * wall.GridStep), floorMapLowerLayer
 }
 
-func readFloorRegionLayer(cf *cryptfile.CryptFile, grid floorMapGrid, regionColumn, regionRow int32, dense bool) error {
+func readFloorRegionLayer(cf *cryptfile.CryptFile, grid floorMapGrid, regionColumn, regionRow int32, dense bool, world *server.Server) error {
 	column, row, layer := floorCellFromRegionPosition_4228E1(regionColumn, regionRow)
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
 		entry := mapStageFloorTile5040A0(column, row, layer)
 		if entry == nil || entry.layer == nil {
 			return fmt.Errorf("allocate floor layer %d at (%d, %d)", layer, column, row)
 		}
-		return transferFloorLayer_422A40(cf, &entry.layer.fields, &entry.layer.subtiles, dense)
+		// The archive staging list returns its nodes through FreeMapgenTileList503F40.
+		return transferFloorLayer_422A40(cf, &entry.layer.fields, &entry.layer.subtiles, dense, nil)
 	}
 	tile := grid.cell(column, row)
 	if tile == nil {
 		return fmt.Errorf("floor region tile (%d, %d) is outside the grid", column, row)
 	}
-	return floorGridLayerIO(cf, tile, layer, dense)
+	return floorGridLayerIO(cf, tile, layer, dense, world)
 }
 
 // The version-4 and version-3 readers share the four DWORD transfers
@@ -148,7 +149,7 @@ func writeFloorMapHeader_422447(cf *cryptfile.CryptFile, firstColumn, firstRow, 
 	return nil
 }
 
-func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
+func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners, world *server.Server) error {
 	header, err := readFloorMapHeader(cf)
 	if err != nil {
 		return err
@@ -169,7 +170,7 @@ func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 		}
 		if region != nil {
 			column, row := columnDelta+int32(position>>8), rowDelta+int32(byte(position))
-			if err := readFloorRegionLayer(cf, grid, column, row, false); err != nil {
+			if err := readFloorRegionLayer(cf, grid, column, row, false, world); err != nil {
 				return err
 			}
 			continue
@@ -184,12 +185,12 @@ func readSparseFloorMap_4226FE(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 			return fmt.Errorf("floor tile (%d, %d) is outside the grid", column, row)
 		}
 		if upper {
-			if err := floorGridLayerIO(cf, tile, floorMapUpperLayer, false); err != nil {
+			if err := floorGridLayerIO(cf, tile, floorMapUpperLayer, false, world); err != nil {
 				return err
 			}
 		}
 		if lower {
-			if err := floorGridLayerIO(cf, tile, floorMapLowerLayer, false); err != nil {
+			if err := floorGridLayerIO(cf, tile, floorMapLowerLayer, false, world); err != nil {
 				return err
 			}
 		}
@@ -217,7 +218,7 @@ func writeSparseFloorRegionCell_4225AE(cf *cryptfile.CryptFile, grid floorMapGri
 	if err := cf.WriteU16(uint16(byte(column))<<8 | uint16(row)); err != nil {
 		return err
 	}
-	return floorGridLayerIO(cf, tile, layer, false)
+	return floorGridLayerIO(cf, tile, layer, false, nil)
 }
 
 func writeSparseFloorCell_4224B2(cf *cryptfile.CryptFile, grid floorMapGrid, column, row int32) error {
@@ -237,12 +238,12 @@ func writeSparseFloorCell_4224B2(cf *cryptfile.CryptFile, grid floorMapGrid, col
 		return err
 	}
 	if layerFlags&floorMapUpperLayer != 0 {
-		if err := floorGridLayerIO(cf, tile, floorMapUpperLayer, false); err != nil {
+		if err := floorGridLayerIO(cf, tile, floorMapUpperLayer, false, nil); err != nil {
 			return err
 		}
 	}
 	if layerFlags&floorMapLowerLayer != 0 {
-		return floorGridLayerIO(cf, tile, floorMapLowerLayer, false)
+		return floorGridLayerIO(cf, tile, floorMapLowerLayer, false, nil)
 	}
 	return nil
 }
@@ -292,10 +293,10 @@ func transferMapFloor_422230(cf *cryptfile.CryptFile, region *ntype.MapRegionCor
 		}
 	}
 	if version == floorMapDenseVersion {
-		return transferDenseFloorMap_422C10(cf, grid, region)
+		return transferDenseFloorMap_422C10(cf, grid, region, world)
 	}
 	if cf.ReadOnly() {
-		return readSparseFloorMap_4226FE(cf, grid, region)
+		return readSparseFloorMap_4226FE(cf, grid, region, world)
 	}
 	return writeSparseFloorMap_42228B(cf, grid, region)
 }

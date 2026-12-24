@@ -69,7 +69,7 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer input.Close()
-	if err := readDenseFloorMap_42313F(input, grid, nil); err != nil {
+	if err := readDenseFloorMap_42313F(input, grid, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if stale.LayerFlags != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {

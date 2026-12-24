@@ -60,11 +60,11 @@ func compactFloorFieldsFromWords(words [4]uint32) floorTileFields {
 
 func useCompactFloorSubtilePool(t *testing.T) *[2]tileListNativeNode411350 {
 	t.Helper()
-	previous := floorEditorState.freeSubtiles
-	t.Cleanup(func() { floorEditorState.freeSubtiles = previous })
+	previous := floorEditorState.freeSubtiles_663EC8.Head
+	t.Cleanup(func() { floorEditorState.freeSubtiles_663EC8.Head = previous })
 	pool := new([2]tileListNativeNode411350)
 	pool[0].Next = &pool[1]
-	floorEditorState.freeSubtiles = &pool[0]
+	floorEditorState.freeSubtiles_663EC8.Head = &pool[0]
 	return pool
 }
 
@@ -103,7 +103,7 @@ func TestMapgenCompactFloorLayerAgainstGameEXE(t *testing.T) {
 				tail = &old[i].Next
 			}
 			stream := compactFloorTestStream{read: sample.Read, layer: &fields, input: sample.Input, failAt: -1}
-			if err := transferFloorLayer_422A40(&stream, &fields, &head, false); err != nil {
+			if err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil); err != nil {
 				t.Fatal(err)
 			}
 			if len(stream.events) != len(sample.Events) {
@@ -146,8 +146,8 @@ func TestMapgenCompactFloorLayerReadFailurePreservesCompletedData(t *testing.T) 
 		fields, old := initial, tileListNativeNode411350{}
 		head := &old
 		stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: 2}
-		err := transferFloorLayer_422A40(&stream, &fields, &head, false)
-		if !errors.Is(err, io.ErrUnexpectedEOF) || fields != initial || head != &old || floorEditorState.freeSubtiles != &pool[0] {
+		err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil)
+		if !errors.Is(err, io.ErrUnexpectedEOF) || fields != initial || head != &old || floorEditorState.freeSubtiles_663EC8.Head != &pool[0] {
 			t.Fatalf("failed layer left fields %+v, head %p, error %v", fields, head, err)
 		}
 	})
@@ -156,10 +156,10 @@ func TestMapgenCompactFloorLayerReadFailurePreservesCompletedData(t *testing.T) 
 		fields := initial
 		var head *tileListNativeNode411350
 		stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: 11}
-		err := transferFloorLayer_422A40(&stream, &fields, &head, false)
+		err := transferFloorLayer_422A40(&stream, &fields, &head, false, nil)
 		want := floorTileFields{TileIndex: 7, TileVariant: -1, EdgeIndex: 2, EdgeVariant: 6}
 		if !errors.Is(err, io.ErrUnexpectedEOF) || head != &pool[0] || pool[0].FloorTileFields != want || pool[0].Next != nil ||
-			floorEditorState.freeSubtiles != &pool[1] || pool[1].FloorTileFields != (floorTileFields{}) {
+			floorEditorState.freeSubtiles_663EC8.Head != &pool[1] || pool[1].FloorTileFields != (floorTileFields{}) {
 			t.Fatalf("failed subtile left head %p, completed %+v, free node %+v, error %v", head, pool[0], pool[1], err)
 		}
 	})

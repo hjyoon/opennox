@@ -7,11 +7,12 @@ import (
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const floorMapDenseVersion = 3
 
-func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
+func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners, world *server.Server) error {
 	header, err := readFloorMapHeader(cf)
 	if err != nil {
 		return err
@@ -31,7 +32,7 @@ func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region
 			}
 			if region != nil {
 				if layerFlags != 0 {
-					if err := readFloorRegionLayer(cf, grid, column, row, true); err != nil {
+					if err := readFloorRegionLayer(cf, grid, column, row, true, world); err != nil {
 						return err
 					}
 				}
@@ -44,7 +45,7 @@ func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region
 			tile.LayerFlags = layerFlags
 			for _, layer := range [...]byte{floorMapUpperLayer, floorMapLowerLayer} {
 				if layerFlags&layer != 0 {
-					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
+					if err := floorGridLayerIO(cf, tile, layer, true, world); err != nil {
 						return err
 					}
 				}
@@ -70,7 +71,7 @@ func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 					return err
 				}
 				if tile != nil {
-					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
+					if err := floorGridLayerIO(cf, tile, layer, true, nil); err != nil {
 						return err
 					}
 				}
@@ -82,7 +83,7 @@ func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 			}
 			for _, layer := range [...]byte{floorMapUpperLayer, floorMapLowerLayer} {
 				if tile.LayerFlags&layer != 0 {
-					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
+					if err := floorGridLayerIO(cf, tile, layer, true, nil); err != nil {
 						return err
 					}
 				}
@@ -93,9 +94,9 @@ func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, regio
 }
 
 // transferDenseFloorMap_422C10 is the version-3 delegate. GAME.EXE PE32 file offset 0x22C10.
-func transferDenseFloorMap_422C10(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners) error {
+func transferDenseFloorMap_422C10(cf *cryptfile.CryptFile, grid floorMapGrid, region *ntype.MapRegionCorners, world *server.Server) error {
 	if cf.ReadOnly() {
-		return readDenseFloorMap_42313F(cf, grid, region)
+		return readDenseFloorMap_42313F(cf, grid, region, world)
 	}
 	return writeDenseFloorMap_422C36(cf, grid, region)
 }

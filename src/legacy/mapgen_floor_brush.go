@@ -25,7 +25,8 @@ func sub_51DA70(x, y, brushToken, layer, merge C.int) C.int {
 
 //export nox_xxx_tileListAddNewSubtile_422160
 func nox_xxx_tileListAddNewSubtile_422160(tile, variation, edge, edgeVariation C.int) *C.nox_tile_list_node_t {
-	node := newFloorSubtile(int32(tile), int32(variation), int32(edge), int32(edgeVariation))
+	fields := floorTileFields{TileIndex: int32(tile), TileVariant: int32(variation), EdgeIndex: int32(edge), EdgeVariant: int32(edgeVariation)}
+	node := newFloorSubtileInWorld(nil, fields)
 	return (*C.nox_tile_list_node_t)(unsafe.Pointer(node))
 }
 

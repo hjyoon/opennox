@@ -35,10 +35,11 @@ const (
 	sightSlopeTableSize  = 100000
 	sightSlopeIndexScale = 1000
 
-	sightSlopeToRatio_583B38   = 0.001
-	sightRadiansToAngle_583B30 = 0x1.7504f69421993p+13
-	sightBoxSideScale_583A18   = 0x1.6a0902p-1
-	sightWallRoundDown_583B40  = -0.5
+	sightSlopeToRatio_583B38      = 0.001
+	sightRadiansToAngle_583B30    = 0x1.7504f69421993p+13
+	sightBoxSideScale_583A18      = 0x1.6a0902p-1
+	sightWallRoundDown_583B40     = -0.5
+	sightWallParallelSlope_583B4C = 0x1.fae148p-1 // Binary32 magnitude at 00583B48 and 00583B4C.
 )
 
 type sightAngle int32
@@ -1362,53 +1363,14 @@ func intersectSightRayWithWall_4CA960(gridPos ntype.Point32, segmentMask byte, v
 
 // intersectNegativeSlopeWall_4CAA90 bounds the intersection to a wall segment
 // with slope -1. GAME.EXE PE32 file offset 0x0CAA90.
-func intersectNegativeSlopeWall_4CAA90(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) (intersection types.Pointf) {
+func intersectNegativeSlopeWall_4CAA90(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) types.Pointf {
 	endXInt := lastXOffset + cellOrigin.X
 	wallEndY := cellOrigin.Y - lastXOffset + 22
-	startX := float32(cellOrigin.X + firstXOffset)
-	endXWide := float64(endXInt)
-	endX := float32(endXWide)
-	wallInterceptFloat := float32(endXWide + float64(wallEndY))
-	wallIntercept := int32(wallInterceptFloat)
-	if viewRay.Max.X == viewRay.Min.X {
-		intersection.X = viewRay.Max.X
-		intersection.Y = float32(wallIntercept) - viewRay.Max.X
-		return intersection
-	}
-	if viewRay.Max.Y == viewRay.Min.Y {
-		intersection.X = float32(wallIntercept) - viewRay.Max.Y
-		intersection.Y = viewRay.Max.Y
-		return intersection
-	}
-	rayEndY := float64(viewRay.Max.Y)
-	raySlope := (rayEndY - float64(viewRay.Min.Y)) / float64(viewRay.Max.X-viewRay.Min.X)
-	if raySlope == -1.0 {
-		raySlope = -0.99000001
-	}
-	wallInterceptWide := float64(wallIntercept)
-	intercept := float32(wallInterceptWide)
-	intersectionX := float64(float32((wallInterceptWide - (float64(viewRay.Min.Y) - raySlope*float64(viewRay.Min.X))) / (raySlope + 1.0)))
-	wholeX, fractionX := math.Modf(intersectionX)
-	fraction := float32(fractionX)
-	whole := float64(float32(wholeX))
-	intersection.X = float32(whole)
-	if float64(fraction) <= 0.5 {
-		if float64(fraction) < sightWallRoundDown_583B40 {
-			intersection.X = float32(whole - 1.0)
-		}
-	} else {
-		intersection.X = float32(whole + 1.0)
-	}
-	if float64(intersection.X) >= float64(startX) {
-		if float64(intersection.X) > float64(endX) {
-			intersection.X = endX
-		}
-		intersection.Y = intercept - intersection.X
-	} else {
-		intersection.X = startX
-		intersection.Y = intercept - intersection.X
-	}
-	return intersection
+	startX := legacycrt.Float32TowardZero(float64(cellOrigin.X + firstXOffset))
+	endX := legacycrt.Float32TowardZero(float64(endXInt))
+	// FST at 004CAACD saves endX and leaves the unrounded value on the x87 stack.
+	intercept := legacycrt.Float32TowardZero(float64(endXInt) + float64(wallEndY))
+	return intersectSightWallSlope_4CAB32(viewRay, startX, endX, legacycrt.TruncateSignedDWORD(intercept), -1)
 }
 
 // appendSightCrossing_499130 saves a crossing while there is room in the
@@ -1518,50 +1480,55 @@ func (c *clientSight) pushPendingSpanWithAngleWrap_497FFB(span *SightObject) {
 
 // intersectPositiveSlopeWall_4CAC30 bounds the intersection to a wall segment
 // with slope +1. GAME.EXE PE32 file offset 0x0CAC30.
-func intersectPositiveSlopeWall_4CAC30(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) (intersection types.Pointf) {
+func intersectPositiveSlopeWall_4CAC30(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) types.Pointf {
 	wallStartY := firstXOffset + cellOrigin.Y
-	endXInt := lastXOffset + cellOrigin.X
-	startX := float32(float64(cellOrigin.X + firstXOffset))
-	endX := float32(float64(endXInt))
-	wallInterceptFloat := float32(float64(wallStartY) - float64(startX))
-	wallIntercept := int32(wallInterceptFloat)
-	if viewRay.Max.X == viewRay.Min.X {
-		intersection.X = viewRay.Max.X
-		intersection.Y = float32(float64(wallIntercept) + float64(viewRay.Max.X))
-		return intersection
-	} else if viewRay.Max.Y == viewRay.Min.Y {
-		intersection.X = float32(float64(viewRay.Max.Y) - float64(wallIntercept))
-		intersection.Y = viewRay.Max.Y
-		return intersection
+	startX := legacycrt.Float32TowardZero(float64(cellOrigin.X + firstXOffset))
+	endX := legacycrt.Float32TowardZero(float64(cellOrigin.X + lastXOffset))
+	// FSUB at 004CAC70 uses startX after its binary32 store.
+	intercept := legacycrt.Float32TowardZero(float64(wallStartY) - float64(startX))
+	return intersectSightWallSlope_4CAB32(viewRay, startX, endX, legacycrt.TruncateSignedDWORD(intercept), 1)
+}
+
+// intersectSightWallSlope_4CAB32 applies the shared arithmetic of both wall
+// slopes. GAME.EXE uses x87 precision 53 until the intersection's first
+// binary32 store at 00419AF0. Axis-aligned rays return before rounding and clamping.
+func intersectSightWallSlope_4CAB32(ray types.Rectf, startX, endX float32, wallIntercept int32, wallSlope float64) types.Pointf {
+	x0, y0 := float64(ray.Min.X), float64(ray.Min.Y)
+	x1, y1 := float64(ray.Max.X), float64(ray.Max.Y)
+	intercept := float64(wallIntercept)
+	// The native FCOM tests treat equal and unordered operands alike here.
+	if !(x1 < x0 || x1 > x0) {
+		y := legacycrt.Add53TowardZero(intercept, wallSlope*x1)
+		return types.Pointf{X: ray.Max.X, Y: legacycrt.Float32TowardZero(y)}
 	}
-	raySlope := float64((viewRay.Max.Y - viewRay.Min.Y) / (viewRay.Max.X - viewRay.Min.X))
-	if raySlope == 1.0 {
-		raySlope = 0.99000001
+	if !(y1 < y0 || y1 > y0) {
+		x := legacycrt.Add53TowardZero(wallSlope*y1, -wallSlope*intercept)
+		return types.Pointf{X: legacycrt.Float32TowardZero(x), Y: ray.Max.Y}
 	}
-	wallInterceptWide := float64(wallIntercept)
-	intercept := float32(wallInterceptWide)
-	intersectionX := float64(float32((wallInterceptWide - (float64(viewRay.Min.Y) - raySlope*float64(viewRay.Min.X))) / (raySlope - 1.0)))
-	wholeX, fractionX := math.Modf(intersectionX)
-	fraction := float32(fractionX)
-	whole := float64(float32(wholeX))
-	intersection.X = float32(whole)
-	if float64(fraction) <= 0.5 {
-		if float64(fraction) < sightWallRoundDown_583B40 {
-			intersection.X = float32(whole - 1.0)
-		}
-	} else {
-		intersection.X = float32(whole + 1.0)
+	dx := legacycrt.Add53TowardZero(x1, -x0)
+	dy := legacycrt.Add53TowardZero(y1, -y0)
+	raySlope := legacycrt.Div53TowardZero(dy, dx)
+	if raySlope == wallSlope {
+		raySlope = wallSlope * sightWallParallelSlope_583B4C
 	}
-	if float64(intersection.X) >= float64(startX) {
-		if float64(intersection.X) > float64(endX) {
-			intersection.X = endX
-		}
-		intersection.Y = intercept + intersection.X
-	} else {
-		intersection.X = startX
-		intersection.Y = intercept + intersection.X
+	rayIntercept := legacycrt.Add53TowardZero(y0, -legacycrt.Mul53TowardZero(raySlope, x0))
+	distance := legacycrt.Add53TowardZero(intercept, -rayIntercept)
+	slopeDifference := legacycrt.Add53TowardZero(raySlope, -wallSlope)
+	x := legacycrt.Float32TowardZero(legacycrt.Div53TowardZero(distance, slopeDifference))
+	whole, fraction := math.Modf(float64(x))
+	if fraction > 0.5 {
+		whole = legacycrt.Add53TowardZero(whole, 1)
+	} else if fraction < sightWallRoundDown_583B40 {
+		whole = legacycrt.Add53TowardZero(whole, -1)
 	}
-	return intersection
+	x = legacycrt.Float32TowardZero(whole)
+	if !(x >= startX) {
+		x = startX
+	} else if x > endX {
+		x = endX
+	}
+	y := legacycrt.Add53TowardZero(intercept, wallSlope*float64(x))
+	return types.Pointf{X: x, Y: legacycrt.Float32TowardZero(y)}
 }
 
 // sightEdgeOffset_4965E2 takes the low DWORD of the tangent product before

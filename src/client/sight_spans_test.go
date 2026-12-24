@@ -74,6 +74,34 @@ func TestSightProjectionKeepsOriginalDWORDTangentProduct(t *testing.T) {
 	}
 }
 
+func TestSightWallIntersectionKeepsOriginalRounding(t *testing.T) {
+	// GAME.EXE 004CA960 with the startup x87 control word. Keep the bit
+	// patterns for inputs and outputs near rounding boundaries.
+	for _, tc := range []struct {
+		name string
+		grid ntype.Point32
+		mask byte
+		ray  [4]uint32
+		want [2]uint32
+	}{
+		{"positive slope near half pixel", ntype.Point32{X: 182, Y: 35}, 6, [4]uint32{0x458e3800, 0x42c00000, 0x452da000, 0x456cb000}, [2]uint32{0x45835000, 0x444d4000}},
+		{"negative slope near half pixel", ntype.Point32{X: 224, Y: 110}, 1, [4]uint32{0x45976800, 0x4856c340, 0x45973800, 0x485ac300}, [2]uint32{0x45a15800, 0x451ed000}},
+		{"horizontal fractional ray", ntype.Point32{X: 1, Y: -1}, 2, [4]uint32{0x4205ffff, 0xc1580001, 0x42a33fff, 0xc1580001}, [2]uint32{0x4201ffff, 0xc1580001}},
+		{"vertical ray with wide coordinates", ntype.Point32{X: 2000000, Y: 2500000}, 1, [4]uint32{0x4c2f79e2, 0x4c5b585c, 0x4c2f79e2, 0x4c5b57fa}, [2]uint32{0x4c2f79e2, 0x4c5b585a}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ray := types.Rectf{
+				Min: types.Pointf{X: math.Float32frombits(tc.ray[0]), Y: math.Float32frombits(tc.ray[1])},
+				Max: types.Pointf{X: math.Float32frombits(tc.ray[2]), Y: math.Float32frombits(tc.ray[3])},
+			}
+			point := intersectSightRayWithWall_4CA960(tc.grid, tc.mask, ray)
+			if got := [2]uint32{math.Float32bits(point.X), math.Float32bits(point.Y)}; got != tc.want {
+				t.Errorf("intersection bits = %08x, want %08x", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
 	c := new(clientSight)
 	c.initSightAnglesBySlope_4CA860()

@@ -62,7 +62,11 @@ func makeMapgenSpellbook(theme *mapgenThemeRecord, name *byte) *server.Object {
 }
 
 func mapgenObjectTypeXfer(unit *server.Object) unsafe.Pointer {
-	types := &GetServer().S().Types
+	return mapgenObjectTypeXferInWorld(unit, nil)
+}
+
+func mapgenObjectTypeXferInWorld(unit *server.Object, world *server.Server) unsafe.Pointer {
+	types := &mapgenServerInWorld(world).Types
 	name := types.ByInd(int(unit.TypeInd)).ID()
 	if definition := types.ByID(name); definition != nil {
 		return definition.Xfer

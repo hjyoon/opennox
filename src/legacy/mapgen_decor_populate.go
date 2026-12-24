@@ -159,7 +159,7 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord, w
 	place := mapGenDecorPlacement{
 		roll: roll,
 		spawn: func(entry *mapGenDecorEntry) *server.Object {
-			return spawnMapgenRoomMonster(room, mapgenDecorString(&entry.name[0]))
+			return spawnMapgenRoomMonster(room, mapgenDecorString(&entry.name[0]), world)
 		},
 		give: func(unit *server.Object, token uint32) {
 			applyMapgenInventoryChoice(theme, unit, uintptr(token))
@@ -183,7 +183,7 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord, w
 			return makeMapgenSpellbook(theme, (*byte)(unsafe.Pointer(&entry.name[0])))
 		},
 		move: func(unit *server.Object, point *types.Pointf) {
-			moveMapgenObject(unit, (*mapgenWorldPoint)(unsafe.Pointer(point)))
+			moveMapgenObject(unit, (*mapgenWorldPoint)(unsafe.Pointer(point)), world)
 		},
 	}
 	mapGenPopulateDecor522340(definition, func(token uint32) *mapGenDecorSet {

@@ -144,7 +144,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			}
 			for _, position := range sample.Seeds {
 				input := point(position)
-				ensureMapgenWaypoint_522C80(&input)
+				ensureMapgenWaypoint_522C80(&input, nil)
 			}
 			check := func(stage string, want *graphState) {
 				t.Helper()
@@ -207,7 +207,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 						}
 					}
 				}
-				connectMapgenRoomLines_522D30(themeRecord)
+				connectMapgenRoomLines_522D30(themeRecord, nil)
 				if sample.ReduceNeighborCount && rooms[0].counts[0] != 1 {
 					t.Fatal("the first line did not reduce the available neighbors")
 				}
@@ -233,7 +233,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			if sample.ReturnedTheme {
 				expectedReturn = themeRecord
 			}
-			if returned := connectMapgenRoomPoints_522F40(themeRecord); returned != expectedReturn {
+			if returned := connectMapgenRoomPoints_522F40(themeRecord, nil); returned != expectedReturn {
 				t.Fatalf("point pass returned %p, original returned %p", returned, expectedReturn)
 			}
 			if debug := sample.PointDebugAfterFirstLink; debug != nil && uint32(theme[15]) != *debug {

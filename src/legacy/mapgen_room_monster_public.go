@@ -35,7 +35,7 @@ func nox_xxx_mapGenMakeMonsterInRoom_522810(room *C.uint8_t, name *C.char) *C.no
 	if room == nil || name == nil {
 		return nil
 	}
-	return asObjectC(spawnMapgenRoomMonster((*mapgenRoomRecord)(unsafe.Pointer(room)), GoString(name)))
+	return asObjectC(spawnMapgenRoomMonster((*mapgenRoomRecord)(unsafe.Pointer(room)), GoString(name), nil))
 }
 
 //export sub_4D3FF0

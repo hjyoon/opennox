@@ -116,13 +116,13 @@ func TestGeneratedWaypointGraphAgainstGameEXE(t *testing.T) {
 			var returned *server.Waypoint
 			switch sample.Action {
 			case "find":
-				returned = findMapgenWaypoint_51D1A0(point(sample.Position))
+				returned = findMapgenWaypoint_51D1A0(point(sample.Position), nil)
 			case "add":
-				returned = createMapgenWaypoint_51D120(point(sample.Position))
+				returned = createMapgenWaypoint_51D120(point(sample.Position), nil)
 			case "ensure":
-				returned = ensureMapgenWaypoint_522C80(point(sample.Position))
+				returned = ensureMapgenWaypoint_522C80(point(sample.Position), nil)
 			case "positions":
-				result = bool2int(linkMapgenWaypointPositions_51D3F0(point(sample.Position), point(sample.Destination)))
+				result = bool2int(linkMapgenWaypointPositions_51D3F0(point(sample.Position), point(sample.Destination), nil))
 			case "link":
 				result = bool2int(appendMapgenWaypointLink_51D300(points[sample.Source], points[sample.Target], sample.Kind))
 			default:

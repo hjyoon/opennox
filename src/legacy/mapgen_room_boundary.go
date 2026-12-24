@@ -8,12 +8,12 @@ import "unsafe"
 
 //export nox_mapgenGenerateRoomNative_524E00
 func nox_mapgenGenerateRoomNative_524E00(theme, room *C.uint8_t) {
-	generateMapgenRoom_524E00((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*mapgenRoomRecord)(unsafe.Pointer(room)))
+	generateMapgenRoom_524E00((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*mapgenRoomRecord)(unsafe.Pointer(room)), nil)
 }
 
 //export nox_xxx_gen_524E00
 func nox_xxx_gen_524E00(theme, room C.int) {
-	generateMapgenRoom_524E00((*mapgenThemeRecord)(unsafe.Pointer(mapgenThemeByToken(theme))), mapgenRoomByToken(uint32(room)))
+	generateMapgenRoom_524E00((*mapgenThemeRecord)(unsafe.Pointer(mapgenThemeByToken(theme))), mapgenRoomByToken(uint32(room)), nil)
 }
 
 //export nox_mapgenReserveAdjacentNative_524FB0

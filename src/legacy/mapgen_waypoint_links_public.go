@@ -10,31 +10,31 @@ import "github.com/opennox/opennox/v1/server"
 
 //export sub_51D0F0
 func sub_51D0F0(kind C.char) C.int {
-	setMapgenWaypointKind(byte(kind))
+	setMapgenWaypointKind(byte(kind), nil)
 	return 1
 }
 
 //export sub_51D100
-func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32(mode))) }
+func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32(mode), nil)) }
 
 //export sub_51D120
 func sub_51D120(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(createMapgenWaypoint_51D120(asMapgenWaypointPoint(position)))
+	return asWaypointC(createMapgenWaypoint_51D120(asMapgenWaypointPoint(position), nil))
 }
 
 //export sub_51D1A0
 func sub_51D1A0(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(findMapgenWaypoint_51D1A0(asMapgenWaypointPoint(position)))
+	return asWaypointC(findMapgenWaypoint_51D1A0(asMapgenWaypointPoint(position), nil))
 }
 
 //export sub_51D3F0
 func sub_51D3F0(from, to *C.float2) C.int {
-	return C.int(bool2int(linkMapgenWaypointPositions_51D3F0(asMapgenWaypointPoint(from), asMapgenWaypointPoint(to))))
+	return C.int(bool2int(linkMapgenWaypointPositions_51D3F0(asMapgenWaypointPoint(from), asMapgenWaypointPoint(to), nil)))
 }
 
 //export sub_522C80
 func sub_522C80(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(ensureMapgenWaypoint_522C80(asMapgenWaypointPoint(position)))
+	return asWaypointC(ensureMapgenWaypoint_522C80(asMapgenWaypointPoint(position), nil))
 }
 
 //export nox_mapgenWaypointLinkNative_51D300

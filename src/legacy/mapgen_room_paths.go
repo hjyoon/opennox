@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func mapgenNearCoordinate(a, b mapgenDecorFloat) bool {
@@ -75,17 +76,17 @@ func addMapgenRoomPoint_522CA0(room *mapgenRoomRecord, source *mapgenWaypointPoi
 	return byte(room.pointCount)
 }
 
-func mapgenConnectRoomWaypointPair(theme *mapgenThemeAlgorithm, from, to *mapgenWaypointPoint) {
-	ensureMapgenWaypoint_522C80(from)
-	ensureMapgenWaypoint_522C80(to)
-	linkMapgenWaypointPositions_51D3F0(from, to)
+func mapgenConnectRoomWaypointPair(theme *mapgenThemeAlgorithm, from, to *mapgenWaypointPoint, world *server.Server) {
+	ensureMapgenWaypoint_522C80(from, world)
+	ensureMapgenWaypoint_522C80(to, world)
+	linkMapgenWaypointPositions_51D3F0(from, to, world)
 	// 00522DF4 and 00522EDC read DEBUG after linking the forward edge.
 	if theme == nil || theme.debug == 0 {
-		linkMapgenWaypointPositions_51D3F0(to, from)
+		linkMapgenWaypointPositions_51D3F0(to, from, world)
 	}
 }
 
-func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRoomRecord) {
+func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRoomRecord, world *server.Server) {
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, side legacyInt32) {
 		kind := neighbor.kind
 		if !mapgenIsHall(uint32(kind)) || mapgenHallDirection(legacyInt32(kind)) != side {
@@ -95,11 +96,11 @@ func mapgenConnectRoomHallWaypoints(theme *mapgenThemeAlgorithm, room *mapgenRoo
 		mapgenHallPointOnEdge(neighbor, &from, true)
 		addMapgenRoomPoint_522CA0(room, &from)
 		mapgenHallPointCenter(neighbor, &to)
-		mapgenConnectRoomWaypointPair(theme, &from, &to)
+		mapgenConnectRoomWaypointPair(theme, &from, &to, world)
 	})
 }
 
-func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRecord) {
+func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRecord, world *server.Server) {
 	var from mapgenWaypointPoint
 	mapgenHallPointCenter(hall, &from)
 	mapgenVisitRoomNeighbors(hall, true, func(neighbor *mapgenRoomRecord, _ legacyInt32) {
@@ -110,23 +111,23 @@ func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRec
 			mapgenHallPointOnEdge(hall, &to, false)
 			addMapgenRoomPoint_522CA0(neighbor, &to)
 		}
-		mapgenConnectRoomWaypointPair(theme, &from, &to)
+		mapgenConnectRoomWaypointPair(theme, &from, &to, world)
 	})
 }
 
-func connectMapgenRoomLines_522D30(theme *mapgenThemeAlgorithm) {
-	setMapgenWaypointKind(128)
+func connectMapgenRoomLines_522D30(theme *mapgenThemeAlgorithm, world *server.Server) {
+	setMapgenWaypointKind(128, world)
 	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		setMapgenProgress(0x9c)
 		if room.kind == 1 {
-			mapgenConnectRoomHallWaypoints(theme, room)
+			mapgenConnectRoomHallWaypoints(theme, room, world)
 		} else {
-			mapgenConnectHallWaypoints(theme, room)
+			mapgenConnectHallWaypoints(theme, room, world)
 		}
 	}
 }
 
-func connectMapgenRoomPoints_522F40(theme *mapgenThemeAlgorithm) *mapgenThemeAlgorithm {
+func connectMapgenRoomPoints_522F40(theme *mapgenThemeAlgorithm, world *server.Server) *mapgenThemeAlgorithm {
 	if theme == nil || theme.debug != 0 {
 		return theme
 	}
@@ -140,7 +141,7 @@ func connectMapgenRoomPoints_522F40(theme *mapgenThemeAlgorithm) *mapgenThemeAlg
 		for first := 0; first < len(room.points) && first < int(room.pointCount); first++ {
 			for second := 0; second < len(room.points) && second < int(room.pointCount); second++ {
 				if first != second {
-					linkMapgenWaypointPositions_51D3F0(&room.points[first], &room.points[second])
+					linkMapgenWaypointPositions_51D3F0(&room.points[first], &room.points[second], world)
 				}
 			}
 		}

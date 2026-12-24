@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func mapgenRoomFloat(bits legacyUint32) mapgenDecorFloat {
@@ -125,8 +126,8 @@ func mapgenWalkAdjacentReservation(room, neighbor *mapgenRoomGeometry, direction
 	return junction(&mapgenWaypointPoint{x: end[0], y: end[1]})
 }
 
-func mapgenPlaceDoorObject(position *mapgenWaypointPoint, direction legacyInt32) {
-	if object := spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(position))); object != nil {
+func mapgenPlaceDoorObject(position *mapgenWaypointPoint, direction legacyInt32, world *server.Server) {
+	if object := spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(position)), world); object != nil {
 		orientMapgenObject(object, int32(direction))
 	}
 }
@@ -139,7 +140,7 @@ type mapgenDoorPlacementAccess struct {
 	placeObject  func(*mapgenWaypointPoint, legacyInt32)
 }
 
-func mapgenPlaceRoomDoor(room *mapgenRoomRecord, point *mapgenWaypointPoint, span legacyInt32, axis int, double bool) legacyInt32 {
+func mapgenPlaceRoomDoor(room *mapgenRoomRecord, point *mapgenWaypointPoint, span legacyInt32, axis int, double bool, world *server.Server) legacyInt32 {
 	if room == nil {
 		return 0
 	}
@@ -156,8 +157,10 @@ func mapgenPlaceRoomDoor(room *mapgenRoomRecord, point *mapgenWaypointPoint, spa
 		},
 		placeStrip:   mapgenPlaceWallStrip,
 		removeWall:   removeMapgenWall,
-		selectObject: selectMapgenObjectType,
-		placeObject:  mapgenPlaceDoorObject,
+		selectObject: func(name string) { selectMapgenObjectType(name, world) },
+		placeObject: func(point *mapgenWaypointPoint, direction legacyInt32) {
+			mapgenPlaceDoorObject(point, direction, world)
+		},
 	})
 }
 
@@ -203,12 +206,12 @@ func mapgenPlaceDecoratedDoor(point *mapgenWaypointPoint, span legacyInt32, axis
 	return 1
 }
 
-func mapgenPlaceDoorBetweenRooms(room, neighbor *mapgenRoomRecord, direction legacyInt32) {
+func mapgenPlaceDoorBetweenRooms(room, neighbor *mapgenRoomRecord, direction legacyInt32, world *server.Server) {
 	if room == nil || neighbor == nil {
 		return
 	}
 	mapgenWalkAdjacentDoor(&room.mapgenRoomGeometry, &neighbor.mapgenRoomGeometry, direction, func(point *mapgenWaypointPoint, span legacyInt32, axis int, double bool) legacyInt32 {
-		return mapgenPlaceRoomDoor(room, point, span, axis, double)
+		return mapgenPlaceRoomDoor(room, point, span, axis, double, world)
 	})
 }
 
@@ -228,11 +231,11 @@ func mapgenWalkAdjacentDoor(room, neighbor *mapgenRoomGeometry, direction legacy
 	}
 }
 
-func generateMapgenRoomDoors_525510(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+func generateMapgenRoomDoors_525510(theme *mapgenThemeRecord, room *mapgenRoomRecord, world *server.Server) {
 	if theme == nil || room == nil {
 		return
 	}
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
-		mapgenPlaceDoorBetweenRooms(room, neighbor, direction)
+		mapgenPlaceDoorBetweenRooms(room, neighbor, direction, world)
 	})
 }

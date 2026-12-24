@@ -168,10 +168,11 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 		},
 		fixupPendingObjects: func(bounds ntype.MapRegionBounds) {
 			origin := [2]uint32{uint32(bounds.Min.X), uint32(bounds.Min.Y)}
+			_, nextExtent := mapgenObjectPlacementWords(world)
 			next := interestingXferNative4D0010(
-				&origin, int32(mapgenTileState_97CB60().nextObjectExtent), interestingXferRuntimeDepsInWorld_4D0010(world),
+				&origin, int32(*nextExtent), interestingXferRuntimeDepsInWorld_4D0010(world),
 			)
-			mapgenTileState_97CB60().nextObjectExtent = uint32(next)
+			*nextExtent = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
 			host := mapgenHostInWorld(world)

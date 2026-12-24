@@ -142,14 +142,14 @@ func mapgenFindRoomPoint(room *mapgenRoomRecord, scale float32, point *types.Poi
 		func(point *types.Pointf) bool { return mapGenRoomOccupied5227B0(room, point) })
 }
 
-func spawnMapgenRoomMonster(room *mapgenRoomRecord, name string) *server.Object {
+func spawnMapgenRoomMonster(room *mapgenRoomRecord, name string, world *server.Server) *server.Object {
 	return mapGenSpawnRoomMonster522810(mapGenRoomBounds5226D0(&room.mapgenRoomGeometry), mapGenRoomMonsterRuntime522810{
 		find: func(scale float32, point *types.Pointf) bool {
 			return mapgenFindRoomPoint(room, scale, point)
 		},
-		selectType: func() { selectMapgenObjectType(name) },
+		selectType: func() { selectMapgenObjectType(name, world) },
 		place: func(point *types.Pointf) *server.Object {
-			return spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(point)))
+			return spawnMapgenObject((*mapgenWorldPoint)(unsafe.Pointer(point)), world)
 		},
 		angle:          func(direction *types.Pointf) int { return int(server.DirFromVec(*direction)) },
 		directionIndex: func(angle int) int { return int(server.DirectionOctant509EA0(int32(angle))) },

@@ -418,6 +418,7 @@ func (s *Server) DeleteMapWaypoints_579DD0() {
 	}
 	s.WPs.List = nil
 	s.WPs.Pending = nil
+	s.MapgenWorkspace.Placement.LastWaypoint = nil
 	s.WPs.teleportWaypointCount_83C804 = 0
 }
 

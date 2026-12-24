@@ -61,38 +61,51 @@ func mapgenSnapDoorCoordinate(value float32) float32 {
 	return storeFloat32TowardZero(float64(cell * 23))
 }
 
-func mapgenObjectPlacementProductionAccess() mapgenObjectPlacementAccess {
+func mapgenObjectPlacementProductionAccess(world *server.Server) mapgenObjectPlacementAccess {
 	return mapgenObjectPlacementAccess{
 		fix: mapgenFixWorldCoords_4D3D90,
 		allocate: func(index int32) *server.Object {
-			return GetServer().S().NewObjectByTypeInd(int(index))
+			return mapgenServerInWorld(world).NewObjectByTypeInd(int(index))
 		},
 		usesDoorXfer: func(obj *server.Object) bool {
-			types := &GetServer().S().Types
+			types := &mapgenServerInWorld(world).Types
 			name := types.ByInd(int(obj.TypeInd)).ID()
 			definition := types.ByID(name)
 			return definition != nil && definition.Xfer == Get_nox_xxx_XFerDoor_4F4CB0()
 		},
 		create: func(obj *server.Object) {
-			GetServer().CreateObjectAt(obj, nil, obj.WorldPosition)
+			mapgenHostInWorld(world).CreateObjectAt(obj, nil, obj.WorldPosition)
 		},
-		clearPending: func() { GetServer().S().Objs.ObjectsClearPending() },
+		clearPending: func() { mapgenServerInWorld(world).Objs.ObjectsClearPending() },
 	}
 }
 
-func selectMapgenObjectType(name string) {
-	selected := &mapgenTileState_97CB60().selectedObjectType
+func resetMapgenPlacementInWorld(world *server.Server) {
+	world.MapgenWorkspace.Placement = server.MapgenPlacementState{NextObjectExtent: 1, WaypointKind: 2}
+}
+
+func mapgenObjectPlacementWords(world *server.Server) (selected, nextExtent *uint32) {
+	if world != nil {
+		placement := &world.MapgenWorkspace.Placement
+		return &placement.ObjectType, &placement.NextObjectExtent
+	}
+	state := mapgenTileState_97CB60()
+	return &state.selectedObjectType, &state.nextObjectExtent
+}
+
+func selectMapgenObjectType(name string, world *server.Server) {
+	selected, _ := mapgenObjectPlacementWords(world)
 	mapgenSelectObjectType(name, selected, func() int32 {
-		return int32(GetServer().S().Types.IndByID(name))
+		return int32(mapgenServerInWorld(world).Types.IndByID(name))
 	})
 }
 
-func spawnMapgenObject(point *mapgenWorldPoint) *server.Object {
-	state := mapgenTileState_97CB60()
-	return mapgenPlaceObject(point, state.selectedObjectType, &state.nextObjectExtent, mapgenObjectPlacementProductionAccess())
+func spawnMapgenObject(point *mapgenWorldPoint, world *server.Server) *server.Object {
+	selected, extent := mapgenObjectPlacementWords(world)
+	return mapgenPlaceObject(point, *selected, extent, mapgenObjectPlacementProductionAccess(world))
 }
 
-func moveMapgenObject(object *server.Object, point *mapgenWorldPoint) *server.Object {
-	extent := &mapgenTileState_97CB60().nextObjectExtent
-	return mapgenMoveObject(object, point, extent, mapgenObjectPlacementProductionAccess())
+func moveMapgenObject(object *server.Object, point *mapgenWorldPoint, world *server.Server) *server.Object {
+	_, extent := mapgenObjectPlacementWords(world)
+	return mapgenMoveObject(object, point, extent, mapgenObjectPlacementProductionAccess(world))
 }

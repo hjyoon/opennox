@@ -37,7 +37,7 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	mapArchive.startingRoomToken_74EFD8 = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
 	setMapgenWallMode(0)
-	setMapgenWaypointAutoLink(0)
+	setMapgenWaypointAutoLink(0, world)
 	defer mapgenFreeTheme(theme)
 	if mapgenReadTheme(theme, mapgenAreaName_5B74E4()) == 0 {
 		return 0
@@ -70,10 +70,11 @@ const (
 	mapgenWaypointAutoLinkOffset_97CBA0 = 0x97CBA0 - mapgenWaypointStateBase
 )
 
-func setMapgenWaypointAutoLink(mode int32) int32 {
+func setMapgenWaypointAutoLink(mode int32, world *server.Server) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	mapgenTileState_97CB60().waypointAutoLink = uint32(mode)
+	_, autoLink := mapgenWaypointWords(world)
+	*autoLink = uint32(mode)
 	return 1
 }

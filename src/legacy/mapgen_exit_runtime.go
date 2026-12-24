@@ -127,12 +127,12 @@ func mapgenMakeExit(theme *mapgenExitTheme, access mapgenMakeExitAccess) bool {
 	return false
 }
 
-func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDefinition) *server.Object {
+func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDefinition, world *server.Server) *server.Object {
 	return mapgenPlaceExit(room, definition, mapgenExitPlacementAccess{
 		selectType: func(name *byte) {
-			selectMapgenObjectType(alloc.GoString(name))
+			selectMapgenObjectType(alloc.GoString(name), world)
 		},
-		spawn: spawnMapgenObject,
+		spawn: func(position *mapgenWorldPoint) *server.Object { return spawnMapgenObject(position, world) },
 		round: func(position *mapgenWorldPoint) (int32, int32) {
 			return int32(mapgenGridCoordinate(position.x)), int32(mapgenGridCoordinate(position.y))
 		},
@@ -142,18 +142,22 @@ func mapgenPlaceExitProduction(room *mapgenRoomRecord, definition *mapgenExitDef
 	})
 }
 
-func mapgenSetExitDestinationProduction(object *server.Object, destination *byte) bool {
+func mapgenSetExitDestinationProduction(object *server.Object, destination *byte, world *server.Server) bool {
 	return mapgenSetExitDestination(object, destination, func(object *server.Object) bool {
-		return mapgenObjectTypeXfer(object) == Get_nox_xxx_XFerExit_4F4B90()
+		return mapgenObjectTypeXferInWorld(object, world) == Get_nox_xxx_XFerExit_4F4B90()
 	})
 }
 
-func makeMapgenExit(theme *mapgenExitTheme) bool {
+func makeMapgenExit(theme *mapgenExitTheme, world *server.Server) bool {
 	return mapgenMakeExit(theme, mapgenMakeExitAccess{
 		farthest: func() *mapgenRoomRecord {
 			return mapgenRoomRanking.farthest
 		},
-		place:          mapgenPlaceExitProduction,
-		setDestination: mapgenSetExitDestinationProduction,
+		place: func(room *mapgenRoomRecord, definition *mapgenExitDefinition) *server.Object {
+			return mapgenPlaceExitProduction(room, definition, world)
+		},
+		setDestination: func(object *server.Object, destination *byte) bool {
+			return mapgenSetExitDestinationProduction(object, destination, world)
+		},
 	})
 }

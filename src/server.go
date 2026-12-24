@@ -766,7 +766,7 @@ func (s *Server) closeServerSession_4D3200() {
 // offset 0xD3C30 closes the area's global stream before sampling its clock.
 func (s *Server) releaseMapgenStaging_4D3C30() {
 	legacy.FreeMapStagingInWorld_503F40(s.Server)
-	legacy.ClearLastGeneratedWaypoint_51D0E0()
+	legacy.ClearLastGeneratedWaypointInWorld_51D0E0(s.Server)
 }
 
 // lastLoadedServerMapName_74831C holds the name copied at GAME.EXE 004CF969

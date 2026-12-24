@@ -50,63 +50,88 @@ func mapgenWaypointWorldPosition(position *mapgenWaypointPoint) (types.Pointf, b
 }
 
 // GAME.EXE 0051D1A0 transforms the position before the published-list lookup.
-func findMapgenWaypoint_51D1A0(position *mapgenWaypointPoint) *server.Waypoint {
+func findMapgenWaypoint_51D1A0(position *mapgenWaypointPoint, world *server.Server) *server.Waypoint {
 	worldPosition, ok := mapgenWaypointWorldPosition(position)
 	if !ok {
 		return nil
 	}
-	return GetServer().S().WPs.FindWaypointNear_579AD0(worldPosition)
+	return mapgenServerInWorld(world).WPs.FindWaypointNear_579AD0(worldPosition)
 }
 
-func setMapgenWaypointKind(kind byte) {
-	mapgenTileState_97CB60().waypointKind = kind
+func mapgenWaypointWords(world *server.Server) (kind *byte, autoLink *uint32) {
+	if world != nil {
+		placement := &world.MapgenWorkspace.Placement
+		return &placement.WaypointKind, &placement.WaypointAutoLink
+	}
+	state := mapgenTileState_97CB60()
+	return &state.waypointKind, &state.waypointAutoLink
+}
+
+func setMapgenWaypointKind(kind byte, world *server.Server) {
+	selected, _ := mapgenWaypointWords(world)
+	*selected = kind
+}
+
+func lastMapgenWaypoint(world *server.Server) *server.Waypoint {
+	if world != nil {
+		return world.MapgenWorkspace.Placement.LastWaypoint
+	}
+	return (*server.Waypoint)(*mapgenLastWaypoint_833960)
+}
+
+func setLastMapgenWaypoint(world *server.Server, waypoint *server.Waypoint) {
+	if world != nil {
+		world.MapgenWorkspace.Placement.LastWaypoint = waypoint
+		return
+	}
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), unsafe.Pointer(waypoint))
 }
 
 // GAME.EXE 0051D120 publishes the new waypoint, adds optional links, then
 // records it as the most recently created waypoint.
-func createMapgenWaypoint_51D120(position *mapgenWaypointPoint) *server.Waypoint {
+func createMapgenWaypoint_51D120(position *mapgenWaypointPoint, world *server.Server) *server.Waypoint {
 	worldPosition, ok := mapgenWaypointWorldPosition(position)
 	if !ok {
 		return nil
 	}
-	created := GetServer().S().NewWaypoint(worldPosition)
+	created := mapgenServerInWorld(world).NewWaypoint(worldPosition)
 	if created == nil {
 		return nil
 	}
-	previous := (*server.Waypoint)(*mapgenLastWaypoint_833960)
-	state := mapgenTileState_97CB60()
-	if previous != nil && state.waypointAutoLink == 1 {
-		forwardKind := state.waypointKind
+	previous := lastMapgenWaypoint(world)
+	kind, autoLink := mapgenWaypointWords(world)
+	if previous != nil && *autoLink == 1 {
+		forwardKind := *kind
 		appendMapgenWaypointLink_51D300(previous, created, forwardKind)
 		// 0051D17C reloads the kind before 0051D182 reloads the previous point.
-		reverseKind := state.waypointKind
-		previous = (*server.Waypoint)(*mapgenLastWaypoint_833960)
+		reverseKind := *kind
+		previous = lastMapgenWaypoint(world)
 		appendMapgenWaypointLink_51D300(created, previous, reverseKind)
 	}
-	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), unsafe.Pointer(created))
+	setLastMapgenWaypoint(world, created)
 	return created
 }
 
-func linkMapgenWaypointPositions_51D3F0(from, to *mapgenWaypointPoint) bool {
+func linkMapgenWaypointPositions_51D3F0(from, to *mapgenWaypointPoint, world *server.Server) bool {
 	if from == nil || to == nil {
 		return false
 	}
-	source := findMapgenWaypoint_51D1A0(from)
+	source := findMapgenWaypoint_51D1A0(from, world)
 	if source == nil {
 		return false
 	}
-	target := findMapgenWaypoint_51D1A0(to)
+	target := findMapgenWaypoint_51D1A0(to, world)
 	if target == nil {
 		return false
 	}
-	kind := mapgenTileState_97CB60().waypointKind
-	return appendMapgenWaypointLink_51D300(source, target, kind)
+	kind, _ := mapgenWaypointWords(world)
+	return appendMapgenWaypointLink_51D300(source, target, *kind)
 }
 
 // GAME.EXE 00522C80 calls creation with the original position after a miss.
-func ensureMapgenWaypoint_522C80(position *mapgenWaypointPoint) *server.Waypoint {
-	if existing := findMapgenWaypoint_51D1A0(position); existing != nil {
+func ensureMapgenWaypoint_522C80(position *mapgenWaypointPoint, world *server.Server) *server.Waypoint {
+	if existing := findMapgenWaypoint_51D1A0(position, world); existing != nil {
 		return existing
 	}
-	return createMapgenWaypoint_51D120(position)
+	return createMapgenWaypoint_51D120(position, world)
 }

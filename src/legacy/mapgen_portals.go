@@ -166,16 +166,18 @@ func mapgenWalkRoomPortals(room *mapgenRoomRecord, access mapgenPortalScanAccess
 	}
 }
 
-func placeMapgenAdjacentPortals() {
+func placeMapgenAdjacentPortals(world *server.Server) {
 	placement := mapgenPortalPlacementAccess{
 		removeWall:   removeMapgenWall,
-		selectObject: selectMapgenObjectType,
-		placeObject:  mapgenPlaceDoorObject,
+		selectObject: func(name string) { selectMapgenObjectType(name, world) },
+		placeObject: func(point *mapgenWaypointPoint, direction legacyInt32) {
+			mapgenPlaceDoorObject(point, direction, world)
+		},
 		reserve: func(room *mapgenRoomRecord, point *types.Pointf, width, height float32) {
 			addMapgenOccupiedRect(room, point, width, height)
 		},
-		ensureWaypoint: ensureMapgenWaypoint_522C80,
-		linkWaypoints:  linkMapgenWaypointPositions_51D3F0,
+		ensureWaypoint: func(point *mapgenWaypointPoint) *server.Waypoint { return ensureMapgenWaypoint_522C80(point, world) },
+		linkWaypoints:  func(from, to *mapgenWaypointPoint) bool { return linkMapgenWaypointPositions_51D3F0(from, to, world) },
 		addRoomPoint: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 			addMapgenRoomPoint_522CA0(room, point)
 		},

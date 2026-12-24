@@ -86,7 +86,7 @@ func finishMapgenPopulation(theme *mapgenThemeRecord, world *server.Server) {
 	mapgenFinishPopulate(&theme.mapgenPopulateTheme, mapgenFinishPopulateAccess{
 		setFlags: func() { setMapgenProgress(0x9d) },
 		makeExit: func(theme *mapgenPopulateTheme) bool {
-			return makeMapgenExit(&theme.mapgenExitTheme)
+			return makeMapgenExit(&theme.mapgenExitTheme, world)
 		},
 		printNoExit: func(_ int32) {
 			text := loadLocalizedString("NoExit", `C:\NoxPost\src\Server\MapGen\Generate\populate.c`)
@@ -112,8 +112,8 @@ func finishMapgenPopulation(theme *mapgenThemeRecord, world *server.Server) {
 			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)
 		},
 		playerStart: func(position mapgenWorldPoint) {
-			selectMapgenObjectType("PlayerStart")
-			spawnMapgenObject(&position)
+			selectMapgenObjectType("PlayerStart", world)
+			spawnMapgenObject(&position, world)
 		},
 		setAmbientColor: func(source *[3]uint32) {
 			color := ambientMapColor()

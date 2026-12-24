@@ -25,7 +25,11 @@ var mapgenLastWaypoint_833960, _ = alloc.New(unsafe.Pointer(nil))
 
 // ClearLastGeneratedWaypoint_51D0E0 clears 00833960 at PE32 offset 0x11D0E0.
 func ClearLastGeneratedWaypoint_51D0E0() {
-	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), nil)
+	ClearLastGeneratedWaypointInWorld_51D0E0(nil)
+}
+
+func ClearLastGeneratedWaypointInWorld_51D0E0(world *server.Server) {
+	setLastMapgenWaypoint(world, nil)
 }
 
 func ResetFloorStampPass_481410() {

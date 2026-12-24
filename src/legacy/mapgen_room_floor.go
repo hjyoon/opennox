@@ -3,6 +3,8 @@ package legacy
 import (
 	"math"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func selectMapgenRoomSurface(token legacyUint32) legacyUint32 {
@@ -118,7 +120,7 @@ func placeMapgenRoomFloorLayers_52489E(token legacyUint32, area mapgenFloorFillA
 	return legacyInt32(area.width)
 }
 
-func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord, world *server.Server) {
 	if theme == nil || room == nil {
 		return
 	}
@@ -138,5 +140,5 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord)
 		mapgenReserveAdjacent(room, neighbor, direction)
 	})
 	setMapgenWallMergeMode(1)
-	generateMapgenRoomDoors_525510(theme, room)
+	generateMapgenRoomDoors_525510(theme, room, world)
 }

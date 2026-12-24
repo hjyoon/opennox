@@ -25,7 +25,9 @@ func mapgenGenerateBackdrop(theme *mapgenThemeRecord, world *server.Server) {
 		},
 		occupy:     addMapgenOccupiedRect,
 		selectRoom: selectMapgenBackdrop,
-		generate:   generateMapgenRoom_524E00,
+		generate: func(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+			generateMapgenRoom_524E00(theme, room, world)
+		},
 		populate: func(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
 			populateMapgenRoomDecor(theme, room, world)
 		},
@@ -78,13 +80,13 @@ func mapgenBuildRooms(theme *mapgenThemeRecord, world *server.Server) legacyInt3
 		for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
 			if mapgenIsHall(uint32(room.kind)) == roomType {
 				setMapgenProgress(0x9c)
-				generateMapgenRoom_524E00(theme, room)
+				generateMapgenRoom_524E00(theme, room, world)
 			}
 		}
 	}
-	connectMapgenRoomLines_522D30(&theme.mapgenThemeAlgorithm)
-	placeMapgenAdjacentPortals()
-	connectMapgenRoomPoints_522F40(&theme.mapgenThemeAlgorithm)
+	connectMapgenRoomLines_522D30(&theme.mapgenThemeAlgorithm, world)
+	placeMapgenAdjacentPortals(world)
+	connectMapgenRoomPoints_522F40(&theme.mapgenThemeAlgorithm, world)
 	finishMapgenPopulation(theme, world)
 	return 1
 }

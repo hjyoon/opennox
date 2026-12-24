@@ -7,6 +7,7 @@ type MapgenWorkspace struct {
 	Archive      []MapgenArchiveEntry
 	DecorRecords [][64]byte // GAME.EXE 00526950 builds 64-byte decoration rows.
 	Script       MapgenScriptWorkspace
+	Placement    MapgenPlacementState
 }
 
 type MapgenArchiveEntry struct {
@@ -22,4 +23,13 @@ type MapgenScriptWorkspace struct {
 	MergeStarted     uint32 // GAME.EXE 0075ADF0.
 	ObjectPath       string
 	ReadyToSave      bool
+}
+
+// MapgenPlacementState tracks the objects and waypoint links emitted by one generation.
+type MapgenPlacementState struct {
+	LastWaypoint     *Waypoint // GAME.EXE 00833960.
+	ObjectType       uint32    // GAME.EXE 0097CB90.
+	NextObjectExtent uint32    // GAME.EXE 0097CB94.
+	WaypointKind     byte      // GAME.EXE 0097CB9C.
+	WaypointAutoLink uint32    // GAME.EXE 0097CBA0.
 }

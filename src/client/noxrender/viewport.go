@@ -18,11 +18,14 @@ func (vp *Viewport) C() unsafe.Pointer {
 	return unsafe.Pointer(vp)
 }
 
-// ToScreenPos translates a world position as GAME.EXE does at PE32 file offset 0x0739E0.
-func (viewport *Viewport) ToScreenPos(worldPosition image.Point) image.Point {
-	return worldPosition.Sub(viewport.World.Min).Add(viewport.Screen.Min)
+// ToScreenPos translates a world position with the signed DWORD wrap of GAME.EXE 004739E0.
+func (vp *Viewport) ToScreenPos(worldPos image.Point) image.Point {
+	screenPos := worldPos.Sub(vp.World.Min).Add(vp.Screen.Min)
+	return image.Pt(int(int32(screenPos.X)), int(int32(screenPos.Y)))
 }
 
-func (vp *Viewport) ToWorldPos(pos image.Point) image.Point {
-	return pos.Sub(vp.Screen.Min).Add(vp.World.Min)
+// ToWorldPos translates a screen position with the same wrap as GAME.EXE 00473A10.
+func (vp *Viewport) ToWorldPos(screenPos image.Point) image.Point {
+	worldPos := screenPos.Sub(vp.Screen.Min).Add(vp.World.Min)
+	return image.Pt(int(int32(worldPos.X)), int(int32(worldPos.Y)))
 }

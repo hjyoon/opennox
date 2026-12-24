@@ -103,14 +103,18 @@ func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
 }
 
 func viewportScreenToWorld_473970(screenPos image.Point) image.Point {
-	return viewportWorldOffset_6E0080.Add(screenPos)
+	worldPos := viewportWorldOffset_6E0080.Add(screenPos)
+	return image.Pt(int(int32(worldPos.X)), int(int32(worldPos.Y)))
 }
 
 func viewportWorldToScreen_4739A0(worldPos image.Point) image.Point {
-	return worldPos.Sub(viewportWorldOffset_6E0080)
+	screenPos := worldPos.Sub(viewportWorldOffset_6E0080)
+	return image.Pt(int(int32(screenPos.X)), int(int32(screenPos.Y)))
 }
 
-func viewportWorldToScreenY_4739D0(worldY int) int { return worldY - viewportWorldOffset_6E0080.Y }
+func viewportWorldToScreenY_4739D0(worldY int) int {
+	return int(int32(worldY - viewportWorldOffset_6E0080.Y))
+}
 
 func get_nox_client_texturedFloors_154956() bool {
 	return texturedFloors_5ACD4C

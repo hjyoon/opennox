@@ -84,7 +84,7 @@ func TestMapgenPrefabCoordinatesAgainstGameEXE(t *testing.T) {
 			default:
 				t.Fatalf("unknown output alias %q", entry.Alias)
 			}
-			y := mapgenPositionPrefabRoom(&room, dest)
+			y := legacyMapgenLayout.positionPrefabRoom_526260(&room, dest)
 			position := mapgenWaypointBits(*dest)
 			extent := [2]uint32{uint32(room.dimensions[0]), uint32(room.dimensions[1])}
 			var outputSlots [10]uint32

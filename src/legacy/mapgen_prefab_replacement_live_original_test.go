@@ -104,7 +104,7 @@ func testMapgenPrefabReplacementRoom(t *testing.T, sample mapgenPrefabReplacemen
 			prefab.room = tokens[next]
 		}
 	}
-	result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
+	result := legacyMapgenLayout.connectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
 		remove: func(room *mapgenRoomRecord) int32 {
 			record(mapgenPrefabReplacementEvent{Kind: "remove", Room: addresses[unsafe.Pointer(room)]})
 			return 1

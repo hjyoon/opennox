@@ -57,7 +57,7 @@ func TestMapgenPrefabReplacementAgainstGameEXE(t *testing.T) {
 			tokens := map[uint32]string{oldToken: "old", nextToken: "new"}
 
 			var calls []replacementCall
-			result := mapgenConnectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
+			result := legacyMapgenLayout.connectPlacedPrefabs(&theme, mapgenPrefabReplacementAccess{
 				remove: func(room *mapgenRoomRecord) int32 {
 					calls = append(calls, replacementCall{Kind: "remove", Room: pointers[room]})
 					return 1

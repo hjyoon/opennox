@@ -97,7 +97,7 @@ func testMapgenOrdinaryRoomHallKind(t *testing.T, sample mapgenOrdinaryHallCase)
 	}
 	readList := func() []int {
 		var list []int
-		for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+		for room := legacyMapgenLayout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 			list = append(list, ids[unsafe.Pointer(room)])
 		}
 		return list
@@ -137,7 +137,7 @@ func testMapgenOrdinaryRoomHallKind(t *testing.T, sample mapgenOrdinaryHallCase)
 		calls = append(calls, mapgenOrdinaryHallStage{Name: "release", Room: index})
 	}
 
-	got := mapgenExpandOrdinaryRoom(&root, 1, 0, 3, nil)
+	got := legacyMapgenLayout.expandOrdinaryRoom(&root, 1, 0, 3, nil)
 	if int32(got) != sample.Result || !slices.Equal(calls, wantCalls) || !slices.Equal(readList(), sample.Listed) {
 		t.Errorf("expansion=%d allocation/release=%v list=%v, want %d, %v, %v",
 			got, calls, readList(), sample.Result, wantCalls, sample.Listed)

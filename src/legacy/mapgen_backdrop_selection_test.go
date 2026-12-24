@@ -56,13 +56,13 @@ func TestMapgenBackdropUsesEligibleWeights(t *testing.T) {
 func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 	InitBlobData()
 	gameTheme := activeMapgenThemeAlgorithm_74EB78()
-	savedRadius, savedRooms := gameTheme.radius, mapgenRooms
-	gameTheme.radius, mapgenRooms = 100, mapgenRoomList{}
+	savedRadius, savedRooms := gameTheme.radius, legacyMapgenLayout.rooms
+	gameTheme.radius, legacyMapgenLayout.rooms = 100, mapgenRoomList{}
 	legacyCRTRand.Lock()
 	savedSeed := legacyCRTRand.state
 	legacyCRTRand.Unlock()
 	t.Cleanup(func() {
-		gameTheme.radius, mapgenRooms = savedRadius, savedRooms
+		gameTheme.radius, legacyMapgenLayout.rooms = savedRadius, savedRooms
 		legacyCRTRand.Lock()
 		legacyCRTRand.state = savedSeed
 		legacyCRTRand.Unlock()
@@ -90,7 +90,7 @@ func TestMapgenBackdropBuilderUsesSeededDecor(t *testing.T) {
 			}
 			observed++
 		}
-		mapgenBuildBackdrop(&theme, mapgenBackdropAccess{
+		legacyMapgenLayout.buildBackdrop(&theme, mapgenBackdropAccess{
 			allocate: func(width, height int32) *mapgenRoomRecord {
 				mapgenInitRoomGeometry(&room.mapgenRoomGeometry, width, height)
 				return room

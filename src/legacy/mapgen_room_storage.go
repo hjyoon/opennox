@@ -63,8 +63,6 @@ type mapgenRoomList struct {
 	token uint32
 }
 
-var mapgenRooms mapgenRoomList
-
 func mapgenNextListedRoom(room *mapgenRoomRecord) *mapgenRoomRecord {
 	if room == nil {
 		return nil
@@ -128,34 +126,58 @@ func mapgenReleaseListedRoom(room *mapgenRoomRecord) {
 }
 
 func addMapgenListedRoom(room *mapgenRoomRecord) int32 {
-	if !mapgenRooms.add(room) {
+	return legacyMapgenLayout.addRoom(room)
+}
+
+func (layout *mapgenLayout) addRoom(room *mapgenRoomRecord) int32 {
+	if !layout.rooms.add(room) {
 		return 0
 	}
-	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
-	return occupyMapgenRoom(&room.mapgenRoomGeometry)
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(layout.rooms.token)
+	}
+	return layout.occupyRoom(&room.mapgenRoomGeometry)
 }
 
 func removeMapgenListedRoom(room *mapgenRoomRecord) int32 {
+	return legacyMapgenLayout.removeRoom(room)
+}
+
+func (layout *mapgenLayout) removeRoom(room *mapgenRoomRecord) int32 {
 	if room == nil {
 		return 0
 	}
-	mapgenRooms.remove(room)
-	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
-	return mapgenSetRoomCells(&room.mapgenRoomGeometry, 0, mapgenGridCellAt_520E60)
+	layout.rooms.remove(room)
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(layout.rooms.token)
+	}
+	return mapgenSetRoomCells(&room.mapgenRoomGeometry, 0, layout.cellAt_520E60)
 }
 
 func releaseMapgenRoomList() {
-	mapgenRooms.releaseAll()
-	legacyWords.mapgenRoomListHeadToken_833A9C = 0
-	resetMapgenRoomRanking()
+	legacyMapgenLayout.releaseRooms()
+}
+
+func (layout *mapgenLayout) releaseRooms() {
+	layout.rooms.releaseAll()
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenRoomListHeadToken_833A9C = 0
+	}
+	layout.startingRoom, layout.expansionHead = 0, 0
+	layout.connector = mapgenConnectorWorkspace{}
+	layout.resetRanking()
 }
 
 func occupyMapgenRoom(room *mapgenRoomGeometry) int32 {
+	return legacyMapgenLayout.occupyRoom(room)
+}
+
+func (layout *mapgenLayout) occupyRoom(room *mapgenRoomGeometry) int32 {
 	token := registerMapgenPointer(unsafe.Pointer(room))
 	if token == 0 {
 		return 0
 	}
-	return mapgenSetRoomCells(room, token, mapgenGridCellAt_520E60)
+	return mapgenSetRoomCells(room, token, layout.cellAt_520E60)
 }
 
 type mapgenRectBounds struct {

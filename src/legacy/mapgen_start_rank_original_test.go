@@ -15,13 +15,13 @@ func TestMapgenStartingRoomRereadAgainstGameEXE(t *testing.T) {
 	// leaves distance calculation on the first room and classifies the replacement.
 	threshold := memmap.PtrInt32(0x587000, mapgenProgressIntervalOffset_5C53E4)
 	oldThreshold, oldTicks := *threshold, PlatformTicks
-	oldArchive, oldRanking, oldHead := *mapArchive, mapgenRoomRanking, mapgenRooms.head
+	oldArchive, oldRanking, oldHead := *mapArchive, legacyMapgenLayout.ranking, legacyMapgenLayout.rooms.head
 	oldWords, oldAddressable := legacyWords, *legacyAddressableWords
 	oldEngineFlag := noxflags.GetEngine() & noxflags.EngineNoRendering
 	oldGameFlag := noxflags.GetGame() & noxflags.GameMapEditor
 	t.Cleanup(func() {
 		*threshold, PlatformTicks = oldThreshold, oldTicks
-		*mapArchive, mapgenRoomRanking, mapgenRooms.head = oldArchive, oldRanking, oldHead
+		*mapArchive, legacyMapgenLayout.ranking, legacyMapgenLayout.rooms.head = oldArchive, oldRanking, oldHead
 		legacyWords, *legacyAddressableWords = oldWords, oldAddressable
 		noxflags.SetEngine(oldEngineFlag)
 		noxflags.SetGame(oldGameFlag)
@@ -29,7 +29,7 @@ func TestMapgenStartingRoomRereadAgainstGameEXE(t *testing.T) {
 	noxflags.UnsetEngine(noxflags.EngineNoRendering)
 	noxflags.UnsetGame(noxflags.GameMapEditor)
 	*threshold = math.MaxInt32
-	mapgenRooms.head = nil
+	legacyMapgenLayout.rooms.head = nil
 
 	for _, sample := range []struct {
 		name          string
@@ -60,7 +60,7 @@ func TestMapgenStartingRoomRereadAgainstGameEXE(t *testing.T) {
 				}
 				return 0
 			}
-			rankMapgenStartingRooms_4D45D1()
+			legacyMapgenLayout.rankStartingRooms_4D45D1()
 			want := &rooms[sample.wantRoomIndex]
 			if clockCalls != 1 {
 				t.Errorf("distance progress checked time %d times, want 1", clockCalls)
@@ -68,8 +68,8 @@ func TestMapgenStartingRoomRereadAgainstGameEXE(t *testing.T) {
 			if got := [2]uint8{rooms[0].visit, rooms[1].visit}; got != sample.wantVisits {
 				t.Errorf("room visits = %v, want %v", got, sample.wantVisits)
 			}
-			if mapgenRoomRanking.farthest != want || want.flags&1 == 0 {
-				t.Errorf("classification selected %p, want %p with the farthest flag", mapgenRoomRanking.farthest, want)
+			if legacyMapgenLayout.ranking.farthest != want || want.flags&1 == 0 {
+				t.Errorf("classification selected %p, want %p with the farthest flag", legacyMapgenLayout.ranking.farthest, want)
 			}
 		})
 	}

@@ -12,17 +12,17 @@ import "unsafe"
 
 //export nox_xxx_mapGenMkSmallRoom_4D4F40
 func nox_xxx_mapGenMkSmallRoom_4D4F40(theme *C.uint8_t) *C.float {
-	return (*C.float)(unsafe.Pointer(makeMapgenStartingRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))))
+	return (*C.float)(unsafe.Pointer(legacyMapgenLayout.makeStartingRoom((*mapgenThemeAlgorithm)(unsafe.Pointer(theme)))))
 }
 
 //export sub_4D52F0
 func sub_4D52F0() {
-	mapgenExpandStartingRooms()
+	legacyMapgenLayout.expandStartingRooms()
 }
 
 //export sub_4D5350
 func sub_4D5350(room *C.uint8_t, depth, hallDepth, hallSize C.int, avoid *C.uint8_t) C.int {
-	return mapgenExpandRoom((*mapgenRoomRecord)(unsafe.Pointer(room)), depth, hallDepth, hallSize, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
+	return legacyMapgenLayout.expandRoom((*mapgenRoomRecord)(unsafe.Pointer(room)), depth, hallDepth, hallSize, (*mapgenRoomRecord)(unsafe.Pointer(avoid)))
 }
 
 //export sub_4D5D20

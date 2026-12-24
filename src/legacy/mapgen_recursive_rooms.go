@@ -11,17 +11,17 @@ const (
 	mapgenRingHallStep_583BA8        float32 = 0x1.4544e6p+7
 )
 
-func mapgenTrackExpansionRoom(room *mapgenRoomRecord) {
-	room.expansionNext = mapArchive.hallTrackingHead
-	mapArchive.hallTrackingHead = mapgenRoomToken(room)
+func (layout *mapgenLayout) trackExpansionRoom(room *mapgenRoomRecord) {
+	room.expansionNext = *layout.expansionHeadWord()
+	*layout.expansionHeadWord() = mapgenRoomToken(room)
 }
 
-func mapgenPlaceStartingRoom(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
+func (layout *mapgenLayout) placeStartingRoom(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
 	setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, position)
-	addMapgenListedRoom(room)
+	layout.addRoom(room)
 }
 
-func mapgenBuildHallRing() *mapgenRoomRecord {
+func (layout *mapgenLayout) buildHallRing() *mapgenRoomRecord {
 	var rooms [4*mapgenRingSideLength + mapgenRingBranchLength]*mapgenRoomRecord
 	var previous, branch *mapgenRoomRecord
 	// GAME.EXE 004D4FCD stores each cursor movement and origin subtraction
@@ -78,7 +78,7 @@ func mapgenBuildHallRing() *mapgenRoomRecord {
 				x: mapgenDecorFloat(subX87Float32MemoryAndStore(cursorX, mapgenRingOrigin_583BA0)),
 				y: mapgenDecorFloat(subX87Float32MemoryAndStore(cursorY, mapgenRingOrigin_583BA0)),
 			}
-			mapgenPlaceStartingRoom(hall, &position)
+			layout.placeStartingRoom(hall, &position)
 			previous = hall
 		}
 	}
@@ -103,15 +103,15 @@ func mapgenBuildHallRing() *mapgenRoomRecord {
 		mapgenAddRoomLink(hall, previous, 0, mapgenRoomToken)
 		mapgenAddRoomLink(previous, hall, 1, mapgenRoomToken)
 		position := mapgenWaypointPoint{x: mapgenDecorFloat(cursorX), y: mapgenDecorFloat(cursorY)}
-		mapgenPlaceStartingRoom(hall, &position)
+		layout.placeStartingRoom(hall, &position)
 		previous = hall
 		cursorY = addX87Float32MemoryAndStore(cursorY, mapgenRingHallStep_583BA8)
 	}
 	stride := legacyInt32(max(1, count/5))
 	for i := rollMapgenRange(0, stride); i < legacyInt32(count); i += rollMapgenRange(1, stride) {
-		mapgenTrackExpansionRoom(rooms[i])
+		layout.trackExpansionRoom(rooms[i])
 	}
-	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken(previous)
+	*layout.startingRoomWord() = mapgenRoomToken(previous)
 	return previous
 }
 
@@ -124,54 +124,54 @@ func mapgenStartingRoomY(cell int32, height float32) mapgenDecorFloat {
 	return mapgenDecorFloat(storeFloat32TowardZero(addX87Float32Memory(position, margin_583BAC)))
 }
 
-func makeMapgenStartingRoom(theme *mapgenThemeAlgorithm) *mapgenRoomRecord {
-	return buildMapgenStartingRoom(theme, prepareMapgenRoom)
+func (layout *mapgenLayout) makeStartingRoom(theme *mapgenThemeAlgorithm) *mapgenRoomRecord {
+	return layout.buildStartingRoom(theme, prepareMapgenRoom)
 }
 
-func buildMapgenStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRoomRecord) *mapgenRoomRecord {
-	mapArchive.hallTrackingHead = 0
+func (layout *mapgenLayout) buildStartingRoom(theme *mapgenThemeAlgorithm, prepare func(*mapgenThemeAlgorithm) *mapgenRoomRecord) *mapgenRoomRecord {
+	*layout.expansionHeadWord() = 0
 	if theme == nil {
 		return nil
 	}
 	if theme.skeleton == 1 {
-		return mapgenBuildHallRing()
+		return layout.buildHallRing()
 	}
 	room := prepare(theme)
-	mapArchive.startingRoomToken_74EFD8 = mapgenRoomToken(room)
+	*layout.startingRoomWord() = mapgenRoomToken(room)
 	if room == nil {
 		return nil
 	}
 	height := float32(mapgenRoomFloat(room.dimensions[1]))
 	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(theme.gridHalf), height)}
-	mapgenPlaceStartingRoom(room, &position)
-	mapgenTrackExpansionRoom(room)
+	layout.placeStartingRoom(room, &position)
+	layout.trackExpansionRoom(room)
 	return room
 }
 
-func mapgenExpandStartingRooms() {
-	for room := mapgenRoomByToken(mapArchive.hallTrackingHead); room != nil; room = mapgenRoomByToken(room.expansionNext) {
+func (layout *mapgenLayout) expandStartingRooms() {
+	for room := mapgenRoomByToken(*layout.expansionHeadWord()); room != nil; room = mapgenRoomByToken(room.expansionNext) {
 		size := room.cellDimensions
 		switch room.kind {
 		case 1:
-			mapgenExpandRoom(room, 0, 0, 0, nil)
+			layout.expandRoom(room, 0, 0, 0, nil)
 		case 2, 3:
-			mapgenExpandRoom(room, 0, 0, legacyInt32(size[0]), nil)
+			layout.expandRoom(room, 0, 0, legacyInt32(size[0]), nil)
 		case 4, 5:
-			mapgenExpandRoom(room, 0, 0, legacyInt32(size[1]), nil)
+			layout.expandRoom(room, 0, 0, legacyInt32(size[1]), nil)
 		}
 	}
 }
 
-func mapgenExpandRoom(room *mapgenRoomRecord, depth, hallDepth, hallSize legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+func (layout *mapgenLayout) expandRoom(room *mapgenRoomRecord, depth, hallDepth, hallSize legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	depth++
-	if int32(depth) >= activeMapgenThemeAlgorithm_74EB78().recursionLimit {
+	if int32(depth) >= layout.algorithm().recursionLimit {
 		return 0
 	}
 	setMapgenProgress(0x9b)
 	if room.kind == 1 {
-		return mapgenExpandOrdinaryRoom(room, depth, hallDepth, hallSize, avoid)
+		return layout.expandOrdinaryRoom(room, depth, hallDepth, hallSize, avoid)
 	}
-	return mapgenExpandHall(room, depth, hallDepth, hallSize, avoid)
+	return layout.expandHall(room, depth, hallDepth, hallSize, avoid)
 }
 
 func chooseMapgenHallExpansion_4D5D20(room *mapgenRoomGeometry, theme *mapgenThemeAlgorithm) legacyInt32 {

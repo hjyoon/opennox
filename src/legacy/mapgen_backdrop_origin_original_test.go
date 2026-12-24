@@ -43,11 +43,11 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 		callCount += len(entry.Calls)
 		t.Run(entry.Name, func(t *testing.T) {
 			*radius = entry.Radius
-			previousList := mapgenRooms
-			mapgenRooms = mapgenRoomList{}
+			previousList := legacyMapgenLayout.rooms
+			legacyMapgenLayout.rooms = mapgenRoomList{}
 			rooms := make([]mapgenRoomRecord, len(entry.Rooms))
 			t.Cleanup(func() {
-				mapgenRooms = previousList
+				legacyMapgenLayout.rooms = previousList
 				for i := range rooms {
 					forgetMapgenPointer(unsafe.Pointer(&rooms[i]))
 				}
@@ -58,7 +58,7 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 					room.position[axis] = legacyUint32(input.Point[axis])
 					room.dimensions[axis] = legacyUint32(input.Size[axis])
 				}
-				if !mapgenRooms.add(room) {
+				if !legacyMapgenLayout.rooms.add(room) {
 					t.Fatal("could not register foreground room")
 				}
 			}
@@ -80,7 +80,7 @@ func TestMapgenBackdropOriginAgainstGameEXE(t *testing.T) {
 				}
 			}
 			selectRoom := decorate("select")
-			mapgenBuildBackdrop(&theme, mapgenBackdropAccess{
+			legacyMapgenLayout.buildBackdrop(&theme, mapgenBackdropAccess{
 				allocate: func(width, height int32) *mapgenRoomRecord {
 					calls = append(calls, call{Kind: "allocate", Cells: [2]int32{width, height}})
 					return &backdrop

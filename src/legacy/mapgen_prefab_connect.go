@@ -25,10 +25,10 @@ func mapgenRoomOnPrefabSide(deltaX, deltaY int32, direction legacyInt32) bool {
 	}
 }
 
-func mapgenClosestPrefabRooms(marker mapgenPrefabExit5262F0, direction legacyInt32) *mapgenRoomRecord {
+func (layout *mapgenLayout) closestPrefabRooms(marker mapgenPrefabExit5262F0, direction legacyInt32) *mapgenRoomRecord {
 	var closest [6]mapgenPrefabCandidate
 	count := 0
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		if mapgenIsHall(uint32(room.kind)) {
 			continue
 		}
@@ -120,19 +120,19 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord, access mapgenPrefa
 	return true
 }
 
-func mapgenConnectPrefabs(theme *mapgenPrefabTheme, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool) bool {
-	return mapgenConnectPlacedPrefabs(theme, mapgenPrefabReplacementAccess{
-		remove:   removeMapgenListedRoom,
+func (layout *mapgenLayout) connectPrefabsWith(theme *mapgenPrefabTheme, connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool) bool {
+	return layout.connectPlacedPrefabs(theme, mapgenPrefabReplacementAccess{
+		remove:   layout.removeRoom,
 		release:  mapgenReleaseListedRoom,
 		allocate: allocateMapgenRoom,
 		position: func(room *mapgenRoomRecord, point *mapgenWaypointPoint) {
 			setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, point)
 		},
-		list: func(room *mapgenRoomRecord) { addMapgenListedRoom(room) },
+		list: func(room *mapgenRoomRecord) { layout.addRoom(room) },
 	}, connect)
 }
 
-func mapgenConnectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPrefabReplacementAccess,
+func (layout *mapgenLayout) connectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPrefabReplacementAccess,
 	connect func(*mapgenThemePrefabRecord, legacyInt32, *mapgenRoomRecord) bool) bool {
 	for prefab := mapgenResolveThemePrefab(theme.prefabHead); prefab != nil; prefab = mapgenResolveThemePrefab(prefab.next) {
 		if prefab.placed == 0 {
@@ -147,7 +147,7 @@ func mapgenConnectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPref
 				continue
 			}
 			side := legacyInt32(direction)
-			candidate := mapgenClosestPrefabRooms(marker, side)
+			candidate := layout.closestPrefabRooms(marker, side)
 			for candidate != nil && !connect(prefab, side, candidate) {
 				candidate = mapgenRoomByToken(candidate.prefabNext)
 			}
@@ -159,11 +159,11 @@ func mapgenConnectPlacedPrefabs(theme *mapgenPrefabTheme, replacement mapgenPref
 	return true
 }
 
-func connectMapgenPrefabs(theme *mapgenPrefabTheme) bool {
+func (layout *mapgenLayout) connectPrefabs(theme *mapgenPrefabTheme) bool {
 	if theme == nil {
 		return false
 	}
-	return mapgenConnectPrefabs(theme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRoomRecord) bool {
-		return connectMapgenPrefabToRoom_54B2D0(prefab, side, candidate) != 0
+	return layout.connectPrefabsWith(theme, func(prefab *mapgenThemePrefabRecord, side legacyInt32, candidate *mapgenRoomRecord) bool {
+		return layout.connectPrefabToRoom_54B2D0(prefab, side, candidate) != 0
 	})
 }

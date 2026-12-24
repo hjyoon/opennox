@@ -31,7 +31,7 @@ func sub_5259E0() C.int {
 
 //export nox_mapgenFinishPopulateNative_5228B0
 func nox_mapgenFinishPopulateNative_5228B0(theme *C.uint8_t) {
-	finishMapgenPopulation((*mapgenThemeRecord)(unsafe.Pointer(theme)), nil)
+	legacyMapgenLayout.finishPopulation((*mapgenThemeRecord)(unsafe.Pointer(theme)), nil)
 }
 
 //export nox_xxx_mapGenFinishPopulate_5228B0_mapgen_populate

@@ -36,12 +36,12 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 	}
 	for _, entry := range cases {
 		t.Run(entry.Name, func(t *testing.T) {
-			savedList := mapgenRooms
+			savedList := legacyMapgenLayout.rooms
 			savedListWord := legacyWords.mapgenRoomListHeadToken_833A9C
 			savedRoot, savedTracking := mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead
 			var previous, room mapgenRoomRecord
 			t.Cleanup(func() {
-				mapgenRooms = savedList
+				legacyMapgenLayout.rooms = savedList
 				legacyWords.mapgenRoomListHeadToken_833A9C = savedListWord
 				mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead = savedRoot, savedTracking
 				forgetMapgenPointer(unsafe.Pointer(&previous))
@@ -52,7 +52,7 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			if previousToken == 0 {
 				t.Fatal("could not register previous room")
 			}
-			mapgenRooms = mapgenRoomList{head: previousNode, token: previousToken}
+			legacyMapgenLayout.rooms = mapgenRoomList{head: previousNode, token: previousToken}
 			legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(previousToken)
 			mapArchive.startingRoomToken_74EFD8 = previousToken
 			mapArchive.hallTrackingHead = previousToken
@@ -63,14 +63,14 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 			room.expansionNext = previousToken
 			theme := mapgenThemeAlgorithm{skeleton: uint32(entry.Mode), gridHalf: uint32(entry.Cell)}
 			preparations := 0
-			placed := buildMapgenStartingRoom(&theme,
+			placed := legacyMapgenLayout.buildStartingRoom(&theme,
 				func(fields *mapgenThemeAlgorithm) *mapgenRoomRecord {
 					preparations++
 					if fields != &theme {
 						t.Fatalf("prepared a different theme at %p", fields)
 					}
 					if mapArchive.hallTrackingHead != 0 || mapArchive.startingRoomToken_74EFD8 != previousToken ||
-						mapgenRooms.head != previousNode {
+						legacyMapgenLayout.rooms.head != previousNode {
 						t.Fatal("room preparation observed a different tracking head, root or list")
 					}
 					if entry.Failure {
@@ -101,13 +101,13 @@ func TestMapgenStartingRoomAgainstGameEXE(t *testing.T) {
 					return -1
 				}
 			}
-			if mapgenRooms.token != uint32(legacyWords.mapgenRoomListHeadToken_833A9C) {
+			if legacyMapgenLayout.rooms.token != uint32(legacyWords.mapgenRoomListHeadToken_833A9C) {
 				t.Fatal("list word and actual list head disagree")
 			}
 			got := snapshot{
 				Root:          identify(mapArchive.startingRoomToken_74EFD8),
 				Tracking:      identify(mapArchive.hallTrackingHead),
-				List:          identify(mapgenRooms.token),
+				List:          identify(legacyMapgenLayout.rooms.token),
 				RoomNext:      identify(room.listNext),
 				PreviousBack:  identify(previousNode.listPrev),
 				ExpansionNext: identify(room.expansionNext),

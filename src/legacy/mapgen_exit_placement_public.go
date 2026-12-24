@@ -15,7 +15,7 @@ import (
 
 //export nox_mapgenMakeExitNative_522A40
 func nox_mapgenMakeExitNative_522A40(theme *C.uint8_t) C.int {
-	return C.int(bool2int(makeMapgenExit((*mapgenExitTheme)(unsafe.Pointer(theme)), nil)))
+	return C.int(bool2int(legacyMapgenLayout.makeExit((*mapgenExitTheme)(unsafe.Pointer(theme)), nil)))
 }
 
 //export nox_xxx_mapGenMakeExit_522A40

@@ -105,7 +105,7 @@ var (
 	_ [mapgenRoomRecordSize]byte = [unsafe.Sizeof(mapgenRoomRecord{})]byte{}
 )
 
-var mapgenRoomRanking struct {
+type mapgenRoomRanks struct {
 	farthest, head *mapgenRoomRecord
 	maxDistance    float32
 }
@@ -118,25 +118,31 @@ func mapgenRoomByToken(token uint32) *mapgenRoomRecord {
 	return (*mapgenRoomRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
-func mapgenSetMaximumRoomDistance(distance float32) {
-	mapgenRoomRanking.maxDistance = distance
-	legacyWords.mapgenMaximumRoomDistanceBits_833AB0 = legacyUint32(math.Float32bits(distance))
+func (layout *mapgenLayout) setMaximumRoomDistance(distance float32) {
+	layout.ranking.maxDistance = distance
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenMaximumRoomDistanceBits_833AB0 = legacyUint32(math.Float32bits(distance))
+	}
 }
 
-func mapgenSetFarthestRoom(room *mapgenRoomRecord) {
-	mapgenRoomRanking.farthest = room
-	mapArchive.farthestRoom = mapgenRoomToken(room)
+func (layout *mapgenLayout) setFarthestRoom(room *mapgenRoomRecord) {
+	layout.ranking.farthest = room
+	if layout == &legacyMapgenLayout {
+		mapArchive.farthestRoom = mapgenRoomToken(room)
+	}
 }
 
-func mapgenSetSortedRoomHead(room *mapgenRoomRecord) {
-	mapgenRoomRanking.head = room
-	mapArchive.roomRankWord = mapgenRoomToken(room)
+func (layout *mapgenLayout) setSortedRoomHead(room *mapgenRoomRecord) {
+	layout.ranking.head = room
+	if layout == &legacyMapgenLayout {
+		mapArchive.roomRankWord = mapgenRoomToken(room)
+	}
 }
 
-func resetMapgenRoomRanking() {
-	mapgenSetFarthestRoom(nil)
-	mapgenSetSortedRoomHead(nil)
-	mapgenSetMaximumRoomDistance(0)
+func (layout *mapgenLayout) resetRanking() {
+	layout.setFarthestRoom(nil)
+	layout.setSortedRoomHead(nil)
+	layout.setMaximumRoomDistance(0)
 }
 
 func mapgenNextSortedRoom(room *mapgenRoomRecord) *mapgenRoomRecord {
@@ -230,24 +236,24 @@ func walkMapgenRoomDistances_5259F0(room, parent *mapgenRoomRecord, distance flo
 	})
 }
 
-func mapgenFindFarthestRoom(room *mapgenRoomRecord) {
+func (layout *mapgenLayout) findFarthestRoom(room *mapgenRoomRecord) {
 	if room == nil || room.visit == 2 {
 		return
 	}
 	// 00525C13 tests x87 C0, which is also set by an unordered comparison.
-	if room.kind == 1 && !(mapgenRoomRanking.maxDistance >= room.distance) {
-		mapgenSetFarthestRoom(room)
-		mapgenSetMaximumRoomDistance(room.distance)
+	if room.kind == 1 && !(layout.ranking.maxDistance >= room.distance) {
+		layout.setFarthestRoom(room)
+		layout.setMaximumRoomDistance(room.distance)
 	}
 	room.visit = 2
-	room.eachNeighbor(mapgenFindFarthestRoom)
+	room.eachNeighbor(layout.findFarthestRoom)
 }
 
-func mapgenSortRooms() *mapgenRoomRecord {
-	mapgenSetSortedRoomHead(nil)
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+func (layout *mapgenLayout) sortRooms() *mapgenRoomRecord {
+	layout.setSortedRoomHead(nil)
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		var previous *mapgenRoomRecord
-		current := mapgenRoomRanking.head
+		current := layout.ranking.head
 		// 00525CD0 inserts before the current room for less or unordered.
 		for current != nil && room.distance >= current.distance {
 			previous = current
@@ -255,7 +261,7 @@ func mapgenSortRooms() *mapgenRoomRecord {
 		}
 		token := mapgenRoomToken(room)
 		if previous == nil {
-			mapgenSetSortedRoomHead(room)
+			layout.setSortedRoomHead(room)
 		} else {
 			previous.sortedNext = token
 		}
@@ -265,28 +271,28 @@ func mapgenSortRooms() *mapgenRoomRecord {
 			current.sortedPrev = token
 		}
 	}
-	return mapgenRoomRanking.head
+	return layout.ranking.head
 }
 
-func mapgenClassifyRooms(root *mapgenRoomRecord) *mapgenRoomRecord {
+func (layout *mapgenLayout) classifyRooms(root *mapgenRoomRecord) *mapgenRoomRecord {
 	if root == nil {
-		resetMapgenRoomRanking()
+		layout.resetRanking()
 		return nil
 	}
-	mapgenSetMaximumRoomDistance(0)
-	mapgenSetFarthestRoom(root)
-	mapgenFindFarthestRoom(root)
-	farthest := mapgenRoomRanking.farthest
+	layout.setMaximumRoomDistance(0)
+	layout.setFarthestRoom(root)
+	layout.findFarthestRoom(root)
+	farthest := layout.ranking.farthest
 	farthest.flags |= 1
 
 	count := int32(0)
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		count++
 		// 00525B22 divides by a binary32 operand before the x87 store.
 		distance := loadX87Float32(room.distance)
-		room.normalized = storeFloat32TowardZero(divX87Float32Memory(distance, mapgenRoomRanking.maxDistance))
+		room.normalized = storeFloat32TowardZero(divX87Float32Memory(distance, layout.ranking.maxDistance))
 	}
-	mapgenSortRooms()
+	layout.sortRooms()
 
 	rank := int32(0)
 	for room := root; room != nil; room = mapgenNextSortedRoom(room) {

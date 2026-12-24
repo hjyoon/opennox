@@ -9,7 +9,7 @@ import "C"
 import "unsafe"
 
 //export nox_mapgenResetRoomRankingNative
-func nox_mapgenResetRoomRankingNative() { resetMapgenRoomRanking() }
+func nox_mapgenResetRoomRankingNative() { legacyMapgenLayout.resetRanking() }
 
 //export nox_mapgenRoomSortedPrevNative_525C90
 func nox_mapgenRoomSortedPrevNative_525C90(room *C.nox_mapgen_readonly_room_t) *C.uint8_t {
@@ -23,17 +23,17 @@ func nox_mapgenRoomSortedNextNative_525C90(room *C.nox_mapgen_readonly_room_t) *
 
 //export nox_mapgenFarthestRoomNative_5259E0
 func nox_mapgenFarthestRoomNative_5259E0() *C.uint8_t {
-	return (*C.uint8_t)(unsafe.Pointer(mapgenRoomRanking.farthest))
+	return (*C.uint8_t)(unsafe.Pointer(legacyMapgenLayout.ranking.farthest))
 }
 
 //export nox_mapgenMaxRoomDistanceNative_5259D0
 func nox_mapgenMaxRoomDistanceNative_5259D0() C.float {
-	return C.float(mapgenRoomRanking.maxDistance)
+	return C.float(legacyMapgenLayout.ranking.maxDistance)
 }
 
 //export nox_mapgenSortedRoomHeadNative_525C90
 func nox_mapgenSortedRoomHeadNative_525C90() *C.uint8_t {
-	return (*C.uint8_t)(unsafe.Pointer(mapgenRoomRanking.head))
+	return (*C.uint8_t)(unsafe.Pointer(legacyMapgenLayout.ranking.head))
 }
 
 //export nox_mapgenComputeRoomDistancesNative_5259F0
@@ -48,31 +48,31 @@ func sub_5259F0(room, parent C.int, distance C.float) {
 
 //export nox_mapgenFindFarthestRoomNative_525BF0
 func nox_mapgenFindFarthestRoomNative_525BF0(room *C.uint8_t) {
-	mapgenFindFarthestRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
+	legacyMapgenLayout.findFarthestRoom((*mapgenRoomRecord)(unsafe.Pointer(room)))
 }
 
 //export sub_525BF0
 func sub_525BF0(token C.int) {
-	mapgenFindFarthestRoom(mapgenRoomByToken(uint32(token)))
+	legacyMapgenLayout.findFarthestRoom(mapgenRoomByToken(uint32(token)))
 }
 
 //export nox_mapgenSortRoomsNative_525C90
 func nox_mapgenSortRoomsNative_525C90() *C.uint8_t {
-	return (*C.uint8_t)(unsafe.Pointer(mapgenSortRooms()))
+	return (*C.uint8_t)(unsafe.Pointer(legacyMapgenLayout.sortRooms()))
 }
 
 //export sub_525C90
 func sub_525C90() *C.float {
-	mapgenSortRooms()
+	legacyMapgenLayout.sortRooms()
 	return nil
 }
 
 //export nox_mapgenClassifyRoomsNative_525AF0
 func nox_mapgenClassifyRoomsNative_525AF0(root *C.uint8_t) *C.uint8_t {
-	return (*C.uint8_t)(unsafe.Pointer(mapgenClassifyRooms((*mapgenRoomRecord)(unsafe.Pointer(root)))))
+	return (*C.uint8_t)(unsafe.Pointer(legacyMapgenLayout.classifyRooms((*mapgenRoomRecord)(unsafe.Pointer(root)))))
 }
 
 //export sub_525AF0
 func sub_525AF0(token C.int) *C.float {
-	return (*C.float)(unsafe.Pointer(mapgenClassifyRooms(mapgenRoomByToken(uint32(token)))))
+	return (*C.float)(unsafe.Pointer(legacyMapgenLayout.classifyRooms(mapgenRoomByToken(uint32(token)))))
 }

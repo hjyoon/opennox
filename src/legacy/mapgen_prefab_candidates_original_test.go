@@ -36,11 +36,11 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 	}
 	for _, entry := range cases {
 		t.Run(fmt.Sprintf("%s-direction-%d", entry.Name, entry.Direction), func(t *testing.T) {
-			list := mapgenRooms
-			mapgenRooms = mapgenRoomList{}
+			list := legacyMapgenLayout.rooms
+			legacyMapgenLayout.rooms = mapgenRoomList{}
 			rooms := make([]mapgenRoomRecord, len(entry.Rooms))
 			t.Cleanup(func() {
-				mapgenRooms = list
+				legacyMapgenLayout.rooms = list
 				for i := range rooms {
 					forgetMapgenPointer(unsafe.Pointer(&rooms[i]))
 				}
@@ -56,7 +56,7 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 					room.grid[axis] = legacyUint32(input.Grid[axis])
 					room.cellDimensions[axis] = mapgenDimension(input.Size[axis])
 				}
-				if !mapgenRooms.add(room) {
+				if !legacyMapgenLayout.rooms.add(room) {
 					t.Fatal("could not register candidate room")
 				}
 				token := mapgenRoomToken(room)
@@ -67,7 +67,7 @@ func TestMapgenPrefabCandidatesAgainstGameEXE(t *testing.T) {
 				rooms[i].prefabNext = tokens[entry.Rooms[i].OldLink]
 			}
 			marker := mapgenPrefabExit5262F0{mapgenPrefabIntPoint5262F0: mapgenPrefabIntPoint5262F0{x: entry.Marker[0], y: entry.Marker[1]}}
-			first := mapgenClosestPrefabRooms(marker, legacyInt32(entry.Direction))
+			first := legacyMapgenLayout.closestPrefabRooms(marker, legacyInt32(entry.Direction))
 			index, ok := byRoom[first]
 			if !ok {
 				t.Fatalf("unexpected candidate head %p", first)

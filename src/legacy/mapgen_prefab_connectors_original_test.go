@@ -78,7 +78,7 @@ func testMapgenPrefabConnectorsAgainstGameEXE(t *testing.T, fixture string, want
 
 func isolateMapgenPrefabConnectorTestState(t *testing.T) {
 	t.Helper()
-	oldList, oldGrid := mapgenRooms, mapgenGrid
+	oldList, oldGrid := legacyMapgenLayout.rooms, legacyMapgenLayout.grid
 	oldHead := legacyWords.mapgenRoomListHeadToken_833A9C
 	oldAllocate, oldRelease := game4SupportAllocationService, game4SupportReleaseService
 	oldCount := *game5ConnectorCount()
@@ -89,7 +89,7 @@ func isolateMapgenPrefabConnectorTestState(t *testing.T) {
 		*slot = 0
 	}
 	t.Cleanup(func() {
-		mapgenRooms, mapgenGrid = oldList, oldGrid
+		legacyMapgenLayout.rooms, legacyMapgenLayout.grid = oldList, oldGrid
 		legacyWords.mapgenRoomListHeadToken_833A9C = oldHead
 		game4SupportAllocationService, game4SupportReleaseService = oldAllocate, oldRelease
 		*game5ConnectorCount() = oldCount
@@ -97,7 +97,7 @@ func isolateMapgenPrefabConnectorTestState(t *testing.T) {
 			*game5ConnectorToken(uint32(i)) = token
 		}
 	})
-	mapgenRooms, mapgenGrid = mapgenRoomList{}, mapgenGridStorage{}
+	legacyMapgenLayout.rooms, legacyMapgenLayout.grid = mapgenRoomList{}, mapgenGridStorage{}
 	legacyWords.mapgenRoomListHeadToken_833A9C = 0
 	*game5ConnectorCount() = 0
 }
@@ -110,8 +110,8 @@ func blockMapgenPrefabConnectorTestCell(t *testing.T, position [2]int32, token u
 	for i := range rows {
 		rows[i] = &cells[i][0]
 	}
-	mapgenGrid.mapgenGridView = mapgenGridView{rows: rows[:], offset: half}
-	cell := mapgenGrid.at(position[0], position[1])
+	legacyMapgenLayout.grid.mapgenGridView = mapgenGridView{rows: rows[:], offset: half}
+	cell := legacyMapgenLayout.grid.at(position[0], position[1])
 	if cell == nil {
 		t.Fatal("blocked cell is outside the fixture grid")
 	}
@@ -189,13 +189,13 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 	var result legacyInt32
 	switch sample.Entry {
 	case "vertical":
-		result = connectMapgenVerticalHall_54B810(first, second, firstPoint, secondPoint, sample.Width)
+		result = legacyMapgenLayout.connectVerticalHall_54B810(first, second, firstPoint, secondPoint, sample.Width)
 	case "horizontal":
-		result = connectMapgenHorizontalHall_54BB20(first, second, firstPoint, secondPoint, sample.Width)
+		result = legacyMapgenLayout.connectHorizontalHall_54BB20(first, second, firstPoint, secondPoint, sample.Width)
 	case "north", "south":
-		result = connectMapgenElbowHall(first, second, firstPoint, secondPoint, sample.Width, sample.Entry == "south")
+		result = legacyMapgenLayout.connectElbowHall(first, second, firstPoint, secondPoint, sample.Width, sample.Entry == "south")
 	case "prefab":
-		result = connectMapgenPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.Prefab.Side), &rooms[1])
+		result = legacyMapgenLayout.connectPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.Prefab.Side), &rooms[1])
 	default:
 		t.Fatalf("unexpected connector %q", sample.Entry)
 	}
@@ -246,7 +246,7 @@ func testMapgenPrefabConnectorSample(t *testing.T, sample mapgenPrefabConnectorS
 			}
 		}
 	}
-	listed := mapgenRooms.head
+	listed := legacyMapgenLayout.rooms.head
 	for _, id := range slices.Backward(sample.Published) {
 		if listed != &rooms[id] {
 			t.Fatalf("room %d is out of order in the list", id)
@@ -306,7 +306,7 @@ func TestMapgenPrefabConnectionRereadsRoomBetweenAttempts(t *testing.T) {
 			}
 			var released []unsafe.Pointer
 			game4SupportReleaseService = func(room unsafe.Pointer) { released = append(released, room) }
-			got := connectMapgenPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.side), &candidate)
+			got := legacyMapgenLayout.connectPrefabToRoom_54B2D0(&prefab, legacyInt32(sample.side), &candidate)
 			if got != 1 || allocations != len(halls) || len(released) != 1 || released[0] != unsafe.Pointer(&halls[0]) {
 				t.Fatalf("connection result=%d allocations=%d released=%v", got, allocations, released)
 			}

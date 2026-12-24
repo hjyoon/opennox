@@ -113,8 +113,16 @@ func (grid mapgenGridView) at(x, y int32) *mapgenGridCell {
 }
 
 func mapgenGridCellAt_520E60(x, y int32) *mapgenGridCell {
+	return legacyMapgenLayout.cellAt_520E60(x, y)
+}
+
+func (layout *mapgenLayout) cellAt_520E60(x, y int32) *mapgenGridCell {
 	// GAME.EXE 00520E64–00520E89 read the active grid on each lookup.
-	return mapgenGrid.activeView().at(x, y)
+	view := layout.grid.mapgenGridView
+	if layout == &legacyMapgenLayout {
+		view = layout.grid.activeView()
+	}
+	return view.at(x, y)
 }
 
 func mapgenWalkRoomCells(room *mapgenRoomGeometry, visit func(int32, int32) bool) {
@@ -153,7 +161,11 @@ func mapgenFindRoomOccupant(room *mapgenRoomGeometry, at func(int32, int32) *map
 }
 
 func findMapgenRoomAt_521200(room *mapgenRoomGeometry) *mapgenRoomRecord {
-	token := mapgenFindRoomOccupant(room, mapgenGridCellAt_520E60)
+	return legacyMapgenLayout.findRoomAt_521200(room)
+}
+
+func (layout *mapgenLayout) findRoomAt_521200(room *mapgenRoomGeometry) *mapgenRoomRecord {
+	token := mapgenFindRoomOccupant(room, layout.cellAt_520E60)
 	if token == 0 {
 		return nil
 	}

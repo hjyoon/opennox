@@ -156,7 +156,7 @@ func rollMapgenBackdropWeight(total uint64) uint64 {
 	}
 }
 
-func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
+func (layout *mapgenLayout) assignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
 	for token := settings.head; token != 0; {
 		definition := mapgenResolveDecorDefinition(token)
 		if definition == nil {
@@ -165,7 +165,7 @@ func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
 		next := definition.next_token
 		if definition.must_occur != 0 && definition.occurred == 0 {
 			found := false
-			for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+			for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 				if room.decor != 0 || mapgenIsHall(uint32(room.kind)) != hall || definition.exhausted != 0 ||
 					!mapgenDecorMatchesBucket(definition, room) || !mapgenDecorFitsRoom(definition, room) {
 					continue
@@ -185,16 +185,16 @@ func mapgenAssignRequiredDecor(settings *mapgenDecorSettings, hall bool) bool {
 	return true
 }
 
-func assignMapgenRoomDecor(theme *mapgenDecorTheme) legacyInt32 {
+func (layout *mapgenLayout) assignRoomDecor(theme *mapgenDecorTheme) legacyInt32 {
 	if theme == nil {
 		return 0
 	}
 	rooms := &theme.decorLists[mapgenDecorRoomSlot]
 	halls := &theme.decorLists[mapgenDecorHallSlot]
-	if !mapgenAssignRequiredDecor(rooms, false) || !mapgenAssignRequiredDecor(halls, true) {
+	if !layout.assignRequiredDecor(rooms, false) || !layout.assignRequiredDecor(halls, true) {
 		return 0
 	}
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		if room.decor != 0 {
 			continue
 		}

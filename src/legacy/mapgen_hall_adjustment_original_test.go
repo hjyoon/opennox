@@ -39,9 +39,9 @@ func TestMapgenHallAdjustmentAgainstGameEXE(t *testing.T) {
 	for x := range cells {
 		rows[x] = &cells[x][0]
 	}
-	oldGrid := mapgenGrid
-	mapgenGrid = mapgenGridStorage{mapgenGridView: mapgenGridView{rows: rows, offset: half}}
-	defer func() { mapgenGrid = oldGrid }()
+	oldGrid := legacyMapgenLayout.grid
+	legacyMapgenLayout.grid = mapgenGridStorage{mapgenGridView: mapgenGridView{rows: rows, offset: half}}
+	defer func() { legacyMapgenLayout.grid = oldGrid }()
 
 	target, release := alloc.New(mapgenRoomGeometry{kind: 1})
 	defer release()

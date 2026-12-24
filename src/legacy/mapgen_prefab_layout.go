@@ -68,15 +68,46 @@ func mapgenDisplaceRoom_5212B0(room, blocker *mapgenRoomGeometry, move func(*map
 	return false
 }
 
-func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
+func (layout *mapgenLayout) shiftPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
 	return mapgenDisplaceRoom_5212B0(room, blocker, func(room *mapgenRoomGeometry, position mapgenWaypointPoint) *mapgenRoomGeometry {
 		setMapgenRoomPosition_521880(room, &position)
-		blocker := findMapgenRoomAt_521200(room)
+		blocker := layout.findRoomAt_521200(room)
 		if blocker == nil {
 			return nil
 		}
 		return &blocker.mapgenRoomGeometry
 	})
+}
+
+type mapgenPrefabStartsWorkspace struct {
+	count  legacyUint32
+	cursor uint32
+	order  [5]uint32
+	cells  [10]uint32
+}
+
+type mapgenPrefabStartStores struct {
+	count  *legacyUint32
+	cursor *uint32
+	order  *[5]uint32
+	cells  [10]*uint32
+}
+
+func (layout *mapgenLayout) prefabStartStores() mapgenPrefabStartStores {
+	if layout == &legacyMapgenLayout {
+		return mapgenPrefabStartStores{
+			count:  &legacyWords.mapgenPrefabStartCount_833AF8,
+			cursor: memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC),
+			order:  memmap.PtrT[[5]uint32](0x5D4594, mapgenPrefabStartOrderOffset_833AB8),
+			cells:  mapgenPrefabStartCells(),
+		}
+	}
+	starts := &layout.prefabStarts
+	stores := mapgenPrefabStartStores{count: &starts.count, cursor: &starts.cursor, order: &starts.order}
+	for i := range stores.cells {
+		stores.cells[i] = &starts.cells[i]
+	}
+	return stores
 }
 
 func mapgenPrefabStartCells() [10]*uint32 {
@@ -156,38 +187,41 @@ func mapgenShufflePrefabStarts(order *[5]uint32, liveCount *legacyUint32, random
 	}
 }
 
-func prepareMapgenPrefabStarts(theme *mapgenPrefabTheme) {
-	prepareMapgenPrefabStarts_525DF0(theme, mapgenRandomRange, mapgenRandomFloat)
+func (layout *mapgenLayout) preparePrefabStarts(theme *mapgenPrefabTheme) {
+	layout.preparePrefabStarts_525DF0(theme, mapgenRandomRange, mapgenRandomFloat)
 }
 
-func prepareMapgenPrefabStarts_525DF0(theme *mapgenPrefabTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
+func (layout *mapgenLayout) preparePrefabStarts_525DF0(theme *mapgenPrefabTheme, rangeDraw func(int32, int32) int32, coordDraw func(float32, float32) float64) {
 	count := min(theme.prefabCount, 5)
 	// GAME.EXE 00525DF9 stores the halved radius before selecting starts.
 	size := storeFloat32TowardZero(loadX87Float32(theme.radius) * 0.5)
-	*memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC) = 0
-	liveCount := &legacyWords.mapgenPrefabStartCount_833AF8
+	stores := layout.prefabStartStores()
+	*stores.cursor = 0
+	liveCount := stores.count
 	*liveCount = legacyUint32(count)
 	if count <= 0 {
 		return
 	}
-	order := (*[5]uint32)(memmap.PtrOff(0x5D4594, mapgenPrefabStartOrderOffset_833AB8))
-	mapgenShufflePrefabStarts(order, liveCount, rangeDraw)
-	cells := mapgenPrefabStartCells()
+	mapgenShufflePrefabStarts(stores.order, liveCount, rangeDraw)
 	mapgenWritePrefabStarts(int32(*liveCount), size,
 		func() int32 { return rangeDraw(0, 100) },
 		func() float32 { return storeFloat32TowardZero(coordDraw(-size, size)) },
-		func(index int, value float32) { *cells[index] = math.Float32bits(value) })
+		func(index int, value float32) { *stores.cells[index] = math.Float32bits(value) })
 }
 
-// mapgenPositionPrefabRoom copies and snaps the next shuffled start. GAME.EXE 00526260.
-func mapgenPositionPrefabRoom(room *mapgenRoomGeometry, destination *mapgenWaypointPoint) int64 {
-	next := memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC)
-	index := memmap.Uint32(0x5D4594, mapgenPrefabStartOrderOffset_833AB8+4*uintptr(*next))
-	slots := mapgenPrefabStartCells()
+// positionPrefabRoom_526260 copies and snaps the next shuffled start.
+func (layout *mapgenLayout) positionPrefabRoom_526260(room *mapgenRoomGeometry, destination *mapgenWaypointPoint) int64 {
+	stores := layout.prefabStartStores()
+	var index uint32
+	if layout == &legacyMapgenLayout {
+		index = memmap.Uint32(0x5D4594, mapgenPrefabStartOrderOffset_833AB8+4*uintptr(*stores.cursor))
+	} else {
+		index = stores.order[*stores.cursor]
+	}
 	// The output can share storage with a start coordinate or the room dimensions.
-	destination.x = mapgenRoomFloat(legacyUint32(*slots[2*index]))
-	destination.y = mapgenRoomFloat(legacyUint32(*slots[2*index+1]))
-	*next++
+	destination.x = mapgenRoomFloat(legacyUint32(*stores.cells[2*index]))
+	destination.y = mapgenRoomFloat(legacyUint32(*stores.cells[2*index+1]))
+	*stores.cursor++
 	destination.x = mapgenCenterPrefabCoordinate(destination.x, mapgenRoomFloat(room.dimensions[0]))
 	destination.y = mapgenCenterPrefabCoordinate(destination.y, mapgenRoomFloat(room.dimensions[1]))
 	destination.x, _ = mapgenSnapPrefabCoordinate(destination.x)
@@ -219,7 +253,7 @@ func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
 	return legacyInt32(4*maxMarkerCount + uint32(grid))
 }
 
-func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, world *server.Server) legacyInt32 {
+func (layout *mapgenLayout) makePrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, world *server.Server) legacyInt32 {
 	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(theme, prefab, world) {
 		return 0
 	}
@@ -233,18 +267,18 @@ func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThem
 	}
 	geometry := &room.mapgenRoomGeometry
 	var position mapgenWaypointPoint
-	mapgenPositionPrefabRoom(geometry, &position)
+	layout.positionPrefabRoom_526260(geometry, &position)
 	setMapgenRoomPosition_521880(geometry, &position)
 
-	blocker := findMapgenRoomAt_521200(geometry)
-	canPlace := blocker == nil || shiftMapgenPrefabRoom(geometry, &blocker.mapgenRoomGeometry)
+	blocker := layout.findRoomAt_521200(geometry)
+	canPlace := blocker == nil || layout.shiftPrefabRoom(geometry, &blocker.mapgenRoomGeometry)
 	if !mapgenRoomWithinTheme(geometry, theme.radius) || !canPlace {
 		mapgenReleaseListedRoom(room)
 		prefab.room = 0
 		return 0
 	}
 
-	addMapgenListedRoom(room)
+	layout.addRoom(room)
 	room.flags |= 2
 	relative := 2 * prefab.maxMarkerCount
 	for i := range prefab.markers {
@@ -267,9 +301,9 @@ func mapgenInitializePrefabExitTypes() {
 	}
 }
 
-func mapgenInitialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefabRecord) bool) bool {
+func (layout *mapgenLayout) initialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefabRecord) bool) bool {
 	mapgenInitializePrefabExitTypes()
-	prepareMapgenPrefabStarts(theme)
+	layout.preparePrefabStarts(theme)
 	const maxInitialPrefabs = 5
 	placed := 0
 	for _, required := range [...]bool{true, false} {
@@ -291,11 +325,11 @@ func mapgenInitialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefa
 	return true
 }
 
-func placeMapgenInitialPrefabs(theme *mapgenPrefabTheme, world *server.Server) bool {
+func (layout *mapgenLayout) placeInitialPrefabs(theme *mapgenPrefabTheme, world *server.Server) bool {
 	if theme == nil {
 		return false
 	}
-	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab, world) != 0
+	return layout.initialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
+		return layout.makePrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab, world) != 0
 	})
 }

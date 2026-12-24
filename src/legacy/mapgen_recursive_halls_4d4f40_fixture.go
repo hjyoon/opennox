@@ -356,12 +356,12 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	if root == nil {
 		return
 	}
-	mapgenPlaceStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(root)), &mapgenWaypointPoint{})
+	legacyMapgenLayout.placeStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(root)), &mapgenWaypointPoint{})
 	target := nox_xxx_mapGenMakeRoomStruct_521940(5, 5)
 	if target == nil {
 		return
 	}
-	mapgenPlaceStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(target)), &mapgenWaypointPoint{x: C.float(9 * mapgenCellSize)})
+	legacyMapgenLayout.placeStartingRoom((*mapgenRoomRecord)(unsafe.Pointer(target)), &mapgenWaypointPoint{x: C.float(9 * mapgenCellSize)})
 
 	hall := nox_mapgenMakeHallStructNative_523E30(4, 2, 6)
 	if hall == nil {
@@ -370,7 +370,7 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	origin := C.float2{field_0: C.float(5 * mapgenCellSize), field_4: C.float(mapgenCellSize)}
 	nox_xxx_mapGenSetRoomPos_521880((*C.uint32_t)(unsafe.Pointer(hall)), &origin)
 	nox_platform_srand(1)
-	joined = mapgenFinishHall(algorithm, (*mapgenRoomRecord)(unsafe.Pointer(hall)), (*mapgenRoomRecord)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
+	joined = legacyMapgenLayout.finishHall(algorithm, (*mapgenRoomRecord)(unsafe.Pointer(hall)), (*mapgenRoomRecord)(unsafe.Pointer(root)), nil, 0, 1, 2, true)
 	if joined {
 		hallLength = int32((*mapgenRoomGeometry)(unsafe.Pointer(hall)).cellDimensions[0])
 	}

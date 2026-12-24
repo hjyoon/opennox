@@ -43,8 +43,8 @@ func TestMapgenRoomGridAccessAgainstGameEXE(t *testing.T) {
 	for _, sample := range samples {
 		totalLookups += len(sample.Steps)
 		t.Run(sample.Name, func(t *testing.T) {
-			saved := mapgenGrid
-			defer func() { mapgenGrid = saved }()
+			saved := legacyMapgenLayout.grid
+			defer func() { legacyMapgenLayout.grid = saved }()
 			var arrays [2][7][7]mapgenGridCell
 			var rowPointers [2][7]*mapgenGridCell
 			var planes [2]mapgenGridView
@@ -67,7 +67,7 @@ func TestMapgenRoomGridAccessAgainstGameEXE(t *testing.T) {
 				position:       [2]legacyUint32{legacyUint32(sample.Position[0]), legacyUint32(sample.Position[1])},
 			}
 			active := sample.StartPlane
-			mapgenGrid = mapgenGridStorage{mapgenGridView: planes[active]}
+			legacyMapgenLayout.grid = mapgenGridStorage{mapgenGridView: planes[active]}
 			var steps [][3]int32
 			at := func(x, y int32) *mapgenGridCell {
 				ordinal := len(steps) + 1
@@ -78,7 +78,7 @@ func TestMapgenRoomGridAccessAgainstGameEXE(t *testing.T) {
 					switch change.Field {
 					case "plane":
 						active = change.Value
-						mapgenGrid.mapgenGridView = planes[active]
+						legacyMapgenLayout.grid.mapgenGridView = planes[active]
 					case "width":
 						room.cellDimensions[0] = mapgenDimension(change.Value)
 					case "height":

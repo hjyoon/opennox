@@ -46,7 +46,7 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 	for _, entry := range cases {
 		totalRooms += len(entry.Rooms)
 		t.Run(fmt.Sprintf("%08x-after-%d", entry.Seed, entry.FailureAfter), func(t *testing.T) {
-			priorList, priorGrid := mapgenRooms, mapgenGrid
+			priorList, priorGrid := legacyMapgenLayout.rooms, legacyMapgenLayout.grid
 			priorHeadWord := legacyWords.mapgenRoomListHeadToken_833A9C
 			priorRoot, priorTrack := mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead
 			priorAllocate, priorRelease := game4SupportAllocationService, game4SupportReleaseService
@@ -58,7 +58,7 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			var previous mapgenRoomRecord
 			rooms := make([]mapgenRoomRecord, len(entry.Rooms))
 			t.Cleanup(func() {
-				mapgenRooms, mapgenGrid = priorList, priorGrid
+				legacyMapgenLayout.rooms, legacyMapgenLayout.grid = priorList, priorGrid
 				legacyWords.mapgenRoomListHeadToken_833A9C = priorHeadWord
 				mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead = priorRoot, priorTrack
 				game4SupportAllocationService, game4SupportReleaseService = priorAllocate, priorRelease
@@ -75,10 +75,10 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			if previousToken == 0 {
 				t.Fatal("could not register previous room")
 			}
-			mapgenRooms = mapgenRoomList{head: previousNode, token: previousToken}
+			legacyMapgenLayout.rooms = mapgenRoomList{head: previousNode, token: previousToken}
 			legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(previousToken)
 			mapArchive.startingRoomToken_74EFD8, mapArchive.hallTrackingHead = previousToken, previousToken
-			mapgenGrid = mapgenGridStorage{}
+			legacyMapgenLayout.grid = mapgenGridStorage{}
 
 			allocations := 0
 			game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
@@ -100,7 +100,7 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			}
 
 			theme := mapgenThemeAlgorithm{skeleton: 1}
-			result := makeMapgenStartingRoom(&theme)
+			result := legacyMapgenLayout.makeStartingRoom(&theme)
 			byAddress := map[unsafe.Pointer]int{nil: 0, unsafe.Pointer(previousNode): -1}
 			for i := range rooms {
 				byAddress[unsafe.Pointer(&rooms[i])] = i + 1
@@ -128,7 +128,7 @@ func TestMapgenHallRingAgainstGameEXE(t *testing.T) {
 			gotRing := ring{
 				Root:         identifyRef(mapArchive.startingRoomToken_74EFD8),
 				Track:        identifyRef(mapArchive.hallTrackingHead),
-				Head:         identify(unsafe.Pointer(mapgenRooms.head)),
+				Head:         identify(unsafe.Pointer(legacyMapgenLayout.rooms.head)),
 				PreviousBack: identifyRef(previousNode.listPrev),
 				Result:       identify(unsafe.Pointer(result)),
 				Allocations:  allocations,

@@ -79,22 +79,22 @@ func mapgenCrystalTileCount(minimum, maximum float32) int32 {
 	return x87TruncQwordLow(mulFloat64TowardZero(biased, mapgenWorldToCellScale))
 }
 
-func finishMapgenPopulation(theme *mapgenThemeRecord, world *server.Server) {
+func (layout *mapgenLayout) finishPopulation(theme *mapgenThemeRecord, world *server.Server) {
 	if theme == nil {
 		return
 	}
 	mapgenFinishPopulate(&theme.mapgenPopulateTheme, mapgenFinishPopulateAccess{
 		setFlags: func() { setMapgenProgress(0x9d) },
 		makeExit: func(theme *mapgenPopulateTheme) bool {
-			return makeMapgenExit(&theme.mapgenExitTheme, world)
+			return layout.makeExit(&theme.mapgenExitTheme, world)
 		},
 		printNoExit: func(_ int32) {
 			text := loadLocalizedString("NoExit", `C:\NoxPost\src\Server\MapGen\Generate\populate.c`)
 			broadcastFormattedPlayerText(0, text, formatArguments{})
 		},
-		maxRoomDistance: func() { _ = mapgenRoomRanking.maxDistance },
+		maxRoomDistance: func() { _ = layout.ranking.maxDistance },
 		firstRoom: func() *mapgenRoomRecord {
-			return mapgenRoomByToken(mapArchive.startingRoomToken_74EFD8)
+			return mapgenRoomByToken(*layout.startingRoomWord())
 		},
 		nextRoom: mapgenNextSortedRoom,
 		decorate: func(_ *mapgenPopulateTheme, room *mapgenRoomRecord) {

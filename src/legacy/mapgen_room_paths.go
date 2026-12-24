@@ -115,9 +115,9 @@ func mapgenConnectHallWaypoints(theme *mapgenThemeAlgorithm, hall *mapgenRoomRec
 	})
 }
 
-func connectMapgenRoomLines_522D30(theme *mapgenThemeAlgorithm, world *server.Server) {
+func (layout *mapgenLayout) connectRoomLines_522D30(theme *mapgenThemeAlgorithm, world *server.Server) {
 	setMapgenWaypointKind(128, world)
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		setMapgenProgress(0x9c)
 		if room.kind == 1 {
 			mapgenConnectRoomHallWaypoints(theme, room, world)
@@ -127,11 +127,11 @@ func connectMapgenRoomLines_522D30(theme *mapgenThemeAlgorithm, world *server.Se
 	}
 }
 
-func connectMapgenRoomPoints_522F40(theme *mapgenThemeAlgorithm, world *server.Server) *mapgenThemeAlgorithm {
+func (layout *mapgenLayout) connectRoomPoints_522F40(theme *mapgenThemeAlgorithm, world *server.Server) *mapgenThemeAlgorithm {
 	if theme == nil || theme.debug != 0 {
 		return theme
 	}
-	for room := mapgenRooms.head; room != nil; room = mapgenNextListedRoom(room) {
+	for room := layout.rooms.head; room != nil; room = mapgenNextListedRoom(room) {
 		if room.kind != 1 {
 			continue
 		}

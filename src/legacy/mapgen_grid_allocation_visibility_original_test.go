@@ -102,19 +102,19 @@ func TestMapgenGridAllocationDiscardsInsufficientStorage(t *testing.T) {
 
 func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAllocationCase) {
 	t.Helper()
-	savedGrid := mapgenGrid
+	savedGrid := legacyMapgenLayout.grid
 	savedAllocate, savedRelease := game4SupportAllocationService, game4SupportReleaseService
 	savedTable, savedHalf, savedSide := legacyWords.mapgenGridTableToken_833A80, legacyWords.mapgenGridHalfSize_833A84, legacyWords.mapgenGridSideSize_833A88
 	var table [7]*mapgenGridCell
 	var cells [7][7]mapgenGridCell
 	tablePointer := unsafe.Pointer(&table[0])
 	t.Cleanup(func() {
-		mapgenGrid = savedGrid
+		legacyMapgenLayout.grid = savedGrid
 		game4SupportAllocationService, game4SupportReleaseService = savedAllocate, savedRelease
 		legacyWords.mapgenGridTableToken_833A80, legacyWords.mapgenGridHalfSize_833A84, legacyWords.mapgenGridSideSize_833A88 = savedTable, savedHalf, savedSide
 		forgetMapgenPointer(tablePointer)
 	})
-	mapgenGrid = mapgenGridStorage{}
+	legacyMapgenLayout.grid = mapgenGridStorage{}
 	legacyWords.mapgenGridTableToken_833A80 = 0
 
 	ids := map[unsafe.Pointer]int{tablePointer: 1}
@@ -139,9 +139,9 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 			t.Fatalf("allocation %d element size=%d, want %d", ordinal, size, wantSize)
 		}
 		tableID := 0
-		if mapgenGrid.table != nil {
-			if mapgenGrid.table != tablePointer {
-				t.Fatalf("unexpected grid table %p", mapgenGrid.table)
+		if legacyMapgenLayout.grid.table != nil {
+			if legacyMapgenLayout.grid.table != tablePointer {
+				t.Fatalf("unexpected grid table %p", legacyMapgenLayout.grid.table)
 			}
 			if token := uintptr(legacyWords.mapgenGridTableToken_833A80); resolveMapgenPointer(token) != tablePointer {
 				t.Fatalf("grid table token %#x resolves to a different table", token)
@@ -188,7 +188,7 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 		return unsafe.Pointer(&cells[ordinal-1][0])
 	}
 	game4SupportReleaseService = func(pointer unsafe.Pointer) {
-		if sample.Result == 0 && mapgenGrid.table != nil {
+		if sample.Result == 0 && legacyMapgenLayout.grid.table != nil {
 			t.Error("lookup still exposes the grid during failed allocation cleanup")
 		}
 		index, ok := ids[pointer]
@@ -205,7 +205,7 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 		t.Errorf("allocations=%+v, want %+v", events, sample.Events)
 	}
 	if result {
-		if mapgenGrid.table != tablePointer || legacyWords.mapgenGridTableToken_833A80 == 0 {
+		if legacyMapgenLayout.grid.table != tablePointer || legacyWords.mapgenGridTableToken_833A80 == 0 {
 			t.Error("completed grid was not published")
 		}
 		var coordinates [][3]int32
@@ -223,9 +223,9 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 				coordinates = append(coordinates, [3]int32{cell.x, cell.y, int32(cell.room)})
 			}
 		}
-		if !slices.Equal(coordinates, sample.Coordinates) || len(releases) != 0 || len(mapgenGrid.activeView().rows) != int(sample.Side) {
+		if !slices.Equal(coordinates, sample.Coordinates) || len(releases) != 0 || len(legacyMapgenLayout.grid.activeView().rows) != int(sample.Side) {
 			t.Errorf("grid side=%d coordinates=%v releases=%v, want side %d, %v and no release",
-				len(mapgenGrid.activeView().rows), coordinates, releases, sample.Side, sample.Coordinates)
+				len(legacyMapgenLayout.grid.activeView().rows), coordinates, releases, sample.Side, sample.Coordinates)
 		}
 		releaseMapgenGrid()
 	}
@@ -240,8 +240,8 @@ func testMapgenGridOriginalAllocation(t *testing.T, sample mapgenGridOriginalAll
 		}
 		wantReleases = append(wantReleases, 1)
 	}
-	if !slices.Equal(releases, wantReleases) || mapgenGrid.table != nil || legacyWords.mapgenGridTableToken_833A80 != 0 {
+	if !slices.Equal(releases, wantReleases) || legacyMapgenLayout.grid.table != nil || legacyWords.mapgenGridTableToken_833A80 != 0 {
 		t.Errorf("released grid table=%p token=%#x releases=%v, want cleared table and releases=%v",
-			mapgenGrid.table, legacyWords.mapgenGridTableToken_833A80, releases, wantReleases)
+			legacyMapgenLayout.grid.table, legacyWords.mapgenGridTableToken_833A80, releases, wantReleases)
 	}
 }

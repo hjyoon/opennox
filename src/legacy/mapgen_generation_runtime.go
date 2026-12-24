@@ -22,7 +22,10 @@ func activeMapgenThemeAlgorithm_74EB78() *mapgenThemeAlgorithm {
 // mapgenThemeHalfGrid_4D452F multiplies the two original binary32 operands
 // before truncating the x87 result. GAME.EXE PE32 file offset 0xD452F.
 func mapgenThemeHalfGrid_4D452F() int32 {
-	radius := activeMapgenThemeAlgorithm_74EB78().radius
+	return mapgenHalfGrid(activeMapgenThemeAlgorithm_74EB78().radius)
+}
+
+func mapgenHalfGrid(radius float32) int32 {
 	return x87TruncQwordLow(float64(radius) * float64(mapgenWorldToGridScale_583B98))
 }
 
@@ -34,7 +37,11 @@ func generateMapAttempt_4D44E0() int {
 
 func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	theme := activeMapgenTheme_74EB78()
-	mapArchive.startingRoomToken_74EFD8 = 0
+	layout := &legacyMapgenLayout
+	if world != nil {
+		layout = &mapgenLayout{theme: &theme.mapgenThemeAlgorithm}
+	}
+	*layout.startingRoomWord() = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
 	setMapgenWallModeInWorld(0, world)
 	setMapgenWaypointAutoLink(0, world)
@@ -42,17 +49,15 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	if mapgenReadTheme(theme, mapgenAreaName_5B74E4()) == 0 {
 		return 0
 	}
-	theme.gridHalf = uint32(mapgenThemeHalfGrid_4D452F())
+	theme.gridHalf = uint32(mapgenHalfGrid(theme.radius))
 	seedMapgenRandom(theme.seed)
 	allocateMapgenAreaRecordsInWorld(world)
 	defer freeMapgenAreaRecordsInWorld(world)
-	if !prepareMapgenWorkspace(&theme.mapgenThemeAlgorithm) {
+	if !layout.prepareWorkspace(&theme.mapgenThemeAlgorithm) {
 		return 0
 	}
-	result := mapgenBuildRooms(theme, world)
-	releaseMapgenRoomList()
-	freeMapgenBuffer()
-	releaseMapgenGrid()
+	result := layout.buildRooms(theme, world)
+	layout.release()
 	return int(result)
 }
 

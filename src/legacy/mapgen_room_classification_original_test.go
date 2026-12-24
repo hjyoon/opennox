@@ -31,9 +31,9 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 	if len(cases) != 42 {
 		t.Fatalf("original capture has %d classifications, want 42", len(cases))
 	}
-	oldList, oldRank, oldArchive, oldWords := mapgenRooms, mapgenRoomRanking, *mapArchive, legacyWords
+	oldList, oldRank, oldArchive, oldWords := legacyMapgenLayout.rooms, legacyMapgenLayout.ranking, *mapArchive, legacyWords
 	t.Cleanup(func() {
-		mapgenRooms, mapgenRoomRanking, *mapArchive, legacyWords = oldList, oldRank, oldArchive, oldWords
+		legacyMapgenLayout.rooms, legacyMapgenLayout.ranking, *mapArchive, legacyWords = oldList, oldRank, oldArchive, oldWords
 	})
 	for _, sample := range cases {
 		t.Run(sample.Name, func(t *testing.T) {
@@ -55,7 +55,7 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 				t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(room)) })
 			}
 			first := sample.Order[0]
-			mapgenRooms = mapgenRoomList{head: &rooms[first], token: tokens[first]}
+			legacyMapgenLayout.rooms = mapgenRoomList{head: &rooms[first], token: tokens[first]}
 			for rank, i := range sample.Order {
 				node := &rooms[i]
 				if rank > 0 {
@@ -74,16 +74,16 @@ func TestMapgenRoomClassificationAgainstGameEXE(t *testing.T) {
 				}
 			}
 
-			farthest := mapgenClassifyRooms(&rooms[sample.Root])
+			farthest := legacyMapgenLayout.classifyRooms(&rooms[sample.Root])
 			if i, ok := indices[farthest]; !ok || i != sample.Farthest || mapArchive.farthestRoom != tokens[sample.Farthest] {
 				t.Errorf("farthest room = %d, token %#x, want %d and %#x", i, mapArchive.farthestRoom, sample.Farthest, tokens[sample.Farthest])
 			}
-			if maxDistance := math.Float32bits(mapgenRoomRanking.maxDistance); maxDistance != sample.Max ||
+			if maxDistance := math.Float32bits(legacyMapgenLayout.ranking.maxDistance); maxDistance != sample.Max ||
 				uint32(legacyWords.mapgenMaximumRoomDistanceBits_833AB0) != sample.Max {
 				t.Errorf("maximum distance = %08x, stored %08x, want %08x", maxDistance, legacyWords.mapgenMaximumRoomDistanceBits_833AB0, sample.Max)
 			}
 			var sorted []int
-			for room := mapgenRoomRanking.head; room != nil; room = mapgenNextSortedRoom(room) {
+			for room := legacyMapgenLayout.ranking.head; room != nil; room = mapgenNextSortedRoom(room) {
 				i, ok := indices[room]
 				if !ok || len(sorted) == len(rooms) {
 					t.Fatal("invalid sorted room list")

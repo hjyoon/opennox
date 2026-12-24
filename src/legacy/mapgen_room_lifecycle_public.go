@@ -10,7 +10,7 @@ import "unsafe"
 
 //export nox_xxx_mapGenGetTopRoom_521710
 func nox_xxx_mapGenGetTopRoom_521710() unsafe.Pointer {
-	return unsafe.Pointer(mapgenRooms.head)
+	return unsafe.Pointer(legacyMapgenLayout.rooms.head)
 }
 
 //export nox_mapgenRoomNextNative_521720

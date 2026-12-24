@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -166,7 +164,7 @@ func mapgenWalkRoomPortals(room *mapgenRoomRecord, access mapgenPortalScanAccess
 	}
 }
 
-func placeMapgenAdjacentPortals(world *server.Server) {
+func (layout *mapgenLayout) placeAdjacentPortals(world *server.Server) {
 	placement := mapgenPortalPlacementAccess{
 		removeWall:   func(point *mapgenWaypointPoint) legacyInt32 { return removeMapgenWall(point, world) },
 		selectObject: func(name string) { selectMapgenObjectType(name, world) },
@@ -190,22 +188,22 @@ func placeMapgenAdjacentPortals(world *server.Server) {
 		roll:     rollMapgenRange,
 		threshold: func() legacyInt32 {
 			// 004D47E4 reads this field after drawing for each open direction.
-			return legacyInt32(activeMapgenThemeAlgorithm_74EB78().adjacentPortalRate)
+			return legacyInt32(layout.algorithm().adjacentPortalRate)
 		},
 		lookup: func(cell [2]int32) *mapgenRoomRecord {
-			return (*mapgenRoomRecord)(mapgenRoomAtCell(cell[0], cell[1]))
+			return layout.roomAtCell(cell[0], cell[1])
 		},
 		placement: placement,
 	}
-	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node) {
+	for node := layout.rooms.head; node != nil; node = mapgenNextListedRoom(node) {
 		mapgenWalkRoomPortals(node, scan)
 	}
 }
 
-func mapgenRoomAtCell(x, y int32) unsafe.Pointer {
-	cell := mapgenGridCellAt_520E60(x, y)
+func (layout *mapgenLayout) roomAtCell(x, y int32) *mapgenRoomRecord {
+	cell := layout.cellAt_520E60(x, y)
 	if cell == nil || cell.room == 0 {
 		return nil
 	}
-	return resolveMapgenPointer(uintptr(cell.room))
+	return mapgenRoomByToken(cell.room)
 }

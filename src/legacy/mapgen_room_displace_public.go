@@ -11,5 +11,5 @@ import "unsafe"
 func sub_5212B0(rawRoom *C.uint8_t, rawBlocker *C.uint32_t) C.int {
 	room := (*mapgenRoomGeometry)(unsafe.Pointer(rawRoom))
 	blocker := (*mapgenRoomGeometry)(unsafe.Pointer(rawBlocker))
-	return C.int(bool2int(shiftMapgenPrefabRoom(room, blocker)))
+	return C.int(bool2int(legacyMapgenLayout.shiftPrefabRoom(room, blocker)))
 }

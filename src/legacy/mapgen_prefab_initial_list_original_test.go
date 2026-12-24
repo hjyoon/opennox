@@ -86,7 +86,7 @@ func testMapgenInitialPrefabList(t *testing.T, sample mapgenInitialPrefabListCas
 	}
 	theme := mapgenPrefabTheme{prefabHead: tokens[sample.Head]}
 	var calls []mapgenInitialPrefabListCall
-	accepted := mapgenInitialPrefabs(&theme, func(prefab *mapgenThemePrefabRecord) bool {
+	accepted := legacyMapgenLayout.initialPrefabs(&theme, func(prefab *mapgenThemePrefabRecord) bool {
 		calls = append(calls, mapgenInitialPrefabListCall{Record: byPointer[prefab], PlacedBefore: prefab.placed})
 		for _, change := range sample.Changes {
 			if change.Call != len(calls) {

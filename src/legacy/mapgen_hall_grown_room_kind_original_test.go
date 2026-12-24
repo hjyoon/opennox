@@ -125,8 +125,8 @@ func testMapgenHallGrownRoomKind(t *testing.T, sample mapgenHallGrownRoomCase) {
 			}
 		}
 	}
-	result := mapgenExpandHall(&parent, 0, 0, 3, nil)
-	if head := mapgenRooms.head; head != nil {
+	result := legacyMapgenLayout.expandHall(&parent, 0, 0, 3, nil)
+	if head := legacyMapgenLayout.rooms.head; head != nil {
 		index := addresses[unsafe.Pointer(head)]
 		if index <= 0 || head.listNext != 0 {
 			t.Fatal("published an unexpected room list")
@@ -163,10 +163,10 @@ func isolateMapgenHallExpansionTest(t *testing.T, themeValues mapgenThemeAlgorit
 	theme := activeMapgenThemeAlgorithm_74EB78()
 	savedTheme := *theme
 	*theme = themeValues
-	savedRooms, savedGrid := mapgenRooms, mapgenGrid
+	savedRooms, savedGrid := legacyMapgenLayout.rooms, legacyMapgenLayout.grid
 	savedHead := legacyWords.mapgenRoomListHeadToken_833A9C
 	savedAllocate, savedRelease := game4SupportAllocationService, game4SupportReleaseService
-	mapgenRooms, mapgenGrid = mapgenRoomList{}, mapgenGridStorage{}
+	legacyMapgenLayout.rooms, legacyMapgenLayout.grid = mapgenRoomList{}, mapgenGridStorage{}
 	legacyWords.mapgenRoomListHeadToken_833A9C = 0
 	legacyCRTRand.Lock()
 	savedSeed := legacyCRTRand.state
@@ -174,7 +174,7 @@ func isolateMapgenHallExpansionTest(t *testing.T, themeValues mapgenThemeAlgorit
 	legacyCRTRand.Unlock()
 	t.Cleanup(func() {
 		*theme = savedTheme
-		mapgenRooms, mapgenGrid = savedRooms, savedGrid
+		legacyMapgenLayout.rooms, legacyMapgenLayout.grid = savedRooms, savedGrid
 		legacyWords.mapgenRoomListHeadToken_833A9C = savedHead
 		game4SupportAllocationService, game4SupportReleaseService = savedAllocate, savedRelease
 		legacyCRTRand.Lock()

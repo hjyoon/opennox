@@ -89,9 +89,9 @@ func mapgenPositionAlongSide(kind legacyUint32, parent, hall *mapgenRoomGeometry
 	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}
 }
 
-func mapgenFinishHall(theme *mapgenThemeAlgorithm, hall, parent, avoid *mapgenRoomRecord, depth, hallDepth, width legacyInt32, fromRoom bool) bool {
+func (layout *mapgenLayout) finishHall(theme *mapgenThemeAlgorithm, hall, parent, avoid *mapgenRoomRecord, depth, hallDepth, width legacyInt32, fromRoom bool) bool {
 	geometry := &hall.mapgenRoomGeometry
-	existing := findMapgenRoomAt_521200(geometry)
+	existing := layout.findRoomAt_521200(geometry)
 	if existing != nil {
 		validKind := existing.kind == 1
 		if fromRoom {
@@ -103,25 +103,25 @@ func mapgenFinishHall(theme *mapgenThemeAlgorithm, hall, parent, avoid *mapgenRo
 			mapgenReleaseListedRoom(hall)
 			return false
 		}
-		addMapgenListedRoom(hall)
+		layout.addRoom(hall)
 		direction := mapgenHallDirection(legacyInt32(geometry.kind))
 		mapgenLinkRoomBoth(hall, existing, direction)
 		return true
 	}
 
-	addMapgenListedRoom(hall)
+	layout.addRoom(hall)
 	if fromRoom {
 		avoid = parent
 	}
-	if mapgenExpandRoom(hall, depth, hallDepth, width, avoid) != 0 {
+	if layout.expandRoom(hall, depth, hallDepth, width, avoid) != 0 {
 		return true
 	}
-	removeMapgenListedRoom(hall)
+	layout.removeRoom(hall)
 	mapgenReleaseListedRoom(hall)
 	return false
 }
 
-func mapgenExpandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidth legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+func (layout *mapgenLayout) expandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidth legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
 	var available [4]bool
 	anyDirection := false
 	for dir := range available {
@@ -131,7 +131,7 @@ func mapgenExpandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidt
 	if !anyDirection {
 		return 1
 	}
-	theme := activeMapgenThemeAlgorithm_74EB78()
+	theme := layout.algorithm()
 	direction := int(rollMapgenRange(0, 3))
 	for attempts := 0; attempts < 8; {
 		direction = (direction + 1) % len(available)
@@ -155,7 +155,7 @@ func mapgenExpandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidt
 		}
 		back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(hallGeometry.kind)))
 		mapgenAddRoomLink(hall, room, int(back), mapgenRoomToken)
-		if mapgenFinishHall(theme, hall, room, avoid, depth, 1, width, true) {
+		if layout.finishHall(theme, hall, room, avoid, depth, 1, width, true) {
 			// 004D559D reads the hall kind again after the expansion succeeds.
 			edge := mapgenHallDirection(legacyInt32(hallGeometry.kind))
 			mapgenAddRoomLink(room, hall, int(edge), mapgenRoomToken)
@@ -164,7 +164,7 @@ func mapgenExpandOrdinaryRoom(room *mapgenRoomRecord, depth, hallDepth, hallWidt
 	return 1
 }
 
-func growMapgenRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, hall *mapgenRoomRecord, depth legacyInt32) bool {
+func (layout *mapgenLayout) growRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, hall *mapgenRoomRecord, depth legacyInt32) bool {
 	for range 10 {
 		room := prepareMapgenRoom(theme)
 		if room == nil {
@@ -173,42 +173,42 @@ func growMapgenRoomAtHall_4D5669(theme *mapgenThemeAlgorithm, hall *mapgenRoomRe
 		// 004D5682 reads the parent hall kind after each room allocation.
 		point := positionMapgenRoomAndHall_4D54A7(hall.kind, &hall.mapgenRoomGeometry, &room.mapgenRoomGeometry, true, mapgenRandomRange)
 		setMapgenRoomPosition_521880(&room.mapgenRoomGeometry, &point)
-		if !mapgenRoomFits(&room.mapgenRoomGeometry, theme.radius, mapgenGridCellAt_520E60) {
+		if !mapgenRoomFits(&room.mapgenRoomGeometry, theme.radius, layout.cellAt_520E60) {
 			mapgenReleaseListedRoom(room)
 			continue
 		}
-		addMapgenListedRoom(room)
+		layout.addRoom(room)
 		// 004D571E reads the kind again after publishing the room.
 		direction := mapgenHallDirection(legacyInt32(hall.kind))
 		mapgenLinkRoomBoth(hall, room, direction)
-		mapgenExpandRoom(room, depth, 0, 0, room)
+		layout.expandRoom(room, depth, 0, 0, room)
 		return true
 	}
 	return false
 }
 
-func mapgenExtendHall(theme *mapgenThemeAlgorithm, parent, hall, avoid *mapgenRoomRecord, backEdge, depth, hallDepth, width legacyInt32) bool {
+func (layout *mapgenLayout) extendHall(theme *mapgenThemeAlgorithm, parent, hall, avoid *mapgenRoomRecord, backEdge, depth, hallDepth, width legacyInt32) bool {
 	mapgenAddRoomLink(hall, parent, int(backEdge), mapgenRoomToken)
 	if !mapgenRoomWithinTheme(&hall.mapgenRoomGeometry, theme.radius) {
 		mapgenReleaseListedRoom(hall)
 		return false
 	}
-	if !mapgenFinishHall(theme, hall, parent, avoid, depth, hallDepth, width, false) {
+	if !layout.finishHall(theme, hall, parent, avoid, depth, hallDepth, width, false) {
 		return false
 	}
 	mapgenAddRoomLink(parent, hall, int(mapgenReverseHallDirection(backEdge)), mapgenRoomToken)
 	return true
 }
 
-func mapgenExpandHall(parent *mapgenRoomRecord, depth, hallDepth, width legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
-	theme := activeMapgenThemeAlgorithm_74EB78()
+func (layout *mapgenLayout) expandHall(parent *mapgenRoomRecord, depth, hallDepth, width legacyInt32, avoid *mapgenRoomRecord) legacyInt32 {
+	theme := layout.algorithm()
 	if int32(hallDepth) >= theme.hallLimit {
-		return legacyInt32(bool2int(growMapgenRoomAtHall_4D5669(theme, parent, depth)))
+		return legacyInt32(bool2int(layout.growRoomAtHall_4D5669(theme, parent, depth)))
 	}
 	geometry := &parent.mapgenRoomGeometry
 	expansion := chooseMapgenHallExpansion_4D5D20(geometry, theme)
 	if expansion == 1 {
-		return legacyInt32(bool2int(growMapgenRoomAtHall_4D5669(theme, parent, depth)))
+		return legacyInt32(bool2int(layout.growRoomAtHall_4D5669(theme, parent, depth)))
 	}
 
 	anyTurn := false
@@ -237,7 +237,7 @@ func mapgenExpandHall(parent *mapgenRoomRecord, depth, hallDepth, width legacyIn
 		if turn.left {
 			back = mapgenReverseHallDirection(back)
 		}
-		connected := mapgenExtendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
+		connected := layout.extendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
 		if !connected && expansion&turn.required != 0 {
 			return 0
 		}
@@ -256,6 +256,6 @@ func mapgenExpandHall(parent *mapgenRoomRecord, depth, hallDepth, width legacyIn
 	position := mapgenPositionBeyond(geometry.kind, geometry, &hall.mapgenRoomGeometry)
 	setMapgenRoomPosition_521880(&hall.mapgenRoomGeometry, &position)
 	back := mapgenReverseHallDirection(mapgenHallDirection(legacyInt32(geometry.kind)))
-	mapgenExtendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
+	layout.extendHall(theme, parent, hall, avoid, back, depth, hallDepth+1, width)
 	return 1
 }

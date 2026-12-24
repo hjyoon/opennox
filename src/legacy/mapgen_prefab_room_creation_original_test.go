@@ -61,7 +61,7 @@ func TestMapgenPrefabRoomCreationAgainstGameEXE(t *testing.T) {
 func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationSample) {
 	t.Helper()
 	savedAnalyze, savedAllocate, savedRelease := mapgenPrefabAnalyzeEntry5262F0, game4SupportAllocationService, game4SupportReleaseService
-	savedRooms, savedGrid, savedHead := mapgenRooms, mapgenGrid, legacyWords.mapgenRoomListHeadToken_833A9C
+	savedRooms, savedGrid, savedHead := legacyMapgenLayout.rooms, legacyMapgenLayout.grid, legacyWords.mapgenRoomListHeadToken_833A9C
 	cursor := memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC)
 	firstOrder := memmap.PtrUint32(0x5D4594, mapgenPrefabStartOrderOffset_833AB8)
 	positions := mapgenPrefabStartCells()
@@ -69,7 +69,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 	*cursor, *firstOrder, *positions[0], *positions[1] = 0, 0, sample.Start[0], sample.Start[1]
 	t.Cleanup(func() {
 		mapgenPrefabAnalyzeEntry5262F0, game4SupportAllocationService, game4SupportReleaseService = savedAnalyze, savedAllocate, savedRelease
-		mapgenRooms, mapgenGrid, legacyWords.mapgenRoomListHeadToken_833A9C = savedRooms, savedGrid, savedHead
+		legacyMapgenLayout.rooms, legacyMapgenLayout.grid, legacyWords.mapgenRoomListHeadToken_833A9C = savedRooms, savedGrid, savedHead
 		*cursor, *firstOrder, *positions[0], *positions[1] = savedCursor, savedOrder, savedX, savedY
 	})
 
@@ -113,8 +113,8 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 			cells[x][y].x, cells[x][y].y = int32(x)-half, int32(y)-half
 		}
 	}
-	mapgenGrid = mapgenGridStorage{mapgenGridView: mapgenGridView{rows: rows[:], offset: half}}
-	mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C = mapgenRoomList{}, 0
+	legacyMapgenLayout.grid = mapgenGridStorage{mapgenGridView: mapgenGridView{rows: rows[:], offset: half}}
+	legacyMapgenLayout.rooms, legacyWords.mapgenRoomListHeadToken_833A9C = mapgenRoomList{}, 0
 	if sample.Obstacle {
 		mapgenInitRoomGeometry(&blocker.mapgenRoomGeometry, 3, 3)
 		addMapgenListedRoom(blocker)
@@ -147,7 +147,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		events = append(events, mapgenPrefabRoomCreationEvent{Kind: "release", Room: roomID(prefab.room), Arguments: [2]uint32{1}})
 	}
 
-	result := makeMapgenPrefabRoom_526100(&theme, &prefab, nil)
+	result := legacyMapgenLayout.makePrefabRoom_526100(&theme, &prefab, nil)
 	if got := int32(result); got != sample.Result {
 		t.Errorf("result=%d, want %d", got, sample.Result)
 	}
@@ -158,7 +158,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		t.Errorf("prefab room=%d, want %d", id, sample.Room)
 	}
 	head := uint32(legacyWords.mapgenRoomListHeadToken_833A9C)
-	if roomID(head) != sample.Head || head != mapgenRooms.token || mapgenRoomByToken(head) != mapgenRooms.head ||
+	if roomID(head) != sample.Head || head != legacyMapgenLayout.rooms.token || mapgenRoomByToken(head) != legacyMapgenLayout.rooms.head ||
 		roomID(blocker.listPrev) != sample.BlockerPrev || *cursor != sample.Cursor {
 		t.Errorf("head=%d, blocker previous=%d, cursor=%d, want %d/%d/%d", roomID(head), roomID(blocker.listPrev), *cursor,
 			sample.Head, sample.BlockerPrev, sample.Cursor)

@@ -38,8 +38,8 @@ func TestMapgenBufferNativeR313(t *testing.T) {
 
 	requireClean := func() {
 		t.Helper()
-		if mapgenBuffer != nil || successful != released {
-			t.Fatalf("scratch retained address %p with %d allocations and %d releases", mapgenBuffer, successful, released)
+		if legacyMapgenLayout.buffer != nil || successful != released {
+			t.Fatalf("scratch retained address %p with %d allocations and %d releases", legacyMapgenLayout.buffer, successful, released)
 		}
 	}
 	nox_xxx_mapgenFreeBuffer_521400()
@@ -60,13 +60,13 @@ func TestMapgenBufferNativeR313(t *testing.T) {
 
 	zeroed := make([]byte, mapgenBufferSize)
 	for iteration := 0; iteration < 12; iteration++ {
-		if nox_xxx_mapgenAllocBuffer_5213E0() != 1 || mapgenBuffer == nil {
+		if nox_xxx_mapgenAllocBuffer_5213E0() != 1 || legacyMapgenLayout.buffer == nil {
 			t.Fatalf("scratch allocation failed at cycle %d", iteration+1)
 		}
-		if unsafe.Sizeof(uintptr(0)) == 8 && uint64(uintptr(mapgenBuffer)) <= 0xffffffff {
+		if unsafe.Sizeof(uintptr(0)) == 8 && uint64(uintptr(legacyMapgenLayout.buffer)) <= 0xffffffff {
 			t.Fatalf("64-bit scratch address lost its high bits at cycle %d", iteration+1)
 		}
-		data := unsafe.Slice((*byte)(mapgenBuffer), mapgenBufferSize)
+		data := unsafe.Slice((*byte)(legacyMapgenLayout.buffer), mapgenBufferSize)
 		if !slices.Equal(data, zeroed) {
 			t.Fatalf("scratch buffer was not zeroed at cycle %d", iteration+1)
 		}

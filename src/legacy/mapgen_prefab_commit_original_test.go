@@ -149,7 +149,7 @@ func testMapgenPrefabCommitCase(t *testing.T, sample mapgenPrefabCommitCase) {
 			})
 		},
 	}
-	result := commitMapgenPrefabConnectors_54BA60(uintptr(tokens[0]), uintptr(tokens[1]), 0, 1, access)
+	result := legacyMapgenLayout.commitPrefabConnectors_54BA60(uintptr(tokens[0]), uintptr(tokens[1]), 0, 1, access)
 	wantCount := sample.Count
 	wantSlots := sample.Slots
 	if sample.Blocked >= 0 {

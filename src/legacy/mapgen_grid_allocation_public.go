@@ -18,5 +18,5 @@ func sub_520F80() { releaseMapgenGrid() }
 
 //export nox_mapgenRoomAtCellNative_521290
 func nox_mapgenRoomAtCellNative_521290(pos *C.int2) unsafe.Pointer {
-	return mapgenRoomAtCell(int32(pos.field_0), int32(pos.field_4))
+	return unsafe.Pointer(legacyMapgenLayout.roomAtCell(int32(pos.field_0), int32(pos.field_4)))
 }

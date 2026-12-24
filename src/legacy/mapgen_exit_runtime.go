@@ -148,10 +148,10 @@ func mapgenSetExitDestinationProduction(object *server.Object, destination *byte
 	})
 }
 
-func makeMapgenExit(theme *mapgenExitTheme, world *server.Server) bool {
+func (layout *mapgenLayout) makeExit(theme *mapgenExitTheme, world *server.Server) bool {
 	return mapgenMakeExit(theme, mapgenMakeExitAccess{
 		farthest: func() *mapgenRoomRecord {
-			return mapgenRoomRanking.farthest
+			return layout.ranking.farthest
 		},
 		place: func(room *mapgenRoomRecord, definition *mapgenExitDefinition) *server.Object {
 			return mapgenPlaceExitProduction(room, definition, world)

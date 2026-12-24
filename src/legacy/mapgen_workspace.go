@@ -21,7 +21,42 @@ type mapgenGridStorage struct {
 	mapgenGridView
 }
 
-var mapgenGrid mapgenGridStorage
+// mapgenLayout owns the room construction state for one generation attempt.
+type mapgenLayout struct {
+	rooms         mapgenRoomList
+	grid          mapgenGridStorage
+	ranking       mapgenRoomRanks
+	theme         *mapgenThemeAlgorithm
+	startingRoom  uint32 // GAME.EXE 0074EFD8.
+	expansionHead uint32
+	buffer        unsafe.Pointer
+	connector     mapgenConnectorWorkspace
+	prefabStarts  mapgenPrefabStartsWorkspace
+}
+
+// The C entry points expose their own layout and the original address words.
+var legacyMapgenLayout mapgenLayout
+
+func (layout *mapgenLayout) algorithm() *mapgenThemeAlgorithm {
+	if layout == &legacyMapgenLayout {
+		return activeMapgenThemeAlgorithm_74EB78()
+	}
+	return layout.theme
+}
+
+func (layout *mapgenLayout) startingRoomWord() *uint32 {
+	if layout == &legacyMapgenLayout {
+		return &mapArchive.startingRoomToken_74EFD8
+	}
+	return &layout.startingRoom
+}
+
+func (layout *mapgenLayout) expansionHeadWord() *uint32 {
+	if layout == &legacyMapgenLayout {
+		return &mapArchive.hallTrackingHead
+	}
+	return &layout.expansionHead
+}
 
 func (grid mapgenGridStorage) activeView() mapgenGridView {
 	view := grid.mapgenGridView
@@ -48,13 +83,22 @@ func (grid mapgenGridStorage) release() {
 	game4SupportReleaseMemory(grid.table)
 }
 
-func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
+func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) bool {
+	return legacyMapgenLayout.allocateGrid_520EA0(theme)
+}
+
+func (layout *mapgenLayout) allocateGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 	half := uint32(theme.gridHalf)
 	side := 2*half + 1
 
-	releaseMapgenGrid()
-	legacyWords.mapgenGridSideSize_833A88 = legacyUint32(side)
-	legacyWords.mapgenGridHalfSize_833A84 = legacyUint32(half)
+	layout.releaseGrid()
+	var localSide, localHalf legacyUint32
+	sideWord, halfWord := &localSide, &localHalf
+	isLegacy := layout == &legacyMapgenLayout
+	if isLegacy {
+		sideWord, halfWord = &legacyWords.mapgenGridSideSize_833A88, &legacyWords.mapgenGridHalfSize_833A84
+	}
+	*sideWord, *halfWord = legacyUint32(side), legacyUint32(half)
 	table := allocateMapgenMemory(uintptr(side), uintptr(unsafe.Sizeof((*mapgenGridCell)(nil))))
 	if table == nil {
 		return false
@@ -64,7 +108,9 @@ func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 		game4SupportReleaseMemory(table)
 		return false
 	}
-	legacyWords.mapgenGridTableToken_833A80 = legacyUint32(token)
+	if isLegacy {
+		legacyWords.mapgenGridTableToken_833A80 = legacyUint32(token)
+	}
 
 	grid := mapgenGridStorage{table: table}
 	grid.offset = int32(half)
@@ -73,19 +119,21 @@ func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 		grid.rowLengths = make([]int32, capacity)
 	}
 	// GAME.EXE publishes the table at 00520ED0, before allocating each row.
-	mapgenGrid = grid
+	layout.grid = grid
 	allocated := int32(0)
 	defer func() {
 		if complete {
 			return
 		}
-		mapgenGrid = mapgenGridStorage{}
+		layout.grid = mapgenGridStorage{}
 		grid.rows = grid.rows[:allocated]
 		grid.release()
-		legacyWords.mapgenGridTableToken_833A80 = 0
+		if isLegacy {
+			legacyWords.mapgenGridTableToken_833A80 = 0
+		}
 	}()
 	// 00520EDC and 00520F0A read the side length between allocations.
-	size := int32(legacyWords.mapgenGridSideSize_833A88)
+	size := int32(*sideWord)
 	for allocated < size {
 		if int(size) > len(grid.rows) {
 			return false
@@ -97,10 +145,10 @@ func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 		grid.rows[allocated] = (*mapgenGridCell)(row)
 		grid.rowLengths[allocated] = size
 		allocated++
-		size = int32(legacyWords.mapgenGridSideSize_833A88)
+		size = int32(*sideWord)
 	}
 	grid.rows, grid.rowLengths = grid.rows[:allocated], grid.rowLengths[:allocated]
-	grid.offset = int32(legacyWords.mapgenGridHalfSize_833A84)
+	grid.offset = int32(*halfWord)
 	if size > 0 {
 		// A later allocator may have increased the side after a narrow row.
 		for _, length := range grid.rowLengths[:size] {
@@ -117,19 +165,23 @@ func allocateMapgenGrid_520EA0(theme *mapgenThemeAlgorithm) (complete bool) {
 			}
 		}
 	}
-	mapgenGrid = grid
+	layout.grid = grid
 	return true
 }
 
 func releaseMapgenGrid() {
-	mapgenGrid.release()
-	mapgenGrid = mapgenGridStorage{}
-	legacyWords.mapgenGridTableToken_833A80 = 0
+	legacyMapgenLayout.releaseGrid()
+}
+
+func (layout *mapgenLayout) releaseGrid() {
+	layout.grid.release()
+	layout.grid = mapgenGridStorage{}
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenGridTableToken_833A80 = 0
+	}
 }
 
 const mapgenBufferSize = 0x2000
-
-var mapgenBuffer unsafe.Pointer
 
 func mapgenAcquireBuffer(register func(unsafe.Pointer) uint32) (unsafe.Pointer, uint32) {
 	buffer := allocateMapgenMemory(1, mapgenBufferSize)
@@ -145,32 +197,48 @@ func mapgenAcquireBuffer(register func(unsafe.Pointer) uint32) (unsafe.Pointer, 
 }
 
 func allocateMapgenBuffer() bool {
-	freeMapgenBuffer()
-	buffer, token := mapgenAcquireBuffer(func(ptr unsafe.Pointer) uint32 {
-		return registerMapgenPointer(ptr)
-	})
-	mapgenBuffer = buffer
-	legacyWords.mapgenScratchBufferToken_833A98 = legacyUint32(token)
+	return legacyMapgenLayout.allocateBuffer()
+}
+
+func (layout *mapgenLayout) allocateBuffer() bool {
+	layout.freeBuffer()
+	buffer, token := mapgenAcquireBuffer(registerMapgenPointer)
+	layout.buffer = buffer
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenScratchBufferToken_833A98 = legacyUint32(token)
+	}
 	return buffer != nil
 }
 
 func freeMapgenBuffer() {
-	if mapgenBuffer != nil {
-		forgetMapgenPointer(mapgenBuffer)
-		game4SupportReleaseMemory(mapgenBuffer)
-		mapgenBuffer = nil
-	}
-	legacyWords.mapgenScratchBufferToken_833A98 = 0
+	legacyMapgenLayout.freeBuffer()
 }
 
-func prepareMapgenWorkspace(theme *mapgenThemeAlgorithm) bool {
-	if !allocateMapgenBuffer() {
-		releaseMapgenGrid()
+func (layout *mapgenLayout) freeBuffer() {
+	if layout.buffer != nil {
+		forgetMapgenPointer(layout.buffer)
+		game4SupportReleaseMemory(layout.buffer)
+		layout.buffer = nil
+	}
+	if layout == &legacyMapgenLayout {
+		legacyWords.mapgenScratchBufferToken_833A98 = 0
+	}
+}
+
+func (layout *mapgenLayout) prepareWorkspace(theme *mapgenThemeAlgorithm) bool {
+	if !layout.allocateBuffer() {
+		layout.releaseGrid()
 		return false
 	}
-	if !allocateMapgenGrid_520EA0(theme) {
-		freeMapgenBuffer()
+	if !layout.allocateGrid_520EA0(theme) {
+		layout.freeBuffer()
 		return false
 	}
 	return true
+}
+
+func (layout *mapgenLayout) release() {
+	layout.releaseRooms()
+	layout.freeBuffer()
+	layout.releaseGrid()
 }

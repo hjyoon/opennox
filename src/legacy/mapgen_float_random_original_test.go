@@ -99,7 +99,7 @@ func TestMapgenPrefabStartsAgainstGameEXE(t *testing.T) {
 			legacyCRTRand.Unlock()
 			theme := mapgenPrefabTheme{prefabCount: entry.Count}
 			theme.radius = math.Float32frombits(entry.Radius)
-			prepareMapgenPrefabStarts(&theme)
+			legacyMapgenLayout.preparePrefabStarts(&theme)
 			legacyCRTRand.Lock()
 			finalSeed := legacyCRTRand.state
 			legacyCRTRand.Unlock()

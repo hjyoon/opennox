@@ -10,5 +10,5 @@ import "unsafe"
 
 //export sub_525DF0
 func sub_525DF0(raw *C.uint8_t) {
-	prepareMapgenPrefabStarts((*mapgenPrefabTheme)(unsafe.Pointer(raw)))
+	legacyMapgenLayout.preparePrefabStarts((*mapgenPrefabTheme)(unsafe.Pointer(raw)))
 }

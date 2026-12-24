@@ -115,7 +115,7 @@ func TestMapgenPrefabStartDrawOrderAgainstGameEXE(t *testing.T) {
 			}
 			var theme mapgenPrefabTheme
 			theme.prefabCount, theme.radius = sample.ThemeCount, math.Float32frombits(sample.Radius)
-			prepareMapgenPrefabStarts_525DF0(&theme,
+			legacyMapgenLayout.preparePrefabStarts_525DF0(&theme,
 				func(low, high int32) int32 {
 					record("range", [2]uint32{uint32(low), uint32(high)})
 					return mapgenRandomRange(low, high)

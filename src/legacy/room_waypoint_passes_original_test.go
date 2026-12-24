@@ -70,7 +70,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			var theme [mapgenThemeWordCount]legacyUint32
 			theme[15] = legacyUint32(sample.Mode)
 			themeRecord := (*mapgenThemeAlgorithm)(unsafe.Pointer(&theme[0]))
-			previousRooms, previousRoomHead := mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C
+			previousRooms, previousRoomHead := legacyMapgenLayout.rooms, legacyWords.mapgenRoomListHeadToken_833A9C
 			previousServer, previousLast := GetServer, *mapgenLastWaypoint_833960
 			mode := memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0)
 			kind := memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
@@ -78,7 +78,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			host, editor := noxflags.HasGame(noxflags.GameHost), noxflags.HasGame(noxflags.GameMapEditor)
 			rooms := make([]mapgenRoomRecord, len(sample.Rooms))
 			t.Cleanup(func() {
-				mapgenRooms, legacyWords.mapgenRoomListHeadToken_833A9C = previousRooms, previousRoomHead
+				legacyMapgenLayout.rooms, legacyWords.mapgenRoomListHeadToken_833A9C = previousRooms, previousRoomHead
 				GetServer = previousServer
 				storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), previousLast)
 				*mode, *kind = previousMode, previousKind
@@ -104,10 +104,10 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 					t.Fatalf("register room %d", i+1)
 				}
 			}
-			mapgenRooms = mapgenRoomList{}
+			legacyMapgenLayout.rooms = mapgenRoomList{}
 			if len(rooms) != 0 {
-				mapgenRooms.head = &rooms[0]
-				mapgenRooms.token = tokens[1]
+				legacyMapgenLayout.rooms.head = &rooms[0]
+				legacyMapgenLayout.rooms.token = tokens[1]
 			}
 			legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(tokens[1])
 			for i, spec := range sample.Rooms {
@@ -207,7 +207,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 						}
 					}
 				}
-				connectMapgenRoomLines_522D30(themeRecord, nil)
+				legacyMapgenLayout.connectRoomLines_522D30(themeRecord, nil)
 				if sample.ReduceNeighborCount && rooms[0].counts[0] != 1 {
 					t.Fatal("the first line did not reduce the available neighbors")
 				}
@@ -233,7 +233,7 @@ func TestRoomWaypointPassesAgainstGameEXE(t *testing.T) {
 			if sample.ReturnedTheme {
 				expectedReturn = themeRecord
 			}
-			if returned := connectMapgenRoomPoints_522F40(themeRecord, nil); returned != expectedReturn {
+			if returned := legacyMapgenLayout.connectRoomPoints_522F40(themeRecord, nil); returned != expectedReturn {
 				t.Fatalf("point pass returned %p, original returned %p", returned, expectedReturn)
 			}
 			if debug := sample.PointDebugAfterFirstLink; debug != nil && uint32(theme[15]) != *debug {

@@ -8,6 +8,6 @@ import "C"
 
 //export nox_xxx_mapgen_Doors_4D4790
 func nox_xxx_mapgen_Doors_4D4790() *C.float {
-	placeMapgenAdjacentPortals(nil)
+	legacyMapgenLayout.placeAdjacentPortals(nil)
 	return nil
 }

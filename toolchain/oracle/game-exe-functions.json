@@ -27622,6 +27622,34 @@
       "purpose": "the exact ten NOP bytes after Quest shop-session cleanup before sentry-globe reset at 00510E50"
     },
     {
+      "name": "unlinkMapSpring_511360",
+      "address": "0x00511360",
+      "size": 57,
+      "sha256": "6e057ddff1644d9b53ba05950131caa62c41fe02b21c0ecf040ff4b2da978062",
+      "purpose": "Unlink a map spring from the original intrusive list before returning it to the allocator."
+    },
+    {
+      "name": "updateMapSprings_5113A0",
+      "address": "0x005113A0",
+      "size": 297,
+      "sha256": "111606369370da11219e0687a9bd86d94281c084fd70fe58a8e805d98d5b3f10",
+      "purpose": "Read proposed endpoint positions, compare the unrounded length to the break distance, and apply queued forces subject to the tension-only bit."
+    },
+    {
+      "name": "linkMapSpring_511560",
+      "address": "0x00511560",
+      "size": 39,
+      "sha256": "383f76f6af8f8a7c52cc515cadbc329eb664083d00428e2d8fb83e8c96e4b26d",
+      "purpose": "Insert a new spring at the list head and set the reverse link of the previous head."
+    },
+    {
+      "name": "addMapSpring_511590",
+      "address": "0x00511590",
+      "size": 199,
+      "sha256": "b226645d126656620813c0354420cb31385d01884e3c90bb6b1bc004ceb9d985",
+      "purpose": "Create a tension-only spring and initialize its lengths from the current endpoint positions."
+    },
+    {
       "name": "nox_xxx_unitSetDecayTime_511660",
       "address": "0x00511660",
       "size": 143,

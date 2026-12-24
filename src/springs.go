@@ -1,10 +1,10 @@
 package opennox
 
 import (
-	"math"
-
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -13,9 +13,8 @@ func updateSprings_5113A0() {
 	noxServer.springs.Update()
 }
 
-// GAME.EXE 0051141E checks this bit before applying compression. The original
-// bit skips compression when set. The Go solver applies it when set.
-const springCompressionModeFlag = 0x1
+// GAME.EXE 0051141E checks this bit before applying compression.
+const springTensionOnlyFlag = 0x1
 
 type serverSprings struct {
 	head *Spring // GAME.EXE 0081B020. Most recently linked spring.
@@ -29,7 +28,7 @@ type Spring struct {
 	breakDistance     float32        // PE32 +0x1C. 005113FD tests it before applying force.
 	currentLength     float32        // PE32 +0x20. 005113FA stores the measured separation.
 	lastAppliedLength float32        // PE32 +0x24. 005114B1 stores the length after applying force.
-	modeFlags         uint32         // PE32 +0x28. 00511624 sets the compression selector on creation.
+	modeFlags         uint32         // PE32 +0x28. 00511624 sets the tension-only mode on creation.
 	next              *Spring        // PE32 +0x2C.
 	prev              *Spring        // PE32 +0x30.
 }
@@ -70,20 +69,25 @@ func (s *serverSprings) Add(firstEndpoint, secondEndpoint *server.Object) {
 		return
 	}
 	firstPosition, secondPosition := firstEndpoint.Pos(), secondEndpoint.Pos()
-	displacement := secondPosition.Sub(firstPosition)
-	dx := float64(displacement.X)
-	dy := float64(displacement.Y)
-	initialLength := float32(math.Sqrt(dx*dx + dy*dy))
+	dx := legacycrt.Add53TowardZero(float64(secondPosition.X), -float64(firstPosition.X))
+	dy := legacycrt.Add53TowardZero(float64(secondPosition.Y), -float64(firstPosition.Y))
+	initialLength := legacycrt.Float32TowardZero(springLength_5113F6(dx, dy, dy))
 	s.listAdd(&Spring{
 		firstEndpoint:     firstEndpoint,
 		secondEndpoint:    secondEndpoint,
 		stiffness:         60,
 		breakDistance:     256,
-		modeFlags:         springCompressionModeFlag,
+		modeFlags:         springTensionOnlyFlag,
 		restLength:        initialLength,
 		currentLength:     initialLength,
 		lastAppliedLength: initialLength,
 	})
+}
+
+func springLength_5113F6(dx, dy, storedY float64) float64 {
+	xSquare := legacycrt.Mul53TowardZero(dx, dx)
+	yProduct := legacycrt.Mul53TowardZero(dy, storedY)
+	return legacycrt.Sqrt53TowardZero(legacycrt.Add53TowardZero(yProduct, xSquare))
 }
 
 func (s *serverSprings) Update() {
@@ -100,27 +104,35 @@ func (s *serverSprings) Update() {
 			s.listRemove(spring)
 			continue
 		}
-		firstPosition, secondPosition := firstEndpoint.Pos(), secondEndpoint.Pos()
-		displacement := secondPosition.Sub(firstPosition)
-		dx := float64(displacement.X)
-		dy := float64(displacement.Y)
-		length := float32(math.Sqrt(dy*dy + dx*dx))
-		spring.currentLength = length
-		if length > spring.breakDistance {
+		firstPosition, secondPosition := firstEndpoint.NextPosition, secondEndpoint.NextPosition
+		dx := legacycrt.Add53TowardZero(float64(secondPosition.X), -float64(firstPosition.X))
+		dy := legacycrt.Add53TowardZero(float64(secondPosition.Y), -float64(firstPosition.Y))
+		storedX := float64(legacycrt.Float32TowardZero(dx))
+		storedY := float64(legacycrt.Float32TowardZero(dy))
+		// 005113E6 stores Y and retains its original value for the length calculation.
+		length := springLength_5113F6(storedX, dy, storedY)
+		spring.currentLength = legacycrt.Float32TowardZero(length)
+		if length > float64(spring.breakDistance) {
 			s.listRemove(spring)
 			continue
 		}
-		extension := length - spring.restLength
-		if spring.modeFlags&springCompressionModeFlag != 0 || extension >= 0.0 {
-			if extension > spring.restLength {
-				extension = spring.restLength
-			}
-			force := displacement.Div(length).Mul(extension * spring.stiffness)
-			firstEndpoint.ApplyExternalForce_548600(force.Mul(+1))
-			legacy.QueueObjectCollision_537610(firstEndpoint)
-			secondEndpoint.ApplyExternalForce_548600(force.Mul(-1))
-			legacy.QueueObjectCollision_537610(secondEndpoint)
-			spring.lastAppliedLength = length
+		storedLength, rest := float64(spring.currentLength), float64(spring.restLength)
+		extension := legacycrt.Add53TowardZero(storedLength, -rest)
+		if spring.modeFlags&springTensionOnlyFlag != 0 && !(extension >= 0) {
+			continue
 		}
+		if extension > rest {
+			extension = rest
+		}
+		scale := -legacycrt.Mul53TowardZero(extension, float64(spring.stiffness))
+		x := legacycrt.Div53TowardZero(storedX, storedLength)
+		y := legacycrt.Div53TowardZero(storedY, storedLength)
+		forceX := legacycrt.Float32TowardZero(legacycrt.Mul53TowardZero(x, scale))
+		forceY := legacycrt.Float32TowardZero(legacycrt.Mul53TowardZero(y, scale))
+		firstEndpoint.ApplyExternalForce_548600(types.Ptf(-forceX, -forceY))
+		legacy.QueueObjectCollision_537610(firstEndpoint)
+		secondEndpoint.ApplyExternalForce_548600(types.Ptf(forceX, forceY))
+		legacy.QueueObjectCollision_537610(secondEndpoint)
+		spring.lastAppliedLength = spring.currentLength
 	}
 }

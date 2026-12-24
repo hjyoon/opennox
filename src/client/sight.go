@@ -551,9 +551,9 @@ func boxSightSegment_496C9A(drawable *Drawable, kind sightObjKind) types.Rectf {
 // sightPointToScreen_496EE1 truncates the world point and adds the viewport
 // offset in signed DWORDs. GAME.EXE PE32 file offset 0x096EE1.
 func sightPointToScreen_496EE1(worldPoint types.Pointf, viewport *noxrender.Viewport) image.Point {
-	offset := viewport.Screen.Min.Sub(viewport.World.Min)
-	return image.Pt(int(server.X87TruncateSignedDWORD419A70(worldPoint.X)+int32(offset.X)),
-		int(server.X87TruncateSignedDWORD419A70(worldPoint.Y)+int32(offset.Y)))
+	worldX := server.X87TruncateSignedDWORD419A70(worldPoint.X)
+	worldY := server.X87TruncateSignedDWORD419A70(worldPoint.Y)
+	return viewport.ToScreenPos(image.Pt(int(worldX), int(worldY)))
 }
 
 // emitSightPolygon_496150 marks the visible sources and emits their clipped
@@ -658,18 +658,15 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(viewport *noxrender.Viewport,
 	viewportBounds := viewport.Screen
 	viewer := image.Pt(int(int32(viewportBounds.Min.X)+int32(viewport.Size.X)/2),
 		int(int32(viewportBounds.Min.Y)+int32(viewport.CameraShakeY)+int32(viewport.Size.Y)/2))
-	viewportOffset := viewportBounds.Min.Sub(viewport.World.Min)
-	screenAnchor := ntype.Point32{
-		X: int32(worldAnchor.X) + int32(viewportOffset.X),
-		Y: int32(worldAnchor.Y) + int32(viewportOffset.Y),
-	}
-	firstRay := image.Rectangle{Min: viewer, Max: screenAnchor.Point()}
+	screenAnchor := viewport.ToScreenPos(worldAnchor)
+	firstRay := image.Rectangle{Min: viewer, Max: screenAnchor}
 	if c.sightPointCount_6FD94C <= 0 || !c.sightPolygonIntersectsSegment_4985D1(firstRay) {
 		return true
 	}
 
 	hasImageBounds := drawable.ImageAnchorAndBoundsFlag>>16 != 0
-	bounds := drawableSightBounds_498645(drawable, screenAnchor, hasImageBounds)
+	boundsAnchor := ntype.Point32{X: int32(screenAnchor.X), Y: int32(screenAnchor.Y)}
+	bounds := drawableSightBounds_498645(drawable, boundsAnchor, hasImageBounds)
 	edgesInView := 0
 	for _, edgeInView := range [...]bool{
 		bounds.Min.X >= viewportBounds.Min.X && bounds.Min.X <= viewportBounds.Max.X,

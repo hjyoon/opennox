@@ -37709,6 +37709,13 @@
       "purpose": "Preserves a negative transport result for selection of the localized connection error message."
     },
     {
+      "name": "isWallCollisionGameBall_550480",
+      "address": "0x00550480",
+      "size": 47,
+      "sha256": "d8ba56ae8bf667337f670d17b631c66fa0633de3cd24435429bf6fcc762d1ee3",
+      "purpose": "Looks up the GameBall index when the collision cache at 00834B20 is zero and compares it with the object's unsigned type word."
+    },
+    {
       "name": "sendTimedJoinProbe_5522E0",
       "address": "0x005522E0",
       "size": 82,

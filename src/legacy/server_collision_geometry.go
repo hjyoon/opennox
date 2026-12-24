@@ -6,7 +6,6 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
-	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -20,7 +19,11 @@ func addWallCollision(first *server.Object, impulse types.Pointf) {
 }
 
 func collideBoxWithWall(obj *server.Object) {
-	GetServer().S().BoxWallCollision5504B0(obj, collisionSpringNative5488B0, addWallCollision, touchSecretWall548100)
+	world := obj.Server()
+	if world == nil {
+		world = GetServer().S()
+	}
+	world.BoxWallCollision5504B0(obj, collisionSpringNative5488B0, addWallCollision, world.OpenSecretWallOnContact_548100)
 }
 
 func collideDoorWithBox(door, box *server.Object, moveBox int32) {
@@ -59,7 +62,7 @@ func collideCircles(first, second *server.Object) {
 }
 
 func collideCircleWithWall(obj *server.Object) {
-	server.CircleWallCollision54FEF0(obj, circleWallRuntimeNative54FEF0())
+	server.CircleWallCollision54FEF0(obj, circleWallRuntimeNative54FEF0(obj.Server()))
 }
 
 func circleCollisionDirection550D00(box bool) types.Pointf {
@@ -116,8 +119,8 @@ func circleWallDefinitionNative54FFC0(index byte) server.CircleWallDefinition54F
 	}
 }
 
-func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
-	return server.CircleWallRuntime54FEF0{
+func circleWallRuntimeNative54FEF0(world *server.Server) server.CircleWallRuntime54FEF0 {
+	runtime := server.CircleWallRuntime54FEF0{
 		Spring: collisionSpringNative5488B0, Definition: circleWallDefinitionNative54FFC0,
 		EdgeMask:     func(index byte) byte { return memmap.Uint8(0x587000, circleWallEdgeMasksOffset_5CE690+uintptr(index)) },
 		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().WallDirectionAt_57B500(pos, flags) },
@@ -126,20 +129,17 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 		AddCollision: addWallCollision,
 		OpenSecret:   touchSecretWall548100,
 	}
+	if world != nil {
+		runtime.WallType = world.WallDirectionAt_57B500
+		runtime.WallObject = world.Walls.GetWallAtGrid
+		runtime.IsGameBall = world.Types.IsWallCollisionGameBall_550480
+		runtime.OpenSecret = world.OpenSecretWallOnContact_548100
+	}
+	return runtime
 }
 
 func touchSecretWall548100(grid image.Point, obj *server.Object) {
-	w := GetServer().S().Walls.GetWallAtGrid(grid)
-	if w == nil || !w.WallFlags.Has(wall.FlagSecret) || !obj.ObjClass.HasAny(object.MaskUnits) {
-		return
-	}
-	secret := w.Secret()
-	if secret == nil || secret.State != server.SecretWallClosed || secret.Flags&server.SecretWallFlagOpensOnTouch == 0 {
-		return
-	}
-	secret.State = server.SecretWallOpening
-	secret.SlideProgress = 0
-	GetServer().S().PlaySecretWallMotionSound(w, true, secret.MotionSoundCenter_548170())
+	GetServer().S().OpenSecretWallOnContact_548100(grid, obj)
 }
 
 func prepareObjectCollision5481C0(obj *server.Object) {

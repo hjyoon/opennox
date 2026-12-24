@@ -146,6 +146,7 @@ type serverObjTypes struct {
 		// GAME.EXE keeps these collision-local caches separate from the
 		// general GameBallID cache used by unitIsGameBall_4E7C30.
 		flagCollideGameBall            uint32
+		wallCollisionGameBall_834B20   uint32 // GAME.EXE 00550480 and 00550496.
 		flagGoalGameBallType_75328C    uint32 // GAME.EXE 004EA800 reads this cache and 004EA819 fills it.
 		flagGoalStartMarkerType_753288 uint32 // GAME.EXE 004EA994 reads this cache and 004EA9A9 fills it.
 
@@ -217,6 +218,14 @@ func (s *serverObjTypes) GameBallID() int {
 // GameBallIDCached returns the current cache value without populating it.
 func (s *serverObjTypes) GameBallIDCached() int {
 	return s.fast.ball
+}
+
+// IsWallCollisionGameBall_550480 uses the wall collision pass's lazy type ID.
+func (s *serverObjTypes) IsWallCollisionGameBall_550480(obj *Object) bool {
+	if s.fast.wallCollisionGameBall_834B20 == 0 {
+		s.fast.wallCollisionGameBall_834B20 = uint32(s.IndByID("GameBall"))
+	}
+	return uint32(obj.TypeInd) == s.fast.wallCollisionGameBall_834B20
 }
 
 func (s *serverObjTypes) CrownID() int {
@@ -622,6 +631,7 @@ func (s *Server) FreeObjectTypes() {
 
 func (s *serverObjTypes) Free() {
 	s.fast.scorch = scorchTypeCache537BD0{}
+	s.fast.wallCollisionGameBall_834B20 = 0
 	if s.first == nil && s.byID != nil {
 		return
 	}

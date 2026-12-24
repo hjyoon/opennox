@@ -119,7 +119,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 			obj.Shape.Kind = server.ShapeKindCircle
 			obj.Shape.Circle.Radius = math.Float32frombits(i.Radius)
 			want := rigidNativeExpected(obj, row.First.New, row.First.Velocity, row.First.Accumulator)
-			r := circleWallRuntimeNative54FEF0()
+			r := circleWallRuntimeNative54FEF0(nil)
 			if math.Float32bits(r.Spring()) != i.Spring {
 				t.Fatal("live C-owned spring differs from original input")
 			}
@@ -191,7 +191,7 @@ func TestCircleWallNativeReadsLivePE32Rows54FFC0(t *testing.T) {
 			}
 			circle.Shape.Kind = server.ShapeKindCircle
 			circle.Shape.Circle.Radius = 2
-			r := circleWallRuntimeNative54FEF0()
+			r := circleWallRuntimeNative54FEF0(nil)
 			r.WallType = func(pos image.Point, flags byte) int8 {
 				if flags != 0x40 {
 					t.Fatalf("wall query flags = %02X", flags)

@@ -36,12 +36,12 @@ func sub_54FEF0_go(circle *nox_object_t) {
 
 //export sub_54FFC0_go
 func sub_54FFC0_go(grid *C.int2, circle *nox_object_t) C.int {
-	return C.int(bool2int(server.CircleWallAt54FFC0(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(circle), circleWallRuntimeNative54FEF0())))
+	return C.int(bool2int(server.CircleWallAt54FFC0(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(circle), circleWallRuntimeNative54FEF0(nil))))
 }
 
 //export sub_550380_go
 func sub_550380_go(_ C.int, circle *nox_object_t, contact *C.float2) C.int {
-	return C.int(bool2int(server.CircleWallResponse550380(asObjectS(circle), *(*types.Pointf)(unsafe.Pointer(contact)), circleWallRuntimeNative54FEF0())))
+	return C.int(bool2int(server.CircleWallResponse550380(asObjectS(circle), *(*types.Pointf)(unsafe.Pointer(contact)), circleWallRuntimeNative54FEF0(nil))))
 }
 
 func circleWallNearestNative550280(negativeSlope bool, tileOrigin *C.float2, minOffset, maxOffset C.float, clampMin, clampMax C.int, circleCenter, outNearest *C.float2) C.int {

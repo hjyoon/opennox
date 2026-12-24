@@ -1,10 +1,30 @@
 package server
 
 import (
+	"image"
+
 	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/common/sound"
 )
+
+// OpenSecretWallOnContact_548100 applies the original unit contact check and
+// plays the opening sound from the contacting unit's world.
+func (s *Server) OpenSecretWallOnContact_548100(grid image.Point, unit *Object) {
+	tile := s.Walls.GetWallAtGrid(grid)
+	if tile == nil || !tile.WallFlags.Has(wall.FlagSecret) || !unit.ObjClass.HasAny(object.MaskUnits) {
+		return
+	}
+	secret := tile.Secret()
+	if secret == nil || secret.State != SecretWallClosed || secret.Flags&SecretWallFlagOpensOnTouch == 0 {
+		return
+	}
+	secret.State = SecretWallOpening
+	secret.SlideProgress = 0
+	s.PlaySecretWallMotionSound(tile, true, secret.MotionSoundCenter_548170())
+}
 
 type SecretWallMotionRuntime51B5D8 struct {
 	FPS                func() uint32

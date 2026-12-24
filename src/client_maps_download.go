@@ -48,10 +48,10 @@ func (c *Client) beginMapDownloadTransport() {
 	port := server.InferHTTPPort(int(selectedLobbyUDPPort()))
 	address := fmt.Sprintf("%s:%d", clientGetServerHost(), port)
 	name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
-	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), name)
+	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), name, currentMapCRC_409B00())
 }
 
-func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address, mapDir, name string) {
+func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address, mapDir, name string, expectedCRC uint32) {
 	c.cancelHTTPMapDownload()
 	ctx, cancel := context.WithCancel(context.Background())
 	c.log.Info("checking map download API on server", "addr", address)
@@ -73,7 +73,9 @@ func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address
 	log := c.log
 	log.Info("download start", "proto", "http", "name", name)
 	go func() {
-		err := cli.DownloadMap(ctx, mapDir, name)
+		err := cli.DownloadMapChecked(ctx, mapDir, name, func(path string) error {
+			return checkMapFileCRC(path, expectedCRC)
+		})
 		_ = cli.Close()
 		if err != nil {
 			log.Error("download failed", "err", err)

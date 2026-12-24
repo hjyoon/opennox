@@ -106,9 +106,17 @@ func (l *limitedReader) Read(p []byte) (n int, err error) {
 
 // DownloadMap with a given name to dest.
 func (c *Client) DownloadMap(ctx context.Context, dest string, name string) error {
+	return c.DownloadMapChecked(ctx, dest, name, nil)
+}
+
+// DownloadMapChecked checks the staged MAP before installing it and its companion files.
+func (c *Client) DownloadMapChecked(ctx context.Context, dest, name string, check func(mapPath string) error) error {
 	name = filepath.ToSlash(name)
 	name = path.Base(name)
 	name = strings.TrimSuffix(strings.ToLower(name), Ext)
+	if name == "." || !filepath.IsLocal(name) {
+		return fmt.Errorf("invalid map name %q", name)
+	}
 	url := c.base + "/api/v0/maps/" + name + "/download"
 	c.log.Info("GET", "url", url)
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -131,83 +139,124 @@ func (c *Client) DownloadMap(ctx context.Context, dest string, name string) erro
 		return fmt.Errorf("status: %s", resp.Status)
 	case http.StatusOK:
 	}
-	dest = filepath.Join(dest, name)
-	if err := ifs.Mkdir(dest); err != nil {
-		return fmt.Errorf("cannot create dest dir: %w", err)
+	contentType := resp.Header.Get("Content-Type")
+	if strings.HasPrefix(contentType, "text/") {
+		return ErrAPIUnsupported
 	}
-	r := limitReader(resp.Body, mapFileSizeLimit)
-	switch typ := resp.Header.Get("Content-Type"); typ {
-	case contentTypeZIP:
-		// maps compressed with ZIP
-		tmp, err := os.CreateTemp("", "nox_map_*.zip")
-		if err != nil {
-			return fmt.Errorf("cannot create dest zip archive: %w", err)
-		}
+	mapDir, err := filepath.Abs(ifs.Normalize(filepath.Join(dest, name)))
+	if err != nil {
+		return err
+	}
+	installed := false
+	if err := os.Mkdir(mapDir, 0o777); err == nil {
+		// Failed downloads leave an existing map directory alone. An empty
+		// directory created for this download can be removed after cleanup.
 		defer func() {
-			_ = tmp.Close()
-			_ = os.Remove(tmp.Name())
+			if !installed {
+				_ = os.Remove(mapDir)
+			}
 		}()
-		sz, err := io.Copy(tmp, r)
-		if err != nil {
-			return fmt.Errorf("cannot copy zip archive: %w", err)
+	} else if !os.IsExist(err) {
+		return fmt.Errorf("cannot create map directory: %w", err)
+	}
+	stageDir, err := os.MkdirTemp(mapDir, ".map-download-*")
+	if err != nil {
+		return fmt.Errorf("cannot stage map download: %w", err)
+	}
+	preserveStage := false
+	defer func() {
+		if !preserveStage {
+			_ = os.RemoveAll(stageDir)
 		}
-		_, err = tmp.Seek(0, io.SeekStart)
-		if err != nil {
+	}()
+	incoming := filepath.Join(stageDir, "incoming")
+	if err := os.Mkdir(incoming, 0o700); err != nil {
+		return err
+	}
+	staged, err := os.OpenRoot(incoming)
+	if err != nil {
+		return err
+	}
+	mapFile := name + Ext
+	reader := limitReader(resp.Body, mapFileSizeLimit)
+	if contentType == contentTypeZIP {
+		err = c.unpackMapDownload(ctx, staged, reader)
+	} else {
+		err = writeMapDownloadFile(staged, mapFile, reader)
+	}
+	if err := errors.Join(err, staged.Close()); err != nil {
+		return err
+	}
+	if check != nil {
+		if err := check(filepath.Join(incoming, mapFile)); err != nil {
+			return fmt.Errorf("check downloaded map: %w", err)
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(mapDir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	preserveStage, err = installMapDownload(ctx, root, filepath.Base(stageDir), mapFile)
+	installed = err == nil
+	return err
+}
+
+func (c *Client) unpackMapDownload(ctx context.Context, dest *os.Root, body io.Reader) error {
+	tmp, err := os.CreateTemp("", "nox_map_*.zip")
+	if err != nil {
+		return fmt.Errorf("cannot create temporary zip archive: %w", err)
+	}
+	defer os.Remove(tmp.Name())
+	defer tmp.Close()
+	size, err := io.Copy(tmp, body)
+	if err != nil {
+		return fmt.Errorf("cannot copy zip archive: %w", err)
+	}
+	c.log.Info("unpacking map zip archive", "name", tmp.Name())
+	archive, err := zip.NewReader(tmp, size)
+	if err != nil {
+		return fmt.Errorf("zip read failed: %w", err)
+	}
+	for _, entry := range archive.File {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
-		c.log.Info("unpacking map zip archive", "name", tmp.Name())
-		zf, err := zip.NewReader(tmp, sz)
-		if err != nil {
-			return fmt.Errorf("zip read failed: %w", err)
+		name := strings.ToLower(entry.Name)
+		if entry.FileInfo().IsDir() || !IsAllowedFile(name) {
+			continue
 		}
-		for _, f := range zf.File {
-			path := strings.ToLower(f.Name)
-			if !IsAllowedFile(path) {
-				c.log.Info("skipping disallowed file", "name", path)
-				continue
-			}
-			path = filepath.Join(dest, path)
-			if err := ifs.Mkdir(filepath.Dir(path)); err != nil {
-				return fmt.Errorf("cannot create dir for map file %q: %w", path, err)
-			}
-			err := func() error {
-				w, err := ifs.Create(path)
-				if err != nil {
-					return err
-				}
-				defer w.Close()
-
-				r, err := zf.Open(f.Name)
-				if err != nil {
-					return err
-				}
-				defer r.Close()
-
-				_, err = io.Copy(w, r)
-				if err != nil {
-					return err
-				}
-				return w.Close()
-			}()
-			if err != nil {
-				return fmt.Errorf("cannot write map file %q: %w", path, err)
-			}
+		if err := unpackMapDownloadFile(dest, name, entry); err != nil {
+			return fmt.Errorf("cannot stage map file %q: %w", name, err)
 		}
-		return nil
-	default:
-		if strings.HasPrefix(typ, "text/") {
-			return ErrAPIUnsupported
-		}
-		// regular map files served directly
-		f, err := ifs.Create(filepath.Join(dest, name+Ext))
-		if err != nil {
-			return fmt.Errorf("cannot create dest map file: %w", err)
-		}
-		defer f.Close()
-		_, err = io.Copy(f, r)
-		if err != nil {
-			return fmt.Errorf("cannot write dest map file: %w", err)
-		}
-		return f.Close()
 	}
+	return nil
+}
+
+func unpackMapDownloadFile(dest *os.Root, name string, entry *zip.File) error {
+	filename, err := filepath.Localize(path.Clean(name))
+	if err != nil || filename == "." || strings.Contains(name, "\\") {
+		return fmt.Errorf("invalid map file name %q", name)
+	}
+	if err := dest.MkdirAll(filepath.Dir(filename), 0o777); err != nil {
+		return err
+	}
+	input, err := entry.Open()
+	if err != nil {
+		return err
+	}
+	defer input.Close()
+	return writeMapDownloadFile(dest, filename, input)
+}
+
+func writeMapDownloadFile(dest *os.Root, filename string, input io.Reader) error {
+	file, err := dest.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(file, input)
+	return errors.Join(err, file.Close())
 }

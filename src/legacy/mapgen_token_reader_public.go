@@ -16,14 +16,10 @@ func sub_51E630(file *C.FILE) C.int {
 
 //export sub_51E570
 func sub_51E570(file *C.FILE, dest *C.uint8_t) C.int {
-	return C.int(mapgenReadPlainInto(unsafe.Pointer(file), (*byte)(unsafe.Pointer(dest))))
-}
-
-func mapgenReadPlainToken(file *C.FILE, put func(int, byte)) C.int {
-	return C.int(mapgenReadPlain(unsafe.Pointer(file), put))
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).readPlainInto((*byte)(unsafe.Pointer(dest))))
 }
 
 //export nox_xxx_mapGenReadLine_51E540
 func nox_xxx_mapGenReadLine_51E540(file *C.FILE, dest *C.uint8_t) C.int {
-	return C.int(mapgenReadToken(unsafe.Pointer(file), (*byte)(unsafe.Pointer(dest))))
+	return C.int(legacyMapgenThemeReader(unsafe.Pointer(file)).readTokenInto((*byte)(unsafe.Pointer(dest))))
 }

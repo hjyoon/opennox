@@ -6,7 +6,6 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
@@ -38,21 +37,10 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 	InitBlobData()
 	handles.Init()
 	t.Cleanup(handles.Release)
-	line := memmap.PtrUint32(0x5D4594, 0x833A74-0x5D4594)
-	savedLine := *line
-	scratch := unsafe.Slice(mapgenTokenScratch(), 256)
-	savedScratch := append([]byte(nil), scratch...)
-	savedTemplate := mapArchive.itemSetTemplate
-	mapArchive.itemSetTemplate = 0
-	t.Cleanup(func() {
-		*line = savedLine
-		copy(scratch, savedScratch)
-		mapArchive.itemSetTemplate = savedTemplate
-	})
-
 	for _, sample := range samples {
 		t.Run(sample.Name, func(t *testing.T) {
 			file := openMapgenThemeTestTokens(t, sample.Tokens)
+			reader := mapgenThemeReader{file: file}
 			savedAllocate, savedRelease := game4SupportAllocationService, game4SupportReleaseService
 			live := make(map[unsafe.Pointer]struct{})
 			game4SupportAllocationService = func(count, size uintptr) unsafe.Pointer {
@@ -84,11 +72,10 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 				words[i] = legacyInt32(0x96000000 + uint32(i))
 			}
 			theme := (*mapgenThemeRecord)(unsafe.Pointer(&words[0]))
-			*line = 0
-			if got := mapgenReadThemeSections(theme, file); got != sample.Accepted {
+			if got := reader.readSections(theme); got != sample.Accepted {
 				t.Errorf("accepted = %t, want %t", got, sample.Accepted)
 			}
-			if got, want := *line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
+			if got, want := reader.line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
 				t.Errorf("consumed %d token lines, want %d", got, want)
 			}
 			for i, got := range words[:itemListsOffset] {
@@ -96,9 +83,9 @@ func TestMapgenThemeItemListsAgainstGameEXE(t *testing.T) {
 					t.Errorf("unrelated word at +0x%x = %#x, want %#x", 4*i, uint32(got), want)
 				}
 			}
-			if mapArchive.itemSetTemplate != 0 {
+			if reader.itemSetTemplate != 0 {
 				t.Error("item-set template remained after parsing")
-				mapgenClearItemSetTemplate()
+				reader.clearItemSetTemplate()
 			}
 			owned := 0
 			for listIndex, want := range sample.Lists {

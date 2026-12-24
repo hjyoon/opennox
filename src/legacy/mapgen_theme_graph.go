@@ -41,10 +41,6 @@ func mapgenDecorStringPointer(text unsafe.Pointer) string {
 	return alloc.GoString((*byte)(text))
 }
 
-func mapgenDecorDecimal(text *mapgenDecorChar) int32 {
-	return mapgenParseDecimal(mapgenDecorString(text))
-}
-
 func mapgenCloneDecorFills(sourceToken legacyUint32) (legacyUint32, bool) {
 	var head legacyUint32
 	link := &head
@@ -72,9 +68,8 @@ func mapgenFindNamedDecor(head *mapgenDecorDefinition, name string) *mapgenDecor
 	return nil
 }
 
-func mapgenReadDecorCopy(theme *mapgenDecorTheme, destination *mapgenDecorDefinition, file unsafe.Pointer) legacyInt32 {
-	scratch := mapgenTokenScratch()
-	if theme == nil || destination == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
+func (r *mapgenThemeReader) readDecorCopy(theme *mapgenDecorTheme, destination *mapgenDecorDefinition) legacyInt32 {
+	if theme == nil || destination == nil || r.file == nil || r.readToken() == 0 {
 		return 0
 	}
 	var first *mapgenDecorDefinition
@@ -83,7 +78,7 @@ func mapgenReadDecorCopy(theme *mapgenDecorTheme, destination *mapgenDecorDefini
 	} else {
 		first = mapgenResolveDecorDefinition(legacyUint32(registerMapgenPointer(unsafe.Pointer(destination))))
 	}
-	name := mapgenDecorStringPointer(unsafe.Pointer(scratch))
+	name := r.text()
 	source := mapgenFindNamedDecor(first, name)
 	if source == nil {
 		source = mapgenFindNamedDecor(mapgenResolveDecorDefinition(theme.decorLists[mapgenDecorTemplateSlot].head), name)
@@ -255,8 +250,8 @@ func mapgenFreeTheme(theme *mapgenThemeRecord) {
 	theme.prefabHead, theme.prefabCount = 0, 0
 }
 
-func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {
-	if theme == nil || file == nil {
+func (r *mapgenThemeReader) readDecor(theme *mapgenDecorTheme) legacyInt32 {
+	if theme == nil || r.file == nil {
 		return 0
 	}
 	record, token := mapgenAllocateDecorRecord(unsafe.Sizeof(mapgenDecorDefinition{}))
@@ -273,11 +268,11 @@ func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {
 	definition := (*mapgenDecorDefinition)(record)
 	definition.frequency = 1000
 	definition.max_room_size = 999999
-	scratch := mapgenTokenScratch()
-	if mapgenReadToken(file, scratch) == 0 || mapgenReadFixedName(file, &definition.name) == 0 {
+
+	if r.readToken() == 0 || r.readFixedName(&definition.name) == 0 {
 		return 0
 	}
-	switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+	switch mapgenUppercaseToken(r.text()) {
 	case "ROOM":
 		definition.room_type = mapgenDecorRoomSlot
 	case "HALL":
@@ -291,8 +286,8 @@ func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {
 	}
 
 	var surface *mapgenWallFloor
-	for mapgenReadToken(file, scratch) != 0 {
-		word := mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch)))
+	for r.readToken() != 0 {
+		word := mapgenUppercaseToken(r.text())
 		result := legacyInt32(1)
 		switch word {
 		case "END":
@@ -303,34 +298,34 @@ func mapgenReadDecor(theme *mapgenDecorTheme, file unsafe.Pointer) legacyInt32 {
 			published = true
 			return 1
 		case "WALL_FLOOR":
-			surface = mapgenReadWallFloor(definition, file)
+			surface = r.readWallFloor(definition)
 			if surface == nil {
 				return 0
 			}
 		case "OCCUR_CONSTRAINT":
-			result = mapgenReadDecorConstraint(legacyInt32(token), file)
+			result = r.readDecorConstraint(legacyInt32(token))
 		case "OCCUR_LIMIT":
-			result = mapgenReadDecorLimit(legacyInt32(token), file)
+			result = r.readDecorLimit(legacyInt32(token))
 		case "MUST_OCCUR":
 			definition.must_occur = 1
 		case "FREQUENCY":
-			result = mapgenReadDecorFrequency(legacyInt32(token), file)
+			result = r.readDecorFrequency(legacyInt32(token))
 		case "DOOR":
-			result = mapgenReadFixedName(file, &definition.door_name)
+			result = r.readFixedName(&definition.door_name)
 		case "DOUBLE_DOOR":
-			result = mapgenReadFixedName(file, &definition.double_door_name)
+			result = r.readFixedName(&definition.double_door_name)
 		case "ROOM_SIZE_CONSTRAINT":
-			result = mapgenReadDecorRoomSize(legacyInt32(token), file)
+			result = r.readDecorRoomSize(legacyInt32(token))
 		case "COPY":
-			result = mapgenReadDecorCopy(theme, definition, file)
+			result = r.readDecorCopy(theme, definition)
 		case "DECOR_SET":
-			result = mapgenReadDecorSet(definition, file)
+			result = r.readDecorSet(definition)
 		default:
 			index, ok := mapgenDecorKeywordIndex(mapgenDecorFillNames, word)
 			if !ok || surface == nil {
 				return 0
 			}
-			result = mapgenReadDecorFill(surface, legacyInt32(index), file)
+			result = r.readDecorFill(surface, legacyInt32(index))
 		}
 		if result == 0 {
 			return 0

@@ -9,7 +9,6 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
@@ -40,14 +39,9 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 	InitBlobData()
 	handles.Init()
 	t.Cleanup(handles.Release)
-	line := memmap.PtrUint32(0x5D4594, 0x833A74-0x5D4594)
+	line := mapgenThemeLine_833A74()
 	savedLine := *line
-	scratch := unsafe.Slice(mapgenTokenScratch(), 256)
-	savedScratch := append([]byte(nil), scratch...)
-	t.Cleanup(func() {
-		*line = savedLine
-		copy(scratch, savedScratch)
-	})
+	t.Cleanup(func() { *line = savedLine })
 
 	t.Run("defaults", func(t *testing.T) {
 		t.Chdir(t.TempDir())
@@ -59,7 +53,7 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 		name := []byte("missing-algorithm-test-theme\x00")
 		t.Cleanup(func() { forgetMapgenPointer(unsafe.Pointer(&record[1])) })
 		before := time.Now().Unix()
-		if got := mapgenReadTheme((*mapgenThemeRecord)(unsafe.Pointer(&record[1])), &name[0]); got != 0 {
+		if got := mapgenReadTheme((*mapgenThemeRecord)(unsafe.Pointer(&record[1])), &name[0], nil); got != 0 {
 			t.Fatalf("missing theme returned %d, want 0", got)
 		}
 		after := time.Now().Unix()
@@ -85,12 +79,12 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 			for i := range words {
 				words[i] = 0x92000000 + uint32(i)
 			}
-			*line = 0
 			theme := (*mapgenThemeAlgorithm)(unsafe.Pointer(&words[0]))
-			if got := mapgenReadAlgorithm(theme, file); got != sample.Result {
+			reader := mapgenThemeReader{file: file}
+			if got := reader.readAlgorithm(theme); got != sample.Result {
 				t.Errorf("algorithm returned %d, want %d", got, sample.Result)
 			}
-			if got, want := *line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
+			if got, want := reader.line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
 				t.Errorf("consumed %d token lines, want %d", got, want)
 			}
 			for i, want := range sample.Words {

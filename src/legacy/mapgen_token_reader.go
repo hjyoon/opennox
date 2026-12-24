@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"bytes"
 	"strings"
 	"unsafe"
 
@@ -9,6 +10,21 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+// A generated map reads its own theme state. The original entry points share
+// the token and line slots at 00833974 and 00833A74.
+type mapgenThemeReader struct {
+	file            unsafe.Pointer
+	world           *server.Server
+	scratch         []byte
+	line            uint32
+	itemSetTemplate uint32
+	legacy          bool
+}
+
+func legacyMapgenThemeReader(file unsafe.Pointer) *mapgenThemeReader {
+	return &mapgenThemeReader{file: file, legacy: true}
+}
 
 func mapgenParseDecimal(text string) int32 {
 	value, _ := server.ParseCRTDecimal32(text)
@@ -81,32 +97,80 @@ func mapGenTokenReadByte(file unsafe.Pointer, value *byte) int32 {
 }
 
 func mapGenTokenNextLine() {
-	ptr := memmap.PtrUint32(0x5D4594, 2487520)
-	*ptr++
+	*mapgenThemeLine_833A74()++
+}
+
+func mapgenThemeLine_833A74() *uint32 {
+	return memmap.PtrUint32(0x5D4594, 0x833A74-0x5D4594)
 }
 
 func mapgenTokenScratch() *byte {
-	return (*byte)(memmap.PtrOff(0x5D4594, 2487264))
+	return (*byte)(memmap.PtrOff(0x5D4594, 0x833974-0x5D4594))
 }
 
-func mapgenReadPlain(file unsafe.Pointer, put func(int, byte)) int32 {
+func (r *mapgenThemeReader) nextLine() {
+	if r.legacy {
+		mapGenTokenNextLine()
+	} else {
+		r.line++
+	}
+}
+
+func (r *mapgenThemeReader) tokenBytes() []byte {
+	if r.legacy {
+		token := mapgenTokenScratch()
+		return unsafe.Slice(token, alloc.StrLen(token))
+	}
+	if end := bytes.IndexByte(r.scratch, 0); end >= 0 {
+		return r.scratch[:end]
+	}
+	return r.scratch
+}
+
+func (r *mapgenThemeReader) text() string {
+	return string(r.tokenBytes())
+}
+
+func (r *mapgenThemeReader) decimal() int32 {
+	return mapgenParseDecimal(r.text())
+}
+
+func (r *mapgenThemeReader) readPlain(put func(int, byte)) int32 {
 	return mapGenPlainToken51E570(func(value *byte) int32 {
-		return mapGenTokenReadByte(file, value)
-	}, put, mapGenTokenNextLine)
+		return mapGenTokenReadByte(r.file, value)
+	}, put, r.nextLine)
 }
 
-func mapgenReadPlainInto(file unsafe.Pointer, dest *byte) int32 {
-	return mapgenReadPlain(file, func(index int, value byte) {
+func (r *mapgenThemeReader) readPlainInto(dest *byte) int32 {
+	return r.readPlain(func(index int, value byte) {
 		*(*byte)(unsafe.Add(unsafe.Pointer(dest), index)) = value
 	})
 }
 
-func mapgenReadToken(file unsafe.Pointer, dest *byte) int32 {
+func (r *mapgenThemeReader) readScratch() int32 {
+	if r.legacy {
+		return r.readPlainInto(mapgenTokenScratch())
+	}
+	return r.readPlain(func(index int, value byte) {
+		if index == len(r.scratch) {
+			r.scratch = append(r.scratch, value)
+		} else {
+			r.scratch[index] = value
+		}
+	})
+}
+
+func (r *mapgenThemeReader) readToken() int32 {
+	return mapGenDirectiveToken51E540(r.readScratch, r.readDirective)
+}
+
+func (r *mapgenThemeReader) readTokenInto(dest *byte) int32 {
 	return mapGenDirectiveToken51E540(
-		func() int32 { return mapgenReadPlainInto(file, dest) },
-		func() int32 { return mapgenReadDirective(file) },
+		func() int32 { return r.readPlainInto(dest) },
+		r.readDirective,
 	)
 }
+
 func mapgenUppercaseToken(value string) string {
 	buf := []byte(value)
 	for i, ch := range buf {
@@ -117,12 +181,10 @@ func mapgenUppercaseToken(value string) string {
 	return string(buf)
 }
 
-func mapgenSkipConditional(file unsafe.Pointer, stopAtElse bool) int32 {
-	scratch := mapgenTokenScratch()
+func (r *mapgenThemeReader) skipConditional(stopAtElse bool) int32 {
 	depth := 0
-	for mapgenReadPlainInto(file, scratch) != 0 {
-		word := alloc.GoString(scratch)
-		switch mapgenUppercaseToken(word) {
+	for r.readScratch() != 0 {
+		switch mapgenUppercaseToken(r.text()) {
 		case "IF":
 			depth++
 		case "ENDIF":
@@ -139,30 +201,29 @@ func mapgenSkipConditional(file unsafe.Pointer, stopAtElse bool) int32 {
 	return 0
 }
 
-func mapgenReadDirective(file unsafe.Pointer) int32 {
-	scratch := mapgenTokenScratch()
-	switch mapgenUppercaseToken(alloc.GoString(scratch)) {
+func (r *mapgenThemeReader) readDirective() int32 {
+	switch mapgenUppercaseToken(r.text()) {
 	case "IF":
 		var passed uint32
-		if mapgenReadCondition(file, &passed) == 0 {
+		if r.readCondition(&passed) == 0 {
 			return 0
 		}
-		if passed == 0 && mapgenSkipConditional(file, true) == 0 {
+		if passed == 0 && r.skipConditional(true) == 0 {
 			return 0
 		}
 	case "ELSE":
-		if mapgenSkipConditional(file, false) == 0 {
+		if r.skipConditional(false) == 0 {
 			return 0
 		}
 	case "ENDIF":
 	default:
 		return 1
 	}
-	return mapgenReadToken(file, scratch)
+	return r.readToken()
 }
 
-func mapgenHasPlayerClass(class player.Class) bool {
-	players := &GetServer().S().Players
+func (r *mapgenThemeReader) hasPlayerClass(class player.Class) bool {
+	players := &mapgenServerInWorld(r.world).Players
 	for p := players.First(); p != nil; p = players.Next(p) {
 		if p.PlayerClass() == class {
 			return true
@@ -171,13 +232,12 @@ func mapgenHasPlayerClass(class player.Class) bool {
 	return false
 }
 
-func mapgenReadThreshold(file unsafe.Pointer, left int32, output *uint32) int32 {
+func (r *mapgenThemeReader) readThreshold(left int32, output *uint32) int32 {
 	var op uint32
-	scratch := mapgenTokenScratch()
-	if mapgenReadComparison(file, &op) == 0 || mapgenReadToken(file, scratch) == 0 {
+	if r.readComparison(&op) == 0 || r.readToken() == 0 {
 		return 0
 	}
-	right := mapgenParseDecimal(alloc.GoString(scratch))
+	right := r.decimal()
 	var matches bool
 	switch op {
 	case 0:
@@ -193,41 +253,39 @@ func mapgenReadThreshold(file unsafe.Pointer, left int32, output *uint32) int32 
 	return 1
 }
 
-func mapgenReadCondition(file unsafe.Pointer, output *uint32) int32 {
-	scratch := mapgenTokenScratch()
-	if mapgenReadToken(file, scratch) == 0 {
+func (r *mapgenThemeReader) readCondition(output *uint32) int32 {
+	if r.readToken() == 0 {
 		return 0
 	}
-	token := alloc.GoString(scratch)
+	token := r.text()
 	var passed bool
 	switch mapgenUppercaseToken(token) {
 	case "WARRIOR":
-		passed = mapgenHasPlayerClass(player.Warrior)
+		passed = r.hasPlayerClass(player.Warrior)
 	case "WIZARD":
-		passed = mapgenHasPlayerClass(player.Wizard)
+		passed = r.hasPlayerClass(player.Wizard)
 	case "CONJURER":
-		passed = mapgenHasPlayerClass(player.Conjurer)
+		passed = r.hasPlayerClass(player.Conjurer)
 	case "EXPERIENCE_LEVEL":
-		return mapgenReadThreshold(file, 3, output)
+		return r.readThreshold(3, output)
 	case "NUMPLAYERS":
-		return mapgenReadThreshold(file, int32(GetServer().S().Players.Count()), output)
+		return r.readThreshold(int32(mapgenServerInWorld(r.world).Players.Count()), output)
 	default:
 		if !strings.ContainsRune(token, '%') {
 			return 0
 		}
-		chance := mapgenParseDecimal(alloc.GoString(scratch))
+		chance := r.decimal()
 		passed = mapgenRandomRange(1, 100) <= chance
 	}
 	*output = uint32(bool2int(passed))
 	return 1
 }
 
-func mapgenReadComparison(file unsafe.Pointer, output *uint32) int32 {
-	scratch := mapgenTokenScratch()
-	if mapgenReadToken(file, scratch) == 0 {
+func (r *mapgenThemeReader) readComparison(output *uint32) int32 {
+	if r.readToken() == 0 {
 		return 0
 	}
-	switch alloc.GoString(scratch) {
+	switch r.text() {
 	case "<":
 		*output = 0
 	case ">":

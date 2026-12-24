@@ -36,9 +36,12 @@ func generateMapAttempt_4D44E0() int {
 }
 
 func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
-	theme := activeMapgenTheme_74EB78()
-	layout := &legacyMapgenLayout
-	if world != nil {
+	var theme *mapgenThemeRecord
+	var layout *mapgenLayout
+	if world == nil {
+		theme, layout = activeMapgenTheme_74EB78(), &legacyMapgenLayout
+	} else {
+		theme = new(mapgenThemeRecord)
 		layout = &mapgenLayout{theme: &theme.mapgenThemeAlgorithm}
 	}
 	*layout.startingRoomWord() = 0
@@ -46,7 +49,7 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	setMapgenWallModeInWorld(0, world)
 	setMapgenWaypointAutoLink(0, world)
 	defer mapgenFreeTheme(theme)
-	if mapgenReadTheme(theme, mapgenAreaName_5B74E4()) == 0 {
+	if mapgenReadTheme(theme, mapgenAreaName_5B74E4(), world) == 0 {
 		return 0
 	}
 	theme.gridHalf = uint32(mapgenHalfGrid(theme.radius))

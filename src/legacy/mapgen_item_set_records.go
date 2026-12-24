@@ -47,9 +47,17 @@ func mapgenFreeItemSetEntry(entry *mapgenItemSetEntry) {
 	mapgenReleaseDecorRecord(unsafe.Pointer(entry))
 }
 
-func mapgenClearItemSetTemplate() {
-	entry := mapgenResolveItemSetEntry(legacyUint32(mapArchive.itemSetTemplate))
-	mapArchive.itemSetTemplate = 0
+func (r *mapgenThemeReader) itemSetTemplateWord() *uint32 {
+	if r.legacy {
+		return &mapArchive.itemSetTemplate
+	}
+	return &r.itemSetTemplate
+}
+
+func (r *mapgenThemeReader) clearItemSetTemplate() {
+	token := r.itemSetTemplateWord()
+	entry := mapgenResolveItemSetEntry(legacyUint32(*token))
+	*token = 0
 	mapgenFreeItemSetEntry(entry)
 }
 
@@ -111,8 +119,8 @@ func mapgenMergeItemModifiers(base *mapgenItemSetEntry, slot int, changes []mapg
 	return merged, true
 }
 
-func mapgenInstallItemModifiers(entry *mapgenItemSetEntry, parsed *[4][]mapgenItemModifierName) bool {
-	base := mapgenResolveItemSetEntry(legacyUint32(mapArchive.itemSetTemplate))
+func (r *mapgenThemeReader) installItemModifiers(entry *mapgenItemSetEntry, parsed *[4][]mapgenItemModifierName) bool {
+	base := mapgenResolveItemSetEntry(legacyUint32(*r.itemSetTemplateWord()))
 	var replacement mapgenItemSetEntry
 	for i, changes := range parsed {
 		names, ok := mapgenMergeItemModifiers(base, i, changes)
@@ -138,18 +146,17 @@ func mapgenInstallItemModifiers(entry *mapgenItemSetEntry, parsed *[4][]mapgenIt
 	return true
 }
 
-func mapgenReadItemModifiers(entry *mapgenItemSetEntry, file unsafe.Pointer) legacyInt32 {
-	if entry == nil || file == nil {
+func (r *mapgenThemeReader) readItemModifiers(entry *mapgenItemSetEntry) legacyInt32 {
+	if entry == nil || r.file == nil {
 		return 0
 	}
 	var parsed [4][]mapgenItemModifierName
-	scratch := mapgenTokenScratch()
-	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
-	read := func() bool { return mapgenReadToken(file, scratch) != 0 }
+
+	read := func() bool { return r.readToken() != 0 }
 	for read() {
-		section := mapgenUppercaseToken(mapgenDecorString(text))
+		section := mapgenUppercaseToken(r.text())
 		if section == "END" {
-			return legacyInt32(bool2int(mapgenInstallItemModifiers(entry, &parsed)))
+			return legacyInt32(bool2int(r.installItemModifiers(entry, &parsed)))
 		}
 		slot := mapgenItemModifierSlot(section)
 		if slot < 0 {
@@ -159,7 +166,7 @@ func mapgenReadItemModifiers(entry *mapgenItemSetEntry, file unsafe.Pointer) leg
 			if !read() {
 				return 0
 			}
-			word := mapgenDecorString(text)
+			word := r.text()
 			if mapgenUppercaseToken(word) == "END" {
 				break
 			}
@@ -173,17 +180,17 @@ func mapgenReadItemModifiers(entry *mapgenItemSetEntry, file unsafe.Pointer) leg
 	return 0
 }
 
-func mapgenReadItemSet(theme *mapgenThemeRecord, file unsafe.Pointer, slot int) legacyInt32 {
-	if theme == nil || file == nil {
+func (r *mapgenThemeReader) readItemSet(theme *mapgenThemeRecord, slot int) legacyInt32 {
+	if theme == nil || r.file == nil {
 		return 0
 	}
 	section := [...]string{mapgenWeaponSetSlot: "WEAPON", mapgenArmorSetSlot: "ARMOR"}[slot]
 	set := &theme.itemSets[slot]
-	mapgenClearItemSetTemplate()
-	defer mapgenClearItemSetTemplate()
-	scratch := mapgenTokenScratch()
-	for mapgenReadToken(file, scratch) != 0 {
-		switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+	r.clearItemSetTemplate()
+	defer r.clearItemSetTemplate()
+
+	for r.readToken() != 0 {
+		switch mapgenUppercaseToken(r.text()) {
 		case "END":
 			return 1
 		case section:
@@ -195,20 +202,20 @@ func mapgenReadItemSet(theme *mapgenThemeRecord, file unsafe.Pointer, slot int) 
 			return 0
 		}
 		entry := (*mapgenItemSetEntry)(record)
-		if !mapgenReadDecorName(file, &entry.object_name) {
+		if !r.readDecorName(&entry.object_name) {
 			mapgenFreeItemSetEntry(entry)
 			return 0
 		}
 		isTemplate := mapgenUppercaseToken(mapgenDecorString(&entry.object_name[0])) == "TEMPLATE"
-		if (!isTemplate && !mapgenReadDecorName(file, &entry.lookup_name)) ||
-			mapgenReadItemModifiers(entry, file) == 0 {
+		if (!isTemplate && !r.readDecorName(&entry.lookup_name)) ||
+			r.readItemModifiers(entry) == 0 {
 			mapgenFreeItemSetEntry(entry)
 			return 0
 		}
 
 		if isTemplate {
-			mapgenClearItemSetTemplate()
-			mapArchive.itemSetTemplate = uint32(token)
+			r.clearItemSetTemplate()
+			*r.itemSetTemplateWord() = uint32(token)
 			continue
 		}
 		link := &set.head

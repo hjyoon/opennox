@@ -6,7 +6,6 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
@@ -33,15 +32,6 @@ func TestMapgenThemeAmbientAgainstGameEXE(t *testing.T) {
 	InitBlobData()
 	handles.Init()
 	t.Cleanup(handles.Release)
-	line := memmap.PtrUint32(0x5D4594, 0x833A74-0x5D4594)
-	savedLine := *line
-	scratch := unsafe.Slice(mapgenTokenScratch(), 256)
-	savedScratch := append([]byte(nil), scratch...)
-	t.Cleanup(func() {
-		*line = savedLine
-		copy(scratch, savedScratch)
-	})
-
 	for _, sample := range samples {
 		t.Run(sample.Name, func(t *testing.T) {
 			file := openMapgenThemeTestTokens(t, sample.Tokens)
@@ -53,11 +43,11 @@ func TestMapgenThemeAmbientAgainstGameEXE(t *testing.T) {
 			for i, value := range sample.Color {
 				expected[0x218/4+i] = legacyInt32(value)
 			}
-			*line = 0
-			if got := mapgenReadThemeSections((*mapgenThemeRecord)(unsafe.Pointer(&words[0])), file); got != sample.Accepted {
+			reader := mapgenThemeReader{file: file}
+			if got := reader.readSections((*mapgenThemeRecord)(unsafe.Pointer(&words[0]))); got != sample.Accepted {
 				t.Errorf("accepted input = %t, want %t", got, sample.Accepted)
 			}
-			if got, want := *line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
+			if got, want := reader.line, uint32(min(sample.Reads, len(sample.Tokens))); got != want {
 				t.Errorf("consumed %d token lines, want %d", got, want)
 			}
 			for i, want := range expected {

@@ -16,7 +16,7 @@ func nox_xxx_mapGenSpellIdByName_51E1D0(name *C.nox_cgo_const_char) C.int {
 
 //export nox_mapgenReadThemeNative_51E260
 func nox_mapgenReadThemeNative_51E260(record *C.int, name *C.nox_cgo_const_char) C.int {
-	return mapgenReadTheme((*mapgenThemeRecord)(unsafe.Pointer(record)), (*byte)(unsafe.Pointer(name)))
+	return mapgenReadTheme((*mapgenThemeRecord)(unsafe.Pointer(record)), (*byte)(unsafe.Pointer(name)), nil)
 }
 
 //export nox_xxx_mapGenReadTheme_51E260

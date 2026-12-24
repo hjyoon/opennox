@@ -4,37 +4,36 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
-func mapgenReadThemeSections(theme *mapgenThemeRecord, file unsafe.Pointer) bool {
-	buf := mapgenTokenScratch()
-	for mapgenReadToken(file, buf) != 0 {
+func (r *mapgenThemeReader) readSections(theme *mapgenThemeRecord) bool {
+	for r.readToken() != 0 {
 		var result legacyInt32
-		switch mapgenUppercaseToken(alloc.GoString(buf)) {
+		switch mapgenUppercaseToken(r.text()) {
 		case "ALGORITHM_DATA":
-			result = legacyInt32(mapgenReadAlgorithm(&theme.mapgenThemeAlgorithm, file))
+			result = legacyInt32(r.readAlgorithm(&theme.mapgenThemeAlgorithm))
 		case "EXIT":
-			result = legacyInt32(mapgenReadExit(&theme.mapgenExitTheme, file))
+			result = legacyInt32(r.readExit(&theme.mapgenExitTheme))
 		case "PREFAB":
-			result = mapgenReadThemePrefab(&theme.mapgenPrefabTheme, file)
+			result = r.readPrefabs(&theme.mapgenPrefabTheme)
 		case "AMBIENT_LIGHT":
 			for channel := range theme.ambientColor {
-				if mapgenReadToken(file, buf) == 0 {
+				if r.readToken() == 0 {
 					return false
 				}
-				theme.ambientColor[channel] = uint32(mapgenParseDecimal(alloc.GoString(buf)))
+				theme.ambientColor[channel] = uint32(r.decimal())
 			}
 			continue
 		case "SPELL_SET":
-			result = legacyInt32(mapgenReadSpellSet(theme, file))
+			result = legacyInt32(r.readSpellSet(theme))
 		case "ARMOR_SET":
-			result = mapgenReadItemSet(theme, file, mapgenArmorSetSlot)
+			result = r.readItemSet(theme, mapgenArmorSetSlot)
 		case "WEAPON_SET":
-			result = mapgenReadItemSet(theme, file, mapgenWeaponSetSlot)
+			result = r.readItemSet(theme, mapgenWeaponSetSlot)
 		case "DECOR":
-			result = mapgenReadDecor(&theme.mapgenDecorTheme, file)
+			result = r.readDecor(&theme.mapgenDecorTheme)
 		}
 		if result == 0 {
 			return false
@@ -43,9 +42,10 @@ func mapgenReadThemeSections(theme *mapgenThemeRecord, file unsafe.Pointer) bool
 	return true
 }
 
-func mapgenReadTheme(theme *mapgenThemeRecord, name *byte) legacyInt32 {
+func mapgenReadTheme(theme *mapgenThemeRecord, name *byte, world *server.Server) legacyInt32 {
 	*theme = mapgenThemeRecord{}
-	if registerMapgenPointer(unsafe.Pointer(theme)) == 0 {
+	reader := mapgenThemeReader{world: world, legacy: world == nil}
+	if reader.legacy && registerMapgenPointer(unsafe.Pointer(theme)) == 0 {
 		return 0
 	}
 	// GAME.EXE 0051E293–0051E30B sets these defaults before opening the file.
@@ -67,7 +67,9 @@ func mapgenReadTheme(theme *mapgenThemeRecord, name *byte) legacyInt32 {
 		recursionLimit:     100,
 		seed:               uint32(time.Now().Unix()),
 	}
-	*memmap.PtrUint32(0x5D4594, 2487520) = 0
+	if reader.legacy {
+		*mapgenThemeLine_833A74() = 0
+	}
 	themeName := "(null)"
 	if name != nil {
 		themeName = alloc.GoString(name)
@@ -76,7 +78,8 @@ func mapgenReadTheme(theme *mapgenThemeRecord, name *byte) legacyInt32 {
 	if file == nil || binfileCryptSet408D40(file, 1) == 0 {
 		return 0
 	}
-	parsed := mapgenReadThemeSections(theme, file)
+	reader.file = file
+	parsed := reader.readSections(theme)
 	binfileClose408D90(file)
 	decor := &theme.decorLists
 	if !parsed || mapgenCheckDecorSettings(&decor[mapgenDecorRoomSlot]) == 0 ||

@@ -70,9 +70,8 @@ func mapgenResolveThemePrefab(token uint32) *mapgenThemePrefabRecord {
 	return (*mapgenThemePrefabRecord)(resolveMapgenPointer(uintptr(token)))
 }
 
-func mapgenReadThemePrefabEntry(theme *mapgenPrefabTheme, file unsafe.Pointer) *mapgenThemePrefabRecord {
-	scratch := mapgenTokenScratch()
-	if theme == nil || file == nil || mapgenReadToken(file, scratch) == 0 {
+func (r *mapgenThemeReader) readPrefabEntry(theme *mapgenPrefabTheme) *mapgenThemePrefabRecord {
+	if theme == nil || r.file == nil || r.readToken() == 0 {
 		return nil
 	}
 	record, token := mapgenAllocateDecorRecord(uintptr(unsafe.Sizeof(mapgenThemePrefabRecord{})))
@@ -80,7 +79,7 @@ func mapgenReadThemePrefabEntry(theme *mapgenPrefabTheme, file unsafe.Pointer) *
 		return nil
 	}
 	prefab := (*mapgenThemePrefabRecord)(record)
-	if !copyMapgenName(prefab.name[:], mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+	if !copyMapgenName(prefab.name[:], r.text()) {
 		mapgenReleaseDecorRecord(record)
 		return nil
 	}
@@ -90,21 +89,21 @@ func mapgenReadThemePrefabEntry(theme *mapgenPrefabTheme, file unsafe.Pointer) *
 	return prefab
 }
 
-func mapgenReadThemePrefab(theme *mapgenPrefabTheme, file unsafe.Pointer) legacyInt32 {
-	if theme == nil || file == nil {
+func (r *mapgenThemeReader) readPrefabs(theme *mapgenPrefabTheme) legacyInt32 {
+	if theme == nil || r.file == nil {
 		return 0
 	}
-	scratch := mapgenTokenScratch()
+
 	var current *mapgenThemePrefabRecord
 	required := false
-	for mapgenReadToken(file, scratch) != 0 {
-		switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch))) {
+	for r.readToken() != 0 {
+		switch mapgenUppercaseToken(r.text()) {
 		case "END":
 			return 1
 		case "MUST_OCCUR":
 			required = true
 		case "AREAMAP":
-			current = mapgenReadThemePrefabEntry(theme, file)
+			current = r.readPrefabEntry(theme)
 			if current == nil {
 				return 0
 			}
@@ -114,7 +113,7 @@ func mapgenReadThemePrefab(theme *mapgenPrefabTheme, file unsafe.Pointer) legacy
 			if current == nil {
 				return 0
 			}
-			entry, token := mapgenReadForeach(file)
+			entry, token := r.readForeach()
 			if entry == nil {
 				return 0
 			}

@@ -9,5 +9,5 @@ import "unsafe"
 
 //export nox_xxx_genDecorReadDecorSet_51FFA0
 func nox_xxx_genDecorReadDecorSet_51FFA0(token C.int, file *C.FILE) C.int {
-	return mapgenReadDecorSet(mapgenResolveDecorDefinition(C.uint32_t(token)), unsafe.Pointer(file))
+	return legacyMapgenThemeReader(unsafe.Pointer(file)).readDecorSet(mapgenResolveDecorDefinition(C.uint32_t(token)))
 }

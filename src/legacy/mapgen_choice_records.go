@@ -35,10 +35,9 @@ func mapGenForeachLookup(ref uintptr) *mapGenForeachRecord {
 	return (*mapGenForeachRecord)(resolveMapgenPointer(ref))
 }
 
-func mapgenReadChoiceItems(file unsafe.Pointer, choice *mapGenChoiceRecord) string {
-	scratch := mapgenTokenScratch()
-	for mapgenReadToken(file, scratch) != 0 {
-		word := mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(scratch)))
+func (r *mapgenThemeReader) readChoiceItems(choice *mapGenChoiceRecord) string {
+	for r.readToken() != 0 {
+		word := mapgenUppercaseToken(r.text())
 		if word == "END" || word == "OR" {
 			return word
 		}
@@ -48,7 +47,7 @@ func mapgenReadChoiceItems(file unsafe.Pointer, choice *mapGenChoiceRecord) stri
 		}
 		entry := &choice.items[choice.count]
 		entry.kind = uint32(kind)
-		if mapgenReadFixedName(file, (*[60]mapgenDecorChar)(unsafe.Pointer(&entry.name))) == 0 {
+		if r.readFixedName((*[60]mapgenDecorChar)(unsafe.Pointer(&entry.name))) == 0 {
 			return ""
 		}
 		// The last slot remains scratch after 31 stored choices.
@@ -59,8 +58,8 @@ func mapgenReadChoiceItems(file unsafe.Pointer, choice *mapGenChoiceRecord) stri
 	return ""
 }
 
-func mapgenReadChoices(file unsafe.Pointer) (result legacyUint32) {
-	if file == nil {
+func (r *mapgenThemeReader) readChoices() (result legacyUint32) {
+	if r.file == nil {
 		return 0
 	}
 	var head legacyUint32
@@ -70,8 +69,7 @@ func mapgenReadChoices(file unsafe.Pointer) (result legacyUint32) {
 			mapgenFreeChoiceList(head)
 		}
 	}()
-	scratch := mapgenTokenScratch()
-	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
+
 	remaining, wildcards := int32(100), int32(0)
 	for {
 		record, token := mapgenAllocateDecorRecord(uintptr(unsafe.Sizeof(mapGenChoiceRecord{})))
@@ -85,17 +83,17 @@ func mapgenReadChoices(file unsafe.Pointer) (result legacyUint32) {
 			tail.next = uint32(token)
 		}
 		tail = choice
-		if mapgenReadToken(file, scratch) == 0 {
+		if r.readToken() == 0 {
 			return 0
 		}
-		if mapgenDecorString(text) == "*" {
+		if r.text() == "*" {
 			choice.weight = -1
 			wildcards++
 		} else {
-			choice.weight = int32(mapgenDecorDecimal(text))
+			choice.weight = r.decimal()
 			remaining -= choice.weight
 		}
-		switch mapgenReadChoiceItems(file, choice) {
+		switch r.readChoiceItems(choice) {
 		case "OR":
 			continue
 		case "END":
@@ -113,9 +111,8 @@ func mapgenReadChoices(file unsafe.Pointer) (result legacyUint32) {
 	}
 }
 
-func mapgenReadForeach(file unsafe.Pointer) (*mapGenForeachRecord, legacyUint32) {
-	scratch := mapgenTokenScratch()
-	if file == nil || mapgenReadToken(file, scratch) == 0 {
+func (r *mapgenThemeReader) readForeach() (*mapGenForeachRecord, legacyUint32) {
+	if r.file == nil || r.readToken() == 0 {
 		return nil, 0
 	}
 	record, token := mapgenAllocateDecorRecord(uintptr(unsafe.Sizeof(mapGenForeachRecord{})))
@@ -123,13 +120,13 @@ func mapgenReadForeach(file unsafe.Pointer) (*mapGenForeachRecord, legacyUint32)
 		return nil, 0
 	}
 	entry := (*mapGenForeachRecord)(record)
-	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
-	entry.objectType = uint32(int32(GetServer().S().Types.IndByID(mapgenDecorString(text))))
-	if mapgenReadToken(file, scratch) == 0 || mapgenUppercaseToken(mapgenDecorString(text)) != "CONTAINS" {
+
+	entry.objectType = uint32(int32(mapgenServerInWorld(r.world).Types.IndByID(r.text())))
+	if r.readToken() == 0 || mapgenUppercaseToken(r.text()) != "CONTAINS" {
 		mapgenReleaseDecorRecord(record)
 		return nil, 0
 	}
-	entry.choiceToken = uint32(mapgenReadChoices(file))
+	entry.choiceToken = uint32(r.readChoices())
 	if entry.choiceToken == 0 {
 		mapgenReleaseDecorRecord(record)
 		return nil, 0

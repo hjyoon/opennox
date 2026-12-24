@@ -106,10 +106,10 @@ var (
 	_ [mapgenThemeSize]byte = [unsafe.Sizeof(mapgenThemeRecord{})]byte{}
 )
 
-func mapgenReadAlgorithmValue(file unsafe.Pointer) []byte {
+func (r *mapgenThemeReader) readAlgorithmValue() []byte {
 	value := make([]byte, 0, 60)
 	put := func(index int, b byte) { value = append(value[:index], b) }
-	if mapgenReadPlain(file, put) == 0 || mapgenReadDirective(file) == 0 {
+	if r.readPlain(put) == 0 || r.readDirective() == 0 {
 		return nil
 	}
 	return value
@@ -128,19 +128,18 @@ func mapgenSkeletonIndex(name string) uint32 {
 	}
 }
 
-// mapgenReadAlgorithm reads the ALGORITHM_DATA section at GAME.EXE 0051EBB0.
-func mapgenReadAlgorithm(theme *mapgenThemeAlgorithm, file unsafe.Pointer) int32 {
-	token := mapgenTokenScratch()
-	for mapgenReadToken(file, token) != 0 {
-		if mapgenUppercaseToken(alloc.GoString(token)) == "END" {
+// readAlgorithm reads the ALGORITHM_DATA section at GAME.EXE 0051EBB0.
+func (r *mapgenThemeReader) readAlgorithm(theme *mapgenThemeAlgorithm) int32 {
+	for r.readToken() != 0 {
+		if mapgenUppercaseToken(r.text()) == "END" {
 			return 1
 		}
-		value := mapgenReadAlgorithmValue(file)
+		value := r.readAlgorithmValue()
 		if value == nil {
 			return 0
 		}
 		// 0051EC07 examines the shared key after reading the value.
-		writeMapgenAlgorithmValue(theme, mapgenUppercaseToken(alloc.GoString(token)), alloc.GoStringS(value))
+		writeMapgenAlgorithmValue(theme, mapgenUppercaseToken(r.text()), alloc.GoStringS(value))
 	}
 	return 0
 }
@@ -197,13 +196,12 @@ func writeMapgenAlgorithmValue(theme *mapgenThemeAlgorithm, key, value string) {
 	*field = mapgenParseDecimal(value)
 }
 
-func mapgenReadSpellSet(theme *mapgenThemeRecord, file unsafe.Pointer) int32 {
-	token := mapgenTokenScratch()
-	for mapgenReadToken(file, token) != 0 {
-		if mapgenUppercaseToken(alloc.GoString(token)) == "END" || theme.spellCount >= uint32(len(theme.spellIDs)) {
+func (r *mapgenThemeReader) readSpellSet(theme *mapgenThemeRecord) int32 {
+	for r.readToken() != 0 {
+		if mapgenUppercaseToken(r.text()) == "END" || theme.spellCount >= uint32(len(theme.spellIDs)) {
 			return 1
 		}
-		if id := mapgenSpellIDByName(alloc.GoString(token)); id != 0 {
+		if id := mapgenSpellIDByName(r.text()); id != 0 {
 			theme.spellIDs[theme.spellCount] = uint32(id)
 			theme.spellCount++
 		}
@@ -219,13 +217,12 @@ func copyMapgenName(dst []byte, name string) bool {
 	return true
 }
 
-func mapgenReadExit(theme *mapgenExitTheme, file unsafe.Pointer) int32 {
-	token := mapgenTokenScratch()
+func (r *mapgenThemeReader) readExit(theme *mapgenExitTheme) int32 {
 	return readMapgenExitSection_51F800(theme, func() (string, bool) {
-		if mapgenReadToken(file, token) == 0 {
+		if r.readToken() == 0 {
 			return "", false
 		}
-		return alloc.GoString(token), true
+		return r.text(), true
 	})
 }
 

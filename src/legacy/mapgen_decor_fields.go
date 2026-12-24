@@ -2,10 +2,10 @@ package legacy
 
 import (
 	"bytes"
+	"unsafe"
+
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"unsafe"
 )
 
 const (
@@ -26,18 +26,16 @@ func mapgenDecorKeywordIndex(offset uintptr, uppercase string) (int, bool) {
 	}
 }
 
-func mapgenReadDecorConstraint(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorConstraint(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
 	if def == nil {
 		return 0
 	}
 	def.constraint_mask = 0
-	scratch := mapgenTokenScratch()
-	if mapgenReadToken(file, scratch) == 0 {
+	if r.readToken() == 0 {
 		return 0
 	}
-	start := (*byte)(unsafe.Pointer(scratch))
-	text := unsafe.Slice(start, alloc.StrLen(start))
+	text := r.tokenBytes()
 	if mapgenUppercaseToken(string(text)) == "NONE" {
 		return 1
 	}
@@ -63,23 +61,21 @@ func mapgenReadDecorConstraint(token legacyInt32, file unsafe.Pointer) legacyInt
 	return 1
 }
 
-func mapgenReadDecorLimit(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorLimit(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
-	text := mapgenTokenScratch()
-	if def == nil || mapgenReadToken(file, text) == 0 {
+	if def == nil || r.readToken() == 0 {
 		return 0
 	}
-	def.occur_limit = mapgenDecorByte(mapgenDecorDecimal((*mapgenDecorChar)(unsafe.Pointer(text))))
+	def.occur_limit = mapgenDecorByte(r.decimal())
 	return 1
 }
 
-func mapgenReadDecorFrequency(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorFrequency(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
-	text := mapgenTokenScratch()
-	if def == nil || mapgenReadToken(file, text) == 0 {
+	if def == nil || r.readToken() == 0 {
 		return 0
 	}
-	switch mapgenUppercaseToken(mapgenDecorStringPointer(unsafe.Pointer(text))) {
+	switch mapgenUppercaseToken(r.text()) {
 	case "COMMON":
 		def.frequency = 1000
 	case "UNCOMMON":
@@ -94,28 +90,27 @@ func mapgenReadDecorFrequency(token legacyInt32, file unsafe.Pointer) legacyInt3
 	return 1
 }
 
-func mapgenReadDecorRoomSize(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorRoomSize(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
-	text := mapgenTokenScratch()
-	if def == nil || mapgenReadToken(file, text) == 0 {
+	if def == nil || r.readToken() == 0 {
 		return 0
 	}
-	value := (*mapgenDecorChar)(unsafe.Pointer(text))
-	def.min_room_size = mapgenDecorInt(mapgenDecorDecimal(value))
-	if mapgenReadToken(file, text) == 0 {
+
+	def.min_room_size = mapgenDecorInt(r.decimal())
+	if r.readToken() == 0 {
 		return 0
 	}
-	if mapgenDecorString(value) == "*" {
+	if r.text() == "*" {
 		def.max_room_size = 999999
 	} else {
-		def.max_room_size = mapgenDecorInt(mapgenDecorDecimal(value))
+		def.max_room_size = mapgenDecorInt(r.decimal())
 	}
 	return 1
 }
 
-func mapgenReadFixedName(file unsafe.Pointer, name *[60]mapgenDecorChar) legacyInt32 {
+func (r *mapgenThemeReader) readFixedName(name *[60]mapgenDecorChar) legacyInt32 {
 	length := 0
-	parsed := mapgenReadPlain(file, func(index int, value byte) {
+	parsed := r.readPlain(func(index int, value byte) {
 		length = index + 1
 		if index < len(name) {
 			name[index] = mapgenDecorChar(value)
@@ -128,23 +123,23 @@ func mapgenReadFixedName(file unsafe.Pointer, name *[60]mapgenDecorChar) legacyI
 	if parsed == 0 {
 		return 0
 	}
-	return legacyInt32(mapgenReadDirective(file))
+	return legacyInt32(r.readDirective())
 }
 
-func mapgenReadDecorDoor(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorDoor(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
 	if def == nil {
 		return 0
 	}
-	return mapgenReadFixedName(file, &def.door_name)
+	return r.readFixedName(&def.door_name)
 }
 
-func mapgenReadDecorDoubleDoor(token legacyInt32, file unsafe.Pointer) legacyInt32 {
+func (r *mapgenThemeReader) readDecorDoubleDoor(token legacyInt32) legacyInt32 {
 	def := mapgenResolveDecorDefinition(legacyUint32(token))
 	if def == nil {
 		return 0
 	}
-	return mapgenReadFixedName(file, &def.double_door_name)
+	return r.readFixedName(&def.double_door_name)
 }
 
 func mapgenDecorSetTailLink(def *mapgenDecorDefinition) *legacyUint32 {
@@ -155,28 +150,27 @@ func mapgenDecorSetTailLink(def *mapgenDecorDefinition) *legacyUint32 {
 	return link
 }
 
-func mapgenReadDecorEntry(entry *mapgenDecorEntry, file unsafe.Pointer) bool {
+func (r *mapgenThemeReader) readDecorEntry(entry *mapgenDecorEntry) bool {
 	switch entry._type {
 	case 0, 1, 3, 4, 5:
-		if !mapgenReadDecorName(file, &entry.name) {
+		if !r.readDecorName(&entry.name) {
 			return false
 		}
 	}
 	if entry._type > 1 {
 		return true
 	}
-	scratch := mapgenTokenScratch()
-	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
-	read := func() bool { return mapgenReadToken(file, scratch) != 0 }
+
+	read := func() bool { return r.readToken() != 0 }
 	if !read() {
 		return false
 	}
-	if mapgenUppercaseToken(mapgenDecorString(text)) != "DENSITY" {
-		entry.min_count = mapgenDecorInt(mapgenDecorDecimal(text))
+	if mapgenUppercaseToken(r.text()) != "DENSITY" {
+		entry.min_count = mapgenDecorInt(r.decimal())
 		if !read() {
 			return false
 		}
-		entry.max_count = mapgenDecorInt(mapgenDecorDecimal(text))
+		entry.max_count = mapgenDecorInt(r.decimal())
 		return true
 	}
 
@@ -184,26 +178,26 @@ func mapgenReadDecorEntry(entry *mapgenDecorEntry, file unsafe.Pointer) bool {
 	if !read() {
 		return false
 	}
-	entry.density = mapgenDecorFloat(legacycrt.AtofFloat32(mapgenDecorString(text)))
+	entry.density = mapgenDecorFloat(legacycrt.AtofFloat32(r.text()))
 	if !read() {
 		return false
 	}
-	if mapgenDecorString(text) != "*" {
-		entry.min_count = mapgenDecorInt(mapgenDecorDecimal(text))
+	if r.text() != "*" {
+		entry.min_count = mapgenDecorInt(r.decimal())
 	}
 	if !read() {
 		return false
 	}
-	if mapgenDecorString(text) == "*" {
+	if r.text() == "*" {
 		entry.max_count = 999999
 	} else {
-		entry.max_count = mapgenDecorInt(mapgenDecorDecimal(text))
+		entry.max_count = mapgenDecorInt(r.decimal())
 	}
 	return true
 }
 
-func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) legacyInt32 {
-	if definition == nil || file == nil {
+func (r *mapgenThemeReader) readDecorSet(definition *mapgenDecorDefinition) legacyInt32 {
+	if definition == nil || r.file == nil {
 		return 0
 	}
 	record, token := mapgenAllocateDecorRecord(unsafe.Sizeof(mapgenDecorSet{}))
@@ -217,21 +211,20 @@ func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) 
 			mapgenFreeDecorSetList(token)
 		}
 	}()
-	scratch := mapgenTokenScratch()
-	text := (*mapgenDecorChar)(unsafe.Pointer(scratch))
-	read := func() bool { return mapgenReadToken(file, scratch) != 0 }
+
+	read := func() bool { return r.readToken() != 0 }
 	if !read() {
 		return 0
 	}
-	set.min_count = mapgenDecorInt(mapgenDecorDecimal(text))
+	set.min_count = mapgenDecorInt(r.decimal())
 	if !read() {
 		return 0
 	}
-	set.max_count = mapgenDecorInt(mapgenDecorDecimal(text))
+	set.max_count = mapgenDecorInt(r.decimal())
 
 	var current *mapgenDecorEntry
 	for read() {
-		word := mapgenUppercaseToken(mapgenDecorString(text))
+		word := mapgenUppercaseToken(r.text())
 		switch word {
 		case "END":
 			*mapgenDecorSetTailLink(definition) = token
@@ -242,7 +235,7 @@ func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) 
 			if current == nil || current._type != 1 {
 				return 0
 			}
-			foreach, foreachToken := mapgenReadForeach(file)
+			foreach, foreachToken := r.readForeach()
 			if foreach == nil {
 				return 0
 			}
@@ -252,7 +245,7 @@ func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) 
 			if current == nil || current._type != 0 {
 				return 0
 			}
-			choices := mapgenReadChoices(file)
+			choices := r.readChoices()
 			if choices == 0 {
 				return 0
 			}
@@ -271,7 +264,7 @@ func mapgenReadDecorSet(definition *mapgenDecorDefinition, file unsafe.Pointer) 
 			entry._type = legacyUint32(kind)
 			entry.next_token = set.entries_token
 			set.entries_token = entryToken
-			if !mapgenReadDecorEntry(entry, file) {
+			if !r.readDecorEntry(entry) {
 				return 0
 			}
 			set.entry_count++
@@ -299,21 +292,20 @@ func mapgenReleaseDecorRecord(record unsafe.Pointer) {
 	game4SupportReleaseMemory(record)
 }
 
-func mapgenReadDecorName(file unsafe.Pointer, destination *[60]mapgenDecorChar) bool {
-	buf := mapgenTokenScratch()
-	if mapgenReadToken(file, buf) == 0 {
+func (r *mapgenThemeReader) readDecorName(destination *[60]mapgenDecorChar) bool {
+	if r.readToken() == 0 {
 		return false
 	}
 	dst := (*[60]byte)(unsafe.Pointer(destination))
-	return copyMapgenName(dst[:], mapgenDecorStringPointer(unsafe.Pointer(buf)))
+	return copyMapgenName(dst[:], r.text())
 }
 
 func mapgenResolveDecorDefinition(token legacyUint32) *mapgenDecorDefinition {
 	return (*mapgenDecorDefinition)(resolveMapgenPointer(uintptr(token)))
 }
 
-func mapgenReadWallFloor(definition *mapgenDecorDefinition, file unsafe.Pointer) *mapgenWallFloor {
-	if definition == nil || file == nil {
+func (r *mapgenThemeReader) readWallFloor(definition *mapgenDecorDefinition) *mapgenWallFloor {
+	if definition == nil || r.file == nil {
 		return nil
 	}
 	record, token := mapgenAllocateDecorRecord(unsafe.Sizeof(mapgenWallFloor{}))
@@ -321,7 +313,7 @@ func mapgenReadWallFloor(definition *mapgenDecorDefinition, file unsafe.Pointer)
 		return nil
 	}
 	surface := (*mapgenWallFloor)(record)
-	if !mapgenReadDecorName(file, &surface.wall_name) || !mapgenReadDecorName(file, &surface.floor_name) {
+	if !r.readDecorName(&surface.wall_name) || !r.readDecorName(&surface.floor_name) {
 		mapgenReleaseDecorRecord(record)
 		return nil
 	}
@@ -335,8 +327,8 @@ func mapgenResolveDecorFill(token legacyUint32) *mapgenDecorFill {
 	return (*mapgenDecorFill)(resolveMapgenPointer(uintptr(token)))
 }
 
-func mapgenReadDecorFill(surface *mapgenWallFloor, kind legacyInt32, file unsafe.Pointer) legacyInt32 {
-	if surface == nil || file == nil {
+func (r *mapgenThemeReader) readDecorFill(surface *mapgenWallFloor, kind legacyInt32) legacyInt32 {
+	if surface == nil || r.file == nil {
 		return 0
 	}
 	record, token := mapgenAllocateDecorRecord(unsafe.Sizeof(mapgenDecorFill{}))
@@ -345,7 +337,7 @@ func mapgenReadDecorFill(surface *mapgenWallFloor, kind legacyInt32, file unsafe
 	}
 	fill := (*mapgenDecorFill)(record)
 	fill._type = legacyUint32(kind)
-	if !mapgenReadDecorName(file, &fill.object_name) || !mapgenReadDecorName(file, &fill.tile_name) {
+	if !r.readDecorName(&fill.object_name) || !r.readDecorName(&fill.tile_name) {
 		mapgenReleaseDecorRecord(record)
 		return 0
 	}

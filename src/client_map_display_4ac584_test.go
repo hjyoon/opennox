@@ -16,20 +16,22 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestClientMapDisplayUsesReceivingRoster_4AC584(t *testing.T) {
+func TestClientMapDisplayUsesReceivingClient_4AC584(t *testing.T) {
 	// Loading a map also resets the process-wide legacy palettes.
-	const childEnv = "NOX_TEST_MAP_DISPLAY_ROSTER_CHILD"
+	const childEnv = "NOX_TEST_MAP_DISPLAY_CLIENT_CHILD"
 	if os.Getenv(childEnv) == "" {
 		executable, err := os.Executable()
 		if err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command(executable, "-test.run=^TestClientMapDisplayUsesReceivingRoster_4AC584$")
+		cmd := exec.Command(executable, "-test.run=^TestClientMapDisplayUsesReceivingClient_4AC584$")
 		cmd.Env = append(os.Environ(), childEnv+"=1")
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("isolated map load: %v\n%s", err, out)
@@ -52,9 +54,35 @@ func TestClientMapDisplayUsesReceivingRoster_4AC584(t *testing.T) {
 	}
 	receiving, player := makeWorld()
 	other, otherPlayer := makeWorld()
-	c := &Client{Client: &client.Client{Server: receiving.Server}, srv: receiving}
+	makeClient := func(world *Server, names ...string) *Client {
+		c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
+		c.Things.Nox_things_free_44C580_B()
+		t.Cleanup(c.Things.Nox_things_free_44C580_B)
+		var records []byte
+		for _, name := range names {
+			records = append(records, byte(len(name)))
+			records = append(records, name...)
+			records = append(records, 0) // End of the thing's attribute list.
+		}
+		path := filepath.Join(t.TempDir(), "things.bin")
+		if err := os.WriteFile(path, records, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		file, err := binfile.LoadMemFile(path, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Free()
+		for range names {
+			if err := c.Things.ReadType(file, nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return c
+	}
+	c := makeClient(receiving, "BlueSpark", "YellowSpark", "GreenSpark")
 	noxServer = other
-	noxClient = &Client{Client: &client.Client{Server: other.Server}, srv: other}
+	noxClient = makeClient(other, "YellowSpark", "GreenSpark", "BlueSpark")
 	noxflags.ResetGame()
 	legacy.ClientSetPlayerNetCode(code)
 
@@ -86,5 +114,10 @@ func TestClientMapDisplayUsesReceivingRoster_4AC584(t *testing.T) {
 	wantColors.Set(&player.Info().Colors)
 	if player.Colors != wantColors || otherPlayer.Colors != initialColors {
 		t.Errorf("sprite palettes = receiving %#v, other %#v", player.Colors, otherPlayer.Colors)
+	}
+	for i, want := range [3]uint32{1, 2, 3} {
+		if got := memmap.Uint32(0x5D4594, 0x715C3C-0x5D4594+4*uintptr(i)); got != want {
+			t.Errorf("lightning spark type %d = %d, want %d", i, got, want)
+		}
 	}
 }

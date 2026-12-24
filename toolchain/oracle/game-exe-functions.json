@@ -12418,6 +12418,13 @@
       "purpose": "the exact four NOP bytes after the magic-missile draw routine"
     },
     {
+      "name": "InitLightningEffects_4BAB30",
+      "address": "0x004BAB30",
+      "size": 328,
+      "sha256": "d89aaaa26697e44e3be2b2ec28de6fa8d91f0d129f1f7dfca3bbc582d5a46a34",
+      "purpose": "Sets twelve lightning palette entries and resolves the BlueSpark, YellowSpark, and GreenSpark type indices in order. PE32 file offset 0x0BAB30."
+    },
+    {
       "name": "drawLightningStep_4BB070",
       "address": "0x004BB070",
       "size": 881,

@@ -38,7 +38,9 @@ const (
 	effectWarmFadeHighOffset_71510C      = uintptr(1313656)
 )
 
-func initLightningEffects_4BAB30() int32 {
+// InitLightningEffects_4BAB30 prepares the lightning palette and resolves the
+// spark types in the loading client's thing table. GAME.EXE PE32 offset 0x0BAB30.
+func InitLightningEffects_4BAB30(thingIndexByName func(string) int) int32 {
 	for _, color := range [...]struct {
 		offset  uintptr
 		r, g, b int
@@ -60,7 +62,7 @@ func initLightningEffects_4BAB30() int32 {
 	}
 	var id int32
 	for i, name := range [...]string{"BlueSpark", "YellowSpark", "GreenSpark"} {
-		id = int32(GetClient().Cli().Things.IndByID(name))
+		id = int32(thingIndexByName(name))
 		*memmap.PtrUint32(0x5D4594, lightningBlueSparkTypeOffset_715C3C+4*uintptr(i)) = uint32(id)
 	}
 	return id
@@ -182,10 +184,6 @@ func RefreshQuitMenuColors_445FF0() *gui.Window {
 		}
 	}
 	return menuItem
-}
-
-func InitLightningEffects_4BAB30() {
-	initLightningEffects_4BAB30()
 }
 
 // InitEffectPalette_4B64C0 loads spark, orb, and projectile colors at map startup.

@@ -539,7 +539,7 @@ func (c *Client) loadClientMap_4AC2B0(mapFilename string) error {
 // refreshClientMapDisplay_4AC584 runs after releasing the map stream.
 // GAME.EXE PE32 file offset 0xAC584.
 func (c *Client) refreshClientMapDisplay_4AC584() {
-	legacy.InitLightningEffects_4BAB30()
+	legacy.InitLightningEffects_4BAB30(c.Things.IndByID)
 	// GAME.EXE 004AC589 calls the single RET at 004BB9C0.
 	legacy.InitEffectPalette_4B64C0()
 	legacy.InitBookTextColors_45AC40()

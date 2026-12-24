@@ -4181,9 +4181,9 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		// scheduler does not admit them to its pending-object queue. Exercise
 		// the exact production hit allocator and 00548740 dispatcher directly;
 		// this is the path used once any collidable health object reaches lava.
-		legacy.Nox_xxx_allocHitArray_5486D0()
-		legacy.Nox_xxx_collSysAddCollision_548630(item, 6, types.Pointf{})
-		legacy.Nox_xxx_collide_548740()
+		noxServer.CollisionHits.Reset_5486D0()
+		noxServer.CollisionHits.Add_548630(item, nil, server.CollisionLavaContact, &types.Pointf{})
+		noxServer.CollisionHits.Resolve_548740(noxServer.CollisionEnchant4FDF90, legacy.QueueObjectCollision_537610)
 	})
 }
 

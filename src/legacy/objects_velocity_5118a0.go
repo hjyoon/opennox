@@ -13,6 +13,7 @@ var objectsVelocityRuntime5118A0 = defaultObjectsVelocityRuntime5118A0
 
 func defaultObjectsVelocityRuntime5118A0(world *server.Server) server.ObjectsVelocityRuntime5118A0 {
 	queue := pendingCollisionQueueInWorld(world)
+	hits := collisionHitsInWorld(world)
 	var cache *[10]uint32
 	if world == nil {
 		cache = memmap.PtrT[[10]uint32](0x5D4594, velocityFlameTypesOffset_81B028)
@@ -44,7 +45,7 @@ func defaultObjectsVelocityRuntime5118A0(world *server.Server) server.ObjectsVel
 		},
 		Tile: func(point *types.Pointf) int32 { return tileFromPointInWorld411160(point, world) },
 		Collision: func(o *server.Object, kind uintptr, normal *types.Pointf) {
-			addCollisionRecord_548630(o, nil, collisionContactKind(kind), normal)
+			hits.Add_548630(o, nil, server.CollisionContactKind(kind), normal)
 		},
 		Sync:   (*server.Object).NeedSync,
 		Coords: func(o *server.Object) { o.UpdateColliderAtCurrentPosition_4E7290() },

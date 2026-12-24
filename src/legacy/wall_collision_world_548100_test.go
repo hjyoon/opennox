@@ -1,8 +1,10 @@
 package legacy
 
 import (
+	"fmt"
 	"image"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
@@ -31,6 +33,15 @@ func TestWallCollisionUsesMovingWorld_548100(t *testing.T) {
 	unit.Mass = 1
 	unit.WorldPosition, unit.NextPosition = types.Ptf(357, 355), types.Ptf(357, 355)
 	unit.CollisionBoundsMin, unit.CollisionBoundsMax = types.Ptf(350, 348), types.Ptf(364, 362)
+	hitCount := 0
+	unit.Collide = unsafe.Pointer(new(byte))
+	server.RegisterObjectCollideGo(fmt.Sprintf("world wall fixture %p", unit.Collide), unit.Collide,
+		func(first, peer *server.Object, _ unsafe.Pointer) {
+			if first != unit || peer != nil {
+				t.Errorf("wall hit = (%p, %p), want (%p, nil)", first, peer, unit)
+			}
+			hitCount++
+		}, 0)
 
 	pos := image.Pt(15, 15)
 	var secrets [2]*server.SecretWall
@@ -56,13 +67,14 @@ func TestWallCollisionUsesMovingWorld_548100(t *testing.T) {
 	for _, fixture := range []struct {
 		name    string
 		kind    server.ShapeKind
-		collide func(*server.Object)
+		collide func(*server.Object, *server.Server)
 	}{
 		{"circle", server.ShapeKindCircle, collideCircleWithWall},
 		{"box", server.ShapeKindBox, collideBoxWithWall},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
-			Nox_xxx_allocHitArray_5486D0()
+			hitCount = 0
+			movingWorld.CollisionHits.Reset_5486D0()
 			for i := range secrets {
 				secrets[i].State = server.SecretWallClosed
 			}
@@ -70,9 +82,14 @@ func TestWallCollisionUsesMovingWorld_548100(t *testing.T) {
 			unit.Shape.Box = server.ShapeBox{Width: 16, Height: 16}
 			unit.Shape.Box.Calc()
 			unit.PreviousPosition = types.Ptf(362, 348)
-			fixture.collide(unit)
-			if game5Collisions.head == nil || game5Collisions.head.first != unit {
-				t.Fatal("fixture did not contact a wall")
+			fixture.collide(unit, movingWorld)
+			abiCollisionHits548630.Resolve_548740(nil, nil)
+			if hitCount != 0 {
+				t.Fatal("typed wall contact entered the ABI pool")
+			}
+			movingWorld.CollisionHits.Resolve_548740(nil, nil)
+			if hitCount != 1 {
+				t.Fatalf("wall contacts = %d, want 1", hitCount)
 			}
 			if secrets[0].State != server.SecretWallOpening || secrets[1].State != server.SecretWallClosed {
 				t.Errorf("moving world's wall state=%d, unrelated world's wall state=%d", secrets[0].State, secrets[1].State)

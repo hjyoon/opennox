@@ -35497,6 +35497,13 @@
       "purpose": "hash a collision by the first net code and optional object second net code, reject either ordering already present in the bucket, then allocate and prepend the exact first/second/normal hit record through the allocator-reset boundary"
     },
     {
+      "name": "resetCollisionHits_5486D0",
+      "address": "0x005486D0",
+      "size": 104,
+      "sha256": "4069bb17fe9836902aa831035febbd6cdc47c3f9b4dd8f841f7af7a35a8ebaec",
+      "purpose": "Allocate 1,024 records on first use and reset the original collision buckets, record pool and head."
+    },
+    {
       "name": "nox_xxx_collide_548740",
       "address": "0x00548740",
       "size": 240,

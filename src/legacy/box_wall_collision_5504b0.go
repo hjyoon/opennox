@@ -8,5 +8,5 @@ import "C"
 
 //export sub_5504B0_go
 func sub_5504B0_go(obj *nox_object_t) {
-	collideBoxWithWall(asObjectS(obj))
+	collideBoxWithWall(asObjectS(obj), nil)
 }

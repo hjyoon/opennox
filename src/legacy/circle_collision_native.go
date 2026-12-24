@@ -16,22 +16,22 @@ import (
 
 //export sub_54A990_go
 func sub_54A990_go(center *C.float2, radius C.float, box *nox_object_t, normal *C.float2) C.double {
-	return C.double(server.CircleBoxGeometry54A990(*(*types.Pointf)(unsafe.Pointer(center)), float32(radius), asObjectS(box), (*types.Pointf)(unsafe.Pointer(normal)), func() types.Pointf { return circleCollisionDirection550D00(true) }))
+	return C.double(server.CircleBoxGeometry54A990(*(*types.Pointf)(unsafe.Pointer(center)), float32(radius), asObjectS(box), (*types.Pointf)(unsafe.Pointer(normal)), func() types.Pointf { return circleCollisionDirection550D00(true, nil) }))
 }
 
 //export sub_54AD50_go
 func sub_54AD50_go(circle, box *nox_object_t, moveBox C.int) {
-	collideCircleWithBox(asObjectS(circle), asObjectS(box), int32(moveBox))
+	collideCircleWithBox(asObjectS(circle), asObjectS(box), int32(moveBox), nil)
 }
 
 //export nox_xxx_collisionCheckCircleCircle_550D00_go
 func nox_xxx_collisionCheckCircleCircle_550D00_go(moving, candidate *nox_object_t) {
-	collideCircles(asObjectS(moving), asObjectS(candidate))
+	collideCircles(asObjectS(moving), asObjectS(candidate), nil)
 }
 
 //export sub_54FEF0_go
 func sub_54FEF0_go(circle *nox_object_t) {
-	collideCircleWithWall(asObjectS(circle))
+	collideCircleWithWall(asObjectS(circle), nil)
 }
 
 //export sub_54FFC0_go

@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"unsafe"
@@ -71,11 +72,15 @@ func TestPrepareObjectCollisionReadsLiveBounds_5481C0(t *testing.T) {
 		return bridge
 	}
 
-	prepareObjectCollision5481C0(moving)
 	var contacts []uint32
-	for hit := game5Collisions.head; hit != nil; hit = hit.allNext {
-		contacts = append(contacts, hit.first.NetCode)
-	}
+	server.RegisterObjectCollideGo(fmt.Sprintf("legacy preparation fixture %p", collide), collide,
+		func(first, peer *server.Object, _ unsafe.Pointer) {
+			if peer == moving {
+				contacts = append(contacts, first.NetCode)
+			}
+		}, 0)
+	prepareObjectCollision5481C0(moving)
+	abiCollisionHits548630.Resolve_548740(func(_, _ *server.Object) {}, func(_ *server.Object) {})
 	if want := []uint32{laterInCell.NetCode, near.NetCode}; !slices.Equal(contacts, want) {
 		t.Fatalf("collision records = %v, want live bounds in the original cells %v", contacts, want)
 	}

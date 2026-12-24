@@ -187,7 +187,7 @@ func (s *Server) updateWorldObjects_51B100() {
 // resolveQueuedObjectCollisions_511850 integrates velocity and doors in five
 // substeps, then drains the collision queue. GAME.EXE PE32 offset 0x111850.
 func (s *Server) resolveQueuedObjectCollisions_511850() {
-	legacy.Nox_xxx_allocHitArray_5486D0()
+	s.CollisionHits.Reset_5486D0()
 	for range 5 {
 		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2, s.springs.Update, s.reindexObjectAfterMovement_517970)
 		s.DoorSwings.Apply_548B60()
@@ -198,7 +198,7 @@ func (s *Server) resolveQueuedObjectCollisions_511850() {
 			s.Objs.AddToUpdatable(obj)
 		}
 	}
-	legacy.Nox_xxx_collide_548740()
+	s.CollisionHits.Resolve_548740(s.CollisionEnchant4FDF90, legacy.QueueObjectCollision_537610)
 }
 
 // commitUnitMovementAndTickStatuses_51B43F walks the updatable list after
@@ -1248,7 +1248,7 @@ func (s *Server) clearDepartingMapServices_4D14DD() {
 	s.Walls.ClearSecret_410730()
 	s.Walls.ClearBreakable()
 	s.DeleteMapWaypoints_579DD0()
-	legacy.ResetMapCollisionHits_511840()
+	s.CollisionHits.Reset_5486D0() // GAME.EXE 00511840 tail-jumps to 005486D0.
 	legacy.ClearObjectDecayQueue_5117B0()
 	s.springs.Reset()
 	s.Map.Debug.Reset()

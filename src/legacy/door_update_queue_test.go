@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"fmt"
 	"math"
 	"testing"
 	"unsafe"
@@ -37,16 +38,25 @@ func TestDoorContactQueuesOriginalSwing_548B60(t *testing.T) {
 			circle.Shape.Kind = server.ShapeKindCircle
 			circle.Shape.Circle.Radius = 1.1
 			wakeCount := 0
+			hitCount := 0
+			circle.Collide = unsafe.Pointer(new(byte))
+			server.RegisterObjectCollideGo(fmt.Sprintf("door hinge fixture %p", circle.Collide), circle.Collide,
+				func(first, second *server.Object, _ unsafe.Pointer) {
+					if first != circle || second != door {
+						t.Fatalf("hinge hit = (%p, %p), want (%p, %p)", first, second, circle, door)
+					}
+					hitCount++
+				}, 0)
 
-			world.DoorCircleCollision5488B0(door, circle, 0, nil, addPairCollision, func(obj *server.Object) {
+			world.DoorCircleCollision5488B0(door, circle, 0, nil, abiCollisionHits548630.AddPair, func(obj *server.Object) {
 				if obj != door {
 					t.Fatalf("woke %p, want door %p", obj, door)
 				}
 				wakeCount++
 			}, queueDoorUpdate_548830)
 
-			hit := game5Collisions.head
-			if hit == nil || hit.first != circle || hit.peer != door || wakeCount != 1 || world.Objs.UpdatableList != door {
+			abiCollisionHits548630.Resolve_548740(func(_, _ *server.Object) {}, func(_ *server.Object) {})
+			if hitCount != 1 || wakeCount != 1 || world.Objs.UpdatableList != door {
 				t.Fatalf("hinge contact missed its collision, wake or update registration")
 			}
 			if got := math.Float32bits(update.AngularVelocity); got != tc.massBits || update.Queued != 1 || update.LastMoveFrame != 120 {

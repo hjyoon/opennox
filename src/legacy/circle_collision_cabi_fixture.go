@@ -13,10 +13,8 @@ import (
 )
 
 func circleCollisionCABIReleaseFixturePool() {
-	if game5Collisions.records != nil {
-		C.nox_xxx_allocHitArray_5486D0()
-		game5Collisions = collisionRecordPool{}
-	}
+	abiCollisionHits548630 = server.CollisionHits548630{}
+	resetCollisionABISlots_5486D0()
 }
 
 func circleGeometryCABI54A990(center types.Pointf, radius float32, box *server.Object, normal *types.Pointf) float64 {

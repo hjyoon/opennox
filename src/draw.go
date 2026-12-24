@@ -519,8 +519,8 @@ var (
 )
 
 var (
-	vampirismGlowColor_6E0098  = noxcolor.RGB5551Color(255, 0, 255)   // GAME.EXE 00475232 stores the glow color.
-	vampirismSparkColor_6E0088 = noxcolor.RGB5551Color(255, 180, 255) // GAME.EXE 0047523F stores the spark color.
+	vampirismGlowColor_6E0098  = noxcolor.RGB5551Color(255, 0, 255)             // GAME.EXE 00475232 stores the glow color.
+	vampirismSparkColor_6E0088 = noxcolor.RGB5551Color(255, 180, 255).Color32() // GAME.EXE 0047523F stores the spark color word.
 )
 
 // drawCreatureBackEffects_4746C0 renders anchoring, movement and the parts of
@@ -717,16 +717,23 @@ func (c *Client) spawnInfravisionBubble_475109(drawable *client.Drawable) {
 // creature's screen position. GAME.EXE PE32 file offset 0x07524E.
 func (c *Client) drawVampirismSparks_47524E(viewport *noxrender.Viewport, drawable *client.Drawable) {
 	screen := viewport.ToScreenPos(drawable.Pos())
-	spread := int(server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius))
-	creatureHeight := int(server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax()))
+	spread := server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius)
+	creatureHeight := server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax())
+	random := c.srv.Rand.Other
 	for range 10 {
-		pointSize := c.srv.Rand.Other.Int(1, 2)
-		xOffset := c.srv.Rand.Other.Int(-spread, spread)
-		yOffset := c.srv.Rand.Other.Int(-10-creatureHeight, 0)
-		position := screen.Add(image.Pt(xOffset, yOffset+drawable.Z()))
-		glowSpread := c.srv.Rand.Other.Int(3, 4)
+		pointSize := random.Int(1, 2)
+		// 00415FF0 computes the width of the inclusive range in a DWORD.
+		xOffset := int32(random.Int(0, int(2*spread))) - spread
+		yOffset := int32(random.Int(int(-10-creatureHeight), 0))
+		position := image.Pt(
+			int(int32(screen.X)+xOffset),
+			int(int32(screen.Y)+yOffset+int32(drawable.Z())),
+		)
+		glowSpread := random.Int(3, 4)
 		c.r.DrawGlow_4B6720(position, vampirismGlowColor_6E0098, pointSize+glowSpread, pointSize+2)
-		c.r.DrawPoint(position, pointSize, vampirismSparkColor_6E0088)
+		sparkColor := vampirismSparkColor_6E0088
+		c.r.Data().SetColor2Packed(sparkColor)
+		c.r.DrawPointPacked(position, pointSize, sparkColor)
 	}
 }
 

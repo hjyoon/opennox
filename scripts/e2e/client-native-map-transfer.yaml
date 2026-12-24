@@ -25,7 +25,7 @@ steps:
     y: 264
     name: open multiplayer
   - action: wait
-    dt: 700
+    dt: 1800
     name: wait for native server discovery
   - action: click
     x: 432
@@ -36,7 +36,7 @@ steps:
     name: wait for server popup
   - action: click
     x: 448
-    y: 232
+    y: 256
     name: join actual local dedicated server
   - action: wait
     dt: 400

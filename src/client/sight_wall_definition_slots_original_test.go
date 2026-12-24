@@ -42,6 +42,16 @@ func TestSightWallDefinitionSlotsAgainstGAMEEXE(t *testing.T) {
 	if len(cases) != 8 {
 		t.Fatalf("native wall sight samples = %d, want 8", len(cases))
 	}
+	// GAME.EXE 0049636A uses an unsigned byte to select the segment mask.
+	// The pending span list visits the emitted segments in reverse order.
+	cases = append(cases, sightWallDefinitionSlotCase{
+		Name:        "wall direction with high bit",
+		Flags:       server.WallDefBlocksSight,
+		Orientation: 0x80,
+		Center:      [2]int{274, 283},
+		Grid:        [2]int{14, 14},
+		Occluders:   [][3]int{{14, 14, 4}, {14, 14, 1}},
+	})
 	world := server.New(nil, nil, strman.New())
 	t.Cleanup(world.Close)
 	if world.Walls.InitHigh() == 0 {

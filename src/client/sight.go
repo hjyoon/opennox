@@ -12,14 +12,12 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-// TODO: remove references to memmap
 
 const (
 	sightFullTurn    = 75000
@@ -40,6 +38,7 @@ const (
 	sightSlopeToRatio_583B38   = 0.001
 	sightRadiansToAngle_583B30 = 0x1.7504f69421993p+13
 	sightBoxSideScale_583A18   = 0x1.6a0902p-1
+	sightWallRoundDown_583B40  = -0.5
 )
 
 type sightAngle int32
@@ -349,10 +348,6 @@ func (c *clientSight) resetSightFrame_496157(viewport *noxrender.Viewport) {
 	c.sightViewCenter_6FD938.Y = viewport.World.Min.Y + viewport.Size.Y/2 + viewport.CameraShakeY
 }
 
-// sightWallSegmentMasksOffset_5AE7E4 locates the per-orientation byte mask.
-// GAME.EXE reads the table at PE32 file offset 0x096375.
-const sightWallSegmentMasksOffset_5AE7E4 = 0x5AE7E4 - 0x587000
-
 // collectSightWalls_496150 visits one parity of wall cells on each row.
 // GAME.EXE PE32 file offsets 0x096224 through 0x0963FE.
 func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, world *server.Server, queueWall func(w *server.Wall)) {
@@ -415,7 +410,7 @@ func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, wor
 				} else if wallOrientation == 1 {
 					c.addWallOccluder_497C40(gridX, gridY, 6)
 				} else {
-					wallSegmentMask := memmap.Uint8(0x587000, sightWallSegmentMasksOffset_5AE7E4+uintptr(wallOrientation))
+					wallSegmentMask := blobdata.SightWallSegmentMask_5AE7E4(byte(wallOrientation))
 					if wallSegmentMask&2 != 0 {
 						c.addWallOccluder_497C40(gridX, gridY, 2)
 					}
@@ -1398,7 +1393,7 @@ func intersectNegativeSlopeWall_4CAA90(cellOrigin ntype.Point32, viewRay types.R
 	whole := float64(float32(wholeX))
 	intersection.X = float32(whole)
 	if float64(fraction) <= 0.5 {
-		if float64(fraction) < memmap.Float64(0x581450, 9968) {
+		if float64(fraction) < sightWallRoundDown_583B40 {
 			intersection.X = float32(whole - 1.0)
 		}
 	} else {
@@ -1551,7 +1546,7 @@ func intersectPositiveSlopeWall_4CAC30(cellOrigin ntype.Point32, viewRay types.R
 	whole := float64(float32(wholeX))
 	intersection.X = float32(whole)
 	if float64(fraction) <= 0.5 {
-		if float64(fraction) < memmap.Float64(0x581450, 9968) {
+		if float64(fraction) < sightWallRoundDown_583B40 {
 			intersection.X = float32(whole - 1.0)
 		}
 	} else {

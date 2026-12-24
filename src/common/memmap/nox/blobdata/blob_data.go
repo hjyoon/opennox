@@ -22,6 +22,12 @@ func Direction16_5B5E58(angle byte) (x, y int32) {
 	return int32(binary.LittleEndian.Uint32(pair)), int32(binary.LittleEndian.Uint32(pair[4:]))
 }
 
+// SightWallSegmentMask_5AE7E4 reads the static byte indexed at GAME.EXE 00496375.
+func SightWallSegmentMask_5AE7E4(orientation byte) byte {
+	const tableOffset = 0x5AE7E4 - 0x587000
+	return data587000[tableOffset+int(orientation)]
+}
+
 func InitData() {
 	memmap.ResetPointerSlots()
 	if n := copy(memmap.BlobByAddr(0x581450).Data, data581450); n != len(data581450) {

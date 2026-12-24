@@ -5,9 +5,7 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "unsafe"
 
 //export sub_4D6880
 func sub_4D6880(recipient C.int, ready C.int) C.int {
@@ -16,12 +14,12 @@ func sub_4D6880(recipient C.int, ready C.int) C.int {
 
 //export sub_4D6940
 func sub_4D6940() *C.char {
-	return (*C.char)(memmap.PtrOff(0x973F18, questStageFirstNameOffset))
+	return (*C.char)(unsafe.Pointer(CurrentMapMetadata_974880().questGraphicsName()))
 }
 
 //export sub_4D6950
 func sub_4D6950() *C.char {
-	return (*C.char)(memmap.PtrOff(0x973F18, questStageSecondNameOffset))
+	return (*C.char)(unsafe.Pointer(CurrentMapMetadata_974880().questIntroName()))
 }
 
 //export nox_game_sendQuestStage_4D6960

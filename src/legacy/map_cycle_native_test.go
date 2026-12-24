@@ -3,6 +3,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,7 +12,6 @@ import (
 
 	"github.com/opennox/libs/datapath"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -26,12 +26,14 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mapFlags := memmap.PtrUint32(0x973f18, MapMetadataModeFlagsOffset_974DF0)
-	oldRotation, oldMapFlags := mapRotation, *mapFlags
+	metadata := CurrentMapMetadata_974880()
+	mapFlags := metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:]
+	oldRotation, oldMapFlags := mapRotation, metadata.ModeFlags()
 	oldEntries := slices.Clone(mapCycleEntries_749B20)
 	oldGameFlags := noxflags.GetGame()
 	t.Cleanup(func() {
-		mapRotation, *mapFlags = oldRotation, oldMapFlags
+		mapRotation = oldRotation
+		binary.LittleEndian.PutUint32(mapFlags, oldMapFlags)
 		copy(mapCycleEntries_749B20, oldEntries)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGameFlags)
@@ -45,9 +47,9 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		visits = append(visits, name)
 		switch name {
 		case "Good":
-			*mapFlags = uint32(noxflags.GameModeArena)
+			binary.LittleEndian.PutUint32(mapFlags, uint32(noxflags.GameModeArena))
 		case "Wrong", "Other", "Final":
-			*mapFlags = uint32(noxflags.GameModeCTF)
+			binary.LittleEndian.PutUint32(mapFlags, uint32(noxflags.GameModeCTF))
 		default:
 			return os.ErrNotExist
 		}

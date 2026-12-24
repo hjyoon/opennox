@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"fmt"
 	"os"
 	"os/exec"
@@ -13,7 +14,6 @@ import (
 	"github.com/opennox/libs/maps"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -128,7 +128,7 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 		if got := uint32(legacy.QuestDefaultItemFlags_4CFE00()); got != uint32(wantQuestDefaultItemFlags) {
 			t.Errorf("quest default item flags at transfer abort = %#x, want %#x", got, wantQuestDefaultItemFlags)
 		}
-		if got := memmap.Uint32(0x973F18, 0x974DF0-0x973F18); got != uint32(tc.mode) {
+		if got := legacy.CurrentMapMetadata_974880().ModeFlags(); got != uint32(tc.mode) {
 			t.Errorf("restored MapInfo flags at transfer abort = %#x, want %#x", got, tc.mode)
 		}
 	})
@@ -182,7 +182,8 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 func writeMapLoadCompanionFixture(t *testing.T, tc mapLoadCompanionCase) {
 	t.Helper()
 	if strings.HasPrefix(tc.mapName, "#") {
-		*memmap.PtrUint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) = uint32(tc.mode)
+		metadata := legacy.CurrentMapMetadata_974880()
+		binary.LittleEndian.PutUint32(metadata[legacy.MapMetadataModeFlagsFieldOffset_4CFFA4:], uint32(tc.mode))
 		return
 	}
 	if tc.missingMetadata {

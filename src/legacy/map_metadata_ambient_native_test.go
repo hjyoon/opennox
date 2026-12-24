@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -12,18 +13,30 @@ import (
 )
 
 func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
-	metadata := (*[0x5B8]byte)(memmap.Slice(0x973F18, 0x974880-0x973F18))
+	metadata := CurrentMapMetadata_974880()
 	fallback1, fallback2 := memmap.PtrUint8(0x5D4594, 741376), memmap.PtrUint8(0x5D4594, 741380)
 	original, old1, old2 := *metadata, *fallback1, *fallback2
 	t.Cleanup(func() { *metadata, *fallback1, *fallback2 = original, old1, old2 })
 	*fallback1, *fallback2 = 'I', 'G'
-	for _, version := range []uint16{0, 1, 2, 3} {
+	for _, test := range []struct {
+		version        uint16
+		intro, graphic string
+	}{
+		{version: 0},
+		{version: 1},
+		{version: 2},
+		{version: 3, intro: "QuestIntro", graphic: "QuestGraphics"},
+		{version: 3, intro: strings.Repeat("i", 32), graphic: strings.Repeat("g", 32)},
+		{version: 0x8000},
+		{version: 0xFFFF},
+	} {
 		for i := range metadata {
 			metadata[i] = 0x93
 		}
 		metadata[0x5B6], metadata[0x5B7] = 0xA4, 0x5C
 		want := *metadata
-		wire := binary.LittleEndian.AppendUint16(nil, version)
+		version := int16(test.version)
+		wire := binary.LittleEndian.AppendUint16(nil, test.version)
 		if version >= 1 {
 			for i := range want[:1396] {
 				want[i] = byte(i % 251)
@@ -40,8 +53,8 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 				offset int
 				value  string
 			}{
-				{1398, "QuestIntro"},
-				{1430, "QuestGraphics"},
+				{1398, test.intro},
+				{1430, test.graphic},
 			} {
 				wire = append(wire, byte(len(f.value)))
 				wire = append(wire, f.value...)
@@ -93,5 +106,38 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 		if !bytes.Equal(got, wire) {
 			t.Fatal("map metadata version 3 did not round-trip byte-for-byte")
 		}
+	}
+}
+
+func TestMapMetadataFailedNameReadKeepsCurrentRecord(t *testing.T) {
+	metadata := CurrentMapMetadata_974880()
+	previous := *metadata
+	t.Cleanup(func() { *metadata = previous })
+	known := MapMetadataRecord{0: 'M', 1392: 4, 1462: 0x55, 1463: 0x33}
+	*metadata = known
+	prefix := binary.LittleEndian.AppendUint16(nil, 3)
+	prefix = append(prefix, make([]byte, 1396)...)
+	prefix = append(prefix, 2, 'O', 'K')
+	for _, test := range []struct {
+		name    string
+		graphic []byte
+	}{
+		{"oversize", []byte{33}},
+		{"truncated", []byte{2, 'x'}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "metadata.mapinfo")
+			if err := os.WriteFile(path, append(bytes.Clone(prefix), test.graphic...), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cf.Close()
+			if err := mapRWMetadata(cf); err == nil || *metadata != known {
+				t.Fatalf("MapInfo read returned %v, record modified = %t", err, *metadata != known)
+			}
+		})
 	}
 }

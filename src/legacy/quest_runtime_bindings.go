@@ -49,17 +49,6 @@ func ResetAllQuestStats_4D60B0() {
 	resetQuestPlayers4D60B0()
 }
 
-const (
-	questStageFirstNameOffset  = 3838
-	questStageSecondNameOffset = 3806
-)
-
-func writeQuestStageName(dst []byte, offset uintptr) {
-	currentMapFilenamePtr_409B30()
-	source := memmap.Slice(0x973F18, offset)[:len(dst)]
-	alloc.StrCopyZero(dst, alloc.GoStringS(source))
-}
-
 func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	packet := [69]byte{byte(netmsg.MSG_GAUNTLET), kind}
 	if ready {
@@ -69,8 +58,9 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 		packet[4] |= 2
 	}
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))
-	writeQuestStageName(packet[5:37], questStageFirstNameOffset)
-	writeQuestStageName(packet[37:69], questStageSecondNameOffset)
+	metadata := CurrentMapMetadata_974880()
+	alloc.StrCopyZeroS(packet[5:37], metadata.questGraphicsName()[:])
+	alloc.StrCopyZeroS(packet[37:69], metadata.questIntroName()[:])
 	return enqueueImportantPacket_4E5030(recipient, packet[:], nil, 1, server.ImportantPacketSequenced)
 }
 

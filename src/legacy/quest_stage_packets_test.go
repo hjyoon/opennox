@@ -3,23 +3,19 @@
 package legacy
 
 import (
-	"bytes"
 	"testing"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func TestQuestStagePacketsRetainNamesFlagsAndStorage(t *testing.T) {
 	objectStatusTestServer(t, 2)
 	setImportantRecipientMaskC(1 << 6)
-	firstName := memmap.Slice(0x973F18, questStageFirstNameOffset)[:32]
-	secondName := memmap.Slice(0x973F18, questStageSecondNameOffset)[:32]
-	firstSaved, secondSaved := bytes.Clone(firstName), bytes.Clone(secondName)
+	metadata := CurrentMapMetadata_974880()
+	firstName, secondName := metadata[0x596:0x5B6], metadata[0x576:0x596]
+	previousMetadata := *metadata
 	oldStage, oldComplete := nox_game_getQuestStage_4E3CC0(), sub_51A950()
 	t.Cleanup(func() {
-		copy(firstName, firstSaved)
-		copy(secondName, secondSaved)
+		*metadata = previousMetadata
 		nox_game_setQuestStage_4E3CD0(oldStage)
 		sub_51A940(oldComplete)
 	})

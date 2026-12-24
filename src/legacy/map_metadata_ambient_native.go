@@ -12,33 +12,41 @@ import (
 )
 
 const (
-	MapMetadataOffset_974880                 = 0x974880 - 0x973F18
 	MapMetadataModeFlagsFieldOffset_4CFFA4   = 0x570
 	mapMetadataMinPlayersFieldOffset         = 0x574
 	mapMetadataMaxPlayersFieldOffset         = 0x575
 	mapMetadataQuestIntroFieldOffset         = 0x576 // 00974DF6, PE32 file offset 0x2A824.
 	mapMetadataQuestGraphicsFieldOffset      = 0x596 // 00974E16, PE32 file offset 0x2A868.
 	mapMetadataQuestNameSize                 = 32
-	mapMetadataFieldsSize                    = mapMetadataQuestGraphicsFieldOffset + mapMetadataQuestNameSize
-	MapMetadataModeFlagsOffset_974DF0        = MapMetadataOffset_974880 + MapMetadataModeFlagsFieldOffset_4CFFA4
-	MapMetadataMinPlayersOffset_974DF4       = MapMetadataOffset_974880 + mapMetadataMinPlayersFieldOffset
-	MapMetadataMaxPlayersOffset_974DF5       = MapMetadataOffset_974880 + mapMetadataMaxPlayersFieldOffset
+	mapMetadataGraphicsTerminator_974E36     = mapMetadataQuestGraphicsFieldOffset + mapMetadataQuestNameSize
 	mapMetadataIntroFallbackOffset_689594    = 0x689594 - 0x5D4594
 	mapMetadataGraphicsFallbackOffset_689598 = 0x689598 - 0x5D4594
 )
 
 // MapMetadataRecord is MapInfo at GAME.EXE 00974880. The switch at 004D2450
 // copies 0x16E DWORDs at PE32 file offsets 0xD2473 and 0xD24D5.
-// The MapInfo parser at 0042A6E0 uses fields through +0x5B5 before the padding.
+// The MapInfo parser at 0042A6E0 uses the first padding byte for the terminator
+// of a 32-byte Quest graphics name.
 type MapMetadataRecord [0x5B8]byte
 
+// The C name getters return writable addresses inside this record.
+var currentMapMetadata_974880, _ = alloc.New(MapMetadataRecord{})
+
 func CurrentMapMetadata_974880() *MapMetadataRecord {
-	return (*MapMetadataRecord)(memmap.Slice(0x973F18, MapMetadataOffset_974880))
+	return currentMapMetadata_974880
 }
 
 // ModeFlags reads the DWORD at 00974DF0. GAME.EXE PE32 file offset 0xCFFA4.
 func (metadata *MapMetadataRecord) ModeFlags() uint32 {
 	return binary.LittleEndian.Uint32(metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:])
+}
+
+func (metadata *MapMetadataRecord) questIntroName() *[mapMetadataQuestNameSize]byte {
+	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestIntroFieldOffset:])
+}
+
+func (metadata *MapMetadataRecord) questGraphicsName() *[mapMetadataQuestNameSize]byte {
+	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestGraphicsFieldOffset:])
 }
 
 type mapSectionStream interface {
@@ -58,35 +66,36 @@ func mapSectionTransfer(cf mapSectionStream, field []byte) error {
 	return err
 }
 
-func mapMetadataName(cf *cryptfile.CryptFile, buf []byte) error {
+func mapMetadataName(cf *cryptfile.CryptFile, buf []byte) (int, error) {
 	size, err := cf.ReadWriteU8(byte(alloc.StrLenS(buf)))
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if int(size) > len(buf) {
-		return fmt.Errorf("map quest name has %d bytes, maximum %d", size, len(buf))
+		return 0, fmt.Errorf("map quest name has %d bytes, maximum %d", size, len(buf))
 	}
 	if err := mapSectionTransfer(cf, buf[:size]); err != nil {
-		return err
+		return 0, err
 	}
 	if int(size) < len(buf) {
 		buf[size] = 0
 	}
-	return nil
+	return int(size), nil
 }
 
 func mapRWMetadata(cf *cryptfile.CryptFile) error {
 	if cf == nil {
 		return fmt.Errorf("map metadata requires an open crypt file")
 	}
-	version, err := cf.ReadWriteU16(3)
+	versionWord, err := cf.ReadWriteU16(3)
 	if err != nil {
 		return err
 	}
+	version := int16(versionWord) // GAME.EXE 0042A702 branches on the signed WORD.
 	if version > 3 {
 		return fmt.Errorf("unsupported map metadata version %d", version)
 	}
-	dst := (*[mapMetadataFieldsSize]byte)(CurrentMapMetadata_974880()[:])
+	dst := CurrentMapMetadata_974880()
 	buf := *dst
 	if version >= 1 {
 		offset := 0
@@ -107,13 +116,18 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 		}
 	}
 	if version < 3 {
-		buf[mapMetadataQuestIntroFieldOffset] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
-		buf[mapMetadataQuestGraphicsFieldOffset] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
+		buf.questIntroName()[0] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
+		buf.questGraphicsName()[0] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
 	} else {
-		for _, offset := range [...]int{mapMetadataQuestIntroFieldOffset, mapMetadataQuestGraphicsFieldOffset} {
-			if err := mapMetadataName(cf, buf[offset:offset+mapMetadataQuestNameSize]); err != nil {
-				return err
-			}
+		if _, err := mapMetadataName(cf, buf.questIntroName()[:]); err != nil {
+			return err
+		}
+		graphicsLength, err := mapMetadataName(cf, buf.questGraphicsName()[:])
+		if err != nil {
+			return err
+		}
+		if graphicsLength == mapMetadataQuestNameSize {
+			buf[mapMetadataGraphicsTerminator_974E36] = 0
 		}
 	}
 	*dst = buf

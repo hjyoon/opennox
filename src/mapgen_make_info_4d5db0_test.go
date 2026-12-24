@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
@@ -22,16 +23,16 @@ func mapgenInfoString4D5DB0(data []byte, off, size int) string {
 }
 
 func TestMapgenMakeInfo4D5DB0PreservesNativeBuffer(t *testing.T) {
-	const recordSize = 0x5B8
-	data := memmap.Slice(0x973F18, legacy.MapMetadataOffset_974880)[:recordSize]
-	address := uintptr(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
+	metadata := legacy.CurrentMapMetadata_974880()
+	data := metadata[:]
+	address := uintptr(unsafe.Pointer(metadata))
 	if strconv.IntSize == 64 && address <= math.MaxUint32 {
 		t.Fatalf("map info source address = %#x, want address above PE32 range", address)
 	}
-	saved := bytes.Clone(data)
-	t.Cleanup(func() { copy(data, saved) })
+	saved := *metadata
+	t.Cleanup(func() { *metadata = saved })
 	clear(data)
-	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
+	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(metadata))
 
 	for _, tc := range []struct {
 		off  int

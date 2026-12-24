@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -34,8 +35,13 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 		}
 	})
 	datapath.SetData(t.TempDir())
-	writeCatalogTestMap(t, "current", &maps.MapInfo{Format: 2, Flags: uint32(mapModeQuest)})
-	writeCatalogTestMap(t, "war01a", &maps.MapInfo{Format: 2, Flags: uint32(mapModeCampaign)})
+	writeCatalogTestMap(t, "current", &maps.MapInfo{
+		Format: 3, Flags: uint32(mapModeQuest), QuestIntro: "CurrentIntro", QuestGraphics: "CurrentArt",
+	})
+	writeCatalogTestMap(t, "war01a", &maps.MapInfo{
+		Format: 3, Flags: uint32(mapModeCampaign), QuestIntro: "NextIntro", QuestGraphics: strings.Repeat("g", 32),
+	})
+	metadata[0x5B6], metadata[0x5B7] = 0xA4, 0x5C
 	legacy.SetCurrentMapFilename_409D70("current.map")
 	if err := readNamedMapMetadata_4CFE10("current"); err != nil {
 		t.Fatal(err)

@@ -134,9 +134,18 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 	return nil
 }
 
-func ambientMapColor() *[3]uint32 {
-	return memmap.PtrT[[3]uint32](0x587000, 0x5A9BD8-0x587000)
-}
+var initialMapAmbientColor = [3]uint32{25, 25, 25} // GAME.EXE 005A9BD8–005A9BE0.
+
+var mapAmbientColor_5A9BD8 = func() *[3]uint32 {
+	color, _ := alloc.New([3]uint32{})
+	*color = initialMapAmbientColor
+	return color
+}()
+
+func ambientMapColor() *[3]uint32 { return mapAmbientColor_5A9BD8 }
+
+// MapAmbientColor_469BB0 returns the three channels used outside map polygons.
+func MapAmbientColor_469BB0() [3]uint32 { return *ambientMapColor() }
 
 // SetMapAmbientColor_469B90 stores the three channels at GAME.EXE 005A9BD8.
 func SetMapAmbientColor_469B90(rgb [3]uint32) {
@@ -156,7 +165,7 @@ func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
 	}
 	var color [3]uint32
 	if !cf.ReadOnly() {
-		color = *ambientMapColor()
+		color = MapAmbientColor_469BB0()
 	}
 	for i, intensity := range color {
 		value, err := cf.ReadWriteU32(intensity)

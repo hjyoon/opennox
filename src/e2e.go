@@ -3748,9 +3748,8 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 			return
 		}
 		ambient := oldLight
-		ambient.R = int(*memmap.PtrUint32(0x587000, 142296))
-		ambient.G = int(*memmap.PtrUint32(0x587000, 142300))
-		ambient.B = int(*memmap.PtrUint32(0x587000, 142304))
+		mapAmbient := legacy.MapAmbientColor_469BB0()
+		ambient.R, ambient.G, ambient.B = int(mapAmbient[0]), int(mapAmbient[1]), int(mapAmbient[2])
 		if player.LocalPolygonID() != 0 || player.AudioZone() != 1 || noxClient.R2().Data().GetLightColor() != ambient {
 			e2eError(fmt.Errorf("polygon client exit failed: id=%d/0 zone=%d/1 light=%+v/%+v point=%v",
 				player.LocalPolygonID(), player.AudioZone(), noxClient.R2().Data().GetLightColor(), ambient, outside))

@@ -4,6 +4,7 @@ import "github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 
 func InitBlobData() {
 	questMapHistoryLastIndex_5B5D88 = questMapInitialLastIndex
+	SetMapAmbientColor_469B90(initialMapAmbientColor)
 	blobdata.Init(&blobdata.Ptrs{
 		QuickbarDataSlot_5A7968:        &worldOwnerStorage.quickbarData_5A7968,
 		AudioRuntimeStateSlot_5ACE08:   &audioPointers.audioRuntimeState_5ACE08,

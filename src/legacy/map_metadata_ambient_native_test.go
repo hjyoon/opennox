@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
@@ -106,6 +108,85 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 		if !bytes.Equal(got, wire) {
 			t.Fatal("map metadata version 3 did not round-trip byte-for-byte")
 		}
+	}
+}
+
+type ambientMapTestClient struct {
+	Client
+	renderer *ambientMapTestRender
+}
+
+func (c ambientMapTestClient) R2() Render2 { return c.renderer }
+
+type ambientMapTestRender struct {
+	Render2
+	data noxrender.RenderData
+}
+
+func (r *ambientMapTestRender) Data() *noxrender.RenderData { return &r.data }
+
+func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
+	oldColor, oldGame, oldClient := MapAmbientColor_469BB0(), noxflags.GetGame(), GetClient
+	t.Cleanup(func() {
+		SetMapAmbientColor_469B90(oldColor)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldGame)
+		GetClient = oldClient
+	})
+	renderer := new(ambientMapTestRender)
+	GetClient = func() Client { return ambientMapTestClient{renderer: renderer} }
+	color := [3]uint32{37, 11, 203}
+	wantWire := binary.LittleEndian.AppendUint16(nil, 1)
+	for _, channel := range color {
+		wantWire = binary.LittleEndian.AppendUint32(wantWire, channel)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "ambient.mapsection")
+	if err := os.WriteFile(path, wantWire, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name  string
+		flags noxflags.GameFlag
+		light noxrender.RGB
+	}{
+		{"host", noxflags.GameHost, noxrender.RGB{R: 7}},
+		{"client", noxflags.GameClient, noxrender.RGB{R: 37, G: 11, B: 203}},
+		{"editor", noxflags.GameMapEditor, noxrender.RGB{R: 37, G: 11, B: 203}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			noxflags.ResetGame()
+			noxflags.SetGame(test.flags)
+			renderer.data.SetLightColor(noxrender.RGB{R: 7})
+			SetMapAmbientColor_469B90(initialMapAmbientColor)
+			cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cf.Close()
+			if err := mapRWAmbientColor(cf); err != nil {
+				t.Fatal(err)
+			}
+			if got := MapAmbientColor_469BB0(); got != color {
+				t.Fatalf("map ambient color = %v, want %v", got, color)
+			}
+			if got := renderer.data.GetLightColor(); got != test.light {
+				t.Fatalf("render light = %+v, want %+v", got, test.light)
+			}
+		})
+	}
+	path = filepath.Join(dir, "saved.mapsection")
+	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeErr := mapRWAmbientColor(cf)
+	closeErr := cf.Close()
+	if writeErr != nil || closeErr != nil {
+		t.Fatalf("ambient section write = %v, close = %v", writeErr, closeErr)
+	}
+	if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, wantWire) {
+		t.Fatalf("ambient section = %x (%v), want %x", got, err, wantWire)
 	}
 }
 

@@ -8,12 +8,13 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/internal/porttest"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestObjectsVelocityOriginalNativeC5118A0(t *testing.T) {
 	porttest.RunVelocityOriginal5118A0(t, "../server/testdata/objects_velocity_original_5118a0.json", func(s *porttest.VelocityScene5118A0) int32 {
 		old := objectsVelocityRuntime5118A0
-		objectsVelocityRuntime5118A0 = s.Runtime
+		objectsVelocityRuntime5118A0 = func(*server.Server) server.ObjectsVelocityRuntime5118A0 { return s.Runtime() }
 		defer func() { objectsVelocityRuntime5118A0 = old }()
 		return ObjectsVelocityCProbe5118A0(math.Float32frombits(s.Input.Step))
 	})

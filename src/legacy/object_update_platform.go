@@ -35,7 +35,7 @@ var triggerImmediateType53B1B0 = func(o *server.Object) bool {
 	return TriggerImmediateTypeNative53B1B0(o, func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) })
 }
 var switchRawRuntime53B320 = func() server.SwitchUpdateRawRuntime53B320 {
-	return server.SwitchUpdateRawRuntime53B320{NeedSync: (*server.Object).NeedSync, QueueCollision: pendingCollisionEnqueue537610}
+	return server.SwitchUpdateRawRuntime53B320{NeedSync: (*server.Object).NeedSync, QueueCollision: enqueueObjectCollision_537610}
 }
 
 func updateToggle53B060(unit *server.Object) int8 {

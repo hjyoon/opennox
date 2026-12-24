@@ -130,6 +130,7 @@ type serverObjTypes struct {
 		// 0x7535FC. Keep it separate from unitIsGameBall_4E7C30 and every
 		// collision-local GameBall cache below.
 		gameBallReleaseType_7535FC uint32
+		velocityFlameTypes_81B028  [10]uint32 // GAME.EXE 005118A0.
 
 		// GAME.EXE 004FF380 owns two fixed-width type caches at 0x753960 and
 		// 0x753964. A zero Hecubah cache gates initialization of both values;
@@ -226,6 +227,10 @@ func (s *serverObjTypes) IsWallCollisionGameBall_550480(obj *Object) bool {
 		s.fast.wallCollisionGameBall_834B20 = uint32(s.IndByID("GameBall"))
 	}
 	return uint32(obj.TypeInd) == s.fast.wallCollisionGameBall_834B20
+}
+
+func (s *serverObjTypes) VelocityFlameTypes_81B028() *[10]uint32 {
+	return &s.fast.velocityFlameTypes_81B028
 }
 
 func (s *serverObjTypes) CrownID() int {
@@ -632,6 +637,7 @@ func (s *Server) FreeObjectTypes() {
 func (s *serverObjTypes) Free() {
 	s.fast.scorch = scorchTypeCache537BD0{}
 	s.fast.wallCollisionGameBall_834B20 = 0
+	s.fast.velocityFlameTypes_81B028 = [10]uint32{}
 	if s.first == nil && s.byID != nil {
 		return
 	}

@@ -143,11 +143,18 @@ func touchSecretWall548100(grid image.Point, obj *server.Object) {
 }
 
 func prepareObjectCollision5481C0(obj *server.Object) {
+	prepareObjectCollisionInWorld_5481C0(obj, nil)
+}
+
+func prepareObjectCollisionInWorld_5481C0(obj *server.Object, world *server.Server) {
 	obj.ExternalAccel = types.Pointf{}
 	if obj.Flags().HasAny(object.FlagDestroyed | object.FlagNoCollide) {
 		return
 	}
-	GetServer().S().Map.VisitObjectsInBounds_517C10(&obj.CollisionBoundsMin, &obj.CollisionBoundsMax, func(candidate *server.Object) {
+	if world == nil {
+		world = GetServer().S()
+	}
+	world.Map.VisitObjectsInBounds_517C10(&obj.CollisionBoundsMin, &obj.CollisionBoundsMax, func(candidate *server.Object) {
 		dispatchObjectCollision548220(candidate, obj)
 	})
 	if !obj.Flags().Has(object.FlagAllowOverlap) {

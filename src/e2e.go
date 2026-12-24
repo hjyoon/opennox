@@ -1337,7 +1337,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		e2eLog.Printf("LAVA CONTACT ARMED: map=%q tile=6/%q pos=(%.3f,%.3f) player=%p update=%p collide=%p damage=%p health=%d/%d frame=%d flags=%#x->%#x buffs=%#x active=%d queue=%#x->%#x pending=%d tiles=%d/%d",
 			legacy.CurrentMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
 			player.HealthData.Cur, player.HealthData.Max, e2e.lavaFrameBefore, uint32(flagsBefore), uint32(player.ObjFlags),
-			player.Buffs, player.InUpdateList, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
+			player.Buffs, player.InUpdateList, queuedBefore, player.CollisionQueueFlags, bool2int(!noxServer.PendingCollisions.Empty()),
 			legacy.Nox_xxx_tileNFromPoint_411160(player.WorldPosition), legacy.Nox_xxx_tileNFromPoint_411160(player.NextPosition))
 	})
 }
@@ -1355,7 +1355,7 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		newPosBeforeRestore := player.NextPosition
 		flagsBeforeRestore := player.ObjFlags
 		queuedBeforeRestore := player.CollisionQueueFlags
-		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
+		pendingBeforeRestore := bool2int(!noxServer.PendingCollisions.Empty())
 		tilePosBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(posBeforeRestore)
 		tileNewBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(newPosBeforeRestore)
 		update := player.UpdateDataPlayer()
@@ -4176,7 +4176,7 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		e2eLog.Printf("GROUND ITEM LAVA CONTACT ARMED: item=%s object=%p class=%#x damage=%p health=%d/%d frame=%d pos=(%.3f,%.3f) queue=%#x pending=%d tile=%d",
 			e2e.groundItemTypeID, item, uint32(item.ObjClass), item.Damage, item.HealthData.Cur,
 			item.HealthData.Max, e2e.lavaGroundFrame, pos.X, pos.Y, queuedBefore,
-			legacy.PendingCollisionHeadWord_833EB0(), legacy.Nox_xxx_tileNFromPoint_411160(item.WorldPosition))
+			bool2int(!noxServer.PendingCollisions.Empty()), legacy.Nox_xxx_tileNFromPoint_411160(item.WorldPosition))
 		// Weapons have neither Update nor Collide callbacks, so the movement
 		// scheduler does not admit them to its pending-object queue. Exercise
 		// the exact production hit allocator and 00548740 dispatcher directly;
@@ -4200,7 +4200,7 @@ func (sc *e2eScenario) AssertGroundItemLavaDamage(name string) {
 		newPosBeforeRestore := item.NextPosition
 		flagsBeforeRestore := item.ObjFlags
 		queuedBeforeRestore := item.CollisionQueueFlags
-		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
+		pendingBeforeRestore := bool2int(!noxServer.PendingCollisions.Empty())
 		asObjectS(item).SetPos(e2e.lavaGroundOriginalPos)
 		item.NextPosition = e2e.lavaGroundOriginalPos
 		item.PreviousPosition = e2e.lavaGroundOriginalPos

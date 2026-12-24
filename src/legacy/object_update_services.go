@@ -144,7 +144,7 @@ func doorUpdateResult53AC50(door *server.Object) byte {
 		},
 		QueueDoor: queueDoorUpdate_548830,
 		WakeDoor: func(obj *server.Object) byte {
-			return byte(pendingCollisionEnqueue537610(obj))
+			return enqueueObjectCollision_537610(obj)
 		},
 	})
 }

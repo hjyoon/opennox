@@ -9,12 +9,12 @@ import "unsafe"
 
 //export sub_5117F0
 func sub_5117F0(obj *C.nox_object_t) C.char {
-	return C.char(enqueueUnitCollision5117F0(asObjectS(obj)))
+	return C.char(enqueueUnitCollision5117F0(asObjectS(obj), pendingCollisionEnqueue537610))
 }
 
 //export nox_xxx_unit_511810
 func nox_xxx_unit_511810(obj *C.nox_object_t) {
-	RemoveUnitCollision_511810(asObjectS(obj))
+	removeUnitCollisionInWorld_511810(asObjectS(obj), nil)
 }
 
 //export sub_51B860

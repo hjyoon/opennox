@@ -189,11 +189,11 @@ func (s *Server) updateWorldObjects_51B100() {
 func (s *Server) resolveQueuedObjectCollisions_511850() {
 	legacy.Nox_xxx_allocHitArray_5486D0()
 	for range 5 {
-		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2)
+		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2, s.springs.Update, s.reindexObjectAfterMovement_517970)
 		legacy.UpdateQueuedDoors_548B60()
 	}
-	for legacy.PendingCollisionHeadWord_833EB0() != 0 {
-		obj := legacy.PopPendingCollision_537700()
+	for !s.PendingCollisions.Empty() {
+		obj := s.PendingCollisions.Pop()
 		if !obj.Class().Has(object.ClassDoor) {
 			s.Objs.AddToUpdatable(obj)
 		}

@@ -11,6 +11,6 @@ func objectSetOnRuntime4E75B0(obj *server.Object) byte {
 		func(obj *server.Object) {
 			GetServer().S().Audio.EventObj(sound.SoundElevEnable, obj, 0, 0)
 		},
-		pendingCollisionEnqueue537610,
+		enqueueObjectCollision_537610,
 	)
 }

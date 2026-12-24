@@ -158,6 +158,7 @@ func UpdateSecretWallMotion_51B5D8(world *server.Server) {
 	if first == nil {
 		return
 	}
+	queueWorld := world
 	world = mapWallSectionWorld(world)
 	server.UpdateSecretWallMotion_51B5D8(first, server.SecretWallMotionRuntime51B5D8{
 		FPS:             fps,
@@ -165,7 +166,7 @@ func UpdateSecretWallMotion_51B5D8(world *server.Server) {
 		QueueCollisionArea: func(area types.Rectf) {
 			world.Map.EachObjInRect(area, func(obj *server.Object) bool {
 				if obj != nil {
-					pendingCollisionEnqueue537610(obj)
+					enqueuePendingCollisionInWorld_537610(obj, queueWorld)
 				}
 				return true
 			})

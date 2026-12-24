@@ -117,6 +117,7 @@ type Server struct {
 	Rand                     serverRandom
 	Walls                    serverWalls
 	Floor                    worldFloor
+	PendingCollisions        PendingCollisionQueue537580
 	WPs                      serverWaypoints
 	Types                    serverObjTypes
 	Armor                    serverArmor
@@ -196,6 +197,7 @@ func (s *Server) Close() {
 	s.Players.free()
 	s.Teams.free()
 	s.NPCs.Free()
+	s.PendingCollisions = PendingCollisionQueue537580{}
 	s.Objs.FreeObjects()
 	servers.Delete(s.handle)
 }

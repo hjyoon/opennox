@@ -154,7 +154,6 @@ func TestScriptPrefabFilesR318(t *testing.T) {
 	}
 
 	const firstName, secondName = "First%0%13%-29", "Second%1%-91%37"
-	const signedByteMin = 0xffffff80
 	secondCode := []uint32{
 		uint32(asm.OpLoadVarInt), 1, 5,
 		uint32(asm.OpLoadVarString), 1, 127,
@@ -171,11 +170,11 @@ func TestScriptPrefabFilesR318(t *testing.T) {
 	}
 	relocatedCode := []uint32{
 		uint32(asm.OpLoadVarInt), 1, 7,
-		uint32(asm.OpLoadVarString), 1, signedByteMin,
-		uint32(asm.OpPushString), signedByteMin,
-		uint32(asm.OpPushInt), signedByteMin,
+		uint32(asm.OpLoadVarString), 1, 128,
+		uint32(asm.OpPushString), 128,
+		uint32(asm.OpPushInt), 0x180,
 		uint32(asm.OpPushFloat), 0x3fa00000,
-		uint32(asm.OpJumpIf), 0xffffffff,
+		uint32(asm.OpJumpIf), 0xff,
 		uint32(asm.OpCallScript), 3,
 		uint32(asm.OpPushInt), 3,
 		uint32(asm.OpCallBuiltin), uint32(asm.BuiltinSecondTimer),

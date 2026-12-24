@@ -10,22 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-// GAME.EXE 00542904 through 0054292C recognize the builtins whose last operand is a function index.
-func hasTrailingBuiltinCallbackOperand_542904(builtin asm.Builtin) bool {
-	switch builtin {
-	case asm.BuiltinSecondTimer, asm.BuiltinFrameTimer, asm.BuiltinSecondTimerWithArg,
-		asm.BuiltinFrameTimerWithArg, asm.BuiltinSetCallback, asm.BuiltinSetDialog:
-		return true
-	default:
-		return false
-	}
-}
-
-// GAME.EXE 0054297F selects SetDialog for relocation of its opening callback as well.
-func hasDialogStartCallbackOperand_54297F(builtin asm.Builtin) bool {
-	return builtin == asm.BuiltinSetDialog
-}
-
 func (s *noxScript) callBuiltinNative(builtinIndex asm.Builtin) error {
 	var status int
 	if builtinIndex >= 0 && int(builtinIndex) < len(noxScriptBuiltins) && noxScriptBuiltins[builtinIndex] != nil {

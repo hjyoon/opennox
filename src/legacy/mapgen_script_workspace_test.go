@@ -21,13 +21,17 @@ func TestPlacePrefabScriptsKeepsMergesAndOrdinalsInTheirWorlds(t *testing.T) {
 		t.Fatal(err)
 	}
 	oldServer, oldOrdinal := GetServer, legacyWords.mapgenPlacementOrdinal_97CB44
+	counters := legacyScriptMergeCounts()
+	oldGlobals, oldStrings, oldFunctions := *counters.globals, *counters.strings, *counters.functions
 	GetServer = func() Server {
 		t.Fatal("world-owned script placement used the active server")
 		return nil
 	}
 	legacyWords.mapgenPlacementOrdinal_97CB44 = 57
+	*counters.globals, *counters.strings, *counters.functions = 61, 73, 83
 	t.Cleanup(func() {
 		GetServer, legacyWords.mapgenPlacementOrdinal_97CB44 = oldServer, oldOrdinal
+		*counters.globals, *counters.strings, *counters.functions = oldGlobals, oldStrings, oldFunctions
 	})
 	newWorld := func() *server.Server {
 		world := server.New(nil, nil, nil)
@@ -87,9 +91,18 @@ func TestPlacePrefabScriptsKeepsMergesAndOrdinalsInTheirWorlds(t *testing.T) {
 		if !slices.Equal(names, test.qualified) || !slices.Equal(program.Strings, test.strings) {
 			t.Fatalf("merged functions = %v and strings = %v, want %v and %v", names, program.Strings, test.qualified, test.strings)
 		}
+		for i := range test.strings {
+			code := program.Funcs[2+i].Code
+			if !slices.Equal(code, []uint32{uint32(asm.OpPushString), uint32(i), uint32(asm.OpReturn)}) {
+				t.Errorf("function %s did not relocate its own string index: %v", names[2+i], code)
+			}
+		}
 	}
 	if got, err := os.ReadFile(active); err != nil || string(got) != activeContents || legacyWords.mapgenPlacementOrdinal_97CB44 != 57 {
 		t.Fatalf("world placement touched legacy globals or the active script: %q, %v", got, err)
+	}
+	if *counters.globals != 61 || *counters.strings != 73 || *counters.functions != 83 {
+		t.Error("world script placement overwrote the legacy relocation counters")
 	}
 	ReleaseMapgenScriptWorkspace_4D3C30(first)
 	if _, err := os.Stat(firstDir); !os.IsNotExist(err) {
@@ -115,7 +128,14 @@ func prefabWorkspaceScriptWithFunction(name string) []byte {
 		} else {
 			data = binary.LittleEndian.AppendUint64(data, 0)
 		}
-		data = binary.LittleEndian.AppendUint32(append(data, "DATA"...), 4)
+		data = append(data, "DATA"...)
+		if i == 2 {
+			for _, word := range []uint32{12, uint32(asm.OpPushString), 0} {
+				data = binary.LittleEndian.AppendUint32(data, word)
+			}
+		} else {
+			data = binary.LittleEndian.AppendUint32(data, 4)
+		}
 		data = binary.LittleEndian.AppendUint32(data, uint32(asm.OpReturn))
 	}
 	return append(data, "DONE"...)

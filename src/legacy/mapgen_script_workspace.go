@@ -144,6 +144,6 @@ func mapgenFinishScriptPayloadInWorld_503B30(delta [2]int32, world *server.Serve
 			},
 			remove: ifs.Remove,
 			rename: ifs.Rename,
-			merge:  MergeMapScriptPaths_541670,
+			merge:  mergePrefabScriptPaths_541670,
 		})
 }

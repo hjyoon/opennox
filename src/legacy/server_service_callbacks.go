@@ -9,7 +9,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
-	"github.com/opennox/noxscript/ns/asm"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -102,8 +101,6 @@ var (
 	LeaveObserverMode_4E6AA0                              func(player *server.Player)
 	Nox_xxx_playerObserveMonster_4DDE80                   func(cplayer, cunit *server.Object)
 	MergeMapScriptFiles_541670                            func(previousPath, currentPath, destinationPath *byte) int
-	Nox_script_shouldReadMoreXxx                          func(builtin asm.Builtin) bool // GAME.EXE 00542904 checks for a trailing callback operand.
-	Nox_script_shouldReadEvenMoreXxx                      func(builtin asm.Builtin) bool // GAME.EXE 0054297F checks for the SetDialog opening callback operand.
 	Nox_mapToGameFlags                                    func(v int) noxflags.GameFlag
 	MatchTimerExpired_40A1A0                              func() int
 	Nox_xxx_collideHarpoon_4EB6A0                         func(bolt *server.Object, target *server.Object, collision *types.Pointf)

@@ -50,7 +50,7 @@ func qualifyScriptFileFunctions(source, destination *binfile.File, count int32, 
 		if lengthPos < 0 || !copyScriptBytes(source, destination, 4) {
 			return false
 		}
-		if relocateScriptBytecode_542380(source, destination, 0) != 1 {
+		if relocateScriptBytecode_542380(source, destination, 0, scriptMergeCounts{}) != 1 {
 			return false
 		}
 		length := scriptQualifyFilePosition(destination) - lengthPos - 4

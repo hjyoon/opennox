@@ -34,12 +34,20 @@ func readScriptInt32(file *binfile.File) (int32, bool) {
 	return int32(value), ok
 }
 
+// GAME.EXE 00542904–0054292C recognizes the builtins whose last operand is a function index.
 func hasTrailingBuiltinCallbackOperand_542904(builtin asm.Builtin) bool {
-	return Nox_script_shouldReadMoreXxx(builtin)
+	switch builtin {
+	case asm.BuiltinSecondTimer, asm.BuiltinFrameTimer, asm.BuiltinSecondTimerWithArg,
+		asm.BuiltinFrameTimerWithArg, asm.BuiltinSetCallback, asm.BuiltinSetDialog:
+		return true
+	default:
+		return false
+	}
 }
 
+// GAME.EXE 0054297F also relocates the SetDialog opening callback.
 func hasDialogStartCallbackOperand_54297F(builtin asm.Builtin) bool {
-	return Nox_script_shouldReadEvenMoreXxx(builtin)
+	return builtin == asm.BuiltinSetDialog
 }
 
 func relocateBuiltinCallbackOperand_542932(destination *binfile.File, operandOffset int64, functionIndexDelta int32) {
@@ -50,7 +58,7 @@ func relocateBuiltinCallbackOperand_542932(destination *binfile.File, operandOff
 }
 
 // relocateScriptBytecode_542380 copies a function's instructions and offsets indices for the second input of a merge.
-func relocateScriptBytecode_542380(source, destination *binfile.File, relocateIndices int32) int32 {
+func relocateScriptBytecode_542380(source, destination *binfile.File, relocateIndices int32, counts scriptMergeCounts) int32 {
 	for {
 		opcode, ok := readScriptInt32(source)
 		if !ok {
@@ -61,40 +69,39 @@ func relocateScriptBytecode_542380(source, destination *binfile.File, relocateIn
 			globalScopeWord := scriptReadIntValue(source)
 			symbolIndex := scriptReadIntValue(source)
 			if relocateIndices != 0 && globalScopeWord != 0 && symbolIndex >= sharedScriptGlobalSlots_5423C4 {
-				symbolIndex += int32(legacyWords.scriptMergeFirstGlobalCount_8341E0) - sharedScriptGlobalSlots_5423C4
+				symbolIndex += int32(*counts.globals) - sharedScriptGlobalSlots_5423C4
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(globalScopeWord, destination)
 			writeScriptInt(symbolIndex, destination)
 		case asm.OpLoadVarString:
 			globalScopeWord := scriptReadIntValue(source)
-			stringIndex := int8(scriptReadIntValue(source))
+			stringIndex := scriptReadIntValue(source)
 			if relocateIndices != 0 && globalScopeWord != 0 {
-				stringIndex += int8(legacyWords.scriptMergeFirstStringCount_8341E4)
+				stringIndex += int32(*counts.strings)
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(globalScopeWord, destination)
-			writeScriptInt(int32(stringIndex), destination)
+			writeScriptInt(stringIndex, destination)
 		case asm.OpPushInt, asm.OpPushString:
-			immediate := int8(scriptReadIntValue(source))
+			immediate := scriptReadIntValue(source)
 			if asm.Op(opcode) == asm.OpPushString && relocateIndices != 0 {
-				immediate += int8(legacyWords.scriptMergeFirstStringCount_8341E4)
+				immediate += int32(*counts.strings)
 			}
 			writeScriptInt(opcode, destination)
-			writeScriptInt(int32(immediate), destination)
+			writeScriptInt(immediate, destination)
 		case asm.OpPushFloat:
 			value := float32(scriptReadFloatValue(source))
 			writeScriptInt(opcode, destination)
 			writeScriptFloat(value, destination)
 		case asm.OpJump, asm.OpJumpIf, asm.OpJumpIfNot:
 			writeScriptInt(opcode, destination)
-			jumpTarget := int8(scriptReadIntValue(source))
-			writeScriptInt(int32(jumpTarget), destination)
+			writeScriptInt(scriptReadIntValue(source), destination)
 		case asm.OpCallBuiltin:
 			builtinWord := scriptReadIntValue(source)
 			builtin := asm.Builtin(builtinWord)
 			if relocateIndices != 0 && hasTrailingBuiltinCallbackOperand_542904(builtin) {
-				functionIndexDelta := int32(legacyWords.scriptMergeFirstFunctionCount_8341E8) - sharedScriptFunctionSlots_542961
+				functionIndexDelta := int32(*counts.functions) - sharedScriptFunctionSlots_542961
 				relocateBuiltinCallbackOperand_542932(destination, -compiledScriptWordBytes, functionIndexDelta)
 				if hasDialogStartCallbackOperand_54297F(builtin) {
 					// GAME.EXE 00542988 rewrites the earlier operand, then 005429CC returns to the call site.
@@ -107,7 +114,7 @@ func relocateScriptBytecode_542380(source, destination *binfile.File, relocateIn
 		case asm.OpCallScript:
 			functionIndex := scriptReadIntValue(source)
 			if relocateIndices != 0 {
-				functionIndex += int32(legacyWords.scriptMergeFirstFunctionCount_8341E8) - sharedScriptFunctionSlots_542961
+				functionIndex += int32(*counts.functions) - sharedScriptFunctionSlots_542961
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(functionIndex, destination)
@@ -129,7 +136,7 @@ func scriptReadIntValue(file *binfile.File) int32 {
 
 func scriptReadFloatValue(file *binfile.File) float64 {
 	bits, _ := readScriptWord(file)
-	return float64(math.Float32frombits(bits))
+	return loadX87Float32(math.Float32frombits(bits))
 }
 
 func writeScriptInt(value int32, file *binfile.File) int32 {

@@ -192,8 +192,6 @@ func init() {
 	legacy.CastCounterspell_52BBB0 = castCounterspell_52BBB0
 	legacy.ReflectSpellMissile_52BE40 = reflectSpellMissile_52BE40
 	legacy.HasModalDialog_44A4A0 = hasModalDialogLegacy_44A4A0
-	legacy.Nox_script_shouldReadMoreXxx = hasTrailingBuiltinCallbackOperand_542904
-	legacy.Nox_script_shouldReadEvenMoreXxx = hasDialogStartCallbackOperand_54297F
 	legacy.SaveMapObjectAndInventory_51DF90 = writeMapObjectAndInventory_51DF90
 	legacy.Nox_xxx_XFer_ReadShopItem_52A840 = readShopItem_52A840
 	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = writeShopItem_52A5F0

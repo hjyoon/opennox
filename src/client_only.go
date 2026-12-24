@@ -30,7 +30,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 		legacy.CloseShopWindow_479280()
 	}
 	legacy.DismissBookReward_45D810()
-	c.info.Free()
+	c.freeMapOverlayDrawables_4B8220()
 	c.Server.NPCs.Init()
 	legacy.ResetRosterTeamJoinRequests_4573B0()
 	ambientColor := [3]uint32{

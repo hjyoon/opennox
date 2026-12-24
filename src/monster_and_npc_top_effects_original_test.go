@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"encoding/json"
+	"fmt"
 	"image"
 	"math"
 	"os"
@@ -28,6 +29,44 @@ var topEffectOriginalDrawToken byte
 
 func init() {
 	client.RegisterDraw("TopEffectOriginalTest", unsafe.Pointer(&topEffectOriginalDrawToken), client.DrawDataNone, nil)
+}
+
+func TestMapOverlayReleaseKeepsOriginalPoolOrder4B8220(t *testing.T) {
+	s := server.New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	base := client.NewClient(nil, nil, s)
+	t.Cleanup(base.Close)
+	t.Cleanup(func() { alloc.FreePtr(base.Viewport().C()) })
+	cl := &Client{Client: base}
+	for mask := range 8 {
+		t.Run(fmt.Sprintf("cached_%03b", mask), func(t *testing.T) {
+			base.Objs.Init(3)
+			t.Cleanup(base.Objs.Free)
+			var markers [3]*client.Drawable
+			for i := range markers {
+				if mask&(1<<i) != 0 {
+					markers[i] = base.Objs.New()
+					if markers[i] == nil {
+						t.Fatal("could not allocate overlay")
+					}
+					base.Objs.Count++
+				}
+			}
+			cl.info.flag, cl.info.skull, cl.info.crown = markers[0], markers[1], markers[2]
+			cl.freeMapOverlayDrawables_4B8220()
+			if cl.info != (clientDrawInfo{}) || base.Objs.Count != 0 {
+				t.Fatal("overlay cache or active count remained after map cleanup")
+			}
+			// The original pushes each record to the front of the pool.
+			for _, want := range [3]*client.Drawable{markers[2], markers[1], markers[0]} {
+				if want != nil {
+					if got := base.Objs.New(); got != want {
+						t.Errorf("next pooled drawable = %p, want %p", got, want)
+					}
+				}
+			}
+		})
+	}
 }
 
 func TestCarriedFlagDrawKeepsOriginalPositionAndPayload(t *testing.T) {

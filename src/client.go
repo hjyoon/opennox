@@ -47,7 +47,6 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 	cl.GUI.SetRenderClipSnapshot(legacy.SaveRenderClip_49F7F0, legacy.RestoreRenderClip_49F860)
 	c.r.BindBackBufferCopyCounter(memmap.PtrUint32(0x973A20, backBufferCopyCounterOffset_973C10))
 	c.Client.ExtClient = unsafe.Pointer(c)
-	c.info.Init(c)
 	c.guiAdv.Init(c)
 	c.screenshots.Init(c)
 	c.mapsend.Init(c)

@@ -13,29 +13,27 @@ import (
 )
 
 type clientDrawInfo struct {
-	c     *Client
 	skull *client.Drawable
 	crown *client.Drawable
 	flag  *client.Drawable
 }
 
-func (c *clientDrawInfo) Init(cl *Client) {
-	c.c = cl
-}
-
-func (c *clientDrawInfo) Free() {
-	if c.skull != nil {
-		c.c.FreeDrawable_45A4B0(c.skull)
+// freeMapOverlayDrawables_4B8220 returns the flag, skull and crown to the
+// front of the drawable pool in the order used by GAME.EXE.
+func (c *Client) freeMapOverlayDrawables_4B8220() {
+	if flag := c.info.flag; flag != nil {
+		c.FreeDrawable_45A4B0(flag)
 	}
-	if c.crown != nil {
-		c.c.FreeDrawable_45A4B0(c.crown)
+	skull := c.info.skull
+	c.info.flag = nil
+	if skull != nil {
+		c.FreeDrawable_45A4B0(skull)
 	}
-	if c.flag != nil {
-		c.c.FreeDrawable_45A4B0(c.flag)
+	if crown := c.info.crown; crown != nil {
+		c.FreeDrawable_45A4B0(crown)
 	}
-	c.skull = nil
-	c.crown = nil
-	c.flag = nil
+	c.info.skull = nil
+	c.info.crown = nil
 }
 
 func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) {

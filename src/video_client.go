@@ -170,7 +170,7 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 			return err
 		}
 		c.initializeDefaultRenderPalette_4A96C0()
-		legacy.RefreshPlayerSpriteColors_461520()
+		c.srv.Players.RefreshSpriteColors_461520()
 	}
 	if c.Win != nil {
 		// The menu canvas scales to the window, which starts at 640x480.

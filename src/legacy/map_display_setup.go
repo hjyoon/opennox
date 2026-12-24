@@ -152,13 +152,6 @@ func InitBookTextColors_45AC40() uint32 {
 	return disabledColor
 }
 
-func RefreshPlayerSpriteColors_461520() {
-	players := &GetServer().S().Players
-	for player := players.First(); player != nil; player = players.Next(player) {
-		player.InitSpriteMaterialColors_461460()
-	}
-}
-
 func legacyWindowChildByID(win *gui.Window, id int32) *gui.Window {
 	if win == nil {
 		if GetClient == nil {

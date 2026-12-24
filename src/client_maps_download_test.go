@@ -142,6 +142,7 @@ func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
 
 func TestClientMapLoaderKeepsQualifiedPath4AC2D6(t *testing.T) {
 	t.Chdir(t.TempDir())
+	c := &Client{}
 	cipher, err := crypt.NewCipher(crypt.MapKey)
 	if err != nil {
 		t.Fatal(err)
@@ -174,7 +175,7 @@ func TestClientMapLoaderKeepsQualifiedPath4AC2D6(t *testing.T) {
 				t.Fatal(err)
 			}
 			// The marker identifies which file the production loader opened.
-			if err := loadClientMap_4AC2B0(mapPath); err == nil || !strings.Contains(err.Error(), "unexpected magic: 0x1234ABCD") {
+			if err := c.loadClientMap_4AC2B0(mapPath); err == nil || !strings.Contains(err.Error(), "unexpected magic: 0x1234ABCD") {
 				t.Fatalf("loader did not open the explicitly selected map: %v", err)
 			}
 			if got, err := os.ReadFile(mapPath); err != nil || !bytes.Equal(got, header[:]) {

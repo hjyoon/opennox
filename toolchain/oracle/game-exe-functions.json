@@ -1505,6 +1505,13 @@
       "purpose": "the exact nine NOP bytes separating monster polygon transition from the next routine at 00422140"
     },
     {
+      "name": "ResetPolygonTracking_422140",
+      "address": "0x00422140",
+      "size": 26,
+      "sha256": "1ada255a24513ae1c76b0288e22b543375aa1f5e4f0d0f728c68d54855b71539",
+      "purpose": "Writes the same uninitialized polygon ID to both player fields when the local network code resolves to a player. PE32 file offset 0x022140."
+    },
+    {
       "name": "nox_xxx_tileListAddNewSubtile_422160",
       "address": "0x00422160",
       "size": 114,
@@ -5178,6 +5185,13 @@
       "size": 30,
       "sha256": "bb9987be993be7d63ff34d50ee1e9cc006e9df2dc40939462ce2b212342fc7d4",
       "purpose": "Sets the empty-slot tooltip from the original WCHAR buffer at 006D4A08. PE32 file offset 0x05FFDB."
+    },
+    {
+      "name": "RefreshSpriteColors_461520",
+      "address": "0x00461520",
+      "size": 35,
+      "sha256": "15d129b485ca9e98c455af3c97d1bb81118bf12ae4a803efb58401044f0dab28",
+      "purpose": "Visits the active roster in slot order and rebuilds each player's sprite material palette. PE32 file offset 0x061520."
     },
     {
       "name": "inventoryCurrentWeapon_4615C0",

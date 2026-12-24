@@ -274,6 +274,14 @@ func (s *serverPlayers) Each(fnc func(it *Player) bool) {
 	}
 }
 
+// RefreshSpriteColors_461520 rebuilds the sprite material palette for each
+// active player. GAME.EXE PE32 file offset 0x061520.
+func (s *serverPlayers) RefreshSpriteColors_461520() {
+	for player := s.First(); player != nil; player = s.Next(player) {
+		player.InitSpriteMaterialColors_461460()
+	}
+}
+
 // FirstReplaceableObserver follows the slot order of GAME.EXE 00425C40.
 // Advance past unavailable slots instead of revisiting them as at 00425C70.
 func (s *serverPlayers) FirstReplaceableObserver(hasAcceptedPeer func(ntype.PlayerInd) bool) *Player {

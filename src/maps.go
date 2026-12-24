@@ -518,7 +518,7 @@ func ensureClientMapFile_4AC3B6(mapPath string) error {
 
 // loadClientMap_4AC2B0 unpacks a sibling archive when needed, reads the map,
 // and refreshes the client display state. GAME.EXE PE32 file offset 0xAC2B0.
-func loadClientMap_4AC2B0(mapFilename string) error {
+func (c *Client) loadClientMap_4AC2B0(mapFilename string) error {
 	if mapFilename == "" {
 		return errors.New("empty map name")
 	}
@@ -529,13 +529,13 @@ func loadClientMap_4AC2B0(mapFilename string) error {
 	if err := readClientMapSections_4AC432(mapPath); err != nil {
 		return err
 	}
-	refreshClientMapDisplay_4AC584()
+	c.refreshClientMapDisplay_4AC584()
 	return nil
 }
 
 // refreshClientMapDisplay_4AC584 runs after releasing the map stream.
 // GAME.EXE PE32 file offset 0xAC584.
-func refreshClientMapDisplay_4AC584() {
+func (c *Client) refreshClientMapDisplay_4AC584() {
 	legacy.InitLightningEffects_4BAB30()
 	// GAME.EXE 004AC589 calls the single RET at 004BB9C0.
 	legacy.InitEffectPalette_4B64C0()
@@ -544,13 +544,13 @@ func refreshClientMapDisplay_4AC584() {
 	guiCon.ReloadColors()
 	legacy.RefreshQuitMenuColors_445FF0()
 	legacy.ClearRankObjectiveCarriers_470680()
-	legacy.RefreshPlayerSpriteColors_461520()
+	c.srv.Players.RefreshSpriteColors_461520()
 	legacy.InvalidateFloorBuffer_486060()
 	localPlayerNetCode := legacy.ClientPlayerNetCode() // GAME.EXE 004AC5B6 reads 0085319C.
-	localPlayer := noxServer.Players.ByID(int(localPlayerNetCode))
+	localPlayer := c.srv.Players.ByID(localPlayerNetCode)
 	localPlayer.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {
-		noxClient.preloadLocalPlayerSprites(localPlayer)
+		c.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
 	loadedMapModes := mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())

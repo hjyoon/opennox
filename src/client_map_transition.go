@@ -82,7 +82,7 @@ func (c *Client) loadAnnouncedClientMap_43DECE() error {
 // host and restoring play. GAME.EXE PE32 file offset 0x03DF12.
 func (c *Client) loadVerifiedClientMap_43DF12(mapPath string) error {
 	serviceAudioDuringBlockingWork_43F140(500)
-	err := loadClientMap_4AC2B0(mapPath)
+	err := c.loadClientMap_4AC2B0(mapPath)
 	serviceDigitalAudio_43F1A0() // GAME.EXE 0043DF27 services audio after the load.
 	if err != nil {
 		err = fmt.Errorf("change map failed: %w", err)
@@ -184,7 +184,7 @@ func (c *Client) loadDownloadedClientMap_43E011() error {
 	}
 	path, err := c.mapsend.validateDownloadedMap()
 	if err == nil {
-		err = loadClientMap_4AC2B0(path)
+		err = c.loadClientMap_4AC2B0(path)
 	}
 	if err != nil {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)

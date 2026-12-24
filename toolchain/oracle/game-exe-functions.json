@@ -11375,6 +11375,20 @@
       "purpose": "Pops the startup state, then plays WWLogo.vqa before the intro stage when the file exists and direct launch is clear. PE32 file offset 0x0AB1F0."
     },
     {
+      "name": "scaleMapDownloadProgress_4AB92F",
+      "address": "0x004AB92F",
+      "size": 56,
+      "sha256": "754bea818dc9dbdd956ba10c96e6c46d0dfb4537d37eb3659f810774ad141e2c",
+      "purpose": "Load the unsigned written byte count and signed expected byte count, then divide and multiply by 100 in the startup x87 context. PE32 file offset 0x0AB92F."
+    },
+    {
+      "name": "showIncompleteMapDownloadProgress_4AB991",
+      "address": "0x004AB991",
+      "size": 14,
+      "sha256": "2da00fe32037916f5fbb3e0cf09ec35abd106c014a880930820e05069b24672c",
+      "purpose": "Convert the x87 progress value through the signed QWORD truncation helper and pass its low DWORD to the progress control. PE32 file offset 0x0AB991."
+    },
+    {
       "name": "cancelUDPMapDownload_4ABA90",
       "address": "0x004ABA90",
       "size": 52,

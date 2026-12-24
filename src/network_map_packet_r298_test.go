@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/maps"
@@ -15,6 +16,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -220,6 +222,32 @@ func TestMapSendPacketRereadsLengthAfterReceivedNotice492A10(t *testing.T) {
 				t.Fatalf("file=%q acknowledgments=%d downloading=%v err=%v", contents, *acknowledgments, c.mapsend.Downloading(), err)
 			}
 		})
+	}
+}
+
+func TestMapDownloadProgressDisplaysOriginalPercentages4AB955(t *testing.T) {
+	c, _, acknowledgments := mapDownloadClientR298(t, 100)
+	g := gui.New(nil)
+	t.Cleanup(g.DestroyAll)
+	dialog := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 40, nil)
+	var percentages []int
+	progress := g.NewWindowRaw(dialog, gui.StatusEnabled, 0, 0, 100, 10, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if uint32(event.EventCode()) == mapDownloadProgressMessage {
+			percent, _ := event.EventArgsC()
+			percentages = append(percentages, int(percent))
+		}
+		return nil
+	})
+	progress.SetID(mapDownloadProgressControlID)
+	c.mapsend.progressDialog_748288 = dialog
+	for i, size := range []int{53, 22, 25} {
+		packet := mapPacketR298(t, uint16(i+1), bytes.Repeat([]byte{'A'}, size), nil)
+		if got := callMapPacketR298(t, c, packet); got != len(packet) {
+			t.Fatalf("packet %d consumed %d of %d bytes", i+1, got, len(packet))
+		}
+	}
+	if !slices.Equal(percentages, []int{52, 75, 100}) || *acknowledgments != 1 {
+		t.Fatalf("progress %v with %d acknowledgments, want [52 75 100] with one acknowledgment", percentages, *acknowledgments)
 	}
 }
 

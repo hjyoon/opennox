@@ -133,6 +133,11 @@ func (d *NativeDownloader) Progress() float64 {
 	return float64(d.sizeCur) / float64(d.sizeTotal)
 }
 
+// ProgressBytes reports the bytes written in order and the expected archive size.
+func (d *NativeDownloader) ProgressBytes() (written, total uint) {
+	return d.sizeCur, d.sizeTotal
+}
+
 func (d *NativeDownloader) Reset() {
 	if d.file != nil {
 		d.file.Close()

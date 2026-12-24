@@ -20,6 +20,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -220,7 +221,16 @@ func (c *clientMapDownload) writeMapDownloadBlock_4AB7C0(blockNumber uint, paylo
 		c.completeUDPMapDownload_4AB969()
 		return
 	}
-	c.showMapDownloadProgress_4CC900(int(c.udpReceiver.Progress() * 100.0))
+	written, total := c.udpReceiver.ProgressBytes()
+	c.showMapDownloadProgress_4CC900(mapDownloadProgressPercent_4AB955(written, total))
+}
+
+// mapDownloadProgressPercent_4AB955 divides the unsigned written byte count
+// by the signed archive size using the GAME.EXE startup x87 rounding mode.
+func mapDownloadProgressPercent_4AB955(written, total uint) int {
+	ratio := legacycrt.Div53TowardZero(float64(uint32(written)), float64(int32(total)))
+	percent := legacycrt.Mul53TowardZero(ratio, 100)
+	return int(legacycrt.TruncateSignedQWORDLow(percent))
 }
 
 // GAME.EXE 004AB969–004AB985 (PE32 0x0AB969–0x0AB985) closes the

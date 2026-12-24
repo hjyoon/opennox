@@ -7,6 +7,9 @@ import (
 	"reflect"
 	"testing"
 
+	netmapsend "github.com/opennox/libs/noxnet/mapsend"
+	"github.com/opennox/libs/noxnet/netmsg"
+
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
 )
@@ -72,6 +75,24 @@ func TestMapSendKeepsActiveTransferWhenMapChanges(t *testing.T) {
 	}
 	if !second.active || second.mapFilename != "current.map" || string(second.compressedMap) != "current map data" {
 		t.Fatalf("new transfer has wrong map: %+v", second)
+	}
+}
+
+func TestMapSendBlockAdvancesLivePosition519B4C(t *testing.T) {
+	archive := make([]byte, 513)
+	archive[512] = 0x4e
+	transfer := playerMapSend{compressedMap: archive, queuedBytes: 512, nextBlock: 2}
+	transfer.queueMapBlock_519AAF(func(message netmsg.Message) (int, error) {
+		block, ok := message.(*netmapsend.MsgMapSendPacket)
+		if !ok || block.Block != 2 || !bytes.Equal(block.Data, []byte{0x4e}) {
+			t.Fatalf("incorrect final block: %+v", message)
+		}
+		transfer.queuedBytes = 0
+		transfer.nextBlock = 8
+		return 1, nil
+	})
+	if transfer.queuedBytes != 1 || transfer.nextBlock != 9 {
+		t.Fatalf("after sending, offset = %d and block number = %d, want 1 and 9", transfer.queuedBytes, transfer.nextBlock)
 	}
 }
 

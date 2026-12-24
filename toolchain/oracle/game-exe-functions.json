@@ -30128,6 +30128,13 @@
       "purpose": "Reset the shared archive and transfer counts, then initialize all 31 remote map-transfer records."
     },
     {
+      "name": "queueMapBlock_519AAF",
+      "address": "0x00519AAF",
+      "size": 188,
+      "sha256": "9fde1b70b2458b90c455525a59f74c52fea69bca23f02b27ec8e827f8a4b5b45",
+      "purpose": "Build the block from the selected archive before sending. Add its byte count to the transfer offset read at 00519B4C after sending and releasing the packet; advance the live block counter before testing completion. PE32 file offset 0x119AAF."
+    },
+    {
       "name": "original_confirm_map_archive_receipt_519E80",
       "address": "0x00519E80",
       "size": 36,

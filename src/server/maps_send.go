@@ -147,14 +147,7 @@ func (s *serverMapSend) SendMore(transfer *playerMapSend) {
 			MapName: binenc.String{Value: transfer.mapFilename},
 		})
 	}
-	start := transfer.queuedBytes
-	end := min(start+mapSendBlockBytes_519858, len(transfer.compressedMap))
-	peer.SendReliableMsg(&netmapsend.MsgMapSendPacket{
-		Block: uint16(transfer.nextBlock),
-		Data:  transfer.compressedMap[start:end],
-	})
-	transfer.nextBlock++
-	transfer.queuedBytes = end
+	transfer.queueMapBlock_519AAF(peer.SendReliableMsg)
 	if transfer.queuedBytes < len(transfer.compressedMap) {
 		transfer.active = true
 		return
@@ -175,6 +168,19 @@ func (s *serverMapSend) SendMore(transfer *playerMapSend) {
 	format := s.server.Strings().GetStringInFile("InProgress", "mapsend.c")
 	s.server.Print(console.ColorRed, fmt.Sprintf(format, s.activeTransfers_81B83C))
 	transfer.clearPlayerMapSend_519830(transfer.playerIndex)
+}
+
+// queueMapBlock_519AAF builds the block from the current offset. GAME.EXE
+// 00519B4C rereads the offset after the send and adds the transmitted length.
+func (transfer *playerMapSend) queueMapBlock_519AAF(send func(netmsg.Message) (int, error)) {
+	offset := transfer.queuedBytes
+	blockBytes := min(mapSendBlockBytes_519858, len(transfer.compressedMap)-offset)
+	_, _ = send(&netmapsend.MsgMapSendPacket{
+		Block: uint16(transfer.nextBlock),
+		Data:  transfer.compressedMap[offset : offset+blockBytes],
+	})
+	transfer.nextBlock++
+	transfer.queuedBytes += blockBytes
 }
 
 // AbortAll terminates every active transfer. GAME.EXE PE32 file offset 0x1198B0.

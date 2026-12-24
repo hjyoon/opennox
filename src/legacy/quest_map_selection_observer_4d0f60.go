@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "unsafe"
 
 // QuestMapHistory4D0F60 is a value copy, not a view of the PE32 history table.
 type QuestMapHistory4D0F60 struct {
@@ -30,16 +26,15 @@ func questMapSelectionSnapshot4D0F60() QuestMapSelectionState4D0F60 {
 	count, clock := questMapHistoryWords_4D0F60()
 	s := GetServer().S()
 	state := QuestMapSelectionState4D0F60{
-		Count: *count, Clock: *clock, LastIndex: memmap.Uint32(0x587000, questMapHistoryLastIndexOffset_5B5D88),
+		Count: *count, Clock: *clock, LastIndex: questMapHistoryLastIndex_5B5D88,
 		Frame: s.Frame(), LogicIndex: s.Rand.Logic.Index(), OtherIndex: s.Rand.Other.Index(),
 	}
 	// The original table has 128 records. An invalid count remains observable,
 	// but must not make diagnostic reads run beyond that allocation.
-	if state.Count > 128 {
+	if state.Count > questMapHistoryLimit {
 		return state
 	}
-	for index := uint32(0); index < state.Count; index++ {
-		entry := *questMapEntryNative4D0F60(int32(index))
+	for _, entry := range questMapHistoryRecords(state.Count) {
 		state.Entries = append(state.Entries, QuestMapHistory4D0F60{
 			Group: entry.Group, Name: entry.Name, Uses: entry.Uses, LastUsed: entry.LastUsed,
 		})
@@ -53,8 +48,8 @@ func questMapSelectionIndex4D0F60(result unsafe.Pointer) int32 {
 	}
 	// Compare full native pointers, including the original ordinal -1 fallback.
 	// Never dereference an arbitrary returned pointer for diagnostic purposes.
-	for index := int32(-1); index < 128; index++ {
-		if result == questMapNameNative4D0F60(index) {
+	for index := int32(-1); index < questMapHistoryLimit; index++ {
+		if result == questMapHistoryName_748B24(index) {
 			return index
 		}
 	}

@@ -3,7 +3,6 @@
 package legacy
 
 import (
-	"bytes"
 	"fmt"
 	"math"
 	"reflect"
@@ -12,11 +11,10 @@ import (
 
 	"github.com/opennox/libs/prand"
 	"github.com/opennox/libs/strman"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func questMapSelectionObserverFixture4D0F60(t *testing.T, countValue uint32) (*server.Server, []byte) {
+func questMapSelectionObserverFixture4D0F60(t *testing.T, countValue uint32) (*server.Server, *questMapFileStorage) {
 	t.Helper()
 	s := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(s.Close)
@@ -24,21 +22,20 @@ func questMapSelectionObserverFixture4D0F60(t *testing.T, countValue uint32) (*s
 	GetServer = func() Server { return &questMapFileLegacyServer4D0F60{native: s} }
 	t.Cleanup(func() { GetServer, questMapFileCall4D0F60 = oldServer, oldSelector })
 	count, clock := questMapHistoryWords_4D0F60()
-	last := memmap.PtrUint32(0x587000, 191880)
+	last := &questMapHistoryLastIndex_5B5D88
 	savedCount, savedClock, savedLast := *count, *clock, *last
-	storage := memmap.Slice(0x5D4594, 1525132-32)[:32*(128+2)]
-	savedStorage := append([]byte(nil), storage...)
+	storage := questMapFiles_748720
+	savedStorage := *storage
 	t.Cleanup(func() {
 		*count, *clock, *last = savedCount, savedClock, savedLast
-		copy(storage, savedStorage)
+		*storage = savedStorage
 	})
-	for index := range storage {
-		storage[index] = 0xc7
-	}
+	*storage = questMapFileStorage{}
+	storage.history[0].Group = 0xc7c7c7c7
 	for index := int32(0); index < 128; index++ {
 		entry := questMapEntry4D0F60{Group: uint32(index), Uses: 0, LastUsed: 0}
 		copy(entry.Name[:], fmt.Sprintf("g_map%03d.map", index))
-		*questMapEntryNative4D0F60(index) = entry
+		storage.history[index+1] = entry
 	}
 	*count, *clock, *last = countValue, 1000, 0xffffffff
 	s.Rand.Logic, s.Rand.Other = prand.New(4095), prand.New(93)
@@ -59,14 +56,14 @@ func TestQuestMapSelectionObserver4D0F60PreservesDelegateAndDetachedCopies(t *te
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, storage := questMapSelectionObserverFixture4D0F60(t, tc.count)
-			before := append([]byte(nil), storage...)
+			before := *storage
 			var result unsafe.Pointer
 			switch tc.index {
 			case -2:
 			case -3:
-				result = unsafe.Add(questMapNameNative4D0F60(127), 1)
+				result = unsafe.Add(questMapHistoryName_748B24(127), 1)
 			default:
-				result = questMapNameNative4D0F60(tc.index)
+				result = questMapHistoryName_748B24(tc.index)
 			}
 			if result != nil && unsafe.Sizeof(uintptr(0)) == 8 && uintptr(result) <= math.MaxUint32 {
 				t.Fatalf("native pointer %p must exceed 4 GiB", result)
@@ -105,8 +102,8 @@ func TestQuestMapSelectionObserver4D0F60PreservesDelegateAndDetachedCopies(t *te
 				t.Fatalf("C delegate=%p calls=%d observed=%d, want %p/1/1", got, calls, observed, result)
 			}
 			count, clock := questMapHistoryWords_4D0F60()
-			if !bytes.Equal(storage, before) || *count != tc.count || *clock != 1000 ||
-				memmap.Uint32(0x587000, 191880) != 0xffffffff || s.Rand.Logic.Index() != 4095 || s.Rand.Other.Index() != 93 {
+			if *storage != before || *count != tc.count || *clock != 1000 ||
+				questMapHistoryLastIndex_5B5D88 != 0xffffffff || s.Rand.Logic.Index() != 4095 || s.Rand.Other.Index() != 93 {
 				t.Fatal("observer/callback edited native records, guards, globals or RNG")
 			}
 			stop()
@@ -120,10 +117,10 @@ func TestQuestMapSelectionObserver4D0F60PreservesDelegateAndDetachedCopies(t *te
 
 func TestQuestMapSelectionObserver4D0F60RealSelectorConsumesOnlyOriginalRNG(t *testing.T) {
 	s, storage := questMapSelectionObserverFixture4D0F60(t, 13)
-	before := append([]byte(nil), storage...)
+	before := *storage
 	random := prand.New(4095)
 	wantIndex := random.Int(0, 12)
-	want := questMapNameNative4D0F60(int32(wantIndex))
+	want := questMapHistoryName_748B24(int32(wantIndex))
 	delegate, calls, observed := questMapFileCall4D0F60, 0, 0
 	questMapFileCall4D0F60 = func() unsafe.Pointer { calls++; return delegate() }
 	stop := ObserveQuestMapSelection4D0F60(func(selection QuestMapSelection4D0F60) {
@@ -138,7 +135,7 @@ func TestQuestMapSelectionObserver4D0F60RealSelectorConsumesOnlyOriginalRNG(t *t
 	})
 	t.Cleanup(stop)
 	if got := questMapFileCEntry4D0F60(); got != want || calls != 1 || observed != 1 ||
-		s.Rand.Logic.Index() != 0 || s.Rand.Other.Index() != 93 || !bytes.Equal(storage, before) {
+		s.Rand.Logic.Index() != 0 || s.Rand.Other.Index() != 93 || *storage != before {
 		t.Fatalf("observer altered original call/result/RNG/history: result=%p/%p calls=%d observed=%d logic=%d other=%d", got, want, calls, observed, s.Rand.Logic.Index(), s.Rand.Other.Index())
 	}
 }
@@ -146,7 +143,7 @@ func TestQuestMapSelectionObserver4D0F60RealSelectorConsumesOnlyOriginalRNG(t *t
 func TestQuestMapSelectionObserver4D0F60NestedStopOrder(t *testing.T) {
 	questMapSelectionObserverFixture4D0F60(t, 1)
 	var events []string
-	want := questMapNameNative4D0F60(0)
+	want := questMapHistoryName_748B24(0)
 	questMapFileCall4D0F60 = func() unsafe.Pointer { events = append(events, "delegate"); return want }
 	stopFirst := ObserveQuestMapSelection4D0F60(func(QuestMapSelection4D0F60) { events = append(events, "first") })
 	t.Cleanup(stopFirst)

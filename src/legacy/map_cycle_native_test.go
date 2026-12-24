@@ -3,7 +3,6 @@
 package legacy
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
 	"slices"
@@ -101,19 +100,20 @@ func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
 	intrusiveListClear425760(head)
 	t.Cleanup(func() { *head = previous })
 	count, clock := questMapHistoryWords_4D0F60()
-	oldCount, oldClock := *count, *clock
+	oldCount, oldClock, oldLast := *count, *clock, questMapHistoryLastIndex_5B5D88
 	oldFlags := Nox_mapToGameFlags
 	Nox_mapToGameFlags = func(mask int) noxflags.GameFlag { return noxflags.GameFlag(mask) }
-	suffix := memmap.Slice(0x587000, questMapExtensionOffset_5B5E00)[:5]
-	oldSuffix := bytes.Clone(suffix)
-	copy(suffix, ".map\x00")
+	questMapHistoryLastIndex_5B5D88 = 0xffffffff
 	for i := int32(0); i < 3; i++ {
-		entry := questMapEntryNative4D0F60(i)
+		entry := questMapHistoryEntry_748B20(i)
 		before := *entry
 		t.Cleanup(func() { *entry = before })
 		entry.Uses, entry.LastUsed = uint32(i)+1, uint32(i)+1001
 	}
-	t.Cleanup(func() { Nox_mapToGameFlags = oldFlags; *count, *clock = oldCount, oldClock; copy(suffix, oldSuffix) })
+	t.Cleanup(func() {
+		Nox_mapToGameFlags = oldFlags
+		*count, *clock, questMapHistoryLastIndex_5B5D88 = oldCount, oldClock, oldLast
+	})
 	for _, tc := range []struct {
 		name  string
 		flags noxflags.GameFlag
@@ -138,7 +138,7 @@ func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
 		t.Fatalf("quest pool has %d maps", n)
 	}
 	for i, want := range []string{"G_Root01.map", "Zeta.map", "g_Root02.map"} {
-		entry := questMapEntryNative4D0F60(int32(i))
+		entry := questMapHistoryEntry_748B20(int32(i))
 		group := []uint32{1, 2, 1}[i]
 		if name := alloc.GoStringS(entry.Name[:]); name != want || entry.Group != group ||
 			entry.Uses != uint32(i)+1 || entry.LastUsed != uint32(i)+1001 {
@@ -146,13 +146,35 @@ func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
 		}
 	}
 	sub_4D0F30()
-	if *clock != 1000 {
-		t.Fatalf("quest clock = %d", *clock)
+	if *clock != 1000 || questMapHistoryLastIndex_5B5D88 != 0xffffffff {
+		t.Fatalf("quest clock = %d, last index = %d", *clock, questMapHistoryLastIndex_5B5D88)
 	}
 	for i := int32(0); i < 3; i++ {
-		entry := questMapEntryNative4D0F60(i)
+		entry := questMapHistoryEntry_748B20(i)
 		if entry.Uses != 0 || entry.LastUsed != 0 {
 			t.Fatalf("quest history %d = %+v", i, entry)
 		}
+	}
+	RecordQuestMapUse_4D10F0("g_rOoT01.MAP")
+	RecordQuestMapUse_4D10F0("missing.map")
+	if *clock != 1001 || questMapHistoryLastIndex_5B5D88 != 0 {
+		t.Fatalf("quest usage left clock = %d, last index = %d", *clock, questMapHistoryLastIndex_5B5D88)
+	}
+	for _, index := range []int32{0, 2} {
+		if entry := questMapHistoryEntry_748B20(index); entry.Uses != 1 || entry.LastUsed != 1000 {
+			t.Fatalf("quest group member %d = %+v", index, entry)
+		}
+	}
+	if entry := questMapHistoryEntry_748B20(1); entry.Uses != 0 || entry.LastUsed != 0 {
+		t.Fatalf("unrelated quest group = %+v", entry)
+	}
+	*clock = 0xffffffff
+	questMapHistoryEntry_748B20(0).Uses = 0xffffffff
+	RecordQuestMapUse_4D10F0("G_ROOT02.map")
+	if *clock != 0 || questMapHistoryLastIndex_5B5D88 != 2 {
+		t.Fatalf("wrapped quest clock = %d, last index = %d", *clock, questMapHistoryLastIndex_5B5D88)
+	}
+	if entry := questMapHistoryEntry_748B20(0); entry.Uses != 0 || entry.LastUsed != 0xffffffff {
+		t.Fatalf("wrapped quest usage = %+v", entry)
 	}
 }

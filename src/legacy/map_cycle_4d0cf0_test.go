@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/libs/datapath"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -39,7 +38,7 @@ func TestMapCycleReadsFinalLineAndOriginalBufferLimit(t *testing.T) {
 func TestMapCyclePathSharesOriginalQuestFallbackSlot(t *testing.T) {
 	// 00748B04 is the name in slot -1, 28 bytes before the path buffer ends.
 	const fallbackNameOffset = mapCyclePathSize - 28
-	path := memmap.PtrT[[mapCyclePathSize]byte](0x5D4594, mapCyclePathOffset_748720)
+	path := mapCyclePath_748720()
 	oldPath, oldData, oldRotation := *path, datapath.Data(), mapRotation
 	t.Cleanup(func() {
 		*path, mapRotation = oldPath, oldRotation
@@ -52,7 +51,7 @@ func TestMapCyclePathSharesOriginalQuestFallbackSlot(t *testing.T) {
 	dir = filepath.Join(dir, strings.Repeat("d", fallbackNameOffset-len(dir)-1))
 	datapath.SetData(dir)
 	LoadMapCycle_4D0A30()
-	if got := alloc.GoString((*byte)(questMapNameNative4D0F60(-1))); got != `\mapcycle.txt` {
+	if got := alloc.GoString((*byte)(questMapHistoryName_748B24(-1))); got != `\mapcycle.txt` {
 		t.Fatalf("Quest fallback name = %q, want the map cycle path suffix", got)
 	}
 }

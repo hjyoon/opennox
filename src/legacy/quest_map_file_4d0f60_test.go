@@ -3,8 +3,6 @@
 package legacy
 
 import (
-	"bytes"
-	"encoding/binary"
 	"fmt"
 	"math"
 	"math/rand"
@@ -14,7 +12,6 @@ import (
 
 	"github.com/opennox/libs/prand"
 	"github.com/opennox/libs/strman"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -40,7 +37,7 @@ func TestQuestMapFile4D0F60CEntryFullPointerAndNil(t *testing.T) {
 		name string
 		want unsafe.Pointer
 	}{
-		{name: "native-name", want: memmap.PtrOff(0x5D4594, 1525136+32*127)},
+		{name: "native-name", want: unsafe.Pointer(&questMapFiles_748720.history[questMapHistoryLimit].Name[0])},
 		{name: "nil"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -292,38 +289,35 @@ func TestQuestMapFile4D0F60NativeSignedHistoryAndPointer(t *testing.T) {
 				GetServer = func() Server { return &questMapFileLegacyServer4D0F60{native: s} }
 				t.Cleanup(func() { GetServer = oldServer })
 				count, clock := questMapHistoryWords_4D0F60()
-				last := memmap.PtrUint32(0x587000, 191880)
+				last := &questMapHistoryLastIndex_5B5D88
 				savedCount, savedClock, savedLast := *count, *clock, *last
-				storage := memmap.Slice(0x5D4594, 1525132-32)[:32*(128+2)]
-				savedStorage := append([]byte(nil), storage...)
+				storage := questMapFiles_748720
+				savedStorage := *storage
 				t.Cleanup(func() {
 					*count, *clock, *last = savedCount, savedClock, savedLast
-					copy(storage, savedStorage)
+					*storage = savedStorage
 				})
-				for index := range storage {
-					storage[index] = 0xc7
-				}
+				*storage = questMapFileStorage{}
+				storage.history[0].Group = 0xc7c7c7c7
 				for index, entry := range tc.entries {
-					slot := storage[32*(index+1) : 32*(index+2)]
-					binary.LittleEndian.PutUint32(slot[0:4], entry.group)
-					copy(slot[4:24], fmt.Sprintf("g_map%03d.map\x00", index))
-					binary.LittleEndian.PutUint32(slot[24:28], entry.uses)
-					binary.LittleEndian.PutUint32(slot[28:32], entry.last)
+					slot := &storage.history[index+1]
+					*slot = questMapEntry4D0F60{Group: entry.group, Uses: entry.uses, LastUsed: entry.last}
+					copy(slot.Name[:], fmt.Sprintf("g_map%03d.map", index))
 				}
 				*count, *clock, *last = uint32(len(tc.entries)), tc.clock, tc.last
-				before := append([]byte(nil), storage...)
+				before := *storage
 				s.Rand.Logic, s.Rand.Other = prand.New(seed), prand.New(93)
 				wantRNG := prand.New(seed)
 				index := questMapFileReference4D0F60(tc.entries, tc.last, tc.clock, wantRNG)
 				var want unsafe.Pointer
 				if index != -2 {
-					want = memmap.PtrOff(0x5D4594, uintptr(1525136+32*index))
+					want = unsafe.Add(unsafe.Pointer(storage), mapCyclePathSize+questMapHistoryRecordBytes*index+4)
 				}
 				got := questMapFileCEntry4D0F60()
 				if got != want || s.Rand.Logic.Index() != wantRNG.Index() {
 					t.Errorf("C entry returned %p / Logic RNG %d, want native map index %d (%p) / RNG %d", got, s.Rand.Logic.Index(), index, want, wantRNG.Index())
 				}
-				if !bytes.Equal(storage, before) || *count != uint32(len(tc.entries)) || *clock != tc.clock || *last != tc.last || s.Rand.Other.Index() != 93 {
+				if *storage != before || *count != uint32(len(tc.entries)) || *clock != tc.clock || *last != tc.last || s.Rand.Other.Index() != 93 {
 					t.Fatal("map selection modified history, guards, scalar globals or Other RNG")
 				}
 				if want != nil && unsafe.Sizeof(uintptr(0)) == 8 && uintptr(want) <= math.MaxUint32 {

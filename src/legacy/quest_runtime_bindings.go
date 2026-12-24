@@ -48,32 +48,6 @@ func SendQuestScoreboard_4D6770(recipient ntype.PlayerInd) {
 func ResetAllQuestStats_4D60B0() {
 	resetQuestPlayers4D60B0()
 }
-func recordQuestMapUse(name *byte) {
-	if name == nil {
-		return
-	}
-	count, clock := questMapHistoryWords_4D0F60()
-	for i := int32(0); i < int32(*count); i++ {
-		entry := questMapEntryNative4D0F60(i)
-		entryName := unsafe.Pointer(&entry.Name[0])
-		if compareLegacyStringBytes(entryName, unsafe.Pointer(name), -1) != 0 {
-			continue
-		}
-		stamp := *clock
-		*memmap.PtrUint32(0x587000, questMapHistoryLastIndexOffset_5B5D88) = uint32(i)
-		entry.Uses++
-		entry.LastUsed = stamp
-		for j := int32(0); j < int32(*count); j++ {
-			related := questMapEntryNative4D0F60(j)
-			if j != i && related.Group == entry.Group {
-				related.Uses++
-				related.LastUsed = stamp
-			}
-		}
-		*clock = stamp + 1
-		return
-	}
-}
 
 const (
 	questStageFirstNameOffset  = 3838

@@ -4,13 +4,11 @@ import (
 	"bytes"
 	"io"
 	"strings"
-	"time"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -24,9 +22,6 @@ const (
 	mapCycleRecordSize = 128 // GAME.EXE 004D0C0E indexes the name slots in bytes.
 	mapCycleLineLimit  = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
 	mapCyclePathSize   = 1024
-
-	mapCyclePathOffset_748720      = 0x748720 - 0x5D4594
-	questMapExtensionOffset_5B5E00 = 0x5B5E00 - 0x587000
 )
 
 // GAME.EXE 005B5D58 stores six name and mode pairs in this order.
@@ -95,8 +90,7 @@ func readMapCycleLine(file *binfile.File) (string, bool) {
 
 func LoadMapCycle_4D0A30() {
 	clear(mapRotation.counts[:])
-	// Quest history index -1 uses the final 32 bytes of this path buffer.
-	path := memmap.Slice(0x5D4594, mapCyclePathOffset_748720)[:mapCyclePathSize]
+	path := mapCyclePath_748720()[:]
 	alloc.StrCopyZero(path, datapath.Data()+"\\mapcycle.txt")
 	input, err := ifs.Open(alloc.GoStringS(path))
 	if err != nil {
@@ -168,52 +162,6 @@ func mapCycleIndex_4D0DE0(gameFlags int32) int32 {
 	return mapRotation.nextIndices[mode]
 }
 
-func buildQuestMapPool_4D0E00() int32 {
-	// GAME.EXE 004D0E07/004D0E0D calls srand(time(NULL)) before reading the catalog.
-	legacyCRTSeedRand(uint32(time.Now().Unix()))
-	count, _ := questMapHistoryWords_4D0F60()
-	*count = 0
-	suffix := memmap.Slice(0x587000, questMapExtensionOffset_5B5E00)[:5]
-	for mapEntry := firstMapListEntry_4D09B0(); mapEntry != nil && *count < 128; mapEntry = nextMapListEntry_4D09C0(mapEntry) {
-		if mapEntry.Available == 0 || mapListGameModeFlags_4CFFC0(mapEntry)&int32(noxflags.GameModeQuest) == 0 {
-			continue
-		}
-		entry := questMapEntryNative4D0F60(int32(*count))
-		nameLength := copy(entry.Name[:len(entry.Name)-len(suffix)], alloc.GoStringS(mapEntry.Name[:]))
-		copy(entry.Name[nameLength:], suffix)
-		entry.Group = 0
-		*count = *count + 1
-	}
-
-	nextGroup := uint32(1)
-	for index := int32(0); index < int32(*count); index++ {
-		entry := questMapEntryNative4D0F60(index)
-		if entry.Group != 0 {
-			continue
-		}
-		entry.Group = nextGroup
-		nextGroup++
-		prefix := alloc.GoStringS(entry.Name[:6])
-		for other := index + 1; other < int32(*count); other++ {
-			candidate := questMapEntryNative4D0F60(other)
-			name := alloc.GoStringS(candidate.Name[:6])
-			if len(prefix) == len(name) && questJournalASCIIPrefixEqualFold5007E0(prefix, name, len(prefix)) {
-				candidate.Group = entry.Group
-			}
-		}
-	}
-	return int32(*count)
-}
-
-func ResetQuestMapHistory_4D0F30() {
-	count, clock := questMapHistoryWords_4D0F60()
-	*clock = 1000
-	for index := int32(0); index < int32(*count); index++ {
-		entry := questMapEntryNative4D0F60(index)
-		entry.Uses, entry.LastUsed = 0, 0
-	}
-}
-
 func nextMapCycleEntry_4D0CF0() *mapCycleEntry {
 	mode := mapCycleModeByFlags_4D0D50(int32(noxflags.GetGame()))
 	count := mapRotation.counts[mode]
@@ -237,8 +185,6 @@ func checkMapFile4CFE10(name string) bool {
 	}
 	return true
 }
-
-func BuildQuestMapHistory_4D0E00() { buildQuestMapPool_4D0E00() }
 
 // NextMapCycleName_4D0CF0 distinguishes an empty name from an absent entry.
 func NextMapCycleName_4D0CF0() (string, bool) {

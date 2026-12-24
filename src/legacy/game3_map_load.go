@@ -25,6 +25,7 @@ type clientMapObjectServices struct {
 	loadDrawable     func(int32, image.Point) *client.Drawable
 	markLoadError    func()
 	typeIndexByName  func(string) uint32
+	typeIndices      *client.MapDrawableTypeIndices
 	linkTeam         func(*client.Drawable)
 	findModifier     func(string) unsafe.Pointer
 	readOnly         func() bool
@@ -58,7 +59,9 @@ func isClientMapObjectType_44D090(objectType *client.ObjectType) bool {
 // ReadClientMapObjectData_4AC610 reads the ObjectData section into the receiving
 // client's drawable list. GAME.EXE PE32 file offset 0xAC610.
 func ReadClientMapObjectData_4AC610(file *cryptfile.CryptFile, receiving Client) int32 {
-	return readClientMapObjectData_4AC610(clientMapObjectRuntime(file, receiving))
+	services := clientMapObjectRuntime(file, receiving)
+	services.typeIndices = &receiving.Cli().Things.MapDrawableTypes
+	return readClientMapObjectData_4AC610(services)
 }
 
 // Deprecated: Use ReadClientMapObjectData_4AC610.
@@ -215,6 +218,13 @@ const (
 	mapPressurePlateTypeIndex_714200     = 1309804
 )
 
+func (services clientMapObjectServices) mapDrawableTypes_7141F0() *client.MapDrawableTypeIndices {
+	if services.typeIndices != nil {
+		return services.typeIndices
+	}
+	return memmap.PtrT[client.MapDrawableTypeIndices](0x5D4594, mapFlagMarkerTypeIndex_7141F0)
+}
+
 // readMapDrawable_4AC020 reads the shared drawable fields, with an optional
 // extension in base versions 61 and later. GAME.EXE PE32 file offset 0xAC020.
 func readMapDrawable_4AC020(typeIndex int32, objectVersion int16, stream clientMapObjectStream) *client.Drawable {
@@ -258,11 +268,11 @@ func readMapDrawable_4AC020(typeIndex int32, objectVersion int16, stream clientM
 		}
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		flagMarkerType := memmap.PtrUint32(0x5D4594, mapFlagMarkerTypeIndex_7141F0)
-		if *flagMarkerType == 0 {
-			*flagMarkerType = stream.services.typeIndexByName("FlagMarker")
+		indices := stream.services.mapDrawableTypes_7141F0()
+		if indices.FlagMarker == 0 {
+			indices.FlagMarker = stream.services.typeIndexByName("FlagMarker")
 		}
-		if drawable.TeamVal.ID != 0 && drawable.TypeIDVal != *flagMarkerType {
+		if drawable.TeamVal.ID != 0 && drawable.TypeIDVal != indices.FlagMarker {
 			stream.services.linkTeam(drawable)
 		}
 	}
@@ -423,21 +433,20 @@ func transferDrawableColorLight_4AC980(drawable *client.Drawable, typeIndex int3
 // readClientMapObject_4AC6E0 matches the named special types before testing
 // obelisk and generic immobile classes. GAME.EXE PE32 file offset 0xAC6E0.
 func readClientMapObject_4AC6E0(typeIndex uint16, services clientMapObjectServices) int32 {
-	const typeCacheBase = 0x5D4594
-	if memmap.Uint32(typeCacheBase, mapColorLightTypeIndex_7141F4) == 0 {
-		*memmap.PtrUint32(typeCacheBase, mapColorLightTypeIndex_7141F4) = services.typeIndexByName("ColorLight")
-		*memmap.PtrUint32(typeCacheBase, mapColorLightMovableTypeIndex_7141F8) = services.typeIndexByName("ColorLightMovable")
-		*memmap.PtrUint32(typeCacheBase, mapTeamBaseTypeIndex_7141FC) = services.typeIndexByName("TeamBase")
-		*memmap.PtrUint32(typeCacheBase, mapPressurePlateTypeIndex_714200) = services.typeIndexByName("PressurePlate")
+	indices := services.mapDrawableTypes_7141F0()
+	if indices.ColorLight == 0 {
+		indices.ColorLight = services.typeIndexByName("ColorLight")
+		indices.ColorLightMovable = services.typeIndexByName("ColorLightMovable")
+		indices.TeamBase = services.typeIndexByName("TeamBase")
+		indices.PressurePlate = services.typeIndexByName("PressurePlate")
 	}
 	var kind clientMapObjectKind
 	switch index := uint32(typeIndex); {
-	case index == memmap.Uint32(typeCacheBase, mapColorLightTypeIndex_7141F4),
-		index == memmap.Uint32(typeCacheBase, mapColorLightMovableTypeIndex_7141F8):
+	case index == indices.ColorLight, index == indices.ColorLightMovable:
 		kind = clientMapColorLight
-	case index == memmap.Uint32(typeCacheBase, mapTeamBaseTypeIndex_7141FC):
+	case index == indices.TeamBase:
 		kind = clientMapTeamBase
-	case index == memmap.Uint32(typeCacheBase, mapPressurePlateTypeIndex_714200):
+	case index == indices.PressurePlate:
 		kind = clientMapPressurePlate
 	case isImmobileObeliskType_44D060(services.typeByIndex(typeIndex)):
 		kind = clientMapObelisk

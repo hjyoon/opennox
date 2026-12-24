@@ -36,6 +36,18 @@ type clientObjTypes struct {
 	byName         map[string]*ObjectType
 	duplicateNames thingbin.DuplicateTypeNames[ObjectType]
 	localized      map[*ObjectType]objectTypeTextIDs
+
+	MapDrawableTypes MapDrawableTypeIndices
+}
+
+// MapDrawableTypeIndices caches the special types used by the map object reader.
+// The original executable stores these five DWORDs at 007141F0.
+type MapDrawableTypeIndices struct {
+	FlagMarker        uint32
+	ColorLight        uint32
+	ColorLightMovable uint32
+	TeamBase          uint32
+	PressurePlate     uint32
 }
 
 type objectTypeTextIDs struct {
@@ -195,6 +207,7 @@ func (c *clientObjTypes) Nox_things_free_44C580_B() {
 	c.byInd = []*ObjectType{nil}
 	c.byName = make(map[string]*ObjectType)
 	c.duplicateNames.Reset()
+	c.MapDrawableTypes = MapDrawableTypeIndices{}
 }
 
 type ObjectType struct {

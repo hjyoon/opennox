@@ -3,12 +3,15 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"image"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
 
+	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/maps"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
@@ -22,61 +25,84 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
+const (
+	testMapObjectTypeCode = 0x1234
+	testMapObjectNetCode  = 0x43fe
+)
+
+func runIsolatedClientMapObjectTest(t *testing.T, childEnv string) bool {
+	t.Helper()
 	// The map stream and table of contents also serve the legacy entry points.
-	const childEnv = "NOX_TEST_MAP_OBJECT_OWNER_CHILD"
 	if os.Getenv(childEnv) == "" {
 		executable, err := os.Executable()
 		if err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command(executable, "-test.run=^TestClientMapObjectsUseReceivingClient_4AC610$")
+		cmd := exec.Command(executable, "-test.run=^"+t.Name()+"$")
 		cmd.Env = append(os.Environ(), childEnv+"=1")
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("isolated map object load: %v\n%s", err, out)
 		}
-		return
+		return false
 	}
-
 	handles.Init()
 	t.Cleanup(handles.Release)
-	const mapThing, typeCode, netCode = "MapProbe", 0x1234, 0x43fe
-	makeClient := func(names ...string) *Client {
-		world := &Server{Server: server.New(nil, nil, strman.New())}
-		t.Cleanup(world.Close)
-		front := client.NewClient(nil, nil, world.Server)
-		t.Cleanup(front.Close)
-		front.Objs.Init(4)
-		t.Cleanup(front.Objs.Free)
-		front.Things.Nox_things_free_44C580_B()
-		t.Cleanup(front.Things.Nox_things_free_44C580_B)
-		var records []byte
-		for _, name := range names {
-			records = append(records, byte(len(name)))
-			records = append(records, name...)
-			records = append(records, 0)
-		}
-		path := filepath.Join(t.TempDir(), "things.bin")
-		if err := os.WriteFile(path, records, 0o600); err != nil {
-			t.Fatal(err)
-		}
-		file, err := binfile.LoadMemFile(path, -1)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer file.Free()
-		for range names {
-			if err := front.Things.ReadType(file, nil); err != nil {
-				t.Fatal(err)
-			}
-		}
-		front.Things.TypeByID(mapThing).ObjClass = object.ClassImmobile
-		return &Client{Client: front, srv: world, r: NewNoxRender(front.Render())}
-	}
-	receiving, other := makeClient(mapThing, "Filler"), makeClient("Filler", mapThing)
-	noxClient, noxServer = other, other.srv
-	mapObjectTypeCodes_6896C0 = make([]uint16, receiving.Things.TypesCnt())
+	return true
+}
 
+func newClientMapObjectTestClient(t *testing.T, names ...string) *Client {
+	t.Helper()
+	world := &Server{Server: server.New(nil, console.NewMultiPrinter(), strman.New())}
+	t.Cleanup(world.Close)
+	front := client.NewClient(nil, nil, world.Server)
+	t.Cleanup(front.Close)
+	front.Objs.Init(4)
+	t.Cleanup(front.Objs.Free)
+	loadClientMapObjectTestTypes(t, front, names...)
+	t.Cleanup(front.Things.Nox_things_free_44C580_B)
+	return &Client{Client: front, srv: world, r: NewNoxRender(front.Render())}
+}
+
+func loadClientMapObjectTestTypes(t *testing.T, front *client.Client, names ...string) {
+	t.Helper()
+	front.Things.Nox_things_free_44C580_B()
+	var records []byte
+	for _, name := range names {
+		records = append(records, byte(len(name)))
+		records = append(records, name...)
+		records = append(records, 0)
+	}
+	path := filepath.Join(t.TempDir(), "things.bin")
+	if err := os.WriteFile(path, records, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := binfile.LoadMemFile(path, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Free()
+	for _, name := range names {
+		if err := front.Things.ReadType(file, nil); err != nil {
+			t.Fatal(err)
+		}
+		typ := front.Things.TypeByID(name)
+		typ.ObjClass = object.ClassImmobile
+		if name == "PressurePlate" {
+			typ.ObjClass |= object.ClassTrigger
+		}
+	}
+}
+
+func testLegacyMapObjectPayload() []byte {
+	payload := binary.LittleEndian.AppendUint16(nil, 1) // Object version.
+	for _, word := range [...]uint32{testMapObjectNetCode, 0, 72, 98} {
+		payload = binary.LittleEndian.AppendUint32(payload, word)
+	}
+	return payload
+}
+
+func writeClientMapObjectTestMap(t *testing.T, mapThing string, payload []byte) string {
+	t.Helper()
 	mapPath := filepath.Join(t.TempDir(), "probe.map")
 	file, err := cryptfile.OpenFile(mapPath, cryptfile.WriteOnly, crypt.MapKey)
 	if err != nil {
@@ -102,7 +128,7 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 	beginSection("ObjectTOC")
 	mustWrite(file.WriteU16(1)) // Version.
 	mustWrite(file.WriteU16(1)) // Type count.
-	mustWrite(file.WriteU16(typeCode))
+	mustWrite(file.WriteU16(testMapObjectTypeCode))
 	mustWrite(file.WriteU8(byte(len(mapThing))))
 	_, err = file.Write([]byte(mapThing))
 	mustWrite(err)
@@ -110,19 +136,28 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 
 	beginSection("ObjectData")
 	mustWrite(file.WriteU16(1)) // Version.
-	mustWrite(file.WriteU16(typeCode))
+	mustWrite(file.WriteU16(testMapObjectTypeCode))
 	mustWrite(file.BeginSection_426C90())
-	mustWrite(file.WriteU16(1)) // Object version.
-	mustWrite(file.WriteU32(netCode))
-	mustWrite(file.WriteU32(0)) // Flags.
-	mustWrite(file.WriteU32(72))
-	mustWrite(file.WriteU32(98))
+	_, err = file.Write(payload)
+	mustWrite(err)
 	mustWrite(file.EndSection_426D40())
 	mustWrite(file.WriteU16(0)) // End of objects.
 	mustWrite(file.EndSection_426D40())
 	mustWrite(file.WriteU8(0)) // End of sections.
 	mustWrite(file.Close())
+	return mapPath
+}
 
+func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
+	if !runIsolatedClientMapObjectTest(t, "NOX_TEST_MAP_OBJECT_OWNER_CHILD") {
+		return
+	}
+	const mapThing = "MapProbe"
+	receiving := newClientMapObjectTestClient(t, mapThing, "Filler")
+	other := newClientMapObjectTestClient(t, "Filler", mapThing)
+	noxClient, noxServer = other, other.srv
+	mapObjectTypeCodes_6896C0 = make([]uint16, receiving.Things.TypesCnt())
+	mapPath := writeClientMapObjectTestMap(t, mapThing, testLegacyMapObjectPayload())
 	wantIndex := receiving.Things.IndByID(mapThing)
 	for _, role := range []struct {
 		name string
@@ -139,11 +174,11 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 			if err := receiving.readClientMapSections_4AC432(mapPath); err != nil {
 				t.Fatal(err)
 			}
-			if got := mapObjectTypeIndexForCode_42C2B0(typeCode); got != wantIndex {
+			if got := mapObjectTypeIndexForCode_42C2B0(testMapObjectTypeCode); got != wantIndex {
 				t.Errorf("map code resolves to %d, want %d", got, wantIndex)
 			}
 			dr := receiving.Objs.DrawableHead_6D3DC0
-			if dr == nil || dr == previous || dr.TypeIDVal != uint32(wantIndex) || dr.WorldPosition != image.Pt(72, 98) || dr.NetCode32 != netCode {
+			if dr == nil || dr == previous || dr.TypeIDVal != uint32(wantIndex) || dr.WorldPosition != image.Pt(72, 98) || dr.NetCode32 != testMapObjectNetCode {
 				t.Errorf("map drawable on receiving client = %v", dr)
 			}
 			if other.Objs.DrawableHead_6D3DC0 != nil {
@@ -151,4 +186,65 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestClientMapSpecialTypesFollowThingTable_4AC6E0(t *testing.T) {
+	if !runIsolatedClientMapObjectTest(t, "NOX_TEST_MAP_OBJECT_TYPE_TABLE_CHILD") {
+		return
+	}
+	initialOrder := []string{"ColorLight", "PressurePlate", "FlagMarker", "Filler"}
+	newOrder := []string{"ColorLight", "Filler", "PressurePlate", "FlagMarker"}
+	first := newClientMapObjectTestClient(t, initialOrder...)
+	second := newClientMapObjectTestClient(t, newOrder...)
+	mapObjectTypeCodes_6896C0 = make([]uint16, first.Things.TypesCnt())
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameClient)
+	const plateWidth, plateHeight = 83, 94
+	plate := binary.LittleEndian.AppendUint32(testLegacyMapObjectPayload(), plateWidth)
+	plate = binary.LittleEndian.AppendUint32(plate, plateHeight)
+	plateMap := writeClientMapObjectTestMap(t, "PressurePlate", plate)
+
+	marker := binary.LittleEndian.AppendUint16(nil, 61)   // Object version.
+	marker = binary.LittleEndian.AppendUint16(marker, 61) // Base version.
+	for _, word := range [...]uint32{testMapObjectNetCode, 0, math.Float32bits(72), math.Float32bits(98)} {
+		marker = binary.LittleEndian.AppendUint32(marker, word)
+	}
+	marker = append(marker, 1)                           // Extended fields present.
+	marker = binary.LittleEndian.AppendUint32(marker, 0) // Flags.
+	marker = append(marker, 0, 1, 0)                     // Name length, team ID, inventory count.
+	marker = binary.LittleEndian.AppendUint16(marker, 0) // Owned count.
+	marker = binary.LittleEndian.AppendUint32(marker, 0) // Extended status.
+	markerMap := writeClientMapObjectTestMap(t, "FlagMarker", marker)
+
+	checkTypes := func(t *testing.T, c *Client) {
+		t.Helper()
+		noxClient, noxServer = c, c.srv
+		if err := c.readClientMapSections_4AC432(plateMap); err != nil {
+			t.Fatal(err)
+		}
+		plate := c.Objs.DrawableHead_6D3DC0
+		if plate == nil || plate.TypeIDVal != uint32(c.Things.IndByID("PressurePlate")) {
+			t.Fatalf("map pressure plate = %v", plate)
+		}
+		if got := plate.Shape.Box; got.Width != plateWidth || got.Height != plateHeight {
+			t.Errorf("pressure plate dimensions = %g × %g, want %d × %d", got.Width, got.Height, plateWidth, plateHeight)
+		}
+		if err := c.readClientMapSections_4AC432(markerMap); err != nil {
+			t.Fatal(err)
+		}
+		if marker := c.Objs.DrawableHead_6D3DC0; marker == nil || marker == plate || marker.TypeIDVal != uint32(c.Things.IndByID("FlagMarker")) || marker.TeamVal.ID != 1 {
+			t.Fatalf("map flag marker = %v", marker)
+		}
+		if c.srv.Teams.ByID(1) != nil {
+			t.Error("loading a flag marker added it to a team")
+		}
+	}
+	t.Run("first table", func(t *testing.T) { checkTypes(t, first) })
+	t.Run("independent table", func(t *testing.T) { checkTypes(t, second) })
+	t.Run("reloaded table", func(t *testing.T) {
+		first.Objs.Free()
+		first.Objs.Init(4)
+		loadClientMapObjectTestTypes(t, first.Client, newOrder...)
+		checkTypes(t, first)
+	})
 }

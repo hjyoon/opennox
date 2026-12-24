@@ -209,13 +209,16 @@ func attachSpriteTrail_495F70(drawable *client.Drawable) {
 	}
 }
 
+// DeleteAllDrawables_45A5E0 saves each successor before deleting its current
+// drawable. GAME.EXE PE32 file offset 0x05A5E0.
 func (c *Client) DeleteAllDrawables_45A5E0(preservePlayers bool) {
-	var next *client.Drawable
-	for dr := c.Objs.DrawableHead_6D3DC0; dr != nil; dr = next {
-		next = dr.NextDrawable
-		if !dr.Class().Has(object.ClassPlayer) || !preservePlayers || !c.Objs.IsPlayer(dr) {
-			c.DeleteDrawable_45A4E0(dr)
+	for drawable := c.Objs.DrawableHead_6D3DC0; drawable != nil; {
+		playerClass := drawable.Class().Has(object.ClassPlayer)
+		next := drawable.NextDrawable
+		if !playerClass || !preservePlayers || !c.Objs.MatchesActivePlayerNetCode_45A630(drawable) {
+			c.DeleteDrawable_45A4E0(drawable)
 		}
+		drawable = next
 	}
 }
 

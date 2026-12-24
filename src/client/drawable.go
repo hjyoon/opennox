@@ -465,13 +465,20 @@ func (c *clientDrawables) ByNetCodeDynamic(id int) *Drawable {
 	return nil
 }
 
-func (c *clientDrawables) IsPlayer(dr *Drawable) bool {
-	for pl := c.c.Server.Players.First(); pl != nil; pl = c.c.Server.Players.Next(pl) {
-		if dr.NetCode32 == pl.NetCodeVal {
+// MatchesActivePlayerNetCode_45A630 compares the drawable's DWORD code to
+// the active roster in slot order. GAME.EXE PE32 file offset 0x05A630.
+func (c *clientDrawables) MatchesActivePlayerNetCode_45A630(drawable *Drawable) bool {
+	for player := c.c.Server.Players.First(); player != nil; player = c.c.Server.Players.Next(player) {
+		if drawable.NetCode32 == player.NetCodeVal {
 			return true
 		}
 	}
 	return false
+}
+
+// Deprecated: Use MatchesActivePlayerNetCode_45A630.
+func (c *clientDrawables) IsPlayer(drawable *Drawable) bool {
+	return c.MatchesActivePlayerNetCode_45A630(drawable)
 }
 
 // LinkPlayerDrawable_459ED0 prepends to the renderable player list.

@@ -39235,6 +39235,20 @@
       "purpose": "Splice the drawable out of the main list, detach spatial and auxiliary memberships and cursor references, and release the drawable after group cleanup. PE32 file offset 0x05A4E0."
     },
     {
+      "name": "deleteAllDrawables_45A5E0",
+      "address": "0x0045A5E0",
+      "size": 66,
+      "sha256": "3dd9014773a3f4bc2f461b24d6cd3d9b2cb1f0ac0e32619f84359588191230b9",
+      "purpose": "Walk the drawable list with the successor saved before deletion. Preserve player-class drawables whose full network code is present in the active roster when requested. PE32 file offset 0x05A5E0."
+    },
+    {
+      "name": "matchesActivePlayerNetCode_45A630",
+      "address": "0x0045A630",
+      "size": 54,
+      "sha256": "4ecfc1ccc0a941a656cfa4d2b4a652cb0ca782c57c9d05599457a1115d1171b0",
+      "purpose": "Walk the active player records in roster order. Compare the drawable DWORD at +0x80 against the player network code at +0x80C without rewriting the player slot. PE32 file offset 0x05A630."
+    },
+    {
       "name": "original_ambient_position_45a9b0",
       "address": "0x0045A9B0",
       "size": 387,

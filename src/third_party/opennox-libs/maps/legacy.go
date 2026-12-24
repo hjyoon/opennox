@@ -1,186 +1,149 @@
 package maps
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
-	"strings"
 
-	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 )
 
-func NewNativeDownloader(dir string) *NativeDownloader {
-	if dir == "" {
-		dir = datapath.Maps()
-	}
-	d := &NativeDownloader{
-		dir: dir,
-	}
-	d.Reset()
-	return d
+// NewNativeDownloader retains the directory argument for existing callers.
+// Start supplies the complete path of the archive to open.
+func NewNativeDownloader(_ string) *NativeDownloader {
+	return &NativeDownloader{nextBlock_5B1518: 1}
 }
 
-type mapDownloadPart struct {
-	Ind  uint
-	Data []byte
-	Next *mapDownloadPart
-	Prev *mapDownloadPart
+// GAME.EXE 004AB820 appends a PE32 record with the block number, payload and links.
+type pendingMapBlock struct {
+	number   uint             // PE32 +0x00, stored as a WORD at 004AB857.
+	data     []byte           // PE32 +0x04 points to the payload, +0x08 is its size.
+	next     *pendingMapBlock // PE32 +0x0C.
+	previous *pendingMapBlock // PE32 +0x10.
 }
 
 type NativeDownloader struct {
-	dir        string
-	path       string
-	downloadOK bool
-	file       *os.File
-	curPart    uint
-	sizeCur    uint
-	sizeTotal  uint
-	first      *mapDownloadPart
-	last       *mapDownloadPart
+	archiveFile_7141D4   *os.File
+	archivePath_7141E4   string
+	nextBlock_5B1518     uint
+	writtenBytes_7141DC  uint
+	expectedBytes_7141E0 uint
+	firstPending_7141E8  *pendingMapBlock
+	lastPending_7141EC   *pendingMapBlock
 }
 
-func (d *NativeDownloader) WritePart(ind uint, data []byte) {
+func (d *NativeDownloader) WritePart(blockNumber uint, data []byte) {
 	if len(data) == 0 {
 		return
 	}
-	if ind == d.curPart {
-		d.file.Write(data)
-		d.sizeCur += uint(len(data))
-		d.curPart++
+	if blockNumber == d.nextBlock_5B1518 {
+		d.writeBlock_4AB7F2(data)
 	} else {
-		buf := make([]byte, len(data))
-		copy(buf, data)
-		v3 := &mapDownloadPart{
-			Ind:  ind,
-			Data: buf,
-			Prev: d.last,
-		}
-		if d.last != nil {
-			d.last.Next = v3
-		}
-		d.last = v3
-		if d.first == nil {
-			d.first = v3
-		}
+		d.queueBlock_4AB820(blockNumber, data)
 	}
+	d.drainPendingBlocks_4AB88E()
+}
 
-	// outer loop accounts for packet reordering
-	for d.first != nil {
-		found := false
-		// in-order packets
-		for it := d.first; it != nil; it = it.Next {
-			if d.curPart != it.Ind {
+func (d *NativeDownloader) writeBlock_4AB7F2(data []byte) {
+	_, _ = d.archiveFile_7141D4.Write(data)
+	d.writtenBytes_7141DC += uint(len(data))
+	d.nextBlock_5B1518++
+}
+
+func (d *NativeDownloader) queueBlock_4AB820(blockNumber uint, data []byte) {
+	block := &pendingMapBlock{
+		number:   blockNumber,
+		data:     bytes.Clone(data),
+		previous: d.lastPending_7141EC,
+	}
+	if d.lastPending_7141EC == nil {
+		d.firstPending_7141E8 = block
+	} else {
+		d.lastPending_7141EC.next = block
+	}
+	d.lastPending_7141EC = block
+}
+
+func (d *NativeDownloader) drainPendingBlocks_4AB88E() {
+	// Revisit earlier entries if a later entry filled a gap in this pass.
+	for d.firstPending_7141E8 != nil {
+		firstExpected := d.nextBlock_5B1518
+		for block := d.firstPending_7141E8; block != nil; block = block.next {
+			if block.number != d.nextBlock_5B1518 {
 				continue
 			}
-			found = true
-			d.file.Write(it.Data)
-			d.sizeCur += uint(len(it.Data))
-			d.curPart++
-			if v6 := it.Prev; v6 != nil {
-				v6.Next = it.Next
+			d.writeBlock_4AB7F2(block.data)
+			if block.previous == nil {
+				d.firstPending_7141E8 = block.next
 			} else {
-				d.first = it.Next
+				block.previous.next = block.next
 			}
-			if v7 := it.Next; v7 != nil {
-				v7.Prev = it.Prev
+			if block.next == nil {
+				d.lastPending_7141EC = block.previous
 			} else {
-				d.last = it.Prev
+				block.next.previous = block.previous
 			}
-			it.Data = nil
+			block.data = nil
 		}
-		if !found {
+		if d.nextBlock_5B1518 == firstExpected {
 			break
 		}
 	}
 }
 
 func (d *NativeDownloader) CancelAndCleanup() {
-	if d.file != nil {
-		d.file.Close()
-	}
-	mapDownloadCleanupDir(d.dir, d.path)
-	d.Reset()
+	d.CancelAndDelete()
 }
 
 func (d *NativeDownloader) CancelAndDelete() {
-	d.file.Close()
-	ifs.Remove(d.path)
-	d.file = nil
-	d.downloadOK = false
-	d.curPart = 1
-	d.sizeTotal = 0
-	d.sizeCur = 0
-
-	var v1 *mapDownloadPart
-	for v0 := d.first; v0 != nil; v0 = v1 {
-		v1 = v0.Next
-		*v0 = mapDownloadPart{}
-	}
-	d.path = ""
-	d.last = nil
-	d.first = nil
+	d.resetArchive_4AB580(true)
 }
 
+// DownloadOK represents the original receiver state at 007141D8.
 func (d *NativeDownloader) DownloadOK() bool {
-	return d.downloadOK
+	return d.archiveFile_7141D4 != nil
 }
 
 func (d *NativeDownloader) Complete() bool {
-	return d.downloadOK && d.sizeCur >= d.sizeTotal
+	return d.DownloadOK() && d.writtenBytes_7141DC >= d.expectedBytes_7141E0
 }
 
 func (d *NativeDownloader) Progress() float64 {
-	return float64(d.sizeCur) / float64(d.sizeTotal)
+	return float64(d.writtenBytes_7141DC) / float64(d.expectedBytes_7141E0)
 }
 
 // ProgressBytes reports the bytes written in order and the expected archive size.
 func (d *NativeDownloader) ProgressBytes() (written, total uint) {
-	return d.sizeCur, d.sizeTotal
+	return d.writtenBytes_7141DC, d.expectedBytes_7141E0
 }
 
 func (d *NativeDownloader) Reset() {
-	if d.file != nil {
-		d.file.Close()
-	}
-	d.file = nil
-	d.downloadOK = false
-	d.last = nil
-	d.first = nil
-	d.sizeTotal = 0
-	d.sizeCur = 0
-	d.curPart = 1
-	d.path = ""
+	d.resetArchive_4AB580(false)
 }
 
-func (d *NativeDownloader) Start(path string, sz uint) error {
+// resetArchive_4AB580 closes the file before deleting it on cancellation.
+func (d *NativeDownloader) resetArchive_4AB580(removeArchive bool) {
+	if d.archiveFile_7141D4 != nil {
+		_ = d.archiveFile_7141D4.Close()
+		if removeArchive {
+			_ = ifs.Remove(d.archivePath_7141E4)
+		}
+	}
+	*d = NativeDownloader{nextBlock_5B1518: 1}
+}
+
+func (d *NativeDownloader) Start(path string, size uint) error {
 	d.Reset()
 	path = ifs.Normalize(path)
-	mdir := filepath.Dir(path)
-	ext := filepath.Ext(path)
-	mname := strings.TrimSuffix(filepath.Base(path), ext)
-	mapDownloadCleanupDir(d.dir, mname)
-	if _, err := ifs.Stat(mdir); os.IsNotExist(err) {
-		ifs.MkdirAll(mdir)
+	if err := ifs.MkdirAll(filepath.Dir(path)); err != nil {
+		return err
 	}
-	d.path = path
-	f, err := ifs.Create(d.path)
+	file, err := ifs.Create(path)
 	if err != nil {
 		return err
 	}
-	d.file = f
-	d.curPart = 1
-	d.downloadOK = true
-	d.sizeTotal = sz
+	d.archiveFile_7141D4 = file
+	d.archivePath_7141E4 = path
+	d.expectedBytes_7141E0 = size
 	return nil
-}
-
-func mapDownloadCleanupDir(ddir, path string) {
-	if !strings.ContainsAny(path, "\\/") {
-		ext := filepath.Ext(path)
-		name := strings.TrimSuffix(path, ext)
-		path = filepath.Join(ddir, path, name, path)
-	}
-	if _, err := os.Stat(path); err == nil {
-		ifs.Remove(path)
-	}
 }

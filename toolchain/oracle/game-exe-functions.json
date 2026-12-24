@@ -11375,6 +11375,27 @@
       "purpose": "Pops the startup state, then plays WWLogo.vqa before the intro stage when the file exists and direct launch is clear. PE32 file offset 0x0AB1F0."
     },
     {
+      "name": "resetNativeMapDownload_4AB580",
+      "address": "0x004AB580",
+      "size": 85,
+      "sha256": "ee613dbfe0bfcaeef8209d52949805b7a2fb10a29d63a7c362fbd6fa2b3fc535",
+      "purpose": "Close the archive and reset the receiver counters and queue links, then release the stored path. PE32 file offset 0x0AB580."
+    },
+    {
+      "name": "original_abort_native_map_download_4AB720",
+      "address": "0x004AB720",
+      "size": 152,
+      "sha256": "98554cc41f7f0c0216c6ce7eacca246d1b595050e20d64468f50624e791ac142",
+      "purpose": "Close and remove the partial archive, free queued blocks and reset the receiver counters. The packet dispatcher later writes the final failure flags. PE32 file offset 0x0AB720."
+    },
+    {
+      "name": "original_receive_map_blocks_4AB7C0",
+      "address": "0x004AB7C0",
+      "size": 367,
+      "sha256": "4bd2f9d638f51fe8a21684eed977b7608a18800ffd0e83cb8e04d8894b7b3e8e",
+      "purpose": "Write the expected block or append a copy to the pending list, then drain matching entries in one pass before updating progress. PE32 file offset 0x0AB7C0."
+    },
+    {
       "name": "scaleMapDownloadProgress_4AB92F",
       "address": "0x004AB92F",
       "size": 56,
@@ -11394,6 +11415,20 @@
       "size": 52,
       "sha256": "cdfebbfcdff78db3873da62b6ff205526416d95275d792b21555362b0223fb04",
       "purpose": "Sends the cancel notice when the UDP transfer is active, then retires its archive and receiver state. PE32 file offset 0x0ABA90."
+    },
+    {
+      "name": "original_remove_map_download_file_4AB9B0",
+      "address": "0x004AB9B0",
+      "size": 223,
+      "sha256": "3a38a6a524aaa22a771803bef8f3d3b4eb916900b9bc5b51e56c1ef727b92a91",
+      "purpose": "Resolve a bare map name under the map directory or keep its supplied directory, then remove the file if present. PE32 file offset 0x0AB9B0."
+    },
+    {
+      "name": "original_start_native_map_download_4ABAD0",
+      "address": "0x004ABAD0",
+      "size": 711,
+      "sha256": "fff04734ebfd89a6ba8ea8b8ec6c5c94fd37323828f6ce49723c68a70ae398ac",
+      "purpose": "Initialize the counters and map selection, delete the old map, create the map directory and open its NXZ archive. The active word is set before opening the file. PE32 file offset 0x0ABAD0."
     },
     {
       "name": "readLegacyMapDrawable_4ABDA0",

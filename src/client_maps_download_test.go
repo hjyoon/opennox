@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/maps"
 	"github.com/opennox/noxcrypt"
 
@@ -83,8 +84,15 @@ func TestRestoreMapFromNXZ(t *testing.T) {
 }
 
 func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
-	dir := t.TempDir()
-	mapPath := filepath.Join(dir, "arena.map")
+	previousDataDir := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(previousDataDir) })
+	if err := os.MkdirAll(datapath.Maps("arena"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	const filename = "arena.map"
+	currentMapFilename := func() string { return filename }
+	mapPath := remoteMapPath(filename)
 	archivePath := mapArchivePath_4AC3EC(mapPath)
 	const expectedCRC = 0x27de9016
 	previousMap := writeMapCRCFixture(t, mapPath, expectedCRC+1)
@@ -92,7 +100,7 @@ func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.Chmod(mapPath, 0o600) })
-	if err := makeMapFilesWritable_43E230(mapPath); !os.IsNotExist(err) {
+	if err := makeMapFilesWritable_43E230(currentMapFilename); !os.IsNotExist(err) {
 		t.Fatalf("missing archive: got %v, want missing-file error", err)
 	}
 	if mapInfo, err := os.Stat(mapPath); err != nil || mapInfo.Mode().Perm()&0o200 == 0 {
@@ -116,7 +124,7 @@ func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
 	if got, err := os.ReadFile(mapPath); err != nil || !bytes.Equal(got, previousMap) {
 		t.Fatalf("map changed before confirmation: bytes=%x err=%v", got, err)
 	}
-	if err := makeMapFilesWritable_43E230(mapPath); err != nil {
+	if err := makeMapFilesWritable_43E230(currentMapFilename); err != nil {
 		t.Fatalf("confirmation: %v", err)
 	}
 	for _, file := range []string{mapPath, archivePath} {

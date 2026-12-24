@@ -62,7 +62,7 @@ func (c *Client) loadAnnouncedClientMap_43DECE() error {
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		if mapStatus&legacy.MapFileReadOnly != 0 && mapStatus&legacy.MapFileCRCMatches == 0 {
-			c.showMapOverwriteWarning_43E05B(mapPath)
+			c.showMapOverwriteWarning_43E05B()
 		} else {
 			noxflags.SetGame(noxflags.GameMapDownloadPending)
 		}
@@ -115,23 +115,22 @@ func (c *Client) completeClientMapLoad_43DF4B() {
 
 // showMapOverwriteWarning_43E05B asks before replacing a read-only map with a
 // different CRC. GAME.EXE PE32 file offset 0x3E05B.
-func (c *Client) showMapOverwriteWarning_43E05B(mapPath string) {
+func (c *Client) showMapOverwriteWarning_43E05B() {
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	setInGameHUDHidden_477530(true)
 	legacy.Nox_xxx_gui_43E1A0(1)
 	const sourceFile = "C:\\NoxPost\\src\\Client\\System\\gameloop.c"
 	overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", sourceFile)
 	warningTitle := c.Strings().GetStringInFile("Warning", sourceFile)
-	NewDialogWindow(nil, warningTitle, overwriteMessage, gui.DialogYesButton|gui.DialogNoButton, func() {
-		confirmMapOverwrite_43E230(mapPath)
-	}, cancelMapOverwrite_43E200)
+	NewDialogWindow(nil, warningTitle, overwriteMessage, gui.DialogYesButton|gui.DialogNoButton,
+		confirmMapOverwrite_43E230, cancelMapOverwrite_43E200)
 }
 
 // confirmMapOverwrite_43E230 grants write access, then starts the transfer.
 // GAME.EXE PE32 file offset 0x3E230.
-func confirmMapOverwrite_43E230(mapPath string) {
+func confirmMapOverwrite_43E230() {
 	setInGameHUDHidden_477530(false)
-	if err := makeMapFilesWritable_43E230(mapPath); err != nil {
+	if err := makeMapFilesWritable_43E230(legacy.CurrentMapFilename_409B30); err != nil {
 		gameLog.Println("cannot make map files writable:", err)
 		cancelMapOverwrite_43E200()
 		return

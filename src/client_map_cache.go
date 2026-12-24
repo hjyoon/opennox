@@ -98,15 +98,20 @@ func remoteClientMapStatus_43DEF6(mapPath string, expectedCRC uint32) int {
 
 // makeMapFilesWritable_43E230 grants write access to the map and its archive
 // after the player confirms the overwrite. GAME.EXE PE32 file offset 0x3E230.
-func makeMapFilesWritable_43E230(mapPath string) error {
-	// GAME.EXE 0043E245 changes the map before 0043E262 changes the archive.
-	for _, filename := range []string{mapPath, mapArchivePath_4AC3EC(mapPath)} {
-		filename = ifs.Normalize(filename)
-		info, err := os.Stat(filename)
+func makeMapFilesWritable_43E230(currentMapFilename func() string) error {
+	// GAME.EXE 0043E23F and 0043E25C resolve each path immediately before chmod.
+	for _, extension := range [...]string{maps.Ext, clientMapArchiveSuffix_5B1590} {
+		filename := remoteMapFilename(currentMapFilename())
+		if filename == "" {
+			return errors.New("empty remote map name")
+		}
+		stem := strings.TrimSuffix(filename, maps.Ext)
+		mapPath := ifs.Normalize(datapath.Maps(stem, stem+extension))
+		info, err := os.Stat(mapPath)
 		if err != nil {
 			return err
 		}
-		if err := os.Chmod(filename, info.Mode()|0o600); err != nil {
+		if err := os.Chmod(mapPath, info.Mode()|0o600); err != nil {
 			return err
 		}
 	}

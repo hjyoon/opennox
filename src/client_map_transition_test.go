@@ -9,9 +9,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/datapath"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -20,6 +23,59 @@ type originalMapHandoff struct {
 	InitialFlags, Flags noxflags.GameFlag
 	InitialMode, Mode   [2]int
 	Ready               *bool
+}
+
+func TestConfirmMapOverwriteFollowsLiveAnnouncement_43E230(t *testing.T) {
+	oldDataDir, oldFilename, oldFlags := datapath.Data(), legacy.CurrentMapFilename_409B30(), noxflags.GetGame()
+	oldDialog, oldRenderGUI := activeModalDialog_69F0A4, renderGUIEnabled_59ABBC
+	hudState := hudRestoreState_6E0160()
+	hudHidden := memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174)
+	oldHUDState, oldHUDHidden := *hudState, *hudHidden
+	t.Cleanup(func() {
+		datapath.SetData(oldDataDir)
+		legacy.SetCurrentMapFilename_409D70(oldFilename)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		activeModalDialog_69F0A4, renderGUIEnabled_59ABBC = oldDialog, oldRenderGUI
+		*hudState, *hudHidden = oldHUDState, oldHUDHidden
+	})
+	activeModalDialog_69F0A4 = nil
+	*hudState = inGameHUDRestoreState{}
+	*hudHidden = 1
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
+	datapath.SetData(t.TempDir())
+
+	const previousMap, announcedMap = "arena_a", "arena_b"
+	expectedWritable := make(map[string]bool)
+	for _, mapName := range []string{previousMap, announcedMap} {
+		if err := os.MkdirAll(datapath.Maps(mapName), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		for _, extension := range []string{".map", ".nxz"} {
+			path := datapath.Maps(mapName, mapName+extension)
+			if err := os.WriteFile(path, []byte("map cache"), 0o400); err != nil {
+				t.Fatal(err)
+			}
+			expectedWritable[path] = mapName == announcedMap
+		}
+	}
+
+	legacy.SetCurrentMapFilename_409D70(previousMap + ".map")
+	onConfirm := confirmMapOverwrite_43E230
+	legacy.SetCurrentMapFilename_409D70(announcedMap + ".map")
+	onConfirm()
+	for path, want := range expectedWritable {
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm()&0o200 != 0; got != want {
+			t.Errorf("user write permission for %q = %t, want %t", path, got, want)
+		}
+	}
+	if !noxflags.HasGame(noxflags.GameMapDownloadPending) || *hudHidden != 0 {
+		t.Fatal("confirmation did not start the download and restore the HUD")
+	}
 }
 
 func TestMapDownloadTerminalOutcome_4AB6C5(t *testing.T) {

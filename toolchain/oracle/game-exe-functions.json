@@ -84,6 +84,20 @@
       "purpose": "unsigned 64-bit remainder used to wrap the timestamp sample cursor modulo sixty"
     },
     {
+      "name": "currentMapFilePath_409B90",
+      "address": "0x00409B90",
+      "size": 214,
+      "sha256": "bb9660382c7b7a9e66bbd39b1e092af3be1ced8a81886331c8cc854777c1ee4c",
+      "purpose": "Builds the installed MAP path from the current data root, map stem and filename when an overwrite is confirmed. PE32 file offset 0x009B90."
+    },
+    {
+      "name": "currentMapArchivePath_409C70",
+      "address": "0x00409C70",
+      "size": 241,
+      "sha256": "f59140fa697cb08c42aa169c59ef6bba72da0fa76c64f7795316d9c552c41113",
+      "purpose": "Rebuilds the current map path with the NXZ suffix immediately before changing archive permissions. PE32 file offset 0x009C70."
+    },
+    {
       "name": "nox_data_root_buffer_getter_409E10",
       "address": "0x00409E10",
       "size": 6,
@@ -3043,6 +3057,20 @@
       "size": 6,
       "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
       "purpose": "Default game tick returns success."
+    },
+    {
+      "name": "cancelMapOverwrite_43E200",
+      "address": "0x0043E200",
+      "size": 34,
+      "sha256": "2a16c536a9ec376d4c24b84b82d036e4be536f9ec5921b4dca5e5f5fce4c562e",
+      "purpose": "Restores the HUD, clears the modal background, stops gameplay for the rejected overwrite and dismisses the dialog. PE32 file offset 0x03E200."
+    },
+    {
+      "name": "confirmMapOverwrite_43E230",
+      "address": "0x0043E230",
+      "size": 86,
+      "sha256": "ccd47f7d83dad2af73e68769e3507fcb998a9dfe7217e5835709fc161545277c",
+      "purpose": "Resolves and makes the MAP writable before resolving and making the NXZ writable, then requests the download. A failed permission call cancels the overwrite. PE32 file offset 0x03E230."
     },
     {
       "name": "InitServerRulesPublishFrame_43E299",

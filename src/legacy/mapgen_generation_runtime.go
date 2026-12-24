@@ -1,6 +1,9 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/common/memmap"
+import (
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
 
 const (
 	mapgenThemeOffset_74EB78              = 0x74EB78 - 0x5D4594
@@ -26,6 +29,10 @@ func mapgenThemeHalfGrid_4D452F() int32 {
 // generateMapAttempt_4D44E0 loads the theme and runs one generation attempt.
 // GAME.EXE PE32 file offset 0xD44E0.
 func generateMapAttempt_4D44E0() int {
+	return generateMapAttemptInWorld_4D44E0(nil)
+}
+
+func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	theme := activeMapgenTheme_74EB78()
 	mapArchive.startingRoomToken_74EFD8 = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
@@ -37,12 +44,12 @@ func generateMapAttempt_4D44E0() int {
 	}
 	theme.gridHalf = uint32(mapgenThemeHalfGrid_4D452F())
 	seedMapgenRandom(theme.seed)
-	allocateMapgenAreaRecords()
-	defer freeMapgenAreaRecords()
+	allocateMapgenAreaRecordsInWorld(world)
+	defer freeMapgenAreaRecordsInWorld(world)
 	if !prepareMapgenWorkspace(&theme.mapgenThemeAlgorithm) {
 		return 0
 	}
-	result := mapgenBuildRooms(theme)
+	result := mapgenBuildRooms(theme, world)
 	releaseMapgenRoomList()
 	freeMapgenBuffer()
 	releaseMapgenGrid()

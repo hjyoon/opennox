@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
@@ -124,14 +126,22 @@ func TestMapgenLoad503830KnownSection(t *testing.T) {
 	}
 }
 
-func TestMapgenLoad503830ReadsFloorSectionsIntoTheirWorlds(t *testing.T) {
+func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T) {
 	rawFrees := mapgenLoadSetup503830(t)
+	preserveMapgenWorkspaceSettings(t)
+	PlatformTicks = func() uint64 { return 0 }
+	cryptfile.SetGlobal(nil)
 	oldArchive, oldStaging, oldWorldReader := mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0
 	oldOrigin, oldFlags := *mapWallGridOrigin_426A70(), noxflags.GetGame()
 	var index [mapgenArchiveRecordCapacity]mapgenArchiveRecord
 	mapArchive = &mapArchiveState{archiveRecords: &index[0]}
 	mapStaging = &mapStagingState{archivePath: new(mapgenPathBuffer), stagingPath: new(mapgenPathBuffer)}
 	noxflags.SetGame(noxflags.GameMapGeneration)
+	for _, offset := range []uintptr{mapgenWorkspaceDirectoryOffset_97E3C0, mapgenPreviousScriptPathOffset_97CBC0, mapgenMergedScriptPathOffset_97D3C0} {
+		path := memmap.Slice(0x973F18, offset)[:mapgenPathBufferSize503140]
+		saved := bytes.Clone(path)
+		t.Cleanup(func() { copy(path, saved) })
+	}
 	t.Cleanup(func() {
 		closeMapgenArchive_502DF0()
 		mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0 = oldArchive, oldStaging, oldWorldReader
@@ -139,10 +149,12 @@ func TestMapgenLoad503830ReadsFloorSectionsIntoTheirWorlds(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
+	var borrowedHandles []unsafe.Pointer
 	ReadPrefabMapSectionInWorld_426EA0 = func(world *server.Server, region *ntype.MapRegionCorners, name string) (bool, error) {
 		if name != "FloorMap" {
 			return false, fmt.Errorf("unexpected area section %q", name)
 		}
+		borrowedHandles = append(borrowedHandles, scriptFile4F5540())
 		return true, ReadWriteMapFloorInWorld_422230(cryptfile.Global(), region, world)
 	}
 	record := func(name string, wallColumn uint32, tile byte) []byte {
@@ -154,37 +166,84 @@ func TestMapgenLoad503830ReadsFloorSectionsIntoTheirWorlds(t *testing.T) {
 		payload = binary.LittleEndian.AppendUint16(payload, floorMapEndPosition)
 		wire := mapgenLoadWire503830(name, "FloorMap", payload)
 		wallOffset := 4 + 4 + 1 + len(name) + 2 + 8 + 4
+		binary.LittleEndian.PutUint32(wire[wallOffset-12:], math.Float32bits(float32(wallColumn)))
 		binary.LittleEndian.PutUint32(wire[wallOffset:], wallColumn)
 		return wire[4 : len(wire)-4]
 	}
-	path := mapgenLoadWrite503830(t, mapgenStreamWire502B10(record("First", 3, 7), record("Second", 18, 23)))
-	copy(mapStaging.archivePath[:], path)
-	if readMapgenArchiveIndex_502B10() != 1 || mapArchive.archiveRecordCount != 2 {
-		t.Fatal("could not index both test areas")
-	}
 	areas := []struct {
 		world  *server.Server
+		name   string
 		column uint32
 		tile   int32
-	}{{new(server.Server), 3, 7}, {new(server.Server), 18, 23}}
-	for i, area := range areas {
+	}{{new(server.Server), "First-Spot-N", 3, 7}, {new(server.Server), "Second-Spot-W", 18, 23}}
+	const unrelatedContents = "open ordinary map"
+	ordinaryMapPath := filepath.Join(t.TempDir(), "ordinary.map")
+	if err := os.WriteFile(ordinaryMapPath, []byte(unrelatedContents), 0600); err != nil {
+		t.Fatal(err)
+	}
+	ordinaryMap, err := cryptfile.OpenFile(ordinaryMapPath, cryptfile.ReadOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ordinaryMap.Close() })
+	cryptfile.SetGlobal(ordinaryMap)
+	for _, area := range areas {
 		world := area.world
 		t.Cleanup(func() {
 			FreeMapStagingInWorld_503F40(world)
 			world.Floor.Free()
 		})
-		if selectMapgenArchiveRecordInWorld_502D70(int32(i), world) != 0 || !mapgenStagedArchiveReadyInWorld(world) {
-			t.Fatalf("area %d did not load", i)
+		directory := t.TempDir()
+		path := filepath.Join(directory, "AreaMap.lib")
+		if err := os.WriteFile(path, mapgenStreamWire502B10(record(area.name, area.column, byte(area.tile))), 0600); err != nil {
+			t.Fatal(err)
 		}
+		if initializeMapgenAreaArchiveInWorld_4D39F0(directory, world) != 1 {
+			t.Fatalf("could not index %s", area.name)
+		}
+		allocateMapgenAreaRecordsInWorld(world)
 	}
 	for i, area := range areas {
+		lookup := append([]byte(strings.ToLower(area.name)), 0)
+		wrong := append([]byte(areas[1-i].name), 0)
+		row := mapgenAreaRecordAtInWorld(0, area.world)
+		if lookupMapgenArchiveRecordInWorld_5029A0(&lookup[0], area.world) != 0 ||
+			lookupMapgenArchiveRecordInWorld_5029A0(&wrong[0], area.world) != -1 ||
+			mapgenArchiveWidthInWorld_502E70(0, area.world) != float64(area.column) ||
+			mapgenFindAreaRecordInWorld(area.name, area.world) != 0 ||
+			mapgenFindAreaRecordInWorld(areas[1-i].name, area.world) != -1 ||
+			row == nil || row.attachmentFlags() != mapgenAreaAttachmentFlags(area.name) {
+			t.Errorf("%s used the other archive's index or decoration metadata", area.name)
+		}
+		if selectMapgenArchiveRecordInWorld_502D70(0, area.world) != 0 || !mapgenStagedArchiveReadyInWorld(area.world) {
+			t.Fatalf("%s did not load", area.name)
+		}
 		stage := &area.world.MapgenStaging
 		if stage.Tiles == nil || stage.Tiles.Layer.Fields.TileIndex != area.tile || stage.TileCount != 1 ||
 			stagedMapSourceWallOriginInWorld(area.world).column != area.column {
-			t.Errorf("area %d did not retain its tile and wall origin", i)
+			t.Errorf("%s did not retain its tile and wall origin", area.name)
 		}
 	}
-	if *rawFrees != 0 || mapStaging.tileHead != nil || mapStaging.archiveHandle != nil {
+	ReadPrefabMapSectionInWorld_426EA0 = func(_ *server.Server, _ *ntype.MapRegionCorners, _ string) (bool, error) {
+		borrowedHandles = append(borrowedHandles, scriptFile4F5540())
+		_ = cryptfile.CloseGlobal_4269F0()
+		return true, errors.New("discard invalid prefab section")
+	}
+	if selectMapgenArchiveRecordInWorld_502D70(0, areas[1].world) != 1 || !mapgenStagedArchiveReadyInWorld(areas[0].world) {
+		t.Error("a failed prefab read invalidated the other world's selection")
+	}
+	for _, handle := range borrowedHandles {
+		if nativeFileByHandle(handle) != nil {
+			t.Error("prefab I/O left a borrowed file handle registered")
+		}
+	}
+	if cryptfile.Global() != ordinaryMap || ordinaryMap.File == nil {
+		t.Fatal("prefab I/O displaced or closed another map's stream")
+	}
+	if contents, err := io.ReadAll(ordinaryMap); err != nil || string(contents) != unrelatedContents {
+		t.Fatalf("ordinary map read %q, error %v", contents, err)
+	}
+	if *rawFrees != 0 || mapStaging.tileHead != nil || mapStaging.archiveHandle != nil || mapArchive.archiveRecordCount != 0 {
 		t.Fatal("world area loading touched the raw staging list or left the archive open")
 	}
 }

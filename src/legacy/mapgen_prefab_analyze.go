@@ -110,12 +110,12 @@ func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeAlgorithm, prefab *mapg
 
 func mapgenPrefabRuntimeDeps5262F0(world *server.Server) mapgenPrefabAnalyzeDeps5262F0 {
 	return mapgenPrefabAnalyzeDeps5262F0{
-		lookup: lookupMapgenArchiveRecord_5029A0,
+		lookup: func(name *byte) int32 { return lookupMapgenArchiveRecordInWorld_5029A0(name, world) },
 		load: func(index int32) int32 {
 			return selectMapgenArchiveRecordInWorld_502D70(index, world)
 		},
-		width:  mapgenArchiveWidth_502E70,
-		height: mapgenArchiveHeight_502EA0,
+		width:  func(index int32) float64 { return mapgenArchiveWidthInWorld_502E70(index, world) },
+		height: func(index int32) float64 { return mapgenArchiveHeightInWorld_502EA0(index, world) },
 		firstObject: func() *server.Object {
 			return firstMapgenStagedObjectInWorld(world)
 		},

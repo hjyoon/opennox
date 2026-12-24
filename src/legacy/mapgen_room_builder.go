@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenBackdropAccess struct {
@@ -16,7 +17,7 @@ type mapgenBackdropAccess struct {
 	release    func(*mapgenRoomRecord)
 }
 
-func mapgenGenerateBackdrop(theme *mapgenThemeRecord) {
+func mapgenGenerateBackdrop(theme *mapgenThemeRecord, world *server.Server) {
 	mapgenBuildBackdrop(theme, mapgenBackdropAccess{
 		allocate: allocateMapgenRoom,
 		position: func(room *mapgenRoomRecord, position *mapgenWaypointPoint) {
@@ -25,8 +26,10 @@ func mapgenGenerateBackdrop(theme *mapgenThemeRecord) {
 		occupy:     addMapgenOccupiedRect,
 		selectRoom: selectMapgenBackdrop,
 		generate:   generateMapgenRoom_524E00,
-		populate:   populateMapgenRoomDecor,
-		release:    mapgenReleaseListedRoom,
+		populate: func(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+			populateMapgenRoomDecor(theme, room, world)
+		},
+		release: mapgenReleaseListedRoom,
 	})
 }
 
@@ -52,8 +55,7 @@ func mapgenBuildBackdrop(theme *mapgenThemeRecord, access mapgenBackdropAccess) 
 	access.release(room)
 }
 
-func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
-	world := GetServer().S()
+func mapgenBuildRooms(theme *mapgenThemeRecord, world *server.Server) legacyInt32 {
 	makeMapgenStartingRoom(&theme.mapgenThemeAlgorithm)
 	if !placeMapgenInitialPrefabs(&theme.mapgenPrefabTheme, world) {
 		return 2
@@ -67,7 +69,7 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 	}
 	rankMapgenStartingRooms_4D45D1()
 	if theme.decorLists[mapgenDecorBackdropSlot].head != 0 {
-		mapgenGenerateBackdrop(theme)
+		mapgenGenerateBackdrop(theme, world)
 	}
 	if assignMapgenRoomDecor(&theme.mapgenDecorTheme) == 0 {
 		return 2
@@ -83,7 +85,7 @@ func mapgenBuildRooms(theme *mapgenThemeRecord) legacyInt32 {
 	connectMapgenRoomLines_522D30(&theme.mapgenThemeAlgorithm)
 	placeMapgenAdjacentPortals()
 	connectMapgenRoomPoints_522F40(&theme.mapgenThemeAlgorithm)
-	finishMapgenPopulation(theme)
+	finishMapgenPopulation(theme, world)
 	return 1
 }
 

@@ -71,11 +71,11 @@ func sub_502AF0() *C.char {
 // A FILE* is the existing filesystem registry's native-width handle. Never
 // reinterpret it as a Go object or dereference it as a libc FILE structure.
 func game4MapReadExact(file *C.FILE, dst []byte) bool {
-	return readAreaArchiveExact(unsafe.Pointer(file), dst)
+	return readAreaArchiveExact(nativeFileByHandle(unsafe.Pointer(file)), dst)
 }
 
 func game4MapReadU32(file *C.FILE) (uint32, bool) {
-	return readAreaArchiveWord(unsafe.Pointer(file))
+	return readAreaArchiveWord(nativeFileByHandle(unsafe.Pointer(file)))
 }
 
 //export sub_502B10

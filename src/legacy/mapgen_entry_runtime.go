@@ -106,7 +106,8 @@ func mapgenAreaName_5B74E4() *byte {
 // GenerateServerMap_4D4320 generates and saves the requested server area.
 // GAME.EXE PE32 file offset 0xD4320.
 func GenerateServerMap_4D4320() int {
-	return generateServerMap_4D4320(generateMapAttempt_4D44E0)
+	world := GetServer().S()
+	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) })
 }
 
 // Deprecated: Use GenerateServerMap_4D4320.

@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenFinishPopulateAccess struct {
@@ -78,7 +79,7 @@ func mapgenCrystalTileCount(minimum, maximum float32) int32 {
 	return x87TruncQwordLow(mulFloat64TowardZero(biased, mapgenWorldToCellScale))
 }
 
-func finishMapgenPopulation(theme *mapgenThemeRecord) {
+func finishMapgenPopulation(theme *mapgenThemeRecord, world *server.Server) {
 	if theme == nil {
 		return
 	}
@@ -97,7 +98,7 @@ func finishMapgenPopulation(theme *mapgenThemeRecord) {
 		},
 		nextRoom: mapgenNextSortedRoom,
 		decorate: func(_ *mapgenPopulateTheme, room *mapgenRoomRecord) {
-			populateMapgenRoomDecor(theme, room)
+			populateMapgenRoomDecor(theme, room, world)
 		},
 		resolveRect: mapGenResolveOccupiedRect,
 		selectCrystal: func(blue bool) {
@@ -120,6 +121,6 @@ func finishMapgenPopulation(theme *mapgenThemeRecord) {
 				color[i] = source[i]
 			}
 		},
-		cleanup: freeMapgenAreaRecords,
+		cleanup: func() { freeMapgenAreaRecordsInWorld(world) },
 	})
 }

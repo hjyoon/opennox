@@ -11,17 +11,15 @@ import (
 )
 
 func TestMapgenStagedPayloadUsesItsLoadingWorld_503830(t *testing.T) {
-	oldCount := mapArchive.archiveRecordCount
 	oldIndex := mapgenTileState_97CB60().selectedArchiveIndex
-	mapArchive.archiveRecordCount = 2
 	t.Cleanup(func() {
-		mapArchive.archiveRecordCount = oldCount
 		mapgenTileState_97CB60().selectedArchiveIndex = oldIndex
 	})
 
 	load := func(index int32, name string) *server.Server {
 		t.Helper()
 		world := server.New(nil, nil, nil)
+		world.MapgenWorkspace.Archive = make([]server.MapgenArchiveEntry, 2)
 		t.Cleanup(func() {
 			FreeMapStagingInWorld_503F40(world)
 			world.Close()

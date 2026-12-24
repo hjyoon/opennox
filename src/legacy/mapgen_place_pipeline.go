@@ -3,6 +3,7 @@ package legacy
 import (
 	"fmt"
 	"io"
+	"math"
 
 	"github.com/opennox/libs/ifs"
 
@@ -100,6 +101,13 @@ func fixMapgenPlaceCoords503B30(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 
 func mapgenSelectedPlaceExtents503B30(world *server.Server) (width, height float32, ok bool) {
 	selected := selectedMapgenArchiveIndex(world)
+	if world != nil {
+		if selected >= uint32(len(world.MapgenWorkspace.Archive)) {
+			return 0, 0, false
+		}
+		entry := world.MapgenWorkspace.Archive[selected]
+		return math.Float32frombits(entry.WidthBits), math.Float32frombits(entry.HeightBits), true
+	}
 	if mapArchive.archiveRecords == nil || selected >= mapArchive.archiveRecordCount {
 		return 0, 0, false
 	}

@@ -118,9 +118,9 @@ func setMapgenStagingPath_502AB0(path *byte) int32 {
 	return 0
 }
 
-func readAreaArchiveExact(file unsafe.Pointer, dst []byte) bool {
+func readAreaArchiveExact(file io.Reader, dst []byte) bool {
 	for len(dst) != 0 {
-		n, _ := nativeFileByHandle(file).Read(dst)
+		n, _ := file.Read(dst)
 		if n <= 0 || n > len(dst) {
 			return false
 		}
@@ -129,7 +129,7 @@ func readAreaArchiveExact(file unsafe.Pointer, dst []byte) bool {
 	return true
 }
 
-func readAreaArchiveWord(file unsafe.Pointer) (uint32, bool) {
+func readAreaArchiveWord(file io.Reader) (uint32, bool) {
 	var data [4]byte
 	if !readAreaArchiveExact(file, data[:]) {
 		return 0, false
@@ -172,60 +172,89 @@ func readMapgenArchiveIndex_502B10() int32 {
 		return 0
 	}
 	defer closeMapgenArchive_502DF0()
-	if magic, ok := readAreaArchiveWord(mapStaging.archiveHandle); !ok || magic != mapgenMagic502ED0 {
-		return 0
+	indexed := readMapgenArchiveEntries_502B10(nativeFileByHandle(mapStaging.archiveHandle), func(entry server.MapgenArchiveEntry) {
+		record := mapgenArchiveRecordAt(mapArchive.archiveRecordCount)
+		// strcpy overwrites the NUL, leaving the rest of an old slot intact.
+		copy(record.name[:], entry.Name)
+		record.name[len(entry.Name)] = 0
+		binary.LittleEndian.PutUint32(record.widthBits[:], entry.WidthBits)
+		binary.LittleEndian.PutUint32(record.heightBits[:], entry.HeightBits)
+		binary.LittleEndian.PutUint32(record.fileOffset[:], uint32(entry.FileOffset))
+		mapArchive.archiveRecordCount++
+	})
+	return int32(bool2int(indexed))
+}
+
+func readMapgenArchiveEntries_502B10(file io.ReadSeeker, publish func(server.MapgenArchiveEntry)) bool {
+	if magic, ok := readAreaArchiveWord(file); !ok || magic != mapgenMagic502ED0 {
+		return false
 	}
-	for {
-		word, ok := readAreaArchiveWord(mapStaging.archiveHandle)
+	for count := 0; ; count++ {
+		word, ok := readAreaArchiveWord(file)
 		if !ok {
-			return 0
+			return false
 		}
 		length := int32(word)
 		if length == 0 {
-			return 1
+			return true
 		}
-		if mapArchive.archiveRecordCount >= mapgenArchiveRecordCapacity || length < 11 {
-			return 0
+		if count >= mapgenArchiveRecordCapacity || length < 11 {
+			return false
 		}
-		afterLength, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(0, io.SeekCurrent)
+		afterLength, err := file.Seek(0, io.SeekCurrent)
 		// The PE32 index obtains this position through signed 32-bit ftell.
 		if err != nil || afterLength < 4 || afterLength > math.MaxInt32 {
-			return 0
+			return false
 		}
 		var one [1]byte
-		if !readAreaArchiveExact(mapStaging.archiveHandle, one[:]) || one[0] >= mapgenArchiveNameBytes || length < 11+int32(one[0]) {
-			return 0
+		if !readAreaArchiveExact(file, one[:]) || one[0] >= mapgenArchiveNameBytes || length < 11+int32(one[0]) {
+			return false
 		}
 		nameLength := int(one[0])
 		var name [mapgenArchiveNameBytes]byte
-		if !readAreaArchiveExact(mapStaging.archiveHandle, name[:nameLength]) {
-			return 0
+		if !readAreaArchiveExact(file, name[:nameLength]) {
+			return false
 		}
 		var flags [2]byte
-		if !readAreaArchiveExact(mapStaging.archiveHandle, flags[:]) {
-			return 0
+		if !readAreaArchiveExact(file, flags[:]) {
+			return false
 		}
-		x, ok := readAreaArchiveWord(mapStaging.archiveHandle)
+		x, ok := readAreaArchiveWord(file)
 		if !ok {
-			return 0
+			return false
 		}
-		y, ok := readAreaArchiveWord(mapStaging.archiveHandle)
+		y, ok := readAreaArchiveWord(file)
 		if !ok {
-			return 0
+			return false
 		}
-		record := mapgenArchiveRecordAt(mapArchive.archiveRecordCount)
-		// Consume the declared bytes, but emulate strcpy's embedded-NUL stop
-		// and leave the remainder of the existing 64-byte name slot intact.
-		n := StrLenBytes(name[:])
-		copy(record.name[:], name[:n+1])
-		binary.LittleEndian.PutUint32(record.widthBits[:], mapgenArchiveCoordinateBits(x))
-		binary.LittleEndian.PutUint32(record.heightBits[:], mapgenArchiveCoordinateBits(y))
-		binary.LittleEndian.PutUint32(record.fileOffset[:], uint32(afterLength-4))
-		mapArchive.archiveRecordCount++
-		if _, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
-			return 0
+		publish(server.MapgenArchiveEntry{
+			Name: alloc.GoStringS(name[:]), WidthBits: mapgenArchiveCoordinateBits(x),
+			HeightBits: mapgenArchiveCoordinateBits(y), FileOffset: int32(afterLength - 4),
+		})
+		if _, err := file.Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
+			return false
 		}
 	}
+}
+
+func openMapgenAreaStream(path string) *cryptfile.CryptFile {
+	file, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+	if err != nil && !os.IsNotExist(err) {
+		binfile.Log.Println(err)
+	}
+	return file
+}
+
+func readMapgenArchiveIndexInWorld_502B10(workspace *server.MapgenWorkspace) bool {
+	workspace.Archive = workspace.Archive[:0]
+	file := openMapgenAreaStream(workspace.ArchivePath)
+	if file == nil {
+		return false
+	}
+	defer file.Close()
+	return readMapgenArchiveEntries_502B10(file.File.File, func(entry server.MapgenArchiveEntry) {
+		workspace.Archive = append(workspace.Archive, entry)
+	})
 }
 
 // openMapgenArchive_502DA0 opens or rewinds the shared area file.
@@ -254,13 +283,18 @@ func closeMapgenArchive_502DF0() unsafe.Pointer {
 	handle := mapStaging.archiveHandle
 	if handle != nil {
 		_ = cryptfile.Close()
-		// Release the borrowed handle after closing its backing stream.
-		files.Lock()
-		delete(files.byHandle, handle)
-		files.Unlock()
+		releaseMapgenArchiveFileHandle(handle)
 		mapStaging.archiveHandle = nil
 	}
 	return handle
+}
+
+func releaseMapgenArchiveFileHandle(handle unsafe.Pointer) {
+	if handle != nil {
+		files.Lock()
+		delete(files.byHandle, handle)
+		files.Unlock()
+	}
 }
 
 func setMapgenWorkspacePath(offset uintptr, directory, suffix string) string {
@@ -305,18 +339,21 @@ func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.S
 	_ = ifs.Remove(previousScript)
 	_ = ifs.Remove(mergedScript)
 
+	var result int32
 	if world != nil {
 		FreeMapStagingInWorld_503F40(world)
 		world.MapgenStaging.Selected = false
-		ensureMapgenArchivePaths()
+		world.MapgenWorkspace.ArchivePath = directory + mapgenAreaArchiveSuffix_5B73CC
+		world.MapgenWorkspace.DecorRecords = nil
+		result = int32(bool2int(readMapgenArchiveIndexInWorld_502B10(&world.MapgenWorkspace)))
 	} else {
 		GetServer().ResetMapStaging_5028E0()
+		archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
+		defer release()
+		setMapgenArchivePath_502A50(archivePath)
+		setMapgenStagingPath_502AB0(archivePath)
+		result = readMapgenArchiveIndex_502B10()
 	}
-	archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
-	defer release()
-	setMapgenArchivePath_502A50(archivePath)
-	setMapgenStagingPath_502AB0(archivePath)
-	result := readMapgenArchiveIndex_502B10()
 	legacyWords.mapgenPlacementOrdinal_97CB44 = 0
 	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40) = 0
 	*memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) = 0
@@ -345,6 +382,33 @@ func mapgenArchiveIndexValid(index int32) bool {
 	return index >= 0 && index < int32(mapArchive.archiveRecordCount)
 }
 
+func mapgenArchiveIndexValidInWorld(index int32, world *server.Server) bool {
+	if world == nil {
+		return mapgenArchiveIndexValid(index)
+	}
+	return index >= 0 && int(index) < len(world.MapgenWorkspace.Archive)
+}
+
+func lookupMapgenArchiveRecordInWorld_5029A0(name *byte, world *server.Server) int32 {
+	if world == nil {
+		return lookupMapgenArchiveRecord_5029A0(name)
+	}
+	text := alloc.GoString(name)
+	for i, entry := range world.MapgenWorkspace.Archive {
+		if len(text) != len(entry.Name) {
+			continue
+		}
+		j := 0
+		for j < len(text) && foldLegacyStringByte(text[j]) == foldLegacyStringByte(entry.Name[j]) {
+			j++
+		}
+		if j == len(text) {
+			return int32(i)
+		}
+	}
+	return -1
+}
+
 // mapgenArchiveNameAddress_5029F0 returns the name address, including one past
 // the last indexed record. Only a valid index has a name that can be read.
 func mapgenArchiveNameAddress_5029F0(index int32) *byte {
@@ -364,7 +428,7 @@ func selectMapgenArchiveRecordInWorld_502D70(index int32, world *server.Server) 
 	if world == nil {
 		return selectMapgenArchiveRecord_502D70(index)
 	}
-	if !mapgenArchiveIndexValid(index) {
+	if !mapgenArchiveIndexValidInWorld(index, world) {
 		return 0
 	}
 	world.MapgenStaging.SelectedIndex, world.MapgenStaging.Selected = uint32(index), true
@@ -416,6 +480,26 @@ func mapgenArchiveHeight_502EA0(index int32) float64 {
 	return float64(mapgenArchiveRecordAt(uint32(index)).height())
 }
 
+func mapgenArchiveWidthInWorld_502E70(index int32, world *server.Server) float64 {
+	if world == nil {
+		return mapgenArchiveWidth_502E70(index)
+	}
+	if !mapgenArchiveIndexValidInWorld(index, world) {
+		return -1
+	}
+	return float64(math.Float32frombits(world.MapgenWorkspace.Archive[index].WidthBits))
+}
+
+func mapgenArchiveHeightInWorld_502EA0(index int32, world *server.Server) float64 {
+	if world == nil {
+		return mapgenArchiveHeight_502EA0(index)
+	}
+	if !mapgenArchiveIndexValidInWorld(index, world) {
+		return -1
+	}
+	return float64(math.Float32frombits(world.MapgenWorkspace.Archive[index].HeightBits))
+}
+
 type mapgenAreaLoadOps503830 struct {
 	freeStaging func()
 	open        func() bool
@@ -429,18 +513,45 @@ func loadMapgenAreaRecord(index int32) int32 {
 }
 
 func loadMapgenAreaRecordInWorld_503830(index int32, world *server.Server) int32 {
+	if world == nil {
+		return loadMapgenAreaRecordWithOps_503830(index, mapgenAreaLoadOps503830{
+			freeStaging: func() { GetServer().FreeMapStaging_503F40() },
+			open:        func() bool { return openMapgenArchive_502DA0((*byte)(unsafe.Pointer(mapStaging.archivePath))) != 0 },
+			seek:        func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
+			read:        mapgenLoadCurrent503830,
+			close:       func() { closeMapgenArchive_502DF0() },
+		})
+	}
+	var file *cryptfile.CryptFile
+	var raw *binfile.File
 	return loadMapgenAreaRecordWithOpsInWorld_503830(index, mapgenAreaLoadOps503830{
-		freeStaging: func() {
-			if world != nil {
-				FreeMapStagingInWorld_503F40(world)
-			} else {
-				GetServer().FreeMapStaging_503F40()
+		freeStaging: func() { FreeMapStagingInWorld_503F40(world) },
+		open: func() bool {
+			file = openMapgenAreaStream(world.MapgenWorkspace.ArchivePath)
+			if file == nil {
+				return false
+			}
+			raw = file.File.File
+			return true
+		},
+		seek: func(index int32) bool {
+			_, _ = raw.Seek(int64(world.MapgenWorkspace.Archive[index].FileOffset), io.SeekStart)
+			return true
+		},
+		read: func() bool {
+			// Existing object Xfer callbacks read the active stream. Lend them
+			// this file only while decoding a record, then restore its caller's slot.
+			previous := cryptfile.Global()
+			cryptfile.SetGlobal(file)
+			defer cryptfile.SetGlobal(previous)
+			return mapgenLoadCurrentInWorld_503830(world)
+		},
+		close: func() {
+			_ = file.Close()
+			if raw != nil {
+				releaseMapgenArchiveFileHandle(raw.Handle)
 			}
 		},
-		open:  func() bool { return openMapgenArchive_502DA0((*byte)(unsafe.Pointer(mapStaging.archivePath))) != 0 },
-		seek:  func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
-		read:  func() bool { return mapgenLoadCurrentInWorld_503830(world) },
-		close: func() { closeMapgenArchive_502DF0() },
 	}, world)
 }
 
@@ -449,7 +560,7 @@ func loadMapgenAreaRecordWithOps_503830(index int32, ops mapgenAreaLoadOps503830
 }
 
 func loadMapgenAreaRecordWithOpsInWorld_503830(index int32, ops mapgenAreaLoadOps503830, world *server.Server) int32 {
-	if !mapgenArchiveIndexValid(index) {
+	if !mapgenArchiveIndexValidInWorld(index, world) {
 		return 0
 	}
 	ops.freeStaging()

@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -63,6 +64,29 @@ func mapgenFindAreaRecord(name string) int32 {
 	return -1
 }
 
+func mapgenAreaRecordAtInWorld(index int32, world *server.Server) *mapgenDecorAreaRecord {
+	if world == nil {
+		return mapgenAreaRecordAt(index)
+	}
+	records := world.MapgenWorkspace.DecorRecords
+	if index < 0 || int(index) >= len(records) {
+		return nil
+	}
+	return (*mapgenDecorAreaRecord)(&records[index])
+}
+
+func mapgenFindAreaRecordInWorld(name string, world *server.Server) int32 {
+	if world == nil {
+		return mapgenFindAreaRecord(name)
+	}
+	for i := range world.MapgenWorkspace.DecorRecords {
+		if alloc.GoStringS(world.MapgenWorkspace.DecorRecords[i][:]) == name {
+			return int32(i)
+		}
+	}
+	return -1
+}
+
 func mapgenAreaAttachmentFlags(name string) mapgenAttachmentFlags {
 	pieces := strings.FieldsFunc(name, func(r rune) bool { return r == '-' })
 	if len(pieces) < 3 {
@@ -106,18 +130,41 @@ func allocateMapgenAreaRecords() uintptr {
 		entry := mapgenArchiveRecordAt(uint32(i))
 		name := alloc.GoStringS(entry.name[:])
 		record := &records[i]
-		if !copyMapgenName(record[:], name) {
+		if !writeMapgenDecorAreaRecord(record, name) {
 			mapgenReleaseDecorRecord(ptr)
 			mapArchive.objectRecordCursor = 0
 			return 0
 		}
-		record.addAttachmentFlags(mapgenAreaAttachmentFlags(name))
 	}
 	mapArchive.objectRecordHead = uint32(token)
 	if count == 0 {
 		return uintptr(ptr)
 	}
 	return uintptr(count)
+}
+
+func writeMapgenDecorAreaRecord(record *mapgenDecorAreaRecord, name string) bool {
+	if !copyMapgenName(record[:], name) {
+		return false
+	}
+	record.addAttachmentFlags(mapgenAreaAttachmentFlags(name))
+	return true
+}
+
+func allocateMapgenAreaRecordsInWorld(world *server.Server) {
+	if world == nil {
+		allocateMapgenAreaRecords()
+		return
+	}
+	workspace := &world.MapgenWorkspace
+	workspace.DecorRecords = nil
+	records := make([][mapgenAreaRecordBytes]byte, len(workspace.Archive))
+	for i, entry := range workspace.Archive {
+		if !writeMapgenDecorAreaRecord((*mapgenDecorAreaRecord)(&records[i]), entry.Name) {
+			return
+		}
+	}
+	workspace.DecorRecords = records
 }
 
 func mapgenReleaseProcessRecords(slot *uint32, release func(uint32)) {
@@ -130,4 +177,12 @@ func freeMapgenAreaRecords() {
 	mapgenReleaseProcessRecords(slot, func(token uint32) {
 		mapgenReleaseDecorRecord(resolveMapgenPointer(uintptr(token)))
 	})
+}
+
+func freeMapgenAreaRecordsInWorld(world *server.Server) {
+	if world == nil {
+		freeMapgenAreaRecords()
+		return
+	}
+	world.MapgenWorkspace.DecorRecords = nil
 }

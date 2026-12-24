@@ -761,12 +761,11 @@ func (s *Server) closeServerSession_4D3200() {
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }
 
-// releaseMapgenStaging_4D3C30 frees the staging state and closes its archive.
-// GAME.EXE PE32 file offset 0xD3C30. The original then samples its clock.
+// releaseMapgenStaging_4D3C30 frees the staging state. GAME.EXE PE32 file
+// offset 0xD3C30 closes the area's global stream before sampling its clock.
 func (s *Server) releaseMapgenStaging_4D3C30() {
 	legacy.FreeMapStagingInWorld_503F40(s.Server)
 	legacy.ClearLastGeneratedWaypoint_51D0E0()
-	legacy.CloseMapgenArchive_502DF0()
 }
 
 // lastLoadedServerMapName_74831C holds the name copied at GAME.EXE 004CF969

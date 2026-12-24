@@ -147,7 +147,7 @@ func mapGenPopulateDecorEntry5224B0(entry *mapGenDecorEntry, roomSize *[2]mapgen
 	}
 }
 
-func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
+func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord, world *server.Server) {
 	if theme == nil || room == nil {
 		return
 	}
@@ -165,10 +165,10 @@ func populateMapgenRoomDecor(theme *mapgenThemeRecord, room *mapgenRoomRecord) {
 			applyMapgenInventoryChoice(theme, unit, uintptr(token))
 		},
 		lookup: func(entry *mapGenDecorEntry) int32 {
-			return mapgenFindAreaRecord(mapgenDecorString(&entry.name[0]))
+			return mapgenFindAreaRecordInWorld(mapgenDecorString(&entry.name[0]), world)
 		},
 		tryObject: func(entry *mapGenDecorEntry, index int32) bool {
-			return placeMapgenDecorArchiveObject(theme, room, entry, index, GetServer().S())
+			return placeMapgenDecorArchiveObject(theme, room, entry, index, world)
 		},
 		clear: func() {
 			mapGenClearTransientOccupiedRects521C10(&room.occupiedRects, mapGenResolveOccupiedRect, mapGenReleaseOccupiedRect)

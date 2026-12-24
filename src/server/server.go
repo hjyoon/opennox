@@ -133,6 +133,7 @@ type Server struct {
 	Doors                    serverDoors
 	MapGroups                ServerMapGroups
 	MapgenStaging            MapgenStaging
+	MapgenWorkspace          MapgenWorkspace
 	Audio                    serverAudio
 	Activators               serverActivators
 	Players                  serverPlayers

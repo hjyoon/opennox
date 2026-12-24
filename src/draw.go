@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -653,29 +654,30 @@ func (c *Client) drawProtectionEnchantments_474A6E(viewport *noxrender.Viewport,
 	}
 }
 
-const (
-	statusPoseXOffset_5AB7B8 = 0x5AB7B8 - 0x587000 // GAME.EXE 00474F66 reads the overhead animation's directional X offset.
-	statusPoseYOffset_5AB7BC = 0x5AB7BC - 0x587000 // GAME.EXE 00474F6C reads the directional Y offset.
-	shieldPoseXOffset_5AB800 = 0x5AB800 - 0x587000 // GAME.EXE 00475430 reads the shield animation's directional X offset.
-	shieldPoseYOffset_5AB804 = 0x5AB804 - 0x587000 // GAME.EXE 0047543C reads the directional Y offset.
-)
+// overheadStatusPosition_474F0B computes the signed DWORD origin passed at
+// GAME.EXE 00474FBA.
+func overheadStatusPosition_474F0B(viewport *noxrender.Viewport, drawable *client.Drawable) image.Point {
+	screen := viewport.ToScreenPos(drawable.Pos())
+	x, y := int32(screen.X), int32(screen.Y)
+	creatureHeight := server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax())
+	y += 5 - int32(int16(drawable.SpriteZOffset)) - int32(drawable.Z()) - creatureHeight
+	if drawable.Class().Has(object.ClassPlayer) && drawable.AnimationState == server.PlayerAnimRun {
+		dx, dy := blobdata.OverheadStatusRunningOffset_5AB7B8(drawable.AnimationDirection)
+		x += dx
+		y += dy
+	}
+	return image.Pt(int(x-64), int(y-64))
+}
 
 // drawOverheadStatus_474F0B positions the status animation above the sprite
 // and applies the blue Antimagic tint. GAME.EXE PE32 file offset 0x074F0B.
 func (c *Client) drawOverheadStatus_474F0B(viewport *noxrender.Viewport, drawable *client.Drawable) {
-	position := viewport.ToScreenPos(drawable.Pos())
-	creatureHeight := int(server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax()))
-	position.Y += 5 - int(int16(drawable.SpriteZOffset)) - drawable.Z() - creatureHeight
-	if drawable.Class().Has(object.ClassPlayer) && drawable.AnimationState == server.PlayerAnimRun {
-		directionOffset := 8 * uintptr(drawable.AnimationDirection)
-		position.X += int(memmap.Int32(0x587000, statusPoseXOffset_5AB7B8+directionOffset))
-		position.Y += int(memmap.Int32(0x587000, statusPoseYOffset_5AB7BC+directionOffset))
-	}
+	position := overheadStatusPosition_474F0B(viewport, drawable)
 	if drawable.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 		c.r.Data().SetColorization_434600(1)
 		setPackedColorMultiplierAndIntensity_433E40(defaultSkyBlue_85B7D0)
 	}
-	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.ConfusionStatusAnimation_6E009C(), position.Add(image.Pt(-64, -64)))
+	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.ConfusionStatusAnimation_6E009C(), position)
 	c.r.Data().SetColorization_434600(0)
 }
 
@@ -737,17 +739,23 @@ func (c *Client) drawVampirismSparks_47524E(viewport *noxrender.Viewport, drawab
 	}
 }
 
+// sphericalShieldPosition_4753E6 computes the signed DWORD origin passed at
+// GAME.EXE 00475468.
+func sphericalShieldPosition_4753E6(viewport *noxrender.Viewport, drawable *client.Drawable) image.Point {
+	screen := viewport.ToScreenPos(drawable.Pos())
+	x, y := int32(screen.X)-64, int32(screen.Y)-90-int32(drawable.Z())
+	if drawable.AnimationState == server.PlayerAnimRun {
+		dx, dy := blobdata.SphericalShieldRunningOffset_5AB800(drawable.AnimationDirection)
+		x += dx
+		y += dy
+	}
+	return image.Pt(int(x), int(y))
+}
+
 // drawSphericalShield_4753E6 draws the half-opacity shield with the original
 // directional running offsets. GAME.EXE PE32 file offset 0x0753E6.
 func (c *Client) drawSphericalShield_4753E6(viewport *noxrender.Viewport, drawable *client.Drawable) {
-	position := viewport.ToScreenPos(drawable.Pos())
-	position.X -= 64
-	position.Y -= 90 + drawable.Z()
-	if drawable.AnimationState == server.PlayerAnimRun {
-		directionOffset := 8 * uintptr(drawable.AnimationDirection)
-		position.X += int(memmap.Int32(0x587000, shieldPoseXOffset_5AB800+directionOffset))
-		position.Y += int(memmap.Int32(0x587000, shieldPoseYOffset_5AB804+directionOffset))
-	}
+	position := sphericalShieldPosition_4753E6(viewport, drawable)
 	c.r.Data().SetAlphaEnabled(true)
 	c.r.Data().SetAlpha(0x80)
 	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.SphericalShieldAnimation_6E00A0(), position)

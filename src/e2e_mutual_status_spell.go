@@ -359,12 +359,7 @@ func e2eMutualStatusBirdiesPixels(ref *legacy.ImageRef, dr *client.Drawable) (be
 	data.SetColorization_434600(0)
 	data.SetClip(true)
 	data.SetImageClipBounds(live.Rect)
-	pos := noxClient.Viewport().ToScreenPos(dr.Pos())
-	pos = pos.Add(image.Pt(-64, 5-int(int16(dr.SpriteZOffset))-dr.Z()-int(dr.GetZSizeMax())-64))
-	if dr.Class().Has(object.ClassPlayer) && dr.AnimationState == 6 {
-		off := 8 * uintptr(dr.AnimationDirection)
-		pos = pos.Add(image.Pt(int(memmap.Int32(0x587000, 149432+off)), int(memmap.Int32(0x587000, 149436+off))))
-	}
+	pos := overheadStatusPosition_474F0B(noxClient.Viewport(), dr)
 	rect := image.Rect(pos.X, pos.Y, pos.X+128, pos.Y+128).Intersect(live.Rect)
 	for i, handle := range ref.Animation().Images() {
 		black, white := noximage.NewImage16(live.Rect), noximage.NewImage16(live.Rect)

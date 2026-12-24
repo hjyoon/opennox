@@ -28,6 +28,26 @@ func SightWallSegmentMask_5AE7E4(orientation byte) byte {
 	return data587000[tableOffset+int(orientation)]
 }
 
+// OverheadStatusRunningOffset_5AB7B8 reads the running offset used by 00474F66.
+func OverheadStatusRunningOffset_5AB7B8(direction byte) (x, y int32) {
+	return statusRunningOffset(0x5AB7B8-0x587000, direction)
+}
+
+// SphericalShieldRunningOffset_5AB800 reads the running offset used by 00475430.
+func SphericalShieldRunningOffset_5AB800(direction byte) (x, y int32) {
+	return statusRunningOffset(0x5AB800-0x587000, direction)
+}
+
+func statusRunningOffset(table int, direction byte) (x, y int32) {
+	index := table + 8*int(direction)
+	pair := data587000[index : index+8]
+	if direction >= 9 {
+		// The unchecked PE32 lookup can reach neighboring mutable fields.
+		pair = memmap.Slice(0x587000, uintptr(index))
+	}
+	return int32(binary.LittleEndian.Uint32(pair)), int32(binary.LittleEndian.Uint32(pair[4:]))
+}
+
 func InitData() {
 	memmap.ResetPointerSlots()
 	if n := copy(memmap.BlobByAddr(0x581450).Data, data581450); n != len(data581450) {

@@ -7,10 +7,12 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/prand"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -52,6 +54,59 @@ func TestCreatureEffectPassesSkipNilDrawable(t *testing.T) {
 	drawClient := &Client{}
 	drawClient.drawCreatureBackEffects_4746C0(nil, nil)
 	drawClient.drawCreatureFrontEffects_474E60(nil, nil)
+}
+
+func TestRunningStatusPositionsMatchOriginalDWORD(t *testing.T) {
+	// Original draw calls at 00474FBA and 00475468 with direction 7.
+	for _, tc := range []struct {
+		name                             string
+		screen, camera, world            image.Point
+		elevation, spriteZ               uint16
+		height                           float32
+		class                            object.Class
+		overheadPosition, shieldPosition image.Point
+	}{
+		{"running player", image.Pt(17, 42), image.Pt(22, -17), image.Pt(103, 91),
+			17, 12, 31.25, object.ClassPlayer, image.Pt(34, 53), image.Pt(34, 55)},
+		{"running monster", image.Pt(17, 42), image.Pt(22, -17), image.Pt(103, 91),
+			17, 12, 31.25, object.ClassMonster, image.Pt(34, 31), image.Pt(34, 55)},
+		{"wrapped coordinates", image.Pt(71, -50), image.Pt(-2147483648, 2147483647), image.Pt(2147483647, -2147483648),
+			0x8000, 0x8001, -15.5, object.ClassPlayer, image.Pt(6, 65464), image.Pt(6, 32641)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			vp := &noxrender.Viewport{
+				Screen: image.Rectangle{Min: tc.screen},
+				World:  image.Rectangle{Min: tc.camera},
+			}
+			dr := &client.Drawable{
+				WorldPosition: tc.world, ObjClass: tc.class, ZSizeMax: tc.height,
+				Elevation: tc.elevation, SpriteZOffset: tc.spriteZ,
+				AnimationState: server.PlayerAnimRun, AnimationDirection: 7,
+			}
+			if got := overheadStatusPosition_474F0B(vp, dr); got != tc.overheadPosition {
+				t.Errorf("overhead position = %v, want %v", got, tc.overheadPosition)
+			}
+			if got := sphericalShieldPosition_4753E6(vp, dr); got != tc.shieldPosition {
+				t.Errorf("shield position = %v, want %v", got, tc.shieldPosition)
+			}
+		})
+	}
+}
+
+func TestShieldRunningOffsetReadsLiveBytesOutsideDirectionTable(t *testing.T) {
+	// 00475430 indexes the live 005ABFE8 DWORD at direction 253.
+	const offset = 0x5ABFE8 - 0x587000
+	x := memmap.PtrInt32(0x587000, offset)
+	y := memmap.PtrInt32(0x587000, offset+4)
+	oldX, oldY := *x, *y
+	t.Cleanup(func() { *x, *y = oldX, oldY })
+	*x, *y = 12, -1
+	dr := &client.Drawable{
+		WorldPosition: image.Pt(100, 100), AnimationState: server.PlayerAnimRun, AnimationDirection: 253,
+	}
+	if got, want := sphericalShieldPosition_4753E6(&noxrender.Viewport{}, dr), image.Pt(48, 9); got != want {
+		t.Fatalf("shield position = %v, want live offset %v", got, want)
+	}
 }
 
 func TestVampirismSparks47524EPreserveColorAndCoordinateWidth(t *testing.T) {

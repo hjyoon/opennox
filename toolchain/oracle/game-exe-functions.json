@@ -30128,6 +30128,27 @@
       "purpose": "Reset the shared archive and transfer counts, then initialize all 31 remote map-transfer records."
     },
     {
+      "name": "original_count_queued_map_messages_519930",
+      "address": "0x00519930",
+      "size": 93,
+      "sha256": "848f7821dcd842bff9a20cb4018c788bec388408e697250e37e2ec109bca9e7a",
+      "purpose": "Read the stream selector from the indexed transfer record and count pending reliable map offers and map blocks. PE32 file offset 0x119930."
+    },
+    {
+      "name": "original_run_map_transfer_queue_519990",
+      "address": "0x00519990",
+      "size": 91,
+      "sha256": "525442a899d1439e133115b17d4b45bf298311dc4b6b6904b187614fb199e019",
+      "purpose": "Advance active remote transfers when the map message count is at or below the record's threshold. The lookup takes the next record index, which points to the start counter for slot 30. PE32 file offset 0x119990."
+    },
+    {
+      "name": "original_offer_shared_map_5199F0",
+      "address": "0x005199F0",
+      "size": 191,
+      "sha256": "b160274a535189de65ce2a7df40bb242fceb27d6a3a7a02fd36feb7d8702c3b8",
+      "purpose": "On the first send, queue a reliable offer with the record's archive size and the current shared archive name, then continue to block assembly. PE32 file offset 0x1199F0."
+    },
+    {
       "name": "queueMapBlock_519AAF",
       "address": "0x00519AAF",
       "size": 188,

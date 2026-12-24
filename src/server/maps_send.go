@@ -70,8 +70,9 @@ func (transfer *playerMapSend) clearPlayerMapSend_519830(playerIndex ntype.Playe
 }
 
 // CountQueued counts reliable map offers and blocks on the player's stream.
-// GAME.EXE PE32 file offset 0x119930. The host stream occupies index zero,
-// so GAME.EXE 005199B7 supplies the remote stream index as the player slot plus one.
+// GAME.EXE 005199B7 passes the next transfer record to 00519930. For the
+// last remote slot, that reads the low byte of the shared-start counter at
+// 0081B830. OpenNox derives the stream index directly from the player slot.
 func (s *serverMapSend) CountQueued(playerIndex ntype.PlayerInd) int {
 	if playerIndex < 0 || int(playerIndex) >= len(s.playerTransfers_81B260) {
 		return 0
@@ -141,6 +142,8 @@ func (s *serverMapSend) SendMore(transfer *playerMapSend) {
 			format = strings.ReplaceAll(format, "%S", "%s")
 			s.server.Print(console.ColorRed, fmt.Sprintf(format, transfer.mapFilename, player.Name()))
 		}
+		// GAME.EXE 00519A69 reads the current shared name. Use the name
+		// saved with this player's archive so the offer and blocks agree.
 		peer.SendReliableMsg(&netmapsend.MsgMapSendStart{
 			MapSize: uint32(len(transfer.compressedMap)),
 			MapName: binenc.String{Value: transfer.mapFilename},

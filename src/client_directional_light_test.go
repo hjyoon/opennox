@@ -19,22 +19,38 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
-	setLegacyValue := func(base, offset uintptr, value int32) {
-		slot := memmap.PtrInt32(base, offset)
+func seedLightTestSines(t *testing.T) {
+	t.Helper()
+	// These entries from the original sine table cover the fixture directions.
+	for i, sine := range [...]int32{0, 2896, 4095, 2896, 0, -2896, -4095, -2896} {
+		slot := memmap.PtrInt32(0x85B3FC, lightSineTableOffset_85E3E0+uintptr(i)*512*4)
 		before := *slot
-		*slot = value
+		*slot = sine
 		t.Cleanup(func() { *slot = before })
 	}
-	setLegacyValue(0x587000, coneLightMaxIntensityOffset_5A9BE4, 0x1f0000)
-	setLegacyValue(0x587000, coneLightDistanceScaleOffset_5A9BE8, 961)
-	setLegacyValue(0x587000, radialLightMaxIntensityOffset_5A9BF0, 0x1f0000)
-	setLegacyValue(0x587000, radialLightDistanceScaleOffset_5A9BF4, 961)
-	// These entries from the original sine table cover the axes and cone edges.
-	for i, sine := range [...]int32{0, 2896, 4095, 2896, 0, -2896, -4095, -2896} {
-		setLegacyValue(0x85B3FC, lightSineTableOffset_85E3E0+uintptr(i)*512*4, sine)
-	}
+}
 
+func assertStockLightGrid(t *testing.T, cl *Client, offset image.Point, ambient noxrender.RGB, wantCells int, wantGrid string) {
+	t.Helper()
+	cells := 0
+	grid := make([]byte, 0, originalLightGridColumns*originalLightGridRows*12)
+	for _, column := range cl.tiles.lightGrid_853BC0[offset.X : offset.X+originalLightGridColumns] {
+		for _, rgb := range column[offset.Y : offset.Y+originalLightGridRows] {
+			if rgb != ambient {
+				cells++
+			}
+			grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.R))
+			grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.G))
+			grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.B))
+		}
+	}
+	if got := fmt.Sprintf("%x", sha256.Sum256(grid)); got != wantGrid || cells != wantCells {
+		t.Errorf("lighting grid = %s (%d changed cells), want %s (%d changed cells)", got, cells, wantGrid, wantCells)
+	}
+}
+
+func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
+	seedLightTestSines(t)
 	ambient := noxrender.RGB{R: 32 << 16, G: 48 << 16, B: 64 << 16}
 	// GAME.EXE 00469140 rendered each stock fireplace with flicker held at zero or its maximum.
 	for _, tc := range []struct {
@@ -84,40 +100,53 @@ func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
 						cl.srv.Rand.Other = prand.New(24) // First draw adds the maximum 15.
 					}
 					cl.addDrawableLight_469140(dr)
-
-					cells := 0
-					const stockColumns, stockRows = 57, 45
-					grid := make([]byte, 0, stockColumns*stockRows*12)
-					for _, column := range cl.tiles.lightGrid_853BC0[view.offset.X : view.offset.X+stockColumns] {
-						for _, rgb := range column[view.offset.Y : view.offset.Y+stockRows] {
-							if rgb != ambient {
-								cells++
-							}
-							grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.R))
-							grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.G))
-							grid = binary.LittleEndian.AppendUint32(grid, uint32(rgb.B))
-						}
-					}
-					if got := fmt.Sprintf("%x", sha256.Sum256(grid)); got != tc.wantGrid || cells != tc.wantCells {
-						t.Errorf("lighting grid = %s (%d lit cells), want %s (%d lit cells)", got, cells, tc.wantGrid, tc.wantCells)
-					}
+					assertStockLightGrid(t, &cl, view.offset, ambient, tc.wantCells, tc.wantGrid)
 				})
 			}
 		})
 	}
 }
 
-func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
-	for offset, value := range map[uintptr]int32{
-		radialLightMaxIntensityOffset_5A9BF0:  0x1f0000,
-		radialLightDistanceScaleOffset_5A9BF4: 961,
+func TestLightGridUsesOriginalDWORDCoordinatesAndFalloff(t *testing.T) {
+	seedLightTestSines(t)
+	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
+	// Captured from GAME.EXE 00469140 with the complete 57 by 45 RGB grid.
+	for _, tc := range []struct {
+		name      string
+		mode      uint32
+		radius    uint32
+		intensity uint32
+		subtract  uint32
+		wantCells int
+		wantGrid  string
+	}{
+		{"weak radial", client.DrawableLightRadialMode, 230, 0x18000, 0, 121, "32df9b24f3190823c5fa04a012a62b52f35d4d165fc10c4403eea62eae047626"},
+		{"weak radial subtract", client.DrawableLightRadialMode, 230, 0x18000, 1, 121, "fee065980cb1bb19faeb15749e61f91bb24635c9309f578477446b6251f3a8bc"},
+		{"weak cone", client.DrawableLightConeMode, 230, 0x18000, 0, 24, "7bd065a86dd3887eb564b853c6896a0f5e9a78039f39f96f83b7e8442f18a954"},
+		{"cone radius wrap", client.DrawableLightConeMode, 0x10073, 0x280000, 0, 21, "18d506b2d917b432ed2393f5054c3133b5bfe241d2d2b45ca09386c748b63e2c"},
 	} {
-		slot := memmap.PtrInt32(0x587000, offset)
-		previous := *slot
-		*slot = value
-		t.Cleanup(func() { *slot = previous })
+		t.Run(tc.name, func(t *testing.T) {
+			var cl Client
+			cl.tiles.resetLightGrid(ambient)
+			dr := &client.Drawable{
+				WorldPosition:         image.Pt(276, 345),
+				ObjClass:              object.ClassLight,
+				ObjFlags:              object.FlagActive | object.FlagEnabled,
+				LightRadius:           tc.radius,
+				LightIntensityFixed16: tc.intensity,
+				LightDirectionMode:    tc.mode,
+				LightDir:              0x2000,
+				LightPenumbra:         0x2000,
+				SubtractLight:         tc.subtract,
+			}
+			dr.SetLightColor(205, 71, 153)
+			cl.addDrawableLight_469140(dr)
+			assertStockLightGrid(t, &cl, image.Point{}, ambient, tc.wantCells, tc.wantGrid)
+		})
 	}
+}
 
+func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
 	// GAME.EXE 00469140 skips a negative radius or fixed-point intensity in the map record.
 	for _, tc := range []struct {
@@ -163,15 +192,6 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 }
 
 func TestDrawableFlickerUsesOriginalRadiusAndRandomOrder_469140(t *testing.T) {
-	for offset, value := range map[uintptr]int32{
-		radialLightMaxIntensityOffset_5A9BF0:  0x1f0000,
-		radialLightDistanceScaleOffset_5A9BF4: 961,
-	} {
-		slot := memmap.PtrInt32(0x587000, offset)
-		previous := *slot
-		*slot = value
-		t.Cleanup(func() { *slot = previous })
-	}
 	ambient := noxrender.RGB{R: 3 << 16, G: 11 << 16, B: 25 << 16}
 	for _, tc := range []struct {
 		name              string

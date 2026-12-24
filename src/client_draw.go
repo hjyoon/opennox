@@ -762,13 +762,11 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 }
 
 const (
-	coneLightMaxIntensityOffset_5A9BE4    = 142308
-	coneLightDistanceScaleOffset_5A9BE8   = 142312
-	coneLightBias_5A9BEC                  = 0x40000
-	radialLightMaxIntensityOffset_5A9BF0  = 142320
-	radialLightDistanceScaleOffset_5A9BF4 = 142324
-	radialLightBias_5A9BF8                = 0x40000
-	lightSineTableOffset_85E3E0           = 12260
+	// GAME.EXE has identical read-only settings for cone and radial lights.
+	lightMaxIntensity_5A9BE4    = 0x1f0000 // Radial: 005A9BF0.
+	lightDistanceScale_5A9BE8   = 961      // Radial: 005A9BF4.
+	lightBias_5A9BEC            = 0x40000  // Radial: 005A9BF8.
+	lightSineTableOffset_85E3E0 = 12260
 )
 
 func (c *Client) applyDrawableLightOverrides_45A840(dr *client.Drawable) bool {
@@ -825,26 +823,23 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	gridOrigin := image.Pt(c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC)
 	gridOffset := dr.Pos().Sub(gridOrigin)
 	if dr.LightDirectionMode == client.DrawableLightRadialMode {
-		c.accumulateRadialLight_469265(dr, gridOffset, radius, int(intensityFixed))
+		c.accumulateRadialLight_469265(dr, gridOffset, radius, uint32(intensityFixed))
 		return
 	}
-	c.accumulateDirectionalLight_469421(dr, gridOffset, radius, int(intensityFixed))
+	c.accumulateDirectionalLight_469421(dr, gridOffset, radius, uint32(intensityFixed))
 }
 
 // accumulateRadialLight_469265 shades grid cells inside the light's radius.
 // GAME.EXE PE32 file offset 0x069265.
-func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset image.Point, radius, intensity int) {
-	cappedIntensity := intensity
-	if max := int(memmap.Int32(0x587000, radialLightMaxIntensityOffset_5A9BF0)); cappedIntensity > max {
-		cappedIntensity = max
-	}
+func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset image.Point, radius int, intensity uint32) {
+	biasedIntensity := min(intensity, lightMaxIntensity_5A9BE4) + lightBias_5A9BEC
 	minColumn := max(0, (gridOffset.X-radius)/common.GridStep)
 	maxColumn := min(lightGridW-1, (gridOffset.X+radius)/common.GridStep)
 	minRow := max(0, (gridOffset.Y-radius)/common.GridStep)
 	maxRow := min(lightGridH-1, (gridOffset.Y+radius)/common.GridStep)
 	// GAME.EXE 00469361 compares the low DWORDs of the squared distances.
 	radiusSquared := uint32(radius * radius)
-	wholeIntensity := uint32(intensity >> 16)
+	wholeIntensity := intensity >> 16
 	intensitySquared := wholeIntensity * wholeIntensity
 	for row := minRow; row <= maxRow; row++ {
 		dy := gridOffset.Y - common.GridStep*row
@@ -854,12 +849,8 @@ func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset im
 			if distanceSquared > radiusSquared {
 				continue
 			}
-			// GAME.EXE 0046937E divides the scaled distance as an unsigned DWORD.
-			scaledDistance := 66 * distanceSquared * memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4)
-			falloff := int(scaledDistance/intensitySquared) + 0x10000
-			attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, falloff)
-			if attenuatedIntensity > radialLightBias_5A9BF8 {
-				c.accumulateLightCell_4695E0(column, row, dr.LightColor, 8*(attenuatedIntensity-radialLightBias_5A9BF8), dr.SubtractLight != 0)
+			if contribution, ok := lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity); ok {
+				c.accumulateLightCell_4695E0(column, row, dr.LightColor, contribution, dr.SubtractLight != 0)
 			}
 		}
 	}
@@ -867,12 +858,13 @@ func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset im
 
 // accumulateDirectionalLight_469421 rasterizes the cone's two halves in order.
 // GAME.EXE PE32 file offset 0x069421.
-func (c *Client) accumulateDirectionalLight_469421(dr *client.Drawable, gridOffset image.Point, radius, intensity int) {
+func (c *Client) accumulateDirectionalLight_469421(dr *client.Drawable, gridOffset image.Point, radius int, intensity uint32) {
+	// The PE32 shift keeps the low DWORD before the signed division by GridStep.
 	coneOrigin := image.Pt(
-		(gridOffset.X<<16)/common.GridStep,
-		(gridOffset.Y<<16)/common.GridStep,
+		int((int32(gridOffset.X)<<16)/common.GridStep),
+		int((int32(gridOffset.Y)<<16)/common.GridStep),
 	)
-	radiusFixed := (radius << 16) / common.GridStep
+	radiusFixed := int((int32(radius) << 16) / common.GridStep)
 	axisEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir))
 	firstEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir+dr.LightPenumbra))
 	// GAME.EXE 00469520 subtracts the penumbra angle for the opposite edge.
@@ -1430,7 +1422,7 @@ func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColum
 	}
 }
 
-func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightOrigin image.Point, intensity int, lightColor noxrender.RGB) {
+func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightOrigin image.Point, intensity uint32, lightColor noxrender.RGB) {
 	var otherEnd, topVertex, firstEnd image.Point
 	if vertexA.Y > vertexB.Y {
 		if vertexB.Y <= vertexC.Y {
@@ -1466,50 +1458,43 @@ func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightO
 	}
 }
 
-func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, lightOrigin image.Point, intensity int, lightColor noxrender.RGB) {
-	firstRow := firstEdge[0]
-	rowLimit := firstEdge[0] + firstEdge[1]
-	if firstEdge[0] < secondEdge[0] {
-		firstRow = secondEdge[0]
-	}
-	if rowLimit > secondEdge[1]+secondEdge[0] {
-		rowLimit = secondEdge[1] + secondEdge[0]
-	}
+func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, lightOrigin image.Point, intensity uint32, lightColor noxrender.RGB) {
+	firstRow := max(firstEdge[0], secondEdge[0])
+	rowLimit := min(firstEdge[0]+firstEdge[1], secondEdge[0]+secondEdge[1])
 	if rowLimit-firstRow <= 1 {
 		return
 	}
-	cappedIntensity := intensity
-	if max := int(memmap.Int32(0x587000, coneLightMaxIntensityOffset_5A9BE4)); cappedIntensity > max {
-		cappedIntensity = max
-	}
-	if firstRow >= rowLimit {
-		return
-	}
-	intensitySquared := (intensity >> 16) * (intensity >> 16)
+	biasedIntensity := min(intensity, lightMaxIntensity_5A9BE4) + lightBias_5A9BEC
+	wholeIntensity := intensity >> 16
+	intensitySquared := wholeIntensity * wholeIntensity
 	dy := common.GridStep*firstRow - lightOrigin.Y
-	bias := coneLightBias_5A9BEC
 	for row := firstRow; row < rowLimit; row++ {
-		rightColumn := &secondEdge[row+2]
+		rightColumn := secondEdge[row+2]
 		leftColumn := firstEdge[row+2]
 		dx := common.GridStep*leftColumn - lightOrigin.X
-		if leftColumn < *rightColumn {
-			dySquared := dy * dy
-			for column := leftColumn; column < *rightColumn; column++ {
-				// GAME.EXE 0046989C uses the same unsigned division for cone falloff.
-				scaledDistance := 66 * uint32(dySquared+dx*dx) * memmap.Uint32(0x587000, coneLightDistanceScaleOffset_5A9BE8)
-				falloff := int(scaledDistance/uint32(intensitySquared)) + 0x10000
-				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, falloff)
-				bias = coneLightBias_5A9BEC
-				if attenuatedIntensity > coneLightBias_5A9BEC {
-					c.accumulateLightCell_4695E0(column, row, lightColor, 8*(attenuatedIntensity-coneLightBias_5A9BEC), false)
-					bias = coneLightBias_5A9BEC
-				}
-				dx += common.GridStep
+		dySquared := dy * dy
+		for column := leftColumn; column < rightColumn; column++ {
+			distanceSquared := uint32(dySquared + dx*dx)
+			if contribution, ok := lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity); ok {
+				c.accumulateLightCell_4695E0(column, row, lightColor, contribution, false)
 			}
+			dx += common.GridStep
 		}
-		firstRow = rowLimit
 		dy += common.GridStep
 	}
+}
+
+// lightCellIntensity_46937E is shared by the radial loop at 0046937E
+// and the cone loop at 0046989C. Both divide the scaled DWORD distance
+// unsigned, then reinterpret the biased divisor as signed 16.16.
+func lightCellIntensity_46937E(distanceSquared, intensitySquared, biasedIntensity uint32) (int, bool) {
+	scaledDistance := 66 * distanceSquared * lightDistanceScale_5A9BE8
+	falloff := int32(scaledDistance/intensitySquared + 0x10000)
+	attenuated := uint32(divFixed16_4C1C70(int32(biasedIntensity), falloff))
+	if attenuated <= lightBias_5A9BEC { // GAME.EXE uses JA after the signed division.
+		return 0, false
+	}
+	return int(int32((attenuated - lightBias_5A9BEC) << 3)), true
 }
 
 func rasterizeLightEdge_484DC0(start, end image.Point, scanlines []int) {
@@ -1542,6 +1527,14 @@ func rasterizeLightEdge_484DC0(start, end image.Point, scanlines []int) {
 	}
 }
 
-func divFixed16_4C1C70(numerator, denominator int) int {
-	return int((uint64(numerator) << 16) / uint64(denominator))
+func divFixed16_4C1C70(numerator, denominator int32) int32 {
+	if denominator == 0 {
+		return 0
+	}
+	quotient := (int64(numerator) << 16) / int64(denominator)
+	if quotient < math.MinInt32 || quotient > math.MaxInt32 {
+		// Keep the cell unchanged if the original IDIV would fault.
+		return 0
+	}
+	return int32(quotient)
 }

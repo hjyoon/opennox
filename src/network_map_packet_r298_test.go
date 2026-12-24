@@ -194,6 +194,35 @@ func TestMapSendPacketAfterCompletion4929F6(t *testing.T) {
 	}
 }
 
+func TestMapSendPacketRereadsLengthAfterReceivedNotice492A10(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		replacement uint16
+		want        int
+	}{
+		{"shorter length", 2, 8},
+		{"longer length within datagram", 5, 11},
+		{"length outside datagram", 9, -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, path, acknowledgments := mapDownloadClientR298(t, 3)
+			packet := mapPacketR298(t, 1, []byte("map"), []byte{0xea, 0xfb, 0xfc})
+			c.mapsend.callbacks.sendReceivedMap = func() int {
+				*acknowledgments++
+				binary.LittleEndian.PutUint16(packet[4:6], tc.replacement)
+				return 1
+			}
+			if got := callMapPacketR298(t, c, packet); got != tc.want {
+				t.Errorf("consumed %d bytes, want %d", got, tc.want)
+			}
+			contents, err := os.ReadFile(path)
+			if err != nil || string(contents) != "map" || *acknowledgments != 1 || c.mapsend.Downloading() || !c.mapsend.canLoadDownloadedMap_5B1514 {
+				t.Fatalf("file=%q acknowledgments=%d downloading=%v err=%v", contents, *acknowledgments, c.mapsend.Downloading(), err)
+			}
+		})
+	}
+}
+
 func TestUseMapFixedWidthAnnouncement491A0C(t *testing.T) {
 	previousFrame := legacy.MapChangeFrame_6F9838()
 	t.Cleanup(func() { legacy.SetMapChangeFrame_6F9838(uint32(previousFrame)) })

@@ -168,6 +168,8 @@ const (
 	mapSendStartPacketSize_4929EE      = 0x58
 	mapSendCompressedSizeOffset_4929C4 = 4
 	mapSendFilenameOffset_4929C7       = 8
+	mapSendBlockLengthOffset_492A10    = 4
+	mapSendBlockPayloadOffset_492A00   = 6
 )
 
 // receiveMapDownloadOffer_4929C4 handles MSG_MAP_SEND_START.
@@ -198,10 +200,16 @@ func (c *clientMapDownload) receiveMapDownloadBlock_4929F6(packet []byte) int {
 	if err != nil {
 		return -1
 	}
-	if len(block.Data) != 0 && c.udpReceiver.DownloadOK() {
-		c.writeMapDownloadBlock_4AB7C0(uint(block.Block), block.Data)
+	if len(block.Data) == 0 || !c.udpReceiver.DownloadOK() {
+		return 1 + n
 	}
-	return 1 + n
+	c.writeMapDownloadBlock_4AB7C0(uint(block.Block), block.Data)
+	// GAME.EXE 00492A10 reads the block length again after processing the data.
+	consumed := mapSendBlockPayloadOffset_492A00 + int(binary.LittleEndian.Uint16(packet[mapSendBlockLengthOffset_492A10:]))
+	if consumed > len(packet) {
+		return -1
+	}
+	return consumed
 }
 
 // writeMapDownloadBlock_4AB7C0 drains received blocks in order and reports

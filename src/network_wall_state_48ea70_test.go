@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -223,6 +224,10 @@ func TestHandleSecretWallStateNative48EA70MissingOrNonSecret(t *testing.T) {
 	}
 	if got := handleWallStateNative48EA70(netmsg.MSG_OPEN_WALL, packet, hooks); got != 3 {
 		t.Fatalf("non-secret consumed bytes = %d, want 3", got)
+	}
+	wl.WallFlags |= wall.FlagSecret
+	if got := handleWallStateNative48EA70(netmsg.MSG_OPEN_WALL, packet, hooks); got != 3 {
+		t.Fatalf("secret wall without a state record consumed bytes = %d, want 3", got)
 	}
 	hooks.secretByID = func(uint16) *server.Wall { return nil }
 	if got := handleWallStateNative48EA70(netmsg.MSG_OPEN_WALL, packet, hooks); got != 3 {

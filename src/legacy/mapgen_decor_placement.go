@@ -113,6 +113,6 @@ func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRoomRec
 			foreach: func(token uint32) {
 				applyMapgenPrefabChoices(theme, uintptr(token))
 			},
-			moveArea: func(point *types.Pointf) { mapgenPlaceEntry503B30(point.X, point.Y) },
+			moveArea: func(point *types.Pointf) { placeMapgenArea_503B30(point.X, point.Y, GetServer().S()) },
 		})
 }

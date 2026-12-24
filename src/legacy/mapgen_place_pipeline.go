@@ -154,7 +154,7 @@ func mapgenFinishScriptPayload503B30(delta [2]int32, ops mapgenPlaceScriptOps503
 	ops.merge(previous, current, merged)
 }
 
-func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
+func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
 		fixCoords:      fixMapgenPlaceCoords503B30,
 		placementReady: mapgenStagedArchiveReady,
@@ -169,7 +169,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			return placeMapgenStagedTiles(delta[0], delta[1]) != 0
 		},
 		placeWalls: func(delta [2]int32) bool {
-			return placeMapgenStagedWalls(delta[0], delta[1]) != 0
+			return placeMapgenStagedWalls(delta[0], delta[1], world) != 0
 		},
 		placeWaypoints: func(delta [2]int32) bool {
 			return placeMapgenStagedWaypoints(delta[0], delta[1]) != 0
@@ -232,9 +232,9 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 	}
 }
 
-var mapgenPlaceEntry503B30 = func(x, y float32) bool {
+func placeMapgenArea_503B30(x, y float32, world *server.Server) bool {
 	return mapgenPlaceWithDeps503B30(
-		mapgenWorldPoint{x: x, y: y}, mapgenPlaceRuntimeDeps503B30(),
+		mapgenWorldPoint{x: x, y: y}, mapgenPlaceRuntimeDeps503B30(world),
 	)
 }
 

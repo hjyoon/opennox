@@ -40,6 +40,7 @@ type serverWalls struct {
 	highStorage []Wall
 
 	breakableList *BreakableWall
+	secretList    *SecretWall
 
 	// MapMagicTileIndex_689590 caches the tile omitted by sparse map saves.
 	MapMagicTileIndex_689590 byte
@@ -179,6 +180,7 @@ func (s *serverWalls) Reset() {
 }
 
 func (s *serverWalls) Free() {
+	s.ClearSecret_410730()
 	if s.highStorage != nil {
 		alloc.FreeSlice(s.highStorage)
 		s.highStorage = nil
@@ -762,6 +764,40 @@ type SecretWall struct {
 	_                      byte        // PE32 offset 0x17.
 	DwellFramesRemaining   uint32      `json:"LastOpen"` // PE32 +0x18. GAME.EXE 0051B65F and 0051B6E1 decrement the dwell timer.
 	OpenStateRecipientMask uint32      // PE32 offset 0x1C. Open state per recipient, read at 0051967C.
+}
+
+// FirstSecret_410780 returns this world's list in newest-first order.
+// GAME.EXE reads the head at 00611C3C.
+func (s *serverWalls) FirstSecret_410780() *SecretWall {
+	return s.secretList
+}
+
+// AddSecret_410760 takes ownership of a record from the map allocator.
+func (s *serverWalls) AddSecret_410760(secret *SecretWall) {
+	secret.Next = s.secretList
+	s.secretList = secret
+}
+
+// ClearSecret_410730 frees each record in list order, then clears the head.
+func (s *serverWalls) ClearSecret_410730() {
+	for secret := s.secretList; secret != nil; {
+		next := secret.Next
+		alloc.Free(secret)
+		secret = next
+	}
+	s.secretList = nil
+}
+
+func (s *serverWalls) RemoveSecret_4107A0(target *SecretWall) {
+	for link := &s.secretList; *link != nil; {
+		secret := *link
+		if secret == target {
+			*link = secret.Next
+			alloc.Free(secret)
+			return
+		}
+		link = &secret.Next
+	}
 }
 
 func (w *SecretWall) NextWall() *SecretWall {

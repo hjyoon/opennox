@@ -64,6 +64,6 @@ func placeMapgenPrefabs(theme *mapgenThemeRecord) bool {
 		nextObject:    nextMapgenStagedObject,
 		removeObject:  removeMapgenStagedObject,
 		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(theme, ref) },
-		place:         func(x, y float32) bool { return mapgenPlaceEntry503B30(x, y) },
+		place:         func(x, y float32) bool { return placeMapgenArea_503B30(x, y, GetServer().S()) },
 	})
 }

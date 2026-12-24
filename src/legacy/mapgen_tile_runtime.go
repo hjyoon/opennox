@@ -26,11 +26,11 @@ func emitMapgenTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess)
 	return 1
 }
 
-func placeMapgenTile_51D5E0(position *mapgenWorldPoint) int32 {
+func placeMapgenTile_51D5E0(position *mapgenWorldPoint, rebuildWalls func(*mapgenWorldPoint) bool) int32 {
 	return emitMapgenTile(position, mapgenTileEmissionAccess{
 		fixCoordinates: mapgenFixWorldCoords_4D3D90,
 		paint:          paintMapgenTile,
-		rebuildWalls:   rebuildMapgenWallsAt_527380,
+		rebuildWalls:   rebuildWalls,
 	})
 }
 
@@ -71,5 +71,7 @@ func fillMapgenTileColumn_524610(origin *mapgenWorldPoint, rows int32, place fun
 }
 
 func mapgenPlaceFillTile(position *mapgenWorldPoint) uintptr {
-	return uintptr(placeMapgenTile_51D5E0(position))
+	return uintptr(placeMapgenTile_51D5E0(position, func(point *mapgenWorldPoint) bool {
+		return rebuildMapgenWallsAt_527380(point, GetServer().S())
+	}))
 }

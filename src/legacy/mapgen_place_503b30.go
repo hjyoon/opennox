@@ -15,6 +15,10 @@ int32_t nox_script_readWriteZzz_541670(char* path, char* path2, char* dst);
 */
 import "C"
 
+var mapgenPlaceEntry503B30 = func(x, y float32) bool {
+	return placeMapgenArea_503B30(x, y, nil)
+}
+
 //export nox_mapgenPlaceNative_503B30
 func nox_mapgenPlaceNative_503B30(x, y C.float) C.int {
 	return C.int(bool2int(mapgenPlaceEntry503B30(float32(x), float32(y))))

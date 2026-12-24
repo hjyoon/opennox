@@ -79,23 +79,29 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 	return 1
 }
 
-func placeMapgenStagedWalls(deltaX, deltaY int32) int32 {
+func placeMapgenStagedWalls(deltaX, deltaY int32, world *server.Server) int32 {
 	head := mapStaging.wallHead
 	if head == nil {
 		return 1
 	}
-	walls := &GetServer().S().Walls
-	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapgenTileState_97CB60().mergeWalls, mapgenStagedWallServices{
+	walls := &mapWallSectionWorld(world).Walls
+	services := mapgenStagedWallServices{
 		find:           walls.GetWallAtGrid,
 		create:         walls.CreateAtGrid,
 		mergeDirection: WallMergeDirections,
 		variationCount: func(tile, direction byte) byte {
 			return walls.DefinitionSlot_410D40(int(tile)).Variations(int(direction), 0)
 		},
-		removeSecret: func(secret *server.SecretWall) { secretWallRemoveNative4107A0(unsafe.Pointer(secret)) },
-		addSecret:    func(secret *server.SecretWall) { secretWallBlockNative410760(secret) },
 		addBreakable: walls.AddBreakable,
-	})
+	}
+	if world == nil {
+		services.removeSecret = func(secret *server.SecretWall) { secretWallRemoveNative4107A0(unsafe.Pointer(secret)) }
+		services.addSecret = func(secret *server.SecretWall) { secretWallBlockNative410760(secret) }
+	} else {
+		services.removeSecret = walls.RemoveSecret_4107A0
+		services.addSecret = walls.AddSecret_410760
+	}
+	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapgenTileState_97CB60().mergeWalls, services)
 }
 
 func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY int32, stage func(*server.Waypoint)) int32 {

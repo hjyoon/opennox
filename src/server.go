@@ -176,7 +176,7 @@ func (s *Server) updateWorldObjects_51B100() {
 	s.updateMissilesAndCommitMovement_51B3C8()
 	s.resolveQueuedObjectCollisions_511850()
 	s.commitUnitMovementAndTickStatuses_51B43F()
-	legacy.UpdateSecretWallMotion_51B5D8()
+	legacy.UpdateSecretWallMotion_51B5D8(s.Server)
 	legacy.ProcessObjectDecay_511750()
 	legacy.Nox_server_checkVictory_509A60()
 }
@@ -530,7 +530,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 		})
 
 		visibilityBounds := recipientUpdate.Player.ReplicationViewBounds_519050(128) // GAME.EXE 00583CDC, PE32 offset 0x183CDC.
-		eachSecretWallInWorldBounds_517F00(firstSecretWall_410780(), visibilityBounds, func(candidate *server.SecretWall) {
+		eachSecretWallInWorldBounds_517F00(s.Walls.FirstSecret_410780(), visibilityBounds, func(candidate *server.SecretWall) {
 			s.syncSecretWallOpenState_519660(candidate, recipientUnit)
 		})
 		if s.netTrackedObjectRefreshDueNative519710(recipientUpdate) {
@@ -1242,7 +1242,7 @@ func (s *Server) resetSurvivingMapUnits_4D13FE() {
 // per-map service state. GAME.EXE PE32 file offset 0xD14DD.
 func (s *Server) clearDepartingMapServices_4D14DD() {
 	legacy.ResetMapFloorTiles_4D14DD()
-	legacy.ClearSecretWalls_410730()
+	s.Walls.ClearSecret_410730()
 	s.Walls.ClearBreakable()
 	s.DeleteMapWaypoints_579DD0()
 	legacy.ResetMapCollisionHits_511840()

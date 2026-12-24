@@ -202,7 +202,11 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 			}
 		}
 		if !temporary {
-			secretWallBlockNative410760(secret)
+			if world == nil {
+				secretWallBlockNative410760(secret)
+			} else {
+				world.Walls.AddSecret_410760(secret)
+			}
 		}
 	}
 	return nil

@@ -157,8 +157,12 @@ func mapgenFloorWallLayers(x, y int32) (int32, int32) {
 	return cells[y].upper.TileIndex, cells[y].lower.TileIndex
 }
 
-func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
-	walls := &GetServer().S().Walls
+func mapgenWallRebuildProductionAccess(world *server.Server) mapgenWallRebuildAccess {
+	walls := &mapWallSectionWorld(world).Walls
+	release := func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) }
+	if world != nil {
+		release = func(data unsafe.Pointer) { walls.RemoveSecret_4107A0((*server.SecretWall)(data)) }
+	}
 	return mapgenWallRebuildAccess{
 		floorLayers: mapgenFloorWallLayers,
 		direction: func(mask int) uint32 {
@@ -168,7 +172,7 @@ func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
 		lookup:  walls.GetWallAtGrid,
 		create:  walls.CreateAtGrid,
 		remove:  walls.DeleteAtGrid,
-		release: func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) },
+		release: release,
 		variationPeriod: func(tile byte) byte {
 			if def := walls.DefinitionSlot_410D40(int(tile)); def != nil {
 				return def.VariationPeriod
@@ -178,11 +182,11 @@ func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
 	}
 }
 
-func rebuildMapgenWallsAt_527380(point *mapgenWorldPoint) bool {
+func rebuildMapgenWallsAt_527380(point *mapgenWorldPoint, world *server.Server) bool {
 	if point == nil {
 		return false
 	}
-	access := mapgenWallRebuildProductionAccess()
+	access := mapgenWallRebuildProductionAccess(world)
 	mapgenUpdateWallsAroundPoint(point.x, point.y, func(x, y int32) {
 		rebuildMapgenWallRegion_527450(x, y, access)
 	})

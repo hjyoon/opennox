@@ -13,7 +13,6 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -51,7 +50,6 @@ func TestTaggedMapWallsUseLoadingWorld_4292C0(t *testing.T) {
 			loading, other := newWallMapTestClient(t), newWallMapTestClient(t)
 			t.Cleanup(loading.srv.Walls.ClearBreakable)
 			t.Cleanup(other.srv.Walls.ClearBreakable)
-			t.Cleanup(legacy.ClearSecretWalls_410730)
 			for _, c := range []*Client{loading, other} {
 				for _, pos := range []image.Point{windowAt, breakableAt, secondBreakableAt, secretAt} {
 					if w := c.srv.Walls.CreateAtGrid(pos); w != nil {

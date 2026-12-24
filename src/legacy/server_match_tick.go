@@ -146,14 +146,24 @@ func RefreshQuestDifficulty_4E4170() {
 }
 
 // UpdateSecretWallMotion_51B5D8 runs the original world-tick wall pass.
-func UpdateSecretWallMotion_51B5D8() {
-	server.UpdateSecretWallMotion_51B5D8(secretWallFirstNative410780(), server.SecretWallMotionRuntime51B5D8{
-		FPS: gameFPS,
-		PlayMotionSound: func(tile *server.Wall, opening bool, position types.Pointf) {
-			GetServer().S().PlaySecretWallMotionSound(tile, opening, position)
-		},
+func UpdateSecretWallMotion_51B5D8(world *server.Server) {
+	var first *server.SecretWall
+	fps := gameFPS
+	if world == nil {
+		first = secretWallFirstNative410780()
+	} else {
+		first = world.Walls.FirstSecret_410780()
+		fps = world.TickRate
+	}
+	if first == nil {
+		return
+	}
+	world = mapWallSectionWorld(world)
+	server.UpdateSecretWallMotion_51B5D8(first, server.SecretWallMotionRuntime51B5D8{
+		FPS:             fps,
+		PlayMotionSound: world.PlaySecretWallMotionSound,
 		QueueCollisionArea: func(area types.Rectf) {
-			GetServer().S().Map.EachObjInRect(area, func(obj *server.Object) bool {
+			world.Map.EachObjInRect(area, func(obj *server.Object) bool {
 				if obj != nil {
 					pendingCollisionEnqueue537610(obj)
 				}

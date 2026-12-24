@@ -38,7 +38,7 @@ func nox_xxx_cliWallGet_5042F0(x, y C.int32_t) *C.nox_map_wall_list_node_504290 
 
 //export sub_504330
 func sub_504330(deltaX, deltaY C.int32_t) C.int32_t {
-	return C.int32_t(placeMapgenStagedWalls(int32(deltaX), int32(deltaY)))
+	return C.int32_t(placeMapgenStagedWalls(int32(deltaX), int32(deltaY), nil))
 }
 
 //export sub_5044B0

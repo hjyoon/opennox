@@ -37,11 +37,6 @@ func (s *Server) getWallGroupByID(id string) *script.WallGroup {
 	return script.NewWallGroup(id, list...)
 }
 
-// firstSecretWall_410780 reads the original list head (PE32 offset 0x00F780).
-func firstSecretWall_410780() *server.SecretWall {
-	return (*server.SecretWall)(legacy.SecretWallListHead_611C3C())
-}
-
 var _ = [1]struct{}{}[unsafe.Sizeof(server.Wall{})-unsafe.Sizeof(Wall{})]
 
 type Wall server.Wall
@@ -179,7 +174,7 @@ func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 			s.SendDestroyedWall_4DF0A0(wl, recipient)
 		}
 	}
-	seedSecretWallRecipientState_4DF2A0(firstSecretWall_410780(), recipient)
+	seedSecretWallRecipientState_4DF2A0(s.Walls.FirstSecret_410780(), recipient)
 	if legacy.HasActiveVote_5071C0() {
 		s.SendVoteActive_507190(recipient, server.VoteIndicatorShown)
 	}

@@ -148,7 +148,7 @@ func runMapgenPlaceOriginalCase(t *testing.T, tc mapgenPlaceOriginalCase) ([]map
 		}
 	}
 
-	deps := mapgenPlaceRuntimeDeps503B30()
+	deps := mapgenPlaceRuntimeDeps503B30(nil)
 	transformCount := 0
 	deps.fixCoords = func(point mapgenWorldPoint) (mapgenWorldPoint, bool) {
 		if tc.NilInput {

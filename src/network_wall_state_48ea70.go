@@ -143,7 +143,7 @@ func (c *Client) handleWallStatePacketNative48EA70(op netmsg.Op, data []byte) in
 		connected: nox_client_isConnected,
 		host:      func() bool { return noxflags.HasGame(noxflags.GameHost) },
 		secretByID: func(replicationID uint16) *server.Wall {
-			return findSecretWallByReplicationID_410550(firstSecretWall_410780(), replicationID)
+			return findSecretWallByReplicationID_410550(c.srv.Walls.FirstSecret_410780(), replicationID)
 		},
 		wallAtGrid:   c.srv.Walls.GetWallAtGrid,
 		createAtGrid: c.srv.Walls.CreateAtGrid,

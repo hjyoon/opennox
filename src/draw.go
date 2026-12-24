@@ -675,7 +675,7 @@ func (c *Client) drawOverheadStatus_474F0B(viewport *noxrender.Viewport, drawabl
 		c.r.Data().SetColorization_434600(1)
 		setPackedColorMultiplierAndIntensity_433E40(defaultSkyBlue_85B7D0)
 	}
-	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C)), position.Add(image.Pt(-64, -64)))
+	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.ConfusionStatusAnimation_6E009C(), position.Add(image.Pt(-64, -64)))
 	c.r.Data().SetColorization_434600(0)
 }
 
@@ -750,7 +750,7 @@ func (c *Client) drawSphericalShield_4753E6(viewport *noxrender.Viewport, drawab
 	}
 	c.r.Data().SetAlphaEnabled(true)
 	c.r.Data().SetAlpha(0x80)
-	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.SphericalShieldAnimationOffset_6E00A0)), position)
+	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.SphericalShieldAnimation_6E00A0(), position)
 	c.r.Data().SetAlphaEnabled(false)
 }
 

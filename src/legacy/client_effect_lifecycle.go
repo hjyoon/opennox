@@ -1,14 +1,10 @@
 package legacy
 
-import (
-	"unsafe"
+import "github.com/opennox/opennox/v1/common/memmap"
 
-	"github.com/opennox/opennox/v1/common/memmap"
-)
-
-const (
-	ConfusionStatusAnimationOffset_6E009C = 1096456 // GAME.EXE 0047393F publishes ConfusedBirdies.
-	SphericalShieldAnimationOffset_6E00A0 = 1096460 // GAME.EXE 0047394C publishes SphericalShieldAnim.
+var (
+	confusionStatusAnimation_6E009C *ImageRef // GAME.EXE 0047393F publishes ConfusedBirdies.
+	sphericalShieldAnimation_6E00A0 *ImageRef // GAME.EXE 0047394C publishes SphericalShieldAnim.
 )
 
 func ResumeStartupMusic_4137E0()          { resumeStartupMusic_4137E0() }
@@ -17,19 +13,21 @@ func ClearClientStatusAnimations_473960() { clearClientStatusAnimations_473960()
 func PushScriptMusicScope_43DB60()        { pushScriptMusicScope_43DB60() }
 func PopScriptMusicScope_43DBA0()         { popScriptMusicScope_43DBA0() }
 
-func loadClientStatusAnimations_473930() unsafe.Pointer {
+func ConfusionStatusAnimation_6E009C() *ImageRef { return confusionStatusAnimation_6E009C }
+func SphericalShieldAnimation_6E00A0() *ImageRef { return sphericalShieldAnimation_6E00A0 }
+
+func loadClientStatusAnimations_473930() *ImageRef {
 	// GAME.EXE 00473930 publishes the first reference before loading the
-	// second and returns the second reference. Packed PE32 globals keep their
-	// four-byte layout; native builds store the full addresses in side slots.
-	*memmap.PtrPtr(0x5D4594, ConfusionStatusAnimationOffset_6E009C) = Nox_xxx_gLoadAnim("ConfusedBirdies").C()
-	shield := Nox_xxx_gLoadAnim("SphericalShieldAnim").C()
-	*memmap.PtrPtr(0x5D4594, SphericalShieldAnimationOffset_6E00A0) = shield
+	// second and returns the second reference.
+	confusionStatusAnimation_6E009C = Nox_xxx_gLoadAnim("ConfusedBirdies")
+	shield := Nox_xxx_gLoadAnim("SphericalShieldAnim")
+	sphericalShieldAnimation_6E00A0 = shield
 	return shield
 }
 
 func clearClientStatusAnimations_473960() {
-	*memmap.PtrPtr(0x5D4594, ConfusionStatusAnimationOffset_6E009C) = nil
-	*memmap.PtrPtr(0x5D4594, SphericalShieldAnimationOffset_6E00A0) = nil
+	confusionStatusAnimation_6E009C = nil
+	sphericalShieldAnimation_6E00A0 = nil
 }
 
 func pushScriptMusicScope_43DB60() int32 {

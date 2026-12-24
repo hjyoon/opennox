@@ -70,16 +70,18 @@ func (sc *e2eScenario) checkPlayerStatusAnimation(kind, name, screenPrefix strin
 			e2eError(fmt.Errorf("status animation needs an unenchanted baseline: server=%#x client=%#x", f.unit.Buffs, noxClient.ClientPlayerUnit().Buffs))
 			return
 		}
-		// Check both real startup caches before dereferencing them. On LP64 a
-		// legacy U32 write cannot initialize memmap's native pointer side slot.
+		// Check both startup caches against the loaded resources before drawing.
 		for _, asset := range []struct {
 			name string
-			off  uintptr
-		}{{"ConfusedBirdies", legacy.ConfusionStatusAnimationOffset_6E009C}, {"SphericalShieldAnim", legacy.SphericalShieldAnimationOffset_6E00A0}} {
+			ref  *legacy.ImageRef
+		}{
+			{"ConfusedBirdies", legacy.ConfusionStatusAnimation_6E009C()},
+			{"SphericalShieldAnim", legacy.SphericalShieldAnimation_6E00A0()},
+		} {
 			want := findImageResource_42FA20(asset.name)
-			got := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, asset.off))
+			got := asset.ref
 			if want == nil || got != want {
-				e2eError(fmt.Errorf("status animation startup cache missing/truncated: asset=%s cache=%p loaded=%p packed=%#x", asset.name, got, want, memmap.Uint32(0x5D4594, asset.off)))
+				e2eError(fmt.Errorf("status animation startup cache mismatch: asset=%s cache=%p loaded=%p", asset.name, got, want))
 				return
 			}
 			if want.Kind() != legacy.ImageRefAnimated || len(want.Animation().Images()) < 2 || want.Animation().PlaybackMode != legacy.ImageAnimationLoop {

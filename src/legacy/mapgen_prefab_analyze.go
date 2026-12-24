@@ -1,9 +1,6 @@
 package legacy
 
-import (
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/server"
-)
+import "github.com/opennox/opennox/v1/server"
 
 type mapgenPrefabAnalyzeDeps5262F0 struct {
 	lookup func(*byte) int32
@@ -109,6 +106,10 @@ func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeAlgorithm, prefab *mapg
 }
 
 func mapgenPrefabRuntimeDeps5262F0(world *server.Server) mapgenPrefabAnalyzeDeps5262F0 {
+	var markerID [mapgenPrefabDirections5262F0]func() uint32
+	for side, word := range mapgenPrefabExitMarkerWords(world) {
+		markerID[side] = func() uint32 { return *word }
+	}
 	return mapgenPrefabAnalyzeDeps5262F0{
 		lookup: func(name *byte) int32 { return lookupMapgenArchiveRecordInWorld_5029A0(name, world) },
 		load: func(index int32) int32 {
@@ -128,12 +129,7 @@ func mapgenPrefabRuntimeDeps5262F0(world *server.Server) mapgenPrefabAnalyzeDeps
 			roundMapgenGridPoint_520DF0(&mapgenWaypointPoint{x: mapgenDecorFloat(point.x), y: mapgenDecorFloat(point.y)}, &grid)
 			return mapgenPrefabIntPoint5262F0{x: int32(grid[0]), y: int32(grid[1])}
 		},
-		markerID: [mapgenPrefabDirections5262F0]func() uint32{
-			func() uint32 { return mapArchive.northPrefab },
-			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabSouthMarkerTypeOffset_833B00) },
-			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabEastMarkerTypeOffset_833B04) },
-			func() uint32 { return memmap.Uint32(0x5D4594, mapgenPrefabWestMarkerTypeOffset_833B08) },
-		},
+		markerID: markerID,
 	}
 }
 

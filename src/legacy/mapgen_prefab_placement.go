@@ -13,12 +13,22 @@ func mapgenVisitPlacedPrefabs(theme *mapgenPrefabTheme, finish func(*mapgenTheme
 	}
 }
 
-func mapgenIsPrefabExitMarker(typeID uint16) bool {
+func mapgenPrefabExitMarkerWords(world *server.Server) [mapgenPrefabDirections5262F0]*uint32 {
+	if world != nil {
+		markers := world.Types.PrefabExitMarkerTypes_833AFC()
+		return [mapgenPrefabDirections5262F0]*uint32{&markers[0], &markers[1], &markers[2], &markers[3]}
+	}
+	return [mapgenPrefabDirections5262F0]*uint32{
+		&mapArchive.northPrefab,
+		memmap.PtrUint32(0x5D4594, mapgenPrefabSouthMarkerTypeOffset_833B00),
+		memmap.PtrUint32(0x5D4594, mapgenPrefabEastMarkerTypeOffset_833B04),
+		memmap.PtrUint32(0x5D4594, mapgenPrefabWestMarkerTypeOffset_833B08),
+	}
+}
+
+func mapgenIsPrefabExitMarker(typeID uint16, markers [mapgenPrefabDirections5262F0]*uint32) bool {
 	switch uint32(typeID) {
-	case mapArchive.northPrefab,
-		memmap.Uint32(0x5D4594, mapgenPrefabSouthMarkerTypeOffset_833B00),
-		memmap.Uint32(0x5D4594, mapgenPrefabEastMarkerTypeOffset_833B04),
-		memmap.Uint32(0x5D4594, mapgenPrefabWestMarkerTypeOffset_833B08):
+	case *markers[0], *markers[1], *markers[2], *markers[3]:
 		return true
 	}
 	return false
@@ -33,15 +43,16 @@ type mapgenPrefabFinalization struct {
 	place         func(float32, float32) bool
 }
 
-func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, runtime mapgenPrefabFinalization) bool {
+func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, world *server.Server, runtime mapgenPrefabFinalization) bool {
 	if theme == nil {
 		return false
 	}
+	markers := mapgenPrefabExitMarkerWords(world)
 	mapgenVisitPlacedPrefabs(theme, func(prefab *mapgenThemePrefabRecord) {
 		runtime.selectArchive(prefab.areaIndex)
 		for object := runtime.firstObject(); object != nil; {
 			next := runtime.nextObject(object)
-			if mapgenIsPrefabExitMarker(object.TypeInd) {
+			if mapgenIsPrefabExitMarker(object.TypeInd, markers) {
 				runtime.removeObject(object)
 			}
 			object = next
@@ -58,7 +69,7 @@ func placeMapgenPrefabs(theme *mapgenThemeRecord, world *server.Server) bool {
 	if theme == nil {
 		return false
 	}
-	return mapgenFinalizePrefabs526830(&theme.mapgenPrefabTheme, mapgenPrefabFinalization{
+	return mapgenFinalizePrefabs526830(&theme.mapgenPrefabTheme, world, mapgenPrefabFinalization{
 		selectArchive: func(index int32) int32 { return selectMapgenArchiveRecordInWorld_502D70(index, world) },
 		firstObject:   func() *server.Object { return firstMapgenStagedObjectInWorld(world) },
 		nextObject:    nextMapgenStagedObject,

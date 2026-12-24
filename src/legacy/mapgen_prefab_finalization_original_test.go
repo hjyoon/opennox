@@ -137,7 +137,7 @@ func TestMapgenPrefabFinalizationAgainstGameEXE(t *testing.T) {
 					}
 				}
 			}
-			got := mapgenFinalizePrefabs526830(&theme, mapgenPrefabFinalization{
+			got := mapgenFinalizePrefabs526830(&theme, nil, mapgenPrefabFinalization{
 				selectArchive: func(index int32) int32 {
 					current = byArea[index]
 					for i := 0; i+1 < len(objects); i++ {

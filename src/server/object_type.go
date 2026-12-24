@@ -131,6 +131,7 @@ type serverObjTypes struct {
 		// collision-local GameBall cache below.
 		gameBallReleaseType_7535FC uint32
 		velocityFlameTypes_81B028  [10]uint32 // GAME.EXE 005118A0.
+		prefabExitMarkers_833AFC   [4]uint32  // GAME.EXE 00525D20.
 
 		// 00548360 uses Trigger as its sentinel. 00551BF0 has its own ready word.
 		collisionFilterTypes_834620        CollisionFilterTypes548360
@@ -236,6 +237,10 @@ func (s *serverObjTypes) IsWallCollisionGameBall_550480(obj *Object) bool {
 
 func (s *serverObjTypes) VelocityFlameTypes_81B028() *[10]uint32 {
 	return &s.fast.velocityFlameTypes_81B028
+}
+
+func (s *serverObjTypes) PrefabExitMarkerTypes_833AFC() *[4]uint32 {
+	return &s.fast.prefabExitMarkers_833AFC
 }
 
 type CollisionFilterTypes548360 struct {
@@ -678,6 +683,7 @@ func (s *serverObjTypes) Free() {
 	s.fast.scorch = scorchTypeCache537BD0{}
 	s.fast.wallCollisionGameBall_834B20 = 0
 	s.fast.velocityFlameTypes_81B028 = [10]uint32{}
+	s.fast.prefabExitMarkers_833AFC = [4]uint32{}
 	s.fast.collisionFilterTypes_834620 = CollisionFilterTypes548360{}
 	s.fast.elevatorCollisionTypes_834B24 = [4]int{}
 	s.fast.elevatorCollisionTypesReady_834B34 = false

@@ -291,18 +291,18 @@ func (layout *mapgenLayout) makePrefabRoom_526100(theme *mapgenThemeAlgorithm, p
 	return 1
 }
 
-func mapgenInitializePrefabExitTypes() {
-	if mapArchive.northPrefab != 0 {
+func mapgenInitializePrefabExitTypes(world *server.Server) {
+	markers := mapgenPrefabExitMarkerWords(world)
+	if *markers[0] != 0 {
 		return
 	}
-	mapArchive.northPrefab = uint32(GetServer().S().Types.IndByID("ExitNorthMarker"))
-	for i, name := range [...]string{"ExitSouthMarker", "ExitEastMarker", "ExitWestMarker"} {
-		*memmap.PtrUint32(0x5D4594, uintptr(mapgenPrefabSouthMarkerTypeOffset_833B00+4*i)) = uint32(GetServer().S().Types.IndByID(name))
+	for i, name := range [...]string{"ExitNorthMarker", "ExitSouthMarker", "ExitEastMarker", "ExitWestMarker"} {
+		*markers[i] = uint32(mapgenServerInWorld(world).Types.IndByID(name))
 	}
 }
 
-func (layout *mapgenLayout) initialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefabRecord) bool) bool {
-	mapgenInitializePrefabExitTypes()
+func (layout *mapgenLayout) initialPrefabs(theme *mapgenPrefabTheme, world *server.Server, place func(*mapgenThemePrefabRecord) bool) bool {
+	mapgenInitializePrefabExitTypes(world)
 	layout.preparePrefabStarts(theme)
 	const maxInitialPrefabs = 5
 	placed := 0
@@ -329,7 +329,7 @@ func (layout *mapgenLayout) placeInitialPrefabs(theme *mapgenPrefabTheme, world 
 	if theme == nil {
 		return false
 	}
-	return layout.initialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
+	return layout.initialPrefabs(theme, world, func(prefab *mapgenThemePrefabRecord) bool {
 		return layout.makePrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab, world) != 0
 	})
 }

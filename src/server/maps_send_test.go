@@ -6,9 +6,11 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	netmapsend "github.com/opennox/libs/noxnet/mapsend"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/platform"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
@@ -93,6 +95,53 @@ func TestMapSendBlockAdvancesLivePosition519B4C(t *testing.T) {
 	})
 	if transfer.queuedBytes != 1 || transfer.nextBlock != 9 {
 		t.Fatalf("after sending, offset = %d and block number = %d, want 1 and 9", transfer.queuedBytes, transfer.nextBlock)
+	}
+}
+
+type mapSenderTestClock struct {
+	platform.Platform
+	read func() time.Duration
+}
+
+func (c mapSenderTestClock) Ticks() time.Duration { return c.read() }
+
+func TestMapSendRecordsMillisecondsBeforeRefreshingSlot519DC7(t *testing.T) {
+	var world Server
+	world.MapSend.init(&world)
+	world.Players.list = make([]Player, 8)
+	const slot = 7
+	player := world.Players.ByIndRaw(slot)
+	player.Active = 1
+	player.PlayerInd = 29
+	previous := platform.Get()
+	t.Cleanup(func() { platform.Set(previous) })
+	platform.Set(mapSenderTestClock{Platform: previous, read: func() time.Duration {
+		if player.Index() != 29 {
+			t.Fatalf("player slot at clock read = %d, want 29", player.Index())
+		}
+		return 800*time.Millisecond + 900*time.Microsecond
+	}})
+	world.MapSend.compressedMap_81B834 = []byte{1, 2, 3}
+	world.MapSend.StartSendShared(slot)
+	transfer := &world.MapSend.playerTransfers_81B260[slot]
+	if transfer.startedAtMillis != 800 || player.Index() != slot {
+		t.Fatalf("started at %d ms with roster slot %d, want 800 ms and slot %d", transfer.startedAtMillis, player.Index(), slot)
+	}
+}
+
+func TestMapSendStatisticsUseWholeMilliseconds519B83(t *testing.T) {
+	const size, start = 32079, 800
+	for _, test := range []struct {
+		now, seconds, rate uint32
+	}{
+		{now: 1799, seconds: 0, rate: 32079},
+		{now: 1800, seconds: 1, rate: 32079},
+		{now: 2800, seconds: 2, rate: 16039},
+	} {
+		seconds, rate := mapSendStatistics_519B83(size, start, uint64(test.now))
+		if seconds != test.seconds || rate != test.rate {
+			t.Errorf("now = %d ms: got %d seconds and %d bytes/s, want %d and %d", test.now, seconds, rate, test.seconds, test.rate)
+		}
 	}
 }
 

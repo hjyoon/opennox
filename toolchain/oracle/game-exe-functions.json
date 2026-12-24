@@ -30135,6 +30135,20 @@
       "purpose": "Build the block from the selected archive before sending. Add its byte count to the transfer offset read at 00519B4C after sending and releasing the packet; advance the live block counter before testing completion. PE32 file offset 0x119AAF."
     },
     {
+      "name": "mapSendStatistics_519B83",
+      "address": "0x00519B6B",
+      "size": 49,
+      "sha256": "eec90022cf48992319ffb61cf5715fcfb2a81e5bf68eb57a14358a27b31c5ece",
+      "purpose": "Subtract the unsigned millisecond timestamps, retain the low DWORD of the whole seconds, and calculate the archive byte rate. Uses the archive size when the elapsed seconds are zero. PE32 file offset 0x119B6B."
+    },
+    {
+      "name": "startSharedMapSend_519D20",
+      "address": "0x00519D20",
+      "size": 178,
+      "sha256": "87bb868c1285279b2667bf839086ca415f41cd82405942d3a91d5801a438bb99",
+      "purpose": "Schedule a shared map archive, record the integer-millisecond timestamp at 00519DC0 and refresh the roster slot at 00519DC7. The native active count is incremented before checking for a duplicate start. PE32 file offset 0x119D20."
+    },
+    {
       "name": "original_confirm_map_archive_receipt_519E80",
       "address": "0x00519E80",
       "size": 36,

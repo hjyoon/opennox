@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/common"
@@ -44,13 +43,13 @@ func (s *serverMapSend) init(server *Server) {
 
 // GAME.EXE 00519830 initializes a 0x30-byte PE32 record per remote player.
 type playerMapSend struct {
-	playerIndex   ntype.PlayerInd // PE32 +0x00, initialized at 00519841.
-	active        bool            // PE32 +0x02, set at 00519D9F.
-	mapFilename   string          // Go retains the offered filename with the compressed snapshot.
-	compressedMap []byte          // PE32 +0x08 is the private buffer. Shared transfers use 0081B834.
-	nextBlock     uint32          // PE32 +0x10, initialized to 1 at 00519851.
-	queuedBytes   int             // PE32 +0x18, advanced at 00519B52.
-	startedAt     time.Duration   // PE32 +0x28, recorded at 00519DC0.
+	playerIndex     ntype.PlayerInd // PE32 +0x00, initialized at 00519841.
+	active          bool            // PE32 +0x02, set at 00519D9F.
+	mapFilename     string          // Go retains the offered filename with the compressed snapshot.
+	compressedMap   []byte          // PE32 +0x08 is the private buffer. Shared transfers use 0081B834.
+	nextBlock       uint32          // PE32 +0x10, initialized to 1 at 00519851.
+	queuedBytes     int             // PE32 +0x18, advanced at 00519B52.
+	startedAtMillis uint64          // PE32 +0x28, recorded at 00519DC0.
 }
 
 // Active reports the number of live map transfers. GAME.EXE PE32 file offset 0x11A130.
@@ -152,15 +151,11 @@ func (s *serverMapSend) SendMore(transfer *playerMapSend) {
 		transfer.active = true
 		return
 	}
-	// GAME.EXE 00519B83 converts milliseconds to whole seconds before the byte division.
-	elapsedSeconds := int((platform.Ticks() - transfer.startedAt) / time.Second)
-	bytesPerSecond := len(transfer.compressedMap)
-	if elapsedSeconds > 0 {
-		bytesPerSecond /= elapsedSeconds
-	}
+	nowMillis := uint64(platform.Ticks().Milliseconds())
+	elapsedSeconds, bytesPerSecond := mapSendStatistics_519B83(uint32(len(transfer.compressedMap)), transfer.startedAtMillis, nowMillis)
 	if player := s.server.Players.ByInd(transfer.playerIndex); player != nil {
 		format := s.server.Strings().GetStringInFile("downloaddone", "mapsend.c")
-		s.server.Print(console.ColorRed, fmt.Sprintf(format, transfer.queuedBytes, transfer.nextBlock-1, bytesPerSecond, elapsedSeconds, player.Name()))
+		s.server.Print(console.ColorRed, fmt.Sprintf(format, int32(transfer.queuedBytes), int32(transfer.nextBlock-1), int32(bytesPerSecond), int32(elapsedSeconds), player.Name()))
 	}
 	if s.activeTransfers_81B83C != 0 {
 		s.activeTransfers_81B83C--
@@ -181,6 +176,17 @@ func (transfer *playerMapSend) queueMapBlock_519AAF(send func(netmsg.Message) (i
 	})
 	transfer.nextBlock++
 	transfer.queuedBytes += blockBytes
+}
+
+// mapSendStatistics_519B83 divides the unsigned millisecond difference by
+// 1000 and uses the low DWORD of the result when dividing the archive size.
+func mapSendStatistics_519B83(size uint32, startedMillis, nowMillis uint64) (elapsedSeconds, bytesPerSecond uint32) {
+	elapsedSeconds = uint32((nowMillis - startedMillis) / 1000)
+	bytesPerSecond = size
+	if elapsedSeconds != 0 {
+		bytesPerSecond /= elapsedSeconds
+	}
+	return elapsedSeconds, bytesPerSecond
 }
 
 // AbortAll terminates every active transfer. GAME.EXE PE32 file offset 0x1198B0.
@@ -227,7 +233,11 @@ func (s *serverMapSend) StartSendShared(playerIndex ntype.PlayerInd) {
 	transfer.compressedMap = s.compressedMap_81B834
 	transfer.nextBlock = 1
 	transfer.queuedBytes = 0
-	transfer.startedAt = platform.Ticks()
+	transfer.startedAtMillis = uint64(platform.Ticks().Milliseconds())
+	if s.server != nil {
+		// GAME.EXE 00519DC7 refreshes the roster slot after reading the clock.
+		s.server.Players.ByInd(playerIndex)
+	}
 }
 
 func (s *serverMapSend) SetMapFile(mapPath string) {

@@ -117,7 +117,7 @@ func (s *game2BookRewardTestServer) S() *server.Server { return &s.native }
 func TestGame2BookRewardReadsLiveSequenceAfterCoopGate(t *testing.T) {
 	oldClient, oldServer := GetClient, GetServer
 	oldGame := noxflags.GetGame()
-	last := g2ServerWord(1217504)
+	last := &lastBookRewardInputTick_6FD974
 	cursor := memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174)
 	oldLast, oldCursor := *last, *cursor
 	oldList, oldPool := bookUI.list_window, screenParticles.pool_699230

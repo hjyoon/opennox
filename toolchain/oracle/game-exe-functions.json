@@ -38696,6 +38696,13 @@
       "purpose": "Appends a 0x3C-byte floor edge row at 008623E0 using the counter at 00611C48, computes twice the extent sum and checks the section end after skipping image references. PE32 file offset 0x011850."
     },
     {
+      "name": "tileAllowsTeleport_411A90",
+      "address": "0x00411A90",
+      "size": 233,
+      "sha256": "33696821048023ba8812e5f8581806ec43478cb737f59f18aec5d7e699e4039a",
+      "purpose": "Scans all 176 floor definitions while WaterDeepNoTeleport has index -1, then compares the placed floor index against the five cached water indices. PE32 file offset 0x011A90."
+    },
+    {
       "name": "weaponDefinitionByType_413250",
       "address": "0x00413250",
       "size": 28,
@@ -41631,6 +41638,13 @@
       "size": 28,
       "sha256": "c5a543c8caaaa20c17d312791bdf53395b8e9835ed3f7bf5a844d04532bf86a1",
       "purpose": "Six PE32 name pointers and a null terminator for the floor texture predicate at 004117E0. PE32 file offset 0x18D778."
+    },
+    {
+      "name": "teleportBlockingFloorIndices_58D794",
+      "address": "0x0058D794",
+      "size": 20,
+      "sha256": "9a8dcd3f9ff7aa3114e141f03c12989d363ea81fd74c02eea63c5f41489cb17a",
+      "purpose": "Five initial int32 tile indices, each -1, used by the teleport blocking predicate at 00411A90. PE32 file offset 0x18D794."
     },
     {
       "name": "inversion_effect_registration_record",

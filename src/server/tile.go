@@ -6,6 +6,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const FloorTileDefinitionLimit = 176
+
 type TileDef struct {
 	NameBuf             [32]byte       // PE32 offset 0x00.
 	ImageReferences     unsafe.Pointer // PE32 offset 0x20. Native image reference table installed at 00485C3F.
@@ -26,4 +28,47 @@ type TileDef struct {
 
 func (t *TileDef) Name() string {
 	return alloc.GoStringS(t.NameBuf[:])
+}
+
+// FloorTileDefinitions retains the table layout used by the optional C ABI.
+type FloorTileDefinitions struct {
+	Count       uint32                            // GAME.EXE 00611C44.
+	Definitions [FloorTileDefinitionLimit]TileDef // GAME.EXE 008632E0, PE32 stride 0x3C.
+}
+
+func (t *FloorTileDefinitions) Active() []TileDef {
+	return t.Definitions[:max(0, min(int(int32(t.Count)), len(t.Definitions)))]
+}
+
+func (t *FloorTileDefinitions) FreeImages() {
+	active := t.Active()
+	for i := range active {
+		alloc.FreeWithCRT(active[i].ImageReferences)
+		active[i].ImageReferences = nil
+	}
+}
+
+type worldFloorTiles struct {
+	FloorTileDefinitions
+	lookupInitialized bool
+	teleportBlocked   [5]int32 // GAME.EXE 0058D794.
+	transparent       int32    // GAME.EXE 005BF148.
+}
+
+func (t *worldFloorTiles) initLookup() {
+	if !t.lookupInitialized {
+		t.teleportBlocked = [5]int32{-1, -1, -1, -1, -1}
+		t.transparent = -1
+		t.lookupInitialized = true
+	}
+}
+
+func (t *worldFloorTiles) TeleportBlockedIndices() *[5]int32 {
+	t.initLookup()
+	return &t.teleportBlocked
+}
+
+func (t *worldFloorTiles) TransparentTileIndex() *int32 {
+	t.initLookup()
+	return &t.transparent
 }

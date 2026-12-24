@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenTileStateOriginalFixture struct {
@@ -114,7 +115,7 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 	})
 	*edgeCount = 8
 	for i := uint32(0); i < 8; i++ {
-		tile := &floorTileStorage.definitions[i]
+		tile := &floorTileStorage.Definitions[i]
 		edge := floorEdgeDefinitionAt_8623E0(i)
 		oldTile, oldEdge := *tile, *edge
 		t.Cleanup(func() { *tile, *edge = oldTile, oldEdge })
@@ -140,8 +141,8 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 				*link, link = node, &node.prev
 			}
 			var beforeRestore [18]uint32
-			game4TilesServiceFactory = func() game4TilesServices {
-				services := game4TilesDefaultServices()
+			game4TilesServiceFactory = func(*server.Server) game4TilesServices {
+				services := game4TilesDefaultServices(nil)
 				restore := services.restore
 				services.restore = func(state *[72]byte) {
 					beforeRestore = liveMapgenTileWordsForTest()
@@ -149,7 +150,7 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 				}
 				return services
 			}
-			if got := placeMapgenStagedTiles(0, 0); got != sample.Result {
+			if got := placeMapgenStagedTiles(0, 0, nil); got != sample.Result {
 				t.Errorf("placement returned %d, want %d", got, sample.Result)
 			}
 			if beforeRestore != sample.BeforeRestore {

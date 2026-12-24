@@ -922,7 +922,7 @@ func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 		texturedFloors_5ACD4C = texturedFloorPreference_5ACD50
 		selectFloorDrawFunctions_481420()
 	}
-	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server)
+	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server, c.r.GetBag())
 	defer legacy.EndFloorFrame()
 	c.drawPreFloorSprites_4745F0(viewport)
 	if texturedFloors_5ACD4C {

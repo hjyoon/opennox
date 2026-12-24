@@ -12,12 +12,15 @@ import (
 
 //export nox_xxx_tileDraw_4815E0
 func nox_xxx_tileDraw_4815E0(pos *C.int2, image *nox_video_bag_image_t, tileIndex C.uint16_t) {
-	drawTexturedFloorTile_4815E0(floorDrawPoint(pos), asImageH(image))
+	drawTexturedFloorTile_4815E0(floorDrawPoint(pos), floorImagePixels(nil, asImageH(image)))
 }
 
 //export sub_481770
 func sub_481770(pos *C.int2, image *nox_video_bag_image_t, tileIndex C.uint16_t) {
-	drawSolidFloorTile_481770(floorDrawPoint(pos), uint16(tileIndex))
+	tiles := floorTileStorage.Active()
+	if int(tileIndex) < len(tiles) {
+		drawSolidFloorTile_481770(floorDrawPoint(pos), &tiles[tileIndex])
+	}
 }
 
 func floorDrawPoint(pos *C.int2) *image.Point {
@@ -33,7 +36,8 @@ func nox_xxx_drawNoEdges_4818F0(pos *C.int2, edge *C.nox_tile_list_node_t) {}
 
 //export nox_xxx_drawTexEdgesProbably_481900
 func nox_xxx_drawTexEdgesProbably_481900(pos *C.int2, edge *C.nox_tile_list_node_t) {
-	drawTexturedFloorEdge_481900(floorDrawPoint(pos), (*tileListNativeNode411350)(unsafe.Pointer(edge)))
+	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	drawTexturedFloorEdge_481900(&resources, floorDrawPoint(pos), (*tileListNativeNode411350)(unsafe.Pointer(edge)))
 }
 
 //export sub_476AE0

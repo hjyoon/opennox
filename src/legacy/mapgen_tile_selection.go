@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -36,6 +37,10 @@ func equalMapgenResourceNames_407B00(a, b string) bool {
 }
 
 func selectMapgenTileByName_51D4D0(name *byte) int32 {
+	return selectMapgenTileByNameInWorld_51D4D0(nil, name)
+}
+
+func selectMapgenTileByNameInWorld_51D4D0(world *server.Server, name *byte) int32 {
 	selected := &mapgenTileState_97CB60().selectedTile
 	if name == nil {
 		*selected = 0
@@ -43,8 +48,9 @@ func selectMapgenTileByName_51D4D0(name *byte) int32 {
 	}
 	text := alloc.GoString(name)
 	matched := false
-	for i := range floorTileStorage.definitions {
-		def := &floorTileStorage.definitions[i]
+	definitions := &floorTileDefinitionsInWorld(world).Definitions
+	for i := range definitions {
+		def := &definitions[i]
 		if equalMapgenResourceNames_407B00(def.Name(), text) {
 			*selected = uint32(i)
 			matched = true
@@ -63,7 +69,7 @@ func selectMapgenTileByName_51D4D0(name *byte) int32 {
 
 func selectMapgenTile_51D540(index int32) int32 {
 	selected := &mapgenTileState_97CB60().selectedTile
-	if index < 0 || index >= int32(len(floorTileStorage.definitions)) {
+	if index < 0 || index >= server.FloorTileDefinitionLimit {
 		*selected = 0
 		return 0
 	}
@@ -72,8 +78,12 @@ func selectMapgenTile_51D540(index int32) int32 {
 }
 
 func selectMapgenTileVariant_51D570(variation int32) int32 {
+	return selectMapgenTileVariantInWorld_51D570(nil, variation)
+}
+
+func selectMapgenTileVariantInWorld_51D570(world *server.Server, variation int32) int32 {
 	state := mapgenTileState_97CB60()
-	if count, ok := mapgenTileVariantCount(state.selectedTile); ok && variation < count {
+	if count, ok := mapgenTileVariantCount(world, state.selectedTile); ok && variation < count {
 		state.selectedVariant = uint32(variation)
 		return 1
 	}
@@ -81,9 +91,9 @@ func selectMapgenTileVariant_51D570(variation int32) int32 {
 	return 0
 }
 
-func mapgenTileVariantCount(index uint32) (int32, bool) {
-	if index < uint32(len(floorTileStorage.definitions)) {
-		def := &floorTileStorage.definitions[index]
+func mapgenTileVariantCount(world *server.Server, index uint32) (int32, bool) {
+	if index < server.FloorTileDefinitionLimit {
+		def := &floorTileDefinitionsInWorld(world).Definitions[index]
 		return int32(def.VariantColumns) * int32(def.VariantRows), true
 	}
 	if index != emptyFloorPaintIndex {

@@ -7,15 +7,19 @@ import (
 
 const worldTileCapacity = server.FloorGridSize
 
-type floorTileState struct {
-	count       uint32              // GAME.EXE 00611C44.
-	definitions [176]server.TileDef // GAME.EXE 008632E0, PE32 stride 0x3C.
-}
+type floorTileState = server.FloorTileDefinitions
 
 var floorTileStorage, _ = alloc.NewHigh(floorTileState{})
 
 func worldTileCapacity411160() int32               { return worldTileCapacity }
-func worldTileDefinitions411160() []server.TileDef { return floorTileStorage.definitions[:] }
+func worldTileDefinitions411160() []server.TileDef { return floorTileStorage.Definitions[:] }
+
+func floorTileDefinitionsInWorld(world *server.Server) *server.FloorTileDefinitions {
+	if world == nil {
+		return floorTileStorage
+	}
+	return &world.FloorTiles.FloorTileDefinitions
+}
 
 func activeFloorWorld() *server.Server {
 	if GetServer == nil {
@@ -32,11 +36,11 @@ func activeFloorWorld() *server.Server {
 	return world
 }
 
-func thingTileCountCell411540() *uint32 { return &floorTileStorage.count }
+func thingTileCountCell411540() *uint32 { return &floorTileStorage.Count }
 func thingTileOwner411540(definitionIndex uint32) *server.TileDef {
-	return &floorTileStorage.definitions[definitionIndex]
+	return &floorTileStorage.Definitions[definitionIndex]
 }
 
 func FloorTileDefinitions_8632E0() []server.TileDef {
-	return worldTileDefinitions411160()[:floorTileStorage.count]
+	return floorTileStorage.Active()
 }

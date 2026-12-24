@@ -379,11 +379,17 @@ func tileAllowsTeleportNative411A90(point *types.Pointf) int32 {
 }
 
 func tileAllowsTeleportInWorld411A90(point *types.Pointf, world *server.Server) int32 {
-	cache := unsafe.Slice((*int32)(memmap.PtrOff(0x587000, 26516)), 5)
+	var cache *[5]int32
+	if world == nil {
+		cache = memmap.PtrT[[5]int32](0x587000, 26516)
+	} else {
+		cache = world.FloorTiles.TeleportBlockedIndices()
+	}
 	if cache[1] == -1 {
 		names := [...]string{"WaterNoTeleport", "WaterDeepNoTeleport", "WaterShallowNoTeleport", "WaterSwampDeepNoTeleport", "WaterSwampShallowNoTeleport"}
-		for i, def := range worldTileDefinitions411160() {
-			name := def.Name()
+		definitions := &floorTileDefinitionsInWorld(world).Definitions
+		for i := range definitions {
+			name := definitions[i].Name()
 			for k, expected := range names {
 				if name == expected {
 					cache[k] = int32(i)

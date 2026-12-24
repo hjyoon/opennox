@@ -22,8 +22,8 @@ func nox_floor_tile_storage() *C.nox_floor_tile_storage_t {
 var (
 	_ [C.sizeof_nox_floor_tile_storage_t - unsafe.Sizeof(floorTileState{})]struct{}
 	_ [unsafe.Sizeof(floorTileState{}) - C.sizeof_nox_floor_tile_storage_t]struct{}
-	_ [unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions) - unsafe.Offsetof(floorTileState{}.definitions)]struct{}
-	_ [unsafe.Offsetof(floorTileState{}.definitions) - unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions)]struct{}
+	_ [unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions) - unsafe.Offsetof(floorTileState{}.Definitions)]struct{}
+	_ [unsafe.Offsetof(floorTileState{}.Definitions) - unsafe.Offsetof(C.nox_floor_tile_storage_t{}.definitions)]struct{}
 )
 
 const (

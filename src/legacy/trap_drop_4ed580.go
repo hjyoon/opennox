@@ -24,3 +24,7 @@ func mapTileAllowTeleport411A90(point *types.Pointf) int32 {
 func MapTileBlocksTeleport411A90(point *types.Pointf) bool {
 	return mapTileAllowTeleport411A90(point) != 0
 }
+
+func MapTileBlocksTeleportInWorld_411A90(world *server.Server, point *types.Pointf) bool {
+	return tileAllowsTeleportInWorld411A90(point, world) != 0
+}

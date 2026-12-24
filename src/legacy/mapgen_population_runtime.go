@@ -105,7 +105,7 @@ func finishMapgenPopulation(theme *mapgenThemeRecord) {
 			if blue {
 				name = "CrystalBlue"
 			}
-			selectMapgenTileByName_51D4D0(alloc.InternCString(name))
+			selectMapgenTileByNameInWorld_51D4D0(activeFloorWorld(), alloc.InternCString(name))
 		},
 		fillCrystal: func(rect *mapGenOccupiedRect5227B0, cols, rows int32) {
 			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)

@@ -68,10 +68,14 @@ func Nox_thing_read_audio_415660(file *binfile.MemFile, scratch []byte) int {
 }
 
 func Nox_thing_read_FLOR_411540(file *binfile.MemFile, scratch []byte) int {
+	return ReadFloorDefinitionInWorld_411540(nil, file, scratch)
+}
+
+func ReadFloorDefinitionInWorld_411540(world *server.Server, file *binfile.MemFile, scratch []byte) int {
 	if cap(scratch) < 256*1024 {
 		panic(cap(scratch))
 	}
-	return int(readFloorDefinition_411540(file, unsafe.Pointer(&scratch[0])))
+	return int(readFloorDefinition(file, unsafe.Pointer(&scratch[0]), floorTileDefinitionsInWorld(world)))
 }
 
 func Nox_thing_read_EDGE_411850(file *binfile.MemFile, scratch []byte) int {
@@ -97,6 +101,10 @@ func Nox_thing_read_AVNT_452890(file *binfile.MemFile, scratch []byte) int {
 }
 
 func LoadAllBinFileSectionsResetCounters() {
-	floorTileStorage.count = 0
+	floorTileStorage.Count = 0
+	ResetFloorEdgeDefinitionCount_611C48()
+}
+
+func ResetFloorEdgeDefinitionCount_611C48() {
 	clientDisplayStorageNative.floorEdgeDefinitionCount_611C48 = 0
 }

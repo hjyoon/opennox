@@ -24,5 +24,5 @@ func nox_xxx_tileAllocTileInCoordList_5040A0(x, y C.int, rawKind C.float) *C.nox
 
 //export nox_xxx_tileInit_504150
 func nox_xxx_tileInit_504150(x, y C.int) C.int {
-	return C.int(placeMapgenStagedTiles(int32(x), int32(y)))
+	return C.int(placeMapgenStagedTiles(int32(x), int32(y), nil))
 }

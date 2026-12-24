@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -130,9 +131,8 @@ func floorTileScanline_481674(tables []byte, tileByteOffset, row int, pixelByteS
 
 // drawTexturedFloorTile_4815E0 copies the packed texture rows into the floor
 // diamond. GAME.EXE PE32 file offset 0x0815E0.
-func drawTexturedFloorTile_4815E0(tilePosition *image.Point, textureHandle noxrender.ImageHandle) bool {
+func drawTexturedFloorTile_4815E0(tilePosition *image.Point, texturePixels []byte) bool {
 	buffer := floorTileBuffer()
-	texturePixels := floorImagePixels(textureHandle)
 	if len(buffer) == 0 || len(texturePixels) == 0 {
 		return false
 	}
@@ -154,13 +154,11 @@ func drawTexturedFloorTile_4815E0(tilePosition *image.Point, textureHandle noxre
 // drawSolidFloorTile_481770 fills a diamond with its tile definition's
 // solid color and reports when texturing is required. GAME.EXE PE32 file
 // offset 0x081770.
-func drawSolidFloorTile_481770(tilePosition *image.Point, tileIndex uint16) {
-	tiles := floorTileStorage
+func drawSolidFloorTile_481770(tilePosition *image.Point, tile *server.TileDef) {
 	buffer := floorTileBuffer()
-	if uint32(tileIndex) >= tiles.count || len(buffer) == 0 {
+	if len(buffer) == 0 {
 		return
 	}
-	tile := &tiles.definitions[tileIndex]
 	if !Get_nox_client_texturedFloors_154956() && tile.TextureFlags&1 != 0 {
 		SetFloorTexturesRequired_6F7A58(1)
 	}
@@ -181,23 +179,25 @@ func floorImageHandleAt(imageReferences unsafe.Pointer, imageIndex int) noxrende
 
 // floorImagePixels resolves the archive data for an image handle.
 // GAME.EXE checks for a missing handle at PE32 file offset 0x02FB44.
-func floorImagePixels(handle noxrender.ImageHandle) []byte {
+func floorImagePixels(bag *noxrender.RenderSprites, handle noxrender.ImageHandle) []byte {
 	if handle == nil {
 		return nil
 	}
-	return GetClient().R2().GetBag().AsImage(handle).Pixdata()
+	if bag == nil {
+		bag = GetClient().R2().GetBag()
+	}
+	return bag.AsImage(handle).Pixdata()
 }
 
 // drawTexturedFloorEdge_481900 overlays the selected edge mask on a floor
 // diamond. GAME.EXE PE32 file offset 0x081900.
-func drawTexturedFloorEdge_481900(tilePosition *image.Point, edge *tileListNativeNode411350) {
-	tiles := floorTileStorage
+func drawTexturedFloorEdge_481900(resources *floorRenderResources, tilePosition *image.Point, edge *tileListNativeNode411350) {
 	buffer := floorTileBuffer()
-	if tilePosition == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
+	if tilePosition == nil || edge == nil || uint(edge.TileIndex) >= uint(len(resources.tiles)) ||
 		edge.EdgeIndex < 0 || edge.EdgeIndex >= 64 || len(buffer) == 0 {
 		return
 	}
-	tile := &tiles.definitions[edge.TileIndex]
+	tile := &resources.tiles[edge.TileIndex]
 	edgeImageReferences := clientDisplayStorageNative.floorEdgeImageTables_862400[edge.EdgeIndex]
 	if tile.ImageReferences == nil || edgeImageReferences == nil {
 		return
@@ -210,12 +210,12 @@ func drawTexturedFloorEdge_481900(tilePosition *image.Point, edge *tileListNativ
 	textureHandle := floorImageHandleAt(tile.ImageReferences, textureImageIndex)
 	edgeMaskHandle := floorImageHandleAt(edgeImageReferences, edgeImageIndex)
 	*memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0+4*uintptr(edge.EdgeIndex)) = 1
-	edgeMask := floorImagePixels(edgeMaskHandle)
+	edgeMask := floorImagePixels(nil, edgeMaskHandle)
 	if len(edgeMask) < 2 {
 		return
 	}
 	firstRow, lastRow := int(edgeMask[0]), int(edgeMask[1])
-	texturePixels := floorImagePixels(textureHandle)
+	texturePixels := floorImagePixels(resources.bag, textureHandle)
 	if len(texturePixels) == 0 || firstRow > lastRow || lastRow >= floorTileRows {
 		return
 	}
@@ -294,7 +294,7 @@ func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, drawable *client.Drawa
 		}
 		spriteHandle = floorImageHandleAt(unsafe.Pointer(variants.images), int(drawable.AnimationFrame))
 	}
-	sprite := floorImagePixels(spriteHandle)
+	sprite := floorImagePixels(nil, spriteHandle)
 	const spriteHeaderBytes = 17
 	if len(sprite) < spriteHeaderBytes {
 		return

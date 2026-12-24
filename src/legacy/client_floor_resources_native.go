@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -19,6 +20,10 @@ const (
 // GAME.EXE resolves entries in wire order at 00485CB9 and 00485EEB. The
 // separately allocated table holds handles to images owned by the sprite bag.
 func readFloorImageRefs(file *binfile.MemFile, scratch []byte, imageCount int, externalImageType, namePrefix byte) (*noxrender.ImageHandle, bool) {
+	return readFloorImageRefsFromBag(nil, file, scratch, imageCount, externalImageType, namePrefix)
+}
+
+func readFloorImageRefsFromBag(bag *noxrender.RenderSprites, file *binfile.MemFile, scratch []byte, imageCount int, externalImageType, namePrefix byte) (*noxrender.ImageHandle, bool) {
 	if imageCount < 0 || imageCount > len(file.Data())/4 || (imageCount > 0 && len(scratch) == 0) {
 		return nil, false
 	}
@@ -52,7 +57,10 @@ func readFloorImageRefs(file *binfile.MemFile, scratch []byte, imageCount int, e
 			file.Skip(nameLength)
 			externalImageName = alloc.GoStringS(scratch[:nameLength])
 		}
-		references[slot] = GetClient().R2().GetBag().ImageRef(int(imageIndex), externalImageType, externalImageName).C()
+		if bag == nil {
+			bag = GetClient().R2().GetBag()
+		}
+		references[slot] = bag.ImageRef(int(imageIndex), externalImageType, externalImageName).C()
 	}
 	return firstImage, true
 }
@@ -60,6 +68,10 @@ func readFloorImageRefs(file *binfile.MemFile, scratch []byte, imageCount int, e
 // readFloorTileImages_485B30 resolves a FLOR record against the registered
 // floor definitions at 008632E0. GAME.EXE PE32 file offset 0x085B30.
 func readFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
+	return readFloorTileImages(nil, nil, file, scratch)
+}
+
+func readFloorTileImages(world *server.Server, bag *noxrender.RenderSprites, file *binfile.MemFile, scratch []byte) int {
 	if len(file.Data()) < thingDefinitionCountSize+1 {
 		return 0
 	}
@@ -69,10 +81,10 @@ func readFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	floorName := alloc.GoStringS(nameBytes)
-	tiles := floorTileStorage
+	tiles := floorTileDefinitionsInWorld(world).Active()
 	definitionIndex := -1
-	for candidate := range min(int(int32(tiles.count)), len(tiles.definitions)) {
-		if tiles.definitions[candidate].Name() == floorName {
+	for candidate := range tiles {
+		if tiles[candidate].Name() == floorName {
 			definitionIndex = candidate
 			break
 		}
@@ -94,12 +106,12 @@ func readFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
 			definitionIndex, variantRows, variantColumns, imagesPerVariant, imageCount)
 	}
 	prefix := memmap.Uint8(0x5D4594, floorTextureNamePrefix_6F7A7C)
-	images, ok := readFloorImageRefs(file, scratch, imageCount, variantRows, prefix)
+	images, ok := readFloorImageRefsFromBag(bag, file, scratch, imageCount, variantRows, prefix)
 	if !ok {
 		return 0
 	}
-	replaceFloorImageTable(&tiles.definitions[definitionIndex].ImageReferences, images)
-	floorCache.valid = false
+	replaceFloorImageTable(&tiles[definitionIndex].ImageReferences, images)
+	invalidateFloorFrameResources(world)
 	if debug {
 		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, definitionIndex)
 	}
@@ -174,11 +186,17 @@ func InvalidateFloorBuffer_486060() {
 // FreeFloorTileImages_485CF0 clears each floor definition's image table.
 // GAME.EXE PE32 file offset 0x085CF0.
 func FreeFloorTileImages_485CF0() {
-	floorCache.valid = false
-	tiles := floorTileStorage
-	for definitionIndex := range min(int(int32(tiles.count)), len(tiles.definitions)) {
-		replaceFloorImageTable(&tiles.definitions[definitionIndex].ImageReferences, nil)
-	}
+	FreeFloorTileImagesInWorld_485CF0(nil)
+}
+
+func FreeFloorTileImagesInWorld_485CF0(world *server.Server) {
+	invalidateFloorFrameResources(world)
+	floorTileDefinitionsInWorld(world).FreeImages()
+}
+
+func ResetFloorDefinitionsInWorld_611C44(world *server.Server) {
+	FreeFloorTileImagesInWorld_485CF0(world)
+	floorTileDefinitionsInWorld(world).Count = 0
 }
 
 // FreeFloorEdgeImages_485F30 clears each edge definition's image table.
@@ -194,10 +212,14 @@ func FreeFloorEdgeImages_485F30() {
 }
 
 func ReadFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
+	return ReadFloorTileImagesInWorld_485B30(nil, nil, file, scratch)
+}
+
+func ReadFloorTileImagesInWorld_485B30(world *server.Server, bag *noxrender.RenderSprites, file *binfile.MemFile, scratch []byte) int {
 	if cap(scratch) < 256*1024 {
 		panic(cap(scratch))
 	}
-	return readFloorTileImages_485B30(file, scratch[:256])
+	return readFloorTileImages(world, bag, file, scratch[:256])
 }
 
 func Nox_thing_read_edge_485D40(file *binfile.MemFile, scratch []byte) int {

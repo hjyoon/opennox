@@ -112,7 +112,9 @@ func (area mapgenFloorFillArea) drawIrregular(ops mapgenFloorFillOps) {
 
 func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind uint32) int32 {
 	return placeMapgenFloorFill(fill, area, kind, mapgenFloorFillOps{
-		selectTile: selectMapgenTileByName_51D4D0,
+		selectTile: func(name *byte) int32 {
+			return selectMapgenTileByNameInWorld_51D4D0(activeFloorWorld(), name)
+		},
 		rectangle: func(point mapgenWorldPoint, width, height int32) {
 			fillMapgenTileRectangle_5245A0(&point, width, height, mapgenPlaceFillTile)
 		},

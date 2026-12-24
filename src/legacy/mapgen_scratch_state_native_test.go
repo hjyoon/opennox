@@ -28,7 +28,7 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 	if got := cfixture.MapgenTileStateC(); &got[0] != &data[0] || *got != initial || data[72] != 0xa9 {
 		t.Fatalf("tile scratch address, state, or adjacent byte differs")
 	}
-	svc := game4TilesDefaultServices()
+	svc := game4TilesDefaultServices(nil)
 	snapshot := svc.snapshot()
 	var later [72]byte
 	later[0], later[71] = 0x34, 0x56

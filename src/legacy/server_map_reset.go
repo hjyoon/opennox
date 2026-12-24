@@ -94,7 +94,7 @@ func ResetMapFloorTilesInWorld_4D14DD(world *server.Server) {
 func FreeWorldFloorTiles_410FC0(world *server.Server) {
 	ResetMapFloorTilesInWorld_4D14DD(world)
 	if floorCache.world == world {
-		floorCache.world = nil
+		floorCache.world, floorCache.bag = nil, nil
 	}
 	world.Floor.Free()
 }

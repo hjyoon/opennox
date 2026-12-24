@@ -178,8 +178,10 @@ func (sp *spellsDuration) teleportToTargetRuntime530A30() server.SpellTeleportTo
 		TeleportDelay: func(levelIndex uint32) float64 {
 			return sp.s.Balance.FloatInd("TeleportDelay", int(int32(levelIndex)))
 		},
-		TileBlocksTeleport: legacy.MapTileBlocksTeleport411A90,
-		TraceRay9:          world.MapTraceRayThroughNearbyWindows_5374B0,
+		TileBlocksTeleport: func(point *types.Pointf) bool {
+			return legacy.MapTileBlocksTeleportInWorld_411A90(world, point)
+		},
+		TraceRay9: world.MapTraceRayThroughNearbyWindows_5374B0,
 		LookupUnseenTarget: func() string {
 			return world.Strings().GetStringInFile("UnseenTarget", "C:\\NoxPost\\src\\Server\\Magic\\Spell\\ExecDur.c")
 		},

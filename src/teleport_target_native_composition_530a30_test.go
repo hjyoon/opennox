@@ -48,18 +48,18 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	s.spells.duration.Init(s)
 	s.Map.Init()
 	t.Cleanup(s.Map.Free)
-	if s.Walls.InitHigh() == 0 || legacy.Nox_xxx_tileAlloc_410F60_init() == 0 {
+	if s.Walls.InitHigh() == 0 {
 		t.Fatal("isolated blank map initialization")
 	}
 	t.Cleanup(s.Walls.Free)
+	s.Floor.Init()
+	t.Cleanup(func() { legacy.FreeWorldFloorTiles_410FC0(s.Server) })
 	// The zero-filled floor is tile 0; these five registered tile indices are
 	// the nonzero teleport-blocking kinds. The child owns the floor allocation.
-	for i := 0; i < 5; i++ {
-		index := memmap.PtrUint32(0x587000, 26516+4*uintptr(i))
-		previous := *index
-		*index = 100 + uint32(i)
-		t.Cleanup(func() { *index = previous })
+	for i, name := range []string{"WaterNoTeleport", "WaterDeepNoTeleport", "WaterShallowNoTeleport", "WaterSwampDeepNoTeleport", "WaterSwampShallowNoTeleport"} {
+		copy(s.FloorTiles.Definitions[100+i].NameBuf[:], name)
 	}
+	s.FloorTiles.Count = 105
 	s.Audio.Init(s.Server)
 	t.Cleanup(s.Audio.Free)
 	oldServer, oldGet := noxServer, legacy.GetServer

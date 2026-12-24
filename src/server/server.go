@@ -117,6 +117,7 @@ type Server struct {
 	Rand                     serverRandom
 	Walls                    serverWalls
 	Floor                    worldFloor
+	FloorTiles               worldFloorTiles
 	PendingCollisions        PendingCollisionQueue537580
 	CollisionHits            CollisionHits548630
 	DoorSwings               DoorSwingQueue548B60
@@ -202,6 +203,7 @@ func (s *Server) Close() {
 	s.PendingCollisions = PendingCollisionQueue537580{}
 	s.CollisionHits = CollisionHits548630{}
 	s.DoorSwings = nil
+	s.FloorTiles.FreeImages()
 	s.Objs.FreeObjects()
 	servers.Delete(s.handle)
 }

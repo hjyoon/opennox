@@ -166,7 +166,7 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			*stagedMapWallOrigin_75AD90() = geometry.wallOrigin
 		},
 		placeTiles: func(delta [2]int32) bool {
-			return placeMapgenStagedTiles(delta[0], delta[1]) != 0
+			return placeMapgenStagedTiles(delta[0], delta[1], world) != 0
 		},
 		placeWalls: func(delta [2]int32) bool {
 			return placeMapgenStagedWalls(delta[0], delta[1], world) != 0

@@ -47,14 +47,14 @@ func TestMapgenFloorSelectionAgainstGameEXE(t *testing.T) {
 		floorEditorState.edgeSelectionActive_8341F0 = uint32(state[3])
 		mapgenTileState_97CB60().edgeTile, mapgenTileState_97CB60().edgeVariation = uint32(state[4]), uint32(state[5])
 	}
-	previousDefinitions, previousCount, previousSelection := floorTileStorage.definitions, *edgeCount, getSelection()
+	previousDefinitions, previousCount, previousSelection := floorTileStorage.Definitions, *edgeCount, getSelection()
 	previousNoneExtent := [2]byte(noneExtent)
 	t.Cleanup(func() {
-		floorTileStorage.definitions, *edgeCount = previousDefinitions, previousCount
+		floorTileStorage.Definitions, *edgeCount = previousDefinitions, previousCount
 		setSelection(previousSelection)
 		copy(noneExtent, previousNoneExtent[:])
 	})
-	clear(floorTileStorage.definitions[:])
+	clear(floorTileStorage.Definitions[:])
 	for _, entry := range []struct {
 		index         int
 		name          string
@@ -63,7 +63,7 @@ func TestMapgenFloorSelectionAgainstGameEXE(t *testing.T) {
 		{0, "Basalt", 3, 4}, {1, "Sand", 2, 3}, {7, "basALT", 5, 6}, {9, "NONE", 1, 1},
 		{11, "Gr\xc9y", 1, 2}, {175, "BASALT", 1, 1},
 	} {
-		definition := &floorTileStorage.definitions[entry.index]
+		definition := &floorTileStorage.Definitions[entry.index]
 		copy(definition.NameBuf[:], entry.name)
 		definition.VariantColumns, definition.VariantRows = entry.width, entry.height
 	}

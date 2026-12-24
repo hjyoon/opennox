@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type game4TilesServices struct {
@@ -18,17 +19,23 @@ type game4TilesServices struct {
 	subtile   func(*mapgenWaypointPoint)
 }
 
-func game4TilesDefaultServices() game4TilesServices {
+func game4TilesDefaultServices(world *server.Server) game4TilesServices {
 	return game4TilesServices{
 		snapshot:  snapshotMapgenTileState_4D3C70,
 		restore:   restoreMapgenTileState_4D3C50,
 		image:     func(value int32) { selectMapgenTile_51D540(value) },
-		variation: func(value int32) { selectMapgenTileVariant_51D570(value) },
+		variation: func(value int32) { selectMapgenTileVariantInWorld_51D570(world, value) },
 		mode:      func(value int32) { setMapgenVariantMode_51D5C0(value) },
-		base:      func(at *mapgenWaypointPoint) { paintMapgenTile((*mapgenWorldPoint)(unsafe.Pointer(at))) },
-		byte3:     func(value int32) { selectMapgenFloorEdge_544070(value) },
-		byte4:     func(value int32) { selectMapgenFloorEdgeVariant_5440A0(value) },
-		subtile:   func(at *mapgenWaypointPoint) { paintMapgenSubtile_544310(at, mapgenPlaceTileQuarter) },
+		base: func(at *mapgenWaypointPoint) {
+			paintMapgenTileInWorld(world, (*mapgenWorldPoint)(unsafe.Pointer(at)))
+		},
+		byte3: func(value int32) { selectMapgenFloorEdge_544070(value) },
+		byte4: func(value int32) { selectMapgenFloorEdgeVariant_5440A0(value) },
+		subtile: func(at *mapgenWaypointPoint) {
+			paintMapgenSubtile_544310(at, func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
+				return mapgenPlaceTileQuarterInWorld(world, x, y, dx, dy, brush)
+			})
+		},
 	}
 }
 
@@ -36,15 +43,21 @@ func game4TilesDefaultServices() game4TilesServices {
 // replacing list traversal, cached/live reads, transparent lookup or arithmetic.
 var game4TilesServiceFactory = game4TilesDefaultServices
 
-func placeMapgenStagedTiles(x, y int32) int32 {
-	services := game4TilesServiceFactory()
-	transparent := memmap.PtrInt32(0x587000, 229704)
+func placeMapgenStagedTiles(x, y int32, world *server.Server) int32 {
+	services := game4TilesServiceFactory(world)
+	var transparent *int32
+	if world == nil {
+		transparent = memmap.PtrInt32(0x587000, 229704)
+	} else {
+		transparent = world.FloorTiles.TransparentTileIndex()
+	}
 	if *transparent == -1 {
 		// GAME.EXE 0050417E compares all 17 bytes, including the final NUL.
 		const name = "TransparentFloor\x00"
-		for i := int32(0); i < int32(floorTileStorage.count); i++ {
-			if string(floorTileStorage.definitions[i].NameBuf[:len(name)]) == name {
-				*transparent = i
+		tiles := floorTileDefinitionsInWorld(world).Active()
+		for i := range tiles {
+			if string(tiles[i].NameBuf[:len(name)]) == name {
+				*transparent = int32(i)
 				break
 			}
 		}

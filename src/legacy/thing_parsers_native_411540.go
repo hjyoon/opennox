@@ -137,11 +137,15 @@ func copyThingParserScratch(scratch unsafe.Pointer, data []byte, terminate bool)
 }
 
 func readFloorDefinition_411540(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	definitionIndex := *thingTileCountCell411540()
-	if definitionIndex >= uint32(len(floorTileStorage.definitions)) {
+	return readFloorDefinition(file, scratch, floorTileStorage)
+}
+
+func readFloorDefinition(file *binfile.MemFile, scratch unsafe.Pointer, tiles *server.FloorTileDefinitions) int32 {
+	definitionIndex := tiles.Count
+	if definitionIndex >= uint32(len(tiles.Definitions)) {
 		return 0
 	}
-	definition := thingTileOwner411540(definitionIndex)
+	definition := &tiles.Definitions[definitionIndex]
 	cursor := newThingParserCursor(file)
 	cursor.skip(thingDefinitionCountSize)
 	nameLength := cursor.u8()
@@ -232,7 +236,7 @@ func readFloorDefinition_411540(file *binfile.MemFile, scratch unsafe.Pointer) i
 			}
 		}
 	}
-	(*thingTileCountCell411540())++
+	tiles.Count++
 	runtime.KeepAlive(file)
 	runtime.KeepAlive(scratch)
 	return 1

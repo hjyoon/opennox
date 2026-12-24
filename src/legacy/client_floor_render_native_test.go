@@ -47,9 +47,9 @@ func TestFloorImageTableOwnership(t *testing.T) {
 		t.Fatalf("unregistered floor image table returned %d at offset %d", result, offset)
 	}
 
-	tile := &floorTileStorage.definitions[0]
+	tile := &floorTileStorage.Definitions[0]
 	copy(tile.NameBuf[:], "TILE")
-	floorTileStorage.count = 1
+	floorTileStorage.Count = 1
 	copy(edgeDefinition.Name[:], "TILE")
 	for _, test := range []struct {
 		name         string
@@ -78,6 +78,38 @@ func TestFloorImageTableOwnership(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("separate floor image tables", func(t *testing.T) {
+		first, second := new(server.Server), new(server.Server)
+		for _, world := range []*server.Server{first, second} {
+			world.FloorTiles.Count = 1
+			copy(world.FloorTiles.Definitions[0].NameBuf[:], "TILE")
+			t.Cleanup(world.FloorTiles.FreeImages)
+			read := func(file *binfile.MemFile, scratch []byte) int {
+				return readFloorTileImages(world, nil, file, scratch)
+			}
+			if result, _ := load(read, 16, thingSectionEnd); result != 1 {
+				t.Fatal("world image table was not installed")
+			}
+		}
+		firstTile, secondTile := &first.FloorTiles.Definitions[0], &second.FloorTiles.Definitions[0]
+		firstImages, secondImages := firstTile.ImageReferences, secondTile.ImageReferences
+		if firstImages == nil || secondImages == nil || firstImages == secondImages {
+			t.Fatal("two worlds share a floor image table")
+		}
+		floorCache.world, floorCache.valid = first, true
+		ResetFloorDefinitionsInWorld_611C44(second)
+		if !floorCache.valid || second.FloorTiles.Count != 0 || secondTile.ImageReferences != nil || alloc.TryFreePtr(secondImages) {
+			t.Fatal("reloading the second catalog retained its images or dirtied the first world")
+		}
+		if firstTile.ImageReferences != firstImages {
+			t.Fatal("reloading the second catalog replaced the first world's images")
+		}
+		FreeFloorTileImagesInWorld_485CF0(first)
+		if floorCache.valid || firstTile.ImageReferences != nil || alloc.TryFreePtr(firstImages) {
+			t.Fatal("freeing the first catalog retained its images or its raster")
+		}
+	})
 }
 
 func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
@@ -140,27 +172,28 @@ func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
 	buffer := []byte{1, 2, 3, 4}
 	var emptyReference noxrender.ImageHandle
 	priorCache, priorStart, priorEnd := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
-	priorTile, priorCount := floorTileStorage.definitions[0], floorTileStorage.count
+	priorTile, priorCount := floorTileStorage.Definitions[0], floorTileStorage.Count
 	priorEdgeImages := clientDisplayStorageNative.floorEdgeImageTables_862400[0]
 	edgeIndexOffset := memmap.PtrUint16(0x85B3FC, floorEdgeImageBaseIndexOffset_86240E)
 	edgeUsed := memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0)
 	priorIndex, priorUsage := *edgeIndexOffset, *edgeUsed
 	t.Cleanup(func() {
 		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = priorCache, priorStart, priorEnd
-		floorTileStorage.definitions[0], floorTileStorage.count = priorTile, priorCount
+		floorTileStorage.Definitions[0], floorTileStorage.Count = priorTile, priorCount
 		clientDisplayStorageNative.floorEdgeImageTables_862400[0] = priorEdgeImages
 		*edgeIndexOffset, *edgeUsed = priorIndex, priorUsage
 	})
 	start := unsafe.Pointer(&buffer[0])
 	SetFloorBufferStart_973CA0(start)
 	SetFloorBufferEnd_973CD0(unsafe.Add(start, len(buffer)))
-	floorTileStorage.count = 1
-	floorTileStorage.definitions[0].ImageReferences = unsafe.Pointer(&emptyReference)
-	floorTileStorage.definitions[0].ImageIndexOffset = 0
+	floorTileStorage.Count = 1
+	floorTileStorage.Definitions[0].ImageReferences = unsafe.Pointer(&emptyReference)
+	floorTileStorage.Definitions[0].ImageIndexOffset = 0
 	clientDisplayStorageNative.floorEdgeImageTables_862400[0] = unsafe.Pointer(&emptyReference)
 	*edgeIndexOffset, *edgeUsed = 0, 0
 
-	drawTexturedFloorEdge_481900(&image.Point{}, &tileListNativeNode411350{})
+	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	drawTexturedFloorEdge_481900(&resources, &image.Point{}, &tileListNativeNode411350{})
 	if *edgeUsed != 1 || !bytes.Equal(buffer, []byte{1, 2, 3, 4}) {
 		t.Fatalf("missing edge mask left usage %d and pixels %v", *edgeUsed, buffer)
 	}
@@ -243,9 +276,9 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	*clientDisplayStorageNative = clientDisplayState{
 		floorBufferPixelWidth_973CA4: stride / 2, floorBufferPixelHeight_973CAC: height, floorBufferByteStride_973CA8: stride, floorBufferCellColumns_973CB0: columns, floorBufferCellRows_973CB4: rows,
 	}
-	floorTileStorage.count = 3
+	floorTileStorage.Count = 3
 	for i, color := range []uint32{0x11111111, 0x58585858, 0xaaaaaaaa} {
-		tile := &floorTileStorage.definitions[i]
+		tile := &floorTileStorage.Definitions[i]
 		tile.ImageReferences, tile.ImageIndexOffset, tile.SolidColor, tile.TextureFlags = unsafe.Pointer(handle), 0, color, 0
 	}
 	floorTileDraw_5ACD3C, floorEdgeDraw_5ACD40, *shift = SolidFloorTileDrawAddress_481770(), NoFloorEdgeDrawAddress_481BE0(), 1
@@ -312,27 +345,34 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		for index, world := range []*server.Server{first, second} {
 			world.Floor.Init()
 			t.Cleanup(world.Floor.Free)
+			world.FloorTiles.Count = 1
+			world.FloorTiles.Definitions[0] = floorTileStorage.Definitions[index]
+			world.FloorTiles.Definitions[0].TextureFlags = byte(index)
 			for _, column := range world.Floor.Columns()[:16] {
 				for row := range column[:16] {
 					column[row].LayerFlags = 3
-					column[row].Upper.TileIndex = int32(index)
-					column[row].Lower.TileIndex = int32(index)
 				}
 			}
 		}
 		viewport := view(4, 4)
-		BeginFloorFrameInWorld(viewport, first)
+		if VisibleFloorRequiresTexturesInWorld_482570(viewport, first) != 0 ||
+			VisibleFloorRequiresTexturesInWorld_482570(viewport, second) != 1 {
+			t.Fatal("the texture requirement used another world's definition for tile 0")
+		}
+		second.FloorTiles.Definitions[0].TextureFlags = 0
+		BeginFloorFrameInWorld(viewport, first, nil)
 		EndFloorFrame()
 		firstPixels := bytes.Clone(buffer)
 		before := floorCache
-		redrawFloorBuffer_4826A0(viewport, floorMapGridInWorld(second))
+		resources := floorRenderResources{tiles: second.FloorTiles.Active()}
+		redrawFloorBuffer_4826A0(viewport, floorMapGridInWorld(second), &resources)
 		secondPixels := bytes.Clone(buffer)
 		if bytes.Equal(firstPixels, secondPixels) {
 			t.Fatal("the two floor maps need different pixels")
 		}
 		copy(buffer, firstPixels)
 		floorCache = before
-		BeginFloorFrameInWorld(viewport, second)
+		BeginFloorFrameInWorld(viewport, second, nil)
 		EndFloorFrame()
 		if !bytes.Equal(buffer, secondPixels) {
 			t.Fatal("cached floor pixels from the first world survived the second draw")

@@ -28,7 +28,7 @@ func mapgenFloorLayerForPaint(cell *worldTileCell411160, layer int32) mapgenFloo
 	return mapgenFloorPaintLayer{fields: &cell.Upper, subtiles: &cell.UpperEdges}
 }
 
-func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer int32) int32 {
+func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, tiles *server.FloorTileDefinitions, column, row, layer int32) int32 {
 	if brush.anchorMode != 0 && brush.anchorLayer == 0 {
 		brush.anchorX, brush.anchorY, brush.anchorLayer = column, row, uint8(layer)
 		return 0
@@ -46,7 +46,7 @@ func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer 
 			parity = -1
 		}
 	}
-	def := &floorTileStorage.definitions[brush.tileID]
+	def := &tiles.Definitions[brush.tileID]
 	width, height := int32(def.VariantColumns), int32(def.VariantRows)
 	variantColumn, variantRow := (row+column)%width, (parity+row-column)%height
 	if variantColumn < 0 {
@@ -70,7 +70,7 @@ func applyMapgenFloorBrushInWorld_51DA70(x, y int32, brush *mapgenFloorBrush, la
 	tileIndex, tileVariant := int32(emptyFloorPaintIndex), int32(0)
 	if brush != nil {
 		tileIndex = int32(brush.tileID)
-		tileVariant = mapgenFloorBrushVariant_51DA97(brush, x, y, layer)
+		tileVariant = mapgenFloorBrushVariant_51DA97(brush, floorTileDefinitionsInWorld(world), x, y, layer)
 	}
 	if layer != floorMapUpperLayer && layer != floorMapLowerLayer {
 		return 0

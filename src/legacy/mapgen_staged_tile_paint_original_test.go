@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
@@ -53,16 +54,16 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 		calls += len(test.Calls)
 		t.Run(test.Name, func(t *testing.T) {
 			transparent := memmap.PtrInt32(0x587000, 229704)
-			oldCache, oldCount := *transparent, floorTileStorage.count
+			oldCache, oldCount := *transparent, floorTileStorage.Count
 			oldHead, oldFactory := mapStaging.tileHead, game4TilesServiceFactory
-			definitions := floorTileStorage.definitions[:len(test.Definitions)]
+			definitions := floorTileStorage.Definitions[:len(test.Definitions)]
 			oldDefinitions := slices.Clone(definitions)
 			t.Cleanup(func() {
 				copy(definitions, oldDefinitions)
-				*transparent, floorTileStorage.count = oldCache, oldCount
+				*transparent, floorTileStorage.Count = oldCache, oldCount
 				mapStaging.tileHead, game4TilesServiceFactory = oldHead, oldFactory
 			})
-			*transparent, floorTileStorage.count = test.Cached, uint32(test.DefinitionCount)
+			*transparent, floorTileStorage.Count = test.Cached, uint32(test.DefinitionCount)
 			for i, name := range test.Definitions {
 				clear(definitions[i].NameBuf[:])
 				copy(definitions[i].NameBuf[:], name)
@@ -139,7 +140,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 				}
 				seen[kind] = true
 			}
-			game4TilesServiceFactory = func() game4TilesServices {
+			game4TilesServiceFactory = func(*server.Server) game4TilesServices {
 				return game4TilesServices{
 					snapshot: func() [72]byte {
 						add("snapshot")
@@ -161,7 +162,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 					subtile:   func(at *mapgenWaypointPoint) { paint("subtile", at) },
 				}
 			}
-			result := placeMapgenStagedTiles(test.Delta[0], test.Delta[1])
+			result := placeMapgenStagedTiles(test.Delta[0], test.Delta[1], nil)
 			if result != test.Result || *transparent != test.FinalCache || int32(len(slots)) != test.PointSlots ||
 				state != originalState || !reflect.DeepEqual(events, test.Calls) {
 				t.Errorf("tile placement got result %d, cache %d, points %d, restored %t, events %v; want %d, %d, %d, true, %v",

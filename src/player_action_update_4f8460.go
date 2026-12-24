@@ -208,8 +208,8 @@ func (s *Server) advancePlayerMovement_4F8BC6(unit *server.Object, update *serve
 }
 
 func (s *Server) playPlayerFootstep_4F8460(unit *server.Object, running bool) {
-	tiles := legacy.FloorTileDefinitions_8632E0()
-	tileIndex := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos())
+	tiles := s.FloorTiles.Active()
+	tileIndex := legacy.FloorTileAtPointInWorld_411160(s.Server, unit.Pos())
 	if tileIndex < 0 || tileIndex >= len(tiles) {
 		return
 	}

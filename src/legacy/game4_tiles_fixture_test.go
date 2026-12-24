@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type game4TilesTestBank struct {
@@ -28,7 +29,7 @@ func (b *game4TilesTestBank) close() {
 	b.releaseMemory()
 }
 
-func game4TilesTestServices() game4TilesServices {
+func game4TilesTestServices(*server.Server) game4TilesServices {
 	controls := cfixture.Game4TileReferenceControls()
 	var services game4TilesServices
 	return game4TilesServices{

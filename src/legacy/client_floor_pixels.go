@@ -194,23 +194,24 @@ func floorImagePixels(bag *noxrender.RenderSprites, handle noxrender.ImageHandle
 func drawTexturedFloorEdge_481900(resources *floorRenderResources, tilePosition *image.Point, edge *tileListNativeNode411350) {
 	buffer := floorTileBuffer()
 	if tilePosition == nil || edge == nil || uint(edge.TileIndex) >= uint(len(resources.tiles)) ||
-		edge.EdgeIndex < 0 || edge.EdgeIndex >= 64 || len(buffer) == 0 {
+		uint(edge.EdgeIndex) >= server.FloorEdgeDefinitionLimit || len(buffer) == 0 {
 		return
 	}
 	tile := &resources.tiles[edge.TileIndex]
-	edgeImageReferences := clientDisplayStorageNative.floorEdgeImageTables_862400[edge.EdgeIndex]
+	edgeImageReferences := resources.edges.imageTables[edge.EdgeIndex]
 	if tile.ImageReferences == nil || edgeImageReferences == nil {
 		return
 	}
 	textureImageIndex := int(edge.TileVariant) + int(tile.ImageIndexOffset)
-	edgeImageIndex := int(edge.EdgeVariant) + int(memmap.Uint16(0x85B3FC, floorEdgeImageBaseIndexOffset_86240E+floorEdgeDefinitionSizePE32*uintptr(edge.EdgeIndex)))
+	edgeBaseIndex := binary.LittleEndian.Uint16(resources.edges.definitions[edge.EdgeIndex].ImageBaseIndex[:])
+	edgeImageIndex := int(edge.EdgeVariant) + int(edgeBaseIndex)
 	if textureImageIndex < 0 || edgeImageIndex < 0 {
 		return
 	}
 	textureHandle := floorImageHandleAt(tile.ImageReferences, textureImageIndex)
 	edgeMaskHandle := floorImageHandleAt(edgeImageReferences, edgeImageIndex)
 	*memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0+4*uintptr(edge.EdgeIndex)) = 1
-	edgeMask := floorImagePixels(nil, edgeMaskHandle)
+	edgeMask := floorImagePixels(resources.bag, edgeMaskHandle)
 	if len(edgeMask) < 2 {
 		return
 	}

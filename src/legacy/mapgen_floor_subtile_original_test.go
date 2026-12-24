@@ -81,15 +81,15 @@ func TestMapgenFloorSubtilesAgainstGameEXE(t *testing.T) {
 
 			draw := originalFloorSubtileRandom(t, sample.Random)
 			resolve := func(edgeIndex, selector int32) int32 {
-				return resolveMapgenFloorEdgeVariant(edgeIndex, selector, draw)
+				return resolveMapgenFloorEdgeVariant(edgeIndex, selector, draw, nil)
 			}
 			var merges [][2]int32
 			merge := func(node *tileListNativeNode411350, selector int32) bool {
 				merges = append(merges, [2]int32{identities[node], selector})
-				return mergeMapgenFloorSubtileEdge(node, selector, resolve)
+				return mergeMapgenFloorSubtileEdge(node, selector, resolve, nil)
 			}
 			paint := mapgenFloorSubtilePaint{tileIndex: sample.Tile, tileVariant: sample.Variation, edgeIndex: sample.Edge, edgeVariant: sample.Mask}
-			if result := editMapgenFloorSubtiles(sample.Base, &head, paint, sample.Merge != 0, resolve, merge); result != sample.Result {
+			if result := editMapgenFloorSubtiles(sample.Base, &head, paint, sample.Merge != 0, resolve, merge, nil); result != sample.Result {
 				t.Errorf("result = %d, want %d", result, sample.Result)
 			}
 			if !slices.Equal(merges, sample.MergeCalls) {
@@ -135,7 +135,7 @@ func TestMapgenFloorSubtilesAgainstGameEXE(t *testing.T) {
 	for i, sample := range original.Variants {
 		t.Run(fmt.Sprintf("edge-variant-%02d", i), func(t *testing.T) {
 			setOriginalFloorSubtileShape(t, sample.Shape)
-			result := resolveMapgenFloorEdgeVariant(sample.Shape[0], sample.Selector, originalFloorSubtileRandom(t, sample.Random))
+			result := resolveMapgenFloorEdgeVariant(sample.Shape[0], sample.Selector, originalFloorSubtileRandom(t, sample.Random), nil)
 			if result != sample.Result {
 				t.Errorf("variant for shape %v and selector %d = %d, want %d", sample.Shape, sample.Selector, result, sample.Result)
 			}

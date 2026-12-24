@@ -82,7 +82,7 @@ func applyMapgenFloorBrushInWorld_51DA70(x, y int32, brush *mapgenFloorBrush, la
 		if brush != nil {
 			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)
 		}
-		changed := editMapgenFloorSubtiles_543C50(paintLayer.fields.TileIndex, paintLayer.subtiles, paint, merge != 0)
+		changed := editMapgenFloorSubtiles_543C50(paintLayer.fields.TileIndex, paintLayer.subtiles, paint, merge != 0, world)
 		if changed != 0 {
 			floorCache.valid = false
 		}
@@ -120,12 +120,18 @@ func (paint mapgenFloorSubtilePaint) matches(node *tileListNativeNode411350) boo
 	return node.TileIndex == paint.tileIndex && node.TileVariant == paint.tileVariant && node.EdgeIndex == paint.edgeIndex
 }
 
-func editMapgenFloorSubtiles_543C50(baseTile int32, head **tileListNativeNode411350, paint mapgenFloorSubtilePaint, mergeEdges bool) int32 {
-	return editMapgenFloorSubtiles(baseTile, head, paint, mergeEdges, resolveMapgenFloorEdgeVariant_543EB0, mergeMapgenFloorSubtileEdge_543E60)
+func editMapgenFloorSubtiles_543C50(baseTile int32, head **tileListNativeNode411350, paint mapgenFloorSubtilePaint, mergeEdges bool, world *server.Server) int32 {
+	resolve := func(edgeIndex, selector int32) int32 {
+		return resolveMapgenFloorEdgeVariant(edgeIndex, selector, commonRandomInt, world)
+	}
+	merge := func(node *tileListNativeNode411350, selector int32) bool {
+		return mergeMapgenFloorSubtileEdge(node, selector, resolve, world)
+	}
+	return editMapgenFloorSubtiles(baseTile, head, paint, mergeEdges, resolve, merge, world)
 }
 
 func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, paint mapgenFloorSubtilePaint, mergeEdges bool,
-	resolveVariant func(edgeIndex, selector int32) int32, mergeEdge func(node *tileListNativeNode411350, selector int32) bool) int32 {
+	resolveVariant func(edgeIndex, selector int32) int32, mergeEdge func(node *tileListNativeNode411350, selector int32) bool, world *server.Server) int32 {
 	link := head
 	if paint.tileIndex == emptyFloorPaintIndex || paint.edgeIndex == emptyFloorPaintIndex {
 		for *link != nil && (*link).Next != nil {
@@ -156,7 +162,7 @@ func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, pa
 		link = &node.Next
 	}
 	if merged {
-		coalesceMapgenFloorSubtiles(head, paint, mergeEdge)
+		coalesceMapgenFloorSubtiles(head, paint, mergeEdge, world)
 		return 1
 	}
 	if mergeEdges {
@@ -167,7 +173,7 @@ func editMapgenFloorSubtiles(baseTile int32, head **tileListNativeNode411350, pa
 }
 
 func coalesceMapgenFloorSubtiles(head **tileListNativeNode411350, paint mapgenFloorSubtilePaint,
-	mergeEdge func(node *tileListNativeNode411350, selector int32) bool) {
+	mergeEdge func(node *tileListNativeNode411350, selector int32) bool, world *server.Server) {
 	for {
 		removed := false
 		for node := *head; node != nil; node = node.Next {
@@ -176,7 +182,7 @@ func coalesceMapgenFloorSubtiles(head **tileListNativeNode411350, paint mapgenFl
 			}
 			link := &node.Next
 			for other := *link; other != nil; other = *link {
-				if paint.matches(other) && mergeEdge(node, floorEdgeSelector_411490(other.EdgeIndex, other.EdgeVariant)) {
+				if paint.matches(other) && mergeEdge(node, floorEdgeSelectorInWorld_411490(world, other.EdgeIndex, other.EdgeVariant)) {
 					removed = true
 					*link = other.Next
 					freeFloorSubtile(other)
@@ -193,11 +199,11 @@ func coalesceMapgenFloorSubtiles(head **tileListNativeNode411350, paint mapgenFl
 }
 
 func mergeMapgenFloorSubtileEdge_543E60(node *tileListNativeNode411350, selector int32) bool {
-	return mergeMapgenFloorSubtileEdge(node, selector, resolveMapgenFloorEdgeVariant_543EB0)
+	return mergeMapgenFloorSubtileEdge(node, selector, resolveMapgenFloorEdgeVariant_543EB0, nil)
 }
 
-func mergeMapgenFloorSubtileEdge(node *tileListNativeNode411350, selector int32, resolveVariant func(edgeIndex, selector int32) int32) bool {
-	currentSelector := floorEdgeSelector_411490(node.EdgeIndex, node.EdgeVariant)
+func mergeMapgenFloorSubtileEdge(node *tileListNativeNode411350, selector int32, resolveVariant func(edgeIndex, selector int32) int32, world *server.Server) bool {
+	currentSelector := floorEdgeSelectorInWorld_411490(world, node.EdgeIndex, node.EdgeVariant)
 	index := selector + mapgenFloorEdgeSelectorCount*currentSelector
 	mergedSelector := memmap.Uint32(0x587000, uintptr(mapgenFloorEdgeMergeOffset_5CC070+4*index))
 	if mergedSelector == emptyFloorPaintIndex {
@@ -210,12 +216,16 @@ func mergeMapgenFloorSubtileEdge(node *tileListNativeNode411350, selector int32,
 }
 
 func resolveMapgenFloorEdgeVariant_543EB0(edgeIndex, selector int32) int32 {
-	return resolveMapgenFloorEdgeVariant(edgeIndex, selector, commonRandomInt)
+	return resolveMapgenFloorEdgeVariant(edgeIndex, selector, commonRandomInt, nil)
 }
 
-func resolveMapgenFloorEdgeVariant(edgeIndex, selector int32, randomInt func(minimum, maximum int32) int32) int32 {
-	size := memmap.Slice(0x85B3FC, uintptr(floorEdgeVariantExtentOffset_862414+floorEdgeDefinitionSizePE32*edgeIndex))[:2]
-	extentX, extentY := int32(size[0]), int32(size[1])
+func resolveMapgenFloorEdgeVariant(edgeIndex, selector int32, randomInt func(minimum, maximum int32) int32, world *server.Server) int32 {
+	x, y, ok := floorEdgeExtentsInWorld(world, edgeIndex)
+	if !ok {
+		size := memmap.Slice(0x85B3FC, uintptr(floorEdgeVariantExtentOffset_862414+floorEdgeDefinitionSizePE32*edgeIndex))[:2]
+		x, y = size[0], size[1]
+	}
+	extentX, extentY := int32(x), int32(y)
 	if (extentX == 3 && extentY == 3) || selector == 0 {
 		return selector
 	}

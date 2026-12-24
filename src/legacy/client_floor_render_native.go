@@ -36,7 +36,7 @@ func nox_xxx_drawNoEdges_4818F0(pos *C.int2, edge *C.nox_tile_list_node_t) {}
 
 //export nox_xxx_drawTexEdgesProbably_481900
 func nox_xxx_drawTexEdgesProbably_481900(pos *C.int2, edge *C.nox_tile_list_node_t) {
-	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	resources := floorRenderResourcesForWorld(nil, nil)
 	drawTexturedFloorEdge_481900(&resources, floorDrawPoint(pos), (*tileListNativeNode411350)(unsafe.Pointer(edge)))
 }
 

@@ -56,7 +56,7 @@ func nox_floorBrushApplyNative_51DA70(x, y C.int, brush *C.nox_floor_brush_t, la
 //export nox_xxx_tile_543C50
 func nox_xxx_tile_543C50(baseTile C.uint32_t, head **C.nox_tile_list_node_t, tile, variation, edge, edgeVariation, merge C.int) C.int {
 	paint := mapgenFloorSubtilePaint{tileIndex: int32(tile), tileVariant: int32(variation), edgeIndex: int32(edge), edgeVariant: int32(edgeVariation)}
-	return C.int(editMapgenFloorSubtiles_543C50(int32(baseTile), (**tileListNativeNode411350)(unsafe.Pointer(head)), paint, merge != 0))
+	return C.int(editMapgenFloorSubtiles_543C50(int32(baseTile), (**tileListNativeNode411350)(unsafe.Pointer(head)), paint, merge != 0, nil))
 }
 
 //export sub_543E60

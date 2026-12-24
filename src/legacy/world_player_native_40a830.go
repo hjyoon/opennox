@@ -370,7 +370,7 @@ func tileFromPointInWorld411160(point *types.Pointf, world *server.Server) int32
 		initial, list = cell.Lower.TileIndex, cell.LowerEdges
 	}
 	if list != nil {
-		return resolveFloorTileAtPoint_411350(unsafe.Pointer(list), unsafe.Pointer(&xy[0]), initial)
+		return resolveFloorTileAtPointInWorld_411350(world, unsafe.Pointer(list), unsafe.Pointer(&xy[0]), initial)
 	}
 	return initial
 }

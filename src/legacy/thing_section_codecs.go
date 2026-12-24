@@ -79,10 +79,14 @@ func ReadFloorDefinitionInWorld_411540(world *server.Server, file *binfile.MemFi
 }
 
 func Nox_thing_read_EDGE_411850(file *binfile.MemFile, scratch []byte) int {
+	return ReadFloorEdgeDefinitionInWorld_411850(nil, file, scratch)
+}
+
+func ReadFloorEdgeDefinitionInWorld_411850(world *server.Server, file *binfile.MemFile, scratch []byte) int {
 	if cap(scratch) < 256*1024 {
 		panic(cap(scratch))
 	}
-	return int(readFloorEdgeDefinition_411850(file, unsafe.Pointer(&scratch[0])))
+	return int(readFloorEdgeDefinition(file, unsafe.Pointer(&scratch[0]), floorEdgeCatalogInWorld(world)))
 }
 
 func Nox_thing_skip_AVNT_452B00(file *binfile.MemFile) {

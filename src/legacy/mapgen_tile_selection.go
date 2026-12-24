@@ -114,14 +114,19 @@ func setMapgenVariantMode_51D5C0(mode int32) int32 {
 	return 1
 }
 
-func findMapgenFloorEdge_543FB0(name *byte) int32 {
-	count := int32(*thingEdgeCountCell411850())
-	if name == nil || count <= 0 {
+func findMapgenFloorEdge_543FB0(name *byte, world *server.Server) int32 {
+	if name == nil {
 		return -1
 	}
+	edges := floorEdgeCatalogInWorld(world)
 	text := alloc.GoString(name)
-	for i := int32(0); i < count; i++ {
-		definition := floorEdgeDefinitionAt_8623E0(uint32(i))
+	for i := int32(0); i < int32(*edges.count); i++ {
+		var definition *server.FloorEdgeDefinition
+		if world == nil {
+			definition = floorEdgeDefinitionAt_8623E0(uint32(i))
+		} else {
+			definition = &edges.definitions[i]
+		}
 		if alloc.GoString(&definition.Name[0]) == text {
 			return i
 		}
@@ -129,17 +134,17 @@ func findMapgenFloorEdge_543FB0(name *byte) int32 {
 	return -1
 }
 
-func selectMapgenFloorEdgeByName_544020(name *byte) int32 {
+func selectMapgenFloorEdgeByName_544020(name *byte, world *server.Server) int32 {
 	floorEditorState.edgeSelectionActive_8341F0 = 0
 	if compareLegacyStringBytes(unsafe.Pointer(alloc.InternCString("NONE")), unsafe.Pointer(name), -1) == 0 {
 		mapgenTileState_97CB60().edgeTile = emptyFloorPaintIndex
 		return 1
 	}
-	return selectMapgenFloorEdge_544070(findMapgenFloorEdge_543FB0(name))
+	return selectMapgenFloorEdge_544070(findMapgenFloorEdge_543FB0(name, world), world)
 }
 
-func selectMapgenFloorEdge_544070(index int32) int32 {
-	if index < 0 || index >= int32(*thingEdgeCountCell411850()) {
+func selectMapgenFloorEdge_544070(index int32, world *server.Server) int32 {
+	if index < 0 || index >= int32(*floorEdgeCatalogInWorld(world).count) {
 		return 0
 	}
 	mapgenTileState_97CB60().edgeTile = uint32(index)
@@ -147,15 +152,23 @@ func selectMapgenFloorEdge_544070(index int32) int32 {
 	return 1
 }
 
-func selectMapgenFloorEdgeVariant_5440A0(variation int32) int32 {
+func selectMapgenFloorEdgeVariant_5440A0(variation int32, world *server.Server) int32 {
 	if floorEditorState.edgeSelectionActive_8341F0 == 0 {
 		return 1
 	}
 	if int32(mapgenTileState_97CB60().edgeTile) == -1 || variation < 0 {
 		return 0
 	}
-	// The original indexes the variation limit with the incoming value.
-	count := binary.LittleEndian.Uint16(thingEdgeBytes411850(uint32(variation), floorEdgeVariantCountOffset_86240C, 2))
+	// The original uses the incoming variation, reaching FLOR at index 64.
+	var count uint16
+	switch {
+	case world == nil || variation >= server.FloorEdgeDefinitionLimit+server.FloorTileDefinitionLimit:
+		count = binary.LittleEndian.Uint16(thingEdgeBytes411850(uint32(variation), floorEdgeVariantCountOffset_86240C, 2))
+	case variation < server.FloorEdgeDefinitionLimit:
+		count = binary.LittleEndian.Uint16(world.FloorEdges.Definitions[variation].VariantCount[:])
+	default:
+		count = world.FloorTiles.Definitions[variation-server.FloorEdgeDefinitionLimit].VariantCount
+	}
 	if variation >= int32(count) {
 		return 0
 	}

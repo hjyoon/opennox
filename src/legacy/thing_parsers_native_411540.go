@@ -243,8 +243,12 @@ func readFloorDefinition(file *binfile.MemFile, scratch unsafe.Pointer, tiles *s
 }
 
 func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	edgeIndex := *thingEdgeCountCell411850()
-	if edgeIndex >= uint32(len(clientDisplayStorageNative.floorEdgeImageTables_862400)) {
+	return readFloorEdgeDefinition(file, scratch, floorEdgeCatalogInWorld(nil))
+}
+
+func readFloorEdgeDefinition(file *binfile.MemFile, scratch unsafe.Pointer, edges floorEdgeCatalog) int32 {
+	edgeIndex := *edges.count
+	if edgeIndex >= uint32(len(edges.definitions)) {
 		return 0
 	}
 	cursor := newThingParserCursor(file)
@@ -257,7 +261,7 @@ func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointe
 	if !cursor.valid {
 		return 0
 	}
-	definition := floorEdgeDefinitionAt_8623E0(edgeIndex)
+	definition := &edges.definitions[edgeIndex]
 	// The file consumes the length-prefixed name, and strcpy stops at its first NUL.
 	if endOfName := bytes.IndexByte(name, 0); endOfName >= 0 {
 		name = name[:endOfName]
@@ -308,7 +312,7 @@ func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointe
 	variantCount := 2 * (uint16(variantExtentX) + uint16(variantExtentY))
 	binary.LittleEndian.PutUint16(definition.VariantCount[:], variantCount)
 	definition.ImageReferences = [4]byte{}
-	*thingEdgeImageCell411850(edgeIndex) = nil
+	edges.imageTables[edgeIndex] = nil
 
 	imageCount := int(variantCount) * int(imagesPerVariant)
 	for image := 0; image < imageCount; image++ {
@@ -330,7 +334,7 @@ func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointe
 	if cursor.readEndMarker() == 0 {
 		return 0
 	}
-	(*thingEdgeCountCell411850())++
+	(*edges.count)++
 	runtime.KeepAlive(file)
 	runtime.KeepAlive(scratch)
 	return 1

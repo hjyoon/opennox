@@ -55,7 +55,16 @@ type floorFrameCache struct {
 
 type floorRenderResources struct {
 	tiles []server.TileDef
+	edges floorEdgeCatalog
 	bag   *noxrender.RenderSprites
+}
+
+func floorRenderResourcesForWorld(world *server.Server, bag *noxrender.RenderSprites) floorRenderResources {
+	return floorRenderResources{
+		tiles: floorTileDefinitionsInWorld(world).Active(),
+		edges: floorEdgeCatalogInWorld(world),
+		bag:   bag,
+	}
 }
 
 func invalidateFloorFrameResources(world *server.Server) {
@@ -222,7 +231,8 @@ func RedrawFloorBuffer_4826A0(viewport *noxrender.Viewport) {
 	if viewport == nil {
 		return
 	}
-	redrawFloorBuffer_4826A0(viewport, liveFloorMapGrid(), &floorRenderResources{tiles: floorTileStorage.Active()})
+	resources := floorRenderResourcesForWorld(nil, nil)
+	redrawFloorBuffer_4826A0(viewport, liveFloorMapGrid(), &resources)
 }
 
 func redrawFloorBuffer_4826A0(viewport *noxrender.Viewport, grid floorMapGrid, resources *floorRenderResources) {
@@ -351,7 +361,7 @@ func BeginFloorFrameInWorld(viewport *noxrender.Viewport, world *server.Server, 
 		return
 	}
 	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
-	resources := floorRenderResources{tiles: floorTileDefinitionsInWorld(world).Active(), bag: bag}
+	resources := floorRenderResourcesForWorld(world, bag)
 	reuse := floorCache.valid && floorCache.world == world && floorCache.bag == bag && FloorBufferDirty_6F7A78() == 0
 	if reuse && floorCache.cells == cells {
 		ResetFloorStampPass_481410()
@@ -444,7 +454,7 @@ func scrollFloorColumn_481CE0(viewport *noxrender.Viewport, viewportWorldX int32
 	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferWorldX_973CB8 = legacyUint32(firstColumn), legacyUint32(originX)
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = legacyUint32(wrapX), legacyUint32(wrapY)
 	ResetFloorStampPass_481410()
-	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	resources := floorRenderResourcesForWorld(nil, nil)
 	for row := firstRow; row < firstRow+rowCount; row++ {
 		cellWorldY := originY + floorGridStep*(row-firstRow)
 		drawFloorCell_4827EF(&resources, mapgenFloorCellForWorld(nil, enteringColumn, row), enteringWorldX, cellWorldY)
@@ -504,7 +514,7 @@ func scrollFloorRow_481F5C(viewport *noxrender.Viewport, viewportWorldY int32) {
 	legacyWords.floorBufferCellTop_973CC4, legacyWords.floorBufferWorldY_973CBC = legacyUint32(firstRow), legacyUint32(originY)
 	legacyWords.floorBufferWrapY_973CCC = legacyUint32(wrapY)
 	ResetFloorStampPass_481410()
-	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	resources := floorRenderResourcesForWorld(nil, nil)
 	for column := firstColumn; column < firstColumn+columnCount-1; column++ {
 		cellWorldX := originX + floorGridStep*(column-firstColumn)
 		drawFloorCell_4827EF(&resources, mapgenFloorCellForWorld(nil, column, enteringRow), cellWorldX, enteringWorldY)

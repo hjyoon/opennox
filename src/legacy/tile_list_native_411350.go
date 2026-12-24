@@ -48,6 +48,10 @@ type tileListNativeObserver411350 struct {
 // tileListNativeObserveCall411350(event) is optional, serial and LIFO-scoped.
 
 func resolveFloorTileAtPoint_411350(head, tilePoint unsafe.Pointer, baseTileIndex int32) int32 {
+	return resolveFloorTileAtPointInWorld_411350(nil, head, tilePoint, baseTileIndex)
+}
+
+func resolveFloorTileAtPointInWorld_411350(world *server.Server, head, tilePoint unsafe.Pointer, baseTileIndex int32) int32 {
 	defer func() { runtime.KeepAlive(head); runtime.KeepAlive(tilePoint) }()
 	if head == nil {
 		return baseTileIndex
@@ -59,7 +63,7 @@ func resolveFloorTileAtPoint_411350(head, tilePoint unsafe.Pointer, baseTileInde
 		edgeIndex := int32(tileListNativeReadWord411350(0x411366, 1, node, unsafe.Offsetof(layout.EdgeIndex)))
 		call := tileListNativeCall411350{Site: 0x41136b, Target: 0x411490, Words: [2]uint32{uint32(edgeIndex), uint32(edgeVariantIndex)}}
 		tileListNativeObserveCall411350(call)
-		edgeSelector := floorEdgeSelector_411490(edgeIndex, edgeVariantIndex)
+		edgeSelector := floorEdgeSelectorInWorld_411490(world, edgeIndex, edgeVariantIndex)
 		call.Result, call.Complete = edgeSelector, true
 		tileListNativeObserveCall411350(call)
 		call = tileListNativeCall411350{Site: 0x411372, Target: 0x4113a0, Words: [2]uint32{0, uint32(edgeSelector)}, Pointer: tilePoint}
@@ -120,9 +124,17 @@ func floorEdgeCoversPoint_4113A0(tilePoint unsafe.Pointer, selector int32) int32
 }
 
 func floorEdgeSelector_411490(edgeIndex, edgeVariantIndex int32) int32 {
-	edgeExtentOffset := uint32(floorEdgeVariantExtentOffset_862414) + uint32(edgeIndex)*floorEdgeDefinitionSizePE32
-	firstExtent := int32(tileListNativeReadEdgeByte411350(0x4114a2, uint32(edgeIndex), edgeExtentOffset))
-	secondExtent := int32(tileListNativeReadEdgeByte411350(0x4114a8, uint32(edgeIndex), edgeExtentOffset+uint32(1)))
+	return floorEdgeSelectorInWorld_411490(nil, edgeIndex, edgeVariantIndex)
+}
+
+func floorEdgeSelectorInWorld_411490(world *server.Server, edgeIndex, edgeVariantIndex int32) int32 {
+	x, y, ok := floorEdgeExtentsInWorld(world, edgeIndex)
+	if !ok {
+		edgeExtentOffset := uint32(floorEdgeVariantExtentOffset_862414) + uint32(edgeIndex)*floorEdgeDefinitionSizePE32
+		x = tileListNativeReadEdgeByte411350(0x4114a2, uint32(edgeIndex), edgeExtentOffset)
+		y = tileListNativeReadEdgeByte411350(0x4114a8, uint32(edgeIndex), edgeExtentOffset+1)
+	}
+	firstExtent, secondExtent := int32(x), int32(y)
 	if firstExtent == 3 && secondExtent == 3 {
 		return edgeVariantIndex
 	}

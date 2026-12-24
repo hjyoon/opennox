@@ -124,9 +124,9 @@ func runOriginalFloorSelector(t *testing.T, entry string, input json.RawMessage)
 		case "tile-name":
 			return selectMapgenTileByName_51D4D0(name), false
 		case "edge-name":
-			return selectMapgenFloorEdgeByName_544020(name), false
+			return selectMapgenFloorEdgeByName_544020(name, nil), false
 		default:
-			return findMapgenFloorEdge_543FB0(name), false
+			return findMapgenFloorEdge_543FB0(name, nil), false
 		}
 	}
 	var number int32
@@ -141,9 +141,9 @@ func runOriginalFloorSelector(t *testing.T, entry string, input json.RawMessage)
 	case "tile-variant":
 		return selectMapgenTileVariant_51D570(number), false
 	case "edge-number":
-		return selectMapgenFloorEdge_544070(number), false
+		return selectMapgenFloorEdge_544070(number, nil), false
 	case "edge-variant":
-		return selectMapgenFloorEdgeVariant_5440A0(number), false
+		return selectMapgenFloorEdgeVariant_5440A0(number, nil), false
 	default:
 		t.Fatalf("unknown floor selector %q", entry)
 		return 0, false

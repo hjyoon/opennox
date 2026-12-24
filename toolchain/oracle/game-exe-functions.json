@@ -34986,6 +34986,13 @@
       "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 00543E60; uncovered fragment retained without replacing any previous sealed range."
     },
     {
+      "name": "selectMapgenFloorEdgeVariant_5440A0",
+      "address": "0x005440A0",
+      "size": 66,
+      "sha256": "aca162d499bc2d236004f535d0487d6fcaf9295b802c689a97bd79e8f537363b",
+      "purpose": "Reads the variant limit at 0086240C plus 60 times the incoming index. Index 64 reaches the first FLOR row. PE32 file offset 0x1440A0."
+    },
+    {
       "name": "floor_brush_native_544310_r304_part1",
       "address": "0x00544310",
       "size": 212,
@@ -38673,6 +38680,13 @@
       "size": 49,
       "sha256": "0fb19f92a8aabcef1402bca587be8c2ef9e39f8c4eb155410cd78681f54eed97",
       "purpose": "Reads the close event name at wall definition offset 0x26B, using SecretWallClose for an empty name. PE32 file offset 0x010F20."
+    },
+    {
+      "name": "floorEdgeSelector_411490",
+      "address": "0x00411490",
+      "size": 164,
+      "sha256": "4a9a3ebe0b8ebd0240bdb2014e25028d84366f948d360b8e844660867da6a8cb",
+      "purpose": "Reads the two extent bytes at 00862414 plus 60 times the edge index to decode a stored variation into a floor coverage selector. PE32 file offset 0x011490."
     },
     {
       "name": "readFloorDefinition_411540",

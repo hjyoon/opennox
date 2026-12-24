@@ -95,7 +95,7 @@ func loadGameDataSections_4154F8(thg *binfile.MemFile, buf []byte) error {
 	s.Walls.ResetDefs()
 	nativeAudioFX.resetDefs()
 	legacy.ResetFloorDefinitionsInWorld_611C44(s.Server)
-	legacy.ResetFloorEdgeDefinitionCount_611C48()
+	legacy.ResetFloorEdgeDefinitionsInWorld_611C48(s.Server)
 	for {
 		sectionTag, ok := readThingSectionTag(thg)
 		if !ok {
@@ -132,7 +132,7 @@ func loadGameDataSections_4154F8(thg *binfile.MemFile, buf []byte) error {
 				return fmt.Errorf("failed to load floor")
 			}
 		case 0x45444745: // EDGE
-			if legacy.Nox_thing_read_EDGE_411850(thg, buf) == 0 {
+			if legacy.ReadFloorEdgeDefinitionInWorld_411850(s.Server, thg, buf) == 0 {
 				return fmt.Errorf("failed to load edges")
 			}
 		case 0x4142494C: // ABIL
@@ -243,7 +243,7 @@ func reloadClientThingResources_44C840() error {
 	client := noxClient
 	client.Nox_things_free_44C580()
 	legacy.FreeFloorTileImagesInWorld_485CF0(client.Server)
-	legacy.FreeFloorEdgeImages_485F30()
+	legacy.FreeFloorEdgeImagesInWorld_485F30(client.Server)
 	client.Server.Walls.ResetSprites()
 
 	file, err := openThings()
@@ -277,7 +277,7 @@ func reloadClientThingResources_44C840() error {
 				return fmt.Errorf("nox_thing_read_floor_485B30 failed")
 			}
 		case 0x45444745: // "EDGE"
-			if legacy.Nox_thing_read_edge_485D40(file, scratch) == 0 {
+			if legacy.ReadFloorEdgeImagesInWorld_485D40(client.Server, client.r.GetBag(), file, scratch) == 0 {
 				return fmt.Errorf("nox_thing_read_edge_485D40 failed")
 			}
 		case 0x494D4147: // "IMAG"

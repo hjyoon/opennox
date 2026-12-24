@@ -121,6 +121,10 @@ func readFloorTileImages(world *server.Server, bag *noxrender.RenderSprites, fil
 // readFloorEdgeImages_485D40 resolves an EDGE record against the registered
 // edge definitions at 008623E0. GAME.EXE PE32 file offset 0x085D40.
 func readFloorEdgeImages_485D40(file *binfile.MemFile, scratch []byte) int {
+	return readFloorEdgeImages(nil, nil, file, scratch)
+}
+
+func readFloorEdgeImages(world *server.Server, bag *noxrender.RenderSprites, file *binfile.MemFile, scratch []byte) int {
 	if len(file.Data()) < thingDefinitionCountSize+1 {
 		return 0
 	}
@@ -130,10 +134,10 @@ func readFloorEdgeImages_485D40(file *binfile.MemFile, scratch []byte) int {
 		return 0
 	}
 	edgeName := alloc.GoStringS(nameBytes)
-	definitionCount := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.floorEdgeImageTables_862400))
+	edges := floorEdgeCatalogInWorld(world)
 	definitionIndex := -1
-	for candidate := range definitionCount {
-		name := floorEdgeDefinitionAt_8623E0(uint32(candidate)).Name[:]
+	for candidate := range edges.activeCount() {
+		name := edges.definitions[candidate].Name[:]
 		if alloc.GoStringS(name) == edgeName {
 			definitionIndex = candidate
 			break
@@ -152,7 +156,7 @@ func readFloorEdgeImages_485D40(file *binfile.MemFile, scratch []byte) int {
 	variantExtentY, variantExtentX := file.ReadU8(), file.ReadU8()
 	imageCount := 2 * int(imagesPerVariant) * (int(variantExtentX) + int(variantExtentY))
 	prefix := memmap.Uint8(0x5D4594, edgeTextureNamePrefix_6F7A80)
-	images, ok := readFloorImageRefs(file, scratch, imageCount, imagesPerVariant, prefix)
+	images, ok := readFloorImageRefsFromBag(bag, file, scratch, imageCount, imagesPerVariant, prefix)
 	if !ok {
 		return 0
 	}
@@ -160,9 +164,9 @@ func readFloorEdgeImages_485D40(file *binfile.MemFile, scratch []byte) int {
 		freeDrawMemory(unsafe.Pointer(images))
 		return 0
 	}
-	replaceFloorImageTable(thingEdgeImageCell411850(uint32(definitionIndex)), images)
-	floorCache.valid = false
-	floorEdgeDefinitionAt_8623E0(uint32(definitionIndex)).ImageReferences = [4]byte{}
+	replaceFloorImageTable(&edges.imageTables[definitionIndex], images)
+	invalidateFloorFrameResources(world)
+	edges.definitions[definitionIndex].ImageReferences = [4]byte{}
 	return 1
 }
 
@@ -202,13 +206,19 @@ func ResetFloorDefinitionsInWorld_611C44(world *server.Server) {
 // FreeFloorEdgeImages_485F30 clears each edge definition's image table.
 // GAME.EXE PE32 file offset 0x085F30.
 func FreeFloorEdgeImages_485F30() {
-	floorCache.valid = false
-	definitionCount := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.floorEdgeImageTables_862400))
-	for definitionIndex := range definitionCount {
-		edgeIndex := uint32(definitionIndex)
-		replaceFloorImageTable(thingEdgeImageCell411850(edgeIndex), nil)
-		floorEdgeDefinitionAt_8623E0(edgeIndex).ImageReferences = [4]byte{}
-	}
+	FreeFloorEdgeImagesInWorld_485F30(nil)
+}
+
+func FreeFloorEdgeImagesInWorld_485F30(world *server.Server) {
+	invalidateFloorFrameResources(world)
+	edges := floorEdgeCatalogInWorld(world)
+	count := edges.activeCount()
+	server.FreeFloorEdgeImageTables(edges.definitions[:count], edges.imageTables[:count])
+}
+
+func ResetFloorEdgeDefinitionsInWorld_611C48(world *server.Server) {
+	FreeFloorEdgeImagesInWorld_485F30(world)
+	*floorEdgeCatalogInWorld(world).count = 0
 }
 
 func ReadFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
@@ -223,8 +233,12 @@ func ReadFloorTileImagesInWorld_485B30(world *server.Server, bag *noxrender.Rend
 }
 
 func Nox_thing_read_edge_485D40(file *binfile.MemFile, scratch []byte) int {
+	return ReadFloorEdgeImagesInWorld_485D40(nil, nil, file, scratch)
+}
+
+func ReadFloorEdgeImagesInWorld_485D40(world *server.Server, bag *noxrender.RenderSprites, file *binfile.MemFile, scratch []byte) int {
 	if cap(scratch) < 256*1024 {
 		panic(cap(scratch))
 	}
-	return readFloorEdgeImages_485D40(file, scratch[:256])
+	return readFloorEdgeImages(world, bag, file, scratch[:256])
 }

@@ -19,24 +19,7 @@ const (
 	edgeImageScratchPrefix_611C50        = 0x611C50 - 0x5D4594
 )
 
-// GAME.EXE 00411850 fills the 60-byte rows at 008623E0. Multibyte fields
-// are little-endian, and the renderer's native image table lives in floorEdgeImageTables_862400.
-type floorEdgeDefinitionPE32 struct {
-	Name                [32]byte // 0x00. The parser writes through the first NUL.
-	ImageReferences     [4]byte  // 0x20. Original image table pointer, read at 0048194B.
-	SurfaceMaterial     [4]byte  // 0x24. Stock edge material codes share the floor material values.
-	ReservedSurfaceWord [4]byte  // 0x28. Stored at 0041190A and zero in the stock archive.
-	VariantCount        [2]byte  // 0x2C. Twice the sum of the X and Y extents.
-	ImageBaseIndex      [2]byte  // 0x2E. Base index added to the placed edge variation at 00481944.
-	reservedColor       [4]byte  // 0x30. The edge parser leaves the floor color slot intact.
-	VariantExtentX      byte     // 0x34. Read at 00543EC3 to select a placed variant.
-	VariantExtentY      byte     // 0x35. Read at 00543EC9 to select a placed variant.
-	ImagesPerVariant    byte     // 0x36. Multiplies the extent sum at 00411A05.
-	SurfaceTag          byte     // 0x37. Stock WaterEdge carries 4.
-	SurfaceTagCopy      byte     // 0x38. Receives the same tag at 00411971.
-	ReservedVariantByte byte     // 0x39. Stored at 00411925 before ImagesPerVariant.
-	reservedTail        [2]byte  // 0x3A. The edge parser leaves these bytes intact.
-}
+type floorEdgeDefinitionPE32 = server.FloorEdgeDefinition
 
 var _ [floorEdgeDefinitionSizePE32]byte = [unsafe.Sizeof(floorEdgeDefinitionPE32{})]byte{}
 
@@ -52,6 +35,42 @@ func thingEdgeImageCell411850(edgeIndex uint32) *unsafe.Pointer {
 }
 func thingEdgeBytes411850(edgeIndex uint32, fieldOffset uintptr, byteCount int) []byte {
 	return unsafe.Slice((*byte)(memmap.PtrOff(0x85B3FC, fieldOffset+floorEdgeDefinitionSizePE32*uintptr(edgeIndex))), byteCount)
+}
+
+type floorEdgeCatalog struct {
+	count       *uint32
+	definitions *[server.FloorEdgeDefinitionLimit]server.FloorEdgeDefinition
+	imageTables *[server.FloorEdgeDefinitionLimit]unsafe.Pointer
+}
+
+func floorEdgeCatalogInWorld(world *server.Server) floorEdgeCatalog {
+	if world == nil {
+		return floorEdgeCatalog{
+			count:       thingEdgeCountCell411850(),
+			definitions: memmap.PtrT[[server.FloorEdgeDefinitionLimit]server.FloorEdgeDefinition](0x85B3FC, floorEdgeDefinitionsOffset_8623E0),
+			imageTables: &clientDisplayStorageNative.floorEdgeImageTables_862400,
+		}
+	}
+	edges := &world.FloorEdges
+	return floorEdgeCatalog{count: &edges.Count, definitions: &edges.Definitions, imageTables: &edges.ImageTables}
+}
+
+func (edges floorEdgeCatalog) activeCount() int {
+	return max(0, min(int(int32(*edges.count)), len(edges.definitions)))
+}
+
+// The PE32 EDGE rows at 008623E0 end where FLOR starts at 008632E0.
+// Both tables supply the extent bytes when an original selector spans them.
+func floorEdgeExtentsInWorld(world *server.Server, edgeIndex int32) (x, y byte, ok bool) {
+	if world == nil || uint32(edgeIndex) >= server.FloorEdgeDefinitionLimit+server.FloorTileDefinitionLimit {
+		return 0, 0, false
+	}
+	if edgeIndex < server.FloorEdgeDefinitionLimit {
+		def := &world.FloorEdges.Definitions[edgeIndex]
+		return def.VariantExtentX, def.VariantExtentY, true
+	}
+	tile := &world.FloorTiles.Definitions[edgeIndex-server.FloorEdgeDefinitionLimit]
+	return tile.VariantColumns, tile.VariantRows, true
 }
 func packFloorSolidColor(red, green, blue byte) uint32 {
 	// GAME.EXE 00411618 delegates to the active RGB packer. The RGB555

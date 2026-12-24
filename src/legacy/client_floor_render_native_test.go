@@ -110,6 +110,35 @@ func TestFloorImageTableOwnership(t *testing.T) {
 			t.Fatal("freeing the first catalog retained its images or its raster")
 		}
 	})
+
+	t.Run("separate edge image tables", func(t *testing.T) {
+		first, second := new(server.Server), new(server.Server)
+		for _, world := range []*server.Server{first, second} {
+			world.FloorEdges.Count = 1
+			copy(world.FloorEdges.Definitions[0].Name[:], "TILE")
+			t.Cleanup(world.FloorEdges.FreeImages)
+			read := func(file *binfile.MemFile, scratch []byte) int {
+				return readFloorEdgeImages(world, nil, file, scratch)
+			}
+			if result, _ := load(read, 14, thingSectionEnd); result != 1 {
+				t.Fatal("world edge image table was not installed")
+			}
+		}
+		firstMasks, secondMasks := first.FloorEdges.ImageTables[0], second.FloorEdges.ImageTables[0]
+		if firstMasks == nil || secondMasks == nil || firstMasks == secondMasks {
+			t.Fatal("two worlds share an edge image table")
+		}
+		floorCache.world, floorCache.valid = first, true
+		ResetFloorEdgeDefinitionsInWorld_611C48(second)
+		if !floorCache.valid || first.FloorEdges.ImageTables[0] != firstMasks ||
+			second.FloorEdges.Count != 0 || second.FloorEdges.ImageTables[0] != nil || alloc.TryFreePtr(secondMasks) {
+			t.Fatal("the second world's edge reload affected another world or retained its masks")
+		}
+		FreeFloorEdgeImagesInWorld_485F30(first)
+		if floorCache.valid || first.FloorEdges.ImageTables[0] != nil || alloc.TryFreePtr(firstMasks) {
+			t.Fatal("freeing the first world's edge table retained its masks or raster")
+		}
+	})
 }
 
 func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
@@ -192,7 +221,7 @@ func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
 	clientDisplayStorageNative.floorEdgeImageTables_862400[0] = unsafe.Pointer(&emptyReference)
 	*edgeIndexOffset, *edgeUsed = 0, 0
 
-	resources := floorRenderResources{tiles: floorTileStorage.Active()}
+	resources := floorRenderResourcesForWorld(nil, nil)
 	drawTexturedFloorEdge_481900(&resources, &image.Point{}, &tileListNativeNode411350{})
 	if *edgeUsed != 1 || !bytes.Equal(buffer, []byte{1, 2, 3, 4}) {
 		t.Fatalf("missing edge mask left usage %d and pixels %v", *edgeUsed, buffer)
@@ -364,7 +393,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		EndFloorFrame()
 		firstPixels := bytes.Clone(buffer)
 		before := floorCache
-		resources := floorRenderResources{tiles: second.FloorTiles.Active()}
+		resources := floorRenderResourcesForWorld(second, nil)
 		redrawFloorBuffer_4826A0(viewport, floorMapGridInWorld(second), &resources)
 		secondPixels := bytes.Clone(buffer)
 		if bytes.Equal(firstPixels, secondPixels) {

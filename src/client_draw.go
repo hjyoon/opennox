@@ -763,10 +763,9 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 
 const (
 	// GAME.EXE has identical read-only settings for cone and radial lights.
-	lightMaxIntensity_5A9BE4    = 0x1f0000 // Radial: 005A9BF0.
-	lightDistanceScale_5A9BE8   = 961      // Radial: 005A9BF4.
-	lightBias_5A9BEC            = 0x40000  // Radial: 005A9BF8.
-	lightSineTableOffset_85E3E0 = 12260
+	lightMaxIntensity_5A9BE4  = 0x1f0000 // Radial: 005A9BF0.
+	lightDistanceScale_5A9BE8 = 961      // Radial: 005A9BF4.
+	lightBias_5A9BEC          = 0x40000  // Radial: 005A9BF8.
 )
 
 func (c *Client) applyDrawableLightOverrides_45A840(dr *client.Drawable) bool {
@@ -875,8 +874,8 @@ func (c *Client) accumulateDirectionalLight_469421(dr *client.Drawable, gridOffs
 
 func coneLightVector(radiusFixed int, angle uint16) image.Point {
 	// GAME.EXE 004C1C60 multiplies signed fixed-point operands.
-	cosine := memmap.Int32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((angle+0x4000)>>4))
-	sine := memmap.Int32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(angle>>4))
+	cosine := noxrender.FixedSine_85E3E0(int((angle + 0x4000) >> 4))
+	sine := noxrender.FixedSine_85E3E0(int(angle >> 4))
 	return image.Pt(
 		mulFixed16_4C1C60(radiusFixed, int(cosine)<<4),
 		mulFixed16_4C1C60(radiusFixed, int(sine)<<4),

@@ -1591,16 +1591,12 @@ func sightRayOffsetX(angle int32) int {
 // sightRayOffsetY_414BD0 looks up a signed sine offset for the view ray.
 // GAME.EXE PE32 file offset 0x013BD0, table read at 0x013C3B.
 func sightRayOffsetY_414BD0(angle int32) int {
-	normalizedAngle := angle
-	if angle < 0 {
-		normalizedAngle = angle + ((sightTrigFullTurn-angle-1)/sightTrigFullTurn)*sightTrigFullTurn
+	normalizedAngle := angle % sightTrigFullTurn
+	if normalizedAngle < 0 {
+		normalizedAngle += sightTrigFullTurn
 	}
-	if normalizedAngle >= sightTrigFullTurn {
-		normalizedAngle %= sightTrigFullTurn
-	}
-	const sightSineTableOffset_85E3E0 = 0x85E3E0 - 0x85B3FC
 	tableIndex := (normalizedAngle << 12) / sightTrigFullTurn
-	return int(memmap.Int32(0x85B3FC, sightSineTableOffset_85E3E0+4*uintptr(tableIndex)))
+	return int(noxrender.FixedSine_85E3E0(int(tableIndex)))
 }
 
 // clipLineToRect_57BA30 clips an ordered screen segment to inclusive bounds.

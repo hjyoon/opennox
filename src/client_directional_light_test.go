@@ -15,20 +15,9 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func seedLightTestSines(t *testing.T) {
-	t.Helper()
-	// These entries from the original sine table cover the fixture directions.
-	for i, sine := range [...]int32{0, 2896, 4095, 2896, 0, -2896, -4095, -2896} {
-		slot := memmap.PtrInt32(0x85B3FC, lightSineTableOffset_85E3E0+uintptr(i)*512*4)
-		before := *slot
-		*slot = sine
-		t.Cleanup(func() { *slot = before })
-	}
-}
 
 func assertStockLightGrid(t *testing.T, cl *Client, offset image.Point, ambient noxrender.RGB, wantCells int, wantGrid string) {
 	t.Helper()
@@ -50,7 +39,7 @@ func assertStockLightGrid(t *testing.T, cl *Client, offset image.Point, ambient 
 }
 
 func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
-	seedLightTestSines(t)
+	legacy.Nox_xxx_initSinCosTables_414C90()
 	ambient := noxrender.RGB{R: 32 << 16, G: 48 << 16, B: 64 << 16}
 	// GAME.EXE 00469140 rendered each stock fireplace with flicker held at zero or its maximum.
 	for _, tc := range []struct {
@@ -108,7 +97,7 @@ func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
 }
 
 func TestLightGridUsesOriginalDWORDCoordinatesAndFalloff(t *testing.T) {
-	seedLightTestSines(t)
+	legacy.Nox_xxx_initSinCosTables_414C90()
 	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
 	// Captured from GAME.EXE 00469140 with the complete 57 by 45 RGB grid.
 	for _, tc := range []struct {

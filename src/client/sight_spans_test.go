@@ -5,12 +5,37 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"math"
 	"testing"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestSightRayNormalizesSignedAnglesLikeGAMEEXE(t *testing.T) {
+	var previous, indices noxrender.FixedSineTable
+	for i := range indices {
+		previous[i] = noxrender.FixedSine_85E3E0(i)
+		indices[i] = int32(i)
+	}
+	t.Cleanup(func() { noxrender.SetFixedSineTable_85E3E0(previous) })
+	noxrender.SetFixedSineTable_85E3E0(indices)
+	// Indices read by GAME.EXE 00414C3B, including both signed DWORD limits.
+	for _, tc := range []struct {
+		angle int32
+		index int
+	}{
+		{math.MinInt32, 859}, {math.MinInt32 + 1, 859},
+		{-25737, 4095}, {-25736, 0}, {-6434, 3072}, {-1, 4095},
+		{0, 0}, {6434, 1024}, {25736, 0}, {25737, 0}, {math.MaxInt32, 3236},
+	} {
+		if got := sightRayOffsetY_414BD0(tc.angle); got != tc.index {
+			t.Errorf("angle %d: selected sample %d, want %d", tc.angle, got, tc.index)
+		}
+	}
+}
 
 func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
 	c := new(clientSight)

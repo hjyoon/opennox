@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 	"unsafe"
@@ -16,6 +17,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -39,6 +41,9 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 	nativePath := memmap.Slice(0x973F18, 0x97B740-0x973F18)[:1024]
 	oldPath := bytes.Clone(nativePath)
 	datapath.SetData(t.TempDir())
+	if err := os.WriteFile(datapath.Data(asm.NCobjName), []byte("active map script"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	noxflags.SetGame(noxflags.GameMapGeneration)
 	t.Cleanup(func() {
 		noxServer, mapObjectTypeCodes_6896C0 = oldServer, oldCodes
@@ -98,7 +103,55 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 			t.Fatalf("script payload = %q (%d bytes), want %q", stage.ScriptPayload, stage.ScriptSize, test.want)
 		}
 	}
-	if contents, err := os.ReadFile(datapath.Data(asm.NCobjName)); err != nil || string(contents) != "second" {
+	if contents, err := os.ReadFile(datapath.Data(asm.NCobjName)); err != nil || string(contents) != "active map script" {
 		t.Fatalf("active script file = %q, error = %v", contents, err)
+	}
+	if !bytes.Equal(nativePath, oldPath) {
+		t.Fatal("prefab loading replaced the legacy script path")
+	}
+}
+
+func TestGeneratedMapWritesTheFinalizedWorldScript(t *testing.T) {
+	oldFlags, oldData := noxflags.GetGame(), datapath.Data()
+	root := t.TempDir()
+	datapath.SetData(root)
+	noxflags.SetGame(noxflags.GameMapGeneration)
+	t.Cleanup(func() {
+		datapath.SetData(oldData)
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	ordinary := prefabScriptStreamR318([]string{"OrdinaryMap"}, nil, 4, nil)
+	if err := os.WriteFile(datapath.Data(asm.NCobjName), ordinary, 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"First%2%13%-29", "Second%0%-91%37", ""} {
+		var scriptPath string
+		var want []byte
+		if name != "" {
+			want = prefabScriptStreamR318([]string{name}, nil, 4, nil)
+			scriptPath = filepath.Join(t.TempDir(), asm.NCobjName)
+			if err := os.WriteFile(scriptPath, want, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		world := new(server.Server)
+		world.MapgenWorkspace.Script = server.MapgenScriptWorkspace{ObjectPath: scriptPath, ReadyToSave: true}
+		path := filepath.Join(t.TempDir(), "ScriptObject.section")
+		file, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeErr := mapSectionByName["ScriptObject"].transfer(file, nil, world)
+		if closeErr := file.Close(); writeErr != nil || closeErr != nil {
+			t.Fatalf("write section for %q: %v, close: %v", name, writeErr, closeErr)
+		}
+		wire := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(want))), want...)
+		if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, wire) {
+			t.Fatalf("saved script for %q has %d bytes, want %d, read error %v", name, len(got), len(wire), err)
+		}
+	}
+	if got, err := os.ReadFile(datapath.Data(asm.NCobjName)); err != nil || !bytes.Equal(got, ordinary) {
+		t.Fatalf("saving a generated map changed the ordinary script, read error %v", err)
 	}
 }

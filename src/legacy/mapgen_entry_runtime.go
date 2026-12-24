@@ -41,8 +41,10 @@ func mapgenFileAbsent(path string) bool {
 // The in-memory entry at 004D5F6B requires both files.
 func finalizeMapgenObjectScript_4D4376(allowMissing bool) bool {
 	root := datapath.Data()
-	objectScript := root + mapgenObjectScriptSuffix_5B7632
-	mergedScript := root + mapgenMergedScriptSuffix_5B73C0
+	return publishMapgenObjectScript_4D4376(root+mapgenObjectScriptSuffix_5B7632, root+mapgenMergedScriptSuffix_5B73C0, allowMissing)
+}
+
+func publishMapgenObjectScript_4D4376(objectScript, mergedScript string, allowMissing bool) bool {
 	if (!allowMissing || !mapgenFileAbsent(objectScript)) && ifs.Remove(objectScript) != nil {
 		return false
 	}
@@ -52,19 +54,36 @@ func finalizeMapgenObjectScript_4D4376(allowMissing bool) bool {
 	return ifs.Rename(mergedScript, objectScript) == nil
 }
 
+func finalizeMapgenObjectScriptInWorld_4D4376(world *server.Server, allowMissing bool) bool {
+	if world == nil {
+		return finalizeMapgenObjectScript_4D4376(allowMissing)
+	}
+	script := &world.MapgenWorkspace.Script
+	if script.Directory == "" {
+		script.ObjectPath, script.ReadyToSave = "", allowMissing
+		return allowMissing
+	}
+	paths := mapgenScriptFilesInDirectory(script.Directory)
+	if !publishMapgenObjectScript_4D4376(paths.current, paths.merged, allowMissing) {
+		return false
+	}
+	script.ObjectPath, script.ReadyToSave = paths.current, true
+	return true
+}
+
 func clearGeneratedMapMetadata_4D4357() *MapMetadataRecord {
 	metadata := CurrentMapMetadata_974880()
 	*metadata = MapMetadataRecord{}
 	return metadata
 }
 
-func generateServerMap_4D4320(generateAttempt func() int) int {
+func generateServerMap_4D4320(generateAttempt func() int, world *server.Server) int {
 	Nox_xxx_mapSwitchLevel_4D12E0(true)
 	noxflags.SetGame(noxflags.GameMapGeneration)
 	savedWorldObjects := memmap.PtrPtr(0x5D4594, mapgenSavedWorldObjectsOffset_74EFE0)
 	*savedWorldObjects = unsafe.Pointer(GetServer().S().Objs.GetAndZeroObjects())
 	metadata := clearGeneratedMapMetadata_4D4357()
-	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScript_4D4376(true) {
+	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScriptInWorld_4D4376(world, true) {
 		return 0
 	}
 	// GAME.EXE 004D441A clears each generated object's PE32 field at +0x2C.
@@ -107,7 +126,8 @@ func mapgenAreaName_5B74E4() *byte {
 // GAME.EXE PE32 file offset 0xD4320.
 func GenerateServerMap_4D4320() int {
 	world := GetServer().S()
-	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) })
+	defer ReleaseMapgenScriptWorkspace_4D3C30(world)
+	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) }, world)
 }
 
 // Deprecated: Use GenerateServerMap_4D4320.

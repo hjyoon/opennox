@@ -2,9 +2,49 @@ package legacy
 
 import (
 	"io"
+	"os"
+
+	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
 )
+
+// MergeMapScriptPaths_541670 merges the two compiled script files in placement order.
+func MergeMapScriptPaths_541670(previous, current, destination string) int {
+	previousFile, err := ifs.Open(previous)
+	if err != nil {
+		return 0
+	}
+	defer previousFile.Close()
+
+	currentFile, err := ifs.Open(current)
+	if err != nil {
+		return 0
+	}
+	defer currentFile.Close()
+
+	previousSize, _ := binfile.FileSize(previousFile)
+	if previousSize == 0 {
+		_ = ifs.Remove(destination)
+		_ = ifs.Rename(current, destination)
+		return 1
+	}
+	currentSize, _ := binfile.FileSize(currentFile)
+	if currentSize == 0 {
+		_ = ifs.Remove(destination)
+		_ = ifs.Rename(previous, destination)
+		return 1
+	}
+
+	// GAME.EXE 00541762 passes "w+b" after moving the previous blend.
+	destinationFile, err := ifs.OpenFile(destination, os.O_RDWR|os.O_CREATE|os.O_TRUNC)
+	if err != nil {
+		return 0
+	}
+	defer destinationFile.Close()
+	MergeMapScripts_5417C0(binfile.NewFile(previousFile), binfile.NewFile(currentFile), binfile.NewFile(destinationFile))
+	return 1
+}
 
 func copyScriptBytes(source, destination *binfile.File, size int64) bool {
 	if size < 0 {

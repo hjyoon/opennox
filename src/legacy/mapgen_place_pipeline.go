@@ -1,15 +1,9 @@
 package legacy
 
 import (
-	"fmt"
-	"io"
 	"math"
 
-	"github.com/opennox/libs/ifs"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -139,53 +133,6 @@ func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapg
 	}, true
 }
 
-type mapgenPlaceScriptOps503B30 struct {
-	qualify func(int32, int32, int32)
-	rewrite func(string, [2]int32) bool
-	remove  func(string) error
-	rename  func(string, string) error
-	merge   func(previous, current, merged *byte) int
-}
-
-func mapgenFinishScriptPayload503B30(delta [2]int32, ops mapgenPlaceScriptOps503B30) {
-	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40)++
-	ordinal := int32(legacyWords.mapgenPlacementOrdinal_97CB44)
-	ops.qualify(ordinal, delta[0], delta[1])
-
-	current := (*byte)(memmap.PtrOff(0x973F18, mapgenCurrentScriptPathOffset_97B740))
-	previous := (*byte)(memmap.PtrOff(0x973F18, mapgenPreviousScriptPathOffset_97CBC0))
-	merged := (*byte)(memmap.PtrOff(0x973F18, mapgenMergedScriptPathOffset_97D3C0))
-	ops.rewrite(alloc.GoString(current), delta)
-	mergeStarted := memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0)
-	if *mergeStarted == 0 {
-		*mergeStarted = 1
-		_ = ops.rename(alloc.GoString(current), alloc.GoString(merged))
-		return
-	}
-	_ = ops.remove(alloc.GoString(previous))
-	_ = ops.rename(alloc.GoString(merged), alloc.GoString(previous))
-	ops.merge(previous, current, merged)
-}
-
-func restorePrefabScriptForPlacement(stage *server.MapgenStaging, path string) error {
-	if uint64(len(stage.ScriptPayload)) != uint64(stage.ScriptSize) {
-		return fmt.Errorf("incomplete prefab script: %d of %d bytes", len(stage.ScriptPayload), stage.ScriptSize)
-	}
-	file, err := ifs.Create(path)
-	if err != nil {
-		return err
-	}
-	n, err := file.Write(stage.ScriptPayload)
-	closeErr := file.Close()
-	if err != nil {
-		return err
-	}
-	if n != len(stage.ScriptPayload) {
-		return io.ErrShortWrite
-	}
-	return closeErr
-}
-
 func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
 		fixCoords:      fixMapgenPlaceCoords503B30,
@@ -231,6 +178,9 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			if host == nil {
 				return world != nil && world.MapGroups.StagedGroups == nil
 			}
+			if world != nil {
+				return host.PublishStagedMapGroupsInWorld_504720(uint32(delta[0]), uint32(delta[1])) != 0
+			}
 			return host.PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0
 		},
 		clearWaypointTempIDs: func() {
@@ -257,29 +207,14 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			return mapArchive.compiledScriptSize_75AE30 != 0
 		},
 		finishScriptPayload: func(delta [2]int32) {
-			qualify := scriptCallbackQualifyCall542BF0
-			if world != nil {
-				path := alloc.GoString((*byte)(memmap.PtrOff(0x973F18, mapgenCurrentScriptPathOffset_97B740)))
-				if err := restorePrefabScriptForPlacement(&world.MapgenStaging, path); err != nil {
-					mapLog.Printf("cannot restore prefab script: %v", err)
-					return
-				}
-				qualify = func(ordinal, x, y int32) {
-					scriptCallbackQualifyInWorld_542BF0(ordinal, x, y, world)
-				}
-			}
-			mapgenFinishScriptPayload503B30(delta, mapgenPlaceScriptOps503B30{
-				qualify: qualify,
-				rewrite: qualifyMapgenScriptFile,
-				remove:  ifs.Remove,
-				rename:  ifs.Rename,
-				merge: func(previous, current, merged *byte) int {
-					return MergeMapScriptFiles_541670(previous, current, merged)
-				},
-			})
+			mapgenFinishScriptPayloadInWorld_503B30(delta, world)
 		},
 		advancePlacementIndex: func() {
-			legacyWords.mapgenPlacementOrdinal_97CB44++
+			if world != nil {
+				world.MapgenWorkspace.Script.PlacementOrdinal++
+			} else {
+				legacyWords.mapgenPlacementOrdinal_97CB44++
+			}
 		},
 	}
 }

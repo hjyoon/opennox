@@ -20,6 +20,10 @@ func (s *Server) PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32 {
 	return s.publishStagedMapGroups(deltaX, deltaY, legacy.MapgenPlacementOrdinal_97CB44)
 }
 
+func (s *Server) PublishStagedMapGroupsInWorld_504720(deltaX, deltaY uint32) int32 {
+	return s.publishStagedMapGroups(deltaX, deltaY, func() int { return int(s.MapgenWorkspace.Script.PlacementOrdinal) })
+}
+
 func (s *Server) publishStagedMapGroups(deltaX, deltaY uint32, readPlacementOrdinal func() int) int32 {
 	s.relocateStagedMapGroups_504760(deltaX, deltaY, readPlacementOrdinal)
 	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {

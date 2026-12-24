@@ -136,6 +136,7 @@ func (s *Server) Close() {
 	}
 	s.configUnbind = nil
 	legacy.FreeMapStagingInWorld_503F40(s.Server)
+	legacy.ReleaseMapgenScriptWorkspace_4D3C30(s.Server)
 	s.Server.Close()
 }
 

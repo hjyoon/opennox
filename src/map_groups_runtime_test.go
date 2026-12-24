@@ -79,3 +79,21 @@ func TestStagedMapGroupRelocationKeepsSignedPE32Values(t *testing.T) {
 		t.Errorf("relocated wall coordinates = (%d, %d), want (-1, -2)", x, y)
 	}
 }
+
+func TestGeneratedMapGroupNamesUseTheWorldPlacementOrdinal(t *testing.T) {
+	for _, test := range []struct {
+		ordinal uint32
+		name    string
+	}{{7, "walls%7"}, {11, "walls%11"}} {
+		s := newMapGroupTestServer(t)
+		s.MapgenWorkspace.Script.PlacementOrdinal = test.ordinal
+		s.MapGroups.StageMapGroup_504600("walls", 3, uint8(server.MapGroupWalls))
+		if s.PublishStagedMapGroupsInWorld_504720(0, 0) != 1 {
+			t.Fatal("publish generated wall group")
+		}
+		group := s.MapGroups.GroupByIndex_57C0A0(3)
+		if group == nil || group.ID() != test.name {
+			t.Errorf("world ordinal %d did not publish %q", test.ordinal, test.name)
+		}
+	}
+}

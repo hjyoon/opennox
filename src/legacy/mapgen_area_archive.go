@@ -333,27 +333,26 @@ func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.S
 		return 0
 	}
 	resetMapgenWorkspaceSettings_4D39FA()
+	if world != nil {
+		FreeMapStagingInWorld_503F40(world)
+		world.MapgenStaging.Selected = false
+		ReleaseMapgenScriptWorkspace_4D3C30(world)
+		world.MapgenWorkspace.Directory = directory
+		world.MapgenWorkspace.ArchivePath = directory + mapgenAreaArchiveSuffix_5B73CC
+		world.MapgenWorkspace.DecorRecords = nil
+		return int32(bool2int(readMapgenArchiveIndexInWorld_502B10(&world.MapgenWorkspace)))
+	}
 	setMapgenWorkspacePath(mapgenWorkspaceDirectoryOffset_97E3C0, directory, "")
 	previousScript := setMapgenWorkspacePath(mapgenPreviousScriptPathOffset_97CBC0, directory, mapgenPreviousScriptSuffix_5B73B4)
 	mergedScript := setMapgenWorkspacePath(mapgenMergedScriptPathOffset_97D3C0, directory, mapgenMergedScriptSuffix_5B73C0)
 	_ = ifs.Remove(previousScript)
 	_ = ifs.Remove(mergedScript)
-
-	var result int32
-	if world != nil {
-		FreeMapStagingInWorld_503F40(world)
-		world.MapgenStaging.Selected = false
-		world.MapgenWorkspace.ArchivePath = directory + mapgenAreaArchiveSuffix_5B73CC
-		world.MapgenWorkspace.DecorRecords = nil
-		result = int32(bool2int(readMapgenArchiveIndexInWorld_502B10(&world.MapgenWorkspace)))
-	} else {
-		GetServer().ResetMapStaging_5028E0()
-		archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
-		defer release()
-		setMapgenArchivePath_502A50(archivePath)
-		setMapgenStagingPath_502AB0(archivePath)
-		result = readMapgenArchiveIndex_502B10()
-	}
+	GetServer().ResetMapStaging_5028E0()
+	archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
+	defer release()
+	setMapgenArchivePath_502A50(archivePath)
+	setMapgenStagingPath_502AB0(archivePath)
+	result := readMapgenArchiveIndex_502B10()
 	legacyWords.mapgenPlacementOrdinal_97CB44 = 0
 	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40) = 0
 	*memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) = 0

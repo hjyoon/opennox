@@ -10,7 +10,6 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -254,8 +253,8 @@ func mapgenOriginalScriptOps(t *testing.T, record func(string, ...int64)) mapgen
 			record("rename", pathID(from), pathID(to))
 			return nil
 		},
-		merge: func(previous, current, merged *byte) int {
-			record("merge", pathID(alloc.GoString(previous)), pathID(alloc.GoString(current)), pathID(alloc.GoString(merged)))
+		merge: func(previous, current, merged string) int {
+			record("merge", pathID(previous), pathID(current), pathID(merged))
 			return 0
 		},
 	}

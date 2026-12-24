@@ -39,6 +39,7 @@ type Server interface {
 	TeamRemove(t *server.Team, netUpd bool)
 	DelayedDelete(obj *server.Object)
 	PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32
+	PublishStagedMapGroupsInWorld_504720(deltaX, deltaY uint32) int32
 	ApplyForce(obj *server.Object, vec types.Pointf, force float64)
 	PlayerSpell(u *server.Object)
 	PlayerIncrementElimDeath4D8D40(obj *server.Object)

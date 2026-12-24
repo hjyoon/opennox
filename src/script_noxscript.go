@@ -1,15 +1,12 @@
 package opennox
 
 import (
-	"os"
 	"unsafe"
 
-	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/object"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -160,42 +157,7 @@ func mergeMapScriptFiles_541670(previousPath, currentPath, destinationPath *byte
 	if destinationPath == nil {
 		return 0
 	}
-	previous, current, destination := alloc.GoString(previousPath), alloc.GoString(currentPath), alloc.GoString(destinationPath)
-	previousFile, err := ifs.Open(previous)
-	if err != nil {
-		return 0
-	}
-	defer previousFile.Close()
-
-	currentFile, err := ifs.Open(current)
-	if err != nil {
-		return 0
-	}
-	defer currentFile.Close()
-
-	previousSize, _ := binfile.FileSize(previousFile)
-	if previousSize == 0 {
-		ifs.Remove(destination)
-		ifs.Rename(current, destination)
-		return 1
-	}
-
-	currentSize, _ := binfile.FileSize(currentFile)
-	if currentSize == 0 {
-		ifs.Remove(destination)
-		ifs.Rename(previous, destination)
-		return 1
-	}
-
-	// Original 00541762 passes "w+b": a later placement has moved the old
-	// blend away, so the destination must be created and stale bytes removed.
-	destinationFile, err := ifs.OpenFile(destination, os.O_RDWR|os.O_CREATE|os.O_TRUNC)
-	if err != nil {
-		return 0
-	}
-	defer destinationFile.Close()
-	legacy.MergeMapScripts_5417C0(binfile.NewFile(previousFile), binfile.NewFile(currentFile), binfile.NewFile(destinationFile))
-	return 1
+	return legacy.MergeMapScriptPaths_541670(alloc.GoString(previousPath), alloc.GoString(currentPath), alloc.GoString(destinationPath))
 }
 
 func (s *noxScript) ActResolveObjs() {

@@ -105,7 +105,10 @@ func qualifyMapgenScriptFile(sourceName string, offset [2]int32) bool {
 
 	prefix := alloc.GoStringS(memmap.Slice(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0))
 	suffix := alloc.GoStringS(memmap.Slice(0x587000, 282608)[:12])
-	temporary := prefix + suffix
+	return rewriteMapgenScriptFile_543110(sourceName, prefix+suffix, ordinal, x, y)
+}
+
+func rewriteMapgenScriptFile_543110(sourceName, temporary string, ordinal, x, y int32) bool {
 	if err := ifs.Copy(sourceName, temporary); err != nil {
 		return false
 	}

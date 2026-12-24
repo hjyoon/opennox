@@ -105,13 +105,13 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 			log.Printf("nox_server_mapRWScriptObject_505A40: %v (%s)", resultErr, caller(1))
 		}
 	}()
-	s := noxServer
-	if world != nil && world.ExtServer != nil {
-		s = (*Server)(world.ExtServer)
-	}
-	var stage *server.MapgenStaging
-	if cf.ReadOnly() && region != nil && world != nil && noxflags.HasGame(noxflags.GameMapGeneration) {
-		stage = &world.MapgenStaging
+	if world != nil && noxflags.HasGame(noxflags.GameMapGeneration) {
+		if cf.ReadOnly() && region != nil {
+			return readPrefabScriptObject_505A40(cf, &world.MapgenStaging)
+		}
+		if script := &world.MapgenWorkspace.Script; !cf.ReadOnly() && script.ReadyToSave {
+			return writeMapScriptObjectFile_505A40(cf, script.ObjectPath)
+		}
 	}
 	scriptPath := datapath.Data(asm.NCobjName)
 	// 00505A40 also publishes this path for native prefab qualification and
@@ -121,34 +121,9 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 		return fmt.Errorf("compiled script path too long: %d", len(scriptPath))
 	}
 	alloc.StrCopy(nativePath, scriptPath)
-	if stage != nil {
-		stage.ScriptSize, stage.ScriptPayload = 0, nil
-	} else {
-		legacy.SetMapCompiledScriptSize_75AE30(0)
-	}
+	legacy.SetMapCompiledScriptSize_75AE30(0)
 	if cf.File.Mode() != binfile.ReadOnly {
-		cf.WriteU16(1)
-		f, err := ifs.Open(scriptPath)
-		if os.IsNotExist(err) {
-			cf.WriteU32(0)
-			return nil
-		} else if err != nil {
-			mapLog.Println(err)
-			return err
-		}
-		defer f.Close()
-		fi, _ := f.Stat()
-		scriptSize := fi.Size()
-		cf.WriteU32(uint32(scriptSize))
-		if scriptSize == 0 {
-			return nil
-		}
-		_, err = io.CopyN(cf, f, scriptSize)
-		if err != nil {
-			mapLog.Println(err)
-			return err
-		}
-		return nil
+		return writeMapScriptObjectFile_505A40(cf, scriptPath)
 	}
 	sectionVersion, _ := cf.ReadU16()
 	if int16(sectionVersion) < 1 {
@@ -168,23 +143,13 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 		mapLog.Println(err)
 		return err
 	}
-	var stagedScript bytes.Buffer
-	var destination io.Writer = f
-	if stage != nil {
-		stage.ScriptSize = scriptSize
-		destination = io.MultiWriter(f, &stagedScript)
-	} else {
-		legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
-	}
+	legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
 	if scriptSize > 0 {
-		_, err = io.CopyN(destination, cf, int64(scriptSize))
+		_, err = io.CopyN(f, cf, int64(scriptSize))
 		if err != nil {
 			mapLog.Println(err)
 			return err
 		}
-	}
-	if stage != nil {
-		stage.ScriptPayload = stagedScript.Bytes()
 	}
 	if scriptSize <= 0 || noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) {
 		return nil
@@ -194,10 +159,60 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 		mapLog.Println(err)
 		return err
 	}
+	s := noxServer
+	if world != nil && world.ExtServer != nil {
+		s = (*Server)(world.ExtServer)
+	}
 	if err := s.noxScript.ReadScript(f); err != nil {
 		return fmt.Errorf("cannot read scripts: %w", err)
 	}
 	return nil
+}
+
+func readPrefabScriptObject_505A40(cf *cryptfile.CryptFile, stage *server.MapgenStaging) error {
+	stage.ScriptSize, stage.ScriptPayload = 0, nil
+	sectionVersion, _ := cf.ReadU16()
+	if int16(sectionVersion) < 1 {
+		return fmt.Errorf("unsupported version: %d", sectionVersion)
+	}
+	scriptSize, err := cf.ReadU32()
+	if err != nil {
+		return err
+	}
+	stage.ScriptSize = scriptSize
+	var payload bytes.Buffer
+	if _, err := io.CopyN(&payload, cf, int64(scriptSize)); err != nil {
+		return err
+	}
+	stage.ScriptPayload = payload.Bytes()
+	return nil
+}
+
+func writeMapScriptObjectFile_505A40(cf *cryptfile.CryptFile, scriptPath string) error {
+	cf.WriteU16(1)
+	if scriptPath == "" {
+		return cf.WriteU32(0)
+	}
+	f, err := ifs.Open(scriptPath)
+	if os.IsNotExist(err) {
+		cf.WriteU32(0)
+		return nil
+	} else if err != nil {
+		mapLog.Println(err)
+		return err
+	}
+	defer f.Close()
+	fi, _ := f.Stat()
+	scriptSize := fi.Size()
+	cf.WriteU32(uint32(scriptSize))
+	if scriptSize == 0 {
+		return nil
+	}
+	_, err = io.CopyN(cf, f, scriptSize)
+	if err != nil {
+		mapLog.Println(err)
+	}
+	return err
 }
 
 func init() {

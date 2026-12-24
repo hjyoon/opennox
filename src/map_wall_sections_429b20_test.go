@@ -73,6 +73,30 @@ func testWallGridPayload(version uint16, column, row uint32, records ...byte) []
 	return append(payload, records...)
 }
 
+func loadWallMapForTest(t *testing.T, c *Client, mapPath string, host bool) {
+	t.Helper()
+	noxflags.ResetGame()
+	if !host {
+		noxflags.SetGame(noxflags.GameClient)
+		if err := c.readClientMapSections_4AC432(mapPath); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	noxflags.SetGame(noxflags.GameHost)
+	file, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if _, err := readMapHeaderCRC_4AC458(file); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.srv.readServerMapSections_4CFCE0(file); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMapWallGridUsesLoadingWorld_429B20(t *testing.T) {
 	if !runIsolatedClientMapObjectTest(t, "NOX_TEST_MAP_WALL_GRID_WORLD_CHILD") {
 		return
@@ -114,26 +138,7 @@ func TestMapWallGridUsesLoadingWorld_429B20(t *testing.T) {
 					wantZone |= 0xab00
 				}
 				noxClient, noxServer = other, other.srv
-				noxflags.ResetGame()
-				if role.host {
-					noxflags.SetGame(noxflags.GameHost)
-					file, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
-					if err != nil {
-						t.Fatal(err)
-					}
-					defer file.Close()
-					if _, err := readMapHeaderCRC_4AC458(file); err != nil {
-						t.Fatal(err)
-					}
-					if err := loading.srv.readServerMapSections_4CFCE0(file); err != nil {
-						t.Fatal(err)
-					}
-				} else {
-					noxflags.SetGame(noxflags.GameClient)
-					if err := loading.readClientMapSections_4AC432(mapPath); err != nil {
-						t.Fatal(err)
-					}
-				}
+				loadWallMapForTest(t, loading, mapPath, role.host)
 				got := loading.srv.Walls.GetWallAtGrid(grid)
 				if got == nil {
 					t.Errorf("loading world is missing its wall at %v", grid)

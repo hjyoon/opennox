@@ -91,14 +91,14 @@ func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
 	}
 }
 
-func mapTaggedWallAt(pos ntype.Point32, temporary bool) *server.Wall {
+func mapTaggedWallAt(world *server.Server, pos ntype.Point32, temporary bool) *server.Wall {
 	if temporary {
 		if node := mapStagedWallAt5042F0(pos.X, pos.Y); node != nil {
 			return node.wall
 		}
 		return nil
 	}
-	return GetServer().S().Walls.GetWallAtGrid(pos.Point())
+	return mapWallSectionWorld(world).Walls.GetWallAtGrid(pos.Point())
 }
 
 type mapTaggedWallRecord struct {
@@ -159,7 +159,7 @@ func (state *mapSecretWallState) read(cf mapTaggedWallStream, version int16) (er
 	return err
 }
 
-func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSection, version int16, temporary bool) error {
+func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSection, version int16, temporary bool, world *server.Server) error {
 	switch section.flag {
 	case wall.FlagWindow:
 		w.WallFlags |= wall.FlagWindow
@@ -172,7 +172,7 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 		w.ReplicationID = uint16(counters.nextBreakableID)
 		counters.nextBreakableID++
 		if !temporary {
-			GetServer().S().Walls.AddBreakable(w)
+			mapWallSectionWorld(world).Walls.AddBreakable(w)
 		}
 	case wall.FlagSecret:
 		p := alloc.CallocC(1, unsafe.Sizeof(server.SecretWall{}))
@@ -208,7 +208,7 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 	return nil
 }
 
-func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection, version int16) error {
+func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection, version int16, world *server.Server) error {
 	encodedCount, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -237,7 +237,7 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 		record.position.X += offset.X
 		record.position.Y += offset.Y
 		temporary := noxflags.HasGame(noxflags.GameMapGeneration)
-		if w := mapTaggedWallAt(record.position, temporary); w != nil {
+		if w := mapTaggedWallAt(world, record.position, temporary); w != nil {
 			placements = append(placements, taggedWallPlacement{record: record, target: w, temporary: temporary})
 		}
 	}
@@ -245,7 +245,7 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 	// leaves both the walls and their replication lists intact.
 	for i := range placements {
 		p := &placements[i]
-		if err := p.record.apply(p.target, section, version, p.temporary); err != nil {
+		if err := p.record.apply(p.target, section, version, p.temporary, world); err != nil {
 			return err
 		}
 	}
@@ -296,8 +296,8 @@ func writeMapTaggedWallRecord(cf mapTaggedWallStream, w *server.Wall, section ma
 	return nil
 }
 
-func writeMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection) error {
-	walls := &GetServer().S().Walls
+func writeMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection, world *server.Server) error {
+	walls := &mapWallSectionWorld(world).Walls
 	count := section.countField()
 	previousCount := *count
 	*count = 0
@@ -330,17 +330,17 @@ func writeMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners,
 	return writeErr
 }
 
-func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapTaggedWallSection) error {
+func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, section mapTaggedWallSection, world *server.Server) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
 			return fmt.Errorf("wall map section requires an open crypt file")
 		}
 	}
-	return transferMapTaggedWalls(cf, region, section)
+	return transferMapTaggedWalls(cf, region, section, world)
 }
 
-func transferMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection) error {
+func transferMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection, world *server.Server) error {
 	version, err := cf.ReadWriteU16(section.version)
 	if err != nil {
 		return err
@@ -349,19 +349,19 @@ func transferMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorne
 		return fmt.Errorf("unsupported %s map section version %d", section.flag, version)
 	}
 	if cf.ReadOnly() {
-		return readMapTaggedWalls(cf, region, section, int16(version))
+		return readMapTaggedWalls(cf, region, section, int16(version), world)
 	}
-	return writeMapTaggedWalls(cf, region, section)
+	return writeMapTaggedWalls(cf, region, section, world)
 }
 
-func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
-	return mapRWTaggedWalls(cf, region, mapSecretWalls)
+func ReadWriteMapSecretWalls_4297C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
+	return mapRWTaggedWalls(cf, region, mapSecretWalls, world)
 }
 
-func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
-	return mapRWTaggedWalls(cf, region, mapBreakableWalls)
+func ReadWriteMapBreakableWalls_429530(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
+	return mapRWTaggedWalls(cf, region, mapBreakableWalls, world)
 }
 
-func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
-	return mapRWTaggedWalls(cf, region, mapWindowWalls)
+func ReadWriteMapWindowWalls_4292C0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
+	return mapRWTaggedWalls(cf, region, mapWindowWalls, world)
 }

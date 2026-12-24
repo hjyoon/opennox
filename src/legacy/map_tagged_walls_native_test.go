@@ -79,7 +79,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer cf.Close()
-		return mapRWTaggedWalls(cf, &region, section)
+		return mapRWTaggedWalls(cf, &region, section, nil)
 	}
 	read := func(section mapTaggedWallSection, b []byte) {
 		t.Helper()
@@ -94,7 +94,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := mapRWTaggedWalls(cf, &region, section); err != nil {
+		if err := mapRWTaggedWalls(cf, &region, section, nil); err != nil {
 			_ = cf.Close()
 			t.Fatal(err)
 		}
@@ -174,7 +174,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		position: ntype.Point32{X: 12, Y: 12},
 		secret:   mapSecretWallState{dwellSeconds: openWait, flags: 8, state: server.SecretWallClosing, slideProgress: 17, dwellFramesRemaining: 456, openStateRecipientMask: 7},
 	}
-	if err := record.apply(temporary, mapSecretWalls, 2, true); err != nil {
+	if err := record.apply(temporary, mapSecretWalls, 2, true, nil); err != nil {
 		t.Fatal(err)
 	}
 	if *secretHead != unsafe.Pointer(secret) || temporary.Secret() == nil {
@@ -211,7 +211,7 @@ func TestMapTaggedWallsNativeNonPositiveCountLeavesRecordBytes(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer cf.Close()
-				if err := mapRWTaggedWalls(cf, nil, section); err != nil {
+				if err := mapRWTaggedWalls(cf, nil, section, nil); err != nil {
 					t.Fatal(err)
 				}
 				if *slot != count {

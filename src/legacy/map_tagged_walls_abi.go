@@ -14,17 +14,17 @@ import (
 
 //export nox_server_mapRWWindowWalls_4292C0
 func nox_server_mapRWWindowWalls_4292C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapWindowWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapWindowWalls, nil) == nil))
 }
 
 //export nox_server_mapRWDestructableWalls_429530
 func nox_server_mapRWDestructableWalls_429530(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapBreakableWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapBreakableWalls, nil) == nil))
 }
 
 //export nox_server_mapRWSecretWalls_4297C0
 func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapSecretWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*ntype.MapRegionCorners)(unsafe.Pointer(region)), mapSecretWalls, nil) == nil))
 }
 
 //export nox_xxx_wallBreakableCounterClear_429520

@@ -181,7 +181,7 @@ func TestTaggedWallReadStateAgainstOriginal(t *testing.T) {
 				}
 				positions++
 			}}
-			if err := transferMapTaggedWalls(&stream, &region, section); err != nil {
+			if err := transferMapTaggedWalls(&stream, &region, section, nil); err != nil {
 				t.Fatal(err)
 			}
 

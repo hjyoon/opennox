@@ -148,7 +148,7 @@ func TestTaggedWallWriteStateAgainstOriginal(t *testing.T) {
 					}
 				}
 			}}
-			if err := transferMapTaggedWalls(&stream, nil, section); err != nil {
+			if err := transferMapTaggedWalls(&stream, nil, section, nil); err != nil {
 				t.Fatal(err)
 			}
 			if !bytes.Equal(stream.wire, sample.Wire) || !slices.Equal(stream.transferSizes, sample.TransferSizes) {
@@ -168,7 +168,7 @@ func TestTaggedWallWriteStateAgainstOriginal(t *testing.T) {
 		before := [5]uint32{10, 11, 12, 13, 14}
 		*counters = before
 		stream := testTaggedWallWriteStream{afterWrite: func(int) {}}
-		err := transferMapTaggedWalls(&stream, nil, mapSecretWalls)
+		err := transferMapTaggedWalls(&stream, nil, mapSecretWalls, nil)
 		if err == nil || !strings.Contains(err.Error(), "missing secret wall data") {
 			t.Fatalf("missing secret data error = %v", err)
 		}
@@ -188,7 +188,7 @@ func TestTaggedWallWriteStateAgainstOriginal(t *testing.T) {
 				w.SetData(nil)
 			}
 		}}
-		err := transferMapTaggedWalls(&stream, nil, mapSecretWalls)
+		err := transferMapTaggedWalls(&stream, nil, mapSecretWalls, nil)
 		if err == nil || !strings.Contains(err.Error(), "missing secret wall data") {
 			t.Fatalf("missing secret data error = %v", err)
 		}

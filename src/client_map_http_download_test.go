@@ -3,6 +3,8 @@ package opennox
 import (
 	"archive/zip"
 	"bytes"
+	"context"
+	"encoding/binary"
 	"errors"
 	"io"
 	"log/slog"
@@ -14,6 +16,14 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/maps"
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
@@ -93,6 +103,7 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	download := &clientMapDownload{log: log}
+	request := clientHTTPMapRequest{name: mapName, crc: expectedCRC}
 	t.Cleanup(download.cancelHTTPMapDownload)
 	address := strings.TrimPrefix(server.URL, "http://")
 	checkFiles := func(wantMap, wantRules string) {
@@ -122,7 +133,7 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 		}
 	}
 
-	download.startHTTPMapDownload(log, address, mapDir, mapName, expectedCRC)
+	download.startHTTPMapDownload(log, address, mapDir, request)
 	download.setDownloadInProgress_4AB560(true)
 	download.setCanLoadDownloadedMap_4AB570(true)
 	if err := waitForHTTPMapDownload(t, download); !errors.Is(err, zip.ErrFormat) {
@@ -134,7 +145,7 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	checkFiles(previousMap, previousRules)
 	checkArchivesGone()
 
-	download.startHTTPMapDownload(log, address, mapDir, mapName, expectedCRC)
+	download.startHTTPMapDownload(log, address, mapDir, request)
 	download.setDownloadInProgress_4AB560(true)
 	deadline := time.Now().Add(5 * time.Second)
 	for len(archives()) == 0 {
@@ -155,7 +166,7 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	checkFiles(previousMap, previousRules)
 	checkArchivesGone()
 
-	download.startHTTPMapDownload(log, address, mapDir, mapName, expectedCRC)
+	download.startHTTPMapDownload(log, address, mapDir, request)
 	download.setDownloadInProgress_4AB560(true)
 	if err := waitForHTTPMapDownload(t, download); err == nil || !strings.Contains(err.Error(), "map CRC mismatch") {
 		t.Fatalf("wrong map error = %v, want CRC mismatch", err)
@@ -166,7 +177,7 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	checkFiles(previousMap, previousRules)
 	checkArchivesGone()
 
-	download.startHTTPMapDownload(log, address, mapDir, mapName, expectedCRC)
+	download.startHTTPMapDownload(log, address, mapDir, request)
 	download.setDownloadInProgress_4AB560(true)
 	if err := waitForHTTPMapDownload(t, download); err != nil {
 		t.Fatalf("retry failed: %v", err)
@@ -178,6 +189,117 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	checkArchivesGone()
 	if done, err := download.pollHTTPMapDownload(); done || err != nil {
 		t.Fatalf("completed transfer reported again: done = %t, err = %v", done, err)
+	}
+}
+
+func TestHTTPMapDownloadRetiresSupersededRequest(t *testing.T) {
+	const pending = noxflags.GameMapChangePending | noxflags.GameMapDownloadPending
+	const initialCRC = 0x27de9016
+	oldFlags, oldSolo := noxflags.GetGame(), useSoloSaveMap_4DB250()
+	oldFilename, oldCRC := legacy.CurrentMapFilename_409B30(), currentMapCRC_409B00()
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		setUseSoloSaveMap_4DB230(bool2int(oldSolo))
+		legacy.SetCurrentMapFilename_409D70(oldFilename)
+		setCurrentMapCRC_409B10(oldCRC)
+	})
+	setUseSoloSaveMap_4DB230(0)
+	for _, test := range []struct {
+		name, filename string
+		crc            uint32
+		retire         bool
+	}{
+		{name: "same map version", filename: `maps\Estate\Estate.MAP`, crc: initialCRC},
+		{name: "different map", filename: "inferno.map", crc: initialCRC, retire: true},
+		{name: "different CRC for the same map", filename: "estate.map", crc: initialCRC + 1, retire: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			noxflags.ResetGame()
+			noxflags.SetGame(noxflags.GameModeArena | pending)
+			legacy.SetCurrentMapFilename_409D70(test.filename)
+			setCurrentMapCRC_409B10(test.crc)
+			g := gui.NewHigh(nil)
+			t.Cleanup(g.DestroyAll)
+			dialog := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan error, 1)
+			done <- errors.New("result from the earlier request")
+			transfer := &clientHTTPMapTransfer{request: clientHTTPMapRequest{name: "estate", crc: initialCRC}, cancel: cancel, done: done}
+			download := clientMapDownload{
+				log: slog.New(slog.NewTextHandler(io.Discard, nil)), httpTransfer: transfer,
+				progressDialog_748288: dialog, downloadInProgress_5B1510: true, canLoadDownloadedMap_5B1514: true,
+			}
+			t.Cleanup(download.cancelHTTPMapDownload)
+			if got := download.retireSupersededHTTPMapDownload(); got != test.retire {
+				t.Fatalf("retired earlier request = %t, want %t", got, test.retire)
+			}
+			if !test.retire {
+				if ctx.Err() != nil || download.httpTransfer != transfer || !download.Downloading() ||
+					noxflags.GetGame() != noxflags.GameModeArena|pending {
+					t.Fatal("an identical map announcement changed the active transfer")
+				}
+				return
+			}
+			g.FreeDestroyed()
+			if ctx.Err() != context.Canceled || download.Downloading() || download.canLoadDownloadedMap_5B1514 ||
+				download.httpTransfer != nil || download.progressDialog_748288 != nil || g.OwnsWindow(dialog) {
+				t.Fatal("earlier request still owns the transfer or progress dialog")
+			}
+			if got := noxflags.GetGame(); got != noxflags.GameModeArena|noxflags.GameMapChangePending {
+				t.Fatalf("replacement announcement flags = %#x", got)
+			}
+		})
+	}
+}
+
+func TestHTTPMapDownloadSwitchesForTheCurrentNativeOffer(t *testing.T) {
+	oldDir, oldMap, oldSolo := datapath.Data(), legacy.CurrentMapFilename_409B30(), useSoloSaveMap_4DB250()
+	t.Cleanup(func() {
+		datapath.SetData(oldDir)
+		legacy.SetCurrentMapFilename_409D70(oldMap)
+		setUseSoloSaveMap_4DB230(bool2int(oldSolo))
+	})
+	datapath.SetData(t.TempDir())
+	legacy.SetCurrentMapFilename_409D70("inferno.map")
+	setUseSoloSaveMap_4DB230(0)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	done <- context.Canceled
+	download := &clientMapDownload{
+		log: slog.New(slog.NewTextHandler(io.Discard, nil)), udpReceiver: maps.NewNativeDownloader(datapath.Maps()),
+		httpTransfer:              &clientHTTPMapTransfer{request: clientHTTPMapRequest{name: "inferno"}, cancel: cancel, done: done},
+		downloadInProgress_5B1510: true, canLoadDownloadedMap_5B1514: true,
+	}
+	download.callbacks.setMapFilename = legacy.SetCurrentMapFilename_409D70
+	download.callbacks.sendCancelMap = func() int {
+		t.Fatal("valid offer failed")
+		return 0
+	}
+	t.Cleanup(download.cancelHTTPMapDownload)
+	t.Cleanup(download.udpReceiver.CancelAndCleanup)
+	abort := []byte{byte(netmsg.MSG_MAP_SEND_ABORT), 1}
+	if got := download.receiveMapDownloadAbort_492A1D(abort); got != len(abort) {
+		t.Fatalf("old UDP abort consumed %d bytes", got)
+	}
+	offer := func(filename string) {
+		t.Helper()
+		packet := make([]byte, mapSendStartPacketSize_4929EE)
+		packet[0] = byte(netmsg.MSG_MAP_SEND_START)
+		binary.LittleEndian.PutUint32(packet[mapSendCompressedSizeOffset_4929C4:], 512)
+		copy(packet[mapSendFilenameOffset_4929C7:], filename)
+		if got := download.receiveMapDownloadOffer_4929C4(packet); got != len(packet) {
+			t.Fatalf("offer for %q consumed %d bytes", filename, got)
+		}
+	}
+	offer("estate.map")
+	if download.useUDPTransfer || download.udpReceiver.DownloadOK() || ctx.Err() != nil || !download.Downloading() ||
+		legacy.CurrentMapFilename_409B30() != "inferno.map" {
+		t.Fatal("obsolete UDP traffic interrupted Inferno's HTTP request")
+	}
+	offer("inferno.map")
+	if !download.useUDPTransfer || !download.udpReceiver.DownloadOK() || ctx.Err() != context.Canceled || download.httpTransfer != nil {
+		t.Fatal("current UDP offer did not retire the HTTP request and open the native archive")
 	}
 }
 

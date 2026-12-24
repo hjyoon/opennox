@@ -21,6 +21,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -40,18 +41,34 @@ type clientMapDownload struct {
 }
 
 type clientHTTPMapTransfer struct {
-	cancel context.CancelFunc
-	done   <-chan error
+	request clientHTTPMapRequest
+	cancel  context.CancelFunc
+	done    <-chan error
+}
+
+type clientHTTPMapRequest struct {
+	name string
+	crc  uint32
+}
+
+func currentClientHTTPMapRequest() clientHTTPMapRequest {
+	return clientHTTPMapRequest{
+		name: strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext),
+		crc:  currentMapCRC_409B00(),
+	}
 }
 
 func (c *Client) beginMapDownloadTransport() {
+	if c.mapsend.udpReceiver.DownloadOK() {
+		return
+	}
 	port := server.InferHTTPPort(int(selectedLobbyUDPPort()))
 	address := fmt.Sprintf("%s:%d", clientGetServerHost(), port)
-	name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
-	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), name, currentMapCRC_409B00())
+	request := currentClientHTTPMapRequest()
+	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), request)
 }
 
-func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address, mapDir, name string, expectedCRC uint32) {
+func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address, mapDir string, request clientHTTPMapRequest) {
 	c.cancelHTTPMapDownload()
 	ctx, cancel := context.WithCancel(context.Background())
 	c.log.Info("checking map download API on server", "addr", address)
@@ -69,12 +86,12 @@ func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address
 	c.log.Info("map API supported")
 	c.useUDPTransfer = false
 	done := make(chan error, 1)
-	c.httpTransfer = &clientHTTPMapTransfer{cancel: cancel, done: done}
+	c.httpTransfer = &clientHTTPMapTransfer{request: request, cancel: cancel, done: done}
 	log := c.log
-	log.Info("download start", "proto", "http", "name", name)
+	log.Info("download start", "proto", "http", "name", request.name)
 	go func() {
-		err := cli.DownloadMapChecked(ctx, mapDir, name, func(path string) error {
-			return checkMapFileCRC(path, expectedCRC)
+		err := cli.DownloadMapChecked(ctx, mapDir, request.name, func(path string) error {
+			return checkMapFileCRC(path, request.crc)
 		})
 		_ = cli.Close()
 		if err != nil {
@@ -84,6 +101,24 @@ func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address
 		}
 		done <- err
 	}()
+}
+
+// retireSupersededHTTPMapDownload lets the next frame load the latest
+// announcement from cache or request its version before resuming play.
+func (c *clientMapDownload) retireSupersededHTTPMapDownload() bool {
+	transfer := c.httpTransfer
+	if transfer == nil || !noxflags.HasGame(noxflags.GameMapChangePending) ||
+		transfer.request == currentClientHTTPMapRequest() {
+		return false
+	}
+	c.log.Info("map announcement superseded HTTP download", "name", transfer.request.name)
+	c.cancelHTTPMapDownload()
+	c.closeMapDownloadDialog_4CC930()
+	legacy.Nox_xxx_gui_43E1A0(0)
+	c.setDownloadInProgress_4AB560(false)
+	c.setCanLoadDownloadedMap_4AB570(false)
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
+	return true
 }
 
 func (c *clientMapDownload) pollHTTPMapDownload() (done bool, err error) {
@@ -183,7 +218,11 @@ func (c *clientMapDownload) receiveMapDownloadOffer_4929C4(packet []byte) int {
 	}
 	compressedSize := binary.LittleEndian.Uint32(packet[mapSendCompressedSizeOffset_4929C4:])
 	mapName := binenc.CString(packet[mapSendFilenameOffset_4929C7:mapSendStartPacketSize_4929EE])
+	if c.httpTransfer != nil && remoteMapFilename(mapName) != remoteMapFilename(clientMapFilenameForLoad_43DED8()) {
+		return mapSendStartPacketSize_4929EE
+	}
 	c.log.Info("download start", "proto", "udp", "name", strings.TrimSuffix(strings.ToLower(mapName), maps.Ext), "size", int(compressedSize))
+	c.cancelHTTPMapDownload()
 	c.useUDPTransfer = true
 	if err := c.startUDPMapDownload_4ABAD0(mapName, uint(compressedSize)); err != nil {
 		c.log.Error("download start failed", "err", err)
@@ -265,6 +304,9 @@ func (c *clientMapDownload) receiveMapDownloadAbort_492A1D(packet []byte) int {
 	n, err := abort.Decode(packet[1:])
 	if err != nil {
 		return -1
+	}
+	if c.httpTransfer != nil {
+		return 1 + n
 	}
 	c.log.Info("download aborted by the server", "code", abort.Code)
 	c.udpReceiver.CancelAndDelete()

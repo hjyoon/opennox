@@ -132,6 +132,11 @@ type serverObjTypes struct {
 		gameBallReleaseType_7535FC uint32
 		velocityFlameTypes_81B028  [10]uint32 // GAME.EXE 005118A0.
 
+		// 00548360 uses Trigger as its sentinel. 00551BF0 has its own ready word.
+		collisionFilterTypes_834620        CollisionFilterTypes548360
+		elevatorCollisionTypes_834B24      [4]int
+		elevatorCollisionTypesReady_834B34 bool
+
 		// GAME.EXE 004FF380 owns two fixed-width type caches at 0x753960 and
 		// 0x753964. A zero Hecubah cache gates initialization of both values;
 		// keep them distinct from the general HecubahID/NecromancerID caches.
@@ -231,6 +236,41 @@ func (s *serverObjTypes) IsWallCollisionGameBall_550480(obj *Object) bool {
 
 func (s *serverObjTypes) VelocityFlameTypes_81B028() *[10]uint32 {
 	return &s.fast.velocityFlameTypes_81B028
+}
+
+type CollisionFilterTypes548360 struct {
+	Trigger, BlackPowder, TelekinesisHand uint32
+}
+
+func (s *serverObjTypes) CollisionFilterTypes_548360() CollisionFilterTypes548360 {
+	ids := &s.fast.collisionFilterTypes_834620
+	// In GAME.EXE the Trigger word gates all three lookups.
+	if ids.Trigger == 0 {
+		ids.Trigger = uint32(s.IndByID("Trigger"))
+		ids.BlackPowder = uint32(s.IndByID("BlackPowder"))
+		ids.TelekinesisHand = uint32(s.IndByID("TelekinesisHand"))
+	}
+	return *ids
+}
+
+func (s *serverObjTypes) ElevatorCollisionType_551BF0(name string) int {
+	ids := &s.fast.elevatorCollisionTypes_834B24
+	if !s.fast.elevatorCollisionTypesReady_834B34 {
+		*ids = elevatorCollisionTypes551BF0(s.IndByID)
+		s.fast.elevatorCollisionTypesReady_834B34 = true
+	}
+	switch name {
+	case "SmallFist":
+		return ids[0]
+	case "MediumFist":
+		return ids[1]
+	case "LargeFist":
+		return ids[2]
+	case "Meteor":
+		return ids[3]
+	default:
+		panic("unknown elevator collision type")
+	}
 }
 
 func (s *serverObjTypes) CrownID() int {
@@ -638,6 +678,9 @@ func (s *serverObjTypes) Free() {
 	s.fast.scorch = scorchTypeCache537BD0{}
 	s.fast.wallCollisionGameBall_834B20 = 0
 	s.fast.velocityFlameTypes_81B028 = [10]uint32{}
+	s.fast.collisionFilterTypes_834620 = CollisionFilterTypes548360{}
+	s.fast.elevatorCollisionTypes_834B24 = [4]int{}
+	s.fast.elevatorCollisionTypesReady_834B34 = false
 	if s.first == nil && s.byID != nil {
 		return
 	}

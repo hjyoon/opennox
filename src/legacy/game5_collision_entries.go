@@ -46,7 +46,7 @@ func sub_548220(candidateRaw, movingRaw *nox_object_t) {
 
 //export sub_548360
 func sub_548360(firstRaw, secondRaw *nox_object_t) C.int {
-	return C.int(canObjectsCollide_548360(asObjectS(firstRaw), asObjectS(secondRaw)))
+	return C.int(canObjectsCollide_548360(asObjectS(firstRaw), asObjectS(secondRaw), nil))
 }
 
 //export sub_548830

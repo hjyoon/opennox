@@ -44,11 +44,8 @@ func collideBoxes(first, second *server.Object, world *server.Server) {
 }
 
 func collideElevator(elevator, candidate *server.Object, candidateMoves bool, world *server.Server) {
-	mapWorld := world
-	if mapWorld == nil {
-		mapWorld = GetServer().S()
-	}
-	mapWorld.ElevatorCollision551AE0(elevator, candidate, candidateMoves, elevatorCollisionTypeNative551BF0,
+	mapWorld, typeIndex := elevatorCollisionRuntime(world)
+	mapWorld.ElevatorCollision551AE0(elevator, candidate, candidateMoves, typeIndex,
 		func(circle, box *server.Object, moveBox bool) {
 			collideCircleWithBox(circle, box, int32(bool2int(moveBox)), world)
 		},
@@ -58,8 +55,9 @@ func collideElevator(elevator, candidate *server.Object, candidateMoves bool, wo
 	)
 }
 
-func collideElevatorShaft(shaft, candidate *server.Object) {
-	GetServer().S().ElevatorShaftCollision551C40(shaft, candidate, elevatorCollisionTypeNative551BF0)
+func collideElevatorShaft(shaft, candidate *server.Object, world *server.Server) {
+	world, typeIndex := elevatorCollisionRuntime(world)
+	world.ElevatorShaftCollision551C40(shaft, candidate, typeIndex)
 }
 
 func collideCircleWithBox(circle, box *server.Object, moveBox int32, world *server.Server) {
@@ -194,7 +192,7 @@ func prepareObjectCollisionInWorld_5481C0(obj *server.Object, world *server.Serv
 }
 
 func dispatchObjectCollision548220(candidate, moving *server.Object, world *server.Server) {
-	if canObjectsCollide_548360(moving, candidate) == 0 {
+	if canObjectsCollide_548360(moving, candidate, world) == 0 {
 		return
 	}
 	switch {
@@ -203,9 +201,9 @@ func dispatchObjectCollision548220(candidate, moving *server.Object, world *serv
 	case candidate.ObjClass&0x4000 != 0:
 		collideElevator(candidate, moving, true, world)
 	case moving.ObjClass&0x8000 != 0:
-		collideElevatorShaft(moving, candidate)
+		collideElevatorShaft(moving, candidate, world)
 	case candidate.ObjClass&0x8000 != 0:
-		collideElevatorShaft(candidate, moving)
+		collideElevatorShaft(candidate, moving, world)
 	case moving.ObjClass&0x80 != 0:
 		if candidate.Shape.Kind == 2 {
 			collideDoorWithCircle(moving, candidate, 0, world)
@@ -239,7 +237,23 @@ const (
 	elevatorCollisionTypesReadyOffset_834B34  = 0x834B34 - 0x5D4594
 )
 
-func canObjectsCollide_548360(first, second *server.Object) int32 {
+func collisionFilterTypes_548360(world *server.Server) server.CollisionFilterTypes548360 {
+	if world != nil {
+		return world.Types.CollisionFilterTypes_548360()
+	}
+	if legacyWords.collisionTriggerType_834620 == 0 {
+		legacyWords.collisionTriggerType_834620 = legacyUint32(GetServer().S().Types.IndByID("Trigger"))
+		*memmap.PtrUint32(0x5D4594, collisionBlackPowderTypeOffset_834624) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
+		*memmap.PtrUint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
+	}
+	return server.CollisionFilterTypes548360{
+		Trigger:         uint32(legacyWords.collisionTriggerType_834620),
+		BlackPowder:     memmap.Uint32(0x5D4594, collisionBlackPowderTypeOffset_834624),
+		TelekinesisHand: memmap.Uint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628),
+	}
+}
+
+func canObjectsCollide_548360(first, second *server.Object, world *server.Server) int32 {
 	const (
 		doorPassThroughFlags     = object.FlagBelow | object.FlagAllowOverlap
 		collisionDisabledFlags   = object.FlagDestroyed | object.FlagNoCollide
@@ -248,16 +262,11 @@ func canObjectsCollide_548360(first, second *server.Object) int32 {
 		aboveGroundFlags         = object.FlagAirborne | object.FlagFalling
 		sameClassCollisionExempt = object.ClassDoor | object.ClassElevator | object.ClassElevatorShaft
 	)
-	if legacyWords.collisionTriggerType_834620 == 0 {
-		legacyWords.collisionTriggerType_834620 = legacyUint32(GetServer().S().Types.IndByID("Trigger"))
-		*memmap.PtrUint32(0x5D4594, collisionBlackPowderTypeOffset_834624) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
-		*memmap.PtrUint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
-	}
-	telekinesisHandType := memmap.Uint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628)
+	ids := collisionFilterTypes_548360(world)
 	firstCollide, secondCollide := first.Collide, second.Collide
 	pentagramCollide := objectCollideIDs.Pentagram
-	if firstCollide == pentagramCollide && uint32(second.TypeInd) == telekinesisHandType ||
-		secondCollide == pentagramCollide && uint32(first.TypeInd) == telekinesisHandType {
+	if firstCollide == pentagramCollide && uint32(second.TypeInd) == ids.TelekinesisHand ||
+		secondCollide == pentagramCollide && uint32(first.TypeInd) == ids.TelekinesisHand {
 		return 0
 	}
 	firstClass, secondClass := first.ObjClass, second.ObjClass
@@ -275,9 +284,8 @@ func canObjectsCollide_548360(first, second *server.Object) int32 {
 	if secondClass.Has(object.ClassMonster) && secondFlags.Has(object.FlagAirborne) && firstClass.HasAny(pathTraversalClasses) {
 		return monsterPathTraversalContainsObject_5485B0(second, first)
 	}
-	blackPowderType := memmap.Uint32(0x5D4594, collisionBlackPowderTypeOffset_834624)
-	if firstClass.Has(object.ClassFire) && uint32(second.TypeInd) == blackPowderType ||
-		secondClass.Has(object.ClassFire) && uint32(first.TypeInd) == blackPowderType {
+	if firstClass.Has(object.ClassFire) && uint32(second.TypeInd) == ids.BlackPowder ||
+		secondClass.Has(object.ClassFire) && uint32(first.TypeInd) == ids.BlackPowder {
 		return 1
 	}
 	if firstFlags.Has(object.FlagAllowOverlap) && secondFlags.Has(object.FlagAllowOverlap) ||
@@ -285,8 +293,7 @@ func canObjectsCollide_548360(first, second *server.Object) int32 {
 		secondClass.Has(object.ClassDoor) && firstFlags.Has(object.FlagAllowOverlap) {
 		return 0
 	}
-	triggerType := uint32(legacyWords.collisionTriggerType_834620)
-	if uint32(first.TypeInd) != triggerType && uint32(second.TypeInd) != triggerType &&
+	if uint32(first.TypeInd) != ids.Trigger && uint32(second.TypeInd) != ids.Trigger &&
 		(firstFlags.HasAny(lowObjectFlags) && secondFlags.HasAny(aboveGroundFlags) ||
 			secondFlags.HasAny(lowObjectFlags) && firstFlags.HasAny(aboveGroundFlags)) {
 		return 0

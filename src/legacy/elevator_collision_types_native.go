@@ -1,6 +1,16 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/common/memmap"
+import (
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func elevatorCollisionRuntime(world *server.Server) (*server.Server, func(string) int) {
+	if world != nil {
+		return world, world.Types.ElevatorCollisionType_551BF0
+	}
+	return GetServer().S(), elevatorCollisionTypeNative551BF0
+}
 
 // Initialization runs after the collision caller caches its update pointer.
 func elevatorCollisionTypeNative551BF0(name string) int {

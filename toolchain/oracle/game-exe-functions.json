@@ -35490,6 +35490,13 @@
       "purpose": "run the pair filter and select the elevator, shaft, door, circle or box contact routine in the original order"
     },
     {
+      "name": "canObjectsCollide_548360",
+      "address": "0x00548360",
+      "size": 584,
+      "sha256": "b036855ac6cbcf3ecbb4fa96fc4bce7a672a9280c738aa3a70137259d11ca8dc",
+      "purpose": "Load the original Trigger-gated type group and test object pairs before geometry dispatch."
+    },
+    {
       "name": "nox_xxx_collSysAddCollision_548630",
       "address": "0x00548630",
       "size": 160,
@@ -36167,6 +36174,27 @@
       "size": 5,
       "sha256": "2125b74ee4a26ef4e6428dee25026ccb17ab11f36504f770f79967b0f642444a",
       "purpose": "the exact decoded direct rel32 call from mover event handling to the script callback dispatcher at 00502490"
+    },
+    {
+      "name": "collideElevator_551AE0",
+      "address": "0x00551AE0",
+      "size": 265,
+      "sha256": "da80c6a2584cd7d7ad4a18aff8fdd841e99045f06c294e90f7b8a4fc464d75da",
+      "purpose": "Initialize the shared elevator collision exclusions and support or repel the passenger according to its height."
+    },
+    {
+      "name": "initElevatorCollisionTypes_551BF0",
+      "address": "0x00551BF0",
+      "size": 74,
+      "sha256": "3888b5a9762eea8dd7ccb906c78fe7309115998f854fb5440b3d3c591f4f9ebd",
+      "purpose": "Load four object type indices in order and write the independent ready word."
+    },
+    {
+      "name": "collideElevatorShaft_551C40",
+      "address": "0x00551C40",
+      "size": 428,
+      "sha256": "d6c6adb1a6318c6291fd923141a30c7285e844cfc78e8d847f818be26bfbc95e",
+      "purpose": "Use the shared exclusions before reading shaft geometry and height for the linked elevator."
     },
     {
       "name": "serverDiscoveryHeadlessCounts_554084",

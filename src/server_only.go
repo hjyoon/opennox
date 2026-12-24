@@ -2,7 +2,7 @@
 
 package opennox
 
-func setRenderAmbientColor_4349C0(rgb [3]uint32) {
+func (c *Client) setRenderAmbientColor_4349C0(rgb [3]uint32) {
 
 }
 

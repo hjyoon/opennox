@@ -13,8 +13,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func setRenderAmbientColor_4349C0(rgb [3]uint32) {
-	noxClient.R2().Data().SetLightColor(noxrender.RGB{
+// setRenderAmbientColor_4349C0 writes this client's three renderer channels.
+// GAME.EXE PE32 file offset 0x0349C0.
+func (c *Client) setRenderAmbientColor_4349C0(rgb [3]uint32) {
+	c.r.Data().SetLightColor(noxrender.RGB{
 		R: int(rgb[0]),
 		G: int(rgb[1]),
 		B: int(rgb[2]),
@@ -38,7 +40,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		legacy.SetMapAmbientColor_469B90(ambientColor)
-		setRenderAmbientColor_4349C0(ambientColor)
+		c.setRenderAmbientColor_4349C0(ambientColor)
 		legacy.ResetMapPolygons_421B10()
 	}
 	legacy.ClearTransientRays_49C4B0()

@@ -602,6 +602,13 @@
       "purpose": "Dispatches RGB packing into the full secondary color word at renderer offset 244."
     },
     {
+      "name": "setRenderAmbientColor_4349C0",
+      "address": "0x004349C0",
+      "size": 49,
+      "sha256": "c19fa923803dfc95235caa5c762f879d57e73cf929d4246d2e8b79ceabe851f1",
+      "purpose": "Stores three DWORD ambient channels at renderer offsets 0xF8, 0xFC and 0x100. PE32 file offset 0x0349C0."
+    },
+    {
       "name": "packRGB555_4351C0",
       "address": "0x004351C0",
       "size": 56,
@@ -5766,6 +5773,13 @@
       "size": 5,
       "sha256": "634d4689070d5d426d08ed32d12b09981e212e789bd0fbb94f3556eebda91922",
       "purpose": "The map reset calls the NPC bank reset alias at 0049A2F0. PE32 file offset 0x067E36."
+    },
+    {
+      "name": "resetReceivingClientAmbient_467E40",
+      "address": "0x00467E40",
+      "size": 42,
+      "sha256": "eb1429460a16eec76293faf8d1fe480c5d1e839c3cd336dafee0921b9aa8b805",
+      "purpose": "Checks the host flag before resetting the map ambient RGB, the active renderer RGB and the map polygons in order. PE32 file offset 0x067E40."
     },
     {
       "name": "clearClientMapRayLists_467E6A",

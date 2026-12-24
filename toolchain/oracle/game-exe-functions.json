@@ -2002,6 +2002,13 @@
       "purpose": "the exact thirteen NOP bytes separating polygon transfer from ambient-data transfer at 00429200"
     },
     {
+      "name": "ReadWriteMapAmbientData_429200",
+      "address": "0x00429200",
+      "size": 190,
+      "sha256": "3181550668b7dcbb6099776fe1ab60afefd7678cb2cfd5d63ae6f8bf6f593259",
+      "purpose": "Transfers the version and three ambient color DWORDs. On load, publishes the color to the shared map state, then sets the renderer when the client or editor flag is set. PE32 file offset 0x029200."
+    },
+    {
       "name": "nox_server_mapRWSecretWalls_4297C0",
       "address": "0x004297C0",
       "size": 570,

@@ -316,7 +316,7 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 		}
 		sectionName := section.name
 		mapLog.Printf("section: %q", sectionName)
-		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName, section.payloadSize)
+		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName, section.payloadSize, nil)
 		if err != nil {
 			return err
 		}
@@ -357,7 +357,7 @@ func closeMapReadStream_4269F0(mapFile *cryptfile.CryptFile) {
 
 // dispatchMapSection_426EA0 calls the transfer function for a case-sensitive
 // section name. GAME.EXE PE32 offset 0x26EA0 closes the file on a handler error.
-func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32) (bool, error) {
+func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32, setRenderAmbient func([3]uint32)) (bool, error) {
 	section, ok := mapSectionByName[sectionName]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", sectionName)
@@ -366,9 +366,12 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 	var transferErr error
 	// The whole-map floor writer can return after the two-byte version.
 	// Respect that payload length so the next section stays intact.
-	if sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2 {
+	switch {
+	case sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2:
 		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile)
-	} else {
+	case sectionName == "AmbientData" && setRenderAmbient != nil:
+		transferErr = legacy.ReadWriteMapAmbientData_429200(mapFile, setRenderAmbient)
+	default:
 		transferErr = section.Transfer(mapFile, region)
 	}
 	if transferErr != nil {
@@ -430,7 +433,7 @@ func readMapSectionWithOverride_426F40(mapFile *cryptfile.CryptFile, sectionName
 
 // readClientMapSections_4AC432 opens the decrypted map stream and dispatches
 // its sections. GAME.EXE PE32 file offset 0xAC432.
-func readClientMapSections_4AC432(mapPath string) error {
+func (c *Client) readClientMapSections_4AC432(mapPath string) error {
 	mapLog.Printf("client reading map: %q", mapPath)
 	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		return err
@@ -452,7 +455,7 @@ func readClientMapSections_4AC432(mapPath string) error {
 			return nil
 		}
 		mapLog.Printf("section: %q", section.name)
-		if err := readClientMapSection_4AC4FA(mapFile, section); err != nil {
+		if err := c.readClientMapSection_4AC4FA(mapFile, section); err != nil {
 			return err
 		}
 	}
@@ -460,7 +463,7 @@ func readClientMapSections_4AC432(mapPath string) error {
 
 // readClientMapSection_4AC4FA uses the client ObjectData reader for both roles.
 // A local host can skip sections it already loaded. GAME.EXE PE32 offset 0xAC4FA.
-func readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, section mapSectionHeader) error {
+func (c *Client) readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, section mapSectionHeader) error {
 	switch {
 	case section.name == clientObjectSectionName_5B1598:
 		return readMapSectionWithOverride_426F40(mapFile, section.name, legacy.ReadClientMapObjectData_4AC610)
@@ -473,7 +476,7 @@ func readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, section mapSectio
 		}
 		return nil
 	default:
-		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize)
+		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize, c.setRenderAmbientColor_4349C0)
 		return err
 	}
 }
@@ -526,7 +529,7 @@ func (c *Client) loadClientMap_4AC2B0(mapFilename string) error {
 	if err := ensureClientMapFile_4AC3B6(mapPath); err != nil {
 		return err
 	}
-	if err := readClientMapSections_4AC432(mapPath); err != nil {
+	if err := c.readClientMapSections_4AC432(mapPath); err != nil {
 		return err
 	}
 	c.refreshClientMapDisplay_4AC584()

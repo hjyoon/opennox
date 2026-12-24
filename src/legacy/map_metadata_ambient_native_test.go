@@ -164,7 +164,7 @@ func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer cf.Close()
-			if err := mapRWAmbientColor(cf); err != nil {
+			if err := Nox_server_mapRWAmbientData_429200(cf, nil); err != nil {
 				t.Fatal(err)
 			}
 			if got := MapAmbientColor_469BB0(); got != color {
@@ -180,7 +180,7 @@ func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeErr := mapRWAmbientColor(cf)
+	writeErr := Nox_server_mapRWAmbientData_429200(cf, nil)
 	closeErr := cf.Close()
 	if writeErr != nil || closeErr != nil {
 		t.Fatalf("ambient section write = %v, close = %v", writeErr, closeErr)

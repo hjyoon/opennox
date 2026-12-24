@@ -152,7 +152,10 @@ func SetMapAmbientColor_469B90(rgb [3]uint32) {
 	*ambientMapColor() = rgb
 }
 
-func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
+// ReadWriteMapAmbientData_429200 transfers the shared map color. A complete
+// read also applies it to the renderer when the client or editor flag is set.
+// GAME.EXE PE32 file offset 0x029200.
+func ReadWriteMapAmbientData_429200(cf *cryptfile.CryptFile, setRenderAmbient func([3]uint32)) error {
 	if cf == nil {
 		return fmt.Errorf("ambient map lighting requires an open crypt file")
 	}
@@ -177,7 +180,7 @@ func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
 	if cf.ReadOnly() {
 		SetMapAmbientColor_469B90(color)
 		if noxflags.HasGame(noxflags.GameClient | noxflags.GameMapEditor) {
-			setRenderLightColor4349C0(&color)
+			setRenderAmbient(color)
 		}
 	}
 	return nil

@@ -80,7 +80,9 @@ func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ *ntype.MapReg
 	if cf == nil {
 		cf = cryptfile.Global()
 	}
-	return mapRWAmbientColor(cf)
+	return ReadWriteMapAmbientData_429200(cf, func(color [3]uint32) {
+		setRenderLightColor4349C0(&color)
+	})
 }
 
 func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {

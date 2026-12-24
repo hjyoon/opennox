@@ -40,5 +40,5 @@ func sub_469FA0() C.int {
 
 //export nox_server_mapRWAmbientData_429200
 func nox_server_mapRWAmbientData_429200() C.int {
-	return C.int(bool2int(mapRWAmbientColor(cryptfile.Global()) == nil))
+	return C.int(bool2int(Nox_server_mapRWAmbientData_429200(cryptfile.Global(), nil) == nil))
 }

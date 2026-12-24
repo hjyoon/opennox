@@ -151,7 +151,8 @@ func TestMapReaderRejectsTruncatedSectionLength(t *testing.T) {
 	})
 	t.Run("client", func(t *testing.T) {
 		transferred = false
-		err := readClientMapSections_4AC432(path)
+		c := &Client{}
+		err := c.readClientMapSections_4AC432(path)
 		if !errors.Is(err, io.ErrUnexpectedEOF) || transferred || cryptfile.Global() != nil {
 			t.Fatalf("read = %v, transferred = %t, stream closed = %t", err, transferred, cryptfile.Global() == nil)
 		}
@@ -242,7 +243,8 @@ func TestVersionOnlyFloorMapKeepsFollowingSection(t *testing.T) {
 			})
 			t.Run("independent client", func(t *testing.T) {
 				loadedNext = 0
-				err := readClientMapSections_4AC432(path)
+				c := &Client{}
+				err := c.readClientMapSections_4AC432(path)
 				if (err != nil) != scenario.wantErr || loadedNext != int(bool2int(!scenario.wantErr)) {
 					t.Fatalf("read result: %v, next sections loaded: %d", err, loadedNext)
 				}

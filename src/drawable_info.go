@@ -1,9 +1,10 @@
 package opennox
 
 import (
-	"unsafe"
+	"image"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -38,45 +39,40 @@ func (c *clientDrawInfo) Free() {
 }
 
 func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) {
-	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoCanvasSize()
-	vp2.Size = videoCanvasSize()
-	obj := c.info.skull
-	if obj == nil {
-		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningSkull").Index())
-		obj.ObjFlags |= 0x1000000
-		c.info.skull = obj
-	}
-	if obj == nil {
-		return
-	}
-	obj.WorldPosition.X = dr.WorldPosition.X + vp.Screen.Min.X - vp.World.Min.X
-	obj.WorldPosition.Y = dr.WorldPosition.Y + vp.Screen.Min.Y - vp.World.Min.Y - 50
-	obj.CallDraw(&vp2)
+	c.drawSpinningStatus_4B87B3(vp, nil, dr, &c.info.skull, "SpinningSkull")
 }
 
 func (c *Client) DrawSpinningCrown(vp *noxrender.Viewport, dr *client.Drawable) {
-	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoCanvasSize()
-	vp2.Size = videoCanvasSize()
-	obj := c.info.crown
-	if obj == nil {
-		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningCrown").Index())
-		obj.ObjFlags |= 0x1000000
-		c.info.crown = obj
+	c.drawSpinningStatus_4B87B3(vp, nil, dr, &c.info.crown, "SpinningCrown")
+}
+
+func canvasOverlayViewport_4B835D() noxrender.Viewport {
+	size := videoCanvasSize()
+	return noxrender.Viewport{Screen: image.Rectangle{Max: size}, Size: size}
+}
+
+func carriedOverlayPosition_4B83E7(vp *noxrender.Viewport, worldPos image.Point, dx, dy int32) image.Point {
+	screenPos := vp.ToScreenPos(worldPos)
+	return image.Pt(int(int32(screenPos.X)+dx), int(int32(screenPos.Y)+dy))
+}
+
+func (c *Client) drawSpinningStatus_4B87B3(vp, drawViewport *noxrender.Viewport, dr *client.Drawable, cached **client.Drawable, thingID string) {
+	if drawViewport == nil {
+		// Player overlays use a temporary viewport for the whole game canvas.
+		canvas := canvasOverlayViewport_4B835D()
+		drawViewport = &canvas
 	}
-	if obj == nil {
-		return
+	if *cached == nil {
+		*cached = c.NewDrawableForThing_45A240(c.Things.TypeByID(thingID).Index())
+		(*cached).ObjFlags |= object.FlagEnabled
 	}
-	obj.WorldPosition.X = dr.WorldPosition.X - vp.World.Min.X + vp.Screen.Min.X
-	obj.WorldPosition.Y = dr.WorldPosition.Y - vp.World.Min.Y + vp.Screen.Min.Y - 50
-	obj.CallDraw(&vp2)
+	obj := *cached
+	obj.WorldPosition = carriedOverlayPosition_4B83E7(vp, dr.WorldPosition, 0, -50)
+	obj.CallDraw(drawViewport)
 }
 
 func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons *server.EquipWeaponData) {
-	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoCanvasSize()
-	vp2.Size = videoCanvasSize()
+	canvas := canvasOverlayViewport_4B835D()
 	obj := c.info.flag
 	if obj == nil {
 		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("Flag").Index())
@@ -89,14 +85,13 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 		for i := range weapons {
 			flagEntry := &weapons[i]
 			if flagEntry.AppearanceBit == 1 {
-				obj.Union = *(*client.DrawableUnion)(unsafe.Pointer(&flagEntry.ModifierEffects))
+				obj.CopyCarriedFlagAppearance_4B83DC(flagEntry)
 				break
 			}
 		}
 	}
-	obj.WorldPosition.X = dr.WorldPosition.X - vp.World.Min.X + vp.Screen.Min.X + 15
-	obj.WorldPosition.Y = dr.WorldPosition.Y - vp.World.Min.Y + vp.Screen.Min.Y - 25
-	obj.CallDraw(&vp2)
+	obj.WorldPosition = carriedOverlayPosition_4B83E7(vp, dr.WorldPosition, 15, -25)
+	obj.CallDraw(&canvas)
 }
 
 func (c *Client) flashingSpriteMaterial() uint32 {
@@ -132,10 +127,14 @@ func (c *Client) setSpriteBodyMaterials(drawable *client.Drawable, poisoned bool
 }
 
 func (c *Client) DrawEnchantsTop(vp *noxrender.Viewport, dr *client.Drawable) {
+	c.drawEnchantsTop(vp, nil, dr)
+}
+
+func (c *Client) drawEnchantsTop(vp, drawViewport *noxrender.Viewport, dr *client.Drawable) {
 	if dr.HasEnchant(server.ENCHANT_DEATH) {
-		c.DrawSpinningSkull(vp, dr)
+		c.drawSpinningStatus_4B87B3(vp, drawViewport, dr, &c.info.skull, "SpinningSkull")
 	}
 	if dr.HasEnchant(server.ENCHANT_CROWN) {
-		c.DrawSpinningCrown(vp, dr)
+		c.drawSpinningStatus_4B87B3(vp, drawViewport, dr, &c.info.crown, "SpinningCrown")
 	}
 }

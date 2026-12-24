@@ -5,12 +5,14 @@ package opennox
 import (
 	"encoding/json"
 	"image"
+	"math"
 	"os"
 	"slices"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
@@ -26,6 +28,46 @@ var topEffectOriginalDrawToken byte
 
 func init() {
 	client.RegisterDraw("TopEffectOriginalTest", unsafe.Pointer(&topEffectOriginalDrawToken), client.DrawDataNone, nil)
+}
+
+func TestCarriedFlagDrawKeepsOriginalPositionAndPayload(t *testing.T) {
+	const appearanceWord = 0x1375bde4
+	previousSize := videoCanvasSize()
+	t.Cleanup(func() { setVideoCanvasSize(previousSize) })
+	setVideoCanvasSize(image.Pt(768, 672))
+	callback := unsafe.Pointer(&topEffectOriginalDrawToken)
+	t.Cleanup(func() { client.BindDrawGo(callback, nil) })
+	flag := &client.Drawable{ObjClass: object.ClassFlag, DrawFuncPtr: callback}
+	cl := &Client{info: clientDrawInfo{flag: flag}}
+	vp := &noxrender.Viewport{Screen: image.Rectangle{Min: image.Pt(-1, 1)}}
+	carrier := &client.Drawable{WorldPosition: image.Pt(2048, math.MinInt32+1)}
+	var effects [4]byte
+	modifiers := [4]unsafe.Pointer{unsafe.Pointer(&effects[0]), unsafe.Pointer(&effects[1]), unsafe.Pointer(&effects[2])}
+	var weapons server.EquipWeaponData
+	weapons[7] = server.EquipmentData{AppearanceBit: 1, ModifierEffects: modifiers, TrailingWord: appearanceWord}
+	weapons[18] = server.EquipmentData{AppearanceBit: 1, ModifierEffects: [4]unsafe.Pointer{unsafe.Pointer(&effects[3])}}
+
+	calls := 0
+	client.BindDrawGo(callback, func(canvas *noxrender.Viewport, drawn *client.Drawable) int32 {
+		calls++
+		if drawn != flag || drawn.Pos() != image.Pt(2062, math.MaxInt32-22) ||
+			canvas.Screen != image.Rect(0, 0, 768, 672) || canvas.World.Min != (image.Point{}) || canvas.Size != image.Pt(768, 672) {
+			t.Errorf("flag draw at %v with viewport %+v", drawn.Pos(), canvas)
+		}
+		item := drawn.UnionItem()
+		gotModifiers := [4]unsafe.Pointer{item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment}
+		gotWord := uint32(uint16(item.CurrentCharges)) | uint32(uint16(item.MaxCharges))<<16
+		if gotModifiers != modifiers || gotWord != appearanceWord {
+			t.Errorf("flag payload %v and %#x, want %v and %#x", gotModifiers, gotWord, modifiers, appearanceWord)
+		}
+		return 1
+	})
+	cl.DrawFlagOn(vp, carrier, &weapons)
+	clear(weapons[:])
+	cl.DrawFlagOn(vp, carrier, &weapons)
+	if calls != 2 {
+		t.Fatalf("flag draw count %d, want 2", calls)
+	}
 }
 
 func TestMonsterAndNPCTopEffectsMatchGAMEEXE(t *testing.T) {
@@ -143,7 +185,10 @@ func TestMonsterAndNPCTopEffectsMatchGAMEEXE(t *testing.T) {
 			subject.Buffs = tc.Buffs
 			monsterData.Anim[0].FrameCount, playerData.Anim[0].Base.FrameCount = tc.Frames, tc.Frames
 			var events []string
-			client.BindDrawGo(callback, func(_ *noxrender.Viewport, effect *client.Drawable) int32 {
+			client.BindDrawGo(callback, func(effectViewport *noxrender.Viewport, effect *client.Drawable) int32 {
+				if effectViewport != viewport {
+					t.Error("NPC effect did not use the active game viewport returned by 00437250")
+				}
 				if effect.Pos() != image.Pt(57, 61) || sample(96) != 0 {
 					t.Errorf("effect position or ordering: pos=%v, health background=%#x", effect.Pos(), sample(96))
 				}

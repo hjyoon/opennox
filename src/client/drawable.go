@@ -885,7 +885,23 @@ func (s *Drawable) UnionItem() *DrawableUnionItem {
 	if !s.Class().HasAny(object.ClassFlag | object.ClassArmor | object.ClassWeapon | object.ClassWand) {
 		panic("not an item")
 	}
+	return s.itemPayload()
+}
+
+func (s *Drawable) itemPayload() *DrawableUnionItem {
 	return (*DrawableUnionItem)(unsafe.Pointer(&s.Union))
+}
+
+// CopyCarriedFlagAppearance_4B83DC copies the four modifier references and
+// the trailing DWORD that GAME.EXE copies to the flag drawable.
+func (s *Drawable) CopyCarriedFlagAppearance_4B83DC(equipment *server.EquipmentData) {
+	item := s.itemPayload()
+	item.EffectivenessModifier = equipment.ModifierEffects[0]
+	item.MaterialModifier = equipment.ModifierEffects[1]
+	item.FirstEnchantment = equipment.ModifierEffects[2]
+	item.SecondEnchantment = equipment.ModifierEffects[3]
+	item.CurrentCharges = int16(equipment.TrailingWord)
+	item.MaxCharges = int16(equipment.TrailingWord >> 16)
 }
 
 func (s *Drawable) UnionMonster() *DrawableUnionMonster {

@@ -58,8 +58,8 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		team = c.Server.Teams.ByID(membership.ID)
 	}
 	c.DrawObjectName(vp, dr, team, "")
-	// GAME.EXE 004B92F3 draws the NPC's head effects before its ally health bar.
-	c.DrawEnchantsTop(vp, dr)
+	// GAME.EXE 004B9366 and 004B93E2 use the active game viewport for NPC effects.
+	c.drawEnchantsTop(vp, c.Viewport(), dr)
 	c.DrawMonsterHP(vp, dr)
 	// GAME.EXE 4B9442 resets slots 0..5 only after the top effects and HP.
 	legacy.ResetSpriteMaterials_4A9A10(c.r.Data())

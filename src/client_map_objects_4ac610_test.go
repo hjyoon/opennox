@@ -101,6 +101,19 @@ func testLegacyMapObjectPayload() []byte {
 	return payload
 }
 
+func testExtendedMapObjectPayload(teamID byte) []byte {
+	payload := binary.LittleEndian.AppendUint16(nil, 61)    // Object version.
+	payload = binary.LittleEndian.AppendUint16(payload, 61) // Base version.
+	for _, word := range [...]uint32{testMapObjectNetCode, 0, math.Float32bits(72), math.Float32bits(98)} {
+		payload = binary.LittleEndian.AppendUint32(payload, word)
+	}
+	payload = append(payload, 1)                           // Extended fields present.
+	payload = binary.LittleEndian.AppendUint32(payload, 0) // Flags.
+	payload = append(payload, 0, teamID, 0)                // Name length, team ID, inventory count.
+	payload = binary.LittleEndian.AppendUint16(payload, 0) // Owned count.
+	return binary.LittleEndian.AppendUint32(payload, 0)    // Extended status.
+}
+
 func writeClientMapObjectTestMap(t *testing.T, mapThing string, payload []byte) string {
 	t.Helper()
 	mapPath := filepath.Join(t.TempDir(), "probe.map")
@@ -204,17 +217,7 @@ func TestClientMapSpecialTypesFollowThingTable_4AC6E0(t *testing.T) {
 	plate = binary.LittleEndian.AppendUint32(plate, plateHeight)
 	plateMap := writeClientMapObjectTestMap(t, "PressurePlate", plate)
 
-	marker := binary.LittleEndian.AppendUint16(nil, 61)   // Object version.
-	marker = binary.LittleEndian.AppendUint16(marker, 61) // Base version.
-	for _, word := range [...]uint32{testMapObjectNetCode, 0, math.Float32bits(72), math.Float32bits(98)} {
-		marker = binary.LittleEndian.AppendUint32(marker, word)
-	}
-	marker = append(marker, 1)                           // Extended fields present.
-	marker = binary.LittleEndian.AppendUint32(marker, 0) // Flags.
-	marker = append(marker, 0, 1, 0)                     // Name length, team ID, inventory count.
-	marker = binary.LittleEndian.AppendUint16(marker, 0) // Owned count.
-	marker = binary.LittleEndian.AppendUint32(marker, 0) // Extended status.
-	markerMap := writeClientMapObjectTestMap(t, "FlagMarker", marker)
+	markerMap := writeClientMapObjectTestMap(t, "FlagMarker", testExtendedMapObjectPayload(1))
 
 	checkTypes := func(t *testing.T, c *Client) {
 		t.Helper()

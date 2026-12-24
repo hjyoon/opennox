@@ -232,7 +232,7 @@ func TestWallAttachObserverControls410390(t *testing.T) {
 				counts[site]++
 				if site == 0x4103a0 {
 					// The handled lookup still uses the actual production helper.
-					return wallAttachNativeServiceDefault410390(site, args), true
+					return wallAttachNativeServiceDefault410390(nil, site, args), true
 				}
 				if site == 0x4103e3 || site == 0x4103fa {
 					wall := srv.Walls.GetWallAtGridRaw(grid)

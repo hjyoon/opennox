@@ -308,6 +308,13 @@
       "purpose": "Collapses spaces within CSF text, trims them at line boundaries, preserves LF and TAB, and stops at the first UTF-16 zero. PE32 file offset 0x00FB60."
     },
     {
+      "name": "attachMapDrawableToWall_410390",
+      "address": "0x00410390",
+      "size": 145,
+      "sha256": "f6b32c730d30f1e44fb6f4f81ec949c2f4e2cc024c684fb2f8ed469eee3f8b41",
+      "purpose": "Finds or creates the door grid wall, attaches the drawable, sets the door flag, and writes the active polygon's audio zone with one as the fallback. PE32 file offset 0x010390."
+    },
+    {
       "name": "markBreakableWallBrokenByID_410520",
       "address": "0x00410520",
       "size": 45,

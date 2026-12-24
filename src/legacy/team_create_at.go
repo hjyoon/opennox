@@ -4,6 +4,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -24,16 +25,15 @@ func Nox_xxx_createAtImpl_4191D0(id server.TeamID, value *server.ObjectTeam, act
 
 func createTeamAt4191D0(id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
 	world := GetServer().S()
-	world.TeamCreateAtImpl4191D0(id, value, active, code, flags, teamCreateAtRuntimeNative4191D0(world))
+	world.TeamCreateAtImpl4191D0(id, value, active, code, flags, teamCreateAtRuntimeNative4191D0(world, nil))
 }
 
-func teamMemberJoined(team *server.Team, player *server.Player) {
+func teamMemberJoined(world *server.Server, team *server.Team, player *server.Player) {
 	if player == nil {
 		return
 	}
 	const source = `C:\NoxPost\src\common\System\team.c`
 	var text [128]uint16
-	world := GetServer().S()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		format := world.OriginalLocalizedText_40F1D0("GeneralPrint:PlayerJoinQuest", source)
 		FormatWideStringNotice_40202F(text[:], format, player.NameFinal[:])
@@ -50,7 +50,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 		return
 	}
 	unit := world.ObjectFromNetCode4ECCB0(code)
-	player := lookupPlayerByNetCode417040(code)
+	player := world.Players.ByNetCode_417040(code)
 	if player != nil {
 		if noxflags.HasGame(noxflags.GameClanLadder) {
 			updateStatsPlayerByte(player, 1, 600152)
@@ -63,7 +63,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 					unitMovePoint4E7010(unit, &position)
 				}
 			}
-			teamMemberJoined(team, lookupPlayerByNetCode417040(code))
+			teamMemberJoined(world, team, world.Players.ByNetCode_417040(code))
 		}
 	}
 	if active != 0 && unit != nil && (player != nil || unit.TypeInd == gameBall) {
@@ -73,7 +73,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 	}
 }
 
-func teamCreateAtRuntimeNative4191D0(world *server.Server) server.TeamCreateAtRuntime4191D0 {
+func teamCreateAtRuntimeNative4191D0(world *server.Server, receiving *client.Client) server.TeamCreateAtRuntime4191D0 {
 	return server.TeamCreateAtRuntime4191D0{
 		ClientNetCode:   clientPlayerNetCode,
 		SelectLocalTeam: selectTeamHUD,
@@ -82,12 +82,18 @@ func teamCreateAtRuntimeNative4191D0(world *server.Server) server.TeamCreateAtRu
 				teamHostAfterAttach(world, team, active, code, flags, gameBall)
 				return
 			}
-			if GetClient == nil || GetClient() == nil {
+			front := receiving
+			if front == nil && GetClient != nil {
+				if activeClient := GetClient(); activeClient != nil {
+					front = activeClient.Cli()
+				}
+			}
+			if front == nil {
 				return
 			}
-			drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code)))
+			drawable := front.Objs.ByNetCodeDynamic(int(int32(code)))
 			if drawable != nil && drawable.ObjClass.Has(object.ClassPlayer) {
-				teamMemberJoined(team, lookupPlayerByNetCode417040(code))
+				teamMemberJoined(world, team, world.Players.ByNetCode_417040(code))
 			}
 		},
 	}

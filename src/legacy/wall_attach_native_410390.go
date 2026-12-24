@@ -177,17 +177,21 @@ func wallAttachNativeWritePointer410390(site uint32, field int, base unsafe.Poin
 	runtime.KeepAlive(value)
 }
 
-func wallAttachNativeService410390(site uint32, args ...wallAttachNativeArg410390) wallAttachNativeReply410390 {
+func wallAttachNativeService410390(world *server.Server, site uint32, args ...wallAttachNativeArg410390) wallAttachNativeReply410390 {
 	defer func() { runtime.KeepAlive(args) }()
 	if observer := wallAttachNativeObserverCurrent410390(); observer != nil && observer.Service != nil {
 		if reply, handled := observer.Service(site, args); handled {
 			return reply
 		}
 	}
-	return wallAttachNativeServiceDefault410390(site, args)
+	return wallAttachNativeServiceDefault410390(world, site, args)
 }
 
 func attachDrawableToWall_410390(drawable unsafe.Pointer, wallX, wallY int32) unsafe.Pointer {
+	return attachMapDrawableToWall_410390(nil, drawable, wallX, wallY)
+}
+
+func attachMapDrawableToWall_410390(world *server.Server, drawable unsafe.Pointer, wallX, wallY int32) unsafe.Pointer {
 	var wall, polygon unsafe.Pointer
 	var worldPosition [2]int32
 	defer func() {
@@ -197,9 +201,9 @@ func attachDrawableToWall_410390(drawable unsafe.Pointer, wallX, wallY int32) un
 		runtime.KeepAlive(&worldPosition)
 	}()
 	word := func(value int32) wallAttachNativeArg410390 { return wallAttachNativeArg410390{Word: uint32(value)} }
-	wall = wallAttachNativeService410390(0x4103a0, word(wallX), word(wallY)).Pointer
+	wall = wallAttachNativeService410390(world, 0x4103a0, word(wallX), word(wallY)).Pointer
 	if wall == nil {
-		wall = wallAttachNativeService410390(0x4103b0, word(wallX), word(wallY)).Pointer
+		wall = wallAttachNativeService410390(world, 0x4103b0, word(wallX), word(wallY)).Pointer
 	}
 	if wall == nil {
 		return nil
@@ -214,9 +218,9 @@ func attachDrawableToWall_410390(drawable unsafe.Pointer, wallX, wallY int32) un
 	wallAttachNativeWriteScalar410390(0x4103dc, 5, positionPointer, 4, 4, uint32(int32(worldY)))
 	wallAttachNativeWriteScalar410390(0x4103e0, 3, wall, offsets[2], 1, uint32(flags|0x10))
 	point := wallAttachNativeArg410390{Pointer: positionPointer, IsPointer: true}
-	polygon = wallAttachNativeService410390(0x4103e3, point, word(0)).Pointer
+	polygon = wallAttachNativeService410390(world, 0x4103e3, point, word(0)).Pointer
 	if polygon == nil {
-		polygon = wallAttachNativeService410390(0x4103fa, point, wallAttachNativeArg410390{Word: 0x41200000}, word(0)).Pointer
+		polygon = wallAttachNativeService410390(world, 0x4103fa, point, wallAttachNativeArg410390{Word: 0x41200000}, word(0)).Pointer
 	}
 	if polygon != nil {
 		audioZone := wallAttachNativeReadByte410390(0x410406, 6, polygon, 130)

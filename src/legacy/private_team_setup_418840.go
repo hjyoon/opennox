@@ -46,7 +46,7 @@ func nox_xxx_unused_418840() C.int {
 			}
 			if player.PrivateTeamID != 0 && player.PrivateTeamID == uint32(record.id) {
 				id := (*server.Team)(record.team).ID()
-				world.TeamCreateAtImpl4191D0(id, &unit.TeamVal, 1, unit.NetCode, 0, teamCreateAtRuntimeNative4191D0(world))
+				world.TeamCreateAtImpl4191D0(id, &unit.TeamVal, 1, unit.NetCode, 0, teamCreateAtRuntimeNative4191D0(world, nil))
 			}
 		}
 	}

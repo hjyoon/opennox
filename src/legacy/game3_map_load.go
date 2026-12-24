@@ -80,7 +80,9 @@ func clientMapObjectRuntime(file *cryptfile.CryptFile, receiving Client) clientM
 		markLoadError:   func() { receiving.Cli().MarkDrawableLoadError_4356E0() },
 		typeIndexByName: func(name string) uint32 { return uint32(receiving.Cli().Things.IndByID(name)) },
 		linkTeam: func(drawable *client.Drawable) {
-			Nox_xxx_createAtImpl_4191D0(drawable.TeamVal.ID, &drawable.TeamVal, 0, int(drawable.NetCode32), 0)
+			front := receiving.Cli()
+			world := front.Server
+			world.TeamCreateAtImpl4191D0(drawable.TeamVal.ID, &drawable.TeamVal, 0, drawable.NetCode32, 0, teamCreateAtRuntimeNative4191D0(world, front))
 		},
 		findModifier: func(name string) unsafe.Pointer {
 			modifiers := &receiving.Cli().Server.Modif
@@ -96,7 +98,7 @@ func clientMapObjectRuntime(file *cryptfile.CryptFile, receiving Client) clientM
 		},
 		truncatePosition: server.X87TruncateSignedDWORD419A70,
 		attachToWall: func(drawable *client.Drawable, wallX, wallY int32) {
-			attachDrawableToWall_410390(drawable.C(), wallX, wallY)
+			attachMapDrawableToWall_410390(receiving.Cli().Server, drawable.C(), wallX, wallY)
 		},
 		markOnMinimap: func(drawable *client.Drawable) {
 			receiving.Cli().Objs.AddMinimapMarkerReasons_459DD0(drawable, ntype.MinimapMarkerObject)

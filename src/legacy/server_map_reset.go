@@ -70,12 +70,11 @@ func resetMapPolygonStorage() *mapPolygonVertexRemap {
 func ResetMapFloorTiles_4D14DD() {
 	floorCache.valid = false
 	const emptyTileIndex_4D14DF = 255
-	tileCount := int(worldTileCapacity411160())
-	floorRows := unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.floorTileRows_85B7C0), tileCount)
-	for column := range tileCount {
-		columnOffset := uintptr(column) * unsafe.Sizeof(worldTileCell411160{})
-		for _, rowStart := range floorRows {
-			tile := (*worldTileCell411160)(unsafe.Add(unsafe.Pointer(rowStart), columnOffset))
+	grid := liveFloorMapGrid()[:worldTileCapacity]
+	// The original advances through columns at the same row before moving down.
+	for row := range grid {
+		for _, column := range grid {
+			tile := worldTileCellInRow(unsafe.Pointer(column), int32(row))
 			tile.LayerFlags = 0
 			tile.upper.TileIndex = emptyTileIndex_4D14DF
 			tile.lower.TileIndex = emptyTileIndex_4D14DF

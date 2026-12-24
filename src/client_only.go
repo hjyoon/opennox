@@ -49,7 +49,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	c.DeleteAllDrawables_45A5E0(preservePlayers)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.Walls.Reset()
-		legacy.Nox_xxx_mapSwitchLevel_4D12E0_tileFree()
+		legacy.ResetMapFloorTiles_4D14DD()
 	}
 }
 

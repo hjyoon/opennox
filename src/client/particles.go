@@ -4,7 +4,10 @@ import (
 	"image"
 	"image/color"
 
+	noxcolor "github.com/opennox/libs/color"
+
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -14,13 +17,19 @@ const tiltedProtectionOrbitRadius_474C44 float32 = 0.70709997
 
 // drawProtectParticle_474DD0 draws a protection particle and its tail.
 // GAME.EXE PE32 file offset 0x074DD0.
-func (c *Client) drawProtectParticle_474DD0(viewport *noxrender.Viewport, particleWorld, tailWorld image.Point, glowColor, tailColor color.Color) {
+func (c *Client) drawProtectParticle_474DD0(viewport *noxrender.Viewport, particleWorld, tailWorld image.Point, glowColor, tailColor uint32) {
 	particleScreen := viewport.ToScreenPos(particleWorld)
-	tailScreen := viewport.ToScreenPos(tailWorld)
+	particleScreen = image.Pt(int(int32(particleScreen.X)), int(int32(particleScreen.Y)))
 
-	c.r.DrawGlow_4B6720(particleScreen, glowColor, 10, 12)
-	c.r.DrawPoint(particleScreen, 3, tailColor)
-	c.r.DrawLine(particleScreen, tailScreen, tailColor)
+	c.r.DrawGlow_4B6720(particleScreen, noxcolor.RGBA5551(glowColor), 10, 12)
+	c.r.Data().SetColor2Packed(tailColor)
+	c.r.DrawPointPacked(particleScreen, 3, tailColor)
+	c.r.AddPoint(particleScreen)
+	tailScreen := viewport.ToScreenPos(tailWorld)
+	tailScreen = image.Pt(int(int32(tailScreen.X)), int(int32(tailScreen.Y)))
+	c.r.AddPoint(tailScreen)
+	c.r.Data().SetColor2Packed(tailColor)
+	c.r.DrawLineFromPointsPacked(tailColor)
 }
 
 func (c *Client) DrawProtectEffectDefault(viewport *noxrender.Viewport, center image.Point, drawable *Drawable, phase, effect int, glowColor, tailColor color.Color, back bool) {
@@ -31,8 +40,8 @@ func (c *Client) DrawProtectEffectDefault(viewport *noxrender.Viewport, center i
 		Phase:     phase,
 		Radius:    1.0,
 		TailLeng:  6,
-		GlowColor: glowColor,
-		TailColor: tailColor,
+		GlowColor: noxcolor.ToRGBA5551Color(glowColor).Color32(),
+		TailColor: noxcolor.ToRGBA5551Color(tailColor).Color32(),
 	}
 	switch effect {
 	case 1:
@@ -53,16 +62,16 @@ type ProtectEffect struct {
 	Angle     int
 	Phase     int
 	TailLeng  int
-	GlowColor color.Color
-	TailColor color.Color
+	GlowColor uint32
+	TailColor uint32
 }
 
 // protectionOrbitWorldPoint_474C58 adds the center before the binary32 store
 // and signed X87 truncation. GAME.EXE PE32 file offset 0x074C58.
 func protectionOrbitWorldPoint_474C58(center image.Point, angle uint8, radius float32) image.Point {
-	direction := protectionOrbitDirections_5B5E58[angle]
-	x := legacycrt.Add53TowardZero(float64(int32(center.X)), float64(2*direction.X)*float64(radius))
-	y := legacycrt.Add53TowardZero(float64(int32(center.Y)), float64(2*direction.Y)*float64(radius))
+	dx, dy := blobdata.Direction16_5B5E58(angle)
+	x := legacycrt.Add53TowardZero(float64(int32(center.X)), float64(2*dx)*float64(radius))
+	y := legacycrt.Add53TowardZero(float64(int32(center.Y)), float64(2*dy)*float64(radius))
 	return image.Pt(
 		int(server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(x))),
 		int(server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(y))),
@@ -77,7 +86,8 @@ func protectionOrbitSegment_474D04(center image.Point, elevation int, angle uint
 		return image.Point{}, image.Point{}, false
 	}
 	tail = protectionOrbitWorldPoint_474C58(center, angle-uint8(opts.TailLeng), opts.Radius)
-	verticalOffset := int32(opts.Angle) * (int32(center.X) - int32(particle.X)) / int32(2*protectionOrbitDirections_5B5E58[0].X)
+	directionX, _ := blobdata.Direction16_5B5E58(0)
+	verticalOffset := int32(opts.Angle) * (int32(center.X) - int32(particle.X)) / (2 * directionX)
 	verticalOffset -= int32(opts.Height + elevation)
 	particle.Y = int(int32(particle.Y) + verticalOffset)
 	tail.Y = int(int32(tail.Y) + verticalOffset)
@@ -96,41 +106,4 @@ func (c *Client) drawProtectionOrbit_474BE0(viewport *noxrender.Viewport, center
 			c.drawProtectParticle_474DD0(viewport, particle, tail, opts.GlowColor, opts.TailColor)
 		}
 	}
-}
-
-// protectionOrbitDirections_5B5E58 holds the original 256 direction pairs
-// at radius 16. GAME.EXE PE32 file offset 0x1B5E58.
-var protectionOrbitDirections_5B5E58 = [...]image.Point{
-	{16, 0}, {16, 0}, {16, 1}, {16, 1}, {16, 2}, {16, 2}, {16, 2}, {16, 3},
-	{16, 3}, {16, 4}, {16, 4}, {15, 4}, {15, 5}, {15, 5}, {15, 5}, {15, 6},
-	{15, 6}, {15, 6}, {14, 7}, {14, 7}, {14, 8}, {14, 8}, {14, 8}, {14, 9},
-	{13, 9}, {13, 9}, {13, 10}, {13, 10}, {12, 10}, {12, 10}, {12, 11}, {12, 11},
-	{11, 11}, {11, 12}, {11, 12}, {10, 12}, {10, 12}, {10, 13}, {10, 13}, {9, 13},
-	{9, 13}, {9, 14}, {8, 14}, {8, 14}, {8, 14}, {7, 14}, {7, 14}, {6, 15},
-	{6, 15}, {6, 15}, {5, 15}, {5, 15}, {5, 15}, {4, 15}, {4, 16}, {4, 16},
-	{3, 16}, {3, 16}, {2, 16}, {2, 16}, {2, 16}, {1, 16}, {1, 16}, {0, 16},
-	{0, 16}, {0, 16}, {0, 16}, {0, 16}, {-1, 16}, {-1, 16}, {-1, 16}, {-2, 16},
-	{-2, 16}, {-3, 16}, {-3, 16}, {-3, 15}, {-4, 15}, {-4, 15}, {-4, 15}, {-5, 15},
-	{-5, 15}, {-5, 15}, {-6, 14}, {-6, 14}, {-7, 14}, {-7, 14}, {-7, 14}, {-8, 14},
-	{-8, 13}, {-8, 13}, {-9, 13}, {-9, 13}, {-9, 12}, {-9, 12}, {-10, 12}, {-10, 12},
-	{-10, 11}, {-11, 11}, {-11, 11}, {-11, 10}, {-11, 10}, {-12, 10}, {-12, 10}, {-12, 9},
-	{-12, 9}, {-13, 9}, {-13, 8}, {-13, 8}, {-13, 8}, {-13, 7}, {-13, 7}, {-14, 6},
-	{-14, 6}, {-14, 6}, {-14, 5}, {-14, 5}, {-14, 5}, {-14, 4}, {-15, 4}, {-15, 4},
-	{-15, 3}, {-15, 3}, {-15, 2}, {-15, 2}, {-15, 2}, {-15, 1}, {-15, 1}, {-15, 0},
-	{-15, 0}, {-15, 0}, {-15, 0}, {-15, 0}, {-15, -1}, {-15, -1}, {-15, -1}, {-15, -2},
-	{-15, -2}, {-15, -3}, {-15, -3}, {-14, -3}, {-14, -4}, {-14, -4}, {-14, -4}, {-14, -5},
-	{-14, -5}, {-14, -5}, {-13, -6}, {-13, -6}, {-13, -7}, {-13, -7}, {-13, -7}, {-13, -8},
-	{-12, -8}, {-12, -8}, {-12, -9}, {-12, -9}, {-11, -9}, {-11, -9}, {-11, -10}, {-11, -10},
-	{-10, -10}, {-10, -11}, {-10, -11}, {-9, -11}, {-9, -11}, {-9, -12}, {-9, -12}, {-8, -12},
-	{-8, -12}, {-8, -13}, {-7, -13}, {-7, -13}, {-7, -13}, {-6, -13}, {-6, -13}, {-5, -14},
-	{-5, -14}, {-5, -14}, {-4, -14}, {-4, -14}, {-4, -14}, {-3, -14}, {-3, -15}, {-3, -15},
-	{-2, -15}, {-2, -15}, {-1, -15}, {-1, -15}, {-1, -15}, {0, -15}, {0, -15}, {0, -15},
-	{0, -15}, {0, -15}, {1, -15}, {1, -15}, {2, -15}, {2, -15}, {2, -15}, {3, -15},
-	{3, -15}, {4, -15}, {4, -15}, {4, -14}, {5, -14}, {5, -14}, {5, -14}, {6, -14},
-	{6, -14}, {6, -14}, {7, -13}, {7, -13}, {8, -13}, {8, -13}, {8, -13}, {9, -13},
-	{9, -12}, {9, -12}, {10, -12}, {10, -12}, {10, -11}, {10, -11}, {11, -11}, {11, -11},
-	{11, -10}, {12, -10}, {12, -10}, {12, -9}, {12, -9}, {13, -9}, {13, -9}, {13, -8},
-	{13, -8}, {14, -8}, {14, -7}, {14, -7}, {14, -7}, {14, -6}, {14, -6}, {15, -5},
-	{15, -5}, {15, -5}, {15, -4}, {15, -4}, {15, -4}, {15, -3}, {16, -3}, {16, -3},
-	{16, -2}, {16, -2}, {16, -1}, {16, -1}, {16, -1}, {16, 0}, {16, 0}, {16, 0},
 }

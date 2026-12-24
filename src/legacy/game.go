@@ -282,10 +282,13 @@ func nox_xxx_mapCheck_537110(observer, target *nox_object_t) int32 {
 
 //export sub_497180
 func sub_497180(firstSegment, secondSegment *C.float4, outIntersection *C.float2) int32 {
-	out := (*types.Pointf)(unsafe.Pointer(outIntersection))
 	intersection, ok := server.IntersectLines(*(*types.Rectf)(unsafe.Pointer(firstSegment)), *(*types.Rectf)(unsafe.Pointer(secondSegment)))
+	if !ok {
+		return 0
+	}
+	out := (*types.Pointf)(unsafe.Pointer(outIntersection))
 	*out = intersection
-	return int32(bool2int(ok))
+	return 1
 }
 
 //export sub_427980

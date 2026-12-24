@@ -469,7 +469,13 @@ func intersectOverlappingLines_4278B0(first, second types.Rectf) (types.Pointf, 
 	storedDeterminant := float64(legacycrt.Float32TowardZero(determinant))
 	coordinate := func(start float32, delta float64) float32 {
 		offset := legacycrt.Div53TowardZero(storedNumerator*delta, storedDeterminant)
-		return legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(start), offset))
+		value := legacycrt.Add53TowardZero(float64(start), offset)
+		if math.IsNaN(value) {
+			// NaN operands fail the determinant test above. An invalid
+			// operation here stores the negative x87 indefinite word.
+			return math.Float32frombits(0xffc00000)
+		}
+		return legacycrt.Float32TowardZero(value)
 	}
 	return types.Pointf{X: coordinate(second.Min.X, secondDX), Y: coordinate(second.Min.Y, secondDY)}, true
 }

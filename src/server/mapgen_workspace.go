@@ -8,6 +8,9 @@ type MapgenWorkspace struct {
 	DecorRecords [][64]byte // GAME.EXE 00526950 builds 64-byte decoration rows.
 	Script       MapgenScriptWorkspace
 	Placement    MapgenPlacementState
+	FloorBrush   MapgenFloorBrushState
+	// GAME.EXE 008341F0 is outside the saved brush and survives its reset.
+	FloorEdgeSelectionActive uint32
 }
 
 type MapgenArchiveEntry struct {
@@ -32,4 +35,15 @@ type MapgenPlacementState struct {
 	NextObjectExtent uint32    // GAME.EXE 0097CB94.
 	WaypointKind     byte      // GAME.EXE 0097CB9C.
 	WaypointAutoLink uint32    // GAME.EXE 0097CBA0.
+}
+
+// MapgenFloorBrushState contains the seven floor editing DWORDs at 0097CB60.
+type MapgenFloorBrushState struct {
+	SelectedTile    uint32 // 0097CB60.
+	VariantMode     uint32 // 0097CB64.
+	SelectedVariant uint32 // 0097CB68.
+	BrushMode       uint32 // 0097CB6C.
+	EdgeTile        uint32 // 0097CB70.
+	EdgeVariation   uint32 // 0097CB74.
+	WallRebuildMode uint32 // 0097CB78.
 }

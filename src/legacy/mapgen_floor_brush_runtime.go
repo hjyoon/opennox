@@ -9,6 +9,10 @@ func mapgenFloorCellState(column, row int32) *worldTileCell411160 {
 	return mapgenFloorCellForWorld(activeFloorWorld(), column, row)
 }
 
+func (editor mapgenFloorEditor) cell(column, row int32) *worldTileCell411160 {
+	return mapgenFloorCellForWorld(editor.world, column, row)
+}
+
 func mapgenFloorCellForWorld(world *server.Server, column, row int32) *worldTileCell411160 {
 	if world != nil {
 		return &world.Floor.Columns()[column][row]
@@ -28,7 +32,7 @@ func mapgenFloorLayerForPaint(cell *worldTileCell411160, layer int32) mapgenFloo
 	return mapgenFloorPaintLayer{fields: &cell.Upper, subtiles: &cell.UpperEdges}
 }
 
-func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, tiles *server.FloorTileDefinitions, column, row, layer int32) int32 {
+func (editor mapgenFloorEditor) brushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer int32) int32 {
 	if brush.anchorMode != 0 && brush.anchorLayer == 0 {
 		brush.anchorX, brush.anchorY, brush.anchorLayer = column, row, uint8(layer)
 		return 0
@@ -46,7 +50,7 @@ func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, tiles *server.Floor
 			parity = -1
 		}
 	}
-	def := &tiles.Definitions[brush.tileID]
+	def := &floorTileDefinitionsInWorld(editor.world).Definitions[brush.tileID]
 	width, height := int32(def.VariantColumns), int32(def.VariantRows)
 	variantColumn, variantRow := (row+column)%width, (parity+row-column)%height
 	if variantColumn < 0 {
@@ -55,29 +59,29 @@ func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, tiles *server.Floor
 	if variantRow < 0 {
 		variantRow += height
 	}
-	state := mapgenTileState_97CB60()
-	if state.variantMode == 1 {
-		return int32(state.selectedVariant)
+	if editor.brush.VariantMode == 1 {
+		return int32(editor.brush.SelectedVariant)
 	}
 	return variantColumn + variantRow*width
 }
 
 func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
-	return applyMapgenFloorBrushInWorld_51DA70(x, y, brush, layer, merge, activeFloorWorld())
+	return legacyMapgenFloorEditor(activeFloorWorld()).applyBrush_51DA70(x, y, brush, layer, merge)
 }
 
-func applyMapgenFloorBrushInWorld_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32, world *server.Server) int32 {
+func (editor mapgenFloorEditor) applyBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
+	world := editor.world
 	tileIndex, tileVariant := int32(emptyFloorPaintIndex), int32(0)
 	if brush != nil {
 		tileIndex = int32(brush.tileID)
-		tileVariant = mapgenFloorBrushVariant_51DA97(brush, floorTileDefinitionsInWorld(world), x, y, layer)
+		tileVariant = editor.brushVariant_51DA97(brush, x, y, layer)
 	}
 	if layer != floorMapUpperLayer && layer != floorMapLowerLayer {
 		return 0
 	}
 	cell := mapgenFloorCellForWorld(world, x, y)
 	paintLayer := mapgenFloorLayerForPaint(cell, layer)
-	if mapgenTileState_97CB60().brushMode == 1 {
+	if editor.brush.BrushMode == 1 {
 		paint := mapgenFloorSubtilePaint{tileIndex: tileIndex, tileVariant: tileVariant, edgeIndex: emptyFloorPaintIndex}
 		if brush != nil {
 			paint.edgeIndex, paint.edgeVariant = int32(brush.edgeID), int32(brush.edgeVariant)

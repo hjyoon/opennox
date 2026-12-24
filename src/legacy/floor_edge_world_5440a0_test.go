@@ -44,8 +44,9 @@ func TestFloorEdgeVariantUsesItsWorld_5440A0(t *testing.T) {
 	firstTile.VariantCount, secondTile.VariantCount = 70, 64
 	firstTile.VariantColumns, firstTile.VariantRows = 5, 3
 	secondTile.VariantColumns, secondTile.VariantRows = 3, 3
-	if selectMapgenFloorEdgeVariant_5440A0(64, first) != 1 || selectMapgenFloorEdgeVariant_5440A0(64, second) != 0 ||
-		mapgenTileState_97CB60().edgeVariation != 64 {
+	if selectMapgenFloorEdge_544070(0, second) != 1 || selectMapgenFloorEdgeVariant_5440A0(64, first) != 1 ||
+		selectMapgenFloorEdgeVariant_5440A0(64, second) != 0 || first.MapgenWorkspace.FloorBrush.EdgeVariation != 64 ||
+		second.MapgenWorkspace.FloorBrush.EdgeVariation != 0 || floorEditorState.edgeSelectionActive_8341F0 != oldSelection {
 		t.Fatal("the original FLOR overlap did not use the world's variant count")
 	}
 	if floorEdgeSelectorInWorld_411490(first, 64, 3) != 1 || floorEdgeSelectorInWorld_411490(second, 64, 3) != 3 {

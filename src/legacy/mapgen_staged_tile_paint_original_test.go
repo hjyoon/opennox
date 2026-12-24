@@ -142,16 +142,16 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			}
 			game4TilesServiceFactory = func(*server.Server) game4TilesServices {
 				return game4TilesServices{
-					snapshot: func() [72]byte {
+					saveBrush: func() func() {
 						add("snapshot")
 						if test.Mutations&setHeadAfterSnapshot != 0 {
 							mapStaging.tileHead = &tiles[0]
 						}
-						return state
-					},
-					restore: func(saved *[72]byte) {
-						add("restore")
-						state = *saved
+						saved := state
+						return func() {
+							add("restore")
+							state = saved
+						}
 					},
 					image:     func(value int32) { configure("image", 0, value) },
 					variation: func(value int32) { configure("variation", 4, value) },

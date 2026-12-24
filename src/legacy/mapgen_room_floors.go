@@ -19,11 +19,11 @@ func sub_524660(a, b C.float) C.int {
 
 //export nox_mapgenGenerateWallFloorNative_524680
 func nox_mapgenGenerateWallFloorNative_524680(theme, room *C.uint8_t, surface *C.nox_mapgen_wall_floor_legacy) C.int {
-	return generateMapgenRoomFloor_524680((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*mapgenRoomRecord)(unsafe.Pointer(room)), surface)
+	return generateMapgenRoomFloor_524680((*mapgenThemeRecord)(unsafe.Pointer(theme)), (*mapgenRoomRecord)(unsafe.Pointer(room)), surface, nil)
 }
 
 //export nox_xxx_gen_524680
 func nox_xxx_gen_524680(theme, room, surface C.int) C.int {
 	return generateMapgenRoomFloor_524680((*mapgenThemeRecord)(unsafe.Pointer(mapgenThemeByToken(theme))), mapgenRoomByToken(uint32(room)),
-		mapgenResolveWallFloor(C.uint32_t(surface)))
+		mapgenResolveWallFloor(C.uint32_t(surface)), nil)
 }

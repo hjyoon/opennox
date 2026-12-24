@@ -41,14 +41,18 @@ func selectMapgenTileByName_51D4D0(name *byte) int32 {
 }
 
 func selectMapgenTileByNameInWorld_51D4D0(world *server.Server, name *byte) int32 {
-	selected := &mapgenTileState_97CB60().selectedTile
+	return mapgenFloorEditorInWorld(world).selectTileByName_51D4D0(name)
+}
+
+func (editor mapgenFloorEditor) selectTileByName_51D4D0(name *byte) int32 {
+	selected := &editor.brush.SelectedTile
 	if name == nil {
 		*selected = 0
 		return 0
 	}
 	text := alloc.GoString(name)
 	matched := false
-	definitions := &floorTileDefinitionsInWorld(world).Definitions
+	definitions := &floorTileDefinitionsInWorld(editor.world).Definitions
 	for i := range definitions {
 		def := &definitions[i]
 		if equalMapgenResourceNames_407B00(def.Name(), text) {
@@ -68,7 +72,11 @@ func selectMapgenTileByNameInWorld_51D4D0(world *server.Server, name *byte) int3
 }
 
 func selectMapgenTile_51D540(index int32) int32 {
-	selected := &mapgenTileState_97CB60().selectedTile
+	return mapgenFloorEditorInWorld(nil).selectTile_51D540(index)
+}
+
+func (editor mapgenFloorEditor) selectTile_51D540(index int32) int32 {
+	selected := &editor.brush.SelectedTile
 	if index < 0 || index >= server.FloorTileDefinitionLimit {
 		*selected = 0
 		return 0
@@ -82,12 +90,16 @@ func selectMapgenTileVariant_51D570(variation int32) int32 {
 }
 
 func selectMapgenTileVariantInWorld_51D570(world *server.Server, variation int32) int32 {
-	state := mapgenTileState_97CB60()
-	if count, ok := mapgenTileVariantCount(world, state.selectedTile); ok && variation < count {
-		state.selectedVariant = uint32(variation)
+	return mapgenFloorEditorInWorld(world).selectVariant_51D570(variation)
+}
+
+func (editor mapgenFloorEditor) selectVariant_51D570(variation int32) int32 {
+	state := editor.brush
+	if count, ok := mapgenTileVariantCount(editor.world, state.SelectedTile); ok && variation < count {
+		state.SelectedVariant = uint32(variation)
 		return 1
 	}
-	state.selectedVariant = 0
+	state.SelectedVariant = 0
 	return 0
 }
 
@@ -107,10 +119,14 @@ func mapgenTileVariantCount(world *server.Server, index uint32) (int32, bool) {
 }
 
 func setMapgenVariantMode_51D5C0(mode int32) int32 {
+	return mapgenFloorEditorInWorld(nil).setVariantMode_51D5C0(mode)
+}
+
+func (editor mapgenFloorEditor) setVariantMode_51D5C0(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	mapgenTileState_97CB60().variantMode = uint32(mode)
+	editor.brush.VariantMode = uint32(mode)
 	return 1
 }
 
@@ -135,31 +151,44 @@ func findMapgenFloorEdge_543FB0(name *byte, world *server.Server) int32 {
 }
 
 func selectMapgenFloorEdgeByName_544020(name *byte, world *server.Server) int32 {
-	floorEditorState.edgeSelectionActive_8341F0 = 0
+	return mapgenFloorEditorInWorld(world).selectEdgeByName_544020(name)
+}
+
+func (editor mapgenFloorEditor) selectEdgeByName_544020(name *byte) int32 {
+	*editor.edgeActive = 0
 	if compareLegacyStringBytes(unsafe.Pointer(alloc.InternCString("NONE")), unsafe.Pointer(name), -1) == 0 {
-		mapgenTileState_97CB60().edgeTile = emptyFloorPaintIndex
+		editor.brush.EdgeTile = emptyFloorPaintIndex
 		return 1
 	}
-	return selectMapgenFloorEdge_544070(findMapgenFloorEdge_543FB0(name, world), world)
+	return editor.selectEdge_544070(findMapgenFloorEdge_543FB0(name, editor.world))
 }
 
 func selectMapgenFloorEdge_544070(index int32, world *server.Server) int32 {
-	if index < 0 || index >= int32(*floorEdgeCatalogInWorld(world).count) {
+	return mapgenFloorEditorInWorld(world).selectEdge_544070(index)
+}
+
+func (editor mapgenFloorEditor) selectEdge_544070(index int32) int32 {
+	if index < 0 || index >= int32(*floorEdgeCatalogInWorld(editor.world).count) {
 		return 0
 	}
-	mapgenTileState_97CB60().edgeTile = uint32(index)
-	floorEditorState.edgeSelectionActive_8341F0 = 1
+	editor.brush.EdgeTile = uint32(index)
+	*editor.edgeActive = 1
 	return 1
 }
 
 func selectMapgenFloorEdgeVariant_5440A0(variation int32, world *server.Server) int32 {
-	if floorEditorState.edgeSelectionActive_8341F0 == 0 {
+	return mapgenFloorEditorInWorld(world).selectEdgeVariant_5440A0(variation)
+}
+
+func (editor mapgenFloorEditor) selectEdgeVariant_5440A0(variation int32) int32 {
+	if *editor.edgeActive == 0 {
 		return 1
 	}
-	if int32(mapgenTileState_97CB60().edgeTile) == -1 || variation < 0 {
+	if int32(editor.brush.EdgeTile) == -1 || variation < 0 {
 		return 0
 	}
 	// The original uses the incoming variation, reaching FLOR at index 64.
+	world := editor.world
 	var count uint16
 	switch {
 	case world == nil || variation >= server.FloorEdgeDefinitionLimit+server.FloorTileDefinitionLimit:
@@ -172,6 +201,6 @@ func selectMapgenFloorEdgeVariant_5440A0(variation int32, world *server.Server) 
 	if variation >= int32(count) {
 		return 0
 	}
-	mapgenTileState_97CB60().edgeVariation = uint32(variation)
+	editor.brush.EdgeVariation = uint32(variation)
 	return 1
 }

@@ -85,13 +85,14 @@ func mapgenRoomFloorInterior(room *mapgenRoomRecord) (mapgenWaypointPoint, [2]le
 	return mapgenWaypointPoint{x: mapgenDecorFloat(x), y: mapgenDecorFloat(y)}, [2]legacyInt32{width, height}
 }
 
-func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, room *mapgenRoomRecord, surface *mapgenWallFloor) legacyInt32 {
+func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, room *mapgenRoomRecord, surface *mapgenWallFloor, world *server.Server) legacyInt32 {
 	if theme == nil || room == nil || surface == nil {
 		return 0
 	}
-	selectMapgenTileByNameInWorld_51D4D0(activeFloorWorld(), (*byte)(unsafe.Pointer(&surface.floor_name[0])))
+	editor := mapgenRoomFloorEditor(world)
+	editor.selectTileByName_51D4D0((*byte)(unsafe.Pointer(&surface.floor_name[0])))
 	fillMapgenTileRectangle_5245A0((*mapgenWorldPoint)(unsafe.Pointer(&room.position[0])),
-		int32(room.cellDimensions[0]), int32(room.cellDimensions[1]), mapgenPlaceFillTile)
+		int32(room.cellDimensions[0]), int32(room.cellDimensions[1]), editor.placeFillTile)
 
 	origin, dimensions := mapgenRoomFloorInterior(room)
 	area := mapgenFloorFillArea{
@@ -99,7 +100,9 @@ func generateMapgenRoomFloor_524680(theme *mapgenThemeRecord, room *mapgenRoomRe
 		width:  int32(dimensions[0]),
 		height: int32(dimensions[1]),
 	}
-	return placeMapgenRoomFloorLayers_52489E(surface.fills_token, area, mapgenPlaceFloorFill)
+	return placeMapgenRoomFloorLayers_52489E(surface.fills_token, area, func(fill *mapgenDecorFill, area mapgenFloorFillArea, kind uint32) int32 {
+		return mapgenPlaceFloorFill(fill, area, kind, world)
+	})
 }
 
 func placeMapgenRoomFloorLayers_52489E(token legacyUint32, area mapgenFloorFillArea,
@@ -131,7 +134,7 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord,
 	if surface == nil {
 		return
 	}
-	generateMapgenRoomFloor_524680(theme, room, surface)
+	generateMapgenRoomFloor_524680(theme, room, surface, world)
 	SelectMapgenWallDefinition_526CA0(mapgenDecorString(&surface.wall_name[0]))
 	mapgenPlaceRoomBoundary(&room.mapgenRoomGeometry)
 

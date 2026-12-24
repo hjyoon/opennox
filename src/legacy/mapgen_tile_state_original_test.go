@@ -143,10 +143,13 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 			var beforeRestore [18]uint32
 			game4TilesServiceFactory = func(*server.Server) game4TilesServices {
 				services := game4TilesDefaultServices(nil)
-				restore := services.restore
-				services.restore = func(state *[72]byte) {
-					beforeRestore = liveMapgenTileWordsForTest()
-					restore(state)
+				save := services.saveBrush
+				services.saveBrush = func() func() {
+					restore := save()
+					return func() {
+						beforeRestore = liveMapgenTileWordsForTest()
+						restore()
+					}
 				}
 				return services
 			}

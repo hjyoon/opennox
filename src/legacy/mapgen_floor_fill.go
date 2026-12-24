@@ -1,6 +1,10 @@
 package legacy
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 const (
 	mapgenFloorRectangle = iota
@@ -110,23 +114,23 @@ func (area mapgenFloorFillArea) drawIrregular(ops mapgenFloorFillOps) {
 	}
 }
 
-func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind uint32) int32 {
-	world := activeFloorWorld()
+func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind uint32, world *server.Server) int32 {
+	editor := mapgenRoomFloorEditor(world)
+	paintEdge := editor.paintWorldEdge
+	if world == nil {
+		paintEdge = paintMapgenFloorEdge
+	}
 	return placeMapgenFloorFill(fill, area, kind, mapgenFloorFillOps{
-		selectTile: func(name *byte) int32 {
-			return selectMapgenTileByNameInWorld_51D4D0(world, name)
-		},
+		selectTile: editor.selectTileByName_51D4D0,
 		rectangle: func(point mapgenWorldPoint, width, height int32) {
-			fillMapgenTileRectangle_5245A0(&point, width, height, mapgenPlaceFillTile)
+			fillMapgenTileRectangle_5245A0(&point, width, height, editor.placeFillTile)
 		},
 		column: func(point mapgenWorldPoint, height int32) {
-			fillMapgenTileColumn_524610(&point, height, mapgenPlaceFillTile)
+			fillMapgenTileColumn_524610(&point, height, editor.placeFillTile)
 		},
-		random: mapgenRandomRange,
-		selectEdge: func(name *byte) int32 {
-			return selectMapgenFloorEdgeByName_544020(name, world)
-		},
-		paintEdge: paintMapgenFloorEdge,
+		random:     mapgenRandomRange,
+		selectEdge: editor.selectEdgeByName_544020,
+		paintEdge:  paintEdge,
 	})
 }
 

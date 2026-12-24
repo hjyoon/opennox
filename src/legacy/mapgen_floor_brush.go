@@ -51,7 +51,7 @@ func allocateFloorSubtileBatch(count uintptr) *tileListNativeNode411350 {
 
 //export nox_floorBrushApplyNative_51DA70
 func nox_floorBrushApplyNative_51DA70(x, y C.int, brush *C.nox_floor_brush_t, layer, merge C.int) C.int {
-	return C.int(applyMapgenFloorBrushInWorld_51DA70(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge), nil))
+	return C.int(legacyMapgenFloorEditor(nil).applyBrush_51DA70(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge)))
 }
 
 //export nox_xxx_tile_543C50

@@ -130,7 +130,7 @@ func TestMapgenTileFillAndEmissionAgainstGameEXE(t *testing.T) {
 				}
 				calls = append(calls, emissionCall{Step: step, Point: pointBits(at)})
 			}
-			result := emitMapgenTile(input, mapgenTileEmissionAccess{
+			result := legacyMapgenFloorEditor(nil).emitTile(input, mapgenTileEmissionAccess{
 				fixCoordinates: func(at, out *mapgenWorldPoint) bool {
 					if at != input || out == at {
 						t.Fatal("the coordinate fix writes to a separate working point")

@@ -106,10 +106,10 @@ func finishMapgenPopulation(theme *mapgenThemeRecord, world *server.Server) {
 			if blue {
 				name = "CrystalBlue"
 			}
-			selectMapgenTileByNameInWorld_51D4D0(activeFloorWorld(), alloc.InternCString(name))
+			mapgenRoomFloorEditor(world).selectTileByName_51D4D0(alloc.InternCString(name))
 		},
 		fillCrystal: func(rect *mapGenOccupiedRect5227B0, cols, rows int32) {
-			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenPlaceFillTile)
+			fillMapgenTileRectangle_5245A0(&rect.bounds.min, cols, rows, mapgenRoomFloorEditor(world).placeFillTile)
 		},
 		playerStart: func(position mapgenWorldPoint) {
 			selectMapgenObjectType("PlayerStart", world)

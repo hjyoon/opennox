@@ -7,11 +7,8 @@ import (
 )
 
 func TestFloorBrushRecyclesSubtilesInTheirWorld_51DA70(t *testing.T) {
-	editor := mapgenTileState_97CB60()
-	oldBrushMode, oldVariantMode, oldVariant := editor.brushMode, editor.variantMode, editor.selectedVariant
 	oldCacheValid := floorCache.valid
 	t.Cleanup(func() {
-		editor.brushMode, editor.variantMode, editor.selectedVariant = oldBrushMode, oldVariantMode, oldVariant
 		floorCache.valid = oldCacheValid
 	})
 	brush := &mapgenFloorBrush{tileID: 9, edgeID: 2, edgeVariant: 3}
@@ -28,9 +25,10 @@ func TestFloorBrushRecyclesSubtilesInTheirWorld_51DA70(t *testing.T) {
 	}
 	paint := func(t *testing.T, world *server.Server, cell *server.FloorCell) *server.FloorSubtile {
 		t.Helper()
-		editor.brushMode, editor.variantMode, editor.selectedVariant = 1, 1, 2
+		editor := mapgenFloorEditorInWorld(world)
+		editor.brush.BrushMode, editor.brush.VariantMode, editor.brush.SelectedVariant = 1, 1, 2
 		want := server.FloorTileFields{TileIndex: 9, TileVariant: 2, EdgeIndex: 2, EdgeVariant: 3}
-		if applyMapgenFloorBrushInWorld_51DA70(2, 2, brush, floorMapLowerLayer, 0, world) != 1 ||
+		if editor.applyBrush_51DA70(2, 2, brush, floorMapLowerLayer, 0) != 1 ||
 			cell.LowerEdges == nil || cell.LowerEdges.FloorTileFields != want || cell.LowerEdges.Next != nil {
 			t.Fatal("brush did not paint the expected subtile")
 		}
@@ -47,8 +45,9 @@ func TestFloorBrushRecyclesSubtilesInTheirWorld_51DA70(t *testing.T) {
 			first, firstCell := buildWorld(t)
 			second, secondCell := buildWorld(t)
 			node := paint(t, first, firstCell)
-			editor.brushMode = tc.mode
-			if applyMapgenFloorBrushInWorld_51DA70(2, 2, nil, floorMapLowerLayer, 0, first) != 1 || firstCell.LowerEdges != nil {
+			editor := mapgenFloorEditorInWorld(first)
+			editor.brush.BrushMode = tc.mode
+			if editor.applyBrush_51DA70(2, 2, nil, floorMapLowerLayer, 0) != 1 || firstCell.LowerEdges != nil {
 				t.Fatal("eraser did not return the subtile")
 			}
 			if paint(t, second, secondCell) == node {

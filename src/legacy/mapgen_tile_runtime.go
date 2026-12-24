@@ -6,12 +6,12 @@ type mapgenTileEmissionAccess struct {
 	rebuildWalls   func(*mapgenWorldPoint) bool
 }
 
-func emitMapgenTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess) int32 {
+func (editor mapgenFloorEditor) emitTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess) int32 {
 	if position == nil {
 		return 0
 	}
-	state := mapgenTileState_97CB60()
-	if state.selectedTile == emptyFloorPaintIndex {
+	state := editor.brush
+	if state.SelectedTile == emptyFloorPaintIndex {
 		return 1
 	}
 	var fixed mapgenWorldPoint
@@ -20,14 +20,14 @@ func emitMapgenTile(position *mapgenWorldPoint, access mapgenTileEmissionAccess)
 		return 0
 	}
 	// GAME.EXE 0051D61B reads the wall mode after painting the tile.
-	if state.wallRebuildMode == 1 && !access.rebuildWalls(&fixed) {
+	if state.WallRebuildMode == 1 && !access.rebuildWalls(&fixed) {
 		return 0
 	}
 	return 1
 }
 
 func placeMapgenTile_51D5E0(position *mapgenWorldPoint, rebuildWalls func(*mapgenWorldPoint) bool) int32 {
-	return emitMapgenTile(position, mapgenTileEmissionAccess{
+	return legacyMapgenFloorEditor(nil).emitTile(position, mapgenTileEmissionAccess{
 		fixCoordinates: mapgenFixWorldCoords_4D3D90,
 		paint:          paintMapgenTile,
 		rebuildWalls:   rebuildWalls,
@@ -70,8 +70,12 @@ func fillMapgenTileColumn_524610(origin *mapgenWorldPoint, rows int32, place fun
 	return result
 }
 
-func mapgenPlaceFillTile(position *mapgenWorldPoint) uintptr {
-	return uintptr(placeMapgenTile_51D5E0(position, func(point *mapgenWorldPoint) bool {
-		return rebuildMapgenWallsAt_527380(point, GetServer().S())
+func (editor mapgenFloorEditor) placeFillTile(position *mapgenWorldPoint) uintptr {
+	return uintptr(editor.emitTile(position, mapgenTileEmissionAccess{
+		fixCoordinates: mapgenFixWorldCoords_4D3D90,
+		paint:          editor.paintTile,
+		rebuildWalls: func(point *mapgenWorldPoint) bool {
+			return rebuildMapgenWallsAt_527380(point, mapgenServerInWorld(editor.world))
+		},
 	}))
 }

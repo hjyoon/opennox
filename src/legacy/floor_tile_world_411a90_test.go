@@ -43,20 +43,18 @@ func TestFloorLookupAndBrushUseTheirWorld_411A90(t *testing.T) {
 	}
 
 	water := alloc.InternCString("WaterNoTeleport")
-	if selectMapgenTileByNameInWorld_51D4D0(first, water) != 1 || mapgenTileState_97CB60().selectedTile != 1 ||
+	if selectMapgenTileByNameInWorld_51D4D0(first, water) != 1 || first.MapgenWorkspace.FloorBrush.SelectedTile != 1 ||
 		selectMapgenTileVariantInWorld_51D570(first, 6) != 0 {
 		t.Fatal("the first world's 2x3 water variants were not selected")
 	}
-	if selectMapgenTileByNameInWorld_51D4D0(second, water) != 1 || mapgenTileState_97CB60().selectedTile != 2 ||
+	if selectMapgenTileByNameInWorld_51D4D0(second, water) != 1 || second.MapgenWorkspace.FloorBrush.SelectedTile != 2 ||
 		selectMapgenTileVariantInWorld_51D570(second, 6) != 1 {
 		t.Fatal("the second world's 4x3 water variants were not selected")
 	}
-	mapgenTileState_97CB60().brushMode = 0
-	setMapgenVariantMode_51D5C0(0)
 	brush := mapgenFloorBrush{tileID: 1}
 	for i, world := range []*server.Server{first, second} {
 		variant := int32(2 + i*2)
-		if applyMapgenFloorBrushInWorld_51DA70(2, 2, &brush, floorMapLowerLayer, 0, world) != 1 ||
+		if mapgenFloorEditorInWorld(world).applyBrush_51DA70(2, 2, &brush, floorMapLowerLayer, 0) != 1 ||
 			world.Floor.Columns()[2][2].Lower.TileVariant != variant {
 			t.Fatalf("world %d did not paint tile 1 with variant %d", i, variant)
 		}

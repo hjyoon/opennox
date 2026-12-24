@@ -55,12 +55,12 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 	t.Cleanup(func() { copy(table, oldTable) })
 	copy(table, stock[mapgenFloorEdgeMergeOffset_5CC070:][:tableSize])
 	mode := memmap.PtrUint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64)
-	oldRows, oldBrushMode := worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().brushMode
+	oldRows, oldBrushMode := worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().BrushMode
 	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
 	oldMode, oldVariant := *mode, *variant
 	oldCacheValid, oldPool := floorCache.valid, floorEditorState.freeSubtiles_663EC8.Head
 	t.Cleanup(func() {
-		worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().brushMode = oldRows, oldBrushMode
+		worldOwnerStorage.floorTileRows_85B7C0, mapgenTileState_97CB60().BrushMode = oldRows, oldBrushMode
 		*mode, *variant = oldMode, oldVariant
 		floorCache.valid, floorEditorState.freeSubtiles_663EC8.Head = oldCacheValid, oldPool
 	})
@@ -117,7 +117,7 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 				tile.VariantColumns, tile.VariantRows = sample.Dims[0], sample.Dims[1]
 			}
 			floorCache.valid = true
-			mapgenTileState_97CB60().brushMode, *mode = sample.Mode, sample.VariantMode
+			mapgenTileState_97CB60().BrushMode, *mode = sample.Mode, sample.VariantMode
 			*variant = uint32(sample.ForcedVariant)
 			result := applyMapgenFloorBrush_51DA70(x, y, brush, sample.Layer, sample.Merge)
 			if result != sample.Result {

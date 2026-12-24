@@ -18,7 +18,7 @@ func mapgenApplyFloorFill(_ C.int, token C.int, origin *C.float, dimensions *C.i
 		width:  int32(size[0]),
 		height: int32(size[1]),
 	}
-	return C.int(mapgenPlaceFloorFill(fill, area, kind))
+	return C.int(mapgenPlaceFloorFill(fill, area, kind, nil))
 }
 
 //export sub_524950

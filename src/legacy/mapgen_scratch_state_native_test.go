@@ -29,14 +29,15 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 		t.Fatalf("tile scratch address, state, or adjacent byte differs")
 	}
 	svc := game4TilesDefaultServices(nil)
-	snapshot := svc.snapshot()
+	restore := svc.saveBrush()
 	var later [72]byte
 	later[0], later[71] = 0x34, 0x56
-	svc.restore(&later)
-	if snapshot != initial || *cfixture.MapgenTileStateC() != later || data[72] != 0xa9 {
+	cfixture.WriteMapgenTileStateC(&later)
+	restore()
+	if *cfixture.MapgenTileStateC() != initial || data[72] != 0xa9 {
 		t.Fatal("renderer snapshot or restore changed the tile state contract")
 	}
-	mapgenTileState_97CB60().edgeVariation = 7
+	mapgenTileState_97CB60().EdgeVariation = 7
 	if got := binary.LittleEndian.Uint32(cfixture.MapgenTileStateC()[20:]); got != 7 {
 		t.Fatalf("C snapshot edge variation = %d, want 7", got)
 	}

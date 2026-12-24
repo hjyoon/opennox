@@ -6,36 +6,32 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 // mapgenTileStatePE32 holds the 18 DWORDs at 0097CB60 that 004D3C50 restores.
 type mapgenTileStatePE32 struct {
-	selectedTile         uint32          // +0x00
-	variantMode          uint32          // +0x04
-	selectedVariant      uint32          // +0x08
-	brushMode            uint32          // +0x0C
-	edgeTile             uint32          // +0x10
-	edgeVariation        uint32          // +0x14
-	wallRebuildMode      uint32          // +0x18
-	mergeWalls           uint32          // +0x1C
-	repeatWalls          uint32          // +0x20
-	wallBrush            mapgenWallBrush // +0x24 through +0x2F
-	selectedObjectType   uint32          // +0x30. Set by 00527957.
-	nextObjectExtent     uint32          // +0x34. Set by 00503DA4.
-	selectedArchiveIndex uint32          // +0x38
-	waypointKind         byte            // +0x3C
-	waypointKindHigh     [3]byte         // +0x3D through +0x3F
-	waypointAutoLink     uint32          // +0x40
-	scratchFlag_97CBA4   uint32          // +0x44. Cleared at 004D3A8A and set at 004D3F70.
+	server.MapgenFloorBrushState                 // +0x00 through +0x1B
+	mergeWalls                   uint32          // +0x1C
+	repeatWalls                  uint32          // +0x20
+	wallBrush                    mapgenWallBrush // +0x24 through +0x2F
+	selectedObjectType           uint32          // +0x30. Set by 00527957.
+	nextObjectExtent             uint32          // +0x34. Set by 00503DA4.
+	selectedArchiveIndex         uint32          // +0x38
+	waypointKind                 byte            // +0x3C
+	waypointKindHigh             [3]byte         // +0x3D through +0x3F
+	waypointAutoLink             uint32          // +0x40
+	scratchFlag_97CBA4           uint32          // +0x44. Cleared at 004D3A8A and set at 004D3F70.
 }
 
 var (
 	_ [72]byte   = [unsafe.Sizeof(mapgenTileStatePE32{})]byte{}
-	_ [0x04]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.variantMode)]byte{}
-	_ [0x0C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.brushMode)]byte{}
-	_ [0x10]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.edgeTile)]byte{}
-	_ [0x14]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.edgeVariation)]byte{}
-	_ [0x18]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.wallRebuildMode)]byte{}
+	_ [0x00]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.MapgenFloorBrushState)]byte{}
+	_ [0x04]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.VariantMode)]byte{}
+	_ [0x0C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.BrushMode)]byte{}
+	_ [0x10]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.EdgeTile)]byte{}
+	_ [0x14]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.EdgeVariation)]byte{}
+	_ [0x18]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.WallRebuildMode)]byte{}
 	_ [0x1C]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.mergeWalls)]byte{}
 	_ [0x20]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.repeatWalls)]byte{}
 	_ [0x24]byte = [unsafe.Offsetof(mapgenTileStatePE32{}.wallBrush)]byte{}
@@ -71,12 +67,39 @@ func restoreMapgenTileState_4D3C50(state *[72]byte) {
 func resetMapgenTileState_4D3A04() {
 	// GAME.EXE clears the 18 words, then writes the nonzero editor defaults.
 	*mapgenTileState_97CB60() = mapgenTileStatePE32{
-		edgeTile:             emptyFloorPaintIndex,
-		wallRebuildMode:      1,
-		mergeWalls:           1,
-		repeatWalls:          1,
-		nextObjectExtent:     1,
-		selectedArchiveIndex: math.MaxUint32,
-		waypointKind:         2,
+		MapgenFloorBrushState: defaultMapgenFloorBrushState(),
+		mergeWalls:            1,
+		repeatWalls:           1,
+		nextObjectExtent:      1,
+		selectedArchiveIndex:  math.MaxUint32,
+		waypointKind:          2,
 	}
+}
+
+func defaultMapgenFloorBrushState() server.MapgenFloorBrushState {
+	return server.MapgenFloorBrushState{EdgeTile: emptyFloorPaintIndex, WallRebuildMode: 1}
+}
+
+type mapgenFloorEditor struct {
+	world      *server.Server
+	brush      *server.MapgenFloorBrushState
+	edgeActive *uint32
+}
+
+func mapgenFloorEditorInWorld(world *server.Server) mapgenFloorEditor {
+	if world == nil {
+		return legacyMapgenFloorEditor(nil)
+	}
+	return mapgenFloorEditor{world, &world.MapgenWorkspace.FloorBrush, &world.MapgenWorkspace.FloorEdgeSelectionActive}
+}
+
+func legacyMapgenFloorEditor(world *server.Server) mapgenFloorEditor {
+	return mapgenFloorEditor{world, &mapgenTileState_97CB60().MapgenFloorBrushState, &floorEditorState.edgeSelectionActive_8341F0}
+}
+
+func mapgenRoomFloorEditor(world *server.Server) mapgenFloorEditor {
+	if world == nil {
+		return legacyMapgenFloorEditor(activeFloorWorld())
+	}
+	return mapgenFloorEditorInWorld(world)
 }

@@ -1,10 +1,6 @@
 package legacy
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/server"
-)
+import "unsafe"
 
 type mapgenFloorBrush struct {
 	tileID      uint32 // PE32 +0x00.
@@ -74,27 +70,24 @@ func mapgenApplyTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush,
 }
 
 func mapgenPlaceTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
-	return mapgenPlaceTileQuarterInWorld(activeFloorWorld(), x, y, dx, dy, brush)
+	return legacyMapgenFloorEditor(activeFloorWorld()).placeQuarter(x, y, dx, dy, brush)
 }
 
-func mapgenPlaceTileQuarterInWorld(world *server.Server, x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
+func (editor mapgenFloorEditor) placeQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
 	// Reject invalid grid inputs before the native row lookup.
 	if x < 2 || y < 2 {
 		return 0
 	}
 	return mapgenApplyTileQuarter(x, y, dx, dy, brush, func(x, y int32, brush *mapgenFloorBrush, layer int32) int32 {
-		return applyMapgenFloorBrushInWorld_51DA70(x, y, brush, layer, 0, world)
+		return editor.applyBrush_51DA70(x, y, brush, layer, 0)
 	})
 }
 
 func paintMapgenTile(position *mapgenWorldPoint) int32 {
-	return paintMapgenTileInWorld(activeFloorWorld(), position)
+	return legacyMapgenFloorEditor(activeFloorWorld()).paintTile(position)
 }
 
-func paintMapgenTileInWorld(world *server.Server, position *mapgenWorldPoint) int32 {
-	state := mapgenTileState_97CB60()
-	tileID, variation := state.selectedTile, state.selectedVariant
-	return mapgenReadTileCoordinate(position, tileID, variation, func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
-		return mapgenPlaceTileQuarterInWorld(world, x, y, dx, dy, brush)
-	})
+func (editor mapgenFloorEditor) paintTile(position *mapgenWorldPoint) int32 {
+	state := editor.brush
+	return mapgenReadTileCoordinate(position, state.SelectedTile, state.SelectedVariant, editor.placeQuarter)
 }

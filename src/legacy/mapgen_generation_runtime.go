@@ -36,7 +36,7 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 	theme := activeMapgenTheme_74EB78()
 	mapArchive.startingRoomToken_74EFD8 = 0
 	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
-	setMapgenWallMode(0)
+	setMapgenWallModeInWorld(0, world)
 	setMapgenWaypointAutoLink(0, world)
 	defer mapgenFreeTheme(theme)
 	if mapgenReadTheme(theme, mapgenAreaName_5B74E4()) == 0 {
@@ -57,10 +57,14 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 }
 
 func setMapgenWallMode(mode int32) int32 {
+	return setMapgenWallModeInWorld(mode, nil)
+}
+
+func setMapgenWallModeInWorld(mode int32, world *server.Server) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	mapgenTileState_97CB60().wallRebuildMode = uint32(mode)
+	mapgenFloorEditorInWorld(world).brush.WallRebuildMode = uint32(mode)
 	return 1
 }
 

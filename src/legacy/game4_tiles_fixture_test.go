@@ -33,8 +33,10 @@ func game4TilesTestServices(*server.Server) game4TilesServices {
 	controls := cfixture.Game4TileReferenceControls()
 	var services game4TilesServices
 	return game4TilesServices{
-		snapshot:  controls.Snapshot,
-		restore:   controls.Restore,
+		saveBrush: func() func() {
+			state := controls.Snapshot()
+			return func() { controls.Restore(&state) }
+		},
 		image:     controls.Image,
 		variation: controls.Variation,
 		mode:      controls.Mode,

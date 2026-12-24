@@ -45,10 +45,10 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	variant := memmap.PtrUint32(mapgenTileStateBase, 0x97CB68-mapgenTileStateBase)
 	oldTile, oldVariant := *selected, *variant
-	mode, edge, edgeVariation := mapgenTileState_97CB60().brushMode, mapgenTileState_97CB60().edgeTile, mapgenTileState_97CB60().edgeVariation
+	mode, edge, edgeVariation := mapgenTileState_97CB60().BrushMode, mapgenTileState_97CB60().EdgeTile, mapgenTileState_97CB60().EdgeVariation
 	t.Cleanup(func() {
 		*selected, *variant = oldTile, oldVariant
-		mapgenTileState_97CB60().brushMode, mapgenTileState_97CB60().edgeTile, mapgenTileState_97CB60().edgeVariation = mode, edge, edgeVariation
+		mapgenTileState_97CB60().BrushMode, mapgenTileState_97CB60().EdgeTile, mapgenTileState_97CB60().EdgeVariation = mode, edge, edgeVariation
 	})
 	for i, sample := range original.Brush {
 		t.Run(fmt.Sprintf("%03d-%s", i, sample.Name), func(t *testing.T) {
@@ -56,13 +56,13 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 				t.Fatalf("x87 control word = %04x", sample.Control)
 			}
 			*selected, *variant = sample.Tile, 3
-			mapgenTileState_97CB60().brushMode, mapgenTileState_97CB60().edgeTile, mapgenTileState_97CB60().edgeVariation = sample.InitialMode, 9, 5
+			mapgenTileState_97CB60().BrushMode, mapgenTileState_97CB60().EdgeTile, mapgenTileState_97CB60().EdgeVariation = sample.InitialMode, 9, 5
 			input := mapgenWorldPoint{x: math.Float32frombits(sample.Position[0]), y: math.Float32frombits(sample.Position[1])}
 			visits, paints := 0, 0
 			place := func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
 				visits++
-				if got := [4]int32{x, y, dx, dy}; got != sample.Grid || mapgenTileState_97CB60().brushMode != sample.BrushMode {
-					t.Errorf("grid/mode = %v/%d, want %v/%d", got, mapgenTileState_97CB60().brushMode, sample.Grid, sample.BrushMode)
+				if got := [4]int32{x, y, dx, dy}; got != sample.Grid || mapgenTileState_97CB60().BrushMode != sample.BrushMode {
+					t.Errorf("grid/mode = %v/%d, want %v/%d", got, mapgenTileState_97CB60().BrushMode, sample.Grid, sample.BrushMode)
 				}
 				if (brush == nil) != (sample.Brush == nil) {
 					t.Fatalf("brush = %v, want %v", brush, sample.Brush)
@@ -96,9 +96,9 @@ func TestMapgenFloorBrushGridAgainstGameEXE(t *testing.T) {
 			if sample.Placed == nil {
 				wantPaints = 0
 			}
-			if visits != 1 || paints != wantPaints || result != sample.Result || mapgenTileState_97CB60().brushMode != sample.ModeAfter {
+			if visits != 1 || paints != wantPaints || result != sample.Result || mapgenTileState_97CB60().BrushMode != sample.ModeAfter {
 				t.Errorf("visits/paints/result/mode = %d/%d/%d/%d, want 1/%d/%d/%d",
-					visits, paints, result, mapgenTileState_97CB60().brushMode, wantPaints, sample.Result, sample.ModeAfter)
+					visits, paints, result, mapgenTileState_97CB60().BrushMode, wantPaints, sample.Result, sample.ModeAfter)
 			}
 		})
 	}

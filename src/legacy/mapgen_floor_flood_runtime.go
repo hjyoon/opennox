@@ -53,6 +53,19 @@ func floorFloodOverflow() *uint32 {
 	return memmap.PtrUint32(mapgenTileStateBase, floorFloodOverflowOffset)
 }
 
+type mapgenFloorFloodWorklist struct {
+	entries         *[floorFloodWorklistLimit]floorFloodEntry
+	count, overflow *uint32
+}
+
+func legacyFloorFloodWorklist() mapgenFloorFloodWorklist {
+	return mapgenFloorFloodWorklist{
+		entries:  memmap.PtrT[[floorFloodWorklistLimit]floorFloodEntry](mapgenTileStateBase, floorFloodWorklistOffset),
+		count:    &floorEditorState.floodCount,
+		overflow: floorFloodOverflow(),
+	}
+}
+
 func floorFloodWithinGrid(x, y int32) bool {
 	return x > 0 && x < 127 && y > 0 && y < 127
 }
@@ -62,72 +75,100 @@ func floorFloodValidLayer(x, y, layer int32) bool {
 }
 
 func queueMapgenFloodTile(x, y, layer, tile int32) {
+	legacyFloorFloodWorklist().queue(x, y, layer, tile, mapgenFloorCellState)
+}
+
+func (worklist mapgenFloorFloodWorklist) queue(x, y, layer, tile int32, cellAt func(int32, int32) *worldTileCell411160) {
 	if !floorFloodWithinGrid(x, y) || layer&3 == 0 {
 		return
 	}
-	cell := mapgenFloorCellState(x, y)
+	cell := cellAt(x, y)
 	if !(layer&2 != 0 && tile == cell.Lower.TileIndex || layer&1 != 0 && tile == cell.Upper.TileIndex) || !floorFloodValidLayer(x, y, layer) {
 		return
 	}
 	entry := floorFloodEntry{uint32(x), uint32(y), uint32(layer)}
-	count := floorEditorState.floodCount
+	count := *worklist.count
 	for i := int32(0); i < int32(count); i++ {
-		if *floorFloodWorklistEntry(i) == entry {
+		if worklist.entries[i] == entry {
 			return
 		}
 	}
 	if count >= floorFloodWorklistLimit {
-		*floorFloodOverflow() = 1
+		*worklist.overflow = 1
 		return
 	}
-	floorEditorState.floodCount++
-	*floorFloodWorklistEntry(int32(count)) = entry
+	*worklist.count++
+	worklist.entries[count] = entry
 }
 
 func popMapgenFloodTile(x, y, layer *uint32) int32 {
-	count := int32(floorEditorState.floodCount)
+	return legacyFloorFloodWorklist().pop(x, y, layer)
+}
+
+func (worklist mapgenFloorFloodWorklist) pop(x, y, layer *uint32) int32 {
+	count := int32(*worklist.count)
 	if count <= 0 {
 		return 0
 	}
-	floorEditorState.floodCount--
-	*x = uint32(floorFloodWorklistEntry(count - 1).x)
-	*y = uint32(floorFloodWorklistEntry(int32(floorEditorState.floodCount)).y)
-	*layer = uint32(floorFloodWorklistEntry(int32(floorEditorState.floodCount)).layer)
+	*worklist.count--
+	*x = worklist.entries[count-1].x
+	*y = worklist.entries[int32(*worklist.count)].y
+	*layer = worklist.entries[int32(*worklist.count)].layer
 	return 1
 }
 
-func selectedFloorEdgeBrush() mapgenFloorBrush {
-	state := mapgenTileState_97CB60()
+func (editor mapgenFloorEditor) selectedEdgeBrush() mapgenFloorBrush {
+	state := editor.brush
 	return mapgenFloorBrush{
-		tileID:      state.selectedTile,
-		tileVariant: state.selectedVariant,
-		edgeID:      state.edgeTile,
-		edgeVariant: state.edgeVariation,
+		tileID:      state.SelectedTile,
+		tileVariant: state.SelectedVariant,
+		edgeID:      state.EdgeTile,
+		edgeVariant: state.EdgeVariation,
 	}
 }
 
 func paintMapgenFloorEdge(position *mapgenWorldPoint) int32 {
-	state := mapgenTileState_97CB60()
-	if state.edgeTile == 255 {
+	return legacyMapgenFloorEditor(nil).paintEdge(position, func(point [2]int32, brush *mapgenFloorBrush, step int32) int32 {
+		return floodMapgenFloorEdge_5437E0(point, brush, step, paintMapgenFloodTile)
+	})
+}
+
+func (editor mapgenFloorEditor) paintWorldEdge(position *mapgenWorldPoint) int32 {
+	return editor.paintEdge(position, func(point [2]int32, brush *mapgenFloorBrush, step int32) int32 {
+		var entries [floorFloodWorklistLimit]floorFloodEntry
+		var count, overflow uint32
+		worklist := mapgenFloorFloodWorklist{&entries, &count, &overflow}
+		return floodMapgenFloorEdge(point, brush, step, worklist, editor.cell, editor.paintFloodTile)
+	})
+}
+
+func (editor mapgenFloorEditor) paintEdge(position *mapgenWorldPoint, flood func([2]int32, *mapgenFloorBrush, int32) int32) int32 {
+	state := editor.brush
+	if state.EdgeTile == emptyFloorPaintIndex {
 		return 1
 	}
 	var fixed mapgenWorldPoint
 	if !mapgenFixWorldCoords_4D3D90(position, &fixed) {
 		return 0
 	}
-	brush := selectedFloorEdgeBrush()
+	brush := editor.selectedEdgeBrush()
 	point := [2]int32{int32(x87TruncQwordLow(float64(fixed.x))), int32(x87TruncQwordLow(float64(fixed.y)))}
-	state.brushMode = 1
-	result := floodMapgenFloorEdge_5437E0(point, &brush, 46, paintMapgenFloodTile)
-	state.brushMode = 0
+	state.BrushMode = 1
+	result := flood(point, &brush, 46)
+	state.BrushMode = 0
 	return result
 }
 
 func floodMapgenFloorEdge_5437E0(position [2]int32, brush *mapgenFloorBrush, step int32,
 	paint func(int32, int32, int32, int32, *mapgenFloorBrush, int32)) int32 {
+	return floodMapgenFloorEdge(position, brush, step, legacyFloorFloodWorklist(), mapgenFloorCellState, paint)
+}
+
+func floodMapgenFloorEdge(position [2]int32, brush *mapgenFloorBrush, step int32, worklist mapgenFloorFloodWorklist,
+	cellAt func(int32, int32) *worldTileCell411160, paint func(int32, int32, int32, int32, *mapgenFloorBrush, int32)) int32 {
 	x, y, dx, dy := mapgenTileGridPosition(float64(position[0]), float64(position[1]))
-	*floorFloodOverflow() = 0
-	floorEditorState.floodCount = 0
+	*worklist.overflow = 0
+	*worklist.count = 0
 	tile := step
 	if floorFloodWithinGrid(x, y) {
 		layer := int32(2)
@@ -141,23 +182,23 @@ func floodMapgenFloorEdge_5437E0(position [2]int32, brush *mapgenFloorBrush, ste
 		} else {
 			y--
 		}
-		tile = mapgenFloorLayerForPaint(mapgenFloorCellState(x, y), layer).fields.TileIndex
-		queueMapgenFloodTile(x, y, layer, tile)
+		tile = mapgenFloorLayerForPaint(cellAt(x, y), layer).fields.TileIndex
+		worklist.queue(x, y, layer, tile, cellAt)
 	}
 
-	for i := int32(0); i < int32(floorEditorState.floodCount); i++ {
-		entry := floorFloodWorklistEntry(i)
+	for i := int32(0); i < int32(*worklist.count); i++ {
+		entry := &worklist.entries[i]
 		boundary := floorFloodBoundaryFor(entry.layer)
 		if boundary == nil {
 			continue
 		}
 		x, y := int32(entry.x), int32(entry.y)
 		for _, offset := range boundary.adjacent {
-			queueMapgenFloodTile(x+offset.dx, y+offset.dy, boundary.oppositeLayer, tile)
+			worklist.queue(x+offset.dx, y+offset.dy, boundary.oppositeLayer, tile, cellAt)
 		}
 	}
 	var queueX, queueY, layer uint32
-	for popMapgenFloodTile(&queueX, &queueY, &layer) != 0 {
+	for worklist.pop(&queueX, &queueY, &layer) != 0 {
 		boundary := floorFloodBoundaryFor(layer)
 		if boundary == nil {
 			continue
@@ -170,28 +211,37 @@ func floodMapgenFloorEdge_5437E0(position [2]int32, brush *mapgenFloorBrush, ste
 			paint(x+offset.dx, y+offset.dy, boundary.layer, tile, brush, offset.edgeVariation)
 		}
 	}
-	return int32(bool2int(*floorFloodOverflow() == 0))
+	return int32(bool2int(*worklist.overflow == 0))
 }
 
 func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edgeVariation int32) {
+	legacyMapgenFloorEditor(activeFloorWorld()).paintFloodTile(x, y, layer, tile, brush, edgeVariation)
+}
+
+func (editor mapgenFloorEditor) paintFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edgeVariation int32) {
 	if !floorFloodWithinGrid(x, y) || !floorFloodValidLayer(x, y, layer) {
 		return
 	}
-	cell := mapgenFloorCellState(x, y)
+	cell := editor.cell(x, y)
 	if layer&2 != 0 && tile == cell.Lower.TileIndex {
 		return
 	}
 	if (layer&1 == 0 || tile != cell.Upper.TileIndex) && brush != nil {
 		brush.edgeVariant = uint32(edgeVariation)
-		applyMapgenFloorBrush_51DA70(x, y, brush, layer, 1)
+		editor.applyBrush_51DA70(x, y, brush, layer, 1)
 	}
 }
 
 func paintMapgenSubtile_544310(position *mapgenWaypointPoint,
 	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
-	state := mapgenTileState_97CB60()
-	state.brushMode = 1
-	brush := selectedFloorEdgeBrush()
+	return legacyMapgenFloorEditor(nil).paintSubtile_544310(position, place)
+}
+
+func (editor mapgenFloorEditor) paintSubtile_544310(position *mapgenWaypointPoint,
+	place func(int32, int32, int32, int32, *mapgenFloorBrush) int32) int32 {
+	state := editor.brush
+	state.BrushMode = 1
+	brush := editor.selectedEdgeBrush()
 	brush.anchorX, brush.anchorY = -1, -1
 	x, y, dx, dy := mapgenTileGridPosition(loadX87Float32(float32(position.x)), loadX87Float32(float32(position.y)))
 	var selected *mapgenFloorBrush
@@ -199,6 +249,6 @@ func paintMapgenSubtile_544310(position *mapgenWaypointPoint,
 		selected = &brush
 	}
 	result := place(x, y, dx, dy, selected)
-	state.brushMode = 0
+	state.BrushMode = 0
 	return result
 }

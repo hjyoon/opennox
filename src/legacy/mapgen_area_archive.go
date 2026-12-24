@@ -308,13 +308,13 @@ func setMapgenWorkspacePath(offset uintptr, directory, suffix string) string {
 // resetMapgenWorkspaceSettings_4D39FA starts the workspace clock and restores
 // the original edit defaults. GAME.EXE PE32 file offset 0xD39FA.
 func resetMapgenWorkspaceSettings_4D39FA() {
-	resetMapgenWorkspaceClockAndTiles_4D39FA()
+	startMapgenWorkspaceClock_4D39FA()
+	resetMapgenTileState_4D3A04()
 	ClearLastGeneratedWaypoint_51D0E0()
 }
 
-func resetMapgenWorkspaceClockAndTiles_4D39FA() {
+func startMapgenWorkspaceClock_4D39FA() {
 	*memmap.PtrUint64(0x5D4594, mapgenWorkspaceStartTicksOffset_74EB60) = PlatformTicks()
-	resetMapgenTileState_4D3A04()
 }
 
 // resetMapgenWorkspaceWithoutDirectory_4D3AA0 restores the four path prefixes
@@ -337,7 +337,10 @@ func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.S
 		return 0
 	}
 	if world != nil {
-		resetMapgenWorkspaceClockAndTiles_4D39FA()
+		startMapgenWorkspaceClock_4D39FA()
+		state := mapgenTileState_97CB60()
+		state.mergeWalls, state.repeatWalls, state.wallBrush = 1, 1, mapgenWallBrush{}
+		world.MapgenWorkspace.FloorBrush = defaultMapgenFloorBrushState()
 		resetMapgenPlacementInWorld(world)
 		FreeMapStagingInWorld_503F40(world)
 		world.MapgenStaging.Selected = false

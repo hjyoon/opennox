@@ -8,8 +8,7 @@ import (
 )
 
 type game4TilesServices struct {
-	snapshot  func() [72]byte
-	restore   func(*[72]byte)
+	saveBrush func() func()
 	image     func(int32)
 	variation func(int32)
 	mode      func(int32)
@@ -20,21 +19,26 @@ type game4TilesServices struct {
 }
 
 func game4TilesDefaultServices(world *server.Server) game4TilesServices {
+	editor := mapgenFloorEditorInWorld(world)
 	return game4TilesServices{
-		snapshot:  snapshotMapgenTileState_4D3C70,
-		restore:   restoreMapgenTileState_4D3C50,
-		image:     func(value int32) { selectMapgenTile_51D540(value) },
-		variation: func(value int32) { selectMapgenTileVariantInWorld_51D570(world, value) },
-		mode:      func(value int32) { setMapgenVariantMode_51D5C0(value) },
-		base: func(at *mapgenWaypointPoint) {
-			paintMapgenTileInWorld(world, (*mapgenWorldPoint)(unsafe.Pointer(at)))
+		saveBrush: func() func() {
+			if world == nil {
+				state := snapshotMapgenTileState_4D3C70()
+				return func() { restoreMapgenTileState_4D3C50(&state) }
+			}
+			state := *editor.brush
+			return func() { *editor.brush = state }
 		},
-		byte3: func(value int32) { selectMapgenFloorEdge_544070(value, world) },
-		byte4: func(value int32) { selectMapgenFloorEdgeVariant_5440A0(value, world) },
+		image:     func(value int32) { editor.selectTile_51D540(value) },
+		variation: func(value int32) { editor.selectVariant_51D570(value) },
+		mode:      func(value int32) { editor.setVariantMode_51D5C0(value) },
+		base: func(at *mapgenWaypointPoint) {
+			editor.paintTile((*mapgenWorldPoint)(unsafe.Pointer(at)))
+		},
+		byte3: func(value int32) { editor.selectEdge_544070(value) },
+		byte4: func(value int32) { editor.selectEdgeVariant_5440A0(value) },
 		subtile: func(at *mapgenWaypointPoint) {
-			paintMapgenSubtile_544310(at, func(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
-				return mapgenPlaceTileQuarterInWorld(world, x, y, dx, dy, brush)
-			})
+			editor.paintSubtile_544310(at, editor.placeQuarter)
 		},
 	}
 }
@@ -62,7 +66,7 @@ func placeMapgenStagedTiles(x, y int32, world *server.Server) int32 {
 			}
 		}
 	}
-	state := services.snapshot()
+	restoreBrush := services.saveBrush()
 	entry := *stagedFloorTileHeadInWorld(world)
 	if entry != nil {
 		delta := mapgenStagedTranslation(x, y)
@@ -86,7 +90,7 @@ func placeMapgenStagedTiles(x, y int32, world *server.Server) int32 {
 			entry = entry.Previous
 		}
 	}
-	services.restore(&state)
+	restoreBrush()
 	return 1
 }
 

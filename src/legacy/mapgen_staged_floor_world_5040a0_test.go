@@ -28,8 +28,7 @@ func TestMapgenStagedFloorTilesBelongToLoadingWorld_5040A0(t *testing.T) {
 	var tiles []int32
 	game4TilesServiceFactory = func(world *server.Server) game4TilesServices {
 		return game4TilesServices{
-			snapshot:  func() [72]byte { return [72]byte{} },
-			restore:   func(*[72]byte) {},
+			saveBrush: func() func() { return func() {} },
 			image:     func(id int32) { tiles = append(tiles, id) },
 			variation: func(int32) {},
 			mode:      func(int32) {},

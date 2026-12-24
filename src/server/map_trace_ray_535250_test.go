@@ -9,7 +9,7 @@ import (
 
 func TestMapTraceRay535250LeavesNegativeMapEdge(t *testing.T) {
 	var s Server
-	s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+	s.Walls.byPos = make([]*Wall, wallBucketCount)
 	start := types.Ptf(23, 23)
 	end := types.Ptf(-27, 75)
 	wantPoint := types.Ptf(-98.25, 76.5)

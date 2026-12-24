@@ -49,7 +49,7 @@ func TestMonsterRetreatFoodArrival5443F0VisiblePassiveContract(t *testing.T) {
 						food, freeFood := alloc.NewHigh(Object{})
 						t.Cleanup(freeFood)
 						s.Map.Init()
-						s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+						s.Walls.byPos = make([]*Wall, wallBucketCount)
 						t.Cleanup(s.Map.Free)
 						s.SetFrame(frame) // Initial fixture input, never advanced below.
 						unit.HealthData = health

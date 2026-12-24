@@ -15,7 +15,7 @@ import (
 
 func wallLifecycleFixture410430(t *testing.T) *serverWalls {
 	t.Helper()
-	byPos, freePos := alloc.MakeHigh([]*Wall{}, wallsPerBucket*WallGridSize)
+	byPos, freePos := alloc.MakeHigh([]*Wall{}, wallBucketCount)
 	indexY, freeY := alloc.MakeHigh([]*Wall{}, WallGridSize)
 	t.Cleanup(freePos)
 	t.Cleanup(freeY)
@@ -72,6 +72,32 @@ func checkWallLifecycle410430(t *testing.T, s *serverWalls, live map[image.Point
 	}
 	if len(freeSeen)+len(live) != 4 {
 		t.Fatalf("wall pool lost entries: live=%d free=%d", len(live), len(freeSeen))
+	}
+}
+
+func TestWallReset410160KeepsOriginalRecyclingOrder(t *testing.T) {
+	walls := wallLifecycleFixture410430(t)
+	positions := []image.Point{image.Pt(31, 255), image.Pt(2, 2), image.Pt(0, 0), image.Pt(34, 2)}
+	var created []*Wall
+	for _, position := range positions {
+		w := walls.CreateAtGrid(position)
+		if w == nil {
+			t.Fatalf("could not allocate wall at %v", position)
+		}
+		created = append(created, w)
+	}
+
+	walls.Reset()
+	for _, position := range positions {
+		if walls.GetWallAtGridRaw(position) != nil || walls.IndexByY(position.Y) != nil {
+			t.Fatalf("wall indexes retain %v after reset", position)
+		}
+	}
+	// GAME.EXE sweeps the first bucket, both collisions, and the last bucket.
+	for i, original := range []int{0, 1, 3, 2} {
+		if w := walls.CreateAtGrid(image.Pt(120+2*i, 120)); w != created[original] {
+			t.Fatalf("recycled wall %d = %p, want %p", i, w, created[original])
+		}
 	}
 }
 

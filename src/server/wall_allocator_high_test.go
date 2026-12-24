@@ -28,7 +28,7 @@ func TestWallNativeAllocatorPolicies(t *testing.T) {
 					walls.Free()
 				}
 			})
-			if len(walls.byPos) != wallsPerBucket*WallGridSize || len(walls.indexY) != WallGridSize {
+			if len(walls.byPos) != wallBucketCount || len(walls.indexY) != WallGridSize {
 				t.Fatal("wall storage capacities changed")
 			}
 			if high && unsafe.Sizeof(uintptr(0)) > 4 {
@@ -40,16 +40,16 @@ func TestWallNativeAllocatorPolicies(t *testing.T) {
 						t.Fatalf("wall index below 4GiB: %p", p)
 					}
 				}
-				count := 0
-				for p := walls.freeList; p != nil; p = p.NextInList {
-					if uintptr(unsafe.Pointer(p)) <= 0xffffffff {
-						t.Fatalf("wall below 4GiB: %p", p)
-					}
-					count++
+			}
+			count := 0
+			for p := walls.freeList; p != nil; p = p.NextInList {
+				if high && unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(p)) <= 0xffffffff {
+					t.Fatalf("wall below 4GiB: %p", p)
 				}
-				if count != wallsPerBucket*WallGridSize {
-					t.Fatalf("wall pool count = %d", count)
-				}
+				count++
+			}
+			if count != wallPoolCapacity {
+				t.Fatalf("wall pool count = %d, want %d", count, wallPoolCapacity)
 			}
 			position := image.Pt(14, 16)
 			created := walls.CreateAtGrid(position)

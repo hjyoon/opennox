@@ -19,7 +19,7 @@ func newRecentDamageTestWorld(t *testing.T) (*Server, *Object, *Object) {
 	s.SetFrame(100)
 	s.Map.Init()
 	t.Cleanup(s.Map.Free)
-	s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+	s.Walls.byPos = make([]*Wall, wallBucketCount)
 	s.Types.fast.unitIsPlant534A10 = 12
 	attacker := &Object{
 		ObjClass:      object.ClassMonster,

@@ -80,7 +80,7 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 	s := &Server{}
 	s.Map.Init()
 	defer s.Map.Free()
-	s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+	s.Walls.byPos = make([]*Wall, wallBucketCount)
 	oldFrame := s.Frame()
 	s.SetFrame(100)
 	defer s.SetFrame(oldFrame)

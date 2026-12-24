@@ -211,7 +211,7 @@ func TestPointOnTheLine57C8A0NativeVisionRefresh(t *testing.T) {
 							obstacle, freeObstacle := alloc.NewHigh(Object{})
 							t.Cleanup(freeObstacle)
 							s.Map.Init()
-							s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+							s.Walls.byPos = make([]*Wall, wallBucketCount)
 							t.Cleanup(s.Map.Free)
 							from, to := ray.from, ray.to
 							if reverse {

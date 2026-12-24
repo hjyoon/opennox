@@ -33,7 +33,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			t.Cleanup(s.Objs.FreeObjects)
 			s.Map.Init()
 			t.Cleanup(s.Map.Free)
-			s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+			s.Walls.byPos = make([]*Wall, wallBucketCount)
 			monsterType := &ObjectType{s: &s.Types, ind: 1, id: "NativeMissileOwner", class: object.ClassMonster, flags: object.FlagNoCollide}
 			missileType := &ObjectType{s: &s.Types, ind: 2, id: "NativeMissileProjectile", class: object.ClassMissile, flags: object.FlagNoCollide, InitialMovementSpeed: 12}
 			s.Types.byID = map[string]*ObjectType{"nativemissileowner": monsterType, "nativemissileprojectile": missileType}

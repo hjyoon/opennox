@@ -14,7 +14,7 @@ func newDirectedVisionMap(t *testing.T) *Server {
 	t.Helper()
 	s := &Server{}
 	s.Map.Init()
-	s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
+	s.Walls.byPos = make([]*Wall, wallBucketCount)
 	t.Cleanup(s.Map.Free)
 	return s
 }

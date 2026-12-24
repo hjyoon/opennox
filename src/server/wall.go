@@ -16,8 +16,9 @@ import (
 
 const (
 	WallGridSize            = 256
-	WallDefinitionSlotCount = 80 // GAME.EXE PE32 rows at 00865C20.
-	wallsPerBucket          = WallGridSize
+	WallDefinitionSlotCount = 80                          // GAME.EXE PE32 rows at 00865C20.
+	wallBucketCount         = 0x2000                      // GAME.EXE 004101D3 sizes the coordinate hash table.
+	wallPoolCapacity        = WallGridSize * WallGridSize // OpenNox supports maps with more than 8192 walls.
 )
 
 type serverWalls struct {
@@ -128,7 +129,7 @@ func (s *serverWalls) InitHigh() int {
 }
 
 func (s *serverWalls) init(highAddresses bool) int {
-	s.byPos, _ = serverNativeMake(highAddresses, []*Wall{}, wallsPerBucket*WallGridSize)
+	s.byPos, _ = serverNativeMake(highAddresses, []*Wall{}, wallBucketCount)
 	if s.byPos == nil {
 		return 0
 	}
@@ -139,14 +140,14 @@ func (s *serverWalls) init(highAddresses bool) int {
 	}
 	s.head = nil
 	if highAddresses {
-		s.highStorage, _ = alloc.MakeHigh([]Wall{}, wallsPerBucket*WallGridSize)
+		s.highStorage, _ = alloc.MakeHigh([]Wall{}, wallPoolCapacity)
 		for i := range s.highStorage {
 			ptr := &s.highStorage[i]
 			ptr.NextInList = s.freeList
 			s.freeList = ptr
 		}
 	} else {
-		for i := 0; i < wallsPerBucket*WallGridSize; i++ {
+		for range wallPoolCapacity {
 			ptr, _ := alloc.New(Wall{})
 			if ptr == nil {
 				return 0
@@ -159,28 +160,18 @@ func (s *serverWalls) init(highAddresses bool) int {
 	return 1
 }
 
+// Reset recycles each bucket in order before clearing the live and row indexes.
+// GAME.EXE 00410160, PE32 file offset 0x010160.
 func (s *serverWalls) Reset() {
-	for i := 0; i < wallsPerBucket*WallGridSize; i++ {
-		ptr := s.byPos[i]
-		if ptr == nil {
-			s.byPos[i] = nil
-			continue
+	for bucket, first := range s.byPos[:wallBucketCount] {
+		for w := first; w != nil; w = w.NextInBucket {
+			w.NextInList = s.freeList
+			s.freeList = w
 		}
-
-		var next *Wall
-		prev := s.freeList
-		for it := ptr; it != nil; it = next {
-			next = it.NextInBucket
-			it.NextInList = prev
-			s.freeList = it
-			prev = it
-		}
-		s.byPos[i] = nil
+		s.byPos[bucket] = nil
 	}
 	s.head = nil
-	for i := 0; i < WallGridSize; i++ {
-		s.indexY[i] = nil
-	}
+	clear(s.indexY[:WallGridSize])
 }
 
 func (s *serverWalls) Free() {
@@ -189,9 +180,9 @@ func (s *serverWalls) Free() {
 		s.highStorage = nil
 		s.head = nil
 	} else {
-		for i := 0; i < wallsPerBucket*WallGridSize; i++ {
+		for _, first := range s.byPos[:wallBucketCount] {
 			var next *Wall
-			for ptr := s.byPos[i]; ptr != nil; ptr = next {
+			for ptr := first; ptr != nil; ptr = next {
 				next = ptr.NextInBucket
 				alloc.Free(ptr)
 			}
@@ -215,7 +206,7 @@ func wallArrayInd(pos image.Point) (uint16, bool) {
 	if pos.X < 0 || pos.X >= WallGridSize || pos.Y < 0 || pos.Y >= WallGridSize {
 		return 0, false
 	}
-	return (uint16(pos.Y) + (uint16(pos.X) << 8)) & 0x1FFF, true
+	return (uint16(pos.Y) + (uint16(pos.X) << 8)) & (wallBucketCount - 1), true
 }
 
 // GetWallAtGrid looks up a wall on the even cells, as at GAME.EXE 00410580.

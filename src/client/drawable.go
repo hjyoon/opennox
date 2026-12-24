@@ -702,12 +702,26 @@ type DrawableUnionRainOrb struct {
 	LastHeightAndRadius uint32 // PE32 +0x1B8. GAME.EXE 004B74E8 updates the low height word. Radius is the next byte.
 }
 
+type BubblePhase byte
+
+const (
+	BubbleGrowing   BubblePhase = 1
+	BubbleShrinking BubblePhase = 2
+	BubbleDecaying  BubblePhase = 3
+)
+
 // DrawableUnionBubble stores the bubble's colors and its two animation timers.
 type DrawableUnionBubble struct {
-	GlowColor         uint32 // PE32 +0x1B0. GAME.EXE 004B75DE loads the glow color.
-	CenterColor       uint32 // PE32 +0x1B4. GAME.EXE 004B75F4 loads the center color.
-	RadiusAnimation   uint32 // PE32 +0x1B8. GAME.EXE 004B7567 sets the phase before resetting both radius timers.
-	HeightOscillation uint32 // PE32 +0x1BC. GAME.EXE 004B7691 reloads the timer as 004B7699 reverses the height step.
+	GlowColor      uint32      // PE32 +0x1B0. GAME.EXE 004B75DE loads the glow color.
+	CenterColor    uint32      // PE32 +0x1B4. GAME.EXE 004B75F4 loads the center color.
+	Radius         byte        // PE32 +0x1B8.
+	Phase          BubblePhase // PE32 +0x1B9. 004B7567 starts decay.
+	RadiusTimer    byte        // PE32 +0x1BA.
+	RadiusInterval byte        // PE32 +0x1BB.
+	HeightInterval byte        // PE32 +0x1BC.
+	HeightTimer    byte        // PE32 +0x1BD.
+	HeightStep     int8        // PE32 +0x1BE. 004B7699 reverses the signed step.
+	_              byte        // PE32 +0x1BF.
 }
 
 // DrawableUnionVortex stores the vortex particle's colors and orbit state.

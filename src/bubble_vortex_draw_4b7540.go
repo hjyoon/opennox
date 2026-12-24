@@ -65,114 +65,81 @@ func setPackedEffectByte4B7540(value uint32, shift uint, next byte) uint32 {
 	return value&^mask | uint32(next)<<shift
 }
 
-type bubbleDrawVisual4B7540 struct {
-	point       image.Point
-	baseRadius  byte
-	glowColor   uint32
-	centerColor uint32
+func bubbleScreenPosition4B7540(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
+	point := vp.ToScreenPos(dr.WorldPosition)
+	point.Y -= int(int16(dr.Elevation))
+	// The original draw entry computes both coordinates in DWORD registers.
+	return image.Pt(int(int32(point.X)), int(int32(point.Y)))
 }
 
-func bubbleDrawVisualFor4B7540(dr *client.Drawable, vp *noxrender.Viewport) bubbleDrawVisual4B7540 {
+// startBubbleDecay4B7540 resets both radius timers at the first expired frame.
+func startBubbleDecay4B7540(dr *client.Drawable, frame uint32) bool {
 	effect := dr.UnionBubble()
-	return bubbleDrawVisual4B7540{
-		point:       vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.Elevation)))),
-		baseRadius:  packedEffectByte4B7540(effect.RadiusAnimation, 0),
-		glowColor:   effect.GlowColor,
-		centerColor: effect.CenterColor,
+	if effect.Phase == client.BubbleDecaying || dr.ExpiryFrame == 0 || dr.ExpiryFrame > frame {
+		return false
 	}
-}
-
-// prepareBubbleDraw4B7540 performs the checks that preceded the original
-// draw calls. A deadline transition starts a fresh one-second transparent
-// decay before the radius-zero removal check.
-func prepareBubbleDraw4B7540(dr *client.Drawable, frame uint32) (startDecay, remove bool) {
-	effect := dr.UnionBubble()
-	radius := packedEffectByte4B7540(effect.RadiusAnimation, 0)
-	phase := packedEffectByte4B7540(effect.RadiusAnimation, 8)
-	if phase == 3 {
-		return false, radius == 0
-	}
-	if dr.ExpiryFrame != 0 && dr.ExpiryFrame <= frame {
-		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 3)
-		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, 4)
-		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 24, 4)
-		return true, radius == 0
-	}
-	return false, false
+	effect.Phase = client.BubbleDecaying
+	effect.RadiusTimer, effect.RadiusInterval = 4, 4
+	return true
 }
 
 // advanceBubbleDraw4B7540 applies the post-draw animation state. It returns
 // true when the caller must remove the drawable after the frame was drawn.
-func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) (remove bool) {
+func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) bool {
 	effect := dr.UnionBubble()
-	if byte(frame)&3 != 0 {
-		step := int8(packedEffectByte4B7540(effect.HeightOscillation, 16))
-		dr.Elevation = uint16(int32(int16(dr.Elevation)) + int32(step))
+	if frame&3 != 0 {
+		dr.Elevation += uint16(effect.HeightStep)
 	}
 
-	timer := packedEffectByte4B7540(effect.RadiusAnimation, 16)
-	if timer != 0 {
-		timer--
-		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, timer)
-		if timer == 0 {
-			phase := packedEffectByte4B7540(effect.RadiusAnimation, 8)
-			radius := packedEffectByte4B7540(effect.RadiusAnimation, 0)
-			switch phase {
-			case 1:
-				radius++
-				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
-				if radius >= 5 {
-					effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 2)
-				}
-			case 2:
-				radius--
-				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
-				if radius == 0 {
-					effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 1)
+	if effect.RadiusTimer != 0 {
+		effect.RadiusTimer--
+		if effect.RadiusTimer == 0 {
+			switch effect.Phase {
+			case client.BubbleGrowing:
+				effect.Radius++
+				if effect.Radius >= 5 {
+					effect.Phase = client.BubbleShrinking
 				}
 			default:
-				radius--
-				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
-				if radius == 0 {
-					return true
+				effect.Radius--
+				if effect.Radius == 0 {
+					if effect.Phase != client.BubbleShrinking {
+						return true
+					}
+					effect.Phase = client.BubbleGrowing
 				}
 			}
-			reset := packedEffectByte4B7540(effect.RadiusAnimation, 24)
-			effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, reset)
+			effect.RadiusTimer = effect.RadiusInterval
 		}
 	}
 
-	zTimer := packedEffectByte4B7540(effect.HeightOscillation, 8)
-	if zTimer != 0 {
-		zTimer--
-		effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 8, zTimer)
-		if zTimer == 0 {
-			reset := packedEffectByte4B7540(effect.HeightOscillation, 0)
-			step := packedEffectByte4B7540(effect.HeightOscillation, 16)
-			effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 16, byte(0-step))
-			effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 8, reset)
+	if effect.HeightTimer != 0 {
+		effect.HeightTimer--
+		if effect.HeightTimer == 0 {
+			effect.HeightStep = -effect.HeightStep
+			effect.HeightTimer = effect.HeightInterval
 		}
 	}
 	return int16(dr.Elevation) < 0
 }
 
-// drawBubble4B7540 uses the packed PE32 color and animation words through the
-// native drawable pointer.
+// drawBubble4B7540 uses the PE32 color words and byte-sized animation fields.
 func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) int {
-	startDecay, remove := prepareBubbleDraw4B7540(dr, c.srv.Frame())
-	if startDecay {
+	if startBubbleDecay4B7540(dr, c.srv.Frame()) {
 		c.Objs.ScheduleDrawableExpiry_49B950(dr, int(c.srv.TickRate()))
 	}
-	if remove {
+	effect := dr.UnionBubble()
+	if effect.Phase == client.BubbleDecaying && effect.Radius == 0 {
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 
-	visual := bubbleDrawVisualFor4B7540(dr, vp)
-	glowColor := noxcolor.RGBA5551(visual.glowColor)
-	centerColor := noxcolor.RGBA5551(visual.centerColor)
-	c.r.DrawGlow_4B6720(visual.point, glowColor, int(visual.baseRadius), int(visual.baseRadius)+3)
-	c.r.DrawPoint(visual.point, int(visual.baseRadius>>1), centerColor)
+	point := bubbleScreenPosition4B7540(dr, vp)
+	radius := int(effect.Radius)
+	c.r.DrawGlow_4B6720(point, noxcolor.RGBA5551(effect.GlowColor), radius, radius+3)
+	centerColor := effect.CenterColor
+	c.r.Data().SetColor2Packed(centerColor)
+	c.r.DrawPointPacked(point, int(effect.Radius>>1), centerColor)
 	if advanceBubbleDraw4B7540(dr, c.srv.Frame()) {
 		c.DeleteDrawable_45A4E0(dr)
 		return 0

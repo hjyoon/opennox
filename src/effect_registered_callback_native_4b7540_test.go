@@ -106,6 +106,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		d.SetClip(true)
 		d.SetImageClipBounds(pix.Rect)
 		d.SetPrimitiveClipBounds(pix.Rect)
+		d.SetColor2Packed(0x12345678)
 		dr := cl.Objs.New()
 		if dr == nil {
 			t.Fatal("real native drawable pool exhausted")
@@ -119,6 +120,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		effect.WordAt1B0, effect.WordAt1B4 = 0x03e0, 0x001f
 		if strings.HasPrefix(name, "bubble-") {
 			dr.DrawFuncPtr = legacy.Get_nox_thing_bubble_draw()
+			effect.WordAt1B4 = 0x7c00001f
 			effect.WordAt1B8 = 4 | 1<<8 | 1<<16 | 7<<24
 			effect.WordAt1BC = 3 | 1<<8 | uint32(byte(0xfe))<<16
 			switch name {
@@ -167,6 +169,22 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 			}
 		}
 		got := observation{result: result, count: cl.Objs.Count, drawData: registeredEffectBytes4B7540(d), pixels: slices.Clone(pix.Pix)}
+		switch name {
+		case "bubble-grow":
+			// GAME.EXE 004B75FB installs the full color word. 00499B70
+			// uses both halves of it for the two-column center.
+			if word := d.Color2Packed(); word != 0x7c00001f {
+				t.Fatalf("bubble point color = %#x, want %#x", word, uint32(0x7c00001f))
+			}
+			left, right := pix.Row(56)[64], pix.Row(56)[65]
+			if left != 0x001f || right != 0x7c00 {
+				t.Fatalf("bubble center pixels = %#x, %#x", left, right)
+			}
+		case "bubble-remove-before-draw":
+			if word := d.Color2Packed(); word != 0x12345678 {
+				t.Fatalf("undrawn bubble changed the point color to %#x", word)
+			}
+		}
 		if cl.Objs.Count == 1 {
 			got.drawable = registeredEffectBytes4B7540(dr)
 			c.DeleteDrawable_45A4E0(dr)

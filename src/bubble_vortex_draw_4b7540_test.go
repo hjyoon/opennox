@@ -44,50 +44,60 @@ func TestBubbleDrawNativeState4B7540HighAddress(t *testing.T) {
 	effect := dr.UnionBubble()
 	effect.GlowColor = 0x11112222
 	effect.CenterColor = 0x33334444
-	effect.RadiusAnimation = 4 | 1<<8 | 1<<16 | 7<<24
-	effect.HeightOscillation = 3 | 1<<8 | uint32(byte(0xfe))<<16
+	effect.Radius, effect.Phase = 4, client.BubbleGrowing
+	effect.RadiusTimer, effect.RadiusInterval = 1, 7
+	effect.HeightInterval, effect.HeightTimer, effect.HeightStep = 3, 1, -2
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	visual := bubbleDrawVisualFor4B7540(dr, vp)
-	if visual.point != image.Pt(60, 68) || visual.baseRadius != 4 ||
-		visual.glowColor != effect.GlowColor || visual.centerColor != effect.CenterColor {
-		t.Fatalf("visual = %+v", visual)
+	if point := bubbleScreenPosition4B7540(dr, vp); point != image.Pt(60, 68) {
+		t.Fatalf("bubble position = %v", point)
 	}
-	startDecay, remove := prepareBubbleDraw4B7540(dr, 100)
-	if !startDecay || remove || packedEffectByte4B7540(effect.RadiusAnimation, 8) != 3 ||
-		packedEffectByte4B7540(effect.RadiusAnimation, 16) != 4 || packedEffectByte4B7540(effect.RadiusAnimation, 24) != 4 {
-		t.Fatalf("prepare = decay %t remove %t state %#x", startDecay, remove, effect.RadiusAnimation)
+	if !startBubbleDecay4B7540(dr, 100) || effect.Radius != 4 || effect.Phase != client.BubbleDecaying ||
+		effect.RadiusTimer != 4 || effect.RadiusInterval != 4 {
+		t.Fatalf("decay state = %+v", effect)
+	}
+}
+
+func TestBubbleScreenPosition4B7540WrapsNativeCoordinate(t *testing.T) {
+	dr := &client.Drawable{WorldPosition: image.Pt(2147483644, 2147483644), Elevation: 2}
+	vp := &noxrender.Viewport{
+		Screen: image.Rectangle{Min: image.Pt(22, 18)},
+		World:  image.Rectangle{Min: image.Pt(-2147483648, -2147483648)},
+	}
+	// GAME.EXE 004B75AB projects this to (18, 12) before the glow call.
+	if got, want := bubbleScreenPosition4B7540(dr, vp), image.Pt(18, 12); got != want {
+		t.Fatalf("bubble position = %v, want %v", got, want)
 	}
 }
 
 func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 	t.Run("grow and reverse", func(t *testing.T) {
 		dr := &client.Drawable{Elevation: 10}
-		effect := dr.UnionBubble()
-		effect.RadiusAnimation = 4 | 1<<8 | 1<<16 | 7<<24
+		effect := dr.UnionEffect()
+		effect.WordAt1B8 = 4 | 1<<8 | 1<<16 | 7<<24
 		if advanceBubbleDraw4B7540(dr, 4) {
 			t.Fatal("growing bubble was removed")
 		}
-		if got := effect.RadiusAnimation; got != 5|2<<8|7<<16|7<<24 {
+		if got := effect.WordAt1B8; got != 5|2<<8|7<<16|7<<24 {
 			t.Fatalf("grow state = %#x", got)
 		}
 	})
 	t.Run("shrink and reverse", func(t *testing.T) {
 		dr := &client.Drawable{Elevation: 10}
-		effect := dr.UnionBubble()
-		effect.RadiusAnimation = 1 | 2<<8 | 1<<16 | 6<<24
+		effect := dr.UnionEffect()
+		effect.WordAt1B8 = 1 | 2<<8 | 1<<16 | 6<<24
 		if advanceBubbleDraw4B7540(dr, 4) {
 			t.Fatal("oscillating bubble was removed")
 		}
-		if got := effect.RadiusAnimation; got != 0|1<<8|6<<16|6<<24 {
+		if got := effect.WordAt1B8; got != 0|1<<8|6<<16|6<<24 {
 			t.Fatalf("shrink state = %#x", got)
 		}
 	})
 	t.Run("decay removal", func(t *testing.T) {
 		dr := &client.Drawable{Elevation: 10}
-		dr.UnionBubble().RadiusAnimation = 1 | 3<<8 | 1<<16 | 4<<24
+		dr.UnionEffect().WordAt1B8 = 1 | 3<<8 | 1<<16 | 4<<24
 		if !advanceBubbleDraw4B7540(dr, 4) {
 			t.Fatal("zero-radius decaying bubble survived")
 		}
@@ -95,15 +105,14 @@ func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 	t.Run("vertical oscillation and signed altitude", func(t *testing.T) {
 		dr := &client.Drawable{Elevation: 1}
 		effect := dr.UnionBubble()
-		effect.HeightOscillation = 3 | 1<<8 | uint32(byte(0xff))<<16
+		effect.HeightInterval, effect.HeightTimer, effect.HeightStep = 3, 1, -1
 		if advanceBubbleDraw4B7540(dr, 1) {
 			t.Fatal("zero-altitude bubble was removed")
 		}
-		if dr.Elevation != 0 || packedEffectByte4B7540(effect.HeightOscillation, 8) != 3 ||
-			packedEffectByte4B7540(effect.HeightOscillation, 16) != 1 {
-			t.Fatalf("vertical state = z %d packed %#x", dr.Elevation, effect.HeightOscillation)
+		if dr.Elevation != 0 || effect.HeightTimer != 3 || effect.HeightStep != 1 {
+			t.Fatalf("vertical state = z %d effect %+v", dr.Elevation, effect)
 		}
-		effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 16, 0xff)
+		effect.HeightStep = -1
 		if !advanceBubbleDraw4B7540(dr, 1) || int16(dr.Elevation) != -1 {
 			t.Fatalf("negative altitude = %d", int16(dr.Elevation))
 		}

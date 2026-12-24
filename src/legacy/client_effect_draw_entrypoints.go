@@ -4,6 +4,8 @@ import (
 	"image"
 
 	noxcolor "github.com/opennox/libs/color"
+
+	"github.com/opennox/opennox/v1/client"
 )
 
 func SpawnBubbleParticle_499F60(typeID int, pos image.Point, z, radius, interval, mode, fade, extra, lifetime int) {
@@ -56,8 +58,11 @@ func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fa
 	effect := d.UnionBubble()
 	effect.GlowColor = base.Color32()
 	effect.CenterColor = noxcolor.RGB5551Color(center[0], center[1], center[2]).Color32()
-	effect.RadiusAnimation = uint32(radius) | 1<<8 | uint32(interval)<<16 | uint32(interval)<<24
-	effect.HeightOscillation = effect.HeightOscillation&0xff000000 | uint32(fade) | uint32(extra)<<8 | uint32(mode)<<16
+	effect.Radius = radius
+	effect.Phase = client.BubbleGrowing
+	effect.RadiusTimer, effect.RadiusInterval = interval, interval
+	effect.HeightInterval, effect.HeightTimer = fade, extra
+	effect.HeightStep = int8(mode)
 	objects := &GetClient().Cli().Objs
 	objects.LinkOffscreenCleanupDrawable_49BAB0(d)
 	objects.ScheduleDrawableExpiry_49B950(d, int(lifetime))

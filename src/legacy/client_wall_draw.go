@@ -260,6 +260,6 @@ func CanDrawFloorAtViewportCenter_475A67(viewport *noxrender.Viewport) int {
 		return 0
 	}
 	center := types.Pointf{X: float32(int32(viewport.World.Max.X)), Y: float32(int32(viewport.World.Max.Y))}
-	tileIndex := tileFromPointNative411160(&center)
+	tileIndex := tileFromPointInWorld411160(&center, activeFloorWorld())
 	return bool2int(tileIndex != 255 && tileIndex != -1)
 }

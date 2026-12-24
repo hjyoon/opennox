@@ -27,7 +27,7 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 	}
 	at := func(x, y int) *worldTileCell411160 { return &grid[x*rows+y] }
 	for i := range grid {
-		grid[i].upper.TileIndex, grid[i].lower.TileIndex = tile, tile
+		grid[i].Upper.TileIndex, grid[i].Lower.TileIndex = tile, tile
 	}
 
 	owner := (*unsafe.Pointer)(worldTileHeadCell411160())
@@ -85,7 +85,7 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 
 	// This seed belongs to the left quarter at (9, 11). The adjacent tiles
 	// have another base tile and receive the boundary subtiles in native order.
-	at(9, 11).upper.TileIndex = 5
+	at(9, 11).Upper.TileIndex = 5
 	brush := mapgenFloorBrush{tileID: tile, edgeID: edgeID}
 	status := game4TilesTestApplyFlood(&[2]int32{449, 495}, &brush)
 	first := at(10, 11).LowerEdges

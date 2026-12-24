@@ -116,6 +116,7 @@ type Server struct {
 
 	Rand                     serverRandom
 	Walls                    serverWalls
+	Floor                    worldFloor
 	WPs                      serverWaypoints
 	Types                    serverObjTypes
 	Armor                    serverArmor

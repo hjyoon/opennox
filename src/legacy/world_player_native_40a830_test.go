@@ -518,7 +518,7 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 				}
 				for y := 0; y < 128; y++ {
 					c := (*worldTileCell411160)(unsafe.Add(row, uintptr(y)*unsafe.Sizeof(cell)))
-					c.upper.TileIndex, c.lower.TileIndex = 1000+x*128+int32(y), 2000+x*128+int32(y)
+					c.Upper.TileIndex, c.Lower.TileIndex = 1000+x*128+int32(y), 2000+x*128+int32(y)
 					c.UpperEdges, c.LowerEdges = node, node
 				}
 			}
@@ -541,7 +541,7 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 				row := worldTileRow411160(head, x)
 				for y := 0; y < 128; y++ {
 					c := (*worldTileCell411160)(unsafe.Add(row, uintptr(y)*unsafe.Sizeof(cell)))
-					c.upper.TileIndex, c.lower.TileIndex = 17, 17
+					c.Upper.TileIndex, c.Lower.TileIndex = 17, 17
 					c.UpperEdges, c.LowerEdges = nil, nil
 				}
 			}

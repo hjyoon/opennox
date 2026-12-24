@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 // GAME.EXE 004B5CD0 writes the five effect gradients at these PE32 offsets.
@@ -192,7 +193,11 @@ func InitEffectPalette_4B64C0() {
 }
 
 func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
-	return int(tileFromPointNative411160(&p))
+	return int(tileFromPointInWorld411160(&p, activeFloorWorld()))
+}
+
+func FloorTileAtPointInWorld_411160(world *server.Server, p types.Pointf) int {
+	return int(tileFromPointInWorld411160(&p, world))
 }
 
 type clientRenderPalette struct {

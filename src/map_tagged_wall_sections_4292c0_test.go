@@ -99,7 +99,7 @@ func TestTaggedMapWallsUseLoadingWorld_4292C0(t *testing.T) {
 				savedSecret = append(savedSecret, server.SecretWallFlagDefaultOpen, server.SecretWallOpen, server.SecretWallFullyOpenProgress)
 				savedSecret = binary.LittleEndian.AppendUint32(savedSecret, 0)
 				savedSecret = binary.LittleEndian.AppendUint32(savedSecret, ^uint32(0))
-				assertTaggedWallSave(t, loading.srv.Server, []wallMapTestSection{
+				assertMapSectionSave(t, loading.srv.Server, []wallMapTestSection{
 					{"WindowWalls", taggedWallTestPayload(2, windowAt)},
 					{"DestructableWalls", taggedWallTestPayload(1, secondBreakableAt, breakableAt)},
 					{"SecretWalls", savedSecret},
@@ -109,7 +109,7 @@ func TestTaggedMapWallsUseLoadingWorld_4292C0(t *testing.T) {
 	}
 }
 
-func assertTaggedWallSave(t *testing.T, world *server.Server, fixtures []wallMapTestSection) {
+func assertMapSectionSave(t *testing.T, world *server.Server, fixtures []wallMapTestSection) {
 	t.Helper()
 	for _, fixture := range fixtures {
 		fileName := filepath.Join(t.TempDir(), fixture.name)

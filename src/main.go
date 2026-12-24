@@ -389,9 +389,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if noxServer.Walls.Init() == 0 {
 		return fmt.Errorf("failed to init map")
 	}
-	if legacy.Nox_xxx_tileAlloc_410F60_init() == 0 {
-		return fmt.Errorf("failed to init tiles")
-	}
+	noxServer.Floor.Init()
 	legacy.Nox_xxx_initSinCosTables_414C90()
 	legacy.LoadMapCycle_4D0A30()
 	legacy.BuildQuestMapHistory_4D0E00()
@@ -490,7 +488,7 @@ func cleanup() {
 	shutdownClientAudio_4311B0()
 	noxClient.releaseFloorBuffer_430EC0()
 	releaseKeyboardInput_430210()
-	legacy.Nox_xxx_tileFree_410FC0_free()
+	legacy.FreeWorldFloorTiles_410FC0(noxServer.Server)
 	noxServer.Walls.Free()
 	freeVideoBag_42F4D0()
 	legacy.ResetFocusCallbacks_42EDC0()

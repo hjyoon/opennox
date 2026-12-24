@@ -44,7 +44,7 @@ func TestResetMapFloorTiles4D14DDKeepsOriginalReleaseOrder(t *testing.T) {
 	first, last := grid.cell(1, 0), grid.cell(0, 1)
 	first.LayerFlags, first.LowerEdges = 2, &nodes[1]
 	last.LayerFlags, last.UpperEdges, last.LowerEdges = 3, &nodes[2], &nodes[3]
-	last.upper.EdgeVariant = 17
+	last.Upper.EdgeVariant = 17
 
 	ResetMapFloorTiles_4D14DD()
 	if floorEditorState.freeSubtiles != &nodes[3] || nodes[3].Next != &nodes[2] ||
@@ -52,11 +52,11 @@ func TestResetMapFloorTiles4D14DDKeepsOriginalReleaseOrder(t *testing.T) {
 		t.Fatal("floor edges were not released in original row and layer order")
 	}
 	for _, cell := range []*worldTileCell411160{first, last} {
-		if cell.LayerFlags != 0 || cell.upper.TileIndex != 255 || cell.lower.TileIndex != 255 || cell.UpperEdges != nil || cell.LowerEdges != nil {
+		if cell.LayerFlags != 0 || cell.Upper.TileIndex != 255 || cell.Lower.TileIndex != 255 || cell.UpperEdges != nil || cell.LowerEdges != nil {
 			t.Fatalf("floor cell was not reset: %+v", cell)
 		}
 	}
-	if floorCache.valid || last.upper.EdgeVariant != 17 {
+	if floorCache.valid || last.Upper.EdgeVariant != 17 {
 		t.Fatal("floor reset left the cache valid or replaced an untouched layer field")
 	}
 }

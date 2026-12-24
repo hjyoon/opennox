@@ -71,7 +71,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			var edges [3]tileListNativeNode411350
 			for i := range edges {
 				edges[i] = tileListNativeNode411350{
-					floorTileFields: floorTileFields{
+					FloorTileFields: floorTileFields{
 						TileIndex: math.MinInt32 + int32(i), TileVariant: -200 - int32(i),
 						EdgeIndex: 70 + int32(i), EdgeVariant: 300 + int32(i),
 					},

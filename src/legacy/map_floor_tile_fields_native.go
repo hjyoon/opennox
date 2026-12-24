@@ -5,16 +5,11 @@ import (
 	"fmt"
 	"io"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
-// floorTileFields is the four-DWORD prefix of each floor layer record.
-// Keep its alignment independent of the native pointer that follows it.
-type floorTileFields struct {
-	TileIndex   int32 // PE32 +0x00.
-	TileVariant int32 // PE32 +0x04.
-	EdgeIndex   int32 // PE32 +0x08.
-	EdgeVariant int32 // PE32 +0x0C.
-}
+type floorTileFields = server.FloorTileFields
 
 var _ [16]byte = [unsafe.Sizeof(floorTileFields{})]byte{}
 
@@ -105,8 +100,8 @@ func transferFloorLayer_422A40(cf floorLayerStream, fields *floorTileFields, sub
 			if node == nil {
 				return fmt.Errorf("allocate floor subtile")
 			}
-			if err := transfer(cf, &node.floorTileFields, &node.floorTileFields); err != nil {
-				node.floorTileFields = floorTileFields{}
+			if err := transfer(cf, &node.FloorTileFields, &node.FloorTileFields); err != nil {
+				node.FloorTileFields = floorTileFields{}
 				freeFloorSubtile(node)
 				return err
 			}
@@ -118,7 +113,7 @@ func transferFloorLayer_422A40(cf floorLayerStream, fields *floorTileFields, sub
 	// Saving a subtile reads its live fields without normalizing the node.
 	var saved floorTileFields
 	for node := *subtiles; node != nil; node = node.Next {
-		if err := transfer(cf, &node.floorTileFields, &saved); err != nil {
+		if err := transfer(cf, &node.FloorTileFields, &saved); err != nil {
 			return err
 		}
 	}

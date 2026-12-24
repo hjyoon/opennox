@@ -43,6 +43,14 @@ func Nox_xxx_updateObjectsVelocity_5118A0(step float32) {
 	updateObjectsVelocity5118A0(step)
 }
 
+func UpdateWorldObjectsVelocity_5118A0(world *server.Server, step float32) {
+	runtime := objectsVelocityRuntime5118A0()
+	runtime.Tile = func(point *types.Pointf) int32 {
+		return tileFromPointInWorld411160(point, world)
+	}
+	server.UpdateObjectsVelocity5118A0(step, runtime)
+}
+
 func updateObjectsVelocity5118A0(step float32) int32 {
 	return server.UpdateObjectsVelocity5118A0(step, objectsVelocityRuntime5118A0())
 }

@@ -1,8 +1,18 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/common/memmap"
+import (
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
 
 func mapgenFloorCellState(column, row int32) *worldTileCell411160 {
+	return mapgenFloorCellForWorld(activeFloorWorld(), column, row)
+}
+
+func mapgenFloorCellForWorld(world *server.Server, column, row int32) *worldTileCell411160 {
+	if world != nil {
+		return &world.Floor.Columns()[column][row]
+	}
 	return worldTileCellInRow(worldTileRow411160(worldOwnerStorage.floorTileRows_85B7C0, column), row)
 }
 
@@ -13,9 +23,9 @@ type mapgenFloorPaintLayer struct {
 
 func mapgenFloorLayerForPaint(cell *worldTileCell411160, layer int32) mapgenFloorPaintLayer {
 	if layer == floorMapLowerLayer {
-		return mapgenFloorPaintLayer{fields: &cell.lower, subtiles: &cell.LowerEdges}
+		return mapgenFloorPaintLayer{fields: &cell.Lower, subtiles: &cell.LowerEdges}
 	}
-	return mapgenFloorPaintLayer{fields: &cell.upper, subtiles: &cell.UpperEdges}
+	return mapgenFloorPaintLayer{fields: &cell.Upper, subtiles: &cell.UpperEdges}
 }
 
 func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer int32) int32 {
@@ -53,6 +63,10 @@ func mapgenFloorBrushVariant_51DA97(brush *mapgenFloorBrush, column, row, layer 
 }
 
 func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32) int32 {
+	return applyMapgenFloorBrushInWorld_51DA70(x, y, brush, layer, merge, activeFloorWorld())
+}
+
+func applyMapgenFloorBrushInWorld_51DA70(x, y int32, brush *mapgenFloorBrush, layer, merge int32, world *server.Server) int32 {
 	tileIndex, tileVariant := int32(emptyFloorPaintIndex), int32(0)
 	if brush != nil {
 		tileIndex = int32(brush.tileID)
@@ -61,7 +75,7 @@ func applyMapgenFloorBrush_51DA70(x, y int32, brush *mapgenFloorBrush, layer, me
 	if layer != floorMapUpperLayer && layer != floorMapLowerLayer {
 		return 0
 	}
-	cell := mapgenFloorCellState(x, y)
+	cell := mapgenFloorCellForWorld(world, x, y)
 	paintLayer := mapgenFloorLayerForPaint(cell, layer)
 	if mapgenTileState_97CB60().brushMode == 1 {
 		paint := mapgenFloorSubtilePaint{tileIndex: tileIndex, tileVariant: tileVariant, edgeIndex: emptyFloorPaintIndex}

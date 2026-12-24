@@ -917,12 +917,12 @@ func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 		texturedFloors_5ACD4C = true
 		selectFloorDrawFunctions_481420()
 	}
-	if legacy.FloorTexturesRequired_6F7A58() == 1 && !texturedFloorPreference_5ACD50 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(viewport) == 0 {
+	if legacy.FloorTexturesRequired_6F7A58() == 1 && !texturedFloorPreference_5ACD50 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTexturesInWorld_482570(viewport, c.srv.Server) == 0 {
 		legacy.SetFloorTexturesRequired_6F7A58(0)
 		texturedFloors_5ACD4C = texturedFloorPreference_5ACD50
 		selectFloorDrawFunctions_481420()
 	}
-	legacy.BeginFloorFrame(viewport)
+	legacy.BeginFloorFrameInWorld(viewport, c.srv.Server)
 	defer legacy.EndFloorFrame()
 	c.drawPreFloorSprites_4745F0(viewport)
 	if texturedFloors_5ACD4C {

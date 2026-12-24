@@ -32,7 +32,7 @@ func newMapAmbientTestClient(t *testing.T) *Client {
 }
 
 func TestClientMapResetOwnsItsAmbientRenderer_467DF0(t *testing.T) {
-	// The original floor grid belongs to the lifetime of this test process.
+	// The other map services below still share the legacy process state.
 	const childEnv = "NOX_TEST_MAP_RESET_AMBIENT_CHILD"
 	if os.Getenv(childEnv) == "" {
 		executable, err := os.Executable()
@@ -47,11 +47,9 @@ func TestClientMapResetOwnsItsAmbientRenderer_467DF0(t *testing.T) {
 		return
 	}
 
-	if legacy.Nox_xxx_tileAlloc_410F60_init() == 0 {
-		t.Fatal("initialize the floor grid")
-	}
-	t.Cleanup(legacy.Nox_xxx_tileFree_410FC0_free)
 	receiving, other := newMapAmbientTestClient(t), newMapAmbientTestClient(t)
+	receiving.srv.Floor.Init()
+	t.Cleanup(func() { legacy.FreeWorldFloorTiles_410FC0(receiving.srv.Server) })
 	noxClient = other
 	if receiving.srv.Walls.InitHigh() == 0 {
 		t.Fatal("initialize receiving client's walls")

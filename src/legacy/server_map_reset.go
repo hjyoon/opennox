@@ -68,20 +68,35 @@ func resetMapPolygonStorage() *mapPolygonVertexRemap {
 // ResetMapFloorTiles_4D14DD clears the two layers of each cell and releases
 // its subtile lists. GAME.EXE PE32 file offset 0xD14DD.
 func ResetMapFloorTiles_4D14DD() {
+	ResetMapFloorTilesInWorld_4D14DD(nil)
+}
+
+func ResetMapFloorTilesInWorld_4D14DD(world *server.Server) {
 	floorCache.valid = false
 	const emptyTileIndex_4D14DF = 255
-	grid := liveFloorMapGrid()[:worldTileCapacity]
+	grid := floorMapGridInWorld(world)
+	if world == nil {
+		grid = grid[:worldTileCapacity]
+	}
 	// The original advances through columns at the same row before moving down.
 	for row := range grid {
 		for _, column := range grid {
-			tile := worldTileCellInRow(unsafe.Pointer(column), int32(row))
+			tile := &column[row]
 			tile.LayerFlags = 0
-			tile.upper.TileIndex = emptyTileIndex_4D14DF
-			tile.lower.TileIndex = emptyTileIndex_4D14DF
+			tile.Upper.TileIndex = emptyTileIndex_4D14DF
+			tile.Lower.TileIndex = emptyTileIndex_4D14DF
 			freeFloorSubtiles(&tile.UpperEdges)
 			freeFloorSubtiles(&tile.LowerEdges)
 		}
 	}
+}
+
+func FreeWorldFloorTiles_410FC0(world *server.Server) {
+	ResetMapFloorTilesInWorld_4D14DD(world)
+	if floorCache.world == world {
+		floorCache.world = nil
+	}
+	world.Floor.Free()
 }
 
 // Deprecated: Use ResetMapFloorTiles_4D14DD.

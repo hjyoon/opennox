@@ -27,8 +27,8 @@ var (
 )
 
 const (
-	worldUpperFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.upper)
-	worldLowerFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.lower)
+	worldUpperFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.Upper)
+	worldLowerFloorFieldsOffset = unsafe.Offsetof(worldTileCell411160{}.Lower)
 )
 
 var (

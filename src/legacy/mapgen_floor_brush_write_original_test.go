@@ -80,11 +80,11 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			before := sample.Before
 			*cell = worldTileCell411160{
 				LayerFlags: byte(before.Header), Reserved: byte(before.Header >> 8), ReservedWord: uint16(before.Header >> 16),
-				upper: floorTileFields{TileIndex: before.Upper[0], TileVariant: before.Upper[1], EdgeIndex: before.Upper[2], EdgeVariant: before.Upper[3]},
-				lower: floorTileFields{TileIndex: before.Lower[0], TileVariant: before.Lower[1], EdgeIndex: before.Lower[2], EdgeVariant: before.Lower[3]},
+				Upper: floorTileFields{TileIndex: before.Upper[0], TileVariant: before.Upper[1], EdgeIndex: before.Upper[2], EdgeVariant: before.Upper[3]},
+				Lower: floorTileFields{TileIndex: before.Lower[0], TileVariant: before.Lower[1], EdgeIndex: before.Lower[2], EdgeVariant: before.Lower[3]},
 			}
 			const adjacentMarker = 195
-			row[y+1] = worldTileCell411160{LayerFlags: adjacentMarker, upper: floorTileFields{TileIndex: -251}, lower: floorTileFields{TileIndex: 73}}
+			row[y+1] = worldTileCell411160{LayerFlags: adjacentMarker, Upper: floorTileFields{TileIndex: -251}, Lower: floorTileFields{TileIndex: 73}}
 			neighbor := row[y+1]
 			nodes, freeNodes := alloc.Make([]tileListNativeNode411350(nil), 6)
 			t.Cleanup(freeNodes)
@@ -138,8 +138,8 @@ func TestMapgenFloorBrushWriteAgainstGameEXE(t *testing.T) {
 			}
 
 			header := uint32(cell.LayerFlags) | uint32(cell.Reserved)<<8 | uint32(cell.ReservedWord)<<16
-			upper := [4]int32{cell.upper.TileIndex, cell.upper.TileVariant, cell.upper.EdgeIndex, cell.upper.EdgeVariant}
-			lower := [4]int32{cell.lower.TileIndex, cell.lower.TileVariant, cell.lower.EdgeIndex, cell.lower.EdgeVariant}
+			upper := [4]int32{cell.Upper.TileIndex, cell.Upper.TileVariant, cell.Upper.EdgeIndex, cell.Upper.EdgeVariant}
+			lower := [4]int32{cell.Lower.TileIndex, cell.Lower.TileVariant, cell.Lower.EdgeIndex, cell.Lower.EdgeVariant}
 			want := sample.After
 			if header != want.Header || upper != want.Upper || lower != want.Lower {
 				t.Errorf("cell values = %08x %v %v, want %08x %v %v", header, upper, lower, want.Header, want.Upper, want.Lower)

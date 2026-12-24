@@ -98,7 +98,7 @@ func TestMapgenCompactFloorLayerAgainstGameEXE(t *testing.T) {
 			var head *tileListNativeNode411350
 			tail := &head
 			for i, words := range sample.OldSubtiles {
-				old[i].floorTileFields = compactFloorFieldsFromWords(words)
+				old[i].FloorTileFields = compactFloorFieldsFromWords(words)
 				*tail = &old[i]
 				tail = &old[i].Next
 			}
@@ -126,7 +126,7 @@ func TestMapgenCompactFloorLayerAgainstGameEXE(t *testing.T) {
 				if head == nil {
 					t.Fatalf("missing subtile %d", i)
 				}
-				if got := compactFloorFieldWords(head.floorTileFields); got != want {
+				if got := compactFloorFieldWords(head.FloorTileFields); got != want {
 					t.Errorf("subtile %d = %08x, want %08x", i, got, want)
 				}
 				head = head.Next
@@ -158,8 +158,8 @@ func TestMapgenCompactFloorLayerReadFailurePreservesCompletedData(t *testing.T) 
 		stream := compactFloorTestStream{read: true, layer: &fields, input: input, failAt: 11}
 		err := transferFloorLayer_422A40(&stream, &fields, &head, false)
 		want := floorTileFields{TileIndex: 7, TileVariant: -1, EdgeIndex: 2, EdgeVariant: 6}
-		if !errors.Is(err, io.ErrUnexpectedEOF) || head != &pool[0] || pool[0].floorTileFields != want || pool[0].Next != nil ||
-			floorEditorState.freeSubtiles != &pool[1] || pool[1].floorTileFields != (floorTileFields{}) {
+		if !errors.Is(err, io.ErrUnexpectedEOF) || head != &pool[0] || pool[0].FloorTileFields != want || pool[0].Next != nil ||
+			floorEditorState.freeSubtiles != &pool[1] || pool[1].FloorTileFields != (floorTileFields{}) {
 			t.Fatalf("failed subtile left head %p, completed %+v, free node %+v, error %v", head, pool[0], pool[1], err)
 		}
 	})

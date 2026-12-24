@@ -42,6 +42,9 @@ var (
 
 func init() {
 	legacy.GetServer = func() legacy.Server {
+		if noxServer == nil {
+			return nil
+		}
 		return noxServer
 	}
 }
@@ -186,7 +189,7 @@ func (s *Server) updateWorldObjects_51B100() {
 func (s *Server) resolveQueuedObjectCollisions_511850() {
 	legacy.Nox_xxx_allocHitArray_5486D0()
 	for range 5 {
-		legacy.Nox_xxx_updateObjectsVelocity_5118A0(0.2)
+		legacy.UpdateWorldObjectsVelocity_5118A0(s.Server, 0.2)
 		legacy.UpdateQueuedDoors_548B60()
 	}
 	for legacy.PendingCollisionHeadWord_833EB0() != 0 {
@@ -1241,7 +1244,7 @@ func (s *Server) resetSurvivingMapUnits_4D13FE() {
 // clearDepartingMapServices_4D14DD releases the floor records, map lists and
 // per-map service state. GAME.EXE PE32 file offset 0xD14DD.
 func (s *Server) clearDepartingMapServices_4D14DD() {
-	legacy.ResetMapFloorTiles_4D14DD()
+	legacy.ResetMapFloorTilesInWorld_4D14DD(s.Server)
 	s.Walls.ClearSecret_410730()
 	s.Walls.ClearBreakable()
 	s.DeleteMapWaypoints_579DD0()

@@ -3,13 +3,12 @@ package legacy
 import (
 	"runtime"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 // Matches nox_tile_list_node_t, with a native pointer at +0x10.
-type tileListNativeNode411350 struct {
-	floorTileFields                           // PE32 +0x00.
-	Next            *tileListNativeNode411350 // PE32 +0x10.
-}
+type tileListNativeNode411350 = server.FloorSubtile
 
 type tileListNativeOperand411350 struct {
 	Site                                          uint32

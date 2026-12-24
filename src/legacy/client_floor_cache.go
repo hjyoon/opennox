@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -41,6 +42,7 @@ func (cells floorCellBounds) hasTiles() bool {
 }
 
 type floorFrameCache struct {
+	world               *server.Server
 	cells               floorCellBounds
 	valid               bool
 	complete            bool // All required tile images were available.
@@ -124,21 +126,21 @@ func drawFloorCellLayer_482800(tilePosition *image.Point, tileIndex uint16, vari
 func drawFloorCell_4827EF(cell *worldTileCell411160, cellWorldX, cellWorldY int32) {
 	if cell.LayerFlags&2 != 0 {
 		lowerPosition := image.Pt(int(cellWorldX), int(cellWorldY+floorHalfGridStep))
-		drawFloorCellLayer_482800(&lowerPosition, uint16(cell.lower.TileIndex), cell.lower.TileVariant, cell.LowerEdges)
+		drawFloorCellLayer_482800(&lowerPosition, uint16(cell.Lower.TileIndex), cell.Lower.TileVariant, cell.LowerEdges)
 	}
 	if cell.LayerFlags&1 != 0 {
 		upperPosition := image.Pt(int(cellWorldX+floorHalfGridStep), int(cellWorldY))
-		drawFloorCellLayer_482800(&upperPosition, uint16(cell.upper.TileIndex), cell.upper.TileVariant, cell.UpperEdges)
+		drawFloorCellLayer_482800(&upperPosition, uint16(cell.Upper.TileIndex), cell.Upper.TileVariant, cell.UpperEdges)
 	}
 }
 
 // drawFloorTileColumns_4827DF walks the requested columns of a row.
 // GAME.EXE PE32 file offset 0x0827DF.
-func drawFloorTileColumns_4827DF(firstColumn, endColumn, row int32) {
+func drawFloorTileColumns_4827DF(grid floorMapGrid, firstColumn, endColumn, row int32) {
 	cellWorldY := floorGridStep*row - floorCellOriginInset
 	for column := firstColumn; column < endColumn; column++ {
 		cellWorldX := floorGridStep*column - floorCellOriginInset
-		drawFloorCell_4827EF(mapgenFloorCellState(column, row), cellWorldX, cellWorldY)
+		drawFloorCell_4827EF(&grid[column][row], cellWorldX, cellWorldY)
 	}
 }
 
@@ -176,15 +178,23 @@ func floorTileNeedsTextures_482634(tileIndex int32) bool {
 // VisibleFloorRequiresTextures_482570 checks the active layers in cache order.
 // GAME.EXE tests the tile definition's PE32 byte at 0x3A and enters at 0x082570.
 func VisibleFloorRequiresTextures_482570(viewport *noxrender.Viewport) int {
-	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
+	return VisibleFloorRequiresTexturesInWorld_482570(viewport, nil)
+}
+
+func VisibleFloorRequiresTexturesInWorld_482570(viewport *noxrender.Viewport, world *server.Server) int {
+	if viewport == nil {
+		return 0
+	}
+	grid := floorMapGridInWorld(world)
+	if grid == nil {
 		return 0
 	}
 	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	for row := max(0, cells.top); row < cells.bottom; row++ {
 		for column := max(0, cells.left); column < cells.right; column++ {
-			cell := mapgenFloorCellState(column, row)
-			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures_482634(cell.upper.TileIndex)) ||
-				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures_482634(cell.lower.TileIndex)) {
+			cell := &grid[column][row]
+			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures_482634(cell.Upper.TileIndex)) ||
+				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures_482634(cell.Lower.TileIndex)) {
 				return 1
 			}
 		}
@@ -196,7 +206,15 @@ func VisibleFloorRequiresTextures_482570(viewport *noxrender.Viewport) int {
 // before repainting the cache. GAME.EXE PE32 file offset 0x0826A0.
 func RedrawFloorBuffer_4826A0(viewport *noxrender.Viewport) {
 	floorCache.valid = false
-	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
+	if viewport == nil {
+		return
+	}
+	redrawFloorBuffer_4826A0(viewport, liveFloorMapGrid())
+}
+
+func redrawFloorBuffer_4826A0(viewport *noxrender.Viewport, grid floorMapGrid) {
+	floorCache.valid = false
+	if grid == nil {
 		return
 	}
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
@@ -211,13 +229,13 @@ func RedrawFloorBuffer_4826A0(viewport *noxrender.Viewport) {
 	setFloorBufferOrigin_482772(cells.left, cells.top)
 	floorCache.complete = true
 	for row := cells.top; row < cells.bottom; row++ {
-		drawFloorTileColumns_4827DF(cells.left, cells.right, row)
+		drawFloorTileColumns_4827DF(grid, cells.left, cells.right, row)
 	}
 }
 
 // Copy the painted diamonds in the overlap to their new screen-relative
 // positions. Gaps keep their previous screen-relative pixels, as in a redraw.
-func retainFloorOverlap(buffer []byte, stride int, cells, previousCells floorCellBounds, columnDelta, rowDelta int32) {
+func retainFloorOverlap(grid floorMapGrid, buffer []byte, stride int, cells, previousCells floorCellBounds, columnDelta, rowDelta int32) {
 	floorCache.previousRaster = append(floorCache.previousRaster[:0], buffer...)
 	previousPixels := floorCache.previousRaster
 	keepLeft, keepRight := max(cells.left, previousCells.left), min(cells.right, previousCells.right)
@@ -240,8 +258,8 @@ func retainFloorOverlap(buffer []byte, stride int, cells, previousCells floorCel
 			runs := storage[:0]
 			first := -1
 			for column := keepLeft; column < keepRight; column++ {
-				upperPainted := row >= keepTop && row < keepBottom && mapgenFloorCellState(column, row).LayerFlags&1 != 0
-				lowerPainted := lowerLayerRow >= keepTop && lowerLayerRow < keepBottom && mapgenFloorCellState(column, lowerLayerRow).LayerFlags&2 != 0
+				upperPainted := row >= keepTop && row < keepBottom && grid[column][row].LayerFlags&1 != 0
+				lowerPainted := lowerLayerRow >= keepTop && lowerLayerRow < keepBottom && grid[column][lowerLayerRow].LayerFlags&2 != 0
 				// The lower and upper diamond parts alternate across each scanline.
 				for part, painted := range [2]bool{lowerPainted, upperPainted} {
 					index := 2*int(column-keepLeft) + part
@@ -273,7 +291,7 @@ func retainFloorOverlap(buffer []byte, stride int, cells, previousCells floorCel
 	}
 }
 
-func scrollFloorFrame(cells floorCellBounds) bool {
+func scrollFloorFrame(grid floorMapGrid, cells floorCellBounds) bool {
 	previousCells := floorCache.cells
 	columnDelta, rowDelta := cells.left-previousCells.left, cells.top-previousCells.top
 	if !floorCache.complete || columnDelta < -1 || columnDelta > 1 || rowDelta < -1 || rowDelta > 1 ||
@@ -289,16 +307,16 @@ func scrollFloorFrame(cells floorCellBounds) bool {
 		stride != int(width)*2 || len(buffer) != stride*int(height) || memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28) != 1 {
 		return false
 	}
-	retainFloorOverlap(buffer, stride, cells, previousCells, columnDelta, rowDelta)
+	retainFloorOverlap(grid, buffer, stride, cells, previousCells, columnDelta, rowDelta)
 	setFloorBufferOrigin_482772(cells.left, cells.top)
 	ResetFloorStampPass_481410()
 	for row := cells.top; row < cells.bottom; row++ {
 		if row < previousCells.top || row >= previousCells.bottom {
-			drawFloorTileColumns_4827DF(cells.left, cells.right, row)
+			drawFloorTileColumns_4827DF(grid, cells.left, cells.right, row)
 			continue
 		}
-		drawFloorTileColumns_4827DF(cells.left, min(cells.right, previousCells.left), row)
-		drawFloorTileColumns_4827DF(max(cells.left, previousCells.right), cells.right, row)
+		drawFloorTileColumns_4827DF(grid, cells.left, min(cells.right, previousCells.left), row)
+		drawFloorTileColumns_4827DF(grid, max(cells.left, previousCells.right), cells.right, row)
 	}
 	return true
 }
@@ -306,18 +324,28 @@ func scrollFloorFrame(cells floorCellBounds) bool {
 // BeginFloorFrame applies the dirty-cache dispatch at GAME.EXE 00481CBF
 // and prepares a cache that can reuse terrain across Go-rendered frames.
 func BeginFloorFrame(viewport *noxrender.Viewport) {
-	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil || floorBufferStart_973CA0 == nil {
+	BeginFloorFrameInWorld(viewport, nil)
+}
+
+func BeginFloorFrameInWorld(viewport *noxrender.Viewport, world *server.Server) {
+	if viewport == nil || floorBufferStart_973CA0 == nil {
+		SetFloorBufferDirty_6F7A78(0)
+		return
+	}
+	grid := floorMapGridInWorld(world)
+	if grid == nil {
 		SetFloorBufferDirty_6F7A78(0)
 		return
 	}
 	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
-	reuse := floorCache.valid && FloorBufferDirty_6F7A78() == 0
+	reuse := floorCache.valid && floorCache.world == world && FloorBufferDirty_6F7A78() == 0
 	if reuse && floorCache.cells == cells {
 		ResetFloorStampPass_481410()
-	} else if !reuse || !scrollFloorFrame(cells) {
-		RedrawFloorBuffer_4826A0(viewport)
+	} else if !reuse || !scrollFloorFrame(grid, cells) {
+		redrawFloorBuffer_4826A0(viewport, grid)
 		SetFloorBufferDirty_6F7A78(0)
 	}
+	floorCache.world = world
 	floorCache.cells = cells
 	floorCache.valid = cells.hasTiles()
 	floorCache.active = floorCache.valid
@@ -404,7 +432,7 @@ func scrollFloorColumn_481CE0(viewport *noxrender.Viewport, viewportWorldX int32
 	ResetFloorStampPass_481410()
 	for row := firstRow; row < firstRow+rowCount; row++ {
 		cellWorldY := originY + floorGridStep*(row-firstRow)
-		drawFloorCell_4827EF(mapgenFloorCellState(enteringColumn, row), enteringWorldX, cellWorldY)
+		drawFloorCell_4827EF(mapgenFloorCellForWorld(nil, enteringColumn, row), enteringWorldX, cellWorldY)
 	}
 }
 
@@ -463,6 +491,6 @@ func scrollFloorRow_481F5C(viewport *noxrender.Viewport, viewportWorldY int32) {
 	ResetFloorStampPass_481410()
 	for column := firstColumn; column < firstColumn+columnCount-1; column++ {
 		cellWorldX := originX + floorGridStep*(column-firstColumn)
-		drawFloorCell_4827EF(mapgenFloorCellState(column, enteringRow), cellWorldX, enteringWorldY)
+		drawFloorCell_4827EF(mapgenFloorCellForWorld(nil, column, enteringRow), cellWorldX, enteringWorldY)
 	}
 }

@@ -6,20 +6,16 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	const size = 8
 	grid := make(floorMapGrid, size)
 	for x := range grid {
-		column, free := alloc.Make(unsafe.Slice(grid[x], 0), size)
-		grid[x] = &column[0]
-		t.Cleanup(free)
+		grid[x] = make([]worldTileCell411160, size)
 	}
 	tile := grid.cell(2, 3)
 	t.Cleanup(func() {
@@ -79,8 +75,8 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	if stale.LayerFlags != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {
 		t.Fatalf("v3 flag clear changed adjacent native fields: %+v", *stale)
 	}
-	if tile.LayerFlags != 7 || tile.upper.TileIndex != 0xa1 || tile.upper.TileVariant != -1234 ||
-		tile.lower.TileIndex != 0xa2 || tile.lower.TileVariant != -2222 ||
+	if tile.LayerFlags != 7 || tile.Upper.TileIndex != 0xa1 || tile.Upper.TileVariant != -1234 ||
+		tile.Lower.TileIndex != 0xa2 || tile.Lower.TileVariant != -2222 ||
 		tile.UpperEdges == nil || tile.UpperEdges.TileVariant != -42 ||
 		tile.UpperEdges.Next == nil || tile.UpperEdges.Next.TileVariant != -84 || tile.UpperEdges.Next.Next != nil ||
 		tile.LowerEdges == nil || tile.LowerEdges.TileVariant != -126 || tile.LowerEdges.Next != nil {

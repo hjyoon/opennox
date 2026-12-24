@@ -141,8 +141,15 @@ func mapgenUpdateWallsAroundPoint(x, y float32, rebuild func(x, y int32)) {
 	}
 }
 
-func mapgenFloorWallLayers(x, y int32) (int32, int32) {
+func mapgenFloorWallLayers(world *server.Server, x, y int32) (int32, int32) {
 	if x < 0 || y < 0 {
+		return emptyFloorPaintIndex, emptyFloorPaintIndex
+	}
+	if world != nil {
+		grid := floorMapGrid(world.Floor.Columns())
+		if cell := grid.cell(x, y); cell != nil {
+			return cell.Upper.TileIndex, cell.Lower.TileIndex
+		}
 		return emptyFloorPaintIndex, emptyFloorPaintIndex
 	}
 	head := worldOwnerStorage.floorTileRows_85B7C0
@@ -154,7 +161,7 @@ func mapgenFloorWallLayers(x, y int32) (int32, int32) {
 		return emptyFloorPaintIndex, emptyFloorPaintIndex
 	}
 	cells := unsafe.Slice((*worldTileCell411160)(row), worldTileCapacity411160())
-	return cells[y].upper.TileIndex, cells[y].lower.TileIndex
+	return cells[y].Upper.TileIndex, cells[y].Lower.TileIndex
 }
 
 func mapgenWallRebuildProductionAccess(world *server.Server) mapgenWallRebuildAccess {
@@ -164,7 +171,7 @@ func mapgenWallRebuildProductionAccess(world *server.Server) mapgenWallRebuildAc
 		release = func(data unsafe.Pointer) { walls.RemoveSecret_4107A0((*server.SecretWall)(data)) }
 	}
 	return mapgenWallRebuildAccess{
-		floorLayers: mapgenFloorWallLayers,
+		floorLayers: func(x, y int32) (int32, int32) { return mapgenFloorWallLayers(world, x, y) },
 		direction: func(mask int) uint32 {
 			return memmap.Uint32(0x587000, mapgenWallMaskDirectionTableOffset_5C544C+4*uintptr(mask))
 		},

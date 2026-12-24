@@ -18,9 +18,9 @@ func trapDropCall4ED580(
 }
 
 func mapTileAllowTeleport411A90(point *types.Pointf) int32 {
-	return tileAllowsTeleportNative411A90(point)
+	return tileAllowsTeleportInWorld411A90(point, activeFloorWorld())
 }
 
 func MapTileBlocksTeleport411A90(point *types.Pointf) bool {
-	return tileAllowsTeleportNative411A90(point) != 0
+	return mapTileAllowTeleport411A90(point) != 0
 }

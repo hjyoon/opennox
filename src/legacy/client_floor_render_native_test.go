@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestFloorImageTableOwnership(t *testing.T) {
@@ -190,8 +191,8 @@ func TestFloorBufferUsesNativeRangeUntilRelease(t *testing.T) {
 func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	const columns, rows = 6, 5
 	const stride, height = columns * floorGridStep * 2, rows * floorGridStep
-	bank, freeBank := alloc.NewHigh([16][16]worldTileCell411160{})
-	pointers, freePointers := alloc.NewHigh([16]*worldTileCell411160{})
+	bank, freeBank := alloc.NewHigh([worldTileCapacity][worldTileCapacity]worldTileCell411160{})
+	pointers, freePointers := alloc.NewHigh([worldTileCapacity]*worldTileCell411160{})
 	handle, freeHandle := alloc.NewHigh(noxrender.ImageHandle(nil))
 	buffer, freeBuffer := alloc.MakeHigh([]byte(nil), stride*height)
 	t.Cleanup(freeBank)
@@ -203,8 +204,8 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		for y := range bank[x] {
 			bank[x][y] = worldTileCell411160{
 				LayerFlags: byte((x + 3*y) % 4),
-				upper:      floorTileFields{TileIndex: int32((x + y) % 3)},
-				lower:      floorTileFields{TileIndex: int32((x*2 + y) % 3)},
+				Upper:      floorTileFields{TileIndex: int32((x + y) % 3)},
+				Lower:      floorTileFields{TileIndex: int32((x*2 + y) % 3)},
 			}
 		}
 	}
@@ -304,6 +305,37 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		if legacyWords.floorBufferCellLeft_973CC0 != oldColumn || legacyWords.floorBufferWrapX_973CC8 != oldWrapX ||
 			legacyWords.floorBufferWrapY_973CCC != oldWrapY || FloorStampPass_5ACD44() != oldStampPass {
 			t.Fatal("overflowed right extent scrolled the floor cache")
+		}
+	})
+	t.Run("different worlds at the same origin", func(t *testing.T) {
+		first, second := new(server.Server), new(server.Server)
+		for index, world := range []*server.Server{first, second} {
+			world.Floor.Init()
+			t.Cleanup(world.Floor.Free)
+			for _, column := range world.Floor.Columns()[:16] {
+				for row := range column[:16] {
+					column[row].LayerFlags = 3
+					column[row].Upper.TileIndex = int32(index)
+					column[row].Lower.TileIndex = int32(index)
+				}
+			}
+		}
+		viewport := view(4, 4)
+		BeginFloorFrameInWorld(viewport, first)
+		EndFloorFrame()
+		firstPixels := bytes.Clone(buffer)
+		before := floorCache
+		redrawFloorBuffer_4826A0(viewport, floorMapGridInWorld(second))
+		secondPixels := bytes.Clone(buffer)
+		if bytes.Equal(firstPixels, secondPixels) {
+			t.Fatal("the two floor maps need different pixels")
+		}
+		copy(buffer, firstPixels)
+		floorCache = before
+		BeginFloorFrameInWorld(viewport, second)
+		EndFloorFrame()
+		if !bytes.Equal(buffer, secondPixels) {
+			t.Fatal("cached floor pixels from the first world survived the second draw")
 		}
 	})
 }

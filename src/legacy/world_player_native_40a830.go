@@ -258,16 +258,7 @@ func netReportStatusNative417630(player *server.Player) int32 {
 	return r.Send(255, packet[:])
 }
 
-// Native row geometry comes from the actual C owners, never a packed PE
-// pointer field or a Go shadow of the production row table.
-type worldTileCell411160 struct {
-	LayerFlags, Reserved byte                      // PE32 offsets 0x00 and 0x01. Low flag bits mark the upper and lower layers.
-	ReservedWord         uint16                    // PE32 offset 0x02.
-	upper                floorTileFields           // PE32 +0x04.
-	UpperEdges           *tileListNativeNode411350 // PE32 offset 0x14.
-	lower                floorTileFields           // PE32 +0x18.
-	LowerEdges           *tileListNativeNode411350 // PE32 offset 0x28.
-}
+type worldTileCell411160 = server.FloorCell
 
 func tileAllocNative410F60() int32 {
 	floorCache.valid = false
@@ -318,42 +309,65 @@ func worldTileAxis411160(value float32) (index, offset int32) {
 }
 
 func tileFromPointNative411160(point *types.Pointf) int32 {
+	return tileFromPointInWorld411160(point, nil)
+}
+
+func tileFromPointInWorld411160(point *types.Pointf, world *server.Server) int32 {
 	defer runtime.KeepAlive(point)
 	i, dx := worldTileAxis411160(point.X)
 	j, dy := worldTileAxis411160(point.Y)
 	if int32(uint32(i)-1) <= 0 || i >= 127 || int32(uint32(j)-1) <= 0 || j >= 127 {
 		return -1
 	}
-	head := *(*unsafe.Pointer)(worldTileHeadCell411160())
-	if head == nil {
-		return -1
+	var row, previous unsafe.Pointer
+	var grid [][]worldTileCell411160
+	if world == nil {
+		head := *(*unsafe.Pointer)(worldTileHeadCell411160())
+		if head == nil {
+			return -1
+		}
+		row, previous = worldTileRow411160(head, i), worldTileRow411160(head, i-1)
+		if row == nil || previous == nil {
+			return -1
+		}
+	} else {
+		grid = world.Floor.Columns()
+		if len(grid) == 0 {
+			return -1
+		}
 	}
-	row, previous := worldTileRow411160(head, i), worldTileRow411160(head, i-1)
-	if row == nil || previous == nil {
-		return -1
-	} // current transition policy
-	var cell *worldTileCell411160
-	var initial int32
-	var list *tileListNativeNode411350
+	column, layerRow := i, j
+	upper := false
 	var xy [2]int32
 	if dx <= dy {
 		if 46-dx <= dy {
-			cell = worldTileCellInRow(row, j)
-			initial, list = cell.lower.TileIndex, cell.LowerEdges
 			xy = [2]int32{dx, dy - 23}
 		} else {
-			cell = worldTileCellInRow(previous, j)
-			initial, list = cell.upper.TileIndex, cell.UpperEdges
+			column, upper = i-1, true
 			xy = [2]int32{dx + 23, dy}
 		}
 	} else if 46-dx <= dy {
-		cell = worldTileCellInRow(row, j)
-		initial, list = cell.upper.TileIndex, cell.UpperEdges
+		upper = true
 		xy = [2]int32{dx - 23, dy}
 	} else {
-		cell = worldTileCellInRow(row, j-1)
-		initial, list = cell.lower.TileIndex, cell.LowerEdges
+		layerRow = j - 1
 		xy = [2]int32{dx, dy + 23}
+	}
+	var cell *worldTileCell411160
+	if world != nil {
+		cell = &grid[column][layerRow]
+	} else {
+		if column == i-1 {
+			row = previous
+		}
+		cell = worldTileCellInRow(row, layerRow)
+	}
+	var initial int32
+	var list *tileListNativeNode411350
+	if upper {
+		initial, list = cell.Upper.TileIndex, cell.UpperEdges
+	} else {
+		initial, list = cell.Lower.TileIndex, cell.LowerEdges
 	}
 	if list != nil {
 		return resolveFloorTileAtPoint_411350(unsafe.Pointer(list), unsafe.Pointer(&xy[0]), initial)
@@ -361,6 +375,10 @@ func tileFromPointNative411160(point *types.Pointf) int32 {
 	return initial
 }
 func tileAllowsTeleportNative411A90(point *types.Pointf) int32 {
+	return tileAllowsTeleportInWorld411A90(point, nil)
+}
+
+func tileAllowsTeleportInWorld411A90(point *types.Pointf, world *server.Server) int32 {
 	cache := unsafe.Slice((*int32)(memmap.PtrOff(0x587000, 26516)), 5)
 	if cache[1] == -1 {
 		names := [...]string{"WaterNoTeleport", "WaterDeepNoTeleport", "WaterShallowNoTeleport", "WaterSwampDeepNoTeleport", "WaterSwampShallowNoTeleport"}
@@ -374,7 +392,7 @@ func tileAllowsTeleportNative411A90(point *types.Pointf) int32 {
 			}
 		}
 	}
-	value := tileFromPointNative411160(point)
+	value := tileFromPointInWorld411160(point, world)
 	for _, cached := range cache {
 		if value == cached {
 			return 1

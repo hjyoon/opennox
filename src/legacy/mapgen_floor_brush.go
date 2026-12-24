@@ -14,7 +14,7 @@ import (
 )
 
 func mapgenFloorCell(x, y int32) *C.obj_5D4594_2650668_t {
-	return (*C.obj_5D4594_2650668_t)(unsafe.Pointer(mapgenFloorCellState(x, y)))
+	return (*C.obj_5D4594_2650668_t)(unsafe.Pointer(mapgenFloorCellForWorld(nil, x, y)))
 }
 
 //export sub_51DA70
@@ -50,7 +50,7 @@ func allocateFloorSubtileBatch(count uintptr) *tileListNativeNode411350 {
 
 //export nox_floorBrushApplyNative_51DA70
 func nox_floorBrushApplyNative_51DA70(x, y C.int, brush *C.nox_floor_brush_t, layer, merge C.int) C.int {
-	return C.int(applyMapgenFloorBrush_51DA70(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge)))
+	return C.int(applyMapgenFloorBrushInWorld_51DA70(int32(x), int32(y), (*mapgenFloorBrush)(unsafe.Pointer(brush)), int32(layer), int32(merge), nil))
 }
 
 //export nox_xxx_tile_543C50

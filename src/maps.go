@@ -56,7 +56,7 @@ var (
 	mapSectionTransfers_598218 = []mapSection{
 		{Name: "MapInfo", Transfer: legacy.Nox_server_mapRWMapInfo_42A6E0},
 		{Name: "WallMap", TransferInWorld: legacy.ReadWriteMapWallGrid_429B20},
-		{Name: "FloorMap", Transfer: legacy.ReadWriteMapFloor_422230},
+		{Name: "FloorMap", TransferInWorld: legacy.ReadWriteMapFloorInWorld_422230},
 		{Name: "SecretWalls", TransferInWorld: legacy.ReadWriteMapSecretWalls_4297C0},
 		{Name: "DestructableWalls", TransferInWorld: legacy.ReadWriteMapBreakableWalls_429530},
 		{Name: "WayPoints", Transfer: legacy.Nox_server_mapRWWaypoints_506260},
@@ -371,20 +371,20 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 		mapLog.Printf("unsupported map section: %q", sectionName)
 		return false, nil
 	}
+	if section.TransferInWorld != nil && receiving != nil && receiving.srv != nil {
+		world = receiving.srv.Server
+	}
 	var transferErr error
 	// The whole-map floor writer can return after the two-byte version.
 	// Respect that payload length so the next section stays intact.
 	switch {
 	case sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2:
-		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile)
+		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile, world)
 	case sectionName == "AmbientData" && receiving != nil:
 		transferErr = legacy.ReadWriteMapAmbientData_429200(mapFile, receiving.setRenderAmbientColor_4349C0)
 	case sectionName == "ObjectTOC" && receiving != nil:
 		transferErr = legacy.ReadWriteMapObjectTypeTOC_428B30(mapFile, receiving.Client)
 	default:
-		if section.TransferInWorld != nil && receiving != nil {
-			world = receiving.srv.Server
-		}
 		transferErr = section.transfer(mapFile, region, world)
 	}
 	if transferErr != nil {

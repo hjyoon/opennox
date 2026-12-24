@@ -44,10 +44,10 @@ func TestFloorBrushNativeCABI(t *testing.T) {
 	cell := &row[y]
 	cell.LayerFlags = 0xa4
 	brush := mapgenFloorBrush{tileID: tile, edgeID: edge, edgeVariant: 2}
-	if got := game4TilesTestApplyBrush(x, y, 1, 0, &brush); got != 1 || cell.LayerFlags != 0xa5 || cell.upper.TileIndex != tile || cell.upper.TileVariant != 4 {
+	if got := game4TilesTestApplyBrush(x, y, 1, 0, &brush); got != 1 || cell.LayerFlags != 0xa5 || cell.Upper.TileIndex != tile || cell.Upper.TileVariant != 4 {
 		t.Fatalf("base left brush returned %d and wrote %+v", got, cell)
 	}
-	if got := game4TilesTestApplyBrushToken(x, y, 2, &brush); got != 1 || cell.LayerFlags != 0xa7 || cell.lower.TileIndex != tile || cell.lower.TileVariant != 0 {
+	if got := game4TilesTestApplyBrushToken(x, y, 2, &brush); got != 1 || cell.LayerFlags != 0xa7 || cell.Lower.TileIndex != tile || cell.Lower.TileVariant != 0 {
 		t.Fatalf("token brush returned %d and wrote %+v", got, cell)
 	}
 	if row[y+1] != (worldTileCell411160{}) {
@@ -77,7 +77,7 @@ func TestFloorBrushNativeCABI(t *testing.T) {
 	}
 
 	*subtileMode = 0
-	if got := game4TilesTestApplyBrush(x, y, 1, 0, nil); got != 1 || cell.UpperEdges != nil || cell.upper.TileIndex != 255 || cell.LayerFlags != 0xa6 ||
+	if got := game4TilesTestApplyBrush(x, y, 1, 0, nil); got != 1 || cell.UpperEdges != nil || cell.Upper.TileIndex != 255 || cell.LayerFlags != 0xa6 ||
 		*pool != unsafe.Pointer(first) || first.Next != second {
 		t.Fatalf("clearing the left layer returned %d, wrote %+v and recycled %p", got, cell, *pool)
 	}

@@ -15,11 +15,11 @@ func TestWorldTile411160BeforeCellBoundary(t *testing.T) {
 	for i := range rows {
 		rows[i] = &cells[i][0]
 	}
-	cells[2][4].lower.TileIndex = 6
-	cells[2][5].lower.TileIndex = 3
-	cells[4][2].upper.TileIndex = 6
-	cells[5][2].upper.TileIndex = 4
-	cells[1][2].upper.TileIndex = 12
+	cells[2][4].Lower.TileIndex = 6
+	cells[2][5].Lower.TileIndex = 3
+	cells[4][2].Upper.TileIndex = 6
+	cells[5][2].Upper.TileIndex = 4
+	cells[1][2].Upper.TileIndex = 12
 
 	oldHead := worldOwnerStorage.floorTileRows_85B7C0
 	worldOwnerStorage.floorTileRows_85B7C0 = unsafe.Pointer(&rows)

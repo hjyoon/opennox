@@ -1,6 +1,9 @@
 package legacy
 
-import "github.com/opennox/libs/types"
+import (
+	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/server"
+)
 
 type mapGenDecorObjectPlacement struct {
 	allocate func() (*mapGenOccupiedRect5227B0, uint32)
@@ -90,7 +93,7 @@ func mapGenPlaceDecorObject521CB0(room *mapgenRoomGeometry, head *uint32, foreac
 	return true
 }
 
-func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRoomRecord, entry *mapgenDecorEntry, index int32) bool {
+func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRoomRecord, entry *mapgenDecorEntry, index int32, world *server.Server) bool {
 	if theme == nil || room == nil || entry == nil {
 		return false
 	}
@@ -109,10 +112,10 @@ func placeMapgenDecorArchiveObject(theme *mapgenThemeRecord, room *mapgenRoomRec
 			overlaps: func(rect *mapGenOccupiedRect5227B0) bool {
 				return mapGenOccupiedRectsIntersect521F10(*head, rect, mapGenResolveOccupiedRect) != nil
 			},
-			loadArea: func(index int32) { selectMapgenArchiveRecord_502D70(index) },
+			loadArea: func(index int32) { selectMapgenArchiveRecordInWorld_502D70(index, world) },
 			foreach: func(token uint32) {
-				applyMapgenPrefabChoices(theme, uintptr(token))
+				applyMapgenPrefabChoices(theme, uintptr(token), world)
 			},
-			moveArea: func(point *types.Pointf) { placeMapgenArea_503B30(point.X, point.Y, GetServer().S()) },
+			moveArea: func(point *types.Pointf) { placeMapgenArea_503B30(point.X, point.Y, world) },
 		})
 }

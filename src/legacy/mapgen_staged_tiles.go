@@ -63,27 +63,27 @@ func placeMapgenStagedTiles(x, y int32, world *server.Server) int32 {
 		}
 	}
 	state := services.snapshot()
-	entry := mapStaging.tileHead
+	entry := *stagedFloorTileHeadInWorld(world)
 	if entry != nil {
 		delta := mapgenStagedTranslation(x, y)
 		var at mapgenWaypointPoint
 		for entry != nil {
-			at.x = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.X, entry.x))
-			at.y = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.Y, entry.y))
-			services.image(entry.layer.fields.TileIndex)
-			services.variation(entry.layer.fields.TileVariant)
+			at.x = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.X, entry.X))
+			at.y = mapgenDecorFloat(addX87Float32MemoryAndStore(delta.Y, entry.Y))
+			services.image(entry.Layer.Fields.TileIndex)
+			services.variation(entry.Layer.Fields.TileVariant)
 			services.mode(1)
-			if entry.layer.fields.TileIndex != *transparent {
+			if entry.Layer.Fields.TileIndex != *transparent {
 				services.base(&at)
 			}
-			for node := entry.layer.subtiles; node != nil; node = node.Next {
+			for node := entry.Layer.Subtiles; node != nil; node = node.Next {
 				services.byte3(int32(node.EdgeIndex))
 				services.byte4(int32(node.EdgeVariant))
 				services.image(int32(node.TileIndex))
 				services.variation(int32(node.TileVariant))
 				services.subtile(&at)
 			}
-			entry = entry.prev
+			entry = entry.Previous
 		}
 	}
 	services.restore(&state)

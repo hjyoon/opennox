@@ -135,6 +135,7 @@ func (s *Server) Close() {
 		unbind()
 	}
 	s.configUnbind = nil
+	legacy.FreeMapStagingInWorld_503F40(s.Server)
 	s.Server.Close()
 }
 
@@ -763,7 +764,7 @@ func (s *Server) closeServerSession_4D3200() {
 // releaseMapgenStaging_4D3C30 frees the staging state and closes its archive.
 // GAME.EXE PE32 file offset 0xD3C30. The original then samples its clock.
 func (s *Server) releaseMapgenStaging_4D3C30() {
-	s.FreeMapStaging_503F40()
+	legacy.FreeMapStagingInWorld_503F40(s.Server)
 	legacy.ClearLastGeneratedWaypoint_51D0E0()
 	legacy.CloseMapgenArchive_502DF0()
 }

@@ -109,6 +109,10 @@ func placeLoadedMapObjectRuntime_4F3F50(
 	object, owner *server.Object,
 	placementOrigin *ntype.Point32,
 ) int32 {
+	return PlaceLoadedMapObjectInWorld_4F3F50(object, owner, placementOrigin, nil)
+}
+
+func PlaceLoadedMapObjectInWorld_4F3F50(object, owner *server.Object, placementOrigin *ntype.Point32, world *server.Server) int32 {
 	return placeLoadedMapObject_4F3F50(object, owner, placementOrigin != nil, loadedMapObjectPlacementDeps_4F3F50[*server.Object, *mapWallGridOriginPE32]{
 		checkMapGeneration: func() int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameMapGeneration)))
@@ -117,7 +121,7 @@ func placeLoadedMapObjectRuntime_4F3F50(
 			return object.TypeInd
 		},
 		typeAllowedOnMap: func(typeIndex uint16) int32 {
-			return int32(bool2int(GetServer().S().Types.ByInd(int(typeIndex)).Allowed()))
+			return int32(bool2int(mapgenServerInWorld(world).Types.ByInd(int(typeIndex)).Allowed()))
 		},
 		loadInventoryHead: func(object *server.Object) *server.Object {
 			return object.InvFirstItem
@@ -126,9 +130,14 @@ func placeLoadedMapObjectRuntime_4F3F50(
 			return item.InvNextItem
 		},
 		releaseObject: func(object *server.Object) {
-			GetServer().S().Objs.FreeObject(object)
+			mapgenServerInWorld(world).Objs.FreeObject(object)
 		},
-		wallOrigin: mapWallGridOrigin_426A70,
+		wallOrigin: func() *mapWallGridOriginPE32 {
+			if noxflags.HasGame(noxflags.GameMapGeneration) {
+				return stagedMapSourceWallOriginInWorld(world)
+			}
+			return mapWallGridOrigin_426A70()
+		},
 		loadWallOriginX: func(wallOrigin *mapWallGridOriginPE32) uint32 {
 			return wallOrigin.column
 		},
@@ -154,7 +163,7 @@ func placeLoadedMapObjectRuntime_4F3F50(
 			object.WorldPosition.Y = value
 		},
 		stageLoadedObject: func(object *server.Object) {
-			mapObjectListAdd5048A0(object)
+			mapObjectListAddInWorld_5048A0(object, world)
 		},
 		checkMapEditor: func() int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameMapEditor)))
@@ -170,7 +179,7 @@ func placeLoadedMapObjectRuntime_4F3F50(
 			if owner != nil {
 				ownerObject = owner
 			}
-			GetServer().CreateObjectAt(object, ownerObject, types.Pointf{X: x, Y: y})
+			mapgenHostInWorld(world).CreateObjectAt(object, ownerObject, types.Pointf{X: x, Y: y})
 		},
 	})
 }

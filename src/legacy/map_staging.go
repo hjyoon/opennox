@@ -55,23 +55,86 @@ type mapStagingState struct {
 	tileHead           *mapStagedFloorTile // GAME.EXE 0075ADD8. Head of staged floor tiles, published at 005040F5.
 }
 
-type mapStagedObject struct {
-	object         *server.Object
-	next, previous *mapStagedObject
-}
-
-type mapStagedWall struct {
-	wall           *server.Wall
-	next, previous *mapStagedWall
-}
-
-type mapStagedWaypoint struct {
-	waypoint       *server.Waypoint
-	next, previous *mapStagedWaypoint
-}
+type mapStagedObject = server.StagedMapObject
+type mapStagedWall = server.StagedMapWall
+type mapStagedWaypoint = server.StagedMapWaypoint
 
 // Archive and list pointers are shared with the C ABI on cgo builds.
 var mapStaging, _ = alloc.New(mapStagingState{})
+
+func mapgenServerInWorld(world *server.Server) *server.Server {
+	if world != nil {
+		return world
+	}
+	return GetServer().S()
+}
+
+func mapgenHostInWorld(world *server.Server) Server {
+	if world == nil {
+		return GetServer()
+	}
+	if MapgenHostForWorld != nil {
+		if host := MapgenHostForWorld(world); host != nil {
+			return host
+		}
+	}
+	if GetServer != nil {
+		if host := GetServer(); host != nil && host.S() == world {
+			return host
+		}
+	}
+	return nil
+}
+
+func stagedObjectHeadInWorld(world *server.Server) **mapStagedObject {
+	if world != nil {
+		return &world.MapgenStaging.Objects
+	}
+	return &mapStaging.objectHead
+}
+
+func stagedWallHeadInWorld(world *server.Server) **mapStagedWall {
+	if world != nil {
+		return &world.MapgenStaging.Walls
+	}
+	return &mapStaging.wallHead
+}
+
+func stagedWaypointHeadInWorld(world *server.Server) **mapStagedWaypoint {
+	if world != nil {
+		return &world.MapgenStaging.Waypoints
+	}
+	return &mapStaging.waypointHead
+}
+
+func stagedFloorTileHeadInWorld(world *server.Server) **mapStagedFloorTile {
+	if world != nil {
+		return &world.MapgenStaging.Tiles
+	}
+	return &mapStaging.tileHead
+}
+
+func stagedMapBoundsInWorld(world *server.Server) *ntype.MapRegionCorners {
+	if world != nil {
+		return &world.MapgenStaging.Bounds
+	}
+	return stagedMapBounds_75ADA0()
+}
+
+func stagedMapSourceWallOriginInWorld(world *server.Server) *mapWallGridOriginPE32 {
+	if world != nil && world.MapgenStaging.HasSourceOrigin {
+		cells := world.MapgenStaging.SourceWallCells
+		return &mapWallGridOriginPE32{column: cells[0], row: cells[1]}
+	}
+	return mapWallGridOrigin_426A70()
+}
+
+func stagedPlacementFlagInWorld(world *server.Server) *uint32 {
+	if world != nil {
+		return &world.MapgenStaging.PlacementFlag
+	}
+	return &mapStaging.placementFlag
+}
 
 // ResetMapStaging_5028E0 clears the staging slots and lazily creates the two
 // path buffers. GAME.EXE PE32 file offset 0x1028E0.
@@ -91,6 +154,10 @@ func ResetMapStaging_5028E0(groups *server.ServerMapGroups) {
 	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
 	*stagedMapWallOrigin_75AD90() = stagedMapWallOriginPE32{}
 	*stagedMapBounds_75ADA0() = ntype.MapRegionCorners{}
+	ensureMapgenArchivePaths()
+}
+
+func ensureMapgenArchivePaths() {
 	if mapStaging.archivePath == nil {
 		mapStaging.archivePath, _ = alloc.New(mapgenPathBuffer{})
 	}
@@ -99,31 +166,57 @@ func ResetMapStaging_5028E0(groups *server.ServerMapGroups) {
 	}
 }
 
-func mapStagingOwnsPayloads() bool { return mapStaging.placementFlag == 0 }
+func resetMapStagingInWorld(world *server.Server) {
+	stage := &world.MapgenStaging
+	*stage = server.MapgenStaging{SelectedIndex: stage.SelectedIndex, Selected: stage.Selected}
+	world.MapGroups.StagedGroups = nil
+}
 
 // FreeMapStaging_503F40 visits each list in the original order. GAME.EXE
 // PE32 file offset 0x103F40. Ownership is read again for each entry.
 func FreeMapStaging_503F40(srv *server.Server) {
-	for node := mapStaging.objectHead; node != nil; {
-		next := node.next
-		if mapStagingOwnsPayloads() {
-			srv.Objs.FreeObject(node.object)
+	freeMapStaging_503F40(srv, nil)
+}
+
+func FreeMapStagingInWorld_503F40(world *server.Server) {
+	freeMapStaging_503F40(world, world)
+}
+
+func freeMapStaging_503F40(srv, world *server.Server) {
+	objects := stagedObjectHeadInWorld(world)
+	placement := stagedPlacementFlagInWorld(world)
+	ownsPayloads := func() bool { return *placement == 0 }
+	for node := *objects; node != nil; {
+		next := node.Next
+		if ownsPayloads() {
+			srv.Objs.FreeObject(node.Object)
 		}
 		game4SupportFree(unsafe.Pointer(node))
 		node = next
 	}
-	mapStaging.objectHead = nil
+	*objects = nil
 
-	freeMapgenWaypointList_503F73(mapStagingOwnsPayloads)
-	FreeMapgenTileList503F40()
-	freeMapgenWallList_503FE2(mapStagingOwnsPayloads)
-	freeMapgenStagedGroups_504024(&srv.MapGroups, mapStagingOwnsPayloads)
+	freeMapgenWaypointListInWorld_503F73(ownsPayloads, world)
+	freeMapgenTileListInWorld_503F40(world)
+	freeMapgenWallListInWorld_503FE2(ownsPayloads, world)
+	if world != nil {
+		releaseStagedMapGroups(&srv.MapGroups, ownsPayloads)
+		resetMapStagingInWorld(world)
+		return
+	}
+	freeMapgenStagedGroups_504024(&srv.MapGroups, ownsPayloads)
 	ResetMapStaging_5028E0(&srv.MapGroups)
 }
 
 // freeMapgenStagedGroups_504024 releases the payloads still owned by staging.
 // GAME.EXE reads the placement state and the next reference for each group.
 func freeMapgenStagedGroups_504024(groups *server.ServerMapGroups, ownsPayloads func() bool) {
+	releaseStagedMapGroups(groups, ownsPayloads)
+	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
+	groups.StagedGroups = nil
+}
+
+func releaseStagedMapGroups(groups *server.ServerMapGroups, ownsPayloads func() bool) {
 	for ref := groups.StagedGroups; ref != nil; {
 		owns := ownsPayloads()
 		next := ref.Next
@@ -137,24 +230,27 @@ func freeMapgenStagedGroups_504024(groups *server.ServerMapGroups, ownsPayloads 
 		}
 		ref = next
 	}
-	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
-	groups.StagedGroups = nil
 }
 
 func mapObjectListAdd5048A0(object *server.Object) *mapStagedObject {
+	return mapObjectListAddInWorld_5048A0(object, nil)
+}
+
+func mapObjectListAddInWorld_5048A0(object *server.Object, world *server.Server) *mapStagedObject {
 	node := (*mapStagedObject)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedObject{})))
 	if node == nil {
 		return nil
 	}
-	node.previous, node.object, node.next = nil, object, mapStaging.objectHead
-	if node.next != nil {
-		node.next.previous = node
+	head := stagedObjectHeadInWorld(world)
+	node.Previous, node.Object, node.Next = nil, object, *head
+	if node.Next != nil {
+		node.Next.Previous = node
 	}
-	mapStaging.objectHead = node
+	*head = node
 	object.ObjPrev = nil
-	if node.next != nil {
-		object.ObjNext = node.next.object
-		node.next.object.ObjPrev = object
+	if node.Next != nil {
+		object.ObjNext = node.Next.Object
+		node.Next.Object.ObjPrev = object
 	} else {
 		object.ObjNext = nil
 	}
@@ -162,11 +258,11 @@ func mapObjectListAdd5048A0(object *server.Object) *mapStagedObject {
 }
 
 func MapObjectListNodeObject5048A0(node unsafe.Pointer) *server.Object {
-	return (*mapStagedObject)(node).object
+	return (*mapStagedObject)(node).Object
 }
 
 func MapObjectListNodeNext5048A0(node unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer((*mapStagedObject)(node).next)
+	return unsafe.Pointer((*mapStagedObject)(node).Next)
 }
 
 func FreeMapObjectListNode5048A0(node unsafe.Pointer) {
@@ -174,29 +270,38 @@ func FreeMapObjectListNode5048A0(node unsafe.Pointer) {
 }
 
 func mapStageWall504290(x, y int8) *mapStagedWall {
+	return mapStageWallInWorld_504290(x, y, nil)
+}
+
+func mapStageWallInWorld_504290(x, y int8, world *server.Server) *mapStagedWall {
 	node := (*mapStagedWall)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedWall{})))
 	if node == nil {
 		return nil
 	}
-	node.wall = (*server.Wall)(game4SupportAllocate(1, unsafe.Sizeof(server.Wall{})))
-	if node.wall == nil {
+	node.Wall = (*server.Wall)(game4SupportAllocate(1, unsafe.Sizeof(server.Wall{})))
+	if node.Wall == nil {
 		game4SupportFree(unsafe.Pointer(node))
 		return nil
 	}
-	node.wall.GridX, node.wall.GridY = byte(x), byte(y)
+	node.Wall.GridX, node.Wall.GridY = byte(x), byte(y)
 	// Publish only a node with an allocated wall.
-	node.previous = nil
-	node.next = mapStaging.wallHead
-	if node.next != nil {
-		node.next.previous = node
+	node.Previous = nil
+	head := stagedWallHeadInWorld(world)
+	node.Next = *head
+	if node.Next != nil {
+		node.Next.Previous = node
 	}
-	mapStaging.wallHead = node
+	*head = node
 	return node
 }
 
 func mapStagedWallAt5042F0(x, y int32) *mapStagedWall {
-	for node := mapStaging.wallHead; node != nil; node = node.next {
-		if int32(node.wall.GridX) == x && int32(node.wall.GridY) == y {
+	return mapStagedWallAtInWorld_5042F0(x, y, nil)
+}
+
+func mapStagedWallAtInWorld_5042F0(x, y int32, world *server.Server) *mapStagedWall {
+	for node := *stagedWallHeadInWorld(world); node != nil; node = node.Next {
+		if int32(node.Wall.GridX) == x && int32(node.Wall.GridY) == y {
 			return node
 		}
 	}
@@ -204,29 +309,34 @@ func mapStagedWallAt5042F0(x, y int32) *mapStagedWall {
 }
 
 func mapStageWaypoint5044B0(index int32, pos types.Pointf, allocate func() *server.Waypoint) *mapStagedWaypoint {
+	return mapStageWaypointInWorld_5044B0(index, pos, allocate, nil)
+}
+
+func mapStageWaypointInWorld_5044B0(index int32, pos types.Pointf, allocate func() *server.Waypoint, world *server.Server) *mapStagedWaypoint {
 	node := (*mapStagedWaypoint)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedWaypoint{})))
 	if node == nil {
 		return nil
 	}
-	node.waypoint = allocate()
-	if node.waypoint == nil {
+	node.Waypoint = allocate()
+	if node.Waypoint == nil {
 		game4SupportFree(unsafe.Pointer(node))
 		return nil
 	}
-	node.previous = nil
-	node.next = mapStaging.waypointHead
-	if node.next != nil {
-		node.next.previous = node
+	node.Previous = nil
+	head := stagedWaypointHeadInWorld(world)
+	node.Next = *head
+	if node.Next != nil {
+		node.Next.Previous = node
 	}
-	mapStaging.waypointHead = node
-	node.waypoint.Index = uint32(index)
-	node.waypoint.WorldPosition = pos
-	node.waypoint.WpPrev = nil
-	if node.next != nil {
-		node.waypoint.WpNext = node.next.waypoint
-		node.next.waypoint.WpPrev = node.waypoint
+	*head = node
+	node.Waypoint.Index = uint32(index)
+	node.Waypoint.WorldPosition = pos
+	node.Waypoint.WpPrev = nil
+	if node.Next != nil {
+		node.Waypoint.WpNext = node.Next.Waypoint
+		node.Next.Waypoint.WpPrev = node.Waypoint
 	} else {
-		node.waypoint.WpNext = nil
+		node.Waypoint.WpNext = nil
 	}
 	return node
 }
@@ -236,15 +346,20 @@ func FreeMapgenWaypointList503F40(freePayloads bool) {
 }
 
 func freeMapgenWaypointList_503F73(freePayloads func() bool) {
-	for node := mapStaging.waypointHead; node != nil; {
-		next := node.next
-		if freePayloads() && node.waypoint != nil {
-			game4SupportFree(unsafe.Pointer(node.waypoint))
+	freeMapgenWaypointListInWorld_503F73(freePayloads, nil)
+}
+
+func freeMapgenWaypointListInWorld_503F73(freePayloads func() bool, world *server.Server) {
+	head := stagedWaypointHeadInWorld(world)
+	for node := *head; node != nil; {
+		next := node.Next
+		if freePayloads() && node.Waypoint != nil {
+			game4SupportFree(unsafe.Pointer(node.Waypoint))
 		}
 		game4SupportFree(unsafe.Pointer(node))
 		node = next
 	}
-	mapStaging.waypointHead = nil
+	*head = nil
 }
 
 func FreeMapgenWallList503F40(freePayloads bool) {
@@ -252,25 +367,34 @@ func FreeMapgenWallList503F40(freePayloads bool) {
 }
 
 func freeMapgenWallList_503FE2(freePayloads func() bool) {
-	for node := mapStaging.wallHead; node != nil; {
-		next := node.next
-		if node.wall != nil {
-			if freePayloads() && node.wall.WallFlags&wall.FlagSecret != 0 {
-				game4SupportFree(node.wall.ServerAttachment)
+	freeMapgenWallListInWorld_503FE2(freePayloads, nil)
+}
+
+func freeMapgenWallListInWorld_503FE2(freePayloads func() bool, world *server.Server) {
+	head := stagedWallHeadInWorld(world)
+	for node := *head; node != nil; {
+		next := node.Next
+		if node.Wall != nil {
+			if freePayloads() && node.Wall.WallFlags&wall.FlagSecret != 0 {
+				game4SupportFree(node.Wall.ServerAttachment)
 			}
-			game4SupportFree(unsafe.Pointer(node.wall))
+			game4SupportFree(unsafe.Pointer(node.Wall))
 		}
 		game4SupportFree(unsafe.Pointer(node))
 		node = next
 	}
-	mapStaging.wallHead = nil
+	*head = nil
 }
 
 // adjustMapWaypointPosition_50651D relocates the waypoint from the saved wall
 // origin. GAME.EXE PE32 file offset 0x10651D, with binary32 stores at 00506552
 // and 00506577.
 func adjustMapWaypointPosition_50651D(region *ntype.MapRegionCorners, pos *types.Pointf) {
-	sourceOrigin := mapWallGridOrigin_426A70()
+	adjustMapWaypointPositionInWorld_50651D(region, pos, nil)
+}
+
+func adjustMapWaypointPositionInWorld_50651D(region *ntype.MapRegionCorners, pos *types.Pointf, world *server.Server) {
+	sourceOrigin := stagedMapSourceWallOriginInWorld(world)
 	destinationBounds := MapRegionBoundsForCorners_428170(region)
 	pos.X = translateMapCoordinateFromWallOrigin_4F3FC2(pos.X, sourceOrigin.column, destinationBounds.Min.X)
 	pos.Y = translateMapCoordinateFromWallOrigin_4F3FC2(pos.Y, sourceOrigin.row, destinationBounds.Min.Y)

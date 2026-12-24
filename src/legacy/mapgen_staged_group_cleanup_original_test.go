@@ -116,7 +116,7 @@ func TestMapgenStagedGroupCleanupAgainstGameEXE(t *testing.T) {
 						mapStaging.placementFlag = *tc.Flip
 					}
 					placementReads = append(placementReads, mapStaging.placementFlag)
-					return mapStagingOwnsPayloads()
+					return *stagedPlacementFlagInWorld(nil) == 0
 				})
 				if !slices.Equal(placementReads, wantPlacementReads) {
 					t.Errorf("placement read per reference = %v, want %v", placementReads, wantPlacementReads)

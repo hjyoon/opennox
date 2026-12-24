@@ -1,6 +1,9 @@
 package legacy
 
 import (
+	"fmt"
+	"io"
+
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -95,8 +98,8 @@ func fixMapgenPlaceCoords503B30(at mapgenWorldPoint) (mapgenWorldPoint, bool) {
 	return fixed, ok
 }
 
-func mapgenSelectedPlaceExtents503B30() (width, height float32, ok bool) {
-	selected := mapgenTileState_97CB60().selectedArchiveIndex
+func mapgenSelectedPlaceExtents503B30(world *server.Server) (width, height float32, ok bool) {
+	selected := selectedMapgenArchiveIndex(world)
 	if mapArchive.archiveRecords == nil || selected >= mapArchive.archiveRecordCount {
 		return 0, 0, false
 	}
@@ -104,15 +107,17 @@ func mapgenSelectedPlaceExtents503B30() (width, height float32, ok bool) {
 	return record.width(), record.height(), true
 }
 
-func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapgenPlaceTransform503B30) (mapgenPlaceGeometry503B30, bool) {
+func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapgenPlaceTransform503B30, world *server.Server) (mapgenPlaceGeometry503B30, bool) {
 	var corners ntype.MapRegionCorners
-	bounds, ok := buildMapgenPlaceBoundsWithExtents_503B8A(&at, &fixed, &corners, mapgenSelectedPlaceExtents503B30, fixCoords)
+	bounds, ok := buildMapgenPlaceBoundsWithExtents_503B8A(&at, &fixed, &corners, func() (float32, float32, bool) {
+		return mapgenSelectedPlaceExtents503B30(world)
+	}, fixCoords)
 	if !ok {
 		return mapgenPlaceGeometry503B30{}, false
 	}
-	origin := mapWallGridOrigin_426A70()
+	origin := stagedMapSourceWallOriginInWorld(world)
 	wallOrigin := [2]uint32{origin.column, origin.row}
-	west := stagedMapBounds_75ADA0().West
+	west := stagedMapBoundsInWorld(world).West
 	return mapgenPlaceGeometry503B30{
 		bounds: bounds,
 		delta: [2]int32{
@@ -154,14 +159,35 @@ func mapgenFinishScriptPayload503B30(delta [2]int32, ops mapgenPlaceScriptOps503
 	ops.merge(previous, current, merged)
 }
 
+func restorePrefabScriptForPlacement(stage *server.MapgenStaging, path string) error {
+	if uint64(len(stage.ScriptPayload)) != uint64(stage.ScriptSize) {
+		return fmt.Errorf("incomplete prefab script: %d of %d bytes", len(stage.ScriptPayload), stage.ScriptSize)
+	}
+	file, err := ifs.Create(path)
+	if err != nil {
+		return err
+	}
+	n, err := file.Write(stage.ScriptPayload)
+	closeErr := file.Close()
+	if err != nil {
+		return err
+	}
+	if n != len(stage.ScriptPayload) {
+		return io.ErrShortWrite
+	}
+	return closeErr
+}
+
 func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 	return mapgenPlaceDeps503B30{
 		fixCoords:      fixMapgenPlaceCoords503B30,
-		placementReady: mapgenStagedArchiveReady,
+		placementReady: func() bool { return mapgenStagedArchiveReadyInWorld(world) },
 		loadSelected: func() bool {
-			return loadMapgenAreaRecord(int32(mapgenTileState_97CB60().selectedArchiveIndex)) != 0
+			return loadMapgenAreaRecordInWorld_503830(int32(selectedMapgenArchiveIndex(world)), world) != 0
 		},
-		geometry: mapgenPlaceRuntimeGeometry503B30,
+		geometry: func(at, fixed mapgenWorldPoint, fixCoords mapgenPlaceTransform503B30) (mapgenPlaceGeometry503B30, bool) {
+			return mapgenPlaceRuntimeGeometry503B30(at, fixed, fixCoords, world)
+		},
 		storeGeometry: func(geometry mapgenPlaceGeometry503B30) {
 			*stagedMapWallOrigin_75AD90() = geometry.wallOrigin
 		},
@@ -172,52 +198,70 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			return placeMapgenStagedWalls(delta[0], delta[1], world) != 0
 		},
 		placeWaypoints: func(delta [2]int32) bool {
-			return placeMapgenStagedWaypoints(delta[0], delta[1]) != 0
+			return placeMapgenStagedWaypointsInWorld_504560(delta[0], delta[1], world) != 0
 		},
 		placeObjects: func(delta [2]int32) bool {
-			return placeMapgenStagedObjects(delta[0], delta[1]) != 0
+			return placeMapgenStagedObjectsInWorld_504910(delta[0], delta[1], world) != 0
 		},
 		prepareWaypoints: func() {
-			GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20()
+			mapgenServerInWorld(world).WPs.RenumberAndLinkPendingWaypoints_579D20()
 		},
 		markPendingWaypoints: func() {
-			for wp := GetServer().S().WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
+			for wp := mapgenServerInWorld(world).WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
 				wp.Flags |= 0x80000000
 			}
 		},
 		fixupPendingObjects: func(bounds ntype.MapRegionBounds) {
 			origin := [2]uint32{uint32(bounds.Min.X), uint32(bounds.Min.Y)}
 			next := interestingXferNative4D0010(
-				&origin, int32(mapgenTileState_97CB60().nextObjectExtent), interestingXferRuntimeDeps4D0010(),
+				&origin, int32(mapgenTileState_97CB60().nextObjectExtent), interestingXferRuntimeDepsInWorld_4D0010(world),
 			)
 			mapgenTileState_97CB60().nextObjectExtent = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
-			return GetServer().PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0
+			host := mapgenHostInWorld(world)
+			if host == nil {
+				return world != nil && world.MapGroups.StagedGroups == nil
+			}
+			return host.PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0
 		},
 		clearWaypointTempIDs: func() {
-			for wp := GetServer().S().WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
+			for wp := mapgenServerInWorld(world).WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
 				wp.OriginalIndex = 0
 			}
 		},
 		clearObjectScriptIDs: func() {
-			clearMapgenPendingScriptIDs_503B30(GetServer().S().Objs.Pending)
+			clearMapgenPendingScriptIDs_503B30(mapgenServerInWorld(world).Objs.Pending)
 		},
 		finalizeWaypoints: func() {
-			GetServer().S().PublishPendingWaypoints_5799C0()
+			mapgenServerInWorld(world).PublishPendingWaypoints_5799C0()
 		},
 		finalizePendingObjects: func() {
-			GetServer().S().Objs.ObjectsClearPending()
+			mapgenServerInWorld(world).Objs.ObjectsClearPending()
 		},
 		markPlaced: func() {
-			mapStaging.placementFlag = 1
+			*stagedPlacementFlagInWorld(world) = 1
 		},
 		hasScriptPayload: func() bool {
+			if world != nil {
+				return world.MapgenStaging.ScriptSize != 0
+			}
 			return mapArchive.compiledScriptSize_75AE30 != 0
 		},
 		finishScriptPayload: func(delta [2]int32) {
+			qualify := scriptCallbackQualifyCall542BF0
+			if world != nil {
+				path := alloc.GoString((*byte)(memmap.PtrOff(0x973F18, mapgenCurrentScriptPathOffset_97B740)))
+				if err := restorePrefabScriptForPlacement(&world.MapgenStaging, path); err != nil {
+					mapLog.Printf("cannot restore prefab script: %v", err)
+					return
+				}
+				qualify = func(ordinal, x, y int32) {
+					scriptCallbackQualifyInWorld_542BF0(ordinal, x, y, world)
+				}
+			}
 			mapgenFinishScriptPayload503B30(delta, mapgenPlaceScriptOps503B30{
-				qualify: scriptCallbackQualifyCall542BF0,
+				qualify: qualify,
 				rewrite: qualifyMapgenScriptFile,
 				remove:  ifs.Remove,
 				rename:  ifs.Rename,

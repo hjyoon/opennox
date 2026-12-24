@@ -158,7 +158,11 @@ func interestingXferNative4D0010(
 }
 
 func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
-	s := GetServer().S()
+	return interestingXferRuntimeDepsInWorld_4D0010(nil)
+}
+
+func interestingXferRuntimeDepsInWorld_4D0010(world *server.Server) interestingXferNativeDeps4D0010 {
+	s := mapgenServerInWorld(world)
 	return interestingXferNativeDeps4D0010{
 		firstPending: func() *server.Object {
 			return s.Objs.Pending
@@ -176,7 +180,7 @@ func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
 			return s.Objs.PendingByScriptID(int(int32(scriptID)))
 		},
 		findPendingWaypoint: s.WPs.PendingByOriginalIndex_579C60,
-		mapWallOrigin:       mapWallGridOrigin_426A70,
+		mapWallOrigin:       func() *mapWallGridOriginPE32 { return stagedMapSourceWallOriginInWorld(world) },
 		setElevatorLink: func(obj *server.Object, data unsafe.Pointer, target *server.Object) {
 			obj.SetElevatorLinkFor(data, target)
 		},

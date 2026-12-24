@@ -23,30 +23,40 @@ const (
 )
 
 func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return ReadWriteMapWaypointsInWorld_506260(cf, region, nil)
+}
+
+func ReadWriteMapWaypointsInWorld_506260(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
 	if !cf.ReadOnly() {
-		return writeMapWaypoints_5062A5(cf, GetServer().S().WPs.First, region)
+		return writeMapWaypoints_5062A5(cf, mapgenServerInWorld(world).WPs.First, region)
 	}
-	return readMapWaypoints_506427(cf, region, allocateMapSectionWaypoint_50657B)
+	return readMapWaypointsInWorld_506427(cf, region, func(index uint32, pos types.Pointf) *server.Waypoint {
+		return allocateMapSectionWaypoint_50657B(index, pos, world)
+	}, world)
 }
 
 // 0050657B checks map generation after reading and positioning each record.
-func allocateMapSectionWaypoint_50657B(index uint32, pos types.Pointf) *server.Waypoint {
+func allocateMapSectionWaypoint_50657B(index uint32, pos types.Pointf, world *server.Server) *server.Waypoint {
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
-		node := mapStageWaypoint5044B0(int32(index), pos, allocateMapgenWaypoint)
+		node := mapStageWaypointInWorld_5044B0(int32(index), pos, allocateMapgenWaypoint, world)
 		if node == nil {
 			return nil
 		}
-		return node.waypoint
+		return node.Waypoint
 	}
-	return GetServer().S().WPs.AllocatePendingWaypoint_579970(int(index), pos)
+	return mapgenServerInWorld(world).WPs.AllocatePendingWaypoint_579970(int(index), pos)
 }
 
 // readMapWaypoints_506427 decodes the versioned waypoint section. GAME.EXE uses
 // PE32 file offset 0x106260 for the header and 0x106427 for the read branch.
 func readMapWaypoints_506427(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, allocate func(uint32, types.Pointf) *server.Waypoint) error {
+	return readMapWaypointsInWorld_506427(cf, region, allocate, nil)
+}
+
+func readMapWaypointsInWorld_506427(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, allocate func(uint32, types.Pointf) *server.Waypoint, world *server.Server) error {
 	wireVersion, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -95,7 +105,7 @@ func readMapWaypoints_506427(cf *cryptfile.CryptFile, region *ntype.MapRegionCor
 			}
 		}
 		if region != nil {
-			adjustMapWaypointPosition_50651D(region, &pos)
+			adjustMapWaypointPositionInWorld_50651D(region, &pos, world)
 		}
 		waypoint := allocate(waypointIndex, pos)
 		if waypoint == nil {

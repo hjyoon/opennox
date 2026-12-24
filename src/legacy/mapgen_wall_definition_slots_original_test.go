@@ -88,7 +88,7 @@ func TestMapgenWallDefinitionSlotsAgainstGAMEEXE(t *testing.T) {
 			switch sample.Method {
 			case "staged":
 				source := server.Wall{TileIndex: byte(sample.Index), Variation: 4, GridX: 13, GridY: 13, Health: 39}
-				mapStaging.wallHead = &mapStagedWall{wall: &source}
+				mapStaging.wallHead = &mapStagedWall{Wall: &source}
 				result = placeMapgenStagedWalls(23, 23, nil)
 			case "brush":
 				point := mapgenWaypointPoint{}
@@ -137,7 +137,7 @@ func TestMapgenWallPlacementRejectsTileOutsideFixedTable(t *testing.T) {
 		t.Fatalf("invalid brush created a wall, result %d", result)
 	}
 	staged := &server.Wall{GridX: 12, GridY: 12, TileIndex: invalid}
-	mapStaging.wallHead = &mapStagedWall{wall: staged}
+	mapStaging.wallHead = &mapStagedWall{Wall: staged}
 	if result := placeMapgenStagedWalls(23, 23, nil); result != 0 || world.Walls.GetWallAtGrid(image.Pt(13, 13)) != nil {
 		t.Fatalf("invalid staged tile created a wall, result %d", result)
 	}

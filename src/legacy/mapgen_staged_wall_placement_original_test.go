@@ -57,7 +57,7 @@ func TestMapgenStagedWallPlacementAgainstGameEXE(t *testing.T) {
 		calls += len(test.Calls)
 		t.Run(test.Name, func(t *testing.T) {
 			source, replacement, destination := newWall(test.Source), newWall(test.Replacement), newWall(test.Target)
-			node := mapStagedWall{wall: &source}
+			node := mapStagedWall{Wall: &source}
 			head := &node
 			if test.Empty {
 				head = nil
@@ -67,7 +67,7 @@ func TestMapgenStagedWallPlacementAgainstGameEXE(t *testing.T) {
 			record := func(kind string, values ...int) {
 				trace = append(trace, stagedWallPlacementCall{kind, values})
 				if kind == test.ReplaceAfter {
-					node.wall = &replacement
+					node.Wall = &replacement
 				}
 			}
 			services := mapgenStagedWallServices{
@@ -163,14 +163,14 @@ func TestMapgenStagedWallSpecialPlacementAgainstGameEXE(t *testing.T) {
 					secrets[4].Next = secrets[3]
 				}
 			}
-			node := mapStagedWall{wall: source}
+			node := mapStagedWall{Wall: source}
 			trace := make([]stagedWallPlacementCall, 0, len(test.Calls))
 			record := func(kind string, values ...int) {
 				trace = append(trace, stagedWallPlacementCall{kind, values})
 			}
 			maybeReplace := func(kind string) {
 				if test.ReplaceAfter == kind {
-					node.wall = replacement
+					node.Wall = replacement
 				}
 			}
 			world := &server.Server{}

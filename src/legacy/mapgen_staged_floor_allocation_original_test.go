@@ -56,13 +56,13 @@ func TestMapgenStagedFloorAllocationAgainstGameEXE(t *testing.T) {
 			entry := mapStagedFloorTile{}
 			const payloadBase = -0x54f6f000 // PE32 bits 0xab091000.
 			payload := floorTileFields{TileIndex: payloadBase, TileVariant: payloadBase + 1, EdgeIndex: payloadBase + 2, EdgeVariant: payloadBase + 3}
-			layer := mapStagedFloorLayer{fields: payload}
+			layer := mapStagedFloorLayer{Fields: payload}
 			*count, mapStaging.tileHead = test.Count, nil
 			if test.Prior {
-				mapStaging.tileHead, entry.prev = &previous, &previous
+				mapStaging.tileHead, entry.Previous = &previous, &previous
 			}
 			if test.DirtyNext {
-				entry.next = &previous
+				entry.Next = &previous
 			}
 
 			pointerID := func(p *mapStagedFloorTile) int {
@@ -115,20 +115,20 @@ func TestMapgenStagedFloorAllocationAgainstGameEXE(t *testing.T) {
 			}
 			got := mapStageFloorTile5040A0(test.X, test.Y, byte(test.Kind))
 			if (got != nil) != test.Result || *count != test.FinalCount || pointerID(mapStaging.tileHead) != test.Head ||
-				pointerID(previous.next) != test.PriorNext || !slices.Equal(observed, test.Calls) {
+				pointerID(previous.Next) != test.PriorNext || !slices.Equal(observed, test.Calls) {
 				t.Errorf("allocation got result %t, count %d, head %d, prior next %d, calls %v; want %t, %d, %d, %d, %v",
-					got != nil, *count, pointerID(mapStaging.tileHead), pointerID(previous.next), observed,
+					got != nil, *count, pointerID(mapStaging.tileHead), pointerID(previous.Next), observed,
 					test.Result, test.FinalCount, test.Head, test.PriorNext, test.Calls)
 			}
 			if got != nil {
-				state := entryResult{pointerID(got.prev), pointerID(got.next), math.Float32bits(got.x), math.Float32bits(got.y), got.kind}
-				if got != &entry || got.layer != &layer || state != test.Entry {
+				state := entryResult{pointerID(got.Previous), pointerID(got.Next), math.Float32bits(got.X), math.Float32bits(got.Y), got.LayerKind}
+				if got != &entry || got.Layer != &layer || state != test.Entry {
 					t.Errorf("entry got prev %d, next %d, coordinate bits %08x/%08x and kind %d; want %d, %d, %08x/%08x and %d",
 						state.Prev, state.Next, state.XBits, state.YBits, state.Kind,
 						test.Entry.Prev, test.Entry.Next, test.Entry.XBits, test.Entry.YBits, test.Entry.Kind)
 				}
 			}
-			if layer.fields != payload || layer.subtiles != nil {
+			if layer.Fields != payload || layer.Subtiles != nil {
 				t.Fatalf("the layer allocator's data was changed: %+v", layer)
 			}
 		})

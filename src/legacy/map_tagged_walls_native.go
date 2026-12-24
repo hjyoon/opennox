@@ -79,12 +79,11 @@ func (section mapTaggedWallSection) countField() *uint16 {
 	}
 }
 
-func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
+func mapTaggedWallOffset(region *ntype.MapRegionCorners, origin *mapWallGridOriginPE32) ntype.Point32 {
 	if region == nil {
 		return ntype.Point32{}
 	}
 	bounds := MapRegionBoundsForCorners_428170(region)
-	origin := mapWallGridOrigin_426A70()
 	return ntype.Point32{
 		X: bounds.Min.X/wall.GridStep - int32(origin.column),
 		Y: bounds.Min.Y/wall.GridStep - int32(origin.row),
@@ -93,8 +92,8 @@ func mapTaggedWallOffset(region *ntype.MapRegionCorners) ntype.Point32 {
 
 func mapTaggedWallAt(world *server.Server, pos ntype.Point32, temporary bool) *server.Wall {
 	if temporary {
-		if node := mapStagedWallAt5042F0(pos.X, pos.Y); node != nil {
-			return node.wall
+		if node := mapStagedWallAtInWorld_5042F0(pos.X, pos.Y, world); node != nil {
+			return node.Wall
 		}
 		return nil
 	}
@@ -237,10 +236,14 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 		if err := record.read(cf, section, version); err != nil {
 			return err
 		}
-		offset := mapTaggedWallOffset(region)
+		temporary := noxflags.HasGame(noxflags.GameMapGeneration)
+		origin := mapWallGridOrigin_426A70()
+		if temporary {
+			origin = stagedMapSourceWallOriginInWorld(world)
+		}
+		offset := mapTaggedWallOffset(region, origin)
 		record.position.X += offset.X
 		record.position.Y += offset.Y
-		temporary := noxflags.HasGame(noxflags.GameMapGeneration)
 		if w := mapTaggedWallAt(world, record.position, temporary); w != nil {
 			placements = append(placements, taggedWallPlacement{record: record, target: w, temporary: temporary})
 		}

@@ -85,7 +85,7 @@ func TestMapgenForeachAgainstGameEXE(t *testing.T) {
 			})
 			mapStaging = &mapStagingState{loadedArchiveIndex: uint32(sample.Loaded), placementFlag: sample.Placed}
 			if head := objectAt(sample.Head); head != nil {
-				mapStaging.objectHead = &mapStagedObject{object: head}
+				mapStaging.objectHead = &mapStagedObject{Object: head}
 			}
 			// Reload attempts stop at an empty archive's index check.
 			mapArchive = &mapArchiveState{}

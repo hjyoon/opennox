@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -78,7 +79,7 @@ func CloseMapgenArchive_502DF0() { closeMapgenArchive_502DF0() }
 // InitializeMapgenAreaArchive_4D39F0 opens the area index for map generation.
 // GAME.EXE PE32 file offset 0xD39F0.
 func InitializeMapgenAreaArchive_4D39F0(directory string) {
-	initializeMapgenAreaArchive_4D39F0(directory)
+	initializeMapgenAreaArchiveInWorld_4D39F0(directory, GetServer().S())
 }
 
 func copyMapgenPath_406780(destination *mapgenPathBuffer, source *byte) {
@@ -290,6 +291,10 @@ func resetMapgenWorkspaceWithoutDirectory_4D3AA0() {
 }
 
 func initializeMapgenAreaArchive_4D39F0(directory string) int32 {
+	return initializeMapgenAreaArchiveInWorld_4D39F0(directory, nil)
+}
+
+func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.Server) int32 {
 	if len(directory) >= mapgenPathBufferSize503140-len(mapgenAreaArchiveSuffix_5B73CC) {
 		return 0
 	}
@@ -300,7 +305,13 @@ func initializeMapgenAreaArchive_4D39F0(directory string) int32 {
 	_ = ifs.Remove(previousScript)
 	_ = ifs.Remove(mergedScript)
 
-	GetServer().ResetMapStaging_5028E0()
+	if world != nil {
+		FreeMapStagingInWorld_503F40(world)
+		world.MapgenStaging.Selected = false
+		ensureMapgenArchivePaths()
+	} else {
+		GetServer().ResetMapStaging_5028E0()
+	}
 	archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
 	defer release()
 	setMapgenArchivePath_502A50(archivePath)
@@ -349,6 +360,27 @@ func selectMapgenArchiveRecord_502D70(index int32) int32 {
 	return selectMapgenArchiveRecordWithLoader_502D70(index, loadMapgenAreaRecord)
 }
 
+func selectMapgenArchiveRecordInWorld_502D70(index int32, world *server.Server) int32 {
+	if world == nil {
+		return selectMapgenArchiveRecord_502D70(index)
+	}
+	if !mapgenArchiveIndexValid(index) {
+		return 0
+	}
+	world.MapgenStaging.SelectedIndex, world.MapgenStaging.Selected = uint32(index), true
+	return int32(bool2int(loadMapgenAreaRecordInWorld_503830(index, world) == 0))
+}
+
+func selectedMapgenArchiveIndex(world *server.Server) uint32 {
+	if world == nil {
+		return mapgenTileState_97CB60().selectedArchiveIndex
+	}
+	if !world.MapgenStaging.Selected {
+		return math.MaxUint32
+	}
+	return world.MapgenStaging.SelectedIndex
+}
+
 func selectMapgenArchiveRecordWithLoader_502D70(index int32, load func(int32) int32) int32 {
 	if !mapgenArchiveIndexValid(index) {
 		return 0
@@ -393,27 +425,52 @@ type mapgenAreaLoadOps503830 struct {
 }
 
 func loadMapgenAreaRecord(index int32) int32 {
-	return loadMapgenAreaRecordWithOps_503830(index, mapgenAreaLoadOps503830{
-		freeStaging: func() { GetServer().FreeMapStaging_503F40() },
-		open:        func() bool { return openMapgenArchive_502DA0((*byte)(unsafe.Pointer(mapStaging.archivePath))) != 0 },
-		seek:        func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
-		read:        mapgenLoadCurrent503830,
-		close:       func() { closeMapgenArchive_502DF0() },
-	})
+	return loadMapgenAreaRecordInWorld_503830(index, nil)
+}
+
+func loadMapgenAreaRecordInWorld_503830(index int32, world *server.Server) int32 {
+	return loadMapgenAreaRecordWithOpsInWorld_503830(index, mapgenAreaLoadOps503830{
+		freeStaging: func() {
+			if world != nil {
+				FreeMapStagingInWorld_503F40(world)
+			} else {
+				GetServer().FreeMapStaging_503F40()
+			}
+		},
+		open:  func() bool { return openMapgenArchive_502DA0((*byte)(unsafe.Pointer(mapStaging.archivePath))) != 0 },
+		seek:  func(index int32) bool { return seekMapgenArchiveRecord_502E10(index) != nil },
+		read:  func() bool { return mapgenLoadCurrentInWorld_503830(world) },
+		close: func() { closeMapgenArchive_502DF0() },
+	}, world)
 }
 
 func loadMapgenAreaRecordWithOps_503830(index int32, ops mapgenAreaLoadOps503830) int32 {
+	return loadMapgenAreaRecordWithOpsInWorld_503830(index, ops, nil)
+}
+
+func loadMapgenAreaRecordWithOpsInWorld_503830(index int32, ops mapgenAreaLoadOps503830, world *server.Server) int32 {
 	if !mapgenArchiveIndexValid(index) {
 		return 0
 	}
 	ops.freeStaging()
-	resetStagedMapLoadSentinel_75ADE8()
-	mapArchive.compiledScriptSize_75AE30 = 0
+	if world == nil {
+		resetStagedMapLoadSentinel_75ADE8()
+		mapArchive.compiledScriptSize_75AE30 = 0
+	} else {
+		world.MapgenStaging.Loaded = false
+		world.MapgenStaging.ScriptSize = 0
+		world.MapgenStaging.ScriptPayload = nil
+	}
 	var loaded int32
 	if ops.open() && ops.seek(index) && ops.read() {
-		mapStaging.loadedArchiveIndex = uint32(index)
-		mapStaging.placementFlag = 0
-		mapgenTileState_97CB60().selectedArchiveIndex = uint32(index)
+		if world != nil {
+			stage := &world.MapgenStaging
+			stage.ArchiveIndex, stage.Loaded, stage.PlacementFlag = uint32(index), true, 0
+			stage.SelectedIndex, stage.Selected = uint32(index), true
+		} else {
+			mapStaging.loadedArchiveIndex, mapStaging.placementFlag = uint32(index), 0
+			mapgenTileState_97CB60().selectedArchiveIndex = uint32(index)
+		}
 		loaded = 1
 	}
 	ops.close()

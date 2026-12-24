@@ -22,14 +22,14 @@ func TestMapStaging503F40ReadsOwnershipDuringCleanup(t *testing.T) {
 		copy(mappedWords, previousWords)
 	})
 
-	firstWaypoint := &mapStagedWaypoint{waypoint: &server.Waypoint{}}
-	secondWaypoint := &mapStagedWaypoint{waypoint: &server.Waypoint{}}
-	firstWaypoint.next = secondWaypoint
-	tile := &mapStagedFloorTile{layer: &mapStagedFloorLayer{}}
+	firstWaypoint := &mapStagedWaypoint{Waypoint: &server.Waypoint{}}
+	secondWaypoint := &mapStagedWaypoint{Waypoint: &server.Waypoint{}}
+	firstWaypoint.Next = secondWaypoint
+	tile := &mapStagedFloorTile{Layer: &mapStagedFloorLayer{}}
 	firstSecret, secondSecret := new(byte), new(byte)
-	firstWall := &mapStagedWall{wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(firstSecret)}}
-	secondWall := &mapStagedWall{wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(secondSecret)}}
-	firstWall.next = secondWall
+	firstWall := &mapStagedWall{Wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(firstSecret)}}
+	secondWall := &mapStagedWall{Wall: &server.Wall{WallFlags: wall.FlagSecret, ServerAttachment: unsafe.Pointer(secondSecret)}}
+	firstWall.Next = secondWall
 	var archivePath, stagingPath mapgenPathBuffer
 	*mapStaging = mapStagingState{
 		waypointHead: firstWaypoint,
@@ -43,7 +43,7 @@ func TestMapStaging503F40ReadsOwnershipDuringCleanup(t *testing.T) {
 	game4SupportReleaseService = func(p unsafe.Pointer) {
 		freed = append(freed, p)
 		switch p {
-		case unsafe.Pointer(firstWaypoint), unsafe.Pointer(firstWall.wall):
+		case unsafe.Pointer(firstWaypoint), unsafe.Pointer(firstWall.Wall):
 			mapStaging.placementFlag = 1
 		case unsafe.Pointer(tile):
 			mapStaging.placementFlag = 0
@@ -51,10 +51,10 @@ func TestMapStaging503F40ReadsOwnershipDuringCleanup(t *testing.T) {
 	}
 	FreeMapStaging_503F40(&server.Server{})
 	want := []unsafe.Pointer{
-		unsafe.Pointer(firstWaypoint.waypoint), unsafe.Pointer(firstWaypoint), unsafe.Pointer(secondWaypoint),
-		unsafe.Pointer(tile.layer), unsafe.Pointer(tile),
-		unsafe.Pointer(firstSecret), unsafe.Pointer(firstWall.wall), unsafe.Pointer(firstWall),
-		unsafe.Pointer(secondWall.wall), unsafe.Pointer(secondWall),
+		unsafe.Pointer(firstWaypoint.Waypoint), unsafe.Pointer(firstWaypoint), unsafe.Pointer(secondWaypoint),
+		unsafe.Pointer(tile.Layer), unsafe.Pointer(tile),
+		unsafe.Pointer(firstSecret), unsafe.Pointer(firstWall.Wall), unsafe.Pointer(firstWall),
+		unsafe.Pointer(secondWall.Wall), unsafe.Pointer(secondWall),
 	}
 	if !slices.Equal(freed, want) {
 		t.Fatalf("free order = %p, want %p", freed, want)

@@ -84,19 +84,19 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 			layers := make([]mapStagedFloorLayer, len(test.Points))
 			tiles := make([]mapStagedFloorTile, len(test.Points))
 			for i, pair := range test.Points {
-				layers[i].fields = floorTileFields{TileIndex: int32(i + 1), TileVariant: int32(100 + i)}
+				layers[i].Fields = floorTileFields{TileIndex: int32(i + 1), TileVariant: int32(100 + i)}
 				if test.Edges && i != 1 {
-					layers[i].subtiles = &edges[0]
+					layers[i].Subtiles = &edges[0]
 				}
-				tiles[i] = mapStagedFloorTile{layer: &layers[i],
-					x: math.Float32frombits(pair[0]), y: math.Float32frombits(pair[1])}
+				tiles[i] = mapStagedFloorTile{Layer: &layers[i],
+					X: math.Float32frombits(pair[0]), Y: math.Float32frombits(pair[1])}
 			}
 			mapStaging.tileHead = nil
 			if len(tiles) != 0 {
 				mapStaging.tileHead = &tiles[0]
 			}
 			if len(tiles) > 1 {
-				tiles[0].prev = &tiles[1]
+				tiles[0].Previous = &tiles[1]
 			}
 			if test.Mutations&setHeadAfterSnapshot != 0 {
 				mapStaging.tileHead = &tiles[1]
@@ -120,8 +120,8 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 				add(kind, int64(value))
 				binary.LittleEndian.PutUint32(state[offset:], uint32(value))
 				if kind == "image" && !seen[kind] && test.Mutations&replaceLayerAfterImage != 0 {
-					tiles[0].layer = &layers[2]
-					tiles[0].x, tiles[0].y = 999.25, -999.25
+					tiles[0].Layer = &layers[2]
+					tiles[0].X, tiles[0].Y = 999.25, -999.25
 				}
 				if kind == "mode" && !seen[kind] && test.Mutations&setCacheAfterMode != 0 {
 					*transparent = 3
@@ -136,7 +136,7 @@ func TestMapgenStagedTilePaintAgainstGameEXE(t *testing.T) {
 				}
 				if kind == "subtile" && !seen[kind] && test.Mutations&changeLinksAfterSubtile != 0 {
 					edges[0].Next = &edges[2]
-					tiles[0].prev = &tiles[2]
+					tiles[0].Previous = &tiles[2]
 				}
 				seen[kind] = true
 			}

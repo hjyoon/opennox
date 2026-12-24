@@ -108,15 +108,21 @@ func mapgenAnalyzePrefabWithDeps5262F0(theme *mapgenThemeAlgorithm, prefab *mapg
 	return !horizontal
 }
 
-func mapgenPrefabRuntimeDeps5262F0() mapgenPrefabAnalyzeDeps5262F0 {
+func mapgenPrefabRuntimeDeps5262F0(world *server.Server) mapgenPrefabAnalyzeDeps5262F0 {
 	return mapgenPrefabAnalyzeDeps5262F0{
-		lookup:      lookupMapgenArchiveRecord_5029A0,
-		load:        selectMapgenArchiveRecord_502D70,
-		width:       mapgenArchiveWidth_502E70,
-		height:      mapgenArchiveHeight_502EA0,
-		firstObject: firstMapgenStagedObject,
-		nextObject:  nextMapgenStagedObject,
-		position:    positionMapgenStagedObject503EC0,
+		lookup: lookupMapgenArchiveRecord_5029A0,
+		load: func(index int32) int32 {
+			return selectMapgenArchiveRecordInWorld_502D70(index, world)
+		},
+		width:  mapgenArchiveWidth_502E70,
+		height: mapgenArchiveHeight_502EA0,
+		firstObject: func() *server.Object {
+			return firstMapgenStagedObjectInWorld(world)
+		},
+		nextObject: nextMapgenStagedObject,
+		position: func(object *server.Object, position *mapgenWorldPoint) bool {
+			return positionMapgenStagedObjectInWorld_503EC0(object, position, world)
+		},
 		round: func(point mapgenWorldPoint) mapgenPrefabIntPoint5262F0 {
 			var grid [2]legacyUint32
 			roundMapgenGridPoint_520DF0(&mapgenWaypointPoint{x: mapgenDecorFloat(point.x), y: mapgenDecorFloat(point.y)}, &grid)
@@ -131,6 +137,6 @@ func mapgenPrefabRuntimeDeps5262F0() mapgenPrefabAnalyzeDeps5262F0 {
 	}
 }
 
-var mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) bool {
-	return mapgenAnalyzePrefabWithDeps5262F0(theme, prefab, mapgenPrefabRuntimeDeps5262F0())
+var mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, world *server.Server) bool {
+	return mapgenAnalyzePrefabWithDeps5262F0(theme, prefab, mapgenPrefabRuntimeDeps5262F0(world))
 }

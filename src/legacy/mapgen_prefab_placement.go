@@ -54,16 +54,16 @@ func mapgenFinalizePrefabs526830(theme *mapgenPrefabTheme, runtime mapgenPrefabF
 	return true
 }
 
-func placeMapgenPrefabs(theme *mapgenThemeRecord) bool {
+func placeMapgenPrefabs(theme *mapgenThemeRecord, world *server.Server) bool {
 	if theme == nil {
 		return false
 	}
 	return mapgenFinalizePrefabs526830(&theme.mapgenPrefabTheme, mapgenPrefabFinalization{
-		selectArchive: selectMapgenArchiveRecord_502D70,
-		firstObject:   firstMapgenStagedObject,
+		selectArchive: func(index int32) int32 { return selectMapgenArchiveRecordInWorld_502D70(index, world) },
+		firstObject:   func() *server.Object { return firstMapgenStagedObjectInWorld(world) },
 		nextObject:    nextMapgenStagedObject,
-		removeObject:  removeMapgenStagedObject,
-		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(theme, ref) },
-		place:         func(x, y float32) bool { return placeMapgenArea_503B30(x, y, GetServer().S()) },
+		removeObject:  func(object *server.Object) bool { return removeMapgenStagedObjectInWorld(object, world) },
+		applyChoices:  func(ref uintptr) { applyMapgenPrefabChoices(theme, ref, world) },
+		place:         func(x, y float32) bool { return placeMapgenArea_503B30(x, y, world) },
 	})
 }

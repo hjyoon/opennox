@@ -69,7 +69,7 @@ func TestMapObjectIDOwnershipThroughLoadAndQualification(t *testing.T) {
 	}
 	qualify := func(placement int32, expected string) {
 		t.Helper()
-		mapStaging.objectHead = &mapStagedObject{object: obj}
+		mapStaging.objectHead = &mapStagedObject{Object: obj}
 		obj.ObjFlags |= object.Flags(scriptCallbackMarkedFlag542BF0)
 		scriptCallbackQualifyNative542BF0(placement, 0, 0)
 		if id := obj.ID(); id != expected {

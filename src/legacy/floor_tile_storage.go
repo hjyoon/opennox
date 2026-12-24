@@ -39,10 +39,10 @@ var (
 	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte                                         = [C.sizeof_nox_tile_layer_t]byte{}
 	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte                                    = [C.sizeof_nox_tile_list_node_t]byte{}
 	_ [unsafe.Sizeof(worldTileCell411160{})]byte                                         = [C.sizeof_obj_5D4594_2650668_t]byte{}
-	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte                                   = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorTile{}.Next)]byte                                   = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
 	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdges)]byte                            = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
 	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdges)]byte                            = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
-	_ [unsafe.Offsetof(mapStagedFloorLayer{}.subtiles)]byte                              = [unsafe.Offsetof(C.nox_tile_layer_t{}.subtiles)]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorLayer{}.Subtiles)]byte                              = [unsafe.Offsetof(C.nox_tile_layer_t{}.subtiles)]byte{}
 	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.TileIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_1)]byte{}
 	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.TileVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_2)]byte{}
 	_ [worldUpperFloorFieldsOffset + unsafe.Offsetof(floorTileFields{}.EdgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_3)]byte{}

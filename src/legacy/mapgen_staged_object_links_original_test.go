@@ -80,13 +80,13 @@ func TestMapgenStagedObjectLinksAgainstGameEXE(t *testing.T) {
 			nextNode := 1
 			snapshot := func() topology {
 				state := topology{Nodes: [][4]int{}, Objects: make([][2]int, len(units))}
-				for node := mapStaging.objectHead; node != nil; node = node.next {
+				for node := mapStaging.objectHead; node != nil; node = node.Next {
 					if len(state.Nodes) >= len(units) {
 						t.Fatal("cyclic staged node list")
 					}
 					state.Nodes = append(state.Nodes, [4]int{
-						nodeIndex[unsafe.Pointer(node)], unitIndex[node.object],
-						nodeIndex[unsafe.Pointer(node.next)], nodeIndex[unsafe.Pointer(node.previous)],
+						nodeIndex[unsafe.Pointer(node)], unitIndex[node.Object],
+						nodeIndex[unsafe.Pointer(node.Next)], nodeIndex[unsafe.Pointer(node.Previous)],
 					})
 				}
 				for i, unit := range units {
@@ -104,7 +104,7 @@ func TestMapgenStagedObjectLinksAgainstGameEXE(t *testing.T) {
 					events = append(events, event{Call: "allocate"})
 					return nil
 				}
-				nodes[nextNode] = mapStagedObject{object: &units[len(units)-1], next: &nodes[0], previous: &nodes[0]}
+				nodes[nextNode] = mapStagedObject{Object: &units[len(units)-1], Next: &nodes[0], Previous: &nodes[0]}
 				pointer := unsafe.Pointer(&nodes[nextNode])
 				nodeIndex[pointer] = nextNode
 				events = append(events, event{Call: "allocate", ID: nextNode})

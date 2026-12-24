@@ -33,7 +33,7 @@ func TestMapgenPrefabMarkerCoordinatesAgainstGameEXE(t *testing.T) {
 		t.Run(fmt.Sprintf("marker-%03d", i), func(t *testing.T) {
 			theme := mapgenThemeAlgorithm{midHallWidth: 2, hallWidthVariance: 2}
 			var prefab mapgenThemePrefabRecord
-			deps := mapgenPrefabRuntimeDeps5262F0()
+			deps := mapgenPrefabRuntimeDeps5262F0(nil)
 			deps.lookup = func(*byte) int32 { return 7 }
 			deps.load = func(int32) int32 { return 1 }
 			deps.width = func(int32) float64 { return 64.5 }

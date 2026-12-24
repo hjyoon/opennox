@@ -267,7 +267,10 @@ func TestMapgenAnalyzePrefabEntry5262F0NativePointers(t *testing.T) {
 	var themeAddress uintptr
 	var prefabAddress uintptr
 	var calls int
-	mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) bool {
+	mapgenPrefabAnalyzeEntry5262F0 = func(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, world *server.Server) bool {
+		if world != nil {
+			t.Error("native entry selected Go-owned staging")
+		}
 		calls++
 		themeAddress = uintptr(unsafe.Pointer(theme))
 		prefabAddress = uintptr(unsafe.Pointer(prefab))

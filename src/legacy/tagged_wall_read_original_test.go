@@ -158,9 +158,9 @@ func TestTaggedWallReadStateAgainstOriginal(t *testing.T) {
 				if w == nil || staged == nil {
 					t.Fatalf("place live and staged walls at (%d, 14)", x)
 				}
-				w.Variation, staged.wall.Variation = 7, 7
+				w.Variation, staged.Wall.Variation = 7, 7
 				fixtures[0] = append(fixtures[0], w)
-				fixtures[1] = append(fixtures[1], staged.wall)
+				fixtures[1] = append(fixtures[1], staged.Wall)
 			}
 
 			positions := 0

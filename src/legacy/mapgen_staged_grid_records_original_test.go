@@ -66,12 +66,12 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 			wallValue := server.Wall{}
 			oldWallValue := server.Wall{GridX: 250, GridY: 128}
 			oldWaypoint := server.Waypoint{}
-			oldWallNode.wall, oldWPNode.waypoint = &oldWallValue, &oldWaypoint
+			oldWallNode.Wall, oldWPNode.Waypoint = &oldWallValue, &oldWaypoint
 			if test.Prior {
 				mapStaging.wallHead, mapStaging.waypointHead = &oldWallNode, &oldWPNode
 			}
 			if test.Dirty {
-				wallNode.previous, wpNode.previous = &oldWallNode, &oldWPNode
+				wallNode.Previous, wpNode.Previous = &oldWallNode, &oldWPNode
 			}
 
 			wallNodes := []*mapStagedWall{nil, &wallNode, &oldWallNode}
@@ -129,9 +129,9 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 					expected[1].Head = expected[0].Head
 				}
 				if node != nil {
-					grid := [2]byte{node.wall.GridX, node.wall.GridY}
-					if node != &wallNode || node.wall != &wallValue || grid != test.Grid ||
-						slices.Index(wallNodes, node.next) != test.Next || slices.Index(wallNodes, node.previous) != test.Previous {
+					grid := [2]byte{node.Wall.GridX, node.Wall.GridY}
+					if node != &wallNode || node.Wall != &wallValue || grid != test.Grid ||
+						slices.Index(wallNodes, node.Next) != test.Next || slices.Index(wallNodes, node.Previous) != test.Previous {
 						t.Errorf("wall node links or coordinates disagree with the original: grid %v, want %v", grid, test.Grid)
 					}
 					for _, lookup := range test.Lookups {
@@ -140,7 +140,7 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 						}
 					}
 				}
-				if slices.Index(wallNodes, oldWallNode.previous) != test.PriorPrev {
+				if slices.Index(wallNodes, oldWallNode.Previous) != test.PriorPrev {
 					t.Error("wrong predecessor on the previous wall node")
 				}
 			} else {
@@ -159,17 +159,17 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 				result = node != nil
 				if node != nil {
 					waypoints := []*server.Waypoint{nil, published, &oldWaypoint}
-					wp := node.waypoint
+					wp := node.Waypoint
 					got := [4]uint32{wp.Index, math.Float32bits(wp.WorldPosition.X), math.Float32bits(wp.WorldPosition.Y), wp.Flags}
 					if node != &wpNode || wp != published || got != test.Waypoint ||
-						slices.Index(waypointNodes, node.next) != test.Next || slices.Index(waypointNodes, node.previous) != test.Previous ||
+						slices.Index(waypointNodes, node.Next) != test.Next || slices.Index(waypointNodes, node.Previous) != test.Previous ||
 						slices.Index(waypoints, wp.WpNext) != test.WaypointNext ||
 						slices.Index(waypoints, wp.WpPrev) != test.WaypointPrevious ||
 						slices.Index(waypoints, oldWaypoint.WpPrev) != test.PriorWaypointPrevious {
 						t.Errorf("waypoint node links or data disagree with the original: data %x, want %x", got, test.Waypoint)
 					}
 				}
-				if slices.Index(waypointNodes, oldWPNode.previous) != test.PriorPrev {
+				if slices.Index(waypointNodes, oldWPNode.Previous) != test.PriorPrev {
 					t.Error("wrong predecessor on the previous waypoint node")
 				}
 			}
@@ -185,7 +185,7 @@ func TestMapgenStagedGridRecordsAgainstGameEXE(t *testing.T) {
 }
 
 func TestMapgenStagedWallPayloadFailureKeepsList(t *testing.T) {
-	previous := mapStagedWall{wall: &server.Wall{GridX: 7, GridY: 3}}
+	previous := mapStagedWall{Wall: &server.Wall{GridX: 7, GridY: 3}}
 	allocated := mapStagedWall{}
 	priorStaging := mapStaging
 	priorAllocate, priorRelease := game4SupportAllocationService, game4SupportReleaseService
@@ -208,7 +208,7 @@ func TestMapgenStagedWallPayloadFailureKeepsList(t *testing.T) {
 	var released unsafe.Pointer
 	game4SupportReleaseService = func(p unsafe.Pointer) { released = p }
 	if node := mapStageWall504290(21, 37); node != nil || mapStaging.wallHead != &previous ||
-		previous.previous != nil || released != unsafe.Pointer(&allocated) || allocations != 2 {
+		previous.Previous != nil || released != unsafe.Pointer(&allocated) || allocations != 2 {
 		t.Fatalf("failed allocation published or retained a new wall node: %p, released %p, calls %d", node, released, allocations)
 	}
 }

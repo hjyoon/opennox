@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenPrefabRoomCreationEvent struct {
@@ -120,7 +121,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 	}
 
 	var events []mapgenPrefabRoomCreationEvent
-	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer *mapgenThemeAlgorithm, prefabPointer *mapgenThemePrefabRecord) bool {
+	mapgenPrefabAnalyzeEntry5262F0 = func(themePointer *mapgenThemeAlgorithm, prefabPointer *mapgenThemePrefabRecord, _ *server.Server) bool {
 		if themePointer != &theme || prefabPointer != &prefab {
 			t.Fatal("prefab analysis received a different theme or prefab")
 		}
@@ -146,7 +147,7 @@ func testMapgenPrefabRoomCreation(t *testing.T, sample mapgenPrefabRoomCreationS
 		events = append(events, mapgenPrefabRoomCreationEvent{Kind: "release", Room: roomID(prefab.room), Arguments: [2]uint32{1}})
 	}
 
-	result := makeMapgenPrefabRoom_526100(&theme, &prefab)
+	result := makeMapgenPrefabRoom_526100(&theme, &prefab, nil)
 	if got := int32(result); got != sample.Result {
 		t.Errorf("result=%d, want %d", got, sample.Result)
 	}

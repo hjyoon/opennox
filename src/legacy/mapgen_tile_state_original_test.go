@@ -131,14 +131,14 @@ func TestMapgenStagedTileRestoreAgainstGameEXE(t *testing.T) {
 			mapStaging.tileHead = nil
 			link := &mapStaging.tileHead
 			for _, entry := range sample.Entries {
-				layer := &mapStagedFloorLayer{fields: floorTileFields{TileIndex: int32(entry.Tile), TileVariant: int32(entry.Variation)}}
+				layer := &mapStagedFloorLayer{Fields: floorTileFields{TileIndex: int32(entry.Tile), TileVariant: int32(entry.Variation)}}
 				if edge := entry.Edge; edge != nil {
-					layer.subtiles = &tileListNativeNode411350{
+					layer.Subtiles = &tileListNativeNode411350{
 						FloorTileFields: floorTileFields{TileIndex: edge[0], TileVariant: edge[1], EdgeIndex: edge[2], EdgeVariant: edge[3]},
 					}
 				}
-				node := &mapStagedFloorTile{layer: layer, x: -1200, y: -1600}
-				*link, link = node, &node.prev
+				node := &mapStagedFloorTile{Layer: layer, X: -1200, Y: -1600}
+				*link, link = node, &node.Previous
 			}
 			var beforeRestore [18]uint32
 			game4TilesServiceFactory = func(*server.Server) game4TilesServices {

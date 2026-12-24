@@ -66,9 +66,9 @@ func TestMapgenStagedPlacementAgainstGameEXE(t *testing.T) {
 			}
 			nodes := make([]mapStagedObject, sample.Count+1)
 			for i := 1; i < len(nodes); i++ {
-				nodes[i].object = &units[i-1]
+				nodes[i].Object = &units[i-1]
 				if i+1 < len(nodes) {
-					nodes[i].next = &nodes[i+1]
+					nodes[i].Next = &nodes[i+1]
 				}
 			}
 			var head *mapStagedObject
@@ -84,10 +84,10 @@ func TestMapgenStagedPlacementAgainstGameEXE(t *testing.T) {
 					}
 					got.Calls = append(got.Calls, placementCall{actor, stateOf(point, uint32(unit.ObjFlags))})
 					if change := sample.Change; len(got.Calls) == 1 && change != nil {
-						head.object = &units[change.Actor-1]
-						head.next = nil
+						head.Object = &units[change.Actor-1]
+						head.Next = nil
 						if change.Next != 0 {
-							head.next = &nodes[change.Next]
+							head.Next = &nodes[change.Next]
 						}
 					}
 				})
@@ -105,9 +105,9 @@ func TestMapgenStagedPlacementAgainstGameEXE(t *testing.T) {
 			}
 			nodes := make([]mapStagedWaypoint, sample.Count+1)
 			for i := 1; i < len(nodes); i++ {
-				nodes[i].waypoint = &waypoints[i-1]
+				nodes[i].Waypoint = &waypoints[i-1]
 				if i+1 < len(nodes) {
-					nodes[i].next = &nodes[i+1]
+					nodes[i].Next = &nodes[i+1]
 				}
 			}
 			var head *mapStagedWaypoint
@@ -118,10 +118,10 @@ func TestMapgenStagedPlacementAgainstGameEXE(t *testing.T) {
 			result := mapgenPlaceStagedWaypoints504560(head, sample.Delta[0], sample.Delta[1], func(waypoint *server.Waypoint) {
 				got.Calls = append(got.Calls, placementCall{index[waypoint], stateOf(waypoint.WorldPosition, waypoint.Flags)})
 				if change := sample.Change; len(got.Calls) == 1 && change != nil {
-					head.waypoint = &waypoints[change.Actor-1]
-					head.next = nil
+					head.Waypoint = &waypoints[change.Actor-1]
+					head.Next = nil
 					if change.Next != 0 {
-						head.next = &nodes[change.Next]
+						head.Next = &nodes[change.Next]
 					}
 				}
 			})

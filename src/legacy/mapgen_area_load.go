@@ -71,6 +71,10 @@ func mapgenCString503830(buf []byte) string {
 // and all transient pointers stay native-width in Go; the legacy C symbol is
 // retained only for callers that identify this routine by its original ABI.
 func mapgenLoadCurrent503830() bool {
+	return mapgenLoadCurrentInWorld_503830(nil)
+}
+
+func mapgenLoadCurrentInWorld_503830(world *server.Server) bool {
 	cf := cryptfile.Global()
 	if cf == nil || cf.File == nil || cf.File.File == nil {
 		return false
@@ -138,6 +142,10 @@ func mapgenLoadCurrent503830() bool {
 		return false
 	}
 	SetMapWallOrigin_426A80(wallX, wallY)
+	if world != nil {
+		world.MapgenStaging.SourceWallCells = [2]uint32{wallX, wallY}
+		world.MapgenStaging.HasSourceOrigin = true
+	}
 
 	var corners ntype.MapRegionCorners
 	// The AreaMap record lists north, south, west and east in that order.
@@ -153,7 +161,7 @@ func mapgenLoadCurrent503830() bool {
 		*corner = ntype.Point32{X: int32(x), Y: int32(y)}
 	}
 	orderMapRegionCorners_4D3C80(&corners)
-	*stagedMapBounds_75ADA0() = corners
+	*stagedMapBoundsInWorld(world) = corners
 	bounds := MapRegionBoundsForCorners_428170(&corners)
 
 	cf.SetXOR(true)
@@ -178,17 +186,34 @@ func mapgenLoadCurrent503830() bool {
 			return false
 		}
 
-		if ReadMapSection_426EA0 == nil {
-			return false
-		}
 		name := mapgenCString503830(sectionName)
-		handled, err := ReadMapSection_426EA0(&corners, name)
+		var handled bool
+		var err error
+		if world != nil {
+			if ReadPrefabMapSectionInWorld_426EA0 == nil {
+				return false
+			}
+			handled, err = ReadPrefabMapSectionInWorld_426EA0(world, &corners, name)
+		} else {
+			if ReadMapSection_426EA0 == nil {
+				return false
+			}
+			handled, err = ReadMapSection_426EA0(&corners, name)
+		}
 		if err != nil {
 			mapLog.Println(err)
 			return false
 		}
-		if !handled && !mapgenLoadPlaceObject503830(name, &bounds) {
-			return false
+		if !handled {
+			loadObject := mapgenLoadPlaceObject503830
+			if world != nil {
+				loadObject = func(name string, bounds *ntype.MapRegionBounds) bool {
+					return mapgenLoadPlaceObjectInWorld_503830(name, bounds, world)
+				}
+			}
+			if !loadObject(name, &bounds) {
+				return false
+			}
 		}
 
 		pos, ok := reader.position()
@@ -226,7 +251,11 @@ func mapgenLoadObjectWithDeps503830(name string, bounds *ntype.MapRegionBounds, 
 }
 
 var mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
-	s := GetServer().S()
+	return mapgenLoadPlaceObjectInWorld_503830(name, bounds, nil)
+}
+
+func mapgenLoadPlaceObjectInWorld_503830(name string, bounds *ntype.MapRegionBounds, world *server.Server) bool {
+	s := mapgenServerInWorld(world)
 	return mapgenLoadObjectWithDeps503830(name, bounds, mapgenLoadObjectDeps503830{
 		newObject: s.NewObjectByTypeID,
 		xfer: func(obj *server.Object, bounds *ntype.MapRegionBounds) error {
@@ -236,7 +265,7 @@ var mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBound
 			s.Objs.FreeObject(obj)
 		},
 		placeObject: func(obj *server.Object, origin *ntype.Point32) int32 {
-			return PlaceLoadedMapObject_4F3F50(obj, nil, origin)
+			return PlaceLoadedMapObjectInWorld_4F3F50(obj, nil, origin, world)
 		},
 	})
 }

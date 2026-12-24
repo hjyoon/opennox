@@ -1,0 +1,104 @@
+package opennox
+
+import (
+	"bytes"
+	"encoding/binary"
+	"os"
+	"sync"
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
+	"github.com/opennox/noxscript/ns/asm"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+)
+
+var mapgenSectionTestXfer struct {
+	register sync.Once
+	token    byte
+}
+
+func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
+	xfer := unsafe.Pointer(&mapgenSectionTestXfer.token)
+	mapgenSectionTestXfer.register.Do(func() {
+		server.RegisterObjectXferGo("MapgenSectionTestXfer", xfer, func(_ *server.Object, context unsafe.Pointer) int32 {
+			if context == nil {
+				return 0
+			}
+			return 1
+		})
+	})
+	oldServer, oldCodes, oldFlags, oldData := noxServer, mapObjectTypeCodes_6896C0, noxflags.GetGame(), datapath.Data()
+	nativePath := memmap.Slice(0x973F18, 0x97B740-0x973F18)[:1024]
+	oldPath := bytes.Clone(nativePath)
+	datapath.SetData(t.TempDir())
+	noxflags.SetGame(noxflags.GameMapGeneration)
+	t.Cleanup(func() {
+		noxServer, mapObjectTypeCodes_6896C0 = oldServer, oldCodes
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+		datapath.SetData(oldData)
+		copy(nativePath, oldPath)
+	})
+	newWorld := func() *server.Server {
+		t.Helper()
+		world := server.New(nil, nil, strman.New())
+		t.Cleanup(func() {
+			legacy.FreeMapStagingInWorld_503F40(world)
+			world.FreeObjectTypes()
+			world.Close()
+		})
+		world.FreeObjectTypes()
+		if err := world.Types.ReadObjectType(&things.Thing{Name: "MapGenSectionObject"}); err != nil {
+			t.Fatal(err)
+		}
+		world.Types.ByID("MapGenSectionObject").Xfer = xfer
+		if !world.Objs.Init(1) {
+			t.Fatal("initialize object pool")
+		}
+		return world
+	}
+	first, second := newWorld(), newWorld()
+	noxServer = &Server{Server: first}
+	mapObjectTypeCodes_6896C0 = make([]uint16, first.Types.Count())
+	setMapObjectTypeCode_42C310(first.Types.ByID("MapGenSectionObject").Ind(), 7)
+	var region ntype.MapRegionCorners
+	read := func(world *server.Server, script string) {
+		t.Helper()
+		objectData := []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0}
+		scriptData := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(script))), script...)
+		for _, section := range []struct {
+			name string
+			data []byte
+		}{{"ObjectData", objectData}, {"ScriptObject", scriptData}} {
+			file := openPlainMapTestFile(t, section.data)
+			if handled, err := dispatchMapSection_426EA0(file, &region, section.name, uint32(len(section.data)), world, nil); err != nil || !handled {
+				t.Fatalf("%s handled=%v, error=%v", section.name, handled, err)
+			}
+		}
+	}
+	read(first, "first")
+	read(second, "second")
+	for _, test := range []struct {
+		world *server.Server
+		want  string
+	}{{first, "first"}, {second, "second"}} {
+		stage := &test.world.MapgenStaging
+		if stage.Objects == nil || stage.Objects.Object.Server() != test.world || test.world.Objs.Alive != 1 {
+			t.Fatal("decoded object was not allocated and staged by its world")
+		}
+		if stage.ScriptSize != uint32(len(test.want)) || string(stage.ScriptPayload) != test.want {
+			t.Fatalf("script payload = %q (%d bytes), want %q", stage.ScriptPayload, stage.ScriptSize, test.want)
+		}
+	}
+	if contents, err := os.ReadFile(datapath.Data(asm.NCobjName)); err != nil || string(contents) != "second" {
+		t.Fatalf("active script file = %q, error = %v", contents, err)
+	}
+}

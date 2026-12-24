@@ -18,36 +18,36 @@ type floorEditStorage struct {
 
 var floorEditorState, _ = alloc.New(floorEditStorage{})
 
-type mapStagedFloorLayer struct {
-	fields   floorTileFields // PE32 +0x00. The subtile list follows at +0x10.
-	subtiles *tileListNativeNode411350
-}
-
-type mapStagedFloorTile struct {
-	layer      *mapStagedFloorLayer
-	x, y       float32
-	kind       byte
-	prev, next *mapStagedFloorTile
-}
+type mapStagedFloorLayer = server.StagedFloorLayer
+type mapStagedFloorTile = server.StagedFloorTile
 
 func mapStageFloorTile5040A0(x, y int32, kind byte) *mapStagedFloorTile {
+	return mapStageFloorTileInWorld_5040A0(x, y, kind, nil)
+}
+
+func mapStageFloorTileInWorld_5040A0(x, y int32, kind byte, world *server.Server) *mapStagedFloorTile {
 	entry := (*mapStagedFloorTile)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedFloorTile{})))
 	if entry == nil {
 		return nil
 	}
-	entry.layer = (*mapStagedFloorLayer)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedFloorLayer{})))
-	if entry.layer == nil {
+	entry.Layer = (*mapStagedFloorLayer)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedFloorLayer{})))
+	if entry.Layer == nil {
 		game4SupportReleaseMemory(unsafe.Pointer(entry))
 		return nil
 	}
-	entry.next = nil
-	entry.prev = mapStaging.tileHead
-	if entry.prev != nil {
-		entry.prev.next = entry
+	entry.Next = nil
+	head := stagedFloorTileHeadInWorld(world)
+	entry.Previous = *head
+	if entry.Previous != nil {
+		entry.Previous.Next = entry
 	}
-	mapStaging.tileHead = entry
-	*memmap.PtrUint32(0x5D4594, stagedMapFloorTileCountOffset_75ADDC)++
-	entry.kind = kind
+	*head = entry
+	if world != nil {
+		world.MapgenStaging.TileCount++
+	} else {
+		*memmap.PtrUint32(0x5D4594, stagedMapFloorTileCountOffset_75ADDC)++
+	}
+	entry.LayerKind = kind
 	// GAME.EXE keeps the X product in x87 precision and reloads Y from
 	// its binary32 store before applying the half-tile offset.
 	const tileStep = 2 * wall.GridStep
@@ -58,21 +58,27 @@ func mapStageFloorTile5040A0(x, y int32, kind byte) *mapStagedFloorTile {
 	} else {
 		tileY = addX87Float32MemoryAndStore(tileY, wall.GridStep)
 	}
-	entry.x, entry.y = storeFloat32TowardZero(tileX), tileY
+	entry.X, entry.Y = storeFloat32TowardZero(tileX), tileY
 	return entry
 }
 
 func FreeMapgenTileList503F40() {
-	for entry := mapStaging.tileHead; entry != nil; {
-		next := entry.prev
-		if entry.layer != nil {
-			freeFloorSubtiles(&entry.layer.subtiles)
-			game4SupportFree(unsafe.Pointer(entry.layer))
+	freeMapgenTileListInWorld_503F40(nil)
+}
+
+func freeMapgenTileListInWorld_503F40(world *server.Server) {
+	head := stagedFloorTileHeadInWorld(world)
+	subtiles := floorSubtileFreeListInWorld(world)
+	for entry := *head; entry != nil; {
+		next := entry.Previous
+		if entry.Layer != nil {
+			subtiles.PutList(&entry.Layer.Subtiles)
+			game4SupportFree(unsafe.Pointer(entry.Layer))
 		}
 		game4SupportFree(unsafe.Pointer(entry))
 		entry = next
 	}
-	mapStaging.tileHead = nil
+	*head = nil
 }
 
 func floorSubtileFreeListInWorld(world *server.Server) *server.FloorSubtileFreeList {

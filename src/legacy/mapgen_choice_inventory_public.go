@@ -33,6 +33,6 @@ func nox_mapgenApplyForeachNative_521C60(theme *C.uint8_t, foreachRef C.uintptr_
 
 //export nox_xxx_mapgen_521C60
 func nox_xxx_mapgen_521C60(theme *C.uint8_t, foreachRef C.uintptr_t) C.int {
-	applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), uintptr(foreachRef))
+	applyMapgenPrefabChoices((*mapgenThemeRecord)(unsafe.Pointer(theme)), uintptr(foreachRef), nil)
 	return 0
 }

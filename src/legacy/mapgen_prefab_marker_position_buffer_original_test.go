@@ -89,13 +89,13 @@ func testMapgenPrefabPositionBuffer(t *testing.T, sample mapgenPrefabPositionSam
 		}
 	}
 	if len(units) != 0 {
-		mapStaging.objectHead = &mapStagedObject{object: &units[0]}
+		mapStaging.objectHead = &mapStagedObject{Object: &units[0]}
 	}
 
 	theme := mapgenThemeAlgorithm{midHallWidth: sample.Capacity[0], hallWidthVariance: sample.Capacity[1]}
 	prefab := mapgenThemePrefabRecord{areaIndex: 123}
 	copy(prefab.name[:], "archive")
-	deps := mapgenPrefabRuntimeDeps5262F0()
+	deps := mapgenPrefabRuntimeDeps5262F0(nil)
 	deps.load = func(index int32) int32 {
 		return selectMapgenArchiveRecordWithLoader_502D70(index, func(index int32) int32 {
 			mapStaging.loadedArchiveIndex = uint32(index)

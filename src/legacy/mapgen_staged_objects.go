@@ -9,16 +9,29 @@ import (
 )
 
 func mapgenStagedArchiveReady() bool {
+	return mapgenStagedArchiveReadyInWorld(nil)
+}
+
+func mapgenStagedArchiveReadyInWorld(world *server.Server) bool {
+	selected := selectedMapgenArchiveIndex(world)
+	if world != nil {
+		stage := &world.MapgenStaging
+		return stage.Loaded && stage.ArchiveIndex == selected && stage.PlacementFlag != 1
+	}
 	loaded := mapStaging.loadedArchiveIndex
-	return loaded == mapgenTileState_97CB60().selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
+	return loaded == selected && int32(loaded) != -1 && mapStaging.placementFlag != 1
 }
 
 func firstMapgenStagedObject() *server.Object {
-	if !mapgenStagedArchiveReady() && loadMapgenAreaRecord(int32(mapgenTileState_97CB60().selectedArchiveIndex)) == 0 {
+	return firstMapgenStagedObjectInWorld(nil)
+}
+
+func firstMapgenStagedObjectInWorld(world *server.Server) *server.Object {
+	if !mapgenStagedArchiveReadyInWorld(world) && loadMapgenAreaRecordInWorld_503830(int32(selectedMapgenArchiveIndex(world)), world) == 0 {
 		return nil
 	}
-	if node := mapStaging.objectHead; node != nil {
-		return node.object
+	if node := *stagedObjectHeadInWorld(world); node != nil {
+		return node.Object
 	}
 	return nil
 }
@@ -31,10 +44,14 @@ func nextMapgenStagedObject(object *server.Object) *server.Object {
 }
 
 func positionMapgenStagedObject503EC0(unit *server.Object, out *mapgenWorldPoint) bool {
-	if !mapgenStagedArchiveReady() {
+	return positionMapgenStagedObjectInWorld_503EC0(unit, out, nil)
+}
+
+func positionMapgenStagedObjectInWorld_503EC0(unit *server.Object, out *mapgenWorldPoint, world *server.Server) bool {
+	if !mapgenStagedArchiveReadyInWorld(world) {
 		return false
 	}
-	west := stagedMapBounds_75ADA0().West
+	west := stagedMapBoundsInWorld(world).West
 	originOffset := mapgenStagedTranslation(west.X, west.Y)
 	origin := mapgenWorldPoint{x: originOffset.X, y: originOffset.Y}
 	position := mapgenWorldPoint{x: unit.WorldPosition.X, y: unit.WorldPosition.Y}
@@ -64,46 +81,67 @@ func translateMapgenStagedPosition(position *types.Pointf, delta types.Pointf) {
 
 func mapgenPlaceStagedObjects504910(head *mapStagedObject, deltaX, deltaY int32, create func(*server.Object, types.Pointf)) int32 {
 	delta := mapgenStagedTranslation(deltaX, deltaY)
-	for node := head; node != nil; node = node.next {
-		unit := node.object
+	for node := head; node != nil; node = node.Next {
+		unit := node.Object
 		translateMapgenStagedPosition(&unit.WorldPosition, delta)
 		create(unit, unit.WorldPosition)
-		node.object.ObjFlags |= object.FlagMarked
+		node.Object.ObjFlags |= object.FlagMarked
 	}
 	return 1
 }
 
 func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
-	return mapgenPlaceStagedObjects504910(mapStaging.objectHead, deltaX, deltaY, func(unit *server.Object, position types.Pointf) {
-		GetServer().CreateObjectAt(unit, nil, position)
+	return placeMapgenStagedObjectsInWorld_504910(deltaX, deltaY, nil)
+}
+
+func placeMapgenStagedObjectsInWorld_504910(deltaX, deltaY int32, world *server.Server) int32 {
+	head := *stagedObjectHeadInWorld(world)
+	if head == nil {
+		return 1
+	}
+	host := mapgenHostInWorld(world)
+	if host == nil {
+		return 0
+	}
+	return mapgenPlaceStagedObjects504910(head, deltaX, deltaY, func(unit *server.Object, position types.Pointf) {
+		host.CreateObjectAt(unit, nil, position)
 	})
 }
 
 func removeMapgenStagedObject(object *server.Object) bool {
-	return mapgenRemoveStagedObject504A10(object, func(unit *server.Object) {
-		GetServer().S().Objs.FreeObject(unit)
-	})
+	return removeMapgenStagedObjectInWorld(object, nil)
+}
+
+func removeMapgenStagedObjectInWorld(object *server.Object, world *server.Server) bool {
+	return mapgenRemoveStagedObjectInWorld_504A10(object, func(unit *server.Object) {
+		mapgenServerInWorld(world).Objs.FreeObject(unit)
+	}, world)
 }
 
 func mapgenRemoveStagedObject504A10(object *server.Object, releaseObject func(*server.Object)) bool {
+	return mapgenRemoveStagedObjectInWorld_504A10(object, releaseObject, nil)
+}
+
+func mapgenRemoveStagedObjectInWorld_504A10(object *server.Object, releaseObject func(*server.Object), world *server.Server) bool {
 	if object == nil {
 		return false
 	}
-	node := mapStaging.objectHead
-	for node != nil && node.object != object {
-		node = node.next
+	head := stagedObjectHeadInWorld(world)
+	node := *head
+	for node != nil && node.Object != object {
+		node = node.Next
 	}
 	if node == nil {
 		return false
 	}
-	if next := node.next; next != nil {
-		next.previous = node.previous
+	if next := node.Next; next != nil {
+		next.Previous = node.Previous
 	}
-	if previous := node.previous; previous != nil {
-		previous.next = node.next
+	if previous := node.Previous; previous != nil {
+		previous.Next = node.Next
 	}
-	if node == mapStaging.objectHead {
-		mapStaging.objectHead = node.next
+	if node == *head {
+		*head = node.Next
 	}
 	// The object links and the staged node links can differ.
 	if next := object.ObjNext; next != nil {

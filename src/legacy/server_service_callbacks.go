@@ -50,6 +50,8 @@ var (
 	Nox_xxx_mapGenMakeInfo_4D5DB0                         func(mapgenInfo unsafe.Pointer)
 	Nox_common_checkMapFile                               func(name string) error
 	ReadMapSection_426EA0                                 func(region *ntype.MapRegionCorners, sectionName string) (bool, error)
+	ReadPrefabMapSectionInWorld_426EA0                    func(world *server.Server, region *ntype.MapRegionCorners, sectionName string) (bool, error)
+	MapgenHostForWorld                                    func(*server.Server) Server
 	WriteMapSections_426E20                               func(region *ntype.MapRegionCorners) int
 	InitCharacterClothingColors_4A5E90                    func()
 	ApplyFireRingModifier_4E05B0                          func(effect unsafe.Pointer, weapon, owner, target *server.Object)

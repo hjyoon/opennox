@@ -43,11 +43,15 @@ func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionC
 	return mapRWMetadata(cf)
 }
 
-func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
+func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return ReadWriteMapGroupsInWorld_505C30(cf, region, nil)
+}
+
+func ReadWriteMapGroupsInWorld_505C30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
-	s := GetServer().S()
+	s := mapgenServerInWorld(world)
 	if !cf.ReadOnly() {
 		return writeMapGroups_505C7F(cf, s.MapGroups.GetFirstMapGroup())
 	}

@@ -28,8 +28,8 @@ func writeQualifiedScriptName(name string, limit int) *byte {
 	return &buf[0]
 }
 
-func scriptCallbackObjectKindNative542BF0(object *server.Object) scriptCallbackObjectKind542BF0 {
-	typ := GetServer().S().Types.ByInd(int(object.TypeInd))
+func scriptCallbackObjectKindNative542BF0(object *server.Object, world *server.Server) scriptCallbackObjectKind542BF0 {
+	typ := world.Types.ByInd(int(object.TypeInd))
 	if typ == nil {
 		panic("sub_542BF0: object type is nil")
 	}
@@ -48,43 +48,51 @@ func scriptCallbackObjectKindNative542BF0(object *server.Object) scriptCallbackO
 }
 
 func scriptCallbackQualifyNative542BF0(placementOrdinal, offsetX, offsetY int32) {
-	srv := GetServer().S()
+	scriptCallbackQualifyInWorld_542BF0(placementOrdinal, offsetX, offsetY, nil)
+}
+
+func scriptCallbackQualifyInWorld_542BF0(placementOrdinal, offsetX, offsetY int32, world *server.Server) {
+	srv := mapgenServerInWorld(world)
+	storeCallback := scriptCallbackSetCall509120
+	if world != nil {
+		storeCallback = world.NoxScriptVM.SetObjectScriptCallback_509120
+	}
 	scriptCallbackQualify542BF0(placementOrdinal, offsetX, offsetY, scriptCallbackQualifyHooks542BF0[
 		*mapStagedObject,
 		*server.Waypoint,
 	]{
 		firstObject: func() *mapStagedObject {
-			return mapStaging.objectHead
+			return *stagedObjectHeadInWorld(world)
 		},
 		nextObject: func(node *mapStagedObject) *mapStagedObject {
-			return node.next
+			return node.Next
 		},
 		loadObjectFlags: func(node *mapStagedObject) uint32 {
-			return uint32(node.object.ObjFlags)
+			return uint32(node.Object.ObjFlags)
 		},
 		storeObjectFlags: func(node *mapStagedObject, flags uint32) {
-			node.object.ObjFlags = object.Flags(flags)
+			node.Object.ObjFlags = object.Flags(flags)
 		},
 		loadObjectID: func(node *mapStagedObject) (string, bool) {
-			object := node.object
+			object := node.Object
 			if object.IDPtr == nil {
 				return "", false
 			}
 			return object.ID(), true
 		},
 		storeObjectID: func(node *mapStagedObject, value string) {
-			node.object.SetQualifiedMapID(value)
+			node.Object.SetQualifiedMapID(value)
 		},
 		loadCallbackName: func(node *mapStagedObject, event int) (string, bool) {
 			return srv.NoxScriptVM.ObjectScriptCallbackName_508CB0(
-				node.object, event,
+				node.Object, event,
 			)
 		},
 		objectKind: func(node *mapStagedObject) scriptCallbackObjectKind542BF0 {
-			return scriptCallbackObjectKindNative542BF0(node.object)
+			return scriptCallbackObjectKindNative542BF0(node.Object, srv)
 		},
 		storeCallbackName: func(node *mapStagedObject, event int, name string) {
-			scriptCallbackSetCall509120(node.object, event, name)
+			storeCallback(node.Object, event, name)
 		},
 		firstWaypoint: func() *server.Waypoint {
 			return srv.WPs.First()

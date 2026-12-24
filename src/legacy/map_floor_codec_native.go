@@ -112,12 +112,11 @@ func floorCellFromRegionPosition_4228E1(regionColumn, regionRow int32) (column, 
 func readFloorRegionLayer(cf *cryptfile.CryptFile, grid floorMapGrid, regionColumn, regionRow int32, dense bool, world *server.Server) error {
 	column, row, layer := floorCellFromRegionPosition_4228E1(regionColumn, regionRow)
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
-		entry := mapStageFloorTile5040A0(column, row, layer)
-		if entry == nil || entry.layer == nil {
+		entry := mapStageFloorTileInWorld_5040A0(column, row, layer, world)
+		if entry == nil || entry.Layer == nil {
 			return fmt.Errorf("allocate floor layer %d at (%d, %d)", layer, column, row)
 		}
-		// The archive staging list returns its nodes through FreeMapgenTileList503F40.
-		return transferFloorLayer_422A40(cf, &entry.layer.fields, &entry.layer.subtiles, dense, nil)
+		return transferFloorLayer_422A40(cf, &entry.Layer.Fields, &entry.Layer.Subtiles, dense, world)
 	}
 	tile := grid.cell(column, row)
 	if tile == nil {

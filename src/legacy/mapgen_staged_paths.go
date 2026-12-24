@@ -18,18 +18,18 @@ type mapgenStagedWallServices struct {
 }
 
 func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mergeWalls *uint32, services mapgenStagedWallServices) int32 {
-	for node := head; node != nil; node = node.next {
-		if node.wall.TileIndex >= server.WallDefinitionSlotCount {
+	for node := head; node != nil; node = node.Next {
+		if node.Wall.TileIndex >= server.WallDefinitionSlotCount {
 			return 0
 		}
 		// Both operands remain signed DWORDs before truncating division.
-		x := (deltaX + wall.GridStep*int32(node.wall.GridX)) / wall.GridStep
-		y := (deltaY + wall.GridStep*int32(node.wall.GridY)) / wall.GridStep
+		x := (deltaX + wall.GridStep*int32(node.Wall.GridX)) / wall.GridStep
+		y := (deltaY + wall.GridStep*int32(node.Wall.GridY)) / wall.GridStep
 		grid := image.Pt(int(x), int(y))
 		destination := services.find(grid)
 		// GAME.EXE rereads the staged wall after lookup, creation and callbacks.
 		if destination != nil {
-			direction := node.wall.Direction
+			direction := node.Wall.Direction
 			if *mergeWalls != 0 {
 				direction = services.mergeDirection(destination.Direction, direction)
 			}
@@ -39,16 +39,16 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 			if destination == nil {
 				return 0
 			}
-			destination.Direction = node.wall.Direction
+			destination.Direction = node.Wall.Direction
 		}
-		tile := node.wall.TileIndex
+		tile := node.Wall.TileIndex
 		if tile >= server.WallDefinitionSlotCount {
 			return 0
 		}
 		destination.TileIndex = tile
-		destination.Variation = node.wall.Variation
-		destination.Health = node.wall.Health
-		if node.wall.WallFlags.Has(wall.Flag8) {
+		destination.Variation = node.Wall.Variation
+		destination.Health = node.Wall.Health
+		if node.Wall.WallFlags.Has(wall.Flag8) {
 			destination.WallFlags |= wall.Flag8
 		}
 		if limit := services.variationCount(destination.TileIndex, destination.Direction); destination.Variation >= limit {
@@ -59,7 +59,7 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 			destination.WallFlags &^= wall.FlagSecret
 			destination.ServerAttachment = nil
 		}
-		if source := node.wall; source.WallFlags.Has(wall.FlagSecret) {
+		if source := node.Wall; source.WallFlags.Has(wall.FlagSecret) {
 			secret := source.Secret()
 			if secret != nil {
 				secret.Wall = destination
@@ -68,11 +68,11 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 			services.addSecret(secret)
 			source.ServerAttachment = nil
 		}
-		if node.wall.WallFlags.Has(wall.FlagBreakable) && !destination.WallFlags.Has(wall.FlagBreakable) {
+		if node.Wall.WallFlags.Has(wall.FlagBreakable) && !destination.WallFlags.Has(wall.FlagBreakable) {
 			destination.WallFlags |= wall.FlagBreakable
 			services.addBreakable(destination)
 		}
-		if node.wall.WallFlags.Has(wall.FlagWindow) {
+		if node.Wall.WallFlags.Has(wall.FlagWindow) {
 			destination.WallFlags |= wall.FlagWindow
 		}
 	}
@@ -80,7 +80,7 @@ func mapgenPlaceStagedWalls504330(head *mapStagedWall, deltaX, deltaY int32, mer
 }
 
 func placeMapgenStagedWalls(deltaX, deltaY int32, world *server.Server) int32 {
-	head := mapStaging.wallHead
+	head := *stagedWallHeadInWorld(world)
 	if head == nil {
 		return 1
 	}
@@ -106,8 +106,8 @@ func placeMapgenStagedWalls(deltaX, deltaY int32, world *server.Server) int32 {
 
 func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY int32, stage func(*server.Waypoint)) int32 {
 	delta := mapgenStagedTranslation(deltaX, deltaY)
-	for node := head; node != nil; node = node.next {
-		waypoint := node.waypoint
+	for node := head; node != nil; node = node.Next {
+		waypoint := node.Waypoint
 		translateMapgenStagedPosition(&waypoint.WorldPosition, delta)
 		stage(waypoint)
 	}
@@ -115,7 +115,11 @@ func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY in
 }
 
 func placeMapgenStagedWaypoints(deltaX, deltaY int32) int32 {
-	return mapgenPlaceStagedWaypoints504560(mapStaging.waypointHead, deltaX, deltaY, func(waypoint *server.Waypoint) {
-		GetServer().S().StageWaypoint_579E90(waypoint)
+	return placeMapgenStagedWaypointsInWorld_504560(deltaX, deltaY, nil)
+}
+
+func placeMapgenStagedWaypointsInWorld_504560(deltaX, deltaY int32, world *server.Server) int32 {
+	return mapgenPlaceStagedWaypoints504560(*stagedWaypointHeadInWorld(world), deltaX, deltaY, func(waypoint *server.Waypoint) {
+		mapgenServerInWorld(world).StageWaypoint_579E90(waypoint)
 	})
 }

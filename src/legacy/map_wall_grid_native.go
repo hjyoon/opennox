@@ -118,8 +118,8 @@ func mapWallForRead(x, y int32, direction byte, mergeDirections, sparse bool, wo
 	pos := mapWallReadPosition(x, y, sparse)
 	var wallTile *server.Wall
 	if staged {
-		if node := mapStageWall504290(int8(pos.X), int8(pos.Y)); node != nil {
-			wallTile = node.wall
+		if node := mapStageWallInWorld_504290(int8(pos.X), int8(pos.Y), world); node != nil {
+			wallTile = node.Wall
 		}
 	} else {
 		grid := &mapWallSectionWorld(world).Walls

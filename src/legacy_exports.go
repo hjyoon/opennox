@@ -75,6 +75,15 @@ func init() {
 	legacy.ReadMapSection_426EA0 = func(region *ntype.MapRegionCorners, sectionName string) (bool, error) {
 		return dispatchMapSection_426EA0(cryptfile.Global(), region, sectionName, 0, nil, nil)
 	}
+	legacy.ReadPrefabMapSectionInWorld_426EA0 = func(world *server.Server, region *ntype.MapRegionCorners, sectionName string) (bool, error) {
+		return dispatchMapSection_426EA0(cryptfile.Global(), region, sectionName, 0, world, nil)
+	}
+	legacy.MapgenHostForWorld = func(world *server.Server) legacy.Server {
+		if world.ExtServer != nil {
+			return (*Server)(world.ExtServer)
+		}
+		return nil
+	}
 	legacy.WriteMapSections_426E20 = writeMapSections_426E20
 	legacy.NetworkLogPrint = networkLogPrint
 	legacy.ClientSetServerHost = clientSetServerHost

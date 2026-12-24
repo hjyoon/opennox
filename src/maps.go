@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -59,11 +60,11 @@ var (
 		{Name: "FloorMap", TransferInWorld: legacy.ReadWriteMapFloorInWorld_422230},
 		{Name: "SecretWalls", TransferInWorld: legacy.ReadWriteMapSecretWalls_4297C0},
 		{Name: "DestructableWalls", TransferInWorld: legacy.ReadWriteMapBreakableWalls_429530},
-		{Name: "WayPoints", Transfer: legacy.Nox_server_mapRWWaypoints_506260},
+		{Name: "WayPoints", TransferInWorld: legacy.ReadWriteMapWaypointsInWorld_506260},
 		{Name: "DebugData", Transfer: transferMapDebugData_5060D0},
 		{Name: "WindowWalls", TransferInWorld: legacy.ReadWriteMapWindowWalls_4292C0},
-		{Name: "GroupData", Transfer: legacy.ReadWriteMapGroups_505C30},
-		{Name: "ScriptObject", Transfer: readWriteMapScriptObject_505A40},
+		{Name: "GroupData", TransferInWorld: legacy.ReadWriteMapGroupsInWorld_505C30},
+		{Name: "ScriptObject", TransferInWorld: readWriteMapScriptObjectInWorld_505A40},
 		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
 		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
@@ -71,7 +72,7 @@ var (
 			return noxServer.ReadWriteMapScriptData_504F90(mapFile)
 		}},
 		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Transfer: transferServerMapObjectData_504CF0},
+		{Name: "ObjectData", TransferInWorld: transferServerMapObjectDataInWorld_504CF0},
 	}
 	mapSectionByName = make(map[string]*mapSection)
 )
@@ -94,13 +95,24 @@ func setCurrentMapCRC_409B10(mapCRC uint32) {
 	}
 }
 
-func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) (resultErr error) {
+func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return readWriteMapScriptObjectInWorld_505A40(cf, region, nil)
+}
+
+func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) (resultErr error) {
 	defer func() {
 		if resultErr != nil {
 			log.Printf("nox_server_mapRWScriptObject_505A40: %v (%s)", resultErr, caller(1))
 		}
 	}()
 	s := noxServer
+	if world != nil && world.ExtServer != nil {
+		s = (*Server)(world.ExtServer)
+	}
+	var stage *server.MapgenStaging
+	if cf.ReadOnly() && region != nil && world != nil && noxflags.HasGame(noxflags.GameMapGeneration) {
+		stage = &world.MapgenStaging
+	}
 	scriptPath := datapath.Data(asm.NCobjName)
 	// 00505A40 also publishes this path for native prefab qualification and
 	// merging. The Go file operations alone leave that native buffer empty.
@@ -109,7 +121,11 @@ func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ *ntype.MapRegion
 		return fmt.Errorf("compiled script path too long: %d", len(scriptPath))
 	}
 	alloc.StrCopy(nativePath, scriptPath)
-	legacy.SetMapCompiledScriptSize_75AE30(0)
+	if stage != nil {
+		stage.ScriptSize, stage.ScriptPayload = 0, nil
+	} else {
+		legacy.SetMapCompiledScriptSize_75AE30(0)
+	}
 	if cf.File.Mode() != binfile.ReadOnly {
 		cf.WriteU16(1)
 		f, err := ifs.Open(scriptPath)
@@ -152,13 +168,23 @@ func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ *ntype.MapRegion
 		mapLog.Println(err)
 		return err
 	}
-	legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
+	var stagedScript bytes.Buffer
+	var destination io.Writer = f
+	if stage != nil {
+		stage.ScriptSize = scriptSize
+		destination = io.MultiWriter(f, &stagedScript)
+	} else {
+		legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
+	}
 	if scriptSize > 0 {
-		_, err = io.CopyN(f, cf, int64(scriptSize))
+		_, err = io.CopyN(destination, cf, int64(scriptSize))
 		if err != nil {
 			mapLog.Println(err)
 			return err
 		}
+	}
+	if stage != nil {
+		stage.ScriptPayload = stagedScript.Bytes()
 	}
 	if scriptSize <= 0 || noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) {
 		return nil
@@ -339,7 +365,7 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 			return fmt.Errorf("cannot decode map object: %q: %w", sectionName, err)
 		}
 		// GAME.EXE 004CFD90 discards the placement result and continues the stream.
-		legacy.PlaceLoadedMapObject_4F3F50(loadedObject, nil, nil)
+		legacy.PlaceLoadedMapObjectInWorld_4F3F50(loadedObject, nil, nil, s.Server)
 	}
 	if s.WPs.ResolvePendingWaypointLinks_579CA0() == 0 {
 		return errors.New("cannot resolve pending map waypoint links")
@@ -588,8 +614,11 @@ func (c *Client) refreshClientMapDisplay_4AC584() {
 // GAME.EXE 00504EBB reads the type code, aligned payload length and object
 // record. If supplied, regionBounds is the PE32 rectangle from 00428170.
 // PE32 file offset 0x104EBB.
-func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *ntype.MapRegionBounds) error {
-	s := noxServer
+func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *ntype.MapRegionBounds, world *server.Server) error {
+	objectWorld := world
+	if objectWorld == nil && noxServer != nil {
+		objectWorld = noxServer.Server
+	}
 	var placementOrigin *ntype.Point32
 	if regionBounds != nil {
 		placementOrigin = &regionBounds.Min
@@ -597,12 +626,12 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 	for typeCode, _ := mapFile.ReadU16(); typeCode != 0; typeCode, _ = mapFile.ReadU16() {
 		_, _ = mapFile.ReadAlignedU32()
 		typeIndex := mapObjectTypeIndexForCode_42C2B0(typeCode)
-		objectType := s.Types.ByInd(typeIndex)
+		objectType := objectWorld.Types.ByInd(typeIndex)
 		if objectType == nil {
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("cannot find object with type: %d", typeIndex)
 		}
-		loadedObject := s.Objs.NewObject(objectType)
+		loadedObject := objectWorld.Objs.NewObject(objectType)
 		if loadedObject == nil {
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("cannot allocate map object %s", objectType.String())
@@ -617,8 +646,8 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 		if restoreDecay {
 			savedDecayFrames = loadedObject.LifetimeStartFrame
 		}
-		if legacy.PlaceLoadedMapObject_4F3F50(loadedObject, nil, placementOrigin) == 1 && restoreDecay {
-			s.DecaySetTime511660(loadedObject, savedDecayFrames)
+		if legacy.PlaceLoadedMapObjectInWorld_4F3F50(loadedObject, nil, placementOrigin, world) == 1 && restoreDecay {
+			objectWorld.DecaySetTime511660(loadedObject, savedDecayFrames)
 		}
 	}
 	return nil
@@ -696,6 +725,10 @@ func mapRegionContainsPoint_4280E0(position ntype.Point32, region *ntype.MapRegi
 // transferServerMapObjectData_504CF0 transfers the versioned ObjectData
 // section. GAME.EXE PE32 file offset 0x104CF0.
 func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return transferServerMapObjectDataInWorld_504CF0(mapFile, region, nil)
+}
+
+func transferServerMapObjectDataInWorld_504CF0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
 	versionWord, _ := mapFile.ReadWriteU16(1)
 	if version := int16(versionWord); version > 1 {
 		return fmt.Errorf("wrong ObjectData version: %d", version)
@@ -707,7 +740,7 @@ func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region *nt
 		regionBounds = &bounds
 	}
 	if mapFile.ReadOnly() {
-		return readServerMapObjectData_504EBB(mapFile, regionBounds)
+		return readServerMapObjectData_504EBB(mapFile, regionBounds, world)
 	}
 	return writeServerMapObjectData_504D43(mapFile, region)
 }

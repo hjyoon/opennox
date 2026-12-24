@@ -14,6 +14,7 @@ import (
 	"testing"
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
@@ -120,6 +121,71 @@ func TestMapgenLoad503830KnownSection(t *testing.T) {
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && (got.recordsAddress <= math.MaxUint32 || seenContext <= math.MaxUint32) {
 		t.Fatalf("C pointers narrowed: records=%#x context=%#x", got.recordsAddress, seenContext)
+	}
+}
+
+func TestMapgenLoad503830ReadsFloorSectionsIntoTheirWorlds(t *testing.T) {
+	rawFrees := mapgenLoadSetup503830(t)
+	oldArchive, oldStaging, oldWorldReader := mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0
+	oldOrigin, oldFlags := *mapWallGridOrigin_426A70(), noxflags.GetGame()
+	var index [mapgenArchiveRecordCapacity]mapgenArchiveRecord
+	mapArchive = &mapArchiveState{archiveRecords: &index[0]}
+	mapStaging = &mapStagingState{archivePath: new(mapgenPathBuffer), stagingPath: new(mapgenPathBuffer)}
+	noxflags.SetGame(noxflags.GameMapGeneration)
+	t.Cleanup(func() {
+		closeMapgenArchive_502DF0()
+		mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0 = oldArchive, oldStaging, oldWorldReader
+		*mapWallGridOrigin_426A70() = oldOrigin
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	ReadPrefabMapSectionInWorld_426EA0 = func(world *server.Server, region *ntype.MapRegionCorners, name string) (bool, error) {
+		if name != "FloorMap" {
+			return false, fmt.Errorf("unexpected area section %q", name)
+		}
+		return true, ReadWriteMapFloorInWorld_422230(cryptfile.Global(), region, world)
+	}
+	record := func(name string, wallColumn uint32, tile byte) []byte {
+		payload := binary.LittleEndian.AppendUint16(nil, floorMapSparseVersion)
+		for _, word := range []uint32{0, 0, 1, 1} {
+			payload = binary.LittleEndian.AppendUint32(payload, word)
+		}
+		payload = append(payload, 4, 4, tile, 0, 0, 255, 0, 0)
+		payload = binary.LittleEndian.AppendUint16(payload, floorMapEndPosition)
+		wire := mapgenLoadWire503830(name, "FloorMap", payload)
+		wallOffset := 4 + 4 + 1 + len(name) + 2 + 8 + 4
+		binary.LittleEndian.PutUint32(wire[wallOffset:], wallColumn)
+		return wire[4 : len(wire)-4]
+	}
+	path := mapgenLoadWrite503830(t, mapgenStreamWire502B10(record("First", 3, 7), record("Second", 18, 23)))
+	copy(mapStaging.archivePath[:], path)
+	if readMapgenArchiveIndex_502B10() != 1 || mapArchive.archiveRecordCount != 2 {
+		t.Fatal("could not index both test areas")
+	}
+	areas := []struct {
+		world  *server.Server
+		column uint32
+		tile   int32
+	}{{new(server.Server), 3, 7}, {new(server.Server), 18, 23}}
+	for i, area := range areas {
+		world := area.world
+		t.Cleanup(func() {
+			FreeMapStagingInWorld_503F40(world)
+			world.Floor.Free()
+		})
+		if selectMapgenArchiveRecordInWorld_502D70(int32(i), world) != 0 || !mapgenStagedArchiveReadyInWorld(world) {
+			t.Fatalf("area %d did not load", i)
+		}
+	}
+	for i, area := range areas {
+		stage := &area.world.MapgenStaging
+		if stage.Tiles == nil || stage.Tiles.Layer.Fields.TileIndex != area.tile || stage.TileCount != 1 ||
+			stagedMapSourceWallOriginInWorld(area.world).column != area.column {
+			t.Errorf("area %d did not retain its tile and wall origin", i)
+		}
+	}
+	if *rawFrees != 0 || mapStaging.tileHead != nil || mapStaging.archiveHandle != nil {
+		t.Fatal("world area loading touched the raw staging list or left the archive open")
 	}
 }
 

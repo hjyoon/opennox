@@ -155,8 +155,8 @@ func TestWallMapReaderStateAgainstOriginal(t *testing.T) {
 				record(w, false)
 				return true
 			})
-			for node := mapStaging.wallHead; node != nil; node = node.next {
-				record(node.wall, true)
+			for node := mapStaging.wallHead; node != nil; node = node.Next {
+				record(node.Wall, true)
 			}
 			slices.SortFunc(got, func(a, b wallMapReadSnapshot) int {
 				if a.Y != b.Y {

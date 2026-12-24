@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -218,8 +219,8 @@ func mapgenPrefabRoomCells(size float32, maxMarkerCount uint32) legacyInt32 {
 	return legacyInt32(4*maxMarkerCount + uint32(grid))
 }
 
-func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord) legacyInt32 {
-	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(theme, prefab) {
+func makeMapgenPrefabRoom_526100(theme *mapgenThemeAlgorithm, prefab *mapgenThemePrefabRecord, world *server.Server) legacyInt32 {
+	if theme == nil || prefab == nil || !mapgenPrefabAnalyzeEntry5262F0(theme, prefab, world) {
 		return 0
 	}
 	width := mapgenPrefabRoomCells(prefab.width, prefab.maxMarkerCount)
@@ -290,11 +291,11 @@ func mapgenInitialPrefabs(theme *mapgenPrefabTheme, place func(*mapgenThemePrefa
 	return true
 }
 
-func placeMapgenInitialPrefabs(theme *mapgenPrefabTheme) bool {
+func placeMapgenInitialPrefabs(theme *mapgenPrefabTheme, world *server.Server) bool {
 	if theme == nil {
 		return false
 	}
 	return mapgenInitialPrefabs(theme, func(prefab *mapgenThemePrefabRecord) bool {
-		return makeMapgenPrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab) != 0
+		return makeMapgenPrefabRoom_526100(&theme.mapgenThemeAlgorithm, prefab, world) != 0
 	})
 }

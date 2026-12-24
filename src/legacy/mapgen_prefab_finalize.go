@@ -29,5 +29,5 @@ func nox_mapgenPlacePrefabsWithCallback_526830(theme *C.uint8_t, callback C.nox_
 
 //export nox_xxx_mapGenPlacePrefabs_526830
 func nox_xxx_mapGenPlacePrefabs_526830(theme *C.uint8_t) C.int {
-	return C.int(bool2int(placeMapgenPrefabs((*mapgenThemeRecord)(unsafe.Pointer(theme)))))
+	return C.int(bool2int(placeMapgenPrefabs((*mapgenThemeRecord)(unsafe.Pointer(theme)), nil)))
 }

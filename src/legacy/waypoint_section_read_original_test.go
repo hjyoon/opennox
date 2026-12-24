@@ -177,7 +177,7 @@ func TestMapWaypointSectionReadAgainstGameEXE(t *testing.T) {
 			checkList(world.WPs.FirstPendingWaypoint_579890(), tc.Pending, false)
 			var firstStaged *server.Waypoint
 			if head := mapStaging.waypointHead; head != nil {
-				firstStaged = head.waypoint
+				firstStaged = head.Waypoint
 			}
 			checkList(firstStaged, tc.Staged, true)
 			if len(records) != 0 {

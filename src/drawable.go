@@ -328,6 +328,7 @@ func (c *Client) clearDrawableCursorReferences_476F10(dr *client.Drawable) {
 func (c *Client) FreeDrawable_45A4B0(dr *client.Drawable) int {
 	nativeAudioFX.stopDrawableLoop(dr)
 	c.freeDrawableEffects_495B00(dr)
+	c.Objs.Ext.Detach(dr)
 	c.Objs.Alloc.FreeObjectFirst(dr)
 	c.Objs.Count--
 	return c.Objs.Count

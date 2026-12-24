@@ -1,24 +1,21 @@
 package client
 
-import (
-	"image/color"
-	"unsafe"
-)
+import "image/color"
 
 type clientDrawablesExt struct {
-	c         *clientDrawables
-	byPtr     map[unsafe.Pointer]*DrawableExt
-	byNetCode map[int]*DrawableExtData
+	c          *clientDrawables
+	byDrawable map[*Drawable]*DrawableExt
+	byNetCode  map[int]*DrawableExtData
 }
 
 func (c *clientDrawablesExt) init(cli *clientDrawables) {
 	c.c = cli
-	c.byPtr = make(map[unsafe.Pointer]*DrawableExt)
+	c.byDrawable = make(map[*Drawable]*DrawableExt)
 	c.byNetCode = make(map[int]*DrawableExtData)
 }
 
 func (c *clientDrawablesExt) free() {
-	c.byPtr = nil
+	c.byDrawable = nil
 	c.byNetCode = nil
 }
 
@@ -48,6 +45,12 @@ func (c *clientDrawablesExt) Attach(dr *Drawable) {
 	ext.Data = data
 }
 
+// Detach removes the association with a recycled drawable. A network object
+// can still attach its cached label when it next becomes visible.
+func (c *clientDrawablesExt) Detach(drawable *Drawable) {
+	delete(c.byDrawable, drawable)
+}
+
 func (c *clientDrawablesExt) Delete(dr *Drawable) {
 	delete(c.byNetCode, int(dr.NetCode32&0x7FFF))
 }
@@ -56,20 +59,20 @@ func (s *Drawable) GetExt() *DrawableExt {
 	if s == nil {
 		return nil
 	}
-	return s.Client().Objs.Ext.byPtr[unsafe.Pointer(s)]
+	return s.Client().Objs.Ext.byDrawable[s]
 }
 
 func (s *Drawable) SetExt() *DrawableExt {
 	if s == nil {
 		return nil
 	}
-	cli := s.Client()
-	p := cli.Objs.Ext.byPtr[unsafe.Pointer(s)]
-	if p == nil {
-		p = new(DrawableExt)
-		cli.Objs.Ext.byPtr[unsafe.Pointer(s)] = p
+	attachments := s.Client().Objs.Ext.byDrawable
+	extension := attachments[s]
+	if extension == nil {
+		extension = new(DrawableExt)
+		attachments[s] = extension
 	}
-	return p
+	return extension
 }
 
 type DrawableExt struct {

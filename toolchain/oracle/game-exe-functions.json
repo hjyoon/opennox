@@ -15540,6 +15540,13 @@
       "purpose": "Uses unsigned elapsed frames with a 90-second map-load budget and a 30-second ready-player budget before scheduling packets."
     },
     {
+      "name": "original_mark_world_objects_for_player_sync_4DE410",
+      "address": "0x004DE410",
+      "size": 178,
+      "sha256": "4edaa66f00b11b41469d2ef7ea2f31c4a1009902e328e76c999ee8e5ead430c6",
+      "purpose": "Mark one recipient pending across the current world, clear its known bit for ordinary objects, retain the baseline flags and probe 16 fields on persistent map objects. PE32 file offset 0x0DE410."
+    },
+    {
       "name": "broadcastGameSettings_4DEF00",
       "address": "0x004DEF00",
       "size": 283,

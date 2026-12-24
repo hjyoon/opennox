@@ -92,7 +92,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	server.BindObjectUpdateGo("ElevatorShaftUpdate", s.updateElevatorShaftNative53B380)
 	server.BindObjectUpdateGo("SwitchUpdate", s.updateSwitchNative53B320)
 	server.BindObjectUpdateGo("TrapDoorUpdate", s.updateTrapDoorNative53DE80)
-	s.MapSend.OnEndReceive = legacy.MarkWorldObjectsForPlayerSync_4DE410
+	s.MapSend.OnEndReceive = s.Server.MarkWorldObjectsForPlayerSync_4DE410
 	s.Objs.DefaultPickup = pickupDefault_4F31E0
 	s.Objs.XFerInvLight = legacy.Get_nox_xxx_XFerInvLight_4F5AA0()
 	return s

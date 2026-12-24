@@ -1555,6 +1555,27 @@ func (s *Server) IsZombie(obj *Object) bool { // nox_xxx_unitIsZombie_534A40
 	return UnitIsZombie534A40(obj, s.TypePredicateRuntime534A10()) != 0
 }
 
+// MarkWorldObjectsForPlayerSync_4DE410 prepares this server's world objects
+// for a recipient after map receipt or departure. GAME.EXE PE32 offset 0xDE410.
+func (s *Server) MarkWorldObjectsForPlayerSync_4DE410(recipientIndex ntype.PlayerInd) {
+	const fieldProbeLimit = 1 << 16
+	recipientBit := uint32(1) << recipientIndex
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.PendingSyncMask |= recipientBit
+		if !worldObject.Class().HasAny(ObjectMapSyncClasses) {
+			worldObject.KnownPlayerMask &^= recipientBit
+		}
+		worldObject.RecipientSyncFlags[recipientIndex] &= ObjectSyncBaselineMask
+		if worldObject.Class().HasAny(ObjectMapSyncClasses) {
+			for fieldMask := uint32(1); fieldMask < fieldProbeLimit; fieldMask <<= 1 {
+				if worldObject.NeedsSyncField_4E4C90(fieldMask) {
+					worldObject.RecipientSyncFlags[recipientIndex] |= fieldMask << ObjectSyncPendingShift
+				}
+			}
+		}
+	}
+}
+
 // MarkObjectsForPlayerResync_4DE4D0 refreshes object visibility after a
 // player moves abruptly. GAME.EXE at PE32 file offset 0xDE4D0 preserves the
 // known bit for map objects, players, monsters, and destroyed objects.

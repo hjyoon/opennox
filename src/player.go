@@ -524,7 +524,7 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 	}
 	s.NetXfer.CancelAll(server.XferConn{Conn: s.NetStr.ConnByPlayerInd(playerIndex)})
 	s.MapSend.ReleasePlayerTransfer(playerIndex)
-	legacy.MarkWorldObjectsForPlayerSync_4DE410(playerIndex)
+	s.Server.MarkWorldObjectsForPlayerSync_4DE410(playerIndex)
 	if departingPlayer != nil {
 		packet := [3]byte{byte(netmsg.MSG_OUTGOING_CLIENT)}
 		if departingPlayer.PlayerUnit != nil {

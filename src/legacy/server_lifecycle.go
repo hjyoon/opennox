@@ -111,26 +111,9 @@ func SetPlayerStatus_4174F0(player *server.Player, statusMask int) {
 	GetServer().S().NeedPlayerStatus4174F0(player, uint32(statusMask))
 }
 
-// MarkWorldObjectsForPlayerSync_4DE410 prepares one recipient's world state
-// after a map transfer. GAME.EXE at PE32 file offset 0xDE410 retains baseline
-// flags, then checks all sixteen pending field positions for map objects.
+// MarkWorldObjectsForPlayerSync_4DE410 binds the original call to the active server.
 func MarkWorldObjectsForPlayerSync_4DE410(recipientIndex ntype.PlayerInd) {
-	const fieldProbeLimit = 1 << 16
-	recipientBit := uint32(1) << recipientIndex
-	for worldObject := GetServer().S().Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
-		worldObject.PendingSyncMask |= recipientBit
-		if !worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
-			worldObject.KnownPlayerMask &^= recipientBit
-		}
-		worldObject.RecipientSyncFlags[recipientIndex] &= server.ObjectSyncBaselineMask
-		if worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
-			for fieldMask := uint32(1); fieldMask < fieldProbeLimit; fieldMask <<= 1 {
-				if objectHasSyncData(worldObject, fieldMask) {
-					worldObject.RecipientSyncFlags[recipientIndex] |= fieldMask << server.ObjectSyncPendingShift
-				}
-			}
-		}
-	}
+	GetServer().S().MarkWorldObjectsForPlayerSync_4DE410(recipientIndex)
 }
 
 // RemoveItemRespawnRecord_4EC6A0 keeps OpenNox's empty-list guard for map

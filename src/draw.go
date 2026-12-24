@@ -9,6 +9,7 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/prand"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -634,10 +635,15 @@ func (c *Client) spawnMovementBubble_474793(drawable *client.Drawable, bubbleTyp
 
 // bubbleSpawnPosition_4747EE samples Y before X as GAME.EXE does at 004747EE,
 // 004750A7 and 004751B0, then adds both offsets to the packed world position.
-func (c *Client) bubbleSpawnPosition_4747EE(origin image.Point, horizontalSpread, verticalSpread int) image.Point {
-	yOffset := c.srv.Rand.Other.Int(-verticalSpread, verticalSpread)
-	xOffset := c.srv.Rand.Other.Int(-horizontalSpread, horizontalSpread)
-	return image.Pt(int(int32(origin.X)+int32(xOffset)), int(int32(origin.Y)+int32(yOffset)))
+func (c *Client) bubbleSpawnPosition_4747EE(origin image.Point, horizontalSpread, verticalSpread int32) image.Point {
+	yOffset := sampleCenteredParticleOffset_415FF0(c.srv.Rand.Other, verticalSpread)
+	xOffset := sampleCenteredParticleOffset_415FF0(c.srv.Rand.Other, horizontalSpread)
+	return image.Pt(int(int32(origin.X)+xOffset), int(int32(origin.Y)+yOffset))
+}
+
+func sampleCenteredParticleOffset_415FF0(random *prand.Rand, spread int32) int32 {
+	// 00415FFE computes max-min in a signed DWORD before the remainder.
+	return int32(random.Int(0, int(2*spread))) - spread
 }
 
 // drawProtectionEnchantments_474A6E dispatches the fire, poison and electricity
@@ -684,7 +690,7 @@ func (c *Client) drawOverheadStatus_474F0B(viewport *noxrender.Viewport, drawabl
 // spawnSlowBubbles_474FEF emits two bubbles within the lower half of the
 // creature's height. GAME.EXE PE32 file offset 0x074FEF.
 func (c *Client) spawnSlowBubbles_474FEF(drawable *client.Drawable) {
-	spread := int(server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius))
+	spread := server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius)
 	halfHeight := legacycrt.Float32TowardZero(float64(drawable.GetZSizeMax()) * 0.5)
 	maxSpawnHeight := int(server.X87TruncateSignedDWORD419A70(halfHeight))
 	if slowYellowBubbleType_6E00F4 == 0 {
@@ -724,8 +730,7 @@ func (c *Client) drawVampirismSparks_47524E(viewport *noxrender.Viewport, drawab
 	random := c.srv.Rand.Other
 	for range 10 {
 		pointSize := random.Int(1, 2)
-		// 00415FF0 computes the width of the inclusive range in a DWORD.
-		xOffset := int32(random.Int(0, int(2*spread))) - spread
+		xOffset := sampleCenteredParticleOffset_415FF0(random, spread)
 		yOffset := int32(random.Int(int(-10-creatureHeight), 0))
 		position := image.Pt(
 			int(int32(screen.X)+xOffset),

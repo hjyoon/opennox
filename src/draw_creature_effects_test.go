@@ -34,6 +34,19 @@ func TestBubbleSpawnPositionSamplesYBeforeX(t *testing.T) {
 	}
 }
 
+func TestBubbleSpawnPositionWrapsOriginalRandomRange(t *testing.T) {
+	s := &server.Server{}
+	s.Rand.Other = prand.New(5)
+	c := &Client{srv: &Server{Server: s}}
+	origin := image.Pt(2147483599, -2147483614)
+	const spread int32 = 2147483520
+	// The slowing effect at 004750A7 and 004750C1 uses a divisor of -255.
+	want := image.Pt(94, 193)
+	if got := c.bubbleSpawnPosition_4747EE(origin, spread, spread); got != want || s.Rand.Other.Index() != 7 {
+		t.Fatalf("bubble position=%v RNG=%d, want %v RNG=7", got, s.Rand.Other.Index(), want)
+	}
+}
+
 func TestDrawableMovedUsesPackedCoordinates(t *testing.T) {
 	position := image.Pt(-27, -110)
 	drawable := &client.Drawable{

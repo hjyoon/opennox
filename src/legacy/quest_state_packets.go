@@ -6,9 +6,7 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/libs/noxnet/netmsg"
-)
+import "github.com/opennox/opennox/v1/server"
 
 func setLegacyQuestStateWord(offset uintptr, value C.int) C.int {
 	*legacyQuestStateWord(offset) = uint32(value)
@@ -49,7 +47,7 @@ func sub_4D71E0(startFrame C.int) C.int {
 
 //export sub_4D7280
 func sub_4D7280(recipient C.int, status C.char) C.int {
-	packet := [3]byte{byte(netmsg.MSG_GAUNTLET), 24, byte(status)}
+	packet := server.EncodeQuestSilverKeySharingPacket_4D7280(byte(status))
 	return sendImportantPacketBytes(recipient, packet[:], true, true)
 }
 

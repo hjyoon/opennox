@@ -15575,6 +15575,20 @@
       "purpose": "Complete original secret-wall state broadcast body, independently executed in1188contexts perPC53ToZero/nearest profile including26faultprefixes; both complete outputs byte-identical. Raw native C/Go comparisons retain cached wallWORD, unsigned recipient, live/repeated/aliased unit-update-player traversal, packet mutation, all routing arguments, ignoredSend result, ordered faultprefixes, finalzero and fullheap/caller/nonvolatile/FPU guards. First4DA7C0/Next4DA7F0/Send4E5420 are declared worldservices; no instruction/result substitution. Ten alignment bytes after eachbody excluded."
     },
     {
+      "name": "original_send_wall_and_door_state_4DF1E0",
+      "address": "0x004DF1E0",
+      "size": 180,
+      "sha256": "cb3b7c5198b6339384f9c81a964455189889a5fc714963a54813cbc837820a2d",
+      "purpose": "Report broken walls, seed the recipient's secret-wall state, then report a live vote and Quest door state. When the silver-key sharing word is exactly one, read it again and send its low byte. PE32 file offset 0x0DF1E0."
+    },
+    {
+      "name": "original_seed_secret_wall_recipient_state_4DF2A0",
+      "address": "0x004DF2A0",
+      "size": 59,
+      "sha256": "fbdf33c45fed045b3af799cf642b42440a3113615200b1020d64a417e16f9f50",
+      "purpose": "Initialize the joining recipient's secret-wall mask from the map's default-open flag. PE32 file offset 0x0DF2A0."
+    },
+    {
       "name": "nox_xxx_netSendSimpleObject2_4DF360",
       "address": "0x004DF360",
       "size": 90,

@@ -1121,7 +1121,8 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 		legacy.SetQuestExitCountdownStart_4D71E0(0)
 		if s.Doors.QuestSilverKeySharing_4D72C0() {
 			s.Doors.SetQuestSilverKeySharing_4D72B0(false)
-			s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0())
+			status := byte(s.Doors.QuestSilverKeySharingWord_4D72C0())
+			s.SendQuestSilverKeySharingStatus_4D7280(255, status)
 		}
 	}
 }

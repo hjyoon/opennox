@@ -723,13 +723,21 @@ func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {
 }
 
 func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) int {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_GAUNTLET)
-	buf[1] = 24
+	var status byte
 	if enabled {
-		buf[2] = 1
+		status = 1
 	}
-	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:3], nil, 1)
+	return s.SendQuestSilverKeySharingStatus_4D7280(recipient, status)
+}
+
+// EncodeQuestSilverKeySharingPacket_4D7280 preserves the low byte of the stored status.
+func EncodeQuestSilverKeySharingPacket_4D7280(status byte) [3]byte {
+	return [3]byte{byte(netmsg.MSG_GAUNTLET), 24, status}
+}
+
+func (s *Server) SendQuestSilverKeySharingStatus_4D7280(recipient int, status byte) int {
+	packet := EncodeQuestSilverKeySharingPacket_4D7280(status)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
 }
 
 type effectViewport523030 struct {

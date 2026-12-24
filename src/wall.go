@@ -186,13 +186,13 @@ func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
-	for it := s.Objs.First(); it != nil; it = it.Next() {
-		if it.Class().Has(object.ClassDoor) && *(*byte)(unsafe.Add(it.UpdateData, 48)) != 0 {
-			s.SendQuestDoorUnlock_4D6A20(recipient, it)
+	for door := s.Objs.First(); door != nil; door = door.Next() {
+		if door.Class().Has(object.ClassDoor) && door.UpdateDataDoor().QuestUnlockSync != 0 {
+			s.SendQuestDoorUnlock_4D6A20(recipient, door)
 		}
 	}
 	if s.Doors.QuestSilverKeySharing_4D72C0() {
-		keySharing := s.Doors.QuestSilverKeySharing_4D72C0()
-		s.SendQuestSilverKeySharing_4D7280(recipient, keySharing)
+		status := byte(s.Doors.QuestSilverKeySharingWord_4D72C0())
+		s.SendQuestSilverKeySharingStatus_4D7280(recipient, status)
 	}
 }

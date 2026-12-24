@@ -62,7 +62,8 @@ func (s *Server) QuestExitTimeout4D71F0(runtime QuestWarpGateRuntime4D71F0) uint
 		return sharingWord
 	}
 	s.Doors.SetQuestSilverKeySharing_4D72B0(true)
-	return uint32(s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0()))
+	status := byte(s.Doors.QuestSilverKeySharingWord_4D72C0())
+	return uint32(s.SendQuestSilverKeySharingStatus_4D7280(255, status))
 }
 
 // QuestLeaveWarpGate4D7480 preserves GAME.EXE 004D7480. It retains the gate's

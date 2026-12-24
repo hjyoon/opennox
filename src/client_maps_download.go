@@ -216,7 +216,13 @@ func (c *clientMapDownload) receiveMapDownloadBlock_4929F6(packet []byte) int {
 // writeMapDownloadBlock_4AB7C0 drains received blocks in order and reports
 // completion. GAME.EXE PE32 file offset 0xAB7C0.
 func (c *clientMapDownload) writeMapDownloadBlock_4AB7C0(blockNumber uint, payload []byte) {
-	c.udpReceiver.WritePart(blockNumber, payload)
+	if err := c.udpReceiver.WritePart(blockNumber, payload); err != nil {
+		c.log.Error("map archive write failed", "err", err)
+		c.callbacks.sendCancelMap()
+		c.setDownloadInProgress_4AB560(false)
+		c.setCanLoadDownloadedMap_4AB570(false)
+		return
+	}
 	if c.udpReceiver.Complete() {
 		c.completeUDPMapDownload_4AB969()
 		return

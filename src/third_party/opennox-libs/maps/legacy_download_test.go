@@ -1,6 +1,7 @@
 package maps
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,7 +32,9 @@ func TestNativeCancellationDeletesOpenedArchive4ABA90(t *testing.T) {
 			if err := receiver.Start(archive, 3); err != nil {
 				t.Fatal(err)
 			}
-			receiver.WritePart(1, []byte("ab"))
+			if err := receiver.WritePart(1, []byte("ab")); err != nil {
+				t.Fatal(err)
+			}
 			cancel.finish(receiver)
 			if _, err := os.Stat(archive); !os.IsNotExist(err) {
 				t.Fatalf("the archive opened as a relative path survived cancellation: %v", err)
@@ -60,5 +63,50 @@ func TestNativeMapOpenFailureKeepsCleanupPathEmpty4ABD6E(t *testing.T) {
 	}
 	if receiver.DownloadOK() || receiver.archivePath_7141E4 != "" {
 		t.Fatalf("failed open retained a cleanup path: %q", receiver.archivePath_7141E4)
+	}
+}
+
+func TestNativeMapWriteFailureRetiresArchiveAndAllowsRetry4AB7FD(t *testing.T) {
+	for _, queued := range []bool{false, true} {
+		name := "direct block"
+		if queued {
+			name = "queued block"
+		}
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			archive := filepath.Join(dir, "arena.nxz")
+			receiver := NewNativeDownloader(dir)
+			t.Cleanup(receiver.Reset)
+			if err := receiver.Start(archive, 3); err != nil {
+				t.Fatal(err)
+			}
+			nextPacket := uint(1)
+			if queued {
+				receiver.queueBlock_4AB820(1, []byte("map"))
+				nextPacket = 2
+			}
+			if err := receiver.archiveFile_7141D4.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := receiver.WritePart(nextPacket, []byte("map")); !errors.Is(err, os.ErrClosed) {
+				t.Fatalf("archive write error = %v, want closed file", err)
+			}
+			if receiver.DownloadOK() || receiver.Complete() || receiver.firstPending_7141E8 != nil {
+				t.Fatal("failed write left the transfer active or kept pending blocks")
+			}
+			if _, err := os.Stat(archive); !os.IsNotExist(err) {
+				t.Fatalf("partial archive still present after write failure: %v", err)
+			}
+			if err := receiver.Start(archive, 3); err != nil {
+				t.Fatal(err)
+			}
+			if err := receiver.WritePart(1, []byte("map")); err != nil || !receiver.Complete() {
+				t.Fatalf("retry completed = %v, err = %v", receiver.Complete(), err)
+			}
+			receiver.Reset()
+			if data, err := os.ReadFile(archive); err != nil || string(data) != "map" {
+				t.Fatalf("retried archive bytes = %q, err = %v", data, err)
+			}
+		})
 	}
 }

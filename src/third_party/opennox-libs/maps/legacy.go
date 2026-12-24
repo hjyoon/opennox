@@ -32,22 +32,34 @@ type NativeDownloader struct {
 	lastPending_7141EC   *pendingMapBlock
 }
 
-func (d *NativeDownloader) WritePart(blockNumber uint, data []byte) {
-	if len(data) == 0 {
-		return
+// WritePart records an in-order block or queues it until its predecessors arrive.
+// A write failure retires the partial archive and returns the filesystem error.
+func (d *NativeDownloader) WritePart(blockNumber uint, data []byte) error {
+	if len(data) == 0 || !d.DownloadOK() {
+		return nil
 	}
+	var err error
 	if blockNumber == d.nextBlock_5B1518 {
-		d.writeBlock_4AB7F2(data)
+		err = d.writeBlock_4AB7F2(data)
 	} else {
 		d.queueBlock_4AB820(blockNumber, data)
 	}
-	d.drainPendingBlocks_4AB88E()
+	if err == nil {
+		err = d.drainPendingBlocks_4AB88E()
+	}
+	if err != nil {
+		d.CancelAndDelete()
+	}
+	return err
 }
 
-func (d *NativeDownloader) writeBlock_4AB7F2(data []byte) {
-	_, _ = d.archiveFile_7141D4.Write(data)
+func (d *NativeDownloader) writeBlock_4AB7F2(data []byte) error {
+	if _, err := d.archiveFile_7141D4.Write(data); err != nil {
+		return err
+	}
 	d.writtenBytes_7141DC += uint(len(data))
 	d.nextBlock_5B1518++
+	return nil
 }
 
 func (d *NativeDownloader) queueBlock_4AB820(blockNumber uint, data []byte) {
@@ -64,7 +76,7 @@ func (d *NativeDownloader) queueBlock_4AB820(blockNumber uint, data []byte) {
 	d.lastPending_7141EC = block
 }
 
-func (d *NativeDownloader) drainPendingBlocks_4AB88E() {
+func (d *NativeDownloader) drainPendingBlocks_4AB88E() error {
 	// Revisit earlier entries if a later entry filled a gap in this pass.
 	for d.firstPending_7141E8 != nil {
 		firstExpected := d.nextBlock_5B1518
@@ -72,7 +84,9 @@ func (d *NativeDownloader) drainPendingBlocks_4AB88E() {
 			if block.number != d.nextBlock_5B1518 {
 				continue
 			}
-			d.writeBlock_4AB7F2(block.data)
+			if err := d.writeBlock_4AB7F2(block.data); err != nil {
+				return err
+			}
 			if block.previous == nil {
 				d.firstPending_7141E8 = block.next
 			} else {
@@ -89,6 +103,7 @@ func (d *NativeDownloader) drainPendingBlocks_4AB88E() {
 			break
 		}
 	}
+	return nil
 }
 
 func (d *NativeDownloader) CancelAndCleanup() {

@@ -2,24 +2,25 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-// GAME.EXE 00548844 puts each new door at the head of the queue.
-// Appending pointers and draining in reverse preserves that order.
-var queuedDoorUpdates_834A34 []*server.DoorUpdateData
+// queuedDoorUpdates_834A34 represents the original head for unbound ABI calls.
+var queuedDoorUpdates_834A34 server.DoorSwingQueue548B60
 
 func queueDoorUpdate_548830(data *server.DoorUpdateData) {
-	if data == nil || data.Queued != 0 {
-		return
+	before := len(queuedDoorUpdates_834A34)
+	queuedDoorUpdates_834A34.Enqueue_548830(data)
+	if len(queuedDoorUpdates_834A34) != before {
+		legacyWords.doorUpdatePending_834A34 = 1
 	}
-	queuedDoorUpdates_834A34 = append(queuedDoorUpdates_834A34, data)
-	data.Queued = 1
-	legacyWords.doorUpdatePending_834A34 = 1
 }
 
 func UpdateQueuedDoors_548B60() {
-	for i := len(queuedDoorUpdates_834A34) - 1; i >= 0; i-- {
-		queuedDoorUpdates_834A34[i].ApplyQueuedSwing_548B60()
-	}
-	clear(queuedDoorUpdates_834A34)
-	queuedDoorUpdates_834A34 = queuedDoorUpdates_834A34[:0]
+	queuedDoorUpdates_834A34.Apply_548B60()
 	legacyWords.doorUpdatePending_834A34 = 0
+}
+
+func doorSwingRuntime(world *server.Server) (*server.Server, func(*server.DoorUpdateData)) {
+	if world != nil {
+		return world, world.DoorSwings.Enqueue_548830
+	}
+	return GetServer().S(), queueDoorUpdate_548830
 }

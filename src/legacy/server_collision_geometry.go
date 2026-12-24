@@ -26,14 +26,16 @@ func collideBoxWithWall(obj *server.Object) {
 	world.BoxWallCollision5504B0(obj, collisionSpringNative5488B0, addWallCollision, world.OpenSecretWallOnContact_548100)
 }
 
-func collideDoorWithBox(door, box *server.Object, moveBox int32) {
-	GetServer().S().DoorBoxCollision551250(door, box, moveBox, collisionSpringNative5488B0,
-		addPairCollision, QueueObjectCollision_537610, queueDoorUpdate_548830)
+func collideDoorWithBox(door, box *server.Object, moveBox int32, world *server.Server) {
+	world, queue := doorSwingRuntime(world)
+	world.DoorBoxCollision551250(door, box, moveBox, collisionSpringNative5488B0,
+		addPairCollision, QueueObjectCollision_537610, queue)
 }
 
-func collideDoorWithCircle(door, circle *server.Object, moveCircle int32) {
-	GetServer().S().DoorCircleCollision5488B0(door, circle, moveCircle, collisionSpringNative5488B0,
-		addPairCollision, QueueObjectCollision_537610, queueDoorUpdate_548830)
+func collideDoorWithCircle(door, circle *server.Object, moveCircle int32, world *server.Server) {
+	world, queue := doorSwingRuntime(world)
+	world.DoorCircleCollision5488B0(door, circle, moveCircle, collisionSpringNative5488B0,
+		addPairCollision, QueueObjectCollision_537610, queue)
 }
 
 func collideBoxes(first, second *server.Object) {
@@ -151,11 +153,12 @@ func prepareObjectCollisionInWorld_5481C0(obj *server.Object, world *server.Serv
 	if obj.Flags().HasAny(object.FlagDestroyed | object.FlagNoCollide) {
 		return
 	}
-	if world == nil {
-		world = GetServer().S()
+	mapWorld := world
+	if mapWorld == nil {
+		mapWorld = GetServer().S()
 	}
-	world.Map.VisitObjectsInBounds_517C10(&obj.CollisionBoundsMin, &obj.CollisionBoundsMax, func(candidate *server.Object) {
-		dispatchObjectCollision548220(candidate, obj)
+	mapWorld.Map.VisitObjectsInBounds_517C10(&obj.CollisionBoundsMin, &obj.CollisionBoundsMax, func(candidate *server.Object) {
+		dispatchObjectCollision548220(candidate, obj, world)
 	})
 	if !obj.Flags().Has(object.FlagAllowOverlap) {
 		switch obj.Shape.Kind {
@@ -167,7 +170,7 @@ func prepareObjectCollisionInWorld_5481C0(obj *server.Object, world *server.Serv
 	}
 }
 
-func dispatchObjectCollision548220(candidate, moving *server.Object) {
+func dispatchObjectCollision548220(candidate, moving *server.Object, world *server.Server) {
 	if canObjectsCollide_548360(moving, candidate) == 0 {
 		return
 	}
@@ -182,13 +185,13 @@ func dispatchObjectCollision548220(candidate, moving *server.Object) {
 		collideElevatorShaft(candidate, moving)
 	case moving.ObjClass&0x80 != 0:
 		if candidate.Shape.Kind == 2 {
-			collideDoorWithCircle(moving, candidate, 0)
+			collideDoorWithCircle(moving, candidate, 0, world)
 		} else if candidate.Shape.Kind == 3 {
-			collideDoorWithBox(moving, candidate, 0)
+			collideDoorWithBox(moving, candidate, 0, world)
 		}
 	case moving.Shape.Kind == 2:
 		if candidate.ObjClass&0x80 != 0 {
-			collideDoorWithCircle(candidate, moving, 1)
+			collideDoorWithCircle(candidate, moving, 1, world)
 		} else if candidate.Shape.Kind == 2 {
 			collideCircles(moving, candidate)
 		} else if candidate.Shape.Kind == 3 {
@@ -196,7 +199,7 @@ func dispatchObjectCollision548220(candidate, moving *server.Object) {
 		}
 	case moving.Shape.Kind == 3:
 		if candidate.ObjClass&0x80 != 0 {
-			collideDoorWithBox(candidate, moving, 1)
+			collideDoorWithBox(candidate, moving, 1, world)
 		} else if candidate.Shape.Kind == 2 {
 			collideCircleWithBox(candidate, moving, 1)
 		} else if candidate.Shape.Kind == 3 {

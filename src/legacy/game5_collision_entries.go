@@ -41,7 +41,7 @@ func sub_5481C0(raw *nox_object_t) {
 
 //export sub_548220
 func sub_548220(candidateRaw, movingRaw *nox_object_t) {
-	dispatchObjectCollision548220(asObjectS(candidateRaw), asObjectS(movingRaw))
+	dispatchObjectCollision548220(asObjectS(candidateRaw), asObjectS(movingRaw), nil)
 }
 
 //export sub_548360

@@ -133,16 +133,16 @@ func crownUpdateNative53E1D0(crown *server.Object) {
 var crownUpdateCall53E1D0 = crownUpdateNative53E1D0
 
 func doorUpdateCall53AC50(door *server.Object) {
-	doorUpdateResult53AC50(door)
+	doorUpdateResult53AC50(door, door.Server())
 }
 
-func doorUpdateResult53AC50(door *server.Object) byte {
-	world := GetServer().S()
+func doorUpdateResult53AC50(door *server.Object, world *server.Server) byte {
+	world, queue := doorSwingRuntime(world)
 	return world.DoorUpdate53AC50(door, server.DoorUpdateRuntime53AC50{
 		AudioEvent: func(id uint32, obj *server.Object) {
 			world.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
-		QueueDoor: queueDoorUpdate_548830,
+		QueueDoor: queue,
 		WakeDoor: func(obj *server.Object) byte {
 			return enqueueObjectCollision_537610(obj)
 		},

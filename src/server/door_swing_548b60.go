@@ -9,6 +9,26 @@ const (
 	doorRestVelocity    = float32(0.01) // GAME.EXE 00583A9C and the negation at 00583D8C.
 )
 
+// DoorSwingQueue548B60 holds the doors scheduled during one world's movement pass.
+type DoorSwingQueue548B60 []*DoorUpdateData
+
+func (q *DoorSwingQueue548B60) Enqueue_548830(door *DoorUpdateData) {
+	if door == nil || door.Queued != 0 {
+		return
+	}
+	*q = append(*q, door)
+	door.Queued = 1
+}
+
+func (q *DoorSwingQueue548B60) Apply_548B60() {
+	// GAME.EXE prepends at 00548844. Reverse traversal gives that same order.
+	for i := len(*q) - 1; i >= 0; i-- {
+		(*q)[i].ApplyQueuedSwing_548B60()
+	}
+	clear(*q)
+	*q = (*q)[:0]
+}
+
 // ShiftFractionalDirection_548860 applies the direct door adjustment before
 // queuing it. A turn occupies the low eight bits of the original signed WORD.
 func (door *DoorUpdateData) ShiftFractionalDirection_548860(delta int16) {

@@ -45,7 +45,7 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 	if setMapgenWallMode(1) != 1 || binary.LittleEndian.Uint32(live[0x18:]) != 1 {
 		t.Fatal("wall mode did not change in the tile state already returned to C")
 	}
-	if setMapgenWallMergeMode(1) != 1 || binary.LittleEndian.Uint32(live[0x1C:]) != 1 {
+	if setMapgenWallMergeMode(1, nil) != 1 || binary.LittleEndian.Uint32(live[0x1C:]) != 1 {
 		t.Fatal("wall merge mode did not change in the tile state already returned to C")
 	}
 	priorStaging := mapStaging

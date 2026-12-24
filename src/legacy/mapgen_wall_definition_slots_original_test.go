@@ -76,8 +76,8 @@ func TestMapgenWallDefinitionSlotsAgainstGAMEEXE(t *testing.T) {
 			definition := world.Walls.DefinitionSlot_410D40(sample.Index)
 			definition.VariationPeriod = sample.Period
 			definition.VariationCounts[0][0] = sample.Limit
-			brush.tileIndex, brush.direction, brush.variation = uint32(sample.Index), 0, 11
-			mapgenTileState_97CB60().mergeWalls, mapgenTileState_97CB60().repeatWalls = 0, 1
+			brush.TileIndex, brush.Direction, brush.Variation = uint32(sample.Index), 0, 11
+			mapgenTileState_97CB60().MergeWalls, mapgenTileState_97CB60().RepeatWalls = 0, 1
 			grid := image.Pt(sample.Grid[0], sample.Grid[1])
 			if sample.Existing {
 				w := world.Walls.CreateAtGrid(grid)
@@ -92,12 +92,12 @@ func TestMapgenWallDefinitionSlotsAgainstGAMEEXE(t *testing.T) {
 				result = placeMapgenStagedWalls(23, 23, nil)
 			case "brush":
 				point := mapgenWaypointPoint{}
-				result = int32(placeMapgenWall_526E60(&point.x))
+				result = int32(placeMapgenWall_526E60(&point.x, nil))
 			case "rebuild":
 				if sample.Existing {
-					brush.tileIndex = uint32((sample.Index + 1) % 80)
+					brush.TileIndex = uint32((sample.Index + 1) % 80)
 				}
-				access := mapgenWallRebuildProductionAccess(nil)
+				access := mapgenWallRebuildProductionAccess(nil, &brush.TileIndex)
 				access.floorLayers = func(int32, int32) (int32, int32) { return emptyFloorPaintIndex, emptyFloorPaintIndex }
 				access.direction = func(int) uint32 { return 0 }
 				access.create = func(at image.Point) *server.Wall {
@@ -131,9 +131,9 @@ func TestMapgenWallPlacementRejectsTileOutsideFixedTable(t *testing.T) {
 	t.Cleanup(func() { mapStaging.wallHead = oldHead })
 	const invalid = 80
 	brush := mapgenWallBrush_97CB84()
-	brush.tileIndex = invalid
+	brush.TileIndex = invalid
 	point := mapgenWaypointPoint{}
-	if result := placeMapgenWall_526E60(&point.x); result != 0 || world.Walls.GetWallAtGrid(image.Pt(128, 128)) != nil {
+	if result := placeMapgenWall_526E60(&point.x, nil); result != 0 || world.Walls.GetWallAtGrid(image.Pt(128, 128)) != nil {
 		t.Fatalf("invalid brush created a wall, result %d", result)
 	}
 	staged := &server.Wall{GridX: 12, GridY: 12, TileIndex: invalid}

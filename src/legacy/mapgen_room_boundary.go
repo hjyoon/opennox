@@ -18,15 +18,15 @@ func nox_xxx_gen_524E00(theme, room C.int) {
 
 //export nox_mapgenReserveAdjacentNative_524FB0
 func nox_mapgenReserveAdjacentNative_524FB0(raw, other *C.uint8_t, direction C.int) C.int {
-	return mapgenReserveAdjacent((*mapgenRoomRecord)(unsafe.Pointer(raw)), (*mapgenRoomRecord)(unsafe.Pointer(other)), direction)
+	return mapgenReserveAdjacent((*mapgenRoomRecord)(unsafe.Pointer(raw)), (*mapgenRoomRecord)(unsafe.Pointer(other)), direction, nil)
 }
 
 //export sub_524FB0
 func sub_524FB0(room, neighbor, direction C.int) C.int {
-	return mapgenReserveAdjacent(mapgenRoomByToken(uint32(room)), mapgenRoomByToken(uint32(neighbor)), direction)
+	return mapgenReserveAdjacent(mapgenRoomByToken(uint32(room)), mapgenRoomByToken(uint32(neighbor)), direction, nil)
 }
 
 //export sub_5253B0
 func sub_5253B0(raw *C.float) C.int {
-	return mapgenWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)))
+	return mapgenWallJunction((*mapgenWaypointPoint)(unsafe.Pointer(raw)), nil)
 }

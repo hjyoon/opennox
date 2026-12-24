@@ -12,12 +12,12 @@ func mapgenRoomFloat(bits legacyUint32) mapgenDecorFloat {
 	return mapgenDecorFloat(math.Float32frombits(uint32(bits)))
 }
 
-func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry) {
+func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry, world *server.Server) {
 	mapgenWalkRoomBoundary(room, func(point *mapgenWaypointPoint, direction legacyInt32) {
-		selectMapgenWallDirection_526D50(direction)
-		placeMapgenWall_526E60(&point.x)
+		selectMapgenWallDirection_526D50(direction, world)
+		placeMapgenWall_526E60(&point.x, world)
 	}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
-		mapgenPlaceWallStrip(point, count, axis)
+		mapgenPlaceWallStrip(point, count, axis, world)
 	})
 }
 
@@ -76,7 +76,7 @@ func mapgenAdjacentRoomEdge(room, neighbor *mapgenRoomGeometry, direction legacy
 	return start, axis, crossBound
 }
 
-func mapgenReserveAdjacent(room, neighbor *mapgenRoomRecord, direction legacyInt32) legacyInt32 {
+func mapgenReserveAdjacent(room, neighbor *mapgenRoomRecord, direction legacyInt32, world *server.Server) legacyInt32 {
 	if room == nil || neighbor == nil {
 		return 0
 	}
@@ -84,7 +84,11 @@ func mapgenReserveAdjacent(room, neighbor *mapgenRoomRecord, direction legacyInt
 		func(point *mapgenWaypointPoint, width, height float32) {
 			at := types.Pointf{X: float32(point.x), Y: float32(point.y)}
 			addMapgenOccupiedRect(room, &at, width, height)
-		}, mapgenRemoveWallStrip, mapgenWallJunction)
+		}, func(point *mapgenWaypointPoint, count legacyInt32, axis int) {
+			mapgenRemoveWallStrip(point, count, axis, world)
+		}, func(point *mapgenWaypointPoint) legacyInt32 {
+			return mapgenWallJunction(point, world)
+		})
 }
 
 func mapgenWalkAdjacentReservation(room, neighbor *mapgenRoomGeometry, direction legacyInt32,
@@ -155,8 +159,10 @@ func mapgenPlaceRoomDoor(room *mapgenRoomRecord, point *mapgenWaypointPoint, spa
 			}
 			return &definition.door_name[0]
 		},
-		placeStrip:   mapgenPlaceWallStrip,
-		removeWall:   removeMapgenWall,
+		placeStrip: func(point *mapgenWaypointPoint, count legacyInt32, axis int) legacyInt32 {
+			return mapgenPlaceWallStrip(point, count, axis, world)
+		},
+		removeWall:   func(point *mapgenWaypointPoint) legacyInt32 { return removeMapgenWall(point, world) },
 		selectObject: func(name string) { selectMapgenObjectType(name, world) },
 		placeObject: func(point *mapgenWaypointPoint, direction legacyInt32) {
 			mapgenPlaceDoorObject(point, direction, world)

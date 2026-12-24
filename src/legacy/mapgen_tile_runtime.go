@@ -75,7 +75,7 @@ func (editor mapgenFloorEditor) placeFillTile(position *mapgenWorldPoint) uintpt
 		fixCoordinates: mapgenFixWorldCoords_4D3D90,
 		paint:          editor.paintTile,
 		rebuildWalls: func(point *mapgenWorldPoint) bool {
-			return rebuildMapgenWallsAt_527380(point, mapgenServerInWorld(editor.world))
+			return rebuildMapgenWallsAt_527380(point, mapgenServerInWorld(editor.world), editor.wallTile)
 		},
 	}))
 }

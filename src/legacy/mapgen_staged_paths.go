@@ -101,7 +101,7 @@ func placeMapgenStagedWalls(deltaX, deltaY int32, world *server.Server) int32 {
 		services.removeSecret = walls.RemoveSecret_4107A0
 		services.addSecret = walls.AddSecret_410760
 	}
-	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapgenTileState_97CB60().mergeWalls, services)
+	return mapgenPlaceStagedWalls504330(head, deltaX, deltaY, &mapgenWallBrushStateInWorld(world).MergeWalls, services)
 }
 
 func mapgenPlaceStagedWaypoints504560(head *mapStagedWaypoint, deltaX, deltaY int32, stage func(*server.Waypoint)) int32 {

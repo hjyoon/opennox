@@ -9,6 +9,7 @@ type MapgenWorkspace struct {
 	Script       MapgenScriptWorkspace
 	Placement    MapgenPlacementState
 	FloorBrush   MapgenFloorBrushState
+	WallBrush    MapgenWallBrushState
 	// GAME.EXE 008341F0 is outside the saved brush and survives its reset.
 	FloorEdgeSelectionActive uint32
 }
@@ -46,4 +47,17 @@ type MapgenFloorBrushState struct {
 	EdgeTile        uint32 // 0097CB70.
 	EdgeVariation   uint32 // 0097CB74.
 	WallRebuildMode uint32 // 0097CB78.
+}
+
+// MapgenWallBrushState contains the five wall editing DWORDs at 0097CB7C.
+type MapgenWallBrushState struct {
+	MergeWalls  uint32 // 0097CB7C.
+	RepeatWalls uint32 // 0097CB80.
+	Brush       MapgenWallBrush
+}
+
+type MapgenWallBrush struct {
+	TileIndex uint32 // 0097CB84, read as a DWORD at 00526E60 and a byte at 00526F16.
+	Direction uint32 // 0097CB88, set at 00526D5D.
+	Variation uint32 // 0097CB8C, read at 00526F4C when repetition is off.
 }

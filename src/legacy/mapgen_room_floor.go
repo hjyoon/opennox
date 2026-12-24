@@ -135,13 +135,13 @@ func generateMapgenRoom_524E00(theme *mapgenThemeRecord, room *mapgenRoomRecord,
 		return
 	}
 	generateMapgenRoomFloor_524680(theme, room, surface, world)
-	SelectMapgenWallDefinition_526CA0(mapgenDecorString(&surface.wall_name[0]))
-	mapgenPlaceRoomBoundary(&room.mapgenRoomGeometry)
+	selectMapgenWallDefinitionInWorld_526CA0(mapgenDecorString(&surface.wall_name[0]), world)
+	mapgenPlaceRoomBoundary(&room.mapgenRoomGeometry, world)
 
-	setMapgenWallMergeMode(0)
+	setMapgenWallMergeMode(0, world)
 	mapgenVisitRoomNeighbors(room, false, func(neighbor *mapgenRoomRecord, direction legacyInt32) {
-		mapgenReserveAdjacent(room, neighbor, direction)
+		mapgenReserveAdjacent(room, neighbor, direction, world)
 	})
-	setMapgenWallMergeMode(1)
+	setMapgenWallMergeMode(1, world)
 	generateMapgenRoomDoors_525510(theme, room, world)
 }

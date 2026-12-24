@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/wall"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -12,57 +13,54 @@ const (
 	mapgenNoWallTile          = 0xff
 )
 
-// GAME.EXE 004D3A56 through 004D3A62 reset these three PE32 DWORDs.
-type mapgenWallBrush struct {
-	tileIndex uint32 // 0097CB84, read as a DWORD at 00526E60 and a byte at 00526F16.
-	direction uint32 // 0097CB88, set at 00526D5D.
-	variation uint32 // 0097CB8C, read at 00526F4C when repetition is off.
-}
+var _ [12]byte = [unsafe.Sizeof(server.MapgenWallBrush{})]byte{}
 
-var _ [12]byte = [unsafe.Sizeof(mapgenWallBrush{})]byte{}
-
-func mapgenWallBrush_97CB84() *mapgenWallBrush {
-	return &mapgenTileState_97CB60().wallBrush
+func mapgenWallBrush_97CB84() *server.MapgenWallBrush {
+	return &mapgenWallBrushStateInWorld(nil).Brush
 }
 
 // SelectMapgenWallDefinition_526CA0 uses the last matching wall definition.
 // GAME.EXE PE32 file offset 0x125CA0.
 func SelectMapgenWallDefinition_526CA0(name string) int {
-	brush := mapgenWallBrush_97CB84()
-	definitions := GetServer().S().Walls.Defs()
+	return selectMapgenWallDefinitionInWorld_526CA0(name, nil)
+}
+
+func selectMapgenWallDefinitionInWorld_526CA0(name string, world *server.Server) int {
+	brush := &mapgenWallBrushStateInWorld(world).Brush
+	definitions := mapgenServerInWorld(world).Walls.Defs()
 	found := false
 	for index := range definitions {
 		if equalMapgenResourceNames_407B00(definitions[index].Name(), name) {
-			brush.tileIndex = uint32(index)
+			brush.TileIndex = uint32(index)
 			found = true
 		}
 	}
 	if equalMapgenResourceNames_407B00(name, "NONE") {
-		brush.tileIndex = mapgenNoWallTile
+		brush.TileIndex = mapgenNoWallTile
 		return 1
 	}
 	if found {
 		return 1
 	}
-	brush.tileIndex = 0
+	brush.TileIndex = 0
 	return 0
 }
 
-func setMapgenWallMergeMode(mode legacyInt32) legacyInt32 {
+func setMapgenWallMergeMode(mode legacyInt32, world *server.Server) legacyInt32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	mapgenTileState_97CB60().mergeWalls = uint32(mode)
+	mapgenWallBrushStateInWorld(world).MergeWalls = uint32(mode)
 	return 1
 }
 
-func selectMapgenWallDirection_526D50(direction legacyInt32) legacyInt32 {
-	brush := mapgenWallBrush_97CB84()
+func selectMapgenWallDirection_526D50(direction legacyInt32, world *server.Server) legacyInt32 {
+	brush := &mapgenWallBrushStateInWorld(world).Brush
 	if direction < 0 || direction >= 15 {
-		brush.direction = 0
+		brush.Direction = 0
 		return 0
 	}
-	brush.direction = uint32(direction)
+	brush.Direction = uint32(direction)
 	return 1
 }
 
@@ -80,28 +78,28 @@ func mapgenWalkWallStrip(point [2]float32, count int32, axis int, visit func([2]
 	}
 }
 
-func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int) legacyInt32 {
+func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int, world *server.Server) legacyInt32 {
 	point := [2]float32{float32(pos.x), float32(pos.y)}
-	result := selectMapgenWallDirection_526D50(legacyInt32(axis))
+	result := selectMapgenWallDirection_526D50(legacyInt32(axis), world)
 	if axis == 0 {
 		result = count
 	}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
 		point := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
-		result = placeMapgenWall_526E60(&point.x)
+		result = placeMapgenWall_526E60(&point.x, world)
 	})
 	return result
 }
 
-func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int) {
+func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int, world *server.Server) {
 	point := [2]float32{float32(pos.x), float32(pos.y)}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
 		visit := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
-		removeMapgenWall(&visit)
+		removeMapgenWall(&visit, world)
 	})
 }
 
-func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer) legacyInt32 {
+func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer, world *server.Server) legacyInt32 {
 	var fixed mapgenWorldPoint
 	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) || out == nil {
 		return 0
@@ -110,7 +108,7 @@ func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer) legacyInt32
 	if !valid {
 		return 0
 	}
-	wall := GetServer().S().Walls.GetWallAtGrid(image.Pt(int(x), int(y)))
+	wall := mapgenServerInWorld(world).Walls.GetWallAtGrid(image.Pt(int(x), int(y)))
 	if wall == nil {
 		return 0
 	}
@@ -118,7 +116,7 @@ func lookupMapgenWall(pos *mapgenWaypointPoint, out *unsafe.Pointer) legacyInt32
 	return 1
 }
 
-func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
+func removeMapgenWall(pos *mapgenWaypointPoint, world *server.Server) legacyInt32 {
 	var fixed mapgenWorldPoint
 	if !mapgenFixWorldCoords_4D3D90((*mapgenWorldPoint)(unsafe.Pointer(pos)), &fixed) {
 		return 0
@@ -127,24 +125,30 @@ func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
 	if !valid {
 		return 0
 	}
-	wall := GetServer().S().Walls.GetWallAtGrid(image.Pt(int(x), int(y)))
+	grid := image.Pt(int(x), int(y))
+	walls := &mapgenServerInWorld(world).Walls
+	wall := walls.GetWallAtGrid(grid)
 	if wall == nil {
 		return 0
 	}
 	if data := wall.ServerAttachment; data != nil {
-		secretWallRemoveNative4107A0(data)
+		if world == nil {
+			secretWallRemoveNative4107A0(data)
+		} else {
+			walls.RemoveSecret_4107A0((*server.SecretWall)(data))
+		}
 		wall.SetData(nil)
 	}
-	GetServer().S().Walls.DeleteAtGrid(image.Pt(int(x), int(y)))
+	mapgenServerInWorld(world).Walls.DeleteAtGrid(grid)
 	return 1
 }
 
 // placeMapgenWall_526E60 places the current brush on an even grid cell.
 // GAME.EXE PE32 file offset 0x125E60.
-func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
-	state := mapgenTileState_97CB60()
-	brush := &state.wallBrush
-	if brush.tileIndex == mapgenNoWallTile {
+func placeMapgenWall_526E60(position *mapgenDecorFloat, world *server.Server) legacyInt32 {
+	state := mapgenWallBrushStateInWorld(world)
+	brush := &state.Brush
+	if brush.TileIndex == mapgenNoWallTile {
 		return 1
 	}
 	var fixed mapgenWorldPoint
@@ -156,9 +160,9 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 		return 0
 	}
 	grid := image.Pt(int(x), int(y))
-	walls := &GetServer().S().Walls
+	walls := &mapgenServerInWorld(world).Walls
 	target := walls.GetWallAtGrid(grid)
-	tile := byte(brush.tileIndex)
+	tile := byte(brush.TileIndex)
 	definition := walls.DefinitionSlot_410D40(int(tile))
 	if definition == nil {
 		return 0
@@ -172,15 +176,15 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 	}
 
 	target.TileIndex = tile
-	direction := byte(brush.direction)
-	if exists && state.mergeWalls == 1 {
+	direction := byte(brush.Direction)
+	if exists && state.MergeWalls == 1 {
 		direction = WallMergeDirections(direction, target.Direction)
 	}
 	target.Direction = direction
 
 	var variation byte
-	if state.repeatWalls == 0 {
-		variation = byte(brush.variation)
+	if state.RepeatWalls == 0 {
+		variation = byte(brush.Variation)
 	} else if period := definition.VariationPeriod; period != 0 {
 		column := byte(x) // 00526F3C uses the input grid column for a new wall.
 		if exists {
@@ -201,13 +205,13 @@ func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
 	return 1
 }
 
-func mapgenWallJunction(source *mapgenWaypointPoint) legacyInt32 {
+func mapgenWallJunction(source *mapgenWaypointPoint, world *server.Server) legacyInt32 {
 	return mapgenDrawWallJunction(source, func(point *mapgenWaypointPoint) bool {
 		var wall unsafe.Pointer
-		return lookupMapgenWall(point, &wall) != 0
+		return lookupMapgenWall(point, &wall, world) != 0
 	}, func(point *mapgenWaypointPoint, direction legacyInt32) legacyInt32 {
-		selectMapgenWallDirection_526D50(direction)
-		return placeMapgenWall_526E60(&point.x)
+		selectMapgenWallDirection_526D50(direction, world)
+		return placeMapgenWall_526E60(&point.x, world)
 	})
 }
 

@@ -65,7 +65,7 @@ func TestMapgenWallRebuildAgainstGameEXE(t *testing.T) {
 	for _, c := range original.Top {
 		t.Run("coordinate-"+c.Name, func(t *testing.T) {
 			if c.Null {
-				if c.Fault == nil || rebuildMapgenWallsAt_527380(nil, nil) {
+				if c.Fault == nil || rebuildMapgenWallsAt_527380(nil, nil, nil) {
 					t.Fatal("null coordinate must be rejected by OpenNox")
 				}
 				return

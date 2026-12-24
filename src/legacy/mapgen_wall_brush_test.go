@@ -37,8 +37,8 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 	*fields = [3]uint32{0xAB000002, 0x55000001, 0xFF000006}
 	PlatformTicks = func() uint64 { return 983 }
 	resetMapgenWorkspaceSettings_4D39FA()
-	if *fields != ([3]uint32{}) || mapgenTileState_97CB60().repeatWalls != 1 || mapgenTileState_97CB60().mergeWalls != 1 {
-		t.Fatalf("reset brush = %#x, repeat = %d, merge = %d", *fields, mapgenTileState_97CB60().repeatWalls, mapgenTileState_97CB60().mergeWalls)
+	if *fields != ([3]uint32{}) || mapgenTileState_97CB60().RepeatWalls != 1 || mapgenTileState_97CB60().MergeWalls != 1 {
+		t.Fatalf("reset brush = %#x, repeat = %d, merge = %d", *fields, mapgenTileState_97CB60().RepeatWalls, mapgenTileState_97CB60().MergeWalls)
 	}
 	for _, tc := range []struct {
 		name  string
@@ -59,7 +59,7 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 		selected  uint32
 	}{{-1, 0, 0}, {0, 1, 0}, {1, 1, 1}, {14, 1, 14}, {15, 0, 0}, {0x101, 0, 0}} {
 		fields[1] = 0xBADBAD00
-		if got := selectMapgenWallDirection_526D50(tc.direction); got != tc.ok || fields[1] != tc.selected {
+		if got := selectMapgenWallDirection_526D50(tc.direction, nil); got != tc.ok || fields[1] != tc.selected {
 			t.Errorf("direction %d = %d, selected %d, want %d and %d", tc.direction, got, fields[1], tc.ok, tc.selected)
 		}
 	}
@@ -94,10 +94,10 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 				w.Direction, w.TileIndex, w.Variation, w.WallFlags = 0, 9, 9, 0x03
 			}
 			*fields = [3]uint32{0xAB000002, 0x55000000 | tc.selected, 0xFF000000 | tc.manual}
-			mapgenTileState_97CB60().repeatWalls, mapgenTileState_97CB60().mergeWalls = tc.repeat, tc.merge
+			mapgenTileState_97CB60().RepeatWalls, mapgenTileState_97CB60().MergeWalls = tc.repeat, tc.merge
 			definition.VariationPeriod = tc.period
 			definition.VariationCounts[0][tc.direction] = tc.count
-			result := placeMapgenWall_526E60(&at.point.x)
+			result := placeMapgenWall_526E60(&at.point.x, nil)
 			w := world.Walls.GetWallAtGridRaw(at.grid)
 			variation := byte(tc.manual)
 			if tc.repeat != 0 {
@@ -117,11 +117,11 @@ func TestMapgenWallBrush526E60UsesPE32SelectionAndPlacement(t *testing.T) {
 		}
 	}
 	fields[0] = 0xff
-	if got := placeMapgenWall_526E60(nil); got != 1 {
+	if got := placeMapgenWall_526E60(nil, nil); got != 1 {
 		t.Errorf("NONE brush with no point = %d, want 1", got)
 	}
 	fields[0] = 0x100ff
-	if got := placeMapgenWall_526E60(nil); got != 0 {
+	if got := placeMapgenWall_526E60(nil, nil); got != 0 {
 		t.Errorf("brush with only the low byte set to 0xff = %d, want 0", got)
 	}
 }

@@ -168,7 +168,7 @@ func mapgenWalkRoomPortals(room *mapgenRoomRecord, access mapgenPortalScanAccess
 
 func placeMapgenAdjacentPortals(world *server.Server) {
 	placement := mapgenPortalPlacementAccess{
-		removeWall:   removeMapgenWall,
+		removeWall:   func(point *mapgenWaypointPoint) legacyInt32 { return removeMapgenWall(point, world) },
 		selectObject: func(name string) { selectMapgenObjectType(name, world) },
 		placeObject: func(point *mapgenWaypointPoint, direction legacyInt32) {
 			mapgenPlaceDoorObject(point, direction, world)

@@ -338,9 +338,8 @@ func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.S
 	}
 	if world != nil {
 		startMapgenWorkspaceClock_4D39FA()
-		state := mapgenTileState_97CB60()
-		state.mergeWalls, state.repeatWalls, state.wallBrush = 1, 1, mapgenWallBrush{}
 		world.MapgenWorkspace.FloorBrush = defaultMapgenFloorBrushState()
+		world.MapgenWorkspace.WallBrush = defaultMapgenWallBrushState()
 		resetMapgenPlacementInWorld(world)
 		FreeMapStagingInWorld_503F40(world)
 		world.MapgenStaging.Selected = false

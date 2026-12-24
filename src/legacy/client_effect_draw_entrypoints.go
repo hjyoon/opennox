@@ -1,12 +1,9 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"image"
 
 	noxcolor "github.com/opennox/libs/color"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func SpawnBubbleParticle_499F60(typeID int, pos image.Point, z, radius, interval, mode, fade, extra, lifetime int) {
@@ -32,11 +29,13 @@ var bubbleParticleTypes = [...]struct {
 	{"YellowBubbleParticle", [3]byte{255, 255, 200}},
 }
 
+// bubbleParticleTypeIDs_6FD97C is filled lazily when the red bubble ID is zero.
+var bubbleParticleTypeIDs_6FD97C [len(bubbleParticleTypes)]uint32
+
 func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fade, extra byte, lifetime int32) {
-	types := memmap.PtrT[[len(bubbleParticleTypes)]uint32](0x5D4594, 1217512)
-	if types[0] == 0 {
+	if bubbleParticleTypeIDs_6FD97C[0] == 0 {
 		for i, entry := range bubbleParticleTypes {
-			types[i] = uint32(GetClient().Cli().Things.IndByID(entry.name))
+			bubbleParticleTypeIDs_6FD97C[i] = uint32(GetClient().Cli().Things.IndByID(entry.name))
 		}
 	}
 	d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
@@ -47,18 +46,18 @@ func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fa
 	light := d.LightColor
 	base := noxcolor.RGB5551Color(byte(light.R), byte(light.G), byte(light.B))
 	center := bubbleParticleTypes[2].center
-	for i, id := range types {
-		if i != 2 && id == uint32(typeID) {
+	// The native entry reads the type table after allocation.
+	for i := range bubbleParticleTypeIDs_6FD97C {
+		if i != 2 && bubbleParticleTypeIDs_6FD97C[i] == uint32(typeID) {
 			center = bubbleParticleTypes[i].center
 			break
 		}
 	}
-	payload := drawableEffectBytes(d)
-	binary.LittleEndian.PutUint32(payload[:4], base.Color32())
-	binary.LittleEndian.PutUint32(payload[4:8], noxcolor.RGB5551Color(center[0], center[1], center[2]).Color32())
-	payload[8], payload[9] = radius, 1
-	payload[10], payload[11] = interval, interval
-	payload[12], payload[13], payload[14] = fade, extra, mode
+	effect := d.UnionBubble()
+	effect.GlowColor = base.Color32()
+	effect.CenterColor = noxcolor.RGB5551Color(center[0], center[1], center[2]).Color32()
+	effect.RadiusAnimation = uint32(radius) | 1<<8 | uint32(interval)<<16 | uint32(interval)<<24
+	effect.HeightOscillation = effect.HeightOscillation&0xff000000 | uint32(fade) | uint32(extra)<<8 | uint32(mode)<<16
 	objects := &GetClient().Cli().Objs
 	objects.LinkOffscreenCleanupDrawable_49BAB0(d)
 	objects.ScheduleDrawableExpiry_49B950(d, int(lifetime))

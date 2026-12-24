@@ -10,18 +10,18 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type bubbleCreateClient499F60 struct {
 	Client
-	cli   *client.Client
-	dr    *client.Drawable
-	typ   int
-	pos   image.Point
-	calls int
+	cli        *client.Client
+	dr         *client.Drawable
+	typ        int
+	pos        image.Point
+	calls      int
+	onAllocate func()
 }
 
 func (c *bubbleCreateClient499F60) Cli() *client.Client { return c.cli }
@@ -29,6 +29,9 @@ func (c *bubbleCreateClient499F60) Cli() *client.Client { return c.cli }
 func (c *bubbleCreateClient499F60) LoadAndLinkDrawable_45A360(typ int, pos image.Point) *client.Drawable {
 	c.typ, c.pos = typ, pos
 	c.calls++
+	if c.onAllocate != nil {
+		c.onAllocate()
+	}
 	return c.dr
 }
 
@@ -43,11 +46,10 @@ func newBubbleCreateClient499F60(t *testing.T) *bubbleCreateClient499F60 {
 	prev := GetClient
 	GetClient = func() Client { return c }
 	t.Cleanup(func() { GetClient = prev })
-	for i := 0; i < 8; i++ {
-		cell := memmap.PtrUint32(0x5D4594, 1217512+uintptr(i)*4)
-		old := *cell
-		*cell = uint32(100 + i)
-		t.Cleanup(func() { *cell = old })
+	previousIDs := bubbleParticleTypeIDs_6FD97C
+	t.Cleanup(func() { bubbleParticleTypeIDs_6FD97C = previousIDs })
+	for i := range bubbleParticleTypeIDs_6FD97C {
+		bubbleParticleTypeIDs_6FD97C[i] = uint32(100 + i)
 	}
 	return c
 }
@@ -74,7 +76,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			t.Cleanup(freeSentinel)
 			dr, free := alloc.NewHigh(client.Drawable{})
 			t.Cleanup(free)
-			t.Logf("actual C drawable=%p next sprite=%p", dr, sentinel)
+			t.Logf("drawable=%p next sprite=%p", dr, sentinel)
 			dr.WorldPosition = image.Pt(-321, 654)
 			dr.ObjClass = object.ClassMonster
 			dr.Elevation, dr.SpriteZOffset = 17, 0xCAFE
@@ -87,8 +89,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			sentinel.NetCode32 = 0x1234
 			sentinel.ObjClass = object.ClassMonster
 
-			// Exercise the actual C entry and its real Go list callbacks, not a
-			// surrogate payload setter. Scalar arguments retain the PE32 ABI.
+			// The entry narrows scalar arguments to their PE32 widths.
 			SpawnBubbleParticle_499F60(tc.typ, dr.WorldPosition, -123, -2, 0x180, -5, 0x1AB, -1, 7)
 
 			// Check the vulnerable native links before following the list.
@@ -139,12 +140,12 @@ func TestBubbleCreate499F60AllocationFailure(t *testing.T) {
 
 func TestBubbleCreate499F60MissingTypeCacheStillAttemptsAllocation(t *testing.T) {
 	c := newBubbleCreateClient499F60(t)
-	*memmap.PtrUint32(0x5D4594, 1217512) = 0
+	bubbleParticleTypeIDs_6FD97C[0] = 0
 	// With an empty real Things registry every name resolves to zero. The
 	// original zero-cache path still attempts allocation after all lookups.
 	SpawnBubbleParticle_499F60(200, image.Pt(23, 45), 6, 3, 4, 1, 0, 0, 2)
-	for i := 0; i < 8; i++ {
-		if got := *memmap.PtrUint32(0x5D4594, 1217512+uintptr(i)*4); got != 0 {
+	for i, got := range bubbleParticleTypeIDs_6FD97C {
+		if got != 0 {
 			t.Fatalf("missing type cache[%d]=%d; want zero", i, got)
 		}
 	}
@@ -158,9 +159,23 @@ func TestBubbleCreate499F60ColorUsesFirstMatchingCache(t *testing.T) {
 	dr, free := alloc.NewHigh(client.Drawable{})
 	t.Cleanup(free)
 	c.dr = dr
-	*memmap.PtrUint32(0x5D4594, 1217528) = 100 // Red and green share a live type ID.
+	bubbleParticleTypeIDs_6FD97C[4] = 100 // Red and green share a live type ID.
 	SpawnBubbleParticle_499F60(100, image.Point{}, 1, 3, 4, 1, 0, 0, 2)
 	if got, want := dr.UnionEffect().WordAt1B4, noxcolor.RGB5551Color(255, 128, 128).Color32(); got != want {
 		t.Fatalf("center color = %#x; want first (red) match %#x", got, want)
+	}
+}
+
+func TestBubbleCreate499F60ReadsColorTypeAfterAllocation(t *testing.T) {
+	c := newBubbleCreateClient499F60(t)
+	dr, free := alloc.NewHigh(client.Drawable{})
+	t.Cleanup(free)
+	c.dr = dr
+	c.onAllocate = func() {
+		bubbleParticleTypeIDs_6FD97C[0], bubbleParticleTypeIDs_6FD97C[1] = 101, 100
+	}
+	SpawnBubbleParticle_499F60(100, image.Point{}, 1, 3, 4, 1, 0, 0, 2)
+	if got, want := dr.UnionBubble().CenterColor, noxcolor.RGB5551Color(255, 255, 255).Color32(); got != want {
+		t.Fatalf("center color = %#x; want white match after allocation %#x", got, want)
 	}
 }

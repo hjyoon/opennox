@@ -1283,7 +1283,7 @@ func (c *Client) teardownClientSession_435EB0() {
 	if noxflags.HasGame(noxflags.GameHost) {
 		c.srv.preparePlayerDeparture_4DE530(server.HostPlayerIndex, server.PlayerDisconnectNormal)
 	} else {
-		c.Nox_xxx_cliSendOutgoingClient_43CB50()
+		c.SendClientDeparture_43CB50()
 	}
 	legacy.ReleaseReflectiveShieldDrawables_499450()
 	c.clearClientMapState_467DF0(false)

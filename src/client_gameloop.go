@@ -64,11 +64,11 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 
 	if c.mapsend.useUDPTransfer {
 		if firstFrame {
-			c.Nox_xxx_netRequestMap_43CA50()
+			c.RequestMapDownload_43CA50()
 		}
 		// GAME.EXE 004AB686 skips the keep-alive when the remainder is zero.
 		if c.srv.Frame()%mapDownloadKeepAliveDivisor_4AB67D != 0 {
-			c.Nox_xxx_netKeepAliveSocket_43CA20()
+			c.SendMapDownloadKeepAlive_43CA20()
 		}
 	} else {
 		if done, err := c.mapsend.pollHTTPMapDownload(); done {

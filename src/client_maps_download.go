@@ -118,8 +118,8 @@ func (c *clientMapDownload) Init(client *Client) {
 	c.log = noxlog.WithSystem(client.Log, "mapsend")
 	c.udpReceiver = maps.NewNativeDownloader(datapath.Maps())
 	c.callbacks.setMapFilename = client.srv.setCurrentMapFilename_409D70
-	c.callbacks.sendCancelMap = client.Nox_xxx_cliSendCancelMap_43CAB0
-	c.callbacks.sendReceivedMap = client.Nox_xxx_netMapReceived_43CA80
+	c.callbacks.sendCancelMap = client.SendMapDownloadCancellation_43CAB0
+	c.callbacks.sendReceivedMap = client.AcknowledgeMapDownload_43CA80
 }
 
 func (c *clientMapDownload) Downloading() bool {

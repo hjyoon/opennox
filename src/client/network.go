@@ -45,63 +45,95 @@ func (c *Client) Nox_xxx_netSendClientReady_43C9F0() int {
 	return c.SendClientMapReady_43C9F0()
 }
 
-// Nox_xxx_netKeepAliveSocket_43CA20 sends the native map wait keep-alive.
+// SendMapDownloadKeepAlive_43CA20 flushes the map wait keep-alive.
 // GAME.EXE PE32 file offset 0x3CA20.
-func (c *Client) Nox_xxx_netKeepAliveSocket_43CA20() int {
+func (c *Client) SendMapDownloadKeepAlive_43CA20() int {
 	packet := [...]byte{byte(netmsg.MSG_KEEP_ALIVE)}
 	c.Conn.SendUnreliable(packet[:], true)
 	return 1
 }
 
-// Nox_xxx_netRequestMap_43CA50 requests the current map over reliable UDP.
+// RequestMapDownload_43CA50 requests the current map over reliable UDP.
 // GAME.EXE PE32 file offset 0x3CA50.
-func (c *Client) Nox_xxx_netRequestMap_43CA50() int {
+func (c *Client) RequestMapDownload_43CA50() int {
 	request := [...]byte{byte(netmsg.MSG_REQUEST_MAP)}
 	c.Conn.SendReliable(request[:])
 	return 1
 }
 
-// Nox_xxx_netMapReceived_43CA80 acknowledges the completed archive.
+// AcknowledgeMapDownload_43CA80 acknowledges receipt of the archive.
 // GAME.EXE PE32 file offset 0x3CA80.
-func (c *Client) Nox_xxx_netMapReceived_43CA80() int {
+func (c *Client) AcknowledgeMapDownload_43CA80() int {
 	confirmation := [...]byte{byte(netmsg.MSG_RECEIVED_MAP)}
 	c.Conn.SendReliable(confirmation[:])
 	return 1
 }
 
-// Nox_xxx_cliSendCancelMap_43CAB0 waits for the cancellation acknowledgment.
+// SendMapDownloadCancellation_43CAB0 notifies the host, then clears the
+// outgoing game queue after its acknowledgment.
 // GAME.EXE PE32 file offset 0x3CAB0.
-func (c *Client) Nox_xxx_cliSendCancelMap_43CAB0() int {
-	cancellation := [...]byte{byte(netmsg.MSG_CANCEL_MAP)}
-	sequence, _ := c.Conn.SendReliable(cancellation[:])
-	if c.Conn.WaitServerResponse(sequence, 20, netstr.RecvNoHooks|netstr.RecvJustOne) != 0 {
+func (c *Client) SendMapDownloadCancellation_43CAB0() int {
+	if !c.sendClientNoticeAndWait(netmsg.MSG_CANCEL_MAP) {
 		return 0
 	}
 	c.Server.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	return 1
 }
 
-func (c *Client) Nox_xxx_netSendIncomingClient_43CB00() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_INCOMING_CLIENT)
-	seq, _ := c.Conn.SendReliable(data[:])
-	if c.Conn.WaitServerResponse(seq, 20, netstr.RecvNoHooks|netstr.RecvJustOne) != 0 {
+// SendClientEntry_43CB00 reports entry into the game. GAME.EXE PE32 file offset 0x3CB00.
+func (c *Client) SendClientEntry_43CB00() int {
+	if !c.sendClientNoticeAndWait(netmsg.MSG_INCOMING_CLIENT) {
 		return 0
 	}
 	c.Server.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	return 1
 }
 
-func (c *Client) Nox_xxx_cliSendOutgoingClient_43CB50() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_OUTGOING_CLIENT)
-	seq, _ := c.Conn.SendReliable(data[:])
-	if c.Conn.WaitServerResponse(seq, 20, netstr.RecvNoHooks|netstr.RecvJustOne) != 0 {
+// SendClientDeparture_43CB50 drains incoming packets after the host
+// acknowledges departure. GAME.EXE PE32 file offset 0x3CB50.
+func (c *Client) SendClientDeparture_43CB50() int {
+	if !c.sendClientNoticeAndWait(netmsg.MSG_OUTGOING_CLIENT) {
 		return 0
 	}
 	c.Conn.RecvLoop(true)
 	c.Server.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	return 1
+}
+
+func (c *Client) sendClientNoticeAndWait(op netmsg.Op) bool {
+	packet := [...]byte{byte(op)}
+	sequence, _ := c.Conn.SendReliable(packet[:])
+	return c.Conn.WaitServerResponse(sequence, 20, netstr.RecvNoHooks|netstr.RecvJustOne) == 0
+}
+
+// Deprecated: Use SendMapDownloadKeepAlive_43CA20.
+func (c *Client) Nox_xxx_netKeepAliveSocket_43CA20() int {
+	return c.SendMapDownloadKeepAlive_43CA20()
+}
+
+// Deprecated: Use RequestMapDownload_43CA50.
+func (c *Client) Nox_xxx_netRequestMap_43CA50() int {
+	return c.RequestMapDownload_43CA50()
+}
+
+// Deprecated: Use AcknowledgeMapDownload_43CA80.
+func (c *Client) Nox_xxx_netMapReceived_43CA80() int {
+	return c.AcknowledgeMapDownload_43CA80()
+}
+
+// Deprecated: Use SendMapDownloadCancellation_43CAB0.
+func (c *Client) Nox_xxx_cliSendCancelMap_43CAB0() int {
+	return c.SendMapDownloadCancellation_43CAB0()
+}
+
+// Deprecated: Use SendClientEntry_43CB00.
+func (c *Client) Nox_xxx_netSendIncomingClient_43CB00() int {
+	return c.SendClientEntry_43CB00()
+}
+
+// Deprecated: Use SendClientDeparture_43CB50.
+func (c *Client) Nox_xxx_cliSendOutgoingClient_43CB50() int {
+	return c.SendClientDeparture_43CB50()
 }
 
 func (c *Client) OnClientPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, localFrame *uint32, localFrame16 *uint16, cur CurPlayerInfo) (int, bool, error) {

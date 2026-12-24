@@ -2919,6 +2919,48 @@
       "purpose": "Sends the one-byte reliable MSG_CLIENT_READY after loading the map."
     },
     {
+      "name": "sendMapDownloadKeepAlive_43CA20",
+      "address": "0x0043CA20",
+      "size": 36,
+      "sha256": "c1b48d3fb64dd23a56a98604d7a0684823c9a8b79be8a213c1ec2b061695939d",
+      "purpose": "Send MSG_KEEP_ALIVE immediately with the unreliable flush mode. PE32 file offset 0x03CA20."
+    },
+    {
+      "name": "requestMapDownload_43CA50",
+      "address": "0x0043CA50",
+      "size": 36,
+      "sha256": "5f894befcebbae294db6b2ed4a5ecbab2bb11fc0f7c74abad858921b38132034",
+      "purpose": "Send the one-byte MSG_REQUEST_MAP in immediate reliable mode. PE32 file offset 0x03CA50."
+    },
+    {
+      "name": "acknowledgeMapDownload_43CA80",
+      "address": "0x0043CA80",
+      "size": 36,
+      "sha256": "32cef451134823f4a2ace8165f4e9d4c73ae1383ab43dc69beea7ca1c5c2b82e",
+      "purpose": "Send the one-byte MSG_RECEIVED_MAP for the complete archive in immediate reliable mode. PE32 file offset 0x03CA80."
+    },
+    {
+      "name": "sendMapDownloadCancellation_43CAB0",
+      "address": "0x0043CAB0",
+      "size": 74,
+      "sha256": "3104106b5c8a9a6e5eb863bf71da1c90670fe13ff065c021b7a470d4ac89b65f",
+      "purpose": "Send MSG_CANCEL_MAP, wait for its sequence, and clear queue kind 0 for host index 31 after success. PE32 file offset 0x03CAB0."
+    },
+    {
+      "name": "sendClientEntry_43CB00",
+      "address": "0x0043CB00",
+      "size": 74,
+      "sha256": "95b883d0e593111b8c3e887f925fcfaa4d616e562b6160c72fc34ee62239d2bb",
+      "purpose": "Send MSG_INCOMING_CLIENT, wait for its sequence, and clear queue kind 0 for host index 31 after success. PE32 file offset 0x03CB00."
+    },
+    {
+      "name": "sendClientDeparture_43CB50",
+      "address": "0x0043CB50",
+      "size": 87,
+      "sha256": "33903785aa2e83790999f8f77c58f38cb1e174e486979a77ab82048c1b2bd3e3",
+      "purpose": "Send MSG_OUTGOING_CLIENT, wait for its sequence, then poll without hooks before clearing queue kind 0. PE32 file offset 0x03CB50."
+    },
+    {
       "name": "average_server_timestamp_intervals_43CEB0",
       "address": "0x0043CEB0",
       "size": 143,

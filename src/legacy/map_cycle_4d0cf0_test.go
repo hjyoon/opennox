@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/datapath"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
@@ -35,29 +36,39 @@ func TestMapCycleReadsFinalLineAndOriginalBufferLimit(t *testing.T) {
 	}
 }
 
+func TestMapCyclePathSharesOriginalQuestFallbackSlot(t *testing.T) {
+	// 00748B04 is the name in slot -1, 28 bytes before the path buffer ends.
+	const fallbackNameOffset = mapCyclePathSize - 28
+	path := memmap.PtrT[[mapCyclePathSize]byte](0x5D4594, mapCyclePathOffset_748720)
+	oldPath, oldData, oldRotation := *path, datapath.Data(), mapRotation
+	t.Cleanup(func() {
+		*path, mapRotation = oldPath, oldRotation
+		datapath.SetData(oldData)
+	})
+	dir := t.TempDir()
+	for fallbackNameOffset-len(dir) > 202 {
+		dir = filepath.Join(dir, strings.Repeat("d", 200))
+	}
+	dir = filepath.Join(dir, strings.Repeat("d", fallbackNameOffset-len(dir)-1))
+	datapath.SetData(dir)
+	LoadMapCycle_4D0A30()
+	if got := alloc.GoString((*byte)(questMapNameNative4D0F60(-1))); got != `\mapcycle.txt` {
+		t.Fatalf("Quest fallback name = %q, want the map cycle path suffix", got)
+	}
+}
+
 func TestNextMapCycleEntry4D0CF0SignedIndexAndEquality(t *testing.T) {
 	const mode = 1
-	const gameFlags = 2
-	rotation := mapCycleRotation_74E620()
-	oldRotation := *rotation
+	oldRotation := mapRotation
 	oldGameFlags := noxflags.GetGame()
-	var modeFlags [mapCycleModes]*uint32
-	var oldModeFlags [mapCycleModes]uint32
-	for i := range modeFlags {
-		modeFlags[i] = memmap.PtrUint32(0x587000, mapCycleModeFlagsOffset_5B5D5C+mapCycleModeRecordSize*uintptr(i))
-		oldModeFlags[i], *modeFlags[i] = *modeFlags[i], 1<<i
-	}
 	t.Cleanup(func() {
-		*rotation = oldRotation
+		mapRotation = oldRotation
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGameFlags)
-		for i, flags := range modeFlags {
-			*flags = oldModeFlags[i]
-		}
 	})
 	noxflags.ResetGame()
-	noxflags.SetGame(gameFlags)
-	rotation.counts[mode] = 3
+	noxflags.SetGame(noxflags.GameModeArena)
+	mapRotation.counts[mode] = 3
 
 	for _, tc := range []struct {
 		index, slot, next int32
@@ -72,12 +83,21 @@ func TestNextMapCycleEntry4D0CF0SignedIndexAndEquality(t *testing.T) {
 		saved := *slot
 		t.Cleanup(func() { *slot = saved })
 		alloc.StrCopyZero(slot[:], tc.name)
-		rotation.nextIndices[mode] = tc.index
-		if got := nextMapCycleEntry_4D0CF0(); got != &slot[0] || alloc.GoString(got) != tc.name {
-			t.Errorf("index %d selected %p, want slot %d at %p", tc.index, got, tc.slot, &slot[0])
+		mapRotation.nextIndices[mode] = tc.index
+		if got := nextMapCycleEntry_4D0CF0(); got != slot || alloc.GoStringS(got[:]) != tc.name {
+			t.Errorf("index %d selected %p, want slot %d at %p", tc.index, got, tc.slot, slot)
 		}
-		if got := rotation.nextIndices[mode]; got != tc.next {
+		if got := mapRotation.nextIndices[mode]; got != tc.next {
 			t.Errorf("index %d advanced to %d, want %d", tc.index, got, tc.next)
 		}
+	}
+
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameModeQuest)
+	const lastMode = mapCycleModes - 1
+	mapRotation.counts[lastMode] = mapCycleMapLimit
+	mapRotation.nextIndices[lastMode] = mapCycleMapLimit
+	if got := nextMapCycleEntry_4D0CF0(); got != nil || mapRotation.nextIndices[lastMode] != 1 {
+		t.Fatalf("rotation after its final slot = %p, next index %d", got, mapRotation.nextIndices[lastMode])
 	}
 }

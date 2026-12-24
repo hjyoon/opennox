@@ -66,9 +66,8 @@ func ConsoleMapNames4D09B0() []string {
 	return names
 }
 
-func mapMetadataGameModeFlags_4CFFA0(metadata unsafe.Pointer) int32 {
-	mapModeFlags := *(*uint32)(unsafe.Add(metadata, MapMetadataModeFlagsFieldOffset_4CFFA4))
-	return int32(Nox_mapToGameFlags(int(int32(mapModeFlags))))
+func mapMetadataGameModeFlags_4CFFA0(metadata *MapMetadataRecord) int32 {
+	return int32(Nox_mapToGameFlags(int(int32(metadata.ModeFlags()))))
 }
 
 func mapListGameModeFlags_4CFFC0(entry *Nox_map_list_item) int32 {

@@ -14,8 +14,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func TestNetworkTables256V2CompleteNativeBodies(t *testing.T) {
@@ -182,15 +180,15 @@ func TestNetworkTables256V2LiveCgoSettingsAndModes(t *testing.T) {
 			}
 		case "mode":
 			t.Run(row.Variant, func(t *testing.T) {
-				live := memmap.Slice(0x5D4594, 1548452)[:24]
-				before := bytes.Clone(live)
-				t.Cleanup(func() { copy(live, before) })
-				for index := 0; index < 6; index++ {
-					mask := memmap.PtrUint32(0x587000, 191836+8*uintptr(index))
-					old := *mask
-					t.Cleanup(func() { *mask = old })
-					*mask = row.Table[2*index]
-					binary.LittleEndian.PutUint32(live[4*index:], 0x12345670+uint32(index))
+				before, sections := mapRotation.nextIndices, mapCycleSections_5B5D58
+				t.Cleanup(func() {
+					mapRotation.nextIndices, mapCycleSections_5B5D58 = before, sections
+				})
+				for index := range mapCycleSections_5B5D58 {
+					if row.Variant != "stock" {
+						mapCycleSections_5B5D58[index].flags = int32(row.Table[2*index])
+					}
+					mapRotation.nextIndices[index] = 0x12345670 + int32(index)
 				}
 				for _, pair := range row.Cases {
 					if got, want := uint32(MapCycleIndex_4D0DE0(pair[0])), 0x12345670+pair[1]; got != want {

@@ -52,8 +52,8 @@ func installNetworkTableStock256(t *testing.T, original networkTableOracle256) {
 	t.Helper()
 	// The standalone legacy package does not run the application's blob-data
 	// initializer. Supply only the original leaf-table bytes and restore them.
-	for i, function := range original.Functions {
-		offset := []uintptr{4704, 4664, 191836}[i]
+	for i, offset := range [...]uintptr{4704, 4664} {
+		function := original.Functions[i]
 		data := memmap.Slice(0x587000, offset)[:4*len(function.Stock)]
 		before := bytes.Clone(data)
 		t.Cleanup(func() { copy(data, before) })

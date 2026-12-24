@@ -16,7 +16,7 @@ type nox_map_list_item = C.nox_map_list_item
 
 //export nox_xxx_mapGetTypeMB_4CFFA0
 func nox_xxx_mapGetTypeMB_4CFFA0(record unsafe.Pointer) C.int {
-	return C.int(mapMetadataGameModeFlags_4CFFA0(record))
+	return C.int(mapMetadataGameModeFlags_4CFFA0((*MapMetadataRecord)(record)))
 }
 
 //export sub_4CFFC0

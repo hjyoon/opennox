@@ -51,7 +51,7 @@ func TestBubbleDrawNativeState4B7540HighAddress(t *testing.T) {
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
 	}
-	if point := bubbleScreenPosition4B7540(dr, vp); point != image.Pt(60, 68) {
+	if point := projectEffectPosition4B7540(vp, dr.WorldPosition, int16(dr.Elevation)); point != image.Pt(60, 68) {
 		t.Fatalf("bubble position = %v", point)
 	}
 	if !startBubbleDecay4B7540(dr, 100) || effect.Radius != 4 || effect.Phase != client.BubbleDecaying ||
@@ -67,7 +67,7 @@ func TestBubbleScreenPosition4B7540WrapsNativeCoordinate(t *testing.T) {
 		World:  image.Rectangle{Min: image.Pt(-2147483648, -2147483648)},
 	}
 	// GAME.EXE 004B75AB projects this to (18, 12) before the glow call.
-	if got, want := bubbleScreenPosition4B7540(dr, vp), image.Pt(18, 12); got != want {
+	if got, want := projectEffectPosition4B7540(vp, dr.WorldPosition, int16(dr.Elevation)), image.Pt(18, 12); got != want {
 		t.Fatalf("bubble position = %v, want %v", got, want)
 	}
 }
@@ -129,7 +129,7 @@ func TestVortexDrawStateFor4B9F50HighAddress(t *testing.T) {
 	effect.PointColor = 0x33334444
 	effect.CenterX = 100
 	effect.CenterY = 200
-	effect.OrbitParameters = 0 | 2<<8 | 50<<16 | 1<<24
+	effect.Spin, effect.Radius, effect.Rise = 2, 50, 1
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(50, 100, 690, 580),
@@ -139,14 +139,14 @@ func TestVortexDrawStateFor4B9F50HighAddress(t *testing.T) {
 	tailDir := sincosTable16[252]
 	wantTail := vp.ToScreenPos(image.Pt(100+50*tailDir.X/16, 200+50*tailDir.Y/16)).Add(image.Pt(0, -8))
 	if !state.inside || !state.alive || state.point != wantPoint || state.tail != wantTail ||
-		state.pointColor != effect.GlowColor || state.tailColor != vortexGray4B9F50 ||
-		state.glowSize != 3 || state.pointRadius != 3 || state.nextAngle != 2 ||
+		state.glowColor != effect.GlowColor || state.pointColor != effect.PointColor || state.tailColor != vortexGray4B9F50 ||
+		state.glowRadius != 3 || state.nextAngle != 2 ||
 		state.nextRadius != 49 || state.nextZ != 9 {
 		t.Fatalf("vortex state = %+v, want point %v tail %v", state, wantPoint, wantTail)
 	}
 	applyVortexDrawState4B9F50(dr, state)
-	if dr.Elevation != 9 || effect.OrbitParameters != 2|2<<8|49<<16|1<<24 {
-		t.Fatalf("applied vortex = z %d motion %#x", dr.Elevation, effect.OrbitParameters)
+	if motion := dr.UnionEffect().WordAt1C0; dr.Elevation != 9 || motion != 2|2<<8|49<<16|1<<24 {
+		t.Fatalf("applied vortex = z %d motion %#x", dr.Elevation, motion)
 	}
 }
 
@@ -155,7 +155,7 @@ func TestVortexDrawStateFor4B9F50BoundsAndExpiry(t *testing.T) {
 	effect := dr.UnionVortex()
 	effect.CenterX = 100
 	effect.CenterY = 100
-	effect.OrbitParameters = 0 | uint32(byte(0xfe))<<8 | 50<<16 | 1<<24
+	effect.Spin, effect.Radius, effect.Rise = -2, 50, 1
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(-1000, -1000, 1000, 1000),
 		World:  image.Rect(-1000, -1000, 1000, 1000),
@@ -170,16 +170,35 @@ func TestVortexDrawStateFor4B9F50BoundsAndExpiry(t *testing.T) {
 		t.Fatalf("vortex expiry state at height 401 = %+v", state)
 	}
 	applyVortexDrawState4B9F50(dr, state)
-	if effect.OrbitParameters != 252|uint32(byte(0xfe))<<8|1<<16|1<<24 || dr.Elevation != 401 {
-		t.Fatalf("expired apply = motion %#x z %d", effect.OrbitParameters, dr.Elevation)
+	if motion := dr.UnionEffect().WordAt1C0; motion != 252|uint32(byte(0xfe))<<8|1<<16|1<<24 || dr.Elevation != 401 {
+		t.Fatalf("expired apply = motion %#x z %d", motion, dr.Elevation)
 	}
 
 	vp.Screen = image.Rect(150, 0, 300, 300)
 	vp.World = image.Rect(0, 0, 150, 300)
 	dr.Elevation = 0
-	effect.OrbitParameters = uint32(byte(0xfe))<<8 | 50<<16 | 1<<24
+	effect.Angle, effect.Radius = 0, 50
 	state = vortexDrawStateFor4B9F50(dr, vp)
 	if state.inside {
 		t.Fatalf("boundary point unexpectedly inside: %+v", state)
+	}
+}
+
+func TestVortexDrawStateFor4B9F50WrapsWorldDepth(t *testing.T) {
+	dr := &client.Drawable{Elevation: 2}
+	effect := dr.UnionVortex()
+	effect.CenterX, effect.CenterY = 112, 2147483643
+	effect.Angle, effect.Spin, effect.Radius, effect.Rise = 32, 0, 8, 1
+	effect.GlowColor, effect.PointColor = 0x673f673f, 0x7c0003e0
+	vp := &noxrender.Viewport{
+		Screen: image.Rect(2, 1, 30, 23),
+		World:  image.Rectangle{Min: image.Pt(100, 2147483631)},
+	}
+	// GAME.EXE 004BA032 sees the signed, wrapped orbit Y behind its center.
+	got := vortexDrawStateFor4B9F50(dr, vp)
+	if !got.inside || !got.alive || got.point != image.Pt(19, 16) || got.tail != got.point ||
+		got.glowRadius != 2 || got.glowColor != vortexGray4B9F50 ||
+		got.pointColor != vortexGray4B9F50 || got.tailColor != vortexGray4B9F50 {
+		t.Fatalf("wrapped vortex depth = %+v", got)
 	}
 }

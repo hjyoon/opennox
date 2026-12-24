@@ -726,11 +726,14 @@ type DrawableUnionBubble struct {
 
 // DrawableUnionVortex stores the vortex particle's colors and orbit state.
 type DrawableUnionVortex struct {
-	GlowColor       uint32 // PE32 +0x1B0. GAME.EXE 004BA064 loads the front glow color.
-	PointColor      uint32 // PE32 +0x1B4. GAME.EXE 004BA079 and 004BA16B load the front point and tail color.
-	CenterX         uint32 // PE32 +0x1B8. GAME.EXE 004B9FB1 loads the orbit center X.
-	CenterY         uint32 // PE32 +0x1BC. GAME.EXE 004B9FC9 loads the orbit center Y.
-	OrbitParameters uint32 // PE32 +0x1C0. Angle, spin, radius, and rise occupy consecutive bytes read by GAME.EXE 004B9F50.
+	GlowColor  uint32 // PE32 +0x1B0. GAME.EXE 004BA064 loads the front glow color.
+	PointColor uint32 // PE32 +0x1B4. GAME.EXE 004BA079 and 004BA16B load the front point and tail color.
+	CenterX    int32  // PE32 +0x1B8. GAME.EXE 004B9FB1 loads the orbit center X.
+	CenterY    int32  // PE32 +0x1BC. GAME.EXE 004B9FC9 loads the orbit center Y.
+	Angle      byte   // PE32 +0x1C0.
+	Spin       int8   // PE32 +0x1C1. GAME.EXE 004BA18D sign-extends the angular step.
+	Radius     byte   // PE32 +0x1C2.
+	Rise       byte   // PE32 +0x1C3.
 }
 
 type DrawableUnionCloudParticle struct {

@@ -52,8 +52,8 @@ func TestOriginalVortexSource(t *testing.T) {
 			}
 			pos, effect := dr.Pos(), dr.UnionVortex()
 			events = append(events, []int64{event, int64(pos.X), int64(pos.Y),
-				int64(effect.GlowColor), int64(effect.PointColor), int64(effect.CenterX), int64(effect.CenterY),
-				int64(effect.OrbitParameters), int64(dr.InventoryCopyTail), int64(dr.Elevation), int64(source.Elevation)})
+				int64(effect.GlowColor), int64(effect.PointColor), int64(uint32(effect.CenterX)), int64(uint32(effect.CenterY)),
+				int64(dr.UnionEffect().WordAt1C0), int64(dr.InventoryCopyTail), int64(dr.Elevation), int64(source.Elevation)})
 		}
 		hooks := vortexSourceDrawableHooks4CC950{
 			typeID: func(name string) int {
@@ -77,7 +77,7 @@ func TestOriginalVortexSource(t *testing.T) {
 				value := rng.Int(lo, hi)
 				var orbit uint32
 				if orb != nil {
-					orbit = orb.UnionVortex().OrbitParameters
+					orbit = orb.UnionEffect().WordAt1C0
 				}
 				events = append(events, []int64{3, int64(lo), int64(hi), int64(value), int64(source.Elevation), int64(orbit)})
 				rolls++
@@ -89,7 +89,7 @@ func TestOriginalVortexSource(t *testing.T) {
 				}
 				if hi == 100 && tc.Change&4 != 0 {
 					move(-29, 57)
-					orb.UnionVortex().OrbitParameters ^= 0xfa09
+					orb.UnionEffect().WordAt1C0 ^= 0xfa09
 				}
 				return value
 			},
@@ -104,7 +104,8 @@ func TestOriginalVortexSource(t *testing.T) {
 				if allocated {
 					orb = &client.Drawable{WorldPosition: pos, Elevation: 36, InventoryCopyTail: 0xcafeed01}
 					effect := orb.UnionVortex()
-					effect.GlowColor, effect.PointColor, effect.OrbitParameters = 0xaabbccdd, 0x11223344, 0x99887766
+					effect.GlowColor, effect.PointColor = 0xaabbccdd, 0x11223344
+					orb.UnionEffect().WordAt1C0 = 0x99887766
 				}
 				return orb
 			},

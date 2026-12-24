@@ -56,18 +56,9 @@ func (c *Client) callBubbleVortexDraw4B7540(dr *client.Drawable, vp *noxrender.V
 	}
 }
 
-func packedEffectByte4B7540(value uint32, shift uint) byte {
-	return byte(value >> shift)
-}
-
-func setPackedEffectByte4B7540(value uint32, shift uint, next byte) uint32 {
-	mask := uint32(0xff) << shift
-	return value&^mask | uint32(next)<<shift
-}
-
-func bubbleScreenPosition4B7540(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
-	point := vp.ToScreenPos(dr.WorldPosition)
-	point.Y -= int(int16(dr.Elevation))
+func projectEffectPosition4B7540(vp *noxrender.Viewport, world image.Point, elevation int16) image.Point {
+	point := vp.ToScreenPos(world)
+	point.Y -= int(elevation)
 	// The original draw entry computes both coordinates in DWORD registers.
 	return image.Pt(int(int32(point.X)), int(int32(point.Y)))
 }
@@ -134,7 +125,7 @@ func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) i
 		return 0
 	}
 
-	point := bubbleScreenPosition4B7540(dr, vp)
+	point := projectEffectPosition4B7540(vp, dr.WorldPosition, int16(dr.Elevation))
 	radius := int(effect.Radius)
 	c.r.DrawGlow_4B6720(point, noxcolor.RGBA5551(effect.GlowColor), radius, radius+3)
 	centerColor := effect.CenterColor
@@ -148,17 +139,17 @@ func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) i
 }
 
 type vortexDrawState4B9F50 struct {
-	point       image.Point
-	tail        image.Point
-	pointColor  uint32
-	tailColor   uint32
-	glowSize    int
-	pointRadius int
-	inside      bool
-	alive       bool
-	nextAngle   byte
-	nextRadius  byte
-	nextZ       uint16
+	point      image.Point
+	tail       image.Point
+	glowColor  uint32
+	pointColor uint32
+	tailColor  uint32
+	glowRadius int
+	inside     bool
+	alive      bool
+	nextAngle  byte
+	nextRadius byte
+	nextZ      uint16
 }
 
 var vortexGray4B9F50 = nox_color_rgb_4344A0(170, 170, 170)
@@ -170,46 +161,43 @@ func vortexRadiusForZ4B9F50(z int16) int {
 	return 50 - int(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(scaled)))
 }
 
+// vortexOrbitPoint4B9F50 compares the depth in world space before projection.
+func vortexOrbitPoint4B9F50(vp *noxrender.Viewport, effect *client.DrawableUnionVortex, angle byte, elevation int16) (image.Point, bool) {
+	direction := sincosTable16[angle]
+	radius := int(effect.Radius)
+	x := effect.CenterX + int32(radius*direction.X/16)
+	y := effect.CenterY + int32(radius*direction.Y/16)
+	return projectEffectPosition4B7540(vp, image.Pt(int(x), int(y)), elevation), y < effect.CenterY
+}
+
 func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vortexDrawState4B9F50 {
 	effect := dr.UnionVortex()
-	motion := effect.OrbitParameters
-	angle := packedEffectByte4B7540(motion, 0)
-	spin := int8(packedEffectByte4B7540(motion, 8))
-	radius := int(packedEffectByte4B7540(motion, 16))
-	rise := packedEffectByte4B7540(motion, 24)
-	center := image.Pt(int(int32(effect.CenterX)), int(int32(effect.CenterY)))
-
-	direction := sincosTable16[angle]
-	pointWorld := center.Add(image.Pt(radius*direction.X/16, radius*direction.Y/16))
-	point := vp.ToScreenPos(pointWorld).Add(image.Pt(0, -int(int16(dr.Elevation))))
+	height := int16(dr.Elevation)
+	point, pointBehind := vortexOrbitPoint4B9F50(vp, effect, effect.Angle, height)
 	state := vortexDrawState4B9F50{
-		point:       point,
-		inside:      point.X > vp.Screen.Min.X && point.X < vp.Screen.Max.X && point.Y > vp.Screen.Min.Y && point.Y < vp.Screen.Max.Y,
-		nextAngle:   angle + byte(spin),
-		nextRadius:  byte(radius),
-		nextZ:       dr.Elevation + uint16(rise),
-		pointColor:  effect.GlowColor,
-		glowSize:    3,
-		pointRadius: 3,
+		point:  point,
+		inside: point.X > vp.Screen.Min.X && point.X < vp.Screen.Max.X && point.Y > vp.Screen.Min.Y && point.Y < vp.Screen.Max.Y,
 	}
 	if !state.inside {
 		return state
 	}
-	if pointWorld.Y < center.Y {
+
+	state.glowColor, state.pointColor, state.glowRadius = effect.GlowColor, effect.PointColor, 3
+	if pointBehind {
+		state.glowColor = vortexGray4B9F50
 		state.pointColor = vortexGray4B9F50
-		state.glowSize = 2
-		state.pointRadius = 2
+		state.glowRadius = 2
 	}
 
-	tailAngle := byte(int(angle) - 2*int(spin))
-	tailDirection := sincosTable16[tailAngle]
-	tailWorld := center.Add(image.Pt(radius*tailDirection.X/16, radius*tailDirection.Y/16))
-	state.tail = vp.ToScreenPos(tailWorld).Add(image.Pt(0, -int(int16(dr.Elevation))))
-	state.tailColor = effect.GlowColor
-	if tailWorld.Y < center.Y {
+	tailAngle := effect.Angle - 2*byte(effect.Spin)
+	tail, tailBehind := vortexOrbitPoint4B9F50(vp, effect, tailAngle, height)
+	state.tail, state.tailColor = tail, effect.PointColor
+	if tailBehind {
 		state.tailColor = vortexGray4B9F50
 	}
 
+	state.nextAngle = effect.Angle + byte(effect.Spin)
+	state.nextZ = dr.Elevation + uint16(effect.Rise)
 	remaining := vortexRadiusForZ4B9F50(int16(state.nextZ))
 	state.alive = remaining > 0
 	if state.alive {
@@ -220,43 +208,27 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 
 func applyVortexDrawState4B9F50(dr *client.Drawable, state vortexDrawState4B9F50) {
 	effect := dr.UnionVortex()
-	effect.OrbitParameters = setPackedEffectByte4B7540(effect.OrbitParameters, 0, state.nextAngle)
+	effect.Angle = state.nextAngle
 	if state.alive {
-		effect.OrbitParameters = setPackedEffectByte4B7540(effect.OrbitParameters, 16, state.nextRadius)
+		effect.Radius = state.nextRadius
 	}
 	dr.Elevation = state.nextZ
 }
 
-// VortexDraw previously indexed the Drawable through a truncated int. Keep
-// its orbit, front/back colors, altitude decay, and strict viewport bounds
-// while reading the native-width Drawable directly.
+// drawVortex4B9F50 draws the orbit point and tail before advancing the drawable.
 func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) int {
 	state := vortexDrawStateFor4B9F50(dr, vp)
 	if !state.inside {
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	// The existing state colors describe the glow's first color slot. The
-	// original point and tail use the independent second slot (+436), with
-	// gray selected separately when each point is behind the orbit center.
-	effect := dr.UnionVortex()
-	center := image.Pt(int(int32(effect.CenterX)), int(int32(effect.CenterY)))
-	centerY := vp.ToScreenPos(center).Y - int(int16(dr.Elevation))
-	pointColor := noxcolor.RGBA5551(effect.PointColor)
-	tailColor := pointColor
-	if state.point.Y < centerY {
-		pointColor = noxcolor.RGBA5551(vortexGray4B9F50)
-	}
-	if state.tail.Y < centerY {
-		tailColor = noxcolor.RGBA5551(vortexGray4B9F50)
-	}
-	c.r.DrawGlow_4B6720(state.point, noxcolor.RGBA5551(state.pointColor), state.glowSize, state.glowSize+2)
-	c.r.Data().SetColor2(pointColor)
-	c.r.DrawPoint(state.point, state.pointRadius, pointColor)
+	c.r.DrawGlow_4B6720(state.point, noxcolor.RGBA5551(state.glowColor), state.glowRadius, state.glowRadius+2)
+	c.r.Data().SetColor2Packed(state.pointColor)
+	c.r.DrawPointPacked(state.point, state.glowRadius, state.pointColor)
 	c.r.AddPoint(state.point)
 	c.r.AddPoint(state.tail)
-	c.r.Data().SetColor2(tailColor)
-	c.r.DrawLineFromPoints(tailColor)
+	c.r.Data().SetColor2Packed(state.tailColor)
+	c.r.DrawLineFromPointsPacked(state.tailColor)
 	applyVortexDrawState4B9F50(dr, state)
 	if !state.alive {
 		c.DeleteDrawable_45A4E0(dr)

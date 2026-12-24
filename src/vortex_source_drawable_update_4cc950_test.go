@@ -79,7 +79,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 	effect := orb.UnionVortex()
 	wantMotion := uint32(64) | uint32(0xfd)<<8 | 50<<16 | 1<<24
 	if effect.GlowColor != 0x11223344 || effect.PointColor != 0x55667788 ||
-		effect.CenterX != 100 || effect.CenterY != 200 || effect.OrbitParameters != wantMotion {
+		effect.CenterX != 100 || effect.CenterY != 200 || orb.UnionEffect().WordAt1C0 != wantMotion {
 		t.Fatalf("orb effect = %+v, want motion %#x", effect, wantMotion)
 	}
 }
@@ -101,8 +101,8 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 		activate:     func(*client.Drawable) {},
 		sightDestroy: func(*client.Drawable) {},
 	})
-	if got != 1 || source.Elevation != 0 || byte(orb.UnionVortex().OrbitParameters>>8) != 2 {
-		t.Fatalf("got=%d z=%d motion=%#x", got, source.Elevation, orb.UnionVortex().OrbitParameters)
+	if spin := orb.UnionVortex().Spin; got != 1 || source.Elevation != 0 || spin != 2 {
+		t.Fatalf("got=%d z=%d spin=%d", got, source.Elevation, spin)
 	}
 }
 

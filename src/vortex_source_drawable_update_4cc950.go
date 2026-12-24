@@ -43,17 +43,15 @@ func updateVortexSourceDrawable4CC950(source *client.Drawable, cache *vortexSour
 	}
 
 	effect := orb.UnionVortex()
-	effect.OrbitParameters = effect.OrbitParameters&^0xff | uint32(angle)
+	effect.Angle = angle
 	source.Elevation = 0
-	spin := byte(hooks.random(2, 3))
-	effect.OrbitParameters = effect.OrbitParameters&^0xff00 | uint32(spin)<<8
+	effect.Spin = int8(hooks.random(2, 3))
 	if hooks.random(0, 100) > 50 {
-		spin = -byte(effect.OrbitParameters >> 8)
-		effect.OrbitParameters = effect.OrbitParameters&^0xff00 | uint32(spin)<<8
+		effect.Spin = -effect.Spin
 	}
-	effect.OrbitParameters = uint32(uint16(effect.OrbitParameters)) | 50<<16 | 1<<24
+	effect.Radius, effect.Rise = 50, 1
 	center = source.Pos()
-	effect.CenterX, effect.CenterY = uint32(center.X), uint32(center.Y)
+	effect.CenterX, effect.CenterY = int32(center.X), int32(center.Y)
 	effect.GlowColor, effect.PointColor = glowColor, pointColor
 	hooks.activate(orb)
 	hooks.sightDestroy(orb)

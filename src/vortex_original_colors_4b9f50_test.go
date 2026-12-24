@@ -98,8 +98,8 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				dr.WorldPosition, dr.Elevation = image.Pt(inp.X, inp.Y), uint16(inp.Z)
 				effect := dr.UnionVortex()
 				effect.GlowColor, effect.PointColor = inp.Glow, inp.Center
-				effect.CenterX, effect.CenterY = uint32(inp.X), uint32(inp.Y)
-				effect.OrbitParameters = uint32(byte(inp.Angle)) | uint32(byte(inp.Spin))<<8 | uint32(byte(inp.Radius))<<16 | uint32(byte(inp.Rise))<<24
+				effect.CenterX, effect.CenterY = int32(inp.X), int32(inp.Y)
+				effect.Angle, effect.Spin, effect.Radius, effect.Rise = byte(inp.Angle), int8(inp.Spin), byte(inp.Radius), byte(inp.Rise)
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 					t.Fatal("requires real C-owned high native records")
 				}
@@ -139,8 +139,8 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				if gotReturn != row.Returned || cl.Objs.Count != row.Returned {
 					t.Errorf("original return/lifetime: got=%d/%d want=%d", gotReturn, cl.Objs.Count, row.Returned)
 				}
-				if d.Color2() != noxcolor.RGBA5551(row.FinalColor) {
-					t.Errorf("original final color: got=%04x want=%04x", d.Color2(), noxcolor.RGBA5551(row.FinalColor))
+				if d.Color2Packed() != row.FinalColor {
+					t.Errorf("original final color: got=%08x want=%08x", d.Color2Packed(), row.FinalColor)
 				}
 				if p, ok := r.LastPoint(true); !ok || p != seed {
 					t.Error("original point queue prefix was not preserved")
@@ -148,7 +148,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				if cl.Objs.Count == 1 {
 					wantDR := slices.Clone(beforeDR)
 					binary.LittleEndian.PutUint16(wantDR[unsafe.Offsetof(dr.Elevation):], row.FinalZ)
-					unionOffset := unsafe.Offsetof(dr.Union) + unsafe.Offsetof(client.DrawableUnionVortex{}.OrbitParameters)
+					unionOffset := unsafe.Offsetof(dr.Union) + unsafe.Offsetof(client.DrawableUnionVortex{}.Angle)
 					binary.LittleEndian.PutUint32(wantDR[unionOffset:], row.FinalMotion)
 					if !bytes.Equal(registeredEffectBytes4B7540(dr), wantDR) {
 						t.Error("original complete live drawable state differs")
@@ -179,13 +179,13 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 					case "glow":
 						r.DrawGlow_4B6720(image.Pt(int(values[0]), int(values[1])), noxcolor.RGBA5551(values[2]), int(values[3]), int(values[4]))
 					case "color":
-						d.SetColor2(noxcolor.RGBA5551(values[0]))
+						d.SetColor2Packed(uint32(values[0]))
 					case "dot":
-						r.DrawPoint(image.Pt(int(values[0]), int(values[1])), int(values[2]), d.Color2())
+						r.DrawPointPacked(image.Pt(int(values[0]), int(values[1])), int(values[2]), d.Color2Packed())
 					case "add":
 						r.AddPoint(image.Pt(int(values[0]), int(values[1])))
 					case "line":
-						if !r.DrawLineFromPoints(d.Color2()) {
+						if !r.DrawLineFromPointsPacked(d.Color2Packed()) {
 							t.Fatal("original line queue service failed")
 						}
 					default:

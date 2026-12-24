@@ -8,14 +8,13 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func turnUndeadTypeCacheForTest(t *testing.T) *uint32 {
 	t.Helper()
-	cache := memmap.PtrUint32(0x5D4594, 0x6FD978-0x5D4594)
+	cache := &legacy.UndeadKillerType_6FD978
 	old := *cache
 	t.Cleanup(func() { *cache = old })
 	return cache

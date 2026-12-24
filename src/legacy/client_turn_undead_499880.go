@@ -5,11 +5,11 @@ import (
 	"math"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const turnUndeadTypeOffset_6FD978 = 0x6FD978 - 0x5D4594
+// UndeadKillerType_6FD978 is the shared client type index read by GAME.EXE 004998AB.
+var UndeadKillerType_6FD978 uint32
 
 type TurnUndeadEffectHooks499880 struct {
 	Lookup       func(string) int
@@ -22,14 +22,13 @@ type TurnUndeadEffectHooks499880 struct {
 // SpawnTurnUndeadEffect_499880 is shared by the packet receiver and the
 // original native entry. GAME.EXE reads the origin and type on each attempt.
 func SpawnTurnUndeadEffect_499880(origin func() image.Point, hooks TurnUndeadEffectHooks499880) *client.Drawable {
-	undeadKillerType_6FD978 := memmap.PtrUint32(0x5D4594, turnUndeadTypeOffset_6FD978)
-	if *undeadKillerType_6FD978 == 0 {
-		*undeadKillerType_6FD978 = uint32(hooks.Lookup("UndeadKiller"))
+	if UndeadKillerType_6FD978 == 0 {
+		UndeadKillerType_6FD978 = uint32(hooks.Lookup("UndeadKiller"))
 	}
 	var drawable *client.Drawable
 	for direction := 0; direction < 256; direction += 6 {
 		pos := origin()
-		drawable = hooks.Spawn(int(int32(*undeadKillerType_6FD978)), pos)
+		drawable = hooks.Spawn(int(int32(UndeadKillerType_6FD978)), pos)
 		if drawable == nil {
 			continue
 		}

@@ -3,12 +3,13 @@ package legacy
 import (
 	"fmt"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func readMapObjectTOC(cf *cryptfile.CryptFile) error {
+func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client) error {
 	count, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -18,7 +19,12 @@ func readMapObjectTOC(cf *cryptfile.CryptFile) error {
 	}
 	var findTypeIndex func(string) int
 	if noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost) {
-		findTypeIndex = GetClient().Cli().Things.IndByID
+		if receiving == nil {
+			receiving = GetClient().Cli()
+		}
+		findTypeIndex = receiving.Things.IndByID
+	} else if receiving != nil {
+		findTypeIndex = receiving.Server.Types.IndByID
 	} else {
 		findTypeIndex = GetServer().S().Types.IndByID
 	}
@@ -67,7 +73,10 @@ func writeMapObjectTOC(cf *cryptfile.CryptFile) error {
 	return nil
 }
 
-func readWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile) error {
+// ReadWriteMapObjectTypeTOC_428B30 transfers the saved name-to-code table.
+// Incoming client maps can resolve names through their own type registries.
+// GAME.EXE PE32 file offset 0x028B30.
+func ReadWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile, receiving *client.Client) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -83,7 +92,7 @@ func readWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile) error {
 	}
 	ResetMapObjectTypeTOC_42BFB0()
 	if cf.ReadOnly() {
-		return readMapObjectTOC(cf)
+		return readMapObjectTOC(cf, receiving)
 	}
 	return writeMapObjectTOC(cf)
 }

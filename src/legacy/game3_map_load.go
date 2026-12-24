@@ -35,7 +35,9 @@ type clientMapObjectServices struct {
 	markOnMinimap    func(*client.Drawable)
 }
 
-var clientMapObjectServicesFactory = clientMapObjectRuntime
+var clientMapObjectServicesFactory = func() clientMapObjectServices {
+	return clientMapObjectRuntime(cryptfile.Global(), GetClient())
+}
 
 // GAME.EXE PE32 file offset 0x4D040. Object type class is at +0x20.
 func isImmobileMapObjectType_44D040(objectType *client.ObjectType) bool {
@@ -53,37 +55,38 @@ func isClientMapObjectType_44D090(objectType *client.ObjectType) bool {
 	return objectType != nil && objectType.ObjClass.HasAny(object.ClassImmobile|object.ClassClientPersist)
 }
 
-// ReadClientMapObjectData_4AC610 reads the client ObjectData section from the
-// active map stream. GAME.EXE PE32 file offset 0xAC610.
-func ReadClientMapObjectData_4AC610() int32 {
-	return readClientMapObjectData_4AC610(clientMapObjectServicesFactory())
+// ReadClientMapObjectData_4AC610 reads the ObjectData section into the receiving
+// client's drawable list. GAME.EXE PE32 file offset 0xAC610.
+func ReadClientMapObjectData_4AC610(file *cryptfile.CryptFile, receiving Client) int32 {
+	return readClientMapObjectData_4AC610(clientMapObjectRuntime(file, receiving))
 }
 
 // Deprecated: Use ReadClientMapObjectData_4AC610.
 func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
-	return ReadClientMapObjectData_4AC610()
+	return readClientMapObjectData_4AC610(clientMapObjectServicesFactory())
 }
 
-func clientMapObjectRuntime() clientMapObjectServices {
+func clientMapObjectRuntime(file *cryptfile.CryptFile, receiving Client) clientMapObjectServices {
 	return clientMapObjectServices{
-		transferBytes: func(dst []byte) { _, _ = cryptfile.Global().ReadWrite(dst) },
-		readAligned:   func(item []byte) { _ = cryptfile.Global().ReadAlignedItem_426C20(item) },
-		skipBytes:     func(size int32) { _ = cryptfile.Global().SkipRelative_426AA0(size) },
+		transferBytes: func(dst []byte) { _, _ = file.ReadWrite(dst) },
+		readAligned:   func(item []byte) { _ = file.ReadAlignedItem_426C20(item) },
+		skipBytes:     func(size int32) { _ = file.SkipRelative_426AA0(size) },
 		loadDrawable: func(typeIndex int32, position image.Point) *client.Drawable {
-			return GetClient().LoadAndLinkDrawable_45A360(int(typeIndex), position)
+			return receiving.LoadAndLinkDrawable_45A360(int(typeIndex), position)
 		},
-		markLoadError:   func() { GetClient().Cli().MarkDrawableLoadError_4356E0() },
-		typeIndexByName: func(name string) uint32 { return uint32(GetClient().Cli().Things.IndByID(name)) },
+		markLoadError:   func() { receiving.Cli().MarkDrawableLoadError_4356E0() },
+		typeIndexByName: func(name string) uint32 { return uint32(receiving.Cli().Things.IndByID(name)) },
 		linkTeam: func(drawable *client.Drawable) {
 			Nox_xxx_createAtImpl_4191D0(drawable.TeamVal.ID, &drawable.TeamVal, 0, int(drawable.NetCode32), 0)
 		},
 		findModifier: func(name string) unsafe.Pointer {
-			index := GetServer().S().Modif.ModifierEffectIndexByName_413290(name)
-			return unsafe.Pointer(GetServer().S().Modif.ModifierEffectByIndex_413330(index))
+			modifiers := &receiving.Cli().Server.Modif
+			index := modifiers.ModifierEffectIndexByName_413290(name)
+			return unsafe.Pointer(modifiers.ModifierEffectByIndex_413330(index))
 		},
-		readOnly: func() bool { return cryptfile.Global().ReadOnly() },
+		readOnly: file.ReadOnly,
 		typeByIndex: func(typeIndex uint16) *client.ObjectType {
-			return GetClient().Cli().Things.TypeByInd(int(typeIndex))
+			return receiving.Cli().Things.TypeByInd(int(typeIndex))
 		},
 		typeIndexForCode: func(typeCode uint16) uint16 {
 			return uint16(MapObjectTypeIndexForCode_42C2B0(typeCode))
@@ -93,7 +96,7 @@ func clientMapObjectRuntime() clientMapObjectServices {
 			attachDrawableToWall_410390(drawable.C(), wallX, wallY)
 		},
 		markOnMinimap: func(drawable *client.Drawable) {
-			GetClient().Cli().Objs.AddMinimapMarkerReasons_459DD0(drawable, ntype.MinimapMarkerObject)
+			receiving.Cli().Objs.AddMinimapMarkerReasons_459DD0(drawable, ntype.MinimapMarkerObject)
 		},
 	}
 }

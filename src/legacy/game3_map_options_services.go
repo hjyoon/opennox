@@ -43,7 +43,7 @@ func nox_xxx_spriteLoadFromMap_4AC020(typeIndex C.int, objectVersion C.short, pa
 
 //export nox_client_mapSpecialRWObjectData_4AC610
 func nox_client_mapSpecialRWObjectData_4AC610() C.int {
-	return C.int(ReadClientMapObjectData_4AC610())
+	return C.int(Nox_client_mapSpecialRWObjectData_4AC610())
 }
 
 //export nox_xxx_clientLoadSomeObject_4AC6E0

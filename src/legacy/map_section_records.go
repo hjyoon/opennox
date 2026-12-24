@@ -86,7 +86,7 @@ func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ *ntype.MapReg
 }
 
 func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-	return readWriteMapObjectTypeTOC_428B30(cf)
+	return ReadWriteMapObjectTypeTOC_428B30(cf, nil)
 }
 
 // MapRegionBounds_428170 stores signed minX, minY, maxX and maxY in four

@@ -357,7 +357,7 @@ func closeMapReadStream_4269F0(mapFile *cryptfile.CryptFile) {
 
 // dispatchMapSection_426EA0 calls the transfer function for a case-sensitive
 // section name. GAME.EXE PE32 offset 0x26EA0 closes the file on a handler error.
-func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32, setRenderAmbient func([3]uint32)) (bool, error) {
+func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, sectionName string, sectionPayloadSize uint32, receiving *Client) (bool, error) {
 	section, ok := mapSectionByName[sectionName]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", sectionName)
@@ -369,8 +369,10 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 	switch {
 	case sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2:
 		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile)
-	case sectionName == "AmbientData" && setRenderAmbient != nil:
-		transferErr = legacy.ReadWriteMapAmbientData_429200(mapFile, setRenderAmbient)
+	case sectionName == "AmbientData" && receiving != nil:
+		transferErr = legacy.ReadWriteMapAmbientData_429200(mapFile, receiving.setRenderAmbientColor_4349C0)
+	case sectionName == "ObjectTOC" && receiving != nil:
+		transferErr = legacy.ReadWriteMapObjectTypeTOC_428B30(mapFile, receiving.Client)
 	default:
 		transferErr = section.Transfer(mapFile, region)
 	}
@@ -466,7 +468,9 @@ func (c *Client) readClientMapSections_4AC432(mapPath string) error {
 func (c *Client) readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, section mapSectionHeader) error {
 	switch {
 	case section.name == clientObjectSectionName_5B1598:
-		return readMapSectionWithOverride_426F40(mapFile, section.name, legacy.ReadClientMapObjectData_4AC610)
+		return readMapSectionWithOverride_426F40(mapFile, section.name, func() int32 {
+			return legacy.ReadClientMapObjectData_4AC610(mapFile, c)
+		})
 	case noxflags.HasGame(noxflags.GameHost):
 		if section.payloadSize > math.MaxInt32 {
 			return fmt.Errorf("invalid map section %q length: %d", section.name, section.payloadSize)
@@ -476,7 +480,7 @@ func (c *Client) readClientMapSection_4AC4FA(mapFile *cryptfile.CryptFile, secti
 		}
 		return nil
 	default:
-		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize, c.setRenderAmbientColor_4349C0)
+		_, err := dispatchMapSection_426EA0(mapFile, nil, section.name, section.payloadSize, c)
 		return err
 	}
 }

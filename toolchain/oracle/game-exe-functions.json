@@ -1988,6 +1988,13 @@
       "purpose": "the four NOP bytes separating placement bounds from point-in-rectangle at 004281F0"
     },
     {
+      "name": "ReadWriteMapObjectTypeTOC_428B30",
+      "address": "0x00428B30",
+      "size": 416,
+      "sha256": "5a1527373d3f6b2c9786b34cbbfe192ddb9e595835e66913ea907b8c686e44ca",
+      "purpose": "Transfers the object type table and selects the client name lookup only when the client flag is set and the host flag is clear. PE32 file offset 0x028B30."
+    },
+    {
       "name": "nox_server_mapRWPolygons_428CD0",
       "address": "0x00428CD0",
       "size": 1315,
@@ -2077,6 +2084,27 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating the wall-map bounds callback from the legacy wall-map reader at 0042A150"
+    },
+    {
+      "name": "resetMapObjectTypeTOC_42BFB0",
+      "address": "0x0042BFB0",
+      "size": 42,
+      "sha256": "f2aa9f6c4569af3d38b64da4cc28367e1419742ea4708b3f68fb207489433b8c",
+      "purpose": "Clears every entry in the allocated object type-code table and resets the 16-bit code count. PE32 file offset 0x02BFB0."
+    },
+    {
+      "name": "mapObjectTypeIndexForCode_42C2B0",
+      "address": "0x0042C2B0",
+      "size": 46,
+      "sha256": "1d9770afe21fe83e09f77944070d4e83cbb845ddf683998f27d2ed914ec52006",
+      "purpose": "Scans the type-code table in increasing slot order and returns the first matching index, or zero if no code matches. PE32 file offset 0x02C2B0."
+    },
+    {
+      "name": "setMapObjectTypeCode_42C310",
+      "address": "0x0042C310",
+      "size": 29,
+      "sha256": "33ceebd75047ffb460ae9bde3b6072f1f46875120a01f891103267f69523bee5",
+      "purpose": "Stores the transferred 16-bit code at the resolved 16-bit type index when the table is allocated. PE32 file offset 0x02C310."
     },
     {
       "name": "nox_xxx_clientCollideOrUse_42E810_call_42D820",

@@ -8,6 +8,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -34,6 +36,41 @@ func TestSightRayNormalizesSignedAnglesLikeGAMEEXE(t *testing.T) {
 		if got := sightRayOffsetY_414BD0(tc.angle); got != tc.index {
 			t.Errorf("angle %d: selected sample %d, want %d", tc.angle, got, tc.index)
 		}
+	}
+}
+
+func TestSightProjectionKeepsOriginalDWORDTangentProduct(t *testing.T) {
+	var previous, sine noxrender.FixedSineTable
+	for i := range previous {
+		previous[i] = noxrender.FixedSine_85E3E0(i)
+	}
+	t.Cleanup(func() { noxrender.SetFixedSineTable_85E3E0(previous) })
+	sine[1024], sine[3072] = 4095, -4095
+	noxrender.SetFixedSineTable_85E3E0(sine)
+
+	viewport := &noxrender.Viewport{Size: image.Pt(643, 483), World: image.Rect(2422, 1940, 3065, 2423)}
+	var sight clientSight
+	sight.sightViewCenter_6FD938 = image.Pt(2743, 2181)
+	// GAME.EXE 004965A4–00496937. Each span tests a limiting tangent
+	// at its start and the center of the same viewport edge at its end.
+	for _, tc := range []struct {
+		name               string
+		kind               sightObjKind
+		start, end         sightAngle
+		wantStart, wantEnd types.Pointf
+	}{
+		{"top", sightKindViewportTop, 37500, 56250, types.Pointf{X: -521545, Y: 1940}, types.Pointf{X: 2743, Y: 1940}},
+		{"bottom", sightKindViewportBottom, 0, 18750, types.Pointf{X: 527031, Y: 2422}, types.Pointf{X: 2743, Y: 2422}},
+		{"left", sightKindViewportLeft, 18750, 37500, types.Pointf{X: 2422, Y: 526469}, types.Pointf{X: 2422, Y: 2181}},
+		{"right", sightKindViewportRight, 56250, 0, types.Pointf{X: 3064, Y: -522107}, types.Pointf{X: 3064, Y: 2181}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			span := &SightObject{Kind: tc.kind, StartAngle: tc.start, EndAngle: tc.end}
+			start, end := sight.projectSightSpan_49642C(viewport, span)
+			if start != tc.wantStart || end != tc.wantEnd {
+				t.Fatalf("projection = %v to %v, want %v to %v", start, end, tc.wantStart, tc.wantEnd)
+			}
+		})
 	}
 }
 

@@ -446,27 +446,27 @@ func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span
 	case sightKindViewportTop:
 		halfHeight := viewport.Size.Y / 2
 		edgeY := float32(viewport.World.Min.Y)
-		worldStart.X = float32(viewCenter.X + fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn)*halfHeight/4096)
-		worldEnd.X = float32(viewCenter.X + fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn)*halfHeight/4096)
+		worldStart.X = float32(viewCenter.X + sightEdgeOffset_4965E2(span.StartAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn, halfHeight))
+		worldEnd.X = float32(viewCenter.X + sightEdgeOffset_4965E2(span.EndAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn, halfHeight))
 		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportBottom:
 		halfHeight := viewport.Size.Y / 2
 		edgeY := float32(viewport.World.Min.Y + viewport.Size.Y - 1)
-		worldStart.X = float32(viewCenter.X - fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn)*halfHeight/4096)
-		worldEnd.X = float32(viewCenter.X - fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn)*halfHeight/4096)
+		worldStart.X = float32(viewCenter.X - sightEdgeOffset_4965E2(span.StartAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn, halfHeight))
+		worldEnd.X = float32(viewCenter.X - sightEdgeOffset_4965E2(span.EndAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn, halfHeight))
 		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportLeft:
 		halfWidth := viewport.Size.X / 2
 		edgeX := float32(viewport.World.Min.X)
 		worldStart.X, worldEnd.X = edgeX, edgeX
-		worldStart.Y = float32(viewCenter.Y - fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigHalfTurn)*halfWidth/4096)
-		worldEnd.Y = float32(viewCenter.Y - fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigHalfTurn)*halfWidth/4096)
+		worldStart.Y = float32(viewCenter.Y - sightEdgeOffset_4965E2(span.StartAngle.trigTableAngle_4965A4()-sightTrigHalfTurn, halfWidth))
+		worldEnd.Y = float32(viewCenter.Y - sightEdgeOffset_4965E2(span.EndAngle.trigTableAngle_4965A4()-sightTrigHalfTurn, halfWidth))
 	case sightKindViewportRight:
 		halfWidth := viewport.Size.X / 2
 		edgeX := float32(viewport.World.Min.X + viewport.Size.X - 1)
 		worldStart.X, worldEnd.X = edgeX, edgeX
-		worldStart.Y = float32(viewCenter.Y + fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4())*halfWidth/4096)
-		worldEnd.Y = float32(viewCenter.Y + fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4())*halfWidth/4096)
+		worldStart.Y = float32(viewCenter.Y + sightEdgeOffset_4965E2(span.StartAngle.trigTableAngle_4965A4(), halfWidth))
+		worldEnd.Y = float32(viewCenter.Y + sightEdgeOffset_4965E2(span.EndAngle.trigTableAngle_4965A4(), halfWidth))
 	case sightKindDoor:
 		door := span.Drawable
 		hinge := door.WorldPosition
@@ -1569,20 +1569,24 @@ func intersectPositiveSlopeWall_4CAC30(cellOrigin ntype.Point32, viewRay types.R
 	return intersection
 }
 
+// sightEdgeOffset_4965E2 takes the low DWORD of the tangent product before
+// dividing toward zero. GAME.EXE does this for all four viewport edges.
+func sightEdgeOffset_4965E2(angle int32, halfExtent int) int {
+	return int((fixedTangent_414C50(angle) * int32(halfExtent)) / 4096)
+}
+
 // fixedTangent_414C50 returns the tangent of the angle with twelve
 // fractional bits. GAME.EXE PE32 file offset 0x013C50.
-func fixedTangent_414C50(angle int32) int {
-	cosine := sightRayOffsetX(angle)
-	sine := sightRayOffsetY_414BD0(angle)
+func fixedTangent_414C50(angle int32) int32 {
+	cosine := int32(sightRayOffsetX(angle))
+	sine := int32(sightRayOffsetY_414BD0(angle))
 	if cosine != 0 {
 		return (sine << 12) / cosine
-	} else {
-		zeroCosineAdjustment := 0
-		if sine <= 0 {
-			zeroCosineAdjustment = 1
-		}
-		return zeroCosineAdjustment + math.MaxInt32
 	}
+	if sine <= 0 {
+		return math.MinInt32 // GAME.EXE 00414C7A wraps MaxInt32 + 1.
+	}
+	return math.MaxInt32
 }
 func sightRayOffsetX(angle int32) int {
 	return sightRayOffsetY_414BD0(sightTrigQuarterTurn - angle)

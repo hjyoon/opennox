@@ -163,7 +163,7 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	if cEntry {
 		result = ccall.CallIntPtr(legacy.Get_nox_xxx_mapWriteSectionsMB_426E20(), unsafe.Pointer(arg))
 	} else {
-		result = writeMapSections_426E20(arg)
+		result = writeMapSections_426E20(cf, arg)
 	}
 	position := cf.File.Written()
 	if xor {

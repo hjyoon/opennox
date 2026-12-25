@@ -436,8 +436,12 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 }
 
 // writeMapSections_426E20 writes sections in table order (PE32 file offset 0x26E20).
-func writeMapSections_426E20(region *ntype.MapRegionCorners) int {
-	mapFile := cryptfile.Global()
+func writeMapSections_426E20(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) int {
+	// Object Xfer callbacks use the active slot during section transfer.
+	if previous := cryptfile.Global(); previous != mapFile {
+		cryptfile.SetGlobal(mapFile)
+		defer cryptfile.SetGlobal(previous)
+	}
 	var world *server.Server
 	if noxServer != nil {
 		world = noxServer.Server

@@ -21,35 +21,59 @@ const mapArchiveSuffixOffset_5C4CB8 = 0x5C4CB8 - 0x587000
 // SaveMapFile_51E010 saves the active world and optionally creates its NXZ.
 // GAME.EXE PE32 file offset 0x11D010.
 func SaveMapFile_51E010(mapPath string, compress int) bool {
+	return saveMapFile_51E010(mapPath, compress, false)
+}
+
+func saveMapFile_51E010(mapPath string, compress int, legacyStream bool) bool {
 	const mapExtensionBytes = len(".map")
 	mapPath, _, _ = strings.Cut(mapPath, "\x00")
 	if len(mapPath) < mapExtensionBytes {
 		return false
 	}
-	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.WriteOnly, crypt.MapKey); err != nil {
+	compressMap := int32(compress) != 0
+	var archivePath string
+	if compressMap {
+		// The original prepares the archive name before opening the map.
+		suffix := alloc.GoStringS(memmap.Slice(0x587000, mapArchiveSuffixOffset_5C4CB8)[:5])
+		archivePath = mapPath[:len(mapPath)-mapExtensionBytes] + suffix
+	}
+
+	var mapFile *cryptfile.CryptFile
+	var closeFile func() error
+	var err error
+	if legacyStream {
+		err = cryptfile.OpenGlobal_426910(mapPath, cryptfile.WriteOnly, crypt.MapKey)
+		mapFile = cryptfile.Global()
+		closeFile = cryptfile.CloseGlobal_4269F0
+	} else {
+		mapFile, err = cryptfile.OpenFile(mapPath, cryptfile.WriteOnly, crypt.MapKey)
+		closeFile = mapFile.Close
+	}
+	if err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
 		return false
 	}
-	saveErr := writeSavedMapFile_51E0B8(cryptfile.Global())
-	if closeErr := cryptfile.CloseGlobal_4269F0(); saveErr == nil {
-		saveErr = closeErr
-	}
-	if saveErr != nil {
-		binfile.Log.Printf("cannot save map %q: %v", mapPath, saveErr)
+	if err := writeAndCloseSavedMapFile(mapFile, closeFile); err != nil {
+		binfile.Log.Printf("cannot save map %q: %v", mapPath, err)
 		return false
 	}
-	if int32(compress) == 0 {
-		return true
-	}
-	suffix := alloc.GoStringS(memmap.Slice(0x587000, mapArchiveSuffixOffset_5C4CB8)[:5])
-	return compressMapArchive_57BDD0(mapPath, mapPath[:len(mapPath)-mapExtensionBytes]+suffix)
+	return !compressMap || compressMapArchive_57BDD0(mapPath, archivePath)
 }
 
 // Deprecated: Use SaveMapFile_51E010.
 func Nox_xxx_mapSaveMap_51E010(mapPath string, compress int) bool {
-	return SaveMapFile_51E010(mapPath, compress)
+	return saveMapFile_51E010(mapPath, compress, true)
+}
+
+func writeAndCloseSavedMapFile(mapFile *cryptfile.CryptFile, closeFile func() error) (err error) {
+	defer func() {
+		if closeErr := closeFile(); err == nil {
+			err = closeErr
+		}
+	}()
+	return writeSavedMapFile_51E0B8(mapFile)
 }
 
 // writeSavedMapFile_51E0B8 writes the header and fills the CRC after the payload.
@@ -97,7 +121,7 @@ func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile) error {
 	}
 	SetMapWallOrigin_426A80(minimum.column, minimum.row)
 	ApplySavedWallDirections_5004D0()
-	sectionsWritten := int32(WriteMapSections_426E20(nil)) != 0
+	sectionsWritten := int32(WriteMapSections_426E20(mapFile, nil)) != 0
 	ApplyMagicWallDirections_5004F0()
 	if !sectionsWritten {
 		return errors.New("could not write map sections")

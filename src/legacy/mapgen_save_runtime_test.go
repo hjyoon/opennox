@@ -84,12 +84,12 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	var calls []string
 	ApplySavedWallDirections_5004D0 = func() { calls = append(calls, "walls") }
 	ApplyMagicWallDirections_5004F0 = func() { calls = append(calls, "restore") }
-	WriteMapSections_426E20 = func(region *ntype.MapRegionCorners) int {
+	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, region *ntype.MapRegionCorners) int {
 		calls = append(calls, "sections")
-		if region != nil || cryptfile.Global() == nil {
+		if region != nil || file == nil {
 			t.Fatal("unexpected map section context")
 		}
-		if err := cryptfile.Global().WriteU32(0x12345678); err != nil {
+		if err := file.WriteU32(0x12345678); err != nil {
 			t.Fatal(err)
 		}
 		return 1
@@ -152,7 +152,7 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	}
 
 	calls = nil
-	WriteMapSections_426E20 = func(*ntype.MapRegionCorners) int {
+	WriteMapSections_426E20 = func(*cryptfile.CryptFile, *ntype.MapRegionCorners) int {
 		calls = append(calls, "sections")
 		return 0
 	}
@@ -176,8 +176,8 @@ func TestMapSaveReportsWriteFailure(t *testing.T) {
 	wallTile.Direction = 7
 	ApplySavedWallDirections_5004D0 = func() { wallTile.Direction = 2 }
 	ApplyMagicWallDirections_5004F0 = func() { wallTile.Direction = 7 }
-	WriteMapSections_426E20 = func(_ *ntype.MapRegionCorners) int {
-		if err := cryptfile.Global().File.File.File.Close(); err != nil {
+	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) int {
+		if err := file.File.File.File.Close(); err != nil {
 			t.Fatal(err)
 		}
 		return 1
@@ -187,5 +187,73 @@ func TestMapSaveReportsWriteFailure(t *testing.T) {
 	}
 	if cryptfile.Global() != nil || wallTile.Direction != 7 {
 		t.Fatal("failed save left an open stream or changed the live wall direction")
+	}
+}
+
+func TestGoMapSavePreservesTheCallerStream(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		path       string
+		writeOK    bool
+		saveOK     bool
+		wantWrites int
+	}{
+		{"complete", "complete.map", true, true, 1},
+		{"open error", "missing/failed.map", true, false, 0},
+		{"section error", "partial.map", false, false, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			newMapSaveTestState(t)
+			dir := t.TempDir()
+			source := filepath.Join(dir, "incoming.bin")
+			if err := os.WriteFile(source, []byte{0x17, 0x58}, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			incoming, err := cryptfile.OpenFile(source, cryptfile.ReadOnly, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = incoming.Close() })
+			cryptfile.SetGlobal(incoming)
+			if value, err := incoming.ReadU8(); err != nil || value != 0x17 {
+				t.Fatalf("first source byte = %#02x, %v", value, err)
+			}
+			writes := 0
+			ApplySavedWallDirections_5004D0 = func() {}
+			ApplyMagicWallDirections_5004F0 = func() {}
+			WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) int {
+				writes++
+				if !tc.writeOK {
+					return 0
+				}
+				return bool2int(file.WriteU8(0x69) == nil)
+			}
+			if got := SaveMapFile_51E010(filepath.Join(dir, tc.path), 0); got != tc.saveOK || writes != tc.wantWrites {
+				t.Errorf("save result = %v after %d section writes, want %v after %d", got, writes, tc.saveOK, tc.wantWrites)
+			}
+			if cryptfile.Global() != incoming || incoming.File == nil {
+				t.Fatal("save displaced or closed the caller's file")
+			}
+			if value, err := incoming.ReadU8(); err != nil || value != 0x58 {
+				t.Errorf("second source byte = %#02x, %v", value, err)
+			}
+		})
+	}
+}
+
+func TestLegacyMapSaveReplacesTheActiveStreamOnOpenError(t *testing.T) {
+	newMapSaveTestState(t)
+	dir := t.TempDir()
+	previous, err := cryptfile.OpenFile(filepath.Join(dir, "previous.map"), cryptfile.WriteOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = previous.Close() })
+	cryptfile.SetGlobal(previous)
+	if Nox_xxx_mapSaveMap_51E010(filepath.Join(dir, "missing", "new.map"), 0) {
+		t.Fatal("legacy save opened a nonexistent destination directory")
+	}
+	if previous.File != nil || cryptfile.Global() != nil {
+		t.Fatal("legacy save did not close the active stream before attempting to open its destination")
 	}
 }

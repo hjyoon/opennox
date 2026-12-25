@@ -30,7 +30,7 @@ func nox_xxx_mapWall_426A80(origin *C.int) {
 
 //export nox_xxx_mapSaveMap_51E010
 func nox_xxx_mapSaveMap_51E010(mapPath *C.char, compress C.int) C.int {
-	return C.int(bool2int(SaveMapFile_51E010(GoString(mapPath), int(compress))))
+	return C.int(bool2int(Nox_xxx_mapSaveMap_51E010(GoString(mapPath), int(compress))))
 }
 
 //export nox_xxx_map_51E140

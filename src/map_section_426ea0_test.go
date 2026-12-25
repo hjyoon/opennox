@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/noxcrypt"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
@@ -259,19 +260,101 @@ func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	oldFile, oldSections := cryptfile.Global(), mapSectionTransfers_598218
-	cryptfile.SetGlobal(file)
+	caller := openPlainMapTestFile(t, []byte{0x19})
+	cryptfile.SetGlobal(caller)
 	t.Cleanup(func() {
-		_ = cryptfile.Close()
+		_ = file.Close()
 		cryptfile.SetGlobal(oldFile)
 		mapSectionTransfers_598218 = oldSections
 	})
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: "LengthPatchProbe",
 		Transfer: func(section *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
+			if section != file || cryptfile.Global() != file {
+				t.Fatal("section transfer did not receive the output stream")
+			}
 			return section.File.File.File.Close()
 		},
 	}}
-	if writeMapSections_426E20(nil) != 0 {
+	if writeMapSections_426E20(file, nil) != 0 {
 		t.Fatal("section writer reported success after its length patch failed")
+	}
+	if next, err := caller.ReadU8(); cryptfile.Global() != caller || err != nil || next != 0x19 {
+		t.Fatalf("length patch failure changed the caller's stream: %#02x, %v", next, err)
+	}
+}
+
+func TestNestedGoMapSavesRestoreBothCallerStreams(t *testing.T) {
+	legacy.InitBlobData()
+	previousFile, previousServer, previousSections := cryptfile.Global(), noxServer, mapSectionTransfers_598218
+	t.Cleanup(func() {
+		cryptfile.SetGlobal(previousFile)
+		noxServer = previousServer
+		mapSectionTransfers_598218 = previousSections
+	})
+	for _, address := range []uintptr{0x833968, 0x83396C, 0x689020, 0x689024} {
+		word := memmap.PtrUint32(0x5D4594, address-0x5D4594)
+		before := *word
+		t.Cleanup(func() { *word = before })
+	}
+	noxServer = &Server{Server: new(server.Server)}
+	input := openPlainMapTestFile(t, []byte{0x17, 0x58})
+	cryptfile.SetGlobal(input)
+	if first, err := input.ReadU8(); err != nil || first != 0x17 {
+		t.Fatalf("first input byte = %#02x, %v", first, err)
+	}
+	dir := t.TempDir()
+	parentPath := filepath.Join(dir, "parent.map")
+	childPath := filepath.Join(dir, "child.map")
+	const sectionName = "NestedSaveProbe"
+	mapSectionTransfers_598218 = []mapSection{{
+		Name: sectionName,
+		Transfer: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
+			if cryptfile.Global() != file {
+				t.Fatal("section callback did not receive its active stream")
+			}
+			if filepath.Base(file.File.File.Name()) == "child.map" {
+				return file.WriteU8(0x36)
+			}
+			if err := file.WriteU8(0x24); err != nil {
+				return err
+			}
+			if !legacy.SaveMapFile_51E010(childPath, 0) || cryptfile.Global() != file {
+				t.Fatal("child save did not restore the parent stream")
+			}
+			return file.WriteU8(0x42)
+		},
+	}}
+	if !legacy.SaveMapFile_51E010(parentPath, 0) || cryptfile.Global() != input {
+		t.Fatal("parent save did not restore the input stream")
+	}
+	if next, err := input.ReadU8(); err != nil || next != 0x58 {
+		t.Fatalf("next input byte = %#02x, %v", next, err)
+	}
+
+	for _, output := range []struct {
+		path    string
+		payload []byte
+	}{{parentPath, []byte{0x24, 0x42}}, {childPath, []byte{0x36}}} {
+		file, err := cryptfile.OpenFile(output.path, cryptfile.ReadOnly, crypt.MapKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = file.Close() })
+		if _, err := readMapHeaderCRC_4AC458(file); err != nil {
+			t.Fatal(err)
+		}
+		if err := readMapWallGridOrigin_4CFCEE(file); err != nil {
+			t.Fatal(err)
+		}
+		header, err := readMapSectionHeader_4CFD0C(file)
+		if err != nil || header.name != sectionName || header.payloadSize != uint32(len(output.payload)) {
+			t.Fatalf("%s has section %+v, %v", filepath.Base(output.path), header, err)
+		}
+		for _, want := range output.payload {
+			if got, err := file.ReadU8(); err != nil || got != want {
+				t.Fatalf("%s payload byte = %#02x, want %#02x, %v", filepath.Base(output.path), got, want, err)
+			}
+		}
 	}
 }

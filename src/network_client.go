@@ -24,6 +24,21 @@ const (
 	mapAnnouncementSize_491A94           = 0x29
 )
 
+func (c *Client) mapChangeFrame_6F9838() uint32 {
+	if c == noxClient {
+		return uint32(legacy.MapChangeFrame_6F9838())
+	}
+	return c.lastMapChangeFrame_6F9838
+}
+
+func (c *Client) setMapChangeFrame_6F9838(frame uint32) {
+	if c == noxClient {
+		legacy.SetMapChangeFrame_6F9838(frame)
+		return
+	}
+	c.lastMapChangeFrame_6F9838 = frame
+}
+
 // receiveMapAnnouncement_491A0C handles MSG_USE_MAP. GAME.EXE PE32 file offset
 // 0x91A0C compares the announced frame with the last map change before changing state.
 func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
@@ -31,15 +46,15 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 		return -1
 	}
 	announcedFrame := binary.LittleEndian.Uint32(packet[mapAnnouncementFrameOffset_491A0C:])
-	if announcedFrame <= uint32(legacy.MapChangeFrame_6F9838()) {
+	if announcedFrame <= c.mapChangeFrame_6F9838() {
 		return mapAnnouncementSize_491A94
 	}
-	setMapAnnouncementFrame_40A360(announcedFrame)
+	c.srv.setMapAnnouncementFrame_40A360(announcedFrame)
 	c.clearClientMapState_467DF0(true)
 	// GAME.EXE 00491A26 and 00491A2F read each field after the preceding call.
 	mapFilename := binenc.CString(packet[mapAnnouncementFilenameOffset_491A26:mapAnnouncementCRCOffset_491A2F])
 	c.srv.setCurrentMapFilename_409D70(mapFilename)
-	setCurrentMapCRC_409B10(binary.LittleEndian.Uint32(packet[mapAnnouncementCRCOffset_491A2F:]))
+	c.srv.publishMapCRC_409B10(binary.LittleEndian.Uint32(packet[mapAnnouncementCRCOffset_491A2F:]))
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxflags.UnsetGame(noxflags.GameRoundEnded)
 		if hasWestwoodPlayerLadder() {
@@ -47,7 +62,7 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 		}
 	}
 	noxflags.SetGame(noxflags.GameMapChangePending)
-	legacy.SetMapChangeFrame_6F9838(c.srv.Frame()) // GAME.EXE 00491A70 saves the local frame.
+	c.setMapChangeFrame_6F9838(c.srv.Frame()) // GAME.EXE 00491A70 saves the local frame.
 	setClientConnected_43C720(false)
 	legacy.DismissClientGameHelp_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)

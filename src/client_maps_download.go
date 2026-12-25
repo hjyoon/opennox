@@ -26,6 +26,7 @@ import (
 )
 
 type clientMapDownload struct {
+	owner                       *Server
 	log                         *slog.Logger
 	downloadInProgress_5B1510   bool // GAME.EXE 004AB564 writes it and 004AB6B8 checks it.
 	canLoadDownloadedMap_5B1514 bool // GAME.EXE 004AB574 writes it and 004AB6CA checks it.
@@ -51,11 +52,11 @@ type clientHTTPMapRequest struct {
 	crc  uint32
 }
 
-func currentClientHTTPMapRequest() clientHTTPMapRequest {
-	filename := clientMapFilenameForLoad_43DED8(legacy.SoloMapRestoreInWorld(nil))
+func (c *clientMapDownload) currentHTTPMapRequest() clientHTTPMapRequest {
+	filename := c.owner.clientMapFilenameForLoad_43DED8()
 	return clientHTTPMapRequest{
 		name: strings.TrimSuffix(remoteMapFilename(filename), maps.Ext),
-		crc:  currentMapCRC_409B00(),
+		crc:  c.owner.publishedMapCRC_409B00(),
 	}
 }
 
@@ -65,7 +66,7 @@ func (c *Client) beginMapDownloadTransport() {
 	}
 	port := server.InferHTTPPort(int(selectedLobbyUDPPort()))
 	address := fmt.Sprintf("%s:%d", clientGetServerHost(), port)
-	request := currentClientHTTPMapRequest()
+	request := c.mapsend.currentHTTPMapRequest()
 	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), request)
 }
 
@@ -109,7 +110,7 @@ func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address
 func (c *clientMapDownload) retireSupersededHTTPMapDownload() bool {
 	transfer := c.httpTransfer
 	if transfer == nil || !noxflags.HasGame(noxflags.GameMapChangePending) ||
-		transfer.request == currentClientHTTPMapRequest() {
+		transfer.request == c.currentHTTPMapRequest() {
 		return false
 	}
 	c.log.Info("map announcement superseded HTTP download", "name", transfer.request.name)
@@ -154,6 +155,7 @@ func (c *clientMapDownload) cancelHTTPMapDownload() {
 }
 
 func (c *clientMapDownload) Init(client *Client) {
+	c.owner = client.srv
 	c.log = noxlog.WithSystem(client.Log, "mapsend")
 	c.udpReceiver = maps.NewNativeDownloader(datapath.Maps())
 	c.callbacks.setMapFilename = client.srv.setCurrentMapFilename_409D70
@@ -219,7 +221,7 @@ func (c *clientMapDownload) receiveMapDownloadOffer_4929C4(packet []byte) int {
 	}
 	compressedSize := binary.LittleEndian.Uint32(packet[mapSendCompressedSizeOffset_4929C4:])
 	mapName := binenc.CString(packet[mapSendFilenameOffset_4929C7:mapSendStartPacketSize_4929EE])
-	if c.httpTransfer != nil && remoteMapFilename(mapName) != remoteMapFilename(clientMapFilenameForLoad_43DED8(legacy.SoloMapRestoreInWorld(nil))) {
+	if c.httpTransfer != nil && remoteMapFilename(mapName) != remoteMapFilename(c.owner.clientMapFilenameForLoad_43DED8()) {
 		return mapSendStartPacketSize_4929EE
 	}
 	c.log.Info("download start", "proto", "udp", "name", strings.TrimSuffix(strings.ToLower(mapName), maps.Ext), "size", int(compressedSize))

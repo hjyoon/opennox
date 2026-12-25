@@ -17,7 +17,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/legacy"
 )
 
 // These exercise the production packet switch and downloader without a socket,
@@ -252,10 +251,9 @@ func TestMapDownloadProgressDisplaysOriginalPercentages4AB955(t *testing.T) {
 }
 
 func TestUseMapFixedWidthAnnouncement491A0C(t *testing.T) {
-	previousFrame := legacy.MapChangeFrame_6F9838()
-	t.Cleanup(func() { legacy.SetMapChangeFrame_6F9838(uint32(previousFrame)) })
 	const acceptedFrame = 0x90000000
-	legacy.SetMapChangeFrame_6F9838(acceptedFrame)
+	c := &Client{Client: &client.Client{}}
+	c.setMapChangeFrame_6F9838(acceptedFrame)
 	packet := [42]byte{byte(netmsg.MSG_USE_MAP)}
 	copy(packet[1:33], bytes.Repeat([]byte{'A'}, 32))
 	binary.LittleEndian.PutUint32(packet[33:37], 0x12cd12cd)
@@ -265,7 +263,6 @@ func TestUseMapFixedWidthAnnouncement491A0C(t *testing.T) {
 	if !bytes.Equal(encoded[:], packet[:41]) {
 		t.Fatalf("full-width announcement differs from the original wire fields: %x", encoded)
 	}
-	c := &Client{Client: &client.Client{}}
 	timestamps := clientDatagramTimestamps48EA70{}
 	for size := 1; size < 41; size++ {
 		if got := c.decodeClientPacket_48EA70(0, netmsg.MSG_USE_MAP, packet[:size], &timestamps); got != -1 {
@@ -275,7 +272,7 @@ func TestUseMapFixedWidthAnnouncement491A0C(t *testing.T) {
 	if got := c.decodeClientPacket_48EA70(0, netmsg.MSG_USE_MAP, packet[:], &timestamps); got != 41 {
 		t.Fatalf("equal-frame announcement consumed %d bytes, want 41", got)
 	}
-	if got := uint32(legacy.MapChangeFrame_6F9838()); got != acceptedFrame {
+	if got := c.mapChangeFrame_6F9838(); got != acceptedFrame {
 		t.Fatalf("ignored announcement changed map frame to %#08x", got)
 	}
 }

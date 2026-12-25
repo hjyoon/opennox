@@ -121,9 +121,9 @@ func makeMapFilesWritable_43E230(currentMapFilename func() string) error {
 // validateDownloadedMap prepares the local file for the load at original
 // 0043E0FE (PE32 0x03E0FE). Only the UDP path receives an NXZ archive.
 func (c *clientMapDownload) validateDownloadedMap() (string, error) {
-	filename := remoteMapFilename(legacy.CurrentMapFilename_409B30())
+	filename := remoteMapFilename(c.owner.selectedMapFilename_409B30())
 	mapPath := remoteMapPath(filename)
-	expectedCRC := currentMapCRC_409B00()
+	expectedCRC := c.owner.publishedMapCRC_409B00()
 	if filename == "" {
 		return "", errors.New("empty remote map name")
 	}

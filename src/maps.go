@@ -112,11 +112,14 @@ func (s *Server) currentMapFilename_409B30() string {
 }
 
 func (s *Server) selectedMapFilename_409B30() string {
+	if s == nil {
+		return legacy.CurrentMapFilename_409B30()
+	}
 	return legacy.SelectedMapFilenameInWorld_409B30(s.Server)
 }
 
 func (s *Server) publishedMapCRC_409B00() uint32 {
-	if s == noxServer {
+	if s == nil || s == noxServer {
 		return currentMapCRC_409B00()
 	}
 	return s.loadedMapCRC

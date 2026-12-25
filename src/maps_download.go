@@ -25,9 +25,14 @@ func init() {
 
 // clientMapFilenameForLoad_43DED8 chooses the saved map or the announced map.
 // GAME.EXE PE32 file offset 0x3DED8.
-func clientMapFilenameForLoad_43DED8(state *server.SoloMapRestoreState) string {
+func (s *Server) clientMapFilenameForLoad_43DED8() string {
+	var world *server.Server
+	if s != nil {
+		world = s.Server
+	}
+	state := legacy.SoloMapRestoreInWorld(world)
 	if state.UseSavedMap_751F48 != 0 {
 		return state.SavedMapPath_75132C
 	}
-	return legacy.CurrentMapFilename_409B30()
+	return s.selectedMapFilename_409B30()
 }

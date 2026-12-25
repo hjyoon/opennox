@@ -995,12 +995,12 @@ func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	legacy.SetLastGameSettingsFrame_40A340(0)
-	setMapAnnouncementFrame_40A360(0)
+	s.setMapAnnouncementFrame_40A360(0)
 
 	return conn.WaitForInitialMap_43CFF0(func() {
 		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	}, func() bool {
-		return mapAnnouncementFrame_40A370() != 0
+		return s.mapAnnouncementFrame_40A370() != 0
 	})
 }
 
@@ -1264,7 +1264,7 @@ const localGameResetFilenameOffset_5D53AC = 0x5D53AC - 0x5D4594 // GAME.EXE 0040
 
 func (s *Server) resetLocalGameSettings_40A380() {
 	legacy.SetLastGameSettingsFrame_40A340(0)
-	setMapAnnouncementFrame_40A360(0)
+	s.setMapAnnouncementFrame_40A360(0)
 	filename := memmap.String(0x5D4594, localGameResetFilenameOffset_5D53AC)
 	s.setCurrentMapFilename_409D70(filename)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)

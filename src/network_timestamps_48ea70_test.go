@@ -86,22 +86,17 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 }
 
 func TestClientJoinSettingsPreserveDWORDs40A360(t *testing.T) {
-	previousServer := noxServer
-	previousFrame, previousPort := mapAnnouncementFrame_40A370(), clientNetworkPort_40A420()
-	noxServer = &Server{Server: &server.Server{NetStr: new(netstr.Streams)}}
-	t.Cleanup(func() {
-		setMapAnnouncementFrame_40A360(previousFrame)
-		setClientNetworkPort_40A410(previousPort)
-		noxServer = previousServer
-	})
+	previousPort := clientNetworkPort_40A420()
+	srv := &Server{Server: &server.Server{NetStr: new(netstr.Streams)}}
+	t.Cleanup(func() { setClientNetworkPort_40A410(previousPort) })
 
 	// GAME.EXE 0040A360 and 0040A410 store all 32 bits in separate slots.
 	values := []uint32{0, 1, 18590, 65535, math.MaxInt32, math.MaxInt32 + 1, math.MaxUint32}
 	for i, frame := range values {
 		port := values[len(values)-1-i]
-		setMapAnnouncementFrame_40A360(frame)
+		srv.setMapAnnouncementFrame_40A360(frame)
 		setClientNetworkPort_40A410(int(port))
-		if got := mapAnnouncementFrame_40A370(); got != frame {
+		if got := srv.mapAnnouncementFrame_40A370(); got != frame {
 			t.Errorf("announced frame = %#x, want %#x", got, frame)
 		}
 		if got := uint32(clientNetworkPort_40A420()); got != port {

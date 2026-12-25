@@ -34,9 +34,9 @@ func (c *Client) changeClientMap_43DEB0() (ready bool, err error) {
 func (c *Client) loadAnnouncedClientMap_43DECE() error {
 	c.Nox_client_setCursorType(gui.CursorBusy)
 	state := legacy.SoloMapRestoreInWorld(c.srv.Server)
-	mapFilename := clientMapFilenameForLoad_43DED8(state)
+	mapFilename := c.srv.clientMapFilenameForLoad_43DED8()
 	gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapFilename)
-	expectedCRC := currentMapCRC_409B00()
+	expectedCRC := c.srv.publishedMapCRC_409B00()
 	mapPath := mapFilename
 	useRemoteMapCache := state.UseSavedMap_751F48 == 0 && !noxflags.HasGame(noxflags.GameHost)
 	var mapStatus int

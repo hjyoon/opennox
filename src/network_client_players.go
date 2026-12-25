@@ -33,7 +33,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		clear(clientObjectAliases_6F8D58[:]) // GAME.EXE 0048F6A5 resets remote aliases.
 	}
-	legacy.SetMapChangeFrame_6F9838(0)
+	c.setMapChangeFrame_6F9838(0)
 	noxPerfmon.serverFrameGapCount_853BA8 = 0
 	noxPerfmon.rejectedServerTimestamps_85B474 = 0
 	noxPerfmon.clientRoundTripTime_85298C = 0

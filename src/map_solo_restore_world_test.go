@@ -69,7 +69,7 @@ func TestSoloRestoreSelectsMapForItsOwnServer(t *testing.T) {
 	ownerRestore.Pending_751F44 = 2 // The file selector accepts all nonzero DWORDs.
 	ownerRestore.UseSavedMap_751F48 = -1
 	ownerRestore.CleanupMigratingCreatures_751F6C = 1
-	if got := clientMapFilenameForLoad_43DED8(ownerRestore); got != ownerPath {
+	if got := owner.clientMapFilenameForLoad_43DED8(); got != ownerPath {
 		t.Errorf("client saved map = %q, want %q", got, ownerPath)
 	}
 	if err := owner.loadSelectedServerMap_4D1943(); err != nil {
@@ -88,7 +88,7 @@ func TestSoloRestoreSelectsMapForItsOwnServer(t *testing.T) {
 		ownerRestore.UseSavedMap_751F48 != -1 || ownerRestore.SavedMapPath_75132C != ownerPath {
 		t.Errorf("restoring the owner's map left the wrong state: %+v", *ownerRestore)
 	}
-	if got := clientMapFilenameForLoad_43DED8(activeRestore); got != activePath {
+	if got := active.clientMapFilenameForLoad_43DED8(); got != activePath {
 		t.Errorf("active client saved map = %q, want %q", got, activePath)
 	}
 	if activeRestore.Pending_751F44 != 1 || activeRestore.CleanupMigratingCreatures_751F6C != 1 {

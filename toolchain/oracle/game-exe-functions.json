@@ -15841,6 +15841,13 @@
       "purpose": "the exact six NOP bytes separating simple-object reporting from player team assignment at 004DF3C0"
     },
     {
+      "name": "flushImportantMessagesInUpdate_4DF751",
+      "address": "0x004DF751",
+      "size": 65,
+      "sha256": "be2363de104f1c2769e6408179cb6eeac7ae48cc192acd5f0b399b1137cc6671",
+      "purpose": "Publish the packed byte count, then gate the important-message flush by access mode, frame cadence and round state."
+    },
+    {
       "name": "sub_4DFB50_with_padding",
       "address": "0x004DFB50",
       "size": 48,

@@ -6,6 +6,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -172,11 +173,27 @@ func gameModeScoreLimit_40A020(mode int16) int16 {
 	index := gameModeRuleIndex_409A70(mode)
 	return *memmap.PtrInt16(0x5D4594, uintptr(gameModeScoreLimitTableOffset_5D5334+2*index))
 }
+func activeGameSettingsWorld() *server.Server {
+	if GetServer != nil {
+		if host := GetServer(); host != nil {
+			return host.S()
+		}
+	}
+	return nil
+}
+
+func gameSettingsFrameWord_5D534C(world *server.Server) *uint32 {
+	if world != nil {
+		return &world.LastGameSettingsFrame_5D534C
+	}
+	return memmap.PtrUint32(0x5D4594, lastGameSettingsFrameOffset_5D534C)
+}
+
 func setLastGameSettingsFrame_40A340(frame int32) {
-	*memmap.PtrUint32(0x5D4594, lastGameSettingsFrameOffset_5D534C) = uint32(frame)
+	*gameSettingsFrameWord_5D534C(activeGameSettingsWorld()) = uint32(frame)
 }
 func lastGameSettingsFrame_40A350() int32 {
-	return *memmap.PtrInt32(0x5D4594, lastGameSettingsFrameOffset_5D534C)
+	return int32(*gameSettingsFrameWord_5D534C(activeGameSettingsWorld()))
 }
 
 func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {

@@ -111,6 +111,10 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		return c.receiveShortServerTimestamp_48EB1E(data, timestamps)
 	case netmsg.MSG_RATE_CHANGE:
 		return c.receiveServerUpdateInterval_49045A(data)
+	case netmsg.MSG_GAME_SETTINGS:
+		if c.srv != nil {
+			return legacy.ReceiveGameSettingsInWorld_48F297(c.srv.Server, data)
+		}
 	case netmsg.MSG_SERVER_QUIT:
 		// GAME.EXE 0048F202 sends the response before applying shutdown.
 		packet := [...]byte{byte(netmsg.MSG_SERVER_QUIT_ACK)}

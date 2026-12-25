@@ -113,6 +113,7 @@ type Server struct {
 	ExtServer              unsafe.Pointer // populated by the caller of New
 
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
+	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
 
 	Rand                     serverRandom
 	Walls                    serverWalls

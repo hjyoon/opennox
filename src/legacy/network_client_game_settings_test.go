@@ -24,16 +24,17 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 		copy(settings, oldSettings)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		setLastGameSettingsFrame_40A340(oldFrame)
 		legacyWords.clientGameSettingsChanged_6F9814 = oldChanged
 		setServerPlayerLimit_409F80(oldLimit)
 		setServerSettingsDirty_5D5360(oldDirty)
 		ctfHUDState_6D39FC().active = oldCTF
 		legacyWords.flagBallHUDActive_6D3A1C = oldFlagBall
 		GetServer, GameGetPlayState = oldServer, oldPlayState
+		setLastGameSettingsFrame_40A340(oldFrame)
 		Nox_game_exit_xxx2, Nox_client_setVersion_409AE0 = oldExit, oldSetVersion
 	})
-	GetServer = func() Server { return &netClientSendTestServer{srv: &server.Server{}} }
+	world := &netClientSendTestServer{srv: &server.Server{}}
+	GetServer = func() Server { return world }
 	Nox_client_setVersion_409AE0 = func(uint32) {}
 
 	const (

@@ -995,7 +995,7 @@ func (c *Client) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 		important.SetRecipientMask_85B404(important.RecipientMask_85B404() | (uint32(1) << server.HostPlayerIndex))
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	legacy.SetLastGameSettingsFrame_40A340(0)
+	s.LastGameSettingsFrame_5D534C = 0
 	s.setMapAnnouncementFrame_40A360(0)
 
 	return conn.WaitForInitialMap_43CFF0(func() {
@@ -1264,7 +1264,7 @@ func setRankView(mode int) {
 const localGameResetFilenameOffset_5D53AC = 0x5D53AC - 0x5D4594 // GAME.EXE 0040A38E passes the filename used during reset.
 
 func (s *Server) resetLocalGameSettings_40A380() {
-	legacy.SetLastGameSettingsFrame_40A340(0)
+	s.LastGameSettingsFrame_5D534C = 0
 	s.setMapAnnouncementFrame_40A360(0)
 	filename := memmap.String(0x5D4594, localGameResetFilenameOffset_5D53AC)
 	s.setCurrentMapFilename_409D70(filename)

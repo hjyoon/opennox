@@ -38,14 +38,28 @@ func clientSettingsRecordBytes(index byte) []byte {
 	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
 }
 
-// receiveGameSettings_48F297 handles MSG_GAME_SETTINGS at PE32 file offset 0x8F297.
-func receiveGameSettings_48F297(data []byte) {
-	legacyWords.clientGameSettingsChanged_6F9814 = 0
-	serverFrame := binary.LittleEndian.Uint32(data[server.GameSettingsFrameOffset:])
-	if uint32(lastGameSettingsFrame_40A350()) >= serverFrame {
-		return
+// ReceiveGameSettingsInWorld_48F297 checks the frame in the receiving world.
+// The active game's settings and HUD use the legacy records. GAME.EXE PE32 0x8F297.
+func ReceiveGameSettingsInWorld_48F297(world *server.Server, data []byte) int {
+	if len(data) < server.GameSettingsPacketSize {
+		return -1
 	}
-	setLastGameSettingsFrame_40A340(int32(serverFrame))
+	active := world == activeGameSettingsWorld()
+	if active {
+		legacyWords.clientGameSettingsChanged_6F9814 = 0
+	}
+	serverFrame := binary.LittleEndian.Uint32(data[server.GameSettingsFrameOffset:])
+	lastFrame := gameSettingsFrameWord_5D534C(world)
+	if *lastFrame < serverFrame {
+		*lastFrame = serverFrame
+		if active {
+			applyGameSettings_48F2B7(data)
+		}
+	}
+	return server.GameSettingsPacketSize
+}
+
+func applyGameSettings_48F2B7(data []byte) {
 	hadCTF := noxflags.HasGame(noxflags.GameModeCTF)
 	hadQuest := noxflags.HasGame(noxflags.GameModeQuest)
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -170,10 +184,7 @@ func receiveServerGUISettings_48F576(data []byte) {
 func dispatchClientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
 	switch op {
 	case netmsg.MSG_GAME_SETTINGS:
-		if len(data) >= server.GameSettingsPacketSize {
-			receiveGameSettings_48F297(data)
-			return server.GameSettingsPacketSize, true
-		}
+		return ReceiveGameSettingsInWorld_48F297(activeGameSettingsWorld(), data), true
 	case netmsg.MSG_GAME_SETTINGS_2:
 		if len(data) >= server.GameSettingsDetailsPacketSize {
 			receiveGameSettingsDetails_48F468(data)

@@ -779,7 +779,7 @@ func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 	if !allocateClientChatBubbles_48D7D0() {
 		return false
 	}
-	legacy.ResetImportantRateControls_4E4EF0()
+	noxServer.ImportantPackets().ResetRates_4E4EF0()
 	legacy.InitClientSequenceQueue_48D740()
 	setClientConnected_43C720(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
@@ -990,7 +990,8 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 // map announcement frame before waiting for the new connection's map.
 func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 	if !noxflags.HasGame(noxflags.GameHost) {
-		*legacy.ImportantRecipientMaskPtr_85B404() |= 0x80000000
+		important := s.ImportantPackets()
+		important.SetRecipientMask_85B404(important.RecipientMask_85B404() | (uint32(1) << server.HostPlayerIndex))
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	legacy.SetLastGameSettingsFrame_40A340(0)
@@ -1190,7 +1191,7 @@ func (c *Client) clearClientSessionNetwork_4371CC() {
 	}
 	gameSetPlayState(0)
 	if !noxflags.HasGame(noxflags.GameHost) {
-		legacy.ResetImportantPacketQueue_4E4DE0()
+		c.srv.ImportantPackets().Reset_4E4DE0()
 	}
 	c.srv.resetLocalGameSettings_40A380()
 	clientSetServerHost("")

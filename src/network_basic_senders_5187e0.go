@@ -9,7 +9,7 @@ import (
 func (s *Server) BasicObjectSendRuntimeNative5187E0() server.BasicObjectSendRuntime5187E0 {
 	return server.BasicObjectSendRuntime5187E0{
 		Frame:       s.Frame,
-		HealthDelta: legacy.PlayerSendHealthDeltaNative4D8760,
+		HealthDelta: s.reportHealthDelta_4D8760,
 		UnitCode:    func(unit *server.Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
 		FloatToInt:  legacy.PlayerSendFloatToIntNative419A70,
 		Direction:   legacy.PlayerSendDirectionNative509E20,
@@ -21,6 +21,10 @@ func (s *Server) BasicObjectSendRuntimeNative5187E0() server.BasicObjectSendRunt
 		},
 	}
 }
+func (s *Server) reportHealthDelta_4D8760(recipient int32, wireCode uint16, delta int16) {
+	s.ImportantPackets().ReportHealthDelta_4D8760(int(recipient), wireCode, delta)
+}
+
 func (s *Server) netSendSimpleObjectNative5188A0(index int32, unit *server.Object) int32 {
 	runtime := s.BasicObjectSendRuntimeNative5187E0()
 	runtime.GuardedInputs = true

@@ -37,8 +37,14 @@ func ResetPlayersAtRoundExit_4D23C0() int32 {
 // BroadcastGameSettings_4DEF00 queues both game settings packets for remote
 // players. GAME.EXE PE32 file offset 0xDEF00.
 func BroadcastGameSettings_4DEF00() int32 {
+	return importantQueue.BroadcastGameSettings_4DEF00(func() bool {
+		return GetServer().MatchCountdownOverrideActive_40A300()
+	})
+}
+
+func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden func() bool) int32 {
 	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
-	serverFrame := gameFrameHook()
+	serverFrame := q.frame()
 	gameFlags := uint32(noxflags.GetGame())
 	ruleFlags := uint32(serverRuleFlags_409E60())
 	playerLimit := byte(serverPlayerLimit_409FA0())
@@ -46,12 +52,12 @@ func BroadcastGameSettings_4DEF00() int32 {
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))
 	serverName := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
 	details := server.GameSettingsDetailsPacket(serverName, settings)
-	if matchTimerEnabledNative_40A220() != 0 && (GetServer().MatchCountdownOverrideActive_40A300() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
+	if matchTimerEnabledNative_40A220() != 0 && (countdownOverridden() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const remoteRecipients = int32(server.ImportantExcludeRecipient | server.HostPlayerIndex)
-	enqueueImportantPacket_4E5030(remoteRecipients, primary[:], nil, 0, server.ImportantPacketSequenced)
-	return enqueueImportantPacket_4E5030(remoteRecipients, details[:], nil, 0, server.ImportantPacketSequenced)
+	q.enqueueImportantPacket_4E5030(remoteRecipients, primary[:], nil, 0, server.ImportantPacketSequenced)
+	return q.enqueueImportantPacket_4E5030(remoteRecipients, details[:], nil, 0, server.ImportantPacketSequenced)
 }
 
 // Deprecated: Use ResetPlayersAtRoundExit_4D23C0.

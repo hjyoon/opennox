@@ -245,7 +245,7 @@ func (s *Server) setupQuestGame_4D6C70() {
 	legacy.ResetQuestMapHistory_4D0F30()
 	noxflags.UnsetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetGame(noxflags.GameNotQuest)
-	legacy.SendQuestStartNotice_4D9CF0(255)
+	s.ImportantPackets().SendQuestStartNotice_4D9CF0(server.ImportantBroadcastRecipient)
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
 		unit.ControllingPlayer().QuestParticipation = 0
 	}

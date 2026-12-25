@@ -71,6 +71,8 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		return used
 	}
 	switch op {
+	case netmsg.MSG_IMPORTANT_ACK:
+		return c.srv.ImportantPackets().ReceiveClientAcknowledgment_48EA70(ind, data, nox_client_isConnected)
 	case netmsg.MSG_SEQ_IMPORTANT:
 		return legacy.QueueClientSequencePacket_48D5A0(data, nox_client_isConnected())
 	case netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP,

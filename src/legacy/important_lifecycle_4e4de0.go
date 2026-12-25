@@ -4,95 +4,148 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func resetImportantPacketQueue_4E4DE0() int32 {
-	if pool := importantQueue.pool; pool != nil {
-		alloc.AsClass(pool).Free()
-	}
-	setImportantAllocClassC(nil)
-	resetImportantSendCounters_4E4ED0()
-	clear(importantQueue.rateControls[:])
-	setImportantFirst(nil)
-	setImportantLast(nil)
-	return initializeImportantRates4E4EF0()
+func (q *ImportantPacketQueue) Reset_4E4DE0() int32 {
+	q.freePool()
+	q.ResetSendCounters_4E4ED0()
+	clear(q.rateControls[:])
+	q.setFirst(nil)
+	q.setLast(nil)
+	return q.initializeImportantRates4E4EF0()
 }
 
-func updateImportantRateControl_4E4E50(index int32) int32 {
+func (q *ImportantPacketQueue) updateImportantRateControl_4E4E50(index int32) int32 {
 	divisor := uint32(1)
 	if internetGameFlag_85B7B0 == 1 {
 		divisor = ServerUpdateRate_40A6C0()
 	}
 
-	rate := &importantQueue.rateControls[index]
+	rate := &q.rateControls[index]
 	interval := uint32(rate.resendInterval)
 	if interval > 2 {
-		frames := gameFPS() / divisor
+		frames := q.tickRate() / divisor
 		rate.lowerThreshold = uint32(frames * (interval - 1) * uint32(rate.resendsPerUpdate))
 	} else {
 		rate.lowerThreshold = 0
 	}
-	frames := gameFPS() / divisor
+	frames := q.tickRate() / divisor
 	rate.threshold = uint32(frames * interval * uint32(rate.resendsPerUpdate))
 	return int32(rate.threshold)
 }
 
-func resetImportantSendCounters_4E4ED0() int32 {
-	clear(importantQueue.sendCounters[:])
+func (q *ImportantPacketQueue) ResetSendCounters_4E4ED0() int32 {
+	clear(q.sendCounters[:])
 	return 0
 }
 
-func resetImportantRateControls_4E4EF0() int32 {
-	clear(importantQueue.rateControls[:])
-	return initializeImportantRates4E4EF0()
+func (q *ImportantPacketQueue) ResetRates_4E4EF0() int32 {
+	clear(q.rateControls[:])
+	return q.initializeImportantRates4E4EF0()
 }
 
-func initializeImportantRates4E4EF0() int32 {
+func (q *ImportantPacketQueue) initializeImportantRates4E4EF0() int32 {
 	var result int32
-	for index := range importantQueue.rateControls {
-		result = resetImportantPlayerRate_4E4F40(int32(index))
+	for index := range q.rateControls {
+		result = q.resetImportantPlayerRate_4E4F40(int32(index))
 	}
 	return result
 }
 
-func resetImportantPlayerCounter_4E4F30(index int32) int32 {
-	importantQueue.sendCounters[index] = 0
+func (q *ImportantPacketQueue) resetImportantPlayerCounter_4E4F30(index int32) int32 {
+	q.sendCounters[index] = 0
 	return index
 }
 
-func resetImportantPlayerRate_4E4F40(index int32) int32 {
-	rate := &importantQueue.rateControls[index]
+func (q *ImportantPacketQueue) resetImportantPlayerRate_4E4F40(index int32) int32 {
+	rate := &q.rateControls[index]
 	rate.resendInterval = 2
 	rate.resendsPerUpdate = 1
 	rate.updateRate = uint8(ServerUpdateRate_40A6C0())
-	return updateImportantRateControl_4E4E50(index)
+	return q.updateImportantRateControl_4E4E50(index)
 }
 
-func purgeImportantObjectPackets_4E4F80() int32 {
-	for packet := importantQueue.first; packet != nil; {
+func (q *ImportantPacketQueue) PurgeObjectPackets_4E4F80() int32 {
+	for packet := q.first; packet != nil; {
 		opcode := netmsg.Op(packet.payload[0])
 		next := packet.next
 		if opcode >= netmsg.MSG_DESTROY_OBJECT && opcode <= netmsg.MSG_OBJECT_IN_SHADOWS {
-			removeImportantPacket(packet)
+			q.removeImportantPacket(packet)
 		}
 		packet = next
 	}
 	return 0
 }
 
-func removeImportantPacket(packet *importantPacket) {
+func (q *ImportantPacketQueue) removeImportantPacket(packet *importantPacket) {
 	prev := packet.prev
 	next := packet.next
 	if prev != nil {
 		setImportantNext(prev, next)
 	} else {
-		setImportantFirst(next)
+		q.setFirst(next)
 	}
 	if next != nil {
 		setImportantPrev(next, prev)
 	} else {
-		setImportantLast(prev)
+		q.setLast(prev)
 	}
-	alloc.AsClass(importantQueue.pool).FreeObjectFirst(unsafe.Pointer(packet))
+	alloc.AsClass(q.pool).FreeObjectFirst(unsafe.Pointer(packet))
+}
+
+func (q *ImportantPacketQueue) freePool() {
+	if pool := q.pool; pool != nil {
+		alloc.AsClass(pool).Free()
+	}
+	q.setPool(nil)
+}
+
+func (q *ImportantPacketQueue) ReleaseOwned() {
+	if q.world == nil {
+		return
+	}
+	q.freePool()
+	*q = ImportantPacketQueue{}
+}
+
+func (q *ImportantPacketQueue) ResetPlayerRate_4E4F40(index ntype.PlayerInd) {
+	q.resetImportantPlayerRate_4E4F40(int32(index))
+}
+
+func (q *ImportantPacketQueue) ResetPlayerCounter_4E4F30(index ntype.PlayerInd) {
+	q.resetImportantPlayerCounter_4E4F30(int32(index))
+}
+
+func resetImportantPacketQueue_4E4DE0() int32 {
+	return importantQueue.Reset_4E4DE0()
+}
+
+func updateImportantRateControl_4E4E50(index int32) int32 {
+	return importantQueue.updateImportantRateControl_4E4E50(index)
+}
+
+func resetImportantSendCounters_4E4ED0() int32 {
+	return importantQueue.ResetSendCounters_4E4ED0()
+}
+
+func resetImportantRateControls_4E4EF0() int32 {
+	return importantQueue.ResetRates_4E4EF0()
+}
+
+func resetImportantPlayerCounter_4E4F30(index int32) int32 {
+	return importantQueue.resetImportantPlayerCounter_4E4F30(index)
+}
+
+func resetImportantPlayerRate_4E4F40(index int32) int32 {
+	return importantQueue.resetImportantPlayerRate_4E4F40(index)
+}
+
+func purgeImportantObjectPackets_4E4F80() int32 {
+	return importantQueue.PurgeObjectPackets_4E4F80()
+}
+
+func removeImportantPacket(packet *importantPacket) {
+	importantQueue.removeImportantPacket(packet)
 }

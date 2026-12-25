@@ -234,7 +234,24 @@ func playerUnsetNative417530(player *server.Player, mask uint32) byte {
 	return byte(result) // public C char only
 }
 func sendAllStatusNative4175C0(recipient *server.Player) unsafe.Pointer {
-	r := worldPlayerRuntimeCurrent40A830()
+	return sendAllStatus4175C0(recipient, worldPlayerRuntimeCurrent40A830())
+}
+
+func (q *ImportantPacketQueue) sendJoinPlayerStatuses_4175C0(world *server.Server, recipient *server.Player) {
+	if q.world == nil {
+		sendAllStatusNative4175C0(recipient)
+		return
+	}
+	sendAllStatus4175C0(recipient, &worldPlayerRuntime40A830{
+		PlayerFirst: world.Players.First,
+		PlayerNext:  world.Players.Next,
+		Send: func(index int32, packet []byte) int32 {
+			return q.enqueueImportantPacket_4E5030(index, packet, nil, 0, server.ImportantPacketSequenced)
+		},
+	})
+}
+
+func sendAllStatus4175C0(recipient *server.Player, r *worldPlayerRuntime40A830) unsafe.Pointer {
 	defer runtime.KeepAlive(recipient)
 	for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {
 		var packet [7]byte

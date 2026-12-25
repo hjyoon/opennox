@@ -180,7 +180,7 @@ func sendSocialGesture(recipient int, emote byte, relatedObject *server.Object, 
 func queueImportantGamePacket_4E53C0(
 	recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected int,
 ) int {
-	return legacy.Nox_xxx_netClientSend2_4E53C0(recipient, packet, relatedObject, removeIfDisconnected)
+	return noxServer.ImportantPackets().QueueClientPacket_4E53C0(recipient, packet, relatedObject, removeIfDisconnected)
 }
 
 func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
@@ -405,7 +405,7 @@ func (c *Client) closeClientConnection_43CC80() {
 		c.Conn.SendClientClose()
 		c.Server.NetXfer.PeerClosed(peer)
 	}
-	legacy.SetImportantRecipientMask_85B404(0)
+	c.srv.ImportantPackets().SetRecipientMask_85B404(0)
 }
 
 func (s *Server) checkPingLimits() bool {
@@ -521,8 +521,7 @@ func (s *Server) announceMapToPlayers_4DEE00(mapFilename string, mapCRC uint32) 
 	}
 }
 
-func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, enabled int) {
-	s := noxServer
+func (s *Server) sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, enabled int) {
 	remainingMillis := int32(legacy.MatchTimerRemainingMillis_40A230())
 	packet := server.EncodeMatchTimerStatus_4D8F50(int32(enabled), remainingMillis, s.Frame())
 	s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)

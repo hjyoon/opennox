@@ -13,7 +13,6 @@ import (
 const matchTimerStatusRefreshAgeFrames_48F23C = 30
 
 var clientControlPacketSizes = [256]uint8{
-	netmsg.MSG_IMPORTANT_ACK:        5,
 	netmsg.MSG_OUTGOING_CLIENT:      3,
 	netmsg.MSG_KICK_NOTIFICATION:    1,
 	netmsg.MSG_TIMEOUT_NOTIFICATION: 1,
@@ -28,6 +27,8 @@ var clientControlPacketSizes = [256]uint8{
 
 func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, bool) {
 	switch op {
+	case netmsg.MSG_IMPORTANT_ACK:
+		return importantQueue.ReceiveClientAcknowledgment_48EA70(ind, data, Nox_client_isConnected), true
 	case netmsg.MSG_SEQ_IMPORTANT:
 		return QueueClientSequencePacket_48D5A0(data, Nox_client_isConnected()), true
 	case netmsg.MSG_VOTE:
@@ -72,8 +73,6 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 		return size, true
 	}
 	switch op {
-	case netmsg.MSG_IMPORTANT_ACK:
-		acknowledgeImportantFrame(uint8(ind), binary.LittleEndian.Uint32(data[1:5]))
 	case netmsg.MSG_CHAT_KILL:
 		code := binary.LittleEndian.Uint16(data[1:3])
 		if int16(code) == -8531 {
@@ -93,6 +92,17 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 		restoreScriptMusic_43DAD0()
 	}
 	return size, true
+}
+
+func (q *ImportantPacketQueue) ReceiveClientAcknowledgment_48EA70(ind ntype.PlayerInd, data []byte, connected func() bool) int {
+	const size = 5
+	if len(data) < size {
+		return -1
+	}
+	if connected() {
+		q.AcknowledgeFrame_4E55A0(ind, binary.LittleEndian.Uint32(data[1:size]))
+	}
+	return size
 }
 
 // GAME.EXE 0048F229 (PE32 file offset 0x8F229) applies a connected client's timer report.

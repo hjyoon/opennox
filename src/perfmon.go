@@ -84,7 +84,7 @@ func (m *Perfmon) sampleFPS_4365DF(clock func() time.Duration) {
 	m.prevTicks = ticks
 }
 
-func (m *Perfmon) LogBandwidth(s *server.Server, nets netlib.Streams) {
+func (m *Perfmon) LogBandwidth(s *Server, nets netlib.Streams) {
 	ticks := platform.Ticks()
 	if ticks-m.logBandLast <= time.Second {
 		return
@@ -96,8 +96,9 @@ func (m *Perfmon) LogBandwidth(s *server.Server, nets netlib.Streams) {
 		m.logger.Print("Player,\tBPS, Frame, Threshold, Resend Interval, Resends Per Update, Sleep Interval\n\n")
 	}
 	m.logger.Print("\n")
+	important := s.ImportantPackets()
 	for _, pl := range s.Players.List() {
-		d := m.bandData(pl.PlayerIndex())
+		d := importantBandwidthData(important, pl.PlayerIndex())
 		frame := s.Frame()
 		var bps uint32
 		if pl.Index() == server.HostPlayerIndex {
@@ -113,8 +114,8 @@ type playerBandData struct {
 	rpu, ri, th uint32
 }
 
-func (m *Perfmon) bandData(ind ntype.PlayerInd) playerBandData {
-	_, threshold, resendInterval, resendsPerUpdate := legacy.ReadImportantRateControl_4E5630(ind)
+func importantBandwidthData(queue *legacy.ImportantPacketQueue, ind ntype.PlayerInd) playerBandData {
+	_, threshold, resendInterval, resendsPerUpdate := queue.ReadRateControl_4E5630(ind)
 	return playerBandData{
 		rpu: resendsPerUpdate,
 		ri:  resendInterval,

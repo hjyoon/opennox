@@ -614,7 +614,7 @@ func initGameSession435CC0() error {
 	noxflags.SetGame(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if !isDedicatedServer {
-			legacy.Nox_xxx_netPlayerIncomingServ_4DDF60(server.HostPlayerIndex)
+			c.srv.ImportantPackets().ReceiveIncomingPlayer_4DDF60(c.Server, server.HostPlayerIndex, c.srv.sendMOTDToPlayer_4DD140)
 		}
 	} else {
 		c.SendClientEntry_43CB00()
@@ -675,12 +675,16 @@ func sendServerPlayerSave_41CC00(savePath string) {
 const serverMOTDSlot = 1
 
 func sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
+	noxServer.sendMOTDToPlayer_4DD140(playerIndex)
+}
+
+func (s *Server) sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
 	payload := legacy.ServerMOTDPayload_4464D0(serverMOTDSlot)
 	if len(payload) == 0 {
 		return
 	}
 	const act = server.NetXferMOTD
-	noxServer.NetXferSend(playerIndex, netxfer.Data{
+	s.NetXferSend(playerIndex, netxfer.Data{
 		Action: act,
 		Type:   server.NetXferMOTDType,
 		Data:   payload,
@@ -786,7 +790,7 @@ func (s *Server) loadFirstServerMap_4D17F0() error {
 	s.SetGameTickHandler_43DDF0(s.tickServer_4D2580)
 	s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	noxflags.SetGame(noxflags.GameInitialMapLoaded)
-	legacy.BroadcastGameSettings_4DEF00()
+	s.ImportantPackets().BroadcastGameSettings_4DEF00(s.MatchCountdownOverrideActive_40A300)
 	legacy.ClearServerSettingsDirty_40A690()
 	return nil
 }
@@ -818,7 +822,7 @@ func (s *Server) tickServer_4D2580() bool {
 		s.playReplayFrame_4D3580(replayPassConsole)
 	}
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
-		noxPerfmon.LogBandwidth(s.Server, s.NetStr)
+		noxPerfmon.LogBandwidth(s, s.NetStr)
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		s.tickRoundIntermission_4D2670(wolListingUpdatePending)

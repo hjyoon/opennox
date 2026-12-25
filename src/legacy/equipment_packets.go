@@ -32,6 +32,10 @@ func reportEquipmentCharges4D82B0(recipient int32, item *server.Object, current,
 }
 
 func reportEquipmentAppearance_4D82F0(recipient int32, item *server.Object) uintptr {
+	return importantQueue.reportEquipmentAppearance_4D82F0(recipient, item)
+}
+
+func (q *ImportantPacketQueue) reportEquipmentAppearance_4D82F0(recipient int32, item *server.Object) uintptr {
 	itemClass := item.Class()
 	isWeapon := itemClass.HasAny(equipmentWeaponClasses)
 	if !isWeapon && !itemClass.Has(object.ClassArmor) {
@@ -53,17 +57,25 @@ func reportEquipmentAppearance_4D82F0(recipient int32, item *server.Object) uint
 		if hasModifiers {
 			packet[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP)
 		}
-		equipmentTypeMask = equipmentWeaponFlags(item)
+		if q.world == nil {
+			equipmentTypeMask = equipmentWeaponFlags(item)
+		} else {
+			equipmentTypeMask = q.world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
+		}
 	} else {
 		packet[0] = byte(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP)
 		if hasModifiers {
 			packet[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_ARMOR_EQUIP)
 		}
-		equipmentTypeMask = equipmentArmorFlags(item)
+		if q.world == nil {
+			equipmentTypeMask = equipmentArmorFlags(item)
+		} else {
+			equipmentTypeMask = q.world.Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)
+		}
 	}
 	binary.LittleEndian.PutUint32(packet[equipmentAppearanceTypeMaskOffset:], equipmentTypeMask)
 	if !hasModifiers {
-		return uintptr(sendEquipmentPacket(recipient, packet[:equipmentAppearancePlainSize], 0))
+		return uintptr(q.enqueueImportantPacket_4E5030(recipient, packet[:equipmentAppearancePlainSize], nil, 0, server.ImportantPacketSequenced))
 	}
 	for slot, modifier := range modifierAttributes.Modifiers {
 		packet[equipmentAppearanceModifierOffset+slot] = 0xff
@@ -71,7 +83,7 @@ func reportEquipmentAppearance_4D82F0(recipient int32, item *server.Object) uint
 			packet[equipmentAppearanceModifierOffset+slot] = byte(modifier.Index())
 		}
 	}
-	return uintptr(sendEquipmentPacket(recipient, packet[:], 0))
+	return uintptr(q.enqueueImportantPacket_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced))
 }
 
 func reportEquipmentDequip4D84C0(recipient int32, item *server.Object) uintptr {

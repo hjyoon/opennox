@@ -17,21 +17,25 @@ func ReleaseDisconnectedPlayer_4DE7C0(playerIndex ntype.PlayerInd) {
 }
 
 func releaseDisconnectedPlayer_4DE7C0(playerIndex int32) {
-	game := GetServer()
+	ReleaseDisconnectedPlayerInWorld_4DE7C0(GetServer(), &importantQueue, ntype.PlayerInd(playerIndex))
+}
+
+func ReleaseDisconnectedPlayerInWorld_4DE7C0(game Server, important *ImportantPacketQueue, index ntype.PlayerInd) {
+	playerIndex := int32(index)
 	world := game.S()
 	departingPlayer := world.Players.ByInd(ntype.PlayerInd(playerIndex))
 	game.Nox_script_event_playerLeave(departingPlayer)
 	releaseDepartureResources_4DE7D0(departingPlayer, playerIndex)
-	announceAndRemoveDepartingPlayer_4DE927(game, world, departingPlayer, playerIndex)
+	announceAndRemoveDepartingPlayer_4DE927(game, world, important, departingPlayer, playerIndex)
 	world.ClearQuestPeerReports_4DE965(int(playerIndex))
 	updateMatchAfterDeparture_4DE99D(world)
 
-	clearImportantPacketRecipient_4E55F0(uint8(playerIndex))
-	resetImportantPlayerRate_4E4F40(playerIndex)
-	resetImportantPlayerCounter_4E4F30(playerIndex)
+	important.ClearRecipient_4E55F0(index)
+	important.ResetPlayerRate_4E4F40(index)
+	important.ResetPlayerCounter_4E4F30(index)
 	refreshWOLRulesAfterPlayerChange_4DE141()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		resumeQuestAfterDisconnect4DE7C0(world)
+		resumeQuestAfterDisconnect4DE7C0(game, world)
 	}
 }
 
@@ -58,10 +62,10 @@ func releaseDepartureResources_4DE7D0(departingPlayer *server.Player, playerInde
 	clearDisconnectedPlayerProtection4DE7C0(departingPlayer)
 }
 
-func announceAndRemoveDepartingPlayer_4DE927(game Server, world *server.Server, departingPlayer *server.Player, playerIndex int32) {
+func announceAndRemoveDepartingPlayer_4DE927(game Server, world *server.Server, important *ImportantPacketQueue, departingPlayer *server.Player, playerIndex int32) {
 	packet := [3]byte{byte(netmsg.MSG_PLAYER_QUIT)}
 	binary.LittleEndian.PutUint16(packet[1:], uint16(world.GetUnitNetCode(departingPlayer.PlayerUnit)))
-	QueueImportantPacket_4E5030(int(playerIndex)|server.ImportantExcludeRecipient, packet[:], nil, 0, server.ImportantPacketUnsequenced)
+	important.Queue_4E5030(int(playerIndex)|server.ImportantExcludeRecipient, packet[:], nil, 0, server.ImportantPacketUnsequenced)
 	game.DelayedDelete(departingPlayer.PlayerUnit)
 	departingPlayer.PlayerUnit = nil
 }
@@ -93,16 +97,16 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 	}
 }
 
-func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
+func resumeQuestAfterDisconnect4DE7C0(game Server, world *server.Server) {
 	switch {
 	case world.QuestAllPlayersExited4E9010() == 1:
-		GetServer().SwitchMap(questTransitionMapName_4E8E50())
+		game.SwitchMap(questTransitionMapName_4E8E50())
 	case questMaybeWarp4E8F60(world) == 1:
 		ResetAllQuestStats_4D60B0()
 		SetQuestRestoreQueued_4D76E0(1)
 		stage := questStageNative4E3CC0()
 		setQuestStageNative4E3CD0(Nox_server_questNextStageThreshold_4D74F0(stage) - 1)
-		GetServer().SwitchMap(questTransitionMapName_4E8E50())
+		game.SwitchMap(questTransitionMapName_4E8E50())
 	default:
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 			if unit.UpdateDataPlayer().QuestExit != nil {

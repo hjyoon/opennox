@@ -50,7 +50,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 	case netmsg.MSG_CLIENT_CLOSE_ACK:
 		s.NetXfer.PeerClosed(server.XferConn{Conn: s.NetStr.ConnByPlayerInd(playerIndex)})
 		s.MapSend.ReleasePlayerTransfer(playerIndex)
-		legacy.ReleaseDisconnectedPlayer_4DE7C0(playerIndex)
+		legacy.ReleaseDisconnectedPlayerInWorld_4DE7C0(s, s.ImportantPackets(), playerIndex)
 		return true
 	case netmsg.MSG_CODE37: // 0051CE77 refreshes the receive frame without a unit.
 		if player != nil {
@@ -165,7 +165,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		return 1, true
 	case netmsg.MSG_INCOMING_CLIENT:
 		s.Log.Info("incoming player", "ind", pl.Index(), "name", pl.Name())
-		legacy.Nox_xxx_netPlayerIncomingServ_4DDF60(pl.Index())
+		s.ImportantPackets().ReceiveIncomingPlayer_4DDF60(s.Server, pl.Index(), s.sendMOTDToPlayer_4DD140)
 		return 1, true
 	case netmsg.MSG_OUTGOING_CLIENT:
 		s.Log.Info("outgoing player", "ind", pl.Index(), "name", pl.Name())
@@ -173,7 +173,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		return 1, true
 	case netmsg.MSG_REQUEST_TIMER_STATUS:
 		// GAME.EXE 0051C279 (PE32 file offset 0x11C279) replies to the requesting player.
-		sendMatchTimerStatus_4D8F50(pli, legacy.MatchTimerEnabled_40A220())
+		s.sendMatchTimerStatus_4D8F50(pli, legacy.MatchTimerEnabled_40A220())
 		return 1, true
 	case netmsg.MSG_NEW_ALIAS:
 		if len(data) < server.NetworkNewAliasPacketSize51BAD0 {
@@ -245,7 +245,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		handleRemoteConsoleCommand_443E90(pl, data[1], alloc.GoString16B(wtext))
 		return 5 + 2*sz, true
 	case netmsg.MSG_IMPORTANT_ACK:
-		return acknowledgeClientImportantFrame_51BC7C(data, pl, packetUpdate)
+		return s.acknowledgeClientImportantFrame_51BC7C(data, pl, packetUpdate)
 	case netmsg.MSG_REQUEST_MAP:
 		s.beginRequestedMapTransfer_51C545(pl)
 		return 1, true
@@ -288,7 +288,7 @@ func (s *Server) finishRemoteMapLoad_51C7BA(player *server.Player) {
 
 // GAME.EXE PE32 0x11BC7C reloads the player from the cached update record
 // for this opcode. A cleared update record uses the admitted datagram player.
-func acknowledgeClientImportantFrame_51BC7C(packet []byte, datagramPlayer *server.Player, packetUpdate *server.PlayerUpdateData) (int, bool) {
+func (s *Server) acknowledgeClientImportantFrame_51BC7C(packet []byte, datagramPlayer *server.Player, packetUpdate *server.PlayerUpdateData) (int, bool) {
 	if len(packet) < importantAcknowledgmentPacketSize_48FA66 {
 		return 0, false
 	}
@@ -297,6 +297,6 @@ func acknowledgeClientImportantFrame_51BC7C(packet []byte, datagramPlayer *serve
 		player = packetUpdate.Player
 	}
 	frame := binary.LittleEndian.Uint32(packet[1:])
-	legacy.Nox_net_importantACK_4E55A0(player.PlayerIndex(), frame)
+	s.ImportantPackets().AcknowledgeFrame_4E55A0(player.PlayerIndex(), frame)
 	return importantAcknowledgmentPacketSize_48FA66, true
 }

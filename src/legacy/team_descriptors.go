@@ -57,13 +57,17 @@ func writeTeamDescriptor(packet []byte, header [teamDescriptorHeaderSize]byte, t
 
 // GAME.EXE 004197C0 (PE32 file offset 0x197C0) sends one team description to a recipient.
 func sendTeamDescriptor_4197C0(team *server.Team, recipient int32) {
+	importantQueue.sendTeamDescriptor_4197C0(team, recipient)
+}
+
+func (q *ImportantPacketQueue) sendTeamDescriptor_4197C0(team *server.Team, recipient int32) {
 	header, size := teamDescriptorHeader(team, func() bool {
 		return noxflags.HasGame(noxflags.GameModeCoopTeam)
 	})
 	var storage [teamDescriptorHeaderSize + 2*255]byte
 	packet := storage[:size]
 	writeTeamDescriptor(packet, header, team)
-	Nox_xxx_netSendPacket_4E5030(int(recipient), packet, nil, 1, 1)
+	q.enqueueImportantPacket_4E5030(recipient, packet, nil, 1, server.ImportantPacketSequenced)
 }
 
 // GAME.EXE 004198A0 (PE32 file offset 0x198A0) packs one team membership announcement.

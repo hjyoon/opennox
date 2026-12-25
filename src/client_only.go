@@ -94,7 +94,7 @@ func processClientNetworkFrame_43CCA0() {
 		c.Conn.SendClientPing_552E70()
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		legacy.FlushImportantPackets_4E5770(server.HostPlayerIndex, int(netlist.Kind0))
+		s.ImportantPackets().Flush_4E5770(server.HostPlayerIndex, int(netlist.Kind0))
 	}
 	s.flushQueuedGamePackets_40EE10(c.Conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	s.NetStr.MaybeSendReliable()

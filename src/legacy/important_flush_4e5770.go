@@ -12,13 +12,13 @@ import (
 
 const importantSequenceHeaderSize_4E599E = 4
 
-func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
-	rates := &importantQueue.rateControls
+func (q *ImportantPacketQueue) flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
+	rates := &q.rateControls
 	if int(playerIndex) >= len(rates) {
 		return
 	}
-	player := importantPlayerByIndHook(ntype.PlayerInd(playerIndex))
-	if player != nil && importantGameHostHook() && player.StatusFlags&server.PlayerStatusMapReady == 0 {
+	player := q.playerByIndex(ntype.PlayerInd(playerIndex))
+	if player != nil && q.isGameHost() && player.StatusFlags&server.PlayerStatusMapReady == 0 {
 		return
 	}
 
@@ -27,7 +27,7 @@ func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
 	var resent int
 	headerPending := true
 	var prev *importantPacket
-	for packet := importantQueue.last; packet != nil; packet = prev {
+	for packet := q.last; packet != nil; packet = prev {
 		prev = packet.prev
 		related := packet.relatedObject
 		if related != nil && related.Flags().Has(object.FlagDestroyed) {
@@ -39,8 +39,8 @@ func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
 			continue
 		}
 		if (related != nil && related.KnownPlayerMask&clientMask == 0) ||
-			(packet.removeIfDisconnected != 0 && importantRecipientMaskC()&clientMask == 0) {
-			acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
+			(packet.removeIfDisconnected != 0 && q.RecipientMask_85B404()&clientMask == 0) {
+			q.acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
 			return
 		}
 
@@ -61,10 +61,10 @@ func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
 			header := [5]byte{byte(netmsg.MSG_IMPORTANT)}
 			length := 1
 			if messageKind == int32(netlist.Kind0) || playerIndex == server.HostPlayerIndex {
-				binary.LittleEndian.PutUint32(header[1:], gameFrame())
+				binary.LittleEndian.PutUint32(header[1:], q.frame())
 				length = len(header)
 			}
-			if !importantNetSendHook(playerIndex, int(messageKind), header[:length]) {
+			if !q.send(playerIndex, int(messageKind), header[:length]) {
 				return
 			}
 			headerPending = false
@@ -73,30 +73,34 @@ func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
 		size := int(packet.payloadSize)
 		payload := packet.payload[:size]
 		if packet.sequenceMode != server.ImportantPacketUnsequenced {
-			scratch := &importantQueue.sequenceBuffer
+			scratch := &q.sequenceBuffer
 			scratch[0] = byte(netmsg.MSG_SEQ_IMPORTANT)
 			binary.LittleEndian.PutUint16(scratch[1:], packet.sequence[playerIndex])
 			scratch[3] = byte(size)
 			copy(scratch[importantSequenceHeaderSize_4E599E:], payload)
 			payload = scratch[:importantSequenceHeaderSize_4E599E+size]
 		}
-		if importantNetSendHook(playerIndex, int(messageKind), payload) {
+		if q.send(playerIndex, int(messageKind), payload) {
 			packet.sentMask |= clientMask
-			updateRate := importantRateGetHook()
+			updateRate := q.resendUpdateRate()
 			interval := uint32(rate.resendInterval)
-			packet.retryDelay[playerIndex] = uint8((gameFPS() * interval) / updateRate)
-			packet.lastSendFrame[playerIndex] = gameFrame()
-			if importantReplayReadHook() {
-				acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
+			packet.retryDelay[playerIndex] = uint8((q.tickRate() * interval) / updateRate)
+			packet.lastSendFrame[playerIndex] = q.frame()
+			if q.isReplayRead() {
+				q.acknowledgeImportantPacket(clientMask, packet, int32(playerIndex))
 			}
 		}
 	}
 
-	if importantGameHostHook() {
-		frame := gameFrame()
+	if q.isGameHost() {
+		frame := q.frame()
 		interval := uint32(rate.resendInterval)
-		if frame%(gameFPS()*interval) == 0 {
-			importantRateAdjustHook(playerIndex)
+		if frame%(q.tickRate()*interval) == 0 {
+			q.adjustRateAfterFlush(playerIndex)
 		}
 	}
+}
+
+func flushImportantPackets_4E5770(playerIndex uint8, messageKind int32) {
+	importantQueue.flushImportantPackets_4E5770(playerIndex, messageKind)
 }

@@ -9,16 +9,16 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func importantRecipientExclusion_4E5035(recipient int32) (excludesPlayer, noRecipients bool) {
+func (q *ImportantPacketQueue) importantRecipientExclusion_4E5035(recipient int32) (excludesPlayer, noRecipients bool) {
 	excludesPlayer = recipient != server.ImportantBroadcastRecipient && recipient&server.ImportantExcludeRecipient != 0
-	return excludesPlayer, excludesPlayer && importantRecipientMaskC()&^(1<<(uint32(recipient)&31)) == 0
+	return excludesPlayer, excludesPlayer && q.RecipientMask_85B404()&^(1<<(uint32(recipient)&31)) == 0
 }
 
-func enqueueImportantPacket_4E5030(
+func (q *ImportantPacketQueue) enqueueImportantPacket_4E5030(
 	recipient int32, payload []byte,
 	relatedObject *server.Object, removeIfDisconnected int32, sequenceMode uint8,
 ) int32 {
-	excludesPlayer, noRecipients := importantRecipientExclusion_4E5035(recipient)
+	excludesPlayer, noRecipients := q.importantRecipientExclusion_4E5035(recipient)
 	if noRecipients {
 		return 1
 	}
@@ -30,7 +30,7 @@ func enqueueImportantPacket_4E5030(
 		return 0
 	}
 
-	pool := alloc.AsClassT[importantPacket](importantAllocClassC())
+	pool := alloc.AsClassT[importantPacket](q.pool)
 	if pool.Class == nil {
 		capacity := 256
 		if noxflags.HasGame(noxflags.GameModeCoop) {
@@ -38,20 +38,20 @@ func enqueueImportantPacket_4E5030(
 		} else if noxflags.HasGame(noxflags.GameHost) {
 			capacity = 3072
 		}
-		setImportantCapacityC(uint32(capacity))
+		q.capacity = uint32(capacity)
 		if noxflags.HasGame(noxflags.GameModeCoop) {
 			pool = alloc.NewDynamicClassT("importantClass", importantPacket{}, capacity)
 		} else {
 			pool = alloc.NewClassT("importantClass", importantPacket{}, capacity)
 		}
-		setImportantAllocClassC(pool.UPtr())
+		q.setPool(pool.UPtr())
 	}
 	packet := pool.NewObject()
 	if packet == nil {
-		if recoverImportantPacketQueueSpace_4E52B0() != 1 {
+		if q.recoverImportantPacketQueueSpace_4E52B0() != 1 {
 			return 0
 		}
-		pool = alloc.AsClassT[importantPacket](importantAllocClassC())
+		pool = alloc.AsClassT[importantPacket](q.pool)
 		packet = pool.NewObject()
 		if packet == nil {
 			return 0
@@ -67,13 +67,13 @@ func enqueueImportantPacket_4E5030(
 	packet.sentMask = 0
 	packet.acknowledgedMask = 0
 	packet.resendCount = 0
-	packet.recipientMask = uint32(importantRecipientMaskC())
+	packet.recipientMask = q.RecipientMask_85B404()
 	clear(packet.lastSendFrame[:])
-	packet.createdFrame = uint32(gameFrame())
+	packet.createdFrame = q.frame()
 	clear(packet.sequence[:])
 
 	if packet.sequenceMode != server.ImportantPacketUnsequenced {
-		counters := &importantQueue.sendCounters
+		counters := &q.sendCounters
 		if recipient != server.ImportantBroadcastRecipient && !excludesPlayer {
 			packet.sequence[recipient] = counters[recipient]
 			counters[recipient]++
@@ -91,25 +91,25 @@ func enqueueImportantPacket_4E5030(
 		}
 	}
 
-	first := importantQueue.first
+	first := q.first
 	setImportantPrev(packet, nil)
 	setImportantNext(packet, first)
 	if first == nil {
-		setImportantLast(packet)
+		q.setLast(packet)
 	} else {
 		setImportantPrev(first, packet)
 	}
-	setImportantFirst(packet)
+	q.setFirst(packet)
 	return 1
 }
 
-func recoverImportantPacketQueueSpace_4E52B0() int32 {
+func (q *ImportantPacketQueue) recoverImportantPacketQueueSpace_4E52B0() int32 {
 	var oldest *importantPacket
 	oldestFrame := uint32(999999999)
 	var playerCounts [len(importantPacket{}.sequence)]uint16
 	kickIndex := -1
 	var mostPackets uint16
-	for packet := importantQueue.first; packet != nil; packet = packet.next {
+	for packet := q.first; packet != nil; packet = packet.next {
 		if index := uint8(packet.recipient); index < uint8(len(playerCounts)-1) {
 			playerCounts[index]++
 			if playerCounts[index] > mostPackets {
@@ -121,72 +121,72 @@ func recoverImportantPacketQueueSpace_4E52B0() int32 {
 		}
 	}
 	if kickIndex != -1 {
-		kickPlayerDueToRate(int32(kickIndex))
+		q.kickPlayerDueToRate(int32(kickIndex))
 	}
 	if oldest == nil {
 		return 0
 	}
 	// The kick can acknowledge and free the same packet selected for eviction.
-	if pool := alloc.AsClass(importantAllocClassC()); pool.HasActiveObject(unsafe.Pointer(oldest)) {
-		removeImportantPacket(oldest)
+	if pool := alloc.AsClass(q.pool); pool.HasActiveObject(unsafe.Pointer(oldest)) {
+		q.removeImportantPacket(oldest)
 	}
 	return 1
 }
 
-func replaceQueuedImportantPacket_4E5450(
+func (q *ImportantPacketQueue) replaceQueuedImportantPacket_4E5450(
 	recipient int32, payload []byte,
 	related *server.Object, removeIfDisconnected int32,
 ) int32 {
 	if len(payload) == 0 {
 		return 0
 	}
-	supersedeImportantPackets_4E5460(recipient, payload[0])
-	return enqueueImportantPacket_4E5030(recipient, payload, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
+	q.supersedeImportantPackets_4E5460(recipient, payload[0])
+	return q.enqueueImportantPacket_4E5030(recipient, payload, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
 }
 
-func supersedeImportantPackets_4E5460(recipient int32, opcode byte) {
-	for packet := importantQueue.first; packet != nil; {
+func (q *ImportantPacketQueue) supersedeImportantPackets_4E5460(recipient int32, opcode byte) {
+	for packet := q.first; packet != nil; {
 		next := packet.next
 		if opcode == packet.payload[0] {
 			if recipient == server.ImportantBroadcastRecipient || recipient&server.ImportantExcludeRecipient != 0 {
-				removeImportantPacket(packet)
+				q.removeImportantPacket(packet)
 			} else {
 				mask := uint32(1) << (uint32(recipient) & 31)
-				acknowledgeImportantPacket(mask, packet, recipient)
+				q.acknowledgeImportantPacket(mask, packet, recipient)
 			}
 		}
 		packet = next
 	}
 }
 
-func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
-	rates := &importantQueue.rateControls
+func (q *ImportantPacketQueue) adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
+	rates := &q.rateControls
 	if int(playerIndex) >= len(rates) {
 		return 0
 	}
 	clientMask := uint32(1) << playerIndex
 	var pending int32
-	importantPlayerByIndHook(ntype.PlayerInd(playerIndex))
-	for packet := importantQueue.last; packet != nil; packet = packet.prev {
+	q.playerByIndex(ntype.PlayerInd(playerIndex))
+	for packet := q.last; packet != nil; packet = packet.prev {
 		if packet.acknowledgedMask&clientMask == 0 && packet.targetsPlayer(playerIndex) {
 			pending++
 		}
 	}
 
 	rate := &rates[playerIndex]
-	if importantRateGetHook() != uint32(rate.updateRate) {
-		rate.updateRate = uint8(importantRateGetHook())
+	if q.resendUpdateRate() != uint32(rate.updateRate) {
+		rate.updateRate = uint8(q.resendUpdateRate())
 	}
 	if pending > int32(rate.threshold) {
 		rate.resendInterval++
 		if rate.resendInterval > 5 {
 			if rate.resendsPerUpdate == 2 {
-				kickPlayerDueToRate(int32(playerIndex))
+				q.kickPlayerDueToRate(int32(playerIndex))
 			}
 			rate.resendInterval = 5
 			rate.resendsPerUpdate = 2
 		}
-		rate.updateRate = uint8(importantRateGetHook())
+		rate.updateRate = uint8(q.resendUpdateRate())
 	} else if lower := int32(rate.lowerThreshold); lower > 0 && pending < lower {
 		if rate.resendsPerUpdate == 2 {
 			rate.resendsPerUpdate = 1
@@ -197,11 +197,43 @@ func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
 			}
 		}
 	}
-	return uint32(updateImportantRateControl_4E4E50(int32(playerIndex)))
+	return uint32(q.updateImportantRateControl_4E4E50(int32(playerIndex)))
+}
+
+func importantRecipientExclusion_4E5035(recipient int32) (bool, bool) {
+	return importantQueue.importantRecipientExclusion_4E5035(recipient)
+}
+
+func enqueueImportantPacket_4E5030(recipient int32, payload []byte, related *server.Object, removeIfDisconnected int32, sequenceMode uint8) int32 {
+	return importantQueue.enqueueImportantPacket_4E5030(recipient, payload, related, removeIfDisconnected, sequenceMode)
+}
+
+func recoverImportantPacketQueueSpace_4E52B0() int32 {
+	return importantQueue.recoverImportantPacketQueueSpace_4E52B0()
+}
+
+func (q *ImportantPacketQueue) Replace_4E5450(recipient int, payload []byte, related *server.Object, removeIfDisconnected int) int {
+	return int(q.replaceQueuedImportantPacket_4E5450(int32(recipient), payload, related, int32(removeIfDisconnected)))
+}
+
+func replaceQueuedImportantPacket_4E5450(recipient int32, payload []byte, related *server.Object, removeIfDisconnected int32) int32 {
+	return importantQueue.replaceQueuedImportantPacket_4E5450(recipient, payload, related, removeIfDisconnected)
+}
+
+func supersedeImportantPackets_4E5460(recipient int32, opcode byte) {
+	importantQueue.supersedeImportantPackets_4E5460(recipient, opcode)
+}
+
+func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
+	return importantQueue.adjustImportantResendRate_4E5670(playerIndex)
 }
 
 func QueueImportantPacket_4E5030(recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected, sequenceMode int) int {
-	return int(enqueueImportantPacket_4E5030(
+	return importantQueue.Queue_4E5030(recipient, packet, relatedObject, removeIfDisconnected, sequenceMode)
+}
+
+func (q *ImportantPacketQueue) Queue_4E5030(recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected, sequenceMode int) int {
+	return int(q.enqueueImportantPacket_4E5030(
 		int32(recipient), packet, relatedObject, int32(removeIfDisconnected), uint8(sequenceMode),
 	))
 }
@@ -212,7 +244,11 @@ func Nox_xxx_netSendPacket_4E5030(recipient int, packet []byte, relatedObject *s
 }
 
 func FlushImportantPackets_4E5770(playerIndex byte, messageKind int) {
-	flushImportantPackets_4E5770(playerIndex, int32(messageKind))
+	importantQueue.Flush_4E5770(playerIndex, messageKind)
+}
+
+func (q *ImportantPacketQueue) Flush_4E5770(playerIndex byte, messageKind int) {
+	q.flushImportantPackets_4E5770(playerIndex, int32(messageKind))
 }
 
 // Deprecated: Use FlushImportantPackets_4E5770.

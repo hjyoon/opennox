@@ -16,7 +16,7 @@ func (s *Server) PlayerObjectSendRuntimeNative518C30() server.PlayerObjectSendRu
 	}
 	return server.PlayerObjectSendRuntime518C30{
 		ServerFrame:       s.Frame,
-		ReportHealthDelta: legacy.PlayerSendHealthDeltaNative4D8760,
+		ReportHealthDelta: s.reportHealthDelta_4D8760,
 		ReportSelf:        s.playerReportSelfNative4D9900,
 		WireObjectCode:    func(unit *server.Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
 		ConvertCoordinate: legacy.PlayerSendFloatToIntNative419A70,

@@ -74,7 +74,7 @@ func (s *Server) PlayerPrint(p *Player, text string) {
 }
 
 func (s *Server) PlayerBlind(p *Player, blind bool) {
-	legacy.Nox_xxx_netMsgFadeBeginPlayer(p.Index(), bool2int(!blind), 0)
+	s.ImportantPackets().SendFadeBeginPlayer(int32(p.Index()), !blind, false)
 }
 
 func (s *Server) PlayerCinema(p *Player, v bool) {
@@ -88,7 +88,7 @@ func (s *Server) PlayerDisconnect(player *server.Player, reason int) {
 		return
 	}
 	s.preparePlayerDeparture_4DE530(player.PlayerIndex(), int8(reason))
-	legacy.ReleaseDisconnectedPlayer_4DE7C0(player.PlayerIndex())
+	legacy.ReleaseDisconnectedPlayerInWorld_4DE7C0(s, s.ImportantPackets(), player.PlayerIndex())
 	s.SendPlayerServerClose_4DEC50(player.PlayerIndex())
 }
 
@@ -274,8 +274,9 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	}
 	settings := getServerSettings()
 	s.NetList.ResetByInd(playerIndex, netlist.Kind1)
-	legacy.Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex)
-	legacy.ResetImportantPlayerCounter_4E4F30(playerIndex)
+	important := s.ImportantPackets()
+	important.ResetPlayerRate_4E4F40(playerIndex)
+	important.ResetPlayerCounter_4E4F30(playerIndex)
 
 	var playerType string
 	if opts.Info.IsFemale() {
@@ -536,7 +537,8 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 		packet := [1]byte{byte(netmsg.MSG_KICK_NOTIFICATION)}
 		s.NetStr.ConnByPlayerInd(playerIndex).SendReliable(packet[:])
 	}
-	legacy.ClearImportantPacketRecipient_4E55F0(playerIndex)
+	important := s.ImportantPackets()
+	important.ClearRecipient_4E55F0(playerIndex)
 	if departingPlayer != nil {
 		if departingPlayer.PlayerUnit != nil {
 			legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(departingPlayer.PlayerUnit)
@@ -548,7 +550,7 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 		}
 		departingPlayer.DeathCount = 0
 		departingPlayer.Score = 0
-		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << playerIndex
+		important.SetRecipientMask_85B404(important.RecipientMask_85B404() &^ (uint32(1) << playerIndex))
 		departingPlayer.JoinPhase = server.PlayerJoinPending
 		legacy.Nox_xxx_playerUnsetStatus_417530(departingPlayer, server.PlayerStatusMapReady)
 	}

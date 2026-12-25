@@ -109,8 +109,12 @@ func Nox_game_sendQuestStage_4D6960(recipient ntype.PlayerInd) {
 }
 
 func sendQuestStartNotice(recipient int32) int32 {
+	return importantQueue.SendQuestStartNotice_4D9CF0(recipient)
+}
+
+func (q *ImportantPacketQueue) SendQuestStartNotice_4D9CF0(recipient int32) int32 {
 	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 0}
-	return enqueueImportantPacket_4E5030(recipient, packet[:], nil, 1, server.ImportantPacketSequenced)
+	return q.enqueueImportantPacket_4E5030(recipient, packet[:], nil, 1, server.ImportantPacketSequenced)
 }
 
 func SendQuestStartNotice_4D9CF0(recipient int) {

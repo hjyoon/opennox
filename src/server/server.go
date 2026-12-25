@@ -191,9 +191,11 @@ type Server struct {
 	CurrentMapFilename_409B30 func() string
 	// NetSendPacketXxx installs the legacy queue implementation for GAME.EXE 004E5030.
 	NetSendPacketXxx func(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected, sequenceMode int) int
-	ClientConn       func() *netstr.Client
-	ObjectByNetCode  func(code int) *Object
-	NetXferLocal     func(data netxfer.Data)
+	// ReplaceImportantPacket_4E5450 supersedes earlier reports of the same opcode for the recipient.
+	ReplaceImportantPacket_4E5450 func(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected int) int
+	ClientConn                    func() *netstr.Client
+	ObjectByNetCode               func(code int) *Object
+	NetXferLocal                  func(data netxfer.Data)
 }
 
 func (s *Server) Close() {

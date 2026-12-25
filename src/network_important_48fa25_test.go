@@ -71,13 +71,13 @@ func TestClientImportantAcknowledgmentReloadsPlayer_51BC7C(t *testing.T) {
 		t.Fatal("could not queue important packet")
 	}
 	packet := []byte{byte(netmsg.MSG_IMPORTANT_ACK), 0, 0, 0, 0}
-	if size, ok := acknowledgeClientImportantFrame_51BC7C(packet[:4], datagramPlayer, update); size != 0 || ok {
+	if size, ok := noxServer.acknowledgeClientImportantFrame_51BC7C(packet[:4], datagramPlayer, update); size != 0 || ok {
 		t.Fatalf("short packet consumed %d bytes, accepted = %t", size, ok)
 	}
 	if got := related.KnownPlayerMask; got != 1<<oldSlot|1<<newSlot {
 		t.Fatalf("short packet cleared recipient mask bits: %x", got)
 	}
-	if size, ok := acknowledgeClientImportantFrame_51BC7C(packet, datagramPlayer, update); size != 5 || !ok {
+	if size, ok := noxServer.acknowledgeClientImportantFrame_51BC7C(packet, datagramPlayer, update); size != 5 || !ok {
 		t.Fatalf("acknowledgment consumed %d bytes, accepted = %t", size, ok)
 	}
 	if got := related.KnownPlayerMask; got != 1<<oldSlot {

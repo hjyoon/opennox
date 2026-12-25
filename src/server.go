@@ -72,7 +72,12 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
 	s.Server.CurrentMapFilename_409B30 = s.currentMapFilename_409B30
-	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
+	s.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, removeIfDisconnected, sequenceMode int) int {
+		return s.ImportantPackets().Queue_4E5030(recipient, packet, related, removeIfDisconnected, sequenceMode)
+	}
+	s.ReplaceImportantPacket_4E5450 = func(recipient int, packet []byte, related *server.Object, removeIfDisconnected int) int {
+		return s.ImportantPackets().Replace_4E5450(recipient, packet, related, removeIfDisconnected)
+	}
 	s.NetStr.OnDiscover = buildDiscoveryReply_552A80
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
 	s.NetStr.GetMaxPlayers = func() int {
@@ -125,6 +130,7 @@ type Server struct {
 	characterSaveGeneration        [common.MaxPlayers]uint64
 	localHostInputBuffer           *netlist.PacketBuffer
 	frameClock                     gameFrameClock
+	ownedImportantPackets          legacy.ImportantPacketQueue
 
 	configUnbind []func()
 
@@ -140,11 +146,19 @@ func (s *Server) Close() {
 	s.configUnbind = nil
 	legacy.FreeMapStagingInWorld_503F40(s.Server)
 	legacy.ReleaseMapgenScriptWorkspace_4D3C30(s.Server)
+	s.ownedImportantPackets.ReleaseOwned()
 	s.Server.Close()
 }
 
 func (s *Server) S() *server.Server {
 	return s.Server
+}
+
+func (s *Server) ImportantPackets() *legacy.ImportantPacketQueue {
+	if s == nil {
+		return legacy.ImportantPacketsForWorld(nil, nil)
+	}
+	return legacy.ImportantPacketsForWorld(s.Server, &s.ownedImportantPackets)
 }
 
 func (s *Server) mapTransitionPending() bool {
@@ -479,7 +493,7 @@ func (s *Server) tickPlayerConnections_4DEC80() error {
 			s.queuePlayerWorldUpdates_518EE0(player.PlayerUnit)
 		}
 		if player.PlayerUnit == s.Players.HostUnit() {
-			legacy.FlushImportantPackets_4E5770(byte(player.Index()), int(netlist.Kind1))
+			s.ImportantPackets().Flush_4E5770(byte(player.Index()), int(netlist.Kind1))
 		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 			s.NetStr.ByPlayer(player).FlushAndPoll()
 		}
@@ -638,7 +652,8 @@ func (s *Server) updateObjectForNearbyPlayer_5193B0(worldObject, recipientUnit *
 func (s *Server) startServerSession_4D1660() error {
 	gameLog.Println("new server session")
 	legacy.ResetServerSessionLatch_4D15C0()
-	legacy.SetImportantRecipientMask_85B404(uint32(1) << server.HostPlayerIndex)
+	important := s.ImportantPackets()
+	important.SetRecipientMask_85B404(uint32(1) << server.HostPlayerIndex)
 	s.Players.SetHost(nil, nil)
 	legacy.ClearQuestPlayerState_4D7B40()
 	legacy.SetWOLReconnectExpired_41E4B0(0)
@@ -646,8 +661,8 @@ func (s *Server) startServerSession_4D1660() error {
 	legacy.InitPlayerProtection_56F1C0()
 	s.Players.ResetAll()
 	s.NetList.ResetAll()
-	legacy.ResetImportantRateControls_4E4EF0()
-	legacy.ResetImportantSendCounters_4E4ED0()
+	important.ResetRates_4E4EF0()
+	important.ResetSendCounters_4E4ED0()
 	s.Audio.Init(s.Server)
 	s.Audio.SetMonsterHearing(s.ai.enqueueMonsterSound_50CD40)
 	if err := s.loadServerThings_4E2B60(); err != nil {
@@ -737,7 +752,7 @@ func (s *Server) closeServerSession_4D3200() {
 	legacy.FreePrivatePlayerRecords_4259F0()
 	s.resetServerMapState_4D12E0(legacy.MapCleanupDiscardPlayerState)
 	s.resetLocalGameSettings_40A380()
-	legacy.ResetImportantPacketQueue_4E4DE0()
+	s.ImportantPackets().Reset_4E4DE0()
 	s.Map.Debug.Reset()
 	s.MapGroups.Free()
 	s.springs.Reset()
@@ -1279,5 +1294,5 @@ func (s *Server) clearDepartingMapServices_4D14DD() {
 	legacy.ResetItemRespawnRegistry_4EC5B0()
 	s.S().TradeReset50E360()
 	s.S().MonsterSpawnReset50D7E0()
-	legacy.PurgeImportantObjectPackets_4E4F80()
+	s.ImportantPackets().PurgeObjectPackets_4E4F80()
 }

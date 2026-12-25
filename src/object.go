@@ -133,7 +133,7 @@ func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
 	worldObject.ObjFlags &^= object.FlagActive
 	s.retargetObserversWatchingObject_4E60A0(worldObject)
 	if !noxflags.HasGame(noxflags.GameMapCleanup) {
-		legacy.Nox_xxx_netReportDestroyObject_5289D0(worldObject)
+		s.ImportantPackets().ReportDestroyObject_5289D0(s.Server, worldObject)
 	}
 	legacy.RemoveUnitCollision_511810(worldObject)
 	worldObject.SetOwner(nil)

@@ -36,5 +36,8 @@ func netReportManaNative(s *server.Server, recipient int, unit *server.Object, i
 		packet[0] = byte(netmsg.MSG_REPORT_TOTAL_MANA)
 		binary.LittleEndian.PutUint16(packet[5:], update.ManaMax)
 	}
+	if s.ReplaceImportantPacket_4E5450 != nil {
+		return s.ReplaceImportantPacket_4E5450(recipient, packet[:length], nil, 1), true
+	}
 	return int(replaceQueuedImportantPacket_4E5450(int32(recipient), packet[:length], nil, 1)), true
 }

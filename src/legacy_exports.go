@@ -99,7 +99,6 @@ func init() {
 	legacy.Nox_mapToGameFlags = mapTypeFlagsToGameFlags_4CFF50
 	legacy.MatchTimerExpired_40A1A0 = matchTimerExpired_40A1A0
 	legacy.PlatformTicks = platformTicks
-	legacy.Nox_ticks_reset_416D40 = nox_ticks_reset_416D40
 	legacy.Nox_xxx_spellAwardAll1_4EFD80 = awardAllBeastGuides_4EFD80
 	legacy.Nox_xxx_spellAwardAll2_4EFC80 = awardAllSpells_4EFC80
 	legacy.Nox_xxx_spellAwardAll3_4EFE10 = awardAllWarriorAbilities_4EFE10

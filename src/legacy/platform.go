@@ -15,4 +15,4 @@ func nox_platform_srand(seed C.uint) { legacyCRTSeedRand(uint32(seed)) }
 func nox_platform_get_ticks() C.uint { return C.uint(PlatformTicks()) }
 
 //export nox_ticks_reset_416D40
-func nox_ticks_reset_416D40() { Nox_ticks_reset_416D40() }
+func nox_ticks_reset_416D40() { GetServer().ResetFrameClock_416D40() }

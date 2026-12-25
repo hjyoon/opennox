@@ -124,6 +124,7 @@ type Server struct {
 	gameBallStartType_6552BC       uint32
 	characterSaveGeneration        [common.MaxPlayers]uint64
 	localHostInputBuffer           *netlist.PacketBuffer
+	frameClock                     gameFrameClock
 
 	configUnbind []func()
 

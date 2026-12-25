@@ -23,24 +23,24 @@ func (s *savedMapActivatorSpy) ActResolveObjs() { s.passes++ }
 
 type savedMapRestoreFixture struct {
 	Server
-	world  *server.Server
-	script savedMapActivatorSpy
+	world       *server.Server
+	script      savedMapActivatorSpy
+	clockResets int
 }
 
-func (s *savedMapRestoreFixture) S() *server.Server     { return s.world }
-func (s *savedMapRestoreFixture) NoxScriptC() NoxScript { return &s.script }
+func (s *savedMapRestoreFixture) S() *server.Server       { return s.world }
+func (s *savedMapRestoreFixture) NoxScriptC() NoxScript   { return &s.script }
+func (s *savedMapRestoreFixture) ResetFrameClock_416D40() { s.clockResets++ }
 
 func TestSavedMapObjectRestoreRequiresExactFlag(t *testing.T) {
 	active, owner := mapItemFlagTestWorlds(t)
-	previousRestore, previousClock := activeSoloMapRestore, Nox_ticks_reset_416D40
+	previousRestore := activeSoloMapRestore
 	t.Cleanup(func() {
-		activeSoloMapRestore, Nox_ticks_reset_416D40 = previousRestore, previousClock
+		activeSoloMapRestore = previousRestore
 	})
 	activeRestore, state := SoloMapRestoreInWorld(active), SoloMapRestoreInWorld(owner)
 	activeRestore.Pending_751F44 = 1
 	owner.Players.ResetInd(server.HostPlayerIndex).PlayerUnit = new(server.Object)
-	clockResets := 0
-	Nox_ticks_reset_416D40 = func() { clockResets++ }
 	for _, flag := range []int32{0, 1, 2, -1, -2147483648} {
 		world := &savedMapRestoreFixture{world: owner}
 		state.Pending_751F44, state.CleanupMigratingCreatures_751F6C = flag, 1
@@ -48,12 +48,12 @@ func TestSavedMapObjectRestoreRequiresExactFlag(t *testing.T) {
 		if world.script.passes != bool2int(flag == 1) {
 			t.Errorf("restore flag %d ran %d object-link passes", flag, world.script.passes)
 		}
+		if world.clockResets != 1 {
+			t.Errorf("restore flag %d reset its clock %d times", flag, world.clockResets)
+		}
 		if state.Pending_751F44 != 0 || state.CleanupMigratingCreatures_751F6C != 0 || activeRestore.Pending_751F44 != 1 {
 			t.Errorf("restore flag %d left the wrong states: %+v active / %+v owner", flag, *activeRestore, *state)
 		}
-	}
-	if clockResets != 5 {
-		t.Errorf("clock reset %d times, want 5", clockResets)
 	}
 }
 

@@ -30,12 +30,10 @@ func frameLimitTestClient(t *testing.T) (*Client, *frameLimitTestClock) {
 	consoleCommandTestFlags(t)
 	previousServer, previousPlatform := noxServer, platform.Get()
 	previousEnabled := useFrameLimit
-	previousTicks, previousFrame := nox_gameTicks_371764, nox_gameFrame_371772
 	t.Cleanup(func() {
 		noxServer = previousServer
 		platform.Set(previousPlatform)
 		useFrameLimit = previousEnabled
-		nox_gameTicks_371764, nox_gameFrame_371772 = previousTicks, previousFrame
 	})
 	p := &frameLimitTestClock{Platform: previousPlatform, now: 9 * time.Second}
 	platform.Set(p)
@@ -43,15 +41,15 @@ func frameLimitTestClient(t *testing.T) (*Client, *frameLimitTestClock) {
 	s.SetFrame(480)
 	noxServer = s
 	useFrameLimit = true
-	nox_gameFrame_371772 = s.Frame()
-	nox_gameTicks_371764 = platformTicks() - 500
+	s.frameClock.anchorFrame_62F1D0 = s.Frame()
+	s.frameClock.anchorMillis_62F1C8 = platformTicks() - 500
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient | noxflags.GameFlag29)
 	return &Client{srv: s}, p
 }
 
 func frameLimitTestWait(t *testing.T, c *Client) {
 	t.Helper()
-	frame, ticks, anchor := c.srv.Frame(), nox_gameTicks_371764, nox_gameFrame_371772
+	frame, clock := c.srv.Frame(), c.srv.frameClock
 	c.srv.SetRateLimit(30)
 	started := time.Now()
 	c.mainloopFrameLimit()
@@ -59,10 +57,75 @@ func frameLimitTestWait(t *testing.T, c *Client) {
 	if elapsed < 30*time.Millisecond {
 		t.Fatalf("30 FPS deadline was bypassed: waited %s with frozen game frame %d", elapsed, frame)
 	}
-	if c.srv.Frame() != frame || nox_gameTicks_371764 != ticks || nox_gameFrame_371772 != anchor {
+	if c.srv.Frame() != frame || c.srv.frameClock != clock {
 		t.Fatal("frame limiter advanced simulation or reset the synchronization anchor")
 	}
 	t.Logf("production frame limiter waited %s; game frame remains %d", elapsed, frame)
+}
+
+func TestMapTransitionsKeepTheActiveFrameClock(t *testing.T) {
+	for _, stage := range []struct {
+		name string
+		run  func(*Server)
+	}{
+		{"saved map restoration", func(s *Server) { legacy.RestoreSavedMapObjects_4DBA30(s, 0) }},
+		{"map load completion", (*Server).finishLoadedServerMap_4D1F94},
+	} {
+		t.Run(stage.name, func(t *testing.T) {
+			active, clock := frameLimitTestClient(t)
+			owner := &Server{Server: server.New(nil, nil, nil)}
+			t.Cleanup(owner.Close)
+			owner.SetFrame(1200)
+			owner.Players.ResetInd(server.HostPlayerIndex).PlayerUnit = new(server.Object)
+			owner.setFrameDrawSuppressed(true)
+			active.srv.ResetFrameClock_416D40()
+			noxflags.SetEngine(noxflags.EnginePause)
+			active.srv.IncFrame()
+			clock.now += 8 * time.Millisecond
+
+			stage.run(owner)
+			if got := active.srv.frameWait_416DD0(); got != 25*time.Millisecond {
+				t.Errorf("active frame wait after another world's transition = %s, want 25ms", got)
+			}
+			if !noxflags.HasEngine(noxflags.EnginePause) {
+				t.Error("another world's transition cleared the active render suppression bit")
+			}
+			if owner.frameDrawSuppressed() || owner.frameClock.anchorFrame_62F1D0 != 1200 ||
+				owner.frameClock.anchorMillis_62F1C8 != platformTicks() {
+				t.Errorf("transition failed to reset its own frame clock: %+v", owner.frameClock)
+			}
+		})
+	}
+}
+
+func TestLegacyFrameTimingMatchesOriginalBoundaries(t *testing.T) {
+	c, clock := frameLimitTestClient(t)
+	for _, tc := range []struct {
+		name                    string
+		anchorFrame, frame      uint32
+		anchorMillis, nowMillis uint64
+		waitMillis              int32
+		draw                    bool
+	}{
+		{"three frames at 99ms", 500, 503, 9000, 9099, 0, true},
+		{"three frames at 100ms", 500, 503, 9000, 9100, -1, false},
+		{"frame and millisecond wrap", 0xfffffffe, 1, 0xfffffff0, 0x100000052, 1, true},
+		{"half DWORD elapsed", 500, 503, 0, 0x80000000, -2147483549, true},
+		{"clock loses the high DWORD", 500, 503, 0x80000000, 0x180000000, 99, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c.srv.frameClock.anchorFrame_62F1D0 = tc.anchorFrame
+			c.srv.frameClock.anchorMillis_62F1C8 = tc.anchorMillis
+			c.srv.SetFrame(tc.frame)
+			clock.now = time.Duration(tc.nowMillis) * time.Millisecond
+			if got := c.srv.frameWait_416DD0(); got != time.Duration(tc.waitMillis)*time.Millisecond {
+				t.Errorf("signed wait = %s, want %dms", got, tc.waitMillis)
+			}
+			if got := c.srv.frameOnSchedule_416D70(); got != tc.draw {
+				t.Errorf("on-schedule draw = %v, want %v", got, tc.draw)
+			}
+		})
+	}
 }
 
 func TestMainloopFrameLimitGamePauseWithFrozenFrame(t *testing.T) {
@@ -77,7 +140,7 @@ func TestMainloopFrameLimitGamePauseWithFrozenFrame(t *testing.T) {
 			if enginePause {
 				noxflags.SetEngine(noxflags.EnginePause)
 			}
-			if dt := nox_ticks_getNext(); dt >= 0 {
+			if dt := c.srv.frameWait_416DD0(); dt >= 0 {
 				t.Fatalf("fixture must reproduce an expired simulation deadline: %s", dt)
 			}
 			game, engine := noxflags.GetGame(), noxflags.GetEngine()
@@ -109,7 +172,7 @@ func TestMainloopFrameLimitGamePauseResumePreservesCatchup(t *testing.T) {
 		t.Fatal("unpaused render catch-up did not keep its original no-wait return")
 	}
 	noxflags.UnsetEngine(noxflags.EnginePause)
-	if dt := nox_ticks_getNext(); dt >= 0 {
+	if dt := c.srv.frameWait_416DD0(); dt >= 0 {
 		t.Fatal("resume fixture unexpectedly reset the expired simulation deadline")
 	}
 	c.mainloopFrameLimit()
@@ -151,9 +214,9 @@ func TestMainloopFrameLimitOtherTopologiesKeepRateWait(t *testing.T) {
 
 func TestMainloopFrameLimitLegacySimulationDeadline(t *testing.T) {
 	c, _ := frameLimitTestClient(t)
-	nox_gameTicks_371764 = platformTicks()
-	nox_gameFrame_371772 = c.srv.Frame() - 1
-	if dt := nox_ticks_getNext(); dt != 33*time.Millisecond {
+	c.srv.ResetFrameClock_416D40()
+	c.srv.IncFrame()
+	if dt := c.srv.frameWait_416DD0(); dt != 33*time.Millisecond {
 		t.Fatalf("original one-frame synchronization deadline changed: %s", dt)
 	}
 	frameLimitTestWait(t, c)

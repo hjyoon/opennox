@@ -171,7 +171,7 @@ func setCoopPaused_413A00(paused int) {
 		} else {
 			if legacy.TimedPauseDeadline_611CF4() == 0 {
 				noxflags.UnsetGame(noxflags.GamePause)
-				nox_ticks_reset_416D40()
+				noxServer.ResetFrameClock_416D40()
 			}
 		}
 	}

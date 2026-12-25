@@ -180,7 +180,7 @@ func RestoreSavedMapObjects_4DBA30(outer Server, switchToSolo int32) {
 	})
 	state.Pending_751F44 = 0
 	state.CleanupMigratingCreatures_751F6C = 0
-	Nox_ticks_reset_416D40()
+	outer.ResetFrameClock_416D40()
 }
 
 var activeSoloMapRestore server.SoloMapRestoreState

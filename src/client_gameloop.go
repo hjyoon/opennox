@@ -21,12 +21,12 @@ func (c *Client) drawAndPresent() {
 		gui.AnimTick()
 		winWestwoodOnline.pollLogin()
 		winWestwoodLobby.poll()
-		noxflags.UnsetEngine(noxflags.EnginePause)
+		c.srv.setFrameDrawSuppressed(false)
 		if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 			c.emitMenuMouseSparks_43E464()
 		}
 	}
-	if !noxflags.HasEngine(noxflags.EnginePause | noxflags.EngineNoRendering) {
+	if !c.srv.frameDrawSuppressed() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.mainloopDrawAndPresent()
 	}
 }

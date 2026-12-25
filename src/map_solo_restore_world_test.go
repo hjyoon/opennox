@@ -21,7 +21,6 @@ func TestSoloRestoreSelectsMapForItsOwnServer(t *testing.T) {
 	previousRestore := *activeRestore
 	previousCRC := currentMapCRC_409B00()
 	previousEngine := noxflags.GetEngine()
-	previousTicks, previousFrame := nox_gameTicks_371764, nox_gameFrame_371772
 	t.Cleanup(func() {
 		datapath.SetData(previousData)
 		noxServer = previousServer
@@ -35,7 +34,6 @@ func TestSoloRestoreSelectsMapForItsOwnServer(t *testing.T) {
 		*activeRestore = previousRestore
 		noxflags.ResetEngine()
 		noxflags.SetEngine(previousEngine)
-		nox_gameTicks_371764, nox_gameFrame_371772 = previousTicks, previousFrame
 	})
 	dir := t.TempDir()
 	datapath.SetData(dir)

@@ -244,7 +244,7 @@ func (c *Client) prepareFrameLimit() {
 		c.hostFramePacing = localHostFramePacing{}
 		if localHostInGame() {
 			// Start the legacy frame clock from the current tick when handing pacing back to it.
-			nox_ticks_reset_416D40()
+			c.srv.ResetFrameClock_416D40()
 		}
 	}
 	if !useFrameLimit || !joinedClientPacingActive() {
@@ -382,15 +382,15 @@ func (c *Client) mainloopFrameLimit() {
 			c.srv.RateWait()
 			return
 		}
-		if noxflags.HasEngine(noxflags.EnginePause) {
+		if c.srv.frameDrawSuppressed() {
 			return
 		}
-		if dt := nox_ticks_getNext(); dt > 0 {
+		if dt := c.srv.frameWait_416DD0(); dt > 0 {
 			c.srv.LoopSleep(dt)
 		}
 		return
 	}
-	noxServer.RateWait()
+	c.srv.RateWait()
 }
 
 func mainloopStop() {

@@ -22,6 +22,7 @@ type Server interface {
 	BasicObjectSendRuntimeNative5187E0() server.BasicObjectSendRuntime5187E0
 	ObjectSpecialRuntimeNative527E50() server.ObjectSpecialRuntime527E50
 	SetUpdateFunc2(fnc func() bool)
+	ResetFrameClock_416D40()
 	ServerPort() int
 	StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strman.ID)
 	SwitchMap(name string)
@@ -120,10 +121,7 @@ type NoxScript interface {
 	ScriptCallback(b *server.ScriptCallback, caller, trigger *server.Object, eventCode server.ScriptEventType) unsafe.Pointer
 }
 
-var (
-	PlatformTicks          func() uint64
-	Nox_ticks_reset_416D40 func()
-)
+var PlatformTicks func() uint64
 
 var gameFPSHook = func() uint32 { return GetServer().S().TickRate() }
 var gameFrameHook = func() uint32 { return GetServer().S().Frame() }

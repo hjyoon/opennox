@@ -602,6 +602,27 @@
       "purpose": "Copies 58 live rules bytes into the published record beginning at 0062F13F. PE32 file offset 0x0166B8."
     },
     {
+      "name": "resetFrameClock_416D40",
+      "address": "0x00416D40",
+      "size": 42,
+      "sha256": "b20660ac71cc3a4adc34e6437dc3cae2be90e32bc0cad0f778b4facd32b16948",
+      "purpose": "Read and store the 64-bit clock and current frame, then clear the render suppression bit."
+    },
+    {
+      "name": "frameOnSchedule_416D70",
+      "address": "0x00416D70",
+      "size": 93,
+      "sha256": "77a538fe28fde76c84a16c07fd65c6259cc39e5d8f724041c30451d64aa7c2ac",
+      "purpose": "Use the unsigned frame difference and signed low-DWORD clock difference to test the binary32 draw deadline."
+    },
+    {
+      "name": "frameWait_416DD0",
+      "address": "0x00416DD0",
+      "size": 78,
+      "sha256": "0e7fab30c030333e2dee24f1b929ae98424a56f2536a502a17bdd9188aee5825",
+      "purpose": "Calculate the signed low-DWORD delay from the original millisecond scale and call Sleep only when positive."
+    },
+    {
       "name": "pointInClosedRectangle_4281F0",
       "address": "0x004281F0",
       "size": 48,
@@ -656,6 +677,13 @@
       "size": 12,
       "sha256": "17e6a38ab987ac907069ca424089bb44eaf3cefaf37392a4fe1536ac8c35ba56",
       "purpose": "The original local host creates reserved player slot 31 before publishing game settings."
+    },
+    {
+      "name": "testSceneFrameDeadline_43614D",
+      "address": "0x0043614D",
+      "size": 5,
+      "sha256": "a45d70f9cdd3940eefd40245dffcd4e4ffbf33be03e5ff7b55a3c5e991188ef4",
+      "purpose": "Call the separate original draw deadline test before deciding whether to suppress this scene."
     },
     {
       "name": "extractWOLGameHost_439CC0",
@@ -3197,6 +3225,13 @@
       "size": 660,
       "sha256": "7e0b2909fdc905854d85cd4960ec6a544355d2f262c1f78729b8dc1f8af4d03a",
       "purpose": "Emits the shell cursor trail and left-press burst with signed DWORD geometry and ordered cosmetic RNG draws. PE32 file offset 0x03E464."
+    },
+    {
+      "name": "waitForLegacyGameFrame_43E815",
+      "address": "0x0043E815",
+      "size": 5,
+      "sha256": "2fb1c9e1ced802199488b0bf2bd9d29a6e170e541b0f9a69d5dbb4db1a2d4404",
+      "purpose": "Call the original signed millisecond wait while limiting a local game frame."
     },
     {
       "name": "loadFontCatalog_43F1C0",
@@ -41204,6 +41239,27 @@
       "sha256": "fd4d838794446e2842f96326903578ac1a335139ac76cbacc1c8e13839df7f4e",
       "purpose": "Seven original jump-table destinations for control IDs 9105 through 9111, held in the executable section.",
       "executable_section": true
+    },
+    {
+      "name": "frameClockMillisToSeconds_58308C",
+      "address": "0x0058308C",
+      "size": 4,
+      "sha256": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0",
+      "purpose": "IEEE binary32 factor used to convert the signed millisecond difference to seconds."
+    },
+    {
+      "name": "frameClockSecondsPerFrame_594498",
+      "address": "0x00594498",
+      "size": 4,
+      "sha256": "c5fd575aaff8d1a1afc8a3410d0e195364aef9d29ec13f623d0c37506f183b2b",
+      "purpose": "IEEE binary32 frame duration for the scene deadline in seconds."
+    },
+    {
+      "name": "frameClockMillisPerFrame_59449C",
+      "address": "0x0059449C",
+      "size": 4,
+      "sha256": "1f613c5fb98ec8154a3ef40e4cd50bc046433d84b1b7308de0bbceee1047cb3b",
+      "purpose": "IEEE binary32 frame duration for the legacy sleep deadline in milliseconds."
     },
     {
       "name": "shieldBalanceKeys_5C6A48",

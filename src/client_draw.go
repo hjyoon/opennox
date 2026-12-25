@@ -155,15 +155,15 @@ func (c *Client) drawClientScene_436100() {
 	sceneClockReset := false
 	if int(frameTicks-memmap.Uint64(0x5D4594, lastSceneDrawTicksOffset_69B358)) >= int(memmap.Int32(0x587000, sceneClockResetIntervalMSOffset_59BEF4)) {
 		sceneClockReset = true
-		nox_ticks_reset_416D40()
+		c.srv.ResetFrameClock_416D40()
 	}
 	if !c.usesLocalHostPacing() && memmap.Uint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) != 0 && !sceneClockReset &&
-		noxflags.HasGame(noxflags.GameHost) && nox_ticks_getNext() < 0 && menuShellActive_69B5B0 == 0 &&
+		noxflags.HasGame(noxflags.GameHost) && !c.srv.frameOnSchedule_416D70() && menuShellActive_69B5B0 == 0 &&
 		!isGamePaused_413A50() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
-		noxflags.SetEngine(noxflags.EnginePause)
+		c.srv.setFrameDrawSuppressed(true)
 		return
 	}
-	noxflags.UnsetEngine(noxflags.EnginePause)
+	c.srv.setFrameDrawSuppressed(false)
 	*memmap.PtrUint64(0x5D4594, lastSceneDrawTicksOffset_69B358) = frameTicks
 	*memmap.PtrUint32(0x5D4594, lastSceneDrawFrameOffset_69A920) = c.srv.Frame()
 	viewport := c.Viewport()

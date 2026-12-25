@@ -1114,7 +1114,7 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 	} else {
 		legacy.SetQuestObserverRecoveryFrame_4D7140(0)
 	}
-	nox_ticks_reset_416D40()
+	s.ResetFrameClock_416D40()
 	legacy.ResetSuddenDeath_40A970()
 	s.eliminationObserverRulesApplied_74E734 = false
 	if noxflags.HasGame(noxflags.GameModeQuest) {

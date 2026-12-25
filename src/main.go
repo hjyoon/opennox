@@ -274,7 +274,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	legacy.ResetInternetGameFlag_43AF50()
 	noxServer.SetTickRate(30)
 	noxServer.SetInitialFrame()
-	nox_ticks_reset_416D40()
+	noxServer.ResetFrameClock_416D40()
 	noxServer.SetUpdateFunc(nil)
 	noxClient.SetDrawFunc(nil)
 	noxServer.SetUpdateFunc2(nil)

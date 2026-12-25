@@ -63,7 +63,7 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 	}
 	c.srv.markClientMapPending(noxflags.GameMapChangePending)
 	c.setMapChangeFrame_6F9838(c.srv.Frame()) // GAME.EXE 00491A70 saves the local frame.
-	setClientConnected_43C720(false)
+	c.setClientConnected_43C720(false)
 	legacy.DismissClientGameHelp_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 	dismissActiveDialog_44A400()
@@ -75,7 +75,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		return 0
 	}
 	if n, ok, err := c.Client.OnClientPacketOpSub(ind, op, data, &timestamps.reconstructedFrame, &timestamps.lastShortFrame, client.CurPlayerInfo{
-		Connected: nox_client_isConnected(),
+		Connected: c.isConnected_43C700(),
 		Class:     clientPlayerInfo().PlayerClass(),
 	}); err != nil {
 		return -1
@@ -87,9 +87,9 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	}
 	switch op {
 	case netmsg.MSG_IMPORTANT_ACK:
-		return c.srv.ImportantPackets().ReceiveClientAcknowledgment_48EA70(ind, data, nox_client_isConnected)
+		return c.srv.ImportantPackets().ReceiveClientAcknowledgment_48EA70(ind, data, c.isConnected_43C700)
 	case netmsg.MSG_SEQ_IMPORTANT:
-		return c.receivedSequences.Queue_48D5A0(data, nox_client_isConnected())
+		return c.receivedSequences.Queue_48D5A0(data, c.isConnected_43C700())
 	case netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP,
 		netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP,
 		netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP,
@@ -110,7 +110,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 	case netmsg.MSG_TIMESTAMP:
 		return c.receiveShortServerTimestamp_48EB1E(data, timestamps)
 	case netmsg.MSG_RATE_CHANGE:
-		return receiveServerUpdateInterval_49045A(data)
+		return c.receiveServerUpdateInterval_49045A(data)
 	case netmsg.MSG_SERVER_QUIT:
 		// GAME.EXE 0048F202 sends the response before applying shutdown.
 		packet := [...]byte{byte(netmsg.MSG_SERVER_QUIT_ACK)}
@@ -125,7 +125,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		if len(data) < 3 {
 			return -1
 		}
-		if !nox_client_isConnected() {
+		if !c.isConnected_43C700() {
 			return 3
 		}
 		code := binary.LittleEndian.Uint16(data[1:])
@@ -160,7 +160,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		if err != nil {
 			return -1
 		}
-		if nox_client_isConnected() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
+		if c.isConnected_43C700() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 			if p.Out == 1 {
 				c.Log.Info("fade out packet", "menu", p.Menu)
 				legacy.SetWorldDrawSuppressed_85B7C4(0)

@@ -37,17 +37,18 @@ func localHostPacketTestClient(t *testing.T) *Client {
 	list.Init()
 	t.Cleanup(list.Free)
 	srv := &Server{Server: &server.Server{NetList: list, NetStr: new(netstr.Streams)}}
-	oldServer := noxServer
+	c := &Client{Client: &client.Client{}, srv: srv}
+	oldServer, oldClient := noxServer, noxClient
 	oldInterval := receivedServerUpdateInterval_43C790()
 	oldConnected := legacy.ClientConnectionWord_43C700()
-	noxServer = srv
+	noxServer, noxClient = srv, c
 	legacy.SwapClientConnectionWord_69B828(1)
 	t.Cleanup(func() {
-		noxServer = oldServer
+		noxServer, noxClient = oldServer, oldClient
 		legacy.SwapClientConnectionWord_69B828(oldConnected)
 		setReceivedServerUpdateInterval_43C7A0(oldInterval)
 	})
-	return &Client{Client: &client.Client{}, srv: srv}
+	return c
 }
 
 func TestLocalHostReceiveUsesOrdinaryDecodeResult494E90(t *testing.T) {

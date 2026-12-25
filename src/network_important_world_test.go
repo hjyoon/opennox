@@ -131,6 +131,7 @@ func TestImportantPacketsFollowTheOwningServer(t *testing.T) {
 
 	// Client acknowledgments also retire only the messages owned by that server.
 	front := &Client{Client: &client.Client{Server: active.Server}, srv: active}
+	noxClient = front
 	legacy.SetClientConnectionWord_43C720(1)
 	var timestamps clientDatagramTimestamps48EA70
 	for _, frame := range []uint32{active.Frame() - 1, active.Frame()} {

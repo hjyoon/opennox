@@ -79,6 +79,7 @@ type Client struct {
 	localHostPacketBuffer         netlist.PacketBuffer
 	receivedSequences             legacy.ClientSequenceQueue
 	lastMapChangeFrame_6F9838     uint32
+	connectionWord_69B828         uint32
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64

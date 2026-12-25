@@ -48,7 +48,7 @@ func (c *Client) acknowledgeServerImportantPacket_48FA25(sender ntype.PlayerInd,
 	if len(packet) < packetSize {
 		return -1
 	}
-	if nox_client_isConnected() {
+	if c.isConnected_43C700() {
 		frame := reconstructedFrame
 		if host {
 			frame = binary.LittleEndian.Uint32(packet[1:])
@@ -148,13 +148,13 @@ func (c *Client) receiveSimulatedServerTimestamp_48EBE4(packet []byte, timestamp
 
 // receiveServerUpdateInterval_49045A applies MSG_RATE_CHANGE when connected.
 // GAME.EXE PE32 file offset 0x9045A.
-func receiveServerUpdateInterval_49045A(packet []byte) int {
+func (c *Client) receiveServerUpdateInterval_49045A(packet []byte) int {
 	var updateInterval noxnet.MsgRateChange
 	read, err := updateInterval.Decode(packet[1:])
 	if err != nil {
 		return -1
 	}
-	if nox_client_isConnected() {
+	if c.isConnected_43C700() {
 		setReceivedServerUpdateInterval_43C7A0(uint32(updateInterval.Rate))
 	}
 	return 1 + read

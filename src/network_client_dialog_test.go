@@ -49,19 +49,17 @@ func TestClientDepartureClearsActiveSlot491F39(t *testing.T) {
 	world := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(world.Server.Close)
 	oldServer, oldFlags := noxServer, noxflags.GetGame()
-	oldConnected, oldPlayState := legacy.ClientConnectionWord_43C700(), nox_game_playState_811372
+	oldPlayState := nox_game_playState_811372
 	t.Cleanup(func() {
 		noxServer = oldServer
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		legacy.SwapClientConnectionWord_69B828(oldConnected)
 		nox_game_playState_811372 = oldPlayState
 	})
 	noxServer = world
 	noxflags.SetGame(noxflags.GameHost)
-	legacy.SwapClientConnectionWord_69B828(1)
 	nox_game_playState_811372 = 0
-	c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
+	c := &Client{Client: &client.Client{Server: world.Server}, srv: world, connectionWord_69B828: 1}
 
 	player := world.Players.ResetInd(0)
 	player.NetCodeVal = 0x1234

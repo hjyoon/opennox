@@ -14,8 +14,6 @@ import (
 
 func TestServerImportantAcknowledgment_48FA25(t *testing.T) {
 	consoleCommandTestFlags(t)
-	previousConnected := legacy.ClientConnectionWord_43C700()
-	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
 
 	queue := netlist.New()
 	queue.Init()
@@ -39,7 +37,7 @@ func TestServerImportantAcknowledgment_48FA25(t *testing.T) {
 			if tc.role == "host" {
 				noxflags.SetGame(noxflags.GameHost)
 			}
-			legacy.SwapClientConnectionWord_69B828(tc.connected)
+			c.connectionWord_69B828 = tc.connected
 			queue.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 			timestamps := clientDatagramTimestamps48EA70{reconstructedFrame: 0x01020304}
 			if size := c.decodeClientPacket_48EA70(server.HostPlayerIndex, netmsg.MSG_IMPORTANT, tc.packet, &timestamps); size != tc.wantSize {

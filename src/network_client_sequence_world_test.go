@@ -26,6 +26,7 @@ func TestLocalClientSequenceDispatchOwnsItsPackets(t *testing.T) {
 	noxClient, noxServer = active, active.srv
 	legacy.ReceiveClientDatagram_48EA70 = active.receiveClientDatagram_48EA70
 	legacy.SetClientConnectionWord_43C720(1)
+	other.setClientConnected_43C720(true)
 	t.Cleanup(func() {
 		legacy.SetClientConnectionWord_43C720(previousConnection)
 		noxClient, noxServer, legacy.ReceiveClientDatagram_48EA70 = previousClient, previousServer, previousDecoder
@@ -72,5 +73,11 @@ func TestLocalClientSequenceDispatchOwnsItsPackets(t *testing.T) {
 	}
 	if got := receivedBodies(active); got != 1 {
 		t.Fatalf("active client delivered %d bodies after another client reset, want its pending packet", got)
+	}
+
+	active.setClientConnected_43C720(false)
+	receive(other, 1)
+	if got := receivedBodies(other); got != 1 {
+		t.Fatalf("connected client delivered %d bodies after the active client disconnected, want 1", got)
 	}
 }

@@ -75,7 +75,7 @@ func nox_game_exit_xxx_43DE60() {
 		log.Println("nox_game_exit_xxx_43DE60")
 	}
 	mainloopContinue = false
-	setClientConnected_43C720(false)
+	noxClient.setClientConnected_43C720(false)
 }
 
 func nox_game_exit_xxx2() {
@@ -781,7 +781,7 @@ func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 	}
 	noxServer.ImportantPackets().ResetRates_4E4EF0()
 	c.receivedSequences.Reset_48D740()
-	setClientConnected_43C720(false)
+	c.setClientConnected_43C720(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	legacy.LoadClientStatusAnimations_473930()
 	legacy.SetVoteIndicatorMode_48D4B0(0)

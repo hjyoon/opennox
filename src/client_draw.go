@@ -128,7 +128,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	c.updateClientDrawables_49BD70(viewport)
 	legacy.AdvanceClientSpellGesture_49BBC0()
 	legacy.UpdateCameraPolygonLightingAndAudioInWorld_421B80(c.srv.Server)
-	if nox_client_isConnected() {
+	if c.isConnected_43C700() {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}
 	c.drawClientScene_436100()
@@ -201,7 +201,7 @@ func (c *Client) drawClientScene_436100() {
 			c.setClientPlayerUnit(localDrawable)
 		} else {
 			if c.Debug.DrawCnt%30 == 0 {
-				c.Log.Error("cannot get player unit", "connected", nox_client_isConnected(), "netcode", localNetCode)
+				c.Log.Error("cannot get player unit", "connected", c.isConnected_43C700(), "netcode", localNetCode)
 			}
 		}
 	}
@@ -222,7 +222,7 @@ func (c *Client) drawClientScene_436100() {
 }
 
 func (c *Client) drawWorldOrBlank_436339(viewport *noxrender.Viewport) {
-	if c.ClientPlayerUnit() == nil || !nox_client_isConnected() {
+	if c.ClientPlayerUnit() == nil || !c.isConnected_43C700() {
 		data := c.r.Data()
 		data.SetSelectColor(nox_color_black_2650656.Color32())
 		c.r.ClearScreen(data.BgColor())

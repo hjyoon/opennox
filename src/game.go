@@ -610,7 +610,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_allocClassListFriends_495980 failed")
 	}
 	legacy.InitDeathFeed_4958F0()
-	setClientConnected_43C720(false)
+	c.setClientConnected_43C720(false)
 	c.srv.markClientMapPending(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if !isDedicatedServer {

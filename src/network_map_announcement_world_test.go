@@ -36,6 +36,8 @@ func TestMapAnnouncementUsesTheReceivingWorld(t *testing.T) {
 	legacy.SetMapChangeFrame_6F9838(900)
 	setCurrentMapCRC_409B10(0x12345678)
 	active.srv.setMapAnnouncementFrame_40A360(905)
+	legacy.SetClientConnectionWord_43C720(0x80000000)
+	other.setClientConnected_43C720(true)
 	other.srv.SetFrame(11)
 	const mapName = "so_lod.map"
 	const crc uint32 = 0xdec1a055
@@ -59,6 +61,9 @@ func TestMapAnnouncementUsesTheReceivingWorld(t *testing.T) {
 	}
 	if noxflags.HasGame(noxflags.GameMapChangePending) || !other.srv.hasPendingClientMapFlags(noxflags.GameMapChangePending) {
 		t.Fatal("map announcement did not mark only its own world pending")
+	}
+	if got := legacy.ClientConnectionWord_43C700(); got != 0x80000000 || !active.isConnected_43C700() || other.isConnected_43C700() {
+		t.Fatalf("map loading misrouted the connection state: active word %#x, other connected %t", got, other.isConnected_43C700())
 	}
 	if active.mapChangeFrame_6F9838() != 900 || active.srv.mapAnnouncementFrame_40A370() != 905 {
 		t.Fatal("handling the separate client's map changed the active client's frame gate")

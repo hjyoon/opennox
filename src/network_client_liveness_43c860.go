@@ -30,14 +30,30 @@ func nox_client_isConnected() bool {
 	return legacy.ClientConnectionWord_43C700() != 0
 }
 
-func setClientConnected_43C720(connected bool) {
+func (c *Client) ownsConnectionWord() bool {
+	return c != nil && c.srv != nil && c != noxClient
+}
+
+func (c *Client) isConnected_43C700() bool {
+	if c.ownsConnectionWord() {
+		return c.connectionWord_69B828 != 0
+	}
+	return nox_client_isConnected()
+}
+
+func (c *Client) setClientConnected_43C720(connected bool) {
 	callerName := caller(1)
 	if connected {
 		gameLog.Printf("client connected: %s", callerName)
 	} else {
 		gameLog.Printf("client not connected: %s", callerName)
 	}
-	legacy.SetClientConnectionWord_43C720(uint32(bool2int(connected)))
+	word := uint32(bool2int(connected))
+	if c.ownsConnectionWord() {
+		c.connectionWord_69B828 = word
+		return
+	}
+	legacy.SetClientConnectionWord_43C720(word)
 }
 
 // receiveServerStreamDatagram_43C860 handles the stream's receive callback.
@@ -54,7 +70,7 @@ func (c *Client) receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram 
 	switch {
 	case opcode >= netmsg.MSG_TIMESTAMP:
 		c.receiveClientDatagram_48EA70(server.HostPlayerIndex, datagram)
-		if nox_client_isConnected() {
+		if c.isConnected_43C700() {
 			c.receivedSequences.Dispatch_48D660(c.receiveClientDatagram_48EA70)
 		}
 	case opcode == netmsg.MSG_SERVER_CLOSE_ACK:

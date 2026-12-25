@@ -83,7 +83,7 @@ func (c *Client) handleSimpleObjectPacketNative519410(data []byte) int {
 	if !ok {
 		return -1
 	}
-	if nox_client_isConnected() {
+	if c.isConnected_43C700() {
 		if dr := c.CreateNetworkDrawable_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
 			dr.LastNetworkUpdateFrame = c.srv.Frame()
 		}
@@ -96,7 +96,7 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 	if !ok {
 		return -1
 	}
-	if !nox_client_isConnected() {
+	if !c.isConnected_43C700() {
 		return 11
 	}
 	if state.Code != 0 || state.TypeID != 0 {
@@ -118,7 +118,7 @@ func (c *Client) handleObjectEnchantPacketNative48EA70(data []byte) int {
 	if !ok {
 		return -1
 	}
-	if !nox_client_isConnected() {
+	if !c.isConnected_43C700() {
 		return 7
 	}
 	dr := c.Objs.ByNetCode(state.Code)

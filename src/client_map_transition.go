@@ -134,7 +134,7 @@ func (c *Client) completeClientMapLoad_43DF4B() {
 	} else {
 		c.SendClientMapReady_43C9F0()
 	}
-	setClientConnected_43C720(true)
+	c.setClientConnected_43C720(true)
 }
 
 // showMapOverwriteWarning_43E05B asks before replacing a read-only map with a

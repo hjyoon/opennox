@@ -24,18 +24,16 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	previousServer := noxServer
 	noxServer = world
 	t.Cleanup(func() { noxServer = previousServer })
-	previousConnected, previousRejected := legacy.ClientConnectionWord_43C700(), noxPerfmon.rejectedServerTimestamps_85B474
+	previousRejected := noxPerfmon.rejectedServerTimestamps_85B474
 	previousGapCount := noxPerfmon.serverFrameGapCount_853BA8
 	previousInterval := receivedServerUpdateInterval_43C790()
 	previousClock := legacy.PlatformTicks
 	t.Cleanup(func() {
-		legacy.SwapClientConnectionWord_69B828(previousConnected)
 		noxPerfmon.rejectedServerTimestamps_85B474 = previousRejected
 		noxPerfmon.serverFrameGapCount_853BA8 = previousGapCount
 		setReceivedServerUpdateInterval_43C7A0(previousInterval)
 		legacy.PlatformTicks = previousClock
 	})
-	legacy.SwapClientConnectionWord_69B828(1)
 	legacy.PlatformTicks = func() uint64 {
 		t.Error("an unusable timestamp recorded an arrival sample")
 		return 0
@@ -57,7 +55,7 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			world.SetFrame(100)
-			c := &Client{Client: new(client.Client), srv: world, lastAppliedServerTimestamp_6F9834: 100}
+			c := &Client{Client: new(client.Client), srv: world, lastAppliedServerTimestamp_6F9834: 100, connectionWord_69B828: 1}
 			setCurPlayer(&server.Player{StatusFlags: tt.playerStatus})
 			noxPerfmon.serverFrameGapCount_853BA8 = tt.initialGaps
 			noxPerfmon.rejectedServerTimestamps_85B474 = tt.initialRejects

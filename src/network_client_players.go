@@ -94,7 +94,7 @@ func (c *Client) receivePlayerQuit_491ED1(data []byte) int {
 	if len(data) < 3 {
 		return -1
 	}
-	if !nox_client_isConnected() {
+	if !c.isConnected_43C700() {
 		return 3
 	}
 

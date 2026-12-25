@@ -26,7 +26,7 @@ func (c *Client) receiveClientTextPacket_48EA70(data []byte) int {
 
 	text, units, textSource := decodeClientTextMessage_491ABE(&p, c.Server.LocalizedString_40F1D0)
 	msz := 1 + n
-	if !nox_client_isConnected() {
+	if !c.isConnected_43C700() {
 		return msz
 	}
 	if gameGetPlayState() != 3 {

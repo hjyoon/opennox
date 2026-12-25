@@ -17,7 +17,7 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 		if !ok {
 			return -1, true
 		}
-		if !nox_client_isConnected() {
+		if !c.isConnected_43C700() {
 			return 3, true
 		}
 		player := c.srv.Players.ByID(int(netCode))

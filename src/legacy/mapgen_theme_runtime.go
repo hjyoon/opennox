@@ -4,6 +4,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -74,15 +75,12 @@ func mapgenReadTheme(theme *mapgenThemeRecord, name *byte, world *server.Server)
 	if name != nil {
 		themeName = alloc.GoString(name)
 	}
-	file := binfileOpen408CC0("mapgen/"+themeName+".thm", 0)
-	if file == nil || binfileCryptSet408D40(file, 1) == 0 {
+	file := openBinfile("mapgen/"+themeName+".thm", binfile.ReadOnly)
+	if file == nil || !reader.readFile(file, theme) {
 		return 0
 	}
-	reader.file = file
-	parsed := reader.readSections(theme)
-	binfileClose408D90(file)
 	decor := &theme.decorLists
-	if !parsed || mapgenCheckDecorSettings(&decor[mapgenDecorRoomSlot]) == 0 ||
+	if mapgenCheckDecorSettings(&decor[mapgenDecorRoomSlot]) == 0 ||
 		mapgenCheckDecorSettings(&decor[mapgenDecorHallSlot]) == 0 {
 		return 0
 	}
@@ -90,4 +88,21 @@ func mapgenReadTheme(theme *mapgenThemeRecord, name *byte, world *server.Server)
 		return 0
 	}
 	return 1
+}
+
+func (r *mapgenThemeReader) readFile(file *binfile.Binfile, theme *mapgenThemeRecord) bool {
+	if r.legacy {
+		// The native loader publishes the handle before configuring the stream.
+		newNativeFileHandle(file.File)
+	}
+	if err := file.SetKey(1); err != nil {
+		binfile.Log.Println(err)
+		if !r.legacy {
+			_ = file.Close()
+		}
+		return false
+	}
+	defer file.Close()
+	r.file = file.File
+	return r.readSections(theme)
 }

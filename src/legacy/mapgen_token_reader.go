@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -14,7 +15,7 @@ import (
 // A generated map reads its own theme state. The original entry points share
 // the token and line slots at 00833974 and 00833A74.
 type mapgenThemeReader struct {
-	file            unsafe.Pointer
+	file            *binfile.File
 	world           *server.Server
 	scratch         []byte
 	line            uint32
@@ -23,7 +24,11 @@ type mapgenThemeReader struct {
 }
 
 func legacyMapgenThemeReader(file unsafe.Pointer) *mapgenThemeReader {
-	return &mapgenThemeReader{file: file, legacy: true}
+	reader := &mapgenThemeReader{legacy: true}
+	if file != nil {
+		reader.file = nativeFileByHandle(file)
+	}
+	return reader
 }
 
 func mapgenParseDecimal(text string) int32 {
@@ -91,9 +96,14 @@ func mapGenDirectiveToken51E540(plain func() int32, directive func() int32) int3
 	return int32(bool2int(directive() != 0))
 }
 
-func mapGenTokenReadByte(file unsafe.Pointer, value *byte) int32 {
-	binfileRead408E40(unsafe.Pointer(value), 1, 1, file)
-	return binfileLastErr409370(file)
+func (r *mapgenThemeReader) readByte(value *byte) int32 {
+	buf := [1]byte{*value}
+	readBinfileBytes(r.file, buf[:])
+	*value = buf[0]
+	if r.file.Err != nil {
+		return -1
+	}
+	return 0
 }
 
 func mapGenTokenNextLine() {
@@ -136,9 +146,7 @@ func (r *mapgenThemeReader) decimal() int32 {
 }
 
 func (r *mapgenThemeReader) readPlain(put func(int, byte)) int32 {
-	return mapGenPlainToken51E570(func(value *byte) int32 {
-		return mapGenTokenReadByte(r.file, value)
-	}, put, r.nextLine)
+	return mapGenPlainToken51E570(r.readByte, put, r.nextLine)
 }
 
 func (r *mapgenThemeReader) readPlainInto(dest *byte) int32 {

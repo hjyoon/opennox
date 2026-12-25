@@ -7,12 +7,20 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
-func binfileOpen408CC0(path string, mode int) unsafe.Pointer {
-	file, err := binfile.BinfileOpen(path, binfile.Mode(mode))
+func openBinfile(path string, mode binfile.Mode) *binfile.Binfile {
+	file, err := binfile.BinfileOpen(path, mode)
 	if os.IsNotExist(err) {
 		return nil
 	} else if err != nil {
 		binfile.Log.Println(err)
+		return nil
+	}
+	return file
+}
+
+func binfileOpen408CC0(path string, mode int) unsafe.Pointer {
+	file := openBinfile(path, binfile.Mode(mode))
+	if file == nil {
 		return nil
 	}
 	return newNativeFileHandle(file.File)

@@ -9,9 +9,8 @@ import "unsafe"
 
 //export sub_51E630
 func sub_51E630(file *C.FILE) C.int {
-	return C.int(mapGenCommentLine51E630(func(value *byte) int32 {
-		return mapGenTokenReadByte(unsafe.Pointer(file), value)
-	}, mapGenTokenNextLine))
+	reader := legacyMapgenThemeReader(unsafe.Pointer(file))
+	return C.int(mapGenCommentLine51E630(reader.readByte, reader.nextLine))
 }
 
 //export sub_51E570

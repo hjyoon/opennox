@@ -19,13 +19,16 @@ func binfileRead408E40(out unsafe.Pointer, sz, cnt int, handle unsafe.Pointer) i
 		return int32(0)
 	}
 	file := nativeFileByHandle(handle)
-	bin := file.Bin
 	buf := unsafe.Slice((*byte)(out), sz*cnt)
-	n, err := bin.Read(buf)
+	return int32(readBinfileBytes(file, buf) / sz)
+}
+
+func readBinfileBytes(file *binfile.File, buf []byte) int {
+	n, err := file.Bin.Read(buf)
 	if err != nil {
 		file.Err = err
 	}
-	return int32(n / sz)
+	return n
 }
 
 func binfileSkipLine409520(handle unsafe.Pointer) int32 {

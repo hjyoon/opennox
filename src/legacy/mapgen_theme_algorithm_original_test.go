@@ -9,6 +9,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
@@ -96,16 +97,16 @@ func TestMapgenThemeAlgorithmAgainstGameEXE(t *testing.T) {
 	}
 }
 
-func openMapgenThemeTestTokens(t *testing.T, tokens []string) unsafe.Pointer {
+func openMapgenThemeTestTokens(t *testing.T, tokens []string) *binfile.File {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "test.thm")
 	if err := os.WriteFile(path, []byte(strings.Join(tokens, "\n")+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	file := binfileOpen408CC0(path, 0)
-	if file == nil {
-		t.Fatal("failed to open theme test data")
+	file, err := binfile.BinfileOpen(path, binfile.ReadOnly)
+	if err != nil {
+		t.Fatal(err)
 	}
-	t.Cleanup(func() { closeNativeFileHandle(file) })
-	return file
+	t.Cleanup(func() { _ = file.Close() })
+	return file.File
 }

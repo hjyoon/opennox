@@ -860,13 +860,24 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 	if unencryptedMap {
 		mapCryptKey = -1
 	}
-	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, mapCryptKey); err != nil {
+	if err := s.readServerMapFile_4CF84A(mapPath, mapCryptKey); err != nil {
 		return err
 	}
-	mapFile := cryptfile.Global()
+	s.applyLoadedServerMapRules_4CF8E0(mapPath)
+	alloc.StrCopy(lastLoadedServerMapName_74831C(), mapName)
+	s.MapSend.SetMapFile(mapPath)
+	return nil
+}
+
+// readServerMapFile_4CF84A keeps the map open through its startup script.
+func (s *Server) readServerMapFile_4CF84A(mapPath string, mapCryptKey int) error {
+	mapFile, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, mapCryptKey)
+	if err != nil {
+		return err
+	}
+	defer mapFile.Close()
 	mapCRC, err := readMapHeaderCRC_4AC458(mapFile)
 	if err != nil {
-		_ = cryptfile.CloseGlobal_4269F0()
 		return err
 	}
 	setCurrentMapCRC_409B10(mapCRC)
@@ -875,15 +886,10 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 	// Doing VMs init after map load is too late in this case.
 	s.vmsInitMap()
 	if err := s.readServerMapSections_4CFCE0(mapFile); err != nil {
-		_ = cryptfile.CloseGlobal_4269F0()
 		gameLog.Println("server read map:", err)
 		return err
 	}
 	s.noxScript.runInitialMapScript_507290()
-	_ = cryptfile.CloseGlobal_4269F0()
-	s.applyLoadedServerMapRules_4CF8E0(mapPath)
-	alloc.StrCopy(lastLoadedServerMapName_74831C(), mapName)
-	s.MapSend.SetMapFile(mapPath)
 	return nil
 }
 

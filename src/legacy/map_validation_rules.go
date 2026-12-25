@@ -39,7 +39,7 @@ const (
 
 // validateMapCRC_4CF470 checks the local map and reports its file status.
 // GAME.EXE PE32 file offset 0xCF470.
-func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
+func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32, legacyStream bool) uint32 {
 	if expectedCRC == 0 {
 		return MapFileOpened | MapFileCRCMatches
 	}
@@ -61,16 +61,27 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 	if mapInfo.Mode().Perm()&0o222 == 0 {
 		status = MapFileReadOnly
 	}
-	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+	var (
+		mapFile   *cryptfile.CryptFile
+		closeFile func() error
+	)
+	if legacyStream {
+		err = cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+		mapFile, closeFile = cryptfile.Global(), cryptfile.CloseGlobal_4269F0
+	} else {
+		mapFile, err = cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+		closeFile = mapFile.Close
+	}
+	if err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
 		return status
 	}
-	defer cryptfile.CloseGlobal_4269F0()
+	defer closeFile()
 	status |= MapFileOpened
-	if magic, err := cryptfile.Global().ReadU32(); err == nil && magic == maps.Magic {
-		if crc, err := cryptfile.Global().ReadAlignedU32(); err == nil && crc == expectedCRC {
+	if magic, err := mapFile.ReadU32(); err == nil && magic == maps.Magic {
+		if crc, err := mapFile.ReadAlignedU32(); err == nil && crc == expectedCRC {
 			status |= MapFileCRCMatches
 		}
 	}
@@ -115,7 +126,7 @@ func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
 }
 
 func ValidateMapCRC_4CF470(mapFilename string, expectedCRC uint32) int {
-	return int(validateMapCRC_4CF470(mapFilename, expectedCRC))
+	return int(validateMapCRC_4CF470(mapFilename, expectedCRC, false))
 }
 
 func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) bool {

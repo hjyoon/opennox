@@ -40,10 +40,13 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	})
 	mapRotation.enabled = 1
 
-	oldCheck, oldFlags := Nox_common_checkMapFile, Nox_mapToGameFlags
-	t.Cleanup(func() { Nox_common_checkMapFile, Nox_mapToGameFlags = oldCheck, oldFlags })
+	oldCheck, oldFlags := ReadNamedMapMetadata_4CFE10, Nox_mapToGameFlags
+	t.Cleanup(func() { ReadNamedMapMetadata_4CFE10, Nox_mapToGameFlags = oldCheck, oldFlags })
 	var visits []string
-	Nox_common_checkMapFile = func(name string) error {
+	ReadNamedMapMetadata_4CFE10 = func(name string, legacyStream bool) error {
+		if !legacyStream {
+			t.Fatal("C map cycle did not use the legacy metadata stream")
+		}
 		visits = append(visits, name)
 		switch name {
 		case "Good":

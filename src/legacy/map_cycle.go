@@ -89,6 +89,10 @@ func readMapCycleLine(file *binfile.File) (string, bool) {
 }
 
 func LoadMapCycle_4D0A30() {
+	loadMapCycle_4D0A30(false)
+}
+
+func loadMapCycle_4D0A30(legacyStream bool) {
 	clear(mapRotation.counts[:])
 	path := mapCyclePath_748720()[:]
 	alloc.StrCopyZero(path, datapath.Data()+"\\mapcycle.txt")
@@ -118,7 +122,7 @@ func LoadMapCycle_4D0A30() {
 		}
 		gameModeFlags := mapCycleModeFlags_4D0C70(mode)
 		name, _, _ := strings.Cut(strings.TrimLeft(line, "."), ".")
-		if checkMapFile4CFE10(name) &&
+		if checkNamedMapMetadata_4CFE10(name, legacyStream) &&
 			mapMetadataGameModeFlags_4CFFA0(CurrentMapMetadata_974880())&gameModeFlags != 0 {
 			appendMapCycleEntry(mode, line)
 		}
@@ -178,8 +182,8 @@ func nextMapCycleEntry_4D0CF0() *mapCycleEntry {
 	return mapCycleSlot_749B20(mode, selected)
 }
 
-func checkMapFile4CFE10(name string) bool {
-	if err := Nox_common_checkMapFile(name); err != nil {
+func checkNamedMapMetadata_4CFE10(name string, legacyStream bool) bool {
+	if err := ReadNamedMapMetadata_4CFE10(name, legacyStream); err != nil {
 		gameLog.Println("check map file:", err)
 		return false
 	}

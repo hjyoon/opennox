@@ -251,12 +251,27 @@ func readMapHeaderCRC_4AC458(mapFile *cryptfile.CryptFile) (uint32, error) {
 // readNamedMapMetadata_4CFE10 opens maps/<name>/<name>.map and reads its MapInfo
 // section into the metadata record at 00974880. GAME.EXE PE32 offset 0xCFE10.
 func readNamedMapMetadata_4CFE10(mapName string) error {
+	return readNamedMapMetadataFromFile_4CFE10(mapName, false)
+}
+
+func readNamedMapMetadataFromFile_4CFE10(mapName string, legacyStream bool) error {
 	mapPath := datapath.Maps(mapName, mapName+".map")
-	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+	var (
+		mapFile   *cryptfile.CryptFile
+		closeFile func() error
+		err       error
+	)
+	if legacyStream {
+		err = cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+		mapFile, closeFile = cryptfile.Global(), cryptfile.CloseGlobal_4269F0
+	} else {
+		mapFile, err = cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+		closeFile = mapFile.Close
+	}
+	if err != nil {
 		return err
 	}
-	defer cryptfile.CloseGlobal_4269F0()
-	mapFile := cryptfile.Global()
+	defer closeFile()
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
@@ -509,11 +524,11 @@ func readMapSectionWithOverride_426F40(mapFile *cryptfile.CryptFile, sectionName
 // its sections. GAME.EXE PE32 file offset 0xAC432.
 func (c *Client) readClientMapSections_4AC432(mapPath string) error {
 	mapLog.Printf("client reading map: %q", mapPath)
-	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+	mapFile, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
 		return err
 	}
-	defer cryptfile.CloseGlobal_4269F0()
-	mapFile := cryptfile.Global()
+	defer mapFile.Close()
 	if noxflags.HasGame(noxflags.GameHost) {
 		// The local host's client skips ObjectTOC and uses the server's indices.
 		if c.srv != nil {

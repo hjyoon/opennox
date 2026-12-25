@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/noxcrypt"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
 func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
@@ -49,10 +50,13 @@ func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.Chmod("protected.map", 0o600) })
+	if err := os.WriteFile("caller.bin", []byte{0x42}, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	for _, row := range []struct {
 		name     string
 		expected uint32
-		status   uint32
+		status   int
 	}{
 		{"arena.map", expected, 6},
 		{"maps/arena/arena.map", expected, 6},
@@ -66,9 +70,23 @@ func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 		{"absent.map", 0, 6},
 		{"absent.map", expected, 0},
 	} {
-		if got := validateMapCRC_4CF470(row.name, row.expected); got != row.status {
+		caller := cryptFileGlobal236(t, "caller.bin", cryptfile.ReadOnly, -1)
+		if got := ValidateMapCRC_4CF470(row.name, row.expected); got != row.status {
 			t.Errorf("map %q CRC %#08x returned %d, want %d", row.name, row.expected, got, row.status)
 		}
+		if cryptfile.Global() != caller || caller.File == nil {
+			t.Fatal("map validation displaced the caller's file")
+		}
+		if got, err := caller.ReadU8(); got != 0x42 || err != nil {
+			t.Fatalf("caller's byte = %#x, %v", got, err)
+		}
+		if err := caller.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	caller := cryptFileGlobal236(t, "caller.bin", cryptfile.ReadOnly, -1)
+	if got := validateMapCRC_4CF470("arena.map", expected, true); got != 6 || caller.File != nil || cryptfile.Global() != nil {
+		t.Fatalf("legacy validation returned %d with an incorrect active file", got)
 	}
 }
 

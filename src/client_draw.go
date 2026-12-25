@@ -127,7 +127,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	}
 	c.updateClientDrawables_49BD70(viewport)
 	legacy.AdvanceClientSpellGesture_49BBC0()
-	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
+	legacy.UpdateCameraPolygonLightingAndAudioInWorld_421B80(c.srv.Server)
 	if nox_client_isConnected() {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}

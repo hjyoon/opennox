@@ -34,3 +34,19 @@ func setQuestPolygonCount4D72D0(regionCount int32) int32 {
 	legacyWords.questRegionCount_750434 = legacyUint32(regionCount)
 	return int32(previous)
 }
+
+func (t mapPolygonTable) setQuestRegionCount(regionCount int32) {
+	if t.state == nil {
+		setQuestPolygonCount4D72D0(regionCount)
+		return
+	}
+	t.state.PreviousQuestRegionCount = t.state.QuestRegionCount
+	t.state.QuestRegionCount = regionCount
+}
+
+func (t mapPolygonTable) previousQuestRegionCount() uint16 {
+	if t.state == nil {
+		return uint16(*legacyQuestStateWord(questPreviousRegionCountOffset_750438))
+	}
+	return uint16(t.state.PreviousQuestRegionCount)
+}

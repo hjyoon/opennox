@@ -133,7 +133,7 @@ func TestWallMapWritePayloadAgainstOriginal(t *testing.T) {
 						tile.Explored = 0xdeadbe5c
 					}
 				}}
-				if err := writeMapWall(&stream, tile, sample.Sparse); err != nil {
+				if err := writeMapWall(&stream, tile, sample.Sparse, mapPolygonTable{}); err != nil {
 					t.Fatal(err)
 				}
 				if want := sample.Payload[:len(sample.Payload)-trailing]; !bytes.Equal(stream.data, want) {

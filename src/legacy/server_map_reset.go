@@ -60,6 +60,28 @@ func CleanupObjectsForMapLoad_4E5BF0(keepOwned bool) {
 
 func ResetMapPolygons_421B10() { resetMapPolygonStorage() }
 
+func ResetMapPolygonsInWorld_421B10(world *server.Server) {
+	table := mapPolygonsInWorld(world)
+	if table.state == nil {
+		ResetMapPolygons_421B10()
+		return
+	}
+	data := table.state.Table
+	if data == nil {
+		return
+	}
+	for i := range data.Records {
+		clearMapPolygonRecord(&data.Records[i])
+	}
+	for i := 1; i < len(data.Vertices); i++ {
+		data.Vertices[i].Active = 0
+	}
+	clear(data.VertexIndices[:])
+	clear(data.ScriptNames[:])
+	clear(data.VertexRemaps)
+	data.NextVertex, data.NextPolygon = 1, 1
+}
+
 func resetMapPolygonStorage() *mapPolygonVertexRemap {
 	clearMapPolygonRecords()
 	clearMapPolygonVertexTable_421010()
@@ -146,11 +168,16 @@ func clearMapPolygonRecords() unsafe.Pointer {
 		}
 		setMapPolygonScriptData(address, nil)
 		setMapPolygonVertices(address, nil)
-		polygon.VertexCount, polygon.Index, polygon.Active = 0, 0, 0
-		polygon.Handlers[0].Func, polygon.Handlers[1].Func = -1, -1
+		clearMapPolygonRecord(polygon)
 	}
 	worldWordStorage.nextMapPolygonIndex_595BC0 = 1
 	return result
+}
+
+func clearMapPolygonRecord(polygon *mapPolygonRecord) {
+	polygon.DataMarker, polygon.VertexMarker = 0, 0
+	polygon.VertexCount, polygon.Index, polygon.Active = 0, 0, 0
+	polygon.Handlers[0].Func, polygon.Handlers[1].Func = -1, -1
 }
 
 func clearMapPolygonVertexTable_421010() unsafe.Pointer {

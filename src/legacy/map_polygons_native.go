@@ -13,7 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func readMapPolygonVertices(cf *cryptfile.CryptFile, version int16, debug func(string, ...any)) error {
+func (t mapPolygonTable) readVertices(cf *cryptfile.CryptFile, version int16, debug func(string, ...any)) error {
 	count, err := cf.ReadU32()
 	if err != nil {
 		return err
@@ -33,7 +33,7 @@ func readMapPolygonVertices(cf *cryptfile.CryptFile, version int16, debug func(s
 		}
 		x := math.Float32frombits(binary.LittleEndian.Uint32(coords[:4]))
 		y := math.Float32frombits(binary.LittleEndian.Uint32(coords[4:]))
-		if SetMapPolygonVertex_420D40(x, y, index, remap) == nil {
+		if t.setVertex(index, remap, x, y) == nil {
 			return fmt.Errorf("initialize map polygon vertex %d", index)
 		}
 		if version < 3 {
@@ -45,13 +45,13 @@ func readMapPolygonVertices(cf *cryptfile.CryptFile, version int16, debug func(s
 	return nil
 }
 
-func mapPolygonBounds(vertices []uint32) ([4]int32, error) {
+func (t mapPolygonTable) bounds(vertices []uint32) ([4]int32, error) {
 	var bounds [4]int32
 	for i, index := range vertices {
 		if index >= mapPolygonVertexCapacity {
 			return bounds, fmt.Errorf("invalid map polygon vertex index %d", index)
 		}
-		angle := MapPolygonVertex_421030(index)
+		angle := t.vertex(index)
 		for axis, value := range [...]float32{angle.X, angle.Y} {
 			if i == 0 {
 				bounds[axis] = server.X87TruncateSignedDWORD419A70(value)
@@ -98,9 +98,9 @@ func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *
 	return nil
 }
 
-func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug func(string, ...any), world *server.Server) (bool, error) {
+func (t mapPolygonTable) readRecord(cf *cryptfile.CryptFile, version int16, index uint32, debug func(string, ...any), world *server.Server) (bool, error) {
 	debug("[polygon] record=%d begin\n", index)
-	poly := newMapPolygon()
+	poly, slot := t.newRecord()
 	if poly == nil {
 		return false, fmt.Errorf("initialize map polygon")
 	}
@@ -140,24 +140,17 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 	if poly.VertexCount == 0 {
 		return false, fmt.Errorf("map polygon has no vertices")
 	}
-	sizeBytes := 4 * int(poly.VertexCount)
-	vertexData, release := alloc.Calloc(int(poly.VertexCount), 4)
-	if vertexData == nil {
-		return false, fmt.Errorf("allocate map polygon vertices")
-	}
-	if err := mapSectionTransfer(cf, unsafe.Slice((*byte)(vertexData), sizeBytes)); err != nil {
-		release()
+	if err := t.readVertexIndices(cf, poly, slot); err != nil {
 		return false, err
 	}
-	setMapPolygonVertices(unsafe.Pointer(poly), (*uint32)(vertexData))
-	remapMapPolygonVertices(unsafe.Pointer(poly))
-	debug("[polygon] record=%d vertices=%d ptr=%p\n", index, poly.VertexCount, vertexData)
-	poly.Bounds, err = mapPolygonBounds(unsafe.Slice((*uint32)(vertexData), poly.VertexCount))
+	vertices := t.vertexIndices(poly, slot)
+	debug("[polygon] record=%d vertices=%d ptr=%p\n", index, poly.VertexCount, unsafe.SliceData(vertices))
+	poly.Bounds, err = t.bounds(vertices)
 	if err != nil {
 		return false, err
 	}
 	if version >= 2 {
-		context := mapPolygonScript(unsafe.Pointer(poly))
+		context := t.scriptNames(poly, slot)
 		debug("[polygon] record=%d handler1 data=%p\n", index, context)
 		if err := mapPolygonHandlers(cf, poly, context, world); err != nil {
 			return false, err
@@ -173,27 +166,61 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 	return poly.Flags&MapPolygonSecretFlag != 0, nil
 }
 
-func writeMapPolygonVertices(cf *cryptfile.CryptFile) error {
+func (t mapPolygonTable) readVertexIndices(cf *cryptfile.CryptFile, polygon *mapPolygonRecord, slot uint32) error {
+	count := int(polygon.VertexCount)
+	if t.state == nil {
+		data, release := alloc.Calloc(count, 4)
+		if data == nil {
+			return fmt.Errorf("allocate map polygon vertices")
+		}
+		if err := mapSectionTransfer(cf, unsafe.Slice((*byte)(data), 4*count)); err != nil {
+			release()
+			return err
+		}
+		setMapPolygonVertices(unsafe.Pointer(polygon), (*uint32)(data))
+		remapMapPolygonVertices(unsafe.Pointer(polygon))
+		return nil
+	}
+	wire := make([]byte, 4*count)
+	if err := mapSectionTransfer(cf, wire); err != nil {
+		return err
+	}
+	vertices := make([]uint32, count)
+	remaps := t.state.Table.VertexRemaps
+	for i := range vertices {
+		index := binary.LittleEndian.Uint32(wire[4*i:])
+		if remapped, ok := remaps[index]; ok {
+			index = remapped
+		}
+		vertices[i] = index
+	}
+	t.state.Table.VertexIndices[slot] = vertices
+	return nil
+}
+
+func (t mapPolygonTable) writeVertices(cf *cryptfile.CryptFile) error {
 	var count uint32
-	for angle := nextMapPolygonVertex(1); angle != nil; angle = nextMapPolygonVertex(angle.Index + 1) {
+	for angle := t.nextVertex(1); angle != nil; angle = t.nextVertex(angle.Index + 1) {
 		count++
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for angle := nextMapPolygonVertex(1); angle != nil; angle = nextMapPolygonVertex(angle.Index + 1) {
-		raw := unsafe.Slice((*byte)(unsafe.Pointer(angle)), 12)
-		if err := mapSectionTransfer(cf, raw[:4]); err != nil {
+	for angle := t.nextVertex(1); angle != nil; angle = t.nextVertex(angle.Index + 1) {
+		if err := cf.WriteU32(angle.Index); err != nil {
 			return err
 		}
-		if err := mapSectionTransfer(cf, raw[4:]); err != nil {
+		var coords [8]byte
+		binary.LittleEndian.PutUint32(coords[:4], math.Float32bits(angle.X))
+		binary.LittleEndian.PutUint32(coords[4:], math.Float32bits(angle.Y))
+		if err := mapSectionTransfer(cf, coords[:]); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord, world *server.Server) error {
+func (t mapPolygonTable) writeRecord(cf *cryptfile.CryptFile, poly *mapPolygonRecord, slot uint32, world *server.Server) error {
 	name := poly.Name[:alloc.StrLenS(poly.Name[:])]
 	if err := cf.WriteU8(byte(len(name))); err != nil {
 		return err
@@ -212,18 +239,29 @@ func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord, world *ser
 	if err := cf.WriteU16(poly.VertexCount); err != nil {
 		return err
 	}
-	vertexData := mapPolygonVertices(unsafe.Pointer(poly))
-	if vertexData == nil && poly.VertexCount != 0 {
+	vertices := t.vertexIndices(poly, slot)
+	if len(vertices) < int(poly.VertexCount) {
 		return fmt.Errorf("map polygon has %d missing vertices", poly.VertexCount)
 	}
-	if err := mapSectionTransfer(cf, unsafe.Slice((*byte)(unsafe.Pointer(vertexData)), int(poly.VertexCount)*4)); err != nil {
+	if err := t.writeVertexIndices(cf, vertices[:poly.VertexCount]); err != nil {
 		return err
 	}
-	context := mapPolygonScript(unsafe.Pointer(poly))
+	context := t.scriptNames(poly, slot)
 	if err := mapPolygonHandlers(cf, poly, context, world); err != nil {
 		return err
 	}
 	return cf.WriteU32(poly.Flags)
+}
+
+func (t mapPolygonTable) writeVertexIndices(cf *cryptfile.CryptFile, vertices []uint32) error {
+	if t.state == nil {
+		return mapSectionTransfer(cf, unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(vertices))), len(vertices)*4))
+	}
+	wire := make([]byte, 4*len(vertices))
+	for i, index := range vertices {
+		binary.LittleEndian.PutUint32(wire[4*i:], index)
+	}
+	return mapSectionTransfer(cf, wire)
 }
 
 func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool, world *server.Server) error {
@@ -243,12 +281,13 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool, world *server.Se
 	if int16(version) > mapPolygonVersion {
 		return fmt.Errorf("unsupported map polygon version %d", version)
 	}
+	table := mapPolygonsInWorld(world)
 	if cf.ReadOnly() {
 		debug := func(string, ...any) {}
 		if _, enabled := os.LookupEnv("NOX_DEBUG_POLYGONS"); enabled {
 			debug = func(format string, args ...any) { fmt.Fprintf(os.Stderr, format, args...) }
 		}
-		if err := readMapPolygonVertices(cf, int16(version), debug); err != nil {
+		if err := table.readVertices(cf, int16(version), debug); err != nil {
 			return err
 		}
 		count, err := cf.ReadU32()
@@ -261,7 +300,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool, world *server.Se
 		}
 		var questRegions int32
 		for i := range count {
-			quest, err := readMapPolygon(cf, int16(version), i+1, debug, world)
+			quest, err := table.readRecord(cf, int16(version), i+1, debug, world)
 			if err != nil {
 				return fmt.Errorf("map polygon %d: %w", i+1, err)
 			}
@@ -269,22 +308,22 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool, world *server.Se
 				questRegions++
 			}
 		}
-		setQuestPolygonCount4D72D0(questRegions)
+		table.setQuestRegionCount(questRegions)
 		return nil
 	}
 
-	if err := writeMapPolygonVertices(cf); err != nil {
+	if err := table.writeVertices(cf); err != nil {
 		return err
 	}
 	var count uint32
-	for p := FirstActiveMapPolygon_4210A0(); p != nil; p = NextActiveMapPolygon_4210E0(p) {
+	for polygon, _ := table.nextRecord(1); polygon != nil; polygon, _ = table.nextRecord(polygon.Index + 1) {
 		count++
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for p := FirstActiveMapPolygon_4210A0(); p != nil; p = NextActiveMapPolygon_4210E0(p) {
-		if err := writeMapPolygon(cf, (*mapPolygonRecord)(unsafe.Pointer(p)), world); err != nil {
+	for polygon, slot := table.nextRecord(1); polygon != nil; polygon, slot = table.nextRecord(polygon.Index + 1) {
+		if err := table.writeRecord(cf, polygon, slot, world); err != nil {
 			return err
 		}
 	}

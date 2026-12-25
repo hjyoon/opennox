@@ -41,7 +41,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		legacy.SetMapAmbientColorInWorld_469B90(ambientColor, c.srv.Server)
 		c.setRenderAmbientColor_4349C0(ambientColor)
-		legacy.ResetMapPolygons_421B10()
+		legacy.ResetMapPolygonsInWorld_421B10(c.srv.Server)
 	}
 	legacy.ClearTransientRays_49C4B0()
 	c.ClearDurationRays() // GAME.EXE 00467E6F clears these before the main list.

@@ -1,20 +1,21 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapPolygonVisitEdges(polygon *mapPolygonRecord, visit func(*[4]int32) bool) bool {
-	data := mapPolygonVertices(unsafe.Pointer(polygon))
-	if data == nil || polygon.VertexCount == 0 {
+func (t mapPolygonTable) visitEdges(polygon *mapPolygonRecord, index uint32, visit func(*[4]int32) bool) bool {
+	if polygon == nil || polygon.VertexCount == 0 {
 		return false
 	}
-	vertices := unsafe.Slice(data, polygon.VertexCount)
+	vertices := t.vertexIndices(polygon, index)
+	if len(vertices) < int(polygon.VertexCount) {
+		return false
+	}
+	vertices = vertices[:polygon.VertexCount]
 	coords := func(i int) (int32, int32) {
-		a := mapPolygonVertexByIndex(uint32(vertices[i]))
+		a := t.vertex(vertices[i])
 		return server.X87TruncateSignedDWORD419A70(a.X),
 			server.X87TruncateSignedDWORD419A70(a.Y)
 	}
@@ -38,15 +39,24 @@ func mapPolygonVisitEdges(polygon *mapPolygonRecord, visit func(*[4]int32) bool)
 const mapPolygonRaySequenceOffset_663EC4 = 588080
 
 func mapPolygonContainsPoint(point *[2]int32, polygon *mapPolygonRecord) bool {
+	return (mapPolygonTable{}).containsPoint(point, polygon, 0)
+}
+
+func (t mapPolygonTable) containsPoint(point *[2]int32, polygon *mapPolygonRecord, index uint32) bool {
 	if polygon == nil {
 		return false
 	}
-	raySequence := memmap.PtrUint32(0x5D4594, mapPolygonRaySequenceOffset_663EC4)
+	var raySequence *uint32
+	if t.state == nil {
+		raySequence = memmap.PtrUint32(0x5D4594, mapPolygonRaySequenceOffset_663EC4)
+	} else {
+		raySequence = &t.state.RaySequence
+	}
 	ray := [4]int32{point[0], point[1], int32((*raySequence & 2) * 0xb80)}
 	*raySequence++
 	ray[3] = int32((*raySequence & 2) * 0xb80)
 	inside := false
-	mapPolygonVisitEdges(polygon, func(edge *[4]int32) bool {
+	t.visitEdges(polygon, index, func(edge *[4]int32) bool {
 		if mapSegmentsIntersect(&ray, edge) {
 			inside = !inside
 		}
@@ -56,21 +66,25 @@ func mapPolygonContainsPoint(point *[2]int32, polygon *mapPolygonRecord) bool {
 }
 
 func mapPolygonNearPoint(point *[2]int32, polygon *mapPolygonRecord, radius float32) bool {
-	return mapPolygonVisitEdges(polygon, func(edge *[4]int32) bool {
+	return (mapPolygonTable{}).nearPoint(point, polygon, 0, radius)
+}
+
+func (t mapPolygonTable) nearPoint(point *[2]int32, polygon *mapPolygonRecord, index uint32, radius float32) bool {
+	return t.visitEdges(polygon, index, func(edge *[4]int32) bool {
 		return projectMapPointOntoSegment(point, edge, radius)
 	})
 }
 
-func findMapPolygon(previous uint32, accepts func(*mapPolygonRecord) bool) *mapPolygonRecord {
+func (t mapPolygonTable) find(previous uint32, accepts func(*mapPolygonRecord, uint32) bool) *mapPolygonRecord {
 	if previous != 0 && previous != 0xdeadface {
-		polygon := mapPolygonByIndex(previous)
-		if polygon.Active != 0 && accepts(polygon) {
+		polygon := t.record(previous)
+		if polygon != nil && polygon.Active != 0 && accepts(polygon, previous) {
 			return polygon
 		}
 	}
-	for index := uint32(1); index < uint32(worldWordStorage.nextMapPolygonIndex_595BC0); index++ {
-		polygon := mapPolygonByIndex(index)
-		if polygon.Active != 0 && polygon.Index != previous && accepts(polygon) {
+	for index := uint32(1); index < t.recordLimit(); index++ {
+		polygon := t.record(index)
+		if polygon.Active != 0 && polygon.Index != previous && accepts(polygon, index) {
 			return polygon
 		}
 	}
@@ -78,7 +92,11 @@ func findMapPolygon(previous uint32, accepts func(*mapPolygonRecord) bool) *mapP
 }
 
 func findMapPolygonAt(point *[2]int32, previous uint32, withHandlers bool) *mapPolygonRecord {
-	return findMapPolygon(previous, func(polygon *mapPolygonRecord) bool {
+	return (mapPolygonTable{}).findAt(point, previous, withHandlers)
+}
+
+func (t mapPolygonTable) findAt(point *[2]int32, previous uint32, withHandlers bool) *mapPolygonRecord {
+	return t.find(previous, func(polygon *mapPolygonRecord, index uint32) bool {
 		if withHandlers && polygon.Handlers[0].Func == -1 && polygon.Handlers[1].Func == -1 {
 			return false
 		}
@@ -86,12 +104,16 @@ func findMapPolygonAt(point *[2]int32, previous uint32, withHandlers bool) *mapP
 			point[1] < polygon.Bounds[1] || point[1] > polygon.Bounds[3] {
 			return false
 		}
-		return mapPolygonContainsPoint(point, polygon)
+		return t.containsPoint(point, polygon, index)
 	})
 }
 
 func findMapPolygonNearPoint(point *[2]int32, radius float32, previous uint32) *mapPolygonRecord {
-	return findMapPolygon(previous, func(polygon *mapPolygonRecord) bool {
-		return mapPolygonNearPoint(point, polygon, radius)
+	return (mapPolygonTable{}).findNear(point, radius, previous)
+}
+
+func (t mapPolygonTable) findNear(point *[2]int32, radius float32, previous uint32) *mapPolygonRecord {
+	return t.find(previous, func(polygon *mapPolygonRecord, index uint32) bool {
+		return t.nearPoint(point, polygon, index, radius)
 	})
 }

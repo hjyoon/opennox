@@ -139,12 +139,16 @@ func newMapPolygon() *mapPolygonRecord {
 		}
 		setMapPolygonScriptData(raw, (*mapPolygonScriptNames)(data))
 	}
+	initializeMapPolygon(polygon, index)
+	return polygon
+}
+
+func initializeMapPolygon(polygon *mapPolygonRecord, index uint32) {
 	polygon.Index = index
 	digits := strconv.AppendUint(polygon.Name[:0], uint64(index), 10)
 	polygon.Name[len(digits)] = 0
 	mapPolygonDefaultFields(polygon)
 	polygon.Active = 1
-	return polygon
 }
 
 func FindMapPolygonAt_4217B0(point unsafe.Pointer, previousID int) *Nox_player_polygon_check_data {

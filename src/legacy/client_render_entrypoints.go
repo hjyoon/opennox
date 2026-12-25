@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func DrawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawable) {
@@ -108,6 +109,10 @@ func playLowHealthHeartbeat_470DE0() int32 {
 }
 
 func UpdateCameraPolygonLightingAndAudio_421B80() {
+	UpdateCameraPolygonLightingAndAudioInWorld_421B80(nil)
+}
+
+func UpdateCameraPolygonLightingAndAudioInWorld_421B80(world *server.Server) {
 	localPlayerDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 	if localPlayerDrawable == nil {
 		return
@@ -115,16 +120,22 @@ func UpdateCameraPolygonLightingAndAudio_421B80() {
 	center := GetClient().Viewport().World.Max
 	cameraCenter := [2]int32{int32(center.X), int32(center.Y)}
 	previousCameraCenter := *memmap.PtrT[[2]int32](0x5D4594, PreviousCameraCenterXOffset_69A6F8)
-	player := lookupPlayerByNetCode417040(localPlayerDrawable.NetCode32)
+	var player *server.Player
+	if world != nil {
+		player = world.Players.ByNetCode_417040(localPlayerDrawable.NetCode32)
+	} else {
+		player = lookupPlayerByNetCode417040(localPlayerDrawable.NetCode32)
+	}
 	if player == nil {
 		return
 	}
-	if worldWordStorage.nextMapPolygonIndex_595BC0 > 1 {
+	polygons := mapPolygonsInWorld(world)
+	if polygons.recordLimit() > 1 {
 		previousPolygonID := player.LocalPolygonID()
 		if previousPolygonID != 0xdeadface && cameraCenter == previousCameraCenter {
 			return
 		}
-		if polygon := findMapPolygonAt(&cameraCenter, previousPolygonID, false); polygon != nil {
+		if polygon := polygons.findAt(&cameraCenter, previousPolygonID, false); polygon != nil {
 			if previousPolygonID != polygon.Index {
 				player.SetAudioZone(polygon.AudioZone)
 				player.SetLocalPolygonID(polygon.Index)
@@ -137,5 +148,5 @@ func UpdateCameraPolygonLightingAndAudio_421B80() {
 	}
 	player.SetAudioZone(1)
 	player.SetLocalPolygonID(0)
-	setRenderLightColor4349C0(ambientMapColor())
+	setRenderLightColor4349C0(ambientMapColorInWorld(world))
 }

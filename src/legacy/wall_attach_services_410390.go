@@ -24,9 +24,9 @@ func wallAttachNativeServiceDefault410390(world *server.Server, site uint32, arg
 		}
 		return wallAttachNativeReply410390{Pointer: world.Walls.CreateAtGrid(grid).C()}
 	case 0x4103e3:
-		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(findMapPolygonAt((*[2]int32)(args[0].Pointer), args[1].Word, false))}
+		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(mapPolygonsInWorld(world).findAt((*[2]int32)(args[0].Pointer), args[1].Word, false))}
 	case 0x4103fa:
-		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(findMapPolygonNearPoint((*[2]int32)(args[0].Pointer), math.Float32frombits(args[1].Word), args[2].Word))}
+		return wallAttachNativeReply410390{Pointer: unsafe.Pointer(mapPolygonsInWorld(world).findNear((*[2]int32)(args[0].Pointer), math.Float32frombits(args[1].Word), args[2].Word))}
 	default:
 		panic("unknown wall-attach410390 service site")
 	}

@@ -41,6 +41,7 @@ func newPlayerPolygonFixture421C70(t *testing.T) (*Server, *server.Object, *serv
 	world := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(world.Server.Close)
 	world.noxScript.Init(world)
+	world.Map.Polygons.EnsureTable()
 	if !world.Objs.InitHigh(1) {
 		t.Fatal("initialize object pool")
 	}
@@ -67,7 +68,7 @@ func TestPlayerPolygonReadsIDAfterEnterHandler421C70(t *testing.T) {
 
 	const initialID, nextID = 42, 99
 	player.SetLocalPolygonID(initialID)
-	polygon := polygonByIDNative4214A0(initialID)
+	polygon := world.polygonByIDNative4214A0(initialID)
 	saved := *polygon
 	t.Cleanup(func() { *polygon = saved })
 	*polygon = legacy.Nox_player_polygon_check_data{}
@@ -98,7 +99,7 @@ func TestQuestSecretCreditsPlayerAfterLeaveHandler421DC3(t *testing.T) {
 	const oldID, secretID = 41, 42
 	previous.SetCurrentPolygonID(oldID)
 	previous.SetLocalPolygonID(secretID)
-	left, entered := polygonByIDNative4214A0(oldID), polygonByIDNative4214A0(secretID)
+	left, entered := world.polygonByIDNative4214A0(oldID), world.polygonByIDNative4214A0(secretID)
 	oldLeft, oldEntered := *left, *entered
 	t.Cleanup(func() { *left, *entered = oldLeft, oldEntered })
 	*left, *entered = legacy.Nox_player_polygon_check_data{}, legacy.Nox_player_polygon_check_data{}

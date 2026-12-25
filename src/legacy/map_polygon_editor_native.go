@@ -88,7 +88,7 @@ func sub_4214D0() {
 		return
 	}
 	vertices := memmap.PtrT[[polygonDraftCapacity]uint32](0x5D4594, polygonDraftVerticesOffset_656EB8)
-	bounds, err := mapPolygonBounds(vertices[:*count])
+	bounds, err := (mapPolygonTable{}).bounds(vertices[:*count])
 	if err != nil {
 		return
 	}

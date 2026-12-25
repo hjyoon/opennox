@@ -16,12 +16,12 @@ func e2eRebuildClientLightGrid(vp *noxrender.Viewport) bool {
 }
 
 func e2eRunClientPolygonDrawColor() bool {
-	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
+	legacy.UpdateCameraPolygonLightingAndAudioInWorld_421B80(noxClient.srv.Server)
 	return true
 }
 
 func e2eClientPolygonMinimapZone(drawable *client.Drawable) (int, bool) {
-	return legacy.ClientMinimapZone_472540(drawable), true
+	return legacy.ClientMinimapZoneInWorld_472540(drawable, noxClient.Client), true
 }
 
 func e2eClientDrawMinimap(drawable *client.Drawable) bool {

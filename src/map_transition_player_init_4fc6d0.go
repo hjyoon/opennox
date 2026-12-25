@@ -71,7 +71,7 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 			return int32(bool2int(sendPlayerSaveToClient_41CFA0(path, ntype.PlayerInd(index))))
 		},
 		FinishPlayerData: func(index uint8) {
-			legacy.SendQuestScoreboard_4D6770(ntype.PlayerInd(index))
+			legacy.SendQuestScoreboardInWorld_4D6770(s.Server, ntype.PlayerInd(index))
 		},
 		ApplyEnchant: func(unit *server.Object, enchant server.EnchantID, duration, power int32) {
 			asObjectS(unit).ApplyEnchant(enchant, int(duration), int(power))

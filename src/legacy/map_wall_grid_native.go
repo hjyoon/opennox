@@ -208,11 +208,11 @@ func readMapWall(cf mapWallGridStream, x, y int32, packedDirection byte, version
 	return nil
 }
 
-func mapWallZone(wallTile *server.Wall, fallbackZone byte) byte {
+func mapWallZone(wallTile *server.Wall, fallbackZone byte, polygons mapPolygonTable) byte {
 	point := [2]int32{wall.GridStep*int32(wallTile.GridX) + 11, wall.GridStep*int32(wallTile.GridY) + 11}
-	polygon := findMapPolygonAt(&point, 0, false)
+	polygon := polygons.findAt(&point, 0, false)
 	if polygon == nil {
-		polygon = findMapPolygonNearPoint(&point, 10, 0)
+		polygon = polygons.findNear(&point, 10, 0)
 	}
 	if polygon == nil {
 		return fallbackZone
@@ -224,7 +224,7 @@ type mapWallByteWriter interface {
 	WriteU8(byte) error
 }
 
-func writeMapWall(cf mapWallByteWriter, wallTile *server.Wall, sparse bool) error {
+func writeMapWall(cf mapWallByteWriter, wallTile *server.Wall, sparse bool, polygons mapPolygonTable) error {
 	fallbackZone := byte(1)
 	if sparse {
 		if err := cf.WriteU8(wallTile.GridX); err != nil {
@@ -252,7 +252,7 @@ func writeMapWall(cf mapWallByteWriter, wallTile *server.Wall, sparse bool) erro
 	if err := cf.WriteU8(wallTile.Variation); err != nil {
 		return err
 	}
-	if err := cf.WriteU8(mapWallZone(wallTile, fallbackZone)); err != nil {
+	if err := cf.WriteU8(mapWallZone(wallTile, fallbackZone, polygons)); err != nil {
 		return err
 	}
 	var explored byte
@@ -310,6 +310,7 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 
 	grid := &mapWallSectionWorld(world).Walls
 	magicWallTileIndex := mapMagicWallTileIndex_689590(world)
+	polygons := mapPolygonsInWorld(world)
 	// GAME.EXE 00429E61 and 0042A3E4 add the fixed dimensions to the
 	// current origin when checking the next cell and when starting each row.
 	for y := bounds.MinRow; y <= bounds.MinRow+frame.height; y++ {
@@ -329,7 +330,7 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 				}
 				continue
 			}
-			if err := writeMapWall(cf, wallTile, sparse); err != nil {
+			if err := writeMapWall(cf, wallTile, sparse, polygons); err != nil {
 				return err
 			}
 		}

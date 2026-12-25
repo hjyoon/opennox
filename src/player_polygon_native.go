@@ -7,18 +7,13 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	playerPolygonUninitialized421C70 = uint32(0xDEADFACE)
-	playerPolygonRecordSize421C70    = uintptr(140)
-	playerPolygonRecordCount421C70   = uint32(255)
-)
+const playerPolygonUninitialized421C70 = uint32(0xDEADFACE)
 
 func polygonFloatToIntNative4217B0(value float32) int32 {
 	return legacycrt.TruncateSignedDWORD(value)
@@ -30,23 +25,20 @@ func playerPolygonPositionUnchanged421C70(current, previous types.Pointf) bool {
 		current.Y < previous.Y || current.Y > previous.Y)
 }
 
-func polygonByIDNative4214A0(id uint32) *legacy.Nox_player_polygon_check_data {
-	if id == playerPolygonUninitialized421C70 || id >= playerPolygonRecordCount421C70 {
-		return nil
-	}
-	return (*legacy.Nox_player_polygon_check_data)(memmap.PtrOff(0x5D4594, legacy.MapPolygonTableOffset_65B2B8+playerPolygonRecordSize421C70*uintptr(id)))
+func (s *Server) polygonByIDNative4214A0(id uint32) *legacy.Nox_player_polygon_check_data {
+	return legacy.MapPolygonByIDInWorld_4214A0(s.Server, id)
 }
 
-func polygonAtPointNative4217B0(pos types.Pointf, previous uint32) *legacy.Nox_player_polygon_check_data {
+func (s *Server) polygonAtPointNative4217B0(pos types.Pointf, previous uint32) *legacy.Nox_player_polygon_check_data {
 	point := [2]int32{
 		polygonFloatToIntNative4217B0(pos.X),
 		polygonFloatToIntNative4217B0(pos.Y),
 	}
-	return polygonAtIntPointNative4217B0(point, previous)
+	return legacy.FindMapPolygonAtInWorld_4217B0(s.Server, point, previous)
 }
 
 func polygonAtIntPointNative4217B0(point [2]int32, previous uint32) *legacy.Nox_player_polygon_check_data {
-	return legacy.FindMapPolygonAt_4217B0(unsafe.Pointer(&point[0]), int(int32(previous)))
+	return legacy.FindMapPolygonAtInWorld_4217B0(nil, point, previous)
 }
 
 func polygonIDNative421C70(polygon *legacy.Nox_player_polygon_check_data) uint32 {
@@ -74,11 +66,11 @@ func (s *Server) MonsterPolygonEnterNative421FF0(unit *server.Object) {
 	legacy.MonsterPolygonTransition421FF0(unit, legacy.MonsterPolygonRuntime421FF0{
 		Find: func(point [2]int32, previous uint32) *legacy.Nox_player_polygon_check_data {
 			if previous == playerPolygonUninitialized421C70 {
-				return polygonAtIntPointNative4217B0(point, 0)
+				return legacy.FindMapPolygonAtInWorld_4217B0(s.Server, point, 0)
 			}
-			return legacy.FindScriptedPolygonAt_421F10(unsafe.Pointer(&point[0]), int(int32(previous)))
+			return legacy.FindScriptedPolygonAtInWorld_421F10(s.Server, point, previous)
 		},
-		ByID:     polygonByIDNative4214A0,
+		ByID:     s.polygonByIDNative4214A0,
 		Callback: s.polygonScriptCallbackNative421C70,
 	})
 }
@@ -105,21 +97,21 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 			return
 		}
 		if id != playerPolygonUninitialized421C70 {
-			polygon = polygonByIDNative4214A0(id)
+			polygon = s.polygonByIDNative4214A0(id)
 		}
 	} else {
 		if current != playerPolygonUninitialized421C70 && playerPolygonPositionUnchanged421C70(unit.WorldPosition, unit.PreviousPosition) {
 			return
 		}
-		polygon = polygonAtPointNative4217B0(unit.WorldPosition, current)
+		polygon = s.polygonAtPointNative4217B0(unit.WorldPosition, current)
 		if polygon == nil && current != 0 && current != playerPolygonUninitialized421C70 {
-			polygon = polygonByIDNative4214A0(current)
+			polygon = s.polygonByIDNative4214A0(current)
 		}
 	}
 
 	if polygon == nil {
 		if current != 0 && current != playerPolygonUninitialized421C70 {
-			old := polygonByIDNative4214A0(current)
+			old := s.polygonByIDNative4214A0(current)
 			if old != nil {
 				s.polygonScriptCallbackNative421C70(old, legacy.MapPolygonExitHandlerWord, unit, server.NoxEventPolygonPlayerExit)
 			}
@@ -134,7 +126,7 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 	}
 	if current != playerPolygonUninitialized421C70 {
 		if current != 0 {
-			old := polygonByIDNative4214A0(current)
+			old := s.polygonByIDNative4214A0(current)
 			if old != nil {
 				s.polygonScriptCallbackNative421C70(old, legacy.MapPolygonExitHandlerWord, unit, server.NoxEventPolygonPlayerLeaveForAnother)
 			}
@@ -160,25 +152,11 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 	player.SetAudioZone(polygonAudioZoneNative501C00(polygon))
 }
 
-func audioEventZoneRuntimeNative501C00() server.AudioEventZoneRuntime501C00 {
-	return server.AudioEventZoneRuntime501C00{
-		PolygonByID: func(id uint32) unsafe.Pointer {
-			return unsafe.Pointer(polygonByIDNative4214A0(id))
-		},
-		PolygonAtPoint: func(point [2]int32, previous uint32) unsafe.Pointer {
-			return unsafe.Pointer(polygonAtIntPointNative4217B0(point, previous))
-		},
-		PolygonZone: func(polygon unsafe.Pointer) uint8 {
-			return uint8((*legacy.Nox_player_polygon_check_data)(polygon).Words[legacy.MapPolygonVertexCountAndZoneWord] >> legacy.MapPolygonAudioZoneShift)
-		},
-	}
-}
-
 // audioEventZonePtrNative501C00 is the native-pointer counterpart of
 // GAME.EXE sub_501C00. It preserves the position pointer until the original
 // control flow reaches the polygon fallback.
 func (s *Server) audioEventZonePtrNative501C00(pos *types.Pointf, obj *server.Object) byte {
-	return byte(s.Server.AudioEventZone501C00(pos, obj, audioEventZoneRuntimeNative501C00()))
+	return s.Server.AudioEventZone501C00(pos, obj, legacy.AudioEventZoneRuntimeInWorld_501C00(s.Server))
 }
 
 func (s *Server) audioEventZoneNative501C00(pos types.Pointf, obj *server.Object) byte {

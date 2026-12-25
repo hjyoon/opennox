@@ -31,40 +31,19 @@ const (
 	MapPolygonSecretFlag             = 1  // 00421E2D clears this bit after revealing the secret.
 )
 
-type Nox_polygon_angle_data struct {
-	Index  uint32  // PE32 offset 0x00. 00420CC7 addresses the indexed vertex record.
-	X      float32 // PE32 offset 0x04. 004216C5 reads the X coordinate.
-	Y      float32 // PE32 offset 0x08. 004216D2 reads the Y coordinate.
-	Active uint32  // PE32 offset 0x0C. 00421015 clears the active word.
-}
+type Nox_polygon_angle_data = server.MapPolygonVertex
 
 const (
 	mapPolygonVersion        = 4
-	mapPolygonVertexCapacity = (MapPolygonTableOffset_65B2B8 - mapPolygonVertexTableOffset_6572B8) / 16
-	mapPolygonCapacity       = 255
-	mapPolygonHandlerCount   = 2
+	mapPolygonVertexCapacity = server.MapPolygonVertexCapacity
+	mapPolygonCapacity       = server.MapPolygonCapacity
 )
 
-type mapPolygonScriptNames [mapPolygonHandlerCount]server.MapScriptCallbackName
+type mapPolygonScriptNames = server.MapPolygonScriptNames
 
 // The map polygon table keeps its fixed-width records. Data and vertex
 // allocations live in the existing native sidecars keyed by record address.
-type mapPolygonRecord struct {
-	DataMarker     uint32   // PE32 offset 0x00. 00421272 stores the polygon's data pointer.
-	Name           [76]byte // PE32 offset 0x04. 00421292 addresses the polygon name.
-	Index          uint32   // PE32 offset 0x50. 00422085 compares the recorded index.
-	Active         uint32   // PE32 offset 0x54. 00422109 checks the active word.
-	Bounds         [4]int32 // PE32 offset 0x58. 00421F55 addresses the rectangle.
-	Color          [3]byte  // PE32 offset 0x68. 00421C47 reads a color byte.
-	_              byte
-	VertexMarker   uint32                                        // PE32 offset 0x6C. 004216A4 reads the vertex index array pointer.
-	Handlers       [mapPolygonHandlerCount]server.ScriptCallback // PE32 offsets 0x70 and 0x78. Enter and exit callbacks.
-	VertexCount    uint16                                        // PE32 offset 0x80. 004216DB loads the edge loop's vertex count.
-	AudioZone      byte                                          // PE32 offset 0x82. 00421E6F reads the zone.
-	_              byte
-	Flags          uint32 // PE32 offset 0x84. 00421DA4 tests the secret flag.
-	VisitedPlayers uint32 // PE32 offset 0x88. 00421E4E stores the visited slots.
-}
+type mapPolygonRecord = server.MapPolygonRecord
 
 var _ = [1]struct{}{}[unsafe.Sizeof(Nox_player_polygon_check_data{})-unsafe.Sizeof(mapPolygonRecord{})]
 
@@ -72,6 +51,8 @@ const (
 	MapPolygonTableOffset_65B2B8       = 552228 // GAME.EXE 004214BB selects a 140-byte polygon record.
 	mapPolygonVertexTableOffset_6572B8 = 535844 // GAME.EXE 00421037 selects a 16-byte vertex record.
 )
+
+var _ [MapPolygonTableOffset_65B2B8 - mapPolygonVertexTableOffset_6572B8]byte = [mapPolygonVertexCapacity * unsafe.Sizeof(Nox_polygon_angle_data{})]byte{}
 
 var (
 	mapPolygonScriptData [mapPolygonCapacity]*mapPolygonScriptNames

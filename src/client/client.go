@@ -101,6 +101,8 @@ type Client struct {
 
 	Conn *netstr.Client
 
+	MinimapPolygonIndex_6E000C int32
+
 	DrawableQueue     []*Drawable // GAME.EXE world queue pointer 006E00A4 and count 006E00A8.
 	PreWallDrawables  []*Drawable // GAME.EXE pointer 006E00AC and count 006E00B0.
 	PreFloorDrawables []*Drawable // GAME.EXE pointer 006E00B4 and count 006E00B8.

@@ -396,7 +396,7 @@ func (controller *aiData) monsterCanHearSoundSource_50CF10(listener *server.Obje
 	}
 	if soundZone := controller.s.audioEventZoneNative501C00(event.position, event.source); soundZone != 0 {
 		// The listener lookup calls 00419A70 at 0050CFAA and 0050CFB7.
-		listenerPolygon := polygonAtPointNative4217B0(listener.Pos(), 0)
+		listenerPolygon := controller.s.polygonAtPointNative4217B0(listener.Pos(), 0)
 		if listenerPolygon != nil && byte(soundZone) != polygonAudioZoneNative501C00(listenerPolygon) {
 			return false
 		}

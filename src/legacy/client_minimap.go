@@ -40,7 +40,7 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 		return
 	}
 	ApplyViewportRenderClip_437260()
-	audioZone := int32(ClientMinimapZone_472540(drawable))
+	audioZone := int32(ClientMinimapZoneInWorld_472540(drawable, GetClient().Cli()))
 	*memmap.PtrInt32(0x5D4594, minimapLayerOffset_6E0010) = audioZone
 	drawClientMinimap_472600(audioZone)
 	GetClient().R2().SetFullRenderClip_437290()
@@ -195,6 +195,7 @@ type clientMinimapView struct {
 	originX, originY int32
 	top, worldSpan   int32
 	zoom, audioZone  int32
+	polygons         mapPolygonTable
 }
 
 func (m clientMinimapView) project(worldX, worldY int32) [2]int32 {
@@ -378,7 +379,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A() {
 	for item := GetClient().Cli().Objs.FirstMinimapDrawable_459EB0(); item != nil; item = item.NextMinimapDrawable_459EC0(item) {
 		zonePosition := [2]int32{int32(item.WorldPosition.X), int32(item.WorldPosition.Y)}
 		audioZone := int32(1)
-		if polygon := findMapPolygonAt(&zonePosition, 0, false); polygon != nil {
+		if polygon := m.polygons.findAt(&zonePosition, 0, false); polygon != nil {
 			audioZone = int32(polygon.AudioZone)
 		}
 		if audioZone != m.audioZone {
@@ -453,7 +454,7 @@ func (m clientMinimapView) drawPlayerMarkers_472F0B(localTeam *server.ObjectTeam
 			}
 		}
 		zonePosition := [2]int32{int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)}
-		polygon := findMapPolygonAt(&zonePosition, 0, false)
+		polygon := m.polygons.findAt(&zonePosition, 0, false)
 		if player == nil || player.StatusFlags&server.PlayerStatusObserver != 0 || polygon != nil && int32(polygon.AudioZone) != m.audioZone {
 			continue
 		}
@@ -488,6 +489,7 @@ func drawClientMinimap_472600(audioZone int32) int32 {
 		originX: int32(camera.X) - worldSpan/2,
 		originY: int32(camera.Y) - worldSpan/2,
 		top:     top, worldSpan: worldSpan, zoom: zoom, audioZone: audioZone,
+		polygons: mapPolygonsInWorld(GetClient().Cli().Server),
 	}
 	GetClient().R2().Data().SetAlphaEnabled(false)
 	saveRenderClip_49F7F0()

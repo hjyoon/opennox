@@ -23,9 +23,13 @@ func resetQuestPlayers4D60B0() int {
 }
 
 func sendQuestStats4D6770(ind ntype.PlayerInd) int {
-	return GetServer().S().SendQuestStats4D6770(
+	return sendQuestStatsFromPolygons_4D6770(GetServer().S(), mapPolygonTable{}, ind)
+}
+
+func sendQuestStatsFromPolygons_4D6770(world *server.Server, polygons mapPolygonTable, ind ntype.PlayerInd) int {
+	return world.SendQuestStats4D6770(
 		ind,
-		uint16(memmap.Uint32(0x5D4594, questPreviousRegionCountOffset_750438)),
+		polygons.previousQuestRegionCount(),
 		questStatsExponent4D66E0(),
 	)
 }
@@ -43,6 +47,10 @@ func SendQuestParticipant_4D9D20(recipient int, unit *server.Object) {
 }
 func SendQuestScoreboard_4D6770(recipient ntype.PlayerInd) {
 	sendQuestStats4D6770(recipient)
+}
+
+func SendQuestScoreboardInWorld_4D6770(world *server.Server, recipient ntype.PlayerInd) {
+	sendQuestStatsFromPolygons_4D6770(world, mapPolygonsInWorld(world), recipient)
 }
 
 func ResetAllQuestStats_4D60B0() {

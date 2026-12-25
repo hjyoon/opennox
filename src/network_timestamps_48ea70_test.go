@@ -81,8 +81,6 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	noxflags.UnsetGame(noxflags.GameHost)
 	t.Cleanup(func() { noxflags.SetGame(previousHostFlag) })
 
-	previousPlayer := getCurPlayer()
-	t.Cleanup(func() { setCurPlayer(previousPlayer) })
 	world := &Server{Server: &server.Server{NetStr: new(netstr.Streams)}}
 	previousServer := noxServer
 	noxServer = world
@@ -111,7 +109,7 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			world.SetFrame(100)
 			c := &Client{Client: new(client.Client), srv: world, lastAppliedServerTimestamp_6F9834: 100, connectionWord_69B828: 1}
-			setCurPlayer(&server.Player{StatusFlags: tt.playerStatus})
+			c.setCurrentPlayer_853BB0(&server.Player{StatusFlags: tt.playerStatus})
 			c.networkDiagnostics.serverFrameGapCount_853BA8 = tt.initialGaps
 			c.networkDiagnostics.rejectedServerTimestamps_85B474 = tt.initialRejects
 			c.setReceivedServerUpdateInterval_43C7A0(2)

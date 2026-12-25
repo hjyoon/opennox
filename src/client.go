@@ -83,6 +83,8 @@ type Client struct {
 	localHostPacketBuffer         netlist.PacketBuffer
 	receivedSequences             legacy.ClientSequenceQueue
 	lastMapChangeFrame_6F9838     uint32
+	joinedPlayerNetCode_85319C    uint32
+	joinedPlayer_853BB0           *server.Player
 	connectionWord_69B828         uint32
 	serverUpdateInterval_59D6E4   uint32
 	serverTimestamps              legacy.ServerTimestampHistory

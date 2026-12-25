@@ -74,7 +74,7 @@ func (c *Client) receiveFullServerTimestamp_48EADF(packet []byte, timestamps *cl
 	c.lastAppliedServerTimestamp_6F9834 = frame
 	timestamps.reconstructedFrame = frame
 	c.serverTimestampQuarter_6F983C = uint32(uint16(frame)) >> shortServerTimestampQuarterShift
-	if localPlayer := getCurPlayer(); localPlayer != nil {
+	if localPlayer := c.currentPlayer_853BB0(); localPlayer != nil {
 		legacy.Nox_xxx_playerUnsetStatus_417530(localPlayer, server.PlayerStatusFullTimestampPending)
 	}
 	c.serverTimestamps.Record_43C650()
@@ -91,7 +91,7 @@ func (c *Client) receiveShortServerTimestamp_48EB1E(packet []byte, timestamps *c
 	}
 	timestamps.lastShortFrame = timestamp.T
 	timestamps.hasShortFrame = true
-	if localPlayer := getCurPlayer(); localPlayer != nil && localPlayer.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
+	if localPlayer := c.currentPlayer_853BB0(); localPlayer != nil && localPlayer.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
 		return 0 // GAME.EXE 0048EB3B ends the datagram while waiting for a full timestamp.
 	}
 

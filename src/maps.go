@@ -733,7 +733,7 @@ func (c *Client) refreshClientMapDisplay_4AC584() {
 	legacy.ClearRankObjectiveCarriers_470680()
 	c.srv.Players.RefreshSpriteColors_461520()
 	legacy.InvalidateFloorBuffer_486060()
-	localPlayerNetCode := legacy.ClientPlayerNetCode() // GAME.EXE 004AC5B6 reads 0085319C.
+	localPlayerNetCode := c.playerNetCode_85319C() // GAME.EXE 004AC5B6 reads 0085319C.
 	localPlayer := c.srv.Players.ByID(localPlayerNetCode)
 	localPlayer.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {

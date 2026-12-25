@@ -19,7 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -39,9 +38,9 @@ func TestClientMapDisplayUsesReceivingClient_4AC584(t *testing.T) {
 		return
 	}
 
-	const code = 0x1234
+	const receivingCode, activeCode = 0x1234, 0x2345
 	initialColors := server.PlayerUnitColors{Hair: 0x11223344, ThirdMaterial: 0x55667788}
-	makeWorld := func() (*Server, *server.Player) {
+	makeWorld := func(code uint32) (*Server, *server.Player) {
 		world := &Server{Server: server.New(nil, nil, strman.New())}
 		t.Cleanup(world.Close)
 		player := world.Players.ResetInd(4)
@@ -52,8 +51,8 @@ func TestClientMapDisplayUsesReceivingClient_4AC584(t *testing.T) {
 		player.Colors = initialColors
 		return world, player
 	}
-	receiving, player := makeWorld()
-	other, otherPlayer := makeWorld()
+	receiving, player := makeWorld(receivingCode)
+	other, otherPlayer := makeWorld(activeCode)
 	makeClient := func(world *Server, names ...string) *Client {
 		c := &Client{Client: &client.Client{Server: world.Server}, srv: world}
 		c.Things.Nox_things_free_44C580_B()
@@ -81,10 +80,11 @@ func TestClientMapDisplayUsesReceivingClient_4AC584(t *testing.T) {
 		return c
 	}
 	c := makeClient(receiving, "BlueSpark", "YellowSpark", "GreenSpark")
+	c.setPlayerNetCode_85319C(receivingCode)
 	noxServer = other
 	noxClient = makeClient(other, "YellowSpark", "GreenSpark", "BlueSpark")
 	noxflags.ResetGame()
-	legacy.ClientSetPlayerNetCode(code)
+	noxClient.setPlayerNetCode_85319C(activeCode)
 
 	mapPath := filepath.Join(t.TempDir(), "empty.map")
 	mapFile, err := cryptfile.OpenFile(mapPath, cryptfile.WriteOnly, crypt.MapKey)

@@ -142,7 +142,7 @@ func (c *Client) openClientDisconnectDialog_43CF70() {
 	}
 	legacy.ShowDisconnectDialog_4AB4D0(1)
 	c.connectionLiveness.disconnectDialogActive_69B7F0 = true
-	if localPlayer := getCurPlayer(); localPlayer != nil {
+	if localPlayer := c.currentPlayer_853BB0(); localPlayer != nil {
 		c.srv.NeedPlayerStatus4174F0(localPlayer, server.PlayerStatusFullTimestampPending)
 		request := [...]byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
 		c.srv.ImportantPackets().QueueClientPacket_4E53C0(server.HostPlayerIndex, request[:], nil, 1)

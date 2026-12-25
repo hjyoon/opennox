@@ -764,9 +764,9 @@ func storeClientDefaultName_4357FD(name string) {
 func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 	c := noxClient
 	c.Log.Info("reset client state")
-	legacy.ClientSetPlayerNetCode(0)
+	c.setPlayerNetCode_85319C(0)
 	c.setClientPlayerUnit(nil)
-	setCurPlayer(nil)
+	c.setCurrentPlayer_853BB0(nil)
 	storeClientDefaultName_4357FD(legacy.RandomClientName_4358A0())
 	if disableSceneSkip {
 		*memmap.PtrUint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) = 0
@@ -929,7 +929,7 @@ func startLocalHostSession_435BCF(playerOptions *PlayerOpts) error {
 		return err
 	}
 	if !isDedicatedServer {
-		legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, playerOptions))
+		noxClient.setPlayerNetCode_85319C(noxServer.newPlayer(server.HostPlayerIndex, playerOptions))
 	}
 	setVersionCode(NOX_CLIENT_VERS_CODE)
 	if !isDedicatedServer {
@@ -1164,9 +1164,9 @@ func (c *Client) releaseClientSession_437190() {
 	c.clearClientSessionPresentation_43719F()
 	c.clearClientSessionNetwork_4371CC()
 	legacy.RemoveActiveTeams_417CF0()
-	legacy.ClientSetPlayerNetCode(0)
+	c.setPlayerNetCode_85319C(0)
 	c.setClientPlayerUnit(nil)
-	setCurPlayer(nil)
+	c.setCurrentPlayer_853BB0(nil)
 	noxWorldClearSelectedServer()
 }
 

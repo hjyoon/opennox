@@ -13,6 +13,34 @@ import (
 
 const playerRosterStringsFile = "cdecode.c"
 
+func (c *Client) playerNetCode_85319C() int {
+	if c == noxClient {
+		return legacy.ClientPlayerNetCode()
+	}
+	return int(c.joinedPlayerNetCode_85319C)
+}
+
+func (c *Client) setPlayerNetCode_85319C(code int) {
+	c.joinedPlayerNetCode_85319C = uint32(code)
+	if c == noxClient {
+		legacy.ClientSetPlayerNetCode(code)
+	}
+}
+
+func (c *Client) currentPlayer_853BB0() *server.Player {
+	if c == noxClient {
+		return getCurPlayer()
+	}
+	return c.joinedPlayer_853BB0
+}
+
+func (c *Client) setCurrentPlayer_853BB0(player *server.Player) {
+	c.joinedPlayer_853BB0 = player
+	if c == noxClient {
+		setCurPlayer(player)
+	}
+}
+
 // receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
 func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	var joinIdentity noxnet.MsgJoinData
@@ -21,12 +49,12 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 		return -1
 	}
 	playerNetCode := netCodeWithoutHighBit_578B30(uint16(joinIdentity.NetCode))
-	legacy.ClientSetPlayerNetCode(int(playerNetCode))
+	c.setPlayerNetCode_85319C(int(playerNetCode))
 	if player := c.srv.Players.FindOrAllocateByNetCode_416F60(uint32(playerNetCode)); player != nil {
 		c.Log.Info("setting player", "netcode", playerNetCode)
 		// GAME.EXE 0048F687 stores packet +0x03 in Player +0x814.
 		player.PrivateTeamID = joinIdentity.Unk2
-		setCurPlayer(player)
+		c.setCurrentPlayer_853BB0(player)
 	} else {
 		c.Log.Error("cannot set player", "netcode", playerNetCode)
 	}
@@ -37,8 +65,10 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	c.networkDiagnostics.serverFrameGapCount_853BA8 = 0
 	c.networkDiagnostics.rejectedServerTimestamps_85B474 = 0
 	c.networkDiagnostics.clientRoundTripTime_85298C = 0
-	legacy.SetClientNameChangeNoticePending_6F9854(0)
-	legacy.SetClientGameSettingsAcquired_4169D0(0)
+	if c == noxClient {
+		legacy.SetClientNameChangeNoticePending_6F9854(0)
+		legacy.SetClientGameSettingsAcquired_4169D0(0)
+	}
 	return 1 + read
 }
 
@@ -83,7 +113,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	if gameGetPlayState() == 3 {
 		legacy.PrintCenteredMessageUTF16_445490(&notice[0], "")
 	}
-	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && !player.NameMatches(clientPlayerInfo().NameBuf[:]) {
+	if c == noxClient && int(playerNetCode) == c.playerNetCode_85319C() && !player.NameMatches(clientPlayerInfo().NameBuf[:]) {
 		legacy.SetClientNameChangeNoticePending_6F9854(1)
 	}
 	return server.NewPlayerPacketSize

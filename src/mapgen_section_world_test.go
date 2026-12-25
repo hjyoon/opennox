@@ -3,6 +3,8 @@ package opennox
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -52,7 +54,8 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		datapath.SetData(oldData)
 		copy(nativePath, oldPath)
 	})
-	newWorld := func() *server.Server {
+	const objectName = "MapGenSectionObject"
+	newWorld := func(extraType bool) *server.Server {
 		t.Helper()
 		world := server.New(nil, nil, strman.New())
 		t.Cleanup(func() {
@@ -61,28 +64,35 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 			world.Close()
 		})
 		world.FreeObjectTypes()
-		if err := world.Types.ReadObjectType(&things.Thing{Name: "MapGenSectionObject"}); err != nil {
+		if extraType {
+			const extra = "DifferentObject"
+			if err := world.Types.ReadObjectType(&things.Thing{Name: extra}); err != nil {
+				t.Fatal(err)
+			}
+			world.Types.ByID(extra).Xfer = xfer
+		}
+		if err := world.Types.ReadObjectType(&things.Thing{Name: objectName}); err != nil {
 			t.Fatal(err)
 		}
-		world.Types.ByID("MapGenSectionObject").Xfer = xfer
+		world.Types.ByID(objectName).Xfer = xfer
 		if !world.Objs.Init(1) {
 			t.Fatal("initialize object pool")
 		}
 		return world
 	}
-	first, second := newWorld(), newWorld()
+	first, second := newWorld(false), newWorld(true)
 	noxServer = &Server{Server: first}
-	mapObjectTypeCodes_6896C0 = make([]uint16, first.Types.Count())
-	setMapObjectTypeCode_42C310(first.Types.ByID("MapGenSectionObject").Ind(), 7)
+	mapObjectTypeCodes_6896C0 = make([]uint16, second.Types.Count())
 	var region ntype.MapRegionCorners
 	read := func(world *server.Server, script string) {
 		t.Helper()
+		typeCodes := append([]byte{1, 0, 1, 0, 7, 0, byte(len(objectName))}, objectName...)
 		objectData := []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0}
 		scriptData := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(script))), script...)
 		for _, section := range []struct {
 			name string
 			data []byte
-		}{{"ObjectData", objectData}, {"ScriptObject", scriptData}} {
+		}{{"ObjectTOC", typeCodes}, {"ObjectData", objectData}, {"ScriptObject", scriptData}} {
 			file := openPlainMapTestFile(t, section.data)
 			if handled, err := dispatchMapSection_426EA0(file, &region, section.name, uint32(len(section.data)), world, nil); err != nil || !handled {
 				t.Fatalf("%s handled=%v, error=%v", section.name, handled, err)
@@ -99,6 +109,9 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		if stage.Objects == nil || stage.Objects.Object.Server() != test.world || test.world.Objs.Alive != 1 {
 			t.Fatal("decoded object was not allocated and staged by its world")
 		}
+		if got := int(stage.Objects.Object.TypeInd); got != test.world.Types.IndByID(objectName) {
+			t.Errorf("staged object type %d is not %s in its world", got, objectName)
+		}
 		if stage.ScriptSize != uint32(len(test.want)) || string(stage.ScriptPayload) != test.want {
 			t.Fatalf("script payload = %q (%d bytes), want %q", stage.ScriptPayload, stage.ScriptSize, test.want)
 		}
@@ -108,6 +121,14 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 	}
 	if !bytes.Equal(nativePath, oldPath) {
 		t.Fatal("prefab loading replaced the legacy script path")
+	}
+
+	shortName := append([]byte{1, 0, 1, 0, 7, 0, byte(len(objectName) + 4)}, objectName...)
+	shortName = append(shortName, 0)
+	file := openPlainMapTestFile(t, shortName)
+	handled, err := dispatchMapSection_426EA0(file, &region, "ObjectTOC", uint32(len(shortName)), second, nil)
+	if handled || !errors.Is(err, io.ErrUnexpectedEOF) || file.File != nil {
+		t.Fatalf("truncated ObjectTOC: handled=%v, err=%v, file open=%v", handled, err, file.File != nil)
 	}
 }
 

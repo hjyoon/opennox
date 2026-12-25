@@ -10,24 +10,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client) error {
+func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client, world *server.Server) error {
 	count, err := cf.ReadU16()
 	if err != nil {
 		return err
-	}
-	if count == 0 {
-		return nil
-	}
-	var findTypeIndex func(string) int
-	if noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost) {
-		if receiving == nil {
-			receiving = GetClient().Cli()
-		}
-		findTypeIndex = receiving.Things.IndByID
-	} else if receiving != nil {
-		findTypeIndex = receiving.Server.Types.IndByID
-	} else {
-		findTypeIndex = GetServer().S().Types.IndByID
 	}
 	var name [255]byte
 	for range count {
@@ -42,10 +28,26 @@ func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client) error {
 		if err := mapSectionTransfer(cf, name[:nameLength]); err != nil {
 			return err
 		}
-		typeIndex := uint16(findTypeIndex(alloc.GoStringS(name[:nameLength])))
-		SetMapObjectTypeCode_42C310(int(typeIndex), typeCode)
+		typeIndex := mapObjectTypeIndexByName_428C64(alloc.GoStringS(name[:nameLength]), receiving, world)
+		SetMapObjectTypeCode_42C310(int(uint16(typeIndex)), typeCode)
 	}
 	return nil
+}
+
+func mapObjectTypeIndexByName_428C64(name string, receiving *client.Client, world *server.Server) int {
+	if receiving == nil && world != nil {
+		return world.Types.IndByID(name)
+	}
+	if noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost) {
+		if receiving == nil {
+			receiving = GetClient().Cli()
+		}
+		return receiving.Things.IndByID(name)
+	}
+	if receiving != nil {
+		return receiving.Server.Types.IndByID(name)
+	}
+	return GetServer().S().Types.IndByID(name)
 }
 
 func writeMapObjectTOC(cf *cryptfile.CryptFile, world *server.Server) error {
@@ -81,7 +83,7 @@ func ReadWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile, receiving *client
 	return ReadWriteMapObjectTypeTOCInWorld_428B30(cf, receiving, nil)
 }
 
-// ReadWriteMapObjectTypeTOCInWorld_428B30 writes with the specified server catalogue.
+// ReadWriteMapObjectTypeTOCInWorld_428B30 transfers codes using the specified catalogue.
 func ReadWriteMapObjectTypeTOCInWorld_428B30(cf *cryptfile.CryptFile, receiving *client.Client, world *server.Server) error {
 	if cf == nil {
 		cf = cryptfile.Global()
@@ -98,7 +100,7 @@ func ReadWriteMapObjectTypeTOCInWorld_428B30(cf *cryptfile.CryptFile, receiving 
 	}
 	ResetMapObjectTypeTOC_42BFB0()
 	if cf.ReadOnly() {
-		return readMapObjectTOC(cf, receiving)
+		return readMapObjectTOC(cf, receiving, world)
 	}
 	return writeMapObjectTOC(cf, world)
 }

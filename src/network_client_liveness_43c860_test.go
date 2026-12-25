@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"image"
 	"os"
@@ -15,7 +16,9 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type clientLinkTestClock struct {
@@ -59,11 +62,11 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 
 	windows := gui.NewHigh(nil)
 	c := &disconnectLivenessTestClient{front: &client.Client{GUI: windows}}
+	receiver := &Client{}
 	oldClient, oldWindow, oldImage := legacy.GetClient, legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg
 	oldClock, oldPlayer := platform.Get(), legacy.LocalClientPlayer_853BB0()
 	oldArrival, oldDelay := lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808
 	oldWarning, oldDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
-	oldBytes, oldPing := noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C
 	t.Cleanup(func() {
 		legacy.DestroyDisconnectWindows_4AB470()
 		windows.DestroyAll()
@@ -72,7 +75,6 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 		platform.Set(oldClock)
 		lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = oldArrival, oldDelay
 		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = oldWarning, oldDialog
-		noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C = oldBytes, oldPing
 	})
 	lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = 0, 0
 	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
@@ -113,7 +115,7 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 				pollClientDisconnectState_43CDD8()
 			case "ping":
 				report := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
-				if got := noxClient.receiveServerStreamDatagram_43C860(nil, report); got != 1 {
+				if got := receiver.receiveServerStreamDatagram_43C860(nil, report); got != 1 {
 					t.Fatalf("valid ping report returned %d", got)
 				}
 			case "wait":
@@ -140,6 +142,71 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 
 func (clock clientLinkTestClock) Ticks() time.Duration { return clock.tick }
 
+func TestClientNetworkDiagnosticsFollowTheirConnection(t *testing.T) {
+	oldClock := platform.Get()
+	oldHost := noxflags.GetGame() & noxflags.GameHost
+	oldPlayer := getCurPlayer()
+	oldArrival := lastServerDatagramTick_69B7F8
+	oldWarning, oldDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
+	t.Cleanup(func() {
+		platform.Set(oldClock)
+		noxflags.SetGame(oldHost)
+		setCurPlayer(oldPlayer)
+		lastServerDatagramTick_69B7F8 = oldArrival
+		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = oldWarning, oldDialog
+	})
+	platform.Set(clientLinkTestClock{Platform: oldClock, tick: 100 * time.Millisecond})
+	noxflags.UnsetGame(noxflags.GameHost)
+	setCurPlayer(nil)
+	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
+
+	first := &Client{srv: &Server{Server: new(server.Server)}}
+	second := &Client{srv: &Server{Server: new(server.Server)}}
+	first.srv.SetFrame(100)
+	second.srv.SetFrame(200)
+	var timestamps clientDatagramTimestamps48EA70
+	if got := first.receiveShortServerTimestamp_48EB1E([]byte{byte(netmsg.MSG_TIMESTAMP), 105, 0}, &timestamps); got != 3 {
+		t.Fatalf("accepted timestamp consumed %d bytes, want 3", got)
+	}
+	if got := second.receiveShortServerTimestamp_48EB1E([]byte{byte(netmsg.MSG_TIMESTAMP), 199, 0}, &timestamps); got != 0 {
+		t.Fatalf("rejected timestamp consumed %d bytes, want 0", got)
+	}
+
+	ping := func(receiver *Client, millis uint32) {
+		t.Helper()
+		packet := [serverPingReportSize]byte{byte(netmsg.MSG_PING)}
+		binary.LittleEndian.PutUint32(packet[1:], millis)
+		if got := receiver.receiveServerStreamDatagram_43C860(nil, packet[:]); got != 1 {
+			t.Fatalf("valid ping report returned %d, want 1", got)
+		}
+	}
+	ping(first, 77)
+	ping(second, 200)
+	if got := second.receiveServerStreamDatagram_43C860(nil, []byte{0, 0, 0}); got != 1 {
+		t.Fatalf("ordinary datagram returned %d, want 1", got)
+	}
+
+	for i, check := range []struct {
+		receiver *Client
+		want     clientNetworkDiagnostics
+	}{
+		{first, clientNetworkDiagnostics{
+			serverFrameGapCount_853BA8: 5, lastServerDatagramBytes_69B7F4: 5, clientRoundTripTime_85298C: 77 * time.Millisecond,
+		}},
+		{second, clientNetworkDiagnostics{
+			serverFrameGapCount_853BA8: -1, rejectedServerTimestamps_85B474: 1,
+			lastServerDatagramBytes_69B7F4: 3, clientRoundTripTime_85298C: 200 * time.Millisecond,
+		}},
+	} {
+		if got := check.receiver.networkDiagnostics; got != check.want {
+			t.Errorf("client %d diagnostics = %+v, want %+v", i+1, got, check.want)
+		}
+		if got := check.receiver.networkPacketSize(); got != check.want.lastServerDatagramBytes_69B7F4 {
+			t.Errorf("client %d displayed packet size = %d, want %d", i+1, got, check.want.lastServerDatagramBytes_69B7F4)
+		}
+	}
+}
+
 func TestReceiveServerStreamPing43C860(t *testing.T) {
 	previousClock := platform.Get()
 	platform.Set(clientLinkTestClock{Platform: previousClock, tick: 2345 * time.Millisecond})
@@ -147,34 +214,33 @@ func TestReceiveServerStreamPing43C860(t *testing.T) {
 
 	previousArrival := lastServerDatagramTick_69B7F8
 	previousWarning, previousDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
-	previousBytes, previousPing := noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C
 	t.Cleanup(func() {
 		lastServerDatagramTick_69B7F8 = previousArrival
 		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = previousWarning, previousDialog
-		noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C = previousBytes, previousPing
 	})
 	lastServerDatagramTick_69B7F8 = 1234
 	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
-	noxPerfmon.lastServerDatagramBytes_69B7F4 = 14
-	noxPerfmon.clientRoundTripTime_85298C = 18 * time.Millisecond
+	receiver := &Client{networkDiagnostics: clientNetworkDiagnostics{
+		lastServerDatagramBytes_69B7F4: 14, clientRoundTripTime_85298C: 18 * time.Millisecond,
+	}}
 
 	pingReport := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
 	for length := 0; length < len(pingReport); length++ {
-		if got := noxClient.receiveServerStreamDatagram_43C860(nil, pingReport[:length]); got != 0 {
+		if got := receiver.receiveServerStreamDatagram_43C860(nil, pingReport[:length]); got != 0 {
 			t.Fatalf("truncated ping length %d returned %d, want 0", length, got)
 		}
-		if lastServerDatagramTick_69B7F8 != 1234 || noxPerfmon.lastServerDatagramBytes_69B7F4 != 14 ||
-			noxPerfmon.clientRoundTripTime_85298C != 18*time.Millisecond {
+		if lastServerDatagramTick_69B7F8 != 1234 || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != 14 ||
+			receiver.networkDiagnostics.clientRoundTripTime_85298C != 18*time.Millisecond {
 			t.Fatalf("truncated ping length %d changed liveness, datagram size or ping", length)
 		}
 	}
 
-	if got := noxClient.receiveServerStreamDatagram_43C860(nil, pingReport); got != 1 {
+	if got := receiver.receiveServerStreamDatagram_43C860(nil, pingReport); got != 1 {
 		t.Fatalf("complete ping report returned %d, want 1", got)
 	}
-	if lastServerDatagramTick_69B7F8 != platformTicks() || noxPerfmon.lastServerDatagramBytes_69B7F4 != len(pingReport) ||
-		noxPerfmon.clientRoundTripTime_85298C != 77*time.Millisecond {
+	if lastServerDatagramTick_69B7F8 != platformTicks() || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != len(pingReport) ||
+		receiver.networkDiagnostics.clientRoundTripTime_85298C != 77*time.Millisecond {
 		t.Fatalf("complete ping report: last arrival %d, datagram size %d, ping %v",
-			lastServerDatagramTick_69B7F8, noxPerfmon.lastServerDatagramBytes_69B7F4, noxPerfmon.clientRoundTripTime_85298C)
+			lastServerDatagramTick_69B7F8, receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4, receiver.networkDiagnostics.clientRoundTripTime_85298C)
 	}
 }

@@ -172,9 +172,9 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			legacy.SetClientGameSettingsAcquired_4169D0(uint32(bool2int(tc.StartAcquired)))
 			legacy.SetInternetGameFlag_85B7B0(bool2int(tc.Ladder))
 			legacy.SetMapChangeFrame_6F9838(73)
-			noxPerfmon.serverFrameGapCount_853BA8 = 29
-			noxPerfmon.rejectedServerTimestamps_85B474 = 5
-			noxPerfmon.clientRoundTripTime_85298C = 11 * time.Millisecond
+			front.networkDiagnostics.serverFrameGapCount_853BA8 = 29
+			front.networkDiagnostics.rejectedServerTimestamps_85B474 = 5
+			front.networkDiagnostics.clientRoundTripTime_85298C = 11 * time.Millisecond
 			for i := range clientObjectAliases_6F8D58 {
 				clientObjectAliases_6F8D58[i] = seedAlias
 			}
@@ -321,9 +321,9 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			}
 			reset := [4]uint32{
 				uint32(legacy.MapChangeFrame_6F9838()),
-				uint32(noxPerfmon.serverFrameGapCount_853BA8),
-				uint32(noxPerfmon.rejectedServerTimestamps_85B474),
-				uint32(noxPerfmon.clientRoundTripTime_85298C / time.Millisecond),
+				uint32(front.networkDiagnostics.serverFrameGapCount_853BA8),
+				uint32(front.networkDiagnostics.rejectedServerTimestamps_85B474),
+				uint32(front.networkDiagnostics.clientRoundTripTime_85298C / time.Millisecond),
 			}
 			if reset != tc.ResetWords {
 				t.Errorf("map/gap/rejected/RTT = %v, want %v", reset, tc.ResetWords)

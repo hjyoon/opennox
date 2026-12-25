@@ -87,14 +87,8 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	previousServer := noxServer
 	noxServer = world
 	t.Cleanup(func() { noxServer = previousServer })
-	previousRejected := noxPerfmon.rejectedServerTimestamps_85B474
-	previousGapCount := noxPerfmon.serverFrameGapCount_853BA8
 	previousClock := legacy.PlatformTicks
-	t.Cleanup(func() {
-		noxPerfmon.rejectedServerTimestamps_85B474 = previousRejected
-		noxPerfmon.serverFrameGapCount_853BA8 = previousGapCount
-		legacy.PlatformTicks = previousClock
-	})
+	t.Cleanup(func() { legacy.PlatformTicks = previousClock })
 	legacy.PlatformTicks = func() uint64 {
 		t.Error("an unusable timestamp recorded an arrival sample")
 		return 0
@@ -118,8 +112,8 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 			world.SetFrame(100)
 			c := &Client{Client: new(client.Client), srv: world, lastAppliedServerTimestamp_6F9834: 100, connectionWord_69B828: 1}
 			setCurPlayer(&server.Player{StatusFlags: tt.playerStatus})
-			noxPerfmon.serverFrameGapCount_853BA8 = tt.initialGaps
-			noxPerfmon.rejectedServerTimestamps_85B474 = tt.initialRejects
+			c.networkDiagnostics.serverFrameGapCount_853BA8 = tt.initialGaps
+			c.networkDiagnostics.rejectedServerTimestamps_85B474 = tt.initialRejects
 			c.setReceivedServerUpdateInterval_43C7A0(2)
 			rateChange := []byte{byte(netmsg.MSG_RATE_CHANGE), 4}
 			datagram := append([]byte{byte(netmsg.MSG_TIMESTAMP), tt.shortFrame, 0}, rateChange...)
@@ -133,7 +127,7 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 			if interval := c.receivedServerUpdateInterval_43C790(); interval != 2 {
 				t.Fatalf("remainder of stopped datagram changed the interval to %d", interval)
 			}
-			gaps, rejects := noxPerfmon.serverFrameGapCount_853BA8, noxPerfmon.rejectedServerTimestamps_85B474
+			gaps, rejects := c.networkDiagnostics.serverFrameGapCount_853BA8, c.networkDiagnostics.rejectedServerTimestamps_85B474
 			if gaps != tt.wantGaps || rejects != tt.wantRejects {
 				t.Fatalf("gaps, rejected = %d, %d, want %d, %d", gaps, rejects, tt.wantGaps, tt.wantRejects)
 			}

@@ -66,7 +66,7 @@ func (c *Client) receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram 
 	if opcode == netmsg.MSG_PING && len(datagram) < serverPingReportSize {
 		return 0
 	}
-	noxPerfmon.lastServerDatagramBytes_69B7F4 = len(datagram)
+	c.networkDiagnostics.lastServerDatagramBytes_69B7F4 = len(datagram)
 	switch {
 	case opcode >= netmsg.MSG_TIMESTAMP:
 		c.receiveClientDatagram_48EA70(server.HostPlayerIndex, datagram)
@@ -77,7 +77,7 @@ func (c *Client) receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram 
 		finishShutdown_446380()
 	case opcode == netmsg.MSG_PING:
 		roundTripMillis := binary.LittleEndian.Uint32(datagram[1:])
-		noxPerfmon.clientRoundTripTime_85298C = time.Duration(roundTripMillis) * time.Millisecond
+		c.networkDiagnostics.clientRoundTripTime_85298C = time.Duration(roundTripMillis) * time.Millisecond
 	}
 	lastServerDatagramTick_69B7F8 = platformTicks()
 	if disconnectIndicatorActive_69B7EC {

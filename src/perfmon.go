@@ -24,6 +24,13 @@ func newPerfmon() *Perfmon {
 	return &Perfmon{nextCnt: 10, logger: bandLog}
 }
 
+type clientNetworkDiagnostics struct {
+	lastServerDatagramBytes_69B7F4  int           // GAME.EXE 0043C86A records the callback's byte count.
+	serverFrameGapCount_853BA8      int32         // GAME.EXE 0048EBD4 adds the frame gap and 004942AA counts a rejection.
+	rejectedServerTimestamps_85B474 int32         // GAME.EXE 004942B0 increments it and 0043677D reads it for LatePackets.
+	clientRoundTripTime_85298C      time.Duration // GAME.EXE 0043C8A2 stores the ping callback in milliseconds.
+}
+
 type Perfmon struct {
 	enabled      bool
 	nextCnt      uint
@@ -32,18 +39,12 @@ type Perfmon struct {
 	transfer     [common.MaxPlayers]uint32
 	transferTick [common.MaxPlayers]time.Duration
 
-	lastServerDatagramBytes_69B7F4  int   // GAME.EXE 0043C86A records the callback's byte count.
-	serverFrameGapCount_853BA8      int32 // GAME.EXE 0048EBD4 adds the frame gap and 004942AA counts a rejection.
-	rejectedServerTimestamps_85B474 int32 // GAME.EXE 004942B0 increments it and 0043677D reads it for LatePackets.
-
 	logger      *log.Logger
 	loggerHdr   bool
 	logBandLast time.Duration
 
 	bandInd     int
 	bandHistory [128]int
-
-	clientRoundTripTime_85298C time.Duration // GAME.EXE 0043C8A2 stores the ping callback in milliseconds.
 
 	pingInd     int
 	pingHistory [128]int
@@ -141,11 +142,12 @@ func (m *Perfmon) TransferStats(conn netlib.StreamStats) uint32 {
 	return stat
 }
 
-func (m *Perfmon) packetSize(l *netlist.List) int {
+func (c *Client) networkPacketSize() int {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		// GAME.EXE 0043C788 reads the size of the last server datagram.
-		return m.lastServerDatagramBytes_69B7F4
+		return c.networkDiagnostics.lastServerDatagramBytes_69B7F4
 	}
+	l := c.srv.NetList
 	return l.ByInd(server.HostPlayerIndex, netlist.Kind1).Size() + l.ByInd(server.HostPlayerIndex, netlist.Kind2).Size()
 }
 

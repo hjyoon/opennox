@@ -117,15 +117,15 @@ func (c *Client) receiveShortServerTimestamp_48EB1E(packet []byte, timestamps *c
 	timestamps.reconstructedFrame = timestampFrame
 	if !noxflags.HasGame(noxflags.GameHost) {
 		if !validTimestamp {
-			noxPerfmon.serverFrameGapCount_853BA8--
-			noxPerfmon.rejectedServerTimestamps_85B474++
+			c.networkDiagnostics.serverFrameGapCount_853BA8--
+			c.networkDiagnostics.rejectedServerTimestamps_85B474++
 			return 0 // GAME.EXE 0049429D counts the rejection and ends the datagram.
 		}
 		c.srv.SetFrame(timestampFrame)
 		c.lastAppliedServerTimestamp_6F9834 = timestampFrame
 	}
 	if currentFrame := c.srv.Frame(); currentFrame > previousFrame+1 {
-		noxPerfmon.serverFrameGapCount_853BA8 += int32(currentFrame - previousFrame)
+		c.networkDiagnostics.serverFrameGapCount_853BA8 += int32(currentFrame - previousFrame)
 	}
 	c.serverTimestamps.Record_43C650()
 	return 1 + read

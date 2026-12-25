@@ -29,17 +29,19 @@ func (c *guiFPS) noteReceivedPacket_470A80() {
 	c.receivedPacketsSinceDraw_6DE85A++
 }
 
-func (c *guiFPS) initGuiFPS(r *noxrender.NoxRender, g *gui.GUI) int {
-	c.win = newWindowFromFile(g, "GuiFps.wnd", nil)
-	if c.win == nil {
+func (c *Client) initGuiFPS() int {
+	r := c.Render()
+	fps := &c.guiFPS
+	fps.win = newWindowFromFile(c.GUI, "GuiFps.wnd", nil)
+	if fps.win == nil {
 		return 0
 	}
-	c.win.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
-		return c.guiDrawFPS(r, win, draw)
+	fps.win.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
+		return fps.guiDrawFPS(r, win, c.networkDiagnostics.clientRoundTripTime_85298C)
 	})
-	c.win.SetPos(image.Pt(121, videoCanvasSize().Y-c.win.Size().Y-5))
-	c.win.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
-	c.updateFPSCounterVisibility_4706C0(0)
+	fps.win.SetPos(image.Pt(121, videoCanvasSize().Y-fps.win.Size().Y-5))
+	fps.win.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
+	fps.updateFPSCounterVisibility_4706C0(0)
 	return 1
 }
 
@@ -55,8 +57,7 @@ func (c *guiFPS) sample(now uint64) {
 	c.sampleFrames++
 }
 
-func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.WindowData) int {
-	mon := noxPerfmon
+func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, roundTrip time.Duration) int {
 	pos := win.GlobalPos()
 	wsz := win.Size()
 	c.sample(platformTicks())
@@ -96,14 +97,14 @@ func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.Wind
 		}
 	}
 	var cl color.Color
-	if mon.clientRoundTripTime_85298C < 250*time.Millisecond {
+	if roundTrip < 250*time.Millisecond {
 		cl = nox_color_green
-	} else if mon.clientRoundTripTime_85298C < 500*time.Millisecond {
+	} else if roundTrip < 500*time.Millisecond {
 		cl = nox_color_yellow_2589772
 	} else {
 		cl = nox_color_red
 	}
-	str = strconv.Itoa(int(mon.clientRoundTripTime_85298C.Milliseconds()))
+	str = strconv.Itoa(int(roundTrip.Milliseconds()))
 	tsz = r.GetStringSizeWrapped(numbers, str, 0)
 	r.Data().SetTextColor(cl)
 	r.DrawString(numbers, str, pos.Add(image.Pt((wsz.X-tsz.X)/2, 22)))

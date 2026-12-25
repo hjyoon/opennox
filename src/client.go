@@ -84,6 +84,7 @@ type Client struct {
 	connectionWord_69B828         uint32
 	serverUpdateInterval_59D6E4   uint32
 	serverTimestamps              legacy.ServerTimestampHistory
+	networkDiagnostics            clientNetworkDiagnostics
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64

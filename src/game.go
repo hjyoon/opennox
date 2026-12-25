@@ -924,7 +924,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.LoadFlagBallHUD_456070() == 0 {
 		return errors.New("sub_456070 failed")
 	}
-	if noxClient.guiFPS.initGuiFPS(noxClient.Render(), noxClient.GUI) == 0 {
+	if noxClient.initGuiFPS() == 0 {
 		return errors.New("sub_470710 failed")
 	}
 	if legacy.Nox_xxx_guiHealthManaInit_4714E0() == 0 {

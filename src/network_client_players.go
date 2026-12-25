@@ -34,9 +34,9 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 		clear(clientObjectAliases_6F8D58[:]) // GAME.EXE 0048F6A5 resets remote aliases.
 	}
 	c.setMapChangeFrame_6F9838(0)
-	noxPerfmon.serverFrameGapCount_853BA8 = 0
-	noxPerfmon.rejectedServerTimestamps_85B474 = 0
-	noxPerfmon.clientRoundTripTime_85298C = 0
+	c.networkDiagnostics.serverFrameGapCount_853BA8 = 0
+	c.networkDiagnostics.rejectedServerTimestamps_85B474 = 0
+	c.networkDiagnostics.clientRoundTripTime_85298C = 0
 	legacy.SetClientNameChangeNoticePending_6F9854(0)
 	legacy.SetClientGameSettingsAcquired_4169D0(0)
 	return 1 + read

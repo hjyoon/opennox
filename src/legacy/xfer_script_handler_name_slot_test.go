@@ -60,7 +60,7 @@ func TestScriptHandlerReadNameSlot4F5580(t *testing.T) {
 			if row.noContext {
 				context = nil
 			}
-			deps := scriptHandlerXferRuntimeDeps4F5580(cf)
+			deps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
 			deps.gameFlagCheck = func(uint32) int32 { return 1 }
 			handler := server.ScriptCallback{Func: 27}
 			if got := scriptHandlerXferNative4F5580(&handler, context, deps); got != row.result {
@@ -96,7 +96,7 @@ func TestScriptHandlerWriteNameSlotRejections4F5580(t *testing.T) {
 			}
 
 			handler := server.ScriptCallback{Func: 1, Flags: 0x45678232}
-			deps := scriptHandlerXferRuntimeDeps4F5580(cf)
+			deps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
 			var context *server.MapScriptCallbackName
 			if row.rebind == 0 {
 				context = new(server.MapScriptCallbackName)

@@ -69,9 +69,7 @@ func (local *Client) saveClientOnlyMapObjects_51DED0(mapFile *cryptfile.CryptFil
 		typeNeedsServerObject: func(typeIndex int) bool {
 			return objectTypeNeedsServerInstance_4E3AD0(world, typeIndex) != 0
 		},
-		typeHasMapIcon: func(typeIndex int) bool {
-			return objectTypeHasIcon_4E3B80(world, typeIndex)
-		},
+		typeHasMapIcon: world.Types.HasMapIcon_4E3B80,
 		typeName: func(typeIndex int) string {
 			objectType := local.Things.TypeByInd(typeIndex)
 			if objectType == nil {

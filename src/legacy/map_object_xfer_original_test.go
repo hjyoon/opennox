@@ -97,6 +97,7 @@ func testOriginalMapObjectTransfers(t *testing.T, fixtureEnv, fixturePath string
 
 	srv := server.New(nil, nil, strman.New())
 	t.Cleanup(srv.Close)
+	srv.SetFrame(mapObjectXferGameFrame)
 	srv.FreeObjectTypes()
 	t.Cleanup(srv.FreeObjectTypes)
 	if !srv.Objs.Init(1) {

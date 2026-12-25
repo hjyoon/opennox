@@ -18,7 +18,7 @@ func monsterGeneratorXferRuntimeDeps4F7130(
 	cf *cryptfile.CryptFile,
 ) monsterGeneratorXferNativeDeps4F7130 {
 	s := GetServer().S()
-	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf)
+	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
 	return monsterGeneratorXferNativeDeps4F7130{
 		loadTypeName: func(object *server.Object) []byte {
 			return []byte(s.Types.ByInd(int(uint16(object.TypeInd))).ID())

@@ -10,7 +10,14 @@ type scriptHandlerXferNativeDeps4F5580 = scriptHandlerXferDeps4F5580[*server.Scr
 
 func scriptHandlerXferRuntimeDeps4F5580(
 	cf *cryptfile.CryptFile,
+	world *server.Server,
 ) scriptHandlerXferNativeDeps4F5580 {
+	scriptVM := func() *server.NoxScriptVM {
+		if world != nil {
+			return &world.NoxScriptVM
+		}
+		return &GetServer().S().NoxScriptVM
+	}
 	return scriptHandlerXferNativeDeps4F5580{
 		rwVersion: func(value uint16) uint16 {
 			value, _ = cf.ReadWriteU16(value)
@@ -44,7 +51,7 @@ func scriptHandlerXferRuntimeDeps4F5580(
 			return true
 		},
 		indexByName: func(name []byte) int32 {
-			return int32(GetServer().S().NoxScriptVM.ScriptIndexByName(string(name)))
+			return int32(scriptVM().ScriptIndexByName(string(name)))
 		},
 		storeFunc: func(handler *server.ScriptCallback, value int32) {
 			handler.Func = value
@@ -57,7 +64,7 @@ func scriptHandlerXferRuntimeDeps4F5580(
 			return name, len(name) < len(context)
 		},
 		callbackName: func(function int32) []byte {
-			return []byte(GetServer().S().NoxScriptVM.ScriptNameByIndex(int(function)))
+			return []byte(scriptVM().ScriptNameByIndex(int(function)))
 		},
 		rwFlags: func(handler *server.ScriptCallback) {
 			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
@@ -77,9 +84,11 @@ func scriptHandlerXferRuntime4F5580(
 	handler *server.ScriptCallback,
 	context *server.MapScriptCallbackName,
 ) int32 {
-	return scriptHandlerXferNative4F5580(
-		handler,
-		context,
-		scriptHandlerXferRuntimeDeps4F5580(cryptfile.Global()),
-	)
+	return transferMapScriptHandler4F5580(cryptfile.Global(), nil, handler, context)
+}
+
+func transferMapScriptHandler4F5580(
+	cf *cryptfile.CryptFile, world *server.Server, handler *server.ScriptCallback, context *server.MapScriptCallbackName,
+) int32 {
+	return scriptHandlerXferNative4F5580(handler, context, scriptHandlerXferRuntimeDeps4F5580(cf, world))
 }

@@ -52,7 +52,7 @@ func TestOriginalMapScriptHandlerWrite4F5580(t *testing.T) {
 				slot = &storage
 			}
 
-			deps := scriptHandlerXferRuntimeDeps4F5580(cf)
+			deps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
 			version, nameLength, nameBytes, flags := deps.rwVersion, deps.rwNameLength, deps.rwNameBytes, deps.rwFlags
 			var sizes []int
 			deps.rwVersion = func(value uint16) uint16 {

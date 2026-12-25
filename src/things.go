@@ -366,7 +366,7 @@ func buildMapObjectTypeTOC_42BFE0(world *server.Server) {
 		if local := mapSaveClient(world); local != nil {
 			for drawable := local.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
 				typeIndex := int(drawable.TypeIDVal)
-				if objectTypeNeedsServerInstance_4E3AD0(world, typeIndex) == 0 && objectTypeHasIcon_4E3B80(world, typeIndex) {
+				if objectTypeNeedsServerInstance_4E3AD0(world, typeIndex) == 0 && world.Types.HasMapIcon_4E3B80(typeIndex) {
 					registerType(uint16(typeIndex))
 				}
 			}

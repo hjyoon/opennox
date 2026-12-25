@@ -86,7 +86,7 @@ func TestOriginalMapScriptHandlerName4F5580(t *testing.T) {
 			handler := server.ScriptCallback{Func: 55, Flags: 0x99aabbcc}
 			var context server.MapScriptCallbackName
 			copy(context[:], row.BeforeName)
-			if got := scriptHandlerXferNative4F5580(&handler, &context, scriptHandlerXferRuntimeDeps4F5580(cf)); got != 1 {
+			if got := scriptHandlerXferNative4F5580(&handler, &context, scriptHandlerXferRuntimeDeps4F5580(cf, nil)); got != 1 {
 				t.Fatalf("callback result = %d, want 1", got)
 			}
 			if got, err := monsterRWU32(cf, 0); err != nil || got != marker {

@@ -72,7 +72,7 @@ func mapPolygonBounds(vertices []uint32) ([4]int32, error) {
 }
 
 func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *mapPolygonScriptNames) error {
-	deps := scriptHandlerXferRuntimeDeps4F5580(cf)
+	deps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
 	var contextErr error
 	storeContext := deps.storeContext
 	deps.storeContext = func(dst *server.MapScriptCallbackName, name []byte) bool {

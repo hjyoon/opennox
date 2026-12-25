@@ -78,7 +78,7 @@ func transferMapObjectRecordRuntime_4F4530(
 				return 0
 			},
 			nextScriptID: func() int32 {
-				return int32(GetServer().S().Objs.NextObjectScriptID())
+				return int32(mapObjectTransferServer(object).Objs.NextObjectScriptID())
 			},
 			storeScriptID: func(object *server.Object, value int32) {
 				object.ScriptIDVal = value
@@ -102,7 +102,7 @@ func transferMapObjectRecordRuntime_4F4530(
 				object.NextPosition.Y = value
 			},
 			needsExtendedRecord: func(object *server.Object) int8 {
-				return GetServer().S().ObjectNeedsExtendedMapData_4F40A0(object)
+				return mapObjectTransferServer(object).ObjectNeedsExtendedMapData_4F40A0(object)
 			},
 			loadFlags: func(object *server.Object) uint32 {
 				return uint32(object.ObjFlags)
@@ -135,10 +135,7 @@ func transferMapObjectRecordRuntime_4F4530(
 				return object.TypeInd
 			},
 			ownedTypeHasIcon: func(typeIndex uint16) int32 {
-				if ObjectTypeHasIcon_4E3B80(int(typeIndex)) {
-					return 1
-				}
-				return 0
+				return mapRecordOwnedTypeHasIcon_4E3B80(object, typeIndex)
 			},
 			loadNextOwnedObject: func(object *server.Object) *server.Object {
 				return object.OwnedNext
@@ -168,15 +165,27 @@ func transferMapObjectRecordRuntime_4F4530(
 				return object.MapScriptCallbackNames().Entry(server.MapScriptNamePickup)
 			},
 			transferPickupScript: func(object *server.Object, context *server.MapScriptCallbackName) int32 {
-				return transferMapPickupScript_4F4919(object, context)
+				return transferMapPickupScript_4F4919(cf, object, context)
 			},
-			gameFrame: gameFrameHook,
+			gameFrame: func() uint32 {
+				if world := object.Server(); world != nil {
+					return world.Frame()
+				}
+				return gameFrameHook()
+			},
 			stageRemainingDecayFrames: func(object *server.Object, value uint32) {
 				object.LifetimeStartFrame = value
 			},
 		})
 }
 
-func transferMapPickupScript_4F4919(object *server.Object, context *server.MapScriptCallbackName) int32 {
-	return scriptHandlerXferRuntime4F5580(&object.ScriptPickup, context)
+func mapRecordOwnedTypeHasIcon_4E3B80(object *server.Object, typeIndex uint16) int32 {
+	if world := object.Server(); world != nil {
+		return int32(bool2int(world.Types.HasMapIcon_4E3B80(int(typeIndex))))
+	}
+	return int32(bool2int(ObjectTypeHasIcon_4E3B80(int(typeIndex))))
+}
+
+func transferMapPickupScript_4F4919(cf *cryptfile.CryptFile, object *server.Object, context *server.MapScriptCallbackName) int32 {
+	return transferMapScriptHandler4F5580(cf, object.Server(), &object.ScriptPickup, context)
 }

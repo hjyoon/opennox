@@ -740,6 +740,11 @@ func (s *serverObjTypes) ByInd(ind int) *ObjectType {
 	return s.byInd[ind]
 }
 
+// HasMapIcon_4E3B80 reads the type's icon index. GAME.EXE PE32 offset 0xE3B80.
+func (s *serverObjTypes) HasMapIcon_4E3B80(typeIndex int) bool {
+	return s.ByInd(typeIndex).Icon != -1
+}
+
 // ByID uses the server name match at GAME.EXE 004E3830, PE32 file offset
 // 0x0E3830. Duplicate names use the native bucket and search order.
 func (s *serverObjTypes) ByID(id string) *ObjectType {

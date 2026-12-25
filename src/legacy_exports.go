@@ -233,7 +233,7 @@ func init() {
 	legacy.ApplyFireRingModifier_4E05B0 = applyFireRingModifier_4E05B0
 	legacy.ApplyBlueFireRingModifier_4E05F0 = applyBlueFireRingModifier_4E05F0
 	legacy.ObjectTypeHasIcon_4E3B80 = func(typeIndex int) bool {
-		return objectTypeHasIcon_4E3B80(noxServer.Server, typeIndex)
+		return noxServer.Types.HasMapIcon_4E3B80(typeIndex)
 	}
 	legacy.Nox_savegame_rm = deleteCoopSaveSlot_4DBE10
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0

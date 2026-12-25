@@ -693,7 +693,7 @@ func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *n
 		if !mapSaveRegionContainsObject_504D52(saveRegion, worldObject) {
 			continue
 		}
-		if objectTypeHasIcon_4E3B80(world, int(worldObject.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, worldObject) == 0 {
+		if world.Types.HasMapIcon_4E3B80(int(worldObject.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, worldObject) == 0 {
 			return fmt.Errorf("cannot write object %s", worldObject.String())
 		}
 	}
@@ -706,7 +706,7 @@ func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *n
 			chakram := missile.FirstItem()
 			chakram.WorldPosition = missile.WorldPosition
 			writeMapObjectAndInventory_51DF90(mapFile, chakram)
-		} else if objectTypeHasIcon_4E3B80(world, int(missile.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, missile) == 0 {
+		} else if world.Types.HasMapIcon_4E3B80(int(missile.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, missile) == 0 {
 			return fmt.Errorf("cannot write missile %s", missile.String())
 		}
 	}

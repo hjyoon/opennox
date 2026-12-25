@@ -131,7 +131,7 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 				return 0
 			},
 			nextScriptID: func() int32 {
-				return int32(GetServer().S().Objs.NextObjectScriptID())
+				return int32(mapObjectTransferServer(object).Objs.NextObjectScriptID())
 			},
 			loadFirstOwnedObject: func(object *server.Object) *server.Object {
 				return object.OwnedFirst
@@ -140,10 +140,7 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 				return object.TypeInd
 			},
 			ownedTypeHasIcon: func(typeIndex uint16) int32 {
-				if ObjectTypeHasIcon_4E3B80(int(typeIndex)) {
-					return 1
-				}
-				return 0
+				return mapRecordOwnedTypeHasIcon_4E3B80(object, typeIndex)
 			},
 			loadNextOwnedObject: func(object *server.Object) *server.Object {
 				return object.OwnedNext

@@ -24,7 +24,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 
 	c.drawFPS(m)
 	c.drawProfile(m)
-	c.drawPing(m)
+	c.drawPing()
 	y += 10
 
 	frame := c.srv.Frame()
@@ -34,9 +34,10 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	y += 10
 
 	format = c.Strings().GetStringInFile("PacketSize", "client.c")
+	packetSize := c.networkPacketSize()
 	c.r.Data().SetTextColor(color.White)
-	c.r.DrawString(nil, fmt.Sprintf(format, c.networkPacketSize()), image.Pt(x, y))
-	c.drawBandwidth(m)
+	c.r.DrawString(nil, fmt.Sprintf(format, packetSize), image.Pt(x, y))
+	c.drawBandwidth(packetSize)
 	y += 10
 
 	format = c.Strings().GetStringInFile("DrawCount", "client.c")
@@ -78,55 +79,53 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	m.cnt++
 }
 
-func (c *Client) drawBandwidth(m *Perfmon) {
+func (c *Client) drawBandwidth(packetBytes int) {
 	wsz := videoCanvasSize()
 	str := c.Strings().GetStringInFile("Bandwidth", "client.c")
 	th := wsz.Y - (perfmonSz + 1) - c.r.FontHeight(nil)
 	c.r.Data().SetTextColor(nox_color_white_2523948)
 	c.r.DrawString(nil, str, image.Pt(0, th))
 	c.r.DrawBorder(0, wsz.Y-(perfmonSz+1), wsz.X, perfmonSz+1, nox_color_gray2)
-	si := m.bandInd
-
-	cur := perfmonSz * c.networkPacketSize() / 120
-	if cur > perfmonSz {
-		cur = perfmonSz
-	}
-	m.bandHistory[si] = cur
-
-	n := len(m.bandHistory)
-	m.bandInd = (si + 1) % n
+	graphs := &c.networkGraphs
+	history := &graphs.bandwidthHistory_69A938
+	n := len(history)
+	// GAME.EXE 004369EF divides the signed packet size by four and caps the height.
+	history[graphs.bandwidthIndex_69AB38] = min(int32(packetBytes)/4, perfmonSz)
+	graphs.bandwidthIndex_69AB38 = (graphs.bandwidthIndex_69AB38 + 1) % n
 
 	dx := wsz.X / n
-	for i := 0; i < n; i++ {
-		j := si + i + 1
-		p1 := image.Pt((i+0)*dx, wsz.Y-1-m.bandHistory[(j+0)%n])
-		p2 := image.Pt((i+1)*dx, wsz.Y-1-m.bandHistory[(j+1)%n])
+	// GAME.EXE 00436A40 connects the 128 samples with 127 segments.
+	for i := 0; i < n-1; i++ {
+		j := graphs.bandwidthIndex_69AB38 + i
+		p1 := image.Pt(i*dx, wsz.Y-1-int(history[j%n]))
+		p2 := image.Pt((i+1)*dx, wsz.Y-1-int(history[(j+1)%n]))
 		c.r.DrawLine(p1, p2, nox_color_yellow_2589772)
 	}
 }
 
-func (c *Client) drawPing(m *Perfmon) {
+func (c *Client) drawPing() {
 	wsz := videoCanvasSize()
 
 	th := wsz.Y - 80 - c.r.FontHeight(nil)
 	str := c.Strings().GetStringInFile("Ping", "client.c")
-	c.r.Data().SetTextColor(nox_color_white_2523948)
+	data := c.r.Data()
+	data.SetTextColor(nox_color_white_2523948)
 	c.r.DrawString(nil, str, image.Pt(0, th))
 	c.r.DrawBorder(0, wsz.Y-80, wsz.X, perfmonSz+1, nox_color_gray2)
 
-	si := m.pingInd
-	cur := int(perfmonSz * c.networkDiagnostics.clientRoundTripTime_85298C / (500 * time.Millisecond))
-	if cur > perfmonSz {
-		cur = perfmonSz
-	}
-	m.pingHistory[si] = cur
+	graphs := &c.networkGraphs
+	history := &graphs.pingHistory_69B144
+	n := len(history)
+	// GAME.EXE 00436E65 multiplies the whole milliseconds in a signed DWORD.
+	millis := int32(c.networkDiagnostics.clientRoundTripTime_85298C.Milliseconds())
+	history[graphs.pingIndex_69B344] = min(perfmonSz*millis/500, perfmonSz)
+	graphs.pingIndex_69B344 = (graphs.pingIndex_69B344 + 1) % n
 
-	n := len(m.pingHistory)
-	m.pingInd = (si + 1) % n
 	dx := wsz.X / n
-	for i := 0; i < n; i++ {
-		j := si + i + 1
-		v := m.pingHistory[(j+0)%n]
+	// GAME.EXE 00436EB9 stops at the newest sample.
+	for i := 0; i < n-1; i++ {
+		j := graphs.pingIndex_69B344 + i
+		v := history[j%n]
 		var cl color.Color
 		if v < 100 {
 			cl = nox_color_green
@@ -135,8 +134,15 @@ func (c *Client) drawPing(m *Perfmon) {
 		} else {
 			cl = nox_color_red
 		}
-		p1 := image.Pt((i+0)*dx, wsz.Y-80+perfmonSz-m.pingHistory[(j+0)%n])
-		p2 := image.Pt((i+1)*dx, wsz.Y-80+perfmonSz-m.pingHistory[(j+1)%n])
+		p1 := image.Pt(i*dx, wsz.Y-80+perfmonSz-int(v))
+		p2 := image.Pt((i+1)*dx, wsz.Y-80+perfmonSz-int(history[(j+1)%n]))
+		if (p1.Y >= wsz.Y || p2.Y >= wsz.Y) && !data.Clip() {
+			// A wrapped sample can extend past the canvas. Clip the segment before rasterizing it.
+			data.SetClip(true)
+			c.r.DrawLine(p1, p2, cl)
+			data.SetClip(false)
+			continue
+		}
 		c.r.DrawLine(p1, p2, cl)
 	}
 }

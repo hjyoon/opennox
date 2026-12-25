@@ -31,6 +31,13 @@ type clientNetworkDiagnostics struct {
 	clientRoundTripTime_85298C      time.Duration // GAME.EXE 0043C8A2 stores the ping callback in milliseconds.
 }
 
+type clientNetworkGraphs struct {
+	bandwidthHistory_69A938 [128]int32
+	bandwidthIndex_69AB38   int
+	pingHistory_69B144      [128]int32
+	pingIndex_69B344        int
+}
+
 type Perfmon struct {
 	enabled      bool
 	nextCnt      uint
@@ -42,12 +49,6 @@ type Perfmon struct {
 	logger      *log.Logger
 	loggerHdr   bool
 	logBandLast time.Duration
-
-	bandInd     int
-	bandHistory [128]int
-
-	pingInd     int
-	pingHistory [128]int
 
 	profInd int
 

@@ -86,6 +86,7 @@ type Client struct {
 	serverUpdateInterval_59D6E4   uint32
 	serverTimestamps              legacy.ServerTimestampHistory
 	networkDiagnostics            clientNetworkDiagnostics
+	networkGraphs                 clientNetworkGraphs
 	connectionLiveness            clientConnectionLiveness
 	objectAliases_6F8D58          [netalias.Count]netalias.Entry // GAME.EXE 00494B16 and 00494D28 resolve received aliases here.
 	receivingLocalHostPackets     bool

@@ -35,15 +35,21 @@ func CurrentMapMetadata_974880() *MapMetadataRecord {
 
 // MapMetadataInWorld_974880 uses the shared ABI record for the running game.
 func MapMetadataInWorld_974880(world *server.Server) *MapMetadataRecord {
-	if world == nil {
+	if usesSharedMapState(world) {
 		return CurrentMapMetadata_974880()
 	}
-	if GetServer != nil {
-		if active := GetServer(); active != nil && active.S() == world {
-			return CurrentMapMetadata_974880()
-		}
-	}
 	return &world.Map.Metadata
+}
+
+func usesSharedMapState(world *server.Server) bool {
+	if world == nil {
+		return true
+	}
+	if GetServer == nil {
+		return false
+	}
+	active := GetServer()
+	return active != nil && active.S() == world
 }
 
 func mapMetadataQuestIntroName(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
@@ -149,18 +155,41 @@ var mapAmbientColor_5A9BD8 = func() *[3]uint32 {
 
 func ambientMapColor() *[3]uint32 { return mapAmbientColor_5A9BD8 }
 
+func ambientMapColorInWorld(world *server.Server) *[3]uint32 {
+	if usesSharedMapState(world) {
+		return ambientMapColor()
+	}
+	if world.Map.AmbientColor == nil {
+		color := initialMapAmbientColor
+		world.Map.AmbientColor = &color
+	}
+	return world.Map.AmbientColor
+}
+
 // MapAmbientColor_469BB0 returns the three channels used outside map polygons.
 func MapAmbientColor_469BB0() [3]uint32 { return *ambientMapColor() }
+
+func MapAmbientColorInWorld_469BB0(world *server.Server) [3]uint32 {
+	return *ambientMapColorInWorld(world)
+}
 
 // SetMapAmbientColor_469B90 stores the three channels at GAME.EXE 005A9BD8.
 func SetMapAmbientColor_469B90(rgb [3]uint32) {
 	*ambientMapColor() = rgb
 }
 
+func SetMapAmbientColorInWorld_469B90(rgb [3]uint32, world *server.Server) {
+	*ambientMapColorInWorld(world) = rgb
+}
+
 // ReadWriteMapAmbientData_429200 transfers the shared map color. A complete
 // read also applies it to the renderer when the client or editor flag is set.
 // GAME.EXE PE32 file offset 0x029200.
 func ReadWriteMapAmbientData_429200(cf *cryptfile.CryptFile, setRenderAmbient func([3]uint32)) error {
+	return ReadWriteMapAmbientDataInWorld_429200(cf, setRenderAmbient, nil)
+}
+
+func ReadWriteMapAmbientDataInWorld_429200(cf *cryptfile.CryptFile, setRenderAmbient func([3]uint32), world *server.Server) error {
 	if cf == nil {
 		return fmt.Errorf("ambient map lighting requires an open crypt file")
 	}
@@ -171,9 +200,10 @@ func ReadWriteMapAmbientData_429200(cf *cryptfile.CryptFile, setRenderAmbient fu
 	if int16(version) < 1 {
 		return fmt.Errorf("unsupported ambient map lighting version %d", version)
 	}
+	dst := ambientMapColorInWorld(world)
 	var color [3]uint32
 	if !cf.ReadOnly() {
-		color = MapAmbientColor_469BB0()
+		color = *dst
 	}
 	for i, intensity := range color {
 		value, err := cf.ReadWriteU32(intensity)
@@ -183,8 +213,8 @@ func ReadWriteMapAmbientData_429200(cf *cryptfile.CryptFile, setRenderAmbient fu
 		color[i] = value
 	}
 	if cf.ReadOnly() {
-		SetMapAmbientColor_469B90(color)
-		if noxflags.HasGame(noxflags.GameClient | noxflags.GameMapEditor) {
+		*dst = color
+		if setRenderAmbient != nil && noxflags.HasGame(noxflags.GameClient|noxflags.GameMapEditor) {
 			setRenderAmbient(color)
 		}
 	}

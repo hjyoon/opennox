@@ -84,13 +84,20 @@ func ReadWriteMapGroupsInWorld_505C30(cf *cryptfile.CryptFile, _ *ntype.MapRegio
 	return readMapGroups_505D9F(cf, hooks)
 }
 
-func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
+func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return ReadWriteMapAmbientSectionInWorld_429200(cf, region, nil)
+}
+
+func ReadWriteMapAmbientSectionInWorld_429200(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 	}
-	return ReadWriteMapAmbientData_429200(cf, func(color [3]uint32) {
-		setRenderLightColor4349C0(&color)
-	})
+	if usesSharedMapState(world) {
+		return ReadWriteMapAmbientData_429200(cf, func(color [3]uint32) {
+			setRenderLightColor4349C0(&color)
+		})
+	}
+	return ReadWriteMapAmbientDataInWorld_429200(cf, nil, world)
 }
 
 func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {

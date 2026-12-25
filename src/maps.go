@@ -72,7 +72,7 @@ var (
 		{Name: "WindowWalls", TransferInWorld: legacy.ReadWriteMapWindowWalls_4292C0},
 		{Name: "GroupData", TransferInWorld: legacy.ReadWriteMapGroupsInWorld_505C30},
 		{Name: "ScriptObject", TransferInWorld: readWriteMapScriptObjectInWorld_505A40},
-		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
+		{Name: "AmbientData", TransferInWorld: legacy.ReadWriteMapAmbientSectionInWorld_429200},
 		{Name: "Polygons", TransferInWorld: legacy.ReadWriteMapPolygonsInWorld_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
 		{Name: "ScriptData", TransferInWorld: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
@@ -448,7 +448,7 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 	case sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2:
 		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile, world)
 	case sectionName == "AmbientData" && receiving != nil:
-		transferErr = legacy.ReadWriteMapAmbientData_429200(mapFile, receiving.setRenderAmbientColor_4349C0)
+		transferErr = legacy.ReadWriteMapAmbientDataInWorld_429200(mapFile, receiving.setRenderAmbientColor_4349C0, world)
 	case sectionName == "ObjectTOC" && receiving != nil:
 		transferErr = legacy.ReadWriteMapObjectTypeTOC_428B30(mapFile, receiving.Client)
 	default:

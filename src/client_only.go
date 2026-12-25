@@ -39,7 +39,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 		25, 25, 25,
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		legacy.SetMapAmbientColor_469B90(ambientColor)
+		legacy.SetMapAmbientColorInWorld_469B90(ambientColor, c.srv.Server)
 		c.setRenderAmbientColor_4349C0(ambientColor)
 		legacy.ResetMapPolygons_421B10()
 	}

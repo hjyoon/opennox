@@ -116,10 +116,7 @@ func (layout *mapgenLayout) finishPopulation(theme *mapgenThemeRecord, world *se
 			spawnMapgenObject(&position, world)
 		},
 		setAmbientColor: func(source *[3]uint32) {
-			color := ambientMapColor()
-			for i := range color {
-				color[i] = source[i]
-			}
+			SetMapAmbientColorInWorld_469B90(*source, world)
 		},
 		cleanup: func() { freeMapgenAreaRecordsInWorld(world) },
 	})

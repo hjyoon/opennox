@@ -12,6 +12,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
@@ -175,6 +176,49 @@ func TestAmbientMapArchiveUpdatesSharedColorAndClientLight(t *testing.T) {
 			}
 		})
 	}
+	t.Run("private world", func(t *testing.T) {
+		world := new(server.Server)
+		if got := MapAmbientColorInWorld_469BB0(world); got != initialMapAmbientColor {
+			t.Fatalf("default map color = %v, want %v", got, initialMapAmbientColor)
+		}
+		noxflags.ResetGame()
+		noxflags.SetGame(noxflags.GameMapEditor)
+		legacyColor := [3]uint32{100, 120, 150}
+		legacyLight := noxrender.RGB{R: 7}
+		SetMapAmbientColor_469B90(legacyColor)
+		renderer.data.SetLightColor(legacyLight)
+		cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer cf.Close()
+		if err := ReadWriteMapAmbientSectionInWorld_429200(cf, nil, world); err != nil {
+			t.Fatal(err)
+		}
+		if got := MapAmbientColorInWorld_469BB0(world); got != color {
+			t.Errorf("world's map color = %v, want %v", got, color)
+		}
+		if MapAmbientColor_469BB0() != legacyColor || renderer.data.GetLightColor() != legacyLight {
+			t.Error("reading another world's color changed the active map or renderer")
+		}
+		path := filepath.Join(dir, "truncated.mapsection")
+		incomplete := bytes.Clone(wantWire[:len(wantWire)-4])
+		binary.LittleEndian.PutUint32(incomplete[2:], 1)
+		if err := os.WriteFile(path, incomplete, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		truncated, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer truncated.Close()
+		if err := ReadWriteMapAmbientSectionInWorld_429200(truncated, nil, world); err == nil ||
+			MapAmbientColorInWorld_469BB0(world) != color ||
+			MapAmbientColor_469BB0() != legacyColor || renderer.data.GetLightColor() != legacyLight {
+			t.Fatalf("truncated map read returned %v or changed a live map color", err)
+		}
+	})
+	SetMapAmbientColor_469B90(color)
 	path = filepath.Join(dir, "saved.mapsection")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
 	if err != nil {

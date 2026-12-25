@@ -1158,8 +1158,8 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	legacy.ResetMapPolygons_421B10()
 	const defaultMapAmbient_4D12E3 = 25
 	ambientColor := [3]uint32{defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3}
-	legacy.SetMapAmbientColor_469B90(ambientColor)
-	if noxflags.HasGame(noxflags.GameClient) {
+	legacy.SetMapAmbientColorInWorld_469B90(ambientColor, s.Server)
+	if noxflags.HasGame(noxflags.GameClient) && noxClient != nil && noxClient.srv == s {
 		noxClient.setRenderAmbientColor_4349C0(ambientColor)
 	}
 	s.resetMapScriptState_511E60()

@@ -60,6 +60,7 @@ const maxRectQueryDepth = 2
 type serverMap struct {
 	Debug            serverMapDebug
 	Metadata         ntype.MapMetadataRecord
+	AmbientColor     *[3]uint32
 	PendingOwnership PendingMapOwnershipQueue
 	ObjectTypeCodes  ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
 

@@ -113,7 +113,7 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 				pollClientDisconnectState_43CDD8()
 			case "ping":
 				report := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
-				if got := receiveServerStreamDatagram_43C860(nil, report); got != 1 {
+				if got := noxClient.receiveServerStreamDatagram_43C860(nil, report); got != 1 {
 					t.Fatalf("valid ping report returned %d", got)
 				}
 			case "wait":
@@ -160,7 +160,7 @@ func TestReceiveServerStreamPing43C860(t *testing.T) {
 
 	pingReport := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
 	for length := 0; length < len(pingReport); length++ {
-		if got := receiveServerStreamDatagram_43C860(nil, pingReport[:length]); got != 0 {
+		if got := noxClient.receiveServerStreamDatagram_43C860(nil, pingReport[:length]); got != 0 {
 			t.Fatalf("truncated ping length %d returned %d, want 0", length, got)
 		}
 		if lastServerDatagramTick_69B7F8 != 1234 || noxPerfmon.lastServerDatagramBytes_69B7F4 != 14 ||
@@ -169,7 +169,7 @@ func TestReceiveServerStreamPing43C860(t *testing.T) {
 		}
 	}
 
-	if got := receiveServerStreamDatagram_43C860(nil, pingReport); got != 1 {
+	if got := noxClient.receiveServerStreamDatagram_43C860(nil, pingReport); got != 1 {
 		t.Fatalf("complete ping report returned %d, want 1", got)
 	}
 	if lastServerDatagramTick_69B7F8 != platformTicks() || noxPerfmon.lastServerDatagramBytes_69B7F4 != len(pingReport) ||

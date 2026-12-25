@@ -15,7 +15,7 @@ func TestClientSequenceQueuePreservesWrapDeduplicationAndTimeout(t *testing.T) {
 	PlatformTicks = func() uint64 { return ticks }
 	t.Cleanup(func() { PlatformTicks = oldTicks })
 
-	queue := clientSequenceQueue{expected: 0xfffe}
+	queue := ClientSequenceQueue{expected: 0xfffe}
 	queued := []byte{3}
 	queue.add(0, queued)
 	queued[0] = 99
@@ -75,7 +75,7 @@ func TestClientSequenceQueueTimeoutAcrossClockRollover(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ticks = 1<<32 - 2
-			queue := clientSequenceQueue{expected: 0xfffe}
+			queue := ClientSequenceQueue{expected: 0xfffe}
 			queue.add(0, []byte{2})
 			queue.add(0xfffe, []byte{1})
 			var delivered []byte

@@ -42,7 +42,7 @@ func setClientConnected_43C720(connected bool) {
 
 // receiveServerStreamDatagram_43C860 handles the stream's receive callback.
 // GAME.EXE PE32 file offset 0x3C860.
-func receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram []byte) int {
+func (c *Client) receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram []byte) int {
 	if len(datagram) == 0 {
 		return 0
 	}
@@ -53,9 +53,9 @@ func receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram []byte) int 
 	noxPerfmon.lastServerDatagramBytes_69B7F4 = len(datagram)
 	switch {
 	case opcode >= netmsg.MSG_TIMESTAMP:
-		noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, datagram)
+		c.receiveClientDatagram_48EA70(server.HostPlayerIndex, datagram)
 		if nox_client_isConnected() {
-			legacy.DispatchClientSequencePackets_48D660()
+			c.receivedSequences.Dispatch_48D660(c.receiveClientDatagram_48EA70)
 		}
 	case opcode == netmsg.MSG_SERVER_CLOSE_ACK:
 		finishShutdown_446380()

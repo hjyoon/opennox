@@ -15,7 +15,7 @@ func sub_48D4F0(expected, sequence C.ushort) C.int {
 
 //export sub_48D560
 func sub_48D560(sequence C.ushort) C.int {
-	match, _ := clientSequences.find(uint16(sequence))
+	match, _ := activeClientSequenceQueue().find(uint16(sequence))
 	return C.int(bool2int(match != nil && match.Value.(clientSequencePacket).sequence == uint16(sequence)))
 }
 
@@ -26,7 +26,7 @@ func sub_48D5A0(data *C.nox_seq_const_byte) C.int {
 	}
 	p := (*byte)(unsafe.Pointer(data))
 	size := 4 + int(*(*byte)(unsafe.Add(unsafe.Pointer(data), 3)))
-	return C.int(queueClientSequencePacket(unsafe.Slice(p, size)))
+	return C.int(activeClientSequenceQueue().addEnvelope(unsafe.Slice(p, size)))
 }
 
 //export sub_48D660

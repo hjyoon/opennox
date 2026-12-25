@@ -77,6 +77,7 @@ type Client struct {
 	info                          clientDrawInfo
 	netPrevMouse                  image.Point
 	localHostPacketBuffer         netlist.PacketBuffer
+	receivedSequences             legacy.ClientSequenceQueue
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64
@@ -127,6 +128,10 @@ func (c *Client) Cli() *client.Client {
 
 func (c *Client) R2() legacy.Render2 {
 	return c.r
+}
+
+func (c *Client) ImportantSequenceQueue_6F8AB0() *legacy.ClientSequenceQueue {
+	return &c.receivedSequences
 }
 
 func (c *Client) GetCtrlEvent() legacy.CtrlEventHandler {

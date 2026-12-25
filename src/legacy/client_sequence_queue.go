@@ -5,6 +5,7 @@ import (
 	"container/list"
 	"encoding/binary"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -19,7 +20,8 @@ type clientSequencePacket struct {
 	data             []byte // PE32 payload begins at +0x20, with its length at +0x18.
 }
 
-type clientSequenceQueue struct {
+// ClientSequenceQueue holds the ordered important messages of one client.
+type ClientSequenceQueue struct {
 	packets     list.List     // PE32 list sentinel at 006F8AB0.
 	readyHead   *list.Element // PE32 006F8ABC. The first packet whose sequence matches.
 	waitingHead *list.Element // PE32 006F8AC0. The packet at the gap after a dispatch pass.
@@ -27,7 +29,18 @@ type clientSequenceQueue struct {
 	generation  uint64
 }
 
-var clientSequences clientSequenceQueue
+var clientSequences ClientSequenceQueue
+
+func activeClientSequenceQueue() *ClientSequenceQueue {
+	if GetClient != nil {
+		if owner, ok := GetClient().(interface {
+			ImportantSequenceQueue_6F8AB0() *ClientSequenceQueue
+		}); ok {
+			return owner.ImportantSequenceQueue_6F8AB0()
+		}
+	}
+	return &clientSequences
+}
 
 // clientSequenceAlreadyPassed_48D4F0 identifies retries of recently dispatched
 // packets. GAME.EXE PE32 file offset 0x8D4F0.
@@ -40,7 +53,7 @@ func clientSequenceAlreadyPassed_48D4F0(expected, sequence uint16) bool {
 
 // find returns the insertion point and sorted index used by GAME.EXE 00425790
 // at PE32 file offset 0x25790.
-func (q *clientSequenceQueue) find(sequence uint16) (before *list.Element, index int) {
+func (q *ClientSequenceQueue) find(sequence uint16) (before *list.Element, index int) {
 	for before = q.packets.Front(); before != nil; before = before.Next() {
 		if before.Value.(clientSequencePacket).sequence >= sequence {
 			break
@@ -50,7 +63,7 @@ func (q *clientSequenceQueue) find(sequence uint16) (before *list.Element, index
 	return before, index
 }
 
-func (q *clientSequenceQueue) add(sequence uint16, data []byte) int {
+func (q *ClientSequenceQueue) add(sequence uint16, data []byte) int {
 	expected := q.expected
 	if clientSequenceAlreadyPassed_48D4F0(expected, sequence) {
 		return 1
@@ -72,7 +85,7 @@ func (q *clientSequenceQueue) add(sequence uint16, data []byte) int {
 	return index
 }
 
-func (q *clientSequenceQueue) drain(deliver func([]byte)) int32 {
+func (q *ClientSequenceQueue) drain(deliver func([]byte)) int32 {
 	var result uint64
 	if q.readyHead == nil && q.waitingHead != nil {
 		packet := q.waitingHead.Value.(clientSequencePacket)
@@ -112,20 +125,24 @@ func (q *clientSequenceQueue) drain(deliver func([]byte)) int32 {
 	return int32(result)
 }
 
-func (q *clientSequenceQueue) reset() {
+func (q *ClientSequenceQueue) Reset_48D740() {
 	q.packets.Init()
 	q.readyHead, q.waitingHead = nil, nil
 	q.generation++
 	q.expected = 0
 }
 
-func queueClientSequencePacket(data []byte) int {
-	return clientSequences.add(binary.LittleEndian.Uint16(data[1:3]), data[4:])
+func (q *ClientSequenceQueue) addEnvelope(data []byte) int {
+	return q.add(binary.LittleEndian.Uint16(data[1:3]), data[4:])
 }
 
 // QueueClientSequencePacket_48D5A0 handles a complete MSG_SEQ_IMPORTANT envelope.
 // GAME.EXE PE32 file offset 0x8D5A0.
 func QueueClientSequencePacket_48D5A0(data []byte, connected bool) int {
+	return activeClientSequenceQueue().Queue_48D5A0(data, connected)
+}
+
+func (q *ClientSequenceQueue) Queue_48D5A0(data []byte, connected bool) int {
 	if len(data) < 4 {
 		return -1
 	}
@@ -134,14 +151,20 @@ func QueueClientSequencePacket_48D5A0(data []byte, connected bool) int {
 		return -1
 	}
 	if connected {
-		queueClientSequencePacket(data[:size])
+		q.addEnvelope(data[:size])
 	}
 	return size
 }
 
 func dispatchClientSequencePackets_48D660() int32 {
-	return clientSequences.drain(func(data []byte) {
-		ReceiveClientDatagram_48EA70(server.HostPlayerIndex, data[:len(data):len(data)])
+	return activeClientSequenceQueue().Dispatch_48D660(func(player ntype.PlayerInd, data []byte) int {
+		return ReceiveClientDatagram_48EA70(player, data)
+	})
+}
+
+func (q *ClientSequenceQueue) Dispatch_48D660(receive func(ntype.PlayerInd, []byte) int) int32 {
+	return q.drain(func(data []byte) {
+		receive(server.HostPlayerIndex, data[:len(data):len(data)])
 	})
 }
 
@@ -154,11 +177,11 @@ func DispatchClientSequencePackets_48D660() {
 // InitClientSequenceQueue_48D740 initializes the receive queue and expected
 // sequence. GAME.EXE PE32 file offset 0x8D740.
 func InitClientSequenceQueue_48D740() {
-	clientSequences.reset()
+	activeClientSequenceQueue().Reset_48D740()
 }
 
 // ReleaseClientSequenceQueue_48D760 clears the receive queue at disconnect.
 // GAME.EXE PE32 file offset 0x8D760.
 func ReleaseClientSequenceQueue_48D760() {
-	clientSequences.reset()
+	activeClientSequenceQueue().Reset_48D740()
 }

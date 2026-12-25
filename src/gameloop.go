@@ -780,7 +780,7 @@ func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 		return false
 	}
 	noxServer.ImportantPackets().ResetRates_4E4EF0()
-	legacy.InitClientSequenceQueue_48D740()
+	c.receivedSequences.Reset_48D740()
 	setClientConnected_43C720(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	legacy.LoadClientStatusAnimations_473930()
@@ -890,7 +890,7 @@ func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 	connectionProfile.Colors.Shirt2 = character.Shirt2Color
 	connectionProfile.Colors.Shoes1 = character.Shoes1Color
 	connectionProfile.Colors.Shoes2 = character.Shoes2Color
-	legacy.InitClientSequenceQueue_48D740()
+	noxClient.receivedSequences.Reset_48D740()
 
 	var playerOptions PlayerOpts
 	playerOptions.Screen = screenSize
@@ -953,7 +953,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		BufferSize:          2048,
 		Port:                port,
 		ExtendedPlayerInput: true,
-		OnReceive:           receiveServerStreamDatagram_43C860,
+		OnReceive:           c.receiveServerStreamDatagram_43C860,
 		OnJoin:              noxnetJoinCheck,
 		CheckPass:           noxnetCheckPassword,
 	}
@@ -1196,7 +1196,7 @@ func (c *Client) clearClientSessionNetwork_4371CC() {
 	c.srv.resetLocalGameSettings_40A380()
 	clientSetServerHost("")
 	legacy.ReleaseIncomingTransferBuffer_446580(legacy.ClientMOTDTransferSlot)
-	legacy.ReleaseClientSequenceQueue_48D760()
+	c.receivedSequences.Reset_48D740()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.NetList.ResetAll()
 	}

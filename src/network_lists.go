@@ -52,7 +52,7 @@ func (c *Client) receiveLocalHostPackets_494E90() int {
 	messages := c.srv.NetList.CopyPacketsAInto(ind, netlist.Kind1, buffer)
 	res := c.receiveClientDatagram_48EA70(ind, messages[:len(messages):len(messages)])
 	if res != 0 {
-		legacy.DispatchClientSequencePackets_48D660()
+		c.receivedSequences.Dispatch_48D660(c.receiveClientDatagram_48EA70)
 	}
 	return res
 }

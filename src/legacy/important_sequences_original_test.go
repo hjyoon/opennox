@@ -72,7 +72,7 @@ func TestImportantSequencesMatchGAMEEXE4E4F30(t *testing.T) {
 
 	for _, tc := range native.Cases {
 		t.Run(tc.Name, func(t *testing.T) {
-			queue := clientSequenceQueue{expected: tc.InitialSequence}
+			queue := ClientSequenceQueue{expected: tc.InitialSequence}
 			for _, raw := range tc.Wire {
 				data, err := hex.DecodeString(raw)
 				if err != nil || len(data) == 0 {

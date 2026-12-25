@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
@@ -43,9 +42,7 @@ func localHostPacketTestClient(t *testing.T) *Client {
 	oldConnected := legacy.ClientConnectionWord_43C700()
 	noxServer = srv
 	legacy.SwapClientConnectionWord_69B828(1)
-	legacy.InitClientSequenceQueue_48D740()
 	t.Cleanup(func() {
-		legacy.ReleaseClientSequenceQueue_48D760()
 		noxServer = oldServer
 		legacy.SwapClientConnectionWord_69B828(oldConnected)
 		setReceivedServerUpdateInterval_43C7A0(oldInterval)
@@ -75,16 +72,18 @@ func TestLocalHostReceiveUsesOrdinaryDecodeResult494E90(t *testing.T) {
 			if !list.AddToMsgListSrv(ind, tc.world, nil) || !list.AddToMsgListCli(ind, netlist.Kind1, tc.messages) {
 				t.Fatal("could not queue local host packets")
 			}
-			envelope := []byte{byte(netmsg.MSG_SEQ_IMPORTANT), 0, 0, 2, rate, 4}
-			if used := legacy.QueueClientSequencePacket_48D5A0(envelope, true); used != len(envelope) {
+			const envelopeOp, payloadOp = netmsg.MSG_SEQ_IMPORTANT, netmsg.MSG_CODE25
+			envelope := []byte{byte(envelopeOp), 0, 0, 1, byte(payloadOp)}
+			var timestamps clientDatagramTimestamps48EA70
+			if used := c.decodeClientPacket_48EA70(ind, envelopeOp, envelope, &timestamps); used != len(envelope) {
 				t.Fatalf("queued %d sequence bytes, want %d", used, len(envelope))
 			}
-			oldDecode := legacy.ReceiveClientDatagram_48EA70
-			t.Cleanup(func() { legacy.ReceiveClientDatagram_48EA70 = oldDecode })
+			oldDecode := legacy.DecodeNativeClientPacket
+			t.Cleanup(func() { legacy.DecodeNativeClientPacket = oldDecode })
 			dispatched := false
-			legacy.ReceiveClientDatagram_48EA70 = func(player ntype.PlayerInd, data []byte) int {
-				if player != ind || !bytes.Equal(data, envelope[4:]) || receivedServerUpdateInterval_43C790() != tc.wantRate {
-					t.Fatalf("unexpected ordered delivery to %d with %x at rate %d", player, data, receivedServerUpdateInterval_43C790())
+			legacy.DecodeNativeClientPacket = func(op netmsg.Op, data []byte) int {
+				if op != payloadOp || !bytes.Equal(data, envelope[4:]) || receivedServerUpdateInterval_43C790() != tc.wantRate {
+					t.Fatalf("unexpected ordered delivery of %x at rate %d", data, receivedServerUpdateInterval_43C790())
 				}
 				dispatched = true
 				return 1

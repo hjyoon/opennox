@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
@@ -46,7 +47,7 @@ var (
 		},
 	}
 	xferFuncs = make(map[string]unsafe.Pointer)
-	objXfer   = make(map[unsafe.Pointer]ObjectXferFunc)
+	objXfer   = make(map[unsafe.Pointer]ObjectFileXferFunc)
 )
 
 var (
@@ -758,6 +759,20 @@ type ObjectXferFunc func(obj *Object, context unsafe.Pointer) int32
 
 // RegisterObjectXferGo binds the existing callback address to a typed Go call.
 func RegisterObjectXferGo(name string, addr unsafe.Pointer, fnc ObjectXferFunc) {
+	if fnc == nil {
+		RegisterObjectXferOnFile(name, addr, nil)
+		return
+	}
+	RegisterObjectXferOnFile(name, addr, func(file *cryptfile.CryptFile, obj *Object, context unsafe.Pointer) int32 {
+		return callObjectXferWithActiveFile(file, func() int32 { return fnc(obj, context) })
+	})
+}
+
+// ObjectFileXferFunc transfers an object on the caller's map or save stream.
+type ObjectFileXferFunc func(file *cryptfile.CryptFile, obj *Object, context unsafe.Pointer) int32
+
+// RegisterObjectXferOnFile binds a legacy callback address to a file-aware Go transfer.
+func RegisterObjectXferOnFile(name string, addr unsafe.Pointer, fnc ObjectFileXferFunc) {
 	RegisterObjectXfer(name, addr)
 	objXfer[addr] = fnc
 }

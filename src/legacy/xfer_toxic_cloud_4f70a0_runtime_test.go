@@ -234,7 +234,7 @@ func TestToxicCloudXferNativeRead4F70A0TransfersDurationAndRestoresCount(t *test
 	}
 
 	var inventoryCalls []toxicCloudXferNativeInventoryCall4F70A0
-	deps := toxicCloudXferRuntimeDeps4F70A0()
+	deps := toxicCloudXferNativeDeps4F70A0{}
 	deps.transferInventory = func(version uint16, gotObject *server.Object, count int32) int32 {
 		inventoryCalls = append(inventoryCalls, toxicCloudXferNativeInventoryCall4F70A0{
 			version: version,

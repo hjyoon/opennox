@@ -27,7 +27,6 @@ func glyphXferRuntimeDeps4F5890() glyphXferNativeDeps4F5890 {
 		spellName: func(id uint32) string {
 			return spell.ID(id).String()
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

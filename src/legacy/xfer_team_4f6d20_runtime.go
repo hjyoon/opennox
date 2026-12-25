@@ -24,7 +24,6 @@ func teamXferRuntimeDeps4F6D20(object *server.Object) teamXferNativeDeps4F6D20 {
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

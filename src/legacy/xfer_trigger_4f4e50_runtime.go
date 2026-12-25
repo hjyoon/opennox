@@ -25,7 +25,6 @@ func triggerXferRuntimeDeps4F4E50(cf *cryptfile.CryptFile, world *server.Server)
 			// TriggerXfer ignores the exact 004F5540 return value.
 			_ = scriptCallbackInitFile4F5540(cf, callback)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

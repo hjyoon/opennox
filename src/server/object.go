@@ -19,6 +19,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -1435,17 +1436,32 @@ func (obj *Object) CallDrop(it Obj, pos types.Pointf) bool {
 }
 
 func (obj *Object) CallXfer(context unsafe.Pointer) error {
+	return obj.CallXferOnFile(cryptfile.Global(), context)
+}
+
+// CallXferOnFile transfers this object's record on the given map or save stream.
+func (obj *Object) CallXferOnFile(file *cryptfile.CryptFile, context unsafe.Pointer) error {
 	addr := obj.Xfer
 	var result int32
 	if xfer := objXfer[addr]; xfer != nil {
-		result = xfer(obj, context)
+		result = xfer(file, obj, context)
 	} else {
-		result = callForeignObjectXfer(addr, obj, context)
+		result = callObjectXferWithActiveFile(file, func() int32 {
+			return callForeignObjectXfer(addr, obj, context)
+		})
 	}
 	if result == 0 {
 		return fmt.Errorf("xfer for %s failed", obj.String())
 	}
 	return nil
+}
+
+func callObjectXferWithActiveFile(file *cryptfile.CryptFile, xfer func() int32) int32 {
+	if previous := cryptfile.Global(); previous != file {
+		cryptfile.SetGlobal(file)
+		defer cryptfile.SetGlobal(previous)
+	}
+	return xfer()
 }
 
 func (obj *Object) SetOwner(owner *Object) {

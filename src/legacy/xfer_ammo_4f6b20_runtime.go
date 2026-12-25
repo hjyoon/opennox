@@ -29,7 +29,6 @@ func ammoXferRuntimeDeps4F6B20(object *server.Object) ammoXferNativeDeps4F6B20 {
 		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

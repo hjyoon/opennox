@@ -43,7 +43,7 @@ func rewardMarkerXferRuntimeDeps4F74D0(
 		guideName: server.RewardFieldGuideName4F0D20,
 		guideID:   server.RewardFieldGuideID4F0D20,
 		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
-			if err := xferInventoryNative4F3E30(cf, GetServer().S(), object, version, count); err != nil {
+			if err := xferInventoryNative4F3E30(cf, mapObjectTransferServer(object), object, version, count); err != nil {
 				mapLog.Printf("nox_xxx_XFerRewardMarker_4F74D0 inventory: %v", err)
 				return 0
 			}

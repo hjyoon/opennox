@@ -249,7 +249,7 @@ func TestFieldGuideXferNativeRead4F6390UsesCachedRecordAndRestoresCount(t *testi
 	}
 
 	var inventoryCalls []fieldGuideXferNativeInventoryCall4F6390
-	deps := fieldGuideXferRuntimeDeps4F6390()
+	deps := fieldGuideXferNativeDeps4F6390{}
 	deps.transferInventory = func(version uint16, gotObject *server.Object, count int32) int32 {
 		inventoryCalls = append(inventoryCalls, fieldGuideXferNativeInventoryCall4F6390{
 			version: version,

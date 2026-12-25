@@ -192,14 +192,14 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 	case "elevator":
 		data := &server.ElevatorUpdateData{ShaftExtent: v[0], PlatformHeight: v[1], MovementState: byte(v[2])}
 		obj.UpdateData = unsafe.Pointer(data)
-		deps := elevatorXferRuntimeDeps4F53D0()
+		deps := elevatorXferNativeDeps4F53D0{}
 		deps.transferInventory = transferInventory
 		result := elevatorXferNative4F53D0(cf, obj, deps)
 		return result, []uint32{data.ShaftExtent, data.PlatformHeight, uint32(data.MovementState)}, ""
 	case "shaft":
 		data := &server.ElevatorShaftUpdateData{ElevatorExtent: v[0]}
 		obj.UpdateData = unsafe.Pointer(data)
-		deps := elevatorShaftXferRuntimeDeps4F54A0()
+		deps := elevatorShaftXferNativeDeps4F54A0{}
 		deps.transferInventory = transferInventory
 		result := elevatorShaftXferNative4F54A0(cf, obj, deps)
 		return result, []uint32{data.ElevatorExtent}, ""

@@ -19,7 +19,6 @@ func sentryXferRuntimeDeps4F5E50() sentryXferNativeDeps4F5E50 {
 			}
 			return 0
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

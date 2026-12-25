@@ -12,7 +12,7 @@ func Nox_xxx_XFerExitNative4F4B90(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return exitXferNative4F4B90(cf, object, transferMapObjectInventory)
+	return exitXferNative4F4B90(cf, object, nil)
 }
 
 func exitXferNative4F4B90(

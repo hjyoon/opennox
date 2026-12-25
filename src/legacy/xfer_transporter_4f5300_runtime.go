@@ -15,7 +15,6 @@ func transporterXferRuntimeDeps4F5300() transporterXferNativeDeps4F5300 {
 		hasTarget: func(object *server.Object, data *server.TransporterUpdateData) bool {
 			return object.TransporterTargetFor(data) != nil
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

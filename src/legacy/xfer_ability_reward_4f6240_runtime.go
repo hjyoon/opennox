@@ -24,7 +24,6 @@ func abilityRewardXferRuntimeDeps4F6240() abilityRewardXferNativeDeps4F6240 {
 			}
 			return int32(server.AbilityInvalid)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

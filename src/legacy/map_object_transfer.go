@@ -42,6 +42,11 @@ func (d mapObjectTransferDeps[O]) finish(object O, version uint16, savedStateFra
 }
 
 func mapObjectTransferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16, *server.Object, int32) int32) mapObjectTransferDeps[*server.Object] {
+	if inventory == nil {
+		inventory = func(version uint16, object *server.Object, count int32) int32 {
+			return transferMapObjectInventory(cf, version, object, count)
+		}
+	}
 	return mapObjectTransferDeps[*server.Object]{
 		loadStateFrame: func(object *server.Object) uint32 {
 			return object.StateFrame
@@ -65,11 +70,11 @@ func mapObjectTransferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16
 	}
 }
 
-func transferMapObjectInventory(version uint16, object *server.Object, count int32) int32 {
+func transferMapObjectInventory(cf *cryptfile.CryptFile, version uint16, object *server.Object, count int32) int32 {
 	if count <= 0 {
 		return 1
 	}
-	return xferInventoryStatus4F3E30(cryptfile.Global(), mapObjectTransferServer(object), object, version, count)
+	return xferInventoryStatus4F3E30(cf, mapObjectTransferServer(object), object, version, count)
 }
 
 func mapObjectTransferServer(object *server.Object) *server.Server {

@@ -232,7 +232,7 @@ func TestGoldXferNativeRead4F6EC0TransfersAmountAndRestoresCount(t *testing.T) {
 	}
 
 	var inventoryCalls []goldXferNativeInventoryCall4F6EC0
-	deps := goldXferRuntimeDeps4F6EC0()
+	deps := goldXferNativeDeps4F6EC0{}
 	deps.transferInventory = func(version uint16, gotObject *server.Object, count int32) int32 {
 		inventoryCalls = append(inventoryCalls, goldXferNativeInventoryCall4F6EC0{
 			version: version,

@@ -16,7 +16,6 @@ func holeXferRuntimeDeps4F51D0(cf *cryptfile.CryptFile, world *server.Server) ho
 			// GAME.EXE ignores the script-handler transfer result here.
 			_ = transferMapScriptHandler4F5580(cf, world, callback, context)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

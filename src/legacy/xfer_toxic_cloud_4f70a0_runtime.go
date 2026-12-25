@@ -9,12 +9,6 @@ type toxicCloudXferNativeDeps4F70A0 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func toxicCloudXferRuntimeDeps4F70A0() toxicCloudXferNativeDeps4F70A0 {
-	return toxicCloudXferNativeDeps4F70A0{
-		transferInventory: transferMapObjectInventory,
-	}
-}
-
 func toxicCloudXferNative4F70A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -40,5 +34,5 @@ func Nox_xxx_XFerToxicCloudNative4F70A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return toxicCloudXferNative4F70A0(cf, object, toxicCloudXferRuntimeDeps4F70A0())
+	return toxicCloudXferNative4F70A0(cf, object, toxicCloudXferNativeDeps4F70A0{})
 }

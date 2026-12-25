@@ -19,7 +19,6 @@ func doorXferRuntimeDeps4F4CB0() doorXferNativeDeps4F4CB0 {
 		attachWall: func(object *server.Object, tileX, tileY int32) {
 			doorAttachWallNative410360(object, tileX, tileY)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

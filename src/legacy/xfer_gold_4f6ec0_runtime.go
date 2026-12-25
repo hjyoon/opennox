@@ -9,12 +9,6 @@ type goldXferNativeDeps4F6EC0 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func goldXferRuntimeDeps4F6EC0() goldXferNativeDeps4F6EC0 {
-	return goldXferNativeDeps4F6EC0{
-		transferInventory: transferMapObjectInventory,
-	}
-}
-
 func goldXferNative4F6EC0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -36,5 +30,5 @@ func Nox_xxx_XFerGoldNative4F6EC0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return goldXferNative4F6EC0(cf, object, goldXferRuntimeDeps4F6EC0())
+	return goldXferNative4F6EC0(cf, object, goldXferNativeDeps4F6EC0{})
 }

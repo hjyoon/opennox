@@ -9,5 +9,5 @@ func Nox_xxx_XFerDefaultNative4F49A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return defaultXfer4F49A0(object, mapObjectTransferRuntimeDeps(cf, transferMapObjectInventory))
+	return defaultXfer4F49A0(object, mapObjectTransferRuntimeDeps(cf, nil))
 }

@@ -32,7 +32,6 @@ func invLightXferRuntimeDeps4F5AA0() invLightXferNativeDeps4F5AA0 {
 		dynamicDrawable: func(code uint32) *client.Drawable {
 			return GetClient().Cli().Objs.ByNetCodeDynamic(int(code))
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

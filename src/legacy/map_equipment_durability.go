@@ -92,7 +92,6 @@ func mapEquipmentRuntimeDeps(srv *server.Server, definitionByType func(int) *ser
 		definitionByType: func(typeIndex uint16) *server.Modifier {
 			return definitionByType(int(typeIndex))
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

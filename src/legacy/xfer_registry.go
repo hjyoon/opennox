@@ -74,15 +74,13 @@ func init() {
 }
 
 func registerObjectXfer(name string, addr unsafe.Pointer, xfer func(*cryptfile.CryptFile, *server.Object) int32) {
-	server.RegisterObjectXferGo(name, addr, func(obj *server.Object, _ unsafe.Pointer) int32 {
-		return xfer(cryptfile.Global(), obj)
+	server.RegisterObjectXferOnFile(name, addr, func(cf *cryptfile.CryptFile, obj *server.Object, _ unsafe.Pointer) int32 {
+		return xfer(cf, obj)
 	})
 }
 
 func registerObjectXferWithContext(name string, addr unsafe.Pointer, xfer func(*cryptfile.CryptFile, *server.Object, unsafe.Pointer) int32) {
-	server.RegisterObjectXferGo(name, addr, func(obj *server.Object, context unsafe.Pointer) int32 {
-		return xfer(cryptfile.Global(), obj, context)
-	})
+	server.RegisterObjectXferOnFile(name, addr, xfer)
 }
 
 func registerObjectXferHook(name string, addr unsafe.Pointer, xfer *func(*cryptfile.CryptFile, *server.Object) int32) {

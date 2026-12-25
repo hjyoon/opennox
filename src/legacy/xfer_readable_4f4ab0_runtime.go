@@ -12,7 +12,7 @@ func Nox_xxx_XFerReadableNative4F4AB0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return readableXferNative4F4AB0(cf, object, transferMapObjectInventory)
+	return readableXferNative4F4AB0(cf, object, nil)
 }
 
 func readableXferNative4F4AB0(

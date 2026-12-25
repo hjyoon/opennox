@@ -385,7 +385,7 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 		if loadedObject == nil {
 			return fmt.Errorf("cannot allocate map object of type %q", sectionName)
 		}
-		if err := loadedObject.CallXfer(nil); err != nil {
+		if err := loadedObject.CallXferOnFile(mapFile, nil); err != nil {
 			return fmt.Errorf("cannot decode map object: %q: %w", sectionName, err)
 		}
 		// GAME.EXE 004CFD90 discards the placement result and continues the stream.
@@ -668,7 +668,7 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("cannot allocate map object %s", objectType.String())
 		}
-		if err := loadedObject.CallXfer(unsafe.Pointer(regionBounds)); err != nil {
+		if err := loadedObject.CallXferOnFile(mapFile, unsafe.Pointer(regionBounds)); err != nil {
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("xfer decode failed for %s: %w", objectType.String(), err)
 		}

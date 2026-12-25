@@ -33,7 +33,7 @@ func writeMapObjectAndInventory_51DF90(mapFile *cryptfile.CryptFile, savedObject
 	}
 	mapFile.WriteU16(typeCode)
 	mapFile.SectionStart()
-	if err := savedObject.CallXfer(nil); err != nil {
+	if err := savedObject.CallXferOnFile(mapFile, nil); err != nil {
 		mapLog.Println("write map object:", err)
 		return 0
 	}

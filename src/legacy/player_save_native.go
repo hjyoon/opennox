@@ -515,7 +515,7 @@ func playerInventoryWriteItem41AC30(cf *cryptfile.CryptFile, item *server.Object
 	if _, err := cf.Write([]byte(name)); err != nil {
 		return err
 	}
-	if err := item.CallXfer(nil); err != nil {
+	if err := item.CallXferOnFile(cf, nil); err != nil {
 		return fmt.Errorf("inventory %s: %w", name, err)
 	}
 	return nil
@@ -855,7 +855,7 @@ func playerInventoryReadRuntime41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 		delayedDelete: outer.DelayedDelete,
 		newObject:     srv.NewObjectByTypeID,
 		transferItem: func(item *server.Object) error {
-			return item.CallXfer(nil)
+			return item.CallXferOnFile(cf, nil)
 		},
 		questItemAllowed: func(item *server.Object) bool {
 			return srv.QuestItemEligible4F2590(item) != 0

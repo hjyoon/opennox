@@ -34,7 +34,7 @@ func monsterGeneratorXferRuntimeDeps4F7130(
 			return s.NewObjectByTypeID(cStringBytes528DB0(name))
 		},
 		callObjectXfer: func(object *server.Object) int32 {
-			if err := object.CallXfer(nil); err != nil {
+			if err := object.CallXferOnFile(cf, nil); err != nil {
 				return 0
 			}
 			return 1

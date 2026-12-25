@@ -147,12 +147,18 @@ func TestMonsterGeneratorTransferUsesOwningWorld(t *testing.T) {
 	wire = append(wire, 0xe1, 3, 21, 22, 23)
 	wire = binary.LittleEndian.AppendUint32(wire, 0x81828384)
 	wire = append(wire, 0xca)
-	path := filepath.Join(t.TempDir(), "generator.bin")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "generator.bin")
 	if err := os.WriteFile(path, wire, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cf := cryptFileGlobal236(t, path, cryptfile.ReadOnly, -1)
-	setObjectMapRuntimeGlobals4F4530(t, cf, 0)
+	otherPath := filepath.Join(dir, "other.bin")
+	if err := os.WriteFile(otherPath, []byte{0x91}, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	other := cryptFileGlobal236(t, otherPath, cryptfile.ReadOnly, -1)
+	setObjectMapRuntimeGlobals4F4530(t, other, 0)
 	GetServer = func() Server { return &objectMapLegacyServer4F4530{srv: active} }
 	if status := Nox_xxx_XFerMonsterGenNative4F7130(cf, obj); status != 1 {
 		t.Fatalf("monster generator returned %d", status)
@@ -169,5 +175,8 @@ func TestMonsterGeneratorTransferUsesOwningWorld(t *testing.T) {
 	}
 	if got, err := cf.ReadU8(); got != 0xca || err != nil {
 		t.Fatalf("next byte = %#x, %v", got, err)
+	}
+	if got, err := other.ReadU8(); got != 0x91 || err != nil || cryptfile.Global() != other {
+		t.Fatalf("active file changed: next byte = %#x, %v", got, err)
 	}
 }

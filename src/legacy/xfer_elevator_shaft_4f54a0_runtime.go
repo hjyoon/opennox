@@ -9,12 +9,6 @@ type elevatorShaftXferNativeDeps4F54A0 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func elevatorShaftXferRuntimeDeps4F54A0() elevatorShaftXferNativeDeps4F54A0 {
-	return elevatorShaftXferNativeDeps4F54A0{
-		transferInventory: transferMapObjectInventory,
-	}
-}
-
 func elevatorShaftXferNative4F54A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
@@ -39,5 +33,5 @@ func Nox_xxx_XFerElevatorShaftNative4F54A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return elevatorShaftXferNative4F54A0(cf, object, elevatorShaftXferRuntimeDeps4F54A0())
+	return elevatorShaftXferNative4F54A0(cf, object, elevatorShaftXferNativeDeps4F54A0{})
 }

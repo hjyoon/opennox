@@ -182,7 +182,7 @@ func TestMapInventoryTransferAllocatesItemsInItsWorld(t *testing.T) {
 				if err := monsterXferInventory4F3E30(file, holder, 60, 1); err != nil {
 					t.Fatal(err)
 				}
-			} else if got := transferMapObjectInventory(59, holder, 1); got != 1 {
+			} else if got := transferMapObjectInventory(file, 59, holder, 1); got != 1 {
 				t.Fatalf("inventory transfer = %d", got)
 			}
 			item := holder.FirstItem()

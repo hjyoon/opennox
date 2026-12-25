@@ -31,7 +31,6 @@ func obeliskXferRuntimeDeps4F6F60() obeliskXferNativeDeps4F6F60 {
 		firstMinimap: func() *client.Drawable {
 			return GetClient().Cli().Objs.FirstMinimapDrawable_459EB0()
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

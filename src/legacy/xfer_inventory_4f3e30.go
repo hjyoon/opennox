@@ -117,7 +117,7 @@ func xferInventoryNative4F3E30(
 			return s.NewObjectByTypeInd(int(typeInd))
 		},
 		callXfer: func(item *server.Object) error {
-			return item.CallXfer(nil)
+			return item.CallXferOnFile(cf, nil)
 		},
 		storePrevious: func(item, previous *server.Object) {
 			item.InvPrevItem = previous

@@ -19,7 +19,6 @@ func moverXferRuntimeDeps4F5730() moverXferNativeDeps4F5730 {
 			}
 			return waypoint.Index
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

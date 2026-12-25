@@ -32,7 +32,7 @@ func runOriginalMapValueXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *ser
 	case "gold":
 		data := &server.GoldInitData{Amount: tc.Initial[0]}
 		obj.InitData = unsafe.Pointer(data)
-		deps := goldXferRuntimeDeps4F6EC0()
+		deps := goldXferNativeDeps4F6EC0{}
 		deps.transferInventory = transferInventory
 		result = goldXferNative4F6EC0(cf, obj, deps)
 		fields = []uint32{data.Amount}
@@ -68,7 +68,7 @@ func runOriginalMapValueXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *ser
 	case "toxic-cloud":
 		data := &server.ToxicCloudUpdateData{Duration: int32(tc.Initial[0])}
 		obj.UpdateData = unsafe.Pointer(data)
-		deps := toxicCloudXferRuntimeDeps4F70A0()
+		deps := toxicCloudXferNativeDeps4F70A0{}
 		deps.transferInventory = transferInventory
 		result = toxicCloudXferNative4F70A0(cf, obj, deps)
 		fields = []uint32{uint32(data.Duration)}

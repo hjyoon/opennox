@@ -11,12 +11,6 @@ type fieldGuideXferNativeDeps4F6390 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func fieldGuideXferRuntimeDeps4F6390() fieldGuideXferNativeDeps4F6390 {
-	return fieldGuideXferNativeDeps4F6390{
-		transferInventory: transferMapObjectInventory,
-	}
-}
-
 func fieldGuideCreatureLength4F6390(data *server.FieldGuideUseData) uint32 {
 	if length := bytes.IndexByte(data.CreatureBuf[:], 0); length >= 0 {
 		return uint32(length)
@@ -59,5 +53,5 @@ func Nox_xxx_XFerFieldGuideNative4F6390(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return fieldGuideXferNative4F6390(cf, object, fieldGuideXferRuntimeDeps4F6390())
+	return fieldGuideXferNative4F6390(cf, object, fieldGuideXferNativeDeps4F6390{})
 }

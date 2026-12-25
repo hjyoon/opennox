@@ -29,7 +29,6 @@ func spellRewardXferRuntimeDeps4F5F30() spellRewardXferNativeDeps4F5F30 {
 			}
 			return uint8(id)
 		},
-		transferInventory: transferMapObjectInventory,
 	}
 }
 

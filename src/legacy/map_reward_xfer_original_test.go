@@ -49,7 +49,7 @@ func runOriginalMapRewardXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *se
 		data := &server.FieldGuideUseData{}
 		decodeMapFixtureBytes(t, data.CreatureBuf[:], tc.InitialText)
 		obj.UseData.Ptr = data.UseDataPtr()
-		deps := fieldGuideXferRuntimeDeps4F6390()
+		deps := fieldGuideXferNativeDeps4F6390{}
 		deps.transferInventory = transferInventory
 		result = fieldGuideXferNative4F6390(cf, obj, deps)
 		checkMapFixtureBytes(t, data.CreatureBuf[:], tc.Text)

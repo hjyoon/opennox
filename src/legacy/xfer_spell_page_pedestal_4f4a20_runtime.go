@@ -12,7 +12,7 @@ func Nox_xxx_XFerSpellPagePedestalNative4F4A20(
 	return spellPagePedestalXfer4F4A20(
 		object,
 		spellPagePedestalXferDeps4F4A20[*server.Object, *server.AwardSpellCollideData]{
-			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, transferMapObjectInventory),
+			mapObjectTransferDeps: mapObjectTransferRuntimeDeps(cf, nil),
 			loadCollideData: func(object *server.Object) *server.AwardSpellCollideData {
 				return (*server.AwardSpellCollideData)(object.CollideData)
 			},

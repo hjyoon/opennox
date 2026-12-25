@@ -875,7 +875,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		setMenuOrHostLoopEnabled_43DDD0(0)
 		return false
 	}
-	mapCRC := currentMapCRC_409B00()
+	mapCRC := s.publishedMapCRC_409B00()
 	s.announceMapToPlayers_4DEE00(mapName+".map", mapCRC)
 	s.updateWOLMapTransitionState_4D29CF()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)

@@ -104,6 +104,28 @@ func setCurrentMapCRC_409B10(mapCRC uint32) {
 	}
 }
 
+func (s *Server) currentMapFilename_409B30() string {
+	if s == noxServer {
+		return legacy.CurrentMapFilename_409B30()
+	}
+	return s.Map.SourceFilename
+}
+
+func (s *Server) publishedMapCRC_409B00() uint32 {
+	if s == noxServer {
+		return currentMapCRC_409B00()
+	}
+	return s.loadedMapCRC
+}
+
+func (s *Server) publishMapCRC_409B10(mapCRC uint32) {
+	if s == noxServer {
+		setCurrentMapCRC_409B10(mapCRC)
+		return
+	}
+	s.loadedMapCRC = mapCRC
+}
+
 func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	return readWriteMapScriptObjectInWorld_505A40(cf, region, nil)
 }

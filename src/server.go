@@ -71,12 +71,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 		Server: server.New(log, pr, sm),
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
-	s.Server.CurrentMapFilename_409B30 = func() string {
-		if s == noxServer {
-			return legacy.CurrentMapFilename_409B30()
-		}
-		return s.Map.SourceFilename
-	}
+	s.Server.CurrentMapFilename_409B30 = s.currentMapFilename_409B30
 	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
 	s.NetStr.OnDiscover = buildDiscoveryReply_552A80
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
@@ -121,6 +116,8 @@ type Server struct {
 	mapTransitionPending_74E680    uint32
 	roundEndDeadline_74E718        uint64
 	mapFileLoadFailed_74E67C       uint32 // GAME.EXE 004D15F0 marks a failed file load.
+	loadedMapCRC                   uint32
+	lastLoadedMapName              [lastLoadedServerMapNameSize]byte
 	lastMapFlagStart_74E688        *server.Object
 	mapPlayerStartType_74E738      uint32
 	mapGameBallStartType_74E73C    uint32
@@ -774,17 +771,26 @@ func (s *Server) releaseMapgenStaging_4D3C30() {
 	legacy.ClearLastGeneratedWaypointInWorld_51D0E0(s.Server)
 }
 
-// lastLoadedServerMapName_74831C holds the name copied at GAME.EXE 004CF969
-// (PE32 file offset 0xCF969) and reused when the map request is #return.
+const lastLoadedServerMapNameSize = 1024
+
+// lastLoadedServerMapName_74831C holds the active game's last successful map.
+// GAME.EXE 004CF969 copies the name that #return reads at 004CF629.
 func lastLoadedServerMapName_74831C() []byte {
-	return memmap.Slice(0x5D4594, 0x74831C-0x5D4594)[:1024]
+	return memmap.Slice(0x5D4594, 0x74831C-0x5D4594)[:lastLoadedServerMapNameSize]
+}
+
+func (s *Server) lastLoadedMapName_74831C() []byte {
+	if s == noxServer {
+		return lastLoadedServerMapName_74831C()
+	}
+	return s.lastLoadedMapName[:]
 }
 
 // resolveRequestedServerMap_4CF617 handles #return and generated area names.
 // GAME.EXE PE32 file offset 0xCF617.
 func (s *Server) resolveRequestedServerMap_4CF617(requestedMapName string) (string, error) {
 	if strings.EqualFold(requestedMapName, "#return") {
-		return alloc.GoStringS(lastLoadedServerMapName_74831C()), nil
+		return alloc.GoStringS(s.lastLoadedMapName_74831C()), nil
 	}
 	if !strings.HasPrefix(requestedMapName, "#") {
 		return requestedMapName, nil
@@ -869,7 +875,7 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 		return err
 	}
 	s.applyLoadedServerMapRules_4CF8E0(mapPath)
-	alloc.StrCopy(lastLoadedServerMapName_74831C(), mapName)
+	alloc.StrCopy(s.lastLoadedMapName_74831C(), mapName)
 	s.MapSend.SetMapFile(mapPath)
 	return nil
 }
@@ -885,7 +891,7 @@ func (s *Server) readServerMapFile_4CF84A(mapPath string, mapCryptKey int) error
 	if err != nil {
 		return err
 	}
-	setCurrentMapCRC_409B10(mapCRC)
+	s.publishMapCRC_409B10(mapCRC)
 	// Script VM init must be done before map sections are read.
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.

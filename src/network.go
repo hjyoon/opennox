@@ -486,7 +486,7 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, announcement[:])
 		s.FlushPlayerServerMessages_4DDDC0(player.PlayerIndex())
 	}
-	announcement := mapAnnouncementPacket_4DEE00(legacy.CurrentMapFilename_409B30(), currentMapCRC_409B00(), s.Frame())
+	announcement := mapAnnouncementPacket_4DEE00(s.currentMapFilename_409B30(), s.publishedMapCRC_409B00(), s.Frame())
 	s.NetStr.ByPlayer(player).SendReliable(announcement[:])
 	legacy.ReportJoinInventoryAppearances_4DDE10(player.Index(), player)
 }

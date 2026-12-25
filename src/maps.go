@@ -454,14 +454,8 @@ func writeMapSections_426E20(mapFile *cryptfile.CryptFile, region *ntype.MapRegi
 		defer cryptfile.SetGlobal(previous)
 	}
 	if world != nil {
-		// Generator templates and inventory Xfer callbacks use the active
-		// type codes until the last ObjectData record has been written.
-		previousCodes, previousCount := mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8
-		mapObjectTypeCodes_6896C0 = make([]uint16, world.Types.Count())
-		mapObjectTypeCodeCount_6896C8 = 0
-		defer func() {
-			mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8 = previousCodes, previousCount
-		}()
+		mapFile.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, world.Types.Count())
+		mapFile.MapObjectTypeCodeCount = 0
 	}
 	world = mapSectionWorld(world)
 	for _, section := range mapSectionTransfers_598218 {

@@ -19,7 +19,7 @@ import (
 )
 
 //export sub_42BFB0
-func sub_42BFB0() { ResetMapObjectTypeTOC_42BFB0() }
+func sub_42BFB0() { resetMapObjectTypeTOCOnFile_42BFB0(cryptfile.Global()) }
 
 //export nox_xxx_objectTOCgetTT_42C2B0
 func nox_xxx_objectTOCgetTT_42C2B0(typeCode C.ushort) int32 {
@@ -28,19 +28,19 @@ func nox_xxx_objectTOCgetTT_42C2B0(typeCode C.ushort) int32 {
 
 //export sub_42C310
 func sub_42C310(typeIndex C.int, typeCode C.ushort) {
-	SetMapObjectTypeCode_42C310(int(typeIndex), uint16(typeCode))
+	setMapObjectTypeCodeOnFile_42C310(cryptfile.Global(), uint16(typeIndex), uint16(typeCode))
 }
 
 //export sub_42C2E0
 func sub_42C2E0(typeIndex int32) C.ushort {
-	return C.ushort(MapObjectTypeCode_42C2E0(int(typeIndex)))
+	return C.ushort(MapObjectTypeCodeOnFile_42C2E0(cryptfile.Global(), int(typeIndex)))
 }
 
 //export sub_42C300
-func sub_42C300() C.ushort { return C.ushort(MapObjectTypeCodeCount_42C300()) }
+func sub_42C300() C.ushort { return C.ushort(mapObjectTypeCodeCountOnFile_42C300(cryptfile.Global())) }
 
 //export sub_42BFE0
-func sub_42BFE0() { BuildMapObjectTypeTOC_42BFE0(nil) }
+func sub_42BFE0() { BuildMapObjectTypeTOC_42BFE0(cryptfile.Global(), nil) }
 
 //export sub_4E3AD0
 func sub_4E3AD0(ind_cgo int32) int32 {

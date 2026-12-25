@@ -60,6 +60,9 @@ func saveMapFile_51E010(mapPath string, compress int, legacyStream bool, world *
 		}
 		return false
 	}
+	if !legacyStream && world == nil {
+		world = mapgenServerInWorld(nil)
+	}
 	if err := writeAndCloseSavedMapFile(mapFile, closeFile, world); err != nil {
 		binfile.Log.Printf("cannot save map %q: %v", mapPath, err)
 		return false

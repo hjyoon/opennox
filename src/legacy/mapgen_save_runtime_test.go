@@ -85,8 +85,8 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	ApplySavedWallDirections_5004D0 = func(*server.Server) { calls = append(calls, "walls") }
 	ApplyMagicWallDirections_5004F0 = func(*server.Server) { calls = append(calls, "restore") }
 	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int {
-		if world != nil {
-			t.Fatal("an active-world save supplied an explicit world")
+		if world != srv {
+			t.Fatal("the Go save did not pass its active world")
 		}
 		calls = append(calls, "sections")
 		if region != nil || file == nil {
@@ -155,7 +155,10 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	}
 
 	calls = nil
-	WriteMapSections_426E20 = func(*cryptfile.CryptFile, *ntype.MapRegionCorners, *server.Server) int {
+	WriteMapSections_426E20 = func(_ *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) int {
+		if world != nil {
+			t.Fatal("the legacy save did not use the active slot")
+		}
 		calls = append(calls, "sections")
 		return 0
 	}

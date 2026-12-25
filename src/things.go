@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -325,17 +326,26 @@ func mapObjectTypeCodeCount_42C300() uint16 {
 	return uint16(mapObjectTypeCodeCount_6896C8)
 }
 
-func buildMapObjectTypeTOC_42BFE0(world *server.Server) {
+func buildMapObjectTypeTOC_42BFE0(mapFile *cryptfile.CryptFile, world *server.Server) {
 	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 		return
 	}
 	world = mapSectionWorld(world)
-	resetMapObjectTypeTOC_42BFB0()
+	scopedTypeCodes := mapFile != nil && mapFile.MapObjectTypeCodes != nil
+	var codes ntype.MapObjectTypeCodes
+	if scopedTypeCodes {
+		codes = make(ntype.MapObjectTypeCodes, world.Types.Count())
+		mapFile.MapObjectTypeCodes = codes
+	} else {
+		resetMapObjectTypeTOC_42BFB0()
+		codes = mapObjectTypeCodes_6896C0
+	}
 	nextCode := uint16(1)
+	registered := 0
 	registerType := func(typeIndex uint16) {
-		if existingCode := mapObjectTypeCodes_6896C0[typeIndex]; existingCode == 0 {
-			mapObjectTypeCodes_6896C0[typeIndex] = nextCode
-			mapObjectTypeCodeCount_6896C8++
+		if codes[typeIndex] == 0 {
+			codes[typeIndex] = nextCode
+			registered++
 			nextCode++
 		}
 	}
@@ -367,6 +377,11 @@ func buildMapObjectTypeTOC_42BFE0(world *server.Server) {
 				}
 			}
 		}
+	}
+	if scopedTypeCodes {
+		mapFile.MapObjectTypeCodeCount = uint16(registered)
+	} else {
+		mapObjectTypeCodeCount_6896C8 = registered
 	}
 }
 

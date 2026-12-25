@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -99,7 +100,7 @@ var (
 	SetMapObjectTypeCode_42C310              func(typeIndex int, typeCode uint16)
 	MapObjectTypeCode_42C2E0                 func(typeIndex int) uint16
 	MapObjectTypeCodeCount_42C300            func() uint16
-	BuildMapObjectTypeTOC_42BFE0             func(world *server.Server)
+	BuildMapObjectTypeTOC_42BFE0             func(cf *cryptfile.CryptFile, world *server.Server)
 	ObjectTypeNeedsServerInstance_4E3AD0     func(typeIndex int) int
 	Nox_video_getCutSize_4766D0              func() int
 	Nox_video_setCutSize_4766A0              func(v int)

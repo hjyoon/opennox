@@ -12,6 +12,7 @@ import (
 )
 
 func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client, world *server.Server) error {
+	cf.MapObjectTypeCodeCount = 0
 	switch {
 	case receiving != nil && mapObjectTOCUsesClientTypes_428C75():
 		cf.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, receiving.Things.TypesCnt())
@@ -41,11 +42,7 @@ func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client, world *
 			return err
 		}
 		typeIndex := uint16(mapObjectTypeIndexByName_428C64(alloc.GoStringS(name[:nameLength]), receiving, world))
-		if cf.MapObjectTypeCodes != nil {
-			cf.MapObjectTypeCodes[typeIndex] = typeCode
-		} else {
-			SetMapObjectTypeCode_42C310(int(typeIndex), typeCode)
-		}
+		setMapObjectTypeCodeOnFile_42C310(cf, typeIndex, typeCode)
 	}
 	return nil
 }
@@ -78,14 +75,47 @@ func MapObjectTypeIndexOnFile_42C2B0(cf *cryptfile.CryptFile, typeCode uint16) i
 	return MapObjectTypeIndexForCode_42C2B0(typeCode)
 }
 
+// MapObjectTypeCodeOnFile_42C2E0 returns the code assigned to a type by the map writer.
+func MapObjectTypeCodeOnFile_42C2E0(cf *cryptfile.CryptFile, typeIndex int) uint16 {
+	if cf != nil && cf.MapObjectTypeCodes != nil {
+		return cf.MapObjectTypeCodes[typeIndex]
+	}
+	return MapObjectTypeCode_42C2E0(typeIndex)
+}
+
+func setMapObjectTypeCodeOnFile_42C310(cf *cryptfile.CryptFile, typeIndex uint16, typeCode uint16) {
+	if cf != nil && cf.MapObjectTypeCodes != nil {
+		cf.MapObjectTypeCodes[typeIndex] = typeCode
+		return
+	}
+	SetMapObjectTypeCode_42C310(int(typeIndex), typeCode)
+}
+
+func mapObjectTypeCodeCountOnFile_42C300(cf *cryptfile.CryptFile) uint16 {
+	if cf != nil && cf.MapObjectTypeCodes != nil {
+		return cf.MapObjectTypeCodeCount
+	}
+	return MapObjectTypeCodeCount_42C300()
+}
+
+func resetMapObjectTypeTOCOnFile_42BFB0(cf *cryptfile.CryptFile) {
+	if cf != nil && cf.MapObjectTypeCodes != nil {
+		cf.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, len(cf.MapObjectTypeCodes))
+		cf.MapObjectTypeCodeCount = 0
+		return
+	}
+	ResetMapObjectTypeTOC_42BFB0()
+}
+
 func writeMapObjectTOC(cf *cryptfile.CryptFile, world *server.Server) error {
-	BuildMapObjectTypeTOC_42BFE0(world)
-	if err := cf.WriteU16(MapObjectTypeCodeCount_42C300()); err != nil {
+	resetMapObjectTypeTOCOnFile_42BFB0(cf)
+	BuildMapObjectTypeTOC_42BFE0(cf, world)
+	if err := cf.WriteU16(mapObjectTypeCodeCountOnFile_42C300(cf)); err != nil {
 		return err
 	}
 	types := &mapgenServerInWorld(world).Types
 	for typeIndex := range types.Count() {
-		typeCode := MapObjectTypeCode_42C2E0(typeIndex)
+		typeCode := MapObjectTypeCodeOnFile_42C2E0(cf, typeIndex)
 		if typeCode == 0 {
 			continue
 		}
@@ -129,6 +159,5 @@ func ReadWriteMapObjectTypeTOCInWorld_428B30(cf *cryptfile.CryptFile, receiving 
 	if cf.ReadOnly() {
 		return readMapObjectTOC(cf, receiving, world)
 	}
-	ResetMapObjectTypeTOC_42BFB0()
 	return writeMapObjectTOC(cf, world)
 }

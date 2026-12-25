@@ -148,17 +148,33 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	noxServer, noxClient = active, nil
 	mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8 = []uint16{0, 97}, 1
 	*origin, *minimum = [2]uint32{40, 42}, [2]uint32{22, 20}
+	dir := t.TempDir()
+	nestedPath := filepath.Join(dir, "nested.map")
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: "TestWallDirection",
 		TransferInWorld: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+			if world == active.Server {
+				return file.WriteU8(activeWall.Direction)
+			}
 			if world != owner.Server || ownerWall.Direction != 2 || activeWall.Direction != 9 || *origin != [2]uint32{8, 14} {
 				t.Fatalf("writing with wall directions %d/%d and origin %v", ownerWall.Direction, activeWall.Direction, *origin)
 			}
 			return file.WriteU8(ownerWall.Direction)
 		},
-	}, *mapSectionByName["DebugData"], *mapSectionByName["ScriptData"], *mapSectionByName["ObjectTOC"], *mapSectionByName["ObjectData"]}
+	}, *mapSectionByName["DebugData"], *mapSectionByName["ScriptData"], *mapSectionByName["ObjectTOC"], {
+		Name: "NestedTypeTable",
+		TransferInWorld: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+			if world == active.Server {
+				return file.WriteU8(0x41)
+			}
+			if !legacy.SaveMapFile_51E010(nestedPath, 0) || cryptfile.Global() != file {
+				t.Fatal("nested active-world save did not restore the parent stream")
+			}
+			return file.WriteU8(0x62)
+		},
+	}, *mapSectionByName["ObjectData"]}
 
-	path := filepath.Join(t.TempDir(), "owner.map")
+	path := filepath.Join(dir, "owner.map")
 	if !legacy.SaveMapFileInWorld_51E010(owner.Server, path, 0) {
 		t.Fatal("save failed")
 	}
@@ -175,21 +191,22 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	if _, err := readMapHeaderCRC_4AC458(file); err != nil {
 		t.Fatal(err)
 	}
-	readSection := func(wantName string) {
+	readSection := func(input *cryptfile.CryptFile, wantName string) mapSectionHeader {
 		t.Helper()
-		got, err := readMapSectionHeader_4CFD0C(file)
+		got, err := readMapSectionHeader_4CFD0C(input)
 		if err != nil || got.name != wantName {
 			t.Fatalf("section = %q, want %q: %v", got.name, wantName, err)
 		}
+		return got
 	}
 	column, _ := file.ReadU32()
 	row, _ := file.ReadU32()
-	readSection("TestWallDirection")
+	readSection(file, "TestWallDirection")
 	direction, _ := file.ReadU8()
 	if column != 8 || row != 14 || direction != 2 {
 		t.Fatalf("wall origin = %d,%d and direction %d", column, row, direction)
 	}
-	readSection("DebugData")
+	readSection(file, "DebugData")
 	debug := new(server.Server)
 	if err := debug.Map.Debug.ReadWriteDebugData(file); err != nil {
 		t.Fatal(err)
@@ -197,7 +214,7 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	if values := debug.Map.Debug.Get("Theme"); len(values) != 1 || values[0] != "Owner" {
 		t.Fatalf("saved themes = %v", values)
 	}
-	readSection("ScriptData")
+	readSection(file, "ScriptData")
 	scriptVersion, _ := file.ReadU16()
 	hasScriptData, _ := file.ReadU8()
 	global, _ := file.ReadU32()
@@ -207,7 +224,7 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	if scriptVersion != 1 || hasScriptData != 1 || global != 0x1081 || frame != 13 || timerCount != 0 {
 		t.Fatalf("script v%d, flag %d, global %x, frame %d and %d timers", scriptVersion, hasScriptData, global, frame, timerCount)
 	}
-	readSection("ObjectTOC")
+	readSection(file, "ObjectTOC")
 	tocVersion, _ := file.ReadU16()
 	count, _ := file.ReadU16()
 	if tocVersion != 1 || count != 3 {
@@ -223,7 +240,11 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 			t.Fatalf("ObjectTOC entry = %d %q, want %v", code, name, want)
 		}
 	}
-	readSection("ObjectData")
+	readSection(file, "NestedTypeTable")
+	if mark, err := file.ReadU8(); err != nil || mark != 0x62 {
+		t.Fatalf("nested map marker = %#x, %v", mark, err)
+	}
+	readSection(file, "ObjectData")
 	if version, err := file.ReadU16(); err != nil || version != 1 {
 		t.Fatalf("ObjectData version = %d, %v", version, err)
 	}
@@ -239,5 +260,43 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	terminator, err := readMapSectionHeader_4CFD0C(file)
 	if end != 0 || err != nil || !terminator.endOfSections {
 		t.Fatalf("object or map terminator missing: %d %v %v", end, terminator, err)
+	}
+
+	nested, err := cryptfile.OpenFile(nestedPath, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer nested.Close()
+	if _, err := readMapHeaderCRC_4AC458(nested); err != nil {
+		t.Fatal(err)
+	}
+	if err := nested.SkipRelative_426AA0(8); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"TestWallDirection", "DebugData", "ScriptData"} {
+		header := readSection(nested, name)
+		if err := nested.SkipRelative_426AA0(int32(header.payloadSize)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	readSection(nested, "ObjectTOC")
+	nestedVersion, _ := nested.ReadU16()
+	nestedCount, _ := nested.ReadU16()
+	nestedCode, _ := nested.ReadU16()
+	nestedType, _ := nested.ReadString8()
+	if nestedVersion != 1 || nestedCount != 1 || nestedCode != 1 || nestedType != "ActiveOnly" {
+		t.Fatalf("nested ObjectTOC v%d, count %d, code %d, type %q", nestedVersion, nestedCount, nestedCode, nestedType)
+	}
+	readSection(nested, "NestedTypeTable")
+	if mark, err := nested.ReadU8(); err != nil || mark != 0x41 {
+		t.Fatalf("active-world map marker = %#x, %v", mark, err)
+	}
+	readSection(nested, "ObjectData")
+	nestedVersion, _ = nested.ReadU16()
+	nestedCode, _ = nested.ReadU16()
+	nestedSize, _ := nested.ReadAlignedU32()
+	nestedValue, _ := nested.ReadU8()
+	if nestedVersion != 1 || nestedCode != 1 || nestedSize != 1 || nestedValue != 0x44 {
+		t.Fatalf("nested ObjectData v%d, code %d, length %d, value %x", nestedVersion, nestedCode, nestedSize, nestedValue)
 	}
 }

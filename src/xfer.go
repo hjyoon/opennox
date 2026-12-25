@@ -27,7 +27,7 @@ func writeMapObjectAndInventory_51DF90(mapFile *cryptfile.CryptFile, savedObject
 	if savedObject.Flags().Has(object.FlagDestroyed) {
 		return 1
 	}
-	typeCode := mapObjectTypeCode_42C2E0(int(savedObject.TypeInd))
+	typeCode := legacy.MapObjectTypeCodeOnFile_42C2E0(mapFile, int(savedObject.TypeInd))
 	if typeCode == 0 {
 		return 0
 	}

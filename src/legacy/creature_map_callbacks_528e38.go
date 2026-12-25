@@ -3,6 +3,7 @@ package legacy
 import (
 	"encoding/binary"
 	"fmt"
+
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -31,7 +32,7 @@ func transferCreatureMapPrelude528E38(
 	if !npc && version >= 3 {
 		names = obj.MapScriptCallbackNames()
 	}
-	if err := transferCreatureMapCallbacks528E61(cf, update, names, version, npc); err != nil {
+	if err := transferCreatureMapCallbacks528E61(cf, obj.Server(), update, names, version, npc); err != nil {
 		return err
 	}
 	if cf.ReadOnly() {
@@ -51,7 +52,7 @@ func transferCreatureMapPrelude528E38(
 }
 
 func transferCreatureMapCallbacks528E61(
-	cf *cryptfile.CryptFile, update *server.MonsterUpdateData, names *server.MapScriptCallbackNames, version int, npc bool,
+	cf *cryptfile.CryptFile, world *server.Server, update *server.MonsterUpdateData, names *server.MapScriptCallbackNames, version int, npc bool,
 ) error {
 	callbacks := [...]struct {
 		name string
@@ -81,6 +82,7 @@ func transferCreatureMapCallbacks528E61(
 		count = len(callbacks)
 	}
 	legacyCallbacks := !npc && version < 3
+	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf, world)
 	for _, field := range callbacks[:count] {
 		if field.slot == server.MapScriptNameMonsterLookingForEnemy {
 			low, err := monsterRWU16(cf, uint16(update.IdleCallbackDelayFrames))
@@ -93,7 +95,7 @@ func transferCreatureMapCallbacks528E61(
 			scriptCallbackInitFile4F5540(cf, field.cb)
 			continue
 		}
-		if scriptHandlerXferNative4F5580(field.cb, names.Entry(field.slot), scriptHandlerXferRuntimeDeps4F5580(cf, nil)) == 0 {
+		if scriptHandlerXferNative4F5580(field.cb, names.Entry(field.slot), scriptDeps) == 0 {
 			return fmt.Errorf("%s callback: script handler transfer failed", field.name)
 		}
 	}

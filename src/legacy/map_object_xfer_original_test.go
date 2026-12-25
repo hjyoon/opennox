@@ -231,7 +231,7 @@ func runMapObjectXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *server.Obj
 			DestinationExtent: v[4], DestinationNetCode: uint16(v[5]), Activated: v[6],
 		}
 		obj.CollideData = unsafe.Pointer(data)
-		deps := holeXferRuntimeDeps4F51D0()
+		deps := holeXferRuntimeDeps4F51D0(cf, obj.Server())
 		deps.transferInventory = transferInventory
 		result := holeXferNative4F51D0(cf, obj, deps)
 		return result, []uint32{data.Script.Flags, uint32(data.Script.Func), uint32(data.DestinationX),

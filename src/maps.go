@@ -73,7 +73,7 @@ var (
 		{Name: "GroupData", TransferInWorld: legacy.ReadWriteMapGroupsInWorld_505C30},
 		{Name: "ScriptObject", TransferInWorld: readWriteMapScriptObjectInWorld_505A40},
 		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
-		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
+		{Name: "Polygons", TransferInWorld: legacy.ReadWriteMapPolygonsInWorld_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
 		{Name: "ScriptData", TransferInWorld: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
 			return mapSectionWorld(world).ReadWriteMapScriptData_504F90(mapFile)

@@ -10,11 +10,11 @@ type holeXferNativeDeps4F51D0 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func holeXferRuntimeDeps4F51D0() holeXferNativeDeps4F51D0 {
+func holeXferRuntimeDeps4F51D0(cf *cryptfile.CryptFile, world *server.Server) holeXferNativeDeps4F51D0 {
 	return holeXferNativeDeps4F51D0{
 		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			// GAME.EXE ignores the script-handler transfer result here.
-			_ = scriptHandlerXferRuntime4F5580(callback, context)
+			_ = transferMapScriptHandler4F5580(cf, world, callback, context)
 		},
 		transferInventory: transferMapObjectInventory,
 	}
@@ -74,5 +74,5 @@ func Nox_xxx_XFerHoleNative4F51D0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return holeXferNative4F51D0(cf, object, holeXferRuntimeDeps4F51D0())
+	return holeXferNative4F51D0(cf, object, holeXferRuntimeDeps4F51D0(cf, object.Server()))
 }

@@ -2,9 +2,10 @@ package legacy
 
 import (
 	"encoding/binary"
+	"io"
+
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
-	"io"
 )
 
 type triggerXferNativeDeps4F4E50 struct {
@@ -13,15 +14,16 @@ type triggerXferNativeDeps4F4E50 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func triggerXferRuntimeDeps4F4E50() triggerXferNativeDeps4F4E50 {
+func triggerXferRuntimeDeps4F4E50(cf *cryptfile.CryptFile, world *server.Server) triggerXferNativeDeps4F4E50 {
+	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf, world)
 	return triggerXferNativeDeps4F4E50{
 		transferScript: func(callback *server.ScriptCallback, context *server.MapScriptCallbackName) {
 			// GAME.EXE ignores the handler transfer result in TriggerXfer.
-			_ = scriptHandlerXferRuntime4F5580(callback, context)
+			_ = scriptHandlerXferNative4F5580(callback, context, scriptDeps)
 		},
 		initLegacyScript: func(callback *server.ScriptCallback) {
 			// TriggerXfer ignores the exact 004F5540 return value.
-			_ = scriptCallbackInitRuntime4F5540(callback)
+			_ = scriptCallbackInitFile4F5540(cf, callback)
 		},
 		transferInventory: transferMapObjectInventory,
 	}
@@ -150,5 +152,5 @@ func Nox_xxx_UnitTriggerXferNative4F4E50(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return triggerXferNative4F4E50(cf, object, triggerXferRuntimeDeps4F4E50())
+	return triggerXferNative4F4E50(cf, object, triggerXferRuntimeDeps4F4E50(cf, object.Server()))
 }

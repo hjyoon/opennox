@@ -16,12 +16,13 @@ type monsterGeneratorXferNativeDeps4F7130 struct {
 
 func monsterGeneratorXferRuntimeDeps4F7130(
 	cf *cryptfile.CryptFile,
+	generator *server.Object,
 ) monsterGeneratorXferNativeDeps4F7130 {
-	s := GetServer().S()
-	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
+	s := mapObjectTransferServer(generator)
+	scriptDeps := scriptHandlerXferRuntimeDeps4F5580(cf, generator.Server())
 	return monsterGeneratorXferNativeDeps4F7130{
 		loadTypeName: func(object *server.Object) []byte {
-			return []byte(s.Types.ByInd(int(uint16(object.TypeInd))).ID())
+			return []byte(s.Types.ByInd(int(object.TypeInd)).ID())
 		},
 		transferScript: func(handler *server.ScriptCallback, context *server.MapScriptCallbackName) int32 {
 			return scriptHandlerXferNative4F5580(handler, context, scriptDeps)
@@ -153,7 +154,7 @@ func Nox_xxx_XFerMonsterGenNative4F7130(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return monsterGeneratorXferNative4F7130(cf, object, monsterGeneratorXferRuntimeDeps4F7130(cf))
+	return monsterGeneratorXferNative4F7130(cf, object, monsterGeneratorXferRuntimeDeps4F7130(cf, object))
 }
 
 var SaveMapObjectAndInventory_51DF90 func(cf *cryptfile.CryptFile, obj *server.Object) int

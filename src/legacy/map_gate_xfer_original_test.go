@@ -68,7 +68,7 @@ func runOriginalMapGateXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *serv
 		}
 		obj.SyncAnimFrame = initial[15]
 		obj.UpdateData = unsafe.Pointer(data)
-		deps := triggerXferRuntimeDeps4F4E50()
+		deps := triggerXferRuntimeDeps4F4E50(cf, obj.Server())
 		deps.transferInventory = transferInventory
 		result := triggerXferNative4F4E50(cf, obj, deps)
 		fields := []uint32{

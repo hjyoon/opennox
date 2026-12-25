@@ -163,7 +163,7 @@ func TestMapPolygonTransfersTwoScriptNameSlots(t *testing.T) {
 
 	polygon := &mapPolygonRecord{}
 	var names mapPolygonScriptNames
-	if err := mapPolygonHandlers(cf, polygon, &names); err != nil {
+	if err := mapPolygonHandlers(cf, polygon, &names, nil); err != nil {
 		t.Fatal(err)
 	}
 	if enter, exit := scriptHandlerNamePrefix4F5580(names[0][:]), scriptHandlerNamePrefix4F5580(names[1][:]); string(enter) != "OnEnter" || string(exit) != "OnExit" {

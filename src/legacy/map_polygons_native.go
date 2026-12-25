@@ -71,8 +71,8 @@ func mapPolygonBounds(vertices []uint32) ([4]int32, error) {
 	return bounds, nil
 }
 
-func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *mapPolygonScriptNames) error {
-	deps := scriptHandlerXferRuntimeDeps4F5580(cf, nil)
+func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *mapPolygonScriptNames, world *server.Server) error {
+	deps := scriptHandlerXferRuntimeDeps4F5580(cf, world)
 	var contextErr error
 	storeContext := deps.storeContext
 	deps.storeContext = func(dst *server.MapScriptCallbackName, name []byte) bool {
@@ -98,7 +98,7 @@ func mapPolygonHandlers(cf *cryptfile.CryptFile, poly *mapPolygonRecord, names *
 	return nil
 }
 
-func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug func(string, ...any)) (bool, error) {
+func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug func(string, ...any), world *server.Server) (bool, error) {
 	debug("[polygon] record=%d begin\n", index)
 	poly := newMapPolygon()
 	if poly == nil {
@@ -159,7 +159,7 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 	if version >= 2 {
 		context := mapPolygonScript(unsafe.Pointer(poly))
 		debug("[polygon] record=%d handler1 data=%p\n", index, context)
-		if err := mapPolygonHandlers(cf, poly, context); err != nil {
+		if err := mapPolygonHandlers(cf, poly, context, world); err != nil {
 			return false, err
 		}
 		debug("[polygon] record=%d handlers done\n", index)
@@ -193,7 +193,7 @@ func writeMapPolygonVertices(cf *cryptfile.CryptFile) error {
 	return nil
 }
 
-func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord) error {
+func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord, world *server.Server) error {
 	name := poly.Name[:alloc.StrLenS(poly.Name[:])]
 	if err := cf.WriteU8(byte(len(name))); err != nil {
 		return err
@@ -220,13 +220,13 @@ func writeMapPolygon(cf *cryptfile.CryptFile, poly *mapPolygonRecord) error {
 		return err
 	}
 	context := mapPolygonScript(unsafe.Pointer(poly))
-	if err := mapPolygonHandlers(cf, poly, context); err != nil {
+	if err := mapPolygonHandlers(cf, poly, context, world); err != nil {
 		return err
 	}
 	return cf.WriteU32(poly.Flags)
 }
 
-func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
+func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool, world *server.Server) error {
 	if regionPresent {
 		return nil
 	}
@@ -261,7 +261,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 		}
 		var questRegions int32
 		for i := range count {
-			quest, err := readMapPolygon(cf, int16(version), i+1, debug)
+			quest, err := readMapPolygon(cf, int16(version), i+1, debug, world)
 			if err != nil {
 				return fmt.Errorf("map polygon %d: %w", i+1, err)
 			}
@@ -284,7 +284,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 		return err
 	}
 	for p := FirstActiveMapPolygon_4210A0(); p != nil; p = NextActiveMapPolygon_4210E0(p) {
-		if err := writeMapPolygon(cf, (*mapPolygonRecord)(unsafe.Pointer(p))); err != nil {
+		if err := writeMapPolygon(cf, (*mapPolygonRecord)(unsafe.Pointer(p)), world); err != nil {
 			return err
 		}
 	}
@@ -292,5 +292,10 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 }
 
 func Nox_server_mapRWPolygons_428CD0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
-	return mapRWPolygons(cf, region != nil)
+	return ReadWriteMapPolygonsInWorld_428CD0(cf, region, nil)
+}
+
+// ReadWriteMapPolygonsInWorld_428CD0 resolves polygon callbacks in the map's script VM.
+func ReadWriteMapPolygonsInWorld_428CD0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) error {
+	return mapRWPolygons(cf, region != nil, world)
 }

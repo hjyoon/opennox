@@ -30,7 +30,7 @@ func runOriginalMapGeneratorXferCase(t *testing.T, cf *cryptfile.CryptFile, obj 
 		ScriptSpawn:           server.ScriptCallback{Flags: initial[16], Func: int32(initial[17])},
 	}
 	obj.UpdateData = unsafe.Pointer(data)
-	deps := monsterGeneratorXferRuntimeDeps4F7130(cf)
+	deps := monsterGeneratorXferRuntimeDeps4F7130(cf, obj)
 	deps.transferInventory = transferInventory
 	result := monsterGeneratorXferNative4F7130(cf, obj, deps)
 	for slot, prototype := range data.SpawnTemplates {

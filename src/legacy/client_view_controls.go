@@ -2,12 +2,6 @@ package legacy
 
 import "github.com/opennox/opennox/v1/common/memmap"
 
-// Previous camera center offsets relative to 005D4594.
-const (
-	PreviousCameraCenterXOffset_69A6F8 = 811364
-	PreviousCameraCenterYOffset_69A6FC = 811368
-)
-
 const deferredEscapeRequestOffset_68C718 = 754052 // GAME.EXE 0042EB94 stores the pending Escape action.
 
 func HighlightedDrawableNetCode_476F40() uint32 {

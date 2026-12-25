@@ -275,7 +275,7 @@ func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data 
 			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, packet[:])
 		},
 		placeDrawable:     c.CreateNetworkDrawable_48E970,
-		updateCamera:      updateCameraCenter_435600,
+		updateCamera:      c.UpdateCameraCenter_435600,
 		updateSpatialCell: c.Objs.UpdateDrawableSpatialCell_49AA00,
 	})
 }

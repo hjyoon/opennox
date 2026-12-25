@@ -65,11 +65,11 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 			applyPlayerObjectVisualState518C30(dr, state, c.srv.Frame())
 		}
 		if netCodeWithoutHighBit_578B30(code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(inputSlotPlayerObjectCamera) {
-			updateCameraCenter_435600(int(state.X), int(state.Y))
+			c.UpdateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return playerObjectPacketSize
 	}
-	updateCameraCenter_435600(int(state.X), int(state.Y))
+	c.UpdateCameraCenter_435600(int(state.X), int(state.Y))
 	markLegacyInputSlotFrame_4160D0(inputSlotPlayerObjectCamera)
 	return playerObjectPacketSize
 }

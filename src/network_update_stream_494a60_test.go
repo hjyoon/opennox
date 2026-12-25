@@ -12,10 +12,8 @@ import (
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netalias"
 	"github.com/opennox/opennox/v1/internal/netlist"
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -45,10 +43,8 @@ func updateStreamTestHooks494A60(
 }
 
 func TestClientUpdateStreamResolvesAliasesPerConnection(t *testing.T) {
-	previousX := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterXOffset_69A6F8)
-	previousY := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterYOffset_69A6FC)
-	activeClient, savedX, savedY := noxClient, *previousX, *previousY
-	t.Cleanup(func() { noxClient, *previousX, *previousY = activeClient, savedX, savedY })
+	activeClient := noxClient
+	t.Cleanup(func() { noxClient = activeClient })
 
 	const alias = 0x34
 	var connections [2]struct {
@@ -66,6 +62,7 @@ func TestClientUpdateStreamResolvesAliasesPerConnection(t *testing.T) {
 		t.Cleanup(view.Close)
 		t.Cleanup(view.Render().Part.Free)
 		t.Cleanup(func() { alloc.FreePtr(view.Viewport().C()) })
+		view.Viewport().CameraShakeY = i
 		view.Objs.Init(1)
 		t.Cleanup(view.Objs.Free)
 		c := &Client{Client: view, srv: world}
@@ -105,6 +102,14 @@ func TestClientUpdateStreamResolvesAliasesPerConnection(t *testing.T) {
 		}
 		if got, want := connection.drawable.WorldPosition, image.Pt(108, 209); got != want {
 			t.Errorf("client %d compressed position = %v, want %v", i+1, got, want)
+		}
+	}
+	for i, connection := range connections {
+		if got, want := connection.client.Viewport().World.Max, image.Pt(105, 205+i); got != want {
+			t.Errorf("client %d camera center = %v, want %v", i+1, got, want)
+		}
+		if got, want := connection.client.PreviousCameraCenter_69A6F8(), [2]int32{100, 200 + int32(i)}; got != want {
+			t.Errorf("client %d previous camera center = %v, want %v", i+1, got, want)
 		}
 	}
 }

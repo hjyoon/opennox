@@ -25,12 +25,6 @@ func TestCameraCenterUsesOriginalDWORDs_435600(t *testing.T) {
 	viewport := viewClient.Viewport()
 	t.Cleanup(func() { alloc.FreePtr(viewport.C()) })
 
-	previousX := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterXOffset_69A6F8)
-	previousY := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterYOffset_69A6FC)
-	originalClient, originalX, originalY := noxClient, *previousX, *previousY
-	t.Cleanup(func() { noxClient, *previousX, *previousY = originalClient, originalX, originalY })
-	noxClient = &Client{Client: viewClient}
-
 	for _, tc := range []struct {
 		name                   string
 		center, size           image.Point
@@ -38,9 +32,11 @@ func TestCameraCenterUsesOriginalDWORDs_435600(t *testing.T) {
 		wantOrigin, wantCenter image.Point
 	}{
 		{"BluDeath", image.Pt(3004, 3178), image.Pt(1024, 768), 0, image.Pt(2492, 2794), image.Pt(3004, 3178)},
-		{"shake with odd viewport", image.Pt(101, 211), image.Pt(641, 481), -7, image.Pt(-219, -36), image.Pt(101, 204)},
+		{"positive shake with odd viewport", image.Pt(101, 211), image.Pt(641, 481), 7, image.Pt(-219, -22), image.Pt(101, 218)},
+		{"negative shake with odd viewport", image.Pt(101, 211), image.Pt(641, 481), -7, image.Pt(-219, -36), image.Pt(101, 204)},
 		{"positive center wrap", image.Pt(2147483644, 2147483645), image.Pt(1024, 768), 57, image.Pt(2147483132, 2147483318), image.Pt(2147483644, -2147483594)},
 		{"negative origin wrap", image.Pt(-2147483646, -2147483646), image.Pt(641, 481), -23, image.Pt(2147483330, 2147483387), image.Pt(-2147483646, 2147483627)},
+		{"negative viewport", image.Point{}, image.Pt(-641, -481), 0, image.Pt(320, 240), image.Point{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			*viewport = noxrender.Viewport{
@@ -48,12 +44,12 @@ func TestCameraCenterUsesOriginalDWORDs_435600(t *testing.T) {
 				Size:         tc.size,
 				CameraShakeY: tc.shake,
 			}
-			updateCameraCenter_435600(tc.center.X, tc.center.Y)
+			viewClient.UpdateCameraCenter_435600(tc.center.X, tc.center.Y)
 			if viewport.World.Min != tc.wantOrigin || viewport.World.Max != tc.wantCenter {
 				t.Errorf("world origin and center = %+v, want %v and %v", viewport.World, tc.wantOrigin, tc.wantCenter)
 			}
-			if *previousX != 611 || *previousY != 477 {
-				t.Errorf("previous center = (%d,%d), want (611,477)", *previousX, *previousY)
+			if got, want := viewClient.PreviousCameraCenter_69A6F8(), [2]int32{611, 477}; got != want {
+				t.Errorf("previous center = %v, want %v", got, want)
 			}
 		})
 	}

@@ -117,9 +117,10 @@ func UpdateCameraPolygonLightingAndAudioInWorld_421B80(world *server.Server) {
 	if localPlayerDrawable == nil {
 		return
 	}
-	center := GetClient().Viewport().World.Max
+	front := GetClient()
+	center := front.Viewport().World.Max
 	cameraCenter := [2]int32{int32(center.X), int32(center.Y)}
-	previousCameraCenter := *memmap.PtrT[[2]int32](0x5D4594, PreviousCameraCenterXOffset_69A6F8)
+	previousCameraCenter := front.Cli().PreviousCameraCenter_69A6F8()
 	var player *server.Player
 	if world != nil {
 		player = world.Players.ByNetCode_417040(localPlayerDrawable.NetCode32)
@@ -139,7 +140,7 @@ func UpdateCameraPolygonLightingAndAudioInWorld_421B80(world *server.Server) {
 			if previousPolygonID != polygon.Index {
 				player.SetAudioZone(polygon.AudioZone)
 				player.SetLocalPolygonID(polygon.Index)
-				GetClient().R2().Data().SetLightColor(noxrender.RGB{
+				front.R2().Data().SetLightColor(noxrender.RGB{
 					R: int(polygon.Color[0]), G: int(polygon.Color[1]), B: int(polygon.Color[2]),
 				})
 			}

@@ -87,7 +87,7 @@ func nox_xxx_getSomeCoods_435670(centerOut *C.int2) {
 func nox_xxx_cliUpdateCameraPos_435600(centerX32, centerY32 int32) {
 	centerX := int(centerX32)
 	centerY := int(centerY32)
-	UpdateCameraCenter_435600(centerX, centerY)
+	GetClient().Cli().UpdateCameraCenter_435600(centerX, centerY)
 }
 
 //export sub_437260

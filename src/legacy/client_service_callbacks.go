@@ -22,7 +22,6 @@ var (
 	Nox_thing_npc_draw                       func(vp *noxrender.Viewport, dr *client.Drawable) int
 	Nox_thing_particle_draw                  func(vp *noxrender.Viewport, dr *client.Drawable) int
 	Nox_client_parseConfigHotkeysLine_42CF50 func(s string) int
-	UpdateCameraCenter_435600                func(centerX, centerY int)
 	ApplyViewportRenderClip_437260           func()
 	Get_nox_client_texturedFloors_154956     func() bool
 	ViewportScreenToWorld_473970             func(screenPos image.Point) image.Point

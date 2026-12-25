@@ -95,6 +95,8 @@ type Client struct {
 	CursorPrev gui.Cursor
 	state      gui.State
 
+	previousCameraCenter_69A6F8 [2]int32 // GAME.EXE 00435632 and 00435640 store the previous center.
+
 	draggedItem_6E0378        *Drawable // GAME.EXE stores the drawable pointer at 00477694.
 	draggedSpellID_6E037C     uint32    // GAME.EXE stores the spell or ability ID at 00477648.
 	draggedSpellSource_6E0380 int32     // GAME.EXE stores the drag source DWORD at 0047764D.
@@ -286,6 +288,22 @@ func (c *Client) Strings() *strman.StringManager {
 
 func (c *Client) Viewport() *noxrender.Viewport {
 	return c.vp
+}
+
+func (c *Client) PreviousCameraCenter_69A6F8() [2]int32 {
+	return c.previousCameraCenter_69A6F8
+}
+
+func (c *Client) UpdateCameraCenter_435600(centerX, centerY int) {
+	vp := c.vp
+	c.previousCameraCenter_69A6F8 = [2]int32{int32(vp.World.Max.X), int32(vp.World.Max.Y)}
+	// GAME.EXE 00435624–0043565A uses signed DWORDs for the center and origin.
+	worldCenterX := int32(centerX)
+	worldCenterY := int32(centerY) + int32(vp.CameraShakeY)
+	halfWidth := int32(vp.Size.X) / 2
+	halfHeight := int32(vp.Size.Y) / 2
+	vp.World.Min = image.Pt(int(worldCenterX-halfWidth), int(worldCenterY-halfHeight))
+	vp.World.Max = image.Pt(int(worldCenterX), int(worldCenterY))
 }
 
 func (c *Client) Nox_client_setCursorType(v gui.Cursor) {

@@ -129,19 +129,6 @@ func drawViewportChatBubbles_437180() {
 	legacy.DrawViewportChatBubbles_437180()
 }
 
-func updateCameraCenter_435600(centerX, centerY int) {
-	vp := noxClient.Viewport()
-	*memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterXOffset_69A6F8) = int32(vp.World.Max.X)
-	*memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterYOffset_69A6FC) = int32(vp.World.Max.Y)
-	// GAME.EXE 00435624–0043565A uses signed DWORDs for the center and origin.
-	worldCenterX := int32(centerX)
-	worldCenterY := int32(centerY) + int32(vp.CameraShakeY)
-	halfWidth := int32(vp.Size.X) / 2
-	halfHeight := int32(vp.Size.Y) / 2
-	vp.World.Min = image.Pt(int(worldCenterX-halfWidth), int(worldCenterY-halfHeight))
-	vp.World.Max = image.Pt(int(worldCenterX), int(worldCenterY))
-}
-
 const (
 	displayPaletteAppliedFlagOffset_975388 = 0x975388 - 0x973F18 // GAME.EXE 00434908 marks a successful palette update.
 	gdiPaletteHandleOffset_69A010          = 0x69A010 - 0x5D4594 // GAME.EXE 004354DE stores the CreatePalette handle.

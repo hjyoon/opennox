@@ -104,11 +104,11 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 			applyComplexObjectVisualState519410(dr, state, c.srv.Frame())
 		}
 		if netCodeWithoutHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(inputSlotComplexObjectCamera) {
-			updateCameraCenter_435600(int(state.X), int(state.Y))
+			c.UpdateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return 11
 	}
-	updateCameraCenter_435600(int(state.X), int(state.Y))
+	c.UpdateCameraCenter_435600(int(state.X), int(state.Y))
 	markLegacyInputSlotFrame_4160D0(inputSlotComplexObjectCamera)
 	return 11
 }

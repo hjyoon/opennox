@@ -73,23 +73,7 @@ func (c *Client) processClientNetworkFrame_43CCA0() {
 	}
 	frameBeforeReceive := s.Frame()
 	c.Conn.RecvLoop(false)
-	if frameBeforeReceive != s.Frame() && legacy.InternetGameFlag_85B7B0() == 1 && !noxflags.HasGame(noxflags.GameHost) {
-		if defaultUpdateInterval := legacy.DefaultServerUpdateRate_40A710(1); c.receivedServerUpdateInterval_43C790() > defaultUpdateInterval {
-			samples := &c.serverTimestamps
-			samples.Recompute_43CEB0()
-			nextSimulatedTimestampTick := samples.LastArrivalTick_69B810() + samples.MeanInterval_59D6E8()/uint64(c.receivedServerUpdateInterval_43C790())
-			if platformTicks() >= nextSimulatedTimestampTick {
-				// GAME.EXE 0043CD4D submits a full timestamp for a local frame advance.
-				buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
-					T: noxnet.Timestamp(s.Frame()) + 1,
-				})
-				if err != nil {
-					panic(err)
-				}
-				c.receiveClientDatagram_48EA70(server.HostPlayerIndex, buf)
-			}
-		}
-	}
+	c.advanceEstimatedServerFrame_43CCBD(frameBeforeReceive)
 
 	if platformTicks()-c.connectionLiveness.lastClientPingProbeTick_69B800 >= clientPingProbeIntervalMillis {
 		c.connectionLiveness.lastClientPingProbeTick_69B800 = platformTicks()
@@ -101,4 +85,30 @@ func (c *Client) processClientNetworkFrame_43CCA0() {
 	c.flushQueuedGamePackets_40EE10(c.Conn.Conn)
 	s.NetStr.MaybeSendReliable()
 	c.pollClientDisconnectState_43CDD8()
+}
+
+// advanceEstimatedServerFrame_43CCBD submits a full timestamp when the next
+// frame is due after a server update. GAME.EXE PE32 file offset 0x03CCBD.
+func (c *Client) advanceEstimatedServerFrame_43CCBD(frameBeforeReceive uint32) {
+	if frameBeforeReceive == c.srv.Frame() || legacy.InternetGameFlag_85B7B0() != 1 || noxflags.HasGame(noxflags.GameHost) {
+		return
+	}
+	defaultInterval := int32(legacy.DefaultServerUpdateRate_40A710(1))
+	interval := int32(c.receivedServerUpdateInterval_43C790())
+	if interval <= defaultInterval { // GAME.EXE 0043CCFB compares signed DWORDs.
+		return
+	}
+	samples := &c.serverTimestamps
+	samples.Recompute_43CEB0()
+	nextTick := samples.LastArrivalTick_69B810() + samples.MeanInterval_59D6E8()/uint64(interval)
+	if platformTicks() < nextTick {
+		return
+	}
+	buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
+		T: noxnet.Timestamp(c.srv.Frame()) + 1,
+	})
+	if err != nil {
+		panic(err)
+	}
+	c.receiveClientDatagram_48EA70(server.HostPlayerIndex, buf)
 }

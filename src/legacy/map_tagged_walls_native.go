@@ -79,14 +79,20 @@ func (section mapTaggedWallSection) countField() *uint16 {
 	}
 }
 
-func mapTaggedWallOffset(region *ntype.MapRegionCorners, origin *mapWallGridOriginPE32) ntype.Point32 {
+func mapTaggedWallOffset(region *ntype.MapRegionCorners, world *server.Server, staged bool) ntype.Point32 {
 	if region == nil {
 		return ntype.Point32{}
 	}
+	var origin *mapWallGridOriginPE32
+	if staged {
+		origin = stagedMapSourceWallOriginInWorld(world)
+	} else {
+		origin = mapWallGridOriginInWorld_426A70(world)
+	}
 	bounds := MapRegionBoundsForCorners_428170(region)
 	return ntype.Point32{
-		X: bounds.Min.X/wall.GridStep - int32(origin.column),
-		Y: bounds.Min.Y/wall.GridStep - int32(origin.row),
+		X: bounds.Min.X/wall.GridStep - int32(origin.Column),
+		Y: bounds.Min.Y/wall.GridStep - int32(origin.Row),
 	}
 }
 
@@ -237,11 +243,7 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 			return err
 		}
 		temporary := noxflags.HasGame(noxflags.GameMapGeneration)
-		origin := mapWallGridOrigin_426A70()
-		if temporary {
-			origin = stagedMapSourceWallOriginInWorld(world)
-		}
-		offset := mapTaggedWallOffset(region, origin)
+		offset := mapTaggedWallOffset(region, world, temporary)
 		record.position.X += offset.X
 		record.position.Y += offset.Y
 		if w := mapTaggedWallAt(world, record.position, temporary); w != nil {

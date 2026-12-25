@@ -347,7 +347,7 @@ func TestNestedGoMapSavesPreserveTheInputStream(t *testing.T) {
 		if _, err := readMapHeaderCRC_4AC458(file); err != nil {
 			t.Fatal(err)
 		}
-		if err := readMapWallGridOrigin_4CFCEE(file); err != nil {
+		if _, err := readMapWallGridOrigin_4CFCEE(file); err != nil {
 			t.Fatal(err)
 		}
 		header, err := readMapSectionHeader_4CFD0C(file)

@@ -144,7 +144,12 @@ func mapgenLoadCurrentInWorld_503830(cf *cryptfile.CryptFile, world *server.Serv
 		// Legacy transfers can read the shared origin during a prefab load.
 		previousOrigin := *mapWallGridOrigin_426A70()
 		defer setMapWallOrigin_426A80(&previousOrigin)
-		world.MapgenStaging.SourceWallCells = [2]uint32{wallX, wallY}
+		origin := ntype.MapWallGridOrigin{Column: wallX, Row: wallY}
+		// Some section transfers use the normal map origin when generation is disabled.
+		previousWorldOrigin := world.Map.WallOrigin
+		defer func() { world.Map.WallOrigin = previousWorldOrigin }()
+		world.Map.WallOrigin = origin
+		world.MapgenStaging.SourceWallOrigin = origin
 		world.MapgenStaging.HasSourceOrigin = true
 	}
 	SetMapWallOrigin_426A80(wallX, wallY)

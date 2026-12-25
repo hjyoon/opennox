@@ -20,16 +20,20 @@ const (
 	savedMapMinimumWallYOffset_83396C = 0x83396C - 0x5D4594
 )
 
-type mapWallGridOriginPE32 struct {
-	column uint32 // +0x00. GAME.EXE 00689020 and 00833968.
-	row    uint32 // +0x04. GAME.EXE 00689024 and 0083396C.
-}
+type mapWallGridOriginPE32 = ntype.MapWallGridOrigin
 
 var _ [8]byte = [unsafe.Sizeof(mapWallGridOriginPE32{})]byte{}
-var _ [mapWallOriginYOffset_689024 - mapWallOriginXOffset_689020]byte = [unsafe.Offsetof(mapWallGridOriginPE32{}.row)]byte{}
+var _ [mapWallOriginYOffset_689024 - mapWallOriginXOffset_689020]byte = [unsafe.Offsetof(mapWallGridOriginPE32{}.Row)]byte{}
 
 func mapWallGridOrigin_426A70() *mapWallGridOriginPE32 {
 	return memmap.PtrT[mapWallGridOriginPE32](0x5D4594, mapWallOriginXOffset_689020)
+}
+
+func mapWallGridOriginInWorld_426A70(world *server.Server) *mapWallGridOriginPE32 {
+	if usesSharedMapState(world) {
+		return mapWallGridOrigin_426A70()
+	}
+	return &world.Map.WallOrigin
 }
 
 func savedMapMinimumWallOrigin_833968() *mapWallGridOriginPE32 {
@@ -120,14 +124,19 @@ func CenterDrawableMapCoordinate_51DF2C(coordinate int32) float32 {
 // SetMapWallOrigin_426A80 publishes the two wall-origin words from the map header.
 // GAME.EXE PE32 file offset 0x26A80.
 func SetMapWallOrigin_426A80(column, row uint32) {
-	setMapWallOrigin_426A80(&mapWallGridOriginPE32{column: column, row: row})
+	setMapWallOrigin_426A80(&mapWallGridOriginPE32{Column: column, Row: row})
+}
+
+// SetMapWallOriginInWorld_426A80 publishes a complete header to its world.
+func SetMapWallOriginInWorld_426A80(world *server.Server, origin ntype.MapWallGridOrigin) {
+	*mapWallGridOriginInWorld_426A70(world) = origin
 }
 
 func setMapWallOrigin_426A80(source *mapWallGridOriginPE32) {
 	destination := mapWallGridOrigin_426A70()
 	// GAME.EXE 00426A86 stores the column before loading the row.
-	destination.column = source.column
-	destination.row = source.row
+	destination.Column = source.Column
+	destination.Row = source.Row
 }
 
 // Deprecated: Use SetMapWallOrigin_426A80.

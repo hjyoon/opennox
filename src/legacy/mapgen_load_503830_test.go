@@ -133,7 +133,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 	cryptfile.SetGlobal(nil)
 	oldArchive, oldStaging, oldWorldReader := mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0
 	oldOrigin, oldFlags := *mapWallGridOrigin_426A70(), noxflags.GetGame()
-	callerOrigin := mapWallGridOriginPE32{column: 31, row: 48}
+	callerOrigin := mapWallGridOriginPE32{Column: 31, Row: 48}
 	setMapWallOrigin_426A80(&callerOrigin)
 	var index [mapgenArchiveRecordCapacity]mapgenArchiveRecord
 	mapArchive = &mapArchiveState{archiveRecords: &index[0]}
@@ -174,6 +174,10 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		column uint32
 		tile   int32
 	}{{newMapRecordTestWorld(t, "RoomCue"), "First-Spot-N", 3, 7}, {newMapRecordTestWorld(t, "DoorCue"), "Second-Spot-W", 18, 23}}
+	regularOrigin := ntype.MapWallGridOrigin{Column: 65, Row: 66}
+	for _, area := range areas {
+		area.world.Map.WallOrigin = regularOrigin
+	}
 	const unrelatedContents = "open ordinary map"
 	ordinaryMapPath := filepath.Join(t.TempDir(), "ordinary.map")
 	if err := os.WriteFile(ordinaryMapPath, []byte(unrelatedContents), 0600); err != nil {
@@ -211,6 +215,9 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		if got, want := *mapWallGridOrigin_426A70(), *stagedMapSourceWallOriginInWorld(world); got != want {
 			t.Fatalf("origin during prefab read = %+v, want %+v", got, want)
 		}
+		if got, want := world.Map.WallOrigin, *stagedMapSourceWallOriginInWorld(world); got != want {
+			t.Fatalf("world's origin during prefab read = %+v, want %+v", got, want)
+		}
 		if name == objectName {
 			return false, nil
 		}
@@ -247,7 +254,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		}
 		stage := &area.world.MapgenStaging
 		if stage.Tiles == nil || stage.Tiles.Layer.Fields.TileIndex != area.tile || stage.TileCount != 1 ||
-			stagedMapSourceWallOriginInWorld(area.world).column != area.column {
+			stagedMapSourceWallOriginInWorld(area.world).Column != area.column || area.world.Map.WallOrigin != regularOrigin {
 			t.Errorf("%s did not retain its tile and wall origin", area.name)
 		}
 		seenObject, _, payload := mapgenTestXferSnapshot503830()
@@ -263,6 +270,9 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 	}
 	if selectMapgenArchiveRecordInWorld_502D70(0, areas[1].world) != 1 || !mapgenStagedArchiveReadyInWorld(areas[0].world) {
 		t.Error("a failed prefab read invalidated the other world's selection")
+	}
+	if got := areas[1].world.Map.WallOrigin; got != regularOrigin {
+		t.Errorf("failed prefab read left the world's origin at %+v, want %+v", got, regularOrigin)
 	}
 	for _, handle := range borrowedHandles {
 		if nativeFileByHandle(handle) != nil {

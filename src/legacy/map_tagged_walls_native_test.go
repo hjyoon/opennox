@@ -20,6 +20,47 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestMapTaggedWallsUseTheOwningWorldOrigin(t *testing.T) {
+	InitBlobData()
+	owner := newMapgenTestWallGrid(t)
+	active := newMapgenTestWallGrid(t)
+	flags, previousOrigin := noxflags.GetGame(), *mapWallGridOrigin_426A70()
+	count := mapWindowWalls.countField()
+	previousCount := *count
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(flags)
+		setMapWallOrigin_426A80(&previousOrigin)
+		*count = previousCount
+	})
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
+	SetMapWallOrigin_426A80(4, 8)
+	SetMapWallOriginInWorld_426A80(owner, ntype.MapWallGridOrigin{Column: 8, Row: 6})
+	ownerWall := owner.Walls.CreateAtGrid(image.Pt(12, 14))
+	wrongWall := owner.Walls.CreateAtGrid(image.Pt(16, 12))
+	activeWall := active.Walls.CreateAtGrid(image.Pt(16, 12))
+	if ownerWall == nil || wrongWall == nil || activeWall == nil {
+		t.Fatal("could not place test walls")
+	}
+	region := ntype.MapRegionCorners{
+		North: ntype.Point32{X: 12 * wall.GridStep, Y: 8 * wall.GridStep},
+		West:  ntype.Point32{X: 8 * wall.GridStep, Y: 12 * wall.GridStep},
+		East:  ntype.Point32{X: 16 * wall.GridStep, Y: 12 * wall.GridStep},
+		South: ntype.Point32{X: 12 * wall.GridStep, Y: 16 * wall.GridStep},
+	}
+	wire := []byte{2, 0, 1, 0, 12, 0, 0, 0, 12, 0, 0, 0}
+	stream := &testTaggedWallReadStream{Reader: bytes.NewReader(wire), afterRead: func(int) {}}
+	if err := transferMapTaggedWalls(stream, &region, mapWindowWalls, owner); err != nil {
+		t.Fatal(err)
+	}
+	if !ownerWall.WallFlags.Has(wall.FlagWindow) || wrongWall.WallFlags.Has(wall.FlagWindow) || activeWall.WallFlags.Has(wall.FlagWindow) {
+		t.Fatal("window coordinates were not rebased using the destination world's source origin")
+	}
+	if got, want := *mapWallGridOrigin_426A70(), (ntype.MapWallGridOrigin{Column: 4, Row: 8}); got != want {
+		t.Errorf("active wall origin = %+v, want %+v", got, want)
+	}
+}
+
 func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	InitBlobData()
 	srv := newMapgenTestWallGrid(t)

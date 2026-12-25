@@ -8,10 +8,63 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/types"
+
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
+
+type testMapPlacementHost struct {
+	mapgenWallTestServer
+	position types.Pointf
+}
+
+func (host *testMapPlacementHost) CreateObjectAt(_, _ server.Obj, position types.Pointf) {
+	host.position = position
+}
+
+func TestMapLoadPlaceObjectUsesTheOwningWorldOrigin(t *testing.T) {
+	InitBlobData()
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	world.FreeObjectTypes()
+	t.Cleanup(world.FreeObjectTypes)
+	if err := world.Types.ReadObjectType(&things.Thing{Name: "PlacedObject"}); err != nil {
+		t.Fatal(err)
+	}
+	objectType := world.Types.ByID("PlacedObject")
+	objectType.SetAllowed(true)
+	host := &testMapPlacementHost{mapgenWallTestServer: mapgenWallTestServer{srv: world}}
+	previousServer, previousHost := GetServer, MapgenHostForWorld
+	flags, previousOrigin := noxflags.GetGame(), *mapWallGridOrigin_426A70()
+	t.Cleanup(func() {
+		GetServer, MapgenHostForWorld = previousServer, previousHost
+		noxflags.ResetGame()
+		noxflags.SetGame(flags)
+		setMapWallOrigin_426A80(&previousOrigin)
+	})
+	GetServer = nil
+	MapgenHostForWorld = func(owner *server.Server) Server {
+		if owner != world {
+			t.Fatalf("placement host selected world %p, want %p", owner, world)
+		}
+		return host
+	}
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameMapEditor)
+	SetMapWallOrigin_426A80(4, 8)
+	SetMapWallOriginInWorld_426A80(world, ntype.MapWallGridOrigin{Column: 8, Row: 6})
+	obj := &server.Object{TypeInd: uint16(objectType.Ind()), WorldPosition: types.Ptf(220.5, 243.5)}
+	if placed := PlaceLoadedMapObjectInWorld_4F3F50(obj, nil, &ntype.Point32{X: 300, Y: 400}, world); placed != 1 {
+		t.Fatalf("placement returned %d", placed)
+	}
+	if got, want := host.position, types.Ptf(325.5, 494.5); got != want || obj.WorldPosition != want {
+		t.Errorf("placed object at %v, record has %v, want %v", got, obj.WorldPosition, want)
+	}
+}
 
 func TestMapLoadPlaceObjectAgainstGameEXE(t *testing.T) {
 	// GAME.EXE 004F3F50 ran with controlled type, allocation and mode services.
@@ -65,7 +118,7 @@ func TestMapLoadPlaceObjectAgainstGameEXE(t *testing.T) {
 			if owner != nil {
 				names[owner] = "owner"
 			}
-			wallOrigin := &mapWallGridOriginPE32{column: tc.Wall[0], row: tc.Wall[1]}
+			wallOrigin := &mapWallGridOriginPE32{Column: tc.Wall[0], Row: tc.Wall[1]}
 			modeReads := 0
 			var calls []event
 			record := func(call, role string, values ...int64) {
@@ -101,8 +154,8 @@ func TestMapLoadPlaceObjectAgainstGameEXE(t *testing.T) {
 					record("wall-origin", "")
 					return wallOrigin
 				},
-				loadWallOriginX:      func(origin *mapWallGridOriginPE32) uint32 { return origin.column },
-				loadWallOriginY:      func(origin *mapWallGridOriginPE32) uint32 { return origin.row },
+				loadWallOriginX:      func(origin *mapWallGridOriginPE32) uint32 { return origin.Column },
+				loadWallOriginY:      func(origin *mapWallGridOriginPE32) uint32 { return origin.Row },
 				loadPositionX:        func(object *server.Object) float32 { return object.WorldPosition.X },
 				loadPositionY:        func(object *server.Object) float32 { return object.WorldPosition.Y },
 				loadPlacementOriginX: func() int32 { return tc.Origin[0] },
@@ -110,7 +163,7 @@ func TestMapLoadPlaceObjectAgainstGameEXE(t *testing.T) {
 				storePositionX: func(object *server.Object, value float32) {
 					object.WorldPosition.X = value
 					if tc.NewWallY != nil {
-						wallOrigin.row = *tc.NewWallY
+						wallOrigin.Row = *tc.NewWallY
 					}
 				},
 				storePositionY: func(object *server.Object, value float32) { object.WorldPosition.Y = value },
@@ -142,7 +195,7 @@ func TestMapLoadPlaceObjectAgainstGameEXE(t *testing.T) {
 			}
 			after := finalState{
 				Position: [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)},
-				Head:     names[obj.InvFirstItem], ItemNext: names[first.InvNextItem], Type: obj.TypeInd, WallY: wallOrigin.row,
+				Head:     names[obj.InvFirstItem], ItemNext: names[first.InvNextItem], Type: obj.TypeInd, WallY: wallOrigin.Row,
 			}
 			if after != tc.After {
 				t.Errorf("placement state = %+v, want %+v", after, tc.After)

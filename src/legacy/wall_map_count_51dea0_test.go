@@ -28,9 +28,9 @@ func TestMapCountWalls51DEA0(t *testing.T) {
 		{"row_equal", [2]uint32{130, 128}, [2]byte{129, 128}, [2]uint32{129, 128}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			minimum := mapWallGridOriginPE32{column: tc.before[0], row: tc.before[1]}
+			minimum := mapWallGridOriginPE32{Column: tc.before[0], Row: tc.before[1]}
 			includeWallInSavedMapOrigin_51DEA0(&server.Wall{GridX: tc.coordinates[0], GridY: tc.coordinates[1]}, &minimum)
-			if got := [2]uint32{minimum.column, minimum.row}; got != tc.after {
+			if got := [2]uint32{minimum.Column, minimum.Row}; got != tc.after {
 				t.Fatalf("minimum = %v, want %v", got, tc.after)
 			}
 		})

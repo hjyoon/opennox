@@ -123,10 +123,9 @@ func stagedMapBoundsInWorld(world *server.Server) *ntype.MapRegionCorners {
 
 func stagedMapSourceWallOriginInWorld(world *server.Server) *mapWallGridOriginPE32 {
 	if world != nil && world.MapgenStaging.HasSourceOrigin {
-		cells := world.MapgenStaging.SourceWallCells
-		return &mapWallGridOriginPE32{column: cells[0], row: cells[1]}
+		return &world.MapgenStaging.SourceWallOrigin
 	}
-	return mapWallGridOrigin_426A70()
+	return mapWallGridOriginInWorld_426A70(world)
 }
 
 func stagedPlacementFlagInWorld(world *server.Server) *uint32 {
@@ -396,8 +395,8 @@ func adjustMapWaypointPosition_50651D(region *ntype.MapRegionCorners, pos *types
 func adjustMapWaypointPositionInWorld_50651D(region *ntype.MapRegionCorners, pos *types.Pointf, world *server.Server) {
 	sourceOrigin := stagedMapSourceWallOriginInWorld(world)
 	destinationBounds := MapRegionBoundsForCorners_428170(region)
-	pos.X = translateMapCoordinateFromWallOrigin_4F3FC2(pos.X, sourceOrigin.column, destinationBounds.Min.X)
-	pos.Y = translateMapCoordinateFromWallOrigin_4F3FC2(pos.Y, sourceOrigin.row, destinationBounds.Min.Y)
+	pos.X = translateMapCoordinateFromWallOrigin_4F3FC2(pos.X, sourceOrigin.Column, destinationBounds.Min.X)
+	pos.Y = translateMapCoordinateFromWallOrigin_4F3FC2(pos.Y, sourceOrigin.Row, destinationBounds.Min.Y)
 }
 
 func GetLoadedMapgenArchiveIndex_75AD8C() uint32 {

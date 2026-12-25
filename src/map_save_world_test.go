@@ -148,6 +148,9 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	noxServer, noxClient = active, nil
 	mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8 = []uint16{0, 97}, 1
 	*origin, *minimum = [2]uint32{40, 42}, [2]uint32{22, 20}
+	ownerOrigin := ntype.MapWallGridOrigin{Column: 20, Row: 18}
+	sectionOrigin := ntype.MapWallGridOrigin{Column: 8, Row: 14}
+	owner.Map.WallOrigin = ownerOrigin
 	dir := t.TempDir()
 	nestedPath := filepath.Join(dir, "nested.map")
 	previousFile := cryptfile.Global()
@@ -161,10 +164,14 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 				t.Fatal("writing a map section replaced the caller's active file")
 			}
 			if world == active.Server {
+				if *origin != [2]uint32{4, 4} || owner.Map.WallOrigin != sectionOrigin {
+					t.Fatalf("nested save origin = %v, outer save origin = %+v", *origin, owner.Map.WallOrigin)
+				}
 				return file.WriteU8(activeWall.Direction)
 			}
-			if world != owner.Server || ownerWall.Direction != 2 || activeWall.Direction != 9 || *origin != [2]uint32{8, 14} {
-				t.Fatalf("writing with wall directions %d/%d and origin %v", ownerWall.Direction, activeWall.Direction, *origin)
+			if world != owner.Server || ownerWall.Direction != 2 || activeWall.Direction != 9 ||
+				*origin != [2]uint32{40, 42} || owner.Map.WallOrigin != sectionOrigin {
+				t.Fatalf("writing with wall directions %d/%d and origins %+v/%v", ownerWall.Direction, activeWall.Direction, owner.Map.WallOrigin, *origin)
 			}
 			return file.WriteU8(ownerWall.Direction)
 		},
@@ -177,6 +184,9 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 			if !legacy.SaveMapFile_51E010(nestedPath, 0) || cryptfile.Global() != caller {
 				t.Fatal("nested active-world save changed the caller's active file")
 			}
+			if *origin != [2]uint32{40, 42} || owner.Map.WallOrigin != sectionOrigin {
+				t.Fatalf("return from nested save left origins %+v/%v", owner.Map.WallOrigin, *origin)
+			}
 			return file.WriteU8(0x62)
 		},
 	}, *mapSectionByName["ObjectData"]}
@@ -188,7 +198,7 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	if first, err := caller.ReadU8(); cryptfile.Global() != caller || first != 0x19 || err != nil {
 		t.Fatalf("caller's first byte = %#x, %v", first, err)
 	}
-	if *origin != [2]uint32{40, 42} || *minimum != [2]uint32{22, 20} ||
+	if *origin != [2]uint32{40, 42} || *minimum != [2]uint32{22, 20} || owner.Map.WallOrigin != ownerOrigin ||
 		ownerWall.Direction != 7 || activeWall.Direction != 9 ||
 		mapObjectTypeCodeCount_6896C8 != 1 || !slices.Equal(mapObjectTypeCodes_6896C0, []uint16{0, 97}) {
 		t.Fatal("saving changed the live wall directions or map transfer state")

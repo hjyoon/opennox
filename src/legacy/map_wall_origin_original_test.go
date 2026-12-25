@@ -41,7 +41,7 @@ func runMapWallOriginOriginalCases(t *testing.T, set func(*mapWallGridOriginPE32
 			prior := *storage
 			t.Cleanup(func() { *storage = prior })
 			*storage = tc.Before
-			source := &mapWallGridOriginPE32{column: tc.Input[0], row: tc.Input[1]}
+			source := &mapWallGridOriginPE32{Column: tc.Input[0], Row: tc.Input[1]}
 			if tc.SourceIndex != nil {
 				source = (*mapWallGridOriginPE32)(unsafe.Pointer(&storage[*tc.SourceIndex]))
 			}

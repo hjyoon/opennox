@@ -136,13 +136,13 @@ func PlaceLoadedMapObjectInWorld_4F3F50(object, owner *server.Object, placementO
 			if noxflags.HasGame(noxflags.GameMapGeneration) {
 				return stagedMapSourceWallOriginInWorld(world)
 			}
-			return mapWallGridOrigin_426A70()
+			return mapWallGridOriginInWorld_426A70(world)
 		},
 		loadWallOriginX: func(wallOrigin *mapWallGridOriginPE32) uint32 {
-			return wallOrigin.column
+			return wallOrigin.Column
 		},
 		loadWallOriginY: func(wallOrigin *mapWallGridOriginPE32) uint32 {
-			return wallOrigin.row
+			return wallOrigin.Row
 		},
 		loadPositionX: func(object *server.Object) float32 {
 			return object.WorldPosition.X

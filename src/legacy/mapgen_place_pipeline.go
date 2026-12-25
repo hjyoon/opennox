@@ -118,7 +118,7 @@ func mapgenPlaceRuntimeGeometry503B30(at, fixed mapgenWorldPoint, fixCoords mapg
 		return mapgenPlaceGeometry503B30{}, false
 	}
 	origin := stagedMapSourceWallOriginInWorld(world)
-	wallOrigin := [2]uint32{origin.column, origin.row}
+	wallOrigin := [2]uint32{origin.Column, origin.Row}
 	west := stagedMapBoundsInWorld(world).West
 	return mapgenPlaceGeometry503B30{
 		bounds: bounds,

@@ -101,13 +101,13 @@ func interestingXferNative4D0010(
 		case deps.holeXfer:
 			data := (*server.HoleCollideData)(obj.CollideData)
 			wallOrigin := deps.mapWallOrigin()
-			wallColumn := wallOrigin.column
+			wallColumn := wallOrigin.Column
 			originX := origin[0]
 			oldX := data.DestinationX
 			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldY := data.DestinationY
 			data.DestinationX = int32(uint32(oldX) + uint32(dx))
-			wallRow := wallOrigin.row
+			wallRow := wallOrigin.Row
 			originY := origin[1]
 			dy := interestingXferDelta4D0010(originY, wallRow)
 			data.DestinationY = int32(uint32(oldY) + uint32(dy))
@@ -115,12 +115,12 @@ func interestingXferNative4D0010(
 		case deps.exitXfer:
 			data := (*server.ExitCollideData)(obj.CollideData)
 			wallOrigin := deps.mapWallOrigin()
-			wallColumn := wallOrigin.column
+			wallColumn := wallOrigin.Column
 			originX := origin[0]
 			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldX := data.DestinationX
 			data.DestinationX = interestingXferTranslateFloat4D0010(oldX, dx)
-			wallRow := wallOrigin.row
+			wallRow := wallOrigin.Row
 			originY := origin[1]
 			dy := interestingXferDelta4D0010(originY, wallRow)
 			oldY := data.DestinationY
@@ -142,12 +142,12 @@ func interestingXferNative4D0010(
 		case deps.glyphXfer:
 			data := (*server.GlyphInitData)(obj.InitData)
 			wallOrigin := deps.mapWallOrigin()
-			wallColumn := wallOrigin.column
+			wallColumn := wallOrigin.Column
 			originX := origin[0]
 			dx := interestingXferDelta4D0010(originX, wallColumn)
 			oldX := data.SpellArg.Pos.X
 			data.SpellArg.Pos.X = interestingXferTranslateFloat4D0010(oldX, dx)
-			wallRow := wallOrigin.row
+			wallRow := wallOrigin.Row
 			originY := origin[1]
 			dy := interestingXferDelta4D0010(originY, wallRow)
 			oldY := data.SpellArg.Pos.Y

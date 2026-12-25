@@ -29,6 +29,12 @@ func (p Point32) Point() image.Point {
 	return image.Point{X: int(p.X), Y: int(p.Y)}
 }
 
+// MapWallGridOrigin is the pair at GAME.EXE 00689020 and 00689024.
+type MapWallGridOrigin struct {
+	Column uint32 // PE32 +0x00.
+	Row    uint32 // PE32 +0x04.
+}
+
 // MapRegionCorners is the region passed to GAME.EXE 00428170 and 004280E0.
 type MapRegionCorners struct {
 	North Point32 // PE32 +0x00.

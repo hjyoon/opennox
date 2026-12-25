@@ -103,11 +103,11 @@ func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile, world *server.Server
 // includeWallInSavedMapOrigin_51DEA0 reduces the wall minima independently.
 // GAME.EXE PE32 file offset 0x11DEA0.
 func includeWallInSavedMapOrigin_51DEA0(wallTile *server.Wall, minimum *mapWallGridOriginPE32) {
-	if column := uint32(wallTile.GridX); int32(column) < int32(minimum.column) {
-		minimum.column = column
+	if column := uint32(wallTile.GridX); int32(column) < int32(minimum.Column) {
+		minimum.Column = column
 	}
-	if row := uint32(wallTile.GridY); int32(row) < int32(minimum.row) {
-		minimum.row = row
+	if row := uint32(wallTile.GridY); int32(row) < int32(minimum.Row) {
+		minimum.Row = row
 	}
 }
 
@@ -118,23 +118,24 @@ func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile, world *server.Ser
 	if world == nil {
 		minimum = savedMapMinimumWallOrigin_833968()
 	}
-	minimum.column, minimum.row = server.WallGridSize, server.WallGridSize
+	minimum.Column, minimum.Row = server.WallGridSize, server.WallGridSize
 	mapgenServerInWorld(world).Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
 		includeWallInSavedMapOrigin_51DEA0(wallTile, minimum)
 		return true
 	})
-	for _, coordinate := range [...]*uint32{&minimum.column, &minimum.row} {
+	for _, coordinate := range [...]*uint32{&minimum.Column, &minimum.Row} {
 		value, err := mapFile.ReadWriteU32(*coordinate)
 		if err != nil {
 			return err
 		}
 		*coordinate = value
 	}
+	origin := mapWallGridOriginInWorld_426A70(world)
 	if world != nil {
-		previous := *mapWallGridOrigin_426A70()
-		defer setMapWallOrigin_426A80(&previous)
+		previous := *origin
+		defer func() { *origin = previous }()
 	}
-	setMapWallOrigin_426A80(minimum)
+	*origin = *minimum
 	ApplySavedWallDirections_5004D0(world)
 	sectionsWritten := int32(WriteMapSections_426E20(mapFile, nil, world)) != 0
 	ApplyMagicWallDirections_5004F0(world)

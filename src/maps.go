@@ -319,21 +319,20 @@ func readMapInfoAfterHeader_4CFF17(mapFile *cryptfile.CryptFile, metadata *legac
 
 // readMapWallGridOrigin_4CFCEE reads the two origin words in separate transfers
 // (PE32 file offsets 0xCFCEE and 0xCFCFA, client offsets 0xAC4A0 and 0xAC4AC).
-func readMapWallGridOrigin_4CFCEE(mapFile *cryptfile.CryptFile) error {
-	var wallOrigin [2]uint32
+func readMapWallGridOrigin_4CFCEE(mapFile *cryptfile.CryptFile) (ntype.MapWallGridOrigin, error) {
+	var origin ntype.MapWallGridOrigin
 	var originWord [4]byte
-	for axis := range wallOrigin {
+	for _, coordinate := range [...]*uint32{&origin.Column, &origin.Row} {
 		read, err := mapFile.Read(originWord[:])
 		if err != nil {
-			return err
+			return ntype.MapWallGridOrigin{}, err
 		}
 		if read != len(originWord) {
-			return io.ErrUnexpectedEOF
+			return ntype.MapWallGridOrigin{}, io.ErrUnexpectedEOF
 		}
-		wallOrigin[axis] = binary.LittleEndian.Uint32(originWord[:])
+		*coordinate = binary.LittleEndian.Uint32(originWord[:])
 	}
-	legacy.SetMapWallOrigin_426A80(wallOrigin[0], wallOrigin[1])
-	return nil
+	return origin, nil
 }
 
 // readMapSectionName_4CFD18 distinguishes the zero length byte from an empty
@@ -401,9 +400,11 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 		}
 	}()
 	mapLog.Printf("server reading map sections")
-	if err := readMapWallGridOrigin_4CFCEE(mapFile); err != nil {
+	origin, err := readMapWallGridOrigin_4CFCEE(mapFile)
+	if err != nil {
 		return fmt.Errorf("cannot read map wall origin: %w", err)
 	}
+	legacy.SetMapWallOriginInWorld_426A80(s.Server, origin)
 	for {
 		section, err := readMapSectionHeader_4CFD0C(mapFile)
 		// 004CFD13 clears the length before reading it. EOF at the next
@@ -570,9 +571,15 @@ func (c *Client) readClientMapSections_4AC432(mapPath string) (loadErr error) {
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
-	if err := readMapWallGridOrigin_4CFCEE(mapFile); err != nil {
+	origin, err := readMapWallGridOrigin_4CFCEE(mapFile)
+	if err != nil {
 		return fmt.Errorf("cannot read map wall origin: %w", err)
 	}
+	var world *server.Server
+	if c.srv != nil {
+		world = c.srv.Server
+	}
+	legacy.SetMapWallOriginInWorld_426A80(world, origin)
 	for {
 		section, err := readMapSectionHeader_4CFD0C(mapFile)
 		if err != nil {

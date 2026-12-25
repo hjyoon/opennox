@@ -61,6 +61,7 @@ type serverMap struct {
 	Debug            serverMapDebug
 	Metadata         ntype.MapMetadataRecord
 	AmbientColor     *[3]uint32
+	WallOrigin       ntype.MapWallGridOrigin
 	SourceFilename   string // Loaded map's filename, including its extension.
 	Intro            []byte
 	PendingOwnership PendingMapOwnershipQueue
@@ -95,6 +96,7 @@ func (s *serverMap) Free() {
 	s.bucketByPos = nil
 	s.objectIndex = nil
 	s.ObjectTypeCodes = nil
+	s.WallOrigin = ntype.MapWallGridOrigin{}
 	s.SourceFilename = ""
 	s.Intro = nil
 }

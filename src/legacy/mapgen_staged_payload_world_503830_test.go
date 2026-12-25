@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -19,7 +21,7 @@ func TestMapgenPlacementPreservesTheLegacyWallOrigin(t *testing.T) {
 	}}
 	stage := &world.MapgenStaging
 	stage.Loaded, stage.Selected = true, true
-	stage.SourceWallCells, stage.HasSourceOrigin = [2]uint32{20, 30}, true
+	stage.SourceWallOrigin, stage.HasSourceOrigin = ntype.MapWallGridOrigin{Column: 20, Row: 30}, true
 	previousServer, previousOrigin := GetServer, *stagedMapWallOrigin_75AD90()
 	t.Cleanup(func() {
 		GetServer = previousServer

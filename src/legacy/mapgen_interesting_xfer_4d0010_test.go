@@ -238,7 +238,7 @@ func TestInterestingXfer4D0010UsesNativeMoverAndGlyphLayouts(t *testing.T) {
 		return nil
 	}
 	wallCalls := 0
-	wallOrigin := &mapWallGridOriginPE32{column: 10, row: 20}
+	wallOrigin := &mapWallGridOriginPE32{Column: 10, Row: 20}
 	deps.mapWallOrigin = func() *mapWallGridOriginPE32 {
 		wallCalls++
 		return wallOrigin

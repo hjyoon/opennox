@@ -59,10 +59,10 @@ func TestMapgenPendingTransferCoordinatesAgainstGameEXE(t *testing.T) {
 			default:
 				t.Fatalf("unsupported transfer type %q", tc.Kind)
 			}
-			wall := &mapWallGridOriginPE32{column: tc.Wall[0], row: tc.Wall[1]}
+			wall := &mapWallGridOriginPE32{Column: tc.Wall[0], Row: tc.Wall[1]}
 			if tc.AliasRow {
 				wall = (*mapWallGridOriginPE32)(unsafe.Add(unsafe.Pointer(coords), -4))
-				if got := wall.column; got != tc.Wall[0] {
+				if got := wall.Column; got != tc.Wall[0] {
 					t.Fatalf("aliased wall column = %#x, want %#x", got, tc.Wall[0])
 				}
 			}

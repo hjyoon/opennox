@@ -13,6 +13,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netalias"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -85,6 +86,7 @@ type Client struct {
 	serverUpdateInterval_59D6E4   uint32
 	serverTimestamps              legacy.ServerTimestampHistory
 	networkDiagnostics            clientNetworkDiagnostics
+	objectAliases_6F8D58          [netalias.Count]netalias.Entry // GAME.EXE 00494B16 and 00494D28 resolve received aliases here.
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64

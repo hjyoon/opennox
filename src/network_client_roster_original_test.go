@@ -175,8 +175,8 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			front.networkDiagnostics.serverFrameGapCount_853BA8 = 29
 			front.networkDiagnostics.rejectedServerTimestamps_85B474 = 5
 			front.networkDiagnostics.clientRoundTripTime_85298C = 11 * time.Millisecond
-			for i := range clientObjectAliases_6F8D58 {
-				clientObjectAliases_6F8D58[i] = seedAlias
+			for i := range front.objectAliases_6F8D58 {
+				front.objectAliases_6F8D58[i] = seedAlias
 			}
 			legacy.SwapClientConnectionWord_69B828(uint32(bool2int(tc.Connected == nil || *tc.Connected)))
 			nox_game_playState_811372 = 3
@@ -332,7 +332,7 @@ func TestClientRosterNoticesAgainstGAMEEXE(t *testing.T) {
 			if tc.Route == "identity" && !tc.Host {
 				wantAlias = netalias.Entry{}
 			}
-			for i, alias := range clientObjectAliases_6F8D58 {
+			for i, alias := range front.objectAliases_6F8D58 {
 				if alias != wantAlias {
 					t.Fatalf("join identity left alias %d as %+v, want %+v", i, alias, wantAlias)
 				}

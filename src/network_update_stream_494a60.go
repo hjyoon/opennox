@@ -258,17 +258,14 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 	}
 }
 
-// GAME.EXE 00494B16 and 00494D28 resolve received object aliases from this table.
-var clientObjectAliases_6F8D58 [netalias.Count]netalias.Entry
-
 func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data []byte) int {
 	return handleUpdateStreamNative494A60(data, updateStreamHooks494A60{
 		frame: c.Server.Frame,
 		lookupAlias: func(alias byte) netalias.Entry {
-			return clientObjectAliases_6F8D58[alias]
+			return c.objectAliases_6F8D58[alias]
 		},
 		storeAlias: func(alias byte, entry netalias.Entry) {
-			clientObjectAliases_6F8D58[alias] = entry
+			c.objectAliases_6F8D58[alias] = entry
 		},
 		sendAlias: func(alias byte, entry netalias.Entry) {
 			var packet [10]byte

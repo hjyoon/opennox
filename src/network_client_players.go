@@ -31,7 +31,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 		c.Log.Error("cannot set player", "netcode", playerNetCode)
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		clear(clientObjectAliases_6F8D58[:]) // GAME.EXE 0048F6A5 resets remote aliases.
+		clear(c.objectAliases_6F8D58[:]) // GAME.EXE 0048F6A5 resets remote aliases.
 	}
 	c.setMapChangeFrame_6F9838(0)
 	c.networkDiagnostics.serverFrameGapCount_853BA8 = 0

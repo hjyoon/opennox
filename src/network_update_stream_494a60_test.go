@@ -1,15 +1,23 @@
 package opennox
 
 import (
+	"bytes"
+	"image"
 	"math"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netalias"
+	"github.com/opennox/opennox/v1/internal/netlist"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func highAddressUpdateStreamDrawable494A60(t *testing.T) *client.Drawable {
@@ -33,6 +41,71 @@ func updateStreamTestHooks494A60(
 		placeDrawable:     func(int, uint16, int, int) *client.Drawable { return nil },
 		updateCamera:      func(int, int) {},
 		updateSpatialCell: func(*client.Drawable) {},
+	}
+}
+
+func TestClientUpdateStreamResolvesAliasesPerConnection(t *testing.T) {
+	previousX := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterXOffset_69A6F8)
+	previousY := memmap.PtrInt32(0x5D4594, legacy.PreviousCameraCenterYOffset_69A6FC)
+	activeClient, savedX, savedY := noxClient, *previousX, *previousY
+	t.Cleanup(func() { noxClient, *previousX, *previousY = activeClient, savedX, savedY })
+
+	const alias = 0x34
+	var connections [2]struct {
+		client   *Client
+		drawable *client.Drawable
+	}
+	for i, code := range []uint16{0x1234, 0x2234} {
+		world := &Server{Server: server.New(nil, nil, strman.New())}
+		t.Cleanup(world.Close)
+		world.SetFrame(77)
+		world.NetList.Init()
+		t.Cleanup(world.NetList.Free)
+
+		view := client.NewClient(nil, nil, world.Server)
+		t.Cleanup(view.Close)
+		t.Cleanup(view.Render().Part.Free)
+		t.Cleanup(func() { alloc.FreePtr(view.Viewport().C()) })
+		view.Objs.Init(1)
+		t.Cleanup(view.Objs.Free)
+		c := &Client{Client: view, srv: world}
+		drawable := view.Objs.New()
+		drawable.NetCode32 = uint32(code)
+		drawable.ObjClass = object.ClassComplex
+		view.Objs.DrawableHead_6D3DC0 = drawable
+		connections[i].client, connections[i].drawable = c, drawable
+		if i == 0 {
+			noxClient = c
+		}
+
+		typeID := byte(7 + i)
+		explicit := []byte{
+			byte(netmsg.MSG_UPDATE_STREAM), netalias.NoAlias, byte(code), byte(code >> 8), typeID, 0,
+			100, 0, 200, 0, 0, 1,
+			0, 0, 0,
+		}
+		if got := c.handleUpdateStreamPacketNative494A60(server.HostPlayerIndex, explicit); got != len(explicit) {
+			t.Fatalf("client %d explicit packet consumed %d bytes, want %d", i+1, got, len(explicit))
+		}
+		ack := world.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0)
+		want := []byte{byte(netmsg.MSG_NEW_ALIAS), alias, byte(code), byte(code >> 8), typeID, 0, 0xff, 0xff, 0xff, 0xff}
+		if !bytes.Equal(ack, want) {
+			t.Errorf("client %d alias acknowledgement = %x, want %x", i+1, ack, want)
+		}
+	}
+
+	compressed := []byte{
+		byte(netmsg.MSG_UPDATE_STREAM), alias, 105, 0, 205, 0, 0, 1,
+		alias, 3, 4, 2,
+		0, 0, 0,
+	}
+	for i, connection := range connections {
+		if got := connection.client.handleUpdateStreamPacketNative494A60(server.HostPlayerIndex, compressed); got != len(compressed) {
+			t.Errorf("client %d compressed packet consumed %d bytes, want %d", i+1, got, len(compressed))
+		}
+		if got, want := connection.drawable.WorldPosition, image.Pt(108, 209); got != want {
+			t.Errorf("client %d compressed position = %v, want %v", i+1, got, want)
+		}
 	}
 }
 

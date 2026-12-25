@@ -51,7 +51,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 
 	format = c.Strings().GetStringInFile("Latency", "client.c")
 	c.r.DrawRectFilledOpaque(x+80, y, 16, 8, color.Black)
-	c.r.DrawString(nil, fmt.Sprintf(format, diagnostics.clientRoundTripTime_85298C.Milliseconds(), m.fps), image.Pt(x, y))
+	c.r.DrawString(nil, fmt.Sprintf(format, diagnostics.clientRoundTripTime_85298C.Milliseconds(), m.displayedFPS_59BEE4), image.Pt(x, y))
 
 	y = 200
 	for _, pl := range c.Server.Players.List() {
@@ -75,7 +75,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 		c.r.DrawString(nil, fmt.Sprintf(format, bps, d.th, d.ri, d.rpu), image.Pt(70, y))
 		y += 10
 	}
-	m.cnt++
+	m.renderedFrames_69B34C++
 }
 
 func (c *Client) drawBandwidth(packetBytes int) {
@@ -186,7 +186,7 @@ func (c *Client) drawFPS(m *Perfmon) {
 
 	c.r.Data().SetTextColor(nox_color_white_2523948)
 	str := c.Strings().GetStringInFile("FPS", "client.c")
-	c.r.DrawString(nil, fmt.Sprintf("%s: %d", str, m.fps), image.Pt(0, 0))
+	c.r.DrawString(nil, fmt.Sprintf("%s: %d", str, m.displayedFPS_59BEE4), image.Pt(0, 0))
 
 	th := c.r.FontHeight(nil)
 	for i := 0; i < 4; i++ {
@@ -206,7 +206,7 @@ func (c *Client) drawFPS(m *Perfmon) {
 	history := &m.fpsHistory_69AB3C
 	n := len(history)
 	// GAME.EXE 00436B63 multiplies by ten in a signed DWORD before dividing by ten.
-	history[m.fpsHistoryIndex_69AD3C] = 10 * int32(m.fps) / 10
+	history[m.fpsHistoryIndex_69AD3C] = 10 * int32(m.displayedFPS_59BEE4) / 10
 	m.fpsHistoryIndex_69AD3C = (m.fpsHistoryIndex_69AD3C + 1) % n
 
 	dx := wsz.X / n

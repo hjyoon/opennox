@@ -21,7 +21,11 @@ var (
 )
 
 func newPerfmon() *Perfmon {
-	return &Perfmon{nextCnt: 10, logger: bandLog}
+	return &Perfmon{
+		nextFPSSampleFrame_59BEEC: 10,
+		displayedFPS_59BEE4:       30,
+		logger:                    bandLog,
+	}
 }
 
 type clientNetworkDiagnostics struct {
@@ -39,12 +43,12 @@ type clientNetworkGraphs struct {
 }
 
 type Perfmon struct {
-	enabled      bool
-	nextCnt      uint
-	cnt          uint
-	prevTicks    time.Duration
-	transfer     [common.MaxPlayers]uint32
-	transferTick [common.MaxPlayers]time.Duration
+	enabled                    bool
+	nextFPSSampleFrame_59BEEC  uint32
+	renderedFrames_69B34C      uint32
+	lastFPSSampleMillis_69B354 uint32
+	transfer                   [common.MaxPlayers]uint32
+	transferTick               [common.MaxPlayers]time.Duration
 
 	logger      *log.Logger
 	loggerHdr   bool
@@ -56,7 +60,7 @@ type Perfmon struct {
 	serverProfileMillis_69A934  uint32
 	serverProfileHistory_69AF40 [128]uint32
 
-	fps                    int
+	displayedFPS_59BEE4    uint32
 	fpsHistoryIndex_69AD3C int
 	fpsHistory_69AB3C      [128]int32
 }
@@ -67,21 +71,22 @@ func (m *Perfmon) Toggle() {
 
 // sampleFPS_4365DF follows GAME.EXE's ten-frame millisecond sampling.
 func (m *Perfmon) sampleFPS_4365DF(clock func() time.Duration) {
-	if m.cnt < m.nextCnt {
+	if m.renderedFrames_69B34C < m.nextFPSSampleFrame_59BEEC {
 		return
 	}
-	sampleAt := m.nextCnt
-	m.nextCnt = m.cnt + 10
-	ticks := clock()
-	elapsed := (ticks - m.prevTicks) / time.Millisecond
+	sampleAt := m.nextFPSSampleFrame_59BEEC
+	m.nextFPSSampleFrame_59BEEC = m.renderedFrames_69B34C + 10
+	ticks := uint32(clock().Milliseconds())
+	// GAME.EXE 00436600 subtracts the millisecond ticks as unsigned DWORDs.
+	elapsed := ticks - m.lastFPSSampleMillis_69B354
 	if elapsed == 0 {
 		// At 00436607 the original divides by zero when the clock stays
 		// in the same millisecond. Keep this sample due for the next frame.
-		m.nextCnt = sampleAt
+		m.nextFPSSampleFrame_59BEEC = sampleAt
 		return
 	}
-	m.fps = int(10000 / uint64(elapsed))
-	m.prevTicks = ticks
+	m.displayedFPS_59BEE4 = 10000 / elapsed
+	m.lastFPSSampleMillis_69B354 = ticks
 }
 
 func (m *Perfmon) LogBandwidth(s *Server, nets netlib.Streams) {

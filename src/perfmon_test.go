@@ -19,15 +19,16 @@ import (
 
 func TestPerfmonRetriesZeroElapsedSample4365DF(t *testing.T) {
 	const previous = time.Second
-	m := Perfmon{nextCnt: 10, prevTicks: previous, fps: 30}
+	m := newPerfmon()
+	m.lastFPSSampleMillis_69B354 = uint32(previous.Milliseconds())
 	for _, tc := range []struct {
 		name      string
-		frame     uint
+		frame     uint32
 		tick      time.Duration
 		wantClock bool
-		wantNext  uint
+		wantNext  uint32
 		wantPrev  time.Duration
-		wantFPS   int
+		wantFPS   uint32
 	}{
 		{"before sample", 9, previous, false, 10, previous, 30},
 		{"same tick", 10, previous, true, 10, previous, 30},
@@ -37,18 +38,52 @@ func TestPerfmonRetriesZeroElapsedSample4365DF(t *testing.T) {
 		{"regular sample after recovery", 22, previous + 500*time.Millisecond, true, 32, previous + 500*time.Millisecond, 33},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			m.cnt = tc.frame
+			m.renderedFrames_69B34C = tc.frame
 			called := false
 			m.sampleFPS_4365DF(func() time.Duration {
 				called = true
-				if m.nextCnt != tc.frame+10 {
-					t.Fatalf("sampling deadline before clock read = %d, want %d", m.nextCnt, tc.frame+10)
+				if m.nextFPSSampleFrame_59BEEC != tc.frame+10 {
+					t.Fatalf("sampling deadline before clock read = %d, want %d", m.nextFPSSampleFrame_59BEEC, tc.frame+10)
 				}
 				return tc.tick
 			})
-			if called != tc.wantClock || m.nextCnt != tc.wantNext || m.prevTicks != tc.wantPrev || m.fps != tc.wantFPS {
-				t.Fatalf("clock read=%t, next=%d, last=%s, FPS=%d, want %t, %d, %s, %d",
-					called, m.nextCnt, m.prevTicks, m.fps, tc.wantClock, tc.wantNext, tc.wantPrev, tc.wantFPS)
+			wantMillis := uint32(tc.wantPrev.Milliseconds())
+			if called != tc.wantClock || m.nextFPSSampleFrame_59BEEC != tc.wantNext ||
+				m.lastFPSSampleMillis_69B354 != wantMillis || m.displayedFPS_59BEE4 != tc.wantFPS {
+				t.Fatalf("clock read=%t, next=%d, last=%dms, FPS=%d, want %t, %d, %dms, %d",
+					called, m.nextFPSSampleFrame_59BEEC, m.lastFPSSampleMillis_69B354, m.displayedFPS_59BEE4,
+					tc.wantClock, tc.wantNext, wantMillis, tc.wantFPS)
+			}
+		})
+	}
+}
+
+func TestPerfmonSamplesFPSWithOriginalDWORDClock(t *testing.T) {
+	if got := newPerfmon().displayedFPS_59BEE4; got != 30 {
+		t.Errorf("FPS before the first sample = %d, want 30", got)
+	}
+	for _, tc := range []struct {
+		name      string
+		frame     uint32
+		previous  time.Duration
+		current   time.Duration
+		wantFPS   uint32
+		wantFrame uint32
+	}{
+		{"whole millisecond comparison", 10, time.Second - 400*time.Microsecond, time.Second + 100*time.Microsecond, 10000, 20},
+		{"clock rollover", 10, 0xfffffffe * time.Millisecond, 3 * time.Millisecond, 2000, 20},
+		{"frame rollover", 0xffffffff, time.Second, time.Second + 200*time.Millisecond, 50, 9},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := Perfmon{
+				nextFPSSampleFrame_59BEEC:  tc.frame,
+				renderedFrames_69B34C:      tc.frame,
+				lastFPSSampleMillis_69B354: uint32(tc.previous.Milliseconds()),
+				displayedFPS_59BEE4:        31,
+			}
+			m.sampleFPS_4365DF(func() time.Duration { return tc.current })
+			if m.displayedFPS_59BEE4 != tc.wantFPS || m.nextFPSSampleFrame_59BEEC != tc.wantFrame {
+				t.Errorf("FPS = %d deadline = %d, want %d and %d", m.displayedFPS_59BEE4, m.nextFPSSampleFrame_59BEEC, tc.wantFPS, tc.wantFrame)
 			}
 		})
 	}
@@ -139,7 +174,7 @@ func TestFPSAndProfileGraphsEndAtTheirNewestSample(t *testing.T) {
 	t.Cleanup(world.Close)
 	c, canvas := newPerfmonTestCanvas(t, world, size)
 	m := &Perfmon{
-		fps:                        18,
+		displayedFPS_59BEE4:        18,
 		fpsHistoryIndex_69AD3C:     127,
 		profileHistoryIndex_69B140: 127,
 		clientProfileMillis_69A92C: 3,

@@ -195,16 +195,17 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 func TestHTTPMapDownloadRetiresSupersededRequest(t *testing.T) {
 	const pending = noxflags.GameMapChangePending | noxflags.GameMapDownloadPending
 	const initialCRC = 0x27de9016
-	oldFlags, oldSolo := noxflags.GetGame(), useSoloSaveMap_4DB250()
+	state := legacy.SoloMapRestoreInWorld(nil)
+	oldFlags, oldSolo := noxflags.GetGame(), state.UseSavedMap_751F48
 	oldFilename, oldCRC := legacy.CurrentMapFilename_409B30(), currentMapCRC_409B00()
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		setUseSoloSaveMap_4DB230(bool2int(oldSolo))
+		state.UseSavedMap_751F48 = oldSolo
 		legacy.SetCurrentMapFilename_409D70(oldFilename)
 		setCurrentMapCRC_409B10(oldCRC)
 	})
-	setUseSoloSaveMap_4DB230(0)
+	state.UseSavedMap_751F48 = 0
 	for _, test := range []struct {
 		name, filename string
 		crc            uint32
@@ -254,15 +255,16 @@ func TestHTTPMapDownloadRetiresSupersededRequest(t *testing.T) {
 }
 
 func TestHTTPMapDownloadSwitchesForTheCurrentNativeOffer(t *testing.T) {
-	oldDir, oldMap, oldSolo := datapath.Data(), legacy.CurrentMapFilename_409B30(), useSoloSaveMap_4DB250()
+	state := legacy.SoloMapRestoreInWorld(nil)
+	oldDir, oldMap, oldSolo := datapath.Data(), legacy.CurrentMapFilename_409B30(), state.UseSavedMap_751F48
 	t.Cleanup(func() {
 		datapath.SetData(oldDir)
 		legacy.SetCurrentMapFilename_409D70(oldMap)
-		setUseSoloSaveMap_4DB230(bool2int(oldSolo))
+		state.UseSavedMap_751F48 = oldSolo
 	})
 	datapath.SetData(t.TempDir())
 	legacy.SetCurrentMapFilename_409D70("inferno.map")
-	setUseSoloSaveMap_4DB230(0)
+	state.UseSavedMap_751F48 = 0
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	done <- context.Canceled

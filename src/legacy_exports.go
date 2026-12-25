@@ -157,9 +157,6 @@ func init() {
 	legacy.Nox_xxx_serverHost_43B4D0 = startNetworkHostOrJoinFromLobby_43B4D0
 	legacy.Nox_xxx_netServerCmd_440950 = sendServerConsoleCommand_440950
 	legacy.ExecConsoleCmd = execConsoleCmd
-	legacy.UseSoloSaveMap_4DB250 = useSoloSaveMap_4DB250
-	legacy.SetRestoreSoloMapPending_4DB220 = setRestoreSoloMapPending_4DB220
-	legacy.RestoreSoloMapPending_4DB240 = restoreSoloMap_4DB240
 	legacy.Nox_xxx_gameSetWallsDamage_4E25A0 = setWallDamageEnabled_4E25A0
 	legacy.GetDoDamageWalls = func() bool {
 		return wallDamageEnabled_5B8198

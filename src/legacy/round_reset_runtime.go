@@ -96,13 +96,13 @@ func ResetRoundEndDisplayTimer_435570() {
 // ResetPlayersForMapChange_4D22B0 applies the per-player map handoff.
 // GAME.EXE PE32 file offset 0xD22B0.
 func ResetPlayersForMapChange_4D22B0() {
-	resetPlayersForMapChange_4D22B0(GetServer().S(), PlayerMapChangeRuntime4D22B0{
+	ResetPlayersForMapChangeInWorld_4D22B0(GetServer().S(), PlayerMapChangeRuntime4D22B0{
 		CancelTrade:      CancelTradeSession_510DC0,
 		SetPlayerState:   Nox_xxx_playerSetState_4FA020,
 		MakeDefaultItems: MakePlayerDefaultItems_4EF7D0,
 		LeaveObserver:    LeaveObserverMode_4E6AA0,
 		Frame:            gameFrameHook,
-	}, QuestDefaultItemFlags_4CFE00)
+	})
 }
 
 type PlayerMapChangeRuntime4D22B0 struct {
@@ -114,12 +114,6 @@ type PlayerMapChangeRuntime4D22B0 struct {
 }
 
 func ResetPlayersForMapChangeInWorld_4D22B0(world *server.Server, rt PlayerMapChangeRuntime4D22B0) {
-	resetPlayersForMapChange_4D22B0(world, rt, func() int32 {
-		return QuestDefaultItemFlagsInWorld_4CFE00(world)
-	})
-}
-
-func resetPlayersForMapChange_4D22B0(world *server.Server, rt PlayerMapChangeRuntime4D22B0, defaultItemFlags func() int32) {
 	players := &world.Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		entryUnit := player.PlayerUnit
@@ -141,8 +135,8 @@ func resetPlayersForMapChange_4D22B0(world *server.Server, rt PlayerMapChangeRun
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
 			const preserveInventoryFlag = 0x2
-			keepItems := defaultItemFlags()&preserveInventoryFlag != 0
-			restoreStats := !RestoreSoloMapPending_4DB240()
+			keepItems := QuestDefaultItemFlagsInWorld_4CFE00(world)&preserveInventoryFlag != 0
+			restoreStats := SoloMapRestoreInWorld(world).Pending_751F44 == 0
 			rt.MakeDefaultItems(player.PlayerUnit, int32(bool2int(restoreStats)), int32(bool2int(keepItems)))
 		}
 		if player.StatusFlags&server.PlayerStatusEliminated != 0 {

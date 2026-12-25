@@ -1130,9 +1130,9 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 // loadSelectedServerMap_4D1943 selects a solo save or the configured map and
 // applies online rules in the original order. GAME.EXE PE32 offset 0xD1943.
 func (s *Server) loadSelectedServerMap_4D1943() error {
-	if restoreSoloMap_4DB240() {
-		savedMapPath := getSoloSaveMapPath_4DB260()
-		return s.loadServerMapFile_4CF5F0(savedMapPath, false)
+	state := legacy.SoloMapRestoreInWorld(s.Server)
+	if state.Pending_751F44 != 0 {
+		return s.loadServerMapFile_4CF5F0(state.SavedMapPath_75132C, false)
 	}
 	const userRuleFile = "user.rul"
 	const mapRuleSources = legacy.MapRulesFromMap | legacy.MapRulesFromUser
@@ -1266,12 +1266,13 @@ func (s *Server) applyMapDebugObjects_4D1CBF() {
 func (s *Server) restoreMapEntryState_4D1DD0() {
 	s.mapTransitionPending_74E680 = 0
 	legacy.SetQuestJournalMapName_500510(s.getServerMap())
-	if !restoreSoloMap_4DB240() {
+	state := legacy.SoloMapRestoreInWorld(s.Server)
+	if state.Pending_751F44 == 0 {
 		s.SetMapInitState4FC570(1)
 	}
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
-	legacy.RestoreSavedMapObjects_4DBA30(restoreSoloMap_4DB240())
+	legacy.RestoreSavedMapObjects_4DBA30(s, state.Pending_751F44)
 	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	s.SetMapEntryState4FC580(1)

@@ -52,8 +52,9 @@ type clientHTTPMapRequest struct {
 }
 
 func currentClientHTTPMapRequest() clientHTTPMapRequest {
+	filename := clientMapFilenameForLoad_43DED8(legacy.SoloMapRestoreInWorld(nil))
 	return clientHTTPMapRequest{
-		name: strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext),
+		name: strings.TrimSuffix(remoteMapFilename(filename), maps.Ext),
 		crc:  currentMapCRC_409B00(),
 	}
 }
@@ -218,7 +219,7 @@ func (c *clientMapDownload) receiveMapDownloadOffer_4929C4(packet []byte) int {
 	}
 	compressedSize := binary.LittleEndian.Uint32(packet[mapSendCompressedSizeOffset_4929C4:])
 	mapName := binenc.CString(packet[mapSendFilenameOffset_4929C7:mapSendStartPacketSize_4929EE])
-	if c.httpTransfer != nil && remoteMapFilename(mapName) != remoteMapFilename(clientMapFilenameForLoad_43DED8()) {
+	if c.httpTransfer != nil && remoteMapFilename(mapName) != remoteMapFilename(clientMapFilenameForLoad_43DED8(legacy.SoloMapRestoreInWorld(nil))) {
 		return mapSendStartPacketSize_4929EE
 	}
 	c.log.Info("download start", "proto", "udp", "name", strings.TrimSuffix(strings.ToLower(mapName), maps.Ext), "size", int(compressedSize))

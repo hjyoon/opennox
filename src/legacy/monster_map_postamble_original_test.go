@@ -67,12 +67,12 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 	health := initialHealth
 	owner.HealthData = &health
 
-	oldGame, oldLookup, oldSolo := noxflags.GetGame(), MapObjectTypeIndexForCode_42C2B0, RestoreSoloMapPending_4DB240
+	oldGame, oldLookup := noxflags.GetGame(), MapObjectTypeIndexForCode_42C2B0
 	oldDefinitions := loadedMonsterDefinitions_81B180
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGame)
-		MapObjectTypeIndexForCode_42C2B0, RestoreSoloMapPending_4DB240 = oldLookup, oldSolo
+		MapObjectTypeIndexForCode_42C2B0 = oldLookup
 		loadedMonsterDefinitions_81B180 = oldDefinitions
 	})
 	noxflags.ResetGame()
@@ -81,6 +81,10 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 	}
 	loadedMonsterDefinitions_81B180 = newMonsterDefinitionStore(nil)
 	loadedMonsterDefinitions_81B180.head = &server.MonsterDef{ThingTypeIndex: uint32(owner.TypeInd), BaseHealth: 123}
+	world.SoloMapRestore.Pending_751F44 = int32(bool2int(row.Solo))
+	if row.Count != 0 {
+		world.SoloMapRestore.Pending_751F44 = int32(bool2int(!row.Solo))
+	}
 
 	var visited []string
 	MapObjectTypeIndexForCode_42C2B0 = func(code uint16) int {
@@ -90,6 +94,8 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 		}
 		switch code {
 		case 1:
+			// The loader reads this word after transferring the inventory.
+			world.SoloMapRestore.Pending_751F44 = int32(bool2int(row.Solo))
 			return world.Types.IndByID(itemName)
 		case 2:
 			return 0
@@ -97,13 +103,6 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 			t.Fatalf("unexpected inventory type code %d", code)
 			return 0
 		}
-	}
-	RestoreSoloMapPending_4DB240 = func() bool {
-		visited = append(visited, "solo")
-		if (owner.InvFirstItem != nil) != (row.Count != 0) || health != initialHealth {
-			t.Error("solo restore was checked outside the interval between inventory and defaults")
-		}
-		return row.Solo
 	}
 
 	path := filepath.Join(t.TempDir(), "monster-inventory.bin")
@@ -138,9 +137,9 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 			t.Errorf("default health = %+v", health)
 		}
 	}
-	// The Go editor flag read has no hook. Its observable effect is to skip
-	// the solo query and apply defaults.
-	want := slices.DeleteFunc(slices.Clone(row.Events), func(event string) bool { return event == "editor" })
+	want := slices.DeleteFunc(slices.Clone(row.Events), func(event string) bool {
+		return event == "editor" || event == "solo"
+	})
 	if !slices.Equal(visited, want) || owner.StateFrame != row.Frame {
 		t.Errorf("events/frame = %v/%d, want %v/%d", visited, owner.StateFrame, want, row.Frame)
 	}

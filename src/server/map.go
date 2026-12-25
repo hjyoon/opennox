@@ -57,6 +57,16 @@ type mapIndexBucket struct {
 // GAME.EXE 00517C18 allows an outer rectangle query and one nested query.
 const maxRectQueryDepth = 2
 
+// SoloMapRestoreState persists across the transition to a saved campaign map.
+type SoloMapRestoreState struct {
+	Pending_751F44                   int32
+	UseSavedMap_751F48               int32
+	SavedMapPath_75132C              string
+	CleanupMigratingCreatures_751F6C uint32
+	SaveLocationType_751F8C          uint32
+	GlyphType_751F90                 uint32
+}
+
 // MapSelection records the filename and stem published for the next load.
 type MapSelection struct {
 	Filename string // GAME.EXE 0084EAC0.

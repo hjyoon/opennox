@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -117,21 +118,25 @@ func mapRestoreOwned4DBA30(player *server.Player, first *server.Object, h mapRes
 
 // RestoreSavedMapObjects_4DBA30 relinks saved solo map objects and refreshes
 // owned-creature reports for the host.
-func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
-	outer := GetServer()
+func RestoreSavedMapObjects_4DBA30(outer Server, switchToSolo int32) {
 	srv := outer.S()
 	pl := srv.Players.ByInd(ntype.PlayerInd(server.HostPlayerIndex))
 	if pl == nil || pl.PlayerUnit == nil {
 		return
 	}
 	playerUnit := pl.PlayerUnit
-	saveLocationType := memmap.PtrUint32(0x5D4594, saveLocationTypeIndexOffset_751F8C)
-	glyphType := memmap.PtrUint32(0x5D4594, glyphTypeIndexOffset_751F90)
+	state := SoloMapRestoreInWorld(srv)
+	saveLocationType, glyphType := &state.SaveLocationType_751F8C, &state.GlyphType_751F90
+	if state == &activeSoloMapRestore {
+		saveLocationType = memmap.PtrUint32(0x5D4594, saveLocationTypeIndexOffset_751F8C)
+		glyphType = memmap.PtrUint32(0x5D4594, glyphTypeIndexOffset_751F90)
+	}
 	if *saveLocationType == 0 {
 		*saveLocationType = uint32(srv.Types.IndByID("SaveGameLocation"))
 		*glyphType = uint32(srv.Types.IndByID("Glyph"))
 	}
-	if switchToSolo {
+	// GAME.EXE 004DBA8B compares the entire saved value with one.
+	if switchToSolo == 1 {
 		mapRestoreObjects4DBA30(srv.Objs.First(), saveLocationType, mapRestoreObjectsHooks4DBA30{
 			playerUnit: func() *server.Object {
 				return pl.PlayerUnit
@@ -149,20 +154,22 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 		})
 		outer.NoxScriptC().ActResolveObjs()
 		restoreMapObjectOwnership_516FC0(srv)
-		if MapRestoreMigrationCleanup_751F6C() != 0 {
+		if state.CleanupMigratingCreatures_751F6C != 0 {
 			mapRestoreCleanup4DBA30(srv.Objs.First(), glyphType, mapRestoreCleanupHooks4DBA30{
 				isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,
 				firstMissile: func() *server.Object {
 					return srv.Objs.MissileList
 				},
-				isCoopPlayerPixie: objectIsCoopPlayerPixieRuntime_4E5B80,
-				delayedDelete:     outer.DelayedDelete,
+				isCoopPlayerPixie: func(obj *server.Object) bool {
+					return objectIsCoopPlayerPixieInWorld_4E5B80(srv, obj)
+				},
+				delayedDelete: outer.DelayedDelete,
 			})
 		}
 	}
 	mapRestoreOwned4DBA30(pl, playerUnit.OwnedFirst, mapRestoreOwnedHooks4DBA30{
 		reportAcquire: func(playerInd byte, obj *server.Object) {
-			Nox_xxx_netReportAcquireCreature_4D91A0(int(playerInd), obj)
+			reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(playerInd), obj, reportCreaturePacketSender(srv))
 		},
 		monitor: func(playerInd byte, obj *server.Object) {
 			netMonitorCreatureNative4D9250(srv, playerInd, obj)
@@ -171,22 +178,18 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 			srv.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, 1)
 		},
 	})
-	SetRestoreSoloMapPending_4DB220(0)
-	SetMapRestoreMigrationCleanup_751F6C(0)
+	state.Pending_751F44 = 0
+	state.CleanupMigratingCreatures_751F6C = 0
 	Nox_ticks_reset_416D40()
 }
 
-var (
-	UseSoloSaveMap_4DB250           func() bool
-	SetRestoreSoloMapPending_4DB220 func(pending int)
-	RestoreSoloMapPending_4DB240    func() bool
-)
+var activeSoloMapRestore server.SoloMapRestoreState
 
-var mapRestoreMigrationCleanup_751F6C uint32 // GAME.EXE 0x4DBC1C gates the migration cleanup.
-
-func SetMapRestoreMigrationCleanup_751F6C(v int) {
-	mapRestoreMigrationCleanup_751F6C = uint32(v)
-}
-func MapRestoreMigrationCleanup_751F6C() int {
-	return int(mapRestoreMigrationCleanup_751F6C)
+// SoloMapRestoreInWorld keeps the ABI's active state and gives each other
+// server its own saved path and flag words.
+func SoloMapRestoreInWorld(world *server.Server) *server.SoloMapRestoreState {
+	if usesSharedMapState(world) {
+		return &activeSoloMapRestore
+	}
+	return &world.SoloMapRestore
 }

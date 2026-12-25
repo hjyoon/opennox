@@ -49,9 +49,7 @@ func TestMapEquipmentTransferResolvesModifiersInItsWorld(t *testing.T) {
 	}
 	active := newWorld("active.bin", "ActiveOnly\nEND\n")
 	owner := newWorld("owner.bin", "")
-	oldRestore := RestoreSoloMapPending_4DB240
-	RestoreSoloMapPending_4DB240 = func() bool { return true }
-	t.Cleanup(func() { RestoreSoloMapPending_4DB240 = oldRestore })
+	owner.SoloMapRestore.Pending_751F44 = 1
 	fixture, err := os.ReadFile("testdata/map_modifier_xfer_original.json")
 	if err != nil {
 		t.Fatal(err)

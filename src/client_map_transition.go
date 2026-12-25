@@ -33,11 +33,12 @@ func (c *Client) changeClientMap_43DEB0() (ready bool, err error) {
 // handoff. GAME.EXE PE32 file offset 0x03DECE.
 func (c *Client) loadAnnouncedClientMap_43DECE() error {
 	c.Nox_client_setCursorType(gui.CursorBusy)
-	mapFilename := clientMapFilenameForLoad_43DED8()
+	state := legacy.SoloMapRestoreInWorld(c.srv.Server)
+	mapFilename := clientMapFilenameForLoad_43DED8(state)
 	gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapFilename)
 	expectedCRC := currentMapCRC_409B00()
 	mapPath := mapFilename
-	useRemoteMapCache := !useSoloSaveMap_4DB250() && !noxflags.HasGame(noxflags.GameHost)
+	useRemoteMapCache := state.UseSavedMap_751F48 == 0 && !noxflags.HasGame(noxflags.GameHost)
 	var mapStatus int
 	if useRemoteMapCache {
 		filename := remoteMapFilename(mapFilename)

@@ -26,7 +26,7 @@ func finishMonsterMapTransfer529A6E(
 				return err
 			}
 		}
-		if noxflags.HasGame(noxflags.GameMapEditor) || !RestoreSoloMapPending_4DB240() {
+		if noxflags.HasGame(noxflags.GameMapEditor) || SoloMapRestoreInWorld(obj.Server()).Pending_751F44 == 0 {
 			monsterOnSpawnNative529BC0(obj, obj.Server)
 		}
 		restoreMonsterMapGlyph529AE3(obj, update)

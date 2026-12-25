@@ -81,10 +81,10 @@ func mapEquipmentRuntimeDeps(srv *server.Server, definitionByType func(int) *ser
 		},
 		unitSetHP: Nox_xxx_unitSetHP_4E4560,
 		restoreSoloMapPending: func() int32 {
-			return int32(bool2int(RestoreSoloMapPending_4DB240()))
+			return SoloMapRestoreInWorld(srv).Pending_751F44
 		},
 		useSoloSaveMap: func() int32 {
-			return int32(bool2int(UseSoloSaveMap_4DB250()))
+			return SoloMapRestoreInWorld(srv).UseSavedMap_751F48
 		},
 		anyPlayerSaveLoading: func() int32 {
 			return int32(bool2int(srv.Players.AnyPlayerSaveLoading_419EA0()))

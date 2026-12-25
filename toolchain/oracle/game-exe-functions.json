@@ -3150,6 +3150,13 @@
       "purpose": "Default game tick returns success."
     },
     {
+      "name": "clientMapFilenameForLoad_43DED8",
+      "address": "0x0043DED8",
+      "size": 21,
+      "sha256": "d8b42febd4ac79a0abcb2ad2aa196a6eaba4864810161ebf75811dfbdbdd6776",
+      "purpose": "Chooses the saved path for any nonzero source DWORD, otherwise uses the announced map name."
+    },
+    {
       "name": "cancelMapOverwrite_43E200",
       "address": "0x0043E200",
       "size": 34,
@@ -15435,11 +15442,46 @@
       "purpose": "Records whether a save was requested, the exit object, frame, delay and whether an exit was supplied. PE32 file offset 0x0DB170."
     },
     {
+      "name": "setSoloMapRestorePending_4DB220",
+      "address": "0x004DB220",
+      "size": 10,
+      "sha256": "5dc2e095a6d2a64d5c743b6d891c98d9946cbbd5b63a28f7eee2465b766870a9",
+      "purpose": "Writes the full pending-restore DWORD to 00751F44."
+    },
+    {
+      "name": "setClientUseSavedMap_4DB230",
+      "address": "0x004DB230",
+      "size": 10,
+      "sha256": "820712c84e4a68cddcac8ee828327da564f82792c21f57444937839677bca099",
+      "purpose": "Writes the full saved-map source DWORD to 00751F48."
+    },
+    {
       "name": "original_solo_map_restore_pending_4DB240",
       "address": "0x004DB240",
       "size": 6,
       "sha256": "608235b6a306a19afa7cd19b0ed014eb95f0759864b6b1a936d0c0b95aa0d7d3",
       "purpose": "Reads the full pending-restore word used by the map-change defaults call."
+    },
+    {
+      "name": "clientUseSavedMap_4DB250",
+      "address": "0x004DB250",
+      "size": 6,
+      "sha256": "3f389a5359affb8d659c350dba8956e6b9273e1aa4bac5646c9c4e7f0b595f14",
+      "purpose": "Reads the client saved-map source DWORD at 00751F48."
+    },
+    {
+      "name": "soloMapRestorePath_4DB260",
+      "address": "0x004DB260",
+      "size": 6,
+      "sha256": "f3824809931dc52ffb10caad2e67b72a0283b36bbfa5cf1b539b346ffb03dada",
+      "purpose": "Returns the saved-map path buffer at 0075132C."
+    },
+    {
+      "name": "setSoloMapRestorePath_4DB270",
+      "address": "0x004DB270",
+      "size": 41,
+      "sha256": "0261d8cba0aae8a2436b52387c12daeb00dd9a87b23a9c1b41f9013abe6fdc0e",
+      "purpose": "Copies the NUL-terminated saved-map path to 0075132C."
     },
     {
       "name": "clientLoadCoopGame_4DB790",

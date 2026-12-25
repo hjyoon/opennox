@@ -33,6 +33,21 @@ func TestMapLoadFlagNativeCEntries(t *testing.T) {
 	}
 }
 
+func TestSoloRestorePreservesFullNativeWords(t *testing.T) {
+	previous := activeSoloMapRestore
+	t.Cleanup(func() { activeSoloMapRestore = previous })
+	for _, value := range []int32{0, 1, 2, -1, -2147483648, 2147483647} {
+		nox_xxx_gameSetSwitchSolo_4DB220(value)
+		if got := nox_xxx_gameIsSwitchToSolo_4DB240(); got != value {
+			t.Errorf("pending restore word = %d, want %d", got, value)
+		}
+		activeSoloMapRestore.UseSavedMap_751F48 = value
+		if got := nox_xxx_gameIsNotMultiplayer_4DB250(); got != value {
+			t.Errorf("saved-map source word = %d, want %d", got, value)
+		}
+	}
+}
+
 func TestSaveGateNativeCEntry4DCCB0(t *testing.T) {
 	s := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(s.Close)

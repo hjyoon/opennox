@@ -51,12 +51,6 @@ var coopSave struct {
 	delayFrames  uint32         // GAME.EXE VA 0x751F68, written at PE32 file offset 0x0DB179.
 }
 
-var soloMapRestore struct {
-	pending     bool   // GAME.EXE VA 0x751F44, written at PE32 file offset 0x0DB224.
-	useSavedMap bool   // GAME.EXE VA 0x751F48, written at PE32 file offset 0x0DB234.
-	path        string // GAME.EXE VA 0x75132C, written at PE32 file offset 0x0DB285.
-}
-
 func clientLoadCoopGame(name string) bool {
 	legacy.SetCoopLoadPending_4DCC70(1)
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
@@ -294,7 +288,7 @@ func writeReceivedCharacterBody_41C996(path string, serverSections []byte) bool 
 func resetCoopSaveState_4DB100() {
 	coopSave.requested = false
 	coopSave.exit = nil
-	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
+	legacy.SoloMapRestoreInWorld(nil).CleanupMigratingCreatures_751F6C = 0
 	coopExitMigrationPending_751F4C = false
 	coopSave.delayFrames = 0
 	coopSave.requestFrame = 0
@@ -309,7 +303,7 @@ func setCoopSaveRequest_4DB170(requested bool, exit *server.Object, delayFrames 
 	coopSave.requestFrame = noxServer.Frame()
 	coopSave.exit = exit
 	coopSave.requested = requested
-	legacy.SetMapRestoreMigrationCleanup_751F6C(bool2int(exit != nil))
+	legacy.SoloMapRestoreInWorld(nil).CleanupMigratingCreatures_751F6C = uint32(bool2int(exit != nil))
 	if !requested {
 		setCoopSaveHeaderBit8_4DCBD0(0)
 	}
@@ -607,7 +601,7 @@ func (s *Server) restoreCoopServerPlayer_4DB8BD(playerSavePath string) bool {
 	firstScriptID, _ := readFirstSaveScriptObjectID_41D090(playerSavePath)
 	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptID))
 	s.Objs.ResetObjectScriptIDs()
-	beginSoloMapRestore()
+	s.beginSoloMapRestore()
 	return legacy.LoadServerPlayerSave_41A2E0(playerSavePath, server.HostPlayerIndex) != 0
 }
 
@@ -620,7 +614,7 @@ func (s *Server) finishCoopGameLoad_4DB8FD(playerSavePath string) bool {
 	mapName := host.SaveName()
 	mapFile := mapName + ".map"
 	s.setCurrentMapFilename_409D70(mapFile)
-	setSoloSaveMapPath_4DB270(datapath.Save(common.SaveTmp, mapName, mapFile))
+	legacy.SoloMapRestoreInWorld(s.Server).SavedMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapFile)
 	s.SwitchMap(mapFile)
 	noxClient.showBlackScreen_44E0B0(false)
 	if legacy.LoadClientPlayerSave_41A480(playerSavePath) == 0 {
@@ -633,33 +627,10 @@ func (s *Server) finishCoopGameLoad_4DB8FD(playerSavePath string) bool {
 	return true
 }
 
-func beginSoloMapRestore() {
-	setRestoreSoloMapPending_4DB220(1)
-	setUseSoloSaveMap_4DB230(1)
-}
-
-func setRestoreSoloMapPending_4DB220(pending int) {
-	soloMapRestore.pending = pending != 0
-}
-
-func setUseSoloSaveMap_4DB230(enabled int) {
-	soloMapRestore.useSavedMap = enabled != 0
-}
-
-func restoreSoloMap_4DB240() bool {
-	return soloMapRestore.pending
-}
-
-func useSoloSaveMap_4DB250() bool {
-	return soloMapRestore.useSavedMap
-}
-
-func getSoloSaveMapPath_4DB260() string {
-	return soloMapRestore.path
-}
-
-func setSoloSaveMapPath_4DB270(path string) {
-	soloMapRestore.path = path
+func (s *Server) beginSoloMapRestore() {
+	state := legacy.SoloMapRestoreInWorld(s.Server)
+	state.Pending_751F44 = 1
+	state.UseSavedMap_751F48 = 1
 }
 
 // GAME.EXE 004DCDE2 advances through the live player list after each save.
@@ -892,8 +863,8 @@ func (s *Server) processCoopSaveRequest_4D2B6B() {
 			nextMap, _, _ := strings.Cut(string(exitData.MapName[:]), "\x00")
 			savedMapPath, err := nox_client_checkSaveMapExistsTmp(nextMap)
 			if err == nil && savedMapPath != "" {
-				beginSoloMapRestore()
-				setSoloSaveMapPath_4DB270(savedMapPath)
+				s.beginSoloMapRestore()
+				legacy.SoloMapRestoreInWorld(s.Server).SavedMapPath_75132C = savedMapPath
 			} else {
 				gameLog.Println("check tmp map exists:", err)
 			}

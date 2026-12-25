@@ -56,7 +56,7 @@ func (s *noxScript) PopObject() *server.Object {
 }
 
 func (s *noxScript) runInitialMapScript_507290() {
-	s.RunFirst(restoreSoloMap_4DB240())
+	s.RunFirst(legacy.SoloMapRestoreInWorld(s.s.Server).Pending_751F44 != 0)
 }
 
 // ScriptToObject resolves a PE32 script handle at GAME.EXE 00511B60

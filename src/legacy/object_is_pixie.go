@@ -38,9 +38,13 @@ func IsOfflineMigratingMonster_4E5B50(obj *server.Object) bool {
 }
 
 func objectIsCoopPlayerPixieRuntime_4E5B80(obj *server.Object) bool {
+	return objectIsCoopPlayerPixieInWorld_4E5B80(GetServer().S(), obj)
+}
+
+func objectIsCoopPlayerPixieInWorld_4E5B80(world *server.Server, obj *server.Object) bool {
 	return objectIsCoopPlayerPixie_4E5B80(obj, objectIsCoopPlayerPixieHooks{
 		pixieTypeInd: func() int {
-			return GetServer().S().Types.PixieID()
+			return world.Types.PixieID()
 		},
 		gameCoop: func() bool {
 			return noxflags.HasGame(noxflags.GameModeCoop)

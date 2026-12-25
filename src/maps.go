@@ -736,7 +736,7 @@ func (c *Client) refreshClientMapDisplay_4AC584() {
 	if noxflags.HasGame(noxflags.GameHost) {
 		c.preloadLocalPlayerSprites(localPlayer)
 	}
-	setUseSoloSaveMap_4DB230(0)
+	legacy.SoloMapRestoreInWorld(c.srv.Server).UseSavedMap_751F48 = 0
 	loadedMapModes := mapModeFlags(legacy.MapMetadataInWorld_974880(c.srv.Server).ModeFlags())
 	if loadedMapModes&mapModeChat != 0 {
 		if legacy.QuickbarRestorePending_461450() == 1 {

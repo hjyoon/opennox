@@ -12,6 +12,51 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+type savedMapScript = NoxScript
+
+type savedMapActivatorSpy struct {
+	savedMapScript
+	passes int
+}
+
+func (s *savedMapActivatorSpy) ActResolveObjs() { s.passes++ }
+
+type savedMapRestoreFixture struct {
+	Server
+	world  *server.Server
+	script savedMapActivatorSpy
+}
+
+func (s *savedMapRestoreFixture) S() *server.Server     { return s.world }
+func (s *savedMapRestoreFixture) NoxScriptC() NoxScript { return &s.script }
+
+func TestSavedMapObjectRestoreRequiresExactFlag(t *testing.T) {
+	active, owner := mapItemFlagTestWorlds(t)
+	previousRestore, previousClock := activeSoloMapRestore, Nox_ticks_reset_416D40
+	t.Cleanup(func() {
+		activeSoloMapRestore, Nox_ticks_reset_416D40 = previousRestore, previousClock
+	})
+	activeRestore, state := SoloMapRestoreInWorld(active), SoloMapRestoreInWorld(owner)
+	activeRestore.Pending_751F44 = 1
+	owner.Players.ResetInd(server.HostPlayerIndex).PlayerUnit = new(server.Object)
+	clockResets := 0
+	Nox_ticks_reset_416D40 = func() { clockResets++ }
+	for _, flag := range []int32{0, 1, 2, -1, -2147483648} {
+		world := &savedMapRestoreFixture{world: owner}
+		state.Pending_751F44, state.CleanupMigratingCreatures_751F6C = flag, 1
+		RestoreSavedMapObjects_4DBA30(world, flag)
+		if world.script.passes != bool2int(flag == 1) {
+			t.Errorf("restore flag %d ran %d object-link passes", flag, world.script.passes)
+		}
+		if state.Pending_751F44 != 0 || state.CleanupMigratingCreatures_751F6C != 0 || activeRestore.Pending_751F44 != 1 {
+			t.Errorf("restore flag %d left the wrong states: %+v active / %+v owner", flag, *activeRestore, *state)
+		}
+	}
+	if clockResets != 5 {
+		t.Errorf("clock reset %d times, want 5", clockResets)
+	}
+}
+
 func TestMapRestoreObjects4DBA30NativeBranchesAndCachedSuccessors(t *testing.T) {
 	playerUnit := &server.Object{ScriptIDVal: 1}
 	marker := &server.Object{TypeInd: 9, ScriptIDVal: 77, WorldPosition: types.Ptf(12, 34)}

@@ -22,8 +22,9 @@ import (
 
 func TestMapChangeReadsItemFlagsFromThePlayersWorld(t *testing.T) {
 	active, owner := mapItemFlagTestWorlds(t)
-	previousRestore := RestoreSoloMapPending_4DB240
-	t.Cleanup(func() { RestoreSoloMapPending_4DB240 = previousRestore })
+	activeRestore, ownerRestore := SoloMapRestoreInWorld(active), SoloMapRestoreInWorld(owner)
+	previousRestore := *activeRestore
+	t.Cleanup(func() { *activeRestore = previousRestore })
 	SetQuestDefaultItemFlagsInWorld_4CFDF0(active, 0x2)
 	SetQuestDefaultItemFlagsInWorld_4CFDF0(owner, 0x8)
 	player := owner.Players.ResetInd(0)
@@ -36,11 +37,8 @@ func TestMapChangeReadsItemFlagsFromThePlayersWorld(t *testing.T) {
 	for _, keep := range []int32{0, 1} {
 		calls := 0
 		restoring := keep == 0
-		RestoreSoloMapPending_4DB240 = func() bool {
-			// The current player's keep argument has already been read at 004D2358.
-			SetQuestDefaultItemFlagsInWorld_4CFDF0(owner, (1-keep)<<1)
-			return restoring
-		}
+		activeRestore.Pending_751F44 = int32(bool2int(!restoring))
+		ownerRestore.Pending_751F44 = activeRestore.Pending_751F44
 		player.DefaultItemsInitialized = 1
 		rt := PlayerMapChangeRuntime4D22B0{
 			Frame: owner.Frame,
@@ -50,6 +48,7 @@ func TestMapChangeReadsItemFlagsFromThePlayersWorld(t *testing.T) {
 				}
 				// The previous call can update the destination before the game reads the flag.
 				SetQuestDefaultItemFlagsInWorld_4CFDF0(owner, keep<<1)
+				ownerRestore.Pending_751F44 = int32(bool2int(restoring))
 				return true
 			},
 			MakeDefaultItems: func(unit *server.Object, restoreStats, kept int32) uint8 {

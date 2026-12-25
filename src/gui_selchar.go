@@ -660,14 +660,14 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 					noxServer.setCurrentMapFilename_409D70("con01a.map")
 				}
 				if noxflags.HasGame(noxflags.GameModeCoop) {
-					beginSoloMapRestore()
+					noxServer.beginSoloMapRestore()
 					mapName := alloc.GoStringS(save.MapNameBuf[:])
 					mapFileName := fmt.Sprintf("%s.map", mapName)
 					mapPath, err := nox_client_checkSaveMapExistsTmp(mapFileName)
 					if err != nil {
 						mapPath = datapath.Maps(mapName, mapFileName)
 					}
-					setSoloSaveMapPath_4DB270(mapPath)
+					legacy.SoloMapRestoreInWorld(noxServer.Server).SavedMapPath_75132C = mapPath
 					noxServer.setCurrentMapFilename_409D70(mapFileName)
 					legacy.SetCoopLoadPending_4DCC70(1)
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(save.Path())

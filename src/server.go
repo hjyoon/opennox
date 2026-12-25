@@ -1152,7 +1152,7 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	coopSave.exit = nil
 	coopSave.requestFrame = 0
 	coopSave.delayFrames = 0
-	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
+	legacy.SoloMapRestoreInWorld(nil).CleanupMigratingCreatures_751F6C = 0
 	setSoloQuestSavedStage_4DCE60(0)
 	noxServer.quest.mapName = ""
 	coopExitMigrationPending_751F4C = false

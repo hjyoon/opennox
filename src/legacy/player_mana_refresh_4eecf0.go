@@ -3,7 +3,11 @@ package legacy
 import "github.com/opennox/opennox/v1/server"
 
 func playerManaRefreshCall4EECF0(unit *server.Object) uintptr {
-	return GetServer().S().PlayerManaRefresh4EECF0(
+	return playerManaRefreshInWorld4EECF0(GetServer().S(), unit)
+}
+
+func playerManaRefreshInWorld4EECF0(world *server.Server, unit *server.Object) uintptr {
+	return world.PlayerManaRefresh4EECF0(
 		unit,
 		func(token uint32, maximum int16) uintptr {
 			return uintptr(addPlayerProtectedStat(token, uint32(maximum)))

@@ -939,7 +939,7 @@ func (s *Server) SwitchMap(mapPath string) {
 	}
 	mapLookupName = strings.ToLower(mapLookupName)
 	_ = readNamedMapMetadataInto_4CFE10(mapLookupName, &nextMetadata, false)
-	legacy.SetQuestDefaultItemFlags_4CFDF0(int(nextMetadata.ModeFlags()))
+	legacy.SetQuestDefaultItemFlagsInWorld_4CFDF0(s.Server, int32(nextMetadata.ModeFlags()))
 	s.mapTransitionPending_74E680 = 1
 	nextMapPath, waypoint, hasWaypoint := strings.Cut(mapPath, ":")
 	if hasWaypoint {

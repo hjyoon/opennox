@@ -5,6 +5,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const roundEndDelayMillis = 10_000
@@ -52,10 +53,41 @@ func (s *Server) beginNextRound_4D271F() {
 	// At 004D2763 the next player is selected after the inventory callbacks.
 	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.Players.NextUnit(playerUnit) {
 		asObjectS(playerUnit).dropAllItems()
-		legacy.MakePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)
+		s.makePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)
 	}
 	s.ObjectsAddPending()
 	s.selectNextRoundMap_4D2776()
+}
+
+func (s *Server) resetPlayersForMapChange_4D22B0() {
+	if s == noxServer {
+		legacy.ResetPlayersForMapChange_4D22B0()
+		return
+	}
+	legacy.ResetPlayersForMapChangeInWorld_4D22B0(s.Server, legacy.PlayerMapChangeRuntime4D22B0{
+		CancelTrade: func(session *server.TradeSession) {
+			legacy.CancelTradeSessionInWorld_510DC0(s, session)
+		},
+		SetPlayerState:   s.setPlayerState_4FA020,
+		MakeDefaultItems: s.makePlayerDefaultItems_4EF7D0,
+		LeaveObserver:    s.playerLeaveObserver_4E6AA0,
+		Frame:            s.Frame,
+	})
+}
+
+func (s *Server) makePlayerDefaultItems_4EF7D0(unit *server.Object, restoreStats, keepItems int32) uint8 {
+	if s == noxServer {
+		return legacy.MakePlayerDefaultItems_4EF7D0(unit, restoreStats, keepItems)
+	}
+	return legacy.MakePlayerDefaultItemsInWorld_4EF7D0(s, unit, restoreStats, keepItems, legacy.PlayerDefaultItemActions4EF7D0{
+		CancelAbilities: s.abilities.CancelAbilities,
+		SetPlayerState: func(unit *server.Object, state server.PlayerState) {
+			s.setPlayerState_4FA020(unit, state)
+		},
+		PlaceInventory: func(owner, item *server.Object, pickupReport, equipReport int32) bool {
+			return placeInventoryItemRaw_4F36F0(s, owner, item, pickupReport, equipReport) != 0
+		},
+	})
 }
 
 // selectNextRoundMap_4D2776 consumes a requested map or advances the rotation

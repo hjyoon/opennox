@@ -1328,7 +1328,10 @@ func (obj *Object) SetShopText(id strman.ID) {
 // setPlayerState_4FA020 applies the original player state transition.
 // GAME.EXE 004FA020, PE32 file offset 0x0FA020.
 func setPlayerState_4FA020(playerUnit *server.Object, nextState server.PlayerState) bool {
-	gameServer := noxServer
+	return noxServer.setPlayerState_4FA020(playerUnit, nextState)
+}
+
+func (gameServer *Server) setPlayerState_4FA020(playerUnit *server.Object, nextState server.PlayerState) bool {
 	accepted := true
 	playerUpdate := playerUnit.UpdateDataPlayer()
 	if playerUnit.Flags().Has(object.FlagDead) && nextState != server.PlayerStateDying && nextState != server.PlayerStateDead {

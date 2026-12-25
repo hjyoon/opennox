@@ -9,9 +9,15 @@ func CancelTradeSession_510DC0(session *server.TradeSession) {
 		return
 	}
 	if GetServer != nil {
-		if srv := GetServer(); srv != nil && srv.ShopCancelSessionNative510DC0(session) {
-			return
-		}
+		CancelTradeSessionInWorld_510DC0(GetServer(), session)
+		return
+	}
+	cancelPE32TradeSession(session)
+}
+
+func CancelTradeSessionInWorld_510DC0(srv Server, session *server.TradeSession) {
+	if session == nil || srv != nil && srv.ShopCancelSessionNative510DC0(session) {
+		return
 	}
 	cancelPE32TradeSession(session)
 }

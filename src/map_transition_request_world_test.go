@@ -42,6 +42,9 @@ func TestScheduledMapLoadsInTheWorldThatRequestedIt(t *testing.T) {
 	active.SwitchMap("Active02.map:Entrance")
 	legacy.ClearServerSettingsDirty_40A690()
 	owner.SwitchMap("Owner02.map:Gate")
+	if activeFlags, ownerFlags := legacy.QuestDefaultItemFlags_4CFE00(), legacy.QuestDefaultItemFlagsInWorld_4CFE00(owner.Server); activeFlags != int32(mapModeQuest) || ownerFlags != int32(mapModeCTF) {
+		t.Errorf("next map item flags = %#x/%#x, want Quest/CTF", uint32(activeFlags), uint32(ownerFlags))
+	}
 	if got := legacy.CurrentMapFilename_409B30(); got != "Active02.map" {
 		t.Errorf("reserving the owner's map changed the active filename to %q", got)
 	}

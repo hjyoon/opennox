@@ -131,6 +131,7 @@ type Server struct {
 	NPCs                     serverNPCs
 	Map                      serverMap
 	MapSelection             MapSelection
+	NextMapItemFlags_748314  int32
 	Doors                    serverDoors
 	MapGroups                ServerMapGroups
 	MapgenStaging            MapgenStaging

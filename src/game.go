@@ -1069,7 +1069,7 @@ func (s *Server) prepareServerMapExit_4D1860() {
 	if noxflags.HasGame(noxflags.GameClient) {
 		noxClient.Nox_client_setCursorType(gui.CursorBusy)
 	}
-	legacy.ResetPlayersForMapChange_4D22B0()
+	s.resetPlayersForMapChange_4D22B0()
 	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
 	s.scriptOnEvent(script.EventMapExit)
 	legacy.SetQuestJournalMapName_500510(s.getServerMap())

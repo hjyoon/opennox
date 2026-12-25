@@ -87,8 +87,9 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 	otherMetadata := other.Map.Metadata
 	other.SwitchMap("Missing.map")
 	if other.Map.Metadata != otherMetadata || *metadata != currentMetadata ||
-		uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(mapModeCTF) {
-		t.Fatal("a failed probe did not use its server's previous MapInfo")
+		uint32(legacy.QuestDefaultItemFlagsInWorld_4CFE00(other.Server)) != uint32(mapModeCTF) ||
+		uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(mapModeQuest) {
+		t.Fatal("a failed probe changed another server's item flags or ignored its previous MapInfo")
 	}
 }
 

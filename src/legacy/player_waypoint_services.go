@@ -29,11 +29,13 @@ func ClearPlayerWaypoints_4F7950(player *server.Object) {
 	if player == nil || player.UpdateData == nil {
 		return
 	}
-	update := (*server.PlayerUpdateData)(player.UpdateData)
-	hooks := game4WaypointServices()
+	clearPlayerWaypoints_4F7950((*server.PlayerUpdateData)(player.UpdateData), game4WaypointServices().delete)
+}
+
+func clearPlayerWaypoints_4F7950(update *server.PlayerUpdateData, deleteWaypoint func(*server.Object)) {
 	for i := range update.CustomWaypoints {
 		if wp := update.CustomWaypoints[i]; wp != nil {
-			hooks.delete(wp)
+			deleteWaypoint(wp)
 		}
 		update.CustomWaypoints[i] = nil
 	}

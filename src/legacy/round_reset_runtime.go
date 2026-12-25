@@ -96,7 +96,31 @@ func ResetRoundEndDisplayTimer_435570() {
 // ResetPlayersForMapChange_4D22B0 applies the per-player map handoff.
 // GAME.EXE PE32 file offset 0xD22B0.
 func ResetPlayersForMapChange_4D22B0() {
-	players := &GetServer().S().Players
+	resetPlayersForMapChange_4D22B0(GetServer().S(), PlayerMapChangeRuntime4D22B0{
+		CancelTrade:      CancelTradeSession_510DC0,
+		SetPlayerState:   Nox_xxx_playerSetState_4FA020,
+		MakeDefaultItems: MakePlayerDefaultItems_4EF7D0,
+		LeaveObserver:    LeaveObserverMode_4E6AA0,
+		Frame:            gameFrameHook,
+	}, QuestDefaultItemFlags_4CFE00)
+}
+
+type PlayerMapChangeRuntime4D22B0 struct {
+	CancelTrade      func(*server.TradeSession)
+	SetPlayerState   func(*server.Object, server.PlayerState) bool
+	MakeDefaultItems func(*server.Object, int32, int32) uint8
+	LeaveObserver    func(*server.Player)
+	Frame            func() uint32
+}
+
+func ResetPlayersForMapChangeInWorld_4D22B0(world *server.Server, rt PlayerMapChangeRuntime4D22B0) {
+	resetPlayersForMapChange_4D22B0(world, rt, func() int32 {
+		return QuestDefaultItemFlagsInWorld_4CFE00(world)
+	})
+}
+
+func resetPlayersForMapChange_4D22B0(world *server.Server, rt PlayerMapChangeRuntime4D22B0, defaultItemFlags func() int32) {
+	players := &world.Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		entryUnit := player.PlayerUnit
 		if entryUnit == nil {
@@ -106,27 +130,27 @@ func ResetPlayersForMapChange_4D22B0() {
 		// record, and 004D2322 reloads PlayerUnit for the state transition.
 		entryUpdate := (*server.PlayerUpdateData)(entryUnit.UpdateData)
 		if session := entryUpdate.TradeSession; session != nil {
-			CancelTradeSession_510DC0(session)
+			rt.CancelTrade(session)
 		}
 		entryUpdate.TradeSession = nil
 		players.Control.Player(player.Index()).Reset()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			player.StoreQuestStageSecrets()
 		}
-		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerStateIdle) ||
+		if !rt.SetPlayerState(player.PlayerUnit, server.PlayerStateIdle) ||
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
 			const preserveInventoryFlag = 0x2
-			keepItems := QuestDefaultItemFlags_4CFE00()&preserveInventoryFlag != 0
+			keepItems := defaultItemFlags()&preserveInventoryFlag != 0
 			restoreStats := !RestoreSoloMapPending_4DB240()
-			MakePlayerDefaultItems_4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(bool2int(keepItems)))
+			rt.MakeDefaultItems(player.PlayerUnit, int32(bool2int(restoreStats)), int32(bool2int(keepItems)))
 		}
 		if player.StatusFlags&server.PlayerStatusEliminated != 0 {
-			LeaveObserverMode_4E6AA0(player)
+			rt.LeaveObserver(player)
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}
 		finalUnit := player.PlayerUnit
-		finalUnit.StateFrame = gameFrameHook()
+		finalUnit.StateFrame = rt.Frame()
 	}
 }
 

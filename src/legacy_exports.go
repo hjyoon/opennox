@@ -336,8 +336,8 @@ func init() {
 		return -1
 	}
 	legacy.ClientConnectionResponsive_43C6E0 = clientConnectionResponsive_43C6E0
-	legacy.FinishClientTimestampResync_43CF40 = dismissClientDisconnectDialog_43CF40
-	legacy.RequestClientTimestampResync_43CF70 = openClientDisconnectDialog_43CF70
+	legacy.FinishClientTimestampResync_43CF40 = func() { noxClient.dismissClientDisconnectDialog_43CF40() }
+	legacy.RequestClientTimestampResync_43CF70 = func() { noxClient.openClientDisconnectDialog_43CF70() }
 	legacy.Nox_xxx_checkSummonedCreaturesLimit_500D70 = canSummonCreature_500D70
 	legacy.Nox_xxx_unitDoSummonAt_5016C0 = summonCreatureAt_5016C0
 	legacy.DetonateGlyphOnUpdate_538280 = detonateGlyphOnUpdate_538280

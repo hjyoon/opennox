@@ -65,19 +65,16 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 	receiver := &Client{}
 	oldClient, oldWindow, oldImage := legacy.GetClient, legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg
 	oldClock, oldPlayer := platform.Get(), legacy.LocalClientPlayer_853BB0()
-	oldArrival, oldDelay := lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808
-	oldWarning, oldDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
+	oldActive := noxClient
 	t.Cleanup(func() {
 		legacy.DestroyDisconnectWindows_4AB470()
 		windows.DestroyAll()
 		legacy.GetClient, legacy.Nox_new_window_from_file, legacy.Nox_xxx_gLoadImg = oldClient, oldWindow, oldImage
 		legacy.SetLocalClientPlayer_853BB0(oldPlayer)
 		platform.Set(oldClock)
-		lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = oldArrival, oldDelay
-		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = oldWarning, oldDialog
+		noxClient = oldActive
 	})
-	lastServerDatagramTick_69B7F8, disconnectDialogDelayStart_69B808 = 0, 0
-	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
+	noxClient = receiver
 	legacy.GetClient = func() legacy.Client { return c }
 	legacy.SetLocalClientPlayer_853BB0(nil)
 	legacy.Nox_xxx_gLoadImg = func(string) *noxrender.Image { return nil }
@@ -112,7 +109,7 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 			platform.Set(clientLinkTestClock{Platform: oldClock, tick: time.Duration(tc.Tick) * time.Millisecond})
 			switch tc.Action {
 			case "poll":
-				pollClientDisconnectState_43CDD8()
+				receiver.pollClientDisconnectState_43CDD8()
 			case "ping":
 				report := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
 				if got := receiver.receiveServerStreamDatagram_43C860(nil, report); got != 1 {
@@ -138,6 +135,58 @@ func TestDisconnectLivenessOriginal43CDD8(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("traffic from another connection leaves the warning and dialog active", func(t *testing.T) {
+		const start = 4_300_000_000
+		unrelated := &Client{}
+		report := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
+		advance := func(offset int) {
+			platform.Set(clientLinkTestClock{Platform: oldClock, tick: (start + time.Duration(offset)) * time.Millisecond})
+		}
+		receive := func(target *Client) {
+			t.Helper()
+			if got := target.receiveServerStreamDatagram_43C860(nil, report); got != 1 {
+				t.Fatalf("valid ping report returned %d", got)
+			}
+		}
+
+		advance(0)
+		receive(receiver)
+		advance(1999)
+		receive(unrelated)
+		advance(2001)
+		receiver.pollClientDisconnectState_43CDD8()
+		if indicator.GetFlags().IsHidden() {
+			t.Error("traffic on another connection postponed the warning")
+		}
+		advance(4000)
+		receiver.pollClientDisconnectState_43CDD8()
+		if indicator.GetFlags().IsHidden() {
+			t.Fatal("the active connection never opened its warning")
+		}
+		advance(4001)
+		receive(unrelated)
+		if indicator.GetFlags().IsHidden() {
+			t.Error("traffic on another connection cleared the warning")
+		}
+		advance(6002)
+		receiver.pollClientDisconnectState_43CDD8()
+		advance(26003)
+		receiver.pollClientDisconnectState_43CDD8()
+		if dialog.GetFlags().IsHidden() || windows.StackHead() != dialog {
+			t.Fatal("the active connection did not open its timeout dialog")
+		}
+		advance(26004)
+		receive(unrelated)
+		if dialog.GetFlags().IsHidden() || windows.StackHead() != dialog {
+			t.Error("traffic on another connection dismissed the timeout dialog")
+		}
+		advance(26005)
+		receive(receiver)
+		if !indicator.GetFlags().IsHidden() || !dialog.GetFlags().IsHidden() || windows.StackHead() == dialog {
+			t.Error("traffic on the active connection did not clear the warning and dialog")
+		}
+	})
 }
 
 func (clock clientLinkTestClock) Ticks() time.Duration { return clock.tick }
@@ -146,19 +195,14 @@ func TestClientNetworkDiagnosticsFollowTheirConnection(t *testing.T) {
 	oldClock := platform.Get()
 	oldHost := noxflags.GetGame() & noxflags.GameHost
 	oldPlayer := getCurPlayer()
-	oldArrival := lastServerDatagramTick_69B7F8
-	oldWarning, oldDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
 	t.Cleanup(func() {
 		platform.Set(oldClock)
 		noxflags.SetGame(oldHost)
 		setCurPlayer(oldPlayer)
-		lastServerDatagramTick_69B7F8 = oldArrival
-		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = oldWarning, oldDialog
 	})
 	platform.Set(clientLinkTestClock{Platform: oldClock, tick: 100 * time.Millisecond})
 	noxflags.UnsetGame(noxflags.GameHost)
 	setCurPlayer(nil)
-	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
 
 	first := &Client{srv: &Server{Server: new(server.Server)}}
 	second := &Client{srv: &Server{Server: new(server.Server)}}
@@ -212,24 +256,17 @@ func TestReceiveServerStreamPing43C860(t *testing.T) {
 	platform.Set(clientLinkTestClock{Platform: previousClock, tick: 2345 * time.Millisecond})
 	t.Cleanup(func() { platform.Set(previousClock) })
 
-	previousArrival := lastServerDatagramTick_69B7F8
-	previousWarning, previousDialog := disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0
-	t.Cleanup(func() {
-		lastServerDatagramTick_69B7F8 = previousArrival
-		disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = previousWarning, previousDialog
-	})
-	lastServerDatagramTick_69B7F8 = 1234
-	disconnectIndicatorActive_69B7EC, disconnectDialogActive_69B7F0 = false, false
 	receiver := &Client{networkDiagnostics: clientNetworkDiagnostics{
 		lastServerDatagramBytes_69B7F4: 14, clientRoundTripTime_85298C: 18 * time.Millisecond,
 	}}
+	receiver.connectionLiveness.lastServerDatagramTick_69B7F8 = 1234
 
 	pingReport := []byte{byte(netmsg.MSG_PING), 77, 0, 0, 0}
 	for length := 0; length < len(pingReport); length++ {
 		if got := receiver.receiveServerStreamDatagram_43C860(nil, pingReport[:length]); got != 0 {
 			t.Fatalf("truncated ping length %d returned %d, want 0", length, got)
 		}
-		if lastServerDatagramTick_69B7F8 != 1234 || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != 14 ||
+		if receiver.connectionLiveness.lastServerDatagramTick_69B7F8 != 1234 || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != 14 ||
 			receiver.networkDiagnostics.clientRoundTripTime_85298C != 18*time.Millisecond {
 			t.Fatalf("truncated ping length %d changed liveness, datagram size or ping", length)
 		}
@@ -238,9 +275,10 @@ func TestReceiveServerStreamPing43C860(t *testing.T) {
 	if got := receiver.receiveServerStreamDatagram_43C860(nil, pingReport); got != 1 {
 		t.Fatalf("complete ping report returned %d, want 1", got)
 	}
-	if lastServerDatagramTick_69B7F8 != platformTicks() || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != len(pingReport) ||
+	lastArrival := receiver.connectionLiveness.lastServerDatagramTick_69B7F8
+	if lastArrival != platformTicks() || receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4 != len(pingReport) ||
 		receiver.networkDiagnostics.clientRoundTripTime_85298C != 77*time.Millisecond {
 		t.Fatalf("complete ping report: last arrival %d, datagram size %d, ping %v",
-			lastServerDatagramTick_69B7F8, receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4, receiver.networkDiagnostics.clientRoundTripTime_85298C)
+			lastArrival, receiver.networkDiagnostics.lastServerDatagramBytes_69B7F4, receiver.networkDiagnostics.clientRoundTripTime_85298C)
 	}
 }

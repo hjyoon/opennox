@@ -18,13 +18,13 @@ const (
 	disconnectDialogDelayMillis    = 20_000 // GAME.EXE 0043CE6A and 0043CE95.
 )
 
-var (
+type clientConnectionLiveness struct {
 	disconnectIndicatorActive_69B7EC  bool   // GAME.EXE 0043CE1B sets the icon's latch.
 	disconnectDialogActive_69B7F0     bool   // GAME.EXE 0043CF83 sets the dialog's latch.
 	lastServerDatagramTick_69B7F8     uint64 // GAME.EXE 0043C8B3 and 0043C8C0 store the receive tick.
 	lastClientPingProbeTick_69B800    uint64 // GAME.EXE 0043CD85 and 0043CD92 store the last probe timer tick.
 	disconnectDialogDelayStart_69B808 uint64 // GAME.EXE 0043CE32 and 0043CF47 start the dialog delay.
-)
+}
 
 func nox_client_isConnected() bool {
 	return legacy.ClientConnectionWord_43C700() != 0
@@ -79,63 +79,72 @@ func (c *Client) receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram 
 		roundTripMillis := binary.LittleEndian.Uint32(datagram[1:])
 		c.networkDiagnostics.clientRoundTripTime_85298C = time.Duration(roundTripMillis) * time.Millisecond
 	}
-	lastServerDatagramTick_69B7F8 = platformTicks()
-	if disconnectIndicatorActive_69B7EC {
-		legacy.ShowDisconnectIndicator_4AB4A0(0)
-		disconnectIndicatorActive_69B7EC = false
+	liveness := &c.connectionLiveness
+	liveness.lastServerDatagramTick_69B7F8 = platformTicks()
+	if c != noxClient {
+		return 1
 	}
-	if disconnectDialogActive_69B7F0 {
-		dismissClientDisconnectDialog_43CF40()
+	if liveness.disconnectIndicatorActive_69B7EC {
+		legacy.ShowDisconnectIndicator_4AB4A0(0)
+		liveness.disconnectIndicatorActive_69B7EC = false
+	}
+	if liveness.disconnectDialogActive_69B7F0 {
+		c.dismissClientDisconnectDialog_43CF40()
 	}
 	return 1
 }
 
 // pollClientDisconnectState_43CDD8 advances the warning and dialog timers after
 // network processing. GAME.EXE PE32 file offset 0x3CDD8.
-func pollClientDisconnectState_43CDD8() {
-	if lastServerDatagramTick_69B7F8 == 0 {
+func (c *Client) pollClientDisconnectState_43CDD8() {
+	liveness := &c.connectionLiveness
+	if c != noxClient || liveness.lastServerDatagramTick_69B7F8 == 0 {
 		return
 	}
-	if platformTicks()-lastServerDatagramTick_69B7F8 > disconnectIndicatorDelayMillis && !disconnectIndicatorActive_69B7EC {
-		disconnectIndicatorActive_69B7EC = true
+	if platformTicks()-liveness.lastServerDatagramTick_69B7F8 > disconnectIndicatorDelayMillis && !liveness.disconnectIndicatorActive_69B7EC {
+		liveness.disconnectIndicatorActive_69B7EC = true
 		legacy.ShowDisconnectIndicator_4AB4A0(1)
-		disconnectDialogDelayStart_69B808 = platformTicks()
+		liveness.disconnectDialogDelayStart_69B808 = platformTicks()
 	}
-	if lastServerDatagramTick_69B7F8 == 0 ||
-		platformTicks()-lastServerDatagramTick_69B7F8 <= disconnectDialogDelayMillis ||
-		disconnectDialogActive_69B7F0 {
+	if liveness.lastServerDatagramTick_69B7F8 == 0 ||
+		platformTicks()-liveness.lastServerDatagramTick_69B7F8 <= disconnectDialogDelayMillis ||
+		liveness.disconnectDialogActive_69B7F0 {
 		return
 	}
-	if platformTicks()-disconnectDialogDelayStart_69B808 > disconnectDialogDelayMillis {
-		openClientDisconnectDialog_43CF70()
+	if platformTicks()-liveness.disconnectDialogDelayStart_69B808 > disconnectDialogDelayMillis {
+		c.openClientDisconnectDialog_43CF70()
 	}
 }
 
 // clientConnectionResponsive_43C6E0 checks the icon and dialog latches.
 // GAME.EXE PE32 file offset 0x3C6E0.
 func clientConnectionResponsive_43C6E0() int {
-	return bool2int(!disconnectIndicatorActive_69B7EC && !disconnectDialogActive_69B7F0)
+	if noxClient == nil {
+		return 1
+	}
+	liveness := &noxClient.connectionLiveness
+	return bool2int(!liveness.disconnectIndicatorActive_69B7EC && !liveness.disconnectDialogActive_69B7F0)
 }
 
 // dismissClientDisconnectDialog_43CF40 restarts the delay after Wait or packet
 // receipt. GAME.EXE PE32 file offset 0x3CF40.
-func dismissClientDisconnectDialog_43CF40() {
-	disconnectDialogDelayStart_69B808 = platformTicks()
-	disconnectDialogActive_69B7F0 = false
+func (c *Client) dismissClientDisconnectDialog_43CF40() {
+	c.connectionLiveness.disconnectDialogDelayStart_69B808 = platformTicks()
+	c.connectionLiveness.disconnectDialogActive_69B7F0 = false
 	legacy.ShowDisconnectDialog_4AB4D0(0)
 }
 
 // openClientDisconnectDialog_43CF70 opens the dialog and requests a full
 // timestamp for an existing local player. GAME.EXE PE32 file offset 0x3CF70.
-func openClientDisconnectDialog_43CF70() {
-	if disconnectDialogActive_69B7F0 {
+func (c *Client) openClientDisconnectDialog_43CF70() {
+	if c.connectionLiveness.disconnectDialogActive_69B7F0 {
 		return
 	}
 	legacy.ShowDisconnectDialog_4AB4D0(1)
-	disconnectDialogActive_69B7F0 = true
+	c.connectionLiveness.disconnectDialogActive_69B7F0 = true
 	if localPlayer := getCurPlayer(); localPlayer != nil {
-		legacy.SetPlayerStatus_4174F0(localPlayer, server.PlayerStatusFullTimestampPending)
+		c.srv.NeedPlayerStatus4174F0(localPlayer, server.PlayerStatusFullTimestampPending)
 		request := [...]byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
-		queueImportantGamePacket_4E53C0(server.HostPlayerIndex, request[:], nil, 1)
+		c.srv.ImportantPackets().QueueClientPacket_4E53C0(server.HostPlayerIndex, request[:], nil, 1)
 	}
 }

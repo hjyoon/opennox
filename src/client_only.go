@@ -90,8 +90,8 @@ func processClientNetworkFrame_43CCA0() {
 		}
 	}
 
-	if platformTicks()-lastClientPingProbeTick_69B800 >= clientPingProbeIntervalMillis {
-		lastClientPingProbeTick_69B800 = platformTicks()
+	if platformTicks()-c.connectionLiveness.lastClientPingProbeTick_69B800 >= clientPingProbeIntervalMillis {
+		c.connectionLiveness.lastClientPingProbeTick_69B800 = platformTicks()
 		c.Conn.SendClientPing_552E70()
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
@@ -99,5 +99,5 @@ func processClientNetworkFrame_43CCA0() {
 	}
 	s.flushQueuedGamePackets_40EE10(c.Conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	s.NetStr.MaybeSendReliable()
-	pollClientDisconnectState_43CDD8()
+	c.pollClientDisconnectState_43CDD8()
 }

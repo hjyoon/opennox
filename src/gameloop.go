@@ -958,8 +958,8 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		CheckPass:           noxnetCheckPassword,
 	}
 	// GAME.EXE 0043C7D0 and 0043C7DA clear both display latches at stream setup.
-	disconnectIndicatorActive_69B7EC = false
-	disconnectDialogActive_69B7F0 = false
+	c.connectionLiveness.disconnectIndicatorActive_69B7EC = false
+	c.connectionLiveness.disconnectDialogActive_69B7F0 = false
 	s.SetUpdateFunc2(s.checkPingLimits)
 	conn, err := s.NetStr.NewClient(streamOptions)
 	if err != nil {

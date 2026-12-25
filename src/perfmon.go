@@ -3,7 +3,6 @@ package opennox
 import (
 	"time"
 
-	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/log"
 	"github.com/opennox/libs/platform"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/opennox/v1/server/netlib"
 )
 
 var (
@@ -47,8 +45,6 @@ type Perfmon struct {
 	nextFPSSampleFrame_59BEEC  uint32
 	renderedFrames_69B34C      uint32
 	lastFPSSampleMillis_69B354 uint32
-	transfer                   [common.MaxPlayers]uint32
-	transferTick               [common.MaxPlayers]time.Duration
 
 	logger      *log.Logger
 	loggerHdr   bool
@@ -89,7 +85,7 @@ func (m *Perfmon) sampleFPS_4365DF(clock func() time.Duration) {
 	m.lastFPSSampleMillis_69B354 = ticks
 }
 
-func (m *Perfmon) LogBandwidth(s *Server, nets netlib.Streams) {
+func (m *Perfmon) LogBandwidth(s *Server) {
 	ticks := platform.Ticks()
 	if ticks-m.logBandLast <= time.Second {
 		return
@@ -105,12 +101,7 @@ func (m *Perfmon) LogBandwidth(s *Server, nets netlib.Streams) {
 	for _, pl := range s.Players.List() {
 		d := importantBandwidthData(important, pl.PlayerIndex())
 		frame := s.Frame()
-		var bps uint32
-		if pl.Index() == server.HostPlayerIndex {
-			bps = m.TransferStats(nets.HostStream())
-		} else {
-			bps = m.TransferStats(nets.StreamByPlayerInd(pl.PlayerIndex()))
-		}
+		bps := s.playerTransferSample_4368B4(pl.PlayerIndex())
 		m.logger.Printf("%s, %d, %d, %d, %d, %d\n", pl.Name(), bps, frame, d.th, d.ri, d.rpu)
 	}
 }
@@ -128,22 +119,12 @@ func importantBandwidthData(queue *legacy.ImportantPacketQueue, ind ntype.Player
 	}
 }
 
-func (m *Perfmon) TransferStats(conn netlib.StreamStats) uint32 {
-	ticks := platform.Ticks()
-	var ri int
-	if conn.IsHost() {
-		ri = 0
-	} else {
-		ri = int(conn.Player()) - 1
+func (s *Server) playerTransferSample_4368B4(playerIndex ntype.PlayerInd) uint32 {
+	if playerIndex == server.HostPlayerIndex {
+		return s.NetStr.TransferSample_553ED0(0)
 	}
-	prev := m.transferTick[ri]
-	if ticks < prev+time.Second {
-		return m.transfer[ri]
-	}
-	m.transferTick[ri] = ticks
-	stat := conn.TransferStats()
-	m.transfer[ri] = stat
-	return stat
+	// GAME.EXE 00436906 maps the other roster slots to their stream index.
+	return s.NetStr.TransferSample_553ED0(int(playerIndex) + 1)
 }
 
 func (c *Client) networkPacketSize() int {

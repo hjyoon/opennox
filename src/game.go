@@ -822,7 +822,7 @@ func (s *Server) tickServer_4D2580() bool {
 		s.playReplayFrame_4D3580(replayPassConsole)
 	}
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
-		noxPerfmon.LogBandwidth(s, s.NetStr)
+		noxPerfmon.LogBandwidth(s)
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		s.tickRoundIntermission_4D2670(wolListingUpdatePending)

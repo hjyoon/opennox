@@ -6,8 +6,6 @@ import (
 	"image/color"
 
 	"github.com/opennox/libs/platform"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 const perfmonSz = 30
@@ -64,14 +62,8 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 		}
 		c.r.DrawString(nil, str, image.Pt(10, y))
 		d := importantBandwidthData(c.srv.ImportantPackets(), pl.PlayerIndex())
-		var bps uint32
-		if pl.Index() == server.HostPlayerIndex {
-			bps = m.TransferStats(c.Server.NetStr.Host())
-			format = c.Strings().GetStringInFile("TransferStats", "client.c")
-		} else {
-			bps = c.Server.NetStr.ByPlayer(pl).TransferStats()
-			format = c.Strings().GetStringInFile("TransferStats", "client.c")
-		}
+		bps := c.srv.playerTransferSample_4368B4(pl.PlayerIndex())
+		format = c.Strings().GetStringInFile("TransferStats", "client.c")
 		c.r.DrawString(nil, fmt.Sprintf(format, bps, d.th, d.ri, d.rpu), image.Pt(70, y))
 		y += 10
 	}

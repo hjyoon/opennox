@@ -72,7 +72,7 @@ type Streams struct {
 	streams          [maxStructs]*Conn
 	joinProbes       [maxStructs]joinPingProbe
 	peerRoundTrips   [maxStructs]peerRoundTripTiming
-	transfer         [maxStructs]uint32
+	transfer         [maxStructs]streamTransferStats
 	sendXorBuf       [4096]byte // TODO: remove this buffer?
 	Log              *log.Logger
 	Now              func() time.Duration

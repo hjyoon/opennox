@@ -230,3 +230,30 @@ func TestPerfmonProfileMeasuresWholeWrappingMilliseconds(t *testing.T) {
 		t.Errorf("profile across a DWORD wrap = %dms, want 3ms", got)
 	}
 }
+
+func TestPerfmonDrawAllowsRosterWithoutLocalHostSocket(t *testing.T) {
+	oldSize, oldHost := videoCanvasSize(), noxflags.GetGame()&noxflags.GameHost
+	t.Cleanup(func() {
+		setVideoCanvasSize(oldSize)
+		noxflags.SetGame(oldHost)
+	})
+	size := image.Pt(640, 480)
+	setVideoCanvasSize(size)
+	noxflags.UnsetGame(noxflags.GameHost)
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	local := world.Players.ResetInd(server.HostPlayerIndex)
+	local.NetCodeVal = 1
+	local.SetName("Local")
+	c, _ := newPerfmonTestCanvas(t, world, size)
+	c.srv = &Server{Server: world}
+	m := newPerfmon()
+	m.enabled = true
+	if world.NetStr.Host() != nil || len(world.Players.List()) != 1 {
+		t.Fatal("the fixture must contain a local roster entry with no host socket")
+	}
+	c.DrawPerfmon(m)
+	if m.renderedFrames_69B34C != 1 {
+		t.Fatal("the performance monitor did not finish the frame")
+	}
+}

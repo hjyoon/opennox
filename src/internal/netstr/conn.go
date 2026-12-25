@@ -150,20 +150,48 @@ func (ns *Conn) callOnReceive(ns2 *Conn, buf []byte) int {
 	return ns.onReceive(ns2, buf)
 }
 
+type streamTransferStats struct {
+	pendingBytes_83637C     uint32
+	lastSampleBytes_83657C  uint32
+	lastSampleMillis_836780 uint64
+}
+
+func (s *streamTransferStats) drain(sender *udpSender) uint32 {
+	sent := s.pendingBytes_83637C
+	s.pendingBytes_83637C = 0
+	if sender != nil {
+		sent += sender.written.Swap(0)
+	}
+	return sent
+}
+
 func (ns *Conn) addTransferStats(n int) {
-	ns.g.transfer[ns.ind] += uint32(n)
+	ns.g.transfer[ns.ind].pendingBytes_83637C += uint32(n)
 }
 
 func (ns *Conn) TransferStats() uint32 {
 	if ns == nil {
 		return 0
 	}
-	val := ns.g.transfer[ns.ind]
-	ns.g.transfer[ns.ind] = 0
-	if ns.udpSend != nil {
-		val += ns.udpSend.written.Swap(0)
+	return ns.g.transfer[ns.ind].drain(ns.udpSend)
+}
+
+// TransferSample_553ED0 reads the previous count until the stream slot is due
+// for its next one-second sample. The original operates on slots even when a
+// connection has been removed. GAME.EXE PE32 file offset 0x153ED0.
+func (g *Streams) TransferSample_553ED0(index int) uint32 {
+	sample := &g.transfer[index]
+	now := uint64(g.Now().Milliseconds())
+	if now < sample.lastSampleMillis_836780+1000 {
+		return sample.lastSampleBytes_83657C
 	}
-	return val
+	var sender *udpSender
+	if connection := g.streams[index]; connection != nil {
+		sender = connection.udpSend
+	}
+	sample.lastSampleMillis_836780 = now
+	sample.lastSampleBytes_83657C = sample.drain(sender)
+	return sample.lastSampleBytes_83657C
 }
 
 func (ns *Conn) reset() {

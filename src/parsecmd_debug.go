@@ -15,7 +15,9 @@ func init() {
 		Flags:  console.ClientServer,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			noxPerfmon.Toggle()
+			if client := noxClient; client != nil {
+				client.perfmon.Toggle()
+			}
 			return true
 		},
 	})

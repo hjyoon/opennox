@@ -20,7 +20,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	m.sampleFPS_4365DF(platform.Ticks)
 
 	c.drawFPS(m)
-	c.drawProfile(m)
+	c.drawProfile(m, c.srv.serverProfileMillis_69A934)
 	c.drawPing()
 	y += 10
 
@@ -138,14 +138,14 @@ func (c *Client) drawPing() {
 	}
 }
 
-func (c *Client) drawProfile(m *Perfmon) {
+func (c *Client) drawProfile(m *Perfmon, serverMillis uint32) {
 	wsz := videoCanvasSize()
 
 	th := 2*perfmonSz - c.r.FontHeight(nil)
 	str := c.Strings().GetStringInFile("CSTiming", "client.c")
 	c.r.Data().SetTextColor(nox_color_white_2523948)
 	c.r.DrawString(nil, fmt.Sprintf("%s: %3d / %3d",
-		str, m.clientProfileMillis_69A92C, m.serverProfileMillis_69A934), image.Pt(0, th))
+		str, m.clientProfileMillis_69A92C, serverMillis), image.Pt(0, th))
 
 	c.r.DrawBorder(0, 2*perfmonSz, wsz.X, perfmonSz+1, nox_color_gray2)
 	sample := m.profileHistoryIndex_69B140
@@ -153,7 +153,7 @@ func (c *Client) drawProfile(m *Perfmon) {
 	n := len(clientHistory)
 	// GAME.EXE 00436CB5 and 00436CE9 scale the unsigned millisecond DWORDs.
 	clientHistory[sample] = min(perfmonSz*m.clientProfileMillis_69A92C/100, perfmonSz)
-	serverHistory[sample] = min(perfmonSz*m.serverProfileMillis_69A934/100, perfmonSz)
+	serverHistory[sample] = min(perfmonSz*serverMillis/100, perfmonSz)
 	m.profileHistoryIndex_69B140 = (sample + 1) % n
 
 	dx := wsz.X / n

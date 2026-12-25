@@ -44,6 +44,7 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 		Client:                      cl,
 		srv:                         srv,
 		r:                           NewNoxRender(cl.Render()),
+		perfmon:                     *newPerfmon(),
 		serverUpdateInterval_59D6E4: defaultReceivedServerFrameInterval_59D6E4,
 		serverTimestamps:            legacy.NewServerTimestampHistory(),
 	}
@@ -87,6 +88,7 @@ type Client struct {
 	serverTimestamps              legacy.ServerTimestampHistory
 	networkDiagnostics            clientNetworkDiagnostics
 	networkGraphs                 clientNetworkGraphs
+	perfmon                       Perfmon
 	connectionLiveness            clientConnectionLiveness
 	objectAliases_6F8D58          [netalias.Count]netalias.Entry // GAME.EXE 00494B16 and 00494D28 resolve received aliases here.
 	receivingLocalHostPackets     bool
@@ -214,7 +216,7 @@ func (c *Client) ClientPlayerUnit() *client.Drawable {
 }
 
 func (c *Client) Update() bool {
-	defer noxPerfmon.startProfileClient()()
+	defer c.perfmon.startProfileClient()()
 	timing := c.currentFrameTiming()
 	var mark time.Time
 	if timing != nil {

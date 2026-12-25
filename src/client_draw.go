@@ -210,7 +210,7 @@ func (c *Client) drawClientScene_436100() {
 	} else {
 		c.drawWorldOrBlank_436339(viewport)
 	}
-	c.DrawPerfmon(noxPerfmon)
+	c.DrawPerfmon(&c.perfmon)
 	if legacy.ClientMapInfoOverlayEnabled_69A914() != 0 {
 		legacy.DrawClientMapInfoOverlay_436F50()
 	}

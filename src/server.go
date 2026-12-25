@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"strings"
+	"time"
 	"unsafe"
 
 	"github.com/opennox/libs/common"
@@ -133,6 +134,9 @@ type Server struct {
 	localHostInputBuffer           *netlist.PacketBuffer
 	frameClock                     gameFrameClock
 	ownedImportantPackets          legacy.ImportantPacketQueue
+	serverProfileMillis_69A934     uint32
+	lastBandwidthLogAt             time.Duration
+	bandwidthLogHeaderWritten      bool
 
 	configUnbind []func()
 
@@ -182,7 +186,7 @@ func (s *Server) NoxScriptC() legacy.NoxScript {
 }
 
 func (s *Server) Update() bool {
-	defer noxPerfmon.startProfileServer()()
+	defer s.startProfileServer()()
 	if !s.Server.Update() {
 		if debugMainloop {
 			gameLog.Println("gameStateFunc exit")

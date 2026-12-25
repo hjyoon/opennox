@@ -13,16 +13,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	noxPerfmon = newPerfmon()
-	bandLog    = log.New("bandwidth")
-)
+var bandLog = log.New("bandwidth")
 
 func newPerfmon() *Perfmon {
 	return &Perfmon{
 		nextFPSSampleFrame_59BEEC: 10,
 		displayedFPS_59BEE4:       30,
-		logger:                    bandLog,
 	}
 }
 
@@ -46,14 +42,9 @@ type Perfmon struct {
 	renderedFrames_69B34C      uint32
 	lastFPSSampleMillis_69B354 uint32
 
-	logger      *log.Logger
-	loggerHdr   bool
-	logBandLast time.Duration
-
 	profileHistoryIndex_69B140  int
 	clientProfileMillis_69A92C  uint32
 	clientProfileHistory_69AD40 [128]uint32
-	serverProfileMillis_69A934  uint32
 	serverProfileHistory_69AF40 [128]uint32
 
 	displayedFPS_59BEE4    uint32
@@ -85,24 +76,24 @@ func (m *Perfmon) sampleFPS_4365DF(clock func() time.Duration) {
 	m.lastFPSSampleMillis_69B354 = ticks
 }
 
-func (m *Perfmon) LogBandwidth(s *Server) {
+func (s *Server) logBandwidthSamples() {
 	ticks := platform.Ticks()
-	if ticks-m.logBandLast <= time.Second {
+	if ticks-s.lastBandwidthLogAt <= time.Second {
 		return
 	}
-	m.logBandLast = ticks
+	s.lastBandwidthLogAt = ticks
 
-	if !m.loggerHdr {
-		m.loggerHdr = true
-		m.logger.Print("Player,\tBPS, Frame, Threshold, Resend Interval, Resends Per Update, Sleep Interval\n\n")
+	if !s.bandwidthLogHeaderWritten {
+		s.bandwidthLogHeaderWritten = true
+		bandLog.Print("Player,\tBPS, Frame, Threshold, Resend Interval, Resends Per Update, Sleep Interval\n\n")
 	}
-	m.logger.Print("\n")
+	bandLog.Print("\n")
 	important := s.ImportantPackets()
 	for _, pl := range s.Players.List() {
 		d := importantBandwidthData(important, pl.PlayerIndex())
 		frame := s.Frame()
 		bps := s.playerTransferSample_4368B4(pl.PlayerIndex())
-		m.logger.Printf("%s, %d, %d, %d, %d, %d\n", pl.Name(), bps, frame, d.th, d.ri, d.rpu)
+		bandLog.Printf("%s, %d, %d, %d, %d, %d\n", pl.Name(), bps, frame, d.th, d.ri, d.rpu)
 	}
 }
 
@@ -144,10 +135,10 @@ func (m *Perfmon) startProfileClient() func() {
 	}
 }
 
-func (m *Perfmon) startProfileServer() func() {
+func (s *Server) startProfileServer() func() {
 	start := uint32(platform.Ticks().Milliseconds())
 	return func() {
 		// GAME.EXE 00435786 subtracts the start tick as a DWORD.
-		m.serverProfileMillis_69A934 = uint32(platform.Ticks().Milliseconds()) - start
+		s.serverProfileMillis_69A934 = uint32(platform.Ticks().Milliseconds()) - start
 	}
 }

@@ -178,10 +178,9 @@ func TestFPSAndProfileGraphsEndAtTheirNewestSample(t *testing.T) {
 		fpsHistoryIndex_69AD3C:     127,
 		profileHistoryIndex_69B140: 127,
 		clientProfileMillis_69A92C: 3,
-		serverProfileMillis_69A934: 50,
 	}
 	c.drawFPS(m)
-	c.drawProfile(m)
+	c.drawProfile(m, 50)
 
 	red := uint16(noxcolor.ToRGBA5551Color(nox_color_red))
 	blue := uint16(noxcolor.ToRGBA5551Color(defaultSkyBlue_85B7D0))
@@ -223,10 +222,11 @@ func TestPerfmonProfileMeasuresWholeWrappingMilliseconds(t *testing.T) {
 	}
 
 	clock.tick((1<<32 - 2) * time.Millisecond)
-	stopServer := m.startProfileServer()
+	var world Server
+	stopServer := world.startProfileServer()
 	clock.tick(3 * time.Millisecond)
 	stopServer()
-	if got := m.serverProfileMillis_69A934; got != 3 {
+	if got := world.serverProfileMillis_69A934; got != 3 {
 		t.Errorf("profile across a DWORD wrap = %dms, want 3ms", got)
 	}
 }
@@ -255,5 +255,78 @@ func TestPerfmonDrawAllowsRosterWithoutLocalHostSocket(t *testing.T) {
 	c.DrawPerfmon(m)
 	if m.renderedFrames_69B34C != 1 {
 		t.Fatal("the performance monitor did not finish the frame")
+	}
+}
+
+func TestPerfmonProfilesUseClientAndServerUpdateOwners(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("requires the client draw callback")
+	}
+	previousClock, previousSize := platform.Get(), videoCanvasSize()
+	oldHost := noxflags.GetGame() & noxflags.GameHost
+	t.Cleanup(func() {
+		platform.Set(previousClock)
+		setVideoCanvasSize(previousSize)
+		noxflags.SetGame(oldHost)
+	})
+	clock := &platformE2E{}
+	platform.Set(clock)
+	size := image.Pt(640, 480)
+	setVideoCanvasSize(size)
+	noxflags.UnsetGame(noxflags.GameHost)
+
+	type sample struct {
+		client     *Client
+		canvas     *noximage.Image16
+		clientTime int
+		serverTime int
+	}
+	var samples []sample
+	for _, times := range [][2]int{{10, 20}, {40, 60}} {
+		world := &Server{Server: server.New(nil, nil, strman.New())}
+		t.Cleanup(world.Server.Close)
+		c, canvas := newPerfmonTestCanvas(t, world.Server, size)
+		c.srv = world
+		c.perfmon = *newPerfmon()
+		c.perfmon.enabled = true
+		c.DrawFunc = func() bool {
+			clock.tick(time.Duration(times[0]) * time.Millisecond)
+			return false
+		}
+		world.SetGameTickHandler_43DDF0(func() bool {
+			clock.tick(time.Duration(times[1]) * time.Millisecond)
+			return true
+		})
+		if !world.Update() || c.Update() {
+			t.Fatal("unexpected update result in the timing fixture")
+		}
+		samples = append(samples, sample{c, canvas, times[0], times[1]})
+	}
+
+	for i, sample := range samples {
+		sample.client.DrawPerfmon(&sample.client.perfmon)
+		for _, entry := range []struct {
+			name   string
+			millis int
+			ink    color.Color
+		}{
+			{"client", sample.clientTime, defaultSkyBlue_85B7D0},
+			{"server", sample.serverTime, nox_color_red},
+		} {
+			y := 90 - 30*entry.millis/100
+			got := sample.canvas.Pix[sample.canvas.PixOffset(635, y)]
+			if want := uint16(noxcolor.ToRGBA5551Color(entry.ink)); got != want {
+				t.Errorf("world %d %s graph has %#x at the %dms endpoint, want %#x", i+1, entry.name, got, entry.millis, want)
+			}
+		}
+	}
+
+	clock.tick(2 * time.Second)
+	for i, sample := range samples {
+		world := sample.client.srv
+		world.logBandwidthSamples()
+		if world.lastBandwidthLogAt != clock.Ticks() || !world.bandwidthLogHeaderWritten {
+			t.Errorf("world %d skipped its first bandwidth log", i+1)
+		}
 	}
 }

@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,6 +10,32 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestMapgenPlacementPreservesTheLegacyWallOrigin(t *testing.T) {
+	world := server.New(nil, nil, nil)
+	t.Cleanup(world.Close)
+	world.MapgenWorkspace.Archive = []server.MapgenArchiveEntry{{
+		WidthBits: math.Float32bits(46), HeightBits: math.Float32bits(92),
+	}}
+	stage := &world.MapgenStaging
+	stage.Loaded, stage.Selected = true, true
+	stage.SourceWallCells, stage.HasSourceOrigin = [2]uint32{20, 30}, true
+	previousServer, previousOrigin := GetServer, *stagedMapWallOrigin_75AD90()
+	t.Cleanup(func() {
+		GetServer = previousServer
+		*stagedMapWallOrigin_75AD90() = previousOrigin
+	})
+	GetServer = nil
+	callerOrigin := stagedMapWallOriginPE32{grid: [2]uint32{77, 88}, world: [2]float32{1771, 2024}}
+	*stagedMapWallOrigin_75AD90() = callerOrigin
+
+	if !placeMapgenArea_503B30(100, 200, world) || stage.PlacementFlag != 1 || world.MapgenWorkspace.Script.PlacementOrdinal != 1 {
+		t.Fatal("the world's prefab was not placed")
+	}
+	if got := *stagedMapWallOrigin_75AD90(); got != callerOrigin {
+		t.Fatalf("legacy placement origin = %+v, want %+v", got, callerOrigin)
+	}
+}
 
 func TestMapgenStagedPayloadUsesItsLoadingWorld_503830(t *testing.T) {
 	oldIndex := mapgenTileState_97CB60().selectedArchiveIndex

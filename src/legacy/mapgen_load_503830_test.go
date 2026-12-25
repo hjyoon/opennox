@@ -133,6 +133,8 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 	cryptfile.SetGlobal(nil)
 	oldArchive, oldStaging, oldWorldReader := mapArchive, mapStaging, ReadPrefabMapSectionInWorld_426EA0
 	oldOrigin, oldFlags := *mapWallGridOrigin_426A70(), noxflags.GetGame()
+	callerOrigin := mapWallGridOriginPE32{column: 31, row: 48}
+	setMapWallOrigin_426A80(&callerOrigin)
 	var index [mapgenArchiveRecordCapacity]mapgenArchiveRecord
 	mapArchive = &mapArchiveState{archiveRecords: &index[0]}
 	mapStaging = &mapStagingState{archivePath: new(mapgenPathBuffer), stagingPath: new(mapgenPathBuffer)}
@@ -206,6 +208,9 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		if file == ordinaryMap || cryptfile.Global() != ordinaryMap {
 			t.Fatal("reading a prefab section replaced the caller's active file")
 		}
+		if got, want := *mapWallGridOrigin_426A70(), *stagedMapSourceWallOriginInWorld(world); got != want {
+			t.Fatalf("origin during prefab read = %+v, want %+v", got, want)
+		}
 		if name == objectName {
 			return false, nil
 		}
@@ -215,8 +220,12 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		borrowedHandles = append(borrowedHandles, newNativeFileHandle(file.File.File))
 		if world == areas[0].world && !loadedNestedArea {
 			loadedNestedArea = true
+			beforeNested := *mapWallGridOrigin_426A70()
 			if selectMapgenArchiveRecordInWorld_502D70(0, areas[1].world) != 0 || file.File == nil {
 				t.Fatal("a nested prefab read invalidated the outer file")
+			}
+			if got := *mapWallGridOrigin_426A70(); got != beforeNested {
+				t.Fatalf("origin after nested read = %+v, want %+v", got, beforeNested)
 			}
 		}
 		return true, ReadWriteMapFloorInWorld_422230(file, region, world)
@@ -262,6 +271,9 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 	}
 	if cryptfile.Global() != ordinaryMap || ordinaryMap.File == nil {
 		t.Fatal("prefab I/O displaced or closed another map's stream")
+	}
+	if got := *mapWallGridOrigin_426A70(); got != callerOrigin {
+		t.Fatalf("caller's wall origin = %+v, want %+v", got, callerOrigin)
 	}
 	if contents, err := io.ReadAll(ordinaryMap); err != nil || string(contents) != unrelatedContents {
 		t.Fatalf("ordinary map read %q, error %v", contents, err)

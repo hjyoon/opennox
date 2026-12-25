@@ -144,7 +144,9 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			return mapgenPlaceRuntimeGeometry503B30(at, fixed, fixCoords, world)
 		},
 		storeGeometry: func(geometry mapgenPlaceGeometry503B30) {
-			*stagedMapWallOrigin_75AD90() = geometry.wallOrigin
+			if world == nil {
+				*stagedMapWallOrigin_75AD90() = geometry.wallOrigin
+			}
 		},
 		placeTiles: func(delta [2]int32) bool {
 			return placeMapgenStagedTiles(delta[0], delta[1], world) != 0

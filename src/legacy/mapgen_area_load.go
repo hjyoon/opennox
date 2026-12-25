@@ -140,11 +140,14 @@ func mapgenLoadCurrentInWorld_503830(cf *cryptfile.CryptFile, world *server.Serv
 	if !ok {
 		return false
 	}
-	SetMapWallOrigin_426A80(wallX, wallY)
 	if world != nil {
+		// Legacy transfers can read the shared origin during a prefab load.
+		previousOrigin := *mapWallGridOrigin_426A70()
+		defer setMapWallOrigin_426A80(&previousOrigin)
 		world.MapgenStaging.SourceWallCells = [2]uint32{wallX, wallY}
 		world.MapgenStaging.HasSourceOrigin = true
 	}
+	SetMapWallOrigin_426A80(wallX, wallY)
 
 	var corners ntype.MapRegionCorners
 	// The AreaMap record lists north, south, west and east in that order.

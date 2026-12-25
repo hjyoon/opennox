@@ -40,8 +40,9 @@ func mapgenFileAbsent(path string) bool {
 // finalizeMapgenObjectScript_4D4376 moves the merged script into nc.obj.
 // The in-memory entry at 004D5F6B requires both files.
 func finalizeMapgenObjectScript_4D4376(allowMissing bool) bool {
-	root := datapath.Data()
-	return publishMapgenObjectScript_4D4376(root+mapgenObjectScriptSuffix_5B7632, root+mapgenMergedScriptSuffix_5B73C0, allowMissing)
+	objectScript := datapath.Data() + mapgenObjectScriptSuffix_5B7632
+	mergedScript := datapath.Data() + mapgenMergedScriptSuffix_5B73C0
+	return publishMapgenObjectScript_4D4376(objectScript, mergedScript, allowMissing)
 }
 
 func publishMapgenObjectScript_4D4376(objectScript, mergedScript string, allowMissing bool) bool {
@@ -77,29 +78,44 @@ func clearGeneratedMapMetadata_4D4357() *MapMetadataRecord {
 	return metadata
 }
 
-func generateServerMap_4D4320(generateAttempt func() int, world *server.Server) int {
-	Nox_xxx_mapSwitchLevel_4D12E0(true)
+type mapgenServerEntryServices struct {
+	resetMap      func()
+	makeDirectory func(string) error
+	saveMap       func(string, int) bool
+}
+
+func mapgenSavedWorldObjectsInWorld(world *server.Server) **server.Object {
+	if world != nil {
+		return &world.MapgenWorkspace.SavedWorldObjects
+	}
+	slot := memmap.PtrPtr(0x5D4594, mapgenSavedWorldObjectsOffset_74EFE0)
+	return (**server.Object)(unsafe.Pointer(slot))
+}
+
+func generateServerMap_4D4320(generateAttempt func() int, world *server.Server, services mapgenServerEntryServices) int {
+	services.resetMap()
 	noxflags.SetGame(noxflags.GameMapGeneration)
-	savedWorldObjects := memmap.PtrPtr(0x5D4594, mapgenSavedWorldObjectsOffset_74EFE0)
-	*savedWorldObjects = unsafe.Pointer(GetServer().S().Objs.GetAndZeroObjects())
+	savedWorldObjects := mapgenSavedWorldObjectsInWorld(world)
+	*savedWorldObjects = mapgenServerInWorld(world).Objs.GetAndZeroObjects()
 	metadata := clearGeneratedMapMetadata_4D4357()
 	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScriptInWorld_4D4376(world, true) {
 		return 0
 	}
 	// GAME.EXE 004D441A clears each generated object's PE32 field at +0x2C.
-	for object := GetServer().S().Objs.First(); object != nil; object = object.Next() {
+	for object := mapgenServerInWorld(world).Objs.First(); object != nil; object = object.Next() {
 		object.ScriptIDVal = 0
 	}
 	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(metadata))
-	areaName := alloc.GoString(mapgenAreaName_5B74E4())
-	// GAME.EXE 004D4446 and 004D4474 use the path formats at 005B764C and 005B7658.
-	directory := datapath.Data() + `\Maps\$` + areaName
-	_ = ifs.Mkdir(directory)
-	if !SaveMapFile_51E010(directory+`\$`+areaName+".map", 1) {
+	// GAME.EXE 004D445E–004D447A rereads the area name and root after mkdir.
+	directory := datapath.Data() + `\Maps\$` + mapgenAreaNameInWorld(world)
+	_ = services.makeDirectory(directory)
+	root := datapath.Data()
+	areaName := mapgenAreaNameInWorld(world)
+	if !services.saveMap(root+`\Maps\$`+areaName+`\$`+areaName+".map", 1) {
 		return 0
 	}
-	Nox_xxx_mapSwitchLevel_4D12E0(true)
-	GetServer().S().Objs.SetObjects((*server.Object)(*savedWorldObjects))
+	services.resetMap()
+	mapgenServerInWorld(world).Objs.SetObjects(*savedWorldObjects)
 	*savedWorldObjects = nil
 	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
@@ -122,12 +138,34 @@ func mapgenAreaName_5B74E4() *byte {
 	return memmap.PtrUint8(0x587000, mapgenAreaNameOffset_5B74E4)
 }
 
-// GenerateServerMap_4D4320 generates and saves the requested server area.
+func mapgenAreaNameInWorld(world *server.Server) string {
+	if world != nil {
+		return world.MapgenWorkspace.AreaName()
+	}
+	return alloc.GoString(mapgenAreaName_5B74E4())
+}
+
+// GenerateServerMapInWorld_4D4320 generates and saves the world's selected area.
 // GAME.EXE PE32 file offset 0xD4320.
+func GenerateServerMapInWorld_4D4320(world *server.Server, resetMap func(int32)) int {
+	defer ReleaseMapgenScriptWorkspace_4D3C30(world)
+	services := mapgenServerEntryServices{
+		resetMap:      func() { resetMap(MapCleanupPreservePlayerState) },
+		makeDirectory: ifs.Mkdir,
+		saveMap:       SaveMapFile_51E010,
+	}
+	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) }, world, services)
+}
+
+// GenerateServerMap_4D4320 bridges the legacy name slot for existing Go callers.
 func GenerateServerMap_4D4320() int {
 	world := GetServer().S()
-	defer ReleaseMapgenScriptWorkspace_4D3C30(world)
-	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) }, world)
+	world.MapgenWorkspace.SetAreaName(mapgenAreaNameInWorld(nil))
+	result := GenerateServerMapInWorld_4D4320(world, func(mode int32) {
+		Nox_xxx_mapSwitchLevel_4D12E0(mode == MapCleanupPreservePlayerState)
+	})
+	SetMapgenAreaName_4D42E0(world.MapgenWorkspace.AreaName())
+	return result
 }
 
 // Deprecated: Use GenerateServerMap_4D4320.

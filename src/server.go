@@ -784,13 +784,13 @@ func (s *Server) resolveRequestedServerMap_4CF617(requestedMapName string) (stri
 	if !strings.HasPrefix(requestedMapName, "#") {
 		return requestedMapName, nil
 	}
-	legacy.InitializeMapgenAreaArchive_4D39F0(datapath.Data())
+	legacy.InitializeMapgenAreaArchiveInWorld_4D39F0(datapath.Data(), s.Server)
 	// GAME.EXE 004CF672 strips the first dot before naming the generated area.
 	areaName, _, _ := strings.Cut(requestedMapName[1:], ".")
-	legacy.SetMapgenAreaName_4D42E0(areaName)
+	s.MapgenWorkspace.SetAreaName(areaName)
 	generatedMapName := "$" + areaName + ".map"
 	s.setCurrentMapFilename_409D70(generatedMapName)
-	if legacy.GenerateServerMap_4D4320() == 0 {
+	if legacy.GenerateServerMapInWorld_4D4320(s.Server, s.resetServerMapState_4D12E0) == 0 {
 		s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
 		return "", errors.New("could not generate server map")
 	}

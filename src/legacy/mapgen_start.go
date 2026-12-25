@@ -5,9 +5,16 @@ package legacy
 */
 import "C"
 
+import "github.com/opennox/libs/ifs"
+
 //export nox_xxx_mapGenStart_4D4320
 func nox_xxx_mapGenStart_4D4320() C.int {
-	return C.int(generateServerMap_4D4320(generateMapAttempt_4D44E0, nil))
+	services := mapgenServerEntryServices{
+		resetMap:      func() { Nox_xxx_mapSwitchLevel_4D12E0(true) },
+		makeDirectory: ifs.Mkdir,
+		saveMap:       Nox_xxx_mapSaveMap_51E010,
+	}
+	return C.int(generateServerMap_4D4320(generateMapAttempt_4D44E0, nil, services))
 }
 
 //export nox_xxx_mapGenStartAlt_4D5F30

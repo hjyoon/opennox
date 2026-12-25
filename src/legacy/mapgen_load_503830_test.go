@@ -198,7 +198,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		if err := os.WriteFile(path, mapgenStreamWire502B10(record(area.name, area.column, byte(area.tile))), 0600); err != nil {
 			t.Fatal(err)
 		}
-		if initializeMapgenAreaArchiveInWorld_4D39F0(directory, world) != 1 {
+		if InitializeMapgenAreaArchiveInWorld_4D39F0(directory, world) != 1 {
 			t.Fatalf("could not index %s", area.name)
 		}
 		allocateMapgenAreaRecordsInWorld(world)

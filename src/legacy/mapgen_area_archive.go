@@ -79,7 +79,7 @@ func CloseMapgenArchive_502DF0() { closeMapgenArchive_502DF0() }
 // InitializeMapgenAreaArchive_4D39F0 opens the area index for map generation.
 // GAME.EXE PE32 file offset 0xD39F0.
 func InitializeMapgenAreaArchive_4D39F0(directory string) {
-	initializeMapgenAreaArchiveInWorld_4D39F0(directory, GetServer().S())
+	InitializeMapgenAreaArchiveInWorld_4D39F0(directory, GetServer().S())
 }
 
 func copyMapgenPath_406780(destination *mapgenPathBuffer, source *byte) {
@@ -329,10 +329,11 @@ func resetMapgenWorkspaceWithoutDirectory_4D3AA0() {
 }
 
 func initializeMapgenAreaArchive_4D39F0(directory string) int32 {
-	return initializeMapgenAreaArchiveInWorld_4D39F0(directory, nil)
+	return InitializeMapgenAreaArchiveInWorld_4D39F0(directory, nil)
 }
 
-func initializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.Server) int32 {
+// InitializeMapgenAreaArchiveInWorld_4D39F0 prepares the area index and editor state.
+func InitializeMapgenAreaArchiveInWorld_4D39F0(directory string, world *server.Server) int32 {
 	if len(directory) >= mapgenPathBufferSize503140-len(mapgenAreaArchiveSuffix_5B73CC) {
 		return 0
 	}

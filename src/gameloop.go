@@ -684,8 +684,8 @@ func mainloopConnectOrHost() (again bool, _ error) {
 		return false, nil
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameMapGeneration) && noxflags.HasEngine(noxflags.EngineGenerateMapAtStartup) {
-		legacy.InitializeMapgenAreaArchive_4D39F0(datapath.Data())
-		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
+		legacy.InitializeMapgenAreaArchiveInWorld_4D39F0(datapath.Data(), noxServer.Server)
+		if legacy.GenerateServerMapInWorld_4D4320(noxServer.Server, noxServer.resetServerMapState_4D12E0) == 0 {
 			noxServer.resetServerMapState_4D12E0(legacy.MapCleanupDiscardPlayerState)
 			return false, nil
 		}

@@ -33,5 +33,5 @@ func sub_4D42E0(name *C.nox_cgo_const_char) C.uint {
 
 //export nox_xxx_getRandMapName_4D4310
 func nox_xxx_getRandMapName_4D4310() *C.char {
-	return (*C.char)(memmap.PtrOff(0x587000, mapgenAreaNameOffset_5B74E4))
+	return (*C.char)(unsafe.Pointer(mapgenAreaName_5B74E4()))
 }

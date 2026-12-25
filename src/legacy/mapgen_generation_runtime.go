@@ -45,11 +45,15 @@ func generateMapAttemptInWorld_4D44E0(world *server.Server) int {
 		layout = &mapgenLayout{theme: &theme.mapgenThemeAlgorithm}
 	}
 	*layout.startingRoomWord() = 0
-	SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
+	if world == nil {
+		SetRandomMapNameFromDebugValue_57C490(mapgenDebugThemeKey_5B766C)
+	} else if values := world.Map.Debug.Get(mapgenDebugThemeKey_5B766C); len(values) != 0 {
+		world.MapgenWorkspace.SetAreaName(values[0])
+	}
 	setMapgenWallModeInWorld(0, world)
 	setMapgenWaypointAutoLink(0, world)
 	defer mapgenFreeTheme(theme)
-	if mapgenReadTheme(theme, mapgenAreaName_5B74E4(), world) == 0 {
+	if mapgenReadTheme(theme, mapgenAreaNameInWorld(world), world) == 0 {
 		return 0
 	}
 	theme.gridHalf = uint32(mapgenHalfGrid(theme.radius))

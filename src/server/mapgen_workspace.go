@@ -1,17 +1,34 @@
 package server
 
-// MapgenWorkspace owns a generation's archive, decor index and script files.
+import "strings"
+
+// MapgenWorkspace owns the server's map generation state.
 type MapgenWorkspace struct {
-	Directory    string
-	ArchivePath  string
-	Archive      []MapgenArchiveEntry
-	DecorRecords [][64]byte // GAME.EXE 00526950 builds 64-byte decoration rows.
-	Script       MapgenScriptWorkspace
-	Placement    MapgenPlacementState
-	FloorBrush   MapgenFloorBrushState
-	WallBrush    MapgenWallBrushState
+	areaName          string // Initial value at GAME.EXE 005B74E4 is "castle".
+	areaNameSet       bool
+	SavedWorldObjects *Object // GAME.EXE 0074EFE0 is read after the final map reset.
+	Directory         string
+	ArchivePath       string
+	Archive           []MapgenArchiveEntry
+	DecorRecords      [][64]byte // GAME.EXE 00526950 builds 64-byte decoration rows.
+	Script            MapgenScriptWorkspace
+	Placement         MapgenPlacementState
+	FloorBrush        MapgenFloorBrushState
+	WallBrush         MapgenWallBrushState
 	// GAME.EXE 008341F0 is outside the saved brush and survives its reset.
 	FloorEdgeSelectionActive uint32
+}
+
+func (w *MapgenWorkspace) AreaName() string {
+	if !w.areaNameSet {
+		return "castle"
+	}
+	return w.areaName
+}
+
+func (w *MapgenWorkspace) SetAreaName(name string) {
+	w.areaName, _, _ = strings.Cut(name, "\x00")
+	w.areaNameSet = true
 }
 
 type MapgenArchiveEntry struct {

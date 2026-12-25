@@ -86,7 +86,7 @@ func TestMapgenWorldResetKeepsLegacyBrush(t *testing.T) {
 	world.MapgenWorkspace.FloorBrush.SelectedTile = 42
 	world.MapgenWorkspace.FloorEdgeSelectionActive = 1
 	world.MapgenWorkspace.WallBrush.Brush.TileIndex = 21
-	if initializeMapgenAreaArchiveInWorld_4D39F0(t.TempDir(), world) != 0 || snapshotMapgenTileState_4D3C70() != old ||
+	if InitializeMapgenAreaArchiveInWorld_4D39F0(t.TempDir(), world) != 0 || snapshotMapgenTileState_4D3C70() != old ||
 		world.MapgenWorkspace.FloorBrush != defaultMapgenFloorBrushState() || world.MapgenWorkspace.FloorEdgeSelectionActive != 1 ||
 		world.MapgenWorkspace.WallBrush != defaultMapgenWallBrushState() {
 		t.Fatal("workspace reset changed the legacy editor or retained the previous world's brushes")

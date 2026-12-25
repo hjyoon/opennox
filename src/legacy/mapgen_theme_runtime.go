@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/binfile"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -43,7 +42,7 @@ func (r *mapgenThemeReader) readSections(theme *mapgenThemeRecord) bool {
 	return true
 }
 
-func mapgenReadTheme(theme *mapgenThemeRecord, name *byte, world *server.Server) legacyInt32 {
+func mapgenReadTheme(theme *mapgenThemeRecord, themeName string, world *server.Server) legacyInt32 {
 	*theme = mapgenThemeRecord{}
 	reader := mapgenThemeReader{world: world, legacy: world == nil}
 	if reader.legacy && registerMapgenPointer(unsafe.Pointer(theme)) == 0 {
@@ -70,10 +69,6 @@ func mapgenReadTheme(theme *mapgenThemeRecord, name *byte, world *server.Server)
 	}
 	if reader.legacy {
 		*mapgenThemeLine_833A74() = 0
-	}
-	themeName := "(null)"
-	if name != nil {
-		themeName = alloc.GoString(name)
 	}
 	file := openBinfile("mapgen/"+themeName+".thm", binfile.ReadOnly)
 	if file == nil || !reader.readFile(file, theme) {

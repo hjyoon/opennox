@@ -124,7 +124,6 @@ DECOR HALL HallBase END
 `
 	writeMapgenThemeFile(t, filepath.Join("mapgen", "reader-world-test.thm"), contents)
 
-	name := []byte("reader-world-test\x00")
 	for _, tc := range []struct {
 		world  *server.Server
 		length int32
@@ -135,7 +134,7 @@ DECOR HALL HallBase END
 	} {
 		var theme mapgenThemeRecord
 		t.Cleanup(func() { mapgenFreeTheme(&theme) })
-		if mapgenReadTheme(&theme, &name[0], tc.world) == 0 {
+		if mapgenReadTheme(&theme, "reader-world-test", tc.world) == 0 {
 			t.Fatal("could not load the world theme")
 		}
 		if theme.midHallLength != tc.length || theme.ambientColor != tc.color {
@@ -188,13 +187,12 @@ func TestMapgenWorldThemeDoesNotRetainFileHandles(t *testing.T) {
 			if test.content != "" {
 				writeMapgenThemeFile(t, filepath.Join("mapgen", test.name+".thm"), test.content)
 			}
-			name := append([]byte(test.name), 0)
 			var theme mapgenThemeRecord
 			t.Cleanup(func() { mapgenFreeTheme(&theme) })
 			files.RLock()
 			before := len(files.byHandle)
 			files.RUnlock()
-			if got := mapgenReadTheme(&theme, &name[0], &world); got != test.want {
+			if got := mapgenReadTheme(&theme, test.name, &world); got != test.want {
 				t.Errorf("load theme = %d, want %d", got, test.want)
 			}
 			files.RLock()

@@ -270,8 +270,11 @@ func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: "LengthPatchProbe",
 		Transfer: func(section *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-			if section != file || cryptfile.Global() != file {
+			if section != file {
 				t.Fatal("section transfer did not receive the output stream")
+			}
+			if cryptfile.Global() != caller {
+				t.Fatal("section transfer replaced the caller's active stream")
 			}
 			return section.File.File.File.Close()
 		},
@@ -284,7 +287,7 @@ func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
 	}
 }
 
-func TestNestedGoMapSavesRestoreBothCallerStreams(t *testing.T) {
+func TestNestedGoMapSavesPreserveTheInputStream(t *testing.T) {
 	legacy.InitBlobData()
 	previousFile, previousServer, previousSections := cryptfile.Global(), noxServer, mapSectionTransfers_598218
 	t.Cleanup(func() {
@@ -310,8 +313,8 @@ func TestNestedGoMapSavesRestoreBothCallerStreams(t *testing.T) {
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: sectionName,
 		Transfer: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-			if cryptfile.Global() != file {
-				t.Fatal("section callback did not receive its active stream")
+			if file == input || cryptfile.Global() != input {
+				t.Fatal("section callback replaced the active input stream")
 			}
 			if filepath.Base(file.File.File.Name()) == "child.map" {
 				return file.WriteU8(0x36)
@@ -319,8 +322,8 @@ func TestNestedGoMapSavesRestoreBothCallerStreams(t *testing.T) {
 			if err := file.WriteU8(0x24); err != nil {
 				return err
 			}
-			if !legacy.SaveMapFile_51E010(childPath, 0) || cryptfile.Global() != file {
-				t.Fatal("child save did not restore the parent stream")
+			if !legacy.SaveMapFile_51E010(childPath, 0) || cryptfile.Global() != input {
+				t.Fatal("child save displaced the input stream")
 			}
 			return file.WriteU8(0x42)
 		},

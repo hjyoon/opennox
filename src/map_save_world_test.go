@@ -150,9 +150,16 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	*origin, *minimum = [2]uint32{40, 42}, [2]uint32{22, 20}
 	dir := t.TempDir()
 	nestedPath := filepath.Join(dir, "nested.map")
+	previousFile := cryptfile.Global()
+	caller := openPlainMapTestFile(t, []byte{0x19, 0xc4})
+	cryptfile.SetGlobal(caller)
+	t.Cleanup(func() { cryptfile.SetGlobal(previousFile) })
 	mapSectionTransfers_598218 = []mapSection{{
 		Name: "TestWallDirection",
 		TransferInWorld: func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+			if cryptfile.Global() != caller {
+				t.Fatal("writing a map section replaced the caller's active file")
+			}
 			if world == active.Server {
 				return file.WriteU8(activeWall.Direction)
 			}
@@ -167,8 +174,8 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 			if world == active.Server {
 				return file.WriteU8(0x41)
 			}
-			if !legacy.SaveMapFile_51E010(nestedPath, 0) || cryptfile.Global() != file {
-				t.Fatal("nested active-world save did not restore the parent stream")
+			if !legacy.SaveMapFile_51E010(nestedPath, 0) || cryptfile.Global() != caller {
+				t.Fatal("nested active-world save changed the caller's active file")
 			}
 			return file.WriteU8(0x62)
 		},
@@ -177,6 +184,9 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	path := filepath.Join(dir, "owner.map")
 	if !legacy.SaveMapFileInWorld_51E010(owner.Server, path, 0) {
 		t.Fatal("save failed")
+	}
+	if first, err := caller.ReadU8(); cryptfile.Global() != caller || first != 0x19 || err != nil {
+		t.Fatalf("caller's first byte = %#x, %v", first, err)
 	}
 	if *origin != [2]uint32{40, 42} || *minimum != [2]uint32{22, 20} ||
 		ownerWall.Direction != 7 || activeWall.Direction != 9 ||

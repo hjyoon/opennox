@@ -149,14 +149,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
-	var borrowedHandles []unsafe.Pointer
-	ReadPrefabMapSectionInWorld_426EA0 = func(world *server.Server, region *ntype.MapRegionCorners, name string) (bool, error) {
-		if name != "FloorMap" {
-			return false, fmt.Errorf("unexpected area section %q", name)
-		}
-		borrowedHandles = append(borrowedHandles, scriptFile4F5540())
-		return true, ReadWriteMapFloorInWorld_422230(cryptfile.Global(), region, world)
-	}
+	const objectName = "VisibleChild"
 	record := func(name string, wallColumn uint32, tile byte) []byte {
 		payload := binary.LittleEndian.AppendUint16(nil, floorMapSparseVersion)
 		for _, word := range []uint32{0, 0, 1, 1} {
@@ -164,7 +157,10 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		}
 		payload = append(payload, 4, 4, tile, 0, 0, 255, 0, 0)
 		payload = binary.LittleEndian.AppendUint16(payload, floorMapEndPosition)
-		wire := mapgenLoadWire503830(name, "FloorMap", payload)
+		wire := mapgenLoadWireSections503830(name,
+			mapgenWireSection503830{"FloorMap", payload},
+			mapgenWireSection503830{objectName, []byte{tile, 0x52, 0x99}},
+		)
 		wallOffset := 4 + 4 + 1 + len(name) + 2 + 8 + 4
 		binary.LittleEndian.PutUint32(wire[wallOffset-12:], math.Float32bits(float32(wallColumn)))
 		binary.LittleEndian.PutUint32(wire[wallOffset:], wallColumn)
@@ -175,7 +171,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 		name   string
 		column uint32
 		tile   int32
-	}{{new(server.Server), "First-Spot-N", 3, 7}, {new(server.Server), "Second-Spot-W", 18, 23}}
+	}{{newMapRecordTestWorld(t, "RoomCue"), "First-Spot-N", 3, 7}, {newMapRecordTestWorld(t, "DoorCue"), "Second-Spot-W", 18, 23}}
 	const unrelatedContents = "open ordinary map"
 	ordinaryMapPath := filepath.Join(t.TempDir(), "ordinary.map")
 	if err := os.WriteFile(ordinaryMapPath, []byte(unrelatedContents), 0600); err != nil {
@@ -189,6 +185,7 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 	cryptfile.SetGlobal(ordinaryMap)
 	for _, area := range areas {
 		world := area.world
+		world.Types.ByID(objectName).Xfer = mapgenTestXferFunc503830()
 		t.Cleanup(func() {
 			FreeMapStagingInWorld_503F40(world)
 			world.Floor.Free()
@@ -202,6 +199,27 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 			t.Fatalf("could not index %s", area.name)
 		}
 		allocateMapgenAreaRecordsInWorld(world)
+	}
+	var borrowedHandles []unsafe.Pointer
+	loadedNestedArea := false
+	ReadPrefabMapSectionInWorld_426EA0 = func(file *cryptfile.CryptFile, world *server.Server, region *ntype.MapRegionCorners, name string) (bool, error) {
+		if file == ordinaryMap || cryptfile.Global() != ordinaryMap {
+			t.Fatal("reading a prefab section replaced the caller's active file")
+		}
+		if name == objectName {
+			return false, nil
+		}
+		if name != "FloorMap" {
+			return false, fmt.Errorf("unexpected area section %q", name)
+		}
+		borrowedHandles = append(borrowedHandles, newNativeFileHandle(file.File.File))
+		if world == areas[0].world && !loadedNestedArea {
+			loadedNestedArea = true
+			if selectMapgenArchiveRecordInWorld_502D70(0, areas[1].world) != 0 || file.File == nil {
+				t.Fatal("a nested prefab read invalidated the outer file")
+			}
+		}
+		return true, ReadWriteMapFloorInWorld_422230(file, region, world)
 	}
 	for i, area := range areas {
 		lookup := append([]byte(strings.ToLower(area.name)), 0)
@@ -223,10 +241,15 @@ func TestMapgenLoad503830KeepsArchivesAndOpenMapStreamsIndependent(t *testing.T)
 			stagedMapSourceWallOriginInWorld(area.world).column != area.column {
 			t.Errorf("%s did not retain its tile and wall origin", area.name)
 		}
+		seenObject, _, payload := mapgenTestXferSnapshot503830()
+		if stage.Objects == nil || uintptr(unsafe.Pointer(stage.Objects.Object)) != seenObject ||
+			stage.Objects.Object.Server() != area.world || payload != [3]byte{byte(area.tile), 0x52, 0x99} {
+			t.Fatalf("%s did not transfer and stage its own object, payload %x", area.name, payload)
+		}
 	}
-	ReadPrefabMapSectionInWorld_426EA0 = func(_ *server.Server, _ *ntype.MapRegionCorners, _ string) (bool, error) {
-		borrowedHandles = append(borrowedHandles, scriptFile4F5540())
-		_ = cryptfile.CloseGlobal_4269F0()
+	ReadPrefabMapSectionInWorld_426EA0 = func(file *cryptfile.CryptFile, _ *server.Server, _ *ntype.MapRegionCorners, _ string) (bool, error) {
+		borrowedHandles = append(borrowedHandles, newNativeFileHandle(file.File.File))
+		_ = file.Close()
 		return true, errors.New("discard invalid prefab section")
 	}
 	if selectMapgenArchiveRecordInWorld_502D70(0, areas[1].world) != 1 || !mapgenStagedArchiveReadyInWorld(areas[0].world) {

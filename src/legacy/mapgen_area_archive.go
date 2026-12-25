@@ -547,12 +547,7 @@ func loadMapgenAreaRecordInWorld_503830(index int32, world *server.Server) int32
 			return true
 		},
 		read: func() bool {
-			// Existing object Xfer callbacks read the active stream. Lend them
-			// this file only while decoding a record, then restore its caller's slot.
-			previous := cryptfile.Global()
-			cryptfile.SetGlobal(file)
-			defer cryptfile.SetGlobal(previous)
-			return mapgenLoadCurrentInWorld_503830(world)
+			return mapgenLoadCurrentInWorld_503830(file, world)
 		},
 		close: func() {
 			_ = file.Close()

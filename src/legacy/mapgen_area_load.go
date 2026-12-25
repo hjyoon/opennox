@@ -71,11 +71,10 @@ func mapgenCString503830(buf []byte) string {
 // and all transient pointers stay native-width in Go; the legacy C symbol is
 // retained only for callers that identify this routine by its original ABI.
 func mapgenLoadCurrent503830() bool {
-	return mapgenLoadCurrentInWorld_503830(nil)
+	return mapgenLoadCurrentInWorld_503830(cryptfile.Global(), nil)
 }
 
-func mapgenLoadCurrentInWorld_503830(world *server.Server) bool {
-	cf := cryptfile.Global()
+func mapgenLoadCurrentInWorld_503830(cf *cryptfile.CryptFile, world *server.Server) bool {
 	if cf == nil || cf.File == nil || cf.File.File == nil {
 		return false
 	}
@@ -193,7 +192,7 @@ func mapgenLoadCurrentInWorld_503830(world *server.Server) bool {
 			if ReadPrefabMapSectionInWorld_426EA0 == nil {
 				return false
 			}
-			handled, err = ReadPrefabMapSectionInWorld_426EA0(world, &corners, name)
+			handled, err = ReadPrefabMapSectionInWorld_426EA0(cf, world, &corners, name)
 		} else {
 			if ReadMapSection_426EA0 == nil {
 				return false
@@ -205,13 +204,13 @@ func mapgenLoadCurrentInWorld_503830(world *server.Server) bool {
 			return false
 		}
 		if !handled {
-			loadObject := mapgenLoadPlaceObject503830
-			if world != nil {
-				loadObject = func(name string, bounds *ntype.MapRegionBounds) bool {
-					return mapgenLoadPlaceObjectInWorld_503830(name, bounds, world)
-				}
+			var placed bool
+			if world == nil {
+				placed = mapgenLoadPlaceObject503830(name, &bounds)
+			} else {
+				placed = mapgenLoadPlaceObjectInWorld_503830(cf, name, &bounds, world)
 			}
-			if !loadObject(name, &bounds) {
+			if !placed {
 				return false
 			}
 		}
@@ -251,15 +250,15 @@ func mapgenLoadObjectWithDeps503830(name string, bounds *ntype.MapRegionBounds, 
 }
 
 var mapgenLoadPlaceObject503830 = func(name string, bounds *ntype.MapRegionBounds) bool {
-	return mapgenLoadPlaceObjectInWorld_503830(name, bounds, nil)
+	return mapgenLoadPlaceObjectInWorld_503830(cryptfile.Global(), name, bounds, nil)
 }
 
-func mapgenLoadPlaceObjectInWorld_503830(name string, bounds *ntype.MapRegionBounds, world *server.Server) bool {
+func mapgenLoadPlaceObjectInWorld_503830(file *cryptfile.CryptFile, name string, bounds *ntype.MapRegionBounds, world *server.Server) bool {
 	s := mapgenServerInWorld(world)
 	return mapgenLoadObjectWithDeps503830(name, bounds, mapgenLoadObjectDeps503830{
 		newObject: s.NewObjectByTypeID,
 		xfer: func(obj *server.Object, bounds *ntype.MapRegionBounds) error {
-			return obj.CallXfer(unsafe.Pointer(bounds))
+			return obj.CallXferOnFile(file, unsafe.Pointer(bounds))
 		},
 		freeObject: func(obj *server.Object) {
 			s.Objs.FreeObject(obj)

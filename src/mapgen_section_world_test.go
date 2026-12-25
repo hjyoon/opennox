@@ -88,9 +88,9 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 	typeCodes := func(name string) []byte {
 		return append([]byte{1, 0, 1, 0, 7, 0, byte(len(name))}, name...)
 	}
-	read := func(file *cryptfile.CryptFile, world *server.Server, name string, size int) {
+	read := func(file *cryptfile.CryptFile, world *server.Server, name string) {
 		t.Helper()
-		if handled, err := dispatchMapSection_426EA0(file, &region, name, uint32(size), world, nil); err != nil || !handled {
+		if handled, err := legacy.ReadPrefabMapSectionInWorld_426EA0(file, world, &region, name); err != nil || !handled {
 			t.Fatalf("%s handled=%v, error=%v", name, handled, err)
 		}
 	}
@@ -106,14 +106,14 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		scriptData := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(test.script))), test.script...)
 		payload := append(bytes.Clone(toc), objectData...)
 		test.file = openPlainMapTestFile(t, append(payload, scriptData...))
-		read(test.file, test.world, "ObjectTOC", len(toc))
+		read(test.file, test.world, "ObjectTOC")
 	}
 	// A third stream in the second world maps the same code to a different type.
 	otherTOC := typeCodes(otherObjectName)
-	read(openPlainMapTestFile(t, otherTOC), second, "ObjectTOC", len(otherTOC))
+	read(openPlainMapTestFile(t, otherTOC), second, "ObjectTOC")
 	for _, test := range tests {
-		read(test.file, test.world, "ObjectData", len(objectData))
-		read(test.file, test.world, "ScriptObject", 6+len(test.script))
+		read(test.file, test.world, "ObjectData")
+		read(test.file, test.world, "ScriptObject")
 		stage := &test.world.MapgenStaging
 		if stage.Objects == nil || stage.Objects.Object.Server() != test.world || test.world.Objs.Alive != 1 {
 			t.Fatal("decoded object was not allocated and staged by its world")

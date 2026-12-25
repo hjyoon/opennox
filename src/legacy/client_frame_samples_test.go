@@ -14,7 +14,7 @@ func TestServerTimestampIntervalsKeepClockHighWord(t *testing.T) {
 		serverTimestampSamples, PlatformTicks = oldSamples, oldClock
 	})
 
-	serverTimestampSamples = serverTimestampHistory{lastArrivalTick_69B810: rollover - 3}
+	serverTimestampSamples = ServerTimestampHistory{lastArrivalTick_69B810: rollover - 3}
 	var ticks uint64
 	PlatformTicks = func() uint64 { return ticks }
 	for i, sample := range []struct{ arrival, interval uint64 }{
@@ -76,7 +76,7 @@ func checkOriginalServerTimestampSample(t *testing.T, row originalServerTimestam
 	})
 	// The reference corpus supplies a zero high word for the input clock tick.
 	PlatformTicks = func() uint64 { return uint64(row.Tick) }
-	serverTimestampSamples = serverTimestampHistory{
+	serverTimestampSamples = ServerTimestampHistory{
 		intervals_69B608:       row.Ring,
 		lastArrivalTick_69B810: row.Previous,
 		sampleCount_69B818:     row.Count,

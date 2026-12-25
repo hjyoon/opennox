@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"math"
 	"testing"
 
@@ -12,6 +13,68 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestServerTimestampHistoryFollowsTheReceivingClient(t *testing.T) {
+	oldHostFlag := noxflags.GetGame() & noxflags.GameHost
+	oldPlayer := getCurPlayer()
+	oldClient, oldClock := noxClient, legacy.PlatformTicks
+	noxflags.UnsetGame(noxflags.GameHost)
+	setCurPlayer(nil)
+	t.Cleanup(func() {
+		noxflags.SetGame(oldHostFlag)
+		setCurPlayer(oldPlayer)
+		noxClient, legacy.PlatformTicks = oldClient, oldClock
+	})
+
+	var tick uint64
+	legacy.PlatformTicks = func() uint64 { return tick }
+	peers := [2]struct {
+		client *Client
+		offset uint64
+	}{
+		{&Client{srv: &Server{Server: new(server.Server)}}, 0},
+		{&Client{srv: &Server{Server: new(server.Server)}}, 20},
+	}
+	for frame := uint32(1); frame <= 60; frame++ {
+		for _, peer := range peers {
+			tick = uint64(frame)*30 + peer.offset
+			var timestamps clientDatagramTimestamps48EA70
+			if frame == 1 {
+				packet := [5]byte{byte(netmsg.MSG_FULL_TIMESTAMP)}
+				binary.LittleEndian.PutUint32(packet[1:], frame)
+				if got := peer.client.receiveFullServerTimestamp_48EADF(packet[:], &timestamps); got != len(packet) {
+					t.Fatalf("full timestamp consumed %d bytes, want %d", got, len(packet))
+				}
+			} else {
+				packet := [3]byte{byte(netmsg.MSG_TIMESTAMP)}
+				binary.LittleEndian.PutUint16(packet[1:], uint16(frame))
+				if got := peer.client.receiveShortServerTimestamp_48EB1E(packet[:], &timestamps); got != len(packet) {
+					t.Fatalf("short timestamp consumed %d bytes, want %d", got, len(packet))
+				}
+			}
+		}
+	}
+
+	for _, peer := range peers {
+		noxClient = peer.client
+		legacy.RecomputeServerTimestampInterval_43CEB0()
+		last, mean := legacy.LastServerTimestampTick_69B810(), legacy.MeanServerTimestampInterval_59D6E8()
+		if last != 1800+peer.offset || mean != 30 {
+			t.Errorf("client at offset %d ms recorded arrival %d and mean %d, want %d and 30", peer.offset, last, mean, 1800+peer.offset)
+		}
+	}
+
+	noxClient = peers[0].client
+	tick = 1830
+	legacy.RecordServerTimestampInterval_43C650()
+	if got := legacy.LastServerTimestampTick_69B810(); got != tick {
+		t.Fatalf("legacy record used arrival %d instead of %d", got, tick)
+	}
+	noxClient = peers[1].client
+	if got := legacy.LastServerTimestampTick_69B810(); got != 1820 {
+		t.Errorf("recording on one client changed the other client's arrival to %d, want 1820", got)
+	}
+}
 
 func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	previousHostFlag := noxflags.GetGame() & noxflags.GameHost

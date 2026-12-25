@@ -77,7 +77,7 @@ func (c *Client) receiveFullServerTimestamp_48EADF(packet []byte, timestamps *cl
 	if localPlayer := getCurPlayer(); localPlayer != nil {
 		legacy.Nox_xxx_playerUnsetStatus_417530(localPlayer, server.PlayerStatusFullTimestampPending)
 	}
-	legacy.RecordServerTimestampInterval_43C650()
+	c.serverTimestamps.Record_43C650()
 	return 1 + read
 }
 
@@ -127,7 +127,7 @@ func (c *Client) receiveShortServerTimestamp_48EB1E(packet []byte, timestamps *c
 	if currentFrame := c.srv.Frame(); currentFrame > previousFrame+1 {
 		noxPerfmon.serverFrameGapCount_853BA8 += int32(currentFrame - previousFrame)
 	}
-	legacy.RecordServerTimestampInterval_43C650()
+	c.serverTimestamps.Record_43C650()
 	return 1 + read
 }
 

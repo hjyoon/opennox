@@ -44,6 +44,7 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 		srv:                         srv,
 		r:                           NewNoxRender(cl.Render()),
 		serverUpdateInterval_59D6E4: defaultReceivedServerFrameInterval_59D6E4,
+		serverTimestamps:            legacy.NewServerTimestampHistory(),
 	}
 	cl.GUI.SetSpriteDrawer(c.r.DrawImageAt)
 	cl.GUI.SetRenderClipSnapshot(legacy.SaveRenderClip_49F7F0, legacy.RestoreRenderClip_49F860)
@@ -82,6 +83,7 @@ type Client struct {
 	lastMapChangeFrame_6F9838     uint32
 	connectionWord_69B828         uint32
 	serverUpdateInterval_59D6E4   uint32
+	serverTimestamps              legacy.ServerTimestampHistory
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64
@@ -136,6 +138,10 @@ func (c *Client) R2() legacy.Render2 {
 
 func (c *Client) ImportantSequenceQueue_6F8AB0() *legacy.ClientSequenceQueue {
 	return &c.receivedSequences
+}
+
+func (c *Client) ServerTimestampHistory_69B608() *legacy.ServerTimestampHistory {
+	return &c.serverTimestamps
 }
 
 func (c *Client) GetCtrlEvent() legacy.CtrlEventHandler {

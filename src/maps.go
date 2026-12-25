@@ -74,7 +74,7 @@ var (
 		{Name: "ScriptObject", TransferInWorld: readWriteMapScriptObjectInWorld_505A40},
 		{Name: "AmbientData", TransferInWorld: legacy.ReadWriteMapAmbientSectionInWorld_429200},
 		{Name: "Polygons", TransferInWorld: legacy.ReadWriteMapPolygonsInWorld_428CD0},
-		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
+		{Name: "MapIntro", TransferInWorld: legacy.ReadWriteMapIntroInWorld_505080},
 		{Name: "ScriptData", TransferInWorld: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
 			return mapSectionWorld(world).ReadWriteMapScriptData_504F90(mapFile)
 		}},
@@ -369,9 +369,12 @@ func readMapSectionHeader_4CFD0C(mapFile *cryptfile.CryptFile) (mapSectionHeader
 // object records before resolving pending links. GAME.EXE PE32 offset 0xCFCE0.
 func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loadErr error) {
 	mapFile.MapObjectTypeCodes = s.Map.ObjectTypeCodes
+	previousSource := s.Map.SourceFilename
+	s.Map.SourceFilename = filepath.Base(mapFile.File.File.Name())
 	defer func() {
 		s.Map.ObjectTypeCodes = mapFile.MapObjectTypeCodes
 		if loadErr != nil {
+			s.Map.SourceFilename = previousSource
 			closeMapReadStream_4269F0(mapFile)
 		}
 	}()
@@ -517,7 +520,7 @@ func readMapSectionWithOverride_426F40(mapFile *cryptfile.CryptFile, sectionName
 
 // readClientMapSections_4AC432 opens the decrypted map stream and dispatches
 // its sections. GAME.EXE PE32 file offset 0xAC432.
-func (c *Client) readClientMapSections_4AC432(mapPath string) error {
+func (c *Client) readClientMapSections_4AC432(mapPath string) (loadErr error) {
 	mapLog.Printf("client reading map: %q", mapPath)
 	mapFile, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
 	if err != nil {
@@ -532,6 +535,15 @@ func (c *Client) readClientMapSections_4AC432(mapPath string) error {
 	} else {
 		mapFile.MapObjectTypeCodes = c.mapObjectTypeCodes
 		defer func() { c.mapObjectTypeCodes = mapFile.MapObjectTypeCodes }()
+		if c.srv != nil {
+			previousSource := c.srv.Map.SourceFilename
+			c.srv.Map.SourceFilename = filepath.Base(mapFile.File.File.Name())
+			defer func() {
+				if loadErr != nil {
+					c.srv.Map.SourceFilename = previousSource
+				}
+			}()
+		}
 	}
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err

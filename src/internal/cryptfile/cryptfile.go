@@ -142,26 +142,26 @@ func crcUpdate(crc uint32, p []byte) uint32 {
 }
 
 func (f *CryptFile) Read(p []byte) (int, error) {
-	if !f.readonly {
-		panic("invalid file mode")
-	}
-	var (
-		n   int
-		err error
-	)
-	if f.xor {
-		n, err = f.File.File.Read(p)
-		cryptXor(126, p)
-	} else {
-		n, err = f.File.Read(p)
-	}
+	n, err := f.readPayload(p)
 	// The original fread reads one item of len(p) bytes. Only a complete,
-	// nonempty item reaches its CRC update; a partial read still returns its
-	// bytes (and the XOR path still transforms the entire requested buffer).
+	// nonempty item reaches its CRC update.
 	if n != 0 && n == len(p) {
 		f.addCryptItemCRC_426BD0(p)
 	}
 	return n, err
+}
+
+func (f *CryptFile) readPayload(p []byte) (int, error) {
+	if !f.readonly {
+		panic("invalid file mode")
+	}
+	if f.xor {
+		n, err := f.File.File.Read(p)
+		// The XOR path transforms the entire requested buffer, even on a short read.
+		cryptXor(126, p)
+		return n, err
+	}
+	return f.File.Read(p)
 }
 
 func (f *CryptFile) Write(p []byte) (int, error) {
@@ -169,6 +169,10 @@ func (f *CryptFile) Write(p []byte) (int, error) {
 		panic("invalid file mode")
 	}
 	f.addCryptItemCRC_426BD0(p)
+	return f.writePayload(p)
+}
+
+func (f *CryptFile) writePayload(p []byte) (int, error) {
 	if f.xor {
 		xorBuffer := make([]byte, len(p))
 		copy(xorBuffer, p)
@@ -176,6 +180,34 @@ func (f *CryptFile) Write(p []byte) (int, error) {
 		return f.File.File.Write(xorBuffer)
 	}
 	return f.File.Write(p)
+}
+
+// ByteItems_426AC0 transfers a byte-at-a-time CRC stream with buffered I/O.
+// Sections such as MapIntro use one 00426AC0 item per payload byte.
+func (f *CryptFile) ByteItems_426AC0() io.ReadWriter {
+	return byteItems{file: f}
+}
+
+type byteItems struct {
+	file *CryptFile
+}
+
+func (items byteItems) Read(p []byte) (int, error) {
+	n, err := items.file.readPayload(p)
+	for i := 0; i < n; i++ {
+		items.file.addCryptItemCRC_426BD0(p[i : i+1])
+	}
+	return n, err
+}
+
+func (items byteItems) Write(p []byte) (int, error) {
+	if items.file.readonly {
+		panic("invalid file mode")
+	}
+	for i := range p {
+		items.file.addCryptItemCRC_426BD0(p[i : i+1])
+	}
+	return items.file.writePayload(p)
 }
 
 // ReadWrite transfers one item with the running checksum. GAME.EXE 00426AC0,

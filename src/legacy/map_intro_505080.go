@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/opennox/libs/datapath"
@@ -14,6 +15,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const mapIntroVersion505080 = 1
@@ -105,7 +107,7 @@ func mapReadIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHook
 		if out == nil {
 			return fmt.Errorf("create map intro %q: nil writer", path)
 		}
-		if _, err := io.CopyN(out, cf, int64(size)); err != nil {
+		if _, err := io.CopyN(out, cf.ByteItems_426AC0(), int64(size)); err != nil {
 			_ = out.Close()
 			return fmt.Errorf("read map intro payload: %w", err)
 		}
@@ -121,7 +123,7 @@ func mapReadIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHook
 	if size <= 1<<20 {
 		buf.Grow(int(size))
 	}
-	if _, err := io.CopyN(&buf, cf, int64(size)); err != nil {
+	if _, err := io.CopyN(&buf, cf.ByteItems_426AC0(), int64(size)); err != nil {
 		return fmt.Errorf("read map intro payload: %w", err)
 	}
 	hooks.store(buf.Bytes())
@@ -157,7 +159,7 @@ func mapWriteIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHoo
 		return fmt.Errorf("write map intro length: %w", err)
 	}
 	if size != 0 {
-		if _, err := io.CopyN(cf, in, size); err != nil {
+		if _, err := io.CopyN(cf.ByteItems_426AC0(), in, size); err != nil {
 			_ = in.Close()
 			return fmt.Errorf("write map intro payload: %w", err)
 		}
@@ -168,18 +170,41 @@ func mapWriteIntro505080(cf *cryptfile.CryptFile, path string, hooks mapIntroHoo
 	return nil
 }
 
-func Nox_server_mapRWMapIntro_505080(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-	path := mapIntroPath505080(datapath.Data(), GoStringP(currentMapNamePtr_409B40()))
-	return mapRWMapIntro505080(cf, path, mapIntroHooks505080{
+func Nox_server_mapRWMapIntro_505080(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return ReadWriteMapIntroInWorld_505080(cf, region, nil)
+}
+
+func ReadWriteMapIntroInWorld_505080(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+	hooks := mapIntroHooks505080{
 		external:  noxflags.HasGame(noxflags.GameMapEditor),
 		parseOnly: noxflags.HasGame(noxflags.GameMapGeneration),
-		open: func(path string) (mapIntroReadSeekCloser505080, error) {
+	}
+	var name string
+	shared := usesSharedMapState(world)
+	if shared {
+		name = CurrentMapName_409B40()
+		hooks.clear = clearMapIntro505080
+		hooks.store = storeMapIntro505080
+	} else {
+		filename := world.Map.SourceFilename
+		if filename == "" && world.CurrentMapFilename_409B30 != nil {
+			filename = world.CurrentMapFilename_409B30()
+		}
+		base := filepath.Base(strings.ReplaceAll(filename, "\\", "/"))
+		name = strings.TrimSuffix(base, filepath.Ext(base))
+		if name == "." || name == ".." {
+			name = ""
+		}
+		hooks.clear = func() { world.Map.Intro = nil }
+		hooks.store = func(data []byte) { world.Map.Intro = data }
+	}
+	if shared || name != "" {
+		hooks.open = func(path string) (mapIntroReadSeekCloser505080, error) {
 			return ifs.Open(path)
-		},
-		create: func(path string) (io.WriteCloser, error) {
+		}
+		hooks.create = func(path string) (io.WriteCloser, error) {
 			return ifs.Create(path)
-		},
-		clear: clearMapIntro505080,
-		store: storeMapIntro505080,
-	})
+		}
+	}
+	return mapRWMapIntro505080(cf, mapIntroPath505080(datapath.Data(), name), hooks)
 }

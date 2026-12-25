@@ -61,6 +61,8 @@ type serverMap struct {
 	Debug            serverMapDebug
 	Metadata         ntype.MapMetadataRecord
 	AmbientColor     *[3]uint32
+	SourceFilename   string // Loaded map's filename, including its extension.
+	Intro            []byte
 	PendingOwnership PendingMapOwnershipQueue
 	ObjectTypeCodes  ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
 
@@ -93,6 +95,8 @@ func (s *serverMap) Free() {
 	s.bucketByPos = nil
 	s.objectIndex = nil
 	s.ObjectTypeCodes = nil
+	s.SourceFilename = ""
+	s.Intro = nil
 }
 
 func (s *serverMap) Center() types.Pointf {

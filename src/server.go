@@ -71,7 +71,12 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 		Server: server.New(log, pr, sm),
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
-	s.Server.CurrentMapFilename_409B30 = legacy.CurrentMapFilename_409B30
+	s.Server.CurrentMapFilename_409B30 = func() string {
+		if s == noxServer {
+			return legacy.CurrentMapFilename_409B30()
+		}
+		return s.Map.SourceFilename
+	}
 	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
 	s.NetStr.OnDiscover = buildDiscoveryReply_552A80
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680

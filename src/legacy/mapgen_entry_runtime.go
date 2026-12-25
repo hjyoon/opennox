@@ -2,6 +2,8 @@ package legacy
 
 import (
 	"os"
+	"path/filepath"
+	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/datapath"
@@ -153,6 +155,9 @@ func GenerateServerMapInWorld_4D4320(world *server.Server, resetMap func(int32))
 		resetMap:      func() { resetMap(MapCleanupPreservePlayerState) },
 		makeDirectory: ifs.Mkdir,
 		saveMap: func(path string, compress int) bool {
+			previousSource := world.Map.SourceFilename
+			world.Map.SourceFilename = filepath.Base(strings.ReplaceAll(path, "\\", "/"))
+			defer func() { world.Map.SourceFilename = previousSource }()
 			return SaveMapFileInWorld_51E010(world, path, compress)
 		},
 	}

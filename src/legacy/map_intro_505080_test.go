@@ -10,7 +10,11 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/noxcrypt"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func mapIntroWire505080(version uint16, size uint32, payload []byte) []byte {
@@ -64,6 +68,40 @@ func TestMapReadIntro505080StoresNativeWidthPayload(t *testing.T) {
 	mapIntroState505080.RUnlock()
 	if unsafe.Sizeof(uintptr(0)) == 8 && ptr <= math.MaxUint32 {
 		t.Fatalf("payload address = %#x, want native-width address", ptr)
+	}
+}
+
+func TestMapReadIntro505080KeepsWorldBuffersIndependent(t *testing.T) {
+	flags, previous := noxflags.GetGame(), mapIntroSnapshot505080()
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(flags)
+		storeMapIntro505080(previous)
+	})
+	noxflags.ResetGame()
+	storeMapIntro505080([]byte("active"))
+	owner, guest := new(server.Server), new(server.Server)
+	read := func(world *server.Server, data string, size uint32) error {
+		file := openMapIntroRead505080(t, mapIntroWire505080(1, size, []byte(data)))
+		return ReadWriteMapIntroInWorld_505080(file, nil, world)
+	}
+	if err := read(owner, "owner", 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := read(guest, "guest", 5); err != nil {
+		t.Fatal(err)
+	}
+	if got := string(owner.Map.Intro); got != "owner" {
+		t.Errorf("owner intro = %q", got)
+	}
+	if err := read(owner, "short", 6); err == nil || owner.Map.Intro != nil {
+		t.Errorf("owner intro after a short read = %q, %v", owner.Map.Intro, err)
+	}
+	if got := string(guest.Map.Intro); got != "guest" {
+		t.Errorf("guest intro = %q", got)
+	}
+	if got := string(mapIntroSnapshot505080()); got != "active" {
+		t.Errorf("active intro = %q", got)
 	}
 }
 
@@ -209,6 +247,46 @@ func TestMapWriteIntro505080ExternalFile(t *testing.T) {
 	want := mapIntroWire505080(1, uint32(len(payload)), payload)
 	if string(got) != string(want) {
 		t.Fatalf("serialized intro = %x, want %x", got, want)
+	}
+}
+
+func TestMapWriteIntro505080UsesOriginalItemChecksum(t *testing.T) {
+	dir := t.TempDir()
+	textPath, mapPath := filepath.Join(dir, "intro.txt"), filepath.Join(dir, "intro.map")
+	payload := []byte("Intro\x00\xff")
+	if err := os.WriteFile(textPath, payload, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := cryptfile.OpenFile(mapPath, cryptfile.WriteOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	checksum, err := out.ReserveChecksumBlock_4268E0()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := mapRWMapIntro505080(out, textPath, mapIntroHooks505080{
+		external: true,
+		open:     func(path string) (mapIntroReadSeekCloser505080, error) { return os.Open(path) },
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := out.WriteChecksum_4268F0(checksum); err != nil {
+		t.Fatal(err)
+	}
+	if err := out.Close(); err != nil {
+		t.Fatal(err)
+	}
+	in, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.Close()
+	// GAME.EXE sends the two header fields and each of these seven bytes as separate items.
+	const original = 0x778c5adc
+	if got, err := in.ReadAlignedU32(); err != nil || got != original {
+		t.Fatalf("intro checksum = %#08x, %v, want %#08x", got, err, original)
 	}
 }
 

@@ -17,6 +17,26 @@ import (
 
 var readInitials235 = []uint32{0xffffffff, 0, 1, 0x12345678, 0x80000000, 0xdeadbeef}
 
+func TestCryptFileByteItemsChecksumOnShortRead(t *testing.T) {
+	payload := []byte("Intro\x00\xff")
+	wantCRC := uint32(0xffffffff)
+	for i := range payload {
+		wantCRC = readReferenceCRC235(wantCRC, payload[i:i+1])
+	}
+	file := openReadFixture235(t, payload, -1)
+	items := file.ByteItems_426AC0()
+	buf := make([]byte, len(payload)+1)
+	if n, err := io.ReadFull(items, buf); n != len(payload) || !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("short read = %d, %v", n, err)
+	}
+	if got := buf[:len(payload)]; !bytes.Equal(got, payload) {
+		t.Errorf("payload = %q, want %q", got, payload)
+	}
+	if file.crcSum != wantCRC {
+		t.Errorf("CRC = %#x, want %#x", file.crcSum, wantCRC)
+	}
+}
+
 func TestCryptFileAlignedWordRejectsShortRawItems(t *testing.T) {
 	for _, xor := range []bool{false, true} {
 		t.Run(fmt.Sprintf("xor=%t", xor), func(t *testing.T) {

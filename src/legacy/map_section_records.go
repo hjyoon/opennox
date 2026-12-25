@@ -36,11 +36,15 @@ func savedMapMinimumWallOrigin_833968() *mapWallGridOriginPE32 {
 	return memmap.PtrT[mapWallGridOriginPE32](0x5D4594, savedMapMinimumWallXOffset_833968)
 }
 
-func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
+func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
+	return ReadWriteMapInfoInWorld_42A6E0(cf, region, nil)
+}
+
+func ReadWriteMapInfoInWorld_42A6E0(cf *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 	}
-	return mapRWMetadata(cf)
+	return ReadWriteMapMetadata_42A6E0(cf, MapMetadataInWorld_974880(world))
 }
 
 func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {

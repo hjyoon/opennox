@@ -37,6 +37,8 @@ func TestGenerateMapDetachesOnlyTheOwningWorld(t *testing.T) {
 	owner.Objs.SetObjects(ownerHead)
 	other.Objs.SetObjects(otherHead)
 	*rawSaved = unsafe.Pointer(abiHead)
+	activeMetadata := MapMetadataRecord{0: 'L', MapMetadataModeFlagsFieldOffset_4CFFA4: 4}
+	*CurrentMapMetadata_974880() = activeMetadata
 	GetServer = func() Server { return &mapgenWallTestServer{srv: &other} }
 	resets := 0
 	services := mapgenServerEntryServices{
@@ -51,6 +53,9 @@ func TestGenerateMapDetachesOnlyTheOwningWorld(t *testing.T) {
 		}
 		if *rawSaved != unsafe.Pointer(abiHead) {
 			t.Error("world generation changed the legacy saved object slot")
+		}
+		if *CurrentMapMetadata_974880() != activeMetadata {
+			t.Error("world generation cleared the active map's metadata")
 		}
 		return 0
 	}, &owner, services)
@@ -83,11 +88,13 @@ func TestGeneratedMapPublicationRereadsNameAndRestoresItsWorld(t *testing.T) {
 			for i := range *CurrentMapMetadata_974880() {
 				CurrentMapMetadata_974880()[i] = 9
 			}
+			activeMetadata := *CurrentMapMetadata_974880()
+			owner.Map.Metadata[0] = 'O'
 
 			resets, metadataWrites, saves := 0, 0, 0
 			Nox_xxx_mapGenMakeInfo_4D5DB0 = func(metadata unsafe.Pointer) {
 				metadataWrites++
-				if metadata != unsafe.Pointer(CurrentMapMetadata_974880()) || generated.ScriptIDVal != 0 {
+				if metadata != unsafe.Pointer(&owner.Map.Metadata) || generated.ScriptIDVal != 0 {
 					t.Error("map metadata was populated before clearing the generated script ID")
 				}
 			}
@@ -119,7 +126,7 @@ func TestGeneratedMapPublicationRereadsNameAndRestoresItsWorld(t *testing.T) {
 			result := generateServerMap_4D4320(func() int {
 				attempts++
 				if resets != 1 || !noxflags.HasGame(noxflags.GameMapGeneration) ||
-					*CurrentMapMetadata_974880() != (MapMetadataRecord{}) {
+					owner.Map.Metadata != (MapMetadataRecord{}) || *CurrentMapMetadata_974880() != activeMetadata {
 					t.Error("attempt began before reset, game flag, and metadata initialization")
 				}
 				if attempts == 1 {

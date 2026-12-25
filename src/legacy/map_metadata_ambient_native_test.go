@@ -75,7 +75,7 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := mapRWMetadata(cf); err != nil {
+		if err := ReadWriteMapMetadata_42A6E0(cf, metadata); err != nil {
 			_ = cf.Close()
 			t.Fatalf("version %d: %v", version, err)
 		}
@@ -94,7 +94,7 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := mapRWMetadata(cf); err != nil {
+		if err := ReadWriteMapMetadata_42A6E0(cf, metadata); err != nil {
 			_ = cf.Close()
 			t.Fatal(err)
 		}
@@ -216,7 +216,7 @@ func TestMapMetadataFailedNameReadKeepsCurrentRecord(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer cf.Close()
-			if err := mapRWMetadata(cf); err == nil || *metadata != known {
+			if err := ReadWriteMapMetadata_42A6E0(cf, metadata); err == nil || *metadata != known {
 				t.Fatalf("MapInfo read returned %v, record modified = %t", err, *metadata != known)
 			}
 		})

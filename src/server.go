@@ -855,7 +855,7 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 		return err
 	}
 	// 004CF823 probes the selected map's metadata before opening the stream.
-	_ = readNamedMapMetadata_4CFE10(s.getServerMap())
+	_ = readNamedMapMetadataInto_4CFE10(s.getServerMap(), legacy.MapMetadataInWorld_974880(s.Server), false)
 	mapCryptKey := crypt.MapKey
 	if unencryptedMap {
 		mapCryptKey = -1
@@ -916,17 +916,15 @@ func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
 // GAME.EXE PE32 file offset 0xD2450.
 func (s *Server) SwitchMap(mapPath string) {
 	gameLog.Printf("switch map: %q", mapPath)
-	currentMetadata := legacy.CurrentMapMetadata_974880()
-	previousMetadata := *currentMetadata
+	nextMetadata := *legacy.MapMetadataInWorld_974880(s.Server)
 
 	mapLookupName := mapPath
 	if ext := filepath.Ext(mapPath); ext != "" {
 		mapLookupName = strings.TrimSuffix(mapLookupName, ext)
 	}
 	mapLookupName = strings.ToLower(mapLookupName)
-	_ = readNamedMapMetadata_4CFE10(mapLookupName)
-	legacy.SetQuestDefaultItemFlags_4CFDF0(int(currentMetadata.ModeFlags()))
-	*currentMetadata = previousMetadata
+	_ = readNamedMapMetadataInto_4CFE10(mapLookupName, &nextMetadata, false)
+	legacy.SetQuestDefaultItemFlags_4CFDF0(int(nextMetadata.ModeFlags()))
 	s.mapTransitionPending_74E680 = 1
 	nextMapPath, waypoint, hasWaypoint := strings.Cut(mapPath, ":")
 	if hasWaypoint {
@@ -1017,7 +1015,7 @@ func mapMetadataGameFlags_4CFFA0(mapMetadata *legacy.MapMetadataRecord) noxflags
 // metadata. GAME.EXE PE32 file offset 0xCF990.
 func (s *Server) applyServerMapMode_4CF990() {
 	settings := activeGameSettingsRecord_4165B0()
-	mapMetadata := legacy.CurrentMapMetadata_974880()
+	mapMetadata := legacy.MapMetadataInWorld_974880(s.Server)
 	if noxflags.HasGame(noxflags.GameModeElimination) &&
 		(mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
 		legacy.SetServerNoRespawnRule_40A5E0(0)
@@ -1030,7 +1028,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 	}
 	mapName := s.getServerMap()
 	gameLog.Printf("checking map flags for %q", filepath.Base(mapName))
-	if err := readNamedMapMetadata_4CFE10(mapName); err != nil {
+	if err := readNamedMapMetadataInto_4CFE10(mapName, mapMetadata, false); err != nil {
 		gameLog.Println("check map file:", err)
 		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			noxflags.UnsetGame(noxflags.GameModeMask)

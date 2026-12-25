@@ -15,7 +15,7 @@ import (
 
 //export nox_server_mapRWMapInfo_42A6E0
 func nox_server_mapRWMapInfo_42A6E0() C.int {
-	return C.int(bool2int(mapRWMetadata(cryptfile.Global()) == nil))
+	return C.int(bool2int(Nox_server_mapRWMapInfo_42A6E0(nil, nil) == nil))
 }
 
 //export sub_469B90

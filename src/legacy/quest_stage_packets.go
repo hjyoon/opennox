@@ -14,12 +14,12 @@ func sub_4D6880(recipient C.int, ready C.int) C.int {
 
 //export sub_4D6940
 func sub_4D6940() *C.char {
-	return (*C.char)(unsafe.Pointer(CurrentMapMetadata_974880().questGraphicsName()))
+	return (*C.char)(unsafe.Pointer(mapMetadataQuestGraphicsName(CurrentMapMetadata_974880())))
 }
 
 //export sub_4D6950
 func sub_4D6950() *C.char {
-	return (*C.char)(unsafe.Pointer(CurrentMapMetadata_974880().questIntroName()))
+	return (*C.char)(unsafe.Pointer(mapMetadataQuestIntroName(CurrentMapMetadata_974880())))
 }
 
 //export nox_game_sendQuestStage_4D6960

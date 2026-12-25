@@ -1,18 +1,19 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"fmt"
 	"io"
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	MapMetadataModeFlagsFieldOffset_4CFFA4   = 0x570
+	MapMetadataModeFlagsFieldOffset_4CFFA4   = ntype.MapMetadataModeFlagsFieldOffset_4CFFA4
 	mapMetadataMinPlayersFieldOffset         = 0x574
 	mapMetadataMaxPlayersFieldOffset         = 0x575
 	mapMetadataQuestIntroFieldOffset         = 0x576 // 00974DF6, PE32 file offset 0x2A824.
@@ -23,11 +24,7 @@ const (
 	mapMetadataGraphicsFallbackOffset_689598 = 0x689598 - 0x5D4594
 )
 
-// MapMetadataRecord is MapInfo at GAME.EXE 00974880. The switch at 004D2450
-// copies 0x16E DWORDs at PE32 file offsets 0xD2473 and 0xD24D5.
-// The MapInfo parser at 0042A6E0 uses the first padding byte for the terminator
-// of a 32-byte Quest graphics name.
-type MapMetadataRecord [0x5B8]byte
+type MapMetadataRecord = ntype.MapMetadataRecord
 
 // The C name getters return writable addresses inside this record.
 var currentMapMetadata_974880, _ = alloc.New(MapMetadataRecord{})
@@ -36,16 +33,24 @@ func CurrentMapMetadata_974880() *MapMetadataRecord {
 	return currentMapMetadata_974880
 }
 
-// ModeFlags reads the DWORD at 00974DF0. GAME.EXE PE32 file offset 0xCFFA4.
-func (metadata *MapMetadataRecord) ModeFlags() uint32 {
-	return binary.LittleEndian.Uint32(metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:])
+// MapMetadataInWorld_974880 uses the shared ABI record for the running game.
+func MapMetadataInWorld_974880(world *server.Server) *MapMetadataRecord {
+	if world == nil {
+		return CurrentMapMetadata_974880()
+	}
+	if GetServer != nil {
+		if active := GetServer(); active != nil && active.S() == world {
+			return CurrentMapMetadata_974880()
+		}
+	}
+	return &world.Map.Metadata
 }
 
-func (metadata *MapMetadataRecord) questIntroName() *[mapMetadataQuestNameSize]byte {
+func mapMetadataQuestIntroName(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
 	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestIntroFieldOffset:])
 }
 
-func (metadata *MapMetadataRecord) questGraphicsName() *[mapMetadataQuestNameSize]byte {
+func mapMetadataQuestGraphicsName(metadata *MapMetadataRecord) *[mapMetadataQuestNameSize]byte {
 	return (*[mapMetadataQuestNameSize]byte)(metadata[mapMetadataQuestGraphicsFieldOffset:])
 }
 
@@ -83,7 +88,8 @@ func mapMetadataName(cf *cryptfile.CryptFile, buf []byte) (int, error) {
 	return int(size), nil
 }
 
-func mapRWMetadata(cf *cryptfile.CryptFile) error {
+// ReadWriteMapMetadata_42A6E0 transfers MapInfo using the supplied record.
+func ReadWriteMapMetadata_42A6E0(cf *cryptfile.CryptFile, dst *MapMetadataRecord) error {
 	if cf == nil {
 		return fmt.Errorf("map metadata requires an open crypt file")
 	}
@@ -95,7 +101,6 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 	if version > 3 {
 		return fmt.Errorf("unsupported map metadata version %d", version)
 	}
-	dst := CurrentMapMetadata_974880()
 	buf := *dst
 	if version >= 1 {
 		offset := 0
@@ -116,13 +121,13 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 		}
 	}
 	if version < 3 {
-		buf.questIntroName()[0] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
-		buf.questGraphicsName()[0] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
+		mapMetadataQuestIntroName(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
+		mapMetadataQuestGraphicsName(&buf)[0] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
 	} else {
-		if _, err := mapMetadataName(cf, buf.questIntroName()[:]); err != nil {
+		if _, err := mapMetadataName(cf, mapMetadataQuestIntroName(&buf)[:]); err != nil {
 			return err
 		}
-		graphicsLength, err := mapMetadataName(cf, buf.questGraphicsName()[:])
+		graphicsLength, err := mapMetadataName(cf, mapMetadataQuestGraphicsName(&buf)[:])
 		if err != nil {
 			return err
 		}

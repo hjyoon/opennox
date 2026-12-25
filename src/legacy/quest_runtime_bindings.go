@@ -59,8 +59,8 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	}
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))
 	metadata := CurrentMapMetadata_974880()
-	alloc.StrCopyZeroS(packet[5:37], metadata.questGraphicsName()[:])
-	alloc.StrCopyZeroS(packet[37:69], metadata.questIntroName()[:])
+	alloc.StrCopyZeroS(packet[5:37], mapMetadataQuestGraphicsName(metadata)[:])
+	alloc.StrCopyZeroS(packet[37:69], mapMetadataQuestIntroName(metadata)[:])
 	return enqueueImportantPacket_4E5030(recipient, packet[:], nil, 1, server.ImportantPacketSequenced)
 }
 

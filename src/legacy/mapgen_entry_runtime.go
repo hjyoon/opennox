@@ -72,8 +72,8 @@ func finalizeMapgenObjectScriptInWorld_4D4376(world *server.Server, allowMissing
 	return true
 }
 
-func clearGeneratedMapMetadata_4D4357() *MapMetadataRecord {
-	metadata := CurrentMapMetadata_974880()
+func clearGeneratedMapMetadata_4D4357(world *server.Server) *MapMetadataRecord {
+	metadata := MapMetadataInWorld_974880(world)
 	*metadata = MapMetadataRecord{}
 	return metadata
 }
@@ -97,7 +97,7 @@ func generateServerMap_4D4320(generateAttempt func() int, world *server.Server, 
 	noxflags.SetGame(noxflags.GameMapGeneration)
 	savedWorldObjects := mapgenSavedWorldObjectsInWorld(world)
 	*savedWorldObjects = mapgenServerInWorld(world).Objs.GetAndZeroObjects()
-	metadata := clearGeneratedMapMetadata_4D4357()
+	metadata := clearGeneratedMapMetadata_4D4357(world)
 	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScriptInWorld_4D4376(world, true) {
 		return 0
 	}
@@ -125,7 +125,7 @@ func generateServerMap_4D4320(generateAttempt func() int, world *server.Server, 
 // GAME.EXE PE32 file offset 0xD5F30.
 func generateMapInMemory_4D5F30(generateAttempt func() int) int {
 	noxflags.SetGame(noxflags.GameMapGeneration)
-	metadata := clearGeneratedMapMetadata_4D4357()
+	metadata := clearGeneratedMapMetadata_4D4357(nil)
 	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScript_4D4376(false) {
 		return 0
 	}

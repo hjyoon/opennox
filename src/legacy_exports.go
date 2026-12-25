@@ -71,7 +71,9 @@ func init() {
 	legacy.Nox_new_window_from_file = nox_new_window_from_file
 	legacy.LoadCoopAutosave_445B40 = loadCoopAutosave_445B40
 	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0 = populateGeneratedMapMetadata_4D5DB0
-	legacy.ReadNamedMapMetadata_4CFE10 = readNamedMapMetadataFromFile_4CFE10
+	legacy.ReadNamedMapMetadata_4CFE10 = func(name string, legacyStream bool) error {
+		return readNamedMapMetadataInto_4CFE10(name, legacy.CurrentMapMetadata_974880(), legacyStream)
+	}
 	legacy.ReadMapSection_426EA0 = func(region *ntype.MapRegionCorners, sectionName string) (bool, error) {
 		return dispatchMapSection_426EA0(cryptfile.Global(), region, sectionName, 0, nil, nil)
 	}

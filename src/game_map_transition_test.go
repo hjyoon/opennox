@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"runtime"
 	"strings"
 	"testing"
@@ -21,10 +22,12 @@ import (
 
 func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 	oldData, oldName := datapath.Data(), legacy.CurrentMapFilename_409B30()
+	oldServer := noxServer
 	metadata := legacy.CurrentMapMetadata_974880()
 	oldMetadata, oldFlags, oldDirty := *metadata, legacy.QuestDefaultItemFlags_4CFE00(), legacy.ServerSettingsDirty_40A680()
 	t.Cleanup(func() {
 		datapath.SetData(oldData)
+		noxServer = oldServer
 		legacy.SetCurrentMapFilename_409D70(oldName)
 		*metadata = oldMetadata
 		legacy.SetQuestDefaultItemFlags_4CFDF0(int(oldFlags))
@@ -41,6 +44,7 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 	writeCatalogTestMap(t, "war01a", &maps.MapInfo{
 		Format: 3, Flags: uint32(mapModeCampaign), QuestIntro: "NextIntro", QuestGraphics: strings.Repeat("g", 32),
 	})
+	writeCatalogTestMap(t, "oldmap", &maps.MapInfo{Format: 0})
 	metadata[0x5B6], metadata[0x5B7] = 0xA4, 0x5C
 	legacy.SetCurrentMapFilename_409D70("current.map")
 	if err := readNamedMapMetadata_4CFE10("current"); err != nil {
@@ -49,16 +53,20 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 	currentMetadata := *metadata
 	s := &Server{Server: server.New(nil, nil, strman.New())}
 	t.Cleanup(s.Server.Close)
+	noxServer = s
 	s.mapEntryWaypointName_74E68C = "old"
 	s.mapEntryWaypointPending_74E70C = true
 	for _, tc := range []struct {
 		request, filename, waypoint string
 		pending                     bool
+		wantMode                    mapModeFlags
 	}{
-		{"War01A.map:Gate:East", "War01A.map", "Gate:East", true},
-		{"War01A.map:", "War01A.map", "", true},
-		{"War01A.map:West", "War01A.map", "West", true},
-		{"War01A.map", "War01A.map", "West", false},
+		{"War01A.map:Gate:East", "War01A.map", "Gate:East", true, mapModeCampaign},
+		{"War01A.map:", "War01A.map", "", true, mapModeCampaign},
+		{"War01A.map:West", "War01A.map", "West", true, mapModeCampaign},
+		{"War01A.map", "War01A.map", "West", false, mapModeCampaign},
+		{"OldMap.map", "OldMap.map", "West", false, mapModeQuest},
+		{"Missing.map", "Missing.map", "West", false, mapModeQuest},
 	} {
 		t.Run(tc.request, func(t *testing.T) {
 			s.mapTransitionPending_74E680 = 0
@@ -68,10 +76,19 @@ func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 				t.Fatalf("filename %q, map pending %t, waypoint %q/%t", legacy.CurrentMapFilename_409B30(),
 					s.mapTransitionPending(), s.mapEntryWaypointName_74E68C, s.mapEntryWaypointPending_74E70C)
 			}
-			if *metadata != currentMetadata || uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(mapModeCampaign) {
+			if *metadata != currentMetadata || uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(tc.wantMode) {
 				t.Fatal("switch must retain current MapInfo and publish the destination item flags")
 			}
 		})
+	}
+	other := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(other.Server.Close)
+	binary.LittleEndian.PutUint32(other.Map.Metadata[legacy.MapMetadataModeFlagsFieldOffset_4CFFA4:], uint32(mapModeCTF))
+	otherMetadata := other.Map.Metadata
+	other.SwitchMap("Missing.map")
+	if other.Map.Metadata != otherMetadata || *metadata != currentMetadata ||
+		uint32(legacy.QuestDefaultItemFlags_4CFE00()) != uint32(mapModeCTF) {
+		t.Fatal("a failed probe did not use its server's previous MapInfo")
 	}
 }
 

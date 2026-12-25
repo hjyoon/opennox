@@ -91,7 +91,7 @@ func (c *Client) loadVerifiedClientMap_43DF12(mapPath string) error {
 		return err
 	}
 	c.completeClientMapLoad_43DF4B()
-	if mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())&mapModeChat != 0 {
+	if mapModeFlags(legacy.MapMetadataInWorld_974880(c.srv.Server).ModeFlags())&mapModeChat != 0 {
 		legacy.ShowChatMapEntryMessages_43DF81()
 	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {

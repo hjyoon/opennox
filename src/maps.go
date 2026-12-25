@@ -62,7 +62,7 @@ var (
 	// GAME.EXE 00598218 (PE32 file offset 0x198218) contains 16 ordered
 	// name and transfer-function pointer pairs followed by a null entry.
 	mapSectionTransfers_598218 = []mapSection{
-		{Name: "MapInfo", Transfer: legacy.Nox_server_mapRWMapInfo_42A6E0},
+		{Name: "MapInfo", TransferInWorld: legacy.ReadWriteMapInfoInWorld_42A6E0},
 		{Name: "WallMap", TransferInWorld: legacy.ReadWriteMapWallGrid_429B20},
 		{Name: "FloorMap", TransferInWorld: legacy.ReadWriteMapFloorInWorld_422230},
 		{Name: "SecretWalls", TransferInWorld: legacy.ReadWriteMapSecretWalls_4297C0},
@@ -251,10 +251,10 @@ func readMapHeaderCRC_4AC458(mapFile *cryptfile.CryptFile) (uint32, error) {
 // readNamedMapMetadata_4CFE10 opens maps/<name>/<name>.map and reads its MapInfo
 // section into the metadata record at 00974880. GAME.EXE PE32 offset 0xCFE10.
 func readNamedMapMetadata_4CFE10(mapName string) error {
-	return readNamedMapMetadataFromFile_4CFE10(mapName, false)
+	return readNamedMapMetadataInto_4CFE10(mapName, legacy.CurrentMapMetadata_974880(), false)
 }
 
-func readNamedMapMetadataFromFile_4CFE10(mapName string, legacyStream bool) error {
+func readNamedMapMetadataInto_4CFE10(mapName string, metadata *legacy.MapMetadataRecord, legacyStream bool) error {
 	mapPath := datapath.Maps(mapName, mapName+".map")
 	var (
 		mapFile   *cryptfile.CryptFile
@@ -275,7 +275,7 @@ func readNamedMapMetadataFromFile_4CFE10(mapName string, legacyStream bool) erro
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
-	if err := readMapInfoAfterHeader_4CFF17(mapFile); err != nil {
+	if err := readMapInfoAfterHeader_4CFF17(mapFile, metadata); err != nil {
 		return fmt.Errorf("cannot read map info: %q: %w", mapName, err)
 	}
 	return nil
@@ -283,7 +283,7 @@ func readNamedMapMetadataFromFile_4CFE10(mapName string, legacyStream bool) erro
 
 // readMapInfoAfterHeader_4CFF17 skips the wall origin and first section framing
 // as one item before reading MapInfo. GAME.EXE PE32 file offset 0xCFF17.
-func readMapInfoAfterHeader_4CFF17(mapFile *cryptfile.CryptFile) error {
+func readMapInfoAfterHeader_4CFF17(mapFile *cryptfile.CryptFile, metadata *legacy.MapMetadataRecord) error {
 	var mapInfoPrefix [32]byte
 	read, err := mapFile.Read(mapInfoPrefix[:])
 	if err != nil {
@@ -292,7 +292,7 @@ func readMapInfoAfterHeader_4CFF17(mapFile *cryptfile.CryptFile) error {
 	if read != len(mapInfoPrefix) {
 		return io.ErrUnexpectedEOF
 	}
-	return legacy.Nox_server_mapRWMapInfo_42A6E0(mapFile, nil)
+	return legacy.ReadWriteMapMetadata_42A6E0(mapFile, metadata)
 }
 
 // readMapWallGridOrigin_4CFCEE reads the two origin words in separate transfers
@@ -651,7 +651,7 @@ func (c *Client) refreshClientMapDisplay_4AC584() {
 		c.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
-	loadedMapModes := mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())
+	loadedMapModes := mapModeFlags(legacy.MapMetadataInWorld_974880(c.srv.Server).ModeFlags())
 	if loadedMapModes&mapModeChat != 0 {
 		if legacy.QuickbarRestorePending_461450() == 1 {
 			legacy.RestoreQuickbarBackup_461400()

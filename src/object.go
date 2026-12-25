@@ -285,7 +285,7 @@ func (s *Server) CreateObjectAt(objectRef, ownerRef server.Obj, position types.P
 	s.Objs.Pending = placedObject
 	placedObject.ObjFlags |= object.FlagPending
 	if teamID := placedObject.TeamVal.ID; teamID != 0 &&
-		(!placedObject.Class().Has(object.ClassFlag) || mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())&mapModeChat == 0) &&
+		(!placedObject.Class().Has(object.ClassFlag) || mapModeFlags(legacy.MapMetadataInWorld_974880(s.Server).ModeFlags())&mapModeChat == 0) &&
 		(noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayUseTeams)) {
 		legacy.Nox_xxx_createAtImpl_4191D0(teamID, placedObject.TeamPtr(), 0, int(placedObject.NetCode), 0)
 	}

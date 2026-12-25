@@ -157,11 +157,15 @@ func TestLegacyMapMetadataReplacesTheActiveStream(t *testing.T) {
 			caller := openPlainMapTestFile(t, []byte{1})
 			cryptfile.SetGlobal(caller)
 			t.Cleanup(func() { cryptfile.SetGlobal(previousFile) })
+			before := *metadata
 			if err := legacy.ReadNamedMapMetadata_4CFE10(tc.name, true); !errors.Is(err, tc.want) {
 				t.Fatalf("metadata read = %v, want %v", err, tc.want)
 			}
 			if caller.File != nil || cryptfile.Global() != nil {
 				t.Fatal("legacy metadata read did not close the active file")
+			}
+			if tc.want == nil && metadata.ModeFlags() != 4 || tc.want != nil && *metadata != before {
+				t.Fatal("legacy probe changed the active MapInfo unexpectedly")
 			}
 		})
 	}

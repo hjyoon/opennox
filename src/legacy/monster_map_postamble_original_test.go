@@ -67,12 +67,12 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 	health := initialHealth
 	owner.HealthData = &health
 
-	oldGame, oldServer, oldSolo := noxflags.GetGame(), GetServer, RestoreSoloMapPending_4DB240
+	oldGame, oldLookup, oldSolo := noxflags.GetGame(), MapObjectTypeIndexForCode_42C2B0, RestoreSoloMapPending_4DB240
 	oldDefinitions := loadedMonsterDefinitions_81B180
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGame)
-		GetServer, RestoreSoloMapPending_4DB240 = oldServer, oldSolo
+		MapObjectTypeIndexForCode_42C2B0, RestoreSoloMapPending_4DB240 = oldLookup, oldSolo
 		loadedMonsterDefinitions_81B180 = oldDefinitions
 	})
 	noxflags.ResetGame()
@@ -83,12 +83,20 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 	loadedMonsterDefinitions_81B180.head = &server.MonsterDef{ThingTypeIndex: uint32(owner.TypeInd), BaseHealth: 123}
 
 	var visited []string
-	GetServer = func() Server {
+	MapObjectTypeIndexForCode_42C2B0 = func(code uint16) int {
 		visited = append(visited, "inventory")
 		if owner.StateFrame != row.Count || health != initialHealth {
 			t.Error("inventory transfer did not see the count and health from the map")
 		}
-		return &playerAttackLegacyServer538960{srv: world}
+		switch code {
+		case 1:
+			return world.Types.IndByID(itemName)
+		case 2:
+			return 0
+		default:
+			t.Fatalf("unexpected inventory type code %d", code)
+			return 0
+		}
 	}
 	RestoreSoloMapPending_4DB240 = func() bool {
 		visited = append(visited, "solo")
@@ -104,12 +112,11 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 		mode = cryptfile.ReadOnly
 		var data []byte
 		if row.Count != 0 {
-			name := itemName
+			code := byte(1)
 			if !row.Success {
-				name = "MissingPostambleInventoryType"
+				code = 2
 			}
-			data = append([]byte{byte(len(name))}, name...)
-			data = append(data, 0, 0, 0, 0)
+			data = []byte{code, 0, 0, 0, 0, 0}
 		}
 		if err := os.WriteFile(path, data, 0o600); err != nil {
 			t.Fatal(err)
@@ -121,7 +128,7 @@ func runOriginalMonsterMapPostamble(t *testing.T, row originalMonsterMapPostambl
 	}
 	defer cf.Close()
 	refs := &server.MonsterActionRefs{Current: 17}
-	err = finishMonsterMapTransfer529A6E(cf, owner, update, 59, refs, 87)
+	err = finishMonsterMapTransfer529A6E(cf, owner, update, int(inventoryXferTOCVersion4F3E30), refs, 87)
 	if (err == nil) != row.Success {
 		t.Fatalf("transfer result = %v, want success %t", err, row.Success)
 	}

@@ -274,7 +274,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	var applied server.ModifierInitData
 	setHPCalls := make([]uint16, 0, 1)
 	var inventoryCalls []armorXferNativeInventoryCall4F6860
-	deps := armorXferRuntimeDeps4F6860()
+	deps := armorXferRuntimeDeps4F6860(object)
 	deps.modifierIDByName = func(name string) int32 {
 		if name != "" {
 			t.Fatalf("modifier name = %q, want empty", name)

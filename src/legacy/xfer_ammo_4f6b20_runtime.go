@@ -14,8 +14,8 @@ type ammoXferNativeDeps4F6B20 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func ammoXferRuntimeDeps4F6B20() ammoXferNativeDeps4F6B20 {
-	srv := GetServer().S()
+func ammoXferRuntimeDeps4F6B20(object *server.Object) ammoXferNativeDeps4F6B20 {
+	srv := mapObjectTransferServer(object)
 	return ammoXferNativeDeps4F6B20{
 		modifierIDByName: func(name string) int32 {
 			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
@@ -114,5 +114,5 @@ func Nox_xxx_XFerAmmoNative4F6B20(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return ammoXferNative4F6B20(cf, object, ammoXferRuntimeDeps4F6B20())
+	return ammoXferNative4F6B20(cf, object, ammoXferRuntimeDeps4F6B20(object))
 }

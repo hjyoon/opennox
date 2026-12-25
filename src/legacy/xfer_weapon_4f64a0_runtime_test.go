@@ -291,7 +291,7 @@ func TestWeaponXferNativeRead4F64A0UsesNativeRecordsAndRestoresCount(t *testing.
 	var applied server.ModifierInitData
 	setHPCalls := make([]uint16, 0, 1)
 	var inventoryCalls []weaponXferNativeInventoryCall4F64A0
-	deps := weaponXferRuntimeDeps4F64A0()
+	deps := weaponXferRuntimeDeps4F64A0(object)
 	deps.modifierIDByName = func(name string) int32 {
 		if name != "" {
 			t.Fatalf("modifier name = %q, want empty", name)

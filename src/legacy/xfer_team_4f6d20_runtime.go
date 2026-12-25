@@ -12,8 +12,8 @@ type teamXferNativeDeps4F6D20 struct {
 	transferInventory func(uint16, *server.Object, int32) int32
 }
 
-func teamXferRuntimeDeps4F6D20() teamXferNativeDeps4F6D20 {
-	srv := GetServer().S()
+func teamXferRuntimeDeps4F6D20(object *server.Object) teamXferNativeDeps4F6D20 {
+	srv := mapObjectTransferServer(object)
 	return teamXferNativeDeps4F6D20{
 		modifierIDByName: func(name string) int32 {
 			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
@@ -95,5 +95,5 @@ func Nox_xxx_XFerTeamNative4F6D20(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return teamXferNative4F6D20(cf, object, teamXferRuntimeDeps4F6D20())
+	return teamXferNative4F6D20(cf, object, teamXferRuntimeDeps4F6D20(object))
 }

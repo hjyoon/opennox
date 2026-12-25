@@ -149,13 +149,13 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 	switch tc.Kind {
 	case "weapon":
 		setupEquipment(object.ClassWeapon)
-		deps := weaponXferRuntimeDeps4F64A0()
+		deps := weaponXferRuntimeDeps4F64A0(obj)
 		configureEquipment(&deps)
 		result = weaponXferNative4F64A0(cf, obj, deps)
 		fields = equipmentFields()
 	case "armor":
 		setupEquipment(object.ClassArmor)
-		deps := armorXferRuntimeDeps4F6860()
+		deps := armorXferRuntimeDeps4F6860(obj)
 		configureEquipment(&deps)
 		result = armorXferNative4F6860(cf, obj, deps)
 		fields = equipmentFields()
@@ -163,7 +163,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		obj.ObjClass = object.ClassWeapon
 		use := &server.AmmoUseData{CapacityOrReloadCount: 18, RemainingCharges: 52, InfiniteAmmo: 86}
 		obj.UseData.Ptr = unsafe.Pointer(use)
-		deps := ammoXferRuntimeDeps4F6B20()
+		deps := ammoXferRuntimeDeps4F6B20(obj)
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
 		deps.transferInventory = transferInventory
 		result = ammoXferNative4F6B20(cf, obj, deps)
@@ -173,7 +173,7 @@ func runOriginalMapModifierXferCase(t *testing.T, cf *cryptfile.CryptFile, obj *
 		flag := &server.FlagUpdateData4EA490{}
 		flag.Home.X, flag.Home.Y = math.Float32frombits(0x42540000), math.Float32frombits(0xa1b2c3d4)
 		obj.UpdateData = unsafe.Pointer(flag)
-		deps := teamXferRuntimeDeps4F6D20()
+		deps := teamXferRuntimeDeps4F6D20(obj)
 		deps.modifierIDByName, deps.modifierByID, deps.applyModifiers = modifierIDByName, modifierByID, applyModifiers
 		deps.transferInventory = transferInventory
 		result = teamXferNative4F6D20(cf, obj, deps)

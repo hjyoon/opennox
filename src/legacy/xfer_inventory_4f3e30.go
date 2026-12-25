@@ -143,7 +143,11 @@ func xferInventoryCall4F3E30(owner *server.Object, version uint16, count int32) 
 	if count <= 0 {
 		return 1
 	}
-	if err := xferInventoryNative4F3E30(cryptfile.Global(), GetServer().S(), owner, version, count); err != nil {
+	return xferInventoryStatus4F3E30(cryptfile.Global(), GetServer().S(), owner, version, count)
+}
+
+func xferInventoryStatus4F3E30(cf *cryptfile.CryptFile, world *server.Server, owner *server.Object, version uint16, count int32) int32 {
+	if err := xferInventoryNative4F3E30(cf, world, owner, version, count); err != nil {
 		mapLog.Printf("nox_xxx_xfer_4F3E30: %v", err)
 		return 0
 	}
@@ -164,5 +168,5 @@ func monsterXferInventory4F3E30(
 	if signedCount <= 0 {
 		return nil
 	}
-	return xferInventoryNative4F3E30(cf, GetServer().S(), owner, uint16(version), signedCount)
+	return xferInventoryNative4F3E30(cf, mapObjectTransferServer(owner), owner, uint16(version), signedCount)
 }

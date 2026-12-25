@@ -7,8 +7,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func weaponXferRuntimeDeps4F64A0() mapEquipmentNativeDeps {
-	srv := GetServer().S()
+func weaponXferRuntimeDeps4F64A0(object *server.Object) mapEquipmentNativeDeps {
+	srv := mapObjectTransferServer(object)
 	return mapEquipmentRuntimeDeps(srv, srv.Modif.WeaponDefinitionByType_413250)
 }
 
@@ -113,5 +113,5 @@ func Nox_xxx_XFerWeaponNative4F64A0(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
 ) int32 {
-	return weaponXferNative4F64A0(cf, object, weaponXferRuntimeDeps4F64A0())
+	return weaponXferNative4F64A0(cf, object, weaponXferRuntimeDeps4F64A0(object))
 }

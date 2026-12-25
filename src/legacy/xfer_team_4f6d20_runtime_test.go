@@ -259,7 +259,7 @@ func TestTeamXferNativeRead4F6D20ResetsFlagHomeAndRestoresCount(t *testing.T) {
 	var applied server.ModifierInitData
 	modifierLookups := 0
 	var inventoryCalls []teamXferNativeInventoryCall4F6D20
-	deps := teamXferRuntimeDeps4F6D20()
+	deps := teamXferRuntimeDeps4F6D20(object)
 	deps.modifierIDByName = func(name string) int32 {
 		modifierLookups++
 		if name != "" {

@@ -66,5 +66,15 @@ func mapObjectTransferRuntimeDeps(cf *cryptfile.CryptFile, inventory func(uint16
 }
 
 func transferMapObjectInventory(version uint16, object *server.Object, count int32) int32 {
-	return xferInventoryCall4F3E30(object, version, count)
+	if count <= 0 {
+		return 1
+	}
+	return xferInventoryStatus4F3E30(cryptfile.Global(), mapObjectTransferServer(object), object, version, count)
+}
+
+func mapObjectTransferServer(object *server.Object) *server.Server {
+	if world := object.Server(); world != nil {
+		return world
+	}
+	return GetServer().S()
 }

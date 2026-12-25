@@ -215,6 +215,9 @@ func TestXferInventory4F3E30EntryPointsSkipGlobalStateForNonpositiveCount(t *tes
 		if got := xferInventoryCall4F3E30(nil, 0xffff, count); got != 1 {
 			t.Fatalf("call count %d = %d, want 1", count, got)
 		}
+		if got := transferMapObjectInventory(0xffff, nil, count); got != 1 {
+			t.Fatalf("map count %d = %d, want 1", count, got)
+		}
 		if err := monsterXferInventory4F3E30(nil, nil, 0xffff, uint32(count)); err != nil {
 			t.Fatalf("monster count %d: %v", count, err)
 		}

@@ -1,12 +1,10 @@
-package legacy
+package server
 
 import (
 	"encoding/json"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/opennox/opennox/v1/server"
 )
 
 // GAME.EXE 00516FC0 runs the original ownership list walk and reset. The
@@ -15,7 +13,7 @@ import (
 func TestOriginalPendingMapOwnershipResolution(t *testing.T) {
 	path := os.Getenv("NOX_ORIGINAL_PENDING_MAP_OWNERSHIP")
 	if path == "" {
-		path = "testdata/pending_map_ownership_original.json"
+		path = "../legacy/testdata/pending_map_ownership_original.json"
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -33,31 +31,31 @@ func TestOriginalPendingMapOwnershipResolution(t *testing.T) {
 	if err := json.Unmarshal(raw, &fixture); err != nil || len(fixture.Cases) < 6 {
 		t.Fatalf("invalid original pending map ownership trace %s: %v", path, err)
 	}
-	objects := make(map[int32]*server.Object, len(fixture.Present))
+	objects := make(map[int32]*Object, len(fixture.Present))
 	for _, id := range fixture.Present {
-		objects[id] = &server.Object{ScriptIDVal: id}
+		objects[id] = &Object{ScriptIDVal: id}
 	}
 	var differences, eventCount int
 	for i, tc := range fixture.Cases {
-		var queue pendingMapOwnershipQueue
-		queue.initialize_516EE0()
+		var queue PendingMapOwnershipQueue
+		queue.Initialize_516EE0()
 		added := 0
 		for _, record := range tc.Records {
-			if queue.enqueue_516F90(record[0], record[1]) {
+			if queue.Enqueue_516F90(record[0], record[1]) {
 				added++
 			}
 		}
 		var trace [][4]int32
 		pending := tc.DuringLink
-		lookup := func(id int32) *server.Object {
+		lookup := func(id int32) *Object {
 			trace = append(trace, [4]int32{1, id, int32(len(queue.entries))})
 			return objects[id]
 		}
-		link := func(owner, object *server.Object) {
+		link := func(owner, object *Object) {
 			trace = append(trace, [4]int32{2, owner.ScriptIDVal, object.ScriptIDVal, int32(len(queue.entries))})
 			if pending != nil {
 				var accepted int32
-				if queue.enqueue_516F90((*pending)[0], (*pending)[1]) {
+				if queue.Enqueue_516F90((*pending)[0], (*pending)[1]) {
 					accepted = 1
 				}
 				trace = append(trace, [4]int32{4, (*pending)[0], (*pending)[1], accepted})
@@ -68,7 +66,7 @@ func TestOriginalPendingMapOwnershipResolution(t *testing.T) {
 		var remaining [2]int
 		for step := range remaining {
 			trace = nil
-			queue.resolve_516FC0(lookup, link)
+			queue.Resolve_516FC0(lookup, link)
 			remaining[step] = len(queue.entries)
 			if step == 0 {
 				first = trace

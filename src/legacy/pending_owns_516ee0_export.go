@@ -12,17 +12,17 @@ func nox_xxx_allocPendingOwnsArray_516EE0() C.int {
 
 //export sub_516F10
 func sub_516F10() C.int {
-	return C.int(pendingMapOwnership_81B17C.release_516F10())
+	return C.int(mapOwnershipQueueForWorld(nil).Release_516F10())
 }
 
 //export sub_516F30
 func sub_516F30() {
-	pendingMapOwnership_81B17C.clear_516F30()
+	ClearPendingOwnership_516F30()
 }
 
 //export nox_xxx_pendingOwnAdd_native_516F90
 func nox_xxx_pendingOwnAdd_native_516F90(ownerScriptID, ownedScriptID C.int) C.int {
-	if pendingMapOwnership_81B17C.enqueue_516F90(int32(ownerScriptID), int32(ownedScriptID)) {
+	if mapOwnershipQueueForWorld(nil).Enqueue_516F90(int32(ownerScriptID), int32(ownedScriptID)) {
 		return 1
 	}
 	return 0
@@ -35,5 +35,5 @@ func nox_server_pending_owner_result_516f90(ownerScriptID, ownedScriptID C.int) 
 
 //export sub_516FC0
 func sub_516FC0() {
-	restoreMapObjectOwnership_516FC0()
+	restoreMapObjectOwnership_516FC0(GetServer().S())
 }

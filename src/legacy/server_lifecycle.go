@@ -54,10 +54,10 @@ func PurgeImportantObjectPackets_4E4F80()    { purgeImportantObjectPackets_4E4F8
 func InitPrivatePlayerRecords_4259C0() { privatePlayerRecords4259C0.init() }
 func FreePrivatePlayerRecords_4259F0() { privatePlayerRecords4259C0.freeAll() }
 func AllocPendingOwnership_516EE0() int {
-	return bool2int(pendingMapOwnership_81B17C.initialize_516EE0())
+	return bool2int(mapOwnershipQueueForWorld(nil).Initialize_516EE0())
 }
-func FreePendingOwnership_516F10()  { pendingMapOwnership_81B17C.release_516F10() }
-func ClearPendingOwnership_516F30() { pendingMapOwnership_81B17C.clear_516F30() }
+func FreePendingOwnership_516F10()  { mapOwnershipQueueForWorld(nil).Release_516F10() }
+func ClearPendingOwnership_516F30() { mapOwnershipQueueForWorld(nil).Clear_516F30() }
 
 func RefreshGameSettings_4161E0() { refreshGameSettings_4161E0() }
 func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {

@@ -696,7 +696,7 @@ func (s *Server) startServerSession_4D1660() error {
 		}
 	}
 	s.Abils.Init4FB990()
-	if legacy.AllocPendingOwnership_516EE0() == 0 {
+	if !s.Map.PendingOwnership.Initialize_516EE0() {
 		return errors.New("nox_xxx_allocPendingOwnsArray_516EE0 failed")
 	}
 	legacy.ResetMapPolygons_421B10()
@@ -725,7 +725,7 @@ func (s *Server) closeServerSession_4D3200() {
 	s.ai.freeMonsterSoundEvents_50D1E0()
 	resetCoopSaveState_4DB100()
 	legacy.ResetMapPolygons_421B10()
-	legacy.FreePendingOwnership_516F10()
+	s.Map.PendingOwnership.Release_516F10()
 	s.spells.walls.releaseMagicWallPool_4FF770()
 	s.stopReplayRecording_4D33B0()
 	s.stopReplayPlayback_4D3530()
@@ -1150,7 +1150,7 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 		team.ChatSpawnFlag = nil
 	}
 
-	legacy.ClearPendingOwnership_516F30()
+	s.Map.PendingOwnership.Clear_516F30()
 	legacy.ResetMapPolygons_421B10()
 	const defaultMapAmbient_4D12E3 = 25
 	ambientColor := [3]uint32{defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3}

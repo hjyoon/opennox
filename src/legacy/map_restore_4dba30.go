@@ -148,7 +148,7 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 			elevatorLink: (*server.Object).ElevatorLink,
 		})
 		outer.NoxScriptC().ActResolveObjs()
-		restoreMapObjectOwnership_516FC0()
+		restoreMapObjectOwnership_516FC0(srv)
 		if MapRestoreMigrationCleanup_751F6C() != 0 {
 			mapRestoreCleanup4DBA30(srv.Objs.First(), glyphType, mapRestoreCleanupHooks4DBA30{
 				isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,

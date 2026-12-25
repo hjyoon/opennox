@@ -57,7 +57,8 @@ type mapIndexBucket struct {
 const maxRectQueryDepth = 2
 
 type serverMap struct {
-	Debug serverMapDebug
+	Debug            serverMapDebug
+	PendingOwnership PendingMapOwnershipQueue
 
 	indexSize   int
 	bucketByPos [][]mapIndexBucket

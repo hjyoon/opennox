@@ -206,6 +206,7 @@ func (s *Server) Close() {
 	s.PendingCollisions = PendingCollisionQueue537580{}
 	s.CollisionHits = CollisionHits548630{}
 	s.DoorSwings = nil
+	s.Map.PendingOwnership.Release_516F10()
 	s.Floor.Free()
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()

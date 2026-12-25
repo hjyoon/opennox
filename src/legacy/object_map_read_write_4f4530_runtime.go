@@ -147,7 +147,7 @@ func transferMapObjectRecordRuntime_4F4530(
 				return transferMapInt32_426AC0(cf, 0)
 			},
 			queueOwnershipByScriptID: func(ownerScriptID, ownedScriptID int32) {
-				pendingMapOwnership_81B17C.enqueue_516F90(ownerScriptID, ownedScriptID)
+				mapOwnershipQueueForWorld(object.Server()).Enqueue_516F90(ownerScriptID, ownedScriptID)
 			},
 			transferOwnedObjectScriptID: func(object *server.Object) {
 				object.ScriptIDVal = transferMapInt32_426AC0(cf, object.ScriptIDVal)

@@ -123,7 +123,7 @@ func (c *Client) runClientFrame_435F80() bool {
 			return true
 		}
 	} else {
-		processClientNetworkFrame_43CCA0()
+		c.processClientNetworkFrame_43CCA0()
 	}
 	c.updateClientDrawables_49BD70(viewport)
 	legacy.AdvanceClientSpellGesture_49BBC0()

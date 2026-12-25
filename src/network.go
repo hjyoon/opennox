@@ -256,15 +256,16 @@ func sendQuestSaveAcknowledgement_41D170() {
 }
 
 // GAME.EXE VA 0x40EE10, PE32 file offset 0x00EE10.
-func (s *Server) flushQueuedGamePackets_40EE10(conn *netstr.Conn, ind ntype.PlayerInd, kind netlist.Kind) {
+func (c *Client) flushQueuedGamePackets_40EE10(conn *netstr.Conn) {
+	s := c.srv
 	var scratch netlist.PacketBuffer
-	data, marks := s.NetList.CopyPacketsAIntoWithTrace(ind, kind, &scratch)
+	data, marks := s.NetList.CopyPacketsAIntoWithTrace(server.HostPlayerIndex, netlist.Kind0, &scratch)
 	if len(data) == 0 {
 		return
 	}
 	_, queueErr := conn.SendUnreliable(data, false)
 	flushErr := conn.Flush()
-	if len(marks) != 0 && noxClient != nil && noxClient.mouseInputTrace != nil {
+	if trace := c.mouseInputTrace; len(marks) != 0 && trace != nil {
 		stage := "control_transport_flushed"
 		if queueErr != nil {
 			stage = "control_transport_rejected"
@@ -272,7 +273,7 @@ func (s *Server) flushQueuedGamePackets_40EE10(conn *netstr.Conn, ind ntype.Play
 			stage = "control_transport_flush_failed"
 		}
 		for _, mark := range marks {
-			noxClient.mouseInputTrace.recordControl(stage, mark.ID, s.Frame(), player.CtrlCode(data[mark.Offset]), "")
+			trace.recordControl(stage, mark.ID, s.Frame(), player.CtrlCode(data[mark.Offset]), "")
 		}
 	}
 }

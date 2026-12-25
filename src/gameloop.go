@@ -970,7 +970,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 	if err := conn.Dial(host, port, clientNetworkPort_40A420(), playerOptions); err != nil {
 		return err
 	}
-	if err := s.waitForInitialServerMap_435C5D(conn); err != nil {
+	if err := c.waitForInitialServerMap_435C5D(conn); err != nil {
 		return err
 	}
 
@@ -988,7 +988,8 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 
 // GAME.EXE 00435C5D (PE32 0x035C5D) resets host-packet state and the
 // map announcement frame before waiting for the new connection's map.
-func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
+func (c *Client) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
+	s := c.srv
 	if !noxflags.HasGame(noxflags.GameHost) {
 		important := s.ImportantPackets()
 		important.SetRecipientMask_85B404(important.RecipientMask_85B404() | (uint32(1) << server.HostPlayerIndex))
@@ -998,7 +999,7 @@ func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 	s.setMapAnnouncementFrame_40A360(0)
 
 	return conn.WaitForInitialMap_43CFF0(func() {
-		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
+		c.flushQueuedGamePackets_40EE10(conn.Conn)
 	}, func() bool {
 		return s.mapAnnouncementFrame_40A370() != 0
 	})

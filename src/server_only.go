@@ -10,6 +10,6 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 
 }
 
-func processClientNetworkFrame_43CCA0() {
+func (c *Client) processClientNetworkFrame_43CCA0() {
 
 }

@@ -40,9 +40,10 @@ const (
 func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, error) {
 	cl := client.NewClient(log, pr, srv.Server)
 	c := &Client{
-		Client: cl,
-		srv:    srv,
-		r:      NewNoxRender(cl.Render()),
+		Client:                      cl,
+		srv:                         srv,
+		r:                           NewNoxRender(cl.Render()),
+		serverUpdateInterval_59D6E4: defaultReceivedServerFrameInterval_59D6E4,
 	}
 	cl.GUI.SetSpriteDrawer(c.r.DrawImageAt)
 	cl.GUI.SetRenderClipSnapshot(legacy.SaveRenderClip_49F7F0, legacy.RestoreRenderClip_49F860)
@@ -80,6 +81,7 @@ type Client struct {
 	receivedSequences             legacy.ClientSequenceQueue
 	lastMapChangeFrame_6F9838     uint32
 	connectionWord_69B828         uint32
+	serverUpdateInterval_59D6E4   uint32
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64

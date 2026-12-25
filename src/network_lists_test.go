@@ -39,14 +39,12 @@ func localHostPacketTestClient(t *testing.T) *Client {
 	srv := &Server{Server: &server.Server{NetList: list, NetStr: new(netstr.Streams)}}
 	c := &Client{Client: &client.Client{}, srv: srv}
 	oldServer, oldClient := noxServer, noxClient
-	oldInterval := receivedServerUpdateInterval_43C790()
 	oldConnected := legacy.ClientConnectionWord_43C700()
 	noxServer, noxClient = srv, c
 	legacy.SwapClientConnectionWord_69B828(1)
 	t.Cleanup(func() {
 		noxServer, noxClient = oldServer, oldClient
 		legacy.SwapClientConnectionWord_69B828(oldConnected)
-		setReceivedServerUpdateInterval_43C7A0(oldInterval)
 	})
 	return c
 }
@@ -68,7 +66,7 @@ func TestLocalHostReceiveUsesOrdinaryDecodeResult494E90(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := localHostPacketTestClient(t)
-			setReceivedServerUpdateInterval_43C7A0(1)
+			c.setReceivedServerUpdateInterval_43C7A0(1)
 			list := c.srv.NetList
 			if !list.AddToMsgListSrv(ind, tc.world, nil) || !list.AddToMsgListCli(ind, netlist.Kind1, tc.messages) {
 				t.Fatal("could not queue local host packets")
@@ -83,8 +81,8 @@ func TestLocalHostReceiveUsesOrdinaryDecodeResult494E90(t *testing.T) {
 			t.Cleanup(func() { legacy.DecodeNativeClientPacket = oldDecode })
 			dispatched := false
 			legacy.DecodeNativeClientPacket = func(op netmsg.Op, data []byte) int {
-				if op != payloadOp || !bytes.Equal(data, envelope[4:]) || receivedServerUpdateInterval_43C790() != tc.wantRate {
-					t.Fatalf("unexpected ordered delivery of %x at rate %d", data, receivedServerUpdateInterval_43C790())
+				if op != payloadOp || !bytes.Equal(data, envelope[4:]) || c.receivedServerUpdateInterval_43C790() != tc.wantRate {
+					t.Fatalf("unexpected ordered delivery of %x at rate %d", data, c.receivedServerUpdateInterval_43C790())
 				}
 				dispatched = true
 				return 1
@@ -92,7 +90,7 @@ func TestLocalHostReceiveUsesOrdinaryDecodeResult494E90(t *testing.T) {
 			if got := c.receiveLocalHostPackets_494E90(); got != tc.wantResult || dispatched != tc.wantDispatch {
 				t.Fatalf("local receive = %d, dispatched = %t, want %d and %t", got, dispatched, tc.wantResult, tc.wantDispatch)
 			}
-			if rate := receivedServerUpdateInterval_43C790(); rate != tc.wantRate {
+			if rate := c.receivedServerUpdateInterval_43C790(); rate != tc.wantRate {
 				t.Fatalf("received interval = %d, want %d", rate, tc.wantRate)
 			}
 		})
@@ -119,7 +117,7 @@ func TestNestedLocalHostReceiveKeepsUnreadPackets494E90(t *testing.T) {
 		if !list.AddToMsgListSrv(ind, []byte{rate, 3, rate, 4}, nil) {
 			t.Fatal("could not queue the nested world batch")
 		}
-		if got := c.receiveLocalHostPackets_494E90(); got != 1 || receivedServerUpdateInterval_43C790() != 4 {
+		if got := c.receiveLocalHostPackets_494E90(); got != 1 || c.receivedServerUpdateInterval_43C790() != 4 {
 			t.Fatal("nested receive did not decode its own batch")
 		}
 		if !bytes.Equal(data, outer) {
@@ -127,8 +125,8 @@ func TestNestedLocalHostReceiveKeepsUnreadPackets494E90(t *testing.T) {
 		}
 		return 1
 	}
-	if got := c.receiveLocalHostPackets_494E90(); got != 1 || receivedServerUpdateInterval_43C790() != 2 || c.receivingLocalHostPackets {
-		t.Fatalf("outer receive = %d, rate = %d, active = %t", got, receivedServerUpdateInterval_43C790(), c.receivingLocalHostPackets)
+	if got := c.receiveLocalHostPackets_494E90(); got != 1 || c.receivedServerUpdateInterval_43C790() != 2 || c.receivingLocalHostPackets {
+		t.Fatalf("outer receive = %d, rate = %d, active = %t", got, c.receivedServerUpdateInterval_43C790(), c.receivingLocalHostPackets)
 	}
 }
 

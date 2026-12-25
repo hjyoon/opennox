@@ -26,12 +26,10 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 	t.Cleanup(func() { noxServer = previousServer })
 	previousRejected := noxPerfmon.rejectedServerTimestamps_85B474
 	previousGapCount := noxPerfmon.serverFrameGapCount_853BA8
-	previousInterval := receivedServerUpdateInterval_43C790()
 	previousClock := legacy.PlatformTicks
 	t.Cleanup(func() {
 		noxPerfmon.rejectedServerTimestamps_85B474 = previousRejected
 		noxPerfmon.serverFrameGapCount_853BA8 = previousGapCount
-		setReceivedServerUpdateInterval_43C7A0(previousInterval)
 		legacy.PlatformTicks = previousClock
 	})
 	legacy.PlatformTicks = func() uint64 {
@@ -59,7 +57,7 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 			setCurPlayer(&server.Player{StatusFlags: tt.playerStatus})
 			noxPerfmon.serverFrameGapCount_853BA8 = tt.initialGaps
 			noxPerfmon.rejectedServerTimestamps_85B474 = tt.initialRejects
-			setReceivedServerUpdateInterval_43C7A0(2)
+			c.setReceivedServerUpdateInterval_43C7A0(2)
 			rateChange := []byte{byte(netmsg.MSG_RATE_CHANGE), 4}
 			datagram := append([]byte{byte(netmsg.MSG_TIMESTAMP), tt.shortFrame, 0}, rateChange...)
 
@@ -69,15 +67,15 @@ func TestClientDatagramStopsOnUnusableTimestamp48EA70(t *testing.T) {
 			if frame := world.Frame(); frame != 100 || c.lastAppliedServerTimestamp_6F9834 != 100 {
 				t.Fatalf("unused timestamp changed frames to %d, %d", frame, c.lastAppliedServerTimestamp_6F9834)
 			}
-			if interval := receivedServerUpdateInterval_43C790(); interval != 2 {
+			if interval := c.receivedServerUpdateInterval_43C790(); interval != 2 {
 				t.Fatalf("remainder of stopped datagram changed the interval to %d", interval)
 			}
 			gaps, rejects := noxPerfmon.serverFrameGapCount_853BA8, noxPerfmon.rejectedServerTimestamps_85B474
 			if gaps != tt.wantGaps || rejects != tt.wantRejects {
 				t.Fatalf("gaps, rejected = %d, %d, want %d, %d", gaps, rejects, tt.wantGaps, tt.wantRejects)
 			}
-			if result := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, rateChange); result != 1 || receivedServerUpdateInterval_43C790() != 4 {
-				t.Fatalf("next datagram was not applied: result = %d, interval = %d", result, receivedServerUpdateInterval_43C790())
+			if result := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, rateChange); result != 1 || c.receivedServerUpdateInterval_43C790() != 4 {
+				t.Fatalf("next datagram was not applied: result = %d, interval = %d", result, c.receivedServerUpdateInterval_43C790())
 			}
 		})
 	}

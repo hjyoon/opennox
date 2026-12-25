@@ -21,14 +21,14 @@ const (
 	importantAcknowledgmentPacketSize_48FA66 = 1 + 4
 )
 
-var receivedServerFrameInterval_59D6E4 uint32 = 1 // GAME.EXE 0049046D updates this word from MSG_RATE_CHANGE.
+const defaultReceivedServerFrameInterval_59D6E4 uint32 = 1
 
-func receivedServerUpdateInterval_43C790() uint32 {
-	return receivedServerFrameInterval_59D6E4
+func (c *Client) receivedServerUpdateInterval_43C790() uint32 {
+	return c.serverUpdateInterval_59D6E4
 }
 
-func setReceivedServerUpdateInterval_43C7A0(frameInterval uint32) {
-	receivedServerFrameInterval_59D6E4 = frameInterval
+func (c *Client) setReceivedServerUpdateInterval_43C7A0(frameInterval uint32) {
+	c.serverUpdateInterval_59D6E4 = frameInterval
 }
 
 type clientDatagramTimestamps48EA70 struct {
@@ -139,7 +139,7 @@ func (c *Client) receiveSimulatedServerTimestamp_48EBE4(packet []byte, timestamp
 	}
 	if timestamps.hasShortFrame {
 		frame := uint32(timestamps.lastShortFrame)
-		if frame < c.lastAppliedServerTimestamp_6F9834+receivedServerUpdateInterval_43C790() {
+		if frame < c.lastAppliedServerTimestamp_6F9834+c.receivedServerUpdateInterval_43C790() {
 			c.srv.SetFrame(frame)
 		}
 	}
@@ -155,7 +155,7 @@ func (c *Client) receiveServerUpdateInterval_49045A(packet []byte) int {
 		return -1
 	}
 	if c.isConnected_43C700() {
-		setReceivedServerUpdateInterval_43C7A0(uint32(updateInterval.Rate))
+		c.setReceivedServerUpdateInterval_43C7A0(uint32(updateInterval.Rate))
 	}
 	return 1 + read
 }

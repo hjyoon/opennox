@@ -73,9 +73,9 @@ func processClientNetworkFrame_43CCA0() {
 	frameBeforeReceive := s.Frame()
 	c.Conn.RecvLoop(false)
 	if frameBeforeReceive != s.Frame() && legacy.InternetGameFlag_85B7B0() == 1 && !noxflags.HasGame(noxflags.GameHost) {
-		if defaultUpdateInterval := legacy.DefaultServerUpdateRate_40A710(1); receivedServerUpdateInterval_43C790() > defaultUpdateInterval {
+		if defaultUpdateInterval := legacy.DefaultServerUpdateRate_40A710(1); c.receivedServerUpdateInterval_43C790() > defaultUpdateInterval {
 			legacy.RecomputeServerTimestampInterval_43CEB0()
-			nextSimulatedTimestampTick := legacy.LastServerTimestampTick_69B810() + legacy.MeanServerTimestampInterval_59D6E8()/uint64(receivedServerUpdateInterval_43C790())
+			nextSimulatedTimestampTick := legacy.LastServerTimestampTick_69B810() + legacy.MeanServerTimestampInterval_59D6E8()/uint64(c.receivedServerUpdateInterval_43C790())
 			if platformTicks() >= nextSimulatedTimestampTick {
 				// GAME.EXE 0043CD4D submits a full timestamp for a local frame advance.
 				buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{

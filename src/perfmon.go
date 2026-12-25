@@ -50,17 +50,15 @@ type Perfmon struct {
 	loggerHdr   bool
 	logBandLast time.Duration
 
-	profInd int
+	profileHistoryIndex_69B140  int
+	clientProfileMillis_69A92C  uint32
+	clientProfileHistory_69AD40 [128]uint32
+	serverProfileMillis_69A934  uint32
+	serverProfileHistory_69AF40 [128]uint32
 
-	profClient     time.Duration
-	profClientHist [128]int
-
-	profServer     time.Duration
-	profServerHist [128]int
-
-	fps        int
-	fpsInd     int
-	fpsHistory [128]int
+	fps                    int
+	fpsHistoryIndex_69AD3C int
+	fpsHistory_69AB3C      [128]int32
 }
 
 func (m *Perfmon) Toggle() {
@@ -153,15 +151,17 @@ func (c *Client) networkPacketSize() int {
 }
 
 func (m *Perfmon) startProfileClient() func() {
-	start := platform.Ticks()
+	start := uint32(platform.Ticks().Milliseconds())
 	return func() {
-		m.profClient = platform.Ticks() - start
+		// GAME.EXE 00435756 subtracts the start tick as a DWORD.
+		m.clientProfileMillis_69A92C = uint32(platform.Ticks().Milliseconds()) - start
 	}
 }
 
 func (m *Perfmon) startProfileServer() func() {
-	start := platform.Ticks()
+	start := uint32(platform.Ticks().Milliseconds())
 	return func() {
-		m.profServer = platform.Ticks() - start
+		// GAME.EXE 00435786 subtracts the start tick as a DWORD.
+		m.serverProfileMillis_69A934 = uint32(platform.Ticks().Milliseconds()) - start
 	}
 }

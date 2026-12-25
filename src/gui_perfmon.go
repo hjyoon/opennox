@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"time"
 
 	"github.com/opennox/libs/platform"
 
@@ -154,35 +153,30 @@ func (c *Client) drawProfile(m *Perfmon) {
 	str := c.Strings().GetStringInFile("CSTiming", "client.c")
 	c.r.Data().SetTextColor(nox_color_white_2523948)
 	c.r.DrawString(nil, fmt.Sprintf("%s: %3d / %3d",
-		str, m.profClient.Milliseconds(), m.profServer.Milliseconds()), image.Pt(0, th))
+		str, m.clientProfileMillis_69A92C, m.serverProfileMillis_69A934), image.Pt(0, th))
 
 	c.r.DrawBorder(0, 2*perfmonSz, wsz.X, perfmonSz+1, nox_color_gray2)
-	si := m.profInd
+	sample := m.profileHistoryIndex_69B140
+	clientHistory, serverHistory := &m.clientProfileHistory_69AD40, &m.serverProfileHistory_69AF40
+	n := len(clientHistory)
+	// GAME.EXE 00436CB5 and 00436CE9 scale the unsigned millisecond DWORDs.
+	clientHistory[sample] = min(perfmonSz*m.clientProfileMillis_69A92C/100, perfmonSz)
+	serverHistory[sample] = min(perfmonSz*m.serverProfileMillis_69A934/100, perfmonSz)
+	m.profileHistoryIndex_69B140 = (sample + 1) % n
 
-	pcli := int(perfmonSz * m.profClient / (100 * time.Millisecond))
-	if pcli > perfmonSz {
-		pcli = perfmonSz
-	}
-	m.profClientHist[si] = pcli
-
-	psrv := int(perfmonSz * m.profServer / (100 * time.Millisecond))
-	if psrv > perfmonSz {
-		psrv = perfmonSz
-	}
-	m.profServerHist[si] = psrv
-
-	n := len(m.profClientHist)
-	m.profInd = (si + 1) % n
 	dx := wsz.X / n
-	for i := 0; i < n; i++ {
-		j := si + i + 1
+	baseline := 3 * perfmonSz
+	// GAME.EXE 00436D28 draws 127 segments from oldest to newest.
+	for i := 0; i < n-1; i++ {
+		first := (m.profileHistoryIndex_69B140 + i) % n
+		second := (first + 1) % n
 
-		p1 := image.Pt((i+0)*dx, 3*perfmonSz-m.profClientHist[(j+0)%n])
-		p2 := image.Pt((i+1)*dx, 3*perfmonSz-m.profClientHist[(j+1)%n])
+		p1 := image.Pt(i*dx, baseline-int(clientHistory[first]))
+		p2 := image.Pt((i+1)*dx, baseline-int(clientHistory[second]))
 		c.r.DrawLine(p1, p2, defaultSkyBlue_85B7D0)
 
-		p1 = image.Pt((i+0)*dx, 3*perfmonSz-m.profServerHist[(j+0)%n])
-		p2 = image.Pt((i+1)*dx, 3*perfmonSz-m.profServerHist[(j+1)%n])
+		p1 = image.Pt(i*dx, baseline-int(serverHistory[first]))
+		p2 = image.Pt((i+1)*dx, baseline-int(serverHistory[second]))
 		c.r.DrawLine(p1, p2, nox_color_red)
 	}
 }
@@ -209,25 +203,29 @@ func (c *Client) drawFPS(m *Perfmon) {
 	p2 = image.Pt(wsz.X-1, th+perfmonSz)
 	c.r.DrawLine(p1, p2, nox_color_gray2)
 
-	si := m.fpsInd
-	m.fpsHistory[si] = perfmonSz * m.fps / 30
+	history := &m.fpsHistory_69AB3C
+	n := len(history)
+	// GAME.EXE 00436B63 multiplies by ten in a signed DWORD before dividing by ten.
+	history[m.fpsHistoryIndex_69AD3C] = 10 * int32(m.fps) / 10
+	m.fpsHistoryIndex_69AD3C = (m.fpsHistoryIndex_69AD3C + 1) % n
 
-	n := len(m.fpsHistory)
-	m.fpsInd = (si + 1) % n
 	dx := wsz.X / n
-	for i := 0; i < n; i++ {
-		j := si + i + 1
+	baseline := th + perfmonSz
+	// GAME.EXE 00436BA8 stops at the newest sample.
+	for i := 0; i < n-1; i++ {
+		j := m.fpsHistoryIndex_69AD3C + i
+		value := history[j%n]
 
 		var cl color.Color
-		if v := m.fpsHistory[(j+0)%n]; v < 10 {
+		if value < 10 {
 			cl = nox_color_red
-		} else if v < 20 {
+		} else if value < 20 {
 			cl = nox_color_yellow_2589772
 		} else {
 			cl = nox_color_green
 		}
-		p1 := image.Pt((i+0)*dx, th+perfmonSz-m.fpsHistory[(j+0)%n])
-		p2 := image.Pt((i+1)*dx, th+perfmonSz-m.fpsHistory[(j+1)%n])
+		p1 := image.Pt(i*dx, baseline-int(value))
+		p2 := image.Pt((i+1)*dx, baseline-int(history[(j+1)%n]))
 		c.r.DrawLine(p1, p2, cl)
 	}
 }

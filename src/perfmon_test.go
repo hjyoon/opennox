@@ -8,6 +8,7 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/libs/platform"
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client"
@@ -53,6 +54,18 @@ func TestPerfmonRetriesZeroElapsedSample4365DF(t *testing.T) {
 	}
 }
 
+func newPerfmonTestCanvas(t *testing.T, world *server.Server, size image.Point) (*Client, *noximage.Image16) {
+	t.Helper()
+	render := noxrender.NewRender(nil, world)
+	t.Cleanup(render.Part.Free)
+	render.SetData(&noxrender.RenderData{})
+	render.Data().SetRenderBounds(image.Rectangle{Max: size})
+	render.Data().SetRenderClipRect_49F6F0(image.Point{}, size)
+	canvas := noximage.NewImage16(image.Rectangle{Max: size})
+	render.SetPixBuffer(canvas)
+	return &Client{Client: &client.Client{Server: world}, r: NewNoxRender(render)}, canvas
+}
+
 func TestNetworkPerfmonGraphsUseEachClientsHistory(t *testing.T) {
 	oldSize, oldHost := videoCanvasSize(), noxflags.GetGame()&noxflags.GameHost
 	t.Cleanup(func() {
@@ -66,24 +79,14 @@ func TestNetworkPerfmonGraphsUseEachClientsHistory(t *testing.T) {
 	world := server.New(nil, nil, strman.New())
 	t.Cleanup(world.Close)
 	plot := func(packetBytes int, roundTrip time.Duration) *noximage.Image16 {
-		render := noxrender.NewRender(nil, world)
-		t.Cleanup(render.Part.Free)
-		render.SetData(&noxrender.RenderData{})
-		render.Data().SetRenderBounds(image.Rectangle{Max: size})
-		render.Data().SetRenderClipRect_49F6F0(image.Point{}, size)
-		canvas := noximage.NewImage16(image.Rectangle{Max: size})
-		render.SetPixBuffer(canvas)
-		c := &Client{
-			Client: &client.Client{Server: world},
-			r:      NewNoxRender(render),
-			networkDiagnostics: clientNetworkDiagnostics{
-				lastServerDatagramBytes_69B7F4: packetBytes,
-				clientRoundTripTime_85298C:     roundTrip,
-			},
+		c, canvas := newPerfmonTestCanvas(t, world, size)
+		c.networkDiagnostics = clientNetworkDiagnostics{
+			lastServerDatagramBytes_69B7F4: packetBytes,
+			clientRoundTripTime_85298C:     roundTrip,
 		}
 		c.drawBandwidth(c.networkPacketSize())
 		c.drawPing()
-		if render.Data().Clip() {
+		if c.r.Data().Clip() {
 			t.Error("network graphs left clipping enabled")
 		}
 		return canvas
@@ -124,5 +127,71 @@ func TestNetworkPerfmonGraphsUseEachClientsHistory(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestFPSAndProfileGraphsEndAtTheirNewestSample(t *testing.T) {
+	previousSize := videoCanvasSize()
+	t.Cleanup(func() { setVideoCanvasSize(previousSize) })
+	size := image.Pt(640, 480)
+	setVideoCanvasSize(size)
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	c, canvas := newPerfmonTestCanvas(t, world, size)
+	m := &Perfmon{
+		fps:                        18,
+		fpsHistoryIndex_69AD3C:     127,
+		profileHistoryIndex_69B140: 127,
+		clientProfileMillis_69A92C: 3,
+		serverProfileMillis_69A934: 50,
+	}
+	c.drawFPS(m)
+	c.drawProfile(m)
+
+	red := uint16(noxcolor.ToRGBA5551Color(nox_color_red))
+	blue := uint16(noxcolor.ToRGBA5551Color(defaultSkyBlue_85B7D0))
+	for _, sample := range []struct {
+		series    string
+		end       image.Point
+		baselineY int
+		ink       uint16
+	}{
+		{"FPS", image.Pt(635, 12), 30, red},
+		{"client", image.Pt(635, 90), 90, blue},
+		{"server", image.Pt(635, 75), 90, red},
+	} {
+		if got := canvas.Pix[canvas.PixOffset(sample.end.X, sample.end.Y)]; got != sample.ink {
+			t.Errorf("%s latest sample at %v is %#x, want %#x", sample.series, sample.end, got, sample.ink)
+		}
+		for y := sample.baselineY - 30; y <= sample.baselineY; y++ {
+			if canvas.Pix[canvas.PixOffset(636, y)] == sample.ink {
+				t.Errorf("%s repeats the start of the history at x=636 y=%d", sample.series, y)
+				break
+			}
+		}
+	}
+}
+
+func TestPerfmonProfileMeasuresWholeWrappingMilliseconds(t *testing.T) {
+	previous := platform.Get()
+	t.Cleanup(func() { platform.Set(previous) })
+	clock := &platformE2E{}
+	platform.Set(clock)
+	var m Perfmon
+
+	clock.tick(600 * time.Microsecond)
+	stopClient := m.startProfileClient()
+	clock.tick(400 * time.Microsecond)
+	stopClient()
+	if got := m.clientProfileMillis_69A92C; got != 1 {
+		t.Errorf("profile across a millisecond boundary = %dms, want 1ms", got)
+	}
+
+	clock.tick((1<<32 - 2) * time.Millisecond)
+	stopServer := m.startProfileServer()
+	clock.tick(3 * time.Millisecond)
+	stopServer()
+	if got := m.serverProfileMillis_69A934; got != 3 {
+		t.Errorf("profile across a DWORD wrap = %dms, want 3ms", got)
 	}
 }

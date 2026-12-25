@@ -895,7 +895,11 @@ func (s *Server) readServerMapFile_4CF84A(mapPath string, mapCryptKey int) error
 	// Script VM init must be done before map sections are read.
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.
-	s.vmsInitMap()
+	mapScriptFilename := filepath.Base(mapFile.File.File.Name())
+	if s == noxServer {
+		mapScriptFilename = s.currentMapFilename_409B30()
+	}
+	s.vmsInitMap(mapScriptFilename)
 	if err := s.readServerMapSections_4CFCE0(mapFile); err != nil {
 		gameLog.Println("server read map:", err)
 		return err

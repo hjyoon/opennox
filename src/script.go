@@ -19,7 +19,6 @@ import (
 	_ "github.com/opennox/libs/script/eval"
 	_ "github.com/opennox/libs/script/lua"
 
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -79,16 +78,15 @@ func (s *Server) registerScriptAPIs(pref string) {
 }
 
 func (s *Server) vmsMaybeInitMap() {
-	mp := legacy.CurrentMapFilename_409B30()
+	mp := s.currentMapFilename_409B30()
 	ScriptLog.Debug("check map init", "cur", s.VMs.Curmap, "new", mp)
 	if mp == s.VMs.Curmap {
 		return
 	}
-	s.vmsInitMap()
+	s.vmsInitMap(mp)
 }
 
-func (s *Server) vmsInitMap() {
-	mp := legacy.CurrentMapFilename_409B30()
+func (s *Server) vmsInitMap(mp string) {
 	s.VMsShutdown()
 	ScriptLog.Printf("loading script(s) for map %q", mp)
 	s.VMs.Curmap = mp

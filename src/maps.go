@@ -353,7 +353,9 @@ func readMapSectionHeader_4CFD0C(mapFile *cryptfile.CryptFile) (mapSectionHeader
 // readServerMapSections_4CFCE0 decodes registered sections and the older named
 // object records before resolving pending links. GAME.EXE PE32 offset 0xCFCE0.
 func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loadErr error) {
+	mapFile.MapObjectTypeCodes = s.Map.ObjectTypeCodes
 	defer func() {
+		s.Map.ObjectTypeCodes = mapFile.MapObjectTypeCodes
 		if loadErr != nil {
 			closeMapReadStream_4269F0(mapFile)
 		}
@@ -518,6 +520,15 @@ func (c *Client) readClientMapSections_4AC432(mapPath string) error {
 	}
 	defer cryptfile.CloseGlobal_4269F0()
 	mapFile := cryptfile.Global()
+	if noxflags.HasGame(noxflags.GameHost) {
+		// The local host's client skips ObjectTOC and uses the server's indices.
+		if c.srv != nil {
+			mapFile.MapObjectTypeCodes = c.srv.Map.ObjectTypeCodes
+		}
+	} else {
+		mapFile.MapObjectTypeCodes = c.mapObjectTypeCodes
+		defer func() { c.mapObjectTypeCodes = mapFile.MapObjectTypeCodes }()
+	}
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
@@ -657,7 +668,7 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 	}
 	for typeCode, _ := mapFile.ReadU16(); typeCode != 0; typeCode, _ = mapFile.ReadU16() {
 		_, _ = mapFile.ReadAlignedU32()
-		typeIndex := mapObjectTypeIndexForCode_42C2B0(typeCode)
+		typeIndex := legacy.MapObjectTypeIndexOnFile_42C2B0(mapFile, typeCode)
 		objectType := objectWorld.Types.ByInd(typeIndex)
 		if objectType == nil {
 			closeMapReadStream_4269F0(mapFile)

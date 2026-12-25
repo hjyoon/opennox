@@ -5,12 +5,24 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client, world *server.Server) error {
+	switch {
+	case receiving != nil && mapObjectTOCUsesClientTypes_428C75():
+		cf.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, receiving.Things.TypesCnt())
+	case receiving != nil:
+		cf.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, receiving.Server.Types.Count())
+	case world != nil:
+		cf.MapObjectTypeCodes = make(ntype.MapObjectTypeCodes, world.Types.Count())
+	default:
+		cf.MapObjectTypeCodes = nil
+		ResetMapObjectTypeTOC_42BFB0()
+	}
 	count, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -28,17 +40,25 @@ func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client, world *
 		if err := mapSectionTransfer(cf, name[:nameLength]); err != nil {
 			return err
 		}
-		typeIndex := mapObjectTypeIndexByName_428C64(alloc.GoStringS(name[:nameLength]), receiving, world)
-		SetMapObjectTypeCode_42C310(int(uint16(typeIndex)), typeCode)
+		typeIndex := uint16(mapObjectTypeIndexByName_428C64(alloc.GoStringS(name[:nameLength]), receiving, world))
+		if cf.MapObjectTypeCodes != nil {
+			cf.MapObjectTypeCodes[typeIndex] = typeCode
+		} else {
+			SetMapObjectTypeCode_42C310(int(typeIndex), typeCode)
+		}
 	}
 	return nil
+}
+
+func mapObjectTOCUsesClientTypes_428C75() bool {
+	return noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost)
 }
 
 func mapObjectTypeIndexByName_428C64(name string, receiving *client.Client, world *server.Server) int {
 	if receiving == nil && world != nil {
 		return world.Types.IndByID(name)
 	}
-	if noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameHost) {
+	if mapObjectTOCUsesClientTypes_428C75() {
 		if receiving == nil {
 			receiving = GetClient().Cli()
 		}
@@ -48,6 +68,14 @@ func mapObjectTypeIndexByName_428C64(name string, receiving *client.Client, worl
 		return receiving.Server.Types.IndByID(name)
 	}
 	return GetServer().S().Types.IndByID(name)
+}
+
+// MapObjectTypeIndexOnFile_42C2B0 resolves a code in the catalogue for this map.
+func MapObjectTypeIndexOnFile_42C2B0(cf *cryptfile.CryptFile, typeCode uint16) int {
+	if cf != nil && cf.MapObjectTypeCodes != nil {
+		return cf.MapObjectTypeCodes.IndexForCode(typeCode)
+	}
+	return MapObjectTypeIndexForCode_42C2B0(typeCode)
 }
 
 func writeMapObjectTOC(cf *cryptfile.CryptFile, world *server.Server) error {
@@ -98,9 +126,9 @@ func ReadWriteMapObjectTypeTOCInWorld_428B30(cf *cryptfile.CryptFile, receiving 
 	if int16(version) > 1 {
 		return fmt.Errorf("unsupported object table of contents version %d", version)
 	}
-	ResetMapObjectTypeTOC_42BFB0()
 	if cf.ReadOnly() {
 		return readMapObjectTOC(cf, receiving, world)
 	}
+	ResetMapObjectTypeTOC_42BFB0()
 	return writeMapObjectTOC(cf, world)
 }

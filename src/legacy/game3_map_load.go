@@ -94,7 +94,7 @@ func clientMapObjectRuntime(file *cryptfile.CryptFile, receiving Client) clientM
 			return receiving.Cli().Things.TypeByInd(int(typeIndex))
 		},
 		typeIndexForCode: func(typeCode uint16) uint16 {
-			return uint16(MapObjectTypeIndexForCode_42C2B0(typeCode))
+			return uint16(MapObjectTypeIndexOnFile_42C2B0(file, typeCode))
 		},
 		truncatePosition: server.X87TruncateSignedDWORD419A70,
 		attachToWall: func(drawable *client.Drawable, wallX, wallY int32) {

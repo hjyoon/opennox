@@ -8,6 +8,19 @@ type Player interface {
 	PlayerIndex() PlayerInd
 }
 
+// MapObjectTypeCodes maps each catalogue index to its code in a map's ObjectTOC.
+type MapObjectTypeCodes []uint16
+
+// IndexForCode returns the first matching index or zero. GAME.EXE 0042C2B0.
+func (codes MapObjectTypeCodes) IndexForCode(code uint16) int {
+	for index, entry := range codes {
+		if entry == code {
+			return index
+		}
+	}
+	return 0
+}
+
 type Point32 struct {
 	X, Y int32
 }

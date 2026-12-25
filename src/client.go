@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -69,6 +70,7 @@ type Client struct {
 	guiAdv                        guiAdvOptions
 	guiFPS                        guiFPS
 	screenshots                   screenshots
+	mapObjectTypeCodes            ntype.MapObjectTypeCodes
 	tiles                         clientTileData
 	drawableDepths                []worldDrawDepth[*client.Drawable]
 	wallDepths                    []worldDrawDepth[*server.Wall]

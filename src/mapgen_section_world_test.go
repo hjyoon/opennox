@@ -55,6 +55,7 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		copy(nativePath, oldPath)
 	})
 	const objectName = "MapGenSectionObject"
+	const otherObjectName = "DifferentObject"
 	newWorld := func(extraType bool) *server.Server {
 		t.Helper()
 		world := server.New(nil, nil, strman.New())
@@ -65,11 +66,10 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		})
 		world.FreeObjectTypes()
 		if extraType {
-			const extra = "DifferentObject"
-			if err := world.Types.ReadObjectType(&things.Thing{Name: extra}); err != nil {
+			if err := world.Types.ReadObjectType(&things.Thing{Name: otherObjectName}); err != nil {
 				t.Fatal(err)
 			}
-			world.Types.ByID(extra).Xfer = xfer
+			world.Types.ByID(otherObjectName).Xfer = xfer
 		}
 		if err := world.Types.ReadObjectType(&things.Thing{Name: objectName}); err != nil {
 			t.Fatal(err)
@@ -83,28 +83,37 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 	first, second := newWorld(false), newWorld(true)
 	noxServer = &Server{Server: first}
 	mapObjectTypeCodes_6896C0 = make([]uint16, second.Types.Count())
+	setMapObjectTypeCode_42C310(1, 0x4321)
 	var region ntype.MapRegionCorners
-	read := func(world *server.Server, script string) {
+	typeCodes := func(name string) []byte {
+		return append([]byte{1, 0, 1, 0, 7, 0, byte(len(name))}, name...)
+	}
+	read := func(file *cryptfile.CryptFile, world *server.Server, name string, size int) {
 		t.Helper()
-		typeCodes := append([]byte{1, 0, 1, 0, 7, 0, byte(len(objectName))}, objectName...)
-		objectData := []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0}
-		scriptData := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(script))), script...)
-		for _, section := range []struct {
-			name string
-			data []byte
-		}{{"ObjectTOC", typeCodes}, {"ObjectData", objectData}, {"ScriptObject", scriptData}} {
-			file := openPlainMapTestFile(t, section.data)
-			if handled, err := dispatchMapSection_426EA0(file, &region, section.name, uint32(len(section.data)), world, nil); err != nil || !handled {
-				t.Fatalf("%s handled=%v, error=%v", section.name, handled, err)
-			}
+		if handled, err := dispatchMapSection_426EA0(file, &region, name, uint32(size), world, nil); err != nil || !handled {
+			t.Fatalf("%s handled=%v, error=%v", name, handled, err)
 		}
 	}
-	read(first, "first")
-	read(second, "second")
-	for _, test := range []struct {
-		world *server.Server
-		want  string
-	}{{first, "first"}, {second, "second"}} {
+	objectData := []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0}
+	toc := typeCodes(objectName)
+	tests := []struct {
+		world  *server.Server
+		script string
+		file   *cryptfile.CryptFile
+	}{{world: first, script: "first"}, {world: second, script: "second"}}
+	for i := range tests {
+		test := &tests[i]
+		scriptData := append(binary.LittleEndian.AppendUint32([]byte{1, 0}, uint32(len(test.script))), test.script...)
+		payload := append(bytes.Clone(toc), objectData...)
+		test.file = openPlainMapTestFile(t, append(payload, scriptData...))
+		read(test.file, test.world, "ObjectTOC", len(toc))
+	}
+	// A third stream in the second world maps the same code to a different type.
+	otherTOC := typeCodes(otherObjectName)
+	read(openPlainMapTestFile(t, otherTOC), second, "ObjectTOC", len(otherTOC))
+	for _, test := range tests {
+		read(test.file, test.world, "ObjectData", len(objectData))
+		read(test.file, test.world, "ScriptObject", 6+len(test.script))
 		stage := &test.world.MapgenStaging
 		if stage.Objects == nil || stage.Objects.Object.Server() != test.world || test.world.Objs.Alive != 1 {
 			t.Fatal("decoded object was not allocated and staged by its world")
@@ -112,9 +121,12 @@ func TestPrefabMapSectionsStageObjectsAndScriptsInTheirWorld(t *testing.T) {
 		if got := int(stage.Objects.Object.TypeInd); got != test.world.Types.IndByID(objectName) {
 			t.Errorf("staged object type %d is not %s in its world", got, objectName)
 		}
-		if stage.ScriptSize != uint32(len(test.want)) || string(stage.ScriptPayload) != test.want {
-			t.Fatalf("script payload = %q (%d bytes), want %q", stage.ScriptPayload, stage.ScriptSize, test.want)
+		if stage.ScriptSize != uint32(len(test.script)) || string(stage.ScriptPayload) != test.script {
+			t.Fatalf("script payload = %q (%d bytes), want %q", stage.ScriptPayload, stage.ScriptSize, test.script)
 		}
+	}
+	if got := mapObjectTypeCode_42C2E0(1); got != 0x4321 {
+		t.Errorf("legacy type code = %#x after scoped map reads", got)
 	}
 	if contents, err := os.ReadFile(datapath.Data(asm.NCobjName)); err != nil || string(contents) != "active map script" {
 		t.Fatalf("active script file = %q, error = %v", contents, err)

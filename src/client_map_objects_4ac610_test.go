@@ -170,6 +170,8 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 	other := newClientMapObjectTestClient(t, "Filler", mapThing)
 	noxClient, noxServer = other, other.srv
 	mapObjectTypeCodes_6896C0 = make([]uint16, receiving.Things.TypesCnt())
+	fillerIndex := receiving.Things.IndByID("Filler")
+	setMapObjectTypeCode_42C310(fillerIndex, testMapObjectTypeCode)
 	mapPath := writeClientMapObjectTestMap(t, mapThing, testLegacyMapObjectPayload())
 	wantIndex := receiving.Things.IndByID(mapThing)
 	for _, role := range []struct {
@@ -182,13 +184,18 @@ func TestClientMapObjectsUseReceivingClient_4AC610(t *testing.T) {
 		t.Run(role.name, func(t *testing.T) {
 			noxflags.ResetGame()
 			noxflags.SetGame(role.flag)
-			// The second pass acts as a host with the type code already loaded.
+			if role.flag&noxflags.GameHost != 0 {
+				receiving.srv.Map.ObjectTypeCodes = make([]uint16, receiving.Things.TypesCnt())
+				receiving.srv.Map.ObjectTypeCodes[wantIndex] = testMapObjectTypeCode
+				receiving.mapObjectTypeCodes = make([]uint16, receiving.Things.TypesCnt())
+				receiving.mapObjectTypeCodes[fillerIndex] = testMapObjectTypeCode
+			}
 			previous := receiving.Objs.DrawableHead_6D3DC0
 			if err := receiving.readClientMapSections_4AC432(mapPath); err != nil {
 				t.Fatal(err)
 			}
-			if got := mapObjectTypeIndexForCode_42C2B0(testMapObjectTypeCode); got != wantIndex {
-				t.Errorf("map code resolves to %d, want %d", got, wantIndex)
+			if got := mapObjectTypeIndexForCode_42C2B0(testMapObjectTypeCode); got != fillerIndex {
+				t.Errorf("legacy map code resolves to %d, want %d", got, fillerIndex)
 			}
 			dr := receiving.Objs.DrawableHead_6D3DC0
 			if dr == nil || dr == previous || dr.TypeIDVal != uint32(wantIndex) || dr.WorldPosition != image.Pt(72, 98) || dr.NetCode32 != testMapObjectNetCode {

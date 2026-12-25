@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -25,7 +26,7 @@ var (
 	thingsLog                     = log.New("things")
 	noxLoadedThings               *binfile.MemFile
 	imageResources_694868         legacy.ImageResourceTable
-	mapObjectTypeCodes_6896C0     []uint16 // GAME.EXE stores the table length at 006896C4.
+	mapObjectTypeCodes_6896C0     ntype.MapObjectTypeCodes // GAME.EXE stores the table length at 006896C4.
 	mapObjectTypeCodeCount_6896C8 int
 	dumpSpells                    = os.Getenv("NOX_DUMP_SPELLS") == "true"
 )
@@ -303,12 +304,7 @@ func freeMapObjectTypeTOC_42BF80() {
 }
 
 func mapObjectTypeIndexForCode_42C2B0(typeCode uint16) int {
-	for typeIndex, code := range mapObjectTypeCodes_6896C0 {
-		if code == typeCode {
-			return typeIndex
-		}
-	}
-	return 0
+	return mapObjectTypeCodes_6896C0.IndexForCode(typeCode)
 }
 
 func setMapObjectTypeCode_42C310(typeIndex int, typeCode uint16) {

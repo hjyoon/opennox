@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
@@ -59,6 +60,7 @@ const maxRectQueryDepth = 2
 type serverMap struct {
 	Debug            serverMapDebug
 	PendingOwnership PendingMapOwnershipQueue
+	ObjectTypeCodes  ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
 
 	indexSize   int
 	bucketByPos [][]mapIndexBucket
@@ -88,6 +90,7 @@ func (s *serverMap) Init() {
 func (s *serverMap) Free() {
 	s.bucketByPos = nil
 	s.objectIndex = nil
+	s.ObjectTypeCodes = nil
 }
 
 func (s *serverMap) Center() types.Pointf {

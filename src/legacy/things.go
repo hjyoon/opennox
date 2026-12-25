@@ -14,6 +14,7 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -22,7 +23,7 @@ func sub_42BFB0() { ResetMapObjectTypeTOC_42BFB0() }
 
 //export nox_xxx_objectTOCgetTT_42C2B0
 func nox_xxx_objectTOCgetTT_42C2B0(typeCode C.ushort) int32 {
-	return int32(MapObjectTypeIndexForCode_42C2B0(uint16(typeCode)))
+	return int32(MapObjectTypeIndexOnFile_42C2B0(cryptfile.Global(), uint16(typeCode)))
 }
 
 //export sub_42C310

@@ -16,11 +16,12 @@ func TestMapObjectInventoryUsesRecordFile(t *testing.T) {
 		typeCode = 0x5425
 		extent   = 0x12345678
 		marker   = 0xca
+		itemName = "VisibleChild"
 	)
 	active := newMapRecordTestWorld(t, "RoomCue")
 	owner := newMapRecordTestWorld(t, "DoorCue")
 	for _, world := range []*server.Server{active, owner} {
-		world.Types.ByID("VisibleChild").Xfer = Get_nox_xxx_XFerDefault_4F49A0()
+		world.Types.ByID(itemName).Xfer = Get_nox_xxx_XFerDefault_4F49A0()
 	}
 	for _, tc := range []struct {
 		name         string
@@ -46,7 +47,9 @@ func TestMapObjectInventoryUsesRecordFile(t *testing.T) {
 			}
 			obj.StateFrame = 99
 
-			wire := binary.LittleEndian.AppendUint16(nil, version)
+			wire := binary.LittleEndian.AppendUint16([]byte{1, 0, 1, 0}, typeCode)
+			wire = append(append(wire, byte(len(itemName))), itemName...)
+			wire = binary.LittleEndian.AppendUint16(wire, version)
 			wire = binary.LittleEndian.AppendUint16(wire, 64)
 			wire = append(wire, make([]byte, 16)...)          // Extent, script ID, X, Y.
 			wire = append(wire, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0) // Extended record with one item.
@@ -81,14 +84,14 @@ func TestMapObjectInventoryUsesRecordFile(t *testing.T) {
 			GetServer = func() Server { return &objectMapLegacyServer4F4530{srv: active} }
 			previousLookup := MapObjectTypeIndexForCode_42C2B0
 			MapObjectTypeIndexForCode_42C2B0 = func(code uint16) int {
-				if code != typeCode {
-					t.Errorf("type lookup consumed %#x instead of %#x", code, typeCode)
-					return 0
-				}
-				return owner.Types.IndByID("VisibleChild")
+				t.Errorf("inventory code %#x used the legacy table", code)
+				return 0
 			}
 			t.Cleanup(func() { MapObjectTypeIndexForCode_42C2B0 = previousLookup })
 
+			if err := ReadWriteMapObjectTypeTOCInWorld_428B30(cf, nil, owner); err != nil {
+				t.Fatal(err)
+			}
 			status := transfer(cf, obj)
 			item := obj.FirstItem()
 			if tc.childVersion > 60 {

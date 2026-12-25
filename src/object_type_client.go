@@ -33,6 +33,7 @@ func (c *Client) Nox_things_free_44C580() {
 		}
 	})
 	c.Things.Nox_things_free_44C580_B()
+	c.mapObjectTypeCodes = nil
 	c.projectileTrailTypes = projectileTrailTypeCache{}
 	c.cloudParticleTypes = cloudParticleTypes{}
 	c.vortexSourceCache = vortexSourceCache{}

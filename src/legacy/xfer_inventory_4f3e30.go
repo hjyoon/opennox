@@ -107,7 +107,7 @@ func xferInventoryNative4F3E30(
 			return int32(s.Types.IndByID(name))
 		},
 		lookupTOC: func(objectTOC uint16) int32 {
-			return int32(MapObjectTypeIndexForCode_42C2B0(objectTOC))
+			return int32(MapObjectTypeIndexOnFile_42C2B0(cf, objectTOC))
 		},
 		readCRC: func() error {
 			var crc [4]byte

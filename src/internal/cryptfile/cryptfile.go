@@ -7,6 +7,7 @@ import (
 	"io"
 	"math"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
@@ -57,12 +58,13 @@ func OpenFile(path string, accessMode Mode, key int) (*CryptFile, error) {
 }
 
 type CryptFile struct {
-	File     *binfile.Binfile
-	readonly bool      // Read mode at GAME.EXE 00974E38.
-	crcSum   uint32    // GAME.EXE 00689030.
-	noKey    bool      // GAME.EXE 00689034, set when the key is -1.
-	xor      bool      // GAME.EXE 00689038, set by 00426A50.
-	sections []section // GAME.EXE 0068907C records the open section count.
+	File               *binfile.Binfile
+	MapObjectTypeCodes ntype.MapObjectTypeCodes // Table for ObjectData and its nested records.
+	readonly           bool                     // Read mode at GAME.EXE 00974E38.
+	crcSum             uint32                   // GAME.EXE 00689030.
+	noKey              bool                     // GAME.EXE 00689034, set when the key is -1.
+	xor                bool                     // GAME.EXE 00689038, set by 00426A50.
+	sections           []section                // GAME.EXE 0068907C records the open section count.
 }
 
 func (f *CryptFile) ReadOnly() bool {

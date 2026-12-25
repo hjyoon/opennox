@@ -677,6 +677,7 @@ func (s *serverObjTypes) finishObjectType_4E2D68(typ *ObjectType) error {
 
 func (s *Server) FreeObjectTypes() {
 	s.Types.Free()
+	s.Map.ObjectTypeCodes = nil
 }
 
 func (s *serverObjTypes) Free() {

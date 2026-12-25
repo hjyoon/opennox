@@ -226,14 +226,14 @@ func (c *Client) usesLocalHostPacing() bool {
 	return c.hostFramePacing.deadline != 0 && localHostPacingActive()
 }
 
-func joinedClientPacingActive() bool {
+func (c *Client) joinedClientPacingActive() bool {
 	const playing = noxflags.GameClient | noxflags.GameSessionLoopActive
 	return noxflags.GetGame()&(playing|noxflags.GameHost) == playing &&
-		!noxflags.HasEngine(noxflags.EngineNoRendering) && nox_client_isConnected()
+		!noxflags.HasEngine(noxflags.EngineNoRendering) && c.isConnected_43C700()
 }
 
 func (c *Client) usesJoinedFramePacing() bool {
-	return useFrameLimit && c.joinedFrameDeadline != 0 && joinedClientPacingActive()
+	return useFrameLimit && c.joinedFrameDeadline != 0 && c.joinedClientPacingActive()
 }
 
 func (c *Client) prepareFrameLimit() {
@@ -247,7 +247,7 @@ func (c *Client) prepareFrameLimit() {
 			c.srv.ResetFrameClock_416D40()
 		}
 	}
-	if !useFrameLimit || !joinedClientPacingActive() {
+	if !useFrameLimit || !c.joinedClientPacingActive() {
 		c.joinedFrameDeadline = 0
 		c.joinedDrawStarted = 0
 		c.joinedDrawDeadline = time.Time{}
@@ -325,7 +325,7 @@ func (c *Client) waitForJoinedFrame() {
 		if dt <= 0 {
 			return
 		}
-		if !joinedClientPacingActive() || !c.canAdvanceJoinedFrame() {
+		if !c.joinedClientPacingActive() || !c.canAdvanceJoinedFrame() {
 			c.srv.LoopSleep(dt)
 			return
 		}

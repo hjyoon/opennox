@@ -337,9 +337,12 @@ func TestLocalHostFramePacingAllowsTimeForUpload(t *testing.T) {
 func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	c, clock := frameLimitTestClient(t)
 	noxflags.UnsetGame(noxflags.GameHost)
-	previousConnected := legacy.ClientConnectionWord_43C700()
-	t.Cleanup(func() { legacy.SwapClientConnectionWord_69B828(previousConnected) })
-	legacy.SwapClientConnectionWord_69B828(1)
+	previousClient, previousConnected := noxClient, legacy.SwapClientConnectionWord_69B828(1)
+	t.Cleanup(func() {
+		noxClient = previousClient
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
+	})
+	noxClient = c
 
 	c.prepareFrameLimit()
 	first := clock.now + gameFrameInterval
@@ -373,6 +376,45 @@ func TestMainloopFrameLimitJoinedClientKeepsItsDeadline(t *testing.T) {
 	c.prepareFrameLimit()
 	if c.joinedFrameDeadline != 0 {
 		t.Fatal("disconnecting must discard the joined game deadline")
+	}
+}
+
+func TestJoinedFrameLimitUsesItsClientConnection(t *testing.T) {
+	active, clock := frameLimitTestClient(t)
+	noxflags.SetGame(noxflags.GameSessionLoopActive)
+	noxflags.UnsetGame(noxflags.GameHost)
+	previousClient, previousConnected := noxClient, legacy.SwapClientConnectionWord_69B828(1)
+	t.Cleanup(func() {
+		noxClient = previousClient
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
+	})
+	noxClient = active
+	other := &Client{srv: &Server{Server: &server.Server{}}}
+
+	for _, connected := range []bool{true, false} {
+		active.setClientConnected_43C720(connected)
+		other.setClientConnected_43C720(!connected)
+		for _, test := range []struct {
+			name      string
+			client    *Client
+			connected bool
+		}{
+			{"active", active, connected},
+			{"separate", other, !connected},
+		} {
+			test.client.joinedFrameDeadline = clock.now
+			if got := test.client.usesJoinedFramePacing(); got != test.connected {
+				t.Errorf("%s client uses pacing = %t, want %t", test.name, got, test.connected)
+			}
+			var want time.Duration
+			if test.connected {
+				want = clock.now + gameFrameInterval
+			}
+			test.client.prepareFrameLimit()
+			if got := test.client.joinedFrameDeadline; got != want {
+				t.Errorf("%s client deadline = %s, want %s", test.name, got, want)
+			}
+		}
 	}
 }
 

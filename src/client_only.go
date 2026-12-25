@@ -61,7 +61,7 @@ func processClientNetworkFrame_43CCA0() {
 	s := noxServer
 	c := noxClient
 	legacy.ClearTransientRays_49C4B0()
-	if joinedClientPacingActive() {
+	if c.joinedClientPacingActive() {
 		if c.canAdvanceJoinedFrame() {
 			c.Conn.StartQueuedWrites()
 			// Queue staged gameplay input before applying queued server updates.

@@ -11,21 +11,44 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func (s *Server) hasPendingClientMapFlags(flags noxflags.GameFlag) bool {
+	if s == nil || s == noxServer {
+		return noxflags.HasGame(flags)
+	}
+	return s.pendingClientMapFlags.Has(flags)
+}
+
+func (s *Server) markClientMapPending(flags noxflags.GameFlag) {
+	if s == nil || s == noxServer {
+		noxflags.SetGame(flags)
+		return
+	}
+	s.pendingClientMapFlags |= flags
+}
+
+func (s *Server) clearClientMapPending(flags noxflags.GameFlag) {
+	if s == nil || s == noxServer {
+		noxflags.UnsetGame(flags)
+		return
+	}
+	s.pendingClientMapFlags &^= flags
+}
+
 // changeClientMap_43DEB0 advances the map handoff before the gameplay frame.
 // A pending transfer returns false with no error. GAME.EXE PE32 offset 0x3DEB0.
 func (c *Client) changeClientMap_43DEB0() (ready bool, err error) {
 	if c.mapsend.Downloading() {
 		return c.pollMapDownload_4AB609(false)
 	}
-	if noxflags.HasGame(noxflags.GameMapChangePending) {
+	if c.srv.hasPendingClientMapFlags(noxflags.GameMapChangePending) {
 		if err := c.loadAnnouncedClientMap_43DECE(); err != nil {
 			return false, err
 		}
 	}
-	if noxflags.HasGame(noxflags.GameMapDownloadPending) {
+	if c.srv.hasPendingClientMapFlags(noxflags.GameMapDownloadPending) {
 		return c.beginClientMapDownload_4AB5E0()
 	}
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	c.srv.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	return true, nil
 }
 
@@ -65,7 +88,7 @@ func (c *Client) loadAnnouncedClientMap_43DECE() error {
 		if mapStatus&legacy.MapFileReadOnly != 0 && mapStatus&legacy.MapFileCRCMatches == 0 {
 			c.showMapOverwriteWarning_43E05B()
 		} else {
-			noxflags.SetGame(noxflags.GameMapDownloadPending)
+			c.srv.markClientMapPending(noxflags.GameMapDownloadPending)
 		}
 		return nil
 	}
@@ -117,26 +140,26 @@ func (c *Client) completeClientMapLoad_43DF4B() {
 // showMapOverwriteWarning_43E05B asks before replacing a read-only map with a
 // different CRC. GAME.EXE PE32 file offset 0x3E05B.
 func (c *Client) showMapOverwriteWarning_43E05B() {
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	c.srv.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	setInGameHUDHidden_477530(true)
 	legacy.Nox_xxx_gui_43E1A0(1)
 	const sourceFile = "C:\\NoxPost\\src\\Client\\System\\gameloop.c"
 	overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", sourceFile)
 	warningTitle := c.Strings().GetStringInFile("Warning", sourceFile)
 	NewDialogWindow(nil, warningTitle, overwriteMessage, gui.DialogYesButton|gui.DialogNoButton,
-		confirmMapOverwrite_43E230, cancelMapOverwrite_43E200)
+		c.confirmMapOverwrite_43E230, cancelMapOverwrite_43E200)
 }
 
 // confirmMapOverwrite_43E230 grants write access, then starts the transfer.
 // GAME.EXE PE32 file offset 0x3E230.
-func confirmMapOverwrite_43E230() {
+func (c *Client) confirmMapOverwrite_43E230() {
 	setInGameHUDHidden_477530(false)
-	if err := makeMapFilesWritable_43E230(legacy.CurrentMapFilename_409B30); err != nil {
+	if err := makeMapFilesWritable_43E230(c.srv.selectedMapFilename_409B30); err != nil {
 		gameLog.Println("cannot make map files writable:", err)
 		cancelMapOverwrite_43E200()
 		return
 	}
-	noxflags.SetGame(noxflags.GameMapDownloadPending)
+	c.srv.markClientMapPending(noxflags.GameMapDownloadPending)
 	dismissActiveDialog_44A400()
 }
 
@@ -156,7 +179,7 @@ func (c *Client) finishClientMapDownload_4AB6C5(transferErr error) (bool, error)
 	c.mapsend.closeMapDownloadDialog_4CC930()
 	c.mapsend.cancelHTTPMapDownload()
 	if transferErr != nil || !c.mapsend.canLoadDownloadedMap_5B1514 {
-		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		c.srv.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		if transferErr != nil {
 			return false, fmt.Errorf("map download failed: %w", transferErr)
 		}
@@ -188,11 +211,11 @@ func (c *Client) loadDownloadedClientMap_43E011() error {
 		err = c.loadClientMap_4AC2B0(path)
 	}
 	if err != nil {
-		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		c.srv.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		c.MarkDrawableLoadError_4356E0()
 		return fmt.Errorf("load downloaded map: %w", err)
 	}
 	c.completeClientMapLoad_43DF4B()
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	c.srv.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	return nil
 }

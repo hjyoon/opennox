@@ -57,6 +57,9 @@ func TestMapAnnouncementUsesTheReceivingWorld(t *testing.T) {
 		t.Fatalf("separate client's recorded frames = %d (local), %d (announced), want 11 and 12",
 			other.mapChangeFrame_6F9838(), other.srv.mapAnnouncementFrame_40A370())
 	}
+	if noxflags.HasGame(noxflags.GameMapChangePending) || !other.srv.hasPendingClientMapFlags(noxflags.GameMapChangePending) {
+		t.Fatal("map announcement did not mark only its own world pending")
+	}
 	if active.mapChangeFrame_6F9838() != 900 || active.srv.mapAnnouncementFrame_40A370() != 905 {
 		t.Fatal("handling the separate client's map changed the active client's frame gate")
 	}
@@ -69,5 +72,16 @@ func TestMapAnnouncementUsesTheReceivingWorld(t *testing.T) {
 	}
 	if got := other.srv.selectedMapFilename_409B30(); got != mapName {
 		t.Fatalf("equal-frame announcement unexpectedly replaced the map with %q", got)
+	}
+
+	const pendingMapFlags = noxflags.GameMapChangePending | noxflags.GameMapDownloadPending
+	active.srv.markClientMapPending(noxflags.GameMapChangePending)
+	other.srv.markClientMapPending(noxflags.GameMapDownloadPending)
+	other.mapsend.finishDownloadCancellation_4CC86B()
+	if other.srv.hasPendingClientMapFlags(pendingMapFlags) {
+		t.Fatal("separate client still has pending map flags after cancelling its download")
+	}
+	if !noxflags.HasGame(noxflags.GameMapChangePending) || noxflags.HasGame(noxflags.GameMapDownloadPending) {
+		t.Fatal("cancelling a separate client's download changed the active game's map flags")
 	}
 }

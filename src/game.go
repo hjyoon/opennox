@@ -611,7 +611,7 @@ func initGameSession435CC0() error {
 	}
 	legacy.InitDeathFeed_4958F0()
 	setClientConnected_43C720(false)
-	noxflags.SetGame(noxflags.GameMapChangePending)
+	c.srv.markClientMapPending(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if !isDedicatedServer {
 			c.srv.ImportantPackets().ReceiveIncomingPlayer_4DDF60(c.Server, server.HostPlayerIndex, c.srv.sendMOTDToPlayer_4DD140)

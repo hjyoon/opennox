@@ -61,7 +61,8 @@ func TestConfirmMapOverwriteFollowsLiveAnnouncement_43E230(t *testing.T) {
 	}
 
 	legacy.SetCurrentMapFilename_409D70(previousMap + ".map")
-	onConfirm := confirmMapOverwrite_43E230
+	c := &Client{}
+	onConfirm := c.confirmMapOverwrite_43E230
 	legacy.SetCurrentMapFilename_409D70(announcedMap + ".map")
 	onConfirm()
 	for path, want := range expectedWritable {

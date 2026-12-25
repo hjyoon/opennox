@@ -123,6 +123,7 @@ type Server struct {
 	mapFileLoadFailed_74E67C       uint32 // GAME.EXE 004D15F0 marks a failed file load.
 	loadedMapCRC                   uint32
 	announcedMapFrame_5D5350       uint32
+	pendingClientMapFlags          noxflags.GameFlag
 	lastLoadedMapName              [lastLoadedServerMapNameSize]byte
 	lastMapFlagStart_74E688        *server.Object
 	mapPlayerStartType_74E738      uint32

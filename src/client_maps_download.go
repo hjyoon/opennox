@@ -109,7 +109,7 @@ func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address
 // announcement from cache or request its version before resuming play.
 func (c *clientMapDownload) retireSupersededHTTPMapDownload() bool {
 	transfer := c.httpTransfer
-	if transfer == nil || !noxflags.HasGame(noxflags.GameMapChangePending) ||
+	if transfer == nil || !c.owner.hasPendingClientMapFlags(noxflags.GameMapChangePending) ||
 		transfer.request == c.currentHTTPMapRequest() {
 		return false
 	}
@@ -119,7 +119,7 @@ func (c *clientMapDownload) retireSupersededHTTPMapDownload() bool {
 	legacy.Nox_xxx_gui_43E1A0(0)
 	c.setDownloadInProgress_4AB560(false)
 	c.setCanLoadDownloadedMap_4AB570(false)
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
+	c.owner.clearClientMapPending(noxflags.GameMapDownloadPending)
 	return true
 }
 
@@ -333,7 +333,7 @@ func (c *clientMapDownload) Cancel() {
 func (c *clientMapDownload) finishDownloadCancellation_4CC86B() {
 	c.setDownloadInProgress_4AB560(false)
 	c.setCanLoadDownloadedMap_4AB570(false)
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	c.owner.clearClientMapPending(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 }
 
 // closeMapDownloadDialog_4CC930 destroys the dialog and clears its owner.

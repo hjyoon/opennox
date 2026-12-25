@@ -702,7 +702,7 @@ func mainloopReset() error {
 	}
 	noxflags.UnsetGame(noxflags.GameSessionLoopActive)
 	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameIndividualLadder | noxflags.GameClanLadder)
-	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
+	noxServer.clearClientMapPending(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	serviceAudioDuringBlockingWork_43F140(300)
 	legacy.QueueMusicStop_43D990()
 	_ = noxServer.recordReplaySessionEnd_4D39B0()
@@ -1017,7 +1017,7 @@ func handleGameConnectionFailure_401822(err error) {
 			log.Printf("handleGameConnectionFailure_401822 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
+	noxServer.clearClientMapPending(noxflags.GameMapDownloadPending)
 	gameConnectionAccepted_4017F5 = false
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxServer.closeServerSession_4D3200()
@@ -1093,7 +1093,7 @@ func enterConnectedGameplay_4017F5() error {
 	if !noxflags.HasGame(noxflags.GameClient) {
 		noxClient.SetDrawFunc(nil)
 	} else {
-		if !noxflags.HasGame(noxflags.GameMapDownloadPending) {
+		if !noxServer.hasPendingClientMapFlags(noxflags.GameMapDownloadPending) {
 			if mode := noxClient.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
 				mode.X = noxDefaultWidth
 				mode.Y = noxDefaultHeight

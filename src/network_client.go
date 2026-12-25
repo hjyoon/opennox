@@ -61,7 +61,7 @@ func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
 			legacy.RequestWOLPlayerLadders_41D6C0()
 		}
 	}
-	noxflags.SetGame(noxflags.GameMapChangePending)
+	c.srv.markClientMapPending(noxflags.GameMapChangePending)
 	c.setMapChangeFrame_6F9838(c.srv.Frame()) // GAME.EXE 00491A70 saves the local frame.
 	setClientConnected_43C720(false)
 	legacy.DismissClientGameHelp_49C7A0()

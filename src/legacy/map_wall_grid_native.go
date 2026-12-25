@@ -35,26 +35,26 @@ type mapWallFrame struct {
 }
 
 func writeMapWallFrame(region *ntype.MapRegionCorners, world *server.Server) mapWallFrame {
-	bounds := mapWallBounds_689580()
+	bounds := mapWallBoundsInWorld_689580(world)
 	if region != nil {
 		regionBounds := MapRegionBoundsForCorners_428170(region)
-		bounds.minColumn = regionBounds.Min.X / wall.GridStep
-		bounds.maxColumn = regionBounds.Max.X / wall.GridStep
-		bounds.minRow = regionBounds.Min.Y / wall.GridStep
-		bounds.maxRow = regionBounds.Max.Y / wall.GridStep
+		bounds.MinColumn = regionBounds.Min.X / wall.GridStep
+		bounds.MaxColumn = regionBounds.Max.X / wall.GridStep
+		bounds.MinRow = regionBounds.Min.Y / wall.GridStep
+		bounds.MaxRow = regionBounds.Max.Y / wall.GridStep
 	} else {
-		bounds.minRow, bounds.minColumn = server.WallGridSize, server.WallGridSize
-		bounds.maxRow, bounds.maxColumn = 0, 0
+		bounds.MinRow, bounds.MinColumn = server.WallGridSize, server.WallGridSize
+		bounds.MaxRow, bounds.MaxColumn = 0, 0
 		mapWallSectionWorld(world).Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
 			includeWallInMapBounds_42A0F0(wallTile, bounds)
 			return true
 		})
 	}
 	return mapWallFrame{
-		x:      bounds.minColumn,
-		y:      bounds.minRow,
-		width:  bounds.maxColumn - bounds.minColumn + 1,
-		height: bounds.maxRow - bounds.minRow + 1,
+		x:      bounds.MinColumn,
+		y:      bounds.MinRow,
+		width:  bounds.MaxColumn - bounds.MinColumn + 1,
+		height: bounds.MaxRow - bounds.MinRow + 1,
 	}
 }
 
@@ -72,18 +72,18 @@ type mapWallGridStream interface {
 
 func mapWallFrameIO(cf mapWallFrameStream, region *ntype.MapRegionCorners, sparse bool, world *server.Server) (frame mapWallFrame, offsetX, offsetY int32, err error) {
 	reading := cf.ReadOnly()
-	bounds := mapWallBounds_689580()
-	previousColumn, previousRow := bounds.minColumn, bounds.minRow
+	bounds := mapWallBoundsInWorld_689580(world)
+	previousColumn, previousRow := bounds.MinColumn, bounds.MinRow
 	if !reading {
 		frame = writeMapWallFrame(region, world)
 	}
 	// GAME.EXE 00429C92 and 0042A256 transfer the live column and row
 	// before transferring the two local dimensions.
-	for _, field := range [...]*int32{&bounds.minColumn, &bounds.minRow, &frame.width, &frame.height} {
+	for _, field := range [...]*int32{&bounds.MinColumn, &bounds.MinRow, &frame.width, &frame.height} {
 		raw, err := cf.ReadWriteU32(uint32(*field))
 		if err != nil {
 			if reading {
-				bounds.minColumn, bounds.minRow = previousColumn, previousRow
+				bounds.MinColumn, bounds.MinRow = previousColumn, previousRow
 			}
 			return frame, 0, 0, err
 		}
@@ -95,27 +95,26 @@ func mapWallFrameIO(cf mapWallFrameStream, region *ntype.MapRegionCorners, spars
 		regionBounds := MapRegionBoundsForCorners_428170(region)
 		column, row := regionBounds.Min.X/wall.GridStep, regionBounds.Min.Y/wall.GridStep
 		if sparse {
-			offsetX, offsetY = column-bounds.minColumn, row-bounds.minRow
+			offsetX, offsetY = column-bounds.MinColumn, row-bounds.MinRow
 		}
-		bounds.minColumn, bounds.minRow = column, row
+		bounds.MinColumn, bounds.MinRow = column, row
 	}
-	frame.x, frame.y = bounds.minColumn, bounds.minRow
+	frame.x, frame.y = bounds.MinColumn, bounds.MinRow
 	return frame, offsetX, offsetY, nil
 }
 
-func mapWallReadPosition(x, y int32, sparse bool) image.Point {
+func mapWallReadPosition(x, y int32, sparse bool, bounds *mapWallBoundsPE32) image.Point {
 	if !sparse {
-		bounds := mapWallBounds_689580()
-		x += bounds.minColumn
-		y += bounds.minRow
+		x += bounds.MinColumn
+		y += bounds.MinRow
 	}
 	return image.Pt(int(x), int(y))
 }
 
-func mapWallForRead(x, y int32, direction byte, mergeDirections, sparse bool, world *server.Server) *server.Wall {
+func mapWallForRead(x, y int32, direction byte, mergeDirections, sparse bool, world *server.Server, bounds *mapWallBoundsPE32) *server.Wall {
 	// GAME.EXE 00429F82 and 0042A4AC select the destination for each wall.
 	staged := noxflags.HasGame(noxflags.GameMapGeneration)
-	pos := mapWallReadPosition(x, y, sparse)
+	pos := mapWallReadPosition(x, y, sparse, bounds)
 	var wallTile *server.Wall
 	if staged {
 		if node := mapStageWallInWorld_504290(int8(pos.X), int8(pos.Y), world); node != nil {
@@ -126,7 +125,7 @@ func mapWallForRead(x, y int32, direction byte, mergeDirections, sparse bool, wo
 		wallTile = grid.GetWallAtGrid(pos)
 		if wallTile == nil {
 			// The dense reader reloads the origin before creating a missing wall.
-			wallTile = grid.CreateAtGrid(mapWallReadPosition(x, y, sparse))
+			wallTile = grid.CreateAtGrid(mapWallReadPosition(x, y, sparse, bounds))
 		} else if mergeDirections {
 			direction = WallMergeDirections(wallTile.Direction, direction)
 		}
@@ -151,10 +150,10 @@ func applyLegacyWallVariation_42A650(wallTile *server.Wall, world *server.Server
 	return true
 }
 
-func readMapWall(cf mapWallGridStream, x, y int32, packedDirection byte, version int16, mergeDirections, sparse bool, world *server.Server) (err error) {
-	wallTile := mapWallForRead(x, y, packedDirection&0x7f, mergeDirections, sparse, world)
+func readMapWall(cf mapWallGridStream, x, y int32, packedDirection byte, version int16, mergeDirections, sparse bool, world *server.Server, bounds *mapWallBoundsPE32) (err error) {
+	wallTile := mapWallForRead(x, y, packedDirection&0x7f, mergeDirections, sparse, world, bounds)
 	if wallTile == nil {
-		pos := mapWallReadPosition(x, y, sparse)
+		pos := mapWallReadPosition(x, y, sparse, bounds)
 		return fmt.Errorf("create map wall at (%d, %d)", pos.X, pos.Y)
 	}
 	if packedDirection&0x80 != 0 {
@@ -268,6 +267,7 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 	if err != nil {
 		return err
 	}
+	bounds := mapWallBoundsInWorld_689580(world)
 	if cf.ReadOnly() {
 		if sparse {
 			for {
@@ -284,7 +284,7 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 					return err
 				}
 				x, y = byte(int32(x)+offsetX), byte(int32(y)+offsetY)
-				if err := readMapWall(cf, int32(x), int32(y), packedDirection, version, mergeDirections, true, world); err != nil {
+				if err := readMapWall(cf, int32(x), int32(y), packedDirection, version, mergeDirections, true, world, bounds); err != nil {
 					return err
 				}
 			}
@@ -299,7 +299,7 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 					return err
 				}
 				if packedDirection != 0xff {
-					if err := readMapWall(cf, x, y, packedDirection, version, mergeDirections, false, world); err != nil {
+					if err := readMapWall(cf, x, y, packedDirection, version, mergeDirections, false, world, bounds); err != nil {
 						return err
 					}
 				}
@@ -310,11 +310,10 @@ func mapWallGridIO(cf mapWallGridStream, region *ntype.MapRegionCorners, version
 
 	grid := &mapWallSectionWorld(world).Walls
 	magicWallTileIndex := mapMagicWallTileIndex_689590(world)
-	bounds := mapWallBounds_689580()
 	// GAME.EXE 00429E61 and 0042A3E4 add the fixed dimensions to the
 	// current origin when checking the next cell and when starting each row.
-	for y := bounds.minRow; y <= bounds.minRow+frame.height; y++ {
-		for x := bounds.minColumn; x <= bounds.minColumn+frame.width; x++ {
+	for y := bounds.MinRow; y <= bounds.MinRow+frame.height; y++ {
+		for x := bounds.MinColumn; x <= bounds.MinColumn+frame.width; x++ {
 			wallTile := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
 			if sparse && (wallTile == nil || wallTile.TileIndex == *magicWallTileIndex) {
 				continue
@@ -360,9 +359,9 @@ func transferMapWallGrid(cf mapWallGridStream, region *ntype.MapRegionCorners, w
 	if *magicWallTileIndex == 0 {
 		*magicWallTileIndex = byte(mapWallSectionWorld(world).Walls.DefIndByName("MagicWallSystemUseOnly"))
 	}
-	tagged := mapTaggedWallCounters_68956C()
-	tagged.nextSecretID = 0
-	tagged.nextBreakableID = 0
+	tagged := mapTaggedWallCountersInWorld_68956C(world)
+	tagged.NextSecretID = 0
+	tagged.NextBreakableID = 0
 	version, err := cf.ReadWriteU16(7)
 	if err != nil {
 		return err

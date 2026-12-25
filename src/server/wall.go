@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/libs/wall"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -41,6 +42,9 @@ type serverWalls struct {
 
 	breakableList *BreakableWall
 	secretList    *SecretWall
+
+	MapBounds         ntype.MapWallGridBounds
+	MapTaggedCounters ntype.MapTaggedWallCounters
 
 	// MapMagicTileIndex_689590 caches the tile omitted by sparse map saves.
 	MapMagicTileIndex_689590 byte

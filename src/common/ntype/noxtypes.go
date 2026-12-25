@@ -35,6 +35,26 @@ type MapWallGridOrigin struct {
 	Row    uint32 // PE32 +0x04.
 }
 
+// MapWallGridBounds carries the live wall section bounds at GAME.EXE 00689580.
+type MapWallGridBounds struct {
+	MaxColumn int32 // PE32 +0x00.
+	MinColumn int32 // PE32 +0x04.
+	MaxRow    int32 // PE32 +0x08.
+	MinRow    int32 // PE32 +0x0C.
+}
+
+// MapTaggedWallCounters mirrors the tagged wall transfer state at GAME.EXE 0068956C.
+type MapTaggedWallCounters struct {
+	WindowCount     uint16 // PE32 +0x00.
+	_               uint16
+	BreakableCount  uint16 // PE32 +0x04.
+	_               uint16
+	NextBreakableID uint32 // PE32 +0x08.
+	SecretCount     uint16 // PE32 +0x0C.
+	_               uint16
+	NextSecretID    uint32 // PE32 +0x10.
+}
+
 // MapRegionCorners is the region passed to GAME.EXE 00428170 and 004280E0.
 type MapRegionCorners struct {
 	North Point32 // PE32 +0x00.

@@ -82,38 +82,40 @@ func WallMergeDirections(firstDirection, secondDirection byte) byte {
 	return memmap.Uint8(0x587000, 71276+13*uintptr(firstDirection)+uintptr(secondDirection))
 }
 
-type mapWallBoundsPE32 struct {
-	maxColumn int32 // GAME.EXE 00689580.
-	minColumn int32 // GAME.EXE 00689584.
-	maxRow    int32 // GAME.EXE 00689588.
-	minRow    int32 // GAME.EXE 0068958C.
-}
+type mapWallBoundsPE32 = ntype.MapWallGridBounds
 
 var (
 	_ [16]byte = [unsafe.Sizeof(mapWallBoundsPE32{})]byte{}
-	_ [4]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.minColumn)]byte{}
-	_ [8]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.maxRow)]byte{}
-	_ [12]byte = [unsafe.Offsetof(mapWallBoundsPE32{}.minRow)]byte{}
+	_ [4]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.MinColumn)]byte{}
+	_ [8]byte  = [unsafe.Offsetof(mapWallBoundsPE32{}.MaxRow)]byte{}
+	_ [12]byte = [unsafe.Offsetof(mapWallBoundsPE32{}.MinRow)]byte{}
 )
 
 func mapWallBounds_689580() *mapWallBoundsPE32 {
 	return memmap.PtrT[mapWallBoundsPE32](0x5D4594, 0x689580-0x5D4594)
 }
 
+func mapWallBoundsInWorld_689580(world *server.Server) *mapWallBoundsPE32 {
+	if usesSharedMapState(world) {
+		return mapWallBounds_689580()
+	}
+	return &world.Walls.MapBounds
+}
+
 func includeWallInMapBounds_42A0F0(wallTile *server.Wall, bounds *mapWallBoundsPE32) int32 {
-	if column := int32(wallTile.GridX); column < bounds.minColumn {
-		bounds.minColumn = column
+	if column := int32(wallTile.GridX); column < bounds.MinColumn {
+		bounds.MinColumn = column
 	}
 	// GAME.EXE 0042A111 reloads the wall coordinate after updating the minimum.
-	if column := int32(wallTile.GridX); column > bounds.maxColumn {
-		bounds.maxColumn = column
+	if column := int32(wallTile.GridX); column > bounds.MaxColumn {
+		bounds.MaxColumn = column
 	}
-	if row := int32(wallTile.GridY); row < bounds.minRow {
-		bounds.minRow = row
+	if row := int32(wallTile.GridY); row < bounds.MinRow {
+		bounds.MinRow = row
 	}
 	row := int32(wallTile.GridY)
-	if row > bounds.maxRow {
-		bounds.maxRow = row
+	if row > bounds.MaxRow {
+		bounds.MaxRow = row
 	}
 	return row
 }

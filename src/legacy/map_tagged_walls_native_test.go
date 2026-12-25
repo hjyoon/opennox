@@ -25,7 +25,7 @@ func TestMapTaggedWallsUseTheOwningWorldOrigin(t *testing.T) {
 	owner := newMapgenTestWallGrid(t)
 	active := newMapgenTestWallGrid(t)
 	flags, previousOrigin := noxflags.GetGame(), *mapWallGridOrigin_426A70()
-	count := mapWindowWalls.countField()
+	count := mapWindowWalls.countField(nil)
 	previousCount := *count
 	t.Cleanup(func() {
 		noxflags.ResetGame()
@@ -78,7 +78,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		t.Cleanup(func() { *field = old })
 	}
 	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
-		field := section.countField()
+		field := section.countField(nil)
 		old := *field
 		t.Cleanup(func() { *field = old })
 	}
@@ -167,7 +167,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	truncated = encode(1, 9, 12)
 	binary.LittleEndian.PutUint16(truncated[2:4], 2)
 	if err := readSection(mapBreakableWalls, truncated); err == nil || center.WallFlags.Has(wall.FlagBreakable) ||
-		srv.Walls.FirstBreakable() != nil || mapTaggedWallCounters_68956C().nextBreakableID != 0 {
+		srv.Walls.FirstBreakable() != nil || mapTaggedWallCounters_68956C().NextBreakableID != 0 {
 		t.Fatalf("truncated breakable section changed a wall or registered a breakable: %v", err)
 	}
 	read(mapBreakableWalls, encode(1, 9, 12))
@@ -182,7 +182,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	truncated = append(bytes.Clone(secretV1), 8)
 	binary.LittleEndian.PutUint16(truncated[2:4], 2)
 	if err := readSection(mapSecretWalls, truncated); err == nil || center.Secret() != nil ||
-		*secretHead != savedHead || mapTaggedWallCounters_68956C().nextSecretID != 0 {
+		*secretHead != savedHead || mapTaggedWallCounters_68956C().NextSecretID != 0 {
 		t.Fatalf("truncated secret section changed a wall or registered a secret: %v", err)
 	}
 	read(mapSecretWalls, append(secretV1, 8))
@@ -235,7 +235,7 @@ func TestMapTaggedWallsNativeNonPositiveCountLeavesRecordBytes(t *testing.T) {
 	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
 		for _, count := range []uint16{0, 0x8000, 0xffff} {
 			t.Run(fmt.Sprintf("%s/%#x", section.flag, count), func(t *testing.T) {
-				slot := section.countField()
+				slot := section.countField(nil)
 				previous := *slot
 				t.Cleanup(func() { *slot = previous })
 

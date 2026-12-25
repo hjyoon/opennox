@@ -119,7 +119,7 @@ func TestWallMapFrameReadErrorPreservesOrigin(t *testing.T) {
 	bounds := mapWallBounds_689580()
 	saved := *bounds
 	t.Cleanup(func() { *bounds = saved })
-	before := mapWallBoundsPE32{minColumn: 41, minRow: 43, maxColumn: 79, maxRow: 83}
+	before := mapWallBoundsPE32{MinColumn: 41, MinRow: 43, MaxColumn: 79, MaxRow: 83}
 	*bounds = before
 
 	calls := 0

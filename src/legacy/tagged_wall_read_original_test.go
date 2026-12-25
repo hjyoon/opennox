@@ -131,7 +131,7 @@ func TestTaggedWallReadStateAgainstOriginal(t *testing.T) {
 			mapStaging.wallHead, *secretHead = nil, nil
 			noxflags.UnsetGame(noxflags.GameMapGeneration)
 			SetMapWallOrigin_426A80(2, 2)
-			counters.nextBreakableID, counters.nextSecretID = 0x10001, 0xffff
+			counters.NextBreakableID, counters.NextSecretID = 0x10001, 0xffff
 			countWord := memmap.PtrUint32(0x5D4594, sample.CountAddress-0x5D4594)
 			*countWord = 0xafed1234
 
@@ -176,7 +176,7 @@ func TestTaggedWallReadStateAgainstOriginal(t *testing.T) {
 						noxflags.SetGame(noxflags.GameMapGeneration)
 					}
 					if sample.Count != nil {
-						*section.countField() = *sample.Count
+						*section.countField(nil) = *sample.Count
 					}
 				}
 				positions++
@@ -213,7 +213,7 @@ func TestTaggedWallReadStateAgainstOriginal(t *testing.T) {
 				want, _ := json.Marshal(sample.Walls)
 				t.Errorf("loaded walls %s, registered %v, want walls %s, registered %v", detail, registered, want, sample.Registered)
 			}
-			if ids := [2]uint32{counters.nextBreakableID, counters.nextSecretID}; ids != sample.NextIDs || *countWord != sample.CountWord ||
+			if ids := [2]uint32{counters.NextBreakableID, counters.NextSecretID}; ids != sample.NextIDs || *countWord != sample.CountWord ||
 				!slices.Equal(stream.transferSizes, sample.TransferSizes) {
 				t.Errorf("wall reads %v, count %#x, IDs %v, want reads %v, count %#x, IDs %v",
 					stream.transferSizes, *countWord, ids, sample.TransferSizes, sample.CountWord, sample.NextIDs)

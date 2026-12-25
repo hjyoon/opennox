@@ -130,7 +130,7 @@ func TestWallMapReaderStateAgainstOriginal(t *testing.T) {
 				if change := sample.Change; change != nil && change.At == at {
 					switch change.Field {
 					case "column":
-						bounds.minColumn = change.Value
+						bounds.MinColumn = change.Value
 					case "merge":
 						*merge = uint32(change.Value)
 					case "stage":

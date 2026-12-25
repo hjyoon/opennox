@@ -35,24 +35,15 @@ const (
 	mapSecretWallNextIDOffset_68957C    = 0x68957C - 0x5D4594
 )
 
-type mapTaggedWallCountersPE32 struct {
-	windowCount     uint16 // GAME.EXE 0068956C.
-	_               uint16
-	breakableCount  uint16 // GAME.EXE 00689570.
-	_               uint16
-	nextBreakableID uint32 // GAME.EXE 00689574.
-	secretCount     uint16 // GAME.EXE 00689578.
-	_               uint16
-	nextSecretID    uint32 // GAME.EXE 0068957C.
-}
+type mapTaggedWallCountersPE32 = ntype.MapTaggedWallCounters
 
 var (
 	_ [20]byte = [unsafe.Sizeof(mapTaggedWallCountersPE32{})]byte{}
-	_ [0]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.windowCount)]byte{}
-	_ [4]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.breakableCount)]byte{}
-	_ [8]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.nextBreakableID)]byte{}
-	_ [12]byte = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.secretCount)]byte{}
-	_ [16]byte = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.nextSecretID)]byte{}
+	_ [0]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.WindowCount)]byte{}
+	_ [4]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.BreakableCount)]byte{}
+	_ [8]byte  = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.NextBreakableID)]byte{}
+	_ [12]byte = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.SecretCount)]byte{}
+	_ [16]byte = [unsafe.Offsetof(mapTaggedWallCountersPE32{}.NextSecretID)]byte{}
 )
 
 var (
@@ -65,15 +56,22 @@ func mapTaggedWallCounters_68956C() *mapTaggedWallCountersPE32 {
 	return memmap.PtrT[mapTaggedWallCountersPE32](0x5D4594, mapTaggedWallCountersOffset_68956C)
 }
 
-func (section mapTaggedWallSection) countField() *uint16 {
-	counters := mapTaggedWallCounters_68956C()
+func mapTaggedWallCountersInWorld_68956C(world *server.Server) *mapTaggedWallCountersPE32 {
+	if usesSharedMapState(world) {
+		return mapTaggedWallCounters_68956C()
+	}
+	return &world.Walls.MapTaggedCounters
+}
+
+func (section mapTaggedWallSection) countField(world *server.Server) *uint16 {
+	counters := mapTaggedWallCountersInWorld_68956C(world)
 	switch section.flag {
 	case wall.FlagWindow:
-		return &counters.windowCount
+		return &counters.WindowCount
 	case wall.FlagBreakable:
-		return &counters.breakableCount
+		return &counters.BreakableCount
 	case wall.FlagSecret:
-		return &counters.secretCount
+		return &counters.SecretCount
 	default:
 		panic("invalid tagged wall section")
 	}
@@ -173,9 +171,9 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 		}
 	case wall.FlagBreakable:
 		w.WallFlags |= wall.FlagBreakable
-		counters := mapTaggedWallCounters_68956C()
-		w.ReplicationID = uint16(counters.nextBreakableID)
-		counters.nextBreakableID++
+		counters := mapTaggedWallCountersInWorld_68956C(world)
+		w.ReplicationID = uint16(counters.NextBreakableID)
+		counters.NextBreakableID++
 		if !temporary {
 			mapWallSectionWorld(world).Walls.AddBreakable(w)
 		}
@@ -196,9 +194,9 @@ func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSe
 			DwellFramesRemaining:   record.secret.dwellFramesRemaining,
 			OpenStateRecipientMask: record.secret.openStateRecipientMask,
 		}
-		counters := mapTaggedWallCounters_68956C()
-		w.AttachSecret(secret, uint16(counters.nextSecretID))
-		counters.nextSecretID++
+		counters := mapTaggedWallCountersInWorld_68956C(world)
+		w.AttachSecret(secret, uint16(counters.NextSecretID))
+		counters.NextSecretID++
 		if secret.State == 0 {
 			if secret.Flags&server.SecretWallFlagDefaultOpen != 0 {
 				secret.State, secret.SlideProgress, secret.OpenStateRecipientMask = server.SecretWallOpen, server.SecretWallFullyOpenProgress, ^uint32(0)
@@ -222,7 +220,7 @@ func readMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, 
 	if err != nil {
 		return err
 	}
-	countField := section.countField()
+	countField := section.countField(world)
 	*countField = encodedCount
 	// All three original sections enter the loop only for a positive signed WORD.
 	count := int(int16(encodedCount))
@@ -307,7 +305,7 @@ func writeMapTaggedWallRecord(cf mapTaggedWallStream, w *server.Wall, section ma
 
 func writeMapTaggedWalls(cf mapTaggedWallStream, region *ntype.MapRegionCorners, section mapTaggedWallSection, world *server.Server) error {
 	walls := &mapWallSectionWorld(world).Walls
-	count := section.countField()
+	count := section.countField(world)
 	previousCount := *count
 	*count = 0
 	var writeErr error

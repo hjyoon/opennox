@@ -29,10 +29,10 @@ func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
 
 //export nox_xxx_wallBreakableCounterClear_429520
 func nox_xxx_wallBreakableCounterClear_429520() {
-	mapTaggedWallCounters_68956C().nextBreakableID = 0
+	mapTaggedWallCounters_68956C().NextBreakableID = 0
 }
 
 //export nox_xxx_wallSecretCounterClear_4297B0
 func nox_xxx_wallSecretCounterClear_4297B0() {
-	mapTaggedWallCounters_68956C().nextSecretID = 0
+	mapTaggedWallCounters_68956C().NextSecretID = 0
 }

@@ -79,10 +79,10 @@ func TestWallMapWriteScanAgainstOriginal(t *testing.T) {
 			}
 			changeOrigin := func() {
 				if sample.Column != nil {
-					bounds.minColumn = *sample.Column
+					bounds.MinColumn = *sample.Column
 				}
 				if sample.Row != nil {
-					bounds.minRow = *sample.Row
+					bounds.MinRow = *sample.Row
 				}
 				if sample.AddWall != nil {
 					placeWall(*sample.AddWall)

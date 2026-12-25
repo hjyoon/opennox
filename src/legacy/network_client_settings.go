@@ -108,8 +108,19 @@ func applyGameSettings_48F2B7(data []byte) {
 }
 
 // receiveGameSettingsDetails_48F468 handles MSG_GAME_SETTINGS_2 at PE32 file offset 0x8F468.
-func receiveGameSettingsDetails_48F468(data []byte) {
+func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	if noxflags.HasGame(noxflags.GameHost) {
+		return
+	}
+	wireSpells := data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsWeaponMaskOffset]
+	var mask server.SpellAllowanceMask
+	for i := range mask.Words {
+		mask.Words[i] = binary.LittleEndian.Uint32(wireSpells[i*4:])
+	}
+	if world != activeGameSettingsWorld() {
+		if world != nil {
+			world.Spells.ApplyAllowanceMask(&mask)
+		}
 		return
 	}
 	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
@@ -126,11 +137,10 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	if !bytes.Equal(previousSettings[server.SettingsSpellMaskOffset:server.SettingsModeFlagsOffset], wireMasks) {
 		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
-	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset],
-		data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsWeaponMaskOffset])
-	maskOffset := gameSettingsRecordOffset_416590(server.GameSettingsLiveRecordIndex) + server.SettingsSpellMaskOffset
-	mask := memmap.PtrT[server.SpellAllowanceMask](0x5D4594, maskOffset)
-	GetServer().S().Spells.ApplyAllowanceMask(mask)
+	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset], wireSpells)
+	if world != nil {
+		world.Spells.ApplyAllowanceMask(&mask)
+	}
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
 	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
@@ -180,19 +190,26 @@ func receiveServerGUISettings_48F576(data []byte) {
 	refreshServerOptionsFromRecord_459C30()
 }
 
-// dispatchClientSettingsPacket handles the settings cases of GAME.EXE 0048EA70.
 func dispatchClientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
+	return DispatchClientSettingsPacketInWorld_48EA70(activeGameSettingsWorld(), op, data)
+}
+
+// DispatchClientSettingsPacketInWorld_48EA70 routes the game settings packets
+// to their receiving world. The settings window belongs to the active world.
+func DispatchClientSettingsPacketInWorld_48EA70(world *server.Server, op netmsg.Op, data []byte) (int, bool) {
 	switch op {
 	case netmsg.MSG_GAME_SETTINGS:
-		return ReceiveGameSettingsInWorld_48F297(activeGameSettingsWorld(), data), true
+		return ReceiveGameSettingsInWorld_48F297(world, data), true
 	case netmsg.MSG_GAME_SETTINGS_2:
 		if len(data) >= server.GameSettingsDetailsPacketSize {
-			receiveGameSettingsDetails_48F468(data)
+			receiveGameSettingsDetails_48F468(world, data)
 			return server.GameSettingsDetailsPacketSize, true
 		}
 	case netmsg.MSG_UPDATE_GUI_GAME_SETTINGS:
 		if len(data) >= server.ServerGUISettingsPacketSize {
-			receiveServerGUISettings_48F576(data)
+			if world == activeGameSettingsWorld() {
+				receiveServerGUISettings_48F576(data)
+			}
 			return server.ServerGUISettingsPacketSize, true
 		}
 	default:

@@ -84,6 +84,20 @@
       "purpose": "unsigned 64-bit remainder used to wrap the timestamp sample cursor modulo sixty"
     },
     {
+      "name": "currentMapFilename_409B30",
+      "address": "0x00409B30",
+      "size": 6,
+      "sha256": "4571954cc3d1e2897382048dda5a1779de4958f0c17541ce3c61b7f7e7dd03cd",
+      "purpose": "Returns the fixed map filename buffer at 0084EAC0."
+    },
+    {
+      "name": "currentMapName_409B40",
+      "address": "0x00409B40",
+      "size": 6,
+      "sha256": "f1bf19506c2583e3d93bf4fc7acdb0c47dd9ac6c6a04ceaa973a1075b5646300",
+      "purpose": "Returns the fixed map stem buffer at 0085B420."
+    },
+    {
       "name": "currentMapFilePath_409B90",
       "address": "0x00409B90",
       "size": 214,
@@ -96,6 +110,13 @@
       "size": 241,
       "sha256": "f59140fa697cb08c42aa169c59ef6bba72da0fa76c64f7795316d9c552c41113",
       "purpose": "Rebuilds the current map path with the NXZ suffix immediately before changing archive permissions. PE32 file offset 0x009C70."
+    },
+    {
+      "name": "setCurrentMapFilename_409D70",
+      "address": "0x00409D70",
+      "size": 146,
+      "sha256": "27d2ece94f9b547657ad73d3adefc957d3c473f46a7d7ffa9a87c0e37483c283",
+      "purpose": "Compares the current filename case-insensitively, bounds the filename copy, derives the stem using the last backslash and a four-byte suffix, then marks server settings dirty."
     },
     {
       "name": "nox_data_root_buffer_getter_409E10",

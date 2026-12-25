@@ -708,7 +708,7 @@ func (s *Server) startServerSession_4D1660() error {
 		return nil
 	}
 	startupFlags := noxflags.GetGame()
-	startupMap := legacy.CurrentMapFilename_409B30()
+	startupMap := s.selectedMapFilename_409B30()
 	return completeServerSessionStartup(func() error {
 		return s.StartServices(isDedicatedServer)
 	}, s.closeServerSession_4D3200, func() {

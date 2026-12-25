@@ -75,7 +75,7 @@ func (s *Server) selectNextRoundMap_4D2776() {
 		return
 	}
 	legacy.LoadMapCycle_4D0A30()
-	if nextMapPath, present := nextRoundMapFromCycle_4D281D(); present {
+	if nextMapPath, present := nextRoundMapFromCycle_4D281D(s.selectedMapFilename_409B30); present {
 		s.setCurrentMapFilename_409D70(nextMapPath)
 	}
 }
@@ -83,9 +83,9 @@ func (s *Server) selectNextRoundMap_4D2776() {
 // nextRoundMapFromCycle_4D281D skips one entry if it matches the current map.
 // GAME.EXE PE32 file offset 0x0D281D. The comparison at 004D2833 uses the
 // byte-wise C-locale comparison at 00407B00.
-func nextRoundMapFromCycle_4D281D() (string, bool) {
+func nextRoundMapFromCycle_4D281D(currentMapFilename func() string) (string, bool) {
 	nextMapPath, present := legacy.NextMapCycleName_4D0CF0()
-	if present && legacycrt.ASCIINameKey_407B00(nextMapPath) == legacycrt.ASCIINameKey_407B00(legacy.CurrentMapFilename_409B30()) {
+	if present && legacycrt.ASCIINameKey_407B00(nextMapPath) == legacycrt.ASCIINameKey_407B00(currentMapFilename()) {
 		return legacy.NextMapCycleName_4D0CF0()
 	}
 	return nextMapPath, present

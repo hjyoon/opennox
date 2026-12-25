@@ -232,7 +232,7 @@ func readReplayLogicIndex_415F50(reader io.Reader) (uint32, error) {
 func (s *Server) prepareReplayMapStart_4D38D0() error {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) && replay.recordingWriter != nil {
 		frame := s.Frame()
-		mapFilename := legacy.CurrentMapFilename_409B30()
+		mapFilename := s.selectedMapFilename_409B30()
 		// GAME.EXE 004D3933 stores the byte count including the C terminator.
 		filenameBytes := len(mapFilename) + 1
 		record := make([]byte, 0, 6+filenameBytes+4+5)

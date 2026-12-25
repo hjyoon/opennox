@@ -14,8 +14,10 @@ import (
 func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 	previousReplay, previousEngineFlags := replay, noxflags.GetEngine()
 	previousMap, previousDirty := legacy.CurrentMapFilename_409B30(), legacy.ServerSettingsDirty_40A680()
+	previousServer := noxServer
 	t.Cleanup(func() {
 		replay = previousReplay
+		noxServer = previousServer
 		noxflags.ResetEngine()
 		noxflags.SetEngine(previousEngineFlags)
 		legacy.SetCurrentMapFilename_409D70(previousMap)
@@ -26,6 +28,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 		}
 	})
 	gameServer := &Server{Server: &server.Server{}}
+	noxServer = gameServer
 	const recordedFrame = 42
 
 	var recording bytes.Buffer

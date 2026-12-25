@@ -1273,7 +1273,7 @@ func (s *Server) resetLocalGameSettings_40A380() {
 
 func (s *Server) setCurrentMapFilename_409D70(filename string) {
 	log.Printf("set map path: %q", filename)
-	legacy.SetCurrentMapFilename_409D70(filename)
+	legacy.SelectMapFilenameInWorld_409D70(s.Server, filename)
 }
 
 func (c *Client) teardownClientSession_435EB0() {

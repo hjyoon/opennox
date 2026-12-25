@@ -111,6 +111,10 @@ func (s *Server) currentMapFilename_409B30() string {
 	return s.Map.SourceFilename
 }
 
+func (s *Server) selectedMapFilename_409B30() string {
+	return legacy.SelectedMapFilenameInWorld_409B30(s.Server)
+}
+
 func (s *Server) publishedMapCRC_409B00() uint32 {
 	if s == noxServer {
 		return currentMapCRC_409B00()

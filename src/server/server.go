@@ -130,6 +130,7 @@ type Server struct {
 	Modif                    serverModifiers
 	NPCs                     serverNPCs
 	Map                      serverMap
+	MapSelection             MapSelection
 	Doors                    serverDoors
 	MapGroups                ServerMapGroups
 	MapgenStaging            MapgenStaging

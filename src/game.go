@@ -343,7 +343,7 @@ func (s *Server) getServerName() string {
 }
 
 func (s *Server) getServerMap() string {
-	return legacy.CurrentMapName_409B40()
+	return legacy.SelectedMapNameInWorld_409B40(s.Server)
 }
 
 func (s *Server) getServerMaxPlayers() int {
@@ -772,7 +772,7 @@ func nox_client_getChatMap_49FF40() string {
 // after the map loads. GAME.EXE PE32 file offset 0xD17F0.
 func (s *Server) loadFirstServerMap_4D17F0() error {
 	legacy.SetUnitFreezeGate_4E79B0(0)
-	if legacy.CurrentMapFilename_409B30() == "" {
+	if s.selectedMapFilename_409B30() == "" {
 		const defaultFirstMap_5B6F64 = "tutorial.map" // GAME.EXE PE32 data offset 0x1B6F64.
 		s.setCurrentMapFilename_409D70(defaultFirstMap_5B6F64)
 	}
@@ -1147,7 +1147,7 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 		s.Spells.EnableAll()
 		s.EnableAllEquipmentTypes_4537F0()
 	}
-	mapLoadErr := s.loadServerMapFile_4CF5F0(legacy.CurrentMapFilename_409B30(), false)
+	mapLoadErr := s.loadServerMapFile_4CF5F0(s.selectedMapFilename_409B30(), false)
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 		enableMatchTimer := legacy.HasMatchOpponents_40A8A0() != 0 &&
 			legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0

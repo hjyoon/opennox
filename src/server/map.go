@@ -57,6 +57,13 @@ type mapIndexBucket struct {
 // GAME.EXE 00517C18 allows an outer rectangle query and one nested query.
 const maxRectQueryDepth = 2
 
+// MapSelection records the filename and stem published for the next load.
+type MapSelection struct {
+	Filename string // GAME.EXE 0084EAC0.
+	Name     string // GAME.EXE 0085B420.
+	Set      bool   // Distinguishes an empty selection from the loaded filename.
+}
+
 type serverMap struct {
 	Debug            serverMapDebug
 	Metadata         ntype.MapMetadataRecord

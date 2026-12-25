@@ -65,6 +65,7 @@ type serverMap struct {
 	Polygons         MapPolygonState
 	SourceFilename   string // Loaded map's filename, including its extension.
 	Intro            []byte
+	CompiledScript   []byte // ScriptObject payload for a world with no shared nc.obj.
 	PendingOwnership PendingMapOwnershipQueue
 	ObjectTypeCodes  ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
 
@@ -101,6 +102,7 @@ func (s *serverMap) Free() {
 	s.Polygons = MapPolygonState{}
 	s.SourceFilename = ""
 	s.Intro = nil
+	s.CompiledScript = nil
 }
 
 func (s *serverMap) Center() types.Pointf {

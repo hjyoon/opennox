@@ -208,6 +208,7 @@ func (s *Server) Close() {
 	s.DoorSwings = nil
 	s.Map.PendingOwnership.Release_516F10()
 	s.Map.Polygons = MapPolygonState{}
+	s.Map.CompiledScript = nil
 	s.Floor.Free()
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()

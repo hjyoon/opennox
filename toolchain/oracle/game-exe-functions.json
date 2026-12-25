@@ -25305,6 +25305,13 @@
       "purpose": "the exact first 45 bytes of the ScriptObject section handler: initialize its state, obtain the data-root buffer, and format %s\\nc.obj into scratch current-path buffer 0097B740; this is a decoded prefix, not a Ghidra complete function body"
     },
     {
+      "name": "nox_server_mapRWScriptObject_transfer_505A6D",
+      "address": "0x00505A6D",
+      "size": 450,
+      "sha256": "aa672045142150ef3c758ba993ae98755c1027228fe20ffd24d1531dbfd52d54",
+      "purpose": "ScriptObject version gate, signed payload-length branches, byte-wise map transfer, file close, and conditional classic-script load following the path initialization prefix."
+    },
+    {
       "name": "nox_server_mapRWGroupData_505C30",
       "address": "0x00505C30",
       "size": 1169,

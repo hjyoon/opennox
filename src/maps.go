@@ -144,6 +144,9 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 			return writeMapScriptObjectFile_505A40(cf, script.ObjectPath)
 		}
 	}
+	if world != nil && (noxServer == nil || world != noxServer.Server) {
+		return transferWorldScriptObject_505A40(cf, world)
+	}
 	scriptPath := datapath.Data(asm.NCobjName)
 	// 00505A40 also publishes this path for native prefab qualification and
 	// merging. The Go file operations alone leave that native buffer empty.
@@ -156,9 +159,8 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 	if cf.File.Mode() != binfile.ReadOnly {
 		return writeMapScriptObjectFile_505A40(cf, scriptPath)
 	}
-	sectionVersion, _ := cf.ReadU16()
-	if int16(sectionVersion) < 1 {
-		return fmt.Errorf("unsupported version: %d", sectionVersion)
+	if err := readScriptObjectVersion_505A40(cf); err != nil {
+		return err
 	}
 	if !cf.ReadOnly() {
 		return fmt.Errorf("unexpected crypt file state")
@@ -176,7 +178,7 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 	}
 	legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
 	if scriptSize > 0 {
-		_, err = io.CopyN(f, cf, int64(scriptSize))
+		_, err = io.CopyN(f, cf.ByteItems_426AC0(), int64(scriptSize))
 		if err != nil {
 			mapLog.Println(err)
 			return err
@@ -200,11 +202,50 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 	return nil
 }
 
+func transferWorldScriptObject_505A40(cf *cryptfile.CryptFile, world *server.Server) error {
+	if cf.File.Mode() != binfile.ReadOnly {
+		if err := cf.WriteU16(1); err != nil {
+			return err
+		}
+		payload := world.Map.CompiledScript
+		if err := cf.WriteU32(uint32(len(payload))); err != nil {
+			return err
+		}
+		_, err := io.CopyN(cf.ByteItems_426AC0(), bytes.NewReader(payload), int64(len(payload)))
+		return err
+	}
+	if err := readScriptObjectVersion_505A40(cf); err != nil {
+		return err
+	}
+	world.Map.CompiledScript = nil
+	scriptSize, err := cf.ReadU32()
+	if err != nil {
+		return err
+	}
+	var payload bytes.Buffer
+	_, err = io.CopyN(&payload, cf.ByteItems_426AC0(), int64(scriptSize))
+	world.Map.CompiledScript = payload.Bytes()
+	if err != nil || scriptSize == 0 || noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) {
+		return err
+	}
+	if err := world.NoxScriptVM.ReadScript(bytes.NewReader(world.Map.CompiledScript)); err != nil {
+		return fmt.Errorf("cannot read scripts: %w", err)
+	}
+	return nil
+}
+
+func readScriptObjectVersion_505A40(cf *cryptfile.CryptFile) error {
+	version, _ := cf.ReadU16()
+	if int16(version) < 1 {
+		return fmt.Errorf("unsupported version: %d", version)
+	}
+	return nil
+}
+
 func readPrefabScriptObject_505A40(cf *cryptfile.CryptFile, stage *server.MapgenStaging) error {
 	stage.ScriptSize, stage.ScriptPayload = 0, nil
-	sectionVersion, _ := cf.ReadU16()
-	if int16(sectionVersion) < 1 {
-		return fmt.Errorf("unsupported version: %d", sectionVersion)
+	if err := readScriptObjectVersion_505A40(cf); err != nil {
+		return err
 	}
 	scriptSize, err := cf.ReadU32()
 	if err != nil {
@@ -212,7 +253,7 @@ func readPrefabScriptObject_505A40(cf *cryptfile.CryptFile, stage *server.Mapgen
 	}
 	stage.ScriptSize = scriptSize
 	var payload bytes.Buffer
-	if _, err := io.CopyN(&payload, cf, int64(scriptSize)); err != nil {
+	if _, err := io.CopyN(&payload, cf.ByteItems_426AC0(), int64(scriptSize)); err != nil {
 		return err
 	}
 	stage.ScriptPayload = payload.Bytes()
@@ -239,7 +280,7 @@ func writeMapScriptObjectFile_505A40(cf *cryptfile.CryptFile, scriptPath string)
 	if scriptSize == 0 {
 		return nil
 	}
-	_, err = io.CopyN(cf, f, scriptSize)
+	_, err = io.CopyN(cf.ByteItems_426AC0(), f, scriptSize)
 	if err != nil {
 		mapLog.Println(err)
 	}

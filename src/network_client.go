@@ -222,7 +222,7 @@ func (c *Client) receiveClientDatagram_48EA70(playerIndex ntype.PlayerInd, data 
 			panic(errors.New(buf.String()))
 		}
 		decodedSizes = append(decodedSizes, consumed)
-		noxOnCliPacketDebug(op, data[:consumed])
+		c.srv.logReceivedClientPacket(op, data[:consumed])
 		data = data[consumed:]
 	}
 	return 1

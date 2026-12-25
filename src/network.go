@@ -83,10 +83,15 @@ func (s *Server) setMapAnnouncementFrame_40A360(frame uint32) {
 	s.announcedMapFrame_5D5350 = frame
 }
 
-func noxOnCliPacketDebug(op netmsg.Op, buf []byte) {
-	if noxServer.NetStr.Debug && len(buf) != 0 {
-		netstr.Log.Printf("CLIENT: op=%d (%s) [%d:%d]\n%02x %x", int(op), op.String(), int(len(buf))-1, op.Len(), buf[0], buf[1:])
+func (s *Server) logReceivedClientPacket(op netmsg.Op, packet []byte) {
+	if s == nil || s.Server == nil || s.NetStr == nil || !s.NetStr.Debug {
+		return
 	}
+	logger := s.NetStr.Log
+	if logger == nil {
+		logger = netstr.Log
+	}
+	logger.Printf("CLIENT: op=%d (%s) [%d:%d]\n%02x %x", int(op), op.String(), len(packet)-1, op.Len(), packet[0], packet[1:])
 }
 
 func convSendToServerErr(n int, err error) int {

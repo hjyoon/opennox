@@ -303,8 +303,11 @@ func (c *Client) deleteExpiredDrawables_49BA70() {
 const lastSceneDrawFrameOffset_69A920 = 0x69A920 - 0x5D4594
 
 // lastSceneDrawFrame_435590 reads that stamp at PE32 file offset 0x035590.
-func lastSceneDrawFrame_435590() uint32 {
-	return memmap.Uint32(0x5D4594, lastSceneDrawFrameOffset_69A920)
+func (c *Client) lastSceneDrawFrame_435590() uint32 {
+	if c == noxClient {
+		return memmap.Uint32(0x5D4594, lastSceneDrawFrameOffset_69A920)
+	}
+	return c.lastSceneDrawFrame_69A920
 }
 
 // deleteOffscreenDrawables_49BB40 removes entries that missed the latest scene
@@ -313,7 +316,7 @@ func (c *Client) deleteOffscreenDrawables_49BB40() {
 	var next *client.Drawable
 	for drawable := c.Objs.OffscreenCleanupHead_712944; drawable != nil; drawable = next {
 		next = drawable.NextOffscreenCleanup
-		if drawable.LastVisibleDrawFrame < lastSceneDrawFrame_435590() {
+		if drawable.LastVisibleDrawFrame < c.lastSceneDrawFrame_435590() {
 			c.DeleteDrawable_45A4E0(drawable)
 		}
 	}

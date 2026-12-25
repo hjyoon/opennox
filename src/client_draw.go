@@ -149,23 +149,41 @@ func (c *Client) runClientFrame_435F80() bool {
 	return !c.Objs.LoadError
 }
 
-func (c *Client) drawClientScene_436100() {
-	c.Debug.DrawCnt++
+// beginSceneDraw_436100 applies the scene clock gate and records the frame
+// only when the scene is drawn. GAME.EXE PE32 file offset 0x36100.
+func (c *Client) beginSceneDraw_436100() bool {
 	frameTicks := platformTicks()
-	sceneClockReset := false
-	if int(frameTicks-memmap.Uint64(0x5D4594, lastSceneDrawTicksOffset_69B358)) >= int(memmap.Int32(0x587000, sceneClockResetIntervalMSOffset_59BEF4)) {
-		sceneClockReset = true
+	lastDrawTicks := c.lastSceneDrawTicks_69B358
+	if c == noxClient {
+		lastDrawTicks = memmap.Uint64(0x5D4594, lastSceneDrawTicksOffset_69B358)
+	}
+	// 0043611E subtracts the low DWORDs and 00436122 branches unsigned.
+	sceneClockReset := uint32(frameTicks-lastDrawTicks) >= memmap.Uint32(0x587000, sceneClockResetIntervalMSOffset_59BEF4)
+	if sceneClockReset {
 		c.srv.ResetFrameClock_416D40()
 	}
 	if !c.usesLocalHostPacing() && memmap.Uint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) != 0 && !sceneClockReset &&
 		noxflags.HasGame(noxflags.GameHost) && !c.srv.frameOnSchedule_416D70() && menuShellActive_69B5B0 == 0 &&
 		!isGamePaused_413A50() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.srv.setFrameDrawSuppressed(true)
-		return
+		return false
 	}
 	c.srv.setFrameDrawSuppressed(false)
-	*memmap.PtrUint64(0x5D4594, lastSceneDrawTicksOffset_69B358) = frameTicks
-	*memmap.PtrUint32(0x5D4594, lastSceneDrawFrameOffset_69A920) = c.srv.Frame()
+	if c == noxClient {
+		*memmap.PtrUint64(0x5D4594, lastSceneDrawTicksOffset_69B358) = frameTicks
+		*memmap.PtrUint32(0x5D4594, lastSceneDrawFrameOffset_69A920) = c.srv.Frame()
+	} else {
+		c.lastSceneDrawTicks_69B358 = frameTicks
+		c.lastSceneDrawFrame_69A920 = c.srv.Frame()
+	}
+	return true
+}
+
+func (c *Client) drawClientScene_436100() {
+	c.Debug.DrawCnt++
+	if !c.beginSceneDraw_436100() {
+		return
+	}
 	viewport := c.Viewport()
 	if memmap.Uint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) != 0 {
 		viewport.Size.Y = viewport.Size.X * nox_win_height / nox_win_width

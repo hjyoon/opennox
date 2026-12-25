@@ -679,11 +679,25 @@
       "purpose": "The original local host creates reserved player slot 31 before publishing game settings."
     },
     {
+      "name": "checkSceneClockReset_436100",
+      "address": "0x00436100",
+      "size": 77,
+      "sha256": "f8e7b983ef896d518b2dfbc6e865332f198775bead23b31be5b390b57ba7b41a",
+      "purpose": "Snapshot the QWORD clock, test the unsigned low-DWORD scene gap and select the fallback draw deadline."
+    },
+    {
       "name": "testSceneFrameDeadline_43614D",
       "address": "0x0043614D",
       "size": 5,
       "sha256": "a45d70f9cdd3940eefd40245dffcd4e4ffbf33be03e5ff7b55a3c5e991188ef4",
       "purpose": "Call the separate original draw deadline test before deciding whether to suppress this scene."
+    },
+    {
+      "name": "publishSceneDrawFrame_436152",
+      "address": "0x00436152",
+      "size": 103,
+      "sha256": "0a6da450dfd21d5be5ce199c4f500842c4d95769ce33c41aa9163118fb0f93c3",
+      "purpose": "If the scene is skipped, preserve its previous draw stamps. Otherwise clear suppression and publish the entry clock and live frame."
     },
     {
       "name": "extractWOLGameHost_439CC0",
@@ -41260,6 +41274,13 @@
       "size": 4,
       "sha256": "1f613c5fb98ec8154a3ef40e4cd50bc046433d84b1b7308de0bbceee1047cb3b",
       "purpose": "IEEE binary32 frame duration for the legacy sleep deadline in milliseconds."
+    },
+    {
+      "name": "sceneClockResetIntervalMS_59BEF4",
+      "address": "0x0059BEF4",
+      "size": 4,
+      "sha256": "40e736c02a102a050e1555781b4171020a4279adaa7ed9ca3cc9633a0ade9c37",
+      "purpose": "Original unsigned milliseconds threshold for a new scene clock anchor."
     },
     {
       "name": "shieldBalanceKeys_5C6A48",

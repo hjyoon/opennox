@@ -80,6 +80,8 @@ type Client struct {
 	receivingLocalHostPackets     bool
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64
+	lastSceneDrawTicks_69B358     uint64
+	lastSceneDrawFrame_69A920     uint32
 	frameTiming                   *frameTiming
 	mouseInputTrace               *mouseInputTrace
 	hostFramePacing               localHostFramePacing

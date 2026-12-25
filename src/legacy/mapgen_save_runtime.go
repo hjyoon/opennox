@@ -21,10 +21,15 @@ const mapArchiveSuffixOffset_5C4CB8 = 0x5C4CB8 - 0x587000
 // SaveMapFile_51E010 saves the active world and optionally creates its NXZ.
 // GAME.EXE PE32 file offset 0x11D010.
 func SaveMapFile_51E010(mapPath string, compress int) bool {
-	return saveMapFile_51E010(mapPath, compress, false)
+	return SaveMapFileInWorld_51E010(nil, mapPath, compress)
 }
 
-func saveMapFile_51E010(mapPath string, compress int, legacyStream bool) bool {
+// SaveMapFileInWorld_51E010 saves the supplied server's map.
+func SaveMapFileInWorld_51E010(world *server.Server, mapPath string, compress int) bool {
+	return saveMapFile_51E010(mapPath, compress, false, world)
+}
+
+func saveMapFile_51E010(mapPath string, compress int, legacyStream bool, world *server.Server) bool {
 	const mapExtensionBytes = len(".map")
 	mapPath, _, _ = strings.Cut(mapPath, "\x00")
 	if len(mapPath) < mapExtensionBytes {
@@ -55,7 +60,7 @@ func saveMapFile_51E010(mapPath string, compress int, legacyStream bool) bool {
 		}
 		return false
 	}
-	if err := writeAndCloseSavedMapFile(mapFile, closeFile); err != nil {
+	if err := writeAndCloseSavedMapFile(mapFile, closeFile, world); err != nil {
 		binfile.Log.Printf("cannot save map %q: %v", mapPath, err)
 		return false
 	}
@@ -64,21 +69,21 @@ func saveMapFile_51E010(mapPath string, compress int, legacyStream bool) bool {
 
 // Deprecated: Use SaveMapFile_51E010.
 func Nox_xxx_mapSaveMap_51E010(mapPath string, compress int) bool {
-	return saveMapFile_51E010(mapPath, compress, true)
+	return saveMapFile_51E010(mapPath, compress, true, nil)
 }
 
-func writeAndCloseSavedMapFile(mapFile *cryptfile.CryptFile, closeFile func() error) (err error) {
+func writeAndCloseSavedMapFile(mapFile *cryptfile.CryptFile, closeFile func() error, world *server.Server) (err error) {
 	defer func() {
 		if closeErr := closeFile(); err == nil {
 			err = closeErr
 		}
 	}()
-	return writeSavedMapFile_51E0B8(mapFile)
+	return writeSavedMapFile_51E0B8(mapFile, world)
 }
 
 // writeSavedMapFile_51E0B8 writes the header and fills the CRC after the payload.
 // GAME.EXE PE32 file offset 0x11D0B8.
-func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile) error {
+func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile, world *server.Server) error {
 	if err := mapFile.WriteU32(maps.Magic); err != nil {
 		return err
 	}
@@ -86,7 +91,7 @@ func writeSavedMapFile_51E0B8(mapFile *cryptfile.CryptFile) error {
 	if err != nil {
 		return err
 	}
-	if err := writeSavedMapPayload_51E140(mapFile); err != nil {
+	if err := writeSavedMapPayload_51E140(mapFile, world); err != nil {
 		return err
 	}
 	return mapFile.WriteChecksum_4268F0(checksumOffset)
@@ -105,10 +110,13 @@ func includeWallInSavedMapOrigin_51DEA0(wallTile *server.Wall, minimum *mapWallG
 
 // writeSavedMapPayload_51E140 writes the wall origin, sections and terminator.
 // GAME.EXE PE32 file offset 0x11D140.
-func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile) error {
-	minimum := savedMapMinimumWallOrigin_833968()
+func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile, world *server.Server) error {
+	minimum := new(mapWallGridOriginPE32)
+	if world == nil {
+		minimum = savedMapMinimumWallOrigin_833968()
+	}
 	minimum.column, minimum.row = server.WallGridSize, server.WallGridSize
-	GetServer().S().Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
+	mapgenServerInWorld(world).Walls.EachMapWall_410640(func(wallTile *server.Wall) bool {
 		includeWallInSavedMapOrigin_51DEA0(wallTile, minimum)
 		return true
 	})
@@ -119,10 +127,14 @@ func writeSavedMapPayload_51E140(mapFile *cryptfile.CryptFile) error {
 		}
 		*coordinate = value
 	}
-	SetMapWallOrigin_426A80(minimum.column, minimum.row)
-	ApplySavedWallDirections_5004D0()
-	sectionsWritten := int32(WriteMapSections_426E20(mapFile, nil)) != 0
-	ApplyMagicWallDirections_5004F0()
+	if world != nil {
+		previous := *mapWallGridOrigin_426A70()
+		defer setMapWallOrigin_426A80(&previous)
+	}
+	setMapWallOrigin_426A80(minimum)
+	ApplySavedWallDirections_5004D0(world)
+	sectionsWritten := int32(WriteMapSections_426E20(mapFile, nil, world)) != 0
+	ApplyMagicWallDirections_5004F0(world)
 	if !sectionsWritten {
 		return errors.New("could not write map sections")
 	}

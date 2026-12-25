@@ -39,7 +39,7 @@ func sub_42C2E0(typeIndex int32) C.ushort {
 func sub_42C300() C.ushort { return C.ushort(MapObjectTypeCodeCount_42C300()) }
 
 //export sub_42BFE0
-func sub_42BFE0() { BuildMapObjectTypeTOC_42BFE0() }
+func sub_42BFE0() { BuildMapObjectTypeTOC_42BFE0(nil) }
 
 //export sub_4E3AD0
 func sub_4E3AD0(ind_cgo int32) int32 {

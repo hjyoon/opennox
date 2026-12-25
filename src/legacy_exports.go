@@ -226,11 +226,15 @@ func init() {
 	legacy.MapObjectTypeCode_42C2E0 = mapObjectTypeCode_42C2E0
 	legacy.MapObjectTypeCodeCount_42C300 = mapObjectTypeCodeCount_42C300
 	legacy.BuildMapObjectTypeTOC_42BFE0 = buildMapObjectTypeTOC_42BFE0
-	legacy.ObjectTypeNeedsServerInstance_4E3AD0 = objectTypeNeedsServerInstance_4E3AD0
+	legacy.ObjectTypeNeedsServerInstance_4E3AD0 = func(typeIndex int) int {
+		return objectTypeNeedsServerInstance_4E3AD0(noxServer.Server, typeIndex)
+	}
 	legacy.InitCharacterClothingColors_4A5E90 = initCharacterClothingColors_4A5E90
 	legacy.ApplyFireRingModifier_4E05B0 = applyFireRingModifier_4E05B0
 	legacy.ApplyBlueFireRingModifier_4E05F0 = applyBlueFireRingModifier_4E05F0
-	legacy.ObjectTypeHasIcon_4E3B80 = objectTypeHasIcon_4E3B80
+	legacy.ObjectTypeHasIcon_4E3B80 = func(typeIndex int) bool {
+		return objectTypeHasIcon_4E3B80(noxServer.Server, typeIndex)
+	}
 	legacy.Nox_savegame_rm = deleteCoopSaveSlot_4DBE10
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0
 	legacy.CoopSaveRequested_4DB1B0 = coopSaveRequested_4DB1B0
@@ -346,11 +350,15 @@ func init() {
 	legacy.SendServerPlayerSave_41CC00 = sendServerPlayerSave_41CC00
 	legacy.SendMOTDToPlayer_4DD140 = sendMOTDToPlayer_4DD140
 	legacy.Nox_xxx_playerSetState_4FA020 = setPlayerState_4FA020
-	legacy.ApplySavedWallDirections_5004D0 = func() {
-		noxServer.spells.walls.applyWallDirectionsForSave_5004D0()
+	legacy.ApplySavedWallDirections_5004D0 = func(world *server.Server) {
+		if host := mapWallSaveHost(world); host != nil {
+			host.spells.walls.applyWallDirectionsForSave_5004D0()
+		}
 	}
-	legacy.ApplyMagicWallDirections_5004F0 = func() {
-		noxServer.spells.walls.restoreMagicWallDirections_5004F0()
+	legacy.ApplyMagicWallDirections_5004F0 = func(world *server.Server) {
+		if host := mapWallSaveHost(world); host != nil {
+			host.spells.walls.restoreMagicWallDirections_5004F0()
+		}
 	}
 	legacy.ClearMagicWallRecipientBits_4FF990 = func(recipientMask uint32) {
 		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(recipientMask)

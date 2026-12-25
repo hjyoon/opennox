@@ -35,7 +35,7 @@ func nox_xxx_mapSaveMap_51E010(mapPath *C.char, compress C.int) C.int {
 
 //export nox_xxx_map_51E140
 func nox_xxx_map_51E140() C.int {
-	if err := writeSavedMapPayload_51E140(cryptfile.Global()); err != nil {
+	if err := writeSavedMapPayload_51E140(cryptfile.Global(), nil); err != nil {
 		_ = cryptfile.Close()
 		return 0
 	}

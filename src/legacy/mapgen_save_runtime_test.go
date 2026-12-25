@@ -82,9 +82,12 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 		wallTile.WallFlags = tile.flags
 	}
 	var calls []string
-	ApplySavedWallDirections_5004D0 = func() { calls = append(calls, "walls") }
-	ApplyMagicWallDirections_5004F0 = func() { calls = append(calls, "restore") }
-	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, region *ntype.MapRegionCorners) int {
+	ApplySavedWallDirections_5004D0 = func(*server.Server) { calls = append(calls, "walls") }
+	ApplyMagicWallDirections_5004F0 = func(*server.Server) { calls = append(calls, "restore") }
+	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int {
+		if world != nil {
+			t.Fatal("an active-world save supplied an explicit world")
+		}
 		calls = append(calls, "sections")
 		if region != nil || file == nil {
 			t.Fatal("unexpected map section context")
@@ -152,7 +155,7 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	}
 
 	calls = nil
-	WriteMapSections_426E20 = func(*cryptfile.CryptFile, *ntype.MapRegionCorners) int {
+	WriteMapSections_426E20 = func(*cryptfile.CryptFile, *ntype.MapRegionCorners, *server.Server) int {
 		calls = append(calls, "sections")
 		return 0
 	}
@@ -174,9 +177,9 @@ func TestMapSaveReportsWriteFailure(t *testing.T) {
 		t.Fatal("could not place magic wall")
 	}
 	wallTile.Direction = 7
-	ApplySavedWallDirections_5004D0 = func() { wallTile.Direction = 2 }
-	ApplyMagicWallDirections_5004F0 = func() { wallTile.Direction = 7 }
-	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) int {
+	ApplySavedWallDirections_5004D0 = func(*server.Server) { wallTile.Direction = 2 }
+	ApplyMagicWallDirections_5004F0 = func(*server.Server) { wallTile.Direction = 7 }
+	WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners, _ *server.Server) int {
 		if err := file.File.File.File.Close(); err != nil {
 			t.Fatal(err)
 		}
@@ -219,9 +222,9 @@ func TestGoMapSavePreservesTheCallerStream(t *testing.T) {
 				t.Fatalf("first source byte = %#02x, %v", value, err)
 			}
 			writes := 0
-			ApplySavedWallDirections_5004D0 = func() {}
-			ApplyMagicWallDirections_5004F0 = func() {}
-			WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners) int {
+			ApplySavedWallDirections_5004D0 = func(*server.Server) {}
+			ApplyMagicWallDirections_5004F0 = func(*server.Server) {}
+			WriteMapSections_426E20 = func(file *cryptfile.CryptFile, _ *ntype.MapRegionCorners, _ *server.Server) int {
 				writes++
 				if !tc.writeOK {
 					return 0

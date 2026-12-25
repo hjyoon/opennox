@@ -8,8 +8,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func objectTypeHasIcon_4E3B80(typeIndex int) bool {
-	return noxServer.Types.ByInd(typeIndex).Icon != -1
+func objectTypeHasIcon_4E3B80(world *server.Server, typeIndex int) bool {
+	return world.Types.ByInd(typeIndex).Icon != -1
 }
 
 func (s *Server) FreeObjectTypes() {

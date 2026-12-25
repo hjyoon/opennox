@@ -945,7 +945,7 @@ func saveCoopGame(name string) bool {
 	}
 	mname = s.getServerMap()
 	path := datapath.Save(common.SaveTmp, mname, mname+".map")
-	if !legacy.SaveMapFile_51E010(path, 0) {
+	if !legacy.SaveMapFileInWorld_51E010(s.Server, path, 0) {
 		return false
 	}
 	s.monstersAllBelongToHost4DB6A0()

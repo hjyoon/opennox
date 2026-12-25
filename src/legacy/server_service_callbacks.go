@@ -52,7 +52,7 @@ var (
 	ReadMapSection_426EA0                                 func(region *ntype.MapRegionCorners, sectionName string) (bool, error)
 	ReadPrefabMapSectionInWorld_426EA0                    func(world *server.Server, region *ntype.MapRegionCorners, sectionName string) (bool, error)
 	MapgenHostForWorld                                    func(*server.Server) Server
-	WriteMapSections_426E20                               func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) int
+	WriteMapSections_426E20                               func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int
 	InitCharacterClothingColors_4A5E90                    func()
 	ApplyFireRingModifier_4E05B0                          func(effect unsafe.Pointer, weapon, owner, target *server.Object)
 	ApplyBlueFireRingModifier_4E05F0                      func(effect unsafe.Pointer, weapon, owner, target *server.Object)
@@ -133,8 +133,8 @@ var (
 	Nox_xxx_unitUpdateMonster_50A5C0                      func(monster *server.Object)
 	Nox_xxx_monsterCreateFn_54C480                        func(u *server.Object)
 	Nox_client_setVersion_409AE0                          func(v uint32)
-	ApplySavedWallDirections_5004D0                       func()
-	ApplyMagicWallDirections_5004F0                       func()
+	ApplySavedWallDirections_5004D0                       func(world *server.Server)
+	ApplyMagicWallDirections_5004F0                       func(world *server.Server)
 	ClearMagicWallRecipientBits_4FF990                    func(recipientMask uint32)
 	TransferMagicWallSave_5000B0                          func(playerUnit *server.Object) int
 	Nox_xxx_XFer_ReadShopItem_52A840                      func(item unsafe.Pointer, recordVersion int)

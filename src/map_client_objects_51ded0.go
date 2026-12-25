@@ -55,26 +55,36 @@ func writeClientOnlyMapObjectRecords_51DED0(services clientMapObjectSaveServices
 	return nil
 }
 
-func (s *Server) saveClientOnlyMapObjects_51DED0(mapFile *cryptfile.CryptFile) error {
+func mapSaveClient(world *server.Server) *Client {
+	if noxClient != nil && noxClient.Client != nil && noxClient.Server == world {
+		return noxClient
+	}
+	return nil
+}
+
+func (local *Client) saveClientOnlyMapObjects_51DED0(mapFile *cryptfile.CryptFile) error {
+	world := local.Server
 	return writeClientOnlyMapObjectRecords_51DED0(clientMapObjectSaveServices_51DED0{
-		firstDrawable: noxClient.Objs.FirstDrawable_45A060,
+		firstDrawable: local.Objs.FirstDrawable_45A060,
 		typeNeedsServerObject: func(typeIndex int) bool {
-			return objectTypeNeedsServerInstance_4E3AD0(typeIndex) != 0
+			return objectTypeNeedsServerInstance_4E3AD0(world, typeIndex) != 0
 		},
-		typeHasMapIcon: objectTypeHasIcon_4E3B80,
+		typeHasMapIcon: func(typeIndex int) bool {
+			return objectTypeHasIcon_4E3B80(world, typeIndex)
+		},
 		typeName: func(typeIndex int) string {
-			objectType := noxClient.Things.TypeByInd(typeIndex)
+			objectType := local.Things.TypeByInd(typeIndex)
 			if objectType == nil {
 				return ""
 			}
 			return objectType.ID()
 		},
-		newObject: s.NewObjectByTypeID,
+		newObject: world.NewObjectByTypeID,
 		saveObject: func(object *server.Object) int {
 			return writeMapObjectAndInventory_51DF90(mapFile, object)
 		},
 		freeObject: func(object *server.Object) {
-			s.Objs.FreeObject(object)
+			world.Objs.FreeObject(object)
 		},
 	})
 }

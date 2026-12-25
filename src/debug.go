@@ -4,6 +4,7 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func setRandomMapNameFromDebugValue_57C490(key string) {
@@ -14,6 +15,6 @@ func setRandomMapNameFromDebugValue_57C490(key string) {
 }
 
 // transferMapDebugData_5060D0 binds the DebugData section. GAME.EXE PE32 offset 0x1060D0.
-func transferMapDebugData_5060D0(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-	return noxServer.Map.Debug.ReadWriteDebugData(mapFile)
+func transferMapDebugData_5060D0(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+	return mapSectionWorld(world).Map.Debug.ReadWriteDebugData(mapFile)
 }

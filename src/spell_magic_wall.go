@@ -134,6 +134,16 @@ func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWal
 	}
 }
 
+func mapWallSaveHost(world *server.Server) *Server {
+	if world != nil && world.ExtServer != nil {
+		return (*Server)(world.ExtServer)
+	}
+	if world == nil || noxServer != nil && noxServer.Server == world {
+		return noxServer
+	}
+	return nil
+}
+
 // applyWallDirectionsForSave_5004D0 exposes the base directions for map serialization.
 // GAME.EXE PE32 file offset 0x1004D0.
 func (sp *spellWall) applyWallDirectionsForSave_5004D0() {

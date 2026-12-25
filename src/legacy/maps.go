@@ -59,7 +59,7 @@ func nox_xxx_mapReadSection_426EA0(region unsafe.Pointer, sectionName *C.char, s
 
 //export nox_xxx_mapWriteSectionsMB_426E20
 func nox_xxx_mapWriteSectionsMB_426E20(region unsafe.Pointer) int32 {
-	return int32(WriteMapSections_426E20(cryptfile.Global(), (*ntype.MapRegionCorners)(region)))
+	return int32(WriteMapSections_426E20(cryptfile.Global(), (*ntype.MapRegionCorners)(region), nil))
 }
 
 func Get_nox_xxx_mapWriteSectionsMB_426E20() unsafe.Pointer {

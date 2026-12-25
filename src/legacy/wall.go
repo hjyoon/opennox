@@ -243,12 +243,12 @@ func sub_526CA0(name *C.char) int32 {
 
 //export nox_xxx_mapSetWallInGlobalDir0pr1_5004D0
 func nox_xxx_mapSetWallInGlobalDir0pr1_5004D0() {
-	ApplySavedWallDirections_5004D0()
+	ApplySavedWallDirections_5004D0(nil)
 }
 
 //export nox_xxx_map_5004F0
 func nox_xxx_map_5004F0() {
-	ApplyMagicWallDirections_5004F0()
+	ApplyMagicWallDirections_5004F0(nil)
 }
 
 //export sub_4FF990

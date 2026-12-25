@@ -51,6 +51,13 @@ func (section mapSection) transfer(mapFile *cryptfile.CryptFile, region *ntype.M
 	return section.Transfer(mapFile, region)
 }
 
+func mapSectionWorld(world *server.Server) *server.Server {
+	if world == nil && noxServer != nil {
+		return noxServer.Server
+	}
+	return world
+}
+
 var (
 	// GAME.EXE 00598218 (PE32 file offset 0x198218) contains 16 ordered
 	// name and transfer-function pointer pairs followed by a null entry.
@@ -61,17 +68,19 @@ var (
 		{Name: "SecretWalls", TransferInWorld: legacy.ReadWriteMapSecretWalls_4297C0},
 		{Name: "DestructableWalls", TransferInWorld: legacy.ReadWriteMapBreakableWalls_429530},
 		{Name: "WayPoints", TransferInWorld: legacy.ReadWriteMapWaypointsInWorld_506260},
-		{Name: "DebugData", Transfer: transferMapDebugData_5060D0},
+		{Name: "DebugData", TransferInWorld: transferMapDebugData_5060D0},
 		{Name: "WindowWalls", TransferInWorld: legacy.ReadWriteMapWindowWalls_4292C0},
 		{Name: "GroupData", TransferInWorld: legacy.ReadWriteMapGroupsInWorld_505C30},
 		{Name: "ScriptObject", TransferInWorld: readWriteMapScriptObjectInWorld_505A40},
 		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
 		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
 		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
-		{Name: "ScriptData", Transfer: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners) error {
-			return noxServer.ReadWriteMapScriptData_504F90(mapFile)
+		{Name: "ScriptData", TransferInWorld: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+			return mapSectionWorld(world).ReadWriteMapScriptData_504F90(mapFile)
 		}},
-		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
+		{Name: "ObjectTOC", TransferInWorld: func(mapFile *cryptfile.CryptFile, _ *ntype.MapRegionCorners, world *server.Server) error {
+			return legacy.ReadWriteMapObjectTypeTOCInWorld_428B30(mapFile, nil, world)
+		}},
 		{Name: "ObjectData", TransferInWorld: transferServerMapObjectDataInWorld_504CF0},
 	}
 	mapSectionByName = make(map[string]*mapSection)
@@ -436,16 +445,23 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region *ntype.MapRe
 }
 
 // writeMapSections_426E20 writes sections in table order (PE32 file offset 0x26E20).
-func writeMapSections_426E20(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) int {
+func writeMapSections_426E20(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int {
 	// Object Xfer callbacks use the active slot during section transfer.
 	if previous := cryptfile.Global(); previous != mapFile {
 		cryptfile.SetGlobal(mapFile)
 		defer cryptfile.SetGlobal(previous)
 	}
-	var world *server.Server
-	if noxServer != nil {
-		world = noxServer.Server
+	if world != nil {
+		// Generator templates and inventory Xfer callbacks use the active
+		// type codes until the last ObjectData record has been written.
+		previousCodes, previousCount := mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8
+		mapObjectTypeCodes_6896C0 = make([]uint16, world.Types.Count())
+		mapObjectTypeCodeCount_6896C8 = 0
+		defer func() {
+			mapObjectTypeCodes_6896C0, mapObjectTypeCodeCount_6896C8 = previousCodes, previousCount
+		}()
 	}
+	world = mapSectionWorld(world)
 	for _, section := range mapSectionTransfers_598218 {
 		if err := writeMapSection_426E38(mapFile, region, section, world); err != nil {
 			gameLog.Printf("failed to write section: %q: %v", section.Name, err)
@@ -634,10 +650,7 @@ func (c *Client) refreshClientMapDisplay_4AC584() {
 // record. If supplied, regionBounds is the PE32 rectangle from 00428170.
 // PE32 file offset 0x104EBB.
 func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *ntype.MapRegionBounds, world *server.Server) error {
-	objectWorld := world
-	if objectWorld == nil && noxServer != nil {
-		objectWorld = noxServer.Server
-	}
+	objectWorld := mapSectionWorld(world)
 	var placementOrigin *ntype.Point32
 	if regionBounds != nil {
 		placementOrigin = &regionBounds.Min
@@ -675,17 +688,16 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 // GAME.EXE 00504D43 writes world objects, missiles, then eligible client
 // drawables, followed by the zero type code at 00504EA6. PE32 file offset
 // 0x104D43.
-func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *ntype.MapRegionCorners) error {
-	s := noxServer
-	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *ntype.MapRegionCorners, world *server.Server) error {
+	for worldObject := world.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		if !mapSaveRegionContainsObject_504D52(saveRegion, worldObject) {
 			continue
 		}
-		if objectTypeHasIcon_4E3B80(int(worldObject.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, worldObject) == 0 {
+		if objectTypeHasIcon_4E3B80(world, int(worldObject.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, worldObject) == 0 {
 			return fmt.Errorf("cannot write object %s", worldObject.String())
 		}
 	}
-	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+	for missile := world.Objs.MissileList; missile != nil; missile = missile.Next() {
 		if !mapSaveRegionContainsObject_504D52(saveRegion, missile) {
 			continue
 		}
@@ -694,13 +706,15 @@ func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *n
 			chakram := missile.FirstItem()
 			chakram.WorldPosition = missile.WorldPosition
 			writeMapObjectAndInventory_51DF90(mapFile, chakram)
-		} else if objectTypeHasIcon_4E3B80(int(missile.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, missile) == 0 {
+		} else if objectTypeHasIcon_4E3B80(world, int(missile.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, missile) == 0 {
 			return fmt.Errorf("cannot write missile %s", missile.String())
 		}
 	}
 	if !noxflags.HasGame(noxflags.GameMapEditor) && noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameMapGeneration) {
-		if err := s.saveClientOnlyMapObjects_51DED0(mapFile); err != nil {
-			return fmt.Errorf("write client-only objects: %w", err)
+		if local := mapSaveClient(world); local != nil {
+			if err := local.saveClientOnlyMapObjects_51DED0(mapFile); err != nil {
+				return fmt.Errorf("write client-only objects: %w", err)
+			}
 		}
 	}
 	if err := mapFile.WriteU16(0); err != nil {
@@ -761,7 +775,7 @@ func transferServerMapObjectDataInWorld_504CF0(mapFile *cryptfile.CryptFile, reg
 	if mapFile.ReadOnly() {
 		return readServerMapObjectData_504EBB(mapFile, regionBounds, world)
 	}
-	return writeServerMapObjectData_504D43(mapFile, region)
+	return writeServerMapObjectData_504D43(mapFile, region, mapSectionWorld(world))
 }
 
 func (s *Server) ResetMapStaging_5028E0() {

@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client) error {
@@ -47,12 +48,12 @@ func readMapObjectTOC(cf *cryptfile.CryptFile, receiving *client.Client) error {
 	return nil
 }
 
-func writeMapObjectTOC(cf *cryptfile.CryptFile) error {
-	BuildMapObjectTypeTOC_42BFE0()
+func writeMapObjectTOC(cf *cryptfile.CryptFile, world *server.Server) error {
+	BuildMapObjectTypeTOC_42BFE0(world)
 	if err := cf.WriteU16(MapObjectTypeCodeCount_42C300()); err != nil {
 		return err
 	}
-	types := &GetServer().S().Types
+	types := &mapgenServerInWorld(world).Types
 	for typeIndex := range types.Count() {
 		typeCode := MapObjectTypeCode_42C2E0(typeIndex)
 		if typeCode == 0 {
@@ -77,6 +78,11 @@ func writeMapObjectTOC(cf *cryptfile.CryptFile) error {
 // Incoming client maps can resolve names through their own type registries.
 // GAME.EXE PE32 file offset 0x028B30.
 func ReadWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile, receiving *client.Client) error {
+	return ReadWriteMapObjectTypeTOCInWorld_428B30(cf, receiving, nil)
+}
+
+// ReadWriteMapObjectTypeTOCInWorld_428B30 writes with the specified server catalogue.
+func ReadWriteMapObjectTypeTOCInWorld_428B30(cf *cryptfile.CryptFile, receiving *client.Client, world *server.Server) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -94,5 +100,5 @@ func ReadWriteMapObjectTypeTOC_428B30(cf *cryptfile.CryptFile, receiving *client
 	if cf.ReadOnly() {
 		return readMapObjectTOC(cf, receiving)
 	}
-	return writeMapObjectTOC(cf)
+	return writeMapObjectTOC(cf, world)
 }

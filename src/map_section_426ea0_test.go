@@ -276,7 +276,7 @@ func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
 			return section.File.File.File.Close()
 		},
 	}}
-	if writeMapSections_426E20(file, nil) != 0 {
+	if writeMapSections_426E20(file, nil, nil) != 0 {
 		t.Fatal("section writer reported success after its length patch failed")
 	}
 	if next, err := caller.ReadU8(); cryptfile.Global() != caller || err != nil || next != 0x19 {

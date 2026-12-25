@@ -152,7 +152,9 @@ func GenerateServerMapInWorld_4D4320(world *server.Server, resetMap func(int32))
 	services := mapgenServerEntryServices{
 		resetMap:      func() { resetMap(MapCleanupPreservePlayerState) },
 		makeDirectory: ifs.Mkdir,
-		saveMap:       SaveMapFile_51E010,
+		saveMap: func(path string, compress int) bool {
+			return SaveMapFileInWorld_51E010(world, path, compress)
+		},
 	}
 	return generateServerMap_4D4320(func() int { return generateMapAttemptInWorld_4D44E0(world) }, world, services)
 }

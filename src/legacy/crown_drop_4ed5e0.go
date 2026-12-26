@@ -27,7 +27,7 @@ func DropCrown_4ED5E0(
 }
 
 func Nox_xxx_teamCompare2_419180(value *server.ObjectTeam, id server.TeamID) int {
-	if value != nil && GetServer().S().Teams.ContainsObject(value, id) {
+	if value != nil && GetServer().S().Teams.ContainsLinkedObject_419180(value, id) {
 		return 1
 	}
 	return 0

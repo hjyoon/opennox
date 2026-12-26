@@ -316,6 +316,16 @@ func (s *serverTeams) ContainsObject(value *ObjectTeam, id TeamID) bool {
 	return s.ByID(id) != nil
 }
 
+// ContainsLinkedObject_419180 requires the matching membership record in the
+// roster. A team ID read from a map does not by itself link the object.
+func (s *serverTeams) ContainsLinkedObject_419180(value *ObjectTeam, id TeamID) bool {
+	if value == nil || value.ID != id {
+		return false
+	}
+	team := s.ByID(id)
+	return team != nil && s.membership[value] == team
+}
+
 func (s *serverTeams) DetachObject(value *ObjectTeam) *Team {
 	if value == nil {
 		return nil

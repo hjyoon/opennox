@@ -30,7 +30,7 @@ func (s *Server) TeamCreateAtImpl4191D0(
 			return s.Teams.ByID(TeamID(id))
 		},
 		containsTeam: func(value *ObjectTeam, id uint8) bool {
-			return s.Teams.ContainsObject(value, TeamID(id))
+			return s.Teams.ContainsLinkedObject_419180(value, TeamID(id))
 		},
 		createTeam: func(id uint8) *Team {
 			return s.Teams.Create(TeamID(id))

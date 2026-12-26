@@ -57,7 +57,7 @@ func countTeamPlayers418BC0(world *server.Server, team *server.Team) int {
 	count := 0
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
 		member := TeamObjectByNetCodeInWorld_418C80(world, player.NetCodeVal)
-		if world.Teams.ContainsObject(member, team.ID()) {
+		if world.Teams.ContainsLinkedObject_419180(member, team.ID()) {
 			count++
 		}
 	}
@@ -108,7 +108,7 @@ func DetachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, mem
 	if world == nil {
 		world = GetServer().S()
 	}
-	if !world.Teams.ContainsObject(member, team.ID()) {
+	if !world.Teams.ContainsLinkedObject_419180(member, team.ID()) {
 		return
 	}
 	world.Teams.DetachObject(member)
@@ -133,29 +133,44 @@ func DetachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, mem
 // RemoveObjectTeamMembership_419570 detaches the object and reports the
 // departure to the team roster. GAME.EXE PE32 file offset 0x19570.
 func RemoveObjectTeamMembership_419570(member *server.ObjectTeam, netCode uint32) {
+	if member != nil {
+		RemoveObjectTeamMembershipInWorld_419570(GetServer(), member, netCode)
+	}
+}
+
+// RemoveObjectTeamMembershipInWorld_419570 removes a linked member and sends
+// the original departure packet through the object's match.
+func RemoveObjectTeamMembershipInWorld_419570(game Server, member *server.ObjectTeam, netCode uint32) {
 	if member == nil {
 		return
 	}
-	world := GetServer().S()
+	world := game.S()
 	team := world.Teams.ByID(member.ID)
-	if team == nil || !world.Teams.ContainsObject(member, member.ID) {
+	if team == nil || !world.Teams.ContainsLinkedObject_419180(member, member.ID) {
 		return
 	}
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
-		lookupPlayerByNetCode417040(netCode)
-		updateTeamRoster(netCode, 0)
+	if GameFlagsInWorld_40A5B0(world).HasAll(noxflags.GameHost | noxflags.GameOnline) {
+		if usesSharedMapState(world) {
+			player := lookupPlayerByNetCode417040(netCode)
+			if player != nil && ConnectionMode_43AF70() == 1 && !noxflags.HasGame(noxflags.GameModeChat) {
+				updateStatsPlayerByte(player, 0, statsParticipationOffset_666DEC)
+			}
+			updateTeamRoster(netCode, 0)
+		}
 		packet := [6]byte{byte(netmsg.MSG_TEAM_MSG), 2}
 		binary.LittleEndian.PutUint32(packet[2:], netCode)
-		sendTeamMembershipPacket(packet[:])
+		sendTeamPlayerPacketInWorld(world, server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:])
 	}
-	DetachTeamMember_418E40(team, member)
-	if (privateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder)) && countTeamPlayers418BC0(world, team) == 0 {
-		if noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
-			(noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams)) {
+	DetachTeamMemberInWorld_418E40(world, team, member)
+	if (privateChatTeamsEnabledInWorld_40A740(world) || GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder)) &&
+		countTeamPlayers418BC0(world, team) == 0 {
+		flags := GameFlagsInWorld_40A5B0(world)
+		if flags.Has(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
+			(flags.Has(noxflags.GameModeKOTR) && GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams)) {
 			team.SetPrivateTeamID(0)
 			team.SetNameUTF16((*uint16)(memmap.PtrOff(0x5D4594, 527664)), 0)
 		} else {
-			GetServer().TeamRemove(team, true)
+			game.TeamRemove(team, true)
 		}
 	}
 }

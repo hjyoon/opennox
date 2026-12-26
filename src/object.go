@@ -72,8 +72,10 @@ func (s *Server) DelayedDelete(deletingObject *server.Object) {
 		setPendingDeletionHead: func(head *server.Object) {
 			s.Objs.PendingDeletionList = head
 		},
-		frame:      s.Frame,
-		changeTeam: legacy.Nox_xxx_netChangeTeamMb_419570,
+		frame: s.Frame,
+		changeTeam: func(member *server.ObjectTeam, netCode uint32) {
+			legacy.RemoveObjectTeamMembershipInWorld_419570(s, member, netCode)
+		},
 	})
 }
 

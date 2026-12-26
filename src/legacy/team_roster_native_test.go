@@ -80,7 +80,7 @@ func TestTeamRosterNativeReportsDescriptorsAndMembers4DF2E0(t *testing.T) {
 	update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 	t.Cleanup(freeUpdate)
 	*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: code, TypeInd: 0xfedc, UpdateData: unsafe.Pointer(update)}
-	unit.TeamVal.ID = first.ID()
+	world.Teams.AttachObject(&unit.TeamVal, first.ID())
 	player.PlayerUnit, update.Player = unit, player
 	if got := nox_xxx_objGetTeamByNetCode_418C80(code); unsafe.Pointer(got) != unsafe.Pointer(&unit.TeamVal) {
 		t.Fatalf("team record = %p, want %p", got, &unit.TeamVal)

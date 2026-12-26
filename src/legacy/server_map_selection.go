@@ -2,10 +2,31 @@ package legacy
 
 import (
 	"strings"
+	"unsafe"
 
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func PendingMapStem_409B80() string {
+	return alloc.GoString((*byte)(pendingMapStemPointer_409B80()))
+}
+
+func PendingMapStemInWorld_409B80(world *server.Server) string {
+	if usesSharedMapState(world) {
+		return PendingMapStem_409B80()
+	}
+	return world.Map.PendingRoundStem_5D5310
+}
+
+func setPendingMapStemInWorld_409B50(world *server.Server, name string) {
+	if usesSharedMapState(world) {
+		copyPendingMapStem_409B50(unsafe.Pointer(alloc.InternCString(name)))
+		return
+	}
+	world.Map.PendingRoundStem_5D5310, _, _ = strings.Cut(name, "\x00")
+}
 
 // SelectMapFilenameInWorld_409D70 keeps the normal game's ABI buffers.
 func SelectMapFilenameInWorld_409D70(world *server.Server, filename string) {

@@ -11,7 +11,10 @@ import (
 )
 
 //export nox_xxx_loadMapCycle_4D0A30
-func nox_xxx_loadMapCycle_4D0A30() *FILE { loadMapCycle_4D0A30(true); return nil }
+func nox_xxx_loadMapCycle_4D0A30() *FILE {
+	loadMapCycle_4D0A30(activeGameSettingsWorld(), true)
+	return nil
+}
 
 //export sub_4D0C70
 func sub_4D0C70(mode C.int) C.int { return C.int(mapCycleModeFlags_4D0C70(int32(mode))) }

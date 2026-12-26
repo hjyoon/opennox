@@ -7,7 +7,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func Nox_client_xxx_switchChatMap_43B510() {
@@ -19,7 +18,7 @@ func Nox_client_xxx_switchChatMap_43B510() {
 	if strings.Contains(name, ".") {
 		return
 	}
-	copyPendingMapStem_409B50(unsafe.Pointer(alloc.InternCString(name)))
+	setPendingMapStemInWorld_409B50(activeGameSettingsWorld(), name)
 	extension := memmap.PtrT[[4]byte](0x587000, 90856)
 	if !noxflags.HasEngine(noxflags.EngineReplayRead) {
 		path, _, _ := strings.Cut(name+string(extension[:]), "\x00")

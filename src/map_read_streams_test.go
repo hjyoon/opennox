@@ -158,7 +158,7 @@ func TestLegacyMapMetadataReplacesTheActiveStream(t *testing.T) {
 			cryptfile.SetGlobal(caller)
 			t.Cleanup(func() { cryptfile.SetGlobal(previousFile) })
 			before := *metadata
-			if err := legacy.ReadNamedMapMetadata_4CFE10(tc.name, true); !errors.Is(err, tc.want) {
+			if err := legacy.ReadNamedMapMetadata_4CFE10(tc.name, metadata, true); !errors.Is(err, tc.want) {
 				t.Fatalf("metadata read = %v, want %v", err, tc.want)
 			}
 			if caller.File != nil || cryptfile.Global() != nil {

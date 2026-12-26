@@ -18,15 +18,12 @@ import (
 var gameLog = log.New("game")
 
 const (
-	mapCycleModes      = 6   // GAME.EXE 004D0A3A clears six mode counts.
-	mapCycleMapLimit   = 25  // GAME.EXE 004D0B7B caps each mode at 25 maps.
-	mapCycleRecordSize = 128 // GAME.EXE 004D0C0E indexes the name slots in bytes.
-	mapCycleLineLimit  = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
-	mapCyclePathSize   = 1024
+	mapCycleLineLimit = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
+	mapCyclePathSize  = 1024
 )
 
 // GAME.EXE 005B5D58 stores six name and mode pairs in this order.
-var mapCycleSections_5B5D58 = [mapCycleModes]struct {
+var mapCycleSections_5B5D58 = [server.MapCycleModes]struct {
 	header string
 	flags  int32
 }{
@@ -49,30 +46,30 @@ func mapCycleSectionMode_4D0C80(line string) int32 {
 	return -1
 }
 
-var mapRotation struct {
-	counts      [mapCycleModes]int32 // GAME.EXE 0074E620.
-	nextIndices [mapCycleModes]int32 // GAME.EXE 0074E638.
-	enabled     int32                // GAME.EXE 0074E658.
+// The compatibility export returns a writable slot with process lifetime.
+var sharedMapCycle_74E620, _ = alloc.New(server.MapCycle{})
+
+var standaloneMapCycleEnabled_74E658 int32
+
+func mapCycleInWorld(world *server.Server) *server.MapCycle {
+	if usesSharedMapState(world) {
+		return sharedMapCycle_74E620
+	}
+	return &world.Map.Cycle
 }
 
-type mapCycleEntry [mapCycleRecordSize]byte
-
-// The compatibility export returns a writable slot with process lifetime.
-// The original's signed index may select a slot in the previous mode.
-var mapCycleEntries_749B20, _ = alloc.Make([]mapCycleEntry(nil), mapCycleModes*mapCycleMapLimit)
-
-func mapCycleSlot_749B20(mode, index int32) *mapCycleEntry {
+func mapCycleSlot_749B20(cycle *server.MapCycle, mode, index int32) *server.MapCycleEntry {
 	// 004D0D44 forms the byte offset with PE32 wraparound.
-	offset := uint32(mode*mapCycleMapLimit+index) * mapCycleRecordSize
-	if offset >= uint32(len(mapCycleEntries_749B20)*mapCycleRecordSize) {
+	offset := uint32(mode*server.MapCycleMapLimit+index) * server.MapCycleEntryBytes
+	if offset >= uint32(len(cycle.Entries)*server.MapCycleEntryBytes) {
 		return nil
 	}
-	return &mapCycleEntries_749B20[offset/mapCycleRecordSize]
+	return &cycle.Entries[offset/server.MapCycleEntryBytes]
 }
 
-func appendMapCycleEntry(mode int32, name string) {
-	count := &mapRotation.counts[mode]
-	slot := &mapCycleEntries_749B20[mode*mapCycleMapLimit+*count]
+func appendMapCycleEntry(cycle *server.MapCycle, mode int32, name string) {
+	count := &cycle.Counts[mode]
+	slot := &cycle.Entries[mode*server.MapCycleMapLimit+*count]
 	alloc.StrCopyZero(slot[:], name)
 	*count++
 }
@@ -90,16 +87,25 @@ func readMapCycleLine(file *binfile.File) (string, bool) {
 }
 
 func LoadMapCycle_4D0A30() {
-	loadMapCycle_4D0A30(false)
+	LoadMapCycleInWorld_4D0A30(activeGameSettingsWorld())
 }
 
-func loadMapCycle_4D0A30(legacyStream bool) {
-	clear(mapRotation.counts[:])
-	path := mapCyclePath_748720()[:]
+func LoadMapCycleInWorld_4D0A30(world *server.Server) {
+	loadMapCycle_4D0A30(world, false)
+}
+
+func loadMapCycle_4D0A30(world *server.Server, legacyStream bool) {
+	cycle := mapCycleInWorld(world)
+	clear(cycle.Counts[:])
+	var localPath [mapCyclePathSize]byte
+	path := localPath[:]
+	if usesSharedMapState(world) {
+		path = mapCyclePath_748720()[:]
+	}
 	alloc.StrCopyZero(path, datapath.Data()+"\\mapcycle.txt")
 	input, err := ifs.Open(alloc.GoStringS(path))
 	if err != nil {
-		setMapCycleEnabled_4D0D90(0)
+		SetMapCycleEnabledInWorld_4D0D90(world, 0)
 		return
 	}
 	file := binfile.NewTextFile(input)
@@ -110,28 +116,29 @@ func loadMapCycle_4D0A30(legacyStream bool) {
 		if next := mapCycleSectionMode_4D0C80(line); next >= 0 {
 			mode = next
 		} else {
-			appendMapCycleEntry(mode, line)
+			appendMapCycleEntry(cycle, mode, line)
 		}
 	}
+	metadata := MapMetadataInWorld_974880(world)
 	for line, ok := readMapCycleLine(file); ok; line, ok = readMapCycleLine(file) {
 		if next := mapCycleSectionMode_4D0C80(line); next >= 0 {
 			mode = next
 			continue
 		}
-		if line == "" || mapRotation.counts[mode] >= mapCycleMapLimit {
+		if line == "" || cycle.Counts[mode] >= server.MapCycleMapLimit {
 			continue
 		}
 		gameModeFlags := mapCycleModeFlags_4D0C70(mode)
 		name, _, _ := strings.Cut(strings.TrimLeft(line, "."), ".")
-		if checkNamedMapMetadata_4CFE10(name, legacyStream) &&
-			mapMetadataGameModeFlags_4CFFA0(CurrentMapMetadata_974880())&gameModeFlags != 0 {
-			appendMapCycleEntry(mode, line)
+		if checkNamedMapMetadata_4CFE10(name, metadata, legacyStream) &&
+			mapMetadataGameModeFlags_4CFFA0(metadata)&gameModeFlags != 0 {
+			appendMapCycleEntry(cycle, mode, line)
 		}
 	}
 }
 
 func mapCycleModeFlags_4D0C70(mode int32) int32 {
-	if uint32(mode) >= mapCycleModes {
+	if uint32(mode) >= server.MapCycleModes {
 		return 0
 	}
 	return mapCycleSections_5B5D58[mode].flags
@@ -153,7 +160,7 @@ func setMapCycleEnabled_4D0D90(value int32) int32 {
 
 func mapCycleEnabledWord_74E658(world *server.Server) *int32 {
 	if world == nil {
-		return &mapRotation.enabled
+		return &standaloneMapCycleEnabled_74E658
 	}
 	return &world.Map.CycleEnabled_74E658
 }
@@ -163,39 +170,41 @@ func SetMapCycleEnabledInWorld_4D0D90(world *server.Server, value int32) {
 }
 
 func ClearMapCycle_4D0DA0() {
-	clear(mapRotation.nextIndices[:])
-	clear(mapRotation.counts[:])
+	cycle := mapCycleInWorld(activeGameSettingsWorld())
+	clear(cycle.NextIndices[:])
+	clear(cycle.Counts[:])
 }
 
 func setMapCycleIndex_4D0DC0(gameFlags, nextMapIndex int32) int32 {
 	mode := mapCycleModeByFlags_4D0D50(gameFlags)
-	mapRotation.nextIndices[mode] = nextMapIndex
+	mapCycleInWorld(activeGameSettingsWorld()).NextIndices[mode] = nextMapIndex
 	return mode
 }
 
 func mapCycleIndex_4D0DE0(gameFlags int32) int32 {
 	mode := mapCycleModeByFlags_4D0D50(gameFlags)
-	return mapRotation.nextIndices[mode]
+	return mapCycleInWorld(activeGameSettingsWorld()).NextIndices[mode]
 }
 
-func nextMapCycleEntry_4D0CF0() *mapCycleEntry {
-	mode := mapCycleModeByFlags_4D0D50(int32(noxflags.GetGame()))
-	count := mapRotation.counts[mode]
+func nextMapCycleEntry_4D0CF0(world *server.Server) *server.MapCycleEntry {
+	cycle := mapCycleInWorld(world)
+	mode := mapCycleModeByFlags_4D0D50(int32(GameFlagsInWorld_40A5B0(world)))
+	count := cycle.Counts[mode]
 	if count == 0 {
 		return nil
 	}
-	index := &mapRotation.nextIndices[mode]
+	index := &cycle.NextIndices[mode]
 	// GAME.EXE 004D0D1A accepts equality and 004D0D32 uses signed IDIV.
 	if *index > count {
 		*index = 0
 	}
 	selected := *index
 	*index = (*index + 1) % count
-	return mapCycleSlot_749B20(mode, selected)
+	return mapCycleSlot_749B20(cycle, mode, selected)
 }
 
-func checkNamedMapMetadata_4CFE10(name string, legacyStream bool) bool {
-	if err := ReadNamedMapMetadata_4CFE10(name, legacyStream); err != nil {
+func checkNamedMapMetadata_4CFE10(name string, dst *MapMetadataRecord, legacyStream bool) bool {
+	if err := ReadNamedMapMetadata_4CFE10(name, dst, legacyStream); err != nil {
 		gameLog.Println("check map file:", err)
 		return false
 	}
@@ -204,7 +213,11 @@ func checkNamedMapMetadata_4CFE10(name string, legacyStream bool) bool {
 
 // NextMapCycleName_4D0CF0 distinguishes an empty name from an absent entry.
 func NextMapCycleName_4D0CF0() (string, bool) {
-	entry := nextMapCycleEntry_4D0CF0()
+	return NextMapCycleNameInWorld_4D0CF0(activeGameSettingsWorld())
+}
+
+func NextMapCycleNameInWorld_4D0CF0(world *server.Server) (string, bool) {
+	entry := nextMapCycleEntry_4D0CF0(world)
 	if entry == nil {
 		return "", false
 	}

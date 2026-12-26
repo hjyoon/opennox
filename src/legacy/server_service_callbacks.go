@@ -46,7 +46,7 @@ var (
 	Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode func(width, height, depth *int)
 	StartOptionsMenuSlideOut_4AA9C0                       func() int
 	Nox_xxx_mapGenMakeInfo_4D5DB0                         func(mapgenInfo unsafe.Pointer)
-	ReadNamedMapMetadata_4CFE10                           func(name string, legacyStream bool) error
+	ReadNamedMapMetadata_4CFE10                           func(name string, dst *MapMetadataRecord, legacyStream bool) error
 	ReadMapSection_426EA0                                 func(region *ntype.MapRegionCorners, sectionName string) (bool, error)
 	ReadPrefabMapSectionInWorld_426EA0                    func(mapFile *cryptfile.CryptFile, world *server.Server, region *ntype.MapRegionCorners, sectionName string) (bool, error)
 	WriteMapSections_426E20                               func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int

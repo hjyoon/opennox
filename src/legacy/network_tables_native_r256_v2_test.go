@@ -180,15 +180,15 @@ func TestNetworkTables256V2LiveCgoSettingsAndModes(t *testing.T) {
 			}
 		case "mode":
 			t.Run(row.Variant, func(t *testing.T) {
-				before, sections := mapRotation.nextIndices, mapCycleSections_5B5D58
+				before, sections := sharedMapCycle_74E620.NextIndices, mapCycleSections_5B5D58
 				t.Cleanup(func() {
-					mapRotation.nextIndices, mapCycleSections_5B5D58 = before, sections
+					sharedMapCycle_74E620.NextIndices, mapCycleSections_5B5D58 = before, sections
 				})
 				for index := range mapCycleSections_5B5D58 {
 					if row.Variant != "stock" {
 						mapCycleSections_5B5D58[index].flags = int32(row.Table[2*index])
 					}
-					mapRotation.nextIndices[index] = 0x12345670 + int32(index)
+					sharedMapCycle_74E620.NextIndices[index] = 0x12345670 + int32(index)
 				}
 				for _, pair := range row.Cases {
 					if got, want := uint32(MapCycleIndex_4D0DE0(pair[0])), 0x12345670+pair[1]; got != want {

@@ -30,7 +30,7 @@ import (
 
 //export nox_common_checkMapFile_4CFE10
 func nox_common_checkMapFile_4CFE10(name *C.char) int32 {
-	return int32(bool2int(checkNamedMapMetadata_4CFE10(GoString(name), true)))
+	return int32(bool2int(checkNamedMapMetadata_4CFE10(GoString(name), CurrentMapMetadata_974880(), true)))
 }
 
 //export nox_xxx_mapReadSection_426EA0

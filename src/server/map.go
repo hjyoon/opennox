@@ -74,6 +74,20 @@ type MapSelection struct {
 	Set      bool   // Distinguishes an empty selection from the loaded filename.
 }
 
+const (
+	MapCycleModes      = 6   // GAME.EXE 004D0A3A clears six mode counts.
+	MapCycleMapLimit   = 25  // GAME.EXE 004D0B7B caps each mode at 25 maps.
+	MapCycleEntryBytes = 128 // GAME.EXE 004D0C0E indexes the name slots in bytes.
+)
+
+type MapCycleEntry [MapCycleEntryBytes]byte
+
+type MapCycle struct {
+	Counts      [MapCycleModes]int32                            // GAME.EXE 0074E620.
+	NextIndices [MapCycleModes]int32                            // GAME.EXE 0074E638.
+	Entries     [MapCycleModes * MapCycleMapLimit]MapCycleEntry // GAME.EXE 00749B20.
+}
+
 type serverMap struct {
 	Debug                  serverMapDebug
 	Metadata               ntype.MapMetadataRecord
@@ -86,8 +100,11 @@ type serverMap struct {
 	PendingOwnership       PendingMapOwnershipQueue
 	ObjectTypeCodes        ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
 	CrownTypeIndex_748318  uint32
-	CycleEnabled_74E658    int32
 	FlagObjectCount_654D58 uint32
+
+	PendingRoundStem_5D5310 string
+	Cycle                   MapCycle
+	CycleEnabled_74E658     int32
 
 	indexSize   int
 	bucketByPos [][]mapIndexBucket

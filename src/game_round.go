@@ -93,21 +93,22 @@ func (s *Server) makePlayerDefaultItems_4EF7D0(unit *server.Object, restoreStats
 // selectNextRoundMap_4D2776 consumes a requested map or advances the rotation
 // after the player inventory resets. GAME.EXE PE32 file offset 0x0D2776.
 func (s *Server) selectNextRoundMap_4D2776() {
-	if noxflags.HasGame(noxflags.GameModeCoopTeam) {
+	world := s.Server
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam) {
 		return
 	}
-	liveSettings := gameSettingsRecord_416590(0)
+	liveSettings := legacy.GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	if liveSettings.NewGame != 0 {
-		requestedMapPath := legacy.PendingMapStem_409B80() + ".map"
+		requestedMapPath := legacy.PendingMapStemInWorld_409B80(world) + ".map"
 		s.setCurrentMapFilename_409D70(requestedMapPath)
 		liveSettings.NewGame = 0
 		return
 	}
-	if legacy.MapCycleEnabled_4D0D70() == 0 {
+	if legacy.MapCycleEnabledInWorld_4D0D70(world) == 0 {
 		return
 	}
-	legacy.LoadMapCycle_4D0A30()
-	if nextMapPath, present := nextRoundMapFromCycle_4D281D(s.selectedMapFilename_409B30); present {
+	legacy.LoadMapCycleInWorld_4D0A30(world)
+	if nextMapPath, present := s.nextRoundMapFromCycle_4D281D(); present {
 		s.setCurrentMapFilename_409D70(nextMapPath)
 	}
 }
@@ -115,10 +116,10 @@ func (s *Server) selectNextRoundMap_4D2776() {
 // nextRoundMapFromCycle_4D281D skips one entry if it matches the current map.
 // GAME.EXE PE32 file offset 0x0D281D. The comparison at 004D2833 uses the
 // byte-wise C-locale comparison at 00407B00.
-func nextRoundMapFromCycle_4D281D(currentMapFilename func() string) (string, bool) {
-	nextMapPath, present := legacy.NextMapCycleName_4D0CF0()
-	if present && legacycrt.ASCIINameKey_407B00(nextMapPath) == legacycrt.ASCIINameKey_407B00(currentMapFilename()) {
-		return legacy.NextMapCycleName_4D0CF0()
+func (s *Server) nextRoundMapFromCycle_4D281D() (string, bool) {
+	nextMapPath, present := legacy.NextMapCycleNameInWorld_4D0CF0(s.Server)
+	if present && legacycrt.ASCIINameKey_407B00(nextMapPath) == legacycrt.ASCIINameKey_407B00(s.selectedMapFilename_409B30()) {
+		return legacy.NextMapCycleNameInWorld_4D0CF0(s.Server)
 	}
 	return nextMapPath, present
 }

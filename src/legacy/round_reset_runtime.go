@@ -73,10 +73,6 @@ func Nox_xxx_netGameSettings_4DEF00() {
 	BroadcastGameSettings_4DEF00()
 }
 
-func PendingMapStem_409B80() string {
-	return alloc.GoString((*byte)(pendingMapStemPointer_409B80()))
-}
-
 func ResetMatchTimerDeadlineFromModeLimit_40A250() {
 	resetMatchTimerDeadlineFromModeLimitNative_40A250()
 }

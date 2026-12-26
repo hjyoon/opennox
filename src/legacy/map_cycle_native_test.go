@@ -28,24 +28,26 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 
 	metadata := CurrentMapMetadata_974880()
 	mapFlags := metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:]
-	oldRotation, oldMapFlags := mapRotation, metadata.ModeFlags()
-	oldEntries := slices.Clone(mapCycleEntries_749B20)
+	cycle := sharedMapCycle_74E620
+	oldCycle, oldMapFlags, oldEnabled := *cycle, metadata.ModeFlags(), standaloneMapCycleEnabled_74E658
 	oldGameFlags := noxflags.GetGame()
 	t.Cleanup(func() {
-		mapRotation = oldRotation
+		*cycle, standaloneMapCycleEnabled_74E658 = oldCycle, oldEnabled
 		binary.LittleEndian.PutUint32(mapFlags, oldMapFlags)
-		copy(mapCycleEntries_749B20, oldEntries)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldGameFlags)
 	})
-	mapRotation.enabled = 1
+	standaloneMapCycleEnabled_74E658 = 1
 
 	oldCheck, oldFlags := ReadNamedMapMetadata_4CFE10, Nox_mapToGameFlags
 	t.Cleanup(func() { ReadNamedMapMetadata_4CFE10, Nox_mapToGameFlags = oldCheck, oldFlags })
 	var visits []string
-	ReadNamedMapMetadata_4CFE10 = func(name string, legacyStream bool) error {
+	ReadNamedMapMetadata_4CFE10 = func(name string, dst *MapMetadataRecord, legacyStream bool) error {
 		if !legacyStream {
 			t.Fatal("C map cycle did not use the legacy metadata stream")
+		}
+		if dst != metadata {
+			t.Fatal("C map cycle did not use the shared metadata record")
 		}
 		visits = append(visits, name)
 		switch name {
@@ -60,8 +62,8 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	}
 	Nox_mapToGameFlags = func(mask int) noxflags.GameFlag { return noxflags.GameFlag(mask) }
 
-	if ret := nox_xxx_loadMapCycle_4D0A30(); ret != nil || mapRotation.enabled != 1 {
-		t.Fatalf("mapcycle returned %p, enable word %d", ret, mapRotation.enabled)
+	if ret := nox_xxx_loadMapCycle_4D0A30(); ret != nil || standaloneMapCycleEnabled_74E658 != 1 {
+		t.Fatalf("mapcycle returned %p, enable word %d", ret, standaloneMapCycleEnabled_74E658)
 	}
 	if !slices.Equal(visits, []string{"Good", "Wrong", "Missing", "Other", "Final"}) {
 		t.Fatalf("validated map names = %q", visits)
@@ -73,11 +75,11 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		{1, []string{"unchecked.map", "Good.map"}},
 		{2, []string{"Other.map", "Final.map"}},
 	} {
-		if count := mapRotation.counts[tc.mode]; int(count) != len(tc.want) {
+		if count := cycle.Counts[tc.mode]; int(count) != len(tc.want) {
 			t.Fatalf("mode %d count = %d, want %d", tc.mode, count, len(tc.want))
 		}
 		for n, name := range tc.want {
-			entry := mapCycleSlot_749B20(tc.mode, int32(n))
+			entry := mapCycleSlot_749B20(cycle, tc.mode, int32(n))
 			if got := alloc.GoStringS(entry[:]); got != name {
 				t.Fatalf("mode %d map %d = %q, want %q", tc.mode, n, got, name)
 			}
@@ -85,8 +87,8 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	}
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameModeArena)
-	mapRotation.nextIndices[1] = 0
-	entry := mapCycleSlot_749B20(1, 0)
+	cycle.NextIndices[1] = 0
+	entry := mapCycleSlot_749B20(cycle, 1, 0)
 	if got := nox_xxx_getSomeMapName_4D0CF0(); unsafe.Pointer(got) != unsafe.Pointer(entry) || GoString(got) != "unchecked.map" {
 		t.Fatalf("native entry = %p, want the first name at %p", got, entry)
 	}
@@ -94,8 +96,8 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	nox_xxx_loadMapCycle_4D0A30()
-	if mapRotation.enabled != 0 || mapRotation.counts[1] != 0 || mapRotation.counts[2] != 0 || mapRotation.nextIndices[1] != 1 {
-		t.Fatalf("missing cycle = %+v, want cleared counts and retained index", mapRotation)
+	if standaloneMapCycleEnabled_74E658 != 0 || cycle.Counts[1] != 0 || cycle.Counts[2] != 0 || cycle.NextIndices[1] != 1 {
+		t.Fatalf("missing cycle retained enable %d, counts %v, indices %v", standaloneMapCycleEnabled_74E658, cycle.Counts, cycle.NextIndices)
 	}
 }
 

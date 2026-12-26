@@ -10,6 +10,11 @@ type Server struct {
 	*Conn
 }
 
+// IsListening reports whether the server listener is still registered.
+func (g *Streams) IsListening() bool {
+	return g != nil && g.lis.Conn != nil && g.streams[0] == g.lis.Conn
+}
+
 func (g *Streams) Listen(opt *Options) (Server, error) {
 	g.reset()
 	if opt == nil {

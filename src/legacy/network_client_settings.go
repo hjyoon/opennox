@@ -14,20 +14,23 @@ import (
 
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
 
-var (
-	clientGameSettingsAcquired_62F18C uint32
-	// GAME.EXE 0048F528 copies only the 58-byte settings record.
-	clientPreviousGameSettings_6F97D8 [server.SettingsRecordSizePE32]byte
-)
+var standaloneClientGameSettings server.ClientGameSettingsState
+
+func clientGameSettingsState(world *server.Server) *server.ClientGameSettingsState {
+	if world == nil {
+		return &standaloneClientGameSettings
+	}
+	return &world.ClientSettings
+}
 
 // ClientGameSettingsAcquired_4169C0 returns the original settings-acquired DWORD.
 func ClientGameSettingsAcquired_4169C0() uint32 {
-	return clientGameSettingsAcquired_62F18C
+	return clientGameSettingsState(activeGameSettingsWorld()).Acquired_62F18C
 }
 
 // SetClientGameSettingsAcquired_4169D0 stores and returns the entire DWORD.
 func SetClientGameSettingsAcquired_4169D0(value uint32) uint32 {
-	clientGameSettingsAcquired_62F18C = value
+	clientGameSettingsState(activeGameSettingsWorld()).Acquired_62F18C = value
 	return value
 }
 
@@ -35,9 +38,9 @@ func clientDecodeLocalizedText_40F1D0(key string) *uint16 {
 	return loadOriginalLocalizedString_40F1D0(key, clientDecodeStringsFile)
 }
 
-func clientSettingsRecordBytes(index byte) []byte {
+func clientSettingsRecordBytes(world *server.Server, index byte) []byte {
 	if index == server.GameSettingsLiveRecordIndex || index == server.GameSettingsOptionsRecordIndex {
-		p := gameSettingsRecordPointer_416590(int32(index))
+		p := gameSettingsRecordInWorld_416590(world, int32(index))
 		return unsafe.Slice((*byte)(p), server.SettingsRecordSizePE32)
 	}
 	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
@@ -50,21 +53,19 @@ func ReceiveGameSettingsInWorld_48F297(world *server.Server, data []byte) int {
 		return -1
 	}
 	active := world == activeGameSettingsWorld()
-	if active {
-		legacyWords.clientGameSettingsChanged_6F9814 = 0
-	}
+	clientGameSettingsState(world).Changed_6F9814 = 0
 	serverFrame := binary.LittleEndian.Uint32(data[server.GameSettingsFrameOffset:])
 	lastFrame := gameSettingsFrameWord_5D534C(world)
 	if *lastFrame < serverFrame {
 		*lastFrame = serverFrame
 		if active {
-			applyGameSettings_48F2B7(data)
+			applyGameSettings_48F2B7(world, data)
 		}
 	}
 	return server.GameSettingsPacketSize
 }
 
-func applyGameSettings_48F2B7(data []byte) {
+func applyGameSettings_48F2B7(world *server.Server, data []byte) {
 	hadCTF := noxflags.HasGame(noxflags.GameModeCTF)
 	hadQuest := noxflags.HasGame(noxflags.GameModeQuest)
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -77,11 +78,11 @@ func applyGameSettings_48F2B7(data []byte) {
 	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
 	setServerPlayerLimit_409F80(int32(data[server.GameSettingsPlayerLimitOffset]))
 
-	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])
 	timeLimit := data[server.GameSettingsTimeLimitOffset]
 	if settings.TimeLimitMinutes != timeLimit || settings.ScoreLimit != scoreLimit {
-		legacyWords.clientGameSettingsChanged_6F9814 = 1
+		clientGameSettingsState(world).Changed_6F9814 = 1
 	}
 	settings.ScoreLimit = scoreLimit
 	settings.TimeLimitMinutes = timeLimit
@@ -114,21 +115,17 @@ func applyGameSettings_48F2B7(data []byte) {
 
 // receiveGameSettingsDetails_48F468 handles MSG_GAME_SETTINGS_2 at PE32 file offset 0x8F468.
 func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
-	if noxflags.HasGame(noxflags.GameHost) {
+	active := world == activeGameSettingsWorld()
+	if active && noxflags.HasGame(noxflags.GameHost) || !active && (world == nil || world.NetStr.IsListening()) {
 		return
 	}
+	state := clientGameSettingsState(world)
 	wireSpells := data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsWeaponMaskOffset]
 	var mask server.SpellAllowanceMask
 	for i := range mask.Words {
 		mask.Words[i] = binary.LittleEndian.Uint32(wireSpells[i*4:])
 	}
-	if world != activeGameSettingsWorld() {
-		if world != nil {
-			world.Spells.ApplyAllowanceMask(&mask)
-		}
-		return
-	}
-	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	settings := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
 	wireName := data[server.GameSettingsDetailsNameOffset : server.GameSettingsDetailsNameOffset+server.SettingsServerNameSize]
 	if end := bytes.IndexByte(wireName, 0); end >= 0 {
 		wireName = wireName[:end]
@@ -137,10 +134,10 @@ func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	clear(serverName)
 	copy(serverName, wireName)
 
-	previousSettings := clientPreviousGameSettings_6F97D8[:]
+	previousSettings := state.PreviousRules_6F97D8[:]
 	wireMasks := data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsRemainingMillisOffset]
 	if !bytes.Equal(previousSettings[server.SettingsSpellMaskOffset:server.SettingsModeFlagsOffset], wireMasks) {
-		legacyWords.clientGameSettingsChanged_6F9814 = 1
+		state.Changed_6F9814 = 1
 	}
 	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset], wireSpells)
 	if world != nil {
@@ -148,51 +145,60 @@ func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	}
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
-	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
-		setMatchTimerEnabledNative_40A1F0(1)
-		setMatchTimerDeadlineFromRemainingMillisNative_40A310(int32(remainingMillis))
-	} else {
-		setMatchTimerEnabledNative_40A1F0(0)
+	if active {
+		if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
+			setMatchTimerEnabledNative_40A1F0(1)
+			setMatchTimerDeadlineFromRemainingMillisNative_40A310(int32(remainingMillis))
+		} else {
+			setMatchTimerEnabledNative_40A1F0(0)
+		}
 	}
 	copy(previousSettings, settings)
-	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {
+	if active && Nox_client_isConnected() && state.Changed_6F9814 != 0 {
 		printOriginalLocalizedCenterMessage_445490("OptionsChanged", clientDecodeStringsFile)
 		Nox_xxx_clientPlaySoundSpecial_452D80(310, 100)
 	}
 }
 
 // receiveServerGUISettings_48F576 handles the GUI record at PE32 file offset 0x8F576.
-func receiveServerGUISettings_48F576(data []byte) {
+func receiveServerGUISettings_48F576(world *server.Server, data []byte) {
 	recordIndex := data[server.ServerGUISettingsIndexOffset]
-	settings := clientSettingsRecordBytes(recordIndex)
+	active := world == activeGameSettingsWorld()
+	if !active && (world == nil || recordIndex > server.GameSettingsOptionsRecordIndex) {
+		return
+	}
+	state := clientGameSettingsState(world)
+	settings := clientSettingsRecordBytes(world, recordIndex)
 	previousModeFlags := settings[server.SettingsModeFlagsOffset]
 	wireSettings := data[server.ServerGUISettingsRecordOffset:server.ServerGUISettingsPacketSize]
 	copy(settings, wireSettings)
-	if (previousModeFlags^wireSettings[server.SettingsModeFlagsOffset])&byte(noxflags.GameModeCTF) != 0 {
+	if active && (previousModeFlags^wireSettings[server.SettingsModeFlagsOffset])&byte(noxflags.GameModeCTF) != 0 {
 		refreshClientOptionRoster()
 	}
-	if ClientGameSettingsAcquired_4169C0() == 0 {
-		if ServerOptionsOpen_459DA0() == 0 {
+	if state.Acquired_62F18C == 0 {
+		if !active || ServerOptionsOpen_459DA0() == 0 {
 			if recordIndex == server.GameSettingsOptionsRecordIndex {
-				copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
+				copyGameSettingsRecordInWorld_4165F0(world, server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 			}
-			if noxflags.HasGame(noxflags.GameModeChat) {
-				if legacyWords.clientNameChangeNoticePending_6F9854 != 0 {
+			if active && noxflags.HasGame(noxflags.GameModeChat) {
+				if state.NameNoticePending_6F9854 != 0 {
 					player := LocalClientPlayer_853BB0()
 					var text [128]uint16
 					format := GetServer().S().OriginalLocalizedText_40F1D0("NameChange", clientDecodeStringsFile)
 					FormatWideStringNotice_40202F(text[:], format, player.NameFinal[:])
 					printCenteredText445490(&text[0])
-					legacyWords.clientNameChangeNoticePending_6F9854 = 0
+					state.NameNoticePending_6F9854 = 0
 				}
 				if Get_nox_server_sanctuaryHelp_54276() != 0 {
 					showClientGameHelp()
 				}
 			}
 		}
-		SetClientGameSettingsAcquired_4169D0(1)
+		state.Acquired_62F18C = 1
 	}
-	refreshServerOptionsFromRecord_459C30()
+	if active {
+		refreshServerOptionsFromRecord_459C30()
+	}
 }
 
 func dispatchClientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
@@ -212,9 +218,7 @@ func DispatchClientSettingsPacketInWorld_48EA70(world *server.Server, op netmsg.
 		}
 	case netmsg.MSG_UPDATE_GUI_GAME_SETTINGS:
 		if len(data) >= server.ServerGUISettingsPacketSize {
-			if world == activeGameSettingsWorld() {
-				receiveServerGUISettings_48F576(data)
-			}
+			receiveServerGUISettings_48F576(world, data)
 			return server.ServerGUISettingsPacketSize, true
 		}
 	default:

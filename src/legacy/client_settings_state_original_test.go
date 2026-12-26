@@ -50,12 +50,11 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 		t.Fatal("unexpected GAME.EXE settings state reference")
 	}
 
-	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
-	options := clientSettingsRecordBytes(server.GameSettingsOptionsRecordIndex)
-	snapshot := clientPreviousGameSettings_6F97D8[:]
-	oldLive, oldOptions := bytes.Clone(live), bytes.Clone(options)
-	oldSnapshot := clientPreviousGameSettings_6F97D8
-	oldWord, oldChanged := ClientGameSettingsAcquired_4169C0(), legacyWords.clientGameSettingsChanged_6F9814
+	world := server.New(nil, nil, nil)
+	t.Cleanup(world.Close)
+	live := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
+	options := clientSettingsRecordBytes(world, server.GameSettingsOptionsRecordIndex)
+	snapshot := world.ClientSettings.PreviousRules_6F97D8[:]
 	oldTimer, oldFlags := matchTimerEnabledNative_40A220(), noxflags.GetGame()
 	oldOptionsWindow, oldRosterWindow := serverWindows.options, serverWindows.players
 	oldSpell := *serverSpellFilterMask_6D3984()
@@ -63,11 +62,6 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 	oldArmor := *serverArmorFilterMask_6D3964()
 	oldGameServer, oldConnected := GetServer, Nox_client_isConnected
 	t.Cleanup(func() {
-		copy(live, oldLive)
-		copy(options, oldOptions)
-		clientPreviousGameSettings_6F97D8 = oldSnapshot
-		SetClientGameSettingsAcquired_4169D0(oldWord)
-		legacyWords.clientGameSettingsChanged_6F9814 = oldChanged
 		noxflags.ResetGame()
 		setMatchTimerEnabledNative_40A1F0(oldTimer)
 		noxflags.SetGame(oldFlags)
@@ -79,8 +73,7 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 	})
 	noxflags.ResetGame()
 	serverWindows.options, serverWindows.players = nil, nil
-	world := &netClientSendTestServer{srv: &server.Server{}}
-	GetServer = func() Server { return world }
+	GetServer = func() Server { return &netClientSendTestServer{srv: world} }
 	Nox_client_isConnected = func() bool { return false }
 
 	for _, tc := range fixture.Transitions {
@@ -128,7 +121,7 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 				snapshot[i] = byte(i)
 			}
 			copy(live, snapshot)
-			legacyWords.clientGameSettingsChanged_6F9814 = legacyUint32(tc.PriorChanged)
+			world.ClientSettings.Changed_6F9814 = tc.PriorChanged
 
 			const op = netmsg.MSG_GAME_SETTINGS_2
 			packet := [server.GameSettingsDetailsPacketSize]byte{byte(op)}
@@ -144,7 +137,7 @@ func TestClientSettingsStateAgainstGAMEEXE(t *testing.T) {
 			}
 
 			size := Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:])
-			if changed := uint32(legacyWords.clientGameSettingsChanged_6F9814); size != tc.Size || changed != tc.Changed {
+			if changed := world.ClientSettings.Changed_6F9814; size != tc.Size || changed != tc.Changed {
 				t.Fatalf("consumed %d, changed %d; original %d, %d", size, changed, tc.Size, tc.Changed)
 			}
 			if hex.EncodeToString(live) != tc.Live || hex.EncodeToString(snapshot) != tc.Snapshot {

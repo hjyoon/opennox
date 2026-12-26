@@ -20,7 +20,8 @@ func SwapClientConnectionWord_69B828(word uint32) uint32 {
 func SetClientConnectionWord_43C720(word uint32) {
 	previous := SwapClientConnectionWord_69B828(word)
 	if word == 0 && previous != 0 {
+		settings := clientGameSettingsState(activeGameSettingsWorld())
 		closeServerOptionsWindow_4597E0(false)
-		SetClientGameSettingsAcquired_4169D0(0)
+		settings.Acquired_62F18C = 0
 	}
 }

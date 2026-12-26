@@ -12,36 +12,32 @@ import (
 )
 
 func TestReceivePrimaryGameSettings48F297(t *testing.T) {
-	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	world := server.New(nil, nil, nil)
+	t.Cleanup(world.Close)
+	settings := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
 	oldSettings := append([]byte(nil), settings...)
-	oldFlags, oldFrame := noxflags.GetGame(), lastGameSettingsFrame_40A350()
-	oldChanged := legacyWords.clientGameSettingsChanged_6F9814
-	oldLimit, oldDirty := serverPlayerLimit_409FA0(), serverSettingsDirty_40A680()
+	oldFlags, oldDirty := noxflags.GetGame(), serverSettingsDirty_40A680()
 	oldCTF, oldFlagBall := ctfHUDState_6D39FC().active, legacyWords.flagBallHUDActive_6D3A1C
 	oldServer, oldPlayState := GetServer, GameGetPlayState
 	oldExit, oldSetVersion := Nox_game_exit_xxx2, Nox_client_setVersion_409AE0
 	t.Cleanup(func() {
-		copy(settings, oldSettings)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		legacyWords.clientGameSettingsChanged_6F9814 = oldChanged
-		setServerPlayerLimit_409F80(oldLimit)
 		setServerSettingsDirty_5D5360(oldDirty)
 		ctfHUDState_6D39FC().active = oldCTF
 		legacyWords.flagBallHUDActive_6D3A1C = oldFlagBall
 		GetServer, GameGetPlayState = oldServer, oldPlayState
-		setLastGameSettingsFrame_40A340(oldFrame)
 		Nox_game_exit_xxx2, Nox_client_setVersion_409AE0 = oldExit, oldSetVersion
 	})
-	world := &netClientSendTestServer{srv: &server.Server{}}
-	GetServer = func() Server { return world }
+	GetServer = func() Server { return &netClientSendTestServer{srv: world} }
 	Nox_client_setVersion_409AE0 = func(uint32) {}
 
 	const (
-		startFrame = 10
-		nextFrame  = 11
-		chat       = noxflags.GameModeChat
-		loaded     = noxflags.GameInitialMapLoaded
+		startFrame  = 10
+		nextFrame   = 11
+		playerLimit = 8
+		chat        = noxflags.GameModeChat
+		loaded      = noxflags.GameInitialMapLoaded
 	)
 	tests := []struct {
 		name            string
@@ -75,7 +71,7 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			noxflags.SetGame(test.previousFlags)
 			copy(settings, oldSettings)
 			setLastGameSettingsFrame_40A340(startFrame)
-			legacyWords.clientGameSettingsChanged_6F9814 = 1
+			world.ClientSettings.Changed_6F9814 = 1
 			settings[server.SettingsTimeLimitOffset] = test.previousMinutes
 			binary.LittleEndian.PutUint16(settings[server.SettingsScoreLimitOffset:], test.previousScore)
 			GameGetPlayState = func() int { return test.playState }
@@ -83,11 +79,11 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			Nox_game_exit_xxx2 = func() { exits++ }
 
 			packet := server.GameSettingsPacket(test.frame, legacyProtocolVersion, uint32(test.incomingFlags),
-				uint32(serverRuleFlags_409E60()), byte(oldLimit), test.incomingScore, test.incomingMinutes)
+				uint32(serverRuleFlags_409E60()), playerLimit, test.incomingScore, test.incomingMinutes)
 			if size, handled := dispatchClientSettingsPacket(netmsg.MSG_GAME_SETTINGS, packet[:]); !handled || size != len(packet) {
 				t.Fatalf("settings dispatch = %d, %t, want %d, true", size, handled, len(packet))
 			}
-			if changed := legacyWords.clientGameSettingsChanged_6F9814 != 0; changed != test.changed {
+			if changed := world.ClientSettings.Changed_6F9814 != 0; changed != test.changed {
 				t.Errorf("settings changed = %t, want %t", changed, test.changed)
 			}
 			if (exits != 0) != test.exits || exits > 1 {
@@ -105,23 +101,19 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 }
 
 func TestReceiveGameSettingsDetails48F468(t *testing.T) {
-	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
-	previous := clientPreviousGameSettings_6F97D8[:]
-	oldLive, oldPrevious := bytes.Clone(live), bytes.Clone(previous)
+	world := server.New(nil, nil, nil)
+	t.Cleanup(world.Close)
+	live := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
+	previous := world.ClientSettings.PreviousRules_6F97D8[:]
 	oldFlags, oldTimer := noxflags.GetGame(), matchTimerEnabledNative_40A220()
-	oldChanged := legacyWords.clientGameSettingsChanged_6F9814
 	oldServer, oldConnected := GetServer, Nox_client_isConnected
 	t.Cleanup(func() {
-		copy(live, oldLive)
-		copy(previous, oldPrevious)
-		legacyWords.clientGameSettingsChanged_6F9814 = oldChanged
 		noxflags.ResetGame()
 		setMatchTimerEnabledNative_40A1F0(oldTimer)
 		noxflags.SetGame(oldFlags)
 		GetServer, Nox_client_isConnected = oldServer, oldConnected
 	})
-	world := &netClientSendTestServer{srv: &server.Server{}}
-	GetServer = func() Server { return world }
+	GetServer = func() Server { return &netClientSendTestServer{srv: world} }
 	Nox_client_isConnected = func() bool { return false }
 
 	base := server.GameSettingsRecord{
@@ -150,10 +142,10 @@ func TestReceiveGameSettingsDetails48F468(t *testing.T) {
 			if tc.host {
 				noxflags.SetGame(noxflags.GameHost)
 			}
-			copy(live, oldLive)
+			clear(live)
 			copy(live[recordBegin:recordEnd], basePacket[wireBegin:wireEnd])
 			copy(previous, live)
-			legacyWords.clientGameSettingsChanged_6F9814 = legacyUint32(bool2int(tc.pending))
+			world.ClientSettings.Changed_6F9814 = uint32(bool2int(tc.pending))
 
 			packet := server.GameSettingsDetailsPacket("New Room", &base)
 			if tc.offset != 0 {
@@ -172,7 +164,7 @@ func TestReceiveGameSettingsDetails48F468(t *testing.T) {
 				t.Fatalf("live settings %x, snapshot %x, want both %x", live, previous, want)
 			}
 			wantChanged := !tc.host && (tc.offset != 0 || tc.pending)
-			if got := legacyWords.clientGameSettingsChanged_6F9814 != 0; got != wantChanged {
+			if got := world.ClientSettings.Changed_6F9814 != 0; got != wantChanged {
 				t.Fatalf("settings changed = %t, want %t", got, wantChanged)
 			}
 		})

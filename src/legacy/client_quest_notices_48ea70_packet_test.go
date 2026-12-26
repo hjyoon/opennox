@@ -138,7 +138,7 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 				}
 				cfixture.SetScorePacketCenteredIndex48EA70(prior)
 				wantCenter, wantIndex := *center, prior
-				settings := memmap.PtrT[[116]byte](0x5d4594, 371380)
+				settings := (*[2 * server.SettingsRecordSizePE32]byte)(s.PackedGameSettings_62F048())
 				oldSettings := *settings
 				t.Cleanup(func() { *settings = oldSettings })
 				for i := range settings {

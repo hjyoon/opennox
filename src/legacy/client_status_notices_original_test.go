@@ -84,9 +84,9 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 	Set_nox_server_sanctuaryHelp_54276(0)
 	gameFPSHook = func() uint32 { return 30 }
 	otherRNG := world.Rand.Other.Index()
-	live := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
-	options := clientSettingsRecordBytes(server.GameSettingsOptionsRecordIndex)
-	snapshot := clientPreviousGameSettings_6F97D8[:]
+	live := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
+	options := clientSettingsRecordBytes(world, server.GameSettingsOptionsRecordIndex)
+	snapshot := world.ClientSettings.PreviousRules_6F97D8[:]
 	deadlineLow := memmap.PtrUint32(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
 	deadlineHigh := memmap.PtrUint32(0x5D4594, matchTimerDeadlineMillisHighOffset_5D5324)
 
@@ -111,8 +111,8 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 			}
 			gameFrameHook = func() uint32 { return frame }
 
-			legacyWords.clientGameSettingsChanged_6F9814 = legacyUint32(tc.PendingRules)
-			legacyWords.clientNameChangeNoticePending_6F9854 = legacyUint32(tc.PendingName)
+			world.ClientSettings.Changed_6F9814 = tc.PendingRules
+			world.ClientSettings.NameNoticePending_6F9854 = tc.PendingName
 			SetClientGameSettingsAcquired_4169D0(tc.Acquired)
 			serverWindows.options = nil
 			if tc.OptionsOpen {
@@ -185,7 +185,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 			if !bytes.Equal(live, tc.Live) || !bytes.Equal(options, tc.Options) || !bytes.Equal(snapshot, tc.Snapshot) {
 				t.Errorf("rules record %x/%x/%x; want %x/%x/%x", live, options, snapshot, tc.Live, tc.Options, tc.Snapshot)
 			}
-			rules, name := uint32(legacyWords.clientGameSettingsChanged_6F9814), uint32(legacyWords.clientNameChangeNoticePending_6F9854)
+			rules, name := world.ClientSettings.Changed_6F9814, world.ClientSettings.NameNoticePending_6F9854
 			if acquired := ClientGameSettingsAcquired_4169C0(); rules != tc.AfterRules || name != tc.AfterName || acquired != tc.AfterAcquired {
 				t.Errorf("rules change %d, name change %d, acquired %d; want %d, %d, %d", rules, name, acquired, tc.AfterRules, tc.AfterName, tc.AfterAcquired)
 			}

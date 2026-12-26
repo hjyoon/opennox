@@ -78,7 +78,7 @@ func TestServerRulesPublicationMatchesGAMEEXE43E3B5(t *testing.T) {
 			oldRoot, oldName, oldChildren := serverWindows.options, serverOptionsNameEntry_6D3D84, serverOptionChildren
 			questMode := legacyQuestStateWord(QuestModeSelectionOffset_750454)
 			savedQuestMode := *questMode
-			options := clientSettingsRecordBytes(server.GameSettingsOptionsRecordIndex)
+			options := clientSettingsRecordBytes(world, server.GameSettingsOptionsRecordIndex)
 			oldOptions := bytes.Clone(options)
 			t.Cleanup(func() {
 				noxflags.ResetGame()

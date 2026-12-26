@@ -65,10 +65,8 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	c.networkDiagnostics.serverFrameGapCount_853BA8 = 0
 	c.networkDiagnostics.rejectedServerTimestamps_85B474 = 0
 	c.networkDiagnostics.clientRoundTripTime_85298C = 0
-	if c == noxClient {
-		legacy.SetClientNameChangeNoticePending_6F9854(0)
-		legacy.SetClientGameSettingsAcquired_4169D0(0)
-	}
+	c.srv.ClientSettings.NameNoticePending_6F9854 = 0
+	c.srv.ClientSettings.Acquired_62F18C = 0
 	return 1 + read
 }
 
@@ -114,7 +112,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 		legacy.PrintCenteredMessageUTF16_445490(&notice[0], "")
 	}
 	if c == noxClient && int(playerNetCode) == c.playerNetCode_85319C() && !player.NameMatches(clientPlayerInfo().NameBuf[:]) {
-		legacy.SetClientNameChangeNoticePending_6F9854(1)
+		c.srv.ClientSettings.NameNoticePending_6F9854 = 1
 	}
 	return server.NewPlayerPacketSize
 }

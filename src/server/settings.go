@@ -110,6 +110,14 @@ const (
 
 const publishedSettingsOffset_62F0D0 = 0x62F0D0 - 0x62F048
 
+// ClientGameSettingsState belongs to the world receiving the host's rules.
+type ClientGameSettingsState struct {
+	Acquired_62F18C          uint32
+	Changed_6F9814           uint32
+	NameNoticePending_6F9854 uint32
+	PreviousRules_6F97D8     [SettingsRecordSizePE32]byte // 0048F528 copies the packed record.
+}
+
 // The original table has two packed records before the published record.
 // Their 58-byte stride is independent of Go's alignment for GameSettingsRecord.
 type worldGameSettings62F048 struct {

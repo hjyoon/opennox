@@ -61,6 +61,12 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	noxflags.SetGame(noxflags.GameModeArena)
 	legacy.SetClientGameSettingsAcquired_4169D0(1)
 
+	noxServer = other.srv
+	if got := legacy.ClientGameSettingsAcquired_4169C0(); got != 0 {
+		t.Errorf("new world's acquired settings = %d, want 0", got)
+	}
+	noxServer = active.srv
+
 	var settings server.GameSettingsRecord
 	settings.AllowedSpellMask.SetAllowed(spellID, true)
 	details := server.GameSettingsDetailsPacket("Active room", &settings)
@@ -74,7 +80,8 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 		t.Fatal("active spell or match timer did not start")
 	}
 
-	otherDetails := server.GameSettingsDetailsPacket("Separate room", &server.GameSettingsRecord{})
+	otherRules := server.GameSettingsRecord{AllowedWeaponMask: server.WeaponAllowanceMask{0xa7}, AllowedArmorMask: 0x7142}
+	otherDetails := server.GameSettingsDetailsPacket("Separate room", &otherRules)
 	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, otherDetails[:]); got != 1 {
 		t.Fatalf("separate settings details returned %d", got)
 	}
@@ -83,6 +90,23 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	}
 	if live.PE32Bytes() != baseline || legacy.MatchTimerRemainingMillis_40A230() == 0 {
 		t.Error("the separate details changed the active record or its countdown")
+	}
+	otherLive := legacy.GameSettingsRecordInWorld_416590(other.srv.Server, server.GameSettingsLiveRecordIndex)
+	name := otherLive.MapAndServerName[server.SettingsMapNameSize:]
+	if string(name[:len("Separate room")]) != "Separate room" || otherLive.AllowedWeaponMask != otherRules.AllowedWeaponMask ||
+		otherLive.AllowedArmorMask != otherRules.AllowedArmorMask {
+		t.Errorf("separate live rules have name %q, weapons %x and armor %#x", name, otherLive.AllowedWeaponMask, otherLive.AllowedArmorMask)
+	}
+	if other.srv.ClientSettings.PreviousRules_6F97D8 != otherLive.PE32Bytes() ||
+		active.srv.ClientSettings.PreviousRules_6F97D8 != baseline {
+		t.Error("the previous rule records did not follow their worlds")
+	}
+	primary := server.GameSettingsPacket(1, 0, uint32(noxflags.GameModeChat), 0, 8, 0, 0)
+	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, primary[:]); got != 1 {
+		t.Fatalf("separate primary settings returned %d", got)
+	}
+	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, otherDetails[:]); got != 1 || other.srv.ClientSettings.Changed_6F9814 != 0 {
+		t.Errorf("repeating the same separate rules returned %d with change flag %d", got, other.srv.ClientSettings.Changed_6F9814)
 	}
 
 	guiRecord := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), server.GameSettingsOptionsRecordIndex}
@@ -95,6 +119,14 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	if got := gui.AllowedArmorMask; got != 0x34 {
 		t.Errorf("separate GUI packet changed the active armor mask to %#x", got)
 	}
+	if draft := legacy.GameSettingsRecordInWorld_416590(other.srv.Server, server.GameSettingsOptionsRecordIndex); draft.AllowedArmorMask != 0x81 || otherLive.PE32Bytes() != draft.PE32Bytes() {
+		t.Errorf("the first separate options packet was not stored and copied to its live record")
+	}
+	noxServer = other.srv
+	if got := legacy.ClientGameSettingsAcquired_4169C0(); got != 1 {
+		t.Errorf("separate world acquired settings = %d, want 1", got)
+	}
+	noxServer = active.srv
 	if got := active.receiveClientDatagram_48EA70(server.HostPlayerIndex, guiRecord[:]); got != 1 || gui.AllowedArmorMask != 0x81 {
 		t.Errorf("active GUI settings returned %d and set armor mask to %#x", got, gui.AllowedArmorMask)
 	}

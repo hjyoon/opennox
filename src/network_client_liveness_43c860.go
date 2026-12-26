@@ -50,7 +50,11 @@ func (c *Client) setClientConnected_43C720(connected bool) {
 	}
 	word := uint32(bool2int(connected))
 	if c.ownsConnectionWord() {
+		previous := c.connectionWord_69B828
 		c.connectionWord_69B828 = word
+		if word == 0 && previous != 0 && c.srv.Server != nil {
+			c.srv.ClientSettings.Acquired_62F18C = 0
+		}
 		return
 	}
 	legacy.SetClientConnectionWord_43C720(word)

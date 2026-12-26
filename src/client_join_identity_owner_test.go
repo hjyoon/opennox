@@ -51,6 +51,11 @@ func TestJoinIdentityAndTimestampsFollowTheirClient(t *testing.T) {
 	}
 	activePlayer := join(active, 17, 0x11223344)
 	legacy.SetClientGameSettingsAcquired_4169D0(1)
+	legacy.SetClientNameChangeNoticePending_6F9854(7)
+	other.srv.ClientSettings.Acquired_62F18C = 0x80000000
+	other.srv.ClientSettings.NameNoticePending_6F9854 = 1
+	other.srv.ClientSettings.Changed_6F9814 = 1
+	other.srv.ClientSettings.PreviousRules_6F97D8[server.SettingsArmorMaskOffset] = 0x45
 	otherPlayer := join(other, 29, 0x87654321)
 
 	if getCurPlayer() != activePlayer || legacy.ClientPlayerNetCode() != 17 {
@@ -62,6 +67,22 @@ func TestJoinIdentityAndTimestampsFollowTheirClient(t *testing.T) {
 	}
 	if got := legacy.ClientGameSettingsAcquired_4169C0(); got != 1 {
 		t.Errorf("separate join changed active settings state to %d, want 1", got)
+	}
+	if active.srv.ClientSettings.NameNoticePending_6F9854 != 7 ||
+		other.srv.ClientSettings.Acquired_62F18C != 0 || other.srv.ClientSettings.NameNoticePending_6F9854 != 0 ||
+		other.srv.ClientSettings.Changed_6F9814 != 1 || other.srv.ClientSettings.PreviousRules_6F97D8[server.SettingsArmorMaskOffset] != 0x45 {
+		t.Error("join did not reset just the receiving world's acquired and name-notice words")
+	}
+
+	other.srv.ClientSettings.Acquired_62F18C = 0x80000000
+	other.setClientConnected_43C720(false)
+	if other.srv.ClientSettings.Acquired_62F18C != 0x80000000 {
+		t.Error("an already disconnected client cleared the acquired word")
+	}
+	other.setClientConnected_43C720(true)
+	other.setClientConnected_43C720(false)
+	if other.srv.ClientSettings.Acquired_62F18C != 0 || legacy.ClientGameSettingsAcquired_4169C0() != 1 {
+		t.Error("disconnect did not clear just the receiving world's acquired word")
 	}
 
 	full := [5]byte{byte(netmsg.MSG_FULL_TIMESTAMP)}

@@ -408,7 +408,7 @@ func Set_dword_5d4594_1200804(frame uint32) {
 }
 
 func SetClientNameChangeNoticePending_6F9854(v int) {
-	legacyWords.clientNameChangeNoticePending_6F9854 = legacyUint32(v)
+	clientGameSettingsState(activeGameSettingsWorld()).NameNoticePending_6F9854 = uint32(v)
 }
 
 func SetSpellGestureQueueHeadPE32_75391C(headWord int) {

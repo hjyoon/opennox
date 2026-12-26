@@ -37,11 +37,9 @@ var legacyWords = struct {
 	previousVotePlayerCount_6F8AA4            legacyUint32 // Previous name count copied at 0048D13A.
 	questResetVoteSelected_6F8AA8             legacyUint32 // Current reset vote choice, stored by 0048D340.
 	previousQuestResetVote_6F8AAC             legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
-	clientGameSettingsChanged_6F9814          legacyUint32 // GAME.EXE 0x48F53A tests whether to show the settings change notice.
 	blueSparkType_6F981C                      legacyUint32
 	violetSparkType_6F9830                    legacyUint32 // GAME.EXE 00494FCE caches the VioletSpark drawable type.
 	mapChangeFrame_6F9838                     legacyUint32
-	clientNameChangeNoticePending_6F9854      legacyUint32 // GAME.EXE 0x491EBC marks the local player's name change.
 	deathFeedDrawnRows_6FA40C                 legacyUint32 // GAME.EXE 004954D8 advances the drawn row index.
 	scanlineWithMostSpans_7122B8              legacyUint32
 	scanlineCurrentSpanCount_7122C4           legacyUint32

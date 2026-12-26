@@ -38,7 +38,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 		// even if the peer negotiated OpenNox's extended player input.
 		layout = noxplayer.InputWireWestwood
 	}
-	if noxflags.HasEngine(noxflags.EngineReplayWrite) {
+	if s == noxServer && noxflags.HasEngine(noxflags.EngineReplayWrite) {
 		s.recordReplayClientPacket_4D3450(playerIndex, packet, layout)
 	}
 	switch opcode {

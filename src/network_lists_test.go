@@ -2,12 +2,14 @@ package opennox
 
 import (
 	"bytes"
+	"encoding/binary"
 	"testing"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
@@ -134,15 +136,12 @@ func TestLocalHostEmptyQueueRefreshesLastPacketFrame(t *testing.T) {
 	if isDedicatedServer {
 		t.Skip("a dedicated server has no local client")
 	}
-	hostFlags := noxflags.GameHost | noxflags.GameClient
-	addedFlags := hostFlags &^ noxflags.GetGame()
-	noxflags.SetGame(addedFlags)
-	t.Cleanup(func() { noxflags.UnsetGame(addedFlags) })
 	replayRead := noxflags.GetEngine() & noxflags.EngineReplayRead
 	noxflags.UnsetEngine(replayRead)
 	t.Cleanup(func() { noxflags.SetEngine(replayRead) })
 
 	s := &Server{Server: server.New(nil, nil, strman.New())}
+	s.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameClient
 	t.Cleanup(s.Server.Close)
 	s.NetList.Init()
 	t.Cleanup(s.NetList.Free)
@@ -160,6 +159,96 @@ func TestLocalHostEmptyQueueRefreshesLastPacketFrame(t *testing.T) {
 	}
 	if allocs := testing.AllocsPerRun(100, s.receiveHostClientPackets_4DEB50); allocs != 0 {
 		t.Fatalf("local input with an empty queue allocated %.2f times per call", allocs)
+	}
+}
+
+func TestHostInputAndReplayStayInTheirMatch(t *testing.T) {
+	if isDedicatedServer {
+		t.Skip("a dedicated server has no local client")
+	}
+	const localSlot, replaySlot, frame = server.HostPlayerIndex, 5, 42
+	const localFlags = noxflags.GameHost | noxflags.GameClient
+	oldServer, oldReplay, oldEngine := noxServer, replay, noxflags.GetEngine()
+	t.Cleanup(func() {
+		noxServer, replay = oldServer, oldReplay
+		noxflags.ResetEngine()
+		noxflags.SetEngine(oldEngine)
+	})
+	noxflags.UnsetEngine(noxflags.EngineReplayRead | noxflags.EngineReplayWrite)
+
+	newMatch := func() *Server {
+		match := &Server{Server: server.New(nil, nil, strman.New())}
+		t.Cleanup(match.Server.Close)
+		match.NetList.Init()
+		t.Cleanup(match.NetList.Free)
+		match.SetFrame(frame)
+		match.Players.ResetInd(localSlot).Active = 1
+		match.Players.ResetInd(replaySlot).Active = 1
+		return match
+	}
+	active, other := newMatch(), newMatch()
+	noxServer = active
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	active.GameFlags.Flags_5D53A4, other.GameFlags.Flags_5D53A4 = localFlags, noxflags.GameHost
+
+	keepalive := []byte{byte(netmsg.MSG_CODE37)}
+	queueLocal := func(match *Server) {
+		t.Helper()
+		if !match.NetList.AddToMsgListCli(localSlot, netlist.Kind0, keepalive) {
+			t.Fatal("could not queue local input")
+		}
+	}
+	frameFor := func(match *Server, slot ntype.PlayerInd) uint32 {
+		return match.Players.ByInd(slot).LastPacketFrame
+	}
+	queueLocal(other)
+	other.receiveHostClientPackets_4DEB50()
+	if got := other.NetList.CopyPacketsA(localSlot, netlist.Kind0); !bytes.Equal(got, keepalive) || frameFor(other, localSlot) != 0 {
+		t.Errorf("headless match consumed local input %x or refreshed the host receive frame", got)
+	}
+
+	var written bytes.Buffer
+	replay.recordingWriter = &written
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	active.GameFlags.Flags_5D53A4, other.GameFlags.Flags_5D53A4 = noxflags.GameHost, localFlags
+	queueLocal(other)
+	other.receiveHostClientPackets_4DEB50()
+	if frameFor(other, localSlot) != frame || frameFor(active, localSlot) != 0 {
+		t.Error("live local input did not reach the player in the receiving match")
+	}
+	active.GameFlags.Flags_5D53A4 = localFlags
+	queueLocal(other)
+	other.receiveHostClientPackets_4DEB50()
+	if written.Len() != 0 {
+		t.Errorf("the secondary match added %x to the app recording", written.Bytes())
+	}
+	queueLocal(active)
+	active.receiveHostClientPackets_4DEB50()
+	want := binary.LittleEndian.AppendUint32(nil, frame)
+	want = append(want, replayOpClientPacket, localSlot)
+	want = binary.LittleEndian.AppendUint32(want, 1)
+	want = append(want, keepalive...)
+	if !bytes.Equal(written.Bytes(), want) {
+		t.Errorf("app replay contains %x, want its own input %x", written.Bytes(), want)
+	}
+
+	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
+	noxflags.SetEngine(noxflags.EngineReplayRead)
+	want[5] = replaySlot
+	stream := bytes.NewReader(want)
+	replay.playbackReader, replay.playbackHeaderReady = stream, false
+	other.SetFrame(frame + 1)
+	queueLocal(other)
+	other.receiveHostClientPackets_4DEB50()
+	if frameFor(other, localSlot) != frame+1 || frameFor(other, replaySlot) != 0 || stream.Len() != len(want) {
+		t.Errorf("other match consumed app replay or skipped its live input, frames %d/%d, remaining %d",
+			frameFor(other, localSlot), frameFor(other, replaySlot), stream.Len())
+	}
+	queueLocal(active)
+	active.receiveHostClientPackets_4DEB50()
+	if frameFor(active, replaySlot) != frame || stream.Len() != 0 || len(active.NetList.CopyPacketsA(localSlot, netlist.Kind0)) != 0 {
+		t.Errorf("active replay did not apply its record and clear its local queue, frame %d, remaining %d",
+			frameFor(active, replaySlot), stream.Len())
 	}
 }
 
@@ -193,6 +282,9 @@ func TestNestedLocalHostInputPreservesOuterReplayPacket4DEB50(t *testing.T) {
 	list.Init()
 	t.Cleanup(list.Free)
 	s := &Server{Server: &server.Server{NetList: list}}
+	oldServer := noxServer
+	noxServer = s
+	t.Cleanup(func() { noxServer = oldServer })
 	outer := []byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
 	nested := []byte{byte(netmsg.MSG_CODE37)}
 	var writes [][]byte

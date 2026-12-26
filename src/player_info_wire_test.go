@@ -126,7 +126,10 @@ func TestWestwoodPlayerOptionsMarkNarrowSquadTagInReplay(t *testing.T) {
 	host := &Server{Server: world}
 	host.srvReg.westwood.account = &xwis.Client{}
 	oldEngine, oldGame, oldWriter := noxflags.GetEngine(), noxflags.GetGame(), replay.recordingWriter
+	oldServer := noxServer
+	noxServer = host
 	t.Cleanup(func() {
+		noxServer = oldServer
 		noxflags.ResetEngine()
 		noxflags.SetEngine(oldEngine)
 		noxflags.ResetGame()

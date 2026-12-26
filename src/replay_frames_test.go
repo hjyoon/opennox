@@ -243,8 +243,10 @@ func TestReplayPlaybackSelectsInputLayoutForOverlappingSpellBytes(t *testing.T) 
 
 func TestReplayRecordsSlotBeforePlayerCreation(t *testing.T) {
 	previousReplay, previousEngine := replay, noxflags.GetEngine()
+	previousServer := noxServer
 	t.Cleanup(func() {
 		replay = previousReplay
+		noxServer = previousServer
 		noxflags.ResetEngine()
 		noxflags.SetEngine(previousEngine)
 	})
@@ -253,6 +255,7 @@ func TestReplayRecordsSlotBeforePlayerCreation(t *testing.T) {
 	var recording bytes.Buffer
 	replay.recordingWriter = &recording
 	s := &Server{Server: new(server.Server)}
+	noxServer = s
 	const index, frame = 6, 42
 	s.SetFrame(frame)
 	packet := []byte{byte(netmsg.MSG_CODE37)}

@@ -835,7 +835,7 @@ func (s *Server) tickServer_4D2580() bool {
 	}
 	s.Audio.Reset()
 	s.NetStr.Update()
-	if noxflags.HasEngine(noxflags.EngineReplayRead) {
+	if s == noxServer && noxflags.HasEngine(noxflags.EngineReplayRead) {
 		s.playReplayFrame_4D3580(replayPassConsole)
 	}
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
@@ -1477,10 +1477,11 @@ func destroyQuickbarIfInitialized_460E90() {
 // receiveHostClientPackets_4DEB50 applies local input or the replay frame.
 // GAME.EXE PE32 file offset 0xDEB50.
 func (s *Server) receiveHostClientPackets_4DEB50() {
-	if noxflags.HasEngine(noxflags.EngineReplayRead) && (isDedicatedServer || noxflags.HasGame(noxflags.GameClient)) {
+	hasLocalClient := legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameClient)
+	if s == noxServer && noxflags.HasEngine(noxflags.EngineReplayRead) && (isDedicatedServer || hasLocalClient) {
 		s.playReplayFrame_4D3580(replayPassPackets)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	} else if noxflags.HasGame(noxflags.GameClient) && !isDedicatedServer {
+	} else if hasLocalClient && !isDedicatedServer {
 		buffer := s.localHostInputBuffer
 		if buffer == nil {
 			buffer = new(netlist.PacketBuffer)

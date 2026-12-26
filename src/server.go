@@ -58,8 +58,8 @@ func isGamePaused_413A50() bool {
 // GAME.EXE 0040A1A0 (PE32 file offset 0xA1A0) expires the enabled timer after its deadline.
 func matchTimerExpired_40A1A0() int {
 	return bool2int((legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownOverride_5D539C) &&
-		legacy.MatchTimerEnabled_40A220() != 0 &&
-		platformTicks() > memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320))
+		noxServer.MatchTimer.Enabled_588234 != 0 &&
+		platformTicks() > noxServer.MatchTimer.DeadlineMillis())
 }
 
 func init() {
@@ -288,8 +288,8 @@ func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strma
 	// 0040A2AE multiplies in EAX. CDQ at 0040A2BA sign-extends the result
 	// before adding it to the 64-bit clock.
 	countdownMillis := int32(seconds) * 1_000
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = nowMillis + uint64(countdownMillis)
-	legacy.SetMatchTimerEnabled_40A1F0(1)
+	s.MatchTimer.SetDeadlineMillis(nowMillis + uint64(countdownMillis))
+	legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, 1)
 	if noticeKey != "" {
 		s.NetPrintLineToAll(noticeKey)
 	}
@@ -326,7 +326,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 		}
 	}
 	*memmap.PtrUint8(0x5D4594, limitOffset) = limitMinutes
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 60_000*uint64(limitMinutes)
+	s.MatchTimer.SetDeadlineMillis(platformTicks() + 60_000*uint64(limitMinutes))
 }
 
 func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
@@ -1091,7 +1091,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 		}
 	case mapModes&mapModeChat != 0:
 		gameLog.Println("setting chat mode")
-		legacy.SetMatchTimerEnabled_40A1F0(0)
+		legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, 0)
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeChat)
 		if s.Teams.Count() != 0 {

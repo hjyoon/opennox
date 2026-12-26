@@ -14,7 +14,6 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -87,8 +86,6 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 	live := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
 	options := clientSettingsRecordBytes(world, server.GameSettingsOptionsRecordIndex)
 	snapshot := world.ClientSettings.PreviousRules_6F97D8[:]
-	deadlineLow := memmap.PtrUint32(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
-	deadlineHigh := memmap.PtrUint32(0x5D4594, matchTimerDeadlineMillisHighOffset_5D5324)
 
 	for _, tc := range cases {
 		t.Run(tc.Name, func(t *testing.T) {
@@ -124,8 +121,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 			copy(options, "rules.mapOther Room")
 			copy(snapshot, live)
 			snapshot[server.SettingsSpellMaskOffset] = tc.PriorMask
-			*deadlineLow, *deadlineHigh = 0x23456789, 1
-			*memmap.PtrUint32(0x587000, MatchTimerEnabledOffset_588234) = 0
+			world.MatchTimer = server.MatchTimerState{DeadlineLow_5D5320: 0x23456789, DeadlineHigh_5D5324: 1}
 
 			clientItemStorageNative.newestCenterMessageSlot_69DF1C = tc.StartSlot
 			for index := uint32(0); index < centerMessageSlotCount; index++ {
@@ -189,7 +185,7 @@ func TestClientStatusNoticesAgainstGAMEEXE(t *testing.T) {
 			if acquired := ClientGameSettingsAcquired_4169C0(); rules != tc.AfterRules || name != tc.AfterName || acquired != tc.AfterAcquired {
 				t.Errorf("rules change %d, name change %d, acquired %d; want %d, %d, %d", rules, name, acquired, tc.AfterRules, tc.AfterName, tc.AfterAcquired)
 			}
-			if deadline, enabled := uint64(*deadlineHigh)<<32|uint64(*deadlineLow), uint32(matchTimerEnabledNative_40A220()); deadline != tc.Deadline || enabled != tc.Timer {
+			if deadline, enabled := world.MatchTimer.DeadlineMillis(), uint32(matchTimerEnabledNative_40A220()); deadline != tc.Deadline || enabled != tc.Timer {
 				t.Errorf("timer enabled %d, deadline %#x; want %d, %#x", enabled, deadline, tc.Timer, tc.Deadline)
 			}
 		})

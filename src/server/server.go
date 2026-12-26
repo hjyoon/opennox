@@ -61,6 +61,9 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 		port:      common.GamePort,
 		NetList:   netlist.New(),
 		UseNAT:    true,
+		MatchTimer: MatchTimerState{
+			Enabled_588234: 1, // Initial DWORD in GAME.EXE .data.
+		},
 	}
 	if highAddresses {
 		s.gameSettings_62F048, s.releaseGameSettings = alloc.NewHigh(worldGameSettings62F048{})
@@ -122,6 +125,7 @@ type Server struct {
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
 	ClientSettings                     ClientGameSettingsState
+	MatchTimer                         MatchTimerState
 	gameSettings_62F048                *worldGameSettings62F048
 	releaseGameSettings                func()
 

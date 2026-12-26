@@ -8,7 +8,6 @@ import (
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -45,18 +44,17 @@ func TestRankLabels46FC50And46FD80DispatchToTheCurrentWindow(t *testing.T) {
 			oldWindow, oldServer, oldClock := clientRankWindow(tc.offset), GetServer, PlatformTicks
 			oldFlags := noxflags.GetGame()
 			settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
-			enabled := memmap.PtrUint32(0x587000, MatchTimerEnabledOffset_588234)
-			deadline := memmap.PtrUint32(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
-			oldLimit, oldEnabled, oldDeadline := settings.ScoreLimit, *enabled, *deadline
+			oldLimit, oldTimer := settings.ScoreLimit, world.MatchTimer
 			t.Cleanup(func() {
 				clientRankStoreWindow(tc.offset, oldWindow)
 				GetServer, PlatformTicks = oldServer, oldClock
 				noxflags.ResetGame()
 				noxflags.SetGame(oldFlags)
-				settings.ScoreLimit, *enabled, *deadline = oldLimit, oldEnabled, oldDeadline
+				settings.ScoreLimit, world.MatchTimer = oldLimit, oldTimer
 			})
 			noxflags.ResetGame()
-			settings.ScoreLimit, *enabled, *deadline = 17, 1, 84000
+			settings.ScoreLimit = 17
+			world.MatchTimer = server.MatchTimerState{Enabled_588234: 1, DeadlineLow_5D5320: 84000}
 			clientRankStoreWindow(tc.offset, previous)
 			GetServer = func() Server {
 				if !tc.timer {

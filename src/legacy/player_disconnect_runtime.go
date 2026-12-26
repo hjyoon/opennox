@@ -77,7 +77,7 @@ func updateMatchAfterDeparture_4DE99D(world *server.Server) {
 		}
 		return
 	}
-	setMatchTimerEnabledNative_40A1F0(0)
+	SetMatchTimerEnabledInWorld_40A1F0(world, 0)
 	resetPlayerScores_416E50(1)
 	world.ResetTeamScores_417D00()
 	resetSuddenDeathNative40A970()

@@ -46,7 +46,7 @@ func TestQuestDefaultItemFlagsRetainDWORD4CFE00(t *testing.T) {
 }
 
 func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
-	objectStatusTestServer(t, 4)
+	world := objectStatusTestServer(t, 4)
 	setImportantRecipientMaskC((1 << server.HostPlayerIndex) | (1 << 6))
 	originalServer := GetServer
 	GetServer = func() Server { return roundResetSettingsTestServer{originalServer()} }
@@ -61,12 +61,11 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	})
 	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
 	oldSettings := *settings
-	name := memmap.Slice(0x5d4594, 1324)[:16]
+	name := world.ServerNameBuffer_5D4AC0()[:]
 	oldName := bytes.Clone(name)
 	subflags := (*uint32)(settingFlagsNativeCell409E40(0))
-	playerLimit := memmap.PtrUint32(0x5d4594, 3464)
-	active := memmap.PtrUint32(0x587000, 4660)
-	deadline := memmap.PtrUint32(0x5d4594, 3468)
+	playerLimit := world.ServerPlayerLimitWord_5D531C()
+	active, deadline := &world.MatchTimer.Enabled_588234, &world.MatchTimer.DeadlineLow_5D5320
 	modeIndex := uintptr(gameModeRuleIndex_409A70(0x10))
 	modeLimit := memmap.PtrUint16(0x5d4594, 3488+2*modeIndex)
 	timed := memmap.PtrUint8(0x5d4594, 3500+modeIndex)

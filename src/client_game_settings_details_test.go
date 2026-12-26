@@ -59,6 +59,9 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	noxClient, noxServer = active, active.srv
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameModeArena)
+	// GAME.EXE sign-extends the remaining DWORD before adding it to the
+	// full clock, including when the addition borrows from the high word.
+	legacy.PlatformTicks = func() uint64 { return 0x100000040 }
 	legacy.SetClientGameSettingsAcquired_4169D0(1)
 
 	noxServer = other.srv
@@ -76,21 +79,31 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	}
 	live := legacy.GameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
 	baseline := live.PE32Bytes()
-	if !active.srv.Spells.DefByInd(spellID).IsEnabled() || legacy.MatchTimerRemainingMillis_40A230() == 0 {
+	if !active.srv.Spells.DefByInd(spellID).IsEnabled() || legacy.MatchTimerRemainingMillis_40A230() != 15000 {
 		t.Fatal("active spell or match timer did not start")
 	}
 
 	otherRules := server.GameSettingsRecord{AllowedWeaponMask: server.WeaponAllowanceMask{0xa7}, AllowedArmorMask: 0x7142}
 	otherDetails := server.GameSettingsDetailsPacket("Separate room", &otherRules)
+	const otherRemainingMillis = ^uint32(127) // -128 ms on the wire.
+	binary.LittleEndian.PutUint32(otherDetails[server.GameSettingsDetailsRemainingMillisOffset:], otherRemainingMillis)
 	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, otherDetails[:]); got != 1 {
 		t.Fatalf("separate settings details returned %d", got)
 	}
 	if !active.srv.Spells.DefByInd(spellID).IsEnabled() || other.srv.Spells.DefByInd(spellID).IsEnabled() {
 		t.Error("the separate spell mask changed the active spell or failed to affect its own")
 	}
-	if live.PE32Bytes() != baseline || legacy.MatchTimerRemainingMillis_40A230() == 0 {
+	if live.PE32Bytes() != baseline || legacy.MatchTimerRemainingMillis_40A230() != 15000 {
 		t.Error("the separate details changed the active record or its countdown")
 	}
+	noxServer = other.srv
+	if got := legacy.MatchTimerRemainingMillis_40A230(); got != otherRemainingMillis {
+		t.Errorf("separate world countdown = %d ms, want -128 ms", int32(got))
+	}
+	if got := other.srv.MatchTimer.DeadlineMillis(); got != 0xffffffc0 {
+		t.Errorf("separate world deadline = %#x, want 0xffffffc0", got)
+	}
+	noxServer = active.srv
 	otherLive := legacy.GameSettingsRecordInWorld_416590(other.srv.Server, server.GameSettingsLiveRecordIndex)
 	name := otherLive.MapAndServerName[server.SettingsMapNameSize:]
 	if string(name[:len("Separate room")]) != "Separate room" || otherLive.AllowedWeaponMask != otherRules.AllowedWeaponMask ||
@@ -107,6 +120,18 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	}
 	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, otherDetails[:]); got != 1 || other.srv.ClientSettings.Changed_6F9814 != 0 {
 		t.Errorf("repeating the same separate rules returned %d with change flag %d", got, other.srv.ClientSettings.Changed_6F9814)
+	}
+	binary.LittleEndian.PutUint32(otherDetails[server.GameSettingsDetailsRemainingMillisOffset:], 0)
+	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, otherDetails[:]); got != 1 {
+		t.Fatalf("separate timer disable returned %d", got)
+	}
+	noxServer = other.srv
+	if legacy.MatchTimerEnabled_40A220() != 0 || legacy.MatchTimerRemainingMillis_40A230() != otherRemainingMillis {
+		t.Error("zero remaining time must disable the separate timer and keep its previous deadline")
+	}
+	noxServer = active.srv
+	if legacy.MatchTimerEnabled_40A220() != 1 || legacy.MatchTimerRemainingMillis_40A230() != 15000 {
+		t.Error("disabling the separate timer changed the active countdown")
 	}
 
 	guiRecord := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), server.GameSettingsOptionsRecordIndex}

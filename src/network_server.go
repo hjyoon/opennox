@@ -173,7 +173,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		return 1, true
 	case netmsg.MSG_REQUEST_TIMER_STATUS:
 		// GAME.EXE 0051C279 (PE32 file offset 0x11C279) replies to the requesting player.
-		s.sendMatchTimerStatus_4D8F50(pli, legacy.MatchTimerEnabled_40A220())
+		s.sendMatchTimerStatus_4D8F50(pli)
 		return 1, true
 	case netmsg.MSG_NEW_ALIAS:
 		if len(data) < server.NetworkNewAliasPacketSize51BAD0 {

@@ -678,7 +678,7 @@ func TestFourTimersNativeABI40A1F0(t *testing.T) {
 			if field == 0 {
 				base = 0x587000
 			}
-			p := timerNativeCell40A1F0(field, uint32(i))
+			p := timerNativeCell40A1F0(nil, field, uint32(i))
 			if (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= 0xffffffff) || p != cfixture.FourTimersCellC40A1F0(base, offset) {
 				t.Fatal("actual full native scalar cell aliases")
 			}

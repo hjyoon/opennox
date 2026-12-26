@@ -6,6 +6,22 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 )
 
+// MatchTimerState owns the three DWORDs used by the match countdown.
+type MatchTimerState struct {
+	Enabled_588234      uint32
+	DeadlineLow_5D5320  uint32
+	DeadlineHigh_5D5324 uint32
+}
+
+func (t *MatchTimerState) DeadlineMillis() uint64 {
+	return uint64(t.DeadlineHigh_5D5324)<<32 | uint64(t.DeadlineLow_5D5320)
+}
+
+func (t *MatchTimerState) SetDeadlineMillis(deadline uint64) {
+	t.DeadlineLow_5D5320 = uint32(deadline)
+	t.DeadlineHigh_5D5324 = uint32(deadline >> 32)
+}
+
 const (
 	MatchTimerStatusPacketSize            = 13   // GAME.EXE 004D8F7B.
 	MatchTimerStatusEnabledOffset         = 0x01 // 004D8F5C stores the enabled DWORD.

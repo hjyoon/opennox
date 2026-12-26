@@ -50,6 +50,7 @@ func TestClientRankLocalizationAgainstGAMEEXE(t *testing.T) {
 	}
 	catalogs, cases := loadOriginalScreenCatalogs[originalCase](t, "client_rank_localization_original.json", 39)
 	world := useLocalizedVariantTestCatalog(t, strman.New())
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{World: world}))
 	worldServer := GetServer
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
@@ -63,9 +64,8 @@ func TestClientRankLocalizationAgainstGAMEEXE(t *testing.T) {
 	width, oldWidth := &clientDisplayStorageNative.width, clientDisplayStorageNative.width
 	stage := memmap.PtrUint32(rankStateBase, questBriefingStageOffset_69F968)
 	limit := &(*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0)).ScoreLimit
-	timer := memmap.PtrUint32(0x587000, MatchTimerEnabledOffset_588234)
-	deadline := memmap.PtrUint32(rankStateBase, MatchTimerDeadlineMillisOffset_5D5320)
-	oldStage, oldLimit, oldTimer, oldDeadline := *stage, *limit, *timer, *deadline
+	timer, deadline := &world.MatchTimer.Enabled_588234, &world.MatchTimer.DeadlineLow_5D5320
+	oldStage, oldLimit := *stage, *limit
 	rankData := memmap.Slice(rankStateBase, rankLessonLimitTextOffset_6DCFD8)[:0x1818]
 	oldData := bytes.Clone(rankData)
 	// A normal game loads these immutable bytes and relocates the class keys
@@ -98,7 +98,7 @@ func TestClientRankLocalizationAgainstGAMEEXE(t *testing.T) {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(oldEngine)
 		GetClient, PlatformTicks = oldClient, oldTicks
-		*width, *stage, *limit, *timer, *deadline = oldWidth, oldStage, oldLimit, oldTimer, oldDeadline
+		*width, *stage, *limit = oldWidth, oldStage, oldLimit
 	})
 	*width = 672
 	other := world.Rand.Other.Index()

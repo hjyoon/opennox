@@ -480,9 +480,9 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
 	// The detail packet reads the live time limit again after the primary packet.
 	// GAME.EXE 004DDC99 (PE32 file offset 0xDDC99).
-	if legacy.MatchTimerEnabled_40A220() != 0 && (s.MatchCountdownOverrideActive_40A300() ||
+	if s.MatchTimer.Enabled_588234 != 0 && (s.MatchCountdownOverrideActive_40A300() ||
 		legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags)) != 0) {
-		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], legacy.MatchTimerRemainingMillis_40A230())
+		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(legacy.MatchTimerRemainingMillisInWorld_40A230(s.Server)))
 	}
 	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.ServerMessageQueue, details[:])
 	{
@@ -526,9 +526,10 @@ func (s *Server) announceMapToPlayers_4DEE00(mapFilename string, mapCRC uint32) 
 	}
 }
 
-func (s *Server) sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, enabled int) {
-	remainingMillis := int32(legacy.MatchTimerRemainingMillis_40A230())
-	packet := server.EncodeMatchTimerStatus_4D8F50(int32(enabled), remainingMillis, s.Frame())
+func (s *Server) sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd) {
+	enabled := int32(s.MatchTimer.Enabled_588234)
+	remainingMillis := legacy.MatchTimerRemainingMillisInWorld_40A230(s.Server)
+	packet := server.EncodeMatchTimerStatus_4D8F50(enabled, remainingMillis, s.Frame())
 	s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)
 }
 

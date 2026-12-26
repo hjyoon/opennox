@@ -56,8 +56,8 @@ func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden 
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))
 	serverName := alloc.GoStringS(serverNameBufferInWorld_5D4AC0(world)[:])
 	details := server.GameSettingsDetailsPacket(serverName, settings)
-	if matchTimerEnabledNative_40A220() != 0 && (countdownOverridden() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
-		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
+	if matchTimerEnabledInWorld_40A220(world) != 0 && (countdownOverridden() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
+		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(MatchTimerRemainingMillisInWorld_40A230(world)))
 	}
 	const remoteRecipients = int32(server.ImportantExcludeRecipient | server.HostPlayerIndex)
 	q.enqueueImportantPacket_4E5030(remoteRecipients, primary[:], nil, 0, server.ImportantPacketSequenced)
@@ -79,6 +79,11 @@ func PendingMapStem_409B80() string {
 
 func ResetMatchTimerDeadlineFromModeLimit_40A250() {
 	resetMatchTimerDeadlineFromModeLimitNative_40A250()
+}
+
+// ResetMatchTimerDeadlineFromModeLimitInWorld_40A250 resets the given world's deadline.
+func ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(world *server.Server) {
+	resetMatchTimerDeadlineFromModeLimitInWorld_40A250(world)
 }
 
 func ResetSuddenDeath_40A970() {

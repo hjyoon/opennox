@@ -40,11 +40,9 @@ func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 
 	graceStart := memmap.PtrUint32(0x5D4594, 0x5D5354-0x5D4594)
 	threshold := memmap.PtrUint32(0x5D4594, 0x5D5328-0x5D4594)
-	deadline := memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320)
-	enabled := memmap.PtrUint32(0x587000, legacy.MatchTimerEnabledOffset_588234)
-	previousStart, previousThreshold, previousDeadline, previousEnabled := *graceStart, *threshold, *deadline, *enabled
+	previousStart, previousThreshold := *graceStart, *threshold
 	t.Cleanup(func() {
-		*graceStart, *threshold, *deadline, *enabled = previousStart, previousThreshold, previousDeadline, previousEnabled
+		*graceStart, *threshold = previousStart, previousThreshold
 	})
 	*graceStart, *threshold = 10, 3
 
@@ -65,12 +63,13 @@ func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 			s.SetFrame(tc.frame)
 			s.eliminationObserverRulesApplied_74E734 = true
 			s.matchCountdownOverride_5D539C = false
-			*deadline = 0
+			s.MatchTimer.SetDeadlineMillis(0)
 			first.DeathCount, second.DeathCount = tc.firstDeaths, tc.secondDeaths
 
 			before := platformTicks()
 			s.updateEliminationMatch_4D2E28()
 			after := platformTicks()
+			deadline := s.MatchTimer.DeadlineMillis()
 			if s.matchCountdownOverride_5D539C != tc.startCountdown {
 				t.Fatalf("countdown started = %t, want %t", s.matchCountdownOverride_5D539C, tc.startCountdown)
 			}
@@ -78,11 +77,11 @@ func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 				// Binary32 stores 16777216 seconds. EAX multiplication
 				// then leaves 0xe8000000, or -402653184 ms.
 				want := before - 402653184
-				if *deadline-want > after-before {
-					t.Fatalf("deadline = %x, want %x plus elapsed clock ticks", *deadline, want)
+				if deadline-want > after-before {
+					t.Fatalf("deadline = %x, want %x plus elapsed clock ticks", deadline, want)
 				}
-			} else if *deadline != 0 {
-				t.Fatalf("deadline changed without a countdown: %d", *deadline)
+			} else if deadline != 0 {
+				t.Fatalf("deadline changed without a countdown: %d", deadline)
 			}
 		})
 	}

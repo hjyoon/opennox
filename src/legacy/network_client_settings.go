@@ -166,13 +166,11 @@ func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	}
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
-	if active {
-		if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
-			setMatchTimerEnabledNative_40A1F0(1)
-			setMatchTimerDeadlineFromRemainingMillisNative_40A310(int32(remainingMillis))
-		} else {
-			setMatchTimerEnabledNative_40A1F0(0)
-		}
+	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
+		setMatchTimerEnabledInWorld_40A1F0(world, active, 1)
+		setMatchTimerDeadlineFromRemainingMillisInWorld_40A310(world, int32(remainingMillis))
+	} else {
+		setMatchTimerEnabledInWorld_40A1F0(world, active, 0)
 	}
 	copy(previousSettings, settings)
 	if active && Nox_client_isConnected() && state.Changed_6F9814 != 0 {

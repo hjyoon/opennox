@@ -1153,8 +1153,8 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 		enableMatchTimer := legacy.HasMatchOpponents_40A8A0() != 0 &&
 			legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0
-		legacy.SetMatchTimerEnabled_40A1F0(bool2int(enableMatchTimer))
-		legacy.ResetMatchTimerDeadlineFromModeLimit_40A250()
+		legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, bool2int(enableMatchTimer))
+		legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(s.Server)
 		liveSettings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
 		legacy.LoadMapRuleDefaults_57A1E0(liveSettings, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
 			mapRuleSources, noxflags.GetGame())

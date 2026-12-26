@@ -38,6 +38,12 @@ func LatencyCompensationReportPending_40A6B0() int {
 func SetMatchTimerEnabled_40A1F0(enabled int) {
 	setMatchTimerEnabledNative_40A1F0(int32(enabled))
 }
+
+// SetMatchTimerEnabledInWorld_40A1F0 stores the timer flag and notifies its peers if hosting.
+func SetMatchTimerEnabledInWorld_40A1F0(world *server.Server, enabled int) {
+	setMatchTimerEnabledInWorld_40A1F0(world, world == activeGameSettingsWorld(), int32(enabled))
+}
+
 func CheckMatchEntryEligibility_40AA70(p *server.Player) int {
 	return int(checkMatchEntryEligibilityNative_40AA70(unsafe.Pointer(p)))
 }

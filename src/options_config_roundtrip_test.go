@@ -678,7 +678,7 @@ TimeLimit = 17,257
 		t.Fatal(err)
 	}
 	finish := platformTicks()
-	deadline := memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320)
+	deadline := noxServer.MatchTimer.DeadlineMillis()
 	if deadline < start+60_000 || deadline > finish+60_000 {
 		t.Fatalf("time limit deadline delta = %d ms, want 1 minute", deadline-start)
 	}

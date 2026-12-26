@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -20,6 +21,13 @@ func gameModeTimeLimitMinutes_40A180(modeFlags int16) uint8 {
 
 // GAME.EXE 0040A220 (PE32 file offset 0xA220) returns the raw timer enabled word.
 func matchTimerEnabledNative_40A220() int32 {
+	return matchTimerEnabledInWorld_40A220(activeGameSettingsWorld())
+}
+
+func matchTimerEnabledInWorld_40A220(world *server.Server) int32 {
+	if world != nil {
+		return int32(world.MatchTimer.Enabled_588234)
+	}
 	return memmap.Int32(0x587000, MatchTimerEnabledOffset_588234)
 }
 

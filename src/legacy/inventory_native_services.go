@@ -47,8 +47,13 @@ func reportItemHealth4D87A0(recipient int, item *server.Object, send func(int, [
 }
 
 func inventoryPutImpl4F3070(owner, item *server.Object, reportPickup bool) {
-	s := GetServer().S()
-	s.InventoryPutImpl4F3070(owner, item, int32(bool2int(reportPickup)), server.InventoryPutRuntime4F3070{
+	PutInventoryItemInWorld_4F3070(GetServer().S(), owner, item, int32(bool2int(reportPickup)))
+}
+
+// PutInventoryItemInWorld_4F3070 routes the inventory change and its reports
+// through the world performing the pickup.
+func PutInventoryItemInWorld_4F3070(s *server.Server, owner, item *server.Object, reportPickup int32) {
+	s.InventoryPutImpl4F3070(owner, item, reportPickup, server.InventoryPutRuntime4F3070{
 		ReportPickup: func(index uint8, item *server.Object) {
 			send := func(recipient int, packet []byte) int {
 				return s.QueueSequencedImportantPacket_4E5390(recipient, packet, nil, 0)

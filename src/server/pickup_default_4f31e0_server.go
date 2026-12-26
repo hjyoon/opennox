@@ -99,7 +99,7 @@ func pickupDefaultServerDeps4F31E0(
 ) pickupDefaultNativeDeps4F31E0 {
 	return pickupDefaultNativeDeps4F31E0{
 		gameFlagsCheck: func(mask uint32) int32 {
-			if noxflags.HasGame(noxflags.GameFlag(mask)) {
+			if s.GameFlags.Flags_5D53A4.Has(noxflags.GameFlag(mask)) {
 				return 1
 			}
 			return 0

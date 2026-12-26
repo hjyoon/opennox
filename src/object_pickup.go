@@ -48,6 +48,13 @@ func placeInventoryItemRaw_4F36F0(
 
 func pickupDefault_4F31E0(owner, item *server.Object, reportPickup, reportEquip int) bool {
 	s := noxServer
+	if ownerServer := serverHostFromWorld(owner.Server()); ownerServer != nil {
+		s = ownerServer
+	}
+	return s.pickupDefault_4F31E0(owner, item, reportPickup, reportEquip)
+}
+
+func (s *Server) pickupDefault_4F31E0(owner, item *server.Object, reportPickup, reportEquip int) bool {
 	return s.S().PickupDefault4F31E0(
 		owner,
 		item,
@@ -61,7 +68,7 @@ func pickupDefaultRuntime4F31E0(s *Server) server.PickupDefaultRuntime4F31E0 {
 	return server.PickupDefaultRuntime4F31E0{
 		DeleteWorldObject: s.ObjectDeleteLast,
 		InventoryPut: func(owner, item *server.Object, reportPickup int32) {
-			legacy.PutInventoryItem_4F3070(owner, item, int(reportPickup))
+			legacy.PutInventoryItemInWorld_4F3070(s.Server, owner, item, reportPickup)
 		},
 	}
 }

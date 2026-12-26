@@ -23,17 +23,18 @@ func spellBuffOffLegacy4FF5B0(unit *server.Object, buff int32) int32 {
 	return GetServer().S().SpellBuffOff4FF5B0(unit, buff, spellBuffOffRuntime4FF5B0())
 }
 
-func buffApplyRuntime4FF380() server.BuffApplyRuntime4FF380 {
+func buffApplyRuntime4FF380(world *server.Server) server.BuffApplyRuntime4FF380 {
 	return server.BuffApplyRuntime4FF380{
 		BuffOff: func(unit *server.Object, buff server.EnchantID) int32 {
-			return spellBuffOffLegacy4FF5B0(unit, int32(buff))
+			return world.SpellBuffOff4FF5B0(unit, int32(buff), spellBuffOffRuntime4FF5B0())
 		},
 		ResetPlayerProtection: resetUnitBuffProtection,
 	}
 }
 
 func buffApplyLegacy4FF380(unit *server.Object, buff int32, duration int16, power int8) {
-	GetServer().S().BuffApply4FF380(unit, buff, duration, power, buffApplyRuntime4FF380())
+	world := GetServer().S()
+	world.BuffApply4FF380(unit, buff, duration, power, buffApplyRuntime4FF380(world))
 }
 
 func unitBuffClearRuntime4FF580() server.UnitBuffClearRuntime4FF580 {

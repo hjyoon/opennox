@@ -20,7 +20,7 @@ func SummonCancel5011C0(record *server.DurSpell) {
 	summonCancelCall5011C0(record)
 }
 
-func charmRuntime5011F0() server.CharmRuntime5011F0 {
+func charmRuntime5011F0(world *server.Server) server.CharmRuntime5011F0 {
 	return server.CharmRuntime5011F0{
 		GameFlag: func(mask uint32) bool {
 			return noxflags.HasGame(noxflags.GameFlag(mask))
@@ -32,7 +32,7 @@ func charmRuntime5011F0() server.CharmRuntime5011F0 {
 		FloatToInt:        server.X87TruncateSignedDWORD419A70,
 		Distance:          objectDistance_4E6C00,
 		CheckLimit:        Nox_xxx_checkSummonedCreaturesLimit_500D70,
-		BuffApplyRuntime:  buffApplyRuntime4FF380(),
+		BuffApplyRuntime:  buffApplyRuntime4FF380(world),
 		BuffOffRuntime:    spellBuffOffRuntime4FF5B0(),
 		Attribution:       recordPlayerAttributionRuntime4E7540,
 		UnitOrderRuntime:  unitOrderRuntime533900(),
@@ -44,13 +44,16 @@ func charmRuntime5011F0() server.CharmRuntime5011F0 {
 
 var (
 	charmStartCall5011F0 = func(record *server.DurSpell) int32 {
-		return GetServer().S().CharmStart5011F0(record, charmRuntime5011F0())
+		world := GetServer().S()
+		return world.CharmStart5011F0(record, charmRuntime5011F0(world))
 	}
 	charmFinishCall5013E0 = func(record *server.DurSpell) int32 {
-		return GetServer().S().CharmFinish5013E0(record, charmRuntime5011F0())
+		world := GetServer().S()
+		return world.CharmFinish5013E0(record, charmRuntime5011F0(world))
 	}
 	charmCancelCall501690 = func(record *server.DurSpell) int32 {
-		return GetServer().S().CharmCancel501690(record, charmRuntime5011F0())
+		world := GetServer().S()
+		return world.CharmCancel501690(record, charmRuntime5011F0(world))
 	}
 )
 

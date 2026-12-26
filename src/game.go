@@ -1135,8 +1135,9 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
 		missile.ObjFlags &^= object.FlagMarked
 	}
-	if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-		legacy.AssignUnheldTeamCrowns_4D2160()
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeKOTR) &&
+		legacy.GameplayFlagsInWorld_417D90(s.Server).Has(noxflags.GameplayUseTeams) {
+		legacy.AssignUnheldTeamCrownsInWorld_4D2160(s.Server)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.nox_server_questMapNextLevel()

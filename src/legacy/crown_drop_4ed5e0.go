@@ -33,10 +33,11 @@ func Nox_xxx_teamCompare2_419180(value *server.ObjectTeam, id server.TeamID) int
 	return 0
 }
 
-func crownPickupRuntime4F3400(_ *server.Server) server.CrownPickupRuntime4F3400 {
+func crownPickupRuntime4F3400(world *server.Server) server.CrownPickupRuntime4F3400 {
+	buffRuntime := buffApplyRuntime4FF380(world)
 	return server.CrownPickupRuntime4F3400{
 		ApplyEnchant: func(obj *server.Object, enchant server.EnchantID, duration, power uint32) {
-			Nox_xxx_buffApplyTo_4FF380(obj, enchant, int(uint16(duration)), int(uint8(power)))
+			world.BuffApply4FF380(obj, int32(enchant), int16(duration), int8(power), buffRuntime)
 		},
 	}
 }

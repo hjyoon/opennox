@@ -53,7 +53,7 @@ func playerRespawnStateResetNative4EF660(
 func playerRespawnStateResetServerDeps4EF660(s *Server) playerRespawnStateResetNativeDeps4EF660 {
 	return playerRespawnStateResetNativeDeps4EF660{
 		gameFlag: func(flag uint32) int32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if s.GameFlags.Flags_5D53A4.Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0

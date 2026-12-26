@@ -1204,17 +1204,19 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 // respawnPlayersForMap_4D1A9A advances through the live player records, moves
 // each player to a map start and reports reset scores. GAME.EXE offset 0xD1A9A.
 func (s *Server) respawnPlayersForMap_4D1A9A() {
+	world := s.Server
 	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
 		s.PlayerRespawnStateReset4EF660(playerUnit)
 		spawnPosition := s.findPlayerStartPosition_4F7AB0(playerUnit)
-		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
-			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
+		if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
+			!legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayAutoAssignTeams) &&
+			!legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) {
 			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
 				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.WorldPosition, &spawnPosition)
 			}
 		}
 		asObjectS(playerUnit).SetPos(spawnPosition)
-		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
+		if !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam) {
 			player := playerUnit.ControllingPlayer()
 			player.Score = 0
 			player.DeathCount = 0

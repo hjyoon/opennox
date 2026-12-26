@@ -105,7 +105,7 @@ func (s *Server) objectDeleteFinish(deletingObject *server.Object) {
 			deletingObject.SetOwner(nil)
 		},
 		clearActivators: s.Activators.ClearOnObject,
-		decay:           legacy.CancelObjectDecay_5116F0,
+		decay:           s.DecayRemove5116F0,
 		dropAllItems: func(deletingObject *server.Object) {
 			asObjectS(deletingObject).dropAllItems()
 		},
@@ -132,7 +132,7 @@ func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
 	}
 	worldObject.ObjFlags &^= object.FlagActive
 	s.retargetObserversWatchingObject_4E60A0(worldObject)
-	if !noxflags.HasGame(noxflags.GameMapCleanup) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameMapCleanup) {
 		s.ImportantPackets().ReportDestroyObject_5289D0(s.Server, worldObject)
 	}
 	legacy.RemoveUnitCollision_511810(worldObject)
@@ -140,10 +140,10 @@ func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
 	clearOwnedObjectLinks_4EC470(worldObject)
 	s.Map.RemoveObjectFromIndex(worldObject)
 	s.unlinkObjectFromWorldLists_4DAE50(worldObject)
-	legacy.RemoveObjectFromNetCodeCache_4ECFA0(worldObject)
+	s.ObjectNetCodeCacheRemove4ECFA0(worldObject)
 	legacy.ForgetCachedScriptObject_511DE0(worldObject)
 	if worldObject.Class().HasAny(object.MaskUnits) {
-		legacy.ForgetTargetForMonsters_528990(worldObject)
+		legacy.ForgetTargetForMonstersInWorld_528990(s.Server, worldObject)
 	}
 }
 

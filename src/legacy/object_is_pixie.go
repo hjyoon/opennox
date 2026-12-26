@@ -34,23 +34,23 @@ func objectIsOfflineMigratingMonster_4E5B50(obj *server.Object, gameOnline bool)
 // IsOfflineMigratingMonster_4E5B50 checks ClassMonster and MonsterMigrate in offline play.
 // GAME.EXE PE32 file offset 0xE5B50.
 func IsOfflineMigratingMonster_4E5B50(obj *server.Object) bool {
-	return objectIsOfflineMigratingMonster_4E5B50(obj, noxflags.HasGame(noxflags.GameOnline))
+	return IsOfflineMigratingMonsterInWorld_4E5B50(nil, obj)
+}
+
+func IsOfflineMigratingMonsterInWorld_4E5B50(world *server.Server, obj *server.Object) bool {
+	return objectIsOfflineMigratingMonster_4E5B50(obj, GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline))
 }
 
 func objectIsCoopPlayerPixieRuntime_4E5B80(obj *server.Object) bool {
-	return objectIsCoopPlayerPixieInWorld_4E5B80(GetServer().S(), obj)
+	return IsCoopPlayerPixieInWorld_4E5B80(GetServer().S(), obj)
 }
 
-func objectIsCoopPlayerPixieInWorld_4E5B80(world *server.Server, obj *server.Object) bool {
+func IsCoopPlayerPixieInWorld_4E5B80(world *server.Server, obj *server.Object) bool {
 	return objectIsCoopPlayerPixie_4E5B80(obj, objectIsCoopPlayerPixieHooks{
-		pixieTypeInd: func() int {
-			return world.Types.PixieID()
-		},
+		pixieTypeInd: world.Types.PixieID,
 		gameCoop: func() bool {
-			return noxflags.HasGame(noxflags.GameModeCoop)
+			return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoop)
 		},
-		findParentChainPlayer: func(obj *server.Object) *server.Object {
-			return obj.FindOwnerChainPlayer()
-		},
+		findParentChainPlayer: (*server.Object).FindOwnerChainPlayer,
 	})
 }

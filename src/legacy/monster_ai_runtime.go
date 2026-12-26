@@ -136,7 +136,10 @@ func forgetMonsterSightTarget_528910(monster, target *server.Object) bool {
 // list and reselects its enemy. GAME.EXE 00528990 (PE32 file offset 0x128990)
 // walks the update list and skips destroyed monsters.
 func ForgetTargetForMonsters_528990(target *server.Object) {
-	s := GetServer().S()
+	ForgetTargetForMonstersInWorld_528990(GetServer().S(), target)
+}
+
+func ForgetTargetForMonstersInWorld_528990(s *server.Server, target *server.Object) {
 	for monster := s.Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
 		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {
 			continue

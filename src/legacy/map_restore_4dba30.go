@@ -161,7 +161,7 @@ func RestoreSavedMapObjects_4DBA30(outer Server, switchToSolo int32) {
 					return srv.Objs.MissileList
 				},
 				isCoopPlayerPixie: func(obj *server.Object) bool {
-					return objectIsCoopPlayerPixieInWorld_4E5B80(srv, obj)
+					return IsCoopPlayerPixieInWorld_4E5B80(srv, obj)
 				},
 				delayedDelete: outer.DelayedDelete,
 			})

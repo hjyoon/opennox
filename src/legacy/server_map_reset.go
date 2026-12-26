@@ -50,7 +50,7 @@ func ClearSecretWalls_410730() { secretWallClearNative410730() }
 // DeleteDepartingMapObjects_4E5BF0 keeps eligible world objects for any
 // nonzero mode and tests for player pixies only in mode 1. GAME.EXE offset 0xE5BF0.
 func DeleteDepartingMapObjects_4E5BF0(preservationMode int32) {
-	cleanupObjectsForMapLoadRuntime_4E5BF0(int(preservationMode))
+	DeleteDepartingMapObjectsInServer_4E5BF0(GetServer(), preservationMode)
 }
 
 // Deprecated: Use DeleteDepartingMapObjects_4E5BF0.
@@ -129,28 +129,24 @@ func FreeWorldFloorTiles_410FC0(world *server.Server) {
 // Deprecated: Use ResetMapFloorTiles_4D14DD.
 func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() { ResetMapFloorTiles_4D14DD() }
 
-func cleanupObjectsForMapLoadRuntime_4E5BF0(preservationMode int) {
-	srv := GetServer()
-	s := srv.S()
-	cleanupObjectsForMapLoad_4E5BF0(preservationMode, objectCleanup4E5BF0Hooks{
-		moonglowTypeInd: func() int {
-			return s.Types.MoonglowID()
-		},
-		firstObject: func() *server.Object {
-			return s.Objs.First()
-		},
-		nextObject: func(obj *server.Object) *server.Object {
-			return obj.Next()
-		},
+// DeleteDepartingMapObjectsInServer_4E5BF0 walks the departing world's object and missile lists.
+func DeleteDepartingMapObjectsInServer_4E5BF0(services Server, preservationMode int32) {
+	world := services.S()
+	cleanupObjectsForMapLoad_4E5BF0(int(preservationMode), objectCleanup4E5BF0Hooks{
+		moonglowTypeInd: world.Types.MoonglowID,
+		firstObject:     world.Objs.First,
+		nextObject:      (*server.Object).Next,
 		firstMissile: func() *server.Object {
-			return s.Objs.MissileList
+			return world.Objs.MissileList
 		},
-		nextMissile: func(obj *server.Object) *server.Object {
-			return obj.Next()
+		nextMissile: (*server.Object).Next,
+		isOfflineMigratingMonster: func(obj *server.Object) bool {
+			return IsOfflineMigratingMonsterInWorld_4E5B50(world, obj)
 		},
-		isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,
-		isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
-		delayedDelete:             srv.DelayedDelete,
+		isCoopPlayerPixie: func(obj *server.Object) bool {
+			return IsCoopPlayerPixieInWorld_4E5B80(world, obj)
+		},
+		delayedDelete: services.DelayedDelete,
 	})
 }
 

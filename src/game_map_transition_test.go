@@ -20,6 +20,58 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestMapCleanupDiscardsOnlyTheDepartingWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	newWorld := func() (*Server, *server.Object) {
+		world := NewServer(nil, noxConsole, strman.New())
+		t.Cleanup(world.Close)
+		world.spells.Init(world)
+		if !world.Objs.Init(2) {
+			t.Fatal("could not initialize the object pool")
+		}
+		t.Cleanup(world.Objs.FreeObjects)
+		world.Map.Init()
+		t.Cleanup(world.Map.Free)
+		if world.Walls.Init() == 0 {
+			t.Fatal("could not initialize the wall grid")
+		}
+		t.Cleanup(world.Walls.Free)
+		obj := world.Objs.NewObject(&server.ObjectType{})
+		world.CreateObjectAt(obj, nil, types.Ptf(150, 150))
+		return world, obj
+	}
+	active, activeObject := newWorld()
+	departing, _ := newWorld()
+	previousServer := noxServer
+	noxServer = active
+	t.Cleanup(func() { noxServer = previousServer })
+	const activeFlags = noxflags.GameModeArena | noxflags.GameMapCleanup
+	active.GameFlags.Flags_5D53A4 = activeFlags
+	departing.GameFlags.Flags_5D53A4 = noxflags.GameModeCoop
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	active.ObjectsAddPending()
+	active.DecaySetTime511660(activeObject, 5)
+
+	departing.resetServerMapState_4D12E0(legacy.MapCleanupDiscardPlayerState)
+
+	if departing.Objs.First() != nil || departing.Objs.PendingDeletionList != nil {
+		t.Error("departing objects were not deleted and drained")
+	}
+	if active.Objs.First() != activeObject || active.Objs.PendingDeletionList != nil || activeObject.Flags().Has(object.FlagDestroyed) {
+		t.Error("map cleanup altered the active world's objects")
+	}
+	if active.GameFlags.Flags_5D53A4 != activeFlags || departing.GameFlags.Flags_5D53A4 != noxflags.GameModeCoop {
+		t.Error("map cleanup did not preserve each world's game flags")
+	}
+	active.SetFrame(6)
+	var expiring *server.Object
+	active.DecayTick511750(func(obj *server.Object) { expiring = obj })
+	if expiring != activeObject {
+		t.Error("map cleanup cleared the active world's decay queue")
+	}
+}
+
 func TestSwitchMapPreservesFilenameCaseAndWaypointRequest4D2450(t *testing.T) {
 	oldData, oldName := datapath.Data(), legacy.CurrentMapFilename_409B30()
 	oldServer := noxServer

@@ -1182,8 +1182,9 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 // resetServerMapState_4D12E0 releases the old map while preserving objects
 // selected by the original 32-bit mode. GAME.EXE PE32 file offset 0xD12E0.
 func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
-	noxflags.SetGame(noxflags.GameMapCleanup)
-	defer noxflags.UnsetGame(noxflags.GameMapCleanup)
+	world := s.Server
+	legacy.SetGameFlagsInWorld_40A4D0(world, noxflags.GameMapCleanup)
+	defer legacy.UnsetGameFlagsInWorld_40A540(world, noxflags.GameMapCleanup)
 
 	// Teams can persist across maps, but their spawn flags belong to the old map.
 	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
@@ -1191,15 +1192,15 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	}
 
 	s.Map.PendingOwnership.Clear_516F30()
-	legacy.ResetMapPolygonsInWorld_421B10(s.Server)
+	legacy.ResetMapPolygonsInWorld_421B10(world)
 	const defaultMapAmbient_4D12E3 = 25
 	ambientColor := [3]uint32{defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3}
-	legacy.SetMapAmbientColorInWorld_469B90(ambientColor, s.Server)
-	if noxflags.HasGame(noxflags.GameClient) && noxClient != nil && noxClient.srv == s {
+	legacy.SetMapAmbientColorInWorld_469B90(ambientColor, world)
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClient) && noxClient != nil && noxClient.srv == s {
 		noxClient.setRenderAmbientColor_4349C0(ambientColor)
 	}
 	s.resetMapScriptState_511E60()
-	if noxflags.HasGame(noxflags.GameModeCoop) {
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoop) {
 		s.SpellCancellationTraversal4FCEB0(preservationMode)
 	} else {
 		s.SpellCancellationTraversal4FCEB0(legacy.MapCleanupDiscardPlayerState)
@@ -1208,7 +1209,7 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	s.resetPlayersForDepartingMap_4D136A()
 	s.drainDepartingMapObjects_4D13DD(preservationMode)
 	s.resetSurvivingMapUnits_4D13FE()
-	legacy.ClearObjectNetCodeCache_4ECFE0()
+	world.ObjectNetCodeCacheClear4ECFE0()
 	legacy.ClearScriptObjectCache_511E20()
 	s.Walls.Reset()
 	resetSpellGestures_4FCAC0(preservationMode, int32(bool2int(preservationMode != legacy.MapCleanupDiscardPlayerState)))
@@ -1244,7 +1245,7 @@ func (s *Server) resetPlayersForDepartingMap_4D136A() {
 func (s *Server) drainDepartingMapObjects_4D13DD(preservationMode int32) {
 	for {
 		s.ObjectsAddPending()
-		legacy.DeleteDepartingMapObjects_4E5BF0(preservationMode)
+		legacy.DeleteDepartingMapObjectsInServer_4E5BF0(s, preservationMode)
 		s.spells.duration.process4FEEF0()
 		s.FinalizeDeletingObjects()
 		if s.Objs.Pending == nil {
@@ -1258,7 +1259,7 @@ func (s *Server) drainDepartingMapObjects_4D13DD(preservationMode int32) {
 func (s *Server) resetSurvivingMapUnits_4D13FE() {
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		worldObject.DamageSource = nil
-		if legacy.IsOfflineMigratingMonster_4E5B50(worldObject) {
+		if legacy.IsOfflineMigratingMonsterInWorld_4E5B50(s.Server, worldObject) {
 			monsterUpdate := worldObject.UpdateDataMonster()
 			monsterUpdate.ScriptEnemySighted.Func = -1
 			monsterUpdate.ScriptLookingForEnemy.Func = -1
@@ -1276,8 +1277,8 @@ func (s *Server) resetSurvivingMapUnits_4D13FE() {
 	}
 	s.ai.clearMonsterSoundEvents_50D1C0()
 	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
-		if legacy.IsCoopPlayerPixie_4E5B80(missile) != 0 {
-			legacy.ClearPixieTarget_4E81D0(missile)
+		if legacy.IsCoopPlayerPixieInWorld_4E5B80(s.Server, missile) {
+			s.ClearPixieTarget4E81D0(missile)
 		}
 	}
 }
@@ -1290,11 +1291,11 @@ func (s *Server) clearDepartingMapServices_4D14DD() {
 	s.Walls.ClearBreakable()
 	s.DeleteMapWaypoints_579DD0()
 	s.CollisionHits.Reset_5486D0() // GAME.EXE 00511840 tail-jumps to 005486D0.
-	legacy.ClearObjectDecayQueue_5117B0()
+	s.DecayDestroy5117B0()
 	s.springs.Reset()
 	s.Map.Debug.Reset()
 	s.MapGroups.Reset()
-	legacy.ResetSentryGlobeList_510E50()
+	s.SentryGlobeReset510E50()
 	legacy.ResetScavengerTreasureGoal_4D1610()
 	legacy.ResetItemRespawnRegistry_4EC5B0()
 	s.S().TradeReset50E360()

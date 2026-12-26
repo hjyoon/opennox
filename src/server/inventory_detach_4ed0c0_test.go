@@ -277,7 +277,7 @@ func newInventoryDetachFullTrace4ED0C0() (*inventoryDetachTestWorld4ED0C0, []str
 		owner:           owner,
 		item:            item,
 		itemClassLoads:  []uint32{0, inventoryDetachFlagClass4ED0C0},
-		gameFlags:       map[uint32]uint32{inventoryDetachOnlineFlag4ED0C0: 5},
+		gameFlags:       map[uint32]uint32{inventoryDetachCTFFlag4ED0C0: 5},
 		initialUpdate:   initialUpdate,
 		dropPlayer:      dropPlayer,
 		protectPlayer:   protectPlayer,
@@ -405,7 +405,7 @@ func TestInventoryDetach4ED0C0SuppressedPlayerReport(t *testing.T) {
 		owner:          owner,
 		item:           item,
 		itemClassLoads: []uint32{inventoryDetachReportMask4ED0C0, inventoryDetachFlagClass4ED0C0},
-		gameFlags:      map[uint32]uint32{inventoryDetachOnlineFlag4ED0C0: 1},
+		gameFlags:      map[uint32]uint32{inventoryDetachCTFFlag4ED0C0: 1},
 	}
 	detachInventory4ED0C0(w.hooks())
 	if player.weaponEquip != 2 {
@@ -439,7 +439,7 @@ func TestInventoryDetach4ED0C0MonsterUsesCachedEntryClass(t *testing.T) {
 		owner:          owner,
 		item:           item,
 		itemClassLoads: []uint32{inventoryDetachFlagClass4ED0C0},
-		gameFlags:      map[uint32]uint32{inventoryDetachOnlineFlag4ED0C0: 3},
+		gameFlags:      map[uint32]uint32{inventoryDetachCTFFlag4ED0C0: 3},
 	}
 	hooks := w.hooks()
 	originalNPCEquip := hooks.npcSetItemEquip

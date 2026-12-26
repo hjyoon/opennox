@@ -6,10 +6,17 @@ import (
 )
 
 func playerDequipWeapon53A140(owner, item *server.Object, report, broadcast int32) int {
+	return playerDequipWeaponInWorld53A140(nil, owner, item, report, broadcast)
+}
+
+func playerDequipWeaponInWorld53A140(world *server.Server, owner, item *server.Object, report, broadcast int32) int {
 	if owner == nil || item == nil {
 		return 0
 	}
-	flags := uint32(equipmentWeaponFlags(item))
+	if world == nil {
+		world = GetServer().S()
+	}
+	flags := world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
 	if owner.Class().Has(object.ClassMonster) {
 		return npcWeaponDequipNative53A030(owner, item)
 	}
@@ -27,18 +34,17 @@ func playerDequipWeapon53A140(owner, item *server.Object, report, broadcast int3
 		return 0
 	}
 	if flags&0xC != 0 {
-		dequipEquippedQuiver53A0F0(owner, report, broadcast)
+		dequipEquippedQuiverInWorld53A0F0(world, owner, report, broadcast)
 	}
-	world := GetServer().S()
 	world.Spells.Dur.ItemCancelDurSpells4FEB60(owner, item)
 	if flags == 2 {
 		item.ObjFlags &^= object.FlagEquipped
 		update.Player.WeaponEquip &^= 2
-		reportEquipmentRemoval(update, item, item, report, broadcast)
+		reportEquipmentRemovalInWorld(world, update, item, item, report, broadcast)
 	} else if equipped := update.EquippedWeapon; equipped != nil {
 		equipped.ObjFlags &^= object.FlagEquipped
-		update.Player.WeaponEquip &^= uint32(equipmentWeaponFlags(equipped))
-		reportEquipmentRemoval(update, equipped, item, report, broadcast)
+		update.Player.WeaponEquip &^= world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(equipped)
+		reportEquipmentRemovalInWorld(world, update, equipped, item, report, broadcast)
 		update.EquippedWeapon = nil
 	}
 	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
@@ -214,12 +220,22 @@ func npcWeaponEquipNative53A2C0(owner, item *server.Object) int {
 }
 
 func dequipEquippedQuiver53A0F0(owner *server.Object, report, broadcast int32) {
+	dequipEquippedQuiverInWorld53A0F0(nil, owner, report, broadcast)
+}
+
+func dequipEquippedQuiverInWorld53A0F0(world *server.Server, owner *server.Object, report, broadcast int32) {
 	if owner == nil {
 		return
 	}
 	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Flags().Has(object.FlagEquipped) && equipmentWeaponFlags(item) == 2 {
-			playerDequipWeapon53A140(owner, item, report, broadcast)
+		if !item.Flags().Has(object.FlagEquipped) {
+			continue
+		}
+		if world == nil {
+			world = GetServer().S()
+		}
+		if world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item) == 2 {
+			playerDequipWeaponInWorld53A140(world, owner, item, report, broadcast)
 			return
 		}
 	}

@@ -166,6 +166,7 @@ type Server struct {
 	Teams                    serverTeams
 	gameBallStatus_75318C    GameBallStatusRecord
 	teamFlagStatus_753190    [256]TeamFlagStatusRecord
+	defaultDropTypes_753388  defaultDropTypeCache4ED290
 	Abils                    serverAbilities
 	Spells                   serverSpells
 	Balance                  serverBalance

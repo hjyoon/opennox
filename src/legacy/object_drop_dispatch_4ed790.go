@@ -3,12 +3,34 @@ package legacy
 import (
 	"github.com/opennox/libs/types"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func objectDropDispatchRuntime4ED790() server.ObjectDropRuntime4ED790 {
+func objectDropHost(owner, item *server.Object) Server {
+	world := owner.Server()
+	if world == nil {
+		world = item.Server()
+	}
+	if host := serverHostInWorld(world); host != nil {
+		return host
+	}
+	return GetServer()
+}
+
+func objectDropDispatchRuntime4ED790(host Server) server.ObjectDropRuntime4ED790 {
+	world := host.S()
+	defaultDrop := defaultDropCall4ED290
+	if !usesSharedMapState(world) {
+		defaultDrop = func(owner, item *server.Object, point *types.Pointf) int32 {
+			return defaultDropInServer4ED290(host, owner, item, point)
+		}
+	}
 	return server.ObjectDropRuntime4ED790{
-		DefaultDrop: defaultDropCall4ED290,
+		GameFlag: func(flag uint32) int32 {
+			return int32(bool2int(GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(flag))))
+		},
+		DefaultDrop: defaultDrop,
 		RefreshUnit: RemoveUnitCollision_511810,
 	}
 }
@@ -17,12 +39,11 @@ func objectDropDispatchCall4ED790(
 	owner, item *server.Object,
 	point *types.Pointf,
 ) int32 {
-	return GetServer().S().ObjectDrop4ED790(
-		owner,
-		item,
-		point,
-		objectDropDispatchRuntime4ED790(),
-	)
+	return objectDropDispatchInServer4ED790(objectDropHost(owner, item), owner, item, point)
+}
+
+func objectDropDispatchInServer4ED790(host Server, owner, item *server.Object, point *types.Pointf) int32 {
+	return host.S().ObjectDrop4ED790(owner, item, point, objectDropDispatchRuntime4ED790(host))
 }
 
 // ObjectDropDispatchCall4ED790 exposes the native-width default drop dispatch

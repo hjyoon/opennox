@@ -25,6 +25,13 @@ func sendEquipmentPacket(recipient int32, data []byte, remove int32) int32 {
 	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), data, nil, int(remove), 1))
 }
 
+func sendEquipmentPacketInWorld(world *server.Server, recipient int32, data []byte, remove int32) int32 {
+	if usesSharedMapState(world) {
+		return sendEquipmentPacket(recipient, data, remove)
+	}
+	return int32(world.QueueSequencedImportantPacket_4E5390(int(recipient), data, nil, int(remove)))
+}
+
 func reportEquipmentCharges4D82B0(recipient int32, item *server.Object, current, maximum byte) int32 {
 	payload := [5]byte{byte(netmsg.MSG_REPORT_CHARGES), 0, 0, byte(current), byte(maximum)}
 	binary.LittleEndian.PutUint16(payload[1:], uint16(server.ObjectNetCode(item)))
@@ -87,10 +94,17 @@ func (q *ImportantPacketQueue) reportEquipmentAppearance_4D82F0(recipient int32,
 }
 
 func reportEquipmentDequip4D84C0(recipient int32, item *server.Object) uintptr {
+	return reportEquipmentDequipInWorld4D84C0(nil, recipient, item)
+}
+
+func reportEquipmentDequipInWorld4D84C0(world *server.Server, recipient int32, item *server.Object) uintptr {
 	class := item.Class()
 	weapon := class.HasAny(equipmentWeaponClasses)
 	if !weapon && !class.Has(object.ClassArmor) {
 		return uintptr(unsafe.Pointer(item))
+	}
+	if world == nil {
+		world = GetServer().S()
 	}
 
 	var payload [7]byte
@@ -98,13 +112,13 @@ func reportEquipmentDequip4D84C0(recipient int32, item *server.Object) uintptr {
 	var flags uint32
 	if weapon {
 		payload[0] = byte(netmsg.MSG_REPORT_WEAPON_DEQUIP)
-		flags = uint32(equipmentWeaponFlags(item))
+		flags = world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
 	} else {
 		payload[0] = byte(netmsg.MSG_REPORT_ARMOR_DEQUIP)
-		flags = uint32(equipmentArmorFlags(item))
+		flags = world.Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)
 	}
 	binary.LittleEndian.PutUint32(payload[3:], flags)
-	return uintptr(sendEquipmentPacket(recipient, payload[:], 0))
+	return uintptr(sendEquipmentPacketInWorld(world, recipient, payload[:], 0))
 }
 
 func reportEquipmentEquip4D8540(recipient int32, item *server.Object, notifyAll int32) uintptr {
@@ -118,9 +132,13 @@ func reportEquipmentEquip4D8540(recipient int32, item *server.Object, notifyAll 
 }
 
 func reportInventoryDequip4D8590(recipient int32, item *server.Object) int32 {
+	return reportInventoryDequipInWorld4D8590(nil, recipient, item)
+}
+
+func reportInventoryDequipInWorld4D8590(world *server.Server, recipient int32, item *server.Object) int32 {
 	payload := [3]byte{byte(netmsg.MSG_REPORT_DEQUIP)}
 	binary.LittleEndian.PutUint16(payload[1:], uint16(server.ObjectNetCode(item)))
-	return sendEquipmentPacket(recipient, payload[:], 0)
+	return sendEquipmentPacketInWorld(world, recipient, payload[:], 0)
 }
 
 func reportNPCEquipment4D93A0(recipient int32, unit *server.Object) uintptr {

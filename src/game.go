@@ -869,7 +869,7 @@ func selectGameSettingsRecord_4165D0(index int) *server.GameSettingsRecord {
 }
 
 func (s *Server) performPendingMapTransition_4D2877() bool {
-	legacy.DropCarriedFlags_4EDD70()
+	legacy.DropCarriedFlagsInWorld_4EDD70(s)
 	s.clearPlayerMapReadyStatus_417160()
 	if s == noxServer {
 		legacy.ResetRosterTeamJoinRequests_4573B0()

@@ -272,7 +272,8 @@ func (s *Server) CreateObjectAt(objectRef, ownerRef server.Obj, position types.P
 	placedObject.ObjFlags |= object.FlagActive
 	placedObject.StateFrame = s.Frame()
 	placedObject.LifetimeStartFrame = s.Frame()
-	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) &&
+	gameFlags := legacy.GameFlagsInWorld_40A5B0(s.Server)
+	if gameFlags.Has(noxflags.GameOnline) && !gameFlags.Has(noxflags.GameModeQuest) &&
 		(int(placedObject.TypeInd) == goldTypeIndex || placedObject.Class().HasAny(noncollidingOnlineItems)) &&
 		!placedObject.Class().Has(object.ClassMissile) {
 		placedObject.ObjFlags |= object.FlagNoCollide
@@ -286,8 +287,9 @@ func (s *Server) CreateObjectAt(objectRef, ownerRef server.Obj, position types.P
 	placedObject.ObjFlags |= object.FlagPending
 	if teamID := placedObject.TeamVal.ID; teamID != 0 &&
 		(!placedObject.Class().Has(object.ClassFlag) || mapModeFlags(legacy.MapMetadataInWorld_974880(s.Server).ModeFlags())&mapModeChat == 0) &&
-		(noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayUseTeams)) {
-		legacy.Nox_xxx_createAtImpl_4191D0(teamID, placedObject.TeamPtr(), 0, int(placedObject.NetCode), 0)
+		(legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeCoop) ||
+			legacy.GameplayFlagsInWorld_417D90(s.Server).Has(noxflags.GameplayUseTeams)) {
+		legacy.CreateTeamAtInWorld_4191D0(s.Server, teamID, placedObject.TeamPtr(), 0, placedObject.NetCode, 0)
 	}
 }
 
@@ -1324,6 +1326,9 @@ func (obj *Object) SetShopText(id strman.ID) {
 // setPlayerState_4FA020 applies the original player state transition.
 // GAME.EXE 004FA020, PE32 file offset 0x0FA020.
 func setPlayerState_4FA020(playerUnit *server.Object, nextState server.PlayerState) bool {
+	if host := serverHostFromWorld(playerUnit.Server()); host != nil {
+		return host.setPlayerState_4FA020(playerUnit, nextState)
+	}
 	return noxServer.setPlayerState_4FA020(playerUnit, nextState)
 }
 
@@ -1333,7 +1338,7 @@ func (gameServer *Server) setPlayerState_4FA020(playerUnit *server.Object, nextS
 	if playerUnit.Flags().Has(object.FlagDead) && nextState != server.PlayerStateDying && nextState != server.PlayerStateDead {
 		return false
 	}
-	if !noxflags.HasGame(noxflags.GameModeCoop) {
+	if !legacy.GameFlagsInWorld_40A5B0(gameServer.Server).Has(noxflags.GameModeCoop) {
 		if playerUnit.Flags().Has(object.FlagAirborne) {
 			if nextState == server.PlayerStateRecoil {
 				return false

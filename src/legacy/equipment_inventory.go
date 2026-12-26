@@ -13,8 +13,12 @@ const shieldConflictingWeaponMask = 0x7ffe40c
 var PlayerClassCanUseItem_57B3D0 func(item *server.Object, cl player.Class) bool
 
 func reportInventoryDrop4D8B50(recipient int32, item *server.Object) int32 {
+	return reportInventoryDropInWorld4D8B50(nil, recipient, item)
+}
+
+func reportInventoryDropInWorld4D8B50(world *server.Server, recipient int32, item *server.Object) int32 {
 	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_DROP, item)
-	return sendEquipmentPacket(recipient, packet[:], 0)
+	return sendEquipmentPacketInWorld(world, recipient, packet[:], 0)
 }
 
 func inventoryHasEquipment(owner, item *server.Object) bool {
@@ -27,11 +31,15 @@ func inventoryHasEquipment(owner, item *server.Object) bool {
 }
 
 func reportEquipmentRemoval(update *server.PlayerUpdateData, local, remote *server.Object, report, broadcast int32) {
+	reportEquipmentRemovalInWorld(nil, update, local, remote, report, broadcast)
+}
+
+func reportEquipmentRemovalInWorld(world *server.Server, update *server.PlayerUpdateData, local, remote *server.Object, report, broadcast int32) {
 	if report != 0 {
-		reportInventoryDequip4D8590(int32(update.Player.PlayerInd), local)
+		reportInventoryDequipInWorld4D8590(world, int32(update.Player.PlayerInd), local)
 	}
 	if broadcast != 0 {
-		reportEquipmentDequip4D84C0(255, remote)
+		reportEquipmentDequipInWorld4D84C0(world, 255, remote)
 	}
 }
 
@@ -90,25 +98,25 @@ func Nox_xxx_playerTryDequip_4F2FB0(owner, item *server.Object) bool {
 	return playerTryDequipCall4F2FB0(owner, item) != 0
 }
 
-func inventoryDetachRuntime4ED0C0() server.InventoryDetachRuntime4ED0C0 {
+func inventoryDetachRuntime4ED0C0(world *server.Server) server.InventoryDetachRuntime4ED0C0 {
 	return server.InventoryDetachRuntime4ED0C0{
 		GameFlag: func(flag uint32) uint32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0
 		},
 		NetReportDequip: func(index uint8, item *server.Object) {
-			reportEquipmentDequip4D84C0(int32(index), item)
+			reportEquipmentDequipInWorld4D84C0(world, int32(index), item)
 		},
 		DequipArmor: func(owner, item *server.Object, mode, report int32) {
 			playerArmorDequip53E430(owner, item, mode, report)
 		},
 		DequipWeapon: func(owner, item *server.Object, mode, report int32) {
-			playerDequipWeapon53A140(owner, item, mode, report)
+			playerDequipWeaponInWorld53A140(world, owner, item, mode, report)
 		},
 		NetReportDrop: func(index uint8, item *server.Object) {
-			reportInventoryDrop4D8B50(int32(index), item)
+			reportInventoryDropInWorld4D8B50(world, int32(index), item)
 		},
 		ProtectItem: func(value uint32, item *server.Object) {
 			updatePlayerProtectionItem(int32(value), item)
@@ -125,8 +133,11 @@ func inventoryDetachRuntime4ED0C0() server.InventoryDetachRuntime4ED0C0 {
 }
 
 func detachInventoryItem_4ED0C0(owner, item *server.Object) {
-	s := GetServer().S()
-	s.DetachInventory4ED0C0(owner, item, inventoryDetachRuntime4ED0C0())
+	detachInventoryItemInWorld4ED0C0(GetServer().S(), owner, item)
+}
+
+func detachInventoryItemInWorld4ED0C0(world *server.Server, owner, item *server.Object) {
+	world.DetachInventory4ED0C0(owner, item, inventoryDetachRuntime4ED0C0(world))
 }
 
 // DetachInventoryItem_4ED0C0 removes item from the owner's inventory and preserves

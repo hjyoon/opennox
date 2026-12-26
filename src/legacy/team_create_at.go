@@ -24,10 +24,11 @@ func Nox_xxx_createAtImpl_4191D0(id server.TeamID, value *server.ObjectTeam, act
 }
 
 func createTeamAt4191D0(id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
-	createTeamAtInWorld4191D0(GetServer().S(), id, value, active, code, flags)
+	CreateTeamAtInWorld_4191D0(GetServer().S(), id, value, active, code, flags)
 }
 
-func createTeamAtInWorld4191D0(world *server.Server, id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
+// CreateTeamAtInWorld_4191D0 attaches a member to a team in the specified world.
+func CreateTeamAtInWorld_4191D0(world *server.Server, id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
 	world.TeamCreateAtImpl4191D0(id, value, active, code, flags, teamCreateAtRuntimeNative4191D0(world, nil))
 }
 
@@ -155,7 +156,7 @@ func TeamAutoAssignInWorld_4181F0(world *server.Server, resetTeams bool) {
 			return countTeamPlayers418BC0(world, team)
 		},
 		Attach: func(teamID server.TeamID, value *server.ObjectTeam, active int32, netCode uint32, flags int32) {
-			createTeamAtInWorld4191D0(world, teamID, value, active, netCode, flags)
+			CreateTeamAtInWorld_4191D0(world, teamID, value, active, netCode, flags)
 		},
 	})
 }

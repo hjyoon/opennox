@@ -13,22 +13,23 @@ func defaultDropRuntime4ED290(outer Server) server.DefaultDropRuntime4ED290 {
 	return server.DefaultDropRuntime4ED290{
 		ItemIsDroppable: s.ItemIsDroppable53EBF0,
 		ItemDropMask:    s.ItemDropMask53EC80,
-		DetachInventory: DetachInventoryItem_4ED0C0,
+		DetachInventory: func(owner, item *server.Object) {
+			detachInventoryItemInWorld4ED0C0(s, owner, item)
+		},
 		CreateAt: func(obj, owner *server.Object, point types.Pointf) {
 			outer.CreateObjectAt(obj, owner, point)
 		},
-		DelayedDelete:  outer.DelayedDelete,
-		TeamFlagStatus: teamFlagStatusPublisher_4E82C0(s),
+		DelayedDelete:     outer.DelayedDelete,
+		TeamFlagStatus:    teamFlagStatusPublisher_4E82C0(s),
+		UseWorldTypeCache: !usesSharedMapState(s),
 		GameFlag: func(flag uint32) uint32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if GameFlagsInWorld_40A5B0(s).Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0
 		},
 		SetDecayTime: func(obj *server.Object, frames uint32) {
-			// 00511660 remains the sole ABI32 dependency in the decay scheduler;
-			// preserve the original signed C-int bit pattern at this boundary.
-			Nox_xxx_unitSetDecayTime_511660(obj, int(int32(frames)))
+			s.DecaySetTime511660(obj, frames)
 		},
 		BuffOff: func(obj *server.Object, enchant uint32) {
 			buffRuntime.BuffOff(obj, server.EnchantID(enchant))
@@ -40,7 +41,10 @@ var defaultDropCall4ED290 = func(
 	owner, item *server.Object,
 	point *types.Pointf,
 ) int32 {
-	outer := GetServer()
+	return defaultDropInServer4ED290(objectDropHost(owner, item), owner, item, point)
+}
+
+func defaultDropInServer4ED290(outer Server, owner, item *server.Object, point *types.Pointf) int32 {
 	return outer.S().DefaultDrop4ED290(owner, item, point, defaultDropRuntime4ED290(outer))
 }
 

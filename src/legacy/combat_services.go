@@ -130,17 +130,22 @@ func Nox_xxx_plrReadVals_4EEDC0(playerUnit *server.Object, rewardArg int) {
 }
 
 func dropCarriedFlagsCall4EDD70() int32 {
-	GetServer().S().DropCarriedFlags4EDD70(
-		server.DropCarriedFlagsRuntime4EDD70{
-			Dispatch: objectDropDispatchCall4ED790,
-		},
-	)
+	DropCarriedFlagsInWorld_4EDD70(GetServer())
 	return 0
 }
 
 // DropCarriedFlags_4EDD70 dispatches drops for carried CTF flags.
 func DropCarriedFlags_4EDD70() {
 	_ = dropCarriedFlagsCall4EDD70()
+}
+
+// DropCarriedFlagsInWorld_4EDD70 drops flags carried in the outgoing world.
+func DropCarriedFlagsInWorld_4EDD70(host Server) {
+	host.S().DropCarriedFlags4EDD70(server.DropCarriedFlagsRuntime4EDD70{
+		Dispatch: func(owner, item *server.Object, point *types.Pointf) int32 {
+			return objectDropDispatchInServer4ED790(host, owner, item, point)
+		},
+	})
 }
 
 func ReportPlayerVitalsThrottled528030(s *server.Server, unit *server.Object) int16 {

@@ -8,7 +8,7 @@ const (
 	inventoryDetachDeadFlag4ED0C0         = uint32(0x00008000)
 	inventoryDetachNPCEquipSubclass4ED0C0 = uint8(0x10)
 	inventoryDetachQuestFlag4ED0C0        = uint32(0x00001000)
-	inventoryDetachOnlineFlag4ED0C0       = uint32(0x00000020)
+	inventoryDetachCTFFlag4ED0C0          = uint32(0x00000020)
 )
 
 // inventoryDetachHooks4ED0C0 separates the original ABI32 object, update-data,
@@ -97,7 +97,7 @@ func detachInventory4ED0C0[O comparable, U, P any](
 			report = 0
 		}
 		if hooks.loadObjectClass(item)&inventoryDetachFlagClass4ED0C0 != 0 &&
-			hooks.gameFlag(inventoryDetachOnlineFlag4ED0C0) != 0 {
+			hooks.gameFlag(inventoryDetachCTFFlag4ED0C0) != 0 {
 			player := hooks.loadUpdatePlayer(update)
 			weaponEquipMask := hooks.loadWeaponEquip(player) &^ uint32(1)
 			reportDequip := report == 1
@@ -115,7 +115,7 @@ func detachInventory4ED0C0[O comparable, U, P any](
 	} else if uint8(entryClass)&uint8(inventoryDetachMonsterClass4ED0C0) != 0 {
 		if hooks.loadObjectSubclass(owner)&inventoryDetachNPCEquipSubclass4ED0C0 != 0 &&
 			hooks.loadObjectClass(item)&inventoryDetachFlagClass4ED0C0 != 0 &&
-			hooks.gameFlag(inventoryDetachOnlineFlag4ED0C0) != 0 {
+			hooks.gameFlag(inventoryDetachCTFFlag4ED0C0) != 0 {
 			hooks.npcSetItemEquip(owner, item, 0)
 		}
 		hooks.dequipArmor(owner, item, 1, 1)

@@ -96,7 +96,7 @@ func TestInventoryDetachNative4ED0C0UsesNativePointersAndLivePostClearState(t *t
 	detachInventoryNative4ED0C0(owner, item, inventoryDetachNativeDeps4ED0C0{
 		gameFlag: func(flag uint32) uint32 {
 			events = append(events, "flag:"+inventoryDetachUint4ED0C0(flag))
-			if flag == inventoryDetachOnlineFlag4ED0C0 {
+			if flag == inventoryDetachCTFFlag4ED0C0 {
 				return 1
 			}
 			return 0

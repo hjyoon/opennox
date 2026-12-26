@@ -12,25 +12,31 @@ import (
 )
 
 const (
-	defaultDropCacheBase4ED290          = uintptr(0x5D4594)
-	defaultDropLanternCacheOffset4ED290 = uintptr(1568244)
-	defaultDropGlyphCacheOffset4ED290   = uintptr(1568252)
-	defaultDropTorchCacheOffset4ED290   = uintptr(1568256)
+	defaultDropCacheBase4ED290   = uintptr(0x5D4594)
+	defaultDropCacheOffset4ED290 = 0x753388 - defaultDropCacheBase4ED290
 )
+
+type defaultDropTypeCache4ED290 struct {
+	lantern_753388 uint32
+	_              uint32 // 0075338C lies between the drop routine's caches.
+	glyph_753390   uint32
+	torch_753394   uint32
+}
 
 // DefaultDropRuntime4ED290 contains services not yet owned by server. Object,
 // Flag update-data, and Monster update-data access stays native-width; no
 // pointer crosses this boundary through an ABI32 integer.
 type DefaultDropRuntime4ED290 struct {
-	ItemIsDroppable func(*Object) int32
-	ItemDropMask    func(*Object, uint32) int32
-	DetachInventory func(*Object, *Object)
-	CreateAt        func(*Object, *Object, types.Pointf)
-	DelayedDelete   func(*Object)
-	TeamFlagStatus  func(uint8, uint8, uint8, uint16) int32
-	GameFlag        func(uint32) uint32
-	SetDecayTime    func(*Object, uint32)
-	BuffOff         func(*Object, uint32)
+	ItemIsDroppable   func(*Object) int32
+	ItemDropMask      func(*Object, uint32) int32
+	DetachInventory   func(*Object, *Object)
+	CreateAt          func(*Object, *Object, types.Pointf)
+	DelayedDelete     func(*Object)
+	TeamFlagStatus    func(uint8, uint8, uint8, uint16) int32
+	UseWorldTypeCache bool
+	GameFlag          func(uint32) uint32
+	SetDecayTime      func(*Object, uint32)
+	BuffOff           func(*Object, uint32)
 }
 
 type defaultDropNativeDeps4ED290 struct {
@@ -166,18 +172,14 @@ func (s *Server) defaultDropMarkMinimapAll4ED290(obj *Object, flags uint32) {
 	}
 }
 
-func defaultDropLoadCache4ED290(offset uintptr) uint32 {
-	return *memmap.PtrUint32(defaultDropCacheBase4ED290, offset)
-}
-
-func defaultDropStoreCache4ED290(offset uintptr, value uint32) {
-	*memmap.PtrUint32(defaultDropCacheBase4ED290, offset) = value
-}
-
 func defaultDropServerDeps4ED290(
 	s *Server,
 	runtime DefaultDropRuntime4ED290,
 ) defaultDropNativeDeps4ED290 {
+	cache := &s.defaultDropTypes_753388
+	if !runtime.UseWorldTypeCache {
+		cache = memmap.PtrT[defaultDropTypeCache4ED290](defaultDropCacheBase4ED290, defaultDropCacheOffset4ED290)
+	}
 	return defaultDropNativeDeps4ED290{
 		itemIsDroppable: runtime.ItemIsDroppable,
 		itemDropMask:    runtime.ItemDropMask,
@@ -197,22 +199,22 @@ func defaultDropServerDeps4ED290(
 		loadFrame:       s.Frame,
 		teamFlagStatus:  runtime.TeamFlagStatus,
 		loadGlyphCache: func() uint32 {
-			return defaultDropLoadCache4ED290(defaultDropGlyphCacheOffset4ED290)
+			return cache.glyph_753390
 		},
 		storeGlyphCache: func(value uint32) {
-			defaultDropStoreCache4ED290(defaultDropGlyphCacheOffset4ED290, value)
+			cache.glyph_753390 = value
 		},
 		loadTorchCache: func() uint32 {
-			return defaultDropLoadCache4ED290(defaultDropTorchCacheOffset4ED290)
+			return cache.torch_753394
 		},
 		storeTorchCache: func(value uint32) {
-			defaultDropStoreCache4ED290(defaultDropTorchCacheOffset4ED290, value)
+			cache.torch_753394 = value
 		},
 		loadLanternCache: func() uint32 {
-			return defaultDropLoadCache4ED290(defaultDropLanternCacheOffset4ED290)
+			return cache.lantern_753388
 		},
 		storeLanternCache: func(value uint32) {
-			defaultDropStoreCache4ED290(defaultDropLanternCacheOffset4ED290, value)
+			cache.lantern_753388 = value
 		},
 		lookupType: func(name string) uint32 {
 			return uint32(s.Types.IndByID(name))
@@ -228,7 +230,7 @@ func defaultDropServerDeps4ED290(
 }
 
 // DefaultDrop4ED290 runs the native-width DefaultDrop handler while retaining
-// the original callback order and shared GAME.EXE type caches.
+// the original callback order and type cache locations in the active world.
 func (s *Server) DefaultDrop4ED290(
 	owner, item *Object,
 	point *types.Pointf,

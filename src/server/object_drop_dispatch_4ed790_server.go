@@ -13,6 +13,7 @@ import (
 // still legacy-facing. Object fields, the Drop callback and Pointf stay at
 // native pointer width throughout the dispatcher.
 type ObjectDropRuntime4ED790 struct {
+	GameFlag    func(uint32) int32
 	DefaultDrop func(*Object, *Object, *types.Pointf) int32
 	RefreshUnit func(*Object)
 }
@@ -67,13 +68,17 @@ func objectDropDispatchNative4ED790(
 }
 
 func objectDropDispatchServerDeps4ED790(runtime ObjectDropRuntime4ED790) objectDropDispatchNativeDeps4ED790 {
-	return objectDropDispatchNativeDeps4ED790{
-		gameFlag: func(flag uint32) int32 {
+	gameFlag := runtime.GameFlag
+	if gameFlag == nil {
+		gameFlag = func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0
-		},
+		}
+	}
+	return objectDropDispatchNativeDeps4ED790{
+		gameFlag:    gameFlag,
 		defaultDrop: runtime.DefaultDrop,
 		refreshUnit: runtime.RefreshUnit,
 	}

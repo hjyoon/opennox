@@ -43,14 +43,18 @@ func BroadcastGameSettings_4DEF00() int32 {
 }
 
 func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden func() bool) int32 {
-	settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	world := q.world
+	if world == nil {
+		world = activeGameSettingsWorld()
+	}
+	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	serverFrame := q.frame()
 	gameFlags := uint32(noxflags.GetGame())
 	ruleFlags := uint32(serverRuleFlags_409E60())
-	playerLimit := byte(serverPlayerLimit_409FA0())
+	playerLimit := byte(ServerPlayerLimitInWorld_409FA0(world))
 	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))
-	serverName := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
+	serverName := alloc.GoStringS(serverNameBufferInWorld_5D4AC0(world)[:])
 	details := server.GameSettingsDetailsPacket(serverName, settings)
 	if matchTimerEnabledNative_40A220() != 0 && (countdownOverridden() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))

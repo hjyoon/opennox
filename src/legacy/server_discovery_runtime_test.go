@@ -10,7 +10,6 @@ import (
 
 	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -75,16 +74,14 @@ func TestAdvertisedCountsReflectActiveHostSlot554040(t *testing.T) {
 	oldSelection, oldReady := clientUIWords.lobbyHostSelectionActive_69B55C, clientUIWords.wolServerRecordReady_69B560
 	oldReconnect := legacyWords.wolReconnectLoginInProgress_655514
 	quest := legacyQuestStateWord(QuestModeSelectionOffset_750454)
-	playerLimit := memmap.PtrUint32(0x5D4594, serverPlayerLimitOffset_5D531C)
-	options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
-	oldQuest, oldLimit, oldOptionsFlags := *quest, *playerLimit, options.GameFlags
+	oldQuest := *quest
 	t.Cleanup(func() {
 		GetServer, Sub_43BE50_get_video_mode_id, SoloQuestSelectionWord_4D6F30, ClientSetServerHost = oldServer, oldVideo, oldSolo, oldClientHost
 		noxflags.ResetEngine()
 		noxflags.SetEngine(oldEngine)
 		clientUIWords.lobbyHostSelectionActive_69B55C, clientUIWords.wolServerRecordReady_69B560 = oldSelection, oldReady
 		legacyWords.wolReconnectLoginInProgress_655514 = oldReconnect
-		*quest, *playerLimit, options.GameFlags = oldQuest, oldLimit, oldOptionsFlags
+		*quest = oldQuest
 	})
 	GetServer = func() Server { return advertisedPlayerCountsTestServer{&netClientSendTestServer{srv: world}} }
 	Sub_43BE50_get_video_mode_id = func() int { return 0 }
@@ -92,7 +89,7 @@ func TestAdvertisedCountsReflectActiveHostSlot554040(t *testing.T) {
 	ClientSetServerHost = func(string) {}
 	clientUIWords.wolServerRecordReady_69B560 = 1
 	legacyWords.wolReconnectLoginInProgress_655514 = 0
-	*quest, *playerLimit = 0, 32
+	*quest, *world.ServerPlayerLimitWord_5D531C() = 0, 32
 	var state [320]byte
 	var dirty uint32
 	name := alloc.InternCString("")

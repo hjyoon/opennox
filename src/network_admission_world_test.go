@@ -12,21 +12,17 @@ import (
 	"github.com/opennox/libs/player"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func TestGameListenersReadTheirOwnAdmissionSettings553607(t *testing.T) {
 	oldWorld, oldFlags := noxServer, noxflags.GetGame()
-	playerLimit := memmap.PtrInt32(0x5D4594, 0x5D531C-0x5D4594)
-	oldLimit := *playerLimit
 	t.Cleanup(func() {
-		noxServer, *playerLimit = oldWorld, oldLimit
+		noxServer = oldWorld
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
-	*playerLimit = 4
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost)
 
@@ -37,6 +33,7 @@ func TestGameListenersReadTheirOwnAdmissionSettings553607(t *testing.T) {
 		t.Helper()
 		world := &Server{Server: server.New(nil, nil, nil)}
 		t.Cleanup(world.Server.Close)
+		*world.ServerPlayerLimitWord_5D531C() = 4
 		settings := world.PublishedSettings_62F0D0()
 		settings.ResetPublishedDefaults_416519()
 		settings.AccessFlags = flags

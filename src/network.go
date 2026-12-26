@@ -249,10 +249,8 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 }
 
 // GAME.EXE VA 0x552A80, PE32 file offset 0x152A80.
-func buildDiscoveryReply_552A80(src, dst []byte) int {
-	// received a lobby info request from the client
-	// send server info packet
-	return legacy.MakeServerDiscoveryResponse_554040(src, dst)
+func (s *Server) buildDiscoveryReply_552A80(src, dst []byte) int {
+	return legacy.MakeServerDiscoveryResponseInWorld_554040(s.Server, src, dst)
 }
 
 func sendQuestSaveAcknowledgement_41D170() {
@@ -472,7 +470,7 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 		legacy.RefreshGameSettings_4161E0()
 	}
 
-	settings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+	settings := legacy.GameSettingsRecordInWorld_416590(s.Server, server.GameSettingsLiveRecordIndex)
 	primary := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
 		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)),

@@ -79,7 +79,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s.ReplaceImportantPacket_4E5450 = func(recipient int, packet []byte, related *server.Object, removeIfDisconnected int) int {
 		return s.ImportantPackets().Replace_4E5450(recipient, packet, related, removeIfDisconnected)
 	}
-	s.NetStr.OnDiscover = buildDiscoveryReply_552A80
+	s.NetStr.OnDiscover = s.buildDiscoveryReply_552A80
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
 	s.NetStr.GetMaxPlayers = func() int {
 		return s.getServerMaxPlayers()

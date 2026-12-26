@@ -85,8 +85,9 @@ func (m *WeaponAllowanceMask) SetAllowed(equipBit uint32, allowed bool) byte {
 }
 
 const (
-	SettingsMapNameSize    = 9
-	SettingsServerNameSize = 15
+	SettingsMapNameSize      = 9
+	SettingsServerNameSize   = 15
+	ServerNameBufferSizePE32 = SettingsServerNameSize + 1
 
 	SettingsSpellMaskOffset  = 0x18
 	SettingsWeaponMaskOffset = 0x2C
@@ -117,6 +118,9 @@ type worldGameSettings62F048 struct {
 	published Settings
 	selected  int32
 	dirty     uint32
+
+	serverName  [ServerNameBufferSizePE32]byte // GAME.EXE 005D4AC0.
+	playerLimit int32                          // GAME.EXE 005D531C.
 }
 
 var (
@@ -155,6 +159,20 @@ func (s *Server) GameSettingsDirtyWord_62F180() *uint32 {
 		return nil
 	}
 	return &s.gameSettings_62F048.dirty
+}
+
+func (s *Server) ServerNameBuffer_5D4AC0() *[ServerNameBufferSizePE32]byte {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.serverName
+}
+
+func (s *Server) ServerPlayerLimitWord_5D531C() *int32 {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.playerLimit
 }
 
 // GameSettingsRecord is the 58-byte map and server options record indexed by GAME.EXE 00416590.

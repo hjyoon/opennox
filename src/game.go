@@ -339,7 +339,7 @@ func startServer() bool {
 }
 
 func (s *Server) getServerName() string {
-	return legacy.ServerName_40A4C0()
+	return legacy.ServerNameInWorld_40A4C0(s.Server)
 }
 
 func (s *Server) getServerMap() string {
@@ -347,7 +347,7 @@ func (s *Server) getServerMap() string {
 }
 
 func (s *Server) getServerMaxPlayers() int {
-	return legacy.ServerPlayerLimit_409FA0()
+	return legacy.ServerPlayerLimitInWorld_409FA0(s.Server)
 }
 
 func (s *Server) questModeSelected_4D6F50() bool {

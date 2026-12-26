@@ -8,6 +8,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func MarkServerSettingsDirty_40A670() { setServerSettingsDirty_5D5360(1) }
@@ -39,7 +40,12 @@ func ClearServerName_40A440() {
 }
 
 func ServerName_40A4C0() string {
-	return alloc.GoString((*byte)(serverNamePtr_40A4C0()))
+	return ServerNameInWorld_40A4C0(activeGameSettingsWorld())
+}
+
+// ServerNameInWorld_40A4C0 reads the host's original 16-byte name buffer.
+func ServerNameInWorld_40A4C0(world *server.Server) string {
+	return alloc.GoString(&serverNameBufferInWorld_5D4AC0(world)[0])
 }
 
 func SetSysopPassword_40A610(password string) bool {
@@ -65,6 +71,11 @@ func SetLastGameSettingsFrame_40A340(frame int) { setLastGameSettingsFrame_40A34
 func SetServerPlayerLimit_409F80(limit int) { setServerPlayerLimit_409F80(int32(limit)) }
 
 func ServerPlayerLimit_409FA0() int { return int(serverPlayerLimit_409FA0()) }
+
+// ServerPlayerLimitInWorld_409FA0 reads the host's configured slot limit.
+func ServerPlayerLimitInWorld_409FA0(world *server.Server) int {
+	return int(*serverPlayerLimitWordInWorld_5D531C(world))
+}
 
 func SetServerNoRespawnRule_40A5E0(noRespawn int) { setServerNoRespawnRule_40A5E0(int32(noRespawn)) }
 

@@ -109,6 +109,13 @@ func gameSettingsAddressInWorld_62F048(world *server.Server, off, size uintptr) 
 	}
 	return memmap.PtrOff(0x5D4594, off)
 }
+
+func gameSettingsSpanInWorld4161E0(world *server.Server, off, size uintptr) unsafe.Pointer {
+	if address := observedGameSettingsAddress4161E0(off); address != nil {
+		return address
+	}
+	return gameSettingsAddressInWorld_62F048(world, off, size)
+}
 func gameSettingsDirtyCell4161E0() unsafe.Pointer {
 	if o := gameSettingsCurrent4161E0(); o != nil && o.Dirty != nil {
 		return o.Dirty
@@ -311,6 +318,11 @@ func GameSettingsRecord_416590(index int32) *server.GameSettingsRecord {
 	return (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(index))
 }
 
+// GameSettingsRecordInWorld_416590 reads the packed record for an explicit world.
+func GameSettingsRecordInWorld_416590(world *server.Server, index int32) *server.GameSettingsRecord {
+	return (*server.GameSettingsRecord)(gameSettingsRecordInWorld_416590(world, index))
+}
+
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
 	world := activeGameSettingsWorld()
 	return indexedGameSettingsRecordInWorld_416590(world, *gameSettingsIndexWord_62F17C(world))
@@ -319,11 +331,7 @@ func indexedGameSettingsRecord_416590(index int32) unsafe.Pointer {
 	return gameSettingsSpan4161E0(gameSettingsRecordOffset_416590(index), GameSettingsRecordSizePE32)
 }
 func indexedGameSettingsRecordInWorld_416590(world *server.Server, index int32) unsafe.Pointer {
-	off := gameSettingsRecordOffset_416590(index)
-	if address := observedGameSettingsAddress4161E0(off); address != nil {
-		return address
-	}
-	return gameSettingsAddressInWorld_62F048(world, off, GameSettingsRecordSizePE32)
+	return gameSettingsSpanInWorld4161E0(world, gameSettingsRecordOffset_416590(index), GameSettingsRecordSizePE32)
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
 	world := activeGameSettingsWorld()

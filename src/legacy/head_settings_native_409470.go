@@ -16,14 +16,14 @@ const (
 	currentMapNameBufferBytes_85B420     = 0x85B470 - 0x85B420 // The next registered field starts at 0085B470.
 	mapFilenameExtensionBytes_409DBC     = 4                   // GAME.EXE 00409DBC drops four bytes from the basename.
 
-	serverPlayerLimitOffset_5D531C       = 0x5D531C - 0x5D4594       // GAME.EXE 00409F8E stores the player limit DWORD.
-	gameModeScoreLimitTableOffset_5D5334 = 0x5D5334 - 0x5D4594       // GAME.EXE 0040A02A indexes the WORD table.
-	lastGameSettingsFrameOffset_5D534C   = 0x5D534C - 0x5D4594       // GAME.EXE 0048F2AB rejects older or duplicate frames.
-	serverNameOffset_5D4AC0              = 0x5D4AC0 - 0x5D4594       // GAME.EXE 0040A4C0 returns the server name buffer.
-	serverNameBufferBytes_40A487         = 16                        // GAME.EXE 0040A487 terminates the name at byte 15.
-	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594       // GAME.EXE 0040A630 returns the UTF-16 password buffer.
-	sysopPasswordBufferUnits_5D5368      = (0x5D537C - 0x5D5368) / 2 // The next legacy password starts at 005D537C.
-	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594       // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
+	serverPlayerLimitOffset_5D531C       = 0x5D531C - 0x5D4594             // GAME.EXE 00409F8E stores the player limit DWORD.
+	gameModeScoreLimitTableOffset_5D5334 = 0x5D5334 - 0x5D4594             // GAME.EXE 0040A02A indexes the WORD table.
+	lastGameSettingsFrameOffset_5D534C   = 0x5D534C - 0x5D4594             // GAME.EXE 0048F2AB rejects older or duplicate frames.
+	serverNameOffset_5D4AC0              = 0x5D4AC0 - 0x5D4594             // GAME.EXE 0040A4C0 returns the server name buffer.
+	serverNameBufferBytes_40A487         = server.ServerNameBufferSizePE32 // GAME.EXE 0040A487 terminates the name at byte 15.
+	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594             // GAME.EXE 0040A630 returns the UTF-16 password buffer.
+	sysopPasswordBufferUnits_5D5368      = (0x5D537C - 0x5D5368) / 2       // The next legacy password starts at 005D537C.
+	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594             // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
 )
 
 func setServerSettingsDirty_5D5360(dirty int32) {
@@ -39,7 +39,16 @@ func currentMapNamePtr_409B40() unsafe.Pointer {
 	return memmap.PtrOff(0x85B3FC, currentMapNameOffset_85B420)
 }
 func serverNamePtr_40A4C0() unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, serverNameOffset_5D4AC0)
+	return unsafe.Pointer(serverNameBufferInWorld_5D4AC0(activeGameSettingsWorld()))
+}
+
+func serverNameBufferInWorld_5D4AC0(world *server.Server) *[serverNameBufferBytes_40A487]byte {
+	if world != nil {
+		if name := world.ServerNameBuffer_5D4AC0(); name != nil {
+			return name
+		}
+	}
+	return memmap.PtrT[[serverNameBufferBytes_40A487]byte](0x5D4594, serverNameOffset_5D4AC0)
 }
 func sysopPasswordPtr_40A630() unsafe.Pointer {
 	return unsafe.Pointer(sysopPasswordRecord_5D5368())
@@ -155,16 +164,26 @@ func setCurrentMapFilename_409D70(filename unsafe.Pointer) unsafe.Pointer {
 func serverRuleFlags_409E60() int32 {
 	return int32(*(*uint32)(settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330)))
 }
+
+func serverPlayerLimitWordInWorld_5D531C(world *server.Server) *int32 {
+	if world != nil {
+		if limit := world.ServerPlayerLimitWord_5D531C(); limit != nil {
+			return limit
+		}
+	}
+	return memmap.PtrInt32(0x5D4594, serverPlayerLimitOffset_5D531C)
+}
+
 func setServerPlayerLimit_409F80(limit int32) int32 {
-	storedLimit := memmap.PtrUint32(0x5D4594, serverPlayerLimitOffset_5D531C)
-	if *storedLimit != uint32(limit) {
-		*storedLimit = uint32(limit)
+	storedLimit := serverPlayerLimitWordInWorld_5D531C(activeGameSettingsWorld())
+	if *storedLimit != limit {
+		*storedLimit = limit
 		setServerSettingsDirty_5D5360(1)
 	}
 	return limit
 }
 func serverPlayerLimit_409FA0() int32 {
-	return *memmap.PtrInt32(0x5D4594, serverPlayerLimitOffset_5D531C)
+	return *serverPlayerLimitWordInWorld_5D531C(activeGameSettingsWorld())
 }
 func GameModeScoreLimit_40A020(mode uint16) int {
 	return int(gameModeScoreLimit_40A020(int16(mode)))

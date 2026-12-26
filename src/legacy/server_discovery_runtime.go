@@ -16,17 +16,17 @@ const (
 	serverDiscoveryRequestSize = serverDiscoveryTokenOffset + 4
 )
 
-func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
-	settings := PublishedServerSettings_416640()
-	game := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
-	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
+func serverDiscoveryInfo554040(world *server.Server, token uint32) *wire.MsgServerInfo {
+	settings := (*server.Settings)(gameSettingsSpanInWorld4161E0(world, publishedServerSettingsOffset_62F0D0, server.PublishedServerRecordSizePE32))
+	game := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
+	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 || world == nil {
 		return nil
 	}
-	playerLimit := serverPlayerLimit_409FA0()
-	roster := &GetServer().S().Players
-	players, maxPlayers := server.AdvertisedPlayerCounts(roster.Count(), int(playerLimit),
+	playerLimit := ServerPlayerLimitInWorld_409FA0(world)
+	roster := &world.Players
+	players, maxPlayers := server.AdvertisedPlayerCounts(roster.Count(), playerLimit,
 		noxflags.HasEngine(noxflags.EngineNoRendering), roster.ByIndRaw(server.HostPlayerIndex).IsActive())
-	name := GoStringP(serverNamePtr_40A4C0())
+	name := ServerNameInWorld_40A4C0(world)
 	flags := uint32(noxflags.GetGame())
 	var stage uint16
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
@@ -34,7 +34,7 @@ func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
 		stage = uint16(Nox_game_getQuestStage_4E3CC0())
 	}
 	video := byte(CurrentVideoModeID_43BE50())
-	mapName := GoStringP(currentMapNamePtr_409B40())
+	mapName := SelectedMapNameInWorld_409B40(world)
 	return newServerDiscoveryInfo554040(settings, game, byte(players), byte(maxPlayers),
 		name, mapName, flags, stage, video, token)
 }
@@ -70,11 +70,19 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.GameSe
 }
 
 func MakeServerDiscoveryResponse_554040(request, response []byte) int {
+	return MakeServerDiscoveryResponseInWorld_554040(nil, request, response)
+}
+
+// MakeServerDiscoveryResponseInWorld_554040 builds the reply for the listening world.
+func MakeServerDiscoveryResponseInWorld_554040(world *server.Server, request, response []byte) int {
 	if len(request) < serverDiscoveryRequestSize {
 		return 0
 	}
+	if world == nil {
+		world = activeGameSettingsWorld()
+	}
 	token := binary.LittleEndian.Uint32(request[serverDiscoveryTokenOffset:])
-	return discover.EncodeServerInfo_554040(response, serverDiscoveryInfo554040(token))
+	return discover.EncodeServerInfo_554040(response, serverDiscoveryInfo554040(world, token))
 }
 
 func visitRemoteLatencySamples(visit func(int32)) int32 {

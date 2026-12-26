@@ -20,7 +20,7 @@ func nox_server_makeServerInfoPacket_554040(src *C.nox_cgo_const_char, size C.in
 		return 0
 	}
 	request := unsafe.Slice((*byte)(unsafe.Pointer(src)), serverDiscoveryRequestSize)
-	info := serverDiscoveryInfo554040(binary.LittleEndian.Uint32(request[serverDiscoveryTokenOffset:]))
+	info := serverDiscoveryInfo554040(activeGameSettingsWorld(), binary.LittleEndian.Uint32(request[serverDiscoveryTokenOffset:]))
 	if info == nil {
 		return 0
 	}

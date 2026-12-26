@@ -71,7 +71,16 @@ func worldPlayerForUnit40A830(unit *server.Object) *server.Player {
 	return (*server.PlayerUpdateData)(unit.UpdateData).Player
 }
 func countNonEliminatedNative40A830(team *server.Team) int32 {
-	r := worldPlayerRuntimeCurrent40A830()
+	return countNonEliminated40A830(worldPlayerRuntimeCurrent40A830(), team)
+}
+
+// CountNonEliminatedPlayersInTeamInWorld_40A830 counts the match's linked
+// players and applies the original observer and dedicated host exclusions.
+func CountNonEliminatedPlayersInTeamInWorld_40A830(world *server.Server, team *server.Team) int {
+	return int(countNonEliminated40A830(matchRosterRuntime40A830(world), team))
+}
+
+func countNonEliminated40A830(r *worldPlayerRuntime40A830, team *server.Team) int32 {
 	var count int32
 	for unit := r.UnitFirst(); unit != nil; unit = r.UnitNext(unit) {
 		if r.TeamContains(&unit.TeamVal, team.IDVal) {
@@ -91,22 +100,26 @@ func hasMatchOpponentsNative40A8A0() int32 {
 
 // HasMatchOpponentsInWorld_40A8A0 tests whether at least two players or teams qualify.
 func HasMatchOpponentsInWorld_40A8A0(world *server.Server) int {
+	return int(hasMatchOpponents40A8A0(matchRosterRuntime40A830(world)))
+}
+
+func matchRosterRuntime40A830(world *server.Server) *worldPlayerRuntime40A830 {
 	if world == nil || world == activeGameSettingsWorld() {
-		return int(hasMatchOpponentsNative40A8A0())
+		return worldPlayerRuntimeCurrent40A830()
 	}
-	runtime := worldPlayerRuntime40A830{
-		PlayerFirst:  world.Players.First,
-		PlayerNext:   world.Players.Next,
-		UnitFirst:    world.Players.FirstUnit,
-		UnitNext:     world.Players.NextUnit,
-		TeamFirst:    world.Teams.First,
-		TeamNext:     world.Teams.Next,
-		TeamContains: world.Teams.ContainsObject,
+	return &worldPlayerRuntime40A830{
+		PlayerFirst:       world.Players.First,
+		PlayerNext:        world.Players.Next,
+		UnitFirst:         world.Players.FirstUnit,
+		UnitNext:          world.Players.NextUnit,
+		TeamFirst:         world.Teams.First,
+		TeamNext:          world.Teams.Next,
+		TeamContains:      world.Teams.ContainsLinkedObject_419180,
+		EngineNoRendering: func() bool { return noxflags.HasEngine(noxflags.EngineNoRendering) },
 		GameplayTeams: func() bool {
 			return GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams)
 		},
 	}
-	return int(hasMatchOpponents40A8A0(&runtime))
 }
 
 func hasMatchOpponents40A8A0(r *worldPlayerRuntime40A830) int32 {

@@ -11,13 +11,15 @@ import (
 )
 
 var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
-	PlayerFirst:       func() *server.Player { return GetServer().S().Players.First() },
-	PlayerNext:        func(p *server.Player) *server.Player { return GetServer().S().Players.Next(p) },
-	UnitFirst:         func() *server.Object { return GetServer().S().Players.FirstUnit() },
-	UnitNext:          func(p *server.Object) *server.Object { return GetServer().S().Players.NextUnit(p) },
-	TeamFirst:         func() *server.Team { return GetServer().S().Teams.First() },
-	TeamNext:          func(p *server.Team) *server.Team { return GetServer().S().Teams.Next(p) },
-	TeamContains:      func(p *server.ObjectTeam, id server.TeamID) bool { return GetServer().S().Teams.ContainsObject(p, id) },
+	PlayerFirst: func() *server.Player { return GetServer().S().Players.First() },
+	PlayerNext:  func(p *server.Player) *server.Player { return GetServer().S().Players.Next(p) },
+	UnitFirst:   func() *server.Object { return GetServer().S().Players.FirstUnit() },
+	UnitNext:    func(p *server.Object) *server.Object { return GetServer().S().Players.NextUnit(p) },
+	TeamFirst:   func() *server.Team { return GetServer().S().Teams.First() },
+	TeamNext:    func(p *server.Team) *server.Team { return GetServer().S().Teams.Next(p) },
+	TeamContains: func(p *server.ObjectTeam, id server.TeamID) bool {
+		return GetServer().S().Teams.ContainsLinkedObject_419180(p, id)
+	},
 	EngineNoRendering: func() bool { return noxflags.HasEngine(noxflags.EngineNoRendering) },
 	GameplayTeams:     func() bool { return noxflags.HasGamePlay(noxflags.GameplayUseTeams) },
 	GameFlag: func(mask uint32) uint32 {

@@ -42,7 +42,7 @@ func (s *Server) maybeStartEliminationCountdown_4D2EA3() {
 		return
 	}
 	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
-		if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
+		if legacy.CountNonEliminatedPlayersInTeamInWorld_40A830(s.Server, team) == 1 {
 			s.startEliminationCountdown_4D2F19()
 			return
 		}

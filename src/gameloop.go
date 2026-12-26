@@ -645,6 +645,9 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 		if !s.Update() {
 			break
 		}
+		if mainloopContinue && !mainloopStopError && menuOrHostLoopEnabled_59DC10 && noxflags.HasGame(noxflags.GameHost) {
+			legacy.PublishPendingServerSettings_43E3B5(s.Server, false)
+		}
 		s.RateWait()
 	}
 	if recording {

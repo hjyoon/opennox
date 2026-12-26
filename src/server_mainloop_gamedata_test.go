@@ -22,12 +22,13 @@ import (
 )
 
 type dedicatedStartupCase struct {
-	name     string
-	quest    bool
-	replay   noxflags.EngineFlag
-	failAt   string
-	want     []string
-	realBoot bool
+	name         string
+	quest        bool
+	replay       noxflags.EngineFlag
+	failAt       string
+	want         []string
+	realBoot     bool
+	publishRules bool
 }
 
 func TestDedicatedServerStartup(t *testing.T) {
@@ -36,6 +37,7 @@ func TestDedicatedServerStartup(t *testing.T) {
 	ready := []string{"gamedata", "session", "first map", "rule", "cli", "tick"}
 	for _, tc := range []dedicatedStartupCase{
 		{name: "arena", want: ready},
+		{name: "rules publication", publishRules: true, want: append(slices.Clone(ready), "tick")},
 		{name: "quest", quest: true, want: ready},
 		{name: "recording", replay: noxflags.EngineReplayWrite, want: ready},
 		{name: "quest playback", quest: true, replay: noxflags.EngineReplayRead, want: ready},
@@ -146,10 +148,26 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 		t.Fatal(err)
 	}
 	serverExec = []string{"startupcheck cli"}
+	ticks := 0
 	s.SetUpdateFunc(func() bool {
 		stages = append(stages, "tick")
-		if *rulesFrame != s.SecToFrames(60) {
-			t.Fatal("first tick ran before initializing the rules publish deadline")
+		ticks++
+		if ticks == 1 {
+			if *rulesFrame != s.SecToFrames(60) {
+				t.Fatal("first tick ran before initializing the rules publish deadline")
+			}
+			if tc.publishRules {
+				s.SetFrame(*rulesFrame)
+				legacy.MarkServerSettingsDirty_40A670()
+				return true
+			}
+		} else {
+			if got := legacy.ServerSettingsDirty_40A680(); got != 0 {
+				t.Errorf("general rules still pending on the next server tick: %d", got)
+			}
+			if want := s.Frame() + s.SecToFrames(60); *rulesFrame != want {
+				t.Errorf("periodic rules deadline = %d, want %d", *rulesFrame, want)
+			}
 		}
 		return false
 	})

@@ -217,12 +217,25 @@ func toggleServerRuleFlags_409EF0(flagMask int32) int32 {
 
 // ServerSettingFlagEnabled_409F40 tests the rule word with the original mode override.
 func ServerSettingFlagEnabled_409F40(mask int32) int32 {
+	return ServerSettingFlagEnabledInWorld_409F40(nil, mask)
+}
+
+// ServerSettingFlagEnabledInWorld_409F40 uses the mode and rule word of world.
+func ServerSettingFlagEnabledInWorld_409F40(world *server.Server, mask int32) int32 {
 	word := uint32(mask)
-	if word == ServerRuleCamperAlarm && settingFlagsNativeService409E40(0x409F52, uint32(noxflags.GameModeElimination|noxflags.GameModeCTF)) != 0 {
-		return 1
+	shared := usesSharedMapState(world)
+	if word == ServerRuleCamperAlarm {
+		const forcedModes = noxflags.GameModeElimination | noxflags.GameModeCTF
+		if shared {
+			if settingFlagsNativeService409E40(0x409F52, uint32(forcedModes)) != 0 {
+				return 1
+			}
+		} else if GameFlagsInWorld_40A5B0(world).Has(forcedModes) {
+			return 1
+		}
 	}
-	if settingFlagsNativeRead409E40(activeGameSettingsWorld(), 0x409F65, serverRuleFlagsCell_5D5330)&word != 0 {
-		return 1
+	if shared {
+		world = activeGameSettingsWorld()
 	}
-	return 0
+	return int32(bool2int(settingFlagsNativeRead409E40(world, 0x409F65, serverRuleFlagsCell_5D5330)&word != 0))
 }

@@ -276,16 +276,12 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	legacy.CheckMatchTimeLimit_5096F0()
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		if s != noxServer {
+			s.updateOnlineMatchRules_4D2DD4()
 			s.updateMatchLatencyAndChat_4D2F32(nowMillis)
 		}
 		return
 	}
-	if noxflags.HasGame(noxflags.GameOnline) {
-		legacy.ProcessBanExpirations_416720()
-		if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ServerSettingFlagEnabled_409F40(legacy.ServerRuleCamperAlarm) != 0 {
-			s.Players.Camper.Update()
-		}
-	}
+	s.updateOnlineMatchRules_4D2DD4()
 	if noxflags.HasGame(noxflags.GameModeElimination) {
 		s.updateEliminationMatch_4D2E28()
 	}
@@ -296,6 +292,25 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 		legacy.Nox_server_checkWarpGate_4D7600()
 		pollQuestShutdownSaves_4DCE00()
 		legacy.ExpireQuestPlayerState_4D7A80()
+	}
+}
+
+// updateOnlineMatchRules_4D2DD4 reads the ticking match's camper rules. The
+// original ban list belongs to the active application.
+func (s *Server) updateOnlineMatchRules_4D2DD4() {
+	world := s.Server
+	gameFlags := func() noxflags.GameFlag { return legacy.GameFlagsInWorld_40A5B0(world) }
+	active := s == noxServer
+	flags := gameFlags()
+	if !flags.Has(noxflags.GameOnline) || !active && flags.Has(noxflags.GameRoundEnded) {
+		return
+	}
+	if active {
+		legacy.ProcessBanExpirations_416720()
+	}
+	if !gameFlags().Has(noxflags.GameModeChat) &&
+		legacy.ServerSettingFlagEnabledInWorld_409F40(world, legacy.ServerRuleCamperAlarm) != 0 {
+		s.Players.Camper.UpdateWithGameFlags(gameFlags)
 	}
 }
 

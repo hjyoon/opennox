@@ -52,6 +52,11 @@ func ResetPlayerScores_416E50(reportScores int) {
 	resetPlayerScores_416E50(int32(reportScores))
 }
 
+// ResetPlayerScoresInWorld_416E50 clears scores and sends reports to the match.
+func ResetPlayerScoresInWorld_416E50(world *server.Server, reportScores int) {
+	resetPlayerScoresWithRoster_416E50(matchRosterRuntime40A830(world), int32(reportScores))
+}
+
 func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {
 	setMonsterSightScanOverrideFromGameFrame(1)
 }

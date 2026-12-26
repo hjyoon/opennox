@@ -36,9 +36,8 @@ func CheckMatchTimeLimitInWorld_5096F0(outer Server) {
 	if gameFlags().Has(noxflags.GameModeQuest) {
 		return
 	}
-	setGameFlags := func(flags noxflags.GameFlag) { SetGameFlagsInWorld_40A4D0(world, flags) }
 	winnerRuntime := deathmatchWinnerRuntime509x(world)
-	winnerRuntime.SetGameFlags = setGameFlags
+	setGameFlags := winnerRuntime.SetGameFlags
 	world.HandleMatchTimerExpiry_5096F0(server.MatchTimerExpiryRuntime5096F0{
 		GameFlags:    gameFlags,
 		SetGameFlags: setGameFlags,
@@ -134,6 +133,9 @@ var handleMatchTimerExpiryCall_5096F0 = func() int32 {
 
 func deathmatchWinnerRuntime509x(world *server.Server) server.DeathmatchLowScoreWinnerRuntime5095E0 {
 	return server.DeathmatchLowScoreWinnerRuntime5095E0{
+		SetGameFlags: func(flags noxflags.GameFlag) {
+			SetGameFlagsInWorld_40A4D0(world, flags)
+		},
 		SendTeamWinner: func(winningTeam *server.Team, roundEndCause uint8) int32 {
 			return sendTeamWinnerReport(world, netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, winningTeam, roundEndCause, 0)
 		},
@@ -145,6 +147,14 @@ func deathmatchWinnerRuntime509x(world *server.Server) server.DeathmatchLowScore
 
 var deathmatchLowScoreWinnerCall5095E0 = func() int32 {
 	return GetServer().S().DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x(nil))
+}
+
+func deathmatchLowScoreWinnerInWorld5095E0(world *server.Server) {
+	if usesSharedMapState(world) {
+		deathmatchLowScoreWinnerCall5095E0()
+		return
+	}
+	world.DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x(world))
 }
 
 // GAME.EXE 004D8B90 (PE32 file offset 0xD8B90) reports the winning player's net code.

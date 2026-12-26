@@ -71,14 +71,15 @@ func announceAndRemoveDepartingPlayer_4DE927(game Server, world *server.Server, 
 }
 
 func updateMatchAfterDeparture_4DE99D(world *server.Server) {
-	if hasMatchOpponentsNative40A8A0() != 0 {
-		if noxflags.HasGame(noxflags.GameModeElimination) && int32(ShutdownRequested_446180()) == 0 && countRoundParticipantsNative_40A770() == 1 {
-			deathmatchLowScoreWinnerCall5095E0()
+	if HasMatchOpponentsInWorld_40A8A0(world) != 0 {
+		if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeElimination) &&
+			int32(ShutdownRequested_446180()) == 0 && CountRoundParticipantsInWorld_40A770(world) == 1 {
+			deathmatchLowScoreWinnerInWorld5095E0(world)
 		}
 		return
 	}
 	SetMatchTimerEnabledInWorld_40A1F0(world, 0)
-	resetPlayerScores_416E50(1)
+	ResetPlayerScoresInWorld_416E50(world, 1)
 	world.ResetTeamScores_417D00()
 	ResetSuddenDeathInWorld_40A970(world)
 }

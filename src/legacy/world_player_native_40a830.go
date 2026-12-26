@@ -119,6 +119,7 @@ func matchRosterRuntime40A830(world *server.Server) *worldPlayerRuntime40A830 {
 		GameplayTeams: func() bool {
 			return GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams)
 		},
+		ReportPlayerScore: world.ReportPlayerScore_4D8EF0,
 	}
 }
 
@@ -209,14 +210,17 @@ func itemArmorValue415C00(item *server.Object, allowForeign bool) float64 {
 
 // GAME.EXE 00416E50 (PE32 file offset 0x16E50) clears each player's score and deaths.
 func resetPlayerScores_416E50(reportScores int32) unsafe.Pointer {
-	runtime := worldPlayerRuntimeCurrent40A830()
-	for player := runtime.PlayerFirst(); player != nil; player = runtime.PlayerNext(player) {
+	resetPlayerScoresWithRoster_416E50(worldPlayerRuntimeCurrent40A830(), reportScores)
+	return nil
+}
+
+func resetPlayerScoresWithRoster_416E50(roster *worldPlayerRuntime40A830, reportScores int32) {
+	for player := roster.PlayerFirst(); player != nil; player = roster.PlayerNext(player) {
 		player.Score, player.DeathCount = 0, 0
 		if reportScores != 0 && player.PlayerUnit != nil {
-			runtime.ReportPlayerScore(player.PlayerUnit)
+			roster.ReportPlayerScore(player.PlayerUnit)
 		}
 	}
-	return nil
 }
 func playerByNameNative4170D0(name *uint16) *server.Player {
 	if name == nil {

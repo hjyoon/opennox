@@ -928,7 +928,7 @@ func (s *Server) readServerMapFile_4CF84A(mapPath string, mapCryptKey int) error
 	return nil
 }
 
-// applyLoadedServerMapRules_4CF8E0 updates the active server after the map
+// applyLoadedServerMapRules_4CF8E0 updates the loading world after the map
 // script runs. GAME.EXE PE32 file offset 0xCF8E0.
 func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
 	if noxflags.HasGame(noxflags.GameMapEditor) {
@@ -936,14 +936,18 @@ func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
 	}
 	s.applyServerMapMode_4CF990()
 	// GAME.EXE 004CF905 publishes the selected mode before applying the map's rule files.
-	legacy.PublishUpdatedWOLRules_416690()
-	noxflags.UnsetGame(noxflags.GameSuddenDeath)
-	legacy.ClearRankObjectiveCarriers_470680()
+	if s == noxServer {
+		legacy.PublishUpdatedWOLRules_416690()
+	}
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameSuddenDeath)
+	if s == noxServer {
+		legacy.ClearRankObjectiveCarriers_470680()
+	}
 	// 004D0550 locates the directory's user.rul using a backslash separator.
 	legacy.LoadMapRules_4D0550(ifs.Denormalize(mapPath))
-	legacy.RefreshGameSettings_4161E0()
-	if !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.CopyGameSettingsRecord_4165F0(0, 1)
+	legacy.RefreshGameSettingsInWorld_4161E0(s.Server)
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeChat) {
+		legacy.CopyGameSettingsRecordInWorld_4165F0(s.Server, server.GameSettingsLiveRecordIndex, server.GameSettingsOptionsRecordIndex)
 	}
 }
 

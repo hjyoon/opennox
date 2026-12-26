@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/maps"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/strman"
 
@@ -16,6 +18,68 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestLoadedMapRefreshesAndCopiesTheOwnersSettings(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	previousServer, previousData := noxServer, datapath.Data()
+	previousMode, previousInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer = previousServer
+		datapath.SetData(previousData)
+		legacy.SetConnectionMode_43AF50(int(previousMode))
+		legacy.SetInternetGameFlag_85B7B0(previousInternet)
+	})
+	dir := t.TempDir()
+	datapath.SetData(dir)
+	writeCatalogTestMap(t, "chamber", &maps.MapInfo{Format: 3, Flags: uint32(mapModeElimination)})
+	active, loading := server.New(nil, nil, strman.New()), server.New(nil, nil, strman.New())
+	t.Cleanup(active.Close)
+	t.Cleanup(loading.Close)
+	noxServer = &Server{Server: active}
+	legacy.SetConnectionMode_43AF50(0)
+	active.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena | noxflags.GameSuddenDeath
+	active.GameFlags.CountdownOverride_5D539C = true
+	loading.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeElimination | noxflags.GameSuddenDeath
+	loading.GameFlags.CountdownOverride_5D539C = true
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	legacy.SelectMapFilenameInWorld_409D70(loading, "chamber.map")
+	*loading.GameSettingsIndexWord_62F17C() = server.GameSettingsOptionsRecordIndex
+	const mode = uint16(noxflags.GameModeElimination)
+	live := legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsLiveRecordIndex)
+	options := legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsOptionsRecordIndex)
+	options.GameFlags = mode
+	legacy.GameSettingsRecordInWorld_416590(loading, 2).MapAndServerName[0] = 0x7a
+	copy(loading.ServerNameBuffer_5D4AC0()[:], "Second Host")
+	legacy.SetGameModeScoreLimitInWorld_409FB0(loading, mode, 31)
+	*legacy.GameModeTimeLimitCellInWorld_5D5340(loading, int16(mode)) = 4
+	loading.PublishedSettings_62F0D0().DisplayModeAndFlags = server.ServerLimitMaxRes | 3
+	active.PublishedSettings_62F0D0().CurrentPlayerCount = 9
+	*active.GameSettingsDirtyWord_62F180() = 0x87654321
+	activeSettings := bytes.Clone(active.PackedGameSettings_62F048())
+	activeFlags := active.GameFlags
+
+	s := &Server{Server: loading}
+	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(dir, "maps", "chamber", "chamber.map"))
+
+	if live.MapName() != "chamber" || live.ScoreLimit != 31 || live.TimeLimitMinutes != 4 ||
+		string(bytes.TrimRight(live.MapAndServerName[server.SettingsMapNameSize:], "\x00")) != "Second Host" ||
+		live.GameFlags&uint16(noxflags.GameModeMask) != mode {
+		t.Errorf("loaded settings = map %q, name %q, score %d, time %d, mode %#x",
+			live.MapName(), live.MapAndServerName[server.SettingsMapNameSize:], live.ScoreLimit, live.TimeLimitMinutes, live.GameFlags)
+	}
+	if live.PE32Bytes() != options.PE32Bytes() || legacy.GameSettingsRecordInWorld_416590(loading, 2).MapAndServerName[0] != 0x7a {
+		t.Error("settings copy must write one packed record in the loading world")
+	}
+	if loading.GameFlags.Flags_5D53A4.Has(noxflags.GameSuddenDeath) || loading.GameFlags.CountdownOverride_5D539C ||
+		*loading.GameSettingsDirtyWord_62F180() != 1 || loading.PublishedSettings_62F0D0().DisplayModeAndFlags != server.ServerLimitMaxRes|3 {
+		t.Error("loading world retained sudden death, missed the settings update, or changed display metadata")
+	}
+	if !bytes.Equal(active.PackedGameSettings_62F048(), activeSettings) || active.GameFlags != activeFlags ||
+		*active.GameSettingsDirtyWord_62F180() != 0x87654321 {
+		t.Error("loading another map changed the active world's flags or settings")
+	}
+}
 
 func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 	core := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())

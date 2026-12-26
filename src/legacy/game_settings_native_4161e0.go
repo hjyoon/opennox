@@ -93,7 +93,11 @@ func gameSettingsSpan4161E0(off, size uintptr) unsafe.Pointer {
 }
 
 func observedGameSettingsAddress4161E0(off uintptr) unsafe.Pointer {
-	if o := gameSettingsCurrent4161E0(); o != nil && o.Region != nil {
+	return gameSettingsCurrent4161E0().address(off)
+}
+
+func (o *gameSettingsNativeObserver4161E0) address(off uintptr) unsafe.Pointer {
+	if o != nil && o.Region != nil {
 		return unsafe.Add(o.Region, int64(off)-int64(GameSettingsRecordTableOffset_62F048))
 	}
 	return nil
@@ -122,38 +126,65 @@ func gameSettingsDirtyCell4161E0() unsafe.Pointer {
 	}
 	return gameSettingsActualDirtyCell4161E0()
 }
-func gameSettingsDirty4161E0() int32                  { return int32(*(*uint32)(gameSettingsDirtyCell4161E0())) }
-func gameSettingsMark4161E0()                         { *(*uint32)(gameSettingsDirtyCell4161E0()) = 1 }
-func gameSettingsByte4161E0(off uintptr) byte         { return *(*byte)(gameSettingsAddress4161E0(off)) }
-func gameSettingsWord4161E0(off uintptr) uint16       { return *(*uint16)(gameSettingsAddress4161E0(off)) }
-func gameSettingsDWORD4161E0(off uintptr) uint32      { return *(*uint32)(gameSettingsAddress4161E0(off)) }
-func gameSettingsPutByte4161E0(off uintptr, v byte)   { *(*byte)(gameSettingsAddress4161E0(off)) = v }
-func gameSettingsPutWord4161E0(off uintptr, v uint16) { *(*uint16)(gameSettingsAddress4161E0(off)) = v }
-func gameSettingsPutDWORD4161E0(off uintptr, v uint32) {
-	*(*uint32)(gameSettingsAddress4161E0(off)) = v
+func gameSettingsDirty4161E0() int32                { return int32(*(*uint32)(gameSettingsDirtyCell4161E0())) }
+func gameSettingsMark4161E0()                       { *(*uint32)(gameSettingsDirtyCell4161E0()) = 1 }
+func gameSettingsPutByte4161E0(off uintptr, v byte) { *(*byte)(gameSettingsAddress4161E0(off)) = v }
+
+type gameSettingsRefresh4161E0 struct {
+	world    *server.Server
+	observer *gameSettingsNativeObserver4161E0
 }
-func gameSettingsServiceWord4161E0(service int, arg int32) uint32 {
-	if o := gameSettingsCurrent4161E0(); o != nil && o.Word != nil {
+
+func (r gameSettingsRefresh4161E0) address(off, size uintptr) unsafe.Pointer {
+	if address := r.observer.address(off); address != nil {
+		return address
+	}
+	return gameSettingsAddressInWorld_62F048(r.world, off, size)
+}
+
+func (r gameSettingsRefresh4161E0) byteCell(off uintptr) *byte {
+	return (*byte)(r.address(off, 1))
+}
+
+func (r gameSettingsRefresh4161E0) wordCell(off uintptr) *uint16 {
+	return (*uint16)(r.address(off, 2))
+}
+
+func (r gameSettingsRefresh4161E0) dwordCell(off uintptr) *uint32 {
+	return (*uint32)(r.address(off, 4))
+}
+
+func (r gameSettingsRefresh4161E0) dirtyCell() *uint32 {
+	if r.observer != nil && r.observer.Dirty != nil {
+		return (*uint32)(r.observer.Dirty)
+	}
+	return (*uint32)(gameSettingsActualDirtyCellInWorld_62F180(r.world))
+}
+
+func (r gameSettingsRefresh4161E0) markDirty() { *r.dirtyCell() = 1 }
+
+func (r gameSettingsRefresh4161E0) serviceWord(service int, arg int32) uint32 {
+	if o := r.observer; o != nil && o.Word != nil {
 		if v, ok := o.Word(service, arg); ok {
 			return v
 		}
 	}
-	return gameSettingsDefaultWord4161E0(service, arg)
+	return gameSettingsDefaultWord4161E0(r.world, service, arg)
 }
-func gameSettingsServiceFill4161E0(service int, out []byte) {
-	if o := gameSettingsCurrent4161E0(); o != nil && o.Fill != nil && o.Fill(service, out) {
+func (r gameSettingsRefresh4161E0) serviceFill(service int, out []byte) {
+	if o := r.observer; o != nil && o.Fill != nil && o.Fill(service, out) {
 		return
 	}
-	gameSettingsDefaultFill4161E0(service, out)
+	gameSettingsDefaultFill4161E0(r.world, service, out)
 	runtime.KeepAlive(out)
 }
-func gameSettingsServiceString4161E0(service int) unsafe.Pointer {
-	if o := gameSettingsCurrent4161E0(); o != nil && o.String != nil {
+func (r gameSettingsRefresh4161E0) serviceString(service int) unsafe.Pointer {
+	if o := r.observer; o != nil && o.String != nil {
 		if v, ok := o.String(service); ok {
 			return v
 		}
 	}
-	return gameSettingsDefaultString4161E0(service)
+	return gameSettingsDefaultString4161E0(r.world, service)
 }
 func gameSettingsChar4161E0(v byte) int32 {
 	if gameSettingsPlainCharSigned4161E0 {
@@ -190,94 +221,105 @@ func gameSettingsStrncmp4161E0(a, b unsafe.Pointer, n int) bool {
 }
 
 func refreshGameSettings_4161E0() int32 {
+	return refreshGameSettingsInWorld_4161E0(activeGameSettingsWorld())
+}
+
+func refreshGameSettingsInWorld_4161E0(world *server.Server) int32 {
+	r := gameSettingsRefresh4161E0{world: world}
+	if world == activeGameSettingsWorld() {
+		r.observer = gameSettingsCurrent4161E0()
+	}
 	var spell [5]uint32
 	var weapons server.WeaponAllowanceMask
-	gameSettingsServiceFill4161E0(gameSettingsSpellMask4161E0, unsafe.Slice((*byte)(unsafe.Pointer(&spell[0])), 20))
-	gameSettingsServiceFill4161E0(gameSettingsWeaponMask4161E0, weapons[:])
-	armor := gameSettingsServiceWord4161E0(gameSettingsArmorMask4161E0, 0)
-	count := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerCount4161E0, 0))
-	limit := int32(gameSettingsServiceWord4161E0(gameSettingsPlayerLimit4161E0, 0))
-	if gameSettingsServiceWord4161E0(gameSettingsHeadless4161E0, 1<<18) != 0 {
-		hostActive := gameSettingsServiceWord4161E0(gameSettingsHostSlotActive4161E0, 0) != 0
+	r.serviceFill(gameSettingsSpellMask4161E0, unsafe.Slice((*byte)(unsafe.Pointer(&spell[0])), 20))
+	r.serviceFill(gameSettingsWeaponMask4161E0, weapons[:])
+	armor := r.serviceWord(gameSettingsArmorMask4161E0, 0)
+	count := int32(r.serviceWord(gameSettingsPlayerCount4161E0, 0))
+	limit := int32(r.serviceWord(gameSettingsPlayerLimit4161E0, 0))
+	if r.serviceWord(gameSettingsHeadless4161E0, 1<<18) != 0 {
+		hostActive := r.serviceWord(gameSettingsHostSlotActive4161E0, 0) != 0
 		advertised, capacity := server.AdvertisedPlayerCounts(int(count), int(limit), true, hostActive)
 		count, limit = int32(advertised), int32(capacity)
 	}
-	if int32(gameSettingsByte4161E0(publishedServerPlayerCountOffset_62F137)) != count {
-		gameSettingsPutByte4161E0(publishedServerPlayerCountOffset_62F137, byte(count))
-		gameSettingsMark4161E0()
+	if int32(*r.byteCell(publishedServerPlayerCountOffset_62F137)) != count {
+		*r.byteCell(publishedServerPlayerCountOffset_62F137) = byte(count)
+		r.markDirty()
 	}
-	if int32(gameSettingsByte4161E0(publishedServerPlayerLimitOffset_62F138)) != limit {
-		gameSettingsPutByte4161E0(publishedServerPlayerLimitOffset_62F138, byte(limit))
-		gameSettingsMark4161E0()
+	if int32(*r.byteCell(publishedServerPlayerLimitOffset_62F138)) != limit {
+		*r.byteCell(publishedServerPlayerLimitOffset_62F138) = byte(limit)
+		r.markDirty()
 	}
-	if int32(gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&publishedResolutionCompareMask_416262) != int32(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0)) {
-		displayMode := byte(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0))
-		gameSettingsMark4161E0()
-		limitFlag := gameSettingsByte4161E0(publishedServerResolutionOffset_62F136) & byte(server.ServerLimitMaxRes)
-		gameSettingsPutByte4161E0(publishedServerResolutionOffset_62F136, limitFlag|displayMode)
+	if int32(*r.byteCell(publishedServerResolutionOffset_62F136)&publishedResolutionCompareMask_416262) != int32(r.serviceWord(gameSettingsVideo4161E0, 0)) {
+		displayMode := byte(r.serviceWord(gameSettingsVideo4161E0, 0))
+		r.markDirty()
+		limitFlag := *r.byteCell(publishedServerResolutionOffset_62F136) & byte(server.ServerLimitMaxRes)
+		*r.byteCell(publishedServerResolutionOffset_62F136) = limitFlag | displayMode
 	}
-	flags := uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0))
-	cached := gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
+	flags := uint16(r.serviceWord(gameSettingsFlags4161E0, 0))
+	cached := *r.wordCell(activeGameSettingsModeFlagsOffset_62F07C)
 	if (cached^flags)&0xFFF0 != 0 {
-		gameSettingsPutWord4161E0(activeGameSettingsModeFlagsOffset_62F07C, uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0)))
-		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
-		gameSettingsMark4161E0()
+		flags = uint16(r.serviceWord(gameSettingsFlags4161E0, 0))
+		*r.wordCell(activeGameSettingsModeFlagsOffset_62F07C) = flags
+		cached = *r.wordCell(activeGameSettingsModeFlagsOffset_62F07C)
+		r.markDirty()
 	}
 	// GAME.EXE 004162C1 compares just the low word after reading the configured score.
-	score := uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached)))
-	if gameSettingsWord4161E0(activeGameSettingsScoreLimitOffset_62F07E) != score {
-		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
-		gameSettingsPutWord4161E0(activeGameSettingsScoreLimitOffset_62F07E, uint16(gameSettingsServiceWord4161E0(gameSettingsGameData4161E0, int32(cached))))
-		gameSettingsMark4161E0()
+	score := uint16(r.serviceWord(gameSettingsGameData4161E0, int32(cached)))
+	if *r.wordCell(activeGameSettingsScoreLimitOffset_62F07E) != score {
+		cached = *r.wordCell(activeGameSettingsModeFlagsOffset_62F07C)
+		score = uint16(r.serviceWord(gameSettingsGameData4161E0, int32(cached)))
+		*r.wordCell(activeGameSettingsScoreLimitOffset_62F07E) = score
+		r.markDirty()
 	}
-	cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
-	minutes := byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(cached)))
-	if gameSettingsByte4161E0(activeGameSettingsTimeLimitOffset_62F080) != minutes {
-		cached = gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C)
-		gameSettingsPutByte4161E0(activeGameSettingsTimeLimitOffset_62F080, byte(gameSettingsServiceWord4161E0(gameSettingsModeByte4161E0, int32(cached))))
-		gameSettingsMark4161E0()
+	cached = *r.wordCell(activeGameSettingsModeFlagsOffset_62F07C)
+	minutes := byte(r.serviceWord(gameSettingsModeByte4161E0, int32(cached)))
+	if *r.byteCell(activeGameSettingsTimeLimitOffset_62F080) != minutes {
+		cached = *r.wordCell(activeGameSettingsModeFlagsOffset_62F07C)
+		minutes = byte(r.serviceWord(gameSettingsModeByte4161E0, int32(cached)))
+		*r.byteCell(activeGameSettingsTimeLimitOffset_62F080) = minutes
+		r.markDirty()
 	}
 	var serverName [16]byte
-	gameSettingsStrncpy4161E0(unsafe.Pointer(&serverName[0]), gameSettingsAddress4161E0(activeGameSettingsServerNameOffset_62F051), 15)
+	gameSettingsStrncpy4161E0(unsafe.Pointer(&serverName[0]), r.address(activeGameSettingsServerNameOffset_62F051, 15), 15)
 	serverName[15] = 0
-	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&serverName[0]), gameSettingsServiceString4161E0(gameSettingsServerName4161E0), 15) {
-		p := gameSettingsServiceString4161E0(gameSettingsServerName4161E0)
-		gameSettingsStrncpy4161E0(gameSettingsAddress4161E0(activeGameSettingsServerNameOffset_62F051), p, 15)
-		gameSettingsMark4161E0()
+	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&serverName[0]), r.serviceString(gameSettingsServerName4161E0), 15) {
+		p := r.serviceString(gameSettingsServerName4161E0)
+		gameSettingsStrncpy4161E0(r.address(activeGameSettingsServerNameOffset_62F051, 15), p, 15)
+		r.markDirty()
 	}
 	var mapname [server.SettingsMapNameSize]byte
-	mapField := (*[server.SettingsMapNameSize]byte)(gameSettingsAddress4161E0(GameSettingsRecordTableOffset_62F048))
+	mapField := (*[server.SettingsMapNameSize]byte)(r.address(GameSettingsRecordTableOffset_62F048, server.SettingsMapNameSize))
 	gameSettingsStrncpy4161E0(unsafe.Pointer(&mapname[0]), unsafe.Pointer(mapField), len(mapname))
-	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), gameSettingsServiceString4161E0(gameSettingsMapName4161E0), len(mapname)) {
-		p := (*byte)(gameSettingsServiceString4161E0(gameSettingsMapName4161E0))
+	if !gameSettingsStrncmp4161E0(unsafe.Pointer(&mapname[0]), r.serviceString(gameSettingsMapName4161E0), len(mapname)) {
+		p := (*byte)(r.serviceString(gameSettingsMapName4161E0))
 		// OpenNox map names can fill all nine bytes before the server name.
 		alloc.StrCopyP(mapField[:], p)
-		gameSettingsMark4161E0()
+		r.markDirty()
 	}
 	same := true
 	for i := 0; i < 5; i++ {
-		if gameSettingsDWORD4161E0(activeGameSettingsSpellMaskOffset_62F060+4*uintptr(i)) != spell[i] {
+		if *r.dwordCell(activeGameSettingsSpellMaskOffset_62F060 + 4*uintptr(i)) != spell[i] {
 			same = false
 			break
 		}
 	}
 	if !same {
-		gameSettingsMark4161E0()
-		gameSettingsCopy4161E0(gameSettingsAddress4161E0(activeGameSettingsSpellMaskOffset_62F060), unsafe.Pointer(&spell[0]), 20)
+		r.markDirty()
+		gameSettingsCopy4161E0(r.address(activeGameSettingsSpellMaskOffset_62F060, 20), unsafe.Pointer(&spell[0]), 20)
 	}
-	if gameSettingsServiceWord4161E0(gameSettingsCheckFlag4161E0, 1) == 0 {
-		return gameSettingsDirty4161E0()
+	if r.serviceWord(gameSettingsCheckFlag4161E0, 1) == 0 {
+		return int32(*r.dirtyCell())
 	}
-	if gameSettingsDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078) != armor {
-		gameSettingsPutDWORD4161E0(activeGameSettingsArmorMaskOffset_62F078, armor)
-		gameSettingsMark4161E0()
+	if *r.dwordCell(activeGameSettingsArmorMaskOffset_62F078) != armor {
+		*r.dwordCell(activeGameSettingsArmorMaskOffset_62F078) = armor
+		r.markDirty()
 	}
-	publishedWeapons := (*server.WeaponAllowanceMask)(gameSettingsAddress4161E0(activeGameSettingsWeaponMaskOffset_62F074))
+	publishedWeapons := (*server.WeaponAllowanceMask)(r.address(activeGameSettingsWeaponMaskOffset_62F074, 4))
 	if *publishedWeapons == weapons {
-		return gameSettingsDirty4161E0()
+		return int32(*r.dirtyCell())
 	}
 	*publishedWeapons = weapons
-	gameSettingsMark4161E0()
+	r.markDirty()
 	return 1
 }
 func clearGameSettingsDirty_4164F0() { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }

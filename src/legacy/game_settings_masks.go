@@ -7,8 +7,14 @@ import (
 )
 
 func gameSettingsWeaponMask4536B0(mask *server.WeaponAllowanceMask) int32 {
+	return gameSettingsWeaponMaskInWorld4536B0(nil, mask)
+}
+
+func gameSettingsWeaponMaskInWorld4536B0(world *server.Server, mask *server.WeaponAllowanceMask) int32 {
 	*mask = server.WeaponAllowanceMaskFromWord(0xffffffff)
-	world := GetServer().S()
+	if world == nil {
+		world = GetServer().S()
+	}
 	var result int32
 	for i := range server.PlayerWeaponCnt {
 		result = 0
@@ -25,7 +31,10 @@ func gameSettingsWeaponMask4536B0(mask *server.WeaponAllowanceMask) int32 {
 }
 
 func gameSettingsArmorMask453710() uint32 {
-	world := GetServer().S()
+	return gameSettingsArmorMaskInWorld453710(GetServer().S())
+}
+
+func gameSettingsArmorMaskInWorld453710(world *server.Server) uint32 {
 	value := uint32(0xFFFFFFFF)
 	for i := range server.PlayerArmorCnt {
 		bit := uint32(1) << i
@@ -37,13 +46,20 @@ func gameSettingsArmorMask453710() uint32 {
 }
 
 func gameSettingsSpellMask454040(mask *server.SpellAllowanceMask) {
+	gameSettingsSpellMaskInWorld454040(nil, mask)
+}
+
+func gameSettingsSpellMaskInWorld454040(world *server.Server, mask *server.SpellAllowanceMask) {
 	if mask == nil {
 		return
 	}
 	for i := range mask.Words {
 		mask.Words[i] = 0xFFFFFFFF
 	}
-	spells := &GetServer().S().Spells
+	if world == nil {
+		world = GetServer().S()
+	}
+	spells := &world.Spells
 	for id := spell.ID(1); id < server.SpellsMax; id++ {
 		def := spells.DefByInd(id)
 		if def.IsValid() && spells.Flags(id)&0x7000000 != 0 && !def.IsEnabled() {

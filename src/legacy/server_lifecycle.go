@@ -71,8 +71,19 @@ func FreePendingOwnership_516F10()  { mapOwnershipQueueForWorld(nil).Release_516
 func ClearPendingOwnership_516F30() { mapOwnershipQueueForWorld(nil).Clear_516F30() }
 
 func RefreshGameSettings_4161E0() { refreshGameSettings_4161E0() }
+
+// RefreshGameSettingsInWorld_4161E0 rebuilds the requested world's live rule record.
+func RefreshGameSettingsInWorld_4161E0(world *server.Server) {
+	refreshGameSettingsInWorld_4161E0(world)
+}
+
 func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
 	copyGameSettingsRecord_4165F0(int32(sourceIndex), int32(destinationIndex))
+}
+
+// CopyGameSettingsRecordInWorld_4165F0 copies the original 58-byte packed record.
+func CopyGameSettingsRecordInWorld_4165F0(world *server.Server, sourceIndex, destinationIndex int) {
+	copyGameSettingsRecordInWorld_4165F0(world, int32(sourceIndex), int32(destinationIndex))
 }
 func ResetServerSessionLatch_4D15C0() {
 	*memmap.PtrUint32(0x5d4594, serverSessionLatchOffset_74E670) = 0

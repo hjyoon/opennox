@@ -871,11 +871,10 @@ func selectGameSettingsRecord_4165D0(index int) *server.GameSettingsRecord {
 func (s *Server) performPendingMapTransition_4D2877() bool {
 	legacy.DropCarriedFlags_4EDD70()
 	s.clearPlayerMapReadyStatus_417160()
-	legacy.ResetRosterTeamJoinRequests_4573B0()
-	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
-		noxflags.HasGamePlay(noxflags.GameplayUseTeams) && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.TeamAutoAssign4181F0(true)
+	if s == noxServer {
+		legacy.ResetRosterTeamJoinRequests_4573B0()
 	}
+	s.reassignTeamsBeforeMapLoad_4D2886()
 	finishOutgoingWOLQuestMapStats_4D28D0()
 	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
@@ -897,6 +896,17 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	s.updateWOLMapTransitionState_4D29CF()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 	return true
+}
+
+// reassignTeamsBeforeMapLoad_4D2886 handles the auto-assign gate before the map is read.
+func (s *Server) reassignTeamsBeforeMapLoad_4D2886() {
+	world := s.Server
+	gameplay := legacy.GameplayFlagsInWorld_417D90(world)
+	game := legacy.GameFlagsInWorld_40A5B0(world)
+	if gameplay.Has(noxflags.GameplayAutoAssignTeams) && !game.Has(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
+		gameplay.Has(noxflags.GameplayUseTeams) && !game.Has(noxflags.GameModeChat) {
+		legacy.TeamAutoAssignInWorld_4181F0(world, true)
+	}
 }
 
 // GAME.EXE 004D28D0 finalizes the outgoing Quest map before the load begins.

@@ -16,15 +16,38 @@ func sendTeamMembershipPacket(packet []byte) {
 	Nox_xxx_netSendPacket_4E5030(159, packet, nil, 1, 1)
 }
 
+func sendTeamPlayerPacketInWorld(world *server.Server, recipient int, packet []byte) {
+	if usesSharedMapState(world) {
+		Nox_xxx_netSendPacket_4E5030(recipient, packet, nil, 1, 1)
+		return
+	}
+	world.QueueSequencedImportantPacket_4E5390(recipient, packet, nil, 1)
+}
+
 // teamObjectByNetCode418C80 gets the membership after a full-width object
 // lookup. GAME.EXE PE32 file offset 0x018C80.
 func teamObjectByNetCode418C80(objectNetCode uint32) *server.ObjectTeam {
 	if noxflags.HasGame(noxflags.GameHost) {
-		if unit := GetServer().S().ObjectFromNetCode4ECCB0(objectNetCode); unit != nil {
-			return &unit.TeamVal
-		}
+		return hostTeamObjectByNetCode418C80(GetServer().S(), objectNetCode)
 	} else if drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(objectNetCode))); drawable != nil {
 		return &drawable.TeamVal
+	}
+	return nil
+}
+
+func hostTeamObjectByNetCode418C80(world *server.Server, netCode uint32) *server.ObjectTeam {
+	if unit := world.ObjectFromNetCode4ECCB0(netCode); unit != nil {
+		return &unit.TeamVal
+	}
+	return nil
+}
+
+func teamObjectByNetCodeInWorld418C80(world *server.Server, netCode uint32) *server.ObjectTeam {
+	if usesSharedMapState(world) {
+		return teamObjectByNetCode418C80(netCode)
+	}
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameHost) {
+		return hostTeamObjectByNetCode418C80(world, netCode)
 	}
 	return nil
 }
@@ -32,7 +55,7 @@ func teamObjectByNetCode418C80(objectNetCode uint32) *server.ObjectTeam {
 func countTeamPlayers418BC0(world *server.Server, team *server.Team) int {
 	count := 0
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCode418C80(uint32(player.NetCode()))
+		member := teamObjectByNetCodeInWorld418C80(world, uint32(player.NetCode()))
 		if world.Teams.ContainsObject(member, team.ID()) {
 			count++
 		}
@@ -42,33 +65,47 @@ func countTeamPlayers418BC0(world *server.Server, team *server.Team) int {
 
 // ClearTeamPlayerMemberships_418D80 broadcasts team message 5 and clears each player's membership.
 func ClearTeamPlayerMemberships_418D80(team *server.Team) {
+	clearTeamPlayerMembershipsInWorld_418D80(nil, team)
+}
+
+func clearTeamPlayerMembershipsInWorld_418D80(world *server.Server, team *server.Team) {
 	if team == nil {
 		return
 	}
-	world := GetServer().S()
+	if world == nil {
+		world = GetServer().S()
+	}
 	if countTeamPlayers418BC0(world, team) == 0 {
 		return
 	}
-	if noxflags.HasGame(noxflags.GameHost) {
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameHost) {
 		packet := [6]byte{byte(netmsg.MSG_TEAM_MSG), 5}
 		binary.LittleEndian.PutUint32(packet[2:], uint32(team.ID()))
-		sendTeamMembershipPacket(packet[:])
+		sendTeamPlayerPacketInWorld(world, server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:])
 	}
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCode418C80(player.NetCodeVal)
+		member := teamObjectByNetCodeInWorld418C80(world, player.NetCodeVal)
 		if member != nil && member.ID == team.ID() {
-			updateTeamRoster(player.NetCodeVal, 0)
-			DetachTeamMember_418E40(team, member)
+			if usesSharedMapState(world) {
+				updateTeamRoster(player.NetCodeVal, 0)
+			}
+			detachTeamMemberInWorld_418E40(world, team, member)
 		}
 	}
 }
 
 // DetachTeamMember_418E40 removes the member and refreshes affected player and unit state.
 func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
+	detachTeamMemberInWorld_418E40(nil, team, member)
+}
+
+func detachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, member *server.ObjectTeam) {
 	if team == nil || member == nil {
 		return
 	}
-	world := GetServer().S()
+	if world == nil {
+		world = GetServer().S()
+	}
 	if !world.Teams.ContainsObject(member, team.ID()) {
 		return
 	}
@@ -77,8 +114,8 @@ func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
 		if &unit.TeamVal != member {
 			continue
 		}
-		if player := lookupPlayerByNetCode417040(unit.NetCode); player != nil {
-			Nox_xxx_netSendPacket_4E5030(int(player.PlayerInd), []byte{54}, nil, 1, 1)
+		if player := world.Players.ByNetCode_417040(unit.NetCode); player != nil {
+			sendTeamPlayerPacketInWorld(world, int(player.PlayerInd), []byte{54})
 			world.RebuildPlayerFriendListState_4E8110(int32(player.PlayerInd))
 		}
 		world.RefreshObjectFriendList_4E8020(unit)

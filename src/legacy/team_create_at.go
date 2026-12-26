@@ -24,12 +24,15 @@ func Nox_xxx_createAtImpl_4191D0(id server.TeamID, value *server.ObjectTeam, act
 }
 
 func createTeamAt4191D0(id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
-	world := GetServer().S()
+	createTeamAtInWorld4191D0(GetServer().S(), id, value, active, code, flags)
+}
+
+func createTeamAtInWorld4191D0(world *server.Server, id server.TeamID, value *server.ObjectTeam, active int32, code uint32, flags int32) {
 	world.TeamCreateAtImpl4191D0(id, value, active, code, flags, teamCreateAtRuntimeNative4191D0(world, nil))
 }
 
 func teamMemberJoined(world *server.Server, team *server.Team, player *server.Player) {
-	if player == nil {
+	if player == nil || !usesSharedMapState(world) {
 		return
 	}
 	const source = `C:\NoxPost\src\common\System\team.c`
@@ -46,17 +49,18 @@ func teamMemberJoined(world *server.Server, team *server.Team, player *server.Pl
 }
 
 func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, code uint32, flags int32, gameBall uint16) {
-	if !noxflags.HasGame(noxflags.GameOnline) {
+	if !GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline) {
 		return
 	}
 	unit := world.ObjectFromNetCode4ECCB0(code)
 	player := world.Players.ByNetCode_417040(code)
 	if player != nil {
-		if noxflags.HasGame(noxflags.GameClanLadder) {
+		if usesSharedMapState(world) && GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) {
 			updateStatsPlayerByte(player, 1, 600152)
 		}
 		if unit != nil && unit.Class().Has(object.ClassPlayer) {
-			if flags == 1 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && noxflags.HasGame(noxflags.GameModeChat) {
+			if flags == 1 && !GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayAutoAssignTeams) &&
+				GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) {
 				if flag := team.ChatSpawnFlag; flag != nil {
 					var position types.Pointf
 					world.RandomReachablePointAroundInto4ED970(50, &flag.WorldPosition, &position)
@@ -68,22 +72,28 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 	}
 	if active != 0 && unit != nil && (player != nil || unit.TypeInd == gameBall) {
 		packet := encodeTeamMemberAnnouncement_4198A0(team.ID(), uint16(code), unit.TypeInd)
-		updateTeamRoster(code, team.ID())
+		if usesSharedMapState(world) {
+			updateTeamRoster(code, team.ID())
+		}
 		world.QueueSequencedImportantPacket_4E5390(server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:], nil, 1)
 	}
 }
 
 func teamCreateAtRuntimeNative4191D0(world *server.Server, receiving *client.Client) server.TeamCreateAtRuntime4191D0 {
+	var selectLocalTeam func(server.TeamID)
+	if usesSharedMapState(world) {
+		selectLocalTeam = selectTeamHUD
+	}
 	return server.TeamCreateAtRuntime4191D0{
-		ClientNetCode:   clientPlayerNetCode,
-		SelectLocalTeam: selectTeamHUD,
+		ClientNetCode:   teamClientNetCodeInWorld(world),
+		SelectLocalTeam: selectLocalTeam,
 		AfterAttach: func(team *server.Team, _ *server.ObjectTeam, active int32, code uint32, flags int32, gameBall uint16) {
-			if noxflags.HasGame(noxflags.GameHost) {
+			if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameHost) {
 				teamHostAfterAttach(world, team, active, code, flags, gameBall)
 				return
 			}
 			front := receiving
-			if front == nil && GetClient != nil {
+			if front == nil && usesSharedMapState(world) && GetClient != nil {
 				if activeClient := GetClient(); activeClient != nil {
 					front = activeClient.Cli()
 				}
@@ -99,28 +109,49 @@ func teamCreateAtRuntimeNative4191D0(world *server.Server, receiving *client.Cli
 	}
 }
 
+func teamClientNetCodeInWorld(world *server.Server) uint32 {
+	if usesSharedMapState(world) {
+		return clientPlayerNetCode
+	}
+	return world.Players.ByIndRaw(server.HostPlayerIndex).NetCodeVal
+}
+
 // PrivateChatTeamsEnabled_40A740 selects registered private teams for Chat mode.
 func PrivateChatTeamsEnabled_40A740() int {
 	return int(privateChatTeamsEnabled_40A740())
 }
 
+func privateChatTeamsEnabledInWorld_40A740(world *server.Server) bool {
+	if usesSharedMapState(world) {
+		return privateChatTeamsEnabled_40A740() != 0
+	}
+	settings := ActiveGameSettingsRecordInWorld_4165B0(world)
+	return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) && settings.GameFlags&0x8000 != 0
+}
+
 // TeamAutoAssign4181F0 binds the native-width server implementation to the
 // remaining client, network, and team reset operations in the legacy layer.
 func TeamAutoAssign4181F0(resetTeams bool) {
-	srv := GetServer().S()
-	srv.TeamAutoAssign4181F0(resetTeams, server.TeamAutoAssignRuntime4181F0{
-		ResetTeam: ClearTeamPlayerMemberships_418D80,
+	TeamAutoAssignInWorld_4181F0(GetServer().S(), resetTeams)
+}
+
+// TeamAutoAssignInWorld_4181F0 resets and assigns players in the supplied world.
+func TeamAutoAssignInWorld_4181F0(world *server.Server, resetTeams bool) {
+	world.TeamAutoAssign4181F0(resetTeams, server.TeamAutoAssignRuntime4181F0{
+		ResetTeam: func(team *server.Team) {
+			clearTeamPlayerMembershipsInWorld_418D80(world, team)
+		},
 		ClientNetCode: func() uint32 {
-			return uint32(ClientPlayerNetCode())
+			return teamClientNetCodeInWorld(world)
 		},
 		NoRendering: func() bool {
 			return noxflags.HasEngine(noxflags.EngineNoRendering)
 		},
 		PreferConfiguredTeam: func() bool {
-			return PrivateChatTeamsEnabled_40A740() != 0
+			return privateChatTeamsEnabledInWorld_40A740(world)
 		},
 		Attach: func(teamID server.TeamID, value *server.ObjectTeam, active int32, netCode uint32, flags int32) {
-			createTeamAt4191D0(teamID, value, active, netCode, flags)
+			createTeamAtInWorld4191D0(world, teamID, value, active, netCode, flags)
 		},
 	})
 }

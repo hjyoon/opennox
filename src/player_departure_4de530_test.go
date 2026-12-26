@@ -179,3 +179,50 @@ func TestPreparePlayerDepartureKeepsPendingSavesWithTheActiveApp(t *testing.T) {
 		t.Errorf("active departure saved flags %#x/%#x, want %#x/%#x", *transfer, *quest, transferOther, questOther)
 	}
 }
+
+func TestPreparePlayerDepartureKeepsWestwoodStatsWithTheActiveApp(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	oldServer := noxServer
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer = oldServer
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	legacy.SetConnectionMode_43AF50(1)
+	legacy.SetInternetGameFlag_85B7B0(0)
+	active := NewServer(nil, nil, strman.New())
+	other := NewServer(nil, nil, strman.New())
+	t.Cleanup(active.Server.Close)
+	t.Cleanup(other.Server.Close)
+	t.Cleanup(other.ownedImportantPackets.ReleaseOwned)
+	noxServer = active
+	active.GameFlags.Flags_5D53A4 = noxflags.GameOnline | noxflags.GameModeArena
+	other.GameFlags.Flags_5D53A4 = noxflags.GameModeArena
+	other.ConnectionMode_59C56C = 2
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+
+	const slot, reasonOffset = 3, 21
+	active.Players.ResetInd(slot).StatsRecordIndex = 0
+	other.Players.ResetInd(slot).StatsRecordIndex = 0
+	record := memmap.PtrT[[32]byte](0x5D4594, 0x666DD0-0x5D4594)
+	before := *record
+	transferMask := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
+	questSaveMask := memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0)
+	importantMask := legacy.ImportantRecipientMaskPtr_85B404()
+	oldTransfers, oldQuestSaves, oldRecipients := *transferMask, *questSaveMask, *importantMask
+	t.Cleanup(func() {
+		*record = before
+		*transferMask, *questSaveMask, *importantMask = oldTransfers, oldQuestSaves, oldRecipients
+	})
+	record[reasonOffset] = 0x79
+	other.preparePlayerDeparture_4DE530(slot, server.PlayerDisconnectTimedOut)
+	if got := record[reasonOffset]; got != 0x79 {
+		t.Errorf("LAN departure changed the app's Westwood reason to %#x", got)
+	}
+	active.preparePlayerDeparture_4DE530(slot, server.PlayerDisconnectNormal)
+	if got := record[reasonOffset]; got != byte(server.PlayerDisconnectNormal) {
+		t.Errorf("active Westwood reason %#x, want %#x", got, server.PlayerDisconnectNormal)
+	}
+}

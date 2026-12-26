@@ -8,7 +8,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const roundEndDelayMillis = 10_000
+const (
+	roundEndDelayMillis   = 10_000
+	roundRestartInputSlot = 12 // GAME.EXE 004D2721 clears this slot before the next round.
+)
 
 // tickRoundIntermission_4D2670 processes the original result delay and the
 // queued player traffic until the next round can be prepared.
@@ -20,14 +23,19 @@ func (s *Server) tickRoundIntermission_4D2670(wolListingUpdatePending bool) {
 // beginRoundEndDelay_4D2670 initializes the deadline and refreshes the results.
 // GAME.EXE PE32 file offset 0xD2670.
 func (s *Server) beginRoundEndDelay_4D2670() {
-	if s.roundEndDeadline_74E718 == 0 {
-		s.roundEndDeadline_74E718 = platformTicks() + roundEndDelayMillis
+	if s.roundEndDeadline_74E718 != 0 {
+		return
+	}
+	s.roundEndDeadline_74E718 = platformTicks() + roundEndDelayMillis
+	if s == noxServer {
 		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 		legacy.FinishWOLRoundStats_4D26A1()
 		if legacy.ConnectionMode_43AF70() == 1 || s.srvReg.westwood.connected() {
 			legacy.RequestWOLMapStart_41D650(activeGameSettingsRecord_4165B0().NewGame)
 		}
-		netstr.Log.Println("EndGame")
+	}
+	netstr.Log.Println("EndGame")
+	if s == noxServer {
 		legacy.RefreshClientRankRows_46DCC0()
 	}
 }
@@ -48,8 +56,10 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 func (s *Server) beginNextRound_4D271F() {
 	s.roundEndDeadline_74E718 = 0
 	s.mapTransitionPending_74E680 = 1
-	clearLegacyInputSlotFrame_416170(12)
-	noxflags.UnsetGame(noxflags.GameRoundEnded)
+	if s == noxServer {
+		clearLegacyInputSlotFrame_416170(roundRestartInputSlot)
+	}
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameRoundEnded)
 	// At 004D2763 the next player is selected after the inventory callbacks.
 	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.Players.NextUnit(playerUnit) {
 		asObjectS(playerUnit).dropAllItems()

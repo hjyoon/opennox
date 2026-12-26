@@ -824,10 +824,12 @@ func (s *Server) tickServer_4D2580() bool {
 		s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	} else {
 		clientUpdateInterval := legacy.ServerUpdateRate_40A6C0()
-		if legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
+		if s == noxServer && legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
 			wolListingUpdatePending = true
 		}
-		if clientUpdateInterval == 1 || noxflags.HasGame(noxflags.GameRoundEnded) || s.Frame()%clientUpdateInterval == 1 {
+		if clientUpdateInterval == 1 ||
+			legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) ||
+			s.Frame()%clientUpdateInterval == 1 {
 			s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 		}
 	}
@@ -839,7 +841,7 @@ func (s *Server) tickServer_4D2580() bool {
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
 		s.logBandwidthSamples()
 	}
-	if noxflags.HasGame(noxflags.GameRoundEnded) {
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) {
 		s.tickRoundIntermission_4D2670(wolListingUpdatePending)
 	} else if !s.mapTransitionPending() {
 		if !s.tickRunningMatch_4D2A43(tickTime) {

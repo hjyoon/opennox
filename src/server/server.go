@@ -160,6 +160,8 @@ type Server struct {
 	Activators               serverActivators
 	Players                  serverPlayers
 	Teams                    serverTeams
+	gameBallStatus_75318C    GameBallStatusRecord
+	teamFlagStatus_753190    [256]TeamFlagStatusRecord
 	Abils                    serverAbilities
 	Spells                   serverSpells
 	Balance                  serverBalance

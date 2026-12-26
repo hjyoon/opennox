@@ -108,12 +108,13 @@ func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf
 
 // GAME.EXE 004DE15F (PE32 file offset 0xDE15F) sends the current objectives to the joining player.
 func (q *ImportantPacketQueue) sendJoiningPlayerObjectiveStatus_4DE15F(world *server.Server, recipient int32) {
-	if noxflags.HasGame(noxflags.GameModeFlagBall) {
-		ball := (*server.GameBallStatusRecord)(GameBallStatusPointer_4E8310())
+	game := GameFlagsInWorld_40A5B0(world)
+	if game.Has(noxflags.GameModeFlagBall) {
+		ball := gameBallStatusRecordInWorld_4E8310(world)
 		q.sendGameBallStatus_4D95F0(recipient, ball.State, ball.CarrierNetCode)
-	} else if noxflags.HasGame(noxflags.GameModeCTF) {
+	} else if game.Has(noxflags.GameModeCTF) {
 		for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-			flag := (*server.TeamFlagStatusRecord)(TeamFlagStatusPointer_4E8320(uint8(team.ID())))
+			flag := teamFlagStatusRecordInWorld_4E8320(world, uint8(team.ID()))
 			q.sendTeamFlagStatus_4D95A0(recipient, flag.TeamID, flag.State, flag.FlagMaterialIndex, flag.CarrierNetCode)
 		}
 	}

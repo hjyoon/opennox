@@ -29,7 +29,7 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 			item.SetOwner(nil)
 		},
 		gameBallDropped: func() {
-			s.setGameBallStatus4E8290(1, 0)
+			legacy.UpdateGameBallStatusInWorld_4E8290(s.Server, server.GameBallAway, 0)
 		},
 		dropFlag: func(carrier, flag *server.Object, dropPosition *types.Pointf) {
 			legacy.ObjectDropDispatchCall4ED790(carrier, flag, dropPosition)

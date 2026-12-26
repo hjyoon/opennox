@@ -150,12 +150,15 @@ func doorUpdateResult53AC50(door *server.Object, world *server.Server) byte {
 }
 
 func flagUpdateCall53DDF0(flag *server.Object) int32 {
-	s := GetServer().S()
+	s := flag.Server()
+	if s == nil {
+		s = GetServer().S()
+	}
 	return s.FlagUpdate53DDF0(flag, server.FlagUpdateRuntime53DDF0{
 		AudioEvent: func(id uint32, obj *server.Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
-		FlagStatus: UpdateTeamFlagStatus_4E82C0,
+		FlagStatus: teamFlagStatusPublisher_4E82C0(s),
 		Move:       Nox_xxx_unitMove_4E7010,
 		InformHome: func(flagMaterialIndex uint32) int32 {
 			broadcastInformSingleValue_4DA180(s, server.InformFlagRespawned, flagMaterialIndex)

@@ -206,7 +206,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 		InformFlag: func(code, netCode, flagIndex uint32) {
 			broadcastInformTwoValues_4DA180(s, code, netCode, flagIndex)
 		},
-		FlagStatus: UpdateTeamFlagStatus_4E82C0,
+		FlagStatus: teamFlagStatusPublisher_4E82C0(s),
 		ObserverMode: func() uint32 {
 			return uint32(InternetGameFlag_85B7B0())
 		},

@@ -21,8 +21,6 @@ var (
 	Nox_xxx_moveUpdateSpecial_517970                      func(obj *server.Object)
 	WriteConfigLegacy                                     func(name string)
 	SetRandomMapNameFromDebugValue_57C490                 func(key string)
-	GameBallStatusPointer_4E8310                          func() unsafe.Pointer
-	TeamFlagStatusPointer_4E8320                          func(teamID uint8) unsafe.Pointer
 	Nox_xxx_GetEndgameDialog                              func() string
 	GameGetPlayState                                      func() int
 	Nox_xxx_serverHost_43B4D0                             func()

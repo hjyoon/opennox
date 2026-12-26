@@ -163,11 +163,12 @@ func BoulderDeathIndex54E4B0() *uint32 {
 
 func releaseHeldGameBallCall4F7DF0(player *server.Object) int32 {
 	srv := GetServer()
-	return srv.S().ReleaseHeldGameBall4F7DF0(
+	s := srv.S()
+	return s.ReleaseHeldGameBall4F7DF0(
 		player,
 		server.ReleaseHeldGameBallRuntime4F7DF0{
 			ApplyForce: srv.ApplyForce,
-			BallStatus: UpdateGameBallStatus_4E8290,
+			BallStatus: gameBallStatusPublisher_4E8290(s),
 		},
 	)
 }

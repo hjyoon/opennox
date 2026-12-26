@@ -35,6 +35,16 @@ type TeamFlagStatusRecord struct {
 	CarrierNetCode    uint16 // PE32 +0x04. Written at 004E82F9.
 }
 
+// GameBallStatusRecord_4E8310 returns the ball carried state for this world.
+func (s *Server) GameBallStatusRecord_4E8310() *GameBallStatusRecord {
+	return &s.gameBallStatus_75318C
+}
+
+// TeamFlagStatusRecord_4E8320 selects the status record by the full byte team ID.
+func (s *Server) TeamFlagStatusRecord_4E8320(teamID uint8) *TeamFlagStatusRecord {
+	return &s.teamFlagStatus_753190[teamID]
+}
+
 const (
 	GameBallStatusRecordSizePE32 = 4
 	TeamFlagStatusRecordSizePE32 = 6 // 004E832C selects the record at 6 * team ID.

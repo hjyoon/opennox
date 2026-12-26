@@ -23,7 +23,7 @@ func ballCollideRuntime4EBA00(s *server.Server) server.BallCollideRuntime4EBA00 
 		},
 		ChangeTeam: changeTeamMembership_4196D0,
 		CreateTeam: createTeamAt4191D0,
-		BallStatus: UpdateGameBallStatus_4E8290,
+		BallStatus: gameBallStatusPublisher_4E8290(s),
 		BuffPurge:  flagPickupBuffPurgeRuntime4EA7A0(s),
 	}
 }

@@ -243,7 +243,7 @@ func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 		ChangeObjectTeam: Nox_xxx_netChangeTeamMb_419570,
 		Ticks:            PlatformTicks,
 		MoveTo:           Nox_xxx_unitMove_4E7010,
-		BallStatus:       UpdateGameBallStatus_4E8290,
+		BallStatus:       gameBallStatusPublisher_4E8290(s),
 	}
 }
 

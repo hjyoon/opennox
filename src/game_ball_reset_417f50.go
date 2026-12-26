@@ -31,7 +31,7 @@ func (s *Server) GameBallReset417F50(previousBall *server.Object) int {
 	s.CreateObjectAt(ball, nil, types.Pointf{})
 	srv.ObjClearOwner(ball)
 	srv.RecordGameBallCarrier_4EB9B0(ball, nil)
-	legacy.UpdateGameBallStatus_4E8290(server.GameBallAtHome, 0)
+	legacy.UpdateGameBallStatusInWorld_4E8290(srv, server.GameBallAtHome, 0)
 	legacy.Nox_xxx_unitMove_4E7010(ball, marker.WorldPosition)
 	ball.HorizontalVelocity = types.Pointf{}
 	ball.MovementForce.X = 0

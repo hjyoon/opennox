@@ -1,4 +1,4 @@
-package opennox
+package legacy
 
 import (
 	"fmt"

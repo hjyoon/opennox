@@ -476,8 +476,11 @@ func (s *Server) retargetObserversWatchingObject_4E60A0(departingTarget *server.
 // at GAME.EXE 004DE530, PE32 file offset 0xDE530.
 func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disconnectReason int8) {
 	const minimapDisconnectReasons_4DE640 = 3
-	legacy.ClearQuestDisconnectAfterSave_4D79A0(playerIndex)
-	legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 0)
+	// The application's character-save transfers use the shared player-slot words.
+	if s == noxServer {
+		legacy.ClearQuestDisconnectAfterSave_4D79A0(playerIndex)
+		legacy.SetCharacterSaveTransferPending_419EB0(playerIndex, 0)
+	}
 	s.ClearPlayerFriendListState_4E80C0(playerIndex)
 	departingPlayer := s.Players.ByInd(playerIndex)
 	if departingPlayer != nil {

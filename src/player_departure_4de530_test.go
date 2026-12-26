@@ -142,3 +142,40 @@ func TestDepartureRetiresOnlyTheDepartingPlayersMapTransfer(t *testing.T) {
 		t.Fatalf("after reusing the player slot: %d active map transfers, want two", active)
 	}
 }
+
+func TestPreparePlayerDepartureKeepsPendingSavesWithTheActiveApp(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	previousServer := noxServer
+	previousMode, previousInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer = previousServer
+		legacy.SetConnectionMode_43AF50(int(previousMode))
+		legacy.SetInternetGameFlag_85B7B0(previousInternet)
+	})
+	legacy.SetConnectionMode_43AF50(2)
+	active := NewServer(nil, nil, strman.New())
+	other := NewServer(nil, nil, strman.New())
+	t.Cleanup(active.Server.Close)
+	t.Cleanup(other.Server.Close)
+	t.Cleanup(other.ownedImportantPackets.ReleaseOwned)
+	noxServer = active
+
+	transfer := memmap.PtrUint32(0x5D4594, legacy.PendingCharacterSaveTransfersOffset_6552F8)
+	quest := memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0)
+	oldTransfer, oldQuest := *transfer, *quest
+	t.Cleanup(func() { *transfer, *quest = oldTransfer, oldQuest })
+
+	const departing = 7
+	const transferOther = 0xa0000000
+	const questOther = 0x00200000
+	*transfer, *quest = transferOther|1<<departing, questOther|1<<departing
+	other.preparePlayerDeparture_4DE530(departing, server.PlayerDisconnectNormal)
+	if *transfer != transferOther|1<<departing || *quest != questOther|1<<departing {
+		t.Errorf("another match changed pending saves to %#x/%#x", *transfer, *quest)
+	}
+	active.preparePlayerDeparture_4DE530(departing, server.PlayerDisconnectNormal)
+	if *transfer != transferOther || *quest != questOther {
+		t.Errorf("active departure saved flags %#x/%#x, want %#x/%#x", *transfer, *quest, transferOther, questOther)
+	}
+}

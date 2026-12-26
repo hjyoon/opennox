@@ -60,7 +60,11 @@ func DropAllItems_4EDA40(owner *server.Object) {
 }
 
 func dropAllItemsCall4EDA40(owner *server.Object) int32 {
-	return GetServer().S().DropAllItems4EDA40(owner, server.DropAllItemsRuntime4EDA40{
+	world := owner.Server()
+	if world == nil {
+		world = GetServer().S()
+	}
+	return world.DropAllItems4EDA40(owner, server.DropAllItemsRuntime4EDA40{
 		Dispatch: objectDropDispatchCall4ED790,
 	})
 }

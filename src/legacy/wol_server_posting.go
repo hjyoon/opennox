@@ -101,11 +101,17 @@ func PublishUpdatedWOLRulesInWorld_416690(world *server.Server) {
 	*world.GameSettingsDirtyWord_62F180() = 0
 }
 
-// GAME.EXE 004DE141 and 004DEA00 refresh the active rules before the
+// GAME.EXE 004DE141 and 004DEA00 refresh the match's rules before the
 // publication routine takes its own snapshot of player counts and rules.
-func refreshWOLRulesAfterPlayerChange_4DE141() {
-	if ConnectionMode_43AF70() == 1 {
+func refreshWOLRulesAfterPlayerChange_4DE141(world *server.Server) {
+	if ConnectionModeInWorld_43AF70(world) != 1 {
+		return
+	}
+	if usesSharedMapState(world) {
 		RefreshGameSettings_4161E0()
 		PublishUpdatedWOLRules_416690()
+		return
 	}
+	RefreshGameSettingsInWorld_4161E0(world)
+	PublishUpdatedWOLRulesInWorld_416690(world)
 }

@@ -77,7 +77,7 @@ func (q *ImportantPacketQueue) receiveIncomingPlayer4DDF60(world *server.Server,
 	if noxflags.HasGame(noxflags.GameModeElimination) && checkMatchEntryEligibilityNative_40AA70(player.C()) == 0 {
 		world.NeedPlayerStatus4174F0(player, 256)
 	}
-	refreshWOLRulesAfterPlayerChange_4DE141()
+	refreshWOLRulesAfterPlayerChange_4DE141(world)
 	world.RebuildPlayerFriendListState_4E8110(index)
 	q.sendJoiningPlayerObjectiveStatus_4DE15F(world, index)
 	q.sendJoinPlayerStatuses_4175C0(world, player)

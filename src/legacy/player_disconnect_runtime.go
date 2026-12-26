@@ -33,7 +33,7 @@ func ReleaseDisconnectedPlayerInWorld_4DE7C0(game Server, important *ImportantPa
 	important.ClearRecipient_4E55F0(index)
 	important.ResetPlayerRate_4E4F40(index)
 	important.ResetPlayerCounter_4E4F30(index)
-	refreshWOLRulesAfterPlayerChange_4DE141()
+	refreshWOLRulesAfterPlayerChange_4DE141(world)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		resumeQuestAfterDisconnect4DE7C0(game, world)
 	}

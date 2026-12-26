@@ -6,6 +6,8 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -72,15 +74,76 @@ func TestPlayerChangeRefreshesWOLRulesInOriginalPrimaryMode_4DE141(t *testing.T)
 	// predicate. Give the two words opposite answers to check the gate.
 	SetConnectionMode_43AF50(2)
 	SetInternetGameFlag_85B7B0(1)
-	refreshWOLRulesAfterPlayerChange_4DE141()
+	refreshWOLRulesAfterPlayerChange_4DE141(nil)
 	if counted != 0 || dirty != 0 {
 		t.Fatal("mode 2 refreshed the game settings")
 	}
 	SetConnectionMode_43AF50(1)
 	SetInternetGameFlag_85B7B0(0)
-	refreshWOLRulesAfterPlayerChange_4DE141()
+	refreshWOLRulesAfterPlayerChange_4DE141(nil)
 	published := int(publishedServerSettingsOffset_62F0D0-GameSettingsRecordTableOffset_62F048) + server.PublishedServerRulesOffsetPE32
 	if got := alloc.GoStringS(region[published:][:server.SettingsMapNameSize]); counted != 2 || dirty != 0 || got != mapName {
 		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, got)
+	}
+}
+
+func TestPlayerChangePublishesOnlyTheMatchWOLRules4DE141(t *testing.T) {
+	InitBlobData()
+	oldServer, oldEngine := GetServer, noxflags.GetEngine()
+	oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		GetServer = oldServer
+		noxflags.ResetEngine()
+		noxflags.SetEngine(oldEngine)
+		SetConnectionMode_43AF50(int(oldMode))
+		SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	noxflags.ResetEngine()
+	active := server.New(nil, nil, strman.New())
+	match := server.New(nil, nil, strman.New())
+	t.Cleanup(active.Close)
+	t.Cleanup(match.Close)
+	GetServer = func() Server { return disconnectMatchTestHost{world: active} }
+	match.ConnectionMode_59C56C = 1
+	match.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeElimination
+	match.Players.ResetInd(1)
+	SelectMapFilenameInWorld_409D70(match, "bludeath.map")
+	SetServerNameInWorld_40A440(match, "Secondary Room")
+	*match.GameSettingsDirtyWord_62F180() = 8
+
+	var activeRegion [320]byte
+	var activeDirty uint32 = 7
+	activeRefreshes := 0
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
+		Region: unsafe.Pointer(&activeRegion[0]),
+		Dirty:  unsafe.Pointer(&activeDirty),
+		Word: func(service int, _ int32) (uint32, bool) {
+			if service == gameSettingsPlayerCount4161E0 {
+				activeRefreshes++
+			}
+			return 3, true
+		},
+		Fill:   func(int, []byte) bool { return true },
+		String: func(int) (unsafe.Pointer, bool) { return unsafe.Pointer(alloc.InternCString("active")), true },
+	}))
+
+	SetConnectionMode_43AF50(2)
+	refreshWOLRulesAfterPlayerChange_4DE141(match)
+	published := match.PublishedSettings_62F0D0()
+	mapName := alloc.GoStringS(published.PublishedMapRules_62F13F()[:server.SettingsMapNameSize])
+	if mapName != "bludeath" || published.CurrentPlayerCount != 1 || *match.GameSettingsDirtyWord_62F180() != 0 {
+		t.Errorf("Westwood match published map %q, players %d, dirty %d", mapName, published.CurrentPlayerCount, *match.GameSettingsDirtyWord_62F180())
+	}
+
+	SetConnectionMode_43AF50(1)
+	match.ConnectionMode_59C56C = 2
+	match.Players.ResetInd(2)
+	*match.GameSettingsDirtyWord_62F180() = 9
+	refreshWOLRulesAfterPlayerChange_4DE141(match)
+	if published.CurrentPlayerCount != 1 || *match.GameSettingsDirtyWord_62F180() != 9 {
+		t.Errorf("LAN match refreshed its Westwood record: players %d, dirty %d", published.CurrentPlayerCount, *match.GameSettingsDirtyWord_62F180())
+	}
+	if activeRefreshes != 0 || activeDirty != 7 || activeRegion != [320]byte{} {
+		t.Errorf("the other match refreshed active Westwood rules: refreshes %d, dirty %d", activeRefreshes, activeDirty)
 	}
 }

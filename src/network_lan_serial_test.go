@@ -60,7 +60,7 @@ func TestLANSerialAdmissionAcrossReconnect(t *testing.T) {
 	}
 	var accepted int
 	options := &netstr.Options{
-		Port: port, Max: 3, BufferSize: 2048, OnJoin: noxnetJoinCheck,
+		Port: port, Max: 3, BufferSize: 2048, OnJoin: world.checkGameJoin_553607,
 		OnReceive: func(peer netlib.StreamID, packet []byte) int {
 			switch netmsg.Op(packet[0]) {
 			case netmsg.MSG_CLIENT_ACCEPT:

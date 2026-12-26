@@ -954,13 +954,13 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		Port:                port,
 		ExtendedPlayerInput: true,
 		OnReceive:           c.receiveServerStreamDatagram_43C860,
-		OnJoin:              noxnetJoinCheck,
-		CheckPass:           noxnetCheckPassword,
+		OnJoin:              s.checkGameJoin_553607,
+		CheckPass:           s.checkJoinPassword_55354E,
 	}
 	// GAME.EXE 0043C7D0 and 0043C7DA clear both display latches at stream setup.
 	c.connectionLiveness.disconnectIndicatorActive_69B7EC = false
 	c.connectionLiveness.disconnectDialogActive_69B7F0 = false
-	s.SetUpdateFunc2(s.checkPingLimits)
+	s.SetUpdateFunc2(s.checkJoinPingLimits_5521A0)
 	conn, err := s.NetStr.NewClient(streamOptions)
 	if err != nil {
 		return err

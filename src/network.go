@@ -240,11 +240,11 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 			return 1
 		},
 		SendPoll:  s.writeServerUpdate_4DF630,
-		OnJoin:    noxnetJoinCheck,
-		CheckPass: noxnetCheckPassword,
+		OnJoin:    s.checkGameJoin_553607,
+		CheckPass: s.checkJoinPassword_55354E,
 	}
 	s.NetStr.KeyRand = s.generateStreamKey_553B3F
-	s.SetUpdateFunc2(s.checkPingLimits)
+	s.SetUpdateFunc2(s.checkJoinPingLimits_5521A0)
 	return s.Listen(ctx, options)
 }
 
@@ -299,8 +299,9 @@ func nextBannedUser_416910(entry unsafe.Pointer) unsafe.Pointer {
 	return legacy.Nox_server_accessBannedNext_416910(entry)
 }
 
-func noxnetCheckPassword(password noxnet.LobbyPassword) netmsg.Message {
-	settings := getServerSettings()
+// GAME.EXE 0055354E uses the published password and ping fields for admission.
+func (s *Server) checkJoinPassword_55354E(password noxnet.LobbyPassword) netmsg.Message {
+	settings := s.PublishedSettings_62F0D0()
 
 	if !password.Matches(settings.JoinPassword) {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}
@@ -311,9 +312,9 @@ func noxnetCheckPassword(password noxnet.LobbyPassword) netmsg.Message {
 	return nil
 }
 
-func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message {
-	s := noxServer
-	settings := getServerSettings()
+// GAME.EXE 00553607 starts admission by loading the published settings.
+func (s *Server) checkGameJoin_553607(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message {
+	settings := s.PublishedSettings_62F0D0()
 
 	// GAME.EXE 0055362E checks LAN serials before validating the version.
 	// A listen host keeps departing records until its client processes
@@ -336,11 +337,11 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAccep
 	// GAME.EXE 005536E4 uses observer space for unaffiliated players and
 	// for teams that cannot register. Either kind cannot replace an observer.
 	if legacy.PrivateChatTeamsEnabled_40A740() != 0 {
-		observerCount := legacy.Nox_xxx_countObserverPlayers_425BF0()
+		observerCount := legacy.CountObserverPlayersInWorld_425BF0(s.Server)
 		privateTeamID := request.PrivateTeamID
 		teamAllowed := privateTeamID != 0 &&
 			(s.Teams.ByPrivateTeamID_418AE0(int(privateTeamID)) != nil ||
-				legacy.RegisteredTeamCount_417DE0() < int(settings.PrivateTeamLimit))
+				legacy.RegisteredTeamCountInWorld_417DE0(s.Server) < int(settings.PrivateTeamLimit))
 		if teamAllowed {
 			canReplaceObserver = observerCount > 0
 		} else if observerCount >= int(settings.PrivateObserverLimit) {
@@ -413,8 +414,9 @@ func (c *Client) closeClientConnection_43CC80() {
 	c.srv.ImportantPackets().SetRecipientMask_85B404(0)
 }
 
-func (s *Server) checkPingLimits() bool {
-	min, max := getServerSettings().PingLimits()
+// GAME.EXE 005521A7 reads the published settings before processing probes.
+func (s *Server) checkJoinPingLimits_5521A0() bool {
+	min, max := s.PublishedSettings_62F0D0().PingLimits()
 	s.NetStr.ProcessStats(pingLimitDuration(min), pingLimitDuration(max))
 	return true
 }

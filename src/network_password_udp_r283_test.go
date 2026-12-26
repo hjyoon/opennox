@@ -12,7 +12,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/internal/netstr"
-	"github.com/opennox/opennox/v1/server"
 )
 
 // Uses actual UDP, the existing Options.CheckPass boundary, the real message
@@ -54,7 +53,8 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 			if port < 1024 || port > 65535 {
 				t.Fatalf("OS ephemeral probe port %d is outside the existing listener contract", port)
 			}
-			streams := netstr.NewStreams(func() uint32 { return 1 })
+			streams := f.world.NetStr
+			streams.GameFrame = func() uint32 { return 1 }
 			streams.IsHost = func() bool { return true }
 			streams.GetMaxPlayers = func() int { return 4 }
 			streams.Xor = false
@@ -64,7 +64,7 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 			options := &netstr.Options{Port: port, Max: 4, BufferSize: 2048,
 				CheckPass: func(packet noxnet.LobbyPassword) netmsg.Message {
 					decoded = append(decoded, packet)
-					return noxnetCheckPassword(packet)
+					return f.world.checkJoinPassword_55354E(packet)
 				},
 			}
 			listener, err := streams.Listen(options)
@@ -153,8 +153,7 @@ func TestNetworkPasswordUDPTransportR283(t *testing.T) {
 						}
 					}
 				}
-				srv := &Server{Server: &server.Server{NetStr: streams}}
-				srv.checkPingLimits()
+				f.world.checkJoinPingLimits_5521A0()
 				for _, want := range test.finalReplies {
 					n, from, err = peer.ReadFromUDP(reply[:])
 					if err != nil || from.Port != options.Port || !bytes.Equal(reply[:n], want) {

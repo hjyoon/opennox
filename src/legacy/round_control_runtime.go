@@ -10,6 +10,11 @@ const questSaveTransferStatusOffset_6552FC = 527720 // GAME.EXE 0041D1A4 stores 
 
 func RegisteredTeamCount_417DE0() int { return int(registeredTeamCount_417DE0()) }
 
+// RegisteredTeamCountInWorld_417DE0 counts the listening world's private teams.
+func RegisteredTeamCountInWorld_417DE0(world *server.Server) int {
+	return int(countRegisteredTeams_417DE0(world.Teams.First, world.Teams.Next))
+}
+
 func RemoveActiveTeams_417CF0() {
 	removeActiveTeams_417CF0()
 }
@@ -47,13 +52,22 @@ func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {
 }
 
 func Nox_xxx_countObserverPlayers_425BF0() int {
+	return CountObserverPlayersInWorld_425BF0(nil)
+}
+
+// CountObserverPlayersInWorld_425BF0 counts the listening world's observers.
+func CountObserverPlayersInWorld_425BF0(world *server.Server) int {
 	if !noxflags.HasGame(noxflags.GameClanLadder) {
 		return 0
 	}
-	players := &GetServer().S().Players
+	if world == nil {
+		world = GetServer().S()
+	}
+	players := &world.Players
 	var count int
 	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0 && player.PlayerInd != 31 {
+		if player.StatusFlags&server.PlayerStatusObserver != 0 &&
+			player.StatusFlags&server.PlayerStatusEliminated == 0 && player.PlayerIndex() != server.HostPlayerIndex {
 			count++
 		}
 	}

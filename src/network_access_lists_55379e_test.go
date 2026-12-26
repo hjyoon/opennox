@@ -65,7 +65,7 @@ func TestJoinAccessLists55379E(t *testing.T) {
 				settings.AccessFlags = server.ServerClosed
 			}
 			request := &noxnet.MsgServerTryJoin{PlayerName: tt.name, Serial: tt.serial, Version: uint32(NOX_CLIENT_VERS_CODE)}
-			decision := noxnetJoinCheck(request, false, nil)
+			decision := world.checkGameJoin_553607(request, false, nil)
 			if tt.rejection == nil {
 				if _, ok := decision.(*noxnet.MsgJoinOK); !ok {
 					t.Fatalf("decision = %T %v, want join accepted", decision, decision)
@@ -99,7 +99,7 @@ func TestJoinClassRestrictionsUDP(t *testing.T) {
 	streams := netstr.NewStreams(func() uint32 { return 1 })
 	streams.GetMaxPlayers = func() int { return 4 }
 	// Listen selects another available port when the requested one is occupied.
-	options := &netstr.Options{Port: peer.LocalAddr().(*net.UDPAddr).Port, Max: 4, OnJoin: noxnetJoinCheck}
+	options := &netstr.Options{Port: peer.LocalAddr().(*net.UDPAddr).Port, Max: 4, OnJoin: world.checkGameJoin_553607}
 	listener, err := streams.Listen(options)
 	if err != nil {
 		t.Fatal(err)

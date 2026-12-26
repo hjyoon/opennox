@@ -10,7 +10,6 @@ import (
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -18,6 +17,7 @@ import (
 // used (wchar_t*)settings + 39, whereas configuration stores JoinPassword.
 // This is a source-backed offset contract, not original-binary execution proof.
 type networkPasswordFixtureR283 struct {
+	world            *Server
 	settings         *server.Settings
 	window           []byte
 	prepared         []byte
@@ -26,36 +26,31 @@ type networkPasswordFixtureR283 struct {
 
 func newNetworkPasswordFixtureR283(t *testing.T, password string, minimum, maximum int16) *networkPasswordFixtureR283 {
 	t.Helper()
-	sst := getServerSettings()
-	const guard = 16
-	window := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 371516-guard)), guard+int(unsafe.Sizeof(*sst))+guard)
-	original := append([]byte(nil), window...)
-	t.Cleanup(func() {
-		copy(window, original)
-		if !bytes.Equal(window, original) {
-			t.Error("Settings and adjacent-byte cleanup did not restore the original record")
-		}
-	})
-	// The record contains no Go pointers. Do not poison adjacent memmap globals.
-	settingsBytes := window[guard : len(window)-guard]
-	for i := range settingsBytes {
-		settingsBytes[i] = 0xa7
+	world := &Server{Server: server.New(nil, nil, nil)}
+	t.Cleanup(world.Server.Close)
+	sst := world.PublishedSettings_62F0D0()
+	window := unsafe.Slice((*byte)(unsafe.Pointer(sst)), int(unsafe.Sizeof(*sst)))
+	for i := range window {
+		window[i] = 0xa7
 	}
 	// A valid, differently located NUL-terminated UTF-16 string at the old byte
 	// offset makes a mistaken read deterministic and in-bounds on both word sizes.
-	copy(settingsBytes[39:], []byte{'d', 0, 'e', 0, 'c', 0, 'o', 0, 'y', 0, 0, 0})
+	copy(window[39:], []byte{'d', 0, 'e', 0, 'c', 0, 'o', 0, 'y', 0, 0, 0})
 	clear(sst.JoinPassword[:])
 	words := utf16.Encode([]rune(password))
 	copy(sst.JoinPassword[:len(sst.JoinPassword)-1], words)
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMin[:], uint16(minimum))
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMax[:], uint16(maximum))
-	return &networkPasswordFixtureR283{settings: sst, window: window, prepared: append([]byte(nil), window...), preparedSettings: *sst}
+	return &networkPasswordFixtureR283{
+		world: world, settings: sst, window: window,
+		prepared: bytes.Clone(window), preparedSettings: *sst,
+	}
 }
 
 func (f *networkPasswordFixtureR283) checkUnchanged(t *testing.T) {
 	t.Helper()
 	if *f.settings != f.preparedSettings || !bytes.Equal(f.window, f.prepared) {
-		t.Error("authentication changed Settings, padding, or adjacent canary bytes")
+		t.Error("authentication changed Settings or its padding bytes")
 	}
 }
 
@@ -88,7 +83,7 @@ func TestNetworkPasswordSettingsLayoutR283(t *testing.T) {
 		t.Fatal("scalar Settings or original packed ping fields changed layout")
 	}
 	f := newNetworkPasswordFixtureR283(t, "real", -1, -1)
-	if unsafe.Pointer(&f.settings.JoinPassword[0]) != unsafe.Add(unsafe.Pointer(f.settings), 78) || binary.LittleEndian.Uint16(f.window[16+39:]) != 'd' || f.settings.JoinPassword[0] != 'r' {
+	if unsafe.Pointer(&f.settings.JoinPassword[0]) != unsafe.Add(unsafe.Pointer(f.settings), 78) || binary.LittleEndian.Uint16(f.window[39:]) != 'd' || f.settings.JoinPassword[0] != 'r' {
 		t.Fatal("fixture does not distinguish old byte offset 39 from UTF-16 word offset 39")
 	}
 	f.checkUnchanged(t)
@@ -124,7 +119,7 @@ func TestNetworkPasswordCallbackR283(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			f := newNetworkPasswordFixtureR283(t, test.configured, test.minimum, test.maximum)
 			password := noxnet.NewLobbyPassword(utf16.Encode([]rune(test.supplied)))
-			got := noxnetCheckPassword(password)
+			got := f.world.checkJoinPassword_55354E(password)
 			checkNetworkPasswordResultR283(t, got, test.want)
 			f.checkUnchanged(t)
 		})

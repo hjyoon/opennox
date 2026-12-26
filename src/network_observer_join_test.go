@@ -74,7 +74,7 @@ func TestObserverReplacementReleasesLiveSeat(t *testing.T) {
 		BufferSize: 2048,
 		OnJoin: func(request *noxnet.MsgServerTryJoin, atCapacity bool, hasAcceptedPeer func(ntype.PlayerInd) bool) netmsg.Message {
 			joinRequests++
-			return noxnetJoinCheck(request, atCapacity, hasAcceptedPeer)
+			return world.checkGameJoin_553607(request, atCapacity, hasAcceptedPeer)
 		},
 		OnReceive: func(peer netlib.StreamID, packet []byte) int {
 			if netmsg.Op(packet[0]) == netmsg.MSG_CLIENT_ACCEPT {

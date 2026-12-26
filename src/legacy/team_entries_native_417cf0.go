@@ -65,8 +65,12 @@ func mapFlagObjectCount_417DC0() int32 { return teamEntriesCurrent417CF0().MapFl
 
 func registeredTeamCount_417DE0() byte {
 	rt := teamEntriesCurrent417CF0()
+	return countRegisteredTeams_417DE0(rt.FirstTeam, rt.NextTeam)
+}
+
+func countRegisteredTeams_417DE0(first func() *server.Team, next func(*server.Team) *server.Team) byte {
 	var count byte
-	for team := rt.FirstTeam(); team != nil; team = rt.NextTeam(team) {
+	for team := first(); team != nil; team = next(team) {
 		// GAME.EXE 00417DEC reads the private team ID at PE32 Team +0x3C.
 		if team.PrivateTeamID() != 0 {
 			count++ // original char result wraps at eight bits.

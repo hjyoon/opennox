@@ -414,6 +414,12 @@ func TestGameSettingsNativeDefaultOwners4161E0(t *testing.T) {
 	}
 }
 
+func TestPublishedSettingsNativeResolveToTheirWorld416640(t *testing.T) {
+	checkPublishedSettingsOwners416640(t, func(entry uint32) unsafe.Pointer {
+		return cfixture.GameSettingsFixturePointer4161E0(entry, 0)
+	})
+}
+
 func TestWOLListingRequestNativeReturn41D650(t *testing.T) {
 	checkWOLListingRequestsAgainstGAMEEXE(t, func() int {
 		return int(cfixture.GameSettingsFixtureWord4161E0(0x41d650, 0, 0))

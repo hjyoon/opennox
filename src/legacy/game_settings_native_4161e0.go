@@ -84,6 +84,13 @@ func gameSettingsAddress4161E0(off uintptr) unsafe.Pointer {
 	if o := gameSettingsCurrent4161E0(); o != nil && o.Region != nil {
 		return unsafe.Add(o.Region, int64(off)-int64(GameSettingsRecordTableOffset_62F048))
 	}
+	if off >= publishedServerSettingsOffset_62F0D0 && off < publishedServerSettingsOffset_62F0D0+server.PublishedServerRecordSizePE32 {
+		if world := activeGameSettingsWorld(); world != nil {
+			if settings := world.PublishedSettings_62F0D0(); settings != nil {
+				return unsafe.Add(unsafe.Pointer(settings), off-publishedServerSettingsOffset_62F0D0)
+			}
+		}
+	}
 	return memmap.PtrOff(0x5D4594, off)
 }
 func gameSettingsDirtyCell4161E0() unsafe.Pointer {

@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -20,9 +19,7 @@ func playerBotRuntime4FAB20() server.PlayerBotRuntime4FAB20 {
 		Frame: func() uint32 {
 			return GetServer().S().Frame()
 		},
-		LoadSettings: func() *server.Settings {
-			return memmap.PtrT[server.Settings](playerRespawnSettingsBase4F7EF0, playerRespawnSettingsOffset4F7EF0)
-		},
+		LoadSettings: PublishedServerSettings_416640,
 		NetworkMode: func() uint32 {
 			return uint32(InternetGameFlag_85B7B0())
 		},

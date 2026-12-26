@@ -23,6 +23,7 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 var (
@@ -61,6 +62,12 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 		NetList:   netlist.New(),
 		UseNAT:    true,
 	}
+	if highAddresses {
+		s.publishedSettings_62F0D0, s.releasePublishedSettings = alloc.NewHigh(Settings{})
+	} else {
+		s.publishedSettings_62F0D0, s.releasePublishedSettings = alloc.New(Settings{})
+	}
+	*s.publishedSettings_62F0D0 = Settings{}
 	s.handle = atomic.AddUintptr(&serverLast, 1)
 	servers.Store(s.handle, s)
 
@@ -114,6 +121,8 @@ type Server struct {
 
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
+	publishedSettings_62F0D0           *Settings
+	releasePublishedSettings           func()
 
 	Rand                     serverRandom
 	Walls                    serverWalls
@@ -219,7 +228,16 @@ func (s *Server) Close() {
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()
 	s.Objs.FreeObjects()
+	if s.releasePublishedSettings != nil {
+		s.releasePublishedSettings()
+		s.publishedSettings_62F0D0, s.releasePublishedSettings = nil, nil
+	}
 	servers.Delete(s.handle)
+}
+
+// PublishedSettings_62F0D0 is the host's PE32 settings record for this world.
+func (s *Server) PublishedSettings_62F0D0() *Settings {
+	return s.publishedSettings_62F0D0
 }
 
 func (s *Server) Strings() *strman.StringManager {

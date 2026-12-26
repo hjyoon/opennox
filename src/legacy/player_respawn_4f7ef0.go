@@ -10,7 +10,6 @@ import (
 
 const (
 	playerRespawnSettingsBase4F7EF0        = uintptr(0x5d4594)
-	playerRespawnSettingsOffset4F7EF0      = uintptr(publishedServerSettingsOffset_62F0D0)
 	playerRespawnCorpseInitOffset53FBC0    = uintptr(2488736)
 	playerRespawnCorpseTypesOffset53FBC0   = 2488740
 	playerRespawnCorpsePointsBase53FBC0    = uintptr(0x587000)
@@ -91,12 +90,7 @@ func playerRespawnRuntime4F7EF0() server.PlayerRespawnRuntime4F7EF0 {
 	outer := GetServer()
 	s := outer.S()
 	return server.PlayerRespawnRuntime4F7EF0{
-		LoadSettings: func() *server.Settings {
-			return memmap.PtrT[server.Settings](
-				playerRespawnSettingsBase4F7EF0,
-				playerRespawnSettingsOffset4F7EF0,
-			)
-		},
+		LoadSettings: PublishedServerSettings_416640,
 		MakeDefaultItems: func(unit *server.Object, restoreStats, keepItems int32) {
 			_ = playerMakeDefItemsCall4EF7D0(unit, restoreStats, keepItems)
 		},

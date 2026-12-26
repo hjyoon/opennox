@@ -122,7 +122,8 @@ func PrivateChatTeamsEnabled_40A740() int {
 	return int(privateChatTeamsEnabled_40A740())
 }
 
-func privateChatTeamsEnabledInWorld_40A740(world *server.Server) bool {
+// PrivateChatTeamsEnabledInWorld_40A740 reads the selected settings for this match.
+func PrivateChatTeamsEnabledInWorld_40A740(world *server.Server) bool {
 	if usesSharedMapState(world) {
 		return privateChatTeamsEnabled_40A740() != 0
 	}
@@ -149,7 +150,7 @@ func TeamAutoAssignInWorld_4181F0(world *server.Server, resetTeams bool) {
 			return noxflags.HasEngine(noxflags.EngineNoRendering)
 		},
 		PreferConfiguredTeam: func() bool {
-			return privateChatTeamsEnabledInWorld_40A740(world)
+			return PrivateChatTeamsEnabledInWorld_40A740(world)
 		},
 		TeamPlayerCount: func(team *server.Team) int {
 			// GAME.EXE 004189E3 counts roster players in 00418BC0.

@@ -99,7 +99,10 @@ func teamEntriesSquareChop53_4183C0(value float64) float64 {
 }
 
 func assignPlayersToNearestChatTeam_4183C0() int32 {
-	rt := teamEntriesCurrent417CF0()
+	return assignPlayersToNearestChatTeam4183C0(teamEntriesCurrent417CF0())
+}
+
+func assignPlayersToNearestChatTeam4183C0(rt *teamEntriesRuntime417CF0) int32 {
 	for unit := rt.FirstPlayerUnit(); unit != nil; unit = rt.NextPlayerUnit(unit) {
 		ud := (*server.PlayerUpdateData)(unit.UpdateData)
 		if ud != nil {

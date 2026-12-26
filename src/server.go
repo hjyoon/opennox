@@ -272,6 +272,9 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	}
 	legacy.CheckMatchTimeLimit_5096F0()
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
+		if s != noxServer {
+			s.updateNearestChatTeams_4D2F8D()
+		}
 		return
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
@@ -293,15 +296,26 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 		legacy.Nox_xxx_netReportAllLatency_4D3050()
 		*lastLatencyReportMillis = nowMillis
 	}
-	if noxflags.HasGame(noxflags.GameModeChat) && legacy.PrivateChatTeamsEnabled_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
-		legacy.AssignPlayersToNearestChatTeam_4183C0()
-	}
+	s.updateNearestChatTeams_4D2F8D()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.RecoverQuestObservers_4D7150()
 		legacy.ProcessQuestExitTimeout_4D71F0()
 		legacy.Nox_server_checkWarpGate_4D7600()
 		pollQuestShutdownSaves_4DCE00()
 		legacy.ExpireQuestPlayerState_4D7A80()
+	}
+}
+
+// updateNearestChatTeams_4D2F8D runs position-based team assignment for Chat.
+func (s *Server) updateNearestChatTeams_4D2F8D() {
+	world := s.Server
+	flags := legacy.GameFlagsInWorld_40A5B0(world)
+	if s != noxServer && flags.Has(noxflags.GameRoundEnded) {
+		return
+	}
+	if flags.Has(noxflags.GameModeChat) && !legacy.PrivateChatTeamsEnabledInWorld_40A740(world) &&
+		byte(world.Teams.Count()) != 0 && !legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayAutoAssignTeams) {
+		legacy.AssignPlayersToNearestChatTeamInWorld_4183C0(world)
 	}
 }
 

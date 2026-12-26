@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"strings"
 	"unicode/utf16"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet"
 
@@ -100,31 +99,29 @@ func (s *Server) handleTeamPacket_51C7D1(data []byte) (int, bool) {
 	}
 	switch data[1] {
 	case 10:
-		teamID := server.TeamID(binary.LittleEndian.Uint32(data[2:]))
-		team := s.Teams.ByID(teamID)
+		team := s.Teams.ByID_418AB0(binary.LittleEndian.Uint32(data[2:]))
 		if team == nil {
 			return packetSize, true
 		}
-		netCode := int(binary.LittleEndian.Uint16(data[6:]))
-		unit := s.getObjectFromNetCode(netCode)
-		legacy.Nox_xxx_createAtImpl_4191D0(team.ID(), unit.TeamPtr(), 1, netCode, 1)
+		netCode := uint32(binary.LittleEndian.Uint16(data[6:]))
+		unit := s.ObjectFromNetCode4ECCB0(netCode)
+		legacy.CreateTeamAtInWorld_4191D0(s.Server, team.ID(), unit.TeamPtr(), 1, netCode, 1)
 		return packetSize, true
 	case 11:
-		netCode := int(binary.LittleEndian.Uint16(data[6:]))
-		unit := s.getObjectFromNetCode(netCode)
+		netCode := uint32(binary.LittleEndian.Uint16(data[6:]))
+		unit := s.ObjectFromNetCode4ECCB0(netCode)
 		if unit == nil {
 			return packetSize, true
 		}
-		if !noxflags.HasGame(noxflags.GameModeChat) {
+		if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeChat) {
 			position := s.findPlayerStartPosition_4F7AB0(unit)
 			asObjectS(unit).SetPos(position)
 		}
-		teamID := server.TeamID(binary.LittleEndian.Uint32(data[2:]))
-		team := s.Teams.ByID(teamID)
+		team := s.Teams.ByID_418AB0(binary.LittleEndian.Uint32(data[2:]))
 		if team == nil {
 			return packetSize, true
 		}
-		legacy.ChangeTeamMembership_4196D0(unsafe.Pointer(unit.TeamPtr()), team.C(), netCode, 1)
+		legacy.ChangeTeamMembershipInWorld_4196D0(s.Server, unit.TeamPtr(), team, netCode, 1)
 		return packetSize, true
 	default:
 		return 0, false

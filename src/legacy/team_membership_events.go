@@ -162,7 +162,7 @@ func RemoveObjectTeamMembershipInWorld_419570(game Server, member *server.Object
 		sendTeamPlayerPacketInWorld(world, server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:])
 	}
 	DetachTeamMemberInWorld_418E40(world, team, member)
-	if (privateChatTeamsEnabledInWorld_40A740(world) || GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder)) &&
+	if (PrivateChatTeamsEnabledInWorld_40A740(world) || GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder)) &&
 		countTeamPlayers418BC0(world, team) == 0 {
 		flags := GameFlagsInWorld_40A5B0(world)
 		if flags.Has(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
@@ -185,29 +185,42 @@ func ChangeTeamMembership_4196D0(member, team unsafe.Pointer, netCode, flags int
 }
 
 func changeTeamMembership_4196D0(member *server.ObjectTeam, destination *server.Team, netCode uint32, flags int32) int32 {
+	return ChangeTeamMembershipInWorld_4196D0(nil, member, destination, netCode, flags)
+}
+
+// ChangeTeamMembershipInWorld_4196D0 reports the transfer before unlinking
+// the member and attaching it to the destination team in the same match.
+func ChangeTeamMembershipInWorld_4196D0(world *server.Server, member *server.ObjectTeam, destination *server.Team, netCode uint32, flags int32) int32 {
 	if member == nil || destination == nil {
 		return 0
 	}
-	world := GetServer().S()
-	if !world.Teams.ContainsObject(member, member.ID) {
+	if world == nil {
+		world = GetServer().S()
+	}
+	if !world.Teams.ContainsLinkedObject_419180(member, member.ID) {
 		return 0
 	}
-	lookupPlayerByNetCode417040(netCode)
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
+	world.Players.ByNetCode_417040(netCode)
+	active := usesSharedMapState(world)
+	if GameFlagsInWorld_40A5B0(world).HasAll(noxflags.GameHost | noxflags.GameOnline) {
+		// GAME.EXE only assigns bytes 0 through 7. Preserve the ten-byte
+		// packet size with initialized trailing bytes.
 		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 3}
 		binary.LittleEndian.PutUint32(packet[2:], uint32(destination.ID()))
 		binary.LittleEndian.PutUint16(packet[6:], uint16(netCode))
-		sendTeamMembershipPacket(packet[:])
-		updateTeamRoster(netCode, destination.ID())
+		sendTeamPlayerPacketInWorld(world, server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:])
+		if active {
+			updateTeamRoster(netCode, destination.ID())
+		}
 	}
 	previous := world.Teams.ByID(member.ID)
 	if previous == nil {
 		return 0
 	}
 	previous.DecrementMemberCount()
-	DetachTeamMember_418E40(previous, member)
-	createTeamAt4191D0(destination.ID(), member, 0, netCode, flags)
-	if netCode == clientPlayerNetCode {
+	DetachTeamMemberInWorld_418E40(world, previous, member)
+	CreateTeamAtInWorld_4191D0(world, destination.ID(), member, 0, netCode, flags)
+	if active && netCode == clientPlayerNetCode {
 		selectTeamHUD(destination.ID())
 	}
 	return 1

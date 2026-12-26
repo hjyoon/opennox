@@ -44,3 +44,27 @@ var teamEntriesDefaults417CF0 = teamEntriesRuntime417CF0{
 		sendTeamMembershipPacket(unsafe.Slice((*byte)(p), n))
 	},
 }
+
+// AssignPlayersToNearestChatTeamInWorld_4183C0 resolves flags and memberships
+// in the match whose Chat tick is running.
+func AssignPlayersToNearestChatTeamInWorld_4183C0(world *server.Server) {
+	if usesSharedMapState(world) {
+		assignPlayersToNearestChatTeam_4183C0()
+		return
+	}
+	assignPlayersToNearestChatTeam4183C0(&teamEntriesRuntime417CF0{
+		FirstTeam:          world.Teams.First,
+		NextTeam:           world.Teams.Next,
+		FirstPlayerUnit:    world.Players.FirstUnit,
+		NextPlayerUnit:     world.Players.NextUnit,
+		TeamByID:           world.Teams.ByID,
+		LocalPlayerNetCode: func() uint32 { return teamClientNetCodeInWorld(world) },
+		NoRendering:        teamEntriesDefaults417CF0.NoRendering,
+		ChangeMembership: func(member *server.ObjectTeam, team *server.Team, code int32) {
+			ChangeTeamMembershipInWorld_4196D0(world, member, team, uint32(code), 0)
+		},
+		AttachMember: func(id server.TeamID, member *server.ObjectTeam, code int32) {
+			CreateTeamAtInWorld_4191D0(world, id, member, 1, uint32(code), 0)
+		},
+	})
+}

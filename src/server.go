@@ -57,7 +57,7 @@ func isGamePaused_413A50() bool {
 
 // GAME.EXE 0040A1A0 (PE32 file offset 0xA1A0) expires the enabled timer after its deadline.
 func matchTimerExpired_40A1A0() int {
-	return bool2int((legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownOverride_5D539C) &&
+	return bool2int((legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0 || noxServer.MatchCountdownOverrideActive_40A300()) &&
 		noxServer.MatchTimer.Enabled_588234 != 0 &&
 		platformTicks() > noxServer.MatchTimer.DeadlineMillis())
 }
@@ -141,7 +141,6 @@ type Server struct {
 	configUnbind []func()
 
 	eliminationObserverRulesApplied_74E734 bool // GAME.EXE 0x4D2E31 checks whether the rules were applied.
-	matchCountdownOverride_5D539C          bool // GAME.EXE 0040A2EA sets the override and 0040A578 clears it.
 }
 
 func (s *Server) Close() {
@@ -178,7 +177,7 @@ func (s *Server) EliminationObserverRulesApplied_74E734() bool {
 // MatchCountdownOverrideActive_40A300 reads the flag used for sudden death and Quest exits.
 // GAME.EXE 0040A300 is at PE32 file offset 0xA300.
 func (s *Server) MatchCountdownOverrideActive_40A300() bool {
-	return s.matchCountdownOverride_5D539C
+	return s.GameFlags.CountdownOverride_5D539C
 }
 
 func (s *Server) NoxScriptC() legacy.NoxScript {
@@ -293,7 +292,7 @@ func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strma
 	if noticeKey != "" {
 		s.NetPrintLineToAll(noticeKey)
 	}
-	s.matchCountdownOverride_5D539C = true
+	s.GameFlags.CountdownOverride_5D539C = true
 }
 
 // SetGameModeTimeLimitMinutes_40A040 updates the mode's limit byte and the live deadline.
@@ -305,7 +304,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 	if *storedMinutes == limitMinutes {
 		return
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameSuddenDeath) || s.MatchCountdownOverrideActive_40A300() {
 		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
 		printCenteredMessage_445490(message)
 		return

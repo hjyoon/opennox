@@ -124,6 +124,7 @@ type Server struct {
 
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
+	GameFlags                          noxflags.GameFlagState
 	ClientSettings                     ClientGameSettingsState
 	OptionsPublication                 ServerOptionsPublicationState
 	MatchTimer                         MatchTimerState

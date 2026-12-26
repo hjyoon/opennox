@@ -14,7 +14,7 @@ func (s *Server) updateEliminationMatch_4D2E28() {
 	} else if !s.eliminationObserverRulesApplied_74E734 {
 		s.applyEliminationObserverRules_4D2FF0()
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameSuddenDeath) || s.MatchCountdownOverrideActive_40A300() {
 		return
 	}
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {

@@ -40,9 +40,10 @@ func TestDiscoveryRepliesUseTheListeningWorld552A80(t *testing.T) {
 		current, max  byte
 		access        server.ServerFlags
 		armor         uint32
+		mode          noxflags.GameFlag
 	}
-	first := room{name: "Blue arena", mapName: "bludeath", current: 2, max: 6, access: server.ServerClosed, armor: 0x345}
-	second := room{name: "Inferno arena", mapName: "inferno", current: 1, max: 12, access: server.ServerPrivate, armor: 0x678}
+	first := room{name: "Blue arena", mapName: "bludeath", current: 2, max: 6, access: server.ServerClosed, armor: 0x345, mode: noxflags.GameModeArena}
+	second := room{name: "Inferno CTF", mapName: "inferno", current: 1, max: 12, access: server.ServerPrivate, armor: 0x678, mode: noxflags.GameModeCTF}
 	for _, r := range []*room{&first, &second} {
 		noxServer = nil
 		r.host = NewServer(nil, nil, strman.New())
@@ -52,7 +53,9 @@ func TestDiscoveryRepliesUseTheListeningWorld552A80(t *testing.T) {
 		legacy.SetServerName_40A440(r.name)
 		legacy.SetServerPlayerLimit_409F80(int(r.max))
 		r.host.PublishedSettings_62F0D0().AccessFlags = r.access
-		gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex).AllowedArmorMask = r.armor
+		record := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+		record.AllowedArmorMask, record.GameFlags = r.armor, uint16(r.mode)
+		r.host.GameFlags.Flags_5D53A4 = noxflags.GameHost | r.mode
 		for index := range ntype.PlayerInd(r.current) {
 			r.host.Players.ResetInd(index).Active = 1
 		}
@@ -76,6 +79,9 @@ func TestDiscoveryRepliesUseTheListeningWorld552A80(t *testing.T) {
 			var info wire.MsgServerInfo
 			if _, err := info.Decode(reply[3:n]); err != nil {
 				t.Fatal(err)
+			}
+			if got := noxflags.GameFlag(info.Flags) & noxflags.GameModeMask; got != listening.mode {
+				t.Errorf("advertised mode = %v, want %v", got, listening.mode)
 			}
 			if info.ServerName != listening.name || info.MapName != listening.mapName ||
 				info.PlayersCur != listening.current || info.PlayersMax != listening.max ||

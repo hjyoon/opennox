@@ -125,6 +125,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		}()
 	}
 	noxServer = NewServer(log.Logger, noxConsole, strMan)
+	restoreGameFlags := noxflags.BindGameFlagState(&noxServer.GameFlags, &noxServer.ServerRuleWords().Dirty_5D5360)
+	defer restoreGameFlags()
 	noxClient, err = NewClient(log.Logger, noxConsole, noxServer)
 	if err != nil {
 		return err
@@ -251,11 +253,6 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxClient.GameAddStateCode(client.StateMovies)
 	}
 	noxflags.ResetGame()
-	noxflags.OnGameChange(func(f noxflags.GameFlag) {
-		if f.Has(noxflags.GameServerSettings) {
-			legacy.MarkServerSettingsDirty_40A670()
-		}
-	})
 	noxflags.OnGameSet(func(f noxflags.GameFlag) {
 		noxServer.Log.Debug("game flag set", "flag", f)
 		legacy.Nox_xxx_guiChatShowHide_445730(noxflags.GetGame().Mode() != noxflags.GameModeChat)
@@ -265,9 +262,6 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	})
 	noxflags.OnGameUnset(func(f noxflags.GameFlag) {
 		noxServer.Log.Debug("game flag unset", "flag", f)
-		if f.Has(noxflags.GameSuddenDeath) {
-			noxServer.matchCountdownOverride_5D539C = false
-		}
 	})
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
 	noxflags.SetEngine(noxflags.EngineSoftShadowEdge)

@@ -24,15 +24,16 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	})
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeArena | noxflags.GameInitialMapLoaded)
-	const mode = int16(noxflags.GameModeArena)
-	for _, world := range []*server.Server{first, second} {
-		GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex).GameFlags = uint16(mode)
-	}
-	modeIndex := gameModeRuleIndex_409A70(mode)
-	*gameModeScoreLimitSlotInWorld_5D5334(first, modeIndex) = 17
-	*gameModeScoreLimitSlotInWorld_5D5334(second, modeIndex) = 0x101
+	const firstMode, secondMode = int16(noxflags.GameModeArena), int16(noxflags.GameModeCTF)
+	const secondFlags = noxflags.GameHost | noxflags.GameModeCTF | noxflags.GameInitialMapLoaded | noxflags.GamePause
+	first.GameFlags.Flags_5D53A4 = noxflags.GetGame()
+	second.GameFlags.Flags_5D53A4 = secondFlags
+	GameSettingsRecordInWorld_416590(first, server.GameSettingsLiveRecordIndex).GameFlags = uint16(firstMode)
+	GameSettingsRecordInWorld_416590(second, server.GameSettingsLiveRecordIndex).GameFlags = uint16(secondMode)
+	*gameModeScoreLimitSlotInWorld_5D5334(first, gameModeRuleIndex_409A70(firstMode)) = 17
+	*gameModeScoreLimitSlotInWorld_5D5334(second, gameModeRuleIndex_409A70(secondMode)) = 0x101
 	const secondMinutes = 128
-	*GameModeTimeLimitCellInWorld_5D5340(second, mode) = secondMinutes
+	*GameModeTimeLimitCellInWorld_5D5340(second, secondMode) = secondMinutes
 	SetClientProtocolVersionInWorld_409AE0(second, 0x8001039a)
 	const now = 0x100005000
 	const remaining = 72_000
@@ -77,6 +78,9 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	}
 	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsRuleFlagsOffset:]); got != uint32(secondRules) {
 		t.Errorf("second world broadcast flags %#x, want %#x", got, secondRules)
+	}
+	if got, want := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsGameFlagsOffset:]), uint32(secondFlags&noxflags.GameServerSettings); got != want {
+		t.Errorf("second world advertised game flags = %#x, want %#x", got, want)
 	}
 	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsProtocolVersionOffset:]); got != legacyProtocolVersion {
 		t.Errorf("advertised protocol version = %#x, want build version %#x", got, legacyProtocolVersion)

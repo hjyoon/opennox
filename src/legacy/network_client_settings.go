@@ -54,7 +54,7 @@ func canApplyRemoteGameSettings(world *server.Server, active bool) bool {
 	if active {
 		return !noxflags.HasGame(noxflags.GameHost)
 	}
-	return hasOwnedClientGameSettings(world) && !world.NetStr.IsListening()
+	return hasOwnedClientGameSettings(world) && !world.GameFlags.Flags_5D53A4.Has(noxflags.GameHost) && !world.NetStr.IsListening()
 }
 
 // ReceiveGameSettingsInWorld_48F297 checks the frame before applying the
@@ -85,6 +85,10 @@ func applyGameSettings_48F2B7(world *server.Server, active bool, data []byte) {
 		hadQuest = noxflags.HasGame(noxflags.GameModeQuest)
 		noxflags.UnsetGame(noxflags.GameServerSettings)
 		noxflags.SetGame(gameFlags)
+	} else {
+		dirty := serverRuleDirtyWordInWorld_5D5360(world)
+		world.GameFlags.Unset_40A540(noxflags.GameServerSettings, dirty)
+		world.GameFlags.Set_40A4D0(gameFlags, dirty)
 	}
 	replaceServerRuleFlagsInWorld_409E40(world, int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
 	SetClientProtocolVersionInWorld_409AE0(world, binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))

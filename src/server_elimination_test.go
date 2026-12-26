@@ -16,13 +16,14 @@ func TestGameModeLimitsFollowTheirWorld(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)
 	const (
-		mode     = noxflags.GameModeArena
+		mode     = noxflags.GameModeCTF
 		now      = uint64(0x100005000)
 		minuteMS = 60_000
 	)
 	noxflags.SetGame(mode)
 	first := &Server{Server: server.New(nil, nil, nil)}
 	second := &Server{Server: server.New(nil, nil, nil)}
+	second.GameFlags.Flags_5D53A4 = mode
 	t.Cleanup(first.Server.Close)
 	t.Cleanup(second.Server.Close)
 	previousServer, previousClock := noxServer, legacy.PlatformTicks
@@ -62,6 +63,30 @@ func TestGameModeLimitsFollowTheirWorld(t *testing.T) {
 	}
 	if got := second.MatchTimer.DeadlineMillis(); got != now+5*minuteMS {
 		t.Errorf("second world's deadline = %d, want %d", got, now+5*minuteMS)
+	}
+}
+
+func TestClearSuddenDeathClearsCountdownInTheBoundWorld(t *testing.T) {
+	first, second := server.New(nil, nil, nil), server.New(nil, nil, nil)
+	t.Cleanup(first.Close)
+	t.Cleanup(second.Close)
+	first.GameFlags.Flags_5D53A4 = noxflags.GameModeArena
+	first.GameFlags.CountdownOverride_5D539C = true
+	second.GameFlags.CountdownOverride_5D539C = true
+	first.ServerRuleWords().Dirty_5D5360 = 0x11223344
+	restore := noxflags.BindGameFlagState(&first.GameFlags, &first.ServerRuleWords().Dirty_5D5360)
+	defer restore()
+
+	// GAME.EXE 0040A578 clears the override even if the sudden-death bit was already clear.
+	noxflags.UnsetGame(noxflags.GameSuddenDeath)
+	if first.GameFlags.CountdownOverride_5D539C || !second.GameFlags.CountdownOverride_5D539C {
+		t.Fatal("clearing sudden death must clear only the bound world's countdown")
+	}
+	if got := first.ServerRuleWords().Dirty_5D5360; got != 0x11223344 {
+		t.Errorf("clearing an absent bit changed pending settings to %#x", got)
+	}
+	if got := noxflags.GetGame(); got != noxflags.GameModeArena {
+		t.Errorf("game flags changed to %#x", got)
 	}
 }
 
@@ -136,7 +161,7 @@ func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s.SetFrame(tc.frame)
 			s.eliminationObserverRulesApplied_74E734 = true
-			s.matchCountdownOverride_5D539C = false
+			s.GameFlags.CountdownOverride_5D539C = false
 			s.MatchTimer.SetDeadlineMillis(0)
 			first.DeathCount, second.DeathCount = tc.firstDeaths, tc.secondDeaths
 
@@ -144,8 +169,8 @@ func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 			s.updateEliminationMatch_4D2E28()
 			after := platformTicks()
 			deadline := s.MatchTimer.DeadlineMillis()
-			if s.matchCountdownOverride_5D539C != tc.startCountdown {
-				t.Fatalf("countdown started = %t, want %t", s.matchCountdownOverride_5D539C, tc.startCountdown)
+			if got := s.MatchCountdownOverrideActive_40A300(); got != tc.startCountdown {
+				t.Fatalf("countdown started = %t, want %t", got, tc.startCountdown)
 			}
 			if tc.startCountdown {
 				// Binary32 stores 16777216 seconds. EAX multiplication

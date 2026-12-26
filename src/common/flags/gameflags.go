@@ -11,12 +11,63 @@ import (
 const pkg = "noxflags"
 
 var (
-	gameFlags_5D53A4    GameFlag
 	gameFlagChangeHooks []func(f GameFlag)
 	gameFlagSetHooks    []func(f GameFlag)
 	gameFlagUnsetHooks  []func(f GameFlag)
 	gameByName          = make(map[string]GameFlag)
 )
+
+// GameFlagState holds the original game flag word and the related countdown override.
+type GameFlagState struct {
+	Flags_5D53A4             GameFlag
+	CountdownOverride_5D539C bool
+}
+
+type gameFlagBinding struct {
+	state *GameFlagState
+	dirty *int32
+}
+
+var (
+	standaloneGameFlags GameFlagState
+	activeGameFlags     = gameFlagBinding{state: &standaloneGameFlags}
+)
+
+// BindGameFlagState connects the active game and its settings change word to the compatibility calls.
+func BindGameFlagState(state *GameFlagState, settingsDirty *int32) (restore func()) {
+	previous := activeGameFlags
+	activeGameFlags = gameFlagBinding{state: state, dirty: settingsDirty}
+	return func() { activeGameFlags = previous }
+}
+
+// Set_40A4D0 reports whether any bits changed. 0040A4EA marks settings before 0040A4F6 sets the flags.
+func (s *GameFlagState) Set_40A4D0(mask GameFlag, settingsDirty *int32) bool {
+	bits := s.Flags_5D53A4
+	if bits.HasAll(mask) {
+		return false
+	}
+	if settingsDirty != nil && mask.Has(GameServerSettings) {
+		*settingsDirty = 1
+	}
+	s.Flags_5D53A4 = bits | mask
+	return true
+}
+
+// Unset_40A540 clears the flags before marking settings and always honors a request to clear the countdown.
+func (s *GameFlagState) Unset_40A540(mask GameFlag, settingsDirty *int32) bool {
+	bits := s.Flags_5D53A4
+	changed := bits.Has(mask)
+	if changed {
+		s.Flags_5D53A4 = bits &^ mask
+		if settingsDirty != nil && mask.Has(GameServerSettings) {
+			*settingsDirty = 1
+		}
+	}
+	if mask.Has(GameSuddenDeath) {
+		s.CountdownOverride_5D539C = false
+	}
+	return changed
+}
 
 func init() {
 	cur := GameFlag(1)
@@ -386,25 +437,25 @@ func (f GameFlag) HasAll(f2 GameFlag) bool {
 
 // GetGame returns all game flags.
 func GetGame() GameFlag {
-	return gameFlags_5D53A4
+	return activeGameFlags.state.Flags_5D53A4
 }
 
 // ResetGame resets all game flags.
 func ResetGame() {
-	gameFlags_5D53A4 = 0
+	activeGameFlags.state.Flags_5D53A4 = 0
 }
 
 // HasGame check if one of the game flags is set.
 func HasGame(f GameFlag) bool {
-	return gameFlags_5D53A4.Has(f)
+	return GetGame().Has(f)
 }
 
 // SetGame sets one or more game flags.
 func SetGame(f GameFlag) {
-	if gameFlags_5D53A4&f == f {
-		return // already set
+	bound := activeGameFlags
+	if !bound.state.Set_40A4D0(f, bound.dirty) {
+		return
 	}
-	gameFlags_5D53A4 |= f
 	for _, fnc := range gameFlagChangeHooks {
 		fnc(f)
 	}
@@ -415,10 +466,10 @@ func SetGame(f GameFlag) {
 
 // UnsetGame resets one or more game flags.
 func UnsetGame(f GameFlag) {
-	if gameFlags_5D53A4&f == 0 {
-		return // already unset
+	bound := activeGameFlags
+	if !bound.state.Unset_40A540(f, bound.dirty) {
+		return
 	}
-	gameFlags_5D53A4 &= ^f
 	for _, fnc := range gameFlagChangeHooks {
 		fnc(f)
 	}

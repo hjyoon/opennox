@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 // Serial fixture hook. Each call reads the current observer afresh; a nested
@@ -28,10 +29,14 @@ func headSettingsObserve409470(o *headSettingsObserver409470) func() {
 	}
 }
 func hasServerSettingsGameFlags_40A5C0(mask uint32) bool {
+	return hasServerSettingsGameFlagsInWorld_40A5C0(nil, mask)
+}
+
+func hasServerSettingsGameFlagsInWorld_40A5C0(world *server.Server, mask uint32) bool {
 	if o := headSettingsObserved409470; o != nil && o.Flags != nil {
 		return o.Flags(mask)
 	}
-	return noxflags.HasGame(noxflags.GameFlag(mask))
+	return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(mask))
 }
 func sendServerUpdateRatePacket_4D7F10(recipient int32) int32 {
 	if o := headSettingsObserved409470; o != nil && o.Notify != nil {

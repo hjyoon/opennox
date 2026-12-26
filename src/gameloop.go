@@ -983,7 +983,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		return netstr.NewConnectErr(-20, err)
 	}
 	gameSetPlayState(2)
-	if !noxflags.HasGame(noxflags.GameHost) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameHost) {
 		s.TeamsReset()
 	}
 	return nil
@@ -993,7 +993,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 // map announcement frame before waiting for the new connection's map.
 func (c *Client) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
 	s := c.srv
-	if !noxflags.HasGame(noxflags.GameHost) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameHost) {
 		important := s.ImportantPackets()
 		important.SetRecipientMask_85B404(important.RecipientMask_85B404() | (uint32(1) << server.HostPlayerIndex))
 	}

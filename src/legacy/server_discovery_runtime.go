@@ -27,7 +27,7 @@ func serverDiscoveryInfo554040(world *server.Server, token uint32) *wire.MsgServ
 	players, maxPlayers := server.AdvertisedPlayerCounts(roster.Count(), playerLimit,
 		noxflags.HasEngine(noxflags.EngineNoRendering), roster.ByIndRaw(server.HostPlayerIndex).IsActive())
 	name := ServerNameInWorld_40A4C0(world)
-	flags := uint32(noxflags.GetGame())
+	flags := uint32(GameFlagsInWorld_40A5B0(world))
 	var stage uint16
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		flags = flags&^uint32(noxflags.GameModeChat) | uint32(noxflags.GameModeQuest)

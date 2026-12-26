@@ -148,7 +148,7 @@ func timerNativeService40A1F0(world *server.Server, site uint32, arguments ...ui
 	case 0x40A20F:
 		return timerNativeReply40A1F0{EAX: uint32(sendMatchTimerStatusInWorld_4D8F50(world, gameFrame, int32(arguments[0]), int32(arguments[1])))}
 	case 0x40A252:
-		return timerNativeReply40A1F0{EAX: uint32(noxflags.GetGame())}
+		return timerNativeReply40A1F0{EAX: uint32(GameFlagsInWorld_40A5B0(world))}
 	case 0x40A258:
 		// The caller's pushed DWORD is observed above before the existing
 		// helper's public signed-short input conversion.

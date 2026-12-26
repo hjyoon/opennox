@@ -283,7 +283,7 @@ func autoRespawnRule_40A5F0() int32 {
 
 // AutoRespawnRuleInWorld_40A5F0 returns zero during Quest.
 func AutoRespawnRuleInWorld_40A5F0(world *server.Server) int32 {
-	quest := hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameModeQuest))
+	quest := hasServerSettingsGameFlagsInWorld_40A5C0(world, uint32(noxflags.GameModeQuest))
 	value := *autoRespawnRuleWordInWorld_5D5394(world)
 	if quest {
 		return 0

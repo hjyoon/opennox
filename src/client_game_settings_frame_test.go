@@ -29,6 +29,9 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 	}
 	active, other := newClient(), newClient()
 	noxClient, noxServer = active, active.srv
+	other.srv.GameFlags.Flags_5D53A4 = noxflags.GameMapIOInProgress
+	restoreFlags := noxflags.BindGameFlagState(&active.srv.GameFlags, &active.srv.ServerRuleWords().Dirty_5D5360)
+	defer restoreFlags()
 	legacy.SetLastGameSettingsFrame_40A340(0)
 	noxflags.ResetGame()
 	legacy.SelectMapFilenameInWorld_409D70(active.srv.Server, "so_beach.map")
@@ -48,6 +51,12 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 		t.Helper()
 		if got := noxflags.GetGame() & noxflags.GameModeMask; got != want {
 			t.Errorf("active mode = %v, want %v", got, want)
+		}
+	}
+	checkOtherMode := func(want noxflags.GameFlag) {
+		t.Helper()
+		if got := legacy.GameFlagsInWorld_40A5B0(other.srv.Server) & noxflags.GameModeMask; got != want {
+			t.Errorf("other world's mode = %v, want %v", got, want)
 		}
 	}
 	checkRules := func(c *Client, mode noxflags.GameFlag, name string, players int, score uint16, minutes uint8) {
@@ -77,6 +86,10 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 	checkRules(active, 0, "", 8, 10, 20)
 	settings(other, 100, noxflags.GameModeArena, 15, 30, 40)
 	checkMode(noxflags.GameModeChat)
+	checkOtherMode(noxflags.GameModeArena)
+	if !legacy.GameFlagsInWorld_40A5B0(other.srv.Server).Has(noxflags.GameMapIOInProgress) {
+		t.Error("receiving rules cleared a bit outside the server settings mask")
+	}
 	checkRules(other, noxflags.GameModeArena, "inferno", 15, 30, 40)
 	settings(other, 250, noxflags.GameModeArena, 16, 255, 128)
 	checkMode(noxflags.GameModeChat)
@@ -96,11 +109,14 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 	}
 	legacy.SelectMapFilenameInWorld_409D70(other.srv.Server, "bludeath.map")
 	settings(other, 0x80000000, noxflags.GameModeChat, 19, 129, 254)
+	checkMode(noxflags.GameModeElimination)
+	checkOtherMode(noxflags.GameModeChat)
 	checkRules(other, noxflags.GameModeArena, "inferno", 19, 129, 254)
 	if other.srv.ClientSettings.Changed_6F9814 != 1 || active.srv.ClientSettings.Changed_6F9814 != 0 {
 		t.Error("fresh score and time limits should set the change word only in the receiving world")
 	}
 	settings(other, 0x7fffffff, noxflags.GameModeArena, 20, 200, 10)
+	checkOtherMode(noxflags.GameModeChat)
 	checkRules(other, noxflags.GameModeArena, "inferno", 19, 129, 254)
 	if got := other.srv.LastGameSettingsFrame_5D534C; got != 0x80000000 {
 		t.Errorf("separate settings frame = %#x, want 0x80000000", got)
@@ -110,7 +126,16 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 	}
 	noxflags.SetGame(noxflags.GameHost)
 	settings(other, 0x80000001, noxflags.GameModeArena, 20, 201, 210)
+	checkOtherMode(noxflags.GameModeArena)
 	checkRules(other, noxflags.GameModeArena, "bludeath", 20, 201, 210)
 	checkMode(noxflags.GameModeElimination)
 	checkRules(active, noxflags.GameModeElimination, "so_beach", 9, 17, 32)
+
+	other.srv.GameFlags.Flags_5D53A4 |= noxflags.GameHost
+	settings(other, 0x80000002, noxflags.GameModeChat, 22, 99, 22)
+	checkOtherMode(noxflags.GameModeArena)
+	checkRules(other, noxflags.GameModeArena, "bludeath", 20, 201, 210)
+	if got := other.srv.LastGameSettingsFrame_5D534C; got != 0x80000002 {
+		t.Errorf("hosting world should still record the frame, got %#x", got)
+	}
 }

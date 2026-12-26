@@ -49,7 +49,7 @@ func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden 
 	}
 	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	serverFrame := q.frame()
-	gameFlags := uint32(noxflags.GetGame())
+	gameFlags := uint32(GameFlagsInWorld_40A5B0(world))
 	ruleFlags := ServerRuleFlagsInWorld_409E60(world)
 	playerLimit := byte(ServerPlayerLimitInWorld_409FA0(world))
 	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,

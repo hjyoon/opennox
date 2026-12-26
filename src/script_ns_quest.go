@@ -9,23 +9,23 @@ import (
 )
 
 func (s noxScriptNS) GetQuestStatus(name string) int {
-	return int(legacy.QuestJournalGetInt500750(name))
+	return int(legacy.QuestJournalGetIntInWorld_500750(s.s.Server, name))
 }
 
 func (s noxScriptNS) GetQuestStatusFloat(name string) float32 {
-	return legacy.QuestJournalGetFloat500770(name)
+	return legacy.QuestJournalGetFloatInWorld_500770(s.s.Server, name)
 }
 
 func (s noxScriptNS) SetQuestStatus(status int, name string) {
-	legacy.QuestJournalSetInt500540(name, int32(status))
+	legacy.QuestJournalSetIntInWorld_500540(s.s.Server, name, int32(status))
 }
 
 func (s noxScriptNS) SetQuestStatusFloat(status float32, name string) {
-	legacy.QuestJournalSetFloat5006B0(name, status)
+	legacy.QuestJournalSetFloatInWorld_5006B0(s.s.Server, name, status)
 }
 
 func (s noxScriptNS) ResetQuestStatus(name string) {
-	legacy.QuestJournalDelete5007E0(name)
+	legacy.QuestJournalDeleteInWorld_5007E0(s.s.Server, name)
 }
 
 func (s noxScriptNS) JournalEntry(obj ns.Obj, msg ns.StringID, typ ns.EntryType) {

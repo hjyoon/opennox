@@ -15,8 +15,8 @@ func TestQuestJournalDeletePatternExport5007E0PreservesNativeList(t *testing.T) 
 
 	questJournalDeletePatternExportCall5007E0("war01A:*")
 
-	if questJournalHead_753B74 != tail || tail.next != nil || tail.prev != nil {
-		t.Fatalf("export pattern delete = head %p, links %p/%p; want singleton %p", questJournalHead_753B74, tail.next, tail.prev, tail)
+	if questJournalHead_753B74 != tail || tail.Next != nil || tail.Prev != nil {
+		t.Fatalf("export pattern delete = head %p, links %p/%p; want singleton %p", questJournalHead_753B74, tail.Next, tail.Prev, tail)
 	}
 	if questJournalFind5005E0("War01a:Count") != nil || questJournalFind5005E0("War01a:Open") != nil {
 		t.Fatal("export pattern delete left a matching entry")

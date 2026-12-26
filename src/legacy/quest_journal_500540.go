@@ -16,10 +16,10 @@ import (
 var (
 	_ [unsafe.Sizeof(questJournalEntry{}) - C.sizeof_nox_quest_journal_native]struct{}
 	_ [C.sizeof_nox_quest_journal_native - unsafe.Sizeof(questJournalEntry{})]struct{}
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.kind)-unsafe.Offsetof(questJournalEntry{}.kind)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.value)-unsafe.Offsetof(questJournalEntry{}.value)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.next)-unsafe.Offsetof(questJournalEntry{}.next)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.prev)-unsafe.Offsetof(questJournalEntry{}.prev)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.kind)-unsafe.Offsetof(questJournalEntry{}.Kind)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.value)-unsafe.Offsetof(questJournalEntry{}.Value)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.next)-unsafe.Offsetof(questJournalEntry{}.Next)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_quest_journal_native{}.prev)-unsafe.Offsetof(questJournalEntry{}.Prev)]
 )
 
 func releaseQuestJournalEntry(entry *questJournalEntry) {

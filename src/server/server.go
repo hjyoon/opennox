@@ -182,6 +182,7 @@ type Server struct {
 	NoxScriptVM              NoxScriptVM
 	VMs                      ScriptVMs
 	ScriptEvents             scriptEvents
+	QuestJournal             QuestJournalState
 
 	rewardDefinitions           rewardDefinitionTables4F0640
 	questItemEligibility        questItemEligibilityCache4F2590[*ModifierEff]
@@ -240,6 +241,7 @@ func (s *Server) Close() {
 	s.Map.PendingOwnership.Release_516F10()
 	s.Map.Polygons = MapPolygonState{}
 	s.Map.CompiledScript = nil
+	s.QuestJournal = QuestJournalState{}
 	s.Floor.Free()
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()

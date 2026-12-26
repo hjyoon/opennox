@@ -1,13 +1,41 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/common/memmap"
+import (
+	"strings"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
 
 const (
 	questJournalMemoryBase5009B0      = uintptr(0x5D4594)
-	questJournalMapNameOffset5009B0   = uintptr(1570008)
-	questJournalScratchOffset5009B0   = uintptr(1570140)
-	questJournalScratchCapacity5009B0 = 132
+	questJournalMapNameOffset5009B0   = uintptr(0x753A6C) - questJournalMemoryBase5009B0
+	questJournalScratchOffset5009B0   = uintptr(0x753AF0) - questJournalMemoryBase5009B0
+	questJournalScratchCapacity5009B0 = server.QuestJournalNameBytes
 )
+
+func SetQuestJournalMapName_500510(mapName string) {
+	SetQuestJournalMapNameInWorld_500510(nil, mapName)
+}
+
+func SetQuestJournalMapNameInWorld_500510(world *server.Server, mapName string) {
+	const capacity = questJournalScratchOffset5009B0 - questJournalMapNameOffset5009B0
+	if usesSharedMapState(world) {
+		slot := memmap.Slice(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)[:capacity]
+		alloc.StrCopy(slot, mapName)
+		return
+	}
+	mapName, _, _ = strings.Cut(mapName, "\x00")
+	world.QuestJournal.MapName = mapName[:min(len(mapName), int(capacity)-1)]
+}
+
+func questJournalMapNameInWorld_753A6C(world *server.Server) string {
+	if usesSharedMapState(world) {
+		return questJournalCurrentMapName5009B0()
+	}
+	return world.QuestJournal.MapName
+}
 
 func questJournalCurrentMapName5009B0() string {
 	return memmap.String(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)

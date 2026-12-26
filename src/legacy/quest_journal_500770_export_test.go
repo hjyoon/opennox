@@ -47,8 +47,8 @@ func TestQuestJournalGetFloatExport500770PreservesNativeLinksAndX87Result(t *tes
 			t.Fatalf("stored bits %#08x widened to %#016x, want %#016x", tc.stored, gotBits, wantBits)
 		}
 	}
-	if uint32(entry.kind) != 1 {
-		t.Fatalf("export getter changed or rejected Boolean entry kind %d", uint32(entry.kind))
+	if uint32(entry.Kind) != 1 {
+		t.Fatalf("export getter changed or rejected Boolean entry kind %d", uint32(entry.Kind))
 	}
 	runtime.KeepAlive(entry)
 }

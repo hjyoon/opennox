@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/hex"
 	"math"
 	"os"
@@ -12,6 +13,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func resetQuestJournal500540(t *testing.T) {
@@ -61,16 +63,16 @@ func TestQuestJournalNativeLayout500540(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantNext, wantPrev, wantSize = 144, 152, 160
 	}
-	if got := unsafe.Offsetof(entry.kind); got != 132 {
+	if got := unsafe.Offsetof(entry.Kind); got != 132 {
 		t.Fatalf("kind offset = %d, want 132", got)
 	}
-	if got := unsafe.Offsetof(entry.value); got != 136 {
+	if got := unsafe.Offsetof(entry.Value); got != 136 {
 		t.Fatalf("value offset = %d, want 136", got)
 	}
-	if got := unsafe.Offsetof(entry.next); got != wantNext {
+	if got := unsafe.Offsetof(entry.Next); got != wantNext {
 		t.Fatalf("next offset = %d, want %d", got, wantNext)
 	}
-	if got := unsafe.Offsetof(entry.prev); got != wantPrev {
+	if got := unsafe.Offsetof(entry.Prev); got != wantPrev {
 		t.Fatalf("prev offset = %d, want %d", got, wantPrev)
 	}
 	if got := unsafe.Sizeof(*entry); got != wantSize {
@@ -128,10 +130,10 @@ func TestQuestJournalWriteNative500A60ReadModeUsesTransferredFields(t *testing.T
 	if got, want := questJournalEntryName500540(entry), "New01a:Old"; got != want {
 		t.Fatalf("read-mode name = %q, want %q", got, want)
 	}
-	if got, want := uint32(entry.kind), uint32(0); got != want {
+	if got, want := uint32(entry.Kind), uint32(0); got != want {
 		t.Fatalf("read-mode kind = %d, want %d", got, want)
 	}
-	if got, want := uint32(entry.value), uint32(0x87654321); got != want {
+	if got, want := uint32(entry.Value), uint32(0x87654321); got != want {
 		t.Fatalf("read-mode value = %#08x, want %#08x", got, want)
 	}
 }
@@ -182,24 +184,24 @@ func TestQuestJournalPublicSettersPreserveValueBitsAndCreationKind(t *testing.T)
 	if intEntry == nil || floatEntry == nil {
 		t.Fatalf("setter entries = %p/%p, want both non-nil", intEntry, floatEntry)
 	}
-	if got := uint32(intEntry.kind); got != 0 {
+	if got := uint32(intEntry.Kind); got != 0 {
 		t.Fatalf("int kind = %d, want 0", got)
 	}
-	if got := uint32(intEntry.value); got != 0x80000000 {
+	if got := uint32(intEntry.Value); got != 0x80000000 {
 		t.Fatalf("int value = %08x, want 80000000", got)
 	}
-	if got := uint32(floatEntry.kind); got != 1 {
+	if got := uint32(floatEntry.Kind); got != 1 {
 		t.Fatalf("float kind = %d, want 1", got)
 	}
-	if got := uint32(floatEntry.value); got != 0xffc12345 {
+	if got := uint32(floatEntry.Value); got != 0xffc12345 {
 		t.Fatalf("float value = %08x, want ffc12345", got)
 	}
 
 	QuestJournalSetFloat5006B0("WAR01A:INT", math.Float32frombits(0x3f800000))
-	if got := uint32(intEntry.kind); got != 0 {
+	if got := uint32(intEntry.Kind); got != 0 {
 		t.Fatalf("updated int kind = %d, want creation kind 0", got)
 	}
-	if got := uint32(intEntry.value); got != 0x3f800000 {
+	if got := uint32(intEntry.Value); got != 0x3f800000 {
 		t.Fatalf("updated int value = %08x, want 3f800000", got)
 	}
 }
@@ -214,7 +216,7 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if result != nil {
 		t.Fatalf("first insertion result = %p, want nil previous head", result)
 	}
-	if questJournalHead_753B74 != first || first.next != nil || first.prev != nil {
+	if questJournalHead_753B74 != first || first.Next != nil || first.Prev != nil {
 		t.Fatal("first insertion did not establish a singleton list")
 	}
 
@@ -225,7 +227,7 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if result != first {
 		t.Fatalf("second insertion result = %p, want previous head %p", result, first)
 	}
-	if questJournalHead_753B74 != second || second.next != first || second.prev != nil || first.prev != second {
+	if questJournalHead_753B74 != second || second.Next != first || second.Prev != nil || first.Prev != second {
 		t.Fatal("second insertion did not prepend the original doubly linked list")
 	}
 
@@ -233,8 +235,8 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if updated != first || result != first {
 		t.Fatalf("update result = entry %p/raw %p, want existing entry %p", updated, result, first)
 	}
-	if uint32(first.kind) != 0 || uint32(first.value) != 7 {
-		t.Fatalf("updated entry = kind %d/value %d, want 0/7", uint32(first.kind), uint32(first.value))
+	if uint32(first.Kind) != 0 || uint32(first.Value) != 7 {
+		t.Fatalf("updated entry = kind %d/value %d, want 0/7", uint32(first.Kind), uint32(first.Value))
 	}
 	if questJournalHead_753B74 != second {
 		t.Fatal("updating an existing entry changed the list head")
@@ -273,8 +275,8 @@ func TestQuestJournalGetInt500750ReturnsExactDwordBits(t *testing.T) {
 			t.Fatalf("value bits %#08x = %d, want %d", value, got, want)
 		}
 	}
-	if uint32(entry.kind) != 1 {
-		t.Fatalf("getter changed or rejected Boolean entry kind %d", uint32(entry.kind))
+	if uint32(entry.Kind) != 1 {
+		t.Fatalf("getter changed or rejected Boolean entry kind %d", uint32(entry.Kind))
 	}
 }
 
@@ -314,8 +316,8 @@ func TestQuestJournalGetFloat500770MatchesX87FloatRoundTrip(t *testing.T) {
 			t.Fatalf("stored bits %#08x = %#08x, want %#08x", tc.stored, got, tc.want)
 		}
 	}
-	if uint32(entry.kind) != 1 {
-		t.Fatalf("getter changed or rejected Boolean entry kind %d", uint32(entry.kind))
+	if uint32(entry.Kind) != 1 {
+		t.Fatalf("getter changed or rejected Boolean entry kind %d", uint32(entry.Kind))
 	}
 }
 
@@ -380,6 +382,58 @@ func TestQuestJournalReadNative500B70RoundTrip(t *testing.T) {
 	}
 	if !bytes.Equal(got, want) {
 		t.Fatalf("round-trip payload = %x, want %x", got, want)
+	}
+}
+
+func TestQuestJournalSaveKeepsWorldRecordsSeparate(t *testing.T) {
+	resetQuestJournal500540(t)
+	setPlayerSaveTestFlags(t, noxflags.GameModeArena)
+	const mapName = "MapBeta"
+	const count, fraction = "MapBeta:Count", "MapBeta:Fraction"
+	world := &server.Server{}
+	world.GameFlags.Flags_5D53A4 = noxflags.GameModeCoop
+	SetQuestJournalMapNameInWorld_500510(world, mapName)
+	QuestJournalSetInt500540(count, 100)
+	QuestJournalSetIntInWorld_500540(world, "Count", 47)
+	QuestJournalSetFloatInWorld_5006B0(world, "Fraction", -3.5)
+
+	payload := writePlayerSaveTestPayload(t, func(cf *cryptfile.CryptFile) error {
+		return questJournalWriteInWorld_500A60(world, cf)
+	})
+	want := []byte{1, 0, 2, 0, 0, 0}
+	appendEntry := func(name string, kind, value uint32) {
+		want = append(want, byte(len(name)))
+		want = append(want, name...)
+		want = binary.LittleEndian.AppendUint32(want, kind)
+		want = binary.LittleEndian.AppendUint32(want, value)
+	}
+	appendEntry(fraction, 1, math.Float32bits(-3.5))
+	appendEntry(count, 0, 47)
+	if !bytes.Equal(payload, want) {
+		t.Fatalf("saved quest journal = %x, want %x", payload, want)
+	}
+
+	restored := &server.Server{}
+	SetQuestJournalMapNameInWorld_500510(restored, mapName)
+	QuestJournalSetIntInWorld_500540(restored, "Stale", 9)
+	path := filepath.Join(t.TempDir(), "quest-journal.bin")
+	if err := os.WriteFile(path, payload, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := questJournalReadInWorld_500B70(restored, file); err != nil {
+		t.Fatal(err)
+	}
+	if QuestJournalGetIntInWorld_500750(restored, "count") != 47 || QuestJournalGetFloatInWorld_500770(restored, "fraction") != -3.5 ||
+		QuestJournalGetIntInWorld_500750(restored, "Stale") != 0 || questJournalEntryName500540(restored.QuestJournal.Head) != count {
+		t.Error("loading the save did not restore the entries in the original insertion order")
+	}
+	if QuestJournalGetInt500750(count) != 100 || QuestJournalGetFloatInWorld_500770(world, fraction) != -3.5 {
+		t.Error("loading the save changed another world's quest journal")
 	}
 }
 

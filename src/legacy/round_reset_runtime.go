@@ -158,9 +158,3 @@ func ResetPlayersForMapChangeInWorld_4D22B0(world *server.Server, rt PlayerMapCh
 		finalUnit.StateFrame = rt.Frame()
 	}
 }
-
-func SetQuestJournalMapName_500510(mapName string) {
-	slot := memmap.Slice(questJournalMemoryBase5009B0, questJournalMapNameOffset5009B0)
-	slot = slot[:questJournalScratchOffset5009B0-questJournalMapNameOffset5009B0]
-	alloc.StrCopy(slot, mapName)
-}

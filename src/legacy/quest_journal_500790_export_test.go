@@ -15,8 +15,8 @@ func TestQuestJournalDeleteEntryExport500790PreservesNativeLinks(t *testing.T) {
 
 	questJournalDeleteEntryExportCall500790(entry)
 
-	if questJournalHead_753B74 != head || head.next != tail || tail.prev != head {
-		t.Fatalf("export unlink = head %p, links %p/%p; want %p, %p/%p", questJournalHead_753B74, head.next, tail.prev, head, tail, head)
+	if questJournalHead_753B74 != head || head.Next != tail || tail.Prev != head {
+		t.Fatalf("export unlink = head %p, links %p/%p; want %p, %p/%p", questJournalHead_753B74, head.Next, tail.Prev, head, tail, head)
 	}
 	runtime.KeepAlive(head)
 	runtime.KeepAlive(tail)

@@ -30,8 +30,8 @@ func TestQuestJournalGetIntExport500750PreservesNativeLinksAndDword(t *testing.T
 			t.Fatalf("export value = %d, want %d", got, value)
 		}
 	}
-	if uint32(entry.kind) != 1 {
-		t.Fatalf("export getter changed or rejected Boolean entry kind %d", uint32(entry.kind))
+	if uint32(entry.Kind) != 1 {
+		t.Fatalf("export getter changed or rejected Boolean entry kind %d", uint32(entry.Kind))
 	}
 	runtime.KeepAlive(entry)
 }

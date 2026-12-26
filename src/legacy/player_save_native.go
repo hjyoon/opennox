@@ -1822,11 +1822,14 @@ func playerGameReadNative41C080(cf *cryptfile.CryptFile, unit *server.Object, h 
 }
 
 func playerGameReadRuntime41C080(cf *cryptfile.CryptFile, unit *server.Object) error {
+	world := unit.Server()
 	return playerGameReadNative41C080(cf, unit, playerGameReadHooks41C080{
 		onlineMode: func() bool {
-			return noxflags.HasGame(noxflags.GameOnline)
+			return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline)
 		},
-		readQuestJournal: questJournalReadNative500B70,
+		readQuestJournal: func(cf *cryptfile.CryptFile) error {
+			return questJournalReadInWorld_500B70(world, cf)
+		},
 		transferWalls: func(_ *cryptfile.CryptFile, unit *server.Object) bool {
 			return TransferMagicWallSave_5000B0(unit) != 0
 		},
@@ -1840,7 +1843,8 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if cf == nil || unit == nil || info == nil || unit.UpdateData == nil {
 		return fmt.Errorf("missing game save state")
 	}
-	if noxflags.HasGame(noxflags.GameOnline) {
+	world := unit.Server()
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline) {
 		return nil
 	}
 	pl := (*server.PlayerUpdateData)(unit.UpdateData).Player
@@ -1850,13 +1854,17 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if err := cf.WriteU16(5); err != nil {
 		return err
 	}
-	nextScriptID := uint32(GetServer().S().Objs.LastObjectScriptID())
+	game := world
+	if game == nil {
+		game = GetServer().S()
+	}
+	nextScriptID := uint32(game.Objs.LastObjectScriptID())
 	if err := cf.WriteU32(nextScriptID); err != nil {
 		return err
 	}
-	GetServer().S().Objs.SetLastObjectScriptID(server.ObjectScriptID(nextScriptID))
+	game.Objs.SetLastObjectScriptID(server.ObjectScriptID(nextScriptID))
 
-	mapName := CurrentMapName_409B40()
+	mapName := SelectedMapNameInWorld_409B40(world)
 	mapPayload, err := playerMapNamePayload41C080(pl, mapName)
 	if err != nil {
 		return err
@@ -1867,7 +1875,7 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if _, err := cf.Write(mapPayload); err != nil {
 		return err
 	}
-	if err := questJournalWriteNative500A60(cf); err != nil {
+	if err := questJournalWriteInWorld_500A60(world, cf); err != nil {
 		return fmt.Errorf("quest journal transfer: %w", err)
 	}
 	if TransferMagicWallSave_5000B0(unit) == 0 {

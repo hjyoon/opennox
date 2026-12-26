@@ -1111,7 +1111,7 @@ func (s *Server) prepareServerMapExit_4D1860() {
 	s.resetPlayersForMapChange_4D22B0()
 	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
 	s.scriptOnEvent(script.EventMapExit)
-	legacy.SetQuestJournalMapName_500510(s.getServerMap())
+	legacy.SetQuestJournalMapNameInWorld_500510(world, s.getServerMap())
 	s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		worldObject.ObjFlags |= object.FlagMarked
@@ -1305,7 +1305,7 @@ func (s *Server) applyMapDebugObjects_4D1CBF() {
 // and applies the requested entry waypoint. GAME.EXE PE32 offset 0xD1DD0.
 func (s *Server) restoreMapEntryState_4D1DD0() {
 	s.mapTransitionPending_74E680 = 0
-	legacy.SetQuestJournalMapName_500510(s.getServerMap())
+	legacy.SetQuestJournalMapNameInWorld_500510(s.Server, s.getServerMap())
 	state := legacy.SoloMapRestoreInWorld(s.Server)
 	if state.Pending_751F44 == 0 {
 		s.SetMapInitState4FC570(1)

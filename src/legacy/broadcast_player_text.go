@@ -18,17 +18,39 @@ func BroadcastLineMessage_4D9FD0(text string) {
 	broadcastPlayerText(0, &words[0])
 }
 
+// ReportMapAccessFailureInWorld_4D2932 preserves the lookup and broadcast
+// order in GAME.EXE 004D2932–004D298F.
+func ReportMapAccessFailureInWorld_4D2932(world *server.Server, mapName string) {
+	const source = `C:\NoxPost\src\Server\System\server.c`
+	formatText := world.OriginalLocalizedText_40F1D0("MapAccessError", source)
+	format := append(utf16.Encode([]rune(formatText)), 0)
+	name := append([]byte(mapName), 0) // The wide format's %S reads a narrow name.
+	broadcastFormattedPlayerTextInWorld(world, 0, &format[0], formatArguments{
+		values: []formatValue{{text: unsafe.Pointer(&name[0])}},
+	})
+	// The original looks up both strings before calling 004514E0, which returns immediately.
+	world.OriginalLocalizedText_40F1D0("Error", source)
+	world.OriginalLocalizedText_40F1D0("MapCorrupt", source)
+}
+
 func broadcastFormattedPlayerText(tag byte, format *uint16, args formatArguments) {
+	broadcastFormattedPlayerTextInWorld(GetServer().S(), tag, format, args)
+}
+
+func broadcastFormattedPlayerTextInWorld(world *server.Server, tag byte, format *uint16, args formatArguments) {
 	var text [256]uint16
 	formatWithArgs(&text[0], uintptr(len(text)-1), format, args)
 	text[len(text)-1] = 0
-	broadcastPlayerText(tag, &text[0])
+	broadcastPlayerTextInWorld(world, tag, &text[0])
 }
 
 func broadcastPlayerText(tag byte, text *uint16) {
+	broadcastPlayerTextInWorld(GetServer().S(), tag, text)
+}
+
+func broadcastPlayerTextInWorld(world *server.Server, tag byte, text *uint16) {
 	var buffer [11 + 2*255]byte
 	packet := broadcastPlayerTextPacket4D9FD0(&buffer, tag, text)
-	world := GetServer().S()
 	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 		if update := (*server.PlayerUpdateData)(unit.UpdateData); update != nil && update.Player != nil {
 			world.NetList.AddToMsgListCli(update.Player.PlayerIndex(), netlist.Kind1, packet)

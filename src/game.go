@@ -884,11 +884,10 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	mapName := s.getServerMap()
 	if err != nil {
 		gameLog.Println(err)
-		format := s.Strings().GetStringInFile("MapAccessError", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		legacy.PrintToPlayers(fmt.Sprintf(format, mapName))
-		//v36 := strMan.GetStringInFile("Error", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		//v15 := strMan.GetStringInFile("MapCorrupt", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		setMenuOrHostLoopEnabled_43DDD0(0)
+		legacy.ReportMapAccessFailureInWorld_4D2932(s.Server, mapName)
+		if s == noxServer {
+			setMenuOrHostLoopEnabled_43DDD0(0)
+		}
 		return false
 	}
 	mapCRC := s.publishedMapCRC_409B00()

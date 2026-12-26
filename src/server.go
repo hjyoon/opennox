@@ -152,11 +152,17 @@ func (s *Server) Close() {
 	legacy.FreeMapStagingInWorld_503F40(s.Server)
 	legacy.ReleaseMapgenScriptWorkspace_4D3C30(s.Server)
 	s.ownedImportantPackets.ReleaseOwned()
+	s.noxScript.objectCache_81B058.Release()
 	s.Server.Close()
 }
 
 func (s *Server) S() *server.Server {
 	return s.Server
+}
+
+// ScriptObjectCache returns the cache shared by this VM and its legacy adapters.
+func (s *Server) ScriptObjectCache() *legacy.ScriptObjectCache {
+	return &s.noxScript.objectCache_81B058
 }
 
 func (s *Server) ImportantPackets() *legacy.ImportantPacketQueue {
@@ -1212,7 +1218,7 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	s.drainDepartingMapObjects_4D13DD(preservationMode)
 	s.resetSurvivingMapUnits_4D13FE()
 	world.ObjectNetCodeCacheClear4ECFE0()
-	legacy.ClearScriptObjectCache_511E20()
+	s.noxScript.objectCache_81B058.Clear_511E20()
 	s.Walls.Reset()
 	resetSpellGestures_4FCAC0(preservationMode, int32(bool2int(preservationMode != legacy.MapCleanupDiscardPlayerState)))
 	s.clearDepartingMapServices_4D14DD()

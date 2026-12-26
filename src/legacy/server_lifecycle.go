@@ -109,7 +109,7 @@ func InitPlayerProtection_56F1C0() {
 }
 
 func ClearScriptObjectCache_511E20() {
-	clearScriptObjectCache_511E20()
+	scriptObjectCacheForActiveServer().Clear_511E20()
 }
 
 func PauseFXActive_57AF20() int {

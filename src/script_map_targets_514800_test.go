@@ -19,6 +19,7 @@ func newClassicMapTargetTestServer(t *testing.T) *Server {
 	s := newMapGroupTestServer(t)
 	s.Server.NoxScriptVM.Init(s.Server)
 	s.noxScript.Init(s)
+	t.Cleanup(s.ScriptObjectCache().Release)
 	return s
 }
 

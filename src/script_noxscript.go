@@ -42,7 +42,8 @@ var _ noxscript.VM = (*noxScript)(nil)
 type noxScript struct {
 	s *Server
 	*server.NoxScriptVM
-	pickupTypes scriptPickupTypeIndices
+	pickupTypes        scriptPickupTypeIndices
+	objectCache_81B058 legacy.ScriptObjectCache
 }
 
 func (s *noxScript) Init(srv *Server) {
@@ -80,24 +81,25 @@ func (s *noxScript) ScriptToObject(scriptHandle int) *server.Object {
 		}
 		return nil
 	}
-	if cachedObject := legacy.FindCachedScriptObject_511C50(int(scriptID)); cachedObject != nil {
+	cache := &s.objectCache_81B058
+	if cachedObject := cache.Find_511C50(scriptID); cachedObject != nil {
 		return cachedObject
 	}
 	for worldObject := s.s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		if !worldObject.Flags().Has(object.FlagDestroyed) && worldObject.ScriptIDVal == scriptID {
-			legacy.CacheScriptObject_511D70(worldObject)
+			cache.Remember_511D70(worldObject)
 			return worldObject
 		}
 		for item := worldObject.FirstItem(); item != nil; item = item.NextItem() {
 			if !item.Flags().Has(object.FlagDestroyed) && item.ScriptIDVal == scriptID {
-				legacy.CacheScriptObject_511D70(item)
+				cache.Remember_511D70(item)
 				return item
 			}
 		}
 	}
 	for pendingObject := s.s.Objs.FirstPending(); pendingObject != nil; pendingObject = pendingObject.Next() {
 		if !pendingObject.Flags().Has(object.FlagDestroyed) && pendingObject.ScriptIDVal == scriptID {
-			legacy.CacheScriptObject_511D70(pendingObject)
+			cache.Remember_511D70(pendingObject)
 			return pendingObject
 		}
 	}

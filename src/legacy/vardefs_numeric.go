@@ -9,7 +9,6 @@ var legacyWords = struct {
 	plasmaSquaredStepBits_5B3100              legacyUint32
 	itemAmountAnchorOffsetX_5B3CA0            legacyUint32 // GAME.EXE 0x4BFE93 uses the horizontal anchor offset.
 	itemAmountAnchorOffsetY_5B3CA4            legacyUint32 // GAME.EXE 0x4BFE9F uses the vertical anchor offset.
-	scriptObjectCacheNeedsInit_5C0DEC         legacyUint32 // GAME.EXE 0x511C50 checks it, 0x511D5A clears it.
 	lobbyListMode_59C570                      legacyUint32
 	lobbySelectedRegion_59C574                legacyInt32
 	serverEquipmentFilterArmorSelected_6D3968 legacyUint32 // GAME.EXE 0x453163 selects armor rows and 0x4531C7 selects weapon rows.
@@ -144,7 +143,6 @@ var legacyWords = struct {
 	colorSelectionUseDefaults_5B0D7C:    0x1,
 	itemAmountAnchorOffsetX_5B3CA0:      0x67,
 	itemAmountAnchorOffsetY_5B3CA4:      0x26,
-	scriptObjectCacheNeedsInit_5C0DEC:   0x1,
 	lobbyListMode_59C570:                0x1,
 	lobbySelectedRegion_59C574:          -1,
 	nox_server_sanctuaryHelp_54276:      0x1,

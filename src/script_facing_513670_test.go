@@ -7,7 +7,6 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/noxscript/ns/asm"
 
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -19,8 +18,7 @@ func TestClassicScriptFacingMatchesGAMEEXE(t *testing.T) {
 	)}
 	host.Objs.List = actor
 	actor.ObjNext = target
-	legacy.ClearScriptObjectCache_511E20()
-	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
+	cache := host.ScriptObjectCache()
 
 	for _, tc := range []struct {
 		handle, want uint32
@@ -39,15 +37,15 @@ func TestClassicScriptFacingMatchesGAMEEXE(t *testing.T) {
 		t.Fatalf("unresolved target changed the actor's directions to %d/%d", actor.FacingDirection, actor.NextFacingDirection)
 	}
 
-	legacy.ClearScriptObjectCache_511E20()
+	cache.Clear_511E20()
 	runClassicMapTargetBuiltin(t, host, "FaceTarget", "", asm.BuiltinLookAtObject, 0, 21, 22)
 	if actor.FacingDirection != 127 || actor.NextFacingDirection != 127 {
 		t.Fatalf("LookAtObject set %d/%d, want 127/127", actor.FacingDirection, actor.NextFacingDirection)
 	}
 	for id := int32(100); id < 115; id++ {
-		legacy.CacheScriptObject_511D70(&server.Object{ScriptIDVal: id})
+		cache.Remember_511D70(&server.Object{ScriptIDVal: id})
 	}
-	if legacy.FindCachedScriptObject_511C50(21) != nil || legacy.FindCachedScriptObject_511C50(22) != target {
+	if cache.Find_511C50(21) != nil || cache.Find_511C50(22) != target {
 		t.Fatal("LookAtObject did not promote the target after the actor")
 	}
 }

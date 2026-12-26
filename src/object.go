@@ -141,7 +141,7 @@ func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
 	s.Map.RemoveObjectFromIndex(worldObject)
 	s.unlinkObjectFromWorldLists_4DAE50(worldObject)
 	s.ObjectNetCodeCacheRemove4ECFA0(worldObject)
-	legacy.ForgetCachedScriptObject_511DE0(worldObject)
+	s.noxScript.objectCache_81B058.Forget_511DE0(worldObject)
 	if worldObject.Class().HasAny(object.MaskUnits) {
 		legacy.ForgetTargetForMonstersInWorld_528990(s.Server, worldObject)
 	}

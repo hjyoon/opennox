@@ -44,7 +44,7 @@ func TestMapCleanupDiscardsOnlyTheDepartingWorld(t *testing.T) {
 		return world, obj
 	}
 	active, activeObject := newWorld()
-	departing, _ := newWorld()
+	departing, departingObject := newWorld()
 	previousServer := noxServer
 	noxServer = active
 	t.Cleanup(func() { noxServer = previousServer })
@@ -54,6 +54,16 @@ func TestMapCleanupDiscardsOnlyTheDepartingWorld(t *testing.T) {
 	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
 	active.ObjectsAddPending()
 	active.DecaySetTime511660(activeObject, 5)
+	legacy.ClearScriptObjectCache_511E20()
+	defer legacy.ClearScriptObjectCache_511E20()
+	const scriptID = 0x1234567
+	activeObject.ScriptIDVal, departingObject.ScriptIDVal = scriptID, scriptID
+	if got := active.noxScript.ScriptToObject(scriptID); got != activeObject {
+		t.Fatalf("active script lookup = %p, want %p", got, activeObject)
+	}
+	if got := departing.noxScript.ScriptToObject(scriptID); got != departingObject {
+		t.Errorf("departing script lookup = %p, want %p", got, departingObject)
+	}
 
 	departing.resetServerMapState_4D12E0(legacy.MapCleanupDiscardPlayerState)
 
@@ -66,11 +76,21 @@ func TestMapCleanupDiscardsOnlyTheDepartingWorld(t *testing.T) {
 	if active.GameFlags.Flags_5D53A4 != activeFlags || departing.GameFlags.Flags_5D53A4 != noxflags.GameModeCoop {
 		t.Error("map cleanup did not preserve each world's game flags")
 	}
+	if got := legacy.FindCachedScriptObject_511C50(scriptID); got != activeObject {
+		t.Errorf("cache after other world's cleanup = %p, want %p", got, activeObject)
+	}
+	if got := departing.noxScript.ScriptToObject(scriptID); got != nil {
+		t.Errorf("the departing world still resolves script object %p", got)
+	}
 	active.SetFrame(6)
 	var expiring *server.Object
 	active.DecayTick511750(func(obj *server.Object) { expiring = obj })
 	if expiring != activeObject {
 		t.Error("map cleanup cleared the active world's decay queue")
+	}
+	active.ObjectDeleteLast(activeObject)
+	if got := legacy.FindCachedScriptObject_511C50(scriptID); got != nil {
+		t.Errorf("unlinked script object %p remained cached", got)
 	}
 }
 

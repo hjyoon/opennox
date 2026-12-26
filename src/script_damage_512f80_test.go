@@ -11,7 +11,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/noxscript/ns/asm"
 
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -88,13 +87,12 @@ func newClassicScriptDamageFixture(t *testing.T) *classicScriptDamageFixture {
 	f.objects["proxy"].ObjOwner = f.objects["owner"]
 	f.objects["owner"].ObjOwner = f.objects["player"]
 	f.objects["player"].ObjOwner = f.objects["other_player"]
-	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
 	return f
 }
 
 func (f *classicScriptDamageFixture) run(t *testing.T, builtin asm.Builtin, target uint32, source, amount int32, kind uint32) {
 	t.Helper()
-	legacy.ClearScriptObjectCache_511E20()
+	f.engine.ScriptObjectCache().Clear_511E20()
 	f.calls = f.calls[:0]
 	raw := classicBuiltinTestProgram("ScriptDamageProbe", "", builtin, 0, target, uint32(source), uint32(amount), kind)
 	vm := &f.engine.Server.NoxScriptVM

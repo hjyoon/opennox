@@ -12,7 +12,6 @@ import (
 	"github.com/opennox/noxscript/ns/asm"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -35,8 +34,7 @@ func newClassicVisibilityTestServer(t *testing.T) *Server {
 	t.Cleanup(host.Walls.Free)
 	loadTestWallDefinition(t, host, "VisibilityWall")
 	host.noxScript.Init(host)
-	legacy.ClearScriptObjectCache_511E20()
-	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
+	t.Cleanup(host.ScriptObjectCache().Release)
 	return host
 }
 
@@ -94,10 +92,11 @@ func TestClassicScriptVisibility513E80(t *testing.T) {
 	observer.ObjNext = target
 	host.Objs.List = observer
 	_ = runClassicVisibilityBuiltin(t, host, nil, nil, 21, 22)
+	cache := host.ScriptObjectCache()
 	for id := int32(100); id < 115; id++ {
-		legacy.CacheScriptObject_511D70(&server.Object{ScriptIDVal: id})
+		cache.Remember_511D70(&server.Object{ScriptIDVal: id})
 	}
-	if legacy.FindCachedScriptObject_511C50(21) != nil || legacy.FindCachedScriptObject_511C50(22) != target {
+	if cache.Find_511C50(21) != nil || cache.Find_511C50(22) != target {
 		t.Fatal("script object lookups did not promote the target last")
 	}
 	host.Objs.List = nil

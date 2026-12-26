@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/noxscript/ns/asm"
 
-	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -16,8 +15,7 @@ func TestClassicScriptInventoryResolvesHolderBeforeItem(t *testing.T) {
 	item := &server.Object{ScriptIDVal: 22, InvHolder: holder}
 	holder.InvFirstItem = item
 	world.Objs.List = holder
-	legacy.ClearScriptObjectCache_511E20()
-	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
+	cache := world.ScriptObjectCache()
 
 	if got := runClassicMapTargetBuiltin(t, world, "HasItem", "", asm.BuiltinHasItem, 1, 21, 22); got != 1 {
 		t.Fatalf("HasItem = %d, want 1", got)
@@ -25,17 +23,17 @@ func TestClassicScriptInventoryResolvesHolderBeforeItem(t *testing.T) {
 	// The original caches the holder first. Fifteen later insertions leave
 	// the item as the only cached object from the call.
 	for id := int32(100); id < 115; id++ {
-		legacy.CacheScriptObject_511D70(&server.Object{ScriptIDVal: id})
+		cache.Remember_511D70(&server.Object{ScriptIDVal: id})
 	}
-	if legacy.FindCachedScriptObject_511C50(21) != nil || legacy.FindCachedScriptObject_511C50(22) != item {
+	if cache.Find_511C50(21) != nil || cache.Find_511C50(22) != item {
 		t.Fatal("HasItem did not promote the item after the holder")
 	}
 
-	legacy.ClearScriptObjectCache_511E20()
+	cache.Clear_511E20()
 	if got := runClassicMapTargetBuiltin(t, world, "MissingHolder", "", asm.BuiltinHasItem, 1, 999, 22); got != 0 {
 		t.Fatalf("HasItem with a missing holder = %d, want 0", got)
 	}
-	if legacy.FindCachedScriptObject_511C50(22) != item {
+	if cache.Find_511C50(22) != item {
 		t.Fatal("HasItem skipped the item lookup when the holder was missing")
 	}
 }
@@ -49,8 +47,6 @@ func TestClassicScriptInventoryReturnsLinkedScriptIDs(t *testing.T) {
 	loose := &server.Object{ScriptIDVal: 22}
 	holder.InvFirstItem, holder.ObjNext = first, loose
 	world.Objs.List = holder
-	legacy.ClearScriptObjectCache_511E20()
-	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
 
 	if got := runClassicMapTargetBuiltin(t, world, "InventoryHead", "", asm.BuiltinGetLastItem, 1, 21); got != firstID {
 		t.Fatalf("GetLastItem = %#08x, want %#08x", got, firstID)

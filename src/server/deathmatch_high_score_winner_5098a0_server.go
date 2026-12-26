@@ -13,6 +13,10 @@ func deathmatchHighScoreWinnerNative5098A0(
 	nextPlayer func(*Object) *Object,
 	runtime DeathmatchHighScoreWinnerRuntime5098A0,
 ) int32 {
+	setGameFlags := runtime.SetGameFlags
+	if setGameFlags == nil {
+		setGameFlags = noxflags.SetGame
+	}
 	return deathmatchHighScoreWinner5098A0(
 		deathmatchHighScoreWinnerHooks5098A0[*Team, *Object, *PlayerUpdateData, *Player]{
 			firstTeam: firstTeam,
@@ -38,7 +42,7 @@ func deathmatchHighScoreWinnerNative5098A0(
 			},
 			nextPlayer: nextPlayer,
 			setGameFlags: func(flags uint32) {
-				noxflags.SetGame(noxflags.GameFlag(flags))
+				setGameFlags(noxflags.GameFlag(flags))
 			},
 			sendTeamWinner:   runtime.SendTeamWinner,
 			sendPlayerWinner: runtime.SendPlayerWinner,

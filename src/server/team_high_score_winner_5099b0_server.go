@@ -62,6 +62,8 @@ func teamHighScoreWinnerNative5099B0(
 	nextTeam func(*Team) *Team,
 	sendFlagBall func(*Team) int32,
 	sendFlagWinner func(*Team, uint8) int32,
+	gameFlags func() noxflags.GameFlag,
+	setGameFlags func(noxflags.GameFlag),
 ) int32 {
 	return teamHighScoreWinner5099B0(teamHighScoreWinnerHooks5099B0[*Team]{
 		firstTeam: firstTeam,
@@ -70,10 +72,10 @@ func teamHighScoreWinnerNative5099B0(
 			return team.Score
 		},
 		setGameFlags: func(flags uint32) {
-			noxflags.SetGame(noxflags.GameFlag(flags))
+			setGameFlags(noxflags.GameFlag(flags))
 		},
 		hasGameFlags: func(flags uint32) bool {
-			return noxflags.HasGame(noxflags.GameFlag(flags))
+			return gameFlags().Has(noxflags.GameFlag(flags))
 		},
 		sendFlagBall:   sendFlagBall,
 		sendFlagWinner: sendFlagWinner,
@@ -83,10 +85,17 @@ func teamHighScoreWinnerNative5099B0(
 // TeamHighScoreWinner5099B0 binds GAME.EXE 005099B0 to native Team pointers
 // and emits the winner packet without passing a Team address through C int.
 func (s *Server) TeamHighScoreWinner5099B0() int32 {
+	return s.TeamHighScoreWinnerWithGameFlags5099B0(noxflags.GetGame, noxflags.SetGame)
+}
+
+// TeamHighScoreWinnerWithGameFlags5099B0 reads mode after setting round ended.
+func (s *Server) TeamHighScoreWinnerWithGameFlags5099B0(gameFlags func() noxflags.GameFlag, setGameFlags func(noxflags.GameFlag)) int32 {
 	return teamHighScoreWinnerNative5099B0(
 		s.Teams.First,
 		s.Teams.Next,
 		s.sendFlagBallTimeLimitWinner_5099B0,
 		s.SendFlagWinner_4D8C80,
+		gameFlags,
+		setGameFlags,
 	)
 }

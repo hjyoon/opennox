@@ -15,6 +15,51 @@ const mapHazardTypeIndicesOffset_81B1B0 = 2386972 // GAME.EXE 0051877D stores th
 
 func CheckMatchTimeLimit_5096F0() { handleMatchTimerExpiryCall_5096F0() }
 
+// MatchTimerExpiredInWorld_40A1A0 reads the deadline after sampling the clock.
+// GAME.EXE 0040A1A0 requires an enabled timer and a strict unsigned comparison.
+func MatchTimerExpiredInWorld_40A1A0(outer Server, ticks func() uint64) int {
+	world := outer.S()
+	flags := GameFlagsInWorld_40A5B0(world)
+	return bool2int((GameModeTimeLimitMinutesInWorld_40A180(world, flags) != 0 || outer.MatchCountdownOverrideActive_40A300()) &&
+		world.MatchTimer.Enabled_588234 != 0 && ticks() > world.MatchTimer.DeadlineMillis())
+}
+
+// CheckMatchTimeLimitInWorld_5096F0 resolves competitive timers in their world.
+// The active application owns Quest's exit map and progression services.
+func CheckMatchTimeLimitInWorld_5096F0(outer Server) {
+	world := outer.S()
+	if usesSharedMapState(world) {
+		CheckMatchTimeLimit_5096F0()
+		return
+	}
+	gameFlags := func() noxflags.GameFlag { return GameFlagsInWorld_40A5B0(world) }
+	if gameFlags().Has(noxflags.GameModeQuest) {
+		return
+	}
+	setGameFlags := func(flags noxflags.GameFlag) { SetGameFlagsInWorld_40A4D0(world, flags) }
+	winnerRuntime := deathmatchWinnerRuntime509x(world)
+	winnerRuntime.SetGameFlags = setGameFlags
+	world.HandleMatchTimerExpiry_5096F0(server.MatchTimerExpiryRuntime5096F0{
+		GameFlags:    gameFlags,
+		SetGameFlags: setGameFlags,
+		TimerExpired: func() int32 {
+			expired := MatchTimerExpiredInWorld_40A1A0(outer, PlatformTicks)
+			return int32(bool2int(expired != 0 && !gameFlags().Has(noxflags.GameModeQuest)))
+		},
+		CountdownOverrideActive: func() int32 {
+			return int32(bool2int(outer.MatchCountdownOverrideActive_40A300()))
+		},
+		ResolveTeamWinner: func() int32 {
+			return world.TeamHighScoreWinnerWithGameFlags5099B0(gameFlags, setGameFlags)
+		},
+		ResolveHighScoreWinner: func() int32 { return world.DeathmatchHighScoreWinner5098A0(winnerRuntime) },
+		ResolveLowScoreWinner:  func() int32 { return world.DeathmatchLowScoreWinner5095E0(winnerRuntime) },
+		DisableMatchTimer: func() int32 {
+			return setMatchTimerEnabledInWorld_40A1F0(world, false, 0)
+		},
+	})
+}
+
 func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
 	return int(countNonEliminatedNative40A830(team))
 }

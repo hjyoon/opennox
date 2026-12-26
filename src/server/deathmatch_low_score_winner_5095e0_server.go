@@ -6,6 +6,7 @@ import noxflags "github.com/opennox/opennox/v1/common/flags"
 // services still owned by legacy. All candidate traversal and score/status
 // loads use native-width server layouts.
 type DeathmatchLowScoreWinnerRuntime5095E0 struct {
+	SetGameFlags     func(noxflags.GameFlag)
 	SendTeamWinner   func(*Team, uint8) int32
 	SendPlayerWinner func(*Object, uint8) int32
 }
@@ -17,6 +18,10 @@ func deathmatchLowScoreWinnerNative5095E0(
 	nextPlayer func(*Object) *Object,
 	runtime DeathmatchLowScoreWinnerRuntime5095E0,
 ) int32 {
+	setGameFlags := runtime.SetGameFlags
+	if setGameFlags == nil {
+		setGameFlags = noxflags.SetGame
+	}
 	return deathmatchLowScoreWinner5095E0(
 		deathmatchLowScoreWinnerHooks5095E0[*Team, *Object, *PlayerUpdateData, *Player]{
 			firstTeam: firstTeam,
@@ -42,7 +47,7 @@ func deathmatchLowScoreWinnerNative5095E0(
 			},
 			nextPlayer: nextPlayer,
 			setGameFlags: func(flags uint32) {
-				noxflags.SetGame(noxflags.GameFlag(flags))
+				setGameFlags(noxflags.GameFlag(flags))
 			},
 			sendTeamWinner:   runtime.SendTeamWinner,
 			sendPlayerWinner: runtime.SendPlayerWinner,

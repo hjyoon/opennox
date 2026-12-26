@@ -57,9 +57,7 @@ func isGamePaused_413A50() bool {
 
 // GAME.EXE 0040A1A0 (PE32 file offset 0xA1A0) expires the enabled timer after its deadline.
 func matchTimerExpired_40A1A0() int {
-	return bool2int((legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0 || noxServer.MatchCountdownOverrideActive_40A300()) &&
-		noxServer.MatchTimer.Enabled_588234 != 0 &&
-		platformTicks() > noxServer.MatchTimer.DeadlineMillis())
+	return legacy.MatchTimerExpiredInWorld_40A1A0(noxServer, platformTicks)
 }
 
 func init() {
@@ -273,20 +271,17 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 		s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
 		legacy.AttemptWOLReconnect_41E390()
 	}
-	legacy.CheckMatchTimeLimit_5096F0()
-	if noxflags.HasGame(noxflags.GameRoundEnded) {
-		if s != noxServer {
-			s.updateOnlineMatchRules_4D2DD4()
-			s.updateMatchLatencyAndChat_4D2F32(nowMillis)
-		}
+	legacy.CheckMatchTimeLimitInWorld_5096F0(s)
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) {
 		return
 	}
+	activeRoundEnded := s != noxServer && noxflags.HasGame(noxflags.GameRoundEnded)
 	s.updateOnlineMatchRules_4D2DD4()
-	if noxflags.HasGame(noxflags.GameModeElimination) {
+	if !activeRoundEnded && noxflags.HasGame(noxflags.GameModeElimination) {
 		s.updateEliminationMatch_4D2E28()
 	}
 	s.updateMatchLatencyAndChat_4D2F32(nowMillis)
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if s == noxServer && noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.RecoverQuestObservers_4D7150()
 		legacy.ProcessQuestExitTimeout_4D71F0()
 		legacy.Nox_server_checkWarpGate_4D7600()
@@ -300,12 +295,10 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 func (s *Server) updateOnlineMatchRules_4D2DD4() {
 	world := s.Server
 	gameFlags := func() noxflags.GameFlag { return legacy.GameFlagsInWorld_40A5B0(world) }
-	active := s == noxServer
-	flags := gameFlags()
-	if !flags.Has(noxflags.GameOnline) || !active && flags.Has(noxflags.GameRoundEnded) {
+	if !gameFlags().Has(noxflags.GameOnline) {
 		return
 	}
-	if active {
+	if s == noxServer {
 		legacy.ProcessBanExpirations_416720()
 	}
 	if !gameFlags().Has(noxflags.GameModeChat) &&

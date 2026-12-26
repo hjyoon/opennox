@@ -10,6 +10,8 @@ import (
 // MatchTimerExpiryRuntime5096F0 supplies state still owned by the outer game
 // and the retained timer subsystem. Winner callbacks stay native-width.
 type MatchTimerExpiryRuntime5096F0 struct {
+	GameFlags               func() noxflags.GameFlag
+	SetGameFlags            func(noxflags.GameFlag)
 	TimerExpired            func() int32
 	SwitchToNextMap         func()
 	PrintAutoExit           func()
@@ -31,10 +33,18 @@ func (s *Server) handleMatchTimerExpiryNative_5096F0(
 	runtime MatchTimerExpiryRuntime5096F0,
 	deps matchTimerExpiryNativeDeps5096F0,
 ) int32 {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
+	setGameFlags := runtime.SetGameFlags
+	if setGameFlags == nil {
+		setGameFlags = noxflags.SetGame
+	}
 	return handleMatchTimerExpiry_5096F0(matchTimerExpiryHooks5096F0[*Object, *PlayerUpdateData, *Player]{
 		timerExpired: runtime.TimerExpired,
 		hasGameFlags: func(flags uint32) bool {
-			return noxflags.HasGame(noxflags.GameFlag(flags))
+			return gameFlags().Has(noxflags.GameFlag(flags))
 		},
 		switchToNextMap: runtime.SwitchToNextMap,
 		printAutoExit:   runtime.PrintAutoExit,
@@ -60,7 +70,7 @@ func (s *Server) handleMatchTimerExpiryNative_5096F0(
 		resolveHighScoreWinner:  runtime.ResolveHighScoreWinner,
 		resolveLowScoreWinner:   runtime.ResolveLowScoreWinner,
 		setGameFlags: func(flags uint32) {
-			noxflags.SetGame(noxflags.GameFlag(flags))
+			setGameFlags(noxflags.GameFlag(flags))
 		},
 		loadViewCenterX: func(player *Player) float32 {
 			return player.ViewCenterPos.X

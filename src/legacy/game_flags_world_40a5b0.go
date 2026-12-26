@@ -19,7 +19,11 @@ func SetGameFlagsInWorld_40A4D0(world *server.Server, mask noxflags.GameFlag) {
 		noxflags.SetGame(mask)
 		return
 	}
-	world.GameFlags.Set_40A4D0(mask, serverRuleDirtyWordInWorld_5D5360(world))
+	if world.GameFlags.Set_40A4D0(mask, serverRuleDirtyWordInWorld_5D5360(world)) &&
+		mask.Has(noxflags.GameSuddenDeath) && world.GameFlags.Flags_5D53A4.Has(noxflags.GameHost) {
+		// GAME.EXE 0040A52B broadcasts this notice before the sudden death effects.
+		world.NetPrintLineToAll("Settings.c:SuddenDeathStart")
+	}
 }
 
 // UnsetGameFlagsInWorld_40A540 also clears the world's countdown override when requested.

@@ -53,7 +53,8 @@ func (s *Server) maybeStartEliminationCountdown_4D2EA3() {
 // Both original branches store the balance value as binary32 before the
 // signed DWORD conversion at 00419A70. The store is at PE32 0x0D2F1E.
 func (s *Server) startEliminationCountdown_4D2F19() {
-	seconds := server.EliminationCountdownSeconds(s.Balance.Float("SuddenDeathCountdown"))
+	flags := legacy.GameFlagsInWorld_40A5B0(s.Server)
+	seconds := server.EliminationCountdownSeconds(s.Balance.FloatForGameFlags("SuddenDeathCountdown", flags))
 	s.StartMatchCountdownOverride_40A2A0(seconds, "Settings.c:SuddenDeathImminent")
 }
 

@@ -32,16 +32,24 @@ func (s *serverBalance) Read() error {
 }
 
 func (s *serverBalance) Tag() balance.Tag {
+	return balanceTag_419BAF(noxflags.GetGame())
+}
+
+func balanceTag_419BAF(flags noxflags.GameFlag) balance.Tag {
 	// Original 419BAF-419BD1 selects SOLO for either Coop or flag 22.
-	if noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameMapEditor) {
+	if flags.Has(noxflags.GameModeCoop | noxflags.GameMapEditor) {
 		return balance.TagSolo
 	}
 	return balance.TagArena
 }
 
 func (s *serverBalance) Float(key string) float64 {
-	tag := s.Tag()
-	return s.file.FloatDef(tag, key, 0)
+	return s.FloatForGameFlags(key, noxflags.GetGame())
+}
+
+// FloatForGameFlags reads the value using the game's own balance mode.
+func (s *serverBalance) FloatForGameFlags(key string, flags noxflags.GameFlag) float64 {
+	return s.file.FloatDef(balanceTag_419BAF(flags), key, 0)
 }
 
 // Float32 returns a balance value as stored by the original gameplay FSTP.

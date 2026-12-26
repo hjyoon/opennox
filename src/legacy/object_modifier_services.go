@@ -10,6 +10,10 @@ import (
 )
 
 func setObjectModifierAttrs4E4990(obj *server.Object, attrs *server.ModifierInitData) uintptr {
+	return setObjectModifierAttrsInWorld4E4990(nil, obj, attrs)
+}
+
+func setObjectModifierAttrsInWorld4E4990(world *server.Server, obj *server.Object, attrs *server.ModifierInitData) uintptr {
 	forced := obj.Class().Has(object.ClassWand) && uint32(obj.SubClass())&0x047f0000 != 0
 	if !forced {
 		var hasModifiers bool
@@ -23,13 +27,20 @@ func setObjectModifierAttrs4E4990(obj *server.Object, attrs *server.ModifierInit
 			return uintptr(unsafe.Pointer(&attrs.TrailingWord))
 		}
 	}
-	cache := memmap.PtrUint32(0x5D4594, 1564960)
-	if *cache == 0 {
-		*cache = uint32(GetServer().S().Types.IndByID("TeamBase"))
-	}
-	teamBase := *cache
+	teamBase := modifierTeamBaseTypeInWorld_7526B4(world)
 	if !obj.SetModifierAttrs(attrs, teamBase) {
 		return uintptr(teamBase)
 	}
 	return uintptr(objectSyncFieldsEnd4E4500(obj))
+}
+
+func modifierTeamBaseTypeInWorld_7526B4(world *server.Server) uint32 {
+	if !usesSharedMapState(world) {
+		return world.Types.ModifierTeamBaseType_7526B4()
+	}
+	cache := memmap.PtrUint32(0x5D4594, 0x7526B4-0x5D4594)
+	if *cache == 0 {
+		*cache = uint32(GetServer().S().Types.IndByID("TeamBase"))
+	}
+	return *cache
 }

@@ -13,11 +13,11 @@ type respawnAllocatorRuntime4ECA60 struct {
 }
 
 func respawnAllocatorLoad4ECA60() unsafe.Pointer {
-	return itemRespawnStorage.allocator
+	return activeItemRespawns().allocator_7532A8
 }
 
 func respawnAllocatorStore4ECA60(value unsafe.Pointer) {
-	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.allocator), value)
+	activeItemRespawns().allocator_7532A8 = value
 }
 
 func respawnAllocatorNative4ECA60(runtime respawnAllocatorRuntime4ECA60) int {
@@ -37,10 +37,16 @@ func respawnAllocatorNative4ECA60(runtime respawnAllocatorRuntime4ECA60) int {
 // Nox_xxx_allocItemRespawnArray_4ECA60 creates the native-width respawn
 // allocation class and stores its opaque handle in the legacy pointer global.
 func Nox_xxx_allocItemRespawnArray_4ECA60() int {
+	return activeItemRespawns().Init_4ECA60()
+}
+
+func (registry *ItemRespawnRegistry) Init_4ECA60() int {
 	return respawnAllocatorNative4ECA60(respawnAllocatorRuntime4ECA60{
 		NewClass: func(name string, recordSize uintptr, capacity int) unsafe.Pointer {
 			return alloc.NewClass(name, recordSize, capacity).UPtr()
 		},
-		StoreAllocator: respawnAllocatorStore4ECA60,
+		StoreAllocator: func(allocator unsafe.Pointer) {
+			registry.allocator_7532A8 = allocator
+		},
 	})
 }

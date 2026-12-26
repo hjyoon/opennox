@@ -132,16 +132,24 @@ func MarkWorldObjectsForPlayerSync_4DE410(recipientIndex ntype.PlayerInd) {
 // cleanup. A map loaded while Quest is still active can contain crowns with
 // no respawn records.
 func RemoveItemRespawnRecord_4EC6A0(worldObject *server.Object) {
-	if loadItemRespawnHead_7532AC() != nil {
-		removeItemRespawnRecordNative_4EC6A0(worldObject)
+	activeItemRespawns().Remove_4EC6A0(worldObject)
+}
+
+func (registry *ItemRespawnRegistry) Remove_4EC6A0(worldObject *server.Object) {
+	if registry.head_7532AC != nil {
+		registry.removeItemRespawnRecordNative_4EC6A0(worldObject)
 	}
 }
 
 func removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
+	activeItemRespawns().removeItemRespawnRecordNative_4EC6A0(worldObject)
+}
+
+func (registry *ItemRespawnRegistry) removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
 	server.RespawnRemove4EC6A0(worldObject, server.RespawnRemoveHooks4EC6A0[
 		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer,
 	]{
-		LoadHead: loadItemRespawnHead_7532AC,
+		LoadHead: func() *respawnRecord4EC5E0 { return registry.head_7532AC },
 		LoadObject: func(record *respawnRecord4EC5E0) *server.Object {
 			return record.Object
 		},
@@ -151,14 +159,14 @@ func removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
 		LoadPrev: func(record *respawnRecord4EC5E0) *respawnRecord4EC5E0 {
 			return record.Prev
 		},
-		StoreHead: storeItemRespawnHead_7532AC,
+		StoreHead: func(rec *respawnRecord4EC5E0) { registry.head_7532AC = rec },
 		StoreNext: func(record, nextRecord *respawnRecord4EC5E0) {
 			record.Next = nextRecord
 		},
 		StorePrev: func(record, previousRecord *respawnRecord4EC5E0) {
 			record.Prev = previousRecord
 		},
-		LoadAllocator: respawnAllocatorLoad4ECA60,
+		LoadAllocator: func() unsafe.Pointer { return registry.allocator_7532A8 },
 		FreeFirst: func(allocator unsafe.Pointer, record *respawnRecord4EC5E0) {
 			alloc.AsClass(allocator).FreeObjectFirst(unsafe.Pointer(record))
 		},
@@ -172,6 +180,7 @@ func RemoveMapCrowns_4CFC30() {
 
 func RemoveMapCrownsInServer_4CFC30(services Server) {
 	world := services.S()
+	respawns := itemRespawnsForServer(services)
 	cachedCrownTypeIndex := &world.Map.CrownTypeIndex_748318
 	if *cachedCrownTypeIndex == 0 {
 		*cachedCrownTypeIndex = uint32(world.Types.IndByID("Crown"))
@@ -180,7 +189,7 @@ func RemoveMapCrownsInServer_4CFC30(services Server) {
 		nextObject := worldObject.Next()
 		if uint32(worldObject.TypeInd) == *cachedCrownTypeIndex {
 			services.DelayedDelete(worldObject)
-			RemoveItemRespawnRecord_4EC6A0(worldObject)
+			respawns.Remove_4EC6A0(worldObject)
 		}
 		worldObject = nextObject
 	}

@@ -29,23 +29,29 @@ type respawnSchedulerRuntime4EC720 struct {
 }
 
 func respawnSchedulerLoadCrown4EC720() uint32 {
-	return uint32(legacyWords.respawnCrownType_7532B0)
+	return activeItemRespawns().crownType_7532B0
 }
 
 func respawnSchedulerStoreCrown4EC720(value uint32) {
-	legacyWords.respawnCrownType_7532B0 = legacyUint32(value)
+	activeItemRespawns().crownType_7532B0 = value
 }
 
 func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
+	activeItemRespawns().updateNative4EC720(runtime)
+}
+
+func (registry *ItemRespawnRegistry) updateNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 	server.RespawnScheduler4EC720(server.RespawnSchedulerHooks4EC720[
 		*server.Object, *respawnRecord4EC5E0, *server.AmmoUseData, *server.HealthData,
 	]{
-		LoadCrown:                respawnSchedulerLoadCrown4EC720,
-		LookupTypeByName:         runtime.LookupTypeByName,
-		StoreCrown:               respawnSchedulerStoreCrown4EC720,
-		GameFlagsCheck:           runtime.GameFlagsCheck,
-		LoadHead:                 loadItemRespawnHead_7532AC,
-		StoreRegistrationEnabled: storeItemRespawnRegistration_4EC5E0,
+		LoadCrown:        func() uint32 { return registry.crownType_7532B0 },
+		LookupTypeByName: runtime.LookupTypeByName,
+		StoreCrown:       func(value uint32) { registry.crownType_7532B0 = value },
+		GameFlagsCheck:   runtime.GameFlagsCheck,
+		LoadHead:         func() *respawnRecord4EC5E0 { return registry.head_7532AC },
+		StoreRegistrationEnabled: func(value uint32) {
+			registry.registrationEnabled_5B9190 = value
+		},
 		LoadPending: func(rec *respawnRecord4EC5E0) uint32 {
 			return rec.Pending
 		},
@@ -165,14 +171,22 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 
 // UpdateItemRespawns_4EC720 processes moved or destroyed items in the respawn list.
 func UpdateItemRespawns_4EC720() {
-	outer := GetServer()
+	UpdateItemRespawnsInServer_4EC720(GetServer())
+}
+
+// UpdateItemRespawnsInServer_4EC720 uses the owning world's clock and services.
+func UpdateItemRespawnsInServer_4EC720(outer Server) {
 	srv := outer.S()
-	respawnSchedulerNative4EC720(respawnSchedulerRuntime4EC720{
+	fps, frame := srv.TickRate, srv.Frame
+	if usesSharedMapState(srv) {
+		fps, frame = gameFPSHook, gameFrameHook
+	}
+	itemRespawnsForServer(outer).updateNative4EC720(respawnSchedulerRuntime4EC720{
 		LookupTypeByName: func(name string) uint32 {
 			return uint32(srv.Types.IndByID(name))
 		},
 		GameFlagsCheck: func(mask uint32) uint32 {
-			return uint32(bool2int(noxflags.HasGame(noxflags.GameFlag(mask))))
+			return uint32(bool2int(GameFlagsInWorld_40A5B0(srv).Has(noxflags.GameFlag(mask))))
 		},
 		UnitDefAllowed: func(typeInd uint32) bool {
 			return srv.Types.ByInd(int(typeInd)).Allowed()
@@ -181,13 +195,13 @@ func UpdateItemRespawns_4EC720() {
 			return srv.Objs.NewObject(srv.Types.ByInd(int(typeInd)))
 		},
 		SpecialModeCheck: func(mask uint32) uint32 {
-			if mask == 0x2000 && noxflags.HasGame(1056) {
+			if mask == 0x2000 && GameFlagsInWorld_40A5B0(srv).Has(noxflags.GameModeCTF|noxflags.GameModeElimination) {
 				return 1
 			}
-			return uint32(bool2int(mask&ServerRuleFlags_409E60() != 0))
+			return uint32(bool2int(mask&ServerRuleFlagsInWorld_409E60(srv) != 0))
 		},
-		FPS:   gameFPSHook,
-		Frame: gameFrameHook,
+		FPS:   fps,
+		Frame: frame,
 		PointFX: func(code uint32, pos types.Pointf) {
 			srv.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},
@@ -198,12 +212,14 @@ func UpdateItemRespawns_4EC720() {
 			srv.Audio.EventObj(sound.ID(code), obj, 0, 0)
 		},
 		MoveTo:           Nox_xxx_unitMove_4E7010,
-		WeaponEquipFlags: objectNPCWeaponEquipFlags,
+		WeaponEquipFlags: respawnWeaponEquipFlagsForWorld(srv),
 		SetHP:            Nox_xxx_unitSetHP_4E4560,
 		CreateAt: func(obj, owner *server.Object, pos types.Pointf) {
 			outer.CreateObjectAt(obj, owner, pos)
 		},
-		CopyModifierAttrs: Nox_xxx_modifSetItemAttrs_4E4990,
-		DelayedDelete:     outer.DelayedDelete,
+		CopyModifierAttrs: func(obj *server.Object, attrs *server.ModifierInitData) {
+			setObjectModifierAttrsInWorld4E4990(srv, obj, attrs)
+		},
+		DelayedDelete: outer.DelayedDelete,
 	})
 }

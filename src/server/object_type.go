@@ -58,6 +58,7 @@ type serverObjTypes struct {
 		mimic                          int
 		ball                           int
 		crown                          int
+		modifierTeamBaseType_7526B4    uint32 // GAME.EXE 004E4990 caches TeamBase for item modifiers.
 		observerGameBallType_752944    uint32 // 004E6166, 004E6246 and 004E68F8 initialize this shared observer cache.
 		observerCrownType_752948       uint32 // 004E68DD initializes the crown cache for entering observer mode.
 		spawnedGlyphType_752934        uint32 // 004E5F56 initializes the wizard cleanup cache. 004E5F7A reads it for each owned object.
@@ -285,6 +286,14 @@ func (s *serverObjTypes) CrownID() int {
 // CrownIDCached returns the current cache value without populating it.
 func (s *serverObjTypes) CrownIDCached() int {
 	return s.fast.crown
+}
+
+// ModifierTeamBaseType_7526B4 resolves the type excluded by item modifier application.
+func (s *serverObjTypes) ModifierTeamBaseType_7526B4() uint32 {
+	if s.fast.modifierTeamBaseType_7526B4 == 0 {
+		s.fast.modifierTeamBaseType_7526B4 = uint32(s.IndByID("TeamBase"))
+	}
+	return s.fast.modifierTeamBaseType_7526B4
 }
 
 // InitObserverGameBallType_752944 resolves the GameBall type used by observers.

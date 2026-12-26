@@ -134,6 +134,7 @@ type Server struct {
 	localHostInputBuffer           *netlist.PacketBuffer
 	frameClock                     gameFrameClock
 	ownedImportantPackets          legacy.ImportantPacketQueue
+	itemRespawnRegistry_7532AC     *legacy.ItemRespawnRegistry
 	serverProfileMillis_69A934     uint32
 	lastBandwidthLogAt             time.Duration
 	bandwidthLogHeaderWritten      bool
@@ -153,6 +154,9 @@ func (s *Server) Close() {
 	legacy.ReleaseMapgenScriptWorkspace_4D3C30(s.Server)
 	s.ownedImportantPackets.ReleaseOwned()
 	s.noxScript.objectCache_81B058.Release()
+	if s.itemRespawnRegistry_7532AC != nil {
+		s.itemRespawnRegistry_7532AC.Release()
+	}
 	s.Server.Close()
 }
 
@@ -163,6 +167,14 @@ func (s *Server) S() *server.Server {
 // ScriptObjectCache returns the cache shared by this VM and its legacy adapters.
 func (s *Server) ScriptObjectCache() *legacy.ScriptObjectCache {
 	return &s.noxScript.objectCache_81B058
+}
+
+// ItemRespawns returns the respawn registry used by this server and its legacy adapters.
+func (s *Server) ItemRespawns() *legacy.ItemRespawnRegistry {
+	if s.itemRespawnRegistry_7532AC == nil {
+		s.itemRespawnRegistry_7532AC = legacy.NewItemRespawnRegistry()
+	}
+	return s.itemRespawnRegistry_7532AC
 }
 
 func (s *Server) ImportantPackets() *legacy.ImportantPacketQueue {
@@ -344,7 +356,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 	s.NetXfer.Update(s.FrameTS())
 	if !noxflags.HasGame(noxflags.GamePause) {
 		s.updateWorldObjects_51B100()
-		legacy.UpdateItemRespawns_4EC720()
+		legacy.UpdateItemRespawnsInServer_4EC720(s)
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			s.S().MonsterSpawnTick50D890(server.MonsterSpawnDeleteRuntime50E210{
 				DelayedDelete: s.DelayedDelete,
@@ -700,7 +712,7 @@ func (s *Server) startServerSession_4D1660() error {
 		return errors.New("nox_xxx_allocSpellRelatedArrays_4FC9B0 failed")
 	}
 	s.MapGroups.Init()
-	if legacy.Nox_xxx_allocItemRespawnArray_4ECA60() == 0 {
+	if s.ItemRespawns().Init_4ECA60() == 0 {
 		return errors.New("nox_xxx_allocItemRespawnArray_4ECA60 failed")
 	}
 	if !s.S().TradeInit50E2A0() {
@@ -772,7 +784,7 @@ func (s *Server) closeServerSession_4D3200() {
 	s.AI.Paths.Free()
 	s.Map.Free()
 	s.Audio.Free()
-	legacy.FreeItemRespawnAllocator_4ECA90()
+	s.ItemRespawns().Free_4ECA90()
 	legacy.FreeVotePool_506720()
 	s.S().MonsterSpawnFree50D820()
 	s.S().TradeFree50E300()
@@ -1305,7 +1317,7 @@ func (s *Server) clearDepartingMapServices_4D14DD() {
 	s.MapGroups.Reset()
 	s.SentryGlobeReset510E50()
 	legacy.ResetScavengerTreasureGoal_4D1610()
-	legacy.ResetItemRespawnRegistry_4EC5B0()
+	s.ItemRespawns().Reset_4EC5B0()
 	s.S().TradeReset50E360()
 	s.S().MonsterSpawnReset50D7E0()
 	s.ImportantPackets().PurgeObjectPackets_4E4F80()

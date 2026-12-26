@@ -3,25 +3,44 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-var itemRespawnStorage, _ = alloc.New(struct {
-	head      *respawnRecord4EC5E0 // PE32 007532AC. Updated at 004EC68D.
-	allocator unsafe.Pointer       // PE32 007532A8. Allocator handle stored at 004ECA7B.
-}{})
+// ItemRespawnRegistry owns a world's records and the corresponding PE32 state.
+type ItemRespawnRegistry struct {
+	head_7532AC                *respawnRecord4EC5E0
+	allocator_7532A8           unsafe.Pointer
+	registrationEnabled_5B9190 uint32
+	crownType_7532B0           uint32
+}
+
+func NewItemRespawnRegistry() *ItemRespawnRegistry {
+	return &ItemRespawnRegistry{registrationEnabled_5B9190: 1}
+}
+
+var unboundItemRespawns = NewItemRespawnRegistry()
+
+func itemRespawnsForServer(s Server) *ItemRespawnRegistry {
+	if owner, ok := s.(interface{ ItemRespawns() *ItemRespawnRegistry }); ok {
+		return owner.ItemRespawns()
+	}
+	return unboundItemRespawns
+}
+
+func activeItemRespawns() *ItemRespawnRegistry {
+	if GetServer == nil {
+		return unboundItemRespawns
+	}
+	return itemRespawnsForServer(GetServer())
+}
 
 func loadItemRespawnHead_7532AC() *respawnRecord4EC5E0 {
-	return itemRespawnStorage.head
+	return activeItemRespawns().head_7532AC
 }
 
 func storeItemRespawnHead_7532AC(headRecord *respawnRecord4EC5E0) {
-	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.head), unsafe.Pointer(headRecord))
+	activeItemRespawns().head_7532AC = headRecord
 }
-
-// GAME.EXE 004EC5E0 reads the registration gate before allocating a record.
-var itemRespawnRegistrationEnabled_5B9190 uint32 = 1
 
 func Nox_xxx_unitSetDecayTime_511660(obj *server.Object, delayFrames int) {
 	GetServer().S().DecaySetTime511660(obj, uint32(delayFrames))

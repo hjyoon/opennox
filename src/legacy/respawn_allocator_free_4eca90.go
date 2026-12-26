@@ -21,10 +21,20 @@ func respawnAllocatorFreeNative4ECA90(runtime respawnAllocatorFreeRuntime4ECA90)
 
 // FreeItemRespawnAllocator_4ECA90 releases the allocator during server shutdown.
 func FreeItemRespawnAllocator_4ECA90() {
+	activeItemRespawns().Free_4ECA90()
+}
+
+func (registry *ItemRespawnRegistry) Free_4ECA90() {
 	respawnAllocatorFreeNative4ECA90(respawnAllocatorFreeRuntime4ECA90{
-		LoadAllocator: respawnAllocatorLoad4ECA60,
+		LoadAllocator: func() unsafe.Pointer { return registry.allocator_7532A8 },
 		FreeClass: func(allocator unsafe.Pointer) {
 			alloc.AsClass(allocator).Free()
 		},
 	})
+}
+
+// Release frees the records and forgets the allocator when its world closes.
+func (registry *ItemRespawnRegistry) Release() {
+	registry.Free_4ECA90()
+	*registry = ItemRespawnRegistry{registrationEnabled_5B9190: 1}
 }

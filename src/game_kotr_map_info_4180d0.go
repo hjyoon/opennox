@@ -15,7 +15,7 @@ func (s *Server) MapInfoSetKotr4180D0() int {
 		legacy.GameplayFlagsInWorld_417D90(srv).Has(noxflags.GameplayUseTeams),
 		server.KOTRMapSetupRuntime4180D0{
 			DelayedDelete: s.DelayedDelete,
-			RespawnRemove: legacy.RemoveItemRespawnRecord_4EC6A0,
+			RespawnRemove: s.ItemRespawns().Remove_4EC6A0,
 			MarkMinimapForAll: func(obj *server.Object) {
 				for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
 					srv.Players.MarkMinimapObject_417190(player.PlayerIndex(), obj, 1)

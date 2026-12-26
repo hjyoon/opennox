@@ -176,8 +176,8 @@ func (s *Server) ObjectsAddPending() {
 				pendingObject.ObjFlags &^= object.FlagShadow
 				legacy.AddObjectShadow_4DA9A0(pendingObject)
 			}
-			if pendingObject.Flags().Has(object.FlagRespawn) && !noxflags.HasGame(noxflags.GameModeQuest) {
-				legacy.Nox_xxx_respawnAdd_4EC5E0(pendingObject)
+			if pendingObject.Flags().Has(object.FlagRespawn) && !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
+				legacy.RegisterItemRespawnInServer_4EC5E0(s, pendingObject)
 			}
 			velocity := pendingObject.HorizontalVelocity
 			// The x87 C3 test at 004DACC6 groups unordered comparisons with equality.

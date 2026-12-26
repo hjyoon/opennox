@@ -68,7 +68,6 @@ var legacyWords = struct {
 	questObserverRecoveryAfterFrame_750444    legacyUint32 // GAME.EXE 004D7144 sets the earliest recovery frame checked by 004D7150.
 	joinInventoryFlagTypeID_752020            legacyUint32 // GAME.EXE 004DDE35 (PE32 file offset 0xDDE35) caches the Flag object type ID.
 
-	respawnCrownType_7532B0              legacyUint32 // GAME.EXE 004EC73A caches the Crown type for item respawn.
 	spellGestureQueueHeadPE32_75391C     legacyUint32 // PE32 gesture list head cleared by GAME.EXE 004FCADC.
 	moverTypeIndex_81B128                legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
 	coopPickupCount_81B134               legacyInt32  // GAME.EXE 00513AD3 counts co-op pickups in the current frame.

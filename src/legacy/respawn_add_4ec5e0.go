@@ -9,21 +9,37 @@ import (
 )
 
 func loadItemRespawnRegistration_4EC5E0() uint32 {
-	return itemRespawnRegistrationEnabled_5B9190
+	return activeItemRespawns().registrationEnabled_5B9190
 }
 
 func storeItemRespawnRegistration_4EC5E0(value uint32) {
-	itemRespawnRegistrationEnabled_5B9190 = value
+	activeItemRespawns().registrationEnabled_5B9190 = value
 }
 
 // Nox_xxx_respawnAdd_4EC5E0 restores GAME.EXE 004EC5E0 while retaining the
 // native list representation consumed by the adjacent legacy routines.
 func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
+	activeItemRespawns().add_4EC5E0(obj, objectNPCWeaponEquipFlags)
+}
+
+// RegisterItemRespawnInServer_4EC5E0 uses the map's allocation pool and weapon definitions.
+func RegisterItemRespawnInServer_4EC5E0(s Server, obj *server.Object) {
+	itemRespawnsForServer(s).add_4EC5E0(obj, respawnWeaponEquipFlagsForWorld(s.S()))
+}
+
+func respawnWeaponEquipFlagsForWorld(world *server.Server) func(*server.Object) uint32 {
+	if usesSharedMapState(world) {
+		return objectNPCWeaponEquipFlags
+	}
+	return world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820
+}
+
+func (registry *ItemRespawnRegistry) add_4EC5E0(obj *server.Object, weaponEquipFlags func(*server.Object) uint32) {
 	server.RespawnAdd4EC5E0(obj, server.RespawnAddHooks4EC5E0[
 		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, *server.AmmoUseData,
 	]{
-		LoadRegistrationEnabled: loadItemRespawnRegistration_4EC5E0,
-		LoadAllocator:           respawnAllocatorLoad4ECA60,
+		LoadRegistrationEnabled: func() uint32 { return registry.registrationEnabled_5B9190 },
+		LoadAllocator:           func() unsafe.Pointer { return registry.allocator_7532A8 },
 		AllocZero: func(allocator unsafe.Pointer) *respawnRecord4EC5E0 {
 			return (*respawnRecord4EC5E0)(alloc.AsClass(allocator).NewObject())
 		},
@@ -64,7 +80,7 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 			}
 			rec.Attrs.TrailingWord = src.TrailingWord
 		},
-		WeaponEquipFlags: objectNPCWeaponEquipFlags,
+		WeaponEquipFlags: weaponEquipFlags,
 		LoadAmmoData: func(obj *server.Object) *server.AmmoUseData {
 			return obj.UseData.AsAmmo()
 		},
@@ -80,13 +96,13 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 		StoreAmmoCapacityOrReloadCount: func(rec *respawnRecord4EC5E0, value uint8) {
 			rec.AmmoCapacityOrReloadCount = value
 		},
-		LoadHead: loadItemRespawnHead_7532AC,
+		LoadHead: func() *respawnRecord4EC5E0 { return registry.head_7532AC },
 		StoreNext: func(rec *respawnRecord4EC5E0, next *respawnRecord4EC5E0) {
 			rec.Next = next
 		},
 		StorePrev: func(rec *respawnRecord4EC5E0, prev *respawnRecord4EC5E0) {
 			rec.Prev = prev
 		},
-		StoreHead: storeItemRespawnHead_7532AC,
+		StoreHead: func(rec *respawnRecord4EC5E0) { registry.head_7532AC = rec },
 	})
 }

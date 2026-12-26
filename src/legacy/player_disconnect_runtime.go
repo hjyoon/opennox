@@ -34,9 +34,7 @@ func ReleaseDisconnectedPlayerInWorld_4DE7C0(game Server, important *ImportantPa
 	important.ResetPlayerRate_4E4F40(index)
 	important.ResetPlayerCounter_4E4F30(index)
 	refreshWOLRulesAfterPlayerChange_4DE141(world)
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		resumeQuestAfterDisconnect4DE7C0(game, world)
-	}
+	resumeQuestAfterDisconnect4DE7C0(game, world)
 }
 
 func releaseDepartureResources_4DE7D0(departingPlayer *server.Player, playerIndex int32) {
@@ -99,6 +97,10 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 }
 
 func resumeQuestAfterDisconnect4DE7C0(game Server, world *server.Server) {
+	// Quest progression uses the active application's stage and next-map buffer.
+	if !usesSharedMapState(world) || !noxflags.HasGame(noxflags.GameModeQuest) {
+		return
+	}
 	switch {
 	case world.QuestAllPlayersExited4E9010() == 1:
 		game.SwitchMap(questTransitionMapName_4E8E50())

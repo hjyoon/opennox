@@ -83,7 +83,7 @@ func consoleMessage(c *console.Console, id strman.ID, args ...interface{}) {
 	c.Printf(console.ColorRed, format, args...)
 }
 
-func consoleSetName(_ context.Context, c *console.Console, args []string) bool {
+func consoleSetName(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) == 0 {
 		return false
 	}
@@ -96,7 +96,11 @@ func consoleSetName(_ context.Context, c *console.Console, args []string) bool {
 				bounded = bounded[:len(bounded)-1]
 			}
 		}
-		legacy.SetServerName_40A440(bounded)
+		if s := legacy.MapRuleConsoleServer(ctx); s != nil {
+			legacy.SetServerNameInWorld_40A440(s.S(), bounded)
+		} else {
+			legacy.SetServerName_40A440(bounded)
+		}
 		consoleMessage(c, "setgamename", name)
 	}
 	return true

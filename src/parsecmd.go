@@ -41,7 +41,7 @@ var (
 		{Token: "users", HelpID: "listusershelp", Flags: console.ClientServer, Func: consoleListUsers},
 	}}
 	noxCmdSet = &console.Command{Token: "set", HelpID: "sethelp", Flags: console.ClientServer, Sub: []*console.Command{
-		{Token: "cycle", HelpID: "setcyclehelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetCycle)},
+		{Token: "cycle", HelpID: "setcyclehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetCycleInServer)},
 		{Token: "frameratelimiter", HelpID: "setfrhelp", Flags: console.Server | console.Cheat, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if len(tokens) != 0 {
 				return false
@@ -49,7 +49,7 @@ var (
 			setEnableFrameLimit(true)
 			return true
 		}},
-		{Token: "lessons", HelpID: "setlessonshelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetLessons)},
+		{Token: "lessons", HelpID: "setlessonshelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetLessonsInServer)},
 		{Token: "monsters", HelpID: "setmnstrshelp", Flags: console.Server | console.Cheat, Func: consoleSetMonsters},
 		{Token: "name", HelpID: "setnamehelp", Flags: console.Server, Func: consoleSetName},
 		{Token: "netdebug", HelpID: "setnetdebughelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetNetDebug)},
@@ -64,7 +64,7 @@ var (
 			}
 			return true
 		}},
-		{Token: "players", HelpID: "setplayershelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetPlayers)},
+		{Token: "players", HelpID: "setplayershelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetPlayersInServer)},
 		{Token: "quality", HelpID: "setqualityhelp", Flags: console.ClientServer, Sub: []*console.Command{
 			{Token: "modem", HelpID: "setqualmodemhelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(4, true)},
 			{Token: "isdn", HelpID: "setqualisdnhelp", Flags: console.ClientServer, LegacyFunc: legacy.ConsoleSetConnectionQuality(3, true)},
@@ -82,7 +82,7 @@ var (
 		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
 		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetStaffs)},
 		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysop},
-		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetTime)},
+		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetTimeInServer)},
 		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetWeapons)},
 		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleTeam)},
 		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode)},

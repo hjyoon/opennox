@@ -323,12 +323,14 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 		return
 	}
 	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameSuddenDeath) || s.MatchCountdownOverrideActive_40A300() {
-		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
-		printCenteredMessage_445490(message)
+		if s == noxServer {
+			message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
+			printCenteredMessage_445490(message)
+		}
 		return
 	}
 	legacy.MarkServerSettingsDirtyInWorld_40A670(s.Server)
-	if nox_client_isConnected() {
+	if s == noxServer && nox_client_isConnected() {
 		if limitMinutes == 0 {
 			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
 			printCenteredMessage_445490(message)

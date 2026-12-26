@@ -241,7 +241,10 @@ func lastGameSettingsFrame_40A350() int32 {
 }
 
 func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {
-	world := activeGameSettingsWorld()
+	return setServerNameInWorld_40A440(activeGameSettingsWorld(), name)
+}
+
+func setServerNameInWorld_40A440(world *server.Server, name unsafe.Pointer) unsafe.Pointer {
 	storedName := unsafe.Pointer(serverNameBufferInWorld_5D4AC0(world))
 	if name == nil {
 		*(*byte)(storedName) = 0

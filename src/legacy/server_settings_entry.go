@@ -42,7 +42,11 @@ func CurrentMapName_409B40() string {
 }
 
 func SetServerName_40A440(name string) {
-	setServerName_40A440(unsafe.Pointer(alloc.InternCString(name)))
+	SetServerNameInWorld_40A440(activeGameSettingsWorld(), name)
+}
+
+func SetServerNameInWorld_40A440(world *server.Server, name string) {
+	setServerNameInWorld_40A440(world, unsafe.Pointer(alloc.InternCString(name)))
 }
 
 func ClearServerName_40A440() {

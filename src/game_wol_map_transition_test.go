@@ -217,6 +217,84 @@ func TestLoadedMapRefreshesAndCopiesTheOwnersSettings(t *testing.T) {
 	}
 }
 
+func TestLoadedMapConsoleMatchSettingsBelongToTheLoadingWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	oldServer, oldConsole, oldData := noxServer, noxConsole, datapath.Data()
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer, noxConsole = oldServer, oldConsole
+		datapath.SetData(oldData)
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	noxConsole, _ = consoleCommandTestConsole(t)
+	datapath.SetData(t.TempDir())
+	const name = "rulecfg"
+	writeCatalogTestMap(t, name, &maps.MapInfo{Format: 3, Flags: uint32(mapModeElimination)})
+	mapDir := datapath.Maps(name)
+	const rules = `[ELIMINATION]
+set time 260
+set lessons 65560
+set players 30
+set name "Second Host"
+set cycle off
+`
+	if err := os.WriteFile(filepath.Join(mapDir, "user.rul"), []byte(rules), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	active, loading := server.New(nil, nil, strman.New()), server.New(nil, nil, strman.New())
+	t.Cleanup(active.Close)
+	t.Cleanup(loading.Close)
+	noxServer = &Server{Server: active}
+	legacy.SetConnectionMode_43AF50(2)
+	active.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	loading.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeElimination
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	const arena, elimination = uint16(noxflags.GameModeArena), uint16(noxflags.GameModeElimination)
+	legacy.ActiveGameSettingsRecordInWorld_4165B0(active).GameFlags = arena
+	legacy.ActiveGameSettingsRecordInWorld_4165B0(loading).GameFlags = elimination
+	legacy.SelectMapFilenameInWorld_409D70(loading, name+maps.Ext)
+	legacy.SetServerName_40A440("First Host")
+	legacy.SetServerPlayerLimit_409F80(16)
+	legacy.SetMapCycleEnabledInWorld_4D0D90(active, 1)
+	legacy.SetMapCycleEnabledInWorld_4D0D90(loading, 1)
+	legacy.ClearServerSettingsDirty_40A690()
+
+	s := &Server{Server: loading}
+	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(mapDir, name+maps.Ext))
+
+	timeLimit := legacy.GameModeTimeLimitCellInWorld_5D5340(loading, int16(elimination))
+	scoreLimit := legacy.GameModeScoreLimitInWorld_40A020(loading, elimination)
+	if *timeLimit != 4 || scoreLimit != 24 || legacy.ServerPlayerLimitInWorld_409FA0(loading) != 30 ||
+		legacy.ServerNameInWorld_40A4C0(loading) != "Second Host" || legacy.MapCycleEnabledInWorld_4D0D70(loading) != 0 ||
+		loading.MatchTimer.DeadlineMillis() == 0 {
+		t.Errorf("loading world: time %d, score %d, limit %d, name %q, cycle %d, deadline %d",
+			*timeLimit, scoreLimit, legacy.ServerPlayerLimitInWorld_409FA0(loading), legacy.ServerNameInWorld_40A4C0(loading),
+			legacy.MapCycleEnabledInWorld_4D0D70(loading), loading.MatchTimer.DeadlineMillis())
+	}
+	if *legacy.GameModeTimeLimitCellInWorld_5D5340(active, int16(arena)) != 0 || legacy.GameModeScoreLimitInWorld_40A020(active, arena) != 0 ||
+		legacy.ServerPlayerLimit_409FA0() != 16 || legacy.ServerName_40A4C0() != "First Host" ||
+		legacy.MapCycleEnabled_4D0D70() != 1 || legacy.ServerSettingsDirty_40A680() != 0 || active.MatchTimer.DeadlineMillis() != 0 {
+		t.Error("user.rul updated settings in the active world")
+	}
+	live := legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsLiveRecordIndex)
+	if live.TimeLimitMinutes != 4 || live.ScoreLimit != 24 || loading.PublishedSettings_62F0D0().MaxPlayerCount != 30 {
+		t.Error("the loading world's updated match limits were not reflected in its settings")
+	}
+
+	const extremeLimits = "[ELIMINATION]\nset time 2147483648\nset lessons -2147483649\nset players 2147483648\n"
+	if err := os.WriteFile(filepath.Join(mapDir, "user.rul"), []byte(extremeLimits), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(mapDir, name+maps.Ext))
+	if *timeLimit != 255 || live.ScoreLimit != 0 || legacy.ServerPlayerLimitInWorld_409FA0(loading) != 999 {
+		t.Errorf("Win32 decimal saturation: time %d, score %d, players %d", *timeLimit, live.ScoreLimit,
+			legacy.ServerPlayerLimitInWorld_409FA0(loading))
+	}
+}
+
 func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 	core := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())
 	t.Cleanup(core.Close)

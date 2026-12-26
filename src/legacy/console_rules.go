@@ -20,9 +20,20 @@ type consoleCommand func(index, count int, token func(int) *uint16) bool
 // BindConsoleCommand preserves the legacy full token array and absolute indexes.
 func BindConsoleCommand(command consoleCommand) console.CommandLegacyFunc {
 	return func(_ context.Context, _ *console.Console, index int, tokens []string) bool {
-		return command(index, len(tokens), func(i int) *uint16 {
-			return &append(utf16.Encode([]rune(tokens[i])), 0)[0]
-		})
+		return command(index, len(tokens), consoleWideTokens(tokens))
+	}
+}
+
+// BindMapRuleConsoleCommand passes the server when a map rule invokes a command.
+func BindMapRuleConsoleCommand(command func(Server, int, int, func(int) *uint16) bool) console.CommandLegacyFunc {
+	return func(ctx context.Context, _ *console.Console, index int, tokens []string) bool {
+		return command(MapRuleConsoleServer(ctx), index, len(tokens), consoleWideTokens(tokens))
+	}
+}
+
+func consoleWideTokens(tokens []string) func(int) *uint16 {
+	return func(i int) *uint16 {
+		return &append(utf16.Encode([]rune(tokens[i])), 0)[0]
 	}
 }
 
@@ -33,6 +44,12 @@ func consoleCommandDecimal(token *uint16) int64 {
 	}
 	value, _, _ := scanLegacyLongWidth(token, 10, legacyLongPrefixes{}, bits)
 	return value
+}
+
+// consoleMatchLimitDecimal_56782E parses the signed 32-bit Win32 long used by match commands.
+func consoleMatchLimitDecimal_56782E(token *uint16) int32 {
+	value, _, _ := scanLegacyLongWidth(token, 10, legacyLongPrefixes{}, 32)
+	return int32(value)
 }
 
 const consoleCommandStringsFile = `C:\NoxPost\src\Client\System\parsecmd.c`
@@ -115,30 +132,45 @@ func ConsoleWindow(index, count int, token func(int) *uint16) bool {
 	return true
 }
 
-func consoleSettingsModeValue(settings unsafe.Pointer) int16 {
-	return int16((*server.GameSettingsRecord)(settings).GameFlags)
+func consoleSettingsWorld(s Server) *server.Server {
+	if s != nil {
+		return s.S()
+	}
+	return activeGameSettingsWorld()
 }
 
-func ConsoleSetTime(_, count int, token func(int) *uint16) bool {
+func ConsoleSetTime(index, count int, token func(int) *uint16) bool {
+	return ConsoleSetTimeInServer(nil, index, count, token)
+}
+
+func ConsoleSetTimeInServer(s Server, _, count int, token func(int) *uint16) bool {
 	if count != 3 {
 		return false
 	}
-	settings := activeGameSettingsRecord_4165B0()
+	settings := ActiveGameSettingsRecordInWorld_4165B0(consoleSettingsWorld(s))
 	if text := token(2); text != nil {
-		time := byte(consoleCommandDecimal(text))
-		GetServer().SetGameModeTimeLimitMinutes_40A040(int(consoleSettingsModeValue(settings)), int(time))
+		minutes := consoleMatchLimitDecimal_56782E(text)
+		if s == nil {
+			s = GetServer()
+		}
+		s.SetGameModeTimeLimitMinutes_40A040(int(settings.GameFlags), int(minutes))
 	}
 	return true
 }
 
-func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
+func ConsoleSetLessons(index, count int, token func(int) *uint16) bool {
+	return ConsoleSetLessonsInServer(nil, index, count, token)
+}
+
+func ConsoleSetLessonsInServer(s Server, _, count int, token func(int) *uint16) bool {
 	if count != 3 {
 		return false
 	}
 	text := token(2)
-	settings := activeGameSettingsRecord_4165B0()
+	world := consoleSettingsWorld(s)
+	settings := ActiveGameSettingsRecordInWorld_4165B0(world)
 	if text != nil {
-		setGameModeScoreLimit_409FB0(consoleSettingsModeValue(settings), uint16(consoleCommandDecimal(text)))
+		setGameModeScoreLimitInWorld_409FB0(world, int16(settings.GameFlags), uint16(consoleMatchLimitDecimal_56782E(text)))
 	}
 	return true
 }
@@ -155,7 +187,7 @@ func setGameModeScoreLimitInWorld_409FB0(world *server.Server, mode int16, limit
 	limit = min(999, limit)
 	*cell = limit
 	MarkServerSettingsDirtyInWorld_40A670(world)
-	if Nox_client_isConnected() {
+	if world == activeGameSettingsWorld() && Nox_client_isConnected() {
 		format := loadLocalizedString("parsecmd.c:lessonsset", `C:\NoxPost\src\Common\System\settings.c`)
 		centerConsoleNumber(format, int32(limit))
 	}
@@ -195,22 +227,30 @@ func ConsoleSetStaffs(index, count int, token func(int) *uint16) bool {
 	return count == 3 && setConsoleEquipmentRule(token(index), 16, "staffs")
 }
 
-func ConsoleSetPlayers(_, count int, token func(int) *uint16) bool {
+func ConsoleSetPlayers(index, count int, token func(int) *uint16) bool {
+	return ConsoleSetPlayersInServer(nil, index, count, token)
+}
+
+func ConsoleSetPlayersInServer(s Server, _, count int, token func(int) *uint16) bool {
 	if count != 3 {
 		return false
 	}
+	world := consoleSettingsWorld(s)
+	showLocalFeedback := s == nil || usesSharedMapState(world)
 	var limit int
 	if text := token(2); text != nil {
-		limit = min(999, max(0, int(int32(consoleCommandDecimal(text)))))
-		if ServerPlayerLimit_409FA0() == limit {
+		limit = min(999, max(0, int(consoleMatchLimitDecimal_56782E(text))))
+		if ServerPlayerLimitInWorld_409FA0(world) == limit {
 			return true
 		}
-		SetServerPlayerLimit_409F80(limit)
-		if accessListRefreshUI416720 != nil {
+		setServerPlayerLimitInWorld_409F80(world, int32(limit))
+		if showLocalFeedback && accessListRefreshUI416720 != nil {
 			accessListRefreshUI416720()
 		}
 	}
-	centerConsoleNumber(consoleCommandString("playersset"), int32(limit))
+	if showLocalFeedback {
+		centerConsoleNumber(consoleCommandString("playersset"), int32(limit))
+	}
 	return true
 }
 
@@ -220,20 +260,27 @@ func ConsoleUnavailable(_, _ int, _ func(int) *uint16) bool {
 }
 
 func ConsoleSetCycle(index, count int, token func(int) *uint16) bool {
+	return ConsoleSetCycleInServer(nil, index, count, token)
+}
+
+func ConsoleSetCycleInServer(s Server, index, count int, token func(int) *uint16) bool {
 	if count != 3 {
 		return false
 	}
+	world := consoleSettingsWorld(s)
 	switch strings.ToLower(alloc.GoString16(token(index))) {
 	case "on":
-		setMapCycleEnabled_4D0D90(1)
+		SetMapCycleEnabledInWorld_4D0D90(world, 1)
 		printConsoleCommand(consoleCommandString("MapCycleOn"))
 	case "off":
-		setMapCycleEnabled_4D0D90(0)
+		SetMapCycleEnabledInWorld_4D0D90(world, 0)
 		printConsoleCommand(consoleCommandString("MapCycleOff"))
 	default:
 		return false
 	}
-	RefreshServerGeneralOptions_4AD840()
+	if s == nil || usesSharedMapState(world) {
+		RefreshServerGeneralOptions_4AD840()
+	}
 	return true
 }
 

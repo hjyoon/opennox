@@ -34,6 +34,15 @@ func SetEliminationDeathStatusReported_40AA30(value int) int {
 }
 func SuddenDeathPlayerThreshold_40AA40() int { return int(suddenDeathPlayerThresholdNative_40AA40()) }
 func CountRoundParticipants_40A770() int     { return int(countRoundParticipantsNative_40A770()) }
+
+// CountRoundParticipantsInWorld_40A770 applies the original roster scan to one match.
+func CountRoundParticipantsInWorld_40A770(world *server.Server) int {
+	if world == nil || world == activeGameSettingsWorld() {
+		return CountRoundParticipants_40A770()
+	}
+	return int(countRoundParticipantsInWorld_40A770(world))
+}
+
 func SetLatencyCompensationReportPending_40A6A0(value int) {
 	setLatencyCompensationReportPendingNative_40A6A0(int32(value))
 }

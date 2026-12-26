@@ -32,8 +32,9 @@ func (s *Server) updateEliminationMatch_4D2E28() {
 // GAME.EXE 004D2EA3 and 004D8DF4 apply the same team and individual
 // countdown rules (PE32 0x0D2EA3 and 0x0D8DF4).
 func (s *Server) maybeStartEliminationCountdown_4D2EA3() {
-	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-		if legacy.CountRoundParticipants_40A770() < legacy.SuddenDeathPlayerThreshold_40AA40() {
+	world := s.Server
+	if !legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams) {
+		if legacy.CountRoundParticipantsInWorld_40A770(world) < legacy.SuddenDeathPlayerThreshold_40AA40() {
 			s.startEliminationCountdown_4D2F19()
 		}
 		return
@@ -42,7 +43,7 @@ func (s *Server) maybeStartEliminationCountdown_4D2EA3() {
 		return
 	}
 	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
-		if legacy.CountNonEliminatedPlayersInTeamInWorld_40A830(s.Server, team) == 1 {
+		if legacy.CountNonEliminatedPlayersInTeamInWorld_40A830(world, team) == 1 {
 			s.startEliminationCountdown_4D2F19()
 			return
 		}

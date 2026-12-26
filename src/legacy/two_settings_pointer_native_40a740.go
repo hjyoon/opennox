@@ -160,22 +160,22 @@ func twoSettingsPointerNativeReadEngine40A740(site uint32) uint32 {
 	return value
 }
 
-func twoSettingsPointerNativeService40A740(site uint32, arguments ...twoSettingsPointerNativeArg40A740) twoSettingsPointerNativeReply40A740 {
+func twoSettingsPointerNativeService40A740(world *server.Server, site uint32, arguments ...twoSettingsPointerNativeArg40A740) twoSettingsPointerNativeReply40A740 {
 	if observer := twoSettingsPointerNativeObserverCurrent40A740(); observer != nil && observer.Service != nil {
 		// Keep original cached/pushed arguments immutable to slice mutation.
 		if reply, handled := observer.Service(site, append([]twoSettingsPointerNativeArg40A740(nil), arguments...)); handled {
 			return reply
 		}
 	}
-	return twoSettingsPointerNativeServiceDefault40A740(site, arguments)
+	return twoSettingsPointerNativeServiceDefault40A740(world, site, arguments)
 }
 
 func privateChatTeamsEnabled_40A740() int32 {
 	// 0040A759 tests bit 15 of GameSettingsRecord.GameFlags at PE32 +0x34.
 	const settingsGameFlagsHighByte = 0x35
 	const privateTeamModeMask = 0x80
-	settings := twoSettingsPointerNativeService40A740(0x40A741).Pointer
-	chatMode := twoSettingsPointerNativeService40A740(0x40A74D, twoSettingsPointerNativeArg40A740{Word: uint32(noxflags.GameModeChat)}).Word
+	settings := twoSettingsPointerNativeService40A740(nil, 0x40A741).Pointer
+	chatMode := twoSettingsPointerNativeService40A740(nil, 0x40A74D, twoSettingsPointerNativeArg40A740{Word: uint32(noxflags.GameModeChat)}).Word
 	if chatMode != 0 && twoSettingsPointerNativeReadByte40A740(0x40A759, 0, settings, settingsGameFlagsHighByte)&privateTeamModeMask != 0 {
 		return 1
 	}
@@ -183,14 +183,21 @@ func privateChatTeamsEnabled_40A740() int32 {
 }
 
 func countRoundParticipantsNative_40A770() int32 {
+	return countRoundParticipantsInWorld_40A770(nil)
+}
+
+func countRoundParticipantsInWorld_40A770(world *server.Server) int32 {
+	service := func(site uint32, args ...twoSettingsPointerNativeArg40A740) twoSettingsPointerNativeReply40A740 {
+		return twoSettingsPointerNativeService40A740(world, site, args...)
+	}
 	var count uint32
-	teamMode := twoSettingsPointerNativeService40A740(0x40A778, twoSettingsPointerNativeArg40A740{Word: 4}).Word
+	teamMode := service(0x40A778, twoSettingsPointerNativeArg40A740{Word: 4}).Word
 	if teamMode != 0 {
-		team := twoSettingsPointerNativeService40A740(0x40A784).Pointer
+		team := service(0x40A784).Pointer
 		for team != nil {
 			// This is deliberately a fresh global scan for every team. The
 			// original does not inspect team membership or call TeamCompare.
-			unit := twoSettingsPointerNativeService40A740(0x40A79A).Pointer
+			unit := service(0x40A79A).Pointer
 			for unit != nil {
 				update := twoSettingsPointerNativeReadPointer40A740(0x40A7A3, 1, unit, unsafe.Offsetof(server.Object{}.UpdateData))
 				player := twoSettingsPointerNativeReadPointer40A740(0x40A7A9, 2, update, unsafe.Offsetof(server.PlayerUpdateData{}.Player))
@@ -202,13 +209,13 @@ func countRoundParticipantsNative_40A770() int32 {
 						break
 					}
 				}
-				unit = twoSettingsPointerNativeService40A740(0x40A7C9, twoSettingsPointerNativeArg40A740{Pointer: unit, IsPointer: true}).Pointer
+				unit = service(0x40A7C9, twoSettingsPointerNativeArg40A740{Pointer: unit, IsPointer: true}).Pointer
 			}
-			team = twoSettingsPointerNativeService40A740(0x40A7D9, twoSettingsPointerNativeArg40A740{Pointer: team, IsPointer: true}).Pointer
+			team = service(0x40A7D9, twoSettingsPointerNativeArg40A740{Pointer: team, IsPointer: true}).Pointer
 		}
 		return int32(count)
 	}
-	player := twoSettingsPointerNativeService40A740(0x40A7EE).Pointer
+	player := service(0x40A7EE).Pointer
 	for player != nil {
 		status := twoSettingsPointerNativeReadByte40A740(0x40A7FE, 3, player, unsafe.Offsetof(server.Player{}.StatusFlags))
 		if status&1 == 0 {
@@ -217,7 +224,7 @@ func countRoundParticipantsNative_40A770() int32 {
 				count++
 			}
 		}
-		player = twoSettingsPointerNativeService40A740(0x40A819, twoSettingsPointerNativeArg40A740{Pointer: player, IsPointer: true}).Pointer
+		player = service(0x40A819, twoSettingsPointerNativeArg40A740{Pointer: player, IsPointer: true}).Pointer
 	}
 	return int32(count)
 }

@@ -1128,6 +1128,7 @@ func (s *Server) prepareServerMapExit_4D1860() {
 // finishLoadedServerMap_4D1F94 clears the transition marks and initializes
 // objectives and timers for the loaded map. GAME.EXE PE32 file offset 0x0D1F94.
 func (s *Server) finishLoadedServerMap_4D1F94() {
+	active := s == noxServer
 	// 004D1F94 and 004D1FB7 clear the transition mark from both lists.
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		worldObject.ObjFlags &^= object.FlagMarked
@@ -1139,19 +1140,21 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 		legacy.GameplayFlagsInWorld_417D90(s.Server).Has(noxflags.GameplayUseTeams) {
 		legacy.AssignUnheldTeamCrownsInWorld_4D2160(s.Server)
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if active && noxflags.HasGame(noxflags.GameModeQuest) {
 		s.nox_server_questMapNextLevel()
 	}
 	s.finishCampaignMapLoad_4D2082()
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.SetQuestObserverRecoveryFrame_4D7140(s.Frame() + s.SecToFrames(1))
-	} else {
-		legacy.SetQuestObserverRecoveryFrame_4D7140(0)
+	if active {
+		var recoveryAfter uint32
+		if noxflags.HasGame(noxflags.GameModeQuest) {
+			recoveryAfter = s.Frame() + s.SecToFrames(1)
+		}
+		legacy.SetQuestObserverRecoveryFrame_4D7140(recoveryAfter)
 	}
 	s.ResetFrameClock_416D40()
 	legacy.ResetSuddenDeathInWorld_40A970(s.Server)
 	s.eliminationObserverRulesApplied_74E734 = false
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if active && noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.SetQuestExitCountdownStart_4D71E0(0)
 		if s.Doors.QuestSilverKeySharing_4D72C0() {
 			s.Doors.SetQuestSilverKeySharing_4D72B0(false)

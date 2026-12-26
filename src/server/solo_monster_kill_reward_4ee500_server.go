@@ -10,6 +10,7 @@ import (
 // line-message callback that preserves 004D9EB0's variadic formatting
 // boundary.
 type SoloMonsterKillRewardRuntime4EE500 struct {
+	GameFlags       func() noxflags.GameFlag
 	GiveXP          func(*Object, float32) float64
 	SendLineMessage func(*Object, string, uint32)
 }
@@ -58,9 +59,13 @@ func soloMonsterKillRewardServerDeps4EE500(
 	s *Server,
 	runtime SoloMonsterKillRewardRuntime4EE500,
 ) soloMonsterKillRewardNativeDeps4EE500 {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
 	return soloMonsterKillRewardNativeDeps4EE500{
 		gameFlag: func(flag uint32) int32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if gameFlags().Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0

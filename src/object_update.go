@@ -323,7 +323,7 @@ func drainPlayerHealthInSuddenDeath_4F9E70(unit *server.Object) {
 	health := unit.HealthData
 	if !unit.Flags().Has(object.FlagDead) && health != nil && health.Cur != 0 &&
 		world.Frame()%(lifetimeSeconds*world.TickRate()/uint32(health.Max)) == 0 {
-		legacy.ApplyDirectDamage_4EE5E0(unit, 1)
+		legacy.ApplySuddenDeathDamageInWorld_4F9EBA(world, unit)
 	}
 }
 

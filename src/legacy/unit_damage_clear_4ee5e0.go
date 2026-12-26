@@ -9,7 +9,10 @@ import (
 )
 
 func unitDamageClearRuntime4EE5E0() server.UnitDamageClearRuntime4EE5E0 {
-	srv := GetServer()
+	return unitDamageClearRuntimeForHost4EE5E0(GetServer())
+}
+
+func unitDamageClearRuntimeForHost4EE5E0(srv Server) server.UnitDamageClearRuntime4EE5E0 {
 	return server.UnitDamageClearRuntime4EE5E0{
 		BreakHarpoon:  Nox_xxx_harpoonBreakForPlr_537520,
 		SetHP:         Nox_xxx_unitSetHP_4E4560,
@@ -18,6 +21,26 @@ func unitDamageClearRuntime4EE5E0() server.UnitDamageClearRuntime4EE5E0 {
 		MonsterDie:    unitDamageClearMonsterDie4EE5E0,
 		DelayedDelete: srv.DelayedDelete,
 	}
+}
+
+// ApplySuddenDeathDamageInWorld_4F9EBA applies the original one-point hit
+// and keeps player buff and delayed-deletion effects with the match.
+func ApplySuddenDeathDamageInWorld_4F9EBA(world *server.Server, unit *server.Object) {
+	host := serverHostInWorld(world)
+	if host == nil || usesSharedMapState(world) {
+		unitDamageClearCall4EE5E0(unit, 1)
+		return
+	}
+	runtime := unitDamageClearRuntimeForHost4EE5E0(host)
+	runtime.BuffOff = func(target *server.Object, enchant server.EnchantID) {
+		world.SpellBuffOff4FF5B0(target, int32(enchant), spellBuffOffRuntime4FF5B0())
+	}
+	runtime.SoloReward = func(target *server.Object) {
+		reward := soloMonsterKillRewardRuntime4EE500()
+		reward.GameFlags = func() noxflags.GameFlag { return GameFlagsInWorld_40A5B0(world) }
+		world.SoloMonsterKillReward4EE500(target, reward)
+	}
+	world.UnitDamageClear4EE5E0(unit, 1, runtime)
 }
 
 func unitDamageClearCall4EE5E0(unit *server.Object, damage int32) {

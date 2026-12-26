@@ -139,6 +139,11 @@ func consoleSettingsWorld(s Server) *server.Server {
 	return activeGameSettingsWorld()
 }
 
+// MapRuleSettingsWorld resolves rule commands to the map's world or the active console world.
+func MapRuleSettingsWorld(ctx context.Context) *server.Server {
+	return consoleSettingsWorld(MapRuleConsoleServer(ctx))
+}
+
 func ConsoleSetTime(index, count int, token func(int) *uint16) bool {
 	return ConsoleSetTimeInServer(nil, index, count, token)
 }
@@ -200,19 +205,19 @@ func ConsoleReenter(_, _ int, _ func(int) *uint16) bool {
 	return true
 }
 
-func setConsoleEquipmentRule(token *uint16, bit int32, label string) bool {
+func setConsoleEquipmentRule(world *server.Server, token *uint16, bit int, label string) bool {
 	var state string
 	switch strings.ToLower(alloc.GoString16(token)) {
 	case "on":
-		enableServerRuleFlags_409E70(bit)
+		EnableServerRuleFlagsInWorld_409E70(world, bit)
 		state = "cmd_token:on"
 	case "off":
-		disableServerRuleFlags_409EC0(bit)
+		DisableServerRuleFlagsInWorld_409EC0(world, bit)
 		state = "cmd_token:off"
 	default:
 		return false
 	}
-	MarkServerSettingsDirty_40A670()
+	MarkServerSettingsDirtyInWorld_40A670(world)
 	value := consoleCommandString(state)
 	format := consoleCommandString(label)
 	printConsoleCommand(format, formatValue{text: unsafe.Pointer(value)})
@@ -220,11 +225,19 @@ func setConsoleEquipmentRule(token *uint16, bit int32, label string) bool {
 }
 
 func ConsoleSetWeapons(index, count int, token func(int) *uint16) bool {
-	return count == 3 && setConsoleEquipmentRule(token(index), 1, "weapons")
+	return ConsoleSetWeaponsInServer(nil, index, count, token)
+}
+
+func ConsoleSetWeaponsInServer(s Server, index, count int, token func(int) *uint16) bool {
+	return count == 3 && setConsoleEquipmentRule(consoleSettingsWorld(s), token(index), ServerRuleWeapons, "weapons")
 }
 
 func ConsoleSetStaffs(index, count int, token func(int) *uint16) bool {
-	return count == 3 && setConsoleEquipmentRule(token(index), 16, "staffs")
+	return ConsoleSetStaffsInServer(nil, index, count, token)
+}
+
+func ConsoleSetStaffsInServer(s Server, index, count int, token func(int) *uint16) bool {
+	return count == 3 && setConsoleEquipmentRule(consoleSettingsWorld(s), token(index), ServerRuleStaffs, "staffs")
 }
 
 func ConsoleSetPlayers(index, count int, token func(int) *uint16) bool {

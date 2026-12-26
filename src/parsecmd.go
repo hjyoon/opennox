@@ -80,10 +80,10 @@ var (
 		}},
 		{Token: "spell", HelpID: "setspellhelp", Flags: console.Server, Func: consoleSetSpell},
 		{Token: "spellpoints", HelpID: "setspellptshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleUnavailable)},
-		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetStaffs)},
+		{Token: "staffs", HelpID: "setstaffshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetStaffsInServer)},
 		{Token: "sysop", HelpID: "setsysophelp", Flags: console.Server, Func: consoleSetSysop},
 		{Token: "time", HelpID: "settimehelp", Flags: console.Server, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetTimeInServer)},
-		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleSetWeapons)},
+		{Token: "weapons", HelpID: "setweaponshelp", Flags: console.Server | console.Cheat, LegacyFunc: legacy.BindMapRuleConsoleCommand(legacy.ConsoleSetWeaponsInServer)},
 		{Token: "team", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleTeam)},
 		{Token: "mode", HelpID: "officialonly", Flags: console.Server | console.Cheat | console.FlagDedicated, Func: consoleDedicatedOnly(consoleSetMode)},
 	}}

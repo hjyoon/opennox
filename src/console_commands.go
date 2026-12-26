@@ -96,42 +96,39 @@ func consoleSetName(ctx context.Context, c *console.Console, args []string) bool
 				bounded = bounded[:len(bounded)-1]
 			}
 		}
-		if s := legacy.MapRuleConsoleServer(ctx); s != nil {
-			legacy.SetServerNameInWorld_40A440(s.S(), bounded)
-		} else {
-			legacy.SetServerName_40A440(bounded)
-		}
+		legacy.SetServerNameInWorld_40A440(legacy.MapRuleSettingsWorld(ctx), bounded)
 		consoleMessage(c, "setgamename", name)
 	}
 	return true
 }
 
-func consoleSetMonsters(_ context.Context, c *console.Console, args []string) bool {
+func consoleSetMonsters(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) < 1 || len(args) > 2 {
 		return false
 	}
-	mask, message, state := 4, strman.ID("monsters"), args[0]
+	world := legacy.MapRuleSettingsWorld(ctx)
+	mask, message, state := legacy.ServerRuleMonsters, strman.ID("monsters"), args[0]
 	respawn := strings.EqualFold(state, "respawn")
 	if respawn {
 		if len(args) != 2 {
 			return false
 		}
-		mask, message, state = 8, "monsterrespawn", args[1]
+		mask, message, state = legacy.ServerRuleMonsterRespawn, "monsterrespawn", args[1]
 	}
 	switch strings.ToLower(state) {
 	case "on":
-		legacy.EnableServerRuleFlags_409E70(mask)
+		legacy.EnableServerRuleFlagsInWorld_409E70(world, mask)
 	case "off":
 		if respawn {
-			// GAME.EXE 00442A9C also sets bit eight for respawn off.
-			legacy.EnableServerRuleFlags_409E70(mask)
+			// GAME.EXE 004429FC enables the respawn bit for "respawn off" too.
+			legacy.EnableServerRuleFlagsInWorld_409E70(world, mask)
 		} else {
-			legacy.DisableServerRuleFlags_409EC0(mask)
+			legacy.DisableServerRuleFlagsInWorld_409EC0(world, mask)
 		}
 	default:
 		return false
 	}
-	legacy.MarkServerSettingsDirty_40A670()
+	legacy.MarkServerSettingsDirtyInWorld_40A670(world)
 	consoleMessage(c, message, c.Strings().GetStringInFile(strman.ID("cmd_token:"+strings.ToLower(state)), "parsecmd.c"))
 	return true
 }
@@ -180,16 +177,27 @@ func consoleSetSpell(ctx context.Context, c *console.Console, args []string) boo
 	return true
 }
 
-func consoleSetMode(_ context.Context, _ *console.Console, args []string) bool {
-	if len(args) != 1 {
+func consoleSetMode(ctx context.Context, _ *console.Console, args []string) bool {
+	world := legacy.MapRuleSettingsWorld(ctx)
+	if len(args) != 1 || !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) {
 		return false
 	}
-	// The original table is seven (wchar pointer, uint16 flags) pairs. Keeping
-	// these values outside the PE32 blob prevents pointers overwriting flags.
-	for name, flags := range map[string]uint16{"Arena": 0x100, "Elimination": 0x400, "CTF": 0x20, "KOTR": 0x10, "Flagball": 0x40, "Chat": 0x4000, "Coop": 0x8000} {
-		if strings.EqualFold(args[0], name) {
-			settings := gameSettingsRecord_416590(1)
-			settings.GameFlags = settings.GameFlags&0xE80F | flags
+	// GAME.EXE 00440D0A reads the seven PE32 name and mode pairs at 0059E0C0.
+	for _, mode := range [...]struct {
+		name  string
+		flags noxflags.GameFlag
+	}{
+		{"Arena", noxflags.GameModeArena},
+		{"Elimination", noxflags.GameModeElimination},
+		{"CTF", noxflags.GameModeCTF},
+		{"KOTR", noxflags.GameModeKOTR},
+		{"Flagball", noxflags.GameModeFlagBall},
+		{"Individual", noxflags.GameIndividualLadder},
+		{"Clan", noxflags.GameClanLadder},
+	} {
+		if strings.EqualFold(args[0], mode.name) {
+			settings := legacy.GameSettingsRecordInWorld_416590(world, server.GameSettingsOptionsRecordIndex)
+			settings.GameFlags = settings.GameFlags&0xE80F | uint16(mode.flags)
 			break
 		}
 	}

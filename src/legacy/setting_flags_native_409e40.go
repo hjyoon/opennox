@@ -8,8 +8,12 @@ import (
 )
 
 const (
-	ServerRuleItemRespawn = 1 << 1
-	ServerRuleCamperAlarm = 1 << 13
+	ServerRuleWeapons        = 1 << 0
+	ServerRuleItemRespawn    = 1 << 1
+	ServerRuleMonsters       = 1 << 2
+	ServerRuleMonsterRespawn = 1 << 3
+	ServerRuleStaffs         = 1 << 4
+	ServerRuleCamperAlarm    = 1 << 13
 )
 
 const (
@@ -173,7 +177,14 @@ func enableServerRuleFlagsInWorld_409E70(world *server.Server, flagMask int32, s
 }
 
 func disableServerRuleFlags_409EC0(flagMask int32) int32 {
-	world := activeGameSettingsWorld()
+	return disableServerRuleFlagsInWorld_409EC0(activeGameSettingsWorld(), flagMask)
+}
+
+func DisableServerRuleFlagsInWorld_409EC0(world *server.Server, flagMask int) {
+	disableServerRuleFlagsInWorld_409EC0(world, int32(flagMask))
+}
+
+func disableServerRuleFlagsInWorld_409EC0(world *server.Server, flagMask int32) int32 {
 	mask := uint32(flagMask)
 	flags := settingFlagsNativeRead409E40(world, 0x409EC4, serverRuleFlagsCell_5D5330)
 	if mask&flags == 0 {

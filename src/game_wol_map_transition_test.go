@@ -295,6 +295,73 @@ set cycle off
 	}
 }
 
+func TestLoadedMapConsoleRuleFlagsBelongToTheLoadingWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	oldServer, oldConsole, oldData := noxServer, noxConsole, datapath.Data()
+	oldExec := legacy.ExecConsoleCmd
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		noxServer, noxConsole, legacy.ExecConsoleCmd = oldServer, oldConsole, oldExec
+		datapath.SetData(oldData)
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	noxConsole, _ = consoleCommandTestConsole(t)
+	noxflags.SetEngine(noxflags.EngineNoRendering)
+	datapath.SetData(t.TempDir())
+	const name = "rulebits"
+	writeCatalogTestMap(t, name, &maps.MapInfo{Format: 3, Flags: uint32(mapModeChat)})
+	mapDir := datapath.Maps(name)
+	const rules = `[COMMON]
+set monsters off
+set monsters respawn OFF
+set weapons on
+set staffs off
+set mode Elimination
+`
+	if err := os.WriteFile(filepath.Join(mapDir, "user.rul"), []byte(rules), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	active, loading := server.New(nil, nil, strman.New()), server.New(nil, nil, strman.New())
+	t.Cleanup(active.Close)
+	t.Cleanup(loading.Close)
+	noxServer = &Server{Server: active}
+	legacy.SetConnectionMode_43AF50(2)
+	const arena, elimination = uint16(noxflags.GameModeArena), uint16(noxflags.GameModeElimination)
+	const initialFlags = 4 | 16
+	for _, world := range []*server.Server{active, loading} {
+		world.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+		world.ServerRuleWords().Flags_5D5330 = initialFlags
+		legacy.GameSettingsRecordInWorld_416590(world, server.GameSettingsOptionsRecordIndex).GameFlags = arena
+	}
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	legacy.ClearServerSettingsDirty_40A690()
+	legacy.SelectMapFilenameInWorld_409D70(loading, name+maps.Ext)
+	var selectedMode uint16
+	legacy.ExecConsoleCmd = func(ctx context.Context, text string) bool {
+		ok := execConsoleCmd(ctx, text)
+		if text == "set mode Elimination" {
+			selectedMode = legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsOptionsRecordIndex).GameFlags
+		}
+		return ok
+	}
+
+	s := &Server{Server: loading}
+	s.applyLoadedServerMapRules_4CF8E0(filepath.Join(mapDir, name+maps.Ext))
+	if got := legacy.ServerRuleFlagsInWorld_409E60(loading); got != 1|8 {
+		t.Errorf("loading match rule flags = %#x, want %#x", got, 1|8)
+	}
+	if selectedMode != elimination ||
+		legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsOptionsRecordIndex).GameFlags&uint16(noxflags.GameModeMask) != elimination {
+		t.Errorf("map rules selected mode %#x in Chat, want %#x", selectedMode, elimination)
+	}
+	if legacy.ServerRuleFlagsInWorld_409E60(active) != initialFlags || legacy.ServerSettingsDirty_40A680() != 0 ||
+		legacy.GameSettingsRecordInWorld_416590(active, server.GameSettingsOptionsRecordIndex).GameFlags != arena {
+		t.Error("map rule commands modified the active world's rule flags or pending game mode")
+	}
+}
+
 func TestLoadedWOLMapPublishesRulesBeforeMapRuleFile(t *testing.T) {
 	core := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())
 	t.Cleanup(core.Close)

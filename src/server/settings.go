@@ -112,6 +112,7 @@ const publishedSettingsOffset_62F0D0 = 0x62F0D0 - 0x62F048
 
 // ClientGameSettingsState belongs to the world receiving the host's rules.
 type ClientGameSettingsState struct {
+	ProtocolVersion_5D532C   uint32
 	Acquired_62F18C          uint32
 	Changed_6F9814           uint32
 	NameNoticePending_6F9854 uint32

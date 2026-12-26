@@ -134,7 +134,6 @@ func init() {
 	legacy.Nox_server_questNextStageThreshold_4D74F0 = nox_server_questNextStageThreshold_4D74F0
 	legacy.SoloQuestSelectionWord_4D6F30 = soloQuestSelectionWord_4D6F30
 	legacy.Nox_netlist_addToMsgListSrv = nox_netlist_addToMsgListSrv
-	legacy.Nox_client_setVersion_409AE0 = nox_client_setVersion_409AE0
 	legacy.Nox_video_getCutSize_4766D0 = viewportCutPercent_4766D0
 	legacy.Nox_video_setCutSize_4766A0 = setViewportCutPercent_4766A0
 	legacy.Nox_video_setGammaSlider = nox_video_setGammaSlider

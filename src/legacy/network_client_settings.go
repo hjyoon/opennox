@@ -87,9 +87,7 @@ func applyGameSettings_48F2B7(world *server.Server, active bool, data []byte) {
 		noxflags.SetGame(gameFlags)
 	}
 	replaceServerRuleFlagsInWorld_409E40(world, int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
-	if active {
-		Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
-	}
+	SetClientProtocolVersionInWorld_409AE0(world, binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
 	setServerPlayerLimitInWorld_409F80(world, playerLimit)
 
 	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)

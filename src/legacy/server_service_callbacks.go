@@ -132,7 +132,6 @@ var (
 	Nox_xxx_gameSetAudioFadeoutMb_501AC0                  func(v int)
 	Nox_xxx_unitUpdateMonster_50A5C0                      func(monster *server.Object)
 	Nox_xxx_monsterCreateFn_54C480                        func(u *server.Object)
-	Nox_client_setVersion_409AE0                          func(v uint32)
 	ApplySavedWallDirections_5004D0                       func(world *server.Server)
 	ApplyMagicWallDirections_5004F0                       func(world *server.Server)
 	ClearMagicWallRecipientBits_4FF990                    func(recipientMask uint32)

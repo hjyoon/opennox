@@ -598,7 +598,7 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 	noxflags.UnsetEngine(noxflags.EngineGodMode)
 	s.initDedicatedHostQuest(quest)
 	s.setCurrentMapFilename_409D70("so_beach.map")
-	setVersionCode(NOX_CLIENT_VERS_CODE)
+	legacy.SetClientProtocolVersionInWorld_409AE0(s.Server, uint32(NOX_CLIENT_VERS_CODE))
 	// RunServerArgs bypasses the menu/startServer path. Initialize the same
 	// balance, class stats, abilities and monster data before accepting players.
 	if startup.loadGameData() == 0 {
@@ -934,7 +934,7 @@ func startLocalHostSession_435BCF(playerOptions *PlayerOpts) error {
 	if !isDedicatedServer {
 		noxClient.setPlayerNetCode_85319C(noxServer.newPlayer(server.HostPlayerIndex, playerOptions))
 	}
-	setVersionCode(NOX_CLIENT_VERS_CODE)
+	legacy.SetClientProtocolVersionInWorld_409AE0(noxServer.Server, uint32(NOX_CLIENT_VERS_CODE))
 	if !isDedicatedServer {
 		noxClient.receiveLocalHostPackets_494E90()
 	}
@@ -977,7 +977,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		return err
 	}
 
-	if protocolVersion := getVersionCode(); protocolVersion != NOX_CLIENT_VERS_CODE {
+	if protocolVersion := legacy.ClientProtocolVersionInWorld_409AD0(s.Server); protocolVersion != uint32(NOX_CLIENT_VERS_CODE) {
 		err := fmt.Errorf("invalid client version: %x", int(protocolVersion))
 		log.Println(err)
 		return netstr.NewConnectErr(-20, err)

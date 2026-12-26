@@ -33,6 +33,7 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	*gameModeScoreLimitSlotInWorld_5D5334(second, modeIndex) = 0x101
 	const secondMinutes = 128
 	*GameModeTimeLimitCellInWorld_5D5340(second, mode) = secondMinutes
+	SetClientProtocolVersionInWorld_409AE0(second, 0x8001039a)
 	const now = 0x100005000
 	const remaining = 72_000
 	previousClock := PlatformTicks
@@ -77,6 +78,9 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsRuleFlagsOffset:]); got != uint32(secondRules) {
 		t.Errorf("second world broadcast flags %#x, want %#x", got, secondRules)
 	}
+	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsProtocolVersionOffset:]); got != legacyProtocolVersion {
+		t.Errorf("advertised protocol version = %#x, want build version %#x", got, legacyProtocolVersion)
+	}
 	if score, minutes := packet.payload[server.GameSettingsScoreLimitOffset], packet.payload[server.GameSettingsTimeLimitOffset]; score != 1 || minutes != secondMinutes {
 		t.Errorf("second world broadcast limits = %d score, %d minutes, want 1, %d", score, minutes, secondMinutes)
 	}
@@ -102,6 +106,35 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	}
 }
 
+func TestClientProtocolVersionMarksOnlyReceivingWorld(t *testing.T) {
+	first := server.New(nil, nil, nil)
+	defer first.Close()
+	second := server.New(nil, nil, nil)
+	defer second.Close()
+
+	const previousDirty = 0x11223344
+	setServerSettingsDirtyInWorld_5D5360(first, previousDirty)
+	if a, b := ClientProtocolVersionInWorld_409AD0(first), ClientProtocolVersionInWorld_409AD0(second); a != 0 || b != 0 {
+		t.Fatalf("initial versions %#x, %#x, want zero", a, b)
+	}
+	SetClientProtocolVersionInWorld_409AE0(first, 0)
+	SetClientProtocolVersionInWorld_409AE0(second, legacyProtocolVersion)
+	if got := ClientProtocolVersionInWorld_409AD0(second); got != legacyProtocolVersion {
+		t.Errorf("received version = %#x, want %#x", got, legacyProtocolVersion)
+	}
+	ClearServerSettingsDirtyInWorld_40A690(second)
+	SetClientProtocolVersionInWorld_409AE0(second, 0)
+	if got := ClientProtocolVersionInWorld_409AD0(second); got != 0 {
+		t.Errorf("received version = %#x, want zero", got)
+	}
+	if got := *serverRuleDirtyWordInWorld_5D5360(second); got != 1 {
+		t.Errorf("receiving world's dirty word = %#x, want 1", got)
+	}
+	if v, dirty := ClientProtocolVersionInWorld_409AD0(first), *serverRuleDirtyWordInWorld_5D5360(first); v != 0 || dirty != previousDirty {
+		t.Errorf("other world's version %#x and dirty word %#x, want zero and %#x", v, dirty, previousDirty)
+	}
+}
+
 func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 	world := server.New(nil, nil, nil)
 	t.Cleanup(world.Close)
@@ -110,22 +143,22 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 	oldFlags := noxflags.GetGame()
 	oldCTF, oldFlagBall := ctfHUDState_6D39FC().active, legacyWords.flagBallHUDActive_6D3A1C
 	oldServer, oldPlayState := GetServer, GameGetPlayState
-	oldExit, oldSetVersion := Nox_game_exit_xxx2, Nox_client_setVersion_409AE0
+	oldExit := Nox_game_exit_xxx2
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 		ctfHUDState_6D39FC().active = oldCTF
 		legacyWords.flagBallHUDActive_6D3A1C = oldFlagBall
 		GetServer, GameGetPlayState = oldServer, oldPlayState
-		Nox_game_exit_xxx2, Nox_client_setVersion_409AE0 = oldExit, oldSetVersion
+		Nox_game_exit_xxx2 = oldExit
 	})
 	GetServer = func() Server { return &netClientSendTestServer{srv: world} }
-	Nox_client_setVersion_409AE0 = func(uint32) {}
 
 	const (
 		startFrame  = 10
 		nextFrame   = 11
 		playerLimit = 8
+		hostVersion = uint32(0x800f039a)
 		chat        = noxflags.GameModeChat
 		loaded      = noxflags.GameInitialMapLoaded
 	)
@@ -161,6 +194,7 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			noxflags.SetGame(test.previousFlags)
 			copy(settings, oldSettings)
 			setLastGameSettingsFrame_40A340(startFrame)
+			SetClientProtocolVersionInWorld_409AE0(world, legacyProtocolVersion)
 			world.ClientSettings.Changed_6F9814 = 1
 			settings[server.SettingsTimeLimitOffset] = test.previousMinutes
 			binary.LittleEndian.PutUint16(settings[server.SettingsScoreLimitOffset:], test.previousScore)
@@ -168,7 +202,7 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			exits := 0
 			Nox_game_exit_xxx2 = func() { exits++ }
 
-			packet := server.GameSettingsPacket(test.frame, legacyProtocolVersion, uint32(test.incomingFlags),
+			packet := server.GameSettingsPacket(test.frame, hostVersion, uint32(test.incomingFlags),
 				uint32(serverRuleFlags_409E60()), playerLimit, test.incomingScore, test.incomingMinutes)
 			if size, handled := dispatchClientSettingsPacket(netmsg.MSG_GAME_SETTINGS, packet[:]); !handled || size != len(packet) {
 				t.Fatalf("settings dispatch = %d, %t, want %d, true", size, handled, len(packet))
@@ -178,6 +212,13 @@ func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 			}
 			if (exits != 0) != test.exits || exits > 1 {
 				t.Errorf("session exits = %d, want exit %t at most once", exits, test.exits)
+			}
+			wantVersion := legacyProtocolVersion
+			if test.applies {
+				wantVersion = hostVersion
+			}
+			if got := ClientProtocolVersionInWorld_409AD0(world); got != wantVersion {
+				t.Errorf("received version = %#08x, want %#08x", got, wantVersion)
 			}
 			wantMinutes, wantScore := test.previousMinutes, test.previousScore
 			if test.applies {

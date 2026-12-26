@@ -3,6 +3,11 @@ package server
 import (
 	"reflect"
 	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 type teamAutoAssignTestPlayer4181F0 struct {
@@ -30,8 +35,12 @@ func teamAutoAssignTestHooks4181F0(
 	teams []teamAutoAssignTestTeam4181F0,
 	preferConfigured bool,
 	attachments *[]teamAutoAssignTestAttachment4181F0,
-) teamAutoAssignHooks4181F0[int, int, int] {
-	return teamAutoAssignHooks4181F0[int, int, int]{
+) teamAutoAssignHooks4181F0[int, int, int, int] {
+	updatesByUnit := make(map[int]int, len(players))
+	for i, player := range players {
+		updatesByUnit[player.unit] = i + 1
+	}
+	return teamAutoAssignHooks4181F0[int, int, int, int]{
 		firstPlayer: func() int {
 			if len(players) == 0 {
 				return 0
@@ -47,9 +56,13 @@ func teamAutoAssignTestHooks4181F0(
 		loadUnit: func(player int) int {
 			return players[player-1].unit
 		},
-		loadNetCode: func(player int) uint32 {
+		loadRosterNetCode: func(player int) uint32 {
 			return players[player-1].netCode
 		},
+		loadUnitNetCode: func(unit int) uint32 {
+			return players[updatesByUnit[unit]-1].netCode
+		},
+		loadUnitUpdate: func(unit int) int { return updatesByUnit[unit] },
 		loadStatus: func(player int) uint32 {
 			return players[player-1].status
 		},
@@ -60,8 +73,8 @@ func teamAutoAssignTestHooks4181F0(
 		preferConfiguredTeam: func() bool {
 			return preferConfigured
 		},
-		configuredTeam: func(player int) int {
-			return players[player-1].configured
+		configuredTeam: func(update int) int {
+			return players[update-1].configured
 		},
 		firstTeam: func() int {
 			if len(teams) == 0 {
@@ -144,6 +157,50 @@ func TestTeamAutoAssign4181F0UsesConfiguredTeam(t *testing.T) {
 	}
 	if !reflect.DeepEqual(attachments, want) {
 		t.Fatalf("attachments = %#v, want %#v", attachments, want)
+	}
+}
+
+func TestTeamAutoAssignAttachesSelectedUnits(t *testing.T) {
+	s := New(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(s.Close)
+	team := s.Teams.GetOrCreate(7)
+	team.SetPrivateTeamID(0x314)
+	s.Teams.GetOrCreate(8) // The default private ID is zero.
+
+	registered := Player{PrivateTeamID: 0x314}
+	unregistered := Player{}
+	var slots [2]*Player
+	var units [2]*Object
+	for i, controlling := range []*Player{&registered, &unregistered} {
+		update := &PlayerUpdateData{Player: controlling}
+		units[i] = &Object{NetCode: 0x10040 + uint32(i), UpdateData: unsafe.Pointer(update)}
+		slot := s.Players.ResetInd(ntype.PlayerInd(i))
+		slot.Active = 1
+		slot.NetCodeVal = 41 + uint32(i)
+		slot.PrivateTeamID = 0x314
+		slot.PlayerUnit = units[i]
+		slots[i] = slot
+	}
+
+	attachments := 0
+	s.TeamAutoAssign4181F0(false, TeamAutoAssignRuntime4181F0{
+		ClientNetCode: func() uint32 { return 0 },
+		PreferConfiguredTeam: func() bool {
+			for _, slot := range slots {
+				slot.PlayerUnit = &Object{NetCode: 0x20040}
+			}
+			return true
+		},
+		Attach: func(teamID TeamID, unit *ObjectTeam, broadcast int32, netCode uint32, flags int32) {
+			attachments++
+			if teamID != team.ID() || unit != &units[0].TeamVal || broadcast != 1 || netCode != units[0].NetCode || flags != 0 {
+				t.Errorf("attachment (%d, %p, %d, %#x, %d), want (%d, %p, 1, %#x, 0)",
+					teamID, unit, broadcast, netCode, flags, team.ID(), &units[0].TeamVal, units[0].NetCode)
+			}
+		},
+	})
+	if attachments != 1 {
+		t.Fatalf("got %d attachments, want one registered unit", attachments)
 	}
 }
 

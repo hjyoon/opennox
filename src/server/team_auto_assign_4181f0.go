@@ -1,19 +1,21 @@
 package server
 
-type teamAutoAssignHooks4181F0[P, O, T comparable] struct {
+type teamAutoAssignHooks4181F0[P, O, U, T comparable] struct {
 	resetTeams           bool
 	resetTeam            func(T)
 	firstPlayer          func() P
 	nextPlayer           func(P) P
 	loadUnit             func(P) O
-	loadNetCode          func(P) uint32
+	loadRosterNetCode    func(P) uint32
+	loadUnitNetCode      func(O) uint32
+	loadUnitUpdate       func(O) U
 	loadStatus           func(P) uint32
 	hasTeam              func(O) bool
 	clientNetCode        func() uint32
 	noRendering          func() bool
 	randomInt            func(int, int) int
 	preferConfiguredTeam func() bool
-	configuredTeam       func(P) T
+	configuredTeam       func(U) T
 	firstTeam            func() T
 	nextTeam             func(T) T
 	teamPlayerCount      func(T) int
@@ -22,9 +24,9 @@ type teamAutoAssignHooks4181F0[P, O, T comparable] struct {
 }
 
 // teamAutoAssign4181F0 preserves the player selection, shuffle, and team
-// choice performed by GAME.EXE 004181F0. Players and teams remain typed so
+// choice performed by GAME.EXE 004181F0. Units and teams remain typed so
 // the original PE32 scratch array cannot truncate their addresses.
-func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P, O, T]) {
+func teamAutoAssign4181F0[P, O, U, T comparable](hooks teamAutoAssignHooks4181F0[P, O, U, T]) {
 	var zeroTeam T
 	if hooks.resetTeams {
 		for team := hooks.firstTeam(); team != zeroTeam; team = hooks.nextTeam(team) {
@@ -32,7 +34,7 @@ func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P,
 		}
 	}
 
-	var players [32]P
+	var units [32]O
 	count := 0
 	var zeroPlayer P
 	var zeroObject O
@@ -41,17 +43,18 @@ func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P,
 		if unit == zeroObject {
 			continue
 		}
-		if hooks.loadNetCode(player) == hooks.clientNetCode() && hooks.noRendering() {
+		if hooks.loadRosterNetCode(player) == hooks.clientNetCode() && hooks.noRendering() {
 			continue
 		}
 		status := hooks.loadStatus(player)
 		if (status&1 != 0 && status&0x20 == 0) || hooks.hasTeam(unit) {
 			continue
 		}
-		if count == len(players) {
+		if count == len(units) {
 			break
 		}
-		players[count] = player
+		// 00418283 reloads the unit after the team check and saves it for the shuffle.
+		units[count] = hooks.loadUnit(player)
 		count++
 	}
 	if count == 0 {
@@ -61,16 +64,16 @@ func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P,
 		for i := 0; i < 50; i++ {
 			first := hooks.randomInt(0, count-1)
 			second := hooks.randomInt(0, count-1)
-			players[first], players[second] = players[second], players[first]
+			units[first], units[second] = units[second], units[first]
 		}
 	}
 
-	for _, player := range players[:count] {
-		unit := hooks.loadUnit(player)
+	for _, unit := range units[:count] {
+		update := hooks.loadUnitUpdate(unit)
 		var team T
 		flags := int32(1)
 		if hooks.preferConfiguredTeam() {
-			team = hooks.configuredTeam(player)
+			team = hooks.configuredTeam(update)
 			flags = 0
 		} else {
 			minimum := 32
@@ -83,7 +86,8 @@ func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P,
 			}
 		}
 		if team != zeroTeam {
-			hooks.attach(hooks.teamID(team), unit, hooks.loadNetCode(player), flags)
+			netCode := hooks.loadUnitNetCode(unit)
+			hooks.attach(hooks.teamID(team), unit, netCode, flags)
 		}
 	}
 }
@@ -102,7 +106,7 @@ type TeamAutoAssignRuntime4181F0 struct {
 // TeamAutoAssign4181F0 assigns every eligible teamless player without routing
 // Object, Player, or Team pointers through the legacy integer ABI.
 func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRuntime4181F0) {
-	teamAutoAssign4181F0(teamAutoAssignHooks4181F0[*Player, *Object, *Team]{
+	teamAutoAssign4181F0(teamAutoAssignHooks4181F0[*Player, *Object, *PlayerUpdateData, *Team]{
 		resetTeams:  resetTeams,
 		resetTeam:   runtime.ResetTeam,
 		firstPlayer: s.Players.First,
@@ -110,9 +114,13 @@ func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRun
 		loadUnit: func(player *Player) *Object {
 			return player.PlayerUnit
 		},
-		loadNetCode: func(player *Player) uint32 {
+		loadRosterNetCode: func(player *Player) uint32 {
 			return player.NetCodeVal
 		},
+		loadUnitNetCode: func(unit *Object) uint32 {
+			return unit.NetCode
+		},
+		loadUnitUpdate: (*Object).PlayerSlotUpdateData,
 		loadStatus: func(player *Player) uint32 {
 			return player.StatusFlags
 		},
@@ -123,8 +131,19 @@ func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRun
 		noRendering:          runtime.NoRendering,
 		randomInt:            s.Rand.Logic.IntClamp,
 		preferConfiguredTeam: runtime.PreferConfiguredTeam,
-		configuredTeam: func(player *Player) *Team {
-			return s.Teams.ByPrivateTeamID_418AE0(int(player.PrivateTeamID))
+		configuredTeam: func(update *PlayerUpdateData) *Team {
+			if update == nil {
+				return nil
+			}
+			player := update.Player
+			if player == nil {
+				return nil
+			}
+			privateTeamID := player.PrivateTeamID
+			if privateTeamID == 0 {
+				return nil
+			}
+			return s.Teams.ByPrivateTeamID_418AE0(int(privateTeamID))
 		},
 		firstTeam:       s.Teams.First,
 		nextTeam:        s.Teams.Next,

@@ -9,19 +9,22 @@ import (
 
 const serverRulesPublishIntervalSeconds = 60
 
-var (
-	serverOptionsDirty_6D3DA4 int32
-	// GAME.EXE 004DF042 compares all 58 bytes of the previous record.
-	lastPublishedServerGUISettings_751FE2 [server.SettingsRecordSizePE32]byte
-)
+var standaloneServerOptionsPublication server.ServerOptionsPublicationState
+
+func serverOptionsPublicationState(world *server.Server) *server.ServerOptionsPublicationState {
+	if world == nil {
+		return &standaloneServerOptionsPublication
+	}
+	return &world.OptionsPublication
+}
 
 // SetServerOptionsDirty_459D50 stores the signed 32-bit pending options word.
 func SetServerOptionsDirty_459D50(value int) {
-	serverOptionsDirty_6D3DA4 = int32(value)
+	serverOptionsPublicationState(activeGameSettingsWorld()).Pending_6D3DA4 = int32(value)
 }
 
 func ServerOptionsDirty_459D60() int {
-	return int(serverOptionsDirty_6D3DA4)
+	return int(serverOptionsPublicationState(activeGameSettingsWorld()).Pending_6D3DA4)
 }
 
 // InitServerRulesPublishFrame_43E299 schedules the first publication from frame zero.
@@ -30,18 +33,20 @@ func InitServerRulesPublishFrame_43E299(s *server.Server) {
 }
 
 // PublishPendingServerSettings_43E3B5 handles urgent changes before periodic rule publication.
+// The options window and the Westwood publisher use the active game.
 func PublishPendingServerSettings_43E3B5(s *server.Server, menuActive bool) {
-	if menuActive || !noxflags.HasGame(noxflags.GameOnline) {
+	if menuActive || !noxflags.HasGame(noxflags.GameOnline) || s != activeGameSettingsWorld() {
 		return
 	}
+	state := &s.OptionsPublication
 	if ServerSettingsDirty_40A680() != 0 {
 		BroadcastGameSettings_4DEF00()
 		ClearServerSettingsDirty_40A690()
-	} else if ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
+	} else if state.Pending_6D3DA4 != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if ServerOptionsOpen_459DA0() != 0 {
-			publishChangedServerGUISettings_4DF020()
+			importantQueue.publishChangedServerGUISettings_4DF020(s)
 		}
-		SetServerOptionsDirty_459D50(0)
+		state.Pending_6D3DA4 = 0
 	}
 	if s.Frame() >= s.NextServerRulesPublishFrame_69BAA4 {
 		RefreshGameSettings_4161E0()
@@ -51,35 +56,49 @@ func PublishPendingServerSettings_43E3B5(s *server.Server, menuActive bool) {
 	}
 }
 
-func publishChangedServerGUISettings_4DF020() int32 {
+func (q *ImportantPacketQueue) publishChangedServerGUISettings_4DF020(world *server.Server) int32 {
 	// Empty GUI fields preserve the values saved in the options record.
-	settings := *(*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	settings := *GameSettingsRecordInWorld_416590(world, server.GameSettingsOptionsRecordIndex)
 	status := readServerGUISettings_459AA0(&settings)
-	return publishServerGUISettingsDelta_4DF020(&settings, status)
+	return q.publishServerGUISettingsDelta_4DF020(world, &settings, status)
 }
 
-func publishServerGUISettingsDelta_4DF020(settings *server.GameSettingsRecord, status int32) int32 {
+func (q *ImportantPacketQueue) publishServerGUISettingsDelta_4DF020(world *server.Server, settings *server.GameSettingsRecord, status int32) int32 {
+	state := serverOptionsPublicationState(world)
 	serializedSettings := settings.PE32Bytes()
-	if serializedSettings == lastPublishedServerGUISettings_751FE2 {
+	if serializedSettings == state.Previous_751FE2 {
 		return status
 	}
-	world := GetServer().S()
-	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		if player.Index() != server.HostPlayerIndex {
-			sendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, serializedSettings, player.Index())
+	if world != nil {
+		for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
+			if player.Index() != server.HostPlayerIndex {
+				q.sendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, serializedSettings, player.Index())
+			}
 		}
 	}
-	lastPublishedServerGUISettings_751FE2 = serializedSettings
+	state.Previous_751FE2 = serializedSettings
 	return 0
 }
 
-func sendServerGUISettings_4DD9B0(recordIndex byte, record [server.SettingsRecordSizePE32]byte, recipient int) int {
+func (q *ImportantPacketQueue) sendServerGUISettings_4DD9B0(recordIndex byte, record [server.SettingsRecordSizePE32]byte, recipient int) int {
 	packet := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS)}
 	packet[server.ServerGUISettingsIndexOffset] = recordIndex
 	copy(packet[server.ServerGUISettingsRecordOffset:], record[:])
-	return QueueImportantPacket_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced)
+	return q.Queue_4E5030(recipient, packet[:], nil, 0, server.ImportantPacketSequenced)
 }
 
 func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.GameSettingsRecord, recipient int) {
-	sendServerGUISettings_4DD9B0(byte(recordIndex), settings.PE32Bytes(), recipient)
+	importantQueue.sendServerGUISettings_4DD9B0(byte(recordIndex), settings.PE32Bytes(), recipient)
+}
+
+// SendJoiningPlayerGUISettings_4DD8D2 sends the host's options to a remote joiner.
+func (q *ImportantPacketQueue) SendJoiningPlayerGUISettings_4DD8D2(world *server.Server, player *server.Player) {
+	var visibleSettings server.GameSettingsRecord
+	settings := &visibleSettings
+	if q.world == nil && ServerOptionsOpen_459DA0() != 0 {
+		readServerGUISettings_459AA0(settings)
+	} else {
+		settings = GameSettingsRecordInWorld_416590(world, server.GameSettingsOptionsRecordIndex)
+	}
+	q.sendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, settings.PE32Bytes(), player.Index())
 }

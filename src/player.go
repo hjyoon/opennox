@@ -399,15 +399,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	asObjectS(punit).SetPos(start)
 	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
-		// GAME.EXE 004DD8D7 reads the controls if the options window is open.
-		var visibleSettings server.GameSettingsRecord
-		settings := &visibleSettings
-		if legacy.ServerOptionsOpen_459DA0() != 0 {
-			legacy.ReadServerGUISettings_459AA0(settings)
-		} else {
-			settings = gameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex)
-		}
-		legacy.SendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, settings, pl.Index())
+		s.ImportantPackets().SendJoiningPlayerGUISettings_4DD8D2(s.Server, pl)
 	}
 	if noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
 		if (pl.StatusFlags & 1) == 0 {

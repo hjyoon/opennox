@@ -30,9 +30,12 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 		SetActiveGameSettingsIndex_62F17C(oldIndex)
 		SetWOLGameListingUpdatePending_62F188(int32(oldListing))
 	})
+	core := server.NewHigh(nil, nil, strman.New())
+	defer core.Close()
 	region, free := alloc.MakeHigh([]byte{}, 320)
 	defer free()
 	defer pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
+		World:  core,
 		Region: unsafe.Pointer(&region[0]),
 		Word: func(service int, _ int32) (uint32, bool) {
 			if service == gameSettingsFlags4161E0 {
@@ -90,8 +93,6 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 		statsSlot = value
 		return slot
 	}
-	core := server.NewHigh(nil, nil, strman.New())
-	defer core.Close()
 	bridge := &serverOptionsMapTestServer{Server: &playerTrackingLegacyServer425F10{srv: core}, switchMap: func(name string) {
 		calls++
 		if name != "war03d.map" {

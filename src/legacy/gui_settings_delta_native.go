@@ -6,4 +6,6 @@ package legacy
 import "C"
 
 //export sub_4DF020
-func sub_4DF020() C.int { return C.int(publishChangedServerGUISettings_4DF020()) }
+func sub_4DF020() C.int {
+	return C.int(importantQueue.publishChangedServerGUISettings_4DF020(activeGameSettingsWorld()))
+}

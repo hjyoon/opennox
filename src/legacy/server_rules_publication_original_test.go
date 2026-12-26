@@ -73,8 +73,7 @@ func TestServerRulesPublicationMatchesGAMEEXE43E3B5(t *testing.T) {
 
 			oldFlags, oldTimer := noxflags.GetGame(), matchTimerEnabledNative_40A220()
 			oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
-			oldDirty, oldGeneral := ServerOptionsDirty_459D60(), ServerSettingsDirty_40A680()
-			oldPublished := lastPublishedServerGUISettings_751FE2
+			oldGeneral := ServerSettingsDirty_40A680()
 			oldRoot, oldName, oldChildren := serverWindows.options, serverOptionsNameEntry_6D3D84, serverOptionChildren
 			questMode := legacyQuestStateWord(QuestModeSelectionOffset_750454)
 			savedQuestMode := *questMode
@@ -86,9 +85,7 @@ func TestServerRulesPublicationMatchesGAMEEXE43E3B5(t *testing.T) {
 				noxflags.SetGame(oldFlags)
 				SetConnectionMode_43AF50(int(oldMode))
 				SetInternetGameFlag_85B7B0(oldInternet)
-				SetServerOptionsDirty_459D50(oldDirty)
 				setServerSettingsDirty_5D5360(int32(oldGeneral))
-				lastPublishedServerGUISettings_751FE2 = oldPublished
 				serverWindows.options, serverOptionsNameEntry_6D3D84, serverOptionChildren = oldRoot, oldName, oldChildren
 				*questMode = savedQuestMode
 				copy(options, oldOptions)
@@ -99,7 +96,6 @@ func TestServerRulesPublicationMatchesGAMEEXE43E3B5(t *testing.T) {
 			SetConnectionMode_43AF50(1)
 			SetServerOptionsDirty_459D50(int(int32(tc.Dirty)))
 			setServerSettingsDirty_5D5360(int32(tc.General))
-			clear(lastPublishedServerGUISettings_751FE2[:])
 			clear(options)
 			*questMode = 0
 			serverWindows.options = nil

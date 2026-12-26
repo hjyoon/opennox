@@ -118,6 +118,12 @@ type ClientGameSettingsState struct {
 	PreviousRules_6F97D8     [SettingsRecordSizePE32]byte // 0048F528 copies the packed record.
 }
 
+// ServerOptionsPublicationState belongs to the world advertising its edit record.
+type ServerOptionsPublicationState struct {
+	Pending_6D3DA4  int32
+	Previous_751FE2 [SettingsRecordSizePE32]byte // GAME.EXE 004DF042 compares the packed record.
+}
+
 // The original table has two packed records before the published record.
 // Their 58-byte stride is independent of Go's alignment for GameSettingsRecord.
 type worldGameSettings62F048 struct {

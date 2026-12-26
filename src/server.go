@@ -269,7 +269,8 @@ const lastLatencyReportTickOffset_74E728 = 0x74E728 - 0x5D4594
 
 // GAME.EXE VA 0x4D2DA0, PE32 file offset 0x0D2DA0.
 func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
-	if legacy.WOLReconnectScheduled_655510() == 1 && s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
+	if s == noxServer && legacy.WOLReconnectScheduled_655510() == 1 &&
+		s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
 		legacy.AttemptWOLReconnect_41E390()
 	}
 	legacy.CheckMatchTimeLimit_5096F0()

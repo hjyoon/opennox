@@ -63,11 +63,11 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 		UseNAT:    true,
 	}
 	if highAddresses {
-		s.publishedSettings_62F0D0, s.releasePublishedSettings = alloc.NewHigh(Settings{})
+		s.gameSettings_62F048, s.releaseGameSettings = alloc.NewHigh(worldGameSettings62F048{})
 	} else {
-		s.publishedSettings_62F0D0, s.releasePublishedSettings = alloc.New(Settings{})
+		s.gameSettings_62F048, s.releaseGameSettings = alloc.New(worldGameSettings62F048{})
 	}
-	*s.publishedSettings_62F0D0 = Settings{}
+	*s.gameSettings_62F048 = worldGameSettings62F048{}
 	s.handle = atomic.AddUintptr(&serverLast, 1)
 	servers.Store(s.handle, s)
 
@@ -121,8 +121,8 @@ type Server struct {
 
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
-	publishedSettings_62F0D0           *Settings
-	releasePublishedSettings           func()
+	gameSettings_62F048                *worldGameSettings62F048
+	releaseGameSettings                func()
 
 	Rand                     serverRandom
 	Walls                    serverWalls
@@ -228,16 +228,11 @@ func (s *Server) Close() {
 	s.FloorTiles.FreeImages()
 	s.FloorEdges.FreeImages()
 	s.Objs.FreeObjects()
-	if s.releasePublishedSettings != nil {
-		s.releasePublishedSettings()
-		s.publishedSettings_62F0D0, s.releasePublishedSettings = nil, nil
+	if s.releaseGameSettings != nil {
+		s.releaseGameSettings()
+		s.gameSettings_62F048, s.releaseGameSettings = nil, nil
 	}
 	servers.Delete(s.handle)
-}
-
-// PublishedSettings_62F0D0 is the host's PE32 settings record for this world.
-func (s *Server) PublishedSettings_62F0D0() *Settings {
-	return s.publishedSettings_62F0D0
 }
 
 func (s *Server) Strings() *strman.StringManager {

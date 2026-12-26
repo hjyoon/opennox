@@ -65,7 +65,9 @@ func TestServerTeamCountLabelOriginal459CD0(t *testing.T) {
 			noxflags.ResetGame()
 			noxflags.SetGame(tc.Flags)
 			var region [320]byte
-			t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))
+			t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
+				World: world, Region: unsafe.Pointer(&region[0]),
+			}))
 			settings := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(0))
 			settings.GameFlags = tc.RecordFlags
 			var consumers []string

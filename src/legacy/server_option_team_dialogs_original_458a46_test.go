@@ -57,9 +57,6 @@ func TestServerOptionTeamDialogsOriginal458A46(t *testing.T) {
 	savedQueue := QueueWestwoodRoundStart
 	savedMode, savedInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
 	savedFlags, savedGameplay, savedDirty := noxflags.GetGame(), noxflags.GetGamePlay(), serverSettingsDirty_40A680()
-	options := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
-	live := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
-	savedOptions, savedLive, savedIndex := *options, *live, ActiveGameSettingsIndex_416580()
 	name := (*[serverNameBufferBytes_40A487]byte)(serverNamePtr_40A4C0())
 	currentMap := (*[currentMapNameBufferBytes_85B420]byte)(currentMapNamePtr_409B40())
 	suffix := memmap.PtrT[[5]byte](0x587000, 0x5A7254-0x587000)
@@ -77,8 +74,6 @@ func TestServerOptionTeamDialogsOriginal458A46(t *testing.T) {
 		noxflags.UnsetGamePlay(noxflags.GetGamePlay())
 		noxflags.SetGamePlay(savedGameplay)
 		setServerSettingsDirty_5D5360(savedDirty)
-		*options, *live = savedOptions, savedLive
-		selectGameSettingsRecord_4165D0(savedIndex)
 		*name, *currentMap, *suffix, *titleBuffer = savedName, savedMap, savedSuffix, savedTitle
 	})
 	QueueWestwoodRoundStart = nil
@@ -93,13 +88,13 @@ func TestServerOptionTeamDialogsOriginal458A46(t *testing.T) {
 			noxflags.SetGame(tc.Flags)
 			noxflags.UnsetGamePlay(noxflags.GetGamePlay())
 			noxflags.SetGamePlay(tc.Gameplay)
-			*live = server.GameSettingsRecord{}
-			*options = server.GameSettingsRecord{ScoreLimit: uint16(gameModeScoreLimit_40A020(int16(tc.Mode)))}
-			selectGameSettingsRecord_4165D0(server.GameSettingsOptionsRecordIndex)
-
 			catalog := maps.Clone(fixture.Strings)
 			delete(catalog, tc.Missing)
 			world := useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, catalog))
+			options := GameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex)
+			live := GameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+			options.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(tc.Mode)))
+			selectGameSettingsRecord_4165D0(server.GameSettingsOptionsRecordIndex)
 			world.Teams.ActiveCnt = tc.Count
 			world.Printer = console.NewMultiPrinter()
 			teamRuntime := teamEntriesDefaults417CF0

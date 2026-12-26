@@ -21,7 +21,8 @@ static int32_t game_settings_fixture_word(int entry,int32_t a,int32_t b){
  }abort();
 }
 static void* game_settings_fixture_pointer(int entry,int32_t a){
- switch(entry){case 0x4165b0:return sub_4165B0();case 0x4165d0:return sub_4165D0(a);
+ switch(entry){case 0x416590:return nox_xxx_cliGamedataGet_416590(a);
+ case 0x4165b0:return sub_4165B0();case 0x4165d0:return sub_4165D0(a);
  case 0x416630:return sub_416630();case 0x416640:return sub_416640();case 0x4169f0:return sub_4169F0();}
  abort();
 }

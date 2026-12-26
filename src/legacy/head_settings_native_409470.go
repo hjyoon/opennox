@@ -174,6 +174,9 @@ func gameModeScoreLimit_40A020(mode int16) int16 {
 	return *memmap.PtrInt16(0x5D4594, uintptr(gameModeScoreLimitTableOffset_5D5334+2*index))
 }
 func activeGameSettingsWorld() *server.Server {
+	if o := gameSettingsCurrent4161E0(); o != nil && o.World != nil {
+		return o.World
+	}
 	if GetServer != nil {
 		if host := GetServer(); host != nil {
 			return host.S()

@@ -78,10 +78,9 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 	}
 	savedWindows, savedModal, savedFont, savedSound := *serverWindows, OpenModalDialog_449A10, SetModalDialogFont_44A360, ClientPlaySoundSpecial
 	savedFlags, savedInternet, savedDirty := noxflags.GetGame(), InternetGameFlag_85B7B0(), ServerOptionsDirty_459D60()
-	savedRuleSection, savedIndex := legacyWords.mapRuleSectionMode_83C808, ActiveGameSettingsIndex_416580()
-	live := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
+	savedRuleSection := legacyWords.mapRuleSectionMode_83C808
 	mask := serverSpellFilterMask_6D3984()
-	savedLive, savedMask := *live, *mask
+	savedMask := *mask
 	t.Cleanup(func() {
 		*serverWindows, OpenModalDialog_449A10, SetModalDialogFont_44A360, ClientPlaySoundSpecial = savedWindows, savedModal, savedFont, savedSound
 		noxflags.ResetGame()
@@ -89,8 +88,7 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 		SetInternetGameFlag_85B7B0(savedInternet)
 		SetServerOptionsDirty_459D50(savedDirty)
 		legacyWords.mapRuleSectionMode_83C808 = savedRuleSection
-		*live, *mask = savedLive, savedMask
-		selectGameSettingsRecord_4165D0(savedIndex)
+		*mask = savedMask
 	})
 
 	for _, tc := range fixture.Cases {
@@ -101,6 +99,8 @@ func TestServerSpellNoticesOriginal453D39(t *testing.T) {
 			catalog["speltree.c:WallTitle"] = []string{"Wall"}
 			catalog["speltree.c:FireballTitle"] = []string{"Fireball"}
 			world := useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, catalog))
+			t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{World: world}))
+			live := (*server.GameSettingsRecord)(selectGameSettingsRecord_4165D0(server.GameSettingsLiveRecordIndex))
 			section, _ := alloc.Make([]byte{}, 4)
 			file := binfile.NewMemFile(unsafe.Pointer(&section[0]), len(section))
 			defer file.Free()

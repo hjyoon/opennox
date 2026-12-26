@@ -102,9 +102,10 @@ const serverOptionNeedTeamsTitleOffset_6D3DB4 = 0x6D3DB4 - 0x5D4594
 // applyServerOptionsFromWindow_458A46 checks team counts after copying the options
 // record. GAME.EXE 00458AB4 and 00458B26 read the parent after localization.
 func applyServerOptionsFromWindow_458A46() {
-	record := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
+	world := activeGameSettingsWorld()
+	record := (*server.GameSettingsRecord)(gameSettingsRecordInWorld_416590(world, server.GameSettingsOptionsRecordIndex))
 	readServerGUISettings_459AA0(record)
-	copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
+	copyGameSettingsRecordInWorld_4165F0(world, server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 	count := int(uint8(GetServer().S().Teams.Count()))
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		mode := record.GameFlags

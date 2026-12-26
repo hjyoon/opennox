@@ -16,6 +16,13 @@ type serverOptionMapProbe struct {
 	switchMap       func(string)
 }
 
+func (s serverOptionMapProbe) S() *server.Server {
+	if s.Server != nil {
+		return s.Server.S()
+	}
+	return nil
+}
+
 func (s serverOptionMapProbe) SetGameModeTimeLimitMinutes_40A040(mode, minutes int) {
 	s.updateTimeLimit(mode, minutes)
 }

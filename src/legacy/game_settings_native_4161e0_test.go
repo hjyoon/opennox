@@ -420,6 +420,17 @@ func TestPublishedSettingsNativeResolveToTheirWorld416640(t *testing.T) {
 	})
 }
 
+func TestGameSettingsTableNativeBelongsToWorld416590(t *testing.T) {
+	checkGameSettingsTableOwners416590(t, func(entry uint32, from, to int32) (int32, unsafe.Pointer) {
+		switch entry {
+		case 0x416590, 0x4165b0, 0x4165d0:
+			return 0, cfixture.GameSettingsFixturePointer4161E0(entry, from)
+		default:
+			return cfixture.GameSettingsFixtureWord4161E0(entry, from, to), nil
+		}
+	})
+}
+
 func TestWOLListingRequestNativeReturn41D650(t *testing.T) {
 	checkWOLListingRequestsAgainstGAMEEXE(t, func() int {
 		return int(cfixture.GameSettingsFixtureWord4161E0(0x41d650, 0, 0))

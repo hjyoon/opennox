@@ -17,7 +17,6 @@ import (
 	"github.com/opennox/libs/datapath"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -131,10 +130,10 @@ func runDedicatedStartupCase(t *testing.T, tc dedicatedStartupCase) {
 			if legacy.LobbyHostSelectionActive_69B55C() != 0 {
 				t.Fatal("startup command ran before resetting the host selection")
 			}
-			const size = server.SettingsRecordSizePE32
-			live := memmap.Slice(0x5D4594, legacy.GameSettingsRecordTableOffset_62F048)
-			if legacy.ActiveGameSettingsIndex_416580() != 1 || !bytes.Equal(live[:size], live[size:2*size]) ||
-				!noxflags.GameFlag(gameSettingsRecord_416590(1).GameFlags).Has(mode) {
+			live := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+			draft := gameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex)
+			if legacy.ActiveGameSettingsIndex_416580() != server.GameSettingsOptionsRecordIndex || live.PE32Bytes() != draft.PE32Bytes() ||
+				!noxflags.GameFlag(draft.GameFlags).Has(mode) {
 				t.Fatal("startup command ran before copying and selecting the current server settings")
 			}
 			if *rulesFrame != unpublished {

@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"bytes"
 	"encoding/binary"
 	"os"
 	"os/exec"
@@ -16,7 +15,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -70,9 +68,8 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	if got := active.receiveClientDatagram_48EA70(server.HostPlayerIndex, details[:]); got != 1 {
 		t.Fatalf("active settings details returned %d", got)
 	}
-	const liveRecord = 0x62F048 - 0x5D4594
-	live := memmap.Slice(0x5D4594, liveRecord)[:server.SettingsRecordSizePE32]
-	baseline := bytes.Clone(live)
+	live := legacy.GameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+	baseline := live.PE32Bytes()
 	if !active.srv.Spells.DefByInd(spellID).IsEnabled() || legacy.MatchTimerRemainingMillis_40A230() == 0 {
 		t.Fatal("active spell or match timer did not start")
 	}
@@ -84,21 +81,21 @@ func TestGameSettingsDetailsUseTheirWorldAndActiveGUI(t *testing.T) {
 	if !active.srv.Spells.DefByInd(spellID).IsEnabled() || other.srv.Spells.DefByInd(spellID).IsEnabled() {
 		t.Error("the separate spell mask changed the active spell or failed to affect its own")
 	}
-	if !bytes.Equal(live, baseline) || legacy.MatchTimerRemainingMillis_40A230() == 0 {
+	if live.PE32Bytes() != baseline || legacy.MatchTimerRemainingMillis_40A230() == 0 {
 		t.Error("the separate details changed the active record or its countdown")
 	}
 
 	guiRecord := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), server.GameSettingsOptionsRecordIndex}
-	gui := memmap.Slice(0x5D4594, liveRecord+server.SettingsRecordSizePE32)[:server.SettingsRecordSizePE32]
-	gui[server.SettingsArmorMaskOffset] = 0x34
+	gui := legacy.GameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex)
+	gui.AllowedArmorMask = 0x34
 	guiRecord[server.ServerGUISettingsRecordOffset+server.SettingsArmorMaskOffset] = 0x81
 	if got := other.receiveClientDatagram_48EA70(server.HostPlayerIndex, guiRecord[:]); got != 1 {
 		t.Fatalf("separate GUI settings returned %d", got)
 	}
-	if got := gui[server.SettingsArmorMaskOffset]; got != 0x34 {
+	if got := gui.AllowedArmorMask; got != 0x34 {
 		t.Errorf("separate GUI packet changed the active armor mask to %#x", got)
 	}
-	if got := active.receiveClientDatagram_48EA70(server.HostPlayerIndex, guiRecord[:]); got != 1 || gui[server.SettingsArmorMaskOffset] != 0x81 {
-		t.Errorf("active GUI settings returned %d and set armor mask to %#x", got, gui[server.SettingsArmorMaskOffset])
+	if got := active.receiveClientDatagram_48EA70(server.HostPlayerIndex, guiRecord[:]); got != 1 || gui.AllowedArmorMask != 0x81 {
+		t.Errorf("active GUI settings returned %d and set armor mask to %#x", got, gui.AllowedArmorMask)
 	}
 }

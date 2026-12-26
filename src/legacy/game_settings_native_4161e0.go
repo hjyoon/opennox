@@ -49,9 +49,10 @@ const (
 	gameSettingsHostSlotActive4161E0
 )
 
-// Region addresses the settings table at 0062F048. Dirty addresses the real
-// C owner by default. Overrides contain real allocated native storage.
+// Region addresses the settings table at 0062F048. Dirty can override the
+// world's change flag. Overrides contain real allocated native storage.
 type gameSettingsNativeObserver4161E0 struct {
+	World         *server.Server
 	Region, Dirty unsafe.Pointer
 	Word          func(service int, argument int32) (uint32, bool)
 	Fill          func(service int, output []byte) bool
@@ -81,14 +82,29 @@ func gameSettingsCurrent4161E0() *gameSettingsNativeObserver4161E0 {
 	return nil
 }
 func gameSettingsAddress4161E0(off uintptr) unsafe.Pointer {
+	return gameSettingsSpan4161E0(off, 1)
+}
+
+func gameSettingsSpan4161E0(off, size uintptr) unsafe.Pointer {
+	if address := observedGameSettingsAddress4161E0(off); address != nil {
+		return address
+	}
+	return gameSettingsAddressInWorld_62F048(activeGameSettingsWorld(), off, size)
+}
+
+func observedGameSettingsAddress4161E0(off uintptr) unsafe.Pointer {
 	if o := gameSettingsCurrent4161E0(); o != nil && o.Region != nil {
 		return unsafe.Add(o.Region, int64(off)-int64(GameSettingsRecordTableOffset_62F048))
 	}
-	if off >= publishedServerSettingsOffset_62F0D0 && off < publishedServerSettingsOffset_62F0D0+server.PublishedServerRecordSizePE32 {
-		if world := activeGameSettingsWorld(); world != nil {
-			if settings := world.PublishedSettings_62F0D0(); settings != nil {
-				return unsafe.Add(unsafe.Pointer(settings), off-publishedServerSettingsOffset_62F0D0)
-			}
+	return nil
+}
+
+func gameSettingsAddressInWorld_62F048(world *server.Server, off, size uintptr) unsafe.Pointer {
+	if world != nil && off >= GameSettingsRecordTableOffset_62F048 {
+		settings := world.PackedGameSettings_62F048()
+		start := off - GameSettingsRecordTableOffset_62F048
+		if end := uintptr(len(settings)); start < end && size <= end-start {
+			return unsafe.Pointer(&settings[start])
 		}
 	}
 	return memmap.PtrOff(0x5D4594, off)
@@ -258,12 +274,22 @@ func refreshGameSettings_4161E0() int32 {
 	return 1
 }
 func clearGameSettingsDirty_4164F0() { *(*uint32)(gameSettingsDirtyCell4161E0()) = 0 }
+
+func gameSettingsIndexWord_62F17C(world *server.Server) *int32 {
+	if world != nil {
+		if word := world.GameSettingsIndexWord_62F17C(); word != nil {
+			return word
+		}
+	}
+	return &activeGameSettingsIndex_62F17C
+}
+
 func ActiveGameSettingsIndex_416580() int32 {
-	return activeGameSettingsIndex_62F17C
+	return *gameSettingsIndexWord_62F17C(activeGameSettingsWorld())
 }
 
 func SetActiveGameSettingsIndex_62F17C(index int32) {
-	activeGameSettingsIndex_62F17C = index
+	*gameSettingsIndexWord_62F17C(activeGameSettingsWorld()) = index
 }
 
 // GAME.EXE 00416590 multiplies the index by the 58-byte stride in 32 bits.
@@ -273,27 +299,44 @@ func gameSettingsRecordOffset_416590(index int32) uintptr {
 }
 
 func gameSettingsRecordPointer_416590(index int32) unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, gameSettingsRecordOffset_416590(index))
+	return gameSettingsRecordInWorld_416590(activeGameSettingsWorld(), index)
+}
+
+func gameSettingsRecordInWorld_416590(world *server.Server, index int32) unsafe.Pointer {
+	return gameSettingsAddressInWorld_62F048(world, gameSettingsRecordOffset_416590(index), GameSettingsRecordSizePE32)
 }
 
 // GameSettingsRecord_416590 resolves a PE32 table index with native pointer width.
 func GameSettingsRecord_416590(index int32) *server.GameSettingsRecord {
-	return memmap.PtrT[server.GameSettingsRecord](0x5D4594, gameSettingsRecordOffset_416590(index))
+	return (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(index))
 }
 
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	offset := uint32(gameSettingsRecordOffset_416590(ActiveGameSettingsIndex_416580()))
-	return gameSettingsAddress4161E0(uintptr(offset))
+	world := activeGameSettingsWorld()
+	return indexedGameSettingsRecordInWorld_416590(world, *gameSettingsIndexWord_62F17C(world))
 }
 func indexedGameSettingsRecord_416590(index int32) unsafe.Pointer {
-	return gameSettingsAddress4161E0(gameSettingsRecordOffset_416590(index))
+	return gameSettingsSpan4161E0(gameSettingsRecordOffset_416590(index), GameSettingsRecordSizePE32)
+}
+func indexedGameSettingsRecordInWorld_416590(world *server.Server, index int32) unsafe.Pointer {
+	off := gameSettingsRecordOffset_416590(index)
+	if address := observedGameSettingsAddress4161E0(off); address != nil {
+		return address
+	}
+	return gameSettingsAddressInWorld_62F048(world, off, GameSettingsRecordSizePE32)
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
-	SetActiveGameSettingsIndex_62F17C(index)
-	return indexedGameSettingsRecord_416590(index)
+	world := activeGameSettingsWorld()
+	*gameSettingsIndexWord_62F17C(world) = index
+	return indexedGameSettingsRecordInWorld_416590(world, index)
 }
 func copyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int32) int32 {
-	gameSettingsCopy4161E0(indexedGameSettingsRecord_416590(destinationIndex), indexedGameSettingsRecord_416590(sourceIndex), server.SettingsRecordSizePE32)
+	return copyGameSettingsRecordInWorld_4165F0(activeGameSettingsWorld(), sourceIndex, destinationIndex)
+}
+func copyGameSettingsRecordInWorld_4165F0(world *server.Server, sourceIndex, destinationIndex int32) int32 {
+	dst := indexedGameSettingsRecordInWorld_416590(world, destinationIndex)
+	src := indexedGameSettingsRecordInWorld_416590(world, sourceIndex)
+	gameSettingsCopy4161E0(dst, src, GameSettingsRecordSizePE32)
 	return destinationIndex
 }
 func serverAccessFlagsAddress_416630() unsafe.Pointer {

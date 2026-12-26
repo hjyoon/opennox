@@ -3,6 +3,7 @@ package legacy
 import (
 	"bytes"
 	"encoding/binary"
+	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
@@ -35,6 +36,10 @@ func clientDecodeLocalizedText_40F1D0(key string) *uint16 {
 }
 
 func clientSettingsRecordBytes(index byte) []byte {
+	if index == server.GameSettingsLiveRecordIndex || index == server.GameSettingsOptionsRecordIndex {
+		p := gameSettingsRecordPointer_416590(int32(index))
+		return unsafe.Slice((*byte)(p), server.SettingsRecordSizePE32)
+	}
 	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
 }
 

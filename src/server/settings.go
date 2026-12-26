@@ -107,6 +107,56 @@ const (
 	PublishedServerRecordSizePE32  = PublishedServerRulesOffsetPE32 + SettingsRecordSizePE32
 )
 
+const publishedSettingsOffset_62F0D0 = 0x62F0D0 - 0x62F048
+
+// The original table has two packed records before the published record.
+// Their 58-byte stride is independent of Go's alignment for GameSettingsRecord.
+type worldGameSettings62F048 struct {
+	records   [2 * SettingsRecordSizePE32]byte
+	_         [publishedSettingsOffset_62F0D0 - 2*SettingsRecordSizePE32]byte
+	published Settings
+	selected  int32
+	dirty     uint32
+}
+
+var (
+	_ = [1]struct{}{}[publishedSettingsOffset_62F0D0-unsafe.Offsetof(worldGameSettings62F048{}.published)]
+	_ = [1]struct{}{}[0x62F17C-0x62F048-unsafe.Offsetof(worldGameSettings62F048{}.selected)]
+	_ = [1]struct{}{}[0x62F180-0x62F048-unsafe.Offsetof(worldGameSettings62F048{}.dirty)]
+)
+
+// PackedGameSettings_62F048 exposes the PE32 records through the end of the
+// published record. The two control words and Go alignment bytes are separate.
+func (s *Server) PackedGameSettings_62F048() []byte {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	size := publishedSettingsOffset_62F0D0 + PublishedServerRecordSizePE32
+	return unsafe.Slice((*byte)(unsafe.Pointer(s.gameSettings_62F048)), size)
+}
+
+// PublishedSettings_62F0D0 is the host's PE32 settings record for this world.
+func (s *Server) PublishedSettings_62F0D0() *Settings {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.published
+}
+
+func (s *Server) GameSettingsIndexWord_62F17C() *int32 {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.selected
+}
+
+func (s *Server) GameSettingsDirtyWord_62F180() *uint32 {
+	if s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.dirty
+}
+
 // GameSettingsRecord is the 58-byte map and server options record indexed by GAME.EXE 00416590.
 // The alias preserves the Go type identity of the existing settings API.
 type GameSettingsRecord = Settings2

@@ -27,6 +27,7 @@ func TestRankLabels46FC50And46FD80DispatchToTheCurrentWindow(t *testing.T) {
 	}
 	world := server.NewHigh(nil, nil, strings)
 	t.Cleanup(world.Close)
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{World: world}))
 	for _, tc := range []struct {
 		name   string
 		offset int

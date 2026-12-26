@@ -69,6 +69,7 @@ func TestServerSpellFilterAllOriginal453C50(t *testing.T) {
 		"speltree.c:FireballTitle":      {"Fireball"},
 		"speltree.c:WallTitle":          {"Wall"},
 	}))
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{World: world}))
 	section, _ := alloc.Make([]byte{}, 4)
 	file := binfile.NewMemFile(unsafe.Pointer(&section[0]), len(section))
 	defer file.Free()

@@ -8,6 +8,11 @@ import (
 )
 
 func gameSettingsActualDirtyCell4161E0() unsafe.Pointer {
+	if world := activeGameSettingsWorld(); world != nil {
+		if word := world.GameSettingsDirtyWord_62F180(); word != nil {
+			return unsafe.Pointer(word)
+		}
+	}
 	return unsafe.Pointer(&legacyAddressableWords.gameSettingsDirty_62F180)
 }
 

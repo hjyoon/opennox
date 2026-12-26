@@ -363,7 +363,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 	}
 	s.MapSend.Update()
 	s.NetXfer.Update(s.FrameTS())
-	if !noxflags.HasGame(noxflags.GamePause) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GamePause) {
 		s.updateWorldObjects_51B100()
 		legacy.UpdateItemRespawnsInServer_4EC720(s)
 		if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -414,17 +414,19 @@ func (s *Server) finishServerTick_4D2B4D() {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite | noxflags.EngineReplayRead) {
 		legacy.RunReplayObjectChecksumPass_4E76C0()
 	}
-	if coopSaveRequested_4DB1B0() {
-		s.processCoopSaveRequest_4D2B6B()
+	if s == noxServer {
+		if coopSaveRequested_4DB1B0() {
+			s.processCoopSaveRequest_4D2B6B()
+		}
+		updateTimedCoopPause_4139C0()
 	}
-	updateTimedCoopPause_4139C0()
 	if isShutdownRequested() {
 		startShutdown_446190()
 	}
 	if quitWaitActive_446030() && s.Frame() > s.SecToFrames(5)+quitStartFrame_446040() {
 		finishShutdown_446380()
 	}
-	if !noxflags.HasGame(noxflags.GamePause) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GamePause) {
 		s.IncFrame()
 	}
 	legacy.Nox_xxx_protectData_56F5C0()

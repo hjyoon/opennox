@@ -1142,13 +1142,7 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.nox_server_questMapNextLevel()
 	}
-	if noxflags.HasGame(noxflags.GameModeCoop) && legacy.CoopLoadPending_4DCC80() == 0 {
-		SaveCoopX(common.SaveAuto, 30)
-	}
-	legacy.SetCoopLoadPending_4DCC70(0)
-	if noxflags.HasGame(noxflags.GameModeCoop) {
-		setTimedCoopPause_413980(30)
-	}
+	s.finishCampaignMapLoad_4D2082()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.SetQuestObserverRecoveryFrame_4D7140(s.Frame() + s.SecToFrames(1))
 	} else {
@@ -1164,6 +1158,22 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 			status := byte(s.Doors.QuestSilverKeySharingWord_4D72C0())
 			s.SendQuestSilverKeySharingStatus_4D7280(255, status)
 		}
+	}
+}
+
+// finishCampaignMapLoad_4D2082 uses the active campaign's save slot and local
+// input clock. The load flag is consumed even if the active map is outside Coop.
+func (s *Server) finishCampaignMapLoad_4D2082() {
+	if s != noxServer {
+		return
+	}
+	const mapEntryDelay = 30
+	if noxflags.HasGame(noxflags.GameModeCoop) && legacy.CoopLoadPending_4DCC80() == 0 {
+		SaveCoopX(common.SaveAuto, mapEntryDelay)
+	}
+	legacy.SetCoopLoadPending_4DCC70(0)
+	if noxflags.HasGame(noxflags.GameModeCoop) {
+		setTimedCoopPause_413980(mapEntryDelay)
 	}
 }
 
@@ -1401,20 +1411,21 @@ func coopExitMigrationPending_4DCC00() bool {
 func setTimedCoopPause_413980(durationInputTicks int) {
 	if durationInputTicks != 0 {
 		setCoopPaused_413A00(1)
-		legacy.SetTimedPauseDeadline_611CF4(durationInputTicks + int(noxClient.GetInputSeq()))
+		deadline := uint32(noxClient.GetInputSeq()) + uint32(durationInputTicks)
+		legacy.SetTimedPauseDeadline_611CF4(int(deadline))
 	} else {
 		legacy.SetTimedPauseDeadline_611CF4(0)
 	}
 }
 
 func updateTimedCoopPause_4139C0() {
-	if legacy.TimedPauseDeadline_611CF4() != 0 {
-		if int(noxClient.GetInputSeq()) >= int(legacy.TimedPauseDeadline_611CF4()) {
-			legacy.SetTimedPauseDeadline_611CF4(0)
-			if legacy.BriefingActive_450560() == 0 {
-				setCoopPaused_413A00(0)
-			}
-		}
+	deadline := uint32(legacy.TimedPauseDeadline_611CF4())
+	if deadline == 0 || uint32(noxClient.GetInputSeq()) < deadline {
+		return
+	}
+	legacy.SetTimedPauseDeadline_611CF4(0)
+	if legacy.BriefingActive_450560() == 0 {
+		setCoopPaused_413A00(0)
 	}
 }
 

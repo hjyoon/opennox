@@ -16,7 +16,7 @@ type teamAutoAssignHooks4181F0[P, O, T comparable] struct {
 	configuredTeam       func(P) T
 	firstTeam            func() T
 	nextTeam             func(T) T
-	teamMemberCount      func(T) int
+	teamPlayerCount      func(T) int
 	teamID               func(T) TeamID
 	attach               func(TeamID, O, uint32, int32)
 }
@@ -75,9 +75,9 @@ func teamAutoAssign4181F0[P, O, T comparable](hooks teamAutoAssignHooks4181F0[P,
 		} else {
 			minimum := 32
 			for candidate := hooks.firstTeam(); candidate != zeroTeam; candidate = hooks.nextTeam(candidate) {
-				members := hooks.teamMemberCount(candidate)
-				if members < minimum {
-					minimum = members
+				playerCount := hooks.teamPlayerCount(candidate)
+				if playerCount < minimum {
+					minimum = playerCount
 					team = candidate
 				}
 			}
@@ -95,6 +95,7 @@ type TeamAutoAssignRuntime4181F0 struct {
 	ClientNetCode        func() uint32
 	NoRendering          func() bool
 	PreferConfiguredTeam func() bool
+	TeamPlayerCount      func(*Team) int
 	Attach               func(TeamID, *ObjectTeam, int32, uint32, int32)
 }
 
@@ -127,7 +128,7 @@ func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRun
 		},
 		firstTeam:       s.Teams.First,
 		nextTeam:        s.Teams.Next,
-		teamMemberCount: s.Teams.MemberCount,
+		teamPlayerCount: runtime.TeamPlayerCount,
 		teamID: func(team *Team) TeamID {
 			return team.ID()
 		},

@@ -75,7 +75,7 @@ func teamAutoAssignTestHooks4181F0(
 			}
 			return team + 1
 		},
-		teamMemberCount: func(team int) int {
+		teamPlayerCount: func(team int) int {
 			return teams[team-1].members
 		},
 		teamID: func(team int) TeamID {

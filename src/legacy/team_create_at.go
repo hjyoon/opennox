@@ -150,6 +150,10 @@ func TeamAutoAssignInWorld_4181F0(world *server.Server, resetTeams bool) {
 		PreferConfiguredTeam: func() bool {
 			return privateChatTeamsEnabledInWorld_40A740(world)
 		},
+		TeamPlayerCount: func(team *server.Team) int {
+			// GAME.EXE 004189E3 counts roster players in 00418BC0.
+			return countTeamPlayers418BC0(world, team)
+		},
 		Attach: func(teamID server.TeamID, value *server.ObjectTeam, active int32, netCode uint32, flags int32) {
 			createTeamAtInWorld4191D0(world, teamID, value, active, netCode, flags)
 		},

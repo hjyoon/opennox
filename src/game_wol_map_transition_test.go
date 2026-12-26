@@ -6,18 +6,154 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/maps"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestLoadedMapConsoleRulesUseTheLoadingWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	oldServer, oldConsole, oldData := noxServer, noxConsole, datapath.Data()
+	oldMode, oldInternet := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	oldPasswordPrompt := consoleWaitSysOpPass
+	t.Cleanup(func() {
+		noxServer, noxConsole = oldServer, oldConsole
+		consoleWaitSysOpPass = oldPasswordPrompt
+		datapath.SetData(oldData)
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	noxConsole, _ = consoleCommandTestConsole(t)
+	consoleWaitSysOpPass = false
+	dir := t.TempDir()
+	t.Chdir(dir)
+	datapath.SetData(dir)
+	const mapName = "rularena"
+	writeCatalogTestMap(t, mapName, &maps.MapInfo{Format: 3, Flags: uint32(mapModeArena)})
+	mapDir := datapath.Maps(mapName)
+	writeRules := func(path, text string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeRules(filepath.Join(mapDir, "user.rul"), "[FLAGBALL]\nset weapon WarHammer off\n"+
+		"[DEATHMATCH]\nset spell SPELL_MAGIC_MISSILE off\nset weapon WarHammer off\n"+
+		"set spell SPELL_WALL on\nset armor SteelShield off\nset weapon respawn OFF\n")
+	writeRules(filepath.Join(mapDir, mapName+".rul"), "[DEATHMATCH]\nset weapon WarHammer on\n")
+	writeRules("internet.rul", "[DEATHMATCH]\nset weapon WarHammer on\n")
+	if err := things.WriteSpellsYAML(datapath.Data("spells.yml"), []things.Spell{
+		{ID: spell.SPELL_MAGIC_MISSILE.String(), Flags: things.SpellClassWizard},
+		{ID: spell.SPELL_WALL.String(), Flags: things.SpellClassWizard},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	active, loading := server.New(nil, nil, strman.New()), server.New(nil, nil, strman.New())
+	t.Cleanup(active.Close)
+	t.Cleanup(loading.Close)
+	noxServer = &Server{Server: active}
+	legacy.SetConnectionMode_43AF50(1)
+	active.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeFlagBall
+	loading.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeArena
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	for _, world := range []*server.Server{active, loading} {
+		world.FreeObjectTypes()
+		t.Cleanup(world.FreeObjectTypes)
+		for _, name := range []string{"WarHammer", "SteelShield"} {
+			if err := world.Types.ReadObjectType(&things.Thing{Name: name}); err != nil {
+				t.Fatal(err)
+			}
+			world.Types.ByID(name).SetAllowed(true)
+		}
+		world.InitializeWeaponTypeTable_4157C0()
+		world.InitializeArmorTypeTable_415AB0()
+		data, _ := alloc.MakeHigh([]byte{}, 4) // Empty SPEL data is skipped when spells.yml exists.
+		file := binfile.NewMemFile(unsafe.Pointer(&data[0]), len(data))
+		err := world.Spells.Read(file, nil, false)
+		file.Free()
+		if err != nil {
+			t.Fatal(err)
+		}
+		world.Spells.Enable(spell.SPELL_WALL, false)
+	}
+	legacy.SelectMapFilenameInWorld_409D70(loading, mapName+maps.Ext)
+	legacy.ClearServerSettingsDirty_40A690()
+	s := &Server{Server: loading}
+	mapPath := filepath.Join(mapDir, mapName+maps.Ext)
+	s.applyLoadedServerMapRules_4CF8E0(mapPath)
+
+	if loading.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Enabled ||
+		!loading.Spells.DefByInd(spell.SPELL_WALL).Enabled ||
+		loading.Types.ByID("WarHammer").Allowed() || loading.Types.ByID("SteelShield").Allowed() {
+		t.Error("the loading world did not apply its spell, weapon, and armor rules")
+	}
+	if legacy.ServerRuleFlagsInWorld_409E60(loading)&legacy.ServerRuleItemRespawn == 0 {
+		t.Error("weapon respawn OFF must set the original respawn bit")
+	}
+	live := legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsLiveRecordIndex)
+	options := legacy.GameSettingsRecordInWorld_416590(loading, server.GameSettingsOptionsRecordIndex)
+	weaponBit := loading.Weapons.WeaponEquipBitForThingID_415910("WarHammer")
+	armorBit := loading.Armor.ArmorEquipBitForThingID_415DF0("SteelShield")
+	if live.AllowedSpellMask.Allows(spell.SPELL_MAGIC_MISSILE) ||
+		live.AllowedWeaponMask.Allows(weaponBit) || live.AllowedArmorMask&armorBit != 0 ||
+		live.PE32Bytes() != options.PE32Bytes() {
+		t.Error("the loading world's packed records do not contain the new rules")
+	}
+	if !active.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Enabled ||
+		active.Spells.DefByInd(spell.SPELL_WALL).Enabled ||
+		!active.Types.ByID("WarHammer").Allowed() || !active.Types.ByID("SteelShield").Allowed() ||
+		legacy.ServerRuleFlagsInWorld_409E60(active) != 0 || legacy.ServerSettingsDirty_40A680() != 0 {
+		t.Error("the map rules changed the active world")
+	}
+
+	// The other world now hosts a Westwood game while the active app is in the editor.
+	legacy.SetConnectionMode_43AF50(0)
+	active.GameFlags.Flags_5D53A4 = noxflags.GameMapEditor
+	loading.ConnectionMode_59C56C = 1
+	loading.Spells.Enable(spell.SPELL_MAGIC_MISSILE, true)
+	loading.Types.ByID("WarHammer").SetAllowed(true)
+	loading.Types.ByID("SteelShield").SetAllowed(true)
+	consoleWaitSysOpPass = true
+	activePublished := *active.PublishedSettings_62F0D0().PublishedMapRules_62F13F()
+	s.applyLoadedServerMapRules_4CF8E0(mapPath)
+
+	published := loading.PublishedSettings_62F0D0().GameSettingsRecord()
+	if !published.AllowedSpellMask.Allows(spell.SPELL_MAGIC_MISSILE) ||
+		!published.AllowedWeaponMask.Allows(weaponBit) || published.AllowedArmorMask&armorBit == 0 ||
+		live.AllowedSpellMask.Allows(spell.SPELL_MAGIC_MISSILE) ||
+		!live.AllowedWeaponMask.Allows(weaponBit) || live.AllowedArmorMask&armorBit != 0 ||
+		live.PE32Bytes() != options.PE32Bytes() {
+		t.Error("Westwood publication did not precede the local and Internet rule changes")
+	}
+	if !consoleWaitSysOpPass || *active.PublishedSettings_62F0D0().PublishedMapRules_62F13F() != activePublished {
+		t.Error("the other world's rules changed the active app's prompt or published settings")
+	}
+
+	active.GameFlags.Flags_5D53A4 = noxflags.GameHost
+	loading.GameFlags.Flags_5D53A4 |= noxflags.GameMapEditor
+	loading.Spells.Enable(spell.SPELL_MAGIC_MISSILE, true)
+	loadingPublished := *loading.PublishedSettings_62F0D0().PublishedMapRules_62F13F()
+	s.applyLoadedServerMapRules_4CF8E0(mapPath)
+	if !loading.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Enabled ||
+		*loading.PublishedSettings_62F0D0().PublishedMapRules_62F13F() != loadingPublished {
+		t.Error("the loading world's editor flag did not skip map rules")
+	}
+}
 
 func TestLoadedMapRefreshesAndCopiesTheOwnersSettings(t *testing.T) {
 	legacy.InitBlobData()

@@ -36,14 +36,14 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 	if len(tokens) != 2 {
 		return false
 	}
-	s := noxServer
+	s := consoleCommandServer(ctx)
 	id := tokens[0]
-	if noxflags.HasGame(noxflags.GameModeChat) {
+	if consoleCommandGameFlags(s).Has(noxflags.GameModeChat) {
 		str := c.Strings().GetStringInFile("NotInChat", "parsecmd.c")
 		c.Printf(console.ColorRed, str, id)
 		return true
 	}
-	t := armorTypeByTitle_415EF0(id)
+	t := s.armorTypeByTitle_415EF0(id)
 	if t == nil {
 		t = s.ArmorTypeByThingID_415EC0(id)
 	}
@@ -73,7 +73,7 @@ func noxCmdSetStaff(ctx context.Context, c *console.Console, tokens []string) bo
 	if len(tokens) != 2 {
 		return false
 	}
-	s := noxServer
+	s := consoleCommandServer(ctx)
 	id := tokens[0]
 	t := s.Types.ByID(id)
 	if t == nil {
@@ -100,9 +100,9 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 	if len(tokens) != 2 {
 		return false
 	}
-	s := noxServer
+	s := consoleCommandServer(ctx)
 	id := tokens[0]
-	if noxflags.HasGame(noxflags.GameModeChat) {
+	if consoleCommandGameFlags(s).Has(noxflags.GameModeChat) {
 		str := c.Strings().GetStringInFile("NotInChat", "parsecmd.c")
 		c.Printf(console.ColorRed, str, id)
 		return true
@@ -112,14 +112,20 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		if action != "on" && action != "off" {
 			return false
 		}
+		var world *server.Server
+		if s != nil {
+			world = s.Server
+		}
 		// GAME.EXE 00442D08 and 00442D44 both set the flag and echo the input token.
-		legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
+		legacy.EnableServerRuleFlagsInWorld_409E70(world, legacy.ServerRuleItemRespawn)
 		str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
 		c.Printf(console.ColorRed, str, tokens[1])
-		legacy.RefreshServerGeneralOptions_4AD840()
+		if s == noxServer {
+			legacy.RefreshServerGeneralOptions_4AD840()
+		}
 		return true
 	}
-	t := weaponTypeByTitle_415A60(id)
+	t := s.weaponTypeByTitle_415A60(id)
 	if t == nil {
 		t = s.WeaponTypeByThingID_415A30(id)
 	}
@@ -153,30 +159,30 @@ func (s *Server) setEquipmentTypeAllowed(t *server.ObjectType, allowed bool) boo
 	if !allowed {
 		s.deleteAllObjectsOfType(t.Ind())
 	}
-	legacy.MarkServerSettingsDirty_40A670()
+	legacy.MarkServerSettingsDirtyInWorld_40A670(s.Server)
 	return true
 }
 
-func weaponTypeByTitle_415A60(id string) *server.ObjectType {
+func (s *Server) weaponTypeByTitle_415A60(id string) *server.ObjectType {
 	bit := legacy.WeaponEquipBitForTitle_415960(id)
 	if bit == 0 {
 		return nil
 	}
-	ind := noxServer.Weapons.WeaponTypeIndexForEquipBit_415840(bit)
+	ind := s.Weapons.WeaponTypeIndexForEquipBit_415840(bit)
 	if ind == 0 {
 		return nil
 	}
-	return noxServer.Types.ByInd(ind)
+	return s.Types.ByInd(ind)
 }
 
-func armorTypeByTitle_415EF0(id string) *server.ObjectType {
+func (s *Server) armorTypeByTitle_415EF0(id string) *server.ObjectType {
 	bit := legacy.ArmorEquipBitForTitle_415DA0(id)
 	if bit == 0 {
 		return nil
 	}
-	ind := noxServer.Armor.ArmorTypeIndexForEquipBit_415CD0(bit)
+	ind := s.Armor.ArmorTypeIndexForEquipBit_415CD0(bit)
 	if ind == 0 {
 		return nil
 	}
-	return noxServer.Types.ByInd(ind)
+	return s.Types.ByInd(ind)
 }

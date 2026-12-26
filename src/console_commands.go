@@ -132,23 +132,24 @@ func consoleSetMonsters(_ context.Context, c *console.Console, args []string) bo
 	return true
 }
 
-func consoleSetSpell(_ context.Context, c *console.Console, args []string) bool {
+func consoleSetSpell(ctx context.Context, c *console.Console, args []string) bool {
 	if len(args) != 2 {
 		return false
 	}
-	if noxflags.HasGame(noxflags.GameModeChat) {
+	s := consoleCommandServer(ctx)
+	if consoleCommandGameFlags(s).Has(noxflags.GameModeChat) {
 		consoleMessage(c, "NotInChat", args[0])
 		return true
 	}
-	if noxServer == nil {
+	if s == nil {
 		c.Print(console.ColorRed, "No game server is available.")
 		return true
 	}
-	id := noxServer.Spells.ByTitle(args[0])
+	id := s.Spells.ByTitle(args[0])
 	if id == spell.SPELL_INVALID {
 		id = spell.ParseID(strings.ToUpper(args[0]))
 	}
-	sp := noxServer.Spells.DefByInd(id)
+	sp := s.Spells.DefByInd(id)
 	if sp == nil {
 		consoleMessage(c, "invalidspell", args[0])
 		return false
@@ -157,7 +158,8 @@ func consoleSetSpell(_ context.Context, c *console.Console, args []string) bool 
 	var message strman.ID
 	switch strings.ToLower(args[1]) {
 	case "on":
-		if id == 132 && (noxflags.HasGame(noxflags.GameModeFlagBall) || activeGameSettingsRecord_4165B0().GameFlags&0x40 != 0) {
+		if id == spell.SPELL_WALL && (consoleCommandGameFlags(s).Has(noxflags.GameModeFlagBall) ||
+			noxflags.GameFlag(legacy.ActiveGameSettingsRecordInWorld_4165B0(s.Server).GameFlags).Has(noxflags.GameModeFlagBall)) {
 			return true
 		}
 		enabled, message = true, "spellenabled"
@@ -167,8 +169,8 @@ func consoleSetSpell(_ context.Context, c *console.Console, args []string) bool 
 		return false
 	}
 	if sp.Enabled != enabled {
-		noxServer.Spells.Enable(id, enabled)
-		legacy.MarkServerSettingsDirty_40A670()
+		s.Spells.Enable(id, enabled)
+		legacy.MarkServerSettingsDirtyInWorld_40A670(s.Server)
 		consoleMessage(c, message, args[0])
 	}
 	return true

@@ -86,6 +86,21 @@ func PublishUpdatedWOLRules_416690() {
 	clearGameSettingsDirty_4164F0()
 }
 
+// PublishUpdatedWOLRulesInWorld_416690 takes the loading world's rules snapshot.
+func PublishUpdatedWOLRulesInWorld_416690(world *server.Server) {
+	if usesSharedMapState(world) {
+		PublishUpdatedWOLRules_416690()
+		return
+	}
+	if ConnectionModeInWorld_43AF70(world) != 1 {
+		return
+	}
+	live := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
+	RefreshGameSettingsInWorld_4161E0(world)
+	copyWOLPublishedMapRules(world.PublishedSettings_62F0D0(), live)
+	*world.GameSettingsDirtyWord_62F180() = 0
+}
+
 // GAME.EXE 004DE141 and 004DEA00 refresh the active rules before the
 // publication routine takes its own snapshot of player counts and rules.
 func refreshWOLRulesAfterPlayerChange_4DE141() {

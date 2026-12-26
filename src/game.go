@@ -695,12 +695,26 @@ func (s *Server) sendMOTDToPlayer_4DD140(playerIndex ntype.PlayerInd) {
 	})
 }
 
+func consoleCommandServer(ctx context.Context) *Server {
+	if s, ok := legacy.MapRuleConsoleServer(ctx).(*Server); ok {
+		return s
+	}
+	return noxServer
+}
+
+func consoleCommandGameFlags(s *Server) noxflags.GameFlag {
+	if s == nil {
+		return noxflags.GetGame()
+	}
+	return legacy.GameFlagsInWorld_40A5B0(s.Server)
+}
+
 func execConsoleCmd(ctx context.Context, cmd string) bool { // nox_server_parseCmdText_443C80
 	cmd = strings.TrimSpace(cmd)
 	if len(cmd) == 0 {
 		return false
 	}
-	if consoleWaitSysOpPass {
+	if consoleWaitSysOpPass && consoleCommandServer(ctx) == noxServer {
 		nox_console_sendSysOpPass_4409D0(cmd)
 		consoleWaitSysOpPass = false
 		return true
@@ -713,14 +727,15 @@ func execConsoleCmdAuthed(ctx context.Context, cmd string) bool {
 	if len(cmd) == 0 {
 		return false
 	}
-	if noxflags.HasGame(noxflags.GameHost) {
+	host := consoleCommandGameFlags(consoleCommandServer(ctx)).Has(noxflags.GameHost)
+	if host {
 		ctx = console.AsServer(ctx)
 	} else {
 		ctx = console.AsClient(ctx)
 	}
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		ctx = console.AsDedicated(ctx)
-		if noxflags.HasGame(noxflags.GameHost) {
+		if host {
 			// The dedicated operator historically has cheat permission. The
 			// dependency's AsDedicated mistakenly stores a false flag.
 			ctx = console.WithCheats(ctx)

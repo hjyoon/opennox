@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func fsAccess(path string) int32 {
@@ -89,6 +90,10 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32, legacyStream 
 }
 
 func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
+	return applyMapRuleConsoleFileInWorld_4D0670(context.Background(), nil, rulePath)
+}
+
+func applyMapRuleConsoleFileInWorld_4D0670(ctx context.Context, world *server.Server, rulePath string) bool {
 	const mapRuleConsoleTextLimit_4D06BA = 254 // GAME.EXE passes 255 bytes including the terminator.
 	in, err := ifs.Open(rulePath)
 	if err != nil {
@@ -97,7 +102,6 @@ func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
 	file := binfile.NewTextFile(in)
 	defer file.Close()
 	ruleMode := noxflags.GameModeMask
-	ctx := context.Background()
 	for {
 		line, readErr := file.ReadLinePrefix(mapRuleConsoleTextLimit_4D06BA)
 		if readErr != nil && !errors.Is(readErr, io.EOF) {
@@ -109,7 +113,7 @@ func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
 		if len(line) != 0 {
 			if section := mapRuleModeFromHeader_57AE30(string(line)); section != 0 {
 				ruleMode = section
-			} else if noxflags.HasGame(ruleMode) {
+			} else if GameFlagsInWorld_40A5B0(world).Has(ruleMode) {
 				// Legacy wide printf %S widens each byte before passing the
 				// command to the Go console.
 				command := make([]rune, len(line))
@@ -130,6 +134,10 @@ func ValidateMapCRC_4CF470(mapFilename string, expectedCRC uint32) int {
 }
 
 func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) bool {
+	return applyMapRuleFilesInWorld_4D0550(nil, mapFilename, readRules)
+}
+
+func applyMapRuleFilesInWorld_4D0550(world *server.Server, mapFilename string, readRules func(string) bool) bool {
 	if nul := strings.IndexByte(mapFilename, 0); nul >= 0 {
 		mapFilename = mapFilename[:nul]
 	}
@@ -145,7 +153,7 @@ func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) b
 		readRules(mapPathWithoutExtension + ".rul")
 	}
 	// GAME.EXE 004D063F checks the connection mode after applying the local rules.
-	if ConnectionMode_43AF70() == 1 {
+	if ConnectionModeInWorld_43AF70(world) == 1 {
 		readRules(internetRuleFilename)
 	}
 	return true
@@ -153,6 +161,23 @@ func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) b
 
 func LoadMapRules_4D0550(mapFilename string) {
 	applyMapRuleFiles_4D0550(mapFilename, applyMapRuleConsoleFile_4D0670)
+}
+
+type mapRuleConsoleServerKey struct{}
+
+// MapRuleConsoleServer returns the server whose map invoked the command.
+func MapRuleConsoleServer(ctx context.Context) Server {
+	s, _ := ctx.Value(mapRuleConsoleServerKey{}).(Server)
+	return s
+}
+
+// LoadMapRulesInWorld_4D0550 applies the map settings to the server loading it.
+func LoadMapRulesInWorld_4D0550(s Server, mapFilename string) {
+	world := s.S()
+	ctx := context.WithValue(context.Background(), mapRuleConsoleServerKey{}, s)
+	applyMapRuleFilesInWorld_4D0550(world, mapFilename, func(path string) bool {
+		return applyMapRuleConsoleFileInWorld_4D0670(ctx, world, path)
+	})
 }
 
 // GAME.EXE 0057AE30 scans the seven PE32 header records at 005D3390.

@@ -57,10 +57,11 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 		highAddresses: highAddresses,
 		Log:           log,
 		Printer:       pr, sm: sm,
-		loopHooks: make(chan func()),
-		port:      common.GamePort,
-		NetList:   netlist.New(),
-		UseNAT:    true,
+		loopHooks:             make(chan func()),
+		port:                  common.GamePort,
+		NetList:               netlist.New(),
+		UseNAT:                true,
+		ConnectionMode_59C56C: 2, // Initial DWORD in GAME.EXE .data.
 		MatchTimer: MatchTimerState{
 			Enabled_588234: 1, // Initial DWORD in GAME.EXE .data.
 		},
@@ -125,6 +126,7 @@ type Server struct {
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.
 	GameFlags                          noxflags.GameFlagState
+	ConnectionMode_59C56C              uint32
 	ClientSettings                     ClientGameSettingsState
 	OptionsPublication                 ServerOptionsPublicationState
 	MatchTimer                         MatchTimerState

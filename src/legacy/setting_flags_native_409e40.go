@@ -134,16 +134,38 @@ func replaceServerRuleFlagsInWorld_409E40(world *server.Server, newFlags int32) 
 }
 
 func enableServerRuleFlags_409E70(flagMask int32) int32 {
-	world := activeGameSettingsWorld()
+	return enableServerRuleFlagsInWorld_409E70(activeGameSettingsWorld(), flagMask, settingFlagsNativeService409E40)
+}
+
+// EnableServerRuleFlagsInWorld_409E70 enables rules and marks the host's state dirty.
+func EnableServerRuleFlagsInWorld_409E70(world *server.Server, flagMask int) {
+	if usesSharedMapState(world) {
+		enableServerRuleFlags_409E70(int32(flagMask))
+		return
+	}
+	enableServerRuleFlagsInWorld_409E70(world, int32(flagMask), func(site, mask uint32) uint32 {
+		switch site {
+		case 0x409E90:
+			return uint32(bool2int(GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(mask))))
+		case 0x409EA4:
+			world.ResetAllPlayerCamping_4D7EA0()
+			return 0
+		default:
+			panic("unknown enable rule flags service site")
+		}
+	})
+}
+
+func enableServerRuleFlagsInWorld_409E70(world *server.Server, flagMask int32, service func(site, mask uint32) uint32) int32 {
 	mask := uint32(flagMask)
 	result := settingFlagsNativeRead409E40(world, 0x409E70, serverRuleFlagsCell_5D5330) & mask
 	if result != mask {
 		// The second original MOV reads the live cell again.
 		flags := settingFlagsNativeRead409E40(world, 0x409E80, serverRuleFlagsCell_5D5330)
 		settingFlagsNativeWrite409E40(world, 0x409E8A, serverRuleFlagsCell_5D5330, flags|mask)
-		result = settingFlagsNativeService409E40(0x409E90, uint32(noxflags.GameHost))
+		result = service(0x409E90, uint32(noxflags.GameHost))
 		if result != 0 && mask&ServerRuleCamperAlarm != 0 {
-			result = settingFlagsNativeService409E40(0x409EA4, 0)
+			result = service(0x409EA4, 0)
 		}
 		settingFlagsNativeWrite409E40(world, 0x409EA9, serverRuleDirtyCell_5D5360, 1)
 	}

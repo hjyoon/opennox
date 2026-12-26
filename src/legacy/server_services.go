@@ -114,6 +114,20 @@ var (
 	GetServer func() Server
 )
 
+func serverHostInWorld(world *server.Server) Server {
+	if world != nil {
+		if host, ok := world.ExtServer.(Server); ok {
+			return host
+		}
+	}
+	if GetServer != nil {
+		if host := GetServer(); world == nil || host != nil && host.S() == world {
+			return host
+		}
+	}
+	return nil
+}
+
 type NoxScript interface {
 	noxscript.VM
 	ActResolveObjs()

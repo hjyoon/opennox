@@ -69,23 +69,6 @@ func mapgenServerInWorld(world *server.Server) *server.Server {
 	return GetServer().S()
 }
 
-func mapgenHostInWorld(world *server.Server) Server {
-	if world == nil {
-		return GetServer()
-	}
-	if MapgenHostForWorld != nil {
-		if host := MapgenHostForWorld(world); host != nil {
-			return host
-		}
-	}
-	if GetServer != nil {
-		if host := GetServer(); host != nil && host.S() == world {
-			return host
-		}
-	}
-	return nil
-}
-
 func stagedObjectHeadInWorld(world *server.Server) **mapStagedObject {
 	if world != nil {
 		return &world.MapgenStaging.Objects

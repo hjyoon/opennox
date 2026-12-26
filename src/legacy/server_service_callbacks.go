@@ -49,7 +49,6 @@ var (
 	ReadNamedMapMetadata_4CFE10                           func(name string, legacyStream bool) error
 	ReadMapSection_426EA0                                 func(region *ntype.MapRegionCorners, sectionName string) (bool, error)
 	ReadPrefabMapSectionInWorld_426EA0                    func(mapFile *cryptfile.CryptFile, world *server.Server, region *ntype.MapRegionCorners, sectionName string) (bool, error)
-	MapgenHostForWorld                                    func(*server.Server) Server
 	WriteMapSections_426E20                               func(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners, world *server.Server) int
 	InitCharacterClothingColors_4A5E90                    func()
 	ApplyFireRingModifier_4E05B0                          func(effect unsafe.Pointer, weapon, owner, target *server.Object)

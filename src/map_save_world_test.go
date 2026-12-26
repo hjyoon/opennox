@@ -71,7 +71,7 @@ func TestMapSaveWritesTheOwningWorld(t *testing.T) {
 	newHost := func(names ...string) *Server {
 		t.Helper()
 		host := &Server{Server: server.New(nil, nil, strman.New())}
-		host.Server.ExtServer = unsafe.Pointer(host)
+		host.Server.ExtServer = host
 		host.Server.FreeObjectTypes()
 		t.Cleanup(host.Server.Close)
 		t.Cleanup(host.Server.FreeObjectTypes)

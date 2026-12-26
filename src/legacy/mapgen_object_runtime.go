@@ -74,7 +74,7 @@ func mapgenObjectPlacementProductionAccess(world *server.Server) mapgenObjectPla
 			return definition != nil && definition.Xfer == Get_nox_xxx_XFerDoor_4F4CB0()
 		},
 		create: func(obj *server.Object) {
-			mapgenHostInWorld(world).CreateObjectAt(obj, nil, obj.WorldPosition)
+			serverHostInWorld(world).CreateObjectAt(obj, nil, obj.WorldPosition)
 		},
 		clearPending: func() { mapgenServerInWorld(world).Objs.ObjectsClearPending() },
 	}

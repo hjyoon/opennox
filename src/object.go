@@ -300,11 +300,7 @@ var _ = [1]struct{}{}[unsafe.Sizeof(server.Object{})-unsafe.Sizeof(Object{})]
 type Object server.Object
 
 func (obj *Object) getServer() *Server {
-	s := obj.Server()
-	if s == nil {
-		return nil
-	}
-	return (*Server)(s.ExtServer)
+	return serverHostFromWorld(obj.Server())
 }
 
 func (obj *Object) Server() *server.Server {

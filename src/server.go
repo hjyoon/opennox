@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-	"unsafe"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/datapath"
@@ -71,7 +70,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s := &Server{
 		Server: server.New(log, pr, sm),
 	}
-	s.Server.ExtServer = unsafe.Pointer(s)
+	s.Server.ExtServer = s
 	s.Server.CurrentMapFilename_409B30 = s.currentMapFilename_409B30
 	s.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, removeIfDisconnected, sequenceMode int) int {
 		return s.ImportantPackets().Queue_4E5030(recipient, packet, related, removeIfDisconnected, sequenceMode)
@@ -162,6 +161,14 @@ func (s *Server) Close() {
 
 func (s *Server) S() *server.Server {
 	return s.Server
+}
+
+func serverHostFromWorld(world *server.Server) *Server {
+	if world == nil {
+		return nil
+	}
+	host, _ := world.ExtServer.(*Server)
+	return host
 }
 
 // ScriptObjectCache returns the cache shared by this VM and its legacy adapters.

@@ -6,7 +6,6 @@ import (
 	"net/netip"
 	"sync/atomic"
 	"time"
-	"unsafe"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/env"
@@ -109,6 +108,11 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 
 type ObjectScriptID uint32
 
+// ServerHost links a world to the application server that runs it.
+type ServerHost interface {
+	S() *Server
+}
+
 type Server struct {
 	highAddresses bool
 	Log           *slog.Logger
@@ -121,7 +125,7 @@ type Server struct {
 	gameTickHandler_69BA98 func() bool
 	tickHooks              tickHooks
 	loopHooks              chan func()
-	ExtServer              unsafe.Pointer // populated by the caller of New
+	ExtServer              ServerHost
 
 	NextServerRulesPublishFrame_69BAA4 uint32 // GAME.EXE 0043E446 stores the next rules publication frame.
 	LastGameSettingsFrame_5D534C       uint32 // GAME.EXE 0048F2AB compares the last received settings frame.

@@ -72,19 +72,15 @@ func TestMapgenWaypointPlacementKeepsLinksInTheirWorld(t *testing.T) {
 func TestMapgenPendingObjectExtentsAdvanceOnlyTheirWorld(t *testing.T) {
 	state := mapgenTileState_97CB60()
 	oldExtent, oldSelected := state.nextObjectExtent, state.selectedObjectType
-	oldHost := MapgenHostForWorld
 	state.nextObjectExtent = 1
 	state.selectedObjectType = 57
-	MapgenHostForWorld = func(world *server.Server) Server {
-		return mapgenPlacementTestHost{waypointSectionReadTestServer506260{world: world}}
-	}
 	t.Cleanup(func() {
 		state.nextObjectExtent, state.selectedObjectType = oldExtent, oldSelected
-		MapgenHostForWorld = oldHost
 	})
 	newWorld := func(names ...string) (*server.Server, uint16) {
 		t.Helper()
 		world := server.New(nil, nil, strman.New())
+		world.ExtServer = mapgenPlacementTestHost{waypointSectionReadTestServer506260{world: world}}
 		resetMapgenPlacementInWorld(world)
 		world.FreeObjectTypes()
 		t.Cleanup(func() {

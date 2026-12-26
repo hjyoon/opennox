@@ -135,8 +135,8 @@ func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWal
 }
 
 func mapWallSaveHost(world *server.Server) *Server {
-	if world != nil && world.ExtServer != nil {
-		return (*Server)(world.ExtServer)
+	if host := serverHostFromWorld(world); host != nil {
+		return host
 	}
 	if world == nil || noxServer != nil && noxServer.Server == world {
 		return noxServer

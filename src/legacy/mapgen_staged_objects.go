@@ -99,7 +99,7 @@ func placeMapgenStagedObjectsInWorld_504910(deltaX, deltaY int32, world *server.
 	if head == nil {
 		return 1
 	}
-	host := mapgenHostInWorld(world)
+	host := serverHostInWorld(world)
 	if host == nil {
 		return 0
 	}

@@ -200,8 +200,8 @@ func readWriteMapScriptObjectInWorld_505A40(cf *cryptfile.CryptFile, region *nty
 		return err
 	}
 	s := noxServer
-	if world != nil && world.ExtServer != nil {
-		s = (*Server)(world.ExtServer)
+	if host := serverHostFromWorld(world); host != nil {
+		s = host
 	}
 	if err := s.noxScript.ReadScript(f); err != nil {
 		return fmt.Errorf("cannot read scripts: %w", err)

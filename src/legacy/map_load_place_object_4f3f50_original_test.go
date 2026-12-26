@@ -38,21 +38,16 @@ func TestMapLoadPlaceObjectUsesTheOwningWorldOrigin(t *testing.T) {
 	objectType := world.Types.ByID("PlacedObject")
 	objectType.SetAllowed(true)
 	host := &testMapPlacementHost{mapgenWallTestServer: mapgenWallTestServer{srv: world}}
-	previousServer, previousHost := GetServer, MapgenHostForWorld
+	previousServer := GetServer
 	flags, previousOrigin := noxflags.GetGame(), *mapWallGridOrigin_426A70()
 	t.Cleanup(func() {
-		GetServer, MapgenHostForWorld = previousServer, previousHost
+		GetServer = previousServer
 		noxflags.ResetGame()
 		noxflags.SetGame(flags)
 		setMapWallOrigin_426A80(&previousOrigin)
 	})
 	GetServer = nil
-	MapgenHostForWorld = func(owner *server.Server) Server {
-		if owner != world {
-			t.Fatalf("placement host selected world %p, want %p", owner, world)
-		}
-		return host
-	}
+	world.ExtServer = host
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameMapEditor)
 	SetMapWallOrigin_426A80(4, 8)

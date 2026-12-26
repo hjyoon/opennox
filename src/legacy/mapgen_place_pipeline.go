@@ -177,7 +177,7 @@ func mapgenPlaceRuntimeDeps503B30(world *server.Server) mapgenPlaceDeps503B30 {
 			*nextExtent = uint32(next)
 		},
 		placeGroups: func(delta [2]int32) bool {
-			host := mapgenHostInWorld(world)
+			host := serverHostInWorld(world)
 			if host == nil {
 				return world != nil && world.MapGroups.StagedGroups == nil
 			}

@@ -179,7 +179,7 @@ func PlaceLoadedMapObjectInWorld_4F3F50(object, owner *server.Object, placementO
 			if owner != nil {
 				ownerObject = owner
 			}
-			mapgenHostInWorld(world).CreateObjectAt(object, ownerObject, types.Pointf{X: x, Y: y})
+			serverHostInWorld(world).CreateObjectAt(object, ownerObject, types.Pointf{X: x, Y: y})
 		},
 	})
 }

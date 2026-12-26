@@ -13,6 +13,11 @@ import (
 
 func MarkServerSettingsDirty_40A670() { setServerSettingsDirty_5D5360(1) }
 
+// MarkServerSettingsDirtyInWorld_40A670 queues one world's general settings for publication.
+func MarkServerSettingsDirtyInWorld_40A670(world *server.Server) {
+	setServerSettingsDirtyInWorld_5D5360(world, 1)
+}
+
 func ClearServerSettingsDirty_40A690() { setServerSettingsDirty_5D5360(0) }
 
 // ClearServerSettingsDirtyInWorld_40A690 clears one world's pending change after publication.

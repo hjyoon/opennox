@@ -19,6 +19,12 @@ const DeadWord = 0xacacacac
 func GameModeTimeLimitMinutes_40A180(flags noxflags.GameFlag) int {
 	return int(gameModeTimeLimitMinutes_40A180(int16(flags)))
 }
+
+// GameModeTimeLimitMinutesInWorld_40A180 reads the chosen world's limit byte.
+func GameModeTimeLimitMinutesInWorld_40A180(world *server.Server, flags noxflags.GameFlag) int {
+	return int(gameModeTimeLimitMinutesInWorld_40A180(world, int16(flags)))
+}
+
 func GameModeRuleIndex_409A70(mode int) int { return int(gameModeRuleIndex_409A70(int16(mode))) }
 func EliminationGraceElapsed_40AA00() int   { return int(eliminationGraceElapsedNative_40AA00()) }
 func EliminationDeathStatusReported_40AA20() int {

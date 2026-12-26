@@ -10,7 +10,6 @@ import (
 
 	"github.com/opennox/libs/console"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -145,14 +144,17 @@ func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
 }
 
 func setGameModeScoreLimit_409FB0(mode int16, limit uint16) {
-	index := gameModeRuleIndex_409A70(mode)
-	cell := memmap.PtrUint16(0x5D4594, gameModeScoreLimitTableOffset_5D5334+2*uintptr(index))
+	setGameModeScoreLimitInWorld_409FB0(activeGameSettingsWorld(), mode, limit)
+}
+
+func setGameModeScoreLimitInWorld_409FB0(world *server.Server, mode int16, limit uint16) {
+	cell := gameModeScoreLimitSlotInWorld_5D5334(world, gameModeRuleIndex_409A70(mode))
 	if *cell == limit {
 		return
 	}
 	limit = min(999, limit)
 	*cell = limit
-	MarkServerSettingsDirty_40A670()
+	MarkServerSettingsDirtyInWorld_40A670(world)
 	if Nox_client_isConnected() {
 		format := loadLocalizedString("parsecmd.c:lessonsset", `C:\NoxPost\src\Common\System\settings.c`)
 		centerConsoleNumber(format, int32(limit))

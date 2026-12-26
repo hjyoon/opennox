@@ -12,6 +12,59 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestGameModeLimitsFollowTheirWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	const (
+		mode     = noxflags.GameModeArena
+		now      = uint64(0x100005000)
+		minuteMS = 60_000
+	)
+	noxflags.SetGame(mode)
+	first := &Server{Server: server.New(nil, nil, nil)}
+	second := &Server{Server: server.New(nil, nil, nil)}
+	t.Cleanup(first.Server.Close)
+	t.Cleanup(second.Server.Close)
+	previousServer, previousClock := noxServer, legacy.PlatformTicks
+	previousConnected := legacy.SwapClientConnectionWord_69B828(0)
+	t.Cleanup(func() {
+		noxServer, legacy.PlatformTicks = previousServer, previousClock
+		legacy.SwapClientConnectionWord_69B828(previousConnected)
+	})
+	noxServer = first
+	legacy.PlatformTicks = func() uint64 { return now }
+	legacy.SetGameModeScoreLimit_409FB0(uint16(mode), 1001)
+	first.SetGameModeTimeLimitMinutes_40A040(int(mode), 2)
+	legacy.ClearServerSettingsDirty_40A690()
+	second.SetGameModeTimeLimitMinutes_40A040(int(mode), 5)
+	if got := legacy.ServerSettingsDirty_40A680(); got != 0 {
+		t.Errorf("changing the second time limit marked the first world dirty: %d", got)
+	}
+	noxServer = second
+	if got := legacy.ServerSettingsDirty_40A680(); got != 1 {
+		t.Errorf("second world's changed word = %d, want 1", got)
+	}
+	if got := legacy.GameModeScoreLimit_40A020(uint16(mode)); got != 0 {
+		t.Errorf("new world's score limit = %d, want 0", got)
+	}
+	legacy.SetGameModeScoreLimit_409FB0(uint16(mode), 31)
+	noxServer = first
+	if got := legacy.GameModeScoreLimit_40A020(uint16(mode)); got != 999 {
+		t.Errorf("first world's score limit = %d, want 999", got)
+	}
+	if got := legacy.GameModeTimeLimitMinutes_40A180(mode); got != 2 {
+		t.Errorf("first world's time limit = %d, want 2", got)
+	}
+	legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(first.Server)
+	legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(second.Server)
+	if got := first.MatchTimer.DeadlineMillis(); got != now+2*minuteMS {
+		t.Errorf("first world's deadline = %d, want %d", got, now+2*minuteMS)
+	}
+	if got := second.MatchTimer.DeadlineMillis(); got != now+5*minuteMS {
+		t.Errorf("second world's deadline = %d, want %d", got, now+5*minuteMS)
+	}
+}
+
 func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)

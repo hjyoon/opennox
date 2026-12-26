@@ -92,9 +92,7 @@ func timerNativeCell40A1F0(world *server.Server, field int, modeRuleIndex uint32
 		}
 		return memmap.PtrOff(0x5D4594, matchTimerDeadlineMillisHighOffset_5D5324)
 	case gameModeTimeLimitMinutesOperand:
-		// Preserve DWORD offset arithmetic. The frozen independent ModeLookup
-		// reply domain is indices 0..5; no new bounds guard or clamp is added.
-		return memmap.PtrOff(0x5D4594, uintptr(uint32(GameModeTimeLimitMinutesOffset_5D5340)+modeRuleIndex))
+		return unsafe.Pointer(gameModeTimeLimitSlotInWorld_5D5340(world, modeRuleIndex))
 	default:
 		panic("unknown timer live field")
 	}

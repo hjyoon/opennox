@@ -299,11 +299,10 @@ func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strma
 // SetGameModeTimeLimitMinutes_40A040 updates the mode's limit byte and the live deadline.
 // GAME.EXE 0040A040 is at PE32 file offset 0xA040.
 func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) {
-	modeRuleIndex := legacy.GameModeRuleIndex_409A70(modeFlags)
-	limitOffset := legacy.GameModeTimeLimitMinutesOffset_5D5340 + uintptr(modeRuleIndex)
+	storedMinutes := legacy.GameModeTimeLimitCellInWorld_5D5340(s.Server, int16(modeFlags))
 	// 0040A04C loads the byte; 0040A0A1 and 0040A11F use it for text and timing.
 	limitMinutes := uint8(minutes)
-	if memmap.Uint8(0x5D4594, limitOffset) == limitMinutes {
+	if *storedMinutes == limitMinutes {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
@@ -311,7 +310,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 		printCenteredMessage_445490(message)
 		return
 	}
-	legacy.MarkServerSettingsDirty_40A670()
+	legacy.MarkServerSettingsDirtyInWorld_40A670(s.Server)
 	if nox_client_isConnected() {
 		if limitMinutes == 0 {
 			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
@@ -325,7 +324,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 			}
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, limitOffset) = limitMinutes
+	*storedMinutes = limitMinutes
 	s.MatchTimer.SetDeadlineMillis(platformTicks() + 60_000*uint64(limitMinutes))
 }
 

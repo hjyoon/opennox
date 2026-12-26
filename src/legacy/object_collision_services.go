@@ -225,7 +225,7 @@ func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 	s := srv.S()
 	return server.FlagBallGoalRuntime4EA800{
 		GameData: func(key uint32) uint16 {
-			return uint16(GameModeScoreLimit_40A020(uint16(key)))
+			return uint16(GameModeScoreLimitInWorld_40A020(s, uint16(key)))
 		},
 		ObserverMode: func() uint32 {
 			return uint32(InternetGameFlag_85B7B0())

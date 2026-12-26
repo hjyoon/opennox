@@ -33,6 +33,11 @@ func SetGameModeScoreLimit_409FB0(mode, limit uint16) {
 	setGameModeScoreLimit_409FB0(int16(mode), limit)
 }
 
+// SetGameModeScoreLimitInWorld_409FB0 applies the original WORD limit to one world.
+func SetGameModeScoreLimitInWorld_409FB0(world *server.Server, mode, limit uint16) {
+	setGameModeScoreLimitInWorld_409FB0(world, int16(mode), limit)
+}
+
 func ServerOptionsOpen_459DA0() int { return bool2int(serverWindows.options != nil) }
 
 func RecordPlayerStatsDisconnect_425E90(player *server.Player, reason int8) {

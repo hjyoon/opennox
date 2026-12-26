@@ -6,7 +6,6 @@ import (
 
 	"github.com/opennox/libs/object"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -65,20 +64,15 @@ func TestEliminationRespawnUsesSignedDeathCount_4F909F(t *testing.T) {
 	consoleCommandTestFlags(t)
 	noxflags.SetGame(noxflags.GameModeElimination)
 	mode := uint16(noxflags.GameModeElimination)
-	previousLimit := uint16(legacy.GameModeScoreLimit_40A020(mode))
-	dirty := memmap.PtrUint32(0x5D4594, 0x5D5360-0x5D4594)
-	previousDirty := *dirty
-	t.Cleanup(func() {
-		legacy.SetGameModeScoreLimit_409FB0(mode, previousLimit)
-		*dirty = previousDirty
-	})
-	legacy.SetGameModeScoreLimit_409FB0(mode, 4)
+	s := &Server{Server: server.New(nil, nil, nil)}
+	t.Cleanup(s.Server.Close)
+	legacy.SetGameModeScoreLimitInWorld_409FB0(s.Server, mode, 4)
 
 	for _, tc := range []struct {
 		deaths uint32
 		want   bool
 	}{{3, false}, {4, true}, {0x7fffffff, true}, {0x80000000, false}, {0xffffffff, false}} {
-		if got := playerReachedEliminationDeathLimit_4F906B(&server.Player{DeathCount: tc.deaths}); got != tc.want {
+		if got := s.playerReachedEliminationDeathLimit_4F906B(&server.Player{DeathCount: tc.deaths}); got != tc.want {
 			t.Errorf("deaths %#x reached the limit = %t, want %t", tc.deaths, got, tc.want)
 		}
 	}

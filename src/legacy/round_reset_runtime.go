@@ -53,10 +53,10 @@ func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden 
 	ruleFlags := ServerRuleFlagsInWorld_409E60(world)
 	playerLimit := byte(ServerPlayerLimitInWorld_409FA0(world))
 	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,
-		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))
+		byte(gameModeScoreLimitInWorld_40A020(world, int16(settings.GameFlags))), gameModeTimeLimitMinutesInWorld_40A180(world, int16(settings.GameFlags)))
 	serverName := alloc.GoStringS(serverNameBufferInWorld_5D4AC0(world)[:])
 	details := server.GameSettingsDetailsPacket(serverName, settings)
-	if matchTimerEnabledInWorld_40A220(world) != 0 && (countdownOverridden() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
+	if matchTimerEnabledInWorld_40A220(world) != 0 && (countdownOverridden() || gameModeTimeLimitMinutesInWorld_40A180(world, int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(MatchTimerRemainingMillisInWorld_40A230(world)))
 	}
 	const remoteRecipients = int32(server.ImportantExcludeRecipient | server.HostPlayerIndex)

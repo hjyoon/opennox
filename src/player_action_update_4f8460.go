@@ -265,7 +265,7 @@ func (s *Server) advanceDeadPlayer_4F904E(unit *server.Object, playerData *serve
 	if s.Frame()-unit.StateFrame <= s.TickRate()/2 {
 		return runMovement, false
 	}
-	if !playerReachedEliminationDeathLimit_4F906B(playerData) {
+	if !s.playerReachedEliminationDeathLimit_4F906B(playerData) {
 		if noxflags.HasGame(noxflags.GameOnline) && playerData.StatusFlags&server.PlayerStatusObserver == 0 {
 			controls := s.Players.Control.Player(playerData.Index())
 			for event := controls.First(); event != nil; event = controls.Next() {
@@ -301,11 +301,11 @@ func (s *Server) advanceDeadPlayer_4F904E(unit *server.Object, playerData *serve
 }
 
 // GAME.EXE 004F909C sign-extends the WORD limit before the signed death count comparison.
-func playerReachedEliminationDeathLimit_4F906B(playerData *server.Player) bool {
+func (s *Server) playerReachedEliminationDeathLimit_4F906B(playerData *server.Player) bool {
 	if !noxflags.HasGame(noxflags.GameModeElimination) {
 		return false
 	}
-	deathLimit := int32(legacy.GameModeScoreLimit_40A020(uint16(noxflags.GameModeElimination)))
+	deathLimit := int32(legacy.GameModeScoreLimitInWorld_40A020(s.Server, uint16(noxflags.GameModeElimination)))
 	return deathLimit > 0 && int32(playerData.DeathCount) >= deathLimit
 }
 

@@ -20,9 +20,10 @@ func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
 
 func Nox_server_checkVictory_509A60() {
 	winnerRuntime := deathmatchWinnerRuntime509x()
-	GetServer().S().CheckVictory509A60(server.CheckVictoryRuntime509A60{
+	world := GetServer().S()
+	world.CheckVictory509A60(server.CheckVictoryRuntime509A60{
 		ScoreLimit: func(flags uint16) uint16 {
-			return uint16(GameModeScoreLimit_40A020(flags))
+			return uint16(GameModeScoreLimitInWorld_40A020(world, flags))
 		},
 		GameplayHasRivals: func() bool {
 			return HasMatchOpponents_40A8A0() != 0

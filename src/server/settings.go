@@ -124,10 +124,12 @@ type ServerOptionsPublicationState struct {
 	Previous_751FE2 [SettingsRecordSizePE32]byte // GAME.EXE 004DF042 compares the packed record.
 }
 
-// ServerRuleWords holds the gameplay rules and the pending general settings change.
+// ServerRuleWords holds the gameplay rules, mode limits and pending general settings change.
 type ServerRuleWords struct {
-	Flags_5D5330 uint32
-	Dirty_5D5360 int32
+	Flags_5D5330            uint32
+	Dirty_5D5360            int32
+	ScoreLimit_5D5334       [6]uint16
+	TimeLimitMinutes_5D5340 [6]uint8
 }
 
 // The original table has two packed records before the published record.
@@ -196,7 +198,7 @@ func (s *Server) ServerPlayerLimitWord_5D531C() *int32 {
 	return &s.gameSettings_62F048.playerLimit
 }
 
-// ServerRuleWords returns the two native DWORDs owned by this server.
+// ServerRuleWords returns the rule settings stored with this server.
 func (s *Server) ServerRuleWords() *ServerRuleWords {
 	if s == nil || s.gameSettings_62F048 == nil {
 		return nil

@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -66,9 +65,8 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	subflags := (*uint32)(settingFlagsNativeCell409E40(0))
 	playerLimit := world.ServerPlayerLimitWord_5D531C()
 	active, deadline := &world.MatchTimer.Enabled_588234, &world.MatchTimer.DeadlineLow_5D5320
-	modeIndex := uintptr(gameModeRuleIndex_409A70(0x10))
-	modeLimit := memmap.PtrUint16(0x5d4594, 3488+2*modeIndex)
-	timed := memmap.PtrUint8(0x5d4594, 3500+modeIndex)
+	modeLimit := gameModeScoreLimitSlotInWorld_5D5334(world, gameModeRuleIndex_409A70(0x10))
+	timed := GameModeTimeLimitCellInWorld_5D5340(world, 0x10)
 	oldSubflags, oldLimit, oldActive, oldDeadline := *subflags, *playerLimit, *active, *deadline
 	oldModeLimit, oldTimed := *modeLimit, *timed
 	t.Cleanup(func() {

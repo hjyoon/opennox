@@ -329,7 +329,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 				)
 			}
 		},
-	}, playerDieCompetitiveRuntime54D2B0())
+	}, playerDieCompetitiveRuntime54D2B0(s))
 	if handled {
 		return
 	}

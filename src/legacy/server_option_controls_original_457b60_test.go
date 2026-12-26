@@ -52,7 +52,7 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 		t.Fatal("missing original Gameplay Controls refresh fixtures")
 	}
 	t.Chdir(t.TempDir())
-	useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, fixture.Strings))
+	world := useLocalizedVariantTestCatalog(t, serverOptionModeTestCatalog(t, fixture.Strings))
 
 	rootBefore, childrenBefore, nameEntryBefore := serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84
 	headBefore := mapListHead_748308
@@ -66,8 +66,8 @@ func TestServerOptionControlsOriginal457B60(t *testing.T) {
 	mapMode := memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC)
 	spells, weapons, armor := serverSpellFilterMask_6D3984(), serverWeaponFilterMask_6D3960(), serverArmorFilterMask_6D3964()
 	mapModeBefore, spellsBefore, weaponsBefore, armorBefore := *mapMode, *spells, *weapons, *armor
-	score := memmap.PtrT[[6]uint16](0x5D4594, gameModeScoreLimitTableOffset_5D5334)
-	time := memmap.PtrT[[6]uint8](0x5D4594, GameModeTimeLimitMinutesOffset_5D5340)
+	score := &world.ServerRuleWords().ScoreLimit_5D5334
+	time := &world.ServerRuleWords().TimeLimitMinutes_5D5340
 	modeRules := memmap.PtrT[[6]uint32](0x587000, 0x588260-0x587000)
 	serverName := (*[serverNameBufferBytes_40A487]byte)(serverNamePtr_40A4C0())
 	scoreBefore, timeBefore, modeRulesBefore, serverNameBefore := *score, *time, *modeRules, *serverName

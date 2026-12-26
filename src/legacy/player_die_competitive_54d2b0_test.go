@@ -185,8 +185,8 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		case 4:
 			units[0].DamageSource = ownedAttack
 		}
-		for slot := 0; slot < 6; slot++ {
-			*memmap.PtrUint16(0x5D4594, 3488+2*uintptr(slot)) = item.limit
+		for slot := range srv.ServerRuleWords().ScoreLimit_5D5334 {
+			srv.ServerRuleWords().ScoreLimit_5D5334[slot] = item.limit
 		}
 		if uint16(GameModeScoreLimit_40A020(0x400)) != item.limit {
 			t.Fatal("real C limit WORD reader")

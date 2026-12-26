@@ -194,9 +194,25 @@ func serverPlayerLimit_409FA0() int32 {
 func GameModeScoreLimit_40A020(mode uint16) int {
 	return int(gameModeScoreLimit_40A020(int16(mode)))
 }
+
+// GameModeScoreLimitInWorld_40A020 reads the selected mode's signed score-limit WORD.
+func GameModeScoreLimitInWorld_40A020(world *server.Server, mode uint16) int {
+	return int(gameModeScoreLimitInWorld_40A020(world, int16(mode)))
+}
+
 func gameModeScoreLimit_40A020(mode int16) int16 {
-	index := gameModeRuleIndex_409A70(mode)
-	return *memmap.PtrInt16(0x5D4594, uintptr(gameModeScoreLimitTableOffset_5D5334+2*index))
+	return gameModeScoreLimitInWorld_40A020(activeGameSettingsWorld(), mode)
+}
+
+func gameModeScoreLimitInWorld_40A020(world *server.Server, mode int16) int16 {
+	return int16(*gameModeScoreLimitSlotInWorld_5D5334(world, gameModeRuleIndex_409A70(mode)))
+}
+
+func gameModeScoreLimitSlotInWorld_5D5334(world *server.Server, index int32) *uint16 {
+	if rules := world.ServerRuleWords(); rules != nil {
+		return &rules.ScoreLimit_5D5334[index]
+	}
+	return memmap.PtrUint16(0x5D4594, uintptr(gameModeScoreLimitTableOffset_5D5334+2*index))
 }
 func activeGameSettingsWorld() *server.Server {
 	if o := gameSettingsCurrent4161E0(); o != nil && o.World != nil {

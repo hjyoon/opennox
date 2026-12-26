@@ -24,7 +24,21 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	})
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeArena | noxflags.GameInitialMapLoaded)
-	first.MatchTimer.Enabled_588234, second.MatchTimer.Enabled_588234 = 0, 0
+	const mode = int16(noxflags.GameModeArena)
+	for _, world := range []*server.Server{first, second} {
+		GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex).GameFlags = uint16(mode)
+	}
+	modeIndex := gameModeRuleIndex_409A70(mode)
+	*gameModeScoreLimitSlotInWorld_5D5334(first, modeIndex) = 17
+	*gameModeScoreLimitSlotInWorld_5D5334(second, modeIndex) = 0x101
+	const secondMinutes = 128
+	*GameModeTimeLimitCellInWorld_5D5340(second, mode) = secondMinutes
+	const now = 0x100005000
+	const remaining = 72_000
+	previousClock := PlatformTicks
+	PlatformTicks = func() uint64 { return now }
+	t.Cleanup(func() { PlatformTicks = previousClock })
+	second.MatchTimer.SetDeadlineMillis(now + remaining)
 	other := &ImportantPacketQueue{world: second}
 	t.Cleanup(other.ReleaseOwned)
 	other.SetRecipientMask_85B404(1 << 2)
@@ -62,6 +76,16 @@ func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
 	}
 	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsRuleFlagsOffset:]); got != uint32(secondRules) {
 		t.Errorf("second world broadcast flags %#x, want %#x", got, secondRules)
+	}
+	if score, minutes := packet.payload[server.GameSettingsScoreLimitOffset], packet.payload[server.GameSettingsTimeLimitOffset]; score != 1 || minutes != secondMinutes {
+		t.Errorf("second world broadcast limits = %d score, %d minutes, want 1, %d", score, minutes, secondMinutes)
+	}
+	details := other.first
+	if details == nil || netmsg.Op(details.payload[0]) != netmsg.MSG_GAME_SETTINGS_2 {
+		t.Fatal("missing detail settings in the second world's queue")
+	}
+	if got := binary.LittleEndian.Uint32(details.payload[server.GameSettingsDetailsRemainingMillisOffset:]); got != remaining {
+		t.Errorf("second world broadcast remaining time = %d, want %d", got, remaining)
 	}
 	ClearServerSettingsDirtyInWorld_40A690(second)
 	SelectMapFilenameInWorld_409D70(second, "inferno.map")

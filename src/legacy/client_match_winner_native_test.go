@@ -10,7 +10,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -34,9 +33,10 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 			const limit = 12
 			noxflags.ResetGame()
 			noxflags.SetGame(tc.flags)
+			world := playerIDNativeFixture417040(t)
 			settings := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(0))
-			modeIndex := uintptr(gameModeRuleIndex_409A70(int16(tc.flags)))
-			hostLimit := memmap.PtrUint16(0x5D4594, 3488+2*modeIndex)
+			modeIndex := gameModeRuleIndex_409A70(int16(tc.flags))
+			hostLimit := gameModeScoreLimitSlotInWorld_5D5334(world, modeIndex)
 			oldHost, oldClient := *hostLimit, settings.ScoreLimit
 			t.Cleanup(func() { *hostLimit, settings.ScoreLimit = oldHost, oldClient })
 			if tc.flags.Has(noxflags.GameHost) {
@@ -45,7 +45,6 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 				*hostLimit, settings.ScoreLimit = 99, limit
 			}
 
-			world := playerIDNativeFixture417040(t)
 			slots := world.Players.ListSlots()
 			winTeam, loseTeam := world.Teams.Create(1), world.Teams.Create(2)
 			front := &matchWinnerTestClient{}

@@ -1152,13 +1152,13 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 	mapLoadErr := s.loadServerMapFile_4CF5F0(s.selectedMapFilename_409B30(), false)
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 		enableMatchTimer := legacy.HasMatchOpponents_40A8A0() != 0 &&
-			legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0
+			legacy.GameModeTimeLimitMinutesInWorld_40A180(s.Server, noxflags.GetGame()) != 0
 		legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, bool2int(enableMatchTimer))
 		legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(s.Server)
 		liveSettings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
 		legacy.LoadMapRuleDefaults_57A1E0(liveSettings, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
 			mapRuleSources, noxflags.GetGame())
-		ensureDefaultScoreLimit_4D2230()
+		s.ensureDefaultScoreLimit_4D2230()
 	}
 	return mapLoadErr
 }
@@ -1336,18 +1336,18 @@ func (s *Server) relocateMigratingMonsters_4D1E75() {
 
 // ensureDefaultScoreLimit_4D2230 supplies a fifteen-point goal for an
 // untimed ladder match or for unlimited Elimination. GAME.EXE offset 0xD2230.
-func ensureDefaultScoreLimit_4D2230() {
+func (s *Server) ensureDefaultScoreLimit_4D2230() {
 	const defaultScoreLimit = 15
 	gameFlags := noxflags.GetGame()
 	if gameFlags.Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
-		if legacy.GameModeScoreLimit_40A020(uint16(gameFlags)) == 0 &&
-			legacy.GameModeTimeLimitMinutes_40A180(gameFlags) == 0 {
-			legacy.SetGameModeScoreLimit_409FB0(uint16(gameFlags), defaultScoreLimit)
+		if legacy.GameModeScoreLimitInWorld_40A020(s.Server, uint16(gameFlags)) == 0 &&
+			legacy.GameModeTimeLimitMinutesInWorld_40A180(s.Server, gameFlags) == 0 {
+			legacy.SetGameModeScoreLimitInWorld_409FB0(s.Server, uint16(gameFlags), defaultScoreLimit)
 		}
 	} else if gameFlags.Has(noxflags.GameModeElimination) {
 		const elimination = uint16(noxflags.GameModeElimination)
-		if legacy.GameModeScoreLimit_40A020(elimination) == 0 {
-			legacy.SetGameModeScoreLimit_409FB0(elimination, defaultScoreLimit)
+		if legacy.GameModeScoreLimitInWorld_40A020(s.Server, elimination) == 0 {
+			legacy.SetGameModeScoreLimitInWorld_409FB0(s.Server, elimination, defaultScoreLimit)
 		}
 	}
 }

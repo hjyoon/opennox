@@ -31,7 +31,7 @@ func refreshServerGeneral4AD840() int32 {
 	if root == nil {
 		return 0
 	}
-	if ServerNoRespawnRule_40A5F0() != 0 {
+	if autoRespawnRule_40A5F0() != 0 {
 		if control := root.ChildByID(10301); control != nil {
 			control.DrawData().StateFlags |= 4
 			if noxflags.HasGame(noxflags.GameModeElimination) {
@@ -188,7 +188,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		switch sender.ID() {
 		case 10301:
-			setServerNoRespawnRule_40A5E0(int32(bool2int(ServerNoRespawnRule_40A5F0() == 0)))
+			setAutoRespawnRule_40A5E0(int32(bool2int(autoRespawnRule_40A5F0() == 0)))
 		case 10302:
 			legacyWords.nox_server_sendMotd_108752 ^= 1
 		case 10304:

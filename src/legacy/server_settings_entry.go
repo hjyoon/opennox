@@ -87,9 +87,11 @@ func ServerPlayerLimitInWorld_409FA0(world *server.Server) int {
 	return int(*serverPlayerLimitWordInWorld_5D531C(world))
 }
 
-func SetServerNoRespawnRule_40A5E0(noRespawn int) { setServerNoRespawnRule_40A5E0(int32(noRespawn)) }
+// SetServerNoRespawnRule_40A5E0 is the historical Go entry point for the auto-respawn rule.
+func SetServerNoRespawnRule_40A5E0(value int) { setAutoRespawnRule_40A5E0(int32(value)) }
 
-func ServerNoRespawnRule_40A5F0() int { return int(serverNoRespawnRule_40A5F0()) }
+// ServerNoRespawnRule_40A5F0 is the historical Go getter for the auto-respawn rule.
+func ServerNoRespawnRule_40A5F0() int { return int(autoRespawnRule_40A5F0()) }
 
 func ServerRuleFlags_409E60() uint32 { return uint32(serverRuleFlags_409E60()) }
 

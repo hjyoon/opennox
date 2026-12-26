@@ -23,7 +23,7 @@ const (
 	serverNameBufferBytes_40A487         = server.ServerNameBufferSizePE32 // GAME.EXE 0040A487 terminates the name at byte 15.
 	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594             // GAME.EXE 0040A630 returns the UTF-16 password buffer.
 	sysopPasswordBufferUnits_5D5368      = (0x5D537C - 0x5D5368) / 2       // The next legacy password starts at 005D537C.
-	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594             // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
+	serverAutoRespawnOffset_5D5394       = 0x5D5394 - 0x5D4594             // GAME.EXE 0040A5E4 stores the auto-respawn rule DWORD.
 )
 
 func setServerSettingsDirty_5D5360(dirty int32) {
@@ -260,15 +260,35 @@ func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {
 	runtime.KeepAlive(name)
 	return storedName
 }
-func setServerNoRespawnRule_40A5E0(noRespawn int32) int32 {
-	*memmap.PtrUint32(0x5D4594, serverNoRespawnRuleOffset_5D5394) = uint32(noRespawn)
-	return noRespawn
+func autoRespawnRuleWordInWorld_5D5394(world *server.Server) *int32 {
+	if rules := world.ServerRuleWords(); rules != nil {
+		return &rules.AutoRespawn_5D5394
+	}
+	return memmap.PtrInt32(0x5D4594, serverAutoRespawnOffset_5D5394)
 }
-func serverNoRespawnRule_40A5F0() int32 {
-	if hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameModeQuest)) {
+
+func setAutoRespawnRule_40A5E0(value int32) int32 {
+	return SetAutoRespawnRuleInWorld_40A5E0(activeGameSettingsWorld(), value)
+}
+
+// SetAutoRespawnRuleInWorld_40A5E0 stores and returns the entire DWORD.
+func SetAutoRespawnRuleInWorld_40A5E0(world *server.Server, value int32) int32 {
+	*autoRespawnRuleWordInWorld_5D5394(world) = value
+	return value
+}
+
+func autoRespawnRule_40A5F0() int32 {
+	return AutoRespawnRuleInWorld_40A5F0(activeGameSettingsWorld())
+}
+
+// AutoRespawnRuleInWorld_40A5F0 returns zero during Quest.
+func AutoRespawnRuleInWorld_40A5F0(world *server.Server) int32 {
+	quest := hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameModeQuest))
+	value := *autoRespawnRuleWordInWorld_5D5394(world)
+	if quest {
 		return 0
 	}
-	return *memmap.PtrInt32(0x5D4594, serverNoRespawnRuleOffset_5D5394)
+	return value
 }
 func setSysopPassword_40A610(src unsafe.Pointer) unsafe.Pointer {
 	dst := sysopPasswordPtr_40A630()

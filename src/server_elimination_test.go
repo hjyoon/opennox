@@ -65,6 +65,27 @@ func TestGameModeLimitsFollowTheirWorld(t *testing.T) {
 	}
 }
 
+func TestEliminationMapEnablesAutoRespawnInItsWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	noxflags.SetGame(noxflags.GameModeArena)
+	active := &Server{Server: server.New(nil, nil, nil)}
+	next := &Server{Server: server.New(nil, nil, nil)}
+	t.Cleanup(active.Server.Close)
+	t.Cleanup(next.Server.Close)
+	previous := noxServer
+	noxServer = active
+	t.Cleanup(func() { noxServer = previous })
+	settings := &server.GameSettingsRecord{GameFlags: uint16(noxflags.GameModeElimination)}
+	next.applyCompetitiveMapMode_4CFAEB(settings, mapModeElimination|mapModeArena)
+	if got := legacy.AutoRespawnRuleInWorld_40A5F0(next.Server); got != 1 {
+		t.Errorf("Elimination world's auto-respawn rule = %d, want 1", got)
+	}
+	if got := legacy.AutoRespawnRuleInWorld_40A5F0(active.Server); got != 0 {
+		t.Errorf("active world's auto-respawn rule = %d, want 0", got)
+	}
+}
+
 func TestEliminationMatchCountdown_4D2E28(t *testing.T) {
 	legacy.InitBlobData()
 	consoleCommandTestFlags(t)

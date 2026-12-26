@@ -130,6 +130,7 @@ type ServerRuleWords struct {
 	Dirty_5D5360            int32
 	ScoreLimit_5D5334       [6]uint16
 	TimeLimitMinutes_5D5340 [6]uint8
+	AutoRespawn_5D5394      int32
 }
 
 // The original table has two packed records before the published record.

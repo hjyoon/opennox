@@ -303,7 +303,7 @@ func TestHeadSettingsRateServiceOrderingAndObserverReentry(t *testing.T) {
 		}
 		func() {
 			defer headSettingsObserve409470(outer)()
-			setServerNoRespawnRule_40A5E0(-99)
+			setAutoRespawnRule_40A5E0(-99)
 			if got := cfixture.HeadSettingsWord(ref, 0x40a6d0, -2147483648); got != 0xfffffff9 {
 				t.Fatalf("notify return%x", got)
 			}

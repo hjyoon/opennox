@@ -56,12 +56,12 @@ func nox_xxx_gameSetServername_40A440(name *C.char) *C.char {
 func nox_xxx_serverOptionsGetServername_40A4C0() *C.char { return (*C.char)(serverNamePtr_40A4C0()) }
 
 //export nox_xxx_ruleSetNoRespawn_40A5E0
-func nox_xxx_ruleSetNoRespawn_40A5E0(noRespawn C.int) C.int {
-	return C.int(setServerNoRespawnRule_40A5E0(int32(noRespawn)))
+func nox_xxx_ruleSetNoRespawn_40A5E0(value C.int) C.int {
+	return C.int(setAutoRespawnRule_40A5E0(int32(value)))
 }
 
 //export nox_server_doPlayersAutoRespawn_40A5F0
-func nox_server_doPlayersAutoRespawn_40A5F0() C.int { return C.int(serverNoRespawnRule_40A5F0()) }
+func nox_server_doPlayersAutoRespawn_40A5F0() C.int { return C.int(autoRespawnRule_40A5F0()) }
 
 //export nox_xxx_sysopSetPass_40A610
 func nox_xxx_sysopSetPass_40A610(password *C.wchar2_t) *C.wchar2_t {

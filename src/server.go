@@ -1054,7 +1054,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 	mapMetadata := legacy.MapMetadataInWorld_974880(s.Server)
 	if noxflags.HasGame(noxflags.GameModeElimination) &&
 		(mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
-		legacy.SetServerNoRespawnRule_40A5E0(0)
+		legacy.SetAutoRespawnRuleInWorld_40A5E0(s.Server, 0)
 	}
 	legacy.HideCTFHUD_455C10()
 	legacy.HideFlagBallHUD_456050()
@@ -1138,7 +1138,7 @@ func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.GameSettingsRec
 	case selectedMode.Has(noxflags.GameModeElimination):
 		gameLog.Println("setting elimination mode")
 		if !noxflags.HasGame(noxflags.GameModeElimination) {
-			legacy.SetServerNoRespawnRule_40A5E0(1)
+			legacy.SetAutoRespawnRuleInWorld_40A5E0(s.Server, 1)
 		}
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeElimination)

@@ -31,6 +31,48 @@ func (s serverOptionMapProbe) SwitchMap(name string) {
 	s.switchMap(name)
 }
 
+func TestServerAutoRespawnRuleFollowsItsWorld(t *testing.T) {
+	first, second := server.New(nil, nil, nil), server.New(nil, nil, nil)
+	t.Cleanup(first.Close)
+	t.Cleanup(second.Close)
+	oldServer, oldFlags := GetServer, noxflags.GetGame()
+	t.Cleanup(func() {
+		GetServer = oldServer
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	active := first
+	GetServer = func() Server { return &netClientSendTestServer{srv: active} }
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameModeElimination)
+
+	const firstRule = -2147483647
+	const dirtyBefore = int32(0x76543210)
+	setServerSettingsDirty_5D5360(dirtyBefore)
+	SetServerNoRespawnRule_40A5E0(firstRule)
+	if got := serverSettingsDirty_40A680(); got != dirtyBefore {
+		t.Errorf("setting auto-respawn changed the general dirty word: %#x", got)
+	}
+	active = second
+	if got := ServerNoRespawnRule_40A5F0(); got != 0 {
+		t.Errorf("new world auto-respawn rule = %d, want 0", got)
+	}
+	SetServerNoRespawnRule_40A5E0(1)
+	active = first
+	noxflags.SetGame(noxflags.GameModeQuest)
+	if got := ServerNoRespawnRule_40A5F0(); got != 0 {
+		t.Errorf("Quest auto-respawn rule = %d, want 0", got)
+	}
+	noxflags.UnsetGame(noxflags.GameModeQuest)
+	if got := ServerNoRespawnRule_40A5F0(); got != firstRule {
+		t.Errorf("first world auto-respawn rule = %d, want %d", got, firstRule)
+	}
+	active = second
+	if got := ServerNoRespawnRule_40A5F0(); got != 1 {
+		t.Errorf("second world auto-respawn rule = %d, want 1", got)
+	}
+}
+
 func TestServerOptionApplyReadsMapBufferAtTransition459150(t *testing.T) {
 	var region [0x140]byte
 	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))

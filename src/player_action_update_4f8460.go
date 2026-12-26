@@ -276,7 +276,7 @@ func (s *Server) advanceDeadPlayer_4F904E(unit *server.Object, playerData *serve
 				}
 			}
 		}
-		if legacy.ServerNoRespawnRule_40A5F0() == 0 {
+		if legacy.AutoRespawnRuleInWorld_40A5F0(s.Server) == 0 {
 			return runMovement, false
 		}
 		legacy.Nox_xxx_playerRespawn_4F7EF0(unit)

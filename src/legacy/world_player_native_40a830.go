@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
@@ -84,10 +85,31 @@ func countNonEliminatedNative40A830(team *server.Team) int32 {
 	return count
 }
 
-// hasMatchOpponentsNative40A8A0 tests whether at least two players or teams
-// qualify as participants under the active team rules.
 func hasMatchOpponentsNative40A8A0() int32 {
-	r := worldPlayerRuntimeCurrent40A830()
+	return hasMatchOpponents40A8A0(worldPlayerRuntimeCurrent40A830())
+}
+
+// HasMatchOpponentsInWorld_40A8A0 tests whether at least two players or teams qualify.
+func HasMatchOpponentsInWorld_40A8A0(world *server.Server) int {
+	if world == nil || world == activeGameSettingsWorld() {
+		return int(hasMatchOpponentsNative40A8A0())
+	}
+	runtime := worldPlayerRuntime40A830{
+		PlayerFirst:  world.Players.First,
+		PlayerNext:   world.Players.Next,
+		UnitFirst:    world.Players.FirstUnit,
+		UnitNext:     world.Players.NextUnit,
+		TeamFirst:    world.Teams.First,
+		TeamNext:     world.Teams.Next,
+		TeamContains: world.Teams.ContainsObject,
+		GameplayTeams: func() bool {
+			return GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams)
+		},
+	}
+	return int(hasMatchOpponents40A8A0(&runtime))
+}
+
+func hasMatchOpponents40A8A0(r *worldPlayerRuntime40A830) int32 {
 	count := int32(0)
 	if !r.GameplayTeams() {
 		for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {

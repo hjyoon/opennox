@@ -1045,7 +1045,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		s.mapFileLoadFailed_74E67C = 1
 		return err
 	}
-	if !noxflags.HasGame(noxflags.GameModeCoop) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeCoop) {
 		s.MapSend.ReadMapFile()
 	}
 	s.ObjectsAddPending()
@@ -1132,14 +1132,15 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 // loadSelectedServerMap_4D1943 selects a solo save or the configured map and
 // applies online rules in the original order. GAME.EXE PE32 offset 0xD1943.
 func (s *Server) loadSelectedServerMap_4D1943() error {
-	state := legacy.SoloMapRestoreInWorld(s.Server)
+	world := s.Server
+	state := legacy.SoloMapRestoreInWorld(world)
 	if state.Pending_751F44 != 0 {
 		return s.loadServerMapFile_4CF5F0(state.SavedMapPath_75132C, false)
 	}
 	const userRuleFile = "user.rul"
 	const mapRuleSources = legacy.MapRulesFromMap | legacy.MapRulesFromUser
-	selectedSettings := activeGameSettingsRecord_4165B0()
-	if noxflags.HasGame(noxflags.GameOnline) {
+	selectedSettings := legacy.ActiveGameSettingsRecordInWorld_4165B0(world)
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline) {
 		if selectedSettings.NewGame == 0 { // 004D197A tests GameSettingsRecord +0x39.
 			previousRules := server.GameSettingsRecord{MapAndServerName: selectedSettings.MapAndServerName}
 			legacy.LoadMapRuleDefaults_57A1E0(&previousRules, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
@@ -1150,14 +1151,14 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 		s.EnableAllEquipmentTypes_4537F0()
 	}
 	mapLoadErr := s.loadServerMapFile_4CF5F0(s.selectedMapFilename_409B30(), false)
-	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
-		enableMatchTimer := legacy.HasMatchOpponents_40A8A0() != 0 &&
-			legacy.GameModeTimeLimitMinutesInWorld_40A180(s.Server, noxflags.GetGame()) != 0
-		legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, bool2int(enableMatchTimer))
-		legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(s.Server)
-		liveSettings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+	if flags := legacy.GameFlagsInWorld_40A5B0(world); flags.Has(noxflags.GameOnline) && !flags.Has(noxflags.GameModeChat) {
+		enableMatchTimer := legacy.HasMatchOpponentsInWorld_40A8A0(world) != 0 &&
+			legacy.GameModeTimeLimitMinutesInWorld_40A180(world, legacy.GameFlagsInWorld_40A5B0(world)) != 0
+		legacy.SetMatchTimerEnabledInWorld_40A1F0(world, bool2int(enableMatchTimer))
+		legacy.ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(world)
+		liveSettings := legacy.GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 		legacy.LoadMapRuleDefaults_57A1E0(liveSettings, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
-			mapRuleSources, noxflags.GetGame())
+			mapRuleSources, legacy.GameFlagsInWorld_40A5B0(world))
 		s.ensureDefaultScoreLimit_4D2230()
 	}
 	return mapLoadErr
@@ -1338,7 +1339,7 @@ func (s *Server) relocateMigratingMonsters_4D1E75() {
 // untimed ladder match or for unlimited Elimination. GAME.EXE offset 0xD2230.
 func (s *Server) ensureDefaultScoreLimit_4D2230() {
 	const defaultScoreLimit = 15
-	gameFlags := noxflags.GetGame()
+	gameFlags := legacy.GameFlagsInWorld_40A5B0(s.Server)
 	if gameFlags.Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
 		if legacy.GameModeScoreLimitInWorld_40A020(s.Server, uint16(gameFlags)) == 0 &&
 			legacy.GameModeTimeLimitMinutesInWorld_40A180(s.Server, gameFlags) == 0 {

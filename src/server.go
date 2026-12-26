@@ -317,7 +317,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 		} else {
 			message := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
 			printCenteredMessage_445490(fmt.Sprintf(message, limitMinutes))
-			if legacy.HasMatchOpponents_40A8A0() == 0 {
+			if legacy.HasMatchOpponentsInWorld_40A8A0(s.Server) == 0 {
 				message := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
 				printCenteredMessage_445490(message)
 			}

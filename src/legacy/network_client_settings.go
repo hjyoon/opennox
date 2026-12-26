@@ -46,8 +46,19 @@ func clientSettingsRecordBytes(world *server.Server, index byte) []byte {
 	return memmap.Slice(0x5D4594, gameSettingsRecordOffset_416590(int32(index)))[:server.SettingsRecordSizePE32]
 }
 
-// ReceiveGameSettingsInWorld_48F297 checks the frame in the receiving world.
-// The active game's settings and HUD use the legacy records. GAME.EXE PE32 0x8F297.
+func hasOwnedClientGameSettings(world *server.Server) bool {
+	return world != nil && world.PackedGameSettings_62F048() != nil
+}
+
+func canApplyRemoteGameSettings(world *server.Server, active bool) bool {
+	if active {
+		return !noxflags.HasGame(noxflags.GameHost)
+	}
+	return hasOwnedClientGameSettings(world) && !world.NetStr.IsListening()
+}
+
+// ReceiveGameSettingsInWorld_48F297 checks the frame before applying the
+// receiving world's game settings. GAME.EXE PE32 0x8F297.
 func ReceiveGameSettingsInWorld_48F297(world *server.Server, data []byte) int {
 	if len(data) < server.GameSettingsPacketSize {
 		return -1
@@ -58,25 +69,28 @@ func ReceiveGameSettingsInWorld_48F297(world *server.Server, data []byte) int {
 	lastFrame := gameSettingsFrameWord_5D534C(world)
 	if *lastFrame < serverFrame {
 		*lastFrame = serverFrame
-		if active {
-			applyGameSettings_48F2B7(world, data)
+		if canApplyRemoteGameSettings(world, active) {
+			applyGameSettings_48F2B7(world, active, data)
 		}
 	}
 	return server.GameSettingsPacketSize
 }
 
-func applyGameSettings_48F2B7(world *server.Server, data []byte) {
-	hadCTF := noxflags.HasGame(noxflags.GameModeCTF)
-	hadQuest := noxflags.HasGame(noxflags.GameModeQuest)
-	if noxflags.HasGame(noxflags.GameHost) {
-		return
-	}
+func applyGameSettings_48F2B7(world *server.Server, active bool, data []byte) {
 	gameFlags := noxflags.GameFlag(binary.LittleEndian.Uint32(data[server.GameSettingsGameFlagsOffset:]))
-	noxflags.UnsetGame(noxflags.GameServerSettings)
-	noxflags.SetGame(gameFlags)
-	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
-	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
-	setServerPlayerLimit_409F80(int32(data[server.GameSettingsPlayerLimitOffset]))
+	playerLimit := int32(data[server.GameSettingsPlayerLimitOffset])
+	var hadCTF, hadQuest bool
+	if active {
+		hadCTF = noxflags.HasGame(noxflags.GameModeCTF)
+		hadQuest = noxflags.HasGame(noxflags.GameModeQuest)
+		noxflags.UnsetGame(noxflags.GameServerSettings)
+		noxflags.SetGame(gameFlags)
+		replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
+		Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
+		setServerPlayerLimit_409F80(playerLimit)
+	} else {
+		*world.ServerPlayerLimitWord_5D531C() = playerLimit
+	}
 
 	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])
@@ -88,7 +102,14 @@ func applyGameSettings_48F2B7(world *server.Server, data []byte) {
 	settings.TimeLimitMinutes = timeLimit
 	if !gameFlags.Has(noxflags.GameModeChat) {
 		settings.GameFlags = uint16(gameFlags)
-		settings.SetMapName(CurrentMapName_409B40())
+		if active {
+			settings.SetMapName(CurrentMapName_409B40())
+		} else {
+			settings.SetMapName(SelectedMapNameInWorld_409B40(world))
+		}
+	}
+	if !active {
+		return
 	}
 	if !noxflags.HasGame(noxflags.GameModeCTF) {
 		hideCTFHUD455C10()
@@ -116,7 +137,7 @@ func applyGameSettings_48F2B7(world *server.Server, data []byte) {
 // receiveGameSettingsDetails_48F468 handles MSG_GAME_SETTINGS_2 at PE32 file offset 0x8F468.
 func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 	active := world == activeGameSettingsWorld()
-	if active && noxflags.HasGame(noxflags.GameHost) || !active && (world == nil || world.NetStr.IsListening()) {
+	if !canApplyRemoteGameSettings(world, active) {
 		return
 	}
 	state := clientGameSettingsState(world)
@@ -164,7 +185,7 @@ func receiveGameSettingsDetails_48F468(world *server.Server, data []byte) {
 func receiveServerGUISettings_48F576(world *server.Server, data []byte) {
 	recordIndex := data[server.ServerGUISettingsIndexOffset]
 	active := world == activeGameSettingsWorld()
-	if !active && (world == nil || recordIndex > server.GameSettingsOptionsRecordIndex) {
+	if !active && (!hasOwnedClientGameSettings(world) || recordIndex > server.GameSettingsOptionsRecordIndex) {
 		return
 	}
 	state := clientGameSettingsState(world)

@@ -31,10 +31,12 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 	noxClient, noxServer = active, active.srv
 	legacy.SetLastGameSettingsFrame_40A340(0)
 	noxflags.ResetGame()
+	legacy.SelectMapFilenameInWorld_409D70(active.srv.Server, "so_beach.map")
+	legacy.SelectMapFilenameInWorld_409D70(other.srv.Server, "inferno.map")
 
-	settings := func(c *Client, frame uint32, mode noxflags.GameFlag) {
+	settings := func(c *Client, frame uint32, mode noxflags.GameFlag, players, score, minutes byte) {
 		t.Helper()
-		packet := server.GameSettingsPacket(frame, uint32(getVersionCode()), uint32(mode), 0, 8, 10, 20)
+		packet := server.GameSettingsPacket(frame, uint32(getVersionCode()), uint32(mode), 0, players, score, minutes)
 		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			t.Fatalf("settings datagram returned %d, want 1", got)
 		}
@@ -45,27 +47,57 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 			t.Errorf("active mode = %v, want %v", got, want)
 		}
 	}
+	checkRules := func(c *Client, mode noxflags.GameFlag, name string, players int, score uint16, minutes uint8) {
+		t.Helper()
+		record := legacy.GameSettingsRecordInWorld_416590(c.srv.Server, server.GameSettingsLiveRecordIndex)
+		if record.GameFlags != uint16(mode) || record.MapName() != name || record.ScoreLimit != score || record.TimeLimitMinutes != minutes {
+			t.Errorf("world rules = (%#x, %q, %d, %d), want (%#x, %q, %d, %d)",
+				record.GameFlags, record.MapName(), record.ScoreLimit, record.TimeLimitMinutes, uint16(mode), name, score, minutes)
+		}
+		if got := legacy.ServerPlayerLimitInWorld_409FA0(c.srv.Server); got != players {
+			t.Errorf("world player limit = %d, want %d", got, players)
+		}
+	}
 
-	settings(active, 200, noxflags.GameModeChat)
+	settings(active, 200, noxflags.GameModeChat, 8, 10, 20)
 	checkMode(noxflags.GameModeChat)
-	settings(other, 100, noxflags.GameModeArena)
+	checkRules(active, 0, "", 8, 10, 20)
+	settings(other, 100, noxflags.GameModeArena, 15, 30, 40)
 	checkMode(noxflags.GameModeChat)
-	settings(other, 250, noxflags.GameModeArena)
+	checkRules(other, noxflags.GameModeArena, "inferno", 15, 30, 40)
+	settings(other, 250, noxflags.GameModeArena, 16, 255, 128)
 	checkMode(noxflags.GameModeChat)
-	settings(active, 220, noxflags.GameModeElimination)
+	checkRules(other, noxflags.GameModeArena, "inferno", 16, 255, 128)
+	checkRules(active, 0, "", 8, 10, 20)
+	settings(active, 220, noxflags.GameModeElimination, 9, 17, 32)
 	checkMode(noxflags.GameModeElimination)
-	settings(active, 220, noxflags.GameModeArena)
-	settings(active, 219, noxflags.GameModeArena)
+	settings(active, 220, noxflags.GameModeArena, 13, 11, 42)
+	settings(active, 219, noxflags.GameModeArena, 13, 11, 42)
 	checkMode(noxflags.GameModeElimination)
+	checkRules(active, noxflags.GameModeElimination, "so_beach", 9, 17, 32)
 	if got := active.srv.LastGameSettingsFrame_5D534C; got != 220 {
 		t.Errorf("active settings frame = %d, want 220", got)
 	}
 	if got := other.srv.LastGameSettingsFrame_5D534C; got != 250 {
 		t.Errorf("separate settings frame = %d, want 250", got)
 	}
-	settings(other, 0x80000000, noxflags.GameModeArena)
-	settings(other, 0x7fffffff, noxflags.GameModeArena)
+	legacy.SelectMapFilenameInWorld_409D70(other.srv.Server, "bludeath.map")
+	settings(other, 0x80000000, noxflags.GameModeChat, 19, 129, 254)
+	checkRules(other, noxflags.GameModeArena, "inferno", 19, 129, 254)
+	if other.srv.ClientSettings.Changed_6F9814 != 1 || active.srv.ClientSettings.Changed_6F9814 != 0 {
+		t.Error("fresh score and time limits should set the change word only in the receiving world")
+	}
+	settings(other, 0x7fffffff, noxflags.GameModeArena, 20, 200, 10)
+	checkRules(other, noxflags.GameModeArena, "inferno", 19, 129, 254)
 	if got := other.srv.LastGameSettingsFrame_5D534C; got != 0x80000000 {
 		t.Errorf("separate settings frame = %#x, want 0x80000000", got)
 	}
+	if other.srv.ClientSettings.Changed_6F9814 != 0 {
+		t.Error("stale packet did not clear the receiving world's change word")
+	}
+	noxflags.SetGame(noxflags.GameHost)
+	settings(other, 0x80000001, noxflags.GameModeArena, 20, 201, 210)
+	checkRules(other, noxflags.GameModeArena, "bludeath", 20, 201, 210)
+	checkMode(noxflags.GameModeElimination)
+	checkRules(active, noxflags.GameModeElimination, "so_beach", 9, 17, 32)
 }

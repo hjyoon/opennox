@@ -722,7 +722,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	if obj.ObjClass&6 != 0 {
 		legacy.Nox_xxx_frameCounterSetCopyToNextFrame_5281D0()
 	}
-	if obj.Class().Has(object.ClassPlayer) && noxflags.HasGame(noxflags.GameOnline) {
+	if obj.Class().Has(object.ClassPlayer) && legacy.GameFlagsInWorld_40A5B0(s).Has(noxflags.GameOnline) {
 		ud := obj.UpdateDataPlayer()
 		unitMoveOnlinePlayer4E7010(s, ud)
 	}

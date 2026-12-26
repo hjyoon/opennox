@@ -109,6 +109,12 @@ func TestEliminationMapEnablesAutoRespawnInItsWorld(t *testing.T) {
 	if got := legacy.AutoRespawnRuleInWorld_40A5F0(active.Server); got != 0 {
 		t.Errorf("active world's auto-respawn rule = %d, want 0", got)
 	}
+	if got := legacy.GameFlagsInWorld_40A5B0(next.Server); got != noxflags.GameModeElimination {
+		t.Errorf("Elimination world's game flags = %#x", uint32(got))
+	}
+	if got := noxflags.GetGame(); got != noxflags.GameModeArena {
+		t.Errorf("active world's game flags changed to %#x", uint32(got))
+	}
 }
 
 func TestEliminationMatchCountdown_4D2E28(t *testing.T) {

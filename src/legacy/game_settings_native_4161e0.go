@@ -324,8 +324,12 @@ func GameSettingsRecordInWorld_416590(world *server.Server, index int32) *server
 }
 
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	world := activeGameSettingsWorld()
-	return indexedGameSettingsRecordInWorld_416590(world, *gameSettingsIndexWord_62F17C(world))
+	return unsafe.Pointer(ActiveGameSettingsRecordInWorld_4165B0(activeGameSettingsWorld()))
+}
+
+// ActiveGameSettingsRecordInWorld_4165B0 uses the world's selected 58-byte record index.
+func ActiveGameSettingsRecordInWorld_4165B0(world *server.Server) *server.GameSettingsRecord {
+	return (*server.GameSettingsRecord)(indexedGameSettingsRecordInWorld_416590(world, *gameSettingsIndexWord_62F17C(world)))
 }
 func indexedGameSettingsRecord_416590(index int32) unsafe.Pointer {
 	return gameSettingsSpan4161E0(gameSettingsRecordOffset_416590(index), GameSettingsRecordSizePE32)

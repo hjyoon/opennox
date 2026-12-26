@@ -17,9 +17,10 @@ var (
 	gameByName          = make(map[string]GameFlag)
 )
 
-// GameFlagState holds the original game flag word and the related countdown override.
+// GameFlagState holds the original game and gameplay flag words and the countdown override.
 type GameFlagState struct {
 	Flags_5D53A4             GameFlag
+	GameplayFlags_654D60     GameplayFlag
 	CountdownOverride_5D539C bool
 }
 

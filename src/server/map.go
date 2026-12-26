@@ -75,16 +75,19 @@ type MapSelection struct {
 }
 
 type serverMap struct {
-	Debug            serverMapDebug
-	Metadata         ntype.MapMetadataRecord
-	AmbientColor     *[3]uint32
-	WallOrigin       ntype.MapWallGridOrigin
-	Polygons         MapPolygonState
-	SourceFilename   string // Loaded map's filename, including its extension.
-	Intro            []byte
-	CompiledScript   []byte // ScriptObject payload for a world with no shared nc.obj.
-	PendingOwnership PendingMapOwnershipQueue
-	ObjectTypeCodes  ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
+	Debug                  serverMapDebug
+	Metadata               ntype.MapMetadataRecord
+	AmbientColor           *[3]uint32
+	WallOrigin             ntype.MapWallGridOrigin
+	Polygons               MapPolygonState
+	SourceFilename         string // Loaded map's filename, including its extension.
+	Intro                  []byte
+	CompiledScript         []byte // ScriptObject payload for a world with no shared nc.obj.
+	PendingOwnership       PendingMapOwnershipQueue
+	ObjectTypeCodes        ntype.MapObjectTypeCodes // Also used by the local host's drawable reader.
+	CrownTypeIndex_748318  uint32
+	CycleEnabled_74E658    int32
+	FlagObjectCount_654D58 uint32
 
 	indexSize   int
 	bucketByPos [][]mapIndexBucket

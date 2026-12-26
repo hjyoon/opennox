@@ -7,7 +7,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_teamAssignFlags_418640() { assignTeamFlags(GetServer().S(), false) }
+func Nox_xxx_teamAssignFlags_418640() { AssignChatTeamFlagsInWorld_418640(GetServer().S()) }
+
+func AssignChatTeamFlagsInWorld_418640(world *server.Server) { assignTeamFlags(world, false) }
 
 func assignTeamFlags(world *server.Server, rename bool) {
 	for flag := world.Objs.First(); flag != nil; flag = flag.Next() {
@@ -41,13 +43,16 @@ func Nox_xxx_wndGuiTeamCreate_4185B0() {
 }
 
 func Nox_xxx_toggleAllTeamFlags_418690(on int) {
-	world := GetServer().S()
+	ToggleChatTeamFlagsInWorld_418690(GetServer().S(), on)
+}
+
+func ToggleChatTeamFlagsInWorld_418690(world *server.Server, on int) {
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
 		if flag := team.ChatSpawnFlag; flag != nil {
 			if on != 0 {
-				objectSetOnRuntime4E75B0(flag)
+				objectSetOnInWorld4E75B0(flag, world)
 			} else {
-				objectSetOffRuntime4E7600(flag)
+				objectSetOffInWorld4E7600(flag, world)
 			}
 		}
 	}

@@ -18,12 +18,12 @@ func (s *Server) MapInfoSetFlags417EC0() bool {
 			flagCount++
 		}
 	}
-	legacy.SetFlagObjectCount417EC0(uint32(flagCount))
+	legacy.SetFlagObjectCountInWorld_417EC0(srv, uint32(flagCount))
 	if flagCount == 0 {
 		return false
 	}
 
-	if !noxflags.HasGame(noxflags.GameClanLadder) {
+	if !legacy.GameFlagsInWorld_40A5B0(srv).Has(noxflags.GameClanLadder) {
 		legacy.TeamAutoAssign4181F0(false)
 	}
 	return true
@@ -35,7 +35,9 @@ func (s *Server) MapInfoSetCapflag417EA0() int {
 	if !s.MapInfoSetFlags417EC0() {
 		return 0
 	}
-	legacy.ActivateCTFHUD_455A50(2)
+	if s == noxServer {
+		legacy.ActivateCTFHUD_455A50(2)
+	}
 	return 1
 }
 
@@ -45,6 +47,8 @@ func (s *Server) MapInfoSetFlagball417F30() int {
 	if !s.MapInfoSetFlags417EC0() {
 		return 0
 	}
-	legacy.StartFlagBallHUD_455F60()
+	if s == noxServer {
+		legacy.StartFlagBallHUD_455F60()
+	}
 	return s.GameBallReset417F50(nil)
 }

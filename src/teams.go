@@ -23,16 +23,18 @@ func teamMembershipByNetCode_418C80(code int) *server.ObjectTeam {
 }
 
 func (s *Server) createCoopTeam() {
-	noxflags.SetGame(noxflags.GameModeCoopTeam)
+	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameModeCoopTeam)
 	t := s.Teams.GetOrCreate(1)
-	if localMembership := teamMembershipByNetCode_418C80(legacy.ClientPlayerNetCode()); localMembership != nil {
-		legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), localMembership, 0, legacy.ClientPlayerNetCode(), 0)
+	if s == noxServer {
+		if localMembership := teamMembershipByNetCode_418C80(legacy.ClientPlayerNetCode()); localMembership != nil {
+			legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), localMembership, 0, legacy.ClientPlayerNetCode(), 0)
+		}
 	}
 	if t != nil {
 		text := s.Strings().GetStringInFile("COOP", "C:\\NoxPost\\src\\common\\System\\team.c")
 		t.SetNameAndMode_418800(text, 0)
 	}
-	noxflags.UnsetGamePlay(noxflags.GameplayTeamDamage)
+	legacy.UnsetGameplayFlagsInWorld_417D70(s.Server, noxflags.GameplayTeamDamage)
 }
 
 // TeamRemove follows GAME.EXE 00418F20 (PE32 0x018F20). The roster callback
@@ -67,7 +69,7 @@ func (s *Server) detachPlayersFromRemovedTeam_418F93(t *server.Team) {
 // TeamsRemoveActive scans the current slots and then optionally broadcasts
 // the reset from GAME.EXE 00419030 (PE32 0x019030).
 func (s *Server) TeamsRemoveActive(notifyReset bool) int {
-	noxflags.UnsetGamePlay(noxflags.GameplayUseTeams)
+	legacy.UnsetGameplayFlagsInWorld_417D70(s.Server, noxflags.GameplayUseTeams)
 	for i := 1; i < len(s.Teams.Arr); i++ {
 		t := &s.Teams.Arr[i]
 		if t.Active() {

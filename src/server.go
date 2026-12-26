@@ -1049,15 +1049,18 @@ func mapMetadataGameFlags_4CFFA0(mapMetadata *legacy.MapMetadataRecord) noxflags
 // applyServerMapMode_4CF990 selects the live mode after refreshing the map
 // metadata. GAME.EXE PE32 file offset 0xCF990.
 func (s *Server) applyServerMapMode_4CF990() {
-	settings := activeGameSettingsRecord_4165B0()
-	mapMetadata := legacy.MapMetadataInWorld_974880(s.Server)
-	if noxflags.HasGame(noxflags.GameModeElimination) &&
+	world := s.Server
+	settings := legacy.ActiveGameSettingsRecordInWorld_4165B0(world)
+	mapMetadata := legacy.MapMetadataInWorld_974880(world)
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeElimination) &&
 		(mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
-		legacy.SetAutoRespawnRuleInWorld_40A5E0(s.Server, 0)
+		legacy.SetAutoRespawnRuleInWorld_40A5E0(world, 0)
 	}
-	legacy.HideCTFHUD_455C10()
-	legacy.HideFlagBallHUD_456050()
-	if noxflags.HasGame(noxflags.GameModeQuest) && mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 {
+	if s == noxServer {
+		legacy.HideCTFHUD_455C10()
+		legacy.HideFlagBallHUD_456050()
+	}
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) && mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 {
 		s.restoreSavedPlayerStats_4D6B10(true)
 		s.TeamsRemoveActive(true)
 	}
@@ -1065,10 +1068,9 @@ func (s *Server) applyServerMapMode_4CF990() {
 	gameLog.Printf("checking map flags for %q", filepath.Base(mapName))
 	if err := readNamedMapMetadataInto_4CFE10(mapName, mapMetadata, false); err != nil {
 		gameLog.Println("check map file:", err)
-		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeArena)
-			legacy.SetMapCycleEnabled_4D0D90(1)
+		if !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam) {
+			s.setLoadedMapMode(noxflags.GameModeArena)
+			legacy.SetMapCycleEnabledInWorld_4D0D90(world, 1)
 		}
 		return
 	}
@@ -1076,31 +1078,35 @@ func (s *Server) applyServerMapMode_4CF990() {
 	switch {
 	case mapModes&mapModeCampaign != 0:
 		gameLog.Println("setting coop mode")
-		noxflags.UnsetGame(noxflags.GameModeMask)
+		legacy.UnsetGameFlagsInWorld_40A540(world, noxflags.GameModeMask)
 		s.createCoopTeam()
-		noxflags.SetGame(noxflags.GameModeCoop)
+		legacy.SetGameFlagsInWorld_40A4D0(world, noxflags.GameModeCoop)
 	case mapModes&mapModeQuest != 0:
 		gameLog.Println("setting quest mode")
-		wasChat := noxflags.HasGame(noxflags.GameModeChat)
-		noxflags.UnsetGame(noxflags.GameModeMask)
-		noxflags.SetGame(noxflags.GameModeQuest)
+		wasChat := legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat)
+		s.setLoadedMapMode(noxflags.GameModeQuest)
 		if wasChat {
 			s.setupQuestGame_4D6C70()
 		}
 	case mapModes&mapModeChat != 0:
 		gameLog.Println("setting chat mode")
-		legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, 0)
-		noxflags.UnsetGame(noxflags.GameModeMask)
-		noxflags.SetGame(noxflags.GameModeChat)
+		legacy.SetMatchTimerEnabledInWorld_40A1F0(world, 0)
+		s.setLoadedMapMode(noxflags.GameModeChat)
 		if s.Teams.Count() != 0 {
-			legacy.Nox_xxx_teamAssignFlags_418640()
-			if !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
-				legacy.Nox_xxx_toggleAllTeamFlags_418690(1)
+			legacy.AssignChatTeamFlagsInWorld_418640(world)
+			if !legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayAutoAssignTeams) &&
+				!legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) {
+				legacy.ToggleChatTeamFlagsInWorld_418690(world, 1)
 			}
 		}
 	default:
 		s.applyCompetitiveMapMode_4CFAEB(settings, mapModes)
 	}
+}
+
+func (s *Server) setLoadedMapMode(mode noxflags.GameFlag) {
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameModeMask)
+	legacy.SetGameFlagsInWorld_40A4D0(s.Server, mode)
 }
 
 // applyCompetitiveMapMode_4CFAEB chooses an allowed settings mode and prepares
@@ -1111,40 +1117,35 @@ func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.GameSettingsRec
 		settings.GameFlags = settings.GameFlags&preservedRuleBits_4CFB06 | uint16(preferredMapGameMode_4CFC90(mapModes))
 	}
 	if !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeKOTR) {
-		legacy.RemoveMapCrowns_4CFC30()
+		legacy.RemoveMapCrownsInServer_4CFC30(s)
 	}
 	selectedMode := noxflags.GameFlag(settings.GameFlags)
 	switch {
 	case selectedMode.Has(noxflags.GameModeCTF):
 		gameLog.Println("setting CTF mode")
 		if s.MapInfoSetCapflag417EA0() != 0 {
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeCTF)
+			s.setLoadedMapMode(noxflags.GameModeCTF)
 		}
 	case selectedMode.Has(noxflags.GameModeFlagBall):
 		gameLog.Println("setting flagball mode")
 		if s.MapInfoSetFlagball417F30() != 0 {
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeFlagBall)
+			s.setLoadedMapMode(noxflags.GameModeFlagBall)
 			s.Spells.Enable(spell.SPELL_WALL, false)
 		}
 	case selectedMode.Has(noxflags.GameModeKOTR):
 		gameLog.Println("setting KOTR mode")
 		if s.MapInfoSetKotr4180D0() != 0 {
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeKOTR)
+			s.setLoadedMapMode(noxflags.GameModeKOTR)
 		}
 	case selectedMode.Has(noxflags.GameModeElimination):
 		gameLog.Println("setting elimination mode")
-		if !noxflags.HasGame(noxflags.GameModeElimination) {
+		if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeElimination) {
 			legacy.SetAutoRespawnRuleInWorld_40A5E0(s.Server, 1)
 		}
-		noxflags.UnsetGame(noxflags.GameModeMask)
-		noxflags.SetGame(noxflags.GameModeElimination)
+		s.setLoadedMapMode(noxflags.GameModeElimination)
 	default:
 		gameLog.Println("setting arena mode")
-		noxflags.UnsetGame(noxflags.GameModeMask)
-		noxflags.SetGame(noxflags.GameModeArena)
+		s.setLoadedMapMode(noxflags.GameModeArena)
 	}
 }
 

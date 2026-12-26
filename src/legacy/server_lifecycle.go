@@ -12,7 +12,6 @@ import (
 
 const (
 	serverSessionLatchOffset_74E670 = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
-	crownTypeIndexOffset_748318     = 0x748318 - 0x5D4594
 )
 const DeadWord = 0xacacacac
 
@@ -157,9 +156,12 @@ func removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
 
 // RemoveMapCrowns_4CFC30 queues crown deletion in GAME.EXE (PE32 offset 0xCFC30).
 func RemoveMapCrowns_4CFC30() {
-	services := GetServer()
+	RemoveMapCrownsInServer_4CFC30(GetServer())
+}
+
+func RemoveMapCrownsInServer_4CFC30(services Server) {
 	world := services.S()
-	cachedCrownTypeIndex := memmap.PtrUint32(0x5D4594, crownTypeIndexOffset_748318)
+	cachedCrownTypeIndex := &world.Map.CrownTypeIndex_748318
 	if *cachedCrownTypeIndex == 0 {
 		*cachedCrownTypeIndex = uint32(world.Types.IndByID("Crown"))
 	}

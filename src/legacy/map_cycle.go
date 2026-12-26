@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var gameLog = log.New("game")
@@ -98,7 +99,7 @@ func loadMapCycle_4D0A30(legacyStream bool) {
 	alloc.StrCopyZero(path, datapath.Data()+"\\mapcycle.txt")
 	input, err := ifs.Open(alloc.GoStringS(path))
 	if err != nil {
-		mapRotation.enabled = 0
+		setMapCycleEnabled_4D0D90(0)
 		return
 	}
 	file := binfile.NewTextFile(input)
@@ -146,8 +147,19 @@ func mapCycleModeByFlags_4D0D50(gameFlags int32) int32 {
 }
 
 func setMapCycleEnabled_4D0D90(value int32) int32 {
-	mapRotation.enabled = value
+	SetMapCycleEnabledInWorld_4D0D90(activeGameSettingsWorld(), value)
 	return value
+}
+
+func mapCycleEnabledWord_74E658(world *server.Server) *int32 {
+	if world == nil {
+		return &mapRotation.enabled
+	}
+	return &world.Map.CycleEnabled_74E658
+}
+
+func SetMapCycleEnabledInWorld_4D0D90(world *server.Server, value int32) {
+	*mapCycleEnabledWord_74E658(world) = value
 }
 
 func ClearMapCycle_4D0DA0() {
@@ -200,7 +212,11 @@ func NextMapCycleName_4D0CF0() (string, bool) {
 }
 
 func MapCycleEnabled_4D0D70() int {
-	return bool2int(mapRotation.enabled != 0 || noxflags.HasEngine(noxflags.EngineNoRendering))
+	return MapCycleEnabledInWorld_4D0D70(activeGameSettingsWorld())
+}
+
+func MapCycleEnabledInWorld_4D0D70(world *server.Server) int {
+	return bool2int(*mapCycleEnabledWord_74E658(world) != 0 || noxflags.HasEngine(noxflags.EngineNoRendering))
 }
 
 func SetMapCycleEnabled_4D0D90(value int) { setMapCycleEnabled_4D0D90(int32(value)) }

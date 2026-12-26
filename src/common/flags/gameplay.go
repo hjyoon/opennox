@@ -1,9 +1,5 @@
 package noxflags
 
-var (
-	gameplayFlags_654D60 GameplayFlag
-)
-
 const (
 	GameplayTeamDamage      = GameplayFlag(0x1) // Team Damage checkbox toggled at GAME.EXE 00458D3F.
 	GameplayAutoAssignTeams = GameplayFlag(0x2) // Auto-Assign enabled at GAME.EXE 0041839E.
@@ -19,20 +15,22 @@ const (
 	GameplayFlag4 = GameplayUseTeams
 )
 
-type GameplayFlag uint
+type GameplayFlag uint32
 
 func GetGamePlay() GameplayFlag {
-	return gameplayFlags_654D60
+	return activeGameFlags.state.GameplayFlags_654D60
 }
 
 func HasGamePlay(flags GameplayFlag) bool {
-	return gameplayFlags_654D60&flags != 0
+	return GetGamePlay().Has(flags)
 }
 
+func (f GameplayFlag) Has(mask GameplayFlag) bool { return f&mask != 0 }
+
 func SetGamePlay(flags GameplayFlag) {
-	gameplayFlags_654D60 |= flags
+	activeGameFlags.state.GameplayFlags_654D60 |= flags
 }
 
 func UnsetGamePlay(flags GameplayFlag) {
-	gameplayFlags_654D60 &^= flags
+	activeGameFlags.state.GameplayFlags_654D60 &^= flags
 }

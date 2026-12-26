@@ -237,14 +237,13 @@ func (s *Server) switchQuestIfRequested_4D6FD0() {
 // setupQuestGame_4D6C70 resets the current roster, prepares each player,
 // and establishes their Quest team. GAME.EXE PE32 file offset 0x0D6C70.
 func (s *Server) setupQuestGame_4D6C70() {
-	noxflags.UnsetGame(noxflags.GameModeMask)
-	noxflags.SetGame(noxflags.GameModeQuest)
+	s.setLoadedMapMode(noxflags.GameModeQuest)
 	if !soloQuestSelected_4D6F30() {
 		legacy.Nox_game_setQuestStage_4E3CD0(0)
 	}
 	legacy.ResetQuestMapHistory_4D0F30()
 	noxflags.UnsetEngine(noxflags.EngineAdmin)
-	noxflags.UnsetGame(noxflags.GameNotQuest)
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameNotQuest)
 	s.ImportantPackets().SendQuestStartNotice_4D9CF0(server.ImportantBroadcastRecipient)
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
 		unit.ControllingPlayer().QuestParticipation = 0

@@ -10,7 +10,7 @@ import (
 
 var teamEntriesDefaults417CF0 = teamEntriesRuntime417CF0{
 	RemoveActiveTeams:  func() int32 { return int32(GetServer().TeamsRemoveActive(false)) },
-	MapFlagCount:       func() int32 { return int32(worldWordStorage.mapFlagObjectCount_654D58) },
+	MapFlagCount:       func() int32 { return int32(*flagObjectCountInWorld_654D58(activeGameSettingsWorld())) },
 	ActiveTeamCount:    func() byte { return byte(GetServer().S().Teams.Count()) },
 	SetGameplayFlags:   func(flags uint32) { noxflags.SetGamePlay(noxflags.GameplayFlag(flags)) },
 	AutoAssignPlayers:  func(resetMemberships int32) { TeamAutoAssign4181F0(resetMemberships != 0) },

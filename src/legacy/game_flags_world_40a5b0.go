@@ -12,3 +12,37 @@ func GameFlagsInWorld_40A5B0(world *server.Server) noxflags.GameFlag {
 	}
 	return world.GameFlags.Flags_5D53A4
 }
+
+// SetGameFlagsInWorld_40A4D0 preserves active-app notifications while updating an explicit world.
+func SetGameFlagsInWorld_40A4D0(world *server.Server, mask noxflags.GameFlag) {
+	if world == nil || world == activeGameSettingsWorld() {
+		noxflags.SetGame(mask)
+		return
+	}
+	world.GameFlags.Set_40A4D0(mask, serverRuleDirtyWordInWorld_5D5360(world))
+}
+
+// UnsetGameFlagsInWorld_40A540 also clears the world's countdown override when requested.
+func UnsetGameFlagsInWorld_40A540(world *server.Server, mask noxflags.GameFlag) {
+	if world == nil || world == activeGameSettingsWorld() {
+		noxflags.UnsetGame(mask)
+		return
+	}
+	world.GameFlags.Unset_40A540(mask, serverRuleDirtyWordInWorld_5D5360(world))
+}
+
+// GameplayFlagsInWorld_417D90 reads the DWORD used by the team's gameplay rules.
+func GameplayFlagsInWorld_417D90(world *server.Server) noxflags.GameplayFlag {
+	if world == nil || world == activeGameSettingsWorld() {
+		return noxflags.GetGamePlay()
+	}
+	return world.GameFlags.GameplayFlags_654D60
+}
+
+func UnsetGameplayFlagsInWorld_417D70(world *server.Server, mask noxflags.GameplayFlag) {
+	if world == nil || world == activeGameSettingsWorld() {
+		noxflags.UnsetGamePlay(mask)
+		return
+	}
+	world.GameFlags.GameplayFlags_654D60 &^= mask
+}

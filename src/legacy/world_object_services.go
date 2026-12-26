@@ -112,7 +112,18 @@ func UpdateUnitBuffs_4FF620(unit *server.Object) {
 }
 
 func SetFlagObjectCount417EC0(count uint32) {
-	worldWordStorage.mapFlagObjectCount_654D58 = uint32(count)
+	SetFlagObjectCountInWorld_417EC0(activeGameSettingsWorld(), count)
+}
+
+func flagObjectCountInWorld_654D58(world *server.Server) *uint32 {
+	if world == nil {
+		return &worldWordStorage.mapFlagObjectCount_654D58
+	}
+	return &world.Map.FlagObjectCount_654D58
+}
+
+func SetFlagObjectCountInWorld_417EC0(world *server.Server, count uint32) {
+	*flagObjectCountInWorld_654D58(world) = count
 }
 
 func ClearObjectDecayQueue_5117B0() {

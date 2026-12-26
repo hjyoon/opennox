@@ -5,6 +5,8 @@ import noxflags "github.com/opennox/opennox/v1/common/flags"
 // CheckVictoryRuntime509A60 supplies the legacy configuration and packet
 // services around the native-width winner traversal.
 type CheckVictoryRuntime509A60 struct {
+	GameFlags         func() noxflags.GameFlag
+	SetGameFlags      func(noxflags.GameFlag)
 	ScoreLimit        func(uint16) uint16
 	GameplayHasRivals func() bool
 	SendTeamWinner    func(*Team, uint8) int32
@@ -19,12 +21,20 @@ func checkVictoryNative509A60(
 	nextPlayer func(*Object) *Object,
 	runtime CheckVictoryRuntime509A60,
 ) {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
+	setGameFlags := runtime.SetGameFlags
+	if setGameFlags == nil {
+		setGameFlags = noxflags.SetGame
+	}
 	checkVictory509A60(checkVictoryHooks509A60[*Team, *Object, *PlayerUpdateData, *Player]{
 		hasGameFlag: func(flag uint32) bool {
-			return noxflags.HasGame(noxflags.GameFlag(flag))
+			return gameFlags().Has(noxflags.GameFlag(flag))
 		},
 		loadGameFlags: func() uint16 {
-			return uint16(noxflags.GetGame())
+			return uint16(gameFlags())
 		},
 		loadScoreLimit: runtime.ScoreLimit,
 		firstTeam:      firstTeam,
@@ -60,7 +70,7 @@ func checkVictoryNative509A60(
 		},
 		gameplayHasRivals: runtime.GameplayHasRivals,
 		setGameFlags: func(flags uint32) {
-			noxflags.SetGame(noxflags.GameFlag(flags))
+			setGameFlags(noxflags.GameFlag(flags))
 		},
 		sendTeamWinner:   runtime.SendTeamWinner,
 		sendPlayerWinner: runtime.SendPlayerWinner,

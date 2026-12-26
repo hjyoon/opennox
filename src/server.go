@@ -232,7 +232,7 @@ func (s *Server) updateWorldObjects_51B100() {
 	s.commitUnitMovementAndTickStatuses_51B43F()
 	legacy.UpdateSecretWallMotion_51B5D8(s.Server)
 	legacy.ProcessObjectDecay_511750()
-	legacy.Nox_server_checkVictory_509A60()
+	legacy.CheckVictoryInWorld_509A60(s.Server)
 }
 
 // resolveQueuedObjectCollisions_511850 integrates velocity and doors in five

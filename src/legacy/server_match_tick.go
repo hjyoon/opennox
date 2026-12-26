@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -19,14 +20,31 @@ func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
 }
 
 func Nox_server_checkVictory_509A60() {
-	winnerRuntime := deathmatchWinnerRuntime509x()
-	world := GetServer().S()
+	CheckVictoryInWorld_509A60(nil)
+}
+
+// CheckVictoryInWorld_509A60 checks the ticking world's score and competitors.
+func CheckVictoryInWorld_509A60(world *server.Server) {
+	match := world
+	if usesSharedMapState(world) {
+		match = nil
+	}
+	if world == nil {
+		world = GetServer().S()
+	}
+	winnerRuntime := deathmatchWinnerRuntime509x(match)
 	world.CheckVictory509A60(server.CheckVictoryRuntime509A60{
+		GameFlags: func() noxflags.GameFlag {
+			return GameFlagsInWorld_40A5B0(match)
+		},
+		SetGameFlags: func(flags noxflags.GameFlag) {
+			SetGameFlagsInWorld_40A4D0(match, flags)
+		},
 		ScoreLimit: func(flags uint16) uint16 {
 			return uint16(GameModeScoreLimitInWorld_40A020(world, flags))
 		},
 		GameplayHasRivals: func() bool {
-			return HasMatchOpponents_40A8A0() != 0
+			return HasMatchOpponentsInWorld_40A8A0(match) != 0
 		},
 		SendTeamWinner:   winnerRuntime.SendTeamWinner,
 		SendPlayerWinner: winnerRuntime.SendPlayerWinner,
@@ -34,7 +52,7 @@ func Nox_server_checkVictory_509A60() {
 }
 
 var deathmatchHighScoreWinnerCall5098A0 = func() int32 {
-	return GetServer().S().DeathmatchHighScoreWinner5098A0(deathmatchWinnerRuntime509x())
+	return GetServer().S().DeathmatchHighScoreWinner5098A0(deathmatchWinnerRuntime509x(nil))
 }
 
 var teamHighScoreWinnerCall5099B0 = func() int32 {
@@ -69,40 +87,46 @@ var handleMatchTimerExpiryCall_5096F0 = func() int32 {
 	})
 }
 
-func deathmatchWinnerRuntime509x() server.DeathmatchLowScoreWinnerRuntime5095E0 {
+func deathmatchWinnerRuntime509x(world *server.Server) server.DeathmatchLowScoreWinnerRuntime5095E0 {
 	return server.DeathmatchLowScoreWinnerRuntime5095E0{
 		SendTeamWinner: func(winningTeam *server.Team, roundEndCause uint8) int32 {
-			return sendTeamWinnerReport(netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, winningTeam, roundEndCause, 0)
+			return sendTeamWinnerReport(world, netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, winningTeam, roundEndCause, 0)
 		},
 		SendPlayerWinner: func(winner *server.Object, roundEndCause uint8) int32 {
-			return int32(sendPlayerWinnerReport_4D8B90(winner, roundEndCause))
+			return int32(sendPlayerWinnerReport_4D8B90(world, winner, roundEndCause))
 		},
 	}
 }
 
 var deathmatchLowScoreWinnerCall5095E0 = func() int32 {
-	return GetServer().S().DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x())
+	return GetServer().S().DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x(nil))
 }
 
 // GAME.EXE 004D8B90 (PE32 file offset 0xD8B90) reports the winning player's net code.
-func sendPlayerWinnerReport_4D8B90(winner *server.Object, roundEndCause uint8) uintptr {
+func sendPlayerWinnerReport_4D8B90(world *server.Server, winner *server.Object, roundEndCause uint8) uintptr {
 	if winner != nil && !winner.Class().Has(object.ClassPlayer) {
 		// The original returns the input pointer for non-players.
 		return uintptr(unsafe.Pointer(winner))
 	}
 	winnerNetCode := uint16(server.ObjectNetCode(winner))
-	serverFrame := gameFrame()
-	return uintptr(GetServer().S().SendMatchWinner(netmsg.MSG_REPORT_DEATHMATCH_WINNER, winnerNetCode, roundEndCause, serverFrame))
+	return uintptr(sendMatchWinner(world, netmsg.MSG_REPORT_DEATHMATCH_WINNER, winnerNetCode, roundEndCause))
 }
 
 // GAME.EXE 004D8BF0, 004D8C40 and 004D8C80 use the same team report fields.
-func sendTeamWinnerReport(op netmsg.Op, team *server.Team, roundEndCause uint8, noWinnerID uint16) int32 {
+func sendTeamWinnerReport(world *server.Server, op netmsg.Op, team *server.Team, roundEndCause uint8, noWinnerID uint16) int32 {
 	winnerTeamID := noWinnerID
 	if team != nil {
 		winnerTeamID = uint16(team.ID())
 	}
-	serverFrame := gameFrame()
-	return GetServer().S().SendMatchWinner(op, winnerTeamID, roundEndCause, serverFrame)
+	return sendMatchWinner(world, op, winnerTeamID, roundEndCause)
+}
+
+func sendMatchWinner(world *server.Server, op netmsg.Op, winnerID uint16, roundEndCause uint8) int32 {
+	if world == nil {
+		frame := gameFrame()
+		return GetServer().S().SendMatchWinner(op, winnerID, roundEndCause, frame)
+	}
+	return world.SendMatchWinner(op, winnerID, roundEndCause, world.Frame())
 }
 
 const (

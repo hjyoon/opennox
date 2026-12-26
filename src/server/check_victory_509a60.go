@@ -46,7 +46,7 @@ func checkVictory509A60[T comparable, O comparable, U, P any](
 	var nilObject O
 
 	if hooks.hasGameFlag(checkVictoryEliminationFlag509A60) {
-		limit := uint32(hooks.loadScoreLimit(hooks.loadGameFlags()))
+		limit := int32(hooks.loadScoreLimit(hooks.loadGameFlags()))
 		if limit == 0 {
 			return
 		}
@@ -56,8 +56,9 @@ func checkVictory509A60[T comparable, O comparable, U, P any](
 		for unit := hooks.firstPlayer(); unit != nilObject; unit = hooks.nextPlayer(unit) {
 			update := hooks.loadUpdate(unit)
 			player := hooks.loadPlayer(update)
+			// GAME.EXE 00509B8E uses JGE on the signed death count.
 			if hooks.loadPlayerFlags(player)&checkVictoryObserverFlag509A60 != 0 ||
-				hooks.loadPlayerDeaths(player) >= limit {
+				int32(hooks.loadPlayerDeaths(player)) >= limit {
 				continue
 			}
 			if hooks.hasTeam(unit) {

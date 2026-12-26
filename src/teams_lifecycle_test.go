@@ -1,12 +1,16 @@
 package opennox
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -81,6 +85,73 @@ func TestTeamRemovalRetainsMapMembershipAndReusesSlot_418F20(t *testing.T) {
 			s.Teams.AttachObject(flag.TeamPtr(), teamID)
 			if s.Teams.FirstObjectTeam(replacement) != flag.TeamPtr() || s.Teams.MemberCount(replacement) != 1 {
 				t.Fatal("retired ownership prevented the map object from attaching again")
+			}
+		})
+	}
+}
+
+func TestTeamRetirementUsesTheRequestedWorld(t *testing.T) {
+	legacy.InitBlobData()
+	for _, all := range []bool{false, true} {
+		name := "remove one"
+		if all {
+			name = "remove all"
+		}
+		t.Run(name, func(t *testing.T) {
+			const teamID = server.TeamID(3)
+			const netCode = uint32(451)
+			newWorld := func() (*Server, *server.Team, *server.Object) {
+				core := server.New(nil, console.NewMultiPrinter(), strman.New())
+				t.Cleanup(core.Close)
+				core.GameFlags.Flags_5D53A4 = noxflags.GameHost | noxflags.GameModeChat
+				core.GameFlags.GameplayFlags_654D60 = noxflags.GameplayUseTeams
+				host := &Server{Server: core}
+				core.ExtServer = host
+				team := core.Teams.GetOrCreate(teamID)
+				unit := &server.Object{NetCode: netCode, ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive}
+				core.Players.NewRaw(int(netCode))
+				core.Objs.SetObjects(unit)
+				t.Cleanup(func() { core.Objs.SetObjects(nil) })
+				core.Teams.AttachObject(unit.TeamPtr(), teamID)
+				return host, team, unit
+			}
+			active, activeTeam, activePlayer := newWorld()
+			outgoing, outgoingTeam, outgoingPlayer := newWorld()
+			previous := noxServer
+			noxServer = active
+			t.Cleanup(func() { noxServer = previous })
+			defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+			active.NetSendPacketXxx = func(int, []byte, *server.Object, int, int) int {
+				t.Error("the active match received the other match's team notification")
+				return 0
+			}
+			var packets [][]byte
+			outgoing.NetSendPacketXxx = func(recipient int, packet []byte, _ *server.Object, remove, sequence int) int {
+				if recipient != server.ImportantExcludeRecipient|server.HostPlayerIndex || remove != 1 || sequence != server.ImportantPacketSequenced {
+					t.Errorf("unexpected team recipient, remove or sequence: %d, %d, %d", recipient, remove, sequence)
+				}
+				packets = append(packets, slices.Clone(packet))
+				return 1
+			}
+			want := []byte{byte(netmsg.MSG_TEAM_MSG), 6, byte(teamID), 0, 0, 0}
+			if all {
+				outgoing.TeamsRemoveActive(true)
+				want = []byte{byte(netmsg.MSG_TEAM_MSG), 7}
+			} else {
+				outgoing.TeamRemove(outgoingTeam, true)
+			}
+			if !activeTeam.Active() || activePlayer.TeamVal.ID != teamID || active.Teams.MemberCount(activeTeam) != 1 {
+				t.Fatalf("the active match lost its team membership: active=%v player team=%d", activeTeam.Active(), activePlayer.TeamVal.ID)
+			}
+			if outgoingTeam.Active() || outgoingPlayer.TeamVal.ID != 0 || outgoing.Teams.Count() != 0 {
+				t.Fatalf("the retiring match kept a team membership: active=%v player team=%d", outgoingTeam.Active(), outgoingPlayer.TeamVal.ID)
+			}
+			if len(packets) != 1 || !slices.Equal(packets[0], want) {
+				t.Fatalf("team retirement packets = %x, want %x", packets, want)
+			}
+			if !active.GameFlags.GameplayFlags_654D60.Has(noxflags.GameplayUseTeams) ||
+				outgoing.GameFlags.GameplayFlags_654D60.Has(noxflags.GameplayUseTeams) == all {
+				t.Fatal("team retirement changed the wrong Use Teams setting")
 			}
 		})
 	}

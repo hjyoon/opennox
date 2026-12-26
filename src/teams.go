@@ -44,13 +44,13 @@ func (s *Server) TeamRemove(t *server.Team, notifyClients bool) {
 		return
 	}
 	name := t.Name()
-	if noxflags.HasGame(noxflags.GameHost) && notifyClients {
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameHost) && notifyClients {
 		s.NetTeamRemove(t)
 	}
 	s.detachPlayersFromRemovedTeam_418F93(t)
 	s.Teams.RetireTeam_418FD4(t)
 	s.Teams.HookCreateOrRemove()
-	if noxflags.HasGame(noxflags.GameHost) {
+	if s == noxServer && legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameHost) {
 		legacy.RemoveServerRosterTeam_456EA0(name)
 	}
 }
@@ -59,9 +59,9 @@ func (s *Server) TeamRemove(t *server.Team, notifyClients bool) {
 // membership of each live player before clearing the team record.
 func (s *Server) detachPlayersFromRemovedTeam_418F93(t *server.Team) {
 	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		member := teamMembershipByNetCode_418C80(pl.NetCode())
+		member := legacy.TeamObjectByNetCodeInWorld_418C80(s.Server, pl.NetCodeVal)
 		if member != nil && member.ID == t.ID() {
-			legacy.DetachTeamMember_418E40(t, member)
+			legacy.DetachTeamMemberInWorld_418E40(s.Server, t, member)
 		}
 	}
 }
@@ -79,6 +79,8 @@ func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	if !notifyReset {
 		return 0
 	}
-	legacy.ResetServerRosterTeams_456FA0()
+	if s == noxServer {
+		legacy.ResetServerRosterTeams_456FA0()
+	}
 	return s.SendTeamPacket(0x07)
 }

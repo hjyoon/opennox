@@ -42,7 +42,8 @@ func hostTeamObjectByNetCode418C80(world *server.Server, netCode uint32) *server
 	return nil
 }
 
-func teamObjectByNetCodeInWorld418C80(world *server.Server, netCode uint32) *server.ObjectTeam {
+// TeamObjectByNetCodeInWorld_418C80 resolves a member using the specified world's object table.
+func TeamObjectByNetCodeInWorld_418C80(world *server.Server, netCode uint32) *server.ObjectTeam {
 	if usesSharedMapState(world) {
 		return teamObjectByNetCode418C80(netCode)
 	}
@@ -55,7 +56,7 @@ func teamObjectByNetCodeInWorld418C80(world *server.Server, netCode uint32) *ser
 func countTeamPlayers418BC0(world *server.Server, team *server.Team) int {
 	count := 0
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCodeInWorld418C80(world, uint32(player.NetCode()))
+		member := TeamObjectByNetCodeInWorld_418C80(world, player.NetCodeVal)
 		if world.Teams.ContainsObject(member, team.ID()) {
 			count++
 		}
@@ -84,22 +85,23 @@ func clearTeamPlayerMembershipsInWorld_418D80(world *server.Server, team *server
 		sendTeamPlayerPacketInWorld(world, server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:])
 	}
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
-		member := teamObjectByNetCodeInWorld418C80(world, player.NetCodeVal)
+		member := TeamObjectByNetCodeInWorld_418C80(world, player.NetCodeVal)
 		if member != nil && member.ID == team.ID() {
 			if usesSharedMapState(world) {
 				updateTeamRoster(player.NetCodeVal, 0)
 			}
-			detachTeamMemberInWorld_418E40(world, team, member)
+			DetachTeamMemberInWorld_418E40(world, team, member)
 		}
 	}
 }
 
 // DetachTeamMember_418E40 removes the member and refreshes affected player and unit state.
 func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
-	detachTeamMemberInWorld_418E40(nil, team, member)
+	DetachTeamMemberInWorld_418E40(nil, team, member)
 }
 
-func detachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, member *server.ObjectTeam) {
+// DetachTeamMemberInWorld_418E40 refreshes membership and visibility in the owning world.
+func DetachTeamMemberInWorld_418E40(world *server.Server, team *server.Team, member *server.ObjectTeam) {
 	if team == nil || member == nil {
 		return
 	}

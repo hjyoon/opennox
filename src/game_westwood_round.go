@@ -44,7 +44,7 @@ func (match *westwoodMatch) connected() bool {
 
 func (s *Server) queueWestwoodRoundStart() bool {
 	match := &s.srvReg.westwood
-	if !match.connected() || s.srvReg.srv == nil || !noxflags.HasGame(noxflags.GameOnline) {
+	if !match.connected() || s.srvReg.srv == nil || !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameOnline) {
 		return false
 	}
 	if match.reply == nil {
@@ -75,7 +75,7 @@ func (s *Server) receiveWestwoodRoundStart_40C670() {
 		}
 		match.pending = false
 		match.confirmedID = true
-		legacy.ApplyWOLGameID_416670(reply.ID)
+		legacy.ApplyWOLGameIDInWorld_416670(s.Server, reply.ID)
 		if match.statsAwaitingID {
 			s.prepareWestwoodMapStats_4D2A23()
 		}
@@ -86,16 +86,17 @@ func (s *Server) receiveWestwoodRoundStart_40C670() {
 func (s *Server) clearWestwoodMatch() {
 	if s.srvReg.westwood.account != nil {
 		s.srvReg.westwood = westwoodMatch{}
-		legacy.ApplyWOLGameID_416670(0)
+		legacy.ApplyWOLGameIDInWorld_416670(s.Server, 0)
 	}
 }
 
 func (s *Server) westwoodGameresAddress() string {
 	match := &s.srvReg.westwood
-	if !match.connected() || !noxflags.HasGame(noxflags.GameOnline) {
+	game := legacy.GameFlagsInWorld_40A5B0(s.Server)
+	if !match.connected() || !game.Has(noxflags.GameOnline) {
 		return ""
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if game.Has(noxflags.GameModeQuest) {
 		return match.services.QuestGameres
 	}
 	return match.services.Gameres
@@ -107,7 +108,8 @@ func (s *Server) prepareWestwoodMapStats_4D2A23() {
 	match := &s.srvReg.westwood
 	match.statsActive = false
 	match.statsAwaitingID = false
-	if noxflags.HasGame(noxflags.GameModeChat) || s.westwoodGameresAddress() == "" {
+	if s != noxServer || legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeChat) ||
+		s.westwoodGameresAddress() == "" {
 		return
 	}
 	if !match.confirmedID || match.pending {

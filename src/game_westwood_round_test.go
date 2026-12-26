@@ -182,7 +182,7 @@ func TestWestwoodRoundReportsServerIDToSelectedGameres(t *testing.T) {
 			require.Equal(t, tc.id, memmap.Uint32(0x5D4594, tc.headerID-0x5D4594))
 			require.Equal(t, uint32(xwis.NoxProductSKU), memmap.Uint32(0x5D4594, tc.headerID+4-0x5D4594))
 			if tc.mode == noxflags.GameModeQuest {
-				finishOutgoingWOLQuestMapStats_4D28D0()
+				s.finishOutgoingWOLQuestMapStats_4D28D0()
 			}
 			select {
 			case <-lookupStarted:

@@ -597,3 +597,67 @@ func TestWOLPeriodicGameStatsUsesOriginalModeAndClock(t *testing.T) {
 		})
 	}
 }
+
+func TestWOLMapTransitionPublishesAndRetiresOnlyTheRequestedWorld(t *testing.T) {
+	legacy.InitBlobData()
+	const ladders = noxflags.GameIndividualLadder | noxflags.GameClanLadder
+	const chatFlags = noxflags.GameHost | noxflags.GameModeChat | ladders
+	newWorld := func() *Server {
+		core := server.New(nil, console.NewMultiPrinter(), strman.New())
+		t.Cleanup(core.Close)
+		host := &Server{Server: core}
+		core.ExtServer = host
+		core.GameFlags.Flags_5D53A4 = chatFlags
+		core.GameFlags.GameplayFlags_654D60 = noxflags.GameplayUseTeams
+		core.Teams.GetOrCreate(1)
+		return host
+	}
+	active, next := newWorld(), newWorld()
+	oldServer, oldMode, oldInternet := noxServer, legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
+	oldSlots := legacyInputSlotFrames_62EFD8
+	noxServer = active
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+	legacy.SetConnectionMode_43AF50(2)
+	t.Cleanup(func() {
+		noxServer, legacyInputSlotFrames_62EFD8 = oldServer, oldSlots
+		legacy.SetConnectionMode_43AF50(int(oldMode))
+		legacy.SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	activeSettings := getServerSettings()
+	savedSettings := *activeSettings
+	t.Cleanup(func() { *activeSettings = savedSettings })
+	originalActive := *activeSettings
+	next.ConnectionMode_59C56C = 1
+
+	resetPackets := 0
+	next.NetSendPacketXxx = func(recipient int, packet []byte, _ *server.Object, _, _ int) int {
+		if recipient != server.ImportantExcludeRecipient|server.HostPlayerIndex ||
+			!bytes.Equal(packet, []byte{byte(netmsg.MSG_TEAM_MSG), 7}) {
+			t.Errorf("team reset to %d: %x", recipient, packet)
+		}
+		published := next.PublishedSettings_62F0D0().GameSettingsRecord()
+		if !noxflags.GameFlag(published.GameFlags).Has(noxflags.GameClanLadder) ||
+			next.Teams.Count() != 0 || !next.GameFlags.Flags_5D53A4.Has(noxflags.GameClanLadder) {
+			t.Error("team reset ran outside the original publication and flag-clearing order")
+		}
+		resetPackets++
+		return 1
+	}
+	next.updateWOLMapTransitionState_4D29CF()
+	legacy.ApplyWOLGameIDInWorld_416670(next.Server, 73)
+	if got := next.PublishedSettings_62F0D0().WOLGameID; got != 73 {
+		t.Fatalf("outgoing Westwood game ID = %d, want 73", got)
+	}
+
+	if resetPackets != 1 || next.Teams.Count() != 0 ||
+		next.GameFlags.Flags_5D53A4 != chatFlags&^ladders ||
+		next.GameFlags.GameplayFlags_654D60.Has(noxflags.GameplayUseTeams) {
+		t.Fatalf("Westwood Chat world retained its clan settings: sent=%d teams=%d flags=%v", resetPackets,
+			next.Teams.Count(), next.GameFlags.Flags_5D53A4)
+	}
+	if active.Teams.Count() != 1 || active.GameFlags.Flags_5D53A4 != chatFlags ||
+		!active.GameFlags.GameplayFlags_654D60.Has(noxflags.GameplayUseTeams) ||
+		*activeSettings != originalActive || legacyInputSlotFrames_62EFD8 != oldSlots {
+		t.Fatal("transferring the other game changed active Westwood or team state")
+	}
+}

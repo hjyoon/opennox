@@ -875,7 +875,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		legacy.ResetRosterTeamJoinRequests_4573B0()
 	}
 	s.reassignTeamsBeforeMapLoad_4D2886()
-	finishOutgoingWOLQuestMapStats_4D28D0()
+	s.finishOutgoingWOLQuestMapStats_4D28D0()
 	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.loadNextServerMap_4D1860()
@@ -894,7 +894,9 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	mapCRC := s.publishedMapCRC_409B00()
 	s.announceMapToPlayers_4DEE00(mapName+".map", mapCRC)
 	s.updateWOLMapTransitionState_4D29CF()
-	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
+	if s == noxServer {
+		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
+	}
 	return true
 }
 
@@ -910,8 +912,12 @@ func (s *Server) reassignTeamsBeforeMapLoad_4D2886() {
 }
 
 // GAME.EXE 004D28D0 finalizes the outgoing Quest map before the load begins.
-func finishOutgoingWOLQuestMapStats_4D28D0() {
-	if noxflags.HasGame(noxflags.GameModeQuest) && legacy.WOLGameStatsEnabled() && !noxflags.HasGame(noxflags.GameModeChat) {
+func (s *Server) finishOutgoingWOLQuestMapStats_4D28D0() {
+	if s != noxServer {
+		return
+	}
+	game := legacy.GameFlagsInWorld_40A5B0(s.Server)
+	if game.Has(noxflags.GameModeQuest) && legacy.WOLGameStatsEnabled() && !game.Has(noxflags.GameModeChat) {
 		legacy.FinishGameStats_4264D0()
 	}
 }
@@ -919,24 +925,28 @@ func finishOutgoingWOLQuestMapStats_4D28D0() {
 // GAME.EXE 004D29CF updates the Westwood rules, statistics and input state
 // after announcing a map.
 func (s *Server) updateWOLMapTransitionState_4D29CF() {
-	if legacy.ConnectionMode_43AF70() != 1 {
+	world := s.Server
+	if legacy.ConnectionModeInWorld_43AF70(world) != 1 {
 		s.prepareWestwoodMapStats_4D2A23()
-		if !noxflags.HasGame(noxflags.GameModeChat) && westwoodLadderAddress() != "" {
+		if s == noxServer && !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) && westwoodLadderAddress() != "" {
 			legacy.RequestWOLPlayerLadders_41D6C0()
 		}
 		return
 	}
-	legacy.PublishUpdatedWOLRules_416690()
-	if !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.BeginGameStats_426060()
-		legacy.RequestWOLPlayerLadders_41D6C0()
-		markLegacyInputSlotFrame_4160D0(legacy.WOLStatsReportInputSlot)
+	legacy.PublishUpdatedWOLRulesInWorld_416690(world)
+	if !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeChat) {
+		// NetUtil and its input timer belong to the signed-in Westwood client.
+		if s == noxServer {
+			legacy.BeginGameStats_426060()
+			legacy.RequestWOLPlayerLadders_41D6C0()
+			markLegacyInputSlotFrame_4160D0(legacy.WOLStatsReportInputSlot)
+		}
 		return
 	}
-	if noxflags.HasGame(noxflags.GameClanLadder) {
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) {
 		s.TeamsRemoveActive(true)
 	}
-	noxflags.UnsetGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
+	legacy.UnsetGameFlagsInWorld_40A540(world, noxflags.GameIndividualLadder|noxflags.GameClanLadder)
 }
 
 func nox_game_guiInit_473680() error {

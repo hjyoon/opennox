@@ -1,5 +1,7 @@
 package legacy
 
+import "github.com/opennox/opennox/v1/server"
+
 var wolGameListingUpdatePending_62F188 int32
 
 // WOLGameListingUpdatePending_416650 reads the original signed DWORD.
@@ -40,4 +42,13 @@ func RequestWOLMapStart_41D650(newGame byte) {
 func ApplyWOLGameID_416670(id uint32) {
 	SetWOLGameListingUpdatePending_62F188(0)
 	PublishedServerSettings_416640().WOLGameID = id
+}
+
+// ApplyWOLGameIDInWorld_416670 applies the STARTG reply to its own listing.
+func ApplyWOLGameIDInWorld_416670(world *server.Server, id uint32) {
+	if usesSharedMapState(world) {
+		ApplyWOLGameID_416670(id)
+		return
+	}
+	world.PublishedSettings_62F0D0().WOLGameID = id
 }

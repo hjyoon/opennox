@@ -1104,7 +1104,8 @@ func (s *Server) loadNextServerMap_4D1860() error {
 // prepareServerMapExit_4D1860 retires the previous map while retaining the
 // player state needed by the next map. GAME.EXE PE32 file offset 0x0D1860.
 func (s *Server) prepareServerMapExit_4D1860() {
-	if noxflags.HasGame(noxflags.GameClient) {
+	world := s.Server
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClient) && noxClient != nil && noxClient.srv == s {
 		noxClient.Nox_client_setCursorType(gui.CursorBusy)
 	}
 	s.resetPlayersForMapChange_4D22B0()
@@ -1118,7 +1119,7 @@ func (s *Server) prepareServerMapExit_4D1860() {
 	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
 		missile.ObjFlags |= object.FlagMarked
 	}
-	if noxflags.HasGame(noxflags.GameModeCoop) {
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoop) {
 		s.Spells.EnableAll()
 		s.EnableAllEquipmentTypes_4537F0()
 	}

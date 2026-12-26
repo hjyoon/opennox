@@ -139,11 +139,11 @@ func ResetPlayersForMapChangeInWorld_4D22B0(world *server.Server, rt PlayerMapCh
 		}
 		entryUpdate.TradeSession = nil
 		players.Control.Player(player.Index()).Reset()
-		if noxflags.HasGame(noxflags.GameModeQuest) {
+		if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 			player.StoreQuestStageSecrets()
 		}
 		if !rt.SetPlayerState(player.PlayerUnit, server.PlayerStateIdle) ||
-			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
+			!GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
 			const preserveInventoryFlag = 0x2
 			keepItems := QuestDefaultItemFlagsInWorld_4CFE00(world)&preserveInventoryFlag != 0

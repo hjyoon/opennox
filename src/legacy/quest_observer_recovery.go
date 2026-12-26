@@ -21,7 +21,7 @@ func questObserverReadyPlayer4D7150(update *server.PlayerUpdateData) *server.Pla
 // RecoverQuestObservers_4D7150 resumes eligible players after the recovery frame.
 // GAME.EXE PE32 file offset 0xD7150.
 func RecoverQuestObservers_4D7150() {
-	recoveryAfter := uint32(legacyWords.questObserverRecoveryAfterFrame_750444)
+	recoveryAfter := QuestObserverRecoveryAfterFrame()
 	if recoveryAfter == 0 || gameFrame() <= recoveryAfter {
 		return
 	}

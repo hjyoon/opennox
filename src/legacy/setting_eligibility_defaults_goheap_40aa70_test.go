@@ -340,20 +340,21 @@ func seExtraWorld40AA70(t *testing.T, in *seExtraInput40AA70, flags uint32) {
 	limit := cfixture.SettingEligibilityFixtureLimitCell40AA70()
 	seExtraPointer40AA70(t, limit)
 	oldLimit := *(*uint32)(limit)
-	*(*uint32)(limit) = 0x80000000
+	*(*uint32)(limit) = 0x12345678
 	t.Cleanup(func() { *(*uint32)(limit) = oldLimit })
+	SetFlagObjectCountInWorld_417EC0(srv, 0x80000000)
 	for _, site := range []uint32{0x40ab34, 0x40ab56} {
 		if v := settingEligibilityNativeServiceDefault40AA70(site, nil).Word; v > 255 {
 			t.Fatal("actual C AL default zero extension")
 		}
 	}
 	if settingEligibilityNativeServiceDefault40AA70(0x40ab63, nil).Word != 0x80000000 {
-		t.Fatal("actual separate C signed-limit DWORD bit preservation")
+		t.Fatal("actual match limit DWORD bit preservation")
 	}
 	before := append([]byte(nil), window...)
 	global := *(*uint32)(cell)
 	t.Cleanup(func() {
-		if !bytes.Equal(window, before) || *(*uint32)(cell) != global {
+		if !bytes.Equal(window, before) || *(*uint32)(cell) != global || *(*uint32)(limit) != 0x12345678 {
 			t.Error("actual default read-only info/global window changed")
 		}
 	})
@@ -383,7 +384,7 @@ func TestSettingEligibilityDefaultLinked40AA70(t *testing.T) {
 				if settingEligibilityNativeObserverCurrent40AA70() != nil {
 					t.Fatal("observer remains nil")
 				}
-				t.Logf("SETTING_ELIGIBILITY_DEFAULT_LINKED_OK backend=%s control=%s observer=nil original-return-CW-comparisons=2 actual-linked-services=true actual-production-global-cell=true actual-C-AL-zeroextend-probes=2 actual-C-limit-DWORD-probe=1 source-bound-not-raw-default-trace=true helper-original-body-credit=0", backend, control.name)
+				t.Logf("SETTING_ELIGIBILITY_DEFAULT_LINKED_OK backend=%s control=%s observer=nil original-return-CW-comparisons=2 actual-linked-services=true actual-production-global-cell=true actual-C-AL-zeroextend-probes=2 actual-match-limit-DWORD-probe=1 source-bound-not-raw-default-trace=true helper-original-body-credit=0", backend, control.name)
 			})
 		}
 	}

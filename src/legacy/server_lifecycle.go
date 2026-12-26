@@ -61,6 +61,15 @@ func SetMatchTimerEnabledInWorld_40A1F0(world *server.Server, enabled int) {
 func CheckMatchEntryEligibility_40AA70(p *server.Player) int {
 	return int(checkMatchEntryEligibilityNative_40AA70(unsafe.Pointer(p)))
 }
+
+// CheckRoundEntryEligibilityInWorld_40AA70 checks the round-wide entry restrictions.
+func CheckRoundEntryEligibilityInWorld_40AA70(world *server.Server) int {
+	if usesSharedMapState(world) {
+		return CheckMatchEntryEligibility_40AA70(nil)
+	}
+	settingEligibilityServiceInWorld40AA70(world, 0x40AA72)
+	return int(checkRoundEntryEligibility40AA70(world))
+}
 func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 	playerUnsetNative417530(p, uint32(mask))
 }
@@ -130,6 +139,17 @@ func PauseFXActive_57AF20() int {
 
 func SetPlayerStatus_4174F0(player *server.Player, statusMask int) {
 	GetServer().S().NeedPlayerStatus4174F0(player, uint32(statusMask))
+}
+
+// SetPlayerStatusInWorld_4174F0 sends the status update through the owning match.
+func SetPlayerStatusInWorld_4174F0(world *server.Server, player *server.Player, statusMask int) {
+	if usesSharedMapState(world) {
+		SetPlayerStatus_4174F0(player, statusMask)
+		return
+	}
+	world.NeedPlayerStatusWithGameFlags4174F0(player, uint32(statusMask), func() noxflags.GameFlag {
+		return GameFlagsInWorld_40A5B0(world)
+	})
 }
 
 // MarkWorldObjectsForPlayerSync_4DE410 binds the original call to the active server.

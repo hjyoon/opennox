@@ -43,6 +43,11 @@ func SetQuestObserverRecoveryFrame_4D7140(frame uint32) {
 	legacyWords.questObserverRecoveryAfterFrame_750444 = legacyUint32(frame)
 }
 
+// QuestObserverRecoveryAfterFrame returns the deadline read at GAME.EXE 004D7150.
+func QuestObserverRecoveryAfterFrame() uint32 {
+	return uint32(legacyWords.questObserverRecoveryAfterFrame_750444)
+}
+
 func WOLServerRecordReady_43AF30() uint32 {
 	return uint32(clientUIWords.wolServerRecordReady_69B560)
 }

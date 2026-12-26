@@ -130,6 +130,10 @@ func settingEligibilityNativeReadGlobal40AA70() uint32 {
 }
 
 func settingEligibilityNativeService40AA70(site uint32, arguments ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
+	return settingEligibilityServiceInWorld40AA70(nil, site, arguments...)
+}
+
+func settingEligibilityServiceInWorld40AA70(world *server.Server, site uint32, arguments ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
 	defer func() { runtime.KeepAlive(arguments) }()
 	if observer := settingEligibilityNativeObserverCurrent40AA70(); observer != nil && observer.Service != nil {
 		// Intercept before typed/default helpers. A callback receives a copy
@@ -137,6 +141,9 @@ func settingEligibilityNativeService40AA70(site uint32, arguments ...settingElig
 		if reply, handled := observer.Service(site, append([]settingEligibilityNativeArg40AA70(nil), arguments...)); handled {
 			return reply
 		}
+	}
+	if world != nil {
+		return roundEntryServiceInWorld40AA70(world, site, arguments)
 	}
 	return settingEligibilityNativeServiceDefault40AA70(site, arguments)
 }
@@ -189,24 +196,31 @@ func checkMatchEntryEligibilityNative_40AA70(player unsafe.Pointer) int32 {
 			}
 		}
 	}
-	if settingEligibilityNativeService40AA70(0x40AB77, settingEligibilityNativeArg40AA70{Word: 128}).Word != 0 {
+	return checkRoundEntryEligibility40AA70(nil)
+}
+
+func checkRoundEntryEligibility40AA70(world *server.Server) int32 {
+	service := func(site uint32, args ...settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
+		return settingEligibilityServiceInWorld40AA70(world, site, args...)
+	}
+	if service(0x40AB77, settingEligibilityNativeArg40AA70{Word: 128}).Word != 0 {
 		return 1
 	}
-	if settingEligibilityNativeService40AA70(0x40AB88, settingEligibilityNativeArg40AA70{Word: 1024}).Word == 0 {
+	if service(0x40AB88, settingEligibilityNativeArg40AA70{Word: 1024}).Word == 0 {
 		return 1
 	}
-	iterator := settingEligibilityNativeService40AA70(0x40AB94).Pointer
+	iterator := service(0x40AB94).Pointer
 	for iterator != nil {
 		word := settingEligibilityNativeRead40AA70(0x40AB9D, 3, iterator, unsafe.Offsetof(server.Player{}.DeathCount), 4)
 		// Original TEST ECX/JG is signed. The retained C uint32 comparison
 		// cannot stand in for this predicate on 0x80000000..0xffffffff.
 		if int32(word) > 0 {
-			if settingEligibilityNativeService40AA70(0x40ABBC).Word == 0 {
+			if service(0x40ABBC).Word == 0 {
 				return 1
 			}
 			return 0
 		}
-		iterator = settingEligibilityNativeService40AA70(0x40ABA8, settingEligibilityNativeArg40AA70{Pointer: iterator, IsPointer: true}).Pointer
+		iterator = service(0x40ABA8, settingEligibilityNativeArg40AA70{Pointer: iterator, IsPointer: true}).Pointer
 	}
 	return 1
 }

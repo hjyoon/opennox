@@ -94,7 +94,7 @@ func suddenDeathNativeCell40A970(field int) unsafe.Pointer {
 	case 3:
 		return memmap.PtrOff(0x5D4594, suddenDeathPlayerThresholdOffset_5D5328)
 	case 4:
-		return memmap.PtrOff(0x5D4594, 1392)
+		return memmap.PtrOff(0x5D4594, suddenDeathLifeTimeOffset_5D4B04)
 	default:
 		panic("unknown sudden death production cell")
 	}
@@ -116,7 +116,10 @@ func suddenDeathNativeObserveOperand40A970(observer *suddenDeathNativeObserver40
 	}
 }
 
-func suddenDeathNativeReadFrame40A970() uint32 {
+func suddenDeathNativeReadFrame40A970(world *server.Server) uint32 {
+	if world != nil {
+		return world.Frame()
+	}
 	observer := suddenDeathNativeObserverCurrent40A970()
 	address := suddenDeathNativeEffectiveCell40A970(observer, 0)
 	event := suddenDeathNativeOperand40A970{Site: 0x40A970, Field: 0, Base: address, Address: address, Width: 4, AddressValid: address != nil}
@@ -133,7 +136,22 @@ func suddenDeathNativeReadFrame40A970() uint32 {
 	return value
 }
 
-func suddenDeathNativeWrite40A970(site uint32, field int, value uint32) {
+func suddenDeathNativeWrite40A970(world *server.Server, site uint32, field int, value uint32) {
+	if world != nil {
+		switch field {
+		case 1:
+			world.Elimination.StartFrame_5D5354 = value
+		case 2:
+			world.Elimination.DeathStatusReported_5D5364 = value
+		case 3:
+			world.Elimination.PlayerThreshold_5D5328 = value
+		case 4:
+			world.Elimination.LifeTime_5D4B04 = value
+		default:
+			panic("unknown sudden death match word")
+		}
+		return
+	}
 	observer := suddenDeathNativeObserverCurrent40A970()
 	address := suddenDeathNativeEffectiveCell40A970(observer, field)
 	event := suddenDeathNativeOperand40A970{Site: site, Field: field, Base: address, Address: address, Width: 4, Value: value, Write: true, ValueValid: true, AddressValid: true}
@@ -167,13 +185,13 @@ func suddenDeathNativeReadStatus40A970(player unsafe.Pointer) uint32 {
 	return value
 }
 
-func suddenDeathNativeService40A970(site uint32, arguments ...suddenDeathNativeArg40A970) suddenDeathNativeReply40A970 {
+func suddenDeathNativeService40A970(world *server.Server, site uint32, arguments ...suddenDeathNativeArg40A970) suddenDeathNativeReply40A970 {
 	if observer := suddenDeathNativeObserverCurrent40A970(); observer != nil && observer.Service != nil {
 		if reply, handled := observer.Service(site, append([]suddenDeathNativeArg40A970(nil), arguments...)); handled {
 			return reply
 		}
 	}
-	return suddenDeathNativeServiceDefault40A970(site, arguments)
+	return suddenDeathNativeServiceDefault40A970(world, site, arguments)
 }
 
 func suddenDeathNativeObserveNumeric40A970(event suddenDeathNativeNumeric40A970) {
@@ -198,6 +216,10 @@ func suddenDeathNativeConvert32Bits40A970(site uint32, bits uint32, cw uint16) u
 }
 
 func resetSuddenDeathNative40A970() {
+	resetSuddenDeathInWorld_40A970(nil)
+}
+
+func resetSuddenDeathInWorld_40A970(world *server.Server) {
 	cw := uint16(0x0e3f)
 	if observer := suddenDeathNativeObserverCurrent40A970(); observer != nil && observer.ControlWord != 0 {
 		cw = observer.ControlWord
@@ -205,24 +227,24 @@ func resetSuddenDeathNative40A970() {
 	if cw != 0x0e3f && cw != 0x023f {
 		panic("sudden death supports only its two original numerical control words")
 	}
-	frame := suddenDeathNativeReadFrame40A970()
-	suddenDeathNativeWrite40A970(0x40A97B, 1, frame)
-	suddenDeathNativeWrite40A970(0x40A980, 2, 0)
-	threshold := suddenDeathNativeService40A970(0x40A98A, suddenDeathNativeArg40A970{Kind: "string", String: "SuddenDeathPlayerThreshold"})
+	frame := suddenDeathNativeReadFrame40A970(world)
+	suddenDeathNativeWrite40A970(world, 0x40A97B, 1, frame)
+	suddenDeathNativeWrite40A970(world, 0x40A980, 2, 0)
+	threshold := suddenDeathNativeService40A970(world, 0x40A98A, suddenDeathNativeArg40A970{Kind: "string", String: "SuddenDeathPlayerThreshold"})
 	thresholdBits := suddenDeathNativeStore32Bits40A970(0x40A98F, threshold, cw)
 	thresholdWord := suddenDeathNativeConvert32Bits40A970(0x40A992, thresholdBits, cw)
-	suddenDeathNativeWrite40A970(0x40A99C, 3, thresholdWord)
-	lifetime := suddenDeathNativeService40A970(0x40A9A1, suddenDeathNativeArg40A970{Kind: "string", String: "SuddenDeathLifeTime"})
+	suddenDeathNativeWrite40A970(world, 0x40A99C, 3, thresholdWord)
+	lifetime := suddenDeathNativeService40A970(world, 0x40A9A1, suddenDeathNativeArg40A970{Kind: "string", String: "SuddenDeathLifeTime"})
 	lifetimeBits := suddenDeathNativeStore32Bits40A970(0x40A9A6, lifetime, cw)
 	lifetimeWord := suddenDeathNativeConvert32Bits40A970(0x40A9AD, lifetimeBits, cw)
-	suddenDeathNativeWrite40A970(0x40A9B5, 4, lifetimeWord)
-	player := suddenDeathNativeService40A970(0x40A9BA).Pointer
+	suddenDeathNativeWrite40A970(world, 0x40A9B5, 4, lifetimeWord)
+	player := suddenDeathNativeService40A970(world, 0x40A9BA).Pointer
 	for player != nil {
 		status := suddenDeathNativeReadStatus40A970(player)
 		if status&0x100 != 0 {
-			suddenDeathNativeService40A970(0x40A9D6, suddenDeathNativeArg40A970{Kind: "player", Pointer: player}, suddenDeathNativeArg40A970{Kind: "word", Word: 256})
+			suddenDeathNativeService40A970(world, 0x40A9D6, suddenDeathNativeArg40A970{Kind: "player", Pointer: player}, suddenDeathNativeArg40A970{Kind: "word", Word: 256})
 		}
-		player = suddenDeathNativeService40A970(0x40A9DF, suddenDeathNativeArg40A970{Kind: "player", Pointer: player}).Pointer
+		player = suddenDeathNativeService40A970(world, 0x40A9DF, suddenDeathNativeArg40A970{Kind: "player", Pointer: player}).Pointer
 	}
-	suddenDeathNativeService40A970(0x40A9F2, suddenDeathNativeArg40A970{Kind: "word", Word: 0x4000000})
+	suddenDeathNativeService40A970(world, 0x40A9F2, suddenDeathNativeArg40A970{Kind: "word", Word: 0x4000000})
 }

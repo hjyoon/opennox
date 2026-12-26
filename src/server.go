@@ -275,9 +275,8 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) {
 		return
 	}
-	activeRoundEnded := s != noxServer && noxflags.HasGame(noxflags.GameRoundEnded)
 	s.updateOnlineMatchRules_4D2DD4()
-	if !activeRoundEnded && noxflags.HasGame(noxflags.GameModeElimination) {
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeElimination) {
 		s.updateEliminationMatch_4D2E28()
 	}
 	s.updateMatchLatencyAndChat_4D2F32(nowMillis)

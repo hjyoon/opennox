@@ -49,7 +49,9 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		resetTeams: func() {
 			s.ResetTeamScores_417D00()
 		},
-		resetSuddenDeath: legacy.ResetSuddenDeath_40A970,
+		resetSuddenDeath: func() {
+			legacy.ResetSuddenDeathInWorld_40A970(s.Server)
+		},
 		inform: func(ind ntype.PlayerInd, code byte, value uint32) {
 			s.NetInformTextMsg(ind, code, int(value))
 		},

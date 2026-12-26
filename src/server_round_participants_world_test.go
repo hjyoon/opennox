@@ -51,6 +51,7 @@ func TestEliminationCountdownUsesTheMatchParticipants(t *testing.T) {
 			noxServer = active
 			active.GameFlags.Flags_5D53A4 = noxflags.GameModeElimination
 			match.GameFlags.Flags_5D53A4 = noxflags.GameModeElimination
+			match.Elimination.PlayerThreshold_5D5328 = 2
 			defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
 			if tc.activeTeams {
 				active.GameFlags.GameplayFlags_654D60 = noxflags.GameplayUseTeams

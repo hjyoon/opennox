@@ -129,8 +129,7 @@ func pickupTreasure_4F3580(owner, item *server.Object, reportPickup, reportEquip
 
 // playerIncrementElimDeath4D8D40 is the native-pointer form of the nested
 // service TreasurePickup uses when an unteamed player completes Scavenger.
-// The scalar match-state helpers remain legacy-owned, while Player and Team
-// iteration and every object/update/player access stay native-width.
+// The match supplies the round words, player list and status reports.
 func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 	class := uint8(playerUnit.ObjClass)
 	update := (*server.PlayerUpdateData)(playerUnit.UpdateData)
@@ -138,19 +137,21 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 		return
 	}
 	update.Player.DeathCount++
-	if !noxflags.HasGame(noxflags.GameModeElimination) {
+	world := s.Server
+	if !legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeElimination) {
 		return
 	}
 
-	if legacy.EliminationGraceElapsed_40AA00() != 0 && legacy.EliminationDeathStatusReported_40AA20() == 0 {
+	if legacy.EliminationGraceElapsedInWorld_40AA00(world) != 0 && legacy.EliminationDeathStatusReportedInWorld_40AA20(world) == 0 {
 		for current := s.Players.First(); current != nil; current = s.Players.Next(current) {
 			if current.StatusFlags&1 != 0 {
-				s.NeedPlayerStatus4174F0(current, 256)
+				legacy.SetPlayerStatusInWorld_4174F0(world, current, server.PlayerStatusRoundEntryRestricted)
 			}
 		}
-		legacy.SetEliminationDeathStatusReported_40AA30(1)
+		legacy.SetEliminationDeathStatusReportedInWorld_40AA30(world, 1)
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.MatchCountdownOverrideActive_40A300() || legacy.EliminationGraceElapsed_40AA00() == 0 {
+	if legacy.GameFlagsInWorld_40A5B0(world).Has(noxflags.GameSuddenDeath) ||
+		s.MatchCountdownOverrideActive_40A300() || legacy.EliminationGraceElapsedInWorld_40AA00(world) == 0 {
 		return
 	}
 

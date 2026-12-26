@@ -57,7 +57,7 @@ func updatePlayer_4F8100(unit *server.Object) {
 			update.HealthSampleCooldown = 7
 		}
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) {
+	if legacy.GameFlagsInWorld_40A5B0(unit.Server()).Has(noxflags.GameSuddenDeath) {
 		drainPlayerHealthInSuddenDeath_4F9E70(unit)
 	}
 	regeneratePlayerVitals_4F9ED0(unit)
@@ -315,9 +315,14 @@ func (obj *Object) applyForce(vec types.Pointf, force float64) { // nox_xxx_obje
 }
 
 func drainPlayerHealthInSuddenDeath_4F9E70(unit *server.Object) {
-	lifetimeSeconds := memmap.Uint32(0x5D4594, 1392) // 005D4B04, loaded by GAME.EXE 0040AA50.
+	world := unit.Server()
+	if world == nil {
+		world = noxServer.Server
+	}
+	lifetimeSeconds := legacy.SuddenDeathLifeTimeInWorld_40AA50(world)
 	health := unit.HealthData
-	if !unit.Flags().Has(object.FlagDead) && health != nil && health.Cur != 0 && (noxServer.Frame()%(lifetimeSeconds*noxServer.TickRate()/uint32(health.Max))) == 0 {
+	if !unit.Flags().Has(object.FlagDead) && health != nil && health.Cur != 0 &&
+		world.Frame()%(lifetimeSeconds*world.TickRate()/uint32(health.Max)) == 0 {
 		legacy.ApplyDirectDamage_4EE5E0(unit, 1)
 	}
 }

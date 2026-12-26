@@ -85,6 +85,15 @@ func ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(world *server.Server) {
 func ResetSuddenDeath_40A970() {
 	resetSuddenDeathNative40A970()
 }
+
+// ResetSuddenDeathInWorld_40A970 starts the new round in the requested match.
+func ResetSuddenDeathInWorld_40A970(world *server.Server) {
+	if usesSharedMapState(world) {
+		resetSuddenDeathNative40A970()
+		return
+	}
+	resetSuddenDeathInWorld_40A970(world)
+}
 func Nox_xxx_math_509ED0(pos types.Pointf) int {
 	return int(server.DirFromVec(pos))
 }

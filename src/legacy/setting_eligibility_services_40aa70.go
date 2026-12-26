@@ -4,6 +4,7 @@ import (
 	"runtime"
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -36,5 +37,23 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 		return settingEligibilityNativeReply40AA70{Word: uint32(eliminationGraceElapsedNative_40AA00())}
 	default:
 		panic("unknown setting eligibility service site")
+	}
+}
+
+func roundEntryServiceInWorld40AA70(world *server.Server, site uint32, arguments []settingEligibilityNativeArg40AA70) settingEligibilityNativeReply40AA70 {
+	switch site {
+	case 0x40AA72:
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(world.PublishedSettings_62F0D0())}
+	case 0x40AB77, 0x40AB88:
+		enabled := GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(arguments[0].Word))
+		return settingEligibilityNativeReply40AA70{Word: uint32(bool2int(enabled))}
+	case 0x40AB94:
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(world.Players.First())}
+	case 0x40ABA8:
+		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(world.Players.Next((*server.Player)(arguments[0].Pointer)))}
+	case 0x40ABBC:
+		return settingEligibilityNativeReply40AA70{Word: uint32(EliminationGraceElapsedInWorld_40AA00(world))}
+	default:
+		panic("unknown round entry service site")
 	}
 }

@@ -134,6 +134,7 @@ type Server struct {
 	ClientSettings                     ClientGameSettingsState
 	OptionsPublication                 ServerOptionsPublicationState
 	MatchTimer                         MatchTimerState
+	Elimination                        EliminationState
 	gameSettings_62F048                *worldGameSettings62F048
 	releaseGameSettings                func()
 

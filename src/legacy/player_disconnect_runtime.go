@@ -80,7 +80,7 @@ func updateMatchAfterDeparture_4DE99D(world *server.Server) {
 	SetMatchTimerEnabledInWorld_40A1F0(world, 0)
 	resetPlayerScores_416E50(1)
 	world.ResetTeamScores_417D00()
-	resetSuddenDeathNative40A970()
+	ResetSuddenDeathInWorld_40A970(world)
 }
 
 func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {

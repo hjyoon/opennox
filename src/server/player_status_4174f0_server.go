@@ -6,6 +6,7 @@ import noxflags "github.com/opennox/opennox/v1/common/flags"
 // reached only when status bit one is removed. Poison uses status 0x400 and
 // therefore does not enter this boundary.
 type PlayerUnsetStatusRuntime417530 struct {
+	GameFlags                func() noxflags.GameFlag
 	AnyPlayers               func() int32
 	MatchTimerEnabled        func() int32
 	GameModeTimeLimitMinutes func(int16) uint8
@@ -86,22 +87,24 @@ func playerStatusReportNative417630(
 	})
 }
 
-func gameFlagNative4174F0(flag uint32) int32 {
-	if noxflags.HasGame(noxflags.GameFlag(flag)) {
-		return 1
-	}
-	return 0
-}
-
 func (s *Server) playerStatusNativeDeps4174F0(runtime PlayerUnsetStatusRuntime417530) playerStatusNativeDeps4174F0 {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
 	return playerStatusNativeDeps4174F0{
-		gameFlag: gameFlagNative4174F0,
+		gameFlag: func(flag uint32) int32 {
+			if gameFlags().Has(noxflags.GameFlag(flag)) {
+				return 1
+			}
+			return 0
+		},
 		reportStatus: func(player *Player) int32 {
 			return s.NetReportPlayerStatus417630(player)
 		},
 		anyPlayers:               runtime.AnyPlayers,
 		matchTimerEnabled:        runtime.MatchTimerEnabled,
-		gameFlagsValue:           func() uint32 { return uint32(noxflags.GetGame()) },
+		gameFlagsValue:           func() uint32 { return uint32(gameFlags()) },
 		gameModeTimeLimitMinutes: runtime.GameModeTimeLimitMinutes,
 		resetMatchTimerDeadline:  runtime.ResetMatchTimerDeadline,
 		setMatchTimerEnabled:     runtime.SetMatchTimerEnabled,
@@ -111,7 +114,12 @@ func (s *Server) playerStatusNativeDeps4174F0(runtime PlayerUnsetStatusRuntime41
 // NeedPlayerStatus4174F0 binds the original status setter to the native-width
 // Player layout and the live server status reporter.
 func (s *Server) NeedPlayerStatus4174F0(player *Player, mask uint32) int32 {
-	return playerNeedStatusNative4174F0(player, mask, s.playerStatusNativeDeps4174F0(PlayerUnsetStatusRuntime417530{}))
+	return s.NeedPlayerStatusWithGameFlags4174F0(player, mask, nil)
+}
+
+// NeedPlayerStatusWithGameFlags4174F0 reports status according to the owning match's host flag.
+func (s *Server) NeedPlayerStatusWithGameFlags4174F0(player *Player, mask uint32, gameFlags func() noxflags.GameFlag) int32 {
+	return playerNeedStatusNative4174F0(player, mask, s.playerStatusNativeDeps4174F0(PlayerUnsetStatusRuntime417530{GameFlags: gameFlags}))
 }
 
 // UnsetPlayerStatus417530 binds the original status remover to native Player

@@ -8,13 +8,13 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
-// CrownDropRuntime4ED5E0 supplies the three services still owned by legacy C.
-// Object, CrownUpdateData, PlayerUpdateData, player iteration, owner removal,
-// network delivery, and minimap tracking remain native-width in server.
+// CrownDropRuntime4ED5E0 supplies the match rules and the drop, team, and buff services.
 type CrownDropRuntime4ED5E0 struct {
-	DefaultDrop  func(*Object, *Object, *types.Pointf) int32
-	TeamContains func(*ObjectTeam, TeamID) int32
-	BuffOff      func(*Object, EnchantID)
+	GameFlags     func() noxflags.GameFlag
+	GameplayFlags func() noxflags.GameplayFlag
+	DefaultDrop   func(*Object, *Object, *types.Pointf) int32
+	TeamContains  func(*ObjectTeam, TeamID) int32
+	BuffOff       func(*Object, EnchantID)
 }
 
 type crownDropNativeDeps4ED5E0 struct {
@@ -97,15 +97,23 @@ func crownDropServerDeps4ED5E0(
 	s *Server,
 	runtime CrownDropRuntime4ED5E0,
 ) crownDropNativeDeps4ED5E0 {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
+	gameplayFlags := runtime.GameplayFlags
+	if gameplayFlags == nil {
+		gameplayFlags = noxflags.GetGamePlay
+	}
 	return crownDropNativeDeps4ED5E0{
 		gameFlag: func(flag uint32) int32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if gameFlags().Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0
 		},
 		gameplayFlag: func(flag uint32) int32 {
-			if noxflags.HasGamePlay(noxflags.GameplayFlag(flag)) {
+			if gameplayFlags().Has(noxflags.GameplayFlag(flag)) {
 				return 1
 			}
 			return 0

@@ -3,17 +3,26 @@ package legacy
 import (
 	"github.com/opennox/libs/types"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func crownDropRuntime4ED5E0() server.CrownDropRuntime4ED5E0 {
+func crownDropRuntime4ED5E0(world *server.Server) server.CrownDropRuntime4ED5E0 {
 	return server.CrownDropRuntime4ED5E0{
+		GameFlags: func() noxflags.GameFlag {
+			return GameFlagsInWorld_40A5B0(world)
+		},
+		GameplayFlags: func() noxflags.GameplayFlag {
+			return GameplayFlagsInWorld_417D90(world)
+		},
 		DefaultDrop: defaultDropCall4ED290,
 		TeamContains: func(team *server.ObjectTeam, id server.TeamID) int32 {
-			return int32(Nox_xxx_teamCompare2_419180(team, id))
+			return int32(bool2int(world.Teams.ContainsLinkedObject_419180(team, id)))
 		},
-		BuffOff: Nox_xxx_spellBuffOff_4FF5B0,
+		BuffOff: func(target *server.Object, enchant server.EnchantID) {
+			world.SpellBuffOff4FF5B0(target, int32(enchant), spellBuffOffRuntime4FF5B0())
+		},
 	}
 }
 
@@ -22,8 +31,8 @@ func DropCrown_4ED5E0(
 	carrier, crown *server.Object,
 	dropPosition *types.Pointf,
 ) int32 {
-	s := GetServer().S()
-	return s.CrownDrop4ED5E0(carrier, crown, dropPosition, crownDropRuntime4ED5E0())
+	world := objectDropHost(carrier, crown).S()
+	return world.CrownDrop4ED5E0(carrier, crown, dropPosition, crownDropRuntime4ED5E0(world))
 }
 
 func Nox_xxx_teamCompare2_419180(value *server.ObjectTeam, id server.TeamID) int {

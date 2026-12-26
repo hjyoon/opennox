@@ -25,7 +25,7 @@ func ReleaseDisconnectedPlayerInWorld_4DE7C0(game Server, important *ImportantPa
 	world := game.S()
 	departingPlayer := world.Players.ByInd(ntype.PlayerInd(playerIndex))
 	game.Nox_script_event_playerLeave(departingPlayer)
-	releaseDepartureResources_4DE7D0(departingPlayer, playerIndex)
+	releaseDepartureResources_4DE7D0(game, departingPlayer, playerIndex)
 	announceAndRemoveDepartingPlayer_4DE927(game, world, important, departingPlayer, playerIndex)
 	world.ClearQuestPeerReports_4DE965(int(playerIndex))
 	updateMatchAfterDeparture_4DE99D(world)
@@ -37,7 +37,7 @@ func ReleaseDisconnectedPlayerInWorld_4DE7C0(game Server, important *ImportantPa
 	resumeQuestAfterDisconnect4DE7C0(game, world)
 }
 
-func releaseDepartureResources_4DE7D0(departingPlayer *server.Player, playerIndex int32) {
+func releaseDepartureResources_4DE7D0(game Server, departingPlayer *server.Player, playerIndex int32) {
 	if HasRemoteConsoleAccess_4D12A0(int(playerIndex)) != 0 {
 		revokeRemoteConsoleAccess_4D1250(playerIndex)
 	}
@@ -48,11 +48,13 @@ func releaseDepartureResources_4DE7D0(departingPlayer *server.Player, playerInde
 	}
 
 	departingUpdate := departingPlayer.PlayerUnit.UpdateDataPlayer()
-	if departingUpdate.TradeSession != nil {
-		CancelTradeSession_510DC0(departingUpdate.TradeSession)
-	}
+	CancelTradeSessionInWorld_510DC0(game, departingUpdate.TradeSession)
 	departingUpdate.TradeSession = nil
-	ReleaseCachedQuestShopSession_510E20(departingPlayer.Index())
+	if usesSharedMapState(game.S()) {
+		ReleaseCachedQuestShopSession_510E20(departingPlayer.Index())
+	} else {
+		game.ClearQuestShopSessionNative510E20(departingPlayer.Index())
+	}
 	ClearMagicWallRecipientBits_4FF990(uint32(1) << (departingPlayer.PlayerInd & 31))
 	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {
 		departingPlayer.ClearActiveSlot_4DE85E()

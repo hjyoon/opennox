@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"bytes"
 	"encoding/binary"
 	"runtime"
 	"strings"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/maps"
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/platform"
 	"github.com/opennox/libs/strman"
@@ -69,6 +71,57 @@ func TestMapCleanupDiscardsOnlyTheDepartingWorld(t *testing.T) {
 	active.DecayTick511750(func(obj *server.Object) { expiring = obj })
 	if expiring != activeObject {
 		t.Error("map cleanup cleared the active world's decay queue")
+	}
+}
+
+func TestMapEntryIOAndCreatureReportsUseTheirWorld(t *testing.T) {
+	legacy.InitBlobData()
+	consoleCommandTestFlags(t)
+	active := &Server{Server: server.New(nil, nil, strman.New())}
+	loading := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(active.Server.Close)
+	t.Cleanup(loading.Server.Close)
+	previousServer := noxServer
+	noxServer = active
+	t.Cleanup(func() { noxServer = previousServer })
+	active.GameFlags.Flags_5D53A4 = noxflags.GameModeArena | noxflags.GameMapIOInProgress
+	loading.GameFlags.Flags_5D53A4 = noxflags.GameModeCoop
+	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
+
+	var packet []byte
+	loading.NetSendPacketXxx = func(recipient int, data []byte, _ *server.Object, remove, sequence int) int {
+		if recipient != 7 || remove != 1 || sequence != server.ImportantPacketSequenced {
+			t.Errorf("send arguments = %d, %d, %d", recipient, remove, sequence)
+		}
+		packet = append(packet[:0], data...)
+		return -7
+	}
+	creature := &server.Object{NetCode: 0x1234, TypeInd: 0x5678}
+	if got := loading.ReportLostCreature_4D9200(7, creature); got != -7 {
+		t.Errorf("lost creature result = %d, want -7", got)
+	}
+	if want := []byte{byte(netmsg.MSG_REPORT_LOSE_CREATURE), 0x34, 0x12}; !bytes.Equal(packet, want) {
+		t.Errorf("lost creature packet = %x, want %x", packet, want)
+	}
+	legacy.ReportAcquiredCreatureInWorld_4D91A0(loading.Server, 7, creature)
+	if want := []byte{byte(netmsg.MSG_REPORT_ACQUIRE_CREATURE), 0x34, 0x12, 0x78, 0x56}; !bytes.Equal(packet, want) {
+		t.Errorf("acquired creature packet = %x, want %x", packet, want)
+	}
+
+	loading.restoreMapEntryState_4D1DD0()
+	if !active.GameFlags.Flags_5D53A4.Has(noxflags.GameMapIOInProgress) ||
+		loading.GameFlags.Flags_5D53A4 != noxflags.GameModeCoop || loading.MapEntryState4FC580() != 1 {
+		t.Error("saved-map restore altered the active I/O flag or left the loading world's state incomplete")
+	}
+	active.GameFlags.Flags_5D53A4 &^= noxflags.GameMapIOInProgress
+	loading.GameFlags.Flags_5D53A4 |= noxflags.GameMapIOInProgress
+	legacy.ReportAcquiredCreatureInWorld_4D91A0(loading.Server, 7, creature)
+	if want := []byte{byte(netmsg.MSG_REPORT_ACQUIRE_CREATURE), 0x34, 0x12, 0x78, 0xd6}; !bytes.Equal(packet, want) {
+		t.Errorf("creature acquired during map I/O = %x, want %x", packet, want)
+	}
+	loading.ReportLostCreature_4D9200(7, creature)
+	if want := []byte{byte(netmsg.MSG_REPORT_LOSE_CREATURE), 0x34, 0x92}; !bytes.Equal(packet, want) {
+		t.Errorf("creature lost during map I/O = %x, want %x", packet, want)
 	}
 }
 

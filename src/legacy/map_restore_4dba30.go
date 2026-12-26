@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -169,7 +168,7 @@ func RestoreSavedMapObjects_4DBA30(outer Server, switchToSolo int32) {
 	}
 	mapRestoreOwned4DBA30(pl, playerUnit.OwnedFirst, mapRestoreOwnedHooks4DBA30{
 		reportAcquire: func(playerInd byte, obj *server.Object) {
-			reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(playerInd), obj, reportCreaturePacketSender(srv))
+			ReportAcquiredCreatureInWorld_4D91A0(srv, int(playerInd), obj)
 		},
 		monitor: func(playerInd byte, obj *server.Object) {
 			netMonitorCreatureNative4D9250(srv, playerInd, obj)

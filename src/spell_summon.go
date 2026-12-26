@@ -35,7 +35,7 @@ func summonUnitRuntime5016C0(s *Server) server.SummonUnitRuntime5016C0 {
 		},
 		OrderUnit: legacy.Nox_xxx_orderUnit_533900,
 		ReportAcquire: func(playerInd uint8, obj *server.Object) {
-			legacy.Nox_xxx_netReportAcquireCreature_4D91A0(int(playerInd), obj)
+			legacy.ReportAcquiredCreatureInWorld_4D91A0(s.Server, int(playerInd), obj)
 		},
 		MarkMinimap: func(playerInd uint8, obj *server.Object, flags uint32) {
 			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, flags)

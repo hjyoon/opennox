@@ -240,7 +240,7 @@ func TestReportAcquireCreature4D91A0FlagAndHealthReload(t *testing.T) {
 			}
 			return -7
 		}
-		if got := reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, 0x180, obj, send); got != -7 {
+		if got := reportCreatureStatus(nil, netmsg.MSG_REPORT_ACQUIRE_CREATURE, 0x180, obj, send); got != -7 {
 			t.Fatalf("result = %d, want -7", got)
 		}
 		want := [][]byte{{0x6c, 0x34, 0x12, 0x78, tc.typeHi}, {0xdd, 0x34, 0x12, 0x55, 0x55, 0x89, 0x67}}

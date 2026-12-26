@@ -789,7 +789,7 @@ func (s *Server) loadFirstServerMap_4D17F0() error {
 	}
 	s.SetGameTickHandler_43DDF0(s.tickServer_4D2580)
 	s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
-	noxflags.SetGame(noxflags.GameInitialMapLoaded)
+	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameInitialMapLoaded)
 	s.ImportantPackets().BroadcastGameSettings_4DEF00(s.MatchCountdownOverrideActive_40A300)
 	legacy.ClearServerSettingsDirtyInWorld_40A690(s.Server)
 	return nil
@@ -862,11 +862,11 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		legacy.TeamAutoAssign4181F0(true)
 	}
 	finishOutgoingWOLQuestMapStats_4D28D0()
-	noxflags.SetGame(noxflags.GameMapIOInProgress)
+	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.loadNextServerMap_4D1860()
 	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameMapIOInProgress)
 	mapName := s.getServerMap()
 	if err != nil {
 		gameLog.Println(err)
@@ -1272,11 +1272,11 @@ func (s *Server) restoreMapEntryState_4D1DD0() {
 	if state.Pending_751F44 == 0 {
 		s.SetMapInitState4FC570(1)
 	}
-	noxflags.SetGame(noxflags.GameMapIOInProgress)
+	legacy.SetGameFlagsInWorld_40A4D0(s.Server, noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	legacy.RestoreSavedMapObjects_4DBA30(s, state.Pending_751F44)
 	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
+	legacy.UnsetGameFlagsInWorld_40A540(s.Server, noxflags.GameMapIOInProgress)
 	s.SetMapEntryState4FC580(1)
 	s.applyMapEntryWaypoint_4D1E2C()
 }

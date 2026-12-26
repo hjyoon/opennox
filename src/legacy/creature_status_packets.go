@@ -23,12 +23,12 @@ func nox_xxx_netReportTotalHealth_4D85C0(recipient C.int, unit *nox_object_t) C.
 
 //export nox_xxx_netReportAcquireCreature_4D91A0
 func nox_xxx_netReportAcquireCreature_4D91A0(recipient C.int, unit *nox_object_t) C.int {
-	return C.int(reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
+	return C.int(reportCreatureStatus(nil, netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
 }
 
 //export nox_xxx_netMonitorCreature_4D9250
 func nox_xxx_netMonitorCreature_4D9250(recipient C.int, unit *nox_object_t) C.int {
-	return C.int(reportCreatureStatus(netmsg.MSG_REPORT_MONITOR_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
+	return C.int(reportCreatureStatus(nil, netmsg.MSG_REPORT_MONITOR_CREATURE, int(recipient), asObjectS(unit), sendSequencedCreaturePacket))
 }
 
 //export nox_xxx_netSendUnMonitorCrea_4D92A0

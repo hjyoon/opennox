@@ -15,9 +15,9 @@ func reportCreatureTotalHealth(recipient int, unit *server.Object, send func(int
 	return send(recipient, packet[:])
 }
 
-func reportCreatureStatus(op netmsg.Op, recipient int, unit *server.Object, send func(int, []byte) int) int {
+func reportCreatureStatus(world *server.Server, op netmsg.Op, recipient int, unit *server.Object, send func(int, []byte) int) int {
 	packet := server.ObjectTypePacket(op, unit)
-	if op == netmsg.MSG_REPORT_ACQUIRE_CREATURE && noxflags.HasGame(noxflags.GameMapIOInProgress) {
+	if op == netmsg.MSG_REPORT_ACQUIRE_CREATURE && GameFlagsInWorld_40A5B0(world).Has(noxflags.GameMapIOInProgress) {
 		packet[4] |= 0x80
 	}
 	send(recipient, packet[:])
@@ -36,5 +36,10 @@ func reportCreaturePacketSender(s *server.Server) func(int, []byte) int {
 }
 
 func Nox_xxx_netReportAcquireCreature_4D91A0(recipient int, unit *server.Object) {
-	reportCreatureStatus(netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(int32(recipient)), unit, reportCreaturePacketSender(GetServer().S()))
+	ReportAcquiredCreatureInWorld_4D91A0(GetServer().S(), recipient, unit)
+}
+
+// ReportAcquiredCreatureInWorld_4D91A0 marks the creature type during the sending world's map I/O.
+func ReportAcquiredCreatureInWorld_4D91A0(world *server.Server, recipient int, unit *server.Object) int {
+	return reportCreatureStatus(world, netmsg.MSG_REPORT_ACQUIRE_CREATURE, int(int32(recipient)), unit, reportCreaturePacketSender(world))
 }

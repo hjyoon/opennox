@@ -79,7 +79,7 @@ func unitPetRuntimeDeps4E7B00(s *server.Server) unitPetNativeDeps4E7B00 {
 }
 
 func netMonitorCreatureNative4D9250(s *server.Server, playerInd byte, obj *server.Object) int {
-	return reportCreatureStatus(netmsg.MSG_REPORT_MONITOR_CREATURE, int(playerInd), obj, reportCreaturePacketSender(s))
+	return reportCreatureStatus(s, netmsg.MSG_REPORT_MONITOR_CREATURE, int(playerInd), obj, reportCreaturePacketSender(s))
 }
 
 func netUnmonitorCreatureNative4D92A0(s *server.Server, playerInd byte, obj *server.Object) int {

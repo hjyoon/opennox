@@ -9,7 +9,6 @@ import (
 
 type defaultDropTestUpdate4ED290 struct {
 	name   string
-	byte2  uint8
 	frame  uint32
 	action uint32
 	status uint32
@@ -26,6 +25,7 @@ type defaultDropTestObject4ED290 struct {
 	head    *defaultDropTestObject4ED290
 	next    *defaultDropTestObject4ED290
 	update  *defaultDropTestUpdate4ED290
+	ammo    *AmmoUseData
 }
 
 type defaultDropTestPoint4ED290 struct {
@@ -193,9 +193,13 @@ func (w *defaultDropTestWorld4ED290) hooks() defaultDropHooks4ED290[
 			w.event("next:" + defaultDropObjectName4ED290(obj))
 			return obj.next
 		},
-		loadInfiniteAmmo: func(update *defaultDropTestUpdate4ED290) uint8 {
-			w.event("update-byte2:" + defaultDropUpdateName4ED290(update))
-			return update.byte2
+		loadAmmoUseData: func(obj *defaultDropTestObject4ED290) *AmmoUseData {
+			w.event("use-data:" + defaultDropObjectName4ED290(obj))
+			return obj.ammo
+		},
+		loadInfiniteAmmo: func(ammo *AmmoUseData) uint8 {
+			w.event("infinite-ammo")
+			return ammo.InfiniteAmmo
 		},
 		delayedDelete: func(obj *defaultDropTestObject4ED290) {
 			w.event("delayed-delete:" + defaultDropObjectName4ED290(obj))
@@ -312,9 +316,9 @@ func newDefaultDropFullWorld4ED290() *defaultDropTestWorld4ED290 {
 	item.holder = owner
 	bad := &defaultDropTestObject4ED290{name: "bad"}
 	quiver := &defaultDropTestObject4ED290{
-		name:   "quiver",
-		class:  defaultDropWeaponClass4ED290,
-		update: &defaultDropTestUpdate4ED290{name: "quiver-update", byte2: 1},
+		name:  "quiver",
+		class: defaultDropWeaponClass4ED290,
+		ammo:  &AmmoUseData{InfiniteAmmo: 1},
 	}
 	bad.next = quiver
 	owner.head = bad
@@ -335,7 +339,7 @@ var defaultDropFullTrace4ED290 = []string{
 	"owner-arg", "item-arg", "holder:item", "class-byte:owner",
 	"detach:owner:item", "point-arg", "point-y", "point-x", "create:item:nil:12.5:-7.25:0",
 	"class:item", "weapon:item", "head:owner", "class:bad", "next:bad",
-	"class:quiver", "weapon:quiver", "flags:quiver", "update:quiver", "update-byte2:quiver-update",
+	"class:quiver", "weapon:quiver", "flags:quiver", "use-data:quiver", "infinite-ammo",
 	"detach:owner:quiver", "delayed-delete:quiver",
 	"class:item", "update:item", "material:item", "team:item", "net-code:owner",
 	"inform:7:4660:3", "minimap:item:1", "frame", "store-frame:item-update:99", "flag-status:7:2:3:0",

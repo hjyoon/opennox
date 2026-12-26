@@ -47,7 +47,8 @@ type defaultDropHooks4ED290[O, P, U comparable] struct {
 	weaponEquipFlags  func(O) uint32
 	loadInventoryHead func(O) O
 	loadInventoryNext func(O) O
-	loadInfiniteAmmo  func(U) uint8
+	loadAmmoUseData   func(O) *AmmoUseData
+	loadInfiniteAmmo  func(*AmmoUseData) uint8
 	delayedDelete     func(O)
 
 	materialIndex      func(O) uint32
@@ -114,7 +115,8 @@ func defaultDrop4ED290[O, P, U comparable](hooks defaultDropHooks4ED290[O, P, U]
 			if hooks.loadObjectClass(candidate)&defaultDropWeaponClass4ED290 != 0 &&
 				hooks.weaponEquipFlags(candidate) == 2 &&
 				hooks.loadObjectFlags(candidate)&defaultDropCandidateFlag4ED290 == 0 {
-				ammoData := hooks.loadObjectUpdate(candidate)
+				// 004ED361 loads the quiver's UseData and 004ED367 reads ammo byte 2.
+				ammoData := hooks.loadAmmoUseData(candidate)
 				if hooks.loadInfiniteAmmo(ammoData) != 0 {
 					hooks.detachInventory(owner, candidate)
 					hooks.delayedDelete(candidate)

@@ -18,16 +18,6 @@ const (
 	defaultDropTorchCacheOffset4ED290   = uintptr(1568256)
 )
 
-// DefaultDropEquipUpdatePrefix4ED290 describes the Quiver fields observed by
-// the drop adapter. GAME.EXE 004ED367 reads InfiniteAmmo from Object.UseData.
-// The native drop adapter currently supplies Object.UpdateData for this check.
-type DefaultDropEquipUpdatePrefix4ED290 struct {
-	AmmoChargesWord uint16 // PE32 +0x00. Capacity or reload count, then remaining charges.
-	InfiniteAmmo    uint8  // PE32 +0x02.
-}
-
-var _ = [1]struct{}{}[2-unsafe.Offsetof(DefaultDropEquipUpdatePrefix4ED290{}.InfiniteAmmo)]
-
 // DefaultDropRuntime4ED290 contains services not yet owned by server. Object,
 // Flag update-data, and Monster update-data access stays native-width; no
 // pointer crosses this boundary through an ABI32 integer.
@@ -131,8 +121,9 @@ func defaultDropNative4ED290(
 		loadInventoryNext: func(item *Object) *Object {
 			return item.InvNextItem
 		},
-		loadInfiniteAmmo: func(ammoData unsafe.Pointer) uint8 {
-			return (*DefaultDropEquipUpdatePrefix4ED290)(ammoData).InfiniteAmmo
+		loadAmmoUseData: (*Object).UseDataAmmo,
+		loadInfiniteAmmo: func(ammoData *AmmoUseData) uint8 {
+			return ammoData.InfiniteAmmo
 		},
 		delayedDelete:     deps.delayedDelete,
 		materialIndex:     deps.materialIndex,

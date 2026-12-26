@@ -26,8 +26,9 @@ func TestDefaultDrop4ED290NativeLayout(t *testing.T) {
 		{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), 492, 520},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 496, 528},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504, 544},
+		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), 736, 848},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748, 872},
-		{"infinite ammo byte", unsafe.Offsetof(DefaultDropEquipUpdatePrefix4ED290{}.InfiniteAmmo), 2, 2},
+		{"infinite ammo byte", unsafe.Offsetof(AmmoUseData{}.InfiniteAmmo), 2, 2},
 		{"Flag update frame +8", unsafe.Offsetof(FlagUpdateData4EA490{}.State), 8, 8},
 		{"Monster AI action", unsafe.Offsetof(MonsterUpdateData{}.InitialAction), 1360, 2100},
 		{"Monster status", unsafe.Offsetof(MonsterUpdateData{}.StatusFlags), 1440, 2180},
@@ -83,9 +84,15 @@ func defaultDefaultDropNativeDeps4ED290() defaultDropNativeDeps4ED290 {
 func TestDefaultDropNative4ED290WeaponReplacementUsesNativeLinks(t *testing.T) {
 	owner := &Object{}
 	item := &Object{ObjClass: object.ClassWeapon, InvHolder: owner, TypeInd: 10}
-	prefix := &DefaultDropEquipUpdatePrefix4ED290{InfiniteAmmo: 1}
-	candidate := &Object{ObjClass: object.ClassWeapon, UpdateData: unsafe.Pointer(prefix)}
-	owner.InvFirstItem = candidate
+	candidate := &Object{ObjClass: object.ClassWeapon, UpdateData: unsafe.Pointer(&AmmoUseData{})}
+	candidate.UseData.Set(&AmmoUseData{InfiniteAmmo: 1})
+	ordinaryQuiver := &Object{
+		ObjClass:    object.ClassWeapon,
+		UpdateData:  unsafe.Pointer(&AmmoUseData{InfiniteAmmo: 1}),
+		InvNextItem: candidate,
+	}
+	ordinaryQuiver.UseData.Set(&AmmoUseData{})
+	owner.InvFirstItem = ordinaryQuiver
 	point := &types.Pointf{X: 3.5, Y: -9.25}
 	deps := defaultDefaultDropNativeDeps4ED290()
 	var events []string
@@ -93,7 +100,7 @@ func TestDefaultDropNative4ED290WeaponReplacementUsesNativeLinks(t *testing.T) {
 		switch obj {
 		case item:
 			return 4
-		case candidate:
+		case candidate, ordinaryQuiver:
 			return 2
 		default:
 			return 0

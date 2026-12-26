@@ -146,7 +146,7 @@ func (q *ImportantPacketQueue) playerByIndex(index ntype.PlayerInd) *server.Play
 
 func (q *ImportantPacketQueue) isGameHost() bool {
 	if q.world != nil {
-		return noxflags.HasGame(noxflags.GameHost)
+		return q.world.NetStr.IsListening()
 	}
 	return importantGameHostHook()
 }

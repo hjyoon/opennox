@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/server"
@@ -18,7 +17,7 @@ func Nox_xxx_netClientSend2_4E53C0(recipient int, buf []byte, related *server.Ob
 
 func (q *ImportantPacketQueue) QueueClientPacket_4E53C0(recipient int, buf []byte, related *server.Object, removeIfDisconnected int) int {
 	index := int32(recipient)
-	if noxflags.HasGame(noxflags.GameHost) {
+	if q.isGameHost() {
 		world := q.world
 		if world == nil {
 			world = GetServer().S()

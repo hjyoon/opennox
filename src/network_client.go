@@ -90,6 +90,8 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		return c.srv.ImportantPackets().ReceiveClientAcknowledgment_48EA70(ind, data, c.isConnected_43C700)
 	case netmsg.MSG_SEQ_IMPORTANT:
 		return c.receivedSequences.Queue_48D5A0(data, c.isConnected_43C700())
+	case netmsg.MSG_TIMER_STATUS:
+		return c.srv.ImportantPackets().ReceiveMatchTimerStatus_48F229(data, c.isConnected_43C700)
 	case netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP,
 		netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP,
 		netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP,

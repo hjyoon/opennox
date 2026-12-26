@@ -1228,6 +1228,7 @@ func (s *Server) respawnPlayersForMap_4D1A9A() {
 // team scores. GAME.EXE PE32 file offsets 0xD1B8F to 0xD1CBE.
 func (s *Server) validateMapStarts_4D1B8F() error {
 	legacy.ResetScavengerTreasureGoal_4D1610()
+	world := s.Server
 	s.lastMapFlagStart_74E688 = nil
 	if s.mapPlayerStartType_74E738 == 0 {
 		s.mapPlayerStartType_74E738 = uint32(s.Types.IndByID("PlayerStart"))
@@ -1250,19 +1251,19 @@ func (s *Server) validateMapStarts_4D1B8F() error {
 			playerStarts++
 		}
 	}
-	const serverSourceFile = "C:\\NoxPost\\src\\Server\\System\\server.c"
+	mode := legacy.GameFlagsInWorld_40A5B0(world)
 	switch {
 	case playerStarts == 0:
-		legacy.PrintToPlayers(s.Strings().GetStringInFile("StartingPositionError", serverSourceFile))
+		legacy.ReportMapStartFailureInWorld_4D1C81(world, "StartingPositionError")
 		return errors.New("cannot find player starting position")
-	case noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) && teamFlags < 2:
-		legacy.PrintToPlayers(s.Strings().GetStringInFile("FlagCountError", serverSourceFile))
+	case mode.Has(noxflags.GameModeCTF|noxflags.GameModeFlagBall) && teamFlags < 2:
+		legacy.ReportMapStartFailureInWorld_4D1C81(world, "FlagCountError")
 		return errors.New("invalid flag starting position(s)")
-	case noxflags.HasGame(noxflags.GameModeFlagBall) && ballStarts == 0:
-		legacy.PrintToPlayers(s.Strings().GetStringInFile("BallStartCountError", serverSourceFile))
+	case mode.Has(noxflags.GameModeFlagBall) && ballStarts == 0:
+		legacy.ReportMapStartFailureInWorld_4D1C81(world, "BallStartCountError")
 		return errors.New("invalid ball starting position(s)")
 	}
-	if noxflags.HasGamePlay(noxflags.GameplayUseTeams) || noxflags.HasGame(noxflags.GameClanLadder) {
+	if legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams) || mode.Has(noxflags.GameClanLadder) {
 		s.ResetTeamScores_417D00()
 	}
 	return nil

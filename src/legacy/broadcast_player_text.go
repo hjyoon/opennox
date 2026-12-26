@@ -11,6 +11,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const mapErrorSourceFile = `C:\NoxPost\src\Server\System\server.c`
+
 // BroadcastLineMessage_4D9FD0 queues the already formatted text in active
 // player slots. GAME.EXE PE32 file offset 0x0D9FD0.
 func BroadcastLineMessage_4D9FD0(text string) {
@@ -21,16 +23,23 @@ func BroadcastLineMessage_4D9FD0(text string) {
 // ReportMapAccessFailureInWorld_4D2932 preserves the lookup and broadcast
 // order in GAME.EXE 004D2932–004D298F.
 func ReportMapAccessFailureInWorld_4D2932(world *server.Server, mapName string) {
-	const source = `C:\NoxPost\src\Server\System\server.c`
-	formatText := world.OriginalLocalizedText_40F1D0("MapAccessError", source)
+	formatText := world.OriginalLocalizedText_40F1D0("MapAccessError", mapErrorSourceFile)
 	format := append(utf16.Encode([]rune(formatText)), 0)
 	name := append([]byte(mapName), 0) // The wide format's %S reads a narrow name.
 	broadcastFormattedPlayerTextInWorld(world, 0, &format[0], formatArguments{
 		values: []formatValue{{text: unsafe.Pointer(&name[0])}},
 	})
 	// The original looks up both strings before calling 004514E0, which returns immediately.
-	world.OriginalLocalizedText_40F1D0("Error", source)
-	world.OriginalLocalizedText_40F1D0("MapCorrupt", source)
+	world.OriginalLocalizedText_40F1D0("Error", mapErrorSourceFile)
+	world.OriginalLocalizedText_40F1D0("MapCorrupt", mapErrorSourceFile)
+}
+
+// ReportMapStartFailureInWorld_4D1C81 localizes the first failed
+// marker check and broadcasts it to that match's player units.
+func ReportMapStartFailureInWorld_4D1C81(world *server.Server, key string) {
+	message := world.OriginalLocalizedText_40F1D0(key, mapErrorSourceFile)
+	format := append(utf16.Encode([]rune(message)), 0)
+	broadcastFormattedPlayerTextInWorld(world, 0, &format[0], formatArguments{})
 }
 
 func broadcastFormattedPlayerText(tag byte, format *uint16, args formatArguments) {

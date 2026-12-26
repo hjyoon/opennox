@@ -546,7 +546,7 @@ func (s *Server) SetTeamScore_419090(team *Team, score int) {
 // GAME.EXE 00417D00 is at PE32 file offset 0x17D00.
 func (s *Server) ResetTeamScores_417D00() int {
 	s.Teams.ResetScores()
-	if !noxflags.HasGame(noxflags.GameHost) {
+	if !s.GameFlags.Flags_5D53A4.Has(noxflags.GameHost) {
 		return 0
 	}
 	return s.SendTeamPacket(TeamScoreResetOperation)

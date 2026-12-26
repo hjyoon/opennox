@@ -164,6 +164,11 @@ func (sp *spellWall) restoreMagicWallDirections_5004F0() {
 	}
 }
 
+// ClearMagicWallRecipientBits_4FF990 clears delivery bits on this match's walls.
+func (s *Server) ClearMagicWallRecipientBits_4FF990(bits uint32) {
+	s.spells.walls.clearMagicWallRecipientBits_4FF990(bits)
+}
+
 func (sp *spellWall) clearMagicWallRecipientBits_4FF990(bits uint32) {
 	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 		it.ReplicatedPlayers &^= bits

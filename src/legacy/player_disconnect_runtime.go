@@ -55,8 +55,8 @@ func releaseDepartureResources_4DE7D0(game Server, departingPlayer *server.Playe
 	} else {
 		game.ClearQuestShopSessionNative510E20(departingPlayer.Index())
 	}
-	ClearMagicWallRecipientBits_4FF990(uint32(1) << (departingPlayer.PlayerInd & 31))
-	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {
+	game.ClearMagicWallRecipientBits_4FF990(uint32(1) << (departingPlayer.PlayerInd & 31))
+	if disconnectDedicatedBuild || !GameFlagsInWorld_40A5B0(game.S()).Has(noxflags.GameClient) {
 		departingPlayer.ClearActiveSlot_4DE85E()
 	}
 	clearDisconnectedPlayerProtection4DE7C0(departingPlayer)

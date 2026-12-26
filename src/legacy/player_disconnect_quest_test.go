@@ -25,13 +25,13 @@ func (*questDepartureTestHost) ClearQuestShopSessionNative510E20(int) bool  { re
 
 func TestPlayerDisconnectAdvancesOnlyTheActiveQuest4DEA14(t *testing.T) {
 	InitBlobData()
-	oldServer, oldWallCleanup := GetServer, ClearMagicWallRecipientBits_4FF990
+	oldServer := GetServer
 	oldTicks, oldFrame := PlatformTicks, gameFrameHook
 	oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
 	transition := unsafe.Slice(questTransitionMapBuffer_4E8E50(), 32)
 	oldMap := [32]byte(transition)
 	t.Cleanup(func() {
-		GetServer, ClearMagicWallRecipientBits_4FF990 = oldServer, oldWallCleanup
+		GetServer = oldServer
 		PlatformTicks, gameFrameHook = oldTicks, oldFrame
 		SetConnectionMode_43AF50(int(oldMode))
 		SetInternetGameFlag_85B7B0(oldInternet)
@@ -39,7 +39,6 @@ func TestPlayerDisconnectAdvancesOnlyTheActiveQuest4DEA14(t *testing.T) {
 	})
 	SetConnectionMode_43AF50(2)
 	PlatformTicks = func() uint64 { return 1000 }
-	ClearMagicWallRecipientBits_4FF990 = func(uint32) {}
 	const mapName = "g_crypts"
 	storeQuestNextMap4E9090(mapName)
 	newHost := func(flags noxflags.GameFlag) *questDepartureTestHost {

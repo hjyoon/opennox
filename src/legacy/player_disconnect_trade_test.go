@@ -40,9 +40,8 @@ func (h *departureTradeTestHost) ClearQuestShopSessionNative510E20(index int) bo
 
 func TestPlayerDepartureReleasesTradeInItsMatch4DE808(t *testing.T) {
 	InitBlobData()
-	oldServer, oldCleanup := GetServer, ClearMagicWallRecipientBits_4FF990
-	t.Cleanup(func() { GetServer, ClearMagicWallRecipientBits_4FF990 = oldServer, oldCleanup })
-	ClearMagicWallRecipientBits_4FF990 = func(uint32) {}
+	oldServer := GetServer
+	t.Cleanup(func() { GetServer = oldServer })
 	newHost := func() *departureTradeTestHost {
 		world := server.New(nil, nil, strman.New())
 		t.Cleanup(world.Close)

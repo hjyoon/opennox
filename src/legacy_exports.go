@@ -345,7 +345,7 @@ func init() {
 		}
 	}
 	legacy.ClearMagicWallRecipientBits_4FF990 = func(recipientMask uint32) {
-		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(recipientMask)
+		noxServer.ClearMagicWallRecipientBits_4FF990(recipientMask)
 	}
 	legacy.TransferMagicWallSave_5000B0 = func(playerUnit *server.Object) int {
 		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), playerUnit)

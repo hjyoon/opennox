@@ -20,7 +20,8 @@ type disconnectMatchTestHost struct {
 	world *server.Server
 }
 
-func (h disconnectMatchTestHost) S() *server.Server { return h.world }
+func (h disconnectMatchTestHost) S() *server.Server                       { return h.world }
+func (disconnectMatchTestHost) ClearMagicWallRecipientBits_4FF990(uint32) {}
 
 func TestDisconnectUpdatesTheDepartingMatch(t *testing.T) {
 	InitBlobData()

@@ -842,8 +842,6 @@ var _ = [1]struct{}{}[20-unsafe.Sizeof(server.SpellAllowanceMask{})]
 // The Go struct ends in two padding bytes. The records in memory use the PE32 stride.
 var _ = [1]struct{}{}[60-unsafe.Sizeof(server.GameSettingsRecord{})]
 
-var _ = [1]struct{}{}[168-unsafe.Sizeof(server.Settings{})]
-
 func gameSettingsRecord_416590(index int) *server.GameSettingsRecord {
 	return legacy.GameSettingsRecord_416590(int32(index))
 }

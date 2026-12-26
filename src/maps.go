@@ -897,21 +897,7 @@ func resetServerSettingsDefaults_416500() {
 	*(*[server.SettingsRecordSizePE32]byte)(unsafe.Pointer(gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex))) = emptySettings
 	*(*[server.SettingsRecordSizePE32]byte)(unsafe.Pointer(gameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex))) = emptySettings
 
-	sinfo := getServerSettings()
-	*sinfo = server.Settings{}
-
-	*memmap.PtrUint8(0x5D4594, 371684) = 0
+	getServerSettings().ResetPublishedDefaults_416519()
 	legacy.SetActiveGameSettingsIndex_62F17C(server.GameSettingsLiveRecordIndex)
-
-	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMin[:], server.NoPingLimit)
-	binary.LittleEndian.PutUint16(sinfo.RestrictedPingMax[:], server.NoPingLimit)
-	sinfo.ExperienceLimits = math.MaxUint8
-	sinfo.PrivateTeamLimit = 32
-	sinfo.PrivateObserverLimit = 32
-	binary.LittleEndian.PutUint32(sinfo.BroadcastGestures[:], 1)
-	sinfo.PlayerSkeletons = [4]byte{}
-	sinfo.SetLatencyMode(server.LatencyCompensationOff)
-	sinfo.SetLatencyDelay(0)
-	binary.LittleEndian.PutUint32(sinfo.AudioThreshold[:], 20)
 	*memmap.PtrUint32(0x5D4594, 371696) = 0
 }

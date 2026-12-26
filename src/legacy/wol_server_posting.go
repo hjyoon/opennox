@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -14,10 +13,9 @@ const (
 	lobbyHostMapYOffset_69B4DA = 814918 // GAME.EXE 0x439DD7 stores the second map coordinate.
 )
 
-func copyWOLPublishedMapRules(record []byte, live *server.GameSettingsRecord) []byte {
-	rules := record[server.PublishedServerRulesOffsetPE32:server.PublishedServerRecordSizePE32]
-	encoded := live.PE32Bytes()
-	copy(rules, encoded[:])
+func copyWOLPublishedMapRules(settings *server.Settings, live *server.GameSettingsRecord) *[server.SettingsRecordSizePE32]byte {
+	rules := settings.PublishedMapRules_62F13F()
+	*rules = live.PE32Bytes()
 	return rules
 }
 
@@ -32,10 +30,8 @@ func prepareWOLServerPosting_43AA70() *byte {
 	clientUIWords.wolServerRecordReady_69B560 = 1
 
 	current := (*server.GameSettingsRecord)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
-	recordAddress := serverSettingsAddress_416640()
-	record := unsafe.Slice((*byte)(recordAddress), server.PublishedServerRecordSizePE32)
-	settings := (*server.Settings)(recordAddress)
-	rules := copyWOLPublishedMapRules(record, current)
+	settings := PublishedServerSettings_416640()
+	rules := copyWOLPublishedMapRules(settings, current)
 	binary.LittleEndian.PutUint16(rules[server.SettingsModeFlagsOffset:], uint16(noxflags.GetGame()))
 	for off := server.SettingsSpellMaskOffset; off < server.SettingsModeFlagsOffset; off++ {
 		rules[off] = 0xff
@@ -80,8 +76,7 @@ func PublishUpdatedWOLRules_416690() {
 	}
 	live := (*server.GameSettingsRecord)(indexedGameSettingsRecord_416590(server.GameSettingsLiveRecordIndex))
 	refreshGameSettings_4161E0()
-	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), server.PublishedServerRecordSizePE32)
-	rules := copyWOLPublishedMapRules(record, live)
+	rules := copyWOLPublishedMapRules(PublishedServerSettings_416640(), live)
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		flags := binary.LittleEndian.Uint16(rules[server.SettingsModeFlagsOffset:])
 		flags = flags&^uint16(noxflags.GameModeChat) | uint16(noxflags.GameModeQuest)

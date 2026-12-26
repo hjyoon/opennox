@@ -226,28 +226,28 @@ type Settings struct {
 	ReservedBrowserWOLRecord     uint32 // PE32 +0x20.
 	ReservedBrowserResultIndex   uint32 // PE32 +0x24.
 
-	WOLGameID                uint32       // PE32 +0x28. GAME.EXE 0041667E stores the WOL game ID reported as IDNO.
-	PackedMapPosition        uint32       // PE32 offset 44. Signed 16-bit X and Y in low and high halves.
-	ProtocolVersion          uint32       // PE32 +0x30. GAME.EXE 0043AB8D sets it for advertisement.
-	PrivateTeamLimit         byte         // PE32 offset 52. Team creation limit at 0041887F.
-	PrivateObserverLimit     byte         // PE32 offset 53. Observer capacity checked at 00553705.
-	AllowObserverReplacement [4]byte      // PE32 offset 54. Replacement enabled when nonzero at 0055375F.
-	PlayerSkeletons          [4]byte      // PE32 +0x3A. Respawn reads it at 004F7FC6.
-	BroadcastGestures        [4]byte      // PE32 +0x3E. Spell casting reads it at 004FCE4C.
-	LatencyCompensationMode  [4]byte      // PE32 +0x42. Selects the delay source at 0042E635.
-	LatencyCompensationDelay [4]byte      // PE32 +0x46. User-provided delay read at 0042E64E.
-	AudioThreshold           [4]byte      // PE32 +0x4A. GAME.EXE 0043B695 reads it for audio.
-	JoinPassword             [9]uint16    // PE32 +0x4E. Zero-terminated UTF-16 password read at 0055354E.
-	ReservedBrowserPing      uint32       // PE32 +0x60. Browser ping slot cleared by 00416519.
-	AccessFlags              ServerFlags  // PE32 +0x64. GAME.EXE 00454F6B and 0045504E toggle closed and private access.
-	ExperienceLimits         byte         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
-	DisplayModeAndFlags      ServerFlags2 // PE32 +0x66. Display mode in bits 0–6 and resolution limit in bit 7.
-	CurrentPlayerCount       byte         // PE32 +0x67. WOL advertisement writes it at 0043AB67.
-	MaxPlayerCount           byte         // PE32 +0x68. WOL advertisement writes it at 0043AB5F.
-	RestrictedPingMin        [2]byte      // PE32 +0x69. Little-endian minimum written by 004553A4.
-	RestrictedPingMax        [2]byte      // PE32 +0x6B. Little-endian maximum written by 004553B2.
-	ListenPort               [2]byte      // PE32 +0x6D. Little-endian port written at 0043ABAF.
-	mapRules                 [57]byte     // PE32 +0x6F. Start of the map rules copied at 0043AACA.
+	WOLGameID                uint32                       // PE32 +0x28. GAME.EXE 0041667E stores the WOL game ID reported as IDNO.
+	PackedMapPosition        uint32                       // PE32 offset 44. Signed 16-bit X and Y in low and high halves.
+	ProtocolVersion          uint32                       // PE32 +0x30. GAME.EXE 0043AB8D sets it for advertisement.
+	PrivateTeamLimit         byte                         // PE32 offset 52. Team creation limit at 0041887F.
+	PrivateObserverLimit     byte                         // PE32 offset 53. Observer capacity checked at 00553705.
+	AllowObserverReplacement [4]byte                      // PE32 offset 54. Replacement enabled when nonzero at 0055375F.
+	PlayerSkeletons          [4]byte                      // PE32 +0x3A. Respawn reads it at 004F7FC6.
+	BroadcastGestures        [4]byte                      // PE32 +0x3E. Spell casting reads it at 004FCE4C.
+	LatencyCompensationMode  [4]byte                      // PE32 +0x42. Selects the delay source at 0042E635.
+	LatencyCompensationDelay [4]byte                      // PE32 +0x46. User-provided delay read at 0042E64E.
+	AudioThreshold           [4]byte                      // PE32 +0x4A. GAME.EXE 0043B695 reads it for audio.
+	JoinPassword             [9]uint16                    // PE32 +0x4E. Zero-terminated UTF-16 password read at 0055354E.
+	ReservedBrowserPing      uint32                       // PE32 +0x60. Browser ping slot cleared by 00416519.
+	AccessFlags              ServerFlags                  // PE32 +0x64. GAME.EXE 00454F6B and 0045504E toggle closed and private access.
+	ExperienceLimits         byte                         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
+	DisplayModeAndFlags      ServerFlags2                 // PE32 +0x66. Display mode in bits 0–6 and resolution limit in bit 7.
+	CurrentPlayerCount       byte                         // PE32 +0x67. WOL advertisement writes it at 0043AB67.
+	MaxPlayerCount           byte                         // PE32 +0x68. WOL advertisement writes it at 0043AB5F.
+	RestrictedPingMin        [2]byte                      // PE32 +0x69. Little-endian minimum written by 004553A4.
+	RestrictedPingMax        [2]byte                      // PE32 +0x6B. Little-endian maximum written by 004553B2.
+	ListenPort               [2]byte                      // PE32 +0x6D. Little-endian port written at 0043ABAF.
+	mapRules                 [SettingsRecordSizePE32]byte // PE32 +0x6F. The 0043AACA copy ends with NewGame at +0xA8.
 }
 
 var (
@@ -259,7 +259,27 @@ var (
 	_ = [1]struct{}{}[0x68-unsafe.Offsetof(Settings{}.MaxPlayerCount)]
 	_ = [1]struct{}{}[0x69-unsafe.Offsetof(Settings{}.RestrictedPingMin)]
 	_ = [1]struct{}{}[0x6b-unsafe.Offsetof(Settings{}.RestrictedPingMax)]
+	_ = [1]struct{}{}[PublishedServerRulesOffsetPE32-unsafe.Offsetof(Settings{}.mapRules)]
+	_ = [1]struct{}{}[172-unsafe.Sizeof(Settings{})] // Three bytes of Go alignment padding follow the PE32 record.
 )
+
+// PublishedMapRules_62F13F addresses the 58-byte rules inside the host record.
+func (d *Settings) PublishedMapRules_62F13F() *[SettingsRecordSizePE32]byte {
+	return &d.mapRules
+}
+
+// ResetPublishedDefaults_416519 initializes the 169-byte PE32 record and
+// leaves the bytes beyond it alone. GAME.EXE PE32 file offset 0x016519.
+func (d *Settings) ResetPublishedDefaults_416519() {
+	clear((*[PublishedServerRecordSizePE32]byte)(unsafe.Pointer(d))[:])
+	binary.LittleEndian.PutUint16(d.RestrictedPingMin[:], NoPingLimit)
+	binary.LittleEndian.PutUint16(d.RestrictedPingMax[:], NoPingLimit)
+	d.ExperienceLimits = 0xff
+	d.PrivateTeamLimit = 32
+	d.PrivateObserverLimit = 32
+	binary.LittleEndian.PutUint32(d.BroadcastGestures[:], 1)
+	binary.LittleEndian.PutUint32(d.AudioThreshold[:], 20)
+}
 
 // LatencyCompensationMode selects the source of the host's input delay.
 type LatencyCompensationMode uint32

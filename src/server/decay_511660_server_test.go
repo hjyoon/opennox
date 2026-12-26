@@ -131,6 +131,9 @@ func TestDecayNativeDestroy5117B0ClearsListAndListedBits(t *testing.T) {
 	if s.decay.head != nil || uint32(first.ObjFlags)&decayListedFlag511660 != 0 || uint32(second.ObjFlags)&decayListedFlag511660 != 0 {
 		t.Fatalf("destroy state = head %p flags %08x/%08x", s.decay.head, uint32(first.ObjFlags), uint32(second.ObjFlags))
 	}
+	if len(s.decay.next) != 0 {
+		t.Fatal("map teardown retained decay links")
+	}
 	if first.ShadowNextPE32 != 0x11111111 || second.ShadowNextPE32 != 0x22222222 {
 		t.Fatalf("ABI32 shared fields changed: %08x/%08x", first.ShadowNextPE32, second.ShadowNextPE32)
 	}

@@ -231,7 +231,7 @@ func (s *Server) updateWorldObjects_51B100() {
 	s.resolveQueuedObjectCollisions_511850()
 	s.commitUnitMovementAndTickStatuses_51B43F()
 	legacy.UpdateSecretWallMotion_51B5D8(s.Server)
-	legacy.ProcessObjectDecay_511750()
+	s.DecayTick511750(s.DelayedDelete)
 	legacy.CheckVictoryInWorld_509A60(s.Server)
 }
 

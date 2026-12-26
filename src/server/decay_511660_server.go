@@ -83,4 +83,5 @@ func (s *Server) DecayTick511750(delayedDelete func(*Object)) {
 // DecayDestroy5117B0 removes every native decay entry during session teardown.
 func (s *Server) DecayDestroy5117B0() {
 	decayDestroy5117B0(s.decayHooks511660(nil, 0, nil))
+	s.decay.next = nil
 }

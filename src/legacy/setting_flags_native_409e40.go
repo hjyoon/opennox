@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -64,8 +65,8 @@ func settingFlagsNativeObserverCurrent409E40() *settingFlagsNativeObserver409E40
 	return nil
 }
 
-func settingFlagsNativeRead409E40(site uint32, field int) uint32 {
-	address := settingFlagsNativeCell409E40(field)
+func settingFlagsNativeRead409E40(world *server.Server, site uint32, field int) uint32 {
+	address := settingFlagsCellInWorld409E40(world, field)
 	observer := settingFlagsNativeObserverCurrent409E40()
 	if observer != nil && observer.Operand != nil {
 		observer.Operand(settingFlagsNativeOperand409E40{
@@ -82,8 +83,8 @@ func settingFlagsNativeRead409E40(site uint32, field int) uint32 {
 	return value
 }
 
-func settingFlagsNativeWrite409E40(site uint32, field int, value uint32) {
-	address := settingFlagsNativeCell409E40(field)
+func settingFlagsNativeWrite409E40(world *server.Server, site uint32, field int, value uint32) {
+	address := settingFlagsCellInWorld409E40(world, field)
 	observer := settingFlagsNativeObserverCurrent409E40()
 	if observer != nil && observer.Operand != nil {
 		observer.Operand(settingFlagsNativeOperand409E40{
@@ -120,33 +121,39 @@ func settingFlagsNativeService409E40(site, mask uint32) uint32 {
 // These bodies follow the complete sealed original instructions, including
 // live rereads and raw full-EAX returns. They do not model external services.
 func replaceServerRuleFlags_409E40(newFlags int32) int32 {
+	return replaceServerRuleFlagsInWorld_409E40(activeGameSettingsWorld(), newFlags)
+}
+
+func replaceServerRuleFlagsInWorld_409E40(world *server.Server, newFlags int32) int32 {
 	word := uint32(newFlags)
-	if settingFlagsNativeRead409E40(0x409E44, serverRuleFlagsCell_5D5330) != word {
-		settingFlagsNativeWrite409E40(0x409E4E, serverRuleFlagsCell_5D5330, word)
-		settingFlagsNativeWrite409E40(0x409E53, serverRuleDirtyCell_5D5360, 1)
+	if settingFlagsNativeRead409E40(world, 0x409E44, serverRuleFlagsCell_5D5330) != word {
+		settingFlagsNativeWrite409E40(world, 0x409E4E, serverRuleFlagsCell_5D5330, word)
+		settingFlagsNativeWrite409E40(world, 0x409E53, serverRuleDirtyCell_5D5360, 1)
 	}
 	return newFlags
 }
 
 func enableServerRuleFlags_409E70(flagMask int32) int32 {
+	world := activeGameSettingsWorld()
 	mask := uint32(flagMask)
-	result := settingFlagsNativeRead409E40(0x409E70, serverRuleFlagsCell_5D5330) & mask
+	result := settingFlagsNativeRead409E40(world, 0x409E70, serverRuleFlagsCell_5D5330) & mask
 	if result != mask {
 		// The second original MOV reads the live cell again.
-		flags := settingFlagsNativeRead409E40(0x409E80, serverRuleFlagsCell_5D5330)
-		settingFlagsNativeWrite409E40(0x409E8A, serverRuleFlagsCell_5D5330, flags|mask)
+		flags := settingFlagsNativeRead409E40(world, 0x409E80, serverRuleFlagsCell_5D5330)
+		settingFlagsNativeWrite409E40(world, 0x409E8A, serverRuleFlagsCell_5D5330, flags|mask)
 		result = settingFlagsNativeService409E40(0x409E90, uint32(noxflags.GameHost))
 		if result != 0 && mask&ServerRuleCamperAlarm != 0 {
 			result = settingFlagsNativeService409E40(0x409EA4, 0)
 		}
-		settingFlagsNativeWrite409E40(0x409EA9, serverRuleDirtyCell_5D5360, 1)
+		settingFlagsNativeWrite409E40(world, 0x409EA9, serverRuleDirtyCell_5D5360, 1)
 	}
 	return int32(result)
 }
 
 func disableServerRuleFlags_409EC0(flagMask int32) int32 {
+	world := activeGameSettingsWorld()
 	mask := uint32(flagMask)
-	flags := settingFlagsNativeRead409E40(0x409EC4, serverRuleFlagsCell_5D5330)
+	flags := settingFlagsNativeRead409E40(world, 0x409EC4, serverRuleFlagsCell_5D5330)
 	if mask&flags == 0 {
 		return flagMask
 	}
@@ -154,23 +161,24 @@ func disableServerRuleFlags_409EC0(flagMask int32) int32 {
 	flags &= result
 	// ECX is already computed before the original dirty store. Do not reread
 	// subflags if an observer changes it after that completed store.
-	settingFlagsNativeWrite409E40(0x409ED2, serverRuleDirtyCell_5D5360, 1)
-	settingFlagsNativeWrite409E40(0x409EDC, serverRuleFlagsCell_5D5330, flags)
+	settingFlagsNativeWrite409E40(world, 0x409ED2, serverRuleDirtyCell_5D5360, 1)
+	settingFlagsNativeWrite409E40(world, 0x409EDC, serverRuleFlagsCell_5D5330, flags)
 	return int32(result)
 }
 
 func toggleServerRuleFlags_409EF0(flagMask int32) int32 {
+	world := activeGameSettingsWorld()
 	mask := uint32(flagMask)
-	flags := settingFlagsNativeRead409E40(0x409EF0, serverRuleFlagsCell_5D5330)
-	settingFlagsNativeWrite409E40(0x409F04, serverRuleFlagsCell_5D5330, flags^mask)
+	flags := settingFlagsNativeRead409E40(world, 0x409EF0, serverRuleFlagsCell_5D5330)
+	settingFlagsNativeWrite409E40(world, 0x409F04, serverRuleFlagsCell_5D5330, flags^mask)
 	result := settingFlagsNativeService409E40(0x409F0A, uint32(noxflags.GameHost))
 	if result != 0 && mask&ServerRuleCamperAlarm != 0 {
-		result = settingFlagsNativeRead409E40(0x409F1E, serverRuleFlagsCell_5D5330)
+		result = settingFlagsNativeRead409E40(world, 0x409F1E, serverRuleFlagsCell_5D5330)
 		if result&ServerRuleCamperAlarm != 0 {
 			result = settingFlagsNativeService409E40(0x409F28, 0)
 		}
 	}
-	settingFlagsNativeWrite409E40(0x409F2D, serverRuleDirtyCell_5D5360, 1)
+	settingFlagsNativeWrite409E40(world, 0x409F2D, serverRuleDirtyCell_5D5360, 1)
 	return int32(result)
 }
 
@@ -180,7 +188,7 @@ func ServerSettingFlagEnabled_409F40(mask int32) int32 {
 	if word == ServerRuleCamperAlarm && settingFlagsNativeService409E40(0x409F52, uint32(noxflags.GameModeElimination|noxflags.GameModeCTF)) != 0 {
 		return 1
 	}
-	if settingFlagsNativeRead409E40(0x409F65, serverRuleFlagsCell_5D5330)&word != 0 {
+	if settingFlagsNativeRead409E40(activeGameSettingsWorld(), 0x409F65, serverRuleFlagsCell_5D5330)&word != 0 {
 		return 1
 	}
 	return 0

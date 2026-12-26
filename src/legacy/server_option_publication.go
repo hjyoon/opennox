@@ -39,9 +39,9 @@ func PublishPendingServerSettings_43E3B5(s *server.Server, menuActive bool) {
 		return
 	}
 	state := &s.OptionsPublication
-	if ServerSettingsDirty_40A680() != 0 {
+	if *serverRuleDirtyWordInWorld_5D5360(s) != 0 {
 		BroadcastGameSettings_4DEF00()
-		ClearServerSettingsDirty_40A690()
+		ClearServerSettingsDirtyInWorld_40A690(s)
 	} else if state.Pending_6D3DA4 != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if ServerOptionsOpen_459DA0() != 0 {
 			importantQueue.publishChangedServerGUISettings_4DF020(s)

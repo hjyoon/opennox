@@ -20,7 +20,12 @@ import "unsafe"
 
 //export nox_settings_dirty_cell_409E40
 func nox_settings_dirty_cell_409E40() *C.int {
-	return (*C.int)(unsafe.Pointer(serverRuleFlagsDirty_5D5360))
+	return (*C.int)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360))
+}
+
+//export nox_settings_rule_flags_cell_409E40
+func nox_settings_rule_flags_cell_409E40() *C.uint32_t {
+	return (*C.uint32_t)(settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330))
 }
 
 func settingFlagsNativeCellWidth409E40(field int) uintptr {

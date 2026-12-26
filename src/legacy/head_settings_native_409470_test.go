@@ -18,6 +18,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var headSettingsRegions409470 = []struct {
@@ -158,6 +159,37 @@ func TestHeadSettings21ActualCABIAndCurrentCReference(t *testing.T) {
 	for _, p := range []unsafe.Pointer{settingFlagsNativeCell409E40(0), settingFlagsNativeCell409E40(1)} {
 		headSettingsHigh409470(t, p, "native settings cell")
 	}
+}
+
+func TestHeadSettingsRuleWordsCABIUsesActiveWorld(t *testing.T) {
+	first := useServerGUISettingsTestQueue(t)
+	second := server.NewHigh(nil, nil, nil)
+	t.Cleanup(second.Close)
+	active := first
+	GetServer = func() Server { return &netClientSendTestServer{srv: active} }
+	readWord := func(entry, want uint32) {
+		t.Helper()
+		for _, reference := range []bool{false, true} {
+			if got := cfixture.HeadSettingsWord(reference, entry, 0); got != want {
+				t.Errorf("entry %#x, C reference %t = %#x, want %#x", entry, reference, got, want)
+			}
+		}
+	}
+
+	replaceServerRuleFlags_409E40(-2147483647)
+	readWord(0x409e60, 0x80000001)
+	readWord(0x40a680, 1)
+	cfixture.HeadSettingsWord(true, 0x40a690, 0)
+	active = second
+	readWord(0x409e60, 0)
+	readWord(0x40a680, 0)
+	cfixture.HeadSettingsWord(true, 0x40a670, 0)
+	replaceServerRuleFlags_409E40(0x2002)
+	readWord(0x409e60, 0x2002)
+	readWord(0x40a680, 1)
+	active = first
+	readWord(0x409e60, 0x80000001)
+	readWord(0x40a680, 0)
 }
 
 func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {

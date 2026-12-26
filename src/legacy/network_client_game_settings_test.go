@@ -11,19 +11,85 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestServerRuleFlagsAndBroadcastFollowTheirWorld(t *testing.T) {
+	first := useServerGUISettingsTestQueue(t)
+	second := server.New(nil, nil, nil)
+	t.Cleanup(second.Close)
+	active := first
+	GetServer = func() Server { return &netClientSendTestServer{srv: active} }
+	oldFlags := noxflags.GetGame()
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeArena | noxflags.GameInitialMapLoaded)
+	first.MatchTimer.Enabled_588234, second.MatchTimer.Enabled_588234 = 0, 0
+	other := &ImportantPacketQueue{world: second}
+	t.Cleanup(other.ReleaseOwned)
+	other.SetRecipientMask_85B404(1 << 2)
+
+	firstRules := int32(-2147483647)
+	const secondRules int32 = 0x2002
+	replaceServerRuleFlags_409E40(firstRules)
+	ClearServerSettingsDirty_40A690()
+	active = second
+	if got := serverRuleFlags_409E60(); got != 0 {
+		t.Errorf("the new world's rule word = %#x, want 0", uint32(got))
+	}
+	replaceServerRuleFlags_409E40(secondRules)
+	if got := ServerSettingsDirty_40A680(); got != 1 {
+		t.Errorf("the second world's changed word = %d, want 1", got)
+	}
+	active = first
+	if got := serverRuleFlags_409E60(); got != firstRules {
+		t.Errorf("the first world's rule word = %#x, want %#x", uint32(got), uint32(firstRules))
+	}
+	if got := ServerSettingsDirty_40A680(); got != 0 {
+		t.Errorf("the first world's changed word = %d, want 0", got)
+	}
+	replaceServerRuleFlags_409E40(firstRules)
+	if got := ServerSettingsDirty_40A680(); got != 0 {
+		t.Errorf("restoring unchanged flags marked the first world dirty: %d", got)
+	}
+
+	if got := other.BroadcastGameSettings_4DEF00(func() bool { return false }); got != 1 {
+		t.Fatalf("settings broadcast = %d, want 1", got)
+	}
+	packet := other.last
+	if packet == nil || netmsg.Op(packet.payload[0]) != netmsg.MSG_GAME_SETTINGS {
+		t.Fatal("missing primary settings in the second world's queue")
+	}
+	if got := binary.LittleEndian.Uint32(packet.payload[server.GameSettingsRuleFlagsOffset:]); got != uint32(secondRules) {
+		t.Errorf("second world broadcast flags %#x, want %#x", got, secondRules)
+	}
+	ClearServerSettingsDirtyInWorld_40A690(second)
+	SelectMapFilenameInWorld_409D70(second, "inferno.map")
+	if got := ServerSettingsDirty_40A680(); got != 0 {
+		t.Errorf("changing the second world's selected map marked the first world dirty: %d", got)
+	}
+	if got := *serverRuleDirtyWordInWorld_5D5360(second); got != 1 {
+		t.Errorf("changing the second world's selected map did not mark it dirty: %d", got)
+	}
+	ClearServerSettingsDirtyInWorld_40A690(second)
+	SelectMapFilenameInWorld_409D70(second, "INFERNO.MAP")
+	if got := *serverRuleDirtyWordInWorld_5D5360(second); got != 0 {
+		t.Errorf("selecting the same map marked the second world dirty: %d", got)
+	}
+}
+
 func TestReceivePrimaryGameSettings48F297(t *testing.T) {
 	world := server.New(nil, nil, nil)
 	t.Cleanup(world.Close)
 	settings := clientSettingsRecordBytes(world, server.GameSettingsLiveRecordIndex)
 	oldSettings := append([]byte(nil), settings...)
-	oldFlags, oldDirty := noxflags.GetGame(), serverSettingsDirty_40A680()
+	oldFlags := noxflags.GetGame()
 	oldCTF, oldFlagBall := ctfHUDState_6D39FC().active, legacyWords.flagBallHUDActive_6D3A1C
 	oldServer, oldPlayState := GetServer, GameGetPlayState
 	oldExit, oldSetVersion := Nox_game_exit_xxx2, Nox_client_setVersion_409AE0
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
-		setServerSettingsDirty_5D5360(oldDirty)
 		ctfHUDState_6D39FC().active = oldCTF
 		legacyWords.flagBallHUDActive_6D3A1C = oldFlagBall
 		GetServer, GameGetPlayState = oldServer, oldPlayState

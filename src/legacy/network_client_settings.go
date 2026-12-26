@@ -85,12 +85,12 @@ func applyGameSettings_48F2B7(world *server.Server, active bool, data []byte) {
 		hadQuest = noxflags.HasGame(noxflags.GameModeQuest)
 		noxflags.UnsetGame(noxflags.GameServerSettings)
 		noxflags.SetGame(gameFlags)
-		replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
-		Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
-		setServerPlayerLimit_409F80(playerLimit)
-	} else {
-		*world.ServerPlayerLimitWord_5D531C() = playerLimit
 	}
+	replaceServerRuleFlagsInWorld_409E40(world, int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
+	if active {
+		Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
+	}
+	setServerPlayerLimitInWorld_409F80(world, playerLimit)
 
 	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])

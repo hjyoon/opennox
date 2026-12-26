@@ -27,6 +27,7 @@ func SelectMapFilenameInWorld_409D70(world *server.Server, filename string) {
 		Name:     mapSelectionName_409D70(basename),
 		Set:      true,
 	}
+	setServerSettingsDirtyInWorld_5D5360(world, 1)
 }
 
 func SelectedMapFilenameInWorld_409B30(world *server.Server) string {

@@ -36,7 +36,8 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 
 	settings := func(c *Client, frame uint32, mode noxflags.GameFlag, players, score, minutes byte) {
 		t.Helper()
-		packet := server.GameSettingsPacket(frame, uint32(getVersionCode()), uint32(mode), 0, players, score, minutes)
+		ruleFlags := 0x80000000 | uint32(players)
+		packet := server.GameSettingsPacket(frame, uint32(getVersionCode()), uint32(mode), ruleFlags, players, score, minutes)
 		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			t.Fatalf("settings datagram returned %d, want 1", got)
 		}
@@ -56,6 +57,13 @@ func TestGameSettingsFramesFollowTheirReceivingWorld(t *testing.T) {
 		}
 		if got := legacy.ServerPlayerLimitInWorld_409FA0(c.srv.Server); got != players {
 			t.Errorf("world player limit = %d, want %d", got, players)
+		}
+		previous := noxServer
+		noxServer = c.srv
+		flags := legacy.ServerRuleFlags_409E60()
+		noxServer = previous
+		if want := 0x80000000 | uint32(players); flags != want {
+			t.Errorf("world rule flags = %#08x, want %#08x", flags, want)
 		}
 	}
 

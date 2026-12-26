@@ -472,7 +472,7 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 
 	settings := legacy.GameSettingsRecordInWorld_416590(s.Server, server.GameSettingsLiveRecordIndex)
 	primary := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
-		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
+		legacy.ServerRuleFlagsInWorld_409E60(s.Server), byte(s.getServerMaxPlayers()),
 		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)),
 		byte(legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags))))
 	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.ServerMessageQueue, primary[:])

@@ -124,6 +124,12 @@ type ServerOptionsPublicationState struct {
 	Previous_751FE2 [SettingsRecordSizePE32]byte // GAME.EXE 004DF042 compares the packed record.
 }
 
+// ServerRuleWords holds the gameplay rules and the pending general settings change.
+type ServerRuleWords struct {
+	Flags_5D5330 uint32
+	Dirty_5D5360 int32
+}
+
 // The original table has two packed records before the published record.
 // Their 58-byte stride is independent of Go's alignment for GameSettingsRecord.
 type worldGameSettings62F048 struct {
@@ -135,6 +141,7 @@ type worldGameSettings62F048 struct {
 
 	serverName  [ServerNameBufferSizePE32]byte // GAME.EXE 005D4AC0.
 	playerLimit int32                          // GAME.EXE 005D531C.
+	rules       ServerRuleWords
 }
 
 var (
@@ -187,6 +194,14 @@ func (s *Server) ServerPlayerLimitWord_5D531C() *int32 {
 		return nil
 	}
 	return &s.gameSettings_62F048.playerLimit
+}
+
+// ServerRuleWords returns the two native DWORDs owned by this server.
+func (s *Server) ServerRuleWords() *ServerRuleWords {
+	if s == nil || s.gameSettings_62F048 == nil {
+		return nil
+	}
+	return &s.gameSettings_62F048.rules
 }
 
 // GameSettingsRecord is the 58-byte map and server options record indexed by GAME.EXE 00416590.

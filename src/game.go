@@ -791,7 +791,7 @@ func (s *Server) loadFirstServerMap_4D17F0() error {
 	s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	noxflags.SetGame(noxflags.GameInitialMapLoaded)
 	s.ImportantPackets().BroadcastGameSettings_4DEF00(s.MatchCountdownOverrideActive_40A300)
-	legacy.ClearServerSettingsDirty_40A690()
+	legacy.ClearServerSettingsDirtyInWorld_40A690(s.Server)
 	return nil
 }
 

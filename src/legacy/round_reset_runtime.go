@@ -30,7 +30,7 @@ func ResetPlayersAtRoundExit_4D23C0() int32 {
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
 	BroadcastGameSettings_4DEF00()
-	ClearServerSettingsDirty_40A690()
+	ClearServerSettingsDirtyInWorld_40A690(world)
 	return 1
 }
 
@@ -50,7 +50,7 @@ func (q *ImportantPacketQueue) BroadcastGameSettings_4DEF00(countdownOverridden 
 	settings := GameSettingsRecordInWorld_416590(world, server.GameSettingsLiveRecordIndex)
 	serverFrame := q.frame()
 	gameFlags := uint32(noxflags.GetGame())
-	ruleFlags := uint32(serverRuleFlags_409E60())
+	ruleFlags := ServerRuleFlagsInWorld_409E60(world)
 	playerLimit := byte(ServerPlayerLimitInWorld_409FA0(world))
 	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))

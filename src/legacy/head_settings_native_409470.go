@@ -27,10 +27,13 @@ const (
 )
 
 func setServerSettingsDirty_5D5360(dirty int32) {
-	*(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360)) = dirty
+	setServerSettingsDirtyInWorld_5D5360(activeGameSettingsWorld(), dirty)
+}
+func setServerSettingsDirtyInWorld_5D5360(world *server.Server, dirty int32) {
+	*serverRuleDirtyWordInWorld_5D5360(world) = dirty
 }
 func serverSettingsDirty_40A680() int32 {
-	return *(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360))
+	return *serverRuleDirtyWordInWorld_5D5360(activeGameSettingsWorld())
 }
 func currentMapFilenamePtr_409B30() unsafe.Pointer {
 	return memmap.PtrOff(0x5D4594, currentMapFilenameOffset_84EAC0)
@@ -162,7 +165,7 @@ func setCurrentMapFilename_409D70(filename unsafe.Pointer) unsafe.Pointer {
 }
 
 func serverRuleFlags_409E60() int32 {
-	return int32(*(*uint32)(settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330)))
+	return int32(ServerRuleFlagsInWorld_409E60(activeGameSettingsWorld()))
 }
 
 func serverPlayerLimitWordInWorld_5D531C(world *server.Server) *int32 {
@@ -175,10 +178,13 @@ func serverPlayerLimitWordInWorld_5D531C(world *server.Server) *int32 {
 }
 
 func setServerPlayerLimit_409F80(limit int32) int32 {
-	storedLimit := serverPlayerLimitWordInWorld_5D531C(activeGameSettingsWorld())
+	return setServerPlayerLimitInWorld_409F80(activeGameSettingsWorld(), limit)
+}
+func setServerPlayerLimitInWorld_409F80(world *server.Server, limit int32) int32 {
+	storedLimit := serverPlayerLimitWordInWorld_5D531C(world)
 	if *storedLimit != limit {
 		*storedLimit = limit
-		setServerSettingsDirty_5D5360(1)
+		setServerSettingsDirtyInWorld_5D5360(world, 1)
 	}
 	return limit
 }
@@ -219,10 +225,11 @@ func lastGameSettingsFrame_40A350() int32 {
 }
 
 func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {
-	storedName := serverNamePtr_40A4C0()
+	world := activeGameSettingsWorld()
+	storedName := unsafe.Pointer(serverNameBufferInWorld_5D4AC0(world))
 	if name == nil {
 		*(*byte)(storedName) = 0
-		setServerSettingsDirty_5D5360(1)
+		setServerSettingsDirtyInWorld_5D5360(world, 1)
 		return nil
 	}
 	var boundedName [serverNameBufferBytes_40A487]byte
@@ -233,7 +240,7 @@ func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {
 	}
 	copyPaddedSettingsCString_406780(storedName, unsafe.Pointer(&boundedName[0]), serverNameBufferBytes_40A487-1)
 	*(*byte)(unsafe.Add(storedName, serverNameBufferBytes_40A487-1)) = 0
-	setServerSettingsDirty_5D5360(1)
+	setServerSettingsDirtyInWorld_5D5360(world, 1)
 	runtime.KeepAlive(name)
 	return storedName
 }

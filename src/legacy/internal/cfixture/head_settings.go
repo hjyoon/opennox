@@ -5,11 +5,13 @@ package cfixture
 #include <stdlib.h>
 #include "GAME1.h"
 extern int* nox_settings_dirty_cell_409E40(void);
+extern uint32_t* nox_settings_rule_flags_cell_409E40(void);
 #define nox_server_gameSettingsUpdated (*nox_settings_dirty_cell_409E40())
 #include "world_native_storage.h"
-#define dword_5d4594_3484 (nox_world_word_storage()->server_subflags)
+#define dword_5d4594_3484 (*nox_settings_rule_flags_cell_409E40())
 #include "head_settings_reference_409470.h"
 #undef nox_server_gameSettingsUpdated
+#undef dword_5d4594_3484
 #include "native_fixture_alloc.h"
 _Static_assert(sizeof(int)==4 && sizeof(short)==2 && sizeof(wchar2_t)==2,"settings scalar/UTF16 ABI");
 typedef int (*head_parse_fn_409470)(FILE*,uint8_t*);

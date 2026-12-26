@@ -15,6 +15,11 @@ func MarkServerSettingsDirty_40A670() { setServerSettingsDirty_5D5360(1) }
 
 func ClearServerSettingsDirty_40A690() { setServerSettingsDirty_5D5360(0) }
 
+// ClearServerSettingsDirtyInWorld_40A690 clears one world's pending change after publication.
+func ClearServerSettingsDirtyInWorld_40A690(world *server.Server) {
+	setServerSettingsDirtyInWorld_5D5360(world, 0)
+}
+
 func ServerSettingsDirty_40A680() int { return int(serverSettingsDirty_40A680()) }
 
 func ResetInternetGameFlag_43AF50() { SetInternetGameFlag_85B7B0(0) }
@@ -82,6 +87,11 @@ func SetServerNoRespawnRule_40A5E0(noRespawn int) { setServerNoRespawnRule_40A5E
 func ServerNoRespawnRule_40A5F0() int { return int(serverNoRespawnRule_40A5F0()) }
 
 func ServerRuleFlags_409E60() uint32 { return uint32(serverRuleFlags_409E60()) }
+
+// ServerRuleFlagsInWorld_409E60 reads the host's complete rule flags DWORD.
+func ServerRuleFlagsInWorld_409E60(world *server.Server) uint32 {
+	return *serverRuleFlagsWordInWorld_5D5330(world)
+}
 
 func SetServerUpdateRate_40A6D0(value int) { setServerUpdateRate_40A6D0(int32(value)) }
 

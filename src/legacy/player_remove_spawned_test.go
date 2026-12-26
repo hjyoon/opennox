@@ -2,11 +2,14 @@ package legacy
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -200,5 +203,65 @@ func TestPlayerRemoveConjurerSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 	}
 	if fmt.Sprint(events) != fmt.Sprint(want) {
 		t.Fatalf("events: got %v, want %v", events, want)
+	}
+}
+
+type spawnedCleanupTestHost struct {
+	disconnectMatchTestHost
+	deleted []*server.Object
+}
+
+func (h *spawnedCleanupTestHost) DelayedDelete(unit *server.Object) {
+	h.deleted = append(h.deleted, unit)
+}
+
+func TestPlayerSpawnedObjectsAreRemovedInTheirMatch4E5AD0(t *testing.T) {
+	oldServer, oldIcon := GetServer, ObjectTypeHasIcon_4E3B80
+	t.Cleanup(func() { GetServer, ObjectTypeHasIcon_4E3B80 = oldServer, oldIcon })
+	newHost := func(hasIcon bool) *spawnedCleanupTestHost {
+		world := server.New(nil, nil, strman.New())
+		t.Cleanup(world.Close)
+		world.FreeObjectTypes()
+		t.Cleanup(world.FreeObjectTypes)
+		if !world.Objs.Init(4) {
+			t.Fatal("initialize world objects")
+		}
+		for _, name := range []string{"CleanupOwner", "Glyph", "TemporaryProp", "CleanupProjectile"} {
+			if err := world.Types.ReadObjectType(&things.Thing{Name: name}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if hasIcon {
+			world.Types.ByID("TemporaryProp").Icon = 1
+		} else {
+			world.Types.ByID("TemporaryProp").Icon = -1
+		}
+		host := &spawnedCleanupTestHost{disconnectMatchTestHost: disconnectMatchTestHost{world: world}}
+		world.ExtServer = host
+		return host
+	}
+	active, match := newHost(true), newHost(false)
+	GetServer = func() Server { return active }
+	ObjectTypeHasIcon_4E3B80 = active.world.Types.HasMapIcon_4E3B80
+
+	owner := match.world.NewObjectByTypeID("CleanupOwner")
+	owner.ObjClass = object.ClassPlayer
+	pl := &server.Player{}
+	pl.Info().SetPlayerClass(player.Wizard)
+	owner.UpdateData = unsafe.Pointer(&server.PlayerUpdateData{Player: pl})
+	glyph := match.world.NewObjectByTypeID("Glyph")
+	glyph.ObjOwner = owner
+	match.world.Objs.SetObjects(glyph)
+	prop := match.world.NewObjectByTypeID("TemporaryProp")
+	projectile := match.world.NewObjectByTypeID("CleanupProjectile")
+	projectile.ObjClass = object.ClassMissile
+	owner.OwnedFirst, prop.OwnedNext = prop, projectile
+
+	Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(owner)
+	if len(active.deleted) != 0 {
+		t.Errorf("the active match received %d deletions", len(active.deleted))
+	}
+	if !slices.Equal(match.deleted, []*server.Object{glyph, prop, projectile}) {
+		t.Errorf("the owning match received %d deletions in the wrong order", len(match.deleted))
 	}
 }

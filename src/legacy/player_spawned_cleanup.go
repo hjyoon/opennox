@@ -19,17 +19,25 @@ type spawnedObjectCleanupHooks struct {
 }
 
 func defaultSpawnedObjectCleanupHooks() spawnedObjectCleanupHooks {
-	s := GetServer()
+	return spawnedObjectCleanupHooksForHost(GetServer())
+}
+
+func spawnedObjectCleanupHooksForHost(host Server) spawnedObjectCleanupHooks {
+	world := host.S()
+	typeHasIcon := ObjectTypeHasIcon_4E3B80
+	if !usesSharedMapState(world) {
+		typeHasIcon = world.Types.HasMapIcon_4E3B80
+	}
 	return spawnedObjectCleanupHooks{
-		firstWorldObject: s.S().Objs.First,
-		initGlyphType:    s.S().Types.InitSpawnedGlyphType_752934,
-		glyphTypeIndex:   s.S().Types.SpawnedGlyphType_752934,
+		firstWorldObject: world.Objs.First,
+		initGlyphType:    world.Types.InitSpawnedGlyphType_752934,
+		glyphTypeIndex:   world.Types.SpawnedGlyphType_752934,
 		isMonitored:      server.Nox_xxx_creatureIsMonitored_500CC0,
 		emitVanishSparks: func(spawnedObject *server.Object) {
-			s.S().SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, spawnedObject.Pos())
+			world.SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, spawnedObject.Pos())
 		},
-		typeHasIcon:   ObjectTypeHasIcon_4E3B80,
-		delayedDelete: s.DelayedDelete,
+		typeHasIcon:   typeHasIcon,
+		delayedDelete: host.DelayedDelete,
 	}
 }
 
@@ -82,5 +90,9 @@ func removeSpawnedObjects_4E5AD0(owner *server.Object, hooks spawnedObjectCleanu
 }
 
 func Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(owner *server.Object) {
-	removeSpawnedObjects_4E5AD0(owner, defaultSpawnedObjectCleanupHooks())
+	host := serverHostInWorld(owner.Server())
+	if host == nil {
+		host = GetServer()
+	}
+	removeSpawnedObjects_4E5AD0(owner, spawnedObjectCleanupHooksForHost(host))
 }

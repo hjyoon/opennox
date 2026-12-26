@@ -85,16 +85,22 @@ func MakeServerDiscoveryResponseInWorld_554040(world *server.Server, request, re
 	return discover.EncodeServerInfo_554040(response, serverDiscoveryInfo554040(world, token))
 }
 
-func visitRemoteLatencySamples(visit func(int32)) int32 {
+func visitRemoteLatencySamples(world *server.Server, visit func(int32)) int32 {
 	var sampleCount int32
-	players := &GetServer().S().Players
+	readLatency := PlayerLatency_554240
+	if world == nil {
+		world = GetServer().S()
+	} else if !usesSharedMapState(world) {
+		readLatency = world.NetStr.GetTimingByInd1
+	}
+	players := &world.Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		index := player.PlayerIndex()
-		if index == server.HostPlayerIndex || int32(PlayerLatency_554240(index)) <= 0 {
+		if index == server.HostPlayerIndex || int32(readLatency(index)) <= 0 {
 			continue
 		}
 		// GAME.EXE 005542C8 and 00554337 each read the sample again after checking eligibility.
-		visit(int32(PlayerLatency_554240(player.PlayerIndex())))
+		visit(int32(readLatency(player.PlayerIndex())))
 		sampleCount++
 	}
 	return sampleCount
@@ -102,8 +108,13 @@ func visitRemoteLatencySamples(visit func(int32)) int32 {
 
 // MinimumRemotePlayerLatency_554290 selects the minimum sample of eligible peers.
 func MinimumRemotePlayerLatency_554290() uint32 {
+	return MinimumRemotePlayerLatencyInWorld_554290(nil)
+}
+
+// MinimumRemotePlayerLatencyInWorld_554290 selects a sample from this match's peers.
+func MinimumRemotePlayerLatencyInWorld_554290(world *server.Server) uint32 {
 	minimum := uint32(math.MaxUint32)
-	if visitRemoteLatencySamples(func(latency int32) { minimum = min(minimum, uint32(latency)) }) == 0 {
+	if visitRemoteLatencySamples(world, func(latency int32) { minimum = min(minimum, uint32(latency)) }) == 0 {
 		return 0
 	}
 	return minimum
@@ -111,8 +122,13 @@ func MinimumRemotePlayerLatency_554290() uint32 {
 
 // AverageRemotePlayerLatency_554300 averages the samples of eligible peers.
 func AverageRemotePlayerLatency_554300() uint32 {
+	return AverageRemotePlayerLatencyInWorld_554300(nil)
+}
+
+// AverageRemotePlayerLatencyInWorld_554300 averages the samples of this match's peers.
+func AverageRemotePlayerLatencyInWorld_554300(world *server.Server) uint32 {
 	var total int32
-	sampleCount := visitRemoteLatencySamples(func(latency int32) { total += latency })
+	sampleCount := visitRemoteLatencySamples(world, func(latency int32) { total += latency })
 	if sampleCount == 0 {
 		return 0
 	}

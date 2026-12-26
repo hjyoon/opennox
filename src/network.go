@@ -396,10 +396,17 @@ func (s *Server) checkGameJoin_553607(request *noxnet.MsgServerTryJoin, atCapaci
 }
 
 func playerLatency_554240(playerIndex ntype.PlayerInd) int {
+	return noxServer.playerLatency_554240(playerIndex)
+}
+
+func (s *Server) playerLatency_554240(playerIndex ntype.PlayerInd) int {
 	if playerIndex != server.HostPlayerIndex {
-		return noxServer.NetStr.GetTimingByInd1(playerIndex)
+		return s.NetStr.GetTimingByInd1(playerIndex)
 	}
-	return int(inputLatencyCompensation_42E630())
+	if s == noxServer {
+		return int(inputLatencyCompensation_42E630())
+	}
+	return int(inputLatencyCompensationInWorld_42E630(s.Server, s.PublishedSettings_62F0D0()))
 }
 
 // GAME.EXE VA 0x43CC80, PE32 file offset 0x03CC80.

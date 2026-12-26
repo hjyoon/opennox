@@ -28,6 +28,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
@@ -120,6 +121,7 @@ type Server struct {
 	mapEntryWaypointPending_74E70C bool
 	mapTransitionPending_74E680    uint32
 	roundEndDeadline_74E718        uint64
+	lastLatencyReportMillis_74E728 uint64
 	mapFileLoadFailed_74E67C       uint32 // GAME.EXE 004D15F0 marks a failed file load.
 	loadedMapCRC                   uint32
 	announcedMapFrame_5D5350       uint32
@@ -273,7 +275,7 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	legacy.CheckMatchTimeLimit_5096F0()
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		if s != noxServer {
-			s.updateNearestChatTeams_4D2F8D()
+			s.updateMatchLatencyAndChat_4D2F32(nowMillis)
 		}
 		return
 	}
@@ -286,17 +288,7 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	if noxflags.HasGame(noxflags.GameModeElimination) {
 		s.updateEliminationMatch_4D2E28()
 	}
-	if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
-		settings := getServerSettings()
-		s.NetPrintCompToAll(int(settings.LatencyMode()))
-		legacy.SetLatencyCompensationReportPending_40A6A0(0)
-	}
-	lastLatencyReportMillis := memmap.PtrUint64(0x5D4594, lastLatencyReportTickOffset_74E728)
-	if nowMillis-*lastLatencyReportMillis > 500 {
-		legacy.Nox_xxx_netReportAllLatency_4D3050()
-		*lastLatencyReportMillis = nowMillis
-	}
-	s.updateNearestChatTeams_4D2F8D()
+	s.updateMatchLatencyAndChat_4D2F32(nowMillis)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.RecoverQuestObservers_4D7150()
 		legacy.ProcessQuestExitTimeout_4D71F0()
@@ -306,13 +298,34 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	}
 }
 
+// updateMatchLatencyAndChat_4D2F32 keeps each running match's report clock and
+// samples together. The compensation notice comes from the active options UI.
+func (s *Server) updateMatchLatencyAndChat_4D2F32(nowMillis uint64) {
+	active := s == noxServer
+	if !active && legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) {
+		return
+	}
+	lastReport := &s.lastLatencyReportMillis_74E728
+	readLatency := s.playerLatency_554240
+	if active {
+		if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
+			s.NetPrintCompToAll(int(getServerSettings().LatencyMode()))
+			legacy.SetLatencyCompensationReportPending_40A6A0(0)
+		}
+		lastReport = memmap.PtrUint64(0x5D4594, lastLatencyReportTickOffset_74E728)
+		readLatency = legacy.PlayerLatency_554240
+	}
+	if nowMillis-*lastReport > 500 {
+		s.NetReportAllLatency4D3050(func(index ntype.PlayerInd) int32 { return int32(readLatency(index)) })
+		*lastReport = nowMillis
+	}
+	s.updateNearestChatTeams_4D2F8D()
+}
+
 // updateNearestChatTeams_4D2F8D runs position-based team assignment for Chat.
 func (s *Server) updateNearestChatTeams_4D2F8D() {
 	world := s.Server
 	flags := legacy.GameFlagsInWorld_40A5B0(world)
-	if s != noxServer && flags.Has(noxflags.GameRoundEnded) {
-		return
-	}
 	if flags.Has(noxflags.GameModeChat) && !legacy.PrivateChatTeamsEnabledInWorld_40A740(world) &&
 		byte(world.Teams.Count()) != 0 && !legacy.GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayAutoAssignTeams) {
 		legacy.AssignPlayersToNearestChatTeamInWorld_4183C0(world)

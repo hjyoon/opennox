@@ -672,12 +672,15 @@ func (c *CtrlEventHandler) queueUnpausedPlayerControl_42E780(code player.CtrlCod
 }
 
 func inputLatencyCompensation_42E630() uint32 {
-	settings := getServerSettings()
+	return inputLatencyCompensationInWorld_42E630(nil, getServerSettings())
+}
+
+func inputLatencyCompensationInWorld_42E630(world *server.Server, settings *server.Settings) uint32 {
 	switch settings.LatencyMode() {
 	case server.LatencyCompensationMinimum:
-		return legacy.MinimumRemotePlayerLatency_554290()
+		return legacy.MinimumRemotePlayerLatencyInWorld_554290(world)
 	case server.LatencyCompensationAverage:
-		return legacy.AverageRemotePlayerLatency_554300()
+		return legacy.AverageRemotePlayerLatencyInWorld_554300(world)
 	case server.LatencyCompensationFixed:
 		return settings.LatencyDelay()
 	}

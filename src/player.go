@@ -487,10 +487,11 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 		if departingPlayer.PlayerUnit != nil {
 			legacy.RemovePlayerVotes_506740(departingPlayer.PlayerUnit)
 		}
-		if departingPlayer.QuestParticipation != 0 && departingPlayer.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
+		if departingPlayer.QuestParticipation != 0 && departingPlayer.PlayerUnit != nil &&
+			legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
 			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, departingPlayer.PlayerUnit, 0, 0)
 			departingPlayer.QuestParticipation = 0
-			if legacy.CountQuestPlayers_4E3CE0() == 0 {
+			if legacy.CountQuestPlayersInWorld_4E3CE0(s.Server) == 0 && s == noxServer {
 				questMap := legacy.SelectQuestMapFile_4D0F60()
 				s.nox_game_setQuestStage_4E3CD0(0)
 				s.SwitchMap(questMap)
@@ -537,7 +538,7 @@ func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disc
 	if departingPlayer != nil {
 		if departingPlayer.PlayerUnit != nil {
 			legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(departingPlayer.PlayerUnit)
-			if noxflags.HasGame(noxflags.GameModeQuest) {
+			if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
 				s.deletePlayerInventory_4DE790(departingPlayer.PlayerUnit)
 			} else {
 				legacy.DropAllItems_4EDA40(departingPlayer.PlayerUnit)
@@ -564,7 +565,7 @@ func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
 	if leavingPlayer == nil {
 		return
 	}
-	if legacy.CountQuestPlayers_4E3CE0() == 0 {
+	if legacy.CountQuestPlayersInWorld_4E3CE0(s.Server) == 0 {
 		s.respawnInventoryClass_4EDD00(leavingPlayer, object.ClassKey)
 		return
 	}
@@ -574,9 +575,9 @@ func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
 		if !it.Class().Has(object.ClassKey) {
 			continue
 		}
-		if recipient := findQuestPlayerWithFewestKeys_4D7310(); recipient != nil {
-			legacy.DetachInventoryItem_4ED0C0(leavingPlayer, it)
-			legacy.PutInventoryItem_4F3070(recipient, it, 1)
+		if recipient := s.findQuestPlayerWithFewestKeys_4D7310(); recipient != nil {
+			legacy.DetachInventoryItemInWorld_4ED0C0(s.Server, leavingPlayer, it)
+			legacy.PutInventoryItemInWorld_4F3070(s.Server, recipient, it, 1)
 			s.NetPriMsgToPlayer(recipient, "GeneralPrint:GainedKey", 0)
 			s.Audio.EventObj(sound.SoundKeyPickup, recipient, 0, 0)
 		}
@@ -586,15 +587,16 @@ func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
 
 func (s *Server) respawnInventoryClass_4EDD00(holder *server.Object, itemClass object.Class) {
 	s.S().RespawnInventoryClass4EDD00(holder, itemClass, server.RespawnInventoryClassRuntime4EDD00{
-		Detach: legacy.DetachInventoryItem_4ED0C0,
+		Detach: func(holder, item *server.Object) {
+			legacy.DetachInventoryItemInWorld_4ED0C0(s.Server, holder, item)
+		},
 		CreateAt: func(item, owner *server.Object, point types.Pointf) {
 			s.CreateObjectAt(item, owner, point)
 		},
 	})
 }
 
-func findQuestPlayerWithFewestKeys_4D7310() *server.Object {
-	s := noxServer
+func (s *Server) findQuestPlayerWithFewestKeys_4D7310() *server.Object {
 	var (
 		found   *server.Object
 		minKeys = 99999

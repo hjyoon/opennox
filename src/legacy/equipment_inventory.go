@@ -133,10 +133,11 @@ func inventoryDetachRuntime4ED0C0(world *server.Server) server.InventoryDetachRu
 }
 
 func detachInventoryItem_4ED0C0(owner, item *server.Object) {
-	detachInventoryItemInWorld4ED0C0(GetServer().S(), owner, item)
+	DetachInventoryItemInWorld_4ED0C0(GetServer().S(), owner, item)
 }
 
-func detachInventoryItemInWorld4ED0C0(world *server.Server, owner, item *server.Object) {
+// DetachInventoryItemInWorld_4ED0C0 performs the detach and sends its reports in the match.
+func DetachInventoryItemInWorld_4ED0C0(world *server.Server, owner, item *server.Object) {
 	world.DetachInventory4ED0C0(owner, item, inventoryDetachRuntime4ED0C0(world))
 }
 

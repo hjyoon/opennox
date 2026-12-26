@@ -3,6 +3,7 @@ package legacy
 import (
 	"math"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -95,4 +96,11 @@ func RecalculateQuestDifficulty_4E3D50() {
 
 func CountQuestPlayers_4E3CE0() int {
 	return int(GetServer().S().QuestPlayerCount4E3CE0())
+}
+
+// CountQuestPlayersInWorld_4E3CE0 counts participants in the given match.
+func CountQuestPlayersInWorld_4E3CE0(world *server.Server) int {
+	return int(world.QuestPlayerCountWithGameHost4E3CE0(func() bool {
+		return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameHost)
+	}))
 }

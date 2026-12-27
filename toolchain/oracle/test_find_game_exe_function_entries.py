@@ -119,6 +119,38 @@ class FunctionPointerArgumentTest(unittest.TestCase):
                          {"0x00566700": ["0x00566000"]})
 
 
+class CRTFunctionRangeTest(unittest.TestCase):
+    base = 0x00402000
+    data = 0x00587000
+
+    def scan(self, begin, end, imported=False):
+        code = b"\x68" + struct.pack("<I", end)
+        code += b"\x50" if begin is None else b"\x68" + struct.pack("<I", begin)
+        code += b"\xe8" + struct.pack("<i", finder["CRT_FUNCTION_RANGE"] - (self.base + len(code) + 5)) + b"\xc3"
+        image = CodeImage(self.base, code)
+        raw = struct.pack("<5I", 0, self.base + 0x100, 0, self.base + 0x200, self.base + 0x300)
+        image.sections.append(finder["Section"](".data", self.data, len(raw), len(image.data), False, len(raw)))
+        image.data += raw
+        if imported:
+            image.iat_start, image.iat_end = self.data, self.data + 4
+        manifest = {"data": [], "functions": [{"name": "initializer", "address": f"0x{self.base:08X}",
+                                              "size": len(code), "sha256": hashlib.sha256(code).hexdigest()}]}
+        report = finder["EntrySearch"](image, manifest).report()
+        return {row["address"]: row["references"]["crt_range_callbacks"] for row in report["entries"]
+                if "crt_range_callbacks" in row["references"]}
+
+    def test_uses_the_half_open_data_range_and_skips_null_entries(self):
+        self.assertEqual(self.scan(self.data, self.data + 16),
+                         {"0x00402100": ["0x00587004"], "0x00402200": ["0x0058700C"]})
+
+    def test_requires_two_immediate_bounded_data_addresses(self):
+        for start, limit in ((None, self.data + 16), (self.data + 16, self.data),
+                             (self.data, self.data + 24), (self.base, self.base + 16)):
+            with self.subTest(start=start, limit=limit):
+                self.assertEqual(self.scan(start, limit), {})
+        self.assertEqual(self.scan(self.data, self.data + 16, imported=True), {})
+
+
 class GlobalCallbackTest(unittest.TestCase):
     base = 0x00402000
     data = 0x00713000

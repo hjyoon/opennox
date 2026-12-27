@@ -20,6 +20,7 @@ WINDOW_CALLBACK_COUNTS = {
     0x46B340: 1,
     0x46B430: 3,
 }
+CRT_FUNCTION_RANGE = 0x40382A
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
     0x43DE40: ("main_loop_callbacks", 0),
@@ -443,6 +444,24 @@ class EntrySearch:
             if push.bytes[0] == 0x68:
                 self.add_entry(immediate(push), "window_callbacks", push.address)
 
+    def add_crt_range_callbacks(self, site, previous, branch_targets):
+        begin = immediate_callback_push(0, site, previous, branch_targets, self.mapped_data)
+        end = immediate_callback_push(1, site, previous, branch_targets, self.mapped_data)
+        if begin is None or end is None:
+            return
+        start, limit = immediate(begin), immediate(end)
+        size = limit - start
+        if size <= 0 or size % 4:
+            return
+        section = self.image.section(start, size)
+        if (section is None or section.executable or
+                (start < self.image.iat_end and self.image.iat_start < limit)):
+            return
+        slots = struct.iter_unpack("<I", self.image.read(start, size))
+        for index, (destination,) in enumerate(slots):
+            if destination:
+                self.add_entry(destination, "crt_range_callbacks", start + index * 4)
+
     def indirect_site(self, insn, previous, branch_targets):
         operand = insn.operands[0]
         slot = absolute_memory_address(operand)
@@ -518,6 +537,8 @@ class EntrySearch:
                 self.add_entry(dest, "direct_calls", va)
                 if dest in WINDOW_CALLBACK_COUNTS:
                     self.add_window_callbacks(dest, va, previous, branch_targets)
+                if dest == CRT_FUNCTION_RANGE:
+                    self.add_crt_range_callbacks(va, previous, branch_targets)
                 if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
                     source, argument = pointer
                     push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data)
@@ -595,6 +616,7 @@ def main():
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Initialized global callback addresses: {sum('initial_global_callbacks' in row['references'] for row in entries)}")
+    print(f"CRT function range callbacks: {sum('crt_range_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

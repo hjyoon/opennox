@@ -220,6 +220,38 @@
       "purpose": "Passes the requested exit status to CRT teardown with the quick-cleanup and process-exit arguments."
     },
     {
+      "name": "FinalizeCRTRuntime_403773",
+      "address": "0x00403773",
+      "size": 165,
+      "sha256": "2b00cf84b3ba21f3344cbdf23a38a15d84fc03b1a340ceb60ab0454d5f3fb912",
+      "purpose": "Acquires the exit lock, handles repeated exit, invokes registered callbacks and the two cleanup ranges, then exits or releases the lock.",
+      "direct_call_site": "0x00403759"
+    },
+    {
+      "name": "AcquireCRTExitLock_403818",
+      "address": "0x00403818",
+      "size": 9,
+      "sha256": "0a8b3795b1da79a29015ea85e91c72f2f4d7f199514fcb846776c6f7e3bfb78f",
+      "purpose": "Acquires CRT lock 13 around exit callback registration and teardown.",
+      "direct_call_site": "0x00403774"
+    },
+    {
+      "name": "ReleaseCRTExitLock_403821",
+      "address": "0x00403821",
+      "size": 9,
+      "sha256": "5b521cd4400ffc1737e47c8b3616f0b0c3fabf6fcc4083dbad1d0db23517e2b0",
+      "purpose": "Releases CRT lock 13 after exit callback registration or teardown.",
+      "direct_call_site": "0x004037FF"
+    },
+    {
+      "name": "RunCRTFunctionRange_40382A",
+      "address": "0x0040382A",
+      "size": 26,
+      "sha256": "614c2d6418a410ec481cd0421a3de459f2e61b3861c7e2b7906f555cc009c801",
+      "purpose": "Walks a half-open range of four-byte function pointers, calling each nonnull slot in increasing address order.",
+      "direct_call_site": "0x00403739"
+    },
+    {
       "name": "HandleWindowsCRTException_403844",
       "address": "0x00403844",
       "size": 318,
@@ -308,6 +340,20 @@
       "direct_call_site": "0x00415F3C"
     },
     {
+      "name": "InitializeCRTStreamTable_4045DA",
+      "address": "0x004045DA",
+      "size": 168,
+      "sha256": "b67c2ad9562f2ee128a62bcff4f256d06a5835c53779f57f6cbf0161bdc9d974",
+      "purpose": "Allocates the FILE pointer table, installs pointers to the built-in stream records, and checks the standard descriptors. The original CRT array stores this entry at 0x00587020."
+    },
+    {
+      "name": "FinalizeCRTStreams_404682",
+      "address": "0x00404682",
+      "size": 20,
+      "sha256": "730ee3cf91a9a37f7cf2ab98ddad423ad82c4ffa5621cb2cda2ed3916bddf414",
+      "purpose": "Flushes the streams and conditionally takes the tail path that closes and releases nonstandard streams. The original CRT array stores this entry at 0x0058703C."
+    },
+    {
       "name": "LockCRTStream_404696",
       "address": "0x00404696",
       "size": 47,
@@ -367,6 +413,21 @@
       "size": 821,
       "sha256": "b6ae6ec5830ff1c20715cfa2429ff1c6e7b8a6d3ef7823e5a41be5152b755da7",
       "purpose": "Copies the bytes forward or backward according to the relative source and destination, with separate alignment and remainder paths. Original callback store at 004800D3 uses slot 00975D4C."
+    },
+    {
+      "name": "SetCRTMultibyteCodePage_4062FA",
+      "address": "0x004062FA",
+      "size": 429,
+      "sha256": "207000035db117e72e12f53a1ac3edcb24de90a8ef80d9d738db7f48373f1709",
+      "purpose": "Resolves the requested code page, loads its lead-byte and character conversion tables, and updates CRT state under the code-page lock.",
+      "direct_call_site": "0x004066DD"
+    },
+    {
+      "name": "InitializeCRTAnsiCodePage_4066D2",
+      "address": "0x004066D2",
+      "size": 28,
+      "sha256": "996b21718498349d0c94880e967ea9dcdaea7027fb3b52ea92e687ce70163688",
+      "purpose": "Initializes the multibyte tables once with the current Windows ANSI code page. The original CRT array stores this entry at 0x00587024."
     },
     {
       "name": "FillMemoryBytes_406880",
@@ -4154,6 +4215,14 @@
       "sha256": "664f4102aaa64def5b4edd39eed080c8f9a6b9a98a57082028a0a14484b9ae50",
       "purpose": "Fills the regular online report header from the current game settings.",
       "direct_call_site": "0x0042611A"
+    },
+    {
+      "name": "FillQuestStatsHeader_426320",
+      "address": "0x00426320",
+      "size": 152,
+      "sha256": "e087ad8f14e748c56ca33750be31c1ac6cc7b0ccd3c518085f70cc6ba31e671a",
+      "purpose": "Writes the Quest statistics report header using the published game identifier, live server name, and gameplay flags.",
+      "tail_jump_site": "0x0042614A"
     },
     {
       "name": "FlushGameStatsReport_4263C0",
@@ -57844,6 +57913,28 @@
       "direct_call_site": "0x004B04FD"
     },
     {
+      "name": "InitializeGlobalVQAStream_556990",
+      "address": "0x00556990",
+      "size": 26,
+      "sha256": "246727ab946e76c3aa26240112deea0cc6059a8ac789687d1c58f874647c7458",
+      "purpose": "Passes the shared stream record at 0x0083A1F0 to the zeroing constructor through the static initializer thunk. The original CRT array stores this entry at 0x00587004."
+    },
+    {
+      "name": "ClearVQAStreamRecord_556AC0",
+      "address": "0x00556AC0",
+      "size": 24,
+      "sha256": "3c48cac63c809f60e6c93cd6394a5b67b5349a53183a900264b1adfc920bd183",
+      "purpose": "Zeroes all 22 DWORDs of the stream record supplied in ECX and returns its pointer.",
+      "tail_jump_site": "0x005569A5"
+    },
+    {
+      "name": "CaptureWinMMStartupTick_55C8D0",
+      "address": "0x0055C8D0",
+      "size": 47,
+      "sha256": "e14251d929b96e3fbe84fbf9c91b509094dcba6629858a7f7e38ea2e69907974",
+      "purpose": "Calls timeGetTime and stores the result in the shared timer record at 0x0083AA74. The original CRT array stores this entry at 0x00587008."
+    },
+    {
       "name": "ReleaseCRTObjectStorage_565830",
       "address": "0x00565830",
       "size": 11,
@@ -58120,6 +58211,29 @@
       "direct_call_site": "0x0043E245"
     },
     {
+      "name": "AppendCRTExitCallback_567701",
+      "address": "0x00567701",
+      "size": 126,
+      "sha256": "63c2594e83ebde59002d679c7170bac3a6c4e1c692e20b6f052e97eba297feb3",
+      "purpose": "Acquires the exit lock, grows the termination callback list when needed, appends the procedure, and releases the lock.",
+      "direct_call_site": "0x00567783"
+    },
+    {
+      "name": "RegisterCRTAtExitCallback_56777F",
+      "address": "0x0056777F",
+      "size": 18,
+      "sha256": "f08b5f4550f61873da85812c9ed808ffb1b8d3a95f4c91123034d42c9cadc5e1",
+      "purpose": "Registers the supplied callback and converts the returned procedure pointer into the CRT status code.",
+      "direct_call_site": "0x005704A3"
+    },
+    {
+      "name": "InitializeCRTExitCallbackList_567791",
+      "address": "0x00567791",
+      "size": 47,
+      "sha256": "b55b16852f6f589a200c8edc38c053e0226a6de32ece34cffd0cfacb39641194",
+      "purpose": "Allocates the initial 128-byte callback list and points its insertion position to the null first slot. The original CRT array stores this entry at 0x00587028."
+    },
+    {
       "name": "formatWideBuffer_5677C0",
       "address": "0x005677C0",
       "size": 110,
@@ -58164,6 +58278,13 @@
       "sha256": "46243eb4911d97aad74760a5c42fe9309e141babce781aaea900870a0f3332b2",
       "purpose": "Converts the system FILETIME value to epoch seconds and optionally writes the result to the caller.",
       "direct_call_site": "0x0044DA06"
+    },
+    {
+      "name": "CaptureCRTSystemFileTimeBase_567BC0",
+      "address": "0x00567BC0",
+      "size": 53,
+      "sha256": "eb9cab8c47e7a1632b5e26ea97e970ae245653de2acb308f89d1d20ddc743699",
+      "purpose": "Reads the Windows system FILETIME and stores the combined 64-bit startup value used by the relative time routine. The original CRT array stores this entry at 0x0058702C."
     },
     {
       "name": "CompareWideStrings_567BF5",
@@ -58342,6 +58463,20 @@
       "purpose": "Produces the sign, decimal position and seventeen significant digits used by the CRT formatter. PE32 file offset 0x16C1E7."
     },
     {
+      "name": "InstallCRTUnhandledExceptionFilter_56C356",
+      "address": "0x0056C356",
+      "size": 17,
+      "sha256": "9098c42e92a23d1430dda75dd17a8176b7f8349beaa3ab2eeb954145802168fc",
+      "purpose": "Installs the CRT C++ exception filter using SetUnhandledExceptionFilter and saves the previous filter. The original CRT array stores this entry at 0x00587030."
+    },
+    {
+      "name": "RestoreCRTUnhandledExceptionFilter_56C367",
+      "address": "0x0056C367",
+      "size": 13,
+      "sha256": "61028b08420163a132cc8fc0aa2799f45a04f4bec909be9fb810e57138c3e107",
+      "purpose": "Restores the previous Windows unhandled exception filter saved at CRT startup. The original CRT array stores this entry at 0x00587048."
+    },
+    {
       "name": "xorCompleteWords_56FAC0",
       "address": "0x0056FAC0",
       "size": 28,
@@ -58401,6 +58536,20 @@
       "sha256": "8e2adb9c9848cd0907d438589bad7d2488bc306146c0698c94653b97a31f10f7",
       "purpose": "Refreshes the cached Windows input candidate record and checks whether its selection stayed in place.",
       "direct_call_site": "0x00487EDD"
+    },
+    {
+      "name": "InitializeCRTStaticCleanup_570485",
+      "address": "0x00570485",
+      "size": 22,
+      "sha256": "3e6155e0ea211bdda44965ccd44d28bca46b0c79ab7fb8b7114d9e95830dae26",
+      "purpose": "Sets the shared static initialization bit and invokes the local registration thunk for the empty cleanup procedure. The original CRT array stores this entry at 0x0058700C."
+    },
+    {
+      "name": "InitializeCRTStaticCleanup_573C05",
+      "address": "0x00573C05",
+      "size": 22,
+      "sha256": "8f24fd623b61a3469f491bf4fc62dba7461e7d5fc39b077c264a992776429053",
+      "purpose": "Sets the shared static initialization bit and invokes the second local registration thunk for the same empty cleanup procedure. The original CRT array stores this entry at 0x00587010."
     },
     {
       "name": "nox_xxx_netGetUnitCodeCli_578B00",
@@ -63106,6 +63255,13 @@
       "direct_call_site": "0x0057CDC3"
     },
     {
+      "name": "InitializeCRTStaticCleanupPair_57F634",
+      "address": "0x0057F634",
+      "size": 42,
+      "sha256": "2f116fca05fd16d37863c8e1229a71823fea73d3d35b9baa0ff4572894921ac5",
+      "purpose": "Sets two static initialization bits and registers each corresponding empty termination procedure. The original CRT array stores this entry at 0x00587014."
+    },
+    {
       "name": "WriteCRTStringToStream_57F85D",
       "address": "0x0057F85D",
       "size": 78,
@@ -64303,6 +64459,34 @@
       "size": 4,
       "sha256": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0",
       "purpose": "IEEE binary32 factor used to convert the signed millisecond difference to seconds."
+    },
+    {
+      "name": "CRTStaticConstructorRange_587000",
+      "address": "0x00587000",
+      "size": 24,
+      "sha256": "670c00579b62a4cc8c14cb17eaf962d25e4a72e75684536ff7a769199627f688",
+      "purpose": "Half-open array passed to RunCRTFunctionRange_40382A by the direct call at 0x00403748."
+    },
+    {
+      "name": "CRTRuntimeInitializerRange_58701C",
+      "address": "0x0058701C",
+      "size": 24,
+      "sha256": "c514df6fb4dedec7ca6ea9c79b5d5e904ed3ee30def95c2ba1f229a2cc5c73e4",
+      "purpose": "Half-open array passed to RunCRTFunctionRange_40382A by the direct call at 0x00403739."
+    },
+    {
+      "name": "CRTPreExitCleanupRange_587038",
+      "address": "0x00587038",
+      "size": 8,
+      "sha256": "205ad83e675db1920bafd669e00465b882369ba54989be15f13cab365c156c82",
+      "purpose": "Half-open array passed to RunCRTFunctionRange_40382A by the direct call at 0x004037E2."
+    },
+    {
+      "name": "CRTExitCleanupRange_587044",
+      "address": "0x00587044",
+      "size": 8,
+      "sha256": "3fb47d8f395bef41e405863e26ec615c0e1e1acbcae78fd077eba92d19220da5",
+      "purpose": "Half-open array passed to RunCRTFunctionRange_40382A by the direct call at 0x004037F3."
     },
     {
       "name": "crtQuickExitCallback_587244",

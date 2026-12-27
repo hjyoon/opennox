@@ -9916,11 +9916,99 @@
       "purpose": "Requests the visible row text using event 0x4016 and resolves its equipment title. Reads the current checkbox and equipment kind after the lookup, then updates the allowance and marks the settings dirty."
     },
     {
+      "name": "StoreServerWeaponAllowanceMask_4535E0",
+      "address": "0x004535E0",
+      "size": 13,
+      "sha256": "6acac73d68fb025d2f54e4895a0d86a46720f7f9dd214f07222d88412f67d984",
+      "purpose": "Copy the supplied four-byte weapon allowance value into the server filter.",
+      "direct_call_site": "0x00459A25"
+    },
+    {
+      "name": "StoreServerArmorAllowanceMask_4535F0",
+      "address": "0x004535F0",
+      "size": 10,
+      "sha256": "fe757ff110ae5f681b461db5f43f1268be0638ffd7a57283313aada3cb1f7bc2",
+      "purpose": "Copy the supplied armor allowance word into the server filter.",
+      "direct_call_site": "0x00459A2E"
+    },
+    {
+      "name": "ServerWeaponAllowanceMaskPointer_453600",
+      "address": "0x00453600",
+      "size": 6,
+      "sha256": "8703dd3e0857364e1b8f3163c75dd150dd5f6c832f31aa7b176fc5b29330e586",
+      "purpose": "Return the address of the server's current four-byte weapon allowance mask.",
+      "direct_call_site": "0x00459AFB"
+    },
+    {
+      "name": "ServerArmorAllowanceMask_453610",
+      "address": "0x00453610",
+      "size": 6,
+      "sha256": "522f7ebdb479ad694c6d61fad5486683eaa0115ffaa0b5fe1b0b28dca6e2a57a",
+      "purpose": "Read the server's current armor allowance word.",
+      "direct_call_site": "0x00459B05"
+    },
+    {
+      "name": "UpdateWeaponAllowanceByteBits_453620",
+      "address": "0x00453620",
+      "size": 32,
+      "sha256": "dc9fc1841662d5d4bc145277c26d6a8725175238d44fdd9221bebe2cbff501be",
+      "purpose": "Set or clear the requested mask bits in an individual weapon-filter byte.",
+      "direct_call_site": "0x004534EE"
+    },
+    {
+      "name": "UpdateArmorAllowanceBits_453640",
+      "address": "0x00453640",
+      "size": 32,
+      "sha256": "3a32152d6b60807ca47b55b6706d6bf7333b97813a7301608d843bcb8524bbe4",
+      "purpose": "Set or clear the requested bits in the armor filter word.",
+      "direct_call_site": "0x00453503"
+    },
+    {
+      "name": "ServerWeaponAllowanceContains_453660",
+      "address": "0x00453660",
+      "size": 41,
+      "sha256": "2b9b7d3270cea471e7b2a74919083378e4ca5950ca7929b9a8dd31e01673f9ae",
+      "purpose": "Find the addressed filter byte for a positive weapon mask and test the supplied bits there.",
+      "direct_call_site": "0x00453095"
+    },
+    {
+      "name": "ServerArmorAllowanceContains_453690",
+      "address": "0x00453690",
+      "size": 18,
+      "sha256": "a6536bcdaa5e3c2c4154f1e46e2b13fee7ad3dd6f12e08a2b0cb545e2b14b328",
+      "purpose": "Check whether the armor allowance word contains any of the supplied bits.",
+      "direct_call_site": "0x004530AA"
+    },
+    {
+      "name": "BuildPublishedServerWeaponMask_4536B0",
+      "address": "0x004536B0",
+      "size": 92,
+      "sha256": "f0c1d4b5f501ffe852e55ec110a1dfed0e64b3c6e633a3dc300f6427b808265c",
+      "purpose": "Clear weapon bits in the published settings mask when the corresponding equipment definitions are excluded.",
+      "direct_call_site": "0x004161F4"
+    },
+    {
+      "name": "BuildPublishedServerArmorMask_453710",
+      "address": "0x00453710",
+      "size": 59,
+      "sha256": "b3e0235daf5611a14ae18a073c807401ec1cdd9dc28d93c381382e5c0ea492f3",
+      "purpose": "Build the armor allowance word for publication using the enabled state of the armor definitions.",
+      "direct_call_site": "0x004161FC"
+    },
+    {
       "name": "refreshServerObjectFilter_453750",
       "address": "0x00453750",
       "size": 151,
       "sha256": "d8bff23884ddfb439681bcdcad93947ad30f6d77dfba1c406ef7a0ebba98ac00",
       "purpose": "Uses the shared first visible row function, skips the reserved bits of 0x33, and applies the current equipment kind and count for each checkbox. Hiding a checkbox leaves its selection bit intact."
+    },
+    {
+      "name": "EnableAllEquipmentTypes_4537F0",
+      "address": "0x004537F0",
+      "size": 91,
+      "sha256": "6730caedc0d11bb14558152372484e840a494bc8853850ee4f8ea316ee7ce640",
+      "purpose": "Walk the armor and weapon mappings and enable the corresponding equipment definitions.",
+      "direct_call_site": "0x00458F4C"
     },
     {
       "name": "gui_server_spell_list_453850_4541CF",
@@ -9972,11 +10060,179 @@
       "purpose": "Sends a scroll-button message to the spell names, reads the current class list before its message, then refreshes the checkboxes. Held events check the actual arrow window."
     },
     {
+      "name": "StoreServerSpellAllowanceMask_453F70",
+      "address": "0x00453F70",
+      "size": 21,
+      "sha256": "69ca957f165fbf320e67328bcd7b39833eb85cbda4ae39911f39536267bc8796",
+      "purpose": "Copy five words from the supplied server spell filter into the current allowance table.",
+      "direct_call_site": "0x00459A1C"
+    },
+    {
+      "name": "ServerSpellAllowanceMaskPointer_453F90",
+      "address": "0x00453F90",
+      "size": 6,
+      "sha256": "52b2137738246be9c085e4f9e0966c03103d8b1c8f85d74b4d2095c551201ad8",
+      "purpose": "Return the address of the current server spell allowance table.",
+      "direct_call_site": "0x00459AEA"
+    },
+    {
+      "name": "BuildPublishedServerSpellMask_454040",
+      "address": "0x00454040",
+      "size": 146,
+      "sha256": "4502458080aa11f17812803b8904753865b02861dc784e7e4c83c2b1fc64cae8",
+      "purpose": "Apply spell definition validity, flags, and availability when constructing the published spell allowance words.",
+      "direct_call_site": "0x004161EA"
+    },
+    {
       "name": "refreshServerSpellFilter_454120",
       "address": "0x00454120",
       "size": 174,
       "sha256": "3d8c94b9923e73d51493d9c5ce8812c87fa7a8917fa02ffcbf79ceeccea49ba1",
       "purpose": "Uses the shared first visible row function, re-reads the current filter panel and row storage for each checkbox, and updates visibility and selection from stored titles and the spell mask. A title after the populated count can still show a checkbox."
+    },
+    {
+      "name": "PopulateServerAccessSettings_454740",
+      "address": "0x00454740",
+      "size": 838,
+      "sha256": "825de6ab4b084c8d5fa7320fcf7c883710cbfb0406eb9b5500be43d055ee4628",
+      "purpose": "Initialize the access tab controls from server settings and refresh its connected players and access lists.",
+      "direct_call_site": "0x004545EE"
+    },
+    {
+      "name": "ServerAccessHasRemoteSelection_455770",
+      "address": "0x00455770",
+      "size": 95,
+      "sha256": "4b69954560f704aec331f5a6fa5ae9c35e23f6fbf4357c4f5d313ad06d023890",
+      "purpose": "Check the selected connected-player rows for a player other than the host.",
+      "direct_call_site": "0x00455982"
+    },
+    {
+      "name": "RefreshServerAccessLists_455800",
+      "address": "0x00455800",
+      "size": 285,
+      "sha256": "43ce64a27e33a518214e8abaecd3a2b1660ec2565bf7cecd1cd352470836f0ad",
+      "purpose": "Refresh access controls and repopulate the allowed and banned rows from server state.",
+      "direct_call_site": "0x004167DD"
+    },
+    {
+      "name": "AppendServerAccessConnectedPlayer_455920",
+      "address": "0x00455920",
+      "size": 42,
+      "sha256": "06f36ca8d74f9039e2b45cb4780db7be22ee5d6fcb30bd1090f6cd0ea4cb528a",
+      "purpose": "Add the incoming player name to the connected players list when the access window exists.",
+      "direct_call_site": "0x00454A63"
+    },
+    {
+      "name": "RemoveServerAccessConnectedPlayer_455950",
+      "address": "0x00455950",
+      "size": 86,
+      "sha256": "4db681d6ce891b0a73591dd8525b20164709413247ec01ae410dff720d3c5290",
+      "purpose": "Delete the row for the departing player and refresh whether controls require a remote selection.",
+      "direct_call_site": "0x00491F08"
+    },
+    {
+      "name": "FindServerAccessConnectedPlayerRow_4559B0",
+      "address": "0x004559B0",
+      "size": 79,
+      "sha256": "590dc20128060621b91b27f8569a857291c2141e2c9e91bbf6d0143b8ae117cb",
+      "purpose": "Compare connected player name rows and return the matching row index.",
+      "direct_call_site": "0x0045595E"
+    },
+    {
+      "name": "UpdateCTFHUDVisibility_455A00",
+      "address": "0x00455A00",
+      "size": 69,
+      "sha256": "c27c97e3df4603267796490bff6b4aa75fdf63de308fe1ea2a5cef81ecdd9e00",
+      "purpose": "Apply the requested visibility to the CTF HUD window when the objective display is active.",
+      "direct_call_site": "0x00455C1C"
+    },
+    {
+      "name": "ActivateCTFHUD_455A50",
+      "address": "0x00455A50",
+      "size": 448,
+      "sha256": "93f5ef5dea101659ea89e9cfc549fb3bf5232e896ea021a83bc4aeaf3b349b42",
+      "purpose": "Initialize and place the CTF display, update the local team indicators, and show its window.",
+      "direct_call_site": "0x00417EAE"
+    },
+    {
+      "name": "HideCTFHUD_455C10",
+      "address": "0x00455C10",
+      "size": 19,
+      "sha256": "2cb830eb05be6d58a5839672c12a5f11cace718d5e2260fbae7199cf78f11f65",
+      "purpose": "Clear the CTF HUD's active flag and apply its hidden state.",
+      "direct_call_site": "0x0048F3C4"
+    },
+    {
+      "name": "LoadCTFHUD_455C30",
+      "address": "0x00455C30",
+      "size": 155,
+      "sha256": "ff6dad92cf8154ae55c4c31ab3353e63688355a57ec0aa4fb763862efcd5535c",
+      "purpose": "Load the CTF display window, install its GUI callbacks, set localized tips, and load its objective image.",
+      "direct_call_site": "0x00455A6D"
+    },
+    {
+      "name": "SetCTFHUDFlagStatus_455D80",
+      "address": "0x00455D80",
+      "size": 228,
+      "sha256": "ad1a8dd219043f7f3196ca1f61ea81ba33bf13a5def1537dbfc3649fc03f7c93",
+      "purpose": "Select the corresponding flag display control and update its status and localized tooltip.",
+      "direct_call_site": "0x004935B2"
+    },
+    {
+      "name": "SetCTFHUDLocalTeam_455E70",
+      "address": "0x00455E70",
+      "size": 109,
+      "sha256": "5d0a3a0d487ab233656cba4958966e119b02b9d119ad45601425a50006e4d1d2",
+      "purpose": "Apply team-specific flags and update which local-team display element is active.",
+      "direct_call_site": "0x004197A4"
+    },
+    {
+      "name": "DestroyCTFHUD_455EE0",
+      "address": "0x00455EE0",
+      "size": 35,
+      "sha256": "1a45d5ac072320a5a2b5dacac2012ca81bd6325e44d2add42b2d749c35706c7d",
+      "purpose": "Destroy the CTF display window and clear its pointer and active flag.",
+      "direct_call_site": "0x004371A9"
+    },
+    {
+      "name": "UpdateFlagBallHUDVisibility_455F10",
+      "address": "0x00455F10",
+      "size": 69,
+      "sha256": "c8b3568fda2a6b55752ab99b74cd38ad16723680493049433a8f0571c0d1bbda",
+      "purpose": "Apply the requested visibility to the FlagBall HUD window when the objective display is active.",
+      "direct_call_site": "0x0045605C"
+    },
+    {
+      "name": "ActivateFlagBallHUD_455F60",
+      "address": "0x00455F60",
+      "size": 227,
+      "sha256": "9d2c098102f0f56bd28fb9394c08cec78f2ed26a668324c513c45a7d6363e663",
+      "purpose": "Load and place the FlagBall display, configure the local team, and enable its active window.",
+      "direct_call_site": "0x00417F3A"
+    },
+    {
+      "name": "HideFlagBallHUD_456050",
+      "address": "0x00456050",
+      "size": 19,
+      "sha256": "02c30a15b52f21b9b31f376a3565ce02fbb8de73b96aa0ded75f07352f675a6b",
+      "purpose": "Clear the FlagBall HUD's active flag and apply its hidden state.",
+      "direct_call_site": "0x0048F3F4"
+    },
+    {
+      "name": "LoadFlagBallHUD_456070",
+      "address": "0x00456070",
+      "size": 87,
+      "sha256": "41d7188645f3fe1702bbfd5251d90effbaf57f4e4c3c00dd1a2f9f2e6f2651a7",
+      "purpose": "Load the FlagBall display, install its callbacks, and initialize its image and visibility.",
+      "direct_call_site": "0x00455F7A"
+    },
+    {
+      "name": "DestroyFlagBallHUD_456240",
+      "address": "0x00456240",
+      "size": 35,
+      "sha256": "1339445d7782cc66568604e1b9e44e3bde9fadc26cae7c0f47c16ead20836909",
+      "purpose": "Destroy the FlagBall display window and clear its pointer and active flag.",
+      "direct_call_site": "0x004371AE"
     },
     {
       "name": "gui_server_players_456270_4573AF",
@@ -10012,6 +10268,14 @@
       "size": 997,
       "sha256": "a45db7dba0292f49b9fa636cdece61ca1a10019d638f1e2a3ea854a00936c561",
       "purpose": "Dispatches roster actions after the button press sound, resolves the current roster, clears both selections after Assign, and gates Rename confirmation on the resolved team."
+    },
+    {
+      "name": "JoinServerRosterTeam_456BB0",
+      "address": "0x00456BB0",
+      "size": 335,
+      "sha256": "aa00c57aa79c657acf82a8c359a17b0d5e2f6776a905bc0925e8a0acc0b06025",
+      "purpose": "Attempt the local team switch on a host or send the appropriate team join request from a remote client.",
+      "direct_call_site": "0x00456B3A"
     },
     {
       "name": "serverRosterSelectedName_456D00",
@@ -10056,6 +10320,14 @@
       "purpose": "Compares the first whitespace-delimited token of each cached UTF-16 team name with the full lookup name and can remove the first matching record."
     },
     {
+      "name": "ResetServerRosterTeams_456FA0",
+      "address": "0x00456FA0",
+      "size": 97,
+      "sha256": "fe603f51866936d6e5149fb4152f275e2613a296aa585d16604946599a4da352",
+      "purpose": "Free the current team list records and refresh the team panel.",
+      "direct_call_site": "0x00419070"
+    },
+    {
       "name": "updateServerRosterTeamName_457010",
       "address": "0x00457010",
       "size": 260,
@@ -10068,6 +10340,14 @@
       "size": 25,
       "sha256": "5c8aae2a29da695ba3c76605dbfbd179d8c4919a7f7e09473e48922203d6d59c",
       "purpose": "Uses the material byte from Team +0x38 modulo ten to select the first byte of an eight-byte table entry. PE32 file offset 0x057120."
+    },
+    {
+      "name": "AddServerRosterPlayer_457140",
+      "address": "0x00457140",
+      "size": 95,
+      "sha256": "3b73127b503ed4b356114b9f5a8949519f51574ce7dcc7d286dfdeb021dfeba0",
+      "purpose": "Allocate and link a player record and insert the name into the open players roster.",
+      "direct_call_site": "0x004565B3"
     },
     {
       "name": "colorServerRosterPlayer_4571A0",
@@ -10089,6 +10369,22 @@
       "size": 65,
       "sha256": "c94e95bfe6f035c289512a4ed2ce495b24d0519e7fde7f7624089e8c5ff22885",
       "purpose": "Replaces matching stored team ID DWORDs with the new ID byte after narrowing both input arguments to bytes."
+    },
+    {
+      "name": "RefreshOpenServerRoster_4573A0",
+      "address": "0x004573A0",
+      "size": 15,
+      "sha256": "cfc0224b9ab276e243c2460c39bb4780ce43e4b685ab11e50c313e39e50be700",
+      "purpose": "Refresh the players roster when its window exists.",
+      "direct_call_site": "0x0048F5A8"
+    },
+    {
+      "name": "ResetRosterTeamJoinRequests_4573B0",
+      "address": "0x004573B0",
+      "size": 11,
+      "sha256": "233d3560a114c31a5c7d239612aec9d9f22ab5e61bc80b423a5e4dbdf384f809",
+      "purpose": "Reset the tally used by the roster team join flow.",
+      "direct_call_site": "0x00467E3B"
     },
     {
       "name": "serverOptionModeTitle_4573C0",
@@ -10432,6 +10728,846 @@
       "size": 37,
       "sha256": "e0b71781877f1eb635e55951148e79b72e26008ccff10e4b01b0678482873945",
       "purpose": "Clears the Access panel root and optionally destroys the window first."
+    },
+    {
+      "name": "ServerOptionsRuleNotesPointer_459870",
+      "address": "0x00459870",
+      "size": 6,
+      "sha256": "e2895e537ea6add502136a93c2b9f404001d3677d08e5bd928bb4371704cc9aa",
+      "purpose": "Return the buffer containing the server options rule notes.",
+      "direct_call_site": "0x00459347"
+    },
+    {
+      "name": "SetServerOptionsWindowHidden_459D80",
+      "address": "0x00459D80",
+      "size": 24,
+      "sha256": "90985b0765230b7150d159d02f528497477d115614c8c43de1a72731f3c7e0bb",
+      "purpose": "Apply the hide or show flag to the server options window when it exists.",
+      "direct_call_site": "0x0049C728"
+    },
+    {
+      "name": "ServerOptionsWindowOpen_459DA0",
+      "address": "0x00459DA0",
+      "size": 14,
+      "sha256": "8812ed83a27c41a32a415759d701d7d4ccd6a9feab52a4af1b26cca2234b23c4",
+      "purpose": "Return whether the server options window pointer is nonzero.",
+      "direct_call_site": "0x0043E402"
+    },
+    {
+      "name": "LinkAmbientLoopDrawable_459F40",
+      "address": "0x00459F40",
+      "size": 48,
+      "sha256": "38d9610663458f4189f3e3a0f903273885523b909a5b5159775702faf4f5ecbc",
+      "purpose": "Insert the drawable at the head of the ambient looping sound list.",
+      "direct_call_site": "0x0045A3B9"
+    },
+    {
+      "name": "UnlinkAmbientLoopDrawable_459F70",
+      "address": "0x00459F70",
+      "size": 130,
+      "sha256": "2d8de9aa61a5a86e6f32d72f6486aa3822f1930fa5c36ef7ad9cbf35b580626c",
+      "purpose": "Unlink the drawable from the ambient sound list and stop the event owned by its ambient handle.",
+      "direct_call_site": "0x0045A593"
+    },
+    {
+      "name": "FirstSightOccluderDrawable_45A030",
+      "address": "0x0045A030",
+      "size": 6,
+      "sha256": "f8a066b70c61f6d5062eb81a208ec69778b6a594d990ce8c38db40c402c26548",
+      "purpose": "Return the current head of the drawable list used for sight occlusion.",
+      "direct_call_site": "0x00497264"
+    },
+    {
+      "name": "FirstClientDrawable_45A060",
+      "address": "0x0045A060",
+      "size": 6,
+      "sha256": "dfe69cbb5b90f48bbef318f52401091a9e5b7fd101c066609663d7400b0155c1",
+      "purpose": "Return the head of the linked client drawable list.",
+      "direct_call_site": "0x0042C1A1"
+    },
+    {
+      "name": "NextClientDrawable_45A070",
+      "address": "0x0045A070",
+      "size": 18,
+      "sha256": "8515a9eb6b3017ac510c5ccba43b665c0d6d485a087d2301ea5a6d9d78c7b99d",
+      "purpose": "Read the next drawable from the list, returning zero for an empty input pointer.",
+      "direct_call_site": "0x0042C1F8"
+    },
+    {
+      "name": "FirstAmbientLoopDrawable_45A090",
+      "address": "0x0045A090",
+      "size": 6,
+      "sha256": "6e63dbbb22c3b1246d8fddfc4d16b4f5c8f643d96e00928be2de340d8796f01f",
+      "purpose": "Return the head of the drawables with ambient looping sounds.",
+      "direct_call_site": "0x0045AB41"
+    },
+    {
+      "name": "NewDrawableForObjectType_45A240",
+      "address": "0x0045A240",
+      "size": 228,
+      "sha256": "728a57883afe7342ee604ab2a7101a482e30696e3cfb190570d013a60cd64362",
+      "purpose": "Acquire a drawable slot, bind the object type, and initialize its animation state and frame.",
+      "direct_call_site": "0x0045A367"
+    },
+    {
+      "name": "ReclaimEvictableDrawableSlot_45A330",
+      "address": "0x0045A330",
+      "size": 33,
+      "sha256": "b1e8fae05206a40dc6c3b5a360c45c2cd45c24b07246346a400ebf3f1b02b176",
+      "purpose": "Delete the oldest evictable drawable when needed and try to obtain its allocator slot.",
+      "direct_call_site": "0x0045A255"
+    },
+    {
+      "name": "LoadAndLinkClientDrawable_45A360",
+      "address": "0x0045A360",
+      "size": 288,
+      "sha256": "1e3a422f592c5201f90de39c1a20d82935dbe66a0ce11f46424b5024b32666ef",
+      "purpose": "Create a drawable and insert it into the relevant update, spatial, rendering, and ambient lists.",
+      "direct_call_site": "0x0048E9EB"
+    },
+    {
+      "name": "FreeClientDrawable_45A4B0",
+      "address": "0x0045A4B0",
+      "size": 39,
+      "sha256": "eb84d039257998565a0d783ced2987cfc44be1e76af7ef7594d796d393b5421c",
+      "purpose": "Release drawable-owned effects, free its slot, and update the allocated drawable count.",
+      "direct_call_site": "0x00450633"
+    },
+    {
+      "name": "DeleteStaleClientDrawables_45A670",
+      "address": "0x0045A670",
+      "size": 113,
+      "sha256": "00f491121bdaebeb917ca64704a7fb234ebb16bcc5ec5e09596206da95070a0c",
+      "purpose": "Remove drawables older than the supplied frame while preserving the excluded classes, protected type, and registered ray drawables.",
+      "direct_call_site": "0x00490753"
+    },
+    {
+      "name": "FindDynamicDrawableByNetworkCode_45A6F0",
+      "address": "0x0045A6F0",
+      "size": 43,
+      "sha256": "f4d9d2ab0f92b28395bef1b6253f7873972b71170297ba7fdd04b4a386061afd",
+      "purpose": "Find a drawable with the requested network code in the dynamic object class.",
+      "direct_call_site": "0x004C3163"
+    },
+    {
+      "name": "FindStaticDrawableByNetworkCode_45A720",
+      "address": "0x0045A720",
+      "size": 44,
+      "sha256": "63f146ae6482e388f9aea68440f3aa2ad58bff3753c2997c269f99e1d9b3e2ca",
+      "purpose": "Find a drawable with the requested network code in the static object class.",
+      "direct_call_site": "0x0048E98D"
+    },
+    {
+      "name": "ApplyDrawableLightOverrides_45A840",
+      "address": "0x0045A840",
+      "size": 330,
+      "sha256": "98a138ca79e21e7436628bd2649ceb0a354dd80d32ffa617e0d775aace5a5b30",
+      "purpose": "Apply light overrides for invulnerability, light enchantments, and living monster size, and clear the normal monster glow after death.",
+      "direct_call_site": "0x0046914C"
+    },
+    {
+      "name": "ActivateClientDrawable_45A990",
+      "address": "0x0045A990",
+      "size": 9,
+      "sha256": "4f43d31fa90fc1515e15af0b6881e6eeb9c881d03bf84b8a92e3a164db97454e",
+      "purpose": "Set the active flag in the drawable record.",
+      "direct_call_site": "0x0045A461"
+    },
+    {
+      "name": "DeactivateClientDrawable_45A9A0",
+      "address": "0x0045A9A0",
+      "size": 9,
+      "sha256": "b67bb8c9f9e01d838935e6a3d72b013b4ce3cc78fbf02023fe0d78c95d612fc3",
+      "purpose": "Clear the active flag in the drawable record.",
+      "direct_call_site": "0x0048F77A"
+    },
+    {
+      "name": "UpdateAmbientLoopDrawables_45AB40",
+      "address": "0x0045AB40",
+      "size": 54,
+      "sha256": "f321a3be4deadfebdb7dd07ab33795de2c7ae44de890ed1a3e267976ae3400f7",
+      "purpose": "Walk ambient sound drawables and update each event using its current position.",
+      "direct_call_site": "0x00475EE1"
+    },
+    {
+      "name": "SetDrawableAnimationFrame_45AB80",
+      "address": "0x0045AB80",
+      "size": 51,
+      "sha256": "2008704e789156b62120d20c2b4feafe01c7cc73f6be8f164f3cdf605a5f28d3",
+      "purpose": "Move the current frame to the previous-frame field and store the new frame, except in the protected monster animation state.",
+      "direct_call_site": "0x0045A2A3"
+    },
+    {
+      "name": "InitializeBookTextColors_45AC40",
+      "address": "0x0045AC40",
+      "size": 36,
+      "sha256": "38af2c69552e4189115544dfdef55bfa4213b9b87f5e72c3fe88f771594eee17",
+      "purpose": "Pack the two RGB shades used by the spellbook and store their render-color values.",
+      "direct_call_site": "0x004AC593"
+    },
+    {
+      "name": "ToggleSpellbook_45AC70",
+      "address": "0x0045AC70",
+      "size": 36,
+      "sha256": "f050464ea383a8a5c368a02d3a4082b09d8c9f9608ea75a8db429ac1267decbe",
+      "purpose": "Read the spellbook visibility and enter its open or hide path.",
+      "direct_call_site": "0x0042E094"
+    },
+    {
+      "name": "HideSpellbook_45ACA0",
+      "address": "0x0045ACA0",
+      "size": 195,
+      "sha256": "2e52fa7978924c5ae9701b858be40e0a49a162e2a300b939f9f48f2bc03782c8",
+      "purpose": "Dismiss the open spellbook, release its input capture, and clear its drag and visibility state.",
+      "direct_call_site": "0x0045AC84"
+    },
+    {
+      "name": "SortSpellbookEntries_45ADF0",
+      "address": "0x0045ADF0",
+      "size": 533,
+      "sha256": "260e93da308c3e260ff25e5a855e3bd811e3599baecf9aa832be3fc8f321d70c",
+      "purpose": "Build and sort the spell, ability, or creature guide entries appropriate to the active book page and character class.",
+      "direct_call_site": "0x0045D0C1"
+    },
+    {
+      "name": "MoveSpellbookToPage_45B930",
+      "address": "0x0045B930",
+      "size": 153,
+      "sha256": "bc5ba7c58d8dab9b5e06cbc602900d9130c5c53b27268ad10e7757374e051782",
+      "purpose": "Set the requested page, initialize its turn state, and update the page window.",
+      "direct_call_site": "0x0045D11E"
+    },
+    {
+      "name": "InitializeSpellbookWindows_45B9D0",
+      "address": "0x0045B9D0",
+      "size": 864,
+      "sha256": "1ef8cd8b0eb23405fe9fa6192af0c15b1e8f001c7d02b7e429244b1477ef7ceb",
+      "purpose": "Load spellbook assets and create the book windows, callbacks, and initial control state.",
+      "direct_call_site": "0x004736BA"
+    },
+    {
+      "name": "SpellbookVisible_45CFC0",
+      "address": "0x0045CFC0",
+      "size": 28,
+      "sha256": "df9f0ab0d0e831afcee5ceb2a6bef3184edd7232f0131936ae9509a20651d064",
+      "purpose": "Return the inverse of the spellbook window's hidden style bit.",
+      "direct_call_site": "0x0045F3F0"
+    },
+    {
+      "name": "ApplyClientSpellReward_45CFE0",
+      "address": "0x0045CFE0",
+      "size": 350,
+      "sha256": "789e04515d3a51bdebfbf2ad81548b53e541e13925a67ded4f95d1df35e74651",
+      "purpose": "Apply the new spell level, rebuild the book, and update the trap controls or reward notification as appropriate.",
+      "direct_call_site": "0x00490C87"
+    },
+    {
+      "name": "ApplyClientCreatureGuideReward_45D140",
+      "address": "0x0045D140",
+      "size": 190,
+      "sha256": "d50d37c8ac2d1fbe8edb9943236455274ab3591cda244c74d4a8b36fb3be1253",
+      "purpose": "Update the creature guide levels and related entries, rebuild the guide pages, and select the reward page when requested.",
+      "direct_call_site": "0x00490CBF"
+    },
+    {
+      "name": "ShowSpellbookRewardPage_45D200",
+      "address": "0x0045D200",
+      "size": 136,
+      "sha256": "ff0c286692b82c3d71744dbb00d0ebd3e41be1f6f46201c710a27c6e5bf12457",
+      "purpose": "Open the book, position it for the reward, and move it to the requested spell, guide, or ability entry.",
+      "direct_call_site": "0x00499D70"
+    },
+    {
+      "name": "NotifyClientAbilityReward_45D290",
+      "address": "0x0045D290",
+      "size": 142,
+      "sha256": "b3014c8eb8e2382cdea9107ee030ce7b71ce0c9fad3f14d68c72822724160179",
+      "purpose": "Rebuild the ability pages and show the learned ability when the reward carries a notification.",
+      "direct_call_site": "0x0046122F"
+    },
+    {
+      "name": "RemoveClientBookSpell_45D320",
+      "address": "0x0045D320",
+      "size": 209,
+      "sha256": "84d3ca1485aa4be047100f15b3b41d417f0c684f61679bda41b01f98c79b8cba",
+      "purpose": "Clear the learned spell and related spells, remove their quickbar slots, and rebuild the book entries.",
+      "direct_call_site": "0x00493DF4"
+    },
+    {
+      "name": "RemoveClientCreatureGuideEntry_45D400",
+      "address": "0x0045D400",
+      "size": 147,
+      "sha256": "ff0c474967a342981c42e5ffd9acc20551cb0d8e521cc4c5759e73c0e7d80381",
+      "purpose": "Clear the creature guide entry and related entries, remove their quickbar spells, and rebuild the guide.",
+      "direct_call_site": "0x00493E14"
+    },
+    {
+      "name": "DisableClientBookAbility_45D4A0",
+      "address": "0x0045D4A0",
+      "size": 86,
+      "sha256": "39740323e6202c65c87c3ce479aebd3fc7db578f67afb3c8c0c56d28a7b42160",
+      "purpose": "Clear the Quest ability reward and bound quickbar ability before rebuilding the book.",
+      "direct_call_site": "0x00493E34"
+    },
+    {
+      "name": "SetSpellbookListVisibility_45D500",
+      "address": "0x0045D500",
+      "size": 65,
+      "sha256": "a15f3955106ebbcc7e456dc9d2a1b40ab2a97416bca79757bafdaba20387cf3f",
+      "purpose": "Update the book list display using its open state and whether an NPC dialog is active.",
+      "direct_call_site": "0x0047381E"
+    },
+    {
+      "name": "SpellbookPageIconPosition_45D550",
+      "address": "0x0045D550",
+      "size": 29,
+      "sha256": "5546f87868d9c93d84c73b5a481cd5d4f0a138699f6b0e46f3594a404ceaa9f1",
+      "purpose": "Write the current page icon window's screen position into the supplied coordinate record.",
+      "direct_call_site": "0x0045D62F"
+    },
+    {
+      "name": "StartBookQuickbarRewardAnimation_45D570",
+      "address": "0x0045D570",
+      "size": 598,
+      "sha256": "aae60d7cce5bacbe496f2c55deed7495e77288f3e9c86e3df5c53e25b84f3f5d",
+      "purpose": "Find a suitable quickbar destination, set up the reward icon path, and display the reward animation.",
+      "direct_call_site": "0x00499E5E"
+    },
+    {
+      "name": "DismissBookQuickbarReward_45D810",
+      "address": "0x0045D810",
+      "size": 85,
+      "sha256": "c8409b46b21a1b773b4681eba19d293c786eb0d034cdc5f03314f592ef5c2d4e",
+      "purpose": "Hide the book reward, restore the saved quickbar row, and end cooperative pause effects when needed.",
+      "direct_call_site": "0x0045D995"
+    },
+    {
+      "name": "FinishBookQuickbarRewardAnimation_45D870",
+      "address": "0x0045D870",
+      "size": 306,
+      "sha256": "37926bfad2482f1cdfc8d08e2fdb42a85d277f4fc0d7223fb1a74fffa60be1a1",
+      "purpose": "Emit the final reward particles, insert its spell into the chosen quickbar slot, and dismiss the reward display.",
+      "direct_call_site": "0x0041A253"
+    },
+    {
+      "name": "BookQuickbarRewardActive_45D9B0",
+      "address": "0x0045D9B0",
+      "size": 6,
+      "sha256": "a007054cf4b29e8153024d0ad55df1e1222eed42171af16be09558376d97261f",
+      "purpose": "Read the book reward animation's active state.",
+      "direct_call_site": "0x0041A24A"
+    },
+    {
+      "name": "HasPendingQuickbarCast_45D9C0",
+      "address": "0x0045D9C0",
+      "size": 14,
+      "sha256": "7a6af49037c2bef5bfc5539496bca9134a30944dfafdbbac35b2858e8d62f65b",
+      "purpose": "Test whether a spell ID is waiting to be sent from the quickbar.",
+      "direct_call_site": "0x0042D848"
+    },
+    {
+      "name": "QueueTargetedQuickbarSpell_45D9D0",
+      "address": "0x0045D9D0",
+      "size": 64,
+      "sha256": "53805634c15b6f998109eb7d4136887d0dbd4e7b00d5023327a3c24807635098",
+      "purpose": "Store the spell and reset its targeting mode with the targeted cast flag when no other spell is pending.",
+      "direct_call_site": "0x0045CE91"
+    },
+    {
+      "name": "QueueImmediateQuickbarSpell_45DA10",
+      "address": "0x0045DA10",
+      "size": 49,
+      "sha256": "41998c9aebbc98ea8695a783dc41199484853083b896e365164a473fe6ea799a",
+      "purpose": "Store a pending quickbar spell and set its immediate cast flag.",
+      "direct_call_site": "0x0045DF9D"
+    },
+    {
+      "name": "InvokeQuickbarSlot_45DA50",
+      "address": "0x0045DA50",
+      "size": 116,
+      "sha256": "7b5769587bc7f48ff925aaac2adbbbabc582ac4218b1486705fd9410346222e9",
+      "purpose": "Check the current player animation, dispatch the selected slot as a spell or ability, and record the last invoked slot.",
+      "direct_call_site": "0x0042E3B9"
+    },
+    {
+      "name": "RecordLastQuickbarSlot_45DAD0",
+      "address": "0x0045DAD0",
+      "size": 22,
+      "sha256": "ba50c0015e7cf0ba2cbe53c91cb60dcbe46c1669e4442d784a0d7204b737b55f",
+      "purpose": "Store the index of the last invoked quickbar slot and the current game frame.",
+      "direct_call_site": "0x0045DA96"
+    },
+    {
+      "name": "SendQuickbarAbilityRequest_45DAF0",
+      "address": "0x0045DAF0",
+      "size": 48,
+      "sha256": "903c1bbba9bf58aa1a3c88d46f726b8a6d43db8bc40f1e54be0083b16149e171",
+      "purpose": "Queue a client ability command when the HUD gate permits the action.",
+      "direct_call_site": "0x0045DAB4"
+    },
+    {
+      "name": "SendQuickbarSpellRequest_45DB20",
+      "address": "0x0045DB20",
+      "size": 103,
+      "sha256": "b78601f489034808ce530ba31e6e24af604e3ce7a3d9ba6fe93cdaa232ce02de",
+      "purpose": "Build and queue the spell command packet from the spell IDs and its option byte.",
+      "direct_call_site": "0x0045DA90"
+    },
+    {
+      "name": "ResetSpellFlashCounters_45DB90",
+      "address": "0x0045DB90",
+      "size": 18,
+      "sha256": "34631faf2dbbbd81c70b9db9303111581f2d3e3a86e629823b2dba3bad77c018",
+      "purpose": "Clear the 137 byte counters used to flash the client spell icons.",
+      "direct_call_site": "0x00435CC6"
+    },
+    {
+      "name": "SendPendingTargetedQuickbarSpell_45DBB0",
+      "address": "0x0045DBB0",
+      "size": 41,
+      "sha256": "9e125485b061d3c4e87ad529066a85e0302db16fbe0d47fa9dc44837a42f6755",
+      "purpose": "Send the queued spell with its stored flags and clear the pending spell state.",
+      "direct_call_site": "0x0042DD06"
+    },
+    {
+      "name": "InsertBookSpellInQuickbar_45DBE0",
+      "address": "0x0045DBE0",
+      "size": 96,
+      "sha256": "7bbf56104ccac3324e4763e34519091eb3201c3957bdc289335decf3647cfebc",
+      "purpose": "Put the selected book spell in a quickbar slot and fill its targeting bit from the spell definition.",
+      "direct_call_site": "0x0045D98D"
+    },
+    {
+      "name": "SetQuickbarSpellSlot_45DC40",
+      "address": "0x0045DC40",
+      "size": 87,
+      "sha256": "29a685192da28b9c40192d31566a0f26559cb7e71b4710ff8e682666be2f2c72",
+      "purpose": "Set a quickbar slot's spell, update its tooltip, and play the placement effect when required.",
+      "direct_call_site": "0x0045DBF2"
+    },
+    {
+      "name": "DropBookSpellOnQuickbar_45DCA0",
+      "address": "0x0045DCA0",
+      "size": 334,
+      "sha256": "2a1b2da994a4356d86f42405f4100fac9172b4a85fe03d0234847360be1d6122",
+      "purpose": "Find the quickbar window at the drop point, move the book spell into the destination slot, and refresh its icon.",
+      "direct_call_site": "0x0045B8B4"
+    },
+    {
+      "name": "RefreshQuickbarSpellIcons_45DDF0",
+      "address": "0x0045DDF0",
+      "size": 27,
+      "sha256": "d00ec14a9ba25110bf0c7fc6a191a09a43f824dd383b5b58cee243d44679e099",
+      "purpose": "Update the targeting icon for every spell slot in the quickbar row.",
+      "direct_call_site": "0x0045DDC6"
+    },
+    {
+      "name": "RefreshQuickbarSpellTargetIcon_45DE10",
+      "address": "0x0045DE10",
+      "size": 72,
+      "sha256": "0bc1772fed45cbeb01871b0bd9ca6a0f6fc4c33ef6e4cbe065d6f77d6bd39d60",
+      "purpose": "Set the spell slot icon state from the occupied slot's targeting bit.",
+      "direct_call_site": "0x0045DDFA"
+    },
+    {
+      "name": "QuickbarSlotAtScreenPoint_45DE60",
+      "address": "0x0045DE60",
+      "size": 65,
+      "sha256": "676b66b6f929b96375a505fe3f37e80144ed9ee71ccc72c135e0eef8d8d7a8f6",
+      "purpose": "Test the screen point against the quickbar slot window bounds and return the matching slot index.",
+      "direct_call_site": "0x0045DD1B"
+    },
+    {
+      "name": "SelectQuickbarSpellRow_45E110",
+      "address": "0x0045E110",
+      "size": 108,
+      "sha256": "dd1e5c44b44c7cf822ea7685f574bb586f730fa740bb0b17b623aa0d77eab912",
+      "purpose": "Point the active quickbar state at the requested row and refresh its visible slot icons.",
+      "direct_call_site": "0x0045D841"
+    },
+    {
+      "name": "SelectedQuickbarSpellRow_45E180",
+      "address": "0x0045E180",
+      "size": 15,
+      "sha256": "5084ab7c2ffe3bf6d4be954434bf31f6fd729ab3362ff8a6e81ad32683c652b1",
+      "purpose": "Read the active row index from the quickbar state.",
+      "direct_call_site": "0x0045D58D"
+    },
+    {
+      "name": "SwapQuickbarSlots_45F300",
+      "address": "0x0045F300",
+      "size": 137,
+      "sha256": "1174211871094afb0b43a2de0d0e9fbaaeb15b7d1a3345efbd4e4c4abd5edd26",
+      "purpose": "Exchange two slots within the supplied quickbar and refresh their tooltips.",
+      "direct_call_site": "0x0045F1D0"
+    },
+    {
+      "name": "SwapSlotsBetweenQuickbars_45F390",
+      "address": "0x0045F390",
+      "size": 88,
+      "sha256": "e9c84e81c8e26fadb9fb95eecffb0c154ba626cd81213ea3edc8cda82ad49f35",
+      "purpose": "Exchange two slots belonging to different quickbars and update the destination tooltip.",
+      "direct_call_site": "0x0045F133"
+    },
+    {
+      "name": "QuickbarTargetToggleSelected_45F500",
+      "address": "0x0045F500",
+      "size": 24,
+      "sha256": "17b8b5d3432f51f5c2804484eedd10c3af3ecd00ddcf1ffe9368f6ddcb8a4794",
+      "purpose": "Read the selected-state bit from the requested slot's targeting control.",
+      "direct_call_site": "0x0045F4A9"
+    },
+    {
+      "name": "QuickbarTrapNeedsTarget_45F890",
+      "address": "0x0045F890",
+      "size": 54,
+      "sha256": "ac460ea9ba37ec6370e2101aa3011d44d769520c46e08a32b5edc72576df4db9",
+      "purpose": "Check the three selected trap spell slots for a spell that requires targeting.",
+      "direct_call_site": "0x0045F7EF"
+    },
+    {
+      "name": "UpdateQuickbarDragMode_45F900",
+      "address": "0x0045F900",
+      "size": 176,
+      "sha256": "8bfedc56ef9015e0fbbdfbff7bc25d933496f111998405b94ff14d28cdf21ac5",
+      "purpose": "Update the quickbar interaction mode for the current input tick and refresh targeting icons when it changes.",
+      "direct_call_site": "0x0045F8F0"
+    },
+    {
+      "name": "ConfigureQuickbarTrapControls_460070",
+      "address": "0x00460070",
+      "size": 374,
+      "sha256": "4dddb902ca8b6af0a8e412d2553da2ad7198824ebaa42d8ec8d037dda0ae7214",
+      "purpose": "Set the trap button images, tooltips, callbacks, and control flags for the current quickbar state.",
+      "direct_call_site": "0x0046004E"
+    },
+    {
+      "name": "CreateQuickbarRowWindow_4601F0",
+      "address": "0x004601F0",
+      "size": 244,
+      "sha256": "b611dee606494073246d96ec499c4563a33716b7fdd5b741319c183ac13b9fec",
+      "purpose": "Create the quickbar row window, apply its background and offset, and install its draw and input callbacks.",
+      "direct_call_site": "0x0045E284"
+    },
+    {
+      "name": "ClearQuickbarSpellSlots_4602F0",
+      "address": "0x004602F0",
+      "size": 135,
+      "sha256": "205036092579a5645b90c181052cb158015133ae97f783627152ba1f3184855d",
+      "purpose": "Close the expanded quickbar, clear the saved spell slots, and refresh the visible icons.",
+      "direct_call_site": "0x004A4962"
+    },
+    {
+      "name": "ClearQuickbarAndAbilityLevels_460380",
+      "address": "0x00460380",
+      "size": 26,
+      "sha256": "440cb2a6c0c359af50bb967f52a275f2815f141f853e52bf0d414117c6eecc12",
+      "purpose": "Clear the learned levels of the five client abilities and then clear the spell quickbar slots.",
+      "direct_call_site": "0x00435E58"
+    },
+    {
+      "name": "SelectNextQuickbarTrapRow_4603A0",
+      "address": "0x004603A0",
+      "size": 66,
+      "sha256": "029a4af32d22afb2f41ea783c28a717eb6cf696eae5bed5b1c85ec645b16e046",
+      "purpose": "Advance the active trap row cyclically and update its slot pointer.",
+      "direct_call_site": "0x0045F6BE"
+    },
+    {
+      "name": "SelectPreviousQuickbarTrapRow_4603F0",
+      "address": "0x004603F0",
+      "size": 66,
+      "sha256": "6acf9094e8f9b2a0996cfee29702e043140751fe47dc438cc452b93582a4836f",
+      "purpose": "Move to the prior trap row cyclically and update its slot pointer.",
+      "direct_call_site": "0x0045F6B7"
+    },
+    {
+      "name": "SelectQuickbarTrapRow_4604B0",
+      "address": "0x004604B0",
+      "size": 40,
+      "sha256": "e9f68e837a9c0ec9eb4f089643847891b20dec1f7553ae95121c4fc091668a29",
+      "purpose": "Set the current trap row index and select the corresponding trap slots.",
+      "direct_call_site": "0x0041C323"
+    },
+    {
+      "name": "SelectedQuickbarTrapRow_4604E0",
+      "address": "0x004604E0",
+      "size": 11,
+      "sha256": "4e1a201f1265754bc5d24fd77eeea0976089253dbea70688700977efb18040f4",
+      "purpose": "Return the current trap row byte.",
+      "direct_call_site": "0x0041C2F6"
+    },
+    {
+      "name": "SelectNextQuickbarSpellRow_4604F0",
+      "address": "0x004604F0",
+      "size": 67,
+      "sha256": "afd33bb9e3e08c07c71713fd9818c2e5774419bd848a66dbc21632c217ca466c",
+      "purpose": "Resolve the next spell set from the quickbar mode and switch the visible row.",
+      "direct_call_site": "0x0042E1B8"
+    },
+    {
+      "name": "SelectPreviousQuickbarSpellRow_460540",
+      "address": "0x00460540",
+      "size": 67,
+      "sha256": "5eb4a136c236d47286bf71f8b814ba3ea6c77be5fbc43523f8dabec5c07cd99a",
+      "purpose": "Resolve the previous spell set from the quickbar mode and switch the visible row.",
+      "direct_call_site": "0x0042E1C8"
+    },
+    {
+      "name": "SelectQuickbarSpellRowByKey_460590",
+      "address": "0x00460590",
+      "size": 156,
+      "sha256": "c5d5cd938e09a49b00e0e1b6d1cf7c4d624885c56d33df2c23997e77de2a15b5",
+      "purpose": "Apply a direct spell-row input after the frame gate and update the quickbar icons and sound cues.",
+      "direct_call_site": "0x0042E1D8"
+    },
+    {
+      "name": "MarkQuickbarTargetInversionInput_460630",
+      "address": "0x00460630",
+      "size": 20,
+      "sha256": "8068417dceb91972908bce2c2a7c84c08638b37f17997ca9897fbc906d0a74de",
+      "purpose": "Record the input sequence for the target inversion command when the expanded quickbar is closed.",
+      "direct_call_site": "0x0042E1E8"
+    },
+    {
+      "name": "QuickbarSpellTargeting_460650",
+      "address": "0x00460650",
+      "size": 6,
+      "sha256": "7fcefbb3cc73c484a018eb1897ac51cc01d2ab83cc75a610179ea57995e3a151",
+      "purpose": "Read the pending spell targeting state.",
+      "direct_call_site": "0x0045CE07"
+    },
+    {
+      "name": "CancelQuickbarDragAndTargeting_460660",
+      "address": "0x00460660",
+      "size": 75,
+      "sha256": "2ba9ff3c54748c69383ab2035798a25495d2db750b2921afca0dc501c310263f",
+      "purpose": "Release quickbar mouse capture when required and reset the drag, spell, and ability targeting states.",
+      "direct_call_site": "0x0047759C"
+    },
+    {
+      "name": "CloseExpandedQuickbar_4606B0",
+      "address": "0x004606B0",
+      "size": 278,
+      "sha256": "e011f6916bc2bfb1fb9a6ed6d4505bb0271f3b1616b2df0059d6b1e8bc0a5346",
+      "purpose": "Hide the expanded row windows and restore the selected row and its ordinary slot icons.",
+      "direct_call_site": "0x0045D588"
+    },
+    {
+      "name": "TransferSavedQuickbarContent_460940",
+      "address": "0x00460940",
+      "size": 206,
+      "sha256": "a42c1ace05c7ca5e4d9f43af8e2397965c9ad7696d2aae822d4663f3b0df0cf5",
+      "purpose": "Handle pending quickbar restoration and transfer the saved character class, spell rows, and trap rows.",
+      "direct_call_site": "0x0041C2AB"
+    },
+    {
+      "name": "TransferSavedQuickbarRows_460A10",
+      "address": "0x00460A10",
+      "size": 373,
+      "sha256": "0d7f80b130469c6aff1fbfa9f40c7ee3ab6c5a0e909db355beeb26531716d6b1",
+      "purpose": "Transfer quickbar slot identifiers by name along with their slot state for the specified character class.",
+      "direct_call_site": "0x004609A7"
+    },
+    {
+      "name": "UpdateQuickbarWindowVisibility_460B90",
+      "address": "0x00460B90",
+      "size": 429,
+      "sha256": "ffabb0586997322b466f0e05d27392294ff2818e3a3dbdd3e66b09bce9842ee6",
+      "purpose": "Show or hide the main quickbar, extra rows, and related controls according to the current quickbar state.",
+      "direct_call_site": "0x00460EA5"
+    },
+    {
+      "name": "QuickbarInitialized_460D40",
+      "address": "0x00460D40",
+      "size": 14,
+      "sha256": "1357212a5f059e6f304e8a3536f88866025a809cade00772ca09a37116eca046",
+      "purpose": "Return whether the main quickbar control window has been initialized.",
+      "direct_call_site": "0x00460E60"
+    },
+    {
+      "name": "DestroyGameplayQuickbar_460D50",
+      "address": "0x00460D50",
+      "size": 258,
+      "sha256": "5f9fcb6d2783ec6bbda407dec4a3daeb7a1b4c55e26f1d3e55ec0fc679085665",
+      "purpose": "Destroy gameplay quickbar windows and clear their stored pointers.",
+      "direct_call_site": "0x00460E6A"
+    },
+    {
+      "name": "PrepareGameplayQuickbar_460E60",
+      "address": "0x00460E60",
+      "size": 45,
+      "sha256": "8e48c4325aca0776654445dc3a5c888a0000e9dde8d7f85779b793a693c7df25",
+      "purpose": "Destroy an existing quickbar, create its gameplay windows, and apply their initial visibility.",
+      "direct_call_site": "0x00435E5D"
+    },
+    {
+      "name": "DestroyInitializedQuickbar_460E90",
+      "address": "0x00460E90",
+      "size": 16,
+      "sha256": "77a91562cd289e1f6a9f9520cf3e768d4582271010d58836a925c65e7ff5ed47",
+      "purpose": "Destroy the gameplay quickbar only when its main window is initialized.",
+      "direct_call_site": "0x00473890"
+    },
+    {
+      "name": "SetGameplayQuickbarVisible_460EA0",
+      "address": "0x00460EA0",
+      "size": 12,
+      "sha256": "63541c882e5ba63e14be74fac0c84fcea6d915cc05db35580348463b63bc2a5c",
+      "purpose": "Forward the requested visibility to the gameplay quickbar window controls.",
+      "direct_call_site": "0x00460E7F"
+    },
+    {
+      "name": "SetClientSpellFlashCounter_460EB0",
+      "address": "0x00460EB0",
+      "size": 15,
+      "sha256": "c56c821edce5863b27e3043fde19b7da492c811434d29ff5f498647804c626c3",
+      "purpose": "Write the low byte of the supplied flash count into the entry for the given spell index.",
+      "direct_call_site": "0x0049361D"
+    },
+    {
+      "name": "ShowQuickbarTrapControls_460EC0",
+      "address": "0x00460EC0",
+      "size": 236,
+      "sha256": "0b1c68be62240db0058cdfb9bf6274f442fa63c2d2a2ee7ce02aef2ba1ddc979",
+      "purpose": "Configure and reveal the trap controls, with particles when the trap capability is newly shown.",
+      "direct_call_site": "0x0045D0E6"
+    },
+    {
+      "name": "CloseTrapQuickbar_461010",
+      "address": "0x00461010",
+      "size": 76,
+      "sha256": "6599d2e978ec107eec3ee371bfa7235f6d589770ee6c3fecce9f61b0a2ce4e77",
+      "purpose": "Hide the open trap rows and restore the trap controls to their closed state.",
+      "direct_call_site": "0x00460803"
+    },
+    {
+      "name": "SetClientAbilityAvailability_461090",
+      "address": "0x00461090",
+      "size": 54,
+      "sha256": "4af6479a487cb4b2accd6af000b42dce164a342f1759bc0ec075a1f6173e9f12",
+      "purpose": "Find records for the ability ID, store its availability value, and set or clear the cooldown frame.",
+      "direct_call_site": "0x004610E3"
+    },
+    {
+      "name": "ResetClientAbilityAvailability_4610D0",
+      "address": "0x004610D0",
+      "size": 67,
+      "sha256": "ca641da538be30f2406e8f363932da2fb123c9c4c3f2c76b654bac3a5b2b4de9",
+      "purpose": "Make one ability available again, or reset all client abilities when the index is the all-abilities value.",
+      "direct_call_site": "0x0048FFE1"
+    },
+    {
+      "name": "SetClientAbilityActive_461120",
+      "address": "0x00461120",
+      "size": 60,
+      "sha256": "9915f6f4db3f48d55f8c0dbcf6ae064d8b77c7d745dedd1345bb469362ef6d03",
+      "purpose": "Set or clear the ability ID bit in matching runtime ability records.",
+      "direct_call_site": "0x00490030"
+    },
+    {
+      "name": "ClientAbilityIsActive_461160",
+      "address": "0x00461160",
+      "size": 61,
+      "sha256": "749c34fc0450986f6c3ded4e3e7edb2d71fae51592656c99ce95fd22f215e848",
+      "purpose": "Look up the runtime ability record by ID and test its active mask bit.",
+      "direct_call_site": "0x004672DE"
+    },
+    {
+      "name": "QuickbarAbilityTargeting_4611A0",
+      "address": "0x004611A0",
+      "size": 6,
+      "sha256": "3472e4b39a9af716046d30d7c2770a79f605b0d1bd6b551ad773b4ba7db362c1",
+      "purpose": "Read the pending ability targeting state.",
+      "direct_call_site": "0x0045CDBE"
+    },
+    {
+      "name": "SendPendingQuickbarAbility_4611B0",
+      "address": "0x004611B0",
+      "size": 39,
+      "sha256": "98f8f1511c620d9a513df0cebfd90ab40ea6b4092d211ca0e84140966bb2cfec",
+      "purpose": "Send the stored targeted ability and clear the pending ability and targeting state.",
+      "direct_call_site": "0x0045CEA4"
+    },
+    {
+      "name": "ApplyClientAbilityReward_4611E0",
+      "address": "0x004611E0",
+      "size": 103,
+      "sha256": "cd79bccfe60c3698bbcc19ce678dd78ccad87e3ebb4efde2dc1596ebca4d552a",
+      "purpose": "Update the learned ability value and invoke the book reward flow when the current client and flags require it.",
+      "direct_call_site": "0x0045D4B1"
+    },
+    {
+      "name": "FindFirstEmptyQuickbarSlot_461250",
+      "address": "0x00461250",
+      "size": 74,
+      "sha256": "4888fd109e028692a193bfa63ced0418beb1e1f215e5fa51972f17d378be8e42",
+      "purpose": "Search the quickbar sets for an empty spell slot and select its row when found.",
+      "direct_call_site": "0x0045D5E5"
+    },
+    {
+      "name": "FindEmptyCurrentQuickbarSlot_4612A0",
+      "address": "0x004612A0",
+      "size": 40,
+      "sha256": "5e9069a0ee795f0172cbde60433ebb1a9df5ba27d50de7ea79051e5e48df70e2",
+      "purpose": "Return the first zero spell ID in the five slots of the active row or the missing-slot result.",
+      "direct_call_site": "0x0045D5DE"
+    },
+    {
+      "name": "QuickbarContainsSpell_4612D0",
+      "address": "0x004612D0",
+      "size": 73,
+      "sha256": "3399f0416e7ce84ed5d9475c2ec6e60d8728b4a6b20999c771e990238b0facbb",
+      "purpose": "Check the quickbar rows for a spell already assigned to a slot.",
+      "direct_call_site": "0x0045D5BB"
+    },
+    {
+      "name": "QuickbarSlotWindowPosition_461320",
+      "address": "0x00461320",
+      "size": 49,
+      "sha256": "230e3f4a75f4ddd32073ada86e5fc47475d6be402aa4c458a1bb722e91aab1d6",
+      "purpose": "Write the screen position of the requested quickbar button to the supplied coordinate record.",
+      "direct_call_site": "0x0045D670"
+    },
+    {
+      "name": "RemoveSpellFromQuickbar_461360",
+      "address": "0x00461360",
+      "size": 74,
+      "sha256": "520b7aa00fe0f13277897ea2f0c4b2b302d7e22409a1284a787485ffcdcf43c0",
+      "purpose": "Visit all five quickbar rows and clear the spell ID in slots that match the removed spell.",
+      "direct_call_site": "0x0045D34B"
+    },
+    {
+      "name": "RestoreQuickbarBackup_461400",
+      "address": "0x00461400",
+      "size": 59,
+      "sha256": "3af94fc67b3cead7e21f2a234c14201bcad73f99ef690273b35b151bc331b335",
+      "purpose": "Copy the backed-up quickbar spell and trap state into the live rows.",
+      "direct_call_site": "0x00460954"
+    },
+    {
+      "name": "SetQuickbarRestorePending_461440",
+      "address": "0x00461440",
+      "size": 10,
+      "sha256": "eac1d0de59f3f1c6809aa955e453645d31000b6196cefe88bba1b7177bcf5937",
+      "purpose": "Store whether the quickbar backup should be restored before writing saved content.",
+      "direct_call_site": "0x0046095B"
+    },
+    {
+      "name": "QuickbarRestorePending_461450",
+      "address": "0x00461450",
+      "size": 6,
+      "sha256": "d5f537bd7f5e38c6f1a7b2e300a7159a6f4c6a77fcf3de7bf1bf139cdb4eaa9c",
+      "purpose": "Read the flag requesting a quickbar backup restore.",
+      "direct_call_site": "0x0046094A"
+    },
+    {
+      "name": "InitializePlayerMaterialColors_461460",
+      "address": "0x00461460",
+      "size": 181,
+      "sha256": "fde30e4654d3a69feaa44df5b8a07ada1d3c7f940f1fbf5a975c92db88ef4f9d",
+      "purpose": "Set up the packed render colors from a player's material colors for the client sprite.",
+      "direct_call_site": "0x0041A89C"
     },
     {
       "name": "ParseWindowBackgroundColor_4A0650",

@@ -62,7 +62,7 @@ func (layout *mapgenLayout) buildRooms(theme *mapgenThemeRecord, world *server.S
 	if !layout.placeInitialPrefabs(&theme.mapgenPrefabTheme, world) {
 		return 2
 	}
-	layout.expandStartingRooms()
+	layout.expandStartingRooms_4D52F0()
 	if !layout.connectPrefabs(&theme.mapgenPrefabTheme) {
 		return 2
 	}

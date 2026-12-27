@@ -17,7 +17,7 @@ func nox_xxx_mapGenMkSmallRoom_4D4F40(theme *C.uint8_t) *C.float {
 
 //export sub_4D52F0
 func sub_4D52F0() {
-	legacyMapgenLayout.expandStartingRooms()
+	legacyMapgenLayout.expandStartingRooms_4D52F0()
 }
 
 //export sub_4D5350

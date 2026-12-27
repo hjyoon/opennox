@@ -59,30 +59,33 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 		}
 	}
 	s.Map.EachObjInCircle(castingObject.WorldPosition, radius, func(target *server.Object) bool {
-		sentDispelEffect := false
-		if target != castingObject && target.ObjFlags&(object.FlagDestroyed|object.FlagDead) == 0 {
-			for enc := server.EnchantID(0); enc < 32; enc++ {
-				if !target.HasEnchant(enc) {
-					continue
-				}
-				if target.EnchantDur(enc) == 0 {
-					continue
-				}
-				enchantSpell := enc.Spell()
-				if enchantSpell == 0 || !s.Spells.HasFlags(enchantSpell, things.SpellCanCounter) {
-					continue
-				}
-				if !sentDispelEffect {
-					s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, target.WorldPosition)
-					sentDispelEffect = true
-				}
-				asObjectS(target).DisableEnchant(enc)
-			}
-		}
+		s.dispelCounterspellBuffs_52BDB0(target, castingObject)
 		return true
 	})
 	s.Audio.EventObj(def.GetCastSound(), castingObject, 0, 0)
 	return 1
+}
+
+// GAME.EXE passes this callback to the object circle scan at 0052BC4E.
+func (s *Server) dispelCounterspellBuffs_52BDB0(target, castingObject *server.Object) {
+	if target == castingObject || target.ObjFlags&(object.FlagDestroyed|object.FlagDead) != 0 {
+		return
+	}
+	sentDispelEffect := false
+	for enchant := server.EnchantID(0); enchant < 32; enchant++ {
+		if !target.HasEnchant(enchant) || target.EnchantDur(enchant) == 0 {
+			continue
+		}
+		enchantSpell := enchant.Spell()
+		if enchantSpell == 0 || !s.Spells.HasFlags(enchantSpell, things.SpellCanCounter) {
+			continue
+		}
+		if !sentDispelEffect {
+			s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, target.WorldPosition)
+			sentDispelEffect = true
+		}
+		asObjectS(target).DisableEnchant(enchant)
+	}
 }
 
 // GAME.EXE 0052BE7D assigns the previous owner as the new target.

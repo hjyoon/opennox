@@ -64,7 +64,7 @@ func sub_4FADD0(unit *C.nox_object_t, name *C.nox_cgo_const_char, flags C.char) 
 	game4RewardServices().send(int(u.Player.PlayerInd), packet[:])
 }
 
-func game4GuideLevel(unit, creature *server.Object, r game4RewardRuntime) int32 {
+func beastGuideLevelForTarget_4FB000(unit, creature *server.Object, r game4RewardRuntime) int32 {
 	if unit == nil || creature == nil || uint8(unit.ObjClass)&uint8(object.ClassPlayer) == 0 || uint8(creature.ObjClass)&uint8(object.ClassMonster) == 0 || unit.UpdateData == nil {
 		return 0
 	}
@@ -78,13 +78,13 @@ func game4GuideLevel(unit, creature *server.Object, r game4RewardRuntime) int32 
 
 //export sub_4FB000
 func sub_4FB000(unit, creature *C.nox_object_t) C.int {
-	return C.int(game4GuideLevel(asObjectS(unit), asObjectS(creature), game4RewardServices()))
+	return C.int(beastGuideLevelForTarget_4FB000(asObjectS(unit), asObjectS(creature), game4RewardServices()))
 }
 
 //export sub_4FB050
 func sub_4FB050(unit, creature *C.nox_object_t, damage *C.int) C.int {
 	r := game4RewardServices()
-	level := game4GuideLevel(asObjectS(unit), asObjectS(creature), r)
+	level := beastGuideLevelForTarget_4FB000(asObjectS(unit), asObjectS(creature), r)
 	if level == 0 {
 		return 0
 	}

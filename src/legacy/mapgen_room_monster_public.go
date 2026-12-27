@@ -40,7 +40,7 @@ func nox_xxx_mapGenMakeMonsterInRoom_522810(room *C.uint8_t, name *C.char) *C.no
 
 //export sub_4D3FF0
 func sub_4D3FF0(direction C.int) C.int {
-	return C.int(mapgenOrientationDirection(int32(direction)))
+	return C.int(mapgenOrientationDirection_4D3FF0(int32(direction)))
 }
 
 //export nox_mapgenOrientObjNative_527C60

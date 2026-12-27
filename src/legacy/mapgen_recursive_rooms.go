@@ -148,7 +148,7 @@ func (layout *mapgenLayout) buildStartingRoom(theme *mapgenThemeAlgorithm, prepa
 	return room
 }
 
-func (layout *mapgenLayout) expandStartingRooms() {
+func (layout *mapgenLayout) expandStartingRooms_4D52F0() {
 	for room := mapgenRoomByToken(*layout.expansionHeadWord()); room != nil; room = mapgenRoomByToken(room.expansionNext) {
 		size := room.cellDimensions
 		switch room.kind {

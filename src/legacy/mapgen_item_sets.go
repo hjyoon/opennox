@@ -16,7 +16,7 @@ func nox_xxx_mapGenFreeStr_51F1F0(ref unsafe.Pointer) {
 
 //export sub_51F230
 func sub_51F230(raw *C.uint8_t, file *C.FILE) C.int {
-	return legacyMapgenThemeReader(unsafe.Pointer(file)).readItemModifiers((*C.nox_mapgen_item_set_entry_legacy)(unsafe.Pointer(raw)))
+	return legacyMapgenThemeReader(unsafe.Pointer(file)).readItemSetModifiers_51F230((*C.nox_mapgen_item_set_entry_legacy)(unsafe.Pointer(raw)))
 }
 
 //export nox_xxx_genReadWeaponSet_51F030

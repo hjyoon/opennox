@@ -158,12 +158,12 @@ func spawnMapgenRoomMonster(room *mapgenRoomRecord, name string, world *server.S
 }
 
 func orientMapgenObject(unit *server.Object, direction int32) bool {
-	return mapGenOrientObject527C60(unit, direction, mapgenOrientationDirection, func(index int32) int32 {
+	return mapGenOrientObject527C60(unit, direction, mapgenOrientationDirection_4D3FF0, func(index int32) int32 {
 		return int32(server.DirectionIndexToAngle509E90(index))
 	})
 }
 
-func mapgenOrientationDirection(direction int32) int32 {
+func mapgenOrientationDirection_4D3FF0(direction int32) int32 {
 	directions := [...]int32{3, 0, 1, 6, -1, 2, 7, 8, 5}
 	if direction < 0 || int(direction) >= len(directions) {
 		return -1

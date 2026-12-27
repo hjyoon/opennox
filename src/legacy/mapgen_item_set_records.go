@@ -146,7 +146,7 @@ func (r *mapgenThemeReader) installItemModifiers(entry *mapgenItemSetEntry, pars
 	return true
 }
 
-func (r *mapgenThemeReader) readItemModifiers(entry *mapgenItemSetEntry) legacyInt32 {
+func (r *mapgenThemeReader) readItemSetModifiers_51F230(entry *mapgenItemSetEntry) legacyInt32 {
 	if entry == nil || r.file == nil {
 		return 0
 	}
@@ -208,7 +208,7 @@ func (r *mapgenThemeReader) readItemSet(theme *mapgenThemeRecord, slot int) lega
 		}
 		isTemplate := mapgenUppercaseToken(mapgenDecorString(&entry.object_name[0])) == "TEMPLATE"
 		if (!isTemplate && !r.readDecorName(&entry.lookup_name)) ||
-			r.readItemModifiers(entry) == 0 {
+			r.readItemSetModifiers_51F230(entry) == 0 {
 			mapgenFreeItemSetEntry(entry)
 			return 0
 		}

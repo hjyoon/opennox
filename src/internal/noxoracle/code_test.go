@@ -50,6 +50,16 @@ func TestValidateCodeManifest(t *testing.T) {
 			want: "duplicate data name",
 		},
 		{
+			name: "noncanonical direct call site",
+			edit: func(m *codeManifest) { m.Functions[0].DirectCallSite = "0x004e44e0" },
+			want: "invalid direct call site",
+		},
+		{
+			name: "direct call on a data record",
+			edit: func(m *codeManifest) { m.Data[0].DirectCallSite = "0x004E44E0" },
+			want: "only valid for function records",
+		},
+		{
 			name: "callback table with a partial row",
 			edit: func(m *codeManifest) { m.Data[0].CallbackTableStride = 12 },
 			want: "invalid callback table stride",
@@ -203,6 +213,43 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 	table[len(table)-1] = 1
 	if err := verifyCallbackTable(f, table, stride, nil, starts, targets); err == nil || !strings.Contains(err.Error(), "zero terminator") {
 		t.Fatalf("callback terminator = %v, want invalid terminator", err)
+	}
+}
+
+func TestVerifyDirectCallRequiresDeclaredTarget(t *testing.T) {
+	const base = 0x00401000
+	code := []byte{
+		0xe8, 10, 0, 0, 0, // 00401000 -> 0040100F
+		0xe8, 0xf6, 0xff, 0xff, 0xff, // 00401005 -> 00401000
+		0xe8, 0, 0, 0, 0, // 0040100A -> 0040100F (following instruction)
+		0x90, 0, 0, 0, 0,
+	}
+	f := &pe.File{
+		OptionalHeader: &pe.OptionalHeader32{ImageBase: 0x00400000},
+		Sections: []*pe.Section{{
+			SectionHeader: pe.SectionHeader{
+				Name: ".text", VirtualAddress: 0x1000, Size: uint32(len(code)), Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
+			},
+			ReaderAt: bytes.NewReader(code),
+		}},
+	}
+	if err := verifyDirectCall(f, base, base+15); err != nil {
+		t.Fatalf("forward CALL: %v", err)
+	}
+	if err := verifyDirectCall(f, base+5, base); err != nil {
+		t.Fatalf("backward CALL: %v", err)
+	}
+	for _, tc := range []struct {
+		site, entry uint64
+		want        string
+	}{
+		{base, base + 16, "direct CALL targets 0x0040100F, want 0x00401010"},
+		{base + 10, base + 15, "targets its following instruction"},
+		{base + 15, base, "direct CALL rel32 opcode"},
+	} {
+		if err := verifyDirectCall(f, tc.site, tc.entry); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("verifyDirectCall(%#x, %#x) = %v, want %q", tc.site, tc.entry, err, tc.want)
+		}
 	}
 }
 

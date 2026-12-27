@@ -644,6 +644,30 @@
       "purpose": "Clears the Westwood Online service-disabled word."
     },
     {
+      "name": "FitsClientSendQueue_40EAC0",
+      "address": "0x0040EAC0",
+      "size": 149,
+      "sha256": "b051cb891f33496e659a5abd534f5840382dda7e0912eb3de3d614b71a64f575",
+      "purpose": "Checks the packet and byte budget of the destination queue. Ordinary messages include the pending world-update bytes.",
+      "direct_call_site": "0x0040EBEF"
+    },
+    {
+      "name": "FitsAfterServerUpdate_40EB60",
+      "address": "0x0040EB60",
+      "size": 91,
+      "sha256": "477233a76d373ecfb2ad6af6619c9a2ed64337596461dc83177c5483de068a72",
+      "purpose": "Checks queued and already packed server-update bytes before appending an outgoing message.",
+      "direct_call_site": "0x0040ECCF"
+    },
+    {
+      "name": "QueueClientMessage_40EBC0",
+      "address": "0x0040EBC0",
+      "size": 109,
+      "sha256": "63b58e8d8e66f47a24897a8e180e0dda5bb3d27533b7920a4b4c235e834c7677",
+      "purpose": "Appends a client message when its outgoing queue accepts the record.",
+      "direct_call_site": "0x004DDCD5"
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -663,6 +687,14 @@
       "size": 169,
       "sha256": "38db3af5b56f0c323de401942eae974de8706e5e9030507d4a6383b50564b490",
       "purpose": "Aggregates client input into a staging buffer and returns its address even for an empty queue. PE32 offset 0xED60."
+    },
+    {
+      "name": "FlushQueuedGamePackets_40EE10",
+      "address": "0x0040EE10",
+      "size": 70,
+      "sha256": "996586d24c2c65a76d4e9a208255b6eafd13db77e9313ecef47903d2aa83ce96",
+      "purpose": "Packs queued client messages and flushes the connection when the packed output is nonempty.",
+      "direct_call_site": "0x0043CDC2"
     },
     {
       "name": "clearPacketQueueForAll_40EE90",
@@ -705,6 +737,14 @@
       "size": 23,
       "sha256": "b77bda43a45532aa24fc258e2ed152b0de5b53c3c67feb38f3fe0ba23aa8f9e6",
       "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
+    },
+    {
+      "name": "CopyWorldUpdatesInto_40F120",
+      "address": "0x0040F120",
+      "size": 173,
+      "sha256": "32ee0a89ea129f9cd1de933f57f18562d8e5fd793b765a74f2144eb729c96087",
+      "purpose": "Packs the queued world-update records and returns the first record that does not fit to the front of the queue.",
+      "direct_call_site": "0x00494E9C"
     },
     {
       "name": "lookupClassicScriptText_40F1D0",
@@ -770,11 +810,51 @@
       "purpose": "Collapses spaces within CSF text, trims them at line boundaries, preserves LF and TAB, and stops at the first UTF-16 zero. PE32 file offset 0x00FB60."
     },
     {
+      "name": "FreeLocalizedStringTables_410020",
+      "address": "0x00410020",
+      "size": 196,
+      "sha256": "7668b6cd0ded529510f46f78e7d02f2c56c34d87a9c43511200ffc6397796851",
+      "purpose": "Releases the original string manager's lookup arrays and their owned storage.",
+      "direct_call_site": "0x00401AB2"
+    },
+    {
+      "name": "ChatTextFitsSingleByte_4100F0",
+      "address": "0x004100F0",
+      "size": 40,
+      "sha256": "557535b1d854e4e190ea1a49e13e3dd968b876cf6d265ac7beda5eba2541fa81",
+      "purpose": "Scans UTF-16 text for a nonzero high byte before allowing the single-byte chat representation.",
+      "direct_call_site": "0x0046A50C"
+    },
+    {
+      "name": "CreateWallAtGrid_410250",
+      "address": "0x00410250",
+      "size": 260,
+      "sha256": "b1db755d3e74fd020e0a74770358beb1ada044b0b2966532df7428f44225d3bd",
+      "purpose": "Creates or retrieves the wall at the requested two-dimensional grid location.",
+      "direct_call_site": "0x0041036A"
+    },
+    {
+      "name": "AttachDoorToWallAtGrid_410360",
+      "address": "0x00410360",
+      "size": 39,
+      "sha256": "4cf23627bc15144de3b699fa3d347ae108c1bcbe63cc59147acb184a72572daf",
+      "purpose": "Creates the grid wall and attaches the door object to it.",
+      "direct_call_site": "0x004F4DEC"
+    },
+    {
       "name": "attachMapDrawableToWall_410390",
       "address": "0x00410390",
       "size": 145,
       "sha256": "f6b32c730d30f1e44fb6f4f81ec949c2f4e2cc024c684fb2f8ed469eee3f8b41",
       "purpose": "Finds or creates the door grid wall, attaches the drawable, sets the door flag, and writes the active polygon's audio zone with one as the fallback. PE32 file offset 0x010390."
+    },
+    {
+      "name": "DeleteWallAtGrid_410430",
+      "address": "0x00410430",
+      "size": 236,
+      "sha256": "0f818eaa4f4e2d8f9de957d2c29d1d08ef87bc87b324d1da8167d776ae31e123",
+      "purpose": "Unlinks and releases the wall at the requested grid location.",
+      "direct_call_site": "0x004FF8B6"
     },
     {
       "name": "markBreakableWallBrokenByID_410520",
@@ -805,11 +885,27 @@
       "purpose": "Selects the matching even-grid wall in the original bucket chain, excluding doors and broken wall tiles. PE32 file offset 0x010580."
     },
     {
+      "name": "WallAtGridIncludingDoors_4105E0",
+      "address": "0x004105E0",
+      "size": 87,
+      "sha256": "14c9e8add0bd1042869108adc9d98929be3d88f58fe9dacf2c1d4114c70716b3",
+      "purpose": "Finds the wall in the grid without the ordinary door exclusion.",
+      "direct_call_site": "0x0057B524"
+    },
+    {
       "name": "EachMapWall_410640",
       "address": "0x00410640",
       "size": 48,
       "sha256": "7625828d3b32975c1c22834299f065ae62434a661f6ff1686de626916f02989b",
       "purpose": "Traverses the wall list at 00611C34 via node offset 0x14 and omits wall flags 0x30. PE32 file offset 0x10640."
+    },
+    {
+      "name": "FirstWallInRow_4106A0",
+      "address": "0x004106A0",
+      "size": 28,
+      "sha256": "ff39c9e329901e8949f3e1d5b302a1533241940a118b1c3e1faa512dbfcaebef",
+      "purpose": "Returns the head of the wall list for the supplied grid row.",
+      "direct_call_site": "0x0047281E"
     },
     {
       "name": "clearSecretWalls_410730",
@@ -880,6 +976,38 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes separating secret-wall list removal from breakable-wall cleanup at 00410810"
+    },
+    {
+      "name": "AddBreakableWall_410840",
+      "address": "0x00410840",
+      "size": 33,
+      "sha256": "78c1183e3550bcdaf99af6cecdb0184d89170afd8ce85374c1112466b8b9b5ec",
+      "purpose": "Adds the wall to the list used for breakable wall handling.",
+      "direct_call_site": "0x004296AF"
+    },
+    {
+      "name": "AllocateWorldFloorTiles_410F60",
+      "address": "0x00410F60",
+      "size": 85,
+      "sha256": "ada6c131a3ab6f811a8768557c8e0a81488be59e3ae92290927f3549fd59a8a4",
+      "purpose": "Allocates the world floor's row table and its tile rows.",
+      "direct_call_site": "0x004015FC"
+    },
+    {
+      "name": "FreeWorldFloorTileRows_410FC0",
+      "address": "0x00410FC0",
+      "size": 37,
+      "sha256": "630d9d7ffc7f9b4f80f6d8f2beddf9ebd5a89d879b7398a785e4e4577f0ec286",
+      "purpose": "Releases the allocated rows of the world's floor tile table.",
+      "direct_call_site": "0x00401A99"
+    },
+    {
+      "name": "FloorTileIndexAtPoint_411160",
+      "address": "0x00411160",
+      "size": 481,
+      "sha256": "7a4acc67e6cdd02ca88b64851abf7f1e57f6a27895e7abb0941a37984db9da18",
+      "purpose": "Resolves the tile definition at a world position using its floor cell and matching overlays.",
+      "direct_call_site": "0x00411B3E"
     },
     {
       "name": "ResolveFloorTileAtPoint_411350",
@@ -1057,6 +1185,94 @@
       "purpose": "Original modifier definition property parser registered for ALLOWED_POSITION. Registration rows at 0058E0D8."
     },
     {
+      "name": "LoadModifierDefinitions_412930",
+      "address": "0x00412930",
+      "size": 429,
+      "sha256": "a40eadcc8eb5256c91282d0c5954a2441b3d92210d9cea1565ab788598462b8e",
+      "purpose": "Loads the weapon, armor and modifier effect definition sections.",
+      "direct_call_site": "0x0041549A"
+    },
+    {
+      "name": "LoadModifierEffectDefinitions_412AE0",
+      "address": "0x00412AE0",
+      "size": 383,
+      "sha256": "49eaffc0ae79293fdf5e28f9da7bf81d8607b0832194de368cec1024d66b1573",
+      "purpose": "Parses modifier effects and registers their definitions for lookup.",
+      "direct_call_site": "0x00412A5E"
+    },
+    {
+      "name": "LoadEquipmentDefinitions_412D40",
+      "address": "0x00412D40",
+      "size": 393,
+      "sha256": "8a94728d47431931e501966dcfa2605ad9d85bdeb8b61546e80e46830fa36c51",
+      "purpose": "Parses the equipment definitions for one section of the modifier archive.",
+      "direct_call_site": "0x004129E0"
+    },
+    {
+      "name": "FreeModifierDefinitions_413060",
+      "address": "0x00413060",
+      "size": 92,
+      "sha256": "5fa30d1f3122e41eed81609ea1b06d25bcea49b13d54c9f8c7052be24f6b76ea",
+      "purpose": "Releases the loaded weapon, armor and effect definition lists.",
+      "direct_call_site": "0x00401A85"
+    },
+    {
+      "name": "FreeWeaponModifierDefinitions_4130C0",
+      "address": "0x004130C0",
+      "size": 62,
+      "sha256": "2220c15ba35e2f795701845edfc1985d2636c868dedfc44d1e1f5b3f0d16fc3e",
+      "purpose": "Unlinks and frees the weapon definition list.",
+      "direct_call_site": "0x00413068"
+    },
+    {
+      "name": "FreeArmorModifierDefinitions_413100",
+      "address": "0x00413100",
+      "size": 62,
+      "sha256": "622b96934d8af14089d4e2c7bbfdd5fd379843d645ff72ba4dd4d125564514f8",
+      "purpose": "Unlinks and frees the armor definition list.",
+      "direct_call_site": "0x00413082"
+    },
+    {
+      "name": "FreeModifierEffects_413140",
+      "address": "0x00413140",
+      "size": 81,
+      "sha256": "907aae37a3b7bd8718501db450b884bc29bd7ccec6e3375ad43f38186f7a46eb",
+      "purpose": "Releases the modifier effect definitions and their owned fields.",
+      "direct_call_site": "0x0041309E"
+    },
+    {
+      "name": "InitEquipmentTypeIndices_4131A0",
+      "address": "0x004131A0",
+      "size": 171,
+      "sha256": "05b2a84531d97edb85a08e91a1ce20a93c2a5c11b0d2a21058b2e55720e6909f",
+      "purpose": "Resolves the original names to object type indices for weapon and armor definitions.",
+      "direct_call_site": "0x0044CC73"
+    },
+    {
+      "name": "ModifierEffectIndexByName_413290",
+      "address": "0x00413290",
+      "size": 111,
+      "sha256": "d33c29990c22997d58b03b2c262c5adee54451b48b8dfb42688b9083f6c5b4c6",
+      "purpose": "Finds the original modifier effect index for the supplied name.",
+      "direct_call_site": "0x004176FD"
+    },
+    {
+      "name": "ModifierEffectByIndex_413330",
+      "address": "0x00413330",
+      "size": 52,
+      "sha256": "6d6e0017655e3ceab9ea807e185803d38e9fc671cf359b6f404a2fa265cc7b7d",
+      "purpose": "Finds a modifier effect record by its numeric index.",
+      "direct_call_site": "0x00417703"
+    },
+    {
+      "name": "NextModifierEffect_4133C0",
+      "address": "0x004133C0",
+      "size": 11,
+      "sha256": "a3360cee71bf9d9b85886280b39b1c59b1d0794dc244dead108315426619a75d",
+      "purpose": "Returns the next record in the modifier effect list.",
+      "direct_call_site": "0x00412ABB"
+    },
+    {
       "name": "itemEnchantmentIcon_413420",
       "address": "0x00413420",
       "size": 91,
@@ -1134,11 +1350,27 @@
       "purpose": "Registers the focus gain and loss pause callbacks and resets the timed co-op pause word."
     },
     {
+      "name": "SetTimedCoopPause_413980",
+      "address": "0x00413980",
+      "size": 45,
+      "sha256": "dfc173c754a1161432dced43dca04ff730bf3cfb12b1ce57cb070c33aa7c6df9",
+      "purpose": "Enters a timed co-op pause and stores its input-tick deadline, or clears the deadline for zero duration.",
+      "direct_call_site": "0x004D20CE"
+    },
+    {
       "name": "IsTimedCoopPauseActive_4139B0",
       "address": "0x004139B0",
       "size": 14,
       "sha256": "9d16810d8841da8f022fe40699fd58fecdf2a60c5bff14be7f7024b5ed6d57bb",
       "purpose": "Tests whether the timed co-op pause word is nonzero."
+    },
+    {
+      "name": "UpdateTimedCoopPause_4139C0",
+      "address": "0x004139C0",
+      "size": 49,
+      "sha256": "756290b86f498e444f004c375e1d9758d83b53f608f8c31e7811658a446d8110",
+      "purpose": "Clears an expired timed pause and resumes when a briefing does not hold the pause.",
+      "direct_call_site": "0x004D2CDD"
     },
     {
       "name": "setCoopPaused_413A00",
@@ -1148,11 +1380,251 @@
       "purpose": "Checks cooperative mode and the timed pause before releasing the gameplay pause flag."
     },
     {
+      "name": "IsGamePaused_413A50",
+      "address": "0x00413A50",
+      "size": 14,
+      "sha256": "bc05f3c6f87df4225d502456424afa4d953bc9d3b4a77012e609dc8b58beed8e",
+      "purpose": "Tests the original game pause flag.",
+      "direct_call_site": "0x0042E78F"
+    },
+    {
+      "name": "PrintNetworkLog_413D30",
+      "address": "0x00413D30",
+      "size": 224,
+      "sha256": "d63c442bdc25c08d0bc4c4b514fd4e334b551c1ebdd092d5be209d7209ebbe57",
+      "purpose": "Formats a network diagnostic message for the original logging and console sources.",
+      "direct_call_site": "0x0041A169"
+    },
+    {
+      "name": "DumpGameLoopMemory_413E30",
+      "address": "0x00413E30",
+      "size": 292,
+      "sha256": "a6ee348b71e64a0313f5276c679360421af9ea1e858b582df6c013c5b91c2090",
+      "purpose": "Reports allocation statistics from the game-loop memory diagnostic.",
+      "direct_call_site": "0x00401866"
+    },
+    {
       "name": "CompareMemDumpCounts_413F60",
       "address": "0x00413F60",
       "size": 17,
       "sha256": "ca248b4257a125be41dae2244d8e357bbbe5118a565e2f3e06242fb5f8399369",
       "purpose": "Returns the difference between the two allocation counts used to sort the memory dump."
+    },
+    {
+      "name": "SightRayOffsetY_414BD0",
+      "address": "0x00414BD0",
+      "size": 115,
+      "sha256": "b06f570a60fbdd3f617d1f6858665fd9d1467e5abac5069d800dbdc544e77e18",
+      "purpose": "Computes the vertical offset used in the sight-ray angle calculation.",
+      "direct_call_site": "0x00414C57"
+    },
+    {
+      "name": "FixedTangent_414C50",
+      "address": "0x00414C50",
+      "size": 60,
+      "sha256": "fc662ac319a1237897225991102851058e203249bc51042d92af81951176bcec",
+      "purpose": "Computes the signed tangent with twelve fractional bits and a limiting value for zero cosine.",
+      "direct_call_site": "0x004965D3"
+    },
+    {
+      "name": "InitFixedTrigTables_414C90",
+      "address": "0x00414C90",
+      "size": 150,
+      "sha256": "570c1405886793cd6ca8f1ed22e25b94c4db281aaf7dcbc0b58f12120c6ed97e",
+      "purpose": "Initializes the original lookup tables for fixed-point trigonometry.",
+      "direct_call_site": "0x00401609"
+    },
+    {
+      "name": "InitializeWeaponTypeTable_4157C0",
+      "address": "0x004157C0",
+      "size": 87,
+      "sha256": "41cc1f9473bc83412819fd469093ae053a3569951dbdd6f0d9fe24dfbcfaf9fe",
+      "purpose": "Resolves the named weapon types against the loaded object definitions.",
+      "direct_call_site": "0x0044CC7D"
+    },
+    {
+      "name": "WeaponInventoryEquipFlags_415820",
+      "address": "0x00415820",
+      "size": 25,
+      "sha256": "3eb3c05f03a7ac1108c15623a9f57ca4f1497f9c097c32fd50bca495d599ed1c",
+      "purpose": "Returns the equip mask for a weapon type in the inventory.",
+      "direct_call_site": "0x004D834D"
+    },
+    {
+      "name": "WeaponTypeIndexForEquipBit_415840",
+      "address": "0x00415840",
+      "size": 53,
+      "sha256": "ed0bccc28ae03ff5e66623a67f480c08798890722bb4fef66744949a9d7cfc8d",
+      "purpose": "Searches the weapon table for the supplied equip bit and returns its index.",
+      "direct_call_site": "0x004536CD"
+    },
+    {
+      "name": "WeaponEquipBitForTypeIndex_415880",
+      "address": "0x00415880",
+      "size": 53,
+      "sha256": "a459b22422d113840f91f9159f52897445116c795cd00defa66d6aaf0703ec1c",
+      "purpose": "Returns the equip bit associated with the numeric weapon type index.",
+      "direct_call_site": "0x00415830"
+    },
+    {
+      "name": "LoadWeaponTitles_4158C0",
+      "address": "0x004158C0",
+      "size": 76,
+      "sha256": "e08973337c86ad1099c4eb53e70c4116dafde2679b159dd8f92511cedb548572",
+      "purpose": "Looks up the localized title of each entry in the weapon type table.",
+      "direct_call_site": "0x0043804C"
+    },
+    {
+      "name": "WeaponEquipBitForThingID_415910",
+      "address": "0x00415910",
+      "size": 74,
+      "sha256": "d72b0780ba5ea894d01f6f55381c1d9546e9b3f14facf5265827d90db87735de",
+      "purpose": "Finds the table entry for the supplied weapon object type and returns its equip bit.",
+      "direct_call_site": "0x00415A35"
+    },
+    {
+      "name": "WeaponEquipBitForTitle_415960",
+      "address": "0x00415960",
+      "size": 74,
+      "sha256": "fc5a9cfd0a94ea7b426b33a12ae0a8055a874a9aa1eec36e1c4f02cf6804a238",
+      "purpose": "Finds the weapon equip bit by its localized title.",
+      "direct_call_site": "0x00415A65"
+    },
+    {
+      "name": "WeaponThingIDForEquipBit_4159B0",
+      "address": "0x004159B0",
+      "size": 53,
+      "sha256": "43247696adc2a789e5a6baeb71dae22c407148024ff6256e33f9fbf8da2f649a",
+      "purpose": "Returns the corresponding weapon object type ID from its equip bit.",
+      "direct_call_site": "0x0057AD73"
+    },
+    {
+      "name": "WeaponTitleForEquipBit_4159F0",
+      "address": "0x004159F0",
+      "size": 53,
+      "sha256": "dca910583cc692568926ff70664ecb66463e257492190c1ac57b4c37df4c49ee",
+      "purpose": "Returns the localized weapon title associated with the supplied equip bit.",
+      "direct_call_site": "0x00439B7D"
+    },
+    {
+      "name": "WeaponTypeByThingID_415A30",
+      "address": "0x00415A30",
+      "size": 43,
+      "sha256": "f72d595f64844200b89bca46a19d34ba4f01db6f88585f2ab843029cdb448630",
+      "purpose": "Finds the weapon table entry associated with the object type ID.",
+      "direct_call_site": "0x00442DAE"
+    },
+    {
+      "name": "WeaponTypeByTitle_415A60",
+      "address": "0x00415A60",
+      "size": 43,
+      "sha256": "174ec64719e76e0ee769ac36c54c108b9d9a2220aa57c950d95924bcad4a0709",
+      "purpose": "Finds the weapon table entry associated with the supplied title.",
+      "direct_call_site": "0x00442D88"
+    },
+    {
+      "name": "InitializeArmorTypeTable_415AB0",
+      "address": "0x00415AB0",
+      "size": 111,
+      "sha256": "dbc0a284ab6686ed3285c05f09fd5a597f7f2b095e0839f070eacb38d8e9a054",
+      "purpose": "Resolves the named armor types against the loaded object definitions.",
+      "direct_call_site": "0x0044CC78"
+    },
+    {
+      "name": "ArmorDisplayName_415B60",
+      "address": "0x00415B60",
+      "size": 103,
+      "sha256": "de7f5b6580ed0b82999033bd94ed99d2d8c3f2494942a20485f49f6307510e8a",
+      "purpose": "Selects the armor display name from the object and armor type table.",
+      "direct_call_site": "0x0054E425"
+    },
+    {
+      "name": "ArmorInventoryEquipFlags_415C70",
+      "address": "0x00415C70",
+      "size": 31,
+      "sha256": "a98ab48d600e312eeb23a660edf1c5e28ec261ea4ff534c6043f4169cada6545",
+      "purpose": "Returns the equip mask for an armor object in the inventory.",
+      "direct_call_site": "0x004D8421"
+    },
+    {
+      "name": "ArmorTableIndexForObject_415C90",
+      "address": "0x00415C90",
+      "size": 53,
+      "sha256": "5b499445342d3b6800532b12cd0ea271a1086ddd70e57af6d3aa5b1298900221",
+      "purpose": "Finds the armor table index for the object's type.",
+      "direct_call_site": "0x00415C75"
+    },
+    {
+      "name": "ArmorTypeIndexForEquipBit_415CD0",
+      "address": "0x00415CD0",
+      "size": 53,
+      "sha256": "ecc16253bf2a9f11a3fa795437a69305e7bbe59f9662365fdaf2fe4225a38128",
+      "purpose": "Searches the armor table for the supplied equip bit and returns its index.",
+      "direct_call_site": "0x00453721"
+    },
+    {
+      "name": "ArmorEquipBitForTypeIndex_415D10",
+      "address": "0x00415D10",
+      "size": 53,
+      "sha256": "858ade9d543fed3e363c9709e64cba74eb87bace66f4d1acbd9b58fa61cee298",
+      "purpose": "Returns the equip bit associated with the numeric armor type index.",
+      "direct_call_site": "0x004D6DBF"
+    },
+    {
+      "name": "LoadArmorTitles_415D50",
+      "address": "0x00415D50",
+      "size": 76,
+      "sha256": "5dc52eb4b0f6605edae989672d2d5afcebdfda818bb630a1c88b944cf71f20df",
+      "purpose": "Looks up the localized title of each entry in the armor type table.",
+      "direct_call_site": "0x00438051"
+    },
+    {
+      "name": "ArmorEquipBitForTitle_415DA0",
+      "address": "0x00415DA0",
+      "size": 74,
+      "sha256": "07711782814b609db469ff26b3f48911d15af9a7ae931e048d14359eb2269acc",
+      "purpose": "Finds the armor equip bit by its localized title.",
+      "direct_call_site": "0x00415EF5"
+    },
+    {
+      "name": "ArmorEquipBitForThingID_415DF0",
+      "address": "0x00415DF0",
+      "size": 74,
+      "sha256": "dcdb7b0c71b593c88ba65c75985233483f7038b997d09bde9244b306d8605e1c",
+      "purpose": "Finds the table entry for the supplied armor object type and returns its equip bit.",
+      "direct_call_site": "0x00415EC5"
+    },
+    {
+      "name": "ArmorThingIDForEquipBit_415E40",
+      "address": "0x00415E40",
+      "size": 53,
+      "sha256": "970f795272bfe538850a72d3061b067eadb034145cf9948bd99bb1e08bfd65ba",
+      "purpose": "Returns the corresponding armor object type ID from its equip bit.",
+      "direct_call_site": "0x0057AD11"
+    },
+    {
+      "name": "ArmorTitleForEquipBit_415E80",
+      "address": "0x00415E80",
+      "size": 53,
+      "sha256": "dcfc5bc5cb6073e211a3d4ca6af62bdc175925410106577637e2e6fb6e58d906",
+      "purpose": "Returns the localized armor title associated with the supplied equip bit.",
+      "direct_call_site": "0x00439C56"
+    },
+    {
+      "name": "ArmorTypeByThingID_415EC0",
+      "address": "0x00415EC0",
+      "size": 43,
+      "sha256": "4fe4c30a002d17629d1060bf5caeda7b859075b97587b5a56faf98a384c1214e",
+      "purpose": "Finds the armor table entry associated with the object type ID.",
+      "direct_call_site": "0x00442F3E"
+    },
+    {
+      "name": "ArmorTypeByTitle_415EF0",
+      "address": "0x00415EF0",
+      "size": 43,
+      "sha256": "b2f27e48101283edb780cfdc5d6d7fb31d046e634add43a2bfb3ed11b7eb75d9",
+      "purpose": "Finds the armor table entry associated with the supplied title.",
+      "direct_call_site": "0x00442F18"
     },
     {
       "name": "writeReplayLogicIndex_415F30",
@@ -1218,6 +1690,38 @@
       "purpose": "the exact six NOP bytes separating the other-stream random-float routine from the network-error lookup at 004160D0"
     },
     {
+      "name": "MarkLegacyInputSlotFrame_4160D0",
+      "address": "0x004160D0",
+      "size": 27,
+      "sha256": "663ea72fbed8cb2538254be8052a07991fed532950dcc714267bc22055a6e234",
+      "purpose": "Stores the latest input frame in the supplied legacy input slot.",
+      "direct_call_site": "0x0045D9EE"
+    },
+    {
+      "name": "LegacyInputSlotElapsed_4160F0",
+      "address": "0x004160F0",
+      "size": 45,
+      "sha256": "7c8eb4d89a8f82ae0ed259eae91cc1e3b495925f260dbc2f3ee113de2ca769a9",
+      "purpose": "Tests the elapsed input interval against the stored frame of a slot.",
+      "direct_call_site": "0x004605B4"
+    },
+    {
+      "name": "LegacyInputSlotFrameDiffers_416120",
+      "address": "0x00416120",
+      "size": 37,
+      "sha256": "50f3e4797e9678780aad98353a6e8c61f53d6f5c845e1d95a31bd54eb76c33d5",
+      "purpose": "Checks whether the stored input slot frame differs from the current frame.",
+      "direct_call_site": "0x00472091"
+    },
+    {
+      "name": "SetLegacyInputSlotFrame_416150",
+      "address": "0x00416150",
+      "size": 25,
+      "sha256": "7d807133733c5559f1486fcd50c4812ae311edda194e2429d77c46e55bee5a54",
+      "purpose": "Writes the supplied value to the indexed input slot.",
+      "direct_call_site": "0x00446270"
+    },
+    {
       "name": "clear_legacy_input_slot_frame_416170",
       "address": "0x00416170",
       "size": 25,
@@ -1225,11 +1729,35 @@
       "purpose": "Clears one frame slot below index 24. The next-round path supplies slot 12. PE32 offset 0x16170."
     },
     {
+      "name": "ClearLegacyInputSlotFrames_416190",
+      "address": "0x00416190",
+      "size": 17,
+      "sha256": "f4f2e830f87d522227e49dde597204182bd3c4472ec2bbfb5ef03fd5c99f86e8",
+      "purpose": "Clears the stored frame values for all legacy input slots.",
+      "direct_call_site": "0x0040153C"
+    },
+    {
       "name": "refreshGameSettings_4161E0",
       "address": "0x004161E0",
       "size": 771,
       "sha256": "19ca596f3fdd2f8818ddbaee9a569d3d6a37fd90b07dda1c2783da39fb5cb7c1",
       "purpose": "Updates the server listing settings record. Mode arguments are zero-extended words, the score limit is compared as a word, and only a host copies changed weapon allowance bytes. Returns the full pending-change word. PE32 file offset 0x0161E0."
+    },
+    {
+      "name": "ClearGameSettingsDirty_4164F0",
+      "address": "0x004164F0",
+      "size": 11,
+      "sha256": "edf768fd9a738d4c8c15baa8179276fdeebf33ce84012bf3595ae389a074f03a",
+      "purpose": "Clears the published game settings change word.",
+      "direct_call_site": "0x00416708"
+    },
+    {
+      "name": "ResetServerSettingsDefaults_416500",
+      "address": "0x00416500",
+      "size": 117,
+      "sha256": "18ce6de7e9d64ac577b4796cbc81dc580ed9fbdc9189e052c42450d9546746b6",
+      "purpose": "Restores the server settings record's original defaults.",
+      "direct_call_site": "0x00401514"
     },
     {
       "name": "clearPublishedServerRecord_41650F",
@@ -1272,6 +1800,30 @@
       "size": 29,
       "sha256": "d4113d0e2d46ec8da26db886e1ad9e118788fffd10ac548527c6dc267a94d71a",
       "purpose": "Stores all 32 index bits before computing the selected settings record."
+    },
+    {
+      "name": "CopyGameSettingsRecord_4165F0",
+      "address": "0x004165F0",
+      "size": 60,
+      "sha256": "9ae175ceb32a76223d6c20ba5b31f00e45fe9d5d40e9f779f134b4d17064e3b8",
+      "purpose": "Copies the source game settings record into the selected destination slot and returns its index.",
+      "direct_call_site": "0x00458A59"
+    },
+    {
+      "name": "ServerAccessFlagsAddress_416630",
+      "address": "0x00416630",
+      "size": 6,
+      "sha256": "b48434d4bfdfff3d176e722614c2221f81a37ff856f4a6df44cf8274646c0bdb",
+      "purpose": "Returns the address of the server record's access flags.",
+      "direct_call_site": "0x004166B1"
+    },
+    {
+      "name": "PublishUpdatedWOLRules_416690",
+      "address": "0x00416690",
+      "size": 132,
+      "sha256": "5cd0d6f98c02b152b43099e9dfc6460be2e7a4d5728c4f01b35f7b7b0f1fa767",
+      "purpose": "Builds the published Westwood Online rules from live game settings and submits them in online mode.",
+      "direct_call_site": "0x0043E42E"
     },
     {
       "name": "copyUpdatedPublishedWOLRules_4166B8",

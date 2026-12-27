@@ -23,6 +23,7 @@ type codeRecord struct {
 	Size                 uint32   `json:"size"`
 	SHA256               string   `json:"sha256"`
 	Purpose              string   `json:"purpose"`
+	DirectCallSite       string   `json:"direct_call_site,omitempty"`
 	ExecutableSection    bool     `json:"executable_section,omitempty"`
 	CallbackTableStride  uint32   `json:"callback_table_stride,omitempty"`
 	CallbackTableOffsets []uint32 `json:"callback_table_offsets,omitempty"`
@@ -41,11 +42,12 @@ type codeManifest struct {
 }
 
 type codeVerification struct {
-	OracleID        string
-	CodeRanges      int
-	DataRanges      int
-	CallbackTables  int
-	CallbackEntries int
+	OracleID          string
+	CodeRanges        int
+	DataRanges        int
+	DirectCallEntries int
+	CallbackTables    int
+	CallbackEntries   int
 }
 
 func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerification, error) {
@@ -104,6 +106,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 	}
 
 	functionStarts := make(map[uint64]struct{}, len(m.Functions))
+	directCallStarts := make(map[uint64]struct{})
 	for _, rec := range m.Functions {
 		va, _ := parseCodeAddress(rec.Address)
 		data, section, err := readCodeRange(f, va, rec.Size)
@@ -113,6 +116,13 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		got := sha256.Sum256(data)
 		if hex.EncodeToString(got[:]) != rec.SHA256 {
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
+		}
+		if rec.DirectCallSite != "" {
+			site, _ := parseCodeAddress(rec.DirectCallSite)
+			if err := verifyDirectCall(f, site, va); err != nil {
+				return nil, fmt.Errorf("%s at %s, call site %s: %w", rec.Name, rec.Address, rec.DirectCallSite, err)
+			}
+			directCallStarts[va] = struct{}{}
 		}
 		functionStarts[va] = struct{}{}
 	}
@@ -139,12 +149,34 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		}
 	}
 	return &codeVerification{
-		OracleID:        m.OracleID,
-		CodeRanges:      len(m.Functions),
-		DataRanges:      len(m.Data),
-		CallbackTables:  callbackTables,
-		CallbackEntries: len(callbackStarts),
+		OracleID:          m.OracleID,
+		CodeRanges:        len(m.Functions),
+		DataRanges:        len(m.Data),
+		DirectCallEntries: len(directCallStarts),
+		CallbackTables:    callbackTables,
+		CallbackEntries:   len(callbackStarts),
 	}, nil
+}
+
+// verifyDirectCall confirms the declared PE32 E8 rel32 instruction and target.
+func verifyDirectCall(f *pe.File, site, entry uint64) error {
+	const instructionSize = 5
+	code, _, err := readCodeRange(f, site, instructionSize)
+	if err != nil {
+		return err
+	}
+	if code[0] != 0xe8 {
+		return errors.New("expected a direct CALL rel32 opcode")
+	}
+	next := uint32(site) + instructionSize
+	target := next + binary.LittleEndian.Uint32(code[1:])
+	if target == next {
+		return errors.New("direct CALL targets its following instruction")
+	}
+	if uint64(target) != entry {
+		return fmt.Errorf("direct CALL targets 0x%08X, want 0x%08X", target, entry)
+	}
+	return nil
 }
 
 // verifyCallbackTable reads the original PE32 name and callback pointers.
@@ -264,6 +296,18 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 		end := va + uint64(rec.Size)
 		if end < va {
 			return fmt.Errorf("%s range overflow for %q", kind, rec.Name)
+		}
+		if rec.DirectCallSite != "" {
+			if kind != "function" {
+				return fmt.Errorf("direct_call_site is only valid for function records: %q", rec.Name)
+			}
+			site, err := parseCodeAddress(rec.DirectCallSite)
+			if err != nil {
+				return fmt.Errorf("invalid direct call site for %q: %w", rec.Name, err)
+			}
+			if site < base {
+				return fmt.Errorf("direct call site for %q precedes image base", rec.Name)
+			}
 		}
 		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 {
 			if kind != "data" || rec.ExecutableSection {

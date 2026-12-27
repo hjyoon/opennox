@@ -115,6 +115,9 @@ func run(args []string, stdout io.Writer) error {
 			return err
 		}
 		fmt.Fprintf(stdout, "verified %s: %d GAME.EXE code ranges, %d data ranges\n", result.OracleID, result.CodeRanges, result.DataRanges)
+		if result.DirectCallEntries != 0 {
+			fmt.Fprintf(stdout, "verified %d distinct function starts by original direct calls\n", result.DirectCallEntries)
+		}
 		if result.CallbackTables != 0 {
 			fmt.Fprintf(stdout, "verified %d distinct callback starts in %d original registration tables\n", result.CallbackEntries, result.CallbackTables)
 		}

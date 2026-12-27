@@ -510,6 +510,12 @@ func (s *serverTeams) GetOrCreate(id TeamID) *Team {
 }
 
 func (s *serverTeams) Create(id TeamID) *Team {
+	return s.CreateWithGameFlags(id, noxflags.GetGame)
+}
+
+// CreateWithGameFlags reads the match mode after notifying team observers, as
+// GAME.EXE does at 00418769.
+func (s *serverTeams) CreateWithGameFlags(id TeamID, readFlags func() noxflags.GameFlag) *Team {
 	if s.Count() >= s.Max() {
 		text := s.server.Strings().GetStringInFile("teamexceed", "team.c")
 		s.server.Print(console.ColorRed, text)
@@ -518,7 +524,7 @@ func (s *serverTeams) Create(id TeamID) *Team {
 	t := s.create(id)
 	s.ActiveCnt++
 	s.HookCreateOrRemove()
-	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
+	if !readFlags().Has(noxflags.GameModeCoopTeam) {
 		text := s.server.Strings().GetStringInFile("teamcreate", "team.c")
 		s.server.Print(console.ColorRed, text)
 	}

@@ -30,12 +30,12 @@ func sub_418830(team *nox_team_t, privateTeamID C.int) {
 
 //export sub_4189D0
 func sub_4189D0() *nox_team_t {
-	return (*nox_team_t)(teamWithFewestPlayers4189D0().C())
+	return (*nox_team_t)(teamWithFewestPlayers4189D0(GetServer().S()).C())
 }
 
 //export sub_418A10
 func sub_418A10() *nox_team_t {
-	return (*nox_team_t)(teamWithoutPrivateID_418A10().C())
+	return (*nox_team_t)(teamWithoutPrivateID_418A10(GetServer().S()).C())
 }
 
 //export sub_418A40

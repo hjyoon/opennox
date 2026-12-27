@@ -15841,6 +15841,13 @@
       "purpose": "the exact six NOP bytes separating simple-object reporting from player team assignment at 004DF3C0"
     },
     {
+      "name": "assignPlayerTeam_4DF3C0",
+      "address": "0x004DF3C0",
+      "size": 394,
+      "sha256": "509e4ad140d1c0e0b79cc2b2f0b1443767decfbca4341cb5beee14d8bded13bc",
+      "purpose": "Select the least populated public team or the player's registered team, enforcing the settings and objective flag limits before publishing a new registration and attaching or transferring the player. Includes both existing and new private-team branches and excludes the following alignment bytes."
+    },
+    {
       "name": "flushImportantMessagesInUpdate_4DF751",
       "address": "0x004DF751",
       "size": 65,

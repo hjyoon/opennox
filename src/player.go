@@ -379,7 +379,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 				s.PlayerGoObserver(pl, false, true)
 			}
 		} else if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-			legacy.AssignPlayerTeam_4DF3C0(pl)
+			legacy.AssignPlayerTeamInWorld_4DF3C0(s.Server, pl)
 		}
 	} else if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.PlayerGoObserver(pl, true, true)

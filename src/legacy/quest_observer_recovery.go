@@ -29,7 +29,7 @@ func RecoverQuestObservers_4D7150() {
 	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 		update := (*server.PlayerUpdateData)(unit.UpdateData)
 		if player := questObserverReadyPlayer4D7150(update); player != nil {
-			AssignPlayerTeam_4DF3C0(player)
+			AssignPlayerTeamInWorld_4DF3C0(world, player)
 			// 004D71B9 reads the player from the same update record after team assignment.
 			LeaveObserverMode_4E6AA0(update.Player)
 			Nox_xxx_playerCameraUnlock_4E6040(unit)

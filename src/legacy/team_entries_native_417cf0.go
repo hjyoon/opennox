@@ -68,6 +68,20 @@ func registeredTeamCount_417DE0() byte {
 	return countRegisteredTeams_417DE0(rt.FirstTeam, rt.NextTeam)
 }
 
+func mapFlagObjectCountInWorld_417DC0(world *server.Server) int32 {
+	if usesSharedMapState(world) {
+		return mapFlagObjectCount_417DC0()
+	}
+	return int32(*flagObjectCountInWorld_654D58(world))
+}
+
+func registeredTeamCountInWorld_417DE0(world *server.Server) byte {
+	if usesSharedMapState(world) {
+		return registeredTeamCount_417DE0()
+	}
+	return countRegisteredTeams_417DE0(world.Teams.First, world.Teams.Next)
+}
+
 func countRegisteredTeams_417DE0(first func() *server.Team, next func(*server.Team) *server.Team) byte {
 	var count byte
 	for team := first(); team != nil; team = next(team) {
@@ -152,4 +166,18 @@ func sendTeamDescriptor_4184D0(team *server.Team) {
 	packet := unsafe.Slice((*byte)(allocation), size)
 	writeTeamDescriptor(packet, header, team)
 	rt.Send(allocation, size)
+}
+
+func sendTeamDescriptorInWorld_4184D0(world *server.Server, team *server.Team) {
+	if usesSharedMapState(world) {
+		sendTeamDescriptor_4184D0(team)
+		return
+	}
+	header, size := teamDescriptorHeader(team, func() bool {
+		return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam)
+	})
+	var storage [teamDescriptorHeaderSize + 2*255]byte
+	packet := storage[:size]
+	writeTeamDescriptor(packet, header, team)
+	world.QueueSequencedImportantPacket_4E5390(server.ImportantExcludeRecipient|server.HostPlayerIndex, packet, nil, 1)
 }

@@ -58,8 +58,7 @@ func ToggleChatTeamFlagsInWorld_418690(world *server.Server, on int) {
 	}
 }
 
-func teamWithFewestPlayers4189D0() *server.Team {
-	world := GetServer().S()
+func teamWithFewestPlayers4189D0(world *server.Server) *server.Team {
 	minimum := 32
 	var selected *server.Team
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
@@ -72,27 +71,42 @@ func teamWithFewestPlayers4189D0() *server.Team {
 	return selected
 }
 
-func teamWithoutPrivateID_418A10() *server.Team {
-	world := GetServer().S()
+func teamWithoutPrivateID_418A10(world *server.Server) *server.Team {
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
 		if team.PrivateTeamID() == 0 {
 			return team
 		}
 	}
-	return world.Teams.Create(0)
+	if usesSharedMapState(world) {
+		return world.Teams.Create(0)
+	}
+	return world.Teams.CreateWithGameFlags(0, func() noxflags.GameFlag {
+		return world.GameFlags.Flags_5D53A4
+	})
 }
 
 func AssignPlayerTeam_4DF3C0(player *server.Player) {
+	AssignPlayerTeamInWorld_4DF3C0(nil, player)
+}
+
+// AssignPlayerTeamInWorld_4DF3C0 assigns a public or registered team in the
+// match that owns the player. The ABI entry uses the active match.
+func AssignPlayerTeamInWorld_4DF3C0(world *server.Server, player *server.Player) {
 	if player == nil || player.PlayerUnit == nil {
 		return
 	}
 	unit := player.PlayerUnit
-	world := GetServer().S()
-	settings := PublishedServerSettings_416640()
-	if privateChatTeamsEnabled_40A740() == 0 && !noxflags.HasGame(noxflags.GameClanLadder) {
+	if world == nil {
+		world = GetServer().S()
+	}
+	settings := world.PublishedSettings_62F0D0()
+	if usesSharedMapState(world) {
+		settings = PublishedServerSettings_416640()
+	}
+	if !PrivateChatTeamsEnabledInWorld_40A740(world) && !GameFlagsInWorld_40A5B0(world).Has(noxflags.GameClanLadder) {
 		if world.Teams.Count() != 0 {
-			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {
-				Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 1)
+			if team := teamWithFewestPlayers4189D0(world); team != nil && !unit.TeamVal.Has() {
+				CreateTeamAtInWorld_4191D0(world, team.ID(), &unit.TeamVal, 1, unit.NetCode, 1)
 			}
 		}
 		return
@@ -105,26 +119,27 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 	if team == nil {
 		maximum := settings.PrivateTeamLimit
 		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
-		if noxflags.HasGame(objective) ||
-			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
+		if GameFlagsInWorld_40A5B0(world).Has(objective) ||
+			GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeKOTR) && GameplayFlagsInWorld_417D90(world).Has(noxflags.GameplayUseTeams) {
 			maximum = min(maximum, 2)
 		}
-		if registeredTeamCount_417DE0() >= maximum ||
-			noxflags.HasGame(objective) && int32(registeredTeamCount_417DE0()) >= mapFlagObjectCount_417DC0() {
+		if registeredTeamCountInWorld_417DE0(world) >= maximum ||
+			GameFlagsInWorld_40A5B0(world).Has(objective) &&
+				int32(registeredTeamCountInWorld_417DE0(world)) >= mapFlagObjectCountInWorld_417DC0(world) {
 			return
 		}
-		record := teamWithoutPrivateID_418A10()
+		record := teamWithoutPrivateID_418A10(world)
 		if record == nil {
 			return
 		}
 		record.SetNameUTF16(&player.PrivateTeamName[0], 0)
 		record.SetPrivateTeamID(uint32(player.PrivateTeamID))
 		team = record
-		sendTeamDescriptor_4184D0(team)
+		sendTeamDescriptorInWorld_4184D0(world, team)
 	}
 	if unit.TeamVal.Has() {
-		ChangeTeamMembership_4196D0(unit.TeamVal.C(), team.C(), int(unit.NetCode), 0)
+		ChangeTeamMembershipInWorld_4196D0(world, &unit.TeamVal, team, unit.NetCode, 0)
 	} else {
-		Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 0)
+		CreateTeamAtInWorld_4191D0(world, team.ID(), &unit.TeamVal, 1, unit.NetCode, 0)
 	}
 }

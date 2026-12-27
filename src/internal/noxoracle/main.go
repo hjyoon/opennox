@@ -121,6 +121,9 @@ func run(args []string, stdout io.Writer) error {
 		if result.CallbackTables != 0 {
 			fmt.Fprintf(stdout, "verified %d distinct callback starts in %d original registration tables\n", result.CallbackEntries, result.CallbackTables)
 		}
+		if result.WindowCallbackEntries != 0 {
+			fmt.Fprintf(stdout, "verified %d distinct callback starts by original window registrations\n", result.WindowCallbackEntries)
+		}
 		return nil
 
 	default:

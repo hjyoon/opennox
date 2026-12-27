@@ -232,7 +232,7 @@ func quickbarTrapNeedsTarget() bool {
 	return false
 }
 
-func handleQuickbarFrame(event int) int32 {
+func handleQuickbarFrameEvent_45F8D0(event int) int32 {
 	if event != 8 && event != 12 && event != 16 {
 		return 1
 	}

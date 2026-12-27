@@ -92,17 +92,17 @@ func sub_4A6C90() C.int { return C.int(colorSelectionDoneOut()) }
 
 //export sub_4A6D20
 func sub_4A6D20(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawColorSelectionSwatch(asWindow(win), asWindowData(draw)))
+	return C.int(drawColorSelectionSwatch_4A6D20(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A6DC0
 func sub_4A6DC0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawColorSelectionModel(asWindow(win), asWindowData(draw)))
+	return C.int(drawColorSelectionModel_4A6DC0(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A7270
 func sub_4A7270(win *C.nox_window, event C.int, packedMousePos, _ C.uintptr_t) C.int {
-	return C.int(handleColorPalettePress_4A7270(asWindow(win), int(event), uintptr(packedMousePos), 0))
+	return C.int(handleColorPaletteOutsidePress_4A7270(asWindow(win), int(event), uintptr(packedMousePos), 0))
 }
 
 //export sub_4A72D0

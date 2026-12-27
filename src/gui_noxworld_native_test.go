@@ -81,7 +81,7 @@ func TestNoxWorldAndWestwoodListInputMatchesOriginal438EF0(t *testing.T) {
 				st := &noxWorldNativeState{root: owner, list: list}
 				list.SetInputProc(st.listInput)
 			} else {
-				list.SetInputProc(westwoodLobbyListInput)
+				list.SetInputProc(handleWestwoodLobbyListInput_447BF0)
 			}
 			(*gui.ScrollListBoxData)(list.WidgetData).MultiSelect = tc.MultiSelect
 			got := gui.EventRespInt(list.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyDown, Pressed: true}))

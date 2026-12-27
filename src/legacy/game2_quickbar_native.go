@@ -285,7 +285,7 @@ func sub_45F890() C.int {
 
 //export nox_xxx_quickbar_45F8D0
 func nox_xxx_quickbar_45F8D0(unused1 *C.nox_window, event C.int, unused2 C.uintptr_t, unused3 C.uintptr_t) C.int {
-	return C.int(handleQuickbarFrame(int(event)))
+	return C.int(handleQuickbarFrameEvent_45F8D0(int(event)))
 }
 
 //export sub_45F8F0

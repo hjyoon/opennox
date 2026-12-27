@@ -424,7 +424,7 @@ func showColorSelectionPalette(x, y int32) int32 {
 	return 0
 }
 
-func handleColorPalettePress_4A7270(win *gui.Window, event int, packedMousePos, _ uintptr) uintptr {
+func handleColorPaletteOutsidePress_4A7270(win *gui.Window, event int, packedMousePos, _ uintptr) uintptr {
 	if event != 5 {
 		return 0
 	}
@@ -443,7 +443,7 @@ func packColorSelectionRGB(win *gui.Window) uint32 {
 	return noxcolor.RGB5551Color(rgb[0], rgb[1], rgb[2]).Color32()
 }
 
-func drawColorSelectionSwatch(win *gui.Window, _ *gui.WindowData) int {
+func drawColorSelectionSwatch_4A6D20(win *gui.Window, _ *gui.WindowData) int {
 	r := GetClient().R2()
 	p, size := win.GlobalPos(), win.Size()
 	packed := packColorSelectionRGB(win)
@@ -452,7 +452,7 @@ func drawColorSelectionSwatch(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
+func drawColorSelectionModel_4A6DC0(win *gui.Window, _ *gui.WindowData) int {
 	r := GetClient().R2()
 	data := r.Data()
 	pos := win.GlobalPos()

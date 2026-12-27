@@ -174,7 +174,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	westwoodScrollbar(root, root.ChildByID(westwoodLobbyUsers), 1924, 1925, 1923)
 	gui.SetScrollListBoxTextMode(root.ChildByID(1907))
 	for _, id := range []uint{1908, westwoodLobbyUsers} {
-		root.ChildByID(id).SetInputProc(westwoodLobbyListInput)
+		root.ChildByID(id).SetInputProc(handleWestwoodLobbyListInput_447BF0)
 	}
 	root.ChildByID(westwoodLobbyFind).SetEnabled(st.chat != nil)
 	root.ChildByID(westwoodLobbyOpts).SetEnabled(st.chat != nil)
@@ -194,7 +194,7 @@ func (st *westwoodLobbyScreen) show() bool {
 	return true
 }
 
-func westwoodLobbyListInput(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleWestwoodLobbyListInput_447BF0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	code := ev.EventCode()
 	if code != int(input.NOX_MOUSE_WHEEL_UP) && code != int(input.NOX_MOUSE_WHEEL_DOWN) {
 		return gui.ScrollListBoxProc(win, ev)

@@ -18,15 +18,21 @@ import (
 const codeManifestSchema = "opennox-game-exe-code-v2"
 
 type codeRecord struct {
-	Name                 string   `json:"name"`
-	Address              string   `json:"address"`
-	Size                 uint32   `json:"size"`
-	SHA256               string   `json:"sha256"`
-	Purpose              string   `json:"purpose"`
-	DirectCallSite       string   `json:"direct_call_site,omitempty"`
-	ExecutableSection    bool     `json:"executable_section,omitempty"`
-	CallbackTableStride  uint32   `json:"callback_table_stride,omitempty"`
-	CallbackTableOffsets []uint32 `json:"callback_table_offsets,omitempty"`
+	Name                       string                      `json:"name"`
+	Address                    string                      `json:"address"`
+	Size                       uint32                      `json:"size"`
+	SHA256                     string                      `json:"sha256"`
+	Purpose                    string                      `json:"purpose"`
+	DirectCallSite             string                      `json:"direct_call_site,omitempty"`
+	WindowCallbackRegistration *windowCallbackRegistration `json:"window_callback_registration,omitempty"`
+	ExecutableSection          bool                        `json:"executable_section,omitempty"`
+	CallbackTableStride        uint32                      `json:"callback_table_stride,omitempty"`
+	CallbackTableOffsets       []uint32                    `json:"callback_table_offsets,omitempty"`
+}
+
+type windowCallbackRegistration struct {
+	PushSite string `json:"push_site"`
+	CallSite string `json:"call_site"`
 }
 
 type codeManifest struct {
@@ -42,12 +48,13 @@ type codeManifest struct {
 }
 
 type codeVerification struct {
-	OracleID          string
-	CodeRanges        int
-	DataRanges        int
-	DirectCallEntries int
-	CallbackTables    int
-	CallbackEntries   int
+	OracleID              string
+	CodeRanges            int
+	DataRanges            int
+	DirectCallEntries     int
+	CallbackTables        int
+	CallbackEntries       int
+	WindowCallbackEntries int
 }
 
 func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerification, error) {
@@ -107,6 +114,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 
 	functionStarts := make(map[uint64]struct{}, len(m.Functions))
 	directCallStarts := make(map[uint64]struct{})
+	windowCallbackStarts := make(map[uint64]struct{})
 	for _, rec := range m.Functions {
 		va, _ := parseCodeAddress(rec.Address)
 		data, section, err := readCodeRange(f, va, rec.Size)
@@ -123,6 +131,14 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 				return nil, fmt.Errorf("%s at %s, call site %s: %w", rec.Name, rec.Address, rec.DirectCallSite, err)
 			}
 			directCallStarts[va] = struct{}{}
+		}
+		if registration := rec.WindowCallbackRegistration; registration != nil {
+			push, _ := parseCodeAddress(registration.PushSite)
+			call, _ := parseCodeAddress(registration.CallSite)
+			if err := verifyWindowCallbackRegistration(f, push, call, va); err != nil {
+				return nil, fmt.Errorf("%s at %s, window registration at %s: %w", rec.Name, rec.Address, registration.CallSite, err)
+			}
+			windowCallbackStarts[va] = struct{}{}
 		}
 		functionStarts[va] = struct{}{}
 	}
@@ -149,32 +165,94 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		}
 	}
 	return &codeVerification{
-		OracleID:          m.OracleID,
-		CodeRanges:        len(m.Functions),
-		DataRanges:        len(m.Data),
-		DirectCallEntries: len(directCallStarts),
-		CallbackTables:    callbackTables,
-		CallbackEntries:   len(callbackStarts),
+		OracleID:              m.OracleID,
+		CodeRanges:            len(m.Functions),
+		DataRanges:            len(m.Data),
+		DirectCallEntries:     len(directCallStarts),
+		CallbackTables:        callbackTables,
+		CallbackEntries:       len(callbackStarts),
+		WindowCallbackEntries: len(windowCallbackStarts),
 	}, nil
 }
 
 // verifyDirectCall confirms the declared PE32 E8 rel32 instruction and target.
 func verifyDirectCall(f *pe.File, site, entry uint64) error {
-	const instructionSize = 5
-	code, _, err := readCodeRange(f, site, instructionSize)
+	target, err := readDirectCallTarget(f, site)
 	if err != nil {
 		return err
 	}
+	if target != entry {
+		return fmt.Errorf("direct CALL targets 0x%08X, want 0x%08X", target, entry)
+	}
+	return nil
+}
+
+func readDirectCallTarget(f *pe.File, site uint64) (uint64, error) {
+	const instructionSize = 5
+	code, _, err := readCodeRange(f, site, instructionSize)
+	if err != nil {
+		return 0, err
+	}
 	if code[0] != 0xe8 {
-		return errors.New("expected a direct CALL rel32 opcode")
+		return 0, errors.New("expected a direct CALL rel32 opcode")
 	}
 	next := uint32(site) + instructionSize
 	target := next + binary.LittleEndian.Uint32(code[1:])
 	if target == next {
-		return errors.New("direct CALL targets its following instruction")
+		return 0, errors.New("direct CALL targets its following instruction")
 	}
-	if uint64(target) != entry {
-		return fmt.Errorf("direct CALL targets 0x%08X, want 0x%08X", target, entry)
+	return uint64(target), nil
+}
+
+func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) error {
+	// Each original setter takes a window followed by one or three callbacks.
+	// The supported PUSH instructions occupy at most five bytes each.
+	if call <= push || call-push < 6 || call-push > 4*5 {
+		return errors.New("invalid window callback argument span")
+	}
+	setter, err := readDirectCallTarget(f, call)
+	if err != nil {
+		return err
+	}
+	var callbackSlots int
+	switch setter {
+	case 0x0046B070, 0x0046B2C0, 0x0046B300, 0x0046B340:
+		callbackSlots = 1
+	case 0x0046B430:
+		callbackSlots = 3
+	default:
+		return fmt.Errorf("CALL to 0x%08X is outside the original window callback setters", setter)
+	}
+	args, _, err := readCodeRange(f, push, uint32(call-push))
+	if err != nil {
+		return err
+	}
+	if args[0] != 0x68 {
+		return errors.New("expected a PUSH imm32 operand for the window callback")
+	}
+	if target := uint64(binary.LittleEndian.Uint32(args[1:5])); target != entry {
+		return fmt.Errorf("window callback PUSH targets 0x%08X, want 0x%08X", target, entry)
+	}
+	// Count consecutive argument pushes from the callback pointer to the call.
+	// Right-to-left stack order puts the window pointer last.
+	slot := 0
+	for tail := args[5:]; len(tail) != 0; slot++ {
+		var size int
+		switch op := tail[0]; {
+		case op >= 0x50 && op <= 0x57:
+			size = 1
+		case op == 0x6a:
+			size = 2
+		case op == 0x68:
+			size = 5
+		}
+		if size == 0 || size > len(tail) {
+			return errors.New("expected consecutive PUSH arguments before the window callback setter")
+		}
+		tail = tail[size:]
+	}
+	if slot < 1 || slot > callbackSlots {
+		return fmt.Errorf("argument at stack position %d is outside the window callback slots", slot+1)
 	}
 	return nil
 }
@@ -307,6 +385,20 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 			}
 			if site < base {
 				return fmt.Errorf("direct call site for %q precedes image base", rec.Name)
+			}
+		}
+		if registration := rec.WindowCallbackRegistration; registration != nil {
+			if kind != "function" {
+				return fmt.Errorf("window_callback_registration is only valid for function records: %q", rec.Name)
+			}
+			for _, address := range []string{registration.PushSite, registration.CallSite} {
+				site, err := parseCodeAddress(address)
+				if err != nil {
+					return fmt.Errorf("invalid window callback site for %q: %w", rec.Name, err)
+				}
+				if site < base {
+					return fmt.Errorf("window callback site for %q precedes image base", rec.Name)
+				}
 			}
 		}
 		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 {

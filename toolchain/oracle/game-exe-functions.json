@@ -8270,6 +8270,28 @@
       "direct_call_site": "0x00445A6F"
     },
     {
+      "name": "ConsumeEscapeMenuOverlayEvent_445BB0",
+      "address": "0x00445BB0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Consumes the escape menu overlay event by returning one. The window setter at 0046B430 receives this procedure callback from 004457B3.",
+      "window_callback_registration": {
+        "push_site": "0x004457B3",
+        "call_site": "0x004457B9"
+      }
+    },
+    {
+      "name": "DrawEscapeMenuOverlay_445BC0",
+      "address": "0x00445BC0",
+      "size": 60,
+      "sha256": "c07aaeac6b097aad9580e007a0add097a26a603a761a004fc4343429cb3c8369",
+      "purpose": "Reads the overlay window origin and draws the shaded rectangle over its bounds. The window setter at 0046B430 receives this draw callback from 004457AE.",
+      "window_callback_registration": {
+        "push_site": "0x004457AE",
+        "call_site": "0x004457B9"
+      }
+    },
+    {
       "name": "HideEscapeMenu_445C20",
       "address": "0x00445C20",
       "size": 24,
@@ -8509,6 +8531,39 @@
       "direct_call_site": "0x0043C172"
     },
     {
+      "name": "HandleWestwoodLobbyListInput_447BF0",
+      "address": "0x00447BF0",
+      "size": 120,
+      "sha256": "8b1fc48d91d63dcb0eda31a92f4ec6b1bc6ff8e541957b11392cf5bcfa43a5b1",
+      "purpose": "Turns wheel input into the matching scrollbar arrow activation and delegates other events to the listbox selection procedure. The window setter at 0046B300 receives this procedure callback from 0044797D.",
+      "window_callback_registration": {
+        "push_site": "0x0044797D",
+        "call_site": "0x00447983"
+      }
+    },
+    {
+      "name": "HandleWestwoodLobbyEscape_447C70",
+      "address": "0x00447C70",
+      "size": 79,
+      "sha256": "af8cfa0cac9bf1105c2ab20d9fe9886602da8e64901e308fad74653795314831",
+      "purpose": "Consumes Escape and returns from Westwood chat state 7 to the login screen on the activation event. The window setter at 0046B430 receives this procedure callback from 00447678.",
+      "window_callback_registration": {
+        "push_site": "0x00447678",
+        "call_site": "0x0044767E"
+      }
+    },
+    {
+      "name": "DrawWestwoodLobbyBackground_4483A0",
+      "address": "0x004483A0",
+      "size": 163,
+      "sha256": "7039c89038dcbf81202346b3e2c72df6b87505f4648f863c75cac01417527a05",
+      "purpose": "Draws the lobby background and dismisses the roster menu when the pointer leaves its bounds. The window setter at 0046B340 receives this draw callback from 00447689.",
+      "window_callback_registration": {
+        "push_site": "0x00447689",
+        "call_site": "0x0044768F"
+      }
+    },
+    {
       "name": "ShowWestwoodFindResult_4490C0",
       "address": "0x004490C0",
       "size": 225,
@@ -8531,6 +8586,28 @@
       "sha256": "fe129c27a66efd3ba58be992ebe1c676e53c668a2fd599566761947c954fa138",
       "purpose": "Create or reuse the modal dialog window, configure its text and controls, and establish focus and mouse bounds.",
       "direct_call_site": "0x00438BE4"
+    },
+    {
+      "name": "HandleModalDialogKey_449BE0",
+      "address": "0x00449BE0",
+      "size": 67,
+      "sha256": "334f6aa445743b588ea53804b175c1fa6c4b62a9b8b3522ada94dfd8e6a508bd",
+      "purpose": "Consumes Escape and converts the modal activation key to a pointer event at the current mouse position. The window setter at 0046B300 receives this procedure callback from 00449AD0.",
+      "window_callback_registration": {
+        "push_site": "0x00449AD0",
+        "call_site": "0x00449AD6"
+      }
+    },
+    {
+      "name": "HandleModalDialogEntry_449C30",
+      "address": "0x00449C30",
+      "size": 107,
+      "sha256": "8b3f710e126acbacfd7ab6c011273747cbb1d4c0fad2309980d8c9587a252463",
+      "purpose": "Forwards normal entry events and uses Return to activate the visible dialog confirmation control. The window setter at 0046B300 receives this procedure callback from 00449AEC.",
+      "window_callback_registration": {
+        "push_site": "0x00449AEC",
+        "call_site": "0x00449AF2"
+      }
     },
     {
       "name": "SetModalDialogTitle_449E00",
@@ -9647,6 +9724,17 @@
       "sha256": "ff86f957e831141d8937c6022b9bdd7a1ac84ca2fefd05b631011977030d6b14",
       "purpose": "Create the console and its scrollback and command input controls, install their callbacks, and initialize the console state.",
       "direct_call_site": "0x00473755"
+    },
+    {
+      "name": "HandleConsoleEntry_450F40",
+      "address": "0x00450F40",
+      "size": 138,
+      "sha256": "04b2568646064904add8d55d62280504f63fb4a246775940a620e7594a397c6e",
+      "purpose": "Handles the configured console toggle, Escape and command submission before dispatching other events to the entry control. The window setter at 0046B300 receives this procedure callback from 00450E4C.",
+      "window_callback_registration": {
+        "push_site": "0x00450E4C",
+        "call_site": "0x00450E52"
+      }
     },
     {
       "name": "SubmitConsoleEntry_450FD0",
@@ -11090,6 +11178,17 @@
       "direct_call_site": "0x0045D0C1"
     },
     {
+      "name": "HandleSpellbookChildWindow_45B360",
+      "address": "0x0045B360",
+      "size": 652,
+      "sha256": "d697c7f7286bb7682b25cc265888c966986147e79a5348e1cf3cbe8a32250273",
+      "purpose": "Dispatches spellbook child-window events, including entry sorting and cursor or dragged-spell cleanup. The window setter at 0046B430 receives this procedure callback from 0045BB9F.",
+      "window_callback_registration": {
+        "push_site": "0x0045BB9F",
+        "call_site": "0x0045BBA5"
+      }
+    },
+    {
       "name": "MoveSpellbookToPage_45B930",
       "address": "0x0045B930",
       "size": 153,
@@ -11104,6 +11203,39 @@
       "sha256": "1ef8cd8b0eb23405fe9fa6192af0c15b1e8f001c7d02b7e429244b1477ef7ceb",
       "purpose": "Load spellbook assets and create the book windows, callbacks, and initial control state.",
       "direct_call_site": "0x004736BA"
+    },
+    {
+      "name": "DrawSpellbookChildWithoutBackground_45BD30",
+      "address": "0x0045BD30",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns success without drawing the spellbook child window background. The window setter at 0046B430 receives this draw callback from 0045BB9A.",
+      "window_callback_registration": {
+        "push_site": "0x0045BB9A",
+        "call_site": "0x0045BBA5"
+      }
+    },
+    {
+      "name": "DrawSpellbookQuickbarReward_45C7D0",
+      "address": "0x0045C7D0",
+      "size": 863,
+      "sha256": "98ee4a82f9dfdfa0a550c62f5b267d7ef18b4b928b32579fb239944ce418414d",
+      "purpose": "Draws the spell or ability leaving the book and transfers the completed reward to the quickbar. The window setter at 0046B430 receives this draw callback from 0045BCE3.",
+      "window_callback_registration": {
+        "push_site": "0x0045BCE3",
+        "call_site": "0x0045BCEB"
+      }
+    },
+    {
+      "name": "SetSpellbookControlTooltip_45CF00",
+      "address": "0x0045CF00",
+      "size": 145,
+      "sha256": "e9074894bd3014c360d68ec0d30bd489697e123d1a0ee0d610645a4deeabf4d1",
+      "purpose": "Selects the book control text by control ID and copies it to the cursor tooltip. The window setter at 0046B430 receives this tooltip callback from 0045BB95.",
+      "window_callback_registration": {
+        "push_site": "0x0045BB95",
+        "call_site": "0x0045BBA5"
+      }
     },
     {
       "name": "SpellbookVisible_45CFC0",
@@ -11384,6 +11516,17 @@
       "sha256": "ac460ea9ba37ec6370e2101aa3011d44d769520c46e08a32b5edc72576df4db9",
       "purpose": "Check the three selected trap spell slots for a spell that requires targeting.",
       "direct_call_site": "0x0045F7EF"
+    },
+    {
+      "name": "HandleQuickbarFrameEvent_45F8D0",
+      "address": "0x0045F8D0",
+      "size": 28,
+      "sha256": "1052815d012b5abe28ffb314aa6ba17eb36efca2749085169615db831d1e6d07",
+      "purpose": "Returns zero for the three mouse-held event codes 8, 12 and 16 and consumes every other event. The window setter at 0046B300 receives this procedure callback from 0046024E.",
+      "window_callback_registration": {
+        "push_site": "0x0046024E",
+        "call_site": "0x00460254"
+      }
     },
     {
       "name": "UpdateQuickbarDragMode_45F900",
@@ -12330,6 +12473,17 @@
       "direct_call_site": "0x00473764"
     },
     {
+      "name": "HandleClientChatEntry_46A7E0",
+      "address": "0x0046A7E0",
+      "size": 57,
+      "sha256": "5fe33b48c7708153ae59aa60d33bf44fb71fb3365b503e00e097bfa397e6b7b2",
+      "purpose": "Routes Escape to the shared in-game dismissal routine and delegates other events to the text entry. The window setter at 0046B300 receives this procedure callback from 0046A7B9.",
+      "window_callback_registration": {
+        "push_site": "0x0046A7B9",
+        "call_site": "0x0046A7BF"
+      }
+    },
+    {
       "name": "DestroyClientChatWindow_46A860",
       "address": "0x0046A860",
       "size": 53,
@@ -12794,6 +12948,17 @@
       "direct_call_site": "0x004736A6"
     },
     {
+      "name": "DrawNetworkPerformanceWindow_470770",
+      "address": "0x00470770",
+      "size": 721,
+      "sha256": "30404d0d925525c4e0212943fdbc4e2b990de4b95918c3fe1aec271a1a100804",
+      "purpose": "Renders the performance panel background, formatted metric text and traffic bars. The window setter at 0046B340 receives this draw callback from 00470729.",
+      "window_callback_registration": {
+        "push_site": "0x00470729",
+        "call_site": "0x0047072F"
+      }
+    },
+    {
       "name": "ToggleFPSCounter_470A60",
       "address": "0x00470A60",
       "size": 27,
@@ -12946,6 +13111,17 @@
       "direct_call_site": "0x00466051"
     },
     {
+      "name": "DrawWeaponChargeNumber_471450",
+      "address": "0x00471450",
+      "size": 140,
+      "sha256": "9aff92a83776c0e947bafdfebed19c99ee52c3f2fb40b16285d118d480eef222",
+      "purpose": "Formats the charge count for the selected meter slot and draws the measured number in the charge window. The window setter at 0046B430 receives this draw callback from 004711F0.",
+      "window_callback_registration": {
+        "push_site": "0x004711F0",
+        "call_site": "0x004711F8"
+      }
+    },
+    {
       "name": "InitializeClientHealthManaWindows_4714E0",
       "address": "0x004714E0",
       "size": 1437,
@@ -12954,12 +13130,34 @@
       "direct_call_site": "0x004721FC"
     },
     {
+      "name": "HandlePotionBottleSlotEvent_471B90",
+      "address": "0x00471B90",
+      "size": 73,
+      "sha256": "d9fbafe9a61b09e0609963096e4ef9d2dc45ec7d63c67e6fa511e2dea19e592d",
+      "purpose": "Dispatches bottle control events through the original selector and invokes the corresponding potion use action. The window setter at 0046B430 receives this procedure callback from 00471640.",
+      "window_callback_registration": {
+        "push_site": "0x00471640",
+        "call_site": "0x00471646"
+      }
+    },
+    {
       "name": "RegenerateDisplayedStamina_472080",
       "address": "0x00472080",
       "size": 49,
       "sha256": "c55f9286d0a7b4dce7a8e74b1543dd155ddd970311746a797803449476242104",
       "purpose": "If current and maximum stamina differ and the timing gate allows it, add the original frame-rate-scaled increment.",
       "direct_call_site": "0x00472061"
+    },
+    {
+      "name": "HandleHealthManaTubeEvent_472100",
+      "address": "0x00472100",
+      "size": 130,
+      "sha256": "9385af29021b50b0a03b5a3c1e2becad8cac283f798ec97c0ee74b6fe2744f95",
+      "purpose": "Uses the original event selector to toggle health and mana meter visibility and play the control sound. The window setter at 0046B430 receives this procedure callback from 00471876.",
+      "window_callback_registration": {
+        "push_site": "0x00471876",
+        "call_site": "0x0047187C"
+      }
     },
     {
       "name": "SetClientMeterVisible_4721A0",
@@ -13384,6 +13582,50 @@
       "sha256": "2a7d07c4ad72700afd2ddb2b3bf6d35032fc6bd2bde0964f1a8b3f32729c9a66",
       "purpose": "Load the NPC dialogue window, configure its controls and drawing callbacks, and start it hidden.",
       "direct_call_site": "0x00473741"
+    },
+    {
+      "name": "HandleNPCDialogPointerEvent_479BE0",
+      "address": "0x00479BE0",
+      "size": 67,
+      "sha256": "ed893cc98024d173d5f70b2cd883840b943e6d5def946ee9c5b5623483e3f620",
+      "purpose": "Runs the dialog bounds test for selected pointer events and consumes the event. The window setter at 0046B300 receives this procedure callback from 004799D8.",
+      "window_callback_registration": {
+        "push_site": "0x004799D8",
+        "call_site": "0x004799DE"
+      }
+    },
+    {
+      "name": "DrawNPCDialogDoneButton_479C40",
+      "address": "0x00479C40",
+      "size": 112,
+      "sha256": "6c2a4a71ce82456108e9d86247c502040569a7ad942980ecc03bd65ac8ab143e",
+      "purpose": "Uses dialog audio state and elapsed time to choose the Done button rendering. The window setter at 0046B340 receives this draw callback from 00479ABA.",
+      "window_callback_registration": {
+        "push_site": "0x00479ABA",
+        "call_site": "0x00479AC0"
+      }
+    },
+    {
+      "name": "DrawNPCDialogBackground_479CB0",
+      "address": "0x00479CB0",
+      "size": 77,
+      "sha256": "5ec4a4580b451c9b1f7bc9916c87de6e0a5989e7dc94b2ecde4fcb7d0115c3c7",
+      "purpose": "Draws the dialog backdrop at the original position relative to the current canvas. The window setter at 0046B340 receives this draw callback from 004799E8.",
+      "window_callback_registration": {
+        "push_site": "0x004799E8",
+        "call_site": "0x004799EE"
+      }
+    },
+    {
+      "name": "IgnoreNPCDialogTooltip_479D00",
+      "address": "0x00479D00",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Provides the dialog tooltip hook with a successful return and no tooltip state write. The window setter at 0046B070 receives this tooltip callback from 004799F9.",
+      "window_callback_registration": {
+        "push_site": "0x004799F9",
+        "call_site": "0x004799FF"
+      }
     },
     {
       "name": "DestroyNPCDialogWindow_479D10",
@@ -14142,6 +14384,105 @@
       "size": 61,
       "sha256": "4931a8979ad8f9a0fe2066a186226c9e4ac247a3ec77feaaf453bc63d0fd6e04",
       "purpose": "Original window property parser registered for TEXT. Registration rows at 005AFC30."
+    },
+    {
+      "name": "HandleMainMenuEvent_4A1DC0",
+      "address": "0x004A1DC0",
+      "size": 1031,
+      "sha256": "4999828f18f71fbfa39e1a51f5bd9636d67cf1f665e759b7741c53d7c421afd6",
+      "purpose": "Dispatches activated main menu controls to their transitions and handles the menu focus notification. The window setter at 0046B2C0 receives this input callback from 004A1C4D.",
+      "window_callback_registration": {
+        "push_site": "0x004A1C4D",
+        "call_site": "0x004A1C53"
+      }
+    },
+    {
+      "name": "DrawMainMenuBackground_4A22A0",
+      "address": "0x004A22A0",
+      "size": 488,
+      "sha256": "2ef3ebcfa16e1da5fe17eeeae9b0bda84be45fe91822c8b861c2445d489ac4be",
+      "purpose": "Draws the main menu background and advances its animated details using the client tick. The window setter at 0046B340 receives this draw callback from 004A2256.",
+      "window_callback_registration": {
+        "push_site": "0x004A2256",
+        "call_site": "0x004A225C"
+      }
+    },
+    {
+      "name": "DrawClassSelectionChoice_4A49D0",
+      "address": "0x004A49D0",
+      "size": 75,
+      "sha256": "09869540babcd48b38914fac2a2e70f5ffb58df29c52b2b74571281f19822514",
+      "purpose": "Dims the bounds of a class choice when it differs from the selected class. The window setter at 0046B340 receives this draw callback from 004A48E7.",
+      "window_callback_registration": {
+        "push_site": "0x004A48E7",
+        "call_site": "0x004A48ED"
+      }
+    },
+    {
+      "name": "DrawColorSelectionSwatch_4A6D20",
+      "address": "0x004A6D20",
+      "size": 148,
+      "sha256": "a3ff29cd731c084e7da5f50a1dec6fb7334a52fd51cee2efce84a846a11f562d",
+      "purpose": "Packs a character color control's RGB values and fills the swatch rectangle. The window setter at 0046B340 receives this draw callback from 004A5DA2.",
+      "window_callback_registration": {
+        "push_site": "0x004A5DA2",
+        "call_site": "0x004A5DA8"
+      }
+    },
+    {
+      "name": "DrawColorSelectionModel_4A6DC0",
+      "address": "0x004A6DC0",
+      "size": 1199,
+      "sha256": "4bb231698a6dd53a1ac4d3dcf53084c08e3686390e82f8bab1823ee45c49f5be",
+      "purpose": "Draws the layered character preview using the selected body and equipment colors. The window setter at 0046B340 receives this draw callback from 004A5E77.",
+      "window_callback_registration": {
+        "push_site": "0x004A5E77",
+        "call_site": "0x004A5E7D"
+      }
+    },
+    {
+      "name": "HandleColorPaletteOutsidePress_4A7270",
+      "address": "0x004A7270",
+      "size": 88,
+      "sha256": "c5111e5b3af18033cf4a36454365a400299aacc1a671d1cc0410dae2da4ecfaf",
+      "purpose": "Dismisses the character color palette when a pointer press falls outside its rectangle. The window setter at 0046B300 receives this procedure callback from 004A5E49.",
+      "window_callback_registration": {
+        "push_site": "0x004A5E49",
+        "call_site": "0x004A5E4F"
+      }
+    },
+    {
+      "name": "HandleConnectionMessage_4AA4D0",
+      "address": "0x004AA4D0",
+      "size": 380,
+      "sha256": "700f308639c9d23ea87ab3c6ad9cbb0e09ffd6016406212592fe995b18bc5736",
+      "purpose": "Handles connection choice activation and advances the multiplayer connection flow. The window setter at 0046B2C0 receives this input callback from 004AA2E3.",
+      "window_callback_registration": {
+        "push_site": "0x004AA2E3",
+        "call_site": "0x004AA2E9"
+      }
+    },
+    {
+      "name": "HandleDisconnectDialogKey_4AB340",
+      "address": "0x004AB340",
+      "size": 67,
+      "sha256": "a262803a35ae57ab0a76b8e9d35994350ba9bca368853299c542236ff956935f",
+      "purpose": "Consumes Escape and forwards the dialog activation key as a pointer event at the current mouse position. The window setter at 0046B300 receives this procedure callback from 004AB2D7.",
+      "window_callback_registration": {
+        "push_site": "0x004AB2D7",
+        "call_site": "0x004AB2DD"
+      }
+    },
+    {
+      "name": "DrawDisconnectIndicator_4AB420",
+      "address": "0x004AB420",
+      "size": 70,
+      "sha256": "7b5ccc149b332a32fc368d195a8a38840edb2857dd32d1a141936012fd4f4c1d",
+      "purpose": "Draws the disconnect indicator sprite using the window origin and the draw-data offsets. The window setter at 0046B430 receives this draw callback from 004AB2B3.",
+      "window_callback_registration": {
+        "push_site": "0x004AB2B3",
+        "call_site": "0x004AB2BB"
+      }
     },
     {
       "name": "closeServerGeneral_4AD820",
@@ -51483,6 +51824,70 @@
       "size": 28,
       "sha256": "fd4d838794446e2842f96326903578ac1a335139ac76cbacc1c8e13839df7f4e",
       "purpose": "Seven original jump-table destinations for control IDs 9105 through 9111, held in the executable section.",
+      "executable_section": true
+    },
+    {
+      "name": "PotionBottleSlotEventTargets_471BDC",
+      "address": "0x00471BDC",
+      "size": 12,
+      "sha256": "c47e4e5ca67f120d99dbe650327746e91aa68dbfb9c40f81c9916decf0e9a745",
+      "purpose": "Original branch target pointers read by the indirect jump at 00471BA4.",
+      "executable_section": true
+    },
+    {
+      "name": "PotionBottleSlotEventSelectors_471BE8",
+      "address": "0x00471BE8",
+      "size": 12,
+      "sha256": "924b1307790d39a5cefbd46efc267ac61cac8e49ec34a9f66737d98ea44e7d23",
+      "purpose": "Original event or control selectors indexing the branch targets at 00471BDC.",
+      "executable_section": true
+    },
+    {
+      "name": "HealthManaTubeEventTargets_472184",
+      "address": "0x00472184",
+      "size": 12,
+      "sha256": "23013862c50955473108134db2c6acf4a3bacdebcfaf8db1af87ce383e82653e",
+      "purpose": "Original branch target pointers read by the indirect jump at 00472114.",
+      "executable_section": true
+    },
+    {
+      "name": "HealthManaTubeEventSelectors_472190",
+      "address": "0x00472190",
+      "size": 10,
+      "sha256": "5c60951428bdca85809dfba70814ef20e87c1b110c8642cd5b42b930336c41a4",
+      "purpose": "Original event or control selectors indexing the branch targets at 00472184.",
+      "executable_section": true
+    },
+    {
+      "name": "NPCDialogPointerEventTargets_479C24",
+      "address": "0x00479C24",
+      "size": 8,
+      "sha256": "480cdfeb5b953bddab9e72649874b0e6bdbf0b1428c351786f6438dfafdaedab",
+      "purpose": "Original branch target pointers read by the indirect jump at 00479C06.",
+      "executable_section": true
+    },
+    {
+      "name": "NPCDialogPointerEventSelectors_479C2C",
+      "address": "0x00479C2C",
+      "size": 11,
+      "sha256": "0b5d46e86afb4c881cdcc97d0236f6a1353a8e83fc3a686ca0f31d1e66778a1d",
+      "purpose": "Original event or control selectors indexing the branch targets at 00479C24.",
+      "executable_section": true
+    },
+    {
+      "name": "MainMenuEventTargets_4A21C8",
+      "address": "0x004A21C8",
+      "size": 24,
+      "sha256": "5d2f8c2084bafee0db05082e1dfe3a0ada1745d7821d5b806e42f7030bde5bf0",
+      "purpose": "Original branch target pointers read by the indirect jump at 004A1E2A.",
+      "executable_section": true
+    },
+    {
+      "name": "MainMenuEventSelectors_4A21E0",
+      "address": "0x004A21E0",
+      "size": 21,
+      "sha256": "6cf8bde62501c650b971188a64866d5fe34697363e6c32083d0c2bd9032378e2",
+      "purpose": "Original event or control selectors indexing the branch targets at 004A21C8.",
       "executable_section": true
     },
     {

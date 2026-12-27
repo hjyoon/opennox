@@ -70,14 +70,14 @@ func createMeterWindow(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 func newMeterBottle(root *gui.Window, x int32, index int, tooltip string) {
 	createMeterWindow(root, gui.StatusEnabled, x, 166, 28, 30, index, clientMeterBottleCallbacks,
 		func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-			return gui.RawEventResp(handleClientBottleEvent(win, ev.EventCode()))
+			return gui.RawEventResp(handlePotionBottleSlotEvent_471B90(win, ev.EventCode()))
 		}, drawPotionBottleSlot_471A80, tooltip)
 }
 
 func newMeterTube(panel *gui.Window, x int32, index int, tooltip string) *gui.Window {
 	return createMeterWindow(panel, gui.StatusEnabled, x, 34, 25, 125, index, clientMeterTubeCallbacks,
 		func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-			return gui.RawEventResp(handleClientTubeEvent(ev.EventCode()))
+			return gui.RawEventResp(handleHealthManaTubeEvent_472100(ev.EventCode()))
 		}, drawClientTube, tooltip)
 }
 

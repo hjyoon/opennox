@@ -57,7 +57,7 @@ func setQuickbarDraw(win *gui.Window, abi unsafe.Pointer, draw gui.WindowDrawFun
 }
 
 func quickbarFrameEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleQuickbarFrame(event.EventCode()))
+	return gui.RawEventResp(handleQuickbarFrameEvent_45F8D0(event.EventCode()))
 }
 
 func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {

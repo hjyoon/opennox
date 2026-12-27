@@ -56,7 +56,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 			gui.EntryFieldOnChar(win, ch)
 		}
 	})
-	win.SetInputProc(con.inputProc)
+	win.SetInputProc(con.handleConsoleEntry_450F40)
 	g.Focus(win)
 
 	for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {

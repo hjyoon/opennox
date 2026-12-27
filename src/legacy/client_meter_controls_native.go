@@ -67,7 +67,7 @@ func sub_4720C0(x, y C.int) C.int {
 
 //export nox_xxx_guiHealthManaTubeProc_472100
 func nox_xxx_guiHealthManaTubeProc_472100(_ *C.nox_window, event C.int) C.int {
-	return C.int(handleClientTubeEvent(int(event)))
+	return C.int(handleHealthManaTubeEvent_472100(int(event)))
 }
 
 //export sub_4721A0

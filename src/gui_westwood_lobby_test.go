@@ -137,7 +137,7 @@ func TestWestwoodLobbyWheelKeepsSelection(t *testing.T) {
 		gui.AddScrollListBoxLine(list, "channel")
 	}
 	list.DispatchWindowMessage(gui.AsWindowEvent(0x4013, 0, 0))
-	list.SetInputProc(westwoodLobbyListInput)
+	list.SetInputProc(handleWestwoodLobbyListInput_447BF0)
 
 	for _, step := range []struct {
 		event  input.MouseStateCode

@@ -27,12 +27,12 @@ func sub_479BE0(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 
 //export sub_479C40
 func sub_479C40(win *nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawNPCDialogDone(asWindow(win), asWindowData(draw)))
+	return C.int(drawNPCDialogDoneButton_479C40(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_479CB0
 func sub_479CB0(win *nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawNPCDialogBackground(asWindow(win), asWindowData(draw)))
+	return C.int(drawNPCDialogBackground_479CB0(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_479D00

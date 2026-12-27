@@ -60,6 +60,20 @@ func TestValidateCodeManifest(t *testing.T) {
 			want: "only valid for function records",
 		},
 		{
+			name: "window callback on a data record",
+			edit: func(m *codeManifest) {
+				m.Data[0].WindowCallbackRegistration = &windowCallbackRegistration{"0x004E44E0", "0x004E44E6"}
+			},
+			want: "window_callback_registration is only valid for function records",
+		},
+		{
+			name: "missing window callback push site",
+			edit: func(m *codeManifest) {
+				m.Functions[0].WindowCallbackRegistration = &windowCallbackRegistration{CallSite: "0x004E44E6"}
+			},
+			want: "invalid window callback site",
+		},
+		{
 			name: "callback table with a partial row",
 			edit: func(m *codeManifest) { m.Data[0].CallbackTableStride = 12 },
 			want: "invalid callback table stride",
@@ -250,6 +264,62 @@ func TestVerifyDirectCallRequiresDeclaredTarget(t *testing.T) {
 		if err := verifyDirectCall(f, tc.site, tc.entry); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("verifyDirectCall(%#x, %#x) = %v, want %q", tc.site, tc.entry, err, tc.want)
 		}
+	}
+}
+
+func TestVerifyWindowCallbackRegistration(t *testing.T) {
+	const (
+		base   = 0x00401000
+		entry  = 0x00402000
+		single = 0x0046B300
+		triple = 0x0046B430
+	)
+	pointer := []byte{0x68, 0, 0x20, 0x40, 0}
+	tests := []struct {
+		name   string
+		args   []byte
+		setter uint32
+		want   string
+	}{
+		{"single slot", []byte{0x50}, single, ""},
+		{"two other callbacks and the window", []byte{0x6a, 0, 0x68, 0x10, 0x20, 0x40, 0, 0x50}, triple, ""},
+		{"window pointer slot", nil, single, "invalid window callback argument span"},
+		{"extra argument", []byte{0x51, 0x50}, single, "outside the window callback slots"},
+		{"not a callback setter", []byte{0x50}, 0x0046B010, "outside the original window callback setters"},
+		{"interrupted push sequence", []byte{0x90, 0x50}, single, "expected consecutive PUSH"},
+		{"truncated argument", []byte{0x6a}, single, "expected consecutive PUSH"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			code := append(bytes.Clone(pointer), test.args...)
+			call := uint32(base + len(code))
+			code = append(code, 0xe8, 0, 0, 0, 0)
+			binary.LittleEndian.PutUint32(code[len(code)-4:], test.setter-(call+5))
+			f := &pe.File{
+				OptionalHeader: &pe.OptionalHeader32{ImageBase: 0x00400000},
+				Sections: []*pe.Section{{
+					SectionHeader: pe.SectionHeader{
+						Name: ".text", VirtualAddress: 0x1000, Size: uint32(len(code)),
+						Characteristics: pe.IMAGE_SCN_MEM_EXECUTE,
+					},
+					ReaderAt: bytes.NewReader(code),
+				}},
+			}
+			err := verifyWindowCallbackRegistration(f, base, uint64(call), entry)
+			if test.want != "" {
+				if err == nil || !strings.Contains(err.Error(), test.want) {
+					t.Fatalf("window callback registration = %v, want %q", err, test.want)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := verifyWindowCallbackRegistration(f, base, uint64(call), entry+1); err == nil ||
+				!strings.Contains(err.Error(), "window callback PUSH targets 0x00402000, want 0x00402001") {
+				t.Fatalf("misdirected window callback pointer = %v", err)
+			}
+		})
 	}
 }
 

@@ -54,7 +54,7 @@ func createNPCDialogWindow() bool {
 		root.SetMessageProcC(npcDialogProcC)
 	}
 	root.SetInputProc(func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) })
-	root.SetDraw(drawNPCDialogBackground)
+	root.SetDraw(drawNPCDialogBackground_479CB0)
 	if npcDialogTooltipC != nil {
 		root.SetTooltipFunc(npcDialogTooltipC)
 	} else {
@@ -75,7 +75,7 @@ func createNPCDialogWindow() bool {
 	slider.DrawData().Window, up.DrawData().Window, down.DrawData().Window = list, list, list
 	data.ScrollSlider, data.ScrollUpButton, data.ScrollDownButton = slider.C(), up.C(), down.C()
 	gui.SetScrollListBoxTextMode(list)
-	done.SetDraw(drawNPCDialogDone)
+	done.SetDraw(drawNPCDialogDoneButton_479C40)
 	root.SetEnabled(false)
 	root.Hide()
 	clientUIWords.npcDialogActive_6E6A54 = 0
@@ -91,7 +91,7 @@ func npcDialogWindowProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRe
 	return gui.RawEventResp(gui.NPCDialogProc479B00(event.EventCode(), button, npcDialogRuntime479B00()))
 }
 
-func drawNPCDialogDone(win *gui.Window, draw *gui.WindowData) int {
+func drawNPCDialogDoneButton_479C40(win *gui.Window, draw *gui.WindowData) int {
 	frame := byte(GetClient().GetInputSeq())
 	if !Dialogs.DialogAudioActive_44D930() && frame&0x7f < 30 && frame&8 != 0 {
 		origin, size := win.GlobalPos(), win.Size()
@@ -100,7 +100,7 @@ func drawNPCDialogDone(win *gui.Window, draw *gui.WindowData) int {
 	return gui.DrawButtonWithoutImage_4A81D0(win, draw)
 }
 
-func drawNPCDialogBackground(_ *gui.Window, draw *gui.WindowData) int {
+func drawNPCDialogBackground_479CB0(_ *gui.Window, draw *gui.WindowData) int {
 	pos := image.Pt(int(clientDisplayStorageNative.width)-seat.DefaultWidth, int(clientDisplayStorageNative.height)-seat.DefaultHeight)
 	render := GetClient().R2()
 	render.DrawImageAt(render.GetBag().AsImage(draw.BgImageHnd), pos)

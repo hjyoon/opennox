@@ -197,7 +197,7 @@ func handleClientChatEvent(event int) {
 	closeClientChat_46A6A0()
 }
 
-func clientChatTypingProc(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+func handleClientChatEntry_46A7E0(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	if event.EventCode() != 21 {
 		return gui.EntryFieldProc(win, event)
 	}
@@ -249,7 +249,7 @@ func CreateClientChatWindow_46A730() unsafe.Pointer {
 	if clientChatEntryProcC != nil {
 		entry.SetInputProcC(clientChatEntryProcC)
 	} else {
-		entry.SetInputProc(clientChatTypingProc)
+		entry.SetInputProc(handleClientChatEntry_46A7E0)
 	}
 	return root.C()
 }

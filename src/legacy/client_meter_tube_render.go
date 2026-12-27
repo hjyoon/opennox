@@ -49,7 +49,7 @@ func updateClientStamina() int32 {
 	return int32(add)
 }
 
-func handleClientTubeEvent(event int) int {
+func handleHealthManaTubeEvent_472100(event int) int {
 	switch event {
 	case 7:
 		previous := clientTubeState.barsVisible
@@ -98,7 +98,7 @@ func drawPotionBottleSlot_471A80(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func handleClientBottleEvent(win *gui.Window, event int) int {
+func handlePotionBottleSlotEvent_471B90(win *gui.Window, event int) int {
 	switch event {
 	case 5:
 		itemTypeOffset := quickHealthItemTypeOffset_6DE898 + quickPotionRecordStride_471BBF*uintptr(win.WidgetData)

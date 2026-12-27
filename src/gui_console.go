@@ -216,7 +216,7 @@ func (c *guiConsole) Init(canvas image.Point) *gui.Window {
 	drawData.SetText("")
 	drawData.Style = gui.StyleEntryField
 	c.input = legacy.Nox_gui_newEntryField_488500(c.root, entryFlags, 0, int(dimensions.height)-consoleInputHeight, int(dimensions.width), consoleInputHeight, drawData, inpData)
-	c.input.SetInputProc(c.inputProc)
+	c.input.SetInputProc(c.handleConsoleEntry_450F40)
 	root, list, entry := c.root, c.scrollbox, c.input
 	root.OnCanvasResize(func(_, canvas image.Point) {
 		size := image.Pt(canvas.X-1, canvas.Y/2)
@@ -344,7 +344,7 @@ func (c *guiConsole) Toggle() {
 	}
 }
 
-func (c *guiConsole) inputProc(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (c *guiConsole) handleConsoleEntry_450F40(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	cl := noxClient
 	switch ev := ev.(type) {
 	case gui.WindowKeyPress:

@@ -35,7 +35,7 @@ func nox_xxx_guiBottleSlotDrawFn_471A80(win *C.nox_window, _ *C.nox_window_data)
 
 //export nox_xxx_guiBottleSlotProc_471B90
 func nox_xxx_guiBottleSlotProc_471B90(win *C.nox_window, event C.int) C.int {
-	return C.int(handleClientBottleEvent(asWindow(win), int(event)))
+	return C.int(handlePotionBottleSlotEvent_471B90(asWindow(win), int(event)))
 }
 
 //export nox_xxx_drawHealthManaBar_471C00

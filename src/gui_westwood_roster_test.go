@@ -329,7 +329,7 @@ func newWestwoodRosterTestScreen(t *testing.T) (*westwoodLobbyScreen, *gui.Windo
 		&gui.WindowData{Window: root, Style: gui.StyleScrollListBox},
 		&gui.ScrollListBoxData{Capacity: 16, LineHeight: 10, MultiSelect: 1})
 	list.SetID(westwoodLobbyUsers)
-	list.SetInputProc(westwoodLobbyListInput)
+	list.SetInputProc(handleWestwoodLobbyListInput_447BF0)
 	entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 32, 410, 350, 15,
 		&gui.WindowData{Window: root, Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 80})
 	entry.SetID(westwoodLobbyEntry)

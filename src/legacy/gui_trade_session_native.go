@@ -43,18 +43,18 @@ func nox_xxx_closeP2PTradeWnd_4C12A0() C.int {
 }
 
 //export nox_xxx_showP2PTradeWnd_4C12D0
-func nox_xxx_showP2PTradeWnd_4C12D0() C.int { return C.int(showClientTrade()) }
+func nox_xxx_showP2PTradeWnd_4C12D0() C.int { return C.int(showClientTrade_4C12D0()) }
 
 //export nox_xxx_netP2PStartTrade_4C1320
 func nox_xxx_netP2PStartTrade_4C1320(data *C.nox_trade_const_u8_t) C.int {
-	return C.int(startClientTrade(unsafe.Pointer(data)))
+	return C.int(startClientTrade_4C1320(unsafe.Pointer(data)))
 }
 
 //export sub_4C1410
 func sub_4C1410() C.int { return C.int(resetClientTradeContents()) }
 
 //export sub_4C1590
-func sub_4C1590() C.int { return C.int(finishClientTrade()) }
+func sub_4C1590() C.int { return C.int(finishClientTrade_4C1590()) }
 
 //export nox_xxx_prepareP2PTrade_4C1BF0
-func nox_xxx_prepareP2PTrade_4C1BF0() C.int { return C.int(prepareClientTrade()) }
+func nox_xxx_prepareP2PTrade_4C1BF0() C.int { return C.int(prepareClientTrade_4C1BF0()) }

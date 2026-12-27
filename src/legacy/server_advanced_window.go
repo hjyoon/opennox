@@ -105,7 +105,7 @@ func handleAdvancedServerOptionsEvent_4BDDB0(event int, control *gui.Window) int
 			settings.AllowedWeaponMask = *serverWeaponFilterMask_6D3960()
 			settings.AllowedArmorMask = *serverArmorFilterMask_6D3964()
 		}
-		closeAdvancedServerOptions()
+		closeAdvancedServerOptions_4BDF30()
 	case id >= 10164 && id <= 10167:
 		if tab := advancedServerTab; tab != nil {
 			destroyClientWindow(tab)
@@ -117,7 +117,7 @@ func handleAdvancedServerOptionsEvent_4BDDB0(event int, control *gui.Window) int
 	return 1
 }
 
-func closeAdvancedServerOptions() int {
+func closeAdvancedServerOptions_4BDF30() int {
 	root := advancedServerWindow
 	if root == nil {
 		return 0
@@ -129,7 +129,7 @@ func closeAdvancedServerOptions() int {
 	return 0
 }
 
-func refreshOpenAdvancedServerOptions(settings *server.GameSettingsRecord) int32 {
+func refreshOpenAdvancedServerOptions_4BDF70(settings *server.GameSettingsRecord) int32 {
 	if advancedServerWindow == nil {
 		return 0
 	}

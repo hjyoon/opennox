@@ -15705,6 +15705,38 @@
       "purpose": "Original client drawable rendering callback registered as ParticleDraw in the row at 005A3728."
     },
     {
+      "name": "AllocateParticleSlot_4B01B0",
+      "address": "0x004B01B0",
+      "size": 109,
+      "sha256": "9d53c5c338c5067b0d68c589947398d8ea5fc9534a39bcedbd28e4a60a652525",
+      "purpose": "Finds an unused particle record or reuses the slot selected by the original particle allocator.",
+      "direct_call_site": "0x004AF990"
+    },
+    {
+      "name": "SetMovieCompletionCallback_4B0640",
+      "address": "0x004B0640",
+      "size": 10,
+      "sha256": "31eb6a13d5e826b08d1f260c228c0d5c4286113b4bacf8c955994eed50668d01",
+      "purpose": "Stores the function to call when movie playback finishes.",
+      "direct_call_site": "0x004A215E"
+    },
+    {
+      "name": "SetChildButtonImages_4B5700",
+      "address": "0x004B5700",
+      "size": 106,
+      "sha256": "78dce9b68baec04d3a8ecf5c21847719148cacdaa1da80ba2a6eb626b3b1f8f3",
+      "purpose": "Finds the specified child button and sets its normal, highlight and selected images.",
+      "direct_call_site": "0x00479A83"
+    },
+    {
+      "name": "InitializeEffectColorGradient_4B5CD0",
+      "address": "0x004B5CD0",
+      "size": 319,
+      "sha256": "b193fadf653a19c714b42b2a6cfa0ca883e967e9946ad32adde4a621659f39dc",
+      "purpose": "Packs the interpolated color values used for the particle effect gradient.",
+      "direct_call_site": "0x004B6710"
+    },
+    {
       "name": "HarpoonRopeDraw_4B61F0",
       "address": "0x004B61F0",
       "size": 435,
@@ -15717,6 +15749,30 @@
       "size": 19,
       "sha256": "766763f8c897b1e46e47cea3c19fcbaba367642fd7a1febc084837f735e2805f",
       "purpose": "Original client drawable rendering callback registered as HarpoonDraw in the row at 005A3958."
+    },
+    {
+      "name": "InitializeEffectPalette_4B64C0",
+      "address": "0x004B64C0",
+      "size": 605,
+      "sha256": "83f5398c81e4d60682a91bd6d384e2f986e0f99fd05406d4c8bbcfac4b886823",
+      "purpose": "Populates effect colors in the active render format and initializes the effect gradient.",
+      "direct_call_site": "0x004AC58E"
+    },
+    {
+      "name": "DrawGlow_4B6720",
+      "address": "0x004B6720",
+      "size": 68,
+      "sha256": "fcb16ec5052852b1a089a9d40cfeb5ea4edf3c95616f9ca90b9c2f20cca70f65",
+      "purpose": "Sets the glow parameters and draws the requested light at its screen position.",
+      "direct_call_site": "0x004B6847"
+    },
+    {
+      "name": "DrawGlowOrbSparkle_4B6770",
+      "address": "0x004B6770",
+      "size": 261,
+      "sha256": "65f1d9cfb076d0ee3d5571ae9a529a246681ee96baa4083b13070ecc916a6dfb",
+      "purpose": "Computes the sparkle radius and colors from its age, then draws or expires the particle.",
+      "direct_call_site": "0x004B6B32"
     },
     {
       "name": "MagicSparkleDraw_4B6B00",
@@ -15754,6 +15810,14 @@
       "purpose": "Original client drawable rendering callback registered as LevelUpDraw in the row at 005A3928."
     },
     {
+      "name": "SpawnFallingRainOrbs_4B7740",
+      "address": "0x004B7740",
+      "size": 131,
+      "sha256": "718430b3234f8715ce9a34116715ef35044d5ebe3aa00dde10140b65139e24ca",
+      "purpose": "Creates falling rain effect drawables with the chosen position, height and motion.",
+      "direct_call_site": "0x004B7726"
+    },
+    {
       "name": "OblivionUpDraw_4B77D0",
       "address": "0x004B77D0",
       "size": 52,
@@ -15782,11 +15846,27 @@
       "purpose": "Original client drawable rendering callback registered as ReleasedSoulDraw in the row at 005A38B8."
     },
     {
+      "name": "StartClientSummonEffect_4B7C40",
+      "address": "0x004B7C40",
+      "size": 182,
+      "sha256": "8b1314ef83ce894d79d2cba49899056580f298d5898693a6434a33292ee68b82",
+      "purpose": "Creates the summon effect and its creature drawable, then records the network ID, direction and lifetime.",
+      "direct_call_site": "0x00492404"
+    },
+    {
       "name": "SphericalShieldDraw_4B8020",
       "address": "0x004B8020",
       "size": 105,
       "sha256": "680b39300c2824188c3a287a63954810dab698d4caddda879f19ab0b42cbc75d",
       "purpose": "Original client drawable rendering callback registered as SphericalShieldDraw in the row at 005A3898."
+    },
+    {
+      "name": "FreeMapOverlayDrawables_4B8220",
+      "address": "0x004B8220",
+      "size": 77,
+      "sha256": "0a403244690ea0e7f1da3796ae8e2055359eb6e4885accb7fe8d24e33bece7e6",
+      "purpose": "Releases the drawables used by the client map overlay during map cleanup.",
+      "direct_call_site": "0x00467E31"
     },
     {
       "name": "PlayerDraw_4B8270",
@@ -15796,11 +15876,51 @@
       "purpose": "Original client drawable rendering callback registered as PlayerDraw in the row at 005A35E8. Its equipment branches have continuations in the reference executable's optimus section."
     },
     {
+      "name": "SelectPlayerBodyFrame_4B8FA0",
+      "address": "0x004B8FA0",
+      "size": 172,
+      "sha256": "3e7630ebcf8cb4ce18729fbd498d36ab4b6d34f3bfe71cb43268cbe1972c219b",
+      "purpose": "Chooses the body animation frame for the current player sprite state and frame index.",
+      "direct_call_site": "0x004B85A9"
+    },
+    {
+      "name": "FlagMaterialTeamColor_4B9470",
+      "address": "0x004B9470",
+      "size": 108,
+      "sha256": "041945c72cc1ad693e9ebec172fae309f609ff56ba62d5bd10c425d3743963a7",
+      "purpose": "Looks up the flag material name and returns its team color table value.",
+      "direct_call_site": "0x004B94F7"
+    },
+    {
+      "name": "FlagDrawableTeamColor_4B94E0",
+      "address": "0x004B94E0",
+      "size": 32,
+      "sha256": "5defbe1c07b224b32be0b54b78ddbbec2d30fa7b7b7fe7c737953e138a9420d8",
+      "purpose": "Checks the drawable's flag class and looks up its material's team color value.",
+      "direct_call_site": "0x004B9558"
+    },
+    {
       "name": "BaseDraw_4B95B0",
       "address": "0x004B95B0",
       "size": 24,
       "sha256": "aff98c72b0ee087e57d4d5c5f0e0fcf7ac34a2f2117ebe4cd6f920c9a2f43d91",
       "purpose": "Original client drawable rendering callback registered as BaseDraw in the row at 005A3878."
+    },
+    {
+      "name": "ApplyWeaponDrawableMaterials_4B95D0",
+      "address": "0x004B95D0",
+      "size": 122,
+      "sha256": "9781451ea908cf1cf13642a4586b74c2c01ef47be85bf553fd4f56f8c395a197",
+      "purpose": "Looks up the weapon definition and sets its render material colors from the equipped drawable.",
+      "direct_call_site": "0x004B9696"
+    },
+    {
+      "name": "ApplyDefaultWeaponMaterials_4B9650",
+      "address": "0x004B9650",
+      "size": 59,
+      "sha256": "808b3a06e6c0f52cd42818abb4e2d59f98b386e8c93ff6468ed889ee7b7eb91b",
+      "purpose": "Looks up the weapon definition and installs the default material colors by type.",
+      "direct_call_site": "0x0049569B"
     },
     {
       "name": "WeaponDraw_4B9690",
@@ -15822,6 +15942,14 @@
       "size": 27,
       "sha256": "0c5fb0a8d4f71da6f5191c9567719fd07c0c8f0ebb256073d00ec30d06aed00e",
       "purpose": "Original client drawable rendering callback registered as ArmorDraw in the row at 005A3838."
+    },
+    {
+      "name": "ApplyArmorDrawableMaterials_4B96F0",
+      "address": "0x004B96F0",
+      "size": 122,
+      "sha256": "2863525d08b7eb69de6201f9164d362d63cb9fe9f6e3f94dadc135495055efbc",
+      "purpose": "Looks up the armor definition and sets its material colors from the drawable's modifiers.",
+      "direct_call_site": "0x004B96D6"
     },
     {
       "name": "ArmorAnimateDraw_4B9770",
@@ -15873,6 +16001,22 @@
       "purpose": "Original client drawable rendering callback registered as VortexDraw in the row at 005A3748."
     },
     {
+      "name": "DrawPlasmaPaths_4BA230",
+      "address": "0x004BA230",
+      "size": 1084,
+      "sha256": "4cd68e4e7dd1f52b48861e46d9c2de487c8be70159608f70eb97d80a09d5425b",
+      "purpose": "Renders the prepared plasma paths with their line colors and halo.",
+      "direct_call_site": "0x004BAB18"
+    },
+    {
+      "name": "PreparePlasmaPaths_4BA670",
+      "address": "0x004BA670",
+      "size": 561,
+      "sha256": "fa1e6d8384e902e4212e8ebc6d584f1b0b2d8657a70c264e3c9fa14c4b8a6b27",
+      "purpose": "Computes the sampled plasma curves used by the frame renderer.",
+      "direct_call_site": "0x004BA316"
+    },
+    {
       "name": "PlasmaDraw_4BA980",
       "address": "0x004BA980",
       "size": 429,
@@ -15885,6 +16029,14 @@
       "size": 474,
       "sha256": "134fb44543d36cd0503201305ad562f4a886f17b2f3e62ab935cc721f8d6a75b",
       "purpose": "Original client drawable rendering callback registered as LightningDraw in the row at 005A3628."
+    },
+    {
+      "name": "DrawLightningLayers_4BAE60",
+      "address": "0x004BAE60",
+      "size": 524,
+      "sha256": "7aae4034affa8cdb509e3b297cb4df3e68f2c3f849448e582a3ba2dd9f7c605e",
+      "purpose": "Draws the layered lightning effect across the current viewport.",
+      "direct_call_site": "0x004BAE23"
     },
     {
       "name": "ChainLightningBoltDraw_4BB3F0",
@@ -15936,11 +16088,35 @@
       "purpose": "Original client drawable rendering callback registered as MonsterDraw in the row at 005A35B8."
     },
     {
+      "name": "AdvanceMonsterIdleLook_4BC490",
+      "address": "0x004BC490",
+      "size": 309,
+      "sha256": "c01fc351de3a20b460783a11880e7a6794b2da8b4f5f6976b3764a33dc163d2f",
+      "purpose": "Advances the secondary idle-look animation state of a monster drawable.",
+      "direct_call_site": "0x004BC2E7"
+    },
+    {
+      "name": "DrawAnimationVector_4BC6B0",
+      "address": "0x004BC6B0",
+      "size": 67,
+      "sha256": "7ba860323f9e7f015014966f6fbb0fa0a3bae6c5018b9ca90de81c2d23a4eb49",
+      "purpose": "Selects an image from the current state and direction in an animation vector and draws it.",
+      "direct_call_site": "0x004BBF7C"
+    },
+    {
       "name": "VectorAnimateDraw_4BC700",
       "address": "0x004BC700",
       "size": 26,
       "sha256": "44e99ca7838400ecb4e3a81cdcb6dd021f9cf5b72265082ba6af49621dfc3e94",
       "purpose": "Original client drawable rendering callback registered as VectorAnimateDraw in the row at 005A35A8."
+    },
+    {
+      "name": "InitializeMonsterGeneratorDrawStatus_4BC720",
+      "address": "0x004BC720",
+      "size": 33,
+      "sha256": "ea10f82d6d301a39b5b8aa496a1765543f6c8345273068c6a9ab0d05cbf16e1b",
+      "purpose": "Computes the starting drawable status from the monster generator animation record.",
+      "direct_call_site": "0x0048FE27"
     },
     {
       "name": "MonsterGeneratorUpdateDraw_4BC920",
@@ -15971,6 +16147,206 @@
       "purpose": "Original client drawable rendering callback registered as DebugDraw in the row at 005A3538."
     },
     {
+      "name": "AllocateAudioFixedPool_4BD280",
+      "address": "0x004BD280",
+      "size": 67,
+      "sha256": "7d2fb1e2924a6109f23003f60127d03a67a7887b7289f5960f84f92460ef4977",
+      "purpose": "Allocates a PE32 fixed-size record pool and links the available entries.",
+      "direct_call_site": "0x004518B9"
+    },
+    {
+      "name": "FreeAudioFixedPool_4BD2D0",
+      "address": "0x004BD2D0",
+      "size": 12,
+      "sha256": "c595f50e9ec535191f7117b9750741fc80b9b901ee66ebd0f428bdbf807171d4",
+      "purpose": "Releases the contiguous allocation that owns the fixed-size audio records.",
+      "direct_call_site": "0x0045199F"
+    },
+    {
+      "name": "TakeAudioPoolRecord_4BD2E0",
+      "address": "0x004BD2E0",
+      "size": 19,
+      "sha256": "32f295e21fcec2a60d20fb1bc95bdb5503236542ad2a1c75710888f4824caa06",
+      "purpose": "Removes the first free pool entry and returns its payload address.",
+      "direct_call_site": "0x004BD4BE"
+    },
+    {
+      "name": "ReturnAudioPoolRecord_4BD300",
+      "address": "0x004BD300",
+      "size": 18,
+      "sha256": "e98bb8137bbf1b7e884909129f7a774d978220cdce50df1a5a64a156436685b6",
+      "purpose": "Adds the released payload back to the pool head using its preceding link word.",
+      "direct_call_site": "0x00451FFC"
+    },
+    {
+      "name": "CreateAudioSampleCache_4BD340",
+      "address": "0x004BD340",
+      "size": 115,
+      "sha256": "804d6d6f5b5fa04b8256237707152871886e3b8c1894698c1c093267ae766924",
+      "purpose": "Allocates the sample cache and its fixed pools of sample and chunk records.",
+      "direct_call_site": "0x004518A5"
+    },
+    {
+      "name": "DestroyAudioSampleCache_4BD3C0",
+      "address": "0x004BD3C0",
+      "size": 85,
+      "sha256": "b86a75ddf0d3c923740fbff8e76f23fde3121cf8b2004ac4d325068bf1753c61",
+      "purpose": "Releases the loaded samples, their chunks and the cache pools.",
+      "direct_call_site": "0x00451987"
+    },
+    {
+      "name": "FindLoadedAudioSample_4BD420",
+      "address": "0x004BD420",
+      "size": 41,
+      "sha256": "912e480fcd6cc1f63e6380ca0cdd0d1a75918405661259662ba0bb99bede7bf3",
+      "purpose": "Searches the cache for a loaded sample with the requested identifier.",
+      "direct_call_site": "0x004BD47E"
+    },
+    {
+      "name": "AcquireAudioSample_4BD470",
+      "address": "0x004BD470",
+      "size": 392,
+      "sha256": "9fd634dad89987c1c530488578f3f45322603f46c9125b0c5b97e38bc947de03",
+      "purpose": "Reuses a cached sample or loads it from the audio bank and refreshes its LRU position.",
+      "direct_call_site": "0x00451F4B"
+    },
+    {
+      "name": "EvictUnusedAudioSample_4BD600",
+      "address": "0x004BD600",
+      "size": 70,
+      "sha256": "3fa1d6fd400bb998e6a525d40975f5e484c184016a0b2b0fb7656a451a230b99",
+      "purpose": "Releases the oldest cached sample with no active references.",
+      "direct_call_site": "0x004BD4CD"
+    },
+    {
+      "name": "RetainAudioSample_4BD650",
+      "address": "0x004BD650",
+      "size": 12,
+      "sha256": "44d002c909ded98259fa2d808d8201a55dbbf3c506e81015ff2d3d07e0810265",
+      "purpose": "Increments the cached sample reference count and returns the record pointer.",
+      "direct_call_site": "0x00451F6C"
+    },
+    {
+      "name": "ReleaseAudioSample_4BD660",
+      "address": "0x004BD660",
+      "size": 23,
+      "sha256": "af4c5c7bc315f9c1d070221751baad72740ff1b48c9c2aed554d7d80caae289b",
+      "purpose": "Decrements the reference count, clamps the stored value to zero and returns the computed count.",
+      "direct_call_site": "0x00451FA9"
+    },
+    {
+      "name": "AudioSampleReferenceCount_4BD680",
+      "address": "0x004BD680",
+      "size": 8,
+      "sha256": "744918b125efbbb789c8b98c6a24d30827ec80d4a844e65c13c23082e5ae733f",
+      "purpose": "Reads the current reference count of an audio sample.",
+      "direct_call_site": "0x004BD618"
+    },
+    {
+      "name": "RecycleAudioSample_4BD690",
+      "address": "0x004BD690",
+      "size": 108,
+      "sha256": "d81e7db8837655a7c14c17737e304f0d128634cb5df26e25892dc86d74afea4d",
+      "purpose": "Unlinks a cached sample and returns its chunk and sample records to their pools.",
+      "direct_call_site": "0x004BD3D7"
+    },
+    {
+      "name": "AudioSampleBuffer_4BD710",
+      "address": "0x004BD710",
+      "size": 8,
+      "sha256": "d165aaca2e5c95296996caaac7d3c565e9f85fba7d59851f3ab7ed37aa4f92ef",
+      "purpose": "Returns the address of the playback buffer embedded in a cached sample record.",
+      "direct_call_site": "0x00451DAE"
+    },
+    {
+      "name": "AllocateAudioVoice_4BD720",
+      "address": "0x004BD720",
+      "size": 120,
+      "sha256": "b906fa4bec49554825e725548f90b9d2dc15b0b71b37e1488ce748f0858a7a8d",
+      "purpose": "Allocates and initializes a voice, then invokes the context's voice creation method.",
+      "direct_call_site": "0x00487767"
+    },
+    {
+      "name": "FreeAudioVoice_4BD7A0",
+      "address": "0x004BD7A0",
+      "size": 26,
+      "sha256": "3e4514b022558b17c9d8978433cc0b007ccdb7ab1705981e54f2f0a7e57ed500",
+      "purpose": "Calls the voice driver's destroy method and frees its record.",
+      "direct_call_site": "0x004BD786"
+    },
+    {
+      "name": "ResetAudioVoice_4BD7C0",
+      "address": "0x004BD7C0",
+      "size": 114,
+      "sha256": "a2996ccbfafe8f923671ba4dab3a4d0f9963561b01c2daba5818b89e4121c19c",
+      "purpose": "Restores the default callbacks, timing group and playback fields for a voice.",
+      "direct_call_site": "0x004BD755"
+    },
+    {
+      "name": "MixAudioVoiceTimers_4BD840",
+      "address": "0x004BD840",
+      "size": 126,
+      "sha256": "707802a7857d2d7d5e59e7f0f2ed5692d6884fb304815df34a278cbfccb9748e",
+      "purpose": "Combines voice, owner, master and context timer values into the voice's mixed group.",
+      "direct_call_site": "0x004BDB6D"
+    },
+    {
+      "name": "DestroyAudioVoice_4BDA60",
+      "address": "0x004BDA60",
+      "size": 28,
+      "sha256": "3fd8a94117665473fd478d2c01575498268b26b48bf915b46925bd429daccfaf",
+      "purpose": "Stops the voice, unlinks it from its audio context and frees its resources.",
+      "direct_call_site": "0x00487949"
+    },
+    {
+      "name": "StopAudioVoice_4BDA80",
+      "address": "0x004BDA80",
+      "size": 52,
+      "sha256": "203da3662d09b3b39f1378762e9223a3e9f5728e07b326183103b3b59004a818",
+      "purpose": "Stops active playback and invokes the appropriate driver or completion callback.",
+      "direct_call_site": "0x00452431"
+    },
+    {
+      "name": "ReserveAudioVoice_4BDB20",
+      "address": "0x004BDB20",
+      "size": 14,
+      "sha256": "4128999c836a07d4133a859981e93525aa23134f7d445401a5e88c5e59b01230",
+      "purpose": "Sets the reserved bit and returns the audio voice pointer.",
+      "direct_call_site": "0x004525F6"
+    },
+    {
+      "name": "ReleaseAudioVoiceReservation_4BDB30",
+      "address": "0x004BDB30",
+      "size": 14,
+      "sha256": "6c0ec40e6fe66355f6ac7bd1d8734d29dcbf6b8c4acfc72210a1a5193a3f3903",
+      "purpose": "Clears the reserved bit and returns the audio voice pointer.",
+      "direct_call_site": "0x00452440"
+    },
+    {
+      "name": "PlayAudioVoice_4BDB40",
+      "address": "0x004BDB40",
+      "size": 78,
+      "sha256": "22a70a4682c953094830d7b7df7aadf48e15efebdf6d8aaf4aadd3d5f29b9530",
+      "purpose": "Checks the playback flags and buffer, updates the timers and invokes the driver play method.",
+      "direct_call_site": "0x004524D6"
+    },
+    {
+      "name": "AttachAudioVoiceBuffer_4BDB90",
+      "address": "0x004BDB90",
+      "size": 104,
+      "sha256": "82469fce69d5008356c5a8e488c8411686616bf204cf0c73550cf3846aa960aa",
+      "purpose": "Stores the playback buffer and initializes the voice read cursor and length from its first chunk or data block.",
+      "direct_call_site": "0x004524B1"
+    },
+    {
+      "name": "ResetAudioVoiceFlagsAndRepeat_4BDC00",
+      "address": "0x004BDC00",
+      "size": 13,
+      "sha256": "c376a845344aaaecda6e04593dba9c3002c3d59610875d7a7b49b940d84e1999",
+      "purpose": "Zeros the playback flags and repeat words following the voice priority word.",
+      "direct_call_site": "0x004BD743"
+    },
+    {
       "name": "ConsumeAdvancedServerTabInput_4BDDA0",
       "address": "0x004BDDA0",
       "size": 6,
@@ -15980,6 +16356,22 @@
         "push_site": "0x004BDC49",
         "call_site": "0x004BDC4F"
       }
+    },
+    {
+      "name": "CloseAdvancedServerOptions_4BDF30",
+      "address": "0x004BDF30",
+      "size": 57,
+      "sha256": "c4d6f55139f9d4fabb6824b18ed04bfa106e14c9873e73c21415e461f1146afd",
+      "purpose": "Pops and destroys the Advanced server options window, clears the tab references and releases focus.",
+      "direct_call_site": "0x004BDEEA"
+    },
+    {
+      "name": "RefreshOpenAdvancedServerOptions_4BDF70",
+      "address": "0x004BDF70",
+      "size": 21,
+      "sha256": "b74487080282d6707b83eefe9213bb7475e554ac2313af6f210308f8c92755c0",
+      "purpose": "Refreshes the controls of an open Advanced server options pane from the supplied settings.",
+      "direct_call_site": "0x00459C68"
     },
     {
       "name": "CloseServerPerformanceOptions_4BE610",
@@ -23570,11 +23962,43 @@
       "purpose": "Uses the supplied explicit frame index and dispatches to the same image blitter or software cursor path. PE32 file offset 0x0BE710."
     },
     {
+      "name": "SetPlasmaLineColor_4BE800",
+      "address": "0x004BE800",
+      "size": 10,
+      "sha256": "fdf72181d9c1d39cb8bb24787845e6e65481e9e9b1b298dc86e8518b5f4d1107",
+      "purpose": "Stores the packed line color used by the plasma renderer.",
+      "direct_call_site": "0x004BA5E4"
+    },
+    {
+      "name": "SetPlasmaHalo_4BE810",
+      "address": "0x004BE810",
+      "size": 39,
+      "sha256": "ac980854ffdd606f115a1f58623c53f3e73cfdf5af5e3e56a40ae7b3fd105642",
+      "purpose": "Sets the plasma halo color and width used by line drawing.",
+      "direct_call_site": "0x004BA602"
+    },
+    {
       "name": "drawPlasmaCurve_4BEAD0",
       "address": "0x004BEAD0",
       "size": 784,
       "sha256": "00bf611911c78a23d1f266e78564cbff5d5775d6f60292df96f45354678e3ff3",
       "purpose": "Advances the Hermite forward differences and submits the packed center and outer line strokes before the optional halo. PE32 file offset 0x0BEAD0."
+    },
+    {
+      "name": "SamplePlasmaSpline_4BEDE0",
+      "address": "0x004BEDE0",
+      "size": 535,
+      "sha256": "60f0f8453d2aa1d2699b2b13f776cd4c10e3fb7125c1bb42bebf0383e91e6fd4",
+      "purpose": "Samples the fixed-point curve controls into the point list for the plasma renderer.",
+      "direct_call_site": "0x0045D6D5"
+    },
+    {
+      "name": "SendSecondaryWeaponSelection_4BF010",
+      "address": "0x004BF010",
+      "size": 43,
+      "sha256": "09444842503f75fe6327d20c3aa861d33278b5c9318edc2c33eb85c0cfe49dbd",
+      "purpose": "Sends the selected secondary weapon network code to the server.",
+      "direct_call_site": "0x004615A9"
     },
     {
       "name": "nox_xxx_clientAskInfoMb_4BF050",
@@ -23603,6 +24027,86 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP bytes after the tooltip language jump table and before the next function"
+    },
+    {
+      "name": "DrawPlayerInventoryDoll_4BF7E0",
+      "address": "0x004BF7E0",
+      "size": 515,
+      "sha256": "e6bd594b58a9bc1420cbcdff41736cda177a1f133844ea3f1fe6588185258442",
+      "purpose": "Draws the inventory player's appearance and each equipped armor and weapon layer.",
+      "direct_call_site": "0x0046367C"
+    },
+    {
+      "name": "DrawPlayerDollEquipmentLayer_4BF9F0",
+      "address": "0x004BF9F0",
+      "size": 217,
+      "sha256": "7111fb9865e36d5505e5d9d1b8c137cc7b418e526b89a5cfa0d9fed98475c823",
+      "purpose": "Finds the equipped item's sprite and materials and draws its doll layer.",
+      "direct_call_site": "0x004BF912"
+    },
+    {
+      "name": "LoadPlayerDollTextures_4BFAD0",
+      "address": "0x004BFAD0",
+      "size": 149,
+      "sha256": "65f7bae97fae7c64c9712a904181b2fcb84cbf0387c78abca50b23763a267678",
+      "purpose": "Resolves the player doll image handles for body, accessory and equipment layers.",
+      "direct_call_site": "0x004736CE"
+    },
+    {
+      "name": "SetServerKeySharingMode_4BFB70",
+      "address": "0x004BFB70",
+      "size": 53,
+      "sha256": "9d6529c33f8ea3a67d7eec08cfd769d9bf2d3a5bad239bc993096f7d5bb7756e",
+      "purpose": "Updates the game's shared-key choice and plays the corresponding control sound.",
+      "direct_call_site": "0x004BFBC7"
+    },
+    {
+      "name": "RequestServerKeySharingVisibility_4BFBB0",
+      "address": "0x004BFBB0",
+      "size": 59,
+      "sha256": "0f57e3ac20a6166b013672653483dda0a92e7e7399e152bb7c5932662ea8e3ec",
+      "purpose": "Updates the key-sharing mode and opens or closes its game window.",
+      "direct_call_site": "0x00493E80"
+    },
+    {
+      "name": "ShowServerKeySharingWindow_4BFBF0",
+      "address": "0x004BFBF0",
+      "size": 128,
+      "sha256": "14d7854ee127b1735e303ae6feff1e9c97a1b1030c3f161279130b106b708cd5",
+      "purpose": "Centers the game key-sharing window, enables its controls and assigns focus.",
+      "direct_call_site": "0x004BFBC0"
+    },
+    {
+      "name": "HideServerKeySharingWindow_4BFC70",
+      "address": "0x004BFC70",
+      "size": 28,
+      "sha256": "41ddfb25914ce0d501723a6fdf03e817dcde44a007fae2d4152d6e97c6f77ddb",
+      "purpose": "Hides the currently loaded game key-sharing window.",
+      "direct_call_site": "0x004BFBDD"
+    },
+    {
+      "name": "LoadServerKeySharingWindow_4BFC90",
+      "address": "0x004BFC90",
+      "size": 49,
+      "sha256": "d55a3d92010e4d7edf38d032614d41980da591cf456954ec514d7b5b5b23d437",
+      "purpose": "Loads the key-sharing window and initializes it in the hidden state.",
+      "direct_call_site": "0x0047372D"
+    },
+    {
+      "name": "DestroyServerKeySharingWindow_4BFD10",
+      "address": "0x004BFD10",
+      "size": 32,
+      "sha256": "c716e77a1d8ff4985cacae37e58ac38a2481d5c7da53f1fe226ea12fa55f8bf0",
+      "purpose": "Destroys the key-sharing window and clears its stored pointer and mode.",
+      "direct_call_site": "0x00473863"
+    },
+    {
+      "name": "ServerKeySharingMode_4BFD30",
+      "address": "0x004BFD30",
+      "size": 6,
+      "sha256": "58a16e6dabc65d7aa244799d274e429057dd700b5bcb3e83e2d0f79fa17465aa",
+      "purpose": "Returns the current shared-key mode for the game.",
+      "direct_call_site": "0x004635AD"
     },
     {
       "name": "toggleItemAmountDialog_4BFD40",
@@ -23759,11 +24263,27 @@
       "purpose": "the exact twelve NOP bytes after the item-amount pricing setter"
     },
     {
+      "name": "SendTradeCancel_4C0610",
+      "address": "0x004C0610",
+      "size": 31,
+      "sha256": "6c6f4fedc7e335b3e1c90b6a1735f797665ac6e4b70f1ebd3d92b6efedb632d3",
+      "purpose": "Queues the client cancellation action for the current player trade.",
+      "direct_call_site": "0x004C0CC5"
+    },
+    {
       "name": "dispatchTradePointer_4C0630",
       "address": "0x004C0630",
       "size": 674,
       "sha256": "f714a07f4c40ce1c453932eec1b34ec83e3f9aea3d71c92bf06b2f01a03e39c7",
       "purpose": "Routes the packed pointer to the local offer and handles capture, drag release and source slot restoration. PE32 file offset 0x0C0630."
+    },
+    {
+      "name": "SendTradeItemRemoval_4C08E0",
+      "address": "0x004C08E0",
+      "size": 46,
+      "sha256": "87d5ecfae3f50e2280e76b523cacc499749b775c521f6cf54af77d67f6c9b02d",
+      "purpose": "Queues a trade remove request containing the selected item's network code.",
+      "direct_call_site": "0x004C0796"
     },
     {
       "name": "tradeLocalOfferAtPoint_4C0910",
@@ -23778,6 +24298,14 @@
       "size": 698,
       "sha256": "77971b2a013e809e5d3f7fb986035ef11da2e234ab422463b80a178d83bfafcd",
       "purpose": "Creates Trade.wnd, installs the offer tooltips and callbacks, copies the localized zero-value format and initializes the overlay viewport and six images. PE32 file offset 0x0C09D0."
+    },
+    {
+      "name": "SendTradeAccept_4C0CE0",
+      "address": "0x004C0CE0",
+      "size": 31,
+      "sha256": "1c72d18704ecff1b0870717392363a57a0c811f7ae463e18b0d2c3e1d441f8fa",
+      "purpose": "Queues the client confirmation action for the current player trade.",
+      "direct_call_site": "0x004C0CCD"
     },
     {
       "name": "drawTradeWindow_4C0D00",
@@ -23822,11 +24350,51 @@
       "purpose": "Hits the remote offer's two-by-two grid and returns the slot at its original visual position. PE32 file offset 0x0C11E0."
     },
     {
+      "name": "DestroyClientTradeWindow_4C12A0",
+      "address": "0x004C12A0",
+      "size": 27,
+      "sha256": "9e7761b4f5b61fd1e7ffbf03c1261d22302e27ab360b0baafa9ebf070456644a",
+      "purpose": "Destroys the trade window and clears the window pointer and active trade flag.",
+      "direct_call_site": "0x0047385E"
+    },
+    {
+      "name": "ClientTradeActive_4C12C0",
+      "address": "0x004C12C0",
+      "size": 6,
+      "sha256": "316845728e1dd9d84017600c7de74fa964ab1e081157f0ef6ad8211f7e2dece8",
+      "purpose": "Returns the client trade active flag.",
+      "direct_call_site": "0x00465287"
+    },
+    {
+      "name": "ShowClientTrade_4C12D0",
+      "address": "0x004C12D0",
+      "size": 22,
+      "sha256": "c0579d0529c862dc6e91e1019a61fae0808be51851323e47737faeccb4a43a4b",
+      "purpose": "Makes the trade window visible when the client trade is active.",
+      "direct_call_site": "0x004C1374"
+    },
+    {
+      "name": "StartClientTrade_4C1320",
+      "address": "0x004C1320",
+      "size": 225,
+      "sha256": "69325052f118e1f59bfe985d719cac579d6c3ec4dc9fd689ce5f46186fe43969",
+      "purpose": "Initializes the trading contents, shows the partner name and opens the inventory.",
+      "direct_call_site": "0x004937ED"
+    },
+    {
       "name": "resetClientTradeContents_4C1410",
       "address": "0x004C1410",
       "size": 383,
       "sha256": "dcafb718ec4a62108493cb70199308c686b7d3d032caa85b6749e4e2a3f16ec1",
       "purpose": "Clears the coin and name display, releases local and then remote slots in visual order, puts the formatted zero value in the gold controls and resets acceptance and drag state. PE32 file offset 0x0C1410."
+    },
+    {
+      "name": "FinishClientTrade_4C1590",
+      "address": "0x004C1590",
+      "size": 60,
+      "sha256": "0268ca0e19fe7542b8453f3462b86e3bdaf2ada7e01200ac61cf62cb683e74bc",
+      "purpose": "Clears the trade data, hides and disables the window and closes the inventory tray.",
+      "direct_call_site": "0x0049382E"
     },
     {
       "name": "removeTradeOffer_4C15D0",
@@ -23836,11 +24404,51 @@
       "purpose": "Searches local and then remote slots in visual order and removes the matching network code after deducting one item's unsigned share of the accumulated gold. PE32 file offset 0x0C15D0."
     },
     {
+      "name": "RemoveTradeSlotItemID_4C1710",
+      "address": "0x004C1710",
+      "size": 68,
+      "sha256": "04e6e1a24c4559188315c9972f4e95ad844df7785da1c613b6e9f4589f7b8e43",
+      "purpose": "Removes the matching item code from the offer slot and compacts the remaining codes.",
+      "direct_call_site": "0x004C16E3"
+    },
+    {
+      "name": "TradeSlotContainsItemID_4C1760",
+      "address": "0x004C1760",
+      "size": 42,
+      "sha256": "a4339311919e03c0ea5198951cae39b13f1ce73e1fa4b3be7ca883d47f003d8e",
+      "purpose": "Checks whether a network item code appears in the populated offer slot.",
+      "direct_call_site": "0x004C15FD"
+    },
+    {
       "name": "addTradeOffer_4C1790",
       "address": "0x004C1790",
       "size": 326,
       "sha256": "b93d90a0c12a92b5f60a23fe2aeb3eb6fa96e752c09b2803ece0d68643f8dbc5",
       "purpose": "Decodes the item proposal, chooses the recipient-relative offer and checks the cached or visual slot, then adds the item's network code and gold value. PE32 file offset 0x0C1790."
+    },
+    {
+      "name": "TradeSlotAcceptsThing_4C18E0",
+      "address": "0x004C18E0",
+      "size": 48,
+      "sha256": "8ddb2d4d6aad3102d2ed6eb2896d77dd9f78297be4a8e82d2564c0d5d43ea47e",
+      "purpose": "Checks whether a thing can be stacked into the offer slot.",
+      "direct_call_site": "0x004C17CA"
+    },
+    {
+      "name": "FindLocalTradeOfferSlot_4C1910",
+      "address": "0x004C1910",
+      "size": 171,
+      "sha256": "a2db7b2cf5f11550591df321e5d26f9ead192aee16156bca2f6eab6c06fa6312",
+      "purpose": "Finds a compatible stack or an empty slot in the local player's offer.",
+      "direct_call_site": "0x004C17DD"
+    },
+    {
+      "name": "FindRemoteTradeOfferSlot_4C19C0",
+      "address": "0x004C19C0",
+      "size": 171,
+      "sha256": "0decc163096efa7df72468033eebf5bd2c9587f8c225b45cff6801256be650c9",
+      "purpose": "Finds a compatible stack or an empty slot in the trading partner's offer.",
+      "direct_call_site": "0x004C1820"
     },
     {
       "name": "updateTradeGoldLabels_4C1B50",
@@ -23855,6 +24463,38 @@
       "size": 40,
       "sha256": "98fdc58f198fbe7ca67ef53c7e2b82d956057ace77231186442de8ab60b8f5ba",
       "purpose": "Copies bits zero and one from trade status packet +0x02 into the local and remote acceptance DWORDs. PE32 file offset 0x0C1BC0."
+    },
+    {
+      "name": "PrepareClientTrade_4C1BF0",
+      "address": "0x004C1BF0",
+      "size": 101,
+      "sha256": "b8c82c76e2a63033ff0888c7d8e718e89915e45927486fc133fbf127a1e21a7c",
+      "purpose": "Clears the offer contents and restores the active trade's display and status controls.",
+      "direct_call_site": "0x00493844"
+    },
+    {
+      "name": "MultiplyFixed16_4C1C60",
+      "address": "0x004C1C60",
+      "size": 9,
+      "sha256": "58e15a4f9ad1c99a792ff15de54f6d52e3bb75411bdeb51f72870699dea6438a",
+      "purpose": "Returns the signed 16.16 product from the two fixed-point register arguments.",
+      "direct_call_site": "0x004695FB"
+    },
+    {
+      "name": "DivideFixed16_4C1C70",
+      "address": "0x004C1C70",
+      "size": 15,
+      "sha256": "bb06324d0f96b81bcd4d30bd583476fd172fec1cefe2b33afb0fe38a44cd5c86",
+      "purpose": "Returns the signed 16.16 quotient from the fixed-point register arguments.",
+      "direct_call_site": "0x004698AF"
+    },
+    {
+      "name": "SetSummonCommand_4C1CA0",
+      "address": "0x004C1CA0",
+      "size": 205,
+      "sha256": "ad6765cfc7445e5e93e3390abae20a37622676887b56fc6a906b557af2c5620a",
+      "purpose": "Records the current summon command and changes the associated window images.",
+      "direct_call_site": "0x0049195C"
     },
     {
       "name": "gui_summon_control_4C1D80_4C31CF",
@@ -23889,6 +24529,30 @@
       "purpose": "Read the three ally values and draw the right-edge cage bar with its own background color and the shared normal or poisoned fill. PE32 file offset 0x0C221A."
     },
     {
+      "name": "SummonAtGridPoint_4C2410",
+      "address": "0x004C2410",
+      "size": 44,
+      "sha256": "3baa7ba3909c0d9638738b69aec856bac1c7389ce2f4566308ff7246d102edc7",
+      "purpose": "Looks up the creature record held at the requested grid point.",
+      "direct_call_site": "0x004C236D"
+    },
+    {
+      "name": "SummonCageImageForThing_4C2440",
+      "address": "0x004C2440",
+      "size": 36,
+      "sha256": "bd90a7ecb720100f81ba02167779a7774ce1c1b0e851b99e6a0d7316bc85cf7c",
+      "purpose": "Resolves the summon cage image from the creature's thing definition and field-guide entry.",
+      "direct_call_site": "0x004C21BC"
+    },
+    {
+      "name": "HideSummonCommandPopup_4C2470",
+      "address": "0x004C2470",
+      "size": 48,
+      "sha256": "ca340bd8dd6b63fbe02d1b8c575bdb66eae5bf087122a79f23fe9762a4974cc9",
+      "purpose": "Destroys the summon command window, clears the current selection and plays the transition sound.",
+      "direct_call_site": "0x004C315D"
+    },
+    {
       "name": "DrawSummonControlWithoutBackground_4C24A0",
       "address": "0x004C24A0",
       "size": 6,
@@ -23898,6 +24562,22 @@
         "push_site": "0x004C1E86",
         "call_site": "0x004C1E91"
       }
+    },
+    {
+      "name": "OpenSummonCommandPopup_4C2560",
+      "address": "0x004C2560",
+      "size": 389,
+      "sha256": "e98c121b981e68b874678ea23bb07761cde01a3aeb6ce555731781d439bd2537",
+      "purpose": "Measures the available command labels and opens their popup near the pointer.",
+      "direct_call_site": "0x004C24F4"
+    },
+    {
+      "name": "DrawSummonOutlinedText_4C2A00",
+      "address": "0x004C2A00",
+      "size": 95,
+      "sha256": "e4a1e938343d7f1fc47eb1906e2af44ee06a4d1b2ff9ac772c4c9504082a7b74",
+      "purpose": "Renders the summon command label with its surrounding text outline.",
+      "direct_call_site": "0x004C28C2"
     },
     {
       "name": "HandleSummonGridPointer_4C2B10",
@@ -23922,6 +24602,14 @@
       }
     },
     {
+      "name": "ClearSummonGrid_4C2BF0",
+      "address": "0x004C2BF0",
+      "size": 36,
+      "sha256": "45f2f910a74fd76efc176ad99f40116ed8779366cd2df9d1b7bbca1fa9df79f1",
+      "purpose": "Clears all occupied cells in the client summon grid.",
+      "direct_call_site": "0x004C2F72"
+    },
+    {
       "name": "summonGridTooltip_4C2C20",
       "address": "0x004C2C20",
       "size": 56,
@@ -23941,6 +24629,102 @@
       "size": 127,
       "sha256": "f16bfe4b62b00d95bc0d1df1ec2eff68f4f981bda17fd019a12a55528e2ba5c3",
       "purpose": "Reads the order DWORD at 005B4080. Resolves localized Guard, Escort or Hunt text for orders 3, 4 and 5. PE32 file offset 0x0C2CE0."
+    },
+    {
+      "name": "FirstActiveSummon_4C2D60",
+      "address": "0x004C2D60",
+      "size": 36,
+      "sha256": "8b0dec7c0708bf07ac59ab3148906e7a42f277c11e5b5e01988be762c1f7658c",
+      "purpose": "Returns the first active record in the client summon array.",
+      "direct_call_site": "0x004C2E1C"
+    },
+    {
+      "name": "NextActiveSummon_4C2D90",
+      "address": "0x004C2D90",
+      "size": 53,
+      "sha256": "489b5df53cba959bb4f168b202c7cbfa3c04eef8fe8af0868df7034f0d943708",
+      "purpose": "Returns the next active record after the supplied summon record.",
+      "direct_call_site": "0x004C2E35"
+    },
+    {
+      "name": "SummonCanTakeMoveOrder_4C2DD0",
+      "address": "0x004C2DD0",
+      "size": 46,
+      "sha256": "dbbba333a51d0dd63eedb21abe11d2934973df890a33b31cf724910004e33325",
+      "purpose": "Applies the original creature-type predicates before allowing a summon movement command.",
+      "direct_call_site": "0x004C2E28"
+    },
+    {
+      "name": "HasMobileSummon_4C2E00",
+      "address": "0x004C2E00",
+      "size": 78,
+      "sha256": "f3d9b72148b57aa5c9e78d16124c60e4cf3e13d7c87d0ac129fe727e81cebc6d",
+      "purpose": "Checks whether the active summon records include a creature that can move.",
+      "direct_call_site": "0x004C2999"
+    },
+    {
+      "name": "AddSummonCreature_4C2E50",
+      "address": "0x004C2E50",
+      "size": 158,
+      "sha256": "7872c354edf8dbaa187923b36653ab6b416e92ddfd028bdc9ec54ca397e97fb1",
+      "purpose": "Allocates and initializes the client summon record and packs the updated grid.",
+      "direct_call_site": "0x0049179A"
+    },
+    {
+      "name": "SummonCreatureFootprint_4C2EF0",
+      "address": "0x004C2EF0",
+      "size": 38,
+      "sha256": "119e08e3d5ad916b592df9816bf732e41a1d1cec5661ba77331128f2433ef35d",
+      "purpose": "Selects the grid footprint for the supplied summon type.",
+      "direct_call_site": "0x004C2E8B"
+    },
+    {
+      "name": "AllocateSummonRecord_4C2F20",
+      "address": "0x004C2F20",
+      "size": 74,
+      "sha256": "5331437a48c9271d36428b01b0462a782dea16978a10bf52bff423f511e21717",
+      "purpose": "Finds an inactive record and initializes it for a new summon.",
+      "direct_call_site": "0x004C2E7A"
+    },
+    {
+      "name": "PackSummonGrid_4C2F70",
+      "address": "0x004C2F70",
+      "size": 83,
+      "sha256": "07c6942a89cc210f6c8873511a07342d39347c400ef2f9a73ec08c224ee670e3",
+      "purpose": "Rebuilds the summon grid by finding space for the active creature records.",
+      "direct_call_site": "0x004C2E96"
+    },
+    {
+      "name": "PlaceSummonInGrid_4C2FD0",
+      "address": "0x004C2FD0",
+      "size": 92,
+      "sha256": "af69ac14bf88712d889620cb3f1e8dfdebcf24e76376527865180a7862bbe14a",
+      "purpose": "Searches for the first free rectangle matching a summon's footprint and places it.",
+      "direct_call_site": "0x004C2F91"
+    },
+    {
+      "name": "WriteSummonGridFootprint_4C3030",
+      "address": "0x004C3030",
+      "size": 133,
+      "sha256": "b752099d04cb93e4038cd84073376a290be55ac6ce0c8634b8c2a2fb703bb0a4",
+      "purpose": "Writes the creature record into the grid cells covered by its footprint.",
+      "direct_call_site": "0x004C3020"
+    },
+    {
+      "name": "SummonGridFootprintIsFree_4C30C0",
+      "address": "0x004C30C0",
+      "size": 124,
+      "sha256": "55e05ddbaca628c1925a974f3616a89e38c96b4623e6f57d8c16ea8bbe51132f",
+      "purpose": "Checks availability of every grid cell needed by the requested creature footprint.",
+      "direct_call_site": "0x004C2FF6"
+    },
+    {
+      "name": "RemoveSummonCreature_4C3140",
+      "address": "0x004C3140",
+      "size": 131,
+      "sha256": "38e98c4788812b457a44591fc01b9c12b91c69330e80304013588410547d3001",
+      "purpose": "Clears the removed creature from the summon grid, resets its selection and packs the remaining records.",
+      "direct_call_site": "0x0049183A"
     },
     {
       "name": "findActiveSummon_4C31D0",
@@ -23976,6 +24760,14 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating drawable summon-control lookup from direct net-code lookup at 004C3240"
+    },
+    {
+      "name": "HasActiveSummon_4C3260",
+      "address": "0x004C3260",
+      "size": 12,
+      "sha256": "ff02ceb54bae2441c1a5fa6c2b6aac029e2f2054d6e50d45bfd970010ae5f8af",
+      "purpose": "Reports whether the active summon array contains any creature record.",
+      "direct_call_site": "0x0048E1DE"
     },
     {
       "name": "drawPackedCircle_4C3270",
@@ -24018,6 +24810,38 @@
       "size": 25,
       "sha256": "a871f8c18b66e27754f4e047a40d05708821229ea61d8cd4ea63db5d7efd5d41",
       "purpose": "Destroys the indicator root then clears its reference."
+    },
+    {
+      "name": "CreateHiddenYesNoDialog_4C3500",
+      "address": "0x004C3500",
+      "size": 93,
+      "sha256": "85001ec467b4c58ec4c7da378a61a1d94b9997eba3402a268c0b9ebf89a8692e",
+      "purpose": "Loads and positions the in-game confirmation dialog in the hidden state.",
+      "direct_call_site": "0x00473778"
+    },
+    {
+      "name": "CloseGameInputBindings_4C35B0",
+      "address": "0x004C35B0",
+      "size": 109,
+      "sha256": "45daba272a66bb31e6e75fa79f1af03449e01e284d5f993fcc99f18749103e5c",
+      "purpose": "Dismisses the in-game bindings window and optionally applies and saves the edited hotkeys.",
+      "direct_call_site": "0x0047758F"
+    },
+    {
+      "name": "ApplyGameInputBindings_4C3620",
+      "address": "0x004C3620",
+      "size": 306,
+      "sha256": "da840196514dde03fa05f5f399e6bdd41a2277bb45bfbfe100c530ba5c8480fc",
+      "purpose": "Rebuilds the in-game hotkey mappings from the localized action and key columns.",
+      "direct_call_site": "0x004C35EA"
+    },
+    {
+      "name": "InitializeGameInputBindings_4C3760",
+      "address": "0x004C3760",
+      "size": 767,
+      "sha256": "b19eee35598e838f88351023e8bbe4e65c09ad62df747ee137671b1bfbf13fe4",
+      "purpose": "Loads the in-game input bindings controls and wires their list and key-capture procedures.",
+      "direct_call_site": "0x004736FB"
     },
     {
       "name": "handleGameKeyColumnInput_and_padding_4C3A60",
@@ -24067,6 +24891,30 @@
       "size": 274,
       "sha256": "c1496ddf8f673080508ce7bb96247daeb972536f2b1a7484bd30bf4c809f027b",
       "purpose": "Resolves a mouse key and updates the selected in-game binding after clearing duplicate titles."
+    },
+    {
+      "name": "DestroyGameInputBindings_4C4220",
+      "address": "0x004C4220",
+      "size": 59,
+      "sha256": "6797779739f80cc110d687f4e45731a27061cdf183439c79a0d4668bfa1b34ba",
+      "purpose": "Destroys the input bindings windows and clears their stored references.",
+      "direct_call_site": "0x00473859"
+    },
+    {
+      "name": "OpenInGameInputBindings_4C4260",
+      "address": "0x004C4260",
+      "size": 27,
+      "sha256": "122c50c0f71c5901ba865fe820b90a2fdc771f301a404fa4661e5c5355a758c9",
+      "purpose": "Refreshes and displays the in-game hotkey editor.",
+      "direct_call_site": "0x004AE02F"
+    },
+    {
+      "name": "GameInputBindingsVisible_4C4280",
+      "address": "0x004C4280",
+      "size": 20,
+      "sha256": "8772dbcfa405b5db1f2d6ed29f3667252dcdb830b66ec2daa27338ab6aa4589f",
+      "purpose": "Reports whether the in-game hotkey editor is visible.",
+      "direct_call_site": "0x004AE3E8"
     },
     {
       "name": "ClipWallSegmentToSight_4C42A0",
@@ -24146,11 +24994,27 @@
       "purpose": "Continues through the visible samples, then uses the first hidden column to tighten the right clipping bound. PE32 file offset 0x0C46F0."
     },
     {
+      "name": "DrawSpriteWithWorldLight_4C4770",
+      "address": "0x004C4770",
+      "size": 1860,
+      "sha256": "a2083ba44f6e6a591ded841c7d3c76c1d0b907aae6a2c5191498a3b0446b6db2",
+      "purpose": "Applies the sprite fade, visibility and world lighting state before drawing the drawable.",
+      "direct_call_site": "0x004BC6E3"
+    },
+    {
       "name": "applySpriteFade_4C4AD8",
       "address": "0x004C4AD8",
       "size": 259,
       "sha256": "e3d034dcd0578dcd9bd309fee80d5d90c5483c2914849718f96df53c2547a55c",
       "purpose": "Load unsigned elapsed frames and a signed tick rate, compute and truncate the x87 alpha, and apply the Ghost cap or translucent half alpha. PE32 file offset 0x0C4AD8."
+    },
+    {
+      "name": "GhostCameraAlpha_4C4EC0",
+      "address": "0x004C4EC0",
+      "size": 127,
+      "sha256": "46e20320beb9f5171acff13a70a1068973dd24f4da36c76e29d8695639c95c02",
+      "purpose": "Calculates a ghost drawable's alpha from the camera center and makes it opaque for a player with Infravision.",
+      "direct_call_site": "0x004C4B52"
     },
     {
       "name": "drawShinySpot_4C4F40",
@@ -24172,6 +25036,14 @@
       "size": 42,
       "sha256": "2ec3065e6ce392b45b0d849cb4dcf9a27ffc03f8bd5c477e6ba799b81fd2e8b7",
       "purpose": "Subtracts sign-extended PE32 words at drawable +0x6A and +0x68 from the viewport-mapped Y. Centers the image by subtracting 64 on each axis. PE32 file offset 0x0C4F8F."
+    },
+    {
+      "name": "InitializeSentryPalette_4C4FD0",
+      "address": "0x004C4FD0",
+      "size": 67,
+      "sha256": "1b8c2022c2f29d3d25c13a0d76ae7b0ad9dbef08d0c058fa856d1b7b8fdd271f",
+      "purpose": "Packs the render colors used for the sentry glow and ray.",
+      "direct_call_site": "0x004AC598"
     },
     {
       "name": "enqueueSentryRay_4C5020",
@@ -24454,6 +25326,14 @@
       "purpose": "Looks up a signed slope-table word and reflects it into the input quadrant. A zero X delta selects the vertical axis through the sign of Y. PE32 file offset 0xCA8B0."
     },
     {
+      "name": "IntersectPositiveSlopeWall_4CAC30",
+      "address": "0x004CAC30",
+      "size": 415,
+      "sha256": "b4894421f1e6750f72cff725b4b480bc41b8982f5bd45de580451e8c3a74958f",
+      "purpose": "Tests the ray against the positive-slope wall segment in the visibility grid.",
+      "direct_call_site": "0x004CA9BD"
+    },
+    {
       "name": "allocateSightObject_4CADD0",
       "address": "0x004CADD0",
       "size": 98,
@@ -24552,11 +25432,27 @@
       "purpose": "Performs the same signed PE32 fill calculation before applying the temporary clip rectangle. PE32 file offset 0x0CB1C6."
     },
     {
+      "name": "FindMovieFile_4CB230",
+      "address": "0x004CB230",
+      "size": 241,
+      "sha256": "42aa47438f96a0a6610f7f42944a0a9f831d75068b196237606ce3c34710e2d2",
+      "purpose": "Resolves the movie filename using the available game data directories.",
+      "direct_call_site": "0x004A213E"
+    },
+    {
       "name": "refreshAdvancedVideoCheckboxes_4CB330",
       "address": "0x004CB330",
       "size": 603,
       "sha256": "cc8beaa9ad3fd04687cc869866ee7edd32364d261e417c55864ef27ea7d4482f",
       "purpose": "Visits the fourteen stock Advanced Options checkboxes in order and writes the selection bit from each live setting."
+    },
+    {
+      "name": "CreateAdvancedVideoOptions_4CB590",
+      "address": "0x004CB590",
+      "size": 57,
+      "sha256": "40c1c5a22386774ec160b28ca478eab7436982da18442c1fed29ca5bbfb2462a",
+      "purpose": "Creates the Advanced Video Options controls and assigns their event handlers.",
+      "direct_call_site": "0x004AA6D7"
     },
     {
       "name": "dispatchAdvancedVideoOptions_4CB5D0",
@@ -24599,6 +25495,14 @@
       "size": 316,
       "sha256": "93546b1a7059e444bc890100a2b0f52d98acb359ee1927c9d8a65ef32b8003aa",
       "purpose": "Clears and fills the four shell binding lists and suppresses a secondary title that points to the primary title."
+    },
+    {
+      "name": "ApplyMenuInputBindings_4CBD30",
+      "address": "0x004CBD30",
+      "size": 306,
+      "sha256": "5b2839bc8b72ff9b0ccad9cc89f60541b6bc83d84ea64e2f9e1a1c57bfdc1cc4",
+      "purpose": "Rebuilds the hotkey mappings edited from the menu's input binding controls.",
+      "direct_call_site": "0x004CBB70"
     },
     {
       "name": "handleMenuInputOptionsEvent_4CBE70",
@@ -24965,11 +25869,27 @@
       "purpose": "Creates rulelist.wnd, records the list and action controls by ID, binds the scrollbar and refreshes the list."
     },
     {
+      "name": "RefreshServerRuleList_4CED40",
+      "address": "0x004CED40",
+      "size": 396,
+      "sha256": "8c6e5bf93f0efd931341814156a040614f8ea0e7475450314c9267dd45e81acd",
+      "purpose": "Lists the current map's selectable rule files and updates the options listbox.",
+      "direct_call_site": "0x004CED28"
+    },
+    {
       "name": "drawServerRuleList_4CEED0",
       "address": "0x004CEED0",
       "size": 387,
       "sha256": "72e75b53afa82360bb4244a229556c0861bc16f0d45cecf590cbca34ff67679e",
       "purpose": "Uses the live packed color for the background fill or calls the sprite wrapper. Reads selection before updating the row actions and checks title focus before updating Save."
+    },
+    {
+      "name": "ValidateMapCRC_4CF470",
+      "address": "0x004CF470",
+      "size": 371,
+      "sha256": "919d4f9d08ef51a7bda2072537f11316d4e3d0b1798e98283aa6de84129e8d58",
+      "purpose": "Reads the map header and reports whether the stored CRC equals the caller's expected value.",
+      "direct_call_site": "0x0043DEF6"
     },
     {
       "name": "loadServerMapFile_4CF5F0",
@@ -24984,6 +25904,14 @@
       "size": 659,
       "sha256": "2140052a924287c0cb952065cce078bf82159a835fdcecef9d2e3f0e5a7cadf7",
       "purpose": "Refresh MapInfo, restore or initialize campaign and Quest state, and select the appropriate Chat or competitive rules and objectives."
+    },
+    {
+      "name": "RemoveMapCrowns_4CFC30",
+      "address": "0x004CFC30",
+      "size": 91,
+      "sha256": "bb7f3341b91ad22f8f48e0733d207837d74d1fe033b569384b558d207d0c5f87",
+      "purpose": "Finds crown objects in the current server world and removes them during the round reset.",
+      "direct_call_site": "0x004CFB18"
     },
     {
       "name": "preferredMapGameMode_4CFC90",
@@ -25082,6 +26010,22 @@
       "size": 20,
       "sha256": "339187581a8b3d6d792744e319b9b8dbf31aaf5bc17092a39a26f21d14dad200",
       "purpose": "Read the DWORD at MapInfo +0x570 and pass it to the mode flag translator."
+    },
+    {
+      "name": "MapListGameModeFlags_4CFFC0",
+      "address": "0x004CFFC0",
+      "size": 17,
+      "sha256": "50bb40833f74558527eec3f1415efaf29caf4cbc08d0269d10f2ecbfcf2b1656",
+      "purpose": "Reads the map list entry's game type mask and converts it to runtime game mode flags.",
+      "direct_call_site": "0x004D0E36"
+    },
+    {
+      "name": "FindPendingObjectByScriptID_4CFFE0",
+      "address": "0x004CFFE0",
+      "size": 36,
+      "sha256": "3bfe6074630100b248b3b948e7e068e91210802738223629885d9e87a9f6dde9",
+      "purpose": "Traverses the pending object list to find the object with the requested script identifier.",
+      "direct_call_site": "0x004D0077"
     },
     {
       "name": "nox_xxx_interesting_xfer_4D0010",

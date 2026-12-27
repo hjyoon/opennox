@@ -412,7 +412,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A() {
 		case item.ObjClass.Has(object.ClassFlag):
 			if item.ObjFlags.Has(object.FlagEnabled) {
 				setMinimapColor(int32(clientRenderColors.white))
-				minimapSetTeamColor(flagDrawableColor(item))
+				minimapSetTeamColor(flagDrawableTeamColor_4B94E0(item))
 				drawMinimapFlag_4733B0(&at)
 			}
 		case !item.ObjClass.Has(object.ClassPlayer):

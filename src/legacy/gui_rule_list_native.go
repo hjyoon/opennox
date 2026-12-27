@@ -26,7 +26,7 @@ func sub_4CEBA0(parent *nox_window, mapName *C.char) *nox_window {
 
 //export sub_4CED40
 func sub_4CED40(mapName *C.char) C.int {
-	return C.int(refreshServerRuleList((*byte)(unsafe.Pointer(mapName))))
+	return C.int(refreshServerRuleList_4CED40((*byte)(unsafe.Pointer(mapName))))
 }
 
 //export sub_4CEED0

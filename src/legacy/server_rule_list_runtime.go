@@ -72,11 +72,11 @@ func openServerRuleList_4CEBA0(parent *gui.Window, mapName *byte) *gui.Window {
 	root.SetParent(parent)
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
 	configureServerListScrollbar(root, s.list, ruleListScrollbarID, ruleListScrollUpID, ruleListScrollDownID, slider, lit)
-	refreshServerRuleList(mapName)
+	refreshServerRuleList_4CED40(mapName)
 	return ruleListWindows.root
 }
 
-func refreshServerRuleList(mapName *byte) int {
+func refreshServerRuleList_4CED40(mapName *byte) int {
 	list := ruleListWindows.list
 	if mapName == nil || list == nil {
 		return -1

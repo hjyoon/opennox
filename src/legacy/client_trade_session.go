@@ -164,7 +164,7 @@ func handleTradeButton(event int, control *gui.Window) int {
 	return 0
 }
 
-func showClientTrade() int32 {
+func showClientTrade_4C12D0() int32 {
 	if tradeActive_716D98 == 0 {
 		return 0
 	}
@@ -177,7 +177,7 @@ func setClientTradeNames(player *server.Player) int32 {
 		memmap.PtrOff(0x5D4594, tradeRemoteNameTextOffset_716938), 0))
 }
 
-func startClientTrade(packet unsafe.Pointer) int32 {
+func startClientTrade_4C1320(packet unsafe.Pointer) int32 {
 	player := LocalClientPlayer_853BB0()
 	if player == nil || packet == nil || tradeActive_716D98 == 1 {
 		return 0
@@ -186,7 +186,7 @@ func startClientTrade(packet unsafe.Pointer) int32 {
 	resetClientTradeContents()
 	copyLegacyWide(memmap.PtrUint16(0x5D4594, tradeRemoteNameTextOffset_716938), (*uint16)(unsafe.Add(packet, 2)))
 	tradeWindow_716D80.SetEnabled(true)
-	showClientTrade()
+	showClientTrade_4C12D0()
 	tradeWindow_716D80.SetPos(image.Pt(198, 193))
 	setClientTradeNames(player)
 	openInventoryTray_467BB0()
@@ -217,7 +217,7 @@ func resetClientTradeContents() int32 {
 	return int32(result)
 }
 
-func finishClientTrade() int32 {
+func finishClientTrade_4C1590() int32 {
 	if tradeActive_716D98 == 0 {
 		return 0
 	}
@@ -228,7 +228,7 @@ func finishClientTrade() int32 {
 	return int32(CloseInventoryTray_467C10())
 }
 
-func prepareClientTrade() int32 {
+func prepareClientTrade_4C1BF0() int32 {
 	result := tradeActive_716D98
 	player := LocalClientPlayer_853BB0()
 	if result != 0 && player != nil {

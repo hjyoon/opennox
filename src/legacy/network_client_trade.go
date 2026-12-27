@@ -20,7 +20,7 @@ func clientTradeStartPeer(data []byte) {
 	for i := 0; i < len(data)/2; i++ {
 		packet[i] = binary.LittleEndian.Uint16(data[2*i : 2*i+2])
 	}
-	startClientTrade(unsafe.Pointer(&packet[0]))
+	startClientTrade_4C1320(unsafe.Pointer(&packet[0]))
 }
 
 func clientTradeStartShop(data []byte) {
@@ -47,7 +47,7 @@ func clientTradePacket(data []byte) int {
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch data[1] {
 	case 1:
-		finishClientTrade()
+		finishClientTrade_4C1590()
 	case 2:
 		CloseShopWindow_479280()
 	case 3:
@@ -59,7 +59,7 @@ func clientTradePacket(data []byte) int {
 	case 6:
 		updateTradeGoldLabels_4C1B50(data[:size])
 	case 7:
-		prepareClientTrade()
+		prepareClientTrade_4C1BF0()
 	case 8:
 		price := binary.LittleEndian.Uint32(data[6:10])
 		addShopStock(uint32(word(2)), uint32(word(4)), price, word(10), (*[4]byte)(data[14:18]))

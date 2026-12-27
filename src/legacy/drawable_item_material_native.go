@@ -12,17 +12,17 @@ import (
 
 //export sub_4B9470
 func sub_4B9470(material **C.nox_flag_const_char_t) C.int {
-	return C.int(flagMaterialColor((**byte)(unsafe.Pointer(material))))
+	return C.int(flagMaterialTeamColor_4B9470((**byte)(unsafe.Pointer(material))))
 }
 
 //export sub_4B94E0
 func sub_4B94E0(dr *nox_drawable) C.int {
-	return C.int(flagDrawableColor(asDrawable(dr)))
+	return C.int(flagDrawableTeamColor_4B94E0(asDrawable(dr)))
 }
 
 //export sub_4B95D0
 func sub_4B95D0(dr *nox_drawable) *C.uint32_t {
-	return (*C.uint32_t)(weaponDrawableMaterials(asDrawable(dr)).C())
+	return (*C.uint32_t)(applyWeaponDrawableMaterials_4B95D0(asDrawable(dr)).C())
 }
 
 //export sub_4B9650
@@ -34,7 +34,7 @@ func sub_4B9650(thing C.int) *C.uint32_t {
 
 //export sub_4B96F0
 func sub_4B96F0(dr *nox_drawable) *C.uint32_t {
-	return (*C.uint32_t)(armorDrawableMaterials(asDrawable(dr)).C())
+	return (*C.uint32_t)(applyArmorDrawableMaterials_4B96F0(asDrawable(dr)).C())
 }
 
 func applyEquipmentMaterials(def unsafe.Pointer, drawable *nox_drawable) {

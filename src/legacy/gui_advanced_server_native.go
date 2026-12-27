@@ -38,11 +38,11 @@ func nox_xxx_windowAdvancedServProc_4BDDB0(win *nox_window, event C.int, control
 }
 
 //export sub_4BDF30
-func sub_4BDF30() C.int { return C.int(closeAdvancedServerOptions()) }
+func sub_4BDF30() C.int { return C.int(closeAdvancedServerOptions_4BDF30()) }
 
 //export sub_4BDF70
 func sub_4BDF70(settings *C.int) C.int {
-	return C.int(refreshOpenAdvancedServerOptions((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
+	return C.int(refreshOpenAdvancedServerOptions_4BDF70((*server.GameSettingsRecord)(unsafe.Pointer(settings))))
 }
 
 //export sub_4BDF90

@@ -30,22 +30,22 @@ func init() {
 }
 
 func drawWeaponThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	weaponDrawableMaterials(drawable)
+	applyWeaponDrawableMaterials_4B95D0(drawable)
 	return drawStaticThing(viewport, drawable)
 }
 
 func drawArmorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	armorDrawableMaterials(drawable)
+	applyArmorDrawableMaterials_4B96F0(drawable)
 	return drawStaticThing(viewport, drawable)
 }
 
 func drawAnimatedWeaponThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	weaponDrawableMaterials(drawable)
+	applyWeaponDrawableMaterials_4B95D0(drawable)
 	return drawAnimatedSprite_4BBD60(viewport, drawable)
 }
 
 func drawAnimatedArmorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	armorDrawableMaterials(drawable)
+	applyArmorDrawableMaterials_4B96F0(drawable)
 	return drawAnimatedSprite_4BBD60(viewport, drawable)
 }
 
@@ -60,7 +60,7 @@ func drawTeamFlag_4B9500(viewport *noxrender.Viewport, drawable *client.Drawable
 	drawAnimatedWeaponThing(viewport, drawable)
 	if noxflags.HasGame(noxflags.GameModeChat) && drawable.ObjFlags&0x1000000 != 0 {
 		point := drawableLabelPosition(viewport, drawable)
-		if team := teamByFlagColor(flagDrawableColor(drawable)); team != nil {
+		if team := teamByFlagColor(flagDrawableTeamColor_4B94E0(drawable)); team != nil {
 			render := GetClient().R2()
 			render.Data().SetTextColorPacked(ClientHighlightColor_853BAC())
 			name := team.NameUTF16()
@@ -82,14 +82,14 @@ func teamByFlagColor(color int32) *server.Team {
 	return nil
 }
 
-func flagDrawableColor(drawable *client.Drawable) int32 {
+func flagDrawableTeamColor_4B94E0(drawable *client.Drawable) int32 {
 	if drawable == nil || drawable.ObjClass&0x10000000 == 0 {
 		return 0
 	}
-	return flagMaterialColor((**byte)(drawable.UnionItem().MaterialModifier))
+	return flagMaterialTeamColor_4B9470((**byte)(drawable.UnionItem().MaterialModifier))
 }
 
-func flagMaterialColor(material **byte) int32 {
+func flagMaterialTeamColor_4B9470(material **byte) int32 {
 	if material == nil {
 		return 0
 	}
@@ -125,13 +125,13 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 	}
 }
 
-func weaponDrawableMaterials(drawable *client.Drawable) *server.Modifier {
+func applyWeaponDrawableMaterials_4B95D0(drawable *client.Drawable) *server.Modifier {
 	def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(drawable.TypeIDVal)))
 	applyDrawableEquipmentMaterials(def, drawable)
 	return def
 }
 
-func armorDrawableMaterials(drawable *client.Drawable) *server.Modifier {
+func applyArmorDrawableMaterials_4B96F0(drawable *client.Drawable) *server.Modifier {
 	def := GetServer().S().Modif.ArmorDefinitionByType_413270(int(int32(drawable.TypeIDVal)))
 	applyDrawableEquipmentMaterials(def, drawable)
 	return def

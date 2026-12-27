@@ -31,7 +31,7 @@ func loadClientTradeString(key string) *uint16 {
 	return loadLocalizedString(key, tradeStringsFile)
 }
 
-func removeTradeSlotID(slot *tradeOfferSlot, id uint32) int {
+func removeTradeSlotItemID_4C1710(slot *tradeOfferSlot, id uint32) int {
 	if slot == nil {
 		return tradeSlotCapacity
 	}
@@ -45,11 +45,11 @@ func removeTradeSlotID(slot *tradeOfferSlot, id uint32) int {
 	return index
 }
 
-func tradeSlotContains(slot *tradeOfferSlot, id uint32) bool {
+func tradeSlotContainsItemID_4C1760(slot *tradeOfferSlot, id uint32) bool {
 	return slot != nil && slices.Contains(slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)], id)
 }
 
-func tradeSlotAccepts(slot *tradeOfferSlot, thing uint32) bool {
+func tradeSlotAcceptsThing_4C18E0(slot *tradeOfferSlot, thing uint32) bool {
 	if slot == nil || slot.itemCount >= tradeSlotCapacity {
 		return false
 	}
@@ -89,7 +89,7 @@ func addTradeOffer_4C1790(packet []byte) *tradeOfferSlot {
 	if packet[2] == 1 {
 		slot, remote = (*tradeOfferSlot)(storage.tradeLocal), false
 	}
-	if !tradeSlotAccepts(slot, thingIndex) {
+	if !tradeSlotAcceptsThing_4C18E0(slot, thingIndex) {
 		slot = findTradeOfferSlot(remote, thingIndex)
 	}
 	if slot == nil || slot.itemCount >= tradeSlotCapacity {
@@ -174,11 +174,11 @@ func removeTradeOffer_4C15D0(packet []byte) int32 {
 	for side := range tradeClientStorage {
 		for _, index := range tradeSlotVisualOrder {
 			slot := &tradeClientStorage[side][index]
-			if !tradeSlotContains(slot, itemNetCode) {
+			if !tradeSlotContainsItemID_4C1760(slot, itemNetCode) {
 				continue
 			}
 			slot.totalGoldValue -= slot.totalGoldValue / slot.itemCount
-			removeTradeSlotID(slot, itemNetCode)
+			removeTradeSlotItemID_4C1710(slot, itemNetCode)
 			slot.itemCount--
 			if slot.itemCount == 0 {
 				GetClient().FreeDrawable_45A4B0(slot.displayDrawable)

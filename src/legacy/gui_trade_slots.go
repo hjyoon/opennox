@@ -28,12 +28,12 @@ var (
 
 //export sub_4C1710
 func sub_4C1710(slot *tradeClientSlot, id C.uint32_t) C.int {
-	return C.int(removeTradeSlotID((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(id)))
+	return C.int(removeTradeSlotItemID_4C1710((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(id)))
 }
 
 //export sub_4C1760
 func sub_4C1760(slot *C.nox_trade_const_slot_t, id C.uint32_t) C.int {
-	return C.int(bool2int(tradeSlotContains((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(id))))
+	return C.int(bool2int(tradeSlotContainsItemID_4C1760((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(id))))
 }
 
 //export nox_xxx_tradeClientAddItem_4C1790
@@ -44,7 +44,7 @@ func nox_xxx_tradeClientAddItem_4C1790(data *C.nox_trade_const_u8_t) *tradeClien
 
 //export sub_4C18E0
 func sub_4C18E0(thing C.uint32_t, slot *C.nox_trade_const_slot_t) C.int {
-	return C.int(bool2int(tradeSlotAccepts((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(thing))))
+	return C.int(bool2int(tradeSlotAcceptsThing_4C18E0((*tradeOfferSlot)(unsafe.Pointer(slot)), uint32(thing))))
 }
 
 //export sub_4C1910

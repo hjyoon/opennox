@@ -75,13 +75,13 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 		if !r.p.IsAlphaEnabled() {
 			if r.p.ColorMultiplicationEnabled() {
 				ops.drawColorAlpha = r.pixOpOver4444Multiply
-				ops.drawPackedColor = r.pixOpSrcMultiply
+				ops.drawPackedColor = r.multiplySpriteRun_4C8760
 				ops.drawMaterialIntensity = r.pixOpSrcMultiplyIndexed
 			} else {
 				ops.drawPackedColor = pixOpSrc
 				ops.drawMaterialIntensity = r.pixOpSrcIndexed
 				if r.p.ColorizationEnabled() {
-					ops.drawPackedColor = r.pixOpSrcColorize
+					ops.drawPackedColor = r.colorizeSpriteRun_4C8D60
 				}
 			}
 		} else {
@@ -95,14 +95,14 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 						ops.drawPackedColor = pixOpSrc
 						ops.drawMaterialIntensity = r.pixOpSrcIndexed
 					} else {
-						ops.drawPackedColor = r.pixOpSrcMultiply
+						ops.drawPackedColor = r.multiplySpriteRun_4C8760
 						ops.drawMaterialIntensity = r.pixOpSrcMultiplyIndexed
 					}
 				} else if alpha == 0x80 {
-					ops.drawPackedColor = r.pixOpOverMultiplyAlpha50
+					ops.drawPackedColor = r.blendMultipliedSpriteRunHalf_4C8C00
 					ops.drawMaterialIntensity = r.pixOpOverMultiplyAlpha50Indexed
 				} else {
-					ops.drawPackedColor = r.pixOpOverMultiplyAlpha
+					ops.drawPackedColor = r.blendMultipliedSpriteRun_4C8850
 					ops.drawMaterialIntensity = r.pixOpOverMultiplyAlphaIndexed
 				}
 			} else {
@@ -113,7 +113,7 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 					ops.drawPackedColor = r.blendHalfSpriteRun_4C8570
 					ops.drawMaterialIntensity = r.pixOpOverAlpha50Indexed
 				} else {
-					ops.drawPackedColor = r.pixOpOverAlpha
+					ops.drawPackedColor = r.blendSpriteRunAlpha_4C82C0
 					ops.drawMaterialIntensity = r.pixOpOverAlphaIndexed
 				}
 			}
@@ -461,7 +461,7 @@ func pixOpSrc(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	return dst[pixelCount:], src[pixelCount*2:]
 }
 
-func (r *NoxRender) pixOpOverMultiplyAlpha50(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+func (r *NoxRender) blendMultipliedSpriteRunHalf_4C8C00(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	multiplier := r.p.SpriteColorMultiplier()
 
 	return r.blendWordRun(dst, src, pixelCount, func(destinationPixel, sourcePixel uint16) uint16 {
@@ -500,7 +500,7 @@ func (r *NoxRender) pixOpOver4444Alpha(dst []uint16, src []byte, pixelCount int)
 	})
 }
 
-func (r *NoxRender) pixOpSrcMultiply(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+func (r *NoxRender) multiplySpriteRun_4C8760(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	if pixelCount < 0 {
 		panic("negative size")
 	}
@@ -524,7 +524,7 @@ func (r *NoxRender) blendHalfSpriteRun_4C8570(dst []uint16, src []byte, pixelCou
 	return r.blendWordRun(dst, src, pixelCount, blendHalfRGB555MMX)
 }
 
-func (r *NoxRender) pixOpOverAlpha(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+func (r *NoxRender) blendSpriteRunAlpha_4C82C0(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	alpha := uint16(r.p.Alpha())
 
 	return r.blendWordRun(dst, src, pixelCount, func(destinationPixel uint16, sourcePixel uint16) uint16 {
@@ -534,7 +534,7 @@ func (r *NoxRender) pixOpOverAlpha(dst []uint16, src []byte, pixelCount int) (_ 
 	})
 }
 
-func (r *NoxRender) pixOpOverMultiplyAlpha(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+func (r *NoxRender) blendMultipliedSpriteRun_4C8850(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	alpha := uint16(r.p.Alpha())
 	multiplier := r.p.SpriteColorMultiplier()
 
@@ -545,7 +545,7 @@ func (r *NoxRender) pixOpOverMultiplyAlpha(dst []uint16, src []byte, pixelCount 
 	})
 }
 
-func (r *NoxRender) pixOpSrcColorize(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+func (r *NoxRender) colorizeSpriteRun_4C8D60(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
 	multiplier := r.p.SpriteColorMultiplier()
 
 	return r.blendWordRun(dst, src, pixelCount, func(_ uint16, colorIndex uint16) uint16 {

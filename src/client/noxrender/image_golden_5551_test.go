@@ -25,7 +25,7 @@ func TestRGB555MultiplySpanMatchesChannelArithmetic(t *testing.T) {
 		r := NoxRender{p: &RenderData{}}
 		r.p.SetSpriteColorMultiplier(mul)
 		dst[count] = 0x8000
-		rest, tail := r.pixOpSrcMultiply(dst, src[1:], count)
+		rest, tail := r.multiplySpriteRun_4C8760(dst, src[1:], count)
 		if len(rest) != 1 || len(tail) != 1 || rest[0] != 0x8000 {
 			t.Fatal("multiplying a span should leave the remaining bytes and pixels available")
 		}

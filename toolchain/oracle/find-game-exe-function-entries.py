@@ -36,6 +36,13 @@ FUNCTION_POINTER_ARGUMENTS = {
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
 LOW_BYTE_REGISTERS = {"eax": "al", "ebx": "bl", "ecx": "cl", "edx": "dl"}
+# The verified byte-copy routine indexes some of its tables from a biased base.
+SEALED_TABLE_FIRST_INDEX = {
+    0x40532D: 1,
+    0x405334: -4,
+    0x4054A2: -7,
+    0x4054BD: 1,
+}
 
 
 def address(value):
@@ -50,6 +57,7 @@ class Section:
     offset: int
     executable: bool
     mapped_size: int
+    writable: bool = False
 
     def contains(self, start, size):
         return self.start <= start and start + size <= self.start + self.size
@@ -89,6 +97,7 @@ class PE32:
             self.sections.append(Section(
                 name.rstrip(b"\0").decode("ascii"), self.base + rva,
                 min(raw_size, mapped_size), offset, bool(flags & 0x20000000), mapped_size,
+                bool(flags & 0x80000000),
             ))
 
     def section(self, start, size=1):
@@ -116,6 +125,15 @@ def immediate(insn):
     if insn.operands and insn.operands[0].type == X86_OP_IMM:
         return insn.operands[0].imm & 0xFFFFFFFF
     return None
+
+
+def absolute_memory_address(operand):
+    if operand.type != X86_OP_MEM:
+        return None
+    memory = operand.mem
+    if memory.base or memory.index or memory.segment:
+        return None
+    return memory.disp & 0xFFFFFFFF
 
 
 def immediate_callback_push(argument, site, previous, branch_targets, mapped_data):
@@ -207,7 +225,9 @@ def switch_destinations(image, jump, previous, sealed_tables, inside_code):
     table = operand.mem
     if table.base or table.segment or not table.index or table.scale != 4:
         return ()
-    destinations = sealed_tables.get(table.disp, ())
+    first = SEALED_TABLE_FIRST_INDEX.get(jump.address, 0)
+    table_start = (table.disp + 4 * first) & 0xFFFFFFFF
+    destinations = sealed_tables.get(table_start, ())
     if destinations and all(inside_code(dest) for dest in destinations):
         return destinations
 
@@ -276,10 +296,16 @@ class EntrySearch:
         self.sealed_tables = {}
         self.switches = set()
         self.indirect = {}
+        self.indirect_slots = set()
+        self.callback_stores = {}
         self.jumps = defaultdict(set)
         self.mapped_data = [
             (section.start, section.start + section.mapped_size)
             for section in image.sections if not section.executable
+        ]
+        self.writable_data = [
+            (section.start, section.start + section.mapped_size)
+            for section in image.sections if section.writable and not section.executable
         ]
         ranges, callback_tables = [], []
         for record in manifest["data"]:
@@ -377,12 +403,22 @@ class EntrySearch:
 
     def indirect_site(self, insn):
         operand = insn.operands[0]
-        if operand.type == X86_OP_MEM:
-            memory = operand.mem
-            if (not memory.base and not memory.index and not memory.segment and
-                    self.image.iat_start <= memory.disp < self.image.iat_end):
+        slot = absolute_memory_address(operand)
+        if slot is not None:
+            if self.image.iat_start <= slot < self.image.iat_end:
                 return
+            if operand.size == 4:
+                self.indirect_slots.add(slot)
         self.indirect[insn.address] = insn.mnemonic
+
+    def record_callback_store(self, insn):
+        destination, value = insn.operands
+        if destination.size != 4 or value.type != X86_OP_IMM:
+            return
+        slot = absolute_memory_address(destination)
+        if slot is None or not any(lo <= slot and slot + 4 <= hi for lo, hi in self.writable_data):
+            return
+        self.callback_stores[insn.address] = (slot, value.imm & 0xFFFFFFFF)
 
     def walk(self, start, end):
         def inside_code(va):
@@ -427,6 +463,8 @@ class EntrySearch:
             pending.append(following)
 
         for va, insn in reached.items():
+            if insn.mnemonic == "mov":
+                self.record_callback_store(insn)
             if not insn.group(CS_GRP_CALL):
                 continue
             dest = immediate(insn)
@@ -445,6 +483,9 @@ class EntrySearch:
     def report(self):
         for start, end in self.code:
             self.walk(start, end)
+        for site, (slot, target) in self.callback_stores.items():
+            if slot in self.indirect_slots:
+                self.add_entry(target, "global_callbacks", site)
         code_and_data = merge_intervals(self.code + self.data_ranges)
         starts = [start for start, _ in code_and_data]
         entries = []
@@ -503,6 +544,7 @@ def main():
     print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
     print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
+    print(f"Global callback addresses: {sum('global_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

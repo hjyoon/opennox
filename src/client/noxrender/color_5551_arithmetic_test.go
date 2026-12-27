@@ -45,7 +45,7 @@ func TestRGB5551MultiplyKeepsFiveBitArithmetic(t *testing.T) {
 			src := make([]byte, 2)
 			binary.LittleEndian.PutUint16(src, tc.src)
 			dst := []uint16{0x1234}
-			drest, srest := r.pixOpSrcMultiply(dst, src, 1)
+			drest, srest := r.multiplySpriteRun_4C8760(dst, src, 1)
 			if dst[0] != tc.want || len(drest) != 0 || len(srest) != 0 {
 				t.Fatalf("pixel=%04x, tails=%d/%d: want %04x and empty tails", dst[0], len(drest), len(srest), tc.want)
 			}

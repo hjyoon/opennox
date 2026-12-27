@@ -115,6 +115,13 @@
       "purpose": "unsigned 64-bit remainder used to wrap the timestamp sample cursor modulo sixty"
     },
     {
+      "name": "MoveOverlappingBytes_4052E0",
+      "address": "0x004052E0",
+      "size": 821,
+      "sha256": "b6ae6ec5830ff1c20715cfa2429ff1c6e7b8a6d3ef7823e5a41be5152b755da7",
+      "purpose": "Copies the bytes forward or backward according to the relative source and destination, with separate alignment and remainder paths. Original callback store at 004800D3 uses slot 00975D4C."
+    },
+    {
       "name": "GameModeRuleIndex_409A70",
       "address": "0x00409A70",
       "size": 36,
@@ -5040,11 +5047,27 @@
       "direct_call_site": "0x00436365"
     },
     {
+      "name": "SetConfiguredTextRGB_4343B0",
+      "address": "0x004343B0",
+      "size": 43,
+      "sha256": "5f939f80ce87e791a8848bb042b8d41a9da9790d9a979c5173c89c339a3f5af9",
+      "purpose": "Uses the active color packer to write the supplied RGB channels to the text color slot when the packer is installed.",
+      "direct_call_site": "0x004CC742"
+    },
+    {
       "name": "setSecondaryColorRGB_434430",
       "address": "0x00434430",
       "size": 43,
       "sha256": "b1b2ed6c60627031f5f6e207a0fc6fcefd98b72859cb194e6e4914ef35460491",
       "purpose": "Dispatches RGB packing into the full secondary color word at renderer offset 244."
+    },
+    {
+      "name": "ReadConfiguredColorChannels_434480",
+      "address": "0x00434480",
+      "size": 30,
+      "sha256": "4a2745e485bc76d371063d35e4004724ba1e57ab0311fd3ffa39782baca00c9c",
+      "purpose": "Passes a packed color and its three output pointers to the unpacker installed for the current video format.",
+      "direct_call_site": "0x004B8506"
     },
     {
       "name": "PackRenderRGB_4344A0",
@@ -5085,6 +5108,14 @@
       "sha256": "2b9789802d2446fbcbc631cb62a4060a2f7c3026904a21948bdc63a8e7b2eb19",
       "purpose": "Sets the renderer's colorization state.",
       "direct_call_site": "0x004C4A7A"
+    },
+    {
+      "name": "FindNearestCachedPaletteIndex_434630",
+      "address": "0x00434630",
+      "size": 389,
+      "sha256": "17f2449fdb0a051b75f4398f0b07c5eec4753a3761cfbb0889cb31647352f709",
+      "purpose": "Returns the matching palette index from the color cache or searches the palette and caches the result.",
+      "direct_call_site": "0x00434F86"
     },
     {
       "name": "LoadRenderPalette_4347F0",
@@ -5134,6 +5165,20 @@
       "direct_call_site": "0x00433A5B"
     },
     {
+      "name": "LookupPaletteIndexFromRGB555_434E80",
+      "address": "0x00434E80",
+      "size": 51,
+      "sha256": "faad8d8aab87299c2a55b59cd20859d3fc6c0be3d0214178ea58e2e6e7d39f7e",
+      "purpose": "Packs the source channels into an RGB555 index and reads the corresponding palette byte. Original callback store at 0043393E uses slot 00975380."
+    },
+    {
+      "name": "LookupPaletteIndexFromRGB565_434EC0",
+      "address": "0x00434EC0",
+      "size": 55,
+      "sha256": "c377741ae1cd4f11001cd874813f48ecdc9b65e55f6b088841d30168e5cb3f5b",
+      "purpose": "Packs the source channels into an RGB565 index and reads the corresponding palette byte. Original callback store at 004338FE uses slot 00975380."
+    },
+    {
       "name": "BuildPaletteIndexLookup_434F00",
       "address": "0x00434F00",
       "size": 170,
@@ -5174,11 +5219,32 @@
       "direct_call_site": "0x00433AB4"
     },
     {
+      "name": "ReplicateNearestPaletteIndex_435180",
+      "address": "0x00435180",
+      "size": 58,
+      "sha256": "96c80128d1fa2a0a78c05c974ce5148e15c8958537cbbaa8a7e613ae39fe543d",
+      "purpose": "Finds the closest palette color and replicates its index into the four bytes of the output word. Original callback store at 0043392A uses slot 0069A014."
+    },
+    {
       "name": "packRGB555_4351C0",
       "address": "0x004351C0",
       "size": 56,
       "sha256": "8572aa0d9fc3d36f99486d7d67959eafbcf1d57502b70c4f7c5befbaab7c993b",
       "purpose": "Packs the three color bytes into both 16-bit words used by the normal 16-bit render mode."
+    },
+    {
+      "name": "PackRGB565_435200",
+      "address": "0x00435200",
+      "size": 56,
+      "sha256": "6ae839d1e1d79f7fc23e0911a836645d130dd08cf5f373ca03c61fda3bf951b1",
+      "purpose": "Packs the source channels as RGB565 and writes the resulting pixel twice into the output word. Original callback store at 004338EA uses slot 0069A014."
+    },
+    {
+      "name": "UnpackPaletteRGB_435240",
+      "address": "0x00435240",
+      "size": 49,
+      "sha256": "c170d41ad1347a0104bc3ec6614c7baa309283340e44196703428278353a5acc",
+      "purpose": "Reads the selected palette entry and writes its three RGB bytes to the caller. Original callback store at 00433934 uses slot 00975240."
     },
     {
       "name": "unpackRGB555_435280",
@@ -8958,6 +9024,13 @@
       "size": 74,
       "sha256": "ce275102c1d3fb57740d7478d06908714038f27557e7f28dcc1a6c8d5585b19a",
       "purpose": "Smooths the full bitmap glyph rectangle and repaints the strokes. PE32 file offset 0x0402F1."
+    },
+    {
+      "name": "DrawIndexedBitmapGlyph_440360",
+      "address": "0x00440360",
+      "size": 1163,
+      "sha256": "9193e06fc9474964bdb2cf8b69a4c93ed9ec6d45b7e45e983f17389b124e9322",
+      "purpose": "Uses the original indexed render path for bitmap glyphs, including clipped and smoothed text rectangles. Original callback store at 0043F1DE uses slot 0069BAD4."
     },
     {
       "name": "drawBitmapText_4407F0",
@@ -15400,6 +15473,34 @@
       "direct_call_site": "0x0047FE82"
     },
     {
+      "name": "PackBGRBytesAsRGB555_4801E0",
+      "address": "0x004801E0",
+      "size": 53,
+      "sha256": "fdc98676842b80e13e2b20b927e6c5c53b7af9e73816960e10819c66c4d4cad0",
+      "purpose": "Reads three bytes in blue, green, and red order and writes the combined RGB555 pixel. Original callback store at 00480001 uses slot 00975D3C."
+    },
+    {
+      "name": "PackBGRBytesAsRGB565_480250",
+      "address": "0x00480250",
+      "size": 53,
+      "sha256": "b56549f586c243b4031bb1744bfd4e7e7baf10e8c459b01da8869b51b28491dc",
+      "purpose": "Reads three bytes in blue, green, and red order and writes the combined RGB565 pixel. Original callback store at 0047FF05 uses slot 00975D3C."
+    },
+    {
+      "name": "ConvertRGB555RunToRGB565_480EB0",
+      "address": "0x00480EB0",
+      "size": 54,
+      "sha256": "e0851ea9a9e07c1b32017c5d38bfadecad3c6042c7e01b6ddddb33b08e74f129",
+      "purpose": "Copies a run of source pixels into the RGB565 layout by moving the upper channels and preserving the low five bits. Original callback store at 0047FFE7 uses slot 00975D4C."
+    },
+    {
+      "name": "UpdateIndexedFloorLightRamp_481470",
+      "address": "0x00481470",
+      "size": 117,
+      "sha256": "6a7b843517dc5bbca3e36028474584a47abb543e0c9ec3c959040946cba39545",
+      "purpose": "Interpolates the two light values in the indexed floor grid and records the resulting sample column. Original callback store at 00430D7B uses slot 00975D40."
+    },
+    {
       "name": "SetDrawableLightRGB_484BE0",
       "address": "0x00484BE0",
       "size": 32,
@@ -15438,6 +15539,20 @@
       "sha256": "de136ef81db3a8cd89d4a09dfeed277ce8ff0ccbf27d021d54257a7a97e10bee",
       "purpose": "Step along the edge in fixed-point coordinates and write the covered light-grid column for each scanline.",
       "direct_call_site": "0x00469704"
+    },
+    {
+      "name": "SampleIndexedWorldLight_485740",
+      "address": "0x00485740",
+      "size": 317,
+      "sha256": "bcc93483dd48dc564795eed2a9197b3669f861ae1b6b7ed092061f697c12665e",
+      "purpose": "Samples the alternate world-light grid into the shared output color for the indexed renderer. Original callback store at 00430D8F uses slot 00975D48."
+    },
+    {
+      "name": "DrawIndexedTexturedFloorSpan_485880",
+      "address": "0x00485880",
+      "size": 608,
+      "sha256": "458b6358f2328174ef4211750c862bb1b33df62fae6ac0a69da0be6f62f696c1",
+      "purpose": "Draws a textured floor span with the alternate palette lookup and interpolated light values. Original callback store at 00430D62 uses slot 009756C0."
     },
     {
       "name": "InitializeVideoPixelBuffers_486090",
@@ -16278,6 +16393,34 @@
       "sha256": "7ae17072af07e3ace328a35fa2ce7f6a27fb2a4ad2637b9ea4b73497a006f07b",
       "purpose": "Darkens the selected screen rectangle for the active fade.",
       "direct_call_site": "0x0044DD4D"
+    },
+    {
+      "name": "DrawIndexedLineFromPoints_49E540",
+      "address": "0x0049E540",
+      "size": 373,
+      "sha256": "fe33c315df00b228aafa0f2b369c05b7db439addfcfecca5c9056488a7fde409",
+      "purpose": "Clips the requested line segments and dispatches indexed horizontal and vertical strokes. Original callback store at 0049E452 uses slot 00973C50."
+    },
+    {
+      "name": "DrawGlowLine_49ED80",
+      "address": "0x0049ED80",
+      "size": 544,
+      "sha256": "63e063e8c3980c1e2fa5c97b24174e328af5cde2bf441d7b3685d70450895ad1",
+      "purpose": "Draws the clipped line and uses particles for its glow effect in both raster modes. Original callback store at 0049E442 uses slot 00973C44."
+    },
+    {
+      "name": "DrawIndexedHorizontalLine_49F060",
+      "address": "0x0049F060",
+      "size": 131,
+      "sha256": "c6d50864e8d8e45c72ebe8df32dc7c6a9bfe1e2f70ce5ff28ba438a106f7d26f",
+      "purpose": "Clips the horizontal endpoints and writes repeated palette bytes on the selected scanline. Original callback store at 0049E470 uses slot 00973C54."
+    },
+    {
+      "name": "DrawIndexedVerticalLine_49F3A0",
+      "address": "0x0049F3A0",
+      "size": 115,
+      "sha256": "959711e31d528d6de5845f1900cb0c4505b902e244a542138aac9fbd97f4f7f8",
+      "purpose": "Clips the vertical endpoints and writes one palette byte on each selected scanline. Original callback store at 0049E484 uses slot 00973C4C."
     },
     {
       "name": "AddRasterPoint_49F500",
@@ -17482,6 +17625,27 @@
       "sha256": "31eb6a13d5e826b08d1f260c228c0d5c4286113b4bacf8c955994eed50668d01",
       "purpose": "Stores the function to call when movie playback finishes.",
       "direct_call_site": "0x004A215E"
+    },
+    {
+      "name": "DrawIndexedOpaqueCircle_4B0D30",
+      "address": "0x004B0D30",
+      "size": 540,
+      "sha256": "a56d438b1bec1c7122b97929221468859b981e1b4a3dd4fe133a07a7ea8717b6",
+      "purpose": "Draws the circle without blending in the indexed mode and uses the clipped variant at the edge. Original callback store at 004B0B57 uses slot 00714C68."
+    },
+    {
+      "name": "DrawRGB16OpaqueCircle_4B1380",
+      "address": "0x004B1380",
+      "size": 598,
+      "sha256": "88e7654d127c1ae345ba9997400ce9b23e17882a13f6d71c394334fc860294b1",
+      "purpose": "Draws the circle with packed 16-bit pixels and uses the clipped variant at the edge. Original callback store at 004B0B3D uses slot 00714C68."
+    },
+    {
+      "name": "DrawIndexedBlendedCircle_4B1A60",
+      "address": "0x004B1A60",
+      "size": 965,
+      "sha256": "4fcdade1f24504acf35e976acdb0415701910dcd8e9d5607bd289f5c9461f3c3",
+      "purpose": "Blends the circle using the indexed color table and uses the clipped variant at the edge. Original callback store at 004B0B61 uses slot 00714C64."
     },
     {
       "name": "SetChildButtonImages_4B5700",
@@ -20488,7 +20652,7 @@
       "address": "0x00480BE0",
       "size": 774,
       "sha256": "fdfab40c39ea98abb96bd7f3ef90280c72d473a4ce288a11914df10b2b6590e8",
-      "purpose": "Maps the source onto the terrain ring and copies the span or shades it using the full light coefficients. PE32 file offset 0x080BE0."
+      "purpose": "Maps the source onto the terrain ring and copies the span or shades it using the full light coefficients. PE32 file offset 0x080BE0. The adjacent RGB555-to-RGB565 conversion callback begins at 00480EB0."
     },
     {
       "name": "resetFloorStampPass_481410",
@@ -26980,6 +27144,90 @@
       "purpose": "Installs the original MMX or scalar 16-bit sprite dispatcher according to the CPU capability flag. PE32 file offset 0x07D20F."
     },
     {
+      "name": "DrawIndexedSprite_4C5EB0",
+      "address": "0x004C5EB0",
+      "size": 501,
+      "sha256": "ed0af6b461d8f592f60d6f338801021c3876dd9f0313d26683ee7b349845aaef",
+      "purpose": "Chooses the original indexed sprite operations from the image type and the current draw state. Original callback store at 0047D22F uses slot 00973F60."
+    },
+    {
+      "name": "CopyIndexedSpriteRun_4C69A0",
+      "address": "0x004C69A0",
+      "size": 84,
+      "sha256": "26118ae6ca8d273ae08129eb86e39edfdeb5b792c1002dccc658e92b67a8dbae",
+      "purpose": "Copies the indexed sprite run as bytes and advances the source and destination cursors. Original callback store at 004C5EE1 uses slot 00973F84."
+    },
+    {
+      "name": "BlendIndexedSpriteRunAlpha_4C6A00",
+      "address": "0x004C6A00",
+      "size": 335,
+      "sha256": "1dca9f7b41a5de7a1183c8b95f393f6399d5d3bad50f90b96d2a52d59d3673f5",
+      "purpose": "Blends the indexed source and destination colors with the configured alpha and maps the result to a palette entry. Original callback store at 004C6035 uses slot 00973F84."
+    },
+    {
+      "name": "BlendIndexedSpriteRunHalf_4C6B50",
+      "address": "0x004C6B50",
+      "size": 71,
+      "sha256": "dbd8e0f1e25389015902d4926c8a1efa2a83b653df4d91f91640455794769798",
+      "purpose": "Uses the fixed blend table indexed by the source and destination palette bytes. Original callback store at 004C6009 uses slot 00973F84."
+    },
+    {
+      "name": "ShadeIndexedSpriteRun_4C6BA0",
+      "address": "0x004C6BA0",
+      "size": 71,
+      "sha256": "2dc4e33bbb111ee995651eb56e5fea30631a99a4fd47613c04ec0903df91a778",
+      "purpose": "Maps each source palette byte through the translation table at the current shade level. Original callback store at 004C5F72 uses slot 00973F84."
+    },
+    {
+      "name": "BlendShadedIndexedSpriteRunHalf_4C6BF0",
+      "address": "0x004C6BF0",
+      "size": 103,
+      "sha256": "a25c2d9666bd23429a4e9b0780748af13d252f2839aa01a637a9e8418febb385",
+      "purpose": "Translates the source index at the current shade level before applying the fixed blend table. Original callback store at 004C5FA3 uses slot 00973F84."
+    },
+    {
+      "name": "BlendShadedIndexedSpriteRunAlpha_4C6C60",
+      "address": "0x004C6C60",
+      "size": 383,
+      "sha256": "3eb44920d150307af6c7eb32a73ddd492c8e3b96b8e270dd39d86113a22ac87b",
+      "purpose": "Applies the active shade level and global alpha before mapping the blended color to the palette. Original callback store at 004C5FCF uses slot 00973F84."
+    },
+    {
+      "name": "AddRGB555RunToIndexedFrame_4C73A0",
+      "address": "0x004C73A0",
+      "size": 156,
+      "sha256": "5e82811152fd1a508c724cbd8a1e41695af3b3d49776c005612378f4b2dcd65a",
+      "purpose": "Adds the packed RGB555 source channels to the destination palette color with saturation and maps the result back to a palette index. Original callback store at 004C5F00 uses slot 00973F84."
+    },
+    {
+      "name": "DrawScalarRGB16Sprite_4C7440",
+      "address": "0x004C7440",
+      "size": 525,
+      "sha256": "a13e79499d278c5bde1b637403d3018a2ba20648507a9356457ed9b7f3275b18",
+      "purpose": "Chooses the 16-bit sprite operations used when the MMX path is disabled. Original callback store at 0047D223 uses slot 00973F60."
+    },
+    {
+      "name": "BlendSpriteRunAlphaScalar_4C8130",
+      "address": "0x004C8130",
+      "size": 391,
+      "sha256": "ff5904322efd6a9916c41b04733ce61a2ebae1ec872fb4ea8bcbd42dc589ed99",
+      "purpose": "Blends the 16-bit source and destination using the configured alpha in the scalar raster path. Original callback store at 004C75BE uses slot 00973F84."
+    },
+    {
+      "name": "BlendSpriteRunAlphaMMX_4C82C0",
+      "address": "0x004C82C0",
+      "size": 322,
+      "sha256": "f24d8ef0dab8b70399a45891c8d110b2de273c17f09069bb3518217f5752c649",
+      "purpose": "Blends source and destination pixels with the current global alpha through the packed MMX path. Original callback store at 004C77B0 uses slot 00973F84."
+    },
+    {
+      "name": "BlendHalfSpriteRunScalar_4C8410",
+      "address": "0x004C8410",
+      "size": 351,
+      "sha256": "c85fdd4f9b0b4cb7f4ea3effbb71da5b2a9631b8b497ecb01a6e2df5b070c620",
+      "purpose": "Blends the 16-bit source and destination at half opacity in the scalar raster path. Original callback store at 004C7596 uses slot 00973F84."
+    },
+    {
       "name": "blendHalfSpriteRun_4C8570",
       "address": "0x004C8570",
       "size": 306,
@@ -27055,6 +27303,55 @@
       "size": 66,
       "sha256": "e290639c199c7e5b5945353fd212fb77be5a8b4b3f6a277aa5ac1c63411388c2",
       "purpose": "Copies packed pixels in 32-bit pairs with a final 16-bit pixel for odd widths, and advances the source and destination words. PE32 file offset 0x0C80E0."
+    },
+    {
+      "name": "MultiplySpriteRunRGB16Scalar_4C86B0",
+      "address": "0x004C86B0",
+      "size": 171,
+      "sha256": "7089f8d7f3303636aee7769758461595d4e7ad2517e0d516189e8139d00d87cc",
+      "purpose": "Applies the active color multipliers to the packed source pixels in the scalar raster path. Original callback store at 004C74FE uses slot 00973F84."
+    },
+    {
+      "name": "MultiplySpriteRunRGB16MMX_4C8760",
+      "address": "0x004C8760",
+      "size": 236,
+      "sha256": "41234dea2795ff74392deadf1f7f78ba99747a8006a018eb716806b16ed0c413",
+      "purpose": "Multiplies the source sprite channels by the current color multipliers and writes the packed pixels. Original callback store at 004C7724 uses slot 00973F84."
+    },
+    {
+      "name": "BlendMultipliedSpriteRun_4C8850",
+      "address": "0x004C8850",
+      "size": 479,
+      "sha256": "b8723e2db02edc44baa3bfedafa4e4a870e8e2916b31d50838920527445fa1cc",
+      "purpose": "Applies the current color multipliers and blends the result with the destination at the current global alpha. Original callback store at 004C7768 uses slot 00973F84."
+    },
+    {
+      "name": "BlendMultipliedSpriteRunHalfScalar_4C8A30",
+      "address": "0x004C8A30",
+      "size": 460,
+      "sha256": "d9e6d92489dab99b7e11cdaf5178304fc6f4924e47cb5e842c7acd4189834afd",
+      "purpose": "Applies the active color multipliers before the scalar half-opacity blend. Original callback store at 004C752E uses slot 00973F84."
+    },
+    {
+      "name": "BlendMultipliedSpriteRunHalfMMX_4C8C00",
+      "address": "0x004C8C00",
+      "size": 346,
+      "sha256": "611eeab342df06f65f4eb45f59bc79c8286440cad843b8f7926748e6e97c0077",
+      "purpose": "Multiplies the source sprite colors and blends them at half alpha through the packed MMX path. Original callback store at 004C774A uses slot 00973F84."
+    },
+    {
+      "name": "ColorizeSpriteRun_4C8D60",
+      "address": "0x004C8D60",
+      "size": 143,
+      "sha256": "db39c71e3fe1a4ac3a3cf6284c5b93be04248cb4aa4aac8c171539902434ee75",
+      "purpose": "Looks up the source intensity and multiplies it by the active tint to write a packed pixel. Original callback store at 004C77FA uses slot 00973F84."
+    },
+    {
+      "name": "AddRGB565SpriteRun_4C9B20",
+      "address": "0x004C9B20",
+      "size": 205,
+      "sha256": "cb753340623437f063f6f885c6d6a78deb1b3368d4c9fe3e539d100ac21d5f97",
+      "purpose": "Adds RGB565 source channels to the destination and saturates each output channel. Original callback store at 004C76C1 uses slot 00973F84."
     },
     {
       "name": "receiveClientInform_4C9BF0",
@@ -61843,6 +62140,54 @@
   ],
   "data": [
     {
+      "name": "moveOverlappingBytesDispatch_405344",
+      "address": "0x00405344",
+      "size": 12,
+      "sha256": "0cda7979ae94e3db8ff2569db3a678c304bd5cbd6dedd42b149bfa3d1b707729",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
+      "name": "moveOverlappingBytesDispatch_4053BC",
+      "address": "0x004053BC",
+      "size": 32,
+      "sha256": "3f99b6b3f8a65281a4a4cd55049ef8303bcf191d3ad8847cb16ac80f7ddbe845",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
+      "name": "moveOverlappingBytesDispatch_405428",
+      "address": "0x00405428",
+      "size": 16,
+      "sha256": "4903471715d02d8fe3a4c456f520e7d845e1018f9876963386b30024bc9c2c69",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
+      "name": "moveOverlappingBytesDispatch_4054CC",
+      "address": "0x004054CC",
+      "size": 12,
+      "sha256": "09a49ada9a7fbec5a533f15dce41ccf167bfcd72486535da571e6eb6a573966d",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
+      "name": "moveOverlappingBytesDispatch_405554",
+      "address": "0x00405554",
+      "size": 32,
+      "sha256": "8c58a7b4ebd3f1e3297a919ca3157a63ee934076bed3cc5ee08137a98fb16870",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
+      "name": "moveOverlappingBytesDispatch_4055C0",
+      "address": "0x004055C0",
+      "size": 16,
+      "sha256": "4bc3f8c02fc0e17522a797791a0ec67f78494e55b85324f11e2c54113baf1982",
+      "purpose": "Reachable original alignment, short-run or remainder targets for the overlapping byte copy.",
+      "executable_section": true
+    },
+    {
       "name": "isControlCodeMagicRelatedDispatch_42D484",
       "address": "0x0042D484",
       "size": 8,
@@ -62104,6 +62449,22 @@
       "size": 43,
       "sha256": "046d7ea0fb3e22e99db4d36b4285f530252f57af460def913c61099ee7e801a7",
       "purpose": "Byte indices selecting destinations in the original table at 004C3B28.",
+      "executable_section": true
+    },
+    {
+      "name": "drawIndexedSpriteDispatch_4C60A8",
+      "address": "0x004C60A8",
+      "size": 28,
+      "sha256": "ba05629f0dc0aba7f01c60e6da29622e231edea9840df49619dca997a2a00cd7",
+      "purpose": "Original image-type destinations after the range check at 004C5EC6.",
+      "executable_section": true
+    },
+    {
+      "name": "drawScalarRGB16SpriteDispatch_4C7650",
+      "address": "0x004C7650",
+      "size": 28,
+      "sha256": "ac98ac380aadb373baaa84d827b2aa44a795e8c9cb7aeb8f410add76c21bbb1d",
+      "purpose": "Original image-type destinations after the range check at 004C7455.",
       "executable_section": true
     },
     {

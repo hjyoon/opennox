@@ -68,8 +68,7 @@ class CodeImage:
         self.sections = [finder["Section"](".text", base, len(self.data), 0, True, len(self.data))]
 
     def section(self, start, size=1):
-        section, = self.sections
-        return section if section.contains(start, size) else None
+        return next((section for section in self.sections if section.contains(start, size)), None)
 
     def read(self, start, size):
         offset = start - self.entry
@@ -106,6 +105,65 @@ class ComparisonCallbackTest(unittest.TestCase):
 
     def test_omits_a_comparator_passed_through_a_register(self):
         self.assertEqual(self.comparison_callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
+
+
+class GlobalCallbackTest(unittest.TestCase):
+    base = 0x00402000
+    data = 0x00713000
+
+    def store(self, slot, target):
+        return b"\xc7\x05" + struct.pack("<II", slot, target)
+
+    def scan(self, code, writable=True, imported=False):
+        image = CodeImage(self.base, code)
+        image.sections.append(finder["Section"](".data", self.data, 0, 0, False, 0x100, writable))
+        if imported:
+            image.iat_start, image.iat_end = self.data, self.data + 4
+        manifest = {
+            "data": [],
+            "functions": [{
+                "name": "callback_caller",
+                "address": f"0x{self.base:08X}",
+                "size": len(code),
+                "sha256": hashlib.sha256(code).hexdigest(),
+            }],
+        }
+        report = finder["EntrySearch"](image, manifest).report()
+        callbacks = {
+            row["address"]: row["references"]["global_callbacks"]
+            for row in report["entries"] if "global_callbacks" in row["references"]
+        }
+        return callbacks, report["unresolved_indirect_sites"]
+
+    def test_collects_alternatives_for_an_indirect_branch_slot(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += self.store(self.data, self.base + 0x200)
+        code += self.store(self.data + 4, self.base + 0x300)
+        code += b"\xff\x15" + struct.pack("<I", self.data) + b"\xc3"
+        callbacks, unresolved = self.scan(code)
+        self.assertEqual(callbacks, {"0x00402100": ["0x00402000"], "0x00402200": ["0x0040200A"]})
+        self.assertEqual(unresolved, {"0x0040201E": "call"})
+
+    def test_omits_imports_and_read_only_data(self):
+        code = self.store(self.data, self.base + 0x100)
+        code += b"\xff\x25" + struct.pack("<I", self.data)
+        self.assertEqual(self.scan(code, imported=True), ({}, {}))
+        self.assertEqual(self.scan(code, writable=False), ({}, {"0x0040200A": "jmp"}))
+
+
+class SealedSwitchTest(unittest.TestCase):
+    def test_uses_the_verified_first_index_of_copy_tables(self):
+        decode = Cs(CS_ARCH_X86, CS_MODE_32)
+        decode.detail = True
+        targets = (0x405350, 0x40537C)
+        for site, base, start in ((0x40532D, 0x405340, 0x405344), (0x4054A2, 0x405570, 0x405554)):
+            with self.subTest(site=site):
+                code = b"\xff\x24\x85" + struct.pack("<I", base)
+                jump, = decode.disasm(code, site)
+                resolved = finder["switch_destinations"](
+                    CodeImage(site, code), jump, {}, {start: targets}, lambda dest: dest in targets,
+                )
+                self.assertEqual(resolved, targets)
 
 
 if __name__ == "__main__":

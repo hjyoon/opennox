@@ -134,7 +134,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		}
 		opts := PlayerOpts{Info: *unit.ControllingPlayer().Info(), Screen: image.Pt(1024, 768)}
 		opts.Info.SetName("ChargeTarget")
-		if noxServer.newPlayer(index, &opts) == 0 {
+		if noxServer.createPlayerFromClientOptions_4DD320(index, &opts) == 0 {
 			e2eError(fmt.Errorf("charge target player join failed"))
 			return
 		}

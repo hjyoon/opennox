@@ -932,7 +932,7 @@ func startLocalHostSession_435BCF(playerOptions *PlayerOpts) error {
 		return err
 	}
 	if !isDedicatedServer {
-		noxClient.setPlayerNetCode_85319C(noxServer.newPlayer(server.HostPlayerIndex, playerOptions))
+		noxClient.setPlayerNetCode_85319C(noxServer.createPlayerFromClientOptions_4DD320(server.HostPlayerIndex, playerOptions))
 	}
 	legacy.SetClientProtocolVersionInWorld_409AE0(noxServer.Server, uint32(NOX_CLIENT_VERS_CODE))
 	if !isDedicatedServer {

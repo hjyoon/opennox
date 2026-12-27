@@ -8215,6 +8215,13 @@
       "purpose": "Applies an armor rule only when the named type changes. Disabling queues removal of matching instances before marking the server settings dirty. PE32 file offset 0x042ED0."
     },
     {
+      "name": "BanPlayerFromConsole_443160",
+      "address": "0x00443160",
+      "size": 238,
+      "sha256": "e1b67adfa046d3f9b699761b87089d4fae150ff00eea890f089f8b7bbfc170cc",
+      "purpose": "Run the player ban command, update the access list and announce the result. The original console command table points here from 0059ECB4."
+    },
+    {
       "name": "DispatchParsedConsoleCommand_443A20",
       "address": "0x00443A20",
       "size": 450,
@@ -28592,6 +28599,22 @@
       "purpose": "Uses the current unit's player-update record to continue with the next active slot that has a unit. PE32 offset 0xDA7F0."
     },
     {
+      "name": "FirstWorldMissile_4DA840",
+      "address": "0x004DA840",
+      "size": 6,
+      "sha256": "8d5936f43ee917bb27219b717433bf9d0cc41ee08383789d21e18e8353b4f982",
+      "purpose": "Return the head of the world's missile list.",
+      "direct_call_site": "0x0042C114"
+    },
+    {
+      "name": "NextWorldMissile_4DA850",
+      "address": "0x004DA850",
+      "size": 18,
+      "sha256": "82d3ff0b2ebc0449b3f7ba245e915d8c20eff0452959890626e10bc71270a920",
+      "purpose": "Read the next missile link or return an empty result for an absent object.",
+      "direct_call_site": "0x0042C14D"
+    },
+    {
       "name": "firstPendingObject_4DA870",
       "address": "0x004DA870",
       "size": 6,
@@ -28606,11 +28629,91 @@
       "purpose": "Reads the same object link at offset 0x1BC and returns zero for a null object. PE32 file offset 0x0DA880."
     },
     {
+      "name": "FirstUpdatableObject_4DA8A0",
+      "address": "0x004DA8A0",
+      "size": 6,
+      "sha256": "6b2cc7fd3f52e2fe179b3ec76a5fd41f6259b9f508f5e9e5c1bd83ba00873450",
+      "purpose": "Return the head of the regular object update list.",
+      "direct_call_site": "0x00528991"
+    },
+    {
+      "name": "NextUpdatableObject_4DA8B0",
+      "address": "0x004DA8B0",
+      "size": 18,
+      "sha256": "3c5b7b49b94648d17e96b4dbbd937f81ffa8b9b283ad9a3129b034b0653ffc47",
+      "purpose": "Read the next update link or return an empty result for an absent object.",
+      "direct_call_site": "0x005289BE"
+    },
+    {
+      "name": "AddObjectToUpdateList_4DA8D0",
+      "address": "0x004DA8D0",
+      "size": 76,
+      "sha256": "37f03f66e88c8a345cec1370b9d438eb4da3939ea6a205af8535ec9c24106b52",
+      "purpose": "Prepend an object that is eligible for regular world updates.",
+      "direct_call_site": "0x004DBDA5"
+    },
+    {
+      "name": "RemoveObjectFromUpdateList_4DA920",
+      "address": "0x004DA920",
+      "size": 115,
+      "sha256": "6f83dcda1f4e9da1602bf6b14d9d0594e47efd5251211f83c9b138f56ddeec8d",
+      "purpose": "Unlink an object from the regular update list.",
+      "direct_call_site": "0x004E5E4C"
+    },
+    {
+      "name": "AddObjectShadow_4DA9A0",
+      "address": "0x004DA9A0",
+      "size": 68,
+      "sha256": "c08294ee29f703e36b53f33e29d22019c51b6339c9bf9546c6373f41413f0f6d",
+      "purpose": "Add an eligible object to the shadow list and return the object.",
+      "direct_call_site": "0x004DAC88"
+    },
+    {
+      "name": "RemoveObjectShadow_4DA9F0",
+      "address": "0x004DA9F0",
+      "size": 83,
+      "sha256": "f74caa2046c968bec4799d335992f86b16965eb39405b6394a5ae0bf8139facf",
+      "purpose": "Unlink an object's shadow and return the object.",
+      "direct_call_site": "0x0050A458"
+    },
+    {
+      "name": "CreateObjectAtWorldPosition_4DAA50",
+      "address": "0x004DAA50",
+      "size": 427,
+      "sha256": "be305cfe2002012802ee4ff1dd5e543f3bcaabc829e0c95fcc6fd97daedde294",
+      "purpose": "Set the object's initial world position and stage it for publication.",
+      "direct_call_site": "0x00418040"
+    },
+    {
+      "name": "PublishPendingWorldObjects_4DAC00",
+      "address": "0x004DAC00",
+      "size": 465,
+      "sha256": "4ce8b05d562c9522e2c50d9b3ea7072a52bb20979c7303cf06b6aad9e4169433",
+      "purpose": "Publish pending normal objects and missiles, including initial visibility and activation.",
+      "direct_call_site": "0x0041B13C"
+    },
+    {
+      "name": "DetachWorldObject_4DADE0",
+      "address": "0x004DADE0",
+      "size": 112,
+      "sha256": "9d3c723dd851c93bfd73f6805f4874f396c6d71f5fec308981207f301d44ad39",
+      "purpose": "Detach an active object, update watchers and report its removal if appropriate.",
+      "direct_call_site": "0x004E5EA4"
+    },
+    {
       "name": "forgetDeletedScriptObject_4DAE36",
       "address": "0x004DAE36",
       "size": 5,
       "sha256": "4fb6164d526bb207eca0c281fb7ade9d5121d2f6d1020a9fedc76ee2af2e05e2",
       "purpose": "Returns the deleted world object's entry to the script handle cache free list. PE32 file offset 0x0DAE36."
+    },
+    {
+      "name": "UnlinkObjectFromWorldLists_4DAE50",
+      "address": "0x004DAE50",
+      "size": 192,
+      "sha256": "ed99a2105ec389c11c664c13cd56216b9f590048597652fb17de8e8990e4ae8f",
+      "purpose": "Remove the object from its live world lists and associated tracking queues.",
+      "direct_call_site": "0x004DAE2A"
     },
     {
       "name": "resolvePendingMapObjectLinks_4DAF10",
@@ -28620,11 +28723,27 @@
       "purpose": "Resolve reciprocal elevator and shaft links and select the first pending transporter matching the stored map extent."
     },
     {
+      "name": "ClearPendingWorldObjects_4DB030",
+      "address": "0x004DB030",
+      "size": 83,
+      "sha256": "dba06d69ecb1a8ee3132fb8a6de22f15f287c80f3fc9b689867310753d48ccf6",
+      "purpose": "Release objects still awaiting publication and clear the pending list.",
+      "direct_call_site": "0x00503DF3"
+    },
+    {
       "name": "lastObjectScriptID_4DB090",
       "address": "0x004DB090",
       "size": 6,
       "sha256": "104ab346603b04c7a12261eaa0c1b3d32dfb37f21dc416a6a15b3e687c09cadf",
       "purpose": "Read the next script object ID at 005B82A0. The map loader discards this result."
+    },
+    {
+      "name": "ResetCoopSaveState_4DB100",
+      "address": "0x004DB100",
+      "size": 43,
+      "sha256": "71f53f3de6c71ff16b3d4945358f2f9e8a81c503247b2ddd4d5f528ed756c02b",
+      "purpose": "Clear the pending campaign save and exit state when the session shuts down.",
+      "direct_call_site": "0x004D3205"
     },
     {
       "name": "setCoopSaveSlotName_4DB130",
@@ -28639,6 +28758,22 @@
       "size": 64,
       "sha256": "6655eb825b7c1c46e563868670a06c149ffff7b5792a43f6d1ce94332c49c2f4",
       "purpose": "Records whether a save was requested, the exit object, frame, delay and whether an exit was supplied. PE32 file offset 0x0DB170."
+    },
+    {
+      "name": "GetCoopSaveRequested_4DB1B0",
+      "address": "0x004DB1B0",
+      "size": 6,
+      "sha256": "80bd981d20e392a92d4f3aceccf80bc0099cdfb012c1ccc074b2c8e50c60bfe1",
+      "purpose": "Return the current campaign save request word.",
+      "direct_call_site": "0x0045D7B1"
+    },
+    {
+      "name": "GetCoopSaveExit_4DB1C0",
+      "address": "0x004DB1C0",
+      "size": 6,
+      "sha256": "567cb8f7cf220527724da85c35b587272bd9fa39ca7b9b971843beea6e2a8c6f",
+      "purpose": "Return the exit object held by the campaign save request.",
+      "direct_call_site": "0x004EF2FC"
     },
     {
       "name": "setSoloMapRestorePending_4DB220",
@@ -28691,11 +28826,59 @@
       "direct_call_site": "0x004A5A78"
     },
     {
+      "name": "ProcessPendingCoopSave_4DB370",
+      "address": "0x004DB370",
+      "size": 461,
+      "sha256": "57454e8794450dd543c372850c84ac3676f011f1d922354d52f9d732e6c9fc9f",
+      "purpose": "Check the pending campaign save request, stage player and map data, and copy the save into its destination.",
+      "direct_call_site": "0x004D2C05"
+    },
+    {
+      "name": "CheckCampaignSaveDirectory_4DB540",
+      "address": "0x004DB540",
+      "size": 81,
+      "sha256": "433a773e4db93ae435683558712666085d8ba1f26644596b098c3f00cef4a8a5",
+      "purpose": "Check a named directory below the original campaign save root.",
+      "direct_call_site": "0x004DC15A"
+    },
+    {
+      "name": "CreateSavePlayerLocation_4DB600",
+      "address": "0x004DB600",
+      "size": 154,
+      "sha256": "88acaa6b7f4c9c5b19bd1d28464e24234690c5777746d333ef6b7aa157692d51",
+      "purpose": "Stage the player's saved arrival location from the selected exit.",
+      "direct_call_site": "0x004DB402"
+    },
+    {
+      "name": "TransferSavedMonstersToHost_4DB6A0",
+      "address": "0x004DB6A0",
+      "size": 238,
+      "sha256": "f576d92933e776954f065dca3199ffa6041bb385a3581b5407e6f7767ae439c9",
+      "purpose": "Assign the relevant loaded monster ownership to the host for a campaign save.",
+      "direct_call_site": "0x004DB455"
+    },
+    {
       "name": "clientLoadCoopGame_4DB790",
       "address": "0x004DB790",
       "size": 74,
       "sha256": "7f64858b8a5979a9c953550932cc17eabfe3136132753a0e4990d3c5e8a18e18",
       "purpose": "Marks the load pending, services audio across map I/O and records the current game frame."
+    },
+    {
+      "name": "LoadCoopGame_4DB7E0",
+      "address": "0x004DB7E0",
+      "size": 465,
+      "sha256": "ec8a30f083e9e12ae78752792102eedea9f240abf6d70bed0611a668b2e973b5",
+      "purpose": "Load the named campaign save and restore its world and player state.",
+      "direct_call_site": "0x004DB7B1"
+    },
+    {
+      "name": "DeleteMapUnitsAndCoopPixies_4DB9C0",
+      "address": "0x004DB9C0",
+      "size": 99,
+      "sha256": "225b4df49024654af7980340e3d433246a4353eb2a80b6952f72a4526f344918",
+      "purpose": "Remove previous map units and clear the campaign's pixie state during restoration.",
+      "direct_call_site": "0x004DB82E"
     },
     {
       "name": "restoreSavedMapObjects_4DBA30",
@@ -28712,6 +28895,14 @@
       "purpose": "the exact six NOP bytes separating solo map-transfer restoration from the function at 004DBE10"
     },
     {
+      "name": "DeleteCoopSaveSlot_4DBE10",
+      "address": "0x004DBE10",
+      "size": 752,
+      "sha256": "e057892a378b7a7f05c31ccf57e78fb370106f97dde000e7c44065d41c192267",
+      "purpose": "Delete the player save and direct map files, with optional removal of the save slot directory.",
+      "direct_call_site": "0x004A75DE"
+    },
+    {
       "name": "CopySaveSlot_4DC100",
       "address": "0x004DC100",
       "size": 1092,
@@ -28720,11 +28911,83 @@
       "direct_call_site": "0x004A59A3"
     },
     {
+      "name": "CountCampaignSaveFiles_4DC550",
+      "address": "0x004DC550",
+      "size": 209,
+      "sha256": "8820bafe791adcce3382a5fb3e98752ac63d64b988f12ceb378c657ad07341ba",
+      "purpose": "Count campaign slots with a player file, using the original auto-save and numbered-slot order.",
+      "direct_call_site": "0x004A1EDE"
+    },
+    {
+      "name": "CountMultiplayerCharacterFiles_4DC630",
+      "address": "0x004DC630",
+      "size": 408,
+      "sha256": "a9f597961808230f1e4ab7ad2038b7aa4cf334eec0b20410f226dc8997bd0b00",
+      "purpose": "Count saved character files marked with the multiplayer flag.",
+      "direct_call_site": "0x00439E24"
+    },
+    {
+      "name": "CountQuestCharacterFiles_4DC7D0",
+      "address": "0x004DC7D0",
+      "size": 408,
+      "sha256": "90b679a66606abe84f131c2561d84e740ed585752695f368b2168edf4e97d511",
+      "purpose": "Count saved character files marked with the Quest flag.",
+      "direct_call_site": "0x00439DFF"
+    },
+    {
+      "name": "ReadSaveSlotNameFromPath_4DC970",
+      "address": "0x004DC970",
+      "size": 53,
+      "sha256": "63cf5fa681b39997bbbe259aef85e2444a45c95f61e8e84543f432063de62202",
+      "purpose": "Extract the eight-character slot name from the parent portion of a save path.",
+      "direct_call_site": "0x0046CB03"
+    },
+    {
+      "name": "SetCoopSaveHeaderBit8_4DCBD0",
+      "address": "0x004DCBD0",
+      "size": 10,
+      "sha256": "64dc3bf39d457e06617a3addcf39f05e2c02c9b8d145987be361c252b0108860",
+      "purpose": "Store the flag used to mark the next campaign save header.",
+      "direct_call_site": "0x004DB1A9"
+    },
+    {
+      "name": "SetCoopExitMigrationPending_4DCBF0",
+      "address": "0x004DCBF0",
+      "size": 10,
+      "sha256": "6f95a791fce359f6089a87571af0e03d2397fe9946258cb388682223ddc3eb66",
+      "purpose": "Store the campaign exit migration flag.",
+      "direct_call_site": "0x004D1F8C"
+    },
+    {
+      "name": "GetCoopExitMigrationPending_4DCC00",
+      "address": "0x004DCC00",
+      "size": 6,
+      "sha256": "21b9e635c02f604bc92c011c1266681d9d830836b13dc922d9716f2fa10ed99d",
+      "purpose": "Read the campaign exit migration flag.",
+      "direct_call_site": "0x004D1E75"
+    },
+    {
       "name": "canSaveOrUseCoopExit_4DCC10",
       "address": "0x004DCC10",
       "size": 92,
       "sha256": "cb814fe669277a3ac6a81fc1e288fc59ded65e57c369a05a5857662f4a449e32",
       "purpose": "Reads the save delay, live dialogue and unit flags, then checks the book reward."
+    },
+    {
+      "name": "SetCoopLoadPending_4DCC70",
+      "address": "0x004DCC70",
+      "size": 10,
+      "sha256": "4d7a3f51a677038db4cd6a874ad09e120c861a4d2ae6d34bd5b1545b2992b891",
+      "purpose": "Store the pending campaign load word.",
+      "direct_call_site": "0x004A5AFF"
+    },
+    {
+      "name": "GetCoopLoadPending_4DCC80",
+      "address": "0x004DCC80",
+      "size": 6,
+      "sha256": "ead3069b80487a6f9be4883f67e193ad6cbaa616fdd049f7c44b62ab322ba196",
+      "purpose": "Read the pending campaign load word.",
+      "direct_call_site": "0x004D2094"
     },
     {
       "name": "coopSaveBusy_4DCC90",
@@ -28748,12 +29011,60 @@
       "purpose": "the exact three NOP bytes separating solo Escape admission from the function at 004DCD30"
     },
     {
+      "name": "PollQuestShutdownSaves_4DCE00",
+      "address": "0x004DCE00",
+      "size": 34,
+      "sha256": "2aa083c3eab79ab4cf4c4160258687c2fe65c03f9d86e25b01ce340f885af8a8",
+      "purpose": "Delay Quest shutdown until the character transfers complete.",
+      "direct_call_site": "0x004D2FE5"
+    },
+    {
+      "name": "FinishQuestShutdownSaves_4DCE30",
+      "address": "0x004DCE30",
+      "size": 19,
+      "sha256": "15a526cb295959a1966f8ede8b394fe5be83a0524905b566d008ea65bf1d2435",
+      "purpose": "Restore the appropriate server access state before requesting shutdown.",
+      "direct_call_site": "0x004DCE12"
+    },
+    {
       "name": "SetSoloQuestSavedStage_4DCE60",
       "address": "0x004DCE60",
       "size": 10,
       "sha256": "fb64f4b64776080e9cfb7a085eab9e18ac2fa352c97dd151ce5f73e621637e0f",
       "purpose": "Store the Quest stage associated with the current solo save.",
       "direct_call_site": "0x004A5B4D"
+    },
+    {
+      "name": "SetPendingQuestMapName_4DCE80",
+      "address": "0x004DCE80",
+      "size": 74,
+      "sha256": "9085aeaca6f79d736ff366cd741386224835928f32903299e638358586c2bc40",
+      "purpose": "Set or clear the original pending Quest map name buffer.",
+      "direct_call_site": "0x004A5B6B"
+    },
+    {
+      "name": "GetPendingQuestMapName_4DCED0",
+      "address": "0x004DCED0",
+      "size": 6,
+      "sha256": "7488c451ae68d3bda64e68d49342a48cdbfa9e696cc35973479bd6596756931f",
+      "purpose": "Return the live pending Quest map name buffer.",
+      "direct_call_site": "0x004D6FEE"
+    },
+    {
+      "name": "SendQuestSaveTransferStatus_4DCF80",
+      "address": "0x004DCF80",
+      "size": 44,
+      "sha256": "629ffd5165f7a52bdeb06600dd6916d51ea2f4c1edfbbe01f72cfb6394c87719",
+      "purpose": "Queue the Quest character-save transfer status for its recipient.",
+      "direct_call_site": "0x004FC836"
+    },
+    {
+      "name": "FinishQuestPlayerSaveTransfer_4DD0B0",
+      "address": "0x004DD0B0",
+      "size": 118,
+      "sha256": "9dfc45700cc814e666c65195cf593d8268141eee47a407dea60fec22b02eb9f7",
+      "purpose": "Clear the transfer state and restore the Quest player's saved state.",
+      "direct_call_site": "0x0051CE09"
     },
     {
       "name": "sendMOTDToPlayer_4DD140",
@@ -28805,6 +29116,14 @@
       "purpose": "Send the map's wall and door state, then check Quest mode and the live countdown override before sending the rank reset."
     },
     {
+      "name": "CreatePlayerFromClientOptions_4DD320",
+      "address": "0x004DD320",
+      "size": 1677,
+      "sha256": "5a10237a0a0c51d3f52474920098b4a7e99d570a64ca0cb2e6f697297bf8b5ee",
+      "purpose": "Create and initialize the accepted player from the original client options record.",
+      "direct_call_site": "0x00435BE0"
+    },
+    {
       "name": "nox_xxx_netReportPlayerStatus_417630_call_4DD7FD",
       "address": "0x004DD7FD",
       "size": 5,
@@ -28847,6 +29166,22 @@
       "purpose": "Checks active players for matching wide names, starting with suffix 2 and retrying until the formatted display name is available. PE32 file offset 0x0DDA00."
     },
     {
+      "name": "EncodeNewPlayerAnnouncement_4DDA90",
+      "address": "0x004DDA90",
+      "size": 165,
+      "sha256": "e7dd080740432e50adbb25fbc7ad6e2bcce648f97397248e1441968e71c01bbc",
+      "purpose": "Write the new-player announcement from the registered player record.",
+      "direct_call_site": "0x004DD824"
+    },
+    {
+      "name": "SendJoiningPlayerState_4DDB40",
+      "address": "0x004DDB40",
+      "size": 629,
+      "sha256": "3a441db0184900735f46ba91b4d6ed7422640228e8fd275a6146662138cd5884",
+      "purpose": "Send the joining player's private state, inventory and public announcement.",
+      "direct_call_site": "0x004DD806"
+    },
+    {
       "name": "joinGameSettingsDetails_4DDC3E",
       "address": "0x004DDC3E",
       "size": 156,
@@ -28859,6 +29194,14 @@
       "size": 77,
       "sha256": "41fdc7b823be63e0ca6576641c006d9694d21749dcd7bf497ad7e5dfca3b7bdd",
       "purpose": "Skips the local host when the server has a client. Packs ordinary messages, attempts the reliable send, then resets the queue and cursor."
+    },
+    {
+      "name": "ReportJoiningInventoryAppearances_4DDE10",
+      "address": "0x004DDE10",
+      "size": 109,
+      "sha256": "5166cee7222344bf0eef0e956e9a21837edcad91b50c7be35e57211772e60d69",
+      "purpose": "Send appearance records for the equipment carried by the joining player.",
+      "direct_call_site": "0x004DDDA2"
     },
     {
       "name": "StartCreatureObservation_4DDE80",
@@ -28874,6 +29217,14 @@
       "size": 5,
       "sha256": "b6f0a625642c1684c302e4fab455f3568847b8c8ba67bbc81d6ae5dbaa588562",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "ClearCreatureObservation_4DDEF0",
+      "address": "0x004DDEF0",
+      "size": 55,
+      "sha256": "ddad6972186a9188d525b525e74d480a0ca86ae93bd0b4677e6b4b06aaa35651",
+      "purpose": "Restore player control and clear the creature observation target.",
+      "direct_call_site": "0x004DDEB4"
     },
     {
       "name": "nox_xxx_playerUnsetStatus_417530_call_4DDF0D",
@@ -28918,6 +29269,46 @@
       "purpose": "Report participating Quest peers to the joining player, recheck the mode, then record their join frame before returning the unit network code."
     },
     {
+      "name": "SendIncomingCampingMarkers_4DE270",
+      "address": "0x004DE270",
+      "size": 133,
+      "sha256": "f3c77125138806f8caed961d64a3f4c131a1ade543a877a367ebf3e16ab3e12b",
+      "purpose": "Send the current camping markers to the incoming player.",
+      "direct_call_site": "0x004DE1E4"
+    },
+    {
+      "name": "SendExistingPlayerRoster_4DE300",
+      "address": "0x004DE300",
+      "size": 125,
+      "sha256": "03b24a11f8ea019c41ce2b5a7926fbfd208f0d5078943ee354146eb15ccc7334",
+      "purpose": "Send the existing player announcements for the incoming player.",
+      "direct_call_site": "0x004DDFFA"
+    },
+    {
+      "name": "RevealJoinMinimapObjectives_4DE380",
+      "address": "0x004DE380",
+      "size": 131,
+      "sha256": "692f7a94f04e0b8da40271e0d32571afafa76f781283f99248cece1cddd5b2aa",
+      "purpose": "Reveal the relevant world objectives on the joining player's minimap.",
+      "direct_call_site": "0x004DE10A"
+    },
+    {
+      "name": "MarkObjectsForPlayerResync_4DE4D0",
+      "address": "0x004DE4D0",
+      "size": 85,
+      "sha256": "f04150716f55bde3812d55552c687bf4b5e9ffca5ee0700a4c85b5279524228f",
+      "purpose": "Mark world objects for an update to the selected player.",
+      "direct_call_site": "0x004E7114"
+    },
+    {
+      "name": "PreparePlayerDeparture_4DE530",
+      "address": "0x004DE530",
+      "size": 600,
+      "sha256": "37a68c6c8ece4e4e58db2aebd5f0ec2c522107419493740824fc00cb0c218d37",
+      "purpose": "Apply player departure state, including inventory and game mode handling.",
+      "direct_call_site": "0x00435ECC"
+    },
+    {
       "name": "nox_xxx_dropAllItems_4EDA40_call_4DE746",
       "address": "0x004DE746",
       "size": 5,
@@ -28932,11 +29323,35 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
     },
     {
+      "name": "DeletePlayerInventory_4DE790",
+      "address": "0x004DE790",
+      "size": 47,
+      "sha256": "1c128ad607c3e5e8fc01f96c2e2efb10f06f2cda4c55b6d31a58eebddd2d6349",
+      "purpose": "Remove the objects remaining in a departing player's inventory.",
+      "direct_call_site": "0x004DE5F2"
+    },
+    {
       "name": "nox_xxx_playerForceDisconnect_4DE7C0",
       "address": "0x004DE7C0",
       "size": 752,
       "sha256": "45f4beb28330a5a639f26072d99f53d7fc0afbb6a5724d80e343094fa30eb00b",
       "purpose": "disconnect one player, clear native-width unit and update-data state, reset the ordered protection handles, then clear the remaining players' per-client state"
+    },
+    {
+      "name": "DisconnectPlayerBySlot_4DEAB0",
+      "address": "0x004DEAB0",
+      "size": 72,
+      "sha256": "7a048668628ee4b4bc38090e6f5c73b7713372ecd9375ac4d7be8de918878172",
+      "purpose": "Apply the departure steps and send the close message for a player slot.",
+      "direct_call_site": "0x0040B0B0"
+    },
+    {
+      "name": "DisconnectPlayerBySlotWithReason4_4DEB00",
+      "address": "0x004DEB00",
+      "size": 37,
+      "sha256": "09e3eb1be839970ed47aefaa009b257db09ccf99a0c690feacc82b9071bc2aee",
+      "purpose": "Resolve the player and disconnect the associated slot with reason four.",
+      "direct_call_site": "0x004431BB"
     },
     {
       "name": "receive_client_datagrams_4DEB30",
@@ -28958,6 +29373,14 @@
       "size": 104,
       "sha256": "86c0317e46c1c6184be45e6e1ef8184a6158af0f00d64afc2ed0e7a055c0b197",
       "purpose": "Prepare the game stream options, including the 2048-byte buffer and host callbacks, before opening the listener."
+    },
+    {
+      "name": "SendPlayerServerClose_4DEC50",
+      "address": "0x004DEC50",
+      "size": 13,
+      "sha256": "6ad5d743df7ef9b8a041b4f5f80a8ea62ff094ea6fc440586ea3ea7c6f184ff8",
+      "purpose": "Send the closing message to the selected player slot.",
+      "direct_call_site": "0x004DEAEE"
     },
     {
       "name": "closeGameListener_4DEC60",
@@ -29037,6 +29460,14 @@
       "purpose": "Initialize the joining recipient's secret-wall mask from the map's default-open flag. PE32 file offset 0x0DF2A0."
     },
     {
+      "name": "SendJoiningPlayerTeamRoster_4DF2E0",
+      "address": "0x004DF2E0",
+      "size": 114,
+      "sha256": "9be19fe58b4b2cb4306c245e912d441ea69157a3ae8daa2fb9691d4b34ab3e47",
+      "purpose": "Send the team roster and joining-player team information.",
+      "direct_call_site": "0x004DE110"
+    },
+    {
       "name": "nox_xxx_netSendSimpleObject2_4DF360",
       "address": "0x004DF360",
       "size": 90,
@@ -29058,6 +29489,29 @@
       "purpose": "Select the least populated public team or the player's registered team, enforcing the settings and objective flag limits before publishing a new registration and attaching or transferring the player. Includes both existing and new private-team branches and excludes the following alignment bytes."
     },
     {
+      "name": "GetServerTransportSlot_4DF550",
+      "address": "0x004DF550",
+      "size": 6,
+      "sha256": "d328e48ab3c88f81a46aa5c7b9859d10b6e98d828264bf9806af4bcc836f132a",
+      "purpose": "Read the host's transport slot used by the timed join probe.",
+      "direct_call_site": "0x005522E5"
+    },
+    {
+      "name": "FindQueuedObjectPosition_4DF5E0",
+      "address": "0x004DF5E0",
+      "size": 69,
+      "sha256": "0553290730c9f524680a9b10dfe3bffc4cd308ee55ea3ae55c08fe2112a392fb",
+      "purpose": "Read a queued object position used for relative update selection.",
+      "direct_call_site": "0x004DF926"
+    },
+    {
+      "name": "WriteServerUpdate_4DF630",
+      "address": "0x004DF630",
+      "size": 438,
+      "sha256": "4ab1e954004ce59adadf62ad3471bbaa0636769a99f8f5d8c29487d9141edb31",
+      "purpose": "Assemble a recipient's timestamp, camera and object stream, and other queued messages. The server transport setup stores this callback at 004DEC0E before registering it at 004DEC16."
+    },
+    {
       "name": "GatePackedSentryRayByUpdateInterval_4DF6FF",
       "address": "0x004DF6FF",
       "size": 34,
@@ -29070,6 +29524,62 @@
       "size": 65,
       "sha256": "be2363de104f1c2769e6408179cb6eeac7ae48cc192acd5f0b399b1137cc6671",
       "purpose": "Publish the packed byte count, then gate the important-message flush by access mode, frame cadence and round state."
+    },
+    {
+      "name": "IsServerUpdateTimestamp_4DF7F0",
+      "address": "0x004DF7F0",
+      "size": 27,
+      "sha256": "f21c36e3e628d7bbe756cc9cc82afba1a6a3913e90f18766363e6160687cf634",
+      "purpose": "Recognize the short and full timestamps at the start of a server update.",
+      "direct_call_site": "0x004DF670"
+    },
+    {
+      "name": "WritePlayerUpdateStreamStart_4DF810",
+      "address": "0x004DF810",
+      "size": 173,
+      "sha256": "5c900e8f89cd6d4ae88c76d5329db8866a996d9558cc4076ca52a90c9e24d609",
+      "purpose": "Write the recipient's initial object and camera anchor for an update stream.",
+      "direct_call_site": "0x004DF6B0"
+    },
+    {
+      "name": "WriteUpdateStreamTerminator_4DF8C0",
+      "address": "0x004DF8C0",
+      "size": 35,
+      "sha256": "f7df1ec9a6f0f023bf0c12dff13bd5204050c5a787d374ecbcc304c1bdbbea47",
+      "purpose": "Write the three-byte update stream terminator if it fits.",
+      "direct_call_site": "0x004DF6DF"
+    },
+    {
+      "name": "WriteNextObjectUpdate_4DF8F0",
+      "address": "0x004DF8F0",
+      "size": 179,
+      "sha256": "c4e87f5b0b52fe9e3fb8a528ea71bcc9a278a7ce879bcdf26d9096c47f0f3964",
+      "purpose": "Select and write the next eligible queued object update.",
+      "direct_call_site": "0x004DF6CF"
+    },
+    {
+      "name": "WriteObjectUpdateRecord_4DF9B0",
+      "address": "0x004DF9B0",
+      "size": 310,
+      "sha256": "08b93a1c90a1d288a8112b99ffc82c4fe763ffeea6d9b62801ff1273bf9c0b2d",
+      "purpose": "Write the object's alias or complete ID and advance the coordinate origin.",
+      "direct_call_site": "0x004DF96C"
+    },
+    {
+      "name": "WriteServerUpdateMessage_4DFAF0",
+      "address": "0x004DFAF0",
+      "size": 47,
+      "sha256": "d203baa75ee160e9fe5e08d2828efa9237b31dc1bd79cf31cdb5d7cf566709e4",
+      "purpose": "Append a complete queued message within the output limit.",
+      "direct_call_site": "0x004DF729"
+    },
+    {
+      "name": "GetPackedServerUpdateByteCount_4DFB20",
+      "address": "0x004DFB20",
+      "size": 6,
+      "sha256": "23ef5ce0c96b044bf53c1daefe2560cef37755895e5322359d778d468c7f71f8",
+      "purpose": "Read the already-packed byte count used by the server update budget check.",
+      "direct_call_site": "0x0040EB88"
     },
     {
       "name": "engageBrilliance_with_padding_4DFB50",
@@ -29450,6 +29960,14 @@
       "purpose": "Original attack effect callback registered as ReplenishmentEffect in the row at 0058D968. This callback immediately returns."
     },
     {
+      "name": "FindDamageTypeByName_4E0A00",
+      "address": "0x004E0A00",
+      "size": 83,
+      "sha256": "a0279d57da0b7690ddd42315a8e8f55cf8f73375ffcb41a650212fe67d4c9cce",
+      "purpose": "Resolve the original damage type name to its enumerated value.",
+      "direct_call_site": "0x00412043"
+    },
+    {
       "name": "nox_xxx_projectileReflect_4E0A70",
       "address": "0x004E0A70",
       "size": 192,
@@ -29576,6 +30094,14 @@
       "purpose": "the exact ten NOP alignment bytes separating ArmorDamage from player weapon damage at 004E1560"
     },
     {
+      "name": "ReportInventoryItemHealthChange_4E1650",
+      "address": "0x004E1650",
+      "size": 117,
+      "sha256": "eaf899717174ed2d46aad7424f49946d389e5fb298defceee451caa9e343602b",
+      "purpose": "Select the item health report for the object's current state and owner.",
+      "direct_call_site": "0x004E1642"
+    },
+    {
       "name": "nox_xxx_playerDamage_4E17B0",
       "address": "0x004E17B0",
       "size": 2368,
@@ -29681,6 +30207,14 @@
       "purpose": "Dispatches the fixed high damage value for the accepted damage types."
     },
     {
+      "name": "ApplyRadialMapDamage_4E25B0",
+      "address": "0x004E25B0",
+      "size": 328,
+      "sha256": "40895f6236666b8ed6c2e2e8e66ce6145c5a401fef2985a7f188f6917cf95bc9",
+      "purpose": "Apply the radial damage to nearby objects and the affected map walls.",
+      "direct_call_site": "0x004E9970"
+    },
+    {
       "name": "MonsterGeneratorDamage_4E27D0",
       "address": "0x004E27D0",
       "size": 468,
@@ -29721,6 +30255,22 @@
       "size": 29,
       "sha256": "bb5324da18b874e7005c7016441a7bfdd2ec363b4fd1bf9016c47434ffac1411",
       "purpose": "Dereferences the two server type pointers and compares their archive names case-insensitively. PE32 file offset 0x0E2A00."
+    },
+    {
+      "name": "FreeServerObjectTypes_4E2A20",
+      "address": "0x004E2A20",
+      "size": 268,
+      "sha256": "dce90bac88aec7afc81f857755b12c1f430d22ac16771a5e258baf610a9043f4",
+      "purpose": "Release the loaded server object type records and their associated tables.",
+      "direct_call_site": "0x004D3286"
+    },
+    {
+      "name": "FreeObjectTypeLookupStrings_4E2B30",
+      "address": "0x004E2B30",
+      "size": 40,
+      "sha256": "d360d5fe12eaf2e1dad93970e8b3dc17ceef871c5fae2abe3636a1fdb8f04e7e",
+      "purpose": "Free the server type lookup strings and clear their table entries.",
+      "direct_call_site": "0x004E2B1C"
     },
     {
       "name": "loadServerThings_4E2B60",
@@ -29856,6 +30406,14 @@
       "purpose": "Finds the case-sensitive attribute name and copies the value token beginning one byte after its preceding equals sign. PE32 file offset 0x0E3255."
     },
     {
+      "name": "ScanObjectTypeDataSizes_4E3320",
+      "address": "0x004E3320",
+      "size": 61,
+      "sha256": "80296838b4bcd23bb14d4f4276696c218e2cd30f5c0ed3dc3d122d0790c2b29e",
+      "purpose": "Scan handler data sizes across the loaded object type records.",
+      "direct_call_site": "0x004D16DB"
+    },
+    {
       "name": "initializeWorldObjectPool_4E3360",
       "address": "0x004E3360",
       "size": 187,
@@ -29868,6 +30426,14 @@
       "size": 20,
       "sha256": "a5f47af424f73f90767a0548a331c338b87c2c0c7303de52e9b1888e62f48338",
       "purpose": "Destroys the world object allocation class. PE32 file offset 0x0E3420."
+    },
+    {
+      "name": "ServerShutdownNoOp_4E3440",
+      "address": "0x004E3440",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Return at the original server shutdown hook.",
+      "direct_call_site": "0x004D32C2"
     },
     {
       "name": "createObjectByTypeIndex_4E3450",
@@ -29982,12 +30548,148 @@
       "purpose": "the exact four NOP bytes after shop object naming before the next routine at 004E3A80"
     },
     {
+      "name": "GetServerObjectTypeName_4E3A80",
+      "address": "0x004E3A80",
+      "size": 22,
+      "sha256": "ca9c844b4dfe2e479b2e483bb31e5c2ce1d5a491cc8c7d32dd19cf37a13af9a4",
+      "purpose": "Read the loaded server object type name for the supplied ID.",
+      "direct_call_site": "0x0050ED89"
+    },
+    {
+      "name": "GetServerObjectTypeCount_4E3AC0",
+      "address": "0x004E3AC0",
+      "size": 6,
+      "sha256": "0dfd983be0705bd3f93bb8a64d151c2d3f58cf795ae13f8c86e0387f2fa5cde7",
+      "purpose": "Read the number of loaded server object types.",
+      "direct_call_site": "0x00428B93"
+    },
+    {
+      "name": "ObjectTypeNeedsServerInstance_4E3AD0",
+      "address": "0x004E3AD0",
+      "size": 86,
+      "sha256": "0d05e225fe5e59f1c27272d988b169c5aea62cab2bfb9c46f527cc5b8e583049",
+      "purpose": "Select object types that require a server-owned instance.",
+      "direct_call_site": "0x0042C1B0"
+    },
+    {
+      "name": "FirstServerObjectType_4E3B30",
+      "address": "0x004E3B30",
+      "size": 6,
+      "sha256": "175fa655d38446c5a88fdccd9ca9f3d7030dfb4e09a99213503808a2ffcdcf36",
+      "purpose": "Return the first record in the server type list.",
+      "direct_call_site": "0x004E3117"
+    },
+    {
+      "name": "NextServerObjectType_4E3B40",
+      "address": "0x004E3B40",
+      "size": 18,
+      "sha256": "d78c770168aeb5b675de2602bb06bc72549aa4e71e1ba1fc3154eb4431e4cb25",
+      "purpose": "Read the next server type record or return an empty result for an absent record.",
+      "direct_call_site": "0x004E317E"
+    },
+    {
+      "name": "ResolveServerObjectTypeID_4E3B60",
+      "address": "0x004E3B60",
+      "size": 14,
+      "sha256": "18c475e900d92110eb441bd126197e448b40b5db2f13a9a8d38c4c79203ef759",
+      "purpose": "Resolve a type name through the server name lookup.",
+      "direct_call_site": "0x004D0058"
+    },
+    {
+      "name": "GetServerObjectTypeByIndex_4E3B70",
+      "address": "0x004E3B70",
+      "size": 14,
+      "sha256": "a01602be9609f795b68ccc8467a9a697b3f8e1e2fb65e5926b3c8265bd0a42ab",
+      "purpose": "Read a type record from the indexed server catalog.",
+      "direct_call_site": "0x00415A4F"
+    },
+    {
+      "name": "ServerObjectTypeHasMapIcon_4E3B80",
+      "address": "0x004E3B80",
+      "size": 23,
+      "sha256": "76b3659f85d1adafd4ac6874229e38da6e4f411cbdcf7ffed525dcc6b354f9d6",
+      "purpose": "Check whether the indexed server object type has a map icon.",
+      "direct_call_site": "0x0042C1C0"
+    },
+    {
+      "name": "GetServerObjectTypeAllowedState_4E3BA0",
+      "address": "0x004E3BA0",
+      "size": 17,
+      "sha256": "ef259c41a2e63d7d25fe2eac31c56deb9d29d594135ca048806c2911acbd94ec",
+      "purpose": "Read the allowed state from a type indexed by its ID.",
+      "direct_call_site": "0x00442DDD"
+    },
+    {
+      "name": "DisallowServerObjectType_4E3BC0",
+      "address": "0x004E3BC0",
+      "size": 41,
+      "sha256": "960b718379999e396165a20f1591278d2b9bbbc8cfdf0b7b0dbd2a7db24e7d6b",
+      "purpose": "Set the type's allowed word to zero and update the catalog check state.",
+      "direct_call_site": "0x00442E52"
+    },
+    {
+      "name": "AllowServerObjectType_4E3BF0",
+      "address": "0x004E3BF0",
+      "size": 36,
+      "sha256": "3a34c181dc9d7d0e8b52ab98fa5d245df73b7edb45c75bd9093a6cdb9cfed60d",
+      "purpose": "Set the type's allowed word to one and update the catalog check state.",
+      "direct_call_site": "0x00442DEE"
+    },
+    {
+      "name": "VerifyServerObjectTypeCatalog_4E3C20",
+      "address": "0x004E3C20",
+      "size": 58,
+      "sha256": "2016c3709b75fab3cbcff668a9121f7b6f219fab6447f5aa6264592a682a10de",
+      "purpose": "Check the server object type catalog after loading the type records.",
+      "direct_call_site": "0x004E2F63"
+    },
+    {
       "name": "SetFirstObjectScriptID_4E3C60",
       "address": "0x004E3C60",
       "size": 10,
       "sha256": "6c9bbab2bbe0e14c8965a31d060deaf168286bd49b2785dc0ef5eeb844887eb7",
       "purpose": "Write the first script ID used for object allocation.",
       "direct_call_site": "0x004A5B20"
+    },
+    {
+      "name": "ResetObjectScriptIDs_4E3C70",
+      "address": "0x004E3C70",
+      "size": 25,
+      "sha256": "da7c776bfbc0d3b3c6e8fd955203d7a9397acdfc3de2e1dd1e1818236a138a32",
+      "purpose": "Set the next starting script ID from the retained start value or the default.",
+      "direct_call_site": "0x004D1688"
+    },
+    {
+      "name": "GetQuestDifficulty_4E3CA0",
+      "address": "0x004E3CA0",
+      "size": 7,
+      "sha256": "b38ece4aefcd5b41ba16c8a2f1af2fea3250f4032a52ccf57af8b5e0c3955c32",
+      "purpose": "Return the current Quest difficulty stored as a single-precision value.",
+      "direct_call_site": "0x004E3E43"
+    },
+    {
+      "name": "SetQuestDifficulty_4E3CB0",
+      "address": "0x004E3CB0",
+      "size": 10,
+      "sha256": "f20a3b940b37d9c1890e259b7487110029fa158889f6a6876fe4000841e8f936",
+      "purpose": "Store the current Quest difficulty.",
+      "direct_call_site": "0x004E3DB6"
+    },
+    {
+      "name": "GetQuestStage_4E3CC0",
+      "address": "0x004E3CC0",
+      "size": 6,
+      "sha256": "5b0729c597a94ea29cb3916600eef59a92642da6d1998562ad6f555731895a9c",
+      "purpose": "Read the current Quest stage word.",
+      "direct_call_site": "0x004166DD"
+    },
+    {
+      "name": "SetQuestStage_4E3CD0",
+      "address": "0x004E3CD0",
+      "size": 10,
+      "sha256": "af763fe5fbe842ef7bd9f47f8d815761a29780ec3753f3891ef33748a7d3e84e",
+      "purpose": "Store the current Quest stage.",
+      "direct_call_site": "0x004A20C8"
     },
     {
       "name": "nox_xxx_player_4E3CE0",
@@ -30004,6 +30706,14 @@
       "purpose": "the exact seven NOP bytes separating Quest participant counting and the difficulty update at 004E3D50"
     },
     {
+      "name": "RecalculateQuestDifficulty_4E3D50",
+      "address": "0x004E3D50",
+      "size": 115,
+      "sha256": "c62da04d9b092070e9b4cd8964d1b481627bd877b8bffe90e2e5e4ae56e3f0f3",
+      "purpose": "Calculate the Quest difficulty from the participant count and current stage.",
+      "direct_call_site": "0x004D203B"
+    },
+    {
       "name": "applyQuestDifficultyScaling_4E3DD0",
       "address": "0x004E3DD0",
       "size": 684,
@@ -30018,11 +30728,83 @@
       "purpose": "the exact four NOP bytes after Quest health/damage rescaling before the damage cap setter at 004E4080"
     },
     {
+      "name": "SetQuestDamageScale_4E4080",
+      "address": "0x004E4080",
+      "size": 45,
+      "sha256": "112f0b411a770aa419d4c97d2a55f736eec672f8c8f09bd13658e9f044c77d5b",
+      "purpose": "Apply the current Quest damage scale, including its original comparison and storage rules.",
+      "direct_call_site": "0x004E3E5E"
+    },
+    {
+      "name": "SetQuestHealthScale_4E40C0",
+      "address": "0x004E40C0",
+      "size": 45,
+      "sha256": "dc3590b80400ddb0dcb4161afd428ba94e97f86e2f980444a6ddde1913374d71",
+      "purpose": "Apply the current Quest health scale, including its original comparison and storage rules.",
+      "direct_call_site": "0x004E3E7D"
+    },
+    {
+      "name": "GetQuestHealthScale_4E40F0",
+      "address": "0x004E40F0",
+      "size": 7,
+      "sha256": "26dc7e1cfb3b58c92697be532d8fd1c1fe8ad27ae0096c89608b62b67c4502ec",
+      "purpose": "Read the Quest health scale through the x87 return register.",
+      "direct_call_site": "0x004E3EF2"
+    },
+    {
       "name": "questCanJoin_4E4100",
       "address": "0x004E4100",
       "size": 112,
       "sha256": "b323a472aab3c2dd15363ae93b651bf5b628a91723aea1211abe08015bd8c2a4",
       "purpose": "traverse every player unit, exclude index 31 only for a non-rendering host, count every nonzero Quest participation state, and return one exactly when fewer than six participants remain"
+    },
+    {
+      "name": "RefreshQuestDifficultyScaling_4E4170",
+      "address": "0x004E4170",
+      "size": 59,
+      "sha256": "52b9ed94c93657d5808c2d403698343bc6cb449f8264121a9f79c9d163859380",
+      "purpose": "Refresh the Quest difficulty and apply its current scaling to monsters.",
+      "direct_call_site": "0x004D2AA5"
+    },
+    {
+      "name": "LoadServerAccessList_4E41B0",
+      "address": "0x004E41B0",
+      "size": 268,
+      "sha256": "ae38532ab745abafb6bf7ef78d789d57a0642fe0e7f4fef86200d7dcf384456e",
+      "purpose": "Load the original server access list and dispatch the banned and allowed records.",
+      "direct_call_site": "0x00416939"
+    },
+    {
+      "name": "LoadServerBannedEntries_4E42C0",
+      "address": "0x004E42C0",
+      "size": 200,
+      "sha256": "86a14b80d1f4d6d751a0a47b9aa24d5e3ab8a585431544284e467debdf10e40a",
+      "purpose": "Read the banned-name entries for the server access list.",
+      "direct_call_site": "0x004E423C"
+    },
+    {
+      "name": "LoadServerAllowedEntries_4E4390",
+      "address": "0x004E4390",
+      "size": 94,
+      "sha256": "1687f455817cc8ebc151f1de9cba12ef0fb062b0f7df90b05e603e85477ed0d8",
+      "purpose": "Read the allowed-name entries for the server access list.",
+      "direct_call_site": "0x004E428A"
+    },
+    {
+      "name": "SaveServerAccessList_4E43F0",
+      "address": "0x004E43F0",
+      "size": 219,
+      "sha256": "622ed424d485badbd52abb8a36ce378efca9dcc047e01bbb13c1226da1a83c11",
+      "purpose": "Write the current banned and allowed server access entries.",
+      "direct_call_site": "0x00416957"
+    },
+    {
+      "name": "ClearPendingObjectSyncMask_4E44E0",
+      "address": "0x004E44E0",
+      "size": 15,
+      "sha256": "acfe60ef5c625bbacb1ebd39f4c5771e96a3eae0d215d0865d8d96783c24b050",
+      "purpose": "Clear the object word that marks pending updates for recipients.",
+      "direct_call_site": "0x004DAD75"
     },
     {
       "name": "nox_xxx_unitNeedSync_4E44F0",
@@ -30039,6 +30821,14 @@
       "purpose": "update 32 status-mask slots at original offset 0x230 using the bitmap at offset 0x94"
     },
     {
+      "name": "SetUnitHealth_4E4560",
+      "address": "0x004E4560",
+      "size": 260,
+      "sha256": "3fcc611b7beaf7b497696fb0fb5cf8889f498fe167713561b296727839c8fa25",
+      "purpose": "Apply the original unit health update and related notifications.",
+      "direct_call_site": "0x0041AB04"
+    },
+    {
       "name": "nox_xxx_unitSetOnOff_4E4670",
       "address": "0x004E4670",
       "size": 125,
@@ -30051,6 +30841,14 @@
       "size": 120,
       "sha256": "f4dd98dd3aef24d53a71be006ea12eb066240e05ce3ee2283c45504f042cebe9",
       "purpose": "update object height and synchronization masks only when the x87 comparison is ordered and unequal"
+    },
+    {
+      "name": "ObeliskTransferNoOp_4E4770",
+      "address": "0x004E4770",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Return at the obelisk transfer hook for the original game executable.",
+      "direct_call_site": "0x004F7004"
     },
     {
       "name": "nox_xxx_unitUnsetXStatus_4E4780",

@@ -266,10 +266,10 @@ func (s *Server) newPlayerFromPacket(ind ntype.PlayerInd, data []byte, layout no
 		gameLog.Printf("reject player options: %v", err)
 		return 0
 	}
-	return s.newPlayer(ind, &opts)
+	return s.createPlayerFromClientOptions_4DD320(ind, &opts)
 }
 
-func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
+func (s *Server) createPlayerFromClientOptions_4DD320(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	joinFlags := opts.JoinFlags
 	opts.JoinFlags &= 0x7F
 	questSaveBit := joinFlags >> 7

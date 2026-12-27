@@ -16135,14 +16135,14 @@
       "purpose": "the exact four NOP alignment bytes between the weapon pre-damage effect loop and the friendly-hit predicate at 004E1400"
     },
     {
-      "name": "sub_4E1400",
+      "name": "defaultDamageAttackQualifies_4E1400",
       "address": "0x004E1400",
       "size": 112,
       "sha256": "0ac2ef45c5c13d020b99663c9fcac15321cdf3b825cabb3b44c746aae5a4fb73",
       "purpose": "qualify an attack for friendly-hit and Shock checks using the original no-weapon unit classes, WAND use-data flags, WEAPON subclass mask 0x047F00FE, and MONSTER fallback"
     },
     {
-      "name": "sub_4E1470",
+      "name": "defaultDamageFriendlyException_4E1470",
       "address": "0x004E1470",
       "size": 34,
       "sha256": "fa632520ae8b970b679dd6c5b8bd947f81f4b41d65295f6d3a26edbcb975b92e",
@@ -16156,7 +16156,7 @@
       "purpose": "the exact fourteen NOP alignment bytes separating the friendly-damage exception from BallDamage at 004E14A0"
     },
     {
-      "name": "sub_4E14A0",
+      "name": "ignoreGameBallDamage_4E14A0",
       "address": "0x004E14A0",
       "size": 3,
       "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
@@ -16170,7 +16170,7 @@
       "purpose": "the exact thirteen NOP alignment bytes separating BallDamage from WeaponDamage at 004E14B0"
     },
     {
-      "name": "sub_4E14B0",
+      "name": "applyWeaponObjectDamage_4E14B0",
       "address": "0x004E14B0",
       "size": 65,
       "sha256": "30e1702988bcbc0d75c3c5caa58c840cfc803b82f20f3078cf17387b538a2735",
@@ -16205,7 +16205,7 @@
       "purpose": "the complete original PlayerDamage interval through the next function boundary, used to validate ordinary Spider-to-player damage, lethal transition, death-notification admission, NPC source-less POISON bypass of armor/carry, and player/NPC unit-self-weapon and nil-weapon player-sourced ELECTRIC/AIRBORNE_ELECTRIC with original weapon identity through armor defense/durability, fractional HP carry, raw type attribution, GodMode, Quest scaling and DefaultDamage; NPC Reflect Shield selects hit marker DWORD 2188 rather than the player observer layout, reflects current-position frontal missiles or non-missile types 16/17 before damage-shape admission, preserves conditional projectile ownership and ZapRay point-FX/audio order, and lets ordinary non-missile type 9 and rear electric hits fall through; ordinary NPC shields instead face the attack's previous position, require block action 21 and armor mask 0x3000000, exclude types 9/17/15 and four or six source types according to weapon presence, and preserve marker/audio/reflection/conditional-owner order, weapon-or-source wear with binary32 rounding, inventory removal and actual NPC action pop on shield destruction; unblocked monster-fired NPC PIERCE uses absorption cached before defense callbacks, wider subtraction/multiplication followed by a binary32 spill, live fractional HP and armor carry, missile attribution before wear with cached marker fallback, armor durability before minimum HP and Quest scaling, and the production DefaultDamage tail; native-width C-entry and C-owned armor fixtures prove repeated NPC HP loss, nonlethal item wear and owner-HP wire reports without replacing the damage or HP services"
     },
     {
-      "name": "sub_4E20F0",
+      "name": "applyFractionalDamageCarry_4E20F0",
       "address": "0x004E20F0",
       "size": 131,
       "sha256": "c165a8f6228b422aa67b51449fd926808baf180ef5153d65e94cd1bf39a22d86",
@@ -16233,7 +16233,7 @@
       "purpose": "the exact eleven NOP bytes separating armor-items wear from the following routine at 004E2220"
     },
     {
-      "name": "sub_4E22A0",
+      "name": "applyGreatSwordBlockWear_4E22A0",
       "address": "0x004E22A0",
       "size": 135,
       "sha256": "4294d212dd18138b2a8784ca0fa07ffc15cb4270af5682cb8b4933203a16054e",
@@ -16247,7 +16247,7 @@
       "purpose": "the exact nine NOP bytes between weapon-block durability and shield-block durability at 004E2330"
     },
     {
-      "name": "sub_4E2330",
+      "name": "applyShieldBlockWear_4E2330",
       "address": "0x004E2330",
       "size": 135,
       "sha256": "834aa819ec9483bd70972c7c10a043796682227701044db778ddf60598e3f693",
@@ -16576,7 +16576,7 @@
       "purpose": "the exact seven NOP bytes separating Quest participant counting and the difficulty update at 004E3D50"
     },
     {
-      "name": "sub_4E3DD0",
+      "name": "applyQuestDifficultyScaling_4E3DD0",
       "address": "0x004E3DD0",
       "size": 684,
       "sha256": "1f6edefabba39aa09f64950cc0233f0414c50daa319e629a931b644f77c643bb",
@@ -16590,7 +16590,7 @@
       "purpose": "the exact four NOP bytes after Quest health/damage rescaling before the damage cap setter at 004E4080"
     },
     {
-      "name": "sub_4E4100",
+      "name": "questCanJoin_4E4100",
       "address": "0x004E4100",
       "size": 112,
       "sha256": "b323a472aab3c2dd15363ae93b651bf5b628a91723aea1211abe08015bd8c2a4",
@@ -16604,7 +16604,7 @@
       "purpose": "write 0xffffffff to the object synchronization field at original offset 0x98"
     },
     {
-      "name": "sub_4E4500",
+      "name": "updateObjectSyncFlags_4E4500",
       "address": "0x004E4500",
       "size": 94,
       "sha256": "ace0ba7f5ff6caaeaa812f8b155e699f4c66f793d4cc95be14363dd24311e26c",
@@ -16737,49 +16737,49 @@
       "purpose": "six absolute jump targets and sixteen selector bytes used by the 0x1 through 0x10 synchronization-key dispatch"
     },
     {
-      "name": "sub_4E4DC0",
+      "name": "seedLegacyRandom_4E4DC0",
       "address": "0x004E4DC0",
       "size": 12,
       "sha256": "54a8966d8139a7f3e40f22d31840aee6b8a30bee0762f9873fac6e713527ff8c",
       "purpose": "seed the original CRT pseudorandom state with the fixed value 0x1429"
     },
     {
-      "name": "sub_4E4DD0",
+      "name": "seedLegacyRandom_4E4DD0",
       "address": "0x004E4DD0",
       "size": 12,
       "sha256": "d1c9ccd3b184ace1770cc1f7b04eb4ffcd29b29d887d32d7081c1b7ee533c15b",
       "purpose": "seed the original CRT pseudorandom state with the fixed value 0x490"
     },
     {
-      "name": "sub_4E4DE0",
+      "name": "resetImportantPacketQueue_4E4DE0",
       "address": "0x004E4DE0",
       "size": 112,
       "sha256": "89b3091a1354a3fff5103c559635f7e51bae9f01023793e022b74b63afd97b82",
       "purpose": "free and clear the important-packet allocation state, zero player counters, and initialize thirty-two fixed-width rate-control records"
     },
     {
-      "name": "sub_4E4E50",
+      "name": "updateImportantRateControl_4E4E50",
       "address": "0x004E4E50",
       "size": 120,
       "sha256": "e35e2eadb057e26583def0350ff36790c052c3842996a3c7d108bb5f97309239",
       "purpose": "calculate one important-packet record's upper and lower resend thresholds with the original update-rate division, uint32 wrapping, and FPS load order"
     },
     {
-      "name": "sub_4E4ED0",
+      "name": "resetImportantSendCounters_4E4ED0",
       "address": "0x004E4ED0",
       "size": 17,
       "sha256": "7cdc3d91c93a56454a53c45378949aaaa73019e17baae6c064878c1c6c7360d0",
       "purpose": "clear all thirty-two uint16 important-packet player counters and return zero during new-session initialization"
     },
     {
-      "name": "sub_4E4EF0",
+      "name": "resetImportantRateControls_4E4EF0",
       "address": "0x004E4EF0",
       "size": 62,
       "sha256": "403a8b8fc507bfe45ef658b517899541349126d74bd6d1b41234e2b775f707a9",
       "purpose": "clear and rebuild all thirty-two important-packet rate-control records in index order using the current update rate"
     },
     {
-      "name": "sub_4E4F30",
+      "name": "resetImportantPlayerCounter_4E4F30",
       "address": "0x004E4F30",
       "size": 15,
       "sha256": "208a800d9aeaf224e6292a19b348cdcbebad5b992d61f2dbc4fb8f8eaf74db51",
@@ -16793,14 +16793,14 @@
       "purpose": "reset one indexed important-packet rate-control record and return its recalculated threshold"
     },
     {
-      "name": "sub_4E4F80",
+      "name": "purgeImportantObjectPackets_4E4F80",
       "address": "0x004E4F80",
       "size": 49,
       "sha256": "c1e3a5cd4500320971e6e9cb7c5190db98d63646e9988d461f2f3f869aa3f8c1",
       "purpose": "walk the important-packet list in forward order and remove every packet whose message type is in the inclusive range 0x31 through 0x33"
     },
     {
-      "name": "sub_4E4FC0",
+      "name": "removeImportantPacket_4E4FC0",
       "address": "0x004E4FC0",
       "size": 108,
       "sha256": "3bc554afde08766f8f5773da766b79015ad9efe976a0cd0a741f628654ee846c",
@@ -16849,14 +16849,14 @@
       "purpose": "forward five important-packet arguments unchanged to 0x004E5030 while forcing sequence generation off"
     },
     {
-      "name": "sub_4E5450",
+      "name": "replaceQueuedImportantPacket_4E5450",
       "address": "0x004E5450",
       "size": 125,
       "sha256": "f0c826e5ffdad2ea3d1d3621bea7712bde7eb4f3f2c05c8ad9d9132450ab9a16",
       "purpose": "update or remove queued packets with the same first payload byte, preserving iteration across removals, then send the replacement without sequence generation"
     },
     {
-      "name": "sub_4E54D0",
+      "name": "acknowledgeImportantPacket_4E54D0",
       "address": "0x004E54D0",
       "size": 193,
       "sha256": "d828177457665a1a538e83babaf0373796fa1802cf031afdfe5f3a7370ea02c2",
@@ -16870,14 +16870,14 @@
       "purpose": "acknowledge every important packet whose selected player's last-send frame matches the received uint32 frame while preserving iteration across removals"
     },
     {
-      "name": "sub_4E55F0",
+      "name": "clearImportantPacketRecipient_4E55F0",
       "address": "0x004E55F0",
       "size": 58,
       "sha256": "b48a18091d7f6b6917655bf3b414f886a9e9cba1bb4015307ec94f740e5c9fb6",
       "purpose": "acknowledge every important packet for one uint8 player index using the original five-bit shift count while preserving iteration across removals"
     },
     {
-      "name": "sub_4E5630",
+      "name": "readImportantRateControl_4E5630",
       "address": "0x004E5630",
       "size": 56,
       "sha256": "cc0bacbbd3ad50cdd9355ef5bfd3e776523324155632d6db4901f27359b59304",
@@ -16912,7 +16912,7 @@
       "purpose": "accept one pointer argument and return immediately without reading or changing any state"
     },
     {
-      "name": "sub_4E5AC0",
+      "name": "seedPlatformRandom_4E5AC0",
       "address": "0x004E5AC0",
       "size": 12,
       "sha256": "4ed725245e7ebcc04d5cdab68ed06559027dd7d9448b9932ba53e0d7ba2f4f56",
@@ -16933,14 +16933,14 @@
       "purpose": "return one only for an offline object with the Monster class and MonsterMigrate subclass bits, checking GameOnline before object access"
     },
     {
-      "name": "sub_4E5B80",
+      "name": "isCoopPlayerPixie_4E5B80",
       "address": "0x004E5B80",
       "size": 105,
       "sha256": "5670c46ed6ee09e90280c8ac9938b063481b34f166cc4fc7eafb0fe6cc3673af",
       "purpose": "cache the Pixie type first, then identify a non-null cooperative-mode Missile of that type whose resolved parent chain object has the Player class"
     },
     {
-      "name": "sub_4E5BF0",
+      "name": "cleanupObjectsForMapLoad_4E5BF0",
       "address": "0x004E5BF0",
       "size": 202,
       "sha256": "8088e54592f8f8d7e950c59dd359b5edb4ad7b7bac92d7554cc3165b88c5956f",
@@ -16982,21 +16982,21 @@
       "purpose": "walk the deleted-object list using each successor saved before complete teardown, then clear the global head after every callback, including the empty-list path"
     },
     {
-      "name": "sub_4E5F00",
+      "name": "visitDeletedObjects_4E5F00",
       "address": "0x004E5F00",
       "size": 58,
       "sha256": "ede3d8c4d43bf74e29a32fa968cda077c5c35ac38a0fb7c50b8478dc4b6e07ee",
       "purpose": "visit deleted objects whose deletion frame differs from the frame reloaded for that node, passing one signed 32-bit argument and reading the successor after the callback"
     },
     {
-      "name": "sub_4E5F40",
+      "name": "removeWizardGlyphs_4E5F40",
       "address": "0x004E5F40",
       "size": 121,
       "sha256": "e3fc1129ab5bad24727e84e2d8fa55d1c3a763c7108a7606362e84843a91fd26",
       "purpose": "scan the global object list and remove each live Glyph whose ownership chain reaches the wizard, emitting blue sparks before delayed deletion"
     },
     {
-      "name": "sub_4E5FC0",
+      "name": "removeMonitoredCreatures_4E5FC0",
       "address": "0x004E5FC0",
       "size": 114,
       "sha256": "a6eafd142680f059339cc6cf5626c6a9d431f2df7810477ed822e34e4813ce95",
@@ -17031,14 +17031,14 @@
       "purpose": "leave monster-observer mode by choosing a good slave or fallback target, clearing when no good slave exists, and otherwise unlocking then following with player-unit reloads"
     },
     {
-      "name": "sub_4E6150",
+      "name": "playerObserverFallback_4E6150",
       "address": "0x004E6150",
       "size": 217,
       "sha256": "eca800ee1eba4a54a239b122cc405c32dcdfa2e368d5e6603ee9811c7d79fdb0",
       "purpose": "select a monster-observer fallback by scanning from the current camera position, filtering dead or observing players, then wrapping through GameBall and the first player unit"
     },
     {
-      "name": "sub_4E6230",
+      "name": "findObserverGameBall_4E6230",
       "address": "0x004E6230",
       "size": 68,
       "sha256": "94e93686f68f65a8ffd443c58d28aaf2c246642decb14e195e96c709228769e5",
@@ -17059,7 +17059,7 @@
       "purpose": "process observer controls with replay camera synchronization, quest and game-state gates, nearest-owned-monster selection, and exact event activation transitions"
     },
     {
-      "name": "sub_4E6800",
+      "name": "findClosestOwnedObserverMonster_4E6800",
       "address": "0x004E6800",
       "size": 86,
       "sha256": "610bb5571b2d28016d07d24e1997e24f0701b457c7b663f3bc2f2d332b2aa36d",
@@ -17080,7 +17080,7 @@
       "purpose": "leave observer mode with the cached unit, callback-time PlayerUnit reloads, team flag recovery, quest-list registration, and exact enchant reporting traversal"
     },
     {
-      "name": "sub_4E6BD0",
+      "name": "unitWasDamagedRecently_4E6BD0",
       "address": "0x004E6BD0",
       "size": 42,
       "sha256": "84c31bbe0639aff1ee431eac960dd3d686a59a73e9119b6a7fd9512f8c94955f",
@@ -17094,7 +17094,7 @@
       "purpose": "compute collision-surface distance from object positions and circle/box extents, preserving asymmetric x87 box comparison and the unordered minimum clamp"
     },
     {
-      "name": "sub_4E6CE0",
+      "name": "classifyPointDirection_4E6CE0",
       "address": "0x004E6CE0",
       "size": 315,
       "sha256": "0702f99aa7fb1848cbf0a0e337fa9569d5fdd533e46e90f021019a59968d94a5",
@@ -17115,14 +17115,14 @@
       "purpose": "combine an indexed facing direction with the point-to-point sector through the original nine-by-sixteen uint32 relation table"
     },
     {
-      "name": "sub_4E6EA0",
+      "name": "findNearestSpellTarget_4E6EA0",
       "address": "0x004E6EA0",
       "size": 69,
       "sha256": "88350c0ed24ea0b134b5ec36b1542b10a216d3e817ffe1004b6cc37475fdc763",
       "purpose": "initialize a filtered circle target search with float32 squared-radius state and return the closest selected object"
     },
     {
-      "name": "sub_4E6EF0",
+      "name": "considerSpellTargetCandidate_4E6EF0",
       "address": "0x004E6EF0",
       "size": 279,
       "sha256": "6b43a8e7f07a717466d565073211bd6c87f2aa9adc503f66c50214dbe71b71ff",
@@ -17143,7 +17143,7 @@
       "purpose": "gate teleport movement by Anchored, NoUpdate, Quest shopkeeper, Coop, and unit-class checks before calling nox_xxx_unitMove_4E7010"
     },
     {
-      "name": "sub_4E71F0",
+      "name": "expireSpellProjectile_4E71F0",
       "address": "0x004E71F0",
       "size": 153,
       "sha256": "a69a0b12bc9ed8c3387468084e2b2b15f0796707f178c30b67e64e2701e0ce75",
@@ -17157,14 +17157,14 @@
       "purpose": "update current-position collision bounds for center, circle, and box shapes while preserving center bit copies, unknown-shape no-op behavior, and the input-object return value"
     },
     {
-      "name": "sub_4E7350",
+      "name": "updateColliderAtNextPosition_4E7350",
       "address": "0x004E7350",
       "size": 184,
       "sha256": "9449918fecd346e258455c7716b4094fbe2a812ba6660367d559d3bbc7f25471",
       "purpose": "update next-position collision bounds for center, circle, and box shapes while preserving center bit copies, unknown-shape no-op behavior, and the input-object return value"
     },
     {
-      "name": "sub_4E7410",
+      "name": "colliderBoundsAllowed_4E7410",
       "address": "0x004E7410",
       "size": 88,
       "sha256": "b9a2c7b9f44d849c41d835a85902d91f06b2a9aef18ee44825d8d334d601c9b2",
@@ -17178,7 +17178,7 @@
       "purpose": "select one Barrel or alternate drop-table record with a 0-through-99 roll, allocate its live count, place successful objects around the source position, and preserve all short-circuit ordering"
     },
     {
-      "name": "sub_4E7540",
+      "name": "recordPlayerAttribution_4E7540",
       "address": "0x004E7540",
       "size": 109,
       "sha256": "3f2a406eacf44d9cc8fba82e64ede20ffb10c73c7b7f94436d9ddfb9004e199c",
@@ -17206,28 +17206,28 @@
       "purpose": "read the Enabled flag once, dispatch to object disable or enable accordingly, and preserve the selected transition's low-byte return contract"
     },
     {
-      "name": "sub_4E7680",
+      "name": "normalizeFacingDirection_4E7680",
       "address": "0x004E7680",
       "size": 49,
       "sha256": "4d3ac295878b4893e32232da27c57cbda30bd6d50560ce9ad48c2bf54cb9bf71",
       "purpose": "normalize object direction1 into 0 through 255 with signed 16-bit comparisons, wrapping 16-bit updates, and the input-pointer return contract"
     },
     {
-      "name": "sub_4E76C0",
+      "name": "runReplayObjectChecksumPass_4E76C0",
       "address": "0x004E76C0",
       "size": 47,
       "sha256": "f4f2be0385ccc37130c4a5339d15f6ae625ed1b45f6f90dc778bab01eab3299e",
       "purpose": "traverse live objects through no-op, checksum, and post-checksum next calls while preserving the terminal null return and unobservable XOR accumulator"
     },
     {
-      "name": "sub_4E76F0",
+      "name": "objectReplayNoop_4E76F0",
       "address": "0x004E76F0",
       "size": 1,
       "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
       "purpose": "accept one object pointer without reading it and return immediately without side effects"
     },
     {
-      "name": "sub_4E7700",
+      "name": "objectReplayChecksum_4E7700",
       "address": "0x004E7700",
       "size": 221,
       "sha256": "cf48c14cfde6f682d3c9d12de538b9597c8174703b7128832d81e4c7cc88639b",
@@ -17255,7 +17255,7 @@
       "purpose": "return a native inventory successor pointer while preserving the null guard that avoids reading the next field"
     },
     {
-      "name": "sub_4E79B0",
+      "name": "setUnitFreezeGate_4E79B0",
       "address": "0x004E79B0",
       "size": 10,
       "sha256": "bd5c14c571b0dab64b4afc01346fbad3eedbff58259aedb0346ce86caa62c479",
@@ -17290,7 +17290,7 @@
       "purpose": "read owner update data before its null test, clear only the MonsterMonitor subclass bit, notify and minimap-unmark the cached owner's reloaded Player index, and clear ownership"
     },
     {
-      "name": "sub_4E7BC0",
+      "name": "objectIsPlayer_4E7BC0",
       "address": "0x004E7BC0",
       "size": 19,
       "sha256": "7cd2e59767cd2f072c4b4df88778dfa881ed315cdda3386b8072657743683be6",
@@ -17318,7 +17318,7 @@
       "purpose": "return zero for a null owner, then count non-destroyed owned objects whose zero-extended 16-bit type equals the complete 32-bit query while preserving conditional flag reads and 32-bit wrapping"
     },
     {
-      "name": "sub_4E7CC0",
+      "name": "countOwnedObjectsByClass_4E7CC0",
       "address": "0x004E7CC0",
       "size": 48,
       "sha256": "cf94f148b33ca3ed4f833560f36552843d76588f22c75aca1c13de372f533c8b",
@@ -17339,28 +17339,28 @@
       "purpose": "return zero for a null owner, count every inventory node without type or flag reads for a zero query, otherwise count matching zero-extended 16-bit types whose Destroyed bit is clear while preserving conditional reads and 32-bit wrapping"
     },
     {
-      "name": "sub_4E7D70",
+      "name": "countInventoryItemsByClass_4E7D70",
       "address": "0x004E7D70",
       "size": 48,
       "sha256": "c6a537e28ede4a9712506af1cd9a3bb42ff4263bb5bb41e686fb4c467e3337ef",
       "purpose": "return zero before loading the inventory head for a null owner or zero class mask, otherwise count every inventory object whose complete 32-bit class intersects the mask with 32-bit wrapping"
     },
     {
-      "name": "sub_4E7DA0",
+      "name": "countInventoryItemsByClassAndSubclass_4E7DA0",
       "address": "0x004E7DA0",
       "size": 64,
       "sha256": "83d5c6bc0884be39556798250ba7d7863518a75760a1fc327f4de43c16172e88",
       "purpose": "return zero before loading the inventory head for a null owner or either zero mask, then count inventory objects whose complete 32-bit class and conditionally read subclass independently intersect their masks with 32-bit wrapping"
     },
     {
-      "name": "sub_4E7DE0",
+      "name": "inventoryItemsEquivalent_4E7DE0",
       "address": "0x004E7DE0",
       "size": 209,
       "sha256": "af87162bf4bd00f9e5402ec9a24d5bbc646cf549a2ff1daef6f48e0a9afab4cb",
       "purpose": "require equal 16-bit types, compare four native modifier pointer identities for candidate Wand, Weapon, Armor, or Flag classes, then compare InfoBook use data by the candidate subclass with SpellBook one-byte precedence, FieldGuide NUL-string equality, or one-byte fallback"
     },
     {
-      "name": "sub_4E7EC0",
+      "name": "inventoryContainsEquivalentItem_4E7EC0",
       "address": "0x004E7EC0",
       "size": 65,
       "sha256": "7d9f4d976689311d0c6278e2411b2b4898f6be6e4050b943e59dcafa453405da",
@@ -17388,56 +17388,56 @@
       "purpose": "request the player-list head before touching the object, load PlayerInd before PlayerUnit, use the IA-32-masked bit, then preserve the exact nil-unit and hostile-transition Field36/Field35 read-write order before loading the live successor"
     },
     {
-      "name": "sub_4E80C0",
+      "name": "clearPlayerFriendListState_4E80C0",
       "address": "0x004E80C0",
       "size": 66,
       "sha256": "8fbe5afc098d888d4566d688891a598b00b82608fa0397d435e28e21a4377e9a",
       "purpose": "form an IA-32-masked player bit, request the object-list head, then cache Field36 before Field35 and store both cleared masks before loading each live object successor"
     },
     {
-      "name": "sub_4E8110",
+      "name": "rebuildPlayerFriendListState_4E8110",
       "address": "0x004E8110",
       "size": 181,
       "sha256": "085ac2a41d2a3d6ab8d4f259ba58dff0de64ce9385d6d3505e3604f8a7f8ed7a",
       "purpose": "clear one IA-32-masked player bit from every object, then recompute eligible unit masks from the live player unit and an exact-one hostility result while preserving conditional reloads and the live object successor"
     },
     {
-      "name": "sub_4E81D0",
+      "name": "clearPixieTarget_4E81D0",
       "address": "0x004E81D0",
       "size": 59,
       "sha256": "0c5af72060879c5d2696c21ccb81ee7558304283486ef8b21888816cf5f7db84",
       "purpose": "load and conditionally populate the Pixie type cache before the object null check, compare the zero-extended 16-bit type against the full cache, then clear the matching update-data target"
     },
     {
-      "name": "sub_4E8210",
+      "name": "chooseQuestJoinSpawn_4E8210",
       "address": "0x004E8210",
       "size": 115,
       "sha256": "a46b560bc0a12e211e1c8f5dec5cbae5972cb902da795d965f29f77090de74ad",
       "purpose": "scan live player units for the SoulGate with the strictly greatest unsigned last-used frame, store it on the joining player, then search a reachable point at exact radius 60 from the gate's live position"
     },
     {
-      "name": "sub_4E8290",
+      "name": "publishGameBallStatus_4E8290",
       "address": "0x004E8290",
       "size": 36,
       "sha256": "c9f23b46b80d950d9f13fcc5eddb9ede2b0bcc8dca47fda0345774e76ccb741d",
       "purpose": "store the narrowed GameBall state byte and 16-bit net code around an untouched record byte, broadcast the exact pair to recipient 255, and forward the downstream 32-bit result"
     },
     {
-      "name": "sub_4E82C0",
+      "name": "publishTeamFlagStatus_4E82C0",
       "address": "0x004E82C0",
       "size": 75,
       "sha256": "9e54b3df57161f23e269c0716b9ecd73d6397b03fdd2db768ef28679e10caa73",
       "purpose": "index the six-byte team flag record by the low team-ID byte, store team/flag/status/carrier fields around an untouched byte in original order, broadcast the exact tuple to recipient 255, and forward the downstream 32-bit result"
     },
     {
-      "name": "sub_4E8310",
+      "name": "gameBallStatusRecord_4E8310",
       "address": "0x004E8310",
       "size": 6,
       "sha256": "406c3fa2e92b47aa7f7cc58675285802219445614f04ba60abf8c51d18125ce8",
       "purpose": "return the exact address of the four-byte GameBall status record without reading or modifying the record"
     },
     {
-      "name": "sub_4E8320",
+      "name": "teamFlagStatusRecord_4E8320",
       "address": "0x004E8320",
       "size": 20,
       "sha256": "54e2bdf37365548750263c36f9b7b14130cf97f63fcc0f221d10a51af9f43cd4",
@@ -17451,7 +17451,7 @@
       "purpose": "test the low Door class byte, compare DoorUpdate tile X then Y against the callback point, clear the lock code, and conditionally synchronize in any nonzero Quest mode"
     },
     {
-      "name": "sub_4E8390",
+      "name": "syncQuestDoorUnlock_4E8390",
       "address": "0x004E8390",
       "size": 29,
       "sha256": "ac7daafe9abb04d946be5d373eb53a01797bfdf9627aab016a5d928a4c596d82",
@@ -17479,7 +17479,7 @@
       "purpose": "while Berserk is active, gate Player impacts by live class, health, mass, flags, and door state; apply bounce, damage, stun, wall damage, pain, and movement in original order; then independently transfer Death enchant to an eligible live Player"
     },
     {
-      "name": "sub_4E86E0",
+      "name": "applyBerserkCollisionBounce_4E86E0",
       "address": "0x004E86E0",
       "size": 187,
       "sha256": "3b89e9a1e6b6894e30270c1eda7f4ecc9ba37ad1af2aba12b1739e3b8d9d2a3c",
@@ -17549,14 +17549,14 @@
       "purpose": "return the untouched unit pointer on nil, Monster, age, and stationary-Player guards, otherwise forward the inventory placement result while preserving the cached class byte and unsigned frame/FPS gates"
     },
     {
-      "name": "sub_4E8E50",
+      "name": "questTransitionMapBuffer_4E8E50",
       "address": "0x004E8E50",
       "size": 6,
       "sha256": "d75edc818d571e3c30b0c9f9ae507caa42483c7073306a128096babf8d10fd33",
       "purpose": "return the exact 0x007531F8 Quest next-map name buffer pointer without reading the buffer, so all three map-load consumers observe the live name written by Exit collision"
     },
     {
-      "name": "sub_4E8E60",
+      "name": "updateQuestExitCountdown_4E8E60",
       "address": "0x004E8E60",
       "size": 247,
       "sha256": "c8a654d54726bcb0f76b3995549190392b159d2887663ce0453068e7e1f2b863",
@@ -17570,7 +17570,7 @@
       "purpose": "require every active Quest player to occupy a warp gate and at least one to reach the unsigned next-stage threshold, while preserving dedicated-host index 31 filtering, repeated Player loads, live traversal, and immediate missing-gate failure"
     },
     {
-      "name": "sub_4E9010",
+      "name": "questAllPlayersExited_4E9010",
       "address": "0x004E9010",
       "size": 124,
       "sha256": "84370dc53bbf3f57be4d430fe759c2cd671e04e84656daf28f5c5655c06ab56f",
@@ -17633,7 +17633,7 @@
       "purpose": "call the shared glyph eligibility helper with source and target, then invoke the existing trap-detonation routine with the same two pointers only when the helper returns nonzero, while leaving the zero-byte collision argument unread"
     },
     {
-      "name": "sub_4E9A30",
+      "name": "glyphCollideAllowed_4E9A30",
       "address": "0x004E9A30",
       "size": 143,
       "sha256": "182bfeade79a1f4f793fb32804ffa8a10c25e2d8961b3e0cbcc8115942317c9a",
@@ -17696,7 +17696,7 @@
       "purpose": "cache the eight-byte collide-data pointer before either branch, damage a target through damage-before-parent and the live Damage callback with whole-int32 deletion, or use the inline ordered strict-positive x87 normal-product swap before Y-then-live-X map-grid damage without deletion"
     },
     {
-      "name": "sub_4EA2C0",
+      "name": "claimObjectOnPlayerCollision_4EA2C0",
       "address": "0x004EA2C0",
       "size": 54,
       "sha256": "40585b6d3beea4ecbc32ca0cf72f769af11c4f11c202c2c21ac2cb01d5307b78",
@@ -17717,7 +17717,7 @@
       "purpose": "reject a nil target before touching the source, then emit audio, delete the source, resolve its parent, invoke the target's live Damage callback, and on whole-int32 success independently reload class around wrapping FPS-based Slow enchantment and Player messaging"
     },
     {
-      "name": "sub_4EA400",
+      "name": "dispatchTeamFlagCollision_4EA400",
       "address": "0x004EA400",
       "size": 136,
       "sha256": "43742ea855bf8943bab7a5fd29057d0edae19706d03d158543be778b1f180a60",
@@ -17759,7 +17759,7 @@
       "purpose": "the exact eleven alignment bytes separating the CTF pickup handler from its buff-purge helper"
     },
     {
-      "name": "sub_4EA7A0",
+      "name": "purgeFlagPickupEnchantments_4EA7A0",
       "address": "0x004EA7A0",
       "size": 81,
       "sha256": "2d47feb39ed1a03ba8025eb428873361fa21b6a2c12c20edc225ee7a9ea5c9fd",
@@ -17773,7 +17773,7 @@
       "purpose": "the exact fifteen alignment bytes separating the buff-purge helper from the FlagBall pickup handler"
     },
     {
-      "name": "sub_4EA800",
+      "name": "handleFlagBallGoalCollision_4EA800",
       "address": "0x004EA800",
       "size": 660,
       "sha256": "960148ba13822439f3b08c6d1f52e38d1cec18015f1fa23fe67959aa7e0db1a2",
@@ -17787,14 +17787,14 @@
       "purpose": "the exact twelve alignment bytes following the FlagBall pickup handler"
     },
     {
-      "name": "sub_4EAAA0",
+      "name": "playBarrelCollisionSound_4EAAA0",
       "address": "0x004EAAA0",
       "size": 48,
       "sha256": "abeb1ca133cbb28b43d1220b6b4f1b0c8cb900f8e97abd7a75e32622373b4b0b",
       "purpose": "load the global frame before the source timestamp, compare it unsigned and strictly above timestamp plus three with uint32 wrapping, then store the cached frame before emitting source audio 281 while leaving target and collision unread"
     },
     {
-      "name": "sub_4EAAD0",
+      "name": "playPlayerCollisionSound_4EAAD0",
       "address": "0x004EAAD0",
       "size": 66,
       "sha256": "90e823fd60c6fef13644ef47601d88fc1c21f6b38b2bdb2573311ab297e09863",
@@ -17850,7 +17850,7 @@
       "purpose": "the exact nine NOP alignment bytes separating TrapDoorCollide from TeleportCollide"
     },
     {
-      "name": "sub_4EACA0",
+      "name": "teleportOnCollision_4EACA0",
       "address": "0x004EACA0",
       "size": 115,
       "sha256": "69ff70bc83e48a83890bb56e13173d5f830c005707409917ff528164b9a7567f",
@@ -17955,7 +17955,7 @@
       "purpose": "the exact eight NOP alignment bytes separating ChakramInMotionCollide from its retarget routine"
     },
     {
-      "name": "sub_4EB250",
+      "name": "retargetChakram_4EB250",
       "address": "0x004EB250",
       "size": 226,
       "sha256": "fd15aac42770c87c5d2258574880b246b45fa23c8aebd38123e001377b33dc05",
@@ -17969,7 +17969,7 @@
       "purpose": "the exact fourteen NOP alignment bytes separating the Chakram retarget driver from its enumeration callback"
     },
     {
-      "name": "sub_4EB340",
+      "name": "considerChakramRetargetCandidate_4EB340",
       "address": "0x004EB340",
       "size": 150,
       "sha256": "ea371adc63b267da6c237d549aa421e7b9dddf420a799ae3cba84154c670abf6",
@@ -17983,7 +17983,7 @@
       "purpose": "the exact ten NOP alignment bytes separating the Chakram retarget callback from random reflection"
     },
     {
-      "name": "sub_4EB3E0",
+      "name": "reflectChakramRandomly_4EB3E0",
       "address": "0x004EB3E0",
       "size": 173,
       "sha256": "6fb61440bd5384ada514f963ddbbb2ee08ade1e1c58dabe2571dab43f6760a4d",
@@ -18067,7 +18067,7 @@
       "purpose": "the exact three NOP alignment bytes separating PoisonGasTrapCollide from the function at 0x004EB9B0"
     },
     {
-      "name": "sub_4EB9B0",
+      "name": "recordGameBallCarrier_4EB9B0",
       "address": "0x004EB9B0",
       "size": 74,
       "sha256": "6e359380bc7bf6e9510632384cf39e62f7bfeacb4639f0e74376c750d76d0229",
@@ -18095,7 +18095,7 @@
       "purpose": "the exact one NOP alignment byte separating BallCollide from the function at 0x004EBB50"
     },
     {
-      "name": "sub_4EBB50",
+      "name": "pickUpCrownOnPlayerCollision_4EBB50",
       "address": "0x004EBB50",
       "size": 42,
       "sha256": "11cd42831ae15b016d894f2832bb084171c4d9322b66da651f057eead7fb0161",
@@ -18151,7 +18151,7 @@
       "purpose": "the exact nine NOP alignment bytes separating MonsterGeneratorCollide from SoulGateCollide at 0x004EBE40"
     },
     {
-      "name": "sub_4EBE40",
+      "name": "handleSoulGateCollision_4EBE40",
       "address": "0x004EBE40",
       "size": 253,
       "sha256": "967a061802c0412af996647656b8b1a9950994b307a6fcff8667997641060a21",
@@ -18298,7 +18298,7 @@
       "purpose": "the exact ten NOP alignment bytes separating nox_xxx_findParentChainPlayer_4EC580 from sub_4EC5B0"
     },
     {
-      "name": "sub_4EC5B0",
+      "name": "resetItemRespawnRegistry_4EC5B0",
       "address": "0x004EC5B0",
       "size": 35,
       "sha256": "835b03c2ddd576eadc532d48bbf70c729e27dc669777b333a9a74ff41eb92ddc",
@@ -18326,7 +18326,7 @@
       "purpose": "the exact eleven NOP alignment bytes separating nox_xxx_respawnAdd_4EC5E0 from sub_4EC6A0"
     },
     {
-      "name": "sub_4EC6A0",
+      "name": "removeItemRespawnRecord_4EC6A0",
       "address": "0x004EC6A0",
       "size": 116,
       "sha256": "8b26e15a5c25e1c2a77548e4feae8c6b7c4b41b3763cf4a5a4c3d5dfb1964406",
@@ -18340,7 +18340,7 @@
       "purpose": "the exact twelve NOP alignment bytes separating sub_4EC6A0 from the respawn scheduler at 0x004EC720"
     },
     {
-      "name": "sub_4EC720",
+      "name": "updateItemRespawns_4EC720",
       "address": "0x004EC720",
       "size": 824,
       "sha256": "b05fb6989165edfe959b5b5d273aa00152d641114925684329b023310e6858a7",
@@ -18368,7 +18368,7 @@
       "purpose": "the exact thirteen NOP alignment bytes separating the respawn allocator from sub_4ECA90"
     },
     {
-      "name": "sub_4ECA90",
+      "name": "freeItemRespawnAllocator_4ECA90",
       "address": "0x004ECA90",
       "size": 13,
       "sha256": "96012896c735be1fc8fb3ce73fe71f947ec12b27bd5f7df643f980f6c06ee58b",
@@ -18382,14 +18382,14 @@
       "purpose": "the exact three NOP alignment bytes separating the respawn allocator free boundary from the next function at 0x004ECAA0"
     },
     {
-      "name": "sub_4ECAA0",
+      "name": "defaultTeamName_4ECAA0",
       "address": "0x004ECAA0",
       "size": 32,
       "sha256": "b8b4334d8965acf8820498e1d5b7e431b2658bac71f72570a263e0d3d30d6e18",
       "purpose": "read the argument's low byte as a signed char, replace only positive values above 16 with zero, sign-extend the selected index, load exactly one 32-bit cell from the default-team-name pointer table, and return it without dereferencing; negative indices deliberately address preceding data and index 16 selects the nil sentinel"
     },
     {
-      "name": "sub_4ECAC0",
+      "name": "findDefaultTeamIndex_4ECAC0",
       "address": "0x004ECAC0",
       "size": 95,
       "sha256": "916f74b6ac016eda562d8b1b40848f5d8e0f55a1838c0b97f850911d5b92a86c",
@@ -18403,7 +18403,7 @@
       "purpose": "the exact one NOP alignment byte separating the default-team-name index scan from the next function at 0x004ECB20"
     },
     {
-      "name": "sub_4ECB20",
+      "name": "teamMaterialName_4ECB20",
       "address": "0x004ECB20",
       "size": 61,
       "sha256": "d001c519978314fe79cdb51ed07d879bda8fd18cbda629947bae8dd29af5a96b",
@@ -18417,7 +18417,7 @@
       "purpose": "the exact three NOP alignment bytes separating the team-ID-to-material-name scan from the next function at 0x004ECB60"
     },
     {
-      "name": "sub_4ECB60",
+      "name": "findTeamMaterialIndex_4ECB60",
       "address": "0x004ECB60",
       "size": 101,
       "sha256": "3756902433104c9b31ffb9f42b519cde22306dea0ddbc2b9285a5e04535da607",
@@ -18431,7 +18431,7 @@
       "purpose": "the exact eleven NOP alignment bytes separating the material-name-to-team-ID scan from sub_4ECBD0"
     },
     {
-      "name": "sub_4ECBD0",
+      "name": "flagMaterialTeamIndex_4ECBD0",
       "address": "0x004ECBD0",
       "size": 35,
       "sha256": "5c6ce41a6216c61cda3176fc32ffafbae8397c54dfafa77e19b02da916296fe3",
@@ -18445,7 +18445,7 @@
       "purpose": "the exact thirteen NOP alignment bytes separating the Flag material wrapper from sub_4ECC00"
     },
     {
-      "name": "sub_4ECC00",
+      "name": "modifierMaterialTeamIndex_4ECC00",
       "address": "0x004ECC00",
       "size": 108,
       "sha256": "1d10e465523054be7c19db44f5709882791611cfe2da4c76be6f357613a8922c",
@@ -18459,7 +18459,7 @@
       "purpose": "the exact four NOP alignment bytes separating the modifier-name-to-team-ID scan from sub_4ECC70"
     },
     {
-      "name": "sub_4ECC70",
+      "name": "teamBaseMaterialIndex_4ECC70",
       "address": "0x004ECC70",
       "size": 63,
       "sha256": "82c8cb725b76106f6a17e891a116b7dee7ac72f83d160496de5d3211323f0a91",
@@ -18501,7 +18501,7 @@
       "purpose": "the exact four NOP alignment bytes separating the net-code cache lookup from the used/free-list prepend helper at 004ECDE0"
     },
     {
-      "name": "sub_4ECDE0",
+      "name": "prependNetCodeCacheEntry_4ECDE0",
       "address": "0x004ECDE0",
       "size": 38,
       "sha256": "c08382ad1de5581492aac579a79c05187e472220f10f657b56b5bc5d12d186b1",
@@ -18515,7 +18515,7 @@
       "purpose": "the exact ten NOP alignment bytes separating the used/free-list prepend helper from the list remove helper at 004ECE10"
     },
     {
-      "name": "sub_4ECE10",
+      "name": "unlinkNetCodeCacheEntry_4ECE10",
       "address": "0x004ECE10",
       "size": 51,
       "sha256": "912bf1c41a140cb32f61b64a975233e4533da79065a8256ffc94f80f85a2f15d",
@@ -18571,21 +18571,21 @@
       "purpose": "the exact ten NOP alignment bytes separating the free-entry pop helper from object ScriptID lookup at 004ECF10"
     },
     {
-      "name": "sub_4ECF10",
+      "name": "findObjectByScriptID_4ECF10",
       "address": "0x004ECF10",
       "size": 144,
       "sha256": "5eb2f3f10c41d3ca899d6f0463693a1a7f5ab1e1c7d25d0e7b6f223f7912b0d8",
       "purpose": "request the active-list head before caching the signed 32-bit ScriptID argument; search each live active object and its live inventory items, then live pending objects and live missile objects, reading the low flags byte before ScriptID and returning the exact first matching candidate without advancing its list"
     },
     {
-      "name": "sub_4ECFA0",
+      "name": "removeObjectFromNetCodeCache_4ECFA0",
       "address": "0x004ECFA0",
       "size": 64,
       "sha256": "30da81608207c56fff706a01aad893d46a44ddcb2a1f85d74047dab35aa84122",
       "purpose": "return the raw initialization flag before list access, otherwise load the object only for a nonempty used list, compare each cached object before following next, and on a hit remove and prepend the exact entry to the free list without clearing its object, returning the input object on a miss and the prepend result on a hit"
     },
     {
-      "name": "sub_4ECFE0",
+      "name": "clearObjectNetCodeCache_4ECFE0",
       "address": "0x004ECFE0",
       "size": 58,
       "sha256": "dd39e71c3d5366b5050118fe6c04e2fdeb779d16b4e213d118fa42e81be36930",
@@ -18613,7 +18613,7 @@
       "purpose": "the exact six NOP alignment bytes separating object Extent lookup from the next function at 004ED050"
     },
     {
-      "name": "sub_4ED050",
+      "name": "dropOwnedCrowns_4ED050",
       "address": "0x004ED050",
       "size": 103,
       "sha256": "60b288ea667a7c105afd0db36e630b069053180bf82033dd0459c6008d2a3917",
@@ -18627,7 +18627,7 @@
       "purpose": "the exact nine NOP alignment bytes separating owned Crown drop processing from the next function at 004ED0C0"
     },
     {
-      "name": "sub_4ED0C0",
+      "name": "detachInventoryItem_4ED0C0",
       "address": "0x004ED0C0",
       "size": 456,
       "sha256": "cad1bfba9c57f2d040f9b127645477f8aa7aceb2bed023cf6d4898f5886524f8",
@@ -18753,7 +18753,7 @@
       "purpose": "the exact thirteen NOP alignment bytes separating force-drop from its random reachable-point dependency at 004ED970"
     },
     {
-      "name": "sub_4ED970",
+      "name": "randomReachablePointAround_4ED970",
       "address": "0x004ED970",
       "size": 205,
       "sha256": "565cd3f3cc16f151c1fc05ca3b68d2fe4fa2526f7d6645c6224292db2cb8b168",
@@ -18809,7 +18809,7 @@
       "purpose": "the exact eleven NOP alignment bytes separating the item drop predicate from the function at 004EDD00"
     },
     {
-      "name": "sub_4EDD00",
+      "name": "respawnInventoryItemsByClass_4EDD00",
       "address": "0x004EDD00",
       "size": 111,
       "sha256": "01790d3a4b089fda2a7311b99106f7ac9b19b9468a911574ae39f8e27b6ae81c",
@@ -18823,7 +18823,7 @@
       "purpose": "the exact one NOP alignment byte separating class-selected inventory respawn from the player flag-class inventory drop at 004EDD70"
     },
     {
-      "name": "sub_4EDD70",
+      "name": "dropCarriedFlags_4EDD70",
       "address": "0x004EDD70",
       "size": 109,
       "sha256": "5990c3d872f708ad7c1b7d7e0d12b6e22b3154799c0a23a556dc5f84a73af39f",
@@ -18879,7 +18879,7 @@
       "purpose": "the exact eleven NOP alignment bytes separating the chest inventory-drop routine from its shape-extent helper at 004EE2A0"
     },
     {
-      "name": "sub_4EE2A0",
+      "name": "chestShapeExtent_4EE2A0",
       "address": "0x004EE2A0",
       "size": 79,
       "sha256": "6b3ada732f00dc9e77b3cf94b2302e90cb3aa11caeea116ef425823c18c2cc96",
@@ -18949,7 +18949,7 @@
       "purpose": "the exact eight NOP alignment bytes separating unused health-link removal at 004EE3E0 from the global health-link head getter at 004EE430"
     },
     {
-      "name": "sub_4EE430",
+      "name": "healthLinksHead_4EE430",
       "address": "0x004EE430",
       "size": 6,
       "sha256": "0ee05f33f0059d24b8957734e893a04241c9d4ed99e7515285ae972f9ce01230",
@@ -18963,7 +18963,7 @@
       "purpose": "the exact ten NOP alignment bytes separating the health-link head getter at 004EE430 from the next-link getter at 004EE440"
     },
     {
-      "name": "sub_4EE440",
+      "name": "healthLinksNext_4EE440",
       "address": "0x004EE440",
       "size": 21,
       "sha256": "4716b3f4ce71c54d3031f90f4dddc3791a9b991e3be91e2fd5eaaeb2350f0321",
@@ -19222,7 +19222,7 @@
       "purpose": "the exact five NOP bytes separating mana refresh at 004EECF0 from the fixed RNG seed wrapper at 004EED30"
     },
     {
-      "name": "sub_4EED30",
+      "name": "seedLegacyRandom_4EED30",
       "address": "0x004EED30",
       "size": 12,
       "sha256": "7fe22ba29961795552eb52bfb88855d0bec158a024b97c4b7176e622e59bba3e",
@@ -19278,7 +19278,7 @@
       "purpose": "the exact four NOP bytes separating player-value initialization at 004EEDC0 from level synchronization at 004EF140"
     },
     {
-      "name": "sub_4EF140",
+      "name": "syncPlayerLevel_4EF140",
       "address": "0x004EF140",
       "size": 149,
       "sha256": "ebb2155d2fdc6afd0e37f1869691aeb75afc8cff58c57af674dcb0bfbb251f05",
@@ -19348,7 +19348,7 @@
       "purpose": "the exact six NOP alignment bytes separating direct experience grant at 004EF3A0 from sub_4EF410"
     },
     {
-      "name": "sub_4EF410",
+      "name": "setPlayerLevel_4EF410",
       "address": "0x004EF410",
       "size": 218,
       "sha256": "156df429bbcb1652f05dfa7358c249a4f390a45b85565bf961fcd9ee49ab1c8c",
@@ -19390,7 +19390,7 @@
       "purpose": "the exact seven NOP alignment bytes separating god-mode control at 004EF500 from the fixed RNG seed wrapper at 004EF560"
     },
     {
-      "name": "sub_4EF560",
+      "name": "seedLegacyRandom_4EF560",
       "address": "0x004EF560",
       "size": 12,
       "sha256": "6a01d5a4490970fea54927bd0bc0556747d3d7cb2d2c38988e061a47abba8a74",
@@ -19404,7 +19404,7 @@
       "purpose": "the exact four NOP bytes separating the fixed RNG seed wrapper at 004EF560 from the second fixed RNG seed wrapper at 004EF570"
     },
     {
-      "name": "sub_4EF570",
+      "name": "seedLegacyRandom_4EF570",
       "address": "0x004EF570",
       "size": 12,
       "sha256": "d06f44d3c32e2299d18f41e84cd3e9bd570b71b99bcabdc97d7641841ef935a0",
@@ -19432,7 +19432,7 @@
       "purpose": "the exact thirteen NOP bytes separating respawn weapon-flag detection at 004EF580 from player respawn-state reset at 004EF660"
     },
     {
-      "name": "sub_4EF660",
+      "name": "resetPlayerRespawnState_4EF660",
       "address": "0x004EF660",
       "size": 134,
       "sha256": "c8262ef5535ad24a67e3ca4aeeec825c640ff10fe1f379ad0e38a86dc8aa9a8d",
@@ -19446,7 +19446,7 @@
       "purpose": "the exact ten NOP bytes separating player respawn-state reset at 004EF660 from Glyph inventory counting at 004EF6F0"
     },
     {
-      "name": "sub_4EF6F0",
+      "name": "countGlyphsInInventory_4EF6F0",
       "address": "0x004EF6F0",
       "size": 81,
       "sha256": "8521ec57afe3bd45c81e74815844a1f3ec58062597dd2b67cfca05b4637f7ef3",

@@ -95,28 +95,32 @@
       "address": "0x00409AD0",
       "size": 6,
       "sha256": "221fa4cef19b5dd24a1a9c89e7301afa1816e34ce1a180dcfb2fa04453c30939",
-      "purpose": "Returns the protocol version word used for a client connection."
+      "purpose": "Returns the protocol version word used for a client connection.",
+      "direct_call_site": "0x00435C90"
     },
     {
       "name": "SetClientProtocolVersion_409AE0",
       "address": "0x00409AE0",
       "size": 30,
       "sha256": "92a4a0161b6af00fac7995470203436d30f9f1d803b5bbe8006e3bd23b300566",
-      "purpose": "Sets the client protocol version and marks the server settings dirty when it changes."
+      "purpose": "Sets the client protocol version and marks the server settings dirty when it changes.",
+      "direct_call_site": "0x00435BEF"
     },
     {
       "name": "CurrentMapCRC_409B00",
       "address": "0x00409B00",
       "size": 6,
       "sha256": "5a9907f5eb2b6207e83b617eea1f8bde501e6a772e17b576c27421ef3b9c369f",
-      "purpose": "Returns the stored CRC of the active map."
+      "purpose": "Returns the stored CRC of the active map.",
+      "direct_call_site": "0x0043DEEF"
     },
     {
       "name": "SetCurrentMapCRC_409B10",
       "address": "0x00409B10",
       "size": 20,
       "sha256": "7844140bb878d1b381831b739b5a3814a47a4a2be0b1edbea207451dbc2f5e5b",
-      "purpose": "Stores the current map CRC if it has changed."
+      "purpose": "Stores the current map CRC if it has changed.",
+      "direct_call_site": "0x00491A33"
     },
     {
       "name": "currentMapFilename_409B30",
@@ -186,7 +190,8 @@
       "address": "0x00409E60",
       "size": 6,
       "sha256": "e5d99a896f24d16d97510add9a48a4419d878f9ca21715a5708449c81de09b76",
-      "purpose": "Returns the full server rule flags word."
+      "purpose": "Returns the full server rule flags word.",
+      "direct_call_site": "0x0043366C"
     },
     {
       "name": "EnableServerRuleFlags_409E70",
@@ -221,35 +226,40 @@
       "address": "0x00409F80",
       "size": 30,
       "sha256": "889de392fd2a46296865fb9477ff969a4f7c3cf383de708dbee939e54fe58d0d",
-      "purpose": "Stores the player limit and marks the server settings dirty when the limit changes."
+      "purpose": "Stores the player limit and marks the server settings dirty when the limit changes.",
+      "direct_call_site": "0x004014CC"
     },
     {
       "name": "ServerPlayerLimit_409FA0",
       "address": "0x00409FA0",
       "size": 6,
       "sha256": "fa0ecade6baea6613ecdb01944827eaf6ed148e524bbc1080101f45a524a4611",
-      "purpose": "Returns the player limit word."
+      "purpose": "Returns the player limit word.",
+      "direct_call_site": "0x0041620C"
     },
     {
       "name": "SetGameModeScoreLimit_409FB0",
       "address": "0x00409FB0",
       "size": 110,
       "sha256": "82753d7ddbefb45b90bb62b1633b0166758447224a519179f18cd4cb38d6c1a9",
-      "purpose": "Updates a mode's score limit with the original 999 cap and reports the change."
+      "purpose": "Updates a mode's score limit with the original 999 cap and reports the change.",
+      "direct_call_site": "0x00432D51"
     },
     {
       "name": "GameModeScoreLimit_40A020",
       "address": "0x0040A020",
       "size": 22,
       "sha256": "963b95020321883be19bfe1243e902cf85f45c65891928f95377e3e129ec7f0b",
-      "purpose": "Returns the signed score limit for the selected mode."
+      "purpose": "Returns the signed score limit for the selected mode.",
+      "direct_call_site": "0x004162B9"
     },
     {
       "name": "SetGameModeTimeLimitMinutes_40A040",
       "address": "0x0040A040",
       "size": 308,
       "sha256": "3c059dc1be8a82cbbe17455db0ec39f227973672a553b0e012918cc08a230b23",
-      "purpose": "Updates a mode's time limit and deadline with the original sudden-death and forced-countdown guards."
+      "purpose": "Updates a mode's time limit and deadline with the original sudden-death and forced-countdown guards.",
+      "direct_call_site": "0x00432DC1"
     },
     {
       "name": "GameModeTimeLimitMinutes_40A180",
@@ -263,7 +273,8 @@
       "address": "0x0040A1A0",
       "size": 68,
       "sha256": "1559a221503010fbab65ef656f71a228391aaeeec7468c79371ed9f04c322006",
-      "purpose": "Tests whether an enabled match timer with a configured limit or countdown override has passed its deadline."
+      "purpose": "Tests whether an enabled match timer with a configured limit or countdown override has passed its deadline.",
+      "direct_call_site": "0x005096F3"
     },
     {
       "name": "SetMatchTimerEnabled_40A1F0",
@@ -298,14 +309,16 @@
       "address": "0x0040A2A0",
       "size": 82,
       "sha256": "b54e1e109ee95a74e3837c9147c0a6e4be5f0b189cb938cd788327dbce1dc58c",
-      "purpose": "Sets the deadline from a duration in seconds, enables the timer, and announces the optional notice before enabling the override."
+      "purpose": "Sets the deadline from a duration in seconds, enables the timer, and announces the optional notice before enabling the override.",
+      "direct_call_site": "0x004D2F2A"
     },
     {
       "name": "MatchCountdownOverrideActive_40A300",
       "address": "0x0040A300",
       "size": 6,
       "sha256": "db36a1fb62aa81f3e0c7ee396f4c558bd18afe90e8b06ecd3d62dfe4e76ad093",
-      "purpose": "Returns the raw match countdown override word."
+      "purpose": "Returns the raw match countdown override word.",
+      "direct_call_site": "0x0046FC6B"
     },
     {
       "name": "SetMatchTimerDeadlineFromRemainingMillis_40A310",
@@ -319,35 +332,40 @@
       "address": "0x0040A340",
       "size": 10,
       "sha256": "8525a7c4679703816ec2a531b91635554304d044f2ba7f2ea8ddacc807fc5939",
-      "purpose": "Stores the frame associated with the last game settings update."
+      "purpose": "Stores the frame associated with the last game settings update.",
+      "direct_call_site": "0x0040A382"
     },
     {
       "name": "LastGameSettingsFrame_40A350",
       "address": "0x0040A350",
       "size": 6,
       "sha256": "b4f869e1d3c6b5a1e7df913e6b0a51341d7d17fac03466c920065974bebd92e0",
-      "purpose": "Returns the frame associated with the last game settings update."
+      "purpose": "Returns the frame associated with the last game settings update.",
+      "direct_call_site": "0x0048F2A4"
     },
     {
       "name": "SetMapAnnouncementFrame_40A360",
       "address": "0x0040A360",
       "size": 10,
       "sha256": "f7b51d593aeffec0376aa7a0d0d9dacbadd42938d78f83bdb1167049969828c0",
-      "purpose": "Stores the server frame carried in the map announcement."
+      "purpose": "Stores the server frame carried in the map announcement.",
+      "direct_call_site": "0x0040A389"
     },
     {
       "name": "MapAnnouncementFrame_40A370",
       "address": "0x0040A370",
       "size": 6,
       "sha256": "2e892e70b1f0f5c792b7e2559c6660f4dd6d1fc190991a2a92de688cd3a572a6",
-      "purpose": "Returns the server frame used by the join path after the map announcement."
+      "purpose": "Returns the server frame used by the join path after the map announcement.",
+      "direct_call_site": "0x0043D02D"
     },
     {
       "name": "ResetLocalGameSettings_40A380",
       "address": "0x0040A380",
       "size": 55,
       "sha256": "d51cbfe49eb1775545d245330120892d21d04fe94a8a2f7dbd0823716153c6f4",
-      "purpose": "Clears the settings and announcement frames, resets the map filename and flags, and marks the settings dirty."
+      "purpose": "Clears the settings and announcement frames, resets the map filename and flags, and marks the settings dirty.",
+      "direct_call_site": "0x004371FB"
     },
     {
       "name": "SetDefaultServerPort_40A3C0",
@@ -361,42 +379,48 @@
       "address": "0x0040A410",
       "size": 10,
       "sha256": "c6ffbc7396717c701378e3f36e9b60a17a560788f956e6e46b1e97f42dfb6816",
-      "purpose": "Stores the client network port word."
+      "purpose": "Stores the client network port word.",
+      "direct_call_site": "0x00401457"
     },
     {
       "name": "ClientNetworkPort_40A420",
       "address": "0x0040A420",
       "size": 6,
       "sha256": "7f8b06471ce188e002f622e6d594b15a9197d3ddcb046625b48ce72301d22686",
-      "purpose": "Returns the client network port word."
+      "purpose": "Returns the client network port word.",
+      "direct_call_site": "0x00554898"
     },
     {
       "name": "ServerNetworkPort_40A430",
       "address": "0x0040A430",
       "size": 15,
       "sha256": "045395f7a3c8cee51e54395f812270bd9fbeaebe67d723ab8bcc1713b3a0a355",
-      "purpose": "Returns the server network port with the configured default as the fallback for zero."
+      "purpose": "Returns the server network port with the configured default as the fallback for zero.",
+      "direct_call_site": "0x00437931"
     },
     {
       "name": "SetServerName_40A440",
       "address": "0x0040A440",
       "size": 113,
       "sha256": "416fb456162430cbbb0fc94ba74ff66e36346037663cf1b38af13c7bfafb1367",
-      "purpose": "Copies the bounded server name and marks settings dirty when it changes or is cleared."
+      "purpose": "Copies the bounded server name and marks settings dirty when it changes or is cleared.",
+      "direct_call_site": "0x00432036"
     },
     {
       "name": "ServerNamePointer_40A4C0",
       "address": "0x0040A4C0",
       "size": 6,
       "sha256": "040731675c81fb92521aa23bdf709cc179fa9fc405dc56e55e4b334926088b99",
-      "purpose": "Returns the address of the stored server name."
+      "purpose": "Returns the address of the stored server name.",
+      "direct_call_site": "0x00416343"
     },
     {
       "name": "SetGameFlags_40A4D0",
       "address": "0x0040A4D0",
       "size": 101,
       "sha256": "f7b5156503ee129770677463d545a06e509070ec55774bdfbb818f6f0b47e6fa",
-      "purpose": "Sets missing game flags, updates the Chat-dependent GUI state, and announces host sudden death when requested."
+      "purpose": "Sets missing game flags, updates the Chat-dependent GUI state, and announces host sudden death when requested.",
+      "direct_call_site": "0x004010AB"
     },
     {
       "name": "unset_game_flags_40A540",
@@ -410,56 +434,64 @@
       "address": "0x0040A5B0",
       "size": 6,
       "sha256": "743ad9ae8246b39aaf5fd9fc3e694e98d03b4e2175fcdac5c9273b873cbc9cd6",
-      "purpose": "Returns the full active game flags word."
+      "purpose": "Returns the full active game flags word.",
+      "direct_call_site": "0x0040A1A0"
     },
     {
       "name": "SetAutoRespawnRule_40A5E0",
       "address": "0x0040A5E0",
       "size": 10,
       "sha256": "b33f3cab6a987edcf26924758a766f0b6557a62896638133d59e9e91fd946244",
-      "purpose": "Stores the server's raw automatic respawn setting."
+      "purpose": "Stores the server's raw automatic respawn setting.",
+      "direct_call_site": "0x004AD720"
     },
     {
       "name": "AutoRespawnRule_40A5F0",
       "address": "0x0040A5F0",
       "size": 28,
       "sha256": "fe042cec0ec2db59e9b0937c31a5c83c1990d158f5b9ca3363a95315685d5797",
-      "purpose": "Returns the automatic respawn setting with a zero result in Quest mode."
+      "purpose": "Returns the automatic respawn setting with a zero result in Quest mode.",
+      "direct_call_site": "0x004AD715"
     },
     {
       "name": "SetSysopPassword_40A610",
       "address": "0x0040A610",
       "size": 19,
       "sha256": "d61b25b143630d6a0ffc4a366ec0367dfa1317e18c2561d805e4ccf1a8bd5169",
-      "purpose": "Copies the terminated wide password into the legacy server settings buffer."
+      "purpose": "Copies the terminated wide password into the legacy server settings buffer.",
+      "direct_call_site": "0x0043250A"
     },
     {
       "name": "SysopPasswordPointer_40A630",
       "address": "0x0040A630",
       "size": 6,
       "sha256": "99812e1b93cda432b6e4dd71bddd941c8e97e57ab7233317839ef445e70bc142",
-      "purpose": "Returns the address of the stored wide server password."
+      "purpose": "Returns the address of the stored wide server password.",
+      "direct_call_site": "0x004334E2"
     },
     {
       "name": "MarkServerSettingsDirty_40A670",
       "address": "0x0040A670",
       "size": 11,
       "sha256": "41420eb87805f7380969bc45b2c8c061d9ba7d0c27082d73d782b5b07fb0eb1b",
-      "purpose": "Sets the server settings dirty word to one."
+      "purpose": "Sets the server settings dirty word to one.",
+      "direct_call_site": "0x004425C3"
     },
     {
       "name": "ServerSettingsDirty_40A680",
       "address": "0x0040A680",
       "size": 6,
       "sha256": "798d262612518c7caeecf5437f815ebf9db787a5f7cd5d0003b3fe5c33a5af9c",
-      "purpose": "Returns the raw server settings dirty word."
+      "purpose": "Returns the raw server settings dirty word.",
+      "direct_call_site": "0x0043E3D3"
     },
     {
       "name": "ClearServerSettingsDirty_40A690",
       "address": "0x0040A690",
       "size": 11,
       "sha256": "6b1375dc429b9f26b343f3df85debc867aabf618a28bac3825beb7df5271da93",
-      "purpose": "Clears the server settings dirty word."
+      "purpose": "Clears the server settings dirty word.",
+      "direct_call_site": "0x0043E3E1"
     },
     {
       "name": "SetLatencyCompensationReportPending_40A6A0",
@@ -515,14 +547,16 @@
       "address": "0x0040A830",
       "size": 109,
       "sha256": "8fed063101233a0e3b047eea82652b33f822ad8e44ba0b74f87d471aad64fdc8",
-      "purpose": "Counts team members linked to the player roster, excluding spectators and the dedicated host."
+      "purpose": "Counts team members linked to the player roster, excluding spectators and the dedicated host.",
+      "direct_call_site": "0x004D2ED5"
     },
     {
       "name": "HasMatchOpponents_40A8A0",
       "address": "0x0040A8A0",
       "size": 194,
       "sha256": "8b8ea1d334bcfa0ade4261237bf48453bf44192d413cc13b377a78bfd44a0da1",
-      "purpose": "Checks whether the current player or team rosters contain enough competitors, including eliminated players where applicable."
+      "purpose": "Checks whether the current player or team rosters contain enough competitors, including eliminated players where applicable.",
+      "direct_call_site": "0x0040A0CA"
     },
     {
       "name": "ResetSuddenDeath_40A970",
@@ -571,7 +605,8 @@
       "address": "0x0040AA50",
       "size": 6,
       "sha256": "8a8f43962d77331a449714d65bd92e4a0f944447cc5894c865d0e93bdad0eb58",
-      "purpose": "Returns the configured lifetime applied to the sudden-death health drain."
+      "purpose": "Returns the configured lifetime applied to the sudden-death health drain.",
+      "direct_call_site": "0x004F9E71"
     },
     {
       "name": "setMatchReentryAllowed_40AA60",
@@ -2332,6 +2367,366 @@
       "sha256": "33c5ecbe068b9f66825690f937a06d1bfb063c6ef94bb4d40d331732c89aa721",
       "purpose": "Converts the coordinate using the original x87 bias addition and mantissa extraction.",
       "direct_call_site": "0x00511261"
+    },
+    {
+      "name": "IsPlayerSaveLoading_419E60",
+      "address": "0x00419E60",
+      "size": 55,
+      "sha256": "490a075e7e8679ebd687503d3b699278378d8ed7c79cf425bbd5d1fe53b55898",
+      "purpose": "Checks the player status word that tracks character save loading.",
+      "direct_call_site": "0x004DA2E9"
+    },
+    {
+      "name": "AnyPlayerSaveLoading_419EA0",
+      "address": "0x00419EA0",
+      "size": 14,
+      "sha256": "fb2ac820861578eddbca638bf656b5861963e90900a2785f2dc951d0593c0ed4",
+      "purpose": "Reports whether any player slot has a save load pending.",
+      "direct_call_site": "0x004F6792"
+    },
+    {
+      "name": "SetCharacterSaveTransferPending_419EB0",
+      "address": "0x00419EB0",
+      "size": 42,
+      "sha256": "507f0d554e9d7be0cff8929d2b5b77a78195eb105556e7fa8e6e11adea54990f",
+      "purpose": "Sets or clears the character transfer bit for a player slot.",
+      "direct_call_site": "0x004DD106"
+    },
+    {
+      "name": "CharacterSaveTransferPending_419EE0",
+      "address": "0x00419EE0",
+      "size": 24,
+      "sha256": "3067908720002da7ed29e1573ce86b2ce80f9d1398a1d269f8b6337658fbeb2a",
+      "purpose": "Tests the character transfer bit of the supplied player slot.",
+      "direct_call_site": "0x0041CFA8"
+    },
+    {
+      "name": "PendingCharacterSaveTransfers_419F00",
+      "address": "0x00419F00",
+      "size": 14,
+      "sha256": "a86e4ff846a30138afd7f0a0c8466959c256639b036351dee89dfd1b375172de",
+      "purpose": "Reports whether the character transfer mask has any set bits.",
+      "direct_call_site": "0x004DCE09"
+    },
+    {
+      "name": "ReadPlayerSavePreview_41A000",
+      "address": "0x0041A000",
+      "size": 313,
+      "sha256": "baafe597cf6371082a3c3c48007a204c4746e9817ac8b607fb8c20890a7e5502",
+      "purpose": "Reads the character information section used to display a save preview.",
+      "direct_call_site": "0x0046CEF7"
+    },
+    {
+      "name": "SavePlayerServerData_41A140",
+      "address": "0x0041A140",
+      "size": 238,
+      "sha256": "d75f27925c22fea7160c7d28608cca9c23482c07ac6dfebb06c7a5681452ea44",
+      "purpose": "Validates the player and writes the server's character save sections.",
+      "direct_call_site": "0x004DCDB8"
+    },
+    {
+      "name": "AppendPlayerClientData_41A230",
+      "address": "0x0041A230",
+      "size": 176,
+      "sha256": "5c18daabbc767092d843a999d7329e91ce2fe9211ef40a408db73828e117a2d3",
+      "purpose": "Appends the local client sections and section terminator to an existing player save.",
+      "direct_call_site": "0x0041CA4E"
+    },
+    {
+      "name": "CountInventoryGridItems_41B3B0",
+      "address": "0x0041B3B0",
+      "size": 39,
+      "sha256": "baa2134bf5f1a2ed93f563e9044ed5bee44b929d5d4d65c1be293a90e653263c",
+      "purpose": "Adds the item counts of the original four-column, twenty-row inventory bag.",
+      "direct_call_site": "0x0041ADC7"
+    },
+    {
+      "name": "IncludeObjectInQuestInventorySave_41B3E0",
+      "address": "0x0041B3E0",
+      "size": 61,
+      "sha256": "a8eefb1e5b9266ebafc736fa79b5bf41709bd274232ff5e547f4a4a09b5cf7cb",
+      "purpose": "Filters the items to save in Quest inventory by excluding Glyph and objects of class mask 0x40.",
+      "direct_call_site": "0x0041AD8E"
+    },
+    {
+      "name": "SaveReceivedCharacter_41C8F0",
+      "address": "0x0041C8F0",
+      "size": 459,
+      "sha256": "78dbd19691a9dbeb455c9e0ee1f20740a74220ff2a799144828ab4b691c5e7b2",
+      "purpose": "Checks the remote character data size, writes the server sections and appends the recipient's client state.",
+      "direct_call_site": "0x0040AFE3"
+    },
+    {
+      "name": "CopyServerPlayerSaveWire_41CAC0",
+      "address": "0x0041CAC0",
+      "size": 312,
+      "sha256": "80295f1baaa51276268c98f8c85c46c8593c12c39a8645014c4dc4b4cf3e82da",
+      "purpose": "Copies the server save sections into a buffer for character transfer.",
+      "direct_call_site": "0x0041CC2C"
+    },
+    {
+      "name": "CountServerPlayerSaveWireBytes_41CC50",
+      "address": "0x0041CC50",
+      "size": 279,
+      "sha256": "8021a2803de6cc554e2c9fa3d7909a26b1926e823bf2b029f1eb9076c963c0d8",
+      "purpose": "Counts the bytes needed for the server save sections in a character transfer.",
+      "direct_call_site": "0x0041CC0D"
+    },
+    {
+      "name": "RequestPlayerSave_41CE00",
+      "address": "0x0041CE00",
+      "size": 44,
+      "sha256": "9ca444a16e2062a20eb57cfc6b6c33a597b8d6181c6d741a9cd76470c6f42076",
+      "purpose": "Queues the network request to save the local player.",
+      "direct_call_site": "0x004460FC"
+    },
+    {
+      "name": "WriteClientPlayerSave_41CEE0",
+      "address": "0x0041CEE0",
+      "size": 180,
+      "sha256": "b04c631ba7215c91c05ac4964dd1f5614fd48e04475f45654cd7ceb8c1aa34ec",
+      "purpose": "Writes the client save from the supplied metadata and selects preview-only or all client sections.",
+      "direct_call_site": "0x004A7A40"
+    },
+    {
+      "name": "ReadFirstSaveScriptObjectID_41D090",
+      "address": "0x0041D090",
+      "size": 124,
+      "sha256": "46add8575b2e050e744a7c4571ca4a62832fd850af6e0d2598a97f85fba0a858",
+      "purpose": "Scans save sections to read the first stored script object ID.",
+      "direct_call_site": "0x004DB8C2"
+    },
+    {
+      "name": "ReadSaveScriptObjectIDSection_41D110",
+      "address": "0x0041D110",
+      "size": 84,
+      "sha256": "7a750933a6aec3f9814f26193a654481fc55e4a05374c54ea8f3175265c374a2",
+      "purpose": "Reads the script object ID from the current save section.",
+      "direct_call_site": "0x0041D0F7"
+    },
+    {
+      "name": "SendQuestSaveAcknowledgement_41D170",
+      "address": "0x0041D170",
+      "size": 33,
+      "sha256": "14ea4bd59958921d5518da0e9e28baa486e8455735022eb8110bb19286b03313",
+      "purpose": "Queues the Quest character save acknowledgement to the host.",
+      "direct_call_site": "0x0040B00F"
+    },
+    {
+      "name": "SetQuestSaveTransferStatus_41D1A0",
+      "address": "0x0041D1A0",
+      "size": 10,
+      "sha256": "662ba2d9a8ff942b366a5bbd7cdfea87a44b02c9223d58436b8e6dd022514991",
+      "purpose": "Stores the current Quest save transfer status word.",
+      "direct_call_site": "0x00435CCE"
+    },
+    {
+      "name": "QuestSaveTransferStatus_41D1B0",
+      "address": "0x0041D1B0",
+      "size": 6,
+      "sha256": "d685187c49fbd9669f7853076c3402973a9863d4c2684ea238db4e60e330ae02",
+      "purpose": "Returns the current Quest save transfer status word.",
+      "direct_call_site": "0x0044E64F"
+    },
+    {
+      "name": "RequestWOLPlayerLadder_41D670",
+      "address": "0x0041D670",
+      "size": 71,
+      "sha256": "44dee1ab27eedca9acdb6f0df60d75f08eaf7f79077684282fbd03b74ffb964a",
+      "purpose": "Submits a ladder lookup for the named player to the Westwood service endpoint.",
+      "direct_call_site": "0x00491E32"
+    },
+    {
+      "name": "RequestWOLPlayerLadders_41D6C0",
+      "address": "0x0041D6C0",
+      "size": 811,
+      "sha256": "65549607831aa71f697ce6b038b00719bc7f2ec2c711e135fb59b968502eb649",
+      "purpose": "Builds and submits the ladder lookups for the active player roster.",
+      "direct_call_site": "0x00491A59"
+    },
+    {
+      "name": "ResetWOLStateQueue_41DA10",
+      "address": "0x0041DA10",
+      "size": 41,
+      "sha256": "40100abd34747135f0af768e33784f5a6979b9b514f934bc1f14d17f2598b5e2",
+      "purpose": "Clears the event queue and count for the specified Westwood state.",
+      "direct_call_site": "0x0041E34E"
+    },
+    {
+      "name": "EnqueueWOLStateEvent_41DA70",
+      "address": "0x0041DA70",
+      "size": 78,
+      "sha256": "ff91a955411ee9cb25e80242a1acc38232cd11d3b84a8a96bd7aa4416e83341f",
+      "purpose": "Appends an event to the specified state queue and triggers the original fallback if the queue cannot accept it.",
+      "direct_call_site": "0x0041EC98"
+    },
+    {
+      "name": "WOLState_41E2F0",
+      "address": "0x0041E2F0",
+      "size": 6,
+      "sha256": "59f5eb293a7c511910a8dbcfccd0bd831c6adccb126ed64e6bb9c231c3d041fa",
+      "purpose": "Returns the active Westwood state value.",
+      "direct_call_site": "0x0041EC86"
+    },
+    {
+      "name": "ChangeWOLState_41E300",
+      "address": "0x0041E300",
+      "size": 108,
+      "sha256": "6c499e8e08a1858cca45ef27b3575ac954b6f402207649b29a80cb6ef3f7733d",
+      "purpose": "Applies a Westwood state change, including event queue reset and the direct session reconnect path.",
+      "direct_call_site": "0x0041DAA7"
+    },
+    {
+      "name": "ClearWOLReconnect_41E370",
+      "address": "0x0041E370",
+      "size": 23,
+      "sha256": "4493ab2b4841146821f7dde20d0692740d3844c41914f7436009c40a718d3e0a",
+      "purpose": "Clears the scheduled reconnect flag, pending login flag and reconnect frame values.",
+      "direct_call_site": "0x0041E3B3"
+    },
+    {
+      "name": "AttemptWOLReconnect_41E390",
+      "address": "0x0041E390",
+      "size": 108,
+      "sha256": "8eff7e4ec4c8c81e4737852cae23cce369cd108a94df1c502b026e594a2091a6",
+      "purpose": "Checks reconnect expiry and begins the scheduled login attempt when one is due.",
+      "direct_call_site": "0x004D2DB8"
+    },
+    {
+      "name": "StartWOLReconnect_41E400",
+      "address": "0x0041E400",
+      "size": 106,
+      "sha256": "c22fa9402342dc7ae0d513a00089dc247fb1917ecfd3a7977c2ffa5e349239fb",
+      "purpose": "Initializes the Westwood reconnect schedule if a reconnect is not underway.",
+      "direct_call_site": "0x0041E336"
+    },
+    {
+      "name": "ScheduleWOLReconnectRetry_41E470",
+      "address": "0x0041E470",
+      "size": 55,
+      "sha256": "35522742b63d2dab320f14200e18030b56a2a748e7de7e4745dde6e3b9231432",
+      "purpose": "Clears the pending login state and computes the next reconnect attempt frame.",
+      "direct_call_site": "0x0041E32D"
+    },
+    {
+      "name": "SetWOLReconnectExpired_41E4B0",
+      "address": "0x0041E4B0",
+      "size": 10,
+      "sha256": "2f4847cfa3eec603ac8835d5895e6189e2b53e94324e09cc28ef4851ce82382a",
+      "purpose": "Stores the Westwood reconnect expiry word.",
+      "direct_call_site": "0x0041E3BA"
+    },
+    {
+      "name": "ClearWOLChannelEntries_41EC30",
+      "address": "0x0041EC30",
+      "size": 121,
+      "sha256": "5b12a49e3443bbf31e872c91d15e996320a5d60af3d94654f76394330f87cb0c",
+      "purpose": "Releases the cached channel entries and resets the channel list counters.",
+      "direct_call_site": "0x0043C1A9"
+    },
+    {
+      "name": "CompareWestwoodRosterMembers_41F460",
+      "address": "0x0041F460",
+      "size": 76,
+      "sha256": "cb8f819b86895022983dfcddd96eccf8b2d650842869ab358e6773e6f15170c2",
+      "purpose": "Orders channel operators first and compares account names without case distinctions.",
+      "direct_call_site": "0x0041F595"
+    },
+    {
+      "name": "ClearWOLGameRecords_41F4B0",
+      "address": "0x0041F4B0",
+      "size": 104,
+      "sha256": "6a878cdf127bfb2758fa45606b3dfae13c3ce55d944b1cfd85c0a80ed3bce619",
+      "purpose": "Releases the stored Westwood game records and resets the list cursor.",
+      "direct_call_site": "0x0043C1A4"
+    },
+    {
+      "name": "FindWOLGameListNode_41F790",
+      "address": "0x0041F790",
+      "size": 100,
+      "sha256": "3c6b46834b0d5003c7b39703d9a3dee66b6858bdfe11e43db75b79bce547ddb9",
+      "purpose": "Searches the Westwood game list by the game name and returns the matching node.",
+      "direct_call_site": "0x0041F805"
+    },
+    {
+      "name": "WOLGameRecordByName_41F800",
+      "address": "0x0041F800",
+      "size": 23,
+      "sha256": "9cb37f04df0188cd2ae7e156da033817031e0c5b529276d1c5a88f83cf21a439",
+      "purpose": "Returns the game record from the Westwood game list node matching the supplied name.",
+      "direct_call_site": "0x0041D656"
+    },
+    {
+      "name": "WOLLoginNamePointer_41FA40",
+      "address": "0x0041FA40",
+      "size": 6,
+      "sha256": "c7d9a4b4d9724cba7479320473986f1f6d3a72d64fbf098e8112be5d51b15fee",
+      "purpose": "Returns the address of the active Westwood login name.",
+      "direct_call_site": "0x00435B7B"
+    },
+    {
+      "name": "StoreWOLLoginName_41FA50",
+      "address": "0x0041FA50",
+      "size": 45,
+      "sha256": "89fbcbf628e5bd4c03eedffa8449586d90f422e40964736139f470313526655c",
+      "purpose": "Copies the supplied name into the active Westwood login buffer.",
+      "direct_call_site": "0x0041FE7D"
+    },
+    {
+      "name": "ReadWOLLoginRecordFields_41FBE0",
+      "address": "0x0041FBE0",
+      "size": 56,
+      "sha256": "c9fb7c67b18d6855dbb945f4810b346f17dbd79a106a7c06149e5f3b8fe49d17",
+      "purpose": "Returns pointers to the fields of the selected stored login record.",
+      "direct_call_site": "0x0041FDFF"
+    },
+    {
+      "name": "RestoreWOLSessionRecord_41FDE0",
+      "address": "0x0041FDE0",
+      "size": 254,
+      "sha256": "f06fb1e0757cd10597b48dc14d063b3ac1db36cc8732997e1b43b037ee8ba4ee",
+      "purpose": "Restores the selected login into the session and updates the official session flag.",
+      "direct_call_site": "0x0041E3E7"
+    },
+    {
+      "name": "WOLProductSKU_4200E0",
+      "address": "0x004200E0",
+      "size": 6,
+      "sha256": "e104caab84f30a06f0ca608dd24bfebedb726ded28d361713ac1c165920ec9f4",
+      "purpose": "Returns the original Westwood product SKU word.",
+      "direct_call_site": "0x0041D68F"
+    },
+    {
+      "name": "WOLLobbyProductID_420100",
+      "address": "0x00420100",
+      "size": 9,
+      "sha256": "c96362a4e5ef173d8138fc45f4de4dc27bb99a1949240b869709fe3346de733b",
+      "purpose": "Derives the lobby product identifier from the signed upper bits of the SKU.",
+      "direct_call_site": "0x0040C763"
+    },
+    {
+      "name": "WOLLadderServiceEndpoint_420230",
+      "address": "0x00420230",
+      "size": 291,
+      "sha256": "809e0b0e10a52e0d960d0a6bc267ad2f85126b8dfadb9cebf29439854e5881e6",
+      "purpose": "Finds the Westwood ladder service entry and reads the address and port.",
+      "direct_call_site": "0x0041D67D"
+    },
+    {
+      "name": "WOLGameResultsServiceEndpoint_420360",
+      "address": "0x00420360",
+      "size": 535,
+      "sha256": "dc49ae600b29e475e6d281b22f32113f571eca0580e8810d142690c3c1383c9d",
+      "purpose": "Finds the Westwood game results service entry and reads the address and port.",
+      "direct_call_site": "0x00428853"
+    },
+    {
+      "name": "WOLSessionRecord_4207E0",
+      "address": "0x004207E0",
+      "size": 6,
+      "sha256": "75dc7b4cebddac22bec5c1b06b2138db7ca079241bed0948da63a563a8f0f46d",
+      "purpose": "Returns the stored Westwood session record pointer.",
+      "direct_call_site": "0x0041FE11"
     },
     {
       "name": "AddMapPolygonVertexRemap_420C40",

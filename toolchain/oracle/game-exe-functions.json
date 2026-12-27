@@ -15652,11 +15652,18 @@
       "purpose": "Marks readiness, updates arrival protection and observer state, and publishes walls, Quest rank mode, and class stats."
     },
     {
-      "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DD19D",
+      "name": "MarkPlayerMapReadyCall_4DD19D",
       "address": "0x004DD19D",
       "size": 5,
       "sha256": "17dd2e3d868e664d8457d2023735248172f222145d0c34020dec1da6edf1cc19",
-      "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+      "purpose": "Call 004174F0 with the joining player's record and status bit 0x10 after successful map loading."
+    },
+    {
+      "name": "ApplyPlayerMapArrivalProtectionAndMarkFlags_4DD1C4",
+      "address": "0x004DD1C4",
+      "size": 93,
+      "sha256": "ab8dc6fd59c28c3a7e23df48e9514505e7e381d9ec76ff899f19ac7a63146264",
+      "purpose": "Replace the arrival invulnerability buff using the current FPS, then mark map flags for the recipient."
     },
     {
       "name": "nox_xxx_spellBuffOff_4FF5B0_call_4DD1D1",
@@ -15671,6 +15678,13 @@
       "size": 5,
       "sha256": "4e77c85b0ad95bc819e4806354b2aae5c1ff5e39e8f11caf937ab41f7cb2e7c2",
       "purpose": "the exact decoded direct rel32 call at 004DD1EA targeting buff application at 004FF380"
+    },
+    {
+      "name": "PublishMapStateAndResetQuestRank_4DD263",
+      "address": "0x004DD263",
+      "size": 42,
+      "sha256": "a431e5a96246209dc684c1ce0f6bb4ac0f3eb2c944733dd35c50553542394715",
+      "purpose": "Send the map's wall and door state, then check Quest mode and the live countdown override before sending the rank reset."
     },
     {
       "name": "nox_xxx_netReportPlayerStatus_417630_call_4DD7FD",

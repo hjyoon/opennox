@@ -282,7 +282,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 // extensions are sent after the original world-state notifications.
 func (s *Server) finishRemoteMapLoad_51C7BA(player *server.Player) {
 	s.Log.Info("player ready", "ind", player.Index(), "name", player.Name())
-	legacy.FinishPlayerMapLoad_4DD180(int32(player.Index()))
+	legacy.FinishPlayerMapLoadInServer_4DD180(s, int32(player.Index()))
 	s.SendIncomingExt(player.PlayerIndex())
 }
 

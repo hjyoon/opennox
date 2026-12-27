@@ -175,10 +175,10 @@ func (s *Server) SendWallAndDoorState_4DF1E0(recipient int) {
 		}
 	}
 	seedSecretWallRecipientState_4DF2A0(s.Walls.FirstSecret_410780(), recipient)
-	if legacy.HasActiveVote_5071C0() {
+	if s == noxServer && legacy.HasActiveVote_5071C0() {
 		s.SendVoteActive_507190(recipient, server.VoteIndicatorShown)
 	}
-	if !noxflags.HasGame(noxflags.GameModeQuest) {
+	if !legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
 		return
 	}
 	for door := s.Objs.First(); door != nil; door = door.Next() {

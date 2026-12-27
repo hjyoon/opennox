@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/client/seat"
 
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -99,6 +100,51 @@ func TestGameMovieStartupAdmission_4B035E(t *testing.T) {
 		if c.skipMoviePlaybackAtStart_4B035E() {
 			t.Errorf("released Shift key %v still skipped the movie", key)
 		}
+	}
+}
+
+func TestGameMovieStartupAdmissionFollowsActiveWindowMode_47FD8F(t *testing.T) {
+	flags, target := noxflags.GetEngine(), nox_video_renderTargetFlags
+	smallWindow := smallWindowMode_699178
+	t.Cleanup(func() {
+		noxflags.ResetEngine()
+		noxflags.SetEngine(flags)
+		nox_video_renderTargetFlags = target
+		smallWindowMode_699178 = smallWindow
+	})
+	noxflags.ResetEngine()
+	smallWindowMode_699178 = false
+
+	c := newWorldBackgroundTestClient(t)
+	screen := headless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = screen.Close() })
+	c.Seat = screen
+	var err error
+	c.Win, err = render.New(screen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.Win.Close)
+
+	nox_video_renderTargetFlags = 0x120 | videoTargetSkipMovies_974840
+	c.UpdateFullScreen(-1)
+	if c.skipMoviePlaybackAtStart_4B035E() {
+		t.Error("fullscreen skipped a movie using the previous windowed target flags")
+	}
+
+	nox_video_renderTargetFlags = 0x120
+	c.Win.ToggleWindowMode()
+	if !c.skipMoviePlaybackAtStart_4B035E() {
+		t.Error("windowed mode admitted a movie using the previous fullscreen target flags")
+	}
+
+	c.UpdateFullScreen(-2)
+	if c.skipMoviePlaybackAtStart_4B035E() {
+		t.Error("borderless fullscreen skipped the movie")
+	}
+	smallWindowMode_699178 = true
+	if !c.skipMoviePlaybackAtStart_4B035E() {
+		t.Error("small-window mode admitted the movie")
 	}
 }
 

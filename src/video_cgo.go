@@ -37,6 +37,8 @@ type videoBackBufferCopyMode uint8
 // GAME.EXE 004AD113 resets the DWORD, and 004AD292 and 004AD30F advance it.
 const backBufferCopyCounterOffset_973C10 = 0x973C10 - 0x973A20
 
+const videoTargetSkipMovies_974840 = 0x10
+
 const (
 	videoCopyLocked videoBackBufferCopyMode = iota
 	videoCopyDirect
@@ -293,7 +295,7 @@ func gameUpdateVideoMode(inMenu bool) error {
 
 func recreateBuffersAndTarget(sz image.Point) error {
 	noxClient.releaseFloorBuffer_430EC0()
-	if err := recreateRenderTarget(sz); err != nil {
+	if err := recreateRenderTarget_47FD70(sz); err != nil {
 		videoLog.Println("recreate render target:", err)
 		return err
 	}
@@ -304,11 +306,23 @@ func recreateBuffersAndTarget(sz image.Point) error {
 	return nil
 }
 
-func recreateRenderTarget(sz image.Point) error {
-	flags := uint(0)
-	flags |= 0x10
+// usesWindowedVideoTarget_47FD8F follows the original windowed and small-window
+// selection. SDL can switch modes without rebuilding the current render target.
+func (c *Client) usesWindowedVideoTarget_47FD8F() bool {
+	if c.Client != nil && c.Win != nil {
+		return !c.Win.IsFullScreen() || smallWindowMode_699178
+	}
+	return nox_video_renderTargetFlags&videoTargetSkipMovies_974840 != 0
+}
+
+func recreateRenderTarget_47FD70(sz image.Point) error {
+	c := noxClient
+	var flags int
+	if c.usesWindowedVideoTarget_47FD8F() {
+		flags |= videoTargetSkipMovies_974840
+	}
 	if smallWindowMode_699178 {
-		flags |= 0x18
+		flags |= 0x08
 	}
 	if !nox_enable_threads {
 		flags |= 0x100
@@ -316,13 +330,12 @@ func recreateRenderTarget(sz image.Point) error {
 	if memmap.Uint32(0x5D4594, 805864) != 0 {
 		flags |= 0x200
 	}
-	c := noxClient
 	legacy.SetDisplayModeCallback_48A210(legacy.DisplayModeCallback_47FCE0())
 
 	previousCursor := c.Nox_client_getCursorType()
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
-	if err := videoInit(videoCanvasSize(), int(flags)); err != nil {
+	if err := videoInit(videoCanvasSize(), flags); err != nil {
 		errorTitle := c.Strings().GetStringInFile("result:ERROR", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		drawWarning := c.Strings().GetStringInFile("gfxDdraw.c:DXWarning", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		// TODO: show OS modal message

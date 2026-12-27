@@ -47,8 +47,6 @@ func (c *Client) DrawGeneral(escapeOnly bool) error {
 	return nil
 }
 
-const videoTargetSkipMovies_974840 = 0x10
-
 // skipMoviePlaybackAtStart_4B035E samples the held Shift key before testing the playback modes.
 func (c *Client) skipMoviePlaybackAtStart_4B035E() bool {
 	var shiftHeld bool
@@ -60,7 +58,7 @@ func (c *Client) skipMoviePlaybackAtStart_4B035E() bool {
 		}
 	}
 	return noxflags.HasEngine(noxflags.EngineWindowed|noxflags.EngineNoRendering) ||
-		shiftHeld || nox_video_renderTargetFlags&videoTargetSkipMovies_974840 != 0
+		shiftHeld || c.usesWindowedVideoTarget_47FD8F()
 }
 
 // playQueuedMovies_4B04C6 visits each path in slot order and decrements the

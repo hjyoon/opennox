@@ -4857,6 +4857,14 @@
       "direct_call_site": "0x00431738"
     },
     {
+      "name": "RecreateClientVideoAndFloorBuffers_430BA0",
+      "address": "0x00430BA0",
+      "size": 10,
+      "sha256": "fb4f2936a714d647f8d826319c8bccb933b37de6e9cd5b2d41cb69611c03e2bf",
+      "purpose": "Releases the old floor buffer before transferring to the video and floor buffer initializer.",
+      "direct_call_site": "0x0043BF99"
+    },
+    {
       "name": "SetVideoMaxSize_430C30",
       "address": "0x00430C30",
       "size": 20,
@@ -4871,6 +4879,14 @@
       "sha256": "6ae5c415b01d0ac01c1900f4e517cb65482ccb9420b9c2a8ea6bd348030a4cfa",
       "purpose": "Writes the configured maximum UI width and height to the two caller-provided locations.",
       "direct_call_site": "0x00455A98"
+    },
+    {
+      "name": "InitializeClientVideoAndFloorBuffers_430C70",
+      "address": "0x00430C70",
+      "size": 78,
+      "sha256": "132a69c916a48d218b99b219bda590d120d8b2a5a7a254707f3ad08baebf1942",
+      "purpose": "Recreates the client render target, selects the floor pixel layout and allocates the floor buffer.",
+      "tail_jump_site": "0x00430BA5"
     },
     {
       "name": "FloorLightCoefficientMask_430D40",
@@ -8597,6 +8613,14 @@
       "sha256": "b110a185731372a195b63a57233b518bce90106bc2cb3affe3ce14cd4c24cf40",
       "purpose": "Records the selected video width, height and color depth for later application.",
       "direct_call_site": "0x004447F5"
+    },
+    {
+      "name": "ApplyMenuOrGameVideoMode_43BF10",
+      "address": "0x0043BF10",
+      "size": 197,
+      "sha256": "ae3643a3212aecb6b24476aa4f7cf427809a4435c168d179dc7f5e5db29838aa",
+      "purpose": "Selects the original menu or game dimensions and applies the video mode, palette and drawing bounds when the target changes.",
+      "direct_call_site": "0x0040156A"
     },
     {
       "name": "BeginClientMenuWait_43BFE0",
@@ -15959,6 +15983,14 @@
       "sha256": "202abc6583d14455c8f8095a37f9422072afd92db44b7a5e74ed9d538b0851d7",
       "purpose": "Unacquire the keyboard device and release the DirectInput interface.",
       "direct_call_site": "0x00430210"
+    },
+    {
+      "name": "RecreateClientRenderTarget_47FD70",
+      "address": "0x0047FD70",
+      "size": 370,
+      "sha256": "f6c782650035941774bf3bef6ed539a824329027d7757c74e534ab09d5073892",
+      "purpose": "Builds the target flags from fullscreen, small-window and engine settings, initializes the target and restores cursor and clip state.",
+      "direct_call_site": "0x00430C70"
     },
     {
       "name": "InitializeRGB565PixelConversion_47FEF0",

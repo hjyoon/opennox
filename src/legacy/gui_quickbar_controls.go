@@ -28,7 +28,7 @@ func setQuickbarTooltip(win *gui.Window, key string) {
 	win.DrawData().SetTooltipUTF16(GetClient().Cli().Strings(), quickbarLocalizedText(key))
 }
 
-func handleQuickbarBookButton(event uint32) int32 {
+func handleQuickbarBookButton_45F450(event uint32) int32 {
 	if event >= 5 {
 		if event <= 6 {
 			return 1
@@ -180,7 +180,7 @@ func drawQuickbarArrow_45F6F0(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func handleQuickbarTrapActivate(win *gui.Window, event, pos uint32) int32 {
+func handleQuickbarTrapActivate_45F7A0(win *gui.Window, event, pos uint32) int32 {
 	if win == nil {
 		return 0
 	}
@@ -287,7 +287,7 @@ func handleQuickbarTrapConstruct(win *gui.Window, event uint32) int32 {
 	return 0
 }
 
-func drawQuickbarTrapActivate(_ *gui.Window, _ *gui.WindowData) int {
+func advanceTrapQuickbarSlide_460000(_ *gui.Window, _ *gui.WindowData) int {
 	win := quickbarControlStorage.right
 	if win == nil {
 		return 0
@@ -331,7 +331,7 @@ func quickbarTrapPrev() {
 	playQuickbarSound(798, 100)
 }
 
-func quickbarBookTooltip() int32 {
+func copyQuickbarBookTooltip_45F3F0() int32 {
 	key := "OpenSpellbookTT"
 	if quickbarBookVisible() {
 		key = "CloseSpellbookTT"

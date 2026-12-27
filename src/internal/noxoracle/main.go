@@ -118,6 +118,9 @@ func run(args []string, stdout io.Writer) error {
 		if result.DirectCallEntries != 0 {
 			fmt.Fprintf(stdout, "verified %d distinct function starts by original direct calls\n", result.DirectCallEntries)
 		}
+		if result.TailJumpEntries != 0 {
+			fmt.Fprintf(stdout, "verified %d distinct function starts by original tail jumps\n", result.TailJumpEntries)
+		}
 		if result.CallbackTables != 0 {
 			fmt.Fprintf(stdout, "verified %d distinct callback starts in %d original registration tables\n", result.CallbackEntries, result.CallbackTables)
 		}

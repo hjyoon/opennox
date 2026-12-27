@@ -12903,6 +12903,17 @@
       "direct_call_site": "0x00460E6F"
     },
     {
+      "name": "DrawBlankQuickbarButton_45EF30",
+      "address": "0x0045EF30",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns success without painting and is installed as the draw callback for the book button and other blank quickbar controls.",
+      "window_callback_registration": {
+        "push_site": "0x0045E58F",
+        "call_site": "0x0045E595"
+      }
+    },
+    {
       "name": "SwapQuickbarSlots_45F300",
       "address": "0x0045F300",
       "size": 137,
@@ -12919,12 +12930,67 @@
       "direct_call_site": "0x0045F133"
     },
     {
+      "name": "CopyQuickbarBookTooltip_45F3F0",
+      "address": "0x0045F3F0",
+      "size": 83,
+      "sha256": "228b457be60044d87ad1d8100667df2748897171a2c8b475ca2ea8eae225bd3d",
+      "purpose": "Chooses the book button tooltip from the spellbook visibility state and copies the localized text into the cursor tooltip.",
+      "window_callback_registration": {
+        "push_site": "0x0045EA3B",
+        "call_site": "0x0045EA4B"
+      }
+    },
+    {
+      "name": "HandleQuickbarBookButton_45F450",
+      "address": "0x0045F450",
+      "size": 33,
+      "sha256": "1407442b9c6012c90561df193b5b3d610769d49fbbd4622e12b32c52e15ec797",
+      "purpose": "Processes the book button events and toggles the spellbook when the button is activated.",
+      "window_callback_registration": {
+        "push_site": "0x0045EA45",
+        "call_site": "0x0045EA4B"
+      }
+    },
+    {
       "name": "QuickbarTargetToggleSelected_45F500",
       "address": "0x0045F500",
       "size": 24,
       "sha256": "17b8b5d3432f51f5c2804484eedd10c3af3ecd00ddcf1ffe9368f6ddcb8a4794",
       "purpose": "Read the selected-state bit from the requested slot's targeting control.",
       "direct_call_site": "0x0045F4A9"
+    },
+    {
+      "name": "HandleQuickbarArrow_45F630",
+      "address": "0x0045F630",
+      "size": 170,
+      "sha256": "50f8940ae935838b0fa9ad420ace783a4bcfc28298b0fe80cb71174b08ba694f",
+      "purpose": "Dispatches quickbar spell and trap row controls and records the temporary highlight for the selected arrow.",
+      "window_callback_registration": {
+        "push_site": "0x0045E80D",
+        "call_site": "0x0045E813"
+      }
+    },
+    {
+      "name": "DrawQuickbarArrow_45F6F0",
+      "address": "0x0045F6F0",
+      "size": 173,
+      "sha256": "8d3a0128a31a9de02f55079b0ee61c9022bc65194ddccf2f0c38436a78971a7a",
+      "purpose": "Draws the arrow from its window draw data, advances its highlight countdown, and synchronizes the book button highlight.",
+      "window_callback_registration": {
+        "push_site": "0x0045E808",
+        "call_site": "0x0045E813"
+      }
+    },
+    {
+      "name": "HandleQuickbarTrapActivate_45F7A0",
+      "address": "0x0045F7A0",
+      "size": 236,
+      "sha256": "322a81ce7e26a5a41385ae3cd79cc0172a719c064ac2502b4730155c99278343",
+      "purpose": "Handles pointer events on the trap activation button, including target selection, input capture, and trap construction.",
+      "window_callback_registration": {
+        "push_site": "0x0045E3B5",
+        "call_site": "0x0045E3BB"
+      }
     },
     {
       "name": "QuickbarTrapNeedsTarget_45F890",
@@ -12952,6 +13018,17 @@
       "sha256": "8bfedc56ef9015e0fbbdfbff7bc25d933496f111998405b94ff14d28cdf21ac5",
       "purpose": "Update the quickbar interaction mode for the current input tick and refresh targeting icons when it changes.",
       "direct_call_site": "0x0045F8F0"
+    },
+    {
+      "name": "AdvanceTrapQuickbarSlide_460000",
+      "address": "0x00460000",
+      "size": 103,
+      "sha256": "2e26fd7df26a8ebc0a9bcf6010e472ddff899d02fcaed2555c7d36c05244d5ee",
+      "purpose": "Moves the trap activation window toward its target row and refreshes its controls when the off-screen transition completes.",
+      "window_callback_registration": {
+        "push_site": "0x0045E3B0",
+        "call_site": "0x0045E3BB"
+      }
     },
     {
       "name": "ConfigureQuickbarTrapControls_460070",
@@ -13078,7 +13155,8 @@
       "address": "0x004607D0",
       "size": 329,
       "sha256": "7db91439fbbea49bb194687a7b2469232070dfc5598cc72fae407d42cd0fc48f",
-      "purpose": "Checks the current quickbar and pause state, then expands the quickbar rows and updates their selected slots. Original quickbar dispatch tail jump at 0046092E."
+      "purpose": "Checks the current quickbar and pause state, then expands the quickbar rows and updates their selected slots.",
+      "tail_jump_site": "0x0046092E"
     },
     {
       "name": "ToggleExpandedQuickbar_460920",
@@ -60263,6 +60341,14 @@
       "size": 20,
       "sha256": "92ba67c79fd4419af53246261a68a60a038473501b446745f17762409f75e709",
       "purpose": "Original 00456161 indexed dispatch destinations bounded by the guard at 0045615B.",
+      "executable_section": true
+    },
+    {
+      "name": "quickbarArrowControlDispatch_45F6DC",
+      "address": "0x0045F6DC",
+      "size": 20,
+      "sha256": "81a1f8d367ee9dd94e134c7d90197e2cff77e740f363d03a19f6101aef50fb13",
+      "purpose": "Original control destinations of the jump at 0045F675 after the bound check at 0045F670.",
       "executable_section": true
     },
     {

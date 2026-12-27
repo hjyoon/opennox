@@ -60,6 +60,16 @@ func TestValidateCodeManifest(t *testing.T) {
 			want: "only valid for function records",
 		},
 		{
+			name: "noncanonical tail jump site",
+			edit: func(m *codeManifest) { m.Functions[0].TailJumpSite = "0x004e44e0" },
+			want: "invalid tail jump site",
+		},
+		{
+			name: "tail jump on a data record",
+			edit: func(m *codeManifest) { m.Data[0].TailJumpSite = "0x004E44E0" },
+			want: "tail_jump_site is only valid for function records",
+		},
+		{
 			name: "window callback on a data record",
 			edit: func(m *codeManifest) {
 				m.Data[0].WindowCallbackRegistration = &windowCallbackRegistration{"0x004E44E0", "0x004E44E6"}
@@ -255,13 +265,17 @@ func TestVerifyCallbackTableRequiresExactFunctionStarts(t *testing.T) {
 	}
 }
 
-func TestVerifyDirectCallRequiresDeclaredTarget(t *testing.T) {
+func TestVerifyDirectBranchRequiresDeclaredTarget(t *testing.T) {
 	const base = 0x00401000
 	code := []byte{
 		0xe8, 10, 0, 0, 0, // 00401000 -> 0040100F
 		0xe8, 0xf6, 0xff, 0xff, 0xff, // 00401005 -> 00401000
 		0xe8, 0, 0, 0, 0, // 0040100A -> 0040100F (following instruction)
 		0x90, 0, 0, 0, 0,
+		0xe9, 0xe7, 0xff, 0xff, 0xff, // 00401014 -> 00401000
+		0xe9, 5, 0, 0, 0, // 00401019 -> 00401023
+		0xe9, 0, 0, 0, 0, // 0040101E -> 00401023 (following instruction)
+		0xc3,
 	}
 	f := &pe.File{
 		OptionalHeader: &pe.OptionalHeader32{ImageBase: 0x00400000},
@@ -272,22 +286,30 @@ func TestVerifyDirectCallRequiresDeclaredTarget(t *testing.T) {
 			ReaderAt: bytes.NewReader(code),
 		}},
 	}
-	if err := verifyDirectCall(f, base, base+15); err != nil {
-		t.Fatalf("forward CALL: %v", err)
-	}
-	if err := verifyDirectCall(f, base+5, base); err != nil {
-		t.Fatalf("backward CALL: %v", err)
-	}
 	for _, tc := range []struct {
 		site, entry uint64
+		opcode      byte
+		mnemonic    string
 		want        string
 	}{
-		{base, base + 16, "direct CALL targets 0x0040100F, want 0x00401010"},
-		{base + 10, base + 15, "targets its following instruction"},
-		{base + 15, base, "direct CALL rel32 opcode"},
+		{base, base + 15, 0xe8, "CALL", ""},
+		{base + 5, base, 0xe8, "CALL", ""},
+		{base + 20, base, 0xe9, "JMP", ""},
+		{base + 25, base + 35, 0xe9, "JMP", ""},
+		{base, base + 16, 0xe8, "CALL", "direct CALL targets 0x0040100F, want 0x00401010"},
+		{base + 10, base + 15, 0xe8, "CALL", "targets its following instruction"},
+		{base + 15, base, 0xe8, "CALL", "direct CALL rel32 opcode"},
+		{base + 20, base + 1, 0xe9, "JMP", "direct JMP targets 0x00401000, want 0x00401001"},
+		{base, base + 15, 0xe9, "JMP", "direct JMP rel32 opcode"},
+		{base + 30, base + 35, 0xe9, "JMP", "targets its following instruction"},
 	} {
-		if err := verifyDirectCall(f, tc.site, tc.entry); err == nil || !strings.Contains(err.Error(), tc.want) {
-			t.Errorf("verifyDirectCall(%#x, %#x) = %v, want %q", tc.site, tc.entry, err, tc.want)
+		err := verifyDirectBranch(f, tc.site, tc.entry, tc.opcode, tc.mnemonic)
+		if tc.want == "" {
+			if err != nil {
+				t.Errorf("%s %#x -> %#x: %v", tc.mnemonic, tc.site, tc.entry, err)
+			}
+		} else if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s %#x -> %#x: %v, want %q", tc.mnemonic, tc.site, tc.entry, err, tc.want)
 		}
 	}
 }

@@ -22,7 +22,7 @@ func nox_client_buildTrap_45E040() {
 
 //export nox_xxx_quickbarButtonBook_45F3F0
 func nox_xxx_quickbarButtonBook_45F3F0() C.int {
-	return C.int(quickbarBookTooltip())
+	return C.int(copyQuickbarBookTooltip_45F3F0())
 }
 
 //export sub_45F480

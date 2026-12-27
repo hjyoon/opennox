@@ -302,6 +302,12 @@ class EntrySearch:
                         start == call.address + call.size or self.touches_data(call.address, call.address + call.size)):
                     raise ValueError(f"{record['name']} has an invalid declared call site")
                 self.add_entry(start, "direct_calls", int(site, 16))
+            if site := record.get("tail_jump_site"):
+                jump = self.instruction(int(site, 16))
+                if (jump is None or jump.bytes[0] != 0xE9 or immediate(jump) != start or
+                        start == jump.address + jump.size or self.touches_data(jump.address, jump.address + jump.size)):
+                    raise ValueError(f"{record['name']} has an invalid declared tail jump site")
+                self.add_entry(start, "tail_jumps", int(site, 16))
             if registration := record.get("window_callback_registration"):
                 if not self.verify_window_callback(start, registration):
                     raise ValueError(f"{record['name']} has an invalid declared window callback")

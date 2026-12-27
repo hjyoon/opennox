@@ -24,6 +24,7 @@ type codeRecord struct {
 	SHA256                      string                      `json:"sha256"`
 	Purpose                     string                      `json:"purpose"`
 	DirectCallSite              string                      `json:"direct_call_site,omitempty"`
+	TailJumpSite                string                      `json:"tail_jump_site,omitempty"`
 	WindowCallbackRegistration  *windowCallbackRegistration `json:"window_callback_registration,omitempty"`
 	ExecutableSection           bool                        `json:"executable_section,omitempty"`
 	CallbackTableStride         uint32                      `json:"callback_table_stride,omitempty"`
@@ -53,6 +54,7 @@ type codeVerification struct {
 	CodeRanges            int
 	DataRanges            int
 	DirectCallEntries     int
+	TailJumpEntries       int
 	CallbackTables        int
 	CallbackEntries       int
 	WindowCallbackEntries int
@@ -115,6 +117,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 
 	functionStarts := make(map[uint64]struct{}, len(m.Functions))
 	directCallStarts := make(map[uint64]struct{})
+	tailJumpStarts := make(map[uint64]struct{})
 	windowCallbackStarts := make(map[uint64]struct{})
 	for _, rec := range m.Functions {
 		va, _ := parseCodeAddress(rec.Address)
@@ -128,10 +131,17 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		}
 		if rec.DirectCallSite != "" {
 			site, _ := parseCodeAddress(rec.DirectCallSite)
-			if err := verifyDirectCall(f, site, va); err != nil {
+			if err := verifyDirectBranch(f, site, va, 0xe8, "CALL"); err != nil {
 				return nil, fmt.Errorf("%s at %s, call site %s: %w", rec.Name, rec.Address, rec.DirectCallSite, err)
 			}
 			directCallStarts[va] = struct{}{}
+		}
+		if rec.TailJumpSite != "" {
+			site, _ := parseCodeAddress(rec.TailJumpSite)
+			if err := verifyDirectBranch(f, site, va, 0xe9, "JMP"); err != nil {
+				return nil, fmt.Errorf("%s at %s, tail jump site %s: %w", rec.Name, rec.Address, rec.TailJumpSite, err)
+			}
+			tailJumpStarts[va] = struct{}{}
 		}
 		if registration := rec.WindowCallbackRegistration; registration != nil {
 			push, _ := parseCodeAddress(registration.PushSite)
@@ -170,37 +180,38 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 		CodeRanges:            len(m.Functions),
 		DataRanges:            len(m.Data),
 		DirectCallEntries:     len(directCallStarts),
+		TailJumpEntries:       len(tailJumpStarts),
 		CallbackTables:        callbackTables,
 		CallbackEntries:       len(callbackStarts),
 		WindowCallbackEntries: len(windowCallbackStarts),
 	}, nil
 }
 
-// verifyDirectCall confirms the declared PE32 E8 rel32 instruction and target.
-func verifyDirectCall(f *pe.File, site, entry uint64) error {
-	target, err := readDirectCallTarget(f, site)
+// verifyDirectBranch confirms the declared PE32 rel32 instruction and target.
+func verifyDirectBranch(f *pe.File, site, entry uint64, opcode byte, mnemonic string) error {
+	target, err := readDirectBranchTarget(f, site, opcode, mnemonic)
 	if err != nil {
 		return err
 	}
 	if target != entry {
-		return fmt.Errorf("direct CALL targets 0x%08X, want 0x%08X", target, entry)
+		return fmt.Errorf("direct %s targets 0x%08X, want 0x%08X", mnemonic, target, entry)
 	}
 	return nil
 }
 
-func readDirectCallTarget(f *pe.File, site uint64) (uint64, error) {
+func readDirectBranchTarget(f *pe.File, site uint64, opcode byte, mnemonic string) (uint64, error) {
 	const instructionSize = 5
 	code, _, err := readCodeRange(f, site, instructionSize)
 	if err != nil {
 		return 0, err
 	}
-	if code[0] != 0xe8 {
-		return 0, errors.New("expected a direct CALL rel32 opcode")
+	if code[0] != opcode {
+		return 0, fmt.Errorf("expected a direct %s rel32 opcode", mnemonic)
 	}
 	next := uint32(site) + instructionSize
 	target := next + binary.LittleEndian.Uint32(code[1:])
 	if target == next {
-		return 0, errors.New("direct CALL targets its following instruction")
+		return 0, fmt.Errorf("direct %s targets its following instruction", mnemonic)
 	}
 	return uint64(target), nil
 }
@@ -211,7 +222,7 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 	if call <= push || call-push < 6 || call-push > 4*5 {
 		return errors.New("invalid window callback argument span")
 	}
-	setter, err := readDirectCallTarget(f, call)
+	setter, err := readDirectBranchTarget(f, call, 0xe8, "CALL")
 	if err != nil {
 		return err
 	}
@@ -388,16 +399,22 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 		if end < va {
 			return fmt.Errorf("%s range overflow for %q", kind, rec.Name)
 		}
-		if rec.DirectCallSite != "" {
-			if kind != "function" {
-				return fmt.Errorf("direct_call_site is only valid for function records: %q", rec.Name)
+		for _, branch := range [...]struct{ value, field, label string }{
+			{rec.DirectCallSite, "direct_call_site", "direct call site"},
+			{rec.TailJumpSite, "tail_jump_site", "tail jump site"},
+		} {
+			if branch.value == "" {
+				continue
 			}
-			site, err := parseCodeAddress(rec.DirectCallSite)
+			if kind != "function" {
+				return fmt.Errorf("%s is only valid for function records: %q", branch.field, rec.Name)
+			}
+			site, err := parseCodeAddress(branch.value)
 			if err != nil {
-				return fmt.Errorf("invalid direct call site for %q: %w", rec.Name, err)
+				return fmt.Errorf("invalid %s for %q: %w", branch.label, rec.Name, err)
 			}
 			if site < base {
-				return fmt.Errorf("direct call site for %q precedes image base", rec.Name)
+				return fmt.Errorf("%s for %q precedes image base", branch.label, rec.Name)
 			}
 		}
 		if registration := rec.WindowCallbackRegistration; registration != nil {

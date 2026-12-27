@@ -245,7 +245,7 @@ func sub_45F390(a, b unsafe.Pointer, sa, sb C.int) {
 
 //export nox_xxx_quickbarButtonBookWnd_45F450
 func nox_xxx_quickbarButtonBookWnd_45F450(unused1 *C.nox_window, event C.uint) C.int {
-	return C.int(handleQuickbarBookButton(uint32(event)))
+	return C.int(handleQuickbarBookButton_45F450(uint32(event)))
 }
 
 //export sub_45F500
@@ -275,7 +275,7 @@ func nox_xxx_quickbarTrapUpDownDraw_45F6F0(win *C.nox_window, _ *C.nox_window_da
 
 //export nox_xxx_quickbarTrapButtonProc_45F7A0
 func nox_xxx_quickbarTrapButtonProc_45F7A0(win *C.nox_window, event, pos C.uint) C.int {
-	return C.int(handleQuickbarTrapActivate(asWindow(win), uint32(event), uint32(pos)))
+	return C.int(handleQuickbarTrapActivate_45F7A0(asWindow(win), uint32(event), uint32(pos)))
 }
 
 //export sub_45F890
@@ -303,7 +303,7 @@ func nox_xxx_quickbarTrapProc_45FB90(win *C.nox_window, event C.uint, unused1 C.
 
 //export nox_xxx_quickbarDrawFn_460000
 func nox_xxx_quickbarDrawFn_460000(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int {
-	return C.int(drawQuickbarTrapActivate(nil, nil))
+	return C.int(advanceTrapQuickbarSlide_460000(nil, nil))
 }
 
 //export nox_xxx_quickBarInitWindow_4601F0

@@ -71,7 +71,7 @@ func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventR
 
 func quickbarActivateEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	pos, _ := event.EventArgsC()
-	return gui.RawEventResp(handleQuickbarTrapActivate(win, uint32(event.EventCode()), uint32(pos)))
+	return gui.RawEventResp(handleQuickbarTrapActivate_45F7A0(win, uint32(event.EventCode()), uint32(pos)))
 }
 
 func quickbarConstructEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -79,7 +79,7 @@ func quickbarConstructEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEv
 }
 
 func quickbarBookEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleQuickbarBookButton(uint32(event.EventCode())))
+	return gui.RawEventResp(handleQuickbarBookButton_45F450(uint32(event.EventCode())))
 }
 
 func quickbarNuggetEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -93,7 +93,7 @@ func drawQuickbarDrag(*gui.Window, *gui.WindowData) int {
 	return 1
 }
 
-func quickbarBookHover(*gui.Window, *gui.WindowData, uintptr)           { quickbarBookTooltip() }
+func quickbarBookHover(*gui.Window, *gui.WindowData, uintptr)           { copyQuickbarBookTooltip_45F3F0() }
 func quickbarNuggetHover(win *gui.Window, _ *gui.WindowData, _ uintptr) { quickbarNuggetTooltip(win) }
 
 func registerQuickbarDragCleanup(win *gui.Window) {
@@ -193,7 +193,7 @@ func createQuickbarRight(x, y int32, initial *server.Player) {
 		activate = newQuickbarWindow(root, 1032, 9, 33, 32, 32)
 		storeGUIWindowReference(&quickbarControlStorage.trapActivate, activate)
 		registerQuickbarDragCleanup(activate)
-		setQuickbarWindowCallbacks(activate, quickbarWindowABI.activate, quickbarActivateEvent, drawQuickbarTrapActivate, nil)
+		setQuickbarWindowCallbacks(activate, quickbarWindowABI.activate, quickbarActivateEvent, advanceTrapQuickbarSlide_460000, nil)
 		construct = newQuickbarWindow(root, 1160, 0, 19, 12, 12)
 		storeGUIWindowReference(&quickbarControlStorage.trapConstruct, construct)
 		setQuickbarWindowCallbacks(construct, quickbarWindowCallbacks{event: quickbarWindowABI.construct}, quickbarConstructEvent, nil, nil)

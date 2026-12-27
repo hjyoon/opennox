@@ -8085,6 +8085,14 @@
       "purpose": "Applies an armor rule only when the named type changes. Disabling queues removal of matching instances before marking the server settings dirty. PE32 file offset 0x042ED0."
     },
     {
+      "name": "DispatchConsoleCommandText_443C80",
+      "address": "0x00443C80",
+      "size": 439,
+      "sha256": "89a7d361343284aa3b00f778a5b6748f470373d2ca1b7b133083472df07612e1",
+      "purpose": "Stage the UTF-16 input, split bare and quoted arguments, and pass the tokens and command mode to the original console command table.",
+      "direct_call_site": "0x00435E93"
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_443FD4",
       "address": "0x00443FD4",
       "size": 5,
@@ -8111,6 +8119,22 @@
       "size": 620,
       "sha256": "84fba83217578757441eb13972ccef219d8c50ed9760676adaf0e9273910ec2e",
       "purpose": "Selects an original video preset from the CPU probe, measured frequency and vendor, then applies the chosen viewport cut and legacy color depth."
+    },
+    {
+      "name": "InitializeClientDrawing_444AC0",
+      "address": "0x00444AC0",
+      "size": 390,
+      "sha256": "bae014dfb0674c9a2b1534125310d02b8de3c243bbd9d9644517e9cb2d0d6e19",
+      "purpose": "Initialize the renderer lock and video state, align the target width to 32 pixels, and select the surface initialization path.",
+      "direct_call_site": "0x004449E9"
+    },
+    {
+      "name": "FreeClientRenderResources_444C50",
+      "address": "0x00444C50",
+      "size": 169,
+      "sha256": "e61bf7becdeccdd083efb34f85caf8ee06fcb60f0b4fde6f93e69160f32a9a3b",
+      "purpose": "Release the active renderer resources and clear the render-target and lock state during shutdown.",
+      "direct_call_site": "0x00430EDC"
     },
     {
       "name": "checkVideoProcessorMMX_444D90",
@@ -8146,6 +8170,14 @@
       "size": 25,
       "sha256": "e7686aa376aa6d7f8013ec3bbe2fbe14616a260548796ad7ef235f6923227b5d",
       "purpose": "When the render-ready word is nonzero, the left-button-down path submits movie skip selector zero. PE32 file offset 0x0451D7."
+    },
+    {
+      "name": "PollPlatformInputEvents_4453A0",
+      "address": "0x004453A0",
+      "size": 147,
+      "sha256": "dd77150ecc72b6e2fe557eb84e0d44cfcb95d3d486a65ceefaa335e22c9233ce",
+      "purpose": "Dispatch pending Windows messages and signal when a pending application close should be delivered to the window.",
+      "direct_call_site": "0x0043E2FD"
     },
     {
       "name": "resetCenterMessages_445450",
@@ -8190,6 +8222,46 @@
       "purpose": "Draws the chat icon at the window's accumulated origin plus its image offset."
     },
     {
+      "name": "SetChatStatusIconHidden_445730",
+      "address": "0x00445730",
+      "size": 21,
+      "sha256": "48fcf825d256dd774466ce1be1ff31aa37dc7915b07afb5f12acb64913a26b96",
+      "purpose": "Pass the requested visibility flag to the window holding the chat status icon.",
+      "direct_call_site": "0x0040A50D"
+    },
+    {
+      "name": "DestroyChatStatusIcon_445770",
+      "address": "0x00445770",
+      "size": 25,
+      "sha256": "695ccb31ff9a7d5513d20ab1daee8c94919286359aae7a04d83963b127d5b9c3",
+      "purpose": "Destroy the chat status icon window and clear its stored pointer.",
+      "direct_call_site": "0x00473881"
+    },
+    {
+      "name": "LoadEscapeMenu_445790",
+      "address": "0x00445790",
+      "size": 170,
+      "sha256": "41f7104b9682e59deff68dc9731351f1c46927e89eb84b8e910e82abf2adcb90",
+      "purpose": "Load the escape menu window, install its callbacks, set up its initial visibility, and populate the version label.",
+      "direct_call_site": "0x004737AA"
+    },
+    {
+      "name": "LoadCoopAutosaveFromEscapeMenu_445B40",
+      "address": "0x00445B40",
+      "size": 84,
+      "sha256": "3b2d89ee0cfbd09f0a21202e8f10e23c9b0706d42696dc99a734efb15f49e979",
+      "purpose": "Resume the paused cooperative state before loading its saved game and display a localized modal error on failure.",
+      "direct_call_site": "0x00445A6F"
+    },
+    {
+      "name": "HideEscapeMenu_445C20",
+      "address": "0x00445C20",
+      "size": 24,
+      "sha256": "e7b4f5e643d15f9b8529dce4fd7c20efd6994f1e29eface27fea14bdfe2eee96",
+      "purpose": "Read the escape menu window flags and invoke its hide routine only when the menu is visible.",
+      "direct_call_site": "0x00478FE5"
+    },
+    {
       "name": "toggleEscapeMenu_445C40",
       "address": "0x00445C40",
       "size": 938,
@@ -8204,11 +8276,91 @@
       "purpose": "the exact six NOP bytes separating escape-menu visibility control from the function at 00445FF0"
     },
     {
+      "name": "RefreshEscapeMenuColors_445FF0",
+      "address": "0x00445FF0",
+      "size": 64,
+      "sha256": "57077f7fe4db31ff6ea82f4e1f5cb0d3d538dbc80458b2ec98c6bf02fc8206d4",
+      "purpose": "Set the escape menu background color and restore its button text colors.",
+      "direct_call_site": "0x004AC5A2"
+    },
+    {
+      "name": "QuitWaitActive_446030",
+      "address": "0x00446030",
+      "size": 14,
+      "sha256": "6ba5591bf5602b367898326ae573d4087ca7d192fa4a969752cbb0ac7a03c60f",
+      "purpose": "Return whether a quit wait frame is recorded.",
+      "direct_call_site": "0x0040B01C"
+    },
+    {
+      "name": "QuitStartFrame_446040",
+      "address": "0x00446040",
+      "size": 6,
+      "sha256": "8f3bdbd40496648e299ef57f2570c32423229ede0814cbe962ee5802ba70001d",
+      "purpose": "Read the frame recorded when the quit wait began.",
+      "direct_call_site": "0x004D2CF9"
+    },
+    {
+      "name": "ClearQuitStartFrame_446060",
+      "address": "0x00446060",
+      "size": 11,
+      "sha256": "2081dfb161f3512ce83fb3e684b12315741e5968374f67277d8ca51c33a6e38e",
+      "purpose": "Clear the stored first frame of the quit wait.",
+      "direct_call_site": "0x0040B045"
+    },
+    {
+      "name": "AcknowledgeServerQuit_446070",
+      "address": "0x00446070",
+      "size": 19,
+      "sha256": "caf07d23b9fe1c31f7fbfda213356549cd1964e6a8cd8be94756b8e06a9d51a3",
+      "purpose": "Decrement the count of pending quit acknowledgments and finish the wait when the count reaches zero.",
+      "direct_call_site": "0x0040BBE9"
+    },
+    {
+      "name": "ServerQuitAcknowledgmentsReceived_446090",
+      "address": "0x00446090",
+      "size": 14,
+      "sha256": "0febd8fd25e728865904179eb717ad6fa01114c2f463aa4340a0e14e00b11c35",
+      "purpose": "Return whether the pending quit acknowledgment count is zero.",
+      "direct_call_site": "0x0040B029"
+    },
+    {
+      "name": "SetQuestQuitSaveRequested_4460A0",
+      "address": "0x004460A0",
+      "size": 10,
+      "sha256": "9df3f57016d1ee17b057445eecefbbb71b67cec73e6459f4bfb9de8e6e4647e1",
+      "purpose": "Write the flag recording whether the Quest quit flow requested a save.",
+      "direct_call_site": "0x004460EF"
+    },
+    {
+      "name": "QuestQuitSaveRequested_4460B0",
+      "address": "0x004460B0",
+      "size": 6,
+      "sha256": "8899f3bff1637e7127b119e8673ee026812ed0c8fdda5e945c5d47e0631a799b",
+      "purpose": "Read the Quest quit save request flag.",
+      "direct_call_site": "0x0040AFF9"
+    },
+    {
       "name": "requestClientQuit_4460C0",
       "address": "0x004460C0",
       "size": 126,
       "sha256": "8e2ccd8c9d1a6697adae0f2003d979bbebe23459dd284bc317565d06593c9390",
       "purpose": "Selects quest shutdown saves or records the normal client shutdown request. PE32 file offset 0x0460C0."
+    },
+    {
+      "name": "RequestShutdown_446140",
+      "address": "0x00446140",
+      "size": 50,
+      "sha256": "33c8910c7ebb15b1b53861024a68102a2aea2d0f1981878fe502b254328549da",
+      "purpose": "Set the server shutdown flag and restore stored player statistics for the applicable host mode.",
+      "direct_call_site": "0x0040B002"
+    },
+    {
+      "name": "ShutdownRequested_446180",
+      "address": "0x00446180",
+      "size": 6,
+      "sha256": "96b3dbb18152ef2a1ee107949236529dc7bff08ef7003329614ace8e2f6d436d",
+      "purpose": "Read the server shutdown request flag.",
+      "direct_call_site": "0x004DE9B7"
     },
     {
       "name": "startShutdown_446190",
@@ -8223,6 +8375,14 @@
       "size": 5,
       "sha256": "8c64272347182c6465d6671428c4cc65fa976c82a96f647c387056ca5b95f9fb",
       "purpose": "the sole decoded direct rel32 call from host shutdown to the transition-player identity-list cleanup at 00509CB0"
+    },
+    {
+      "name": "EscapeMenuVisible_446360",
+      "address": "0x00446360",
+      "size": 30,
+      "sha256": "f9a18479979664f137a93e011f4e1539b7a628f5779002c0c946237991482fc1",
+      "purpose": "Require an escape menu window and inspect its hidden style bit before returning visibility.",
+      "direct_call_site": "0x0042E7D5"
     },
     {
       "name": "finishShutdown_446380",
@@ -8258,6 +8418,22 @@
       "size": 41,
       "sha256": "be10345a2012dd815b8478ca6853895845d46a4001024bd2a613ecde269a368a",
       "purpose": "Returns a received transfer pointer and its byte count only if the slot has data."
+    },
+    {
+      "name": "StoreIncomingTransferBuffer_446520",
+      "address": "0x00446520",
+      "size": 81,
+      "sha256": "cb853bcedbe720d06ba8120039ad940439b0c18c55de11d890ef8c0d065375d9",
+      "purpose": "Allocate and copy a nonempty received payload before publishing its length and ready state in the transfer slot.",
+      "direct_call_site": "0x0040AFC3"
+    },
+    {
+      "name": "ReleaseIncomingTransferBuffer_446580",
+      "address": "0x00446580",
+      "size": 60,
+      "sha256": "baf918edf80fd20facc2b00e3ab77bac9aab596649ffc8a0de67def1340db4b2",
+      "purpose": "Release the incoming transfer payload and clear the pointer, length, and ready words when the slot owns a buffer.",
+      "direct_call_site": "0x0043720C"
     },
     {
       "name": "loadClientMOTDWindow_4465C0",
@@ -8307,6 +8483,110 @@
       "size": 31,
       "sha256": "5c5e50721e91f04cbe69aef0ca7d98471666bea6e49f0b880a7113e57d648fd9",
       "purpose": "Reports whether the MOTD window exists and is visible."
+    },
+    {
+      "name": "ShowWestwoodFindResult_4490C0",
+      "address": "0x004490C0",
+      "size": 225,
+      "sha256": "c3ab0c116fb8bb0a84837b42b474fa33a8ab52738dcb5f5ea6c807dcef7e9588",
+      "purpose": "Check the active lobby state and present the localized result of a Westwood Find request.",
+      "direct_call_site": "0x0040C74C"
+    },
+    {
+      "name": "OpenModalDialogWithText_449A10",
+      "address": "0x00449A10",
+      "size": 462,
+      "sha256": "fe129c27a66efd3ba58be992ebe1c676e53c668a2fd599566761947c954fa138",
+      "purpose": "Create or reuse the modal dialog window, configure its text and controls, and establish focus and mouse bounds.",
+      "direct_call_site": "0x00438BE4"
+    },
+    {
+      "name": "SetModalDialogTitle_449E00",
+      "address": "0x00449E00",
+      "size": 38,
+      "sha256": "56f6a0bdcdce0e95836ab8b795cb89ebcef548cc5b5eabb22c4a609fe453be2c",
+      "purpose": "Locate the title control of the active modal window and send the replacement title text.",
+      "direct_call_site": "0x00438C17"
+    },
+    {
+      "name": "SetModalDialogBodyText_449E30",
+      "address": "0x00449E30",
+      "size": 38,
+      "sha256": "4b75b897f34de36e91b093652892416bd2b0dfcf0d1da41f73d452e7ca80d068",
+      "purpose": "Locate the body text control of the active modal window and send the replacement text.",
+      "direct_call_site": "0x00438C3E"
+    },
+    {
+      "name": "ModalDialogEntryTextPointer_449E60",
+      "address": "0x00449E60",
+      "size": 59,
+      "sha256": "cf03a891a217cfc667b614f71aa13c86337dd4765d4e2a56e32c9affe2399365",
+      "purpose": "Request the current wide text from the active modal dialog's entry control.",
+      "direct_call_site": "0x0043892D"
+    },
+    {
+      "name": "SetModalDialogFlags_449EA0",
+      "address": "0x00449EA0",
+      "size": 515,
+      "sha256": "55aaad9a798e7d6f1a66db0b733b020583a2c609f693d52c16a970857400948d",
+      "purpose": "Apply the requested dialog flags, update the affected controls, and adjust mouse bounds for the modal window.",
+      "direct_call_site": "0x00438C4F"
+    },
+    {
+      "name": "ClearModalDialogFlags_44A200",
+      "address": "0x0044A200",
+      "size": 314,
+      "sha256": "a44b54110822464272f8714192141ded2cbb61c3b6978d90fdd40e055578f5b2",
+      "purpose": "Clear the requested modal dialog flags and restore the corresponding controls and mouse bounds.",
+      "direct_call_site": "0x00449DBA"
+    },
+    {
+      "name": "SetModalDialogFont_44A360",
+      "address": "0x0044A360",
+      "size": 153,
+      "sha256": "0a5114d82386500760b302b55cea360046c7683b876e00a6bf1bee2c72f1dd5b",
+      "purpose": "Resolve the selected font and apply it to the controls in the active modal dialog.",
+      "direct_call_site": "0x00438C56"
+    },
+    {
+      "name": "DismissActiveModalDialog_44A400",
+      "address": "0x0044A400",
+      "size": 152,
+      "sha256": "5a7c8f0d6d4e7820760b1bd51210a9887a55fa8a7872c9a6823da23b3071e956",
+      "purpose": "Release dialog capture, destroy the window, and restore focus, cursor state, and mouse bounds.",
+      "direct_call_site": "0x0043B681"
+    },
+    {
+      "name": "HasActiveModalDialog_44A4A0",
+      "address": "0x0044A4A0",
+      "size": 14,
+      "sha256": "c82b430c655ea20d8393815a015f5b4b65a59e1d0fd5c6546bebc3bc9c80c22b",
+      "purpose": "Return whether the active modal dialog window pointer is nonzero.",
+      "direct_call_site": "0x00438BD0"
+    },
+    {
+      "name": "RestoreActiveModalDialog_44A4B0",
+      "address": "0x0044A4B0",
+      "size": 17,
+      "sha256": "d092af65df147544c3e10af98fb079549a53319af962cda520490e77cfd714bf",
+      "purpose": "Show the stored dialog as modal when there is an active dialog window.",
+      "direct_call_site": "0x0043812F"
+    },
+    {
+      "name": "CancelActiveModalDialog_44A4E0",
+      "address": "0x0044A4E0",
+      "size": 58,
+      "sha256": "8eedcba39e8eef03bd46549309ef0542e086eaa03fd5e3029aff53658c93c438",
+      "purpose": "Look up the cancel control and send its activation event to the active modal dialog.",
+      "direct_call_site": "0x0049B81C"
+    },
+    {
+      "name": "MarkWestwoodConnectionLost_44B000",
+      "address": "0x0044B000",
+      "size": 11,
+      "sha256": "7e872f91dd64664731ada5557475315cde2515b8eee590c90c2f33ee032a3dd4",
+      "purpose": "Set the flag recording that the Westwood connection has been lost.",
+      "direct_call_site": "0x0043C1B8"
     },
     {
       "name": "parseThingFlags_44B160",
@@ -8463,6 +8743,14 @@
       "purpose": "Original client draw data parser registered for VectorAnimateDraw, ReleasedSoulDraw. Registration rows at 005A35A8, 005A38B8."
     },
     {
+      "name": "LoadAnimationVector_44BFA0",
+      "address": "0x0044BFA0",
+      "size": 40,
+      "sha256": "2b7907fd65463f211fddccdbe4fe532c8846e7794d7799d2555e79505586a227",
+      "purpose": "Read the animation vector header and then load its per-direction frames if the header succeeds.",
+      "direct_call_site": "0x0044BF78"
+    },
+    {
       "name": "parseStaticRandomDraw_44BFD0",
       "address": "0x0044BFD0",
       "size": 44,
@@ -8580,6 +8868,14 @@
       "size": 115,
       "sha256": "f10e95b8c8aa285a6c4d6424b4e2817b4dbc19d9e126250a3b935d873577d4ee",
       "purpose": "Loads a bag image or named external image and stores the resulting handle at type offset 0x70. PE32 file offset 0x04C500."
+    },
+    {
+      "name": "FreeClientObjectTypes_44C580",
+      "address": "0x0044C580",
+      "size": 145,
+      "sha256": "2edc1c10592615987dea5a33c910ca61f7da2fc5fe43b92a80840dd6913f5019",
+      "purpose": "Release client object type draw data and tables and clear the cached client type list.",
+      "direct_call_site": "0x00435F03"
     },
     {
       "name": "freeDrawData_44C650",
@@ -8750,6 +9046,22 @@
       "purpose": "Tests for either the immobile or the client-persistent class bit after looking up a map object type. PE32 file offset 0x04D090."
     },
     {
+      "name": "LinkDrawableToObjectType_44D0C0",
+      "address": "0x0044D0C0",
+      "size": 506,
+      "sha256": "baf79997cee81c91a28ff1ad561dbf2f788ff5b89b8fd3190e2ddc5ef45fe54e",
+      "purpose": "Initialize the drawable from its type definition, including its shape, light, and expiration state.",
+      "direct_call_site": "0x0045A268"
+    },
+    {
+      "name": "LookupClientObjectTypeByName_44D330",
+      "address": "0x0044D330",
+      "size": 14,
+      "sha256": "7faa1db22e07e77509131e2af01e08abf74fcc16ce721f9593b8e1b431db76a2",
+      "purpose": "Look up a client object type using its name and return the type record.",
+      "direct_call_site": "0x00427087"
+    },
+    {
       "name": "clientThingByName_44D340",
       "address": "0x0044D340",
       "size": 70,
@@ -8792,6 +9104,22 @@
       "purpose": "Applies volume to the original nonzero handle, then reloads the dialog stream handle before calling Miles start."
     },
     {
+      "name": "InitializeDialogAudio_44D810",
+      "address": "0x0044D810",
+      "size": 165,
+      "sha256": "546176187f7ea05805f2af6fc18da1b4e84ddae89bc745458cb97a83129a43d9",
+      "purpose": "Initialize the dialog audio service state, timer, and localized dialog resource selection.",
+      "direct_call_site": "0x00431118"
+    },
+    {
+      "name": "ShutdownDialogAudio_44D8C0",
+      "address": "0x0044D8C0",
+      "size": 35,
+      "sha256": "e073072f33adad9662d9fe520c014e37d46af67aced460550dfc8c69ad690a76",
+      "purpose": "If dialog audio was initialized, release its playback and file services and clear its initialization flag.",
+      "direct_call_site": "0x004311BF"
+    },
+    {
       "name": "clearDialogRequest_44D8F0",
       "address": "0x0044D8F0",
       "size": 13,
@@ -8811,6 +9139,30 @@
       "size": 39,
       "sha256": "0b16f12215884300f721231fc46ae7f12773a2c13541602fe1906dac1f27a513",
       "purpose": "Reports an active request or stream only while dialog audio is enabled."
+    },
+    {
+      "name": "DisableDialogAudio_44D960",
+      "address": "0x0044D960",
+      "size": 11,
+      "sha256": "05fd4e6d86448b78dffb97de1243f78d9a40fc6497640704df17a062d37151fd",
+      "purpose": "Clear the flag enabling recorded dialog playback.",
+      "direct_call_site": "0x004AAD19"
+    },
+    {
+      "name": "EnableDialogAudio_44D970",
+      "address": "0x0044D970",
+      "size": 20,
+      "sha256": "913ad74fab3db4b6fe6fc6f13a93e7f6dc2cec83c181fd60a01662afb01f04c4",
+      "purpose": "Set the dialog playback flag if a dialog audio service is available.",
+      "direct_call_site": "0x004AAD20"
+    },
+    {
+      "name": "DialogAudioEnabled_44D990",
+      "address": "0x0044D990",
+      "size": 6,
+      "sha256": "3769023fcbcf92f9d64e820e4b6b95583cd8d3865270839878aefc3af14e931b",
+      "purpose": "Return the current dialog audio enable word.",
+      "direct_call_site": "0x004AA8AE"
     },
     {
       "name": "drawFadeLayer_44D9F0",
@@ -8890,6 +9242,14 @@
       "purpose": "Stops the retained incoming cinema fade on its first frame, subtracts the 16.16 step, and fills symmetrical black rectangles. PE32 file offset 0x04DEE0."
     },
     {
+      "name": "FindUnusedScreenFadeSlot_44DF50",
+      "address": "0x0044DF50",
+      "size": 24,
+      "sha256": "a97774a72bac13761325057b6999e075a667e138e64c5228bf23b1d190218a9d",
+      "purpose": "Search the four screen fade slots for the first slot without the active flag.",
+      "direct_call_site": "0x0044DA77"
+    },
+    {
       "name": "suppressWorldDrawAfterFade_44E000",
       "address": "0x0044E000",
       "size": 28,
@@ -8925,6 +9285,14 @@
       "purpose": "Stops active screen fades, suppresses world drawing, and queues a black retained fill on the requested layer. PE32 file offset 0x04E0B0."
     },
     {
+      "name": "ScreenFadeTransitionActive_44E0D0",
+      "address": "0x0044E0D0",
+      "size": 60,
+      "sha256": "2af7932f5ccb1ffb3732496b3523bc435c0ef4bf1936f5abc1c11e3b720f8438",
+      "purpose": "Check both screen transition draw callbacks and the world-draw suppression flag.",
+      "direct_call_site": "0x00413900"
+    },
+    {
       "name": "initQuestPreviewDrawables_44E110",
       "address": "0x0044E110",
       "size": 527,
@@ -8937,6 +9305,14 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one-byte NOP following the Quest preview initializer"
+    },
+    {
+      "name": "IntroScreenFadeFrames_44E3B0",
+      "address": "0x0044E3B0",
+      "size": 6,
+      "sha256": "49284e5a57f3a3975d45904142e135f007e997b81a88671e86fdbff4313ea7e3",
+      "purpose": "Return the fixed 25-frame duration used by the intro screen transitions.",
+      "direct_call_site": "0x004505C6"
     },
     {
       "name": "loadBriefingResources_44E410",
@@ -8958,6 +9334,14 @@
       "size": 437,
       "sha256": "5f89f20343935234e0b8760db2d4e9767b841e53cd366dd5509d9a619d7bb568",
       "purpose": "draws the briefing and subtracts the full start tick before testing the strict 15000 ms gameplay threshold"
+    },
+    {
+      "name": "BriefingScrollStep_44E8B0",
+      "address": "0x0044E8B0",
+      "size": 26,
+      "sha256": "e5bf8782fa051ce225c615969bd4009dc33a81cdec918fe905cb01b235feb2e0",
+      "purpose": "Return a scroll step of one in credits mode and zero for other briefing modes.",
+      "direct_call_site": "0x0044E6F5"
     },
     {
       "name": "drawQuestBriefingScore_44E8E0",
@@ -9002,11 +9386,59 @@
       "purpose": "prepares the briefing art, text and narration and stores the full playback start tick at 00450525 and 0045052A"
     },
     {
+      "name": "BriefingScreenActive_450560",
+      "address": "0x00450560",
+      "size": 6,
+      "sha256": "f887a059f5df86a1c501582cd13088de2e2b33c1df6bccb51b640aa4ed78fb60",
+      "purpose": "Read the active briefing screen flag.",
+      "direct_call_site": "0x004139E0"
+    },
+    {
+      "name": "BriefingScreenMode_450570",
+      "address": "0x00450570",
+      "size": 6,
+      "sha256": "86b3099fad516a40678f9aed467f67e3b7306b2b087bf5d60d548a12da560566",
+      "purpose": "Return the mode of the current briefing screen.",
+      "direct_call_site": "0x0046D604"
+    },
+    {
       "name": "finish_briefing_playback_450580",
       "address": "0x00450580",
       "size": 33,
       "sha256": "9f5db1db7df8ce7d8d4045a93f84ff82e4c5b78ed489c9f299c83fd1b7cb0048",
       "purpose": "stops narration, marks the briefing ready to finish and clears both playback timer words"
+    },
+    {
+      "name": "FinishBriefingWithScreenFade_4505B0",
+      "address": "0x004505B0",
+      "size": 47,
+      "sha256": "30be8e8d2f579b1d6b4f19348f0300ae60f23a67f3c6f9eed88d40c7cb8b8950",
+      "purpose": "Finish the briefing state, request the intro-duration fade, and suppress world drawing during the transition.",
+      "direct_call_site": "0x0046CC5D"
+    },
+    {
+      "name": "CloseBriefingWindow_4505E0",
+      "address": "0x004505E0",
+      "size": 363,
+      "sha256": "992d29b1f714e807b6ada2058678fb87859b06009cacc547d3414ebea23ffb67",
+      "purpose": "Destroy the briefing window and release its drawables and other briefing screen state.",
+      "direct_call_site": "0x00473895"
+    },
+    {
+      "name": "CampaignStageForSave_450750",
+      "address": "0x00450750",
+      "size": 6,
+      "sha256": "c29e1bb56f5233e1e6d8c28971316dcb8378b6881c31804b53afe27399765c2d",
+      "purpose": "Return the original one-byte campaign stage used by character saves.",
+      "direct_call_site": "0x0041C1BE"
+    },
+    {
+      "name": "SetCampaignStageForSave_450760",
+      "address": "0x00450760",
+      "size": 10,
+      "sha256": "ac4a6b9ffbb6aaac585fe0747fe0ea73d4fd7cb4eade41b7b8be46470a353f3f",
+      "purpose": "Store the low byte of the supplied campaign stage for character saves.",
+      "direct_call_site": "0x0041C1D8"
     },
     {
       "name": "nox_xxx_clientQuestWinScreen_450770",
@@ -9063,6 +9495,390 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP bytes separating Quest start briefing from its image setter at 00450AD0"
+    },
+    {
+      "name": "SetQuestBriefingImage_450AD0",
+      "address": "0x00450AD0",
+      "size": 27,
+      "sha256": "06a991630f88086427bc2c79634815652fe378e60f74bec7af11209d35c5105b",
+      "purpose": "Select the supplied quest briefing image or its default and store the chosen image pointer.",
+      "direct_call_site": "0x004509AB"
+    },
+    {
+      "name": "SetQuestBriefingText_450AF0",
+      "address": "0x00450AF0",
+      "size": 10,
+      "sha256": "31beb63ee6d9888a3586f5e2153041353343c3f7a5dee77b94a13fc6ceeed423",
+      "purpose": "Store the wide-text pointer used for the quest briefing.",
+      "direct_call_site": "0x004509D6"
+    },
+    {
+      "name": "SetQuestBriefingStage_450B00",
+      "address": "0x00450B00",
+      "size": 10,
+      "sha256": "23059a5c6401b90117947509cd23dcee58c569b285fccf8bb25c1fa2d5f39e87",
+      "purpose": "Store the stage number shown by the quest briefing.",
+      "direct_call_site": "0x004509F4"
+    },
+    {
+      "name": "QuestBriefingStage_450B10",
+      "address": "0x00450B10",
+      "size": 6,
+      "sha256": "f9c02a301793bc4d0f2dac3b61128baaba0d9163801504d8e503f0f292eee9ae",
+      "purpose": "Read the stage number shown by the quest briefing.",
+      "direct_call_site": "0x0046F72D"
+    },
+    {
+      "name": "PrintConsoleTextOrGenericError_450C30",
+      "address": "0x00450C30",
+      "size": 64,
+      "sha256": "2976ac6c4b0861affa89eaeafb6a0811e29c4c02a45177108c9bfd2957062029",
+      "purpose": "Print the supplied console line or fetch and print the fallback error text when no line was supplied.",
+      "direct_call_site": "0x00451058"
+    },
+    {
+      "name": "SubmitConsoleEntry_450FD0",
+      "address": "0x00450FD0",
+      "size": 289,
+      "sha256": "56febd4be5d8d839b705a66653e33904ce73a1eb0aa9a39585c961a07284327e",
+      "purpose": "Read the entered console line, echo and record ordinary commands, and dispatch the command to the parser.",
+      "direct_call_site": "0x00450FA9"
+    },
+    {
+      "name": "HideGUIConsole_4512B0",
+      "address": "0x004512B0",
+      "size": 153,
+      "sha256": "d1cc8bdf09fd20da60a2ba974b7175fd949f4821e34ac6846ce693f5383b078b",
+      "purpose": "Hide the visible console, releasing the focus it owns and clearing its transient window state.",
+      "direct_call_site": "0x0047757E"
+    },
+    {
+      "name": "GUIConsoleVisible_451410",
+      "address": "0x00451410",
+      "size": 28,
+      "sha256": "0e6a275cc6fbabca2ee90064791fc6368c667ac153e5df47208884a048ac09e9",
+      "purpose": "Read the console window style and invert its hidden bit to report visibility.",
+      "direct_call_site": "0x00436586"
+    },
+    {
+      "name": "InitializeAudioEventService_451850",
+      "address": "0x00451850",
+      "size": 207,
+      "sha256": "2344680a992c8d9e6d9c5204907464bea13b9bcb63210767bdea5e2c7cdae07c",
+      "purpose": "Allocate sound definitions and event storage, initialize its list heads, and connect the event service to the audio timers.",
+      "direct_call_site": "0x00431130"
+    },
+    {
+      "name": "ResetAudioEventServiceState_451920",
+      "address": "0x00451920",
+      "size": 76,
+      "sha256": "53d3c82e6851648ab97fca4d94d18fc4820f5f09e637b7d3f81fcc7a56a255e1",
+      "purpose": "Reset an audio definition to its default fields and initialize its gain timer.",
+      "direct_call_site": "0x0045185D"
+    },
+    {
+      "name": "ReleaseAudioEventService_451970",
+      "address": "0x00451970",
+      "size": 69,
+      "sha256": "743c3f5d40e3e5e6e1afc3ba11535c0b7eb851de8867f244f6dead77800d710f",
+      "purpose": "Stop and purge tracked events, release the definition and event storage, and clear the service state.",
+      "direct_call_site": "0x004311C4"
+    },
+    {
+      "name": "UpdateAudioEventService_4519C0",
+      "address": "0x004519C0",
+      "size": 534,
+      "sha256": "8c6a596a38bfb3ea172ef36a7f06f75b66358a3cd834032d555b7a50ece5982f",
+      "purpose": "Update playing events, rank competing effects, refill ready events, and start buffers on available voices.",
+      "direct_call_site": "0x0043E389"
+    },
+    {
+      "name": "RankAudioEventWithinDefinition_451BE0",
+      "address": "0x00451BE0",
+      "size": 184,
+      "sha256": "f8143d726352e76ea90b8062c4f707b69b0ba2879661de0f8a07b1392859c8ac",
+      "purpose": "Insert a live event in its sound definition's priority list and retire events beyond the allowed rank.",
+      "direct_call_site": "0x00451A5F"
+    },
+    {
+      "name": "StartAudioEventSampleSequence_451CA0",
+      "address": "0x00451CA0",
+      "size": 73,
+      "sha256": "f875d78fcd9acfce4c9a2573e739056027247cc3bc82cd6e5aa2f5604380bd25",
+      "purpose": "Reset the remaining sample count, order array, and cursor before choosing the first event buffer.",
+      "direct_call_site": "0x00451B52"
+    },
+    {
+      "name": "NextAudioEventSampleBuffer_451CF0",
+      "address": "0x00451CF0",
+      "size": 201,
+      "sha256": "3a7c5fda29e80d29b9858685a6cbb88d8310c3539d3224e30d5cd8af8c88ff51",
+      "purpose": "Choose the next sequential or random sample and restart a repeating sequence when an additional cycle is due.",
+      "direct_call_site": "0x00451CE0"
+    },
+    {
+      "name": "LoadAudioEventSamples_451DC0",
+      "address": "0x00451DC0",
+      "size": 181,
+      "sha256": "af23363060beb0c3d1b46a74383f3eb841e74aa4fe771f7eb91e8f169b3cc505",
+      "purpose": "Prepare an event's samples, retaining a reusable short-delay sequence or selecting a fresh sample when required.",
+      "direct_call_site": "0x00451B4C"
+    },
+    {
+      "name": "ChooseAudioEventShuffleSample_451E80",
+      "address": "0x00451E80",
+      "size": 171,
+      "sha256": "12bd5a21f06362baefb3f6c8480535788653b2fae08a0a301d64a4fa37ba75c0",
+      "purpose": "Initialize a reverse-filled sample order and remove the next selected index until the shuffle cycle is exhausted.",
+      "direct_call_site": "0x00451E20"
+    },
+    {
+      "name": "LoadAudioEventSample_451F30",
+      "address": "0x00451F30",
+      "size": 83,
+      "sha256": "fef93a7b0f5dbebce6ee8f10986ca8328b52556ac0b897000467d40bebc6b6b5",
+      "purpose": "Find the requested bank sample, store its handle in the event, and retain it before advancing the loaded count.",
+      "direct_call_site": "0x00451E07"
+    },
+    {
+      "name": "ReleaseAudioEventSamples_451F90",
+      "address": "0x00451F90",
+      "size": 80,
+      "sha256": "3432fcc6fb1d15172c16a7289fe488a054232fca6f1413caaece74361f44eefd",
+      "purpose": "Release the event's stored sample references, clear their slots, and reset the loaded sample count.",
+      "direct_call_site": "0x00451DE7"
+    },
+    {
+      "name": "ReleaseAudioEventSlot_451FE0",
+      "address": "0x00451FE0",
+      "size": 38,
+      "sha256": "1dcfdfe8561524548f28003744cd044a3563600a9fceb5aa6f6baba997fdf491",
+      "purpose": "Unlink the event from the live list and return its storage to the audio event pool.",
+      "direct_call_site": "0x00451ACF"
+    },
+    {
+      "name": "ResetAudioVoicePriorityBuckets_452010",
+      "address": "0x00452010",
+      "size": 51,
+      "sha256": "9dd51a9f8496825bf021b37a2fffdb1fdf5a92c4b8d61b522da53c7119885f8e",
+      "purpose": "Reinitialize the voice priority list heads for the next update frame.",
+      "direct_call_site": "0x00451A9E"
+    },
+    {
+      "name": "RankAudioDefinitionForVoiceEviction_452050",
+      "address": "0x00452050",
+      "size": 199,
+      "sha256": "47f7f9247c4339a0979a23ae28a67196dc5d2132a2e6eaf5c2dea7f9108f230d",
+      "purpose": "Place a sound definition in a priority and volume bucket using its highest-ranked event in the current frame.",
+      "direct_call_site": "0x00451AEC"
+    },
+    {
+      "name": "StealLowerPriorityAudioVoices_452120",
+      "address": "0x00452120",
+      "size": 112,
+      "sha256": "38ecb6f45be50b3fa601eec36ec6a5519cd197e84d7a817c75587b4230a132f2",
+      "purpose": "Choose a lower-priority sound definition and stop its events to free voices for the requesting event.",
+      "direct_call_site": "0x00451B65"
+    },
+    {
+      "name": "UnlinkAudioDefinitionFromVoiceBucket_452190",
+      "address": "0x00452190",
+      "size": 15,
+      "sha256": "db9e7c6e81090748189fcc5f986e175fcc5d7b08827391f8f50ab3c87cf42a10",
+      "purpose": "Remove the sound definition's intrusive node from its current voice priority bucket.",
+      "direct_call_site": "0x0045214C"
+    },
+    {
+      "name": "FindLowerPriorityAudioDefinition_4521A0",
+      "address": "0x004521A0",
+      "size": 72,
+      "sha256": "e2c391aa699f7dcaa82a078f0cacdf1e4ffead1b5b71389c34269a3f63bfea7f",
+      "purpose": "Search the priority and volume buckets below the requested class for a definition that can be evicted.",
+      "direct_call_site": "0x00452138"
+    },
+    {
+      "name": "StopAndReleaseAllAudioEvents_4521F0",
+      "address": "0x004521F0",
+      "size": 55,
+      "sha256": "3797a5f2275cf79dcf5a8b156ead35c7522bbad1ea644d14c367da6036e3e890",
+      "purpose": "Stop every event on the service's active list and release its event slot.",
+      "direct_call_site": "0x00451971"
+    },
+    {
+      "name": "PurgeStoppedAudioEvents_452230",
+      "address": "0x00452230",
+      "size": 53,
+      "sha256": "a17cecb490cda4f7757b55a36670c3b90a775fa066ecdde5aeaf02bcf3b97cde",
+      "purpose": "Walk the audio event list and release the slots whose events are already marked stopped.",
+      "direct_call_site": "0x00451976"
+    },
+    {
+      "name": "AudioEventAudibleDistance_4522A0",
+      "address": "0x004522A0",
+      "size": 20,
+      "sha256": "337632e04774200cf78e83fb380925810c5c6a58b19af682dda69b9662a52673",
+      "purpose": "Return the audible-distance field from the sound definition when the audio event service is initialized.",
+      "direct_call_site": "0x0045AA23"
+    },
+    {
+      "name": "StopAudioEvent_4523D0",
+      "address": "0x004523D0",
+      "size": 53,
+      "sha256": "708ea8c7bc0b41910fac5013f1fc86a07bc710d51e62a89304fc2db12ee46de4",
+      "purpose": "Detach the event's voice, invalidate its playing state, and release its loaded sample references.",
+      "direct_call_site": "0x00451AC0"
+    },
+    {
+      "name": "DetachAudioEventVoice_452410",
+      "address": "0x00452410",
+      "size": 122,
+      "sha256": "a2d8bc3f1c752fa727fefafd1346582945e88d0d72177aa4935ef6d2034938c5",
+      "purpose": "Stop the voice when needed and release its reservation and event association.",
+      "direct_call_site": "0x004523DC"
+    },
+    {
+      "name": "StartAudioEventBuffer_452490",
+      "address": "0x00452490",
+      "size": 117,
+      "sha256": "7a2f4a624cdd4c5a437c7d5aa129a3057170fb55439a0a0b80d9434103b3431f",
+      "purpose": "Attach the pending sample buffer to the reserved voice and attempt to start playback.",
+      "direct_call_site": "0x00451BA0"
+    },
+    {
+      "name": "AdvanceAudioEventPlayback_452510",
+      "address": "0x00452510",
+      "size": 112,
+      "sha256": "69b97ae5ebdb5714c894c81d1bd81b57738ee2d7762226a72bfffa25eec610b9",
+      "purpose": "Process the event's pending, delayed, or finished state using the current clock and audio enable flag.",
+      "direct_call_site": "0x00451A83"
+    },
+    {
+      "name": "ScheduleAudioEventDelay_452690",
+      "address": "0x00452690",
+      "size": 50,
+      "sha256": "323eadc3f2ce3b869bc663ded2b0d82607c59a158e24a33e95006f179b29ad26",
+      "purpose": "Record a resume time and state and move the sound event into its delayed state.",
+      "direct_call_site": "0x0045267C"
+    },
+    {
+      "name": "AcquireAudioEventVoice_452810",
+      "address": "0x00452810",
+      "size": 123,
+      "sha256": "4a3dba94e718ea8ee2370e50562e57ee8b8b269fee06035f8d038893180e9e0e",
+      "purpose": "Select an audio voice for the event's priority, stopping its previous playback and preparing its timer when reused.",
+      "direct_call_site": "0x004525B0"
+    },
+    {
+      "name": "SkipAudioEventThingSection_452B00",
+      "address": "0x00452B00",
+      "size": 45,
+      "sha256": "090c9ff4b757de0e380983a980510b3272409aea146eda953c6bb79658a2543a",
+      "purpose": "Advance over the initial length-prefixed bytes and call the AVNT record skipping routine.",
+      "direct_call_site": "0x00415596"
+    },
+    {
+      "name": "PlaySoundEffectAtVolume_452D80",
+      "address": "0x00452D80",
+      "size": 55,
+      "sha256": "542feaf50edf2c1602cb05fa110516e4e155d481dec09b4d0779f0eef6bd18be",
+      "purpose": "Find an effect by ID, allocate an admitted event, set its requested gain, and advance playback.",
+      "direct_call_site": "0x0043C618"
+    },
+    {
+      "name": "PlayPannedSoundEffect_452DC0",
+      "address": "0x00452DC0",
+      "size": 66,
+      "sha256": "5859bb9e4d691be08e095abdb5b58c411c8eda3599f2a2a1210c241e531bb560",
+      "purpose": "Find and allocate a sound event, set its gain and pan, and advance playback.",
+      "direct_call_site": "0x004919A8"
+    },
+    {
+      "name": "PlayPannedCategoryTwoSoundEffect_452E10",
+      "address": "0x00452E10",
+      "size": 76,
+      "sha256": "77f25a7045b810b86c73f12c12723643faa86264c73ccd37002186e4d3562844",
+      "purpose": "Set gain and pan on a newly allocated sound event and set its playback category to two before advancing playback.",
+      "direct_call_site": "0x00491998"
+    },
+    {
+      "name": "SetImmediateAudioEventGain_452EE0",
+      "address": "0x00452EE0",
+      "size": 40,
+      "sha256": "f5279d7973baa3ce884f8efdc914958b7d36451d78e13c117a030f0899b0cac9",
+      "purpose": "Calculate the event's target gain, set the timer's raw gain, and update it immediately.",
+      "direct_call_site": "0x00452DA7"
+    },
+    {
+      "name": "CalculateAudioEventGain_452F10",
+      "address": "0x00452F10",
+      "size": 51,
+      "sha256": "76ed389f3b80822a6a36e6214d1e7eb2c353c471b51f4809f059f5fa1136f81d",
+      "purpose": "Clamp the supplied percentage and scale it by the sound definition's current gain using the original integer formula.",
+      "direct_call_site": "0x00452EF1"
+    },
+    {
+      "name": "SetInterpolatedAudioEventGain_452F50",
+      "address": "0x00452F50",
+      "size": 34,
+      "sha256": "d8946178c176192e069762ad1055ac58ff7cfe1996f6accfae392c88ed190db4",
+      "purpose": "Calculate the event's gain and send it to the timer's interpolated update path.",
+      "direct_call_site": "0x0045AB24"
+    },
+    {
+      "name": "SetImmediateAudioEventPan_452F80",
+      "address": "0x00452F80",
+      "size": 31,
+      "sha256": "490817b2c9cf35c8d10eb3a736f9ac6860674e9dc5adf02f055e32ad3745fcba",
+      "purpose": "Convert the supplied pan to the event timer scale and set its raw pan.",
+      "direct_call_site": "0x00452DF2"
+    },
+    {
+      "name": "ConvertAudioEventPan_452FA0",
+      "address": "0x00452FA0",
+      "size": 54,
+      "sha256": "103b10e25565113104bb6009d0859f53e236e856c3571c763068cdf1d4b1f34f",
+      "purpose": "Clamp pan to its original signed range and convert it to the centered fixed-point timer value.",
+      "direct_call_site": "0x00452F85"
+    },
+    {
+      "name": "SetInterpolatedAudioEventPan_452FE0",
+      "address": "0x00452FE0",
+      "size": 31,
+      "sha256": "6959f7148014a34f63d97e794f9f42adfc8fccbb62366593051bfa336a0f8662",
+      "purpose": "Convert pan to the fixed-point timer scale and apply it through the interpolation path.",
+      "direct_call_site": "0x0045AB1D"
+    },
+    {
+      "name": "DisableEffectsAudio_453050",
+      "address": "0x00453050",
+      "size": 11,
+      "sha256": "33970dc31dbf3b3c665974c89e911d6516a69480047628f9b532b6194a998dcf",
+      "purpose": "Clear the flag allowing effects audio.",
+      "direct_call_site": "0x004AAD31"
+    },
+    {
+      "name": "EnableEffectsAudio_453060",
+      "address": "0x00453060",
+      "size": 11,
+      "sha256": "e9f3ace385d9ae0db78051e80f03d35450e59cd85d560373dec0becfc77bff9e",
+      "purpose": "Set the flag allowing effects audio.",
+      "direct_call_site": "0x004AAD38"
+    },
+    {
+      "name": "EffectsAudioEnabled_453070",
+      "address": "0x00453070",
+      "size": 6,
+      "sha256": "1368e30b72898088f61a73b601f3e3d6e53e89f1eeddb9d1af29bb8ce5340c5a",
+      "purpose": "Read the state of the effects audio enable flag.",
+      "direct_call_site": "0x004AA7EC"
+    },
+    {
+      "name": "ServerEquipmentFilterBitEnabled_453080",
+      "address": "0x00453080",
+      "size": 51,
+      "sha256": "7dd4f1e4ade6932dece6f5ba82818221eaec5d29c1f59562c5a6c4a33ed7e9eb",
+      "purpose": "Check the requested bit in the weapon or armor allowance mask based on the active equipment filter.",
+      "direct_call_site": "0x004537B1"
     },
     {
       "name": "gui_server_object_list_4530C0_45384F",

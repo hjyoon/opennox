@@ -21,7 +21,7 @@ func nox_xxx_XorEaxEaxSub_464BA0(win *C.nox_window, event C.int, a, b C.uintptr_
 
 //export nox_xxx_inventoryWndProc_464BB0
 func nox_xxx_inventoryWndProc_464BB0(win *C.nox_window, event C.int, a, b C.uintptr_t) C.int {
-	return C.int(inventoryFramePointerEvent(int(event)))
+	return C.int(handleInventoryFramePointer_464BB0(int(event)))
 }
 
 //export sub_464770

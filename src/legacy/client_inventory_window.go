@@ -114,7 +114,7 @@ func newInventoryWindow() *gui.Window {
 	}
 	hud.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	setInventoryCallbacks(hud, abi.hud, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		return gui.RawEventResp(inventoryFramePointerEvent(ev.EventCode()))
+		return gui.RawEventResp(handleInventoryFramePointer_464BB0(ev.EventCode()))
 	}, drawInventoryHUD_466580, nil)
 	hud.DrawData().BgImageHnd = Nox_xxx_gLoadImg("CurrentWeapon").C()
 	hud.DrawData().HlImageHnd = Nox_xxx_gLoadImg("CurrentWeaponLit").C()

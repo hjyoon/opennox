@@ -43,7 +43,7 @@ func sub_478480(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 
 //export sub_478650
 func sub_478650(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
-	return C.int(handleShopPointer(int(event), uintptr(arg)))
+	return C.int(handleShopStockPointer_478650(int(event), uintptr(arg)))
 }
 
 //export sub_478970

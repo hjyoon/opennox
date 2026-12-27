@@ -136,7 +136,7 @@ func sub_44E560() *C.nox_window {
 
 //export nox_client_wndQuestBriefProc_44E630
 func nox_client_wndQuestBriefProc_44E630(unused1 *C.nox_window, event C.int, unused2 C.uintptr_t, unused3 C.uintptr_t) C.int {
-	return C.int(handleBriefingInput(int(event)))
+	return C.int(handleBriefingInput_44E630(int(event)))
 }
 
 //export nox_xxx_wndProc_44E6E0

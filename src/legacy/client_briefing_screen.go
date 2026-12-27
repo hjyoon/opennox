@@ -199,7 +199,7 @@ func setBriefingInput(win *gui.Window) {
 		return
 	}
 	win.SetInputProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		return gui.RawEventResp(handleBriefingInput(ev.EventCode()))
+		return gui.RawEventResp(handleBriefingInput_44E630(ev.EventCode()))
 	})
 }
 
@@ -236,7 +236,7 @@ func fadeInAfterBriefing() {
 	legacyWords.worldDrawSuppressed_85B7C4 = 1
 }
 
-func handleBriefingInput(event int) int {
+func handleBriefingInput_44E630(event int) int {
 	if memmap.Uint32(0x5D4594, briefingInputEnabledOffset_69F4A4) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC) == 1 {
 		return 1
 	}

@@ -188,10 +188,15 @@ func (st *westwoodLobbyScreen) show() bool {
 	st.anim = createMenuSlideAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodLobbyState
 	noxClient.GameAddStateCode(westwoodLobbyState)
-	// GAME.EXE 447600 focuses the entry as soon as the lobby opens.
-	root.ChildByID(westwoodLobbyEntry).Focus()
+	st.focusWestwoodChatEntry_447600()
 	st.loadRooms(true)
 	return true
+}
+
+func (st *westwoodLobbyScreen) focusWestwoodChatEntry_447600() {
+	if st.root != nil && !hasModalDialog_44A4A0() {
+		st.root.ChildByID(westwoodLobbyEntry).Focus()
+	}
 }
 
 func handleWestwoodLobbyListInput_447BF0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -528,7 +533,7 @@ func (st *westwoodLobbyScreen) send(action bool) {
 func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	// GAME.EXE 41F3A0 and 446A20 show the stock Disconnect button while
 	// downloading the channel list and joining the selected channel.
-	st.closeRosterMenu()
+	st.closeWestwoodRosterMenu_448380()
 	owner := st.root
 	if id == westwoodServerConnectText {
 		owner = nil // The server picker at 00449990 opens an ownerless wait.
@@ -731,7 +736,7 @@ func (st *westwoodLobbyScreen) chooseChannel_447DA5(list *gui.Window, row uintpt
 }
 
 func (st *westwoodLobbyScreen) releaseWindow() {
-	st.closeRosterMenu()
+	st.closeWestwoodRosterMenu_448380()
 	st.closeWait()
 	st.closeDialog()
 	if render := st.root.GUI().Render(); render != nil {
@@ -782,7 +787,7 @@ func (st *westwoodLobbyScreen) slideOut(next func()) {
 }
 
 func (st *westwoodLobbyScreen) startSlideOut(next func()) {
-	st.closeRosterMenu()
+	st.closeWestwoodRosterMenu_448380()
 	st.anim.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	st.anim.SetDoneOut(func() {

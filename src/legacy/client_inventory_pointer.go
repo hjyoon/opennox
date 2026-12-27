@@ -388,7 +388,7 @@ func clientInventoryFinishDrag(dragged *client.Drawable) {
 	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 }
 
-func inventoryFramePointerEvent(event int) int32 {
+func handleInventoryFramePointer_464BB0(event int) int32 {
 	return int32(bool2int(event != 8 && event != 12 && event != 16))
 }
 

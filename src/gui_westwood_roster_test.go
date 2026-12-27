@@ -246,9 +246,12 @@ func TestWestwoodLobbyRosterMenuMatchesGameEXE(t *testing.T) {
 				button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN, Pos: pos})
 				button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
 			case "leave":
-				st.dismissRosterMenuOutside(st.rosterMenu.GlobalPos())
-				if st.rosterMenu == nil {
-					t.Fatal("menu closed before the mouse left")
+				origin, size := st.rosterMenu.GlobalPos(), st.rosterMenu.Size()
+				for _, pos := range []image.Point{origin, origin.Add(image.Pt(size.X, 0)), origin.Add(image.Pt(0, size.Y))} {
+					st.dismissRosterMenuOutside(pos)
+					if st.rosterMenu == nil {
+						t.Fatalf("menu closed while the pointer was on its border at %v", pos)
+					}
 				}
 				st.dismissRosterMenuOutside(image.Pt(0, 0))
 			}
@@ -281,6 +284,27 @@ func TestWestwoodLobbyRosterMenuMatchesGameEXE(t *testing.T) {
 				t.Fatalf("notice shown = %t, want %t", notice, wantNotice)
 			}
 		})
+	}
+}
+
+func TestWestwoodRosterCloseKeepsActiveDialogFocus_447600(t *testing.T) {
+	st, _, entry := newWestwoodRosterTestScreen(t)
+	g := entry.GUI()
+	dialog := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 10, 10, 80, 14,
+		&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 16})
+	previous := activeModalDialog_69F0A4
+	t.Cleanup(func() { activeModalDialog_69F0A4 = previous })
+	activeModalDialog_69F0A4 = dialog
+	dialog.Focus()
+	if g.Focused() != dialog {
+		t.Fatal("dialog did not take focus")
+	}
+	st.rosterMenu = g.NewWindowRaw(st.root, gui.StatusEnabled, 20, 20, 80, 20, nil)
+
+	st.closeWestwoodRosterMenu_448380()
+
+	if st.rosterMenu != nil || g.Focused() != dialog {
+		t.Fatal("closing the roster menu changed focus while a dialog was active")
 	}
 }
 

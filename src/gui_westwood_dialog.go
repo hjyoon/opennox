@@ -52,7 +52,7 @@ func (st *westwoodLobbyScreen) openDialog(file string, controls ...uint) *gui.Wi
 	if st.dialog != nil || st.request != nil {
 		return nil
 	}
-	st.closeRosterMenu()
+	st.closeWestwoodRosterMenu_448380()
 	dialog := newWestwoodModal(file, controls...)
 	if dialog == nil {
 		st.dialogMessage("Wol.c:Unknownerror")

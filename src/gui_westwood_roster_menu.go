@@ -44,7 +44,7 @@ func (st *westwoodLobbyScreen) openRosterMenu_447E22(row uintptr, pos image.Poin
 	})
 	menu.SetMessageProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 		if click, ok := event.(*WindowControlActivated); ok && click.Control == button {
-			st.closeRosterMenu()
+			st.closeWestwoodRosterMenu_448380()
 			st.toggleRosterIgnore_446AE0(name)
 			return gui.RawEventResp(1)
 		}
@@ -53,21 +53,16 @@ func (st *westwoodLobbyScreen) openRosterMenu_447E22(row uintptr, pos image.Poin
 }
 
 func (st *westwoodLobbyScreen) dismissRosterMenuOutside(pos image.Point) {
-	if menu := st.rosterMenu; menu != nil {
-		topLeft := menu.GlobalPos()
-		if !pos.In(image.Rectangle{Min: topLeft, Max: topLeft.Add(menu.Size())}) {
-			st.closeRosterMenu()
-		}
+	if menu := st.rosterMenu; menu != nil && !menu.ContainsScreenPoint(pos) {
+		st.closeWestwoodRosterMenu_448380()
 	}
 }
 
-func (st *westwoodLobbyScreen) closeRosterMenu() {
+func (st *westwoodLobbyScreen) closeWestwoodRosterMenu_448380() {
 	if menu := st.rosterMenu; menu != nil {
 		st.rosterMenu = nil
 		menu.Destroy()
-		if st.root != nil {
-			st.root.ChildByID(westwoodLobbyEntry).Focus()
-		}
+		st.focusWestwoodChatEntry_447600()
 	}
 }
 

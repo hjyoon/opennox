@@ -3740,6 +3740,14 @@
       "direct_call_site": "0x00428B79"
     },
     {
+      "name": "ConsoleControlBindingList_42CD70",
+      "address": "0x0042CD70",
+      "size": 6,
+      "sha256": "7f8e03ce10fdc26c61f812bc366df9fb04081c0717b5c95f1c48f395d84330a5",
+      "purpose": "Returns the input binding list head scanned for the console toggle key.",
+      "direct_call_site": "0x00450F4F"
+    },
+    {
       "name": "ResetControlBindingsAndQueues_42CD90",
       "address": "0x0042CD90",
       "size": 96,
@@ -3956,6 +3964,14 @@
       "direct_call_site": "0x0043A209"
     },
     {
+      "name": "MouseNearlyStill_430B30",
+      "address": "0x00430B30",
+      "size": 6,
+      "sha256": "cdb858449257218d07947850c765d52d18729c702374edd6c89e7078082777bc",
+      "purpose": "Returns the mouse idle-motion flag set after a series of small pointer movements.",
+      "direct_call_site": "0x0046BCE6"
+    },
+    {
       "name": "SetViewportClipBounds_430B50",
       "address": "0x00430B50",
       "size": 39,
@@ -3994,6 +4010,14 @@
       "sha256": "5cce0565fa90e8cc72038e38ba25190ac6c1d2f75200e8b58cd5a8ef26232bd8",
       "purpose": "Releases the floor rendering buffer and clears its owner pointer.",
       "direct_call_site": "0x00430BA0"
+    },
+    {
+      "name": "ReleaseDiagnosticFloorBuffer_430EF0",
+      "address": "0x00430EF0",
+      "size": 11,
+      "sha256": "6ebf424b352e5aaa7d6c1024de6b3e66f3758b75892164aa1d8b90747a8c33a1",
+      "purpose": "Releases the floor buffer and returns success to the video diagnostic path.",
+      "direct_call_site": "0x00451781"
     },
     {
       "name": "InitializeNativeAudioPlayback_4311F0",
@@ -4568,6 +4592,17 @@
       "sha256": "36f254931d8efa5463a563b417b0284ca1cfee2baf99cf9bf2456e27cb0bbbb7",
       "purpose": "Tests the cursor position against the lobby map panel bounds for the current region selection.",
       "direct_call_site": "0x00438D9A"
+    },
+    {
+      "name": "DrawNoxWorldRegionWindow_438E30",
+      "address": "0x00438E30",
+      "size": 188,
+      "sha256": "c9b69e0284b78a51e9b8a6bc38e7e044ed444d0b9ebb3ac6d597b1997450c917",
+      "purpose": "Draws the selected map region background and the visible static text of its child windows. The original window initializer registers it as the draw callback at 00438140.",
+      "window_callback_registration": {
+        "push_site": "0x0043813A",
+        "call_site": "0x00438140"
+      }
     },
     {
       "name": "extractWOLGameHost_439CC0",
@@ -7956,6 +7991,22 @@
       "purpose": "Reads the next sixteen-bit code unit and repeats the draw loop until NUL. PE32 file offset 0x040827."
     },
     {
+      "name": "FreeBitmapFontRecord_440840",
+      "address": "0x00440840",
+      "size": 48,
+      "sha256": "cdffb3253db69a6067db96a96973f53d21f9fb9fcdcc36e3adecf76a5fe25e8a",
+      "purpose": "Frees the bitmap font range and glyph buffers, then frees the font record.",
+      "direct_call_site": "0x0043F304"
+    },
+    {
+      "name": "CountBitmapFontRangeGlyphs_440870",
+      "address": "0x00440870",
+      "size": 47,
+      "sha256": "f61a6534678c4f6725be82782600d195211cc402d1b05797268d7fa74f8d238c",
+      "purpose": "Sums the inclusive glyph counts of the bitmap font's stored character ranges.",
+      "direct_call_site": "0x0043F521"
+    },
+    {
       "name": "missingBitmapGlyphInk_4408A0",
       "address": "0x004408A0",
       "size": 23,
@@ -8523,6 +8574,38 @@
       "purpose": "Reports whether the MOTD window exists and is visible."
     },
     {
+      "name": "InitializeWestwoodLobbyChannelNames_446970",
+      "address": "0x00446970",
+      "size": 83,
+      "sha256": "e121ee858cb4e41a865c2cc8e587063412eae3ad2c7bad63e807494970092e27",
+      "purpose": "Looks up the localized names of the built-in Westwood lobby channels and marks the table initialized.",
+      "direct_call_site": "0x00447655"
+    },
+    {
+      "name": "RefreshWestwoodLobbyTitle_446CC0",
+      "address": "0x00446CC0",
+      "size": 129,
+      "sha256": "15c75017d0f991fc7b9601181c7b89a4fea3a9aae69718ab586ab802f211aa02",
+      "purpose": "Formats the active chat title and updates the lobby controls from the current login and channel state.",
+      "direct_call_site": "0x00447873"
+    },
+    {
+      "name": "ReadTransferredWestwoodLobbyText_446D50",
+      "address": "0x00446D50",
+      "size": 36,
+      "sha256": "411b9f84b6de0a0dbc2ff61302bd542f9df722420416a1c6e088a77daaa45196",
+      "purpose": "Fetches transfer slot zero and forwards the payload and size to the lobby text handler.",
+      "direct_call_site": "0x00447854"
+    },
+    {
+      "name": "FocusWestwoodChatEntry_447600",
+      "address": "0x00447600",
+      "size": 22,
+      "sha256": "da6957a3bdca640421f5dde76a7e4f141cc4faa61c187b44fc52965bd5d3c720",
+      "purpose": "Focuses the chat entry when the original modal dialog slot is empty.",
+      "direct_call_site": "0x00447865"
+    },
+    {
       "name": "OpenWestwoodChatLobby_447620",
       "address": "0x00447620",
       "size": 1455,
@@ -8553,6 +8636,14 @@
       }
     },
     {
+      "name": "CloseWestwoodRosterMenu_448380",
+      "address": "0x00448380",
+      "size": 29,
+      "sha256": "5481425ca52a2b2bae951783888432945a6d72e2e13e6cbf36a1e71fda992d19",
+      "purpose": "Destroys the Westwood roster menu, clears its pointer and applies the chat entry focus rule.",
+      "direct_call_site": "0x004483CA"
+    },
+    {
       "name": "DrawWestwoodLobbyBackground_4483A0",
       "address": "0x004483A0",
       "size": 163,
@@ -8562,6 +8653,14 @@
         "push_site": "0x00447689",
         "call_site": "0x0044768F"
       }
+    },
+    {
+      "name": "ActivateWestwoodDirectLaunchControl_448450",
+      "address": "0x00448450",
+      "size": 62,
+      "sha256": "1bf8f7c712b11f7819819a0130ae88711fcad40bc290b10b1d7031d804e0a403",
+      "purpose": "Initializes Westwood lobby channels and activates the control with ID 1905 when direct launch is enabled.",
+      "direct_call_site": "0x00447BAF"
     },
     {
       "name": "ShowWestwoodFindResult_4490C0",
@@ -8802,6 +8901,30 @@
       "size": 287,
       "sha256": "09f4bbea8c0cbab7e9b9fb2bbd4a131ad5bc4c86b4ebe3d07a4df3c3a0dec13b",
       "purpose": "Writes the equipment record size and loads eight facing frame arrays using the count from the owning player animation."
+    },
+    {
+      "name": "PlayerDrawClothingNameIndex_44BA60",
+      "address": "0x0044BA60",
+      "size": 91,
+      "sha256": "4b5b6bdae83a814c2057186fb109ad82ab18b151db5d748d0865bf44e1bfac3a",
+      "purpose": "Searches the player rendering clothing table for the named item and returns its index.",
+      "direct_call_site": "0x0044B81C"
+    },
+    {
+      "name": "PlayerDrawEquipmentNameIndex_44BAC0",
+      "address": "0x0044BAC0",
+      "size": 91,
+      "sha256": "a5925ba21bf48ac6ac3f96b24d294b68b276ae6176eba7880f0a6c56a8b01a7f",
+      "purpose": "Searches the player rendering weapon and equipment table for the named item and returns its index.",
+      "direct_call_site": "0x0044B854"
+    },
+    {
+      "name": "PlayerDrawAnimationNameIndex_44BB20",
+      "address": "0x0044BB20",
+      "size": 91,
+      "sha256": "90362bf01259a10d5cf88c7f427dc35e5a9488db26eb3e589e1e946d411f56da",
+      "purpose": "Searches the player state animation name table and returns the matching index.",
+      "direct_call_site": "0x0044B766"
     },
     {
       "name": "ParseMonsterDrawData_44BB80",
@@ -9129,6 +9252,30 @@
       "purpose": "Checks the client type index against the stored count before indexing the original type table. PE32 file offset 0x04CF10."
     },
     {
+      "name": "ClientThingDisplayName_44CF30",
+      "address": "0x0044CF30",
+      "size": 33,
+      "sha256": "688a23a0db950e99cc0f222abf1c97eca59aaeadf6bdb7e69b6f859dfff9ffe4",
+      "purpose": "Returns the localized display name at offset 4 of a valid client thing record.",
+      "direct_call_site": "0x004BF773"
+    },
+    {
+      "name": "ClientThingDescription_44CF60",
+      "address": "0x0044CF60",
+      "size": 33,
+      "sha256": "7e03e31675c31bb349dc10e2a3a4a7217528fea8bc466057cea15939b2e2de3a",
+      "purpose": "Returns the localized description at offset 8 of a valid client thing record.",
+      "direct_call_site": "0x004632FD"
+    },
+    {
+      "name": "ClientThingPrettyImage_44CF90",
+      "address": "0x0044CF90",
+      "size": 33,
+      "sha256": "97fe034cea6d73e054998e24a60ea62f4fcfefa32ec57b7bf7d3cf97a1175b43",
+      "purpose": "Returns the image handle stored at offset 112 of a valid client thing record.",
+      "direct_call_site": "0x00463324"
+    },
+    {
       "name": "lookupClientThingIndex_44CFC0",
       "address": "0x0044CFC0",
       "size": 14,
@@ -9399,6 +9546,14 @@
       "direct_call_site": "0x004371C7"
     },
     {
+      "name": "StopFadeByDrawCallback_44DF90",
+      "address": "0x0044DF90",
+      "size": 60,
+      "sha256": "cb7b5a7d0d32d62353a02bf34200557aa863203f2a091c49ce92faed07c563a3",
+      "purpose": "Clears matching active fade slots before running their completion callbacks.",
+      "direct_call_site": "0x0044DAD2"
+    },
+    {
       "name": "FindActiveScreenFadeByDrawCallback_44DFD0",
       "address": "0x0044DFD0",
       "size": 33,
@@ -9486,6 +9641,17 @@
       "purpose": "the exact PE32 Briefing.wnd root-window constructor used as the provenance anchor for the native Credits presentation"
     },
     {
+      "name": "HandleBriefingInput_44E630",
+      "address": "0x0044E630",
+      "size": 164,
+      "sha256": "d60f9b5b4629982a229097bdf0e2c6330f787a24d378ff89eed8751591d78892",
+      "purpose": "Consumes briefing input and finishes playback or opens the campaign save window when the briefing state allows. The original window initializer registers it as the procedure callback at 0044E5B5.",
+      "window_callback_registration": {
+        "push_site": "0x0044E5AF",
+        "call_site": "0x0044E5B5"
+      }
+    },
+    {
       "name": "draw_client_briefing_44E6F0",
       "address": "0x0044E6F0",
       "size": 437,
@@ -9499,6 +9665,17 @@
       "sha256": "e5bf8782fa051ce225c615969bd4009dc33a81cdec918fe905cb01b235feb2e0",
       "purpose": "Return a scroll step of one in credits mode and zero for other briefing modes.",
       "direct_call_site": "0x0044E6F5"
+    },
+    {
+      "name": "AcceptCompletedBriefingDraw_44E8D0",
+      "address": "0x0044E8D0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns success without drawing when the briefing has replaced its draw callback. The original window initializer registers it as the draw callback at 0044E895.",
+      "window_callback_registration": {
+        "push_site": "0x0044E88F",
+        "call_site": "0x0044E895"
+      }
     },
     {
       "name": "drawQuestBriefingScore_44E8E0",
@@ -9751,6 +9928,14 @@
       "sha256": "d1cc8bdf09fd20da60a2ba974b7175fd949f4821e34ac6846ce693f5383b078b",
       "purpose": "Hide the visible console, releasing the focus it owns and clearing its transient window state.",
       "direct_call_site": "0x0047757E"
+    },
+    {
+      "name": "ToggleGUIConsoleWindow_451350",
+      "address": "0x00451350",
+      "size": 179,
+      "sha256": "5cb2fb9788dadfbc4b04a0b61a93312c919b8a82ba020e625e7174aa27ed27a0",
+      "purpose": "Changes console visibility while applying its focus, scrollback and modal rules.",
+      "direct_call_site": "0x00450F95"
     },
     {
       "name": "GUIConsoleVisible_451410",
@@ -12057,6 +12242,28 @@
       "direct_call_site": "0x00467369"
     },
     {
+      "name": "IgnoreInventoryWindowInput_464BA0",
+      "address": "0x00464BA0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero for the no-input procedure registered on the inventory window. The original window initializer registers it as the procedure callback at 00465EB0.",
+      "window_callback_registration": {
+        "push_site": "0x00465EAA",
+        "call_site": "0x00465EB0"
+      }
+    },
+    {
+      "name": "HandleInventoryFramePointer_464BB0",
+      "address": "0x00464BB0",
+      "size": 28,
+      "sha256": "1052815d012b5abe28ffb314aa6ba17eb36efca2749085169615db831d1e6d07",
+      "purpose": "Consumes frame input except the held events for the three mouse buttons. The original window initializer registers it as the procedure callback at 00465FEB.",
+      "window_callback_registration": {
+        "push_site": "0x00465FE5",
+        "call_site": "0x00465FEB"
+      }
+    },
+    {
       "name": "DispatchInventoryPointerEvent_464BD0",
       "address": "0x00464BD0",
       "size": 2987,
@@ -12119,6 +12326,17 @@
       "sha256": "e9259675184b0053f9f194fc1cbb272ead435a22035489b0a81f910b67ae0e8d",
       "purpose": "Read the client inventory quest level used when writing a received character save.",
       "direct_call_site": "0x0041CA36"
+    },
+    {
+      "name": "DrawInventoryControlWithoutBackground_4661C0",
+      "address": "0x004661C0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a successful draw status without rendering the inventory control. The original window initializer registers it as the draw callback at 00465EB0.",
+      "window_callback_registration": {
+        "push_site": "0x00465EA5",
+        "call_site": "0x00465EB0"
+      }
     },
     {
       "name": "CreateInventoryPanelButtons_466C40",
@@ -12255,6 +12473,22 @@
       "sha256": "1be0e141a012417c7dff039b1e62f8b89b7ddd7b98dcfa34690f0cb6b47cd044",
       "purpose": "Return the inventory root window pointer.",
       "direct_call_site": "0x0046BF07"
+    },
+    {
+      "name": "InventoryUpperPassThroughBounds_4676B0",
+      "address": "0x004676B0",
+      "size": 6,
+      "sha256": "62282ee4b260b2b213c3a59e3d4e04626fd57a5d3fe52aaf1cfc121401c295df",
+      "purpose": "Returns the upper inventory rectangle used by the cursor pass-through check.",
+      "direct_call_site": "0x0046BF5C"
+    },
+    {
+      "name": "InventoryLowerPassThroughBounds_4676C0",
+      "address": "0x004676C0",
+      "size": 6,
+      "sha256": "b64f30108792d175f232fa2f8553d222b40718c0a4c3852d0b5ebd211ff9dd2a",
+      "purpose": "Returns the lower inventory rectangle used by the cursor pass-through check.",
+      "direct_call_site": "0x0046BF73"
     },
     {
       "name": "FindClientInventoryDrawable_4676D0",
@@ -12780,12 +13014,28 @@
       "direct_call_site": "0x0043E333"
     },
     {
+      "name": "ReclaimDestroyedGUIWindows_46C200",
+      "address": "0x0046C200",
+      "size": 149,
+      "sha256": "884be0a472ae64a03fe2ccf79d09549e21d98f554fb8b09472893aceccb0bb2e",
+      "purpose": "Clears retained window references, sends each deferred window its destroy event and releases the window record.",
+      "direct_call_site": "0x0046C105"
+    },
+    {
       "name": "DrawTopLevelWindowsInLayerOrder_46C2E0",
       "address": "0x0046C2E0",
       "size": 131,
       "sha256": "2e3faaffb831117658e1c519072514ad165ff1ff76956e754c59b0aaa86339a6",
       "purpose": "Walk the root windows in separate passes according to their layer flags and invoke their drawing paths.",
       "direct_call_site": "0x0043E71A"
+    },
+    {
+      "name": "DrawWindowAndChildTree_46C370",
+      "address": "0x0046C370",
+      "size": 105,
+      "sha256": "3b607e814c43a715181528f88cfb1128e34260a9fc49128efde47008b446aa34",
+      "purpose": "Draws a visible window and its border in order, then traverses its child windows.",
+      "direct_call_site": "0x0046C2FE"
     },
     {
       "name": "CreateGUIWindow_46C3E0",
@@ -12898,6 +13148,14 @@
       "sha256": "af13eb8737a6973758f400cf56694042f1d04ae6370b87c8fc005fc23bea1e86",
       "purpose": "Format a wide rank-list row using the supplied arguments and append it to the requested column.",
       "direct_call_site": "0x00470091"
+    },
+    {
+      "name": "RefreshClientRankRowsCallback_46DCB0",
+      "address": "0x0046DCB0",
+      "size": 5,
+      "sha256": "ec7d2aa54ab353ae3e298f2752ca2bce4eae1ebdb8c1ddeefde03cd044576859",
+      "purpose": "Tail-calls the active rank view refresh from the round end path.",
+      "direct_call_site": "0x004D26E9"
     },
     {
       "name": "DrawQuestRankDisplay_46FFD0",
@@ -13462,6 +13720,17 @@
       "sha256": "9761d164a13720ab5b40b0f928ce5276f49ca73495e5c61b3ccba894a79fd1b9",
       "purpose": "Send the shop close request and clear the inventory shop mode if a shop interaction is active.",
       "direct_call_site": "0x0049B874"
+    },
+    {
+      "name": "HandleShopStockPointer_478650",
+      "address": "0x00478650",
+      "size": 212,
+      "sha256": "8e5db63bc822a7cfe2fa674182000c89ee8bbf8fbc9b4aa5a25e4eca1dd2033f",
+      "purpose": "Handles stock item presses and wheel input when the book reward animation allows interaction. The original window initializer registers it as the procedure callback at 0047817D.",
+      "window_callback_registration": {
+        "push_site": "0x00478177",
+        "call_site": "0x0047817D"
+      }
     },
     {
       "name": "ConfirmSingleShopPurchase_478880",
@@ -14628,6 +14897,14 @@
       "direct_call_site": "0x0047D2E2"
     },
     {
+      "name": "CircleWithinRenderClip_49F8E0",
+      "address": "0x0049F8E0",
+      "size": 73,
+      "sha256": "c7fea8af3bee58366b9636d1c332e9a5d31bea3bb4ce46052274f30ffeeeda8d",
+      "purpose": "Tests whether the circle's outer edges fit inside the current renderer clip rectangle.",
+      "direct_call_site": "0x004B24A1"
+    },
+    {
       "name": "ClipCircleEdgeRows_49FC20",
       "address": "0x0049FC20",
       "size": 385,
@@ -14690,6 +14967,14 @@
       "sha256": "aea3ed352da7c439e0cacf725b879baaddb60ad86b7de5a3f16803f2367d2b0f",
       "purpose": "Walks the current server list to the requested row.",
       "direct_call_site": "0x00439339"
+    },
+    {
+      "name": "ParseWindowRGBColor_4A0570",
+      "address": "0x004A0570",
+      "size": 107,
+      "sha256": "a329db7e61208e883620b853896f2623addcadd668d5dd146a36cf95cb6078c8",
+      "purpose": "Reads three numeric window color components and writes the packed render color.",
+      "direct_call_site": "0x004A0684"
     },
     {
       "name": "ParseWindowBackgroundColor_4A0650",

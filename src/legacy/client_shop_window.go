@@ -113,7 +113,7 @@ func clientShopWindowEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRes
 
 func clientShopWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleShopPointer(ev.EventCode(), packed))
+	return gui.RawEventResp(handleShopStockPointer_478650(ev.EventCode(), packed))
 }
 
 func showInventoryRepair() int32 {
@@ -185,7 +185,7 @@ func setShopScrollOffset(offset uint32) {
 	ownedServerWindowEvent(shopSlider, 16394, uintptr(shopScrollLimit-offset), 0)
 }
 
-func handleShopPointer(event int, packed uintptr) int {
+func handleShopStockPointer_478650(event int, packed uintptr) int {
 	if BookRewardActive_45D9B0() != 0 {
 		return 1
 	}

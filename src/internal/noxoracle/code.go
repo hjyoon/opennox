@@ -18,16 +18,17 @@ import (
 const codeManifestSchema = "opennox-game-exe-code-v2"
 
 type codeRecord struct {
-	Name                       string                      `json:"name"`
-	Address                    string                      `json:"address"`
-	Size                       uint32                      `json:"size"`
-	SHA256                     string                      `json:"sha256"`
-	Purpose                    string                      `json:"purpose"`
-	DirectCallSite             string                      `json:"direct_call_site,omitempty"`
-	WindowCallbackRegistration *windowCallbackRegistration `json:"window_callback_registration,omitempty"`
-	ExecutableSection          bool                        `json:"executable_section,omitempty"`
-	CallbackTableStride        uint32                      `json:"callback_table_stride,omitempty"`
-	CallbackTableOffsets       []uint32                    `json:"callback_table_offsets,omitempty"`
+	Name                        string                      `json:"name"`
+	Address                     string                      `json:"address"`
+	Size                        uint32                      `json:"size"`
+	SHA256                      string                      `json:"sha256"`
+	Purpose                     string                      `json:"purpose"`
+	DirectCallSite              string                      `json:"direct_call_site,omitempty"`
+	WindowCallbackRegistration  *windowCallbackRegistration `json:"window_callback_registration,omitempty"`
+	ExecutableSection           bool                        `json:"executable_section,omitempty"`
+	CallbackTableStride         uint32                      `json:"callback_table_stride,omitempty"`
+	CallbackTableOffsets        []uint32                    `json:"callback_table_offsets,omitempty"`
+	CallbackTableNameTerminated bool                        `json:"callback_table_name_terminated,omitempty"`
 }
 
 type windowCallbackRegistration struct {
@@ -158,7 +159,7 @@ func verifyCodeOracle(root, manifestPath, oracleManifestPath string) (*codeVerif
 			return nil, fmt.Errorf("%s at %s in %s has SHA-256 %x, want %s", rec.Name, rec.Address, section, got, rec.SHA256)
 		}
 		if rec.CallbackTableStride != 0 {
-			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), rec.CallbackTableOffsets, functionStarts, callbackStarts); err != nil {
+			if err := verifyCallbackTable(f, data, int(rec.CallbackTableStride), rec.CallbackTableOffsets, rec.CallbackTableNameTerminated, functionStarts, callbackStarts); err != nil {
 				return nil, fmt.Errorf("%s at %s: %w", rec.Name, rec.Address, err)
 			}
 			callbackTables++
@@ -259,14 +260,26 @@ func verifyWindowCallbackRegistration(f *pe.File, push, call, entry uint64) erro
 
 // verifyCallbackTable reads the original PE32 name and callback pointers.
 // A zero callback is a valid named registration.
-func verifyCallbackTable(f *pe.File, data []byte, stride int, callbackOffsets []uint32, functionStarts, callbackStarts map[uint64]struct{}) error {
+func verifyCallbackTable(f *pe.File, data []byte, stride int, callbackOffsets []uint32, nameTerminated bool, functionStarts, callbackStarts map[uint64]struct{}) error {
 	if len(callbackOffsets) == 0 {
 		callbackOffsets = []uint32{4}
 	}
 	end := len(data) - stride
-	for _, value := range data[end:] {
-		if value != 0 {
-			return errors.New("callback table is missing its zero terminator")
+	terminator := data[end:]
+	if nameTerminated {
+		if binary.LittleEndian.Uint32(terminator) != 0 {
+			return errors.New("callback table is missing its null-name terminator")
+		}
+		for _, offset := range callbackOffsets {
+			if binary.LittleEndian.Uint32(terminator[offset:]) != 0 {
+				return fmt.Errorf("callback table terminator contains a callback at offset %d", offset)
+			}
+		}
+	} else {
+		for _, value := range terminator {
+			if value != 0 {
+				return errors.New("callback table is missing its zero terminator")
+			}
 		}
 	}
 	for offset := 0; offset < end; offset += stride {
@@ -401,7 +414,7 @@ func validateCodeRecords(kind string, records []codeRecord, base uint64, names m
 				}
 			}
 		}
-		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 {
+		if stride := rec.CallbackTableStride; stride != 0 || len(rec.CallbackTableOffsets) != 0 || rec.CallbackTableNameTerminated {
 			if kind != "data" || rec.ExecutableSection {
 				return fmt.Errorf("callback_table_stride is only valid for non-executable data records: %q", rec.Name)
 			}

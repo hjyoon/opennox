@@ -8116,6 +8116,104 @@
       "direct_call_site": "0x00443CF7"
     },
     {
+      "name": "ConsoleEnableMacros_440F50",
+      "address": "0x00440F50",
+      "size": 59,
+      "sha256": "d3d786848e447d66e48c1330377177639c23db2ffc6e26fadf77138c5dded65b",
+      "purpose": "Enable the built-in game macros and report the new state. The original macros on registration points here at 0059EBDC."
+    },
+    {
+      "name": "ConsoleDisableMacros_440F90",
+      "address": "0x00440F90",
+      "size": 59,
+      "sha256": "09b6ade7f1ba8d4e4a4b4b639e33a74019f132c34961ea4f2045858b88c0fc34",
+      "purpose": "Disable the built-in game macros and report the new state. The original macros off registration points here at 0059EBF4."
+    },
+    {
+      "name": "ConsoleDisableFrameRateLimiter_440FF0",
+      "address": "0x00440FF0",
+      "size": 26,
+      "sha256": "1505286832ac103fe2e4ef7b3849d810ee34397b8a048c28404c75cb94539ea5",
+      "purpose": "Disable the console-controlled frame rate limiter. The original unset frameratelimiter registration points here at 0059E57C."
+    },
+    {
+      "name": "ConsoleDisableNetworkDebug_441030",
+      "address": "0x00441030",
+      "size": 29,
+      "sha256": "4aeaf9b06e4d8044d5983c325c61ac5aa275d281e2306c8b5941cb7072323328",
+      "purpose": "Clear the network debug display flag. The original unset netdebug registration points here at 0059E594."
+    },
+    {
+      "name": "ConsoleListWeaponTypes_441050",
+      "address": "0x00441050",
+      "size": 214,
+      "sha256": "b6bf70c32fa3022e9c1b5c3b832d7b37fef11507b880a85ffbdf683c61c0e17d",
+      "purpose": "List the registered weapon types and availability state. The original list weapons registration points here at 0059EA14."
+    },
+    {
+      "name": "ConsoleListArmorTypes_441130",
+      "address": "0x00441130",
+      "size": 214,
+      "sha256": "aa681bef576761064c0c3451793d8b38025e10c7b895b0c87cf9439a99b3f876",
+      "purpose": "List the registered armor types and availability state. The original list armor registration points here at 0059E9B4."
+    },
+    {
+      "name": "ConsoleListSpells_441210",
+      "address": "0x00441210",
+      "size": 208,
+      "sha256": "3ebfd17e4f3afab43a2c40441a308eb944a02f401b1a227093b31b69eb7c2022",
+      "purpose": "List the registered spells and their availability state. The original list spells registration points here at 0059E9E4."
+    },
+    {
+      "name": "ConsoleListStaffTypes_4412E0",
+      "address": "0x004412E0",
+      "size": 213,
+      "sha256": "5cf22b3457c18fee59d3c2d8afe8dd557a459bfa46049786ddfa6bd2ddb49064",
+      "purpose": "List registered staff item types. The original list staffs registration points here at 0059E9FC."
+    },
+    {
+      "name": "ConsoleShowBindings_4413C0",
+      "address": "0x004413C0",
+      "size": 121,
+      "sha256": "2f691ec0713a7847e0b4384c5105fad4c2a7b1c6a9346a23315af96d0f5902f9",
+      "purpose": "Report the original console bindings. The original show bindings registration points here at 0059E81C."
+    },
+    {
+      "name": "ConsoleToggleAIDebug_441440",
+      "address": "0x00441440",
+      "size": 19,
+      "sha256": "5ccc316555b27ced8da7d1f459ab4bc3329b955dd198a5ad49b400811f3a5805",
+      "purpose": "Toggle the AI debug display flag. The original show ai registration points here at 0059E8C4."
+    },
+    {
+      "name": "ConsoleToggleGUIDebug_441460",
+      "address": "0x00441460",
+      "size": 24,
+      "sha256": "924039bc62001840b97aeb201834ee57b899d653fb574565ff2c2ccbdcaed000",
+      "purpose": "Toggle the GUI debug display flags. The original show gui registration points here at 0059E8AC."
+    },
+    {
+      "name": "ConsoleToggleObjectExtents_441480",
+      "address": "0x00441480",
+      "size": 34,
+      "sha256": "e13ba2ca1703894efe7d01e15b824963c88f76af598cbb1d6681e6ee43c924bf",
+      "purpose": "Toggle the object extent overlay and play its toggle cue. The original show extents registration points here at 0059E894."
+    },
+    {
+      "name": "ConsoleTogglePerformanceMonitor_4414B0",
+      "address": "0x004414B0",
+      "size": 26,
+      "sha256": "a937092a1f2be1bacdc50a4c22071fe78c2b77041e6aeafed3484dc993d30cc5",
+      "purpose": "Toggle the client or server performance monitor display. The original show perfmon registration points here at 0059E87C."
+    },
+    {
+      "name": "ConsoleShowNetworkStats_4414D0",
+      "address": "0x004414D0",
+      "size": 11,
+      "sha256": "b1a3dbaa0732702138724bf22b7522cb4f11c5655c27915dd19f6eff56b9cb14",
+      "purpose": "Invoke the network statistics display command. The original show netstat registration points here at 0059E90C."
+    },
+    {
       "name": "consoleShowInfo_4414E0",
       "address": "0x004414E0",
       "size": 26,
@@ -8123,11 +8221,53 @@
       "purpose": "Plays the command sound, toggles the built-in map info overlay, and returns success."
     },
     {
+      "name": "ConsoleShowMemoryStatus_441500",
+      "address": "0x00441500",
+      "size": 45,
+      "sha256": "118dcf0b4f3ad84f73d0fce62652c1046af15a62d6cdbc4274ecc0435da902e3",
+      "purpose": "Run the original memory status query. The original show mem registration points here at 0059E8F4."
+    },
+    {
+      "name": "ConsoleShowRank_441530",
+      "address": "0x00441530",
+      "size": 28,
+      "sha256": "c794de8ad906051e14b657e694992c31a10f3cb0576b2ea9ff2d03c848da7b89",
+      "purpose": "Display the rank screen when the game mode permits it. The original show rank registration points here at 0059E864."
+    },
+    {
+      "name": "ConsoleShowGameSettings_441550",
+      "address": "0x00441550",
+      "size": 339,
+      "sha256": "3628a32ce1efa701d8a9d8fb18632f0f00e6c556c36522c2ae24420e4d308baf",
+      "purpose": "Display the current server and match settings. The original show game registration points here at 0059E834."
+    },
+    {
       "name": "consoleShowMOTD_4416B0",
       "address": "0x004416B0",
       "size": 21,
       "sha256": "b780e1231a64aedc3c5bfeef515b3c64cf7617f1cd1171e041adfdcdc4c6224a",
       "purpose": "Accepts the two-token Show MOTD console command and displays the stored notice."
+    },
+    {
+      "name": "ConsoleShowSequenceState_4416D0",
+      "address": "0x004416D0",
+      "size": 21,
+      "sha256": "4706271e45a3f9be41c74e4da7eabecb32c5f6a3a9d01813b129520db46ea827",
+      "purpose": "Display the packet sequence state. The original show seq registration points here at 0059E93C."
+    },
+    {
+      "name": "ConsoleShowMMXStatus_4416F0",
+      "address": "0x004416F0",
+      "size": 67,
+      "sha256": "5b98cf409726c0f76bee99a993e787c4a3aaf8a6b95897352f751d5b2eadd044",
+      "purpose": "Report the original MMX rendering mode flag. The original show mmx registration points here at 0059E924."
+    },
+    {
+      "name": "ConsoleListMaps_441740",
+      "address": "0x00441740",
+      "size": 155,
+      "sha256": "b6f5bb6abf3d5c5885ca80ee0e0c2f121725686b46268464eef405e5e19ed77d",
+      "purpose": "List the known maps from the current map selection table. The original list maps registration points here at 0059E9CC."
     },
     {
       "name": "AppendMapCycleFilename_4417E0",
@@ -8180,6 +8320,13 @@
       "purpose": "the exact decoded direct rel32 call from the original non-Quest set-god command that passes one to god-mode control"
     },
     {
+      "name": "ConsoleDisableGodMode_442450",
+      "address": "0x00442450",
+      "size": 46,
+      "sha256": "c1a9003a7dcba5d20f573f40bef5ced7c53ac7ef4873bcdd317979b7be15e659",
+      "purpose": "Turn off the game's God mode flag. The original unset god registration points here at 0059E564."
+    },
+    {
       "name": "nox_xxx_setGod_4EF500_call_442452",
       "address": "0x00442452",
       "size": 5,
@@ -8194,11 +8341,53 @@
       "purpose": "the exact decoded direct rel32 call from the original set-sage command that passes one to the one-byte sage no-op"
     },
     {
+      "name": "ConsoleDisableSageMode_4424C0",
+      "address": "0x004424C0",
+      "size": 46,
+      "sha256": "3dd7561ce83a20f226d47fe630d37f51edd1c8832bd7ba5698345b86cb030e1c",
+      "purpose": "Turn off the game's Sage mode flag. The original unset sage registration points here at 0059E5AC."
+    },
+    {
       "name": "nox_xxx_setSage_4EF4F0_call_4424C2",
       "address": "0x004424C2",
       "size": 5,
       "sha256": "c522152aea91e75f48f9b3a068c8e54d3f0236b6409f432cbc25da22476ecdad",
       "purpose": "the exact decoded direct rel32 call from the original unset-sage command that passes zero to the one-byte sage no-op"
+    },
+    {
+      "name": "ConsoleSetModemQuality_442750",
+      "address": "0x00442750",
+      "size": 47,
+      "sha256": "130ca9a71393db631c216b461fa57b2d65e2e5c788d0d76b95a1c700e498c053",
+      "purpose": "Apply the modem connection preset and refresh the server options. The original set quality modem registration points here at 0059E4D4."
+    },
+    {
+      "name": "ConsoleSetISDNQuality_442780",
+      "address": "0x00442780",
+      "size": 47,
+      "sha256": "5fdb9751d71b4744cf1b12c8c42529df64fb4f15e4915c8c81345344a2dad803",
+      "purpose": "Apply the ISDN connection preset and refresh the server options. The original set quality isdn registration points here at 0059E4EC."
+    },
+    {
+      "name": "ConsoleSetCableQuality_4427B0",
+      "address": "0x004427B0",
+      "size": 47,
+      "sha256": "4e0e379f568d97676c33a398578108ae14a1074df82cc3325c677ca9db64f217",
+      "purpose": "Apply the cable connection preset and refresh the server options. The original set quality cable registration points here at 0059E504."
+    },
+    {
+      "name": "ConsoleSetT1Quality_4427E0",
+      "address": "0x004427E0",
+      "size": 47,
+      "sha256": "488a544720f306eef225eba7166a378385790254bfe75bbda17e96b0a18daedc",
+      "purpose": "Apply the T1 connection preset and refresh the server options. The original set quality T1 registration points here at 0059E51C."
+    },
+    {
+      "name": "ConsoleSetLANQuality_442810",
+      "address": "0x00442810",
+      "size": 47,
+      "sha256": "41dd8b988cbe352e067742d9a60f97a33a1e128cce585c1e6d0e9103c1e70a92",
+      "purpose": "Apply the LAN connection preset and refresh the server options. The original set quality LAN registration points here at 0059E534."
     },
     {
       "name": "noxCmdSetWeapon_442C90",
@@ -8220,6 +8409,27 @@
       "size": 238,
       "sha256": "e1b67adfa046d3f9b699761b87089d4fae150ff00eea890f089f8b7bbfc170cc",
       "purpose": "Run the player ban command, update the access list and announce the result. The original console command table points here from 0059ECB4."
+    },
+    {
+      "name": "ConsoleListPlayers_4434B0",
+      "address": "0x004434B0",
+      "size": 260,
+      "sha256": "cb4ff2e8cbfc1cfa89a077e3346efa350c2194a02dcdf35fb32a5c2ad4bd67f6",
+      "purpose": "List the players connected to the game server. The original list users registration points here at 0059EA2C."
+    },
+    {
+      "name": "ConsoleOpenOptions_4435D0",
+      "address": "0x004435D0",
+      "size": 42,
+      "sha256": "a85ec5cb7dfa321425041190bae996db9c0b5bc1a72924356ba91077c42a7132",
+      "purpose": "Open the options menu subject to the current game mode. The original menu options registration points here at 0059EA74."
+    },
+    {
+      "name": "ConsoleOpenVideoOptions_443600",
+      "address": "0x00443600",
+      "size": 11,
+      "sha256": "81fe91cb618ef3e2315abbdce80f299685b57b720e489fb114f9c418dd84a76b",
+      "purpose": "Open the video options menu. The original menu vidopt registration points here at 0059EA5C."
     },
     {
       "name": "DispatchParsedConsoleCommand_443A20",
@@ -56704,6 +56914,78 @@
       "size": 4,
       "sha256": "40e736c02a102a050e1555781b4171020a4279adaa7ed9ca3cc9633a0ade9c37",
       "purpose": "Original unsigned milliseconds threshold for a new scene clock anchor."
+    },
+    {
+      "name": "connectionQualityConsoleCommands_59E4C0",
+      "address": "0x0059E4C0",
+      "size": 144,
+      "sha256": "9c1115d51e999cb88eff565180cc21b69a64f0151b6dc002b17a2eff49d8d740",
+      "purpose": "Original set quality console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "unsetConsoleCommands_59E550",
+      "address": "0x0059E550",
+      "size": 120,
+      "sha256": "070b069532ef3deede0df72ad80133ce3a05760e867ed45ba8a47cfb2f2eb5b6",
+      "purpose": "Original unset console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "showConsoleCommands_59E808",
+      "address": "0x0059E808",
+      "size": 336,
+      "sha256": "90b1cfe9e23fdf4edb153e5106c3800793c70a74c63d9fac5bcf739726d5d825",
+      "purpose": "Original show console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "listConsoleCommands_59E9A0",
+      "address": "0x0059E9A0",
+      "size": 168,
+      "sha256": "b27566769c2806822ce4d5e530e9a77c8b7cbc55e4bc28286b5bc9e9661fda3a",
+      "purpose": "Original list console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "menuConsoleCommands_59EA48",
+      "address": "0x0059EA48",
+      "size": 72,
+      "sha256": "58758554b27b32547e70f3fedf49547e3e23dea482df0126fa3782a7d2cc140e",
+      "purpose": "Original menu console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
+    },
+    {
+      "name": "macroConsoleCommands_59EBC8",
+      "address": "0x0059EBC8",
+      "size": 72,
+      "sha256": "0e60f2a7b2bf01aadc0d480ab60ac0d7bd332d3057bd5b6c5005a6bdc7ff2c6d",
+      "purpose": "Original macros console subcommands and the null-name terminator with help metadata.",
+      "callback_table_stride": 24,
+      "callback_table_offsets": [
+        20
+      ],
+      "callback_table_name_terminated": true
     },
     {
       "name": "WindowPropertyRegistrationTable_5AFBB8",

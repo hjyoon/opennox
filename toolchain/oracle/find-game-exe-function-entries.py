@@ -115,10 +115,16 @@ def range_bytes(image, record, executable):
 
 def callback_sites(image, start, data, record):
     stride = record["callback_table_stride"]
-    offsets = record.get("callback_table_offsets", [4])
-    if stride < 8 or len(data) % stride or any(data[-stride:]) or any(
-        offset < 4 or offset + 4 > stride for offset in offsets
+    offsets = record.get("callback_table_offsets") or [4]
+    if stride < 8 or stride % 4 or len(data) < 2 * stride or len(data) % stride or any(
+        offset < 4 or offset % 4 or offset + 4 > stride for offset in offsets
     ):
+        raise ValueError(f"{record['name']} has invalid callback table rows")
+    terminator = data[-stride:]
+    if record.get("callback_table_name_terminated"):
+        if any(struct.unpack_from("<I", terminator, offset)[0] for offset in [0, *offsets]):
+            raise ValueError(f"{record['name']} has an invalid null-name callback terminator")
+    elif any(terminator):
         raise ValueError(f"{record['name']} is not a terminated original callback table")
     for row in range(0, len(data) - stride, stride):
         name, = struct.unpack_from("<I", data, row)

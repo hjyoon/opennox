@@ -12328,6 +12328,17 @@
       "direct_call_site": "0x0041CA36"
     },
     {
+      "name": "UpdateInventoryToggleTooltip_466160",
+      "address": "0x00466160",
+      "size": 83,
+      "sha256": "06b150190646439151c088b32c256cbdeefdde42b3f7694292833e1b0a9e7529",
+      "purpose": "Selects the inventory open or close tooltip using the animation state.",
+      "window_callback_registration": {
+        "push_site": "0x00466072",
+        "call_site": "0x00466082"
+      }
+    },
+    {
       "name": "DrawInventoryControlWithoutBackground_4661C0",
       "address": "0x004661C0",
       "size": 6,
@@ -15658,6 +15669,28 @@
       "direct_call_site": "0x004AC74D"
     },
     {
+      "name": "DismissServerGeneralListOnPointerExit_4AD570",
+      "address": "0x004AD570",
+      "size": 95,
+      "sha256": "c4cb7c2b8d4f561e54ec7d00788f877d4ad85b60b65458fe8369a8b5d1c740c2",
+      "purpose": "During the General tab draw callback, dismisses the open Internet server selector when the pointer moves outside it.",
+      "window_callback_registration": {
+        "push_site": "0x004AD386",
+        "call_site": "0x004AD38C"
+      }
+    },
+    {
+      "name": "HandleServerGeneralOptionsInput_4AD5D0",
+      "address": "0x004AD5D0",
+      "size": 539,
+      "sha256": "ae94d6276f6bf6259d22da975103de825761d93f1628d38e9d962db3dd938fb4",
+      "purpose": "Applies General tab option controls, updates the connection setting and dispatches the original control switch.",
+      "window_callback_registration": {
+        "push_site": "0x004AD407",
+        "call_site": "0x004AD40D"
+      }
+    },
+    {
       "name": "closeServerGeneral_4AD820",
       "address": "0x004AD820",
       "size": 29,
@@ -15936,6 +15969,17 @@
       "size": 889,
       "sha256": "adfa15bd244c8abc3288cb2ef5761fd4e55101efc53b6a2f156be3cc9df39f7c",
       "purpose": "Original client drawable rendering callback registered as DebugDraw in the row at 005A3538."
+    },
+    {
+      "name": "ConsumeAdvancedServerTabInput_4BDDA0",
+      "address": "0x004BDDA0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Consumes input events on the Advanced Server Options tab without altering its controls.",
+      "window_callback_registration": {
+        "push_site": "0x004BDC49",
+        "call_site": "0x004BDC4F"
+      }
     },
     {
       "name": "CloseServerPerformanceOptions_4BE610",
@@ -23827,11 +23871,55 @@
       "purpose": "Loads ToolTipSummon and writes its original WCHAR string to the newly created grid's inline tooltip field. PE32 file offset 0x0C1E04."
     },
     {
+      "name": "DrawSummonCageGrid_4C1FE0",
+      "address": "0x004C1FE0",
+      "size": 1063,
+      "sha256": "961e5be80f5c6b0539d848ce0cddc79e926fa0960f8546cd9529b4eea9f8b50a",
+      "purpose": "Advances the summon cage slide, draws the creature grid and updates the hovered creature highlight and popup.",
+      "window_callback_registration": {
+        "push_site": "0x004C1DF4",
+        "call_site": "0x004C1DFF"
+      }
+    },
+    {
       "name": "drawSummonCageAllyHealth_4C221A",
       "address": "0x004C221A",
       "size": 190,
       "sha256": "6dae23439e525d9a318a120c606fba2c5792b42586854dd483a90f2dea2c8a3f",
       "purpose": "Read the three ally values and draw the right-edge cage bar with its own background color and the shared normal or poisoned fill. PE32 file offset 0x0C221A."
+    },
+    {
+      "name": "DrawSummonControlWithoutBackground_4C24A0",
+      "address": "0x004C24A0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns a successful draw result without rendering the summon control.",
+      "window_callback_registration": {
+        "push_site": "0x004C1E86",
+        "call_site": "0x004C1E91"
+      }
+    },
+    {
+      "name": "HandleSummonGridPointer_4C2B10",
+      "address": "0x004C2B10",
+      "size": 189,
+      "sha256": "157bb33e85b5cbf8cc13de507bae987c11ff1d7c7a20c08d7899b08ec8b6da45",
+      "purpose": "Resolves the clicked summon record and opens the command popup for that creature.",
+      "window_callback_registration": {
+        "push_site": "0x004C1DF9",
+        "call_site": "0x004C1DFF"
+      }
+    },
+    {
+      "name": "ConsumeSummonControlInput_4C2BE0",
+      "address": "0x004C2BE0",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Consumes the input event on the summon control's registered procedure.",
+      "window_callback_registration": {
+        "push_site": "0x004C1E8B",
+        "call_site": "0x004C1E91"
+      }
     },
     {
       "name": "summonGridTooltip_4C2C20",
@@ -53040,6 +53128,22 @@
       "size": 21,
       "sha256": "6cf8bde62501c650b971188a64866d5fe34697363e6c32083d0c2bd9032378e2",
       "purpose": "Original event or control selectors indexing the branch targets at 004A21C8.",
+      "executable_section": true
+    },
+    {
+      "name": "ServerGeneralControlTargets_4AD7EC",
+      "address": "0x004AD7EC",
+      "size": 32,
+      "sha256": "c24e6bc80895c20a274960588974c48915f79066c45ff4347c7391afa124bcb5",
+      "purpose": "Eight original branch pointers for the General tab control dispatch at 004AD70E.",
+      "executable_section": true
+    },
+    {
+      "name": "ServerGeneralControlSelectors_4AD80C",
+      "address": "0x004AD80C",
+      "size": 19,
+      "sha256": "77014df28ae7a1159298a6b19f2fbcada83ecf4732f7a50a66bdfe68847b1e0c",
+      "purpose": "Nineteen control selectors indexing the original targets at 004AD7EC.",
       "executable_section": true
     },
     {

@@ -17,7 +17,9 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		isMonsterBot: func(unit *server.Object) bool {
 			return unit.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20()
 		},
-		gameFlag:         noxflags.HasGame,
+		gameFlag: func(mask noxflags.GameFlag) bool {
+			return legacy.GameFlagsInWorld_40A5B0(s.Server).Has(mask)
+		},
 		ensureCrownID:    s.Types.InitObserverCrownType_752948,
 		ensureGameBallID: s.Types.InitObserverGameBallType_752944,
 		crownID:          s.Types.ObserverCrownType_752948,
@@ -37,14 +39,16 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		possessedUnit:   observedCreature_4DDF30,
 		clearPossession: clearCreatureObservation_4DDEF0,
 		markObserverStatus: func(player *server.Player) {
-			legacy.SetPlayerStatus_4174F0(player, server.PlayerStatusObserver)
+			legacy.SetPlayerStatusInWorld_4174F0(s.Server, player, server.PlayerStatusObserver)
 		},
-		hasMatchOpponents: legacy.HasMatchOpponents_40A8A0,
+		hasMatchOpponents: func() int {
+			return legacy.HasMatchOpponentsInWorld_40A8A0(s.Server)
+		},
 		resetMatchTimer: func() {
 			legacy.SetMatchTimerEnabledInWorld_40A1F0(s.Server, 0)
 		},
 		resetPlayerScores: func() {
-			legacy.ResetPlayerScores_416E50(1)
+			legacy.ResetPlayerScoresInWorld_416E50(s.Server, 1)
 		},
 		resetTeams: func() {
 			s.ResetTeamScores_417D00()
@@ -56,7 +60,7 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 			s.NetInformTextMsg(ind, code, int(value))
 		},
 		applyInvisible: func(unit *server.Object) {
-			legacy.Nox_xxx_buffApplyTo_4FF380(unit, server.ENCHANT_INVISIBLE, 0, 5)
+			legacy.ApplyUnitBuffInWorld_4FF380(s.Server, unit, server.ENCHANT_INVISIBLE, 0, 5)
 		},
 		unlockCamera:         playerCameraUnlock_4E6040,
 		leaveMonsterObserver: s.PlayerLeaveMonsterObserver,

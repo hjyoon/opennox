@@ -7,10 +7,10 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-// BuffApplyRuntime4FF380 supplies the two effects that still belong to the
-// legacy layer. BuffOff is called only for Invisibility by this routine. The
-// protection callback is used only when SetBuffFlags updates a player.
+// BuffApplyRuntime4FF380 provides live rules and legacy side effects for a buff.
+// BuffOff removes Invisibility. SetBuffFlags calls the protection callback for players.
 type BuffApplyRuntime4FF380 struct {
+	GameFlags             func() noxflags.GameFlag
 	BuffOff               func(*Object, EnchantID) int32
 	ResetPlayerProtection func(*Player, uint32)
 }
@@ -98,6 +98,10 @@ func buffApplyServerDeps4FF380(
 	s *Server,
 	runtime BuffApplyRuntime4FF380,
 ) buffApplyNativeDeps4FF380 {
+	gameFlags := runtime.GameFlags
+	if gameFlags == nil {
+		gameFlags = noxflags.GetGame
+	}
 	return buffApplyNativeDeps4FF380{
 		loadHecubahTypeID: s.Types.buffApplyHecubahIDCached4FF380,
 		storeHecubahTypeID: func(value uint32) {
@@ -111,7 +115,7 @@ func buffApplyServerDeps4FF380(
 			return uint32(s.Types.IndByID(name))
 		},
 		gameFlag: func(flag uint32) int32 {
-			if noxflags.HasGame(noxflags.GameFlag(flag)) {
+			if gameFlags().Has(noxflags.GameFlag(flag)) {
 				return 1
 			}
 			return 0

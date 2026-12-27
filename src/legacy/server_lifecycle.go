@@ -73,6 +73,35 @@ func CheckRoundEntryEligibilityInWorld_40AA70(world *server.Server) int {
 func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 	playerUnsetNative417530(p, uint32(mask))
 }
+
+// UnsetPlayerStatusInWorld_417530 applies the status change and any timer restart in the owning match.
+func UnsetPlayerStatusInWorld_417530(world *server.Server, player *server.Player, mask int) {
+	if usesSharedMapState(world) {
+		Nox_xxx_playerUnsetStatus_417530(player, mask)
+		return
+	}
+	world.UnsetPlayerStatus417530(player, uint32(mask), server.PlayerUnsetStatusRuntime417530{
+		GameFlags: func() noxflags.GameFlag {
+			return GameFlagsInWorld_40A5B0(world)
+		},
+		AnyPlayers: func() int32 {
+			return int32(HasMatchOpponentsInWorld_40A8A0(world))
+		},
+		MatchTimerEnabled: func() int32 {
+			return matchTimerEnabledInWorld_40A220(world)
+		},
+		GameModeTimeLimitMinutes: func(flags int16) uint8 {
+			return gameModeTimeLimitMinutesInWorld_40A180(world, flags)
+		},
+		ResetMatchTimerDeadline: func() {
+			ResetMatchTimerDeadlineFromModeLimitInWorld_40A250(world)
+		},
+		SetMatchTimerEnabled: func(enabled int32) int32 {
+			return setMatchTimerEnabledInWorld_40A1F0(world, false, enabled)
+		},
+	})
+}
+
 func Nox_xxx_gameLoopMemDump_413E30() { memDumpNative413E30() }
 
 func ResetImportantPacketQueue_4E4DE0() int  { return int(resetImportantPacketQueue_4E4DE0()) }

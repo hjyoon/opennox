@@ -1,6 +1,9 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/server"
+import (
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
+)
 
 var buffApplyExportImpl4FF380 = buffApplyLegacy4FF380
 var spellBuffOffExportImpl4FF5B0 = spellBuffOffLegacy4FF5B0
@@ -25,6 +28,9 @@ func spellBuffOffLegacy4FF5B0(unit *server.Object, buff int32) int32 {
 
 func buffApplyRuntime4FF380(world *server.Server) server.BuffApplyRuntime4FF380 {
 	return server.BuffApplyRuntime4FF380{
+		GameFlags: func() noxflags.GameFlag {
+			return GameFlagsInWorld_40A5B0(world)
+		},
 		BuffOff: func(unit *server.Object, buff server.EnchantID) int32 {
 			return world.SpellBuffOff4FF5B0(unit, int32(buff), spellBuffOffRuntime4FF5B0())
 		},
@@ -74,6 +80,11 @@ func unitBuffPowerLegacy4FF570(unit *server.Object, buff int32) uint8 {
 
 func Nox_xxx_buffApplyTo_4FF380(target *server.Object, enchant server.EnchantID, durationFrames int, power int) {
 	buffApplyLegacy4FF380(target, int32(enchant), int16(durationFrames), int8(power))
+}
+
+// ApplyUnitBuffInWorld_4FF380 applies the effect using the world's rules, types and audio.
+func ApplyUnitBuffInWorld_4FF380(world *server.Server, target *server.Object, enchant server.EnchantID, durationFrames int, power int) {
+	world.BuffApply4FF380(target, int32(enchant), int16(durationFrames), int8(power), buffApplyRuntime4FF380(world))
 }
 
 func Nox_xxx_spellBuffOff_4FF5B0(target *server.Object, enchant server.EnchantID) {

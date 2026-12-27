@@ -33,6 +33,11 @@ func observedCreature_4DDF30(playerUnit *server.Object) *server.Object {
 }
 
 func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
+	if player != nil {
+		if host := serverHostFromWorld(player.PlayerUnit.Server()); host != nil {
+			return host.enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
+		}
+	}
 	return noxServer.enterObserverMode_4E6860(player, showJumpPrompt, forceEntry)
 }
 
@@ -135,7 +140,7 @@ func (s *Server) playerObserverFallback_4E6150(observer *server.Player) *server.
 	return playerObserverFallback_4E6150(
 		observer,
 		s.Types.InitObserverGameBallType_752944,
-		func() bool { return noxflags.HasGame(noxflags.GameModeFlagBall) },
+		func() bool { return legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeFlagBall) },
 		s.playerObserverFindGameBall_4E6230,
 		s.Players.FirstUnit,
 		s.Players.NextUnit,
@@ -156,7 +161,7 @@ func (s *Server) playerObserverFindGameBall_4E6230() *server.Object {
 func clearCreatureObservation_4DDEF0(playerUnit *server.Object) {
 	observer := (*server.PlayerUpdateData)(playerUnit.UpdateData).Player
 	if observer.StatusFlags&server.PlayerStatusObservingCreature != 0 {
-		legacy.Nox_xxx_playerUnsetStatus_417530(observer, server.PlayerStatusObservingCreature)
+		legacy.UnsetPlayerStatusInWorld_417530(playerUnit.Server(), observer, server.PlayerStatusObservingCreature)
 		playerCameraUnlock_4E6040(playerUnit)
 		playerUnit.SetUpdate(legacy.Get_nox_xxx_updatePlayer_4F8100())
 	}

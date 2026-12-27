@@ -27401,12 +27401,44 @@
       "purpose": "Multiplies the binary32 radius at 0074EBB8 by the binary32 factor at 00583B98, truncates via 00566DCC, and writes the low dword at 0074EBBC. PE32 file offset 0xD452F."
     },
     {
+      "name": "PlaceMapgenArchedPortals_4D4790",
+      "address": "0x004D4790",
+      "size": 1940,
+      "sha256": "fa2e4a4fc8836da94103d7c335ec6f23a8fa3b22acbfd3bdf0fd933ff6a10c9d",
+      "purpose": "Walk linked cells, select original portal directions and place the portal objects and wall changes.",
+      "direct_call_site": "0x004D4738"
+    },
+    {
+      "name": "CreateMapgenStartingRoom_4D4F40",
+      "address": "0x004D4F40",
+      "size": 925,
+      "sha256": "879f235c60db0cb0ae442f0323b9f94d066ba970573bdee5052233a056019410",
+      "purpose": "Allocate and register the starting room and build the initial corridor ring.",
+      "direct_call_site": "0x004D4585"
+    },
+    {
       "name": "ExpandMapgenRoom_4D5350",
       "address": "0x004D5350",
       "size": 95,
       "sha256": "368ecce9df3e37234079219e28e40baca07c8288eedb6627903c7f264951a465",
       "purpose": "Fills a generated room and dispatches expansion using the permitted room and hall depth.",
       "direct_call_site": "0x004D5323"
+    },
+    {
+      "name": "GrowMapgenHallFromRoom_4D53B0",
+      "address": "0x004D53B0",
+      "size": 611,
+      "sha256": "32ec5ae02cf9e53900cb9f45bd55b4324d38699a343db84fc1d6ce731fe0fa72",
+      "purpose": "Choose a room side, grow a corridor and link the resulting hall to that room.",
+      "direct_call_site": "0x004D538A"
+    },
+    {
+      "name": "ExpandMapgenHall_4D5630",
+      "address": "0x004D5630",
+      "size": 1712,
+      "sha256": "8d99cd628deda1a9e4fe74062efab7fa5696a62ae196d1fb976b3fafa3fb2548",
+      "purpose": "Extend a corridor with a room, turn or branch using the theme expansion settings.",
+      "direct_call_site": "0x004D53A5"
     },
     {
       "name": "ChooseMapgenHallExpansion_4D5D20",
@@ -45876,6 +45908,550 @@
       "purpose": "complete original exit reader body; native theme pointer with original record stride, direction and link-data offsets"
     },
     {
+      "name": "ReadMapgenDecorationDefinition_51F9F0",
+      "address": "0x0051F9F0",
+      "size": 1013,
+      "sha256": "40b1c4b52b084ad970f1cddf80f57c4e3e683671bf73fd4b2f9c753c237581f6",
+      "purpose": "Read a room, hall, template or backdrop decoration and dispatch its individual fields.",
+      "direct_call_site": "0x0051E4C5"
+    },
+    {
+      "name": "ReadMapgenInventoryChoices_520380",
+      "address": "0x00520380",
+      "size": 559,
+      "sha256": "1c5ae089f26a0d274e57c9367fb106140c4172b82005be0965be1049a31aa08f",
+      "purpose": "Read the linked groups and item choices used for generated inventories.",
+      "direct_call_site": "0x00520631"
+    },
+    {
+      "name": "ReadMapgenForeachDefinition_5205B0",
+      "address": "0x005205B0",
+      "size": 163,
+      "sha256": "99207345f11efec12178428a636a53f9dedc34846071a6c7e068b0b6724466af",
+      "purpose": "Read the object-type key and its list of inventory choices.",
+      "direct_call_site": "0x00520CA4"
+    },
+    {
+      "name": "CopyNamedMapgenDecoration_520660",
+      "address": "0x00520660",
+      "size": 425,
+      "sha256": "f36dc796007831c009ddf6f7bb6f58def37ddf0c9cc6981d9101f0334819b3d2",
+      "purpose": "Resolve and copy the named decoration, including its linked fill entries.",
+      "direct_call_site": "0x0051FC76"
+    },
+    {
+      "name": "ReadMapgenDecorationOccurrence_520810",
+      "address": "0x00520810",
+      "size": 190,
+      "sha256": "3b224692ccacd1570a3a97d9bc2014797b6ac2e7026adec104a62e5be970ef59",
+      "purpose": "Parse the decoration's occurrence constraint.",
+      "direct_call_site": "0x0051FB44"
+    },
+    {
+      "name": "ReadMapgenDecorationLimit_5208D0",
+      "address": "0x005208D0",
+      "size": 49,
+      "sha256": "4fbaf19c4a366fe57bfde3478a25ada11c31c2cde683aa1cba295b38f764e4e4",
+      "purpose": "Read the occurrence limit for the selected decoration.",
+      "direct_call_site": "0x0051FB71"
+    },
+    {
+      "name": "ReadMapgenDecorationFrequency_520910",
+      "address": "0x00520910",
+      "size": 218,
+      "sha256": "946ee422e928d17012e9eb593512f90ffdb6014235c9dca881fb1a6074689929",
+      "purpose": "Read the decoration frequency and update the corresponding selection data.",
+      "direct_call_site": "0x0051FBBD"
+    },
+    {
+      "name": "ReadMapgenDecorationRoomSize_5209F0",
+      "address": "0x005209F0",
+      "size": 160,
+      "sha256": "519a1e025ba909585253f93060e3e95238697bce05d0bcdfe92d18a4de2bbeb3",
+      "purpose": "Read the room size constraints for a decoration.",
+      "direct_call_site": "0x0051FC44"
+    },
+    {
+      "name": "ReadMapgenDecorationDoor_520A90",
+      "address": "0x00520A90",
+      "size": 28,
+      "sha256": "0b45942a71f0732a94b1c0af4a9d35e023ad1820afda6fc9ef3111103c97b3cc",
+      "purpose": "Read the single-door definition used by a decoration.",
+      "direct_call_site": "0x0051FBEA"
+    },
+    {
+      "name": "ReadMapgenDecorationDoubleDoor_520AB0",
+      "address": "0x00520AB0",
+      "size": 30,
+      "sha256": "ecb24f0e5e0812080b8d7458f6781ed73738fe381258ab98422a2d0e6c90c964",
+      "purpose": "Read the paired-door definition used by a decoration.",
+      "direct_call_site": "0x0051FC17"
+    },
+    {
+      "name": "CheckMapgenDecorationSettings_520AD0",
+      "address": "0x00520AD0",
+      "size": 278,
+      "sha256": "cdb4f39484770abf648cc8e541796d4e3eb9ed9d1b14f9c089519a5e40c41394",
+      "purpose": "Check the parsed decoration settings before the generation attempt.",
+      "direct_call_site": "0x0051E4F4"
+    },
+    {
+      "name": "ReadMapgenPrefabDefinitions_520BF0",
+      "address": "0x00520BF0",
+      "size": 229,
+      "sha256": "4bae122873034deb29a29f99a688e29891bc19787ecb82b639adb768e1575476",
+      "purpose": "Read the prefab definitions used by the theme.",
+      "direct_call_site": "0x0051E3BB"
+    },
+    {
+      "name": "ReadMapgenPrefabEntry_520CE0",
+      "address": "0x00520CE0",
+      "size": 109,
+      "sha256": "b85a7c07af238f95e57ee599af17ea8c06f068383c2e910d95b119a472d4565d",
+      "purpose": "Read one prefab entry, including its object information.",
+      "direct_call_site": "0x00520C48"
+    },
+    {
+      "name": "FreeMapgenThemeRecords_520D50",
+      "address": "0x00520D50",
+      "size": 155,
+      "sha256": "94286e599da0a6ae5de925c737bd8a9d883de98e4368b781081adc1b91db62d6",
+      "purpose": "Release the allocated portion of the loaded theme.",
+      "direct_call_site": "0x004D4781"
+    },
+    {
+      "name": "RoundMapgenPointToGrid_520DF0",
+      "address": "0x00520DF0",
+      "size": 112,
+      "sha256": "11bde98024445f3035aefb189633d0bb9170a202e8669237536405252b26693f",
+      "purpose": "Convert both world coordinates to their original map grid indices.",
+      "direct_call_site": "0x00526376"
+    },
+    {
+      "name": "GetMapgenGridCell_520E60",
+      "address": "0x00520E60",
+      "size": 60,
+      "sha256": "83b51b7fb5aa5626a8ee949e990b61b26c1ede84d8a646de99aebf0db598ab66",
+      "purpose": "Look up one cell in the allocated placement grid.",
+      "direct_call_site": "0x00521142"
+    },
+    {
+      "name": "AllocateMapgenGrid_520EA0",
+      "address": "0x00520EA0",
+      "size": 220,
+      "sha256": "8fc54c58f0c7bcabbbdfaf4ec19511bcc33982ec5c699a84a7fc5f8b2a079fdd",
+      "purpose": "Allocate and initialize the placement grid for the generation attempt.",
+      "direct_call_site": "0x004D456F"
+    },
+    {
+      "name": "FreeMapgenGrid_520F80",
+      "address": "0x00520F80",
+      "size": 56,
+      "sha256": "793ed14f9a64c654daaece691f0b7223fc1a90039d7e6404a379b4a874bc5594",
+      "purpose": "Release the grid rows and their table.",
+      "direct_call_site": "0x004D4777"
+    },
+    {
+      "name": "OccupyMapgenRoomCells_521100",
+      "address": "0x00521100",
+      "size": 122,
+      "sha256": "3ce74ae6752933bd7333f7b794a1fbc19e8f23541ad0b9cddced4daf23a3077a",
+      "purpose": "Record a room's occupied cells in the placement grid.",
+      "direct_call_site": "0x00521757"
+    },
+    {
+      "name": "VacateMapgenRoomCells_521180",
+      "address": "0x00521180",
+      "size": 126,
+      "sha256": "10da627078f627552bc5c95d1a302b5d8078e898200569c6429fa30a8f5613ae",
+      "purpose": "Clear the placement grid cells occupied by a room.",
+      "direct_call_site": "0x0052178A"
+    },
+    {
+      "name": "FindOverlappingMapgenRoom_521200",
+      "address": "0x00521200",
+      "size": 138,
+      "sha256": "0be221c217ced0402575497818d417d083675422f14ee7bad04af17bb38922df",
+      "purpose": "Look up an overlapping room in the placement grid.",
+      "direct_call_site": "0x004D5535"
+    },
+    {
+      "name": "GetMapgenRoomAtCell_521290",
+      "address": "0x00521290",
+      "size": 24,
+      "sha256": "3ff944f6c91cd810ee6220d4254806d5d8ba6fd3022f7e58767068b192c7e5c8",
+      "purpose": "Read the room occupying the specified cell.",
+      "direct_call_site": "0x004D483B"
+    },
+    {
+      "name": "DisplaceOverlappingMapgenRoom_5212B0",
+      "address": "0x005212B0",
+      "size": 277,
+      "sha256": "673a281f43250696e86a65536ca628f78fde48ecd743c85fb623839663fd9eed",
+      "purpose": "Move a room away from a blocker using the original distances and retry bound.",
+      "direct_call_site": "0x005261A4"
+    },
+    {
+      "name": "AllocateMapgenWorkBuffer_5213E0",
+      "address": "0x005213E0",
+      "size": 28,
+      "sha256": "41f6f5c295cec3a77b8da643aa40c06f858d7fb27a4f04acdfa7d4c5179d3945",
+      "purpose": "Allocate the generation work buffer.",
+      "direct_call_site": "0x004D455A"
+    },
+    {
+      "name": "FreeMapgenWorkBuffer_521400",
+      "address": "0x00521400",
+      "size": 13,
+      "sha256": "b8badf6f81b1e8eb11e9202972ba19c87697cfebe64d0882bd262056b8bc9388",
+      "purpose": "Release the generation work buffer.",
+      "direct_call_site": "0x004D4772"
+    },
+    {
+      "name": "FirstMapgenRoom_521710",
+      "address": "0x00521710",
+      "size": 6,
+      "sha256": "42189e2b9442c288d53e86150ffc6c535c7baa223526075564437fa006262be4",
+      "purpose": "Return the head of the active generation room list.",
+      "direct_call_site": "0x004D4644"
+    },
+    {
+      "name": "NextMapgenRoom_521720",
+      "address": "0x00521720",
+      "size": 15,
+      "sha256": "f2300c344863479405721e5fff1eb3ed8d19532de9185738ad6668451028dfa3",
+      "purpose": "Read the next room in the generation list.",
+      "direct_call_site": "0x004D4662"
+    },
+    {
+      "name": "RegisterMapgenRoom_521730",
+      "address": "0x00521730",
+      "size": 46,
+      "sha256": "bc0571e57cf93416a06255aab40c89e4eb6ac066a16be90a782298e4e5f8c5ef",
+      "purpose": "Insert the room in the generation list and mark its cells occupied.",
+      "direct_call_site": "0x004D4FA0"
+    },
+    {
+      "name": "UnregisterMapgenRoom_521760",
+      "address": "0x00521760",
+      "size": 49,
+      "sha256": "fa9f9a5e7bdc6ba3a23d4f13560e4d5366ab1ae1582c733238d6d577d2bc5f18",
+      "purpose": "Clear the room's occupied cells and unlink it from the generation list.",
+      "direct_call_site": "0x004D55EC"
+    },
+    {
+      "name": "MapgenRoomWithinThemeBounds_5217A0",
+      "address": "0x005217A0",
+      "size": 115,
+      "sha256": "1cd8705348e4588c06cd017caae582e0498bcd701bfc07bdee95a7c607095b33",
+      "purpose": "Check the room bounds against the theme's placement region.",
+      "direct_call_site": "0x004D5504"
+    },
+    {
+      "name": "MapgenRoomFits_521820",
+      "address": "0x00521820",
+      "size": 41,
+      "sha256": "f8d7d3434678ca20141fe8ddaa5ee8e5042214477ebbc0121f5ff36e2b526c8a",
+      "purpose": "Check both placement bounds and the absence of an overlapping room.",
+      "direct_call_site": "0x004D56F0"
+    },
+    {
+      "name": "UpdateMapgenRoomRect_521850",
+      "address": "0x00521850",
+      "size": 35,
+      "sha256": "8353d8f9160fb4cb8f8a631c53ef36b9faff2b7f3425c385215aace495cb1906",
+      "purpose": "Update the room's derived rectangle from its position and dimensions.",
+      "direct_call_site": "0x0052189F"
+    },
+    {
+      "name": "SetMapgenRoomPosition_521880",
+      "address": "0x00521880",
+      "size": 41,
+      "sha256": "e402814e76daa10a937adb5dfa15f2228b005cbeae400bea8b09cca75a7d0de1",
+      "purpose": "Set the room's world coordinates and update its rectangle.",
+      "direct_call_site": "0x004D463C"
+    },
+    {
+      "name": "MapgenRoomHasStandardRoomNeighbor_5218B0",
+      "address": "0x005218B0",
+      "size": 66,
+      "sha256": "244949427be965f2619803f50d010dde5b51e9552e26d0173898fb347cd8b8ea",
+      "purpose": "Check the connected rooms for the original room kind one.",
+      "direct_call_site": "0x004D53BE"
+    },
+    {
+      "name": "LinkMapgenRoomOneWay_521900",
+      "address": "0x00521900",
+      "size": 62,
+      "sha256": "59422564b8577f4905db685ea1ff90647ef29149aeac5ca500ecfbd7cd6da42f",
+      "purpose": "Append the neighboring room to the selected side's connection list.",
+      "direct_call_site": "0x004D4B2E"
+    },
+    {
+      "name": "AllocateMapgenRoomRecord_521940",
+      "address": "0x00521940",
+      "size": 67,
+      "sha256": "5c6af23e738ede7d21a9f5e7565a706212ff635b016ebeca09007eae87449713",
+      "purpose": "Allocate a room record and initialize its kind and dimensions.",
+      "direct_call_site": "0x004D4617"
+    },
+    {
+      "name": "PrepareMapgenRoom_521990",
+      "address": "0x00521990",
+      "size": 125,
+      "sha256": "f5470bd5320699fa412ec20ecfe17c2c16fc2d2a912752f68f97338942ce0711",
+      "purpose": "Choose the candidate room dimensions and allocate the room.",
+      "direct_call_site": "0x004D4F5F"
+    },
+    {
+      "name": "FreeMapgenRoomRecord_521A10",
+      "address": "0x00521A10",
+      "size": 46,
+      "sha256": "922aabf7df79d6bf491ed05b86425ea2fcb8386bed3e18af7bd04eea15f59ec3",
+      "purpose": "Release a room and the auxiliary records owned by it.",
+      "direct_call_site": "0x004D4692"
+    },
+    {
+      "name": "FreeMapgenRoomList_521A40",
+      "address": "0x00521A40",
+      "size": 47,
+      "sha256": "3f0cd545396d8200be18f356d27069bb375ea01bb57dfb41413eae4ae52a0fbb",
+      "purpose": "Release every room in the generation list and clear the list head.",
+      "direct_call_site": "0x004D476D"
+    },
+    {
+      "name": "LinkMapgenRoomsBothWays_521A70",
+      "address": "0x00521A70",
+      "size": 44,
+      "sha256": "2e5c534ca60425138565dfa10f4b46b95cfc8e3671fc873f9b7065ccb020cc42",
+      "purpose": "Link two rooms on their opposite sides.",
+      "direct_call_site": "0x004D5595"
+    },
+    {
+      "name": "MapgenRoomSideBlocked_521AA0",
+      "address": "0x00521AA0",
+      "size": 70,
+      "sha256": "82316bdb4f8bb8dc74fb3442bcfe388b109ad85a048c8ea3ed496897c2bf0b87",
+      "purpose": "Check whether the given side can be used for a room connection.",
+      "direct_call_site": "0x00522E55"
+    },
+    {
+      "name": "RandomMapgenRoomOffsetX_521B00",
+      "address": "0x00521B00",
+      "size": 47,
+      "sha256": "c850a21961e1d9e6381f771e6c22698b929e7922e6082fbcdf2a1ebdd319d702",
+      "purpose": "Draw the horizontal offset for a room and corridor connection.",
+      "direct_call_site": "0x004D54A9"
+    },
+    {
+      "name": "RandomMapgenRoomOffsetY_521B30",
+      "address": "0x00521B30",
+      "size": 47,
+      "sha256": "e94cb84b20275aba9272732d25599d4442620e6272a083ad1cc6c871d6b10cd5",
+      "purpose": "Draw the vertical offset for a room and corridor connection.",
+      "direct_call_site": "0x004D54E7"
+    },
+    {
+      "name": "RandomMapgenAttachedRoomOffsetX_521B60",
+      "address": "0x00521B60",
+      "size": 45,
+      "sha256": "e59a0c9ab9e42006686cd2a7e27496e506240ac6883f3873e1177acd3dfa86b6",
+      "purpose": "Draw the horizontal offset for a room attached to a hall.",
+      "direct_call_site": "0x004D5695"
+    },
+    {
+      "name": "RandomMapgenAttachedRoomOffsetY_521B90",
+      "address": "0x00521B90",
+      "size": 45,
+      "sha256": "5cd482410bb06ed76ef1eccedc0dfcada1700230420e33eb6faf66c78885b64a",
+      "purpose": "Draw the vertical offset for a room attached to a hall.",
+      "direct_call_site": "0x004D56D3"
+    },
+    {
+      "name": "RegisterMapgenOccupiedRectangle_521BC0",
+      "address": "0x00521BC0",
+      "size": 76,
+      "sha256": "e051525ef60f4794866275031e2020970f42115ba92013ab092faf6497e4d318",
+      "purpose": "Add a world-space occupancy rectangle to the room.",
+      "direct_call_site": "0x004D465C"
+    },
+    {
+      "name": "ClearMapgenTransientOccupiedRectangles_521C10",
+      "address": "0x00521C10",
+      "size": 76,
+      "sha256": "3b95a3ef77cc82c2dd1342fd422fecb4ed4a0cb4766a63b68e68d856ef81d0bb",
+      "purpose": "Clear transient occupied rectangles allocated during room decoration.",
+      "direct_call_site": "0x0052269D"
+    },
+    {
+      "name": "ApplyMapgenForeachInventory_521C60",
+      "address": "0x00521C60",
+      "size": 80,
+      "sha256": "fef0d41b39ce2d938f4f167bda4a61424379e628b301b4dc8b8cab7e9c11acdc",
+      "purpose": "Find the object's matching foreach entry and apply its inventory choice.",
+      "direct_call_site": "0x00521E67"
+    },
+    {
+      "name": "PlaceMapgenDecorationObject_521CB0",
+      "address": "0x00521CB0",
+      "size": 504,
+      "sha256": "c7e216623b2f338e5b4ed8c76288c7e2133e49a5480a168f79321837900d4f7a",
+      "purpose": "Choose the decoration position and place the object or its archive using occupancy checks.",
+      "direct_call_site": "0x0052258B"
+    },
+    {
+      "name": "MapgenOccupiedRectangleInsideRoom_521EB0",
+      "address": "0x00521EB0",
+      "size": 93,
+      "sha256": "26dbc2a1190bb1c5ad8e2d8cfafc2f13546bc98b722c82a3304e46134d0d3a4f",
+      "purpose": "Check that an occupied rectangle is inside the room bounds.",
+      "direct_call_site": "0x00521E3A"
+    },
+    {
+      "name": "MapgenOccupiedRectanglesIntersect_521F10",
+      "address": "0x00521F10",
+      "size": 204,
+      "sha256": "b335a3d8f907b1a7f256d16e0af2effa8e6574f0386837e1cd3c6ed5b2fd68e2",
+      "purpose": "Check a proposed rectangle against the recorded occupied regions.",
+      "direct_call_site": "0x00521E48"
+    },
+    {
+      "name": "ApplyMapgenInventoryChoice_521FE0",
+      "address": "0x00521FE0",
+      "size": 221,
+      "sha256": "6815c0b2d64604b828c9fd1f018b40cd1ab325d72562999dd9661bd68992f975",
+      "purpose": "Choose an inventory group by weight and dispatch its item creation.",
+      "direct_call_site": "0x00521C95"
+    },
+    {
+      "name": "CreateMapgenSpellbook_5220E0",
+      "address": "0x005220E0",
+      "size": 181,
+      "sha256": "cb1ae562490b21c8d8dd136861d4e383b775e722db1e69a8c9f4c356f4dccb5d",
+      "purpose": "Create and initialize a spellbook chosen for generated inventory.",
+      "direct_call_site": "0x00522086"
+    },
+    {
+      "name": "CreateMapgenEnchantedItem_5221A0",
+      "address": "0x005221A0",
+      "size": 347,
+      "sha256": "8692b08569a580b2a45cc79cefdb68387b2870cfdff77291493b5234f10644cd",
+      "purpose": "Create an equipment item from the theme's item and modifier lists.",
+      "direct_call_site": "0x00522061"
+    },
+    {
+      "name": "AttachMapgenInventoryItem_522300",
+      "address": "0x00522300",
+      "size": 59,
+      "sha256": "c218fa8d0d31e130d6fff9b38ee405e35473f8ce03bce9cd1f10a6ddcf7a8262",
+      "purpose": "Attach a generated item to the holder's inventory.",
+      "direct_call_site": "0x0052209A"
+    },
+    {
+      "name": "PopulateMapgenRoomDecoration_522340",
+      "address": "0x00522340",
+      "size": 46,
+      "sha256": "7084c2ac7896878dc3b479f1b350e32869fdf1c0aeec2e32001bb7c18f7d143d",
+      "purpose": "Populate the room by visiting each set in its decoration list.",
+      "direct_call_site": "0x004D468C"
+    },
+    {
+      "name": "PopulateMapgenDecorationSet_522370",
+      "address": "0x00522370",
+      "size": 306,
+      "sha256": "b94664c280e16176179a375eee7a1f24f2a778773a24e00f80599640ede4d858",
+      "purpose": "Shuffle and visit the chosen decoration entries for the room.",
+      "direct_call_site": "0x0052235B"
+    },
+    {
+      "name": "PopulateMapgenDecorationEntry_5224B0",
+      "address": "0x005224B0",
+      "size": 509,
+      "sha256": "b82b4232814bb756ad6f6d468791c2396fd9364ca433de2e3ae1c2639263d7e9",
+      "purpose": "Determine the quantity and apply the selected decoration entry type.",
+      "direct_call_site": "0x0052248E"
+    },
+    {
+      "name": "FindFreeMapgenDecorationPoint_5226D0",
+      "address": "0x005226D0",
+      "size": 209,
+      "sha256": "97f009f6394bd89bbb18b1b8779730c2e6df9e41efcb6ba4682e10f218255c6c",
+      "purpose": "Choose an available position inside the room.",
+      "direct_call_site": "0x005225BB"
+    },
+    {
+      "name": "IsMapgenDecorationPointOccupied_5227B0",
+      "address": "0x005227B0",
+      "size": 84,
+      "sha256": "2505ad066171bf1d9e93c1818abea277a6524716060f1baa83636be6f7f81fc5",
+      "purpose": "Check whether a position overlaps the room's registered occupied regions.",
+      "direct_call_site": "0x00522770"
+    },
+    {
+      "name": "SpawnMapgenRoomMonster_522810",
+      "address": "0x00522810",
+      "size": 159,
+      "sha256": "81847a4539e6363ba7177efb5b701d0b212738691a1459598aeda115947b9e31",
+      "purpose": "Create a configured monster at an available position in the room.",
+      "direct_call_site": "0x0052252E"
+    },
+    {
+      "name": "FinishMapgenPopulation_5228B0",
+      "address": "0x005228B0",
+      "size": 395,
+      "sha256": "c16bf09739868d7f4a868d2500d022b96f710ce1c6b8ef153135457c78f31e18",
+      "purpose": "Complete decoration, room exits and cleanup of the generation workspace.",
+      "direct_call_site": "0x004D4759"
+    },
+    {
+      "name": "PlaceMapgenExit_522A40",
+      "address": "0x00522A40",
+      "size": 130,
+      "sha256": "56fa36a3ca9689302a5529ffeff918a0fd6c9e638bac9428e511f33521c869b8",
+      "purpose": "Choose a room for the exit and write its destination.",
+      "direct_call_site": "0x005228C4"
+    },
+    {
+      "name": "CreateMapgenExitObject_522AD0",
+      "address": "0x00522AD0",
+      "size": 392,
+      "sha256": "82f021146ce38ef248bc02e941883fa93575f506b5ef4ba424bbe68c4711ae59",
+      "purpose": "Place the exit according to the room side and update the occupied region.",
+      "direct_call_site": "0x00522A80"
+    },
+    {
+      "name": "EnsureMapgenWaypoint_522C80",
+      "address": "0x00522C80",
+      "size": 29,
+      "sha256": "e87f75add6355478b979e2d97897986cbae5015edb656ea39211b646c82b4ac0",
+      "purpose": "Find or create a waypoint at the selected map position.",
+      "direct_call_site": "0x004D4AA0"
+    },
+    {
+      "name": "AddMapgenRoomConnectionPoint_522CA0",
+      "address": "0x00522CA0",
+      "size": 136,
+      "sha256": "f84566545ce679303f1af81b454ea727f5cbe84d0d62723a974294ee69f4fcff",
+      "purpose": "Append a position used for room connection lines.",
+      "direct_call_site": "0x004D4ADB"
+    },
+    {
+      "name": "ConnectMapgenRoomLines_522D30",
+      "address": "0x00522D30",
+      "size": 522,
+      "sha256": "aa4e150bdcf2ecec1650e68920c0c8fe968982e6dcca37eaa97c16ee1515d6a0",
+      "purpose": "Connect rooms' line waypoints using the original near, far and center points.",
+      "direct_call_site": "0x004D4733"
+    },
+    {
+      "name": "ConnectMapgenRoomPoints_522F40",
+      "address": "0x00522F40",
+      "size": 166,
+      "sha256": "d4f8b62b46783e9df4bc3b73bbcf6242667a540afdb2fa5a80d9e6f5efe28cf6",
+      "purpose": "Link the selected room waypoints in the common map connection pass.",
+      "direct_call_site": "0x004D4742"
+    },
+    {
       "name": "nox_xxx_netSendFxAllCli_523030_call_523023",
       "address": "0x00523023",
       "size": 5,
@@ -45960,6 +46536,166 @@
       "purpose": "the exact decoded direct rel32 call from arrow-trap FX construction to the viewport-filtered all-client FX broadcaster"
     },
     {
+      "name": "IsMapgenCorridorKind_5238F0",
+      "address": "0x005238F0",
+      "size": 35,
+      "sha256": "a052bdae6c41326667a3937f3290a55fdb7c9a4c7a6c65877f0552e1092ed59a",
+      "purpose": "Identify the room kinds representing corridors.",
+      "direct_call_site": "0x004D46BC"
+    },
+    {
+      "name": "GetMapgenHallDirection_523920",
+      "address": "0x00523920",
+      "size": 49,
+      "sha256": "3f92098fe224c74e987610829c5227caabafe1e14ce27bf329f3dae0b17943e9",
+      "purpose": "Map a hall kind to its outgoing direction.",
+      "direct_call_site": "0x004D5521"
+    },
+    {
+      "name": "GetOppositeMapgenDirection_523960",
+      "address": "0x00523960",
+      "size": 12,
+      "sha256": "ef47ed6acd93329b2588a16a245654c54a50f05808f1e6a6c3fd9ae88ad4cd5d",
+      "purpose": "Read the opposite direction from the room connection table.",
+      "direct_call_site": "0x004D4B34"
+    },
+    {
+      "name": "GetMapgenHallReturnDirection_523970",
+      "address": "0x00523970",
+      "size": 40,
+      "sha256": "a5b62653c4349c5285c314106b2c8d982b13bf9b6ed8816127666de6a1967cbb",
+      "purpose": "Map a hall kind to the return-side direction.",
+      "direct_call_site": "0x004D59D5"
+    },
+    {
+      "name": "GetMapgenHallOppositeReturnDirection_5239B0",
+      "address": "0x005239B0",
+      "size": 20,
+      "sha256": "b51d89e7d277a938b5994aedafe569d35aca48908d2d8205d0bfe5d84ec94c6f",
+      "purpose": "Reverse the hall's return-side direction.",
+      "direct_call_site": "0x004D57F9"
+    },
+    {
+      "name": "AdjustMapgenHallPosition_523A10",
+      "address": "0x00523A10",
+      "size": 527,
+      "sha256": "e2c12137d5267a180b1f1d407e554992587e665cb9479cb6e897dfdf0b98d104",
+      "purpose": "Adjust the corridor coordinates for the selected connection geometry.",
+      "direct_call_site": "0x004D5578"
+    },
+    {
+      "name": "GetMapgenNearConnectionPoint_523C30",
+      "address": "0x00523C30",
+      "size": 101,
+      "sha256": "148842561abe9d3cb4858d4c4273b986828d4d288131b2ecc65a16afa6d0ff93",
+      "purpose": "Calculate the near endpoint of the room connection.",
+      "direct_call_site": "0x00522E9D"
+    },
+    {
+      "name": "GetMapgenFarConnectionPoint_523CB0",
+      "address": "0x00523CB0",
+      "size": 101,
+      "sha256": "1d10c8379ea464641282ccf75b2bd3611b70e45f349903428e390e622e0603c1",
+      "purpose": "Calculate the far endpoint of the room connection.",
+      "direct_call_site": "0x00522DAD"
+    },
+    {
+      "name": "GetMapgenCenterConnectionPoint_523D30",
+      "address": "0x00523D30",
+      "size": 236,
+      "sha256": "eb45a7b5f4a905f635f47570a6fa5aeda6a935ae9350035e219184cc0c1c8210",
+      "purpose": "Calculate the center point for the specified corridor orientation.",
+      "direct_call_site": "0x00522DC5"
+    },
+    {
+      "name": "AllocateMapgenHallRecord_523E30",
+      "address": "0x00523E30",
+      "size": 120,
+      "sha256": "619a5d0dece45d87891ee66b1d69b98f3c2c37acc64c0deeea7cfce75a039c94",
+      "purpose": "Allocate a hall record with its original directional dimensions.",
+      "direct_call_site": "0x00523EDC"
+    },
+    {
+      "name": "CreateMapgenHall_523EC0",
+      "address": "0x00523EC0",
+      "size": 37,
+      "sha256": "b7ee595dbb05b8da10aaecbcfbca8f302dbfa9f8e442fb0e6252fdd1e18be3c3",
+      "purpose": "Choose the hall dimensions from the theme and allocate the record.",
+      "direct_call_site": "0x004D5484"
+    },
+    {
+      "name": "SelectMapgenRoomBackdrop_524070",
+      "address": "0x00524070",
+      "size": 32,
+      "sha256": "71355b2aed80a7744bab9717771e1539fa18b2bb128c9c8a60f9e9360ea011ff",
+      "purpose": "Choose and assign the background decoration for a room.",
+      "direct_call_site": "0x004D4676"
+    },
+    {
+      "name": "ChooseMapgenDecorationByRoomKind_524090",
+      "address": "0x00524090",
+      "size": 238,
+      "sha256": "bcba7b2e2630812d882bdb59935eb4c957f40f64bc938b03415e25ab94d0dbe9",
+      "purpose": "Select the appropriate decoration using the room kind and eligible candidates.",
+      "direct_call_site": "0x00524080"
+    },
+    {
+      "name": "CheckMapgenDecorationConstraint_5241C0",
+      "address": "0x005241C0",
+      "size": 34,
+      "sha256": "c32edd876ffa23f353e805b707210a1202e3bee1c1f81f0edc82391c5d3d8e46",
+      "purpose": "Check the decoration's weighted occurrence constraint.",
+      "direct_call_site": "0x005240FE"
+    },
+    {
+      "name": "DoesMapgenDecorationFitRoom_5241F0",
+      "address": "0x005241F0",
+      "size": 39,
+      "sha256": "e2e2288fee9e0ff169062b600f354615ffd817dbba048a90bf23a1fa8f4b6413",
+      "purpose": "Check the decoration's dimensions against the room.",
+      "direct_call_site": "0x00524127"
+    },
+    {
+      "name": "CheckMapgenDecorationLimit_524220",
+      "address": "0x00524220",
+      "size": 214,
+      "sha256": "4fd67e1f6d8f614aa574221abed83a5da1eefa0a14cd493f6a41b43c7bef20ce",
+      "purpose": "Check the decoration selection limit for the current room and candidate.",
+      "direct_call_site": "0x0052415D"
+    },
+    {
+      "name": "AssignMapgenRoomDecorations_524310",
+      "address": "0x00524310",
+      "size": 436,
+      "sha256": "deee440c52057de1eb0edd315ed58602237c96c5674535b18f3e876b267a6ed1",
+      "purpose": "Choose and assign the decoration definitions for the generated rooms.",
+      "direct_call_site": "0x004D46A0"
+    },
+    {
+      "name": "SelectMapgenFloorFill_5244D0",
+      "address": "0x005244D0",
+      "size": 37,
+      "sha256": "22b78af4f665145aefd9acaf2de5457ac08bcc4422f77051ca510dc93774b372",
+      "purpose": "Select a floor fill entry from the room's decoration list.",
+      "direct_call_site": "0x00524E1C"
+    },
+    {
+      "name": "PlaceMapgenHorizontalWallStrip_524500",
+      "address": "0x00524500",
+      "size": 76,
+      "sha256": "50c2a4e7109eb10cbca879c76ffd3ce3f3ff26eb549f03f1a1c04b60cef95eed",
+      "purpose": "Place a horizontal strip of generated walls.",
+      "direct_call_site": "0x00524E6C"
+    },
+    {
+      "name": "PlaceMapgenVerticalWallStrip_524550",
+      "address": "0x00524550",
+      "size": 74,
+      "sha256": "18dfc8615cfdd3a5b23116e05c7636551a3551474f977d4501435ff507d784c2",
+      "purpose": "Place a vertical strip of generated walls.",
+      "direct_call_site": "0x00524F0C"
+    },
+    {
       "name": "floor_brush_native_5245A0_r304_part1",
       "address": "0x005245A0",
       "size": 111,
@@ -45972,6 +46708,22 @@
       "size": 76,
       "sha256": "a9be9f093e21391c2d531f925658e260a7ad3ba60779d142b90657c7a8a1b5f3",
       "purpose": "Static REA/Ghidra and independently matched PE bytes of the original floor brush/coordinate/list procedure 00524610; uncovered fragment retained without replacing any previous sealed range."
+    },
+    {
+      "name": "AreMapgenCoordinatesClose_524660",
+      "address": "0x00524660",
+      "size": 32,
+      "sha256": "27dc2299da47971b2d365b446455d425cca9ddcabf8e4b2aa252f0e4c93a0aab",
+      "purpose": "Compare the absolute difference between two map coordinates to the original tolerance.",
+      "direct_call_site": "0x00522CCA"
+    },
+    {
+      "name": "GenerateMapgenRoomFloor_524680",
+      "address": "0x00524680",
+      "size": 700,
+      "sha256": "ed0a26d0529d6bc43a95a1170fbe5621808b8deaaed3fbec28c8bb9f58232825",
+      "purpose": "Fill the room's floor using the selected brush, orientation and connections.",
+      "direct_call_site": "0x00524E2A"
     },
     {
       "name": "mapgen_fill_points_524950_r305_body",
@@ -45995,6 +46747,174 @@
       "purpose": "Complete original GAME.EXE fill producer body, observed by REA/Ghidra and independently matched to immutable PE bytes; contiguous two-float callback coordinates, original binary32 arithmetic operands, signed bounds, and callback/RNG order for native R305 source-bound regression."
     },
     {
+      "name": "GenerateMapgenRoomSurface_524E00",
+      "address": "0x00524E00",
+      "size": 417,
+      "sha256": "b2b2e6aa8d7d70a5848a431ce9e88bb72c6e7eb1b2900bb8debaf3ae9b3327b8",
+      "purpose": "Generate the room floor, boundary walls and doors.",
+      "direct_call_site": "0x004D4681"
+    },
+    {
+      "name": "ReserveMapgenAdjacentRoomEdge_524FB0",
+      "address": "0x00524FB0",
+      "size": 867,
+      "sha256": "c4e2d6c4141d5738b38241d57bd350b1977cf8c02d7d5b9a64618a86d22bd074",
+      "purpose": "Reserve the shared edge between adjacent rooms and repair wall endpoints.",
+      "direct_call_site": "0x00524F5A"
+    },
+    {
+      "name": "RemoveMapgenHorizontalWallStrip_525330",
+      "address": "0x00525330",
+      "size": 64,
+      "sha256": "68c12ff47a5efbb1fee6fa68fd6361f2b6e663d2e9236910ac3d9ed08d1eb177",
+      "purpose": "Remove each wall from a horizontal strip.",
+      "direct_call_site": "0x00525046"
+    },
+    {
+      "name": "RemoveMapgenVerticalWallStrip_525370",
+      "address": "0x00525370",
+      "size": 64,
+      "sha256": "4fad94b344710cdd910eafea96489967a7e84bba1fe9b85372d625494abcbc66",
+      "purpose": "Remove each wall from a vertical strip.",
+      "direct_call_site": "0x005251F1"
+    },
+    {
+      "name": "RepairMapgenWallJunction_5253B0",
+      "address": "0x005253B0",
+      "size": 285,
+      "sha256": "4f92e653470e62f6dba13806a3f19b043aab94e93ad2be30edae94a4e6bc0a13",
+      "purpose": "Read adjacent wall connections and update the resulting junction.",
+      "direct_call_site": "0x00525050"
+    },
+    {
+      "name": "GenerateMapgenRoomDoors_525510",
+      "address": "0x00525510",
+      "size": 88,
+      "sha256": "8a06566ece8fe53b2364e42583a0ca16d31c00631a1735f2fe7526ec99ad99f5",
+      "purpose": "Visit the room's connected edges and generate the assigned doors.",
+      "direct_call_site": "0x00524F91"
+    },
+    {
+      "name": "GenerateMapgenDoorsOnConnectedEdge_525570",
+      "address": "0x00525570",
+      "size": 262,
+      "sha256": "df4062b36abb2b8f45933ee45e2a2a289545230706c0735f7d6d5a8a91b595c6",
+      "purpose": "Select door placement for the given connected room edge.",
+      "direct_call_site": "0x00525539"
+    },
+    {
+      "name": "PlaceMapgenHorizontalSingleDoor_525690",
+      "address": "0x00525690",
+      "size": 161,
+      "sha256": "f4b7da898b6b7e6e7e4b6ce315b4e57d767e1a317dd3b791bca16fbdf96a560f",
+      "purpose": "Open the horizontal wall edge and place a single door.",
+      "direct_call_site": "0x005255F5"
+    },
+    {
+      "name": "PlaceMapgenHorizontalDoubleDoor_525740",
+      "address": "0x00525740",
+      "size": 233,
+      "sha256": "4295e0765c147e4d28149378e56fb1a0925d84f1f6d97bd3d0cb67b4ed82ba4f",
+      "purpose": "Open the horizontal wall edge and place both door objects.",
+      "direct_call_site": "0x005255DE"
+    },
+    {
+      "name": "PlaceMapgenVerticalSingleDoor_525830",
+      "address": "0x00525830",
+      "size": 161,
+      "sha256": "100e43270d54d861aa309e1382a8b2bf37d77ef8796413c24f9d5759c2249f39",
+      "purpose": "Open the vertical wall edge and place a single door.",
+      "direct_call_site": "0x00525668"
+    },
+    {
+      "name": "PlaceMapgenVerticalDoubleDoor_5258E0",
+      "address": "0x005258E0",
+      "size": 233,
+      "sha256": "e2980ec6c053ada1d299d850256d0220cfde7a89c9cca8a2c3d332ec51a6bf4c",
+      "purpose": "Open the vertical wall edge and place both door objects.",
+      "direct_call_site": "0x00525655"
+    },
+    {
+      "name": "GetMapgenMaxRoomDistance_5259D0",
+      "address": "0x005259D0",
+      "size": 7,
+      "sha256": "a5896e36de09915d8f94a4337fbb1ca21add56d6a6913d4ecfdbec997158b820",
+      "purpose": "Read the highest distance reached in the room graph.",
+      "direct_call_site": "0x0052292F"
+    },
+    {
+      "name": "GetMapgenFarthestRoom_5259E0",
+      "address": "0x005259E0",
+      "size": 6,
+      "sha256": "afc281d5db4484aad0995e383aa82ecb5b77c622b1b2ca53f3688dfc0d2a58bb",
+      "purpose": "Read the farthest room selected by the original graph traversal.",
+      "direct_call_site": "0x00522A5C"
+    },
+    {
+      "name": "ComputeMapgenRoomDistances_5259F0",
+      "address": "0x005259F0",
+      "size": 236,
+      "sha256": "0a749c18a0aec32f82db3331c7cebe29f8d1118f814164270e77a58d96eb1ed3",
+      "purpose": "Walk room connections and update the generation distances.",
+      "direct_call_site": "0x004D45DC"
+    },
+    {
+      "name": "ClassifyMapgenRooms_525AF0",
+      "address": "0x00525AF0",
+      "size": 251,
+      "sha256": "a012806158c26da303adce1f1b902d2554feebbda56377ecebbe4184ba523281",
+      "purpose": "Classify rooms from the distance traversal and order the room list.",
+      "direct_call_site": "0x004D45E8"
+    },
+    {
+      "name": "FindMapgenFarthestRoom_525BF0",
+      "address": "0x00525BF0",
+      "size": 147,
+      "sha256": "62acd3653e6c7102f40d7cc6ce8e752f539b347ebff3bf0f7c271770151b31b1",
+      "purpose": "Find the farthest eligible room from the current base.",
+      "direct_call_site": "0x00525B08"
+    },
+    {
+      "name": "SortMapgenRoomList_525C90",
+      "address": "0x00525C90",
+      "size": 138,
+      "sha256": "99dd29e6ef24e63844ad2f2e77b9a68c2fdc108843d0201a41055dd5ad813175",
+      "purpose": "Build the sorted room links used after distance calculation.",
+      "direct_call_site": "0x00525B48"
+    },
+    {
+      "name": "PlaceInitialMapgenPrefabs_525D20",
+      "address": "0x00525D20",
+      "size": 204,
+      "sha256": "ccd7eb53c0a1e9e9c1467ebf79b463c96f12b56c8587b82a7a0be0de9d03b5b5",
+      "purpose": "Choose and place the initial prefab rooms.",
+      "direct_call_site": "0x004D458F"
+    },
+    {
+      "name": "PrepareMapgenPrefabStarts_525DF0",
+      "address": "0x00525DF0",
+      "size": 760,
+      "sha256": "95b615baa75c4564dc40f7abf76156732b54ba558c6524918ceb63639545b478",
+      "purpose": "Prepare the candidate start positions and placement order for prefabs.",
+      "direct_call_site": "0x00525D73"
+    },
+    {
+      "name": "CreateMapgenPrefabRoom_526100",
+      "address": "0x00526100",
+      "size": 343,
+      "sha256": "b7804e255f55a638eca17969b62c0f3a181ded56b84c29cff17fc11b40c3ff8c",
+      "purpose": "Allocate and position the room for a prefab definition.",
+      "direct_call_site": "0x00525D95"
+    },
+    {
+      "name": "PositionMapgenPrefabRoom_526260",
+      "address": "0x00526260",
+      "size": 141,
+      "sha256": "cbc938be880087e2c3e9c8c260e83eee89827236b3a85e86b8626ce5ce46c370",
+      "purpose": "Store the prefab room's world position from the selected grid point.",
+      "direct_call_site": "0x0052616E"
+    },
+    {
       "name": "analyzeMapgenPrefab_5262F0",
       "address": "0x005262F0",
       "size": 594,
@@ -46007,6 +46927,62 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "the exact fourteen NOP bytes separating prefab analysis from the next generated-map helper"
+    },
+    {
+      "name": "FindClosestMapgenPrefabRooms_526550",
+      "address": "0x00526550",
+      "size": 388,
+      "sha256": "2dbeb2420fc465850e03c6b93ebfe1b14356610b2f491c5250475883bd44d68b",
+      "purpose": "Choose nearby rooms for the prefab's required connectors.",
+      "direct_call_site": "0x005267D2"
+    },
+    {
+      "name": "ConnectMapgenPrefabs_5266F0",
+      "address": "0x005266F0",
+      "size": 315,
+      "sha256": "660c96fee6ade483a43c89c91276314fce05cb2b6aa0dddf4c993760f031be44",
+      "purpose": "Connect the placed prefabs to the chosen neighboring rooms.",
+      "direct_call_site": "0x004D45A9"
+    },
+    {
+      "name": "FinalizeMapgenPrefabs_526830",
+      "address": "0x00526830",
+      "size": 178,
+      "sha256": "30053bf44ed1e6bdd2e7a2968dc697431a281ed0c877da577992c0019c7a4ee2",
+      "purpose": "Apply the final prefab placements and release temporary placement state.",
+      "direct_call_site": "0x004D45BE"
+    },
+    {
+      "name": "FindMapgenAreaRecord_5268F0",
+      "address": "0x005268F0",
+      "size": 95,
+      "sha256": "9de444a098a1e3298bec0baa64321aa15e1a0d3671abd1bf21a58ece45a33b3b",
+      "purpose": "Find a named area object record and return its index.",
+      "direct_call_site": "0x0052255F"
+    },
+    {
+      "name": "LoadMapgenAreaRecords_526950",
+      "address": "0x00526950",
+      "size": 311,
+      "sha256": "ddf5abe0a9836394db0cc0f3207958f87cd75ba07cd14f3c2bb48967a9c5a198",
+      "purpose": "Allocate and load the area object records and their placement metadata.",
+      "direct_call_site": "0x004D4550"
+    },
+    {
+      "name": "FreeMapgenAreaRecords_526A90",
+      "address": "0x00526A90",
+      "size": 13,
+      "sha256": "960ff14432236beea83d5a29a6a8eaf8a2e44f801d48f0617f4455149b22beb9",
+      "purpose": "Release the area object record table.",
+      "direct_call_site": "0x00522A30"
+    },
+    {
+      "name": "GetMapgenAreaRecord_526AA0",
+      "address": "0x00526AA0",
+      "size": 16,
+      "sha256": "cd34f784e03971a3d723417df812442ae4568aa51921cf6c5ef4d4cf4c5deb0f",
+      "purpose": "Read an area object record by its index.",
+      "direct_call_site": "0x00521D33"
     },
     {
       "name": "nox_xxx_mapGenSetRngSeed_526AB0",
@@ -46037,6 +47013,94 @@
       "purpose": "consume original 15-bit CRT output in the single-precision-bound floating range helper"
     },
     {
+      "name": "SetMapgenWallPlacementMode_526C40",
+      "address": "0x00526C40",
+      "size": 27,
+      "sha256": "27177c2b3fa2bec951c3aa23201a8de1bbd546b731df1d71c476f0270aff8aef",
+      "purpose": "Store a supported mode for generated wall placement.",
+      "direct_call_site": "0x004D4509"
+    },
+    {
+      "name": "SetMapgenWallMergeMode_526C80",
+      "address": "0x00526C80",
+      "size": 27,
+      "sha256": "aac777627a224d99b2e3273d5691b5d5870d6e8a811cee75170ee443f246cbfb",
+      "purpose": "Store the supported boundary wall merge mode.",
+      "direct_call_site": "0x00524F36"
+    },
+    {
+      "name": "SelectMapgenWallDefinition_526CA0",
+      "address": "0x00526CA0",
+      "size": 117,
+      "sha256": "fbceab373af15d6f31fe0f9815b93c62b64ea11c3940ee467948bc115437ce58",
+      "purpose": "Select the wall definition used by the current generation brush.",
+      "direct_call_site": "0x00524E30"
+    },
+    {
+      "name": "SelectMapgenWallDirection_526D50",
+      "address": "0x00526D50",
+      "size": 37,
+      "sha256": "5831c3f694fc18253ebc767629a41a295e423bdc6b7e687cb2700e58a0f54eca",
+      "purpose": "Store the supported direction for subsequent wall placement.",
+      "direct_call_site": "0x00524516"
+    },
+    {
+      "name": "LookupMapgenWall_526DD0",
+      "address": "0x00526DD0",
+      "size": 133,
+      "sha256": "c4106015c88e4d7adf98098cb5b03c69edc64fcf5c2209f1a125beed9173f49e",
+      "purpose": "Look up the existing wall at a generated map position.",
+      "direct_call_site": "0x005253DA"
+    },
+    {
+      "name": "PlaceMapgenWall_526E60",
+      "address": "0x00526E60",
+      "size": 463,
+      "sha256": "e3af9354121fdb9ccdea667daaf2d8f028d0a84ba31c6fb4c37b1a61a4be4864",
+      "purpose": "Place or merge a generated wall at the current position.",
+      "direct_call_site": "0x0052452E"
+    },
+    {
+      "name": "RemoveMapgenWall_527030",
+      "address": "0x00527030",
+      "size": 164,
+      "sha256": "aa005cf4a4f7bfb99d0abd90995b6f457cd5bf3043deed0e6c27b989574a2c54",
+      "purpose": "Remove a wall at the generated point and clean up its linked state.",
+      "direct_call_site": "0x004D48BD"
+    },
+    {
+      "name": "RebuildMapgenWallsAt_527380",
+      "address": "0x00527380",
+      "size": 196,
+      "sha256": "a904ee4f188c93053fc527386fef6d51f6f580979ea2c3284e5f625530d1e2d3",
+      "purpose": "Rebuild the wall records and junctions around the specified position.",
+      "direct_call_site": "0x0051D629"
+    },
+    {
+      "name": "RebuildMapgenWallRegion_527450",
+      "address": "0x00527450",
+      "size": 891,
+      "sha256": "257fad68f8f021a278c04176b0951266323a4cbacca2fe2493cdef059909f7eb",
+      "purpose": "Rebuild wall connections over the current region.",
+      "direct_call_site": "0x005273CA"
+    },
+    {
+      "name": "GetMapgenObjectTypeID_527940",
+      "address": "0x00527940",
+      "size": 64,
+      "sha256": "9b55d73ff45767ce93d272861df0bee338b16c74469d4d02ea33733787da8af7",
+      "purpose": "Resolve the type ID used to create a generated object.",
+      "direct_call_site": "0x004D48E8"
+    },
+    {
+      "name": "PlaceMapgenObject_5279B0",
+      "address": "0x005279B0",
+      "size": 86,
+      "sha256": "b8e619d36445ac0c4236252b8ab8d68cacad61b516f5753bb5b42c1a0d6b7b6a",
+      "purpose": "Create the object at the supplied generation position.",
+      "direct_call_site": "0x004D48F5"
+    },
+    {
       "name": "nox_xxx_mapGenMoveObject_527A10_prefix",
       "address": "0x00527A10",
       "size": 119,
@@ -46058,6 +47122,14 @@
       "purpose": "original map-generation object placement suffix; together with the preserved Door identity comparison and the other segment seals the complete 240-byte body without overlapping prior records"
     },
     {
+      "name": "OrientMapgenObject_527C60",
+      "address": "0x00527C60",
+      "size": 198,
+      "sha256": "8a696fa9b7026a5cfc3ec2f042240bdae91da2ad1ad5c9f74dc11ceaf0174a4e",
+      "purpose": "Set the placed object direction from the generation direction.",
+      "direct_call_site": "0x004D4904"
+    },
+    {
       "name": "nox_xxx_directionIndexToAngle_509E90_call_527C8C",
       "address": "0x00527C8C",
       "size": 5,
@@ -46065,11 +47137,27 @@
       "purpose": "the exact decoded direct rel32 call from the second external indexed-direction consumer to 00509E90"
     },
     {
+      "name": "SetMapgenExitDestination_527D50",
+      "address": "0x00527D50",
+      "size": 88,
+      "sha256": "db60257dbf4c912d26677f22b39127d585bfc770e28dd1e07145042da992f455",
+      "purpose": "Write the configured destination to the placed exit object.",
+      "direct_call_site": "0x00522AB0"
+    },
+    {
       "name": "nox_xxx_XFerExit_4F4B90_identity_compare_527D81",
       "address": "0x00527D81",
       "size": 6,
       "sha256": "5d5e5549678716a6e8df320866f0dcc0293c1634da8fca3719c3b599705ff73d",
       "purpose": "the exact PE32 callback-identity comparison accepting only ExitXfer in map-generation destination binding"
+    },
+    {
+      "name": "FinishMapgenSpellbook_527DB0",
+      "address": "0x00527DB0",
+      "size": 65,
+      "sha256": "31691bb7d6cbf2b1765d20ef1445cc6a54d68946a85e7ca2f90594effabeecb6",
+      "purpose": "Set the spellbook data after creating the generated item.",
+      "direct_call_site": "0x00522167"
     },
     {
       "name": "nox_xxx_XFerSpellReward_4F5F30_identity_compare_527DD2",
@@ -56753,6 +57841,62 @@
       "executable_section": true
     },
     {
+      "name": "placeMapgenArchedPortalsDispatch_4D4F24",
+      "address": "0x004D4F24",
+      "size": 16,
+      "sha256": "726ce1fa3aed3036bb90583c1e2eb02572489cec2bd89b692964b4207007f9c3",
+      "purpose": "Original indexed branch targets for the jump at 004D47FE after the bound check at 004D47F5.",
+      "executable_section": true
+    },
+    {
+      "name": "createMapgenStartingRoomDispatch_4D52E0",
+      "address": "0x004D52E0",
+      "size": 16,
+      "sha256": "26d297f8c93073a61e37f155ca69ed0db7c66a5d67f729e99f80163f58a12bbe",
+      "purpose": "Original indexed branch targets for the jump at 004D502E after the bound check at 004D5025.",
+      "executable_section": true
+    },
+    {
+      "name": "growMapgenHallFromRoomDispatch_4D5614",
+      "address": "0x004D5614",
+      "size": 16,
+      "sha256": "46e8cf4c2606c51f48ccd23f6bd7810a0b8f407028f954cd882366f8a93ebc79",
+      "purpose": "Original indexed branch targets for the jump at 004D54A0 after the bound check at 004D549B.",
+      "executable_section": true
+    },
+    {
+      "name": "expandMapgenHallDispatch_4D5CE0",
+      "address": "0x004D5CE0",
+      "size": 16,
+      "sha256": "a7c9e15625b1c8a6bf3aaf184645b312624f18d363392ab4160690aae0c6532e",
+      "purpose": "Original indexed branch targets for the jump at 004D568C after the bound check at 004D5687.",
+      "executable_section": true
+    },
+    {
+      "name": "expandMapgenHallDispatch_4D5CF0",
+      "address": "0x004D5CF0",
+      "size": 16,
+      "sha256": "223096be43bc9b918077e8830d4748d34c61d029a57f37ba27d8d7156a460214",
+      "purpose": "Original indexed branch targets for the jump at 004D5796 after the bound check at 004D5791.",
+      "executable_section": true
+    },
+    {
+      "name": "expandMapgenHallDispatch_4D5D00",
+      "address": "0x004D5D00",
+      "size": 16,
+      "sha256": "8b5717539db82909307a81006830dd8fec64d60d1dd36c5661bd656b341fea1f",
+      "purpose": "Original indexed branch targets for the jump at 004D5975 after the bound check at 004D5970.",
+      "executable_section": true
+    },
+    {
+      "name": "expandMapgenHallDispatch_4D5D10",
+      "address": "0x004D5D10",
+      "size": 16,
+      "sha256": "77c6f49055be9ea7331f6867b135c5cd9f50a13666f065dd50a05438739fefdf",
+      "purpose": "Original indexed branch targets for the jump at 004D5B57 after the bound check at 004D5B52.",
+      "executable_section": true
+    },
+    {
       "name": "networkCompressionNoticeDispatch_4D9748",
       "address": "0x004D9748",
       "size": 16,
@@ -56790,6 +57934,190 @@
       "size": 36,
       "sha256": "81f64043c16aa1d4e642351f77c1ca61412c385dd7acd6e96b3566efb604b16f",
       "purpose": "Original 005172E7 indexed dispatch destinations bounded by the guard at 005172E1.",
+      "executable_section": true
+    },
+    {
+      "name": "readMapgenDecorationDefinitionDispatch_51FDE8",
+      "address": "0x0051FDE8",
+      "size": 16,
+      "sha256": "321108ef2c2036d649fd7237831c63ae0bfa10b79496129a1ad51729a3691612",
+      "purpose": "Original indexed branch targets for the jump at 0051FD36 after the bound check at 0051FD2D.",
+      "executable_section": true
+    },
+    {
+      "name": "displaceOverlappingMapgenRoomDispatch_5213C8",
+      "address": "0x005213C8",
+      "size": 16,
+      "sha256": "f13f11f5af7cc317e3529356d9999b6ac016d4a0f48206be1e5f4bf8965e1479",
+      "purpose": "Original indexed branch targets for the jump at 0052131F after the bound check at 0052131A.",
+      "executable_section": true
+    },
+    {
+      "name": "mapgenRoomSideBlockedDispatch_521AE8",
+      "address": "0x00521AE8",
+      "size": 16,
+      "sha256": "2d389a12c5c32876f3af3d789a57a49c6d916ba5a0f6e8532e5f26807397c8a3",
+      "purpose": "Original indexed branch targets for the jump at 00521AB3 after the bound check at 00521AAE.",
+      "executable_section": true
+    },
+    {
+      "name": "applyMapgenInventoryChoiceDispatch_5220C0",
+      "address": "0x005220C0",
+      "size": 24,
+      "sha256": "50de098f01648324240513f2867b12504412730f35390f9698afe9848638ba32",
+      "purpose": "Original indexed branch targets for the jump at 00522040 after the bound check at 0052203B.",
+      "executable_section": true
+    },
+    {
+      "name": "populateMapgenDecorationEntryDispatch_5226B0",
+      "address": "0x005226B0",
+      "size": 24,
+      "sha256": "dc52a5422503f0509fc522b1335804eb68c8ecad94ff9e6098cbc3c4f7fc509c",
+      "purpose": "Original indexed branch targets for the jump at 00522512 after the bound check at 00522509.",
+      "executable_section": true
+    },
+    {
+      "name": "createMapgenExitObjectDispatch_522C58",
+      "address": "0x00522C58",
+      "size": 16,
+      "sha256": "208a51626747fc2ff1c4cce40c9bc122fb8bd86366f037fc385d59fe15e8846b",
+      "purpose": "Original indexed branch targets for the jump at 00522AF8 after the bound check at 00522AF3.",
+      "executable_section": true
+    },
+    {
+      "name": "createMapgenExitObjectDispatch_522C68",
+      "address": "0x00522C68",
+      "size": 16,
+      "sha256": "5634b6802fbb593911c9288fa1eec6f77e0069ce1cbc315452e6cbdad93fd0dc",
+      "purpose": "Original indexed branch targets for the jump at 00522BA7 after the bound check at 00522BA2.",
+      "executable_section": true
+    },
+    {
+      "name": "getMapgenHallReturnDirectionDispatch_523998",
+      "address": "0x00523998",
+      "size": 16,
+      "sha256": "977a2137cfe6d8cfd46fc4cc195f97f7e5a25bc4fb6a9a7e90f42d759e0adb61",
+      "purpose": "Original indexed branch targets for the jump at 0052397C after the bound check at 00523977.",
+      "executable_section": true
+    },
+    {
+      "name": "adjustMapgenHallPositionDispatch_523C20",
+      "address": "0x00523C20",
+      "size": 16,
+      "sha256": "7ed000847f0a455565c6f7c5f26b6cd3dd5f8fc9f8b0f04e3c61e6dec17f4ebf",
+      "purpose": "Original indexed branch targets for the jump at 00523A26 after the bound check at 00523A1D.",
+      "executable_section": true
+    },
+    {
+      "name": "getMapgenNearConnectionPointDispatch_523C98",
+      "address": "0x00523C98",
+      "size": 16,
+      "sha256": "b8c5aaf2438600010d5cf489bdc88736b6c9134dc2544e7d39338ad164b63525",
+      "purpose": "Original indexed branch targets for the jump at 00523C3E after the bound check at 00523C39.",
+      "executable_section": true
+    },
+    {
+      "name": "getMapgenFarConnectionPointDispatch_523D18",
+      "address": "0x00523D18",
+      "size": 16,
+      "sha256": "d1f64b768adf38c575e18447a18e937610c32eca8c0a5f8807643de3c8c72f35",
+      "purpose": "Original indexed branch targets for the jump at 00523CBE after the bound check at 00523CB9.",
+      "executable_section": true
+    },
+    {
+      "name": "getMapgenCenterConnectionPointDispatch_523E1C",
+      "address": "0x00523E1C",
+      "size": 16,
+      "sha256": "32429596f5ee2acfdf9a6a1995559c3623dee95a136fc39e9e2725ea09c5a050",
+      "purpose": "Original indexed branch targets for the jump at 00523D9E after the bound check at 00523D99.",
+      "executable_section": true
+    },
+    {
+      "name": "allocateMapgenHallRecordDispatch_523EA8",
+      "address": "0x00523EA8",
+      "size": 16,
+      "sha256": "891424ec0705bdf42dec9ae9f44ce7137d896ef8871c6f22dc942a02c911f165",
+      "purpose": "Original indexed branch targets for the jump at 00523E52 after the bound check at 00523E4D.",
+      "executable_section": true
+    },
+    {
+      "name": "chooseMapgenDecorationByRoomKindDispatch_524180",
+      "address": "0x00524180",
+      "size": 28,
+      "sha256": "8e2a97bc8e94810e11361ebd7648b3bf4b3c5b86fd8ea7803daaee1457eadc7c",
+      "purpose": "Original indexed branch targets for the jump at 005240BD after the bound check at 005240B0.",
+      "executable_section": true
+    },
+    {
+      "name": "chooseMapgenDecorationByRoomKindSelector_52419C",
+      "address": "0x0052419C",
+      "size": 32,
+      "sha256": "fde9f298a8edbcec8160c43cfc13ddcc5dff50d3143cff67876af9b6348ef01b",
+      "purpose": "Original byte selectors for the indexed branch at 005240BD.",
+      "executable_section": true
+    },
+    {
+      "name": "generateMapgenRoomFloorDispatch_52493C",
+      "address": "0x0052493C",
+      "size": 20,
+      "sha256": "8bec66c98019c8f296572c6d17ee597a248863f0edd2088b240db766db0b184d",
+      "purpose": "Original indexed branch targets for the jump at 005246BD after the bound check at 005246B4.",
+      "executable_section": true
+    },
+    {
+      "name": "reserveMapgenAdjacentRoomEdgeDispatch_525314",
+      "address": "0x00525314",
+      "size": 16,
+      "sha256": "e0d953c6f33519c4fe1aa66f646f357084bc4b193ea8793bf9dca0fac86456ae",
+      "purpose": "Original indexed branch targets for the jump at 00524FC3 after the bound check at 00524FB7.",
+      "executable_section": true
+    },
+    {
+      "name": "repairMapgenWallJunctionDispatch_5254D0",
+      "address": "0x005254D0",
+      "size": 52,
+      "sha256": "b979e80e438440d74cb05f54a3bcd1d880d3e0a237dced34763cb27698cbec62",
+      "purpose": "Original indexed branch targets for the jump at 00525486 after the bound check at 00525481.",
+      "executable_section": true
+    },
+    {
+      "name": "generateMapgenDoorsOnConnectedEdgeDispatch_525678",
+      "address": "0x00525678",
+      "size": 16,
+      "sha256": "385af8d4741703a05638d4ab60f9ef857803957574c3cde2b2702092ed5a34be",
+      "purpose": "Original indexed branch targets for the jump at 00525582 after the bound check at 00525577.",
+      "executable_section": true
+    },
+    {
+      "name": "computeMapgenRoomDistancesDispatch_525ADC",
+      "address": "0x00525ADC",
+      "size": 20,
+      "sha256": "f255edb3bdb237681bedde4a8a94107831f84d87a78afd649c6c95e86f832b79",
+      "purpose": "Original indexed branch targets for the jump at 00525A15 after the bound check at 00525A10.",
+      "executable_section": true
+    },
+    {
+      "name": "prepareMapgenPrefabStartsDispatch_5260E8",
+      "address": "0x005260E8",
+      "size": 20,
+      "sha256": "456a2b64a519574d6f21f74ad19c1d44f2c7f08ccd3332525e8178b1bd432cfb",
+      "purpose": "Original indexed branch targets for the jump at 00525E90 after the bound check at 00525E87.",
+      "executable_section": true
+    },
+    {
+      "name": "findClosestMapgenPrefabRoomsDispatch_5266D4",
+      "address": "0x005266D4",
+      "size": 16,
+      "sha256": "4052d95aa65c542bf74540264d6cbd5e46480888c02f4194efe7ad44306c7b25",
+      "purpose": "Original indexed branch targets for the jump at 005265D3 after the bound check at 005265CE.",
+      "executable_section": true
+    },
+    {
+      "name": "orientMapgenObjectDispatch_527D28",
+      "address": "0x00527D28",
+      "size": 28,
+      "sha256": "40253f002558dfebcca74474b196d1a0f2f13d3a93de28b691e0ea5ae641ac86",
+      "purpose": "Original indexed branch targets for the jump at 00527CBF after the bound check at 00527CBA.",
       "executable_section": true
     },
     {

@@ -18,6 +18,49 @@ import (
 	"unsafe"
 )
 
+func TestAudioTimerInterpolationLimitWords486380(t *testing.T) {
+	for _, tc := range []struct {
+		high  int32
+		limit uint64
+	}{
+		{0, 1000},
+		{1, 0x00000001000003e8},
+		{-1, 0xffffffff000003e8},
+	} {
+		state := timer.Timer{Flags: 2, Current: 0x10000, Target: 0x20000, LastUpdated: 7}
+		want := state
+		want.MaxTickDelta = tc.limit
+		want.DeltaPerTick = 1073741
+		if got := int32(sub_486380(unsafe.Pointer(&state), 1000, tc.high, 0x4000)); got != tc.high {
+			t.Fatalf("high word %d returned %d", tc.high, got)
+		}
+		if state != want {
+			t.Fatalf("high word %d produced %+v, expected %+v", tc.high, state, want)
+		}
+	}
+}
+
+func TestAudioFormatSignedQuarterRate487D00(t *testing.T) {
+	for _, tc := range []struct {
+		rate, channels, width, want uint32
+	}{
+		{44100, 2, 2, 44100},
+		{0x40000001, 1, 2, 0xe0000000},
+		{0xffffffff, 1, 1, 0xffffffff},
+	} {
+		format := [6]uint32{
+			AudioFormatEncodingWord:       audioEncodingQuarterRate_487D12,
+			AudioFormatSampleRateWord:     tc.rate,
+			AudioFormatChannelsWord:       tc.channels,
+			AudioFormatBytesPerSampleWord: tc.width,
+		}
+		got := uint32(computeAudioFormatRate_487D00(&format[0]))
+		if got != tc.want || format[AudioFormatBytesPerSecondWord] != tc.want {
+			t.Fatalf("rate %#x returned %#x and stored %#x, expected %#x", tc.rate, got, format[AudioFormatBytesPerSecondWord], tc.want)
+		}
+	}
+}
+
 func TestGame2AudioFilterMask453080(t *testing.T) {
 	effects0, effects1 := g2ServerByte(1045452), g2ServerByte(1045453)
 	weapons := g2ServerWord(1045456)

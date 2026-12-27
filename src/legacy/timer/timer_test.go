@@ -13,6 +13,30 @@ func platformTicks() uint64 {
 	return uint64(platform.Ticks() / time.Millisecond)
 }
 
+func TestUpdateOriginalSignedStep(t *testing.T) {
+	oldTicks := PlatformTicks
+	t.Cleanup(func() { PlatformTicks = oldTicks })
+	for _, tc := range []struct {
+		name            string
+		current, target uint32
+		step, want      uint32
+		elapsed, limit  uint64
+	}{
+		{"rising with signed step", 100, 200, 0x80000001, 0x80000065, 1, 1000},
+		{"falling with signed step", 200, 100, 0x80000001, 0x800000c7, 1, 1000},
+		{"elapsed fits in wide limit", 100, 1000, 2, 346, 0x10000007b, 0x200000001},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			PlatformTicks = func() uint64 { return tc.elapsed }
+			timer := Timer{Current: tc.current, Target: tc.target, DeltaPerTick: tc.step, MaxTickDelta: tc.limit}
+			require.True(t, timer.Update())
+			require.Equal(t, tc.want, timer.Current)
+			require.Equal(t, uint32(2), timer.Flags)
+			require.Equal(t, tc.elapsed, timer.LastUpdated)
+		})
+	}
+}
+
 func TestInterpolation(t *testing.T) {
 	PlatformTicks = platformTicks
 	p := noxtest.MockPlatform{}

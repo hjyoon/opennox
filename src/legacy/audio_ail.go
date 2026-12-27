@@ -216,8 +216,10 @@ func sub_4864A0(group unsafe.Pointer) unsafe.Pointer {
 //
 //export sub_486380
 func sub_486380(record unsafe.Pointer, maxTickDeltaLow uint32, maxTickDeltaHigh int32, interpolationRange uint32) C.int {
-	(*timer.Timer)(record).SetParams(maxTickDeltaLow, interpolationRange)
-	return 0
+	state := (*timer.Timer)(record)
+	state.SetParams(maxTickDeltaLow, interpolationRange)
+	state.MaxTickDelta |= uint64(uint32(maxTickDeltaHigh)) << 32
+	return C.int(maxTickDeltaHigh)
 }
 
 //export sub_4862E0

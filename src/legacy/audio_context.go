@@ -465,7 +465,8 @@ func computeAudioFormatRate_487D00(formatPtr *uint32) int32 {
 	format := (*[6]uint32)(unsafe.Pointer(formatPtr))
 	byteRate := format[AudioFormatSampleRateWord] * format[AudioFormatChannelsWord] * format[AudioFormatBytesPerSampleWord]
 	if format[AudioFormatEncodingWord] == audioEncodingQuarterRate_487D12 {
-		byteRate >>= 2
+		// GAME.EXE 00487D1A uses an arithmetic shift on the wrapped product.
+		byteRate = uint32(int32(byteRate) >> 2)
 	}
 	format[AudioFormatBytesPerSecondWord] = byteRate
 	return int32(byteRate)

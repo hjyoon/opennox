@@ -76,19 +76,12 @@ func (t *Timer) Update() bool {
 	if tickDelta > t.MaxTickDelta {
 		tickDelta = t.MaxTickDelta
 	}
-	valueDelta := uint32(tickDelta) * t.DeltaPerTick
+	// GAME.EXE compares the wrapped interpolation step as a signed DWORD at 00486423 and 00486459.
+	valueDelta := int32(uint32(tickDelta) * t.DeltaPerTick)
 	if diff >= 0 {
-		if valueDelta < uint32(diff) {
-			t.Current += valueDelta
-		} else {
-			t.Current += uint32(diff)
-		}
+		t.Current += uint32(min(valueDelta, diff))
 	} else {
-		if valueDelta <= uint32(-diff) {
-			t.Current -= valueDelta
-		} else {
-			t.Current += uint32(diff)
-		}
+		t.Current -= uint32(min(valueDelta, -diff))
 	}
 	t.Flags |= 2
 	return true

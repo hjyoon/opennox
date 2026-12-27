@@ -40,7 +40,7 @@ func (a *abilityHarpoon) Init(s *Server) {
 func (a *abilityHarpoon) Free() {
 }
 
-func (a *abilityHarpoon) activate_540070(owner *server.Object) {
+func (a *abilityHarpoon) activateHarpoon_540070(owner *server.Object) {
 	setPlayerState_4FA020(owner, server.PlayerStateHarpoonThrow)
 	if owner == nil {
 		return

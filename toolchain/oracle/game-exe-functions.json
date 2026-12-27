@@ -658,6 +658,30 @@
       "purpose": "Searches the sorted sound names and returns the original sound ID, or zero for a miss. PE32 file offset 0x00AF50."
     },
     {
+      "name": "AcknowledgeTransferChunk_40BF60",
+      "address": "0x0040BF60",
+      "size": 141,
+      "sha256": "67b26a90f6df0394bdcdac66d9ff085e13afd542ffa76f7355b2695b649ecc47",
+      "purpose": "Find an outgoing transfer and unlink the acknowledged chunk from its pending lists.",
+      "direct_call_site": "0x00492EDF"
+    },
+    {
+      "name": "CompleteOutgoingTransfer_40C030",
+      "address": "0x0040C030",
+      "size": 63,
+      "sha256": "97ee50ed46fce78aab81ad27dbcf33b455ca9a3e4fc00207d1e8d0853a2a86fb",
+      "purpose": "Notify the outgoing transfer's completion callback and release the send record.",
+      "direct_call_site": "0x00492EF9"
+    },
+    {
+      "name": "AbortOutgoingTransfer_40C070",
+      "address": "0x0040C070",
+      "size": 92,
+      "sha256": "0f9e1f876130b741aefd5b50def32297f62a697fc0e2809902be9be17e25f30f",
+      "purpose": "Notify the outgoing transfer's abort callback and release its pending chunks and send record.",
+      "direct_call_site": "0x00492F2C"
+    },
+    {
       "name": "receiveWestwoodRoundStart_40C670",
       "address": "0x0040C670",
       "size": 26,
@@ -3852,6 +3876,14 @@
       "direct_call_site": "0x00401AA8"
     },
     {
+      "name": "SumLoadedVideoBagBytes_42EE00",
+      "address": "0x0042EE00",
+      "size": 37,
+      "sha256": "017d67e1c0c978acf0c0f70d4b98ffedc20e36a072615f817da98a33eaea4121",
+      "purpose": "Return the byte sum of the loaded video resource buffer.",
+      "direct_call_site": "0x0048F9AE"
+    },
+    {
       "name": "GetImagePixelData_42FB30",
       "address": "0x0042FB30",
       "size": 762,
@@ -4390,6 +4422,14 @@
       "purpose": "Decodes the low 16-bit word using the current render mode masks and shifts."
     },
     {
+      "name": "SetCameraShakeIntensity_4355B0",
+      "address": "0x004355B0",
+      "size": 10,
+      "sha256": "965303f6f1fade2659cc00edb130716e7efaeaa286f1f50a2089377ea4925c1a",
+      "purpose": "Store the vertical camera shake value calculated by the client effect handler.",
+      "direct_call_site": "0x00491FFC"
+    },
+    {
       "name": "UpdateCameraCenter_435600",
       "address": "0x00435600",
       "size": 98,
@@ -4618,6 +4658,14 @@
       "sha256": "757445c816208b8e24355641b8c39935d9791d7ec39ef9b48ff77c664c9c5fc0",
       "purpose": "Shows the selected region in the map panel and updates the heading for the current join or host mode.",
       "direct_call_site": "0x0043A518"
+    },
+    {
+      "name": "ShowNoxWorldFindDialog_43A980",
+      "address": "0x0043A980",
+      "size": 80,
+      "sha256": "f6a8d600a057d55922cb5adfdae1e659070869f40d3430e9950fd108e70bd874",
+      "purpose": "Apply the Find mode to the Westwood user dialog and show it.",
+      "direct_call_site": "0x0043A4FF"
     },
     {
       "name": "CloseLobbyBrowser_43A9D0",
@@ -10628,6 +10676,14 @@
       "direct_call_site": "0x00455F7A"
     },
     {
+      "name": "SetFlagBallHUDStatus_456140",
+      "address": "0x00456140",
+      "size": 228,
+      "sha256": "3f5ddc6956afb65e0da411c4e86b5f8272ea2aec4e824267a2d5c4dcc2328e6f",
+      "purpose": "Store the reported ball state and select its HUD image and tooltip.",
+      "direct_call_site": "0x004935E1"
+    },
+    {
       "name": "DestroyFlagBallHUD_456240",
       "address": "0x00456240",
       "size": 35,
@@ -15696,6 +15752,38 @@
       "size": 29,
       "sha256": "59319e17bd8d2a5cfd79d3d614ee38e8da10c91259559ac1611f0a670f30460d",
       "purpose": "Destroys the General panel, clears its root, and closes Performance Options."
+    },
+    {
+      "name": "SpawnSampledOrangeGlows_4AEEA0",
+      "address": "0x004AEEA0",
+      "size": 43,
+      "sha256": "36d763fd574ed8b244007b258abaa3c27a040a5f1fc23c32fcd02c65663af612",
+      "purpose": "Create the orange glow particle instances selected by an incoming effect packet.",
+      "direct_call_site": "0x004925A8"
+    },
+    {
+      "name": "SpawnConvergingSpriteGlows_4AF2A0",
+      "address": "0x004AF2A0",
+      "size": 43,
+      "sha256": "610d01e66fa0727fffc2d62941c16134b8a55f13a0d330e65dc577fcdd941e7d",
+      "purpose": "Create sprite glow particles moving together in the client effect.",
+      "direct_call_site": "0x004925F0"
+    },
+    {
+      "name": "StartYellowParticleTrail_4AF450",
+      "address": "0x004AF450",
+      "size": 104,
+      "sha256": "6cce2d31f51014359ce7fb8fc839547a176f8c9ff03142b1381d718691fd7ad0",
+      "purpose": "Initialize the client drawable used for the yellow particle trail.",
+      "direct_call_site": "0x00492620"
+    },
+    {
+      "name": "StartFadingParticleTrail_4AF5A0",
+      "address": "0x004AF5A0",
+      "size": 90,
+      "sha256": "a208797db159f9a6e61a25e19fec15752b7ac0a849e057cb24dfa6f87b959519",
+      "purpose": "Initialize the client drawable used for the fading particle trail.",
+      "direct_call_site": "0x00492638"
     },
     {
       "name": "ParticleDraw_4AFE80",
@@ -24865,6 +24953,14 @@
       "purpose": "Clears and fills the four in-game binding lists and suppresses a secondary title that points to the primary title."
     },
     {
+      "name": "ReloadGameInputBindings_4C3CB0",
+      "address": "0x004C3CB0",
+      "size": 25,
+      "sha256": "223c98811255e1f5ab0aeadab1051c19fa3ec054ad0be043f8a992d8f4f9e302",
+      "purpose": "Clear the game options bindings, reread the input configuration and refresh the controls.",
+      "direct_call_site": "0x004C3B05"
+    },
+    {
       "name": "syncGameInputOptionsList_and_padding_4C3CD0",
       "address": "0x004C3CD0",
       "size": 480,
@@ -25510,6 +25606,14 @@
       "size": 208,
       "sha256": "7be84c4a377618fbea0385a249e5fa0fb084aba34c2b1f0d258f45f674e5ab78",
       "purpose": "the shell input-config root control event callback with its PE32 switch tables and alignment"
+    },
+    {
+      "name": "ReloadMenuInputBindings_4CBF40",
+      "address": "0x004CBF40",
+      "size": 25,
+      "sha256": "93a086984435d0ad8f24f03e9c7fe554784aae48f3e11b2d9062fa2e3510a574",
+      "purpose": "Clear the main-menu options bindings, reread the input configuration and refresh the controls.",
+      "direct_call_site": "0x004CBEDC"
     },
     {
       "name": "syncMenuInputOptionsList_and_padding_4CBF60",
@@ -28076,6 +28180,14 @@
       "purpose": "Copies the NUL-terminated saved-map path to 0075132C."
     },
     {
+      "name": "FindWorkingSaveMap_4DB2A0",
+      "address": "0x004DB2A0",
+      "size": 201,
+      "sha256": "42cb63270b13db923ce8507fcebac4ec326d29c63053f0bc49db87106714d443",
+      "purpose": "Check the selected map in the working save directory.",
+      "direct_call_site": "0x004A5A78"
+    },
+    {
       "name": "clientLoadCoopGame_4DB790",
       "address": "0x004DB790",
       "size": 74,
@@ -28095,6 +28207,14 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating solo map-transfer restoration from the function at 004DBE10"
+    },
+    {
+      "name": "CopySaveSlot_4DC100",
+      "address": "0x004DC100",
+      "size": 1092,
+      "sha256": "57d463dc3289272bfd8537a61ed1cca56a241f83aca1f0f144d0b1e31cdcf63d",
+      "purpose": "Copy the data of one save slot into another for the character and game save menus.",
+      "direct_call_site": "0x004A59A3"
     },
     {
       "name": "canSaveOrUseCoopExit_4DCC10",
@@ -28123,6 +28243,14 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes separating solo Escape admission from the function at 004DCD30"
+    },
+    {
+      "name": "SetSoloQuestSavedStage_4DCE60",
+      "address": "0x004DCE60",
+      "size": 10,
+      "sha256": "fb64f4b64776080e9cfb7a085eab9e18ac2fa352c97dd151ce5f73e621637e0f",
+      "purpose": "Store the Quest stage associated with the current solo save.",
+      "direct_call_site": "0x004A5B4D"
     },
     {
       "name": "sendMOTDToPlayer_4DD140",
@@ -28228,6 +28356,14 @@
       "size": 77,
       "sha256": "41fdc7b823be63e0ca6576641c006d9694d21749dcd7bf497ad7e5dfca3b7bdd",
       "purpose": "Skips the local host when the server has a client. Packs ordinary messages, attempts the reliable send, then resets the queue and cursor."
+    },
+    {
+      "name": "StartCreatureObservation_4DDE80",
+      "address": "0x004DDE80",
+      "size": 107,
+      "sha256": "eaa5afce33eac098fe98e688cb3bab2b11dd83a1d9579baad57610d1e8635b7f",
+      "purpose": "Set the player's observed creature and update the unit and client tracking state.",
+      "direct_call_site": "0x00533A42"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DDEC5",
@@ -29341,6 +29477,14 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP bytes after shop object naming before the next routine at 004E3A80"
+    },
+    {
+      "name": "SetFirstObjectScriptID_4E3C60",
+      "address": "0x004E3C60",
+      "size": 10,
+      "sha256": "6c9bbab2bbe0e14c8965a31d060deaf168286bd49b2785dc0ef5eeb844887eb7",
+      "purpose": "Write the first script ID used for object allocation.",
+      "direct_call_site": "0x004A5B20"
     },
     {
       "name": "nox_xxx_player_4E3CE0",
@@ -44393,6 +44537,14 @@
       "purpose": "Encodes the two live position words through the truncating x87 conversion at 00566DCC, copies the duration word and narrows the UTF-16 size to one byte. PE32 file offset 0x128B01."
     },
     {
+      "name": "SendMonsterCommandReport_528BD0",
+      "address": "0x00528BD0",
+      "size": 300,
+      "sha256": "82331dd628ee1a6732e5a3f674d8cfa91083dfba21737628115c748815869a93",
+      "purpose": "Send the reported creature command to the players tracking the creature.",
+      "direct_call_site": "0x00533A5E"
+    },
+    {
       "name": "DestroyObjectChat_528D00",
       "address": "0x00528D00",
       "size": 89,
@@ -48005,6 +48157,14 @@
       "purpose": "the exact thirteen NOP bytes separating AbilityReward item use at 0053FAE0 from corpse construction at 0053FBC0"
     },
     {
+      "name": "ActivateBerserkerCharge_53FEB0",
+      "address": "0x0053FEB0",
+      "size": 140,
+      "sha256": "d8bebb58f4537ebbc78d379d4ae8b503a540eb14488eb56c7402fdf5afad9e58",
+      "purpose": "Initialize the warrior's charge state and perform its startup action.",
+      "direct_call_site": "0x004FBB10"
+    },
+    {
       "name": "nox_xxx_cancelAllSpells_4FEE90_call_53FEC9",
       "address": "0x0053FEC9",
       "size": 5,
@@ -48045,6 +48205,14 @@
       "size": 5,
       "sha256": "bfc06cd01f808a2b56cc9e910879fb70385671ddc5004c85cf01f1ed0c4da62c",
       "purpose": "the exact decoded direct rel32 call that reports Berserk ability one active after its state, enchantment, and shield teardown"
+    },
+    {
+      "name": "ActivateWarCry_53FF40",
+      "address": "0x0053FF40",
+      "size": 110,
+      "sha256": "a899c92643044705c81ef872ba0b63c8284149623dd98b6335077fea320e5147",
+      "purpose": "Initialize the warrior's war cry and apply its effect to nearby targets.",
+      "direct_call_site": "0x004FBB1B"
     },
     {
       "name": "nox_xxx_spell_4FE680_call_53FF6E",
@@ -48089,6 +48257,22 @@
       "purpose": "the exact decoded direct rel32 call from Warcry target traversal applying Nullify at fixed level five after team and map gates"
     },
     {
+      "name": "ActivateHarpoon_540070",
+      "address": "0x00540070",
+      "size": 53,
+      "sha256": "ec2ea8a1333f6761274c62c9efdf47d5448d6140392453b4a2d7f82462f8f3ec",
+      "purpose": "Put the warrior into harpoon throw state, create the bolt and clear its report frame.",
+      "direct_call_site": "0x004FBB26"
+    },
+    {
+      "name": "ActivateTreadLightly_5400B0",
+      "address": "0x005400B0",
+      "size": 84,
+      "sha256": "a7be4ab119d3b3dcf66b716de52385fff0b4d01541afdd54efa105d5df53edae",
+      "purpose": "Apply the Tread Lightly status for the duration of the warrior ability.",
+      "direct_call_site": "0x004FBB39"
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5400EA",
       "address": "0x005400EA",
       "size": 5,
@@ -48101,6 +48285,14 @@
       "size": 5,
       "sha256": "e9723562a888da7656c3b1f767e8b24a8274370835c98e4ae1a61f5200a75a18",
       "purpose": "the exact decoded direct rel32 call that reports Tread Lightly ability four active after applying the Sneak enchantment"
+    },
+    {
+      "name": "ActivateInfravision_540110",
+      "address": "0x00540110",
+      "size": 56,
+      "sha256": "3e99bd2b83c9283c562581308459bb2d6676a370aeecb17f64fdbe35fa667744",
+      "purpose": "Apply the Infravision status for the duration of the warrior ability.",
+      "direct_call_site": "0x004FBB4C"
     },
     {
       "name": "nox_xxx_buffApplyTo_4FF380_call_540134",
@@ -49025,6 +49217,30 @@
       "size": 93,
       "sha256": "3e1ee80e159de7adba59b37d603d6c2272b7c8daff2cee691ae212310105d500",
       "purpose": "Checks the actor, C string pointer, monster class, and shopkeeper subtype. A string shorter than 32 bytes is copied with its terminator to the init data at +0x694. PE32 file offset 0x148FE0."
+    },
+    {
+      "name": "ResolveMonsterStrikeCallback_549040",
+      "address": "0x00549040",
+      "size": 159,
+      "sha256": "5cfd8cc871601a945dc085475ea97cb995a4479ad2228a15547a296528fb0ae1",
+      "purpose": "Resolve a monster definition's Strike handler against the known handler table.",
+      "direct_call_site": "0x005173AF"
+    },
+    {
+      "name": "ResolveMonsterDieCallback_5490E0",
+      "address": "0x005490E0",
+      "size": 159,
+      "sha256": "2de64fcd3856937864e2e24ce755b26677c35f4ab46eeb04c5a8b1ad6876b800",
+      "purpose": "Resolve a monster definition's Die handler against the known handler table.",
+      "direct_call_site": "0x005173D5"
+    },
+    {
+      "name": "ResolveMonsterDeadCallback_549180",
+      "address": "0x00549180",
+      "size": 159,
+      "sha256": "a2d68d37e51be13e6020d091fbd1a20fcddbe38a765c644586c656b29cea2bba",
+      "purpose": "Resolve a monster definition's Dead handler against the known handler table.",
+      "direct_call_site": "0x005173FB"
     },
     {
       "name": "monster_strike_ogre_549220",
@@ -50138,6 +50354,14 @@
       "size": 5,
       "sha256": "c9f80b37b91a7d50e827934e9d09087e8a12cc0251dfc23333a482b78ce0d552",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
+    },
+    {
+      "name": "PlayerChatBlocked_57A160",
+      "address": "0x0057A160",
+      "size": 41,
+      "sha256": "8c1e74c4d6c14a5e081cf36a116e0f814f46903957a2eba4b131788a7b7f4786",
+      "purpose": "Read the server-side player flag that prevents chat.",
+      "direct_call_site": "0x00491C7A"
     },
     {
       "name": "applyMapRuleTokens_57A620",
@@ -54643,6 +54867,30 @@
   ],
   "data": [
     {
+      "name": "noxWorldUserActionDispatch_43A7B4",
+      "address": "0x0043A7B4",
+      "size": 32,
+      "sha256": "49fd56538174e2cb07fe3019e35fb4049212aa38e7ba5cca70698a470e12a13e",
+      "purpose": "Original 0043A4BE indexed dispatch destinations bounded by the guard at 0043A4B0.",
+      "executable_section": true
+    },
+    {
+      "name": "noxWorldUserActionSelector_43A7D4",
+      "address": "0x0043A7D4",
+      "size": 51,
+      "sha256": "796fa09c0e96134fc4f553e904c25a2de76b72341c0fab980700171b76fb3c4e",
+      "purpose": "Byte indices selecting destinations in the original table at 0043A7B4.",
+      "executable_section": true
+    },
+    {
+      "name": "flagBallHUDStatusDispatch_456224",
+      "address": "0x00456224",
+      "size": 20,
+      "sha256": "92ba67c79fd4419af53246261a68a60a038473501b446745f17762409f75e709",
+      "purpose": "Original 00456161 indexed dispatch destinations bounded by the guard at 0045615B.",
+      "executable_section": true
+    },
+    {
       "name": "inventoryPanelControlDispatch_466520",
       "address": "0x00466520",
       "size": 40,
@@ -54707,6 +54955,22 @@
       "executable_section": true
     },
     {
+      "name": "clientPacketDispatch_4942D4",
+      "address": "0x004942D4",
+      "size": 832,
+      "sha256": "090f3d80fd45891db69d1c8a4894bba75464d74132fbc44fbf414deea4a0a319",
+      "purpose": "Original 0048EACE indexed dispatch destinations bounded by the guard at 0048EAC8.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTransferMessageDispatch_494674",
+      "address": "0x00494674",
+      "size": 28,
+      "sha256": "bd280d2581beeb46f9b3b62df119b534e75926870b24e61011cccecd860c4ac4",
+      "purpose": "Original 00492E1B indexed dispatch destinations bounded by the guard at 00492E15.",
+      "executable_section": true
+    },
+    {
       "name": "MainMenuEventTargets_4A21C8",
       "address": "0x004A21C8",
       "size": 24,
@@ -54723,6 +54987,14 @@
       "executable_section": true
     },
     {
+      "name": "characterSelectionActionDispatch_4A5C58",
+      "address": "0x004A5C58",
+      "size": 20,
+      "sha256": "65c4f638b893ef457785c39ff4527db3f9e80dcda59385bc5fb36cb860878413",
+      "purpose": "Original 004A57A8 indexed dispatch destinations bounded by the guard at 004A57A2.",
+      "executable_section": true
+    },
+    {
       "name": "ServerGeneralControlTargets_4AD7EC",
       "address": "0x004AD7EC",
       "size": 32,
@@ -54736,6 +55008,62 @@
       "size": 19,
       "sha256": "77014df28ae7a1159298a6b19f2fbcada83ecf4732f7a50a66bdfe68847b1e0c",
       "purpose": "Nineteen control selectors indexing the original targets at 004AD7EC.",
+      "executable_section": true
+    },
+    {
+      "name": "gameInputOptionDispatch_4C3B28",
+      "address": "0x004C3B28",
+      "size": 20,
+      "sha256": "6f348f400d08d48c5805f9fc62ce78bcb79283956030c800f9523b18f99a0c73",
+      "purpose": "Original 004C3AD3 indexed dispatch destinations bounded by the guard at 004C3AC9.",
+      "executable_section": true
+    },
+    {
+      "name": "gameInputOptionSelector_4C3B3C",
+      "address": "0x004C3B3C",
+      "size": 43,
+      "sha256": "046d7ea0fb3e22e99db4d36b4285f530252f57af460def913c61099ee7e801a7",
+      "purpose": "Byte indices selecting destinations in the original table at 004C3B28.",
+      "executable_section": true
+    },
+    {
+      "name": "menuInputOptionDispatch_4CBF00",
+      "address": "0x004CBF00",
+      "size": 20,
+      "sha256": "b37dac7e092f004b6487c777052a0bb9a067e359fd8ac83d252554116951ebbe",
+      "purpose": "Original 004CBEAF indexed dispatch destinations bounded by the guard at 004CBEA5.",
+      "executable_section": true
+    },
+    {
+      "name": "menuInputOptionSelector_4CBF14",
+      "address": "0x004CBF14",
+      "size": 43,
+      "sha256": "046d7ea0fb3e22e99db4d36b4285f530252f57af460def913c61099ee7e801a7",
+      "purpose": "Byte indices selecting destinations in the original table at 004CBF00.",
+      "executable_section": true
+    },
+    {
+      "name": "warriorAbilityActivationDispatch_4FBB58",
+      "address": "0x004FBB58",
+      "size": 20,
+      "sha256": "0ce4458a16db0108f6c61fc9f996fdbcfab1888b9732c682ac6cfa493c8e45ea",
+      "purpose": "Original 004FBB08 indexed dispatch destinations bounded by the guard at 004FBB06.",
+      "executable_section": true
+    },
+    {
+      "name": "monsterDefinitionFieldDispatch_5174C8",
+      "address": "0x005174C8",
+      "size": 36,
+      "sha256": "81f64043c16aa1d4e642351f77c1ca61412c385dd7acd6e96b3566efb604b16f",
+      "purpose": "Original 005172E7 indexed dispatch destinations bounded by the guard at 005172E1.",
+      "executable_section": true
+    },
+    {
+      "name": "controlledCreatureActionDispatch_533C5C",
+      "address": "0x00533C5C",
+      "size": 24,
+      "sha256": "22606786056888b4da9dba8c936edf47b1325726921e004349366eb4bc4d218e",
+      "purpose": "Original 00533A15 indexed dispatch destinations bounded by the guard at 00533A0F.",
       "executable_section": true
     },
     {

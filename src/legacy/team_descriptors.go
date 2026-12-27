@@ -61,8 +61,11 @@ func sendTeamDescriptor_4197C0(team *server.Team, recipient int32) {
 }
 
 func (q *ImportantPacketQueue) sendTeamDescriptor_4197C0(team *server.Team, recipient int32) {
+	if team == nil {
+		return
+	}
 	header, size := teamDescriptorHeader(team, func() bool {
-		return noxflags.HasGame(noxflags.GameModeCoopTeam)
+		return GameFlagsInWorld_40A5B0(q.world).Has(noxflags.GameModeCoopTeam)
 	})
 	var storage [teamDescriptorHeaderSize + 2*255]byte
 	packet := storage[:size]

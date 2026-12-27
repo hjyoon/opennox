@@ -1050,6 +1050,13 @@
       "purpose": "Removes one object-team link and decrements the published count. The remote departure probe executes the unlink with a preexisting team. PE32 file offset 0x019570."
     },
     {
+      "name": "SendTeamDescriptor_4197C0",
+      "address": "0x004197C0",
+      "size": 216,
+      "sha256": "f61320541b8e7fb35cbdfc7a7aefbb1385c4ecbe167ad10ebd9e7a4b2b28957d",
+      "purpose": "Build the UTF-16 team descriptor with CoopTeam auto-join, send it as a sequenced packet, and return immediately for a missing team."
+    },
+    {
       "name": "sendRosterTeamJoinRequest_419900",
       "address": "0x00419900",
       "size": 83,
@@ -16875,6 +16882,13 @@
       "size": 627,
       "sha256": "5bab36226786dd81fbf57aa5f594759b917f7519fd236467c3ccab2a7a75723a",
       "purpose": "allocate and initialize one important packet, snapshot its recipients and sequence counters, and insert it at the head of the send list"
+    },
+    {
+      "name": "AllocateImportantPacketPoolByMode_4E506C",
+      "address": "0x004E506C",
+      "size": 142,
+      "sha256": "a4a822395d417f97e0f17955c086c97e8df2589ea776b4a81ca5e46521e45bb6",
+      "purpose": "Reuse an existing pool or choose its initial capacity using Coop and GameHost; recheck Coop before selecting the allocator."
     },
     {
       "name": "nox_xxx_importantCheckRate_4E52B0",

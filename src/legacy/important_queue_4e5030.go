@@ -33,13 +33,14 @@ func (q *ImportantPacketQueue) enqueueImportantPacket_4E5030(
 	pool := alloc.AsClassT[importantPacket](q.pool)
 	if pool.Class == nil {
 		capacity := 256
-		if noxflags.HasGame(noxflags.GameModeCoop) {
+		if GameFlagsInWorld_40A5B0(q.world).Has(noxflags.GameModeCoop) {
 			capacity = 512
-		} else if noxflags.HasGame(noxflags.GameHost) {
+		} else if GameFlagsInWorld_40A5B0(q.world).Has(noxflags.GameHost) {
 			capacity = 3072
 		}
 		q.capacity = uint32(capacity)
-		if noxflags.HasGame(noxflags.GameModeCoop) {
+		// GAME.EXE 004E50B8 rechecks Coop before choosing the allocator.
+		if GameFlagsInWorld_40A5B0(q.world).Has(noxflags.GameModeCoop) {
 			pool = alloc.NewDynamicClassT("importantClass", importantPacket{}, capacity)
 		} else {
 			pool = alloc.NewClassT("importantClass", importantPacket{}, capacity)

@@ -40780,12 +40780,44 @@
       "direct_call_site": "0x004D3272"
     },
     {
+      "name": "CanPlaceMonsterSpawn_50DE80",
+      "address": "0x0050DE80",
+      "size": 296,
+      "sha256": "617ac8c7b4a39340e53d423e5486225bcc90de1b4d3dfc2d967dc9db59242199",
+      "purpose": "Check whether a proposed spawn position is allowed by the distance and visibility checks for active players.",
+      "direct_call_site": "0x0054F0AA"
+    },
+    {
+      "name": "RegisterSpawnedMonster_50E030",
+      "address": "0x0050E030",
+      "size": 222,
+      "sha256": "9d46b7355ca13aab57082b6994fd8ba94aa50d62799796e121df3266bb28e696",
+      "purpose": "Register the monster on its generator and initialize a Bomber's glyph when required.",
+      "direct_call_site": "0x0054F1DC"
+    },
+    {
+      "name": "PrependMonsterSpawnLink_50E110",
+      "address": "0x0050E110",
+      "size": 39,
+      "sha256": "f9a3847b0f92605a526ed17db88a852901d563fb37b1afda5b53f4dea0ae6cca",
+      "purpose": "Insert a spawn registration link at the head of the original doubly linked registry.",
+      "direct_call_site": "0x0050E071"
+    },
+    {
       "name": "ReleaseMonsterSpawnRegistration_50E140",
       "address": "0x0050E140",
       "size": 99,
       "sha256": "71b09967c87f601a034f668257b81feb39538b480450899e65d8a2b794569757",
       "purpose": "Release the monster's active generator count and remove its linked spawn record.",
       "direct_call_site": "0x00501647"
+    },
+    {
+      "name": "UnlinkMonsterSpawn_50E1B0",
+      "address": "0x0050E1B0",
+      "size": 41,
+      "sha256": "edbb5beb21316c0665a620790cc0b4cb31b50d03b3be89a5dc93c10799889ed9",
+      "purpose": "Remove the specified link from the spawn registry and update the neighboring pointers and head.",
+      "direct_call_site": "0x0050E17C"
     },
     {
       "name": "ReleaseSpawnRegistrationUnlessZombie_50E1E0",
@@ -50455,12 +50487,51 @@
       "direct_call_site": "0x0054EB52"
     },
     {
+      "name": "SetMonsterGeneratorCreaturePosition_54ED50",
+      "address": "0x0054ED50",
+      "size": 419,
+      "sha256": "01fc46190dbb02804d0574b37985fb8196ef6134cbe70de3885414f1b8fcb174",
+      "purpose": "Select a location relative to the generator or target and update the template's facing when applicable.",
+      "direct_call_site": "0x0054ED19"
+    },
+    {
+      "name": "CheckMonsterGeneratorPointOccupied_54EF00",
+      "address": "0x0054EF00",
+      "size": 92,
+      "sha256": "a027a136bf76b2e100456c81635ea03046f543f402877b72119aae1401c26e84",
+      "purpose": "Clear the shared collision result and enumerate objects near the proposed spawn point.",
+      "direct_call_site": "0x0054EDFE"
+    },
+    {
+      "name": "CheckMonsterGeneratorOccupancyCandidate_54EF60",
+      "address": "0x0054EF60",
+      "size": 46,
+      "sha256": "a6d9412766424f720f906ce178fe37d32ca92ac635ee5af0990089d6dc68f9dc",
+      "purpose": "Test a candidate object's shape for spawn occupancy. Passed at 0054EF12 to the rectangle iterator called at 0054EF4E."
+    },
+    {
+      "name": "FindRandomMonsterGeneratorPosition_54EF90",
+      "address": "0x0054EF90",
+      "size": 219,
+      "sha256": "844b69bd85f5f6597c95549bc3dcbf5d35d366592f4d2be09747abce3ecb0663",
+      "purpose": "Try positions on the generator's spawn circle using obstruction, occupancy and tile checks.",
+      "direct_call_site": "0x0054EEA2"
+    },
+    {
       "name": "SpawnMonsterFromGenerator_54F070",
       "address": "0x0054F070",
       "size": 571,
       "sha256": "672cf737e4544aac1d8859df50e123ab3db03b76375bb92465fbcfd493e43673",
       "purpose": "Create and initialize the selected creature at the supplied location and update the generator's active count.",
       "direct_call_site": "0x0054EB66"
+    },
+    {
+      "name": "CopyMonsterGeneratorCreatureTemplate_54F2B0",
+      "address": "0x0054F2B0",
+      "size": 198,
+      "sha256": "e20730ada44987ec490fdf774a753c814b2c02472be3414df2959e3c3472ba2f",
+      "purpose": "Copy the creature template's update fields and secondary state to the newly spawned unit.",
+      "direct_call_site": "0x0054F0E8"
     },
     {
       "name": "HarpoonUpdate_54F380",
@@ -50661,6 +50732,14 @@
       "size": 192,
       "sha256": "19254c50b6f16141cbd7e3955573b9ab238dfa774fa5cba5d117faa4b08b7c64",
       "purpose": "Unchanged original color-light direction checkpoint: CRT-acos-support; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "HandleX87NaN_56A0AC",
+      "address": "0x0056A0AC",
+      "size": 25,
+      "sha256": "058f608eba614d9d6af20123e80f95e337c4cd588aac3045b5790062189cbef7",
+      "purpose": "Classify the input NaN and perform the x87 operation used for signaling inputs.",
+      "direct_call_site": "0x00566D8A"
     },
     {
       "name": "ReadX87ArgumentExponent_56A108",

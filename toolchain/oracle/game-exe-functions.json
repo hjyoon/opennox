@@ -24094,7 +24094,7 @@
       "purpose": "the exact twelve NOP bytes separating binary32 quest-journal insertion from integer lookup at 00500750"
     },
     {
-      "name": "sub_500750",
+      "name": "getQuestJournalInt_500750",
       "address": "0x00500750",
       "size": 27,
       "sha256": "5f4302b789e991e119a217ac5d3894eeb1f88ef6cc1eaf90baa3e54b03bc943e",
@@ -24108,7 +24108,7 @@
       "purpose": "the exact five NOP bytes separating integer quest-journal lookup from float lookup at 00500770"
     },
     {
-      "name": "sub_500770",
+      "name": "getQuestJournalFloat_500770",
       "address": "0x00500770",
       "size": 31,
       "sha256": "68c2db714322b9ba9b2acd39a97d7ee80ff61c8374d7d04d89e14563c3a0eed4",
@@ -24122,7 +24122,7 @@
       "purpose": "the exact one-byte NOP separating float quest-journal lookup from node removal at 00500790"
     },
     {
-      "name": "sub_500790",
+      "name": "removeQuestJournalEntry_500790",
       "address": "0x00500790",
       "size": 76,
       "sha256": "063557a3bd8336a2d9ac095b9a134d99cc1226cc8c9ae5dfe5f0b03c557d3d7b",
@@ -24136,7 +24136,7 @@
       "purpose": "the exact four NOP bytes separating quest-journal node removal from pattern deletion at 005007E0"
     },
     {
-      "name": "sub_5007E0",
+      "name": "deleteQuestJournalEntriesByPattern_5007E0",
       "address": "0x005007E0",
       "size": 452,
       "sha256": "cb339b0c0d1a9e2644b90d3b4314064aee085e3554a7684c0dae179a89f50e63",
@@ -24150,7 +24150,7 @@
       "purpose": "the exact twelve NOP bytes separating quest-journal pattern deletion from pattern qualification at 005009B0"
     },
     {
-      "name": "sub_5009B0",
+      "name": "qualifyQuestJournalPattern_5009B0",
       "address": "0x005009B0",
       "size": 162,
       "sha256": "add05147aeddbb47712bd095d76762051a38ca5f6033d96910a6ddfd0aa41d0d",
@@ -24164,7 +24164,7 @@
       "purpose": "the exact fourteen NOP bytes separating quest-journal pattern qualification from version-one writing at 00500A60"
     },
     {
-      "name": "sub_500A60",
+      "name": "writeQuestJournal_500A60",
       "address": "0x00500A60",
       "size": 269,
       "sha256": "cd9c7166d77945b3d52d3c4374b5879f8311d1d9a832674021064a80791c0e9d",
@@ -24178,7 +24178,7 @@
       "purpose": "the exact three NOP bytes separating quest-journal writing from version-one reading at 00500B70"
     },
     {
-      "name": "sub_500B70",
+      "name": "readQuestJournal_500B70",
       "address": "0x00500B70",
       "size": 245,
       "sha256": "f6efe11d917bb075d19b27f5fa60fa2c2afad864b747da95e92aa975212aebad",
@@ -24206,7 +24206,7 @@
       "purpose": "the exact fifteen NOP bytes separating local unit-order reporting from the next routine at 00500CA0"
     },
     {
-      "name": "sub_500CA0",
+      "name": "summonManaCost_500CA0",
       "address": "0x00500CA0",
       "size": 29,
       "sha256": "677e37f7d63377a876f5883044daed0095a8cb109a49111177cd5921d5f109a2",
@@ -24248,7 +24248,7 @@
       "purpose": "the exact four NOP alignment bytes separating controlled-creature counting from its summon-size helper at 00500D50"
     },
     {
-      "name": "sub_500D50",
+      "name": "controlledCreatureSlotCost_500D50",
       "address": "0x00500D50",
       "size": 29,
       "sha256": "fc61376ebd72d8d23ea865c8a7fdf16103f55dcd9d60dee96e559062960ca899",
@@ -24430,7 +24430,7 @@
       "purpose": "clamp the global audio fade-out mute threshold to the signed dword interval zero through one hundred and return the stored value"
     },
     {
-      "name": "sub_501AE0",
+      "name": "soundMuteThreshold_501AE0",
       "address": "0x00501AE0",
       "size": 6,
       "sha256": "39c256939e5d195e774ee878d8741b5ac7692e21338065459927c63638cb7908",
@@ -24444,14 +24444,14 @@
       "purpose": "the exact ten NOP bytes separating the audio fade-out threshold getter from distance attenuation at 00501AF0"
     },
     {
-      "name": "sub_501AF0",
+      "name": "soundAudibilityFromDistance_501AF0",
       "address": "0x00501AF0",
       "size": 192,
       "sha256": "42bff3247a7ae47d95f908e610295ab5e4b681f9ae03fb67388fc29ac65b5680",
       "purpose": "calculate a sound's zero-to-one-hundred distance attenuation using binary32 deltas, x87 square root and nearest-even qword conversion, signed dword scaling, and the global inclusive mute threshold"
     },
     {
-      "name": "sub_501C00",
+      "name": "audioEventZoneAt_501C00",
       "address": "0x00501C00",
       "size": 146,
       "sha256": "dfcbf61a216b435fb9896bc832f038a28d2495c89fab686e4019de84dde60bca",
@@ -24479,7 +24479,7 @@
       "purpose": "the exact seven NOP alignment bytes separating remote-player audio update from the sound-bitmap reset helper at 00501E80"
     },
     {
-      "name": "sub_501E80",
+      "name": "resetSoundBitmap_501E80",
       "address": "0x00501E80",
       "size": 17,
       "sha256": "82bbb4e79dac7ff366d29e91c6d6f81a08deb39fcf434e38ea376c3b12a4d734",
@@ -24493,7 +24493,7 @@
       "purpose": "the exact fifteen NOP alignment bytes separating sound-bitmap reset from audio-event insertion at 00501EA0"
     },
     {
-      "name": "sub_501EA0",
+      "name": "insertListenerAudioEvent_501EA0",
       "address": "0x00501EA0",
       "size": 76,
       "sha256": "a6b4531721fe5c4f2f808f80ad5ef7071cccabceef9a1490b7f57412e94d340c",
@@ -24507,7 +24507,7 @@
       "purpose": "the exact four NOP alignment bytes separating audio-event insertion from the bitmap test at 00501EF0"
     },
     {
-      "name": "sub_501EF0",
+      "name": "testSoundBitmap_501EF0",
       "address": "0x00501EF0",
       "size": 27,
       "sha256": "d3da92250c72ece9172e0c9dd901495ad839abb628358f1c5ef8ee1f9652437f",
@@ -24521,7 +24521,7 @@
       "purpose": "the exact five NOP alignment bytes separating the sound-bitmap test from the bitmap setter at 00501F10"
     },
     {
-      "name": "sub_501F10",
+      "name": "setSoundBitmap_501F10",
       "address": "0x00501F10",
       "size": 27,
       "sha256": "03f6dddd599c0187e67d8f66c54c3e88f85934515ed47be3b4f440a6ecd4c459",
@@ -24535,7 +24535,7 @@
       "purpose": "the exact five NOP alignment bytes separating the sound-bitmap setter from bounded list insertion at 00501F30"
     },
     {
-      "name": "sub_501F30",
+      "name": "insertBoundedSoundEvent_501F30",
       "address": "0x00501F30",
       "size": 146,
       "sha256": "e2a5efc19caf7c6ccef4a4a839b2bdf6003499ba6441fc7968584081b47dbffa",
@@ -24549,7 +24549,7 @@
       "purpose": "the exact fourteen NOP alignment bytes after bounded audio-event insertion"
     },
     {
-      "name": "sub_501FD0",
+      "name": "sendAudioEventPacket_501FD0",
       "address": "0x00501FD0",
       "size": 136,
       "sha256": "bf27113071a8533995c1938c250e600382cb4200b3ece36a5feea5b88cb1544b",
@@ -24563,7 +24563,7 @@
       "purpose": "the exact eight NOP alignment bytes separating audio-event packet dispatch from bitmap-backed audio-event flushing at 00502060"
     },
     {
-      "name": "sub_502060",
+      "name": "flushListenerAudioEvents_502060",
       "address": "0x00502060",
       "size": 149,
       "sha256": "68eaa5e529a120c91d07743906406649cebd24311efb122c281159c4d2cc4828",
@@ -24577,7 +24577,7 @@
       "purpose": "the exact eleven NOP alignment bytes separating bitmap-backed audio-event flushing from audio-event frame cleanup at 00502100"
     },
     {
-      "name": "sub_502100",
+      "name": "resetAudioEvents_502100",
       "address": "0x00502100",
       "size": 25,
       "sha256": "0b930961bd9ebe49c0af5464624fdbfdd01b9d5048346e329955e5196707b3bc",
@@ -24591,7 +24591,7 @@
       "purpose": "the exact seven NOP alignment bytes separating audio-event frame cleanup from the audio table command parser at 00502120"
     },
     {
-      "name": "sub_502120",
+      "name": "readAudioEventDefinition_502120",
       "address": "0x00502120",
       "size": 459,
       "sha256": "24632f7ab894198353aff4799499975ba52581a286545b4657fec82512c50d5f",
@@ -24633,7 +24633,7 @@
       "purpose": "the exact fifteen NOP alignment bytes separating the AUD record-list wrapper from its record reader at 00502370"
     },
     {
-      "name": "sub_502370",
+      "name": "readAudioSampleDefinition_502370",
       "address": "0x00502370",
       "size": 284,
       "sha256": "1506b9d53ddfe34cf168bcceaf2a1b056d52c418c5ccf02c006c19ad123b2d7e",
@@ -24675,7 +24675,7 @@
       "purpose": "the exact four NOP bytes after script callback dispatch and before the callback-queue insertion helper at 005025A0"
     },
     {
-      "name": "sub_5025A0",
+      "name": "queueScriptCallback_5025A0",
       "address": "0x005025A0",
       "size": 55,
       "sha256": "15faad55aeb9f0dd8cdda962985512e70dc5104a557777c4c9c1c13bd8e0b997",
@@ -24689,7 +24689,7 @@
       "purpose": "the exact nine NOP bytes between callback-queue insertion and removal"
     },
     {
-      "name": "sub_5025E0",
+      "name": "removeQueuedScriptCallback_5025E0",
       "address": "0x005025E0",
       "size": 140,
       "sha256": "92e11efec1bf243407bc6c27ac5bcd07eb86850098556686caecfc0ad06fb73c",
@@ -24759,7 +24759,7 @@
       "purpose": "the exact 15 NOP bytes separating map reset from the next routine at 005029A0"
     },
     {
-      "name": "sub_5029A0",
+      "name": "lookupMapgenArchiveRecord_5029A0",
       "address": "0x005029A0",
       "size": 68,
       "sha256": "1f2c14b8349fabcde360912485950d17f6cbde76e02a9f2278c94296de49a2bd",
@@ -24773,7 +24773,7 @@
       "purpose": "the exact 12 NOP bytes between map-name lookup and entry access"
     },
     {
-      "name": "sub_5029F0",
+      "name": "mapgenArchiveNameAddress_5029F0",
       "address": "0x005029F0",
       "size": 34,
       "sha256": "fbd03e07090f3e13eb894a46ce2b07e2ab4be1a27f772e4ad142bbff9d224e45",
@@ -24787,7 +24787,7 @@
       "purpose": "the exact 14 NOP bytes before the map-name record count getter at 00502A20"
     },
     {
-      "name": "sub_502A20",
+      "name": "mapgenArchiveRecordCount_502A20",
       "address": "0x00502A20",
       "size": 6,
       "sha256": "29ebb44783753f8f66b65ea90009c67bc7f7bce46c19fb75c0a92c9f9af345a0",
@@ -24801,7 +24801,7 @@
       "purpose": "the exact ten NOP bytes before map-name lookup and save at 00502A30"
     },
     {
-      "name": "sub_502A30",
+      "name": "selectMapgenArchiveRecordByName_502A30",
       "address": "0x00502A30",
       "size": 20,
       "sha256": "63f98e4f1f5b853dc384495f6c9599eb505c9f7feac20b3db0686a60c737da79",
@@ -24815,7 +24815,7 @@
       "purpose": "the exact twelve NOP bytes before the first map-name buffer setter"
     },
     {
-      "name": "sub_502A50",
+      "name": "setMapgenArchivePath_502A50",
       "address": "0x00502A50",
       "size": 56,
       "sha256": "6fbfc96dfcc0dacbd1230e7d6b5259c9d1d047af610893861848ed16942aa49c",
@@ -24829,7 +24829,7 @@
       "purpose": "the exact eight NOP bytes before the first map-name buffer getter"
     },
     {
-      "name": "sub_502A90",
+      "name": "currentMapgenArchivePath_502A90",
       "address": "0x00502A90",
       "size": 29,
       "sha256": "63cda5709194fed89ca0b81c9de5cd44a3ed594e7bc4f15c0bde452d9a125fd9",
@@ -24843,7 +24843,7 @@
       "purpose": "the exact three NOP bytes before the second map-name buffer setter"
     },
     {
-      "name": "sub_502AB0",
+      "name": "setMapgenStagingPath_502AB0",
       "address": "0x00502AB0",
       "size": 51,
       "sha256": "621c40fd080c2e81c60229c37985237249b7bb890c53b022cca81a56759fae40",
@@ -24857,7 +24857,7 @@
       "purpose": "the exact thirteen NOP bytes before the second map-name buffer getter"
     },
     {
-      "name": "sub_502AF0",
+      "name": "currentMapgenStagingPath_502AF0",
       "address": "0x00502AF0",
       "size": 29,
       "sha256": "2d7c8602ca3628259724891e02dccc8ec235cbe1dc62e34513644884ebd1cb7f",
@@ -24871,7 +24871,7 @@
       "purpose": "the exact three NOP bytes before the map-name file reader at 00502B10"
     },
     {
-      "name": "sub_502B10",
+      "name": "readMapgenArchiveEntries_502B10",
       "address": "0x00502B10",
       "size": 595,
       "sha256": "bf8127f2ffe58979369fd15b13a779445539f50327ccbc043aefbe5ff002eee7",
@@ -24892,7 +24892,7 @@
       "purpose": "the exact thirteen NOP bytes before map-name selection and save at 00502D70"
     },
     {
-      "name": "sub_502D70",
+      "name": "selectMapgenArchiveRecord_502D70",
       "address": "0x00502D70",
       "size": 39,
       "sha256": "f10c3eb2c2ed0ec9b8ec2fc85e7b296f2c0cbe155a65293c5fc4b355bfb86c9d",
@@ -24906,7 +24906,7 @@
       "purpose": "the nine NOP bytes before the map-name file opener"
     },
     {
-      "name": "sub_502DA0",
+      "name": "openMapgenArchive_502DA0",
       "address": "0x00502DA0",
       "size": 65,
       "sha256": "52a024df7f27bebb8e69363171688fb0d082760cfe406d14aac299c065cd9411",
@@ -24920,7 +24920,7 @@
       "purpose": "the fifteen NOP bytes before the map-name file closer"
     },
     {
-      "name": "sub_502DF0",
+      "name": "closeMapgenArchive_502DF0",
       "address": "0x00502DF0",
       "size": 25,
       "sha256": "3ead3d02939349ea40b6853c88fb85479dc2de1828f88235849d2901ab6fba5a",
@@ -24934,7 +24934,7 @@
       "purpose": "the seven NOP bytes before seek-by-map-name-index"
     },
     {
-      "name": "sub_502E10",
+      "name": "seekMapgenArchiveRecord_502E10",
       "address": "0x00502E10",
       "size": 63,
       "sha256": "335fef4b6e18b4147b8361f5040a663d54b04c018c5364d5bcacb6bdf51e1ad1",
@@ -24948,7 +24948,7 @@
       "purpose": "the single NOP byte before seek-by-map-name"
     },
     {
-      "name": "sub_502E50",
+      "name": "seekMapgenArchiveRecordByName_502E50",
       "address": "0x00502E50",
       "size": 25,
       "sha256": "58415604ceb8f348703406fb2d0fb5bb4dd3022838a12dc675574894e94fb673",
@@ -24962,7 +24962,7 @@
       "purpose": "the seven NOP bytes before the first map-name coordinate getter"
     },
     {
-      "name": "sub_502E70",
+      "name": "mapgenArchiveWidth_502E70",
       "address": "0x00502E70",
       "size": 39,
       "sha256": "387bea0938aa065a2cdf0b55bdb37d9746b0778fbde27e303cad36580e5fbafb",
@@ -24976,7 +24976,7 @@
       "purpose": "the nine NOP bytes before the second map-name coordinate getter"
     },
     {
-      "name": "sub_502EA0",
+      "name": "mapgenArchiveHeight_502EA0",
       "address": "0x00502EA0",
       "size": 39,
       "sha256": "73d8311436bc6bb3414cd8683239e9f4cdc28689c2a0b9aa624f40287005f8ae",
@@ -24990,7 +24990,7 @@
       "purpose": "the nine NOP bytes after map-name stream access before the next routine"
     },
     {
-      "name": "sub_502ED0",
+      "name": "removeMapgenArchiveRecord_502ED0",
       "address": "0x00502ED0",
       "size": 617,
       "sha256": "ce9087d08f7e05136479fea74df4a5f3097b19387d2d24d9c5a135cb5185ee97",
@@ -25004,7 +25004,7 @@
       "purpose": "the seven NOP bytes before the AreaMap file preparation routine at 00503140"
     },
     {
-      "name": "sub_503140",
+      "name": "prepareMapgenArchiveBackup_503140",
       "address": "0x00503140",
       "size": 225,
       "sha256": "a2871b49f4c364ba21fbdb796ea13a6b47b31e25f385eb6288d6a82a1b49df2e",
@@ -25018,7 +25018,7 @@
       "purpose": "the fifteen NOP bytes before the next AreaMap routine at 00503230"
     },
     {
-      "name": "sub_503230",
+      "name": "renameMapgenArchiveRecord_503230",
       "address": "0x00503230",
       "size": 638,
       "sha256": "787e91fba785c161d89b5dd953a76c271b82ca7da250534913d2665ff4fdeed4",
@@ -25032,7 +25032,7 @@
       "purpose": "the two NOP bytes before the next AreaMap routine at 005034B0"
     },
     {
-      "name": "sub_5034B0",
+      "name": "extractMapgenArchiveRecord_5034B0",
       "address": "0x005034B0",
       "size": 534,
       "sha256": "d9c5f4aa8f129ba00ab58ed4bce4ff4ea9cd06d1e5bca67bff78162496ad4c3a",
@@ -25046,7 +25046,7 @@
       "purpose": "the ten NOP bytes before the optional AreaMap attachment extraction routine at 005036D0"
     },
     {
-      "name": "sub_5036D0",
+      "name": "extractMapgenArchiveAttachment_5036D0",
       "address": "0x005036D0",
       "size": 339,
       "sha256": "9087788b0ee12ad2b1377bc087336f3f5910a3e65c9e25b5382c8e39586d452a",
@@ -25088,7 +25088,7 @@
       "purpose": "the fourteen NOP bytes before generated-map placement helper at 00503B30"
     },
     {
-      "name": "sub_503B30",
+      "name": "placeGeneratedMapRegion_503B30",
       "address": "0x00503B30",
       "size": 897,
       "sha256": "e8c4daa5620c3f4eb82068b5e0b26a863c9d91147658962ad95a0c0be241ce88",
@@ -25102,7 +25102,7 @@
       "purpose": "the fifteen NOP bytes before the generated-map position helper at 00503EC0"
     },
     {
-      "name": "sub_503EC0",
+      "name": "positionMapgenStagedObject_503EC0",
       "address": "0x00503EC0",
       "size": 128,
       "sha256": "3d78677e7d9a193b00cc41c20243b3cd0100e1ebe0ce2a6f3d579bbdfa7cf5ef",
@@ -25151,7 +25151,7 @@
       "purpose": "the exact eleven NOP bytes separating temporary tile placement from wall allocation at 00504290"
     },
     {
-      "name": "sub_504290",
+      "name": "stageMapgenWall_504290",
       "address": "0x00504290",
       "size": 86,
       "sha256": "c08d1b7dd887780013177a4e3bedbd3156fbd490667c4c32611cb77e8628ee24",
@@ -25179,7 +25179,7 @@
       "purpose": "the exact thirteen NOP bytes separating temporary wall lookup from wall placement at 00504330"
     },
     {
-      "name": "sub_504330",
+      "name": "placeMapgenStagedWalls_504330",
       "address": "0x00504330",
       "size": 370,
       "sha256": "a96aa0afe7e7cc149817408c0c4029c74301c29bd79cc9fc8704c15f82ab41d2",
@@ -25193,7 +25193,7 @@
       "purpose": "the exact fourteen NOP bytes separating temporary wall placement from waypoint allocation at 005044B0"
     },
     {
-      "name": "sub_5044B0",
+      "name": "stageMapgenWaypoint_5044B0",
       "address": "0x005044B0",
       "size": 164,
       "sha256": "51cdc4bcfd8ec17ef0bb9c15b50c9477b3c8f6583110317f18991e3556f26b84",
@@ -25207,7 +25207,7 @@
       "purpose": "the exact twelve NOP bytes separating temporary waypoint allocation from placement at 00504560"
     },
     {
-      "name": "sub_504560",
+      "name": "placeMapgenStagedWaypoints_504560",
       "address": "0x00504560",
       "size": 76,
       "sha256": "32dca8e18a925fa0c4196f912ef3442905af2403931d4dd97d8474a200c10ed5",
@@ -25270,7 +25270,7 @@
       "purpose": "the exact nine NOP bytes separating temporary map-object insertion from placement"
     },
     {
-      "name": "sub_504910",
+      "name": "placeMapgenStagedObjects_504910",
       "address": "0x00504910",
       "size": 102,
       "sha256": "b44f2aed20b177d73794c82af1a1c8d8d92e150813ea901708ab54dadb8b5e93",
@@ -25284,7 +25284,7 @@
       "purpose": "the exact ten NOP bytes separating temporary map-object placement from first-object lookup"
     },
     {
-      "name": "sub_504980",
+      "name": "firstMapgenStagedObject_504980",
       "address": "0x00504980",
       "size": 57,
       "sha256": "040b9bf05af41645a80dd48d91697f6457e190194adc15dcdb5eaf578ddec45f",
@@ -25298,14 +25298,14 @@
       "purpose": "the exact seven NOP bytes separating first-object lookup from object-next traversal"
     },
     {
-      "name": "sub_5049C0",
+      "name": "nextMapgenStagedObject_5049C0",
       "address": "0x005049C0",
       "size": 16,
       "sha256": "eb8d3fe6101431378256a459b42030e80b0785f1e34af2f9c871c55002fa7625",
       "purpose": "return a temporary map object's native object-next link, preserving the null passthrough"
     },
     {
-      "name": "sub_5049D0",
+      "name": "firstMapgenStagedObjectNode_5049D0",
       "address": "0x005049D0",
       "size": 6,
       "sha256": "6588c81297aff6ef6d61ba4eb3ce465c8932e36116fe626c78267cd0b8cf2c3b",
@@ -25319,7 +25319,7 @@
       "purpose": "the exact ten NOP bytes separating node-head lookup from node-next traversal"
     },
     {
-      "name": "sub_5049E0",
+      "name": "nextMapgenStagedObjectNode_5049E0",
       "address": "0x005049E0",
       "size": 13,
       "sha256": "95972d44c16e321f4c617cfd99a2517a63f03bd460feaedfce3e27b228cd56fd",
@@ -25333,7 +25333,7 @@
       "purpose": "the exact three NOP bytes separating node-next traversal from the intervening allocator helper"
     },
     {
-      "name": "sub_504A10",
+      "name": "removeMapgenStagedObject_504A10",
       "address": "0x00504A10",
       "size": 148,
       "sha256": "e71a89285bdc9e297aa5f30aa0d4d5a0a43fa18cf784f003b5e756804975b9c0",
@@ -25361,7 +25361,7 @@
       "purpose": "Transfers the signed version, presence byte, global-variable array as one crypt item, and classic timer state. PE32 file offset 0x104F90."
     },
     {
-      "name": "sub_505060",
+      "name": "freeMapIntroPayload_505060",
       "address": "0x00505060",
       "size": 29,
       "sha256": "c146301df7c24c4ab1d6038b06759e35e80e9d335b642488c177f9f654887b2f",
@@ -26138,14 +26138,14 @@
       "purpose": "Advances ECX to the end of the five-entry map offset builtin table at 005C3408. The qualified music control packets retain its middle bytes, and the MIGRATE and MONITOR predicates return the full word when a handle is unresolved. PE32 file offset 0x108C92."
     },
     {
-      "name": "sub_509120",
+      "name": "setObjectScriptCallback_509120",
       "address": "0x00509120",
       "size": 1216,
       "sha256": "056c72b149560e2cd335fad7e126ced326ca9ac866e217dc140ffdb32c14dd86",
       "purpose": "store or resolve script callback names for pickup, trigger, monster, hole, and monster-generator event slots"
     },
     {
-      "name": "sub_5095E0",
+      "name": "deathmatchLowScoreWinner_5095E0",
       "address": "0x005095E0",
       "size": 266,
       "sha256": "6a592c48d4f61c2e1d095d608b1d8e7e5e10603346d7c18b0e1984be6d797ff6",
@@ -26159,7 +26159,7 @@
       "purpose": "the six NOP bytes before the next low-score match-state helper at 005096F0"
     },
     {
-      "name": "sub_5096F0",
+      "name": "checkMatchTimeLimit_5096F0",
       "address": "0x005096F0",
       "size": 430,
       "sha256": "a87957cbfd9f6cbff6908e39bf8fe5d31d57012224cfa1dfc2dde1f7470fb7ac",
@@ -26173,7 +26173,7 @@
       "purpose": "the exact two NOP bytes separating match-limit state dispatch from the high-score deathmatch resolver at 005098A0"
     },
     {
-      "name": "sub_5098A0",
+      "name": "deathmatchHighScoreWinner_5098A0",
       "address": "0x005098A0",
       "size": 266,
       "sha256": "f65fc702ac1f7b0ad55685ba4eeb9b7b34f9025a7976e325b991458efa872314",
@@ -26187,7 +26187,7 @@
       "purpose": "the exact six NOP bytes separating the high-score deathmatch resolver from the team-score resolver at 005099B0"
     },
     {
-      "name": "sub_5099B0",
+      "name": "teamHighScoreWinner_5099B0",
       "address": "0x005099B0",
       "size": 161,
       "sha256": "b43281622a699d74fc7cdbc0b5fc28792ce155812f9a27d8b9bcee103fab3cad",
@@ -26215,7 +26215,7 @@
       "purpose": "the three NOP bytes before the transition-player identity recorder at 00509C30"
     },
     {
-      "name": "sub_509C30",
+      "name": "rememberQuestPlayerIdentity_509C30",
       "address": "0x00509C30",
       "size": 124,
       "sha256": "7379af822496d6dbca645d949ad224486e8c398ae4a087e44d1bc4f3676e982f",
@@ -26229,7 +26229,7 @@
       "purpose": "the exact four NOP bytes between transition-player identity insertion and cleanup"
     },
     {
-      "name": "sub_509CB0",
+      "name": "clearQuestPlayerIdentities_509CB0",
       "address": "0x00509CB0",
       "size": 62,
       "sha256": "0e63ed68de630b846945982b7100a4e80c1f3e90d120ababa4275ed599259121",
@@ -26243,7 +26243,7 @@
       "purpose": "the exact two NOP bytes between transition-player identity cleanup and conflict detection"
     },
     {
-      "name": "sub_509CF0",
+      "name": "allowsQuestPlayerIdentity_509CF0",
       "address": "0x00509CF0",
       "size": 129,
       "sha256": "5b42a8dd75f3952ce8c0a141c3bbfe8daaa42d11d8602c1ff1526258fade3dc2",
@@ -26257,7 +26257,7 @@
       "purpose": "the exact fifteen NOP bytes between transition-player identity conflict detection and name membership"
     },
     {
-      "name": "sub_509D80",
+      "name": "hasQuestPlayerLogin_509D80",
       "address": "0x00509D80",
       "size": 119,
       "sha256": "48495f26628a7fb7f58ffd31785b05fceac6bf285f50a9a33703490c12a9c5ac",
@@ -26362,7 +26362,7 @@
       "purpose": "the exact seven NOP bytes separating AI stack diagnostics from action-object cleanup at 00509FF0"
     },
     {
-      "name": "sub_509FF0",
+      "name": "clearDestroyedActionObjectArgument_509FF0",
       "address": "0x00509FF0",
       "size": 19,
       "sha256": "2fc9d025c5ad208485f8c9b00addcdd3968c4a505fe8b662a238393753b198fd",
@@ -26404,7 +26404,7 @@
       "purpose": "the exact five NOP bytes separating current-action lookup from previous non-condition lookup at 0050A040"
     },
     {
-      "name": "sub_50A040",
+      "name": "previousMonsterAction_50A040",
       "address": "0x0050A040",
       "size": 73,
       "sha256": "bfe1e3cd485299ee4e6b2db7f4a8facd2647cc027b726b46a87faca12f4c8789",
@@ -26600,7 +26600,7 @@
       "purpose": "the exact ten NOP bytes following the Show-AI minimap monster iterator"
     },
     {
-      "name": "sub_50AB50",
+      "name": "pathGridCellFlags_50AB50",
       "address": "0x0050AB50",
       "size": 52,
       "sha256": "de89ad91853bee1d70596726d0c6974ed358ed1ec79383e802748b795d45b465",
@@ -26628,7 +26628,7 @@
       "purpose": "the exact eleven NOP bytes separating visit-node storage initialization from cleanup"
     },
     {
-      "name": "sub_50ABF0",
+      "name": "freeAIPathWorkspace_50ABF0",
       "address": "0x0050ABF0",
       "size": 37,
       "sha256": "002a0cdc3275bfe72084d3057010ee1bf4df4af8abd14ecdaf9059f6de89036b",
@@ -26642,7 +26642,7 @@
       "purpose": "the exact eleven NOP bytes following AI path storage cleanup"
     },
     {
-      "name": "sub_50AC20",
+      "name": "traversalTargetCell_50AC20",
       "address": "0x0050AC20",
       "size": 598,
       "sha256": "64f08865e5021a22580cfd66405cd86db72f90e10e4f58ab84df70c31a251e8f",
@@ -26656,7 +26656,7 @@
       "purpose": "the exact ten NOP bytes separating AI destination selection from its object-retention callback"
     },
     {
-      "name": "sub_50AE80",
+      "name": "selectLastMatchingTraversalObject_50AE80",
       "address": "0x0050AE80",
       "size": 25,
       "sha256": "bc49e6ea3a4240abb7446bd670191161755a4afb018e8bf9995b8b53ad8d1fbc",
@@ -26670,7 +26670,7 @@
       "purpose": "the exact seven NOP bytes separating the object-retention callback from AI source-object lookup"
     },
     {
-      "name": "sub_50AEA0",
+      "name": "traversalObjectAtNode_50AEA0",
       "address": "0x0050AEA0",
       "size": 255,
       "sha256": "28f68ebf21a74ad7322ac19d150b59e53778f66d1195e58181cf001de5e14772",
@@ -26684,7 +26684,7 @@
       "purpose": "the exact one NOP byte following AI source-object lookup"
     },
     {
-      "name": "sub_50AFA0",
+      "name": "rebuildPathMapIndex_50AFA0",
       "address": "0x0050AFA0",
       "size": 793,
       "sha256": "2b27c7d357cf573d2734bca3a79e5b7a0f950fab885ccd465b0a684dd1def96c",
@@ -26698,7 +26698,7 @@
       "purpose": "the exact seven NOP bytes separating the full path-grid rebuild from incremental object indexing"
     },
     {
-      "name": "sub_50B2C0",
+      "name": "indexObjectInPathGrid_50B2C0",
       "address": "0x0050B2C0",
       "size": 563,
       "sha256": "83de1d265b8598ae0b2f73485a35ecd4ebc544c385202d8a01f6bc2b87933d01",
@@ -26712,7 +26712,7 @@
       "purpose": "the exact thirteen NOP bytes following incremental AI path-grid object indexing"
     },
     {
-      "name": "sub_50B500",
+      "name": "clearPathCalculated_50B500",
       "address": "0x0050B500",
       "size": 11,
       "sha256": "807d09bd897e540bd8edef71c5549e0fcc7d19df3430e5592e80f49470793ba2",
@@ -26726,7 +26726,7 @@
       "purpose": "the exact five NOP bytes separating the partial and full AI path-grid index resets"
     },
     {
-      "name": "sub_50B510",
+      "name": "resetPathCalculation_50B510",
       "address": "0x0050B510",
       "size": 13,
       "sha256": "a520b2bf0b904572e19b3a76d56b7037d87d8e236292fce48c36f89f1225ae98",
@@ -26740,7 +26740,7 @@
       "purpose": "the exact three NOP bytes separating the full reset from throttled object indexing"
     },
     {
-      "name": "sub_50B520",
+      "name": "refreshDynamicPathIndex_50B520",
       "address": "0x0050B520",
       "size": 83,
       "sha256": "11e77f4af0e492716ce3de256d8053831b953dc6e142821288c0e91154823a13",
@@ -26782,7 +26782,7 @@
       "purpose": "the exact two NOP bytes following the obstacle trace object callback"
     },
     {
-      "name": "sub_50B810",
+      "name": "pathPositionWalkable_50B810",
       "address": "0x0050B810",
       "size": 85,
       "sha256": "76304d7b1d7ade2ee6e6e15e93fd7d55e6e367c4519cb2018efbd9ad9f3322b3",
@@ -26796,7 +26796,7 @@
       "purpose": "the exact eleven NOP bytes separating the world-position precheck from its wall helper"
     },
     {
-      "name": "sub_50B870",
+      "name": "pathWallBlocksCell_50B870",
       "address": "0x0050B870",
       "size": 33,
       "sha256": "37b42e21c9e1177aca4f4cf1f0582075e70fc6c14bcfb2abb2730c5bae2df0d2",
@@ -26810,7 +26810,7 @@
       "purpose": "the exact fifteen NOP bytes separating the wall helper from path-grid occupancy checks"
     },
     {
-      "name": "sub_50B8A0",
+      "name": "pathCellIsPassable_50B8A0",
       "address": "0x0050B8A0",
       "size": 56,
       "sha256": "084193bcf2eec5f83dbe2fca57f16a169b56e6b02f5799aac3e947677bd30c77",
@@ -26824,14 +26824,14 @@
       "purpose": "the exact eight NOP bytes separating the combined precheck from dynamic occupancy testing"
     },
     {
-      "name": "sub_50B8E0",
+      "name": "cellHasDynamicObstacle_50B8E0",
       "address": "0x0050B8E0",
       "size": 112,
       "sha256": "49eb1a853a0cc4c6db38e2034c43721a77a8ffaef6be616d18920fcf8c3f6f6c",
       "purpose": "test current-generation obstacle height and fire occupancy for ground and airborne pathing objects"
     },
     {
-      "name": "sub_50B950",
+      "name": "cellHasStaticObstacle_50B950",
       "address": "0x0050B950",
       "size": 68,
       "sha256": "5b382f8a36b191069456a3f294dcb870bbade7bb150f80aa2ef45075db37c579",
@@ -26901,7 +26901,7 @@
       "purpose": "the exact eight NOP bytes separating AI point-path search from path reconstruction"
     },
     {
-      "name": "Sub_50C320",
+      "name": "reconstructDetailedPath_50C320",
       "address": "0x0050C320",
       "size": 1289,
       "sha256": "c81cbcf2f5d7b1152bcdbbd66a1db3ebafcf104dfa709fddaf08e7df7089b45a",
@@ -26915,7 +26915,7 @@
       "purpose": "the exact seven NOP bytes following AI visit-node path reconstruction"
     },
     {
-      "name": "sub_50C830",
+      "name": "pathCellTerrainAllowed_50C830",
       "address": "0x0050C830",
       "size": 149,
       "sha256": "768cc91f060906138b2915cb45bd4222a55ed111d3ac30dcdb5351f8ba117f7a",
@@ -26943,7 +26943,7 @@
       "purpose": "the exact three NOP bytes separating blocked AI source-cell correction from work-path copying"
     },
     {
-      "name": "sub_50C990",
+      "name": "copyDetailedSearchPath_50C990",
       "address": "0x0050C990",
       "size": 104,
       "sha256": "1a7d73686262ff6b1b8865e0697228ac86167a11325ef6d13bd3b36499c5941c",
@@ -26985,7 +26985,7 @@
       "purpose": "the exact one NOP byte separating the enemy-free cell predicate from its unit visitor callback"
     },
     {
-      "name": "sub_50CAC0",
+      "name": "considerRetreatEnemy_50CAC0",
       "address": "0x0050CAC0",
       "size": 42,
       "sha256": "d8a761ad072b500e9fda10e589c2c2fc57911b4d04cde122d26275c341cb1100",
@@ -26999,7 +26999,7 @@
       "purpose": "the exact six NOP bytes following the retreat-path enemy visitor callback"
     },
     {
-      "name": "sub_50CAF0",
+      "name": "readDetailedSearchResult_50CAF0",
       "address": "0x0050CAF0",
       "size": 6,
       "sha256": "44800d954bfb64bcfbf5abf694c6f70ceb30057e896c09f41dc3f1dc5c9916b6",
@@ -27013,7 +27013,7 @@
       "purpose": "the exact ten NOP bytes separating the AI path-status getter from the work-point count getter"
     },
     {
-      "name": "sub_50CB00",
+      "name": "workingPathPointCount_50CB00",
       "address": "0x0050CB00",
       "size": 6,
       "sha256": "935f9ffe1f47c5065ace3edbf6fba6505682b547e0a7ee970a2274322a959b4d",
@@ -27027,7 +27027,7 @@
       "purpose": "the exact ten NOP bytes separating the work-point count getter from the work-point storage getter"
     },
     {
-      "name": "sub_50CB10",
+      "name": "workingPathPoints_50CB10",
       "address": "0x0050CB10",
       "size": 6,
       "sha256": "17d81696d231919abebcf85e385c2a244fbc3267d7bb77b7e96db8148e7089cf",
@@ -27041,7 +27041,7 @@
       "purpose": "the exact ten NOP bytes separating the work-point storage getter from waypoint breadth-first search"
     },
     {
-      "name": "Sub_50CB20",
+      "name": "findReachableWaypoint_50CB20",
       "address": "0x0050CB20",
       "size": 519,
       "sha256": "464b3319a177ed117e0dabc8f2830f266bdef26922be40b0494b62680f065575",
@@ -27055,7 +27055,7 @@
       "purpose": "the exact nine NOP bytes following the AI waypoint breadth-first search"
     },
     {
-      "name": "sub_50CD30",
+      "name": "lastHeardMonsterSoundPosition_50CD30",
       "address": "0x0050CD30",
       "size": 6,
       "sha256": "827aea16863628a20b3efd7f88175f4248b0d596b0ced0aa8ce1624d00417e27",
@@ -27125,7 +27125,7 @@
       "purpose": "the exact eight NOP bytes separating monster source admission from audible-score ray tracing"
     },
     {
-      "name": "sub_50D000",
+      "name": "monsterSoundAudibility_50D000",
       "address": "0x0050D000",
       "size": 180,
       "sha256": "49f246456b407d2b16d9becd2f4a13caa8353381a233c42fda42609776290564",
@@ -27139,7 +27139,7 @@
       "purpose": "the exact twelve NOP bytes separating audible-score ray tracing from sound-class threshold selection"
     },
     {
-      "name": "sub_50D0C0",
+      "name": "meetsSoundHearingThreshold_50D0C0",
       "address": "0x0050D0C0",
       "size": 67,
       "sha256": "914ab298e0a54dc6d7576908ff06785c37dc1dc0ff9e19257f70a4b218ed14e6",
@@ -27174,7 +27174,7 @@
       "purpose": "the exact epilogue of monster hear-event emission after dispatching event sixteen"
     },
     {
-      "name": "sub_50D190",
+      "name": "recordMonsterHeardPosition_50D190",
       "address": "0x0050D190",
       "size": 36,
       "sha256": "66164454d209ac02ee09f131f7cc68f7e0e4ddb205b036f4cdb5e9054993421e",
@@ -27188,7 +27188,7 @@
       "purpose": "the exact twelve NOP bytes separating heard-position storage from MonsterListen pool reset"
     },
     {
-      "name": "sub_50D1C0",
+      "name": "clearMonsterSoundEvents_50D1C0",
       "address": "0x0050D1C0",
       "size": 27,
       "sha256": "99fd56e447b40222793537373ca547b4d357fcd11d05a53febeecc3145dca0ae",
@@ -27202,7 +27202,7 @@
       "purpose": "the exact five NOP bytes separating MonsterListen pool reset from allocator destruction"
     },
     {
-      "name": "sub_50D1E0",
+      "name": "freeMonsterSoundEvents_50D1E0",
       "address": "0x0050D1E0",
       "size": 39,
       "sha256": "7411e28ee11752f2e55f4bd34ffafa7bd0e3013c65840dce2f48135904b2cc9b",
@@ -27216,7 +27216,7 @@
       "purpose": "the exact nine NOP bytes separating MonsterListen allocator destruction from the debug path-index getter"
     },
     {
-      "name": "sub_50D210",
+      "name": "selectedDetailedPathPoint_50D210",
       "address": "0x0050D210",
       "size": 6,
       "sha256": "0532b86fac4dbe3a67e644f64711a4a323c2813ab1b00575ccf77f5124020528",
@@ -27244,7 +27244,7 @@
       "purpose": "the exact ten NOP bytes following detailed-path setup before the next function at 0050D2A0"
     },
     {
-      "name": "sub_50D2A0",
+      "name": "buildMonsterWaypointRoute_50D2A0",
       "address": "0x0050D2A0",
       "size": 60,
       "sha256": "72097aa980b331aa19abb244c4d3d9c3d3f4a48bdecbbdd9772f9c08ae68cfd5",
@@ -27258,7 +27258,7 @@
       "purpose": "the exact four NOP bytes separating coarse waypoint construction from route advancement"
     },
     {
-      "name": "sub_50D2E0",
+      "name": "advanceMonsterWaypointRoute_50D2E0",
       "address": "0x0050D2E0",
       "size": 206,
       "sha256": "b6235caac2cc9627c5b0565b12eb04c2ea724c1c60649f1de02c92db103cb44e",

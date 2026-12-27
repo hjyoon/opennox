@@ -62,7 +62,7 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 			continue
 		}
 		dr := noxClient.Objs.ByNetCode(uint16(code))
-		if dr == nil || hasChatBubble(dr) || int(dr.AnimationDirection) >= 9 || dr.AnimationDirection == 4 ||
+		if dr == nil || drawableHasChatBubble_48D830(dr) || int(dr.AnimationDirection) >= 9 || dr.AnimationDirection == 4 ||
 			dr.Elevation != 0 || dr.HasEnchant(server.ENCHANT_FREEZE) || dr.HasEnchant(server.ENCHANT_INVULNERABLE) ||
 			!noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen) {
 			continue

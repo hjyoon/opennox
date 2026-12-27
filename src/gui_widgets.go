@@ -11,7 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func guiNewWidget(g *gui.GUI, typ string, parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, data gui.WidgetData) *gui.Window {
+func createWidgetByDefinitionType_4A1510(g *gui.GUI, typ string, parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, data gui.WidgetData) *gui.Window {
 	draw.Window = parent
 	switch typ {
 	case "PUSHBUTTON":

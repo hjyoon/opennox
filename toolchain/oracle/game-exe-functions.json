@@ -1979,6 +1979,22 @@
       "direct_call_site": "0x004209CD"
     },
     {
+      "name": "ReturnWorldObjectPoolRecord_414400",
+      "address": "0x00414400",
+      "size": 170,
+      "sha256": "558a71d60c385e9e8f21839102c3d87189913538d432a56f0921de088c1dac66",
+      "purpose": "Removes a live object record, puts it on the reusable or delayed list, and writes the freed-record marker over the payload.",
+      "direct_call_site": "0x004E39A9"
+    },
+    {
+      "name": "CheckpointRecordPoolUsage_4144B0",
+      "address": "0x004144B0",
+      "size": 17,
+      "sha256": "236d5c8a7acad12c9bafeffb159b2cb704258d95ee3d19c52c2b0d6f84b3515b",
+      "purpose": "Copies the current allocation count to the pool's saved usage count.",
+      "direct_call_site": "0x004E33E4"
+    },
+    {
       "name": "ResetRecordPool_4144D0",
       "address": "0x004144D0",
       "size": 141,
@@ -2542,6 +2558,14 @@
       "purpose": "Calculate the signed low-DWORD delay from the original millisecond scale and call Sleep only when positive."
     },
     {
+      "name": "ClearPlayerInfoRecords_416E30",
+      "address": "0x00416E30",
+      "size": 17,
+      "sha256": "5c0187884ba2af93fb70322e7c4af144fb1da6dc28e49b965a9a25a82f253d7b",
+      "purpose": "Clears the full original player information storage when a client or server session opens or closes.",
+      "direct_call_site": "0x0043585E"
+    },
+    {
       "name": "PlayerByName_4170D0",
       "address": "0x004170D0",
       "size": 71,
@@ -2932,6 +2956,14 @@
       "sha256": "33c5ecbe068b9f66825690f937a06d1bfb063c6ef94bb4d40d331732c89aa721",
       "purpose": "Converts the coordinate using the original x87 bias addition and mantissa extraction.",
       "direct_call_site": "0x00511261"
+    },
+    {
+      "name": "ReleaseLoadedGameBalanceData_419DB0",
+      "address": "0x00419DB0",
+      "size": 45,
+      "sha256": "6cb059450d7b5fc44f63782ea1f710a0cef4eecee36bce9bbf574dd87464704e",
+      "purpose": "Frees the values and the bucket table used by the loaded game balance data, then clears the global reference.",
+      "direct_call_site": "0x004D1650"
     },
     {
       "name": "IsPlayerSaveLoading_419E60",
@@ -4154,6 +4186,14 @@
       "sha256": "a69e88f8da8218e26f2c7b9e4cc3f9774b0beeec8737b4766cfe6ea200812f9e",
       "purpose": "Finds the named bucket, grows its record array, and inserts a new key in case-insensitive order.",
       "direct_call_site": "0x004267BA"
+    },
+    {
+      "name": "SelectGameDataNameBucket_426740",
+      "address": "0x00426740",
+      "size": 61,
+      "sha256": "25f32789e5b6fe95f1ec56377450eb72a13f5078da903892cab6ac5538ea17b1",
+      "purpose": "Chooses a bucket by the first case-folded letter and uses the final bucket for names that start with another character.",
+      "direct_call_site": "0x0042668C"
     },
     {
       "name": "InsertGameDataValue_4267B0",
@@ -5636,6 +5676,22 @@
       "direct_call_site": "0x004C4A7A"
     },
     {
+      "name": "SetIndexedSpriteShadeTable_434610",
+      "address": "0x00434610",
+      "size": 10,
+      "sha256": "ebbfe575ee3af866ef9bbfa8fc225c4eef6a54a39a33b6ae57d6842a83a08ccb",
+      "purpose": "Stores the lookup table used by indexed sprite and rectangle shading.",
+      "direct_call_site": "0x004A990D"
+    },
+    {
+      "name": "SetIndexedPrimitiveBlendTable_434620",
+      "address": "0x00434620",
+      "size": 10,
+      "sha256": "ff0221d44cde89066baddd03a92058a288dcbcbbf5b930fae4fa46f510163337",
+      "purpose": "Stores the indexed color table used by rectangle, line and circle blending.",
+      "direct_call_site": "0x004A99E2"
+    },
+    {
       "name": "FindNearestCachedPaletteIndex_434630",
       "address": "0x00434630",
       "size": 389,
@@ -5729,6 +5785,14 @@
       "direct_call_site": "0x00434811"
     },
     {
+      "name": "CopyDirectDrawPaletteEntries_4350E0",
+      "address": "0x004350E0",
+      "size": 49,
+      "sha256": "5ee44ad5e6ad5be7949408bbea5ef173aae6c41f9905e0b4c265555a5fcd4487",
+      "purpose": "Copies 256 RGB entries into the DirectDraw palette record and sets each entry's flag byte to four.",
+      "direct_call_site": "0x004348D9"
+    },
+    {
       "name": "ExpandRenderPaletteRGB_435120",
       "address": "0x00435120",
       "size": 48,
@@ -5818,6 +5882,14 @@
       "sha256": "faa250e885b25bf49214ebee0714729efe0112060aadd68e1ac92b4634c8b1f9",
       "purpose": "Builds a logical palette and stores the resulting GDI palette handle when required by the render mode.",
       "direct_call_site": "0x0043480C"
+    },
+    {
+      "name": "RealizeWindowedIndexedPalette_4354F0",
+      "address": "0x004354F0",
+      "size": 81,
+      "sha256": "9fe305cb6ce8266a522ebac8fc9383baf74cded6370586dec7078207a14e15f2",
+      "purpose": "Applies the current indexed palette to the window's device context when the windowed palette path is active.",
+      "direct_call_site": "0x004348FE"
     },
     {
       "name": "DestroyWin32SystemPalette_435550",
@@ -10426,6 +10498,14 @@
       "sha256": "411b9f84b6de0a0dbc2ff61302bd542f9df722420416a1c6e088a77daaa45196",
       "purpose": "Fetches transfer slot zero and forwards the payload and size to the lobby text handler.",
       "direct_call_site": "0x00447854"
+    },
+    {
+      "name": "PrintTransferredWestwoodLobbyLines_446D80",
+      "address": "0x00446D80",
+      "size": 158,
+      "sha256": "448416704987d3c8414096dfbdeb3e65614a861b732aa6353e45c123d59533ab",
+      "purpose": "Reads successive lines from the transferred text and formats each for the Westwood lobby message view.",
+      "direct_call_site": "0x00446D6B"
     },
     {
       "name": "FocusWestwoodChatEntry_447600",
@@ -15951,6 +16031,14 @@
       "direct_call_site": "0x00474380"
     },
     {
+      "name": "SwapSpritePixelDataReader_47D5B0",
+      "address": "0x0047D5B0",
+      "size": 16,
+      "sha256": "89db03ca00f0b90f89843ef18c972c8188ec5d3a774cbc877f7805c01faaaa1f",
+      "purpose": "Installs a new sprite pixel-data reader and returns the previous callback.",
+      "direct_call_site": "0x004B0839"
+    },
+    {
       "name": "ReadSpriteImageMetadata_47D5C0",
       "address": "0x0047D5C0",
       "size": 120,
@@ -16041,6 +16129,14 @@
       "size": 117,
       "sha256": "6a7b843517dc5bbca3e36028474584a47abb543e0c9ec3c959040946cba39545",
       "purpose": "Interpolates the two light values in the indexed floor grid and records the resulting sample column. Original callback store at 00430D7B uses slot 00975D40."
+    },
+    {
+      "name": "FillIndexedFloorTile_483FE0",
+      "address": "0x00483FE0",
+      "size": 1121,
+      "sha256": "6b8f6122c5e3f625700cb46c9c5e1dcfc1c2fbedb4a2a40c4fc6b02fa678322a",
+      "purpose": "Fills the fixed floor tile footprint with a palette index using the active row pitch.",
+      "direct_call_site": "0x004818DE"
     },
     {
       "name": "SetDrawableLightRGB_484BE0",
@@ -16239,6 +16335,14 @@
       "sha256": "37c05c315d44df38e7f767853bd0545cb703dca63f5639363fb5aee524743082",
       "purpose": "Open the index and packed sample files, sort their lookup entries, and initialize the optional local overrides.",
       "direct_call_site": "0x004310DD"
+    },
+    {
+      "name": "CloseAudioSampleBank_4869C0",
+      "address": "0x004869C0",
+      "size": 69,
+      "sha256": "131ee5dc1488226512dbc70e8c9d81b338a5d3884a4f96a307e81b538123fe43",
+      "purpose": "Closes both open sample-bank streams and frees the loaded bank table and descriptor.",
+      "direct_call_site": "0x00486999"
     },
     {
       "name": "ReadAudioBankPlaybackFormat_486AA0",
@@ -16545,6 +16649,22 @@
       "direct_call_site": "0x004BDBA5"
     },
     {
+      "name": "RecycleAudioSampleHook_487CA0",
+      "address": "0x00487CA0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately at the original hook invoked during audio sample recycling.",
+      "direct_call_site": "0x004BD6E3"
+    },
+    {
+      "name": "PrepareAudioSampleHook_487CF0",
+      "address": "0x00487CF0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately at the setup hook called by device initialization and sample allocation.",
+      "direct_call_site": "0x00431203"
+    },
+    {
       "name": "ComputeAudioFormatByteRate_487D00",
       "address": "0x00487D00",
       "size": 33,
@@ -16609,6 +16729,14 @@
       "direct_call_site": "0x00444C31"
     },
     {
+      "name": "SelectDirectDrawPresentCallback_48A190",
+      "address": "0x0048A190",
+      "size": 61,
+      "sha256": "a25698e2e5f9989831564103b15b75f91bb45e2dac00ac86dfda40581c347305",
+      "purpose": "Selects the surface presentation callback based on the current flip capability and render-target flags.",
+      "direct_call_site": "0x0048A469"
+    },
+    {
       "name": "SetDisplayModeCallback_48A210",
       "address": "0x0048A210",
       "size": 10,
@@ -16617,12 +16745,169 @@
       "direct_call_site": "0x0047FDD7"
     },
     {
+      "name": "WaitForDirectDrawPresentation_48A220",
+      "address": "0x0048A220",
+      "size": 105,
+      "sha256": "66bba2084bda297b35ade86b56d06aa5a1e044f0b408f7f442682ab1f9e5d3f2",
+      "purpose": "Waits for the active presentation surface, handling the original status results and restoring surfaces when required.",
+      "direct_call_site": "0x0043E7B3"
+    },
+    {
+      "name": "PresentDirectDrawFrame_48A290",
+      "address": "0x0048A290",
+      "size": 13,
+      "sha256": "2f72e7892b731814bb760d2477bd8a71c38d2c511676c51878e1664eff317d15",
+      "purpose": "Calls the currently installed presentation callback and increments the presentation counter.",
+      "direct_call_site": "0x0043E7BD"
+    },
+    {
+      "name": "RestoreActiveDirectDrawDisplay_48A2A0",
+      "address": "0x0048A2A0",
+      "size": 291,
+      "sha256": "acb92681e65f300ea0ba711a598b6d9fbbb488314a576def7a43ae93828fa09b",
+      "purpose": "Restores the display surfaces and window state after focus changes or surface loss.",
+      "direct_call_site": "0x004450C4"
+    },
+    {
       "name": "InitializeBackBufferSurfaceLayout_48A3D0",
       "address": "0x0048A3D0",
       "size": 507,
       "sha256": "78b0b28e165262c3879aec99fd23e643aff100ced22c98306721868fee2867c8",
       "purpose": "Queries the DirectDraw surface layout and records the pitch, depth and flipping information used by the back buffer.",
       "direct_call_site": "0x0048A104"
+    },
+    {
+      "name": "CreateAuxiliaryVideoBufferStub_48A5D0",
+      "address": "0x0048A5D0",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns a null auxiliary buffer to the original pixel-buffer setup.",
+      "direct_call_site": "0x004860C7"
+    },
+    {
+      "name": "LockCursorDrawSurface_48A670",
+      "address": "0x0048A670",
+      "size": 54,
+      "sha256": "47a1c83a646c8271921c270af113c68962fa604d87a8abfbfb5fbcaf38765614",
+      "purpose": "Uses a DirectDraw surface descriptor to lock the surface used by the software cursor.",
+      "direct_call_site": "0x0048B489"
+    },
+    {
+      "name": "UnlockCursorDrawSurface_48A6B0",
+      "address": "0x0048A6B0",
+      "size": 16,
+      "sha256": "6f1f458ce483f5a36cbcb51c730ebecbddf1e8b2fb55f53ad9010a32179d52b1",
+      "purpose": "Unlocks the DirectDraw surface used by the software cursor.",
+      "direct_call_site": "0x0048B540"
+    },
+    {
+      "name": "ReadDirectDrawSurfacePixels_48A6C0",
+      "address": "0x0048A6C0",
+      "size": 83,
+      "sha256": "56ad529e5d99b4ba0835b44e7cda010ff6819d050b7d2b33d9f17f092f1b467e",
+      "purpose": "Locks the given DirectDraw surface, reads its pixel address and unlocks it again.",
+      "direct_call_site": "0x0048ACCF"
+    },
+    {
+      "name": "ClearDirectDrawSurface_48A7B0",
+      "address": "0x0048A7B0",
+      "size": 53,
+      "sha256": "e71aca02d8bce51bde91ddf5e5fb55282d8a3b55f07edf6411aa62be74461db2",
+      "purpose": "Fills the available DirectDraw surface with zero using the surface blitter.",
+      "direct_call_site": "0x0048A7F6"
+    },
+    {
+      "name": "ClearDirectDrawSurfaces_48A7F0",
+      "address": "0x0048A7F0",
+      "size": 39,
+      "sha256": "db6b79b10eb80c4f3b5f5965f04b54585ae7c42340faeef163ae8142bd1f83fc",
+      "purpose": "Clears the three DirectDraw surfaces held by the current video target.",
+      "direct_call_site": "0x00433C21"
+    },
+    {
+      "name": "ConfigureDirectDrawWindowAndCursor_48A820",
+      "address": "0x0048A820",
+      "size": 407,
+      "sha256": "dd71ea756d4886b64ccaad58316738c0ec70a4796c27371e12bfdfce90eaa3e6",
+      "purpose": "Configures the display window and client area, applies the indexed palette and updates cursor clipping and visibility.",
+      "direct_call_site": "0x0048A0FC"
+    },
+    {
+      "name": "SuspendDirectDrawDisplayOnDeactivate_48A9C0",
+      "address": "0x0048A9C0",
+      "size": 117,
+      "sha256": "abb138b88248bc0bcf3d7f5da09313cd6b26b33060502063641c19a4e081cbec",
+      "purpose": "Marks the display inactive under the rendering lock and releases cursor clipping or minimizes the fullscreen window.",
+      "direct_call_site": "0x004450F3"
+    },
+    {
+      "name": "ShowResizedDirectDrawWindow_48AA40",
+      "address": "0x0048AA40",
+      "size": 173,
+      "sha256": "f91d812bb6ac3b50ee3ee891caa801a7df39a089073e8dbaed228f1c3416cd36",
+      "purpose": "Derives the window bounds from the render target and shows the window, omitting the small-window case.",
+      "direct_call_site": "0x0048A09B"
+    },
+    {
+      "name": "FlipDirectDrawSurface_48AAF0",
+      "address": "0x0048AAF0",
+      "size": 85,
+      "sha256": "056a545bc69ce99b9ae19b07590f70a8501bd8239e4b642836ddd0cb503293ea",
+      "purpose": "Checks for a lost drawing surface, restores it if needed, draws the cursor and flips the surface. The callback is installed at 0048A1BB."
+    },
+    {
+      "name": "FlipAndRotateDirectDrawBuffers_48AB50",
+      "address": "0x0048AB50",
+      "size": 97,
+      "sha256": "9a1ab4792d1e8a1ceb3224b0ca72a2d11d48ebf5ab745799214d5d6d78b404b2",
+      "purpose": "Flips the surface and updates the ring index and pixel address when the flip succeeds. The callback is installed at 0048A1AB."
+    },
+    {
+      "name": "BlitDirectDrawWindowFrame_48ABC0",
+      "address": "0x0048ABC0",
+      "size": 254,
+      "sha256": "31129f54fb81f1cb576e6557d5750dd0870cd29b4f5fc6c0ef86b4ad3b72d0cb",
+      "purpose": "Converts the active client area to screen coordinates and blits the presented frame to the Windows window. The callback is installed at 0048A48A."
+    },
+    {
+      "name": "CacheDirectDrawBufferPixels_48ACC0",
+      "address": "0x0048ACC0",
+      "size": 118,
+      "sha256": "66fe304240cf81c608c25c305a0b1f0dc87789f727437bab04181784d1eb8d46",
+      "purpose": "Reads the pixel addresses for the display buffers and seeds the active index and current buffer address.",
+      "direct_call_site": "0x0048A1A2"
+    },
+    {
+      "name": "InitializeFullscreenDirectDrawSurfaces_48AD40",
+      "address": "0x0048AD40",
+      "size": 314,
+      "sha256": "a2ea21ab93a122d5549f2b0cac6771591afeca340dc59e453e642bce3d8f5af7",
+      "purpose": "Sets the fullscreen window style and DirectDraw cooperative mode, then creates and configures the display surfaces.",
+      "direct_call_site": "0x0048A0E3"
+    },
+    {
+      "name": "InitializeWindowedDirectDrawSurfaces_48AED0",
+      "address": "0x0048AED0",
+      "size": 293,
+      "sha256": "9bb9351090d5ba1cb8cad6fc3b0883204080695036795af82c263dc56233adac",
+      "purpose": "Checks the desktop color depth and initializes the windowed surfaces and palette or displays a mode error.",
+      "direct_call_site": "0x0048A0C2"
+    },
+    {
+      "name": "CreateDirectDrawDisplayDevice_48B000",
+      "address": "0x0048B000",
+      "size": 190,
+      "sha256": "a9a1391a936f50926b3896d9d3cd23538096858c27ff498f549220656ac46125",
+      "purpose": "Enumerates available display devices, opens the selected DirectDraw device, and reports incompatible versions.",
+      "direct_call_site": "0x0048A0A0"
+    },
+    {
+      "name": "StopSoftwareCursorThread_48B350",
+      "address": "0x0048B350",
+      "size": 138,
+      "sha256": "50aa74cd84cee7a6af1edce2914f472adfcae5f8cdbe70e215f43c89aafdec61",
+      "purpose": "Signals and waits for the rendering cursor thread, closes its handle and releases its drawing storage.",
+      "direct_call_site": "0x00444C5D"
     },
     {
       "name": "SetSoftwareCursorVisible_48B3E0",
@@ -16649,12 +16934,44 @@
       "direct_call_site": "0x00477AC1"
     },
     {
+      "name": "SetCursorTintFromPackedColor_48B800",
+      "address": "0x0048B800",
+      "size": 52,
+      "sha256": "31b7342c1292b38223974d951dbab350762c2342b102e9f0be4839c25d700670",
+      "purpose": "Unpacks the supplied color using the current pixel format and forwards its three channels to the cursor tint routine.",
+      "direct_call_site": "0x00477D6D"
+    },
+    {
+      "name": "InvalidateSoftwareCursorDrawState_48BD90",
+      "address": "0x0048BD90",
+      "size": 75,
+      "sha256": "dff88f077a1f7d5ebba86a5b5b32d38251cb6568c7c6960a346b9b7194e1a78f",
+      "purpose": "Resets cursor drawing flags inside the render lock and clears the saved rectangle when requested.",
+      "direct_call_site": "0x0048B69D"
+    },
+    {
       "name": "SetDisplayTransparencyKeyColor_48BDE0",
       "address": "0x0048BDE0",
       "size": 100,
       "sha256": "0dfbd8faf99930d4f0ff97e698a83ac90605c120cbfcf0d55ea98bea9882a454",
       "purpose": "Packs the requested color and sets the transparent pixel key on the display path.",
       "direct_call_site": "0x00434862"
+    },
+    {
+      "name": "ApplyCursorSpriteOrigin_48C0C0",
+      "address": "0x0048C0C0",
+      "size": 75,
+      "sha256": "ea65636a172521a90e0645f1ed3ed032faf8d181109dbe9893e8ef612a53f14e",
+      "purpose": "Loads the cursor image data and subtracts the sprite's stored origin from the requested coordinates.",
+      "direct_call_site": "0x0048B4CE"
+    },
+    {
+      "name": "ReleaseCursorGraphicsHook_48C570",
+      "address": "0x0048C570",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the original graphics cleanup hook.",
+      "direct_call_site": "0x00444C99"
     },
     {
       "name": "SortDisplayPaletteColors_48C580",
@@ -16695,6 +17012,14 @@
       "sha256": "53e82f93131fd2491d50ed6bbc14cce3224d8e41bdede533232a9db61ed0fffd",
       "purpose": "Query the Windows version and map it to the legacy video implementation's platform class.",
       "direct_call_site": "0x00444B0C"
+    },
+    {
+      "name": "ShowDirectDrawModeError_48C940",
+      "address": "0x0048C940",
+      "size": 59,
+      "sha256": "458ebd0e2ceded6c1e1f773064891b08c9ed80ab7e7466dc38c4e4542fad6039",
+      "purpose": "Returns the display to a system surface where available, releases cursor confinement, and displays the Windows message.",
+      "direct_call_site": "0x0048A5A8"
     },
     {
       "name": "SetObserverVoteWindowVisible_48CA70",
@@ -16751,6 +17076,14 @@
       "sha256": "2bf9ac8fffe8d75c2b3a70b24fe889e7cf4680cc1b27457a7fb7616bcec9ed03",
       "purpose": "Releases the client chat bubble allocation pool.",
       "direct_call_site": "0x004371B3"
+    },
+    {
+      "name": "DrawableHasChatBubble_48D830",
+      "address": "0x0048D830",
+      "size": 26,
+      "sha256": "76ea815fde85bd17fb7c6c754ac3da99d5f079664f159c367248dab778c1f1d1",
+      "purpose": "Returns whether the drawable's network code has an active chat bubble.",
+      "direct_call_site": "0x004B8FB7"
     },
     {
       "name": "FindChatBubbleByNetCode_48D850",
@@ -16921,6 +17254,14 @@
       "direct_call_site": "0x00436562"
     },
     {
+      "name": "FinalizePrimitiveResourcesHook_49CC60",
+      "address": "0x0049CC60",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the drawing resource finalization hook.",
+      "direct_call_site": "0x00444CB2"
+    },
+    {
       "name": "DrawRectangleRayHalo_49CD30",
       "address": "0x0049CD30",
       "size": 243,
@@ -16937,11 +17278,27 @@
       "direct_call_site": "0x0044DD4D"
     },
     {
+      "name": "ReleaseLineDrawingHook_49E4A0",
+      "address": "0x0049E4A0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the cleanup hook reached after the cached particle sprites are released.",
+      "direct_call_site": "0x00444C94"
+    },
+    {
       "name": "DrawIndexedLineFromPoints_49E540",
       "address": "0x0049E540",
       "size": 373,
       "sha256": "fe33c315df00b228aafa0f2b369c05b7db439addfcfecca5c9056488a7fde409",
       "purpose": "Clips the requested line segments and dispatches indexed horizontal and vertical strokes. Original callback store at 0049E452 uses slot 00973C50."
+    },
+    {
+      "name": "DrawAlphaLineFromRasterPoints_49EAB0",
+      "address": "0x0049EAB0",
+      "size": 719,
+      "sha256": "eb08610a5e26ef70c908aef17254deaa7adac1e607c9e10ff181c96515e1aff9",
+      "purpose": "Takes two raster points, clips the segment when enabled, and alpha-blends the line pixels.",
+      "direct_call_site": "0x0049E949"
     },
     {
       "name": "DrawGlowLine_49ED80",
@@ -16963,6 +17320,14 @@
       "size": 115,
       "sha256": "959711e31d528d6de5845f1900cb0c4505b902e244a542138aac9fbd97f4f7f8",
       "purpose": "Clips the vertical endpoints and writes one palette byte on each selected scanline. Original callback store at 0049E484 uses slot 00973C4C."
+    },
+    {
+      "name": "ReleaseRasterPointStorage_49F4D0",
+      "address": "0x0049F4D0",
+      "size": 39,
+      "sha256": "3d18334cdacc42bb9ceadc8ec8e94cbd80b2811c64099bef388516e2d18c5a3b",
+      "purpose": "Frees the original raster-point storage and clears its pointer and count.",
+      "direct_call_site": "0x00444CC1"
     },
     {
       "name": "AddRasterPoint_49F500",
@@ -16989,12 +17354,28 @@
       "direct_call_site": "0x004BB1AB"
     },
     {
+      "name": "ReadLastRasterPoint_49F5B0",
+      "address": "0x0049F5B0",
+      "size": 85,
+      "sha256": "067f2e039c9686d8352945a09aaea14fba0a4de0cdbd4b22282ac270cea5b95e",
+      "purpose": "Returns the most recent raster point, optionally preserving it in the stack.",
+      "direct_call_site": "0x0049E962"
+    },
+    {
       "name": "ResetClientRenderBounds_49F610",
       "address": "0x0049F610",
       "size": 167,
       "sha256": "9a425ae2aaf009663027620ecbd3b38f08c6573b95c1f3c001d740d923474eb3",
       "purpose": "Resets the renderer's clip bounds using the current video target size.",
       "direct_call_site": "0x00444A1E"
+    },
+    {
+      "name": "ReleasePrimitiveClipHook_49F6C0",
+      "address": "0x0049F6C0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the original cleanup hook preceding palette release.",
+      "direct_call_site": "0x00444C76"
     },
     {
       "name": "SwapRenderClipFlag_49F6D0",
@@ -17011,6 +17392,14 @@
       "sha256": "c7fea8af3bee58366b9636d1c332e9a5d31bea3bb4ce46052274f30ffeeeda8d",
       "purpose": "Tests whether the circle's outer edges fit inside the current renderer clip rectangle.",
       "direct_call_site": "0x004B24A1"
+    },
+    {
+      "name": "ClipLineToPrimitiveBounds_49F990",
+      "address": "0x0049F990",
+      "size": 642,
+      "sha256": "9441d8edbf2d70fdebea81ecf9b8f922d245a82a2ad63b14bb7d6b46ce9f4709",
+      "purpose": "Clips a line segment against the active inclusive primitive drawing bounds and reports whether it remains visible.",
+      "direct_call_site": "0x0049E9AF"
     },
     {
       "name": "ClipCircleEdgeRows_49FC20",
@@ -17061,6 +17450,14 @@
       "direct_call_site": "0x00439F1E"
     },
     {
+      "name": "IndexWestwoodGameListNode_4A0330",
+      "address": "0x004A0330",
+      "size": 48,
+      "sha256": "b8ecc655637b14fb0e57618b5c06a727e9e3e9aaaa556b298422842f712c0360",
+      "purpose": "Counts list entries before the supplied game record, or returns the list length if the record is absent.",
+      "direct_call_site": "0x0043B034"
+    },
+    {
       "name": "FindLobbyServerByResultID_4A0490",
       "address": "0x004A0490",
       "size": 44,
@@ -17075,6 +17472,14 @@
       "sha256": "aea3ed352da7c439e0cacf725b879baaddb60ad86b7de5a3f16803f2367d2b0f",
       "purpose": "Walks the current server list to the requested row.",
       "direct_call_site": "0x00439339"
+    },
+    {
+      "name": "FindWestwoodGameListNodeByName_4A04F0",
+      "address": "0x004A04F0",
+      "size": 70,
+      "sha256": "a757e593c34292650eefb888099b2950a73c8a860a66be923928484fd75a80a2",
+      "purpose": "Returns the first game-list record whose name matches case-insensitively.",
+      "direct_call_site": "0x0043AFCC"
     },
     {
       "name": "ParseWindowRGBColor_4A0570",
@@ -17275,12 +17680,44 @@
       "direct_call_site": "0x004A0FFA"
     },
     {
+      "name": "PeekParentWindow_4A14F0",
+      "address": "0x004A14F0",
+      "size": 19,
+      "sha256": "25965b2dfee733b0e9c2a65ac5b029ab53e19ccdac23f71ffbec996b60ce2a60",
+      "purpose": "Returns the current parent window without changing the definition parser's stack.",
+      "direct_call_site": "0x004A1443"
+    },
+    {
+      "name": "CreateWidgetByDefinitionType_4A1510",
+      "address": "0x004A1510",
+      "size": 615,
+      "sha256": "d0c2887d442faeedb5fe1d371749383cb6cc4e61a6dfc84539b68470e9b0083a",
+      "purpose": "Selects a widget constructor by its definition keyword and sets the corresponding style and parent.",
+      "direct_call_site": "0x004A14C1"
+    },
+    {
       "name": "ParseNestedWindowDefinitions_4A1780",
       "address": "0x004A1780",
       "size": 283,
       "sha256": "b83d6cb34c11c16713045f6fa24caa416284b60c266ec514ef0b5dcb5bc62a7b",
       "purpose": "Reads nested window definition records and applies their scoped default settings.",
       "direct_call_site": "0x004A1011"
+    },
+    {
+      "name": "PopParentWindow_4A18A0",
+      "address": "0x004A18A0",
+      "size": 26,
+      "sha256": "b6251df8667fe75b1f1a154094f322013754800376bf94439aeed8a122312252",
+      "purpose": "Pops a parent from the window definition parser's stack, or returns null when the stack is empty.",
+      "direct_call_site": "0x004A1884"
+    },
+    {
+      "name": "PushParentWindow_4A18C0",
+      "address": "0x004A18C0",
+      "size": 32,
+      "sha256": "3205b67aeec799c0d3f92111fde3293fa48165909c940a9e2e0e87d4469c504d",
+      "purpose": "Pushes a parent onto the window definition parser's stack when the fixed stack still has room.",
+      "direct_call_site": "0x004A1789"
     },
     {
       "name": "SetBackButtonLabel_4A19F0",
@@ -17383,6 +17820,14 @@
       "sha256": "e463453e49412f8a8a03d73f7fff47d513cbcb1c6354937a983cc24a30b3fc74",
       "purpose": "Updates the visibility of the Loading text by its control ID.",
       "direct_call_site": "0x00438C6F"
+    },
+    {
+      "name": "FocusMainMenuBackground_4A24F0",
+      "address": "0x004A24F0",
+      "size": 13,
+      "sha256": "5d5a85249846108c6b64c3daac608abbb925f496e9b448f90f2da6d8e96f6970",
+      "purpose": "Sets the GUI focus to the main menu background window.",
+      "direct_call_site": "0x0043C444"
     },
     {
       "name": "HideMainMenuWindows_4A2530",
@@ -17513,6 +17958,22 @@
       "sha256": "ac52190d3ccab30acb5321230254f5b4facc7b4bc6a83e62f4c0aa44a21cf425",
       "purpose": "Tests the stored player data against the selected game mode.",
       "direct_call_site": "0x004A531F"
+    },
+    {
+      "name": "ClearEngineAdminAndQuickbarSpells_4A56E0",
+      "address": "0x004A56E0",
+      "size": 17,
+      "sha256": "b6ac8760c0ed40a8589ecaef9c1488840a0931a47184d0eac40fcb5341b11462",
+      "purpose": "Clears the engine administration flag and resets the quickbar spell slots during character selection.",
+      "direct_call_site": "0x004A5053"
+    },
+    {
+      "name": "SetCharacterSelectionEngineAdmin_4A5700",
+      "address": "0x004A5700",
+      "size": 13,
+      "sha256": "18751db3352a2de774b61b3c90f8fddcc6008fb0c58aacce0b3f745765d25d9e",
+      "purpose": "Sets the engine administration flag during character selection.",
+      "direct_call_site": "0x004A504C"
     },
     {
       "name": "ShowCharacterColorSelection_4A5D00",
@@ -17690,6 +18151,14 @@
       "sha256": "269e78a04771caba693de3ee7ee26a9d8490838939976971f50d897de4dc40ec",
       "purpose": "Creates and initializes the requested button or checkbox control.",
       "direct_call_site": "0x00466CAD"
+    },
+    {
+      "name": "CreateRadioButton_4A9330",
+      "address": "0x004A9330",
+      "size": 130,
+      "sha256": "1bf6744d4b3782113df8ecf98bf48e6a57540398b7562fb678bc5177ae849acf",
+      "purpose": "Creates a radio button from the radio style flag and attaches its original window procedure and per-widget record.",
+      "direct_call_site": "0x004A15A1"
     },
     {
       "name": "InitializeDefaultRenderColors_4A94A0",
@@ -18161,12 +18630,60 @@
       "direct_call_site": "0x004AF990"
     },
     {
+      "name": "GrowParticleEffectSlots_4B0220",
+      "address": "0x004B0220",
+      "size": 176,
+      "sha256": "51d0f4edd40120d960f381a70a968559c34a6d6276932acf931bc11f8329b17b",
+      "purpose": "Resizes the particle records and their active-slot storage, zeroes the new space, and publishes the new capacity.",
+      "direct_call_site": "0x004B01D8"
+    },
+    {
+      "name": "BeforeParticleEffectCleanupHook_4B02F0",
+      "address": "0x004B02F0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the hook before particle effect storage is freed.",
+      "direct_call_site": "0x00444C9E"
+    },
+    {
       "name": "SetMovieCompletionCallback_4B0640",
       "address": "0x004B0640",
       "size": 10,
       "sha256": "31eb6a13d5e826b08d1f260c228c0d5c4286113b4bacf8c955994eed50668d01",
       "purpose": "Stores the function to call when movie playback finishes.",
       "direct_call_site": "0x004A215E"
+    },
+    {
+      "name": "ReleaseAllCachedParticleSprites_4B0660",
+      "address": "0x004B0660",
+      "size": 28,
+      "sha256": "f40fba14fdb99aca39a6cbf01dbc92e38481dbd6896e14a6676f440f06c0ae00",
+      "purpose": "Releases the head particle sprite repeatedly until the cached sprite list is empty.",
+      "direct_call_site": "0x00444C8F"
+    },
+    {
+      "name": "ReleaseCachedParticleSprite_4B07D0",
+      "address": "0x004B07D0",
+      "size": 76,
+      "sha256": "c75ead89a8b65c9b15972d36e98a3b9eb9e82884dc1335b1c81cd56482235630",
+      "purpose": "Decrements the particle sprite reference count and unlinks and releases it when the count becomes negative.",
+      "direct_call_site": "0x004B066A"
+    },
+    {
+      "name": "DrawCachedParticleSprite_4B0820",
+      "address": "0x004B0820",
+      "size": 66,
+      "sha256": "3e0eb00fd4a1904481ea4b91facb0c35b2b674bfa5c4b4e8fbd48196347ca5b1",
+      "purpose": "Installs the particle image data callback, draws the cached sprite at the supplied coordinates, and restores the previous callback.",
+      "direct_call_site": "0x004AFF0C"
+    },
+    {
+      "name": "ReleaseParticleSpriteDrawHook_4B0B80",
+      "address": "0x004B0B80",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns immediately from the original hook in the client rendering teardown sequence.",
+      "direct_call_site": "0x00444C6C"
     },
     {
       "name": "DrawIndexedOpaqueCircle_4B0D30",
@@ -29352,6 +29869,14 @@
       "sha256": "bec26f5d7c1e5b7cef9ebed7cd0561517c587b021906d9155a969b2e3a56eb33",
       "purpose": "Collects player latency data and sends the resulting report to clients in the match.",
       "direct_call_site": "0x004D2F7C"
+    },
+    {
+      "name": "LogPerPlayerUpdateRates_4D3130",
+      "address": "0x004D3130",
+      "size": 202,
+      "sha256": "a5b448e696a40d5582f7e43c6113558118a492a20a04a805f96e83dddc34f151",
+      "purpose": "Walks active players and logs the measured message rates for the local host and each remote player.",
+      "direct_call_site": "0x004D2637"
     },
     {
       "name": "closeServerSession_4D3200",
@@ -57288,6 +57813,14 @@
       "sha256": "90ef3a33ce558119bb7bd4770870866b9ed003db2a3eb8c480067738cbe428f8",
       "purpose": "Clears queued reliable messages confirmed by the supplied sequence number, with the original wrap handling.",
       "direct_call_site": "0x00552D5D"
+    },
+    {
+      "name": "RunVQAMoviePlayback_555430",
+      "address": "0x00555430",
+      "size": 201,
+      "sha256": "fb875522882ad4a2e21b5cce276b6d0f0ba84667e92f4abe73717caa93bd0c54",
+      "purpose": "Opens the movie described by the playback record, changes cursor visibility around playback and closes the movie state.",
+      "direct_call_site": "0x004B04FD"
     },
     {
       "name": "ReleaseCRTObjectStorage_565830",

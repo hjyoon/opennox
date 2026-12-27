@@ -146,6 +146,7 @@ func generateParticleSprite_4B0870(opt particleOpt) *Image {
 	return NewRawImage(8, spriteBytes)
 }
 
+// DrawAt draws the cached particle sprite, as in GAME.EXE 004B0820.
 func (p *Particle) DrawAt(pos image.Point) {
 	p.r.DrawImage16(p.img, pos)
 }
@@ -175,7 +176,7 @@ func (r *NoxRender) DrawGlowLine_49ED80(brightness int) bool {
 		r.DrawLineAlpha(start, end, r.Data().Color2())
 		return true
 	}
-	if renderData.Clip() && !r.clipToRect2(&start, &end) {
+	if renderData.Clip() && !r.clipLineToPrimitiveBounds_49F990(&start, &end) {
 		return true
 	}
 	dx := end.X - start.X

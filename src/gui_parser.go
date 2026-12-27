@@ -84,7 +84,7 @@ type guiParser struct {
 	}
 }
 
-func (p *guiParser) parentsTop() *gui.Window {
+func (p *guiParser) peekParentWindow_4A14F0() *gui.Window {
 	n := len(p.parents)
 	if n == 0 {
 		return nil
@@ -92,7 +92,7 @@ func (p *guiParser) parentsTop() *gui.Window {
 	return p.parents[n-1]
 }
 
-func (p *guiParser) parentsPop() *gui.Window {
+func (p *guiParser) popParentWindow_4A18A0() *gui.Window {
 	n := len(p.parents)
 	if n == 0 {
 		return nil
@@ -102,7 +102,7 @@ func (p *guiParser) parentsPop() *gui.Window {
 	return cur
 }
 
-func (p *guiParser) parentsPush(win *gui.Window) {
+func (p *guiParser) pushParentWindow_4A18C0(win *gui.Window) {
 	p.parents = append(p.parents, win)
 }
 
@@ -257,7 +257,7 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 			if win == nil {
 				return nil
 			}
-			if !p.parseWinFields(win) {
+			if !p.parseNestedWindowDefinitions_4A1780(win) {
 				return nil
 			}
 		default:
@@ -269,8 +269,8 @@ func (p *guiParser) parseWindowRoot(fnc gui.WindowFunc) *gui.Window {
 	}
 }
 
-func (p *guiParser) parseWinFields(win *gui.Window) bool {
-	p.parentsPush(win)
+func (p *guiParser) parseNestedWindowDefinitions_4A1780(win *gui.Window) bool {
+	p.pushParentWindow_4A18C0(win)
 	for {
 		tok := p.nextWord()
 		if tok == "" || tok == "END" {
@@ -299,7 +299,7 @@ func (p *guiParser) parseWinFields(win *gui.Window) bool {
 			return false
 		}
 	}
-	return p.parentsPop() == win
+	return p.popParentWindow_4A18A0() == win
 }
 
 func (p *guiParser) textSource(key string) func() string {
@@ -399,13 +399,13 @@ func (p *guiParser) parseWidgetDataField_4A10A0(typ string, buf string, text *gu
 }
 
 func (p *guiParser) createWindowFromParsedDefinition_4A1440(typ string, id uint, status gui.StatusFlags, px, py, w, h int, drawData *gui.WindowData, data gui.WidgetData, text gui.TextSources, fnc gui.WindowFunc) *gui.Window {
-	parent := p.parentsTop()
+	parent := p.peekParentWindow_4A14F0()
 	if typ == "USER" {
 		win := p.g.NewUserWindow(parent, id, status, px, py, w, h, drawData, fnc)
 		win.TrackTextSources(p.sm, text)
 		return win
 	}
-	win := guiNewWidget(p.g, typ, parent, status, px, py, w, h, drawData, data)
+	win := createWidgetByDefinitionType_4A1510(p.g, typ, parent, status, px, py, w, h, drawData, data)
 	win.SetID(id)
 	win.TrackTextSources(p.sm, text)
 	if parent != nil {

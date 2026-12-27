@@ -245,6 +245,7 @@ func (r *NoxRender) AddPointRel(pos image.Point) {
 	r.AddPoint(pos.Add(r.points[len(r.points)-1]))
 }
 
+// LastPoint reads and optionally removes the last raster point, as in GAME.EXE 0049F5B0.
 func (r *NoxRender) LastPoint(keep bool) (image.Point, bool) {
 	if len(r.points) == 0 {
 		return image.Point{}, false
@@ -304,7 +305,7 @@ func (r *NoxRender) drawLinePacked(p1, p2 image.Point, word uint32) {
 		return
 	}
 
-	if d.Clip() && !r.clipToRect2(&p1, &p2) {
+	if d.Clip() && !r.clipLineToPrimitiveBounds_49F990(&p1, &p2) {
 		return
 	}
 	if p1.X == p2.X {
@@ -358,9 +359,10 @@ func (r *NoxRender) drawLinePacked(p1, p2 image.Point, word uint32) {
 	}
 }
 
+// DrawLineAlpha rasterizes the supplied segment with the alpha blend from GAME.EXE 0049EAB0.
 func (r *NoxRender) DrawLineAlpha(p1, p2 image.Point, cl color.Color) {
 	d := r.Data()
-	if d.Clip() && !r.clipToRect2(&p1, &p2) {
+	if d.Clip() && !r.clipLineToPrimitiveBounds_49F990(&p1, &p2) {
 		return
 	}
 	pix := r.PixBuffer()
@@ -474,7 +476,7 @@ func clipToRect(r image.Rectangle, p1 *image.Point, p2 image.Point, side bool) b
 	return true
 }
 
-func (r *NoxRender) clipToRect2(p1, p2 *image.Point) bool {
+func (r *NoxRender) clipLineToPrimitiveBounds_49F990(p1, p2 *image.Point) bool {
 	d := r.Data()
 	rect := d.PrimitiveClipBounds()
 	flag1 := clipFlags(*p1, rect)

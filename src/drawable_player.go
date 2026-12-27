@@ -209,7 +209,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return 1
 }
 
-func hasChatBubble(dr *client.Drawable) bool {
+func drawableHasChatBubble_48D830(dr *client.Drawable) bool {
 	return legacy.Nox_xxx_netCode2ChatBubble_48D850(int(dr.NetCode32)) != 0
 }
 
@@ -218,7 +218,7 @@ func (c *Client) selectPlayerBodyFrame_4B8FA0(dr *client.Drawable) (noxrender.Im
 	animationIndex := int32(dr.AnimationState)
 	switch animationIndex {
 	case server.PlayerAnimIdle:
-		if hasChatBubble(dr) {
+		if drawableHasChatBubble_48D830(dr) {
 			animationIndex = server.PlayerAnimTalk
 		}
 	case server.PlayerAnimWalk:
@@ -242,7 +242,7 @@ func (c *Client) selectPlayerBodyFrame_4B8FA0(dr *client.Drawable) (noxrender.Im
 }
 
 func (c *Client) DrawObjectName(vp *noxrender.Viewport, dr *client.Drawable, tm *server.Team, name string) {
-	if hasChatBubble(dr) {
+	if drawableHasChatBubble_48D830(dr) {
 		return
 	}
 	ext := dr.GetExt()

@@ -425,7 +425,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 				}
 			} else if key := optionsAuditLegacyVideoKey(id); key != "" {
 				var section cfg.Section
-				writeConfigLegacyMain(&section)
+				writeLegacyConfigSettings_4332E0(&section)
 				got, present := section.Get(key)
 				a.check(present && got == fmt.Sprint(bool2int(live)), fmt.Sprintf("video %d persistence value", id), fmt.Sprintf("key=%s present=%t serialized=%q live=%t", key, present, got, live))
 			} else {
@@ -458,7 +458,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 	var savedWindowMode string
 	sc.add(0, "audit window-mode save checkpoint", func() {
 		var section cfg.Section
-		writeConfigLegacyMain(&section)
+		writeLegacyConfigSettings_4332E0(&section)
 		savedWindowMode = sectionValueOptionsAudit(section, "Fullscreen")
 	})
 	for _, fullscreen := range []bool{false, true, false} {
@@ -484,7 +484,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			resolution := a.root().ChildByID(lastResolutionID)
 			a.check(resolution != nil && resolution.DrawData().StateFlags&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
 			var section cfg.Section
-			writeConfigLegacyMain(&section)
+			writeLegacyConfigSettings_4332E0(&section)
 			// The close callback synchronizes the save checkpoint.
 			a.check(sectionValueOptionsAudit(section, "Fullscreen") == savedWindowMode, "open window mode preserves save checkpoint",
 				fmt.Sprintf("live=%d serialized=%q checkpoint=%q", nox_video_getFullScreen(), sectionValueOptionsAudit(section, "Fullscreen"), savedWindowMode))
@@ -516,7 +516,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			}
 			cut := viewportCutPercent_4766D0()
 			var section cfg.Section
-			writeConfigLegacyMain(&section)
+			writeLegacyConfigSettings_4332E0(&section)
 			stored := sectionValueOptionsAudit(section, "VideoSize")
 			a.check(selected && cut == percent && stored == fmt.Sprint(percent), fmt.Sprintf("game window size %d%%", percent),
 				fmt.Sprintf("selected=%t live=%d saved=%q", selected, cut, stored))
@@ -622,7 +622,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		sc.add(0, "", func() {
 			a.check(a.root() == nil && noxClient.GameGetStateCode() == client.StateMainMenu, "Back closes options", fmt.Sprintf("window=%p state=%d", a.root(), noxClient.GameGetStateCode()))
 			var section cfg.Section
-			writeConfigLegacyMain(&section)
+			writeLegacyConfigSettings_4332E0(&section)
 			// E2E intentionally suppresses actual resolution changes in the
 			// legacy close path. Do not turn that guard into a false failure.
 			e2eLog.Printf("OPTIONS AUDIT NOTE: mode=%d resolution on return actual=%v requested=%v legacy=%q; E2E resolution application and disk writes are suppressed", a.mode, noxClient.configuredGameResolution(), guiOptionsRes, sectionValueOptionsAudit(section, "VideoMode"))
@@ -728,7 +728,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 			}
 			want := int(id - 971)
 			var section cfg.Section
-			writeConfigHotkeys(&section)
+			writeLegacyConfigBindings_42CDF0(&section)
 			win := root().ChildByID(id)
 			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			exclusive := true
@@ -852,7 +852,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 		a.check(noxClient.ctrl.hasDefBinding(event, keybind.KeyF11), "input "+exitName+" updates secondary binding", fmt.Sprintf("event=%v", event))
 		a.check(!optionsAuditEnabled(root()) && optionsAuditEnabled(a.root()), "input "+exitName+" returns to options", fmt.Sprintf("input=%p options=%p", root(), a.root()))
 		var section cfg.Section
-		writeConfigHotkeys(&section)
+		writeLegacyConfigBindings_42CDF0(&section)
 		for _, key := range []keybind.Key{keybind.KeyF10, keybind.KeyF11} {
 			got, present := section.Get(key.String())
 			a.check(present && got != "", "input binding serialized", fmt.Sprintf("key=%s present=%t event=%q", key, present, got))

@@ -798,7 +798,7 @@ func parseConfigHotkeyBinding(keySpec, eventSpec string) int {
 	return 1
 }
 
-func writeConfigHotkeys(sect *cfg.Section) {
+func writeLegacyConfigBindings_42CDF0(sect *cfg.Section) {
 	c := noxClient
 	pickupButtonIndex := int(legacy.PickupMouseButton_430AF0())
 	sect.Set("MousePickup", noxMouseSelectOpt[pickupButtonIndex])

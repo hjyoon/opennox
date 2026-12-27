@@ -3811,6 +3811,14 @@
       "direct_call_site": "0x004317B2"
     },
     {
+      "name": "WriteLegacyConfigBindings_42CDF0",
+      "address": "0x0042CDF0",
+      "size": 337,
+      "sha256": "d21701d98a51470f140bf7998db7b9eaf872641d9b08c34d66327b6b2b3f2b71",
+      "purpose": "Writes the mouse pickup button and serializes the configured key and action bindings in their original order.",
+      "direct_call_site": "0x004332B2"
+    },
+    {
       "name": "ParseConfigHotkeysLine_42CF50",
       "address": "0x0042CF50",
       "size": 713,
@@ -4195,6 +4203,318 @@
       "direct_call_site": "0x004317D8"
     },
     {
+      "name": "ParseLegacyConfigLastServer_431FC0",
+      "address": "0x00431FC0",
+      "size": 69,
+      "sha256": "2a9ea3317ea61541471b359d1fb8402f90869461843bc01a3620b34058a51254",
+      "purpose": "Copies the last server address from the first value token into the fixed-width address field. Original LastServer config key at 0059AEB8.",
+      "direct_call_site": "0x004319F8"
+    },
+    {
+      "name": "ParseLegacyConfigServerName_432010",
+      "address": "0x00432010",
+      "size": 158,
+      "sha256": "102735dbf0d05ca481d9fd3f594aff552faff610731b3a6eb3467f4b867e0c38",
+      "purpose": "Reads and normalizes the server name, applies the legacy default name migration, and publishes the result. Original ServerName config key at 0059AEC4.",
+      "direct_call_site": "0x00431A14"
+    },
+    {
+      "name": "ParseLegacyConfigUnlockSurface_4320B0",
+      "address": "0x004320B0",
+      "size": 66,
+      "sha256": "f443465eb2e2f6165b0650d7d71be17693d1c69f46da338e28844a20747dac1d",
+      "purpose": "Reads the setting controlling whether the video surface is unlocked. Original UnlockSurface config key at 0059AED0.",
+      "direct_call_site": "0x00431A30"
+    },
+    {
+      "name": "ParseLegacyConfigSoftShadowEdge_432100",
+      "address": "0x00432100",
+      "size": 77,
+      "sha256": "f29721d573f2da0857944271a0b4d981e3a51c58cc071abf2427ad45073210b6",
+      "purpose": "Updates the engine flag for a softened shadow boundary. Original SoftShadowEdge config key at 0059AEE0.",
+      "direct_call_site": "0x00431A4C"
+    },
+    {
+      "name": "ParseLegacyConfigDrawFrontWalls_432150",
+      "address": "0x00432150",
+      "size": 66,
+      "sha256": "319c74536ac8c2c6394b77af96fc417af13d2bdb3b2b2ec6f9ce8e554ea5c2f2",
+      "purpose": "Updates the front-wall drawing setting. Original DrawFrontWalls config key at 0059AEF0.",
+      "direct_call_site": "0x00431A68"
+    },
+    {
+      "name": "ParseLegacyConfigTranslucentFrontWalls_4321A0",
+      "address": "0x004321A0",
+      "size": 66,
+      "sha256": "a64ed70bbce606740bbbfeb9c734b8d31f6f3697c53665c6f8d0c8e2a97f2e51",
+      "purpose": "Updates front-wall translucency. Original TranslucentFrontWalls config key at 0059AF00.",
+      "direct_call_site": "0x00431A84"
+    },
+    {
+      "name": "ParseLegacyConfigHighResFrontWalls_4321F0",
+      "address": "0x004321F0",
+      "size": 66,
+      "sha256": "a5dedeeb5d8c67f7e86e907fe4b6337996f02e3c98ea42fbdb64440572fc5428",
+      "purpose": "Updates the detailed rendering setting for front walls. Original HighResFrontWalls config key at 0059AF18.",
+      "direct_call_site": "0x00431AA0"
+    },
+    {
+      "name": "ParseLegacyConfigHighResFloors_432240",
+      "address": "0x00432240",
+      "size": 66,
+      "sha256": "e6fe9b963bd8ac6c040d73ca4c4a543b5a52f364828bb9160fa0565c5752e634",
+      "purpose": "Updates the detailed rendering setting for floors. Original HighResFloors config key at 0059AF2C.",
+      "direct_call_site": "0x00431ABC"
+    },
+    {
+      "name": "ParseLegacyConfigLockHighResFloors_432290",
+      "address": "0x00432290",
+      "size": 66,
+      "sha256": "c6a54a413c2ea1a6ba3a1d2811470661362af8ba85815cfcb6b33a236ac76b52",
+      "purpose": "Updates the flag that locks the detailed floor setting. Original LockHighResFloors config key at 0059AF3C.",
+      "direct_call_site": "0x00431AD8"
+    },
+    {
+      "name": "ParseLegacyConfigTexturedFloors_4322E0",
+      "address": "0x004322E0",
+      "size": 90,
+      "sha256": "f4da42011c91f83e03d33e0f2fca4598b4d3991259b7af2d83a2d5f1a3ed9d61",
+      "purpose": "Updates floor texturing, clears the map override, and selects the floor drawing routines. Original TexturedFloors config key at 0059AF50.",
+      "direct_call_site": "0x00431AF4"
+    },
+    {
+      "name": "ParseLegacyConfigTranslucentConsole_432340",
+      "address": "0x00432340",
+      "size": 66,
+      "sha256": "9893ec05cfce9eeadd3259a8435761888a45ce0bcedbcbd223f5d76e56c41312",
+      "purpose": "Updates the console translucency setting. Original TranslucentConsole config key at 0059AF60.",
+      "direct_call_site": "0x00431B10"
+    },
+    {
+      "name": "ParseLegacyConfigRenderGlow_432390",
+      "address": "0x00432390",
+      "size": 66,
+      "sha256": "8b168b091e255f0242d53e4b7cb9c26fd362c7391880f283640dd1bccaec4537",
+      "purpose": "Updates the render glow switch. Original RenderGlow config key at 0059AF74.",
+      "direct_call_site": "0x00431B2C"
+    },
+    {
+      "name": "ParseLegacyConfigRenderGUI_4323E0",
+      "address": "0x004323E0",
+      "size": 66,
+      "sha256": "b74539b03b22f0f9e13013b90d2e04ceab5c32f7fd6d1c7ad4a43b085f41d748",
+      "purpose": "Updates the render GUI switch. Original RenderGUI config key at 0059AF80.",
+      "direct_call_site": "0x00431B48"
+    },
+    {
+      "name": "ParseLegacyConfigFadeObjects_432430",
+      "address": "0x00432430",
+      "size": 66,
+      "sha256": "eff0d4eae28379b55d49f2671415e0c09106a6390337fd3f80fb5dd5cd941e65",
+      "purpose": "Updates the object fading setting. Original FadeObjects config key at 0059AF8C.",
+      "direct_call_site": "0x00431B64"
+    },
+    {
+      "name": "ParseLegacyConfigRenderBubbles_432480",
+      "address": "0x00432480",
+      "size": 66,
+      "sha256": "cc743172b9c1f2b33caf96d7fab951b6790d6e365ae940f038f4aa2ad12113ed",
+      "purpose": "Updates drawing of chat bubbles. Original RenderBubbles config key at 0059AFA4.",
+      "direct_call_site": "0x00431B9C"
+    },
+    {
+      "name": "ParseLegacyConfigSysopPassword_4324D0",
+      "address": "0x004324D0",
+      "size": 78,
+      "sha256": "3f65ea0c8977fe81b48182764773e1ba9b3e14c65f4e3237183d1289494f3f58",
+      "purpose": "Reads the configured administrator password value and passes its wide text to the password setter. Original SysopPassword config key at 0059AFB4.",
+      "direct_call_site": "0x00431BB8"
+    },
+    {
+      "name": "ParseLegacyConfigServerPassword_432520",
+      "address": "0x00432520",
+      "size": 99,
+      "sha256": "0a522a9bf1acb85566d0f137709472bcaefe8aa2d598102a18447e3dc10accad",
+      "purpose": "Stores the configured server password in the bounded wide-character settings field. Original ServerPassword config key at 0059AFC4.",
+      "direct_call_site": "0x00431BD4"
+    },
+    {
+      "name": "ParseLegacyConfigProfiled_432590",
+      "address": "0x00432590",
+      "size": 57,
+      "sha256": "1f93110070c32d6938bab058100b931cb9d8dde1b1fac1e9e5beca7375e20cd3",
+      "purpose": "Reads the flag marking the video hardware profile as already selected. Original Profiled config key at 0059AFD4.",
+      "direct_call_site": "0x00431BF0"
+    },
+    {
+      "name": "ParseLegacyConfigMaxPacketLossPct_4325D0",
+      "address": "0x004325D0",
+      "size": 79,
+      "sha256": "addb3cb685f2aa3a55d464aa2b8dbfe8d725c3587fb90a316532ab07cf283c14",
+      "purpose": "Reads the configured maximum packet loss percentage and updates the associated threshold. Original MaxPacketLossPct config key at 0059AFF0.",
+      "direct_call_site": "0x00431C28"
+    },
+    {
+      "name": "ParseLegacyConfigSanctuaryHelp_432620",
+      "address": "0x00432620",
+      "size": 57,
+      "sha256": "6f5b2bdebc50da7e7257206ce78734e3ec9bdb424b70adf8a9f0da7074794153",
+      "purpose": "Updates the server's sanctuary help setting. Original SanctuaryHelp config key at 0059AFE0.",
+      "direct_call_site": "0x00431C0C"
+    },
+    {
+      "name": "ParseLegacyConfigItemRespawn_432660",
+      "address": "0x00432660",
+      "size": 74,
+      "sha256": "a15651fd6c568d4426cd0a0734964efb45085ceb928cf2b0803fe12dbdac32f4",
+      "purpose": "Sets or clears the item respawn rule. Original ItemRespawn config key at 0059B10C.",
+      "direct_call_site": "0x00431E96"
+    },
+    {
+      "name": "ParseLegacyConfigCamperAlarm_4326B0",
+      "address": "0x004326B0",
+      "size": 77,
+      "sha256": "af90a597c09092c77b391abb001147519b0632b12583faf7326b57efb1ab79cf",
+      "purpose": "Sets or clears the camper alarm rule. Original CamperAlarm config key at 0059B118.",
+      "direct_call_site": "0x00431EBA"
+    },
+    {
+      "name": "ParseLegacyConfigMinKickVotes_432700",
+      "address": "0x00432700",
+      "size": 51,
+      "sha256": "03f0a0cb3c26821cba1210cfc77cd8ce9139d863712c9d3a9aa6a14eabff1313",
+      "purpose": "Updates the required vote count for kicking a player. Original MinKickVotes config key at 0059B124.",
+      "direct_call_site": "0x00431EDE"
+    },
+    {
+      "name": "ParseLegacyConfigResetQuestMinVotes_432740",
+      "address": "0x00432740",
+      "size": 51,
+      "sha256": "7dfe026ab1ab370e2ab477a7c580ed5569c8144afd6aeb3e9450fccf0b9dc3ea",
+      "purpose": "Updates the required vote count for restarting a Quest game. Original ResetQuestMinVotes config key at 0059B134.",
+      "direct_call_site": "0x00431F02"
+    },
+    {
+      "name": "ParseLegacyConfigKickQuestPlayerMinVotes_432780",
+      "address": "0x00432780",
+      "size": 51,
+      "sha256": "64250b669beb69dafa0715985fe975175ab0d58491b7077afb383e2e9b85f2f9",
+      "purpose": "Updates the required vote count for kicking a player in a Quest game. Original KickQuestPlayerMinVotes config key at 0059B148.",
+      "direct_call_site": "0x00431F26"
+    },
+    {
+      "name": "ParseLegacyConfigPlayerSkeletons_4327C0",
+      "address": "0x004327C0",
+      "size": 76,
+      "sha256": "927c78b4ac838093bf30d0b7ca552fa03a373e63fa4de12c75ddf5c00e9cf6ab",
+      "purpose": "Updates whether player skeletons are shown. Original PlayerSkeletons config key at 0059B078.",
+      "direct_call_site": "0x00431D2E"
+    },
+    {
+      "name": "ParseLegacyConfigBroadcastGestures_432810",
+      "address": "0x00432810",
+      "size": 76,
+      "sha256": "dc047d99752c2e32b96e9bc2f32cfa4a49f45359b729ea7f62c05920f4d2f09a",
+      "purpose": "Updates whether player gestures are broadcast. Original BroadcastGestures config key at 0059B088.",
+      "direct_call_site": "0x00431D52"
+    },
+    {
+      "name": "ParseLegacyConfigClosed_432860",
+      "address": "0x00432860",
+      "size": 84,
+      "sha256": "06cf22936dbb0dd65442599a9ce2c32b53d609c3b8941c991e8d4a4eae6e1e85",
+      "purpose": "Updates the closed-game restriction in the published server settings. Original Closed config key at 0059B0B0.",
+      "direct_call_site": "0x00431D9A"
+    },
+    {
+      "name": "ParseLegacyConfigPrivate_4328C0",
+      "address": "0x004328C0",
+      "size": 84,
+      "sha256": "fd06e353e25a756fbdc5a42ddf29d4cc94d01e62ab3cd89a2dce2312849fbd3d",
+      "purpose": "Updates whether the server advertises the game publicly. Original Private config key at 0059B0B8.",
+      "direct_call_site": "0x00431DBE"
+    },
+    {
+      "name": "ParseLegacyConfigRestrictedClasses_432920",
+      "address": "0x00432920",
+      "size": 76,
+      "sha256": "cdef8e914cf477b2c2bc3e728c82ce07819b4ed8aabd8c3873c0936173bb2e7c",
+      "purpose": "Updates the restricted-class setting in the published server settings. Original RestrictedClasses config key at 0059B0DC.",
+      "direct_call_site": "0x00431E2A"
+    },
+    {
+      "name": "ParseLegacyConfigLatencyCompensation_432970",
+      "address": "0x00432970",
+      "size": 90,
+      "sha256": "75ab56cd27f29342821baa6462b52735f9d2842a4c8f73c29882750df1a2f73c",
+      "purpose": "Reads the latency compensation settings from the available value tokens. Original LatencyCompensation config key at 0059B09C.",
+      "direct_call_site": "0x00431D76"
+    },
+    {
+      "name": "ParseLegacyConfigRestrictedPing_4329D0",
+      "address": "0x004329D0",
+      "size": 92,
+      "sha256": "0ad3ad06c81934ff76e1f39572cc0587cbbb2250f2bfe32f516e598b3c4b15e8",
+      "purpose": "Reads the lower and upper ping limits from the available value tokens. Original RestrictedPing config key at 0059B0F0.",
+      "direct_call_site": "0x00431E4E"
+    },
+    {
+      "name": "ParseLegacyConfigLimitMaxRes_432A30",
+      "address": "0x00432A30",
+      "size": 84,
+      "sha256": "f46dedd678e10bcc6cfa7ef06ee6a0a9cf115479ad6ae76da6b0e5648ad593d7",
+      "purpose": "Updates the server setting for limiting the maximum client resolution. Original LimitMaxRes config key at 0059B100.",
+      "direct_call_site": "0x00431E72"
+    },
+    {
+      "name": "ParseLegacyConfigSendMessageOfTheDay_432A90",
+      "address": "0x00432A90",
+      "size": 57,
+      "sha256": "7af5084fd2e42c0726adb11688006d32aab53093ee513ec6466b0ab0e2b408b4",
+      "purpose": "Updates whether the message of the day is sent to joining players. Original SendMessageOfTheDay config key at 0059B004.",
+      "direct_call_site": "0x00431C44"
+    },
+    {
+      "name": "ParseLegacyConfigVersion_432AD0",
+      "address": "0x00432AD0",
+      "size": 45,
+      "sha256": "ed996fe235f0d3214acd3fdcf900813a0f6b741e7d26fc226259d2c827404440",
+      "purpose": "Parses the legacy version number into the destination supplied by the settings reader. Original Version config key at 0059AE68.",
+      "direct_call_site": "0x0043192F"
+    },
+    {
+      "name": "ParseLegacyConfigVideoMode_432B00",
+      "address": "0x00432B00",
+      "size": 193,
+      "sha256": "7115105a9ca0f3471f7a088b0480e80c69e63a0727ef983e7f29bc7b6dc61627",
+      "purpose": "Reads the width, height and color depth and checks the selected video mode. Original VideoMode config key at 0059AE70.",
+      "direct_call_site": "0x0043194B"
+    },
+    {
+      "name": "ParseLegacyConfigVideoSize_432BD0",
+      "address": "0x00432BD0",
+      "size": 45,
+      "sha256": "a27d149c49453a046756b6293eafe7044194632be06d3d6db9a8060c88d0c28f",
+      "purpose": "Reads the game viewport size setting and applies its cut percentage. Original VideoSize config key at 0059AE7C.",
+      "direct_call_site": "0x00431967"
+    },
+    {
+      "name": "ParseLegacyConfigGamma_432C00",
+      "address": "0x00432C00",
+      "size": 44,
+      "sha256": "512632ac4a489df7a52b165910a54280c733af7afc8dc139f69d539e26b1bda5",
+      "purpose": "Reads the numeric gamma setting into the legacy display configuration. Original Gamma config key at 0059AE88.",
+      "direct_call_site": "0x00431983"
+    },
+    {
+      "name": "ParseLegacyConfigMapCycle_432C30",
+      "address": "0x00432C30",
+      "size": 59,
+      "sha256": "e5c3b77c1b6c3320df3364927d850085df54ee0290c8fb8d4f1a21806b34be61",
+      "purpose": "Applies the server map cycling setting. Original MapCycle config key at 0059B03C.",
+      "direct_call_site": "0x00431C8F"
+    },
+    {
       "name": "ApplyLegacyMapCycleIndex_432C70",
       "address": "0x00432C70",
       "size": 57,
@@ -4219,12 +4539,60 @@
       "direct_call_site": "0x00431CE6"
     },
     {
+      "name": "ParseLegacyConfigTimeLimit_432D80",
+      "address": "0x00432D80",
+      "size": 105,
+      "sha256": "3d3267f5877d50ce539dfeda2383a7b52f543b2da2677ea6758de0da3a10c8fe",
+      "purpose": "Reads comma-separated time limits and applies them in the original game-mode order. Original TimeLimit config key at 0059B06C.",
+      "direct_call_site": "0x00431D0A"
+    },
+    {
+      "name": "ParseLegacyConfigInternetUpdateRate_432DF0",
+      "address": "0x00432DF0",
+      "size": 81,
+      "sha256": "2aa6f9e9c0e9222ab7c7baed62d6a56cf533bccc1ed240ec3394cdbe1723eaa3",
+      "purpose": "Applies the configured Internet update rate and refreshes the derived interval. Original InternetUpdateRate config key at 0059B018.",
+      "direct_call_site": "0x00431C5D"
+    },
+    {
       "name": "ParseLegacyConfigServerFilter_432E50",
       "address": "0x00432E50",
       "size": 510,
       "sha256": "8d576a75a3583e7ae255a91e20873d0fc52ba9099fd79e9a4de3c646c221f6cb",
       "purpose": "Reads the stored fields for the selected server browser filter.",
       "direct_call_site": "0x00431CBF"
+    },
+    {
+      "name": "ParseLegacyConfigConnectionType_433050",
+      "address": "0x00433050",
+      "size": 101,
+      "sha256": "b1af7ee421ead487fc42e97cac3bee18ea70c8b87bdc9667994e00f2dfea265c",
+      "purpose": "Reads the configured Internet connection profile. Original ConnectionType config key at 0059B02C.",
+      "direct_call_site": "0x00431C76"
+    },
+    {
+      "name": "ParseLegacyConfigMaxPlayers_4330C0",
+      "address": "0x004330C0",
+      "size": 101,
+      "sha256": "96b31a6ba2e40019cbe2d4a830b0b50c48cd0ae708c9c12fa7ad852435ce82dd",
+      "purpose": "Reads the requested maximum number of players and applies the server limit. Original MaxPlayers config key at 0059B0D0.",
+      "direct_call_site": "0x00431E06"
+    },
+    {
+      "name": "ParseLegacyConfigAudioThreshold_433130",
+      "address": "0x00433130",
+      "size": 93,
+      "sha256": "eff50551202d41428b0f59d57e24e9c3663f844c4f444bc0244455857f18263e",
+      "purpose": "Reads the server audio threshold into the published settings. Original AudioThreshold config key at 0059B0C0.",
+      "direct_call_site": "0x00431DE2"
+    },
+    {
+      "name": "ParseLegacyConfigTrackData_433190",
+      "address": "0x00433190",
+      "size": 69,
+      "sha256": "39645d5792d1f6c9df35884eaee832bd7ae2c887ca36265e2466cca48e127613",
+      "purpose": "Reads the campaign progress value and stores its low byte. Original TrackData config key at 0059AF98.",
+      "direct_call_site": "0x00431B80"
     },
     {
       "name": "ParseLegacyConfigHotkeys_4331E0",
@@ -4241,6 +4609,14 @@
       "sha256": "e0632fa6425a26702663821981f78eb5ea144c1eaf8bf71309134c6fcbc94dda",
       "purpose": "Writes the legacy configuration file through its section writers.",
       "direct_call_site": "0x00431871"
+    },
+    {
+      "name": "WriteLegacyConfigSettings_4332E0",
+      "address": "0x004332E0",
+      "size": 1229,
+      "sha256": "1d62896d6ffa9d4f1cfd4e5085714c1a9d011eb7536077c9164e2d55b0f2283c",
+      "purpose": "Writes the settings section containing display, sound, server, campaign, and connection options.",
+      "direct_call_site": "0x004332AC"
     },
     {
       "name": "FormatLegacyConfigScoreLimits_4337B0",
@@ -59693,6 +60069,13 @@
       "sha256": "590ff87758cac5c1a727e3fd3ed803911b2d728bb5c04ea61ba11bd464dff97f",
       "purpose": "Original map section transfer registration table with 16 named rows, their callback pointers, and the terminating zero row. Original reference at 00426F14.",
       "callback_table_stride": 8
+    },
+    {
+      "name": "legacyConfigKeys_59AE68",
+      "address": "0x0059AE68",
+      "size": 760,
+      "sha256": "db8238e73acc0661fed628847924229bd850ce07d6cfc8f70d1dd6839574904e",
+      "purpose": "Original null-terminated settings keys referenced by the legacy config dispatcher."
     },
     {
       "name": "sceneClockResetIntervalMS_59BEF4",

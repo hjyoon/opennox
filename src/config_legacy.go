@@ -259,8 +259,8 @@ func writeLegacyConfig_433290(path string) error {
 	}
 	configLog.Printf("writing legacy: %q", path)
 	cfile := &cfg.File{Sections: make([]cfg.Section, 2)}
-	writeConfigLegacyMain(&cfile.Sections[0])
-	writeConfigHotkeys(&cfile.Sections[1])
+	writeLegacyConfigSettings_4332E0(&cfile.Sections[0])
+	writeLegacyConfigBindings_42CDF0(&cfile.Sections[1])
 	f, err := ifs.Create(path)
 	if err != nil {
 		return err
@@ -269,7 +269,7 @@ func writeLegacyConfig_433290(path string) error {
 	return legacyConfigFormat.Write(f, cfile)
 }
 
-func writeConfigLegacyMain(sect *cfg.Section) {
+func writeLegacyConfigSettings_4332E0(sect *cfg.Section) {
 	settings := getServerSettings()
 	if _, ok := sect.Get("Version"); !ok {
 		sect.Set("Version", "65540")

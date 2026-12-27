@@ -251,7 +251,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	bindings := func() cfg.Section {
 		var sect cfg.Section
-		writeConfigHotkeys(&sect)
+		writeLegacyConfigBindings_42CDF0(&sect)
 		return sect
 	}
 	checkKey := func(sect cfg.Section, key, want string) {
@@ -594,7 +594,7 @@ RestrictedPing = 258 1027
 			settings.LatencyCompensationDelay, settings.RestrictedPingMin, settings.RestrictedPingMax)
 	}
 	var saved cfg.Section
-	writeConfigLegacyMain(&saved)
+	writeLegacyConfigSettings_4332E0(&saved)
 	if delay, _ := saved.Get("LatencyCompensation"); delay != "3 258" {
 		t.Fatalf("saved LatencyCompensation = %q", delay)
 	}
@@ -639,7 +639,7 @@ RestrictedPing = 258 1027
 			t.Errorf("after %q, campaign flags = %d, want %d, and Gamma = %d, want 46", tc.entry, flags, tc.flags, legacyGamma)
 		}
 		var savedCampaign cfg.Section
-		writeConfigLegacyMain(&savedCampaign)
+		writeLegacyConfigSettings_4332E0(&savedCampaign)
 		if got, _ := savedCampaign.Get("TrackData"); got != strconv.Itoa(int(tc.flags)) {
 			t.Errorf("after %q, saved TrackData = %q, want %d", tc.entry, got, tc.flags)
 		}
@@ -683,7 +683,7 @@ TimeLimit = 17,257
 		t.Fatalf("time limit deadline delta = %d ms, want 1 minute", deadline-start)
 	}
 	var saved cfg.Section
-	writeConfigLegacyMain(&saved)
+	writeLegacyConfigSettings_4332E0(&saved)
 	for key, want := range map[string]string{
 		"LessonLimit": "45,50,25,30,35", "TimeLimit": "17,1,12,13,14", "MapCycle": "1",
 		"DeathmatchMapCycleIndex": "1", "HighlanderMapCycleIndex": "2", "CaptureMapCycleIndex": "3",
@@ -711,7 +711,7 @@ Gamma = 8
 		t.Fatal(err)
 	}
 	saved = nil
-	writeConfigLegacyMain(&saved)
+	writeLegacyConfigSettings_4332E0(&saved)
 	for key, want := range map[string]string{
 		"LessonLimit": "55,0,17,1,999", "TimeLimit": "55,0,17,1,254", "MapCycle": "0", "Gamma": "8",
 		"DeathmatchMapCycleIndex": "-1", "HighlanderMapCycleIndex": "0", "CaptureMapCycleIndex": "3",
@@ -740,7 +740,7 @@ func testLegacyConfigRendering(t *testing.T, c *Client) {
 	checkSaved := func(key, want string) {
 		t.Helper()
 		var settings cfg.Section
-		writeConfigLegacyMain(&settings)
+		writeLegacyConfigSettings_4332E0(&settings)
 		if got, ok := settings.Get(key); !ok || got != want {
 			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
 		}
@@ -811,7 +811,7 @@ func testLegacyConfigLobby(t *testing.T) {
 	checkSaved := func(key, want string) {
 		t.Helper()
 		var settings cfg.Section
-		writeConfigLegacyMain(&settings)
+		writeLegacyConfigSettings_4332E0(&settings)
 		if got, ok := settings.Get(key); !ok || got != want {
 			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
 		}
@@ -895,7 +895,7 @@ func testLegacyConfigServerScalars(t *testing.T) {
 	checkSaved := func(expected map[string]string) {
 		t.Helper()
 		var saved cfg.Section
-		writeConfigLegacyMain(&saved)
+		writeLegacyConfigSettings_4332E0(&saved)
 		for key, want := range expected {
 			if got, ok := saved.Get(key); !ok || got != want {
 				t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
@@ -960,7 +960,7 @@ func testLegacyConfigServerNames(t *testing.T) {
 	checkSaved := func(key, want string) {
 		t.Helper()
 		var saved cfg.Section
-		writeConfigLegacyMain(&saved)
+		writeLegacyConfigSettings_4332E0(&saved)
 		if got, ok := saved.Get(key); !ok || got != want {
 			t.Errorf("saved %s = %q (present=%t), want %q", key, got, ok, want)
 		}

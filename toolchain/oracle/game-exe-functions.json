@@ -13250,6 +13250,182 @@
       "direct_call_site": "0x0043E778"
     },
     {
+      "name": "ShopWindowActive_478030",
+      "address": "0x00478030",
+      "size": 6,
+      "sha256": "a807cee4c10f98c204508294829d51ebd1a19a607ff5d0cd2addda2b5cfbb7b0",
+      "purpose": "Read whether the client's shop interaction is active.",
+      "direct_call_site": "0x0042E7CB"
+    },
+    {
+      "name": "RequestShopClose_478040",
+      "address": "0x00478040",
+      "size": 57,
+      "sha256": "9761d164a13720ab5b40b0f928ce5276f49ca73495e5c61b3ccba894a79fd1b9",
+      "purpose": "Send the shop close request and clear the inventory shop mode if a shop interaction is active.",
+      "direct_call_site": "0x0049B874"
+    },
+    {
+      "name": "ConfirmSingleShopPurchase_478880",
+      "address": "0x00478880",
+      "size": 103,
+      "sha256": "f0a008a405c460fe2f0e9f51a3610cef10e1eb3dbea51713318621ab0a0792f9",
+      "purpose": "Check inventory capacity for one item and send its purchase request or display the carrying-capacity error.",
+      "direct_call_site": "0x00478867"
+    },
+    {
+      "name": "ConfirmBulkShopPurchase_4788F0",
+      "address": "0x004788F0",
+      "size": 120,
+      "sha256": "0cc5e2e7ce496d4f820cf0287cebc11df8b948be3148ec78661538bc27400c57",
+      "purpose": "Check inventory capacity for the requested quantity and send the bulk purchase request or display the carrying-capacity error.",
+      "direct_call_site": "0x00478876"
+    },
+    {
+      "name": "DestroyClientShopWindow_478F80",
+      "address": "0x00478F80",
+      "size": 72,
+      "sha256": "b7917deceee73e4f738ca1914694936b89ef1e0032416f575e5b935c7fe52d40",
+      "purpose": "Clear the shop stock and pending dialog, destroy its window, and reset its stored pointers and state.",
+      "direct_call_site": "0x0047386D"
+    },
+    {
+      "name": "LoadShopMerchantPortrait_4790F0",
+      "address": "0x004790F0",
+      "size": 400,
+      "sha256": "599f7e888a7523f2b041df13da27e2750e7ecfdbbfffcb1f5a993f0f3b674cb2",
+      "purpose": "Resolve the merchant's type and load the corresponding portrait for the shop window.",
+      "direct_call_site": "0x004790A6"
+    },
+    {
+      "name": "CloseClientShopWindow_479280",
+      "address": "0x00479280",
+      "size": 117,
+      "sha256": "27b4fc5e22b7c69037089b7136f751237e96a02ee3b7054e957db770b19ce6f9",
+      "purpose": "Clear the active shop interaction, stock and dialog state, hide the window, and restore the inventory and cursor.",
+      "direct_call_site": "0x00467E27"
+    },
+    {
+      "name": "ShowShopInsufficientGoldDialog_479520",
+      "address": "0x00479520",
+      "size": 109,
+      "sha256": "7eab9822326223f079c4bf88628d2f7ce2f4e81dc9f28d052a96785cf48a8bc8",
+      "purpose": "Format the localized insufficient-gold message for the requested amount and present its dialog and effect.",
+      "direct_call_site": "0x00478841"
+    },
+    {
+      "name": "ShopInteractionMode_479590",
+      "address": "0x00479590",
+      "size": 6,
+      "sha256": "f7936d5978ca13d543e0048ee361c0ace06422b5cf23f11cd7fc2670e0115d2c",
+      "purpose": "Read the mode of the current shop interaction.",
+      "direct_call_site": "0x00464F80"
+    },
+    {
+      "name": "SetShopInteractionMode_4795A0",
+      "address": "0x004795A0",
+      "size": 49,
+      "sha256": "297667347175d2274c9150a9c1671818eb34b540cf3f7f149c64fc243c3ffc5f",
+      "purpose": "Change the shop interaction mode and clear inventory shop controls on the applicable transition.",
+      "direct_call_site": "0x0049B83E"
+    },
+    {
+      "name": "ConfirmSingleShopSale_4796D0",
+      "address": "0x004796D0",
+      "size": 41,
+      "sha256": "705638c0efb69834c91b2639f3f9134454a74616d70472c3382d977f11c0c6aa",
+      "purpose": "Queue the shop sale request containing the selected item's network code.",
+      "direct_call_site": "0x004796AC"
+    },
+    {
+      "name": "ConfirmBulkShopSale_479700",
+      "address": "0x00479700",
+      "size": 51,
+      "sha256": "2c1665e1c0a69c222c522cb4b536fb11c749f8608f87cc44e85a49f20139e9bc",
+      "purpose": "Queue the shop sale request containing the item type and selected quantity.",
+      "direct_call_site": "0x004796BB"
+    },
+    {
+      "name": "ConfirmShopItemRepair_479840",
+      "address": "0x00479840",
+      "size": 41,
+      "sha256": "cfb0d6bcc0722b1e307b3dc1b74081f12b97fb8adbc8621a0f5ca72eb92665e7",
+      "purpose": "Queue the shop repair request containing the selected item's network code.",
+      "direct_call_site": "0x00479825"
+    },
+    {
+      "name": "ShopStockModeActive_479870",
+      "address": "0x00479870",
+      "size": 15,
+      "sha256": "5e85cf0c54aaa2d473b6ce09bd41c6984c013a349417d5e20efb96e46f48f4dd",
+      "purpose": "Test whether the shop is showing its stock interaction mode.",
+      "direct_call_site": "0x004628B6"
+    },
+    {
+      "name": "PointInShopStockGrid_479880",
+      "address": "0x00479880",
+      "size": 19,
+      "sha256": "ffe9b47c6b1f3b1a79dc7ab9d2c11604d56e380b2da28812d7874f60263e4042",
+      "purpose": "Test whether the supplied point is in the shop stock rectangle.",
+      "direct_call_site": "0x004628C4"
+    },
+    {
+      "name": "SendNPCDialogCloseChoice_479950",
+      "address": "0x00479950",
+      "size": 70,
+      "sha256": "ada1b9ca5be0fcadba4ac0c930c7e663a6eba45e5bf257289efc126891123a2c",
+      "purpose": "Send the NPC dialogue response for closing a visible dialogue window.",
+      "direct_call_site": "0x0049B881"
+    },
+    {
+      "name": "CreateNPCDialogWindow_4799A0",
+      "address": "0x004799A0",
+      "size": 348,
+      "sha256": "2a7d07c4ad72700afd2ddb2b3bf6d35032fc6bd2bde0964f1a8b3f32729c9a66",
+      "purpose": "Load the NPC dialogue window, configure its controls and drawing callbacks, and start it hidden.",
+      "direct_call_site": "0x00473741"
+    },
+    {
+      "name": "DestroyNPCDialogWindow_479D10",
+      "address": "0x00479D10",
+      "size": 27,
+      "sha256": "b90efe15f348a0fd837b8c29e76d8f42d62eed0e395ed59a3718f9bf061f4034",
+      "purpose": "Destroy the NPC dialogue window and clear its stored pointer and active state.",
+      "direct_call_site": "0x00473872"
+    },
+    {
+      "name": "NPCDialogWindowActive_47A260",
+      "address": "0x0047A260",
+      "size": 6,
+      "sha256": "518855a8fa0b22b9d99d95761fc379b8eff1b409e26b39bb1c2cced4ff1361a7",
+      "purpose": "Read the active conversation window flag.",
+      "direct_call_site": "0x0045D526"
+    },
+    {
+      "name": "ResetSpriteRenderParameters_47D200",
+      "address": "0x0047D200",
+      "size": 163,
+      "sha256": "d9cbdf7becb0eae1774b1d80a526f5767fa3d17f58a395e1e92ffcc5d717af45",
+      "purpose": "Choose the sprite raster routine for the current pixel mode and reset the sprite drawing state.",
+      "direct_call_site": "0x004449F6"
+    },
+    {
+      "name": "SetHorizontalSpriteClip_47D380",
+      "address": "0x0047D380",
+      "size": 110,
+      "sha256": "a3e9d955c54c8dbb19bd335eba439db8d02949a40b32be5663c525711d3a53e2",
+      "purpose": "Set the horizontal sprite clipping bounds and prepare the clipping flag for subsequent drawing.",
+      "direct_call_site": "0x00474380"
+    },
+    {
+      "name": "ReadSpriteImageMetadata_47D5C0",
+      "address": "0x0047D5C0",
+      "size": 120,
+      "sha256": "5f64cffc3b8c12cb138c5b4a76847a38a61b2a9e63937e15053cdc12d76e0f3e",
+      "purpose": "Read sprite dimensions and offsets and apply the installed image metadata callback when present.",
+      "direct_call_site": "0x004956C5"
+    },
+    {
       "name": "InitializeWindowsJoystickInput_47D660",
       "address": "0x0047D660",
       "size": 320,
@@ -13280,6 +13456,550 @@
       "sha256": "202abc6583d14455c8f8095a37f9422072afd92db44b7a5e74ed9d538b0851d7",
       "purpose": "Unacquire the keyboard device and release the DirectInput interface.",
       "direct_call_site": "0x00430210"
+    },
+    {
+      "name": "InitializeRGB565PixelConversion_47FEF0",
+      "address": "0x0047FEF0",
+      "size": 506,
+      "sha256": "634916b857202973e348a63f795cb72ad1af2bd10ca48b361a65758be0c2a587",
+      "purpose": "Initialize the RGB565 component tables and install the conversion and raster callbacks for this pixel format.",
+      "direct_call_site": "0x0047FE82"
+    },
+    {
+      "name": "SetDrawableLightRGB_484BE0",
+      "address": "0x00484BE0",
+      "size": 32,
+      "sha256": "c16162fe99b2cf3d99c8dad3816a80bcc25e0cd318f04a7c7ae128029cfae12e",
+      "purpose": "Store the light color channels and select the RGB light representation in the drawable record.",
+      "direct_call_site": "0x0045A86A"
+    },
+    {
+      "name": "ComputeLegacyLightRadius_484C60",
+      "address": "0x00484C60",
+      "size": 122,
+      "sha256": "730065e3b96da241f6ed2bae2f5eabce86649cbb3fefe80371775456fda0cbda",
+      "purpose": "Compute the legacy drawable light radius from the supplied intensity using the original scale and truncation.",
+      "direct_call_site": "0x00484D0A"
+    },
+    {
+      "name": "NormalizeLegacyMapLightIntensity_484CE0",
+      "address": "0x00484CE0",
+      "size": 55,
+      "sha256": "9655ea26411f810a1ece0ed3d91793ed831cacc76fcbef6cdd051a67c315f836",
+      "purpose": "Recalculate the drawable's radius from its stored legacy intensity and apply the original limiting rules.",
+      "direct_call_site": "0x004ACB1B"
+    },
+    {
+      "name": "EncodeDrawableLightIntensity_484D70",
+      "address": "0x00484D70",
+      "size": 79,
+      "sha256": "3060de020066903d39574db35b34bf4b26572095159a7fd0bb62cc54769f4a73",
+      "purpose": "Convert the requested light intensity to the drawable's fixed-point field and update its radius.",
+      "direct_call_site": "0x0044D23F"
+    },
+    {
+      "name": "RasterizeLightTriangleEdge_484DC0",
+      "address": "0x00484DC0",
+      "size": 157,
+      "sha256": "de136ef81db3a8cd89d4a09dfeed277ce8ff0ccbf27d021d54257a7a97e10bee",
+      "purpose": "Step along the edge in fixed-point coordinates and write the covered light-grid column for each scanline.",
+      "direct_call_site": "0x00469704"
+    },
+    {
+      "name": "InitializeVideoPixelBuffers_486090",
+      "address": "0x00486090",
+      "size": 124,
+      "sha256": "d4b5714c19199fec2d33799b210e5dc222ce1291b60524cb11df38a04a2c8a05",
+      "purpose": "Initialize pixel storage and row pointers for the current render target and attempt the optional wrapped-surface setup.",
+      "direct_call_site": "0x00444A00"
+    },
+    {
+      "name": "FreeVideoPixelBuffers_486110",
+      "address": "0x00486110",
+      "size": 110,
+      "sha256": "2551ea56d1144ad8f8f25ae062dc861bb2ae3e07714f281db7c4818265e552b2",
+      "purpose": "Release buffers and row tables owned by the video raster and clear the published storage pointers.",
+      "direct_call_site": "0x00444C67"
+    },
+    {
+      "name": "AllocateVideoPixelStorage_4861D0",
+      "address": "0x004861D0",
+      "size": 91,
+      "sha256": "449428b19ab81803875e703829b30bba46ad3f3ba3125f487863d0f5b169a5e6",
+      "purpose": "Allocate primary and optional secondary pixel data for the current target unless existing storage is in use.",
+      "direct_call_site": "0x00486090"
+    },
+    {
+      "name": "BuildVideoPixelRowPointers_486230",
+      "address": "0x00486230",
+      "size": 167,
+      "sha256": "23c979304b78b69fbf14eb4ca1570caf73f994f08d90011a40217945226b0964",
+      "purpose": "Allocate the row pointer tables and point each row to its offset in the underlying pixel buffers.",
+      "direct_call_site": "0x0048609A"
+    },
+    {
+      "name": "InitializeAudioInterpolationTimer_4862E0",
+      "address": "0x004862E0",
+      "size": 62,
+      "sha256": "6bd23a6bce96d5db2bfbff58eb4b927d3254e23314f25631738fecc8db1be19c",
+      "purpose": "Initialize the timer from the current clock, configure its default step, and apply its first raw target.",
+      "direct_call_site": "0x00451963"
+    },
+    {
+      "name": "SetRawAudioTimerTarget_486320",
+      "address": "0x00486320",
+      "size": 22,
+      "sha256": "050912477454a7a920c712aa9b3740286511657557c930ecb92f7674fd2d40c2",
+      "purpose": "Select raw assignment mode and store the fixed-point target value.",
+      "direct_call_site": "0x0045287E"
+    },
+    {
+      "name": "SetInterpolatedAudioTimerTarget_486350",
+      "address": "0x00486350",
+      "size": 45,
+      "sha256": "8de9903a613053cf6d4ab7720cdb4a17c54f364bbfec3fae897d389e56ff1a7f",
+      "purpose": "Switch to interpolation and store the new target, starting from a fresh tick when the previous target was reached.",
+      "direct_call_site": "0x00451B19"
+    },
+    {
+      "name": "SetAudioTimerInterpolationParams_486380",
+      "address": "0x00486380",
+      "size": 35,
+      "sha256": "f149f1002e9fc49f90c3dd9c04acbdeec887895901f715e06eade067d15ea185",
+      "purpose": "Calculate the step with the low elapsed-limit word and store both elapsed-limit words in the timer.",
+      "direct_call_site": "0x0043D924"
+    },
+    {
+      "name": "UpdateAudioInterpolationTimer_4863B0",
+      "address": "0x004863B0",
+      "size": 231,
+      "sha256": "740814ff99a3e5d6d88f141f96392a1076bdb78be1a2e93dd47f6ff6baac5e93",
+      "purpose": "Advance the timer using the elapsed clock and fixed-point step, or apply the target immediately in raw mode.",
+      "direct_call_site": "0x00452EFE"
+    },
+    {
+      "name": "InitializeAudioTimerGroup_4864A0",
+      "address": "0x004864A0",
+      "size": 115,
+      "sha256": "d8c97ebf098707a143eafe1ca91a5000cbfd30199149654f20cbd1a05333873f",
+      "purpose": "Initialize the three timer records for gain, rate, and panning and apply their default interpolation settings.",
+      "direct_call_site": "0x0043D90F"
+    },
+    {
+      "name": "UpdateAudioTimerGroup_486520",
+      "address": "0x00486520",
+      "size": 34,
+      "sha256": "ad13ec87adce5b062de321c3056ede9fc501e13610e85635281f50c702f35cc5",
+      "purpose": "Advance the gain, rate, and panning timers.",
+      "direct_call_site": "0x0043D2F3"
+    },
+    {
+      "name": "AudioTimerGroupHasUpdates_486550",
+      "address": "0x00486550",
+      "size": 29,
+      "sha256": "487f95d77962129b79a42d991ee262134729e8db709fbf5fc34bef1c4d2abc66",
+      "purpose": "Test the updated bit in any of the three timers in the group.",
+      "direct_call_site": "0x004874A6"
+    },
+    {
+      "name": "MixAudioTimerGroups_486570",
+      "address": "0x00486570",
+      "size": 161,
+      "sha256": "f8e8c52cad96904eaa071c9a8f44d43336e672e59b9181a44bafe556b39da48c",
+      "purpose": "Combine gain and playback rate and mix the panning values within the original range.",
+      "direct_call_site": "0x004BD85F"
+    },
+    {
+      "name": "ClearAudioTimerGroupUpdates_486620",
+      "address": "0x00486620",
+      "size": 32,
+      "sha256": "632d9b53a3cfffaba2eaa9bbff4abc97842d6b7b230de37da14cb225b3e6b2e1",
+      "purpose": "Clear the updated bit in each of the three timer records.",
+      "direct_call_site": "0x004BD865"
+    },
+    {
+      "name": "SetConfiguredAudioVolume_486670",
+      "address": "0x00486670",
+      "size": 47,
+      "sha256": "42c94fbe44185f40f83adf285eefd027d57e49cd08ab4bb37a9628ca822fcc4a",
+      "purpose": "Store the configured volume in the selected audio channel's settings word.",
+      "direct_call_site": "0x004318A4"
+    },
+    {
+      "name": "ConfiguredAudioVolume_4866A0",
+      "address": "0x004866A0",
+      "size": 39,
+      "sha256": "751788dd3a906c59915658a3d22860281f650cc9d071a94fefa3caa172055e95",
+      "purpose": "Read the configured volume for an audio channel or the default for an unknown channel.",
+      "direct_call_site": "0x00431137"
+    },
+    {
+      "name": "AudioBankIndexEntryPointer_4866D0",
+      "address": "0x004866D0",
+      "size": 17,
+      "sha256": "48abf11b2b98121da2bb3b03a52ab8f705e3fcc21e7abc1722d722d5c70e74d5",
+      "purpose": "Return the address of the packed audio bank index entry for the supplied index.",
+      "direct_call_site": "0x00486AAA"
+    },
+    {
+      "name": "OpenAudioSampleBank_4866F0",
+      "address": "0x004866F0",
+      "size": 715,
+      "sha256": "37c05c315d44df38e7f767853bd0545cb703dca63f5639363fb5aee524743082",
+      "purpose": "Open the index and packed sample files, sort their lookup entries, and initialize the optional local overrides.",
+      "direct_call_site": "0x004310DD"
+    },
+    {
+      "name": "ReadAudioBankPlaybackFormat_486AA0",
+      "address": "0x00486AA0",
+      "size": 99,
+      "sha256": "8e4dd23416b8ee909a7eedc7523c90a4d9f8f9cac6dc72e6f4b6e571aacfb73b",
+      "purpose": "Populate a playback format record from the selected audio bank entry's format, sample rate, and channels.",
+      "direct_call_site": "0x004BD5C0"
+    },
+    {
+      "name": "SelectAudioBankSampleRead_486B60",
+      "address": "0x00486B60",
+      "size": 586,
+      "sha256": "71b9cd16fcf0114ab12acf7a4535083e2c9c3822ebbed6f1ac0a25453c3f5428",
+      "purpose": "Select a sample payload in the packed bank or the matching local WAV override and initialize the remaining byte count.",
+      "direct_call_site": "0x004BD4AA"
+    },
+    {
+      "name": "ReadAudioBankSampleBytes_486DB0",
+      "address": "0x00486DB0",
+      "size": 78,
+      "sha256": "1dd1b36d71d2eb932031e73aa98c63bda107d9e2ef9e129f424da28279df7d68",
+      "purpose": "Read at most the remaining selected sample bytes and subtract the number read from the remaining count.",
+      "direct_call_site": "0x004BD59D"
+    },
+    {
+      "name": "CloseAudioBankSampleRead_486E00",
+      "address": "0x00486E00",
+      "size": 46,
+      "sha256": "db453cd47acfc433955450602f8e29a87a5589aa0b26472ebb3727be4436c3f8",
+      "purpose": "Clear the selected sample file and close any separately opened override.",
+      "direct_call_site": "0x00486B8A"
+    },
+    {
+      "name": "LinkAudioVoiceToContext_486E30",
+      "address": "0x00486E30",
+      "size": 86,
+      "sha256": "50b818779f1a96a07941adf2a54c587c0ebe2a12fcc9793fd4c431008fc0b383",
+      "purpose": "Insert the voice in its audio context's list and update the voice ownership and count.",
+      "direct_call_site": "0x0048777C"
+    },
+    {
+      "name": "UnlinkAudioVoiceFromContext_486E90",
+      "address": "0x00486E90",
+      "size": 83,
+      "sha256": "d5850dc6753d83598b5bde01790ee9e4a22b0653d79a33b0a71551486efa2236",
+      "purpose": "Remove the voice from its audio context's list and update the voice count and ownership state.",
+      "direct_call_site": "0x004BDA6C"
+    },
+    {
+      "name": "ServiceAudioRuntime_486EF0",
+      "address": "0x00486EF0",
+      "size": 58,
+      "sha256": "5aa9a5926d7790d00f77bef5c5f22f931bed09cf5b5155bffd196a6836a925a1",
+      "purpose": "Walk the initialized audio runtime's context list and invoke the service callback for each context.",
+      "direct_call_site": "0x0043E9D0"
+    },
+    {
+      "name": "InitializeAudioRuntime_486F30",
+      "address": "0x00486F30",
+      "size": 74,
+      "sha256": "77c6355eb3f0b72979d104db8d564c7da0372abc1b092aaf3877b136bfa3338e",
+      "purpose": "Initialize audio runtime lists and the default audio timer group and mark the service ready.",
+      "direct_call_site": "0x004310B8"
+    },
+    {
+      "name": "RegisterAudioDevice_486FA0",
+      "address": "0x00486FA0",
+      "size": 63,
+      "sha256": "ccea759e45cd22eac70a17bb7390d1cd5958473b905d56e6b23d2de2b962846c",
+      "purpose": "Create a device record through the supplied device class and link it into the runtime device list.",
+      "direct_call_site": "0x004311F9"
+    },
+    {
+      "name": "CreateAudioDevice_486FE0",
+      "address": "0x00486FE0",
+      "size": 76,
+      "sha256": "f07ae6118e4cbf2c76b82f995258eb35eaa0aa8daf1ba7579dcce927bcbbf599",
+      "purpose": "Allocate a device record, initialize it, and invoke the class callback, freeing the record on failure.",
+      "direct_call_site": "0x00486FA7"
+    },
+    {
+      "name": "FreeAudioDevice_487030",
+      "address": "0x00487030",
+      "size": 30,
+      "sha256": "034937b25e9b84a7a165d6d39aed57b483e5e894bce742f172697acab28e61a3",
+      "purpose": "Invoke the device shutdown callback and release the device record.",
+      "direct_call_site": "0x0048701A"
+    },
+    {
+      "name": "LinkAudioDevice_487050",
+      "address": "0x00487050",
+      "size": 21,
+      "sha256": "f9f5a65a765b4387cf87362640989e548e697efcf65cefec6445713442df8e37",
+      "purpose": "Insert the device record into the audio runtime's device list.",
+      "direct_call_site": "0x00486FC1"
+    },
+    {
+      "name": "DestroyAudioDevice_487070",
+      "address": "0x00487070",
+      "size": 32,
+      "sha256": "ecf7a621ca9fd54cc87cf4dd12e810511973b4aaa78df00afd782a6abed0ec7e",
+      "purpose": "Unlink an audio device and free its record and resources.",
+      "direct_call_site": "0x004870C3"
+    },
+    {
+      "name": "UnlinkAudioDevice_487090",
+      "address": "0x00487090",
+      "size": 12,
+      "sha256": "abb1b4f1d2137a7c68881660c8db26ef17f9a0e6473121e32a2e5d1bf880417c",
+      "purpose": "Remove the device node from the runtime's audio device list.",
+      "direct_call_site": "0x00487076"
+    },
+    {
+      "name": "DestroyAllAudioDevices_4870A0",
+      "address": "0x004870A0",
+      "size": 53,
+      "sha256": "ae4de71f3012f8a558d4b18ad5dad29d6700b372fdea279e4b8ca06d474a404c",
+      "purpose": "Walk the device list and destroy each registered audio device.",
+      "direct_call_site": "0x00486F8E"
+    },
+    {
+      "name": "FirstAudioDevice_4870E0",
+      "address": "0x004870E0",
+      "size": 21,
+      "sha256": "5e9364e390d40361f46c7695fe711aa3f7051a861b3d892fcdaeca20f835283f",
+      "purpose": "Initialize an iterator cursor with the first registered audio device when present.",
+      "direct_call_site": "0x004870A7"
+    },
+    {
+      "name": "NextAudioDevice_487100",
+      "address": "0x00487100",
+      "size": 26,
+      "sha256": "9d18c4f76fe5295d941f8ecf9e8a3fa15e4fff8cd71767267e03b51c90d52d7e",
+      "purpose": "Advance the iterator cursor to the next audio device node.",
+      "direct_call_site": "0x004870BB"
+    },
+    {
+      "name": "AcquireAudioContext_487150",
+      "address": "0x00487150",
+      "size": 108,
+      "sha256": "4203244cfa2d7ea46b336b3ae95698e0fbbcbe2317466dcebe19bd83dc34edc5",
+      "purpose": "Find the requested device slot, create and link its context if absent, and increment the acquisition count.",
+      "direct_call_site": "0x0043123E"
+    },
+    {
+      "name": "CreateAudioDeviceContext_4871C0",
+      "address": "0x004871C0",
+      "size": 241,
+      "sha256": "9d0627ac0447b5dc608eb30bb002b5d3542012f27b5c3044935f7fc71936b859",
+      "purpose": "Allocate the context, initialize its voice and timer state, and invoke the owning device's creation callback.",
+      "direct_call_site": "0x0048718C"
+    },
+    {
+      "name": "FreeAudioDeviceContext_4872C0",
+      "address": "0x004872C0",
+      "size": 69,
+      "sha256": "ba5d2ffd803812d117ee84db5a5bf1e083ecec7412ffa8aa9b0761f91bacf039",
+      "purpose": "Destroy the context's voices, release the device resources, and free the context record.",
+      "direct_call_site": "0x0048729B"
+    },
+    {
+      "name": "LinkAudioContext_487310",
+      "address": "0x00487310",
+      "size": 65,
+      "sha256": "d4a835ce8ad53cd00fcde3cc6914dd1622777cde7d5331de1b67e5eff3ce6cab",
+      "purpose": "Insert the audio context into the runtime's context list within its list-edit scope.",
+      "direct_call_site": "0x004871A7"
+    },
+    {
+      "name": "ResolveAudioContextSlot_487360",
+      "address": "0x00487360",
+      "size": 81,
+      "sha256": "e745571191c6adf8eaf0543aff1afca9ba88fd454bc9bff7d2f57296c34e65cf",
+      "purpose": "Map the global context index onto a device and device-local slot.",
+      "direct_call_site": "0x00487169"
+    },
+    {
+      "name": "SetAudioContextPlaybackFormat_487590",
+      "address": "0x00487590",
+      "size": 23,
+      "sha256": "450fde2bdba14a4d6fb322861083286d3fba145e75c960382d64b8c8b0829365",
+      "purpose": "Copy the seven playback format words into the audio context record.",
+      "direct_call_site": "0x00487283"
+    },
+    {
+      "name": "FirstAudioContext_4875B0",
+      "address": "0x004875B0",
+      "size": 24,
+      "sha256": "fd645d815ac57568c0ec916fe71bb53e9da9a46c863d5445637d312987c57213",
+      "purpose": "Initialize an iterator cursor with the first runtime audio context when present.",
+      "direct_call_site": "0x00487603"
+    },
+    {
+      "name": "NextAudioContext_4875D0",
+      "address": "0x004875D0",
+      "size": 26,
+      "sha256": "17bb6d1c8f7e19af99e86fe148322d91fc4780dd6e3751039685ca04e302fc3c",
+      "purpose": "Advance the iterator cursor to the next audio context.",
+      "direct_call_site": "0x00487617"
+    },
+    {
+      "name": "DestroyAllAudioContexts_4875F0",
+      "address": "0x004875F0",
+      "size": 95,
+      "sha256": "584f7f2ce8765a77d4cdd6b2fcabbe96b765e314b4984448cebafd1ec9049a5f",
+      "purpose": "Walk the audio context list, destroying each context within the runtime list-edit scope.",
+      "direct_call_site": "0x00486F89"
+    },
+    {
+      "name": "DestroyAudioContext_487680",
+      "address": "0x00487680",
+      "size": 22,
+      "sha256": "a42aaae5258dc9bad513c2a884d1abe8b7548c361afe949e4165f7cd672bd098",
+      "purpose": "Unlink the audio context and release its device resources and record.",
+      "direct_call_site": "0x0043127A"
+    },
+    {
+      "name": "UnlinkAudioContext_4876A0",
+      "address": "0x004876A0",
+      "size": 55,
+      "sha256": "9e402c27aba80573495a9adda6555f82a365f4a8ae8afb546409e7c53b89b157",
+      "purpose": "Remove the audio context node and finish the pending edit of the context list.",
+      "direct_call_site": "0x00487686"
+    },
+    {
+      "name": "CreateAudioContextVoice_487750",
+      "address": "0x00487750",
+      "size": 57,
+      "sha256": "c420874a7b534b8ef0d8ee8b7af17a7fb2b1bf1915f0ff9d2119bad02b14f84b",
+      "purpose": "Allocate a voice if its context has capacity and link the voice to that context.",
+      "direct_call_site": "0x0048779A"
+    },
+    {
+      "name": "AllocateAudioContextVoices_487790",
+      "address": "0x00487790",
+      "size": 49,
+      "sha256": "ecb87f1755810a499cf0bdc5b891955d489cf4333ff805b111088aa0089fe2b7",
+      "purpose": "Create the requested batch of context voices until the requested count is reached or the allocator stops.",
+      "direct_call_site": "0x00431252"
+    },
+    {
+      "name": "FirstAudioContextVoice_4877D0",
+      "address": "0x004877D0",
+      "size": 25,
+      "sha256": "1c0efa1959544fe9e30cb8ef14d76c5e8dd36c1f171140d336094c494e26da1d",
+      "purpose": "Initialize a cursor with the first voice in the audio context's list.",
+      "direct_call_site": "0x00487843"
+    },
+    {
+      "name": "NextAudioContextVoice_4877F0",
+      "address": "0x004877F0",
+      "size": 26,
+      "sha256": "9b1df1bc71e59a95a63547322cdb874d8f3dbbbaf3d85462ef3f8167ec78650a",
+      "purpose": "Advance the iterator cursor to the next voice in the audio context.",
+      "direct_call_site": "0x004878AC"
+    },
+    {
+      "name": "SelectAvailableAudioVoice_487810",
+      "address": "0x00487810",
+      "size": 198,
+      "sha256": "2a194bfe54c9106b11ebd2a4583723786aea055c9e95c34893dab68ee17db0ec",
+      "purpose": "Walk the context voices for the requested kind and select a reusable voice according to the original voice ordering.",
+      "direct_call_site": "0x00452820"
+    },
+    {
+      "name": "DestroyAudioContextVoicesByKind_487910",
+      "address": "0x00487910",
+      "size": 81,
+      "sha256": "2fbed10f589387704b037300b8edf47d67f1a414a296653ed12a4ad68dc56987",
+      "purpose": "Destroy all context voices of the supplied kind or all voices for the wildcard kind.",
+      "direct_call_site": "0x004872C8"
+    },
+    {
+      "name": "StopAudioContextVoicesByKind_487970",
+      "address": "0x00487970",
+      "size": 75,
+      "sha256": "7ff000af376355063f8e5a84cab7dba5f3d7dcfaaaf1398220b16b89b59d3868",
+      "purpose": "Stop playback on the voices of the supplied kind or all voices for the wildcard kind.",
+      "direct_call_site": "0x0043129C"
+    },
+    {
+      "name": "InitializeAudioBuffer_487C30",
+      "address": "0x00487C30",
+      "size": 28,
+      "sha256": "d6c0f69f8678a89abb41a7982e515a8d2665e098208ef850bb6b10771b96e487",
+      "purpose": "Clear the audio buffer payload and format fields and initialize its chunk list.",
+      "direct_call_site": "0x004BD50D"
+    },
+    {
+      "name": "AppendAudioBufferChunk_487C50",
+      "address": "0x00487C50",
+      "size": 40,
+      "sha256": "b24b960a3206b4141237c0212e360c0ea3a028d3101bdb94debc23af100e7f24",
+      "purpose": "Link the audio chunk to its buffer, update the total payload size, and set its owner pointer.",
+      "direct_call_site": "0x004BD58F"
+    },
+    {
+      "name": "FirstAudioBufferChunk_487C80",
+      "address": "0x00487C80",
+      "size": 17,
+      "sha256": "70b317ec9a9fda73c74ab54cbaf77934291f21adebff03188877662887122a91",
+      "purpose": "Return the first chunk in the audio buffer's list.",
+      "direct_call_site": "0x004BDBA5"
+    },
+    {
+      "name": "ComputeAudioFormatByteRate_487D00",
+      "address": "0x00487D00",
+      "size": 33,
+      "sha256": "9b2dc288f374d9f77529b80b982ca7b497c4057b4340827a4241f25339a639ad",
+      "purpose": "Compute and store the format's byte rate and apply the original quarter-rate encoding adjustment.",
+      "direct_call_site": "0x00431232"
+    },
+    {
+      "name": "InitializeAudioBufferChunk_487D30",
+      "address": "0x00487D30",
+      "size": 37,
+      "sha256": "a9369955ea986550e8c44df51608621a8608ef056f0a7b8acb022d1d5b3cc2ef",
+      "purpose": "Initialize the chunk size, data pointer and list links and clear its buffer owner.",
+      "direct_call_site": "0x004BD585"
+    },
+    {
+      "name": "ClearAudioChunkBufferOwner_487D60",
+      "address": "0x00487D60",
+      "size": 12,
+      "sha256": "5c3725ab774aadbe6add5744d1838fc32f18a8f19c39304816de2f00a339c064",
+      "purpose": "Clear the audio chunk's buffer owner pointer.",
+      "direct_call_site": "0x004BD6BE"
+    },
+    {
+      "name": "InstallTextEntryWindowCallbacks_488830",
+      "address": "0x00488830",
+      "size": 58,
+      "sha256": "75141714b2fdd024d6700318ccf8a76c2ad61e4907a8e211080a50d9d04c3786",
+      "purpose": "Choose the text entry draw callback from the image flag and install the corresponding window procedures.",
+      "direct_call_site": "0x0048855C"
+    },
+    {
+      "name": "ShowLobbyFilterOptions_489DC0",
+      "address": "0x00489DC0",
+      "size": 167,
+      "sha256": "183ec2a352ebee2970567d9bcdaabc81e2ee6e749a062d6b8f5a9868a41d4f69",
+      "purpose": "Show the room filter panel and update its visible and enabled controls.",
+      "direct_call_site": "0x00489D60"
+    },
+    {
+      "name": "DestroyLobbyFilterWindow_489FB0",
+      "address": "0x00489FB0",
+      "size": 51,
+      "sha256": "d3a671693d909d61e31688c2dc77887b9b2fe2635a6aa51c457c1eceeb1d4815",
+      "purpose": "Hide the filter, release its mouse capture, destroy its window, and clear the stored pointer.",
+      "direct_call_site": "0x0043A9DE"
     },
     {
       "name": "InitializeWindowsVideoSurfaces_48A040",

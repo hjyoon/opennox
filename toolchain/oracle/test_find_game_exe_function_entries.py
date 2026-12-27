@@ -1,5 +1,7 @@
+import hashlib
 from pathlib import Path
 import runpy
+import struct
 import unittest
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -56,6 +58,54 @@ class SpatialCallbackArgumentTest(unittest.TestCase):
         code = "68 60 B3 53 00 50 C7 05 48 3C 83 00 00 00 00 00"
         self.assertEqual(self.callback_site(code, 1, mapped_data=((0x830000, 0x840000),)), 0)
         self.assertIsNone(self.callback_site(code, 1))
+
+
+class CodeImage:
+    def __init__(self, base, code):
+        self.entry = base
+        self.iat_start = self.iat_end = 0
+        self.data = code.ljust(0x1000, b"\xcc")
+        self.sections = [finder["Section"](".text", base, len(self.data), 0, True, len(self.data))]
+
+    def section(self, start, size=1):
+        section, = self.sections
+        return section if section.contains(start, size) else None
+
+    def read(self, start, size):
+        offset = start - self.entry
+        return self.data[offset:offset + size]
+
+
+class ComparisonCallbackTest(unittest.TestCase):
+    def comparison_callbacks(self, callee, args):
+        base = 0x00566000
+        code = b"".join(b"\x50" if value is None else b"\x68" + struct.pack("<I", value) for value in args)
+        code += b"\xe8" + struct.pack("<i", callee - (base + len(code) + 5)) + b"\xc3"
+        manifest = {
+            "data": [],
+            "functions": [{
+                "name": "caller",
+                "address": f"0x{base:08X}",
+                "size": len(code),
+                "sha256": hashlib.sha256(code).hexdigest(),
+            }],
+        }
+        entries = finder["EntrySearch"](CodeImage(base, code), manifest).report()["entries"]
+        return {
+            row["address"]: row["references"]["comparison_callbacks"]
+            for row in entries if "comparison_callbacks" in row["references"]
+        }
+
+    def test_uses_the_fourth_sort_and_fifth_search_arguments(self):
+        comparator = 0x00566700
+        records = 0x00566800
+        key = 0x00566900
+        want = {"0x00566700": ["0x00566000"]}
+        self.assertEqual(self.comparison_callbacks(0x56624F, (comparator, 8, 3, records)), want)
+        self.assertEqual(self.comparison_callbacks(0x56641D, (comparator, 8, 3, records, key)), want)
+
+    def test_omits_a_comparator_passed_through_a_register(self):
+        self.assertEqual(self.comparison_callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
 
 
 if __name__ == "__main__":

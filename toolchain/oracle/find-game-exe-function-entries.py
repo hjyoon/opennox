@@ -20,16 +20,18 @@ WINDOW_CALLBACK_COUNTS = {
     0x46B340: 1,
     0x46B430: 3,
 }
-# The index is zero-based in the original cdecl argument list.
-SPATIAL_CALLBACK_ARGUMENTS = {
-    0x517B70: 1,  # Single grid cell
-    0x517C10: 1,  # Objects in a rectangle
-    0x517DC0: 1,  # Missiles in a rectangle
-    0x517ED0: 1,  # Objects and missiles in a rectangle
-    0x517F00: 1,  # Secret walls in a rectangle
-    0x517F90: 2,  # Objects in a circle
-    0x518040: 2,  # Objects intersecting a circle
-    0x518170: 2,  # Missiles in a circle
+# Each index is zero-based in the original cdecl argument list.
+FUNCTION_POINTER_ARGUMENTS = {
+    0x517B70: ("spatial_callbacks", 1),  # Single grid cell
+    0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
+    0x517DC0: ("spatial_callbacks", 1),  # Missiles in a rectangle
+    0x517ED0: ("spatial_callbacks", 1),  # Objects and missiles in a rectangle
+    0x517F00: ("spatial_callbacks", 1),  # Secret walls in a rectangle
+    0x517F90: ("spatial_callbacks", 2),  # Objects in a circle
+    0x518040: ("spatial_callbacks", 2),  # Objects intersecting a circle
+    0x518170: ("spatial_callbacks", 2),  # Missiles in a circle
+    0x56624F: ("comparison_callbacks", 3),  # Sort fixed-width records
+    0x56641D: ("comparison_callbacks", 4),  # Binary search of fixed-width records
 }
 REGISTER_OPERATIONS = {"add", "and", "dec", "inc", "lea", "mov", "movsx", "movzx", "or", "sub", "xor"}
 NO_STACK_WRITES = {"fadd", "fdiv", "fild", "fld", "fmul", "fsub", "nop"}
@@ -434,11 +436,11 @@ class EntrySearch:
                 self.add_entry(dest, "direct_calls", va)
                 if dest in WINDOW_CALLBACK_COUNTS:
                     self.add_window_callbacks(dest, va, previous, branch_targets)
-                if dest in SPATIAL_CALLBACK_ARGUMENTS:
-                    argument = SPATIAL_CALLBACK_ARGUMENTS[dest]
+                if pointer := FUNCTION_POINTER_ARGUMENTS.get(dest):
+                    source, argument = pointer
                     push = immediate_callback_push(argument, va, previous, branch_targets, self.mapped_data)
                     if push is not None:
-                        self.add_entry(immediate(push), "spatial_callbacks", push.address)
+                        self.add_entry(immediate(push), source, push.address)
 
     def report(self):
         for start, end in self.code:
@@ -500,6 +502,7 @@ def main():
     print(f"Referenced entry addresses: {len(entries)} ({len(unregistered)} with no registered start)")
     print(f"Referenced addresses with a registered start: {len(entries) - len(unregistered)}/{len(entries)}")
     print(f"Spatial callback addresses: {sum('spatial_callbacks' in row['references'] for row in entries)}")
+    print(f"Comparator callback addresses: {sum('comparison_callbacks' in row['references'] for row in entries)}")
     print(f"Unregistered addresses within other verified ranges: {sum(r['in_registered_range'] for r in unregistered)}")
     print(f"Other jump destinations requiring entry review: {len(report['possible_tail_entries'])}")
     print(f"Resolved switches: {len(report['resolved_switches'])}")

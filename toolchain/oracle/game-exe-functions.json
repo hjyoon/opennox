@@ -3655,6 +3655,13 @@
       "direct_call_site": "0x0042689A"
     },
     {
+      "name": "CompareGameDataSearchKey_426840",
+      "address": "0x00426840",
+      "size": 21,
+      "sha256": "e3d6e3647b30f3c047af43ee633837c95bdc4cb4d0814e2fdaf0fa8495f09013",
+      "purpose": "Compares the search key with the first field of a game data value record without regard to case. Original comparator argument at 00426822."
+    },
+    {
       "name": "FindGameDataValue_426890",
       "address": "0x00426890",
       "size": 29,
@@ -16782,6 +16789,13 @@
         "push_site": "0x004A48E7",
         "call_site": "0x004A48ED"
       }
+    },
+    {
+      "name": "CompareCharacterSaveTimestamp_4A4CB0",
+      "address": "0x004A4CB0",
+      "size": 251,
+      "sha256": "0c5ceb01b60ee4a51172a3f7717715d403eb35803659fd94a20c6be43cb80dd7",
+      "purpose": "Compares seven unsigned SYSTEMTIME fields to sort the character saves newest first. Original comparator argument at 004A53B6."
     },
     {
       "name": "ShowCharacterSelection_4A4DB0",
@@ -56437,6 +56451,22 @@
       "direct_call_site": "0x00552D5D"
     },
     {
+      "name": "OpenCRTStream_56586C",
+      "address": "0x0056586C",
+      "size": 19,
+      "sha256": "009e28bec388b5a3a6c6dd7d876ea8e0b3273502f59125715f63c1dd258be5b6",
+      "purpose": "Opens a narrow filename and mode with the original shared-access setting.",
+      "direct_call_site": "0x0040F3A3"
+    },
+    {
+      "name": "FormatNarrowBuffer_565C27",
+      "address": "0x00565C27",
+      "size": 82,
+      "sha256": "1028de56af519f8b2514b9f7baa5255c46ed83f7e686f92745f50386db030613",
+      "purpose": "Formats the variadic arguments into the caller's byte buffer and appends a terminator.",
+      "direct_call_site": "0x0040B062"
+    },
+    {
       "name": "SortSmallPartition_5663A3",
       "address": "0x005663A3",
       "size": 78,
@@ -56451,6 +56481,86 @@
       "sha256": "8cc073e4161c512ba0dc2a7bb381d401f4f08e67cba8d2176b495fd552a36df1",
       "purpose": "Exchange two records through their byte spans for the original CRT sorter.",
       "direct_call_site": "0x005662D8"
+    },
+    {
+      "name": "ReadStreamByte_56678F",
+      "address": "0x0056678F",
+      "size": 49,
+      "sha256": "4b07d598269656ce15ffc713734392cb2646d7986a5b8f9d5ef1aff40ee36916",
+      "purpose": "Reads one byte from a buffered FILE stream, refilling it when the buffer is empty.",
+      "direct_call_site": "0x0057BBDC"
+    },
+    {
+      "name": "AllocateCRTObjectStorage_5667CB",
+      "address": "0x005667CB",
+      "size": 14,
+      "sha256": "999618fb77603c205bc65be0cec3b2c1427d058372ab79adf66a31b47c10628a",
+      "purpose": "Requests the supplied number of bytes from the allocator with the original retry mode enabled.",
+      "direct_call_site": "0x00488B62"
+    },
+    {
+      "name": "ReadStreamLine_5667D9",
+      "address": "0x005667D9",
+      "size": 98,
+      "sha256": "23bd52dad333ccde6c4a0247116bb68122f5e7303dfac225a1f31624ef43691d",
+      "purpose": "Reads a bounded line from a buffered FILE stream through its newline or end of stream.",
+      "direct_call_site": "0x004318D3"
+    },
+    {
+      "name": "ClassifyWideCharacter_56683B",
+      "address": "0x0056683B",
+      "size": 82,
+      "sha256": "96dd4cca18a90a75c178fcd58e11af9aaa6df91ac124f278bef4b02c86ac58e0",
+      "purpose": "Returns the properties selected by the mask for a UTF-16 code unit, using the current CRT classification table.",
+      "direct_call_site": "0x0047F9EC"
+    },
+    {
+      "name": "CountLeadingBytesInSet_5668B0",
+      "address": "0x005668B0",
+      "size": 62,
+      "sha256": "4c3c0d189e565781b80a75768e480fbb7dacced7e613457d8a31b7c0cf82cf76",
+      "purpose": "Counts the initial run of bytes whose values are present in the accepted-character string.",
+      "direct_call_site": "0x00411E75"
+    },
+    {
+      "name": "ParseDecimalFloat_5668EE",
+      "address": "0x005668EE",
+      "size": 87,
+      "sha256": "812f75438bc65ee0fe2c4c563fac63b2798ebfeb4d8c3f1106e925e6bd5c6f81",
+      "purpose": "Skips leading whitespace and converts the decimal input into a binary64 result.",
+      "direct_call_site": "0x00411FF3"
+    },
+    {
+      "name": "FormatStream_566945",
+      "address": "0x00566945",
+      "size": 60,
+      "sha256": "b484591fea4c6d3dcb624e09d40b746ec26fc4de230ac23d6c986641b2e1fb5c",
+      "purpose": "Writes formatted variadic arguments to the caller's FILE stream while holding the stream lock.",
+      "direct_call_site": "0x0042CE09"
+    },
+    {
+      "name": "ConvertEpochSecondsToLocalTime_566A73",
+      "address": "0x00566A73",
+      "size": 352,
+      "sha256": "c4343c9822dfae6bc413b1af696435618e9b59bfb3fe6b0653dea5fb50380bf9",
+      "purpose": "Converts a nonnegative epoch value to the CRT broken-down local-time record.",
+      "direct_call_site": "0x00413D41"
+    },
+    {
+      "name": "CurrentEpochSeconds_566BD3",
+      "address": "0x00566BD3",
+      "size": 220,
+      "sha256": "fefc10726f85453b0156de7c50dcd42ded5ee77e760a425f934d8331a3058f18",
+      "purpose": "Reads the Win32 system clocks, applies their timezone settings, and returns the epoch value.",
+      "direct_call_site": "0x00413D37"
+    },
+    {
+      "name": "FormatNarrowBufferWithArguments_566CAF",
+      "address": "0x00566CAF",
+      "size": 81,
+      "sha256": "b5d49202ddd55f141ed992c0175eb25f7ce5303c02eb4dec1315fb667205ef94",
+      "purpose": "Formats an existing argument list into the caller's narrow buffer and appends a terminator.",
+      "direct_call_site": "0x00413D6A"
     },
     {
       "name": "original_color_light_acos_566D00",
@@ -56475,11 +56585,51 @@
       "purpose": "temporarily select x87 truncate-toward-zero mode, store ST0 as a signed qword, restore the original control word, and return its EDX:EAX bits including integer-indefinite on invalid conversion"
     },
     {
+      "name": "ScanBufferWithFormat_56711F",
+      "address": "0x0056711F",
+      "size": 52,
+      "sha256": "c0f457a2e6aae2b24c52d858c2c6ed33130b534d5b40977ddb00328f8f74bca7",
+      "purpose": "Wraps the input string in a CRT stream record and parses it with the supplied format and arguments.",
+      "direct_call_site": "0x00423B4B"
+    },
+    {
+      "name": "CheckFileAccess_56728E",
+      "address": "0x0056728E",
+      "size": 70,
+      "sha256": "925f7354ef78d178a42802083198288156a9ba0491151e45cc80501e9d622b55",
+      "purpose": "Checks whether the path exists and whether its Win32 file attributes permit the requested access.",
+      "direct_call_site": "0x004300E0"
+    },
+    {
+      "name": "PrintFormattedText_5672D4",
+      "address": "0x005672D4",
+      "size": 65,
+      "sha256": "b8853a6bb4fbdff6f3dd92371715611876cd909127dbdf8b3f84cd1d2a88c66d",
+      "purpose": "Formats the caller's arguments to the standard output stream.",
+      "direct_call_site": "0x00486D7A"
+    },
+    {
+      "name": "ShiftQwordLeft_567320",
+      "address": "0x00567320",
+      "size": 31,
+      "sha256": "04614067463d9a7345e7de2955a0c9fb5906c602499fb5df7f220ae231db613b",
+      "purpose": "Shifts the register-pair value left and returns zero when the count reaches 64.",
+      "direct_call_site": "0x00433D49"
+    },
+    {
       "name": "tokenizeNPCDialogWideText_56755D",
       "address": "0x0056755D",
       "size": 167,
       "sha256": "29d6e51ad24aa564048e4d9cd05e0a50eefaa5d60d0147157fba343a4ee965b9",
       "purpose": "Tokenizes the original UTF-16 dialog body using the supplied CR and LF delimiters and the CRT thread record cursor."
+    },
+    {
+      "name": "FormatWideInteger_567690",
+      "address": "0x00567690",
+      "size": 50,
+      "sha256": "351a7fcd32ff0bf5c55a41454bb7e477a19b228e4e116d447b61e71dce763279",
+      "purpose": "Formats the integer in the supplied radix and converts the resulting bytes into the caller's wide buffer.",
+      "direct_call_site": "0x0043BAF5"
     },
     {
       "name": "formatWideBuffer_5677C0",
@@ -56496,6 +56646,38 @@
       "purpose": "Invokes the signed 32-bit CRT wide long parser, whose overflow path saturates before server options narrow the result to the stored byte or word. PE32 file offset 0x16782E."
     },
     {
+      "name": "ParseWideIntegerWithBase_567845",
+      "address": "0x00567845",
+      "size": 423,
+      "sha256": "7c953c76446495a9e8a6b7eedb14fbee59e5b52f0806a6f9a6227915a84061d6",
+      "purpose": "Parses a wide integer at the supplied base and reports the end pointer and overflow status.",
+      "direct_call_site": "0x0056783C"
+    },
+    {
+      "name": "CompareBoundedNarrowStrings_5679F0",
+      "address": "0x005679F0",
+      "size": 291,
+      "sha256": "32a4d488063c2dacce370bb4992ac15030125848360c5507e7b28c2f66d6ac3d",
+      "purpose": "Compares up to the specified number of bytes, stopping at a difference or terminator.",
+      "direct_call_site": "0x004AB9F9"
+    },
+    {
+      "name": "ReadUnixTimeFromFileTime_567B7D",
+      "address": "0x00567B7D",
+      "size": 67,
+      "sha256": "46243eb4911d97aad74760a5c42fe9309e141babce781aaea900870a0f3332b2",
+      "purpose": "Converts the system FILETIME value to epoch seconds and optionally writes the result to the caller.",
+      "direct_call_site": "0x0044DA06"
+    },
+    {
+      "name": "CompareWideStrings_567BF5",
+      "address": "0x00567BF5",
+      "size": 66,
+      "sha256": "c1751e6c0acbf4122b484e7f681b105baa907ae07dcefe9e8a4c0ecfc9cdf0a6",
+      "purpose": "Compares two zero-terminated wide strings by unsigned code unit.",
+      "direct_call_site": "0x0046A4D3"
+    },
+    {
       "name": "classifyWideEntryCharacter_567C37",
       "address": "0x00567C37",
       "size": 31,
@@ -56509,6 +56691,38 @@
       "sha256": "01363f24783fad730b8c32e6834b45b298cef90c53057f5288d99a0242d40931",
       "purpose": "Test the original wide-character alphabetic and decimal digit classes for the entry field.",
       "direct_call_site": "0x00487F4A"
+    },
+    {
+      "name": "ScanStreamWithFormat_567D9F",
+      "address": "0x00567D9F",
+      "size": 45,
+      "sha256": "c5fb90a1d58f6d3dbc9ba05a7562f6e4e27a76167a77bccdfc5df6420e42d583",
+      "purpose": "Uses the stream and format arguments to parse a formatted record while holding the stream lock.",
+      "direct_call_site": "0x004A05ED"
+    },
+    {
+      "name": "JoinWindowsPathParts_567DCC",
+      "address": "0x00567DCC",
+      "size": 145,
+      "sha256": "950b788e453d19c635fba4c05769a918f2a15551b83e80312e236afe0bfe2240",
+      "purpose": "Appends the drive, directory, basename, and extension with the Windows path separators.",
+      "direct_call_site": "0x004AC3B1"
+    },
+    {
+      "name": "SplitWindowsPathParts_567E5D",
+      "address": "0x00567E5D",
+      "size": 327,
+      "sha256": "e5ff848cd2696cfe15d022170342149f470cdfc1a37237aff918ee7bc3f4459d",
+      "purpose": "Splits a narrow Windows path into the requested drive, directory, basename, and extension buffers.",
+      "direct_call_site": "0x004AC2F1"
+    },
+    {
+      "name": "FindByteInMemory_567FB0",
+      "address": "0x00567FB0",
+      "size": 165,
+      "sha256": "0e6910ad40067aac7452d3a10910565b2cbdfb4f6232aabd05738c34e4c87b70",
+      "purpose": "Searches the given byte range for the supplied value and returns the first position if found.",
+      "direct_call_site": "0x004B01BF"
     },
     {
       "name": "formatFixedNumber_568B45",
@@ -56595,6 +56809,46 @@
       "size": 5,
       "sha256": "070a91eb766b521e3dada290b85e2d59158c3db53e6534d3660fcdda90130edf",
       "purpose": "the exact decoded direct rel32 call from the object checksum path that XORs the current HP word"
+    },
+    {
+      "name": "DestroyWindowsTextInputHelper_570070",
+      "address": "0x00570070",
+      "size": 90,
+      "sha256": "05d2c9dda52094fb2b03556409bf28920317219eb093fd748ebe11e72f84b1f1",
+      "purpose": "Tears down the native text input helper and releases its owned editor state.",
+      "direct_call_site": "0x00488BAD"
+    },
+    {
+      "name": "EnableNativeTextEdit_5700CA",
+      "address": "0x005700CA",
+      "size": 44,
+      "sha256": "c6f447bb95bd5fbdc82766778ae186c7e0c1e3b99b676b27a6b5ac83c77d3d15",
+      "purpose": "Forwards text-edit activation and its window argument to the Windows text input object.",
+      "direct_call_site": "0x00488798"
+    },
+    {
+      "name": "DisableNativeTextEdit_5700F6",
+      "address": "0x005700F6",
+      "size": 38,
+      "sha256": "bd4b53097497dc80c9c5b3a0f74761245cb792fb68222f7d3254f8b9a334dee1",
+      "purpose": "Forwards text-edit deactivation to the Windows text input object.",
+      "direct_call_site": "0x00488752"
+    },
+    {
+      "name": "GetNativeTextCompositionBuffer_57011C",
+      "address": "0x0057011C",
+      "size": 38,
+      "sha256": "01fa808ace8fa83701d1f6c60a822044e6cb9f4f9bebbb85f1ed7beb7f57eb84",
+      "purpose": "Retrieves the Windows text input object's current composition buffer.",
+      "direct_call_site": "0x00487EBB"
+    },
+    {
+      "name": "RefreshTextInputCandidates_5702B4",
+      "address": "0x005702B4",
+      "size": 222,
+      "sha256": "8e2adb9c9848cd0907d438589bad7d2488bc306146c0698c94653b97a31f10f7",
+      "purpose": "Refreshes the cached Windows input candidate record and checks whether its selection stayed in place.",
+      "direct_call_site": "0x00487EDD"
     },
     {
       "name": "nox_xxx_netGetUnitCodeCli_578B00",
@@ -57773,11 +58027,11 @@
       "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
     },
     {
-      "name": "compareServerOptionMapNames_407B00",
+      "name": "CompareCaseInsensitiveStrings_407B00",
       "address": "0x00407B00",
       "size": 208,
       "sha256": "40d6cf462ed661717c6ebc0c2a075629c6e5ee2be0c254959dd40933b16b8edb",
-      "purpose": "Case-insensitive CRT map-name comparator. The default locale path folds ASCII uppercase bytes and compares through the first difference or NUL. PE32 file offset 0x7B00."
+      "purpose": "Compares narrow strings without case distinctions using ASCII fast-path folding or the active CRT locale."
     },
     {
       "name": "compareMapPrefixCaseInsensitively_407BD0",
@@ -58452,11 +58706,11 @@
       "purpose": "Sorts fixed-width rows, including the partition threshold, short sort and swap ordering for equal records. PE32 file offset 0x16624F."
     },
     {
-      "name": "findThingNameInBucket_56641D",
+      "name": "BinarySearchSortedRecords_56641D",
       "address": "0x0056641D",
       "size": 140,
       "sha256": "c38e4f763ca04033cae65eb55f9ef305c9c7af1cec7e720f6bfdcffaa62a5ff7",
-      "purpose": "Searches fixed-width rows beginning at the lower midpoint for an even count and returns immediately at an equal row. PE32 file offset 0x16641D."
+      "purpose": "Searches fixed-width records with the supplied comparison callback, starting at the lower midpoint for an even count."
     },
     {
       "name": "original_complete_player_stat_wcslen_56688d",

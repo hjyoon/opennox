@@ -5,7 +5,6 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netalias"
@@ -219,7 +218,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 		}
 	}
 	for packet := s.NetList.ByInd(recipient, netlist.Kind1).Get(); len(packet) != 0; packet = s.NetList.ByInd(recipient, netlist.Kind1).Get() {
-		if packet[0] != byte(netmsg.MSG_FX_SENTRY_RAY) || legacy.InternetGameFlag_85B7B0() != 1 || (s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0) {
+		if packet[0] != byte(netmsg.MSG_FX_SENTRY_RAY) || legacy.InternetGameFlagInWorld_85B7B0(s.Server) != 1 || s.Frame()%legacy.ServerUpdateRateInWorld_40A6C0(s.Server) == 0 {
 			packetBytes := writeServerUpdateMessage_4DFAF0(output[written:], packet)
 			if packetBytes == 0 {
 				return written
@@ -228,7 +227,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 		}
 	}
 	s.NetList.SetPackedServerUpdateBytes(written)
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
+	if s.serverUpdateIntervalDue_518F35() {
 		s.ImportantPackets().Flush_4E5770(byte(recipient), int(netlist.Kind1))
 		for packet := s.NetList.ByInd(recipient, netlist.Kind1).Get(); len(packet) != 0; packet = s.NetList.ByInd(recipient, netlist.Kind1).Get() {
 			packetBytes := writeServerUpdateMessage_4DFAF0(output[written:], packet)

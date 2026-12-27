@@ -160,7 +160,7 @@ func (q *ImportantPacketQueue) isReplayRead() bool {
 
 func (q *ImportantPacketQueue) resendUpdateRate() uint32 {
 	if q.world != nil {
-		return ServerUpdateRate_40A6C0()
+		return ServerUpdateRateInWorld_40A6C0(q.world)
 	}
 	return importantRateGetHook()
 }

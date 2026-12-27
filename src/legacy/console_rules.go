@@ -313,17 +313,35 @@ func ConsoleSetCycleInServer(s Server, index, count int, token func(int) *uint16
 }
 
 func ConsoleSetConnectionQuality(rate int32, online bool) console.CommandLegacyFunc {
-	return BindConsoleCommand(func(_, _ int, _ func(int) *uint16) bool {
-		setConsoleConnectionQuality(rate, online)
+	return BindMapRuleConsoleCommand(func(s Server, _, _ int, _ func(int) *uint16) bool {
+		if s == nil {
+			setConsoleConnectionQuality(rate, online)
+		} else {
+			setConsoleConnectionQualityInWorld(s.S(), rate, online)
+		}
 		return true
 	})
 }
 
 func setConsoleConnectionQuality(rate int32, online bool) {
-	internetGameFlag_85B7B0 = uint32(bool2int(online))
-	setServerUpdateRate_40A6D0(defaultServerUpdateRate_40A710(rate))
-	SetServerConnectionType_5D53A0(int(rate))
-	RefreshServerGeneralOptions_4AD840()
+	setConsoleConnectionQualityInWorld(nil, rate, online)
+}
+
+func setConsoleConnectionQualityInWorld(world *server.Server, rate int32, online bool) {
+	internet := bool2int(online)
+	shared := usesSharedMapState(world)
+	if shared {
+		SetInternetGameFlag_85B7B0(internet)
+	} else {
+		world.InternetGameFlag_85B7B0 = uint32(internet)
+	}
+	setServerUpdateRateInWorld_40A6D0(world, defaultServerUpdateRate_40A710(rate))
+	if shared {
+		SetServerConnectionType_5D53A0(int(rate))
+		RefreshServerGeneralOptions_4AD840()
+	} else {
+		world.ServerConnectionType_5D53A0 = uint32(rate)
+	}
 }
 
 func ConsoleCheatAbility(_, _ int, _ func(int) *uint16) bool {

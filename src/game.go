@@ -820,10 +820,10 @@ func (s *Server) tickServer_4D2580() bool {
 	tickTime := platformTicks()
 	s.receiveWestwoodRoundStart_40C670()
 	wolListingUpdatePending := s.srvReg.westwood.pending
-	if legacy.InternetGameFlag_85B7B0() == 0 {
+	if legacy.InternetGameFlagInWorld_85B7B0(s.Server) == 0 {
 		s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	} else {
-		clientUpdateInterval := legacy.ServerUpdateRate_40A6C0()
+		clientUpdateInterval := legacy.ServerUpdateRateInWorld_40A6C0(s.Server)
 		if s == noxServer && legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
 			wolListingUpdatePending = true
 		}

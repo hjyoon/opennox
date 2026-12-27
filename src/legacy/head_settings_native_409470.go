@@ -308,7 +308,7 @@ func setSysopPassword_40A610(src unsafe.Pointer) unsafe.Pointer {
 	return dst
 }
 
-const initialServerUpdateRate_588278 = 1
+const initialServerUpdateRate_588278 = server.DefaultServerUpdateRate_588278
 
 var serverUpdateRate_588278 uint32 = initialServerUpdateRate_588278
 
@@ -318,16 +318,33 @@ func ServerUpdateRate_40A6C0() uint32 {
 	return serverUpdateRate_588278
 }
 
+func serverUpdateRateWordInWorld_588278(world *server.Server) *uint32 {
+	if usesSharedMapState(world) {
+		return &serverUpdateRate_588278
+	}
+	return &world.ServerUpdateRate_588278
+}
+
+// ServerUpdateRateInWorld_40A6C0 reads the outgoing frame interval for world.
+func ServerUpdateRateInWorld_40A6C0(world *server.Server) uint32 {
+	return *serverUpdateRateWordInWorld_588278(world)
+}
+
 func setServerUpdateRate_40A6D0(rate int32) int32 {
-	result := int32(serverUpdateRate_588278)
+	return setServerUpdateRateInWorld_40A6D0(nil, rate)
+}
+
+func setServerUpdateRateInWorld_40A6D0(world *server.Server, rate int32) int32 {
+	interval := serverUpdateRateWordInWorld_588278(world)
+	result := int32(*interval)
 	if rate != result {
 		result = 0
-		if hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameInitialMapLoaded)) {
-			result = sendServerUpdateRatePacket_4D7F10(159)
+		if hasServerSettingsGameFlagsInWorld_40A5C0(world, uint32(noxflags.GameInitialMapLoaded)) {
+			result = sendServerUpdateRatePacketInWorld_4D7F10(world, 159)
 		}
 	}
 	// The original notification sees the previous interval. Store the
 	// requested value after it returns, even if the callback changed it.
-	serverUpdateRate_588278 = uint32(rate)
+	*interval = uint32(rate)
 	return result
 }

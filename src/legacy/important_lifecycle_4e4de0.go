@@ -19,8 +19,8 @@ func (q *ImportantPacketQueue) Reset_4E4DE0() int32 {
 
 func (q *ImportantPacketQueue) updateImportantRateControl_4E4E50(index int32) int32 {
 	divisor := uint32(1)
-	if internetGameFlag_85B7B0 == 1 {
-		divisor = ServerUpdateRate_40A6C0()
+	if InternetGameFlagInWorld_85B7B0(q.world) == 1 {
+		divisor = ServerUpdateRateInWorld_40A6C0(q.world)
 	}
 
 	rate := &q.rateControls[index]
@@ -63,7 +63,7 @@ func (q *ImportantPacketQueue) resetImportantPlayerRate_4E4F40(index int32) int3
 	rate := &q.rateControls[index]
 	rate.resendInterval = 2
 	rate.resendsPerUpdate = 1
-	rate.updateRate = uint8(ServerUpdateRate_40A6C0())
+	rate.updateRate = uint8(ServerUpdateRateInWorld_40A6C0(q.world))
 	return q.updateImportantRateControl_4E4E50(index)
 }
 

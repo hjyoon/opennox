@@ -3,8 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -38,12 +36,15 @@ func hasServerSettingsGameFlagsInWorld_40A5C0(world *server.Server, mask uint32)
 	}
 	return GameFlagsInWorld_40A5B0(world).Has(noxflags.GameFlag(mask))
 }
-func sendServerUpdateRatePacket_4D7F10(recipient int32) int32 {
+func sendServerUpdateRatePacketInWorld_4D7F10(world *server.Server, recipient int32) int32 {
 	if o := headSettingsObserved409470; o != nil && o.Notify != nil {
 		return o.Notify(recipient)
 	}
-	packet := [2]byte{byte(netmsg.MSG_RATE_CHANGE), byte(ServerUpdateRate_40A6C0())}
-	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
+	packet := encodeUpdateRatePacket_4D7F10(ServerUpdateRateInWorld_40A6C0(world))
+	if world == nil {
+		world = GetServer().S()
+	}
+	return int32(world.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
 func compareSettingsCStringsIgnoreCase_407B00(left, right unsafe.Pointer) int32 {
 	return compareLegacyStringBytes(left, right, -1)

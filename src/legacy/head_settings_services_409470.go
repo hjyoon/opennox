@@ -19,5 +19,5 @@ func head_settings_reference_flags_409470(mask C.uint32_t) C.int {
 
 //export head_settings_reference_notify_409470
 func head_settings_reference_notify_409470(v C.int) C.int {
-	return C.int(sendServerUpdateRatePacket_4D7F10(int32(v)))
+	return C.int(sendServerUpdateRatePacketInWorld_4D7F10(nil, int32(v)))
 }

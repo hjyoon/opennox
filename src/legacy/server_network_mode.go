@@ -33,6 +33,14 @@ func SetLobbyListViewState_438450(internet bool) {
 
 func InternetGameFlag_85B7B0() int { return int(internetGameFlag_85B7B0) }
 
+// InternetGameFlagInWorld_85B7B0 reads the requested game's replication flag.
+func InternetGameFlagInWorld_85B7B0(world *server.Server) uint32 {
+	if usesSharedMapState(world) {
+		return internetGameFlag_85B7B0
+	}
+	return world.InternetGameFlag_85B7B0
+}
+
 func SetInternetGameFlag_85B7B0(flag int) { internetGameFlag_85B7B0 = uint32(flag) }
 
 func usesInternetServerControls() bool {

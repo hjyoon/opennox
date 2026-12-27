@@ -140,6 +140,13 @@
       "purpose": "Returns the update interval read by the Internet-world and timestamp schedule."
     },
     {
+      "name": "SetServerUpdateRate_40A6D0",
+      "address": "0x0040A6D0",
+      "size": 53,
+      "sha256": "f6f47f5df5e03e6b15a1dd1a93293b06ecc87c4a55d74c97100ab8a07252e789",
+      "purpose": "When the interval changes with a loaded map, announce the previous interval before storing the new DWORD."
+    },
+    {
       "name": "defaultServerUpdateRate_40A710",
       "address": "0x0040A710",
       "size": 40,
@@ -14553,6 +14560,13 @@
       "purpose": "Original server tick prefix through the round-ended flag dispatch. PE32 offset 0xD2580."
     },
     {
+      "name": "ResetOutgoingMessagesOnServerUpdateBoundary_4D258E",
+      "address": "0x004D258E",
+      "size": 87,
+      "sha256": "988ba8c01e605e4086becc31dba1b494aca2f8359d3bfc58132a8cbf58298141",
+      "purpose": "Clear the ordinary outgoing queues offline, at interval one, after round end, or when the unsigned frame remainder equals one."
+    },
+    {
       "name": "resetAudioEvents_502100_call_4D25E5",
       "address": "0x004D25E5",
       "size": 5,
@@ -15848,6 +15862,13 @@
       "purpose": "Uses unsigned elapsed frames with a 90-second map-load budget and a 30-second ready-player budget before scheduling packets."
     },
     {
+      "name": "FlushRemotePlayerOnServerUpdateBoundary_4DEDA9",
+      "address": "0x004DEDA9",
+      "size": 63,
+      "sha256": "d38b416fff765751af9219539b3f2f6ec078ec22f475278a58d6dc11ffe3cc44",
+      "purpose": "Gate flushing the remote player's connection with the Internet flag, unsigned frame remainder, and round end."
+    },
+    {
       "name": "original_mark_world_objects_for_player_sync_4DE410",
       "address": "0x004DE410",
       "size": 178,
@@ -15923,6 +15944,13 @@
       "size": 394,
       "sha256": "509e4ad140d1c0e0b79cc2b2f0b1443767decfbca4341cb5beee14d8bded13bc",
       "purpose": "Select the least populated public team or the player's registered team, enforcing the settings and objective flag limits before publishing a new registration and attaching or transferring the player. Includes both existing and new private-team branches and excludes the following alignment bytes."
+    },
+    {
+      "name": "GatePackedSentryRayByUpdateInterval_4DF6FF",
+      "address": "0x004DF6FF",
+      "size": 34,
+      "sha256": "e3b4f1d98e5b9c8bf04f3010883ba0073aeb535324041a0378279fcffdd7e5ce",
+      "purpose": "For a sentry ray, suppress copying on an intermediate frame only when the Internet word equals one."
     },
     {
       "name": "flushImportantMessagesInUpdate_4DF751",
@@ -30499,11 +30527,32 @@
       "purpose": "Assembles timestamps, height, observer/player updates, visibility, wall, sentry, and audio reports in order."
     },
     {
+      "name": "CheckPlayerTimestampUpdateInterval_518F35",
+      "address": "0x00518F35",
+      "size": 43,
+      "sha256": "13b30c97613109f8711d295df34b6d9bc689d1c1b0c17723cba5e7d6b6b0d6e6",
+      "purpose": "Gate generation of a timestamp using the live frame, Internet word, interval, and round status."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_518F93",
       "address": "0x00518F93",
       "size": 5,
       "sha256": "057fd3f92c7a3efe4c6ad3ed81a8d5f3f76d2b026a3ff916733dd55045382ddc",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
+    },
+    {
+      "name": "CheckPlayerViewUpdateInterval_518FBD",
+      "address": "0x00518FBD",
+      "size": 55,
+      "sha256": "483659fade2b6a160d6a94c6b52d706f94cba5301fe2d845d25d600e0cd93059",
+      "purpose": "Permit local-host or round-end view updates before checking the unsigned frame interval."
+    },
+    {
+      "name": "CheckPostViewReportInterval_5192C8",
+      "address": "0x005192C8",
+      "size": 43,
+      "sha256": "65750ff8dbf1978a89c1bf43b66671b746f68a0b218f7aac837dd091c666084d",
+      "purpose": "Re-read the game's cadence after view callbacks before synchronizing magic walls and sentry globes."
     },
     {
       "name": "nox_xxx_netUpdateRemotePlr_501CA0_call_519317",

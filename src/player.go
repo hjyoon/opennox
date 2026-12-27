@@ -366,7 +366,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	if hasWestwoodPlayerLadder() {
 		legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
 	}
-	legacy.Nox_xxx_netNotifyRate_4D7F10(playerIndex)
+	legacy.SendPlayerRateInWorld_4D7F10(s.Server, playerIndex)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.PlayerGoObserver(pl, false, true)
 	} else if noxflags.HasGame(noxflags.GameModeCoopTeam) {

@@ -27,6 +27,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// DefaultServerUpdateRate_588278 is the initial interval in GAME.EXE .data.
+const DefaultServerUpdateRate_588278 = 1
+
 // GAME.EXE 004DDA90 (PE32 file offset 0xDDA90) packs the announcement fields.
 const (
 	NewPlayerNetCodeOffset       = 0x01 // 004DDAA6

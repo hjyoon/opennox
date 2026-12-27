@@ -69,6 +69,10 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s := &Server{
 		Server: server.New(log, pr, sm),
 	}
+	// A new match starts with the app's connection quality and owns later changes.
+	s.InternetGameFlag_85B7B0 = uint32(legacy.InternetGameFlag_85B7B0())
+	s.ServerUpdateRate_588278 = legacy.ServerUpdateRate_40A6C0()
+	s.ServerConnectionType_5D53A0 = uint32(legacy.ServerConnectionType_5D53A0())
 	s.Server.ExtServer = s
 	s.Server.CurrentMapFilename_409B30 = s.currentMapFilename_409B30
 	s.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, removeIfDisconnected, sequenceMode int) int {
@@ -568,7 +572,7 @@ func (s *Server) tickPlayerConnections_4DEC80() error {
 		}
 		if player.PlayerUnit == s.Players.HostUnit() {
 			s.ImportantPackets().Flush_4E5770(byte(player.Index()), int(netlist.Kind1))
-		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
+		} else if s.serverUpdateIntervalDue_518F35() {
 			s.NetStr.ByPlayer(player).FlushAndPoll()
 		}
 	}
@@ -605,7 +609,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			s.queueWorldUpdatePacket_40EF40(entryRecipientIndex, timestampPacket)
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0 {
+	if s.serverViewUpdateDue_518FBD(recipientUnit) {
 		if recipientUpdate.Player.StatusFlags&(server.PlayerStatusObserver|server.PlayerStatusObservingCreature) != 0 ||
 			noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.queueObserverCamera_519330(recipientUnit) {
@@ -647,7 +651,21 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 // serverUpdateIntervalDue_518F35 gates timestamps and post-view reports.
 // GAME.EXE reevaluates this condition at 005192C8 after the world callbacks.
 func (s *Server) serverUpdateIntervalDue_518F35() bool {
-	return legacy.InternetGameFlag_85B7B0() == 0 || s.Frame()%legacy.ServerUpdateRate_40A6C0() == 0 || noxflags.HasGame(noxflags.GameRoundEnded)
+	if legacy.InternetGameFlagInWorld_85B7B0(s.Server) == 0 {
+		return true
+	}
+	interval := legacy.ServerUpdateRateInWorld_40A6C0(s.Server)
+	return s.Frame()%interval == 0 || legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded)
+}
+
+// serverViewUpdateDue_518FBD exempts the host and a finished round before dividing.
+func (s *Server) serverViewUpdateDue_518FBD(recipientUnit *server.Object) bool {
+	if legacy.InternetGameFlagInWorld_85B7B0(s.Server) == 0 || recipientUnit == s.Players.HostUnit() ||
+		legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameRoundEnded) {
+		return true
+	}
+	interval := legacy.ServerUpdateRateInWorld_40A6C0(s.Server)
+	return s.Frame()%interval == 0
 }
 
 // cullWorldObjectsOutsideView_5191B8 scans the world list, then the missile

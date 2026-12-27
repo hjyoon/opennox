@@ -65,10 +65,20 @@ static int nox_test_gui_trade_slot_contract(void) {
 	if (!sub_4C18E0(drawable.field_27, &slot) || sub_4C18E0(UINT32_C(0x87654321), &slot)) {
 		return 0;
 	}
-	if (sub_4C1710(&slot, UINT32_C(0x2222)) != 1 ||
+	slot.item_ids[31] = UINT32_C(0x81234567);
+	if (!sub_4C1760(&slot, slot.item_ids[31]) || !sub_4C1760(&slot, 0)) {
+		return 0;
+	}
+	if ((uint32_t)sub_4C1710(&slot, UINT32_C(0x2222)) != UINT32_C(0x81234567) ||
 		slot.item_ids[0] != UINT32_C(0x1111) ||
 		slot.item_ids[1] != UINT32_C(0x3333) ||
-		slot.item_ids[2] != 0) {
+		slot.item_ids[2] != 0 ||
+		slot.item_ids[30] != UINT32_C(0x81234567) ||
+		slot.item_ids[31] != 0) {
+		return 0;
+	}
+	slot.count = 32;
+	if (!sub_4C18E0(drawable.field_27, &slot)) {
 		return 0;
 	}
 	drawable.flags28 = UINT32_C(0x1000);

@@ -31,26 +31,32 @@ func loadClientTradeString(key string) *uint16 {
 	return loadLocalizedString(key, tradeStringsFile)
 }
 
-func removeTradeSlotItemID_4C1710(slot *tradeOfferSlot, id uint32) int {
+func removeTradeSlotItemID_4C1710(slot *tradeOfferSlot, id uint32) int32 {
 	if slot == nil {
 		return tradeSlotCapacity
 	}
-	items := slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)]
+	items := slot.itemNetCodes[:]
 	index := slices.Index(items, id)
 	if index < 0 {
 		return tradeSlotCapacity
 	}
-	copy(items[index:], items[index+1:])
-	items[len(items)-1] = 0
-	return index
+	last := len(items) - 1
+	result := uint32(index)
+	if index < last {
+		// GAME.EXE leaves the last copied item code in EAX.
+		result = items[last]
+		copy(items[index:], items[index+1:])
+	}
+	items[last] = 0
+	return int32(result)
 }
 
 func tradeSlotContainsItemID_4C1760(slot *tradeOfferSlot, id uint32) bool {
-	return slot != nil && slices.Contains(slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)], id)
+	return slot != nil && slot.itemCount != 0 && slices.Contains(slot.itemNetCodes[:], id)
 }
 
 func tradeSlotAcceptsThing_4C18E0(slot *tradeOfferSlot, thing uint32) bool {
-	if slot == nil || slot.itemCount >= tradeSlotCapacity {
+	if slot == nil {
 		return false
 	}
 	if slot.itemCount == 0 {
@@ -89,7 +95,7 @@ func addTradeOffer_4C1790(packet []byte) *tradeOfferSlot {
 	if packet[2] == 1 {
 		slot, remote = (*tradeOfferSlot)(storage.tradeLocal), false
 	}
-	if !tradeSlotAcceptsThing_4C18E0(slot, thingIndex) {
+	if !tradeSlotAcceptsThing_4C18E0(slot, thingIndex) || slot.itemCount >= tradeSlotCapacity {
 		slot = findTradeOfferSlot(remote, thingIndex)
 	}
 	if slot == nil || slot.itemCount >= tradeSlotCapacity {
@@ -174,7 +180,8 @@ func removeTradeOffer_4C15D0(packet []byte) int32 {
 	for side := range tradeClientStorage {
 		for _, index := range tradeSlotVisualOrder {
 			slot := &tradeClientStorage[side][index]
-			if !tradeSlotContainsItemID_4C1760(slot, itemNetCode) {
+			items := slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)]
+			if !slices.Contains(items, itemNetCode) {
 				continue
 			}
 			slot.totalGoldValue -= slot.totalGoldValue / slot.itemCount

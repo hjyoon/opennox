@@ -183,8 +183,10 @@ type Server struct {
 	NoxScriptVM              NoxScriptVM
 	VMs                      ScriptVMs
 	ScriptEvents             scriptEvents
-	QuestJournal             QuestJournalState
-	QuestPlayerIdentities    QuestPlayerIdentityStore
+
+	QuestJournal                           QuestJournalState
+	QuestPlayerIdentities                  QuestPlayerIdentityStore
+	QuestObserverRecoveryAfterFrame_750444 uint32
 
 	rewardDefinitions           rewardDefinitionTables4F0640
 	questItemEligibility        questItemEligibilityCache4F2590[*ModifierEff]

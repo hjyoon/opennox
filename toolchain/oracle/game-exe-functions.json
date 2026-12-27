@@ -14490,6 +14490,13 @@
       "purpose": "the sole decoded direct rel32 call from quest next-map processing to reward-container generation"
     },
     {
+      "name": "scheduleQuestObserverRecovery_4D20D6",
+      "address": "0x004D20D6",
+      "size": 43,
+      "sha256": "21c7edf7346f892ee015a2c0bcae989d8e41cb436f0e8958f3e6f8ac89569996",
+      "purpose": "After loading a Quest map, schedule observer recovery at the unsigned sum of the current frame and tick rate. Other game modes store zero before the frame clock is reset."
+    },
+    {
       "name": "ensureDefaultScoreLimit_4D2230",
       "address": "0x004D2230",
       "size": 122,

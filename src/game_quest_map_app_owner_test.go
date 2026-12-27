@@ -47,9 +47,19 @@ func TestOtherMapLoadPreservesTheAppsQuestRecovery(t *testing.T) {
 	other.GameFlags.Flags_5D53A4 = noxflags.GameModeQuest
 	defer noxflags.BindGameFlagState(&active.GameFlags, &active.ServerRuleWords().Dirty_5D5360)()
 	legacy.SetQuestObserverRecoveryFrame_4D7140(0x2345)
+	other.SetTickRate(30)
+	other.SetFrame(0x1240)
 	other.finishLoadedServerMap_4D1F94()
 	if got := legacy.QuestObserverRecoveryAfterFrame(); got != 0x2345 {
 		t.Errorf("another map changed the app's Quest recovery frame to %#x", got)
+	}
+	if got := other.QuestObserverRecoveryAfterFrame_750444; got != 0x125e {
+		t.Errorf("other Quest map recovery frame = %#x, want %#x", got, 0x125e)
+	}
+	other.GameFlags.Flags_5D53A4 = noxflags.GameModeArena
+	other.finishLoadedServerMap_4D1F94()
+	if got := other.QuestObserverRecoveryAfterFrame_750444; got != 0 {
+		t.Errorf("other Arena map retained a Quest recovery frame of %#x", got)
 	}
 	active.finishLoadedServerMap_4D1F94()
 	if got := legacy.QuestObserverRecoveryAfterFrame(); got != 0 {

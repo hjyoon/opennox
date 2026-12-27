@@ -2,6 +2,15 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
+// SetQuestObserverRecoveryFrameInWorld_4D7140 schedules recovery for the loaded match.
+func SetQuestObserverRecoveryFrameInWorld_4D7140(world *server.Server, frame uint32) {
+	if usesSharedMapState(world) {
+		SetQuestObserverRecoveryFrame_4D7140(frame)
+		return
+	}
+	world.QuestObserverRecoveryAfterFrame_750444 = frame
+}
+
 func questObserverReadyPlayer4D7150(update *server.PlayerUpdateData) *server.Player {
 	if update == nil {
 		return nil
@@ -25,7 +34,24 @@ func RecoverQuestObservers_4D7150() {
 	if recoveryAfter == 0 || gameFrame() <= recoveryAfter {
 		return
 	}
-	world := GetServer().S()
+	recoverQuestObserversInWorld4D7150(GetServer().S())
+}
+
+// RecoverQuestObserversInWorld_4D7150 uses the frame clock and player roster
+// of the match that is ticking.
+func RecoverQuestObserversInWorld_4D7150(world *server.Server) {
+	if usesSharedMapState(world) {
+		RecoverQuestObservers_4D7150()
+		return
+	}
+	recoveryAfter := world.QuestObserverRecoveryAfterFrame_750444
+	if recoveryAfter == 0 || world.Frame() <= recoveryAfter {
+		return
+	}
+	recoverQuestObserversInWorld4D7150(world)
+}
+
+func recoverQuestObserversInWorld4D7150(world *server.Server) {
 	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 		update := (*server.PlayerUpdateData)(unit.UpdateData)
 		if player := questObserverReadyPlayer4D7150(update); player != nil {

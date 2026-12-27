@@ -280,12 +280,14 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 		s.updateEliminationMatch_4D2E28()
 	}
 	s.updateMatchLatencyAndChat_4D2F32(nowMillis)
-	if s == noxServer && noxflags.HasGame(noxflags.GameModeQuest) {
-		legacy.RecoverQuestObservers_4D7150()
-		legacy.ProcessQuestExitTimeout_4D71F0()
-		legacy.Nox_server_checkWarpGate_4D7600()
-		pollQuestShutdownSaves_4DCE00()
-		legacy.ExpireQuestPlayerState_4D7A80()
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
+		legacy.RecoverQuestObserversInWorld_4D7150(s.Server)
+		if s == noxServer {
+			legacy.ProcessQuestExitTimeout_4D71F0()
+			legacy.Nox_server_checkWarpGate_4D7600()
+			pollQuestShutdownSaves_4DCE00()
+			legacy.ExpireQuestPlayerState_4D7A80()
+		}
 	}
 }
 

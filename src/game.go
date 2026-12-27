@@ -1144,13 +1144,11 @@ func (s *Server) finishLoadedServerMap_4D1F94() {
 		s.nox_server_questMapNextLevel()
 	}
 	s.finishCampaignMapLoad_4D2082()
-	if active {
-		var recoveryAfter uint32
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			recoveryAfter = s.Frame() + s.SecToFrames(1)
-		}
-		legacy.SetQuestObserverRecoveryFrame_4D7140(recoveryAfter)
+	var recoveryAfter uint32
+	if legacy.GameFlagsInWorld_40A5B0(s.Server).Has(noxflags.GameModeQuest) {
+		recoveryAfter = s.Frame() + s.SecToFrames(1)
 	}
+	legacy.SetQuestObserverRecoveryFrameInWorld_4D7140(s.Server, recoveryAfter)
 	s.ResetFrameClock_416D40()
 	legacy.ResetSuddenDeathInWorld_40A970(s.Server)
 	s.eliminationObserverRulesApplied_74E734 = false

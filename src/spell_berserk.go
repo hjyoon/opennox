@@ -26,5 +26,5 @@ func activateBerserkerCharge_53FEB0(unit *server.Object) {
 	asObjectS(unit).DisableEnchant(server.ENCHANT_INVISIBLE)
 	asObjectS(unit).DisableEnchant(server.ENCHANT_INVULNERABLE)
 	s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, unit)
-	s.abilities.reportActiveState_4D8150(unit, server.AbilityBerserk, true)
+	s.abilities.reportActiveAbilityState_4D8150(unit, server.AbilityBerserk, true)
 }

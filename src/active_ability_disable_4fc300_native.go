@@ -79,7 +79,7 @@ func (a *serverAbilities) DisableAbility(unit *server.Object, ability server.Abi
 		disableEnchant: func(unit *server.Object, enchant server.EnchantID) {
 			asObjectS(unit).DisableEnchant(enchant)
 		},
-		reportActive:      a.reportActiveState_4D8150,
+		reportActive:      a.reportActiveAbilityState_4D8150,
 		loadExecHead:      a.s.Abils.ExecHead,
 		storeExecHead:     a.s.Abils.SetExecHead,
 		loadExecAllocator: func() uintptr { return 0 },

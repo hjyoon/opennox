@@ -146,7 +146,7 @@ func (a *serverAbilities) Update() {
 	a.playerAbilityRuntimeTick4FBEE0()
 }
 
-func (a *serverAbilities) reportActiveState_4D8150(unit *server.Object, ability server.Ability, active bool) {
+func (a *serverAbilities) reportActiveAbilityState_4D8150(unit *server.Object, ability server.Ability, active bool) {
 	if unit.Class().Has(object.ClassPlayer) {
 		var packet [3]byte
 		packet[0] = byte(netmsg.MSG_REPORT_ACTIVE_ABILITIES)

@@ -114,12 +114,8 @@ func TestPlayerReportPacketNativeCABI(t *testing.T) {
 	if cgoABIPointerSize == 8 && uintptr(unsafe.Pointer(unit)) <= 0xffffffff {
 		t.Fatal("packet fixture needs a native object above 4 GiB")
 	}
-	oldServer, oldFlags := GetServer, noxflags.GetGame()
-	t.Cleanup(func() {
-		GetServer = oldServer
-		noxflags.ResetGame()
-		noxflags.SetGame(oldFlags)
-	})
+	oldServer := GetServer
+	t.Cleanup(func() { GetServer = oldServer })
 	host := &playerReportPacketServer{world: world}
 	GetServer = func() Server { return host }
 	entries := map[string]int{"quest-silver-key-packet": 0, "quest-gold-key-packet": 1, "creature-shield-packet": 2}
@@ -133,8 +129,7 @@ func TestPlayerReportPacketNativeCABI(t *testing.T) {
 					t.Fatal("invalid stock packet fixture")
 				}
 				unit.NetCode = row.Input.Code
-				noxflags.ResetGame()
-				noxflags.SetGame(noxflags.GameFlag(row.Input.Flags))
+				world.GameFlags.Flags_5D53A4 = noxflags.GameFlag(row.Input.Flags)
 				calls := 0
 				world.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, remove, sequence int) int {
 					calls++

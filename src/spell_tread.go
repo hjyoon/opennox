@@ -21,7 +21,7 @@ func activateTreadLightly_5400B0(unit *server.Object, duration int) {
 			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		asObjectS(unit).ApplyEnchant(server.ENCHANT_SNEAK, duration, int(update.Player.SpellLvl[server.AbilityTreadLightly]))
-		s.abilities.reportActiveState_4D8150(unit, server.AbilityTreadLightly, true)
+		s.abilities.reportActiveAbilityState_4D8150(unit, server.AbilityTreadLightly, true)
 		legacy.Nox_xxx_frameCounterSetCopyToNextFrame_5281D0()
 	}
 }

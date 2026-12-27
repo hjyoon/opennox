@@ -24,6 +24,6 @@ func activateInfravision_540110(unit *server.Object, duration int) {
 	s := noxServer
 	if update := unit.UpdateDataPlayer(); update != nil {
 		asObjectS(unit).ApplyEnchant(server.ENCHANT_INFRAVISION, duration, int(update.Player.SpellLvl[server.AbilityInfravis]))
-		s.abilities.reportActiveState_4D8150(unit, server.AbilityInfravis, true)
+		s.abilities.reportActiveAbilityState_4D8150(unit, server.AbilityInfravis, true)
 	}
 }

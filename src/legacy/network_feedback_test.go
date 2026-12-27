@@ -77,7 +77,8 @@ func TestEarthquakeJigglePacketsUseNativeDistanceAndQueue(t *testing.T) {
 	if got := srv.NetList.CopyPacketsA(2, netlist.Kind1); !bytes.Equal(got, []byte{0x97, 0x83}) {
 		t.Fatalf("direct screen-shake packet %x", got)
 	}
-	if !srv.NetList.AddToMsgListCli(2, netlist.Kind1, make([]byte, 2048)) {
+	const originalSendQueueLimit = 0x7f0 // GAME.EXE 0040EAF8.
+	if !srv.NetList.AddToMsgListCli(2, netlist.Kind1, make([]byte, originalSendQueueLimit)) {
 		t.Fatal("failed to fill the client message buffer")
 	}
 	if result := jigglePacketNativeCall(2, 1); result != 0 {

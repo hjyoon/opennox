@@ -93,7 +93,7 @@ func (a *serverAbilities) ResetAbility(unit *server.Object, ability server.Abili
 		resetAbility:      a.reportAbilityReset_4D80C0,
 		loadExecHead:      a.s.Abils.ExecHead,
 		storeExecHead:     a.s.Abils.SetExecHead,
-		reportActive:      a.reportActiveState_4D8150,
+		reportActive:      a.reportActiveAbilityState_4D8150,
 		loadExecAllocator: func() uintptr { return 0 },
 		freeExec: func(_ uintptr, record *server.ExecAbilityClass) {
 			*record = server.ExecAbilityClass{}

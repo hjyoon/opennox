@@ -27766,6 +27766,46 @@
       "direct_call_site": "0x004FB8FA"
     },
     {
+      "name": "ReportGuideAward_4D8000",
+      "address": "0x004D8000",
+      "size": 86,
+      "sha256": "b95cb8d441b04f9ac576865a3934a7329bafe8ea90e3a7fdf59bc0c5e45e79aa",
+      "purpose": "Queue the creature guide award report for its recipient.",
+      "direct_call_site": "0x004FAFC6"
+    },
+    {
+      "name": "ReportAbilityAward_4D8060",
+      "address": "0x004D8060",
+      "size": 94,
+      "sha256": "919da0e5a6212975a6f99947dfb40d12a8e6604d67a7689e72cf8348c7a442c7",
+      "purpose": "Queue the newly learned warrior ability and rank report.",
+      "direct_call_site": "0x004FBA4F"
+    },
+    {
+      "name": "ReportAbilityReset_4D80C0",
+      "address": "0x004D80C0",
+      "size": 64,
+      "sha256": "6fd3933b71f3e15b3376a863ffd44a8d2d72e953a57cff706a7f4a3bfe313ec7",
+      "purpose": "Send the ability reset marker to the affected player.",
+      "direct_call_site": "0x004FC105"
+    },
+    {
+      "name": "ReportAbilityCooldownState_4D8100",
+      "address": "0x004D8100",
+      "size": 72,
+      "sha256": "903fbd70cb5bd372396336b7bd1f6aeb895605305af4ed28a8e1d2b0cfe835ad",
+      "purpose": "Send the ability state packet using the cooldown indicator.",
+      "direct_call_site": "0x0041BD90"
+    },
+    {
+      "name": "ReportActiveAbilityState_4D8150",
+      "address": "0x004D8150",
+      "size": 72,
+      "sha256": "b178b73f861e61bfaecea09b38076c45c104da97147461f84a4f3e1b9f103715",
+      "purpose": "Send the activation or deactivation state for a warrior ability.",
+      "direct_call_site": "0x004FC3CF"
+    },
+    {
       "name": "reportPlayerExperience_4D81A0",
       "address": "0x004D81A0",
       "size": 76,
@@ -27773,11 +27813,75 @@
       "purpose": "Checks player class, truncates the stored binary32 experience to a signed qword, and queues its low DWORD with opcode 0x6E for the player. PE32 file offset 0x0D81A0."
     },
     {
+      "name": "ReportAnimationFrame_4D81F0",
+      "address": "0x004D81F0",
+      "size": 63,
+      "sha256": "566d1b9587f4c6a4f23ae54c07ff4b7c26b1582117900755411d79e882461c31",
+      "purpose": "Send an object's network code and animation frame.",
+      "direct_call_site": "0x00527EA4"
+    },
+    {
+      "name": "ReportObjectExtendedStatus_4D8230",
+      "address": "0x004D8230",
+      "size": 60,
+      "sha256": "ea47d5032cd4866c2f3a7a1777283ef05589cb86486e1a3c9f0ca1e428ed7230",
+      "purpose": "Send the X-status field for an object identified by its network code.",
+      "direct_call_site": "0x00527F3E"
+    },
+    {
       "name": "nox_xxx_netReportPlrStatus_4D8270",
       "address": "0x004D8270",
       "size": 60,
       "sha256": "906ac5fe647377fcd3b0a492be2d2f4f5c14cbf2f5708c623a8498534487fa96",
       "purpose": "cache object flags and update data, form opcode 102 plus little-endian flags, then load Player and PlayerInd at the send boundary and forward the exact five-byte packet"
+    },
+    {
+      "name": "ReportEquipmentCharges_4D82B0",
+      "address": "0x004D82B0",
+      "size": 64,
+      "sha256": "1af2bc53dae0df29ae76100e52d095ec61e66d84416d839aa623baed05eb2860",
+      "purpose": "Queue an item's charge report for the receiving player.",
+      "direct_call_site": "0x004E033F"
+    },
+    {
+      "name": "ReportEquipmentAppearance_4D82F0",
+      "address": "0x004D82F0",
+      "size": 453,
+      "sha256": "01b18079e9f1e51cdbcea46046055bb544dad09da18a94244e1710f9474870f7",
+      "purpose": "Choose the mundane or modified armor or weapon appearance report and queue its fields.",
+      "direct_call_site": "0x004EA72B"
+    },
+    {
+      "name": "ReportEquipmentAppearanceRemoval_4D84C0",
+      "address": "0x004D84C0",
+      "size": 115,
+      "sha256": "908352ac9ec63ca2b12e5b42f74d719380dfe5a9c09a333cfd955bf92e3bf4dc",
+      "purpose": "Send the armor or weapon dequip report used for equipment appearance.",
+      "direct_call_site": "0x004ED14E"
+    },
+    {
+      "name": "ReportInventoryEquip_4D8540",
+      "address": "0x004D8540",
+      "size": 71,
+      "sha256": "e471c3d2ebfba1315dfb4d2eeb26ab57d06f28bc4376b78e2df9120de92e5b43",
+      "purpose": "Send the inventory equip notification and report the new appearance.",
+      "direct_call_site": "0x0053E75F"
+    },
+    {
+      "name": "ReportInventoryDequip_4D8590",
+      "address": "0x004D8590",
+      "size": 46,
+      "sha256": "83e0a976dc38db515a4112f10153055529efc22e94dd2fab225560523e9c7bfb",
+      "purpose": "Send the immediate inventory dequip notification for the item.",
+      "direct_call_site": "0x0053E4C7"
+    },
+    {
+      "name": "ReportTotalHealth_4D85C0",
+      "address": "0x004D85C0",
+      "size": 86,
+      "sha256": "33562636d8ee0827f39153c17389a7fc289b6ec1c9e5d412479e060d5ce6b999",
+      "purpose": "Send the current and maximum health report with the object's network code.",
+      "direct_call_site": "0x004EF90C"
     },
     {
       "name": "nox_xxx_netReportUnitCurrentHP_4D8620",
@@ -27792,6 +27896,38 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP alignment bytes separating current-HP reporting from the team network message at 004D8670"
+    },
+    {
+      "name": "ReportTeamPlayerHealth_4D8670",
+      "address": "0x004D8670",
+      "size": 101,
+      "sha256": "531875638c3a878d2a6231f66ed0257468d4eae83f385502096b93f11efbe430",
+      "purpose": "Queue the team message carrying a teammate's health.",
+      "direct_call_site": "0x004DE0E1"
+    },
+    {
+      "name": "ReportPlayerHealthToOwnerAndTeam_4D86E0",
+      "address": "0x004D86E0",
+      "size": 125,
+      "sha256": "ebe9906252c6feb32984097ab9622c1f95ebc350fc0878d6950d1fbed00c7ade",
+      "purpose": "Report player health to the owner and pass it to the team report when appropriate.",
+      "direct_call_site": "0x004D9BDD"
+    },
+    {
+      "name": "ReportInventoryItemHealth_4D87A0",
+      "address": "0x004D87A0",
+      "size": 93,
+      "sha256": "4f038f2d1d7fd03f4c5944342145278096ffffb096139f1f3d7d30427cec16f7",
+      "purpose": "Queue the health report for an inventory item.",
+      "direct_call_site": "0x00510B59"
+    },
+    {
+      "name": "ReportPlayerStamina_4D8800",
+      "address": "0x004D8800",
+      "size": 53,
+      "sha256": "fef53291675563f70c6c63aae72fa93c3d7212b65f021b3859bb664dd0678aa9",
+      "purpose": "Send a player's current stamina.",
+      "direct_call_site": "0x004F7D6C"
     },
     {
       "name": "netReportPlayerItemEnchantment_4D8840",
@@ -27822,6 +27958,30 @@
       "purpose": "the exact twelve NOP bytes after gold reporting before total-mana reporting at 004D88C0"
     },
     {
+      "name": "ReportTotalMana_4D88C0",
+      "address": "0x004D88C0",
+      "size": 105,
+      "sha256": "d3d0c1531c396c59614a743d4a80d258753d18eba1b3761ec11eb3f6e103602f",
+      "purpose": "Send the unit's current and maximum mana counters.",
+      "direct_call_site": "0x004EF921"
+    },
+    {
+      "name": "ReportCurrentMana_4D8930",
+      "address": "0x004D8930",
+      "size": 96,
+      "sha256": "3de3a2abe6aae1e131ad8ee3fc5c5dfcba0b038d32f114aecd5645dfd571c4c6",
+      "purpose": "Send the unit's current mana.",
+      "direct_call_site": "0x004D9C06"
+    },
+    {
+      "name": "ReportPlayerStats_4D8990",
+      "address": "0x004D8990",
+      "size": 148,
+      "sha256": "e887ddab96f324c376ee02fcf4c861938ace8dbd510dda24efeebacc923feda2",
+      "purpose": "Send the player's health, mana and core stat fields.",
+      "direct_call_site": "0x004D9B94"
+    },
+    {
       "name": "nox_xxx_netReportArmorVal_4D8A30",
       "address": "0x004D8A30",
       "size": 41,
@@ -27834,6 +27994,30 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "the exact seven NOP alignment bytes after armor reporting and before pickup reporting"
+    },
+    {
+      "name": "ReportInventoryPickup_4D8A60",
+      "address": "0x004D8A60",
+      "size": 99,
+      "sha256": "891030bf40f0b6f94399707f149b5f7b311a06ae67eed4ea607462331cb49731",
+      "purpose": "Queue a regular pickup notification and report the item's health.",
+      "direct_call_site": "0x004F3101"
+    },
+    {
+      "name": "ReportModifiableInventoryPickup_4D8AD0",
+      "address": "0x004D8AD0",
+      "size": 113,
+      "sha256": "5d1d0c04ad41b9ac932b85560d43ff2667f020b3c9e391844b2c039380d56cde",
+      "purpose": "Queue a modified item pickup notification and report the item's health.",
+      "direct_call_site": "0x004D8A77"
+    },
+    {
+      "name": "ReportInventoryDrop_4D8B50",
+      "address": "0x004D8B50",
+      "size": 62,
+      "sha256": "92207afeb65afd7ed017eb00b59ac3645879c5e3510a567c26687c87ade4dff7",
+      "purpose": "Queue the report that removes a dropped item from the player's inventory.",
+      "direct_call_site": "0x004ED17A"
     },
     {
       "name": "nox_xxx_netSendDMWinner_4D8B90",
@@ -27857,6 +28041,22 @@
       "purpose": "the four NOP bytes before the flag-ball winner report at 004D8C40"
     },
     {
+      "name": "ReportFlagBallWinner_4D8C40",
+      "address": "0x004D8C40",
+      "size": 62,
+      "sha256": "78e6c50b20f513f8abf28b1728c70e687e2f45e2704fafd201b7f90246f9b9b8",
+      "purpose": "Send the FlagBall round winner announcement.",
+      "direct_call_site": "0x004EA98C"
+    },
+    {
+      "name": "ReportCaptureTheFlagWinner_4D8C80",
+      "address": "0x004D8C80",
+      "size": 78,
+      "sha256": "56999598a16497bbc02244e7e66bfdae0fdfb4b53e7b695193b4470e7923ca56",
+      "purpose": "Send the Capture the Flag winner announcement.",
+      "direct_call_site": "0x004EA64E"
+    },
+    {
       "name": "nox_xxx_scavengerHuntReport_4D8CD0",
       "address": "0x004D8CD0",
       "size": 103,
@@ -27869,6 +28069,14 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "the exact nine NOP alignment bytes separating Scavenger hunt report from player elimination-death accounting at 004D8D40"
+    },
+    {
+      "name": "IncrementEliminationDeaths_4D8D40",
+      "address": "0x004D8D40",
+      "size": 331,
+      "sha256": "6f4e4869c1333be580b77ff34f49dbb131ec0a7cfb81287dd8c2b8fe55ac708b",
+      "purpose": "Record the player's elimination death and apply the round-end conditions.",
+      "direct_call_site": "0x004F36B8"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4D8DA4",
@@ -27906,6 +28114,38 @@
       "purpose": "the exact twelve NOP bytes between lesson reporting and timer status reporting"
     },
     {
+      "name": "ReportMatchTimerStatus_4D8F50",
+      "address": "0x004D8F50",
+      "size": 60,
+      "sha256": "cd1c301ed28a701f8eb30be81c0b237190d1c64c0dc571b9457111a9dc362c29",
+      "purpose": "Send the current match timer status to its recipient.",
+      "direct_call_site": "0x0040A20F"
+    },
+    {
+      "name": "ReportObjectEnchantment_4D8F90",
+      "address": "0x004D8F90",
+      "size": 63,
+      "sha256": "74b1fe9c40ac54c7e490436f152b60c761eae0d0d4e94fa0e9055484c6ec3780",
+      "purpose": "Queue the report with the object's enchantment state.",
+      "direct_call_site": "0x004E6BB5"
+    },
+    {
+      "name": "ReportObjectVisibility_4D8FD0",
+      "address": "0x004D8FD0",
+      "size": 70,
+      "sha256": "24da0cb0ad4906ab8aa08fcbea53e2ebdfc5b3b5581ca260fa2f23103b0c992e",
+      "purpose": "Send the report that updates an object's hidden state.",
+      "direct_call_site": "0x00527F0C"
+    },
+    {
+      "name": "QueueCameraShakeReport_4D90E0",
+      "address": "0x004D90E0",
+      "size": 37,
+      "sha256": "1ce4fb4878acbe9ab4745dcd5d866eafab01e87a760f06bdd953bd030c87ebce",
+      "purpose": "Append the screen shake message carrying the requested strength.",
+      "direct_call_site": "0x004D9179"
+    },
+    {
       "name": "nox_xxx_earthquakeSend_4D9110",
       "address": "0x004D9110",
       "size": 136,
@@ -27920,11 +28160,59 @@
       "purpose": "the exact eight NOP alignment bytes after earthquake reporting and before creature acquisition reporting"
     },
     {
+      "name": "ReportCreatureAcquired_4D91A0",
+      "address": "0x004D91A0",
+      "size": 93,
+      "sha256": "e17d92f11cc16999eedb69a0cba804c1b55f15081adc822a05dfde303d197f74",
+      "purpose": "Report the acquired creature and its health to its owner.",
+      "direct_call_site": "0x004DBD29"
+    },
+    {
+      "name": "ReportCreatureLost_4D9200",
+      "address": "0x004D9200",
+      "size": 66,
+      "sha256": "00cb4d9578a368c1d1c2ee2a3896c8979d2bd85abd48df279637ec3fe58bb469",
+      "purpose": "Report removal of a creature from its owner's controlled-creature list.",
+      "direct_call_site": "0x004EC355"
+    },
+    {
+      "name": "ReportCreatureMonitored_4D9250",
+      "address": "0x004D9250",
+      "size": 71,
+      "sha256": "b282fe8343b2e64fb43e56eb9a98bb797cafb4483225fa519abea09e2445f253",
+      "purpose": "Tell the client to monitor a creature and send its current health.",
+      "direct_call_site": "0x004DBDC8"
+    },
+    {
+      "name": "ReportCreatureUnmonitored_4D92A0",
+      "address": "0x004D92A0",
+      "size": 46,
+      "sha256": "9ff884f5cc08c274c91e65443809a590c8a02ffb27c64afb9c2380730bb50d2b",
+      "purpose": "Tell the client to stop monitoring a creature by its network code.",
+      "direct_call_site": "0x004E7B91"
+    },
+    {
+      "name": "ReportTeamBaseModifiers_4D92D0",
+      "address": "0x004D92D0",
+      "size": 143,
+      "sha256": "082b995b88727d677c0491c88e4f368341afc08689375adb60dc1899440cb9fb",
+      "purpose": "Find a team's base object and report its modifier colors.",
+      "direct_call_site": "0x00527FD2"
+    },
+    {
       "name": "nox_xxx_netReportStatsSpeed_4D9360",
       "address": "0x004D9360",
       "size": 64,
       "sha256": "9c488754803ffeb2fe030a70d64d528ed194e2a9e8796af892a0f2a87306ba25",
       "purpose": "encode opcode 104, the low unit code word, the speed binary32 bits, and the trailing status byte into the exact reliable eight-byte player-speed report"
+    },
+    {
+      "name": "ReportNPCEquipment_4D93A0",
+      "address": "0x004D93A0",
+      "size": 157,
+      "sha256": "a71303550ef2ae1b25c76eb298e8b2dcf7b418d34e3882faf966d04cf6451325",
+      "purpose": "Send the NPC equip state and report the appearances of its equipped items.",
+      "direct_call_site": "0x00528002"
     },
     {
       "name": "reportJournalEntryAddition_4D9440",
@@ -27934,6 +28222,22 @@
       "purpose": "Builds the 68-byte opcode 0xD5 action-one payload with the key and 16-bit entry type and queues it for the recipient. PE32 file offset 0x0D9440."
     },
     {
+      "name": "ReportJournalEntryRemoved_4D94A0",
+      "address": "0x004D94A0",
+      "size": 82,
+      "sha256": "153be1a2ed047595bbfde21e4682c39265ab2ac94ef158bdac3430d0f700183a",
+      "purpose": "Send the journal update that removes the named entry.",
+      "direct_call_site": "0x00427665"
+    },
+    {
+      "name": "ReportJournalEntryUpdated_4D9500",
+      "address": "0x004D9500",
+      "size": 95,
+      "sha256": "38bd6117a8e77910c2d4ea80bb558c2df9dae15a2b43309c7b52c505a4d63cd7",
+      "purpose": "Send the journal entry identifier and its updated flags.",
+      "direct_call_site": "0x0042775B"
+    },
+    {
       "name": "sendChapterEndPacket_4D9560",
       "address": "0x004D9560",
       "size": 53,
@@ -27941,11 +28245,115 @@
       "purpose": "Queues D6, the low screen index byte, and a flag set only for transition DWORD one. PE32 file offset 0x0D9560."
     },
     {
+      "name": "ReportTeamFlagStatus_4D95A0",
+      "address": "0x004D95A0",
+      "size": 67,
+      "sha256": "78a6767227bf27e95a5741471f4cfddaa6191bf75401d45333659e166c2a9cb0",
+      "purpose": "Queue the flag state report with its team identifier.",
+      "direct_call_site": "0x004DE1B8"
+    },
+    {
+      "name": "ReportFlagBallStatus_4D95F0",
+      "address": "0x004D95F0",
+      "size": 49,
+      "sha256": "6427eb0e96eb4074de153138a75d4684167bde3d734926a45c7acb75aac38428",
+      "purpose": "Queue the reported ball state for the FlagBall HUD.",
+      "direct_call_site": "0x004DE17B"
+    },
+    {
+      "name": "ReportSpellIconFlash_4D9630",
+      "address": "0x004D9630",
+      "size": 49,
+      "sha256": "e0538d179f813f28f370152f5d720a0391761cb76d7933dd03999507d692f640",
+      "purpose": "Send the spell status message used to flash its icon.",
+      "direct_call_site": "0x004FB540"
+    },
+    {
+      "name": "ReportSecondaryWeapon_4D9670",
+      "address": "0x004D9670",
+      "size": 54,
+      "sha256": "11562159a7f04e3b631ba5a3fb8d83613820fce0f166a10531217126d2b4eec0",
+      "purpose": "Report the player's secondary weapon by its network code.",
+      "direct_call_site": "0x0041B25F"
+    },
+    {
+      "name": "ReportLastQuiver_4D96B0",
+      "address": "0x004D96B0",
+      "size": 46,
+      "sha256": "f2b8dddb87d54fd71aa9b936c68b6fc4d8a4c38c208853ec45babe0a700e6d64",
+      "purpose": "Report the player's last quiver by its network code.",
+      "direct_call_site": "0x0041B2B5"
+    },
+    {
+      "name": "ReportInventoryLoaded_4D96E0",
+      "address": "0x004D96E0",
+      "size": 31,
+      "sha256": "5ddb7d19855dab8c16fab4ea60d276986fa56b34f55bc5a43f7b57f04bcec791",
+      "purpose": "Send the inventory-loaded marker to its recipient.",
+      "direct_call_site": "0x0041B38C"
+    },
+    {
+      "name": "AnnounceNetworkCompressionMode_4D9700",
+      "address": "0x004D9700",
+      "size": 70,
+      "sha256": "64ca9f7ab62e601412300268ecea110be6dfb9ca2709aa1f7d75da09788cdbc8",
+      "purpose": "Select the localized announcement for the current network compression mode.",
+      "direct_call_site": "0x004D2F44"
+    },
+    {
       "name": "clearPlayerScriptMessages_4D9760",
       "address": "0x004D9760",
       "size": 56,
       "sha256": "1693946f18f0cd0a79bc104e83b1675865a013e816139c1cf76b7fec47432e81",
       "purpose": "Checks the Player class and queues the single 0xCB byte as an unsequenced important packet to the controlling player's slot. PE32 file offset 0x0D9760."
+    },
+    {
+      "name": "ReportObjectFriendStatus_4D97A0",
+      "address": "0x004D97A0",
+      "size": 57,
+      "sha256": "aae71eaeedb51ce26f097e271a0d076cf90b822fe9a87dafddef7f958db3db8e",
+      "purpose": "Report that an object is added to or removed from the client's friend list.",
+      "direct_call_site": "0x00519477"
+    },
+    {
+      "name": "ResetClientFriendList_4D97E0",
+      "address": "0x004D97E0",
+      "size": 31,
+      "sha256": "6bacd575a266198e06be36d8ab00d6d5a14a3b6386e00d778a7b31b2f2e7c4d6",
+      "purpose": "Send the marker that clears the recipient's friend list.",
+      "direct_call_site": "0x00418ED2"
+    },
+    {
+      "name": "ReportClientFadeBegin_4D9800",
+      "address": "0x004D9800",
+      "size": 57,
+      "sha256": "8757506897075bbeb0c6cbf8e1ac9401710c9edec320f4cb7705b95d1214be1a",
+      "purpose": "Send the fade direction and menu flag to the clients.",
+      "direct_call_site": "0x004D1889"
+    },
+    {
+      "name": "ReportHarpoonAttach_4D9840",
+      "address": "0x004D9840",
+      "size": 89,
+      "sha256": "e7be84844cc7a989d94d3b64c5c91a7ea94d1f2e1a6d86246fb37c816bb5976b",
+      "purpose": "Broadcast the duration effect report for attaching a Harpoon rope.",
+      "direct_call_site": "0x0054F6FA"
+    },
+    {
+      "name": "ReportHarpoonBreak_4D98A0",
+      "address": "0x004D98A0",
+      "size": 89,
+      "sha256": "fbebc35ccf3c34762f5ce84aae290d9841dea018ef0b4eb097eb827f1ac3e6b9",
+      "purpose": "Broadcast the duration effect report for removing a Harpoon rope.",
+      "direct_call_site": "0x004FC34A"
+    },
+    {
+      "name": "ReportPlayerVitals_4D9900",
+      "address": "0x004D9900",
+      "size": 795,
+      "sha256": "88a18635498fc075d112a7d7c636ca3262f88506b8765f393c1dc5040c7f0a82",
+      "purpose": "Check which of the player's vitals changed and report the updates.",
+      "direct_call_site": "0x00518CB4"
     },
     {
       "name": "nox_xxx_playerReportAnything_armor_delta_4D992A",
@@ -27988,6 +28396,22 @@
       "size": 205,
       "sha256": "14b24ea979f4b4e7f01e03865d68d3ad9dc033d4d4f717a450007bfba406f7c8",
       "purpose": "Sends the four raw class multiplier words with opcode 0xEF. Unknown classes return the raw class minus two."
+    },
+    {
+      "name": "SendQuestStartNotice_4D9CF0",
+      "address": "0x004D9CF0",
+      "size": 36,
+      "sha256": "d4e99082c150270a7c39c3ea544f00033c09f0087c493a2c7c531b4611713877",
+      "purpose": "Send the Quest start announcement to the recipient.",
+      "direct_call_site": "0x004D6CC6"
+    },
+    {
+      "name": "SendQuestParticipantNotice_4D9D20",
+      "address": "0x004D9D20",
+      "size": 49,
+      "sha256": "eae97bdacb5209112512eb51cbc924541b4ab52d7a823110194954b63a18fafc",
+      "purpose": "Send the announcement for the current Quest participant.",
+      "direct_call_site": "0x004D6D68"
     },
     {
       "name": "sendQuestExtraLives_4D9D60",
@@ -28053,6 +28477,14 @@
       "purpose": "Formats the text, selects narrow or wide packet encoding and queues opcode A8 by traversing active player slots. PE32 file offset 0x0D9FD0."
     },
     {
+      "name": "SendInformNotice_4DA0F0",
+      "address": "0x004DA0F0",
+      "size": 108,
+      "sha256": "eee9ec5034ee636029ecb77ff1eb00c0fb9a3e7bd2729a87a64e86d8878a89f4",
+      "purpose": "Encode the supported inform notice forms and queue the selected message.",
+      "direct_call_site": "0x00421E0E"
+    },
+    {
       "name": "nox_xxx_netInformTextMsg2_4DA180",
       "address": "0x004DA180",
       "size": 272,
@@ -28072,6 +28504,22 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
+    },
+    {
+      "name": "SendPrivatePlayerMessage_4DA2C0",
+      "address": "0x004DA2C0",
+      "size": 200,
+      "sha256": "67dbad85b34603d441dcd51578e2179715ff43405dd88fc2a83265988056264b",
+      "purpose": "Resolve the message identifier and queue the private message for its player.",
+      "direct_call_site": "0x00421DCF"
+    },
+    {
+      "name": "PrintLocalizedMessageToPlayers_4DA390",
+      "address": "0x004DA390",
+      "size": 44,
+      "sha256": "f7a694dc7b4dbd0b515c69892551af1e061e96a25131a5a10500f2a44e03996f",
+      "purpose": "Walk the active player units and send each the localized line.",
+      "direct_call_site": "0x0040A2E2"
     },
     {
       "name": "detachWorldObjectList_4DA3C0",
@@ -35308,6 +35756,14 @@
       "size": 5,
       "sha256": "e0138dfbd63b9b805bdf678825051a8d457a421729e7a7fbe0bb701118797e98",
       "purpose": "the exact decoded direct rel32 call at 004FAD3B targeting buff application at 004FF380"
+    },
+    {
+      "name": "AwardBeastGuide_4FAE80",
+      "address": "0x004FAE80",
+      "size": 379,
+      "sha256": "eb7ced87cf5c45a2562a154df84bbfafa26be7429a843720bc70f28b86fed1a8",
+      "purpose": "Update player guide ownership and send the guide award report when requested.",
+      "direct_call_site": "0x0041B62A"
     },
     {
       "name": "nox_xxx_abilGetError_4FB0B0_magic_plyrspel",
@@ -44581,6 +45037,14 @@
       "size": 6,
       "sha256": "2b9733f367eead247663b55b0dc0d3e5b439ede571b15b23a5ead243fe12b682",
       "purpose": "the exact PE32 callback-identity comparison accepting only SpellRewardXfer before storing the generated reward spell ID"
+    },
+    {
+      "name": "ReportPlayerVitalsThrottled_528030",
+      "address": "0x00528030",
+      "size": 325,
+      "sha256": "209da0a18aed32dad82638571b99bade38eb76dc93de0e14ad48f549e49abc46",
+      "purpose": "Report current player vitals on the original throttled update path.",
+      "direct_call_site": "0x004D9BB4"
     },
     {
       "name": "nox_xxx_checkIsKillable_528190",
@@ -55199,6 +55663,30 @@
       "size": 43,
       "sha256": "046d7ea0fb3e22e99db4d36b4285f530252f57af460def913c61099ee7e801a7",
       "purpose": "Byte indices selecting destinations in the original table at 004CBF00.",
+      "executable_section": true
+    },
+    {
+      "name": "networkCompressionNoticeDispatch_4D9748",
+      "address": "0x004D9748",
+      "size": 16,
+      "sha256": "17bfc52c4603b5ef797613db64953f0f99b49743d9086bb9dd40c61ca843fb02",
+      "purpose": "Original case addresses read by the dispatch at 004D9709.",
+      "executable_section": true
+    },
+    {
+      "name": "informNoticeDispatch_4DA15C",
+      "address": "0x004DA15C",
+      "size": 12,
+      "sha256": "b9ab7788b7fa35b2e6ae165611e3c156a99a6e20124975a178102989f0c3917a",
+      "purpose": "Original case addresses read by the dispatch at 004DA104.",
+      "executable_section": true
+    },
+    {
+      "name": "informNoticeSelector_4DA168",
+      "address": "0x004DA168",
+      "size": 22,
+      "sha256": "bc62030d1fc2ffdc9ebd88e8b2c7c6e6dd239d975b8941f623a05479caf9279d",
+      "purpose": "Original inform notice selectors for the dispatch at 004DA104.",
       "executable_section": true
     },
     {

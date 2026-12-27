@@ -22,6 +22,11 @@ WINDOW_CALLBACK_COUNTS = {
 }
 # Each index is zero-based in the original cdecl argument list.
 FUNCTION_POINTER_ARGUMENTS = {
+    0x43DE40: ("main_loop_callbacks", 0),
+    0x46C3E0: ("window_constructor_callbacks", 6),
+    0x47D5B0: ("render_source_callbacks", 0),
+    0x48A210: ("display_mode_callbacks", 0),
+    0x4B0640: ("movie_completion_callbacks", 0),
     0x517B70: ("spatial_callbacks", 1),  # Single grid cell
     0x517C10: ("spatial_callbacks", 1),  # Objects in a rectangle
     0x517DC0: ("spatial_callbacks", 1),  # Missiles in a rectangle

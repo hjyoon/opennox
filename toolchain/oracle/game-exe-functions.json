@@ -16087,6 +16087,13 @@
       "direct_call_site": "0x00430210"
     },
     {
+      "name": "RegisterDisplayMode_47FCE0",
+      "address": "0x0047FCE0",
+      "size": 130,
+      "sha256": "0a5aea528486844378b90cd595ae465e842a5907b7528771a2548a2b0ddbb154",
+      "purpose": "Adds a display mode to the list unless width, height, RGB bit depth and surface capabilities already match an entry. Original callback argument at 0047FDD2."
+    },
+    {
       "name": "RecreateClientRenderTarget_47FD70",
       "address": "0x0047FD70",
       "size": 370,
@@ -16687,6 +16694,13 @@
       "sha256": "5c3725ab774aadbe6add5744d1838fc32f18a8f19c39304816de2f00a339c064",
       "purpose": "Clear the audio chunk's buffer owner pointer.",
       "direct_call_site": "0x004BD6BE"
+    },
+    {
+      "name": "EntryFieldPreprocessEvent_488710",
+      "address": "0x00488710",
+      "size": 288,
+      "sha256": "399ed42a6ef5e9692a1cb1517d7f868aab4ee282e886f43d10ad6254be9a756b",
+      "purpose": "Handles focus changes, storage cleanup and text access or replacement for an entry-field window. Original callback argument at 00488530."
     },
     {
       "name": "InstallTextEntryWindowCallbacks_488830",
@@ -18676,6 +18690,13 @@
       "sha256": "3e0eb00fd4a1904481ea4b91facb0c35b2b674bfa5c4b4e8fbd48196347ca5b1",
       "purpose": "Installs the particle image data callback, draws the cached sprite at the supplied coordinates, and restores the previous callback.",
       "direct_call_site": "0x004AFF0C"
+    },
+    {
+      "name": "ReadCachedParticleSpritePixels_4B0B20",
+      "address": "0x004B0B20",
+      "size": 7,
+      "sha256": "70d1bff2376999b64365e947e0c0a8bab942f981962111fc8728487516761fc8",
+      "purpose": "Returns the image data pointer contained in the temporary particle sprite descriptor. Original callback argument at 004B0828."
     },
     {
       "name": "ReleaseParticleSpriteDrawHook_4B0B80",

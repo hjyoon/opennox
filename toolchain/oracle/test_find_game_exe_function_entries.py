@@ -78,8 +78,8 @@ class CodeImage:
         return self.data[offset:offset + size]
 
 
-class ComparisonCallbackTest(unittest.TestCase):
-    def comparison_callbacks(self, callee, args):
+class FunctionPointerArgumentTest(unittest.TestCase):
+    def callbacks(self, callee, args, source="comparison_callbacks"):
         base = 0x00566000
         code = b"".join(b"\x50" if value is None else b"\x68" + struct.pack("<I", value) for value in args)
         code += b"\xe8" + struct.pack("<i", callee - (base + len(code) + 5)) + b"\xc3"
@@ -94,8 +94,8 @@ class ComparisonCallbackTest(unittest.TestCase):
         }
         entries = finder["EntrySearch"](CodeImage(base, code), manifest).report()["entries"]
         return {
-            row["address"]: row["references"]["comparison_callbacks"]
-            for row in entries if "comparison_callbacks" in row["references"]
+            row["address"]: row["references"][source]
+            for row in entries if source in row["references"]
         }
 
     def test_uses_the_fourth_sort_and_fifth_search_arguments(self):
@@ -103,11 +103,20 @@ class ComparisonCallbackTest(unittest.TestCase):
         records = 0x00566800
         key = 0x00566900
         want = {"0x00566700": ["0x00566000"]}
-        self.assertEqual(self.comparison_callbacks(0x56624F, (comparator, 8, 3, records)), want)
-        self.assertEqual(self.comparison_callbacks(0x56641D, (comparator, 8, 3, records, key)), want)
+        self.assertEqual(self.callbacks(0x56624F, (comparator, 8, 3, records)), want)
+        self.assertEqual(self.callbacks(0x56641D, (comparator, 8, 3, records, key)), want)
 
     def test_omits_a_comparator_passed_through_a_register(self):
-        self.assertEqual(self.comparison_callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
+        self.assertEqual(self.callbacks(0x56641D, (None, 8, 3, 0x00566800, 0x00566900)), {})
+
+    def test_uses_only_the_last_argument_of_the_window_constructor(self):
+        args = (0x00566700, 40, 200, 4, 12, 1, 0x00566800)
+        self.assertEqual(self.callbacks(0x46C3E0, args, "window_constructor_callbacks"),
+                         {"0x00566700": ["0x00566000"]})
+
+    def test_uses_the_first_argument_of_the_sprite_data_reader_setter(self):
+        self.assertEqual(self.callbacks(0x47D5B0, (0x00566700,), "render_source_callbacks"),
+                         {"0x00566700": ["0x00566000"]})
 
 
 class GlobalCallbackTest(unittest.TestCase):

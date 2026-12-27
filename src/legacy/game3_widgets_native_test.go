@@ -4,17 +4,18 @@ package legacy
 
 import (
 	"fmt"
-	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"image"
 	"math"
 	"runtime"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
-func TestGame3NearbyNativeCReferences(t *testing.T) {
+func TestGame3NearbyNativeMatchesGAMEEXE(t *testing.T) {
 	for _, ref := range []bool{false, true} {
 		if p, ok := cfixture.Game3WidgetServerCount(ref); !ok || (unsafe.Sizeof(uintptr(0)) == 8 && p <= math.MaxUint32) {
 			t.Fatal("native linked server-node count/identity")
@@ -24,16 +25,28 @@ func TestGame3NearbyNativeCReferences(t *testing.T) {
 		t.Fatal("public nearby registry narrowed a server pointer")
 	}
 
-	for _, xy := range [][2]int32{{0, 0}, {215, 26}, {216, 27}, {400, 251}, {601, 452}, {math.MinInt32, math.MaxInt32}, {math.MaxInt32, math.MinInt32}, {-1, -1}} {
-		t.Run(fmt.Sprintf("position/%d,%d", xy[0], xy[1]), func(t *testing.T) {
-			got, want := cfixture.Game3WidgetReferencePosition(false, xy[0], xy[1]), cfixture.Game3WidgetReferencePosition(true, xy[0], xy[1])
-			if got != want {
-				t.Fatalf("native=%v C=%v", got, want)
+	// GAME.EXE 004A2830 uses signed coordinates with 32-bit wrapping.
+	for _, tc := range []struct {
+		x, y int32
+		want [2]uint32
+	}{
+		{0, 0, [2]uint32{216, 27}},
+		{215, 26, [2]uint32{216, 27}},
+		{216, 27, [2]uint32{216, 27}},
+		{400, 251, [2]uint32{300, 231}},
+		{601, 452, [2]uint32{400, 251}},
+		{math.MinInt32, math.MaxInt32, [2]uint32{math.MaxInt32 - 99, math.MaxInt32 - 20}},
+		{math.MaxInt32, math.MinInt32, [2]uint32{math.MaxInt32 - 100, math.MaxInt32 - 19}},
+		{-1, -1, [2]uint32{216, 27}},
+	} {
+		t.Run(fmt.Sprintf("position/%d,%d", tc.x, tc.y), func(t *testing.T) {
+			if got := cfixture.Game3WidgetReferencePosition(false, tc.x, tc.y); got != tc.want {
+				t.Fatalf("native=%v GAME.EXE=%v", got, tc.want)
 			}
 		})
 	}
 	t.Run("position/native-owners", func(t *testing.T) {
-		want := cfixture.Game3WidgetReferencePosition(true, 216, 27)
+		want := [2]uint32{216, 27}
 		for _, ref := range []bool{false, true} {
 			got, address, intact := cfixture.Game3WidgetPositionCOwner(ref, 216, 27)
 			if !intact || got != want || (unsafe.Sizeof(uintptr(0)) == 8 && address <= math.MaxUint32) {
@@ -44,13 +57,24 @@ func TestGame3NearbyNativeCReferences(t *testing.T) {
 			t.Fatalf("pinned Go position: value=%v want=%v returned-same-owner=%t", got, want, same)
 		}
 	})
-	for _, r := range []float64{0, 1, 5, 15.5, 10000000000, math.Inf(1), math.NaN()} {
+	// The original x87 branch at 004A25A1 accepts unordered (NaN) radii.
+	for _, tc := range []struct {
+		radius float64
+		nearby bool
+	}{
+		{0, false},
+		{1, false},
+		{5, false},
+		{15.5, false},
+		{1e10, true},
+		{math.Inf(1), true},
+		{math.NaN(), true},
+	} {
 		for _, xy := range [][2]uint32{{0, 0}, {3, 4}, {0xffffffff, 0x80000000}, {0x7fffffff, 0xffffffff}} {
-			t.Run(fmt.Sprintf("distance/%08x,%08x/%g", xy[0], xy[1], r), func(t *testing.T) {
-				got, p := cfixture.Game3WidgetReferenceDistance(false, xy[0], xy[1], -32768, 32767, r)
-				want, _ := cfixture.Game3WidgetReferenceDistance(true, xy[0], xy[1], -32768, 32767, r)
-				if got != want {
-					t.Fatalf("native=%v C=%v", got, want)
+			t.Run(fmt.Sprintf("distance/%08x,%08x/%g", xy[0], xy[1], tc.radius), func(t *testing.T) {
+				got, p := cfixture.Game3WidgetReferenceDistance(false, xy[0], xy[1], -32768, 32767, tc.radius)
+				if got != tc.nearby {
+					t.Fatalf("native=%v GAME.EXE=%v", got, tc.nearby)
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 && p <= math.MaxUint32 {
 					t.Fatal("C server allocation did not exercise full native pointer")

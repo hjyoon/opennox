@@ -77,11 +77,11 @@ func sub_4A49D0(win *C.nox_window, draw *C.nox_window_data) C.int {
 }
 
 //export sub_4A5E90
-func sub_4A5E90() C.int { return C.int(initColorSelection()) }
+func sub_4A5E90() C.int { return C.int(initializeColorSelectionControls_4A5E90()) }
 
 //export sub_4A61E0
 func sub_4A61E0(win *C.nox_window, group C.int, rgb *C.uchar) C.uintptr_t {
-	return C.uintptr_t(matchColorSelection(asWindow(win), int32(group), (*[3]byte)(unsafe.Pointer(rgb))))
+	return C.uintptr_t(matchCharacterColorSwatch_4A61E0(asWindow(win), int32(group), (*[3]byte)(unsafe.Pointer(rgb))))
 }
 
 //export sub_4A6890
@@ -107,17 +107,17 @@ func sub_4A7270(win *C.nox_window, event C.int, packedMousePos, _ C.uintptr_t) C
 
 //export sub_4A72D0
 func sub_4A72D0(index C.ushort) *C.nox_window {
-	return (*C.nox_window)(closeColorSelectionPalette(uint16(index)).C())
+	return (*C.nox_window)(closeCharacterColorPalette_4A72D0(uint16(index)).C())
 }
 
 //export sub_4A7530
 func sub_4A7530(group C.ushort) *C.nox_window {
-	return (*C.nox_window)(fillColorSelectionPalette(uint16(group)).C())
+	return (*C.nox_window)(populateCharacterColorPalette_4A7530(uint16(group)).C())
 }
 
 //export sub_4A7580
 func sub_4A7580(x, y C.int) C.int {
-	return C.int(showColorSelectionPalette(int32(x), int32(y)))
+	return C.int(showCharacterColorPalette_4A7580(int32(x), int32(y)))
 }
 
 //export sub_4A7330

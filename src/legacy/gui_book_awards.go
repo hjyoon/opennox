@@ -273,18 +273,18 @@ func notifyBookReward_499CF0(kind bookRewardKind, id, extra int32) {
 	}
 	x, y := int32(5), clientDisplayStorageNative.height/3
 	setBookRewardPage_45D200(kind, id, image.Pt(int(x), int(y)))
-	emitBookRewardEdge(color, x, y, 271, 166, 1, 1)
-	emitBookRewardEdge(color, x, y, 135, 166, 2, 1)
-	emitBookRewardEdge(color, x, y+166, 135, 166, 2, 1)
-	emitBookRewardEdge(color, x+271, y, 271, 166, 1, 2)
-	emitBookRewardEdge(color, x+135, y, 135, 166, 2, 2)
-	emitBookRewardEdge(color, x+135, y+166, 135, 166, 2, 2)
+	emitBookRewardEdgeParticles_499E70(color, x, y, 271, 166, 1, 1)
+	emitBookRewardEdgeParticles_499E70(color, x, y, 135, 166, 2, 1)
+	emitBookRewardEdgeParticles_499E70(color, x, y+166, 135, 166, 2, 1)
+	emitBookRewardEdgeParticles_499E70(color, x+271, y, 271, 166, 1, 2)
+	emitBookRewardEdgeParticles_499E70(color, x+135, y, 135, 166, 2, 2)
+	emitBookRewardEdgeParticles_499E70(color, x+135, y+166, 135, 166, 2, 2)
 	if kind != bookGuideReward && extra == 1 {
 		startBookQuickbarReward_45D570(bookRewardKind(uint32(kind)), id)
 	}
 }
 
-func emitBookRewardEdge(color, x, y, width, height, edge, motion int32) int32 {
+func emitBookRewardEdgeParticles_499E70(color, x, y, width, height, edge, motion int32) int32 {
 	for range 100 {
 		px, py := x, y
 		if edge == 2 {

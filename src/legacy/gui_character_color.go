@@ -112,7 +112,7 @@ func showCharacterColor() int32 {
 	animation.StateID = client.StateColorSelect
 	animation.SlideOutStartCallback = colorSelectionIDs.startOut
 	animation.SlideOutDoneCallback = colorSelectionIDs.doneOut
-	initColorSelection()
+	initializeColorSelectionControls_4A5E90()
 	for _, ids := range [...][2]uint{{720, 729}, {761, 792}} {
 		for id := ids[0]; id <= ids[1]; id++ {
 			root.ChildByID(id).SetDrawC(colorSelectionIDs.swatchDraw)
@@ -132,7 +132,7 @@ func showCharacterColor() int32 {
 	return 1
 }
 
-func initColorSelection() int32 {
+func initializeColorSelectionControls_4A5E90() int32 {
 	InitCharacterClothingColors_4A5E90()
 	for i := range colorSelectSwatches {
 		win := colorSelectRoot.ChildByID(uint(720 + i))
@@ -159,7 +159,7 @@ func initColorSelection() int32 {
 			if i == 0 {
 				group = 2
 			}
-			matchColorSelection(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
+			matchCharacterColorSwatch_4A61E0(colorSelectSwatches[i], group, (*[3]byte)(unsafe.Add(base, off)))
 		}
 		for i := 5; i < len(colorSelectSwatches); i++ {
 			result = int32(uint32(*(*byte)(unsafe.Add(base, 78+i))) << 16)
@@ -169,7 +169,7 @@ func initColorSelection() int32 {
 	return result
 }
 
-func matchColorSelection(win *gui.Window, group int32, rgb *[3]byte) uintptr {
+func matchCharacterColorSwatch_4A61E0(win *gui.Window, group int32, rgb *[3]byte) uintptr {
 	index := uint32(0)
 	p := memmap.PtrOff(0x5D4594, uintptr(1307797+96*int64(group)))
 	result := uintptr(p)
@@ -201,7 +201,7 @@ func colorSelectionStartOut() int32 {
 	colorSelectAnimation.SetState(gui.AnimOut)
 	SetMenuAnimationState_43BE40(2)
 	Nox_xxx_clientPlaySoundSpecial_452D80(923, 100)
-	saveColorSelectionProfile()
+	storeCharacterColorProfile_4A68C0()
 	return 1
 }
 
@@ -242,7 +242,7 @@ func colorSelectionName(dst *uint16) {
 		copyColorSelectionName(name, loadLocalizedString("DefaultName", colorSelectionStringsFile))
 	}
 	copyColorSelectionName(dst, name)
-	if !normalizeColorSelectionName(dst) {
+	if !normalizeCharacterColorProfileName_4A6B50(dst) {
 		copyColorSelectionName(dst, loadLocalizedString("DefaultName", colorSelectionStringsFile))
 	}
 }
@@ -264,7 +264,7 @@ func captureColorSelection() [20]byte {
 	return colors
 }
 
-func saveColorSelectionProfile() *uint16 {
+func storeCharacterColorProfile_4A68C0() *uint16 {
 	base := colorSelectProfile.C()
 	name := (*uint16)(base)
 	colorSelectionName(name)
@@ -293,7 +293,7 @@ func colorSelectionSaveName(save *server.SaveGameInfo) string {
 	return ""
 }
 
-func saveColorSelection() bool {
+func saveCharacterColorSelection_4A75C0() bool {
 	var save server.SaveGameInfo
 	coop := noxflags.HasGame(noxflags.GameModeCoop)
 	if coop {
@@ -356,15 +356,15 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 		} else if id <= 724 {
 			group = 1
 		}
-		fillColorSelectionPalette(group)
-		showColorSelectionPalette(int32(uint16(packedMousePos)), int32(packedMousePos>>16))
+		populateCharacterColorPalette_4A7530(group)
+		showCharacterColorPalette_4A7580(int32(uint16(packedMousePos)), int32(packedMousePos>>16))
 	case id >= 731 && id <= 734:
 		w := colorSelectRoot.ChildByID(id - 20)
 		if w != nil {
 			w.SetEnabled(!w.GetFlags().IsEnabled())
 		}
 	case id >= 761 && id <= 792:
-		closeColorSelectionPalette(uint16(id - 761))
+		closeCharacterColorPalette_4A72D0(uint16(id - 761))
 	case id == 799:
 		client := GetClient()
 		if memmap.Uint32(0x5D4594, characterSelectionExtraPopOffset_713B9C) == 1 {
@@ -373,7 +373,7 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 		client.GamePopState()
 		client.GamePopState()
 		legacyWords.colorSelectionUseDefaults_5B0D7C = 1
-		if saveColorSelection() {
+		if saveCharacterColorSelection_4A75C0() {
 			firstMap := [...]string{"war01a.map", "wiz01a.map", "con01a.map"}
 			if class := int(colorSelectProfile.PlayerClass()); class < len(firstMap) {
 				SetCurrentMapFilename_409D70(firstMap[class])
@@ -387,7 +387,7 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 	return 1
 }
 
-func closeColorSelectionPalette(index uint16) *gui.Window {
+func closeCharacterColorPalette_4A72D0(index uint16) *gui.Window {
 	colorSelectPalette.StackPop()
 	colorSelectPalette.Hide()
 	if index >= 32 {
@@ -400,7 +400,7 @@ func closeColorSelectionPalette(index uint16) *gui.Window {
 	return win
 }
 
-func fillColorSelectionPalette(group uint16) *gui.Window {
+func populateCharacterColorPalette_4A7530(group uint16) *gui.Window {
 	*memmap.PtrUint32(0x5D4594, 1307788) = uint32(group)
 	var win *gui.Window
 	for id := uint(761); id <= 792; id++ {
@@ -412,7 +412,7 @@ func fillColorSelectionPalette(group uint16) *gui.Window {
 	return win
 }
 
-func showColorSelectionPalette(x, y int32) int32 {
+func showCharacterColorPalette_4A7580(x, y int32) int32 {
 	win := colorSelectPalette
 	win.ShowModal()
 	win.StackPush()
@@ -434,7 +434,7 @@ func handleColorPaletteOutsidePress_4A7270(win *gui.Window, event int, packedMou
 	if x >= left && x <= left+int32(size.X) && y >= top && y <= top+int32(size.Y) {
 		return 0
 	}
-	closeColorSelectionPalette(0xDEAD)
+	closeCharacterColorPalette_4A72D0(0xDEAD)
 	return 1
 }
 
@@ -508,7 +508,7 @@ func drawColorSelectionModel_4A6DC0(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func normalizeColorSelectionName(p *uint16) bool {
+func normalizeCharacterColorProfileName_4A6B50(p *uint16) bool {
 	n := alloc.StrLen(p)
 	s := unsafe.Slice(p, n+1)
 	space := func(c uint16) bool { return c == ' ' || (c >= '\t' && c <= '\r') }

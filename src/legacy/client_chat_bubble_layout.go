@@ -68,6 +68,6 @@ func layoutChatBubble_48DD1F(bubble *chatBubble, vp *noxrender.Viewport, render 
 		y, bubble.drawTail = bottom-bubble.height-fontHeight, 0
 	}
 	box := chatBubbleRect{left: x, top: y, right: x + bubble.width, bottom: y + bubble.height}
-	avoidChatBubblePanels(&box, &bubble.drawTail)
+	avoidChatBubbleInterfacePanels_48E000(&box, &bubble.drawTail)
 	bubble.x, bubble.y = box.left, box.top
 }

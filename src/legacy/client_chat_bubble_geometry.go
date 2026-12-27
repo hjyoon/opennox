@@ -16,7 +16,7 @@ func chatBubbleTouchesRect(box *chatBubbleRect, left, top, right, bottom int32) 
 	return corner(box.left, box.top) || corner(box.right, box.bottom)
 }
 
-func avoidChatBubblePanels(box *chatBubbleRect, drawTail *uint32) bool {
+func avoidChatBubbleInterfacePanels_48E000(box *chatBubbleRect, drawTail *uint32) bool {
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	if box.left < 0 || box.top < 0 || box.right > width || box.bottom > height {
 		*drawTail = 0
@@ -76,10 +76,10 @@ func positionChatBubble(bubble *chatBubble) byte {
 			return result
 		}
 		result = 0
-		if !chatBubblesOverlap(bubble, earlier) {
+		if !chatBubbleRectsOverlap_48E480(bubble, earlier) {
 			continue
 		}
-		zone := chatBubbleZone(bubble.x+int32(uint32(bubble.width)/2), bubble.y+int32(uint32(bubble.height)/2))
+		zone := classifyChatBubbleScreenZone_48E530(bubble.x+int32(uint32(bubble.width)/2), bubble.y+int32(uint32(bubble.height)/2))
 		for _, moves := range chatBubbleMoves[zone] {
 			for bit := range 8 {
 				result = byte(1 << bit)
@@ -89,7 +89,7 @@ func positionChatBubble(bubble *chatBubble) byte {
 				gap := 2 * chatBubbleDefaultFontHeight()
 				var x, y int32
 				chatBubbleCandidate(result, gap, bubble, earlier, &x, &y)
-				if chatBubblePositionAvailable(bubble, x, y) {
+				if canPlaceChatBubbleAt_48E5C0(bubble, x, y) {
 					bubble.x, bubble.y = x, y
 					return 1
 				}
@@ -101,7 +101,7 @@ func positionChatBubble(bubble *chatBubble) byte {
 	return result
 }
 
-func chatBubblesOverlap(a, b *chatBubble) bool {
+func chatBubbleRectsOverlap_48E480(a, b *chatBubble) bool {
 	pad := chatBubbleDefaultFontHeight()
 	return uint32(a.x-pad) < uint32(b.x+b.width+pad) &&
 		uint32(a.x+a.width+pad) > uint32(b.x-pad) &&
@@ -109,7 +109,7 @@ func chatBubblesOverlap(a, b *chatBubble) bool {
 		a.y+a.height+pad > b.y-pad
 }
 
-func chatBubbleZone(x, y int32) int32 {
+func classifyChatBubbleScreenZone_48E530(x, y int32) int32 {
 	column := int32(16)
 	if x >= 2*clientDisplayStorageNative.width/3 {
 		column = 64
@@ -125,11 +125,11 @@ func chatBubbleZone(x, y int32) int32 {
 	return column | 2
 }
 
-func chatBubblePositionAvailable(bubble *chatBubble, x, y int32) bool {
+func canPlaceChatBubbleAt_48E5C0(bubble *chatBubble, x, y int32) bool {
 	chatBubbleDefaultFontHeight()
 	rect := chatBubbleRect{left: x, top: y, right: x + bubble.width, bottom: y + bubble.height}
 	tail := uint32(1)
-	avoidChatBubblePanels(&rect, &tail)
+	avoidChatBubbleInterfacePanels_48E000(&rect, &tail)
 	if tail == 0 {
 		return false
 	}
@@ -142,7 +142,7 @@ func chatBubblePositionAvailable(bubble *chatBubble, x, y int32) bool {
 		}
 		oldX, oldY := bubble.x, bubble.y
 		bubble.x, bubble.y = x, y
-		overlaps := chatBubblesOverlap(bubble, other)
+		overlaps := chatBubbleRectsOverlap_48E480(bubble, other)
 		bubble.x, bubble.y = oldX, oldY
 		if overlaps {
 			return false

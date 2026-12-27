@@ -31,7 +31,7 @@ func sub_4A2560(xy *C.nox_cgo_const_uint32, s *C.nox_const_gui_server_ent) C.int
 
 //export sub_4A25C0
 func sub_4A25C0(xy *C.uint32_t, head *C.nox_list_item_t) C.int {
-	return C.int(countNearbyWOLServers((*[2]uint32)(unsafe.Pointer(xy)), (*intrusiveListNode425760)(unsafe.Pointer(head))))
+	return C.int(countNearbyWOLServers_4A25C0((*[2]uint32)(unsafe.Pointer(xy)), (*intrusiveListNode425760)(unsafe.Pointer(head))))
 }
 
 //export sub_4A2610
@@ -40,7 +40,7 @@ func sub_4A2610(owner *C.nox_window, xy *C.uint32_t, head *C.nox_list_item_t) *C
 	if owner != nil {
 		callback = unsafe.Pointer(owner.field_94)
 	}
-	return (*C.nox_window)(showNearbyWOLServers(asWindow(owner), (*[2]uint32)(unsafe.Pointer(xy)),
+	return (*C.nox_window)(showNearbyWOLServers_4A2610(asWindow(owner), (*[2]uint32)(unsafe.Pointer(xy)),
 		(*intrusiveListNode425760)(unsafe.Pointer(head)), callback).C())
 }
 
@@ -56,7 +56,7 @@ func sub_4A2830(x, y C.int, out *C.uint32_t) *C.uint32_t {
 }
 
 //export sub_4A2890
-func sub_4A2890() C.int { return C.int(closeWOLNearby()) }
+func sub_4A2890() C.int { return C.int(closeNearbyWOLServers_4A2890()) }
 
 //export sub_4A28B0
 func sub_4A28B0() C.int {
@@ -68,5 +68,5 @@ func sub_4A28B0() C.int {
 
 //export sub_4A28C0
 func sub_4A28C0(i C.int) *C.nox_gui_server_ent_t {
-	return nearbyWOLServer(int32(i)).C()
+	return nearbyWOLServerAtIndex_4A28C0(int32(i)).C()
 }

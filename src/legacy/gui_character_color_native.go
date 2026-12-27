@@ -26,7 +26,9 @@ func nox_client_selColorSetEquipmentPalette(index C.uchar) C.int {
 func nox_game_showSelColor_4A5D00() C.int { return C.int(showCharacterColor()) }
 
 //export sub_4A68C0
-func sub_4A68C0() *C.wchar2_t { return (*C.wchar2_t)(unsafe.Pointer(saveColorSelectionProfile())) }
+func sub_4A68C0() *C.wchar2_t {
+	return (*C.wchar2_t)(unsafe.Pointer(storeCharacterColorProfile_4A68C0()))
+}
 
 //export sub_4A75C0
-func sub_4A75C0() C.int { return C.int(bool2int(saveColorSelection())) }
+func sub_4A75C0() C.int { return C.int(bool2int(saveCharacterColorSelection_4A75C0())) }

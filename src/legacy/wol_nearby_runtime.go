@@ -18,7 +18,7 @@ func isNearbyWOLServer(point *[2]uint32, record *Nox_gui_server_ent_t) bool {
 	return point != nil && withinNearbyServerRadius_4A2560(point[0], point[1], record.MapX, record.MapY, memmap.Float64(0x581450, nearbyServerRadiusOffset_583A48))
 }
 
-func countNearbyWOLServers(point *[2]uint32, head *intrusiveListNode425760) int32 {
+func countNearbyWOLServers_4A25C0(point *[2]uint32, head *intrusiveListNode425760) int32 {
 	var count int32
 	for it := intrusiveListFirstSafe425890(head); it != nil; it = intrusiveListNextSafe4258A0(it) {
 		record := &(*wolServerListNode)(unsafe.Pointer(it)).record
@@ -29,7 +29,7 @@ func countNearbyWOLServers(point *[2]uint32, head *intrusiveListNode425760) int3
 	return count
 }
 
-func showNearbyWOLServers(owner *gui.Window, point *[2]uint32, head *intrusiveListNode425760, abiCallback unsafe.Pointer) *gui.Window {
+func showNearbyWOLServers_4A2610(owner *gui.Window, point *[2]uint32, head *intrusiveListNode425760, abiCallback unsafe.Pointer) *gui.Window {
 	count := &worldWordStorage.nearbyServerCount_7139DC
 	*count = 0
 	for it := intrusiveListFirstSafe425890(head); it != nil; it = intrusiveListNextSafe4258A0(it) {
@@ -57,7 +57,7 @@ func showNearbyWOLServers(owner *gui.Window, point *[2]uint32, head *intrusiveLi
 		popup.SetMessageProcC(abiCallback)
 	}
 	if point == nil {
-		closeWOLNearby()
+		closeNearbyWOLServers_4A2890()
 		return nil
 	}
 	x, y := nearbyWOLPopupPosition_4A2830(int32(point[0]+216), int32(point[1]+27))
@@ -68,7 +68,7 @@ func showNearbyWOLServers(owner *gui.Window, point *[2]uint32, head *intrusiveLi
 	}
 	slider, up, down, list := popup.ChildByID(10064), popup.ChildByID(10062), popup.ChildByID(10063), popup.ChildByID(10061)
 	if slider == nil || up == nil || down == nil || list == nil || list.WidgetData == nil || slider.LastChildPtr == nil {
-		closeWOLNearby()
+		closeNearbyWOLServers_4A2890()
 		return nil
 	}
 	normal, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
@@ -105,7 +105,7 @@ func nearbyWOLPopupPosition_4A2830(x, y int32) (int32, int32) {
 	return max(left, 216), max(top, 27)
 }
 
-func nearbyWOLServer(index int32) *Nox_gui_server_ent_t {
+func nearbyWOLServerAtIndex_4A28C0(index int32) *Nox_gui_server_ent_t {
 	if index < 0 || index >= int32(worldWordStorage.nearbyServerCount_7139DC) || int(index) >= len(nearbyWOLRecords_713848) {
 		return nil
 	}

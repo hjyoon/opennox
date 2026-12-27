@@ -95,7 +95,7 @@ func drawNPCDialogDoneButton_479C40(win *gui.Window, draw *gui.WindowData) int {
 	frame := byte(GetClient().GetInputSeq())
 	if !Dialogs.DialogAudioActive_44D930() && frame&0x7f < 30 && frame&8 != 0 {
 		origin, size := win.GlobalPos(), win.Size()
-		drawGlowRect(int32(origin.X), int32(origin.Y), int32(size.X), int32(size.Y)-2, memmap.Int32(0x5D4594, 1107052), 4)
+		drawRectangleRayHalo_49CD30(int32(origin.X), int32(origin.Y), int32(size.X), int32(size.Y)-2, memmap.Int32(0x5D4594, 1107052), 4)
 	}
 	return gui.DrawButtonWithoutImage_4A81D0(win, draw)
 }
@@ -135,7 +135,7 @@ func npcDialogSendResponse(choice byte) {
 	GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind0, packet[:])
 }
 
-func drawGlowRect(x, y, width, height, color, level int32) {
+func drawRectangleRayHalo_49CD30(x, y, width, height, color, level int32) {
 	if width == 0 || height == 0 {
 		return
 	}

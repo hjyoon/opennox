@@ -14244,6 +14244,14 @@
       "direct_call_site": "0x0043A9DE"
     },
     {
+      "name": "ReadServerBrowserFilter_48A020",
+      "address": "0x0048A020",
+      "size": 31,
+      "sha256": "40c43f799cde824165c8d129c0ae543d52ff3097856a5ddfac583757562b2f57",
+      "purpose": "Returns the selected server filter mode and writes the address of its eleven-word record to the output argument.",
+      "direct_call_site": "0x004336D5"
+    },
+    {
       "name": "InitializeWindowsVideoSurfaces_48A040",
       "address": "0x0048A040",
       "size": 217,
@@ -14252,12 +14260,436 @@
       "direct_call_site": "0x00444C31"
     },
     {
+      "name": "SetDisplayModeCallback_48A210",
+      "address": "0x0048A210",
+      "size": 10,
+      "sha256": "d409dbe6189f298e6eb894a618842cd8bd05026792663930b1f1095d3857674e",
+      "purpose": "Stores the display mode callback pointer and returns the supplied pointer.",
+      "direct_call_site": "0x0047FDD7"
+    },
+    {
+      "name": "InitializeBackBufferSurfaceLayout_48A3D0",
+      "address": "0x0048A3D0",
+      "size": 507,
+      "sha256": "78b0b28e165262c3879aec99fd23e643aff100ced22c98306721868fee2867c8",
+      "purpose": "Queries the DirectDraw surface layout and records the pitch, depth and flipping information used by the back buffer.",
+      "direct_call_site": "0x0048A104"
+    },
+    {
+      "name": "SetSoftwareCursorVisible_48B3E0",
+      "address": "0x0048B3E0",
+      "size": 16,
+      "sha256": "31a3148e50ab789545014f8b02b85e4af0f1500992fe22743a4e00a2dce91f17",
+      "purpose": "Stores the enabled state used by the software cursor renderer.",
+      "direct_call_site": "0x0043C07D"
+    },
+    {
+      "name": "DrawSoftwareCursor_48B3F0",
+      "address": "0x0048B3F0",
+      "size": 403,
+      "sha256": "3c7256a9694469417f697ea02f8e2e1f13c85d51c536b5bcfc85c70edd5d96b8",
+      "purpose": "Uses the active cursor state to draw the software cursor and manage its saved background pixels.",
+      "direct_call_site": "0x004BE6F8"
+    },
+    {
+      "name": "SetCursorColorMultiplication_48B680",
+      "address": "0x0048B680",
+      "size": 48,
+      "sha256": "34e31f707bb7432f384d195c2938b89ba2fe92ae82aa662be0054e72870a9992",
+      "purpose": "Selects color multiplication state for cursor rendering according to the current video surface.",
+      "direct_call_site": "0x00477AC1"
+    },
+    {
+      "name": "SetDisplayTransparencyKeyColor_48BDE0",
+      "address": "0x0048BDE0",
+      "size": 100,
+      "sha256": "0dfbd8faf99930d4f0ff97e698a83ac90605c120cbfcf0d55ea98bea9882a454",
+      "purpose": "Packs the requested color and sets the transparent pixel key on the display path.",
+      "direct_call_site": "0x00434862"
+    },
+    {
+      "name": "SortDisplayPaletteColors_48C580",
+      "address": "0x0048C580",
+      "size": 41,
+      "sha256": "52f2eea2b3be2a4bf3e968c496647195c7ef22cb4c9b061762af9fdc5dc397f7",
+      "purpose": "Sorts a contiguous array of original palette color words in place.",
+      "direct_call_site": "0x00435082"
+    },
+    {
+      "name": "SampleParticleRandomInt_48C5E0",
+      "address": "0x0048C5E0",
+      "size": 48,
+      "sha256": "77f9c395c2a8637fe50c651b0c90ced6f67b79b3bba5c20d9c6f4b9bfee9d9c2",
+      "purpose": "Advances the particle generator and samples an integer in the caller's range.",
+      "direct_call_site": "0x004AEFE5"
+    },
+    {
+      "name": "SampleParticleRandomUint16_48C610",
+      "address": "0x0048C610",
+      "size": 54,
+      "sha256": "d706a678db3cf7810bbd194edd87e95f03a4e4d72de654ec8ec7dc2c0a26fdf3",
+      "purpose": "Advances the particle generator and samples a sixteen-bit value in the caller's range.",
+      "direct_call_site": "0x004AF019"
+    },
+    {
+      "name": "DistanceFromSquaredDisplacement_48C690",
+      "address": "0x0048C690",
+      "size": 29,
+      "sha256": "537094dca604af49d07b5171887dda7944cc152c45b573dbdd77682bf9fdffb6",
+      "purpose": "Computes the squared two-axis displacement and passes it to the original integer square root.",
+      "direct_call_site": "0x004B7BCC"
+    },
+    {
       "name": "ClassifyWindowsVersionForVideo_48C870",
       "address": "0x0048C870",
       "size": 206,
       "sha256": "53e82f93131fd2491d50ed6bbc14cce3224d8e41bdede533232a9db61ed0fffd",
       "purpose": "Query the Windows version and map it to the legacy video implementation's platform class.",
       "direct_call_site": "0x00444B0C"
+    },
+    {
+      "name": "SetObserverVoteWindowVisible_48CA70",
+      "address": "0x0048CA70",
+      "size": 21,
+      "sha256": "dd60e337eb88b3c95f3abcbfdec0780be1bb70bb9f5c891be75da8f5a84444d5",
+      "purpose": "Updates visibility of the observer vote controls.",
+      "direct_call_site": "0x004357B4"
+    },
+    {
+      "name": "CloseClientVoteWindow_48CAD0",
+      "address": "0x0048CAD0",
+      "size": 56,
+      "sha256": "7ed59deefe8f3580122f3d070742e754ea704097bdb0651db04b14e457df194b",
+      "purpose": "Hides the active vote window and releases its active display state.",
+      "direct_call_site": "0x0049B8DB"
+    },
+    {
+      "name": "InitializeVoteWindow_48D000",
+      "address": "0x0048D000",
+      "size": 150,
+      "sha256": "7fcef993cc291073a5002f654d7130aad21f04963ca584e7c5faf709c6cb505b",
+      "purpose": "Loads the vote window and connects its controls to the client vote state.",
+      "direct_call_site": "0x004736F1"
+    },
+    {
+      "name": "SubmitClientVoteTopic_48D410",
+      "address": "0x0048D410",
+      "size": 52,
+      "sha256": "626dade29d746cb4fd6c5bd2e81fd96e34258ae51b6f831368cd0ef52de40caf",
+      "purpose": "Submits the selected vote topic from the client window.",
+      "direct_call_site": "0x0048D0D0"
+    },
+    {
+      "name": "DestroyVoteWindow_48D450",
+      "address": "0x0048D450",
+      "size": 76,
+      "sha256": "0a049b2440f55b54d5569fdf680d6f190269d9be38879041d3720f1c0abff4ff",
+      "purpose": "Destroys the vote window and clears its stored control references.",
+      "direct_call_site": "0x00473854"
+    },
+    {
+      "name": "AllocateClientChatBubbles_48D7D0",
+      "address": "0x0048D7D0",
+      "size": 35,
+      "sha256": "f645b4fc3c91362f180e48ae55aa8b15c8bf4d1ea62b93376d3a9a54400e8d4b",
+      "purpose": "Initializes the allocation pool that owns the client's chat bubble records.",
+      "direct_call_site": "0x00435863"
+    },
+    {
+      "name": "FreeClientChatBubbles_48D800",
+      "address": "0x0048D800",
+      "size": 44,
+      "sha256": "2bf9ac8fffe8d75c2b3a70b24fe889e7cf4680cc1b27457a7fb7616bcec9ed03",
+      "purpose": "Releases the client chat bubble allocation pool.",
+      "direct_call_site": "0x004371B3"
+    },
+    {
+      "name": "FindChatBubbleByNetCode_48D850",
+      "address": "0x0048D850",
+      "size": 34,
+      "sha256": "2129e63a9298c964b5c88b3e2d5f5d310979f790cda33b8ed47dccf52110e4db",
+      "purpose": "Searches the active chat bubble list for an object network code.",
+      "direct_call_site": "0x0048E8E5"
+    },
+    {
+      "name": "AvoidChatBubbleInterfacePanels_48E000",
+      "address": "0x0048E000",
+      "size": 568,
+      "sha256": "3fcd4768444e6d9ace24d3ac471bdfb5dc1e4db217f0f87c48a94bb0af3f3fd4",
+      "purpose": "Moves the speech bubble rectangle around the inventory and other interface regions while updating its tail flag.",
+      "direct_call_site": "0x0048E60C"
+    },
+    {
+      "name": "ChatBubbleRectsOverlap_48E480",
+      "address": "0x0048E480",
+      "size": 168,
+      "sha256": "10b480e3f85e3a241e76c941065221e9b3f7b6368f3dde900020eb7b998ee4da",
+      "purpose": "Tests overlap between speech bubble rectangles using their dimensions and current font height.",
+      "direct_call_site": "0x0048E66C"
+    },
+    {
+      "name": "ClassifyChatBubbleScreenZone_48E530",
+      "address": "0x0048E530",
+      "size": 140,
+      "sha256": "c6807d4d045776d973a07e5624cf7f5b7b6a2753e825e630c3fb11b11954ea9b",
+      "purpose": "Classifies the given coordinates against the screen regions used by bubble placement.",
+      "direct_call_site": "0x0048E2E0"
+    },
+    {
+      "name": "CanPlaceChatBubbleAt_48E5C0",
+      "address": "0x0048E5C0",
+      "size": 224,
+      "sha256": "6278abf2a826c099284cbdd73e79ced48cdccd2a23bdc295f7c97f3f1d8cdfe4",
+      "purpose": "Tests whether a candidate speech bubble position clears the interface and earlier bubbles.",
+      "direct_call_site": "0x0048E37F"
+    },
+    {
+      "name": "RemoveClientChatBubble_48E8E0",
+      "address": "0x0048E8E0",
+      "size": 91,
+      "sha256": "856084dbfb1aa34b05801c001bdb1c09926bf436e838c547974e865b4350b271",
+      "purpose": "Finds a speech bubble by network code, unlinks it and releases its record.",
+      "direct_call_site": "0x0049331C"
+    },
+    {
+      "name": "ClearClientChatBubbles_48E940",
+      "address": "0x0048E940",
+      "size": 25,
+      "sha256": "2b0331cd14ec8d3be6a04fcb96823819104bc17d5fca5f40fdeea80a041b6b2d",
+      "purpose": "Resets the bubble pool entries and clears the active bubble list head.",
+      "direct_call_site": "0x0049330C"
+    },
+    {
+      "name": "CreateNetworkDrawable_48E970",
+      "address": "0x0048E970",
+      "size": 255,
+      "sha256": "f2db2baca6503e408ea7cc2ec76e8fe6103c0a8db20a80a4e301e73e315f2e42",
+      "purpose": "Allocates and initializes a client drawable for an incoming network object.",
+      "direct_call_site": "0x00494B7F"
+    },
+    {
+      "name": "DecodeUpdateStreamCamera_494A60",
+      "address": "0x00494A60",
+      "size": 450,
+      "sha256": "9eeea239b3401d694eef0fd5b86d9a539ecf48c99fa28186b8c146b8273c6cc3",
+      "purpose": "Reads the leading identity and position update, resolves its alias and updates the client camera.",
+      "direct_call_site": "0x0048EC16"
+    },
+    {
+      "name": "DecodeUpdateStreamWorldObject_494C30",
+      "address": "0x00494C30",
+      "size": 603,
+      "sha256": "6abfa10e009f0a1b840d65e7be8ec02eae282041fcb853a64fa0ffa59e737784",
+      "purpose": "Reads a later identity and position update, resolves its alias and updates the drawable's spatial cell.",
+      "direct_call_site": "0x0048EC32"
+    },
+    {
+      "name": "InitializeDeathFeed_4958F0",
+      "address": "0x004958F0",
+      "size": 144,
+      "sha256": "01daf9b6a94bc77178f184e4141e025dd039c1fb8a88216cfd983ba585eecce6",
+      "purpose": "Resets death notification history and resolves the icons used to render it.",
+      "direct_call_site": "0x00435D7C"
+    },
+    {
+      "name": "CollectDrawableOccluders_497260",
+      "address": "0x00497260",
+      "size": 580,
+      "sha256": "0504a819942b7c555c3dbcfb23041c2a15c299d21bb7f4cde3bac616ab1612cb",
+      "purpose": "Collects the drawable geometry that blocks lines of sight for this frame.",
+      "direct_call_site": "0x00496214"
+    },
+    {
+      "name": "DrawSightEdges_498AE0",
+      "address": "0x00498AE0",
+      "size": 111,
+      "sha256": "a4249338da77769808f38b350a4ed74dc2229cd3f3024b4d6f4ca3b25d021cac",
+      "purpose": "Iterates the visible boundary and sends the edge segments to the sight renderer.",
+      "direct_call_site": "0x004C5621"
+    },
+    {
+      "name": "DrawSoftSightEdge_498B50",
+      "address": "0x00498B50",
+      "size": 197,
+      "sha256": "c69352d56ad86066ad1bc9fd0e39f2fbf7d58bbaffe829482b49830ddeb96bd9",
+      "purpose": "Renders a softened segment of the visibility boundary.",
+      "direct_call_site": "0x00498B2E"
+    },
+    {
+      "name": "SpawnFallingRainOrb_499950",
+      "address": "0x00499950",
+      "size": 119,
+      "sha256": "84ea778ea0e4a30b5cf655f75c874e4b9a993b573b6ef1c95972ac7e94e61078",
+      "purpose": "Creates a drawable and initializes the falling rain orb's position, height, velocity and glow.",
+      "direct_call_site": "0x004B77B0"
+    },
+    {
+      "name": "NotifyBookReward_499CF0",
+      "address": "0x00499CF0",
+      "size": 380,
+      "sha256": "a018c695d734b75c4a6955ee37bbbb570c1a223b56fe5d96af2630ee0b934a17",
+      "purpose": "Builds the spell or ability reward notification with its original effects.",
+      "direct_call_site": "0x0045D131"
+    },
+    {
+      "name": "EmitBookRewardEdgeParticles_499E70",
+      "address": "0x00499E70",
+      "size": 235,
+      "sha256": "4f363f7f4fd91401f688a8150088f475127dec0062cd41830963a99c0c9cad49",
+      "purpose": "Samples an edge of the reward window and emits its moving screen particles.",
+      "direct_call_site": "0x00499D8E"
+    },
+    {
+      "name": "FreeClientPixelSpans_49AEA0",
+      "address": "0x0049AEA0",
+      "size": 62,
+      "sha256": "2ee9b56bc7487774f4f1fd955b917a2f195c3afc75fcfe2b60276ade1641a0ee",
+      "purpose": "Frees the allocation used for client raster spans.",
+      "direct_call_site": "0x00435F12"
+    },
+    {
+      "name": "ResetScanlineSpanStats_49B3C0",
+      "address": "0x0049B3C0",
+      "size": 23,
+      "sha256": "3e8935aaceebf71d45834b9b87625d98a1ffcb8d3607740a9c2390533d0484e7",
+      "purpose": "Resets the accumulated scanline span counters.",
+      "direct_call_site": "0x004CB6B4"
+    },
+    {
+      "name": "ServerHelpWindowActive_49C810",
+      "address": "0x0049C810",
+      "size": 14,
+      "sha256": "66d6123c35e998dca4c30f9cb39c7cc9fdd41fe35f4dcb2c346fdea260151c7d",
+      "purpose": "Reports whether the server help window pointer is set.",
+      "direct_call_site": "0x0043656B"
+    },
+    {
+      "name": "ConnectionTypeDialogActive_49CB40",
+      "address": "0x0049CB40",
+      "size": 14,
+      "sha256": "31246d2ef9ce7ff1a3c8eb68aeb297477d2fc891070b4bb093796e01363cc514",
+      "purpose": "Reports whether the connection type dialog pointer is set.",
+      "direct_call_site": "0x00436562"
+    },
+    {
+      "name": "DrawRectangleRayHalo_49CD30",
+      "address": "0x0049CD30",
+      "size": 243,
+      "sha256": "845c3802cb5211a85fb9481c5b6e7c7ff19f3d6c81bcdfc5037809b18fafcd03",
+      "purpose": "Turns the rectangle corners into ray halo points and draws the glow with its color and level.",
+      "direct_call_site": "0x00479C94"
+    },
+    {
+      "name": "DarkenScreenRect_49D0F0",
+      "address": "0x0049D0F0",
+      "size": 157,
+      "sha256": "7ae17072af07e3ace328a35fa2ce7f6a27fb2a4ad2637b9ea4b73497a006f07b",
+      "purpose": "Darkens the selected screen rectangle for the active fade.",
+      "direct_call_site": "0x0044DD4D"
+    },
+    {
+      "name": "AddRasterPoint_49F500",
+      "address": "0x0049F500",
+      "size": 97,
+      "sha256": "c906bd7b1278549b0061ff5028e84d26c2300e49feb943b7e342995ef56bd410",
+      "purpose": "Appends a point to the renderer's polygon point buffer.",
+      "direct_call_site": "0x0047020A"
+    },
+    {
+      "name": "AddRelativeRasterPoint_49F570",
+      "address": "0x0049F570",
+      "size": 48,
+      "sha256": "b137d50d0fd97ba0818628321ebaa64c7e49e2f186e7618730f2c0339f747016",
+      "purpose": "Adds a point offset from the last stored raster point.",
+      "direct_call_site": "0x00471E4B"
+    },
+    {
+      "name": "ResetRasterPoints_49F5A0",
+      "address": "0x0049F5A0",
+      "size": 11,
+      "sha256": "13e8ee862f50ae40206fe34f10d6592bedebecda4a414ae2f133ba3160e08754",
+      "purpose": "Resets the raster point count to zero.",
+      "direct_call_site": "0x004BB1AB"
+    },
+    {
+      "name": "ResetClientRenderBounds_49F610",
+      "address": "0x0049F610",
+      "size": 167,
+      "sha256": "9a425ae2aaf009663027620ecbd3b38f08c6573b95c1f3c001d740d923474eb3",
+      "purpose": "Resets the renderer's clip bounds using the current video target size.",
+      "direct_call_site": "0x00444A1E"
+    },
+    {
+      "name": "SwapRenderClipFlag_49F6D0",
+      "address": "0x0049F6D0",
+      "size": 15,
+      "sha256": "95f64607ec310dd307ba566bd0fca8bdc536bd97f730e4da414c1299210c7ef8",
+      "purpose": "Stores the new render clipping flag and returns its previous value.",
+      "direct_call_site": "0x0047D2E2"
+    },
+    {
+      "name": "ClipCircleEdgeRows_49FC20",
+      "address": "0x0049FC20",
+      "size": 385,
+      "sha256": "03fc9acea7cdcdf98b5eed9c6c0e68c76402cab251f4f62fb3df37f3ed828871",
+      "purpose": "Clips the generated circle edge spans to the active raster bounds.",
+      "direct_call_site": "0x004AEC72"
+    },
+    {
+      "name": "LoadLobbyMapGeometry_49FDB0",
+      "address": "0x0049FDB0",
+      "size": 353,
+      "sha256": "ad55e3b035a23ca014a4d257cdd9cc504d7cbb35a0361b2b31101261238d48b9",
+      "purpose": "Loads the lobby region polygons into the client map geometry once.",
+      "direct_call_site": "0x0043A90F"
+    },
+    {
+      "name": "ClearLobbyMapGeometry_49FF20",
+      "address": "0x0049FF20",
+      "size": 25,
+      "sha256": "7783694ed95187a114db118cb88f76ddb692548bc66a27aa5aad16793f423bfb",
+      "purpose": "Releases the lobby map geometry and clears the loaded state.",
+      "direct_call_site": "0x0043B6A1"
+    },
+    {
+      "name": "ChatMapAtLobbyPoint_49FF40",
+      "address": "0x0049FF40",
+      "size": 86,
+      "sha256": "d79d7d7a89ee9db40c471f67b280a30a25c151c94cc3ea12ddec8ca5ae8e5b35",
+      "purpose": "Resolves the region at or near the lobby position and returns its chat map name.",
+      "direct_call_site": "0x0043B57A"
+    },
+    {
+      "name": "ClearLobbyServerList_49FFA0",
+      "address": "0x0049FFA0",
+      "size": 122,
+      "sha256": "c1bde381ebd373b89f12e14e985e2d17ea7744b83fd0dd1c1434cfbc48d6873a",
+      "purpose": "Initializes or empties the lobby server list and optionally frees linked server entries.",
+      "direct_call_site": "0x0043AA4E"
+    },
+    {
+      "name": "LobbyServerListHead_4A0020",
+      "address": "0x004A0020",
+      "size": 6,
+      "sha256": "91ca8b546c53da48fee3b105a51e4e1b8024900d13facf66b88ea33e211689d0",
+      "purpose": "Returns the address of the lobby server list sentinel.",
+      "direct_call_site": "0x00439F1E"
+    },
+    {
+      "name": "FindLobbyServerByResultID_4A0490",
+      "address": "0x004A0490",
+      "size": 44,
+      "sha256": "dc1c032d9295e3018abf3e79528a4d761b05670a19146e230b0c60b3e636537b",
+      "purpose": "Searches the lobby server list for the requested result index.",
+      "direct_call_site": "0x00439F3D"
+    },
+    {
+      "name": "LobbyServerAtIndex_4A04C0",
+      "address": "0x004A04C0",
+      "size": 48,
+      "sha256": "aea3ed352da7c439e0cacf725b879baaddb60ad86b7de5a3f16803f2367d2b0f",
+      "purpose": "Walks the current server list to the requested row.",
+      "direct_call_site": "0x00439339"
     },
     {
       "name": "ParseWindowBackgroundColor_4A0650",
@@ -14386,6 +14818,62 @@
       "purpose": "Original window property parser registered for TEXT. Registration rows at 005AFC30."
     },
     {
+      "name": "SetBackButtonLabel_4A19F0",
+      "address": "0x004A19F0",
+      "size": 66,
+      "sha256": "4930dadee0b6ccf53f84ff2a62ca44128b93758917049f27b322fc67444858c8",
+      "purpose": "Updates the localized Back control text in the shared options and navigation window.",
+      "direct_call_site": "0x004A1CE8"
+    },
+    {
+      "name": "SetOptionsButtonEnabled_4A1A40",
+      "address": "0x004A1A40",
+      "size": 31,
+      "sha256": "3066bff3fdd72ae974ea2c69dfbd0f74eff278f6c96ad10ef855a3c13ff7fdad",
+      "purpose": "Toggles the Options control in the shared navigation window.",
+      "direct_call_site": "0x004AA281"
+    },
+    {
+      "name": "InitializeOptionsBackWindow_4A1A60",
+      "address": "0x004A1A60",
+      "size": 50,
+      "sha256": "c3c28e277edf03de4f4e954f4b4cb39e5bdd12a82ce2677675d477364394bb3d",
+      "purpose": "Loads the shared Options and Back controls used by shell menus.",
+      "direct_call_site": "0x004A2231"
+    },
+    {
+      "name": "DestroyOptionsBackWindow_4A1BD0",
+      "address": "0x004A1BD0",
+      "size": 13,
+      "sha256": "f05ee27ee5d76fdc36eaba988ca1b29f00b782415a81951339923fdc1f8ab244",
+      "purpose": "Destroys the shared shell navigation window.",
+      "direct_call_site": "0x004A24A0"
+    },
+    {
+      "name": "SetOptionsBackEnabled_4A1BE0",
+      "address": "0x004A1BE0",
+      "size": 21,
+      "sha256": "b09b02f6ef2820eec85d8036d5d2b1007b89f52e2b13c10e7baf41350756af4a",
+      "purpose": "Changes the enabled state of the shared shell navigation controls.",
+      "direct_call_site": "0x004A484C"
+    },
+    {
+      "name": "ShowMainMenu_4A1C00",
+      "address": "0x004A1C00",
+      "size": 317,
+      "sha256": "452ce375d4a9385eb209ec00efbdd11add3aae0a8a2e93a2e016d58f5e9ddaca",
+      "purpose": "Creates and initializes the main menu window and its entry slide.",
+      "direct_call_site": "0x0043C0DD"
+    },
+    {
+      "name": "StartMainMenuSlideOut_4A1D40",
+      "address": "0x004A1D40",
+      "size": 50,
+      "sha256": "96c875ca3e1acb7bfce381b4db1e6e8a083283bfec4f62a7d001d38aee80cd50",
+      "purpose": "Starts the main menu slide-out and plays its transition sound.",
+      "direct_call_site": "0x004A1EA6"
+    },
+    {
       "name": "HandleMainMenuEvent_4A1DC0",
       "address": "0x004A1DC0",
       "size": 1031,
@@ -14395,6 +14883,14 @@
         "push_site": "0x004A1C4D",
         "call_site": "0x004A1C53"
       }
+    },
+    {
+      "name": "LoadMainMenuBackground_4A2210",
+      "address": "0x004A2210",
+      "size": 142,
+      "sha256": "35807b772c1f7065ed12dff54f7ac8d6ae2a9aeb404b7fbe5864479427055e97",
+      "purpose": "Loads the main menu background window and registers its draw callback.",
+      "direct_call_site": "0x0043C06F"
     },
     {
       "name": "DrawMainMenuBackground_4A22A0",
@@ -14408,6 +14904,102 @@
       }
     },
     {
+      "name": "DestroyMenuShell_4A24A0",
+      "address": "0x004A24A0",
+      "size": 26,
+      "sha256": "f8d2497a01a5e174fcb4d481c3320e55a2e72c8fdc3446a8437b2b1ec3392a4e",
+      "purpose": "Destroys the main menu shell and the shared navigation window.",
+      "direct_call_site": "0x0043B4E3"
+    },
+    {
+      "name": "SetMainMenuLoadingTextHidden_4A24C0",
+      "address": "0x004A24C0",
+      "size": 42,
+      "sha256": "e463453e49412f8a8a03d73f7fff47d513cbcb1c6354937a983cc24a30b3fc74",
+      "purpose": "Updates the visibility of the Loading text by its control ID.",
+      "direct_call_site": "0x00438C6F"
+    },
+    {
+      "name": "HideMainMenuWindows_4A2530",
+      "address": "0x004A2530",
+      "size": 38,
+      "sha256": "9f378b9e0b6bc5a1d010695764ef3c90a8070ff50fc9a63a629e84ccd2bda006",
+      "purpose": "Hides the main menu and navigation windows on leaving the shell.",
+      "direct_call_site": "0x004A2195"
+    },
+    {
+      "name": "WithinNearbyServerRadius_4A2560",
+      "address": "0x004A2560",
+      "size": 81,
+      "sha256": "b553ab206c7934a46ff1eb778c838f5c0141e2a404e6381a3d1d9901179da2a9",
+      "purpose": "Compares the packed server map position with the chosen point using the original distance and radius.",
+      "direct_call_site": "0x004A25DE"
+    },
+    {
+      "name": "CountNearbyWOLServers_4A25C0",
+      "address": "0x004A25C0",
+      "size": 69,
+      "sha256": "7481619c560b54da94f4bdffd00830e8cba74d0e885b776f34700c05feee395e",
+      "purpose": "Counts server entries within the original nearby radius.",
+      "direct_call_site": "0x00439F29"
+    },
+    {
+      "name": "ShowNearbyWOLServers_4A2610",
+      "address": "0x004A2610",
+      "size": 535,
+      "sha256": "3de1ec0d7b2b7af3d490919cc24481d5be9b8152f3c4ed9000779db4bd542512",
+      "purpose": "Builds the popup for servers near the selected map point and installs its controls.",
+      "direct_call_site": "0x00439F69"
+    },
+    {
+      "name": "NearbyWOLPopupPosition_4A2830",
+      "address": "0x004A2830",
+      "size": 94,
+      "sha256": "c91311f0bb1634a1bd884b3fca5b12e549a2bfb4a9aade953b1dccc748181edc",
+      "purpose": "Computes and clamps the nearby server popup origin.",
+      "direct_call_site": "0x004A26AC"
+    },
+    {
+      "name": "CloseNearbyWOLServers_4A2890",
+      "address": "0x004A2890",
+      "size": 29,
+      "sha256": "ef7d7f229d44e32290085c21790c706682485bdef284b0b154a610f27c0376e0",
+      "purpose": "Destroys the nearby server popup and clears its active state.",
+      "direct_call_site": "0x0043A9E3"
+    },
+    {
+      "name": "NearbyWOLServersOpen_4A28B0",
+      "address": "0x004A28B0",
+      "size": 14,
+      "sha256": "e5e9049bc9a0f3c7fd1628e8d19b4dd1c4911482620f6f3c377b6453ea62f0cb",
+      "purpose": "Reports whether the nearby server popup is active.",
+      "direct_call_site": "0x00438D53"
+    },
+    {
+      "name": "NearbyWOLServerAtIndex_4A28C0",
+      "address": "0x004A28C0",
+      "size": 25,
+      "sha256": "1a5b59ac12a42574dded623b4a26469ec3f1b2dac576e6ed134a088a4490cd8f",
+      "purpose": "Retrieves the original nearby server entry at the selected popup row.",
+      "direct_call_site": "0x0043A71A"
+    },
+    {
+      "name": "ShowCharacterClassSelection_4A4840",
+      "address": "0x004A4840",
+      "size": 301,
+      "sha256": "a7852cdf39a772fd8215c60cf16cd4be939fe8ebffc25ac218b4c49c5fc2b1b7",
+      "purpose": "Clears the quest journal at 004A4845, creates the class chooser window and starts its animation.",
+      "direct_call_site": "0x0043C13D"
+    },
+    {
+      "name": "StartClassSelectionSlideOut_4A4970",
+      "address": "0x004A4970",
+      "size": 37,
+      "sha256": "8c962a388a9fdcae85673b316f95382fe81e8b1581dffa18b8f3bc6b954cd2c5",
+      "purpose": "Starts the character class chooser's outgoing transition.",
+      "direct_call_site": "0x004A4A9B"
+    },
+    {
       "name": "DrawClassSelectionChoice_4A49D0",
       "address": "0x004A49D0",
       "size": 75,
@@ -14417,6 +15009,94 @@
         "push_site": "0x004A48E7",
         "call_site": "0x004A48ED"
       }
+    },
+    {
+      "name": "ShowCharacterSelection_4A4DB0",
+      "address": "0x004A4DB0",
+      "size": 742,
+      "sha256": "a063ad6efbb3465802882308226864dbf936d1498c06bbca60e430ba5661b15c",
+      "purpose": "Loads the character selection screen and initializes its saved character list and controls.",
+      "direct_call_site": "0x0043C121"
+    },
+    {
+      "name": "StartCharacterSelectionSlideOut_4A50A0",
+      "address": "0x004A50A0",
+      "size": 37,
+      "sha256": "9ac998525112623ac62799520358193c18b9764fbfa978b2e41c3fbd639c6a04",
+      "purpose": "Starts the character selection window's outgoing transition.",
+      "direct_call_site": "0x004A5B9E"
+    },
+    {
+      "name": "PopulateCharacterSelectionSaves_4A5150",
+      "address": "0x004A5150",
+      "size": 1337,
+      "sha256": "2c55aa264fe74189a1b1e321ac35b22764625f7c0d0eb6577d02b0d8d224ea94",
+      "purpose": "Enumerates the saved player entries and populates the character chooser.",
+      "direct_call_site": "0x004A501F"
+    },
+    {
+      "name": "SaveMatchesSelectedMode_4A5690",
+      "address": "0x004A5690",
+      "size": 69,
+      "sha256": "ac52190d3ccab30acb5321230254f5b4facc7b4bc6a83e62f4c0aa44a21cf425",
+      "purpose": "Tests the stored player data against the selected game mode.",
+      "direct_call_site": "0x004A531F"
+    },
+    {
+      "name": "ShowCharacterColorSelection_4A5D00",
+      "address": "0x004A5D00",
+      "size": 397,
+      "sha256": "62854a6e6751cc19ca701ca1603dadf23f9e12ca0e7ba4a4cb8d5eec3b3599dc",
+      "purpose": "Creates the character color menu and installs the swatch, palette and preview callbacks.",
+      "direct_call_site": "0x0043C168"
+    },
+    {
+      "name": "InitializeColorSelectionControls_4A5E90",
+      "address": "0x004A5E90",
+      "size": 840,
+      "sha256": "e3ccda09ab60893eb1995b5e3db1e6f9cd3787cd11130c9d176523c492bd9452",
+      "purpose": "Loads the clothing palette and initializes the name, equipment and color swatches from the selection state.",
+      "direct_call_site": "0x004A5D8C"
+    },
+    {
+      "name": "MatchCharacterColorSwatch_4A61E0",
+      "address": "0x004A61E0",
+      "size": 193,
+      "sha256": "8974f06bb4aebacfde80b32218c176e9fa29c39c752850e2ec1da51a7038ef61",
+      "purpose": "Locates the matching RGB palette choice and updates the selected color control.",
+      "direct_call_site": "0x004A60FB"
+    },
+    {
+      "name": "LoadCharacterClothingPalette_4A62B0",
+      "address": "0x004A62B0",
+      "size": 1502,
+      "sha256": "dfdcfa99169be59f842f0ebefb9df2f6048c29ed78220660c627f1065545f2a4",
+      "purpose": "Populates the character clothing palette from built-in colors and modifier effect records.",
+      "direct_call_site": "0x004A5E99"
+    },
+    {
+      "name": "StartColorSelectionSlideOut_4A6890",
+      "address": "0x004A6890",
+      "size": 42,
+      "sha256": "34e029453471a9aca7449b50709fb8c2a70b38df3d77b830dab9dceddfd0b5b7",
+      "purpose": "Updates the animation and sound and records the current appearance before leaving the screen.",
+      "direct_call_site": "0x004A73EF"
+    },
+    {
+      "name": "StoreCharacterColorProfile_4A68C0",
+      "address": "0x004A68C0",
+      "size": 649,
+      "sha256": "2dc9cd8de3949b0c0d64cd81c8fe097a487db3abd2cf26dea50d0f6bef4db9ef",
+      "purpose": "Copies the edited player name and the chosen character colors into the in-memory profile.",
+      "direct_call_site": "0x004A68AF"
+    },
+    {
+      "name": "NormalizeCharacterColorProfileName_4A6B50",
+      "address": "0x004A6B50",
+      "size": 315,
+      "sha256": "977b7312cd3d9cf001dae32e03322dedf1f0b2cf90fba5ddb689c5ffcbbdbbc0",
+      "purpose": "Normalizes the edited wide-character player name before the profile is recorded.",
+      "direct_call_site": "0x004A6915"
     },
     {
       "name": "DrawColorSelectionSwatch_4A6D20",
@@ -14452,6 +15132,134 @@
       }
     },
     {
+      "name": "CloseCharacterColorPalette_4A72D0",
+      "address": "0x004A72D0",
+      "size": 92,
+      "sha256": "eccb8c405bf52448113b4e4fcdfd242849620331f9600c925c42f870f855ab7a",
+      "purpose": "Closes the palette modal and applies the chosen swatch when requested.",
+      "direct_call_site": "0x004A72B1"
+    },
+    {
+      "name": "PopulateCharacterColorPalette_4A7530",
+      "address": "0x004A7530",
+      "size": 74,
+      "sha256": "e5c9c16a141b360835316e1e47240aa18bd8abf9259721bb900c6a9f0895713e",
+      "purpose": "Fills the palette controls from the current character color group.",
+      "direct_call_site": "0x004A740D"
+    },
+    {
+      "name": "ShowCharacterColorPalette_4A7580",
+      "address": "0x004A7580",
+      "size": 64,
+      "sha256": "ee340f7ae21faa08ccd79eb7f8ab41ba0dca2a239d1e2566dca9e5474b7c7c3f",
+      "purpose": "Shows the palette modally and positions it beside the selected swatch.",
+      "direct_call_site": "0x004A7414"
+    },
+    {
+      "name": "SaveCharacterColorSelection_4A75C0",
+      "address": "0x004A75C0",
+      "size": 1170,
+      "sha256": "02cc5d8e4899be3a8b214369bb65bd7fe06a31f177f32163e20d9e2c46128501",
+      "purpose": "Builds and writes the new player's save from the selected class, name and colors.",
+      "direct_call_site": "0x004A73A7"
+    },
+    {
+      "name": "SetColorSelectionUseDefaults_4A7A60",
+      "address": "0x004A7A60",
+      "size": 10,
+      "sha256": "3d3f9a1c45c10ea62996baa5f3533a6885668c07209adfb47b0d85d173934278",
+      "purpose": "Stores the mode used to choose default colors and player name.",
+      "direct_call_site": "0x004A199C"
+    },
+    {
+      "name": "SetCharacterSelectionExtraPop_4A7A70",
+      "address": "0x004A7A70",
+      "size": 10,
+      "sha256": "f8a4e743edf9410060425e5b4825a2cd42d1f325b2f7fdf79ae8d9c9c40d1a8a",
+      "purpose": "Stores the character chooser flag for popping an additional menu state.",
+      "direct_call_site": "0x0043C119"
+    },
+    {
+      "name": "WOLDirectLaunchMapPointAddress_4A7EF0",
+      "address": "0x004A7EF0",
+      "size": 6,
+      "sha256": "6c44aa3329096bc571dfc0ad08e25afbadc2fe807852efb8e8abb0900d2a80a5",
+      "purpose": "Returns the configured coordinate pair that positions the lobby pointer in Westwood direct launch mode.",
+      "direct_call_site": "0x0043A533"
+    },
+    {
+      "name": "InstallButtonCallbacks_4A8340",
+      "address": "0x004A8340",
+      "size": 52,
+      "sha256": "dc710e5147ae701c7ef64bd6b09a7cd395e282b8b12bd02b22ec77956a498a14",
+      "purpose": "Installs the default event and draw callbacks for a push button.",
+      "direct_call_site": "0x004A91DF"
+    },
+    {
+      "name": "InstallRadioButtonCallbacks_4A87E0",
+      "address": "0x004A87E0",
+      "size": 52,
+      "sha256": "2293305f3b66a682ab13d3ee149c22d76ee622c0c7c732b2e91fc54279ed8f78",
+      "purpose": "Installs the default event and draw callbacks for a radio button.",
+      "direct_call_site": "0x004A936E"
+    },
+    {
+      "name": "InstallCheckboxCallbacks_4A8E60",
+      "address": "0x004A8E60",
+      "size": 52,
+      "sha256": "86196e20b08f378b47ea178191d9b1dde5a4b0390134668a880496816ba4206a",
+      "purpose": "Installs the default event and draw callbacks for a checkbox.",
+      "direct_call_site": "0x004A921C"
+    },
+    {
+      "name": "CreateButtonOrCheckbox_4A91A0",
+      "address": "0x004A91A0",
+      "size": 162,
+      "sha256": "269e78a04771caba693de3ee7ee26a9d8490838939976971f50d897de4dc40ec",
+      "purpose": "Creates and initializes the requested button or checkbox control.",
+      "direct_call_site": "0x00466CAD"
+    },
+    {
+      "name": "InitializeDefaultRenderColors_4A94A0",
+      "address": "0x004A94A0",
+      "size": 532,
+      "sha256": "210095f32b05dadf2ee9ea97dab115fa7206040f00cf38a54b10f740189c7926",
+      "purpose": "Packs and stores the shared renderer colors in the current pixel format.",
+      "direct_call_site": "0x004A99F0"
+    },
+    {
+      "name": "InitializeDefaultRenderPalette_4A96C0",
+      "address": "0x004A96C0",
+      "size": 838,
+      "sha256": "dc12cd973cbe2f48c0e1cf87121f7765378e76d4a77c36e01b3d8c0fb691f3e4",
+      "purpose": "Loads the initial display palette, initializes the color tables and resets sprite materials.",
+      "direct_call_site": "0x0043C065"
+    },
+    {
+      "name": "LoadMapgenCompassImages_4A9C80",
+      "address": "0x004A9C80",
+      "size": 126,
+      "sha256": "77fb768c6d7f2d775d2f3c40b19a909dde71339720a7d35a61f5ae645853da47",
+      "purpose": "Resolves the map generation compass image handles from the resources.",
+      "direct_call_site": "0x0043C091"
+    },
+    {
+      "name": "ShowConnectionMenu_4AA270",
+      "address": "0x004AA270",
+      "size": 469,
+      "sha256": "22e5519d3e974178302c3c2407a9de84219e198a28a35267436320cb33f46fa8",
+      "purpose": "Creates the multiplayer connection selection window and dispatches the shared Back control at 004AA40A for solo quest request 2.",
+      "direct_call_site": "0x0043C12F"
+    },
+    {
+      "name": "StartConnectionMenuSlideOut_4AA450",
+      "address": "0x004AA450",
+      "size": 50,
+      "sha256": "6b618ced3a1fba7c5a5f18d83ec486d9c52a93a6403326db31083d135743dd55",
+      "purpose": "Starts the connection menu's outgoing transition.",
+      "direct_call_site": "0x004AA52E"
+    },
+    {
       "name": "HandleConnectionMessage_4AA4D0",
       "address": "0x004AA4D0",
       "size": 380,
@@ -14461,6 +15269,30 @@
         "push_site": "0x004AA2E3",
         "call_site": "0x004AA2E9"
       }
+    },
+    {
+      "name": "StartOptionsMenuSlideOut_4AA9C0",
+      "address": "0x004AA9C0",
+      "size": 77,
+      "sha256": "6b54946c2c37cb044275644db9030e6a739804ff6cb5cac1634d0299b4710647",
+      "purpose": "Starts the options window animation and updates the shared navigation controls.",
+      "direct_call_site": "0x004AACDC"
+    },
+    {
+      "name": "RefreshShellOptionsVideo_4AAA70",
+      "address": "0x004AAA70",
+      "size": 354,
+      "sha256": "9237ca7f093879901273c173005b11a0a69869dc73e1134f019105ddaddb11f0",
+      "purpose": "Reads the current video settings, saves the viewport cut and selects its control with parent notification at 004AAB69.",
+      "direct_call_site": "0x004AA9AE"
+    },
+    {
+      "name": "CreateDisconnectWindows_4AB260",
+      "address": "0x004AB260",
+      "size": 211,
+      "sha256": "b4947c05beb79f3a437c4314c315053ae535f4490ebfa3bd2e299cdb7ce7c6b4",
+      "purpose": "Loads the disconnect dialog and the in-game disconnect indicator.",
+      "direct_call_site": "0x004737B4"
     },
     {
       "name": "HandleDisconnectDialogKey_4AB340",
@@ -14483,6 +15315,62 @@
         "push_site": "0x004AB2B3",
         "call_site": "0x004AB2BB"
       }
+    },
+    {
+      "name": "DestroyDisconnectWindows_4AB470",
+      "address": "0x004AB470",
+      "size": 39,
+      "sha256": "6c6e0e582e83f9c4dabf0a769796598f71dee13a275b640a26f4064039146865",
+      "purpose": "Destroys the disconnect dialog and indicator and clears their stored references.",
+      "direct_call_site": "0x00473877"
+    },
+    {
+      "name": "SetDisconnectIndicatorVisible_4AB4A0",
+      "address": "0x004AB4A0",
+      "size": 43,
+      "sha256": "33311d9580331e1fe2371410481b084b0a743253bc4636f6dcc8e964b8ff2efa",
+      "purpose": "Shows or hides the in-game disconnect indicator.",
+      "direct_call_site": "0x0043CE25"
+    },
+    {
+      "name": "SetDisconnectDialogVisible_4AB4D0",
+      "address": "0x004AB4D0",
+      "size": 129,
+      "sha256": "90062908f98cfc52c5333adb61eddb19fa6349c0b3358e59554e17e6569e87a2",
+      "purpose": "Opens or dismisses the disconnect dialog and updates its modal state.",
+      "direct_call_site": "0x0043CF5C"
+    },
+    {
+      "name": "SetMapDownloadInProgress_4AB560",
+      "address": "0x004AB560",
+      "size": 10,
+      "sha256": "177011fa582050d56432301778c9d30ae7048481b8e5e11bd1e7272121f5f5bd",
+      "purpose": "Writes the in-progress flag consulted by the client map download loop.",
+      "direct_call_site": "0x004929DF"
+    },
+    {
+      "name": "SetCanLoadDownloadedMap_4AB570",
+      "address": "0x004AB570",
+      "size": 10,
+      "sha256": "b5f93e01258a7f1be698a2cf985c4caf391b91fde4d507c4bd9f491f81b85235",
+      "purpose": "Writes the readiness flag used after client map transfer.",
+      "direct_call_site": "0x004929E6"
+    },
+    {
+      "name": "BeginClientMapDownload_4AB5E0",
+      "address": "0x004AB5E0",
+      "size": 307,
+      "sha256": "2c455d56a9d9883fbd5da000a7d66bfbb0d15fb66b89d112cd11571518225290",
+      "purpose": "Requests the current map and services input, rendering and network frames until transfer completes.",
+      "direct_call_site": "0x0043E011"
+    },
+    {
+      "name": "LoadClientTeamBaseDrawable_4ACE00",
+      "address": "0x004ACE00",
+      "size": 236,
+      "sha256": "82ca55a45acec40f20118edd65b7a96c83f04de22979efc39ce180bb4273986f",
+      "purpose": "Reads a team base drawable from the map and activates its client sprite and modifier.",
+      "direct_call_site": "0x004AC74D"
     },
     {
       "name": "closeServerGeneral_4AD820",
@@ -20918,13 +21806,6 @@
       "purpose": "Scans cumulative row bottoms against the sign-extended PE32 scroll offset. The original loop can use the first vacant row. The default row index is zero. PE32 file offset 0x0A4800."
     },
     {
-      "name": "deleteQuestJournalEntriesByPattern_5007E0_call_4A4845",
-      "address": "0x004A4845",
-      "size": 5,
-      "sha256": "e2836570599141721fad7ae47670ccf9f98e53cdd74b115212f204fa61214d3c",
-      "purpose": "the exact decoded direct rel32 call from class selection, which clears all quest-journal entries and discards the residual return register"
-    },
-    {
       "name": "handleClassSelectionEvent_4A4A20",
       "address": "0x004A4A20",
       "size": 330,
@@ -21156,13 +22037,6 @@
       "purpose": "Selects the first applicable style and computes entry-field and list box border bounds. PE32 file offset 0x0AA030."
     },
     {
-      "name": "exitConnectionSelectorOnSoloQuestCancel_4AA40A",
-      "address": "0x004AA40A",
-      "size": 58,
-      "sha256": "57cb69d3c75304aea61c5961cb3ca24ccfa8162d112aadea86fbbd3d4977e527",
-      "purpose": "Dispatches the shared Back control on Solo Quest request 2 when the connection selector is entered"
-    },
-    {
       "name": "cycleOptionsDialog_4AA650",
       "address": "0x004AA650",
       "size": 92,
@@ -21189,13 +22063,6 @@
       "size": 7,
       "sha256": "ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252",
       "purpose": "the exact seven NOP alignment bytes between the PE32 options constructor and its first callback"
-    },
-    {
-      "name": "selectShellOptionsViewportCut_4AAB69",
-      "address": "0x004AAB69",
-      "size": 105,
-      "sha256": "2d9bad09b23b2f5d5c567c2495878898c73f78ce597bc5a849e12914c549d8a5",
-      "purpose": "Saves the menu viewport cut and selects the matching size radio with parent notification enabled."
     },
     {
       "name": "dispatchMenuOptionsAudio_4AABE0",

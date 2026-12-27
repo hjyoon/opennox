@@ -90,5 +90,5 @@ func sub_4A7EF0() *C.char { return (*C.char)(memmap.PtrOff(0x5D4594, 1308732)) }
 
 //export sub_4A6B50
 func sub_4A6B50(p *C.wchar2_t) C.int {
-	return C.int(bool2int(normalizeColorSelectionName((*uint16)(unsafe.Pointer(p)))))
+	return C.int(bool2int(normalizeCharacterColorProfileName_4A6B50((*uint16)(unsafe.Pointer(p)))))
 }

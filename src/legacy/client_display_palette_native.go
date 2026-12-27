@@ -13,7 +13,7 @@ import (
 //export sub_48C580
 func sub_48C580(colors *C.pixel8888, count C.int) {
 	if count > 0 {
-		sortPaletteColors(unsafe.Slice((*[4]byte)(unsafe.Pointer(colors)), int(count)))
+		sortDisplayPaletteColors_48C580(unsafe.Slice((*[4]byte)(unsafe.Pointer(colors)), int(count)))
 	}
 }
 

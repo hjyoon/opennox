@@ -19,7 +19,7 @@ func CloseLobbyBrowser_43A9D0() {
 	win := &wolWindowStorage
 	win.mapPanel.Capture(false)
 	DestroyWOLFilter()
-	closeWOLNearby()
+	closeNearbyWOLServers_4A2890()
 	if popup := win.serverInfo; popup != nil && popup.Parent() == nil {
 		popup.StackPop()
 		destroyClientWindow(popup)

@@ -126,7 +126,7 @@ func nox_xxx_makeLightningParticles_4999D0(typeID C.int, from, to *C.int2) C.int
 
 //export nox_xxx_draw_499E70
 func nox_xxx_draw_499E70(color, x, y, width, height, edge, motion C.int) C.int {
-	return C.int(emitBookRewardEdge(int32(color), int32(x), int32(y), int32(width), int32(height), int32(edge), int32(motion)))
+	return C.int(emitBookRewardEdgeParticles_499E70(int32(color), int32(x), int32(y), int32(width), int32(height), int32(edge), int32(motion)))
 }
 
 //export sub_49A150

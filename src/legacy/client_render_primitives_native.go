@@ -18,7 +18,7 @@ func sub_49AEA0() C.int { FreeClientPixelSpans_49AEA0(); return 1 }
 
 //export sub_49CD30
 func sub_49CD30(x, y, width, height, color, level C.int) {
-	drawGlowRect(int32(x), int32(y), int32(width), int32(height), int32(color), int32(level))
+	drawRectangleRayHalo_49CD30(int32(x), int32(y), int32(width), int32(height), int32(color), int32(level))
 }
 
 //export sub_49D1C0

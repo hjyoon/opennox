@@ -207,6 +207,27 @@ func TestQuestPlayerStateExpire4D7A80UsesExactQuestStateStrictDeadlineAndUnsigne
 	runtime.KeepAlive(f)
 }
 
+func TestQuestPlayerStateExpire4D7A80ReadsTickRatePerMarkedSlot(t *testing.T) {
+	s := new(Server)
+	s.SetFrame(161)
+	s.SetTickRate(2)
+	timestamps := [questPlayerStateSlots4D79C0]uint32{2: 100, 3: 100}
+	s.QuestPlayerStateExpire4D7A80(QuestPlayerStateRuntime4D79C0{
+		LoadTimestamp: func(index int) uint32 {
+			if index == 3 {
+				s.SetTickRate(3)
+			}
+			return timestamps[index]
+		},
+		StoreTimestamp: func(index int, value uint32) {
+			timestamps[index] = value
+		},
+	})
+	if timestamps[2] != 0 || timestamps[3] != 100 {
+		t.Fatalf("Quest report frames = %v, want slot 2 expired and slot 3 unchanged", timestamps)
+	}
+}
+
 func TestQuestPlayerStateMarkAndClear4D7A60(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(0x89abcdef)

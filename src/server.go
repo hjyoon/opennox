@@ -286,8 +286,8 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 			legacy.ProcessQuestExitTimeout_4D71F0()
 			legacy.Nox_server_checkWarpGate_4D7600()
 			pollQuestShutdownSaves_4DCE00()
-			legacy.ExpireQuestPlayerState_4D7A80()
 		}
+		legacy.ExpireQuestPlayerStateInWorld_4D7A80(s.Server)
 	}
 }
 
@@ -729,7 +729,7 @@ func (s *Server) startServerSession_4D1660() error {
 	important := s.ImportantPackets()
 	important.SetRecipientMask_85B404(uint32(1) << server.HostPlayerIndex)
 	s.Players.SetHost(nil, nil)
-	legacy.ClearQuestPlayerState_4D7B40()
+	legacy.ClearQuestPlayerStateInWorld_4D7B40(s.Server)
 	legacy.SetWOLReconnectExpired_41E4B0(0)
 	s.Objs.ResetObjectScriptIDs()
 	legacy.InitPlayerProtection_56F1C0()

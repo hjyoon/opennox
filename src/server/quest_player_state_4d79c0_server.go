@@ -57,10 +57,9 @@ func (s *Server) QuestPlayerStateMark4D7A60(index int, runtime QuestPlayerStateR
 }
 
 // QuestPlayerStateExpire4D7A80 preserves GAME.EXE 004D7A80. Active Quest
-// players clear their disconnect timestamp immediately; inactive slots expire
-// after a strict 30-second unsigned frame interval.
+// participants clear their join timestamp immediately; other marked slots
+// expire after a strict 30-second unsigned frame interval.
 func (s *Server) QuestPlayerStateExpire4D7A80(runtime QuestPlayerStateRuntime4D79C0) int32 {
-	threshold := uint32(30) * s.TickRate()
 	for index := 0; index < questPlayerStateSlots4D79C0; index++ {
 		player := s.Players.ByIndRaw(ntype.PlayerInd(index))
 		if player != nil && player.Active != 0 && player.PlayerUnit != nil && player.QuestParticipation == 1 {
@@ -69,7 +68,9 @@ func (s *Server) QuestPlayerStateExpire4D7A80(runtime QuestPlayerStateRuntime4D7
 		}
 
 		timestamp := runtime.LoadTimestamp(index)
-		if timestamp == 0 || s.Frame()-timestamp <= threshold {
+		// 004D7ACF and 004D7AD7 read the live frame and tick rate for each
+		// nonzero timestamp that still needs checking.
+		if timestamp == 0 || s.Frame()-timestamp <= 30*s.TickRate() {
 			continue
 		}
 		s.ClearQuestPeerReports_4DE965(index)

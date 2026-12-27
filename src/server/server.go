@@ -187,6 +187,7 @@ type Server struct {
 	QuestJournal                           QuestJournalState
 	QuestPlayerIdentities                  QuestPlayerIdentityStore
 	QuestObserverRecoveryAfterFrame_750444 uint32
+	QuestPlayerReportFrames_750460         [questPlayerStateSlots4D79C0]uint32
 
 	rewardDefinitions           rewardDefinitionTables4F0640
 	questItemEligibility        questItemEligibilityCache4F2590[*ModifierEff]

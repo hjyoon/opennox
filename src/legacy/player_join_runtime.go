@@ -36,13 +36,13 @@ func (q *ImportantPacketQueue) receiveIncomingPlayer4DDF60(world *server.Server,
 	if player == nil {
 		panic("incoming player has no active slot")
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 		if index != server.HostPlayerIndex && player.PlayerUnit != nil {
 			playerIncomingQuest4DDF60(player.PlayerUnit)
 		}
 		q.SendQuestStartNotice_4D9CF0(index)
 		if player.PlayerUnit != nil {
-			ResetQuestPlayerStats_4D6000(player.PlayerUnit)
+			resetQuestPlayerStatsInWorld_4D6000(world, player.PlayerUnit)
 		}
 	}
 	clear(player.ObjectAliases[:]) // GAME.EXE 004DDFCD resets the joining player's table.
@@ -50,10 +50,10 @@ func (q *ImportantPacketQueue) receiveIncomingPlayer4DDF60(world *server.Server,
 	q.SetRecipientMask_85B404(q.RecipientMask_85B404() | (uint32(1) << (uint32(index) & 31)))
 	position := unit.WorldPosition
 	q.sendExistingPlayerRoster_4DE300(world, index)
-	initializeIncomingPlayer4DDF60(player, position, unit.CallInit)
+	initializeIncomingPlayer4DDF60(world, player, position, unit.CallInit)
 
-	if Get_nox_server_sendMotd_108752() != 0 && noxflags.HasGame(noxflags.GameOnline) &&
-		!noxflags.HasGame(noxflags.GameModeQuest) {
+	if Get_nox_server_sendMotd_108752() != 0 && GameFlagsInWorld_40A5B0(world).Has(noxflags.GameOnline) &&
+		!GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 		sendMOTD(ntype.PlayerInd(index))
 	}
 	for peer := world.Players.First(); peer != nil; peer = world.Players.Next(peer) {
@@ -67,41 +67,41 @@ func (q *ImportantPacketQueue) receiveIncomingPlayer4DDF60(world *server.Server,
 		} else {
 			world.NetSendSimpleObject4DF360(int32(peer.Index()), player.PlayerUnit, server.X87TruncateSignedDWORD419A70)
 		}
-		if noxflags.HasGame(noxflags.GameModeQuest) {
+		if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 			world.NetSendTeamHealth4D8670(peer.Index(), player.PlayerUnit)
 			world.NetSendTeamHealth4D8670(int(index), peer.PlayerUnit)
 		}
 	}
 	revealWorldJoinMinimapObjectives_4DE380(world, index)
 	q.sendJoiningPlayerTeamRoster_4DF2E0(world, index)
-	if noxflags.HasGame(noxflags.GameModeElimination) && checkMatchEntryEligibilityNative_40AA70(player.C()) == 0 {
-		world.NeedPlayerStatus4174F0(player, 256)
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeElimination) && CheckMatchEntryEligibilityInWorld_40AA70(world, player) == 0 {
+		SetPlayerStatusInWorld_4174F0(world, player, server.PlayerStatusRoundEntryRestricted)
 	}
 	refreshWOLRulesAfterPlayerChange_4DE141(world)
 	world.RebuildPlayerFriendListState_4E8110(index)
 	q.sendJoiningPlayerObjectiveStatus_4DE15F(world, index)
 	q.sendJoinPlayerStatuses_4175C0(world, player)
-	if ServerSettingFlagEnabled_409F40(ServerRuleCamperAlarm) != 0 {
+	if ServerSettingFlagEnabledInWorld_409F40(world, ServerRuleCamperAlarm) != 0 {
 		world.SendIncomingCampingMarkers4DE270(player)
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
 		for peer := world.Players.FirstUnit(); peer != nil; peer = world.NextPlayerUnit4DA7F0(peer) {
 			if peer.UpdateDataPlayer().Player.QuestParticipation == 1 {
 				world.QuestNotifyPlayer4D9D20(int(index), peer)
 			}
 		}
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) {
-		questPlayerStateMark4D7A60(int(index))
+	if GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeQuest) {
+		markQuestPlayerStateInWorld4D7A60(world, int(index))
 	}
 	return int32(unit.NetCode)
 }
 
-func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf, initialize func()) {
+func initializeIncomingPlayer4DDF60(world *server.Server, player *server.Player, position types.Pointf, initialize func()) {
 	player.DefaultItemsInitialized = 0
 	initialize()
 	player.JoinPhase = server.PlayerJoinReady
-	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
+	if !GameFlagsInWorld_40A5B0(world).Has(noxflags.GameModeCoopTeam) {
 		player.SetViewCenter(position)
 	}
 }

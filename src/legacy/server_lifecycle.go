@@ -260,22 +260,24 @@ func RemoveMapCrownsInServer_4CFC30(services Server) {
 
 const (
 	questPlayerStateBase4D79C0            = uintptr(0x5D4594)
-	questPlayerStateTimestampOffset4D7A60 = uintptr(1556172)
+	questPlayerStateTimestampOffset4D7A60 = 0x750460 - questPlayerStateBase4D79C0
 )
 
 func questPlayerStateRuntime4D79C0(world *server.Server) server.QuestPlayerStateRuntime4D79C0 {
+	frameCell := func(index int) *uint32 {
+		return &world.QuestPlayerReportFrames_750460[index]
+	}
+	if usesSharedMapState(world) {
+		frameCell = func(index int) *uint32 {
+			return memmap.PtrUint32(questPlayerStateBase4D79C0, questPlayerStateTimestampOffset4D7A60+4*uintptr(index))
+		}
+	}
 	return server.QuestPlayerStateRuntime4D79C0{
 		LoadTimestamp: func(index int) uint32 {
-			return memmap.Uint32(
-				questPlayerStateBase4D79C0,
-				questPlayerStateTimestampOffset4D7A60+4*uintptr(index),
-			)
+			return *frameCell(index)
 		},
 		StoreTimestamp: func(index int, value uint32) {
-			*memmap.PtrUint32(
-				questPlayerStateBase4D79C0,
-				questPlayerStateTimestampOffset4D7A60+4*uintptr(index),
-			) = value
+			*frameCell(index) = value
 		},
 		Notify: world.QuestNotifyPlayer4D9D20,
 		Reset: func(unit *server.Object) {
@@ -295,16 +297,27 @@ func RemoveQuestPlayerStateInWorld_4D79C0(world *server.Server, unit *server.Obj
 }
 
 func questPlayerStateMark4D7A60(index int) int32 {
-	s := GetServer().S()
-	return s.QuestPlayerStateMark4D7A60(index, questPlayerStateRuntime4D79C0(s))
+	return markQuestPlayerStateInWorld4D7A60(GetServer().S(), index)
+}
+
+func markQuestPlayerStateInWorld4D7A60(world *server.Server, index int) int32 {
+	return world.QuestPlayerStateMark4D7A60(index, questPlayerStateRuntime4D79C0(world))
 }
 
 func questPlayerStateExpire4D7A80() int32 {
-	s := GetServer().S()
-	return s.QuestPlayerStateExpire4D7A80(questPlayerStateRuntime4D79C0(s))
+	return ExpireQuestPlayerStateInWorld_4D7A80(GetServer().S())
+}
+
+// ExpireQuestPlayerStateInWorld_4D7A80 expires report slots in the ticking match.
+func ExpireQuestPlayerStateInWorld_4D7A80(world *server.Server) int32 {
+	return world.QuestPlayerStateExpire4D7A80(questPlayerStateRuntime4D79C0(world))
 }
 
 func questPlayerStateClear4D7B40() int32 {
-	s := GetServer().S()
-	return s.QuestPlayerStateClear4D7B40(questPlayerStateRuntime4D79C0(s))
+	return ClearQuestPlayerStateInWorld_4D7B40(GetServer().S())
+}
+
+// ClearQuestPlayerStateInWorld_4D7B40 clears report timestamps as the match starts.
+func ClearQuestPlayerStateInWorld_4D7B40(world *server.Server) int32 {
+	return world.QuestPlayerStateClear4D7B40(questPlayerStateRuntime4D79C0(world))
 }

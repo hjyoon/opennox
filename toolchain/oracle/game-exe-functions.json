@@ -15078,6 +15078,27 @@
       "purpose": "The original Quest detail gate queries the Windows installation SKU and compares it with 0x2500 as signed 32 bits."
     },
     {
+      "name": "MarkQuestPlayerReportFrame_4D7A60",
+      "address": "0x004D7A60",
+      "size": 18,
+      "sha256": "016a9d7a5cf4a665620151d9275954f6814da054fb94e9e53fd8fbcc569f8db8",
+      "purpose": "Store the current frame in the joining player's report slot and return the slot index."
+    },
+    {
+      "name": "ExpireQuestPlayerReportFrames_4D7A80",
+      "address": "0x004D7A80",
+      "size": 180,
+      "sha256": "b795e592286880e9a6b83819b138d84e72263171d084891675f3c2ab1f32a7ab",
+      "purpose": "Clear the timestamps of active Quest participants and expire other marked report slots after a strict unsigned 30-second interval."
+    },
+    {
+      "name": "ClearQuestPlayerReportFrames_4D7B40",
+      "address": "0x004D7B40",
+      "size": 17,
+      "sha256": "cdfc60319ae8c1853fcf33c0845b28acc8519bf7e0d9c2fe5ccb857c20310dd9",
+      "purpose": "Zero exactly 32 Quest player report timestamps during server initialization."
+    },
+    {
       "name": "original_player_camper_reset_4D7C60",
       "address": "0x004D7C60",
       "size": 84,
@@ -15741,6 +15762,13 @@
       "size": 295,
       "sha256": "4148b25f3d310f55f8841f69b169ca7186ff5b8df523b60349551552e78ac26a",
       "purpose": "incoming player setup after the separately sealed status-call instruction: team objective reports, player IDs and Quest completion tail"
+    },
+    {
+      "name": "SendJoiningQuestPeerReportsAndMarkFrame_4DE1EC",
+      "address": "0x004DE1EC",
+      "size": 121,
+      "sha256": "fd07e5cd8b084e113124ec90cf7dee456f1abe8519f34c3caf3319cc64957462",
+      "purpose": "Report participating Quest peers to the joining player, recheck the mode, then record their join frame before returning the unit network code."
     },
     {
       "name": "nox_xxx_dropAllItems_4EDA40_call_4DE746",

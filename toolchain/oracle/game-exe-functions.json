@@ -26126,6 +26126,166 @@
       "purpose": "Advances via the safe native list iterator and stops at the sentinel. PE32 file offset 0xD09C0."
     },
     {
+      "name": "LoadMapCycle_4D0A30",
+      "address": "0x004D0A30",
+      "size": 574,
+      "sha256": "884db434a749de92b4e522e1cca7fb4571cbcaebd769f2e0787172bd1f7c25f4",
+      "purpose": "Reads the map cycle configuration and loads the map names into their game mode sections.",
+      "direct_call_site": "0x004D2818"
+    },
+    {
+      "name": "MapCycleModeFlags_4D0C70",
+      "address": "0x004D0C70",
+      "size": 12,
+      "sha256": "0361a09a09b56aec283084a01b8b1b31701fb67636248ffa75f6004e0f19caa9",
+      "purpose": "Reads the game mode mask corresponding to a map cycle section index.",
+      "direct_call_site": "0x004D0B96"
+    },
+    {
+      "name": "MapCycleSectionMode_4D0C80",
+      "address": "0x004D0C80",
+      "size": 55,
+      "sha256": "2d027684e766940bcc176fbc14031dfca3c9df6ac10d7cdbb2e5cb63fc80987d",
+      "purpose": "Looks up the cycle section index for the named configuration section.",
+      "direct_call_site": "0x004D0AE8"
+    },
+    {
+      "name": "TrimMapCycleLineEnd_4D0CC0",
+      "address": "0x004D0CC0",
+      "size": 47,
+      "sha256": "3bfbfd7b614f6fc2d2d810f23687871077319f8bc4d0301bd8b5b3271ae0c4b2",
+      "purpose": "Clears the carriage return and line feed terminators in a map cycle line.",
+      "direct_call_site": "0x004D0ADE"
+    },
+    {
+      "name": "NextMapCycleEntry_4D0CF0",
+      "address": "0x004D0CF0",
+      "size": 94,
+      "sha256": "147133f641b37c4cb5d071815c8b1f53d640ebfb01248f55cb73f7e2ee64c997",
+      "purpose": "Reads the next map in the cycle for the selected game mode and advances its cursor.",
+      "direct_call_site": "0x004D281D"
+    },
+    {
+      "name": "MapCycleModeByFlags_4D0D50",
+      "address": "0x004D0D50",
+      "size": 30,
+      "sha256": "1406063778cfc47a3e7d22bffb3f404085cf1701727c9f42fa1e27770b2c9a90",
+      "purpose": "Matches a game mode bit mask against the map cycle mode table.",
+      "direct_call_site": "0x004D0CF7"
+    },
+    {
+      "name": "MapCycleEnabled_4D0D70",
+      "address": "0x004D0D70",
+      "size": 30,
+      "sha256": "3bd58e2548c4654512bb121cb961237471353ebc6b4cfb5e7fe87cd868de67f0",
+      "purpose": "Reports whether explicit cycle configuration or the game mode flag enables map cycling.",
+      "direct_call_site": "0x004AD8B3"
+    },
+    {
+      "name": "SetMapCycleEnabled_4D0D90",
+      "address": "0x004D0D90",
+      "size": 10,
+      "sha256": "e807a79c792e85f5d03ff43265aebd0b978bb271b7ad01af4f0020a1e1299beb",
+      "purpose": "Stores the configured map cycle enabled value.",
+      "direct_call_site": "0x004AD792"
+    },
+    {
+      "name": "ClearMapCycle_4D0DA0",
+      "address": "0x004D0DA0",
+      "size": 29,
+      "sha256": "458b18a30a3de0d63be7e385576f2a813c3a1cc92d1a882d3bce9dd812ffab46",
+      "purpose": "Clears the configured map cycle list and cursor state.",
+      "direct_call_site": "0x00401ACB"
+    },
+    {
+      "name": "SetMapCycleIndex_4D0DC0",
+      "address": "0x004D0DC0",
+      "size": 25,
+      "sha256": "3b850e737a7253cd5820d84d7dc899562ecef6020ee17c519c3264971fd8dffc",
+      "purpose": "Updates the map cycle cursor for the given game mode.",
+      "direct_call_site": "0x00432C9B"
+    },
+    {
+      "name": "MapCycleIndex_4D0DE0",
+      "address": "0x004D0DE0",
+      "size": 21,
+      "sha256": "37577faf7ff8fb121db3a6cfa9e8f072e2e5d0754fdcb1673b3fa9bfabcd4714",
+      "purpose": "Returns the configured cycle cursor for the requested game mode.",
+      "direct_call_site": "0x00433777"
+    },
+    {
+      "name": "BuildQuestMapPool_4D0E00",
+      "address": "0x004D0E00",
+      "size": 290,
+      "sha256": "afe20d44d531c07039fb2b5957950875b51ef5626d7ee1f4579df99579f79929",
+      "purpose": "Builds the available Quest map pool from the map list and initializes the selection history.",
+      "direct_call_site": "0x00401613"
+    },
+    {
+      "name": "ResetQuestMapHistory_4D0F30",
+      "address": "0x004D0F30",
+      "size": 39,
+      "sha256": "95131f16474e8cfbea01255bb72153b4f6c04513617a0faaf27dc450e0d5bba3",
+      "purpose": "Clears the previous use markers and resets the next Quest map selection counter.",
+      "direct_call_site": "0x004D6CA6"
+    },
+    {
+      "name": "SelectQuestMapFromHistory_4D0F60",
+      "address": "0x004D0F60",
+      "size": 389,
+      "sha256": "f3ca10efa002bd107737eed60d593f33748842af411047e1188ec8b11f8d5933",
+      "purpose": "Chooses an eligible Quest map using the current stage and prior map use records.",
+      "direct_call_site": "0x004DE5C9"
+    },
+    {
+      "name": "RecordQuestMapUse_4D10F0",
+      "address": "0x004D10F0",
+      "size": 163,
+      "sha256": "c3d9cb4bcaa6f93eb0890976fe4fba655455e4496f05f75304ff8fd6eec8cd3d",
+      "purpose": "Finds the named Quest map and records its latest use in the selection history.",
+      "direct_call_site": "0x004D2050"
+    },
+    {
+      "name": "InitializeRemoteConsoleGrants_4D11A0",
+      "address": "0x004D11A0",
+      "size": 33,
+      "sha256": "c50a62bcea8d3991569c6a743e132dfd1cc3b50ea571ff9e12b71d949c92c63c",
+      "purpose": "Allocates the list used to store authorized remote console users.",
+      "direct_call_site": "0x0040155A"
+    },
+    {
+      "name": "ClearRemoteConsoleGrants_4D11D0",
+      "address": "0x004D11D0",
+      "size": 53,
+      "sha256": "e52a3ccb677ee8335a28479a726177f26f3ed0e2158ce7c34e304909ddc525be",
+      "purpose": "Releases the remote console authorization list.",
+      "direct_call_site": "0x00401AC6"
+    },
+    {
+      "name": "GrantRemoteConsoleAccess_4D1210",
+      "address": "0x004D1210",
+      "size": 59,
+      "sha256": "227e1640b1cf6a2e9b65f4a97727b89168bc384a669e7d37dbd3f21eda6bbe83",
+      "purpose": "Adds an authorized player to the remote console access list.",
+      "direct_call_site": "0x0051C2D9"
+    },
+    {
+      "name": "RevokeRemoteConsoleAccess_4D1250",
+      "address": "0x004D1250",
+      "size": 75,
+      "sha256": "4613ce00dab233776cf451a92bf1a5597ad0d5a522abb8d99029ee594bd8cfca",
+      "purpose": "Removes the specified player from the remote console access list.",
+      "direct_call_site": "0x004DE7DD"
+    },
+    {
+      "name": "HasRemoteConsoleAccess_4D12A0",
+      "address": "0x004D12A0",
+      "size": 61,
+      "sha256": "8058f61537caa8a607adb07ea1cfe4f2c5c1cc983d5e2c476dc4dc90cba78cf4",
+      "purpose": "Checks whether a player is in the remote console access list.",
+      "direct_call_site": "0x004D1216"
+    },
+    {
       "name": "resetServerMapState_4D12E0",
       "address": "0x004D12E0",
       "size": 709,
@@ -26182,6 +26342,14 @@
       "purpose": "the sole decoded direct rel32 call from map-switch cleanup to the trade-session reset at 0050E360"
     },
     {
+      "name": "ResetServerSessionLatch_4D15C0",
+      "address": "0x004D15C0",
+      "size": 11,
+      "sha256": "2b33b60917556befb151b2897ff0c5ce97ced31d26ce8c6f4a4bec5e31606e75",
+      "purpose": "Clears the server session latch used during server initialization and teardown.",
+      "direct_call_site": "0x004D1660"
+    },
+    {
       "name": "markServerMapLoadFailed_4D15F0",
       "address": "0x004D15F0",
       "size": 11,
@@ -26208,6 +26376,22 @@
       "size": 16,
       "sha256": "c91df2420459e6c54fb476d10a3def0c8d31303daa75ab80aa3450b8742d2165",
       "purpose": "Returns the position address of the last flag in the world scan or zero when no flag was recorded."
+    },
+    {
+      "name": "LoadServerStartupData_4D1630",
+      "address": "0x004D1630",
+      "size": 32,
+      "sha256": "4b400b977d924301fbaaa70abb19605617b631848a8f7cb8914365dca52a9a0d",
+      "purpose": "Loads the server balancing data, character class statistics and monster definitions.",
+      "direct_call_site": "0x004A1EB8"
+    },
+    {
+      "name": "FreeGameBalanceAndMonsterList_4D1650",
+      "address": "0x004D1650",
+      "size": 10,
+      "sha256": "8a54b5b464ea4e7cf01db094251ecb5bd65b81d5febff7ba578f8a6e675f8e63",
+      "purpose": "Releases the balance data and transfers control to monster-list cleanup.",
+      "direct_call_site": "0x004A1CED"
     },
     {
       "name": "startServerSession_4D1660",
@@ -26334,6 +26518,14 @@
       "size": 43,
       "sha256": "21c7edf7346f892ee015a2c0bcae989d8e41cb436f0e8958f3e6f8ac89569996",
       "purpose": "After loading a Quest map, schedule observer recovery at the unsigned sum of the current frame and tick rate. Other game modes store zero before the frame clock is reset."
+    },
+    {
+      "name": "AssignUnheldTeamCrowns_4D2160",
+      "address": "0x004D2160",
+      "size": 194,
+      "sha256": "e183953a674f872de181d6a83ff41af70d2b924325b014f1f75bf281934e8c34",
+      "purpose": "Assigns unheld King of the Realm crowns to the corresponding teams.",
+      "direct_call_site": "0x004D1FF1"
     },
     {
       "name": "ensureDefaultScoreLimit_4D2230",
@@ -26497,11 +26689,35 @@
       "purpose": "the sole decoded direct rel32 call from the unpaused server game-tick sequence to queued cooperative-ability consumption"
     },
     {
+      "name": "UpdateServerMatch_4D2DA0",
+      "address": "0x004D2DA0",
+      "size": 592,
+      "sha256": "cd90703430bcde05777107b6de11bd18cc08e660e0ffe844d6d677f7e645ed7b",
+      "purpose": "Runs the active game's round, result, and participant update checks for the server tick.",
+      "direct_call_site": "0x004D2A45"
+    },
+    {
+      "name": "ApplyEliminationObserverRules_4D2FF0",
+      "address": "0x004D2FF0",
+      "size": 90,
+      "sha256": "f6b36ad09b04666cc5f514a4a3fd1d0541ffa20a0eb011bfd0bd67a0616411e9",
+      "purpose": "Updates spectator state after a player is eliminated.",
+      "direct_call_site": "0x004D2E3A"
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4D301E",
       "address": "0x004D301E",
       "size": 5,
       "sha256": "027b05150250829ae03859623e4f2ce0a3e9de1bf025127be34ed24ae1a998c0",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "ReportAllPlayerLatency_4D3050",
+      "address": "0x004D3050",
+      "size": 211,
+      "sha256": "bec26f5d7c1e5b7cef9ebed7cd0561517c587b021906d9155a969b2e3a56eb33",
+      "purpose": "Collects player latency data and sends the resulting report to clients in the match.",
+      "direct_call_site": "0x004D2F7C"
     },
     {
       "name": "closeServerSession_4D3200",
@@ -26707,11 +26923,43 @@
       "purpose": "rotate and clamp generated-map coordinates before the four-corner placement calculation"
     },
     {
+      "name": "InvertMapgenWorldCoordinates_4D3E30",
+      "address": "0x004D3E30",
+      "size": 160,
+      "sha256": "e5aa9591dc7bf7d45902d7713b920536db00ad760b4b93868162788da51a2012",
+      "purpose": "Converts the generated map coordinate through the original world orientation transform.",
+      "direct_call_site": "0x00503EFE"
+    },
+    {
       "name": "setMapgenScratchFlag_4D3F60",
       "address": "0x004D3F60",
       "size": 32,
       "sha256": "6091f397761e794bbc3ed042660ff2ff7b0749a04d9bcafa89f8e99cad232d46",
       "purpose": "Accepts only arguments zero and one, sets the DWORD at 0097CBA4 to one, and otherwise returns zero without a write."
+    },
+    {
+      "name": "MapgenRoomListHead_4D42C0",
+      "address": "0x004D42C0",
+      "size": 6,
+      "sha256": "877a3a44dd46e9d5e5176dca33819c873cef770d13d35bb3ae07c0b10ed55415",
+      "purpose": "Returns the generated room list head used by room placement and population.",
+      "direct_call_site": "0x00522936"
+    },
+    {
+      "name": "SetMapgenAreaName_4D42E0",
+      "address": "0x004D42E0",
+      "size": 41,
+      "sha256": "eb326b62177daed8d6c122b90b5f8a66a263498e5d6cbdb5f72a0c1e86d561c7",
+      "purpose": "Copies the selected area name to the generated map metadata buffer.",
+      "direct_call_site": "0x004CF686"
+    },
+    {
+      "name": "MapgenAreaNameAddress_4D4310",
+      "address": "0x004D4310",
+      "size": 6,
+      "sha256": "d481bbe28ee7c8474c89fd86ec937fe5ddead51d59d31c47de60beab685eb3ff",
+      "purpose": "Returns the address of the generated map area name.",
+      "direct_call_site": "0x004D4436"
     },
     {
       "name": "nox_xxx_mapGenStart_4D4320",
@@ -26777,6 +27025,22 @@
       "purpose": "Multiplies the binary32 radius at 0074EBB8 by the binary32 factor at 00583B98, truncates via 00566DCC, and writes the low dword at 0074EBBC. PE32 file offset 0xD452F."
     },
     {
+      "name": "ExpandMapgenRoom_4D5350",
+      "address": "0x004D5350",
+      "size": 95,
+      "sha256": "368ecce9df3e37234079219e28e40baca07c8288eedb6627903c7f264951a465",
+      "purpose": "Fills a generated room and dispatches expansion using the permitted room and hall depth.",
+      "direct_call_site": "0x004D5323"
+    },
+    {
+      "name": "ChooseMapgenHallExpansion_4D5D20",
+      "address": "0x004D5D20",
+      "size": 142,
+      "sha256": "c7842c06b26cdfcf15f9762cb5419d1b655957dd5ea990088719a1a6892cd442",
+      "purpose": "Chooses a generated hall expansion according to its geometry and layout settings.",
+      "direct_call_site": "0x004D5654"
+    },
+    {
       "name": "populateGeneratedMapMetadata_4D5DB0",
       "address": "0x004D5DB0",
       "size": 370,
@@ -26826,6 +27090,22 @@
       "purpose": "the exact twelve NOP bytes separating one-player Quest reset from the all-player traversal at 004D60B0"
     },
     {
+      "name": "ResetAllQuestStats_4D60B0",
+      "address": "0x004D60B0",
+      "size": 35,
+      "sha256": "916e08b2eb061b88ae90b878a0c228d3109ca7e8be6ec31e90c86321702b6911",
+      "purpose": "Resets the Quest statistics for the active participant records.",
+      "direct_call_site": "0x004DEA4F"
+    },
+    {
+      "name": "RecordQuestStageCompletion_4D60E0",
+      "address": "0x004D60E0",
+      "size": 68,
+      "sha256": "507513ef552220e79743556f4f3d4d2233eacc3ba7bdc000ef0291fc07e80077",
+      "purpose": "Records a completed Quest stage on the player's statistic chain.",
+      "direct_call_site": "0x004E9268"
+    },
+    {
       "name": "recordQuestPlayerDeath_4D6130",
       "address": "0x004D6130",
       "size": 58,
@@ -26838,6 +27118,22 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating Quest death-stat recording from the next counter helper at 004D6170"
+    },
+    {
+      "name": "RecordQuestMonsterKill_4D6170",
+      "address": "0x004D6170",
+      "size": 58,
+      "sha256": "48c3411db1fecacb9fc7ae75856fb510ea21d0faaaaf98c3dddab8aed35f1af3",
+      "purpose": "Updates the Quest monster kill statistics of the credited player.",
+      "direct_call_site": "0x0050A5A7"
+    },
+    {
+      "name": "RecordQuestSecretFound_4D61F0",
+      "address": "0x004D61F0",
+      "size": 77,
+      "sha256": "73a258801f8247b7d5278e690a0e3be3696322e6c75aed6592eee949c148f052",
+      "purpose": "Updates the player's Quest secret discovery statistic.",
+      "direct_call_site": "0x00421DC3"
     },
     {
       "name": "questPlayerScore_4D6540",
@@ -26854,11 +27150,59 @@
       "purpose": "apply the stock binary64 stage exponent and binary32 score weights before the gameplay x87 result spill and signed conversion"
     },
     {
+      "name": "SendQuestStatsFromPolygons_4D6770",
+      "address": "0x004D6770",
+      "size": 272,
+      "sha256": "6f1949106992c0816a289bac31de9e9cdf15bc5a43edd613a39cb77f34889d34",
+      "purpose": "Builds the Quest statistics report from polygon and participant values and sends it to the recipient.",
+      "direct_call_site": "0x004FC892"
+    },
+    {
+      "name": "SendQuestRestoreStatus_4D6880",
+      "address": "0x004D6880",
+      "size": 188,
+      "sha256": "10e42ab192fb753470879b08680dc12df123cf8aa89ea218f923bbbef622831c",
+      "purpose": "Sends the Quest restore status with the stage, map metadata and readiness flag.",
+      "direct_call_site": "0x004FC77F"
+    },
+    {
+      "name": "QuestGraphicsNameAddress_4D6940",
+      "address": "0x004D6940",
+      "size": 6,
+      "sha256": "9d606392d8363aac8e64649aca7a84d54a582403b6f823fa93f716176b129b67",
+      "purpose": "Returns the Quest graphics name field in the current map metadata.",
+      "direct_call_site": "0x004D68C8"
+    },
+    {
+      "name": "QuestIntroNameAddress_4D6950",
+      "address": "0x004D6950",
+      "size": 6,
+      "sha256": "15e57b8637a4280a8bcf14e82e08500a7499ec98de3d1b4620cb84ba746f0283",
+      "purpose": "Returns the Quest introduction name field in the current map metadata.",
+      "direct_call_site": "0x004D68F6"
+    },
+    {
+      "name": "SendQuestStageDetails_4D6960",
+      "address": "0x004D6960",
+      "size": 180,
+      "sha256": "4827727b9d81a2fc610ef460cd041a85aeb5848eb43231647ec68f7f4cfcc4b4",
+      "purpose": "Sends the current Quest map and stage details to a participant.",
+      "direct_call_site": "0x004FC723"
+    },
+    {
       "name": "sendQuestDoorUnlock_4D6A20",
       "address": "0x004D6A20",
       "size": 49,
       "sha256": "4e67b8abc6c492a85e78faaeeeef722b199802f8a0750daff02f86d15e2c7287",
       "purpose": "encode opcode 0x0ff0 and the object's low 16-bit extent as four little-endian bytes, send with sequence disabled and disconnect removal enabled, and forward the signed 32-bit result"
+    },
+    {
+      "name": "ResetPlayerStatMultipliers_4D6A60",
+      "address": "0x004D6A60",
+      "size": 168,
+      "sha256": "968b37de614a3a7c9e78a4c53e0a7dd726c57457800442df1ec3f69e8f54cb2f",
+      "purpose": "Restores the class statistic multipliers used by players.",
+      "direct_call_site": "0x004D6F15"
     },
     {
       "name": "nox_xxx_plrReadVals_4EEDC0_call_4D6AEC",
@@ -26868,11 +27212,27 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player-value initialization at 004EEDC0"
     },
     {
+      "name": "RestoreSavedPlayerStats_4D6B10",
+      "address": "0x004D6B10",
+      "size": 200,
+      "sha256": "f943ad17e446d43d7e8739d037d91635858de7062e9ef71de5cc1c9dbf396f91",
+      "purpose": "Restores the saved player fields used when joining or loading a character.",
+      "direct_call_site": "0x0044616B"
+    },
+    {
       "name": "nox_xxx_plrReadVals_4EEDC0_call_4D6BB1",
       "address": "0x004D6BB1",
       "size": 5,
       "sha256": "fd0fa731f2333487baea1b75ba0c5cd16db1eea6172ab3d37f8d375e65cbbead",
       "purpose": "the exact decoded direct rel32 call instruction targeting player-value initialization at 004EEDC0"
+    },
+    {
+      "name": "SetupQuestGame_4D6C70",
+      "address": "0x004D6C70",
+      "size": 690,
+      "sha256": "959235d6a914dc6eda2a86a79cf14cee7f9fbeae2d1d400b1d12c1ef92276047",
+      "purpose": "Initializes the server's Quest game settings, stage rules and map tracking state.",
+      "direct_call_site": "0x004CFA79"
     },
     {
       "name": "nox_xxx_unitInitPlayer_4EFE80_call_4D6D72",
@@ -26896,6 +27256,150 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player respawn-item creation at 004EF750"
     },
     {
+      "name": "SoloQuestSelectionWord_4D6F30",
+      "address": "0x004D6F30",
+      "size": 6,
+      "sha256": "adfbfb7045e3a50cb8cbe8b310fff50dc1edb1c0f9ac3d38d38bced26fe668cf",
+      "purpose": "Returns the selection word for the Solo Quest entry path.",
+      "direct_call_site": "0x0045487D"
+    },
+    {
+      "name": "SetSoloQuestSelection_4D6F40",
+      "address": "0x004D6F40",
+      "size": 10,
+      "sha256": "a58b93d5756c3ec61df2cbc9a89ee4890c0c4e47bf44e87507cb891865c180ff",
+      "purpose": "Stores the Solo Quest selection word.",
+      "direct_call_site": "0x004A1C03"
+    },
+    {
+      "name": "QuestModeSelected_4D6F50",
+      "address": "0x004D6F50",
+      "size": 6,
+      "sha256": "0452589fb331ad32465eca1238872663ee23f540640f058a08e46ff27607de32",
+      "purpose": "Returns the current Quest mode selection.",
+      "direct_call_site": "0x004166C4"
+    },
+    {
+      "name": "SetQuestModeSelection_4D6F60",
+      "address": "0x004D6F60",
+      "size": 10,
+      "sha256": "e35f161eb7ff24771ea252794e4ff72854b91f7739126f0525da42495149160c",
+      "purpose": "Stores the Quest mode selection.",
+      "direct_call_site": "0x004379F5"
+    },
+    {
+      "name": "QuestJoinSelected_4D6F70",
+      "address": "0x004D6F70",
+      "size": 6,
+      "sha256": "d76ac41cbf8b12b5589f2fc29d303693fef89da60941be66224aa8936d8c4e4f",
+      "purpose": "Returns the Quest join selection word.",
+      "direct_call_site": "0x00435E3D"
+    },
+    {
+      "name": "SetQuestJoinSelected_4D6F80",
+      "address": "0x004D6F80",
+      "size": 10,
+      "sha256": "fde50e758269871775476947bd9f8cdca228475c82a881a61c86863241d1f341",
+      "purpose": "Stores the Quest join selection word.",
+      "direct_call_site": "0x004379FB"
+    },
+    {
+      "name": "SetSoloQuestMenuRequest_4D6F90",
+      "address": "0x004D6F90",
+      "size": 10,
+      "sha256": "7abb111c21a53946b9c22032802efe0b435f942f6469cb5c4828fc023d48bdb9",
+      "purpose": "Stores the pending Solo Quest menu request.",
+      "direct_call_site": "0x004A1C0A"
+    },
+    {
+      "name": "SoloQuestMenuRequest_4D6FA0",
+      "address": "0x004D6FA0",
+      "size": 6,
+      "sha256": "2942088456e4a4932257ce13e8a74e2f6a5767e44dd06129b85dcc5412d833a0",
+      "purpose": "Reads the pending Solo Quest menu request.",
+      "direct_call_site": "0x004AA3D1"
+    },
+    {
+      "name": "SetQuestStartDelay_4D6FB0",
+      "address": "0x004D6FB0",
+      "size": 10,
+      "sha256": "aa6a49c24f79504265e68891b57fbec4aee8bb2ab91e1ce3ea534ef6f6f91346",
+      "purpose": "Stores the frame delay used for starting the Quest game.",
+      "direct_call_site": "0x004D70A2"
+    },
+    {
+      "name": "QuestStartDelay_4D6FC0",
+      "address": "0x004D6FC0",
+      "size": 6,
+      "sha256": "2abe18741f6333b97c2f282f5f254ba758ca8d368aed99a064c47e8873b9a1da",
+      "purpose": "Reads the configured Quest start delay.",
+      "direct_call_site": "0x004DCF36"
+    },
+    {
+      "name": "RestoreQuestServerAccess_4D70B0",
+      "address": "0x004D70B0",
+      "size": 15,
+      "sha256": "c5b408e03f0a22727dc41aef5337bbf4d18337cb64849f5eeb137c39542b94d8",
+      "purpose": "Restores the server access settings saved for Quest mode.",
+      "direct_call_site": "0x0044620B"
+    },
+    {
+      "name": "BookCreatureAllowedInMode_4D70C0",
+      "address": "0x004D70C0",
+      "size": 50,
+      "sha256": "86ff5588f5864c9d5c2dfd87a527e624f741c1d919ba4fa2b3663b5b8f2fbc74",
+      "purpose": "Allows the Quest-only creature entries when Quest mode is active.",
+      "direct_call_site": "0x0045AE74"
+    },
+    {
+      "name": "SpellAllowedInMode_4D7100",
+      "address": "0x004D7100",
+      "size": 50,
+      "sha256": "2ac912090865b3e90ef9cd69fc6e65b34c6312e72b5ae0a9c6f5f05571e9c1f0",
+      "purpose": "Allows the Quest-only spell range when Quest mode is active.",
+      "direct_call_site": "0x004FD2CA"
+    },
+    {
+      "name": "SetQuestExitCountdownStart_4D71E0",
+      "address": "0x004D71E0",
+      "size": 10,
+      "sha256": "1b79458f07d301cc77196f23edfac38c8defe61b1ae8f76135c346d8358dccb3",
+      "purpose": "Stores the frame that starts the Quest exit countdown.",
+      "direct_call_site": "0x004D2123"
+    },
+    {
+      "name": "SetQuestPolygonCount_4D72D0",
+      "address": "0x004D72D0",
+      "size": 21,
+      "sha256": "ad2e8fa8aa9354eb8af57260edb0f57aa6776bf3a45c811a2276d6e8b51430fb",
+      "purpose": "Stores the new Quest polygon count and preserves the previous count for reporting.",
+      "direct_call_site": "0x004291DE"
+    },
+    {
+      "name": "PreviousQuestPolygonCount_4D7300",
+      "address": "0x004D7300",
+      "size": 6,
+      "sha256": "b03fef2728fd28208c9ecef8bcbdb928a13f22db2565d95b1952569408e1c693",
+      "purpose": "Returns the previous Quest polygon count used in the statistics report.",
+      "direct_call_site": "0x004D679E"
+    },
+    {
+      "name": "FindQuestPlayerWithFewestKeys_4D7310",
+      "address": "0x004D7310",
+      "size": 114,
+      "sha256": "067e54b93ed7a541775ca0462bb7c3e465bac23979d25606d735fc24cbd7f6e0",
+      "purpose": "Finds the eligible Quest player with the fewest shared keys.",
+      "direct_call_site": "0x004D73D7"
+    },
+    {
+      "name": "RedistributeQuestKeys_4D7390",
+      "address": "0x004D7390",
+      "size": 151,
+      "sha256": "1f42a80deaf1d4091368956300815c6622b192a59ae9a09fb6a981ffa5d9db91",
+      "purpose": "Redistributes the departing player's Quest keys among the remaining participants.",
+      "direct_call_site": "0x004DE5E6"
+    },
+    {
       "name": "respawnInventoryItemsByClass_4EDD00_call_4D73A9",
       "address": "0x004D73A9",
       "size": 5,
@@ -26917,11 +27421,91 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting the class-selected inventory respawn at 004EDD00"
     },
     {
+      "name": "QuestMapTransitionReady_4D7430",
+      "address": "0x004D7430",
+      "size": 6,
+      "sha256": "c7453e6a12c9cfa0cc651a859264432e6fe680505bbe045595e750898cf1a188",
+      "purpose": "Returns the readiness word used for the Quest map transition.",
+      "direct_call_site": "0x004FC747"
+    },
+    {
+      "name": "SetQuestMapTransitionReady_4D7440",
+      "address": "0x004D7440",
+      "size": 10,
+      "sha256": "0ebc5b3130782d1c508ca3cbdcade53f58902c65309adafbbb6c575a1f48cc50",
+      "purpose": "Records whether the Quest map transition is ready to proceed.",
+      "direct_call_site": "0x004A20CF"
+    },
+    {
+      "name": "SendQuestStageNumber_4D7450",
+      "address": "0x004D7450",
+      "size": 46,
+      "sha256": "23995a92ca6f034014faee9f25b2a1069de2d0a5b7325bfd99a92a09abde655c",
+      "purpose": "Sends the Quest stage number packet to the designated client.",
+      "direct_call_site": "0x0041AA1D"
+    },
+    {
+      "name": "QuestNextStageThreshold_4D74F0",
+      "address": "0x004D74F0",
+      "size": 48,
+      "sha256": "2b688cb944dfaa738d930ed6a0442e1facf474cfcbb10b38f9400fae9a668943",
+      "purpose": "Selects the next Quest stage threshold from the original progression boundaries.",
+      "direct_call_site": "0x004DEA61"
+    },
+    {
+      "name": "SetQuestRestoreQueued_4D76E0",
+      "address": "0x004D76E0",
+      "size": 10,
+      "sha256": "abbbaa982f0c84c72b697ccca199174e28c6d0234ffb03e969a2146b5e999870",
+      "purpose": "Sets the flag indicating that a Quest restore is queued.",
+      "direct_call_site": "0x004DEA56"
+    },
+    {
+      "name": "QuestRestoreQueued_4D76F0",
+      "address": "0x004D76F0",
+      "size": 6,
+      "sha256": "02ef271294ccaefb29707c698597deeb5bc88269eeb1bcdeafb2c45af07a1585",
+      "purpose": "Returns the current Quest restore queued flag.",
+      "direct_call_site": "0x004FC770"
+    },
+    {
       "name": "checkQuestExpansionSKU_4D7700",
       "address": "0x004D7700",
       "size": 142,
       "sha256": "8dfa5bf3795ca47c6fcd913baeed8baaebc7366cceb6d4be1e52166283b77956",
       "purpose": "The original Quest detail gate queries the Windows installation SKU and compares it with 0x2500 as signed 32 bits."
+    },
+    {
+      "name": "MarkQuestDisconnectAfterSave_4D7960",
+      "address": "0x004D7960",
+      "size": 18,
+      "sha256": "913679c9efd94ffc03e48cd0f3d819610de3d18cf9c93461a540040b3387e1d8",
+      "purpose": "Sets the player field used to defer disconnection until the Quest save completes.",
+      "direct_call_site": "0x004DD080"
+    },
+    {
+      "name": "QuestDisconnectAfterSave_4D7980",
+      "address": "0x004D7980",
+      "size": 24,
+      "sha256": "237fd084bd5e37ca14d5700c21f845fe3253cd7d056fc568f9001e2a18191c93",
+      "purpose": "Tests whether the player is marked to disconnect after the Quest save.",
+      "direct_call_site": "0x004DD0CE"
+    },
+    {
+      "name": "ClearQuestDisconnectAfterSave_4D79A0",
+      "address": "0x004D79A0",
+      "size": 28,
+      "sha256": "4cb64daa4c22786c4c67d2a25e5f31d830a4b5d007e6e934701108e96841104b",
+      "purpose": "Clears the player's deferred Quest disconnect marker.",
+      "direct_call_site": "0x004DE549"
+    },
+    {
+      "name": "RemoveQuestPlayerState_4D79C0",
+      "address": "0x004D79C0",
+      "size": 151,
+      "sha256": "ec8ff5dfb8d86e33b31f71f80a16c4116039c7f8cbc95c1d9404d5fe441644a1",
+      "purpose": "Clears Quest server state associated with the departing player unit.",
+      "direct_call_site": "0x004E6577"
     },
     {
       "name": "MarkQuestPlayerReportFrame_4D7A60",
@@ -26945,6 +27529,22 @@
       "purpose": "Zero exactly 32 Quest player report timestamps during server initialization."
     },
     {
+      "name": "ShowCampingMarker_4D7B60",
+      "address": "0x004D7B60",
+      "size": 114,
+      "sha256": "0d716936ddd01248cbc25ca0d822827a91ac5681567353e9c49936783ea58ec6",
+      "purpose": "Sends the client update that displays an anti-camping marker for the player.",
+      "direct_call_site": "0x004D7E07"
+    },
+    {
+      "name": "HideCampingMarker_4D7BE0",
+      "address": "0x004D7BE0",
+      "size": 114,
+      "sha256": "6e7464383b4a88bc6ceece976d9713c935ebea021da54ab7552370e5f6cab835",
+      "purpose": "Sends the client update that removes the anti-camping marker.",
+      "direct_call_site": "0x004D7E8C"
+    },
+    {
       "name": "original_player_camper_reset_4D7C60",
       "address": "0x004D7C60",
       "size": 84,
@@ -26957,6 +27557,54 @@
       "size": 400,
       "sha256": "c120400a825fce27405bdfd46428516eb526315c2967586ff5ca8248abc606fa",
       "purpose": "complete original camper update interval, including enabled-option prefix, binary32 cached-position sampling, unspilled gameplay x87 distance, C0-only comparison, strict unsigned sample/fade gates and audio774/interesting-marker transitions"
+    },
+    {
+      "name": "ResetPlayerCamping_4D7E50",
+      "address": "0x004D7E50",
+      "size": 80,
+      "sha256": "5873805ace2d0a7648a9eb69dce3f4eb75ef9cbea9c8cf5325f1001fe2c6f1a0",
+      "purpose": "Resets the camping tracker and removes any active marker for the player.",
+      "direct_call_site": "0x004D7EAD"
+    },
+    {
+      "name": "ResetAllPlayerCamping_4D7EA0",
+      "address": "0x004D7EA0",
+      "size": 35,
+      "sha256": "b8ad860bfbcdaad165812274c2304e04cb765ca0f89ae21928bcf0e528e70fe6",
+      "purpose": "Resets the camping tracking and markers of each current player.",
+      "direct_call_site": "0x00409EA4"
+    },
+    {
+      "name": "SendCreatureCommand_4D7EE0",
+      "address": "0x004D7EE0",
+      "size": 39,
+      "sha256": "3c8f3bf5c81ce55b7206fa57bcbaf7f74f81816baef4ebfc3ee0df284226343f",
+      "purpose": "Sends a creature command report to the affected player client.",
+      "direct_call_site": "0x00500C87"
+    },
+    {
+      "name": "SendServerUpdateRatePacket_4D7F10",
+      "address": "0x004D7F10",
+      "size": 40,
+      "sha256": "ee79a4b87bf8cdda9545651d68d40f6d7aab3c6fc372145ff3d985d8307d597f",
+      "purpose": "Sends a notification containing the configured server update rate.",
+      "direct_call_site": "0x0040A6F5"
+    },
+    {
+      "name": "ReportObjectPoison_4D7F40",
+      "address": "0x004D7F40",
+      "size": 75,
+      "sha256": "b8ca0bf27901209c283ad0deba875651e3fb2fd8fd6365a0cb56a7a937b26ede",
+      "purpose": "Sends the network report for an object's poison state.",
+      "direct_call_site": "0x004EE997"
+    },
+    {
+      "name": "ReportGrantedSpell_4D7F90",
+      "address": "0x004D7F90",
+      "size": 104,
+      "sha256": "51e7952e27c4f545d6834899a3cfaabdd573b62671c41bbd5e326e33eda029b0",
+      "purpose": "Reports a newly granted spell level and the original notification flag to its player.",
+      "direct_call_site": "0x004FB8FA"
     },
     {
       "name": "reportPlayerExperience_4D81A0",
